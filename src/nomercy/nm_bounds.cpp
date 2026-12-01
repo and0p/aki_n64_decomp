@@ -141,7 +141,7 @@ u16 move_hits_segment(Wrestler *w, const Vec3 *move) {
 
 // N64 0x8012F050: the segment from -> to against one wall quad (4 s16 points, the normal at +0x18):
 // 1 when `to` lies on or behind the plane, `from` on or in front of it, and the crossing point is
-// inside the quad. dist (when given) gets the distance from `from` to the crossing, push (when given)
+// inside the quad. dist (when given) gets the xz distance from `from` to the crossing, push (when given)
 // the normal scaled by 1.02 x the depth of `to`. The test runs on a copy of the quad: kind 1 with
 // flags +0x28 0x800 stretched down (the top edge moved to the bottom one, the bottom 1000 lower),
 // kind 2 with 0x1000 up (the top 1000 higher), kind 3 unless +0x26 0x01 both ways; else unchanged.
@@ -788,7 +788,8 @@ f32 arena_area_lookup(f32 x, f32 z, u32 *area) {
 
 // N64 0x8012ED58: which way a wall faces, as the direction bits a slide may use: within 2 degrees
 // of the axis at 0x8014D19C (|cos| above 0.99939) 0x300, within 2 degrees of square to it 0xC00,
-// else 0xF00.
+// else 0xF00. The axis reads (0, 0, 1) in the image, so 0x300 is a wall facing along z and 0xC00
+// one facing along x. Misnamed: returns a mask, not a distance (candidate name wall_push_mask).
 u16 dist_to_ring_point(const Vec3 *n) {
     Vec3 axis = {mem_f32(0x8014D19C), mem_f32(0x8014D1A0), mem_f32(0x8014D1A4)};
     f64 c = (f64)absf(vec_normalize_two(n, &axis));
@@ -802,5 +803,19 @@ u16 dist_to_ring_point(const Vec3 *n) {
 
 // N64 0x8012C070: wrestler_move_step with a direction mask (the pushes it may make).
 s32 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale) { return wrestler_move_step(w, nullptr, scale, mask, -1, 1); }
+
+// N64 0x8012C420: wrestler_move_step (mode 1) for w against `other`, mask's low half: up to the animation's pair frame
+// (anim_player[AP_PAIR_FRAME], +0x2F9) `other` is excluded from the push-out but moved with w; after it the push-out
+// runs alone (other null, no exclusion). No caller found.
+s32 wrestler_move_step_window(Wrestler *w, Wrestler *other, f32 scale, u32 mask) {
+    s32 exclude;
+    if (w->anim_player[AP_PAIR_FRAME] < w->anim_frame) {
+        other = nullptr;
+        exclude = -1;
+    } else {
+        exclude = other->slot;
+    }
+    return wrestler_move_step(w, other, scale, mask & 0xFFFF, exclude, 1);
+}
 
 }  // namespace nm

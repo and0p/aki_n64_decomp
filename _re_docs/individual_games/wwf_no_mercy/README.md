@@ -154,7 +154,7 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   and counts down, faster with mashing (1-3 a press); below 0 it gets out. `escape_time` uses
   finisher_heat (+0xBE, 180 after a finisher) and the damage history (+0x344); its last step is
   hidden by the decompiler.
-- **CPU.** `ai_update` per slot, 176-byte AI blocks (`g_ai_blocks`), 145 modes; not read further.
+- **CPU.** `ai_update` per slot, 176-byte AI blocks (`g_ai_blocks`), 145 modes; see `ai.md`.
 - **Match types.** `g_match_type` (0x80097EC0) and `g_match_rules` (0x800A9950) are set in the
   menus (`match_rules_build`, ovl_c); the bit tables and the menu mapping (singles 0x1000, tag
   0x2000, cage 0x10000, handicap 0x20000, ironman 0x40000, guest referee 0x80000, ladder 0x100000,
@@ -210,7 +210,7 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
 Named from each handler's setters, animations and calls, then reviewed (2026-11-02): of 182 handlers **115
 `confirmed`** (setter code plus Andrew's tags, RAM or a full handler read), **66 `likely`** (one code read; mostly paired
 move states whose animation comes from the move under way) and **1 `guess`** (0x7E, no setter). States still needing RAM
-or the viewer are labelled "Needs RAM" in their `states.toml` desc and listed in `QUESTIONS.md`.
+or the viewer are labelled "Needs RAM" in their `states.toml` desc and listed in `QUESTIONS.md`; on 2026-11-03 that is 0x75 / 0x76, and 0x7E's missing setter stays open.
 running (0x03 run, 0x04 rope rebound, 0x05 / 0x35 / 0xC1 collisions, 0x9E leapfrog, 0x9F dodge,
 0xA5 run to a side, 0x78 running move); strikes (0x22 / 0x23 and the variants 0x24, 0x25 get-up
 attack, 0x2B, 0x2C, 0xBF, 0xC9); grapples (0x50-0x56, running 0xA0 / 0xA1, apron, floor, turnbuckle
@@ -269,7 +269,7 @@ functions read in full) the whole database stands at 258 `confirmed`, 868 `likel
   the cover from standing and a finished fall (the three, match_end's results bookkeeping, the end
   phases, the winner's pose, the results copy) all replay exactly: a singles match end to end (295
   functions, 244 complete; the symbol files carry their C prototypes as `proto` and
-  `status = "confirmed"`). Next: holds, the other lock-up kinds, the other fall causes, then the CPU.
+  `status = "confirmed"`). That was 2026-11-02. As of 2026-11-03, 841 match functions are ported, with 239 not yet run by a recording (`QUESTIONS.md`, "unvalidated ports"). Next is the engine port.
 
 - The open items per system are in each doc's **Open** list and in `QUESTIONS.md` ("No Mercy", including the RAM
   follow-ups). Code first: RAM only when an item is truly blocked.

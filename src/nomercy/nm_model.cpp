@@ -61,6 +61,8 @@ inline u32 node_addr(const ModelNode *n) {
 
 // ---- matrices (main segment) ----
 
+}  // namespace
+
 // N64 0x80038820
 void mtx_identity(f32 *m) {
     for (s32 i = 0; i < 16; i++)
@@ -246,6 +248,83 @@ void mtx_mul_point(const f32 *m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz)
     *oz = a + m[14];
 }
 
+// The matrix routines on matrices in N64 RAM (the scenery, HUD and object nodes keep theirs there): the host routine
+// on a copy, written back word for word. Not separate original functions (no N64 tag).
+void mtx_translate(u32 m, f32 x, f32 y, f32 z) {
+    f32 t[16];
+    mtx_translate(t, x, y, z);
+    for (u32 i = 0; i < 16; i++)
+        mem_wf32(m + 4 * i, t[i]);
+}
+
+void mtx_set_translation(u32 m, f32 x, f32 y, f32 z) {
+    mem_wf32(m + 48, x);
+    mem_wf32(m + 52, y);
+    mem_wf32(m + 56, z);
+}
+
+void mtx_rotate_joint(u32 m, f32 ax, f32 ay, f32 az) {
+    f32 t[16];
+    for (u32 i = 0; i < 16; i++)
+        t[i] = mem_f32(m + 4 * i);
+    mtx_rotate_joint(t, ax, ay, az);
+    for (u32 i = 0; i < 16; i++)
+        mem_wf32(m + 4 * i, t[i]);
+}
+
+void mtx_identity(u32 m) {
+    for (u32 i = 0; i < 16; i++)
+        mem_wf32(m + 4 * i, (i % 5 == 0) ? 1.0f : 0.0f);
+}
+
+// mtx_mul on matrices in N64 RAM. The original writes each element of out as soon as it is formed (row by row, a's
+// row read first), so out == a or out == b behaves as it does there: the copies alias the same way.
+void mtx_mul(u32 a, u32 b, u32 out) {
+    f32 ha[16], hb[16], ho[16];
+    for (u32 i = 0; i < 16; i++) {
+        ha[i] = mem_f32(a + 4 * i);
+        hb[i] = mem_f32(b + 4 * i);
+    }
+    f32 *pb = (b == a) ? ha : hb;
+    f32 *po = (out == a) ? ha : (out == b) ? pb : ho;
+    mtx_mul(ha, pb, po);
+    for (u32 i = 0; i < 16; i++)
+        mem_wf32(out + 4 * i, po[i]);
+}
+
+void mtx_mul_point(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz) {
+    f32 hm[16];
+    for (u32 i = 0; i < 16; i++)
+        hm[i] = mem_f32(m + 4 * i);
+    mtx_mul_point(hm, x, y, z, ox, oy, oz);
+}
+
+// node_tree_update (0x80002268) on a tree of nodes in N64 RAM (the scenery, HUD and fade nodes; the wrestlers' trees
+// are the host ModelNode records below): the same walk, each sibling's world = local (+28) x its parent's world (+92),
+// or a copy of local at a root, then its children. Not a separate original function (no N64 tag).
+void node_tree_update(u32 n) {
+    for (; n; n = mem_u32(n + 8)) {
+        const u32 parent = mem_u32(n + 0);
+        if (parent == 0) {
+            for (u32 i = 0; i < 16; i++)
+                mem_w32(n + 92 + 4 * i, mem_u32(n + 28 + 4 * i));  // bcopy(local, world)
+        } else {
+            f32 local[16], pw[16], world[16];
+            for (u32 i = 0; i < 16; i++) {
+                local[i] = mem_f32(n + 28 + 4 * i);
+                pw[i] = mem_f32(parent + 92 + 4 * i);
+            }
+            mtx_mul(local, pw, world);
+            for (u32 i = 0; i < 16; i++)
+                mem_wf32(n + 92 + 4 * i, world[i]);
+        }
+        if (mem_u32(n + 4))
+            node_tree_update(mem_u32(n + 4));
+    }
+}
+
+namespace {
+
 // N64 0x80002268: world = local * parent's world down the tree (a root's world is its local
 // matrix, which model_animate builds for the body).
 void node_tree_update(ModelNode *n) {
@@ -261,12 +340,17 @@ void node_tree_update(ModelNode *n) {
 
 // ---- angles ----
 
+}  // namespace
+
 // N64 0x8000567C
 f32 absf_b(f32 x) {
     if ((f64)x < 0.0)
         x = -x;
     return x;
 }
+
+namespace {
+
 
 // N64 0x80011270: wraps an angle in degrees to (-180, 180].
 f32 angle_wrap_deg(f32 x) {
@@ -297,6 +381,8 @@ f32 angle_wrap_deg(f32 x) {
 f32 angle_diff_deg(f32 a, f32 b) { return angle_wrap_deg(b - a); }
 
 // ---- the animation stream ----
+
+}  // namespace
 
 // N64 0x80003BD0: archive file `id` (1-19458): out[0] / out[1] its ROM start and end, out[2] its
 // unpacked size, out[3] its packed length (0 when stored raw).
@@ -349,6 +435,8 @@ void anim_stream_advance(s32 slot) {
         st->dma_pending = 0;
     }
 }
+
+namespace {
 
 // N64 0x80012A8C: starts streaming animation `anim` (an archive file stored raw): the first
 // keyframe, then the second.
@@ -574,11 +662,15 @@ void rope_release(s32 slot, s32 limb) {
     mem_w8(a, 0xFF);
 }
 
+}  // namespace
+
 // N64 0x80013EB0
 void ropes_release_all(s32 slot) {
     for (s32 limb = 0; limb < 8; limb++)
         rope_release(slot, limb);
 }
+
+namespace {
 
 // The ring side (0-3) nearest a world point: by which diagonal half-plane (x, z) falls in.
 s32 side_of_point(f32 x, f32 z) {
@@ -730,7 +822,7 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 facing, const V
     s32 anchor = 0;
     s16 posed = 0;
     f32 tilt_x = tilt_to_degrees(tilt_a);
-    f32 tilt_z = tilt_to_degrees(tilt_b);
+    f32 tilt_z = tilt_to_degrees(-tilt_b);  // the asm converts this one as (4096 + t), not (4096 - t)
     f32 yaw = -(f32)((f64)(facing + 2048) * 0.087890625);
     Vec3 saved = {0.0f, 0.0f, 0.0f};
     if ((s16)anim != st->anim) {
@@ -858,6 +950,181 @@ void objects_probe_points() {
         mem_wf32(r + 0x24, y);
         mem_wf32(r + 0x28, z);
     }
+}
+
+// N64 0x80006154: reads n bits from a packed stream, top bit first; `go` 0 restarts it (byte 0x80063554, bit 0x80063556).
+unsigned long long bits_read(u32 data, s32 n, s32 go) {
+    if (!go) {
+        mem_w16(0x80063554, 0);
+        mem_w16(0x80063556, 0);
+        return 0;
+    }
+    unsigned long long out = 0;
+    while (n > 0) {
+        s32 bit = mem_s16(0x80063556);
+        s32 left = 8 - bit;
+        u8 byte = mem_u8(data + (u32)(s32)mem_s16(0x80063554));
+        if (bit + n >= 9) {
+            out = (out << left) | (u32)(byte & ((1u << left) - 1));
+            n -= left;
+            bit = 8;
+        } else {
+            out = (out << n) | (u32)((byte >> (left - n)) & ((1u << n) - 1));
+            bit += n;
+            n = 0;
+        }
+        if (bit >= 8) {
+            bit -= 8;
+            mem_w16(0x80063554, (u16)(mem_s16(0x80063554) + 1));
+        }
+        mem_w16(0x80063556, (u16)bit);
+    }
+    return out;
+}
+
+// N64 0x800063BC: unpacks the 64-byte attribute record from its packed bits.
+void wrestler_data_unpack(u32 rec, u32 data) {
+    static const struct { u8 off, bits; } kFields[] = {
+        {0, 3}, {1, 4}, {2, 3}, {3, 4}, {4, 4}, {5, 3}, {6, 3}, {7, 3}, {8, 5}, {9, 6}, {10, 4}, {11, 4}, {12, 4}, {13, 4},
+        {14, 4}, {15, 4}, {16, 4}, {17, 4}, {18, 4}, {19, 4}, {20, 3}, {21, 5}, {22, 3}, {23, 3}, {24, 4}, {25, 3}, {26, 3},
+    };
+    bits_read(0, 0, 0);
+    for (const auto &f : kFields)
+        mem_w8(rec + f.off, (u8)bits_read(data, f.bits, 1));
+    mem_w16(rec + 28, (u16)bits_read(data, 9, 1));
+    mem_w8(rec + 30, (u8)bits_read(data, 4, 1));
+    mem_w8(rec + 31, (u8)bits_read(data, 4, 1));
+    mem_w16(rec + 32, (u16)bits_read(data, 9, 1));
+    mem_w8(rec + 34, (u8)bits_read(data, 4, 1));
+    mem_w8(rec + 35, (u8)bits_read(data, 3, 1));
+    mem_w8(rec + 36, (u8)bits_read(data, 3, 1));
+    mem_w8(rec + 37, (u8)bits_read(data, 4, 1));
+    mem_w8(rec + 38, (u8)bits_read(data, 4, 1));
+    mem_w8(rec + 39, (u8)bits_read(data, 3, 1));
+    for (u32 k = 0; k < 4; k++)
+        mem_w16(rec + 40 + 2 * k, (u16)bits_read(data, 12, 1));
+    for (u32 k = 0; k < 4; k++)
+        mem_w8(rec + 48 + k, (u8)bits_read(data, 3, 1));
+    mem_w32(rec + 52, (u32)bits_read(data, 32, 1));
+    mem_w32(rec + 56, (u32)bits_read(data, 1, 1));
+    mem_w16(rec + 60, (u16)bits_read(data, 1, 1));
+    mem_w8(rec + 62, (u8)bits_read(data, 4, 1));
+}
+
+// N64 0x8013CB38: a wrestler data buffer into the slot's attribute record.
+void slot_load_b(s32 slot, u32 data) {
+    wrestler_data_unpack(0x8009FE78 + ((u32)slot << 6), data);
+}
+
+// N64 0x800159FC: shows or hides a wrestler's model; shown only once it has loaded (0x80076278 + slot, the top bit).
+void wrestler_model_visible(s32 slot, s32 visible) {
+    // The N64 sets or clears the top bit of 0x80091DB4 + 6160 x slot through sub_80014E44; the host draws here.
+    if (visible != 1)
+        host_model_visible(slot, 0);
+    else if (mem_s8(0x80076278 + (u32)slot) < 0)
+        host_model_visible(slot, 1);
+}
+
+// N64 0x80015AAC: changes a wrestler's costume when it differs (hides the model until loaded). 1 while it is loading.
+s32 wrestler_model_set_costume(s32 slot, s32 name, s32 costume) {
+    if (mem_s8(0x80076278 + (u32)slot) < 0) {
+        u32 c = 0x80070D12 + 2u * (u32)slot;
+        u32 n = 0x80076270 + 2u * (u32)slot;
+        s32 v = costume & 3;
+        if (v != mem_s16(c) || name != mem_s16(n)) {
+            mem_w16(c, (u16)v);
+            mem_w16(n, (u16)name);
+            mem_w8(0x80076278 + (u32)slot, 0);
+            wrestler_model_visible(slot, 0);
+        }
+    }
+    return mem_s8(0x80076278 + (u32)slot) >= 0;
+}
+
+// N64 0x8013CBAC: unpacks a wrestler's move set: each move slot's animation from the packed data (a list and index,
+// tables 0x800442DC), fixed slots (0x8014DCE0), slots following others (0x8014DD34), and for moves with flags 0x1E00 a
+// follow-up at 292 + k. A move's record comes from the table at 0x8016B344 via 0x80162A90. Then the attrs' move bits.
+void moveset_unpack(s32 slot, u32 data, u32 attrs) {
+    const u32 anims = 0x8008FA70 + 1096u * (u32)slot;
+    const u32 anims2 = 0x8009FF90 + 1096u * (u32)slot;
+    const u32 sets = 0x800AA090 + 19728u * (u32)slot;
+    const u32 next = 0x800A5720 + 548u * (u32)slot;
+    const u32 records = mem_u32(0x8016B344);
+    for (u32 i = 0; i < 548; i++) {
+        u32 m = sets + 36 * i;
+        for (u32 k = 0; k < 27; k++)
+            mem_w8(m + k, 0);
+        mem_w32(m + 32, 0);
+        mem_w8(next + i, 0);
+        mem_w16(anims + 2 * i, 0);
+        mem_w16(anims2 + 2 * i, 0);
+    }
+    auto assign = [&](s32 dest, s32 anim) {
+        mem_w16(anims + 2u * (u32)dest, (u16)anim);
+        s32 rec = mem_s16(0x80162A90 + 2u * (u32)anim);
+        mem_w16(anims2 + 2u * (u32)dest, (u16)rec);
+        u32 from = records + 36u * (u32)rec;
+        u32 to = sets + 36u * (u32)dest;
+        for (u32 k = 0; k < 36; k += 4)
+            mem_w32(to + k, mem_u32(from + k));
+    };
+    u32 e = mem_u32((mem_u32(attrs + 52) & 2) ? 0x800442E0 : 0x800442DC);
+    bits_read(0, 0, 0);
+    while (mem_s16(e) != -1) {
+        s32 width = 0;
+        for (u32 k = 0; k < 4; k++) {
+            s32 w = mem_s16(0x800442E4 + 2u * (u32)(s32)mem_s16(e + 2 + 2 * k));
+            if (width < w)
+                width = w;
+        }
+        unsigned long long v = bits_read(data, width + 5, 1);
+        u32 which = (u32)(v >> width) & 3;
+        s32 list = mem_s16(e + 2 + 2 * which);
+        s32 anim = mem_s16(mem_u32(0x80045500 + 4u * (u32)list) + 2u * (u32)(v & ((1ull << width) - 1)));
+        s32 dest = mem_s16(e);
+        assign(dest, anim);
+        if ((v >> (width + 2)) & 4) {
+            u32 m = sets + 36u * (u32)dest + 32;
+            mem_w32(m, mem_u32(m) | 0x8000);
+        }
+        e += 10;
+    }
+    for (u32 t = 0x8014DCE0; mem_s16(t) != -1; t += 6)
+        assign(mem_s16(t), mem_s16(mem_u32(0x80045500 + 4u * (u32)(s32)mem_s16(t + 2)) + 2u * (u32)(s32)mem_s16(t + 4)));
+    for (u32 t = 0x8014DD34; mem_s16(t) != -1; t += 6) {
+        s32 from = mem_s16(t), to = mem_s16(t + 2), step = mem_s16(t + 4);
+        s32 a = mem_s16(anims + 2u * (u32)from);
+        if (to > 0) {
+            assign(to, a + step);
+        } else {
+            s32 i = to, d = from;
+            do {  // the asm tests after the body: to == 0 still assigns one slot
+                d++;
+                a += step;
+                assign(d, a);
+            } while (++i < 0);
+        }
+    }
+    s32 k = 0;
+    for (s32 i = 0; i < 292 && k < 256; i++) {
+        if (!(mem_u32(sets + 36u * (u32)i + 32) & 0x1E00))
+            continue;
+        mem_w8(next + (u32)i, (u8)k);
+        assign(292 + k, mem_s16(anims + 2u * (u32)i) + 1);
+        k++;
+    }
+    for (u32 t = 0x8014DE2C; mem_s16(t) != -1; t += 8)
+        if (mem_u16(anims + 2u * (u32)(s32)mem_s16(t)))
+            mem_w16(attrs + 60, (u16)(mem_u16(attrs + 60) | mem_u32(t + 4)));
+    for (u32 t = 0x8014DEB4; mem_s16(t) != -1; t += 8)
+        if (mem_u16(anims + 2u * (u32)(s32)mem_s16(t)))
+            mem_w32(attrs + 56, mem_u32(attrs + 56) | mem_u32(t + 4));
+    if (mem_u32(sets + 36 * 235 + 32) & 8)
+        mem_w32(attrs + 56, mem_u32(attrs + 56) | 1);
+    if (mem_u32(sets + 36 * 265 + 32) & 0x20)
+        mem_w32(attrs + 56, mem_u32(attrs + 56) | 4);
+    if (mem_u32(sets + 36 * 266 + 32) & 0x20)
+        mem_w32(attrs + 56, mem_u32(attrs + 56) | 8);
 }
 
 }  // namespace nm

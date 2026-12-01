@@ -115,8 +115,9 @@ the state numbers inside `state_XX_...` names are Revenge's (or World Tour's), n
   ironman (most falls in 5 to 60 minutes), survival. Where each is set up and checked.
   (2026-11-02: set up by `match_rules_build` and checked in code, `match_rules.md`; Pay Per View's card
   table and the game-mode byte were read later that day from the ovl_c IDA build, `match_rules.md`.)
-- `g_state_handlers` entry 0xD2 holds `stance_turn_anim` (a carried-over name). No state setter
-  call with a constant goes above 0xCD; is 0xD2 a real state, reached with a computed number?
+- ~~`g_state_handlers` entry 0xD2 holds `stance_turn_anim` (a carried-over name). No state setter
+  call with a constant goes above 0xCD; is 0xD2 a real state, reached with a computed number?~~ Settled from code:
+  a test pose nothing sets (`state_D2_test_pose`, `nm_uncategorized.cpp`).
 
 ### No Mercy: RAM follow-ups
 - States with no constant setter (2026-11-02): **0x7E** (`state_7E_walk_to_climb`, the only state still `guess`).
@@ -124,7 +125,7 @@ the state numbers inside `state_XX_...` names are Revenge's (or World Tour's), n
   sets 0x9A / 0x9B with a computed number, 0x9A for the run out of the ring at an exit segment with +0x26
   bit 0x02; `states.toml`.)
 - State review (2026-11-02): 115 states confirmed, 66 likely (0x2D settled after: health below 100 picks the slouched fall). Labelled "Needs RAM" in `states.toml`: 0x75 / 0x76 (which dive each plays), 0xC9 / 0xCD / 0xCE (location 0x400 on the turnbuckle
-  outside a cage, or only the cage wall), plus 0x7E and 0x9A above. The other `likely` ones rest on one code read
+  outside a cage, or only the cage wall), plus 0x7E and 0x9A above. (2026-11-03: the cage-wall question is settled from code: location 0x400 has its one constant writer under g_match_type 0x10000. 0x75 / 0x76 and 0x7E remain.) The other `likely` ones rest on one code read
   without a tag or RAM sighting: mostly paired move states whose animation comes from the move under way.
 
 - **[RAM]** Object probe points: read `0x800A9C70 + 140 × object` (+1 count, +0x2C the points, 12 bytes
@@ -335,9 +336,9 @@ Found while translating the walk / run path (`src/nomercy/`, harness in `tools/t
     `nm_cover.json`; `pins_and_holds.md`). A count of three and the fall are traced too
     (`nm_count3.json`: match_end, match_record_fall, match_events, match_tick phases 3 / 4, singles
     only), and the match end through the winner's pose and the results copy (`nm_match_end.json`;
-    state 0x1B is the taunt state, renamed `state_1B_taunt` 2026-11-03). Still untraced: the
-    tag / elimination / multi-fall results, match_result (count-outs, time limit, the guest referee),
-    the end replay (match_frame_extras), the taunts themselves (0x1B steps 0-3 from the stick).
+    state 0x1B is the taunt state, renamed `state_1B_taunt` 2026-11-03). Since then recordings run
+    match_result, the elimination tallies, the end replay (match_frame_extras) and the taunts. Not seen: a time limit
+    or a guest referee's call.
   - `wrestler_move_anim`'s second argument in 0x1B step 0 (a weapon held) is whatever a1 held, 105
     from wrestler_set_generic_move's call: only read when the weapon sets none of flags_ef 0x02-0x20.
     Is that reachable?
@@ -356,8 +357,8 @@ emulator with recorded traces (`dump.py`):
   (`tools/trace/scripts/nm_ground_hold.json`, `nm_submission.json`, the second with a RAM poke of the leg
   region). Every escape_time op is in the C now; op 4 was misread (it is the full value with count-outs off).
 - Still open on holds:
-  - The ground grapple 0x46 / 0x47 itself (`ground_grapple_defend`, `recover_tick_ground`,
-    `ground_grapple_start`, the C-left drag at steps 6-8) is not decompiled; a hold replay needs it.
+  - ~~The ground grapple 0x46 / 0x47 itself is not decompiled~~ Ported; the hold recordings replay. No recording has
+    run `recover_tick_ground` (the mash-out on the ground).
   - Rope breaks and `ground_hold_crawl` are read but not seen in RAM (the hold in the traces was mid-ring).
     A save with a submission near the ropes would show both.
   - The holder's stick blocking the give-up (state_flags 0x100) is code only.
@@ -369,7 +370,7 @@ emulator with recorded traces (`dump.py`):
   Two bugs fixed in the normal path (the finisher bit is 0x400000; the tag double team uses the
   partner's slot). The corner path is seen in RAM (`nm_corner_lockup.json`: L the flip, A / B moves 108 / 113
   chaining into corner holds) and so is L in a normal lock-up (the side switch); the running, rope and cage
-  paths are not. Still open: `lockup_place_move` (the arena-zone place moves) is not decompiled; a save
+  paths are not. ~~`lockup_place_move` is not decompiled~~ (ported, and recordings run it). Still open: a save
   across the ropes (one wrestler on the apron) would check the 0x600 path.
 - The CPU (2026-11-03): `ai_update`, perception, `ai_situation` and the mode bookkeeping are in C
   (`src/nomercy/nm_ai.cpp`, `ai.md`), the situations checked against RAM. Still open: the 145 modes
@@ -398,9 +399,9 @@ emulator with recorded traces (`dump.py`):
   ai_trait_flag2. Renamed: ai_go_to_partner -> ai_try_corner_climb (it never looks at the partner: it sets mode 65
   when the opponent lies near a corner; the top-rope move bits in attrs +0x38 / +0x3C call it). Fixed: the CPU's
   copy of its own point is at 0x80159674, not 0x80159604 (the C and the ai_update desc had the wrong address).
-  Open: modes 65 / 66 (`ai_mode_65_vs_runner`) press C-down with the d-pad toward a corner, which reads like the
-  turnbuckle climb rather than meeting a runner; a RAM check of mode 65 in a match would settle the name. The
-  same for mode 67, which the springboard / apron move bits pick.
+  ~~Open: modes 65 / 66 press C-down with the d-pad toward a corner~~ Settled 2026-11-03: a run into the corner to
+  climb, not meeting a runner; renamed `ai_mode_65_run_to_corner_and_climb` (was `ai_mode_65_vs_runner`), and mode 65 runs in
+  recordings. Open: the same question for mode 67, which the springboard / apron move bits pick (no recording).
   Then the floor deciders: ai_decide_floor, floor_b, floor_timeout (the legal man heads back in by the count-out
   setting, or after 15-45 seconds on the floor by trait +38 with the count-out off; 30-90 under rule 0x4000),
   apron_vs_floor and ai_decide_apron_jump (modes 87 / 88, the apron dives). Open: ai_decide_apron_jump measures the
@@ -422,7 +423,7 @@ emulator with recorded traces (`dump.py`):
   4-CPU tag recording would exercise the tag helpers.
   Later the same day: those 13 are in C too (with ai_others_dirs, ai_advantage, ai_chance_by_advantage and
   segment_hit kind 0 in nm_bounds.cpp), and mode 25 was checked against the asm (it matches). No ai stubs are
-  left; the CPU modes outside the 26 the recording uses still stop a replay by number (ai_mode_run). Quirk kept:
+  left (all 145 modes are ported since; see "AI port and the 4-CPU match" below). Quirk kept:
   ai_lockup_tag_check's loop over the wrestlers never advances, so in types 0xC000 it only looks at slot 0.
   Checked in RAM the same day (nm_replay --step --keep-going over the 4-CPU tag recording, 1,085 of 1,500
   frames run): every mode, step, timer, held / pressed button, stick and target byte of the four AI blocks
@@ -440,10 +441,10 @@ emulator with recorded traces (`dump.py`):
     frames per tick in the game, 1 per tick in the C (about 900 slot-frames differ only in that and what
     follows from it). wrestlers_ground_contact steps every wrestler by 1, so something else steps it
     again (or skips it) on alternate frames: not found yet in the code.
-  - State 0x22 (a strike) moved slot 2 from (88, 90) to (112, 109) in one frame at record 21 of the 4-CPU
-    recording; the C left it in place (6 more frames like it).
+  - ~~State 0x22 (a strike) moved slot 2 from (88, 90) to (112, 109) in one frame at record 21 of the 4-CPU
+    recording; the C left it in place (6 more frames like it).~~ Gone: `nm_tag_cpu_h` matches.
   - whip_direction: at an opponent slumped in a corner, a corner whip in front of the whipper reads
-    registers the original never set (stopped as unported).
+    registers the original never set (an NM_UNPORTED guard; the only C it could be is a guess).
   - Later: the runner's 0x0C and whip_run_inputs are in too, and the whip checks out: 367 of 376 slot-frames
     of 0x0B / 0x0C identical (after a fix: whip_direction reads the d-pad from the input entry's +0x0A, not
     the held buttons). The other 9 differ only in damage_hist_pos, most likely a recording artifact:
@@ -451,9 +452,9 @@ emulator with recorded traces (`dump.py`):
     match_clock_tick, so the clock (0x8016B930) moves 0 or 2 between such records and the once-a-second
     damage history lands a frame apart. Fields set after the wrestlers' update can lag that way.
     Fixed in the recorder 2026-11-03: `akiemu --tick-hook` ends a frame only between whole ticks (clock +1
-    on every record of two 4-wrestler recordings, 409 and 74 misses without it). Still to do: re-record the
-    4-CPU tag trace with the hook and re-run the replay to see whether the damage_hist_pos and apron-partner
-    2 / 0 differences go away. The same measurement found the logic tick runs slower than 30 Hz in one
+    on every record of two 4-wrestler recordings, 409 and 74 misses without it). ~~Still to do: re-record the
+    4-CPU tag trace with the hook~~ Done: both differences went away (`nm_tag_cpu_h`, `nm_tag_start_h`). The old
+    unhooked `nm_tag_cpu` and `nm_tag_start` still show those artifacts in a regression run and can be ignored. The same measurement found the logic tick runs slower than 30 Hz in one
     save (28-29 Hz, P2 down with both run-ins on the floor) but never runs two ticks in one frame or
     catches up (frame_loop.md).
   - Andrew's tag-start save (`nm_tag_p1_near_partner_match_almost_done_loading.state`, script
@@ -467,7 +468,7 @@ emulator with recorded traces (`dump.py`):
     `nm_tag_start.json`; traces `_h`): the artifacts are gone. Tag start: AI blocks 600 / 600, the
     wrestlers' states 2,332 / 2,336 slot-frames, 13 of 481 frames fail at all (the models' pose and pos as a
     taunt, 0x1B, ends). 4-CPU: AI blocks 1,491 / 1,500, the ported states 3,706 / 3,734; one record held two
-    ticks (nm_replay now runs as many ticks as the clock moved). Open: the taunt's end (pose, pos).
+    ticks (nm_replay now runs as many ticks as the clock moved). ~~Open: the taunt's end (pose, pos).~~ Gone: both `_h` traces replay clean.
   - Later the same day (hooked traces): P1's taunt (`nm_tag_taunt.json`) and P1 / P2 tagging in from the
     tag-start save (`nm_tag_tagin.json`) replay identical in every ported state. On the 4-CPU trace the
     running shoulder block (0x07) is in and identical (45 / 45 slot-frames, after a fix: `strike_slide`
@@ -483,7 +484,8 @@ emulator with recorded traces (`dump.py`):
     dir / fall_chance; `run_start` aims at facing_to_opponent (+0x24), not facing. All four tag traces
     now replay identical in every ported state (4-CPU 5,972 / 5,972 slot-frames; tag start 2,356; taunt
     1,348; tag-in 1,312), with 7 one-frame unported paths left on the 4-CPU trace.
-  - Open: on frame 309 of the 4-CPU trace the game makes 57 rng_main draws and the C 56 (every other
+  - ~~Open~~ Gone (`nm_tag_cpu_h`, all 1,500 frames of AI blocks and wrestler records now match; which later fix cured it
+    was not traced): on frame 309 of the 4-CPU trace the game makes 57 rng_main draws and the C 56 (every other
     frame matches), so slot 3's perception and mode 32 timer come out one pool entry off for that frame.
     The C's draws that frame are all AI (perception, ai_tag_help_check, ai_wants_tag_out,
     ai_decide_apron_side, ai_decide_special / ai_decide_move_list for slot 2's ground attack); the asm of
@@ -501,10 +503,10 @@ emulator with recorded traces (`dump.py`):
   - ~~The outward elbow drop needs the aerial code~~ Done the same day (`src/nomercy/nm_aerial.cpp`):
     `dive_aim`, `aerial_step`, `aerial_height`, `special_move_kind`, `dive_counter`, `dive_land_hit`,
     `special_move_land` and states 0x75 / 0x76 / 0xC0; the elbow-drop recording replays identical with no
-    frame skipped. Wrestler +0x2A0 is named `dive_target` (types.h). Still unported in it: a dive from a
-    ladder (`dive_aim_target`), and a dive onto an object (`object_set_motion`). The elbow drop missed
+    frame skipped. Wrestler +0x2A0 is named `dive_target` (types.h). A dive from a ladder and a dive onto an object were
+    ported with the ladder match, below. The elbow drop missed
     in the recording, so `dive_counter` / `dive_land_hit` ran their tests but not a landing.
-  - `pair_scripted_place` still stops for some state on 2 frames of the tag-in recording.
+  - ~~`pair_scripted_place` still stops for some state on 2 frames of the tag-in recording.~~ It is complete now.
 - Andrew's cage and whip recordings (2026-11-03: `nm_cage_match_irish_whip_and_strike`,
   `nm_irish_whip_and_throw`, `nm_irish_whip_and_big_throw`, `nm_climb_onto_cage_and_climb_back_down`,
   `nm_lose_stamina_on_cage`, `nm_cage_move_and_strikes`): all six replay with no frame skipped and every
@@ -513,9 +515,8 @@ emulator with recorded traces (`dump.py`):
   `lockup_place_move`, `grapple_attempt_double`, states 0x24, 0x5B, 0x5C; on the cage wall `walk_move`,
   `walk_vector`, `turnbuckle_check`, `turnbuckle_anim`, the cage case of `lying_body_axis`,
   `cage_climb_check`, `place_from_zone_pair`, states 0xC6, 0xC7, 0xCC, 0xCF; and the `pair_scripted_place`
-  cases for 0x5C and the cage drop. Still unported on the way: a whipped runner through a cage door
-  (`area_change`), the states the climb starts (0xC8 when reached by `cage_climb_check` from the ring,
-  198, 199 via `turnbuckle_check` and 202 were not entered in these recordings beyond what replayed).
+  cases for 0x5C and the cage drop. Ported since, and no recording reaches them: a whipped runner through a cage door
+  (`area_change`), the states the climb starts (0xC2, 0xC3, 0xC8, 0xCA, 0xCB).
 - Andrew's cage victory and turnbuckle recordings (2026-11-03, 11 of them): 9 replay with no frame skipped and
   every wrestler, object and AI record identical (`nm_cage_victory_failure`,
   `nm_cage_activate_special_and_trigger_win_condition_by_climbing_over`, `nm_cage_high_succesful_elbow_drop`,
@@ -541,7 +542,7 @@ emulator with recorded traces (`dump.py`):
     turnbuckle_grapple / grappled), `state_75_apron_dive`.
   - Not exercised by these recordings, so read but unchecked: the 0x79 grapple-pair branch (0x44 / 0x48 /
     0x4A), the pin pair at the end of a dive (0x44 / 0x45 step 3), a 0x79 dive onto an object
-    (`object_set_motion`, stops as unported), 0x39's reversal (chance_roll kind 11) and its 0x55 path.
+    (`object_set_motion`), 0x39's reversal (chance_roll kind 11) and its 0x55 path.
   - `nm_submission` frame 410, slot 1 (open): region[3] drops from 46.6 to 0.5 in the recording, with no health
     change, in state 0x49 step 1 under the attacker's 0x48. The C does not do it; every other record matches. Not the
     skipped frames, as first guessed: 0x46 is ported and none are skipped now. The asm's only writers of the array are
@@ -554,25 +555,23 @@ emulator with recorded traces (`dump.py`):
   from `_re_docs/symbols/nomercy/state_enum.toml`). The raw numbers in the code were rewritten by script; names are as
   sure as each handler's notes. Open: 0x75 / 0x76 and 0x79-0x7D are named by their moves until someone says what those are.
 - AI mode enum (2026-11-03): modes are `ai_mode::Name` (`src/nomercy/nm_ai_mode_ids.h`, generated by
-  `tools/decomp/gen_states.py` from `_re_docs/symbols/nomercy/ai_mode_enum.toml`). Only 32 of the 145 modes appear in any
+  `tools/decomp/gen_states.py` from `_re_docs/symbols/nomercy/ai_mode_enum.toml`). 53 of the 145 modes appear in a
   recording (`[recorded]` in that file); every other entry says so on hover and is named from the code alone. A few
   numbers that aren't modes were mislabelled by the rewrite and fixed by hand; more would be wrong labels, not behaviour.
   Vague mode functions and `ai_try_mode_67` / `_89` were renamed; "Renamed from" is on each in the TOML.
-- The running game (2026-11-03, `src/nomercy/nm_run.cpp`, from IDA drafts, **no recording reaches most of it yet**):
-  0x08, 0x0D-0x10, 0x15, 0x16, 0x19, 0x1D, 0x1E, 0x71, 0x78, 0x99, 0x9E, 0x9F, 0xA0, 0xA1. Still stopping as unported:
-  `run_corner_stop` (0x78's take-off) and `pair_scripted_place`
-  for 0xA1 and 0x89. The kick-catch recordings (`nm_catch_and_counter_kick`, `nm_catch_kick_press_b_...`) replay
+- The running game (2026-11-03, `src/nomercy/nm_run.cpp`, from IDA drafts): 0x08, 0x0D-0x10, 0x15, 0x16, 0x19, 0x1D, 0x1E,
+  0x71, 0x78, 0x99, 0x9E, 0x9F, 0xA0, 0xA1. Recordings now run 0x0D, 0x0E, 0x19, 0x9E, 0xA0 and 0xA1; the others are in the
+  unvalidated list below. The kick-catch recordings (`nm_catch_and_counter_kick`, `nm_catch_kick_press_b_...`) replay
   identically, the first check of a draft-ported state (0x69 / 0x6A).
 - The ground game and counters (2026-11-03). Ported: 0x25, 0x32, 0x36, 0x37, 0x46, 0x47, 0x4D, 0x97, 0x98,
   `ground_grapple_start`, `ground_grapple_defend`, `recover_tick_ground`, `input_stir`, `input_c_left`. Andrew's 9 ground
-  recordings replay with every wrestler and AI record identical; only `nm_stand_P2_...` skips frames (30, in
-  `match_frame_extras`, paused play, unported). `nm_ground_hold` and the rest of `nm_submission` are clean now too.
+  recordings replay with every wrestler and AI record identical; `nm_stand_P2_...` skipped 30 frames in
+  `match_frame_extras` until that was ported, and is clean now. `nm_ground_hold` and the rest of `nm_submission` are clean now too.
   - **Port bug:** 0x4E step 1 returned where the asm falls into the shared slide and bounds at the end of the switch.
   - Renamed: `state_32_dazed` (was `state_32_ropes_lean`; the ropes are only its apron case), `state_97_spin_dazed` (was
     `state_97_l_on_ropes`), `state_98_spun` (was `state_98_on_ropes_taken`).
   - Counters, `src/nomercy/nm_counter.cpp`: 0x64-0x69, 0x6A, 0x6C, 0x6D, 0x88, 0x89, `finisher_full_spirit_roll`,
-    `object_hand_over`. **Most have no recording that reaches them yet**, and 0x89's `pair_scripted_place` case still
-    stops as unported.
+    `object_hand_over`. Recordings now run all but 0x68, 0x88 and 0x89, which are in the unvalidated list below.
   - **Method:** those were the first states drafted from IDA's pseudocode (`tools/decomp/hr_draft.py`, from
     export.json, types.h applied) instead of read from the asm. Hex-Rays on MIPS drops f32 arguments (uninitialised
     v-variables), which the tool's asm-order list fills in, and it can't help with `pair_scripted_place`'s shared tails.
@@ -597,8 +596,7 @@ emulator with recorded traces (`dump.py`):
     hand point is stale in a step replay. That is a guess; not ruled out as a real difference.
   - Bleeding and first blood are written up in `match_rules.md`. **First blood itself is not yet seen in a recording**
     (rule 0x1000: the bleeding recording has rules 0x833), nor the guest referee's C-left calls.
-  - Read but not exercised: lifting a table (0x8C with `arena_zones_swap`, `crowd_group_show`,
-    `effect_group_show`), a dive from a ladder at a table (`dive_aim_target`), a whipped runner into a ladder.
+  - Recordings now run 0x8C, `arena_zones_swap`, `crowd_group_show` and `dive_aim_target`. Not exercised: `effect_group_show`.
   - More renames: `state_2F_bleeding` (was `state_2F_ropes_step_through`, a call-graph match that was wrong),
     `state_8C_lift_object` (was `state_8C_steps_grab`), `input_c_left_held` (was `guest_referee_call`, which is only
     part of what it does).
@@ -614,8 +612,8 @@ emulator with recorded traces (`dump.py`):
     48). Harmless, since only faces that were written get read, and kept as is.
   - The port keeps the faces in a scratch area of the RAM image (0x807FFE00), because `segment_hit` reads
     walls from RDRAM. The N64 has them on its stack.
-  - Still unported nearby: 0x90 and the double-team states. The ladder AI modes (133-139) have not run on any
-    recording that drives a CPU on the ladder.
+  - ~~Still unported nearby: 0x90 and the double-team states.~~ Ported, and recordings run them. CPU recordings run the
+    ladder modes 133-136, 138 and 139; 137 does nothing and has not run.
 - Weapons and loose objects (2026-11-03, `src/nomercy/nm_object.cpp`, from the asm; traced with Andrew's
   input recording of Kane vs Stephanie: steps, a crowd weapon, a throw, a count-out). Decompiled:
   `object_model_update` (main segment; the render binding is left to the host, the debris pick's
@@ -636,16 +634,13 @@ emulator with recorded traces (`dump.py`):
   - The wrestler model poses (`models`) differ on 11 of 1,014 frames of that recording (slots 0, 1 and
     3, in threes, e.g. records 34-36, 52-54, 140-142, 547-548), with every wrestler record identical:
     something in the animation posing (`nm_model.cpp`) at those frames, not looked at yet.
-  - Still unported on it: `input_c_left_held` (C-left held: the guest referee, `input_weapon_use`,
-    `input_c_left` and the holds it starts; 4 frames) and `input_c_up` with a direction (2 frames).
-    `place_from_zone_pair` (dropping off the cage wall), the debris objects' matrix (type 31+), a
-    carried object (flags 0x03), a thrown object hitting another (`object_set_motion`) and the
-    ladder paths stop as unported.
+  - ~~Still unported on it~~ all ported since, and that recording's paths replay. The one exception is the debris
+    objects' matrix (type 31+), which is a real NM_UNPORTED in `objects_probe_points`.
 - Count-outs and the time limit (2026-11-03): `countout_tick` and `match_clock_tick` are decompiled from the
   asm (`src/nomercy/nm_frame.cpp`, `match_rules.md`); DQs were already in (`strike_dq_check`: a weapon strike,
   strike flags 0x100600, on the other legal man under rule 0x2000). Still open:
   - ~~`match_result` is a stub~~ (decompiled from the asm 2026-11-03, with match_end's over-the-top, guest
-    referee and falls-counted paths and the elimination tallies `result_stats_record`; not trace-checked).
+    referee and falls-counted paths and the elimination tallies `result_stats_record`; recordings run both now).
   - ~~**[RAM]** a count-out has not been seen in a trace~~ Seen 2026-11-03 in Andrew's input recording
     `kane_vs_steph_picks_weapon_throws_it_gets_counted_out_loses` (10-second count-out, Kane counted out
     on the floor): the match records (match_b: counts, clock, flags) replay identical on every frame the
@@ -655,25 +650,109 @@ emulator with recorded traces (`dump.py`):
   (0x92) and when he may stay (`idle_check`, corrected from the asm, `may_stay_inside`) are written out;
   Wrestler +0xDE is named `tag_health`. Still open:
   - ~~no tag seen yet~~ Human tags seen 2026-11-03 (d-pad toward the partner's apron side plus C-up, with
-    the partner's hand out, idle_flags 0x08; `nm_tag_tagin.json`): 0x93 / 0x94 replay identical. Still not
-    seen: a CPU tagging out on its own (the 4-CPU save did not tag in 1,500 frames).
-  - The CPU's tag-out wish (`ai_wants_tag_out`, sub_800FB4C0's health drop of 51 against tag_health) and the
-    tag help time option (0x800AA04E) are not read yet.
-  - `pair_scripted_place` (0xDC4 bytes) is not decompiled; 0x94 and about 30 paired states use it.
+    the partner's hand out, idle_flags 0x08; `nm_tag_tagin.json`): 0x93 / 0x94 replay identical. ~~Still not
+    seen: a CPU tagging out on its own~~ Seen in the longer 4-CPU chunks (k0004, k0009-k0011: `tag_in`, 0x94).
+  - ~~The CPU's tag-out wish~~ (`ai_wants_tag_out`) is ported and runs in recordings. The tag help time option
+    (0x800AA04E) is not read yet.
+  - ~~`pair_scripted_place` is not decompiled~~ It is complete (`nm_tag.cpp`).
 
-- AI port and the 4-CPU match (2026-11-03): 106 of the 145 modes are now ported; 22 functions (about 0x5E00
-  bytes, modes 4 / 5, 11-14, 36, 37, 63-67, 77-85, 91, 96-99, 103, 110, 117, 118, 120, 127-129, 133, 135, 139, 141)
-  are left and still stop a replay by number. All key-frame chunks of `nm_4_fighters_all_cpu` k0000-k0009 replay with
-  no skips and identical states and AI blocks (6,180 frames, each stepped from the recorded frame before it). That run found and fixed:
+- AI port and the 4-CPU match (2026-11-03): all 145 modes are now ported (`ai_mode_run` has a case for every one).
+  Only 53 of them run in a recording, so the other 92 are read from the code and asm and have not been checked
+  against the game; `[recorded]` in `ai_mode_enum.toml` lists them. Key-frame chunks k0000-k0011 of
+  `nm_4_fighters_all_cpu` (about 10,700 frames) replay with no skips and identical states and AI blocks, each frame
+  stepped from the recorded frame before it, so it is not yet a free run of a whole match. Some chunks run very long
+  because a save must land on a clean frame (k0010 ran past 3,000 frames). That run found and fixed:
   - `tag_try_partner`: the legal man outside the ring never tags (the check applied only inside the ring).
   - `move_across_ropes_follow`: pair_follow takes mask 0x300 / 0xC00 by dir and joints 0xFFFFE, not (0, 2).
   - `strike_land`: a hit on a slumped wrestler (strike 0x20000) sets hit_flags 0x04; 0x20 makes it 0x0C.
   - `pair_scripted_place` is now complete, with the third argument (the d-pad, for states 0x11 / 0x13) the IDA draft
-    drops. Its callers in state 0x11 are not ported yet.
+    drops. Its callers in state 0x11 were ported after this.
   - Renamed `ai_behind_opponent` to `ai_ground_move_needs_pickup`: it picks the ground move slot by side and asks
     whether the moveset marks it 0x200 or it is move 2843. Mode 23 is now `GrappleUnlessPickUpMove`.
   Open: in k0004 from frame 64, 28 frames of object 4's model record lag the recording by one frame (the object record
   itself matches). It looks like the order the held object's model is updated in. It does not affect game state.
+
+- Ladder match with two CPUs (`nm_1p_vs_cpu_vs_cpu_ladder_match_start`, 2026-11-03): key-frame chunks replay with no
+  skips and identical states and AI blocks. New modes it ran: 17, 19, 133 and 134. Fixed from it: the catch of a whipped
+  runner (`grapple_attempt_resolve`) returns 1, so the attacker does not also slide that frame. Ported from it: the
+  double-team states 0x83-0x85, `double_team_place`, `double_team_slide`, `double_team_grapple_start`. Wrestler +0x2AC
+  is now `saved_tilt_x` / `saved_facing` / `saved_tilt_z`. The recordings `nm_full_cpu_ladder_victory` and `nm_cpu_gets_ladder_victory` run the climb modes 135, 136, 138 and 139
+  to a CPU's win and match the game; `ai_mode_135` read the ladder's flags as 32 bits, not 16. `match_frame_extras` was ported later and
+  the long chunk k0035 runs through the end replay with no skips. Open: object 6's model record differs on single frames
+  (k0000 frame 41, then 86 and 107 of a later chunk) and on 222 frames of k0035 from frame 591, while its object record matches.
+
+### No Mercy: unvalidated ports (2026-11-03)
+
+These are ported from the ASM and IDA drafts, placed in their system's file, and no recording has run them, so they are
+not checked against the game. Each has `notes = "Unvalidated: ..."` in its TOML entry, which `port_status.py` turns into
+`validated = "none"`. When a recording reaches one and it matches, remove the note. Only functions the code does not
+explain go in `nm_uncategorized.cpp` (today 0xD2, a test pose nothing sets).
+
+- **How the list was made:** a scratch build marked every function and replayed all 131 recordings and chunks with it (none
+  skip a frame). That corrected the first list, which I had applied by address: `state_00_pre_bell`, `wrestler_bbox` and
+  `match_frame_extras` did run, and 62 functions marked `confirmed` never had. `validated = "recording"` means a recording
+  ran it and matched, at function level only: a branch inside it may still be unreached. `status` no longer says this.
+- `Confirmed 2026-11-02` at the start of a desc is older and means the name's meaning was settled from code and viewer
+  tags. It says nothing about the port.
+- Not clean in a regression run, all known: `nm_tag_cpu` and `nm_tag_start` (old unhooked recordings, use `_h`), the two
+  pause and quit recordings (input in the menu is not captured), `nm_submission` frame 410 (open, above).
+- HUD and font functions are in `nm_hud.cpp` but nothing calls them: the match logic reports HUD events through `host_hud`.
+- `nm_strings.cpp` ports the name, size and theme lookups. Their tables are game data read from memory at runtime; none are in the source.
+- Still host: the debris object `sub_8002365C`, and main-segment drawing and text (`hud_box_build`, `text_create`). Libultra and system code is left out.
+- Remaining `NM_UNPORTED`: guards for values the game does not produce, and the debris object in `objects_probe_points`.
+- Uncertain from the port: `match_frame_extras` passes model_animate's stack arguments by guess (facing 0, mode third). It runs in two recordings but only affects the pose.
+- Fixed: `move_texture_stamp`'s comment had bytes 0x14 / 0x15. It reads the player's bytes 12 and 13, as `object_spawn_for_move` does.
+- Renamed 2026-11-03, the code contradicting the old name: `state_D2_test_pose` (was `state_D2_ram_strike`), `state_A7_referee_at_hold`
+  (was `state_A7_stay_down_getup`; enum `RefereeAtHold`, was `DuckBackBreakingGrab`), `state_C9_strike_at_cage_wall` (was
+  `state_C9_strike_turnbuckle`), `state_86_floor_grapple_attacker` (was `state_86_chain_received`), `floor_grapple_anim` / `_slide` (were
+  `chain_move_*`), `arena_ramp_height` (was `arena_collision_build`), `zone_landing_sound` (was `zone_kind`), `state_C3_cage_whip_defender`,
+  and the vague `state_2C`, `state_BF`, `state_5A`. The TOML entry 0x800E74B8 `anim_frame_event_a` is removed: it is the middle of state 0x1D's handler (0x800E7498).
+- **To decide with the viewer:** 0xA7's animations were tagged as ducking back from a grab; the setter makes it the guest referee at a hold. The tags may just describe how the animation looks.
+- The list (239): `ai_arena_target`, `ai_decide_apron_jump`, `ai_decide_backstage`, `ai_decide_both_cage_wall`, `ai_decide_both_raised`, `ai_decide_cage_wall_vs_ring`, `ai_decide_change_area`, `ai_decide_finisher`, `ai_decide_floor`, `ai_decide_floor_b`, `ai_decide_opponent_raised`, `ai_decide_ropes`, `ai_decide_self_raised`, `ai_decide_vs_cage_wall`, `ai_decide_vs_lying_c`, `ai_decide_wait_or_engage`, `ai_finisher_kind`, `ai_go_outside_steps`, `ai_line_up`, `ai_list_build`, `ai_list_pick_floor_b`, `ai_lists_init`, `ai_lockup_special`, `ai_mode_100_ropes_l_move`, `ai_mode_101_go_to_area`, `ai_mode_103_walk_around`, `ai_mode_104_circle`, `ai_mode_110_c_left_turn`, `ai_mode_111_lockup_whip`, `ai_mode_113_special_move`, `ai_mode_114_l_vs_runner`, `ai_mode_115_timed_follow_up_strike`, `ai_mode_116_run_ropes`, `ai_mode_117_lockup_react`, `ai_mode_118_apron_walk_to_tag`, `ai_mode_11_side_step_and_run`, `ai_mode_120_lockup`, `ai_mode_121_cage_climb`, `ai_mode_123_walk_to_edge_then_c_right`, `ai_mode_124_walk_dir`, `ai_mode_127_walk_to_edge_and_climb_out`, `ai_mode_130_c_up_down`, `ai_mode_131_block_when_level`, `ai_mode_132_strike_from_cage_wall`, `ai_mode_137_do_nothing`, `ai_mode_13_line_up_and_run_in_strike`, `ai_mode_140_do_nothing`, `ai_mode_141_after_crowd_weapon`, `ai_mode_142_do_nothing`, `ai_mode_144_chase_last`, `ai_mode_20_pickup`, `ai_mode_27_do_nothing`, `ai_mode_28_do_nothing`, `ai_mode_36_leave_ring`, `ai_mode_37_walk`, `ai_mode_38_evade_unless_special`, `ai_mode_44_run_at`, `ai_mode_46_hold_block`, `ai_mode_4_line_up_and_run_in`, `ai_mode_52_c_left`, `ai_mode_56_dodge_dive`, `ai_mode_57_move_from_corner`, `ai_mode_60_walk_zone`, `ai_mode_62_go_outside`, `ai_mode_63_walk_to_edge_and_dive`, `ai_mode_67_vs_carried`, `ai_mode_68_run`, `ai_mode_69_kick_catch`, `ai_mode_70_leg_caught`, `ai_mode_71_walk_down`, `ai_mode_72_walk_to_centre`, `ai_mode_73_c_left_at_downed_opponent`, `ai_mode_82_approach_downed_opponent_and_act`, `ai_mode_86_circle_then_block`, `ai_mode_87_walk_to_opponent_zone_axis`, `ai_mode_88_run_attack`, `ai_mode_89_vs_lying`, `ai_mode_8_go_pin`, `ai_mode_90_run_to`, `ai_mode_91_walk_to`, `ai_mode_92_go_to_corner`, `ai_mode_93_do_nothing`, `ai_mode_94_corner_set_up`, `ai_mode_95_vs_runner_reply`, `ai_mode_96_approach_downed_opponent_by_angle`, `ai_partner_busy`, `ai_run_time`, `ai_set_mode_arg`, `ai_set_mode_b`, `ai_side_target`, `ai_state_init`, `ai_style_class`, `ai_style_lookup`, `ai_tag_side_check`, `ai_try_line_up_on_lying_opponent`, `ai_try_run_at_dazed_opponent`, `area_change`, `arena_ramp_height`, `attire_get`, `attire_ptr`, `banner_text_set`, `bits_read`, `carry_walk`, `corner_run_step`, `damage_history_init`, `dpad_side`, `effect_group_show`, `fall_count_add`, `floor_grapple_anim`, `floor_grapple_slide`, `font_bit`, `font_char_draw`, `font_char_index`, `font_char_width`, `font_glyph_draw`, `hud_clock_draw`, `hud_count_hide`, `hud_count_show`, `hud_countout_number`, `hud_countout_show`, `hud_entrance_reset`, `hud_entrance_title`, `hud_ladder_message`, `hud_message_refresh`, `hud_message_show`, `hud_near_fall_message`, `hud_result_message`, `hud_submission_message`, `hud_text`, `illegal_man_leave`, `match_buffers_reset`, `match_init_wrestlers`, `match_request`, `move_metrics_measure`, `move_walk_step`, `move_walk_target`, `moveset_unpack`, `music_select`, `name_text_build`, `name_text_load`, `node_set_xy`, `object_clear`, `objects_match_init`, `recover_tick_ground`, `reversal_check`, `roster_entry_index`, `roster_name_bank`, `roster_name_id`, `roster_wrestler_index`, `run_corner_stop`, `slot_load_b`, `state_08_run_weapon_strike`, `state_11_apron_lockup_c_down`, `state_12_apron_lockup_pushed`, `state_15_run_into_corner`, `state_16_run_knockout_fall`, `state_1A_corner_rebound_strike`, `state_1C_corner_taunt`, `state_1D_l_vs_runner`, `state_1E_run_hop_over`, `state_29_break_up`, `state_2C_strike_held_upside_down`, `state_2E_tko_check`, `state_34_held_upside_down`, `state_3A_pull_down`, `state_3B_pair_receiver`, `state_3C_place_up`, `state_3E_corner_hang_flip`, `state_3F_corner_reversal`, `state_40_yank_down`, `state_59_move_walk_attacker`, `state_5A_move_follow_up_defender`, `state_5D_chain_move`, `state_5E_chain_move_defender`, `state_68_dive_dodge`, `state_71_running_target_move`, `state_72_rope_taunt`, `state_73_apron_move`, `state_77_apron_to_ring_move`, `state_78_running_move`, `state_7E_walk_to_climb`, `state_81_carry`, `state_82_carried`, `state_86_floor_grapple_attacker`, `state_87_pulled_from_above`, `state_88_catch_flyer`, `state_89_caught_flying`, `state_8E_object_pair_move`, `state_91_weapon_pickup`, `state_95_apron_partner`, `state_96_leave_after_fall`, `state_99_roll`, `state_9C_floor_to_apron_grapple`, `state_9D_floor_to_apron_grappled`, `state_9F_run_dodge`, `state_A3_run_in`, `state_A4_illegal_leave`, `state_A5_run_to_side`, `state_A6_referee_count`, `state_A7_referee_at_hold`, `state_A8_referee_countout`, `state_A9_referee_call`, `state_AB_ladder_off`, `state_B0_ladder_top_leave`, `state_B9_ladder_mid_strike`, `state_BA_ladder_top_shove`, `state_BB_ladder_top_yank`, `state_BE_walk_in`, `state_BF_strike_raised_at_floor`, `state_C1_hit_cage_wall`, `state_C2_cage_whip`, `state_C3_cage_whip_defender`, `state_C8_cage_climb_start`, `state_C9_strike_at_cage_wall`, `state_CA_cage_hang_hit`, `state_CB_run_at_cage_climber`, `state_D0_drag`, `state_D1_dragged`, `state_D2_test_pose`, `stats_clear`, `str_copy`, `string_get`, `string_get_a`, `string_get_b`, `string_get_value`, `walk_to_angle`, `whip_ctx_dpad`, `whip_ctx_steer`, `whip_ctx_targets`, `whip_push_check`, `wrestler_data_unpack`, `wrestler_model_set_costume`, `wrestler_model_visible`, `wrestler_reset`, `wrestler_set_size`, `wrestler_start_place`, `zone_is_turnbuckle_a`, `zone_is_turnbuckle_b`, `zone_landing_sound`.
+
+### No Mercy: static checks (2026-11-04)
+
+From `py tools/decomp/static_checks.py --detail` (binary vs port vs symbol files, no emulator). Every state,
+AI-mode and animation constant the port sets agrees with the machine code where both sides are constants (293
+functions); these are the things it found that need reading.
+
+- **IDA fragments with their own entries.** IDA ended four functions early and made the rest separate
+  functions: `anim_frame_event_run` (`0x800E76D0`) is the tail of `state_1E_run_hop_over`;
+  `anim_frame_event_b` (`0x800E7B54`) and `anim_frame_event_c` (`0x800E7BF8`) are steps of
+  `state_2F_bleeding`; `sub_800E74B8` is the body of `state_1D_l_vs_runner` (the 0x20-byte "function"
+  falls through into it). The port has each handler whole; the symbol entries describe the pieces as
+  animation frame callbacks (the caller at `0x8000ABC8` is probably a call into another overlay at the
+  same address). How should the pieces be recorded: removed, or kept as "part of" entries? (`states.toml`,
+  `bulk.toml`)
+- **`reversal_check` (`0x800ED518`) returns a value.** All 3 callers branch on v0 after the call; the
+  proto says void and the port tests `o->flags_f0 & 2` after it instead. Check the return is exactly that
+  flag on every path. Also `vec_from_s16` (`0x8012EC5C`, v0 read after 12 of 26 calls) and `sfx_play`
+  (`0x800173C0`, 6 of 30): does each return its output pointer / a handle? (`bulk.toml`)
+- **Wrappers the port inlined.** In the binary `double_team_slide` (`0x8012A308`) calls
+  `keep_in_bounds_masked` (`0x8012C9F4`, not ported), the port calls `keep_in_bounds`; `carry_walk`
+  (`0x80125748`) calls `wrestler_slide_with` (`0x8012C044`), the port `wrestler_move_step`;
+  `segment_hit` (`0x8012F050`) calls `quad_contains_point` and `vec_from_s16`, the port `vec_cross`.
+  Check the inlined arguments match the wrappers'.
+- **One side computes what the other has as constants** (59 functions, the "a'" lists): mostly a helper
+  taking the animation as a parameter (`small_pair_attacker(ctx, 12077)`) or a table, but each needs a
+  look, e.g. `state_AE_ladder_control`, `run_exit_check`, `input_weapon_use`, `lockup_place_move`,
+  `strike_across_ropes`.
+- **States and modes nothing sets with a constant**: 0x2E, 0x2F, 0x79-0x7D, 0x7E, 0x8F, 0x9A, 0x9B, 0xA6
+  and 12 more; AI modes 8, 16-18, 27, 28, 52, 59, 82-85 and 14 more. Each is reached through a computed
+  value (a move record, a pick table, `state + n`) or not at all. The pick tables are data in the
+  overlay and can be decoded to finish the graph. (`ai.md`, `README.md`)
+- **Symbol-file hygiene** (mechanical, no RE needed): 43 "Entered through the state setters from:"
+  lists use names that were renamed since (e.g. `state_33_recover_bent`); 162 descs keep an "Earlier
+  notes:" history; 34 `confirmed` entries still say "unchecked" / "probably" / "?" (mostly the
+  "Name from its Revenge match ..., unchecked" sentence); 14 set_state / ai_set_mode calls use a raw
+  number where the enum has a name (e.g. `wrestler_set_state_now(w, 48)` in `apron_aerial_tail`).
+
+#### No Mercy: animations to tag in the viewer (static checks)
+
+118 animations that state handlers start with a constant id have no tag in `anim_tags.json` (of 216 such
+ids, 105 are tagged). Tags are the one check on a state's name that does not come from reading the
+code, so these are the cheapest confidence gain. The per-state list is in the "f." section of
+`static_checks.py --detail`.
 
 ## World Tour: outside the match code
 

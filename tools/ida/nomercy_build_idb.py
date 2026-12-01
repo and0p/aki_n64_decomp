@@ -34,15 +34,31 @@ PIECES = [
 ]
 # --overlay c: the menu overlay ovl_c (match_rules_build and the match set-up menus) instead of ovl_e,
 # in the second slot: text 0x80106760-0x80147EE0, data to 0x80155620, bss to 0x8015BA00.
+# ovl_a (shared menu / story code) sits in the first slot beside ovl_b, ovl_c and ovl_d, which call into it.
+OVL_A = (0x057310, 0x081210, 0x800D9960)  # text 0x800D9960-0x800F2940, data to 0x80103860, bss to 0x80106760
 PIECES_C = [
     (0x001000, 0x057270, 0x80000400),
+    OVL_A,
     (0x0AE390, 0x0FD250, 0x80106760),  # ovl_c text/data
 ]
 # --overlay b: the story-mode overlay ovl_b (the Championship script interpreter) in the second slot:
 # text 0x80106760-0x8011EBD0, data to 0x801338E0, bss to 0x8016CDD0.
 PIECES_B = [
     (0x001000, 0x057270, 0x80000400),
+    OVL_A,
     (0x081210, 0x0AE390, 0x80106760),  # ovl_b text/data
+]
+
+# --overlay d: ovl_d in the second slot: text 0x80106760-0x801470B0, data to 0x8014E0F0, bss to 0x8016DA30.
+PIECES_D = [
+    (0x001000, 0x057270, 0x80000400),
+    OVL_A,
+    (0x0FD250, 0x144BE0, 0x80106760),  # ovl_d text/data
+]
+# --overlay a: ovl_a alone beside main.
+PIECES_A = [
+    (0x001000, 0x057270, 0x80000400),
+    OVL_A,
 ]
 
 
@@ -58,7 +74,7 @@ def seed_functions(path, overlay="e"):
     """Function starts of main and the chosen overlay (the other overlays share its addresses)."""
     with open(path, "rb") as f:
         dump = tomllib.load(f)
-    secs = ("entry", "main_1050", "ovl_" + overlay)
+    secs = ("entry", "main_1050", "ovl_" + overlay) + (("ovl_a",) if overlay in "bcd" else ())
     return sorted(fn["vram"] for sec in dump["section"] if sec["name"] in secs
                   for fn in sec.get("functions", []))
 
@@ -67,7 +83,7 @@ def seed_sizes(path, overlay="e"):
     """{start: size} for the same sections, for starts IDA will not turn into functions by itself."""
     with open(path, "rb") as f:
         dump = tomllib.load(f)
-    secs = ("entry", "main_1050", "ovl_" + overlay)
+    secs = ("entry", "main_1050", "ovl_" + overlay) + (("ovl_a",) if overlay in "bcd" else ())
     return {str(fn["vram"]): fn["size"] for sec in dump["section"] if sec["name"] in secs
             for fn in sec.get("functions", [])}
 
@@ -77,12 +93,12 @@ def main():
     ap.add_argument("--rom", default=os.path.join(REPO, "_roms", "WWF No Mercy (USA) (Rev A).z64"))
     ap.add_argument("--idat", default=r"C:\Program Files\IDA Professional 9.2\idat.exe")
     ap.add_argument("--out", default=None, help="output folder (default _tools/ida_nomercy, or _tools/ida_nomercy_c)")
-    ap.add_argument("--overlay", choices=("e", "c", "b"), default="e",
+    ap.add_argument("--overlay", choices=("e", "c", "b", "d", "a"), default="e",
                     help="which overlay to lay out beside main: e (the match, default), c (the menus) or b (the story)")
     args = ap.parse_args()
     if args.out is None:
         args.out = os.path.join(REPO, "_tools", "ida_nomercy" + ("" if args.overlay == "e" else "_" + args.overlay))
-    pieces = {"e": PIECES, "c": PIECES_C, "b": PIECES_B}[args.overlay]
+    pieces = {"e": PIECES, "c": PIECES_C, "b": PIECES_B, "d": PIECES_D, "a": PIECES_A}[args.overlay]
 
     rom = open(args.rom, "rb").read()
     if hashlib.sha1(rom).hexdigest() != SHA1_US:

@@ -6,27 +6,27 @@ namespace nm {
 namespace ai_mode {
 
 enum Id : s32 {
-    /// 0, ai_mode_0_think. The neutral mode: ai_choose_mode runs every frame until another mode is set. Not yet seen in a recording: named from the code.
+    /// 0, ai_mode_0_think. The neutral mode: ai_choose_mode runs every frame until another mode is set.
     Think = 0,
-    /// 1, ai_mode_1_engage. Close to the opponent: with chance = skill, reacts to what it is doing. Not yet seen in a recording: named from the code.
+    /// 1, ai_mode_1_engage. Close to the opponent: with chance = skill, reacts to what it is doing.
     EngageNearbyOpponent = 1,
-    /// 2, ai_mode_2_grapple_approach. May detour first, as against a dazed opponent. Not yet seen in a recording: named from the code.
+    /// 2, ai_mode_2_grapple_approach. May detour first, as against a dazed opponent.
     GrappleApproach = 2,
-    /// 3, ai_mode_3_run_in_and_counter. Not yet seen in a recording: named from the code.
+    /// 3, ai_mode_3_run_in_and_counter.
     RunInAndCounter = 3,
     /// 4, ai_mode_4_line_up_and_run_in. Lines up on a ring side and runs in. Not yet seen in a recording: named from the code.
     LineUpAndRunIn = 4,
     /// 5, ai_mode_4_line_up_and_run_in. Not yet seen in a recording: named from the code.
     LineUpAndRunInAlternate = 5,
-    /// 6, ai_mode_6_strike. Not yet seen in a recording: named from the code.
+    /// 6, ai_mode_6_strike.
     Strike = 6,
-    /// 7, ai_mode_7_hold_r. Holds R for 1-13 frames. Not yet seen in a recording: named from the code.
+    /// 7, ai_mode_7_hold_r. Holds R for 1-13 frames.
     ShortBlockHold = 7,
     /// 8, ai_mode_8_go_pin. Not yet seen in a recording: named from the code.
     GoPinDownedOpponent = 8,
-    /// 9, ai_mode_9_strike_follow. Presses B, and prepares the next strike during it. Not yet seen in a recording: named from the code.
+    /// 9, ai_mode_9_strike_follow. Presses B, and prepares the next strike during it.
     StrikeThenFollowUp = 9,
-    /// 10, ai_mode_10_evade. C-down with a direction from ai_evade_direction. Not yet seen in a recording: named from the code.
+    /// 10, ai_mode_10_evade. C-down with a direction from ai_evade_direction.
     EvadeAndCounter = 10,
     /// 11, ai_mode_11_side_step_and_run. Not yet seen in a recording: named from the code.
     SideStepAndRun = 11,
@@ -36,47 +36,47 @@ enum Id : s32 {
     LineUpAndRunInWithStrike = 13,
     /// 14, ai_mode_13_line_up_and_run_in_strike. Not yet seen in a recording: named from the code.
     LineUpAndRunInWithStrikeAlternate = 14,
-    /// 15, ai_mode_15_partner_decide. Tag and partner decisions; picks another mode. Not yet seen in a recording: named from the code.
+    /// 15, ai_mode_15_partner_decide. Tag and partner decisions; picks another mode.
     PartnerDecision = 15,
-    /// 16, ai_mode_16_meet_runner. Waits while the opponent runs, then acts as it arrives. Not yet seen in a recording: named from the code.
+    /// 16, ai_mode_16_meet_runner. Waits while the opponent runs, then acts as it arrives.
     CatchRunnerVariant1 = 16,
-    /// 17, ai_mode_16_meet_runner. Not yet seen in a recording: named from the code.
+    /// 17, ai_mode_16_meet_runner.
     CatchRunnerVariant2 = 17,
     /// 18, ai_mode_16_meet_runner. Not yet seen in a recording: named from the code.
     CatchRunnerVariant3 = 18,
-    /// 19, ai_mode_19_pick_up. Not yet seen in a recording: named from the code.
+    /// 19, ai_mode_19_pick_up.
     WalkToDownedOpponentAndPickUp = 19,
     /// 20, ai_mode_20_pickup. Not yet seen in a recording: named from the code.
     PickUpDownedOpponent = 20,
-    /// 21, ai_mode_21_counter_l. Not yet seen in a recording: named from the code.
+    /// 21, ai_mode_21_counter_l.
     PressLButton = 21,
-    /// 22, ai_mode_22_strike. Not yet seen in a recording: named from the code.
+    /// 22, ai_mode_22_strike.
     StrikeDownedOpponent = 22,
-    /// 23, ai_mode_23_grapple. Not yet seen in a recording: named from the code.
+    /// 23, ai_mode_23_grapple.
     GrappleUnlessPickUpMove = 23,
     /// 24, ai_mode_23_grapple. Not yet seen in a recording: named from the code.
     Grapple = 24,
-    /// 25, ai_mode_25_lockup_choose. Waits a time from the style tables, then picks. Not yet seen in a recording: named from the code.
+    /// 25, ai_mode_25_lockup_choose. Waits a time from the style tables, then picks.
     LockupChooseAction = 25,
-    /// 26, ai_mode_26_lockup_press_move. Works through a list of move and input pairs from ai_lockup_moves. Not yet seen in a recording: named from the code.
+    /// 26, ai_mode_26_lockup_press_move. Works through a list of move and input pairs from ai_lockup_moves.
     LockupPressMove = 26,
     /// 27, ai_mode_27_do_nothing. Goes straight back to Think. Not yet seen in a recording: named from the code.
     DoNothing27 = 27,
     /// 28, ai_mode_28_do_nothing. Goes straight back to Think. Not yet seen in a recording: named from the code.
     DoNothing28 = 28,
-    /// 29, ai_mode_29_grappled_struggle. Presses A, B, L and R at once, with a chance from skill. Not yet seen in a recording: named from the code.
+    /// 29, ai_mode_29_grappled_struggle. Presses A, B, L and R at once, with a chance from skill.
     StruggleWhileHeldInLockup = 29,
-    /// 30, ai_mode_30_whip_reverse. Being whipped: A or B with a chance from skill. Not yet seen in a recording: named from the code.
+    /// 30, ai_mode_30_whip_reverse. Being whipped: A or B with a chance from skill.
     ReverseWhip = 30,
-    /// 31, ai_mode_31_ground_hold. In a hold: steers toward the nearest ropes. Not yet seen in a recording: named from the code.
+    /// 31, ai_mode_31_ground_hold. In a hold: steers toward the nearest ropes.
     GroundHold = 31,
-    /// 32, ai_mode_32_wait. Not yet seen in a recording: named from the code.
+    /// 32, ai_mode_32_wait.
     WaitAndWatch = 32,
-    /// 33, ai_mode_33_apron. Holds the d-pad toward the ring centre. Not yet seen in a recording: named from the code.
+    /// 33, ai_mode_33_apron. Holds the d-pad toward the ring centre.
     HeadForRing = 33,
-    /// 34, ai_mode_33_apron. Not yet seen in a recording: named from the code.
+    /// 34, ai_mode_33_apron.
     HeadForRingAlternate = 34,
-    /// 35, ai_mode_35_drop_off_apron. Not yet seen in a recording: named from the code.
+    /// 35, ai_mode_35_drop_off_apron.
     DropOffApron = 35,
     /// 36, ai_mode_36_leave_ring. C-down then C-up toward an area: going through the ropes. Not yet seen in a recording: named from the code.
     LeaveRingThroughRopes = 36,
@@ -84,39 +84,39 @@ enum Id : s32 {
     WalkToOpponent = 37,
     /// 38, ai_mode_38_evade_unless_special. Runs ai_stick_taunt unless the meter is in a mode, then Think. Not yet seen in a recording: named from the code.
     TauntUnlessMeterMode = 38,
-    /// 39, ai_mode_39_fetch_weapon. Walks to a point; in the steps zones presses C-left: the steps or a weapon. Not yet seen in a recording: named from the code.
+    /// 39, ai_mode_39_fetch_weapon. Walks to a point; in the steps zones presses C-left: the steps or a weapon.
     FetchWeapon = 39,
-    /// 40, ai_mode_40_run. Not yet seen in a recording: named from the code.
+    /// 40, ai_mode_40_run.
     Run = 40,
-    /// 41, ai_mode_41_approach. Not yet seen in a recording: named from the code.
+    /// 41, ai_mode_41_approach.
     WalkTowardOpponent = 41,
-    /// 42, ai_mode_42_evade_grapple. Not yet seen in a recording: named from the code.
+    /// 42, ai_mode_42_evade_grapple.
     GrappleEvade = 42,
-    /// 43, ai_mode_43_wait_then_grapple. Not yet seen in a recording: named from the code.
+    /// 43, ai_mode_43_wait_then_grapple.
     WaitThenGrapple = 43,
     /// 44, ai_mode_44_run_at. Not yet seen in a recording: named from the code.
     RunAtOpponent = 44,
-    /// 45, ai_mode_45_back_off. Not yet seen in a recording: named from the code.
+    /// 45, ai_mode_45_back_off.
     BackAway = 45,
     /// 46, ai_mode_46_hold_block. Not yet seen in a recording: named from the code.
     HoldBlock = 46,
-    /// 47, ai_mode_47_block_dive. Reads the diving opponent's move and holds R on a timer. Not yet seen in a recording: named from the code.
+    /// 47, ai_mode_47_block_dive. Reads the diving opponent's move and holds R on a timer.
     BlockDive = 47,
-    /// 48, ai_mode_48_approach_downed. Not yet seen in a recording: named from the code.
+    /// 48, ai_mode_48_approach_downed.
     WalkToDownedOpponent = 48,
-    /// 49, ai_mode_49_apron_wait_taunt. Not yet seen in a recording: named from the code.
+    /// 49, ai_mode_49_apron_wait_taunt.
     ApronWait = 49,
     /// 50, ai_mode_49_apron_wait_taunt. As ApronWait, with SPECIAL. Not yet seen in a recording: named from the code.
     ApronWaitAndTaunt = 50,
-    /// 51, ai_mode_51_grapple_move. C-down, then a move by ai_mode_50_apron_wait_taunt's choice. Not yet seen in a recording: named from the code.
+    /// 51, ai_mode_51_grapple_move. C-down, then a move by ai_mode_50_apron_wait_taunt's choice.
     RunThenMove = 51,
     /// 52, ai_mode_52_c_left. Held while approaching a downed opponent (state 0x36). Not yet seen in a recording: named from the code.
     PressCLeftAtDownedOpponent = 52,
-    /// 53, ai_mode_53_react_dazed. With a skill chance presses B, R or similar at a dazed, knocked-back or off-balance opponent. Not yet seen in a recording: named from the code.
+    /// 53, ai_mode_53_react_dazed. With a skill chance presses B, R or similar at a dazed, knocked-back or off-balance opponent.
     ReactToDazedOpponent = 53,
-    /// 54, ai_mode_54_get_up. At the get-up's step 2 decides what to do as it rises. Not yet seen in a recording: named from the code.
+    /// 54, ai_mode_54_get_up. At the get-up's step 2 decides what to do as it rises.
     GetUp = 54,
-    /// 55, ai_mode_55_wait_long. Not yet seen in a recording: named from the code.
+    /// 55, ai_mode_55_wait_long.
     LongWait = 55,
     /// 56, ai_mode_56_dodge_dive. Walks away when the opponent dives at the corner it is near. Not yet seen in a recording: named from the code.
     DodgeDive = 56,
@@ -124,11 +124,11 @@ enum Id : s32 {
     WalkOutOfCorner = 57,
     /// 58, ai_mode_57_move_from_corner. Not yet seen in a recording: named from the code.
     WalkOutOfCornerAlternate = 58,
-    /// 59, ai_mode_59_strike_facing. Not yet seen in a recording: named from the code.
+    /// 59, ai_mode_59_strike_facing.
     StrikeWhenOpponentFacesAway = 59,
     /// 60, ai_mode_60_walk_zone. 25-42 frames in a d-pad direction by its ring zone and slot. Not yet seen in a recording: named from the code.
     WalkRandomlyByZone = 60,
-    /// 61, ai_mode_61_apron_walk. Not yet seen in a recording: named from the code.
+    /// 61, ai_mode_61_apron_walk.
     ApronWalkTowardPartner = 61,
     /// 62, ai_mode_62_go_outside. Not yet seen in a recording: named from the code.
     GoOutsideToOpponent = 62,
@@ -136,10 +136,10 @@ enum Id : s32 {
     WalkToEdgeAndDive = 63,
     /// 64, ai_mode_63_walk_to_edge_and_dive. Not yet seen in a recording: named from the code.
     WalkToEdgeAndDiveAlternate = 64,
-    /// 65, ai_mode_65_vs_runner. Not yet seen in a recording: named from the code.
-    MeetRunner = 65,
-    /// 66, ai_mode_65_vs_runner. Not yet seen in a recording: named from the code.
-    MeetRunnerAlternate = 66,
+    /// 65, ai_mode_65_run_to_corner_and_climb.
+    RunToCornerAndClimb = 65,
+    /// 66, ai_mode_65_run_to_corner_and_climb. Not yet seen in a recording: named from the code.
+    RunToCornerAndClimbAlternate = 66,
     /// 67, ai_mode_67_vs_carried. Runs at an opponent being carried, or a dazed one (ai_try_run_at_dazed_opponent). Not yet seen in a recording: named from the code.
     RunAtCarriedOpponent = 67,
     /// 68, ai_mode_68_run. Not yet seen in a recording: named from the code.
@@ -160,7 +160,7 @@ enum Id : s32 {
     CLeftAtDownedOpponentVariant3 = 75,
     /// 76, ai_mode_73_c_left_at_downed_opponent. Not yet seen in a recording: named from the code.
     CLeftAtDownedOpponentVariant4 = 76,
-    /// 77, ai_mode_77_c_left_or_strike_at_downed_opponent. C-left or B by mode (77-81 share a function). Not yet seen in a recording: named from the code.
+    /// 77, ai_mode_77_c_left_or_strike_at_downed_opponent. C-left or B by mode (77-81 share a function).
     CLeftOrStrikeAtDownedOpponentVariant1 = 77,
     /// 78, ai_mode_77_c_left_or_strike_at_downed_opponent. Not yet seen in a recording: named from the code.
     CLeftOrStrikeAtDownedOpponentVariant2 = 78,
@@ -210,7 +210,7 @@ enum Id : s32 {
     RopesLButtonMove = 100,
     /// 101, ai_mode_101_go_to_area. Not yet seen in a recording: named from the code.
     WalkToArea = 101,
-    /// 102, ai_mode_102_lockup_direction. Not yet seen in a recording: named from the code.
+    /// 102, ai_mode_102_lockup_direction.
     LockupDirectionMove = 102,
     /// 103, ai_mode_103_walk_around. Not yet seen in a recording: named from the code.
     CircleInRing = 103,
@@ -220,11 +220,11 @@ enum Id : s32 {
     RunWithMoveVariant1 = 105,
     /// 106, ai_mode_105_running. Not yet seen in a recording: named from the code.
     RunWithMoveVariant2 = 106,
-    /// 107, ai_mode_105_running. Not yet seen in a recording: named from the code.
+    /// 107, ai_mode_105_running.
     RunWithMoveVariant3 = 107,
-    /// 108, ai_mode_105_running. Not yet seen in a recording: named from the code.
+    /// 108, ai_mode_105_running.
     RunWithMoveVariant4 = 108,
-    /// 109, ai_mode_105_running. As RunWithMove, A with reach 160. Not yet seen in a recording: named from the code.
+    /// 109, ai_mode_105_running. As RunWithMove, A with reach 160.
     RunWithAButtonMove = 109,
     /// 110, ai_mode_110_c_left_turn. Not yet seen in a recording: named from the code.
     CLeftTurningAway = 110,
@@ -244,7 +244,7 @@ enum Id : s32 {
     LockupReact = 117,
     /// 118, ai_mode_118_apron_walk_to_tag. Not yet seen in a recording: named from the code.
     ApronWalkToTag = 118,
-    /// 119, ai_mode_119_keep_running. Holds the d-pad while running; a rebound keeps it. Not yet seen in a recording: named from the code.
+    /// 119, ai_mode_119_keep_running. Holds the d-pad while running; a rebound keeps it.
     KeepRunning = 119,
     /// 120, ai_mode_120_lockup. Not yet seen in a recording: named from the code.
     Lockup = 120,
@@ -272,19 +272,19 @@ enum Id : s32 {
     BlockWhenLevel = 131,
     /// 132, ai_mode_132_strike_from_cage_wall. Holds B while in state 0xCC. Not yet seen in a recording: named from the code.
     StrikeFromCageWall = 132,
-    /// 133, ai_mode_133_head_for_ladder. Ladder match: heads for object 6. Not yet seen in a recording: named from the code.
+    /// 133, ai_mode_133_head_for_ladder. Ladder match: heads for object 6.
     HeadForLadder = 133,
-    /// 134, ai_mode_134_drag_or_flip. Not yet seen in a recording: named from the code.
+    /// 134, ai_mode_134_drag_or_flip.
     DragOrFlipDownedOpponent = 134,
-    /// 135, ai_mode_135_ladder_match_climb. Ladder match: object 6 stands; goes to it and climbs. Not yet seen in a recording: named from the code.
+    /// 135, ai_mode_135_ladder_match_climb. Ladder match: object 6 stands; goes to it and climbs.
     GoToLadderAndClimb = 135,
-    /// 136, ai_mode_136_strike_from_behind. Not yet seen in a recording: named from the code.
+    /// 136, ai_mode_136_strike_from_behind.
     StrikeFromBehind = 136,
     /// 137, ai_mode_137_do_nothing. Not yet seen in a recording: named from the code.
     DoNothing137 = 137,
-    /// 138, ai_mode_138_ladder_top. Not yet seen in a recording: named from the code.
+    /// 138, ai_mode_138_ladder_top.
     OnLadderAgainstOpponent = 138,
-    /// 139, ai_mode_139_go_for_free_ladder. Ladder match: object 6 is free; goes for it. Not yet seen in a recording: named from the code.
+    /// 139, ai_mode_139_go_for_free_ladder. Ladder match: object 6 is free; goes for it.
     GoForFreeLadder = 139,
     /// 140, ai_mode_140_do_nothing. Not yet seen in a recording: named from the code.
     DoNothing140 = 140,
@@ -292,7 +292,7 @@ enum Id : s32 {
     AfterCrowdWeapon = 141,
     /// 142, ai_mode_142_do_nothing. Not yet seen in a recording: named from the code.
     DoNothing142 = 142,
-    /// 143, ai_mode_143_tag_assist. Not yet seen in a recording: named from the code.
+    /// 143, ai_mode_143_tag_assist.
     TagAssist = 143,
     /// 144, ai_mode_144_chase_last. Elimination: after its own fall, goes for the wrestler still in. Not yet seen in a recording: named from the code.
     ChaseLastWrestler = 144,

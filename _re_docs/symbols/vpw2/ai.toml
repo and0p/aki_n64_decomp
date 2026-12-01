@@ -1,0 +1,695 @@
+# Virtual Pro Wrestling 2 CPU AI mode handlers, from g_ai_modes (0x80152E20, 136 entries), lined up with No Mercy's table by
+# tools/sym/table_symbols.py. Numbers are this game's own. A suffix after the number is the No Mercy
+# handler's name: unchecked, and `guess` where only the order-keeping alignment supports it.
+
+[[func]]
+addr = 0x8010DF38
+name = "ai_mode_0_think"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 0. 0: No Mercy 0 Think (ai_mode_0_think), the functions paired by call graph (score 1.13). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_0_think", "likely", "call graph (score 1.13)"]
+
+[[func]]
+addr = 0x8010DF54
+name = "ai_mode_1_engage"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 1. 1: No Mercy 1 EngageNearbyOpponent (ai_mode_1_engage), by similarity 1.18 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8010E108
+name = "ai_mode_2_grapple_approach"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 2. Read 2026-11-25: No Mercy's GrappleApproach. Step 0 detours by the opponent's situation: 16 (dazed) to mode 111, or to think; 21 to mode 105 (saving this mode at +0x8E); step 1 presses A; step 2 holds A while its own state is 0x53 (the grapple attempt), goes to mode 1 from standing, else thinks."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x8010E4F0
+name = "ai_mode_3_run_in_and_counter"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 3. 3: No Mercy 3 RunInAndCounter (ai_mode_3_run_in_and_counter), by similarity 1.42 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8010E7A8
+name = "ai_mode_4_line_up_and_run_in"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 4, 5. 4: No Mercy 4 LineUpAndRunIn (ai_mode_4_line_up_and_run_in), by similarity 1.24 in the order-keeping alignment only; 5: No Mercy 5 LineUpAndRunInAlternate (ai_mode_4_line_up_and_run_in), by similarity 1.24 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8010F0A8
+name = "ai_mode_6_strike"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 6. 6: No Mercy 6 Strike (ai_mode_6_strike), the functions paired by call graph (score 1.04). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_6_strike", "likely", "call graph (score 1.04)"]
+
+[[func]]
+addr = 0x8010F68C
+name = "ai_mode_7_hold_r"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 7. 7: No Mercy 7 ShortBlockHold (ai_mode_7_hold_r), by similarity 1.19 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8010F740
+name = "ai_mode_8_go_pin"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 8, 9, 10, 11. Read 2026-11-25: No Mercy's GoPinDownedOpponent with three more variants. Walks to an opponent that is down (situation 15); mode 10 with the opponent's +0x60 bit 1 set, or mode 11 with it clear, presses C-left first and waits through situations 58 / 52 until it stands again; then L (the cover). Mode 8 gives up when the AI's +0x8A bit 1 is clear and the match flag 0x800A44D8 0x100 is not set. Mode 9 has no special case."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x8010F9D8
+name = "ai_mode_12_strike_follow"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 12. 12: No Mercy 9 StrikeThenFollowUp (ai_mode_9_strike_follow), the functions paired by call graph (score 1.03). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_9_strike_follow", "likely", "call graph (score 1.03)"]
+
+[[func]]
+addr = 0x8010FBF8
+name = "ai_mode_13_evade"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 13. 13: No Mercy 10 EvadeAndCounter (ai_mode_10_evade), the functions paired by call graph (score 0.98). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_10_evade", "guess", "call graph (score 0.98)"]
+
+[[func]]
+addr = 0x801100D8
+name = "ai_mode_14_side_step_and_run"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 14, 15. 14: No Mercy 11 SideStepAndRun (ai_mode_11_side_step_and_run), the functions paired by call graph (score 0.92); 15: No Mercy 12 SideStepAndRunAlternate (ai_mode_11_side_step_and_run), the functions paired by call graph (score 0.92). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_11_side_step_and_run", "guess", "call graph (score 0.92)"]
+
+[[func]]
+addr = 0x801104E4
+name = "ai_mode_16_line_up_and_run_in_strike"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 16, 17. 16: No Mercy 13 LineUpAndRunInWithStrike (ai_mode_13_line_up_and_run_in_strike), by similarity 1.46 in the order-keeping alignment only; 17: No Mercy 14 LineUpAndRunInWithStrikeAlternate (ai_mode_13_line_up_and_run_in_strike), by similarity 1.46 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80110CF4
+name = "ai_mode_18_partner_decide"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 18. 18: No Mercy 15 PartnerDecision (ai_mode_15_partner_decide), the functions paired by call graph (score 1.14). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_15_partner_decide", "likely", "call graph (score 1.14)"]
+
+[[func]]
+addr = 0x801114F4
+name = "ai_mode_19_meet_runner"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 19, 20, 21. 19: No Mercy 16 CatchRunnerVariant1 (ai_mode_16_meet_runner), the functions paired by call graph (score 1.02); 20: No Mercy 17 CatchRunnerVariant2 (ai_mode_16_meet_runner), the functions paired by call graph (score 1.02); 21: No Mercy 18 CatchRunnerVariant3 (ai_mode_16_meet_runner), the functions paired by call graph (score 1.02). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_16_meet_runner", "likely", "call graph (score 1.02)"]
+
+[[func]]
+addr = 0x80111794
+name = "ai_mode_22_walk_and_pick_up"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 22. Read 2026-11-25: No Mercy's WalkToDownedOpponentAndPickUp. Walks to an opponent that is down (situation 15), presses R, and keeps R for the first four steps of its own state 0x3B."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x801118C4
+name = "ai_mode_23_pick_up"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 23. Read 2026-11-25: No Mercy's PickUpDownedOpponent. Presses R, waits through situation 59, then goes to the mode saved at +0x8E."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x801119A4
+name = "ai_mode_24_counter_l"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 24. 24: No Mercy 21 PressLButton (ai_mode_21_counter_l), by similarity 1.13 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80111B74
+name = "ai_mode_25_strike_downed"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 25. Read 2026-11-25: No Mercy's StrikeDownedOpponent. B at an opponent that is down (situation 15), waits through its own strike (situation 9), then the mode saved at +0x8E."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x80111C80
+name = "ai_mode_26_grapple"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 26, 27. Read 2026-11-25: No Mercy's grapple pair. Mode 26 first goes to mode 22 (the pick-up) when sub_80111E88 says so. Standing: A, or A + B in mode 26 with +0x4E under 10 and the wrestler's +0x6F bit 4. In the grapple (situation 62): holds R on the floor while the count at 0x80175120 is under 3."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x80111FE0
+name = "ai_mode_28_lockup_choose"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 28. 28: No Mercy 25 LockupChooseAction (ai_mode_25_lockup_choose), the functions paired by call graph (score 0.93). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_25_lockup_choose", "guess", "call graph (score 0.93)"]
+
+[[func]]
+addr = 0x80112FF0
+name = "ai_mode_29_lockup_press_move"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 29. 29: No Mercy 26 LockupPressMove (ai_mode_26_lockup_press_move), by similarity 1.58 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80113F50
+name = "ai_mode_30_grapple_strikes"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 30. Read 2026-11-25. No No Mercy counterpart; it sits where No Mercy has the empty modes 27 / 28. Runs in situation 37 (state 0x5A, the strike exchange inside a grapple): every 3-6 frames holds B and, by chance and the opponent's reaction, adds one of five inputs from the table at 0x801532F0 (move slots 45, 50, 55, 60, 65 with B alone or d-pad up / down / left / right), or goes to mode 29 (the lock-up move)."
+status = "guess"
+name_basis = ["code"]
+
+[[func]]
+addr = 0x8011437C
+name = "ai_mode_31_grapple_strikes_defend"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 31. Read 2026-11-25. No No Mercy counterpart (No Mercy's mode 28 is empty). In situation 38 (state 0x5B) presses a d-pad direction picked at random each frame from the table at 0x80153040: up, down, left, right, 20% each, or nothing."
+status = "guess"
+name_basis = ["code"]
+
+[[func]]
+addr = 0x8011444C
+name = "ai_mode_32_grappled_struggle"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 32. 32: No Mercy 29 StruggleWhileHeldInLockup (ai_mode_29_grappled_struggle), by similarity 1.44 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801145F8
+name = "ai_mode_33_whip_reverse"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 33. 33: No Mercy 30 ReverseWhip (ai_mode_30_whip_reverse), the functions paired by call graph (score 1.00). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_30_whip_reverse", "likely", "call graph (score 1.00)"]
+
+[[func]]
+addr = 0x80114758
+name = "ai_mode_34_ground_hold"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 34. 34: No Mercy 31 GroundHold (ai_mode_31_ground_hold), the functions paired by call graph (score 1.06). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_31_ground_hold", "likely", "call graph (score 1.06)"]
+
+[[func]]
+addr = 0x80114BF4
+name = "ai_mode_35_wait"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 35. 35: No Mercy 32 WaitAndWatch (ai_mode_32_wait), by similarity 1.17 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80114E30
+name = "ai_mode_36_apron"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 36, 37, 38, 39, 40, 41. 36: No Mercy 33 HeadForRing (ai_mode_33_apron), the functions paired by call graph (score 0.93); 37: No Mercy 34 HeadForRingAlternate (ai_mode_33_apron), the functions paired by call graph (score 0.93); 38: no No Mercy entry lines up; 39: no No Mercy entry lines up; 40: no No Mercy entry lines up; 41: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_33_apron", "guess", "call graph (score 0.93)"]
+
+[[func]]
+addr = 0x801155DC
+name = "ai_mode_42_drop_off_apron"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 42. 42: No Mercy 35 DropOffApron (ai_mode_35_drop_off_apron), by similarity 1.36 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80115894
+name = "ai_mode_43_leave_ring_through_ropes"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 43, 44, 45. Skimmed 2026-11-25: presses C-down and C-up toward a point, as No Mercy's LeaveRingThroughRopes does, with L or R during situation 54 and an exit to mode 132. What tells modes 43, 44 and 45 apart is not read."
+status = "guess"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x80115E6C
+name = "ai_mode_46_walk"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 46, 47. 46: No Mercy 37 WalkToOpponent (ai_mode_37_walk), by similarity 0.99 in the order-keeping alignment only; 47: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80116410
+name = "ai_mode_48"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 48. 48: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80116498
+name = "ai_mode_49"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 49. 49: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801166E8
+name = "ai_mode_50"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 50. 50: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011683C
+name = "ai_mode_51_approach"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 51. 51: No Mercy 41 WalkTowardOpponent (ai_mode_41_approach), the functions paired by call graph (score 0.96). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_41_approach", "guess", "call graph (score 0.96)"]
+
+[[func]]
+addr = 0x80116B5C
+name = "ai_mode_52_evade_grapple"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 52. 52: No Mercy 42 GrappleEvade (ai_mode_42_evade_grapple), by similarity 1.14 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80116CC4
+name = "ai_mode_53"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 53. 53: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80116DD0
+name = "ai_mode_54_run_at"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 54. 54: No Mercy 44 RunAtOpponent (ai_mode_44_run_at), by similarity 1.21 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80116FE0
+name = "ai_mode_55_back_off"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 55. 55: No Mercy 45 BackAway (ai_mode_45_back_off), by similarity 1.33 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011718C
+name = "ai_mode_56"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 56. 56: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80117288
+name = "ai_mode_57_block_dive"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 57. 57: No Mercy 47 BlockDive (ai_mode_47_block_dive), by similarity 1.17 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801176C0
+name = "ai_mode_58_approach_downed"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 58. 58: No Mercy 48 WalkToDownedOpponent (ai_mode_48_approach_downed), the functions paired by call graph (score 1.05). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_48_approach_downed", "likely", "call graph (score 1.05)"]
+
+[[func]]
+addr = 0x8011789C
+name = "ai_mode_59_apron_wait_taunt"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 59, 60. 59: No Mercy 49 ApronWait (ai_mode_49_apron_wait_taunt), by similarity 1.17 in the order-keeping alignment only; 60: No Mercy 50 ApronWaitAndTaunt (ai_mode_49_apron_wait_taunt), by similarity 1.17 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80117A6C
+name = "ai_mode_61_grapple_move"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 61. 61: No Mercy 51 RunThenMove (ai_mode_51_grapple_move), by similarity 1.46 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80117D84
+name = "ai_mode_62"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 62. 62: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80117E10
+name = "ai_mode_63_react_dazed"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 63. 63: No Mercy 53 ReactToDazedOpponent (ai_mode_53_react_dazed), the functions paired by call graph (score 1.10). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_53_react_dazed", "likely", "call graph (score 1.10)"]
+
+[[func]]
+addr = 0x8011806C
+name = "ai_mode_64_get_up"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 64. 64: No Mercy 54 GetUp (ai_mode_54_get_up), by similarity 1.10 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801185F4
+name = "ai_mode_65"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 65. 65: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801186F4
+name = "ai_mode_66"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 66. 66: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80118824
+name = "ai_mode_67"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 67, 68. 67: no No Mercy entry lines up; 68: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80118A88
+name = "ai_mode_69_strike_facing"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 69. 69: No Mercy 59 StrikeWhenOpponentFacesAway (ai_mode_59_strike_facing), the functions paired by call graph (score 1.11). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_59_strike_facing", "likely", "call graph (score 1.11)"]
+
+[[func]]
+addr = 0x80118BC8
+name = "ai_mode_70_walk_zone"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 70. 70: No Mercy 60 WalkRandomlyByZone (ai_mode_60_walk_zone), by similarity 1.44 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80118D60
+name = "ai_mode_71_apron_walk"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 71. 71: No Mercy 61 ApronWalkTowardPartner (ai_mode_61_apron_walk), by similarity 1.15 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801190F4
+name = "ai_mode_72_go_outside"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 72. 72: No Mercy 62 GoOutsideToOpponent (ai_mode_62_go_outside), by similarity 1.09 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801196D0
+name = "ai_mode_73_walk_to_edge_and_dive"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 73, 74. 73: No Mercy 63 WalkToEdgeAndDive (ai_mode_63_walk_to_edge_and_dive), by similarity 1.16 in the order-keeping alignment only; 74: No Mercy 64 WalkToEdgeAndDiveAlternate (ai_mode_63_walk_to_edge_and_dive), by similarity 1.16 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80119C78
+name = "ai_mode_75_run_to_corner_and_climb"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 75, 76. 75: No Mercy 65 RunToCornerAndClimb (ai_mode_65_run_to_corner_and_climb), by similarity 1.44 in the order-keeping alignment only; 76: No Mercy 66 RunToCornerAndClimbAlternate (ai_mode_65_run_to_corner_and_climb), by similarity 1.44 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011A23C
+name = "ai_mode_77_vs_carried"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 77. 77: No Mercy 67 RunAtCarriedOpponent (ai_mode_67_vs_carried), the functions paired by call graph (score 1.07). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_67_vs_carried", "likely", "call graph (score 1.07)"]
+
+[[func]]
+addr = 0x8011A758
+name = "ai_mode_78_run"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 78. 78: No Mercy 68 RunInDirection (ai_mode_68_run), by similarity 0.93 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011AA28
+name = "ai_mode_79_kick_catch"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 79. 79: No Mercy 69 HoldCaughtKick (ai_mode_69_kick_catch), by similarity 1.44 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011ABE4
+name = "ai_mode_80_leg_caught"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 80. 80: No Mercy 70 BreakOutOfCaughtKick (ai_mode_70_leg_caught), by similarity 1.38 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011AD50
+name = "ai_mode_81"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 81. 81: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011ADCC
+name = "ai_mode_82_walk_to_centre"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 82. 82: No Mercy 72 WalkToRingCentre (ai_mode_72_walk_to_centre), by similarity 1.04 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011AFBC
+name = "ai_mode_83_c_left_at_downed"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 83, 84, 85, 86. Read 2026-11-25: No Mercy's CLeftAtDownedOpponent, four modes on one function. Modes 83 / 85 press C-left when the opponent's +0x60 bit 1 is set, 84 / 86 when it is clear, and wait until they stand again; then B while the opponent's +0x5C has 0x200. Modes 85 / 86 go to mode 23 (the pick-up) unless +0x5C has 0x400."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x8011B278
+name = "ai_mode_87_c_left_or_strike_at_downed"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 87, 88, 89, 90, 91. Skimmed 2026-11-25: five modes on one function right after the C-left group, as No Mercy's CLeftOrStrikeAtDownedOpponent: C-left by mode, a walk around the opponent, B, and exits to modes 23 and 132. The per-mode differences are not read."
+status = "guess"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x8011B79C
+name = "ai_mode_92_approach_downed_opponent_and_act"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 92, 93, 94, 95. 92: No Mercy 82 ApproachDownedOpponentAndActVariant1 (ai_mode_82_approach_downed_opponent_and_act), by similarity 1.19 in the order-keeping alignment only; 93: No Mercy 83 ApproachDownedOpponentAndActVariant2 (ai_mode_82_approach_downed_opponent_and_act), by similarity 1.19 in the order-keeping alignment only; 94: No Mercy 84 ApproachDownedOpponentAndActVariant3 (ai_mode_82_approach_downed_opponent_and_act), by similarity 1.19 in the order-keeping alignment only; 95: No Mercy 85 ApproachDownedOpponentAndActVariant4 (ai_mode_82_approach_downed_opponent_and_act), by similarity 1.19 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011BC18
+name = "ai_mode_96_circle_then_block"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 96. 96: No Mercy 86 CircleThenBlock (ai_mode_86_circle_then_block), the functions paired by call graph (score 1.03). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_86_circle_then_block", "likely", "call graph (score 1.03)"]
+
+[[func]]
+addr = 0x8011BE14
+name = "ai_mode_97_hit_candidates"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 97, 98. 97: no No Mercy entry lines up; 98: no No Mercy entry lines up. The function itself was paired with No Mercy's hit_candidates by call graph (score 1.18), which the table order does not agree with. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+src_match = ["hit_candidates", "likely", "call graph (score 1.18)"]
+
+[[func]]
+addr = 0x8011C1F8
+name = "ai_mode_99"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 99. 99: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011C324
+name = "ai_mode_100_vs_lying"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 100. 100: No Mercy 89 LineUpOnLyingOpponent (ai_mode_89_vs_lying), by similarity 1.48 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011C64C
+name = "ai_mode_101_run_to"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 101. 101: No Mercy 90 PickTargetAndRun (ai_mode_90_run_to), by similarity 1.37 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011C9A4
+name = "ai_mode_102_walk_to"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 102. 102: No Mercy 91 WalkToOpponentAndGrappleAcrossRopes (ai_mode_91_walk_to), the functions paired by call graph (score 1.13). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_91_walk_to", "likely", "call graph (score 1.13)"]
+
+[[func]]
+addr = 0x8011CD84
+name = "ai_mode_103"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 103. 103: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011D064
+name = "ai_mode_104"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 104. 104: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011D1B8
+name = "ai_mode_105"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 105. 105: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011D2D0
+name = "ai_mode_106_vs_runner_reply"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 106. 106: No Mercy 95 ReplyToRunner (ai_mode_95_vs_runner_reply), by similarity 1.06 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011D4E4
+name = "ai_mode_107_approach_downed_opponent_by_angle"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 107, 108, 109, 110. 107: No Mercy 96 ApproachDownedOpponentByAngleVariant1 (ai_mode_96_approach_downed_opponent_by_angle), by similarity 1.17 in the order-keeping alignment only; 108: No Mercy 97 ApproachDownedOpponentByAngleVariant2 (ai_mode_96_approach_downed_opponent_by_angle), by similarity 1.17 in the order-keeping alignment only; 109: No Mercy 98 ApproachDownedOpponentByAngleVariant3 (ai_mode_96_approach_downed_opponent_by_angle), by similarity 1.17 in the order-keeping alignment only; 110: No Mercy 99 ApproachDownedOpponentByAngleVariant4 (ai_mode_96_approach_downed_opponent_by_angle), by similarity 1.17 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011D9B0
+name = "ai_mode_111"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 111. 111: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011DBB0
+name = "ai_mode_112_go_to_area"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 112. 112: No Mercy 101 WalkToArea (ai_mode_101_go_to_area), by similarity 1.23 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011DDF4
+name = "ai_mode_113_lockup_direction"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 113. 113: No Mercy 102 LockupDirectionMove (ai_mode_102_lockup_direction), by similarity 0.93 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011E044
+name = "ai_mode_114_walk_around"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 114. 114: No Mercy 103 CircleInRing (ai_mode_103_walk_around), by similarity 0.96 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011E3D8
+name = "ai_mode_115_circle"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 115. 115: No Mercy 104 CircleBriefly (ai_mode_104_circle), the functions paired by constants (score 0.69). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+src_match = ["ai_mode_104_circle", "guess", "constants (score 0.69)"]
+
+[[func]]
+addr = 0x8011E540
+name = "ai_mode_116_ground_strikes"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 116. Read 2026-11-27. No No Mercy counterpart: the attacker's side of the strikes on a downed opponent. Waits through situation 39 (getting on); in situation 40 (state 0x60), every 3-6 frames while the state waits at step 2: A by a chance from the opponent (sub_8011E6DC), else the stick, which makes the attacker taunt while mounting the opponent (ai_stick_taunt), by a chance that falls with +0x4C and scales by difficulty, else B with a d-pad direction picked at random from the table at 0x80153040. Any other situation: think."
+status = "likely"
+name_basis = ["code"]
+
+[[func]]
+addr = 0x8011E9A8
+name = "ai_mode_117_ground_strikes_defend"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 117. Read 2026-11-27. No No Mercy counterpart: the defender's side of the strikes on a downed opponent. Waits through situation 41; in situation 42 (state 0x61), while the attacker is in a blow (its step 4): against the mounting attacker's taunt (the attacker's +0x2BA 0x200), by the chance at +0x20 holds the stick (+0x13 = 80) for 2 frames, which is what turns the taunt against the attacker; against any other blow presses a d-pad direction picked at random each frame (the guard). Any other situation: think."
+status = "likely"
+name_basis = ["code"]
+
+[[func]]
+addr = 0x8011EBA4
+name = "ai_mode_118_running"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 118, 119, 120, 121, 122. 118: No Mercy 105 RunWithMoveVariant1 (ai_mode_105_running), by similarity 1.03 in the order-keeping alignment only; 119: No Mercy 106 RunWithMoveVariant2 (ai_mode_105_running), by similarity 1.03 in the order-keeping alignment only; 120: No Mercy 107 RunWithMoveVariant3 (ai_mode_105_running), by similarity 1.03 in the order-keeping alignment only; 121: No Mercy 108 RunWithMoveVariant4 (ai_mode_105_running), by similarity 1.03 in the order-keeping alignment only; 122: No Mercy 109 RunWithAButtonMove (ai_mode_105_running), by similarity 1.03 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011EEE4
+name = "ai_mode_123_c_left_turn"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 123. 123: No Mercy 110 CLeftTurningAway (ai_mode_110_c_left_turn), by similarity 1.14 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011F4A0
+name = "ai_mode_124_lockup_l_or_c_up"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 124, 125. Read 2026-11-25: in a lock-up (situation 13) with the wrestler's +0x50 bit 0x80, holds L (mode 124) or C-up (mode 125); otherwise thinks. It sits where No Mercy has LockupWhip / LockupWhipAlternate; whether the inputs are whips here is not checked."
+status = "guess"
+name_basis = ["code", "earlier_game"]
+
+[[func]]
+addr = 0x8011F538
+name = "ai_mode_126"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 126. 126: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011F78C
+name = "ai_mode_127_l_vs_runner"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 127. 127: No Mercy 114 LButtonAgainstRunner (ai_mode_114_l_vs_runner), by similarity 1.13 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011FB20
+name = "ai_mode_128"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 128. 128: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011FC98
+name = "ai_mode_129_run_ropes"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 129. 129: No Mercy 116 RunOffRopes (ai_mode_116_run_ropes), by similarity 1.15 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8011FEDC
+name = "ai_mode_130_lockup_react"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 130. 130: No Mercy 117 LockupReact (ai_mode_117_lockup_react), by similarity 1.33 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801203C4
+name = "ai_mode_131_apron_walk_to_tag"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 131. 131: No Mercy 118 ApronWalkToTag (ai_mode_118_apron_walk_to_tag), by similarity 0.92 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x801207D8
+name = "ai_mode_132"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 132. 132: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80120848
+name = "ai_mode_133"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 133. 133: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80120A88
+name = "ai_mode_134"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 134. 134: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80120C38
+name = "ai_mode_135_lockup"
+desc = "Handler of Virtual Pro Wrestling 2 AI mode 135. 135: No Mercy 120 Lockup (ai_mode_120_lockup), by similarity 1.14 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]

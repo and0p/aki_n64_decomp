@@ -15,7 +15,7 @@ s32 finisher_full_spirit_roll(const Wrestler *w) {
         if (mem_s16(p) >= s)
             return chance_check(mem_s16(p + 2));
     }
-    return -1;
+    return 0;
 }
 
 // N64 0x801426CC: w takes the object `from` holds (holder, owner, its flags_ef).
@@ -158,7 +158,7 @@ void state_67_counter_b_taken(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800E9F90: state 0x68, the roll dodging a dive (11887).
+// N64 0x800E9F90: state 0x68, the roll dodging a dive (11887: a dodge roll ending in a turn).
 void state_68_dive_dodge(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags80 |= 1;
@@ -171,7 +171,7 @@ void state_68_dive_dodge(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EA01C: state 0x69, holding a caught leg (11888, the slide). The strong roll is move 185; otherwise
+// N64 0x800EA01C: state 0x69, holding a caught kick (11888, played through the slide into place). The strong roll is move 185; otherwise
 // count_timer 90 (30 against finisher mode) for A (183) or B (184), state_flags 0x02; running out 0x04.
 void state_69_catch_holder(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -221,7 +221,7 @@ void state_69_catch_holder(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EA1E4: state 0x6A, its leg caught (11889). When the holder picks A or B, the same button alone
+// N64 0x800EA1E4: state 0x6A, its kick caught (11889: held, balancing on one leg). When the holder picks A or B, the same button alone
 // (and not the strong move) breaks out, state_flags 0x08; that or the holder's time running out reverses the pair
 // (move 182, 0x69 / 0x6A swapped at step 3). Otherwise the holder's animation, events 0x1A00.
 void state_6A_catch_held(WrestlerCtx *ctx) {
@@ -285,7 +285,7 @@ void state_6C_grapple_deflect(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EA4F0: state 0x6D, the grapple deflected: the deflector's animation + 1, events 0x200.
+// N64 0x800EA4F0: state 0x6D, the grapple deflected: the deflector's animation + 1 (11882 against 0x6C's 11881, the grapple deflection), events 0x200.
 void state_6D_grapple_deflected(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     keep_in_bounds_self(w, 1.0f, 0, 2);
@@ -341,8 +341,8 @@ void state_89_caught_flying(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x801439C0: state 0x90, hit while holding a two-handed weapon, or catching one thrown: 12458, 12459 or
-// 12460 by the hit's reaction (0, 2, others); the events.
+// N64 0x801439C0: state 0x90, hit while holding a two-handed weapon, or catching one thrown: 12458 (reaction 0, hit),
+// 12459 (reaction 2, hit harder) or 12460 (others; maybe a jumping throw) by the hit's reaction (lb +0x331); the events.
 void state_90_hit_holding_weapon(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);

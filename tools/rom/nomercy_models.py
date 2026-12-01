@@ -542,6 +542,27 @@ def check_labels():
     return labels
 
 
+def direct_labels():
+    """'direct: fn, fn' for every animation the game's code starts with a constant id (wrestler_set_anim's
+    argument, worked out from the machine code by tools/decomp/static_checks.py). The viewer's "direct"
+    filter lists them. Needs the IDA build's image and export; without them there are no such labels."""
+    import json
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "decomp"))
+    import static_checks as sc
+    if not (os.path.exists(sc.IMAGE) and os.path.exists(sc.EXPORT)):
+        print("no %s: no 'direct' labels (run py tools/sym/build.py --game nomercy --ida)" % sc.IMAGE)
+        return {}
+    img = sc.Image()
+    regions, _ = sc.true_regions(img, json.load(open(sc.EXPORT))["funcs"])
+    syms = sc.load_symbols()
+    uses = collections.defaultdict(list)
+    for addr, facts in sorted(sc.binary_facts(img, regions).items()):
+        for n in facts["anim"]:
+            uses[n].append(syms[addr]["name"] if addr in syms else "sub_%08X" % addr)
+    return {str(n): "direct: " + ", ".join(fns[:4]) + (" +%d" % (len(fns) - 4) if len(fns) > 4 else "")
+            for n, fns in uses.items()}
+
+
 ANIM_META_FILE, ANIM_META_FIRST, ANIM_META_SIZE = 703, 11737, 36
 END_PLACES = {1: "ring", 2: "floor", 3: "apron", 6: "cage wall", 7: "on top"}
 
@@ -617,6 +638,8 @@ def build_viewer(main, arc, out_path):
                            "costumes": costumes})
     blob, anims = bytearray(), []
     labels, meta = check_labels(), arc.read(ANIM_META_FILE)
+    for anim, text in direct_labels().items():
+        labels.setdefault(anim, []).append(text)
     for anim, text in move_labels(main, arc).items():
         labels.setdefault(str(anim), []).append(text)
     for n in range(1, arc.count + 1):

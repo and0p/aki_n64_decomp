@@ -1,6 +1,6 @@
 // The match frame: match_tick and the per-frame match rules around the wrestler updates (run-ins,
 // the pin count, the clocks, the count-out, the fall causes).
-#include "nm_funcs.h"
+#include "nm_strings.h"
 
 namespace nm {
 
@@ -367,8 +367,9 @@ namespace {
 
 // match_result's per-slot statistic: table 0 of stats_count, the slot's own cell (attacks landed).
 u16 result_stat(s32 slot) { return mem_u16(0x8009FDF8 + 10u * (u32)slot); }
-// The falls each slot has won (fall_count_add).
-s32 result_falls(s32 slot) { return mem_s32(0x80159218 + 4u * (u32)slot); }
+// The falls each slot has won (fall_count_add): the original loads the word inline; the same read as slot_stat
+// (0x80117F14, nm_hud.cpp).
+s32 result_falls(s32 slot) { return slot_stat(slot); }
 
 }  // namespace
 
@@ -712,8 +713,9 @@ s32 result_stats_record(const s32 *winners, const s32 *losers, u32 code) {
     return -1;
 }
 
-// N64 0x801199F0: after a fall: outside tag / elimination matches (0x4000) clears the loser's
-// team_member, ally_id and run_in_e8 (0); the entrant and team bookkeeping is not ported.
+// N64 0x801199F0: after a fall: 1 when another wrestler takes the loser's place. In tag / elimination matches (0x4000) the
+// next entrant (0x80159214 of 0x80159210), or with teams (0x4000000) the team's next member; otherwise, and when slot 0 is
+// out under rule 0x100000 or type 0x400000, the slot clears (team_member, ally_id, run_in_e8) and 0.
 s32 elimination_record(s32 slot) {
     Wrestler *w = &g_wrestlers[slot];
     if (!(g_match_type & 0x4000)) {
@@ -722,7 +724,39 @@ s32 elimination_record(s32 slot) {
         w->run_in_e8 = 0;
         return 0;
     }
-    NM_UNPORTED("elimination_record: tag / elimination matches");
+    if (((g_match_rules & 0x100000) || (g_match_type & 0x400000)) && (g_wrestlers[0].end_flags & 1)) {
+        w->team_member = 0;
+        w->ally_id = 0;
+        w->run_in_e8 = 0;
+        return 0;
+    }
+    u32 rec = 0x800A3DD8 + 28u * (u32)slot;
+    if (!(g_match_type & 0x4000000)) {
+        s32 e = mem_s32(0x80159214);
+        if (e >= mem_s32(0x80159210)) {
+            w->team_member = 0;
+            w->ally_id = 0;
+            w->run_in_e8 = 0;
+            return 0;
+        }
+        w->team_member = e;
+        w->ally_id = mem_s16(0x800BD4D0 + 2u * (u32)e);
+        w->run_in_e8 = mem_u8(0x800A9358 + (u32)e);
+        mem_w16(0x8009ED10 + 2u * (u32)slot, mem_u8(0x800A98E0 + (u32)e));
+        mem_w32(rec, (u32)e);
+        mem_w32(0x80159214, (u32)(e + 1));
+        return 1;
+    }
+    s32 next = w->team_member + 1;
+    if (next >= w->team_size)
+        return 0;
+    if (next == w->team_size - 1)
+        w->flags_f1 |= 4;
+    w->team_member = next;
+    w->ally_id = mem_s16(0x800BD4D0 + 2u * (u32)next);
+    w->run_in_e8 = mem_u8(0x800A9358 + (u32)next);
+    mem_w32(rec, (u32)next);
+    return 1;
 }
 
 // N64 0x8011723C: marks `slot` out (end_flags 0x01) and says whether the fall ends the match: 1 in
@@ -820,7 +854,14 @@ void match_record_fall(const s32 *winners, const s32 *losers, u32 code, s32 reco
         if ((g_match_type & 0x204000) == 0x204000)
             w->flags_e9 |= 8;
         if ((g_match_type & 0x4000) && (g_match_rules & 0x100000) && (g_wrestlers[0].end_flags & 4))
-            NM_UNPORTED("match_record_fall: the elimination masks (0x80159228)");
+        {
+            // Which entrants have gone, two 64-bit masks: bit 64 - n, or 128 - n past 64.
+            u32 tm = (u32)w->team_member;
+            u32 at = tm >= 0x41 ? 0x80159230 : 0x80159228;
+            unsigned long long bit = (unsigned long long)1 << ((tm >= 0x41 ? 128 - tm : 64 - tm) & 63);
+            mem_w32(at, mem_u32(at) | (u32)(bit >> 32));
+            mem_w32(at + 4, mem_u32(at + 4) | (u32)bit);
+        }
         if (elimination_record(*p))
             w->flags_f1 |= 1;
         else
@@ -1084,7 +1125,10 @@ s32 match_events() {
     s32 slot = win[0];
     if (g_wrestlers[slot].flags_e9 & 8) {
         s32 l = lose[0];
-        if (l >= 0 && !(g_wrestlers[l].flags_e9 & 8))
+        // No loser (-1): the original indexes without a check and reads 0x80159721 (AI block 0 +0x61,
+        // a byte of its perceived distance); bit 0x08 clear there makes the result -1.
+        u8 lf = l >= 0 ? g_wrestlers[l].flags_e9 : mem_u8(0x80159990u + 856u * (u32)l + 0xE9u);
+        if (!(lf & 8))
             slot = l;
     }
     if (!(g_match_type & 0x22000))
@@ -1112,8 +1156,10 @@ void match_tick() {
     objects_probe_points();
     switch (g_match_phase) {
     case 2:
-        if (g_frame_bits & 2)
-            NM_UNPORTED("match_tick: match_frame_extras (paused play)");
+        if (g_frame_bits & 2) {
+            match_frame_extras();
+            return;
+        }
         run_in_check();
         wrestlers_update_all(1);
         referee_count_tick();
@@ -1144,8 +1190,9 @@ void match_tick() {
             if ((g_match_flags[1] & 0x20) && mem_s32(A_ARENA) < 10)
                 mem_w16(A_END_ARENA_WORD, (u16)(mem_u32(0x80146350 + 4u * (u32)mem_s32(A_EVENT_SLOT)) | 0x20));
             if (g_frame_bits & 2)
-                NM_UNPORTED("match_tick: match_frame_extras (the end replay)");
-            wrestlers_update_all(1);
+                match_frame_extras();
+            else
+                wrestlers_update_all(1);
         }
         g_phase_timer++;
         // g_phase_timer == 90: match_tick_stub (empty)
@@ -1189,9 +1236,1002 @@ void match_tick() {
         }
         return;
     }
-    default:
-        NM_UNPORTED("match_tick: phases 0, 1");
+    case 0:
+        // Set-up, unvalidated: a new match clears everything, moving between areas only the record and the objects.
+        if (g_match_flags[0] & 2) {
+            mem_w16(0x8016B650, mem_u16(0x8016B650) & ~0x800);
+            match_buffers_reset();
+            objects_match_init(0);
+        } else {
+            wrestlers_update_all(0);
+            mem_w16(A_FALL_COUNT, 0);
+            mem_w16(0x8016B650, 0);
+            mem_w32(A_NO_RESULTS, 0);
+            match_buffers_reset();
+            match_flags_clear(g_match_clock, 0, 0);
+            match_flags_clear(g_run_clock, 0, 0);
+            countout_tick(0);
+            objects_match_init(0);
+            objects_cleanup();
+        }
+        host_hud("hud_count_hide", 0, 0);
+        match_init_wrestlers();
+        mem_w32(0x801591E0, 30);
+        g_match_flags[0] &= 0xE7;
+        g_match_phase++;
+        return;
+    case 1: {
+        // The 30 frames before play, unvalidated: those not in yet hidden, then the bell (flag 0x01), or carrying on in a
+        // new area.
+        s32 t = mem_s32(0x801591E0);
+        if (t == 30) {
+            for (s32 i = 0; i < 4; i++) {
+                const Wrestler *x = &g_wrestlers[i];
+                if (x->roster_id == -1 ? (x->flags_e9 & 2) != 0 : x->state == state::RunIn)
+                    host_model_visible(i, 0);
+            }
+        }
+        if (t == 28)
+            g_match_flags[0] |= 0x10;
+        wrestlers_update_all(1);
+        mem_w32(0x801591E0, (u32)(t - 1));
+        if (t - 1 < 0) {
+            u8 f = g_match_flags[0];
+            bool area = f & 2;
+            g_match_flags[0] = (f & 0xF3) | 8;
+            if (area) {
+                g_match_flags[0] = (f | 8) & 0xF9;
+            } else {
+                g_match_flags[0] |= 1;
+                ref_count_reset(9, 0);
+                host_hud("hud_message_refresh", 0, 0);
+            }
+            g_match_phase++;
+        }
+        return;
     }
+    default:
+        return;
+    }
+}
+
+// N64 0x801361C0: the guest referee's call gesture (12957).
+void state_A9_referee_call(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    wrestler_slide(w, 4.0f);
+    keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
+    if (w->state_step == 0) {
+        wrestler_set_anim(w, 12957, 3);
+        move_event(ctx, 0);
+    }
+}
+
+// N64 0x80136094: the guest referee counting a wrestler out: 12955 and the count; at the end of a count with the match
+// over (flags 0x40) the call, 12957.
+void state_A8_referee_countout(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    wrestler_slide(w, 4.0f);
+    keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
+    switch (w->state_step) {
+    case 0:
+        wrestler_set_anim(w, 12955, 3);
+        countout_tick(3);
+        w->state_step++;
+        return;
+    case 1:
+        wrestler_turn_toward(w, w->facing_to_opponent, 341, 0);
+        if (move_event(ctx, 0) && (g_match_flags[1] & 0x40)) {
+            wrestler_set_state_now(w, state::GuestRefereeCountOut);
+            w->state_step = 2;
+        }
+        return;
+    case 2:
+        wrestler_set_anim(w, 12957, 3);
+        move_event(ctx, 0);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80135720: the referee counting a pin or a count-out: gets into a crouch (12168, skipped when end_pose is 2), then
+// slapping (12933-12939) with the count on the HUD; a kick-out
+// (the pin's state_flags 0x1F) ends in 12935, or 12940 with the near-fall message; flags 0x100 calls the submission (12956).
+// C-left paces the count; state_counter 0x04 chases it off (12936).
+void state_A6_referee_count(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    Wrestler *o = ctx->rec_a;
+    Wrestler *att, *def;
+    if (o->state == state::PinAttacker || o->state == 74) {
+        att = o;
+        def = &g_wrestlers[o->opponent];
+    } else {
+        att = &g_wrestlers[o->opponent];
+        def = o;
+    }
+    keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
+    if (w->state_counter & 4)
+        w->state_step = 9;
+    auto count = [&] {
+        w->aux_timer = (u16)(w->aux_timer + 1);
+        host_hud("hud_count_show", (s16)w->aux_timer, 0);
+        if (def->health < 50)
+            host_sfx_slot(def->slot, mem_s16(0x8014635E + 4u * (u32)(s32)(s16)w->aux_timer));  // 84 / 85 / 86 for counts 1-3
+    };
+    switch (w->state_step) {
+    case 0:
+        w->aux_timer = 0;
+        w->stay_flags |= 1;
+        if (att->state_flags & 0x100) {
+            wrestler_set_step(w, 7);
+            return;
+        }
+        if (w->end_pose == 2) {
+            wrestler_set_step(w, 1);
+            return;
+        }
+        wrestler_set_anim(w, 12168, 3);
+        wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+        if (w->anim_frames_left <= 0)
+            wrestler_set_step(w, 1);
+        return;
+    case 1:
+        wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+        if (att->state_flags & 0x100) {
+            wrestler_set_step(w, 7);
+            return;
+        }
+        wrestler_set_anim(w, 12933, 3);
+        if (w->anim_frames_left <= 0)
+            wrestler_set_step(w, 2);
+        return;
+    case 2:
+        wrestler_set_anim(w, 12934, 3);
+        wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+        if ((ctx->pressed & 2) || (w->state_counter & 2)) {
+            s32 next = (s16)w->aux_timer < 2 ? 3 : 4;
+            w->state_counter &= ~2;
+            wrestler_set_step(w, next);
+        } else if ((ctx->pressed & 0xEF3F) || ctx->in_byte || (att->state_flags & 0x1F)) {
+            wrestler_set_step(w, 6);
+        }
+        return;
+    case 3:
+        wrestler_set_anim(w, 12937, 3);
+        if (att->state_flags & 0x1F) {
+            wrestler_set_step(w, 6);
+            return;
+        }
+        if (w->anim_frame == 5)
+            count();
+        if (w->anim_frame >= 5 && (ctx->pressed & 2))
+            w->state_counter |= 2;
+        if (w->anim_frames_left <= 0)
+            wrestler_set_step(w, 2);
+        return;
+    case 4:
+        wrestler_set_anim(w, 12938, 3);
+        if (att->state_flags & 0x1F) {
+            w->state_counter |= 1;
+            wrestler_set_step(w, 6);
+        } else if (w->anim_frames_left <= 0) {
+            wrestler_set_step(w, 5);
+        }
+        return;
+    case 5:
+        wrestler_set_anim(w, 12939, 3);
+        if (w->anim_frame == 5) {
+            count();
+            def->end_flags |= 8;
+        }
+        move_event(ctx, 0);
+        return;
+    case 6: {
+        s32 anim = 12935;
+        if (w->state_counter & 1) {
+            anim = 12940;
+            if (w->anim_frame == 1) {
+                host_hud("hud_near_fall_message", 0, 0);
+                if (def->health < 50) {
+                    host_sfx_slot(def->slot, 73);
+                    host_sfx_slot(def->slot, -1);
+                }
+            }
+        }
+        wrestler_set_anim(w, anim, 3);
+        move_event(ctx, 0);
+        return;
+    }
+    case 7:
+        wrestler_set_anim(w, 12956, 3);
+        att->state_flags = (att->state_flags & 0xFEFB) | 4;
+        if (att->flags_e9 & def->flags_e9 & 0x10)
+            host_hud("hud_submission_message", 0, 0);
+        w->state_step++;
+        return;
+    case 8:
+        wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+        move_event(ctx, 0);
+        return;
+    case 9:
+        wrestler_set_anim(w, 12936, 3);
+        move_event(ctx, 512);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80135C1C: the guest referee at a hold. Two anim sets in referee_anim: 12941.. (sets stay_flags 0x04; first gets
+// into a crouch, 12168, unless end_pose 2) or 12948.. for a move with 0x800000. Steps: 1 the ask (base), 2 watching
+// (base+1; walks in while stay_flags 0x02 and the distance is over the kept one); C-left: 3 a check (base+5, twice) then
+// 4 (base+6, sets the attacker's state_flags 0x408 on frame 1); other input / attacker 0x20: 5 (base+3); attacker 0x200:
+// 6 the break (base+2 once past step 1, else 12943 / 12950 by end_pose: breaking the grab and ducking back, 12950 ducking
+// less), clears 0x200, sets 0x04, the submission message; state_counter 0x04 chases it off (8, base+4).
+void state_A7_referee_at_hold(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    Wrestler *o = ctx->rec_a;
+    Wrestler *att, *def;
+    if (o->state == 72) {
+        att = o;
+        def = &g_wrestlers[o->opponent];
+    } else {
+        att = &g_wrestlers[o->opponent];
+        def = o;
+    }
+    u16 had = w->state_counter & 4;
+    w->stay_flags &= ~2;
+    if (had)
+        w->state_step = 8;
+    s32 base = w->referee_anim;
+    switch (w->state_step) {
+    case 0:
+        if (mem_u32(att->move + 0x20) & 0x800000) {
+            w->referee_anim = 12948;
+        } else {
+            w->referee_anim = 12941;
+            w->stay_flags |= 4;
+        }
+        w->aux_timer = 0;
+        if (att->state_flags & 0x200) {
+            wrestler_set_step(w, 6);
+        } else if (!(w->stay_flags & 4) || w->end_pose == 2) {
+            wrestler_set_step(w, 1);
+        } else {
+            wrestler_set_anim(w, 12168, 3);
+            wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+            if (w->anim_frames_left <= 0)
+                wrestler_set_step(w, 1);
+        }
+        break;
+    case 1:
+        w->stay_flags |= 8;
+        w->hold_dist = w->opp_distance;
+        wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+        if (att->state_flags & 0x200) {
+            wrestler_set_step(w, 6);
+        } else {
+            wrestler_set_anim(w, base, 3);
+            if (w->anim_frames_left <= 0)
+                wrestler_set_step(w, 2);
+        }
+        break;
+    case 2:
+        w->stay_flags |= 2;
+        wrestler_set_anim(w, base + 1, 3);
+        wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+        if (ctx->pressed & 2) {
+            s32 next = (att->state_flags & 0x200) ? 6 : ((s16)w->aux_timer < 2 ? 3 : 4);
+            wrestler_set_step(w, next);
+        } else if ((ctx->pressed & 0xEF3F) || ctx->in_byte || (att->state_flags & 0x20)) {
+            wrestler_set_step(w, 5);
+        }
+        break;
+    case 3:
+        wrestler_set_anim(w, base + 5, 3);
+        if (att->state_flags & 0x20) {
+            wrestler_set_step(w, 5);
+            return;
+        }
+        if (w->anim_frames_left <= 0) {
+            w->aux_timer = (u16)(w->aux_timer + 1);
+            wrestler_set_step(w, 2);
+        }
+        break;
+    case 4:
+        wrestler_set_anim(w, base + 6, 3);
+        if (w->anim_frame == 1)
+            att->state_flags = 1032;
+        move_event(ctx, 0);
+        break;
+    case 5:
+        wrestler_set_anim(w, base + 3, 3);
+        move_event(ctx, 0);
+        break;
+    case 6: {
+        s32 anim;
+        if (w->stay_flags & 8)
+            anim = base + 2;
+        else
+            anim = w->end_pose == 2 ? 12943 : 12950;
+        wrestler_set_anim(w, anim, 3);
+        att->state_flags = (att->state_flags & 0xFDFB) | 4;
+        if (att->flags_e9 & def->flags_e9 & 0x10)
+            host_hud("hud_submission_message", 0, 0);
+        w->state_step++;
+        break;
+    }
+    case 7:
+        wrestler_turn_toward(w, w->facing_to_opponent, 227, 0);
+        move_event(ctx, 0);
+        break;
+    case 8:
+        wrestler_set_anim(w, base + 4, 3);
+        move_event(ctx, 512);
+        break;
+    default:
+        break;
+    }
+    if ((w->stay_flags & 2) && w->hold_dist < w->opp_distance) {
+        Vec3 d;
+        vec_from_angle(w->facing_to_opponent, 0.25f, &d);
+        wrestler_translate(w, &d);
+    }
+    keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
+}
+
+// N64 0x800EC940: clears the slot's match statistics (three tables of 4 u16 at 0x8009FDF8 + 8 x slot, +0x20, +0x40).
+static void stats_clear(s32 slot) {
+    u32 t = 0x8009FDF8 + 8u * (u32)slot;
+    for (u32 i = 0; i < 4; i++) {
+        mem_w16(t + 2 * i, 0);
+        mem_w16(t + 0x20 + 2 * i, 0);
+        mem_w16(t + 0x40 + 2 * i, 0);
+    }
+}
+
+// N64 0x80111EC0: points the wrestler's damage history at its 30 byte pairs (0x801590E0 + 60 x slot) and clears them.
+static void damage_history_init(Wrestler *w) {
+    w->damage_hist_pos = 0;
+    w->damage_history = 0x801590E0 + 60u * (u32)w->slot;
+    for (u32 i = 0; i < 30; i++) {
+        mem_w8(w->damage_history + 2 * i, 0);
+        mem_w8(w->damage_history + 2 * i + 1, 0);
+    }
+}
+
+// N64 0x80114CC4: attrs +0x15 and the size bits of +0x34 from the wrestler's size value (string_get_value).
+void wrestler_set_size(Wrestler *w, s32 name, s32 bank) {
+    s32 v = string_get_value(name, bank);
+    if (v == 501)
+        v = 140;
+    else if (v == 502)
+        v = 300;
+    else if (v == 503 || v == 500)
+        v = 120;
+    mem_w8(w->attrs + 0x15, (u8)(v / 42));
+    u32 f = mem_u32(w->attrs + 0x34) & 0xFFFFE3FF;
+    if (v >= 131)
+        f |= v < 300 ? 0x800 : 0x1000;
+    else
+        f |= 0x400;
+    mem_w32(w->attrs + 0x34, f);
+}
+
+// N64 0x80114DBC: resets a wrestler for a match or a run-in: spirit 50, its ids, all timers; health 255 for a run-in, else
+// the results kept at 0x80097FB8; the AI, stats, damage history and regeneration.
+void wrestler_reset(s32 slot, s32 roster, s32 run_in) {
+    Wrestler *w = &g_wrestlers[slot];
+    w->spirit = 50;
+    w->slot = (s16)slot;
+    w->roster_id = (s16)roster;
+    w->hits_taken = 0;
+    w->fall_chance = 0;
+    w->down_hit_kind = 0;
+    w->down_hit_count = 0;
+    w->escape = 0;
+    w->rebound_count = 0;
+    w->run_counter = -1;
+    w->pair_other = 0;
+    w->slot_d = 0;
+    w->pair_slot = -1;
+    w->pair_slot2 = -1;
+    w->runner_slot = -1;
+    w->dq_victim = 0;
+    w->tag_state = 0;
+    w->pin_count = 0;
+    w->tko_count = 0;
+    w->finisher_heat = 0;
+    w->move_link = 0xFFFF;
+    w->frame_flags = 0;
+    w->flags_ee = 0;
+    w->flags_ef = 0;
+    w->flags_f0 = 0;
+    w->end_flags = 0;
+    w->flags80 = 0;
+    w->flags88 = 0;
+    w->idle_flags = 0;
+    w->bonus_flags = 0;
+    w->flags8a = 0;
+    w->flags8c = 0;
+    w->flags8e = 0;
+    w->pos.y = 90.0f;
+    if (run_in) {
+        w->health_max = 255;
+        w->health = 255;
+        w->weakest_region = 0;
+        for (s32 i = 0; i < 5; i++)
+            w->region[i] = 50.0f;
+        w->flags_e9 &= 0x38;
+    } else {
+        u32 r = 0x80097FB8 + 8u * (u32)slot;
+        w->state = 0;
+        w->state_step = 0;
+        w->health_max = mem_u8(r);
+        w->health = mem_u8(r);
+        w->region[0] = (f32)mem_u8(r + 1);
+        w->region[1] = (f32)mem_u8(r + 4);
+        w->region[2] = (f32)mem_u8(r + 2);
+        w->region[3] = (f32)mem_u8(r + 3);
+        w->region[4] = (f32)mem_u8(r + 5);
+        u8 weak = mem_u8(r + 7);
+        w->weakest_region = weak < 4 ? weak : 0;
+    }
+    w->tag_health = w->health;
+    ai_state_init(slot);
+    stats_clear(slot);
+    damage_history_init(w);
+    health_regen(w, 0);
+    spirit_update(w, 0);
+    hit_flash(w, 0);
+}
+
+// N64 0x80115E54: a wrestler's start spot: from tables by match type (0x80146384 on), on the floor in the backstage
+// areas, in the ring or apron by the team. Empty slots at the origin on the floor.
+void wrestler_start_place(Wrestler *w) {
+    if (w->roster_id == -1) {
+        w->pos = {0.0f, 0.0f, 0.0f};
+        w->location |= 4;
+        return;
+    }
+    s32 arena = mem_s32(A_ARENA);
+    if (arena >= 20) {
+        s32 k = (g_match_type >> 12) & 2;
+        if (g_match_type & 0x20000)
+            k = 6;
+        u32 p = 0x80146474 + 4u * (u32)(k + w->slot) + 36u * (u32)(arena - 20);
+        w->pos.x = (f32)mem_s16(p);
+        w->pos.y = 0.0f;
+        w->location |= 4;
+        w->pos.z = (f32)mem_s16(p + 2);
+        return;
+    }
+    if (g_match_type & 0x1000) {
+        u32 p = 0x80146528 + 4u * (u32)w->slot;
+        w->pos.x = (f32)mem_s16(p);
+        w->location |= 1;
+        w->pos.z = (f32)mem_s16(p + 2);
+    }
+    if (g_match_type & 0x22000) {
+        if (w->slot == 2 && (g_match_type & 0x20000)) {
+            w->pos.x = (f32)mem_s16(0x8014652C);
+            w->location |= 1;
+            w->pos.z = (f32)mem_s16(0x8014652E);
+        } else if (!(g_match_rules & 0x40)) {
+            u32 p = 0x80146538 + 4u * (u32)w->slot;
+            w->pos.x = (f32)mem_s16(p);
+            w->pos.z = (f32)mem_s16(p + 2);
+            w->location |= (w->slot & 1) ? 2 : 1;
+        } else {
+            u32 p = 0x80146548 + 4u * (u32)w->slot;
+            w->pos.x = (f32)mem_s16(p);
+            w->location |= 1;
+            w->pos.z = (f32)mem_s16(p + 2);
+        }
+    }
+    if (!(g_match_type & 0xC000))
+        return;
+    u32 p = 0x80146558 + 4u * (u32)w->slot;
+    w->pos.x = (f32)mem_s16(p);
+    w->location |= 1;
+    w->pos.z = (f32)mem_s16(p + 2);
+}
+
+// N64 0x800ECA54: at a match start, measures one of the slot's 17 kinds of move a call (the anims' reach to the list block
+// 0x8016B350 + 136 x slot) with the wrestler stood in the ring; the kinds in 0x80145118; 1 after the last.
+s32 move_metrics_measure(s32 slot) {
+    Wrestler *w = &g_wrestlers[slot];
+    u32 lists = 0x8016B350 + 136u * (u32)slot;
+    s32 kind = mem_s32(0x8014513C);
+    u32 e = lists + 8u * (u32)kind;
+    w->location = 1;
+    w->pos.x = 0.0f;
+    w->pos.z = 0.0f;
+    w->facing = 0;
+    mem_w16(e + 4, 0);
+    s32 move = mem_s16(0x80145118 + 2u * (u32)kind);
+    mem_w16(0x8009EDD4, 0);
+    mem_w32(e, 0);
+    f32 stride = mem_f32(0x8014DCC0 + 4u * (u32)(s32)mem_s8(w->attrs + 0x14));
+    if (kind == 11) {
+        s32 n = 0;
+        for (s32 m = 256; m < 265; m++) {
+            wrestler_start_move(w, slot, m);
+            if (w->move_anim) {
+                wrestler_set_anim(w, anim_style(w, 0), 0);
+                mem_w16(lists + 0x5C, (u16)(mem_u16(lists + 0x5C) + w->anim_player[8]));
+                n++;
+                f64 v = (f64)mem_s16(w->move + 2);
+                mem_wf32(lists + 0x58, (f32)((f64)mem_f32(lists + 0x58) + (v + v) * (f64)stride));
+            }
+        }
+        if (n) {
+            mem_w16(lists + 0x5C, (u16)(mem_s16(lists + 0x5C) / n));
+            mem_wf32(lists + 0x58, mem_f32(lists + 0x58) / (f32)n);
+        }
+    } else if (kind == 12 || kind == 13) {
+        wrestler_start_move(w, slot, move);
+        wrestler_set_anim(w, anim_style(w, 0), 0);
+        mem_w16(e + 4, w->anim_player[8]);
+        f64 v = (f64)mem_s16(w->move + 2);
+        mem_wf32(e, (f32)((v + v) * (f64)stride));
+    } else if (kind < 15) {
+        s32 anim = move;
+        if (kind < 14) {
+            wrestler_start_move(w, slot, move);
+            anim = anim_style(w, 0);
+        }
+        wrestler_set_anim(w, anim, 0);
+        for (s32 i = 0; i < w->anim_player[8]; i++)
+            model_pose_in_place(w, nullptr, 0);
+        u32 j = 0x800A1130 + 84 + 2852u * (u32)slot + 124u * (u32)(s32)mem_s8(w->move + 0xD);
+        Vec3 p = {mem_f32(j), mem_f32(j + 4), mem_f32(j + 8)};
+        mem_wf32(e, dist_to(&w->pos, &p));
+        mem_w16(e + 4, w->anim_player[8]);
+    } else {
+        wrestler_start_move(w, slot, move);
+        wrestler_set_anim(w, anim_style(w, 1), 0);
+        if (w->anim_player[6] != 2) {
+            u32 m = 0x800AA090 + 19728u * (u32)slot + 36u * (u32)move + 32;
+            mem_w32(m, mem_u32(m) | 0x2000000);
+        }
+    }
+    w->location = 0;
+    wrestler_set_anim(w, 11744, 0);  // back to standing idle (11744)
+    mem_w16(0x8009EDD4, 1);
+    s32 next = mem_s32(0x8014513C) + 1;
+    mem_w32(0x8014513C, (u32)next);
+    if (next >= 17) {
+        mem_w32(0x8014513C, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// N64 0x801308FC: clears the frame record counters and points the record's two halves at its buffer.
+void match_buffers_reset() {
+    g_frame_bits = 0;
+    mem_w32(0x801593F8, 0);
+    u32 base = mem_u32(0x8016B57C);
+    mem_w32(0x801593E8, base);
+    mem_w32(0x801593EC, base + 28800);
+}
+
+// N64 0x8013140C: plays a recorded frame back (the 600-frame record at 0x80159408), for a pause's replay and the end
+// replay: the wrestlers' poses and sounds, the crowd and lights (host), the objects; the loop counts round. Rendering only.
+void match_frame_extras() {
+    u16 sound = (u16)mem_u32(0x80159410);
+    if (g_frame_bits & 8) {
+        mem_w16(0x801594D2, sound);
+        host_rope_push(11, 0, 0.0f);
+    } else {
+        mem_w16(0x801594D2, sound & 0xFF3F);
+    }
+    g_frame_bits &= ~8u;
+    s32 arena = mem_s32(A_ARENA);
+    s32 frame = mem_s32(0x80159408);
+    u32 bits_at = 0x8014DB78;
+    for (s32 i = 0; i < 4; i++, bits_at += 4) {
+        u32 rec = mem_u32(0x801593E8) + 7200u * (u32)i + 12u * (u32)frame;
+        if (g_wrestlers[i].roster_id != -1) {
+            if (mem_s16(rec + 8) == -1) {
+                host_model_visible(i, 0);
+            } else {
+                host_model_visible(i, 1);
+                u16 f5 = mem_u16(rec + 10);
+                if (g_frame_bits & mem_u32(bits_at))
+                    host_hud("anim_load", i, mem_s16(rec + 8));
+                Vec3 pos = {(f32)((f64)mem_s16(rec) * 0.1), (f32)((f64)mem_s16(rec + 2) * 0.1), (f32)((f64)mem_s16(rec + 4) * 0.1)};
+                // the facing: the low 10 bits of +6, signed, times 4 (the record's u16 +6 also holds the sound bits)
+                s32 facing = mem_u16(rec + 6) & 0x3FF;
+                if (facing & 0x200)
+                    facing |= -1024;
+                facing <<= 2;
+                if (!(g_match_flags[1] & 0x40)) {
+                    u16 f3 = mem_u16(rec + 6);
+                    s32 sfx = (f3 & 0x8000) ? 0x36 : 0;
+                    if (f3 & 0x4000)
+                        sfx = 47;
+                    if (f3 & 0x2000)
+                        sfx = 40;
+                    if (f3 & 0x1000)
+                        sfx = 0;
+                    if (f3 & 0x800)
+                        sfx = 55;
+                    if (sfx)
+                        host_sfx_slot(i, sfx);
+                }
+                s32 fr = f5 & 0x3FF;
+                s32 mode;
+                if (g_frame_bits & mem_u32(bits_at)) {
+                    fr -= f5 & 1;
+                    mode = 0;
+                } else if (f5 & 0x8000) {
+                    mode = 2;
+                } else {
+                    mode = (f5 & 0x4000) ? 6 : 0;
+                }
+                model_animate(i, mem_s16(rec + 8), fr, &pos, facing, nullptr, (s8)mode, 0, 0);
+                g_frame_bits &= ~mem_u32(bits_at);
+            }
+        }
+        if (i == 0) {
+            u16 f5 = mem_u16(rec + 10);
+            if (f5 & 0x2000) {
+                g_frame_bits |= 0x100000;
+                host_hud(arena < 10 ? "crowd_update" : arena == 24 ? "arena_spin_update" : "arena_lights_update", arena, 0);
+            } else if (g_frame_bits & 0x100000) {
+                g_frame_bits &= ~0x100000u;
+                if (!(g_match_flags[1] & 0x40))
+                    host_sfx(51);
+                host_hud(arena >= 10 ? "pyro_start" : "crowd_flash", (g_match_flags[1] & 0x40) ? 1 : 0, 0);
+            }
+            if (arena < 10) {
+                host_hud((f5 & 0x1000) ? "crowd_group_hide" : "crowd_group_show", 0, 0);
+                host_hud((f5 & 0x800) ? "crowd_group_hide" : "crowd_group_show", 1, 0);
+            } else if (arena == 24) {
+                host_hud((f5 & 0x1000) ? "effect_group_hide" : "effect_group_show", 0, 0);
+                host_hud((f5 & 0x800) ? "effect_group_hide" : "effect_group_show", 1, 0);
+            }
+        }
+    }
+    for (s32 i = 0; i < 7; i++) {
+        u32 r = mem_u32(0x801593EC) + 7200u * (u32)i + 12u * (u32)frame;
+        u8 b = mem_u8(r);
+        s32 holder = b & 7;
+        if (b & 4)
+            holder = (b & 7) | 0xFC;
+        ObjectPose pose;
+        pose.pos = {(f32)((f64)mem_s16(r + 2) * 0.1), (f32)((f64)mem_s16(r + 4) * 0.1), (f32)((f64)mem_s16(r + 6) * 0.1)};
+        for (s32 k = 0; k < 4; k++)
+            pose.angle[k] = (s32)((f64)mem_s8(r + 8 + (u32)k) * 16.0);
+        object_model_update(i, (s8)holder, mem_s8(r + 1), &pose);
+        if (i == 6)
+            ladder_camera((b & 0x80) == 0, 1);
+    }
+    if (mem_s32(0x80159418))
+        g_frame_bits &= 0xFFFBFFFF;
+    else
+        g_frame_bits |= 0x40000;
+    s32 n = mem_s32(0x80159418) + 1;
+    mem_w32(0x80159418, (u32)n);
+    if (n >= mem_s32(0x80159414)) {
+        mem_w32(0x80159418, 0);
+        mem_w32(0x80159408, (u32)(mem_s32(0x80159408) + 1));
+    }
+    if (mem_s32(0x80159408) >= 600)
+        mem_w32(0x80159408, 0);
+    if (mem_s32(0x80159408) == mem_s32(0x8015940C)) {
+        mem_w32(0x80159408, mem_u32(0x80159404));
+        if (mem_s32(0x801593FC) != 9999)
+            mem_w32(0x801593FC, (u32)(mem_s32(0x801593FC) - 1));
+        if (mem_s32(0x801593FC) > 0) {
+            g_frame_bits = (g_frame_bits & 0xFFEFFF07) | 0xF8;
+        } else {
+            mem_w16(0x801594D2, 0);
+            g_frame_bits &= 0x80000;
+        }
+    }
+}
+
+// N64 0x80115000: places the wrestlers when a match or area starts. Moving between areas (match flag 0x02): each at the
+// new area's door by the order 0x80159608 (0x100 running in, 0x200 / 0x400 the pair walking in), a run-in going on. A new
+// match: each reset and measured, its role from the match type (referee, manager, run-in, team), start spot, then the
+// run-ins held back, tag / royal rumble set-up.
+void match_init_wrestlers() {
+    s32 arena = mem_s32(A_ARENA);
+    u32 order = 0x80159608;
+    if (g_match_flags[0] & 2) {
+        s32 k = 0;
+        s32 prev = mem_s32(0x8016B348);
+        if (arena >= 10) {
+            k = arena;
+            if (arena < 21) {
+                if (arena >= 20)
+                    k = prev < 20 ? 25 : prev + 5;
+                else
+                    k = prev >= 20 ? arena + 1 : arena - 9;
+            }
+        }
+        u32 door = 0x8014638C + 6u * (u32)k;
+        for (s32 i = 0; i < 4; i++) {
+            s32 e = mem_s32(order + 4u * (u32)i);
+            if (e == -1)
+                continue;
+            Wrestler *w = &g_wrestlers[(u8)e];
+            if (w->roster_id == -1)
+                continue;
+            w->location = 4;
+            w->flags_ef = 0;
+            w->flags8c &= 0x7FFF;
+            pin_count_reset(w->slot);
+            if (w->bonus_flags & 2)
+                blood_stamp_apply(w->slot);
+            w->pos.x = (f32)mem_s16(door);
+            w->pos.y = 0.0f;
+            w->pos.z = (f32)mem_s16(door + 2);
+            w->facing = mem_s16(door + 4);
+            if (e & 0x100) {
+                wrestler_set_state_free(w, 190);
+                vec_from_angle(w->facing, walk_speed(w, 8), &w->step_vec);
+                w->state_step = 1;
+                w->aux_timer = 20;
+            } else if (e & 0x200) {
+                wrestler_set_state_free(w, 190);
+                vec_from_angle(w->facing, 9.0f, &w->step_vec);
+                w->facing = angle_add(w->facing, 2048);
+                w->state_step = 3;
+                w->aux_timer = 4;
+            } else if (e & 0x400) {
+                wrestler_set_state_free(w, 190);
+                const Wrestler *lead = &g_wrestlers[(u8)mem_s32(order + 4u * (u32)(i - 1))];
+                Vec3 off = {-45.0f, 0.0f, 50.0f};
+                point_at_offset(&lead->pos, &off, lead->facing, &w->pos);
+                w->step_vec = g_wrestlers[0].step_vec;  // the original copies slot 0's step, not the lead's
+                w->state_step = 5;
+                w->aux_timer = 4;
+            } else {
+                if (w->state == state::RunIn) {
+                    if (w->state_step < 15) {
+                        wrestler_set_state_now(w, state::RunIn);
+                        if (g_match_type & 0x21000)
+                            w->state_step = 13;
+                        else if (!(g_match_rules & 0x40000))
+                            w->state_step = 4;
+                        Vec3 d;
+                        vec_from_angle(angle_add(w->facing, 2048), 200.0f, &d);
+                        vec_add(&w->pos, &d, &w->pos);
+                        continue;
+                    }
+                    mem_w16(0x8016B650, mem_u16(0x8016B650) & 0xFFF0);
+                    if (g_match_type & 0x4000)
+                        w->flags_f1 |= 0x10;
+                }
+                wrestler_set_state_free(w, state::Standing);
+            }
+        }
+        for (s32 i = 0; i < 4; i++) {
+            Wrestler *w = &g_wrestlers[i];
+            if (w->roster_id != -1 && g_wrestlers[w->opponent].state == state::RunIn)
+                opponent_switch_nearest(w, 1);
+        }
+        for (s32 i = 0; i < 4; i++) {
+            Wrestler *w = &g_wrestlers[i];
+            if (w->roster_id != -1 && w->state != 190)
+                w->facing = angle_to(&w->pos, &g_wrestlers[w->opponent].pos);
+        }
+        return;
+    }
+    const u32 pads = 0x8016B9D0;
+    for (s32 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        wrestler_reset(i, mem_s16(0x8016B570 + 2u * (u32)i), 0);
+        while (!move_metrics_measure(i)) {
+        }
+        u32 type = g_match_type;
+        if (type & mem_u32(0x80146440 + 4u * (u32)i))
+            w->flags_e9 |= 8;
+        if (type & mem_u32(0x8014636C + 4u * (u32)i))
+            w->flags_e9 |= 0x20;
+        if (type & mem_u32(0x80146450 + 4u * (u32)i))
+            w->flags_e9 |= 4;
+        if (type & 0x1000) {
+            if (w->flags_e9 & 4) {
+                w->facing = 1820;
+                w->opponent = 0;
+                w->partner = i;
+                w->location |= 1;
+                w->pos.x = -80.0f;
+                w->pos.z = 80.0f;
+            } else if (w->flags_e9 & 2) {
+                w->pos.x = 0.0f;
+                w->pos.y = 0.0f;
+                w->opponent = !(i & 1);
+                w->partner = i & 1;
+                w->location |= 4;
+                w->pos.z = 1500.0f;
+            } else if (w->flags_e9 & 1) {
+                w->location |= 4;
+                w->pos.x = (f32)mem_s16(0x80146460 + 4u * (u32)i);
+                w->pos.y = 0.0f;
+                w->opponent = i & 1;
+                w->partner = i & 1;
+                w->pos.z = (f32)mem_s16(0x80146462 + 4u * (u32)i);
+            } else {
+                w->flags_e9 |= 0x10;
+                wrestler_start_place(w);
+                w->opponent = i ^ 1;
+                w->partner = (g_match_type & 0x90000) ? i : (i | 2);
+            }
+        }
+        if (g_match_type & 0xC000) {
+            if (w->flags_e9 & 4) {
+                w->facing = -512;
+                w->opponent = 0;
+                w->partner = i;
+                w->location |= 1;
+                w->pos.x = 100.0f;
+                w->pos.z = -100.0f;
+            } else {
+                w->flags_e9 |= 0x10;
+                wrestler_start_place(w);
+                w->opponent = (g_match_type & 0x4000) ? (i ^ 3) : mem_s8(0x80146470 + (u32)i);
+                w->partner = i;
+            }
+        }
+        if (g_match_type & 0x22000) {
+            if (w->flags_e9 & 4) {
+                w->facing = -512;
+                w->opponent = 0;
+                w->partner = i;
+                w->location |= 1;
+                w->pos.x = 100.0f;
+                w->pos.z = -100.0f;
+            } else if (w->flags_e9 & 2) {
+                w->pos.x = 0.0f;
+                w->pos.y = 0.0f;
+                w->opponent = 0;
+                w->partner = i ^ 1;
+                w->location |= 4;
+                w->pos.z = 1500.0f;
+            } else {
+                w->partner = i ^ 1;
+                if (i == 2 && (g_match_type & 0x20000))
+                    w->partner = 2;
+                wrestler_start_place(w);
+                if (g_match_rules & 0x40) {
+                    w->opponent = i ^ 2;
+                    w->flags_e9 |= 0x10;
+                    if (i == 1 && (g_match_type & 0x20000))
+                        w->opponent = 2;
+                } else {
+                    if (!(i & 1))
+                        w->flags_e9 |= 0x10;
+                    w->opponent = (i & 2) ^ 2;
+                }
+            }
+            if (g_match_rules & 0x40) {
+                if ((i & 1) && mem_s32(pads + 4u * (u32)i) == mem_s32(pads + 4u * (u32)(i ^ 1)))
+                    w->flags_e9 |= 8;
+            } else if (!(w->flags_e9 & 0x10) && mem_s32(pads + 4u * (u32)i) == mem_s32(pads + 4u * (u32)(i ^ 1))) {
+                w->flags_e9 |= 8;
+            }
+        }
+        pin_count_reset(i);
+    }
+    for (s32 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        if (w->location & 2)
+            w->facing = mem_s32(0x8014D1E8 + 4u * (u32)ring_zone_of(&w->pos));
+        else if (!(w->flags_e9 & 4))
+            w->facing = angle_to(&w->pos, &g_wrestlers[w->opponent].pos);
+    }
+    if (g_match_type & 0x1000) {
+        for (s32 i = 2; i < 4; i++) {
+            Wrestler *w = &g_wrestlers[i];
+            if (!(w->flags_e9 & 2))
+                continue;
+            s32 t = i & 1;
+            g_wrestlers[t].partner = t;
+            g_wrestlers[t].ally_id = w->roster_id;
+            w->roster_id = -1;
+            w->run_in_e8 = (u8)mem_u32(0x800A8960 + 4u * (u32)(i - 2));
+            if (mem_u32(0x800AA078 + 4u * (u32)t))
+                mem_w16(0x8016B650, mem_u16(0x8016B650) | mem_u16(0x801465C0 + 2u * (u32)t));
+            host_model_visible(i, 0);
+        }
+    }
+    if ((g_match_type & 0x20000) && (g_wrestlers[3].flags_e9 & 2)) {
+        g_wrestlers[2].ally_id = g_wrestlers[3].roster_id;
+        g_wrestlers[3].roster_id = -1;
+        g_wrestlers[3].run_in_e8 = (u8)mem_u32(0x800A8964);
+        if (mem_u32(0x800AA07C))
+            mem_w16(0x8016B650, mem_u16(0x8016B650) | 0x40);
+        host_model_visible(3, 0);
+    }
+    if (g_match_type & 0x4000) {
+        if (g_match_type & 0x4000000) {
+            for (u32 i = 0; i < 4; i++)
+                if (mem_u8(0x8009ED24 + i) == 1)
+                    g_wrestlers[i].flags_f1 |= 4;
+        } else {
+            mem_w32(0x80159214, 4);
+            mem_w32(0x80159210, mem_u32(0x800457AC));
+        }
+    }
+    if (g_match_type & 0x2000000) {
+        for (s32 i = 0; i < 4; i++) {
+            Wrestler *w = &g_wrestlers[i];
+            if (w->flags_e9 & 0x10) {
+                s16 h = (u8)rand_pool_next();
+                w->health = h;
+                w->health_max = h;
+                w->spirit = (s16)(rand_pool_next() % 90 + 5);
+            }
+        }
+    }
+    if (g_match_type & 0xC000) {
+        s32 most = 0;
+        for (u32 i = 0; i < 4; i++)
+            if (mem_s32(pads + 4 * i) && most < mem_s32(pads + 4 * i))
+                most = mem_s32(pads + 4 * i);
+        s32 next = most + 1;
+        for (u32 i = 0; i < 4; i++) {
+            s32 v = mem_s32(pads + 4 * i) - 1;
+            if (v < 0)
+                v = next++ - 1;
+            mem_w32(pads + 4 * i, (u32)v);
+        }
+    } else {
+        for (u32 i = 0; i < 4; i++) {
+            s32 v = mem_s32(pads + 4 * i) - 1;
+            mem_w32(pads + 4 * i, (u32)(v < 0 ? 0 : v));
+        }
+        if ((g_match_type & 0x1000) && !(g_match_type & 0x80000) && !(g_match_type & 0x400000)) {
+            mem_w32(pads + 8, 2);
+            mem_w32(pads + 12, 3);
+        }
+    }
+    if (g_match_type & 0x4000) {
+        u32 r = 0x800A3DC0;
+        for (s32 i = 0; i < 4; i++, r += 28) {
+            if (g_wrestlers[i].flags_e9 & 8) {
+                mem_w16(r, 1);
+            } else {
+                mem_w8(r, 1);
+                mem_w8(r + 1, 0);
+            }
+            for (u32 k = 2; k < 24; k++)
+                mem_w8(r + k, 0);
+            mem_w32(r + 24, (u32)g_wrestlers[i].team_member);
+        }
+    }
+}
+
+// N64 0x800EE0B8: 1 while any loaded wrestler (roster_id != -1) is in state 0xD0 (DragAttacker), or in 0xBE
+// (WalkInToStart) at step 0; else 0. Called by match_frame.
+s32 match_entrance_running() {
+    for (s32 i = 0; i < 4; i++) {
+        const Wrestler *w = &g_wrestlers[i];
+        if (w->roster_id == -1)
+            continue;
+        if (w->state == state::DragAttacker)
+            return 1;
+        if (w->state == state::WalkInToStart && w->state_step == 0)
+            return 1;
+    }
+    return 0;
+}
+
+// N64 0x80131BA0: 1 while g_frame_bits 0x02 (play paused / HUD hidden) is set.
+s32 match_hud_hidden() {
+    return (g_frame_bits & 2) != 0 ? 1 : 0;
+}
+
+// N64 0x80131BB4: g_frame_bits bit 18 (0x40000); nm_frame.cpp sets it on frames where the counter 0x80159418 is 0
+// (in the per-frame object replay loop) and clears it otherwise. For match_draw. The name is wrong: the bit is 0x40000, not 0x100.
+s32 match_flag_100() {
+    return (s32)((g_frame_bits >> 18) & 1);
 }
 
 }  // namespace nm

@@ -112,8 +112,9 @@ void model_pose_in_place(Wrestler *w, Vec3 *lean, s32 mode) {
 }
 
 // N64 0x8012FBD0: the head-look lean (`lean`, degrees) of a standing wrestler toward its opponent:
-// y follows the angle to it (8 degrees a frame, at most 67.5, only on the apron, a ladder or in
-// animation 12092), x its height (4 a frame, at most 30). 0 (and no lean) when not standing.
+// y follows the angle to it (8 degrees a frame, at most 67.5, only on the apron (location 0x02), a
+// ladder (0x08) or in 12092, squatting up on the corner ready to pounce), x its height (4 a frame,
+// at most 30). 0 (and no lean) when not standing.
 s32 head_look_update(s32 slot, Vec3 *lean) {
     Wrestler *w = &g_wrestlers[slot];
     if (!(w->flags8a & 0x100)) {

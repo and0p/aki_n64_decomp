@@ -1,7 +1,9 @@
-"""Small MIPS (R4300i) disassembler for reading the No Mercy functions while decompiling them.
+"""Small MIPS (R4300i) disassembler for reading a game's functions while decompiling them.
 
     py tools/decomp/mips_dis.py NAME|ADDR [...]          print each function (symbol names applied)
     py tools/decomp/mips_dis.py --out DIR NAME|ADDR ...   one .s file per function
+    py tools/decomp/mips_dis.py --game vpw2 NAME|ADDR     another game (default nomercy): its image is the
+                                                         one .bin in _tools/ida_<game>/, its names the sym index
 
 Reads the flat image the IDA build writes (_tools/ida_nomercy/nomercy_ovl_e.bin, based at
 0x80000000: main plus the match overlay) and the function table of the sym index. Calls and
@@ -19,6 +21,17 @@ sys.path.insert(0, os.path.join(REPO, "tools", "sym"))
 import sym  # noqa: E402
 
 IMAGE = os.path.join(REPO, "_tools", "ida_nomercy", "nomercy_ovl_e.bin")
+
+
+def image_path(game):
+    """The flat image the IDA build of `game` wrote (main plus its match overlay)."""
+    if game == "nomercy":
+        return IMAGE
+    import glob
+    found = glob.glob(os.path.join(REPO, "_tools", "ida_" + game, "*.bin"))
+    if len(found) != 1:
+        raise SystemExit("expected one image in _tools/ida_%s (py tools/sym/build.py --game %s --ida)" % (game, game))
+    return found[0]
 BASE = 0x80000000
 R = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7",
      "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9", "k0", "k1", "gp", "sp", "fp", "ra"]
@@ -159,8 +172,9 @@ def dis(w, pc):
 
 
 class Namer:
-    def __init__(self):
-        self.con = sym.connect("nomercy")
+    def __init__(self, game="nomercy"):
+        self.game = game
+        self.con = sym.connect(game)
         self.ranges = None
 
     def name(self, a):
@@ -189,7 +203,7 @@ class Namer:
     def _load_ranges(self):
         sys.path.insert(0, os.path.join(REPO, "tools", "trace"))
         import fields
-        syms, structs, cfg = fields.load("nomercy")
+        syms, structs, cfg = fields.load(self.game)
         self.ranges = []
         for e in syms.data:
             if "type" not in e:
@@ -199,7 +213,7 @@ class Namer:
             except Exception:
                 continue
             self.ranges.append((e["addr"], esize * count, e["name"], []))
-        for r in fields.field_list("nomercy")["regions"]:
+        for r in fields.field_list(self.game)["regions"]:
             fl = [dict(name=f["name"], off=f["off"], n=f["count"] * fields.BASE[f["type"]][0]) for f in r["fields"]
                   if not f["name"].startswith(r["name"] + "+")]
             self.ranges.append((r["addr"], r["size"], r["name"], fl))
@@ -217,10 +231,12 @@ def function(img, namer, key):
     lines = ["# %s 0x%08X size 0x%X" % (name, addr, size)]
     hi = {}  # register -> lui value
     labels = set()
+    table = bound = None  # the last data address built and the last sltiu limit: a switch's jump table
     for pc in range(addr, addr + size, 4):
         _, _, info = dis(img.u32(pc), pc)
         if info.get("kind") == "branch":
             labels.add(info["target"])
+    labels_extra = set()
     for pc in range(addr, addr + size, 4):
         w = img.u32(pc)
         m, ops, info = dis(w, pc)
@@ -228,6 +244,10 @@ def function(img, namer, key):
         k = info.get("kind")
         if pc in labels:
             hi = {}  # values known only along straight-line code
+        hi_before = dict(hi)
+        full_addr = 0
+        if k in ("lo", "mem") and info.get("rs") in hi:
+            full_addr = (hi[info["rs"]] + info["imm"]) & 0xFFFFFFFF
         if k == "call":
             note = namer.name(info["target"]) or ""
         elif k == "jump":
@@ -236,7 +256,7 @@ def function(img, namer, key):
         elif k in ("lo", "mem", "fmem", "ori") and info["rs"] in hi:
             full = (hi[info["rs"]] + info["imm"]) & 0xFFFFFFFF
             note = namer.near(full) or "0x%08X" % full
-            if k == "fmem" and m.startswith("l") and 0x80000000 <= full < 0x80170000:
+            if k == "fmem" and m.startswith("l") and 0x80000000 <= full < 0x80000000 + len(img.data) - 8:
                 note += " = %r" % (img.f64(full) if info["dbl"] else img.f32(full))
         if k == "lui" and (0x3F00 <= info["imm"] < 0x4800 or 0xBF00 <= info["imm"] < 0xC800):
             note = "(f32 %r)" % struct.unpack(">f", struct.pack(">I", info["imm"] << 16))[0]
@@ -262,6 +282,18 @@ def function(img, namer, key):
             for r in list(hi):
                 if r < 16 or r in (24, 25, 31):
                     hi.pop(r)
+        if k in ("lo", "mem") and info.get("rs") in hi_before and not addr <= full_addr < addr + size:
+            table = full_addr
+        if op == 0x0B:
+            bound = w & 0xFFFF
+        if m == "jr" and ops != "ra" and table:
+            # a switch: list the table's targets (the entries that land inside this function)
+            targets = []
+            while len(targets) < (bound or 64) and addr <= img.u32(table + 4 * len(targets)) < addr + size:
+                targets.append(img.u32(table + 4 * len(targets)))
+            if targets:
+                note = "jump table 0x%08X: " % table + ", ".join("%d: %08X" % kv for kv in enumerate(targets))
+                labels_extra.update(targets)
         lab = "L%08X:" % pc if pc in labels else ""
         lines.append("%-10s %08X: %-8s %-30s%s" % (lab, pc, m, ops, ("  ; " + note) if note else ""))
     return name, addr, "\n".join(lines) + "\n"
@@ -271,8 +303,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("funcs", nargs="+")
     ap.add_argument("--out")
+    ap.add_argument("--game", default="nomercy")
     a = ap.parse_args()
-    img, namer = Image(), Namer()
+    img, namer = Image(image_path(a.game)), Namer(a.game)
     for key in a.funcs:
         name, addr, text = function(img, namer, key)
         if a.out:

@@ -100,7 +100,8 @@ struct Wrestler {
     s32 apron_hold;
     s32 dive_hit;  // +0x50: what a dive landed on: a slot, 100 + an object, or -1 (state_79_dive)
     s32 idle_count;
-    u8 _unk058[8];
+    s32 tko_count;  // +0x58: staggers so far (state 0x2E); chance_roll kind 6 falls with it
+    s32 referee_anim;  // +0x5C: the guest referee's base animation at a hold (state 0xA7)
     s32 ring_zone;  // ring_zone_of(&pos), set by wrestler_update every frame
     s32 joint_zone;  // +0x64: ring_zone_of(point_120), set by wrestler_update every frame (code 2026-11-02)
     s32 _unk068;  // set to -1 by wrestler_update every frame
@@ -176,7 +177,7 @@ struct Wrestler {
     u8 idle_flags;  // +0xF2: idle_timer, stand_flags_update, tag checks
     u8 bonus_flags;  // +0xF3: bit 0x04 faster regen (60 frames) and spirit bonuses (spirit_exchange); move_aftermath_check
     u8 act_flags;  // +0xF4: bits 0x0F in the air (grapple_attempt_resolve catches them); bit 0x04 lets ai_press_focus_switch start from 0x0A
-    u8 call_flags;  // +0xF5: input_c_left_held / the apron wait; cleared by wrestler_set_state
+    u8 call_flags;  // +0xF5: guest_referee_call / the apron wait; cleared by wrestler_set_state
     u8 stay_flags;  // +0xF6: stay down / referee count (0xA7, 0xA6, strike_land, run_inputs); cleared by wrestler_set_state
     u8 flags_f7;  // ? bits 0x0C cleared every frame, 0x01 cleared by wrestler_set_state
     u8 team_member;
@@ -196,7 +197,9 @@ struct Wrestler {
     s32 turn_step;
     u8 _unk29c[4];
     Vec3 dive_target;  // +0x2A0: where a dive / aerial move aims (dive_aim: point_120 + the reach along the aim), read by aerial_step's flight (code 2026-11-03)
-    u8 _unk2ac[12];
+    s32 saved_tilt_x;  // +0x2AC: with saved_facing, saved_tilt_z: the double-team victim's pose at its start (0x85)
+    s32 saved_facing;  // +0x2B0: its facing; on the attackers, where double_team_place turns them
+    s32 saved_tilt_z;  // +0x2B4
     f32 opp_distance;  // +0x2B8: ? distance to the opponent; the strike state picks close / far moves and corner or table strikes with it
     f32 approach_t;  // +0x2BC: where along the approach curve the walker is (0..1; ground_approach_plan)
     f32 approach_dt;  // +0x2C0: the approach curve's step per frame (1 / (distance * speed factor / 6))
@@ -251,7 +254,8 @@ static_assert(offsetof(Wrestler, ladder_rung) == 0x48, "Wrestler.ladder_rung");
 static_assert(offsetof(Wrestler, apron_hold) == 0x4C, "Wrestler.apron_hold");
 static_assert(offsetof(Wrestler, dive_hit) == 0x50, "Wrestler.dive_hit");
 static_assert(offsetof(Wrestler, idle_count) == 0x54, "Wrestler.idle_count");
-static_assert(offsetof(Wrestler, _unk058) == 0x58, "Wrestler._unk058");
+static_assert(offsetof(Wrestler, tko_count) == 0x58, "Wrestler.tko_count");
+static_assert(offsetof(Wrestler, referee_anim) == 0x5C, "Wrestler.referee_anim");
 static_assert(offsetof(Wrestler, ring_zone) == 0x60, "Wrestler.ring_zone");
 static_assert(offsetof(Wrestler, joint_zone) == 0x64, "Wrestler.joint_zone");
 static_assert(offsetof(Wrestler, _unk068) == 0x68, "Wrestler._unk068");
@@ -347,7 +351,9 @@ static_assert(offsetof(Wrestler, _unk294) == 0x294, "Wrestler._unk294");
 static_assert(offsetof(Wrestler, turn_step) == 0x298, "Wrestler.turn_step");
 static_assert(offsetof(Wrestler, _unk29c) == 0x29C, "Wrestler._unk29c");
 static_assert(offsetof(Wrestler, dive_target) == 0x2A0, "Wrestler.dive_target");
-static_assert(offsetof(Wrestler, _unk2ac) == 0x2AC, "Wrestler._unk2ac");
+static_assert(offsetof(Wrestler, saved_tilt_x) == 0x2AC, "Wrestler.saved_tilt_x");
+static_assert(offsetof(Wrestler, saved_facing) == 0x2B0, "Wrestler.saved_facing");
+static_assert(offsetof(Wrestler, saved_tilt_z) == 0x2B4, "Wrestler.saved_tilt_z");
 static_assert(offsetof(Wrestler, opp_distance) == 0x2B8, "Wrestler.opp_distance");
 static_assert(offsetof(Wrestler, approach_t) == 0x2BC, "Wrestler.approach_t");
 static_assert(offsetof(Wrestler, approach_dt) == 0x2C0, "Wrestler.approach_dt");
@@ -614,7 +620,8 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x4C, 4, 1},  // Wrestler.apron_hold
     {0x50, 4, 1},  // Wrestler.dive_hit
     {0x54, 4, 1},  // Wrestler.idle_count
-    {0x58, 1, 8},  // Wrestler._unk058
+    {0x58, 4, 1},  // Wrestler.tko_count
+    {0x5C, 4, 1},  // Wrestler.referee_anim
     {0x60, 4, 1},  // Wrestler.ring_zone
     {0x64, 4, 1},  // Wrestler.joint_zone
     {0x68, 4, 1},  // Wrestler._unk068
@@ -779,7 +786,9 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x2A0, 4, 1},  // Wrestler.dive_target.x
     {0x2A4, 4, 1},  // Wrestler.dive_target.y
     {0x2A8, 4, 1},  // Wrestler.dive_target.z
-    {0x2AC, 1, 12},  // Wrestler._unk2ac
+    {0x2AC, 4, 1},  // Wrestler.saved_tilt_x
+    {0x2B0, 4, 1},  // Wrestler.saved_facing
+    {0x2B4, 4, 1},  // Wrestler.saved_tilt_z
     {0x2B8, 4, 1},  // Wrestler.opp_distance
     {0x2BC, 4, 1},  // Wrestler.approach_t
     {0x2C0, 4, 1},  // Wrestler.approach_dt

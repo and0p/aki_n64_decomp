@@ -51,6 +51,16 @@ other findings go in MD files right in this folder?
   pins and holds, damage and spirit, match rules, AI), listed in its README.
 - `individual_games/wwf_no_mercy/wrestler_models.md`: how No Mercy builds a wrestler's model from a
   63-byte appearance (attire records in file 1, the builder, part slots and texture layers).
+- `individual_games/virtual_pro_wrestling_2/port_log.md`: generated per-function notes of the VPW2 port
+  (differences from No Mercy, audit doubts, fields to name, questions).
+- `individual_games/virtual_pro_wrestling_2/decomp_plan.md`: plan for the VPW2 match overlay decomp
+  (port by difference from No Mercy; what is needed first; batches).
+- `individual_games/virtual_pro_wrestling_2/README.md`: Virtual Pro Wrestling 2 (Japan), first notes:
+  ROM identity, the overlay table and memory layout (match overlay ovl_d at `0x800E6AF0`), first
+  landmarks (179 states, 136 AI modes), the archive (13,090 files), tooling. Symbols in
+  `symbols/vpw2/`; IDA build `py tools/sym/build.py --game vpw2 --ida` (main + match overlay ovl_d).
+- `individual_games/virtual_pro_wrestling_2/states_and_modes.md`: every VPW2 state and AI mode beside
+  the No Mercy entry it lines up with (generated, unchecked).
 - `symbols/nomercy/`: WWF No Mercy symbols (USA **Rev 1** addresses), same format; IDA build
   `py tools/sym/build.py --game nomercy --ida` (main + match overlay ovl_e).
 - `file_formats/asset_archive.md`: the ROM's numbered file archive, its LZSS compression and a

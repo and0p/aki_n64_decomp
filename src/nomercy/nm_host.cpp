@@ -7,6 +7,18 @@ namespace nm {
 
 HostHooks g_host;
 
+void host_model_visible(s32, s32) {}
+
+void host_texture_stamp(s32, s32) {}
+
+// The oracle keeps no text: no handle, so the HUD's create / release pairs see text_create fail.
+u32 host_text_create(u32 str, s32 size) {
+    host_hud("text_create", (s32)str, size);
+    return 0;
+}
+
+void host_text_release(u32 text) { host_hud("text_release", (s32)text, 0); }
+
 void host_hud(const char *what, s32 a, s32 b) {
     if (g_host.hud)
         g_host.hud(what, a, b);

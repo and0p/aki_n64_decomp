@@ -1,0 +1,145 @@
+# Virtual Pro Wrestling 2 state and AI mode handlers that were read from this game's own pseudocode.
+# tools/sym/table_symbols.py applies these over the automatic line-up with No Mercy's tables: the
+# handler gets `suffix` after its number, `status`, and `note` as its description. `src` is the
+# No Mercy entry (or one per entry that shares the handler) it is the counterpart of; leave it out
+# for something No Mercy does not have. Keys are the first entry that uses the handler.
+# Buttons in the notes are the controller bits the AI writes: A 0x8000, B 0x4000, L 0x20, R 0x10,
+# C-up 8, C-down 4, C-left 2, d-pad up / down / left / right 0x800 / 0x400 / 0x200 / 0x100.
+
+[state."0x00"]
+suffix = "pre_bell"
+status = "likely"
+src = 0x00
+note = "Read 2026-11-25: every wrestler before the bell, the same shape as No Mercy's. Step 0 plays 6807 (6808 with +0x5C bit 0x10) and applies two per-wrestler stamps by +0x75 bits 1 and 2; step 1 waits for the start bit (0x80175790 bit 0), then wrestler_bbox and state 1. No guest-referee branch."
+
+[state."0x0D"]
+suffix = "shove"
+status = "likely"
+src = [0x0D, 0x0F]
+note = "Read 2026-11-25: the attacker's side of a shove from a lock-up, shared by 0x0D and 0x0F as in No Mercy and next to the shared defender handler (0x0E / 0x10). Much shorter than No Mercy's: no bounds sets. Animation by state and the +0x58 flags: 0x0D plays 7207 / 8225 / 8229, 0x0F plays 7209 / 8227 / 8231. Counts +0x2E down while sliding, keeps the other wrestler facing it, then pair_follow and move_event."
+
+[state."0x1E"]
+suffix = "run_hop_over"
+status = "likely"
+src = 0x1E
+note = "Read 2026-11-25: the runner going over someone ducking, line for line No Mercy's: animation 7124, flags +0x5A |= 0x1A0, generic move 43, run_step, and at the animation's end back to state 3 at step 2."
+
+[state."0x5A"]
+suffix = "grapple_strikes_attacker"
+status = "likely"
+note = "Read 2026-11-25 / 27. No No Mercy counterpart: the attacker of the standing strike exchange out of a grapple (this game's MMA-style fighting, Andrew 2026-11-25). Loads generic moves 284-286, sets a count at +0x88 (10 with +0x50 bit 1, else 6), and loops back to step 2 for the next blow while the count lasts and the other wrestler is in 0x5B; ends in state 51, or in the finishing move (state 0x66, the defender 0x67) with +0x50 bit 0x100000. ai_situation maps this state to 37 (AI mode 30)."
+
+[state."0x5B"]
+suffix = "grapple_strikes_defender"
+status = "likely"
+note = "Read 2026-11-27: the defender of the standing strike exchange (attacker in 0x5A). Steps 0-2 hold the two guard animations the attacker stored per slot. Step 4, each blow: sub_8010CCC0 tests the defender's d-pad on the last frame before the blow's hit frame against the direction for the blow's side (table at 0x80152DF0 by +0x7B); a match counts at +0x8A and starts either a block or, by a chance that depends on the count (table at 0x80152E0C, at most 5), a counter. When the attacker flags the hit frame (+0x2BA bit 4): not blocked takes the damage and the hit reaction; blocked with blows left plays the block; a counter ends the exchange, by the counter move's id either through move_chain_check or with the pair going to states 0x68 / 0x69. Step 5 goes back to the guard while the attacker has blows left and is still in 0x5A. Steps 7 / 8 are the attacker's finishing move, with a last chance to reverse it (sub_8010CE50), then state 0x67. ai_situation maps this state to 38 (AI mode 31)."
+
+[state."0x5C"]
+suffix = "ground_strikes_start_attacker"
+status = "guess"
+note = "Read 2026-11-27. No No Mercy counterpart: the attacker getting onto an opponent that is down, to strike it there. Plays 7965, or 8000 with +0x50 bit 0x80 (taken as the opponent lying face down, as 8002 and up are the face-down set in state 0x60; Andrew's tags 2026-11-27: 8000 is going for a tackle from a low position, 8001 getting tackled from behind, so this entry is a tackle into the mount), counts frames at +0x2E, and move_event(1024) hands on. ai_situation: 39."
+
+[state."0x5D"]
+suffix = "ground_strikes_start_defender"
+status = "guess"
+note = "Read 2026-11-27: the partner of 0x5C. Slides into place under the attacker over 6 frames, turning to face it (or the same way, with the attacker's +0x50 bit 0x80), and plays the attacker's animation + 1. ai_situation: 41."
+
+[state."0x5E"]
+suffix = "ground_strikes_approach_attacker"
+status = "guess"
+note = "Read 2026-11-27. The other way into the ground strikes: walks to the downed opponent's side (ground_approach_plan), turns across it, and plays one of four animations from the table at 0x80152DFC by which side it came from and the opponent's +0x60 bit 1 (face down). Sets its +0x2BA bit 1 for the partner in 0x5F. ai_situation: 39."
+
+[state."0x5F"]
+suffix = "ground_strikes_approach_defender"
+status = "guess"
+note = "Read 2026-11-27: the partner of 0x5E. Lies there until the attacker's +0x2BA bit 1, then plays the attacker's animation + 1. ai_situation: 41."
+
+[state."0x60"]
+suffix = "ground_strikes_attacker"
+status = "likely"
+note = "Read 2026-11-27. No No Mercy counterpart: the attacker sitting on a downed opponent and striking. Animations 7967 and up with the opponent face up, 8002 and up face down (the opponent's +0x60 bit 1); Andrew's tags 2026-11-27 call it the mount (8002 in top mount struggling for control, 8003 prone and mounted, 8007 / 8009 / 8015 the same and hit). Step 2 is the wait, 60 frames (90 with +0x6F bits 0xC), ending in a move (step 7, move 252 / 254) when it runs out: R gets off (7969 / 8004); B strikes on the side the d-pad gives (sub_8010C78C; 7971 / 8006 + 2 * side, generic moves 45 / 54 + side); A goes to the same move as the time-out (step 7); with the stick alone the attacker taunts while mounting the opponent, that is, from on top of it (7991 / 8022 + side, generic move 53; Andrew's tags 2026-11-27: 7993 a cut-throat taunt, 7994 pointing at the cheek, 8022 / 8023 taunts), which the defender can turn by changing its own stick direction. After each blow lands: the defender's flags 0x20 / 0x40 turn it into a reversal (7981 / 8014, +2 for 0x40); else the sides hit are kept as bits at +0x64, and with four or more of them, the defender's +0x2A4 at or under a limit, a 50% chance and the match flags (0x800A44D8 0x10, and 0x100 or the wrestler's +0x5C bit 8), it goes to the finish 7987 / 8018 (step 9). Ten blows on a face-up opponent play 7985 and start over. A rope break (+0x2BA 0x1000, set by 0x61) ends it. ai_situation: 40."
+
+[state."0x61"]
+suffix = "ground_strikes_defender"
+status = "likely"
+note = "Read 2026-11-27: the partner of 0x60, following the attacker's animation + 1. Crawls with the stick (ground_hold_crawl) and, when state_bounds reports the ropes, sets the attacker's +0x2BA 0x1000 (the rope break). At the attacker's hit flags: sub_8010C8D8 (the guard test) sets the reversal flag 0x20 and starts move 253 / 255; a change of stick direction during a blow flagged 0x200 sets 0x60. Ends through move_event, or in state 51 once let go. ai_situation: 42."
+
+[mode."2"]
+suffix = "grapple_approach"
+status = "likely"
+src = 2
+note = "Read 2026-11-25: No Mercy's GrappleApproach. Step 0 detours by the opponent's situation: 16 (dazed) to mode 111, or to think; 21 to mode 105 (saving this mode at +0x8E); step 1 presses A; step 2 holds A while its own state is 0x53 (the grapple attempt), goes to mode 1 from standing, else thinks."
+
+[mode."8"]
+suffix = "go_pin"
+status = "likely"
+src = [8, 8, 8, 8]
+note = "Read 2026-11-25: No Mercy's GoPinDownedOpponent with three more variants. Walks to an opponent that is down (situation 15); mode 10 with the opponent's +0x60 bit 1 set, or mode 11 with it clear, presses C-left first and waits through situations 58 / 52 until it stands again; then L (the cover). Mode 8 gives up when the AI's +0x8A bit 1 is clear and the match flag 0x800A44D8 0x100 is not set. Mode 9 has no special case."
+
+[mode."22"]
+suffix = "walk_and_pick_up"
+status = "likely"
+src = 19
+note = "Read 2026-11-25: No Mercy's WalkToDownedOpponentAndPickUp. Walks to an opponent that is down (situation 15), presses R, and keeps R for the first four steps of its own state 0x3B."
+
+[mode."23"]
+suffix = "pick_up"
+status = "likely"
+src = 20
+note = "Read 2026-11-25: No Mercy's PickUpDownedOpponent. Presses R, waits through situation 59, then goes to the mode saved at +0x8E."
+
+[mode."25"]
+suffix = "strike_downed"
+status = "likely"
+src = 22
+note = "Read 2026-11-25: No Mercy's StrikeDownedOpponent. B at an opponent that is down (situation 15), waits through its own strike (situation 9), then the mode saved at +0x8E."
+
+[mode."26"]
+suffix = "grapple"
+status = "likely"
+src = [23, 24]
+note = "Read 2026-11-25: No Mercy's grapple pair. Mode 26 first goes to mode 22 (the pick-up) when sub_80111E88 says so. Standing: A, or A + B in mode 26 with +0x4E under 10 and the wrestler's +0x6F bit 4. In the grapple (situation 62): holds R on the floor while the count at 0x80175120 is under 3."
+
+[mode."30"]
+suffix = "grapple_strikes"
+status = "guess"
+note = "Read 2026-11-25. No No Mercy counterpart; it sits where No Mercy has the empty modes 27 / 28. Runs in situation 37 (state 0x5A, the strike exchange inside a grapple): every 3-6 frames holds B and, by chance and the opponent's reaction, adds one of five inputs from the table at 0x801532F0 (move slots 45, 50, 55, 60, 65 with B alone or d-pad up / down / left / right), or goes to mode 29 (the lock-up move)."
+
+[mode."31"]
+suffix = "grapple_strikes_defend"
+status = "guess"
+note = "Read 2026-11-25. No No Mercy counterpart (No Mercy's mode 28 is empty). In situation 38 (state 0x5B) presses a d-pad direction picked at random each frame from the table at 0x80153040: up, down, left, right, 20% each, or nothing."
+
+[mode."43"]
+suffix = "leave_ring_through_ropes"
+status = "guess"
+src = [36, 36, 36]
+note = "Skimmed 2026-11-25: presses C-down and C-up toward a point, as No Mercy's LeaveRingThroughRopes does, with L or R during situation 54 and an exit to mode 132. What tells modes 43, 44 and 45 apart is not read."
+
+[mode."83"]
+suffix = "c_left_at_downed"
+status = "likely"
+src = [73, 74, 75, 76]
+note = "Read 2026-11-25: No Mercy's CLeftAtDownedOpponent, four modes on one function. Modes 83 / 85 press C-left when the opponent's +0x60 bit 1 is set, 84 / 86 when it is clear, and wait until they stand again; then B while the opponent's +0x5C has 0x200. Modes 85 / 86 go to mode 23 (the pick-up) unless +0x5C has 0x400."
+
+[mode."87"]
+suffix = "c_left_or_strike_at_downed"
+status = "guess"
+src = [77, 78, 79, 80, 81]
+note = "Skimmed 2026-11-25: five modes on one function right after the C-left group, as No Mercy's CLeftOrStrikeAtDownedOpponent: C-left by mode, a walk around the opponent, B, and exits to modes 23 and 132. The per-mode differences are not read."
+
+[mode."124"]
+suffix = "lockup_l_or_c_up"
+status = "guess"
+src = [111, 112]
+note = "Read 2026-11-25: in a lock-up (situation 13) with the wrestler's +0x50 bit 0x80, holds L (mode 124) or C-up (mode 125); otherwise thinks. It sits where No Mercy has LockupWhip / LockupWhipAlternate; whether the inputs are whips here is not checked."
+
+[mode."116"]
+suffix = "ground_strikes"
+status = "likely"
+note = "Read 2026-11-27. No No Mercy counterpart: the attacker's side of the strikes on a downed opponent. Waits through situation 39 (getting on); in situation 40 (state 0x60), every 3-6 frames while the state waits at step 2: A by a chance from the opponent (sub_8011E6DC), else the stick, which makes the attacker taunt while mounting the opponent (ai_stick_taunt), by a chance that falls with +0x4C and scales by difficulty, else B with a d-pad direction picked at random from the table at 0x80153040. Any other situation: think."
+
+[mode."117"]
+suffix = "ground_strikes_defend"
+status = "likely"
+note = "Read 2026-11-27. No No Mercy counterpart: the defender's side of the strikes on a downed opponent. Waits through situation 41; in situation 42 (state 0x61), while the attacker is in a blow (its step 4): against the mounting attacker's taunt (the attacker's +0x2BA 0x200), by the chance at +0x20 holds the stick (+0x13 = 80) for 2 frames, which is what turns the taunt against the attacker; against any other blow presses a d-pad direction picked at random each frame (the guard). Any other situation: think."

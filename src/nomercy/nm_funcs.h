@@ -45,8 +45,12 @@ inline const Vec3 *wrestler_joint(const Wrestler *w, s32 k) { return k == 0 ? &w
 typedef void (*StateHandler)(WrestlerCtx *);
 StateHandler state_handler(s32 state);  // g_state_handlers (0x80144CF0)
 
-// ---- host side (nm_host.cpp): presentation and the parts not decompiled yet ----
+// ---- host side (nm_host.cpp): presentation and ROM access ----
 void host_hud(const char *what, s32 a, s32 b);       // HUD calls (ignored by the oracle)
+void host_model_visible(s32 slot, s32 visible);     // wrestler_model_visible (0x800159FC), rendering
+void host_texture_stamp(s32 slot, s32 cls);         // texture_stamp_by_class (0x8001A7B0), rendering
+u32 host_text_create(u32 str, s32 size);             // text_create (0x80009F6C): a text's handle (0: none)
+void host_text_release(u32 text);                    // text_release (0x8000A1BC)
 void host_sfx(s32 id);                               // sfx_play (0x800173C0)
 void host_sfx_slot(s32 slot, s32 id);                // sfx_play_slot (0x80017780)
 void host_rom_read(u32 rom_addr, u8 *dst, u32 n);   // the PI DMA of anim_stream_fetch (0x80011340)
@@ -80,6 +84,47 @@ void match_record_fall(const s32 *winners, const s32 *losers, u32 code, s32 reco
 s32 match_end_start(s32 winner, s32 loser, u32 code);
 s32 match_events();
 void match_tick();
+s32 match_entrance_running();
+s32 match_hud_hidden();
+s32 match_flag_100();
+
+// ---- nm_hud.cpp ----
+// What hud_text takes (the original's 24-byte stack record): a place, anchors, scales and a colour.
+struct HudTextStyle {
+    s16 x, y;
+    f32 anchor_x, anchor_y, scale_x, scale_y;
+    u8 r, g, b, a;
+};
+void hud_message_show(u32 message);
+void hud_text(u32 node, u32 sprite, const HudTextStyle *st);
+void node_set_xy(u32 node, u32 xy);
+void name_text_build(s32 slot);
+void name_text_load(s32 slot);
+s32 wrestler_byte_363(s32 slot);
+u16 slots_in_state_c4();
+u16 slots_in_use();
+u16 slots_flag8c_800();
+u16 slots_on_turnbuckle();
+s32 slots_positions();
+u16 wrestlers_status_bits();
+s32 hud_health_value(s32 slot);
+u8 team_status_bits();
+s32 slot_stat(s32 slot);
+s32 falls_total();
+s32 falls_left(s32 slot);
+s32 hud_spirit_value(s32 slot, u32 value, u32 timer);
+s32 is_special(s32 slot);
+
+// ---- nm_ai.cpp ----
+void ai_set_mode(s32 mode);
+void ai_set_mode_now(s32 mode);
+u16 ai_pick_dpad(u32 table);
+s32 apron_walk_dpad(s32 slot);
+void ai_mode_28_do_nothing();
+void ai_mode_93_do_nothing();
+void ai_mode_137_do_nothing();
+void ai_mode_140_do_nothing();
+void ai_mode_142_do_nothing();
 
 // ---- nm_wrestler.cpp ----
 void wrestler_set_state(Wrestler *w, s32 state);
@@ -108,6 +153,7 @@ void wrestler_update(s32 slot);
 void wrestler_tick(s32 slot);
 void wrestlers_update_all(s32 op);
 void wrestler_joints_update();
+void finisher_mode_end(Wrestler *w, u32 bits);
 
 // ---- nm_anim.cpp ----
 s32 anim_frame_count(s32 anim);
@@ -142,6 +188,7 @@ s32 chance_roll(Wrestler *w, Wrestler *opp, s32 kind);
 void stats_count(const Wrestler *w, const Wrestler *d, s32 kind);
 void strike_dq_check(Wrestler *w, const Wrestler *d);
 void relative_facing(const Wrestler *w, Wrestler *d, s32 from_behind);
+void relative_side(Wrestler *w, const Wrestler *other);
 s32 strike_reaction_anim(const Wrestler *w, s32 fallback);
 s32 strike_counter_check(Wrestler *d, Wrestler *w);
 s32 move_aftermath_check(const Wrestler *w, Wrestler *att, Wrestler *d, s32 how);
@@ -164,7 +211,7 @@ s32 dpad_side(u16 buttons);
 void taunt_hold_opponent(WrestlerCtx *ctx);
 s32 apron_line_snap(Wrestler *w);
 void taunt_stir_check(Wrestler *w, Wrestler *o);
-s32 zone_kind(u32 zone);
+s32 zone_landing_sound(u32 zone);
 void apron_line_pos(const Wrestler *w, Vec3 *out);
 s32 knockdown_dir_from_zone(Wrestler *w);
 void wrestler_settle_pose(Wrestler *w);
@@ -175,6 +222,7 @@ void slide_vector(Wrestler *w, const Vec3 *from, const Vec3 *to, s32 frames);
 s32 lockup_time_limit(const Wrestler *w, const Wrestler *other);
 u16 keep_in_bounds_pair(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u32 joints);
 u16 keep_in_bounds_pair_c(Wrestler *w, Wrestler *other, f32 scale, Vec3 *pts3, u32 joints);
+u16 keep_in_bounds_masked(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, Vec3 *pt, u32 joints);
 s32 cover_side_pick(const Wrestler *rec, s32 angle);
 s32 ground_approach_plan(WrestlerCtx *ctx, const Vec3 *target, s32 advance);
 u16 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints);
@@ -252,6 +300,33 @@ s32 input_stir(Wrestler *w, Wrestler *opp, u16 held);
 // ---- nm_model.cpp (main segment: the model posing) ----
 void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 facing, const Vec3 *lean, s8 mode, s32 tilt_a,
                    s32 tilt_b);
+void mtx_identity(f32 *m);                                              // 0x80038820 (guMtxIdentF)
+void mtx_translate(f32 *m, f32 x, f32 y, f32 z);                       // 0x80038AC0 (guTranslateF)
+void mtx_scale(f32 *m, f32 x, f32 y, f32 z);                           // 0x80038A00 (guScaleF)
+void mtx_set_translation(f32 *m, f32 x, f32 y, f32 z);                 // 0x80010FC4
+void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az);                 // 0x80010E50
+void mtx_rotate_xyz_b(f32 *m, f32 ax, f32 ay, f32 az);                 // 0x80036140
+void mtx_mul_point(const f32 *m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz);  // 0x80038B20 (guMtxXFMF)
+// The same routines on matrices in N64 RAM (the host routine on a copy, written back).
+void mtx_identity(u32 m);
+void mtx_mul(u32 a, u32 b, u32 out);                                   // out may be a or b, as in the original
+void mtx_mul_point(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz);
+void mtx_translate(u32 m, f32 x, f32 y, f32 z);
+void mtx_set_translation(u32 m, f32 x, f32 y, f32 z);
+void mtx_rotate_joint(u32 m, f32 ax, f32 ay, f32 az);
+void node_tree_update(u32 node);                                       // 0x80002268 on a tree of nodes in N64 RAM
+void anim_stream_fetch(s32 slot, s32 wait);                            // 0x80011340
+void anim_stream_advance(s32 slot);                                    // 0x80012B24
+void ropes_release_all(s32 slot);                                      // 0x80013EB0
+unsigned long long bits_read(u32 data, s32 n, s32 go);                 // 0x80006154: top bit first; go 0 restarts
+void mtx_rotate_y(f32 *m, f32 deg);
+void mtx_mul(const f32 *a, const f32 *b, f32 *out);
+f32 absf_b(f32 x);
+void file_lookup(u32 *out, u16 id);
+
+// ---- nm_ladder.cpp (main-segment helpers it holds) ----
+void crowd_group_show(s32 group);                                      // 0x8001B1D8: sets the hide bit of a group's 3 nodes
+void effect_group_show(s32 group);                                     // 0x8001F264: sets the hide bit of a group's 5 nodes
 
 // ---- nm_bounds.cpp ----
 f32 plane_distance(const Vec3 *origin, const Vec3 *n, const Vec3 *p);
@@ -268,8 +343,10 @@ f32 lying_body_dist(Body *b, const Vec3 *point);
 void lying_body_axis(Wrestler *w, Body *out);
 void move_step_collide(Wrestler *w, Contact entries[11]);
 s32 wrestler_move_step(Wrestler *w, Wrestler *other, f32 scale, u32 mask, s32 exclude, s32 mode);
+s32 wrestler_move_step_window(Wrestler *w, Wrestler *other, f32 scale, u32 mask);
 s32 wrestler_slide(Wrestler *w, f32 scale);
 void wrestler_translate(Wrestler *w, const Vec3 *d);
+void plane_normal(const Vec3 *a, const Vec3 *b, const Vec3 *c, Vec3 *out);  // nm_ladder.cpp
 s32 wrestler_translate_pushed(Wrestler *w, const Vec3 *d, s32 exclude);
 
 // ---- nm_walk.cpp ----
@@ -342,10 +419,38 @@ void anim_end_height(Wrestler *w);
 // ---- nm_replay_rec.cpp ----
 void replay_record();
 
-// ---- not decompiled yet (nm_todo.cpp: each stops a replay when reached) ----
+// ---- called from the frame: the CPU and the objects ----
 void ai_update(s8 slot);
+void ai_globals_import();  // the AI globals from RDRAM (nm_fncall)
 void objects_update();
 void objects_cleanup();
 void objects_wrestler_contact();
+
+// Functions shared across the match files; many are not yet validated (see "Unvalidated ports" in QUESTIONS.md).
+s32 angle_dir8_back(s32 angle);
+s32 side_point(const Vec3 *p, s32 angle, Vec3 *out);
+s32 corner_place(Wrestler *w, s32 dir, s32 set_facing);
+void blood_stamp_apply(s32 slot);
+void run_collide_check(Wrestler *w, u32 bits);
+void floor_grapple_anim(WrestlerCtx *ctx);
+s32 whip_push_check(Wrestler *w, Wrestler *o);
+void wrestler_bbox(Wrestler *w);
+s32 area_change(Wrestler *a, Wrestler *b);
+void arena_zones_swap(s32 place);
+void slot_load_b(s32 slot, u32 data);
+void wrestler_data_unpack(u32 rec, u32 data);
+void wrestler_model_visible(s32 slot, s32 visible);
+s32 wrestler_model_set_costume(s32 slot, s32 name, s32 costume);
+void ai_state_init(s32 slot);
+void objects_match_init(s32 pose);
+void wrestler_set_size(Wrestler *w, s32 name, s32 bank);
+void wrestler_reset(s32 slot, s32 roster, s32 run_in);
+void wrestler_start_place(Wrestler *w);
+f32 arena_ramp_height(s32 slot);
+s32 move_metrics_measure(s32 slot);
+void moveset_unpack(s32 slot, u32 data, u32 attrs);
+void match_buffers_reset();
+void match_frame_extras();
+void match_init_wrestlers();
 
 }  // namespace nm

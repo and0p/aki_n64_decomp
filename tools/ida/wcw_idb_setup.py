@@ -51,7 +51,10 @@ elif GAME == "nomercy" and OVERLAY == "b":
         (0x80000400, 0x80040380, "main_text", "CODE"),
         (0x80040380, 0x80056670, "main_data", "DATA"),
         (0x80056670, 0x800BD960, "main_bss", "BSS"),
-        (0x800BD960, 0x80106760, "heap_lo", "BSS"),
+        (0x800BD960, 0x800D9960, "heap_lo", "BSS"),
+        (0x800D9960, 0x800F2940, "ovla_text", "CODE"),
+        (0x800F2940, 0x80103860, "ovla_data", "DATA"),
+        (0x80103860, 0x80106760, "ovla_bss", "BSS"),
         (0x80106760, 0x8011EBD0, "ovlb_text", "CODE"),
         (0x8011EBD0, 0x801338E0, "ovlb_data", "DATA"),
         (0x801338E0, 0x8016CDD0, "ovlb_bss", "BSS"),
@@ -66,11 +69,45 @@ elif GAME == "nomercy" and OVERLAY == "c":
         (0x80000400, 0x80040380, "main_text", "CODE"),
         (0x80040380, 0x80056670, "main_data", "DATA"),
         (0x80056670, 0x800BD960, "main_bss", "BSS"),
-        (0x800BD960, 0x80106760, "heap_lo", "BSS"),
+        (0x800BD960, 0x800D9960, "heap_lo", "BSS"),
+        (0x800D9960, 0x800F2940, "ovla_text", "CODE"),
+        (0x800F2940, 0x80103860, "ovla_data", "DATA"),
+        (0x80103860, 0x80106760, "ovla_bss", "BSS"),
         (0x80106760, 0x80147EE0, "ovlc_text", "CODE"),
         (0x80147EE0, 0x80155620, "ovlc_data", "DATA"),
         (0x80155620, 0x8015BA00, "ovlc_bss", "BSS"),
         (0x8015BA00, 0x80170000, "heap_hi", "BSS"),
+    ]
+    TEXT = []
+elif GAME == "nomercy" and OVERLAY == "d":
+    # Main, ovl_a (first slot) and ovl_d (second slot).
+    SEGMENTS = [
+        (0x80000000, 0x80000400, "lowmem", "BSS"),
+        (0x80000400, 0x80040380, "main_text", "CODE"),
+        (0x80040380, 0x80056670, "main_data", "DATA"),
+        (0x80056670, 0x800BD960, "main_bss", "BSS"),
+        (0x800BD960, 0x800D9960, "heap_lo", "BSS"),
+        (0x800D9960, 0x800F2940, "ovla_text", "CODE"),
+        (0x800F2940, 0x80103860, "ovla_data", "DATA"),
+        (0x80103860, 0x80106760, "ovla_bss", "BSS"),
+        (0x80106760, 0x801470B0, "ovld_text", "CODE"),
+        (0x801470B0, 0x8014E0F0, "ovld_data", "DATA"),
+        (0x8014E0F0, 0x8016DA30, "ovld_bss", "BSS"),
+        (0x8016DA30, 0x80170000, "heap_hi", "BSS"),
+    ]
+    TEXT = []
+elif GAME == "nomercy" and OVERLAY == "a":
+    # Main and ovl_a alone.
+    SEGMENTS = [
+        (0x80000000, 0x80000400, "lowmem", "BSS"),
+        (0x80000400, 0x80040380, "main_text", "CODE"),
+        (0x80040380, 0x80056670, "main_data", "DATA"),
+        (0x80056670, 0x800BD960, "main_bss", "BSS"),
+        (0x800BD960, 0x800D9960, "heap_lo", "BSS"),
+        (0x800D9960, 0x800F2940, "ovla_text", "CODE"),
+        (0x800F2940, 0x80103860, "ovla_data", "DATA"),
+        (0x80103860, 0x80106760, "ovla_bss", "BSS"),
+        (0x80106760, 0x80170000, "heap_hi", "BSS"),
     ]
     TEXT = []
 elif GAME == "nomercy":
@@ -88,6 +125,20 @@ elif GAME == "nomercy":
         (0x8016B9F0, 0x80170000, "heap_hi", "BSS"),
     ]
     TEXT = []  # functions come only from the recomp's list, as for Revenge
+elif GAME == "vpw2":
+    # From the ROM's overlay table (ROM 0x488C0; there is no recomp): main is code with data pockets
+    # that are not mapped yet, then the match overlay ovl_d, which spans both overlay slots.
+    SEGMENTS = [
+        (0x80000000, 0x80000400, "lowmem", "BSS"),
+        (0x80000400, 0x8004B2A0, "main_text", "CODE"),
+        (0x8004B2A0, 0x800C62F0, "main_bss", "BSS"),
+        (0x800C62F0, 0x800E6AF0, "heap_lo", "BSS"),
+        (0x800E6AF0, 0x801515F0, "ovld_text", "CODE"),
+        (0x801515F0, 0x80158740, "ovld_data", "DATA"),
+        (0x80158740, 0x80175B70, "ovld_bss", "BSS"),
+        (0x80175B70, 0x80180000, "heap_hi", "BSS"),
+    ]
+    TEXT = []  # functions come only from the build script's own list (vpw2_build_idb.find_seeds)
 elif GAME == "wm2000":
     # From the recomp's splat config (disasm/wm2k.yaml, V1.2): main is two runs of code each
     # followed by data, then the match overlay ovl_d, which spans both overlay slots.
@@ -329,7 +380,7 @@ def export(sym):
 
 def main():
     sym = symdb.Symbols(GAME)
-    if GAME == "nomercy" and OVERLAY in ("b", "c"):
+    if GAME == "nomercy" and OVERLAY in ("a", "b", "c", "d"):
         # keep the main-segment names only; the match overlay's addresses are ovl_c's here
         sym.funcs = [f for f in sym.funcs if f["addr"] < 0x800D9960]
         sym.data = [d for d in sym.data if d["addr"] < 0x800D9960]

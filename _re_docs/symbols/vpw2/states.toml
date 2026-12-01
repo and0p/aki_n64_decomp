@@ -1,0 +1,1321 @@
+# Virtual Pro Wrestling 2 action-state handlers, from g_state_handlers (0x80152130, 179 entries), lined up with No Mercy's table by
+# tools/sym/table_symbols.py. Numbers are this game's own. A suffix after the number is the No Mercy
+# handler's name: unchecked, and `guess` where only the order-keeping alignment supports it.
+
+[[func]]
+addr = 0x800F3E88
+name = "state_00_pre_bell"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x00. Read 2026-11-25: every wrestler before the bell, the same shape as No Mercy's. Step 0 plays 6807 (6808 with +0x5C bit 0x10) and applies two per-wrestler stamps by +0x75 bits 1 and 2; step 1 waits for the start bit (0x80175790 bit 0), then wrestler_bbox and state 1. No guest-referee branch."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void state_00_pre_bell(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F3F64
+name = "state_01_stand"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x01. 0x01: No Mercy 0x01 Standing (state_01_stand), the functions paired by call graph (score 1.12). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_01_stand(struct WrestlerCtx *ctx)"
+src_match = ["state_01_stand", "likely", "call graph (score 1.12)"]
+
+[[func]]
+addr = 0x80121070
+name = "state_02_apron_corner_walk"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x02. 0x02: No Mercy 0x02 ApronCornerWalk (state_02_apron_corner_walk), by similarity 1.42 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_02_apron_corner_walk(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80121CE0
+name = "state_03_run"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x03. 0x03: No Mercy 0x03 Running (state_03_run), the functions paired by call graph (score 1.20). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_03_run(struct WrestlerCtx *ctx)"
+src_match = ["state_03_run", "likely", "call graph (score 1.20)"]
+
+[[func]]
+addr = 0x80122328
+name = "state_04_run_rebound"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x04. 0x04: No Mercy 0x04 RunningRopeRebound (state_04_run_rebound), the functions paired by call graph (score 1.18). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_04_run_rebound(struct WrestlerCtx *ctx)"
+src_match = ["state_04_run_rebound", "likely", "call graph (score 1.18)"]
+
+[[func]]
+addr = 0x80122800
+name = "state_05_run_collide_hit"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x05. 0x05: No Mercy 0x05 HitByRunner (state_05_run_collide_hit), the functions paired by call graph (score 1.29). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_05_run_collide_hit(struct WrestlerCtx *ctx)"
+src_match = ["state_05_run_collide_hit", "likely", "call graph (score 1.29)"]
+
+[[func]]
+addr = 0x801229B0
+name = "state_06_run_r_move"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x06. 0x06: No Mercy 0x06 RunningRButtonMove (state_06_run_r_move), the functions paired by call graph (score 1.58). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_06_run_r_move(struct WrestlerCtx *ctx)"
+src_match = ["state_06_run_r_move", "likely", "call graph (score 1.58)"]
+
+[[func]]
+addr = 0x8013614C
+name = "state_07_running_shoulder_block"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x07. 0x07: No Mercy 0x07 RunningShoulderBlock (state_07_running_shoulder_block), the functions paired by call graph (score 1.35). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_07_running_shoulder_block(struct WrestlerCtx *ctx)"
+src_match = ["state_07_running_shoulder_block", "likely", "call graph (score 1.35)"]
+
+[[func]]
+addr = 0x801375E4
+name = "state_08_run_weapon_strike"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x08. 0x08: No Mercy 0x08 RunningWeaponStrike (state_08_run_weapon_strike), by similarity 1.11 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_08_run_weapon_strike(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F4508
+name = "state_09_apron_dodge"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x09. 0x09: No Mercy 0x09 ApronDodge (state_09_apron_dodge), the functions paired by call graph (score 1.20). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_09_apron_dodge(struct WrestlerCtx *ctx)"
+src_match = ["state_09_apron_dodge", "likely", "call graph (score 1.20)"]
+
+[[func]]
+addr = 0x8014ACEC
+name = "state_0A_turnbuckle_perch"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x0A. 0x0A: No Mercy 0x0A TurnbucklePerch (state_0A_turnbuckle_perch), the functions paired by call graph (score 1.25). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_0A_turnbuckle_perch(struct WrestlerCtx *ctx)"
+src_match = ["state_0A_turnbuckle_perch", "likely", "call graph (score 1.25)"]
+
+[[func]]
+addr = 0x8012DDA0
+name = "state_0B_whip_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x0B. 0x0B: No Mercy 0x0B IrishWhipAttacker (state_0B_whip_attacker), by similarity 1.02 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_0B_whip_attacker(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8012E694
+name = "state_0C_whip_runner"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x0C. 0x0C: No Mercy 0x0C IrishWhipRunner (state_0C_whip_runner), by similarity 1.02 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_0C_whip_runner(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8012F7C4
+name = "state_0D_shove"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x0D, 0x0F. Read 2026-11-25: the attacker's side of a shove from a lock-up, shared by 0x0D and 0x0F as in No Mercy and next to the shared defender handler (0x0E / 0x10). Much shorter than No Mercy's: no bounds sets. Animation by state and the +0x58 flags: 0x0D plays 7207 / 8225 / 8229, 0x0F plays 7209 / 8227 / 8231. Counts +0x2E down while sliding, keeps the other wrestler facing it, then pair_follow and move_event."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void state_0D_shove(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8012F980
+name = "state_0E_shoved"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x0E, 0x10. 0x0E: No Mercy 0x0E ShoveAtWallDefender (state_0E_shoved), the functions paired by call graph (score 1.21); 0x10: No Mercy 0x10 PutOntoTableOrStepsDefender (state_0E_shoved), the functions paired by call graph (score 1.21). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_0E_shoved(struct WrestlerCtx *ctx)"
+src_match = ["state_0E_shoved", "likely", "call graph (score 1.21)"]
+
+[[func]]
+addr = 0x8012FB44
+name = "state_11_apron_lockup_c_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x11, 0x13. 0x11: No Mercy 0x11 RopesLockupPushFromRingAttacker (state_11_apron_lockup_c_down), the functions paired by call graph (score 1.17); 0x13: No Mercy 0x13 RopesLockupPushFromApronAttacker (state_11_apron_lockup_c_down), the functions paired by call graph (score 1.17). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_11_apron_lockup_c_down(struct WrestlerCtx *ctx)"
+src_match = ["state_11_apron_lockup_c_down", "likely", "call graph (score 1.17)"]
+
+[[func]]
+addr = 0x8012FE74
+name = "state_12_apron_lockup_pushed"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x12, 0x14. 0x12: No Mercy 0x12 RopesLockupPushFromRingDefender (state_12_apron_lockup_pushed), the functions paired by call graph (score 1.23); 0x14: No Mercy 0x14 RopesLockupPushFromApronDefender (state_12_apron_lockup_pushed), the functions paired by call graph (score 1.23). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_12_apron_lockup_pushed(struct WrestlerCtx *ctx)"
+src_match = ["state_12_apron_lockup_pushed", "likely", "call graph (score 1.23)"]
+
+[[func]]
+addr = 0x801214E0
+name = "state_15_run_into_corner"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x15, 0x16. 0x15: No Mercy 0x15 RunIntoCorner (state_15_run_into_corner), by similarity 1.15 in the order-keeping alignment only; 0x16: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_15_run_into_corner(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x801216FC
+name = "state_17_run_knockout_fall"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x17. 0x17: No Mercy 0x16 RunKnockoutFall (state_16_run_knockout_fall), by similarity 1.54 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_17_run_knockout_fall(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80121764
+name = "state_18_corner_slump"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x18. 0x18: No Mercy 0x18 SlumpedInCorner (state_18_corner_slump), the functions paired by call graph (score 1.01). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_18_corner_slump(struct WrestlerCtx *ctx)"
+src_match = ["state_18_corner_slump", "likely", "call graph (score 1.01)"]
+
+[[func]]
+addr = 0x80121A04
+name = "state_19_run_stop_turn"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x19. 0x19: No Mercy 0x19 TurningInCorner (state_19_run_stop_turn), the functions paired by call graph (score 1.34). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_19_run_stop_turn(struct WrestlerCtx *ctx)"
+src_match = ["state_19_run_stop_turn", "likely", "call graph (score 1.34)"]
+
+[[func]]
+addr = 0x80135F70
+name = "state_1A_corner_rebound_strike"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x1A. 0x1A: No Mercy 0x1A CornerReboundStrike (state_1A_corner_rebound_strike), the functions paired by call graph (score 1.43). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_1A_corner_rebound_strike(struct WrestlerCtx *ctx)"
+src_match = ["state_1A_corner_rebound_strike", "likely", "call graph (score 1.43)"]
+
+[[func]]
+addr = 0x800F45A0
+name = "state_1B_taunt"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x1B. 0x1B: No Mercy 0x1B Taunt (state_1B_taunt), the functions paired by call graph (score 1.22). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_1B_taunt(struct WrestlerCtx *ctx)"
+src_match = ["state_1B_taunt", "likely", "call graph (score 1.22)"]
+
+[[func]]
+addr = 0x800F4E44
+name = "state_1C_corner_taunt"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x1C. 0x1C: No Mercy 0x1C CornerTaunt (state_1C_corner_taunt), by similarity 1.30 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_1C_corner_taunt(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F4F2C
+name = "state_1D_anim_frame_event_a"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x1D. 0x1D: no No Mercy entry lines up. The function itself was paired with No Mercy's anim_frame_event_a by call graph (score 1.36), which the table order does not agree with. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_1D_anim_frame_event_a(struct WrestlerCtx *ctx)"
+src_match = ["anim_frame_event_a", "likely", "call graph (score 1.36)"]
+
+[[func]]
+addr = 0x800F50E0
+name = "state_1E_run_hop_over"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x1E. Read 2026-11-25: the runner going over someone ducking, line for line No Mercy's: animation 7124, flags +0x5A |= 0x1A0, generic move 43, run_step, and at the animation's end back to state 3 at step 2."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void state_1E_run_hop_over(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013649C
+name = "state_1F_apron_strike"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x1F, 0x20, 0x21. 0x1F: No Mercy 0x1F ApronStrikeIntoRing (state_1F_apron_strike), the functions paired by call graph (score 1.62); 0x20: No Mercy 0x20 ApronStrikeDownToFloor (state_1F_apron_strike), the functions paired by call graph (score 1.62); 0x21: No Mercy 0x21 ApronStrikeAlongApron (state_1F_apron_strike), the functions paired by call graph (score 1.62). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_1F_apron_strike(struct WrestlerCtx *ctx)"
+src_match = ["state_1F_apron_strike", "likely", "call graph (score 1.62)"]
+
+[[func]]
+addr = 0x801366F0
+name = "state_22_strike"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x22. 0x22: No Mercy 0x22 Strike (state_22_strike), the functions paired by call graph (score 1.33). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_22_strike(struct WrestlerCtx *ctx)"
+src_match = ["state_22_strike", "likely", "call graph (score 1.33)"]
+
+[[func]]
+addr = 0x80136D04
+name = "state_23_strong_strike"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x23. 0x23: No Mercy 0x23 StrongStrike (state_23_strong_strike), the functions paired by call graph (score 1.39). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_23_strong_strike(struct WrestlerCtx *ctx)"
+src_match = ["state_23_strong_strike", "likely", "call graph (score 1.39)"]
+
+[[func]]
+addr = 0x80136E8C
+name = "state_24"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x24. 0x24: No Mercy 0x24 StrikeAtReturningWhippedRunner (state_24), the functions paired by call graph (score 1.29). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_24(struct WrestlerCtx *ctx)"
+src_match = ["state_24", "likely", "call graph (score 1.29)"]
+
+[[func]]
+addr = 0x80136FDC
+name = "state_25_getup_attack"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x25. 0x25: No Mercy 0x25 GetUpAttack (state_25_getup_attack), the functions paired by call graph (score 1.20). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_25_getup_attack(struct WrestlerCtx *ctx)"
+src_match = ["state_25_getup_attack", "likely", "call graph (score 1.20)"]
+
+[[func]]
+addr = 0x80137464
+name = "state_26_weapon_swing"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x26, 0x27. 0x26: No Mercy 0x26 WeaponSwingLight (state_26_weapon_swing), by similarity 1.09 in the order-keeping alignment only; 0x27: No Mercy 0x27 WeaponSwingHard (state_26_weapon_swing), by similarity 1.09 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_26_weapon_swing(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013711C
+name = "state_28_weapon_ground_attack"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x28, 0x6A, 0x6B. 0x28: No Mercy 0x28 WeaponGroundAttack (state_28_weapon_ground_attack), by similarity 1.21 in the order-keeping alignment only; 0x6A: No Mercy 0x61 BareHandedGroundAttack (state_28_weapon_ground_attack), by similarity 1.21 in the order-keeping alignment only; 0x6B: No Mercy 0x62 RunningGroundAttack (state_28_weapon_ground_attack), by similarity 1.21 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_28_weapon_ground_attack(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80137710
+name = "state_29_break_up"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x29, 0x2A. 0x29: No Mercy 0x29 BreakUpPinOrHold (state_29_break_up), the functions paired by call graph (score 0.93); 0x2A: No Mercy 0x2A RunningBreakUpPinOrHold (state_29_break_up), the functions paired by call graph (score 0.93). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_29_break_up(struct WrestlerCtx *ctx)"
+src_match = ["state_29_break_up", "guess", "call graph (score 0.93)"]
+
+[[func]]
+addr = 0x80137930
+name = "state_2B"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x2B. 0x2B: No Mercy 0x2B StrikeAtOpponentSlumpedInCorner (state_2B), the functions paired by call graph (score 1.45). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_2B(struct WrestlerCtx *ctx)"
+src_match = ["state_2B", "likely", "call graph (score 1.45)"]
+
+[[func]]
+addr = 0x80137A84
+name = "state_2C_strike_held_upside_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x2C. 0x2C: No Mercy 0x2C StrikeAtOpponentHeldUpsideDown (state_2C_strike_held_upside_down), the functions paired by call graph (score 1.45). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_2C_strike_held_upside_down(struct WrestlerCtx *ctx)"
+src_match = ["state_2C_strike_held_upside_down", "likely", "call graph (score 1.45)"]
+
+[[func]]
+addr = 0x80137BD8
+name = "state_2D"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x2D, 0x2E, 0x2F. 0x2D: no No Mercy entry lines up; 0x2E: no No Mercy entry lines up; 0x2F: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_2D(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80137F50
+name = "state_30_knocked_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x30. 0x30: No Mercy 0x2D KnockedDown (state_2D_knocked_down), the functions paired by call graph (score 1.15). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_30_knocked_down(struct WrestlerCtx *ctx)"
+src_match = ["state_2D_knocked_down", "likely", "call graph (score 1.15)"]
+
+[[func]]
+addr = 0x800F51F8
+name = "state_31_tko_check"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x31. 0x31: No Mercy 0x2E TechnicalKnockoutStagger (state_2E_tko_check), by similarity 1.22 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_31_tko_check(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F57EC
+name = "state_32"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x32. 0x32: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_32(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F597C
+name = "state_33_settle"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x33. 0x33: No Mercy 0x30 SettleAfterAnimation (state_30_settle), the functions paired by call graph (score 1.16). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_33_settle(struct WrestlerCtx *ctx)"
+src_match = ["state_30_settle", "likely", "call graph (score 1.16)"]
+
+[[func]]
+addr = 0x800F5C34
+name = "state_34_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x34. 0x34: No Mercy 0x31 LyingDown (state_31_down), the functions paired by call graph (score 1.36). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_34_down(struct WrestlerCtx *ctx)"
+src_match = ["state_31_down", "likely", "call graph (score 1.36)"]
+
+[[func]]
+addr = 0x800F60D8
+name = "state_35_dazed"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x35. 0x35: No Mercy 0x32 Dazed (state_32_dazed), the functions paired by call graph (score 1.10). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_35_dazed(struct WrestlerCtx *ctx)"
+src_match = ["state_32_dazed", "likely", "call graph (score 1.10)"]
+
+[[func]]
+addr = 0x800F62B4
+name = "state_36_off_balance"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x36. 0x36: No Mercy 0x33 OffBalance (state_33_off_balance), the functions paired by call graph (score 1.15). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_36_off_balance(struct WrestlerCtx *ctx)"
+src_match = ["state_33_off_balance", "likely", "call graph (score 1.15)"]
+
+[[func]]
+addr = 0x80121AA4
+name = "state_37_held_upside_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x37. 0x37: No Mercy 0x34 HeldUpsideDown (state_34_held_upside_down), the functions paired by call graph (score 1.13). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_37_held_upside_down(struct WrestlerCtx *ctx)"
+src_match = ["state_34_held_upside_down", "likely", "call graph (score 1.13)"]
+
+[[func]]
+addr = 0x800F6384
+name = "state_38_knocked_back"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x38. 0x38: No Mercy 0x35 KnockedBack (state_35_knocked_back), by similarity 1.10 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_38_knocked_back(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80125160
+name = "state_39_cover_approach"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x39. 0x39: No Mercy 0x36 FlipDownedOpponentAttacker (state_36_cover_approach), the functions paired by call graph (score 1.27). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_39_cover_approach(struct WrestlerCtx *ctx)"
+src_match = ["state_36_cover_approach", "likely", "call graph (score 1.27)"]
+
+[[func]]
+addr = 0x80125404
+name = "state_3A_flipped"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x3A. 0x3A: No Mercy 0x37 FlipDownedOpponentDefender (state_37_flipped), the functions paired by call graph (score 1.00). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_3A_flipped(struct WrestlerCtx *ctx)"
+src_match = ["state_37_flipped", "likely", "call graph (score 1.00)"]
+
+[[func]]
+addr = 0x80145110
+name = "state_3B_pickup_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x3B. 0x3B: No Mercy 0x38 PickUpDownedOpponentAttacker (state_38_pickup_attacker), the functions paired by call graph (score 1.32). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_3B_pickup_attacker(struct WrestlerCtx *ctx)"
+src_match = ["state_38_pickup_attacker", "likely", "call graph (score 1.32)"]
+
+[[func]]
+addr = 0x80145558
+name = "state_3C_pickup_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x3C. 0x3C: No Mercy 0x39 PickUpDownedOpponentDefender (state_39_pickup_defender), the functions paired by call graph (score 1.30). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_3C_pickup_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_39_pickup_defender", "likely", "call graph (score 1.30)"]
+
+[[func]]
+addr = 0x80121100
+name = "state_3D_pull_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x3D. 0x3D: No Mercy 0x3A CornerPullDownAttacker (state_3A_pull_down), by similarity 1.50 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_3D_pull_down(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80121198
+name = "state_3E_pair_receiver"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x3E, 0x40, 0x44. 0x3E: No Mercy 0x3B CornerPullDownDefender (state_3B_pair_receiver), the functions paired by call graph (score 1.28); 0x40: No Mercy 0x3D CornerPlaceOnTopDefender (state_3B_pair_receiver), the functions paired by call graph (score 1.28); 0x44: No Mercy 0x41 YankDownDefender (state_3B_pair_receiver), the functions paired by call graph (score 1.28). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_3E_pair_receiver(struct WrestlerCtx *ctx)"
+src_match = ["state_3B_pair_receiver", "likely", "call graph (score 1.28)"]
+
+[[func]]
+addr = 0x80121208
+name = "state_3F_place_up"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x3F. 0x3F: No Mercy 0x3C CornerPlaceOnTopAttacker (state_3C_place_up), by similarity 1.50 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_3F_place_up(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x801212A0
+name = "state_41_corner_hang_flip"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x41. 0x41: No Mercy 0x3E LockupCornerHangFlipAttacker (state_3E_corner_hang_flip), by similarity 1.50 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_41_corner_hang_flip(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8012132C
+name = "state_42_corner_reversal"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x42. 0x42: No Mercy 0x3F LockupCornerHangFlipDefender (state_3F_corner_reversal), the functions paired by call graph (score 1.05). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_42_corner_reversal(struct WrestlerCtx *ctx)"
+src_match = ["state_3F_corner_reversal", "likely", "call graph (score 1.05)"]
+
+[[func]]
+addr = 0x8012145C
+name = "state_43_yank_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x43. 0x43: No Mercy 0x40 YankDownAttacker (state_40_yank_down), by similarity 1.50 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_43_yank_down(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80126820
+name = "state_45_cover_from_standing"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x45. 0x45: No Mercy 0x42 CoverFromStanding (state_42_cover_from_standing), the functions paired by call graph (score 1.20). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_45_cover_from_standing(struct WrestlerCtx *ctx)"
+src_match = ["state_42_cover_from_standing", "likely", "call graph (score 1.20)"]
+
+[[func]]
+addr = 0x80126B30
+name = "state_46_pin_start"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x46. 0x46: No Mercy 0x43 PinStartDefender (state_43_pin_start), the functions paired by call graph (score 1.01). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_46_pin_start(struct WrestlerCtx *ctx)"
+src_match = ["state_43_pin_start", "likely", "call graph (score 1.01)"]
+
+[[func]]
+addr = 0x80126C90
+name = "state_47_pin_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x47, 0x4D. 0x47: No Mercy 0x44 PinAttacker (state_44_pin_attacker), the functions paired by call graph (score 1.20); 0x4D: No Mercy 0x4A PinFromMoveAttacker (state_44_pin_attacker), the functions paired by call graph (score 1.20). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_47_pin_attacker(struct WrestlerCtx *ctx)"
+src_match = ["state_44_pin_attacker", "likely", "call graph (score 1.20)"]
+
+[[func]]
+addr = 0x8012705C
+name = "state_48_pin_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x48, 0x4E. 0x48: No Mercy 0x45 PinDefender (state_45_pin_defender), the functions paired by call graph (score 1.14); 0x4E: No Mercy 0x4B PinFromMoveDefender (state_45_pin_defender), the functions paired by call graph (score 1.14). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_48_pin_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_45_pin_defender", "likely", "call graph (score 1.14)"]
+
+[[func]]
+addr = 0x80146CB0
+name = "state_49_ground_grapple_approach"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x49. 0x49: No Mercy 0x46 GroundGrappleAttacker (state_46_ground_grapple_approach), the functions paired by call graph (score 1.17). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_49_ground_grapple_approach(struct WrestlerCtx *ctx)"
+src_match = ["state_46_ground_grapple_approach", "likely", "call graph (score 1.17)"]
+
+[[func]]
+addr = 0x80147414
+name = "state_4A_ground_grappled"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x4A. 0x4A: No Mercy 0x47 GroundGrappleDefender (state_47_ground_grappled), the functions paired by call graph (score 1.17). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_4A_ground_grappled(struct WrestlerCtx *ctx)"
+src_match = ["state_47_ground_grappled", "likely", "call graph (score 1.17)"]
+
+[[func]]
+addr = 0x80147830
+name = "state_4B_hold"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x4B. 0x4B: No Mercy 0x48 GroundHoldAttacker (state_48_hold), the functions paired by call graph (score 1.21). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_4B_hold(struct WrestlerCtx *ctx)"
+src_match = ["state_48_hold", "likely", "call graph (score 1.21)"]
+
+[[func]]
+addr = 0x80147B20
+name = "state_4C_held"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x4C. 0x4C: No Mercy 0x49 GroundHoldDefender (state_49_held), the functions paired by call graph (score 1.18). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_4C_held(struct WrestlerCtx *ctx)"
+src_match = ["state_49_held", "likely", "call graph (score 1.18)"]
+
+[[func]]
+addr = 0x800F6674
+name = "state_4F_block"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x4F. 0x4F: No Mercy 0x4C Blocking (state_4C_block), the functions paired by call graph (score 1.26). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_4F_block(struct WrestlerCtx *ctx)"
+src_match = ["state_4C_block", "likely", "call graph (score 1.26)"]
+
+[[func]]
+addr = 0x800F6850
+name = "state_50_block_hit"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x50. 0x50: No Mercy 0x4D BlockHit (state_4D_block_hit), by similarity 1.05 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_50_block_hit(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8014FAD4
+name = "state_51"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x51. 0x51: No Mercy 0x4E CrouchAfterGetUp (state_4E), the functions paired by call graph (score 0.97). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_51(struct WrestlerCtx *ctx)"
+src_match = ["state_4E", "guess", "call graph (score 0.97)"]
+
+[[func]]
+addr = 0x8014FDB0
+name = "state_52_get_up"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x52. 0x52: No Mercy 0x4F GetUp (state_4F_get_up), the functions paired by call graph (score 1.26). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_52_get_up(struct WrestlerCtx *ctx)"
+src_match = ["state_4F_get_up", "likely", "call graph (score 1.26)"]
+
+[[func]]
+addr = 0x80138D30
+name = "state_53_grapple_attempt"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x53. 0x53: No Mercy 0x50 GrappleAttempt (state_50_grapple_attempt), the functions paired by call graph (score 1.26). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_53_grapple_attempt(struct WrestlerCtx *ctx)"
+src_match = ["state_50_grapple_attempt", "likely", "call graph (score 1.26)"]
+
+[[func]]
+addr = 0x8013A80C
+name = "state_54_grapple_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x54. 0x54: No Mercy 0x51 LockupAttacker (state_51_grapple_attacker), the functions paired by call graph (score 1.22). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_54_grapple_attacker(struct WrestlerCtx *ctx)"
+src_match = ["state_51_grapple_attacker", "likely", "call graph (score 1.22)"]
+
+[[func]]
+addr = 0x8013AD34
+name = "state_55_grapple_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x55. 0x55: No Mercy 0x52 LockupDefender (state_52_grapple_defender), the functions paired by call graph (score 1.37). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_55_grapple_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_52_grapple_defender", "likely", "call graph (score 1.37)"]
+
+[[func]]
+addr = 0x8013C528
+name = "state_56"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x56. 0x56: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_56(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013C888
+name = "state_57"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x57. 0x57: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_57(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F69AC
+name = "state_58_move_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x58. 0x58: No Mercy 0x55 MoveAttacker (state_55_move_attacker), the functions paired by call graph (score 1.29). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_58_move_attacker(struct WrestlerCtx *ctx)"
+src_match = ["state_55_move_attacker", "likely", "call graph (score 1.29)"]
+
+[[func]]
+addr = 0x800F6BF4
+name = "state_59_move_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x59. 0x59: No Mercy 0x56 MoveDefender (state_56_move_defender), the functions paired by call graph (score 1.09). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_59_move_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_56_move_defender", "likely", "call graph (score 1.09)"]
+
+[[func]]
+addr = 0x8010AC90
+name = "state_5A_grapple_strikes_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x5A. Read 2026-11-25 / 27. No No Mercy counterpart: the attacker of the standing strike exchange out of a grapple (this game's MMA-style fighting, Andrew 2026-11-25). Loads generic moves 284-286, sets a count at +0x88 (10 with +0x50 bit 1, else 6), and loops back to step 2 for the next blow while the count lasts and the other wrestler is in 0x5B; ends in state 51, or in the finishing move (state 0x66, the defender 0x67) with +0x50 bit 0x100000. ai_situation maps this state to 37 (AI mode 30)."
+status = "likely"
+name_basis = ["code"]
+proto = "void state_5A_grapple_strikes_attacker(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8010B1B8
+name = "state_5B_grapple_strikes_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x5B. Read 2026-11-27: the defender of the standing strike exchange (attacker in 0x5A). Steps 0-2 hold the two guard animations the attacker stored per slot. Step 4, each blow: sub_8010CCC0 tests the defender's d-pad on the last frame before the blow's hit frame against the direction for the blow's side (table at 0x80152DF0 by +0x7B); a match counts at +0x8A and starts either a block or, by a chance that depends on the count (table at 0x80152E0C, at most 5), a counter. When the attacker flags the hit frame (+0x2BA bit 4): not blocked takes the damage and the hit reaction; blocked with blows left plays the block; a counter ends the exchange, by the counter move's id either through move_chain_check or with the pair going to states 0x68 / 0x69. Step 5 goes back to the guard while the attacker has blows left and is still in 0x5A. Steps 7 / 8 are the attacker's finishing move, with a last chance to reverse it (sub_8010CE50), then state 0x67. ai_situation maps this state to 38 (AI mode 31)."
+status = "likely"
+name_basis = ["code"]
+proto = "void state_5B_grapple_strikes_defender(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8010B698
+name = "state_5C_ground_strikes_start_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x5C. Read 2026-11-27. No No Mercy counterpart: the attacker getting onto an opponent that is down, to strike it there. Plays 7965, or 8000 with +0x50 bit 0x80 (taken as the opponent lying face down, as 8002 and up are the face-down set in state 0x60; Andrew's tags 2026-11-27: 8000 is going for a tackle from a low position, 8001 getting tackled from behind, so this entry is a tackle into the mount), counts frames at +0x2E, and move_event(1024) hands on. ai_situation: 39."
+status = "guess"
+name_basis = ["code"]
+proto = "void state_5C_ground_strikes_start_attacker(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8010B750
+name = "state_5D_ground_strikes_start_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x5D. Read 2026-11-27: the partner of 0x5C. Slides into place under the attacker over 6 frames, turning to face it (or the same way, with the attacker's +0x50 bit 0x80), and plays the attacker's animation + 1. ai_situation: 41."
+status = "guess"
+name_basis = ["code"]
+proto = "void state_5D_ground_strikes_start_defender(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8010B8D0
+name = "state_5E_ground_strikes_approach_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x5E. Read 2026-11-27. The other way into the ground strikes: walks to the downed opponent's side (ground_approach_plan), turns across it, and plays one of four animations from the table at 0x80152DFC by which side it came from and the opponent's +0x60 bit 1 (face down). Sets its +0x2BA bit 1 for the partner in 0x5F. ai_situation: 39."
+status = "guess"
+name_basis = ["code"]
+proto = "void state_5E_ground_strikes_approach_attacker(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8010BB2C
+name = "state_5F_ground_strikes_approach_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x5F. Read 2026-11-27: the partner of 0x5E. Lies there until the attacker's +0x2BA bit 1, then plays the attacker's animation + 1. ai_situation: 41."
+status = "guess"
+name_basis = ["code"]
+proto = "void state_5F_ground_strikes_approach_defender(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8010BC00
+name = "state_60_ground_strikes_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x60. Read 2026-11-27. No No Mercy counterpart: the attacker sitting on a downed opponent and striking. Animations 7967 and up with the opponent face up, 8002 and up face down (the opponent's +0x60 bit 1); Andrew's tags 2026-11-27 call it the mount (8002 in top mount struggling for control, 8003 prone and mounted, 8007 / 8009 / 8015 the same and hit). Step 2 is the wait, 60 frames (90 with +0x6F bits 0xC), ending in a move (step 7, move 252 / 254) when it runs out: R gets off (7969 / 8004); B strikes on the side the d-pad gives (sub_8010C78C; 7971 / 8006 + 2 * side, generic moves 45 / 54 + side); A goes to the same move as the time-out (step 7); with the stick alone the attacker taunts while mounting the opponent, that is, from on top of it (7991 / 8022 + side, generic move 53; Andrew's tags 2026-11-27: 7993 a cut-throat taunt, 7994 pointing at the cheek, 8022 / 8023 taunts), which the defender can turn by changing its own stick direction. After each blow lands: the defender's flags 0x20 / 0x40 turn it into a reversal (7981 / 8014, +2 for 0x40); else the sides hit are kept as bits at +0x64, and with four or more of them, the defender's +0x2A4 at or under a limit, a 50% chance and the match flags (0x800A44D8 0x10, and 0x100 or the wrestler's +0x5C bit 8), it goes to the finish 7987 / 8018 (step 9). Ten blows on a face-up opponent play 7985 and start over. A rope break (+0x2BA 0x1000, set by 0x61) ends it. ai_situation: 40."
+status = "likely"
+name_basis = ["code"]
+proto = "void state_60_ground_strikes_attacker(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8010C2DC
+name = "state_61_ground_strikes_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x61. Read 2026-11-27: the partner of 0x60, following the attacker's animation + 1. Crawls with the stick (ground_hold_crawl) and, when state_bounds reports the ropes, sets the attacker's +0x2BA 0x1000 (the rope break). At the attacker's hit flags: sub_8010C8D8 (the guard test) sets the reversal flag 0x20 and starts move 253 / 255; a change of stick direction during a blow flagged 0x200 sets 0x60. Ends through move_event, or in state 51 once let go. ai_situation: 42."
+status = "likely"
+name_basis = ["code"]
+proto = "void state_61_ground_strikes_defender(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013CA9C
+name = "state_62_move_walk_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x62. 0x62: No Mercy 0x59 MoveFollowUpWalkAttacker (state_59_move_walk_attacker), the functions paired by call graph (score 1.14). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_62_move_walk_attacker(struct WrestlerCtx *ctx)"
+src_match = ["state_59_move_walk_attacker", "likely", "call graph (score 1.14)"]
+
+[[func]]
+addr = 0x8013D09C
+name = "state_63_move_follow_up_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x63. 0x63: No Mercy 0x5A MoveFollowUpDefender (state_5A_move_follow_up_defender), the functions paired by call graph (score 1.29). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_63_move_follow_up_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_5A_move_follow_up_defender", "likely", "call graph (score 1.29)"]
+
+[[func]]
+addr = 0x800F6E48
+name = "state_64_counter_runner"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x64. 0x64: No Mercy 0x5B CatchWhippedRunnerAttacker (state_5B_counter_runner), by similarity 2.30 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_64_counter_runner(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F6EE4
+name = "state_65_runner_countered"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x65. 0x65: No Mercy 0x5C CatchWhippedRunnerDefender (state_5C_runner_countered), the functions paired by call graph (score 1.21). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_65_runner_countered(struct WrestlerCtx *ctx)"
+src_match = ["state_5C_runner_countered", "likely", "call graph (score 1.21)"]
+
+[[func]]
+addr = 0x800F6F8C
+name = "state_66_chain_move"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x66. 0x66: No Mercy 0x5D ChainMoveAttacker (state_5D_chain_move), by similarity 2.31 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_66_chain_move(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F7030
+name = "state_67_chain_move_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x67. 0x67: No Mercy 0x5E ChainMoveDefender (state_5E_chain_move_defender), the functions paired by call graph (score 1.11). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_67_chain_move_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_5E_chain_move_defender", "likely", "call graph (score 1.11)"]
+
+[[func]]
+addr = 0x800F70C0
+name = "state_68_carry_move"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x68. 0x68: No Mercy 0x5F CarryMoveAttacker (state_5F_carry_move), the functions paired by call graph (score 1.28). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_68_carry_move(struct WrestlerCtx *ctx)"
+src_match = ["state_5F_carry_move", "likely", "call graph (score 1.28)"]
+
+[[func]]
+addr = 0x800F715C
+name = "state_69_carry_move_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x69. 0x69: No Mercy 0x60 CarryMoveDefender (state_60_carry_move_defender), the functions paired by call graph (score 1.12). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_69_carry_move_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_60_carry_move_defender", "likely", "call graph (score 1.12)"]
+
+[[func]]
+addr = 0x800F71E4
+name = "state_6C_hit_while_down"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x6C. 0x6C: No Mercy 0x63 HitWhileDown (state_63_hit_while_down), the functions paired by call graph (score 1.03). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_6C_hit_while_down(struct WrestlerCtx *ctx)"
+src_match = ["state_63_hit_while_down", "likely", "call graph (score 1.03)"]
+
+[[func]]
+addr = 0x800F746C
+name = "state_6D_counter_strike"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x6D. 0x6D: No Mercy 0x64 StrikeCounterAttacker (state_64_counter_strike), the functions paired by constants (score 0.78). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_6D_counter_strike(struct WrestlerCtx *ctx)"
+src_match = ["state_64_counter_strike", "guess", "constants (score 0.78)"]
+
+[[func]]
+addr = 0x800F765C
+name = "state_6E_strike_countered"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x6E. 0x6E: No Mercy 0x65 StrikeCounterDefender (state_65_strike_countered), the functions paired by call graph (score 1.39). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_6E_strike_countered(struct WrestlerCtx *ctx)"
+src_match = ["state_65_strike_countered", "likely", "call graph (score 1.39)"]
+
+[[func]]
+addr = 0x800F77C0
+name = "state_6F_counter_b"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x6F. 0x6F: No Mercy 0x66 WeaponTakeAwayAttacker (state_66_counter_b), by similarity 1.23 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_6F_counter_b(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F7950
+name = "state_70_counter_b_taken"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x70. 0x70: No Mercy 0x67 WeaponTakeAwayDefender (state_67_counter_b_taken), by similarity 1.30 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_70_counter_b_taken(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F7AA0
+name = "state_71_dive_dodge"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x71. 0x71: No Mercy 0x68 DiveDodge (state_68_dive_dodge), the functions paired by call graph (score 1.23). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_71_dive_dodge(struct WrestlerCtx *ctx)"
+src_match = ["state_68_dive_dodge", "likely", "call graph (score 1.23)"]
+
+[[func]]
+addr = 0x800F7B2C
+name = "state_72_catch_holder"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x72. 0x72: No Mercy 0x69 CaughtLegHolder (state_69_catch_holder), the functions paired by call graph (score 1.52). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_72_catch_holder(struct WrestlerCtx *ctx)"
+src_match = ["state_69_catch_holder", "likely", "call graph (score 1.52)"]
+
+[[func]]
+addr = 0x800F7CF4
+name = "state_73_catch_held"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x73. 0x73: No Mercy 0x6A CaughtLegHeld (state_6A_catch_held), the functions paired by call graph (score 1.44). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_73_catch_held(struct WrestlerCtx *ctx)"
+src_match = ["state_6A_catch_held", "likely", "call graph (score 1.44)"]
+
+[[func]]
+addr = 0x800F7EDC
+name = "state_74_grapple_evade"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x74. 0x74: No Mercy 0x6B GrappleEvade (state_6B_grapple_evade), by similarity 1.42 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_74_grapple_evade(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F7FA4
+name = "state_75_hit_holding_weapon"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x75. 0x75: no No Mercy entry lines up. The function itself was paired with No Mercy's state_90_hit_holding_weapon by call graph (score 1.00), which the table order does not agree with. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_75_hit_holding_weapon(struct WrestlerCtx *ctx)"
+src_match = ["state_90_hit_holding_weapon", "likely", "call graph (score 1.00)"]
+
+[[func]]
+addr = 0x800F8064
+name = "state_76_grapple_deflected"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x76. 0x76: No Mercy 0x6D GrappleDeflectDefender (state_6D_grapple_deflected), the functions paired by call graph (score 1.25). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_76_grapple_deflected(struct WrestlerCtx *ctx)"
+src_match = ["state_6D_grapple_deflected", "likely", "call graph (score 1.25)"]
+
+[[func]]
+addr = 0x80131E54
+name = "state_77_climb_onto"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x77. 0x77: No Mercy 0x6F ClimbOnto (state_6F_climb_onto), the functions paired by call graph (score 0.98). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_77_climb_onto(struct WrestlerCtx *ctx)"
+src_match = ["state_6F_climb_onto", "guess", "call graph (score 0.98)"]
+
+[[func]]
+addr = 0x80132428
+name = "state_78"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x78. 0x78: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_78(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80131840
+name = "state_79_over_ropes"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x79. 0x79: No Mercy 0x70 KnockedOverTopRope (state_70_over_ropes), the functions paired by call graph (score 1.09). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_79_over_ropes(struct WrestlerCtx *ctx)"
+src_match = ["state_70_over_ropes", "likely", "call graph (score 1.09)"]
+
+[[func]]
+addr = 0x8014C1B4
+name = "state_7A_running_target_move"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x7A. 0x7A: No Mercy 0x71 RunningMoveOffTheSide (state_71_running_target_move), by similarity 1.05 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_7A_running_target_move(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8014B37C
+name = "state_7B_rope_taunt"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x7B. 0x7B: No Mercy 0x72 RopeTaunt (state_72_rope_taunt), by similarity 1.16 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_7B_rope_taunt(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8014B670
+name = "state_7C_apron_move"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x7C, 0x7D. 0x7C: No Mercy 0x73 ApronMove (state_73_apron_move), by similarity 1.01 in the order-keeping alignment only; 0x7D: No Mercy 0x74 AerialAttackAtDownedOpponent (state_73_apron_move), by similarity 1.01 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_7C_apron_move(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8014B928
+name = "state_7E_apron_dive"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x7E, 0x7F, 0xAE. 0x7E: No Mercy 0x75 ApronDiveMove271 (state_75_apron_dive), by similarity 1.01 in the order-keeping alignment only; 0x7F: No Mercy 0x76 ApronDiveMove272 (state_75_apron_dive), by similarity 1.01 in the order-keeping alignment only; 0xAE: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_7E_apron_dive(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8014BB98
+name = "state_80"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x80. 0x80: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_80(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8014BDFC
+name = "state_81_running_move"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x81. 0x81: No Mercy 0x78 RunningFlyingMove (state_78_running_move), by similarity 0.94 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_81_running_move(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8014C54C
+name = "state_82_dive"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x82, 0x83, 0x84, 0x85, 0x86. 0x82: No Mercy 0x79 TurnbuckleDiveMoves256And257 (state_79_dive), the functions paired by call graph (score 1.01); 0x83: No Mercy 0x7A TurnbuckleDiveMoves263And264 (state_79_dive), the functions paired by call graph (score 1.01); 0x84: No Mercy 0x7B TurnbuckleDiveMoves261And262 (state_79_dive), the functions paired by call graph (score 1.01); 0x85: No Mercy 0x7C TurnbuckleDiveMove279 (state_79_dive), the functions paired by call graph (score 1.01); 0x86: No Mercy 0x7D TurnbuckleDiveMove280 (state_79_dive), the functions paired by call graph (score 1.01). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_82_dive(struct WrestlerCtx *ctx)"
+src_match = ["state_79_dive", "likely", "call graph (score 1.01)"]
+
+[[func]]
+addr = 0x801327C0
+name = "state_87_walk_to_climb"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x87. 0x87: No Mercy 0x7E WalkToClimb (state_7E_walk_to_climb), the functions paired by call graph (score 1.04). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_87_walk_to_climb(struct WrestlerCtx *ctx)"
+src_match = ["state_7E_walk_to_climb", "likely", "call graph (score 1.04)"]
+
+[[func]]
+addr = 0x8012D470
+name = "state_88_rear_lift"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x88. 0x88: No Mercy 0x7F RearLiftAttacker (state_7F_rear_lift), the functions paired by call graph (score 1.09). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_88_rear_lift(struct WrestlerCtx *ctx)"
+src_match = ["state_7F_rear_lift", "likely", "call graph (score 1.09)"]
+
+[[func]]
+addr = 0x8012D6F4
+name = "state_89_lift_object"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x89. 0x89: no No Mercy entry lines up. The function itself was paired with No Mercy's state_8C_lift_object by call graph (score 0.94), which the table order does not agree with. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_89_lift_object(struct WrestlerCtx *ctx)"
+src_match = ["state_8C_lift_object", "guess", "call graph (score 0.94)"]
+
+[[func]]
+addr = 0x801385A0
+name = "state_8A_carry"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x8A. 0x8A: No Mercy 0x81 CarryAttacker (state_81_carry), the functions paired by call graph (score 1.07). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_8A_carry(struct WrestlerCtx *ctx)"
+src_match = ["state_81_carry", "likely", "call graph (score 1.07)"]
+
+[[func]]
+addr = 0x801388D8
+name = "state_8B_carried"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x8B. 0x8B: No Mercy 0x82 CarryDefender (state_82_carried), the functions paired by call graph (score 1.21). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_8B_carried(struct WrestlerCtx *ctx)"
+src_match = ["state_82_carried", "likely", "call graph (score 1.21)"]
+
+[[func]]
+addr = 0x800F80E8
+name = "state_8C_double_team_a"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x8C. 0x8C: No Mercy 0x83 DoubleTeamFirstAttacker (state_83_double_team_a), the functions paired by constants (score 0.64). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_8C_double_team_a(struct WrestlerCtx *ctx)"
+src_match = ["state_83_double_team_a", "guess", "constants (score 0.64)"]
+
+[[func]]
+addr = 0x800F8240
+name = "state_8D_double_team_b"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x8D. 0x8D: No Mercy 0x84 DoubleTeamPartner (state_84_double_team_b), the functions paired by call graph (score 1.37). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_8D_double_team_b(struct WrestlerCtx *ctx)"
+src_match = ["state_84_double_team_b", "likely", "call graph (score 1.37)"]
+
+[[func]]
+addr = 0x800F8378
+name = "state_8E_double_team_victim"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x8E. 0x8E: No Mercy 0x85 DoubleTeamVictim (state_85_double_team_victim), the functions paired by call graph (score 1.00). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_8E_double_team_victim(struct WrestlerCtx *ctx)"
+src_match = ["state_85_double_team_victim", "likely", "call graph (score 1.00)"]
+
+[[func]]
+addr = 0x80144710
+name = "state_8F_floor_grapple_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x8F. 0x8F: No Mercy 0x86 GrappleFromFloorAttacker (state_86_floor_grapple_attacker), by similarity 1.47 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_8F_floor_grapple_attacker(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x801447F4
+name = "state_90_pulled_from_above"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x90. 0x90: No Mercy 0x87 GrappleFromFloorDefender (state_87_pulled_from_above), by similarity 1.30 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_90_pulled_from_above(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F8458
+name = "state_91_catch_flyer"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x91. 0x91: No Mercy 0x88 CatchFlyerAttacker (state_88_catch_flyer), the functions paired by call graph (score 1.47). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_91_catch_flyer(struct WrestlerCtx *ctx)"
+src_match = ["state_88_catch_flyer", "likely", "call graph (score 1.47)"]
+
+[[func]]
+addr = 0x800F8560
+name = "state_92_caught_flying"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x92. 0x92: No Mercy 0x89 CatchFlyerDefender (state_89_caught_flying), the functions paired by call graph (score 1.40). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_92_caught_flying(struct WrestlerCtx *ctx)"
+src_match = ["state_89_caught_flying", "likely", "call graph (score 1.40)"]
+
+[[func]]
+addr = 0x8015134C
+name = "state_93"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x93. 0x93: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_93(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80132E2C
+name = "state_94_illegal_return"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x94. 0x94: No Mercy 0x92 IllegalManReturn (state_92_illegal_return), the functions paired by call graph (score 0.98). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_94_illegal_return(struct WrestlerCtx *ctx)"
+src_match = ["state_92_illegal_return", "guess", "call graph (score 0.98)"]
+
+[[func]]
+addr = 0x8014908C
+name = "state_95_tag_received"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x95. 0x95: No Mercy 0x93 TagReceived (state_93_tag_received), the functions paired by call graph (score 1.11). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_95_tag_received(struct WrestlerCtx *ctx)"
+src_match = ["state_93_tag_received", "likely", "call graph (score 1.11)"]
+
+[[func]]
+addr = 0x801491EC
+name = "state_96_cage_yank"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x96. 0x96: no No Mercy entry lines up. The function itself was paired with No Mercy's state_CD_cage_yank by call graph (score 0.96), which the table order does not agree with. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_96_cage_yank(struct WrestlerCtx *ctx)"
+src_match = ["state_CD_cage_yank", "guess", "call graph (score 0.96)"]
+
+[[func]]
+addr = 0x80148EA4
+name = "state_97_apron_partner"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x97. 0x97: No Mercy 0x95 ApronPartnerWaiting (state_95_apron_partner), the functions paired by call graph (score 0.98). Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_97_apron_partner(struct WrestlerCtx *ctx)"
+src_match = ["state_95_apron_partner", "guess", "call graph (score 0.98)"]
+
+[[func]]
+addr = 0x801328AC
+name = "state_98_leave_after_fall"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x98. 0x98: No Mercy 0x96 LeaveAfterFall (state_96_leave_after_fall), by similarity 1.66 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_98_leave_after_fall(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F863C
+name = "state_99_spin_dazed"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x99. 0x99: No Mercy 0x97 SpinDazedOpponentAttacker (state_97_spin_dazed), the functions paired by call graph (score 1.23). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_99_spin_dazed(struct WrestlerCtx *ctx)"
+src_match = ["state_97_spin_dazed", "likely", "call graph (score 1.23)"]
+
+[[func]]
+addr = 0x800F878C
+name = "state_9A_spun"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x9A. 0x9A: No Mercy 0x98 SpinDazedOpponentDefender (state_98_spun), the functions paired by call graph (score 1.18). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_9A_spun(struct WrestlerCtx *ctx)"
+src_match = ["state_98_spun", "likely", "call graph (score 1.18)"]
+
+[[func]]
+addr = 0x80132AA0
+name = "state_9B_roll"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x9B. 0x9B: No Mercy 0x99 RollToRingSide (state_99_roll), the functions paired by call graph (score 1.06). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_9B_roll(struct WrestlerCtx *ctx)"
+src_match = ["state_99_roll", "likely", "call graph (score 1.06)"]
+
+[[func]]
+addr = 0x801333C4
+name = "state_9C_climb"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x9C, 0x9D. 0x9C: No Mercy 0x9A RunOffEdge (state_9A_climb), the functions paired by call graph (score 1.06); 0x9D: No Mercy 0x9B RunOntoRaisedPlace (state_9A_climb), the functions paired by call graph (score 1.06). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_9C_climb(struct WrestlerCtx *ctx)"
+src_match = ["state_9A_climb", "likely", "call graph (score 1.06)"]
+
+[[func]]
+addr = 0x80144A10
+name = "state_9E_floor_to_apron_grapple"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x9E. 0x9E: No Mercy 0x9C GrappleFromFloorToApronAttacker (state_9C_floor_to_apron_grapple), the functions paired by call graph (score 1.07). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_9E_floor_to_apron_grapple(struct WrestlerCtx *ctx)"
+src_match = ["state_9C_floor_to_apron_grapple", "likely", "call graph (score 1.07)"]
+
+[[func]]
+addr = 0x80144AB0
+name = "state_9F_floor_to_apron_grappled"
+desc = "Handler of Virtual Pro Wrestling 2 state 0x9F. 0x9F: No Mercy 0x9D GrappleFromFloorToApronDefender (state_9D_floor_to_apron_grappled), by similarity 1.83 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_9F_floor_to_apron_grappled(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F88BC
+name = "state_A0_leapfrog"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA0. 0xA0: No Mercy 0x9E LeapfrogRunner (state_9E_leapfrog), the functions paired by call graph (score 1.06). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_A0_leapfrog(struct WrestlerCtx *ctx)"
+src_match = ["state_9E_leapfrog", "likely", "call graph (score 1.06)"]
+
+[[func]]
+addr = 0x800F8A20
+name = "state_A1_run_dodge"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA1. 0xA1: No Mercy 0x9F SideStepRunner (state_9F_run_dodge), the functions paired by call graph (score 1.10). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_A1_run_dodge(struct WrestlerCtx *ctx)"
+src_match = ["state_9F_run_dodge", "likely", "call graph (score 1.10)"]
+
+[[func]]
+addr = 0x8013D764
+name = "state_A2_running_grapple_attacker"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA2. 0xA2: No Mercy 0xA0 RunningGrappleAttacker (state_A0_running_grapple_attacker), the functions paired by call graph (score 1.16). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_A2_running_grapple_attacker(struct WrestlerCtx *ctx)"
+src_match = ["state_A0_running_grapple_attacker", "likely", "call graph (score 1.16)"]
+
+[[func]]
+addr = 0x8013D880
+name = "state_A3_running_grapple_defender"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA3. 0xA3: No Mercy 0xA1 RunningGrappleDefender (state_A1_running_grapple_defender), the functions paired by call graph (score 1.14). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_A3_running_grapple_defender(struct WrestlerCtx *ctx)"
+src_match = ["state_A1_running_grapple_defender", "likely", "call graph (score 1.14)"]
+
+[[func]]
+addr = 0x8013D954
+name = "state_A4"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA4. 0xA4: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_A4(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013DAC4
+name = "state_A5"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA5. 0xA5: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_A5(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80150230
+name = "state_A6"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA6. 0xA6: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_A6(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80131048
+name = "state_A7_run_in"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA7. 0xA7: No Mercy 0xA3 RunIn (state_A3_run_in), by similarity 1.11 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_A7_run_in(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013297C
+name = "state_A8_illegal_leave"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA8. 0xA8: No Mercy 0xA4 IllegalManLeave (state_A4_illegal_leave), by similarity 1.66 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_A8_illegal_leave(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80122A48
+name = "state_A9_run_to_side"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xA9. 0xA9: No Mercy 0xA5 RunToSidePoint (state_A5_run_to_side), the functions paired by call graph (score 1.04). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_A9_run_to_side(struct WrestlerCtx *ctx)"
+src_match = ["state_A5_run_to_side", "likely", "call graph (score 1.04)"]
+
+[[func]]
+addr = 0x80150238
+name = "state_AA"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xAA. 0xAA: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_AA(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x801503B4
+name = "state_AB"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xAB. 0xAB: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_AB(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x80137DD4
+name = "state_AC_strike_raised_at_floor"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xAC, 0xAD. 0xAC: No Mercy 0xBF StrikeFromRaisedPlaceAtFloor (state_BF_strike_raised_at_floor), by similarity 1.40 in the order-keeping alignment only; 0xAD: No Mercy 0xC9 StrikeAtOpponentOnCageWall (state_C9_strike_at_cage_wall), by similarity 1.31 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_AC_strike_raised_at_floor(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013DE6C
+name = "state_AF_cage_yank"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xAF. 0xAF: No Mercy 0xCD CageYankAttacker (state_CD_cage_yank), by similarity 1.13 in the order-keeping alignment only. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_AF_cage_yank(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x8013DFE0
+name = "state_B0"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xB0. 0xB0: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_B0(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F8C44
+name = "state_B1"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xB1. 0xB1: no No Mercy entry lines up. Unchecked: not read from this game's code."
+status = "guess"
+name_basis = ["earlier_game"]
+proto = "void state_B1(struct WrestlerCtx *ctx)"
+
+[[func]]
+addr = 0x800F8E18
+name = "state_B2_test_pose"
+desc = "Handler of Virtual Pro Wrestling 2 state 0xB2. 0xB2: No Mercy 0xD2 UnusedTestPose (state_D2_test_pose), the functions paired by call graph (score 1.21). Unchecked: not read from this game's code."
+status = "likely"
+name_basis = ["earlier_game"]
+proto = "void state_B2_test_pose(struct WrestlerCtx *ctx)"
+src_match = ["state_D2_test_pose", "likely", "call graph (score 1.21)"]

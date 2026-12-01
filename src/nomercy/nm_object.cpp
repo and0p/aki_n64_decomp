@@ -684,12 +684,13 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
 
 // N64 0x8014310C: state 0x8A, taking a weapon from the crowd (or a table / the steps). Step 0: a
 // ladder (family 3) is put down first; the stand set's 1 and the slide to 55 from the wall over 8
-// frames (pair_scripted_place); step 1 (flags80 0x01) the slide, then step 2. Step 2: at the
-// steps or a table (wall flags +0x26 0x08, ids 174-187, 367-379 or 147) the lift 12374
-// (state_counter 0x01), else the reach into the crowd 13062; two frames from its end any held
+// frames (pair_scripted_place); step 1 (flags80 0x01) the slide, then step 2. Step 2: with wall
+// flags +0x26 0x08 or zone ids 174-187, 367-379 or 147, the grab over the crowd barrier 12374
+// (state_counter 0x01), else 13062; two frames from its end any held
 // object is dropped for good; at the end, with a crowd type (attrs +6) and the chance (kind 9), the
 // weapon (weapon_pick_type 1), then step 3. Step 3: with the weapon (its type2 set from its type)
-// 12376 / 13063 + its family, without 12375 / 13066; the events.
+// 12376 / 13063 + its family 0-3 (family 3, the ladder: 12379 pick up weapon / 13066, the
+// empty-handed anim), without 12375 / 13066; the events.
 void state_8A_crowd_weapon_grab(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -730,7 +731,7 @@ void state_8A_crowd_weapon_grab(WrestlerCtx *ctx) {
         if (w->flags_ef & 1) {
             u32 o = A_OBJECTS + 180u * (u32)w->held_obj;
             mem_w32(o + 4, mem_u32(o));
-            anim = ((w->state_counter & 1) ? 12376 : 13063) + wrestler_move_anim(w, 0);
+            anim = ((w->state_counter & 1) ? 12376 : 13063) + wrestler_move_anim(w, (s32)mem_u32(o));  // v1 still holds the type word just copied to +4
         } else {
             anim = (w->state_counter & 1) ? 12375 : 13066;
         }
@@ -744,5 +745,135 @@ void state_8A_crowd_weapon_grab(WrestlerCtx *ctx) {
 }
 
 
+
+// N64 0x8014012C: clears the objects and places a match's own: the cage door and ladder in ladder matches, the backstage
+// props for areas 20-23 at random spots. Renamed from ai_mode_14_grapple (World Tour's name by call graph; it is not that).
+void objects_match_init(s32 pose) {
+    for (s32 i = 0; i < 7; i++) {
+        object_clear(i);
+        if (pose)
+            object_pose_in_place(i);
+    }
+    s32 arena = mem_s32(A_ARENA);
+    const u32 objs = 0x8016AE10;
+    if ((g_match_type & 0x100000) && arena < 10) {
+        u32 o3 = objs + 3 * 180;
+        f32 y;
+        if (g_match_type & 0x1000000) {
+            y = 500.0f;
+            mem_w32(o3, 22);
+            mem_w32(o3 + 4, 22);
+            mem_w32(o3 + 0x54, 2048);
+            mem_w32(o3 + 0x50, 0);
+            mem_w32(o3 + 0x58, 1024);
+        } else {
+            y = 520.0f;
+            mem_w32(o3, 14);
+            mem_w32(o3 + 4, 14);
+            mem_w32(o3 + 0x50, (u32)-1024);
+            mem_w32(o3 + 0x54, 0);
+            mem_w32(o3 + 0x58, 0);
+        }
+        mem_wf32(o3 + 0x48, y);
+        mem_w16(o3 + 0x20, 40);
+        mem_w32(o3 + 0x1C, 10000);
+        mem_wf32(o3 + 0x44, 0.0f);
+        mem_wf32(o3 + 0x4C, 0.0f);
+        u32 o6 = objs + 6 * 180;
+        mem_w32(o6, 25);
+        mem_w32(o6 + 4, 25);
+        mem_w16(o6 + 0x20, 0x8104);
+        mem_w32(o6 + 0x50, (u32)-1024);
+        mem_w32(o6 + 0x58, 1012);
+        mem_w32(o6 + 0x1C, 10000);
+        mem_wf32(o6 + 0x44, 0.0f);
+        mem_w32(o6 + 0x54, 0);
+        mem_w32(o6 + 0x5C, 1024);
+        mem_wf32(o6 + 0x48, 126.0f);
+        mem_wf32(o6 + 0x4C, 450.0f);
+        ladder_camera(0, 1);
+        return;
+    }
+    u32 a = (u32)(arena - 20);
+    if (a >= 4)
+        return;
+    u32 chances = mem_u32(0x8014DFEC + 4 * a);
+    s32 n = mem_s8(0x8014DFFC + a);
+    s32 spots = mem_s8(0x8014E000 + a);
+    s32 kinds[16], at[16];
+    for (s32 i = 0; i < n; i++) {
+        for (;;) {
+            s32 r = rand_pool_next();
+            s32 sum = 0;
+            u32 e = chances;
+            bool dup = false, placed = false;
+            while (sum < 1000) {
+                sum += mem_s16(e);
+                s32 kind = mem_s16(e + 2);
+                e += 4;
+                if (r < sum) {
+                    for (s32 k = 0; k < i; k++)
+                        if (kinds[k] == kind)
+                            dup = true;
+                    if (!dup) {
+                        kinds[i] = kind;
+                        placed = true;
+                    }
+                    break;
+                }
+            }
+            if (!dup) {
+                (void)placed;
+                break;
+            }
+        }
+    }
+    for (s32 i = 0; i < n; i++) {
+        if (n == spots) {
+            at[i] = i;
+            continue;
+        }
+        s32 s = rand_pool_next() % spots;
+        bool dup = false;
+        for (s32 k = 0; k < i; k++)
+            if (at[k] == s)
+                dup = true;
+        if (dup)
+            i--;
+        else
+            at[i] = s;
+    }
+    u32 places = mem_u32(0x8014E04C + 4 * a);
+    for (s32 i = 0; i < n; i++) {
+        u32 o = objs + 180u * (u32)i;
+        u32 p = places + 6u * (u32)at[i];
+        mem_w32(o, (u32)kinds[i]);
+        mem_w16(o + 0x20, 4);
+        mem_w32(o + 0x1C, 10000);
+        mem_w32(o + 4, (u32)kinds[i]);
+        mem_wf32(o + 0x44, (f32)mem_s16(p));
+        mem_wf32(o + 0x48, (f32)mem_s16(p + 2));
+        mem_w32(o + 0x50, 0);
+        mem_w32(o + 0x54, 0);
+        mem_w32(o + 0x58, 0);
+        mem_wf32(o + 0x4C, (f32)mem_s16(p + 4));
+        s32 r = rand_pool_next();
+        mem_w32(o + 0x5C, (u32)(r % 4096 - 2048));
+        mem_w32(o + 0x60, 0);
+        mem_w32(o + 0x68, 0);
+        mem_w32(o + 0x7C, 0);
+        mem_w32(o + 0x84, 0);
+        mem_wf32(o + 0x64, -5.25f);
+        mem_wf32(o + 0x80, -1.75f);
+        if (kinds[i] == 24) {
+            mem_wf32(o + 0x48, (f32)((f64)mem_f32(o + 0x48) + 20.0));
+            mem_w32(o + 0x58, 1024);
+        }
+        if (kinds[i] == 18) {
+            mem_wf32(o + 0x48, (f32)((f64)mem_f32(o + 0x48) + 50.0));
+            mem_w32(o + 0x50, (u32)-1024);
+        }
+    }
+}
 
 }  // namespace nm

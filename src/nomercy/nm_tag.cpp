@@ -3,7 +3,7 @@
 // legal man has flags_e9 0x10; flags_e9 0x20 picks the team: its corner is the (+x, +z) one (index 0 of
 // the corner table 0x8014D1A8), the other team's the (-x, -z) one (index 2). Read from the code
 // (2026-11-03) and not trace-checked: no trace has a tag match yet.
-#include "nm_funcs.h"
+#include "nm_strings.h"
 
 namespace nm {
 
@@ -15,6 +15,7 @@ enum : u32 {
     A_CORNER_DPAD = 0x8014D228,  // u16[2] by team (stride 4): the two d-pad bits toward the own corner
     A_SIDE_FACING = 0x8014D1E8,  // s32[4]: the facing of each apron side, into the ring
     A_DIR_ANGLES = 0x8014D1D8,   // s32[4]: the angle of each direction index (Wrestler.dir)
+    A_DIAG_ANGLES = 0x8014D208,  // s32[4]: -1536, -512, 512, 1536: the diagonals, by Wrestler.dir (0x93 / 0x95)
 };
 
 }  // namespace
@@ -88,11 +89,6 @@ void place_from_zone_pair(Wrestler *w, Wrestler *other) {
     w->turn_step = angle_diff(a, w->facing) / 6;
 }
 
-// N64 0x80134420: places a wrestler for a scripted paired animation against another, by its state
-// (0xDC4 bytes; the whip, state 0x0B, and the drop, 0x6E, are decompiled): an opponent whipped into a corner
-// (state_flags 0x04) slides the CPU over 15 frames to 56.57 in front of the corner it faces
-// (0x8014D1A8 / 0x8014D208 by dir) and turns it to that corner's angle; otherwise place_from_zone
-// (15 frames, 40 in front of the wall, 50 for a cage whip, state_flags 0x10).
 // The last part of pair_scripted_place: `frames` frames to `target` (at the wrestler's own height), turned to `face`.
 static void slide_to_target(Wrestler *w, Vec3 target, s32 face, s32 frames) {
     wrestler_move_pos_to_pelvis(w);
@@ -113,6 +109,11 @@ static void slide_to_offset(Wrestler *w, const Vec3 &base, const Vec3 &off, s32 
     w->turn_step = angle_diff(face, w->facing) / frames;
 }
 
+// N64 0x80134420: places a wrestler for a scripted paired animation against another, by its state
+// (0xDC4 bytes; dpad is the d-pad states 0x11 / 0x13 steer by): an opponent whipped into a corner
+// (state_flags 0x04) slides the CPU over 15 frames to 56.57 in front of the corner it faces
+// (0x8014D1A8 / 0x8014D208 by dir) and turns it to that corner's angle; otherwise place_from_zone
+// (15 frames, 40 in front of the wall, 50 for a cage whip, state_flags 0x10).
 void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
     if (w->state == state::DropDown) {
         // Dropping off the apron or a raised place: 6 frames to 30 in front of the wall (55 from
@@ -267,9 +268,8 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
                 t.z = -125.0f;
             if ((dpad & 0x800) && 125.0 < (f64)t.z)
                 t.z = 125.0f;
-        } else {
-            return;
         }
+        // dir outside 0..3: no clamp, but the slide still runs.
         slide_to_target(w, t, w->facing, w->anim_player[4]);
         return;
     }
@@ -338,7 +338,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
         case 1: t.x = d; t.z = -d; break;
         case 2: t.x = -d; t.z = -d; break;
         case 3: t.x = -d; t.z = d; break;
-        default: return;
+        default: break; // dir outside 0..3: slides to (0, y, 0)
         }
         slide_to_target(w, t, face, 6);
         return;
@@ -677,7 +677,8 @@ void state_92_illegal_return(WrestlerCtx *ctx) {
 // into the ring from its side (0x8014D1E8), the reach 12923 (mode 2), weapon dropped; step 1:
 // move_event, then the tag-in (tag_in) when it reports the tag landed. Step 2 (a tag from the
 // corner): 12926, or 12927 when facing more than 90 degrees off its direction, weapon dropped; step
-// 3 at the end: tag_in, then perched on the corner (0x0A at step 3, 12092, count_timer 0).
+// 3 at the end: tag_in, then squatting on the corner ready to pounce (0x0A at step 3, 12092,
+// count_timer 0).
 void state_93_tag_received(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -693,7 +694,7 @@ void state_93_tag_received(WrestlerCtx *ctx) {
             tag_in(w);
         return;
     case 2: {
-        s32 off = abs_i(angle_diff(mem_s32(A_DIR_ANGLES + 4u * (u32)w->dir), w->facing));
+        s32 off = abs_i(angle_diff(mem_s32(A_DIAG_ANGLES + 4u * (u32)w->dir), w->facing));
         wrestler_set_anim(w, (off >= 1024) ? 12927 : 12926, 2);
         weapon_release(w, 0);
         w->state_step = w->state_step + 1;
@@ -713,7 +714,8 @@ void state_93_tag_received(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x801388B0: tagging out (0x94, from tag_exchange): 12924 placed against the partner
+// N64 0x801388B0: tagging out (0x94, from tag_exchange): 12924 (a big smack at the air: the tag)
+// placed against the partner
 // (pair_scripted_place), weapon dropped; then pair_slide_step and move_event (from step 0 or 2;
 // steps 1 and 3 run the slide).
 void state_94_tag_out(WrestlerCtx *ctx) {
@@ -739,9 +741,10 @@ void state_94_tag_out(WrestlerCtx *ctx) {
 // N64 0x80138588: the partner on the apron (0x95, from illegal_man_leave): illegal_man_check every
 // frame. Step 0: 12919 (12920 when its partner is down, flags80 0x08), mode 2; step 1: C-up while
 // its partner is in a hold without flags80 0x400 steps back to 0x01 (to break it up), else
-// move_event; step 2: 12921, or 12922 when facing more than 90 degrees off its direction, mode 1;
+// move_event; step 2: a taunt balancing on the ledge (12921; 12922 taunting back, when facing more
+// than 90 degrees off its direction), mode 1;
 // step 3: location 0x800 each frame, count_timer counts up, R sets flags_f0 0x02, and at the end it
-// perches on the corner (0x0A at step 3, 12092).
+// squats on the corner ready to pounce (0x0A at step 3, 12092).
 void state_95_apron_partner(WrestlerCtx *ctx) {
     illegal_man_check(ctx->self);
     Wrestler *w = ctx->self;
@@ -758,7 +761,7 @@ void state_95_apron_partner(WrestlerCtx *ctx) {
         move_event(ctx, 0);
         return;
     case 2: {
-        s32 off = abs_i(angle_diff(mem_s32(A_DIR_ANGLES + 4u * (u32)w->dir), w->facing));
+        s32 off = abs_i(angle_diff(mem_s32(A_DIAG_ANGLES + 4u * (u32)w->dir), w->facing));
         wrestler_set_anim(w, (off < 1024) ? 12921 : 12922, 1);
         w->state_step = w->state_step + 1;
         return;
@@ -780,7 +783,7 @@ void state_95_apron_partner(WrestlerCtx *ctx) {
 }
 
 // N64 0x8010E550: state 0x02, the apron corner walk: sliding round the apron's outer corner to the
-// next side holding the ropes, animation 11796 (11795 the other way round, flags8a 0x04), then the
+// next side holding the ropes: 11796 clockwise, or 11795 the other way round when flags8a 0x04; then the
 // animation's events (move_event) until it ends.
 void state_02_apron_corner_walk(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -840,6 +843,373 @@ void partner_in_move(Wrestler *w) {
         return;
     case state::PinDefender: case state::GroundHoldDefender: case state::PinFromMoveDefender: case state::RearLiftDefender: case state::CarryDefender:
         w->opponent = pw->opponent;
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8011F3A4: having lost a fall in the ring: walks to its zone's ropes and drops out (0x6E).
+void state_96_leave_after_fall(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    w->flags80 |= 1;
+    if (w->state_step == 0) {
+        w->dir = (s16)ring_zone_of(&w->point_120);
+        w->state_step++;
+    } else if (w->state_step == 1) {
+        wrestler_turn_toward(w, mem_s32(0x8014D1D8 + 4u * (u32)(s32)w->dir), 341, 0);
+        if (walk_step(ctx, mem_u16(0x8014D218 + 2u * (u32)(s32)w->dir), 2))
+            wrestler_set_state_now(w, state::DropDown);
+    }
+}
+
+// N64 0x8011F2D0: walking back to the ring to climb in (0x6F), facing its opponent.
+void state_7E_walk_to_climb(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    w->flags80 |= 1;
+    if (w->state_step == 0) {
+        weapon_release(w, 0);
+        w->dir = (s16)angle_dir8_back(vec_xz_angle(w->pos.x, w->pos.z));
+        w->state_step++;
+    } else if (w->state_step == 1) {
+        wrestler_turn_toward(w, w->facing_to_opponent, 341, 0x200);
+        if (walk_step(ctx, mem_u16(0x8014D258 + 2u * (u32)(s32)w->dir), 2))
+            wrestler_set_state_now(w, state::ClimbOnto);
+    }
+}
+
+// N64 0x8011F470: tag rules: may not stay in the ring: walks to its team's ropes (slot 2 and 3 differ) and drops out.
+void state_A4_illegal_leave(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    if (w->state_step == 0) {
+        s32 z = ring_zone_of(&w->point_120);
+        if (ctx->slot == 2) {
+            if (z == 0)
+                z = 3;
+            else if (z == 1)
+                z = 2;
+        } else if (z == 2) {
+            z = 1;
+        } else if (z == 3) {
+            z = 0;
+        }
+        w->dir = (s16)z;
+        w->state_step++;
+    } else if (w->state_step == 1) {
+        wrestler_turn_toward(w, mem_s32(0x8014D1D8 + 4u * (u32)(s32)w->dir), 341, 0);
+        u16 b = mem_u16(0x8014D218 + 2u * (u32)(s32)w->dir);
+        if (b & walk_step(ctx, b, 2))
+            wrestler_set_state_now(w, state::DropDown);
+    }
+}
+
+// N64 0x8010FD74: running toward the side ahead (the next one when the opponent faces it), 6 frames, then the run proper.
+void state_A5_run_to_side(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    w->flags80 |= 0x20;
+    if (w->state_step == 0) {
+        w->flags86 = 3;
+        w->dir = (s16)side_point(&w->point_120, w->facing, nullptr);
+        if (angle_diff(ctx->rec_a->facing, mem_s32(0x8014D1D8 + 4u * (u32)(s32)w->dir)) < 682)
+            w->dir = (s16)((w->dir - 1) & 3);
+        s32 a = mem_s32(0x8014D1D8 + 4u * (u32)(s32)w->dir);
+        vec_from_angle(a, walk_speed(w, 8), &w->step_vec);
+        w->turn_step = angle_diff(a, w->facing) / 6;
+        w->aux_timer = 6;
+        w->state_step++;
+    } else if (w->state_step != 1) {
+        return;
+    }
+    w->flags86 |= 0x2000;
+    w->facing = angle_add(w->facing, w->turn_step);
+    wrestler_translate(w, &w->step_vec);
+    keep_in_bounds_self(w, 1.0f, 0, 2);
+    w->aux_timer = (u16)(w->aux_timer - 1);
+    if ((s16)w->aux_timer <= 0) {
+        w->facing = mem_s32(0x8014D1D8 + 4u * (u32)(s32)w->dir);
+        wrestler_set_state_now(w, state::Running);
+        w->state_step = 2;
+        w->flags_f0 &= ~2;
+        w->run_counter = 3;
+    }
+}
+
+// N64 0x800EB0DC: walking in to a new area. Step 0 (match_init_wrestlers): walks its step_vec, hidden once aux_timer
+// runs out; on odd state_counter frames in arenas < 10 also turns toward angle 0 and re-aims the walk, on bounds
+// 0x80147408. Through a door (nm_frame door table): steps 1-2 (entry 0x100) walk in with anim_pick 5 for aux_timer
+// frames, then anim_pick 6; steps 3-4 (0x200) the leader walks backwards pulling the other along (12042), then throws
+// him by the back of the head (12048); steps 5-6 (0x400) the one dragged behind him (12043), then thrown (12049).
+void state_BE_walk_in(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    auto count = [&] {
+        w->aux_timer = (u16)(w->aux_timer - 1);
+        if ((s16)w->aux_timer < 0)
+            w->state_step++;
+    };
+    switch (w->state_step) {
+    case 0:
+        wrestler_translate(w, &w->step_vec);
+        w->aux_timer = (u16)(w->aux_timer - 1);
+        if ((s16)w->aux_timer < 0)
+            host_model_visible(w->slot, 0);
+        if ((w->state_counter & 1) && mem_s32(A_ARENA) < 10) {
+            wrestler_turn_toward(w, 0, 56, 0);
+            vec_from_angle(w->facing, walk_speed(w, 8), &w->step_vec);
+            w->bounds_override = 0x80147408;
+            keep_in_bounds_self(w, 1.0f, 0, 2);
+        }
+        return;
+    case 1:
+        wrestler_set_anim(w, anim_pick(ctx, 5, 0), 0);
+        wrestler_translate(w, &w->step_vec);
+        keep_in_bounds_self(w, 1.0f, 0, 0xFFFFE);
+        count();
+        return;
+    case 2:
+        wrestler_set_anim(w, anim_pick(ctx, 6, 0), 1);
+        keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
+        move_event(ctx, 0);
+        return;
+    case 3: // walks backwards pulling the other along (12042) for aux_timer frames
+        wrestler_set_anim(w, 12042, 0);
+        wrestler_translate(w, &w->step_vec);
+        count();
+        return;
+    case 4: // throws him by the back of the head (12048)
+        wrestler_set_anim(w, 12048, 2);
+        keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
+        move_event(ctx, 0);
+        return;
+    case 5: // being dragged along behind the leader (12043)
+        wrestler_set_anim(w, 12043, 0);
+        wrestler_translate(w, &w->step_vec);
+        count();
+        return;
+    case 6: // thrown by the back of the head (12049); move_event 512
+        wrestler_set_anim(w, 12049, 2);
+        keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
+        move_event(ctx, 512);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8011D848: a wrestler entering mid-match (run_in_try at step 13; match_init_wrestlers too): the 10-second title
+// count and theme (steps 2-7), the wrestler's data loaded (8-12), the run from the entrance (13-15: anim_pick 5 at
+// 1.25x walk_speed 8), ending in the run's turn (anim_pick 6) or, in ring arenas, the slide up onto the ring under the
+// ropes (11853), then the events (16). One at a time (g_runin_flags, bits 0x8014 65C8 + slot); the match's end
+// before step 8 stops it.
+void state_A3_run_in(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    u32 clock = 0x80159260;
+    w->flags80 |= 1;
+    if ((g_match_flags[1] & 0x40) && w->state_step < 8) {
+        mem_w16(0x8016B650, 0);
+        return;
+    }
+    u16 mine = mem_u16(0x801465C8 + 2u * (u32)w->slot);
+    u16 flags = mem_u16(0x8016B650);
+    if (flags & (mine ^ 0xF)) {
+        w->saved_end_flags &= ~0x10;
+        return;
+    }
+    mem_w16(0x8016B650, flags | mine);
+    if (w->state_step >= 8)
+        mem_w16(0x8016B650, flags | mine | 0x800);
+    if (!(g_match_flags[1] & 0x40) && !(g_match_type & 0x21000) && mem_s32(A_ARENA) < 10) {
+        if (w->state_step >= 13)
+            mem_w16(0x801594D2, (u16)(mem_u32(0x80146350 + 4u * (u32)w->slot) | 0x21));
+        else if (w->state_step >= 7)
+            mem_w16(0x801594D2, (u16)(mem_u32(0x80146350 + 4u * (u32)w->slot) | 0x24));
+    }
+    auto clock_seconds = [&] { return mem_s32(clock + 4); };
+    auto clock_run = [&]() -> s32 {
+        s32 c[3] = {mem_s32(clock), mem_s32(clock + 4), mem_s32(clock + 8)};
+        s32 r = clock_tick(c, 30);
+        mem_w32(clock, (u32)c[0]);
+        mem_w32(clock + 4, (u32)c[1]);
+        mem_w32(clock + 8, (u32)c[2]);
+        return r;
+    };
+    auto clock_set = [&](s32 a, s32 b) {
+        s32 c[3];
+        match_flags_clear(c, a, b);
+        mem_w32(clock, (u32)c[0]);
+        mem_w32(clock + 4, (u32)c[1]);
+        mem_w32(clock + 8, (u32)c[2]);
+    };
+    switch (w->state_step) {
+    case 0:
+        if (w->saved_end_flags & 0x10) {
+            w->aux_timer = 85;
+            w->state_step++;
+        } else {
+            w->state_step = 2;
+        }
+        return;
+    case 1:
+        w->aux_timer = (u16)(w->aux_timer - 1);
+        if ((s16)w->aux_timer < 0)
+            w->state_step++;
+        return;
+    case 2:
+        host_hud("hud_entrance_title", 10, 0);
+        clock_set(0, 0);
+        w->state_step++;
+        return;
+    case 3:
+        if (!clock_run())
+            return;
+        host_hud("hud_entrance_title", 10 - clock_seconds(), 0);
+        if (clock_seconds() == 10)
+            w->state_step++;
+        return;
+    case 4:
+        if (w->anim_frames_left <= 0)
+            w->state_step++;
+        return;
+    case 5:
+        if (music_select(w->ally_id, (s8)w->run_in_e8)) {
+            clock_set(0, 0);
+            w->state_step++;
+        } else {
+            clock_set(0, 3);
+            w->state_step = 7;
+        }
+        return;
+    case 6:
+        if (!clock_run() || clock_seconds() != 3)
+            return;
+        if (mem_s32(A_ARENA) >= 10)
+            w->state_step++;
+        else
+            w->state_step = 8;
+        return;
+    case 7:
+        if (clock_run() && clock_seconds() == 6) {
+            w->state_counter |= 1;
+            host_hud("banner_text_set", -1, 0);
+            w->state_step++;
+        } else {
+            host_hud("banner_text_set", w->ally_id, (s8)w->run_in_e8);
+        }
+        return;
+    case 8:
+        host_model_visible(w->slot, 0);
+        slot_load_b(w->slot, 0x8009809C + 276u * (u32)w->team_member);
+        w->state_step++;
+        return;
+    case 9:
+        moveset_unpack(w->slot, 0x80097FE4 + 276u * (u32)w->team_member, 0x8009FE78 + ((u32)w->slot << 6));
+        w->state_step++;
+        return;
+    case 10:
+        wrestler_reset(w->slot, w->ally_id, 1);
+        w->state_step++;
+        return;
+    case 11:
+        if (move_metrics_measure(w->slot))
+            w->state_step++;
+        return;
+    case 12:
+        if (wrestler_model_set_costume(w->slot, w->ally_id, w->run_in_e8))
+            return;
+        name_text_load(w->slot);  // the newcomer's name bitmap (0x800E1930)
+        w->state_step++;
+        return;
+    case 13: {
+        host_hud("hud_entrance_reset", 0, 0);
+        host_model_visible(w->slot, 1);
+        g_wrestlers[w->partner].partner = w->slot;
+        if (g_match_type & 0x21000) {
+            wrestler_add_spirit(w, 100);
+            spirit_update(w, 5);
+            w->flags_f1 |= 2;
+            if (!(g_match_type & 0x400000))
+                w->flags_e9 |= 8;
+        }
+        s32 arena = mem_s32(A_ARENA);
+        if (arena >= 10) {
+            s32 k = arena >= 20 ? (arena >= 21 ? arena : 25) : arena + 1;
+            u32 p = 0x8014638C + 6u * (u32)k;
+            w->pos.x = (f32)mem_s16(p);
+            w->pos.z = (f32)mem_s16(p + 2);
+            w->facing = mem_s16(p + 4);
+            Vec3 d;
+            vec_from_angle(angle_add(w->facing, 2048), 30.0f, &d);
+            vec_add(&w->pos, &d, &w->pos);
+        } else {
+            w->pos.x = 0.0f;
+            w->facing = 2048;
+            w->pos.z = (f32)mem_s16(0x801465D0 + 2u * (u32)arena);
+        }
+        w->location = 4;
+        w->pos.y = arena_ramp_height(w->slot);
+        wrestler_set_anim(w, anim_pick(ctx, 5, 0), 0);
+        vec_from_angle(w->facing, (f32)((f64)walk_speed(w, 8) * 1.25), &w->step_vec);
+        w->count_timer = 0;
+        w->state_step++;
+        return;
+    }
+    case 14:
+        wrestler_translate(w, &w->step_vec);
+        w->pos.y = arena_ramp_height(w->slot);
+        w->count_timer = (u16)(w->count_timer + 1);
+        if (w->count_timer != 5)
+            return;
+        wrestler_bbox(w);
+        if (!(g_match_type & 0x21000)) {
+            mem_w16(0x8016B920 + 2u * (u32)w->slot, (u16)w->ally_id);
+            mem_w16(0x8015961C + 2u * (u32)w->slot, (u16)(s8)w->run_in_e8);
+            wrestler_set_size(w, w->ally_id, (s8)w->run_in_e8);
+        }
+        w->state_step++;
+        return;
+    case 15: {
+        s32 t = (s16)w->count_timer;
+        w->count_timer = (u16)(t + 1);
+        if (!(g_match_type & 0x21000) && !(w->state_counter & 1)) {
+            if ((u32)(t - 5) < 0x59)
+                host_hud("banner_text_set", w->ally_id, (s8)w->run_in_e8);
+            if ((s16)w->count_timer >= 95) {
+                host_hud("banner_text_set", -1, 0);
+                w->state_counter |= 1;
+            }
+        }
+        wrestler_translate(w, &w->step_vec);
+        w->pos.y = arena_ramp_height(w->slot);
+        if (mem_s32(A_ARENA) >= 10) {
+            bool stop = wrestler_slide(w, 4.0f) != -1;
+            if (keep_in_bounds_self(w, 1.0f, 0, 2))
+                stop = true;
+            if (abs_i(angle_diff(w->facing, w->facing_to_opponent)) >= 171)
+                stop = true;
+            if ((f64)w->opp_distance < 400.0)
+                stop = true;
+            if (stop) {
+                wrestler_set_anim(w, anim_pick(ctx, 6, 0), 3);
+                w->state_step++;
+            }
+            return;
+        }
+        if (!(g_match_rules & 0x400) && wrestler_slide(w, 4.0f) != -1) {
+            wrestler_set_anim(w, anim_pick(ctx, 6, 0), 3);
+            w->state_step++;
+        } else if (!((f64)w->pos.z >= 320.0)) {
+            w->location = 1;
+            wrestler_set_anim(w, 11853, 3);
+            w->state_step++;
+        }
+        return;
+    }
+    case 16:
+        if (move_event(ctx, 0)) {
+            music_select(-1, 0);
+            mem_w16(0x8016B650, mem_u16(0x8016B650) & ~mine & 0xF7FF);
+            if (g_match_type & 0x4000)
+                w->flags_f1 |= 0x10;
+        }
         return;
     default:
         return;

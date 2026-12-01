@@ -1,5 +1,4 @@
-// Functions the frame calls that are not decompiled yet. Each stops a replay when it is reached,
-// naming itself, so the decompilation proceeds in the order the traces need.
+// objects_cleanup, left here from when this file held the functions not decompiled yet.
 #include "nm_funcs.h"
 
 namespace nm {

@@ -24,6 +24,9 @@ add_library(nomercy_decomp STATIC
   src/nomercy/nm_aerial.cpp
   src/nomercy/nm_ladder.cpp
   src/nomercy/nm_counter.cpp
+  src/nomercy/nm_hud.cpp
+  src/nomercy/nm_strings.cpp
+  src/nomercy/nm_uncategorized.cpp
   src/nomercy/nm_anim.cpp
   src/nomercy/nm_bounds.cpp
   src/nomercy/nm_down.cpp
@@ -45,8 +48,60 @@ add_library(nomercy_decomp STATIC
   src/nomercy/nm_todo.cpp
   src/nomercy/nm_walk.cpp
   src/nomercy/nm_wrestler.cpp
+  src/nomercy/nm_match.cpp
+  src/nomercy/nm_pause.cpp
+  src/nomercy/nm_results.cpp
+  src/nomercy/nm_hud_draw.cpp
+  src/nomercy/nm_hud_bars.cpp
+  src/nomercy/nm_hud_panels.cpp
+  src/nomercy/nm_hud_layout.cpp
+  src/nomercy/nm_camera.cpp
+  src/nomercy/nm_camera_frame.cpp
+  src/nomercy/nm_camera_preset.cpp
+  src/nomercy/nm_main_unported.cpp
+  src/nomercy/nm_main_anim_setup.cpp
+  src/nomercy/nm_main_appearance.cpp
+  src/nomercy/nm_main_arena.cpp
+  src/nomercy/nm_main_arena_fx.cpp
+  src/nomercy/nm_main_attires.cpp
+  src/nomercy/nm_main_backstage.cpp
+  src/nomercy/nm_main_boot.cpp
+  src/nomercy/nm_main_cam_material.cpp
+  src/nomercy/nm_main_gfx_audio.cpp
+  src/nomercy/nm_main_hands_sfx.cpp
+  src/nomercy/nm_main_mesh_tex.cpp
+  src/nomercy/nm_main_model_nodes.cpp
+  src/nomercy/nm_main_model_tex.cpp
+  src/nomercy/nm_main_models.cpp
+  src/nomercy/nm_main_music.cpp
+  src/nomercy/nm_main_object_fx.cpp
+  src/nomercy/nm_main_object_models.cpp
+  src/nomercy/nm_main_objects_draw.cpp
+  src/nomercy/nm_main_pads.cpp
+  src/nomercy/nm_main_props.cpp
+  src/nomercy/nm_main_ring.cpp
+  src/nomercy/nm_main_ropes.cpp
+  src/nomercy/nm_main_save.cpp
+  src/nomercy/nm_main_scene.cpp
+  src/nomercy/nm_main_scenery.cpp
+  src/nomercy/nm_main_texdl.cpp
+  src/nomercy/nm_main_text.cpp
+  src/nomercy/nm_main_text_objects.cpp
+  src/nomercy/nm_main_textures.cpp
+  src/nomercy/nm_main_wrestler_data.cpp
+  src/nomercy/nm_libultra.cpp
 )
 target_include_directories(nomercy_decomp PUBLIC src/nomercy)
+
+# Virtual Pro Wrestling 2: the decompilation of its match overlay, written by difference from No Mercy's
+# (src/vpw2/README.md). Checked against the machine code only; nothing links it yet.
+file(GLOB VPW2_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/vpw2/*.cpp)
+add_library(vpw2_decomp STATIC ${VPW2_SOURCES})
+target_include_directories(vpw2_decomp PUBLIC src/vpw2)
+if(NOT MSVC)
+  # wf<T>() reads record fields that have no name yet through a cast
+  target_compile_options(vpw2_decomp PRIVATE -fno-strict-aliasing)
+endif()
 
 add_executable(nm_replay src/tools/nm_replay.cpp)
 target_link_libraries(nm_replay PRIVATE nomercy_decomp)
@@ -55,6 +110,20 @@ enable_testing()
 # The golden traces are ROM-derived and live in _tools/traces (git-ignored); the test is skipped
 # when the trace is missing. Record it with tools/trace/record.py.
 find_package(Python3 COMPONENTS Interpreter)
+# nm_fncall calls single ported functions on a trace's RAM snapshots, for tools/decomp/fn_compare.py (which
+# runs the original machine code on the same snapshots). Its function table is generated from the
+# `// N64 0x...` functions at build time (tools/decomp/fncall_table.py), so it follows the sources.
+if(Python3_FOUND)
+  file(GLOB NM_PORT_SOURCES ${CMAKE_SOURCE_DIR}/src/nomercy/*.cpp)
+  add_custom_command(
+    OUTPUT ${CMAKE_BINARY_DIR}/fncall/nm_fncall_table.inc
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/fncall_table.py --out ${CMAKE_BINARY_DIR}/fncall/nm_fncall_table.inc
+    DEPENDS ${NM_PORT_SOURCES} ${CMAKE_SOURCE_DIR}/tools/decomp/fncall_table.py
+    COMMENT "nm_fncall's function table")
+  add_executable(nm_fncall src/tools/nm_fncall.cpp ${CMAKE_BINARY_DIR}/fncall/nm_fncall_table.inc)
+  target_include_directories(nm_fncall PRIVATE ${CMAKE_BINARY_DIR}/fncall)
+  target_link_libraries(nm_fncall PRIVATE nomercy_decomp)
+endif()
 # The animations stream from the ROM (never committed): the replay reads it with --rom.
 set(NM_ROM "${CMAKE_SOURCE_DIR}/_roms/WWF No Mercy (USA) (Rev A).z64" CACHE FILEPATH "WWF No Mercy USA Rev 1 ROM")
 # One test per trace and mode; a missing trace skips its tests (record it with tools/trace/record.py
@@ -71,4 +140,9 @@ if(Python3_FOUND)
       set_tests_properties(${trace}_${mode} PROPERTIES SKIP_RETURN_CODE 77)
     endforeach()
   endforeach()
+  # The static checks: the state / AI-mode / animation setters of the port against the machine code, the IDA
+  # function bounds and the prototypes (tools/decomp/static_checks.py). Fails on a hard finding that is not in
+  # tools/decomp/static_checks_baseline.txt; skipped without the IDA build's image and export.
+  add_test(NAME static_checks COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/static_checks.py --gate)
+  set_tests_properties(static_checks PROPERTIES SKIP_RETURN_CODE 77)
 endif()

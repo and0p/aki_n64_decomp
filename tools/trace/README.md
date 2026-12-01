@@ -39,7 +39,7 @@ Notes:
 - A button press counts only on the first frame it goes down (`input_press_kind`), so a script's
   2-frame press right after a step change can be missed by the game; hold it for 3 or more.
 - The disassembler annotates only the `lui` half of a float constant, so read both halves (0x41ED999A
-  is 29.7f, not 29.625; 0x42903333 is 72.3f). `py tools/sym/sym.py --game nomercy code NAME` gives the
+  is 29.7f, not 29.625; 0x42903333 is 72.1f). `py tools/sym/sym.py --game nomercy code NAME` gives the
   pseudocode with the names and types applied, which is the faster read; the asm is for float order.
 - Record 0 is the state before the first scripted frame; record k is the state after k frames.
 - `nm_replay --step --keep-going` writes a frame that reaches unported code as recorded and goes on,

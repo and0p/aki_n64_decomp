@@ -1,0 +1,52 @@
+# Accepted hard findings of static_checks.py --gate (one per line). Regenerate with --write-baseline
+# after checking each new one; delete a line when its finding is fixed.
+a. :: nm_aerial.cpp 8013B0B4 state_72_rope_taunt: 48
+a. :: nm_aerial.cpp 8013B34C state_73_apron_move: 48
+a. :: nm_aerial.cpp 8013B704 state_77_apron_to_ring_move: 48
+a. :: nm_ai.cpp 80105F14 ai_apron_react: 21
+a. :: nm_ai.cpp 80105F14 ai_apron_react: 42
+a. :: nm_ai.cpp 80105F14 ai_apron_react: 46
+a. :: nm_ai.cpp 80105F14 ai_apron_react: 47
+a. :: nm_frame.cpp 80115000 match_init_wrestlers: 190
+a. :: nm_grapple.cpp 801254C4 state_82_carried: 95
+a. :: nm_grapple.cpp 801254C4 state_82_carried: 96
+a. :: nm_ladder.cpp 800EFB70 state_CA_cage_hang_hit: 198
+a. :: nm_run.cpp 800EDCF4 area_change: 190
+a. :: nm_run.cpp 80110410 run_inputs: 113
+a. :: nm_stand.cpp 800E5DA0 state_00_pre_bell: 27
+g. :: 800E74B8 sub_800E74B8 is inside state_1D_l_vs_runner (no TOML entry)
+g. :: 800E76D0 anim_frame_event_run is inside state_1E_run_hop_over
+g. :: 800E7B54 anim_frame_event_b is inside state_2F_bleeding
+g. :: 800E7BF8 anim_frame_event_c is inside state_2F_bleeding
+h. :: match_frame: v0 read after 1 of 1 calls (bulk.toml)
+h. :: reversal_check: v0 read after 3 of 3 calls (bulk.toml)
+h. :: vec_from_s16: v0 read after 12 of 26 calls (bulk.toml)
+i. :: 80012260 in model_animate: load32 at Vec3+0xC, past the struct's 0xC bytes
+i. :: 800EF3F0 in state_C4_cage_climb: load32 at WrestlerCtx+0x20 reads buttons + pressed as one value
+i. :: 8010F838 in state_04_run_rebound: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
+i. :: 80110510 in run_inputs: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
+i. :: 80110674 in run_inputs: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
+i. :: 80110738 in run_inputs: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 80110920 in whip_run_inputs: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
+i. :: 80110FB0 in run_step: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
+i. :: 8011164C in run_collide: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 8012111C in hit_candidates: load32 at Object+0x20 reads flags + _unk22[0] + _unk22[1] as one value
+i. :: 80122D8C in state_07_running_shoulder_block: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
+i. :: 80123384 in state_22_strike: load32 at Wrestler+0xEC reads frame_flags + press_kind + flags_ee + flags_ef as one value
+i. :: 8012CBF4 in keep_in_bounds: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 80130008 in anim_end_apply: load32 at Wrestler+0x2E8 reads anim_player[0] + anim_player[1] + anim_player[2] + anim_player[3] as one value
+i. :: 80130250 in dazed_turn_target: load32 at Wrestler+0x2E8 reads anim_player[0] + anim_player[1] + anim_player[2] + anim_player[3] as one value
+i. :: 80137A68 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slot as one value
+i. :: 80137AD8 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slot as one value
+i. :: 80137B20 in state_49_held: load32 at Wrestler+0x94 reads end_flags + partner_flags80 as one value
+i. :: 8013C394 in state_79_dive: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 8013E61C in input_cup_opponent: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 8013E8C4 in input_stir: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 8013EFEC in input_c_left_held: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 8014141C in object_fly: load32 at Object+0x20 reads flags + _unk22[0] + _unk22[1] as one value
+j. :: 80000F98 sched_audio_thread (nm_main_boot.cpp): AUDIO_SP (0x8005B3D8), not an address the original touches
+j. :: 80000F98 sched_audio_thread (nm_main_boot.cpp): AUDIO_SP (0x8005B3DC), not an address the original touches
+j. :: 80016D2C scene_draw (nm_main_hands_sfx.cpp): A_HAND_MESH_A (0x80076920), not an address the original touches
+j. :: 80016D2C scene_draw (nm_main_hands_sfx.cpp): A_HAND_MESH_B (0x80076A60), not an address the original touches
+j. :: 8001EB18 flare_sprites_build (nm_main_arena_fx.cpp): A_FLARE_DL (0x80050878), not an address the original touches
+j. :: 80124AE4 state_2D_knocked_down (nm_strike.cpp): 0x80159080u (0x80159080), not an address the original touches

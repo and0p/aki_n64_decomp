@@ -316,7 +316,7 @@ s32 dive_counter(Wrestler *d, Wrestler *w) {
             return 0;
         if (!timed_press_check(d, 0, 0, 2))
             return 0;
-        // sfx_play_slot(d->slot, 21): the counter sound
+        host_sfx_slot(d->slot, 21);  // the counter sound
         stats_count(d, w, 1);
         wrestler_set_state_now(d, state::DiveDodge);
         return 1;
@@ -325,7 +325,7 @@ s32 dive_counter(Wrestler *d, Wrestler *w) {
         return 0;
     if (d->flags_e9 & 1)
         return 0;
-    // sfx_play_slot(d->slot, 21): the counter sound
+    host_sfx_slot(d->slot, 21);  // the counter sound
     stats_count(d, w, 1);
     d->opponent = w->slot;
     w->pair_other = d->slot;
@@ -530,7 +530,7 @@ void state_75_apron_dive(WrestlerCtx *ctx) {
 
 
 // N64 0x8013BE70: state 0xCF, the dive off the top of the cage (generic move 61), flags8a 0x40 in the
-// air. Step 0 the leap (12843); step 1 at its last frame the drop (step_vec down 8, 12844, location
+// air. Step 0 the leap (12843, tagged as probably an elbow drop off the cage); step 1 at its last frame the drop (step_vec down 8, 12844, location
 // 0x01, a hit window open the whole fall); step 2 the fall (bounds 4.0, the landing test until a hit,
 // state_counter 0x01; 3 more a frame) to 161.5 (12845, hit window frames 1-2); step 3 the landing test,
 // the slide (4.0, flags8a 0x2000), bounds and the events after a hit; a miss at its end costs the
@@ -594,12 +594,13 @@ void state_CF_cage_top_attack(WrestlerCtx *ctx) {
 }
 
 // N64 0x8013A9D4: state 0x0A, up on the turnbuckle (input_climb_turnbuckle, run_step). Step 0 (weapon
-// dropped, state_counter 0x01): along the apron the short climb (12093-12096 by the way it goes and
-// flags8a 0x1000, aux_timer 4 / 5, step 2); from the ring the move's climb (12084 + k, k from record flag
+// dropped, state_counter 0x01): along the apron the climb onto the turnbuckle (12093, or 12094 to the left
+// when flags8a 0x04 is clear; the more agile 12095 / 12096 with flags8a 0x1000, cleared either way;
+// aux_timer 4 / 5, step 2); from the ring the move's climb (12084 + k, k from record flag
 // 0x08 and the build; a downed opponent gets the animation's length of escape time) with the slide
 // (pair_scripted_place), step 1. Steps 1-2: R sets state_counter 0x02 (get down), the stay-down input
 // 0x04 (taunt). Step 1 the slide. Step 2 at its end the facing by k (0x8014D1F8, or 0x8014D208 from 2),
-// the perch 12092 (flags80 0x01), step 3. Step 3 (act_flags 0x02, flags80 0x04, location 0x800,
+// the perch 12092 (squatting on the corner, ready to pounce; flags80 0x01), step 3. Step 3 (act_flags 0x02, flags80 0x04, location 0x800,
 // flags8a 0x100) waits for the dive: 0x04 within 150 frames taunts (move 233, step 6); A / B / C-down
 // held runs the 150 frames out; a tag or the illegal man's way back with C-up / L; it gets down (0x02,
 // by k 12090 / 12089 / 12098 / 12097, step 4) when told to, unable to act, on end_flags 0x01, or under
@@ -971,6 +972,150 @@ void state_79_dive(WrestlerCtx *ctx) {
         apply_damage(o, w);
         anim_end_apply(w);
         wrestler_settle_pose(w);
+        return;
+    default:
+        return;
+    }
+}
+
+// The tail of 0x73, 0x74 and 0x77: the aerial in flight, then the landing.
+static void apron_aerial_tail(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    Wrestler *o = ctx->rec_a;
+    if (!(w->flags_ea & 8))
+        g_frame_bits &= ~mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot);
+    aerial_height(w, 0);
+    aerial_step(w, o, 1);
+    if (w->anim_frames_left <= 0) {
+        anim_end_apply(w);
+        if (w->flags_ea & 8)
+            wrestler_set_state_now(w, 48);
+        else
+            special_move_land(w);
+    }
+}
+
+// N64 0x8013B704: A from the apron at an opponent in the ring: the current move as an aerial.
+void state_77_apron_to_ring_move(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    Wrestler *o = ctx->rec_a;
+    if (w->state_step == 0) {
+        w->flags_ea = 0;
+        wrestler_start_move(w, ctx->slot, w->move_num);
+        wrestler_set_anim(w, anim_style(w, 0), 3);
+        w->state_step++;
+        return;
+    }
+    if (w->state_step == 1) {
+        if (special_move_kind(w, o, 1)) {
+            if (w->flags_ea & 8)
+                stats_count(w, o, 0);
+            w->state_step++;
+        }
+    } else if (w->state_step != 2) {
+        return;
+    }
+    apron_aerial_tail(ctx);
+}
+
+// N64 0x8013B34C: 0x73 / 0x74: an aerial off the apron or top rope (0x73 move 269, 0x74 270); a downed target gets half its
+// lead-in as escape.
+void state_73_apron_move(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    Wrestler *o = ctx->rec_a;
+    switch (w->state_step) {
+    case 0:
+        w->flags_ea = 0;
+        wrestler_start_move(w, ctx->slot, w->state == state::ApronMove ? 269 : 270);
+        wrestler_set_anim(w, anim_style(w, 0), 3);
+        if (o->flags80 & 8)
+            o->escape += w->anim_player[8] >> 1;
+        pair_scripted_place(w, nullptr);
+        w->state_step++;
+        return;
+    case 1:
+        if (pair_slide_step(w, nullptr))
+            w->state_step++;
+        return;
+    case 2:
+        if (special_move_kind(w, o, 1)) {
+            if (w->flags_ea & 8)
+                stats_count(w, o, 0);
+            w->state_step++;
+        }
+        apron_aerial_tail(ctx);
+        return;
+    case 3:
+        apron_aerial_tail(ctx);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8013B0B4: up on the ropes: with attrs +0x38 0x1000 (12103) on to a springboard aerial (move 268, kind 5);
+// else anim_pick(ctx, 0, 0) while sliding into place, then 12104 (stepping up onto the ropes to taunt someone outside
+// the ring) with fixed bounds along the side.
+void state_72_rope_taunt(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    Wrestler *o = ctx->rec_a;
+    switch (w->state_step) {
+    case 0:
+        w->flags_ea = 0;
+        wrestler_set_anim(w, (mem_u32(w->attrs + 56) & 0x1000) ? 12103 : anim_pick(ctx, 0, 0), 2);
+        pair_scripted_place(w, nullptr);
+        w->state_step++;
+        [[fallthrough]];
+    case 1: {
+        if (!pair_slide_step(w, nullptr))
+            return;
+        if (mem_u32(w->attrs + 0x38) & 0x1000) {
+            w->state_step++;
+            return;
+        }
+        wrestler_set_anim(w, 12104, 2);
+        u32 z = w->zone_info;
+        Vec3 n = {mem_f32(z + 24), mem_f32(z + 28), mem_f32(z + 32)};
+        w->climb_target = dist_to_ring_point(&n);
+        if (w->climb_target & 0x300)
+            w->bounds_override = 0x80146C28;
+        if (w->climb_target & 0xC00)
+            w->bounds_override = 0x80146C30;
+        w->state_step = 5;
+        return;
+    }
+    case 2:
+        if (w->anim_frames_left > 0)
+            return;
+        wrestler_start_move(w, ctx->slot, 268);
+        wrestler_set_anim(w, anim_style(w, 0), 1);
+        w->state_step++;
+        return;
+    case 3:
+        if (special_move_kind(w, o, 0)) {
+            if (w->flags_ea & 8)
+                stats_count(w, o, 0);
+            w->state_step++;
+        }
+        [[fallthrough]];
+    case 4:
+        if (!(w->flags_ea & 8))
+            g_frame_bits &= ~mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot);
+        aerial_height(w, 0);
+        aerial_step(w, o, 1);
+        run_collide_check(w, 0x400);
+        if (w->anim_frames_left <= 0) {
+            anim_end_apply(w);
+            if (w->flags_ea & 8)
+                wrestler_set_state_now(w, 48);
+            else
+                special_move_land(w);
+        }
+        return;
+    case 5:
+        wrestler_move_step_b(w, w->climb_target, 4.0f);
+        keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
+        move_event(ctx, 0x4B);
         return;
     default:
         return;

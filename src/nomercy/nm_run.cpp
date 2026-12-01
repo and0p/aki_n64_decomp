@@ -148,9 +148,33 @@ s32 whip_run_inputs(Wrestler *w, Wrestler *opp, u16 pressed) {
         w->flags86 |= (pressed & 0x8000) ? 0x800 : 0x400;
     return 0;
 }
+// N64 0x80111918: along the side of w->dir, the running axis of point_120. mode 0: 1 when 130-180 out on the side's way.
+// Otherwise: past 180 either way, set back to 180 and 1.
 s32 run_corner_stop(Wrestler *w, s32 mode) {
-    (void)w; (void)mode;
-    NM_UNPORTED("run_corner_stop");
+    f32 v = 0.0f;
+    s32 near = 0;
+    switch (w->dir) {
+    case 0: v = w->point_120.z; near = 130.0 <= (f64)v && (f64)v < 180.0; break;
+    case 1: v = w->point_120.x; near = 130.0 <= (f64)v && (f64)v < 180.0; break;
+    case 2: v = w->point_120.z; near = (f64)v <= -130.0 && -180.0 < (f64)v; break;
+    case 3: v = w->point_120.x; near = (f64)v <= -130.0 && -180.0 < (f64)v; break;
+    default: break;
+    }
+    if (!mode)
+        return near;
+    f64 a = (f64)absf(v);
+    if (!(180.0 <= a))
+        return 0;
+    Vec3 d = {0.0f, 0.0f, 0.0f};
+    switch (w->dir) {
+    case 0: d.z = (f32)(180.0 - a); break;
+    case 1: d.x = (f32)(180.0 - a); break;
+    case 2: d.z = (f32)(a - 180.0); break;
+    case 3: d.x = (f32)(a - 180.0); break;
+    default: break;
+    }
+    wrestler_translate(w, &d);
+    return 1;
 }
 // N64 0x80120398: 1 when the wrestler may leave the ring: the legal man of a tag team (flags_e9
 // 0x03), one whose end flags have 0x01, or anyone unless match rule 0x400 (over the top).
@@ -227,9 +251,9 @@ s32 run_collide(Wrestler *w, s32 mode, u16 held) {
         return 0;
     }
     if (!(hit < 100)) {
-        // An object: a whipped runner (flags86 0x20) into a ladder hurts itself (generic move 92, the
-        // knockdown 53, or 45 one time in ten) and knocks it (object_set_motion 10, or 11 with 0x40). A
-        // run into one otherwise only rocks a ladder; either way the run goes on (0x03 step 3).
+        // An object: a whipped runner (flags86 0x20) into a ladder hurts itself (generic move 92, knocked
+        // back 0x35, or knocked down 0x2D one time in ten) and knocks it (object_set_motion 10, or 11
+        // with 0x40). A run into one otherwise only rocks a ladder; either way the run goes on (0x03 step 3).
         s32 j = w->contact - 100;
         u32 o = 0x8016AE10 + 180u * (u32)j;
         if (!(w->flags86 & 0x20)) {
@@ -288,7 +312,7 @@ s32 run_collide(Wrestler *w, s32 mode, u16 held) {
     if (w->flags86 & 0x20) {
         // A whipped runner: an opponent slumped in the corner is knocked (hit_flags 0x04); one flagged
         // frame_flags 0x10 gets 0x70, knocked over the ropes; one on a ladder is knocked off (0xB2) and the
-        // runner is hurt (generic move 92, the knockdown 0x35, or 0x2D one time in ten).
+        // runner is hurt (generic move 92, knocked back 0x35, or knocked down 0x2D one time in ten).
         if (o->state == state::SlumpedInCorner) {
             wrestler_set_state(w, state::HitByRunner);
             wrestler_set_state_free(o, state::KnockedDown);
@@ -450,8 +474,23 @@ s32 run_inputs(WrestlerCtx *ctx) {
                 move = 265;
             if ((traits38 & 0x400) && (ctx->buttons & 0x8000) && (w->flags86 & 2))
                 move = 266;
-            if (move)
-                NM_UNPORTED("run_inputs: a running dive at an opponent outside");
+            if (move) {
+                // In reach of the ropes ahead: within 180, 390 with the attrs' long reach, and at most 12 short of it.
+                Vec3 at;
+                w->run_target = (s16)side_point(&w->point_120, w->facing, &at);
+                f32 reach = 180.0f;
+                if (move != 267 && (traits38 & (move == 266 ? 8u : 4u)))
+                    reach = 390.0f;
+                f32 d = dist_to(&w->point_120, &at);
+                if (d <= reach) {
+                    if ((f64)(reach - d) <= 12.0) {
+                        w->move_num = (s16)move;
+                        wrestler_set_state_now(w, 113);
+                        return 1;
+                    }
+                }
+                return 0;
+            }
         }
     }
     if ((w->location & ctx->rec_a->location & 1) && (traits38 & 0x80000) && (w->flags86 & 0xA) == 2 &&
@@ -606,6 +645,7 @@ s32 run_start(WrestlerCtx *ctx, s32 *dir) {
 s32 run_step(WrestlerCtx *ctx, s32 mode) {
     Wrestler *w = ctx->self;
     wrestler_translate(w, &w->step_vec);
+    Vec3 start = w->pos;  // after the step: the original copies it once the translate is done
     if (match_can_interrupt())
         goto back_to_run;
     if (run_collide(w, mode, ctx->buttons))
@@ -620,7 +660,10 @@ s32 run_step(WrestlerCtx *ctx, s32 mode) {
                 if (!((f64)vec_normalize_two(&w->step_vec, &n) < -0.034899496))
                     goto corner;
                 if ((mem_u16(wall + 0x28) & 0x200) && (w->flags_e9 & 0x10))
-                    NM_UNPORTED("run_step: a whipped runner through a cage door (area_change)");
+                    if (area_change(w, nullptr)) {
+                        w->pos = start;
+                        return 1;
+                    }
                 u16 type = mem_u16(wall + 0x26);
                 u16 fl = mem_u16(wall + 0x28);
                 if (type & 0x30F8) {
@@ -727,8 +770,14 @@ corner:
                 wrestler_set_state_now(w, state::CornerTaunt);
                 return 1;
             }
-            if (ctx->buttons & 4)
-                NM_UNPORTED("run_step: C-down at the corner (climb_check)");
+            if (ctx->buttons & 4) {
+                s32 m = climb_check(w, ctx->rec_a);
+                if (m) {
+                    w->move_num = (s16)m;
+                    wrestler_set_state_now(w, state::TurnbucklePerch);
+                    return 1;
+                }
+            }
         }
     }
     {
@@ -762,7 +811,8 @@ back_to_run:
 // ---- states ----
 
 // N64 0x8010EFB0: state 0x03, the run. Steps: 0 start, 1 the start-up turn, 2 running, 3 the
-// turn after a new direction, 4 / 5 the L side-step, 6 the end.
+// turn after a new direction, 4 / 5 the L dodge to its left out of the run
+// (11850), 6 its finish: the spin completed, stepping behind the would-be attacker (11851).
 void state_03_run(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags80 |= 0x20;
@@ -774,6 +824,9 @@ void state_03_run(WrestlerCtx *ctx) {
         s32 ok = run_start(ctx, &dir);
         mem_w32(run_dir, (u32)dir);
         if (!ok) {
+            // The run did not start: on the apron (location 2), unless already walking along it
+            // holding the ropes (11794) or standing holding them (11745), back to standing on the
+            // apron holding the ropes (11745); then standing (0x01).
             if ((w->location & 2) && w->anim_id != 11794 && w->anim_id != 11745)
                 wrestler_set_anim(w, 11745, 2);
             wrestler_set_state(w, state::Standing);
@@ -867,11 +920,13 @@ void state_03_run(WrestlerCtx *ctx) {
         w->state_step++;
         [[fallthrough]];  // into the side-step
     case 5: {
-        // The L side-step: carried on by the run's step and the slide. Past the active window's start
+        // The L dodge to its left out of the run (11850): carried on by the run's step and the slide.
+        // Past the active window's start
         // a strike coming at it from the opponent (0x07, 0x08, 0x22 from step 2, 0x23-0x27) in its
         // hit window, within 120, from the front (facings 683+ apart) and to the side (the facing to
-        // the opponent -1535..-228 off) is dodged (the opponent's flags8e 0x40). At frame 11 without
-        // R the dash out of it (11851, step 6); at the end back to running (step 2).
+        // the opponent -1535..-228 off) is dodged (the opponent's flags8e 0x40). At frame 11 with L
+        // not held the finish of the dodge (11851: the spin completed, stepping behind the would-be
+        // attacker, step 6); at the end back to running (step 2).
         wrestler_translate(w, &w->step_vec);
         wrestler_slide(w, 4.0f);
         keep_in_bounds_self(w, 1.0f, 0, 34);
@@ -907,7 +962,9 @@ void state_03_run(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EC2B0: the rebound animations' slide off the ropes (per-frame tables), along w->dir.
+// N64 0x800EC2B0: the rebound animations' slide off the ropes (per-frame tables), along w->dir:
+// 11953 / 11955 (11955: the running rope rebound) on the table at 0x80145060, 11954 / 11956 on
+// 0x80145078.
 void rope_rebound_slide(Wrestler *w) {
     u32 table;
     switch (w->anim_id) {
@@ -927,8 +984,12 @@ void rope_rebound_slide(Wrestler *w) {
     wrestler_translate(w, &d);
 }
 
-// N64 0x8010F624: state 0x04, the rope rebound (steps: 0 into the ropes, 1 off them, 2 the
-// relaunch, 3 / 4 the grab of the ropes, 5-7 the rebound turned round off a corner bounce).
+// N64 0x8010F624: state 0x04, the rope rebound. Step 0 into the ropes 11953 (weapon: 11959 + 2 *
+// wrestler_move_anim), step 1 off them (anim + 1), step 2 the relaunch. With B / L / R (not A)
+// pressed in the first 3 frames of the first rebound and chance_roll(3): step 3 the running rope
+// rebound 11955, step 4 11956 ending in move_event 0x44 (generic move 12 on itself); A instead sets
+// flags86 0x200. Steps 5-7: the rebound turned round off a corner bounce, 11958 (weapon 11970-11974:
+// 11971 + wrestler_move_anim), then on the bounds hit anim - 1 (weapon - 4).
 void state_04_run_rebound(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->runner_slot = -1;
@@ -1005,8 +1066,40 @@ void state_04_run_rebound(WrestlerCtx *ctx) {
         rope_rebound_slide(w);
         move_event(ctx, 0x44);
         return;
+    case 5:
+        wrestler_set_anim(w, (w->flags_ef & 1) ? wrestler_move_anim(w, -1) + 11971 : 11958, 3);
+        vec_from_angle(mem_s32(0x8014D1D8 + 4u * (u32)(s32)w->dir), walk_speed(w, 8), &w->step_vec);
+        w->count_timer = 0;
+        w->state_step++;
+        w->turn_step = angle_diff(mem_s32(0x8014D1E8 + 4u * (u32)(s32)w->dir), w->facing) / 6;
+        [[fallthrough]];
+    case 6: {
+        w->count_timer = (u16)(w->count_timer + 1);
+        if ((s16)w->count_timer < 7)
+            w->facing = angle_add(w->facing, w->turn_step);
+        wrestler_translate(w, &w->step_vec);
+        u16 hit = keep_in_bounds_self(w, 1.0f, 0, 2);
+        if (hit && (mem_u16(0x8014D218 + 2u * (u32)(s32)w->dir) & hit)) {
+            wrestler_set_anim(w, w->anim_id + ((w->flags_ef & 1) ? -4 : -1), 3);
+            w->facing = mem_s32(0x8014D1E8 + 4u * (u32)(s32)w->dir);
+            w->state_step++;
+            w->rebound_count++;
+        }
+        return;
+    }
+    case 7:
+        run_collide_check(w, 0x800);
+        if (w->anim_frames_left > 0)
+            return;
+        w->dir ^= 2;
+        vec_from_angle(w->facing, walk_speed(w, 8), &w->step_vec);
+        w->flags_f0 &= ~2;
+        w->flags86 = (w->flags86 & 0xFF7C) | 3;
+        wrestler_set_state_now(w, state::Running);
+        w->state_step = 2;
+        return;
     default:
-        NM_UNPORTED("state_04: the rebound off a corner bounce (steps 5-7)");
+        return;
     }
 }
 
@@ -1091,7 +1184,12 @@ void settle_zone(Wrestler *w) {
 }
 
 // N64 0x800E7CA0: state 0x30: after an animation, step 0 plays the end pose's idle, step 1 picks
-// the next state from it.
+// the next state from it. Standing poses 0 / 1 / 13 / 49: weapon anim_pick, on the apron 11745
+// (holding the ropes), on the cage 12804 (idle on the cage), else 12519 (pose 1) / 12745; with
+// flags8e 0x40 step 1 plays 12564 (looks left and right) into 0x50 step 5. Pose 2: 12171 (idle
+// crouch). Pose 4 on the apron: 12558 (leaning on the ropes, hurt) into Dazed. Pose 9: 12092
+// (squatting on the turnbuckle) into 0x0A step 3. Poses 20-47: the 0x8014DA98 table into get-up /
+// crouch.
 void state_30_settle(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->location & 8) {
@@ -1105,7 +1203,7 @@ void state_30_settle(WrestlerCtx *ctx) {
         s32 anim;
         s8 sp = (s8)pose;
         switch ((u32)(s32)sp < 50 ? sp : -1) {
-        case 0: case 1: case 13:
+        case 0: case 1: case 13: case 49:
             if (w->flags_ef & 1) {
                 anim = anim_pick(ctx, 1, 0);
             } else if (w->location & 2) {
@@ -1161,7 +1259,7 @@ void state_30_settle(WrestlerCtx *ctx) {
         return;
     s8 sp = (s8)w->end_pose;
     switch ((u32)(s32)sp < 50 ? sp : -1) {
-    case 0: case 1: case 13:
+    case 0: case 1: case 13: case 49:
         if (w->flags8e & 0x40) {
             wrestler_set_anim(ctx->self, 12564, 3);
             wrestler_set_state_now(w, state::GrappleAttempt);
@@ -1204,12 +1302,15 @@ void state_30_settle(WrestlerCtx *ctx) {
     w->flags8a &= 0xFFEF;
 }
 
-// N64 0x8010FB2C: state 0x05, hit by a running wrestler (run_collide): kept in bounds every frame.
-// Step 0: on the apron facing its side's angle (0x8014D1E8) with animation 12907; with flags8a 0x02
-// 11861; 70% the stagger 11860 (11861 with attrs +0x34 0x400); else 50 / 50 a fall (hit_flags
-// 0x100000, strike_reaction_anim, step 2) or knocked back (hit_flags 0x190000, state 0x35). Step 1:
-// the 4.0 slide until the animation ends, then standing. Step 2: flags8a 0x2000, the slide and the
-// events (0x200).
+// N64 0x8010FB2C: state 0x05, the runner's own bump (run_collide puts the runner here on a head-on
+// with another runner (both), into a blocker, or when whipped into an opponent slumped in the corner
+// or with frame_flags 0x10): kept in bounds every frame. Step 0: on the apron facing its side's angle
+// (0x8014D1E8) with animation 12907; with flags8a 0x02 11861; 70% the stagger 11860 / 11861 (the run
+// collides, then an irritated stare ahead; the two look the same) (11861 with attrs +0x34 0x400);
+// else 50 / 50 a fall (hit_flags 0x100000, strike_reaction_anim: 12565 knocked hard onto the back,
+// below 100 health 12579 onto the butt in a daze; step 2) or knocked back (hit_flags 0x190000, state
+// 0x35). Step 1: the 4.0 slide until the animation ends, then standing. Step 2: flags8a 0x2000, the
+// slide and the events (0x200).
 void state_05_run_collide_hit(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
@@ -1252,18 +1353,19 @@ void state_05_run_collide_hit(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8011FDE8: states 0x9A / 0x9B, a run off the edge: out over the ropes or off a raised place
-// (0x9A), or up onto a table / raised place (0x9B). Step 0 with state_counter 0x01 (from the apron)
-// onto the apron (location 0x02): the slide into place, the ropes' bounds, 11855 / 11857. Otherwise a
+// N64 0x8011FDE8: states 0x9A / 0x9B, a run off the edge: out under the ropes or off a raised place
+// (0x9A), or up into the ring / onto a table / raised place (0x9B). Step 0 with state_counter 0x01,
+// onto the apron (location 0x02): 0x9A steps out between the ropes into the apron rope hold (11855),
+// 0x9B climbs up from the floor into it (11857); the slide into place, the ropes' bounds. Otherwise a
 // 3-frame turn (aux_timer) toward turn_step, and by the wall (+0x26 0x30E8 a raised place): 0x9A off
 // it (13019, state_counter 0x02, location 0x04; bounds 0x80147B7C from the steps); 0x9B onto the
 // announce table (id 166, 0x80), the stage parts (196-199, 0x200; 156-159, 0x100) or the steps (0x40,
-// dropping a ladder), 13018 with their bounds; at the ropes 0x9B 11853 (location 0x03, no 0x04)
-// and 0x9A 11852 (0x06, no 0x01) with the ring's bounds. Step 1: the slide or the turn (bounds 6.0
-// unless state_counter 0x02). Step 2: the slide along (4.0) and bounds 2.0 without set bounds (none
-// before frame 13 off a raised place), else bounds 2.0 / 6.0; in over the ropes (11853) from frame 17
-// the ring (0x01), out (11852) from frame 21 the floor (0x04); the events, and at their end with
-// flags8a 0x8000 the floor (pos.y 0).
+// dropping a ladder), 13018 with their bounds; at the ropes 0x9B slides up into the ring under the
+// ropes (11853, location 0x03, no 0x04) and 0x9A slides out under them (11852, 0x06, no 0x01) with
+// the ring's bounds. Step 1: the slide or the turn (bounds 6.0 unless state_counter 0x02). Step 2:
+// the slide along (4.0) and bounds 2.0 without set bounds (none before frame 13 off a raised place),
+// else bounds 2.0 / 6.0; in under the ropes (11853) from frame 17 the ring (0x01), out (11852) from
+// frame 21 the floor (0x04); the events, and at their end with flags8a 0x8000 the floor (pos.y 0).
 void state_9A_climb(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1448,7 +1550,7 @@ s32 climb_check(const Wrestler *w, const Wrestler *o) {
 
 // N64 0x8010EEE8: at corner `dir`: pos from 0x80146130 face down, 0x80146100 face up; with `set_facing` also
 // the corner's facing (0x8014D1F8, 0x8014D208), which it returns either way.
-static s32 corner_place(Wrestler *w, s32 dir, s32 set_facing) {
+s32 corner_place(Wrestler *w, s32 dir, s32 set_facing) {
     u32 p = ((w->flags8a & 1) ? 0x80146130 : 0x80146100) + 12u * (u32)dir;
     w->pos = {mem_f32(p), mem_f32(p + 4), mem_f32(p + 8)};
     s32 angle = mem_s32(((w->flags8a & 1) ? 0x8014D1F8 : 0x8014D208) + 4u * (u32)dir);
@@ -1457,16 +1559,18 @@ static s32 corner_place(Wrestler *w, s32 dir, s32 set_facing) {
     return angle;
 }
 
-// N64 0x801118D8: run_step, and when it ends run_corner_stop (state 0x78).
+// N64 0x801118D8: run_step, and when it did not change the state run_corner_stop (state 0x78). 1 only when
+// run_corner_stop stopped it: a state changed by run_step returns 0, so the caller does not start its move.
 static s32 corner_run_step(WrestlerCtx *ctx) {
-    s32 r = run_step(ctx, 1);
-    if (!r)
-        r = run_corner_stop(ctx->self, 1);
-    return r;
+    if (run_step(ctx, 1))
+        return 0;
+    return run_corner_stop(ctx->self, 1) != 0;
 }
 
-// N64 0x8011B5B0: a shove at a wall, by state_counter which: 0x03 over the ropes (11995 / 11997, the
-// side's bounds), 0x3FC into the steps, a table or the barrier (13036 or 13038, by the wall's bounds set). The other's
+// N64 0x8011B5B0: a shove at a wall, by state_counter which: 0x01 throws the other out over the ropes
+// by the back of the head (11995), 0x02 up into the ring (11997), both with the side's bounds; 0x3FC
+// at the steps, a table or the barrier (bounds by the place): 13038 when the other lands up on it
+// (0x14C), else 13036 (it stays on the floor). The other's
 // counter, flags78 and bounds follow; it is held hold_dist ahead, turned to face. 12 scale at places, else 4.
 void state_0D_shove(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1596,8 +1700,9 @@ void state_08_run_weapon_strike(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800E6424: a run into the corner: turning off the wall over 6 frames. A mash (A, B, L, R; one try, not
-// against a finisher mode) rolls chance_roll kind 3 to stay up (12004) rather than slump (12003, the time down).
+// N64 0x800E6424: a run into the corner (12005), turning off the wall over 6 frames. A mash (A, B, L, R; one try,
+// not against a finisher mode) rolls chance_roll kind 3 to stay up (12004) rather than be knocked back into it
+// (12003, the time down).
 void state_15_run_into_corner(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1630,7 +1735,7 @@ void state_15_run_into_corner(WrestlerCtx *ctx) {
                 w->state_step++;
             }
             wrestler_set_anim(w, a, 3);
-            host_sfx_slot(w->slot, zone_kind(w->zone_info));
+            host_sfx_slot(w->slot, zone_landing_sound(w->zone_info));
         }
         return;
     case 2:
@@ -1647,13 +1752,14 @@ void state_15_run_into_corner(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8010E9AC: knocked out by the run, 12625, events 0xA4D.
+// N64 0x8010E9AC: knocked out by the run (12625: smacked hard, falls flat on the back, out cold), events 0xA4D.
 void state_16_run_knockout_fall(WrestlerCtx *ctx) {
     wrestler_set_anim(ctx->self, 12625, 3);
     move_event(ctx, 0xA4D);
 }
 
-// N64 0x8010EC90: at corner `dir` turning to it (12055), events 0x46.
+// N64 0x8010EC90: placed at corner `dir`, a quick deliberate running turn to a stop (12055) toward the corner's diagonal
+// (0x8014D1F8: 512 / 1536 / -1536 / -512, 341 a frame); turned, the events 0x46.
 void state_19_run_stop_turn(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->state_step == 0) {
@@ -1666,9 +1772,10 @@ void state_19_run_stop_turn(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800E74B8 (0x1D): L at a runner (11975, or 11976 by the wrestler's attrs +52 0x100000, or 0x400000 with
-// a d-pad held): within the strike window it counts as ducking (state_counter 0x01), and a runner in 0x03 step 2 it
-// touches goes over (0x1E). After the window the slide; bounds; events.
+// N64 0x800E7498 (0x1D): L at a runner: 11975 drops flat to the mat, watching it pass over; 11976 (attrs +52 0x100000, or
+// 0x400000 with a d-pad held) leaps over it instead. Within the strike window it counts as dodging (state_counter 0x01),
+// and a runner in 0x03 step 2 it touches goes over (0x1E). After the window the slide; bounds; events.
+// (IDA's chunk at 0x800E74B8 is part of this handler: checked, matches.)
 void state_1D_l_vs_runner(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->state_counter &= 0xFFFE;
@@ -1679,7 +1786,7 @@ void state_1D_l_vs_runner(WrestlerCtx *ctx) {
         w->state_step++;
         return;
     }
-    if (w->state_step > 2)
+    if (w->state_step < 0 || w->state_step > 2)
         return;
     if (w->state_step == 1 && !(w->anim_frame < w->anim_player[AP_HIT_FROM]) && !(w->anim_player[AP_HOLD_FRAME] < w->anim_frame)) {
         w->state_counter |= 1;
@@ -1700,8 +1807,9 @@ void state_1D_l_vs_runner(WrestlerCtx *ctx) {
     move_event(ctx, 0);
 }
 
-// N64 0x800E7658: state 0x1E, the runner hopped over someone ducking (11978; generic move 31, the hit, flags86
-// 0x1A0), running on; at its end back to the run (0x03 step 2), the rebound count kept if it had a run going.
+// N64 0x800E7658: state 0x1E, the runner going over someone dodging it at L (0x1D) (11978: a small leap while running;
+// generic move 31, the hit, flags86 0x1A0), running on; at its end back to the run (0x03 step 2), the rebound count kept
+// if it had a run going. (IDA's chunk at 0x800E76D0 is part of this handler: checked, matches.)
 void state_1E_run_hop_over(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1764,7 +1872,7 @@ void state_71_running_target_move(WrestlerCtx *ctx) {
     case 2:
         if (w->anim_frame >= w->anim_player[AP_HIT_FROM])
             w->location = (u16)((w->location & 0xFFFA) | 4);
-        if (special_move_kind(w, ctx->rec_a, 1)) {
+        if (special_move_kind(w, ctx->rec_a, 1 /* asm: a2 left over from the dispatcher; only 265 / 266 (kind 12) reach here */)) {
             if (w->flags_ea & 8)
                 stats_count(w, ctx->rec_a, 0);
             w->state_step++;
@@ -1820,7 +1928,7 @@ void state_78_running_move(WrestlerCtx *ctx) {
         }
         return;
     case 1:
-        if (special_move_kind(w, o, 1)) {
+        if (special_move_kind(w, o, 1 /* asm: a2 left over; move 278 makes it kind 9 */)) {
             if (w->flags_ea & 8)
                 stats_count(w, o, 0);
             w->state_step++;
@@ -1845,8 +1953,9 @@ void state_78_running_move(WrestlerCtx *ctx) {
 }
 
 // N64 0x8011F590: rolling out of the ring or back: to the ring side `dir` (ring_zone_of). Step 0 12135 / 12137 (12136 /
-// 12138 face down) by the angle; step 1 at its end the roll 12139 / 12140 toward the next side, its step to the
-// 185 line and turn spread over its length. Step 2 the roll; step 3 the events (0x200).
+// 12138 with flags8a 0x01) by the angle; step 1 at its end the roll toward the next side: 12139 rolling to the right (side
+// dir + 1) or 12140 rolling to the left (dir - 1), its step to the 185 line and turn spread over its length. Step 2 the
+// roll, then its anim + 2 (12141 / 12142); step 3 the events (0x200).
 void state_99_roll(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1923,8 +2032,9 @@ void state_99_roll(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EAD70: leapfrogging a runner (11979; its time down gets the jump's length unless it reversed). Sliding 4,
-// or 8 over someone down from frame 14; the events.
+// N64 0x800EAD70: C-down leapfrog over a downed wrestler ahead (runner_slot, from input_leapfrog; 11979 leaps over it,
+// turning to face it on the way down); its time down gets the jump's length unless state_counter 0x02. Sliding 4, or
+// 8 from frame 14 when pushed into someone down; the events.
 void state_9E_leapfrog(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->state_step == 0) {
@@ -1948,8 +2058,9 @@ void state_9E_leapfrog(WrestlerCtx *ctx) {
     keep_in_bounds_self(w, 1.0f, 0, 2);
 }
 
-// N64 0x800EAEDC: side-stepping a runner (11980, flags80 0x20; its time down as 0x9E). At the end with C-down held the
-// run on (anim_pick 5, 0x03 step 2), else anim_pick 6, sliding 12, the events.
+// N64 0x800EAEDC: a runner (C-down held) jumping over a downed wrestler in its path (11980; runner_slot is the one down,
+// from run_target_downed; flags80 0x20; its time down as 0x9E). At the end with C-down held the run on (anim_pick 5, 0x03
+// step 2), else anim_pick 6, sliding 12, the events.
 void state_9F_run_dodge(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags80 |= 0x20;
@@ -2031,9 +2142,11 @@ void state_A1_running_grapple_defender(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8010E9E8: slumped in a corner after being run into it: turned to the corner's facing (a move 13 hit once the
-// fall anim ends), then held by the escape count (frame_flags 0x05) until recover_tick lets it stand; a finished
-// elimination falls instead. flags86 0x40 face-up takes the short slide (12060) with step 6.
+// N64 0x8010E9E8: slumped in a corner after being run into it (ids +1 when flags8a bit 0): turns to the corner's facing
+// in 12050, then 12052 and a move 13 hit once it ends; slumped in 12056, held by the escape count (frame_flags 0x05)
+// until recover_tick lets it stand in 12058 (mode 0); once eliminated (match_flags[1] 0x40, end_flags 4) it plays
+// 12058 at once in mode 2. flags86 0x40 with flags8a bit 0 clear instead plays 12060 (hit hard in the corner,
+// stumbling forward out of it) and slides out at 4.0 in step 6.
 void state_18_corner_slump(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     u16 up = w->flags8a & 1;
@@ -2100,6 +2213,85 @@ void state_18_corner_slump(WrestlerCtx *ctx) {
     default:
         return;
     }
+}
+
+// N64 0x800DA2F0: asks for an area change.
+static void match_request(s32 area) {
+    mem_w16(0x80151EF8, 1);
+    mem_w32(0x80151EF4, (u32)area);
+}
+
+// N64 0x800EDCF4: leaving for another area through zone id's door (not in ladder matches or rules 0x200000): the area
+// from table 0x80145140, both to the area state 190 (aux_timer 10000; a 0x1000 door entry sets match flag 0x04 and timer 4, 6 after a run), the wrestlers' order at 0x80159608: those
+// going first, then the rest by distance.
+s32 area_change(Wrestler *a, Wrestler *b) {
+    if ((g_match_type & 0x100000) || (g_match_rules & 0x200000))
+        return 0;
+    a->flags8c |= 0x8000;
+    mem_w32(0x8016B348, (u32)mem_s32(A_ARENA));
+    u32 e = 0x80145140;
+    while (mem_s16(e) != mem_s16(a->zone_info + 0x24)) {
+        e += 4;
+        if (mem_s16(e) == -1)
+            return 0;
+    }
+    s16 kind = mem_s16(e + 2);
+    s32 area;
+    if (kind < 0)
+        area = mem_s32(A_ARENA) + 10;
+    else if (kind & 0x4000)
+        area = mem_s32(A_ARENA) - 10;
+    else if (kind & 0x2000)
+        area = mem_s32(0x8016B340) + 10;
+    else
+        area = (u8)kind;
+    mem_w32(0x80159670, (u32)area);
+    match_request(area);
+    wrestler_set_state(a, 190);
+    u16 timer = 10000;
+    if (kind & 0x1000) {
+        g_match_flags[0] |= 4;
+        timer = a->prev_state == state::Running ? 6 : 4;
+    }
+    a->aux_timer = timer;
+    if (b) {
+        wrestler_set_state(b, 190);
+        b->aux_timer = a->aux_timer;
+    }
+    u32 order = 0x80159608;
+    for (s32 i = 3; i >= 0; i--)
+        mem_w32(order + 4u * (u32)i, 0xFFFFFFFF);
+    s32 first = 2;
+    if (a->prev_state == state::Running) {
+        mem_w32(order, (u32)(a->slot | 0x100));
+        first = 1;
+        a->state_counter |= 1;
+    } else {
+        mem_w32(order, (u32)(a->slot | 0x200));
+        mem_w32(order + 4, (u32)(b->slot | 0x400));
+    }
+    f32 dist[4];
+    s32 n = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (g_wrestlers[i].roster_id == -1 || i == (s32)(u8)mem_u32(order) || i == (s32)(u8)mem_u32(order + 4))
+            continue;
+        s32 k = first + n++;
+        mem_w32(order + 4u * (u32)k, (u32)i);
+        dist[k] = dist_to(&a->pos, &g_wrestlers[i].pos);
+    }
+    for (s32 i = first; i < first + n - 1; i++) {
+        for (s32 j = i + 1; j < first + n; j++) {
+            if (dist[j] < dist[i]) {
+                f32 t = dist[j];
+                dist[j] = dist[i];
+                dist[i] = t;
+                u32 u = mem_u32(order + 4u * (u32)j);
+                mem_w32(order + 4u * (u32)j, mem_u32(order + 4u * (u32)i));
+                mem_w32(order + 4u * (u32)i, u);
+            }
+        }
+    }
+    return 1;
 }
 
 }  // namespace nm

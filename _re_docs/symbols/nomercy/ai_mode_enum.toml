@@ -68,8 +68,8 @@
 62 = "GoOutsideToOpponent"
 63 = "WalkToEdgeAndDive"
 64 = "WalkToEdgeAndDiveAlternate"
-65 = "MeetRunner"
-66 = "MeetRunnerAlternate"
+65 = "RunToCornerAndClimb"
+66 = "RunToCornerAndClimbAlternate"
 67 = "RunAtCarriedOpponent"
 68 = "RunInDirection"
 69 = "HoldCaughtKick"
@@ -204,3 +204,6 @@
 139 = "Ladder match: object 6 is free; goes for it."
 141 = "Around a crowd-weapon grab on the floor; walks by quadrant."
 144 = "Elimination: after its own fall, goes for the wrestler still in."
+
+[recorded]
+modes = [0, 1, 2, 3, 6, 7, 9, 10, 15, 16, 17, 19, 21, 22, 23, 25, 26, 29, 30, 31, 32, 33, 34, 35, 39, 40, 41, 42, 43, 45, 47, 48, 49, 51, 53, 54, 55, 59, 61, 65, 77, 102, 107, 108, 109, 119, 133, 134, 135, 136, 138, 139, 143]

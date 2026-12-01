@@ -279,6 +279,6 @@ attacker's animation + 1 and settles by the end pose (`move_event` 0x200).
   and the tag double-team finisher starts on the partner's slot). `lockup_place_move` (the arena-zone
   place moves), the double-team
   checks (`grapple_double_team_check`, `grapple_attempt_double`, `grapple_attempt_slide`),
-  `object_spawn_for_move` and `move_follow_up` stop a replay at NM_UNPORTED until a trace reaches them.
+  `object_spawn_for_move` and `move_follow_up` are ported since.
 - `move_texture_stamp` (0x80142AE4) is the texture stamp for a move (blood / sweat on the model),
   not a move setter: the oracle keeps it a no-op. Renamed from wrestler_set_move_from 2026-11-03.

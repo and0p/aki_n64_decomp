@@ -328,7 +328,7 @@ void hit_flash(Wrestler *w, s32 op) {
 
 // N64 0x8011D7EC: a fresh run-in (flags_f1 0x02) is no longer fresh once it is hurt.
 void run_in_fresh_clear(Wrestler *w) {
-    if (!(w->flags_e9 & 2) || !(w->flags_f1 & 2) || w->health >= 249)
+    if (!(w->flags_e9 & 2) || !(w->flags_f1 & 2) || w->health_max >= 249)
         return;
     if ((g_match_type & 0x400000) && !(w->flags_e9 & 8))
         return;
@@ -653,6 +653,17 @@ void wrestler_joints_update() {
         w->point_120.y = (f32)((f64)(a->y + b->y) * 0.5);
         w->point_120.z = (f32)((f64)(a->z + b->z) * 0.5);
     }
+}
+
+// N64 0x8013F7F0: with `bits` 0x2000 and the meter in SPECIAL (flags_ee 0x04): SPECIAL ends (flags_ee 0x04 cleared)
+// and spirit goes back to 50. No caller or reference found.
+void finisher_mode_end(Wrestler *w, u32 bits) {
+    if (!(bits & 0x2000))
+        return;
+    if (!(w->flags_ee & 4))
+        return;
+    w->flags_ee &= 0xFB;
+    w->spirit = 50;
 }
 
 }  // namespace nm

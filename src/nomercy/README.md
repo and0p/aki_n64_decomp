@@ -39,6 +39,17 @@ the ropes, giving up, `fall_count_add`), `nm_tag.cpp` (tag rules, the tag 0x93 /
 the mode bookkeeping, every decider and helper, and the 26 modes a 4-CPU recording uses), `nm_rng.cpp`,
 `nm_math.cpp`, `nm_todo.cpp` (objects and the CPU, only as far as an empty arena needs).
 
+The main segment (0x80000400-0x80026BE0, 2026-11-20 static port, not yet run against a recording): `nm_main_boot`
+(boot, threads, DMA, heap, scheduler, render-node helpers), `nm_main_scene`, `nm_main_gfx_audio` (graphics thread, sound
+front end, archive and LZSS, Flash pages), `nm_main_save`, `nm_main_pads`, `nm_main_wrestler_data`, `nm_main_text`,
+`nm_main_text_objects`, `nm_main_attires`, `nm_main_textures`, `nm_main_mesh_tex`, `nm_main_cam_material`, `nm_main_texdl`,
+`nm_main_anim_setup`, `nm_main_models`, `nm_main_model_nodes`, `nm_main_hands_sfx`, `nm_main_music`, `nm_main_appearance`,
+`nm_main_model_tex`, `nm_main_arena`, `nm_main_scenery`, `nm_main_arena_fx`, `nm_main_backstage`, `nm_main_props`,
+`nm_main_ring`, `nm_main_ropes`, `nm_main_object_fx`, `nm_main_object_models`, `nm_main_objects_draw` (each `.cpp` / `.h`).
+The library code above it (libultra, the music library, bcopy / bzero) is declared once in `nm_libultra.h` and stops
+at NM_UNPORTED (`nm_libultra.cpp`); `nm_main_unported.h` holds the stops for other overlays' code. The replays do
+not reach these files yet.
+
 ## Status (2026-11-02)
 
 Milestone 1 reached: the 600-frame two-player walk / run trace (`tools/trace/scripts/nm_walk_run.json`:
@@ -62,7 +73,14 @@ post-match pose in the taunt state 0x1B, the end timer to 271, the results copy;
 CTest cases. 295 functions are tagged, 244 complete; the rest stop a replay at an `NM_UNPORTED`
 path (the other lock-up kinds, double teams, the apron and weapon inputs, the cage, objects, the tag /
 elimination / multi-fall results, the end replay). `py tools/decomp/port_status.py --protos` writes each tagged function's C
-prototype into the symbol's `proto` and marks a complete one `confirmed`.
+prototype into the symbol's `proto`, and `ported` / `validated` (it no longer touches `status`).
+
+After each porting batch run `py tools/decomp/static_checks.py --gate` (also the CTest case
+`static_checks`): every state, AI-mode and animation constant the port sets is compared with the machine
+code, and a new contradiction fails it. It also checks types.h against the machine code (`tools/decomp/field_check.py`): each load and store through a known struct pointer must match the width of the field at that offset, so run it after editing types.h, before regenerating `nm_types.h`.
+
+To check single functions against the original machine code, `py tools/decomp/fn_compare.py TRACE.akt ... --exe _build/native/nm_fncall.exe --rom "_roms/WWF No Mercy (USA) (Rev A).z64"` runs each ported function and the original (in a MIPS interpreter, `tools/decomp/mips_exec.py`) on the same RAM snapshots from existing traces and compares every trace field and the return value. It needs no new recording and reaches functions a replay never gets to; `--report` writes the per-function table and the first difference of each. A state handler or AI mode function runs only while its wrestler (the CPU) is in a state (mode) the dispatch table maps to it; `--enter NAME ...` also puts each wrestler into the handler's state the game's way (`wrestler_set_state`, or the entry a move sets up, such as `double_team_grapple_start` for 0x83 or the runner slot for 0x9E / 0x9F) and runs `wrestler_update` for 30 frames on both sides, comparing every frame: the way to check handlers no trace reaches. `--write-facts` refreshes the symbols' `gen_*` keys and `--dossier`
+the state graph (`_re_docs/individual_games/wwf_no_mercy/state_graph.md`).
 
 2026-11-03, a change of approach (understanding first): new systems are written as readable,
 annotated C from the code and checked against the emulator with recorded traces and `dump.py`, but

@@ -138,7 +138,7 @@ holds: in RAM the corner moves 108 / 113, A / B at an opponent slumped in the co
 record flags 0xE0240C: no rope break, no crawl, `tools/trace/scripts/nm_corner_lockup.json`.)
 
 Read from the code and decompiled 2026-11-03 (`src/nomercy/nm_hold.cpp`), checked against the emulator
-(`tools/trace/scripts/nm_ground_hold.json`, `nm_submission.json`; not replayed, since 0x46 / 0x47 are not ported).
+(`tools/trace/scripts/nm_ground_hold.json`, `nm_submission.json`; both replay since 0x46 / 0x47 were ported).
 
 - **How a hold starts.** A ground grapple (0x46 / 0x47; L or A near a lying opponent) plays one fixed
   move per position (`ground_grapple_start`: table 0x8014DC90 by head / legs, face up / down and sitting:
@@ -210,6 +210,4 @@ Read from the code and decompiled 2026-11-03 (`src/nomercy/nm_hold.cpp`), checke
   0x1B, steps 4-6; `nm_match_end.json`) and the results are copied out: a singles match replays end
   to end.
 - ~~Holds and submissions (0x72-0x75) and the other escape-time ops~~ (the hold states are 0x48 / 0x49;
-  0x72-0x75 are not holds): decompiled 2026-11-03 from the code with every escape_time op, checked against
-  the emulator but not replayed (`src/nomercy/nm_hold.cpp`). A replay needs 0x46 / 0x47 (the ground grapple:
-  `ground_grapple_defend`, `recover_tick_ground`, `ground_grapple_start`) first.
+  0x72-0x75 are not holds): decompiled 2026-11-03 from the code with every escape_time op, checked against the emulator (`src/nomercy/nm_hold.cpp`). Both recordings replay now; `nm_submission` differs on one record at frame 410 (`QUESTIONS.md`).

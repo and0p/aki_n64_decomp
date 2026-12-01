@@ -94,7 +94,7 @@ enum Id : s32 {
     RunningBreakUpPinOrHold = 0x2A,
     /// 0x2B, state_2B.
     StrikeAtOpponentSlumpedInCorner = 0x2B,
-    /// 0x2C, state_2C. At an opponent with frame_flags 0x08, set by HeldUpsideDown.
+    /// 0x2C, state_2C_strike_held_upside_down. At an opponent with frame_flags 0x08, set by HeldUpsideDown.
     StrikeAtOpponentHeldUpsideDown = 0x2C,
     /// 0x2D, state_2D_knocked_down.
     KnockedDown = 0x2D,
@@ -178,7 +178,7 @@ enum Id : s32 {
     MoveDefender = 0x56,
     /// 0x59, state_59_move_walk_attacker. Walking while carrying the opponent in a move with a follow-up.
     MoveFollowUpWalkAttacker = 0x59,
-    /// 0x5A, state_5A.
+    /// 0x5A, state_5A_move_follow_up_defender.
     MoveFollowUpDefender = 0x5A,
     /// 0x5B, state_5B_counter_runner. Catching a whipped runner.
     CatchWhippedRunnerAttacker = 0x5B,
@@ -266,7 +266,7 @@ enum Id : s32 {
     DoubleTeamPartner = 0x84,
     /// 0x85, state_85_double_team_victim.
     DoubleTeamVictim = 0x85,
-    /// 0x86, state_86_chain_received. A grapple from the floor at an opponent in the ring or up on something.
+    /// 0x86, state_86_floor_grapple_attacker. A grapple from the floor at an opponent in the ring or up on something.
     GrappleFromFloorAttacker = 0x86,
     /// 0x87, state_87_pulled_from_above.
     GrappleFromFloorDefender = 0x87,
@@ -330,8 +330,8 @@ enum Id : s32 {
     RunToSidePoint = 0xA5,
     /// 0xA6, state_A6_referee_count. The referee counting a pin or a count-out.
     RefereeCount = 0xA6,
-    /// 0xA7, state_A7_stay_down_getup. Ducking backwards out of an attacker's grab.
-    DuckBackBreakingGrab = 0xA7,
+    /// 0xA7, state_A7_referee_at_hold. The guest referee at a ground hold (setter in the C-left check). The animations were tagged as ducking back from a grab.
+    RefereeAtHold = 0xA7,
     /// 0xA8, state_A8_referee_countout.
     GuestRefereeCountOut = 0xA8,
     /// 0xA9, state_A9_referee_call.
@@ -378,7 +378,7 @@ enum Id : s32 {
     LadderReachForPrize = 0xBD,
     /// 0xBE, state_BE_walk_in.
     WalkInToStart = 0xBE,
-    /// 0xBF, state_BF. From a raised place at an opponent on the floor.
+    /// 0xBF, state_BF_strike_raised_at_floor. From a raised place at an opponent on the floor.
     StrikeFromRaisedPlaceAtFloor = 0xBF,
     /// 0xC0, state_75_apron_dive. A dive from the apron or a raised place onto the floor.
     ApronDiveGenericMove75 = 0xC0,
@@ -386,7 +386,7 @@ enum Id : s32 {
     HitCageWall = 0xC1,
     /// 0xC2, state_C2_cage_whip.
     CageWhipAttacker = 0xC2,
-    /// 0xC3, state_C3_cage_whip_b.
+    /// 0xC3, state_C3_cage_whip_defender.
     CageWhipDefender = 0xC3,
     /// 0xC4, state_C4_cage_climb. On top of the cage: the mash to get over, two rounds.
     CageTopClimbOver = 0xC4,
@@ -398,7 +398,7 @@ enum Id : s32 {
     CageFallOff = 0xC7,
     /// 0xC8, state_C8_cage_climb_start. Starting the climb from the ring (C-right, or A / B at a climber).
     CageClimbStart = 0xC8,
-    /// 0xC9, state_C9_strike_turnbuckle.
+    /// 0xC9, state_C9_strike_at_cage_wall.
     StrikeAtOpponentOnCageWall = 0xC9,
     /// 0xCA, state_CA_cage_hang_hit.
     CageHangHit = 0xCA,
@@ -416,7 +416,7 @@ enum Id : s32 {
     DragAttacker = 0xD0,
     /// 0xD1, state_D1_dragged.
     DragDefender = 0xD1,
-    /// 0xD2, state_D2_ram_strike. No setter uses it: centre of the ring, plays a pose by d-pad. Probably a leftover.
+    /// 0xD2, state_D2_test_pose. No setter uses it: centre of the ring, plays a pose by d-pad. Probably a leftover.
     UnusedTestPose = 0xD2,
 };
 

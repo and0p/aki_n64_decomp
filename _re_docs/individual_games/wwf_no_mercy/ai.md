@@ -263,7 +263,7 @@ First pass 2026-11-02 (mostly tag logic, which is where an apron wrestler usuall
      through `ai_mode_recent`, or `ai_try_corner_climb` at 50% (a top-rope try) in tag matches;
      some situations go to mode 2 (grapple) or 67;
    - near (within **160**, by trait +37 chances): table 0x8014543C (**20% strike (6), 20% engage (1),
-     60% grapple (2)**) or 0x80145450 (20% / 20% / 10% grapple, the rest a mode not yet read);
+     60% grapple (2)**) or 0x80145450 (20% / 20% / 10% grapple, 20% walk toward the opponent (41), 30% wait (32));
    - an attacking opponent → `ai_decide_wait_or_engage`.
 3. Otherwise 50% the 33 / 34 rotation, else mode 35; a wrestler in play → 33.
 
@@ -769,4 +769,6 @@ Each mode writes buttons; read from their code (most `guess`):
   backstage, the raised places, the three cage-wall deciders, specials, the finisher (first pass), the
   move-list choice, moves on a downed or lying opponent. Every decider has now been read; the in-ring top
   level, standing, close, cage-wall and lying ones were checked line by line on 2026-11-02.
-- How the `ai_list_pick_*` helpers choose within a list (filters, the preferred mark).
+- ~~How the `ai_list_pick_*` helpers choose within a list~~ Ported (`src/nomercy/nm_ai.cpp`).
+- All 145 modes are ported. 53 run in a recording (`[recorded]` in `ai_mode_enum.toml`); the rest are read from the code and asm (`QUESTIONS.md`, "unvalidated ports").
+- Mode 67 (`ai_mode_67_vs_carried`): the springboard / apron move bits pick it, so the name may be wrong. No recording.

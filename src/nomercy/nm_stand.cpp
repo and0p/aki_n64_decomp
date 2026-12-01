@@ -1,6 +1,5 @@
 // Standing (state 0x01) and the input checks it runs in priority order. Each check returns 1 when it
-// took over (changed the state); the paths that lead into systems not decompiled yet stop a
-// replay where they start.
+// took over (changed the state).
 #include "nm_funcs.h"
 
 namespace nm {
@@ -358,8 +357,9 @@ s32 apron_grapple_start(const Wrestler *w, const Wrestler *o) {
 }
 
 // N64 0x8013D630: A on the apron. Unless over-the-top rules (0x400): at an opponent on the floor or a
-// raised place (0x44) from the ropes' side (+0x26 0x02) the weapon drops and the dive over the ropes
-// (0x72); with trait 0x8000 from the apron's edge (0x04 with a way down) and the d-pad toward it the
+// raised place (0x44) from the ropes' side (+0x26 0x02) the weapon drops and the step up onto the ropes
+// (0x72: 12104 the taunt at the one outside, or with trait 0x1000 12103 on to the springboard aerial, move 268);
+// with trait 0x8000 from the apron's edge (0x04 with a way down) and the d-pad toward it the
 // jump down onto it (0x75); at one on the floor from a raised place's edge (0x10E0 with a way down,
 // the d-pad toward it, facing it within 80 degrees of the wall's normal) the dive from there (0xC0).
 // Then the springboard / apron grapple apron_grapple_start allows at an opponent in the ring, from
@@ -601,7 +601,7 @@ s32 input_weapon_grab(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x80143060: B at a wall with weapons (+0x28 0x40), the d-pad toward it: empty-handed the pickup
+// N64 0x80143060: C-left at a wall with weapons (+0x28 0x40), the d-pad toward it: empty-handed the pickup
 // 0x91; holding something 0x8E, or a carried ladder away from a 0x10 wall, stood up (0x8D).
 s32 input_weapon_grab_zone(WrestlerCtx *ctx) {
     if (!(ctx->pressed & 2))
@@ -615,7 +615,7 @@ s32 input_weapon_grab_zone(WrestlerCtx *ctx) {
     s32 st = state::WeaponPickup;
     if (w->flags_ef & 1) {
         st = state::ObjectPairedMove;
-        if (wrestler_move_anim(w, 145) == 3 && !(mem_u16(w->zone_info + 0x26) & 0x10))
+        if (wrestler_move_anim(w, (s32)(mem_u16(zone + 0x26) & ctx->buttons & 0xF00)) == 3 && !(mem_u16(w->zone_info + 0x26) & 0x10))  // v1 still holds the wall sides & d-pad
             st = state::LadderSetUp;
     }
     wrestler_set_state_now(w, st);
@@ -724,8 +724,11 @@ s32 input_r(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x8013F2B4: C-left from standing at a held opponent: a referee slot (flags_e9 0x04) in the
-// same place as an opponent in a ground hold within reach breaks it; nothing without C-left.
+// N64 0x8013F2B4: C-left from a referee slot (flags_e9 0x04) at an opponent in the same place with flags80
+// 0xC0 (not 0x600): it or its opponent within 200, in the ring unless rule 0x4000, both fighters (flags_e9 0x10).
+// The attacker is the opponent if in 0x44 / 0x48 / 0x4A, else its opponent. A ground hold (opponent in 0x48 /
+// 0x49) gets the hold call 0xA7 (rule 0x10 with the move's flag 0x80, or state_flags 0x200 on the attacker);
+// anything else the count 0xA6 (rule 0x20, or state_flags 0x100 on the attacker). Nothing without C-left.
 s32 input_c_left(WrestlerCtx *ctx) {
     if (!(ctx->buttons & 2))
         return 0;
@@ -746,9 +749,9 @@ s32 input_c_left(WrestlerCtx *ctx) {
     s32 st = 0;
     if (o->state == state::GroundHoldAttacker || o->state == state::GroundHoldDefender) {
         if ((g_match_rules & 0x10) && (mem_u32(a->move + 0x20) & 0x80))
-            st = state::DuckBackBreakingGrab;
+            st = state::RefereeAtHold;
         if (a->state_flags & 0x200)
-            st = state::DuckBackBreakingGrab;
+            st = state::RefereeAtHold;
     } else {
         if (g_match_rules & 0x20)
             st = state::RefereeCount;
@@ -816,7 +819,7 @@ s32 input_a(WrestlerCtx *ctx) {
 
 // N64 0x8013EB58: L held from standing: with a weapon 139; a wrestler with the trait bits
 // 0x700000 at a slumped opponent (flags80 0x20, flags86 0x20) in the ring, roughly facing it,
-// 29; at an opponent in the grapple attempt (50) in the same place within 85 the pair 151 / 152;
+// 29; at a dazed opponent (50 = 0x32) in the same place within 85 the pair 151 / 152;
 // a human at a downed opponent (flags80 0x08 without 0x01) in the same place in reach (100) the
 // cover 66 / 67; in the ring at a corner-slumped opponent (frame_flags 0x01, not 0x02) within 120
 // the pair 60 / 61, or one with frame_flags 0x08 the pair 64 / 65; else the L evade 107 (not for a
@@ -1214,8 +1217,8 @@ s32 dpad_side(u16 buttons) {
     return (buttons & 0x300) ? 3 : 0;
 }
 
-// N64 0x800EDA98: a taunt over an opponent that is down (0x31) or draped on the ropes (0x32) adds
-// the taunt's length (anim_player[4]) to the opponent's escape time, so it gives no free time.
+// N64 0x800EDA98: a taunt over an opponent that is down (0x31) or dazed (0x32; on the apron, hanging on
+// the ropes) adds the taunt's length (anim_player[4]) to the opponent's escape time, so it gives no free time.
 void taunt_hold_opponent(WrestlerCtx *ctx) {
     Wrestler *o = ctx->rec_a;
     if ((u32)(o->state - state::LyingDown) < 2)
@@ -1231,7 +1234,8 @@ s32 apron_line_snap(Wrestler *w) {
 }
 
 // N64 0x800EC238: after a taunt, an opponent in the same place that is down (flags80 0x08), not in
-// a move (0x01) and not sitting (0x10) is stirred with chance 300 into 0x31 step 4 (getting up).
+// a move (0x01) and not sitting (0x10) is sent with chance 300 into 0x31 step 4, the stay-down path
+// (anim_is_dazed_like, then 12162 / 12163 by side and move_event), not a get-up.
 void taunt_stir_check(Wrestler *w, Wrestler *o) {
     if (!(w->location & o->location & 0x3C5))
         return;
@@ -1243,7 +1247,8 @@ void taunt_stir_check(Wrestler *w, Wrestler *o) {
 }
 
 // N64 0x800E67F0: taunts, the apron wait and the post-match pose (renamed from state_1B_apron_wait,
-// the tag partners seen in it). Step 0: with call_flags 0x01 the d-pad taunt 12958 + dpad_side;
+// the tag partners seen in it). Step 0: with call_flags 0x01 12958 + dpad_side (none 12958, up 12959 slamming two people's heads
+// together, down 12960, left / right 12961);
 // else the stick angle is kept per slot (0x801590C0) and turned into a side; after the match
 // (match flag 0x40) weapon_release and step 4 (flag 0x20); with a weapon (flags_ef 0x01) the
 // generic move 105 and 12510 + wrestler_move_anim, step 1 with state_counter 0x24; in the ring
@@ -1260,11 +1265,11 @@ void taunt_stir_check(Wrestler *w, Wrestler *o) {
 // restored at 90% of the animation; at its end: without counter 0x04 the animation + 1 (speed 1)
 // and counter 0x0C; else flags8c 0x80, hit_move_copy / spirit_exchange on itself (not across the
 // ropes from the opponent, nor under call_flags 0x01), taunt_stir_check (not 0x10), and 0x01 with
-// 11745 (speed 2) from the apron line, else 0x01 at once. Steps 2 / 3: move 231 (speed 1) the
+// 11745 (on the apron holding the ropes, speed 2) from the apron line, else 0x01 at once. Steps 2 / 3: move 231 (speed 1) the
 // same way, ending in 0x30. Steps 4-6: the post-match pose (move 235), count_timer 30 sets
 // frame_bits 0x04 for the winner; at its end a 195 - length (or 15) countdown with anim_pick 7,
 // reaching 0 with frame_bits 0x100 starts the replay (frame_bits 0x01, flag 0x20 off), floored at
-// -30. Steps 7 / 8: the crouch 12168, then back to step 2.
+// -30. Steps 7 / 8: 12168 (getting into a crouch, flags80 0x01), then back to step 2 (move 231).
 void state_1B_taunt(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -1290,9 +1295,9 @@ void state_1B_taunt(WrestlerCtx *ctx) {
                     taunt_hold_opponent(ctx);
                 }
                 wrestler_set_generic_move(w, 105);
-                // The carry argument is whatever a1 held (105 from the call above): only read
-                // with a weapon that sets none of flags_ef 0x02-0x20.
-                wrestler_set_anim(w, wrestler_move_anim(w, 105) + 12510, 3);
+                // The carry is whatever v1 held: 0x800A6040, the move-table base wrestler_set_generic_move
+                // left. It is read only when the weapon sets none of flags_ef 0x02-0x20, and no weapon type does.
+                wrestler_set_anim(w, wrestler_move_anim(w, (s32)0x800A6040) + 12510, 3);
                 w->move_anim2 = 0;
                 w->aux_timer = 0;
                 w->state_step = 1;
@@ -1515,12 +1520,13 @@ void state_1B_taunt(WrestlerCtx *ctx) {
 
 // N64 0x8011E748: state 0x6E, getting down: off the apron, out of the ring, or off a raised place
 // (location 0x1000, "between", while it runs, except on the cage wall). Step 0 on the apron: with
-// state_counter 0x0C a jump to the floor (11827 / 11828 by the side, location 0x04, step 4), else the
-// climb back in (12128, step 3, dir the ring side). Elsewhere: one who may leave the ring keeps the
+// state_counter 0x0C lets go of the ropes and runs down the corner steps (11827, 11828 running to
+// the left for an even ring_zone; location 0x04, step 4), else the
+// controlled drop off the apron from the rope hold (12128, step 3, dir the ring side). Elsewhere: one who may leave the ring keeps the
 // weapon (state_counter 0x01), others drop it; the animation (in the cage match 12803 on the cage
 // wall, else the stand set's 1), and the slide into place (pair_scripted_place, then step 1). Step
 // 1 (flags80 0x01) when the slide is done: on the cage wall the bounds for its side (0x8014CFE4 /
-// 0x8014D064, step 3); from a raised place 13017 with its bounds (0x80147E28 / 0x80147E30 or
+// 0x8014D064, step 3); from a raised place the drop off it (13017) with its bounds (0x80147E28 / 0x80147E30 or
 // 0x8014BD0C, step 3); from the ring the ropes' bounds (0x801470E8 / 0x801470F0) and, holding a
 // weapon it keeps, 12474 + its family (step 3), else the way through the ropes by build and health
 // (12115, 12129, 12112 or 12109; step 2). Step 2 (bounds 8.0) when it ends: + 2 when it may go on
@@ -1653,20 +1659,21 @@ void state_6E_drop_down(WrestlerCtx *ctx) {
 // N64 0x8011EBC0: state 0x6F, climbing in or up. Step 0 from the apron: into the ring (location
 // 0x01) through the ropes by build (12124 for attrs +0x34 0x10000, 12127 for 0x80000, else 12122
 // below 128 health or without 0x78000, else 12123 / 12125 / 12126 by 0x8000 / 0x20000 / 0x40000),
-// the ropes' bounds, step 3. From the cage wall: over into the ring (12805, state_counter 0x40), the
+// the ropes' bounds, step 3. From the cage wall: climbs down and drops off it into the ring (12805, state_counter 0x40), the
 // side's bounds, step 3. Otherwise (the floor, up onto the apron or a raised place by state_counter)
 // a ladder in hand is dropped, and onto the apron (location 0x02) any weapon unless the illegal man
 // keeps it; the stand set's 1 and the slide into place (pair_scripted_place), step 1. Step 1 (flags80
 // 0x01) when there: onto the steps (0x01), the announce table (0x02), the raised places (0x10, 0x20)
-// with 13016 and their bounds (step 3; back to standing, location 0x04, when that place is gone);
-// onto a ringside table (0x0C) step 4; onto the apron the ropes' bounds and the climb (12470 + the
+// each climbing onto it (13016), and their bounds (step 3; back to standing, location 0x04, when that place is gone);
+// up the corner steps (0x0C) step 4; onto the apron the ropes' bounds and the climb (12470 + the
 // weapon's family for the illegal man with a weapon, location 0x01, step 3; else 12119 / 12132 by
 // attrs 0x80000, step 2). Step 2: the slide (4.0) and bounds; when it ends + 1, or with C-up held by
 // the illegal man in through the ropes (location 0x01; - 1 with attrs 0x10000, else + 2); step 3.
-// Step 3: the slide along the wall and bounds (8.0, 4.0 from the cage) while on the apron, the floor
+// Step 3: the slide along the wall and bounds (8.0, 4.0 from the cage) while in the ring, on the apron
 // or a raised place, and the events; when they end with flags8a 0x8000, location 0x04 and pos.y
-// 0. Step 4 (a table): 11824, then 11826 when the d-pad holds the
-// table's direction (0x80146790 by side) or 11825; step 5 the events.
+// 0. Step 4 (the corner steps): 11824 setting off, then the climb up the steps,
+// 11826 (up to the left) when the d-pad holds the side's direction (0x80146790: state_counter 0x04
+// {0x400, 0x500, 0x100}, else {0x800, 0xA00, 0x200}) or 11825; step 5 the events.
 void state_6F_climb_onto(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1840,7 +1847,7 @@ void state_6F_climb_onto(WrestlerCtx *ctx) {
 
 
 
-// N64 0x800E638C: on the apron, dodging back: anim 11876, then standing.
+// N64 0x800E638C: on the apron, dodging back while holding the ropes (11876), then standing.
 void state_09_apron_dodge(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
@@ -1850,6 +1857,54 @@ void state_09_apron_dodge(WrestlerCtx *ctx) {
         w->state_step++;
     } else if (w->state_step == 1 && w->anim_frames_left <= 0) {
         wrestler_set_state_now(w, state::Standing);
+    }
+}
+
+// N64 0x800E7380: a taunt on the corner: move 232, the slide into place, spirit and the opponent's reaction; at its end
+// the hit and spirit exchange, flags8c 0x80.
+void state_1C_corner_taunt(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    w->flags80 |= 1;
+    if (w->state_step == 0) {
+        w->flags8c &= ~0x80;
+        wrestler_start_move(w, w->slot, 232);
+        w->flags8a &= ~1;
+        wrestler_set_anim(w, anim_style(w, 0), 2);
+        pair_scripted_place(w, nullptr);
+        spirit_update(w, 5);
+        taunt_hold_opponent(ctx);
+        w->state_step++;
+    } else if (w->state_step != 1) {
+        return;
+    }
+    pair_slide_step(w, nullptr);
+    if (move_event(ctx, 0)) {
+        hit_move_copy(w, w);
+        spirit_exchange(w, ctx->rec_a, w);
+        w->flags8c |= 0x80;
+    }
+}
+
+// N64 0x800E5DA0: before the bell: the entrance's pose (on the apron holding the ropes, 11745, else anim_pick 7), then at flags 0x01 ready,
+// or to 0x1B for a corner start (flags_e9 0x04).
+void state_00_pre_bell(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    if (w->state_step == 0) {
+        wrestler_anim_invalidate(w);
+        wrestler_set_anim(w, (w->location & 2) ? 11745 : anim_pick(ctx, 7, 0), 0);
+        if (w->bonus_flags & 2)
+            blood_stamp_apply(w->slot);
+        w->state_step++;
+    } else if (w->state_step == 1 && (g_match_flags[0] & 1)) {
+        wrestler_bbox(w);
+        if (w->flags_e9 & 4) {
+            wrestler_set_anim(w, 12959, 2);
+            wrestler_set_state(w, 27);
+            w->state_counter = 4;
+            w->state_step = 1;
+        } else {
+            wrestler_set_state(w, state::Standing);
+        }
     }
 }
 

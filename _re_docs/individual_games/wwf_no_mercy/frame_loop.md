@@ -29,8 +29,7 @@ A switch on the phase word `0x801591FC` (0-4):
   start-table entries walk a wrestler in through `state_BE_walk_in`, 20 frames). Then a 30-frame
   wait (`0x801591E0`) and phase 1, where empty slots, slots with `flags_e9 0x02` and run-ins (state
   0xA3) are hidden.
-- **Play, every frame** (unless `0x80162A7C` bit 1, probably paused, which runs
-  `match_frame_extras` instead):
+- **Play, every frame** (unless `0x80162A7C` bit 1, the replay of a pause or a match's end, which runs `match_frame_extras` instead):
   1. `run_in_check`: interference rolls;
   2. `wrestlers_update_all(1)`: every wrestler's state handler (and the CPU, below);
   3. `referee_count_tick`: the pin count;

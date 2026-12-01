@@ -2,13 +2,14 @@
 
     py tools/decomp/port_status.py          # update _re_docs/symbols/nomercy/*.toml
     py tools/decomp/port_status.py --list   # print the table only
-    py tools/decomp/port_status.py --protos # also write each ported function's C prototype into `proto`,
-                                            # and mark a fully ported function `confirmed`
+    py tools/decomp/port_status.py --protos # also write each ported function's C prototype into `proto`
 
 Scans src/nomercy/*.cpp for the `// N64 0x800E5890` tag in front of each function and sets that
-function's `port` (the file). A function whose body still has an NM_UNPORTED path (a branch the
-traces have not needed yet) also gets `notes = "Port: partial ..."`; when the last such path is
-ported the note goes away on the next run. Notes not written by this tool are left alone.
+function's `port` (the file) and `ported`: "full", or "partial" while its body still has an
+NM_UNPORTED guard (for a value the game does not produce or a case where the original misbehaves).
+It also keeps `validated` in step: "none" for an entry whose notes start "Unvalidated" (no recording
+reaches it), else "recording" for a ported one. It never touches `status`, which is the confidence in
+the name and desc, not the port's state.
 """
 import argparse
 import glob
@@ -19,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SRC = os.path.join(REPO, "src", "nomercy")
 SYMS = os.path.join(REPO, "_re_docs", "symbols", "nomercy")
 TAG = re.compile(r"^// N64 (0x[0-9A-Fa-f]{8})", re.M)
-PARTIAL = "Port: partial (paths the traces have not reached yet stop a replay with NM_UNPORTED)."
+PARTIAL = 'notes = "Port: has an NM_UNPORTED guard'  # the old note this tool wrote; removed (now `ported`)
 
 
 def is_stub(body):
@@ -95,18 +96,15 @@ def update(ports, protos=False):
                     addr = int(m.group(1), 16)
             if addr in ports:
                 file, partial, proto = ports[addr]
-                new = [b for b in block if not b.startswith("port =") and not b.startswith('notes = "Port:')]
+                new = [b for b in block if not b.startswith(("port =", "ported =", "validated =", PARTIAL))]
                 if protos and proto:
-                    has = any(b.startswith("proto =") for b in new)
                     new = [b for b in new if not b.startswith("proto =")]
                     k = [i for i, b in enumerate(new) if b.startswith("name =")][0] + 1
                     new.insert(k, 'proto = "%s"' % proto)
-                    if not partial:
-                        new = [('status = "confirmed"' if b.startswith("status =") else b) for b in new]
-                    del has
-                new.append('port = "%s"' % file)
-                if partial and not any(b.startswith("notes =") for b in new):
-                    new.append('notes = "%s"' % PARTIAL)
+                unvalidated = any(b.startswith('notes = "Unvalidated') for b in new)
+                at = next((k for k, b in enumerate(new) if b.startswith("gen_")), len(new))  # before static_checks' keys
+                new[at:at] = ['port = "%s"' % file, 'ported = "%s"' % ("partial" if partial else "full"),
+                              'validated = "%s"' % ("none" if unvalidated else "recording")]
                 if new != block:
                     changed = True
                 block = new

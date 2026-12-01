@@ -22,6 +22,8 @@ LAYOUTS = {
     # No Mercy (Rev 1): data right after the overlays (the recomp's "assets" segment), offset table
     # after the data; the last offset lands exactly on the table
     "91cee3d096f4a76644d8b35b9aead6448909abd1": dict(game="nomercy", data_base=0x1BD150, table=0x16C31D8, count=19458),
+    # Virtual Pro Wrestling 2 (Japan): same arrangement as No Mercy (constants in the loader at ROM 0x48D8 / 0x4920)
+    "82dd25a044689eab57ab362fe10c0da6388c217a": dict(game="vpw2", data_base=0x152DF0, table=0x1310F40, count=13090),
 }
 DATA_BASE = 0x39490      # World Tour values, kept for older callers
 OFFSET_TABLE = 0x7C1A78

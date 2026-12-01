@@ -54,10 +54,10 @@
       <div style="margin-top:6px"><label>partner placed <input type="number" id="pdist" value="73.5" step="0.5" style="width:60px"> in front,</label>
         <label><input type="checkbox" id="pface" checked> facing back</label></div></div>
   </div>
-  <div><input id="filter" placeholder="filter: id, 3000-3100, pose:7, untagged, or text" style="width:100%"></div>
+  <div><input id="filter" placeholder="filter: id, 3000-3100, pose:7, untagged, direct, or text" style="width:100%"></div>
   <div id="list"></div>
   <div>
-    <input id="tag" placeholder="tag for this animation (Enter saves)">
+    <input id="tag" placeholder="tag (Enter saves and moves on, Up / Down move)">
     <div style="margin-top:6px;display:flex;gap:6px">
       <button id="export">Export tags</button>
       <button id="import">Import tags</button>
@@ -334,7 +334,10 @@ function renderList() {
   const html = [];
   D.anims.forEach((e, i) => {
     const id = e[0], t = tags[id] || "", lab = (D.labels[id] || []).join("\n");
-    if (f && !(rng ? id >= +rng[1] && id <= +rng[2] : pz ? headers[i].pose == +pz[1] : f === "untagged" ? !t
+    // keywords: "untagged", "direct" (started with a constant in the game's code), or both ("direct untagged")
+    const kw = f.split(/\s+/), isKw = f && kw.every(k => k === "untagged" || k === "direct");
+    const kwOk = () => kw.every(k => k === "untagged" ? !t : (D.labels[id] || []).some(l => l.startsWith("direct:")));
+    if (f && !(rng ? id >= +rng[1] && id <= +rng[2] : pz ? headers[i].pose == +pz[1] : isKw ? kwOk()
         : String(id).includes(f) || t.toLowerCase().includes(f) || lab.toLowerCase().includes(f))) return;
     const short = t ? `<span class="tag">${esc(t)}</span>` : `<span class="lab">${esc((D.labels[id] || [""])[0])}</span>`;
     html.push(`<div class="row${i === cur ? " on" : ""}" data-i="${i}"><span class="id">${id}</span><span>${headers[i].frames}f</span><span>p${headers[i].pose}</span>${short}</div>`);
@@ -403,17 +406,29 @@ function show() {
   $("events").innerHTML = ev.length ? ev.map(e => `<span class="${e.f === cf ? "evon" : ""}">f${e.f} ${esc(e.text)}</span>`).join("&nbsp;&nbsp; ") : "no frame events";
   $("info").textContent = `anim ${anim.id}  frame ${Math.min(frame, anim.frames - 1) + 1}/${anim.frames}  keys ${anim.keys.length}  pose class ${anim.pose}  yaw ${anim.yaw ? (anim.yaw * 360 / 4096).toFixed(0) + "°" : "0"}${extra}  meta ${anim.meta}`;
 }
+// the previous / next animation in the list as filtered (dir -1 / +1); false at either end
+const listed = () => [...$("list").querySelectorAll(".row")].map(r => +r.dataset.i);
+function step(dir) {
+  const rows = listed(), k = rows.indexOf(cur);
+  // cur may have left the list (a tag took it out of the filter): go to its neighbour by position
+  const next = k >= 0 ? rows[k + dir] : dir > 0 ? rows.find(i => i > cur) : [...rows].reverse().find(i => i < cur);
+  if (next === undefined) return false;
+  select(next); return true;
+}
+// In the tag box: Enter saves the tag and moves on to the next listed animation (the cursor stays in
+// the box, so tagging is type, Enter, type, Enter); Up / Down move without saving.
 $("tag").onkeydown = e => {
-  if (e.key !== "Enter" || !anim) return;
+  if (!anim) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (step(e.key === "ArrowDown" ? 1 : -1)) $("tag").focus();
+    return;
+  }
+  if (e.key !== "Enter") return;
   const v = $("tag").value.trim(); if (v) tags[anim.id] = v; else delete tags[anim.id];
   saveTags(); renderList();
-  // if the tag took this animation out of the filter (e.g. "untagged"), move on to the
-  // next one still listed, keeping the cursor in the tag box
-  const rows = [...$("list").querySelectorAll(".row")].map(r => +r.dataset.i);
-  if (!rows.includes(cur)) {
-    const next = rows.find(i => i > cur) ?? rows[rows.length - 1];
-    if (next !== undefined) { select(next); $("tag").focus(); }
-  }
+  if (!step(1) && !listed().includes(cur)) step(-1);  // the last one tagged out of the list: the one before
+  $("tag").focus();
 };
 $("export").onclick = () => {
   const a = document.createElement("a");
@@ -440,9 +455,7 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") $("prev").click();
   if (e.key === "ArrowRight") $("next").click();
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    const rows = [...$("list").querySelectorAll(".row")].map(r => +r.dataset.i);
-    const k = rows.indexOf(cur) + (e.key === "ArrowDown" ? 1 : -1);
-    if (k >= 0 && k < rows.length) select(rows[k]);
+    step(e.key === "ArrowDown" ? 1 : -1);
     e.preventDefault();
   }
 });

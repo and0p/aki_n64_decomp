@@ -60,8 +60,12 @@ void ref_count_reset(s32 kind, s32 count) {
     mem_w16(0x80154632, (u16)count);
     if ((s16)count <= 0)
         mem_w16(0x80154634, 0xFFFF);
-    else
+    else if (mem_s16(0x80154632) != mem_s16(0x80154634)) {
+        // hud_message_refresh (0x800DDA6C): only when the shown count changed.
+        mem_w16(0x80154634, mem_u16(0x80154632));
         host_hud("hud_message_refresh", 0, 0);
+        mem_w16(0x80154630, 0);
+    }
 }
 
 // N64 0x80117EB0: a counted fall (rule 0x80000: ironman): one more (99 at most) in the falls tally
@@ -138,7 +142,7 @@ void state_48_hold(WrestlerCtx *ctx) {
     case 0: {
         w->flags80 |= 0x140;
         s32 slot = (s8)w->move_slot;
-        wrestler_start_move(w, slot, mem_u8(A_FOLLOW_VARIANTS + 548u * (u32)slot + (u32)(u16)w->move_num) + 292);
+        wrestler_start_move(w, slot, mem_u8(A_FOLLOW_VARIANTS + 548u * (u32)slot + (u32)(s32)w->move_num) + 292);
         wrestler_set_anim(w, anim_style(w, 0), 1);
         if (move_flags(w) & MF_HOLD_FLAGS80)
             w->flags80 |= 0x400;

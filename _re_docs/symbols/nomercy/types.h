@@ -65,7 +65,8 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s32  apron_hold;          /* +0x4C: frames the d-pad has pushed along the apron (input_apron_dpad: at 9 the corner walk 0x02 starts; cleared otherwise) (code 2026-11-02) */
     s32  dive_hit;            /* +0x50: what a dive landed on: a slot, 100 + an object, or -1 (state_79_dive) */
     s32  idle_count;          /* +0x54: frames idle_timer has counted while idle_flags 0x01 is set; past the per-difficulty limit (0x8014DCA4[0x800BD929]) it sets idle_flags 0x02; cleared when 0x01 is not set (code 2026-11-02) */
-    u8   _unk058[8];
+    s32  tko_count;           /* +0x58: staggers so far (state 0x2E); chance_roll kind 6 falls with it */
+    s32  referee_anim;        /* +0x5C: the guest referee's base animation at a hold (state 0xA7) */
     s32  ring_zone;           /* ring_zone_of(&pos), set by wrestler_update every frame */
     s32  joint_zone;          /* +0x64: ring_zone_of(point_120), set by wrestler_update every frame (code 2026-11-02) */
     s32  _unk068;             /* set to -1 by wrestler_update every frame */
@@ -161,7 +162,9 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s32  turn_step;           /* +0x298: a per-frame turn (or a direction) a state keeps: the run start (run_dir), the walk-in, the slide into a lock-up ((lockup_facing - facing) / slide_frames); state_97 too */
     u8   _unk29c[4];
     struct Vec3 dive_target;  /* +0x2A0: where a dive / aerial move aims (dive_aim: point_120 + the reach along the aim), read by aerial_step's flight (code 2026-11-03) */
-    u8   _unk2ac[0xC];
+    s32  saved_tilt_x;        /* +0x2AC: with saved_facing, saved_tilt_z: the double-team victim's pose at its start (0x85) */
+    s32  saved_facing;        /* +0x2B0: its facing; on the attackers, where double_team_place turns them */
+    s32  saved_tilt_z;        /* +0x2B4 */
     f32  opp_distance;        /* +0x2B8: ? distance to the opponent; the strike state picks close / far moves and corner or table strikes with it */
     f32  approach_t;          /* +0x2BC: where along the approach curve the walker is (0..1; ground_approach_plan) */
     f32  approach_dt;         /* +0x2C0: the approach curve's step per frame (1 / (distance * speed factor / 6)) */

@@ -225,8 +225,8 @@ a time-limit draw).
 
 Tag rules are g_match_type 0x2000 without g_match_rules 0x40 ("No Tag"). The legal man has flags_e9 0x10;
 flags_e9 0x20 picks the team, whose corner is the (+x, +z) one (corner 0 of 0x8014D1A8) for 0x20 and the
-(-x, -z) one (corner 2) for the other. Not seen in RAM yet: in 1,500 frames of the 4-CPU tag save nobody
-tagged (`tag_state` counted up for the two legal men, as `tag_rules_check` says).
+(-x, -z) one (corner 2) for the other. CPU tags run in the longer 4-CPU chunks (k0004, k0009-k0011), which replay identical; the first 1,500 frames
+had none (`tag_state` counted up for the two legal men, as `tag_rules_check` says).
 
 - **Where a tag can be made from** (`apron_side_ok`): perched on the own corner in the ring (0x0A with dir 0 /
   2 by team), or on the apron in the own team's quarter (|x| and |z| past 20 on the team's side). **Reach**
@@ -256,7 +256,7 @@ tagged (`tag_state` counted up for the two legal men, as `tag_rules_check` says)
   apron, or is in 0x95's first two steps: then the legal man tags it with the d-pad toward its side; **0x10**
   when perched in the air on the corner (0x0A with act_flags 0x0A) or in 0x95's later steps: then the d-pad
   must point at the corner.
-- Still open: `pair_scripted_place` (the placement for 0x94 and many paired states) is not decompiled.
+- `pair_scripted_place` (the placement for 0x94 and many paired states) is in `src/nomercy/nm_tag.cpp`.
 - **Tables:** three breakable tables (location 0x40 / 0x100 / 0x200, `g_tables_intact`); a finisher landing
   on one breaks it (`finisher_effects`).
 
@@ -305,7 +305,7 @@ by the score, and the 0x200000 type (probably a "decision" setting) goes to heal
   the health gap 0x80159208 x 100 / 255, the fall count 0x800A8784), match_events, match_tick's
   phases 3 (the event slot 0x801591E8, the end timer) and 4 (a button from frame 91 or frame 271 ends
   it, then match flag 0x80 and the results copy to 0x80097FB8). The tag / elimination / multi-fall
-  branches and match_result are not ported.
+  branches and match_result are ported since, and recordings run them.
 - `match_result`'s words (code 2026-11-02): 0x80159218 is the per-slot **falls won** count (`fall_count_add`:
   a TKO, a count-out under rule 0x80000, a submission, `match_end`); 0x8009FDF8 is the first of three 4 x 4
   u16 tables kept by `stats_count(w, other, table)`: table 0 counts **attacks landed** by w on other and in
