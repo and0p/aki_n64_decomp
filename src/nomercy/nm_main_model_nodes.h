@@ -9,7 +9,7 @@ namespace nm {
 void limb_shadows_init(u32 nodes, u32 parts);                          // 0x80015388
 void limb_shadows_free(u32 nodes, u32 parts);                          // 0x800154E0
 void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b);        // 0x80015540
-void wrestler_models_draw();                                           // 0x80015B68 (a loading step, not drawing)
+void wrestler_models_load_tick();                                           // 0x80015B68 (a loading step, not drawing)
 void main_80015D2C(s32 a0);                                            // 0x80015D2C
 void node_part_clear(u32 node);                                        // 0x80015D54
 void model_nodes_build(u32 rec, s16 slot);                             // 0x80015D8C

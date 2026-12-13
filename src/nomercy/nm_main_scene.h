@@ -15,8 +15,8 @@ void tint_set_current(u32 idx, const u8 *rgba);                 // 0x80001A78
 void light_set(u32 nodes, u32 dir, s32 a2, s32 a3);             // 0x80001AA4
 void node_tree_light(u32 node);                                 // 0x80001B10
 s32 view_x_less(u32 a, u32 b);                                  // 0x8000214C: 1 when a projects left of b
-void shadows_update();                                          // 0x800022D8
-void scene_nodes_select(s32 a0);                                // 0x80002400
+void scene_depth_update();                                          // 0x800022D8
+void scene_nodes_sort(s32 a0);                                // 0x80002400
 s32 draw_rec_in_view(u32 rec);                                  // 0x800024F8: callers test the low 16 bits
 void draw_group_collect(s32 buf, u32 cls, s32 kind);            // 0x800025B0
 void draw_groups_build(s32 buf);                                // 0x80002730

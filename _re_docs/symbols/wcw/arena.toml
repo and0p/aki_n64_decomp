@@ -5,40 +5,47 @@
 addr = 0x80091100
 name = "arena_build"
 proto = "void arena_build(s16 wrestler_count, s16 arena)"
-desc = "Builds the ring (meshes 995-999), the per-side corner posts and pads (1011-1014), barrier (985) and floor (1000) rotated for the 4 sides, with the textures of arena 0-3; with exactly 2 wrestlers also floor piece 991. Then arena_crowd_build."
-status = "confirmed"
+desc = "Builds the arena's scene nodes: the ring list, an extra floor piece when exactly 2 wrestlers are in the match, per side three ring pieces, a 2-part list node and a barrier, then the crowd (arena_crowd_build)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800917B0
 name = "arena_crowd_build"
-desc = "Builds the crowd / entrance scenery of the arena twice with two palette sets (0x800E6384 / 0x800E6394, probably crowd animation frames) and places 5 instances; a 3-piece list instead of 11-17 pieces when more than 2 wrestlers are in the match."
+desc = "Builds the crowd: two display lists of the same parts with two palette sets (the two animation frames), a 3-part set when not exactly 2 wrestlers, and a crowd root with 4 child nodes turned 90 degrees apart."
 status = "likely"
+proto = "void arena_crowd_build()"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80008774
 name = "scenery_object"
 proto = "void *scenery_object(void *parts, u16 *meshes, u16 *palettes, s16 count)"
-desc = "Loads count mesh parts with their palette (palette file p, texture p + 1) and returns one display list drawing them all (G_VTX + part DLs)."
+desc = "Loads count mesh parts with their palette (palette file p, texture p + 1) and returns one display list drawing them all (G_VTX + part DLs). [Paired with Revenge scenery_object (0x80007020) by the earlier World Tour -> Revenge match (same name at a9345e7 (arena.toml)), guess]"
 status = "confirmed"
 
 [[func]]
 addr = 0x80010B18
 name = "ropes_build"
-desc = "For each ring side: resets its rope deflections (ring_rope_push 11), places a rope node 230 units from the centre rotated to that side and builds the rope (rope_build_side)."
+desc = "For each ring side: resets its rope deflections (ring_rope_push 11), places a rope node 230 units from the centre rotated to that side and builds the rope (rope_build_side). [Paired with Revenge ropes_build (0x80010D2C) by the earlier World Tour -> Revenge match (World Tour named ropes_build (from_wcw.toml, now)), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8000FD88
 name = "rope_build_side"
 proto = "void rope_build_side(s16 side)"
-desc = "Allocates a side's 84 rope vertices and 6 bone nodes spaced 74 units apart along the side (from -187), then generates the vertices (sub_8000F8A4)."
+desc = "Allocates a side's 84 rope vertices and 6 bone nodes spaced 74 units apart along the side (from -187), then generates the vertices (sub_8000F8A4). [Paired with Revenge rope_build_side (0x8000FAF8) by constants (score 0.69), and the earlier World Tour -> Revenge match, guess]"
 status = "likely"
 
 [[data]]
 addr = 0x800EB814
 name = "g_arena"
 type = "s16"
-desc = "Arena index: 0 WCW, 1 nWo, 2 Dead or Alive, 3 Independent Union (from the apron banners). Picks the ring texture sets and the crowd / entrance meshes."
+desc = "Arena index 0 WCW, 1 nWo, 2 Dead or Alive, 3 Independent Union, set by arena_build (4 or more becomes 0); picks the ring, side, barrier and crowd texture / mesh tables."
 status = "likely"
 
 [[func]]
@@ -51,19 +58,19 @@ status = "confirmed"
 addr = 0x8000F8A4
 name = "rope_shape"
 proto = "void rope_shape(void *vtx, s16 side)"
-desc = "Sets each rope vertex's y and z: rope height (140/175/210) plus the cross-section offset (+-3) plus the rope's deflection weighted by a tent that is 1 at the push position and 0 at +-224."
+desc = "Sets each rope vertex's y and z: rope height (140/175/210) plus the cross-section offset (+-3) plus the rope's deflection weighted by a tent that is 1 at the push position and 0 at +-224. [Paired with Revenge rope_shape (0x8000F710) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
 status = "confirmed"
 
 [[func]]
 addr = 0x8000FBF0
 name = "rope_dl"
-desc = "Builds the per-segment rope display list: 4 triangles per rope linking two stations (two crossed ribbons)."
+desc = "Builds the per-segment rope display list: 4 triangles per rope linking two stations (two crossed ribbons). [Paired with Revenge rope_dl (0x8000F964) by constants, through paired neighbours, guess]"
 status = "confirmed"
 
 [[func]]
 addr = 0x80010C6C
 name = "ropes_tick"
-desc = "Per frame: steps every rope's deflection toward its target; at the end of a swing flips the target to -60% (-70% outward for kind 7) over 6 frames (13 for kind 7) until it is below 0.1."
+desc = "Per frame: steps every rope's deflection toward its target; at the end of a swing flips the target to -60% (-70% outward for kind 7) over 6 frames (13 for kind 7) until it is below 0.1. [Paired with Revenge ropes_tick (0x80010E6C) by the earlier World Tour -> Revenge match (World Tour named ropes_tick (from_wcw.toml, now)), likely]"
 status = "likely"
 
 [[data]]

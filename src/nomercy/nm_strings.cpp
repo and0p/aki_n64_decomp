@@ -97,7 +97,7 @@ s32 music_select(s32 name, s32 bank) {
         if ((u16)t < 80)
             track = (s16)t;
     }
-    mem_w16(0x80159070, (u16)track);
+    mem_w16(A_MUSIC_SELECTED, (u16)track);
     return track > 0;
 }
 

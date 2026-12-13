@@ -1,0 +1,804 @@
+# World Tour functions named after their Revenge match (tools/sym/match_games.py, match_consts.py,
+# match_calls.py, --src revenge --dst wcw; merged by merge_carry.py). The first method that found a pair is
+# named in desc. Everything after "Revenge:" in a desc is the source game's description: its addresses,
+# offsets and state / mode numbers are Revenge's. `guess` entries are unchecked; when one is checked,
+# move it to its subsystem file.
+# `was` is the name the function had before (from another game; `was_file`), and the text after
+# "Before:" its description then.
+
+[[func]]
+addr = 0x80000400
+name = "entry_point"
+desc = "As Revenge entry_point (0x80000400), matched by call graph (score 1.04). Revenge: As No Mercy entry_point (0x80000400), matched by identical machine code. No Mercy: Hand-written boot stub: clears the BSS 0x80056670 (0x672F0 bytes, two words per step), sets sp = 0x8009FDE0 and jumps to boot_main (0x80000460) with a0 as IPL3 left it. (Subsystem: boot.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800005C0
+name = "sched_add_client"
+desc = "As Revenge sched_add_client (0x80000580), matched by constants, through paired neighbours. Revenge: As No Mercy sched_add_client (0x80000590), matched by identical machine code. No Mercy: sched_client_add on the scheduler 0x80057188. (Subsystem: scheduler.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800005F0
+name = "sched_remove_client"
+desc = "As Revenge sched_remove_client (0x800005AC), matched by call graph (score 1.16). Revenge: As No Mercy sched_remove_client (0x800005BC), matched by identical machine code. No Mercy: sched_client_remove on the scheduler 0x80057188. (Subsystem: scheduler.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000618
+name = "sched_gfx_task_send"
+desc = "As Revenge sched_gfx_task_send (0x800005D0), matched by call graph (score 1.28). Revenge: As No Mercy sched_gfx_task_send (0x800005E0), matched by identical machine code. No Mercy: Blocking send of a graphics task record to the graphics task queue 0x8005D448 (sched_gfx_thread). (Subsystem: scheduler.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000644
+name = "nullsub_1"
+desc = "As Revenge nullsub_1 (0x00000000), matched by call graph (score 1.13). Revenge: "
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000650
+name = "rom_dma"
+desc = "As Revenge rom_dma (0x8000061C), matched by constants, through paired neighbours. Revenge: As No Mercy rom_dma (0x8000062C), matched by call graph (score 2.11). No Mercy: Cartridge -> RAM DMA: a one-message queue in its own stack frame, osInvalDCache over dst, then pieces of at most *0x80057184 bytes through OSIoMesg 0x800570F8, retrying osEPiStartDma (fresh osCartRomInit handle each try) until accepted and waiting for each completion. (Subsystem: dma.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800007C8
+name = "overlay_entry"
+desc = "As Revenge overlay_entry (0x8000082C), matched by call graph (score 0.94). Revenge: As No Mercy overlay_entry (0x800007AC), matched by identical machine code. No Mercy: Calls the entry of whatever overlay is loaded at 0x800D9960 (match_main for ovl_e), passing a0-a3 through unchanged. (Subsystem: overlay.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800009FC
+name = "text_buf_get"
+desc = "As Revenge text_buf_get (0x80000A40), matched by call graph (score 1.98). Revenge: As No Mercy text_buf_get (0x80008184), matched by call graph (score 0.99). No Mercy: Gets or claims the pool string buffer for keys (a, b); 0 if either key is 0 or the pool is full. A new claim stores the keys, zeroes the 80 string bytes and sets byte 0 to 0xFF. (Subsystem: text.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000BDC
+name = "sched_client_add"
+desc = "As Revenge sched_client_add (0x80000D28), matched by constants, through paired neighbours. Revenge: As No Mercy sched_client_add (0x80000D38), matched by call graph (score 1.35). No Mercy: osScAddClient: links (next, mq) at the head of sc+608 with interrupts masked; sends the pre-NMI message at once if pre-NMI has already happened. (Subsystem: scheduler.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000C2C
+name = "sched_client_remove"
+desc = "As Revenge sched_client_remove (0x80000D80), matched by call graph (score 2.09). Revenge: As No Mercy sched_client_remove (0x80000DB0), matched by identical machine code. No Mercy: osScRemoveClient: unlinks a client from sc+608 with interrupts masked. (Subsystem: scheduler.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000CBC
+name = "sched_vi_thread"
+desc = "As Revenge sched_vi_thread (0x80000E0C), matched by call graph (score 1.09). Revenge: As No Mercy sched_vi_thread (0x80000E3C), matched by constants (score 1.00). No Mercy: Scheduler VI thread: on retrace counts frames and broadcasts sc to clients (unless pre-NMI blanking has started); after pre-NMI counts down 0x8005D8D6 retraces, then sets bit 2, Y scale 1.0 and blacks the screen, calling 0x8003C3A0 each retrace; on pre-NMI sets 0x8005D8D4 = 1 and broadcasts the pre-NMI message. (Subsystem: scheduler.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800014B0
+name = "gfx_thread_init"
+desc = "As Revenge gfx_thread_init (0x80001260), matched by constants (score 0.79). Revenge: As No Mercy gfx_thread_init (0x80001340), matched by call graph (score 1.28). No Mercy: Starts the graphics thread once (match_setup) (full read 2026-11-02): a 160-byte message buffer, the message queues, thread sub_80003138 at priority 3, the VI mode copied from one of three tables by the TV type (0x80000300: 1 / 2 / else) with the sizes 480 / 768 / 960, osViSetSpecialFeatures, two 12120-byte task buffers (0x8005D8E0) and the 165600-byte frame buffer 0x80060B90; then clears the scene node counts (0x800619B0-B4)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800016F8
+name = "camera_viewproj_set"
+desc = "As Revenge camera_viewproj_set (0x800014AC), matched by call graph (score 0.97). Revenge: As No Mercy camera_viewproj_set (0x80001580), matched by identical machine code. No Mercy: 0x80062BA8 = mtx_mul(view, proj) (view applied first); cam unused. nm_main_12 calls it as func_80001580(cam, proj, view). (Subsystem: camera.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001724
+name = "camera_persp_norm_set"
+desc = "As Revenge camera_persp_norm_set (0x800014D0), matched by call graph (score 1.13). Revenge: As No Mercy camera_persp_norm_set (0x800015A4), matched by call graph (score 1.20). No Mercy: Stores a halfword at cam+4 (perspNorm per nm_main_12's caller). (Subsystem: camera.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800018E8
+name = "draw_rec_alloc"
+desc = "As Revenge draw_rec_alloc (0x80001694), matched by constants (score 1.00). Revenge: As No Mercy draw_rec_alloc (0x8000176C), matched by constants (score 0.86). No Mercy: Bump-allocates a 184-byte display record from the pool *0x80060B90 (s16 index 0x800619B0, no bound check), clearing +0 / +4 / +8 / +36 / +40 / +44h / +46h / +48 / +52. (Subsystem: render nodes.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001948
+name = "draw_rec_centre"
+desc = "As Revenge draw_rec_centre (0x800016F4), matched by constants, through paired neighbours. Revenge: As No Mercy draw_rec_centre (0x800017D0), matched by constants (score 1.00). No Mercy: Sets a draw record's centre (+12/+16/+20) to the mean of its node's vertices (node +12, count = s8 node +27, 16-byte vertices with s16 x/y/z). No vertex pointer: nothing written; count 0: zeros. The count is converted as unsigned (1.0 / count in double). (Subsystem: scene draw.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001C94
+name = "node_recs_centre"
+desc = "As Revenge node_recs_centre (0x80001888), matched by constants, through paired neighbours. Revenge: As No Mercy node_recs_centre (0x800018A4), matched by identical machine code. No Mercy: draw_rec_centre for every draw record in a node's chain (node +20, then record +8). Called by node_attach_display. (Subsystem: scene draw.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001CD4
+name = "light_set"
+desc = "As Revenge light_set (0x800018C4), matched by call graph (score 1.15). Revenge: As No Mercy light_set (0x80001AA4), matched by identical machine code. No Mercy: Sets the light direction / values (0x80062B50) and applies them."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001D2C
+name = "node_tree_light"
+desc = "As Revenge node_tree_light (0x80001930), matched by call graph (score 1.83). Revenge: As No Mercy node_tree_light (0x80001B10), matched by identical machine code. No Mercy: Recursive per-vertex lighting of a node tree: for each node with a draw record and node +26 set, L = normalize(light position - first record's world centre); per vertex of each record, N = normalize(world(s8 normal) - world origin); vertex alpha (+15) = ambient + scale*max(L.N, 0), clamped to 255. Recurses into children of every node. (Subsystem: scene light.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800027A4
+name = "draw_groups_build"
+desc = "As Revenge draw_groups_build (0x80002324), matched by call graph (score 2.04). Revenge: As No Mercy draw_groups_build (0x80002730), matched by call graph (score 0.94). No Mercy: Graphics-thread pass that builds the draw groups for task buffer buf. Each record's class is its node's kind byte; bit 0x80 means taken, with its Mtx made now; kind-1 records map through 0x80043618. It then collects (class, kind) in order (0,0) (0,1) (6,0) (3,0) (4,1) (4,0) (5,1) (5,0). (Subsystem: scene draw.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80002904
+name = "draw_group_emit"
+desc = "As Revenge draw_group_emit (0x80002454), matched by call graph (score 1.08). Revenge: As No Mercy draw_group_emit (0x800028B4), matched by constants (score 0.71). No Mercy: Emits groups from start while they share the first group's kind (one microcode per task); returns the first group it did not emit. Per record: gSPForceMatrix of its Mtx and G_VTX loads in batches of 32. Then per record with a display list: prim/env colour from its tint (unless node +25), then G_DL. (Subsystem: scene draw.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80002B98
+name = "dl_frame_begin"
+desc = "As Revenge dl_frame_begin (0x80002664), matched by call graph (score 1.19). Revenge: As No Mercy dl_frame_begin (0x80002BB4), matched by constants (score 0.79). No Mercy: Starts a task display list in the current task buffer: segments 0/1, perspnorm from frame +4, a call to segment 1 +0x10. With clear set (first task of a frame), it clears the 480-wide 16-bit colour image (frame +0) with 80 three-line fill rects. Then sets texture, geometry and other modes and returns the cursor. (Subsystem: display list.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80003388
+name = "vec3_set"
+desc = "As Revenge vec3_set (0x800056F4), matched by call graph (score 1.13). Revenge: As No Mercy vec3_set (0x8000E6C0), matched by identical machine code. No Mercy: Sets three values."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800033A0
+name = "gfx_sync"
+desc = "As Revenge gfx_sync (0x80002BC0), matched by call graph (score 1.66). Revenge: As No Mercy gfx_sync (0x80003050), matched by call graph (score 1.68). No Mercy: Hands a frame record to the graphics thread (0x80060B3C) and waits until the thread has taken it."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800033E8
+name = "gfx_sync_reset"
+desc = "As Revenge gfx_sync_reset (0x80002C74), matched by call graph (score 1.40). Revenge: As No Mercy gfx_sync_reset (0x800030F4), matched by call graph (score 1.67). No Mercy: gfx_sync with no frame: clears 0x80060B3C and does the start / done handshake, waiting until the graphics thread is idle."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80003430
+name = "gfx_sync_end"
+desc = "As Revenge gfx_sync_end (0x80002C58), matched by call graph (score 1.14). Revenge: As No Mercy gfx_sync_end (0x800030D8), matched by call graph (score 1.14). No Mercy: gfx_sync_reset wrapper."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80003450
+name = "gfx_thread_main"
+desc = "As Revenge gfx_thread_main (0x80002CC4), matched by call graph (score 1.09). Revenge: As No Mercy gfx_thread_main (0x80003138), matched by call graph (score 0.97). No Mercy: The graphics thread body (never returns). For each gfx_sync it gives the frame record alternating framebuffers 0x8038F800 / 0x803C7C00, runs func_80002730(fb) and releases the caller. It then waits for 2 retraces from the scheduler queue 0x80060AA8, writes back the D-cache and submits the frame's parts with at most two in flight. Scheduler pre-NMI (type 4) sets 0x80043612 = 1 and calls osViSetYScale(1), osViBlack(1) and audio_stop_all. (Subsystem: graphics.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80003E60
+name = "music_option_volume"
+desc = "As Revenge music_option_volume (0x80003464), matched by call graph (score 1.12). Revenge: As No Mercy music_option_volume (0x800181F4), matched by call graph (score 1.04). No Mercy: Returns the music volume for the music-volume option: MUSIC_OPT_VOLS[MUSIC_OPT] (96, 128, 144, 0). Used when a track's volume entry is -1 and by the pause menu to restore the music volume."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80004C10
+name = "file_table_init"
+desc = "As Revenge file_table_init (0x800034A0), matched by call graph (score 1.07). Revenge: As No Mercy file_table_init (0x80003AB0), matched by call graph (score 1.01). No Mercy: Loads the archive offset table (ROM 0x016C31D8, 0x1300C bytes) to the heap (0x80062C10) and builds the 19458-entry unpacked-size table at 0x80062C14. A packed file (offset bit 0 set) reads its size from its first ROM word; a raw file uses the next offset minus its own (offsets relative to ROM 0x1BD150). (Subsystem: files.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800052B0
+name = "pads_init"
+desc = "As Revenge pads_init (0x80003D20), matched by call graph (score 1.21). Revenge: As No Mercy pads_init (0x800056C0), matched by identical machine code. No Mercy: Controller start-up: points each g_pads entry at its OSContStatus (0x80063388 + 4i), osContInit with a stack SI queue, osContSetCh(4), creates the SI queue 0x80063368, probes and stops each Rumble Pak, clears per-channel rumble state, starts the first controller read. Returns osContInit's result. (Subsystem: controller.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80005884
+name = "pads_lock"
+desc = "As Revenge pads_lock (0x8000424C), matched by call graph (score 1.15). Revenge: As No Mercy pads_lock (0x80005BE4), matched by identical machine code. No Mercy: Takes the SI message queue 0x80063368 for other use: waits for the pending controller read, sets 0x8006353A = 1 (pads_read then does nothing) and returns the queue address. (Subsystem: controller.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800058E8
+name = "rumble_probe"
+desc = "As Revenge rumble_probe (0x800042BC), matched by call graph (score 2.03). Revenge: As No Mercy rumble_probe (0x80005C54), matched by identical machine code. No Mercy: Re-detects a Rumble Pak on port ch: clears its bit in 0x8006353B, and if the port is read, its OSContStatus type has mask 0x4 (CONT_JOYPORT) and osMotorInit (likely func_800399D4) returns 0, sets it again (sending rumble_stop when newly found). pads_read probes one port per frame. (Subsystem: rumble.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800059E4
+name = "rumble_start"
+desc = "As Revenge rumble_start (0x8000439C), matched by call graph (score 1.18). Revenge: As No Mercy rumble_start (0x80005D34), matched by identical machine code. No Mercy: Requests rumble on port ch: sets 0x8006353C[ch] to 1 if it was 0. pads_read starts the motor and counts 0x80063544[ch] up. (Subsystem: rumble.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80005A18
+name = "rumble_stop"
+desc = "As Revenge rumble_stop (0x800043CC), matched by call graph (score 1.10). Revenge: As No Mercy rumble_stop (0x80005D64), matched by identical machine code. No Mercy: Ends a rumble request on port ch: if 0x8006353C[ch] is 1, clears it and sets the state 0x80063544[ch] to -1 so pads_read sends stop commands. (Subsystem: rumble.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80005EA4
+name = "node_setup_part"
+desc = "As Revenge node_setup_part (0x80004BA8), matched by call graph (score 1.61). Revenge: As No Mercy node_setup_part (0x8000C58C), matched by call graph (score 1.70). No Mercy: Sets up a render node with a mesh part (mesh_part_load), its texture slot and display list, and links it (+0 / +4 / +8)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800065C8
+name = "sprite_flip_x"
+desc = "As Revenge sprite_flip_x (0x80004FC0), matched by call graph (score 1.87). Revenge: As No Mercy sprite_flip_x (0x8000D230), matched by call graph (score 1.10). No Mercy: Calls func_80010170 on the sprite's texture (+32), which mirrors a CI texture left to right row by row. (Subsystem: sprites.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800065E8
+name = "disp_rec_set_verts"
+desc = "As Revenge disp_rec_set_verts (0x80004FDC), matched by constants (score 1.00). Revenge: As No Mercy disp_rec_set_verts (0x8000D24C), matched by identical machine code. No Mercy: Sets a 184-byte display record's vertex load: +0 = 1, +44 count, +46 first index, +48 = verts + first * 16 (0 when count is 0). (Subsystem: render tree.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80006788
+name = "node_buffers_free"
+desc = "As Revenge node_buffers_free (0x8000520C), matched by call graph (score 2.34). Revenge: As No Mercy node_buffers_free (0x8000D3F8), matched by call graph (score 1.51). No Mercy: When rec is loaded (+0, cleared): frees node +16, detaches the node's display (node_attach_display(node, 0)), then frees rec +16 (zeroing +16..+28) or each of +20/+24/+28 unless rec +48 marks them shared, then +32 and +36. (Subsystem: models.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80006954
+name = "material_dl_build"
+desc = "As Revenge material_dl_build (0x80005704), matched by call graph (score 1.62). Revenge: As No Mercy material_dl_build (0x8000E784), matched by constants (score 0.79). No Mercy: Writes a textured material's display list at mat+24: either G_TEXTURE + render mode 0x0F0A7008 + a combiner chosen by mat+6 and the tinted flag (1-cycle or 2-cycle), or (state_from_caller != 0: the caller set those itself) only a G_CULLDL; then TLUT RGBA16, palette load (+36), CI texture block load from the header at +32 (byte 2 == 1: 8-bit, else 4-bit; bytes 4-7 cms/cmt/log2 w/log2 h; w/h stored at +8/+10), tile size, and G_DL branch to +28 or G_ENDDL. Returns the address of the last command. (Subsystem: display list.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80006F6C
+name = "material_dl_build_prim"
+desc = "As Revenge material_dl_build_prim (0x80005CE0), matched by constants (score 0.80). Revenge: As No Mercy material_dl_build_prim (0x8000EE30), matched by call graph (score 1.87). No Mercy: A CI 4-bit material's display list with prim colour (8,8,8,alpha): optional G_CULLDL, render mode 0x00504240, combiner FCFFB3FF:FF65FEFF, 1-cycle, TLUT, 4-bit texture load, tile size, branch/end. Returns no value. (Subsystem: display list.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80007304
+name = "material_dl_build_untextured"
+desc = "As Revenge material_dl_build_untextured (0x800060A4), matched by call graph (score 1.43). Revenge: As No Mercy material_dl_build_untextured (0x8000F278), matched by call graph (score 1.61). No Mercy: An untextured material's display list: optional G_CULLDL, render mode 0x0F0A4000, combiner FC45FE8B (1-cycle) or FC45FEA3 (2-cycle when tinted), branch to +28 or G_ENDDL. (Subsystem: display list.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800073D0
+name = "dl_textured_rect"
+desc = "As Revenge dl_textured_rect (0x80006178), matched by constants (score 0.72). Revenge: As No Mercy dl_textured_rect (0x8000F3B0), matched by identical machine code. No Mercy: Writes a textured rectangle into a display list as a run of texture-tile loads and rectangles (G_LOADTILE / G_SETTILESIZE / G_TEXRECT words), tiling the source in a12 x a12 steps across the destination, clipped to 480 x 240; a4 picks 4-bit (1), 8-bit (2) or 16-bit tiles (full read 2026-11-02)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80007B58
+name = "hud_image_build"
+desc = "As Revenge hud_image_build (0x80006814), matched by the earlier World Tour -> Revenge match (World Tour named hud_box_build (from_nomercy.toml, now)). Revenge: As No Mercy hud_image_build (0x8000FA54), matched by constants (score 0.93). No Mercy: Builds a HUD node's display list drawing a CI4 / CI8 texture-palette pair at screen (x, y) as textured rectangles; the first call allocates the list (2560 bytes, or x * 8 bytes when no image is given), attaches the node and adds it to the draw list. With no image the list is just G_ENDDL. Before: hud_box_build (from_wcw.toml, likely): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62. Before: hud_box_build (bulk.toml, guess): Builds a HUD rectangle display list (clock, panels)."
+status = "likely"
+name_basis = ["earlier_game"]
+was = "hud_box_build"
+was_file = "bulk.toml"
+was_status = "guess"
+
+[[func]]
+addr = 0x80008AC0
+name = "vtx_set_xy"
+desc = "As Revenge vtx_set_xy (0x80007920), matched by constants, through paired neighbours. Revenge: As No Mercy vtx_set_xy (0x8001072C), matched by identical machine code. No Mercy: Fills a 16-byte N64 Vtx: x, y, z = 0, flag = 0, texture s, t, colour r, g, b, a (used for the turnbuckle pads in arena_props_build). (Subsystem: render tree.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80008B0C
+name = "gu_link_dummy"
+desc = "As Revenge gu_link_dummy (0x80007BB8), matched by constants (score 0.60). Revenge: As No Mercy gu_link_dummy (0x80010D58), matched by constants (score 0.67). No Mercy: Calls a guRotateF-like routine, mtx_rotate_xyz_b, mtx_rotate_xyz (7 floats), mtx_scale, guOrthoF (-160,160,-120,120,100,4000,1), mtx_mul_obj and sprintf with an empty format, on stack scratch with zero arguments, and drops the results. It seems to exist only to link these in. (Subsystem: math.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80008F60
+name = "mtx_perspective_inv"
+desc = "As Revenge mtx_perspective_inv (0x80007EAC), matched by constants (score 1.00). Revenge: As No Mercy mtx_perspective_inv (0x8001106C), matched by constants (score 1.00). No Mercy: The inverse of a perspective projection: identity, then with t = sin/cos(fovy/2 degrees) m[0] = t*aspect, m[5] = t, m[10] = 0, m[11] = (n-f)/(2nf), m[14] = -1, m[15] = (n+f)/(2nf) (1/(2nf) in double, rounded once). (Subsystem: math.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800090C8
+name = "mtx_mul_point_xz"
+desc = "As Revenge mtx_mul_point_xz (0x8000801C), matched by call graph (score 1.19). Revenge: As No Mercy mtx_mul_point_xz (0x800111F4), matched by identical machine code. No Mercy: (x, y, z, 1) x M with row vectors, writing only the x and z of the result. (Subsystem: math.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80009224
+name = "vtx_bounds"
+desc = "As Revenge vtx_bounds (0x800080A0), matched by call graph (score 1.45). Revenge: As No Mercy vtx_bounds (0x80011554), matched by constants, through paired neighbours. No Mercy: Centre (mean) and bounds of a render node's vertices (s8 count at +27, Vtx array at +12) using 64-bit sums. The z max/min are compared against the running y max/min (a bug in the original), so they are not true z bounds. Count 0 writes nothing. (Subsystem: models.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80009B78
+name = "model_part_bounds"
+desc = "As Revenge model_part_bounds (0x80008B5C), matched by call graph (score 1.62). Revenge: As No Mercy model_part_bounds (0x80011FB8), matched by constants (score 0.78). No Mercy: After the model tree is built: for joints 1-22 except 20 and 21, vtx_bounds of render node j into the joint's pt_a (centre), +0x30 (max) and +0x3C (min), then pt_b = (pt_a.x, max.y, pt_a.z). A 0-vertex node leaves +0x30..+0x44 and pt_b.y at their old values. (Subsystem: models.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000CB8C
+name = "wrestler_model_free"
+desc = "As Revenge wrestler_model_free (0x8000CD84), matched by call graph (score 1.25). Revenge: As No Mercy wrestler_model_free (0x80014678), matched by call graph (score 1.35). No Mercy: Frees a wrestler's model."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000D0B0
+name = "limb_shadows_init"
+desc = "As Revenge limb_shadows_init (0x8000D5F8), matched by call graph (score 1.71). Revenge: As No Mercy limb_shadows_init (0x80015388), matched by call graph (score 1.14). No Mercy: Sets up a slot's 20 secondary render nodes (0x80071DA0 + 4400 x slot) and part records (0x80070D60 + 1040 x slot): a root plus one flat quad (mesh 4332, texture 4333 / palette 4340, primitive alpha 176, display record +36 = 50.0) per limb whose kind (0x8004804C) is non-zero, chained as siblings by 0x80048060; the others hidden. Probably the per-limb floor shadows (guess). (Subsystem: shadows.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000D1DC
+name = "limb_shadows_free"
+desc = "As Revenge limb_shadows_free (0x8000D718), matched by call graph (score 1.73). Revenge: As No Mercy limb_shadows_free (0x800154E0), matched by call graph (score 1.50). No Mercy: Frees the 20 limb-shadow nodes and parts: texture_release_shared on each part, then func_8000D3F8(node, part). (Subsystem: shadows.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000D23C
+name = "limb_shadows_place"
+desc = "As Revenge limb_shadows_place (0x8000D770), matched by call graph (score 1.45). Revenge: As No Mercy limb_shadows_place (0x80015540), matched by call graph (score 1.37). No Mercy: Per frame (wrestler_model_update): for limb node i, the angle and length from joint i's pt_a_world to the limb's far end (by kind: pt_b_world, joint 3's pt_b_world, or a joint point through model node i's world matrix), and a height y_a or y_b chosen by the model context (0x80097FD8), point_in_ring_area and the arena floor. Writes the node's matrix scale(len/64, 1, width/64) x rotY(angle) at (-x, height, z) and copies model node i's flags. Hidden when the kind is 0 or 0x80076260[slot] is 0. (Subsystem: shadows.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000E430
+name = "rumble_patterns_stop"
+desc = "As Revenge rumble_patterns_stop (0x8000E6AC), matched by call graph (score 1.17). Revenge: As No Mercy rumble_patterns_stop (0x800182C0), matched by identical machine code. No Mercy: Clears each pad's rumble pattern and stops its motor (rumble_stop); called at match end."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000E498
+name = "rumble_patterns_update"
+desc = "As Revenge rumble_patterns_update (0x8000E724), matched by call graph (score 1.18). Revenge: As No Mercy rumble_patterns_update (0x80018338), matched by call graph (score 1.56). No Mercy: Per frame: when paused, resets the paks on the first paused frame (rumble_reset(1)); otherwise steps each pad's pulse pattern (on/off phases with rumble_start / rumble_stop) and then runs crowd_loop_update. Stores the paused argument in RUMBLE_PAUSED."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000FFA8
+name = "ropes_follow_limbs"
+desc = "As Revenge ropes_follow_limbs (0x8000FDCC), matched by call graph (score 2.57). Revenge: As No Mercy ropes_follow_limbs (0x80022178), matched by call graph (score 1.58). No Mercy: For every held rope (0x800845F0 holder: slot >= 0, limb != 0) takes the grip point (joint 0x80052840[limb]'s pt_a_world, y - 2; limbs 3 / 7 average the two neighbouring limbs), turns it into the side's frame and calls rope_pull_to(side, rope, 0, 6, along, out, height). (Subsystem: ring ropes.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80010244
+name = "rope_pull_to"
+desc = "As Revenge rope_pull_to (0x8001009C), matched by constants (score 0.80). Revenge: As No Mercy rope_pull_to (0x80022448), matched by constants (score 0.73). No Mercy: Sets a rope's bounce record (group 0x80052884[side]) to a held point: along (mirrored for groups 0-1, clamped +-180), height minus the rope height (140/175/210), out minus 230; targets -0.6 x those and steps over `frames` (cleared when frames is 0). (Subsystem: ring ropes.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80010F2C
+name = "rope_side_free"
+desc = "As Revenge rope_side_free (0x80011264), matched by call graph (score 1.27). Revenge: As No Mercy rope_side_free (0x80022098), matched by call graph (score 0.91). No Mercy: Frees a rope node's vertex buffer (+12) and display list (+16) and clears both words. (Subsystem: ring ropes.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800110A0
+name = "absf_b"
+desc = "As Revenge absf_b (0x80003CF0), matched by constants, through paired neighbours. Revenge: As No Mercy absf_b (0x8000567C), matched by call graph (score 1.10). No Mercy: |x| (compared as a double; code 2026-11-02, decompiled in src/nomercy/nm_model.cpp)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800110D0
+name = "game_thread_start"
+desc = "As Revenge game_thread_start (0x800130A0), matched by call graph (score 1.59). Revenge: As No Mercy game_thread_start (0x80026830), matched by call graph (score 1.67). No Mercy: Creates and starts thread 6 (OSThread 0x80089040, entry game_thread 0x80026888, stack 0x8008D1F0, priority 8). nm_main_01.h declares it as func_80026830. (Subsystem: boot.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800112D0
+name = "osInitialize"
+desc = "As Revenge osInitialize (0x800268A0), matched by call graph (score 1.29). Revenge: As No Mercy osInitialize (0x8003C478), matched by call graph (score 1.43). No Mercy: Named osInitialize in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011560
+name = "osCreateThread"
+desc = "As Revenge osCreateThread (0x8001C8C0), matched by constants (score 0.84). Revenge: As No Mercy osCreateThread (0x80037520), matched by identical machine code. No Mercy: Named osCreateThread in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800116B0
+name = "osStartThread"
+desc = "As Revenge osStartThread (0x8001CD20), matched by constants, through paired neighbours. Revenge: As No Mercy osStartThread (0x800376E0), matched by identical machine code. No Mercy: Named osStartThread in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011800
+name = "osCreatePiManager"
+desc = "As Revenge osCreatePiManager (0x800255B0), matched by call graph (score 2.49). Revenge: As No Mercy osCreatePiManager (0x8002EA20), matched by call graph (score 1.78). No Mercy: Named osCreatePiManager in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011990
+name = "osDriveRomInit"
+desc = "As Revenge osDriveRomInit (0x80021AA0), matched by call graph (score 1.92). Revenge: As No Mercy osDriveRomInit (0x80026BE0), matched by call graph (score 1.14). No Mercy: Named osDriveRomInit in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011AE0
+name = "osCreateMesgQueue"
+desc = "As Revenge osCreateMesgQueue (0x8001C890), matched by constants, through paired neighbours. Revenge: As No Mercy osCreateMesgQueue (0x80036B60), matched by identical machine code. No Mercy: Named osCreateMesgQueue in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011B10
+name = "osSetThreadPri"
+desc = "As Revenge osSetThreadPri (0x8001CC50), matched by call graph (score 2.06). Revenge: As No Mercy osSetThreadPri (0x80037610), matched by identical machine code. No Mercy: Named osSetThreadPri in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011C20
+name = "osSendMesg"
+desc = "As Revenge osSendMesg (0x8001CAC0), matched by constants, through paired neighbours. Revenge: As No Mercy osSendMesg (0x80036E00), matched by identical machine code. No Mercy: Named osSendMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011E20
+name = "osEPiStartDma"
+desc = "As Revenge osEPiStartDma (0x800219B0), matched by call graph (score 2.24). Revenge: As No Mercy osEPiStartDma (0x8002EDA0), matched by identical machine code. No Mercy: Named osEPiStartDma in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80011F00
+name = "osRecvMesg"
+desc = "As Revenge osRecvMesg (0x8001C990), matched by constants, through paired neighbours. Revenge: As No Mercy osRecvMesg (0x80036CD0), matched by identical machine code. No Mercy: Named osRecvMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800120C0
+name = "mem_zero"
+desc = "As Revenge mem_zero (0x80021F60), matched by constants, through paired neighbours. Revenge: As No Mercy mem_zero (0x80036A30), matched by identical machine code. No Mercy: Clears memory."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012180
+name = "__osRestoreInt"
+desc = "As Revenge __osRestoreInt (0x80026B30), matched by identical machine code. Revenge: As No Mercy __osRestoreInt (0x8002E960), matched by identical machine code. No Mercy: Named __osRestoreInt in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800121A0
+name = "osCreateViManager"
+desc = "As Revenge osCreateViManager (0x800258C0), matched by call graph (score 1.02). Revenge: As No Mercy osCreateViManager (0x80037EB0), matched by identical machine code. No Mercy: Named osCreateViManager in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012500
+name = "osViSetMode"
+desc = "As Revenge osViSetMode (0x80020ED0), matched by constants, through paired neighbours. Revenge: As No Mercy osViSetMode (0x80038250), matched by identical machine code. No Mercy: Named osViSetMode in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012570
+name = "osViBlack"
+desc = "As Revenge osViBlack (0x80021130), matched by constants, through paired neighbours. Revenge: As No Mercy osViBlack (0x800387C0), matched by identical machine code. No Mercy: Named osViBlack in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800125E0
+name = "osSetEventMesg"
+desc = "As Revenge osSetEventMesg (0x8001CBF0), matched by call graph (score 1.68). Revenge: As No Mercy osSetEventMesg (0x80036F30), matched by constants, through paired neighbours. No Mercy: Named osSetEventMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012650
+name = "osViSetEvent"
+desc = "As Revenge osViSetEvent (0x80020E70), matched by call graph (score 2.06). Revenge: As No Mercy osViSetEvent (0x800381F0), matched by identical machine code. No Mercy: Named osViSetEvent in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800126C0
+name = "osSetIntMask"
+desc = "As Revenge osSetIntMask (0x8001C740), matched by identical machine code. Revenge: As No Mercy osSetIntMask (0x8002E980), matched by identical machine code. No Mercy: Named osSetIntMask in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012860
+name = "osViSwapBuffer"
+desc = "As Revenge osViSwapBuffer (0x800210E0), matched by call graph (score 2.07). Revenge: As No Mercy osViSwapBuffer (0x80038460), matched by identical machine code. No Mercy: Named osViSwapBuffer in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800129FC
+name = "osSpTaskLoad"
+desc = "As Revenge osSpTaskLoad (0x80020B40), matched by constants (score 0.64). Revenge: As No Mercy osSpTaskLoad (0x80036FE0), matched by identical machine code. No Mercy: Named osSpTaskLoad in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012B8C
+name = "osSpTaskStartGo"
+desc = "As Revenge osSpTaskStartGo (0x80020D4C), matched by call graph (score 1.90). Revenge: As No Mercy osSpTaskStartGo (0x800371EC), matched by identical machine code. No Mercy: Named osSpTaskStartGo in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012C80
+name = "osSpTaskYield"
+desc = "As Revenge osSpTaskYield (0x80020D80), matched by call graph (score 1.98). Revenge: As No Mercy osSpTaskYield (0x80037220), matched by identical machine code. No Mercy: Named osSpTaskYield in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012CA0
+name = "mem_copy"
+desc = "As Revenge mem_copy (0x80021C40), matched by constants (score 1.00). Revenge: As No Mercy mem_copy (0x80036710), matched by identical machine code. No Mercy: memmove / memcpy."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80012FB0
+name = "osViSetSpecialFeatures"
+desc = "As Revenge osViSetSpecialFeatures (0x80020F20), matched by constants (score 0.71). Revenge: As No Mercy osViSetSpecialFeatures (0x800382A0), matched by identical machine code. No Mercy: Named osViSetSpecialFeatures in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80013170
+name = "mtx_translate"
+desc = "As Revenge mtx_translate (0x8001C0F0), matched by constants (score 1.00). Revenge: As No Mercy mtx_translate (0x80038AC0), matched by constants, through paired neighbours. No Mercy: The identity with (x, y, z) in row 3: a translation matrix (code 2026-11-02, decompiled in src/nomercy/nm_model.cpp). model_build_skin: a joint's part drawn at -bind."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80013310
+name = "mtx_identity"
+desc = "As Revenge mtx_identity (0x8001B1D0), matched by constants, through paired neighbours. Revenge: As No Mercy mtx_identity (0x80038820), matched by constants, through paired neighbours. No Mercy: The 4x4 identity (code 2026-11-02, decompiled in src/nomercy/nm_model.cpp)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800139F0
+name = "mtx_mul_obj"
+desc = "As Revenge mtx_mul_obj (0x8001B310), matched by call graph (score 1.19). Revenge: As No Mercy mtx_mul_obj (0x80038900), matched by call graph (score 0.91). No Mercy: 4x4 matrix product (the one the ropes, ladder and object code call; renamed 2026-11-03 from mtx_mul, which is now 0x80001E08, the main segment's). "
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80013D00
+name = "osViSetYScale"
+desc = "As Revenge osViSetYScale (0x80021090), matched by call graph (score 2.55). Revenge: As No Mercy osViSetYScale (0x80038410), matched by identical machine code. No Mercy: Named osViSetYScale in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80013DA0
+name = "osAiSetFrequency"
+desc = "As Revenge osAiSetFrequency (0x80022000), matched by constants (score 0.71). Revenge: As No Mercy osAiSetFrequency (0x80030730), matched by identical machine code. No Mercy: Named osAiSetFrequency in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80016B40
+name = "osAiSetNextBuffer"
+desc = "As Revenge osAiSetNextBuffer (0x80020AA0), matched by constants (score 0.60). Revenge: As No Mercy osAiSetNextBuffer (0x80030850), matched by constants (score 1.00). No Mercy: Named osAiSetNextBuffer in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800172E0
+name = "osContInit"
+desc = "As Revenge osContInit (0x80021230), matched by call graph (score 1.37). Revenge: As No Mercy osContInit (0x80034770), matched by identical machine code. No Mercy: Named osContInit in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001C350
+name = "mtx_rotate_xyz_b"
+desc = "As Revenge mtx_rotate_xyz_b (0x8001BB50), matched by call graph (score 1.60). Revenge: As No Mercy mtx_rotate_xyz_b (0x80036140), matched by identical machine code. No Mercy: The body's rotation matrix from three angles in degrees, row vectors, the x turn applied first (m = Rx * Ry * Rz: row 0 (cy cz, cy sz, -sy), row 1 (sx sy cz - cx sz, sx sy sz + cx cz, sx cy), row 2 (cx sy cz + sx sz, cx sy sz - sx cz, cx cy)); a different convention from the joints' mtx_rotate_xyz (code 2026-11-02, decompiled in src/nomercy/nm_model.cpp). model_animate uses it for the ladder tilts (x, 0, z)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001D940
+name = "osGetThreadPri"
+desc = "As Revenge osGetThreadPri (0x80026DB0), matched by identical machine code. Revenge: As No Mercy osGetThreadPri (0x800375F0), matched by identical machine code. No Mercy: Named osGetThreadPri in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001E100
+name = "osJamMesg"
+desc = "As Revenge osJamMesg (0x80026E60), matched by call graph (score 1.56). Revenge: As No Mercy osJamMesg (0x80036B90), matched by identical machine code. No Mercy: Named osJamMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001EB30
+name = "osGetCount"
+desc = "As Revenge osGetCount (0x80026AF0), matched by call graph (score 1.20). Revenge: As No Mercy osGetCount (0x8003E270), matched by constants, through paired neighbours. No Mercy: Named osGetCount in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80023800
+name = "osGetTime"
+desc = "As Revenge osGetTime (0x80026DD0), matched by call graph (score 1.20). Revenge: As No Mercy osGetTime (0x80037890), matched by identical machine code. No Mercy: Named osGetTime in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80023970
+name = "__osSiRawStartDma"
+desc = "As Revenge __osSiRawStartDma (0x80025810), matched by constants (score 0.83). Revenge: As No Mercy __osSiRawStartDma (0x80037290), matched by identical machine code. No Mercy: Named __osSiRawStartDma in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80025A90
+name = "osDestroyThread"
+desc = "As Revenge osDestroyThread (0x80026CE0), matched by call graph (score 2.04). Revenge: As No Mercy osDestroyThread (0x8003E470), matched by call graph (score 1.58). No Mercy: Named osDestroyThread in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8002718C
+name = "str_copy"
+desc = "As Revenge str_copy (0x80028B5C), matched by call graph (score 1.18). Revenge: As No Mercy str_copy (0x80007F94), matched by identical machine code. No Mercy: Strcpy; the address of the terminator written. Decompiled 2026-11-03 (src/nomercy/nm_strings.cpp, from the code and asm). Earlier notes: strcpy, returns the end."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800271EC
+name = "attire_ptr"
+desc = "As Revenge attire_ptr (0x8002B5AC), matched by call graph (score 1.09). Revenge: As No Mercy attire_ptr (0x8000B4B8), matched by call graph (score 1.03). No Mercy: Attire (0-3) of a wrestler index; created wrestlers (84-101) from 0x80047E98 when loaded; the default record 0x80069670 when out of range. Decompiled 2026-11-03 (src/nomercy/nm_strings.cpp, from the code and asm). Earlier notes: Pointer to attire a1 & 3 of wrestler index a0 (78 bytes each); created wrestlers from 0x80047E98."
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80027354
+name = "text_put_gap"
+desc = "As Revenge text_put_gap (0x80028CC0), matched by constants (score 1.00). Revenge: As No Mercy text_put_gap (0x800080B8), matched by identical machine code. No Mercy: Writes a px-pixel horizontal gap as '#' escapes ('#' plus one base-36 digit, at most 35 each) and a terminator; returns the terminator's address. (Subsystem: text.)"
+status = "likely"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80029070
+name = "text_dl_tlut"
+desc = "As Revenge text_dl_tlut (0x8002A970), matched by constants (score 0.63). Revenge: As No Mercy text_dl_tlut (0x8000A3B8), matched by identical machine code. No Mercy: Appends 7 commands at *dl: G_DL to the text setup list 0x80045830, then SETTIMG/TILESYNC/SETTILE/LOADSYNC/LOADTLUT of the 16-colour RGBA16 palette 0x80045860 into tile 7, and PIPESYNC; advances *dl by 56. (Subsystem: text gfx.)"
+status = "guess"
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80092A00
+name = "hud_sprite_set_texture"
+desc = "Binds a texture/palette file pair to a HUD sprite, tints its palette on the given channel, and writes the textured F3D header (render mode, combiner, TLUT IA16) into its per-frame lists."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+was = "hud_text_node"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "void hud_sprite_set_texture(u32 sprite, s16 texture_file, s16 palette_file, u8 channel)"
+port = "src/wt/wt_hud_draw.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800944F8
+name = "hud_timed_popup_animate"
+desc = "One frame of the timed pop-up message: a node and its shadow at (240, 194), scale 1.2, fading in, the shadow flashing white to red twice, then fading out; returns 1 when hidden or finished."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+was = "hud_panel_4"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, s16 step)"
+port = "src/wt/wt_new.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8009A108
+name = "text_layer_build"
+desc = "At match start builds the screen-space text layer node (480x240 ortho, hidden) with three 4 KB display lists, then calls hud_names_init and results_text_init."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+was = "results_screen_build"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "void text_layer_build()"
+port = "src/wt/wt_results.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800A7AD0
+name = "wrestler_camera_bits"
+desc = "Camera event bits for one wrestler from its state: 0x10 in a running attack (0x07) with flags_hi 0x40, 0x02 in move pin (0x37), 0x01 in move attacker (0x42) with flags_lo 0x80000000, 0x04 in strike counter (0x51). camera_frame_all ORs it over slots 0 and 1 to choose and aim a shot."
+status = "likely"
+name_basis = ["code"]
+was = "camera_interest"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "u16 wrestler_camera_bits(s16 slot)"
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestlers_status_bits (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800B92D4
+name = "run_step_keep_off_corner"
+desc = "One running step (run_step with no buttons); if the run goes on and the runner is within 75.27 of the corner point for its dir, pushes it back to that distance and returns 1, else 0. Takes no opponent, unlike Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+was = "run_step_corner"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "s32 run_step_keep_off_corner(Wrestler *w)"
+port = "src/wt/wt_bounds.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800B9A94
+name = "input_c_up"
+desc = "C-up at the ropes: from the ring toward the ropes a tag or out through them (0x54); on the apron toward the ring a tag or back in, away from it down to the floor (0x54) unless rule 0x04; on the floor toward the ring up onto the apron (0x55). Returns 1 when it acted. No tag-match / illegal-man logic as in Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+was = "input_cup_ropes"
+was_file = "input.toml"
+was_status = "guess"
+proto = "s32 input_c_up(Wrestler *w, u16 buttons, u16 pressed, u16 dpad)"
+port = "src/wt/wt_new.cpp"
+ported = "full"
+

@@ -37,12 +37,10 @@ enum : u32 {
     A_HINGE_FOLD = 0x80089034,    // u16: ladder_hinge_update folds (nonzero) or opens
     A_HINGE_ON = 0x80089037,      // u8: the hinge is moving
     A_WEAPON_OFF = 0x8009FDEA,    // u16: weapon types switched off (bit i: type 0x80052D18[i]; weapon_type_allowed)
-    A_OBJ_MODELS = 0x800A9C70,    // the objects' model records, 140 bytes (layout in nm_object.cpp)
     A_OBJ_DEBRIS = 0x80088268,    // s8 per object: the debris model pick
     A_PROBE_X = 0x80052914,       // s8[8] per object type: the probe points' x / y / z offsets
     A_PROBE_Y = 0x800529E4,
     A_PROBE_Z = 0x80052AB4,
-    A_ARENA_MAIN = 0x800A8968,         // s16: the arena (under 10 the rings)
     A_Q_NODES = 0x80088278,       // 4 render nodes (220 bytes) drawing model 22: body_prop_set
     A_Q_SLOT = 0x8008826F,        // s8, 2 apart: the slot the q node hangs from, -1 none
     A_Q_NODEIX = 0x80088270,      // s8, 2 apart: which of that slot's model nodes (set to 3)
@@ -57,7 +55,6 @@ enum : u32 {
     A_R_COUNT = 0x80088F10,       // u8, 2 apart: frames drawn (bit 1 picks the display list)
     A_R_VTX = 0x80088ED0,         // the quad's 4 Vtx
     A_R_DL = 0x80088AD0,          // its 2 display lists (512 bytes apart: textures 4329 / 4328, 4331 / 4330)
-    A_MODEL_NODES = 0x80091CC0,   // the wrestlers' model nodes (220 bytes, 6160 per slot); +24 is the draw byte
     A_JOINT1_PTA = 0x800A1200,    // models[slot].joint[0].pt_a_world (joint record 1), 2852 per slot; x mirrored
     A_THREAD = 0x80089040,        // the game thread's OSThread
     A_THREAD_STACK = 0x8008D1F0,  // its stack top
@@ -274,7 +271,7 @@ void anim_quad_show(s16 slot, s16 v) {
 //       offsets 0x80052914 / 0x800529E4 / 0x80052AB4 [8 type + p] into +0x2C + 12 p; then the origin into +0x20;
 //     - the node's draw byte (+24): held (+2, the holder, >= 0): the holder's model node 17 byte (0x80092B74 +
 //       6160 holder). Loose: 4 in a non-ring arena (0x800A8968 >= 10) or when high (y >= 90) inside |x|, |z| < 230;
-//       else the quadrant q (2 when x + z < 0, | 1 when x - z < 0): when high and camera_distance_lod(x, z),
+//       else the quadrant q (2 when x + z < 0, | 1 when x - z < 0): when high and point_in_ring_area(x, z),
 //       barrier_side_get(q) ? 2 : 1, else the low byte of barrier_side_get(q). Object 6 copies it to nodes 7 and 8.
 //  2. The four q nodes (body_prop_set) with a slot: draw byte = the slot's model node (0x80088270) byte, then
 //     node_tree_update.
@@ -349,7 +346,7 @@ void objects_draw() {
             ez = mem_f32(r + 0x28);
             u8 v;
             bool four = false;
-            if (mem_s16(A_ARENA_MAIN) >= 10) {
+            if (mem_s16(A_ARENA_ID) >= arena_id::FirstBackstage) {
                 four = true;
             } else if (90.0 <= (f64)ey) {  // 0x80055E60
                 if (absf_b(ex) < 230.0f && absf_b(ez) < 230.0f)
@@ -363,7 +360,7 @@ void objects_draw() {
                     q = 2;
                 if ((f64)(ex - ez) < 0.0)
                     q = (s16)(q | 1);
-                if (90.0 <= (f64)ey && (s16)camera_distance_lod(ex, ez) != 0)  // 0x80055E68
+                if (90.0 <= (f64)ey && (s16)point_in_ring_area(ex, ez) != 0)  // 0x80055E68
                     v = (barrier_side_get(q) != 0) ? 2 : 1;
                 else
                     v = (u8)barrier_side_get(q);
@@ -405,7 +402,7 @@ void objects_draw() {
         mem_w8(A_R_COUNT + 2 * i, (u8)(mem_u8(A_R_COUNT + 2 * i) + 1));
     }
 
-    if ((g_match_type & 0x100000) != 0) {
+    if ((g_match_type & match_type::Ladder) != 0) {
         if ((s16)arena_scenery_shown() != 0) {
             f32 m[16];
             mtx_scale(m, 1.25f, 1.0f, 1.25f);

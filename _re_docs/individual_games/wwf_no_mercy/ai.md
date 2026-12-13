@@ -139,7 +139,7 @@ Checked line by line 2026-11-02:
    used, farther than 170 → 10. (A failed 20% roll or rule 0x400 goes straight on.)
 3. **By the opponent's situation:** diving (25-26) → `ai_decide_wait_or_engage`; slumped in the corner
    (20) or running (30) → `ai_decide_in_ring_main`; carried (38) → `ai_decide_ropes` (if it acts);
-   situation 40: beyond **170** `ai_try_grapple(1)`, 130-170 walk up (48), within **130** a +37 chance
+   situation 40: beyond **170** `ai_try_running_attack(1)`, 130-170 walk up (48), within **130** a +37 chance
    0x801452D4 (**800, 600, 500, 400, 200**) → follow-up strikes (9), else engage (1).
 4. **Opponent on the apron and the CPU in finisher mode:** beyond 130 walk up (48), else grapple (2).
 5. `ai_vs_runner_armed`.
@@ -356,7 +356,7 @@ so the finisher lands on the table and breaks it (`objects_and_weapons.md`). Oth
 Used for every position when g_arena is 10 or more (first pass 2026-11-02). In order: `ai_decide_tag`;
 `ai_wants_tag_out` → mode 61; a few AI-flag cases with a **170** band (20% plus a +38 chance for the 33 / 34
 rotation, else 36; mode 10 evade); `ai_decide_wait_or_engage`; the in-ring main decider and
-`ai_decide_ropes`; within **170** `ai_try_grapple(1)`; within **130** a +37 chance → strike follow-up (9),
+`ai_decide_ropes`; within **170** `ai_try_running_attack(1)`; within **130** a +37 chance → strike follow-up (9),
 else walk up (48) or grapple (2); `ai_vs_runner_armed`; in tag-style types (g_match_type 0x1000 / 0x2000)
 a partner within **160** → engage (1); then `ai_decide_vs_down`, an opponent in finisher mode →
 `ai_decide_change_area`, and `ai_decide_standing`. So backstage the CPU fights much as in the ring, with
@@ -372,7 +372,7 @@ class is attrs +0x15 / 3 (0-3, light to heavy):
    0x801457A8[size] (**300, 200, 100, 0**) → **run at it (40)**, else walk up (48). Heavier wrestlers run less.
 3. In a tag match (g_match_type 0x2000, not rule 0x40) after the first minute, with the CPU in the ring,
    its partner's opponent on the apron, both in play and the opponent on its own side: chance = skill, then
-   the size chance + 450 → 75% run (40), else `ai_try_grapple(1)`.
+   the size chance + 450 → 75% run (40), else `ai_try_running_attack(1)`.
 4. `ai_decide_vs_down_b`.
 5. An opponent in finisher mode → mode **41** (approach).
 6. Farther than 250 and in the ring: chance size-chance / 5 → run (40).
@@ -478,7 +478,7 @@ opponent" (10 times as often), any other level hardly does.
 ### Far from the opponent (`ai_decide_far`, 0x800F7318)
 
 From `ai_decide_standing`: SPECIAL (flags_ee 0x02) → mode **50** (the taunt into finisher mode).
-Farther than **170**: chance = the CPU skill (AI block +0x20) → `ai_try_grapple(1)`, else mode **48**
+Farther than **170**: chance = the CPU skill (AI block +0x20) → `ai_try_running_attack(1)`, else mode **48**
 (walk up to it). Nearer than **160**: chance 10 × 0x801456C4[trait +34] (**800, 600, 500, 400, 200**) → table
 0x801456AC (**60% strike (6), 40% strike follow-up (9)**), else table 0x801456B8 (**60% engage (1), 40%
 grapple (2)**). In between: mode 48.
@@ -514,7 +514,7 @@ are the opponent's (AI +0x48).
    walk up (48) and go on to 5; **17, 22, 23** → `ai_decide_far`; **18** → `ai_decide_far_b`; **24** →
    `ai_decide_close_b`; others: the opponent on the apron → table 0x80145330, else on to 5.
 4. (A failed skill roll in 3 goes to 5.)
-5. skill × a +37 chance 0x80145354 (**200, 200, 150, 100, 100**) × 10% → `ai_try_grapple(1)`.
+5. skill × a +37 chance 0x80145354 (**200, 200, 150, 100, 100**) × 10% → `ai_try_running_attack(1)`.
 6. Else the meter: in SPECIAL or finisher mode (flags_ee 0x06) → table 0x80145348, otherwise table
    0x80145318.
 
@@ -526,7 +526,7 @@ Read in order 2026-11-02. Only when the opponent's target is the CPU. A base cha
 
 1. The opponent is running at it (flags78 0x40), a skill roll passes and it is within 170: chance c →
    mode 42 (evade the grapple with L), else mode 21 (L counter).
-2. Beyond 200: 30% → `ai_try_grapple(2)`, else table 0x80145580 (25% strike 6, 25% mode 9, 10% run at
+2. Beyond 200: 30% → `ai_try_running_attack(2)`, else table 0x80145580 (25% strike 6, 25% mode 9, 10% run at
    44, 20% approach 41, 20% wait 32).
 3. Beyond 175: chance c → table 0x801455CC (10% engage 1, 5% grapple 2, 25% strike 6, 20% mode 9, 20%
    approach 41, 20% L counter 21), else 0x801455A0 (20% engage, 10% grapple, 30% strike, 20% mode 9, 10%
@@ -684,7 +684,7 @@ The other traits' arrays found so far (levels 0-4; read 2026-11-02 with their de
 
 | Mode / helper | Trait | What it does |
 |---------------|-------|--------------|
-| `ai_try_grapple` | +34 | grapple-try chance 0x801453C0: 800, 600, 500, 400, 200 (with 800 / 200 fallbacks) |
+| `ai_try_running_attack` | +34 | grapple-try chance 0x801453C0: 800, 600, 500, 400, 200 (with 800 / 200 fallbacks) |
 | `ai_try_line_up_on_lying_opponent` | +37 | 0x80145574: 10, 10, 15, 20, 20 |
 | `ai_lockup_ropes` | +38 | toward the ropes from the lock-up: 0x80145E40 (0, 50, 100, 150, 50) → 102; 0x80145E4C (1000, 800, 250, 150, 400) → 103 |
 | 29 (struggling in a lock-up) | +36, +37 | float factors 0x80145ECC / 0x80145EB8 on the struggle chance |
@@ -710,7 +710,7 @@ distant opponent) 300, 200, 100, 0.
 |-------|----------|
 | +25 / +26 | a downed / lying opponent, healthy / hurt: how to work on it (0 from a distance, 1 up close, 2 move list D; `ai_decide_vs_lying_b`), and level 2 makes `ai_decide_vs_down_b` 10 times keener (500‰ vs 50‰) |
 | +30 / +31 | **which move list**, by the opponent's perceived health (healthy / hurt; 40% of the time a random one instead; `ai_decide_move_list`): 0 list A (moves 209-216), 1 list B (236-250, 155-158), 2 list C (the turnbuckle aerials 261 / 269 / 270 / 274), 3 a pick-up; level 2 also raises `ai_decide_vs_down_b`'s chance to 500‰; they index the C-left turn tables in mode 110 too |
-| +34 | grapple keenness (`ai_try_grapple`, far decisions, turnbuckle) |
+| +34 | grapple keenness (`ai_try_running_attack`, far decisions, turnbuckle) |
 | +35 | defence and counters (kick catch, apron reactions, runners, wait or engage) |
 | +36 | close-range aggression and struggling (`ai_decide_close`) |
 | +37 | overall aggression (18 decisions, taunts, follow-up strikes) |

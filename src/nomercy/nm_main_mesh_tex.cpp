@@ -16,7 +16,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_GREYSCALE = 0x80047EB0,     // u16: 1 = palettes loaded from now on are greyed (tlut_greyscale). nm_hud_bars
                                   // and nm_match name it A_SFX_HOLD / A_GFX_BUSY; the greying is this file's reading.
     A_LIGHT_TINTED = 0x80047EB2,  // u16: 1 once light0_color_set ran, 0 after lights_init (nm_main_cam_material.cpp)
     A_CAM_PROJ = 0x80069850,      // f32[16]: perspective matrix (guPerspectiveF)
@@ -124,7 +123,7 @@ void sprite_tex_overlay(u32 sprite, u16 tex_file, u16 pal_file, u8 base, u8 coun
         for (u32 i = 0; i < (u32)n16; i++)
             mem_w8(to + i, mem_u8(from + i));
         u32 tl = mem_u32(sprite + 36) + 2u * base;
-        if (mem_u16(A_GREYSCALE) == 1)
+        if (mem_u16(A_TLUT_GREYSCALE) == 1)
             tlut_greyscale(tl, (u16)(n16 >> 1));
     }
     heap_free(pal);
@@ -270,7 +269,7 @@ void mesh_load(u32 mesh, u32 pool, u16 file) {
 
 // N64 0x8000D610: frees a mesh_load mesh when loaded (+0, cleared): its vertices (+4) and display list (+8) go
 // back to the heap only when it had no pool (+12 0); both pointers and +12 are zeroed. (When +8 is 0, +12 is
-// zeroed and +4 was already handled.) Called by models_reset, arena_props_free and sub_80025C98.
+// zeroed and +4 was already handled.) Called by hand_meshes_free, arena_props_free and sub_80025C98.
 void mesh_free(u32 mesh) {
     if (mem_u8(mesh) == 0)
         return;
@@ -312,7 +311,7 @@ void tex_file_load(u32 tex, u16 tex_file, u16 pal_file) {
     u32 p = heap_alloc(info2[2]);
     mem_w32(tex + 16, p);
     file_read(rd2, pal_file, p);
-    if (mem_u16(A_GREYSCALE) == 1) {
+    if (mem_u16(A_TLUT_GREYSCALE) == 1) {
         s32 sz = (s32)info2[2];
         tlut_greyscale(mem_u32(tex + 16), (u16)((sz + (s32)((u32)sz >> 31)) >> 1));
     }
@@ -400,7 +399,7 @@ void tex_file_load(u32 tex, u16 tex_file, u16 pal_file) {
 }
 
 // N64 0x8000DD30: frees a tex_file_load texture when loaded (+4, the size, cleared): the display list (+8), the
-// texture (+12) and the palette (+16), each freed and zeroed when set. Called by models_reset, arena_props_free
+// texture (+12) and the palette (+16), each freed and zeroed when set. Called by hand_meshes_free, arena_props_free
 // and sub_80025C98.
 void tex_file_free(u32 tex) {
     if (mem_u32(tex + 4) == 0)
@@ -437,8 +436,8 @@ void vtx_ring_init(u32 ring) {
 
 // N64 0x8000DE40: frees a vertex ring (vtx_ring_init) when in use (+0, cleared before the first free): the
 // vertices (+4) and their three slot pointers, the display lists (+20) and theirs, all zeroed. The name came from
-// Revenge by call graph; it frees a vertex ring, not a scene node. Called by models_reset and arena_props_free.
-void node_free(u32 ring) {
+// Revenge by call graph; it frees a vertex ring, not a scene node. Called by hand_meshes_free and arena_props_free.
+void vtx_ring_free(u32 ring) {
     if (mem_u16(ring) == 0)
         return;
     mem_w16(ring, 0);

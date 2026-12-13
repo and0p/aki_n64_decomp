@@ -34,19 +34,13 @@ enum : u32 {
     A_RUMBLE_COUNT = 0x800457AC,  // s32: Royal Rumble entrants (match_init copies it to 0x80159210)
     A_LAST_ARENA = 0x8009FDF1,         // u8: the last match's arena (match_record_fall)
     A_MINUTES = 0x8009FDF2,       // u8: the last match's clock, minutes
-    A_STATS_A = 0x8009FDF8,       // u16[4][4]: attacks landed by slot (row) on slot (column)
     A_STATS_C = 0x8009FE38,       // u16[4][4]: the third statistics table (move_event codes)
-    A_FALL_TIMES = 0x8009FE58,    // s32[4]: each loser's fall time in seconds
-    A_RESULT_FLAGS = 0x8009FE68,  // u32: result bits (bonus bits per slot)
-    A_RESULT_CAUSE = 0x800A10EC,  // u32: the last fall's cause word: bits 0-3 the winning slots, 4-7 the losing
                                   //   slots, 0x4000 pin, 0x2000 submission, 0x10000 count-out, 0x80000 over the top
     A_PROMPT_PARAM = 0x800A10D4,  // s32: the menu prompt's parameter
     A_TALLY_WINS_A = 0x800A3DC2,  // u8: slot 0's fall tally +0x02 (wins, column A); 28 bytes a slot
     A_TALLY_WINS_B = 0x800A3DD6,  // u8: slot 0's fall tally +0x16 (wins, column B)
     A_TALLY_ENTRANT = 0x800A3DD8, // s32: slot 0's fall tally +0x18: the entrant the slot holds
     A_TITLES = 0x800A3EB0,        // 7 x 52-byte title records: +2 / +3 the holders' wrestler indexes, +4 / +5 attires
-    A_SLOT_NAME = 0x800A4038,     // s32[4]: each slot's roster word (-1 empty)
-    A_SLOT_BANK = 0x800A8958,     // s32[4]: each slot's attire (name bank)
     A_SCENE_STEP = 0x800A872C,    // s32: the menu step machine's step (41 set here)
     A_ENTRANT_ATTIRE = 0x800A9358,// u8[]: each entrant's attire
     A_MENU_RESULT = 0x800A93C4,   // s32: the menu step machine's result word
@@ -55,7 +49,7 @@ enum : u32 {
     A_ENTRY0 = 0x800A95A0,        // 12-byte entrant entries: u16 +0 roster word, u8 +2 attire
     A_TITLE_SEL = 0x800AA084,     // s32: a title index (-1 here)
     A_ENTRANT_NAME = 0x800BD4D0,  // u16[101]: each entrant's roster word (0xFFFF empty)
-    A_ARENA_ID = 0x800BD5A0,      // u8: the arena to build
+    A_ARENA_ID_D5A0 = 0x800BD5A0,      // u8: the arena to build
     A_BD5A2 = 0x800BD5A2,         // u8[4]: per-slot byte from the roster-set entry's u16 +10
     A_TOKEN_NAMES = 0x800BD900,   // u16[8]: the text 'C' tokens' names (id | bank << 12)
     // ovl_a data
@@ -280,10 +274,10 @@ s32 champ_start() {
 // arena 0x800BD5A0 = the stage descriptor's byte +10 & 15.
 void champ_scene_setup(s32 scene) {
     const u32 rec = A_SCENES + 6u * (u32)scene;
-    mem_w32(A_SLOT_NAME + 12, 0xFFFFFFFFu);
-    mem_w32(A_SLOT_NAME + 8, 0xFFFFFFFFu);
-    mem_w32(A_SLOT_NAME + 4, 0xFFFFFFFFu);
-    mem_w32(A_SLOT_NAME + 0, 0xFFFFFFFFu);
+    mem_w32(A_SLOT_ROSTER_IN + 12, 0xFFFFFFFFu);
+    mem_w32(A_SLOT_ROSTER_IN + 8, 0xFFFFFFFFu);
+    mem_w32(A_SLOT_ROSTER_IN + 4, 0xFFFFFFFFu);
+    mem_w32(A_SLOT_ROSTER_IN + 0, 0xFFFFFFFFu);
     mem_zero(A_PROFILES, 27876);  // 101 x 276
     for (s32 i = 100; i >= 0; i--)
         mem_w16(A_ENTRANT_NAME + 2u * (u32)i, 0xFFFF);
@@ -308,14 +302,14 @@ void champ_scene_setup(s32 scene) {
     mem_w32(A_SCENE_STEP, 41);
     mem_w32(A_MENU_RESULT, 0);
     mem_w32(A_PROMPT_PARAM, 0);
-    mem_w8(A_ARENA_ID, (u8)(arena & 0xF));
+    mem_w8(A_ARENA_ID_D5A0, (u8)(arena & 0xF));
 }
 
 // N64 0x800ED820: the slot (0-3) whose roster word 0x800A4038 is the player's (word [0]); 0 when none is.
 s32 champ_player_slot() {
     const u32 player = mem_u16(A_WORDS + 0);
     for (s32 k = 0; k < 4; k++) {
-        if (mem_u32(A_SLOT_NAME + 4u * (u32)k) == player)
+        if (mem_u32(A_SLOT_ROSTER_IN + 4u * (u32)k) == player)
             return k;
     }
     return 0;
@@ -328,11 +322,11 @@ s32 champ_result_for_player(s32 result) {
     const u32 cat = mem_u32(A_CATEGORY);
     if (cat & 4) {
         const u32 player = mem_u16(A_WORDS + 0);
-        if (mem_u32(A_SLOT_NAME + 0) == player && (result & 3) == 1)
+        if (mem_u32(A_SLOT_ROSTER_IN + 0) == player && (result & 3) == 1)
             return 1;
-        if (mem_u32(A_SLOT_NAME + 4) == player && (result & 3) == 2)
+        if (mem_u32(A_SLOT_ROSTER_IN + 4) == player && (result & 3) == 2)
             return 1;
-        if (mem_u32(A_SLOT_NAME + 8) != player)
+        if (mem_u32(A_SLOT_ROSTER_IN + 8) != player)
             return 2;
         if ((result & 3) == 3)
             return 1;
@@ -340,7 +334,7 @@ s32 champ_result_for_player(s32 result) {
     }
     if (!(cat & 8))
         return result;
-    if (mem_u32(A_SLOT_NAME + 8) != mem_u16(A_WORDS + 0))
+    if (mem_u32(A_SLOT_ROSTER_IN + 8) != mem_u16(A_WORDS + 0))
         return result;
     if (result == 1)
         return 2;
@@ -351,7 +345,7 @@ s32 champ_result_for_player(s32 result) {
 
 // N64 0x800ED91C: the result unchanged when slot 0 holds the first opponent (word [2]); otherwise 1 and 2 swap.
 s32 champ_result_vs_opponent(s32 result) {
-    if (mem_u32(A_SLOT_NAME + 0) == mem_u16(A_WORDS + 4))
+    if (mem_u32(A_SLOT_ROSTER_IN + 0) == mem_u16(A_WORDS + 4))
         return result;
     if (result == 1)
         return 2;
@@ -397,7 +391,7 @@ s32 champ_cond_result(u32 mask, s32 result) {
     case 6:
         if (champ_result_vs_opponent(result) != 2)
             return 1;
-        if ((mem_u32(A_RESULT_CAUSE) & 0xA0000) == 0)
+        if ((mem_u32(A_RESULT_CAUSE) & (result_cause::Dq | result_cause::CountOut)) == 0)
             return 1;
         r = -1;
         break;
@@ -432,57 +426,57 @@ s32 champ_cond_result(u32 mask, s32 result) {
         r = -1;
         break;
     case 0x100000:
-        if ((mem_u32(A_RESULT_CAUSE) & 0x1) == 0)
+        if ((mem_u32(A_RESULT_CAUSE) & result_cause::Slot0Won) == 0)
             return 1;
         r = -1;
         break;
     case 0x200000:
-        if ((mem_u32(A_RESULT_CAUSE) & 0x10) == 0)
+        if ((mem_u32(A_RESULT_CAUSE) & result_cause::Slot0Lost) == 0)
             return 1;
         r = -1;
         break;
     case 0x400000:
-        if ((mem_u32(A_RESULT_CAUSE) & 0x2) == 0)
+        if ((mem_u32(A_RESULT_CAUSE) & result_cause::Slot1Won) == 0)
             return 1;
         r = -1;
         break;
     case 0x800000:
-        if ((mem_u32(A_RESULT_CAUSE) & 0x4) == 0)
+        if ((mem_u32(A_RESULT_CAUSE) & result_cause::Slot2Won) == 0)
             return 1;
         r = -1;
         break;
     case 0x1000000:
-        if ((mem_u32(A_RESULT_CAUSE) & 0x40) == 0)
+        if ((mem_u32(A_RESULT_CAUSE) & result_cause::Slot2Lost) == 0)
             return 1;
         r = -1;
         break;
     case 0x2000000: {
         const u32 cause = mem_u32(A_RESULT_CAUSE);
-        if ((cause & 0x10) && (mem_u32(A_RESULT_FLAGS) & 0x4))
+        if ((cause & result_cause::Slot0Lost) && (mem_u32(A_RESULT_FLAGS) & result_flags::Slot0Bled))
             return -1;
-        if ((cause & 0x20) && (mem_u32(A_RESULT_FLAGS) & 0x8))
+        if ((cause & result_cause::Slot1Lost) && (mem_u32(A_RESULT_FLAGS) & result_flags::Slot1Bled))
             return -1;
-        if ((cause & 0x40) && (mem_u32(A_RESULT_FLAGS) & 0x10))
+        if ((cause & result_cause::Slot2Lost) && (mem_u32(A_RESULT_FLAGS) & result_flags::Slot2Bled))
             return -1;
-        if (!(cause & 0x80))
+        if (!(cause & result_cause::Slot3Lost))
             return 1;
-        if ((mem_u32(A_RESULT_FLAGS) & 0x20) == 0)
+        if ((mem_u32(A_RESULT_FLAGS) & result_flags::Slot3Bled) == 0)
             return 1;
         r = -1;
         break;
     }
     case 0x4000000:
-        if ((mem_u32(A_RESULT_FLAGS) & 0x40) == 0)
+        if ((mem_u32(A_RESULT_FLAGS) & result_flags::TableBroken) == 0)
             return 1;
         r = -1;
         break;
     case 0x10000000:
-        if (mem_u8(A_LAST_ARENA) != 23)
+        if (mem_u8(A_LAST_ARENA) != arena_id::Area23)
             return 1;
         r = -1;
         break;
     case 0x20000000:
-        if ((mem_u32(A_RESULT_CAUSE) & 0x4000) == 0)
+        if ((mem_u32(A_RESULT_CAUSE) & result_cause::Pinfall) == 0)
             return 1;
         r = -1;
         break;
@@ -513,7 +507,7 @@ s32 champ_cond_rumble(u32 mask) {
         place -= (s32)mem_u8(A_TALLY_WINS_B + 28 * k);
         place -= (s32)mem_u8(A_TALLY_WINS_A + 28 * k);
     }
-    const u32 won = mem_u32(A_RESULT_CAUSE) & 1;
+    const u32 won = mem_u32(A_RESULT_CAUSE) & result_cause::Slot0Won;
     place += (won == 0) ? 1 : 0;
     switch (mask) {
     case 16:
@@ -547,7 +541,7 @@ s32 champ_cond_stats(u32 mask) {
     s32 r = 1;
     const s32 slot = champ_player_slot();
     // 0x800EDE68-0x800EDE74: a0 = 3; a0 -= 1 while >= 0 (no stores).
-    u32 row = (mask & 0x400) ? A_STATS_C : A_STATS_A;
+    u32 row = (mask & 0x400) ? A_STATS_C : A_HIT_STATS;
     row += 8u * (u32)slot;
     s32 n = 0;
     {
@@ -600,7 +594,7 @@ s32 champ_cond_stats(u32 mask) {
 void champ_opponent_next(s32 carry_s3) {
     if (mem_u8(mem_u32(A_DESC) + 12) & 0x10)
         return;
-    if (mem_u32(A_RESULT_CAUSE) & 0xA0000)
+    if (mem_u32(A_RESULT_CAUSE) & (result_cause::Dq | result_cause::CountOut))
         return;
     const u32 rec = A_COLUMNS - 10 + 10u * (u32)mem_u8(A_COLUMN);  // 0x80097F0E + 10 x column
     const s32 s1 = ovla_800EBFDC(4, rec);
@@ -639,8 +633,8 @@ s32 champ_rumble_order(u32 rec) {
             attire = mem_u8(A_ENTRANT_ATTIRE + e);
         } else {
             const u32 k = (u32)order[i] & 3;
-            id = mem_u32(A_SLOT_NAME + 4 * k) & 0xFFF;
-            attire = mem_u32(A_SLOT_BANK + 4 * k);
+            id = mem_u32(A_SLOT_ROSTER_IN + 4 * k) & 0xFFF;
+            attire = mem_u32(A_SLOT_BANK_IN + 4 * k);
         }
         mem_w16(rec + 2 * i, (u16)(id | (attire << 12)));
     }

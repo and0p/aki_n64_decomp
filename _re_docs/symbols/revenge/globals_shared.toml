@@ -1,0 +1,1721 @@
+# WCW/nWo Revenge: the addresses two or more match functions share, named 2026-12-10 from the code
+# (No Mercy's name where the role is the same). tools/decomp/gen_globals.py --game revenge makes rv_globals.h.
+
+[[data]]
+addr = 0x80038A64
+name = "A_ROSTER_FILE_LISTS"
+type = "u32[10]"
+desc = "Per roster group (roster id bits 8-11), a pointer to a u16 list of each wrestler's base file id (indexed by roster low byte - 1); match_load_movesets loads base / base+1 / base+2 into A_ATTRS / A_MOVESETS / A_MOVE_ANIMS from it. (type: u32[10] (pointers to u16[] file-id lists))"
+status = "guess"
+
+[[data]]
+addr = 0x80038AA8
+name = "A_ENTRANT_COUNT_IN"
+type = "s32"
+desc = "Set before the match: in battle royals (type 0x400) the total entrant count copied into the entrant counters at match init (800BAC30); match_fill_empty_slots (800BFCF0) also reads it as a nonzero gate for not repeating the previous random pick under type 0x1000."
+status = "guess"
+
+[[data]]
+addr = 0x80064AE0
+name = "A_BUILD_MOVE_VARIANTS"
+type = "u8[4][400]"
+desc = "Four 400-byte tables (files 295-298 loaded by match_load) of 2-bit move-variant entries packed four per byte by move id; move_anim_offset picks the table by the defender's attrs +32 byte and adds entry + 1 to move_num."
+status = "likely"
+
+[[data]]
+addr = 0x8006E178
+name = "g_pads"
+type = "u8[4][12]"
+desc = "The four controller pads, 12 bytes each (held +4, pressed +6, stick x +0xA, stick y +0xB), filled outside the match code; read per pad by wrestler_tick (rv_wrestler.cpp), the pause check and the pause menu."
+status = "likely"
+
+[[data]]
+addr = 0x8006E17E
+name = "A_PAD_PRESSED"
+type = "u16"
+desc = "g_pads[0].pressed: the newly pressed buttons of the 12-byte controller records at 0x8006E178 (held +4, pressed +6, stick +0xA / +0xB), read for Start / B / A / d-pad by the pause check and pause menu. (type: u16 (Pad.pressed of Pad[4] at 0x8006E178))"
+part_of = "0x8006E178 + 0x6"
+status = "likely"
+values = "N64 CONT_* button bits (0x8000 A, 0x4000 B, 0x2000 Z, 0x1000 Start, 0x0800 d-up, 0x0400 d-down)"
+
+[[data]]
+addr = 0x800705A0
+name = "A_ATTRS"
+type = "u8[4][64]"
+desc = "Per slot 64-byte wrestler attribute records (Wrestler.attrs points here), loaded from each wrestler's base file by match_load_movesets."
+status = "likely"
+
+[[data]]
+addr = 0x800706A0
+name = "A_SLOT_LOW_HEALTH"
+type = "u8[4]"
+desc = "Per slot, the wrestler_health_low result written by camera_update; cleared by match_setup and match_free."
+status = "likely"
+
+[[data]]
+addr = 0x80075478
+name = "A_MOVESETS"
+type = "u8[4][6704]"
+desc = "The four wrestlers' move sets, 24-byte move records, 6704 bytes per slot, loaded from base file + 1 and unpacked by move_record_unpack (0x80075478 + set * 6704 + move * 24). (type: u8[4][6704] (24-byte move records, 279 per slot))"
+status = "likely"
+
+[[data]]
+addr = 0x8007BD78
+name = "A_GENERIC_MOVES"
+type = "u8[88][24]"
+desc = "The generic move records (file 294, loaded by match_load), 24 bytes each indexed by move number, unpacked by wrestler_set_generic_move for kick-outs, misses and self-hits."
+status = "likely"
+
+[[data]]
+addr = 0x8007C5B8
+name = "A_MOVE_ANIMS"
+type = "u16[4][768]"
+desc = "Per slot, 1536 bytes of u16 animation codes for the moves' parts (the wrestler's base file + 2): the anim id is entry[base(move_num) + n] + 4363, with base from the u16 table 0x80030570."
+status = "guess"
+
+[[data]]
+addr = 0x8007DFA8
+name = "A_SLOT_BANK"
+type = "s16[4]"
+desc = "Each slot's name bank (attire) in the match, copied from A_SLOT_BANK_IN by match_setup (negative becomes 0, empty slot 0), passed to the profile lookup for the model and to banner_text_set by camera_update."
+status = "likely"
+
+[[data]]
+addr = 0x8007E010
+name = "A_OBJ_MODELS"
+type = "u8[4][92]"
+desc = "The four loose objects' 92-byte model records: +0 u8 pose flag (1 = remove), +1 probe count, +0x2C probe points 12 bytes each; read by weapon_tip_point and objects_cleanup, byte 0 cleared by 800E2500."
+status = "likely"
+
+[[data]]
+addr = 0x8007E288
+name = "A_SLOT_CONDITION"
+type = "u8[4][8]"
+desc = "Per slot condition record carried between matches (health, body parts, ...), read into the wrestler at match init (800B7CF4) and written back at match end (800BA770)."
+status = "likely"
+
+[[data]]
+addr = 0x8007E850
+name = "A_FALL_TALLIES"
+type = "u8[4][24]"
+desc = "Per-slot battle-royal fall tallies for the results, 24 bytes a slot: +0 human / +1 CPU set at start, counters bumped at +0x03 / +0x17 by result kind."
+status = "likely"
+
+[[data]]
+addr = 0x8007E8B0
+name = "A_SLOT_ROSTER_IN"
+type = "s32[4]"
+desc = "Each slot's roster id as set before the match (<= 0 empty), copied to A_SLOT_ROSTER by match_load and tested by the HUD build."
+status = "likely"
+
+[[data]]
+addr = 0x8007E8D0
+name = "A_MATCH_KIND"
+type = "s32"
+desc = "Match layout index set before the match, indexing the u16 tables 0x800E2D84 (HUD panel count) and 0x800E2F50 (pause slot count), both starting {2, 4, 3, 4}; in a team match value 2 with slot 2 winning shows slot 2's name alone."
+status = "guess"
+values = "0 two wrestlers, 1 four, 2 three (slot 2 alone in team matches), 3 four"
+
+[[data]]
+addr = 0x8007E930
+name = "A_SLOT_BANK_IN"
+type = "s32[4]"
+desc = "Each slot's name bank (attire) as set before the match: match_setup copies it to A_SLOT_BANK, and results_screen uses it to pick the slot's name string."
+status = "likely"
+
+[[data]]
+addr = 0x8007EF2C
+name = "A_COUNTOUT_OPTION"
+type = "s8"
+desc = "The match's count-out setting (set outside the match): 0 off, 1 a 10 count, 2 a 20 count; indexes the start-count table A_COUNTOUT_COUNTS (0x800E3978 = {0, 10, 20}) in the count-out tick / reset, and gates count-outs in the AI's ring return and the floor-state tests."
+status = "likely"
+values = "countout::Off 0, Ten 1, Twenty 2 (No Mercy's countout enum; proven by the table {0, 10, 20} it indexes)"
+
+[[data]]
+addr = 0x8007EF2E
+name = "A_OPT_CAPTIONS_OFF"
+type = "u8"
+desc = "Option byte toggled (^ 1) by pause row 4 together with the count display flag 0x800F9AA2; match_hud_init turns the HUD count display on only while it is 0 (and fewer than 3 panels). Revenge only: No Mercy's row 4 is the camera row."
+status = "likely"
+
+[[data]]
+addr = 0x8007F0D1
+name = "A_CO_TWENTY_FLAG"
+type = "u8"
+desc = "Byte the count-out HUD reads as 'the 20 count' when == 1 (hud_countout_show's end count 20 else 10; hud_countout_digit_popup's warning colours), where No Mercy reads A_COUNTOUT_OPTION == Twenty; not the same byte as Revenge's own count-out option 0x8007EF2C (which uses 2 for twenty), so its writer and true meaning are unknown."
+status = "guess"
+values = "1 = treat as a 20 count; anything else a 10 count"
+
+[[data]]
+addr = 0x8007F0E0
+name = "A_MOVE_STATS"
+type = "u32[4][87][2]"
+desc = "Per-slot move statistics, 87 categories of two saturating u32 counters (696 bytes a slot): [0] bumped by move_stat_count when a move's category is set, [1] (0x8007F0E4) by move_use_count when the move lands / a reversal starts; zeroed per slot by wrestler_reset; category 87 is none."
+status = "likely"
+values = "Wrestler.stat_category (+0x388) 0-86 indexes it, 87 = none; the category meanings are not mapped"
+
+[[data]]
+addr = 0x8007FC10
+name = "A_MATCH_ARENA"
+type = "u8"
+desc = "The match's arena id chosen outside the match: match_setup passes it to arena_build; the floor-whip code lets a runner through an open side into state 0x8D within |x| < 114 in arena 2 or |x| < 44 in arena 0 (aisle widths)."
+status = "guess"
+values = "arena 0 Nitro, 1 Souled Out, 2 SuperBrawl, 3 Bash at the Beach, 4 Halloween Havoc, 5 Starrcade (arena_build's doc)"
+
+[[data]]
+addr = 0x800E290C
+name = "A_PAUSE_ITEM_X"
+type = "u16[35]"
+desc = "Pause menu sprite x by archive file id, indexed from this biased base (data at 0x800E2EA0 = base + 2 x 714 for ids 714-748), read by pause_menu_item / pause_menu_cursor / pause_menu_sprites."
+status = "likely"
+
+[[data]]
+addr = 0x800E2954
+name = "A_PAUSE_ITEM_Y"
+type = "u16[35]"
+desc = "Pause menu sprite y by archive file id, indexed from this biased base (data at 0x800E2EE8 = base + 2 x 714 for ids 714-748)."
+status = "likely"
+
+[[data]]
+addr = 0x800E2B1C
+name = "A_CO_DIGIT_X"
+type = "u16[3]"
+desc = "Screen x of the count-out digits {383 tens, 416 ones, 400 a lone digit under 10}, indexed by each digit's place word 0x800E8B1C (No Mercy A_CO_XSEL)."
+status = "likely"
+
+[[data]]
+addr = 0x800E2B78
+name = "A_CLOCK_EVENT_SOUNDS"
+type = "s16[2]"
+desc = "Per timed pop-up event (0x800E9448), the sound played at steps 6 and 78 of its animation; a negative entry cancels the pop-up when hud_clock_draw fires the event (both entries are -1 in the image, so the pop-ups never show)."
+status = "guess"
+
+[[data]]
+addr = 0x800E2CF4
+name = "A_HUD_CAPTION_SEQS"
+type = "u32[11]"
+desc = "Per HUD count display kind (0x800F99B4, 1-10; entry 0 is not a pointer), a pointer to its list of 2-byte entries (byte +1 + 92, halved, is the image; 0 ends the display, -1 loops) read by hud_count_show_n / hud_count_update / hud_count_tick."
+status = "guess"
+values = "kind: 1 pin count, 4 hold, 6 count-out, 9 the bell (others unnamed)"
+
+[[data]]
+addr = 0x800E2D58
+name = "A_HUD_CAPTION_FRAMES"
+type = "u32[11]"
+desc = "Per HUD count display kind (entry 0 is not a pointer), a pointer to its byte list of entry durations (frames, into 0x800F99B5), parallel to A_HUD_CAPTION_SEQS."
+status = "guess"
+values = "same kinds as A_HUD_CAPTION_SEQS"
+
+[[data]]
+addr = 0x800E3262
+name = "A_LYING_ANIMS"
+type = "s16[36]"
+desc = "The lying animation for each move end pose, indexed directly by end_pose (signed); poses 0-6 are 0, 7-34 hold the lying animations (4036 ...), and from pose 7 on the same data is the zero-ended list A_LYING_ANIM_LIST."
+status = "likely"
+
+[[data]]
+addr = 0x800E3270
+name = "A_LYING_ANIM_LIST"
+type = "s16"
+desc = "A_LYING_ANIMS from pose 7 on, walked as a zero-ended list of the lying animations by dazed_turn_target and lying_anim_settle. (type: s16[])"
+part_of = "0x800E3262 + 0xE"
+status = "likely"
+
+[[data]]
+addr = 0x800E3970
+name = "A_CAM_REQUEST_SLOT_HI"
+type = "u16[4]"
+desc = "{0x100, 0x200, 0x300, 0x400}: (slot + 1) << 8, ORed with a low code (0x20 at the match end, 0x21 for a run-in) into A_CAM_REQUEST."
+status = "likely"
+
+[[data]]
+addr = 0x800E3978
+name = "A_COUNTOUT_COUNTS"
+type = "s8[3]"
+desc = "{0, 10, 20}: the counts a count-out starts from, indexed by A_COUNTOUT_OPTION (0x8007EF2C); loaded into the counts-left byte 0x800FACE8 and used to work out the count made."
+status = "likely"
+
+[[data]]
+addr = 0x800E397C
+name = "A_TEAM_A_TYPE_BITS"
+type = "u16[4]"
+desc = "{0x10, 0x20, 0x40, 0x80}: per slot, the g_match_type upper-half bit that puts it on team A (match_init_wrestlers sets flags_hi 0x2; the result code sums team A's health + spirit by it)."
+status = "likely"
+
+[[data]]
+addr = 0x800E3984
+name = "A_WIN_BITS"
+type = "u16[4]"
+desc = "{1, 2, 4, 8}: per slot, its winner bit in the fall's cause word A_RESULT_CAUSE (recorded by the result code, read back to pick who acts)."
+status = "likely"
+
+[[data]]
+addr = 0x800E398C
+name = "A_LOSE_BITS"
+type = "u16[4]"
+desc = "{0x10, 0x20, 0x40, 0x80}: per slot, its loser bit in the fall's cause word A_RESULT_CAUSE."
+status = "likely"
+
+[[data]]
+addr = 0x800E3C50
+name = "A_RING_CORNERS"
+type = "f32[4][2]"
+desc = "The four ring corner (turnbuckle) points as (x, z) pairs {(230, 230), (230, -230), (-230, -230), (-230, 230)}, indexed by corner / Wrestler.dir 0-3 (nearest corner, corner whips and climbs, AI corner tests)."
+status = "likely"
+
+[[data]]
+addr = 0x800E3C54
+name = "A_RING_CORNERS_Z"
+type = "f32"
+desc = "The z field of A_RING_CORNERS (stride 8), read as mem_f32(0x800E3C54 + 8 x dir)."
+part_of = "0x800E3C50 + 0x4"
+status = "likely"
+
+[[data]]
+addr = 0x800E3C70
+name = "A_CORNER_SPOTS"
+type = "f32[4][2]"
+desc = "Where a wrestler stands in each corner, (x, z) pairs {(205, 205), (205, -205), (-205, -205), (-205, 205)} indexed by Wrestler.dir; written straight into pos.x / pos.z by the run-into-corner, corner-hit and corner-strike states."
+status = "guess"
+
+[[data]]
+addr = 0x800E3C74
+name = "A_CORNER_SPOTS_Z"
+type = "f32"
+desc = "The z field of A_CORNER_SPOTS (f32 (x, z) pairs at 0x800E3C70, stride 8: (205,205), (205,-205), (-205,-205), (-205,205)), indexed by corner (Wrestler.dir); read as mem_f32(0x800E3C74 + 8 * dir) when a wrestler is placed in the corner (corner slump 3835, the 3842 corner move, strike anims 6223/6224)."
+part_of = "0x800E3C70 + 0x4"
+status = "likely"
+
+[[data]]
+addr = 0x800E3C90
+name = "A_SIDE_ANGLES"
+type = "s32[4]"
+desc = "The outward angle from the ring centre toward each ring side (0, 1024, 2048, -1024), indexed by side (Wrestler.dir / ring_zone); runs into the ropes, walks to a side and turns toward a side use it."
+status = "likely"
+values = "index: ring_side 0-3 (enum ring_side)"
+
+[[data]]
+addr = 0x800E3CA0
+name = "A_SIDE_IN_ANGLES"
+type = "s32[4]"
+desc = "The inward angle from each ring side toward the ring centre (2048, -1024, 0, 1024 = A_SIDE_ANGLES + 2048), indexed by ring_zone / dir; the facing on the apron, when entering from a side, or rebounding off the ropes."
+status = "likely"
+values = "index: ring_side 0-3"
+
+[[data]]
+addr = 0x800E3CB0
+name = "A_CORNER_OUT_ANGLES"
+type = "s32[4]"
+desc = "The outward angle from the ring centre toward each corner (512, 1536, -1536, -512), indexed by corner (Wrestler.dir); the facing for climbing / standing at a turnbuckle, tag corner placement and aerial corner clamps; also the run angle for a diagonal d-pad on the floor."
+status = "likely"
+values = "index: corner 0-3"
+
+[[data]]
+addr = 0x800E3CC0
+name = "A_CORNER_IN_ANGLES"
+type = "s32[4]"
+desc = "The inward angle from each corner toward the ring centre (-1536, -512, 512, 1536 = A_CORNER_OUT_ANGLES + 2048), indexed by corner (Wrestler.dir); the facing of a wrestler slumped in / leaving a corner and the axis tag-corner offsets are laid along."
+status = "likely"
+values = "index: corner 0-3"
+
+[[data]]
+addr = 0x800E3CD0
+name = "A_SIDE_DPAD"
+type = "u16[4]"
+desc = "The d-pad bit pointing toward each ring side (0x0800 up, 0x0100 right, 0x0400 down, 0x0200 left), indexed by side / ring_zone / dir; A_SIDE_IN_DPAD follows it as the second half of a u16[8] block."
+status = "likely"
+values = "values: btn d-pad bits (enum btn)"
+
+[[data]]
+addr = 0x800E3CD8
+name = "A_SIDE_IN_DPAD"
+type = "u16[4]"
+desc = "The d-pad bit pointing from each ring side back into the ring (0x0400 down, 0x0200 left, 0x0800 up, 0x0100 right), indexed by ring_zone / side; the reverse of A_SIDE_DPAD, stored right after it."
+status = "likely"
+values = "values: btn d-pad bits"
+
+[[data]]
+addr = 0x800E3CE0
+name = "A_CORNER_DPAD"
+type = "u16[8]"
+desc = "The diagonal d-pad combination pointing at each corner (0x0900 up+right, 0x0500 down+right, 0x0600 down+left, 0x0A00 up+left) in [0..3], followed by the reverse (into the ring) in [4..7] at 0x800E3CE8; indexed by corner / dir / ring quarter."
+status = "likely"
+values = "values: btn d-pad bits"
+
+[[data]]
+addr = 0x800E3CEE
+name = "A_DPAD_BUTTONS"
+type = "u16[9]"
+desc = "A_DIR8_BUTTONS viewed with a 1-based index: mem_u16(0x800E3CEE + 2 * dpad_dir8(dpad)) for dpad_dir8 1-8, i.e. A_DIR8_BUTTONS[d - 1]; index 0 (no d-pad) reads A_CORNER_DPAD[7] but is only ever ANDed with an empty d-pad."
+part_of = "0x800E3CF0 + 0x-2"
+status = "likely"
+values = "index: dpad_dir8 1-8 (enum dir8 + 1)"
+
+[[data]]
+addr = 0x800E3CF0
+name = "A_DIR8_BUTTONS"
+type = "u16[8]"
+desc = "The d-pad bits of each of the eight directions (0x0800, 0x0900, 0x0100, 0x0500, 0x0400, 0x0600, 0x0200, 0x0A00), indexed as A_DIR8_ANGLES; the AI holds them to walk / run in a direction."
+status = "likely"
+values = "index: dir8 0-7; values: btn bits"
+
+[[data]]
+addr = 0x800E3CFC
+name = "A_DPAD_ANGLES"
+type = "s32[9]"
+desc = "A_DIR8_ANGLES viewed with a 1-based index: mem_s32(0x800E3CFC + 4 * dpad_dir8(buttons)) for dpad_dir8 1-8 (0 never read), i.e. the world angle the held d-pad points."
+part_of = "0x800E3D00 + 0x-4"
+status = "likely"
+values = "index: dpad_dir8 1-8"
+
+[[data]]
+addr = 0x800E3D00
+name = "A_DIR8_ANGLES"
+type = "s32[8]"
+desc = "The world angle of each of the eight directions (0, 512, 1024, 1536, 2048, -1536, -1024, -512): even indices the sides, odd the corners; used for whip / evade directions and the AI's direction choice."
+status = "likely"
+values = "index: dir8 0-7"
+
+[[data]]
+addr = 0x800E3F20
+name = "A_SLOT_BITS"
+type = "u32[4]"
+desc = "The per-slot bit in the frame bits 0x800FABD8 (0x1000, 0x2000, 0x4000, 0x8000: 1 << (12 + slot)); moves clear their slot's bit, the replay recorder tests it."
+status = "likely"
+values = "index: slot 0-3"
+
+[[data]]
+addr = 0x800E3F84
+name = "A_APRON_DPAD_PREV"
+type = "u16[4]"
+desc = "Per ring side (ring_zone), the d-pad bit pointing along the apron toward the previous side (0x0200, 0x0800, 0x0100, 0x0400 = A_SIDE_DPAD[(side + 3) & 3]); side_input_check returns 1 and walk_step picks the along-apron walk 4237 when it is held."
+status = "guess"
+
+[[data]]
+addr = 0x800E3F8C
+name = "A_APRON_DPAD_NEXT"
+type = "u16[4]"
+desc = "Per ring side (ring_zone), the d-pad bit pointing along the apron toward the next side (0x0100, 0x0400, 0x0200, 0x0800 = A_SIDE_DPAD[(side + 1) & 3]); side_input_check returns 2 when it is held."
+status = "guess"
+
+[[data]]
+addr = 0x800E77C0
+name = "A_HUD_CAPTION_NODE"
+type = "ModelNode"
+desc = "The count display's render node (a 220-byte model node like the clock glyph nodes), built in match_hud_init, placed each frame by hud_count_message_tick (hud_image_build at x 480 - slide) and freed by hud_free_nodes."
+status = "guess"
+
+[[data]]
+addr = 0x800E77D0
+name = "A_HUD_CAPTION_NODE_DL"
+type = "u32"
+desc = "Count display node +0x10: a pointer word that takes one of the three 2560-byte heap blocks of A_HUD_CAPTION_BUFS each frame; match_hud_init frees the old value as a heap block and clears it, hud_free_nodes clears it before freeing the node."
+part_of = "0x800E77C0 + 0x10"
+status = "guess"
+
+[[data]]
+addr = 0x800E789C
+name = "A_HUD_CAPTION_BUFS"
+type = "u32[3]"
+desc = "Three 2560-byte heap blocks allocated by match_hud_init and freed by hud_free_nodes; hud_count_message_tick stores entry A_HUD_CAPTION_BUF_INDEX into the count node's +0x10 each frame, cycling 0-2."
+status = "guess"
+
+[[data]]
+addr = 0x800E78A8
+name = "A_HUD_CAPTION_GLYPHS"
+type = "u32[19][2]"
+desc = "Nineteen (image, palette) texture pairs for the count display (files 677 + 2k, palettes 676 + 2k, greyed when A_TLUT_GREYSCALE is 1), loaded by match_hud_init with tex_pair_load and freed by hud_free_nodes; hud_count_message_tick draws pair 0x800F9AF8."
+status = "guess"
+
+[[data]]
+addr = 0x800E7940
+name = "A_HUD_CAPTION_BUF_INDEX"
+type = "u16"
+desc = "Which of the three A_HUD_CAPTION_BUFS the count display uses this frame (0-2, stepped mod 3 by hud_count_message_tick, 0 from match_hud_init)."
+status = "likely"
+
+[[data]]
+addr = 0x800E7942
+name = "A_HUD_CAPTION_FLAGS"
+type = "u16"
+desc = "Count display state: 0x80 (128) when idle / hidden (match_hud_init and when the slide-out ends), 0 when hud_count_show_n starts a display or the count functions reset it; hud_count_message_tick skips the display while 0x80 is set and the slide is <= 0."
+status = "guess"
+values = "0x80 idle/hidden, 0 showing"
+
+[[data]]
+addr = 0x800E7950
+name = "A_HUD_CLOCK_NODES"
+type = "ModelNode[5]"
+desc = "The match clock's five glyph nodes (mm:ss, 220 bytes apart), built in match_hud_init, placed by the clock draw (hud_image_build with A_DIGIT_GLYPHS) and freed by hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E7DA0
+name = "A_DIGIT_GLYPHS"
+type = "u32[11][2]"
+desc = "Eleven HUD digit glyph texture pairs (0-9 and the clock colon; files 552-562, palette 551) loaded by match_hud_init with tex_pair_load, drawn by the clock (8 bytes per glyph) and freed by hud_free_nodes."
+status = "likely"
+values = "index: digit 0-9, 10 colon"
+
+[[data]]
+addr = 0x800E7DF8
+name = "A_HUD_PIN_NODE"
+type = "ModelNode"
+desc = "Render node (220 bytes) of the pin count number (1-3), built in hud_init, drawn by hud_count_show (hud_text) and animated by the HUD counts tick (hud_popup_animate); as No Mercy A_HUD_PIN_NODE."
+status = "likely"
+
+[[data]]
+addr = 0x800E7ED8
+name = "A_HUD_PIN_SHADOW_NODE"
+type = "ModelNode"
+desc = "Render node (220 bytes) of the pin count number's shadow, drawn under A_HUD_PIN_NODE; as No Mercy A_HUD_PIN_SHADOW_NODE."
+status = "likely"
+
+[[data]]
+addr = 0x800E7EEC
+name = "A_HUD_PIN_SHADOW_NODE_DISP"
+type = "u32"
+desc = "A_HUD_PIN_SHADOW_NODE + 0x14: pointer to the pin count shadow node's display record (bit 0x80 hides it), hidden / shown alongside A_HUD_PIN_NODE_DISP."
+part_of = "0x800E7ED8 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800E7F8C
+name = "A_HUD_PIN_SPRITES_BY_COUNT"
+type = "u8[44]"
+desc = "A_HUD_PIN_SPRITES - 44: not a real record (it falls inside A_HUD_PIN_SHADOW_NODE); the base the code indexes with the pin count 1-3 (+ 44 * count) to reach A_HUD_PIN_SPRITES[count - 1]."
+part_of = "0x800E7FB8 + 0x-2C"
+status = "likely"
+
+[[data]]
+addr = 0x800E7FB8
+name = "A_HUD_PIN_SPRITES"
+type = "u8[3][44]"
+desc = "Pin count number sprite records (44 bytes each) for counts 1, 2, 3 (files 568-570, palette 567), allocated in hud_init and freed in hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E8014
+name = "A_HUD_PIN_SHADOW_SPRITES_BY_COUNT"
+type = "u8[44]"
+desc = "A_HUD_PIN_SHADOW_SPRITES - 44: not a real record (it falls inside A_HUD_PIN_SPRITES); the base indexed with the pin count 1-3 (+ 44 * count) to reach A_HUD_PIN_SHADOW_SPRITES[count - 1]."
+part_of = "0x800E8040 + 0x-2C"
+status = "likely"
+
+[[data]]
+addr = 0x800E8040
+name = "A_HUD_PIN_SHADOW_SPRITES"
+type = "u8[3][44]"
+desc = "Pin count shadow sprite records (44 bytes each) for counts 1, 2, 3 (files 564-566, palette 563), allocated in hud_init and freed in hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E80C8
+name = "A_CO_NODES"
+type = "ModelNode[2]"
+desc = "The count-out digit render nodes, tens then ones (220 bytes apart, ones at 0x800E81A4), built in hud_init and drawn by hud_countout_number / the counts tick."
+status = "likely"
+
+[[data]]
+addr = 0x800E80DC
+name = "A_CO_NODE_DISP"
+type = "u32"
+desc = "A_CO_NODES + 0x14: the tens digit node's display record pointer (bit 0x80 hides it); the ones node's is at +220 (0x800E81B8)."
+part_of = "0x800E80C8 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800E81A4
+name = "A_CO_ONES_NODE"
+type = "ModelNode"
+desc = "A_CO_NODES[1]: the count-out ones digit render node, addressed directly by hud_countout_number and the counts tick."
+part_of = "0x800E80C8 + 0xDC"
+status = "likely"
+
+[[data]]
+addr = 0x800E81B8
+name = "A_CO_ONES_NODE_DISP"
+type = "u32"
+desc = "A_CO_NODES[1] + 0x14: the ones digit node's display record pointer (bit 0x80 hides it)."
+part_of = "0x800E80C8 + 0xF0"
+status = "likely"
+
+[[data]]
+addr = 0x800E8280
+name = "A_CO_SHADOW_NODES"
+type = "ModelNode[2]"
+desc = "The count-out digit shadow render nodes, tens then ones (220 apart, ones at 0x800E835C), built in hud_init."
+status = "likely"
+
+[[data]]
+addr = 0x800E8294
+name = "A_CO_SHADOW_NODE_DISP"
+type = "u32"
+desc = "A_CO_SHADOW_NODES + 0x14: the tens shadow node's display record pointer (bit 0x80 hides it); the ones shadow's is at +220 (0x800E8370)."
+part_of = "0x800E8280 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800E835C
+name = "A_CO_ONES_SHADOW_NODE"
+type = "ModelNode"
+desc = "A_CO_SHADOW_NODES[1]: the count-out ones digit shadow render node."
+part_of = "0x800E8280 + 0xDC"
+status = "likely"
+
+[[data]]
+addr = 0x800E8370
+name = "A_CO_ONES_SHADOW_NODE_DISP"
+type = "u32"
+desc = "A_CO_SHADOW_NODES[1] + 0x14: the ones shadow node's display record pointer (bit 0x80 hides it)."
+part_of = "0x800E8280 + 0xF0"
+status = "likely"
+
+[[data]]
+addr = 0x800E8438
+name = "A_CO_SPRITES"
+type = "u8[2][10][44]"
+desc = "Count-out digit sprite records (44 bytes each), digits 0-9 for the tens then (at +440, 0x800E85F0) the ones, both from files 581-590 with palette 567; allocated in hud_init, freed in hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E85F0
+name = "A_CO_ONES_SPRITES"
+type = "u8[10][44]"
+desc = "A_CO_SPRITES + 440: the ones-digit half of the count-out sprites (A_CO_SPRITES[1])."
+part_of = "0x800E8438 + 0x1B8"
+status = "likely"
+
+[[data]]
+addr = 0x800E87A8
+name = "A_CO_SHADOW_SPRITES"
+type = "u8[2][10][44]"
+desc = "Count-out digit shadow sprite records (44 bytes each), tens then (at +440, 0x800E8960) ones, files 571-580 with palette 563; allocated in hud_init, freed in hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E8960
+name = "A_CO_ONES_SHADOW_SPRITES"
+type = "u8[10][44]"
+desc = "A_CO_SHADOW_SPRITES + 440: the ones-digit half of the count-out shadow sprites (A_CO_SHADOW_SPRITES[1])."
+part_of = "0x800E87A8 + 0x1B8"
+status = "likely"
+
+[[data]]
+addr = 0x800E8B1C
+name = "A_CO_XSEL"
+type = "s16[2]"
+desc = "Each count-out digit's x position index into the u16 table 0x800E2B1C (tens at +0, ones at +2 / 0x800E8B1E), written when a new count is drawn (0x80096854) and read by hud_counts_tick (0x80096210) to place the digit nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E8B1E
+name = "A_CO_XSEL_ONES"
+type = "s16"
+desc = "The ones digit's x index (A_CO_XSEL[1]); 2 for a lone digit under 10, else 1."
+part_of = "0x800E8B1C + 0x2"
+status = "likely"
+values = "0 tens x, 1 ones x (two digits), 2 lone-digit x"
+
+[[data]]
+addr = 0x800E8B28
+name = "A_HUD_MSG_NODE"
+type = "ModelNode"
+desc = "Render node of the slide-in HUD message started by hud_message_show (kind 0 from hud_submission_message, 1 from hud_near_fall_message), drawn white with A_HUD_MSG_SPRITES and animated by hud_count_message_tick; built in match_hud_init."
+status = "likely"
+
+[[data]]
+addr = 0x800E8B3C
+name = "A_HUD_MSG_NODE_DISP"
+type = "u32"
+desc = "A_HUD_MSG_NODE +0x14: pointer to its display record, whose first word's bit 0x80 hides the message (tested by hud_message_show, cleared / set by hud_count_message_tick)."
+part_of = "0x800E8B28 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800E8C08
+name = "A_HUD_MSG_SHADOW_NODE"
+type = "ModelNode"
+desc = "Second (shadow) render node of the HUD message, drawn with A_HUD_MSG_SHADOW_SPRITES in white or (0, 87, 255) during the slide; its display pointer is at +0x14 (0x800E8C1C). Not contiguous with A_HUD_MSG_NODE (224 bytes after it)."
+status = "likely"
+
+[[data]]
+addr = 0x800E8CE8
+name = "A_HUD_MSG_SPRITES"
+type = "u8[2][44]"
+desc = "The HUD message's two sprite records by kind (44 bytes each), files from the u16 table 0x800E2BEC + 1 with palette 550; allocated in match_hud_init and freed in hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E8D40
+name = "A_HUD_MSG_SHADOW_SPRITES"
+type = "u8[2][44]"
+desc = "The HUD message's shadow sprite records by kind (files from 0x800E2BEC, palette 549), drawn on A_HUD_MSG_SHADOW_NODE."
+status = "likely"
+
+[[data]]
+addr = 0x800E8D98
+name = "A_HUD_MSG_KIND"
+type = "s16"
+desc = "The HUD message showing (0 or 1; hud_message_show ignores 2 and up), selecting the sprite in A_HUD_MSG_SPRITES / A_HUD_MSG_SHADOW_SPRITES; 0 at HUD init."
+status = "likely"
+values = "0 the pins-and-holds message (hud_submission_message), 1 the near-fall message (hud_near_fall_message)"
+
+[[data]]
+addr = 0x800E8D9A
+name = "A_HUD_MSG_STEP"
+type = "s16"
+desc = "The HUD message's animation step: 0 when hud_message_show starts it, counted up by hud_count_message_tick (slide in 0-11, hold, fades, hidden from 63), -1 idle (init and when over)."
+status = "likely"
+
+[[data]]
+addr = 0x800E8DA0
+name = "A_RESULT_MSG_NODE"
+type = "ModelNode"
+desc = "Render node of the fall-result message (A_RESULT_MSG_KIND), animated by hud_popup_animate in hud_counts_tick with A_RESULT_MSG_SPRITES; display record pointer at +0x14 (0x800E8DB4)."
+status = "likely"
+
+[[data]]
+addr = 0x800E8E80
+name = "A_RESULT_MSG_SHADOW_NODE"
+type = "ModelNode"
+desc = "Shadow render node of the fall-result message, drawn with A_RESULT_MSG_SHADOW_SPRITES; display record pointer at +0x14 (0x800E8E94)."
+status = "likely"
+
+[[data]]
+addr = 0x800E8F60
+name = "A_RESULT_MSG_SPRITES"
+type = "u8[7][44]"
+desc = "The seven result-message sprite records by kind (44 bytes each), files from the s16 table 0x800E2B54 (match type high-half bit 0x400) or 0x800E2B34, palette 567; allocated in match_hud_init, freed in hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E9098
+name = "A_RESULT_MSG_SHADOW_SPRITES"
+type = "u8[7][44]"
+desc = "The seven result-message shadow sprite records by kind, files from 0x800E2B44 or 0x800E2B24, palette 563."
+status = "likely"
+
+[[data]]
+addr = 0x800E91D0
+name = "A_RESULT_MSG_STEP"
+type = "s16"
+desc = "The result message's animation step: cleared by hud_result_message, counted up each frame by hud_counts_tick and passed to hud_popup_animate (sound by kind on step 6)."
+status = "likely"
+
+[[data]]
+addr = 0x800E91D8
+name = "A_CLOCK_EVENT_NODE"
+type = "ModelNode"
+desc = "Render node of the clock-timed pop-up (A_CLOCK_EVENT), animated by hud_timed_popup_animate in hud_counts_tick with A_CLOCK_EVENT_SPRITES; display record pointer at +0x14 (0x800E91EC)."
+status = "guess"
+
+[[data]]
+addr = 0x800E92B8
+name = "A_CLOCK_EVENT_LAYER_NODE"
+type = "ModelNode"
+desc = "Shadow render node of the clock-timed pop-up, drawn with A_CLOCK_EVENT_LAYER_SPRITES; display record pointer at +0x14 (0x800E92CC)."
+status = "guess"
+
+[[data]]
+addr = 0x800E9398
+name = "A_CLOCK_EVENT_SPRITES"
+type = "u8[2][44]"
+desc = "The timed pop-up's two sprite records by index, files from the s16 table 0x800E2B74 + 1 with palette 567 (no texture when the entry is negative); freed in hud_free_nodes."
+status = "guess"
+
+[[data]]
+addr = 0x800E93F0
+name = "A_CLOCK_EVENT_LAYER_SPRITES"
+type = "u8[2][44]"
+desc = "The timed pop-up's two shadow sprite records by index, files from 0x800E2B74 with palette 563."
+status = "guess"
+
+[[data]]
+addr = 0x800E9448
+name = "A_CLOCK_EVENT"
+type = "s16"
+desc = "The clock-timed pop-up showing, an index into A_CLOCK_EVENT_SPRITES and the sound table 0x800E2B78: set by hud_clock_draw when the timed-event list's minute / second match the clock (-1 when its 0x800E2B78 entry is negative), -1 none (init and when over)."
+status = "guess"
+
+[[data]]
+addr = 0x800E944A
+name = "A_CLOCK_EVENT_STEP"
+type = "s16"
+desc = "The timed pop-up's animation step: cleared by hud_clock_draw when one starts, counted up by hud_counts_tick and passed to hud_timed_popup_animate (sounds on steps 6 and 78)."
+status = "guess"
+
+[[data]]
+addr = 0x800E9450
+name = "A_INTRO_BANNER_NODES"
+type = "ModelNode[2]"
+desc = "The match-start banner's two front render nodes (220 bytes, display pointer at +0x14), drawn with A_INTRO_BANNER_SPRITES; A_INTRO_BANNER_SHADOW_NODES follows directly, and hud_intro_banner_start / hud_banner_play walk all four (front i, shadow i + 2) as one block."
+status = "likely"
+
+[[data]]
+addr = 0x800E9608
+name = "A_INTRO_BANNER_SHADOW_NODES"
+type = "ModelNode[2]"
+desc = "The match-start banner's two shadow quad nodes (220 bytes, hide word at +0x14), drawn with A_INTRO_BANNER_SHADOW_SPRITES: red at alpha 0 by hud_intro_banner_start, then faded in and out first (quads 2-3) by hud_banner_play; contiguous with the two front nodes at 0x800E9450 (= 0x800E9450 + 440), so the four form one ModelNode[4] that init / free split 2 + 2."
+status = "likely"
+
+[[data]]
+addr = 0x800E97C0
+name = "A_INTRO_BANNER_SPRITES"
+type = "u8[2][44]"
+desc = "The match-start banner's two front sprite records (44 bytes), textures file v + 1 / palette 567 from the u16 table 0x800E2BF0, drawn on nodes 0x800E9450 + 220i; allocated by match_hud_init, freed by hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E9818
+name = "A_INTRO_BANNER_SHADOW_SPRITES"
+type = "u8[2][44]"
+desc = "The match-start banner's two shadow sprite records (file v / palette 563 from the table 0x800E2BF0), drawn on A_INTRO_BANNER_SHADOW_NODES; they directly follow A_INTRO_BANNER_SPRITES (+88), so hud_banner_play treats all four as quads 0-3."
+status = "likely"
+
+[[data]]
+addr = 0x800E9870
+name = "A_INTRO_BANNER_STEP"
+type = "s16"
+desc = "The match-start banner's frame counter: -1 idle (match_hud_init, and hud_banner_play at frame 24), 0 from hud_intro_banner_start, counted up each frame by hud_banner_play through its 24-frame cross-fade."
+status = "likely"
+
+[[data]]
+addr = 0x800E9878
+name = "A_HITS_LEFT_NODES"
+type = "ModelNode[4]"
+desc = "Each slot's hits-left panel node (220 bytes, hide word pointer at +0x14 = A_HITS_LEFT_NODE_DISP), built by match_hud_init and drawn by hud_panels_draw with A_HITS_LEFT_SPRITES while hud_combo_hits_left is positive; Revenge only."
+status = "likely"
+
+[[data]]
+addr = 0x800E988C
+name = "A_HITS_LEFT_NODE_DISP"
+type = "u32"
+desc = "A_HITS_LEFT_NODES + 0x14 (+220 per slot): pointer to the hits-left node's display record whose bit 0x80 hides it; tested / shown / hidden by hud_panels_draw, hidden by hud_panels_hide."
+part_of = "0x800E9878 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800E9BE8
+name = "A_HITS_LEFT_PAIRS"
+type = "u32[2][10][2]"
+desc = "Twenty texture pointer pairs (image, palette) of the hits-left digits, files 591-610 with palette 611 (tex_pair_load in match_hud_init): counts 1-10 for left-hand panels, then counts 1-10 for right-hand ones; hud_panels_draw indexes them from the biased bases 0x800E9BE0 / 0x800E9C30 (+8 x count)."
+status = "likely"
+
+[[data]]
+addr = 0x800E9C88
+name = "A_HITS_LEFT_SPRITES"
+type = "u8[4][44]"
+desc = "Each slot's hits-left sprite record (44 bytes), rebound by hud_panels_draw to the A_HITS_LEFT_PAIRS entry of the new count and drawn on A_HITS_LEFT_NODES; allocated by match_hud_init, freed by hud_free_nodes."
+status = "likely"
+
+[[data]]
+addr = 0x800E9D38
+name = "A_HITS_LEFT_SHOWN"
+type = "s8[4]"
+desc = "Per slot the hits-left count last shown on its panel (-1 at match_hud_init, 0 from hud_panels_hide); hud_panels_draw rebuilds the panel only when hud_combo_hits_left differs from it."
+status = "likely"
+
+[[data]]
+addr = 0x800E9D40
+name = "A_PANEL_SLOTS"
+type = "u8[4][12]"
+desc = "Each HUD panel's 12-byte record (No Mercy's function-local A_SLOT 0x80154638): +0 place in bits 0-1 and the spirit rise / fall marker in bits 6-7, +1 badge blink counter, +2 bounce phase, +3 marker frames left, s16 +4 spirit shown, s16 +6 SPECIAL frames left, s16 +8 / +10 x / y; set up by hud_layout, used by hud_panels_draw and hud_panel_copy_template."
+status = "likely"
+values = "+0 bits 0-1 panel place: 0 top left, 1 bottom left, 2 top right, 3 bottom right (bit 1 = right side); +0 bits 6-7 marker: 0x40 spirit rose, 0x80 fell"
+
+[[data]]
+addr = 0x800E9D70
+name = "A_FRAME_NODES"
+type = "ModelNode[4]"
+desc = "Each slot's panel frame render node (220 bytes, hide word pointer at +0x14), built by match_hud_init and drawn by hud_layout with A_FRAME_SPRITES; as No Mercy's A_FRAME_NODES."
+status = "likely"
+
+[[data]]
+addr = 0x800E9D84
+name = "A_FRAME_NODE_DISP"
+type = "u32"
+desc = "A_FRAME_NODES + 0x14 (+220 per slot): the panel frame node's display-record pointer (bit 0x80 hides it), hidden by hud_panels_hide and shown by hud_panels_draw; as No Mercy's A_FRAME_NODE_DISP."
+part_of = "0x800E9D70 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800EA0E0
+name = "A_PANEL_PAIRS"
+type = "u32[4][2]"
+desc = "Each slot's panel texture pointer pair (image, palette): cleared then loaded by match_hud_init (file 638 / palette 629 for an empty slot, else portrait 632 + n), the template copied into its image by hud_panel_copy_template, its palette overwritten by hud_panels_draw; as No Mercy's A_PANEL_PAIRS."
+status = "likely"
+
+[[data]]
+addr = 0x800EA0E4
+name = "A_PANEL_PAIRS_PALETTE"
+type = "u32"
+desc = "A_PANEL_PAIRS + 4 (+8 per slot): the slot panel's palette pointer, the destination of hud_panels_draw's 8-word palette copy (No Mercy writes it as A_PANEL_PAIRS + 8 slot + 4)."
+part_of = "0x800EA0E0 + 0x4"
+status = "likely"
+
+[[data]]
+addr = 0x800EA100
+name = "A_PANEL_TEMPLATES"
+type = "u32[2][2]"
+desc = "The left / right panel template texture pairs (files 638 / 639, palette 628) that hud_panel_copy_template copies into a slot's panel image by its place >> 1; as No Mercy's A_PANEL_TEMPLATES."
+status = "likely"
+
+[[data]]
+addr = 0x800EA110
+name = "A_PALETTES"
+type = "u32[20][2]"
+desc = "The 20 panel palette pairs (file 0, palettes from the s16 table 0x800E2C14) whose palette pointer (+4, read through 0x800EA114) hud_panels_draw copies over a slot's panel palette; as No Mercy's A_PALETTES."
+status = "likely"
+values = "index (A_PALETTE_NOW): with 3+ panels (side | in-play) + 2, or in match type 0x400 in-play | pad << 1; with 1-2 panels 3 / 5 (left / right); +10 (or side | 0xD) while SPECIAL or spirit 100; 20 = none yet"
+
+[[data]]
+addr = 0x800EA1B0
+name = "A_FRAME_SPRITES"
+type = "u8[4][44]"
+desc = "Each slot's panel frame sprite record (44 bytes), bound to its A_PANEL_PAIRS texture by match_hud_init and drawn into A_FRAME_NODES by hud_layout; as No Mercy's A_FRAME_SPRITES."
+status = "likely"
+
+[[data]]
+addr = 0x800EA5D8
+name = "A_BADGE_SPECIAL_PAIR"
+type = "u32[2]"
+desc = "Texture pointer pair (image, palette) loaded by match_hud_init from files 641 / 640 and bound to A_BADGE_SPECIAL_SPRITES; freed by hud_free_nodes; as No Mercy's A_BADGE_SPECIAL_PAIR."
+status = "likely"
+
+[[data]]
+addr = 0x800EA5E0
+name = "A_BADGE_EMPTY_PAIR"
+type = "u32[2]"
+desc = "Texture pointer pair loaded by match_hud_init from files 643 / 642 and bound to A_BADGE_EMPTY_SPRITES (the spirit-0 badge); as No Mercy's A_BADGE_EMPTY_PAIR."
+status = "likely"
+
+[[data]]
+addr = 0x800EA5E8
+name = "A_BADGE_SPECIAL_SPRITES"
+type = "u8[4][44]"
+desc = "Per-slot sprite records of the SPECIAL badge (spirit 100), bound to A_BADGE_SPECIAL_PAIR and drawn on A_BADGE_NODES by hud_panels_draw; as No Mercy's A_BADGE_SPECIAL_SPRITES."
+status = "likely"
+
+[[data]]
+addr = 0x800EA698
+name = "A_BADGE_EMPTY_SPRITES"
+type = "u8[4][44]"
+desc = "Per-slot sprite records of the spirit-0 badge, bound to A_BADGE_EMPTY_PAIR and drawn on A_BADGE_NODES by hud_panels_draw; as No Mercy's A_BADGE_EMPTY_SPRITES."
+status = "likely"
+
+[[data]]
+addr = 0x800EA748
+name = "A_HUD_ICON_PAIRS"
+type = "u32[2][2]"
+desc = "Two texture pointer pairs loaded by match_hud_init as file v + 1 / palette v from the u16 table 0x800E2C08: [0] bound to the marker sprites 0x800EAAC8 of occupied slots, [1] (0x800EA750) to the fixed sprite 0x800EAC58; as No Mercy's A_HUD_ICON_PAIRS (which has four)."
+status = "likely"
+
+[[data]]
+addr = 0x800EA758
+name = "A_MARK_NODES"
+type = "ModelNode[4]"
+desc = "Per-slot HUD render node (220 bytes each) of the apron-walk marker sprite A_MARK_SPRITES; built by hud_init and drawn by hud_panels_draw (step 6), display-record word at +0x14 (A_MARK_NODE_DISP)."
+status = "likely"
+
+[[data]]
+addr = 0x800EA76C
+name = "A_MARK_NODE_DISP"
+type = "u32"
+desc = "A_MARK_NODES + 0x14: slot 0's marker node display-record pointer (+220 per slot), shown 8 frames in 16 while apron_walk_dpad holds and hidden otherwise, and hidden by hud_layout."
+part_of = "0x800EA758 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800EA790
+name = "A_PAUSE_FILES_BY_ID"
+type = "u32[35]"
+desc = "Not a real record: A_PAUSE_FILES - 4 x 714, the biased base pause_menu_item / pause_menu_sprites index with a raw archive file id (714-748) to get that loaded file's heap pointer (image or palette)."
+part_of = "0x800EB2B8 + 0x-B28"
+status = "likely"
+
+[[data]]
+addr = 0x800EAAC8
+name = "A_MARK_SPRITES"
+type = "u8[4][44]"
+desc = "Per-slot apron-walk marker sprite records (44 bytes each), allocated in hud_init and bound to the icon pair 0x800EA748 for slots whose 0x8007E8B0 word is > 0, drawn into A_MARK_NODES, freed by hud_free."
+status = "likely"
+
+[[data]]
+addr = 0x800EAC58
+name = "A_BLINK_SPRITE"
+type = "u8[44]"
+desc = "One HUD sprite record bound by hud_init to the icon pair 0x800EA750 on node 0x800EAB78 and drawn once at (64, 24) scale 2 x 1; that node's display record (word 0x800EAB8C) is blinked by hud_draw_all; freed (once per slot pass) by hud_free."
+status = "likely"
+
+[[data]]
+addr = 0x800EAC88
+name = "A_BAR_NODES"
+type = "ModelNode[4]"
+desc = "Per-slot HUD render node (220 bytes) of the spirit bar sprite A_BAR_SPRITES; built by hud_init, drawn by hud_panels_draw step 5 with length spirit * 0.5 + bounce; display word at +0x14 (A_BAR_NODE_DISP)."
+status = "likely"
+
+[[data]]
+addr = 0x800EAC9C
+name = "A_BAR_NODE_DISP"
+type = "u32"
+desc = "A_BAR_NODES + 0x14: slot 0's spirit-bar node display-record pointer (+220 per slot), shown by hud_panels_draw with the panel frame and hidden by hud_layout."
+part_of = "0x800EAC88 + 0x14"
+status = "likely"
+
+[[data]]
+addr = 0x800EAFF8
+name = "A_BAR_SPRITES"
+type = "u8[4][44]"
+desc = "Per-slot spirit bar sprite records (44 bytes), allocated in hud_init, drawn into A_BAR_NODES by hud_panels_draw, freed by hud_free."
+status = "likely"
+
+[[data]]
+addr = 0x800EB0C0
+name = "A_TEXT_LAYER_NODE_DL"
+type = "u32"
+desc = "Field +0x10 of the text layer's screen node (0x800EB0B0): the display list it draws, published each frame by results_page_draw from A_TEXT_LAYER_DLS and cleared by match_texts_free."
+status = "likely"
+
+[[data]]
+addr = 0x800EB18C
+name = "A_TEXT_LAYER_DLS"
+type = "u32[3]"
+desc = "The text layer's three 8192-byte display-list buffers (heap pointers) allocated by text_layer_build, cycled by the list index 0x800E2E9A in results_page_draw and freed by match_texts_free."
+status = "likely"
+
+[[data]]
+addr = 0x800EB19C
+name = "A_BANNER_REC"
+type = "u8[16]"
+desc = "The name banner's text record drawn by hud_text_dl: +0 palette index (-1 hidden, 0 once the panel is open), +2 align (1), +4 x (240), +6 y (180), +8 text handle, +0xC the slot shown, +0xE age."
+status = "likely"
+values = "+0: -1 hidden, 0 shown"
+
+[[data]]
+addr = 0x800EB1A4
+name = "A_BANNER_TEXT"
+type = "u32"
+desc = "A_BANNER_REC + 8: the banner text handle from text_create (banner_text_set), released by banner_text_set / match_texts_free; 0 when none."
+part_of = "0x800EB19C + 0x8"
+status = "likely"
+
+[[data]]
+addr = 0x800EB1A8
+name = "A_BANNER_NAME"
+type = "s16"
+desc = "A_BANNER_REC + 0xC: the slot whose name the banner shows (results_page_text opens the panel while >= 0 and drops it to -1 after 3 frames' age); banner_text_set compares against it."
+part_of = "0x800EB19C + 0xC"
+status = "likely"
+values = "-1 none; 0-3 the slot shown; 4 the previous text was just released, the name is made on a later call (No Mercy's banner_name::Released is 0x1000)"
+
+[[data]]
+addr = 0x800EB1AC
+name = "A_TEXT_B_REC"
+type = "u8[16]"
+desc = "The text layer's second text record, the end-of-match result message: +0 palette (-1 hidden, 0 once results_screen made it), +2 align 1, +4 x 240, +6 y 140, +8 text handle, +0xC the string buffer pointer; drawn by results_page_draw while A_TEXT_B_SHOW >= 0."
+status = "likely"
+values = "+0: -1 hidden, 0 shown"
+
+[[data]]
+addr = 0x800EB1B2
+name = "A_TEXT_B_Y"
+type = "s16"
+desc = "A_TEXT_B_REC + 6: the result message's y (140 from text_layer_build), moved up 30 by results_screen when a team result gets the cause-0x400 prefix."
+part_of = "0x800EB1AC + 0x6"
+status = "likely"
+
+[[data]]
+addr = 0x800EB1B4
+name = "A_TEXT_B_TEXT"
+type = "u32"
+desc = "A_TEXT_B_REC + 8: the result message's text handle from text_create in results_screen, released by match_texts_free when set."
+part_of = "0x800EB1AC + 0x8"
+status = "likely"
+
+[[data]]
+addr = 0x800EB1B8
+name = "A_TEXT_B_BUF"
+type = "u32"
+desc = "A_TEXT_B_REC + 0xC: pointer to the 256-byte string buffer text_layer_build allocates and empties, filled by results_screen (names and result line), freed by match_texts_free."
+part_of = "0x800EB1AC + 0xC"
+status = "likely"
+
+[[data]]
+addr = 0x800EB1BC
+name = "A_TEXT_LAYER_DRAWN"
+type = "s16"
+desc = "Set to 1 by results_page_draw when it draws the second record and 0 by text_layer_build; while set results_page_draw stops rebuilding the layer's list."
+status = "likely"
+
+[[data]]
+addr = 0x800EB1BE
+name = "A_TEXT_B_SHOW"
+type = "s16"
+desc = "Second text record switch: -1 off (text_layer_build); results_screen stores its health_gap argument here (>= 0) once, which both stops it rebuilding the message and makes results_page_draw draw it each frame."
+status = "likely"
+
+[[data]]
+addr = 0x800EB1D0
+name = "A_PAUSE_NODE_DL"
+type = "u32"
+desc = "Field +0x10 of the pause menu's screen node (0x800EB1C0): the display list it draws (this frame's buffer from 0x800EB29C, set by pause_menu_update), cleared by match_hud_free."
+status = "likely"
+
+[[data]]
+addr = 0x800EB29C
+name = "A_PAUSE_DLS"
+type = "u32[3]"
+desc = "The pause menu's three 4096-byte display-list buffers (heap pointers, each started with G_ENDDL in pause_menu_init), indexed by the byte at 0x800E2F58 and freed by 0x800998EC; No Mercy's A_PAUSE_DLS."
+status = "likely"
+
+[[data]]
+addr = 0x800EB2AC
+name = "A_PAUSE_ROW_OFF"
+type = "s8[6]"
+desc = "Per pause-menu row: 0 open, -1 closed (the cursor skips it); all opened in pause_menu_init, then rows 1, 4, 5 closed by match type (0x1000 with pads in play, not singles, tag)."
+status = "likely"
+values = "0 open, -1 (0xFF) closed"
+
+[[data]]
+addr = 0x800EB2B2
+name = "A_PAUSE_PRESENT"
+type = "s16"
+desc = "How many of the first A_PAUSE_SLOTS (0x800EB2B4) words at A_SLOT_PAD_IN are nonzero, counted in pause_menu_init; > 0 closes row 1 under match type 0x1000 and picks the alternate palette in the pause draw."
+status = "likely"
+
+[[data]]
+addr = 0x800EB2B6
+name = "A_PAUSE_PLAYER"
+type = "s16"
+desc = "The pausing pad as 0-3 (pause_menu_update's player - 1), picking the player sprite and palette file 716 + n in the pause draw."
+status = "likely"
+
+[[data]]
+addr = 0x800EB37C
+name = "A_CAM_VIEW_BLOCK"
+type = "f32[6]"
+desc = "The camera handed to the renderer: eye x, y, z then look-at x, y, z, both z negated, written from A_CAM_CUR by the camera update paths and passed by match_setup / match_draw to the view build; No Mercy's A_CAM_VIEW_BLOCK."
+status = "likely"
+
+[[data]]
+addr = 0x800EB394
+name = "A_MATCH_LIGHT_POS"
+type = "Vec3"
+desc = "The match light's vector, set to (0, 400, 0) in match_setup and passed each frame by match_draw to light_set on one wrestler's model."
+status = "likely"
+
+[[data]]
+addr = 0x800EB420
+name = "A_COMBO_HITS_LEFT"
+type = "s16[4]"
+desc = "Per slot: strike-combo hits left, set to 10 (flags78 SPECIAL) or 6 at the combo start in state 0x4B and counted down per strike; read by the defender's state, the counter check, the meter (x 10) and the HUD. First of seven s16[4] per-slot combo tables (0x800EB420-0x800EB457)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB430
+name = "A_COMBO_OPEN_DEF_ANIM"
+type = "s16[4]"
+desc = "Per attacker slot: animation 1 (the defender's) of move 236, the combo opener, stored at the combo start and played by the defender in state 0x4C step 0."
+status = "likely"
+
+[[data]]
+addr = 0x800EB440
+name = "A_COMBO_STRIKE_DEF_ANIM"
+type = "s16[4]"
+desc = "Per attacker slot: animation 1 (the defender's) of move 237, the repeated combo strike, stored at the combo start and played or replayed by the defender in state 0x4C and on a counter."
+status = "likely"
+
+[[data]]
+addr = 0x800EB450
+name = "A_COMBO_FINISH_DEF_ANIM"
+type = "s16[4]"
+desc = "Per slot (the attacker's), the animation 1 (defender's side) of strike-combo move 238 (the finisher), stored by state_4B_strike_exchange_attacker_body step 0 and played by the defender in state 0x4C step 7."
+status = "likely"
+
+[[data]]
+addr = 0x800EB465
+name = "g_match_phase"
+type = "s8"
+desc = "The match phase match_tick switches on (0 setup, 1 the pre-play wait, 2 play, 3 the fall, 4 the end), incremented to move on and cleared by match setup."
+status = "likely"
+values = "0 setup (clears counters), 1 wait (31 frames, 0x800EB460), 2 play, 3 fall recorded, 4 end / results"
+
+[[data]]
+addr = 0x800EB466
+name = "g_update_first_slot"
+type = "s8"
+desc = "The slot wrestlers_update_all starts each pass at; advanced (slot + 1) & 3 every frame so the update order rotates, cleared by match_tick phase 0."
+status = "likely"
+
+[[data]]
+addr = 0x800EB468
+name = "A_COUNTOUT_CLOCK"
+type = "s16[3]"
+desc = "The count-out clock (minutes, seconds, frames), restarted by countout_reset / countout_tick and run at 30 frames a second while somebody is outside; the seconds word (0x800EB46A) decides when a count comes."
+status = "likely"
+
+[[data]]
+addr = 0x800EB46E
+name = "A_PIN_SHOWN"
+type = "s8"
+desc = "The referee's pin count (0-3) last shown for the slot being counted; a change plays the count's sound, 3 records the fall; reset to 0 by pin_counts_reset."
+status = "likely"
+
+[[data]]
+addr = 0x800EB470
+name = "A_HEALTH_GAP"
+type = "s16"
+desc = "The winners' minus the losers' average health (floored at 0, x 100 / 255), set by match_record_fall and passed to results_screen by the end phase."
+status = "likely"
+
+[[data]]
+addr = 0x800EB472
+name = "A_NO_RESULTS"
+type = "s16"
+desc = "Set to 1 by match_abandon (0x800B8C94) so the end phase skips copying the results bytes; cleared by match_tick phase 0."
+status = "likely"
+
+[[data]]
+addr = 0x800EB474
+name = "A_ENTRANT_COUNT"
+type = "s16"
+desc = "Battle royal: the number of entrants in the run-in list (0x8007FBC0), set at match start."
+status = "likely"
+
+[[data]]
+addr = 0x800EB476
+name = "A_ENTRANTS_WAITING"
+type = "u16"
+desc = "Battle royal: entrants still waiting to come in (count - 4 at match start, one off as each enters)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB478
+name = "A_ENTRANT_NEXT"
+type = "s16"
+desc = "Battle royal: index of the next entrant to come in from the run-in list (starts at 4, incremented as each enters); below A_ENTRANT_COUNT means more are to come."
+status = "likely"
+
+[[data]]
+addr = 0x800EB4B8
+name = "A_HIT_FLASH_TIMER"
+type = "s16[4]"
+desc = "Per slot, the hit-flash countdown: set to 30 by wrestler_add_health on a loss, counted down by hit_flash_tick (flags_hi 0x10000000 while it runs), cleared by hit_flash_clear."
+status = "likely"
+
+[[data]]
+addr = 0x800EB600
+name = "A_LOCKUP_ATT_FACING"
+type = "s32[4]"
+desc = "Per slot, the attacker's lock-up facing, set by grapple_anim_attacker, given to the attacker at the end of the lock-up turn (states 0x45 / 0x47 / apron grapple) and read by grapple_defender_anim to derive the defender's facing."
+status = "likely"
+
+[[data]]
+addr = 0x800EB610
+name = "A_LOCKUP_DEF_FACING"
+type = "s32[4]"
+desc = "Per slot, the defender's lock-up facing to reach (the attacker's turned half round, or the same for a rear hold), set by grapple_defender_anim and given to the defender at the end of the turn (states 0x46 / 0x48 / apron grapple)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB620
+name = "A_LOCKUP_ATT_TURN_FRAMES"
+type = "s16[4]"
+desc = "Per slot, the frames the attacker turns / slides into the lock-up (6, or 10 strong vs strong), set by grapple_anim_attacker and compared with count_timer in the attacker's lock-up states."
+status = "likely"
+
+[[data]]
+addr = 0x800EB628
+name = "A_LOCKUP_DEF_TURN_FRAMES"
+type = "s16[4]"
+desc = "Per slot, the frames the defender turns into the lock-up (6, or 10 strong vs strong), set by grapple_defender_anim and compared with count_timer in the defender's lock-up states."
+status = "likely"
+
+[[data]]
+addr = 0x800EB630
+name = "g_rng_match_state"
+type = "u32"
+desc = "The match RNG state (s = s * 0x5D588B65 + inc), seeded from rng_main by rng_match_seed."
+status = "likely"
+
+[[data]]
+addr = 0x800EB634
+name = "g_rng_match_inc"
+type = "u32"
+desc = "The match RNG increment (odd: rng_main | 1), seeded by rng_match_seed and read by rng_match."
+status = "likely"
+
+[[data]]
+addr = 0x800EB638
+name = "g_rand_pool"
+type = "s16[32]"
+desc = "The 32-entry random pool: filled from rng_match at seeding, an entry picked by rng_main & 0x1F and replaced by a fresh rng_match draw (rand_pool_next)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB6B8
+name = "g_anim_mode"
+type = "s32[4]"
+desc = "Per slot, the posing mode of the current animation, stored by wrestler_set_anim; its low byte is passed to model_animate and replay_record turns it into the record's mode bits."
+status = "likely"
+values = "modes passed to wrestler_set_anim: 0, 1, 2, 3, 4, 6; replay_record maps 2 / 3 to bit 0x8000 and 6 to 0x4000"
+
+[[data]]
+addr = 0x800EB6D0
+name = "A_REPLAY_WRESTLERS"
+type = "s16[4][600][6]"
+desc = "The instant-replay wrestler records, 7200 bytes a slot: per frame pos x / z / y x10, facing, animation (-1 empty), frame | mode bits; written by replay_record and played back by match_frame_extras."
+status = "likely"
+
+[[data]]
+addr = 0x800F2750
+name = "A_REPLAY_OBJECTS"
+type = "s16[600][4][6]"
+desc = "The instant-replay object records, 48 bytes a frame (12 per object, four objects), written by replay_record_objects and played back by match_frame_extras."
+status = "likely"
+
+[[data]]
+addr = 0x800F97D0
+name = "A_REPLAY_SLOT"
+type = "s8"
+desc = "The slot the replay follows: the move's wrestler when replay_record starts a replay, the winner for the end replay (match_end_start); indexes A_REPLAY_WRESTLERS."
+status = "likely"
+
+[[data]]
+addr = 0x800F97D1
+name = "A_REPLAY_OPPONENT"
+type = "u8"
+desc = "The replayed slot's opponent: the wrestler's opponent when replay_record starts a replay, the loser for the end replay (match_end_start)."
+status = "likely"
+
+[[data]]
+addr = 0x800F97D2
+name = "A_REPLAY_POS"
+type = "s16"
+desc = "The replay recorder's write index (0-599) into the 600-frame wrestler / object record; replay_record stores each frame there and wraps it, match_buffers_reset clears it, and the end replay counts back from it."
+status = "likely"
+
+[[data]]
+addr = 0x800F97D4
+name = "A_REPLAY_COUNTDOWN"
+type = "s16"
+desc = "Replay plays left: 2 for a move replay, 9999 (endless) for the end replay; playback decrements it each time the frame reaches the end frame (not when 9999) and ends at 0."
+status = "likely"
+values = "9999 = endless (end replay)"
+
+[[data]]
+addr = 0x800F97D6
+name = "A_REPLAY_BACK"
+type = "s16"
+desc = "Frames back from the start index where the replay begins (negative): -15 for a move replay, -105 / -135 / -180 by the result for the end replay; replay_record adds it to A_REPLAY_START and wraps into 0..599."
+status = "likely"
+
+[[data]]
+addr = 0x800F97D8
+name = "A_REPLAY_START"
+type = "s16"
+desc = "The replay's first record frame (0-599): set from A_REPLAY_POS, moved by A_REPLAY_BACK, and where playback returns to at the end frame."
+status = "likely"
+
+[[data]]
+addr = 0x800F97DA
+name = "A_REPLAY_FRAME"
+type = "s16"
+desc = "The record frame being played back (0-599), advanced by the slow-motion step and wrapped at 600."
+status = "likely"
+
+[[data]]
+addr = 0x800F97DC
+name = "A_REPLAY_END"
+type = "s16"
+desc = "The record frame at which playback loops back to A_REPLAY_START and A_REPLAY_COUNTDOWN counts down; set equal to the start index when a replay is armed."
+status = "likely"
+
+[[data]]
+addr = 0x800F97DE
+name = "A_REPLAY_CAMERA"
+type = "u16"
+desc = "The replay's camera word, copied into A_CAM_REQUEST on the first replay frame (frame bits 0x08) and with bits 0xC0 masked on later frames."
+status = "likely"
+
+[[data]]
+addr = 0x800F97E0
+name = "A_REPLAY_SLOW_STEPS"
+type = "s16"
+desc = "Display frames per recorded frame during playback (1 for a move replay, 3 for the end replay); A_REPLAY_SLOW_COUNT counts up to it."
+status = "likely"
+
+[[data]]
+addr = 0x800F97E2
+name = "A_REPLAY_SLOW_COUNT"
+type = "s16"
+desc = "The slow-motion step counter: counts up each playback frame and at A_REPLAY_SLOW_STEPS resets to 0 and advances A_REPLAY_FRAME (frame bits 0x10000 on its 0)."
+status = "likely"
+
+[[data]]
+addr = 0x800F97F0
+name = "A_APPROACH_T"
+type = "f32[4]"
+desc = "Per slot: where along the planned ground-approach curve the walker is (0..1), zeroed by ground_approach_plan and advanced by A_APPROACH_DT in ground_approach_step (No Mercy's Wrestler.approach_t)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9800
+name = "A_APPROACH_DT"
+type = "f32[4]"
+desc = "Per slot: the ground-approach curve's step of t per frame, set by ground_approach_plan (No Mercy's Wrestler.approach_dt)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9848
+name = "A_TAG_HEALTH"
+type = "s16[4]"
+desc = "Per slot: the wrestler's health when tagged in (tag_health_save, tag_in); the CPU wants to tag out after losing 51+ since (No Mercy's Wrestler.tag_health)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9850
+name = "A_TAG_TIMER"
+type = "u16[4]"
+desc = "Per slot: frames the legal man has been in since tagged in, counted by tag_rules_check in tag matches and cleared by tag_in; the CPU considers tagging out from 2701 (No Mercy's Wrestler.tag_state)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9888
+name = "A_DIVE_TIMER"
+type = "s16[4]"
+desc = "Per slot: the dive's flight frames left, set when the dive is aimed and decremented each flight frame while the distance to the target is split over it (No Mercy's Wrestler.aux_timer)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9890
+name = "A_DIVE_TARGET"
+type = "f32[4][4]"
+desc = "Per slot, 16 bytes: the dive's target point (x +0, y +4, z +8; +12 not seen used), written by dive_aim (x / z) and read as a Vec3 by the flight step (No Mercy's Wrestler.dive_target)."
+status = "likely"
+
+[[data]]
+addr = 0x800F98D8
+name = "A_STANCE_ANIM"
+type = "s16[4]"
+desc = "Per slot: the get-up (stance) animation chosen by get_up_anim, its only writer; read by 0x800E1560 to choose the matching turn animation (3885-3902 range)."
+status = "guess"
+
+[[data]]
+addr = 0x800F98E0
+name = "A_OBJECTS"
+type = "u8[4][48]"
+desc = "The four weapon object records, 48 bytes each: +0 s8 type (-1 free), +1 s8 type copy, +2 s8 holder slot, +3 flags byte, then position and angle words from +4; reset by objects_match_init."
+status = "guess"
+values = "type +0: -1 free; 0 for roster 1795; 3-10 random; 4 / 6 by the attribute bit; types below 6 set flags_hi 0x20000"
+
+[[data]]
+addr = 0x800F99A0
+name = "A_HELD_OBJECT"
+type = "s8[4]"
+desc = "Per slot: the index (0-3) of the A_OBJECTS record the wrestler holds, read signed and not range-checked (No Mercy's Wrestler.held_obj)."
+status = "likely"
+
+[[data]]
+addr = 0x800F99B0
+name = "A_MATCH_RESTART"
+type = "s32"
+desc = "Set to 1 when the pause menu asks for a restart; match_main clears it before each run of the match and reruns while it is set at the end."
+status = "likely"
+
+[[data]]
+addr = 0x800F99B4
+name = "A_HUD_CAPTION_KIND"
+type = "s8"
+desc = "The HUD count display's kind (0 none), set by hud_count_show_n and its written-out copies, cleared by hud_count_reset; indexes the per-kind lists 0x800E2CF4 / 0x800E2D58."
+status = "likely"
+values = "0 none; 1 pin count (hud_count_show_1); 2 near fall (hud_near_fall_message); 6 count-out (hud_count_show_6); 8 pins and holds (hud_submission_message)"
+
+[[data]]
+addr = 0x800F99B5
+name = "A_HUD_CAPTION_TIMER"
+type = "s8"
+desc = "The count display's entry timer: loaded from the kind's duration byte list for each entry and counted down per frame to load the next; 120 after hud_count_reset, 0 at HUD build."
+status = "likely"
+
+[[data]]
+addr = 0x800F99B8
+name = "A_HUD_CAPTION_SLIDE"
+type = "s16"
+desc = "The count display's slide-in offset: eases toward 128 while a kind shows, drops by 20 when none and is cleared under 20; the image is placed at x 480 - slide."
+status = "likely"
+
+[[data]]
+addr = 0x800F9A9C
+name = "A_PLAY_LOCK"
+type = "s16"
+desc = "Set to 1 by match_hud_init and with A_RESULT_SHOWN by the result message, cleared at frame 24 of the opening banner (rv_hud_bars.cpp); while set match_frame takes no pause and picks no music (No Mercy's A_PLAY_LOCK in the same places)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9A9E
+name = "A_HUD_CAPTION_STEP"
+type = "s8"
+desc = "Index of the current entry in the HUD count display's sequence (kind 0x800F99B4's s16 list via the u32 table 0x800E2CF4): 0 at each start, stepped by hud_count_message_tick when the entry timer 0x800F99B5 runs out, back to 0 at the -1 terminator."
+status = "likely"
+
+[[data]]
+addr = 0x800F9AA0
+name = "A_HUD_CAPTION_Y"
+type = "s16"
+desc = "Screen y of the HUD count display image: 80 when the image index is under 5, else 111 (111 at match_hud_init); passed as hud_image_build's y (x is 480 - the slide 0x800F99B8)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9AA2
+name = "A_HUD_CAPTIONS_ON"
+type = "s16"
+desc = "The HUD count display option: 1 at match_hud_init with fewer than 3 panels and byte 0x8007EF2E clear, else 0; pause-menu row 4 toggles it (^ 1) with 0x8007EF2E; hud_count_show_* start a sequence only while set (else hud_count_reset), and hud_count_draw (rv_hud_bars.cpp) places the count at (x, 52) when set, else (x - 160, 16)."
+status = "guess"
+
+[[data]]
+addr = 0x800F9AA8
+name = "A_SLOT_POINTS"
+type = "f32[4][5]"
+desc = "Per-slot placement point, 20 bytes a slot: x (negated), y, z of the model's joint 0, copied each frame by camera_update, zeroed and floor-snapped by match_setup, read by the camera presets / framing (No Mercy's A_SLOT_POINTS)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9AF8
+name = "A_HUD_CAPTION_GLYPH"
+type = "s8"
+desc = "Image index of the HUD count display's current entry, (entry value + 92) / 2 as an s8; selects the texture pair 0x800E78A8 + 8 x image for hud_image_build and picks A_HUD_CAPTION_Y (under 5: 80)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9AFA
+name = "A_PANELS_ON"
+type = "s16"
+desc = "Nonzero when the wrestler panels may be drawn: cleared by match_hud_init and hud_message_set (0x800942F0), set at frame 24 of the opening banner; hud_panels_tick shows the panels only while it is set and A_OPT_HUD_OFF is 0 (No Mercy's A_PANELS_ON)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9B08
+name = "A_OPP_REL"
+type = "u8[16]"
+desc = "The opponent-relation record of the wrestler being updated, passed by address (state_01_standing, state_17_taunt) to the stand inputs (input_a / input_l / input_cup_opponent / input_flip_opponent / grapple_floor_reach): +4 f32 distance to the opponent (A_OPP_DISTANCE), +0xC s32 angle to it (A_FACING_TO_OPPONENT); +0 and +8 are never seen accessed. (type: u8[16] (record: +4 f32 distance, +0xC s32 facing; other words unknown))"
+status = "guess"
+
+[[data]]
+addr = 0x800F9B0C
+name = "A_OPP_DISTANCE"
+type = "f32"
+desc = "Distance from the wrestler being updated to its opponent, written each frame by wrestler_update (wrestler_dist_angle) and read by the state handlers (often its raw bits passed to anim_pick / walk_step)."
+part_of = "0x800F9B08 + 0x4"
+status = "likely"
+
+[[data]]
+addr = 0x800F9B14
+name = "A_FACING_TO_OPPONENT"
+type = "s32"
+desc = "Angle (0-4095) from the wrestler being updated toward its opponent, written each frame by wrestler_update (wrestler_dist_angle); the state handlers turn toward it (No Mercy keeps it per wrestler as Wrestler.facing_to_opponent)."
+part_of = "0x800F9B08 + 0xC"
+status = "likely"
+
+[[data]]
+addr = 0x800F9B18
+name = "A_SLOT_PLACES"
+type = "struct"
+desc = "Per-slot 16-byte placement record (Vec3 then s32 facing): double_team_place writes the attacker's offset and facing there, state 0x78 copies the victim's position and facing, the roll-out / floor-grapple states keep their facing in +0xC; read back by double_team_slide. (type: struct { Vec3 point; s32 facing; }[4])"
+status = "guess"
+
+[[data]]
+addr = 0x800F9B24
+name = "A_SLOT_PLACE_FACING"
+type = "s32"
+desc = "The facing word (+0xC) of slot 0's A_SLOT_PLACES record, indexed + 16 x slot: the facing the roll-out turns to (from table 0x800E3238 by ring zone) and floor_grapple_anim / scripted_slide_step use."
+part_of = "0x800F9B18 + 0xC"
+status = "likely"
+
+[[data]]
+addr = 0x800F9B58
+name = "g_run_clock"
+type = "s16[3]"
+desc = "The run clock, s16 minutes, seconds, frames (seconds at 0x800F9B5A): cleared at match start, ticked at 30 a second by match_clock_tick, wrapped at 60 minutes and shown on the HUD when there is no time limit (No Mercy's g_run_clock, s32 there)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9B68
+name = "A_TKO_KNOCKDOWNS"
+type = "s16[4]"
+desc = "Per slot, how many times the wrestler has reached step 4 of state 0x29 (the technical-knockout knockdown, 4197 / 4198); cleared by wrestler_reset and making chance_roll kind 6 (getting up from it) harder by 6 per earlier knockdown."
+status = "guess"
+
+[[data]]
+addr = 0x800F9B70
+name = "A_STRIKE_HOLD_FRAMES"
+type = "s16[4]"
+desc = "Per slot, frames the strike button has been held: counted in state 0x1E (8 or more goes to the strong strike 0x1F / 0x23) and for B (0x4000) during the get-up state 0x43, which can copy the A count into it."
+status = "likely"
+
+[[data]]
+addr = 0x800F9B78
+name = "A_COMBO_METER"
+type = "s16[4]"
+desc = "Per slot strike-combo meter, kept in 30..200: apply_damage moves it by the move's bytes 28 (attacker) / 29 (defender), wrestler_reset sets 30, the combo (state 0x4B) takes meter / 10 as its hits and strike_combo_meter sets it to 10 x the hits left."
+status = "likely"
+
+[[data]]
+addr = 0x800F9B80
+name = "A_PIN_KICKOUTS"
+type = "s16[4]"
+desc = "Per slot, kick-outs from legal pins (pin rule 0x20, the attacker's state_flags 0x02 at the pin's end, in the ring or falls-anywhere); while under 2 the pin escape time is capped at 87 unless the spirit gap is 70+ with no health left; cleared by wrestler_reset."
+status = "guess"
+
+[[data]]
+addr = 0x800F9D08
+name = "A_TRIP_COUNT"
+type = "s16[4]"
+desc = "Per slot, trips (state 0x1A) since the wrestler last stood or went down: state_1A_runner_hop_over adds one on going back to the run (with it above 0 a different flags86 mask), state_01_standing and state_2C_lying_down clear it."
+status = "guess"
+
+[[data]]
+addr = 0x800FABD4
+name = "g_cur_stick_x"
+type = "s16"
+desc = "Control stick x of the wrestler being updated, set by wrestler_tick from the pad (0 for the CPU), with the y at 0x800FAF9E; read by the stand state's stick tests (No Mercy's WrestlerCtx.in_s16_a)."
+status = "likely"
+
+[[data]]
+addr = 0x800FABD8
+name = "g_frame_bits"
+type = "u32"
+desc = "The replay / per-frame bits (No Mercy's g_frame_bits): replay request and playback, the end-of-match replay kind, per-slot reload and replayable bits; cleared by match_buffers_reset."
+status = "likely"
+values = "Bits seen: 0x1 replay request, 0x2 replaying (match_hud_hidden), 0x4 record stopped (taunt), 0x8 replay first frame, 0xF0 slot reload (set as 0xF8 / 0xFA), 0x100 end replay set up, with 0x200 (code 0x8000), 0x400 (code 0x1000), 0x800 (code 0x2000) the end kind, 0x1000/0x2000/0x4000/0x8000 per-slot replayable (table 0x800E3F20), 0x10000 replay new frame (No Mercy 0x40000). Layout matches No Mercy's frame_bits up to 0x800; the slot bits and new-frame bit sit lower."
+
+[[data]]
+addr = 0x800FABDC
+name = "A_FALL_WINNER"
+type = "s8"
+desc = "Slot of the last fall's first winner, written by match_record_fall and read by the taunt state's post-match pose (No Mercy's A_FALL_WINNER, s32 there)."
+status = "likely"
+
+[[data]]
+addr = 0x800FABE8
+name = "A_AI_MOVE_REACH"
+type = "struct AiMoveReach[4][8]"
+desc = "Per slot (64 bytes), eight strike kinds' reach the CPU has measured: f32 reach (+0), s16 hit frame (+4), u16 times seen (+6); reset to 150.0 / 15 / 0 by ai_strike_reach_reset (0x800C2B20), averaged in by ai_learn_strike_reach (0x800C5FBC), compared by the AI (0x800FABEC / 0x800FABF4 / 0x800FABFC / 0x800FAC04 are its [0][k].frame fields)."
+status = "likely"
+values = "kind index 0-7 by strike move (5/157, 6/159, 161, 163, 165, 175, 176, 4/172); might take named constants but the move meanings are not established"
+
+[[data]]
+addr = 0x800FACE8
+name = "A_COUNTOUT_LEFT"
+type = "s8"
+desc = "Counts left before a count-out: set to the count-out option's start value (s8 table 0x800E3978 by option byte 0x8007EF2C), one off per referee count (0x800B9194), and read by the AI's ring return and the recovery times."
+status = "likely"
+
+[[data]]
+addr = 0x800FACF8
+name = "A_APPROACH_PTS"
+type = "f32[4][3][4]"
+desc = "Per slot (48 bytes), the three control points (start A +0, middle B +16, end C +32; x / y / z / pad, y not written) of the curved walk beside a lying opponent, planned by ground_approach_plan (0x800D7128) and followed by ground_approach_step."
+status = "likely"
+
+[[data]]
+addr = 0x800FADB9
+name = "A_WEAKEST_REGION"
+type = "u8[4]"
+desc = "Per slot, the body region (index of the condition byte +0x34C + n) the wrestler is weakest in: set by the move damage code (0x800B68A0) when the hit region is at or below the lowest, loaded from / saved to byte 7 of the slot's carried condition (0x8007E288 + 8 x slot), and picks the hurt idle / walk animations (0x800D4D44)."
+status = "likely"
+values = "body region index 0-4 (into the condition bytes +0x34C..+0x350); the meaning of each region is not established in the Revenge code"
+
+[[data]]
+addr = 0x800FADBE
+name = "A_HELD_FRAMES_A"
+type = "s16[4]"
+desc = "Per slot, frames A (0x8000) has been held: counted in the grapple attempt (0x800CEC10, strong at 8) and the get-up (0x800E0D60), cleared at their starts, and read by grapple_attempt_resolve (0x800CCE50, a defender in its attempt with fewer than 3)."
+status = "likely"
+
+[[data]]
+addr = 0x800FADC6
+name = "A_REBOUND_COUNT"
+type = "s16[4]"
+desc = "Per slot, the rope rebounds in the current run: +1 at each rope rebound (state 0x04, 0x8009EDBC), first rebound only allows the rebound reversal, cleared by the tripped state, the run's other ends and the slot reset."
+status = "likely"
+
+[[data]]
+addr = 0x800FADCE
+name = "g_match_flags"
+type = "u8[2]"
+desc = "The match's two flag bytes: [0] set-up / start bits (0x01 the opening bell), [1] end bits (0x20 post-match pose, 0x40 match over, 0x80 ended); both cleared at match init."
+status = "likely"
+values = "byte 0 (match_flags0): 0x01 BellRung (set by the opening phase, waited for by the pre-bell state); other No Mercy bits (0x02 AreaChange, 0x08 PlayStarted, 0x10 BoundsOn) not seen in Revenge"
+
+[[data]]
+addr = 0x800FADD2
+name = "A_PINS_TAKEN"
+type = "s16[4]"
+desc = "Per slot, pins the wrestler has been put under (counted by the pin defender when falls count), adding 3 each to its pin escape time (0x800B6DEC kind 1); cleared by the slot reset."
+status = "likely"
+
+[[data]]
+addr = 0x800FADDC
+name = "A_AI_PARTNER_OPP"
+type = "struct Wrestler *"
+desc = "N64 pointer to the record of the CPU-being-updated's partner's opponent, set by ai_update (0x800A9924) and read by the AI mode pickers."
+status = "likely"
+
+[[data]]
+addr = 0x800FADE0
+name = "A_JOINT_RADIUS"
+type = "f32[4][23]"
+desc = "Per slot (92 bytes), each joint's reach radius indexed by the 1-based joint number 1-19 (entry 0 unused): half the wider of the joint box's x / z extent times the scale 0x800E3AC0[j], refreshed by wrestler_bbox (0x800C2B8C) and read by the strike and grapple reach tests (0x800FADE4 = [0][1], 0x800FADF4 = [0][5])."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF50
+name = "A_LAST_HEALTH_CHANGE"
+type = "s16[4]"
+desc = "Per slot, |amount| of the last health change made by wrestler_add_health mode 0 (zeroed by mode 2); read as the 'heat' of the last hit by the get-up animation choice, the recovery times (180 + 3 x it) and the AI's escape / finisher chances."
+status = "guess"
+
+[[data]]
+addr = 0x800FAF60
+name = "A_PIN_COUNTS"
+type = "s16[4][3]"
+desc = "Per slot (6 bytes), the referee's pin count clock: s16 minutes / count (+2) / frames (+4), ticked at 30 a second by the pin count (0x800B8D8C), reset to 0:00 by clock_set."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF78
+name = "g_cur_in_byte"
+type = "s8"
+desc = "The stick byte of the wrestler being updated: for a player 1 when either stick axis is past 40, else 0; for the CPU its AI block's stick[0]; cleared when inputs are blocked; tested non-zero by the state handlers (escape, combo finish, grapple timer, run)."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF80
+name = "A_AI_PARTNER"
+type = "struct Wrestler *"
+desc = "N64 pointer to the record of the CPU-being-updated's partner, set by ai_update (0x800A9924) and read by the AI mode pickers."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF8E
+name = "A_DPAD_WORD"
+type = "u16[4]"
+desc = "Per slot input word: the d-pad bits (0x0F00) gathered while a strike / grapple / get-up button is held (or-ed in each frame), or in the strike combo the pressed A/B bits (0xC000) with the held d-pad (strike_combo_input); picks the move variant and the grapple / lock-up direction."
+status = "guess"
+values = "bits: 0x0800 up, 0x0400 down, 0x0200 left, 0x0100 right (d-pad), 0x8000 A, 0x4000 B (combo only)"
+
+[[data]]
+addr = 0x800FAF96
+name = "A_SLOT_PAD"
+type = "s16[4]"
+desc = "Per slot, the controller index (0-based into the 12-byte pad records at 0x8006E178) driving it: copied from A_SLOT_PAD_IN at match load, set to the slot in singles / battle royal, one lower (floor 0) in tag; a tag teammate on its partner's pad is CPU-controlled."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF9E
+name = "g_cur_stick_y"
+type = "s16"
+desc = "Control stick y of the wrestler being updated (the pad record's signed byte +0xB, 0 for the CPU), paired with the stick x at 0x800FABD4; read as an angle by the stand state's facing turn."
+status = "likely"

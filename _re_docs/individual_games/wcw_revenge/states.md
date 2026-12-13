@@ -44,18 +44,18 @@ header word at `*(w + 0x364) + 0x3C`), like World Tour's ring-entry traits.
 
 | State | Entered from | Condition | Reading |
 |-------|--------------|-----------|---------|
-| 0x1A | `state_19_trip_runner` | the opponent of a successful trip | tripped runner (receiver of 0x19) |
+| 0x1A | `state_19_ducking_runner` | the opponent of a successful trip | tripped runner (receiver of 0x19) |
 | 0x25 | `input_cup_opponent` | C-up, in the ring or on the floor, opponent with hi 0x2000 (not 0x4000000) within reach and in front (angle < 512) | **breaking up a pin or hold**: the target's hi 0x2000 is set by the pin, hold and carry attacker states (0x38, 0x35, 0x66), so this is C-up on a wrestler who is pinning or holding someone (move slots 185 / 186). Tagging is 0x7F–0x81 (`tag_try`) |
 | 0x27 (seen: Nash in the 8-man battle royal, AI strike mode 3) | `state_1D_strike_body` | the strike connects while `sub_800C7870` holds (both in the ring, opponent byte +0x37 bit 0, distance under a constant) | a strike variant; the opponent goes to 0x28 (hit reaction) |
-| 0x31 | `sub_800E0590` (from `state_01_stand`) | pair 0x30 / 0x31 next to a downed opponent | **flip the opponent over** (the new C-Left), 0x31 the one flipped |
+| 0x31 | `sub_800E0590` (from `state_01_standing`) | pair 0x30 / 0x31 next to a downed opponent | **flip the opponent over** (the new C-Left), 0x31 the one flipped |
 | 0x34 / 0x35 | `input_strike` | R pressed in the ring next to an opponent with byte +0x37 bit 0 (closer than `0x800E76A8`) | **R counter** of an attack (the guide's "R: counter moves"); 0x34 counters, 0x35 is countered. R next to a lying opponent instead starts the pick-up 0x32 / 0x33, otherwise R is the block 0x40 |
 | 0x37 | `ground_grapple_try` | pair 0x36 / 0x37 on a downed opponent in reach | receiver of the ground grapple 0x36 |
 | 0x58 / 0x59, 0x5A / 0x5B, 0x5D / 0x5E | `sub_800C41F0` (from the strike landing `0x800C3A78`) | the caught-strike record (+0x3A bits, World Tour's `state51_flags`): slot bits 0x7E00 → 0x5A / 0x5B; bit 1 (far strike) → 0x5D / 0x5E; otherwise 0x58 / 0x59 | **strike counters, now three kinds**, each with its own receiver state (World Tour had 0x51 / 0x52 only) |
 | 0x5C | `sub_800DB72C`, `sub_800C41F0` | lo 0x8000000 and `sub_800D7B54(w, 0, 0, 2)`, with sound 300 | not identified (animation 3773 = World Tour 4537) |
 | 0x65, 0x67, 0x69 | `input_apron_moves` | on the apron: d-pad toward a side with trait 0x80000 → 0x65; opponent on the floor with trait 0x100000 → 0x67; trait 0x2000000 and allowed to act → 0x69 | **trait-gated apron moves** |
-| 0x66 | `input_climb_turnbuckle` (`0x800DF5C4`, from `state_01_stand`) | opponent lying in the ring, trait 0x400000 | a trait-gated climb / springboard onto a downed opponent (it sits in the turnbuckle-climb input) |
+| 0x66 | `input_climb_turnbuckle` (`0x800DF5C4`, from `state_01_standing`) | opponent lying in the ring, trait 0x400000 | a trait-gated climb / springboard onto a downed opponent (it sits in the turnbuckle-climb input) |
 | 0x68 | `run_inputs` | running on the apron (lo 0x80), A, trait 0x200000 | **trait-gated apron running attack** |
-| 0x82, 0x85, 0x90 | `state_01_stand` (0x82, 0x90), `state_28_down` (0x85 instead of getting up) | lo 0x8000 in the ring | **lo 0x8000 = lost a fall** (set by `match_record_fall`): a standing loser goes to 0x82 / 0x90, a downed one stays down in 0x85 (getting up through 0x8E). Not the analog "stay down" trick as first guessed |
+| 0x82, 0x85, 0x90 | `state_01_standing` (0x82, 0x90), `state_28_down` (0x85 instead of getting up) | lo 0x8000 in the ring | **lo 0x8000 = lost a fall** (set by `match_record_fall`): a standing loser goes to 0x82 / 0x90, a downed one stays down in 0x85 (getting up through 0x8E). Not the analog "stay down" trick as first guessed |
 | 0x83 / 0x84 | `input_l` | L next to a dazed opponent | turning a dazed opponent around (first pass, below) |
 | 0x89 | `sub_800DF214` (from stand / taunt) | C-down with a d-pad direction while standing, facing a wrestler (slot stored at +0x354) within 512 | probably the **leapfrog / drop to the mat** over a runner (animation 3706, next to the run animations); the guide notes these got easier in Revenge |
 | 0x8A | `run_collide` | the run meets something (`sub_800B678C` = 1) | a running collision (animation 3707) |

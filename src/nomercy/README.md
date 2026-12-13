@@ -8,6 +8,10 @@ oracle for the later port (a C++ or Rust ECS); the port is then a refactor check
 - **One function per original function**, under the original's name from `_re_docs/symbols/nomercy/`,
   tagged `// N64 0x800E5890`. `py tools/decomp/port_status.py` writes each tagged function's file
   into the symbol's `port` field (and a "Port: partial" note while it still has unported paths).
+- **Divide traps.** A divide by a variable is `NM_DIV(a, b)` / `NM_REM(a, b)` (signed) or `NM_DIVU` / `NM_REMU` (`nm_base.h`): the original's compiler
+  checked those divides (`break 7` on a zero divisor, `break 6` on INT32_MIN / -1) and the game stops there, so
+  the helpers call `trap()` in the same cases instead of running C++ undefined behaviour. A divide by a constant
+  had no check (it became a multiply) and stays a plain `/`.
 - **Paths not translated yet** call `NM_UNPORTED("what")`. A replay that reaches one stops and names
   it, so the work goes in the order the traces need.
 - **State.** The structs the code works on (`Wrestler`, `InputSlot`, `Pad`, ...) are generated from
@@ -18,6 +22,32 @@ oracle for the later port (a C++ or Rust ECS); the port is then a refactor check
   `state_export()` move the host variables to and from the image, so a replay starts from a RAM
   snapshot and writes the same regions the emulator trace has. Fields the code needs that had no
   name in `types.h` got one there (so the RE notes grow with the decompilation).
+- **Named addresses.** An address two or more functions use has one name, kept with its type and
+  description in the symbol files (`_re_docs/symbols/nomercy/*.toml`, `[[data]]`; most are in
+  `globals.toml`) and generated into `nm_globals.h` by `tools/decomp/gen_globals.py` (the CTest case
+  `nm_globals_header` checks the two agree). Code writes `mem_u32(A_NAME + 4 * slot)`, never the bare
+  address and never a local name for it; a host variable's RDRAM address is `A_` plus its name without
+  `g_` (`A_WRESTLERS`). An address one function uses stays local to it, as do plain values such as 0
+  and 1. To add or rename one: edit the symbol file, run `py tools/decomp/gen_globals.py`, use the name.
+  The trace tool compares every `[[data]]` entry inside a recorded region exactly; one the replay
+  cannot match (written by code it leaves to the host) gets an `unknown` rule in
+  `tools/trace/nomercy_regions.toml`.
+- **Named values.** Small value sets the code compares and stores (options, the ring sides `ring_side::Far`
+  / `Right` / `Near` / `Left` as the default camera sees them, corners, the eight directions, controller
+  buttons `btn::A`, arena ids ...) are namespaces in `nm_enums.h`, generated from
+  `_re_docs/symbols/nomercy/enums.toml` by `tools/decomp/gen_enums.py` (CTest `nm_enums_header`), the same
+  shape as `state::` and `ai_mode::`. A value is named only from evidence (the code's use, strings or
+  textures it shows, Andrew's tags); unclear ones stay numbers. Flag fields and bit words get named bits the
+  same way (`kind = "bits"`, a namespace named after the field: `w->flags78 & flags78::Strong`); a mask is
+  written with names only when every bit in it has one, so a partly understood mask stays hex. Bit fields get named
+  bits, not enum values. After a renaming pass, `tools/decomp/codegen_diff.py` (on a copy taken before it)
+  shows the compiled code is unchanged.
+- **Readable code.** Function names were checked against the code (2026-12-09; the renames are listed at
+  the end of `static_audit.md`). Locals say what they hold; the short house names are `w` (the wrestler the
+  function acts for), `o` (its opponent), `ctx`, `d` (a defender), `a` / `b` (a symmetric pair), `i` / `j` /
+  `k`, `n`, `x` / `y` / `z`, `dx` / `dz`. A local never takes an enum namespace's name (`state`, `dir8`,
+  `location` ...). A header comment is a one-line summary, then one `// - ` line per step, case or branch
+  in the order the code takes them.
 - **The host** (`nm_host.h`) supplies the presentation the oracle ignores (HUD, sound, rope shapes,
   the special frame events) and the ROM: the animation keyframes are streamed from it
   (`rom_read`), as the original DMAs them. The replay reads the ROM given with `--rom`.

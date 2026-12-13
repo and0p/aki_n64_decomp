@@ -46,7 +46,7 @@ enum : u32 {
     A_BUF_642C = 0x8010642C,       // u32: 17088 bytes (2136 x 8)
     A_BUF_6678 = 0x80106678,       // u32: 17088 bytes (2136 x 8)
     A_MOVESET = 0x80104D28,        // u32: 1752 bytes: 292 6-byte move entries (profile_block_decode)
-    A_ATTRS = 0x80106520,          // u32: 110 bytes: 55 s16 attributes (profile_block_decode)
+    A_ATTRS_6520 = 0x80106520,          // u32: 110 bytes: 55 s16 attributes (profile_block_decode)
     A_SLOT_CODES = 0x8010665C,     // u32: 352 bytes: u16 per slot, list position | flags 0x2000/0x4000/0x8000
     A_CODE_BUF = 0x80105818,       // u32: 584 bytes: 292 u16 (moveset_codes_build)
     A_BUF_6494 = 0x80106494,       // u32: 704 bytes
@@ -297,7 +297,7 @@ void move_tables_alloc(void) {
     }
     heap_free(tmp);
     mem_w32(A_MOVESET, heap_alloc(1752));
-    mem_w32(A_ATTRS, heap_alloc(110));
+    mem_w32(A_ATTRS_6520, heap_alloc(110));
     mem_w32(A_SLOT_CODES, heap_alloc(352));
     mem_w32(A_CODE_BUF, heap_alloc(584));
     mem_w32(A_BUF_6494, heap_alloc(704));
@@ -314,7 +314,7 @@ void move_tables_free(void) {
     heap_free(mem_u32(A_BUF_642C));
     heap_free(mem_u32(A_BUF_6678));
     heap_free(mem_u32(A_MOVESET));
-    heap_free(mem_u32(A_ATTRS));
+    heap_free(mem_u32(A_ATTRS_6520));
     heap_free(mem_u32(A_SLOT_CODES));
     heap_free(mem_u32(A_CODE_BUF));
     heap_free(mem_u32(A_BUF_6494));

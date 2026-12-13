@@ -139,14 +139,171 @@ two calls that passed an RDRAM address where a host record is expected (the valu
 through a host copy and back), the two move lists of `func_8012C36C` (host arrays, not its heap
 blocks), `static` removed from two shared functions.
 
-To do in a consolidation pass, not per batch: name the 197 fields the porters listed, rename the
-11 mispaired functions, set `port` in the symbol files, settle one way of reaching the AI's
-records (some batch-2 groups convert the N64 pointers themselves), and adapt the static gate.
+## Consolidation (from 2026-12-09)
+
+The same passes No Mercy's code went through, in this order, each checked by compiling before and after
+(`tools/decomp/codegen_diff.py`) since nothing here can be replayed yet:
+
+1. **Function names** (done 2026-12-09): every function checked against its code; 235 names changed, the
+   11 mispairings among them. Symbol entries carry desc, proto and `port`. Table at the end of `port_log.md`.
+2. **State and AI-mode enums** (done 2026-12-09): `state_enum.toml` / `ai_mode_enum.toml` (179 / 136 names,
+   No Mercy's where the entry does the same thing), generated into `vp_state_ids.h` / `vp_ai_mode_ids.h`; the
+   code writes 2,036 of them by name.
+3. **Fields and shared addresses** (done 2026-12-10): 32 Wrestler fields named in `types.h` (289 `wf<>` reads
+   now named; 35 with a type mismatch stay `wf<>`); 317 shared addresses in `globals.toml`, generated into
+   `vp_globals.h` (CTest `vp_globals_header`), 2,505 bare addresses and 31 local definitions replaced.
+4. **Value sets and flag bits** (done 2026-12-10): 56 namespaces, 498 values in `symbols/vpw2/enums.toml`,
+   generated into `vp_enums.h` (CTest `vp_enums_header`); written into the code wherever every bit of a mask
+   is named.
+5. **Readability** (done 2026-12-10): unclear locals renamed and header comments split into one item per step,
+   in 38 units, each reviewed; every file compiles to the same machine code as before the pass.
+
+The passes after the fields were checked with `tools/decomp/codegen_diff.py` (identical code); the field pass
+changes register order in 13 files because named members alias differently from `wf<>` views, so it rests on
+the offsets `vp_types.h` asserts instead.
+
+Also open: one way of reaching the AI's records (some batch-2 groups convert the N64 pointers
+themselves), and adapting the static gate.
+
+## Main segment (ported 2026-12-13)
+
+The main-segment functions the overlay depends on, ported the way WrestleMania 2000's were
+(`_re_docs/individual_games/wwf_wrestlemania_2000/decomp_plan.md`, "Main segment"): by difference from No Mercy's
+`src/nomercy/nm_main_*.cpp`, then audit and fix per group. Static only.
+
+**Ported 2026-12-13:** all 285 game-code functions (30 groups in three batches), 27,151 instructions audited,
+`vpw2_decomp` builds without errors or warnings; per-function notes in `main_port_log.md`. 84 differ from No Mercy
+beyond offsets; 6 pairings were wrong. The 42 boundary functions are stubs in `src/vpw2/vp_libultra.h` / `.cpp`,
+each stopping at `VP_UNPORTED` until the host supplies it; `sqrtf_n64` is the host `std::sqrt`. Fixes the fix
+stages made: `objects_draw`'s loose branch reads the last probe point (s0 after the probe loop), not always the
+origin; `sched_client_add` reads the pre-NMI flag before the list stores, as the asm does; shift counts masked to
+5 bits as `sllv` does (`material_dl_build` / `material_dl_build_prim`); undefined behaviour removed with the same
+results (`dl_textured_rect`'s negative-coordinate shifts done on u32, `number_format`'s negation wrapping as
+`subu`); comments corrected for `func_80009D50` (an unclamped quotient, not 0-255) and `func_8001BA40` (both
+passes fill band 0). `func_80007D44`'s right-to-left big-digit path (flag 2) stays `VP_UNPORTED`: the asm loop
+has no bound. Integration (`_tools/vpw2_main/fix_b1..b3.py`): records and helpers used by two files moved to
+`vp_funcs.h` or beside their callers (`BitStream`, `put` / `put_ci4_load`, `mtx_load` / `mtx_store`, the model
+node helpers); the library matrix helpers (`mtx_identity`, `mtx_scale`, `mtx_translate`, `mtx_mul_point`) ported
+into `vp_math.cpp`, with both forms (host matrix and RDRAM address) where callers use both, as are
+`mtx_set_translation` / `mtx_rotate_y` (the integrator had kept only one form of each) and a host-output
+`mtx_mul_point_xz`; `func_80016C88` / `func_80016DC4` / `func_8001707C` return s16 (the asm's `lh` into v0;
+declared void before); the option-count getters 0x8001C238-0x8001C374 renamed from `sub_*` and given the
+arguments their caller passes (unread: `jr ra; li v0, N`); `func_80018758` takes its two source bytes as a host
+`const u8 *` (its only caller passes its host copy of the appearance). `tools/decomp/decl_check.py src/vpw2`:
+no declaration differs from its definition.
+
+**Scope** (`tools/decomp/main_closure.py --game vpw2`, into `_tools/vpw2_main/main_funcs.json`): the 109 main
+functions the overlay calls directly (`jal` targets below 0x800E6AF0), plus their own main callees transitively,
+stopping at the library: **327 functions, 285 to port (108,604 bytes), 42 boundary**. A function is the boundary
+when it has a libultra / C-library name, a syscall / COP0 / cache instruction or a 0xA4xx hardware address, or
+sits in the library range: **0x80023310 and up**. That is this game's `osDriveRomInit` (paired with No Mercy's
+0x80026BE0 by identical machine code, where No Mercy's main port stops too; WrestleMania 2000's is 0x80022540, and
+the library functions sit 0xDD0 higher here than there, all with the same masked code). No Mercy-ported
+exceptions in the range, ported here as game code: `sinf` / `cosf` (`nm_math`), `rng_main` (`nm_rng`),
+`mtx_identity` / `mtx_scale` / `mtx_translate` / `mtx_mul_point` (`nm_model`). Only `jal` calls are followed (none
+of the 285 has a `jalr`). A name-and-sysop rule alone (no range) gives 328 game functions: it walks into the music
+library and the Controller / Rumble Pak drivers. 103 of the 285 are already declared in `vp_funcs.h` (the overlay
+calls them); their group entries carry that declaration as `declared`, which the porter keeps.
+
+**Old names.** 20 functions carry the No Mercy name they were given before No Mercy renamed its counterpart
+(`voices_reset` / `voices_stop` / `voices_update` are No Mercy's `rumble_patterns_clear` / `_stop` / `_update`,
+`dl_alloc` is `mesh_part_alloc`, `models_reset` is `hand_meshes_free`, `camera_distance_lod` is
+`point_in_ring_area`, ...); 18 of them are declared in `vp_funcs.h` and called by the overlay under the old name.
+`pair_groups.py` now pairs such a function by the address its description gives (it had put all 20 in phase 3
+with no counterpart). The porters keep the old names; renaming them (`from_nomercy.toml`, `vp_funcs.h`, the
+callers) is left for consolidation.
+
+**Groups** (`pair_groups.py --funcs-file main_funcs.json --funcs 12`): **30 groups**, targets mirroring No
+Mercy's files (`nm_main_pads.cpp` -> `vp_main_pads.cpp`, 26 `vp_main_*` files; a few into the existing
+`vp_model.cpp`, `vp_math.cpp`, `vp_rng.cpp`, `vp_object.cpp`, `vp_anim.cpp`, `vp_hud_bars.cpp`,
+`vp_main_objects_draw.cpp`):
+
+| Phase | Groups | Functions | Bytes | What |
+|--|--|--|--|--|
+| 1 | 16 | 152 | 58,472 | `likely` pairs: main_misc (4), main_anim_setup, model (2 each), main_boot, cam_material, gfx_audio, mesh_tex, ropes, scene, texdl, textures (1 each) |
+| 2 | 3 | 28 | 12,796 | `guess` pairs (the porter confirms the pairing first) |
+| 3 | 0 | 0 | 0 | (no named function without a ported counterpart) |
+| 4 | 11 | 105 | 37,336 | unnamed, from the machine code alone; 34 placed in the file both paired neighbours are in (`target_from: neighbours`), 71 in `vp_main_unsorted.cpp` |
+
+**Boundary** (`_tools/vpw2_main/boundary.json`, from `make_boundary.py`): declared once in
+`src/vpw2/vp_libultra.h` with stubs in `vp_libultra.cpp` that stop at `VP_UNPORTED`, as `nm_libultra.h` /
+`.cpp`; never ported or emulated (`_tools/vpw2_main/make_libultra.py` writes both). The unnamed ones were checked
+to have the same machine code (relocations and immediates masked) as the No Mercy function named. 0x80024468 is
+a 12-byte store that matches six No Mercy functions that way; it is 0x80027D38 (effect bank select) by position
+(0x80024480 is No Mercy's 0x80027D50) and by its caller (0x80003AE8 selects the music fx bank before starting an
+effect, as No Mercy's 0x800037EC does). `vp_base.h` has no 64-bit types, so `vp_libultra.h` defines `s64` /
+`u64` for the inline `__ll_to_f`.
+
+| Address | VPW2 name | Stub | No Mercy stub | What |
+|--|--|--|--|--|
+| 0x80023918 | sub_80023918 | func_80023918 | func_800271E8 | music library: master volume |
+| 0x80023944 | sub_80023944 | func_80023944 | func_80027214 | music library: start a song |
+| 0x80023BC4 | sub_80023BC4 | func_80023BC4 | func_80027494 | music library: start an effect |
+| 0x80023C44 | sub_80023C44 | func_80023C44 | func_80027514 | music library: start an effect (5 args) |
+| 0x80023D5C | audio_voices_set | audio_voices_set | audio_voices_set | music library |
+| 0x80023EA8 | sub_80023EA8 | func_80023EA8 | func_80027778 | music library: stop a handle |
+| 0x80023F5C | sub_80023F5C | func_80023F5C | func_8002782C | music library: channels playing a handle |
+| 0x80023FB4 | sub_80023FB4 | func_80023FB4 | func_80027884 | music library: volume of a handle |
+| 0x80024180 | audio_sfx_start | audio_sfx_start | audio_sfx_start | music library |
+| 0x80024208 | sub_80024208 | func_80024208 | func_80027AD8 | music library: pointer bank init (not in WM2000's closure) |
+| 0x800243D0 | sub_800243D0 | func_800243D0 | func_80027CA0 | music library: effect bank init (not in WM2000's closure) |
+| 0x80024468 | sub_80024468 | func_80024468 | func_80027D38 | music library: effect bank select (not in WM2000's closure) |
+| 0x80024480 | sub_80024480 | func_80024480 | func_80027D50 | music library: the pointer bank of an effect bank (not in WM2000's closure) |
+| 0x8002B0B0 | osSetIntMask | osSetIntMask | osSetIntMask |  |
+| 0x8002B4D0 | osEPiStartDma | osEPiStartDma | osEPiStartDma |  |
+| 0x8002B5C0 | osCartRomInit | osCartRomInit | osCartRomInit |  |
+| 0x80030250 | sub_80030250 | func_80030250 | func_80034310 | osInvalDCache (no-op on a host) |
+| 0x80030430 | sub_80030430 | func_80030430 | func_800344F0 | osContStartQuery |
+| 0x800304B0 | sub_800304B0 | func_800304B0 | func_80034570 | osContGetQuery |
+| 0x800304D0 | sub_800304D0 | func_800304D0 | func_80034590 | osContStartReadData |
+| 0x80030558 | sub_80030558 | func_80030558 | func_80034618 | osContGetReadData |
+| 0x80030A20 | virt_to_phys | virt_to_phys | virt_to_phys | osVirtualToPhysical |
+| 0x80030A80 | sqrtf | sqrtf_n64 | sqrtf_n64 (`nm_math.h` inline) | `sqrt.s`: host `std::sqrt`, exact; not a stop |
+| 0x80030A90 | sub_80030A90 | func_80030A90 | func_80034B50 | guRotateF |
+| 0x80030F80 | mtx_look_at | mtx_look_at | mtx_look_at | guLookAtF-shaped |
+| 0x80031690 | mtx_mul4 | mtx_mul4 | mtx_mul4 | guOrthoF-shaped |
+| 0x80031910 | mtx_perspective | mtx_perspective | mtx_perspective | guPerspectiveF-shaped |
+| 0x80032220 | mem_copy | mem_copy | mem_copy | bcopy |
+| 0x80032540 | mem_zero | mem_zero | mem_zero | bzero |
+| 0x80032610 | osCreateMesgQueue | osCreateMesgQueue | osCreateMesgQueue |  |
+| 0x80032780 | osRecvMesg | osRecvMesg | osRecvMesg |  |
+| 0x800328B0 | osSendMesg | osSendMesg | osSendMesg |  |
+| 0x80032FD0 | osCreateThread | osCreateThread | osCreateThread |  |
+| 0x80033190 | osStartThread | osStartThread | osStartThread |  |
+| 0x80033D00 | osViSetMode | osViSetMode | osViSetMode | no-op on a host |
+| 0x80033D50 | osViSetSpecialFeatures | osViSetSpecialFeatures | osViSetSpecialFeatures | no-op on a host |
+| 0x80034270 | osViBlack | osViBlack | osViBlack | no-op on a host |
+| 0x800343C0 | mtx_mul_obj | mtx_mul_obj | mtx_mul_obj | guMtxCatF-shaped |
+| 0x80034520 | sub_80034520 | func_80034520 | func_80038A60 | guNormalize |
+| 0x80034690 | sub_80034690 | func_80034690 | func_80039890 | __osMotorAccess (Rumble Pak) |
+| 0x800347D4 | sub_800347D4 | func_800347D4 | func_800399D4 | osMotorInit |
+| 0x80039520 | sub_80039520 | (none) | (none; No Mercy 0x80040280) | `__ll_to_f`: written inline as `(f32)(s64)x` |
+
+Six of these are already declared in `vp_funcs.h`'s "not ported yet" list because the overlay calls them
+(`audio_sfx_start`, `audio_voices_set`, `mtx_look_at`, `mtx_mul4`, `sqrtf_n64`, `virt_to_phys`), with the same
+signatures.
+
+**How to run.** `_tools/vpw2_main/` has `PORT.md`, `AUDIT.md`, `FIX.md` (WrestleMania 2000's, with this game's
+addresses and host records: `g_wrestler_ctx` is the handler context, as No Mercy's; the AI block is `g_ai_blk`,
+an N64 address), `wf.js` and `integrate.sh`. `src/vpw2/vp_libultra.h` / `.cpp` are written already and
+`vp_funcs.h` includes the header; `vpw2_decomp` builds clean with them. Then batches as for the overlay: `wf.js`
+over 8-12 group ids, `sh _tools/vpw2_main/integrate.sh GROUP...`, `port_report.py _tools/vpw2_main
+main_port_log.md --game vpw2` (not `port_log.md`: that is the overlay's). Integration problems WrestleMania 2000
+hit (records and helpers two files use, both forms of `mtx_mul_point` / `mtx_translate`, RDRAM-or-host-copy
+parameters, ids passed on unnarrowed: its `fix_b1..b3.py`) are likely here too; `tools/decomp/decl_check.py
+src/vpw2` lists any declaration that differs from its definition. To regenerate:
+
+```
+py -I tools/decomp/main_closure.py --game vpw2 --out _tools/vpw2_main/main_funcs.json
+py -I _tools/vpw2_main/make_boundary.py
+py -I _tools/vpw2_main/make_libultra.py
+py -I tools/decomp/pair_groups.py _tools/vpw2_main --game vpw2 --funcs-file _tools/vpw2_main/main_funcs.json --funcs 12
+```
 
 ## Not in this plan
 
-- **The main segment** (843 functions found, 306 named). No Mercy's is ported, so the same
-  method applies, after the overlay.
+- **The rest of the main segment** (843 functions found, 306 named; 285 are in the section above). Boot,
+  menus and what only other overlays call are out of scope.
 - **Running anything.** The emulator build loads No Mercy only. A recording-based check needs
   that extended first.
 - **Missed functions.** There is no recomp dump for this game; on No Mercy the start finder

@@ -17,7 +17,7 @@ void mesh_free(u32 mesh);
 void tex_file_load(u32 tex, u16 tex_file, u16 pal_file);
 void tex_file_free(u32 tex);
 void vtx_ring_init(u32 ring);
-void node_free(u32 ring);
+void vtx_ring_free(u32 ring);
 void vtx_ring_draw(u32 ring, u32 node, u32 mesh, u32 tex);
 void mesh_node_bind(u32 node, u32 rec, u32 mesh);
 void camera_set_view(u32 cam, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz);

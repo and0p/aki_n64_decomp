@@ -1,0 +1,102 @@
+# WCW vs. nWo: World Tour match-overlay (ovl_d) functions that had no entry in the other symbol files when
+# they were named from their ported code (2026-12-10). Each was ported and audited in src/wt.
+
+[[func]]
+addr = 0x800992E0
+name = "str_clear"
+proto = "u32 str_clear(u32 dest, s32 unused)"
+desc = "Stores a zero byte at `dest` (empties a string) and returns dest; the second argument is never read. No direct callers; possibly a stripped debug sprintf/strcpy."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8009F6EC
+name = "nullsub_12"
+proto = "void nullsub_12()"
+desc = "Empty function (jr ra) with no callers found; likely a stripped debug hook."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8009F770
+name = "nullsub_13"
+proto = "void nullsub_13()"
+desc = "Empty function (jr ra) with no callers found; likely a stripped debug hook."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8009F818
+name = "nullsub_14"
+proto = "void nullsub_14()"
+desc = "Empty function (jr ra) with no callers found; likely a stripped debug hook."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800A4000
+name = "nullsub_15"
+proto = "void nullsub_15()"
+desc = "Empty function (jr ra) with no callers found; likely a stripped debug hook."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800A4158
+name = "nullsub_16"
+proto = "void nullsub_16()"
+desc = "Empty function (jr ra) with no callers found; likely a stripped debug hook."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800A7C38
+name = "wrestler_opponent_slot"
+proto = "s32 wrestler_opponent_slot(s16 slot)"
+desc = "Returns the opponent slot (Wrestler.opponent, s8 at +0x343) of wrestler `slot`."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800B6790
+name = "nullsub_18"
+proto = "void nullsub_18()"
+desc = "Empty function (jr ra) with no callers found; likely a stripped debug hook."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800B6958
+name = "nullsub_19"
+proto = "void nullsub_19()"
+desc = "Empty function (jr ra) with no callers found; likely a stripped debug hook."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800D9C9C
+name = "nullsub_20"
+proto = "void nullsub_20()"
+desc = "Empty function (jr ra) with no known callers; nothing in it to name."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"

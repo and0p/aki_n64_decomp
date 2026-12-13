@@ -20,7 +20,7 @@ All in frames; negative results become 0; every op except 1 and 3 is **0 in fini
 | 7 | held upside down (0x34) | (100 − (spirit / 2 + health / 4)) × 4, × 8 against a strong hold (flags78 0x04) |
 | 10 | hanging on the cage (0xC6, 0xCA) | (100 − (spirit / 2 + health / 4)) × 4 |
 
-- **finisher_heat** (+0xBE) is set to 180 by a finisher (flags8c 0x800).
+- **finisher_heat** (+0xBE) is set to 180 when the wrestler is beaten (flags8c 0x800 Beaten: a give-up that was not a fall, a TKO stop, or the end of a cut under a guest referee).
 - **down_count** (+0xCE) counts knockdowns this match (state 0x31 adds one each time; two fewer after
   a finisher: the attacker's flags8c 0x04, moves 70 / 81). Standing clears it.
 - **pin_count** (+0xBA) counts pins taken this match.

@@ -3,22 +3,25 @@
 [[func]]
 addr = 0x800B4C38
 name = "input_remap"
-proto = "void input_remap(s16 pad, u16 *buttons)"
-desc = "Button configuration: keeps Start and the d-pad, and maps 7 game actions (A grapple, B strike, C-down, R, L, C-up, C-right bits) from the physical buttons chosen per pad at 0x80061FF8 (1 A, 2 B, 3 L, 4 R, 5 Z, 7 C-up, 8 C-down, 9 C-left, 10 C-right)."
-status = "confirmed"
+proto = "void input_remap(s16 pad, u16 *word)"
+desc = "Applies a pad's button configuration (8 bytes at 0x80061FF8 + 8*pad, 7 actions) to an input word in place: keeps Start and the d-pad, replaces each configured held button with its action bits, drops the rest. Takes no carried button and returns nothing, unlike Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_wrestler.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x80047B20
 name = "g_pads"
 type = "struct Pad[4]"
-desc = "Controller state per port (12 bytes each)."
+desc = "The four controller records, 12 bytes each (held u16 +4, pressed u16 +6, stick x s8 +0xA, stick y s8 +0xB), filled outside the match code."
 status = "likely"
 
 [[data]]
 addr = 0x80061848
 name = "g_slot_pad"
 type = "s32[4]"
-desc = "Controller assigned to each wrestler slot: pad index + 1, or 0 for none."
+desc = "Per slot the controller driving it: pad index + 1, or 0 for the CPU."
 status = "confirmed"
 
 [[data]]
@@ -52,83 +55,112 @@ values = { A = 0x8000, B = 0x4000, Z = 0x2000, START = 0x1000, D_UP = 0x800, D_D
 [[func]]
 addr = 0x800B9DA0
 name = "input_run"
-proto = "s32 input_run(struct Wrestler *w, struct Wrestler *opp, u16 held)"
-desc = "C-down with a direction: starts running (state 0x03)."
+proto = "s32 input_run(Wrestler *w, Wrestler *o, u16 held, f32 dist)"
+desc = "C-down held: drops the weapon, then with no d-pad direction tries the running ground attack, else starts running (state 0x03). Returns 1 when C-down was held."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BA1E8
 name = "input_climb_turnbuckle"
-proto = "s32 input_climb_turnbuckle(struct Wrestler *w, u16 pressed, u16 held, u16 dir)"
-desc = "C-down handler that enters state 0x09 (FAQ: C-down toward a corner climbs the turnbuckle)."
-status = "guess"
-
-[[func]]
-addr = 0x800B9A94
-name = "input_cup_ropes"
-proto = "s32 input_cup_ropes(struct Wrestler *w, u16 held, u16 pressed, u16 dir)"
-desc = "C-up handler entering states 0x54/0x55 (FAQ: C-up climbs into or out of the ring)."
-status = "guess"
+proto = "s32 input_climb_turnbuckle(Wrestler *w, u16 pressed, u16 held, u16 dpad)"
+desc = "C-down pressed toward a free corner (in the ring or from the apron side): climbs the turnbuckle (state 0x09, step 1). Returns 1 when it climbed."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D84A4
 name = "input_crowd_weapon"
-proto = "s32 input_crowd_weapon(struct Wrestler *w, u16 held, u16 pressed, u16 dir)"
-desc = "On the floor, C-up with the d-pad toward the barrier and no weapon held: state 0x6F (ask the crowd for a weapon). Not the tag, which goes through input_cup_ropes."
-status = "confirmed"
+proto = "s32 input_crowd_weapon(Wrestler *w, u16 held, u16 pressed, u16 sides)"
+desc = "On the floor, C-up with the d-pad toward the barrier and no weapon held starts the crowd-weapon grab (0x6F) facing that side. Returns 1 when it acted."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BA448
 name = "input_strike"
-proto = "s32 input_strike(struct Wrestler *w, struct Wrestler *opp, u16 held, void *ctx)"
-desc = "B: strike (state 0x1D), or a ground attack on a downed opponent (0x23 / 0x4E)."
+proto = "s32 input_strike(Wrestler *w, Wrestler *o, u16 held, u32 toward)"
+desc = "B from standing: at a lying opponent within body reach in the same place the ground attack (0x23 with a weapon, else 0x4E), otherwise the strike 0x1D; on the apron strike_across_ropes. Returns 1 when it acted."
 status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BA850
 name = "input_grapple"
-proto = "s32 input_grapple(struct Wrestler *w, struct Wrestler *opp, u16 held, void *ctx)"
-desc = "A: grapple attempt (state 0x3D), or 0x1D in some positions."
+proto = "s32 input_grapple(Wrestler *w, Wrestler *o, u16 held, u32 toward)"
+desc = "A pressed from standing: drops any weapon, tries a ground grapple at the opponent's distance, else starts the grapple attempt (state 0x3D); a wrestler whose header trait 0x2 says it does not grapple throws a strike instead (0x1D, or strike_across_ropes on the apron). Returns 1 when it acted."
 status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BAC04
 name = "input_l"
-proto = "s32 input_l(struct Wrestler *w, struct Wrestler *opp, u16 held, void *ctx)"
-desc = "L handler: enters 0x18 or 0x53 (FAQ: L avoids a grapple; drags a downed opponent)."
-status = "guess"
+proto = "s32 input_l(Wrestler *w, Wrestler *o, u16 held, u32 toward)"
+desc = "L held from standing: drops the weapon, may start a ground grapple, trips a whipped runner coming at it (0x18), else the grapple evade (0x53). Returns 1 when it acted."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BADA4
 name = "input_cup_opponent"
-proto = "s32 input_cup_opponent(struct Wrestler *w, struct Wrestler *opp, u16 held, void *ctx)"
-desc = "C-up handler near the opponent: enters 0x29 / 0x2B / 0x2C / 0x53 (FAQ: C-up flips a downed opponent over)."
-status = "guess"
+proto = "s32 input_cup_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
+desc = "C-up near the opponent: flips a downed face-up opponent over (w 0x2B, o 0x2C), or turns a dazed opponent in 0x29 (w 0x53, o 0x29 step 3). Returns 1 when it started one."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B9FE8
 name = "input_r"
-proto = "s32 input_r(struct Wrestler *w, struct Wrestler *opp, u16 held, u16 pressed)"
-desc = "R handler: block (0x39), pick up a downed opponent (0x2D/0x2E), or 0x08."
+proto = "s32 input_r(Wrestler *w, Wrestler *o, u16 held, f32 dist)"
+desc = "R held: on the apron state 0x08; else drops the weapon and picks up a down opponent within lying_body_dist + 90 in the same place (0x2D / 0x2E pair), or blocks (0x39). Returns 1 when R was held."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B93F0
 name = "input_apron_moves"
-proto = "s32 input_apron_moves(struct Wrestler *w, struct Wrestler *opp, u16 held, u16 pressed)"
-desc = "Enters states 0x58 / 0x59 / 0x5B (slingshot and springboard moves, slots 175-179)."
-status = "guess"
+proto = "s32 input_apron_moves(Wrestler *w, Wrestler *o, u16 held, u16 pressed, u16 dpad)"
+desc = "A pressed for a move between the ring and the floor: from the ring at an opponent on the floor -> 0x58; from the apron toward the floor -> 0x59; from the apron toward the ring -> 0x5B, by header traits. Returns 1 when it acted; no downed-opponent case as in Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BB134
-name = "input_move"
-proto = "void input_move(struct Wrestler *w, s8 far)"
-desc = "Last handler of state_01_stand: when the analog stick is pressed (g_input_far) starts the taunt, state 0x16. Walking itself is done earlier by walk_step."
+name = "input_stick"
+proto = "s32 input_stick(Wrestler *w, s8 far)"
+desc = "Last standing input: with the stick pushed (far), drops the weapon and starts the taunt (0x16). Returns 1 when it acted; no grapple-attempt branch as in Revenge."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
+notes = "Renamed from input_move (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A61E0
-name = "input_switch_target"
-proto = "s32 input_switch_target(struct Wrestler *w, u16 held, u16 pressed)"
-desc = "Tests C-right, which the FAQ lists as changing which opponent you focus on."
-status = "guess"
+name = "opponent_switch_nearest"
+proto = "s32 opponent_switch_nearest(Wrestler *w, u16 held, u16 pressed)"
+desc = "On C-right, switches w's opponent (+0x343) to the nearest other wrestler that is neither the current opponent nor, in a two-team match, its partner (slot ^ 1), and cues the switch; returns 1 when it switched, else 0."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from input_switch_target (2026-12-10): checked against this game's code."
+

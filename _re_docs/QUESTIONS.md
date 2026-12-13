@@ -54,6 +54,32 @@ work, which is on hold):
   unused mesh files 722–890 / 985–1043 (referees, managers, props?).
   (`file_formats/wrestler_models.md`)
 
+## World Tour: decomp set-up (2026-12-10, code)
+
+Open after pairing World Tour with Revenge (`wcw_world_tour/decomp_plan.md`); the porters should settle most.
+
+- Three name clashes: Revenge's `match_end`, `ai_vs_dazed` and `input_r` pair with World Tour's
+  `match_check_finish_flags` (0x800B29A0), `ai_vs_downed` (0x800B6B78) and `input_strike` (0x800BA448), while
+  World Tour gives those names to 0x800B12FC, 0x800B6D9C and 0x800B9FE8. Which pairing is right?
+- Wrestler fields with one vote or none: `slot_d` (+0x342), `move_num` (+0x372), `counter_bits` (+0x30, by
+  its use only). AiBlock words +0x00, +0x0A, +0x0E, +0x26, +0x3E: what are they?
+- The state and AI-mode enum names (`symbols/wcw/state_enum.toml`, `ai_mode_enum.toml`) are Revenge's by the
+  table line-up; seven states are lined up by similarity only (0x12, 0x30, 0x4D, 0x53, 0x5A, 0x5C, 0x77) and
+  0x00, 0x19, 0x5B, 0x6E and modes 46 / 47 have no partner.
+
+## WrestleMania 2000: decomp set-up (2026-12-11, code)
+
+Open after pairing WrestleMania 2000 (USA V1.2) with No Mercy (`wwf_wrestlemania_2000/decomp_plan.md`); the
+porters should settle most.
+
+- Wrestler +0x40: No Mercy's `location` (313 votes) and `flags80` (180) both land there. One u16 doing both
+  jobs, or a 32-bit read of two halves?
+- Wrestler +0x0E has no votes; `state_counter` votes for +0x3C here (Revenge has it at +0x0E). What is +0x0E?
+- `joints[18]` at +0xBC rests on 3 votes and No Mercy's count.
+- The fourth wrestler pointer `ai_update` stores (0x8016EEEC, `A_AI_REC_4`): which record is it?
+- The table lengths (189 states, 125 AI modes) come from the pointer runs, not a limit check; 41 state entries
+  and 59 AI modes line up with nothing in No Mercy's tables.
+
 ## Revenge
 
 - **Battle royal mode**: mostly answered from code (`wcw_revenge/matches.md`: eliminations are
@@ -77,6 +103,13 @@ work, which is on hold):
 - Where Revenge sets CPU difficulty (World Tour's 50 / 250 / 900 skill table is not there in
   that form). Lead (2026-11-01): `ai_state_init` (`0x800A97A0`) copies a per-slot level from
   `0x8007E2A8` (values 0-2, 3+ becomes 1) into the AI block +0x10. (`wcw_revenge/ai.md`)
+
+- Decomp set-up (2026-12-10, `wcw_revenge/decomp_plan.md`), left open: which of 0x800D7128 /
+  0x800D3EEC is No Mercy's `lying_body_dist` (the No Mercy pairing and the World Tour name disagree);
+  whether +0x16 is one counter for No Mercy's `count_timer` and `aux_timer`; how No Mercy's `flags80`,
+  `location`, `flags88`, `flags8a` and `end_flags` bits map into `flags_hi` / `flags_lo`; the joint
+  array's start; the handlers with no No Mercy partner that look like one by name and place (0x0A,
+  0x45 / 0x46, 0x49 / 0x4A, 0x4F / 0x50).
 
 - Revenge arenas: how the untextured turnbuckle pads (mesh 755) are coloured, the objects
   loaded by `0x80011BB4` from `0x80036D18`, and the transforms of the shared stands at

@@ -32,6 +32,11 @@ void swap_runs(u8 *p, const SwapRun *runs, int nruns) {
     }
 }
 
+void trap(const char *func, const char *what) {
+    std::fprintf(stderr, "vpw2: the original traps in %s: %s\n", func, what);
+    std::abort();
+}
+
 void unported(const char *func, const char *what) {
     std::fprintf(stderr, "vpw2: unported path in %s: %s\n", func, what);
     std::abort();

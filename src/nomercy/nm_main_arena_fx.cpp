@@ -1,5 +1,5 @@
 // Main segment 0x8001DA6C-0x8001ED20: the ring arenas' scenery model (swap, show / hide), the crowd-effect nodes
-// (four animated panels at 0x8007AC40 that crowd_flash starts, two groups of three nodes at 0x8007B080) and the
+// (four animated panels at 0x8007AC40 that announce_table_break starts, two groups of three nodes at 0x8007B080) and the
 // twelve flare sprites at 0x800771D0. Static port, not yet run against a recording.
 #include "nm_funcs.h"
 #include "nm_main_textures.h"
@@ -45,9 +45,9 @@ enum : u32 {
     A_SCENERY_MODEL = 0x8007B7BC,   // render node holding the arena scenery model (+0 parent, +8 next, +20 record)
     A_SCENERY_DL = 0x8007B898,   // u32: the scenery display list (scenery_object)
     A_SCENERY_PARTS = 0x8007B8A0,  // the scenery's part records (52 each)
-    A_PANEL_STATE = 0x8007D78C,  // u8: 0 idle, 1 opening (crowd_flash), 2 blinking out, 3 hidden
+    A_PANEL_STATE = 0x8007D78C,  // u8: 0 idle, 1 opening (announce_table_break), 2 blinking out, 3 hidden
     A_CROWD_PANEL_FRAME = 0x8007D78D,  // u8: the panel animation's frame counter
-    A_PANEL_SLOW = 0x8007D78E,   // u8: crowd_flash's argument; nonzero advances the counter every third frame
+    A_PANEL_SLOW = 0x8007D78E,   // u8: announce_table_break's argument; nonzero advances the counter every third frame
     A_PANEL_WAIT = 0x8007D78F,   // u8: frames to wait before the next counter step
     A_SCENERY_COUNT = 0x8007D790,  // s32: how many of the 25 scenery nodes are in use
     A_ARENA_IDX = 0x8007D798,    // s16: the ring arena whose scenery is loaded (set by the arena builders)
@@ -61,8 +61,7 @@ enum : u32 {
     REC_BIAS = 36,   // f32 written by the builders (8000, 70 / 60, -10 / 20, -3000): a draw-order bias (guess)
     REC_DEPTH = 40,  // f32 compared between records: the node's view depth (guess)
 };
-constexpr u32 RULE_LADDER = 0x100000;  // g_match_rules (0x800A9950) bit, as the asm reads it
-constexpr u32 TYPE_CAGE = 0x10000;     // g_match_type (0x80097EC0): cage
+constexpr u32 TYPE_CAGE = match_type::Cage;     // g_match_type (0x80097EC0): cage
 
 inline u32 panel(u32 i) { return A_PANELS + NODE_SIZE * i; }
 inline u32 group_node(u32 g, u32 k) { return A_CROWD_GROUPS + GROUP_NODES * g + NODE_SIZE * k; }
@@ -92,7 +91,7 @@ void arena_scenery_load(s16 arena) {
 }
 
 // N64 0x8001DB4C: builds the crowd-effect nodes (the arena builder sub_8001B548 calls it).
-// In a ladder match (g_match_rules 0x100000) or a cage match (g_match_type 0x10000) they are only initialised, empty
+// Under rule match_rules::Survival (0x100000; ladder is g_match_type 0x100000, not this) or in a cage match (g_match_type 0x10000) they are only initialised, empty
 // and hidden: the four panels (node_sprite_init kind 5 at the origin, node_attach_display(node, 0),
 // draw_list_add_unique, +24 = 0x80, +8 = 0), panel state 3; the six group nodes the same with kind 0; 0x8007D79A = 0.
 // Otherwise: each panel i gets node_sprite_init kind 5 at its place (0x800500B8), mesh 1270 + i (0x800500E8) chained
@@ -101,7 +100,7 @@ void arena_scenery_load(s16 arena) {
 // 0x8005004C[3g + k] and palettes 0x80050058[3g + k], record +36 = -10.0, chained, node_tree_update(group); then
 // 0x8007D79A = 1.
 void crowd_fx_build() {
-    if ((g_match_rules & RULE_LADDER) != 0 || (g_match_type & TYPE_CAGE) != 0) {
+    if ((g_match_rules & match_rules::Survival) != 0 || (g_match_type & TYPE_CAGE) != 0) {
         for (u32 i = 0; i < 4; i++) {
             const u32 node = panel(i);
             node_sprite_init(node, A_PANEL_PARTS + PART_SIZE * i, 5, 0.0f, 0.0f, 0.0f);
@@ -158,7 +157,7 @@ void crowd_fx_build() {
 
 // N64 0x8001DF38: per-frame update of the crowd-effect nodes (from sub_8001BDDC, the ring arenas' tick). Nothing in a
 // ladder or cage match. The panel state 0x8007D78C:
-// - 1 (crowd_flash): the counter 0x8007D78D steps when the wait 0x8007D78F is 0 (the wait reloads to 2 if
+// - 1 (announce_table_break): the counter 0x8007D78D steps when the wait 0x8007D78F is 0 (the wait reloads to 2 if
 //   0x8007D78E is set, so every third frame; else every frame), else the wait counts down. From counter 4 the panels
 //   fold: panel 0 turns (0, 0, (n-3)*10) at its place, panel 1 ((n-3)*10, 0, 0), panel 2 (0, 0, (3-n)*10), each at its
 //   own place; panel 3 (unrotated) sinks 15 per step below its place while n < 7. At 12: state 2, counter 0. Then as 0.
@@ -169,7 +168,7 @@ void crowd_fx_build() {
 // else mode 4 if that node's record depth is less than the scenery node 0's, else 0; all three nodes get it, then
 // node_tree_update(group).
 void crowd_fx_tick() {
-    if ((g_match_rules & RULE_LADDER) != 0)
+    if ((g_match_rules & match_rules::Survival) != 0)
         return;
     if ((g_match_type & TYPE_CAGE) != 0)
         return;
@@ -283,14 +282,14 @@ void crowd_fx_free() {
 
 // N64 0x8001E488: resets the crowd-effect nodes for a new scene (sub_8001C62C, before arena_scenery_load).
 // Built (0x8007D79A): in a ladder or cage match hides the panels (+24 |= 0x80, node_tree_update) and each group
-// (crowd_group_show, which sets the hide bit, then node_tree_update(group)); otherwise crowd_update (panels at their
-// places and shown, state 0) and crowd_group_hide on both groups (which clears the hide bit).
+// (crowd_group_show, which sets the hide bit, then node_tree_update(group)); otherwise announce_table_reset (panels at their
+// places and shown, state 0) and table_group_show on both groups (which clears the hide bit).
 // Not built: loads the meshes and textures into the already-initialised nodes as crowd_fx_build does, without
 // node_sprite_init: panels with record +36 = 70.0 (60.0 for panel 3), state 0, node_tree_update(panels); the groups
 // with record +36 = 20.0 (crowd_fx_build writes -10.0); then 0x8007D79A = 1. It does not check the match rules here.
 void crowd_fx_reset() {
     if (mem_u16(A_FX_BUILT) != 0) {
-        if ((g_match_rules & RULE_LADDER) != 0 || (g_match_type & TYPE_CAGE) != 0) {
+        if ((g_match_rules & match_rules::Survival) != 0 || (g_match_type & TYPE_CAGE) != 0) {
             for (u32 i = 0; i < 4; i++)
                 mode_or(panel(i) + NODE_MODE, 0x80);
             node_tree_update(A_PANELS);
@@ -299,9 +298,9 @@ void crowd_fx_reset() {
                 node_tree_update(group_node(g, 0));
             }
         } else {
-            crowd_update();
+            announce_table_reset();
             for (u32 g = 0; g < 2; g++)
-                crowd_group_hide((s32)g);
+                table_group_show((s32)g);
         }
         return;
     }
@@ -361,7 +360,7 @@ void arena_scenery_show(s16 show) {
         for (s32 i = 1; i < 8; i++)
             mode_and(A_EXTRA_NODES + NODE_SIZE * (u32)i + NODE_MODE, 0x7F);
         mode_and(A_SCENERY_MODEL + NODE_MODE, 0x7F);
-        if ((g_match_rules & RULE_LADDER) == 0 && (g_match_type & TYPE_CAGE) == 0) {
+        if ((g_match_rules & match_rules::Survival) == 0 && (g_match_type & TYPE_CAGE) == 0) {
             for (s32 i = 0; i < 4; i++)
                 mode_and(panel((u32)i) + NODE_MODE, 0x7F);
             mem_w8(A_PANEL_STATE, 0);
@@ -394,7 +393,7 @@ void arena_scenery_show(s16 show) {
 }
 
 // N64 0x8001EB04: 1 while the ring-arena scenery is shown (scenery node 0's hide bit, 0x800785C8, clear), else 0.
-// arena_tick, camera_distance_lod and objects_draw test its low 16 bits.
+// arena_tick, point_in_ring_area and objects_draw test its low 16 bits.
 s32 arena_scenery_shown() {
     return (s32)((mem_u8(A_SCENERY_NODES + NODE_MODE) >> 7) ^ 1);
 }

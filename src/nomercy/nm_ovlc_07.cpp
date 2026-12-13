@@ -26,7 +26,6 @@ enum : u32 {
                                   //   12-byte rule record
     A_PICK_COUNT   = 0x800BD948,  // s32: wrestlers picked so far (the next entrant slot; 0x80109264 zeroes it)
     A_PROMPT_PARAM = 0x800A10D4,  // s32: the prompt's parameter (a roster word for prompt 1028)
-    A_MATCH_ARENA  = 0x800A10F1,  // u8: the match's arena
     A_A3E31        = 0x800A3E31,  // s8
     A_PPV_MATCH    = 0x800A5710,  // s8: the card's current match index (guess, nm_ovla_15)
     A_TITLE_SEL    = 0x800AA084,  // s32: a title index (the title at stake? a guess, nm_ovla_11); -1 none
@@ -39,7 +38,7 @@ enum : u32 {
                                   //   3 King of the Ring, 4 Guest Referee, 5 / 6, 7 Survival, 8 Championship, 10, 15)
     A_A9579        = 0x800A9579,  // u8: set to 7 by 1064
     A_CATEGORY     = 0x800A957C,  // u32: the match category word (match_rules.md)
-    A_WRESTLERS    = 0x800A9582,  // s16: number of wrestlers
+    A_WRESTLERS_9582    = 0x800A9582,  // s16: number of wrestlers
     A_A9588        = 0x800A9588,  // s16: the picked wrestler's kind (ovlc_8010A908's result; its low 2 bits go to the
                                   //   item's +96)
     A_TOUR_ROUND   = 0x800A958A,  // u16: a tournament round / size word (16 for King of the Ring / mode 15)
@@ -506,7 +505,7 @@ s32 menu_item_action(u32 menu, s32 action, u32 item) {
                     prompt_start(1027, 26);
                 } else {
                     ret = 26;
-                    if ((mem_u32(A_CATEGORY) & 0x10000) != 0 && !(mem_s16(A_WRESTLERS) < 5))
+                    if ((mem_u32(A_CATEGORY) & 0x10000) != 0 && !(mem_s16(A_WRESTLERS_9582) < 5))
                         ret = ovlc_8012E2F4(0);
                 }
             }
@@ -522,7 +521,7 @@ s32 menu_item_action(u32 menu, s32 action, u32 item) {
             prompt_start(1027, 26);
         } else {
             ret = 26;
-            if ((mem_u32(A_CATEGORY) & 0x10000) != 0 && !(mem_s16(A_WRESTLERS) < 5))
+            if ((mem_u32(A_CATEGORY) & 0x10000) != 0 && !(mem_s16(A_WRESTLERS_9582) < 5))
                 ret = ovlc_8012E2F4(0);
         }
         break;
@@ -553,7 +552,7 @@ s32 menu_item_action(u32 menu, s32 action, u32 item) {
     case 1103:  // 0x8010E6C8: item value 1844: transition step 105 and match type bit 0x8000000; else ovlc_801353F8
         if (mem_u16(item + 96) == 1844) {
             mem_w32(A_STEP, 105);
-            g_match_type |= 0x8000000;
+            g_match_type |= match_type::Headless;
         } else {
             mem_w16(A_15A1DC, 0);
             ovlc_801353F8(mem_u16(item + 96));

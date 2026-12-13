@@ -163,7 +163,7 @@ gen_computed = ["state"]
 addr = 0x8012FEDC
 name = "wrestler_joints_update"
 proto = "void wrestler_joints_update(void)"
-desc = "For each of the four wrestlers, copies the model's joint positions (124-byte joint records in the 2852-byte per-wrestler model blocks at 0x800A1184) into the record from +0x120, and point_120 from joint 0 plus an offset, scaled. The carried-over name weapons_tick (Revenge / World Tour) did not fit."
+desc = "For each of the four wrestlers copies the model block's posed world joint positions (joints 1-19) into the record from +0x120, then sets point_120 to the midpoint of joint 1 and node 22. Run first in wrestlers_update_all op 1."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_wrestler.cpp"
@@ -174,7 +174,7 @@ validated = "recording"
 addr = 0x8011D400
 name = "run_in_check"
 proto = "void run_in_check(void)"
-desc = "Called from match_tick: with match option bits 0x80097EC0 & 0x1000 and 0x800A9950 & 0x200, chance_check(500) picks the order and tries run_in_try(2, 0) / run_in_try(3, 1) (and the other way round); a second path (0x80097EC0 & 0x20000 / 0x4000) tries slot 3 for side 2 and looks for wrestlers on the floor (location 0x04). Seen 2026-11-01: an ally ran in to help P2 into slot 3."
+desc = "Per-frame run-in check from match_tick: in a singles match with run-ins, chance_check(500) picks the order to try run_in_try(2, 0) and run_in_try(3, 1); in a handicap match tries slot 3 for side 2; in an elimination match (no one leaving the area) brings back each pending next entrant standing or lying on the floor via state RunIn."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_frame.cpp"
@@ -186,7 +186,7 @@ gen_sets_states = ["0xA3 RunIn"]
 addr = 0x8011D5D0
 name = "run_in_try"
 proto = "s32 run_in_try(s32 slot, s32 side)"
-desc = "Brings a run-in into an empty slot (roster_id == -1, flags_e9 & 2) for a side: the side's condition word (0x800AA07C, or 0x800AA078[side]) is 0 = any time, 0x100 | t = once the match clock (0x8016B930 minutes * 60 + 0x8016B934 seconds) reaches t, 0x200 | n = when 0x80159628 == n; each side has one run-in (bit 0x10 << side in 0x8016B650, armed by wrestler_add_health when that side's wrestler reaches 0 health, cleared when used). Then roster_id = the side wrestler's ally_id (+0xD8), sets bit 0x08 in that wrestler's +0xF1, and starts state 0xA3 at step 13."
+desc = "Brings an empty run-in slot in as a side's ally when that side's run-in is armed (0x8016B650) and its condition holds (any time; 0x100|t once the match clock reaches t seconds; 0x200|n when the arena is n); disarms it, sets roster_id to the side wrestler's ally_id, flags_f1 AllyRanIn on that wrestler, and starts state RunIn at step 13. Not while anyone leaves the area or the match is over."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_frame.cpp"
@@ -253,7 +253,7 @@ validated = "recording"
 addr = 0x80132AE8
 name = "input_press_kind"
 proto = "void input_press_kind(s32 slot, u8 *out)"
-desc = "Reads a slot's button history (20 u16 from 0x80159518 + 56 * slot, the current entry last) and sets *out: 2 = A / B pressed recently (a tap; | 4 for A, | 8 for B), 1 = A / B held through the last 8 entries (a hold), with more for A+B held. Called by state_22_strike and state_50_grapple_attempt, so it is how weak / strong (and probably the long A+B lunge) are told apart."
+desc = "Classifies how A / B was pressed from a slot's button history: *out = 0x01 when held through the last 8 entries (0x10 with both A and B held), else 0x02 for a recent tap; | 0x04 for A, 0x08 for B, 0x20 when a d-pad direction was held with it."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -275,7 +275,7 @@ validated = "recording"
 addr = 0x800EC698
 name = "wrestler_start_move"
 proto = "void wrestler_start_move(struct Wrestler *w, s32 from, s32 move)"
-desc = "Starts move number move (0-547) for w from slot's move set: w->move = g_movesets + slot * 0x4D10 + 36 * move, move_anim / move_anim2 from g_move_anims / g_move_anims2 (548 u16 per slot), move_repeat counts repeats; flags8c 0x01 from the move's flags 0x8000, 0x02 when it is one of the two finishers in attrs +0x1C / +0x20, 0x04 for moves 0x46 and 0x51. Move numbers seen: 172 / 174 weak strike (+1 with a direction), 186 / 188 strong, 190 the A+B lunge, 183 / 184 / 185 kick-catch follow-ups."
+desc = "Starts move number move (0-547) for w from slot's move set: w->move = g_movesets + slot * 0x4D10 + 36 * move, move_anim / move_anim2 from g_move_anims / g_move_record_ids (548 u16 per slot), move_repeat counts repeats; flags8c 0x01 from the move's flags 0x8000, 0x02 when it is one of the two finishers in attrs +0x1C / +0x20, 0x04 for moves 0x46 and 0x51. Move numbers seen: 172 / 174 weak strike (+1 with a direction), 186 / 188 strong, 190 the A+B lunge, 183 / 184 / 185 kick-catch follow-ups."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -293,7 +293,7 @@ status = "guess"
 addr = 0x8011CD60
 name = "wrestler_add_health"
 proto = "void wrestler_add_health(struct Wrestler *w, s32 amount, s32 mode)"
-desc = "Adds delta to health, capped at health_max (+0xAC), floored at 0. When health reaches 0 for slot 0 or 1 with interference on (0x80097EC0 & 0x1000), it rolls chance_check(500) (or 250 under option 0x400000) and on success arms that side's run-in (sets its bit in 0x8016B650), so a run-in comes for a wrestler who has been beaten down: the 'dominating' trigger. Mode 2 takes another path (not read). As Revenge wrestler_add_health (0x800BF338)."
+desc = "Adds amount to health (capped at health_max, floored at 0) in modes 0/1; at 0 in a singles match for slot 0/1 rolls chance_check(500) to arm that side's run-in (championship: once per side, chance 250). Modes 0 and 2 also store |amount| at +0xBE and start the hit flash on a loss; mode 2 changes no health."
 status = "confirmed"
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
@@ -316,7 +316,7 @@ validated = "none"
 addr = 0x8011CF9C
 name = "spirit_exchange"
 proto = "void spirit_exchange(struct Wrestler *att, struct Wrestler *def, const struct Wrestler *rec)"
-desc = "After a hit or move: adds spirit to both sides from the move data (+0x327 / +0x328 of the third argument), 3 more for the receiver when its health is below 49 (unless in state 0x49), plus per-wrestler bonuses from 0x8014659C (by attrs +5) when +0xF3 bit 2 is set; calls wrestler_add_spirit. The amounts come from the move record (hit_move +0x07 / +0x08)."
+desc = "After a landed move: gives the attacker (a0) hit_move +0x07 spirit, 3 more when the attacker's own health is below 49 (not in state 0x49), and the defender hit_move +0x08; each adds a bonus from the s8 table 0x801465B4 by attrs +5 when bonus_flags (+0xF3) 0x02 is set (attacker's total not below 0); through wrestler_add_spirit."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -372,7 +372,7 @@ validated = "recording"
 addr = 0x80111FE0
 name = "damage_history_ratio"
 proto = "s32 damage_history_ratio(const struct Wrestler *w, s32 *hits, s32 *ratio)"
-desc = "Sums 30 (a, b) byte pairs at w->damage_history and returns sum b / sum a (0 when sum a is 0)."
+desc = "Sums the damage history's 30 (hits, damage) byte pairs: *hits gets the hit total, *ratio and the return the damage per hit (0 with no hits)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_down.cpp"
@@ -383,7 +383,7 @@ validated = "recording"
 addr = 0x800F03F0
 name = "ai_update"
 proto = "void ai_update(s8 slot)"
-desc = "Per-slot CPU update from wrestler_tick: sets the AI globals (0x8016B8E8 self, 0x80159618 opponent, 0x8016B92C partner, 0x8016B71C partner's opponent, 0x8016B720 opponent's partner, 0x8015A6F0 the slot's 176-byte AI block in g_ai_blocks), refreshes perception (ai_update_perception), stores the situation classes (ai_situation: own in +0x24, the opponent's in +0x48), distances to the four ring corners (+0x6C), ring zones (+0x42 / +0x54), and copies ten personality bytes of the wrestler's attribute record (attrs +25, +26, +30, +31, +34-+39) into AI globals (0x80159624, 0x80159510, 0x80162A78, 0x8015A6F4, 0x80159980, 0x8016B590, 0x8016B9E1, 0x8016B93C, 0x8016B9E0, 0x8016B9CE); they are trait levels that index chance arrays in g_ai_mode_tables. Readings from where each is used (guesses): +25 / +26 how to treat a downed opponent (healthy / hurt), +30 / +31 which move list (by the opponent's health), +34 grapple keenness (ai_try_grapple, far decisions, turnbuckle), +35 defence and counters (kick catch, apron reactions, runners, wait or engage), +36 close-range aggression and struggling, +37 overall aggression (used in 18 decisions), +38 weapons and fighting outside (armed checks, the floor, count-outs; 3 a special weapon behaviour), +39 specials and finishers (SPECIAL, taunts, special moves); then runs the current mode from g_ai_modes. Mode 0 stays in state 0x03 / 0x04 at most 150 frames. ai_set_mode (0x800FCEB4) changes the mode. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm). Checked in RAM: the situation classes it stores (+0x24) match the C mapping for 4,905 CPU readings in the 4-CPU tag save (tools/trace, nm_tag_cpu.akt; the class is taken before the frame's state handler, so it lags a state change by a frame). Also: +0x58 counts frames a legal man spends on the apron (151: mode 0), +0x5C frames running without a target (151: mode 0), a watchdog (0x801452C4 / 0x801452CC per slot) resets a mode that has run 300 frames; an opponent taunting (0x1B / 0x1C) under the health conditions picks from 0x80145298 (trait +39 == 2) or 0x801452AC; the AI globals include g_wrestlers at 0x8016B8EC and copies of both point_120 at 0x80159674 / 0x8016B9C0 (0x80159604 in an earlier note was a misreading)."
+desc = "Per-slot CPU update from wrestler_tick: sets the AI globals (0x8016B8E8 self, 0x80159618 opponent, 0x8016B92C partner, 0x8016B71C partner's opponent, 0x8016B720 opponent's partner, 0x8015A6F0 the slot's 176-byte AI block in g_ai_blocks), refreshes perception (ai_update_perception), stores the situation classes (ai_situation: own in +0x24, the opponent's in +0x48), distances to the four ring corners (+0x6C), ring zones (+0x42 / +0x54), and copies ten personality bytes of the wrestler's attribute record (attrs +25, +26, +30, +31, +34-+39) into AI globals (0x80159624, 0x80159510, 0x80162A78, 0x8015A6F4, 0x80159980, 0x8016B590, 0x8016B9E1, 0x8016B93C, 0x8016B9E0, 0x8016B9CE); they are trait levels that index chance arrays in g_ai_mode_tables. Readings from where each is used (guesses): +25 / +26 how to treat a downed opponent (healthy / hurt), +30 / +31 which move list (by the opponent's health), +34 grapple keenness (ai_try_running_attack, far decisions, turnbuckle), +35 defence and counters (kick catch, apron reactions, runners, wait or engage), +36 close-range aggression and struggling, +37 overall aggression (used in 18 decisions), +38 weapons and fighting outside (armed checks, the floor, count-outs; 3 a special weapon behaviour), +39 specials and finishers (SPECIAL, taunts, special moves); then runs the current mode from g_ai_modes. Mode 0 stays in state 0x03 / 0x04 at most 150 frames. ai_set_mode (0x800FCEB4) changes the mode. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm). Checked in RAM: the situation classes it stores (+0x24) match the C mapping for 4,905 CPU readings in the 4-CPU tag save (tools/trace, nm_tag_cpu.akt; the class is taken before the frame's state handler, so it lags a state change by a frame). Also: +0x58 counts frames a legal man spends on the apron (151: mode 0), +0x5C frames running without a target (151: mode 0), a watchdog (0x801452C4 / 0x801452CC per slot) resets a mode that has run 300 frames; an opponent taunting (0x1B / 0x1C) under the health conditions picks from 0x80145298 (trait +39 == 2) or 0x801452AC; the AI globals include g_wrestlers at 0x8016B8EC and copies of both point_120 at 0x80159674 / 0x8016B9C0 (0x80159604 in an earlier note was a misreading)."
 status = "confirmed"
 name_basis = ["recording", "code"]
 port = "src/nomercy/nm_ai.cpp"
@@ -414,16 +414,16 @@ status = "likely"
 
 [[data]]
 addr = 0x8009FF90
-name = "g_move_anims2"
+name = "g_move_record_ids"
 type = "u16[4][548]"
-desc = "Animation of each move for the wrestler receiving it, per slot."
+desc = "Per slot and move number, the global move-record index (from the anim-to-record table 0x80162A90) that moveset_unpack copied into g_movesets; copied to Wrestler.move_anim2 by wrestler_start_move and used by move_anim_offset as the 2-bit-entry index into the defender's build table 0x80090BA0. Renamed from g_move_record_ids 2026-12-09 (it holds move-record indexes, not animations)."
 status = "likely"
 
 [[data]]
 addr = 0x80097EC0
 name = "g_match_type"
 type = "u32"
-desc = "Match type and rule bits, set outside the match (tested in 109 match functions). Checked against the menu's rule builder match_rules_build and the emulator, 2026-11-02; the full table is in wwf_no_mercy/match_rules.md: 0x1000 run-ins on (run_in_check, wrestler_add_health); 0x2000 tag rules (illegal_man_check, apron_walk_dpad, tag deciders); 0x4000 elimination (elimination_record, ai_mode_144_chase_last, one fall left); 0x8000 a tag variant (tag_partner_takes_over, ai_decide_tag); 0x10000 cage (cage_climb_check, run_exit_check, into the cage instead of over the ropes); 0x20000 handicap (the 2 vs 1 style: run_in_try(3, 2) slot-3 entrant); 0x80000 guest referee (confirmed in RAM: 0x00081403 in a guest-referee match); 0x100000 ladder match (the prize and ladder objects, area_change, crowd weapons without types 14 / 22); 0x40000 ironman; 0x400000 regen and elimination rules with the clock (run_in_fresh_clear, elimination_record, the second run-in roll; ? survival); 0x2000000 ending on the clock by falls (ironman: match_clock_tick, match_end_start skipped); 0x4000000 falls left on the HUD (survival / gauntlet: falls_left, elimination_record)."
+desc = "Match type and rule bits, set outside the match (tested in 109 match functions). Checked against the menu's rule builder match_rules_build and the emulator, 2026-11-02; the full table is in wwf_no_mercy/match_rules.md: 0x1000 run-ins on (run_in_check, wrestler_add_health); 0x2000 tag rules (tag_reach_flags_update, apron_walk_dpad, tag deciders); 0x4000 elimination (elimination_record, ai_mode_144_chase_last, one fall left); 0x8000 a tag variant (tag_partner_takes_over, ai_decide_tag); 0x10000 cage (cage_climb_check, run_exit_check, into the cage instead of over the ropes); 0x20000 handicap (the 2 vs 1 style: run_in_try(3, 2) slot-3 entrant); 0x80000 guest referee (confirmed in RAM: 0x00081403 in a guest-referee match); 0x100000 ladder match (the prize and ladder objects, area_change, crowd weapons without types 14 / 22); 0x40000 ironman; 0x400000 regen and elimination rules with the clock (run_in_fresh_clear, elimination_record, the second run-in roll; ? survival); 0x2000000 ending on the clock by falls (ironman: match_clock_tick, match_end_start skipped); 0x4000000 falls left on the HUD (survival / gauntlet: falls_left, elimination_record)."
 status = "guess"
 
 [[data]]
@@ -651,7 +651,7 @@ validated = "recording"
 addr = 0x8016B928
 name = "g_tables_intact"
 type = "u8"
-desc = "Which breakable tables still stand: 0x04 the place at location 0x40, 0x08 at 0x100, 0x10 at 0x200 (code, 2026-11-02). Climbing on (state_6F) needs the bit; finisher_effects clears it when a finisher lands there (sound 51, crowd flash or pyro, arena_zones_swap 2 / 3 / 4) and sets 0x8009FE68 0x40 for the first one. Set at match_load."
+desc = "Which breakable tables still stand: 0x04 the place at location 0x40, 0x08 at 0x100, 0x10 at 0x200 (code, 2026-11-02). Climbing on (state_6F) needs the bit; move_table_break clears it when a finisher lands there (sound 51, crowd flash or pyro, arena_zones_swap 2 / 3 / 4) and sets 0x8009FE68 0x40 for the first one. Set at match_load."
 status = "likely"
 
 [[func]]

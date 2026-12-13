@@ -26,7 +26,6 @@ enum : u32 {
     A_FALL_MINUTES = 0x800A84C0,  // s16 [12-byte fall records]: +0 minutes, +2 seconds of each fall of the last match
     A_MATCHES = 0x800A84F8,       // 8-byte match records: u8 +0 minutes, u8 +1 seconds, s8 +2 result code,
                                   // u16 +4 result text (+240; < 240 none), s8 +6 / +7 the two entrants
-    A_FALL_COUNT = 0x800A8784,    // s16: falls recorded in the last match
     A_NAMES24 = 0x800A87CA,       // 24-byte name records (mode 15's sides; indexed by entrant or via A_SIDE_MAP)
     A_ENTRANTS_N = 0x800A958A,    // s16: entrants in the bracket
     A_CATEGORY = 0x800A957C,      // u32: the match category word (match_rules.md: 0x01 single, 0x02 tag, 0x04 triple

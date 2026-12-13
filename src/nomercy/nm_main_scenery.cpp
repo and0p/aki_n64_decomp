@@ -23,7 +23,7 @@ enum : u32 {
     NODE_NEXT = 8,
     NODE_REC = 20,
     NODE_MODE = 24,
-    REC_BIAS = 36,     // display record f32 depth bias (shadows_update's sort key, nm_main_scene.cpp)
+    REC_BIAS = 36,     // display record f32 depth bias (scene_depth_update's sort key, nm_main_scene.cpp)
 
     // The ring's render nodes: 25 of them chained by +8 from 0x800785B0 (3 objects, 10 parts, 4 x 3 parts).
     A_RING_NODES = 0x800785B0,
@@ -106,7 +106,6 @@ enum : u32 {
     T_PROP_PALS = 0x80050824,    // u32 per arena: palette table
     T_PROP_COUNT = 0x8005084C,   // s16 per arena: part count {13, 12, 13, 15, 15, 11, 12, 9, 14, 14}
 
-    A_ARENA_MAIN = 0x800A8968,   // s16: the arena (under 10 the rings)
     A_ARENA_SCENERY = 0x8007D798,  // s16: the arena the scenery was built for
     A_SCENERY_25 = 0x8007D790,   // s32: set to 25 by ring_arena_switch (unknown)
     A_SCENERY_FRAME = 0x8007D7A0,  // u32: frame counter for backdrop_animate (cleared by ring_arena_switch)
@@ -155,14 +154,14 @@ void ring_arena_switch(s16 arena) {
     // Node 0: object A.
     u32 node = A_RING_NODES;
     scenery_object_free(A_RING_A, mem_u32(A_RING_A_DL), 1);
-    mem_w32(A_RING_A_DL, scenery_object(A_RING_A, (g_match_type & 0x10000) ? T_A_FILES_CAGE : T_A_FILES, T_A_PALS, 1));
+    mem_w32(A_RING_A_DL, scenery_object(A_RING_A, (g_match_type & match_type::Cage) ? T_A_FILES_CAGE : T_A_FILES, T_A_PALS, 1));
     node_bind_model(node, A_RING_A, mem_u32(A_RING_A_DL), 0);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
     node += NODE_SIZE;
 
     // Node 1: object B, palettes per arena.
     scenery_object_free(A_RING_B, mem_u32(A_RING_B_DL), 8);
-    mem_w32(A_RING_B_DL, scenery_object(A_RING_B, (g_match_type & 0x10000) ? T_B_FILES_CAGE : T_B_FILES,
+    mem_w32(A_RING_B_DL, scenery_object(A_RING_B, (g_match_type & match_type::Cage) ? T_B_FILES_CAGE : T_B_FILES,
                                         mem_u32(T_B_PALS + arena4), 8));
     node_bind_model(node, A_RING_B, mem_u32(A_RING_B_DL), 0);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
@@ -170,7 +169,7 @@ void ring_arena_switch(s16 arena) {
 
     // Node 2: object C.
     scenery_object_free(A_RING_C, mem_u32(A_RING_C_DL), 2);
-    mem_w32(A_RING_C_DL, scenery_object(A_RING_C, (g_match_type & 0x10000) ? T_C_FILES_CAGE : T_C_FILES, T_C_PALS, 2));
+    mem_w32(A_RING_C_DL, scenery_object(A_RING_C, (g_match_type & match_type::Cage) ? T_C_FILES_CAGE : T_C_FILES, T_C_PALS, 2));
     node_bind_model(node, A_RING_C, mem_u32(A_RING_C_DL), 0);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
     node += NODE_SIZE;
@@ -191,12 +190,12 @@ void ring_arena_switch(s16 arena) {
     for (u32 g = 0; g < 4; g++) {
         for (u32 j = 0; j < 3; j++) {
             node_buffers_free(node, part);
-            const s16 file = (g_match_type & 0x10000) ? mem_s16(T_RING3_FILES_CAGE + 2 * j) : mem_s16(T_RING3_FILES + 2 * j);
+            const s16 file = (g_match_type & match_type::Cage) ? mem_s16(T_RING3_FILES_CAGE + 2 * j) : mem_s16(T_RING3_FILES + 2 * j);
             node_setup_part(node, part, 0, file, 0, 0, node + NODE_SIZE);
             const u16 pal = mem_u16(T_RING3_PALS + 2 * j);
             texture_load_bind(part, (s16)(pal + 1), (s16)pal);
             // lhu of g_match_type's upper half & 1: bit 0x10000 (the cage).
-            if ((g_match_type & 0x10000) && j == 2)
+            if ((g_match_type & match_type::Cage) && j == 2)
                 mem_w8(node + NODE_MODE, mem_u8(node + NODE_MODE) | 0x80);
             else
                 mem_w8(node + NODE_MODE, mem_u8(node + NODE_MODE) & 0x7F);
@@ -213,7 +212,7 @@ void ring_arena_switch(s16 arena) {
         scenery_object_free(A_LADDER, ladder_dl, 1);
         mem_w32(A_LADDER_DL, 0);
     }
-    if (g_match_type & 0x100000) {
+    if (g_match_type & match_type::Ladder) {
         const u32 dl = scenery_object(A_LADDER, T_LADDER_FILES, T_LADDER_PALS, 1);
         mem_w32(A_LADDER_DL, dl);
         node_bind_model(A_LADDER_NODE, A_LADDER, dl, 0);
@@ -233,7 +232,7 @@ void ring_arena_switch(s16 arena) {
         mem_w32(A_CAGE_DL, 0);
     }
 
-    if (g_match_type & 0x10000) {
+    if (g_match_type & match_type::Cage) {
         u32 n = A_CAGE_NODES;
         u32 p = A_CAGE_PARTS;
         for (u32 i = 0; i < 7; i++) {
@@ -270,7 +269,7 @@ void ring_arena_switch(s16 arena) {
 
     mem_w32(A_SCENERY_25, 25);
     mem_w32(A_SCENERY_FRAME, 0);
-    mem_w16(A_ARENA_MAIN, (u16)arena);
+    mem_w16(A_ARENA_ID, (u16)arena);
     mem_w16(A_ARENA_SCENERY, (u16)arena);
 }
 

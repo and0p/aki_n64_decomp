@@ -120,7 +120,7 @@ flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`object
   getting off: 0x6E (13017).
 - Putting the opponent on a table: C-up / C-down in the lock-up facing it (`lockup_place_move`: zones
   29-54 the announce tables, 25-27 the steps) → 0x0F / 0x10, then the opponent lies on it (0x31).
-- **A finisher landing on a table breaks it** (`finisher_effects`): sound 51, a crowd flash or pyro,
+- **A finisher landing on a table breaks it** (`move_table_break`): sound 51, a crowd flash or pyro,
   `arena_zones_swap` 2 / 3 / 4 (the broken table's collision), and 0x8009FE68 bit 0x40 for the first.
 - In RAM the table slam ran about 180 VIs in 0x55 / 0x56, then the defender lay in 0x31.
 

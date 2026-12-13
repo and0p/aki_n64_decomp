@@ -49,4 +49,14 @@ j. :: 80000F98 sched_audio_thread (nm_main_boot.cpp): AUDIO_SP (0x8005B3DC), not
 j. :: 80016D2C scene_draw (nm_main_hands_sfx.cpp): A_HAND_MESH_A (0x80076920), not an address the original touches
 j. :: 80016D2C scene_draw (nm_main_hands_sfx.cpp): A_HAND_MESH_B (0x80076A60), not an address the original touches
 j. :: 8001EB18 flare_sprites_build (nm_main_arena_fx.cpp): A_FLARE_DL (0x80050878), not an address the original touches
-j. :: 80124AE4 state_2D_knocked_down (nm_strike.cpp): 0x80159080u (0x80159080), not an address the original touches
+i. :: 80128418 in grapple_walk: load32 at +0x0 of a u16 array element
+i. :: 8012E5D8 in lying_body_axis: load8s at +0x0 of a s16 array element
+i. :: 8013209C in walk_step: load32 at +0x0 of a u16 array element
+i. :: 801321FC in walk_step: load32 at +0x0 of a u16 array element
+i. :: 80136874 in state_46_ground_grapple_approach: load32 at +0x0 of a u16 array element
+i. :: 8013E178 in input_run: load32 at +0x0 of a u16 array element
+j. :: 8010711C ai_mode_68_run (nm_ai.cpp): A_WRESTLERS (0x80159990), not an address the original touches
+j. :: 8010A94C ai_tag_side_check (nm_ai.cpp): A_WRESTLERS (0x80159990), not an address the original touches
+j. :: 8010D57C ai_mode_136_strike_from_behind (nm_ai.cpp): A_WRESTLERS (0x80159990), not an address the original touches
+j. :: 8011B5B0 state_0D_shove (nm_run.cpp): A_WRESTLER_CTX (0x80159080), not an address the original touches
+j. :: 80124AE4 state_2D_knocked_down (nm_strike.cpp): A_WRESTLER_CTX (0x80159080), not an address the original touches

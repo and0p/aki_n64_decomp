@@ -1,13 +1,13 @@
 # World Tour: in and out of the ring, weapons, the top rope
 
-First pass (2026-10-30), read from the code: `input_cup_ropes`, `input_crowd_weapon`
+First pass (2026-10-30), read from the code: `input_c_up`, `input_crowd_weapon`
 (`0x800D84A4`), `state_6F_crowd_weapon`, `state_09_turnbuckle`, the dive picker. Not checked
 against a live match. Walking, running, the apron line and the dives off a run are in
 `movement.md`; the ring-out count in `match_state.md` / `match_end.md`.
 
 ## Climbing in and out (C-up toward the ropes)
 
-`input_cup_ropes` (C-up with the d-pad pointing at the ropes):
+`input_c_up` (C-up with the d-pad pointing at the ropes):
 
 | Where | Result |
 |-------|--------|

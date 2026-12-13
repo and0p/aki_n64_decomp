@@ -1,29 +1,42 @@
 # WCW/nWo Revenge (US): match overlay (ovl_b, 0x80090000) and main.
 # Notes: _re_docs/individual_games/wcw_revenge/README.md
-# types.h is a copy of World Tour's; check each struct against Revenge before relying on it.
+# types.h was laid out for Revenge on 2026-12-10 (map_fields.py against No Mercy, checked by hand in places).
 
 [[func]]
 addr = 0x800D4204
 name = "rng_match"
-desc = "Linear congruential generator s = s * 0x5D588B65 + inc, as World Tour's rng_match (0x800A0468): found by the multiplier (its first instruction)."
+desc = "The match LCG (s = s * 0x5D588B65 + inc), returning 0-999 by redrawing while the scaled value is 1000 or more."
 status = "likely"
+proto = "s32 rng_match()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_rng.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009D8D0
 name = "wrestler_update"
-desc = "Per-wrestler tick as in World Tour (0x800A7C80): sets the g_cur_* pointers (stride 944), clears per-tick flags, calls g_state_handlers[state] (+0x0A)."
+desc = "One wrestler's state frame: sets the g_cur_* handler globals, clears the per-frame flag bits, computes distance / angle to the opponent and the ring zone, runs the per-frame timers, then calls the state handler."
 status = "likely"
+proto = "void wrestler_update()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A9924
-name = "ai_think"
-desc = "CPU decision as in World Tour (0x800B5780): calls g_ai_modes[mode] (AI block +2) through the table at 0x800E2FF0 + 412 * 4."
+name = "ai_update"
+desc = "The CPU's per-frame update: sets the AI pointers, clears its pad, classifies and perceives both wrestlers, measures distance, angle and corners, applies the situation overrides, then runs the current AI mode. No taunt / TKO overrides, floor timer, watchdog or mode history as in No Mercy."
 status = "likely"
+proto = "void ai_update()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
+notes = "Renamed from ai_think (2026-12-10): checked against this game's code."
 
 [[data]]
 addr = 0x800F9D10
 name = "g_wrestlers"
-desc = "Wrestler array: 4 x 944 bytes (World Tour: 928 at 0x800F07F0). flags at +0x20 / +0x24 (WT +0x18 / +0x1C); linked indices around +0x351..+0x355 (WT +0x341..+0x344)."
+desc = "The four wrestler records, 944 bytes each; already the host array g_wrestlers (No Mercy's g_wrestlers)."
 status = "likely"
 
 [[data]]
@@ -43,13 +56,22 @@ status = "likely"
 [[data]]
 addr = 0x800EB408
 name = "g_cur_wrestler"
-type = "u32"
+type = "struct Wrestler *"
 desc = "Wrestler being updated (set by wrestler_update)."
 status = "likely"
 
 [[data]]
 addr = 0x800FABD0
 name = "g_ai_cur_block"
-type = "u32"
+type = "struct AiBlock *"
 desc = "The AI block of the wrestler being decided (World Tour 0x800F1868)."
+status = "likely"
+
+# Moved from ai.toml (2026-12-10), which tools/sym/table_symbols.py now writes.
+
+[[data]]
+addr = 0x800F9B88
+name = "g_ai_state"
+type = "u8[4][96]"
+desc = "Per-slot AI block, 96 bytes (World Tour 84): mode +2, step +4, held/pressed/stick +6/+8/+0xC, skill +0x12, self class +0x14, opponent class +0x22, distance and angle +0x38, corner distances +0x48, opponent state at mode start +0x2E, flags +0x5C."
 status = "likely"

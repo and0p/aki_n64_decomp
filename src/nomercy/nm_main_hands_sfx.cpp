@@ -19,7 +19,7 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_SCENE_READY = 0x800484EC,    // s32: 1 while the hand meshes are loaded (scene_setup .. models_reset)
+    A_SCENE_READY = 0x800484EC,    // s32: 1 while the hand meshes are loaded (scene_setup .. hand_meshes_free)
     A_HAND_POOL = 0x80076578,      // 16-byte pair record: vertex / command pool of the hand meshes (1582 / 848)
     A_HAND_FILES_B = 0x80048418,   // u32[2]: s16[11] mesh file tables (0x800483E8: 5211.., 0x80048400: 5212..)
     A_HAND_FILES_A = 0x80048460,   // u32[2]: each u32[2] of s16[5] mesh file tables (5191-5208)
@@ -51,20 +51,18 @@ enum : u32 {
     A_HAND_DEFAULT = 0x80076BC0,   // 16-byte mesh records [slot][part] (64 a slot): the model's own hand meshes
     A_FACE_BUFS = 0x80076CF8,      // u32[2] per slot: two 2056-byte face textures (model_load_parts)
     A_BODY_TYPE_WORD = 0x80070D0A, // s16[4]: per slot, the body type's word (wrestler_model_build)
-    A_NODES = 0x80091CC0,          // render nodes: 28 of 220 bytes per slot (host g_model_nodes)
     A_PARTS = 0x800A4050,          // part records: 28 of 52 bytes per slot (+32 texture, +36 palette)
     A_MODEL_FLAGS = 0x800A8BD4,    // u8 per slot (624-byte model records at 0x800A8980, +0x254): flags
     A_SPIRIT_COPY = 0x800A84F0,    // s8[4]: the spirit shown (nm_hud_panels.cpp)
-    A_ARENA_MAIN = 0x800A8968,     // s16: the arena (under 10 the rings; 20 and up backstage areas)
 };
 enum : u32 { NODE_SIZE = 220, SLOT_NODES = 6160, PART_SIZE = 52, SLOT_PARTS = 1456, REC_SIZE = 624 };
 
 // The crowd sounds' volume by arena: 128 under 20, 112 at 20, 80 above (shared by 0x8001749C / 0x80017568).
 inline s32 crowd_volume() {
-    s32 arena = mem_s16(A_ARENA_MAIN);
-    if (arena < 20)
+    s32 arena = mem_s16(A_ARENA_ID);
+    if (arena < arena_id::FirstSharedArea)
         return 128;
-    return (arena == 20 ? 0x70 : 0) | 0x50;
+    return (arena == arena_id::Area20 ? 0x70 : 0) | 0x50;
 }
 
 }  // namespace
@@ -112,9 +110,9 @@ void scene_setup(s32 a0) {
 }
 
 // N64 0x80016B94: frees what scene_setup loaded (A_SCENE_READY 1 -> 0; nothing if not loaded): the 2 x 11 and
-// 2 x 2 x 5 hand meshes (mesh_free), the 4 x 4 texture records (tex_file_free), the 4 x 4 vertex rings (node_free),
+// 2 x 2 x 5 hand meshes (mesh_free), the 4 x 4 texture records (tex_file_free), the 4 x 4 vertex rings (vtx_ring_free),
 // then the pool (gfx_pool_free).
-void models_reset() {
+void hand_meshes_free() {
     if (mem_s32(A_SCENE_READY) == 0)
         return;
     mem_w32(A_SCENE_READY, 0);
@@ -130,7 +128,7 @@ void models_reset() {
             tex_file_free(A_HAND_TEX + 80 * s + 20 * p);
     for (u32 s = 0; s < 4; s++)
         for (u32 p = 0; p < 4; p++)
-            node_free(A_HAND_RINGS + 144 * s + 36 * p);
+            vtx_ring_free(A_HAND_RINGS + 144 * s + 36 * p);
     gfx_pool_free(A_HAND_POOL);
 }
 
@@ -173,10 +171,10 @@ void scene_draw() {
                     u32 ring = A_HAND_RINGS + 144 * (u32)s + 36 * i;
                     u32 tex = A_HAND_TEX + 80 * (u32)s + 20 * i;
                     s32 n = mem_s8(A_HAND_NODES + i);
-                    vtx_ring_draw(ring, A_NODES + SLOT_NODES * (u32)s + NODE_SIZE * (u32)n, mesh, tex);
+                    vtx_ring_draw(ring, A_MODEL_NODES + SLOT_NODES * (u32)s + NODE_SIZE * (u32)n, mesh, tex);
                 } else {
                     s32 n = mem_s8(A_HAND_NODES + i);
-                    mesh_node_bind(A_NODES + SLOT_NODES * (u32)s + NODE_SIZE * (u32)n,
+                    mesh_node_bind(A_MODEL_NODES + SLOT_NODES * (u32)s + NODE_SIZE * (u32)n,
                                    A_PARTS + SLOT_PARTS * (u32)s + PART_SIZE * (u32)n,
                                    A_HAND_DEFAULT + 64 * (u32)s + 16 * i);
                 }
@@ -341,7 +339,7 @@ void sfx_stop_all(s32 a0) {
 // animation event sounds (anim_frame_events: code | 0x100), e = id - 256:
 // - for a human-controlled slot (g_cpu_flags) and e < 57 with a row in A_RUMBLE_KIND: rumble_pattern_set on the slot's
 //   pad (a guess: a rumble).
-// - inside the ring (camera_distance_lod of the model root's x / z is 1): e 24-29 also ring_bounce_start(e - 24) (a
+// - inside the ring (point_in_ring_area of the model root's x / z is 1): e 24-29 also ring_bounce_start(e - 24) (a
 //   guess: the ring bounce). Outside: e 6 and 13 become 0 (no sound), 24-27 become 8 and 28-29 become 9 (the floor
 //   versions of the mat impacts, a guess from the numbers).
 // - e 69-88: crowd_sfx_play(e) and e becomes 0.
@@ -367,7 +365,7 @@ void sfx_play_slot(s32 slot, s32 id) {
                               mem_s8(A_RUMBLE_C + row));
         }
         const Vec3 &root = g_models[sl].joint[0].pt_a_world;  // 0x800A1200 / 0x800A1208 + 2852 x slot
-        if ((camera_distance_lod(root.x, root.z) & 0xFFFF) != 0) {
+        if ((point_in_ring_area(root.x, root.z) & 0xFFFF) != 0) {
             if ((u16)(s0 - 24) < 6)
                 ring_bounce_start((u16)(s0 - 24));
         } else {
@@ -403,8 +401,8 @@ void sfx_play_slot(s32 slot, s32 id) {
     if ((s16)s1 < 0)
         return;
     s32 fx = 0;  // s7
-    s32 arena = mem_s16(A_ARENA_MAIN);
-    if (arena >= 20)
+    s32 arena = mem_s16(A_ARENA_ID);
+    if (arena >= arena_id::FirstSharedArea)
         fx = mem_s8(A_AREA_FX + (u32)arena);
     s32 vol;  // s2
     if ((s16)s1 == 21) {

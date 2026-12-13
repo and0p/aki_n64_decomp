@@ -39,7 +39,7 @@ not baked into one texture per costume. `model_nodes_build` turns the record int
 | names | archive **file 2** | u16 offsets, then strings: full name, short name, alias (+0 / +1 / +2) |
 | boot copy | `attires_load_all` → `attire_load` | 84 × 4 × 78-byte attires (heap pointer `0x80047E90`); packed appearance at +49, names at +0 / +21 / +32 |
 | profiles | `profile_fill` (from ovl_a's roster set-up) | 101 × 276-byte profiles at `0x80097FE0`; the packed appearance is the last 23 bytes (+252) |
-| match start | `models_init` → `profile_appearance` → `appearance_unpack` (23 → 63 bytes) → `wrestler_model_build` → **`appearance_build`** | model record per slot at `0x800A8980 + 624 × slot` |
+| match start | `wrestler_model_load` → `profile_appearance` → `appearance_unpack` (23 → 63 bytes) → `wrestler_model_build` → **`appearance_build`** | model record per slot at `0x800A8980 + 624 × slot` |
 | non-wrestlers | `appearance_fixed` | fixed appearances for kinds 1-3 (referees and others) |
 | loading | `model_load_parts` → `model_build_textures` | per-slot model buffer at `0x800A4050 + 1456 × slot` (texture slots of 52 bytes) |
 | nodes | `model_nodes_build` → `node_setup_part` (`mesh_part_load`), `mesh_split_seam` | 220-byte render nodes at `0x80091CC0 + 6,160 × slot` |
@@ -153,7 +153,7 @@ So which outfit covers which depends on the outfit kinds.
 ## The model record (624 bytes)
 
 - +8 × slot (slots 1–24): u16 mesh, u16 texture, u16 palette, colour 1 / colour 2 bytes.
-  Slots 25–27 (+200…): extra textures set by `appearance_colours`; what draws them is open.
+  Slots 25–27 (+200…): extra textures set by `appearance_item_parts`; what draws them is open.
 - Layer lists, 4 bytes an entry (u16 file, colour 1, colour 2): +224 byte 3, +292 byte 6, +336
   byte 9 (its slot 21 entry at +400), +404 byte 30, +428 / +436 bytes 33 / 36, +444 / +452 bytes
   42 / 45, +460 byte 48, +476 byte 39, +480 byte 51, +536 byte 18, +556 byte 27, +576 the

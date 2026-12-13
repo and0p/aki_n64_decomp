@@ -5,7 +5,7 @@
 addr = 0x8012E294
 name = "angle_diff"
 proto = "s32 angle_diff(s32 a, s32 b)"
-desc = "Difference of two angles (4096 = a full turn), through abs_i; 63 callers compare it with 228 / 1024 / 1537 / 1821 (20, 90, 135, 160 degrees)."
+desc = "a - b the short way round a 4096-unit turn (-2048..2048); callers compare it with 228 / 1024 / 1537 / 1821."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_math.cpp"
@@ -175,7 +175,7 @@ gen_computed = ["anim"]
 addr = 0x8012FFF0
 name = "anim_end_apply"
 proto = "void anim_end_apply(struct Wrestler *w)"
-desc = "At the end of an animation: end_pose = the animation's end pose (anim_player +7), facing += its turn (anim_player +0), then pose_is_lying and sub_80130038."
+desc = "At the end of an animation: end_pose from the anim player's end pose, facing += its turn (anim_player +0), pose_lying_set_flags, then anim_end_height (height and location of the end place)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_run.cpp"
@@ -254,7 +254,7 @@ validated = "recording"
 addr = 0x800EC990
 name = "stats_count"
 proto = "void stats_count(const struct Wrestler *w, const struct Wrestler *d, s32 kind)"
-desc = "Adds one to a per-slot match statistic (three tables at 0x8009FDF8 / 0x8009FE18 / 0x8009FE38, 8 u16 per slot, chosen by the last argument), saturating at 0xFFFF."
+desc = "Counts a landed move / reversal / weapon hit (kind 0 / 1 / 2 picks one of three 4 x 4 u16 tables at 0x8009FDF8 / 0x8009FE18 / 0x8009FE38): adds one to the attacker's own entry [w][w] and to the pair entry [w][d], each saturating at 0xFFFF."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -287,9 +287,10 @@ validated = "none"
 
 [[func]]
 addr = 0x800EE064
-name = "any_wrestler_flag8c_8000"
-proto = "s32 any_wrestler_flag8c_8000(void)"
-desc = "1 when any wrestler in use has flags8c 0x8000."
+name = "any_wrestler_leaving_area"
+notes = "Renamed from any_wrestler_flag8c_8000 (2026-12-09): the old name did not match the code."
+proto = "s32 any_wrestler_leaving_area(void)"
+desc = "1 when any wrestler in the match has flags8c LeavingArea (0x8000, going through a door to another area); run-ins, re-entries and the pause wait while it is set."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_frame.cpp"
@@ -366,9 +367,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x80130180
-name = "pose_is_lying"
-proto = "s32 pose_is_lying(struct Wrestler *w)"
-desc = "For end poses 20-47 (lying poses): flags8a 0x01 = odd pose (face up / down?), flags80 0x10 for poses 44 / 45 (the slouched sit); returns whether lying."
+name = "pose_lying_set_flags"
+notes = "Renamed from pose_is_lying (2026-12-09): the old name did not match the code."
+proto = "s32 pose_lying_set_flags(struct Wrestler *w)"
+desc = "When the animation's end pose (anim_player +7) is a lying pose (20-47): sets flags8a 0x01 (face down) on odd poses / clears it on even, sets flags80 0x10 (sitting) for poses 44 / 45 / clears it otherwise, and returns 1; returns 0 (flags untouched) for other poses. Run at animation end by wrestler_tick and the down / strike / run states; nm_aerial.cpp:474 and nm_down.cpp:271 also use the result as the lying test."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_wrestler.cpp"
@@ -438,7 +440,7 @@ validated = "recording"
 addr = 0x800F1740
 name = "ai_decide_in_ring"
 proto = "void ai_decide_in_ring(void)"
-desc = "CPU decision when both are in the ring (+0x82 0x01), or it is in the ring and the opponent on the apron (0x02). Sets modes 1, 2, 9, 10, 36, 48, 61, 127. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the asm). Order: ai_decide_tag; the tag-out wish (61); opponent on the apron: over-the-top rules beyond 170 -> 10, else (not rule 0x400) 20% then the trait +38 chance (0x801452E0) -> 36 unless 33 / 34 ran recently, else beyond 170 -> 10; the opponent diving (25 / 26) ai_decide_wait_or_engage, cornered or rebounding (20 / 30) ai_decide_in_ring_main, on the ropes (38) ai_decide_ropes; carried (40): beyond 170 ai_try_grapple(1), within 130 trait +37 (0x801452D4) -> 9 else 1, between -> 48; opponent on the apron with the CPU in finisher mode: beyond 130 -> 48 else 2; ai_vs_runner_armed; helping a strong grapple attempt (0x50 with flags78 0x04) of the teammate (types 0x3000) or of anyone (others) within 160: the same opponent -> 1, another -> a skill roll to press C-right; in a cage match an opponent down with own spirit 71+ and its time down above 0x801452EC[health / 50] -> 127 unless 19 ran in the last five; then ai_decide_vs_down, ai_decide_change_area against a finisher-mode opponent, ai_decide_standing."
+desc = "CPU decision when both are in the ring (+0x82 0x01), or it is in the ring and the opponent on the apron (0x02). Sets modes 1, 2, 9, 10, 36, 48, 61, 127. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the asm). Order: ai_decide_tag; the tag-out wish (61); opponent on the apron: over-the-top rules beyond 170 -> 10, else (not rule 0x400) 20% then the trait +38 chance (0x801452E0) -> 36 unless 33 / 34 ran recently, else beyond 170 -> 10; the opponent diving (25 / 26) ai_decide_wait_or_engage, cornered or rebounding (20 / 30) ai_decide_in_ring_main, on the ropes (38) ai_decide_ropes; carried (40): beyond 170 ai_try_running_attack(1), within 130 trait +37 (0x801452D4) -> 9 else 1, between -> 48; opponent on the apron with the CPU in finisher mode: beyond 130 -> 48 else 2; ai_vs_runner_armed; helping a strong grapple attempt (0x50 with flags78 0x04) of the teammate (types 0x3000) or of anyone (others) within 160: the same opponent -> 1, another -> a skill roll to press C-right; in a cage match an opponent down with own spirit 71+ and its time down above 0x801452EC[health / 50] -> 127 unless 19 ran in the last five; then ai_decide_vs_down, ai_decide_change_area against a finisher-mode opponent, ai_decide_standing."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
@@ -492,7 +494,7 @@ name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_sets_modes = ["1 EngageNearbyOpponent", "6 Strike", "9 StrikeThenFollowUp", "10 EvadeAndCounter", "32 WaitAndWatch", "33 HeadForRing", "34 HeadForRingAlternate", "38 TauntUnlessMeterMode", "39 FetchWeapon", "41 WalkTowardOpponent", "46 HoldBlock", "47 BlockDive", "101 WalkToArea"]
+gen_sets_modes = ["1 EngageNearbyOpponent", "6 Strike", "9 StrikeThenFollowUp", "10 EvadeAndCounter", "32 WaitAndWatch", "33 HeadForRing", "34 HeadForRingAlternate", "38 TauntUnlessMeterMode", "39 WalkToOpponentRoundWalls", "41 WalkTowardOpponent", "46 HoldBlock", "47 BlockDive", "101 WalkToArea"]
 
 [[func]]
 addr = 0x800F473C
@@ -561,7 +563,7 @@ gen_sets_modes = ["7 ShortBlockHold", "124 WalkInDirectionVariant1", "125 WalkIn
 addr = 0x800FBF54
 name = "ai_decide_backstage"
 proto = "void ai_decide_backstage(void)"
-desc = "The decision used instead of the where-class deciders backstage (g_arena 10 or more). The tag decider and the tag-out wish (61) first. With where-class 0x02: AI flags 0x40 beyond 170 run (10); outside the over-the-top rules 20% the trait +38 chance (0x801459F4) to leave (36, unless 33 / 34 recently), else beyond 170 10. Then 25 / 26 ai_decide_wait_or_engage, 20 / 30 ai_decide_in_ring_main, the ropes (38); against 40 beyond 170 ai_try_grapple(1), within 130 the trait +37 chance (0x801459E8) for 9 else 1, between 48; with where-class 0x02 in finisher mode within 130 the grapple (2), else 48. Then an armed runner; then a helper check: someone (any other wrestler outside team / tag types, else the partner) in state 80 with flags78 0x04: on the CPU's opponent within 160 the grapple (1); on someone else within 160 (the partner itself, or the other's target sharing the CPU's place) a skill roll (halved against an opponent not down) presses C-right (ai_press_focus_switch). Else ai_decide_vs_down, ai_decide_change_area against a finisher-mode opponent, and the standing tree. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm)."
+desc = "The decision used instead of the where-class deciders backstage (g_arena 10 or more). The tag decider and the tag-out wish (61) first. With where-class 0x02: AI flags 0x40 beyond 170 run (10); outside the over-the-top rules 20% the trait +38 chance (0x801459F4) to leave (36, unless 33 / 34 recently), else beyond 170 10. Then 25 / 26 ai_decide_wait_or_engage, 20 / 30 ai_decide_in_ring_main, the ropes (38); against 40 beyond 170 ai_try_running_attack(1), within 130 the trait +37 chance (0x801459E8) for 9 else 1, between 48; with where-class 0x02 in finisher mode within 130 the grapple (2), else 48. Then an armed runner; then a helper check: someone (any other wrestler outside team / tag types, else the partner) in state 80 with flags78 0x04: on the CPU's opponent within 160 the grapple (1); on someone else within 160 (the partner itself, or the other's target sharing the CPU's place) a skill roll (halved against an opponent not down) presses C-right (ai_press_focus_switch). Else ai_decide_vs_down, ai_decide_change_area against a finisher-mode opponent, and the standing tree. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
@@ -725,9 +727,10 @@ gen_sets_modes = ["71 WalkDownTheRing", "72 WalkToRingCentre"]
 
 [[func]]
 addr = 0x800F2968
-name = "ai_try_grapple"
-proto = "void ai_try_grapple(s32 kind)"
-desc = "Called by the approach and strike modes when close: in the ring, unarmed, and with attrs +0x38 bits 0x1800000, picks from the table at g_ai_mode_tables + 192; otherwise mode 10 (armed or out of the ring). Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+name = "ai_try_running_attack"
+notes = "Renamed from ai_try_grapple (2026-12-09): the old name did not match the code."
+proto = "void ai_try_running_attack(s32 kind)"
+desc = "In the ring (or both outside), unarmed and with the running trait (attrs +0x38 & 0x1800000): a chance from the favourite-move checks (lists 0x801453B4 / 0x801453BC: 80/20/50%, else trait chance 0x801453C0) picks mode 10 (run with a planned attack; kind & 2 sets it with mode flag 0x02), else mode 3 (run in and running attack). Otherwise mode 10."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
@@ -793,7 +796,7 @@ name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_entered_from = ["ai_mode_100_ropes_l_move", "ai_mode_101_go_to_area", "ai_mode_102_lockup_direction", "ai_mode_103_walk_around", "ai_mode_104_circle", "ai_mode_105_running", "ai_mode_10_evade", "ai_mode_111_lockup_whip", "ai_mode_113_special_move", "ai_mode_114_l_vs_runner", "ai_mode_115_timed_follow_up_strike", "ai_mode_116_run_ropes", "ai_mode_117_lockup_react", "ai_mode_118_apron_walk_to_tag", "ai_mode_119_keep_running", "ai_mode_11_side_step_and_run", "ai_mode_120_lockup", "ai_mode_121_cage_climb", "ai_mode_123_walk_to_edge_then_c_right", "ai_mode_124_walk_dir", "ai_mode_127_walk_to_edge_and_climb_out", "ai_mode_130_c_up_down", "ai_mode_131_block_when_level", "ai_mode_132_strike_from_cage_wall", "ai_mode_133_head_for_ladder", "ai_mode_134_drag_or_flip", "ai_mode_135_ladder_match_climb", "ai_mode_136_strike_from_behind", "ai_mode_137_do_nothing", "ai_mode_138_ladder_top", "ai_mode_139_go_for_free_ladder", "ai_mode_13_line_up_and_run_in_strike", "ai_mode_140_do_nothing", "ai_mode_141_after_crowd_weapon", "ai_mode_142_do_nothing", "ai_mode_143_tag_assist", "ai_mode_144_chase_last", "ai_mode_16_meet_runner", "ai_mode_19_pick_up", "ai_mode_1_engage", "ai_mode_21_counter_l", "ai_mode_23_grapple", "ai_mode_25_lockup_choose", "ai_mode_26_lockup_press_move", "ai_mode_27_do_nothing", "ai_mode_28_do_nothing", "ai_mode_29_grappled_struggle", "ai_mode_2_grapple_approach", "ai_mode_30_whip_reverse", "ai_mode_31_ground_hold", "ai_mode_32_wait", "ai_mode_33_apron", "ai_mode_35_drop_off_apron", "ai_mode_36_leave_ring", "ai_mode_37_walk", "ai_mode_38_evade_unless_special", "ai_mode_39_fetch_weapon", "ai_mode_3_run_in_and_counter", "ai_mode_40_run", "ai_mode_41_approach", "ai_mode_42_evade_grapple", "ai_mode_44_run_at", "ai_mode_45_back_off", "ai_mode_46_hold_block", "ai_mode_47_block_dive", "ai_mode_48_approach_downed", "ai_mode_49_apron_wait_taunt", "ai_mode_4_line_up_and_run_in", "ai_mode_51_grapple_move", "ai_mode_52_c_left", "ai_mode_53_react_dazed", "ai_mode_54_get_up", "ai_mode_55_wait_long", "ai_mode_56_dodge_dive", "ai_mode_57_move_from_corner", "ai_mode_59_strike_facing", "ai_mode_60_walk_zone", "ai_mode_61_apron_walk", "ai_mode_62_go_outside", "ai_mode_63_walk_to_edge_and_dive", "ai_mode_65_run_to_corner_and_climb", "ai_mode_67_vs_carried", "ai_mode_68_run", "ai_mode_69_kick_catch", "ai_mode_6_strike", "ai_mode_70_leg_caught", "ai_mode_71_walk_down", "ai_mode_72_walk_to_centre", "ai_mode_73_c_left_at_downed_opponent", "ai_mode_77_c_left_or_strike_at_downed_opponent", "ai_mode_7_hold_r", "ai_mode_82_approach_downed_opponent_and_act", "ai_mode_86_circle_then_block", "ai_mode_87_walk_to_opponent_zone_axis", "ai_mode_88_run_attack", "ai_mode_89_vs_lying", "ai_mode_8_go_pin", "ai_mode_90_run_to", "ai_mode_91_walk_to", "ai_mode_92_go_to_corner", "ai_mode_93_do_nothing", "ai_mode_94_corner_set_up", "ai_mode_95_vs_runner_reply", "ai_mode_96_approach_downed_opponent_by_angle", "ai_mode_9_strike_follow", "ai_try_corner_climb", "ai_update"]
+gen_entered_from = ["ai_mode_100_ropes_l_move", "ai_mode_101_go_to_area", "ai_mode_102_lockup_direction", "ai_mode_103_walk_around", "ai_mode_104_circle", "ai_mode_105_running", "ai_mode_10_evade", "ai_mode_111_lockup_whip", "ai_mode_113_special_move", "ai_mode_114_l_vs_runner", "ai_mode_115_timed_follow_up_strike", "ai_mode_116_run_ropes", "ai_mode_117_lockup_react", "ai_mode_118_apron_walk_to_tag", "ai_mode_119_keep_running", "ai_mode_11_side_step_and_run", "ai_mode_120_lockup", "ai_mode_121_cage_climb", "ai_mode_123_walk_to_edge_then_c_right", "ai_mode_124_walk_dir", "ai_mode_127_walk_to_edge_and_climb_out", "ai_mode_130_c_up_down", "ai_mode_131_block_when_level", "ai_mode_132_strike_from_cage_wall", "ai_mode_133_head_for_ladder", "ai_mode_134_drag_or_flip", "ai_mode_135_ladder_match_climb", "ai_mode_136_strike_from_behind", "ai_mode_137_do_nothing", "ai_mode_138_ladder_top", "ai_mode_139_go_for_free_ladder", "ai_mode_13_line_up_and_run_in_strike", "ai_mode_140_do_nothing", "ai_mode_141_after_crowd_weapon", "ai_mode_142_do_nothing", "ai_mode_143_tag_assist", "ai_mode_144_chase_last", "ai_mode_16_meet_runner", "ai_mode_19_pick_up", "ai_mode_1_engage", "ai_mode_21_counter_l", "ai_mode_23_grapple", "ai_mode_25_lockup_choose", "ai_mode_26_lockup_press_move", "ai_mode_27_do_nothing", "ai_mode_28_do_nothing", "ai_mode_29_grappled_struggle", "ai_mode_2_grapple_approach", "ai_mode_30_whip_reverse", "ai_mode_31_ground_hold", "ai_mode_32_wait", "ai_mode_33_apron", "ai_mode_35_drop_off_apron", "ai_mode_36_leave_ring", "ai_mode_37_walk", "ai_mode_38_evade_unless_special", "ai_mode_39_walk_to_opponent", "ai_mode_3_run_in_and_counter", "ai_mode_40_run", "ai_mode_41_approach", "ai_mode_42_evade_grapple", "ai_mode_44_run_at", "ai_mode_45_back_off", "ai_mode_46_hold_block", "ai_mode_47_block_dive", "ai_mode_48_approach_downed", "ai_mode_49_apron_wait_taunt", "ai_mode_4_line_up_and_run_in", "ai_mode_51_grapple_move", "ai_mode_52_c_left", "ai_mode_53_react_dazed", "ai_mode_54_get_up", "ai_mode_55_wait_long", "ai_mode_56_dodge_dive", "ai_mode_57_move_from_corner", "ai_mode_59_strike_facing", "ai_mode_60_walk_zone", "ai_mode_61_apron_walk", "ai_mode_62_go_outside", "ai_mode_63_walk_to_edge_and_dive", "ai_mode_65_run_to_corner_and_climb", "ai_mode_67_vs_carried", "ai_mode_68_run", "ai_mode_69_kick_catch", "ai_mode_6_strike", "ai_mode_70_leg_caught", "ai_mode_71_walk_down", "ai_mode_72_walk_to_centre", "ai_mode_73_c_left_at_downed_opponent", "ai_mode_77_c_left_or_strike_at_downed_opponent", "ai_mode_7_hold_r", "ai_mode_82_approach_downed_opponent_and_act", "ai_mode_86_circle_then_block", "ai_mode_87_walk_to_opponent_zone_axis", "ai_mode_88_run_attack", "ai_mode_89_vs_lying", "ai_mode_8_go_pin", "ai_mode_90_run_to", "ai_mode_91_walk_to", "ai_mode_92_go_to_corner", "ai_mode_93_do_nothing", "ai_mode_94_corner_set_up", "ai_mode_95_vs_runner_reply", "ai_mode_96_approach_downed_opponent_by_angle", "ai_mode_9_strike_follow", "ai_try_corner_climb", "ai_update"]
 
 # CPU helpers named in one pass (2026-11-02), from their pseudocode; most are `guess`.
 
@@ -834,13 +837,13 @@ validated = "recording"
 addr = 0x800F1EA4
 name = "ai_decide_standing"
 proto = "void ai_decide_standing(void)"
-desc = "The shared standing decision (called by the in-ring, floor, backstage and raised deciders): distance bands, the opponent's state flags, armed or not (trait attrs +38), the opponent's situation, and skill chances; calls the sub-deciders 0x800F6FA4 / 0x800F7318 / 0x800F7400 / 0x800F7508 / 0x800F87A8 / 0x800F89D0 / 0x800F9E40 and sets modes 6, 9, 10, 22, 32, 41, 48, 50. Decompiled 2026-11-03 from the asm (src/nomercy/nm_ai.cpp). The split is the perceived distance at 170. Near: armed (weapon and trait +38 == 3, or 2 with both outside) skill rolls for 22 / 48 against a down opponent (by body vs point distance), 9 (70%) or 6, else 41 / 32; unarmed by the opponent's situation (8 / 11 the counter roll, x 0.8 or x 1.2 for a running or strong grapple attempt, into ai_decide_close / _opponent_focused; 15 ai_decide_special; 16 / 19 / 22 / 23 ai_decide_vs_lying; 17 / 18 / 24 the far / far_b / close_b deciders; 45 -> 32; else the apron list 0x80145330, 32 against a bouncing opponent, or ai_decide_engage_chance). Far: bouncing opponent 48 / 32; armed 48 at a down opponent, 10, or the list 0x80145318; unarmed a skill roll by situation (15 / 16 / 19: SPECIAL 50, else ai_decide_vs_down_b or 48), then a skill + trait +37 (0x80145354) + 10% roll to ai_try_grapple(1), else the list 0x80145348 (meter modes) or 0x80145318. Tables 0x801452F4 / 0x80145318 / 0x80145330 / 0x80145348 are ai_pick_mode_weighted lists."
+desc = "The shared standing decision (called by the in-ring, floor, backstage and raised deciders): distance bands, the opponent's state flags, armed or not (trait attrs +38), the opponent's situation, and skill chances; calls the sub-deciders 0x800F6FA4 / 0x800F7318 / 0x800F7400 / 0x800F7508 / 0x800F87A8 / 0x800F89D0 / 0x800F9E40 and sets modes 6, 9, 10, 22, 32, 41, 48, 50. Decompiled 2026-11-03 from the asm (src/nomercy/nm_ai.cpp). The split is the perceived distance at 170. Near: armed (weapon and trait +38 == 3, or 2 with both outside) skill rolls for 22 / 48 against a down opponent (by body vs point distance), 9 (70%) or 6, else 41 / 32; unarmed by the opponent's situation (8 / 11 the counter roll, x 0.8 or x 1.2 for a running or strong grapple attempt, into ai_decide_close / _opponent_focused; 15 ai_decide_special; 16 / 19 / 22 / 23 ai_decide_vs_lying; 17 / 18 / 24 the far / far_b / close_b deciders; 45 -> 32; else the apron list 0x80145330, 32 against a bouncing opponent, or ai_decide_engage_chance). Far: bouncing opponent 48 / 32; armed 48 at a down opponent, 10, or the list 0x80145318; unarmed a skill roll by situation (15 / 16 / 19: SPECIAL 50, else ai_decide_vs_down_b or 48), then a skill + trait +37 (0x80145354) + 10% roll to ai_try_running_attack(1), else the list 0x80145348 (meter modes) or 0x80145318. Tables 0x801452F4 / 0x80145318 / 0x80145330 / 0x80145348 are ai_pick_mode_weighted lists."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_sets_modes = ["1 EngageNearbyOpponent", "2 GrappleApproach", "6 Strike", "9 StrikeThenFollowUp", "10 EvadeAndCounter", "22 StrikeDownedOpponent", "32 WaitAndWatch", "39 FetchWeapon", "41 WalkTowardOpponent", "45 BackAway", "48 WalkToDownedOpponent", "50 ApronWaitAndTaunt"]
+gen_sets_modes = ["1 EngageNearbyOpponent", "2 GrappleApproach", "6 Strike", "9 StrikeThenFollowUp", "10 EvadeAndCounter", "22 StrikeDownedOpponent", "32 WaitAndWatch", "39 WalkToOpponentRoundWalls", "41 WalkTowardOpponent", "45 BackAway", "48 WalkToDownedOpponent", "50 ApronWaitAndTaunt"]
 
 [[func]]
 addr = 0x800F25D4
@@ -852,7 +855,7 @@ name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_sets_modes = ["1 EngageNearbyOpponent", "2 GrappleApproach", "6 Strike", "9 StrikeThenFollowUp", "32 WaitAndWatch", "39 FetchWeapon", "41 WalkTowardOpponent", "48 WalkToDownedOpponent"]
+gen_sets_modes = ["1 EngageNearbyOpponent", "2 GrappleApproach", "6 Strike", "9 StrikeThenFollowUp", "32 WaitAndWatch", "39 WalkToOpponentRoundWalls", "41 WalkTowardOpponent", "48 WalkToDownedOpponent"]
 
 [[func]]
 addr = 0x800F28E0
@@ -926,13 +929,13 @@ validated = "recording"
 addr = 0x800F5770
 name = "ai_tag_reach"
 proto = "s32 ai_tag_reach(void)"
-desc = "The tag-team helper (1 when it acted). By ai_tag_position against the partner: 1 (apart): only while the partner or the partner's opponent is below 64 health. With the walk flag, not free to walk the apron and the partner busy (ai_partner_busy): on its own team's apron half, at an opponent (its partner while legal) on that one's own team's half, mode 118. Then with the partner's hold flags (partner_flags80 0xC0; with the walk flag only when free to walk): with 0x40 at an opponent not held (flags80 0xC0) the grapple in the ring (ai_try_grapple(1) beyond 170, else 50% 6 / 1); a held one with both in the ring, or an unheld one, C-right; else to the partner (in the ring: 33, 34 from the floor; under rule 0x4000 on the floor: 36 from the ring, 33 / 35 from the apron by side, else 34). 2-4 (together): with the partner hold. With 0x40 (not while the partner is in state 0x7F / 0x81): at an opponent held 0x80 40 for 4 else C-right; 2: in the ring or on the floor beyond 170 a grapple (41 when the partner is within 512 of the CPU's angle to the opponent), else 50% 6 / 1, elsewhere 65% 39 else 41; 4: 40 in another zone, else as 3; 3: on the floor beyond 170 a grapple, else 6 / 1, elsewhere 39 / 41. Without 0x40: at an opponent held 0x40 40 for 4, beyond 170 68 unless the opponent's partner is within 130 and 512 of the angle (6), else 6; not held, C-right. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm)."
+desc = "The tag-team helper (1 when it acted). By ai_tag_position against the partner: 1 (apart): only while the partner or the partner's opponent is below 64 health. With the walk flag, not free to walk the apron and the partner busy (ai_partner_busy): on its own team's apron half, at an opponent (its partner while legal) on that one's own team's half, mode 118. Then with the partner's hold flags (partner_flags80 0xC0; with the walk flag only when free to walk): with 0x40 at an opponent not held (flags80 0xC0) the grapple in the ring (ai_try_running_attack(1) beyond 170, else 50% 6 / 1); a held one with both in the ring, or an unheld one, C-right; else to the partner (in the ring: 33, 34 from the floor; under rule 0x4000 on the floor: 36 from the ring, 33 / 35 from the apron by side, else 34). 2-4 (together): with the partner hold. With 0x40 (not while the partner is in state 0x7F / 0x81): at an opponent held 0x80 40 for 4 else C-right; 2: in the ring or on the floor beyond 170 a grapple (41 when the partner is within 512 of the CPU's angle to the opponent), else 50% 6 / 1, elsewhere 65% 39 else 41; 4: 40 in another zone, else as 3; 3: on the floor beyond 170 a grapple, else 6 / 1, elsewhere 39 / 41. Without 0x40: at an opponent held 0x40 40 for 4, beyond 170 68 unless the opponent's partner is within 130 and 512 of the angle (6), else 6; not held, C-right. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_sets_modes = ["1 EngageNearbyOpponent", "6 Strike", "33 HeadForRing", "34 HeadForRingAlternate", "35 DropOffApron", "36 LeaveRingThroughRopes", "39 FetchWeapon", "40 Run", "41 WalkTowardOpponent", "68 RunInDirection", "118 ApronWalkToTag"]
+gen_sets_modes = ["1 EngageNearbyOpponent", "6 Strike", "33 HeadForRing", "34 HeadForRingAlternate", "35 DropOffApron", "36 LeaveRingThroughRopes", "39 WalkToOpponentRoundWalls", "40 Run", "41 WalkTowardOpponent", "68 RunInDirection", "118 ApronWalkToTag"]
 
 [[func]]
 addr = 0x800F5D9C
@@ -1058,7 +1061,7 @@ gen_sets_modes = ["6 Strike", "9 StrikeThenFollowUp", "32 WaitAndWatch", "41 Wal
 addr = 0x800F7318
 name = "ai_decide_far"
 proto = "void ai_decide_far(void)"
-desc = "SPECIAL -> mode 50 (taunt); far: skill chance of ai_try_grapple else 48; close: a trait chance (attrs +34) of the tables at 0x801456AC / 0x801456B8. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "SPECIAL -> mode 50 (taunt); far: skill chance of ai_try_running_attack else 48; close: a trait chance (attrs +34) of the tables at 0x801456AC / 0x801456B8. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
@@ -1100,7 +1103,7 @@ name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_sets_modes = ["1 EngageNearbyOpponent", "2 GrappleApproach", "6 Strike", "9 StrikeThenFollowUp", "20 PickUpDownedOpponent", "39 FetchWeapon", "40 Run", "41 WalkTowardOpponent", "48 WalkToDownedOpponent", "49 ApronWait", "50 ApronWaitAndTaunt", "51 RunThenMove", "94 CornerSetUp"]
+gen_sets_modes = ["1 EngageNearbyOpponent", "2 GrappleApproach", "6 Strike", "9 StrikeThenFollowUp", "20 PickUpDownedOpponent", "39 WalkToOpponentRoundWalls", "40 Run", "41 WalkTowardOpponent", "48 WalkToDownedOpponent", "49 ApronWait", "50 ApronWaitAndTaunt", "51 RunThenMove", "94 CornerSetUp"]
 
 [[func]]
 addr = 0x800F7AAC
@@ -1132,13 +1135,13 @@ gen_sets_modes = ["45 BackAway", "47 BlockDive", "49 ApronWait", "55 LongWait", 
 addr = 0x800F7DB0
 name = "ai_decide_vs_down"
 proto = "s32 ai_decide_vs_down(void)"
-desc = "Code 2026-11-02: only with the opponent farther than 200. Beyond 250 a +39 chance (0x801457B0: 200, 100, 0, 0, 300) waits (49); a downed opponent (15, 16, 19) or SPECIAL / finisher mode: a size chance (0x801457A8 by attrs +0x15 / 3: 300, 200, 100, 0) runs at it (40), else walks up (48); a tag case (75% run, else ai_try_grapple(1)); ai_decide_vs_down_b; an opponent in finisher mode -> 41; beyond 250 in the ring the size chance / 5 -> 40; else table 0x80145794 (40% 41 approach, 50% 39 fetch a weapon, 10% 45 back off). See ai.md. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Code 2026-11-02: only with the opponent farther than 200. Beyond 250 a +39 chance (0x801457B0: 200, 100, 0, 0, 300) waits (49); a downed opponent (15, 16, 19) or SPECIAL / finisher mode: a size chance (0x801457A8 by attrs +0x15 / 3: 300, 200, 100, 0) runs at it (40), else walks up (48); a tag case (75% run, else ai_try_running_attack(1)); ai_decide_vs_down_b; an opponent in finisher mode -> 41; beyond 250 in the ring the size chance / 5 -> 40; else table 0x80145794 (40% 41 approach, 50% 39 fetch a weapon, 10% 45 back off). See ai.md. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_sets_modes = ["39 FetchWeapon", "40 Run", "41 WalkTowardOpponent", "45 BackAway", "48 WalkToDownedOpponent", "49 ApronWait"]
+gen_sets_modes = ["39 WalkToOpponentRoundWalls", "40 Run", "41 WalkTowardOpponent", "45 BackAway", "48 WalkToDownedOpponent", "49 ApronWait"]
 
 [[func]]
 addr = 0x800F812C
@@ -1151,7 +1154,7 @@ notes = "Unvalidated: ported from the code and asm; no recording has reached it.
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "none"
-gen_sets_modes = ["32 WaitAndWatch", "33 HeadForRing", "34 HeadForRingAlternate", "38 TauntUnlessMeterMode", "39 FetchWeapon", "40 Run", "41 WalkTowardOpponent", "101 WalkToArea"]
+gen_sets_modes = ["32 WaitAndWatch", "33 HeadForRing", "34 HeadForRingAlternate", "38 TauntUnlessMeterMode", "39 WalkToOpponentRoundWalls", "40 Run", "41 WalkTowardOpponent", "101 WalkToArea"]
 
 [[func]]
 addr = 0x800F847C
@@ -1526,7 +1529,7 @@ validated = "recording"
 addr = 0x800FCEFC
 name = "ai_set_mode_b"
 proto = "void ai_set_mode_b(s32 mode)"
-desc = "The same as ai_set_mode (sets mode, clears step and timers, notes the opponent's state); used by ai_try_grapple. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "The same as ai_set_mode (sets mode, clears step and timers, notes the opponent's state); used by ai_try_running_attack. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
@@ -1858,7 +1861,7 @@ validated = "recording"
 addr = 0x801109D8
 name = "run_attack_input"
 proto = "s32 run_attack_input(struct WrestlerCtx *ctx)"
-desc = "In the run: B held with both in the same place (0x3C5) and the opponent down (flags80 0x08): running_ground_attack_check within 128 units and the angle within 45 degrees of the facing -> state 0x62 (the running attack on a downed opponent)."
+desc = "While running: B with both wrestlers in the same place (ring / floor / raised) and the opponent down (flags80 Down), running_ground_attack_check within 130 and the angle within 45 degrees (512) of facing -> state 0x62 (running ground attack)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_run.cpp"
@@ -1917,7 +1920,7 @@ validated = "none"
 addr = 0x80111F18
 name = "damage_history_tick"
 proto = "void damage_history_tick(void)"
-desc = "Every 30 frames moves each wrestler's damage-history index on (one entry per second)."
+desc = "Moves each wrestler's damage-history index on one entry (wrapping at 30) and zeroes the new entry; match_clock_tick calls it once per match-clock second."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_frame.cpp"
@@ -1928,7 +1931,7 @@ validated = "recording"
 addr = 0x80111F90
 name = "damage_history_add"
 proto = "void damage_history_add(struct Wrestler *w, s32 damage, s32 mode)"
-desc = "Adds a hit (count + 1, damage) to the current second's entry of the damage history (apply_damage)."
+desc = "Adds a hit (count + 1, damage) to the current entry of the damage history; nothing when mode != 0 or damage is 0 (apply_damage)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -1939,7 +1942,7 @@ validated = "recording"
 addr = 0x80113E30
 name = "match_load"
 proto = "void match_load(s32 reload)"
-desc = "Match start: allocates buffers (180000 bytes, the move records), sets g_arena, the slots and match_tick(0x20000)."
+desc = "Loads the match's logic side: collision segments; on an area change only the arena and one match_tick; else buffers (180000-byte replay buffer, move records), arena, match RNG, flags, files, wrestlers' data and team flags, falls and results."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_match.cpp"
@@ -1950,7 +1953,7 @@ validated = "recording"
 addr = 0x80114348
 name = "match_load_wrestlers"
 proto = "void match_load_wrestlers(void)"
-desc = "Match start: per slot from the selection (0x8009FE78, 64 bytes each) sets up the four records."
+desc = "Per slot with a roster entry: loads its attribute data (slot_load_b) and move set (moveset_unpack) from the roster records; in elimination matches from the team member's record."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_match.cpp"
@@ -1961,7 +1964,7 @@ validated = "recording"
 addr = 0x801144E4
 name = "match_unload"
 proto = "void match_unload(void)"
-desc = "Frees the two match buffers."
+desc = "Frees match_load's two buffers (replay buffer and move records)."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_match.cpp"
@@ -2008,7 +2011,7 @@ validated = "none"
 addr = 0x80116130
 name = "wrestlers_status_bits"
 proto = "u16 wrestlers_status_bits(void)"
-desc = "Bit masks of the slots in use, finished (end_flags 0x01) and flags_f9 0x10, for the camera and HUD."
+desc = "Status mask over the loaded wrestlers for the camera and HUD: bit 6+slot when out of the fall (end_flags 0x01); else for a legal man (flags_e9 0x10) bit slot, plus shared 0x10 if any is in a hold (flags80 0xC0) and 0x20 if any is on the floor (location 0x04)."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud.cpp"
@@ -2152,7 +2155,7 @@ validated = "recording"
 addr = 0x8011CF14
 name = "health_regen"
 proto = "void health_regen(struct Wrestler *w, s32 op)"
-desc = "Recovers health over time: every 90 frames (60 when +0xF3 bit 2) adds attrs +3 / +4 with wrestler_add_health."
+desc = "Op 0 resets the regen timer; op 1 counts it and every 60 frames (90 when bonus_flags Bled, 0x02) adds the attribute regen (attrs +3, or +4 when bled) with wrestler_add_health mode 1."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_stand.cpp"
@@ -2163,7 +2166,7 @@ validated = "recording"
 addr = 0x8011D328
 name = "hud_spirit_value"
 proto = "s32 hud_spirit_value(s32 slot, u32 value, u32 timer)"
-desc = "The spirit value and meter state for the HUD (99 at 100 unless finisher mode, empty, SPECIAL)."
+desc = "Writes the spirit meter value and timer for hud_panels_draw: finisher mode (flags_ee 0x04) 100 and spirit_timer; else spirit, shown as 99 at 100+ and as 1 at 0 or below unless empty mode (flags_ee 0x01). Returns flags_ee 0x10 (damage exchanged this frame)."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud.cpp"
@@ -2310,7 +2313,7 @@ validated = "recording"
 addr = 0x801225CC
 name = "relative_side"
 proto = "void relative_side(struct Wrestler *w, const struct Wrestler *other)"
-desc = "Sets flags8a 0x02 when the other wrestler is behind and 0x04 when to the left."
+desc = "Where other is relative to w: clears flags8a 0x02 / 0x04, sets 0x02 when the angle to other is a quarter turn or more off w's facing (other behind) and 0x04 when angle_diff(facing, angle) < 0 (other on one side). No caller found."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -2321,7 +2324,7 @@ validated = "recording"
 addr = 0x80122B18
 name = "strike_keep_in_bounds"
 proto = "void strike_keep_in_bounds(struct Wrestler *w)"
-desc = "keep_in_bounds_self for the strike states (state 0x1A after its window)."
+desc = "keep_in_bounds_self(w, 2.0, 0, mask 24782) for a striking wrestler; in state 0x1A (corner rebound strike) only past the animation's hold frame and with mask 14."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -2446,7 +2449,7 @@ validated = "recording"
 addr = 0x8012BE50
 name = "nearest_corner"
 proto = "s32 nearest_corner(const struct Vec3 *p, s32 kind)"
-desc = "Index of the ring corner (points at 0x8014D1A8) within reach."
+desc = "Returns the first ring corner (0-3, points at 0x8014D1A8) within the reach for kind 0-3 (43.84, 56.57, 73.54, 127.28) of p, or -1."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_stand.cpp"
@@ -2457,7 +2460,7 @@ validated = "recording"
 addr = 0x8012C070
 name = "wrestler_move_step_b"
 proto = "s32 wrestler_move_step_b(struct Wrestler *w, u16 mask, f32 scale)"
-desc = "wrestler_move_step(w, no other, scale, the direction mask, exclude -1, mode 1): the push with only the directions in mask (state 0x6E's slide along a wall, mask from dist_to_ring_point). Decompiled 2026-11-03 (src/nomercy/nm_bounds.cpp)."
+desc = "wrestler_push_apart(w, no other, scale, the direction mask, exclude -1, mode 1): the push with only the directions in mask (state 0x6E's slide along a wall, mask from wall_push_mask). Decompiled 2026-11-03 (src/nomercy/nm_bounds.cpp)."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_bounds.cpp"
@@ -2468,7 +2471,7 @@ validated = "recording"
 addr = 0x8012C0D8
 name = "strike_slide"
 proto = "void strike_slide(struct Wrestler *w)"
-desc = "The strike's forward step (0x07, 0x23): wrestler_move_step by 2.0 a frame until the animation passes the record's byte +0x2F1 frame (the hit window), then 4.0; lying end poses (+0x2EF 20-47 or 2) set flags8a 0x6000."
+desc = "A strong strike's push out of the other bodies it overlaps: wrestler_push_apart (mode 1) with scale 2 up to the animation's hold frame, then 4; past it an end pose of 20-47 or 2 sets flags8a 0x6000. Used by state_23_strong_strike and state_07_running_shoulder_block."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -2490,7 +2493,7 @@ validated = "recording"
 addr = 0x8012C244
 name = "state_move_step"
 proto = "void state_move_step(struct WrestlerCtx *ctx, s32 step_from, s32 kind, u32 flags)"
-desc = "The move step with its events (state_64, state_move_step_auto; code 2026-11-02): a4 bit (1 << state_step) selects the steps; in 0x51 / 0x52 (the lock-up) with flags78 0x600 but not 0x100 a push flag 768 / 3072 by the zone; sets flags8a 0x2000 when the opponent is in state a2 and the animation passed +0x2F9, or when lying (pose_lying) unless a4 0x4000000, or a4 0x8000000; then wrestler_move_step with the speed 0x8014D268[a3] when a3 is not -1."
+desc = "The move step with its events (state_64, state_move_step_auto; code 2026-11-02): a4 bit (1 << state_step) selects the steps; in 0x51 / 0x52 (the lock-up) with flags78 0x600 but not 0x100 a push flag 768 / 3072 by the zone; sets flags8a 0x2000 when the opponent is in state a2 and the animation passed +0x2F9, or when lying (pose_lying) unless a4 0x4000000, or a4 0x8000000; then wrestler_push_apart with the speed 0x8014D268[a3] when a3 is not -1."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_wrestler.cpp"
@@ -2499,9 +2502,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x8012C420
-name = "wrestler_move_step_window"
-proto = "s32 wrestler_move_step_window(struct Wrestler *w, struct Wrestler *other, f32 scale, u32 mask)"
-desc = "wrestler_move_step only inside the animation window."
+name = "wrestler_push_apart_window"
+notes = "Renamed from wrestler_move_step_window (2026-12-09): the old name did not match the code."
+proto = "s32 wrestler_push_apart_window(struct Wrestler *w, struct Wrestler *other, f32 scale, u32 mask)"
+desc = "Push-out (wrestler_push_apart mode 1) for w with partner other: up to the animation's pair frame (anim_player +0x2F9) other is excluded and moved along; after it w is pushed alone. No caller found."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_bounds.cpp"
@@ -2578,7 +2582,7 @@ validated = "recording"
 addr = 0x8012E208
 name = "angle_approach"
 proto = "s32 angle_approach(s32 *angle, s32 target, s32 step)"
-desc = "Turns an angle toward a target by at most step."
+desc = "Turns *angle toward target by at most step (4096 a turn); returns 1 once it reaches the target."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_math.cpp"
@@ -2589,7 +2593,7 @@ validated = "recording"
 addr = 0x8012E2D8
 name = "relative_position"
 proto = "u16 relative_position(const struct Wrestler *a, const struct Wrestler *b)"
-desc = "Bits for where b is relative to a's facing and a relative to b's (front / back), used for rear grapples and strikes from behind."
+desc = "Facing bits for a pair: 1 / 2 whether b is in front of / behind a (within 90 degrees of a's facing), | 4 / 8 whether a is in front of / behind b."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_run.cpp"
@@ -2642,9 +2646,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x8012ED58
-name = "dist_to_ring_point"
-proto = "u16 dist_to_ring_point(const struct Vec3 *n)"
-desc = "Which way a wall faces, as the direction bits a slide may use: within 2 degrees of the axis at 0x8014D19C (|cos| above 0.99939) 0x300, within 2 degrees of square to it 0xC00, else 0xF00. Decompiled 2026-11-03 (src/nomercy/nm_bounds.cpp, from the code and asm)."
+name = "wall_push_mask"
+notes = "Renamed from dist_to_ring_point (2026-12-09): the old name did not match the code."
+proto = "u16 wall_push_mask(const struct Vec3 *n)"
+desc = "Direction mask a push may use against a wall with normal n: 0x300 within 2 degrees of the axis at 0x8014D19C (z), 0xC00 within 2 degrees of square to it, else 0xF00. Callers store it in climb_target."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_bounds.cpp"
@@ -2697,9 +2702,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x8012EF14
-name = "vec_normalize_two"
-proto = "f32 vec_normalize_two(const struct Vec3 *a, const struct Vec3 *b)"
-desc = "Normalises two vectors."
+name = "vec_cos_angle"
+notes = "Renamed from vec_normalize_two (2026-12-09): the old name did not match the code."
+proto = "f32 vec_cos_angle(const struct Vec3 *a, const struct Vec3 *b)"
+desc = "Cosine of the angle between a and b (dot product of normalised copies; inputs unchanged)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_bounds.cpp"
@@ -2721,7 +2727,7 @@ validated = "recording"
 addr = 0x8012F000
 name = "plane_distance"
 proto = "f32 plane_distance(const struct Vec3 *origin, const struct Vec3 *n, const struct Vec3 *p)"
-desc = "Distance from a point to a plane."
+desc = "Signed distance of p from the plane through origin with normal n."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_bounds.cpp"
@@ -2765,7 +2771,7 @@ validated = "recording"
 addr = 0x80130038
 name = "anim_end_height"
 proto = "void anim_end_height(struct Wrestler *w)"
-desc = "After an animation, the height by its end class (+0x2EE): 2 -> 0, 0 / 1 -> 90 (or 0 on the floor), 3 / 7 -> anim_end_location; the exact branches are hidden by the decompiler."
+desc = "After an animation, by its end place (anim_player AP_END_PLACE): 2 -> y 0, 1 / 3 / 7 -> y 90, then anim_end_location; place 0 -> y 0 on the floor, else 90."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_run.cpp"
@@ -2796,9 +2802,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x801302E0
-name = "walk_anim_step"
-proto = "s32 walk_anim_step(const struct Wrestler *w)"
-desc = "True on a footstep frame of the walk animations (11752-11793 and 11797-11820, in groups of 6): the frame table at 0x8014DB28 (byte_8014DAB0 + 120) by (id - base) % 6, compared with anim_frame."
+name = "walk_anim_starting"
+notes = "Renamed from walk_anim_step (2026-12-09): the old name did not match the code."
+proto = "s32 walk_anim_starting(const struct Wrestler *w)"
+desc = "1 while a walk animation (11752-11793, or hurt walks 11797-11820) is at or before the frame listed for its direction (0x8014DB28 by (id - base) % 6); the walk-stop code then does not switch to the idle."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_walk.cpp"
@@ -2898,7 +2905,7 @@ validated = "recording"
 addr = 0x80132A48
 name = "input_history_push"
 proto = "void input_history_push(s32 slot)"
-desc = "Pushes this frame's buttons into the slot's 8-frame input history (0x80159518)."
+desc = "Shifts the slot's 10-frame held / pressed button histories (g_input, 0x80159518) and puts this frame's buttons first; sets held_prev (last frame's held) and held2 / pressed2 (this frame OR last frame)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_wrestler.cpp"
@@ -2909,7 +2916,7 @@ validated = "recording"
 addr = 0x80132AC0
 name = "input_history_clear"
 proto = "void input_history_clear(s32 slot)"
-desc = "Clears the newest press record of a slot's input history."
+desc = "Clears entry 1 of a slot's held and pressed button histories, so input_press_kind does not read the same press twice."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_strike.cpp"
@@ -3200,7 +3207,7 @@ validated = "recording"
 addr = 0x8013CBAC
 name = "moveset_unpack"
 proto = "void moveset_unpack(s32 slot, u32 data, u32 attrs)"
-desc = "Unpacks a wrestler's move set: each move slot's animation from the packed data (a list and index, tables 0x800442DC), fixed slots (0x8014DCE0), slots following others (0x8014DD34), and for moves with flags 0x1E00 a follow-up at 292 + k. A move's record comes from the table at 0x8016B344 via 0x80162A90. Then the attrs' move bits. Decompiled 2026-11-03 (src/nomercy/nm_model.cpp, from the code and asm). Earlier notes: Unpacks a wrestler's move set into g_movesets / g_move_anims / g_move_anims2 for its slot, then sets the attribute record's has-move bits: +0x3C from the (move, bit) list 0x8014DE2C, +0x38 from 0x8014DEB4, plus 0x01 / 0x04 / 0x08 from the flags of moves 235 / 265 / 266 (code 2026-11-02)."
+desc = "Unpacks a wrestler's move set: each move slot's animation from the packed data (a list and index, tables 0x800442DC), fixed slots (0x8014DCE0), slots following others (0x8014DD34), and for moves with flags 0x1E00 a follow-up at 292 + k. A move's record comes from the table at 0x8016B344 via 0x80162A90. Then the attrs' move bits. Decompiled 2026-11-03 (src/nomercy/nm_model.cpp, from the code and asm). Earlier notes: Unpacks a wrestler's move set into g_movesets / g_move_anims / g_move_record_ids for its slot, then sets the attribute record's has-move bits: +0x3C from the (move, bit) list 0x8014DE2C, +0x38 from 0x8014DEB4, plus 0x01 / 0x04 / 0x08 from the flags of moves 235 / 265 / 266 (code 2026-11-02)."
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
@@ -3282,7 +3289,7 @@ validated = "recording"
 addr = 0x8013F7F0
 name = "finisher_mode_end"
 proto = "void finisher_mode_end(struct Wrestler *w, u32 bits)"
-desc = "Ends finisher mode when a2 has 0x2000 (spirit back to 50). No caller or reference in the overlay (2026-11-02): unused, or reached through a pointer the static analysis did not find."
+desc = "With bit 0x2000 in `bits` and the wrestler in finisher mode (flags_ee 0x04): clears finisher mode and sets spirit to 50. No caller or reference found."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_wrestler.cpp"
@@ -3291,9 +3298,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x8013F8E4
-name = "settle_zone"
-proto = "void settle_zone(struct Wrestler *w)"
-desc = "After a move (state_30_settle): clears flags88 0x01, ring zone from point_120, facing from the zone's angle table, and the position snapped to the zone's side (x or z = +-265 for zones 0-3)."
+name = "apron_settle_on_side"
+notes = "Renamed from settle_zone (2026-12-09): the old name did not match the code."
+proto = "void apron_settle_on_side(struct Wrestler *w)"
+desc = "For a wrestler settling on the apron (state_30_settle, standing poses): clears flags88 RunAgain, sets ring_zone from point_120, faces back in from that side and snaps x or z to the apron line (+-265) of that side."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_run.cpp"
@@ -3495,7 +3503,7 @@ validated = "recording"
 addr = 0x801445F8
 name = "object_sfx"
 proto = "s32 object_sfx(s32 slot, s32 obj, s32 kind)"
-desc = "Plays the object's sound (table 0x8014E0D8, 5 per type2)."
+desc = "Plays and returns the sound for a contact kind with object obj (table 0x8014E0D8, 5 bytes per object type)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_walk.cpp"
@@ -3519,7 +3527,7 @@ validated = "recording"
 addr = 0x800D9AB0
 name = "match_frame"
 proto = "void match_frame(void)"
-desc = "The match's frame function (called through sub_80025BA8): the main per-frame flow around match_tick / draw."
+desc = "The tail of match_globals_init (not a separate function): the match's frame loop (pads, fades, area reload, match_tick, pause, match_draw, music) until it ends, then the teardown."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_match.cpp"
@@ -3540,9 +3548,10 @@ validated = "none"
 
 [[func]]
 addr = 0x800DA310
-name = "pause_menu_draw"
-proto = "s32 pause_menu_draw(u32 *dl, s16 opening)"
-desc = "Draws the pause menu (display list)."
+name = "pause_menu_backdrop"
+notes = "Renamed from pause_menu_draw (2026-12-09): the old name did not match the code."
+proto = "s32 pause_menu_backdrop(u32 *dl, s16 opening)"
+desc = "Appends the pause menu's translucent backdrop (centre panel and two bars) to the display list and steps its open/close slide; returns 1 when fully open or fully shut."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_pause.cpp"
@@ -3553,7 +3562,7 @@ validated = "recording"
 addr = 0x800DA630
 name = "pause_menu_item"
 proto = "void pause_menu_item(u32 *dl, s16 image, s16 palette)"
-desc = "Draws a pause-menu item."
+desc = "Appends one pause-menu sprite (archive file 1221-1261) with a given palette at its place from the per-id x/y tables."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_pause.cpp"
@@ -3562,9 +3571,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DA6B4
-name = "pause_menu_item_b"
-proto = "void pause_menu_item_b(u32 *dl, s16 at)"
-desc = "Draws a pause-menu item (selected)."
+name = "pause_menu_cursor"
+notes = "Renamed from pause_menu_item_b (2026-12-09): the old name did not match the code."
+proto = "void pause_menu_cursor(u32 *dl, s16 at)"
+desc = "Appends the menu cursor sprite (file 1232, palette 1221) 16 pixels left of item `at`'s place."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_pause.cpp"
@@ -3573,9 +3583,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DA720
-name = "pause_menu_panel"
-proto = "s32 pause_menu_panel(u32 *dl, s16 draw)"
-desc = "Pause-menu panel drawing."
+name = "pause_menu_sprites"
+notes = "Renamed from pause_menu_panel (2026-12-09): the old name did not match the code."
+proto = "s32 pause_menu_sprites(u32 *dl, s16 draw)"
+desc = "When draw is 1, appends all the pause menu's sprites: the rows (grey when closed), the footer text, the cursor, the confirm box when open, and the pausing player's label. Returns 1."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_pause.cpp"
@@ -3586,7 +3597,7 @@ validated = "recording"
 addr = 0x800DAE9C
 name = "pause_menu_free"
 proto = "void pause_menu_free(void)"
-desc = "Frees the pause-menu buffers."
+desc = "Frees the pause menu's three display-list buffers and its 41 loaded files and clears the node's display list."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_pause.cpp"
@@ -3597,7 +3608,7 @@ validated = "recording"
 addr = 0x800DB420
 name = "dl_sprite"
 proto = "void dl_sprite(u32 *dl, u32 image, u32 tlut, f32 x, f32 y)"
-desc = "Writes a sprite / rectangle into a display list."
+desc = "Writes a paletted image at (x, y) into a display list: loads its 16-colour TLUT, a textured rectangle on the image's texels (image +0/+1 width/height - 1), pipe sync. Used by the pause menu."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud_draw.cpp"
@@ -3606,9 +3617,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DB654
-name = "results_text_init"
-proto = "void results_text_init(void)"
-desc = "Results screen text state init."
+name = "banner_text_init"
+notes = "Renamed from results_text_init (2026-12-09): the old name did not match the code."
+proto = "void banner_text_init(void)"
+desc = "Resets the in-match name banner: no name (-1), record hidden, at (240, 180), no text."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_results.cpp"
@@ -3617,9 +3629,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DB698
-name = "results_text_free"
-proto = "void results_text_free(void)"
-desc = "Releases the results text."
+name = "banner_text_free"
+notes = "Renamed from results_text_free (2026-12-09): the old name did not match the code."
+proto = "void banner_text_free(void)"
+desc = "Releases the name banner's text (0x8015319C) if any; the pointer is left as is."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_results.cpp"
@@ -3640,9 +3653,10 @@ validated = "none"
 
 [[func]]
 addr = 0x800DB954
-name = "results_text_init_b"
-proto = "void results_text_init_b(void)"
-desc = "Second results text state init."
+name = "text_layer_b_init"
+notes = "Renamed from results_text_init_b (2026-12-09): the old name did not match the code."
+proto = "void text_layer_b_init(void)"
+desc = "Resets the text layer's second record (hidden, at (240, 140), no text), turns it off (0x801532B2 = -1) and clears the drawn mark (0x801532B0)."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_results.cpp"
@@ -3651,9 +3665,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DB9A8
-name = "results_text_free_b"
-proto = "void results_text_free_b(void)"
-desc = "Releases the second results text."
+name = "text_layer_b_free"
+notes = "Renamed from results_text_free_b (2026-12-09): the old name did not match the code."
+proto = "void text_layer_b_free(void)"
+desc = "Releases the text layer's second record text (0x801531AC) if any."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_results.cpp"
@@ -3662,9 +3677,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DBA28
-name = "text_for_id"
-proto = "u32 text_for_id(u32 buf, s16 slot)"
-desc = "Builds a text from a string id."
+name = "slot_name_copy"
+notes = "Renamed from text_for_id (2026-12-09): the old name did not match the code."
+proto = "u32 slot_name_copy(u32 buf, s16 slot)"
+desc = "Copies wrestler slot's name (roster_name_id, string bank from 0x800A8958) into buf; returns the terminator's address."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_results.cpp"
@@ -3686,7 +3702,7 @@ validated = "recording"
 addr = 0x800DBD10
 name = "match_texts_free"
 proto = "void match_texts_free(void)"
-desc = "Frees the match's texts (match_free)."
+desc = "At match end: drops the text layer's list (0x801520C0 = 0), releases the banner and second texts, then all texts (texts_free)."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_results.cpp"
@@ -3695,9 +3711,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DC52C
-name = "hud_font_width"
-proto = "u8 hud_font_width(u32 sprite)"
-desc = "Width of a HUD string from the font table."
+name = "hud_palette_strongest_channel"
+notes = "Renamed from hud_font_width (2026-12-09): the old name did not match the code."
+proto = "u8 hud_palette_strongest_channel(u32 sprite)"
+desc = "Returns the colour channel (0 red, 1 green, 2 blue) holding the highest 5-bit value in the sprite's 16-entry palette (+36), skipping 0xFFFF entries; passed to tlut_channel_to_ia16."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud_draw.cpp"
@@ -3706,9 +3723,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DC5A8
-name = "hud_font_height"
-proto = "void hud_font_height(u32 sprite, u32 out)"
-desc = "Height / extent of a HUD string."
+name = "hud_palette_brightest_rgb"
+notes = "Renamed from hud_font_height (2026-12-09): the old name did not match the code."
+proto = "void hud_palette_brightest_rgb(u32 sprite, u32 out)"
+desc = "Finds the sprite palette entry with the highest 5-bit channel and writes it as RGB888 (non-zero bytes + 7) to out +32..34; all 255 when the palette is black."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud_draw.cpp"
@@ -3719,7 +3737,7 @@ validated = "recording"
 addr = 0x800DCA68
 name = "hud_layout_init"
 proto = "void hud_layout_init(void)"
-desc = "HUD layout set-up (positions, scale 2.4 / 1.8)."
+desc = "Sets up the four HUD message-quad layout slots (0x80158E04: centre 240/120, scale 2.4/1.8, white), allocating each one's sprite (mode 2) and render node."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud_draw.cpp"
@@ -3728,9 +3746,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DCBF0
-name = "hud_hide_all"
-proto = "void hud_hide_all(void)"
-desc = "Hides all HUD nodes."
+name = "hud_msg_quads_free"
+notes = "Renamed from hud_hide_all (2026-12-09): the old name did not match the code."
+proto = "void hud_msg_quads_free(void)"
+desc = "Ends the HUD message: clears the message pointer and file base, hides the four message-quad nodes and frees their sprites. Called at the end of the HUD teardown."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud_draw.cpp"
@@ -3776,7 +3795,7 @@ validated = "none"
 addr = 0x800DDAB4
 name = "hud_message_tick"
 proto = "void hud_message_tick(void)"
-desc = "Counts the HUD message time."
+desc = "While the message-refresh timer (0x80154630) runs it counts up; once the message slot 0x80158E90 no longer points at the start of message 0x80144890 it stops (-1), clears the play lock (match_a +0x454) and turns the panels on (+0x45C)."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud_bars.cpp"
@@ -3785,9 +3804,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DEA00
-name = "hud_portrait_load"
-proto = "void hud_portrait_load(u8 slot)"
-desc = "Loads a wrestler's HUD portrait (file 0x348)."
+name = "hud_panel_copy_template"
+notes = "Renamed from hud_portrait_load (2026-12-09): the old name did not match the code."
+proto = "void hud_panel_copy_template(u8 slot)"
+desc = "Copies the left or right panel template image (0x801549F8, by the slot's panel place >> 1) into the slot's own panel image buffer (0x801549D8 + 8 slot), past both 8-byte headers; the length is archive file 840's size less 8 (file_lookup only for the size)."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud_panels.cpp"
@@ -3842,7 +3862,7 @@ validated = "recording"
 addr = 0x800DFED0
 name = "hud_clock_draw"
 proto = "void hud_clock_draw(s32 seconds, s32 minutes)"
-desc = "Draws the match clock (up to 60 minutes): five glyphs, hud_box_build (main segment) for those changed. Decompiled 2026-11-03 (src/nomercy/nm_hud.cpp, from the code and asm). Earlier notes: Draws the match clock (minutes, seconds; up to 60)."
+desc = "Draws the match clock (up to 60 minutes): five glyphs, hud_image_build (main segment) for those changed. Decompiled 2026-11-03 (src/nomercy/nm_hud.cpp, from the code and asm). Earlier notes: Draws the match clock (minutes, seconds; up to 60)."
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
@@ -3889,7 +3909,7 @@ validated = "recording"
 addr = 0x800E0A0C
 name = "hud_panel_positions"
 proto = "void hud_panel_positions(const s16 *values)"
-desc = "Places the panel digit boxes for each slot (2 digits of the value, 3 in elimination / triple threat by match type; hud_box_build at x from the tables 0x80144B80 / 0x80144B8A / 0x80144B90, stepping 14 pixels), hides them for negative values or when the HUD is hidden (full read 2026-11-02)."
+desc = "Places the panel digit boxes for each slot (2 digits of the value, 3 in elimination / triple threat by match type; hud_image_build at x from the tables 0x80144B80 / 0x80144B8A / 0x80144B90, stepping 14 pixels), hides them for negative values or when the HUD is hidden (full read 2026-11-02)."
 status = "likely"
 name_basis = ["code"]
 port = "src/nomercy/nm_hud_layout.cpp"
@@ -3900,7 +3920,7 @@ validated = "recording"
 addr = 0x800E0D20
 name = "hud_panel_update"
 proto = "void hud_panel_update(s32 value)"
-desc = "Updates the three-digit box (the count-out / clock number a1, 0-999) at x 243 stepping 14: hud_box_build on a changed digit, hidden when the HUD is hidden or a1 is negative (full read 2026-11-02)."
+desc = "Updates the three-digit box (the count-out / clock number a1, 0-999) at x 243 stepping 14: hud_image_build on a changed digit, hidden when the HUD is hidden or a1 is negative (full read 2026-11-02)."
 status = "likely"
 name_basis = ["code"]
 port = "src/nomercy/nm_hud_layout.cpp"
@@ -4074,9 +4094,10 @@ validated = "none"
 
 [[func]]
 addr = 0x800E2230
-name = "joint_mirror"
-proto = "void joint_mirror(u32 out, s32 slot)"
-desc = "Copies the root point of slot a2's model (0x800A1200 + 2852 x slot) with x negated (camera_update)."
+name = "camera_slot_point_get"
+notes = "Renamed from joint_mirror (2026-12-09): the old name did not match the code."
+proto = "void camera_slot_point_get(u32 out, s32 slot)"
+desc = "Writes a slot's model joint-0 world point (g_models[slot].joint[0].pt_a_world) to out with x negated back to world space; camera_update fills the per-slot points 0x80158EC0 (A_SLOT_POINTS) with it each frame."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_camera.cpp"
@@ -4110,7 +4131,7 @@ validated = "recording"
 addr = 0x800E2344
 name = "camera_update"
 proto = "void camera_update(s32 hold)"
-desc = "The match camera each frame (match_draw) (full read 2026-11-02): collects the joint-0 points of the loaded slots (joint_mirror into 0x80158EC0, 20 bytes a slot), the slots in play (wrestlers_status_bits, or slots_in_use in multi-player matches), reads each one's animation event (anim_slot_event: an event 8-11 or more asks for a close-up preset, word 0x801594D2 = (event + 19) | slot + 1 << 8) and its health for the panel; then, when allowed (not in guest-referee matches; a close-up only with fewer than 3 in play, in a cage match or for presets >= 32), either camera_preset (the close-up) or camera_frame_all plus camera_target (ring arenas, 22) / camera_target_b (backstage); eases the zoom 0x80159018 toward 0x8015901C."
+desc = "The match camera each frame (match_draw) (full read 2026-11-02): collects the joint-0 points of the loaded slots (camera_slot_point_get into 0x80158EC0, 20 bytes a slot), the slots in play (wrestlers_status_bits, or slots_in_use in multi-player matches), reads each one's animation event (anim_slot_event: an event 8-11 or more asks for a close-up preset, word 0x801594D2 = (event + 19) | slot + 1 << 8) and its health for the panel; then, when allowed (not in guest-referee matches; a close-up only with fewer than 3 in play, in a cage match or for presets >= 32), either camera_preset (the close-up) or camera_frame_pair plus camera_target (ring arenas, 22) / camera_target_b (backstage); eases the zoom 0x80159018 toward 0x8015901C."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_camera.cpp"
@@ -4121,7 +4142,7 @@ validated = "recording"
 addr = 0x800E27C0
 name = "camera_smooth"
 proto = "void camera_smooth(u32 goal, u32 cur)"
-desc = "Moves a camera value toward its target with damping."
+desc = "Moves a camera value a tenth of the way toward its goal each call, snapping to the goal once the step is under 0.1."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_camera.cpp"
@@ -4132,7 +4153,7 @@ validated = "recording"
 addr = 0x800E284C
 name = "angle_wrap_f"
 proto = "f32 angle_wrap_f(f32 a)"
-desc = "Wraps a float angle into range."
+desc = "Wraps a float angle in radians into [0, 2 pi]."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_camera.cpp"
@@ -4264,7 +4285,7 @@ validated = "recording"
 addr = 0x800EBD2C
 name = "move_step_collide"
 proto = "void move_step_collide(struct Wrestler *w, struct Contact entries[11])"
-desc = "Builds the contact list for wrestler_move_step (code 2026-11-02): this wrestler's shape (lying_body_axis when down / flags8a 0x2000 / location 0x400, else a 33-unit circle at point_120), then the other loaded wrestlers in the same place (skipping a run-in in 0xA3 before step 15, flags8a 0x40, and one on a different raised place) and loose objects (not ladders, flags 0x04 without 0x100, near in height), each as 40 bytes (slot or 100 + object, distance and angle from segment_distance, its shape); sorted by distance; up to 10, -1 ended."
+desc = "Builds the contact list for wrestler_push_apart (code 2026-11-02): this wrestler's shape (lying_body_axis when down / flags8a 0x2000 / location 0x400, else a 33-unit circle at point_120), then the other loaded wrestlers in the same place (skipping a run-in in 0xA3 before step 15, flags8a 0x40, and one on a different raised place) and loose objects (not ladders, flags 0x04 without 0x100, near in height), each as 40 bytes (slot or 100 + object, distance and angle from segment_distance, its shape); sorted by distance; up to 10, -1 ended."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_bounds.cpp"
@@ -4437,9 +4458,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800EE1E4
-name = "finisher_effects"
-proto = "void finisher_effects(struct Wrestler *w)"
-desc = "Effects when a finisher lands: sound 51, camera, flags; a finisher on a breakable table (location 0x40 / 0x100 / 0x200 with its g_tables_intact bit) breaks it (crowd flash or pyro, arena_zones_swap 2 / 3 / 4)."
+name = "move_table_break"
+notes = "Renamed from finisher_effects (2026-12-09): the old name did not match the code."
+proto = "void move_table_break(struct Wrestler *w)"
+desc = "Run every frame of a move: at the animation player's frame byte 0x15 (when nonzero), a wrestler on an intact breakable table (location 0x40 / 0x100 / 0x200 with its g_tables_intact bit 4 / 8 / 0x10) breaks it: sound 51, crowd flash or pyro, arena_zones_swap 2 / 3 / 4 (result flag TableBroken for the first); then anyone on a table place falls to the floor (flags8a 0x8000, fall_vy -8, accel -4)."
 status = "confirmed"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_grapple.cpp"
@@ -4482,9 +4504,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800EE5D8
-name = "slots_flag8c_800"
-proto = "u16 slots_flag8c_800(void)"
-desc = "Bit mask of slots with flags8c 0x800."
+name = "slots_beaten"
+notes = "Renamed from slots_flag8c_800 (2026-12-09): the old name did not match the code."
+proto = "u16 slots_beaten(void)"
+desc = "Bit mask of loaded wrestlers flagged beaten (flags8c 0x800: a give-up that was not a fall, a TKO stop, or the end of a cut under a guest referee); hud_panels_draw shows a badge for them."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud.cpp"
@@ -4493,9 +4516,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800EE640
-name = "slots_on_turnbuckle"
-proto = "u16 slots_on_turnbuckle(void)"
-desc = "Bit mask of slots with location 0x400."
+name = "slots_on_cage_wall"
+notes = "Renamed from slots_on_turnbuckle (2026-12-09): the old name did not match the code."
+proto = "u16 slots_on_cage_wall(void)"
+desc = "Bit mask of loaded wrestlers on the cage wall (location 0x400); the cage shake in nm_main_arena moves the first of them with the wall."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud.cpp"
@@ -4504,9 +4528,10 @@ validated = "recording"
 
 [[func]]
 addr = 0x800EE69C
-name = "slots_positions"
-proto = "s32 slots_positions(void)"
-desc = "Positions of slots in a location (camera)."
+name = "cage_wall_climber_near"
+notes = "Renamed from slots_positions (2026-12-09): the old name did not match the code."
+proto = "s32 cage_wall_climber_near(void)"
+desc = "For the cage fade: 0 if no loaded wrestler is on the cage wall (location 0x400) on the near side (ring_zone_of == 2); else 1, or 2 if that first one is in state 0xC5 CageEscape."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_hud.cpp"
@@ -4625,36 +4650,36 @@ validated = "recording"
 
 [[func]]
 addr = 0x800022D8
-name = "shadows_update"
-proto = "void shadows_update(void)"
-desc = "Per-frame shadow / light update for the scene nodes."
+name = "scene_depth_update"
+proto = "void scene_depth_update(void)"
+desc = "Computes each draw record's sort key (+40): (projected depth + bias) x 1024 plus screen distance from the axis, or bias x 1024 for nodes with kind bit 0x80 or +25 set; stores the node's world x view-projection matrix (+156) and projected centre (+24..+32)."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from shadows_update (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_scene.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x80002400
-name = "scene_nodes_select"
-proto = "void scene_nodes_select(s32 a0)"
-desc = "Picks scene nodes to draw."
+name = "scene_nodes_sort"
+proto = "void scene_nodes_sort(s32 a0)"
+desc = "Sorts the draw records (0x80060BA0) by key (+40), far to near: full insertion sort when a0's low half is nonzero, else one bubble pass. match_draw passes 1."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from scene_nodes_select (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_scene.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x80003044
-name = "gfx_flag_clear"
-proto = "void gfx_flag_clear(u32 a, u32 b)"
-desc = "Clears 0x80060B3C."
+name = "gfx_frame_clear"
+proto = "void gfx_frame_clear(u32 a, u32 b)"
+desc = "Clears the frame pointer handed to the graphics thread (0x80060B3C), so the next sync sends no frame. Takes no arguments."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from gfx_flag_clear (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_gfx_audio.cpp"
 ported = "full"
 validated = "none"
@@ -4663,7 +4688,7 @@ validated = "none"
 addr = 0x80003050
 name = "gfx_sync"
 proto = "void gfx_sync(u32 frame)"
-desc = "Sets a graphics state and syncs with the graphics thread (message queues)."
+desc = "Hands a frame record to the graphics thread (0x80060B3C) and waits until the thread has taken it."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -4687,7 +4712,7 @@ validated = "none"
 addr = 0x800030F4
 name = "gfx_sync_reset"
 proto = "void gfx_sync_reset(void)"
-desc = "Clears the state and syncs with the graphics thread."
+desc = "gfx_sync with no frame: clears 0x80060B3C and does the start / done handshake, waiting until the graphics thread is idle."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -4711,7 +4736,7 @@ validated = "none"
 addr = 0x80003C94
 name = "file_read"
 proto = "u32 *file_read(u32 *info, u16 id, u32 dest)"
-desc = "Reads a file from the ROM archive (file_lookup, DMA, LZSS when packed) into a buffer, allocating one when needed."
+desc = "Reads archive file id into dest (file_lookup, ROM DMA; a packed file goes through a temporary heap buffer and lzss_decode) and copies the 16-byte lookup record to info. It never allocates dest."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -4732,12 +4757,12 @@ validated = "recording"
 
 [[func]]
 addr = 0x80005BD8
-name = "pads_mode_set"
-proto = "void pads_mode_set(s32 mode)"
-desc = "Sets a pad mode byte (0x80063539)."
+name = "pads_read_mask_set"
+proto = "void pads_read_mask_set(s32 mode)"
+desc = "Sets the mask of controller ports to read (byte 0x80063539); pads_read copies it to the active mask 0x80063538. Callers pass 15 (all four)."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from pads_mode_set (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_pads.cpp"
 ported = "full"
 validated = "none"
@@ -4806,7 +4831,7 @@ validated = "none"
 addr = 0x8000A5C4
 name = "texts_free"
 proto = "void texts_free(void)"
-desc = "Frees all text objects."
+desc = "Frees the text records (stale ones, then each of the 128 in use via text_release) and the two tables the text setup allocated (0x8009EDD8 string pool, 0x80091C84 records)."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -4864,24 +4889,24 @@ validated = "none"
 
 [[func]]
 addr = 0x8000C314
-name = "dl_alloc"
-proto = "void dl_alloc(u32 part, s16 verts, s16 tris, s16 cmds)"
-desc = "Allocates a display-list buffer."
+name = "mesh_part_alloc"
+proto = "void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds)"
+desc = "Allocates one heap block for a mesh part (verts*16 bytes of vertices, then (tris/2 + cmds + 5)*8 bytes of commands) and points the part's base / vertex (+16/+20), vertex-load list (+24) and triangle list (+28) into it."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from dl_alloc (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_textures.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8000E4BC
-name = "draw_call"
-proto = "void draw_call(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz)"
-desc = "A drawing call wrapper (match_draw)."
+name = "camera_view_build_no_horizon"
+proto = "void camera_view_build_no_horizon(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz)"
+desc = "camera_view_build(cam, roll angle, eye, target) with the horizon flag 0: match_draw's per-frame camera."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from draw_call (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_cam_material.cpp"
 ported = "full"
 validated = "none"
@@ -4924,12 +4949,12 @@ validated = "none"
 
 [[func]]
 addr = 0x8000F944
-name = "file_read_cached"
-proto = "void file_read_cached(u32 dst, s16 file, s16 palette)"
-desc = "Reads a file into a cached buffer (HUD textures)."
+name = "tex_pair_load"
+proto = "void tex_pair_load(u32 dst, s16 file, s16 palette)"
+desc = "Loads a texture file into the pair's buffer +0 and a palette file into +4 (each when its id is nonzero), reusing an existing buffer when the file fits (texture < 2057, palette < 33 bytes) and otherwise (re)allocating at least 2056 / 32 bytes. Used for HUD and effect texture / palette pairs."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from file_read_cached (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_texdl.cpp"
 ported = "full"
 validated = "none"
@@ -4997,7 +5022,7 @@ validated = "none"
 addr = 0x80012994
 name = "anim_load"
 proto = "void anim_load(s16 slot, s16 anim, s16 frame)"
-desc = "Loads / streams an animation for a slot (file_lookup)."
+desc = "Opens slot's animation stream on `anim` at frame `frame`: a new animation first releases the ropes the slot holds; seeks to keyframe frame>>1 (98 bytes each), fetches it, and advances one keyframe. As anim_stream_open with a start frame."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -5033,7 +5058,7 @@ validated = "none"
 addr = 0x80014494
 name = "wrestler_model_update"
 proto = "void wrestler_model_update(s32 slot, f32 a1, f32 a2)"
-desc = "Updates a wrestler's model nodes for drawing."
+desc = "Per-frame update of a wrestler slot's 20 secondary nodes (limb_shadows_place, node_tree_update) and, in a match, the stock body's face morph step (mesh_morph_lerp) while record flag 0x04 is set."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -5055,24 +5080,24 @@ validated = "none"
 
 [[func]]
 addr = 0x800147DC
-name = "camera_distance_lod"
-proto = "s32 camera_distance_lod(f32 x, f32 z)"
-desc = "Picks a model level of detail by camera distance."
+name = "point_in_ring_area"
+proto = "s32 point_in_ring_area(f32 x, f32 z)"
+desc = "1 when the point (x, z) is within 280 of the centre on both axes and the arena is a ring arena (id under 10; in a match also when arena_scenery_shown, outside a match also arena 30), else 0. Used by the camera, floor placement, node draw modes and ring sounds."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from camera_distance_lod (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_models.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x80014F5C
-name = "wrestler_shadow_place"
-proto = "void wrestler_shadow_place(s32 slot)"
-desc = "Places a wrestler's shadow (cage matches differ)."
+name = "wrestler_node_modes_pick"
+proto = "void wrestler_node_modes_pick(s32 slot)"
+desc = "Sets the draw mode byte (+24) of a wrestler slot's render nodes from where their joints are: in a cage match with the wrestler above / outside the cage all of nodes 1-19 get 5 or 0; else each via node_draw_mode_pick at its joint (x negated). Nodes without a joint copy their partner's or parent's byte; node 4 is hidden."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from wrestler_shadow_place (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_models.cpp"
 ported = "full"
 validated = "none"
@@ -5103,24 +5128,24 @@ validated = "none"
 
 [[func]]
 addr = 0x80015B68
-name = "wrestler_models_draw"
-proto = "void wrestler_models_draw(void)"
-desc = "Draws the wrestler models."
+name = "wrestler_models_load_tick"
+proto = "void wrestler_models_load_tick(void)"
+desc = "Runs one step of each slot's wrestler model loading per frame while the slot's step (0x80076278 + slot) is >= 0: copy name/costume, build the model from the appearance, load part textures, then extra parts and face; any other step marks the slot loaded (-1)."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from wrestler_models_draw (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_model_nodes.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x80016B94
-name = "models_reset"
-proto = "void models_reset(void)"
-desc = "Resets the scene models."
+name = "hand_meshes_free"
+proto = "void hand_meshes_free(void)"
+desc = "Frees what scene_setup loaded (A_SCENE_READY 1 -> 0; nothing if not loaded): the hand meshes (mesh_free), the 4 x 4 hand texture records (tex_file_free), the 4 x 4 hand vertex rings (vtx_ring_free) and the pool. Called at match end (nm_match.cpp) and from ovl_a."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from models_reset (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_hands_sfx.cpp"
 ported = "full"
 validated = "none"
@@ -5163,48 +5188,48 @@ validated = "none"
 
 [[func]]
 addr = 0x800181F4
-name = "music_track_current"
-proto = "s16 music_track_current(void)"
-desc = "Current track id."
+name = "music_option_volume"
+proto = "s16 music_option_volume(void)"
+desc = "Returns the music volume for the music-volume option: MUSIC_OPT_VOLS[MUSIC_OPT] (96, 128, 144, 0). Used when a track's volume entry is -1 and by the pause menu to restore the music volume."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from music_track_current (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_music.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x80018258
-name = "voices_reset"
-proto = "void voices_reset(void)"
-desc = "Resets the per-slot voice state."
+name = "rumble_patterns_clear"
+proto = "void rumble_patterns_clear(void)"
+desc = "Clears the four pads' Rumble Pak patterns (RUMBLE_PAT), g_cpu_flags and the per-slot LOW_HEALTH bytes; called at match start."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from voices_reset (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_music.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x800182C0
-name = "voices_stop"
-proto = "void voices_stop(void)"
-desc = "Stops the per-slot voices."
+name = "rumble_patterns_stop"
+proto = "void rumble_patterns_stop(void)"
+desc = "Clears each pad's rumble pattern and stops its motor (rumble_stop); called at match end."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from voices_stop (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_music.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x80018338
-name = "voices_update"
-proto = "void voices_update(s32 paused)"
-desc = "Per-slot voice / crowd update."
+name = "rumble_patterns_update"
+proto = "void rumble_patterns_update(s32 paused)"
+desc = "Per frame: when paused, resets the paks on the first paused frame (rumble_reset(1)); otherwise steps each pad's pulse pattern (on/off phases with rumble_start / rumble_stop) and then runs crowd_loop_update. Stores the paused argument in RUMBLE_PAUSED."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from voices_update (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_music.cpp"
 ported = "full"
 validated = "none"
@@ -5222,36 +5247,36 @@ validated = "recording"
 
 [[func]]
 addr = 0x8001B08C
-name = "crowd_flash"
-proto = "void crowd_flash(u8 v)"
-desc = "Starts a crowd flash / effect."
+name = "announce_table_break"
+proto = "void announce_table_break(u8 v)"
+desc = "Starts the announce table's break animation: state 0x8007D78C = 1, frame 0, slow flag = argument, wait 2. crowd_fx_tick then swings the four table pieces apart, drops the top, blinks them out and hides them (states 2, 3)."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from crowd_flash (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_model_tex.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8001B0B8
-name = "crowd_update"
-proto = "void crowd_update(void)"
-desc = "Crowd animation update."
+name = "announce_table_reset"
+proto = "void announce_table_reset(void)"
+desc = "Restores the announce table: puts its four piece nodes (0x8007AC40) back at their positions (0x800500B8), shows them and sets the break state 0x8007D78C to 0 (intact)."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from crowd_update (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_model_tex.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8001B190
-name = "crowd_group_hide"
-proto = "void crowd_group_hide(s32 group)"
-desc = "Hides a crowd group (3 parts)."
+name = "table_group_show"
+proto = "void table_group_show(s32 group)"
+desc = "Shows one of the two breakable-table node groups (3 render nodes each, flag bytes 0x8007B098 + 660 x group) by clearing their hidden bit 0x80. Its neighbour 0x8001B1D8 (now crowd_group_show) hides them and should become table_group_hide in the same pass."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from crowd_group_hide (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_model_tex.cpp"
 ported = "full"
 validated = "none"
@@ -5305,48 +5330,48 @@ validated = "none"
 
 [[func]]
 addr = 0x8001EFB0
-name = "arena_lights_update"
-proto = "void arena_lights_update(void)"
-desc = "Updates arena light matrices."
+name = "props_area21_reset"
+proto = "void props_area21_reset(void)"
+desc = "Puts the backstage set piece's 9 nodes (0x80082D40) back standing: no rotation, at arena 21's piece positions (0x80051C7C), shown; ends a running set-piece sequence (phase 0x80083FDC = 0, timer 0). Called every frame while the animation frame flag 0x2000 is set in backstage areas other than 24."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from arena_lights_update (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_backstage.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8001F088
-name = "arena_spin_update"
-proto = "void arena_spin_update(void)"
-desc = "Rotates arena objects (mtx_rotate_y)."
+name = "props_area24_reset"
+proto = "void props_area24_reset(void)"
+desc = "Puts arena 24's six set-piece nodes (0x80082D40) back standing: matrix = the area's yaw (0x80052684), at its offset (0x800525D0), shown, display-record +36 = 60 / 80; ends a running set-piece sequence (phase and timer 0)."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from arena_spin_update (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_backstage.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8001F1C4
-name = "pyro_start"
-proto = "void pyro_start(s32 arg)"
-desc = "Starts a pyro / light effect."
+name = "props_start"
+proto = "void props_start(s32 arg)"
+desc = "Starts the backstage set-piece sequence: phase 0x80083FDC = 1, timer 0, slow flag 0x80083FE0 = arg (timer ticks every third call; the frame code passes 1 once the match is over, table breaks pass 0), wait 0x80083FE2 = 2."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from pyro_start (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_backstage.cpp"
 ported = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8001F1F0
-name = "effect_group_hide"
-proto = "void effect_group_hide(s32 group)"
-desc = "Hides an effect group (5 parts)."
+name = "backstage_group_show"
+proto = "void backstage_group_show(s32 group)"
+desc = "Shows (clears hidden bit 0x80 of node +24) the five backstage scene nodes of `group` (0x8007EC60 + 1100 x group). Arena 24 calls it for groups 0 / 1 while frame flag 0x1000 / 0x800 is set."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from effect_group_hide (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_backstage.cpp"
 ported = "full"
 validated = "none"
@@ -5367,7 +5392,7 @@ validated = "none"
 addr = 0x800231A4
 name = "barrier_update"
 proto = "void barrier_update(void)"
-desc = "Updates the barrier / props."
+desc = "Per frame, for each of the 4 sides of the square at (+-280, 0, +-280): 0x80084620[i] = 5 when the side's end A projects left of end B in the current view (view_x_less), else 0; node_draw_mode_pick and the object draw read it (barrier_side_get) to pick the draw mode of nodes outside the ring."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -5379,7 +5404,7 @@ validated = "none"
 addr = 0x80023E9C
 name = "arena_props_build"
 proto = "void arena_props_build(void)"
-desc = "Builds the arena props at match set-up (full read 2026-11-02): the ring (posts, ropes, apron, steps, tables: 20 scenery_object models from the table 0x80052B84, with a second set of ids under flag 0x1000 of 0x8009EDB0 in style 1 and four extra backstage props in styles 2-3), the four turnbuckle pads (sub_8001072C at +-40, +-40), the 26 cached sign / banner textures (file_read_cached 4270+, hud_tint_text), the 7 object nodes (steps, ladders ... from the weapon table, the probe table 0x800A9C70 cleared), the 4 prize / weapon nodes, the 4 x 4 crowd-sign nodes and the barrier quads (files 4328-4331)."
+desc = "Builds the arena props at match set-up (full read 2026-11-02): the ring (posts, ropes, apron, steps, tables: 20 scenery_object models from the table 0x80052B84, with a second set of ids under flag 0x1000 of 0x8009EDB0 in style 1 and four extra backstage props in styles 2-3), the four turnbuckle pads (sub_8001072C at +-40, +-40), the 26 cached sign / banner textures (tex_pair_load 4270+, tlut_channel_to_ia16), the 7 object nodes (steps, ladders ... from the weapon table, the probe table 0x800A9C70 cleared), the 4 prize / weapon nodes, the 4 x 4 crowd-sign nodes and the barrier quads (files 4328-4331)."
 status = "confirmed"
 name_basis = ["code"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -5737,7 +5762,7 @@ validated = "none"
 addr = 0x8001A4A4
 name = "appearance_fixed"
 proto = "void appearance_fixed(s16 name, s16 bank, u8 *appearance, s32 a3)"
-desc = "Writes a fixed 63-byte appearance for non-wrestler kinds 1-3 (referees and others)."
+desc = "Writes a fixed 63-byte appearance for non-wrestler kinds 1-3 (zeroed first; other kinds stay all zero). Which kind is the referee is not settled."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -5773,7 +5798,7 @@ validated = "none"
 addr = 0x80019D88
 name = "model_build_textures"
 proto = "void model_build_textures(s16 slot, u32 rec)"
-desc = "Loads a slot's meshes (mesh_load) and stamps the record's texture-layer lists into the part textures in the order record +599 picks (recipes 0x8004FDF8): tattoos (band 32), then bytes 3, 6, 39, 48, 27, 33 / 36, 42 / 45, 30, head wear (band 224) and hair (band 128)."
+desc = "Stamps a slot's texture-layer lists into its part textures: face detail and tattoos, then the 8 recipe steps from 0x8004FDF8 by record +599 (outfits, forearm, boots, byte 27, upper arms, knees, arm wear), blood marks with flag 0x20, head wear / facial hair / hair (order by +599 bit 0x80), the alternative head with flag 0x40; then records the lists' palette keys in 0x80077120 + 42 x slot. It loads no meshes."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -5807,12 +5832,12 @@ validated = "none"
 
 [[func]]
 addr = 0x8001858C
-name = "appearance_colours"
-proto = "void appearance_colours(u32 rec, const u8 *colours, s32 variant, s32 item)"
-desc = "Sets the palette / colour words of an item's parts from its two colours (tables 0x80049804, 0x80049598, 0x8004955C, 0x800496E4)."
+name = "appearance_item_parts"
+proto = "void appearance_item_parts(u32 rec, const u8 *colours, s32 variant, s32 item)"
+desc = "Adds an outfit / head-wear item's extra parts (item 1-71): for each part code of the item's group, stores the code at record +602 + 2 x nibble and (unless +596 bit 0x80 and nibble 0) fills part slot nibble + 25 with the group's mesh for the variant, the item's palette file and texture (file + 1) and the two colours."
 status = "likely"
 name_basis = ["unknown"]
-notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
+notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from appearance_colours (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_music.cpp"
 ported = "full"
 validated = "none"
@@ -5881,7 +5906,7 @@ validated = "none"
 addr = 0x80019C54
 name = "tattoo_layers_stamp"
 proto = "void tattoo_layers_stamp(s16 slot, u32 list, u32 parts, u8 tone)"
-desc = "Stamps the tattoo / body paint layers (band 32): texture = file, palette = file + 1 (+ 2 / + 5 by the selector)."
+desc = "Stamps the tattoo / body paint layers (band 32) on parts with 8-bit slots: texture = file, palette = file + 1 / 2 / 3 by skin tone (0-3 / 4-5 / 6+), then band_recolour."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
@@ -5893,7 +5918,7 @@ validated = "none"
 addr = 0x80019890
 name = "layer_palette_keys"
 proto = "u8 layer_palette_keys(s16 slot, u32 list, u32 parts, u32 out, u32 count)"
-desc = "For a layer list, loads each layer's palette and records which recolour key fields it uses (sub_800196F0, masks 0x7C1 / 0x3F); the result goes to a per-slot table. The Revenge match called it mesh_load, which does not fit."
+desc = "For a layer list, loads each textured part's layer palette file and scans it (layer_palette_scan), then writes count (1 or 2) found colour words to out (0x8007712C per-slot table) and returns the OR of the scans' channel bits. slot is unused."
 status = "likely"
 name_basis = ["unknown"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."

@@ -27,16 +27,16 @@ f32 cross_len(const Vec3 *a, const Vec3 *b) {
 
 }  // namespace
 
-// N64 0x8012F000: signed distance of p from the plane through `origin` with normal n.
-f32 plane_distance(const Vec3 *origin, const Vec3 *n, const Vec3 *p) {
-    Vec3 d;
-    vec_sub(origin, p, &d);
-    f32 dot = vec_dot(&d, n);
-    return dot / vec_len(n);
+// N64 0x8012F000: signed distance of `point` from the plane through `origin` with the given normal.
+f32 plane_distance(const Vec3 *origin, const Vec3 *normal, const Vec3 *point) {
+    Vec3 diff;
+    vec_sub(origin, point, &diff);
+    f32 dot = vec_dot(&diff, normal);
+    return dot / vec_len(normal);
 }
 
 // N64 0x8012EF14: the cosine of the angle between a and b.
-f32 vec_normalize_two(const Vec3 *a, const Vec3 *b) {
+f32 vec_cos_angle(const Vec3 *a, const Vec3 *b) {
     Vec3 na = *a, nb = *b;
     vec_normalize(&na);
     vec_normalize(&nb);
@@ -46,208 +46,217 @@ f32 vec_normalize_two(const Vec3 *a, const Vec3 *b) {
 namespace {
 
 // The quad test of quad_contains_point on four corners already read.
-s32 quad_contains(const Vec3 *c, const Vec3 *p) {
-    Vec3 a, b, cc, d;
-    vec_sub(&c[0], &c[1], &a);
-    vec_sub(&c[0], &c[2], &b);
-    vec_sub(&c[0], &c[3], &cc);
-    f32 area = cross_len(&a, &b);
-    area = area + cross_len(&b, &cc);
-    vec_sub(p, &c[0], &a);
-    vec_sub(p, &c[1], &b);
-    vec_sub(p, &c[2], &cc);
-    vec_sub(p, &c[3], &d);
-    f32 sum = cross_len(&a, &b);
-    sum = sum + cross_len(&b, &cc);
-    sum = sum + cross_len(&cc, &d);
-    sum = sum + cross_len(&d, &a);
+s32 quad_contains(const Vec3 *corners, const Vec3 *point) {
+    Vec3 side_a, side_b, side_c, side_d;
+    vec_sub(&corners[0], &corners[1], &side_a);
+    vec_sub(&corners[0], &corners[2], &side_b);
+    vec_sub(&corners[0], &corners[3], &side_c);
+    f32 area = cross_len(&side_a, &side_b);
+    area = area + cross_len(&side_b, &side_c);
+    vec_sub(point, &corners[0], &side_a);
+    vec_sub(point, &corners[1], &side_b);
+    vec_sub(point, &corners[2], &side_c);
+    vec_sub(point, &corners[3], &side_d);
+    f32 sum = cross_len(&side_a, &side_b);
+    sum = sum + cross_len(&side_b, &side_c);
+    sum = sum + cross_len(&side_c, &side_d);
+    sum = sum + cross_len(&side_d, &side_a);
     return (f64)absf(area - sum) <= 1.0;
 }
 
 }  // namespace
 
-// N64 0x8012F328: whether p (on the wall's plane) is inside the wall's quad: the four triangles
-// from p to the edges add up to the quad's area (within 1, in units of 100).
-s32 quad_contains_point(u32 wall, const Vec3 *p) {
-    Vec3 c[4];
+// N64 0x8012F328: whether `point` (on the wall's plane) is inside the wall's quad: the four triangles
+// from `point` to the edges add up to the quad's area (within 1, in units of 100).
+s32 quad_contains_point(u32 wall, const Vec3 *point) {
+    Vec3 corners[4];
     for (s32 k = 0; k < 4; k++)
-        vec_from_s16_mem(wall + 6u * (u32)k, &c[k]);
-    return quad_contains(c, p);
+        vec_from_s16_mem(wall + 6u * (u32)k, &corners[k]);
+    return quad_contains(corners, point);
 }
 
-// N64 0x8012D58C: whether a move from the wrestler crosses an arena wall: the start is point_120 at
-// pos.y + 10 (on the apron pos at y + 10, with flags8a 0x800 point_120's x on ring sides 0 / 2 and
-// its z on 1 / 3), the walls the per-state set (bounds_override) or the place's (as keep_in_bounds).
-// The first wall crossed (segment_hit kind 0, groups in order) goes into zone_info and zone_info2;
-// returns its direction bits (+0x26 & 0xF00), 0 for none.
+// N64 0x8012D58C: whether a move from the wrestler crosses an arena wall.
+// - The start: point_120 at pos.y + 10; on the apron pos at y + 10, and with flags8a 0x800
+//   point_120's x on ring sides 0 / 2 and its z on 1 / 3.
+// - The walls: the per-state set (bounds_override) or the place's (as keep_in_bounds).
+// - The first wall crossed (segment_hit kind 0, groups in order) goes into zone_info and zone_info2.
+// - Returns its direction bits (+0x26 & 0xF00), 0 for none.
 u16 move_hits_segment(Wrestler *w, const Vec3 *move) {
-    Vec3 p;
-    if (w->location & 2) {
-        p = w->pos;
-        p.y = (f32)((f64)p.y + 10.0);
-        if (w->flags8a & 0x800) {
-            if (w->ring_zone == 0 || w->ring_zone == 2)
-                p.x = w->point_120.x;
-            else if (w->ring_zone == 1 || w->ring_zone == 3)
-                p.z = w->point_120.z;
+    Vec3 start;
+    if (w->location & location::OnApron) {
+        start = w->pos;
+        start.y = (f32)((f64)start.y + 10.0);
+        if (w->flags8a & flags8a::ApronLine) {
+            if (w->ring_zone == ring_side::Far || w->ring_zone == ring_side::Near)
+                start.x = w->point_120.x;
+            else if (w->ring_zone == ring_side::Right || w->ring_zone == ring_side::Left)
+                start.z = w->point_120.z;
         }
     } else {
-        p = w->point_120;
-        p.y = (f32)((f64)w->pos.y + 10.0);
+        start = w->point_120;
+        start.y = (f32)((f64)w->pos.y + 10.0);
     }
-    Vec3 q;
-    vec_add(&p, move, &q);
+    Vec3 end;
+    vec_add(&start, move, &end);
     u32 set = w->bounds_override;
     if (set == 0) {
         u16 loc = w->location;
-        if (loc & 0x001) {
-            set = 0x80146BF0;
-        } else if (loc & 0x002) {
-            set = mem_u32(0x8014D390 + 4 * w->ring_zone);
-        } else if (loc & 0x004) {
+        if (loc & location::InRing) {
+            set = A_WALLSET_RING;
+        } else if (loc & location::OnApron) {
+            set = mem_u32(A_WALLSETS_APRON + 4 * w->ring_zone);
+        } else if (loc & location::OnFloor) {
             s32 arena = mem_s32(A_ARENA);
-            s32 area = arena < 10 ? 0 : arena - 9;
-            set = mem_u32(0x8014D290 + 16 * area + 4 * ring_zone_of(&w->point_120));
-        } else if (loc & 0x040) {
-            set = 0x80147E20;
-        } else if (loc & 0x080) {
-            set = 0x8014BC8C;
-        } else if (loc & 0x100) {
-            set = 0x8014B704;
-        } else if (loc & 0x400) {
-            set = mem_u32(0x8014D3A0 + 4 * w->ring_zone);
+            s32 area = arena < arena_id::FirstBackstage ? 0 : arena - 9;
+            set = mem_u32(A_WALLSETS_FLOOR + 16 * area + 4 * ring_zone_of(&w->point_120));
+        } else if (loc & location::Place40) {
+            set = A_WALLSET_PLACE40;
+        } else if (loc & location::Place80) {
+            set = A_WALLSET_PLACE80;
+        } else if (loc & location::Place100) {
+            set = A_WALLSET_PLACE100;
+        } else if (loc & location::CageWall) {
+            set = mem_u32(A_WALLSETS_CAGE_WALL + 4 * w->ring_zone);
         } else {
-            set = 0x8014C500;
+            set = A_WALLSET_DEFAULT;
         }
     }
-    u32 hit = 0;
-    for (u32 g = set; mem_u32(g) != 0 && !hit; g += 4) {
-        u32 group = mem_u32(g);
+    u32 hit_wall = 0;
+    for (u32 set_entry = set; mem_u32(set_entry) != 0 && !hit_wall; set_entry += 4) {
+        u32 group = mem_u32(set_entry);
         for (u32 wall = mem_u32(group);; wall = mem_u32(wall + WALL_NEXT)) {
-            if (segment_hit(&p, &q, wall, nullptr, nullptr, 0)) {
-                hit = wall;
+            if (segment_hit(&start, &end, wall, nullptr, nullptr, 0)) {
+                hit_wall = wall;
                 break;
             }
             if (wall == mem_u32(group + 4))
                 break;
         }
     }
-    if (!hit)
+    if (!hit_wall)
         return 0;
-    w->zone_info = hit;
-    w->zone_info2 = hit;
-    return mem_u16(hit + WALL_DIRS) & 0xF00;
+    w->zone_info = hit_wall;
+    w->zone_info2 = hit_wall;
+    return mem_u16(hit_wall + WALL_DIRS) & 0xF00;
 }
 
-// N64 0x8012F050: the segment from -> to against one wall quad (4 s16 points, the normal at +0x18):
-// 1 when `to` lies on or behind the plane, `from` on or in front of it, and the crossing point is
-// inside the quad. dist (when given) gets the xz distance from `from` to the crossing, push (when given)
-// the normal scaled by 1.02 x the depth of `to`. The test runs on a copy of the quad: kind 1 with
-// flags +0x28 0x800 stretched down (the top edge moved to the bottom one, the bottom 1000 lower),
-// kind 2 with 0x1000 up (the top 1000 higher), kind 3 unless +0x26 0x01 both ways; else unchanged.
+// N64 0x8012F050: the segment from -> to against one wall quad (4 s16 points, the normal at +0x18).
+// - Returns 1 when `to` lies on or behind the plane, `from` on or in front of it, and the crossing
+//   point is inside the quad.
+// - dist (when given) gets the xz distance from `from` to the crossing; push (when given) the normal
+//   scaled by 1.02 x the depth of `to`.
+// - The test runs on a copy of the quad:
+//   - kind 1 with flags +0x28 0x800: stretched down (the top edge moved to the bottom one, the
+//     bottom 1000 lower);
+//   - kind 2 with 0x1000: up (the top 1000 higher);
+//   - kind 3 unless +0x26 0x01: both ways;
+//   - else unchanged.
 s32 segment_hit(const Vec3 *from, const Vec3 *to, u32 wall, Vec3 *push, f32 *dist, s32 kind) {
-    s16 y[4];
+    s16 corner_y[4];
     for (s32 k = 0; k < 4; k++)
-        y[k] = mem_s16(wall + 6u * (u32)k + 2);
+        corner_y[k] = mem_s16(wall + 6u * (u32)k + 2);
     if (kind == 1 && (mem_u16(wall + 0x28) & 0x800)) {
-        s16 y2 = y[2], y3 = y[3];
-        y[1] = y2;
-        y[0] = y3;
-        y[2] = (s16)(y2 - 1000);
-        y[3] = (s16)(y3 - 1000);
+        s16 y2 = corner_y[2], y3 = corner_y[3];
+        corner_y[1] = y2;
+        corner_y[0] = y3;
+        corner_y[2] = (s16)(y2 - 1000);
+        corner_y[3] = (s16)(y3 - 1000);
     } else if (kind == 2 && (mem_u16(wall + 0x28) & 0x1000)) {
-        y[0] = (s16)(y[0] + 1000);
-        y[1] = (s16)(y[1] + 1000);
+        corner_y[0] = (s16)(corner_y[0] + 1000);
+        corner_y[1] = (s16)(corner_y[1] + 1000);
     } else if (kind == 3 && !(mem_u16(wall + 0x26) & 1)) {
-        y[0] = (s16)(y[0] + 1000);
-        y[1] = (s16)(y[1] + 1000);
-        y[2] = (s16)(y[2] - 1000);
-        y[3] = (s16)(y[3] - 1000);
+        corner_y[0] = (s16)(corner_y[0] + 1000);
+        corner_y[1] = (s16)(corner_y[1] + 1000);
+        corner_y[2] = (s16)(corner_y[2] - 1000);
+        corner_y[3] = (s16)(corner_y[3] - 1000);
     }
-    Vec3 c[4];
+    Vec3 corners[4];
     for (s32 k = 0; k < 4; k++) {
-        c[k].x = (f32)mem_s16(wall + 6u * (u32)k);
-        c[k].y = (f32)y[k];
-        c[k].z = (f32)mem_s16(wall + 6u * (u32)k + 4);
+        corners[k].x = (f32)mem_s16(wall + 6u * (u32)k);
+        corners[k].y = (f32)corner_y[k];
+        corners[k].z = (f32)mem_s16(wall + 6u * (u32)k + 4);
     }
-    Vec3 n = {mem_f32(wall + WALL_NORMAL), mem_f32(wall + WALL_NORMAL + 4), mem_f32(wall + WALL_NORMAL + 8)};
-    f32 d_to = plane_distance(&c[0], &n, to);
+    Vec3 normal = {mem_f32(wall + WALL_NORMAL), mem_f32(wall + WALL_NORMAL + 4), mem_f32(wall + WALL_NORMAL + 8)};
+    f32 d_to = plane_distance(&corners[0], &normal, to);
     if (!((f64)d_to <= 0.0))
         return 0;
-    f32 d_from = plane_distance(&c[0], &n, from);
+    f32 d_from = plane_distance(&corners[0], &normal, from);
     if (!(0.0 <= (f64)d_from))
         return 0;
     f32 sum = absf(d_to) + d_from;
     if ((f64)sum == 0.0)
         return 0;
-    f32 t = d_from / sum;
-    Vec3 d, step, cross;
-    vec_sub(from, to, &d);
-    vec_scale(&d, t, &step);
-    vec_add(from, &step, &cross);
-    if (!quad_contains(c, &cross))
+    f32 fraction = d_from / sum;
+    Vec3 diff, step, crossing;
+    vec_sub(from, to, &diff);
+    vec_scale(&diff, fraction, &step);
+    vec_add(from, &step, &crossing);
+    if (!quad_contains(corners, &crossing))
         return 0;
     if (dist)
-        *dist = dist_to(from, &cross);
+        *dist = dist_to(from, &crossing);
     if (push)
-        vec_scale(&n, (f32)((f64)absf(d_to) * 1.02), push);
+        vec_scale(&normal, (f32)((f64)absf(d_to) * 1.02), push);
     return 1;
 }
 
 // N64 0x8012D404: a sphere at `center` against one wall: 1 with the overlap in *depth when it
 // touches the wall's quad (or one of its first two corners).
 s32 run_step_corner(u32 wall, const Vec3 *center, f32 radius, f32 *depth) {
-    Vec3 c0;
-    vec_from_s16_mem(wall, &c0);
-    Vec3 n = wall_normal(wall);
-    f32 dist = plane_distance(&c0, &n, center);
-    f32 over = dist - radius;
-    if (!((f64)over < 0.0))
+    Vec3 corner;
+    vec_from_s16_mem(wall, &corner);
+    Vec3 normal = wall_normal(wall);
+    f32 dist = plane_distance(&corner, &normal, center);
+    f32 overlap = dist - radius;
+    if (!((f64)overlap < 0.0))
         return 0;
-    f64 r = radius;
-    if (!(r == 0.0) && !(-radius < dist))
+    f64 radius_f64 = radius;
+    if (!(radius_f64 == 0.0) && !(-radius < dist))
         return 0;
-    Vec3 push, q;
-    vec_scale(&n, -dist, &push);
-    vec_add(center, &push, &q);
-    f32 near = (f32)(r * 0.98);
-    if (!quad_contains_point(wall, &q)) {
-        vec_from_s16_mem(wall, &c0);
-        if (!(dist_to(&c0, &q) < near)) {
-            vec_from_s16_mem(wall + 6, &c0);
-            if (!(dist_to(&c0, &q) < near))
+    Vec3 push, on_plane;
+    vec_scale(&normal, -dist, &push);
+    vec_add(center, &push, &on_plane);
+    f32 corner_reach = (f32)(radius_f64 * 0.98);
+    if (!quad_contains_point(wall, &on_plane)) {
+        vec_from_s16_mem(wall, &corner);
+        if (!(dist_to(&corner, &on_plane) < corner_reach)) {
+            vec_from_s16_mem(wall + 6, &corner);
+            if (!(dist_to(&corner, &on_plane) < corner_reach))
                 return 0;
         }
     }
-    *depth = absf(over);
+    *depth = absf(overlap);
     return 1;
 }
 
 // N64 0x8012CB8C: pushes the wrestler (and whatever moves with it) back inside its collision set.
 // Returns the direction bits (+0x26 & 0xF00) of the walls it touched.
-//   other / other2: wrestlers moved by the same push; scale: the push is divided by it;
-//   until: an animation player whose byte 0x11 limits when `other` moves; pts3 / pt: points pushed too;
-//   mask: the directions allowed to push (0: all); joints: bit k includes joint k in the bounding
-//   box (bit 1: point_120 +-30); apply: 0 only measures.
+// - other / other2: wrestlers moved by the same push.
+// - scale: the push is divided by it.
+// - until: an animation player whose byte 0x11 limits when `other` moves.
+// - pts3 / pt: points pushed too.
+// - mask: the directions allowed to push (0: all).
+// - joints: bit k includes joint k in the bounding box (bit 1: point_120 +-30).
+// - apply: 0 only measures.
 u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const u8 *until, Vec3 *pts3, Vec3 *pt,
                    u16 mask, u32 joints, s32 apply) {
-    if (!(g_match_flags[0] & 0x10))
+    if (!(g_match_flags[0] & match_flags0::BoundsOn))
         return 0;
     Vec3 center;
     f32 radius = 0.0f;
-    if ((w->location & 3) == 2) {
+    if ((w->location & (location::InRing | location::OnApron)) == 2) {
         // On the apron: the position, 10 up; along the apron line the joint centre.
         center = w->pos;
         center.y = (f32)((f64)center.y + 10.0);
         radius = 30.0f;
-        if (w->flags8a & 0x800) {
+        if (w->flags8a & flags8a::ApronLine) {
             switch (w->ring_zone) {
-            case 0: case 2: center.x = w->point_120.x; break;
-            case 1: case 3: center.z = w->point_120.z; break;
+            case ring_side::Far: case ring_side::Near: center.x = w->point_120.x; break;
+            case ring_side::Right: case ring_side::Left: center.z = w->point_120.z; break;
             default: break;
             }
         }
-    } else if (w->location & 0x400) {
+    } else if (w->location & location::CageWall) {
         center = w->point_120;
         radius = 30.0f;
     } else {
@@ -265,13 +274,13 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         for (s32 k = 2; k < 20; k++, bit <<= 1) {
             if (!(joints & bit))
                 continue;
-            const Vec3 *j = wrestler_joint(w, k - 1);
-            if (j->x < lo.x) lo.x = j->x;
-            if (hi.x < j->x) hi.x = j->x;
-            if (j->y < lo.y) lo.y = j->y;
-            if (hi.y < j->y) hi.y = j->y;
-            if (j->z < lo.z) lo.z = j->z;
-            if (hi.z < j->z) hi.z = j->z;
+            const Vec3 *joint = wrestler_joint(w, k - 1);
+            if (joint->x < lo.x) lo.x = joint->x;
+            if (hi.x < joint->x) hi.x = joint->x;
+            if (joint->y < lo.y) lo.y = joint->y;
+            if (hi.y < joint->y) hi.y = joint->y;
+            if (joint->z < lo.z) lo.z = joint->z;
+            if (hi.z < joint->z) hi.z = joint->z;
         }
         center.x = (f32)((f64)(lo.x + hi.x) * 0.5);
         center.y = (f32)((f64)(lo.y + hi.y) * 0.5);
@@ -280,7 +289,7 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         radius = (f32)((f64)(hi.z - lo.z) * 0.5);
         if (radius < half_x)
             radius = half_x;
-        if (w->location & 0x340)
+        if (w->location & (location::Place40 | location::Place100 | location::Place200))
             radius = 30.0f;
         if (w->state == state::GroundHoldDefender && w->state_step == 1)
             radius = 30.0f;
@@ -290,24 +299,24 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
     u32 set = w->bounds_override;
     if (set == 0) {
         u16 loc = w->location;
-        if (loc & 0x001) {
-            set = 0x80146BF0;
-        } else if (loc & 0x002) {
-            set = mem_u32(0x8014D390 + 4 * w->ring_zone);
-        } else if (loc & 0x004) {
+        if (loc & location::InRing) {
+            set = A_WALLSET_RING;
+        } else if (loc & location::OnApron) {
+            set = mem_u32(A_WALLSETS_APRON + 4 * w->ring_zone);
+        } else if (loc & location::OnFloor) {
             s32 arena = mem_s32(A_ARENA);
-            s32 area = arena < 10 ? 0 : arena - 9;
-            set = mem_u32(0x8014D290 + 16 * area + 4 * ring_zone_of(&w->point_120));
-        } else if (loc & 0x040) {
-            set = 0x80147E20;
-        } else if (loc & 0x080) {
-            set = 0x8014BC8C;
-        } else if (loc & 0x100) {
-            set = 0x8014B704;
-        } else if (loc & 0x400) {
-            set = mem_u32(0x8014D3A0 + 4 * ring_zone_of(&w->point_120));
+            s32 area = arena < arena_id::FirstBackstage ? 0 : arena - 9;
+            set = mem_u32(A_WALLSETS_FLOOR + 16 * area + 4 * ring_zone_of(&w->point_120));
+        } else if (loc & location::Place40) {
+            set = A_WALLSET_PLACE40;
+        } else if (loc & location::Place80) {
+            set = A_WALLSET_PLACE80;
+        } else if (loc & location::Place100) {
+            set = A_WALLSET_PLACE100;
+        } else if (loc & location::CageWall) {
+            set = mem_u32(A_WALLSETS_CAGE_WALL + 4 * ring_zone_of(&w->point_120));
         } else {
-            set = 0x8014C500;
+            set = A_WALLSET_DEFAULT;
         }
     }
 
@@ -316,8 +325,8 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
     u32 first = 0, second = 0;
     Vec3 push = {0.0f, 0.0f, 0.0f};
     f32 best = 10000.0f;
-    for (u32 g = set; mem_u32(g) != 0; g += 4) {
-        u32 group = mem_u32(g);
+    for (u32 set_entry = set; mem_u32(set_entry) != 0; set_entry += 4) {
+        u32 group = mem_u32(set_entry);
         for (u32 wall = mem_u32(group);; wall = mem_u32(wall + WALL_NEXT)) {
             f32 depth;
             if (run_step_corner(wall, &center, radius, &depth) && depth < best) {
@@ -330,12 +339,12 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
     }
     if (first) {
         dirs |= mem_u16(first + WALL_DIRS) & 0xF00;
-        Vec3 n = wall_normal(first);
-        vec_scale(&n, best, &push);
+        Vec3 normal = wall_normal(first);
+        vec_scale(&normal, best, &push);
         vec_add(&center, &push, &center);
         best = 10000.0f;
-        for (u32 g = set; mem_u32(g) != 0; g += 4) {
-            u32 group = mem_u32(g);
+        for (u32 set_entry = set; mem_u32(set_entry) != 0; set_entry += 4) {
+            u32 group = mem_u32(set_entry);
             for (u32 wall = mem_u32(group);; wall = mem_u32(wall + WALL_NEXT)) {
                 f32 depth;
                 if (wall != first && run_step_corner(wall, &center, radius, &depth) && depth < best) {
@@ -348,9 +357,9 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         }
         if (second) {
             dirs |= mem_u16(second + WALL_DIRS) & 0xF00;
-            Vec3 n2 = wall_normal(second), p2;
-            vec_scale(&n2, best, &p2);
-            vec_add(&push, &p2, &push);
+            Vec3 normal2 = wall_normal(second), push2;
+            vec_scale(&normal2, best, &push2);
+            vec_add(&push, &push2, &push);
         }
     }
 
@@ -396,12 +405,12 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         return dirs;
     }
     // Two walls: the one the wrestler faces more squarely is zone_info.
-    Vec3 f;
-    vec_from_angle(w->facing, 1.0f, &f);
-    Vec3 n1 = wall_normal(first), n2 = wall_normal(second);
-    f32 a = absf(vec_normalize_two(&f, &n1));
-    f32 b = absf(vec_normalize_two(&f, &n2));
-    if (b <= a) {
+    Vec3 facing_dir;
+    vec_from_angle(w->facing, 1.0f, &facing_dir);
+    Vec3 normal1 = wall_normal(first), normal2 = wall_normal(second);
+    f32 cos_first = absf(vec_cos_angle(&facing_dir, &normal1));
+    f32 cos_second = absf(vec_cos_angle(&facing_dir, &normal2));
+    if (cos_second <= cos_first) {
         w->zone_info = first;
         w->zone_info2 = second;
     } else {
@@ -421,139 +430,140 @@ u16 keep_in_bounds_self(Wrestler *w, f32 scale, u16 mask, u32 joints) {
 // N64 0x8012EB34: from a to b: the difference, the three planar distances and the three planar
 // angles; returns the xz distance.
 f32 segment_distance(const Vec3 *a, const Vec3 *b, f32 out[9]) {
-    Vec3 d;
-    vec_sub(a, b, &d);
-    f32 r[9];
-    r[0] = d.x;
-    r[1] = d.y;
-    r[2] = d.z;
-    r[3] = vec2_len(d.y, d.z);
-    r[4] = vec2_len(d.x, d.z);
-    r[5] = vec2_len(d.x, d.y);
-    r[6] = (f32)vec_xz_angle(d.z, d.y);
-    r[7] = (f32)vec_xz_angle(d.x, d.z);
-    r[8] = (f32)vec_xz_angle(d.x, d.y);
+    Vec3 diff;
+    vec_sub(a, b, &diff);
+    f32 result[9];
+    result[0] = diff.x;
+    result[1] = diff.y;
+    result[2] = diff.z;
+    result[3] = vec2_len(diff.y, diff.z);
+    result[4] = vec2_len(diff.x, diff.z);
+    result[5] = vec2_len(diff.x, diff.y);
+    result[6] = (f32)vec_xz_angle(diff.z, diff.y);
+    result[7] = (f32)vec_xz_angle(diff.x, diff.z);
+    result[8] = (f32)vec_xz_angle(diff.x, diff.y);
     if (out)
         for (s32 i = 0; i < 9; i++)
-            out[i] = r[i];
-    return r[4];
+            out[i] = result[i];
+    return result[4];
 }
 
 // N64 0x8012E434: the radius of an elliptical body toward `point` (the body is rx by rz, turned by
 // its angle; a zero radius becomes 0.1, in the body itself).
-f32 lying_body_dist(Body *b, const Vec3 *point) {
-    if ((f64)b->rx == 0.0)
-        b->rx = 0.1f;
-    if ((f64)b->rz == 0.0)
-        b->rz = 0.1f;
-    Vec3 d, r;
-    vec_sub(&b->center, point, &d);
-    point_at_offset(nullptr, &d, angle_diff(0, b->angle), &r);
-    if ((f64)r.x == 0.0)
-        return b->rz;
-    if ((f64)r.z == 0.0)
-        return b->rx;
-    f32 t = r.z / r.x;
-    f32 rx2 = b->rx * b->rx;
-    f32 rz2 = b->rz * b->rz;
-    f32 k = rz2 / rx2;
-    k = k + t * t;
-    k = rz2 / k;
-    f32 u = k / rx2;
-    f32 rest = (f32)((1.0 - (f64)u) * (f64)rz2);
-    return sqrtf_n64(k + rest);
+f32 lying_body_dist(Body *body, const Vec3 *point) {
+    if ((f64)body->rx == 0.0)
+        body->rx = 0.1f;
+    if ((f64)body->rz == 0.0)
+        body->rz = 0.1f;
+    Vec3 diff, local;
+    vec_sub(&body->center, point, &diff);
+    point_at_offset(nullptr, &diff, angle_diff(0, body->angle), &local);
+    if ((f64)local.x == 0.0)
+        return body->rz;
+    if ((f64)local.z == 0.0)
+        return body->rx;
+    f32 slope = local.z / local.x;
+    f32 rx_squared = body->rx * body->rx;
+    f32 rz_squared = body->rz * body->rz;
+    f32 x_squared = rz_squared / rx_squared;
+    x_squared = x_squared + slope * slope;
+    x_squared = rz_squared / x_squared;
+    f32 x_ratio = x_squared / rx_squared;
+    f32 z_squared = (f32)((1.0 - (f64)x_ratio) * (f64)rz_squared);
+    return sqrtf_n64(x_squared + z_squared);
 }
 
-// N64 0x8012E578: the body of a lying wrestler for collision: an ellipse 36 wide and half the
-// longer of the shoulder / hip joint pairs long (at least 29.7), along the mean angle of that
-// pair, placed from the pair's midpoint. Up on the cage wall (location 0x400) the body lies in the
-// wall's plane: joints 17 / 9 / 15 / 8 (0x8014DAB0) with y swapped for z (joint_zone 0 / 2) or for x
-// (1 / 3), the pairs 17-8 and 9-15, placed from the midpoint of the first two.
+// N64 0x8012E578: the body of a lying wrestler for collision.
+// - Normally: an ellipse 36 wide and half the longer of the shoulder / hip joint pairs long (at
+//   least 29.7), along the mean angle of that pair, placed from the pair's midpoint.
+// - Up on the cage wall (location 0x400) the body lies in the wall's plane: joints 17 / 9 / 15 / 8
+//   (0x8014DAB0) with y swapped for z (joint_zone 0 / 2) or for x (1 / 3), the pairs 17-8 and 9-15,
+//   placed from the midpoint of the first two.
 void lying_body_axis(Wrestler *w, Body *out) {
-    if (w->location & 0x400) {
-        Vec3 p[4];
+    if (w->location & location::CageWall) {
+        Vec3 points[4];
         for (s32 k = 0; k < 4; k++) {
-            p[k] = *wrestler_joint(w, mem_s8(0x8014DAB0 + (u32)k) - 1);
-            s32 jz = w->joint_zone;
-            if (jz == 0 || jz == 2) {
-                f32 y = p[k].y;
-                p[k].y = p[k].z;
-                p[k].z = y;
-            } else if (jz == 1 || jz == 3) {
-                f32 y = p[k].y;
-                p[k].y = p[k].x;
-                p[k].x = y;
+            points[k] = *wrestler_joint(w, mem_s8(0x8014DAB0 + (u32)k) - 1);
+            s32 joint_zone = w->joint_zone;
+            if (joint_zone == 0 || joint_zone == 2) {
+                f32 swap = points[k].y;
+                points[k].y = points[k].z;
+                points[k].z = swap;
+            } else if (joint_zone == 1 || joint_zone == 3) {
+                f32 swap = points[k].y;
+                points[k].y = points[k].x;
+                points[k].x = swap;
             }
         }
-        f32 r0[9], r1[9];
-        segment_distance(&p[0], &p[3], r0);
-        segment_distance(&p[1], &p[2], r1);
-        s32 d = angle_diff((s32)r0[7], (s32)r1[7]);
-        out->angle = angle_add((s32)r1[7], d / 2);
+        f32 pair0[9], pair1[9];
+        segment_distance(&points[0], &points[3], pair0);
+        segment_distance(&points[1], &points[2], pair1);
+        s32 spread = angle_diff((s32)pair0[7], (s32)pair1[7]);
+        out->angle = angle_add((s32)pair1[7], spread / 2);
         out->rx = 36.0f;
-        out->rz = (f32)((f64)(r0[4] + r1[4]) * 0.25);
+        out->rz = (f32)((f64)(pair0[4] + pair1[4]) * 0.25);
         out->ry = 0.0f;
         if ((f64)out->rz < 29.7)
             out->rz = 29.7f;
-        Vec3 mid, off;
-        mid.x = (f32)((f64)(p[1].x - p[0].x) * 0.5 + (f64)p[0].x);
+        Vec3 mid, offset;
+        mid.x = (f32)((f64)(points[1].x - points[0].x) * 0.5 + (f64)points[0].x);
         mid.y = 0.0f;
-        mid.z = (f32)((f64)(p[1].z - p[0].z) * 0.5 + (f64)p[0].z);
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = out->rz;
-        point_at_offset(&mid, &off, out->angle, &out->center);
+        mid.z = (f32)((f64)(points[1].z - points[0].z) * 0.5 + (f64)points[0].z);
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = out->rz;
+        point_at_offset(&mid, &offset, out->angle, &out->center);
         out->center.y = 0.0f;
         return;
     }
-    const Vec3 *A = wrestler_joint(w, 14), *B = wrestler_joint(w, 4), *C = wrestler_joint(w, 7);
-    const Vec3 *D = wrestler_joint(w, 0), *E = wrestler_joint(w, 16), *F = wrestler_joint(w, 8);
-    f32 r[8][9];
-    segment_distance(A, B, r[0]);
-    segment_distance(C, B, r[1]);
-    segment_distance(A, D, r[2]);
-    segment_distance(C, D, r[3]);
-    segment_distance(E, A, r[4]);
-    segment_distance(F, C, r[5]);
-    segment_distance(E, B, r[6]);
-    segment_distance(F, B, r[7]);
-    const f32 *s1, *s0;
+    const Vec3 *joint15 = wrestler_joint(w, 14), *joint5 = wrestler_joint(w, 4), *joint8 = wrestler_joint(w, 7);
+    const Vec3 *joint1 = wrestler_joint(w, 0), *joint17 = wrestler_joint(w, 16), *joint9 = wrestler_joint(w, 8);
+    f32 seg[8][9];
+    segment_distance(joint15, joint5, seg[0]);
+    segment_distance(joint8, joint5, seg[1]);
+    segment_distance(joint15, joint1, seg[2]);
+    segment_distance(joint8, joint1, seg[3]);
+    segment_distance(joint17, joint15, seg[4]);
+    segment_distance(joint9, joint8, seg[5]);
+    segment_distance(joint17, joint5, seg[6]);
+    segment_distance(joint9, joint5, seg[7]);
+    const f32 *seg_far, *seg_near;
     s32 j_far = 15, j_near = 8;
-    if (r[2][4] + r[3][4] < r[0][4] + r[1][4]) {
-        s1 = r[0];
-        s0 = r[1];
+    if (seg[2][4] + seg[3][4] < seg[0][4] + seg[1][4]) {
+        seg_far = seg[0];
+        seg_near = seg[1];
     } else {
-        s1 = r[2];
-        s0 = r[3];
+        seg_far = seg[2];
+        seg_near = seg[3];
     }
-    if (s1[4] + s0[4] < r[4][4] + r[5][4]) {
-        s1 = r[4];
-        s0 = r[5];
+    if (seg_far[4] + seg_near[4] < seg[4][4] + seg[5][4]) {
+        seg_far = seg[4];
+        seg_near = seg[5];
         j_far = 17;
         j_near = 9;
     }
-    if (s1[4] + s0[4] < r[6][4] + r[7][4]) {
-        s1 = r[6];
-        s0 = r[7];
+    if (seg_far[4] + seg_near[4] < seg[6][4] + seg[7][4]) {
+        seg_far = seg[6];
+        seg_near = seg[7];
         j_far = 17;
         j_near = 9;
     }
-    s32 d = angle_diff((s32)s1[7], (s32)s0[7]);
-    out->angle = angle_add((s32)s0[7], d / 2);
+    s32 spread = angle_diff((s32)seg_far[7], (s32)seg_near[7]);
+    out->angle = angle_add((s32)seg_near[7], spread / 2);
     out->rx = 36.0f;
-    out->rz = (f32)((f64)(s1[4] + s0[4]) * 0.25);
+    out->rz = (f32)((f64)(seg_far[4] + seg_near[4]) * 0.25);
     out->ry = 0.0f;
     if ((f64)out->rz < 29.7)
         out->rz = 29.7f;
-    const Vec3 *jn = wrestler_joint(w, j_near - 1), *jf = wrestler_joint(w, j_far - 1);
-    Vec3 mid, off;
-    mid.x = (f32)((f64)(jn->x - jf->x) * 0.5 + (f64)jf->x);
+    const Vec3 *joint_near = wrestler_joint(w, j_near - 1), *joint_far = wrestler_joint(w, j_far - 1);
+    Vec3 mid, offset;
+    mid.x = (f32)((f64)(joint_near->x - joint_far->x) * 0.5 + (f64)joint_far->x);
     mid.y = 0.0f;
-    mid.z = (f32)((f64)(jn->z - jf->z) * 0.5 + (f64)jf->z);
-    off.x = 0.0f;
-    off.y = 0.0f;
-    off.z = out->rz;
-    point_at_offset(&mid, &off, out->angle, &out->center);
+    mid.z = (f32)((f64)(joint_near->z - joint_far->z) * 0.5 + (f64)joint_far->z);
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = out->rz;
+    point_at_offset(&mid, &offset, out->angle, &out->center);
     out->center.y = 0.0f;
 }
 
@@ -563,7 +573,7 @@ void move_step_collide(Wrestler *w, Contact entries[11]) {
     for (s32 i = 10; i >= 0; i--)
         entries[i].slot = -1;
     Body *self = &entries[10].body;
-    if ((w->flags80 & 8) || (w->flags8a & 0x2000) || (w->location & 0x400)) {
+    if ((w->flags80 & flags80::Down) || (w->flags8a & flags8a::InMove) || (w->location & location::CageWall)) {
         lying_body_axis(w, self);
     } else {
         self->ry = 0.0f;
@@ -573,7 +583,7 @@ void move_step_collide(Wrestler *w, Contact entries[11]) {
         self->center = w->point_120;
     }
     s32 n = 0;
-    f32 out[9];
+    f32 seg[9];
     for (s32 i = 0; i < 4; i++) {
         Wrestler *o = &g_wrestlers[i];
         if (o->roster_id == -1)
@@ -582,62 +592,62 @@ void move_step_collide(Wrestler *w, Contact entries[11]) {
             continue;
         if (o->state == state::RunIn && o->state_step < 15)
             continue;
-        if (!(w->location & o->location & 0x7FF) && !((w->location | o->location) & 0x1000))
+        if (!(w->location & o->location & location::AnyPlace) && !((w->location | o->location) & location::BetweenPlaces))
             continue;
-        if (o->flags8a & 0x40)
+        if (o->flags8a & flags8a::Airborne)
             continue;
-        if ((o->location & 0x400) && o->joint_zone != w->ring_zone)
+        if ((o->location & location::CageWall) && o->joint_zone != w->ring_zone)
             continue;
-        Contact *e = &entries[n];
-        if ((o->flags80 & 8) || (o->flags8a & 0x2000) || (o->location & 0x400)) {
-            lying_body_axis(o, &e->body);
+        Contact *entry = &entries[n];
+        if ((o->flags80 & flags80::Down) || (o->flags8a & flags8a::InMove) || (o->location & location::CageWall)) {
+            lying_body_axis(o, &entry->body);
         } else {
-            e->body.rx = 33.0f;
-            e->body.rz = 33.0f;
-            e->body.ry = 0.0f;
-            e->body.angle = o->facing;
-            e->body.center = o->point_120;
+            entry->body.rx = 33.0f;
+            entry->body.rz = 33.0f;
+            entry->body.ry = 0.0f;
+            entry->body.angle = o->facing;
+            entry->body.center = o->point_120;
         }
-        segment_distance(&self->center, &e->body.center, out);
-        e->slot = i;
-        e->dist = out[4];
-        e->angle = (s32)out[7];
+        segment_distance(&self->center, &entry->body.center, seg);
+        entry->slot = i;
+        entry->dist = seg[4];
+        entry->angle = (s32)seg[7];
         n++;
     }
-    if (!(w->location & 2)) {
+    if (!(w->location & location::OnApron)) {
         for (s32 j = 0; j < 7; j++) {
-            u32 obj = 0x8016AE10 + 180 * j;
+            u32 obj = A_OBJECTS + 180 * j;
             if (mem_s32(obj + 4) != 25)
                 continue;
-            u16 fl = mem_u16(obj + 0x20);
-            if (!(fl & 4) || !(fl & 0x100))
+            u16 obj_flags = mem_u16(obj + 0x20);
+            if (!(obj_flags & 4) || !(obj_flags & 0x100))
                 continue;
             f32 y = (f32)((f64)mem_f32(obj + 0x48) - 126.0);
-            if (w->location & 0x1000)
+            if (w->location & location::BetweenPlaces)
                 y = w->pos.y;
             if (!((f64)absf(y - w->pos.y) < 150.0))
                 continue;
-            Contact *e = &entries[n];
-            e->body.rx = 60.0f;
-            e->body.rz = 60.0f;
-            e->body.ry = 0.0f;
-            e->body.angle = 0;
-            e->body.center.x = mem_f32(obj + 0x44);
-            e->body.center.y = mem_f32(obj + 0x48);
-            e->body.center.z = mem_f32(obj + 0x4C);
-            segment_distance(&self->center, &e->body.center, out);
-            e->slot = j + 100;
-            e->dist = out[4];
-            e->angle = (s32)out[7];
+            Contact *entry = &entries[n];
+            entry->body.rx = 60.0f;
+            entry->body.rz = 60.0f;
+            entry->body.ry = 0.0f;
+            entry->body.angle = 0;
+            entry->body.center.x = mem_f32(obj + 0x44);
+            entry->body.center.y = mem_f32(obj + 0x48);
+            entry->body.center.z = mem_f32(obj + 0x4C);
+            segment_distance(&self->center, &entry->body.center, seg);
+            entry->slot = j + 100;
+            entry->dist = seg[4];
+            entry->angle = (s32)seg[7];
             n++;
         }
     }
     for (s32 i = 0; i < n - 1; i++) {
         for (s32 k = i + 1; k < n; k++) {
             if (entries[k].dist < entries[i].dist) {
-                Contact t = entries[i];
+                Contact swap = entries[i];
                 entries[i] = entries[k];
-                entries[k] = t;
+                entries[k] = swap;
             }
         }
     }
@@ -645,169 +655,175 @@ void move_step_collide(Wrestler *w, Contact entries[11]) {
 
 // N64 0x8012C474: pushes the wrestler (and `other`) out of everyone it overlaps. Returns the slot
 // of the nearest one it overlapped, or -1. mode 0 only measures; 2 is the walk's own rule.
-s32 wrestler_move_step(Wrestler *w, Wrestler *other, f32 scale, u32 mask, s32 exclude, s32 mode) {
+s32 wrestler_push_apart(Wrestler *w, Wrestler *other, f32 scale, u32 mask, s32 exclude, s32 mode) {
     if ((mask & 0xFFFF) == 0)
         mask = 0xF00;
-    Contact e[11];
-    move_step_collide(w, e);
-    s32 hit = -1;
-    Vec3 acc = {0.0f, 0.0f, 0.0f};
+    Contact contacts[11];
+    move_step_collide(w, contacts);
+    s32 nearest_slot = -1;
+    Vec3 total_push = {0.0f, 0.0f, 0.0f};
     Wrestler *o = nullptr;
     for (s32 i = 0; i < 10; i++) {
-        if (e[i].slot == -1)
+        if (contacts[i].slot == -1)
             continue;
-        if (e[i].slot == exclude)
+        if (contacts[i].slot == exclude)
             continue;
-        f32 reach = lying_body_dist(&e[10].body, &e[i].body.center);
-        reach = reach + lying_body_dist(&e[i].body, &e[10].body.center);
-        f32 over = -1.0f;
-        if (e[i].slot < 4) {
-            o = &g_wrestlers[e[i].slot];
-            if (o->flags80 & 8)
+        f32 reach = lying_body_dist(&contacts[10].body, &contacts[i].body.center);
+        reach = reach + lying_body_dist(&contacts[i].body, &contacts[10].body.center);
+        f32 overlap = -1.0f;
+        if (contacts[i].slot < 4) {
+            o = &g_wrestlers[contacts[i].slot];
+            if (o->flags80 & flags80::Down)
                 reach = (f32)((f64)reach + 20.0);
-            else if (((o->flags8a & 0x2000) || (o->location & 0x400)) && !(o->flags8a & 0x4000) && pose_lying(o))
+            else if (((o->flags8a & flags8a::InMove) || (o->location & location::CageWall)) && !(o->flags8a & flags8a::Sliding) && pose_lying(o))
                 reach = (f32)((f64)reach + 20.0);
         }
-        if (e[i].dist <= reach)
-            over = reach - e[i].dist;
-        if ((f64)over == -1.0)
+        if (contacts[i].dist <= reach)
+            overlap = reach - contacts[i].dist;
+        if ((f64)overlap == -1.0)
             continue;
         if (mode != 0) {
-            Vec3 v;
-            if (w->location & 0x400) {
-                vec_from_angle(angle_add(e[i].angle, 2048), over, &v);
+            Vec3 push;
+            if (w->location & location::CageWall) {
+                vec_from_angle(angle_add(contacts[i].angle, 2048), overlap, &push);
                 f32 up;
                 if (w->joint_zone & 1) {
-                    up = v.x;
-                    v.x = 0.0f;
+                    up = push.x;
+                    push.x = 0.0f;
                 } else {
-                    up = v.z;
-                    v.z = 0.0f;
+                    up = push.z;
+                    push.z = 0.0f;
                 }
-                v.y = up;
-                v.x = v.x / scale;
-                v.z = v.z / scale;
-                v.y = v.y / scale;
+                push.y = up;
+                push.x = push.x / scale;
+                push.z = push.z / scale;
+                push.y = push.y / scale;
                 if (w->state == state::DropDown)
-                    v.y = 0.0f;
-                wrestler_translate(w, &v);
+                    push.y = 0.0f;
+                wrestler_translate(w, &push);
                 if (other)
-                    wrestler_translate(other, &v);
+                    wrestler_translate(other, &push);
             } else {
-                s32 a = abs_i(angle_diff(w->facing, e[i].angle)) < 512 ? w->facing : e[i].angle;
+                s32 push_angle =
+                    abs_i(angle_diff(w->facing, contacts[i].angle)) < 512 ? w->facing : contacts[i].angle;
                 if (mode == 2) {
-                    if (e[i].slot < 4 && (o->flags_e9 & 0x10))
-                        a = e[i].angle;
+                    if (contacts[i].slot < 4 && (o->flags_e9 & flags_e9::Legal))
+                        push_angle = contacts[i].angle;
                     else
-                        a = angle_add(e[i].angle, -512);
+                        push_angle = angle_add(contacts[i].angle, -512);
                 }
-                vec_from_angle(angle_add(a, 2048), over, &v);
+                vec_from_angle(angle_add(push_angle, 2048), overlap, &push);
                 if (mask & 0x300)
-                    v.x = v.x / scale;
+                    push.x = push.x / scale;
                 else
-                    v.x = 0.0f;
+                    push.x = 0.0f;
                 if (mask & 0xC00)
-                    v.z = v.z / scale;
+                    push.z = push.z / scale;
                 else
-                    v.z = 0.0f;
-                v.y = 0.0f;
-                vec_add(&acc, &v, &acc);
+                    push.z = 0.0f;
+                push.y = 0.0f;
+                vec_add(&total_push, &push, &total_push);
             }
         }
-        if (hit == -1)
-            hit = e[i].slot;
-        if (e[i].slot >= 100)
-            w->contact = e[i].slot;
+        if (nearest_slot == -1)
+            nearest_slot = contacts[i].slot;
+        if (contacts[i].slot >= 100)
+            w->contact = contacts[i].slot;
     }
-    if (hit == -1 || mode == 0 || (w->location & 0x400))
-        return hit;
-    if (15.0 <= (f64)vec2_len(acc.x, acc.z)) {
-        vec_normalize(&acc);
-        vec_scale(&acc, 7.5f, &acc);
+    if (nearest_slot == -1 || mode == 0 || (w->location & location::CageWall))
+        return nearest_slot;
+    if (15.0 <= (f64)vec2_len(total_push.x, total_push.z)) {
+        vec_normalize(&total_push);
+        vec_scale(&total_push, 7.5f, &total_push);
     }
-    wrestler_translate(w, &acc);
+    wrestler_translate(w, &total_push);
     if (other)
-        wrestler_translate(other, &acc);
-    return hit;
+        wrestler_translate(other, &total_push);
+    return nearest_slot;
 }
 
 // N64 0x8012C00C
-s32 wrestler_slide(Wrestler *w, f32 scale) { return wrestler_move_step(w, nullptr, scale, 0, -1, 1); }
+s32 wrestler_slide(Wrestler *w, f32 scale) { return wrestler_push_apart(w, nullptr, scale, 0, -1, 1); }
 
 // N64 0x80131BD0: moves the wrestler and its joints.
-void wrestler_translate(Wrestler *w, const Vec3 *d) {
-    vec_add(&w->pos, d, &w->pos);
+void wrestler_translate(Wrestler *w, const Vec3 *delta) {
+    vec_add(&w->pos, delta, &w->pos);
     for (s32 k = 1; k < 20; k++) {
-        Vec3 *j = wrestler_joint(w, k - 1);
-        vec_add(j, d, j);
+        Vec3 *joint = wrestler_joint(w, k - 1);
+        vec_add(joint, delta, joint);
     }
 }
 
-// N64 0x8012DDD8: the floor under (x, z): the first wall of the arena's floor table (0x8014DA6C by
-// arena, 20-byte entries {group, area by ring zone x 4}) that a drop from y 10000 to -10000 crosses.
-// *area (when given) gets that entry's collision set for the point's ring zone (0 for none); returns
-// the height of y 0 above the wall's plane (absolute), or 0.
+// N64 0x8012DDD8: the floor under (x, z).
+// - The floor: the first wall of the arena's floor table (0x8014DA6C by arena, 20-byte entries
+//   {group, area by ring zone x 4}) that a drop from y 10000 to -10000 crosses.
+// - *area (when given) gets that entry's collision set for the point's ring zone (0 for none).
+// - Returns the height of y 0 above the wall's plane (absolute), or 0.
 f32 arena_area_lookup(f32 x, f32 z, u32 *area) {
     Vec3 top = {x, 10000.0f, z}, bottom = {x, -10000.0f, z};
     s32 arena = mem_s32(A_ARENA);
-    u32 e = mem_u32(0x8014DA6C + 4u * (u32)(arena < 10 ? 0 : arena - 9));
-    u32 hit = 0;
-    if (e) {
+    u32 entry = mem_u32(0x8014DA6C + 4u * (u32)(arena < arena_id::FirstBackstage ? 0 : arena - 9));
+    u32 hit_wall = 0;
+    if (entry) {
         for (;;) {
-            u32 group = mem_u32(e);
+            u32 group = mem_u32(entry);
             if (group) {
                 for (u32 wall = mem_u32(group);; wall = mem_u32(wall + WALL_NEXT)) {
                     if (segment_hit(&top, &bottom, wall, nullptr, nullptr, 0)) {
-                        hit = wall;
+                        hit_wall = wall;
                         break;
                     }
                     if (wall == mem_u32(group + 4))
                         break;
                 }
-                if (hit)
+                if (hit_wall)
                     break;
-            } else if (!mem_u32(e + 4)) {
+            } else if (!mem_u32(entry + 4)) {
                 break;
             }
-            e += 20;
+            entry += 20;
         }
     }
-    if (!hit) {
+    if (!hit_wall) {
         if (area)
             *area = 0;
         return 0.0f;
     }
     if (area)
-        *area = mem_u32(e + 4 + 4u * (u32)ring_zone_of(&top));
+        *area = mem_u32(entry + 4 + 4u * (u32)ring_zone_of(&top));
     top.y = 0.0f;
-    Vec3 c0;
-    vec_from_s16_mem(hit, &c0);
-    Vec3 n = wall_normal(hit);
-    return absf(plane_distance(&c0, &n, &top));
+    Vec3 corner;
+    vec_from_s16_mem(hit_wall, &corner);
+    Vec3 normal = wall_normal(hit_wall);
+    return absf(plane_distance(&corner, &normal, &top));
 }
 
-// N64 0x8012ED58: which way a wall faces, as the direction bits a slide may use: within 2 degrees
-// of the axis at 0x8014D19C (|cos| above 0.99939) 0x300, within 2 degrees of square to it 0xC00,
-// else 0xF00. The axis reads (0, 0, 1) in the image, so 0x300 is a wall facing along z and 0xC00
-// one facing along x. Misnamed: returns a mask, not a distance (candidate name wall_push_mask).
-u16 dist_to_ring_point(const Vec3 *n) {
+// N64 0x8012ED58: which way a wall faces, as the direction bits a slide may use.
+// - Within 2 degrees of the axis at 0x8014D19C (|cos| above 0.99939): 0x300.
+// - Within 2 degrees of square to it: 0xC00.
+// - Else 0xF00.
+// The axis reads (0, 0, 1) in the image, so 0x300 is a wall facing along z and 0xC00 one facing
+// along x.
+u16 wall_push_mask(const Vec3 *normal) {
     Vec3 axis = {mem_f32(0x8014D19C), mem_f32(0x8014D1A0), mem_f32(0x8014D1A4)};
-    f64 c = (f64)absf(vec_normalize_two(n, &axis));
-    u16 m = 0xF00;
-    if (0.999390827 < c)
-        m = 0x300;
-    if (c < 0.034899496)
-        m = 0xC00;
-    return m;
+    f64 cos_axis = (f64)absf(vec_cos_angle(normal, &axis));
+    u16 push_mask = 0xF00;
+    if (0.999390827 < cos_axis)
+        push_mask = 0x300;
+    if (cos_axis < 0.034899496)
+        push_mask = 0xC00;
+    return push_mask;
 }
 
-// N64 0x8012C070: wrestler_move_step with a direction mask (the pushes it may make).
-s32 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale) { return wrestler_move_step(w, nullptr, scale, mask, -1, 1); }
+// N64 0x8012C070: wrestler_push_apart with a direction mask (the pushes it may make).
+s32 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale) { return wrestler_push_apart(w, nullptr, scale, mask, -1, 1); }
 
-// N64 0x8012C420: wrestler_move_step (mode 1) for w against `other`, mask's low half: up to the animation's pair frame
-// (anim_player[AP_PAIR_FRAME], +0x2F9) `other` is excluded from the push-out but moved with w; after it the push-out
-// runs alone (other null, no exclusion). No caller found.
-s32 wrestler_move_step_window(Wrestler *w, Wrestler *other, f32 scale, u32 mask) {
+// N64 0x8012C420: wrestler_push_apart (mode 1) for w against `other`, with mask's low half.
+// - Up to the animation's pair frame (anim_player[AP_PAIR_FRAME], +0x2F9): `other` is excluded from
+//   the push-out but moved with w.
+// - After it: the push-out runs alone (other null, no exclusion).
+// No caller found.
+s32 wrestler_push_apart_window(Wrestler *w, Wrestler *other, f32 scale, u32 mask) {
     s32 exclude;
     if (w->anim_player[AP_PAIR_FRAME] < w->anim_frame) {
         other = nullptr;
@@ -815,7 +831,7 @@ s32 wrestler_move_step_window(Wrestler *w, Wrestler *other, f32 scale, u32 mask)
     } else {
         exclude = other->slot;
     }
-    return wrestler_move_step(w, other, scale, mask & 0xFFFF, exclude, 1);
+    return wrestler_push_apart(w, other, scale, mask & 0xFFFF, exclude, 1);
 }
 
 }  // namespace nm

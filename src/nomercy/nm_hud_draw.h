@@ -12,12 +12,12 @@ void hud_node_init(u32 node, u32 x);
 void hud_rect_dl(u32 sprite);
 void hud_sprite_alloc(u32 sprite, u16 mode);
 void hud_node_build(u32 node);
-u8 hud_font_width(u32 sprite);
-void hud_font_height(u32 sprite, u32 out);
-void hud_text_node(u32 sprite, s16 a1, s16 a2, u8 channel);
-void hud_quad_reset(u32 sprite, u32 rec);
+u8 hud_palette_strongest_channel(u32 sprite);
+void hud_palette_brightest_rgb(u32 sprite, u32 out);
+void hud_sprite_set_texture(u32 sprite, s16 a1, s16 a2, u8 channel);
+void hud_msg_quad_set_texture(u32 sprite, u32 rec);
 void hud_layout_init();
-void hud_hide_all();
+void hud_msg_quads_free();
 
 // Main-segment callees: the nm_main_*.h headers and nm_libultra.h (included by the .cpp).
 

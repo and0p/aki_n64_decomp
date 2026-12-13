@@ -14,11 +14,10 @@ namespace {
 enum : u32 {
     // main segment
     A_SCREEN = 0x800457A4,        // s16: the current menu screen (index into SCREENS)
-    A_LINEUP = 0x8009ED24,        // u8[4]: members in each pad's line-up
     A_TITLES = 0x800A3EB0,        // 52-byte title records (indexed by A_TITLE_SEL)
     A_A894C = 0x800A894C,         // s32: a flag word tested by screen 16 (0 / 1) and target 16 (64)
     A_CATEGORY = 0x800A957C,      // u32: match category word (match_rules.md: 0x02 tag, 0x200 Royal Rumble)
-    A_WRESTLER_COUNT = 0x800A9582,// s16: number of wrestlers in the match (match_rules.md)
+    A_WRESTLER_COUNT_9582 = 0x800A9582,// s16: number of wrestlers in the match (match_rules.md)
     A_GRID_SEL = 0x800A9584,      // s16: position of the wrestler in its group (the select grid's first cell / page)
     A_GROUP = 0x800A9586,         // s16: the roster group (select page) shown
     A_GROUP_REC = 0x800A959C,     // u32: pointer to the group record 0x800A9990 + group * 56
@@ -291,11 +290,11 @@ s32 menu_history_back(u32 rec) {
             mem_w16(A_ENTRANTS + (u32)(old_picker * 12), (u16)-1);
             picker = old_picker - 1;
         } else {
-            mem_w16(A_ENTRANTS + (u32)(mem_s16(A_WRESTLER_COUNT) * 12), (u16)-1);
+            mem_w16(A_ENTRANTS + (u32)(mem_s16(A_WRESTLER_COUNT_9582) * 12), (u16)-1);
             if (mem_u32(A_CATEGORY) & 0x2)
                 picker = 1;
             else
-                picker = mem_s16(A_WRESTLER_COUNT) - 2;
+                picker = mem_s16(A_WRESTLER_COUNT_9582) - 2;
         }
         w32(A_PICKING, picker);
         if (mem_s16(A_SCREEN) == 30) {
@@ -376,7 +375,7 @@ s32 lineup_slot_of(s32 index) {
     s32 first = 0;
     s32 pad = 0;
     for (; pad < 4; pad++) {
-        const s32 end = first + mem_u8(A_LINEUP + (u32)pad);
+        const s32 end = first + mem_u8(A_LINEUP_SIZE + (u32)pad);
         if (index < end)
             return first | ((pad & 3) << 8);
         first = end;

@@ -2,6 +2,10 @@
 // host fills in. Kept to what the ported code needs; it grows with the port.
 #pragma once
 #include "vp_types.h"
+#include "vp_state_ids.h"
+#include "vp_ai_mode_ids.h"
+#include "vp_globals.h"
+#include "vp_enums.h"
 
 namespace vpw2 {
 

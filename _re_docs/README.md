@@ -40,11 +40,23 @@ other findings go in MD files right in this folder?
 - `individual_games/wcw_world_tour/outside_ring.md`: climbing in and out, crowd weapons, the turnbuckle.
 - `individual_games/wcw_world_tour/body_parts.md`: body-part condition: how parts get hurt, the four effects (weaker attacks, slower legs, injured idle, submissions), carry-over between matches.
 - `individual_games/wcw_world_tour/match_end.md`: pin count and kick-out formula, submissions, TKO, count-out and time-limit decisions, the rule switches and how results are recorded.
+- `individual_games/wcw_world_tour/decomp_plan.md`: plan for the World Tour match overlay decomp (port by
+  difference from Revenge's C++ in `src/revenge`; pairing, record layouts, tools, the `src/wt` tree and the port
+  briefs done 2026-12-10; batches). `states_and_modes.md` beside it: every World Tour state and AI mode beside
+  the Revenge entry it lines up with (generated, unchecked).
 - `individual_games/wcw_revenge/README.md`: Revenge compared with World Tour: index of the Revenge
   pages, tooling (IDA build, symbols, function matching), memory layout, first landmarks (146
   states, 62 AI modes, 944-byte wrestler). Per-system pages beside it: `states.md`, `wrestler.md`,
   `strikes.md`, `weapons.md`, `matches.md` (match types, falls, run-ins, battle royal), `ai.md`,
   `moves.md`, `controls.md`, `models.md` (attires, palette recolouring), `arena.md`.
+- `individual_games/wcw_revenge/decomp_plan.md`: plan for the Revenge match overlay decomp (port by
+  difference from No Mercy, as VPW2; pairing, record layouts, tools and tree done 2026-12-10; batches).
+  `states_and_modes.md` beside it: every Revenge state and AI mode beside the No Mercy entry it lines up
+  with (generated, unchecked); `handlers_wt.toml`: the World Tour line-up that named the handlers before.
+- `individual_games/wwf_wrestlemania_2000/decomp_plan.md`: plan for the WrestleMania 2000 (USA V1.2) match
+  overlay decomp (port by difference from No Mercy; pairing, record layouts, tools, the `src/wm2000` tree and
+  the port briefs done 2026-12-11; batches). `states_and_modes.md` beside it: every WrestleMania 2000 state and
+  AI mode beside the No Mercy entry it lines up with (generated, unchecked). Symbols in `symbols/wm2000/`.
 - `individual_games/wwf_no_mercy/README.md`: No Mercy compared with Revenge: ROM revision, tooling,
   memory layout, first landmarks (211 states, 145 AI modes, 856-byte wrestler) and the engine changes.
 - `individual_games/wwf_no_mercy/*.md`: No Mercy system docs (frame loop, movement, strikes, grapples,
@@ -72,7 +84,8 @@ other findings go in MD files right in this folder?
 - `individual_games/wcw_world_tour/ida_database.md`: building the static MIPS IDA database
   with Hex-Rays (`tools/ida/wcw_build_idb.py`).
 - `symbols/wcw/`: **the source of truth for named functions, globals, enums and structs**
-  (TOML plus `types.h`). Query it with `py tools/sym/sym.py`; see `tools/sym/README.md`.
+  (TOML plus `types.h`; `from_revenge.toml` and the `[Paired with Revenge ...]` notes pair it with Revenge,
+  and the record fields carry Revenge's names since 2026-12-10). Query it with `py tools/sym/sym.py`; see `tools/sym/README.md`.
   Markdown notes should point at symbol names rather than repeat these tables.
 - `gamefaq/`: two public FAQs (move lists per wrestler, finisher rules). Treated as accurate;
   they were used to name move slots in `moves.md`.

@@ -2,769 +2,399 @@
 # Boundaries of insertions may be off by one; the names in states.toml were matched one by one.
 
 [[func]]
-addr = 0x8009DC18
-name = "state_00"
-desc = "Handler for Revenge state 0x00, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x8009F468
-name = "state_05"
-desc = "Handler for Revenge state 0x05; World Tour state 0x05 (state_05) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x8009F654
-name = "state_06"
-desc = "Handler for Revenge state 0x06; World Tour state 0x06 (state_06) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x8009F758
-name = "state_08_run_weapon_attack"
-desc = "Revenge state, new: Running + B while holding a weapon (run_inputs; hi 0x10000)."
-status = "guess"
-
-[[func]]
 addr = 0x800C6B1C
-name = "state_08_run_weapon_attack_body"
-desc = "Body of state_08_run_weapon_attack (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x8009F774
-name = "state_09"
-desc = "Handler for Revenge state 0x09; World Tour state 0x08 (state_08) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x8009F860
-name = "state_0D_whip_ctx_attacker"
-desc = "Handler for Revenge state 0x0D; World Tour state 0x0C (state_0C_whip_ctx_attacker) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x8009F87C
-name = "state_0E_whip_ctx_runner"
-desc = "Handler for Revenge state 0x0E; World Tour state 0x0D (state_0D_whip_ctx_runner) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x8009F898
-name = "state_0F_whip_ctx_attacker"
-desc = "Handler for Revenge state 0x0F; World Tour state 0x0E (state_0E_whip_ctx_attacker) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+name = "state_08_running_weapon_strike_body"
+desc = "Body of state 0x08, a running swing with the held weapon: the animation (4137 / 4141) and texture stamp, the hit test (kind 3) landing with hit bits 0x400, then the slide and bounds."
 status = "likely"
-
-[[func]]
-addr = 0x8009F8B4
-name = "state_10_whip_ctx_runner"
-desc = "Handler for Revenge state 0x10; World Tour state 0x0F (state_0F_whip_ctx_runner) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x8009F8D0
-name = "state_11_crash"
-desc = "Handler for Revenge state 0x11; World Tour state 0x10 (state_10_crash) by the state-table alignment (README). Also used for states 0x12."
-status = "guess"
-
-[[func]]
-addr = 0x8009FC0C
-name = "state_13"
-desc = "Handler for Revenge state 0x13, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A0044
-name = "state_15"
-desc = "Handler for Revenge state 0x15; World Tour state 0x14 (state_14) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A0194
-name = "state_16"
-desc = "Handler for Revenge state 0x16; World Tour state 0x15 (state_15) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
+proto = "void state_08_running_weapon_strike_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_08_run_weapon_attack_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C4A2C
-name = "state_16_body"
-desc = "Body of state_16 (the handler only calls it)."
+name = "state_16_corner_rebound_strike_body"
+desc = "Body of state 0x16, a strike off the corner: placed at the corner (table 0x800E3C70 by dir), move 173 and its animation, turned in, then the hit test (kind 1) and strike_land on a hit, and wrestler_to_recover each frame after. Same as No Mercy's corner rebound strike, with move 173 (not 207) and the turn table picked by the animation."
 status = "likely"
-
-[[func]]
-addr = 0x800A01B0
-name = "state_17_taunt"
-desc = "Handler for Revenge state 0x17; World Tour state 0x16 (state_16_taunt) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A0FFC
-name = "state_18_special_pose"
-desc = "Handler for Revenge state 0x18; World Tour state 0x17 (state_17_special_pose) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A110C
-name = "state_19_trip_runner"
-desc = "Handler for Revenge state 0x19; World Tour state 0x18 (state_18_trip_runner) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A13DC
-name = "state_1A_tripped"
-desc = "Revenge state, new: Opponent of a successful trip (state_19_trip_runner)."
-status = "guess"
-
-[[func]]
-addr = 0x800A1550
-name = "state_1B"
-desc = "Handler for Revenge state 0x1B; World Tour state 0x1A (state_1A) by the state-table alignment (README). Also used for states 0x1C, 0x1D. Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
+proto = "void state_16_corner_rebound_strike_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_strike.cpp"
+ported = "full"
+notes = "Renamed from state_16_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C5190
-name = "state_1B_body"
-desc = "Body of state_1B (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A1588
-name = "state_1F_strong_strike"
-desc = "Handler for Revenge state 0x1F; World Tour state 0x1E (state_1E_strong_strike) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+name = "state_1B_apron_strike_into_ring_body"
+desc = "Body of states 0x1B / 0x1C / 0x1D, a strike from the apron (into the ring, down to the floor, along the apron): the move by state (181, 182, 183 / 184), its animation, the hit test (kinds 17 / 19 / 18, hit bits 32 / 64 / 128), the slide and bounds."
 status = "likely"
+proto = "void state_1B_apron_strike_into_ring_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_1B_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C5A28
 name = "state_1F_strong_strike_body"
-desc = "Body of state_1F_strong_strike (the handler only calls it)."
+desc = "Body of state 0x1F, the strong (held) strike: move 5/6 or 157/159 by flags_hi 0x1000000 and a held d-pad direction, its animation, the AI's reach learning, the hit test (hit bits 2), the slide and bounds."
 status = "likely"
-
-[[func]]
-addr = 0x800A15A4
-name = "state_20_strike_runner"
-desc = "Handler for Revenge state 0x20; World Tour state 0x1F (state_1F_strike_runner) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
+proto = "void state_1F_strong_strike_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C5D48
-name = "state_20_strike_runner_body"
-desc = "Body of state_20_strike_runner (the handler only calls it)."
+name = "state_20_strike_at_returning_whipped_runner_body"
+desc = "Body of state 0x20, a strike at a runner coming back off the ropes: move 4 or 172 by flags_hi 0x1000000, its animation, reach learning, the hit test (hit bits 4), the slide and bounds."
 status = "likely"
-
-[[func]]
-addr = 0x800A15C0
-name = "state_21_getup_attack"
-desc = "Handler for Revenge state 0x21; World Tour state 0x20 (state_20_getup_attack) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
+proto = "void state_20_strike_at_returning_whipped_runner_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C61D8
-name = "state_21_getup_attack_body"
-desc = "Body of state_21_getup_attack (the handler only calls it)."
+name = "state_21_get_up_attack_body"
+desc = "Body of state 0x21, the attack while getting up: move 180, its animation, the hit test (hit bits 256, no reach learning), the slide and bounds."
 status = "likely"
+proto = "void state_21_get_up_attack_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C6868
-name = "state_22_body"
-desc = "Body of state_22 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A3ED4
-name = "state_24_ground_attack"
-desc = "Handler for Revenge state 0x24; World Tour state 0x23 (state_23_ground_attack) by the state-table alignment (README); confirmed by call-graph matching of its body. Also used for states 0x55, 0x56."
+name = "state_22_weapon_swing_light_body"
+desc = "Body of states 0x22 / 0x23, a swing of the held weapon (light / hard): the animation (4101 / 4109, + 1 for 0x23) with its texture stamp, the hit test (kind 3, the weapon) landing with hit bits 0x200, then the slide and bounds."
 status = "likely"
+proto = "void state_22_weapon_swing_light_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_22_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C6418
-name = "state_24_ground_attack_body"
-desc = "Body of state_24_ground_attack (the handler only calls it)."
+name = "state_24_weapon_ground_attack_body"
+desc = "Body of states 0x24, 0x55 and 0x56, an attack at a downed opponent: with a weapon in 0x24 (anim 4113 / 4105), else the bare-handed or running ground strike (moves 175 / 176 / 177, both reaches learnt first); a hit counts the move and puts the target in state 0x57; then the slide and bounds."
 status = "likely"
-
-[[func]]
-addr = 0x800A15F8
-name = "state_25_break_up"
-desc = "Revenge state, new: C-up on a wrestler who is pinning, holding or carrying someone (hi 0x2000): breaks it up (move slots 185/186)."
-status = "guess"
+proto = "void state_24_weapon_ground_attack_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_24_ground_attack_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C6D54
-name = "state_25_break_up_body"
-desc = "Body of state_25_break_up (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A1614
-name = "state_27"
-desc = "Handler for Revenge state 0x27, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
+name = "state_25_break_up_pin_or_hold_body"
+desc = "Body of states 0x25 / 0x26, the strike that breaks up a pin, hold or carry: move 185 / 186, the hit test (kind 20); a hit counts the move and flags the held or holding wrestler to let go (state_flags 0x10, or 0x04 with pair_other for a carry), then the bounds."
+status = "likely"
+proto = "void state_25_break_up_pin_or_hold_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C707C
-name = "state_27_body"
-desc = "Body of state_27 (the handler only calls it)."
-status = "guess"
+name = "state_27_strike_at_opponent_slumped_in_corner_body"
+desc = "Body of state 0x27, a strike at an opponent slumped in the corner: move 151 or 152 (a d-pad direction held), the hit test (kind 21) landing with hit bits 0x4000, then the slide and bounds."
+status = "likely"
+proto = "void state_27_strike_at_opponent_slumped_in_corner_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_27_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C72DC
-name = "state_28_body"
-desc = "Body of state_28 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A1B94
-name = "state_2A"
-desc = "Handler for Revenge state 0x2A; World Tour state 0x26 (state_26) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+name = "state_28_knocked_down_body"
+desc = "Body of state 0x28, knocked down by a hit: applies the damage, picks the fall animation from the hit flags and the attacker's move (weapon moves, reaction bits, wall / apron falls), then slides, keeps in bounds (going over the ropes on an early wall hit via ropes_ahead) and settles at the animation's end."
 status = "likely"
-
-[[func]]
-addr = 0x800A297C
-name = "state_2E_recover_bent"
-desc = "Handler for Revenge state 0x2E; World Tour state 0x2A (state_2A_recover_bent) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x800A2A70
-name = "state_2F_flip_over"
-desc = "Handler for Revenge state 0x2F; World Tour state 0x2B (state_2B_flip_over) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x800A2CC4
-name = "state_31_flipped"
-desc = "Revenge state, new: Being flipped over by 0x30 (C-Left on a downed opponent; sub_800E0590 pair 0x30/0x31)."
-status = "guess"
-
-[[func]]
-addr = 0x800C858C
-name = "state_31_flipped_body"
-desc = "Body of state_31_flipped (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A2CFC
-name = "state_33_pickup_defender"
-desc = "Handler for Revenge state 0x33; World Tour state 0x2E (state_2E_pickup_defender) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x800C7E6C
-name = "state_33_pickup_defender_body"
-desc = "Body of state_33_pickup_defender (the handler only calls it)."
-status = "likely"
-
-[[func]]
-addr = 0x800A2D18
-name = "state_34_r_counter"
-desc = "Revenge state, new: R counter of an attack (input_strike, opponent byte +0x37 bit 0); 0x35 is countered."
-status = "guess"
+proto = "void state_28_knocked_down_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_28_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C9970
-name = "state_34_body_rv"
-desc = "Body of state_34_r_counter (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A2D34
-name = "state_35_r_countered"
-desc = "Revenge state, new: Receiver of the R counter 0x34."
-status = "guess"
+name = "state_34_corner_pull_down_attacker_body"
+desc = "Body of state 0x34, R at an opponent slumped in a corner (input_r's pair 0x34 / 0x35, opponent frame_flags 0x01): animation 3844 placed against the opponent (pair_scripted_place), slides each frame and unpairs when wrestler_to_recover ends it."
+status = "likely"
+proto = "void state_34_corner_pull_down_attacker_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_34_body_rv (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C9A34
-name = "state_35_r_countered_body"
-desc = "Body of state_35_r_countered (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A2D6C
-name = "state_37_ground_grappled"
-desc = "Revenge state, new: Receiver of the ground grapple 0x36 (ground_grapple_try)."
-status = "guess"
+name = "state_35_corner_pull_down_defender_body"
+desc = "Body of state 0x35, the corner-slumped wrestler pulled out by 0x34: moves its position to the pelvis, plays 3845 (the attacker's 3844 + 1) and on its last frame applies the frame and wrestler_settle_pose."
+status = "likely"
+proto = "void state_35_corner_pull_down_defender_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_35_r_countered_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CA114
-name = "state_37_ground_grappled_body"
-desc = "Body of state_37_ground_grappled (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A2D88
-name = "state_38_pin_attacker"
-desc = "Handler for Revenge state 0x38; World Tour state 0x31 (state_31_pin_attacker) by the state-table alignment (README); confirmed by call-graph matching of its body."
+name = "state_37_pin_start_defender_body"
+desc = "Body of state 0x37, the downed wrestler being covered from standing (paired with 0x36): settles lying, plays the coverer's animation + 1 when turned over (0x02) or covered (0x01), and on state_flags 0x04 goes to the pin (0x39)."
 status = "likely"
+proto = "void state_37_pin_start_defender_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_37_ground_grappled_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CA2FC
 name = "state_38_pin_attacker_body"
-desc = "Body of state_38_pin_attacker (the handler only calls it)."
+desc = "Body of state 0x38, the pin: from the cover plays the animation + 2, else the pin move (239 + move_params[27]); holds until Z / decided match or the opponent's escape flags end it (end animation + 2/4/6), then unpairs and settles (0x2B)."
 status = "likely"
-
-[[func]]
-addr = 0x800A2DA4
-name = "state_39_pin_defender"
-desc = "Handler for Revenge state 0x39; World Tour state 0x32 (state_32_pin_defender) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A2E30
-name = "state_3E_move_pin"
-desc = "Handler for Revenge state 0x3E; World Tour state 0x37 (state_37_move_pin) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x800A2E4C
-name = "state_3F_move_pinned"
-desc = "Handler for Revenge state 0x3F; World Tour state 0x38 (state_38_move_pinned) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x800A3364
-name = "state_42_stance"
-desc = "Handler for Revenge state 0x42; World Tour state 0x3B (state_3B_stance) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
+proto = "void state_38_pin_attacker_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800E09DC
-name = "state_42_stance_body"
-desc = "Body of state_42_stance (the handler only calls it)."
+name = "state_42_crouch_after_get_up_body"
+desc = "Body of state 0x42 (getting up): the get-up animation, then with A held a ground grapple (0x3A / 0x3B) on a downed opponent in reach, the taunt input to 0x17, else the turn toward the opponent and settle 0x2B. Revenge's counterpart of No Mercy state_4F_get_up."
 status = "likely"
-
-[[func]]
-addr = 0x800A33B8
-name = "state_45_grapple"
-desc = "Handler for Revenge state 0x45; World Tour state 0x3E (state_3E_grapple) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
+proto = "void state_42_crouch_after_get_up_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_42_stance_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CF3A0
-name = "state_45_grapple_body"
-desc = "Body of state_45_grapple (the handler only calls it)."
+name = "state_45_lockup_attacker_body"
+desc = "Body of state 0x45, the attacker's side of the lock-up: turns and slides into place, runs the struggle (grapple_timeout), takes the move input and goes to the attack move (0x49), or handles the clash, a break and the rear-hold switch."
 status = "likely"
-
-[[func]]
-addr = 0x800A33D4
-name = "state_46_grappled"
-desc = "Handler for Revenge state 0x46; World Tour state 0x3F (state_3F_grappled) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
+proto = "void state_45_lockup_attacker_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CFA50
-name = "state_46_grappled_body"
-desc = "Body of state_46_grappled (the handler only calls it)."
+name = "state_46_lockup_defender_body"
+desc = "Body of state 0x46, the defender's side of the lock-up: follows the attacker's state_flags, takes the reversal input (swapping into 0x49 / 0x4A), receives the move (0x4A) or swaps roles after a clash."
 status = "likely"
+proto = "void state_46_lockup_defender_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D0804
-name = "state_47_body"
-desc = "Body of state_47 (the handler only calls it)."
-status = "guess"
+name = "state_47_lockup_struggle_attacker_body"
+desc = "Body of state 0x47, the attacker's side of the test of strength (strong vs strong lock-up): button mashing and spirit decide it (3766-3769); the winner takes move 132 and the chain move state 0x53."
+status = "likely"
+proto = "void state_47_lockup_struggle_attacker_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_47_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D0C68
-name = "state_48_body"
-desc = "Body of state_48 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A3428
-name = "state_49_attack_move"
-desc = "Handler for Revenge state 0x49; World Tour state 0x42 (state_42_attack_move) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+name = "state_48_lockup_struggle_defender_body"
+desc = "Body of state 0x48, the defender's side of the test of strength: follows the attacker's state_flags, mashes, and on winning takes the move and swaps the pair into 0x53 / 0x54, else receives (0x54)."
 status = "likely"
-
-[[func]]
-addr = 0x800A3610
-name = "state_4A_receive_move"
-desc = "Handler for Revenge state 0x4A; World Tour state 0x43 (state_43_receive_move) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x800A37A8
-name = "state_4B_strike_combo"
-desc = "Handler for Revenge state 0x4B; World Tour state 0x44 (state_44_strike_combo) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
+proto = "void state_48_lockup_struggle_defender_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_48_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AC3A0
-name = "state_4B_strike_combo_body"
-desc = "Body of state_4B_strike_combo (the handler only calls it)."
+name = "state_4B_strike_exchange_attacker_body"
+desc = "Body of state 0x4B, the attacker's strike combo: plays moves 236-238, reads A/B inputs between hits (6 hits, 10 with SPECIAL), picks each next hit or a finishing grapple with strike_combo_next_move, steps the defender's state 0x4C along and keeps the combo meter. Revenge-only; No Mercy has no such state."
 status = "likely"
-
-[[func]]
-addr = 0x800A37C4
-name = "state_4C_strike_combo_received"
-desc = "Handler for Revenge state 0x4C; World Tour state 0x45 (state_45_strike_combo_received) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
+proto = "void state_4B_strike_exchange_attacker_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800ACC48
-name = "state_4C_strike_combo_received_body"
-desc = "Body of state_4C_strike_combo_received (the handler only calls it)."
+name = "state_4C_strike_exchange_defender_body"
+desc = "Body of state 0x4C, the defender's side of the strike combo: plays the received animations from the attacker's per-slot table, lets the defender counter (strike_combo_counter) or reverse the last move (strike_combo_reversal), and applies each hit."
 status = "likely"
-
-[[func]]
-addr = 0x800A37FC
-name = "state_4E_move_walk_defender"
-desc = "Handler for Revenge state 0x4E; World Tour state 0x47 (state_47_move_walk_defender) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
+proto = "void state_4C_strike_exchange_defender_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D1724
-name = "state_4E_move_walk_defender_body"
-desc = "Body of state_4E_move_walk_defender (the handler only calls it)."
+name = "state_4E_move_follow_up_defender_body"
+desc = "Body of state 0x4E, the defender of a walking / follow-up move: plays the attacker's move animation and keeps the pair in bounds; the attacker's state_flags 0x08 hands the move over (this wrestler becomes the attacker, state 0x49), 0x02 plays the hit and the aftermath."
 status = "likely"
-
-[[func]]
-addr = 0x800A3A74
-name = "state_51_combo_move"
-desc = "Handler for Revenge state 0x51; World Tour state 0x4A (state_4A_combo_move) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A3BFC
-name = "state_52_combo_received"
-desc = "Handler for Revenge state 0x52; World Tour state 0x4B (state_4B_combo_received) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A3D74
-name = "state_53_chain_move"
-desc = "Handler for Revenge state 0x53; World Tour state 0x4C (state_4C_chain_move) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
-status = "likely"
-
-[[func]]
-addr = 0x800A4028
-name = "state_58_strike_counter"
-desc = "Handler for Revenge state 0x58; World Tour state 0x51 (state_51_strike_counter) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4274
-name = "state_59"
-desc = "Handler for Revenge state 0x59, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A442C
-name = "state_5A"
-desc = "Handler for Revenge state 0x5A, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4660
-name = "state_5B_strike_countered"
-desc = "Handler for Revenge state 0x5B; World Tour state 0x52 (state_52_strike_countered) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A47C4
-name = "state_5C"
-desc = "Handler for Revenge state 0x5C, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4864
-name = "state_5D"
-desc = "Handler for Revenge state 0x5D, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4AD8
-name = "state_5E"
-desc = "Handler for Revenge state 0x5E, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4E68
-name = "state_60_ropes_a"
-desc = "Handler for Revenge state 0x60; World Tour state 0x54 (state_54_ropes_a) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
-
-[[func]]
-addr = 0x800C0E44
-name = "state_60_ropes_a_body"
-desc = "Body of state_60_ropes_a (the handler only calls it)."
-status = "likely"
-
-[[func]]
-addr = 0x800A4EBC
-name = "state_63_dive_outside"
-desc = "Handler for Revenge state 0x63; World Tour state 0x57 (state_57_dive_outside) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
+proto = "void state_4E_move_follow_up_defender_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_4E_move_walk_defender_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800DD6B4
-name = "state_63_dive_outside_body"
-desc = "Body of state_63_dive_outside (the handler only calls it)."
+name = "state_63_running_move_off_the_side_body"
+desc = "Body of state 0x63: a dive from the ring over the ropes onto an opponent on the floor (move 218, or 219 with flags86 bit 0), or with the taunt input and trait 0x80000000 move 220 instead; hit test by apron_move_hit; a miss hurts w, a hit ends in settle 0x2B."
 status = "likely"
-
-[[func]]
-addr = 0x800A4ED8
-name = "state_64"
-desc = "Handler for Revenge state 0x64; World Tour state 0x58 (state_58) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
+proto = "void state_63_running_move_off_the_side_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DC798
-name = "state_64_body"
-desc = "Body of state_64 (the handler only calls it)."
+name = "state_64_rope_taunt_body"
+desc = "Body of state 0x64: slides into place at the ropes; with attribute trait 0x40000 the springboard move 221 (off the apron to the floor, hit test by apron_move_hit, a miss hurts w), without it animation 3833 and a self-hit, then settle 0x2B. Revenge's counterpart of No Mercy state 0x72 (rope taunt / springboard move 268)."
 status = "likely"
-
-[[func]]
-addr = 0x800A4EF4
-name = "state_65"
-desc = "Handler for Revenge state 0x65, new in Revenge (no World Tour state in the alignment). Also used for states 0x66."
-status = "guess"
+proto = "void state_64_rope_taunt_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DCB54
-name = "state_65_body"
-desc = "Body of state_65 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4F10
-name = "state_67"
-desc = "Handler for Revenge state 0x67; World Tour state 0x59 (state_59) by the state-table alignment (README)."
-status = "guess"
+name = "state_65_apron_move_body"
+desc = "Body of states 0x65 / 0x66: an aerial off the apron or ropes at the opponent, move 222 (0x65) or 223 (0x66), aimed with dive_aim and slid into place, hit test each frame (apron_move_hit); a miss hurts w, a hit ends in settle 0x2B. Revenge's counterpart of No Mercy states 0x73 / 0x74 (moves 269 / 270)."
+status = "likely"
+proto = "void state_65_apron_move_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DCD64
-name = "state_67_body"
-desc = "Body of state_67 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4F2C
-name = "state_68_apron_run_attack"
-desc = "Revenge state, new: Running on the apron + A with header trait 0x200000 (run_inputs)."
-status = "guess"
+name = "state_67_apron_dive_move271_body"
+desc = "Body of state 0x67: an attack from the apron down onto an opponent on the floor with move 224; the wrestler's place moves from the apron to the floor from anim_player[8], hit test by apron_move_hit; a miss hurts w, a hit ends in settle 0x2B. Revenge's counterpart of No Mercy state 0x75 (apron dive, move 271)."
+status = "likely"
+proto = "void state_67_apron_dive_move271_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DCFBC
-name = "state_68_apron_run_attack_body"
-desc = "Body of state_68_apron_run_attack (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4F48
-name = "state_69"
-desc = "Handler for Revenge state 0x69, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
+name = "state_68_apron_dive_move272_body"
+desc = "Body of state 0x68 (running on the apron + A at an opponent on the floor): move 225 aimed by dive_aim, hit test by apron_move_hit; a miss hurts w, a hit ends in settle 0x2B. No Mercy's equivalent move is 272 (state 0x76 of state_75_apron_dive)."
+status = "likely"
+proto = "void state_68_apron_dive_move272_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DD370
-name = "state_69_body"
-desc = "Body of state_69 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A4F64
-name = "state_6A_rv"
-desc = "Handler for Revenge state 0x6A, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
+name = "state_69_apron_to_ring_move_body"
+desc = "Body of state 0x69: a move from the apron at an opponent in the ring, chosen by what the opponent is doing (226 / 227 at one in a hold, pin or carry, 234 at one being carried, 228 when allowed, else 227 at a downed one or 226); hit test by apron_move_hit; a miss hurts w, a hit ends in settle 0x2B. Revenge's counterpart of No Mercy's apron grapple moves 273-275 / 281."
+status = "likely"
+proto = "void state_69_apron_to_ring_move_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DD188
-name = "state_6A_rv_body"
-desc = "Body of state_6A_rv (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A52CC
-name = "state_76"
-desc = "Handler for Revenge state 0x76; World Tour state 0x68 (state_68) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A553C
-name = "state_77"
-desc = "Handler for Revenge state 0x77; World Tour state 0x69 (state_69) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A58BC
-name = "state_79_apron_strike_caught"
-desc = "Handler for Revenge state 0x79; World Tour state 0x6B (state_6B_apron_strike_caught) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A5D64
-name = "state_7C_turnbuckle_pull"
-desc = "Handler for Revenge state 0x7C; World Tour state 0x6D (state_6D_turnbuckle_pull) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A5EC4
-name = "state_7F_tag_in"
-desc = "Handler for Revenge state 0x7F; World Tour state 0x71 (state_71_tag_in) by the state-table alignment (README); confirmed by call-graph matching of its body."
+name = "state_6A_running_flying_move_body"
+desc = "Body of state 0x6A: runs to the corner (corner_run_step) and then does move 231 at the opponent, aimed with dive_aim; hit test by apron_move_hit; a miss hurts w, a hit ends in settle 0x2B."
 status = "likely"
-
-[[func]]
-addr = 0x800DA158
-name = "state_7F_tag_in_body"
-desc = "Body of state_7F_tag_in (the handler only calls it)."
-status = "likely"
-
-[[func]]
-addr = 0x800A5EE0
-name = "state_80_tag_out"
-desc = "Handler for Revenge state 0x80; World Tour state 0x72 (state_72_tag_out) by the state-table alignment (README); confirmed by call-graph matching of its body."
-status = "likely"
+proto = "void state_6A_running_flying_move_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DA2D8
 name = "state_80_tag_out_body"
-desc = "Body of state_80_tag_out (the handler only calls it)."
+desc = "Body of state 0x80 (tagging out): at step 0/2 plays animation 4234, places the wrestler against its partner and clears weapon flags; at step 1/3 runs the slide and, when the animation ends, applies its end and settles (0x2B)."
 status = "likely"
-
-[[func]]
-addr = 0x800D9F04
-name = "state_81_body"
-desc = "Body of state_81 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A5F18
-name = "state_82"
-desc = "Handler for Revenge state 0x82, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
+proto = "void state_80_tag_out_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C17D8
-name = "state_82_body"
-desc = "Body of state_82 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A5F34
-name = "state_83_turn_dazed"
-desc = "Revenge state 0x83, new: L next to a dazed opponent (state 0x2D) in the ring starts the pair 0x83 / 0x84 (input_l, pair_set_state). Plays 3934/3935 (World Tour 3091, the turn-around), turning the opponent half a turn over 6 frames, then ends in 0x2B. World Tour did this with C-up inside the dazed state."
+name = "state_82_leave_after_fall_body"
+desc = "Body of state 0x82, a wrestler who lost a fall leaving the ring: takes its ring zone as dir, turns toward that side and walks to its ropes, then goes to state 0x60 (dropping out)."
 status = "likely"
-
-[[func]]
-addr = 0x800A6108
-name = "state_84_turned_dazed"
-desc = "Revenge state 0x84, new: the dazed wrestler being turned around by 0x83 (3930 = World Tour 3087, the dazed idle)."
-status = "likely"
-
-[[func]]
-addr = 0x800A6244
-name = "state_85"
-desc = "Handler for Revenge state 0x85, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800C1A24
-name = "state_85_body"
-desc = "Body of state_85 (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A6260
-name = "state_86_intro_pose"
-desc = "Handler for Revenge state 0x86; World Tour state 0x74 (state_74_intro_pose) by the state-table alignment (README)."
-status = "guess"
+proto = "void state_82_leave_after_fall_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_82_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C2368
-name = "state_86_intro_pose_body"
-desc = "Body of state_86_intro_pose (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A627C
-name = "state_87_eliminated_leave"
-desc = "Handler for Revenge state 0x87; World Tour state 0x75 (state_75_eliminated_leave) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A63D8
-name = "state_88_eliminated_collapse"
-desc = "Handler for Revenge state 0x88; World Tour state 0x76 (state_76_eliminated_collapse) by the state-table alignment (README)."
-status = "guess"
-
-[[func]]
-addr = 0x800A64CC
-name = "state_89"
-desc = "Handler for Revenge state 0x89, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A65E8
-name = "state_8A"
-desc = "Handler for Revenge state 0x8A, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
-
-[[func]]
-addr = 0x800A67B0
-name = "state_8B_apron_grapple"
-desc = "Revenge state, new: Grapple between the apron and the ring, attacker (sub_800CD3F8); 0x8C defender."
-status = "guess"
+name = "state_86_run_off_or_onto_edge_body"
+desc = "Body of state 0x86: rolls under the ropes, out of the ring (from flags_lo 0x40, anim 3708) or into it (from the floor, anim 3709), or to/from the apron with a scripted pair placement (flags86 0x8000, anims 3710 / 3713); turns into the move over six frames, then settles at the animation's end."
+status = "likely"
+proto = "void state_86_run_off_or_onto_edge_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_86_intro_pose_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D1F50
-name = "state_8B_apron_grapple_body"
-desc = "Body of state_8B_apron_grapple (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A67CC
-name = "state_8C_apron_grappled"
-desc = "Revenge state, new: Grapple between the apron and the ring, defender."
-status = "guess"
+name = "state_8B_running_grapple_attacker_body"
+desc = "Body of state 0x8B, the attacker's grapple between the apron and the ring: lock-up setup, move 0x58 (0x59 with flags78 0x40), the turn into place, then the move and its hit; releases and settles (0x2B) unless move_chain_check."
+status = "likely"
+proto = "void state_8B_running_grapple_attacker_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D21E0
-name = "state_8C_apron_grappled_body"
-desc = "Body of state_8C_apron_grappled (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A67E8
-name = "state_8D_fetch_weapon"
-desc = "Revenge state, new: Run off to grab a weapon: run + Z + up at a set spot; a press wins chance_roll 3 and weapon_give hands the weapon."
-status = "guess"
-
-[[func]]
-addr = 0x800A6AD8
-name = "state_8E_stay_down_getup"
-desc = "Revenge state, new: Get-up end of the stay-down pair (same animations as 0x85)."
-status = "guess"
+name = "state_8C_running_grapple_defender_body"
+desc = "Body of state 0x8C, the defender of the apron grapple: the opponent's move animation, the turn into place, then follows the move to its end and the aftermath."
+status = "likely"
+proto = "void state_8C_running_grapple_defender_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800E1634
-name = "state_8E_stay_down_getup_body"
-desc = "Body of state_8E_stay_down_getup (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A6AF4
-name = "state_8F_run_in"
-desc = "Revenge state, new: Probably the interference / run-in: started by match_tick (sub_800C0004) with chance_check."
-status = "guess"
+name = "state_8E_side_roll_get_up_body"
+desc = "Body of state 0x8E: a roll along the ground (left or right by the d-pad, or by the opponent's side without one) before getting up, then state 0x43 with flags_lo 0x200000."
+status = "likely"
+proto = "void state_8E_side_roll_get_up_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C0354
 name = "state_8F_run_in_body"
-desc = "Body of state_8F_run_in (the handler only calls it)."
-status = "guess"
-
-[[func]]
-addr = 0x800A6B10
-name = "state_90"
-desc = "Handler for Revenge state 0x90, new in Revenge (no World Tour state in the alignment)."
-status = "guess"
+desc = "Body of state 0x8F, a wrestler joining mid-match: claims the slot's run-in bit and a camera, loads the wrestler's move-set files over several frames, places it outside the ring (or above it, dropping in), walks it in, and settles it at the animation's end."
+status = "likely"
+proto = "void state_8F_run_in_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C18D4
-name = "state_90_body"
-desc = "Body of state_90 (the handler only calls it)."
-status = "guess"
+name = "state_90_illegal_man_leave_body"
+desc = "Body of state 0x90, the illegal man under tag rules leaving the ring: picks the ropes on his team's side (slot 2 and the others remap the zone differently), turns and walks there, then goes to state 0x60 (dropping out)."
+status = "likely"
+proto = "void state_90_illegal_man_leave_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_90_body (2026-12-10): checked against this game's code."
 
-[[func]]
-addr = 0x800A6B2C
-name = "state_91_pre_match_pose"
-desc = "Revenge state, new: Pose chosen by the d-pad with the facing reset; probably the pre-match pose."
-status = "guess"

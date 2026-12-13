@@ -50,3 +50,20 @@ In lists, `*` marks a documented function. Undocumented ones show as `sub_<addr>
   size and agreeing neighbours); output TSV `name, src addr, dst addr, doc, score`.
 - `merge_matches.py`: merges the three matchers' Revenge -> No Mercy output into
   `_re_docs/symbols/nomercy/from_revenge.toml` (drops clashes and names already given by hand).
+- `merge_carry.py`: the general merge for any two games into `_re_docs/symbols/<dst>/from_<src>.toml`;
+  `--resolve` weighs a pair against a name the destination already has (Revenge's World Tour names),
+  `--back-refs` also takes the pairs the source's descriptions name (an earlier match the other way).
+- `match_calls.py --strict-seeds`: seeds only from pairings made against `--src`, for a destination whose
+  names came from a third game.
+- `align_tables.py` / `table_symbols.py`: line up the state and AI-mode tables with an earlier game's and
+  write `states.toml` / `ai.toml` (a one-call handler is scored by the function it calls; `--floor`).
+- `map_fields.py`: struct offsets and globals from paired functions (`--loose`, `--streams N`,
+  `--dst-ptr` / `--src-ptr` record-pointer globals, `--ctx-globals`); `fields_header.py` drafts a struct
+  from its votes.
+- For a destination that is the earlier game (World Tour paired with Revenge, 2026-12-10): `prior_pairs.py` reads
+  the earlier match the other way back from the source's symbol files and their git history (`--rev`);
+  `merge_carry.py --prior` takes it, `--tables` the handler line-up and `--annotate` names files whose names are
+  noted but never replaced; `align_tables.py --paired` names each destination handler by its paired source
+  function, and `--pairs-out` writes the line-up for `--tables`.
+- `games.py`: what the tools need per game (title, match overlay range, tables, C++ file prefix and
+  namespace, the tree's folder and the game it is ported from). Add a game there first.

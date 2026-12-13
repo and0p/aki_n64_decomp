@@ -103,6 +103,36 @@ if(NOT MSVC)
   target_compile_options(vpw2_decomp PRIVATE -fno-strict-aliasing)
 endif()
 
+# WCW/nWo Revenge: the decompilation of its match overlay (ovl_b), written by difference from No Mercy's
+# (src/revenge/README.md). Checked against the machine code only; nothing links it yet.
+file(GLOB REVENGE_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/revenge/*.cpp)
+add_library(revenge_decomp STATIC ${REVENGE_SOURCES})
+target_include_directories(revenge_decomp PUBLIC src/revenge)
+if(NOT MSVC)
+  # wf<T>() reads record fields that have no name yet through a cast
+  target_compile_options(revenge_decomp PRIVATE -fno-strict-aliasing)
+endif()
+
+# WCW vs. nWo: World Tour: the decompilation of its match overlay (ovl_b), written by difference from Revenge's
+# (src/wt/README.md). Checked against the machine code only; nothing links it yet.
+file(GLOB WT_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/wt/*.cpp)
+add_library(wt_decomp STATIC ${WT_SOURCES})
+target_include_directories(wt_decomp PUBLIC src/wt)
+if(NOT MSVC)
+  # wf<T>() reads record fields that have no name yet through a cast
+  target_compile_options(wt_decomp PRIVATE -fno-strict-aliasing)
+endif()
+
+# WWF WrestleMania 2000: the decompilation of its match overlay (ovl_d), written by difference from No Mercy's
+# (src/wm2000/README.md). Checked against the machine code only; nothing links it yet.
+file(GLOB WM2000_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/wm2000/*.cpp)
+add_library(wm2000_decomp STATIC ${WM2000_SOURCES})
+target_include_directories(wm2000_decomp PUBLIC src/wm2000)
+if(NOT MSVC)
+  # wf<T>() reads record fields that have no name yet through a cast
+  target_compile_options(wm2000_decomp PRIVATE -fno-strict-aliasing)
+endif()
+
 add_executable(nm_replay src/tools/nm_replay.cpp)
 target_link_libraries(nm_replay PRIVATE nomercy_decomp)
 
@@ -145,4 +175,19 @@ if(Python3_FOUND)
   # tools/decomp/static_checks_baseline.txt; skipped without the IDA build's image and export.
   add_test(NAME static_checks COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/static_checks.py --gate)
   set_tests_properties(static_checks PROPERTIES SKIP_RETURN_CODE 77)
+  # src/nomercy/nm_globals.h must be what tools/decomp/gen_globals.py makes from the symbol files.
+  add_test(NAME nm_globals_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_globals.py --check)
+  # The same for src/nomercy/nm_enums.h and _re_docs/symbols/nomercy/enums.toml (tools/decomp/gen_enums.py).
+  add_test(NAME nm_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --check)
+  # The same for VPW2: src/vpw2/vp_globals.h from _re_docs/symbols/vpw2/*.toml.
+  add_test(NAME vp_globals_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_globals.py --game vpw2 --check)
+  add_test(NAME vp_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game vpw2 --check)
+  add_test(NAME rv_globals_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_globals.py --game revenge --check)
+  add_test(NAME rv_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game revenge --check)
+  # The same for World Tour: src/wt/wt_globals.h and wt_enums.h from _re_docs/symbols/wcw/.
+  add_test(NAME wt_globals_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_globals.py --game wcw --check)
+  add_test(NAME wt_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game wcw --check)
+  # The same for WrestleMania 2000: src/wm2000/wm_globals.h and wm_enums.h from _re_docs/symbols/wm2000/.
+  add_test(NAME wm_globals_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_globals.py --game wm2000 --check)
+  add_test(NAME wm_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game wm2000 --check)
 endif()

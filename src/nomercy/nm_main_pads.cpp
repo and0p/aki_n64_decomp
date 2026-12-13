@@ -15,7 +15,7 @@ enum : u32 {
     CONT_STATUS = 0x80063388,  // OSContStatus[4] (4 bytes: u16 type, u8 status, u8 errno)
     PFS = 0x80063398,          // OSPfs[4], 104 bytes each (the Rumble Pak handles)
     PAD_MASK = 0x80063538,     // u8: pads read this frame, bit per port (copied from PAD_MASK_REQ)
-    PAD_MASK_REQ = 0x80063539, // u8: pads_mode_set's mask
+    PAD_MASK_REQ = 0x80063539, // u8: pads_read_mask_set's mask
     PADS_LOCKED = 0x8006353A,  // s8: 1 while pads_lock holds the SI queue; pads_read then does nothing
     RUMBLE_MASK = 0x8006353B,  // u8: ports with a Rumble Pak found by rumble_probe
     RUMBLE_REQ = 0x8006353C,   // s8[4]: 1 = rumble wanted (rumble_start / rumble_stop)
@@ -142,7 +142,7 @@ void pads_read(s32 a0) {
 }
 
 // N64 0x80005BD8: sets the mask of pads to read (byte 0x80063539; pads_read copies it to 0x80063538).
-void pads_mode_set(s32 mode) { mem_w8(PAD_MASK_REQ, (u8)mode); }
+void pads_read_mask_set(s32 mode) { mem_w8(PAD_MASK_REQ, (u8)mode); }
 
 // N64 0x80005BE4: takes the SI queue for other use (waits for the pending read, sets PADS_LOCKED); returns the
 // queue's address. Called from 0x8000505C.

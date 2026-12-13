@@ -73,7 +73,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s32  dq_victim;           /* +0x6C: under g_match_type 0x80000 strike_dq_check stores here the slot (+0x9E) of the wrestler it hit illegally (and sets flags8c 0x1000 on itself, 0x2000 on the victim) instead of disqualifying it; match_end credits that slot with the DQ fall (code 2026-11-02) */
     u32  strike_flags;        /* +0x70: the incoming strike's flags: 0x100600 unblockable (0x600 a weapon), 0x40 with location 0x10, 0x800 / 0x8000 / 0x80 pick falls in state_2D_knocked_down */
     u32  hit_flags;           /* +0x74: how the last hit landed, set by strike_land; 0x100000-0x1000000 pick the reaction (5 kinds), 0x2000000 its mirror, 0x10 / 0x01 / 0x8000 / 0x80 / 0x20 / 0x04 other falls (state_2D_knocked_down, strike_reaction_anim) */
-    u32  flags78;             /* grapple and situation bits (grapple_start_pair, grapple_attempt_resolve, state_50): 0x04 strong grapple (A held), 0x40 running, 0x80 rear, 0x100 opponent slumped in the corner (its frame_flags 0x02 / 0x04, state 0x18; read as staggered until 2026-11-03), 0x200 / 0x400 defender / attacker on the apron, 0x800 normal standing grapple, 0x20000 / 0x40000 floor to apron / ring, 0x8000 / 0x8000000 tested by 0x84 / 0x89; copied to the opponent when a grapple starts */
+    u32  flags78;             /* grapple and situation bits (grapple_start_pair, grapple_attempt_resolve, state_50): 0x04 strong grapple (A held), 0x40 running, 0x80 rear, 0x100 opponent slumped in the corner (its frame_flags 0x02 / 0x04, state 0x18; read as staggered until 2026-11-03), 0x200 / 0x400 defender / attacker on the apron, 0x800 normal standing grapple, 0x20000 / 0x40000 floor to apron / ring, 0x8000 DoubleTeamSide1 (the double-team attacker's anim style 1, states 0x83 / 0x84), 0x8000000 CatchInPlace (state 0x89 catches the flyer where it is); full list in flags78:: (nm_enums.h); copied to the opponent when a grapple starts */
     u32  counter_bits;        /* +0x7C: strike_counter_check's bit for the countered move (0x01 the kick ... 0x4000 move 73); read by the counter states 0x64 / 0x66 */
     u16  flags80;             /* flag words +0x80-+0x8E: wrestler_update clears some bits of each every frame. flags80: 0x01 in a grapple or move, 0x08 down, 0x40 / 0x80 ground hold attacker / held, 0x10 down sitting slouched (cleared when a hit lays it flat) (RAM) */
     u16  location;            /* where it is: 0x01 ring, 0x02 apron, 0x04 floor, 0x40 / 0x80 / 0x100 / 0x200 at one of four raised places (state_6F picks one from flags84 bits 0x01 / 0x02 / 0x10 / 0x20; 0x40, 0x100 and 0x200 are the three breakable tables, intact bits 0x04 / 0x08 / 0x10 of g_tables_intact, 0x80 has no such check), 0x20 up on top of it (anim_end_location place 7 keeps the place bits and adds 0x20; RAM read 0x40 beside the announce table and 0x60 on it); place codes from anim_end_location: 1 ring, 2 floor, 3 apron, 6 0x400, 7 on top; bits 0xF800 survive those changes; 0x08 on a ladder (set by 0xAA, the climb, cleared by 0xAB); 0x10 set by 0xAF / cleared by 0xB0; 0x800 and 0x1000 are per-frame: wrestler_update clears both every frame and the state handler sets them again (0x800 by 0x0A, perched on the turnbuckle, and 0x95, the partner on the apron; 0x1000 by the whip 0x12 / 0x14, the shove 0x0E, the cheap shot 0x6E and the chain moves 0x87 / 0x9D; read by the collision and landing code) (code); 0x400 up on the cage wall (the cage family 0xC2-0xCF, from Andrew's viewer tags: climbing, hanging, attacks from the top; anim_end_location place 6), probably also a turnbuckle */
@@ -81,7 +81,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     u16  flags86;
     u16  flags88;             /* bit 2: in the match (wrestlers_update_all), 1 / 2 pick the update pass; 0x01 set by wrestler_set_state_now (rerun now?), 0x02 by the pair setters, 0x04 while paired (cleared by wrestler_unpair), 0x10 set on every state change */
     u16  flags8a;             /* ? RAM: 0x0300 standing, 0x2000 in a grapple / move or on the table, 0x8000 while falling through the table, 0x6000 getting up */
-    u16  flags8c;             /* ? 0x80 on the waiting partners on the apron */
+    u16  flags8c;             /* see flags8c:: in nm_enums.h; 0x80 TauntDone: set when a taunt completes, cleared when one starts */
     u16  flags8e;
     u16  saved_end_flags;     /* +0x90: end_flags saved by match_end before it clears them (read by the run-in) */
     u16  tko_flags;           /* +0x92: set by move_aftermath_check, read by state_2E_tko_check and animation frame events */
@@ -141,7 +141,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     u8   flags_f1;            /* ? 0x08 set when this wrestler's ally has run in */
     u8   idle_flags;          /* +0xF2: idle_timer, stand_flags_update, tag checks */
     u8   bonus_flags;         /* +0xF3: bit 0x04 faster regen (60 frames) and spirit bonuses (spirit_exchange); move_aftermath_check */
-    u8   act_flags;           /* +0xF4: bits 0x0F in the air (grapple_attempt_resolve catches them); bit 0x04 lets ai_press_focus_switch start from 0x0A */
+    u8   act_flags;           /* +0xF4: bits 0x0F in the air (grapple_attempt_resolve catches them); bit 0x02 (Perched) lets ai_press_focus_switch start from 0x0A */
     u8   call_flags;          /* +0xF5: guest_referee_call / the apron wait; cleared by wrestler_set_state */
     u8   stay_flags;          /* +0xF6: stay down / referee count (0xA7, 0xA6, strike_land, run_inputs); cleared by wrestler_set_state */
     u8   flags_f7;            /* ? bits 0x0C cleared every frame, 0x01 cleared by wrestler_set_state */
@@ -179,7 +179,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s16  move_repeat;         /* +0x306: 1, or +1 when the same move starts again */
     s16  move_num;            /* +0x308: current move number (0-547) */
     s16  move_anim;           /* +0x30A: its animation, from g_move_anims */
-    s16  move_anim2;          /* +0x30C: the partner's animation, from g_move_anims2 */
+    s16  move_anim2;          /* +0x30C: the partner's animation, from g_move_record_ids */
     s16  move_anim2_prev;     /* +0x30E */
     u32  move;                /* +0x310: pointer to the current move record (36 bytes) in g_movesets; its +0x04 is a follow-up move, +0x20 flags (0x8000 -> flags8c 0x01; 0x10, 0x80000, 0x1000000 tested by states) */
     u8   hit_by;              /* +0x314: slot (or object owner) of the last hit (object_hit_check) */
@@ -331,4 +331,19 @@ struct WrestlerCtx {
     struct Wrestler *rec_b;
     struct Wrestler *rec_c;
     struct Wrestler *rec_d;
+};
+
+/* One entry of a CPU move list (A_AI_LIST_A .. D, A_AI_LIST_FLOOR_A / B: per slot, filled at the match
+   start from the move set's pairs and picked by ai_list_pick_*). */
+struct AiListEntry {
+    s16  move;                /* +0x00: move number */
+    u8   fav;                 /* +0x02: nonzero for one of the wrestler's favourites */
+    u8   _pad03;
+};
+
+/* One kind of move measured at the match start by move_metrics_measure (A_AI_MOVE_REACH, 17 a slot). */
+struct AiMoveReach {
+    f32  reach;               /* +0x00: how far the move reaches */
+    s16  frames;              /* +0x04: the animation's frames to the hit */
+    s16  count;               /* +0x06: times used, balanced by ai_pick_grapple_move */
 };

@@ -17,7 +17,7 @@ The strike basics are World Tour's (`../wcw_world_tour/strikes.md`); the changes
 ## Strike combos ("multi-hit combos", 2026-11-01)
 
 The same mechanic as World Tour's state 0x44 (`ai.md`, `grapples.md`), now states 0x4B / 0x4C
-(`state_4B_strike_combo_body`), with more to it:
+(`state_4B_strike_exchange_attacker_body`), with more to it:
 
 - **Who:** wrestlers with header trait bit 0 (`*(w + 0x364) + 0x3C & 1`): Goldberg, Glacier,
   Yugi Nagata, Ultimo Dragon, AKI Man, Shogun, Kim Chee, Han Zo Mon and the hidden Kanyon. The

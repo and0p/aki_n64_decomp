@@ -32,7 +32,7 @@ enum : u32 {
                                   // " ?$%&0123456789A-Za-z,.\xA5:'\"/!" (index 0 = space, also used for unknowns)
     A_BIGFONT_TLUT = 0x001031B4,  // 0x801031B4 (physical): the large font's 16-colour RGBA16 palette
     A_STR_CHAPTER = 0x80103804,   // "Chapter "
-    A_DEG_TO_RAD = 0x80103810,    // f64 0.01745327777777778 (pi / 180, slightly low)
+    A_DEG_TO_RAD_3810 = 0x80103810,    // f64 0.01745327777777778 (pi / 180, slightly low)
     A_STR_PLUS = 0x80103818,      // "+"
     A_LAYOUT_LAST = 0x80104C30,   // s16: the layout the tracks were last reset for
     A_TRACKS = 0x80104C38,        // 4 x {s16 tick, s16 keyframe}: the keyframe tracks of the current layout's entries
@@ -406,7 +406,7 @@ void line_quad_draw(u32 *dl, s32 x0, s32 x1, s32 y0, s32 y1) {
     u32 p = *dl;
     const s32 ang = ovla_800DF040(x1 - x0, y1 - y0);
     const s32 deg = ang * 360 / 4096;
-    const f64 k = mem_f64(A_DEG_TO_RAD);
+    const f64 k = mem_f64(A_DEG_TO_RAD_3810);
     const f32 ra = (f32)((f64)(deg - 90) * k);
     f32 v = sinf_n64(ra);
     s32 d = (s32)(v + v);

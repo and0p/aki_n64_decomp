@@ -29,7 +29,7 @@ slows walking (`movement.md`).
 For the move in def->hit_move (copied from the attacker by `hit_move_copy`):
 
 - D = hit_move +0x06 (or the alternate +0x1B when def +0x31E equals the move's non-zero s16 +0x1C; then
-  flags8a 0x4000), r = +0x0B the region, k = +0x0C the hit kind.
+  flags8c 0x4000 AltDamage), r = +0x0B the region, k = +0x0C the hit kind.
 - **Damage = max(0, trunc((condition(att, r) + 50) × D × 0.01))
   + max(0, (att.attrs[0x0A + r] − def.attrs[0x0F + k]) × D / 10)
   + max(0, (att.spirit − def.spirit) / 20)** (the last term only when D ≠ 0);

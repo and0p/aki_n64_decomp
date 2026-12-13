@@ -11,7 +11,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_GREYSCALE = 0x80047EB0,   // u16: 1 = palettes / colours are greyed as they load (nm_main_textures.cpp)
     A_FX_FRAMES = 0x80052CB4,   // u8[8] by kind: frame count (kinds 0-5: 14, kind 6: 12)
     A_FX_BASE = 0x80052CBC,     // u8[8] by kind: first frame's index in A_FX_TEX (kinds 0-5: 12, kind 6: 0)
     A_FX_R = 0x80052CC4,        // u8[8] by kind: primitive colour red
@@ -27,7 +26,6 @@ enum : u32 {
     A_FX_VTX = 0x80088158,      // the effect quad's 4 vertices (16 bytes each; filled elsewhere)
     A_FX_TEX = 0x80088198,      // 8-byte texture records {u32 image header, u32 palette}, 26 of them (filled at run time)
     A_FX_KIND2 = 0x8009FF78,    // u8 per object: the kind again (texture_stamp_by_class reads the same array by slot)
-    A_OBJ_MODELS = 0x800A9C70,  // the objects' 140-byte model records (nm_object.cpp)
 };
 
 // The effect state after an object's three buffers (A_FX_DL + 1544 * obj + 0x600 = 0x80085D20 + 1544 * obj).
@@ -159,7 +157,7 @@ void object_fx_draw(s16 obj) {
     u16 kind = mem_u8(s + FX_KIND);
     u32 node = A_OBJ_NODES + 220u * (u32)(s32)obj;
     if (frame < mem_u8(A_FX_FRAMES + kind)) {
-        if (mem_u16(A_GREYSCALE) == 1) {
+        if (mem_u16(A_TLUT_GREYSCALE) == 1) {
             if (kind == 6)
                 p = put(p, 0xFA000000, 0xFFFFFF7F);          // G_SETPRIMCOLOR white, alpha 127
             else

@@ -1,375 +1,629 @@
-# Revenge AI modes. 0-45 match World Tour mode for mode (same index); 46-61 are first readings.
-# Notes: _re_docs/individual_games/wcw_revenge/README.md
+# Revenge CPU AI mode handlers, from g_ai_modes (0x800E3660, 62 entries), lined up with No Mercy's table by
+# tools/sym/table_symbols.py. Numbers are this game's own. A suffix after the number is the No Mercy
+# handler's name: unchecked, and `guess` where only the order-keeping alignment supports it.
 
 [[func]]
 addr = 0x800AE1B8
-name = "ai_mode_0"
-desc = "AI mode 0; same mode as World Tour mode 0 (ai.md)."
+name = "ai_mode_0_think"
+desc = "AI mode 0 (think): calls the decision (ai_decide_move_list) each frame until it sets a mode. No Mercy's mode 0 calls ai_choose_mode instead."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_decide_move_list", "guess", "call graph (score 0.91)"]
+proto = "void ai_mode_0_think()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_0_ai_decide_move_list (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AE1D4
-name = "ai_mode_1_grapple"
-desc = "AI mode 1; same mode as World Tour mode 1 (ai.md)."
+name = "ai_mode_1_engage"
+desc = "AI mode 1: a grapple attempt (A), then while standing within 160 a skill-rolled follow-up by opponent class (block mode 31, or mode 11 / 29); waits during its own grapple attempt, else mode 0. Tests its own state instead of its situation class as No Mercy does."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_1_engage()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AE37C
-name = "ai_mode_2"
-desc = "AI mode 2; same mode as World Tour mode 2 (ai.md)."
+name = "ai_mode_2_grapple_approach"
+desc = "AI mode 2, a grapple attempt: holds A, then while the grapple attempt (0x44) runs holds A; standing (1) or settling (0x2B) hands over to mode 1 (engage) at its step 1; anything else back to mode 0. No Mercy's mode 2 adds detours against dazed or cornered opponents before the same A / engage steps."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_2_grapple_approach()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_2 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AE46C
 name = "ai_mode_3_strike"
-desc = "AI mode 3; same mode as World Tour mode 3 (ai.md)."
+desc = "AI mode 3, a strike: holds B (half the time B plus the whole d-pad), waits for its own strike state 0x1E, then once standing again within 160 may strike again (skill roll and 25%), or on a skill roll grapples a standing opponent (mode 1), holds R against a striker (class 6) or A / L against a grappler (class 10); else mode 0. It is No Mercy's mode 6 strike without the move-list pick, weapon or running-attack cases."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_3_strike()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_3_run_in_and_counter (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AE6B4
-name = "ai_mode_4_block_short"
-desc = "AI mode 4; same mode as World Tour mode 4 (ai.md)."
+name = "ai_mode_4_hold_r"
+desc = "AI mode 4, a short block: holds R for 2-14 frames (timer rand_pool_next & 0xC in the block's u16 +0x0E), then mode 0. Same as No Mercy's mode 7."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_4_hold_r()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AE75C
 name = "ai_mode_5_pin"
-desc = "AI mode 5; same mode as World Tour mode 5 (ai.md)."
+desc = "AI mode 5: holds L (Revenge's pin button) for one frame, then back to mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_5_pin()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AE7C8
 name = "ai_mode_6_strong_strike"
-desc = "AI mode 6; same mode as World Tour mode 6 (ai.md)."
+desc = "AI mode 6: holds B through a strike (0x1E), adding the whole d-pad by the per-slot learned hit-frame comparison (AI flag 0x02) or a 50% roll; waits through the strong strike (0x1F); anything else mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_6_strong_strike()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AE8E8
-name = "ai_mode_7_running_attack"
-desc = "AI mode 7; same mode as World Tour mode 7 (ai.md)."
+name = "ai_mode_7_evade"
+desc = "AI mode 7, a running attack: C-down with the run direction's d-pad, then at the run's step 2 either an evade (R or L against a striker / grappler within 170 on a skill roll) or B once inside the learned running-attack reach (per-slot strike-learn record at 0x800FABE8); then presses the whole d-pad to stop the run. Simpler than No Mercy's mode 10: no planned move list."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_7_evade()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AED24
-name = "ai_mode_8_whip"
-desc = "AI mode 8; same mode as World Tour mode 8 (ai.md)."
+name = "ai_mode_8_whip_follow_up"
+desc = "AI mode 8, after the CPU whips the opponent: waits through the whip (0x0B) and settle (0x2B), and standing while the opponent runs (0x0C); when the opponent is a runner (class 5) and the CPU is not on the floor, 30% mode 43 (strike facing) else mode 9 (meet runner); otherwise mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_8_whip_follow_up()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_8_whip (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AEEC8
 name = "ai_mode_9_meet_runner"
-desc = "AI mode 9; same mode as World Tour mode 9 (ai.md)."
+desc = "AI mode 9: facing a running opponent, waits for it to come near (200 or 150 window) then presses A (or the stick for a SPECIAL trait wrestler) through the grapple attempt (state 0x44). Five steps against No Mercy's four, testing own state instead of situation class."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_mode_16_meet_runner", "likely", "call graph (score 1.21)"]
+proto = "void ai_mode_9_meet_runner()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AF1B8
-name = "ai_mode_10_pick_up"
-desc = "AI mode 10; same mode as World Tour mode 10 (ai.md)."
+name = "ai_mode_10_pickup"
+desc = "AI mode 10: holds R for one frame, waits while the CPU is picking the opponent up (0x32), then mode 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_10_pickup()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_10_pick_up (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AF23C
-name = "ai_stick_taunt"
-desc = "AI mode 11; same mode as World Tour mode 11 (ai.md)."
+name = "ai_mode_11_counter_l"
+desc = "AI mode 11: holds L (evade/counter), waits through the grapple evade (0x5F); back standing within 130 of a grappling opponent (class 10) with a skill roll, picks mode 11 again (50%), 28 (timed evade, 25%) or 29 (timed grapple, 25%); otherwise mode 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_stick_taunt", "likely", "the earlier Revenge -> No Mercy match (named in No Mercy's description)"]
+proto = "void ai_mode_11_counter_l()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_11_ai_stick_taunt (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AF3DC
-name = "ai_mode_12_ground_attack"
-desc = "AI mode 12; same mode as World Tour mode 12 (ai.md)."
+name = "ai_mode_12_strike_downed"
+desc = "AI mode 12, against a downed opponent: on a skill roll, when the opponent's perceived recovery (+0x28) is more than 25 above the learned hit frame of the ground attack (per-slot strike-learn s16 at 0x800FAC14 / 0x800FAC1C by the opponent's flags_lo 0x200000), switches to mode 10 (pick it up); otherwise holds B (the ground attack) and waits out state 0x55, then mode 0. No Mercy's nearest is mode 22 (strike on a downed opponent), without the pick-up test."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_12_strike_downed()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_12_counter_l (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AF52C
-name = "ai_mode_13_ground_hold"
-desc = "AI mode 13; same mode as World Tour mode 13 (ai.md)."
+name = "ai_mode_13_grapple"
+desc = "AI mode 13, the ground grapple at a downed opponent: holds A (A+B when the opponent's perceived spirit is under 10 and the CPU has flags_lo 0x80000), then while in 0x3A (ground grapple approach) / 0x3C (hold) presses R on the floor when count-outs are on and fewer than 3 are left; leaving those states: mode 0. No Mercy's mode 23 adds the pick-up detour."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_13_grapple()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_13_ground_hold (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AF670
-name = "ai_mode_14_grapple_attacker"
-desc = "AI mode 14; same mode as World Tour mode 14 (ai.md)."
+name = "ai_mode_14_lockup_choose"
+desc = "AI mode 14, the attacker's choice in a lock-up (state 0x45): waits a time from the size tables (0x800E3764 / 0x800E3770), then picks L, the special (stick 80), A / B, A+B, C-down or a d-pad | C-down by the flags78 grapple bits and header traits, with a weighted extra button from 0x800E3758; follows a strike combo (state 0x4B) with A / B and directions. Much smaller than No Mercy's mode 25."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_14_lockup_choose()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AFDAC
-name = "ai_mode_15"
-desc = "AI mode 15; same mode as World Tour mode 15 (ai.md)."
+name = "ai_mode_15_run_at_cornered"
+desc = "AI mode 15: against an opponent slumped in the corner (0x14) holds C-down (run), waits until its own class is no longer 2, then grapples (mode 2) once standing (class 1) if the opponent is still slumped; the opponent out of 0x14: mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_15_run_at_cornered()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_15 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AFEC8
-name = "ai_mode_16_reflex_grappled"
-desc = "AI mode 16; same mode as World Tour mode 16 (ai.md)."
+name = "ai_mode_16_grappled_struggle"
+desc = "AI mode 16, held in a lock-up (own class 3): presses A+B+L+R on a roll of skill x rate (0.9 / 1.0 / 1.2 by perceived health, x 0.6, x 1.2 under 700 skill); mode 0 once the class changes. No Mercy's version adds trait, level and losing-CPU factors."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_16_grappled_struggle()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AFFE0
-name = "ai_mode_17_reflex_whipped"
-desc = "AI mode 17; same mode as World Tour mode 17 (ai.md)."
+name = "ai_mode_17_whip_reverse"
+desc = "AI mode 17, being whipped (own class 5): presses B on a roll of skill x ai_reflex_mash_rate (the reversal try); mode 0 once the class changes. No Mercy also picks A or B and goes on into running modes."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_17_whip_reverse()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B0090
-name = "ai_mode_18_reflex_mash"
-desc = "AI mode 18; same mode as World Tour mode 18 (ai.md)."
+name = "ai_mode_18_ground_hold"
+desc = "AI mode 18, being held or pinned: while the CPU's class is 4, 8 or 14 presses A+B+L+R on a roll of skill x ai_reflex_mash_rate; any other class: mode 0. No Mercy's version also crawls toward the ropes in a ground hold."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_18_ground_hold()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_18_reflex_mash (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B015C
-name = "ai_mode_19_watch"
-desc = "AI mode 19; same mode as World Tour mode 19 (ai.md)."
+name = "ai_mode_19_wait"
+desc = "AI mode 19, waiting and watching: standing for 8-35 frames; ends early within 130 or when the opponent's state changes; when the wait runs out, an unchanged opponent over 170 away gives a 20% running attack (mode 7), else mode 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_19_wait()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B0360
-name = "ai_mode_20"
-desc = "AI mode 20; same mode as World Tour mode 20 (ai.md)."
+name = "ai_mode_20_walk_to_opponent_timed"
+desc = "AI mode 20: while standing, walks (d-pad toward) at the opponent for 0-15 frames, ending at mode 0 when the time runs out or within 100 (the walk still runs that frame); on the floor in a different ring zone from the opponent switches to mode 21 (apron)."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_20_walk_to_opponent_timed()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_20 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B0518
-name = "ai_mode_21_climb_in"
-desc = "AI mode 21; same mode as World Tour mode 21 (ai.md)."
+name = "ai_mode_21_apron"
+desc = "AI mode 21, back into the ring from the floor: presses C-up with the d-pad toward the ring centre and waits through state 0x61 (getting in through the ropes); a non-legal tag wrestler on the apron, flags_lo 0x8000, or any other state ends it (mode 0)."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_21_apron()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B06F0
-name = "ai_mode_22_go_out"
-desc = "AI mode 22; same mode as World Tour mode 22 (ai.md)."
+name = "ai_mode_22_leave_ring"
+desc = "AI mode 22, out of the ring toward the opponent: presses C-up with the d-pad pointing at the opponent (ai_turn_toward_target of the two point_120s) while standing, then waits through state 0x60 (going out through the ropes), C-up held on a 50% roll; anything else ends it. No Mercy's mode 36 adds the over-the-top / count-out give-ups, the run variant and apron defence."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_22_leave_ring()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_22_drop_off_apron (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B0830
-name = "ai_mode_23"
-desc = "AI mode 23; same mode as World Tour mode 23 (ai.md)."
+name = "ai_mode_23_dive_to_floor"
+desc = "AI mode 23: in the ring (flags_lo 0x40) with the opponent on the floor (0x100), holds the d-pad toward it and presses A until the CPU enters state 0x64 (the in-ring-to-floor move), waits it out, then mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_23_dive_to_floor()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_23 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B09A4
 name = "ai_mode_24_taunt"
-desc = "AI mode 24; same mode as World Tour mode 24 (ai.md)."
+desc = "AI mode 24: pushes the analog stick to 80 (the taunt input) for one frame, then mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_24_taunt()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B09E8
-name = "ai_mode_25"
-desc = "AI mode 25; same mode as World Tour mode 25 (ai.md)."
+name = "ai_mode_25_walk_to_opponent"
+desc = "AI mode 25: while standing, walks toward the opponent (d-pad) until within 160 or the opponent's state changes, then mode 0; on the floor in a different ring zone it switches to mode 21 (apron)."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_25_walk_to_opponent()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_25 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B0B74
-name = "ai_mode_26"
-desc = "AI mode 26; same mode as World Tour mode 26 (ai.md)."
+name = "ai_mode_26_run"
+desc = "AI mode 26: holds C-down to run; running (3) within 130 of the opponent presses the whole d-pad (0x0F00) and goes to step 2, a rebound (4) goes to step 2 at once; step 2 presses the d-pad while in 3 or 4; anything else mode 0. No Mercy splits this into mode 40 (run) and mode 119 (keep running) and adds the floor zone-side d-pad."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_26_run()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_26 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B0C90
-name = "ai_mode_27_circle"
-desc = "AI mode 27; same mode as World Tour mode 27 (ai.md)."
+name = "ai_mode_27_approach"
+desc = "AI mode 27, walking toward / circling the opponent: holds a d-pad toward it (or 2-6 eighths off, or two steps aside when that would lead outward from 100 out) for 5-36 frames while standing and the opponent's state is unchanged; then 40% a running attack beyond 170 (mode 7), 15% a new plan, else mode 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_mode_41_approach", "guess", "call graph (score 0.93)"]
+proto = "void ai_mode_27_approach()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B0FD4
-name = "ai_mode_28_counter_evade"
-desc = "AI mode 28; same mode as World Tour mode 28 (ai.md)."
+name = "ai_mode_28_evade_grapple"
+desc = "AI mode 28, the timed grapple evade: waits the frames until the opponent's grapple attempt lands (ai_counter_grapple_check), then holds L, and waits through the grapple evade (0x5F) before mode 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_28_evade_grapple()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_28_counter_evade (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B113C
-name = "ai_mode_29_counter_grapple"
-desc = "AI mode 29; same mode as World Tour mode 29 (ai.md)."
+name = "ai_mode_29_wait_then_grapple"
+desc = "AI mode 29: waits the evade-timer frames (inlined) until the opponent's grapple attempt is about to land, then holds A and hands over to mode 1 (engage) at its step 1, grappling first."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_29_wait_then_grapple()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_29_counter_grapple (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B1240
-name = "ai_mode_30"
-desc = "AI mode 30; same mode as World Tour mode 30 (ai.md)."
+name = "ai_mode_30_run_at"
+desc = "AI mode 30, a run from the opponent's side through the CPU: C-down with the d-pad of the direction from the opponent to the CPU (turned a quarter when it points outward from 100 out), for 8-15 frames, then presses the whole d-pad to stop and keeps pressing it while running; a rebound waits, anything else mode 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_30_run_at()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_30_back_off (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B1440
-name = "ai_mode_31_block"
-desc = "AI mode 31; same mode as World Tour mode 31 (ai.md)."
+name = "ai_mode_31_hold_block"
+desc = "AI mode 31: holds R to block, and while blocking (0x40 / 0x41) keeps R while the opponent stays in the state it had at mode start and its animation is 3 or more frames from anim_player[4]; then mode 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_31_hold_block()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_31_block (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B1530
-name = "ai_mode_32_timed_block"
-desc = "AI mode 32; same mode as World Tour mode 32 (ai.md)."
+name = "ai_mode_32_block_dive"
+desc = "AI mode 32, the timed block of a strike or dive: waits ai_block_delay frames (none: straight to mode 31), then holds R and waits while blocking (0x40), then mode 0. No Mercy's version also tracks the joints a dive hits with."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_32_block_dive()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_32_timed_block (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B16D0
-name = "ai_mode_33"
-desc = "AI mode 33; same mode as World Tour mode 33 (ai.md)."
+name = "ai_mode_33_approach_downed"
+desc = "AI mode 33: walks toward a downed opponent with a fixed d-pad until within reach (its lying body distance + 85 when class 8, else 125), the opponent's state changes, or the CPU stops standing; on the floor in another ring zone it goes to mode 21 first."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_33_approach_downed()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_33 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B18E0
 name = "ai_mode_34_taunt_hold"
-desc = "AI mode 34; same mode as World Tour mode 34 (ai.md)."
+desc = "AI mode 34: pushes the analog stick to 80 (taunt), then stays while the CPU is in the taunt (0x17) and the opponent's state is unchanged; else mode 0. ai_think picks it 30% of the time against a staggered opponent (0x29)."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_34_taunt_hold()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B19AC
-name = "ai_mode_35"
-desc = "AI mode 35; same mode as World Tour mode 35 (ai.md)."
+name = "ai_mode_35_grapple_move"
+desc = "AI mode 35, a running attack at an opponent in the corner: C-down, then at the run's step 2 either breaks off (whole d-pad pressed or R held, on a skill roll beyond 160 when the opponent is not in class 14, the corner) or holds B once the true distance is under the learned corner-attack reach (strike-learn entry 4, f32 at 0x800FAC08 per slot); then stops the run with the d-pad. No Mercy's mode 51 also walks in and picks a corner move (lists 6 / 7); this game always presses B."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_35_grapple_move()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B1BB8
-name = "ai_mode_36"
-desc = "AI mode 36; same mode as World Tour mode 36 (ai.md)."
+name = "ai_mode_36_c_left"
+desc = "AI mode 36: presses C-left to flip a downed opponent over, waits while the CPU is in state 0x30 (the flip), then mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_36_c_left()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_36 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B1C3C
-name = "ai_mode_37_reflex_dazed"
-desc = "AI mode 37; same mode as World Tour mode 37 (ai.md)."
+name = "ai_mode_37_react_dazed"
+desc = "AI mode 37, mashing while dazed or knocked back (own state 45-47): on a roll of skill x ai_reflex_mash_rate presses and holds a button picked by the opponent's class (A or L at a grappler, R at a striker / diver, else B), otherwise keeps holding the last one; ends outside states 45-47."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_37_react_dazed()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B1E04
 name = "ai_mode_38_get_up"
-desc = "AI mode 38; same mode as World Tour mode 38 (ai.md)."
+desc = "AI mode 38: while getting up (state 0x43) holds R through the crouch, then reacts to the opponent's class with L, B, A or another mode. No tag / elimination help check as in No Mercy."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_mode_54_get_up", "likely", "call graph (score 1.11)"]
+proto = "void ai_mode_38_get_up()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B2354
-name = "ai_mode_39_wander"
-desc = "AI mode 39; same mode as World Tour mode 39 (ai.md)."
+name = "ai_mode_39_wait_long"
+desc = "AI mode 39: a long wait of up to 150 frames (block +0x0E); it goes back to mode 0 early when the CPU is no longer standing (situation 1) or the opponent's state has changed since the mode began. Unlike World Tour's mode 39 it does not walk anywhere. No Mercy's mode 55 is the same wait, plus a check that the opponent is not dazed."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_39_wait_long()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_39_wander (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B242C
-name = "ai_mode_40"
-desc = "AI mode 40; same mode as World Tour mode 40 (ai.md)."
+name = "ai_mode_40_dodge_dive"
+desc = "AI mode 40: with the opponent on a turnbuckle, the CPU runs (C-down) directly away from it. It stops the run (whole d-pad) once it is more than 380 from that corner or the opponent is no longer in the turnbuckle situation (17), then returns to mode 0. It is chosen by ai_vs_turnbuckle."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_40_dodge_dive()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_40 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B25B4
-name = "ai_mode_41"
-desc = "AI mode 41; same mode as World Tour mode 41 (ai.md)."
+name = "ai_mode_41_move_from_corner"
+desc = "AI mode 41: the CPU walks toward the corner where the opponent is climbing (d-pad from table 0x800E3CE0). When the opponent is still on the turnbuckle (state 10, step 3/4/7) and the CPU is within 160 of that corner, it switches to mode 1 to grapple the opponent off. If the CPU stops standing or the opponent leaves, it returns to mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_41_move_from_corner()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_41 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B2740
-name = "ai_mode_42"
-desc = "AI mode 42; same mode as World Tour mode 42 (ai.md)."
+name = "ai_mode_42_move_from_corner_run"
+desc = "AI mode 42: the CPU runs (d-pad toward the opponent's corner plus C-down) at a climbing opponent. Once within 160 of the corner, or once the opponent has left the turnbuckle, it presses the whole d-pad (0x0F00) to stop the run. When it is no longer running or rebounding it returns to mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_42_move_from_corner_run()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_42 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B2934
-name = "ai_mode_43_strike_behind"
-desc = "AI mode 43; same mode as World Tour mode 43 (ai.md)."
+name = "ai_mode_43_strike_facing"
+desc = "AI mode 43, meeting a running opponent (class 5) with a strike: standing, when the facings differ by more than 90 degrees and the opponent is inside the learned strike reach (per-slot f32 0x800FAC20 + s16 0x800FAC24 x 10), holds B; ends when not standing or the opponent stops running."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_mode_43_strike_facing()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B2A78
-name = "ai_mode_44"
-desc = "AI mode 44; same mode as World Tour mode 44 (ai.md)."
+name = "ai_mode_44_walk_zone"
+desc = "AI mode 44: walks along its ring zone (direction by zone and slot) for 8-25 frames while standing. Time roll % 18 + 8 instead of No Mercy's + 25."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_mode_60_walk_zone", "likely", "call graph (score 1.26)"]
+proto = "void ai_mode_44_walk_zone()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B2BDC
 name = "ai_mode_45_tag"
-desc = "AI mode 45; same mode as World Tour mode 45 (ai.md)."
+desc = "AI mode 45 (tag matches): the CPU walks toward its partner (slot ^ 1) while the partner is on the apron (flags_lo 0x80). When the partner is in state 1 or 0x81 and within 80, it presses C-up to tag. It stays in the mode while standing and otherwise returns to mode 0."
 status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_45_tag()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B2D9C
-name = "ai_mode_46"
-desc = "New: holds A while running (state 3), ends on state 4 / 99; probably World Tour mode 47 (run, then A: dive to the floor) adapted."
-status = "guess"
+name = "ai_mode_46_go_outside"
+desc = "AI mode 46: with the opponent on the floor, the CPU runs (C-down) and holds A to dive over the ropes (state 99, 0x63 dive outside). After a rebound it presses R or pushes the stick by state. It is chosen by ai_vs_floor for wrestlers with dive traits (attrs +0x3C 0x1800) when they are far enough away (over 280 or 490)."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_46_go_outside()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_46 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B2F40
-name = "ai_mode_47"
-desc = "New: run (C-down toward a corner direction) when flags_lo 0x40 and a chance from +0x28; then climbs to the turnbuckle (state 10) and holds C-down."
-status = "guess"
+name = "ai_mode_47_run_to_corner_and_climb"
+desc = "AI mode 47: the CPU runs to the corner of the opponent's ring quarter (d-pad plus C-down) and climbs the turnbuckle (state 10) holding C-down. From the top, it either dives at a downed or dazed opponent (states 44/45: C-down and stick x 80) or uses C-down+R. It is chosen by ai_try_corner_climb (high-flyer traits) or by the favourite move 213."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_47_run_to_corner_and_climb()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_47 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B31F0
-name = "ai_mode_48"
-desc = "New: like 47 with flags 0xC0 and C-up+C-down: climbing in from the apron or onto the turnbuckle (states 43, 134, 137-138)."
-status = "guess"
+name = "ai_mode_48_walk_to_edge_and_dive"
+desc = "AI mode 48: on a chance from the opponent's escape counter, goes out to the apron (climbing out from the ring) and lines up with an opponent in the ring, then presses A toward it to dive in (state 0x69), or presses the d-pad after a rebound run. No Mercy's mode dives out to the floor instead."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_mode_63_walk_to_edge_and_dive", "likely", "call graph (score 1.28)"]
+proto = "void ai_mode_48_walk_to_edge_and_dive()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B36A8
-name = "ai_mode_49"
-desc = "New mode 49 (not read)."
-status = "guess"
+name = "ai_mode_49_running_strike"
+desc = "AI mode 49 (tag matches): the CPU starts a run (C-down). At run step 2, within 150 of the target, it holds B for a running strike, then presses the whole d-pad to end the run. It returns to mode 0 outside the run and strike states."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_49_running_strike()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_49 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B37F8
-name = "ai_mode_50"
-desc = "New: in the new state 0x5D, waits a per-wrestler delay (header byte 0x18 table at 0x800E377C) then presses A or B 50/50; entered for situation class 20."
-status = "guess"
+name = "ai_mode_50_kick_catch"
+desc = "AI mode 50: the CPU holds a caught kick (state 0x5D, entered for situation 20). It waits a per-style delay (tables 0x800E377C / 0x800E3788 by header byte +0x18 / 3; 15 +- 7 against a SPECIAL opponent; 15 +- 5 on a 10% roll), then presses A or B 50/50. It stays in the mode while in state 0x5D."
+status = "likely"
+name_basis = ["code"]
+src_match = ["ai_pick_grapple_move", "likely", "call graph (score 1.14)"]
+proto = "void ai_mode_50_kick_catch()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_50_ai_pick_grapple_move (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B3A08
-name = "ai_mode_51"
-desc = "New: in the new state 0x5E, holds A or B (50/50); entered for situation class 21."
-status = "guess"
+name = "ai_mode_51_leg_caught"
+desc = "AI mode 51: when the CPU's kick has been caught (state 0x5E, situation 21), it picks A or B 50/50 and holds that button while it stays in state 0x5E. Otherwise it returns to mode 0."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_51_leg_caught()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_51 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B3B24
-name = "ai_mode_52"
-desc = "New: holds Down while the wrestler is below a height (pos y +0x74)."
-status = "guess"
+name = "ai_mode_52_walk_down"
+desc = "AI mode 52: on the floor past the far side (z of 528 or more, set by ai_decide_ring_simple), the CPU holds d-pad Down every frame until its z drops below 330. Then it returns to mode 0, still holding Down on that last frame."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_52_walk_down()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_52 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B3B90
-name = "ai_mode_53"
-desc = "New: steers by comparing x and z separately (floor movement)."
-status = "guess"
+name = "ai_mode_53_walk_to_centre"
+desc = "AI mode 53: on the floor, the CPU walks along its side of the ring with the d-pad (one axis by zone, switching axis past +-330) toward its team's corner. Slot 2 goes the opposite way to the other slots. The mode ends once the CPU reaches its team's quarter (2 for slot 2, 0 otherwise)."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_53_walk_to_centre()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_53 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B3D5C
-name = "ai_mode_54"
-desc = "New (also mode 55): waits for state 48, presses C-right (2) by flags_lo 0x200000, then B."
-status = "guess"
+name = "ai_mode_54_c_left_then_strike"
+desc = "AI modes 54 and 55 (from the favourite moves 175 / 176): depending on the opponent's flags_lo 0x200000 (54: set, 55: clear), the CPU first presses C-left and waits for its own state 0x30. Then, back in state 1, it presses B and waits through state 85. It leaves to mode 0 whenever the state is not the one expected."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_54_c_left_then_strike()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_54 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B3F24
-name = "ai_mode_56"
-desc = "New: circling like mode 27, using the pelvis joint (+0x6C)."
-status = "guess"
+name = "ai_mode_56_run"
+desc = "AI mode 56: against a downed opponent (state 0x2C), walks away to get room, runs (C-down) and presses B once back within reach, the whole d-pad while still running: a running attack at a downed opponent. No mode-history or 20-frame circle as in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_mode_68_run", "likely", "call graph (score 1.09)"]
+proto = "void ai_mode_56_run()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B4264
-name = "ai_mode_57"
-desc = "New (also 58-60): waits for state 48 and hands over to mode 13 (ground hold) by flags_lo 0x200000."
-status = "guess"
+name = "ai_mode_57_c_left_or_ground_hold"
+desc = "AI modes 57-60 (from the favourite moves 196 / 198 / 200 / 202): depending on the opponent's flags_lo 0x200000, the CPU either hands over to mode 13 (the ground hold) at once, or presses C-left. In the C-left case it waits for state 0x30, holds A through states 43/48, and waits out states 58/60. It leaves to mode 0 on any unexpected state."
+status = "likely"
+name_basis = ["code"]
+proto = "void ai_mode_57_c_left_or_ground_hold()"
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_mode_57 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B44B8
-name = "ai_mode_61"
-desc = "New: standing close to the opponent, a skill roll gives the timed block (mode 32); else repositions."
-status = "guess"
-
-[[func]]
-addr = 0x800AD7B0
-name = "ai_situation"
-desc = "Situation class of a wrestler for the AI, as World Tour's (0x800DEEF0) with more classes (values up to 23)."
+name = "ai_mode_61_circle_then_block"
+desc = "AI mode 61: circles a quarter turn round the opponent while standing; within 120 a skill roll switches to the timed block (mode 32). No on-the-apron test as in No Mercy."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+src_match = ["ai_mode_86_circle_then_block", "likely", "call graph (score 1.06)"]
+proto = "void ai_mode_61_circle_then_block()"
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
-[[func]]
-addr = 0x800ADB44
-name = "ai_update_perception"
-desc = "Noisy perceived values into the AI block, as World Tour's 0x800DF548."
-status = "likely"
-
-[[func]]
-addr = 0x800ADAE4
-name = "ai_ring_quarter"
-desc = "Ring quarter of a wrestler (World Tour sub_800DF4A8); stored for self (+0x1C) and opponent (+0x2A)."
-status = "likely"
-
-[[data]]
-addr = 0x800F9B88
-name = "g_ai_state"
-type = "u8[4][96]"
-desc = "Per-slot AI block, 96 bytes (World Tour 84): mode +2, step +4, held/pressed/stick +6/+8/+0xC, skill +0x12, self class +0x14, opponent class +0x22, distance and angle +0x38, corner distances +0x48, opponent state at mode start +0x2E, flags +0x5C."
-status = "likely"

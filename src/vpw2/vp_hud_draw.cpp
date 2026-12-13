@@ -10,25 +10,26 @@ namespace vpw2 {
 // it wrote.
 // No Mercy: dl_sprite (0x800DB420). No difference found (identical machine code but the dl_textured_rect address).
 void dl_sprite(u32 *dl, u32 image, u32 tlut, f32 x, f32 y) {
-    u32 g = *dl;
-    mem_w32(g + 0, 0xFD100000);  // G_SETTIMG RGBA16 width 1: the palette (physical address)
-    mem_w32(g + 4, tlut - 0x80000000u);
-    mem_w32(g + 8, 0xE8000000);  // G_RDPTILESYNC
-    mem_w32(g + 12, 0);
-    mem_w32(g + 16, 0xF5000100);  // G_SETTILE tile 7, TMEM 0x100
-    mem_w32(g + 20, 0x07000000);
-    mem_w32(g + 24, 0xE6000000);  // G_RDPLOADSYNC
-    mem_w32(g + 28, 0);
-    mem_w32(g + 32, 0xF0000000);  // G_LOADTLUT tile 7, 16 colours
-    mem_w32(g + 36, 0x0703C000);
-    mem_w32(g + 40, 0xE7000000);  // G_RDPPIPESYNC
-    mem_w32(g + 44, 0);
-    u32 cur = g + 48;
-    s32 w = mem_u8(image), h = mem_u8(image + 1);
-    dl_textured_rect(&cur, image + 0x80000008u, 2, 0, w + 1, h + 1, 128, 16, 0, 0, w, h + 1, x, y);
-    mem_w32(cur, 0xE7000000);  // G_RDPPIPESYNC
-    mem_w32(cur + 4, 0);
-    *dl = cur + 8;
+    u32 start = *dl;
+    mem_w32(start + 0, 0xFD100000);  // G_SETTIMG RGBA16 width 1: the palette (physical address)
+    mem_w32(start + 4, tlut - 0x80000000u);
+    mem_w32(start + 8, 0xE8000000);  // G_RDPTILESYNC
+    mem_w32(start + 12, 0);
+    mem_w32(start + 16, 0xF5000100);  // G_SETTILE tile 7, TMEM 0x100
+    mem_w32(start + 20, 0x07000000);
+    mem_w32(start + 24, 0xE6000000);  // G_RDPLOADSYNC
+    mem_w32(start + 28, 0);
+    mem_w32(start + 32, 0xF0000000);  // G_LOADTLUT tile 7, 16 colours
+    mem_w32(start + 36, 0x0703C000);
+    mem_w32(start + 40, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(start + 44, 0);
+    u32 cursor = start + 48;
+    s32 last_col = mem_u8(image), last_row = mem_u8(image + 1);
+    dl_textured_rect(&cursor, image + 0x80000008u, 2, 0, last_col + 1, last_row + 1, 128, 16, 0, 0, last_col,
+                     last_row + 1, x, y);
+    mem_w32(cursor, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(cursor + 4, 0);
+    *dl = cursor + 8;
 }
 
 // N64 0x800E8E4C: draws a text item into the list at *dl, nothing when item +0 is -1. The item: s16 +0 palette index
@@ -41,91 +42,93 @@ void dl_sprite(u32 *dl, u32 image, u32 tlut, f32 x, f32 y) {
 void hud_text_dl(u32 *dl, u32 item) {
     if (mem_s16(item) == -1)
         return;
-    u32 g = *dl;
-    u32 img = mem_u32(item + 8);
+    u32 start = *dl;
+    u32 image = mem_u32(item + 8);
     s32 align = mem_s16(item + 2);
-    mem_w32(g + 0, 0xFC5196A3);  // G_SETCOMBINE
-    mem_w32(g + 4, 0x112CFE7F);
-    mem_w32(g + 8, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x0F0A7008
-    mem_w32(g + 12, 0x0F0A7008);
-    mem_w32(g + 16, 0xE3000A01);  // G_SETOTHERMODE_H G_CYC_1CYCLE
-    mem_w32(g + 20, 0);
+    mem_w32(start + 0, 0xFC5196A3);  // G_SETCOMBINE
+    mem_w32(start + 4, 0x112CFE7F);
+    mem_w32(start + 8, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x0F0A7008
+    mem_w32(start + 12, 0x0F0A7008);
+    mem_w32(start + 16, 0xE3000A01);  // G_SETOTHERMODE_H G_CYC_1CYCLE
+    mem_w32(start + 20, 0);
     u32 tlut = mem_u32(0x80151780 + 4 * mem_s16(item));  // the palettes by index (No Mercy's 0x80144800)
-    mem_w32(g + 24, 0xFD100000);  // G_SETTIMG: the palette
-    mem_w32(g + 28, tlut - 0x80000000u);
-    mem_w32(g + 32, 0xE8000000);  // G_RDPTILESYNC
-    mem_w32(g + 36, 0);
-    mem_w32(g + 40, 0xF5000100);  // G_SETTILE tile 7, TMEM 0x100
-    mem_w32(g + 44, 0x07000000);
-    mem_w32(g + 48, 0xE6000000);  // G_RDPLOADSYNC
-    mem_w32(g + 52, 0);
-    mem_w32(g + 56, 0xF0000000);  // G_LOADTLUT tile 7, 16 colours
-    mem_w32(g + 60, 0x0703C000);
-    mem_w32(g + 64, 0xE7000000);  // G_RDPPIPESYNC
-    mem_w32(g + 68, 0);
-    mem_w32(g + 72, 0xFA000000);  // G_SETPRIMCOLOR 0, 0, 0, 255
-    mem_w32(g + 76, 0x000000FF);
-    mem_w32(g + 80, 0xFB000000);  // G_SETENVCOLOR white
-    mem_w32(g + 84, 0xFFFFFFFF);
-    mem_w32(g + 88, 0xE3001201);  // G_SETOTHERMODE_H G_TF_POINT
-    mem_w32(g + 92, 0);
-    mem_w32(g + 96, 0xE3000C00);  // G_SETOTHERMODE_H G_TP_NONE
-    mem_w32(g + 100, 0);
-    u32 cur = g + 104;
+    mem_w32(start + 24, 0xFD100000);  // G_SETTIMG: the palette
+    mem_w32(start + 28, tlut - 0x80000000u);
+    mem_w32(start + 32, 0xE8000000);  // G_RDPTILESYNC
+    mem_w32(start + 36, 0);
+    mem_w32(start + 40, 0xF5000100);  // G_SETTILE tile 7, TMEM 0x100
+    mem_w32(start + 44, 0x07000000);
+    mem_w32(start + 48, 0xE6000000);  // G_RDPLOADSYNC
+    mem_w32(start + 52, 0);
+    mem_w32(start + 56, 0xF0000000);  // G_LOADTLUT tile 7, 16 colours
+    mem_w32(start + 60, 0x0703C000);
+    mem_w32(start + 64, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(start + 68, 0);
+    mem_w32(start + 72, 0xFA000000);  // G_SETPRIMCOLOR 0, 0, 0, 255
+    mem_w32(start + 76, 0x000000FF);
+    mem_w32(start + 80, 0xFB000000);  // G_SETENVCOLOR white
+    mem_w32(start + 84, 0xFFFFFFFF);
+    mem_w32(start + 88, 0xE3001201);  // G_SETOTHERMODE_H G_TF_POINT
+    mem_w32(start + 92, 0);
+    mem_w32(start + 96, 0xE3000C00);  // G_SETOTHERMODE_H G_TP_NONE
+    mem_w32(start + 100, 0);
+    u32 cursor = start + 104;
     f32 half = (f32)((f64)align * 0.5);  // double constant 0x80154800
-    f32 x = (f32)mem_s16(item + 4) - (f32)mem_s16(img + 16) * half;
+    f32 x = (f32)mem_s16(item + 4) - (f32)mem_s16(image + 16) * half;
     f32 y = (f32)mem_s16(item + 6);
-    dl_textured_rect(&cur, mem_u32(img + 4) - 0x80000000u, 2, 0, mem_s16(img + 12), mem_s16(img + 14), 64, 32, 0, 0,
-                     mem_s16(img + 16), mem_s16(img + 14), x, y);
-    mem_w32(cur, 0xE7000000);  // G_RDPPIPESYNC
-    mem_w32(cur + 4, 0);
-    mem_w32(cur + 8, 0xE3000C00);  // G_SETOTHERMODE_H G_TP_PERSP
-    mem_w32(cur + 12, 0x00080000);
-    mem_w32(cur + 16, 0xE3001201);  // G_SETOTHERMODE_H G_TF_BILERP
-    mem_w32(cur + 20, 0x00002000);
-    *dl = cur + 24;
+    dl_textured_rect(&cursor, mem_u32(image + 4) - 0x80000000u, 2, 0, mem_s16(image + 12), mem_s16(image + 14), 64, 32,
+                     0, 0, mem_s16(image + 16), mem_s16(image + 14), x, y);
+    mem_w32(cursor, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(cursor + 4, 0);
+    mem_w32(cursor + 8, 0xE3000C00);  // G_SETOTHERMODE_H G_TP_PERSP
+    mem_w32(cursor + 12, 0x00080000);
+    mem_w32(cursor + 16, 0xE3001201);  // G_SETOTHERMODE_H G_TF_BILERP
+    mem_w32(cursor + 20, 0x00002000);
+    *dl = cursor + 24;
 }
 
 // N64 0x800E931C: finds the palette entry (sprite +36) with the highest 5-bit channel (first found on ties; channel
 // shifts from the s8 table 0x80152018) and writes its colour as RGB888 to out +32..34, each non-zero byte raised by 7;
 // all 255 when every channel of every entry is 0. Not a height.
-// No Mercy: hud_font_height (0x800DC5A8). No difference found (identical machine code but the shift table, No Mercy's
-// 0x80144C1C).
-void hud_font_height(u32 sprite, u32 out) {
+// No Mercy: hud_palette_brightest_rgb (0x800DC5A8). No difference found (identical machine code but the shift
+// table, No Mercy's 0x80144C1C).
+void hud_palette_brightest_rgb(u32 sprite, u32 out) {
     s32 best = 0;
     s32 entry = -1;
-    u32 p = mem_u32(sprite + 36);  // the sprite's palette
-    for (u32 i = 0; i < 16; i++, p += 2) {
-        u32 v = mem_u16(p);
-        for (u32 c = 0; c < 3; c++) {
-            s32 val = (s32)(v >> mem_s8(0x80152018 + c)) & 0x1F;
-            if (best < val) {
-                best = val;
+    u32 color_ptr = mem_u32(sprite + 36);  // the sprite's palette
+    for (u32 i = 0; i < 16; i++, color_ptr += 2) {
+        u32 color = mem_u16(color_ptr);
+        for (u32 channel = 0; channel < 3; channel++) {
+            s32 level = (s32)(color >> mem_s8(A_RGB_SHIFTS + channel)) & 0x1F;
+            if (best < level) {
+                best = level;
                 entry = (s32)i;
             }
         }
     }
     if ((s8)entry < 0) {
-        for (u32 c = 0; c < 3; c++)
-            mem_w8(out + 32 + c, 255);
+        for (u32 channel = 0; channel < 3; channel++)
+            mem_w8(out + 32 + channel, 255);
         return;
     }
-    u32 v = mem_u16(mem_u32(sprite + 36) + 2 * (u32)(s8)entry);
-    mem_w8(out + 32 + 0, (u8)((v >> 8) & 0xF8));
-    mem_w8(out + 32 + 1, (u8)((v >> 3) & 0xF8));
-    mem_w8(out + 32 + 2, (u8)((v << 2) & 0xF8));
-    for (u32 c = 0; c < 3; c++) {
-        u8 b = mem_u8(out + 32 + c);
-        if (b)
-            mem_w8(out + 32 + c, (u8)(b + 7));
+    u32 color = mem_u16(mem_u32(sprite + 36) + 2 * (u32)(s8)entry);
+    mem_w8(out + 32 + 0, (u8)((color >> 8) & 0xF8));
+    mem_w8(out + 32 + 1, (u8)((color >> 3) & 0xF8));
+    mem_w8(out + 32 + 2, (u8)((color << 2) & 0xF8));
+    for (u32 channel = 0; channel < 3; channel++) {
+        u8 component = mem_u8(out + 32 + channel);
+        if (component)
+            mem_w8(out + 32 + channel, (u8)(component + 7));
     }
 }
 
-// N64 0x800E90F0: allocates a HUD sprite: sprite_init, bytes +0 / +1 / +2 = 1 / 2 / 4, dl_alloc (4 vertices, 24, 24
-// commands), then writes its fixed list at +28: [mode 2: G_TT_IA16 / other non-zero: G_TF_POINT], flat shading,
-// G_VTX 4 vertices from +20, G_TRI2 (0,1,2) (2,1,3), G_RDPPIPESYNC, smooth shading, [mode 2: G_TT_RGBA16 / other
-// non-zero: G_TF_BILERP], G_ENDDL. Then sets the size to 1 x 1 and writes the per-frame list at +24: render mode
-// 0x0F0A4000, G_CC_SHADE, G_CYC_1CYCLE, a branch to the fixed list (or G_ENDDL when there is none).
+// N64 0x800E90F0: allocates a HUD sprite.
+// - sprite_init, bytes +0 / +1 / +2 = 1 / 2 / 4, dl_alloc (4 vertices, 24, 24 commands).
+// - Writes its fixed list at +28: [mode 2: G_TT_IA16 / other non-zero: G_TF_POINT], flat shading, G_VTX 4 vertices
+//   from +20, G_TRI2 (0,1,2) (2,1,3), G_RDPPIPESYNC, smooth shading, [mode 2: G_TT_RGBA16 / other non-zero:
+//   G_TF_BILERP], G_ENDDL.
+// - Sets the size to 1 x 1 and writes the per-frame list at +24: render mode 0x0F0A4000, G_CC_SHADE, G_CYC_1CYCLE,
+//   a branch to the fixed list (or G_ENDDL when there is none).
 // No Mercy: hud_sprite_alloc (0x800DC260). The tail is No Mercy's hud_rect_dl written inline (same commands).
 void hud_sprite_alloc(u32 sprite, u16 mode) {
     sprite_init(sprite);
@@ -133,97 +136,101 @@ void hud_sprite_alloc(u32 sprite, u16 mode) {
     mem_w8(sprite + 2, 4);
     mem_w8(sprite + 1, 2);
     dl_alloc(sprite, mem_s8(sprite + 2), 24, 24);
-    u32 p = mem_u32(sprite + 28);  // the fixed list
+    u32 cursor = mem_u32(sprite + 28);  // the fixed list
     if (mode != 0) {
         if (mode == 2) {
-            mem_w32(p, 0xE3001001);  // G_SETOTHERMODE_H G_TT_IA16
-            mem_w32(p + 4, 0x0000C000);
+            mem_w32(cursor, 0xE3001001);  // G_SETOTHERMODE_H G_TT_IA16
+            mem_w32(cursor + 4, 0x0000C000);
         } else {
-            mem_w32(p, 0xE3001201);  // G_SETOTHERMODE_H G_TF_POINT
-            mem_w32(p + 4, 0);
+            mem_w32(cursor, 0xE3001201);  // G_SETOTHERMODE_H G_TF_POINT
+            mem_w32(cursor + 4, 0);
         }
-        p += 8;
+        cursor += 8;
     }
-    mem_w32(p, 0xD9DFFFFF);  // G_GEOMETRYMODE clear G_SHADING_SMOOTH
-    mem_w32(p + 4, 0);
-    p += 8;
-    u32 vtx = p;
+    mem_w32(cursor, 0xD9DFFFFF);  // G_GEOMETRYMODE clear G_SHADING_SMOOTH
+    mem_w32(cursor + 4, 0);
+    cursor += 8;
+    u32 vtx = cursor;
     mem_w32(vtx, 0x01004008);  // G_VTX 4 vertices to slot 0
-    p += 8;
+    cursor += 8;
     mem_w32(vtx + 4, virt_to_phys(mem_u32(sprite + 20)));
-    mem_w32(p, 0x06000204);  // G_TRI2 (0,1,2) (2,1,3)
-    mem_w32(p + 4, 0x00040206);
-    mem_w32(p + 8, 0xE7000000);  // G_RDPPIPESYNC
-    mem_w32(p + 12, 0);
-    mem_w32(p + 16, 0xD9FFFFFF);  // G_GEOMETRYMODE set G_SHADING_SMOOTH
-    mem_w32(p + 20, 0x00200000);
-    p += 24;
+    mem_w32(cursor, 0x06000204);  // G_TRI2 (0,1,2) (2,1,3)
+    mem_w32(cursor + 4, 0x00040206);
+    mem_w32(cursor + 8, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(cursor + 12, 0);
+    mem_w32(cursor + 16, 0xD9FFFFFF);  // G_GEOMETRYMODE set G_SHADING_SMOOTH
+    mem_w32(cursor + 20, 0x00200000);
+    cursor += 24;
     if (mode != 0) {
         if (mode == 2) {
-            mem_w32(p, 0xE3001001);  // G_SETOTHERMODE_H G_TT_RGBA16
-            mem_w32(p + 4, 0x00008000);
+            mem_w32(cursor, 0xE3001001);  // G_SETOTHERMODE_H G_TT_RGBA16
+            mem_w32(cursor + 4, 0x00008000);
         } else {
-            mem_w32(p, 0xE3001201);  // G_SETOTHERMODE_H G_TF_BILERP
-            mem_w32(p + 4, 0x00002000);
+            mem_w32(cursor, 0xE3001201);  // G_SETOTHERMODE_H G_TF_BILERP
+            mem_w32(cursor + 4, 0x00002000);
         }
-        p += 8;
+        cursor += 8;
     }
-    mem_w32(p, 0xDF000000);  // G_ENDDL
-    mem_w32(p + 4, 0);
+    mem_w32(cursor, 0xDF000000);  // G_ENDDL
+    mem_w32(cursor + 4, 0);
     // No Mercy's hud_rect_dl: the per-frame list (the +24 pointer is not advanced).
-    u32 q = mem_u32(sprite + 24);
+    u32 frame_list = mem_u32(sprite + 24);
     mem_w16(sprite + 8, 1);
     mem_w16(sprite + 10, 1);
-    mem_w32(q, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x0F0A4000
-    mem_w32(q + 4, 0x0F0A4000);
-    mem_w32(q + 8, 0xFCFFFFFF);  // G_SETCOMBINE G_CC_SHADE
-    mem_w32(q + 12, 0xFFFE793C);
-    mem_w32(q + 16, 0xE3000A01);  // G_SETOTHERMODE_H G_CYC_1CYCLE
-    mem_w32(q + 20, 0);
+    mem_w32(frame_list, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x0F0A4000
+    mem_w32(frame_list + 4, 0x0F0A4000);
+    mem_w32(frame_list + 8, 0xFCFFFFFF);  // G_SETCOMBINE G_CC_SHADE
+    mem_w32(frame_list + 12, 0xFFFE793C);
+    mem_w32(frame_list + 16, 0xE3000A01);  // G_SETOTHERMODE_H G_CYC_1CYCLE
+    mem_w32(frame_list + 20, 0);
     if (mem_u32(sprite + 28)) {
-        mem_w32(q + 24, 0xDE010000);  // G_DL branch to the fixed list
-        mem_w32(q + 28, mem_u32(sprite + 28) - 0x80000000u);
+        mem_w32(frame_list + 24, 0xDE010000);  // G_DL branch to the fixed list
+        mem_w32(frame_list + 28, mem_u32(sprite + 28) - 0x80000000u);
     } else {
-        mem_w32(q + 24, 0xDF000000);  // G_ENDDL
-        mem_w32(q + 28, 0);
+        mem_w32(frame_list + 24, 0xDF000000);  // G_ENDDL
+        mem_w32(frame_list + 28, 0);
     }
 }
 
-// N64 0x800E9418: loads texture (u16 rec +4 + 1, rec +4) into the sprite, picks the colour channel (0 red, 1 green,
-// 2 blue: shifts from the s8 table 0x80152018) holding the highest 5-bit value in its 16-entry palette (+36, skipping
-// 0xFFFF entries, ties keep the first), stores the palette's brightest colour in rec +32..34 (hud_font_height), tints
-// the palette by that channel and writes the textured header over the start of the sprite's per-frame list (+24).
-// No Mercy: hud_quad_reset (0x800DC75C). Calls texture_load where No Mercy calls texture_load_bind (texture_load +
-// material_dl_build); No Mercy's hud_font_width and tex_header are written inline here (same behaviour).
-void hud_quad_reset(u32 sprite, u32 rec) {
-    u16 t = mem_u16(rec + 4);
-    texture_load(sprite, (s16)(t + 1), (s16)t);
-    // No Mercy's hud_font_width, inline.
+// N64 0x800E9418: sets a message quad's texture:
+// - Loads texture (u16 rec +4 + 1, rec +4) into the sprite.
+// - Picks the colour channel (0 red, 1 green, 2 blue: shifts from the s8 table 0x80152018) holding the highest 5-bit
+//   value in its 16-entry palette (+36, skipping 0xFFFF entries, ties keep the first).
+// - Stores the palette's brightest colour in rec +32..34 (hud_palette_brightest_rgb).
+// - Tints the palette by that channel and writes the textured header over the start of the sprite's per-frame
+//   list (+24).
+// No Mercy: hud_msg_quad_set_texture (0x800DC75C).
+// - Calls texture_load where No Mercy calls texture_load_bind (texture_load + material_dl_build).
+// - No Mercy's hud_palette_strongest_channel and tex_header are written inline here (same behaviour).
+void hud_msg_quad_set_texture(u32 sprite, u32 rec) {
+    u16 file = mem_u16(rec + 4);
+    texture_load(sprite, (s16)(file + 1), (s16)file);
+    // No Mercy's hud_palette_strongest_channel, inline.
     s32 best = 0;
     u32 channel = 0;
-    u32 p = mem_u32(sprite + 36);  // the 16-entry 5551 palette
-    for (u32 i = 0; i < 16; i++, p += 2) {
-        u32 v = mem_u16(p);
-        if (v == 0xFFFF)
+    u32 color_ptr = mem_u32(sprite + 36);  // the 16-entry 5551 palette
+    for (u32 i = 0; i < 16; i++, color_ptr += 2) {
+        u32 color = mem_u16(color_ptr);
+        if (color == 0xFFFF)
             continue;
-        for (u32 c = 0; c < 3; c++) {
-            s32 val = (s32)(v >> mem_s8(0x80152018 + c)) & 0x1F;  // shifts 11 / 6 / 1 (No Mercy's 0x80144C1C)
-            if (best < val) {
-                best = val;
-                channel = c;
+        for (u32 j = 0; j < 3; j++) {
+            s32 level = (s32)(color >> mem_s8(A_RGB_SHIFTS + j)) & 0x1F;  // shifts 11 / 6 / 1 (No Mercy's 0x80144C1C)
+            if (best < level) {
+                best = level;
+                channel = j;
             }
         }
     }
-    hud_font_height(sprite, rec);
+    hud_palette_brightest_rgb(sprite, rec);
     hud_tint_text(mem_u32(sprite + 36), (u8)channel);
     // No Mercy's tex_header, inline.
-    u32 q = mem_u32(sprite + 24);
-    mem_w32(q, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x00504240
-    mem_w32(q + 4, 0x00504240);
-    mem_w32(q + 8, 0xFC121824);  // G_SETCOMBINE (texture x shade)
-    mem_w32(q + 12, 0xFF33FFFF);
-    mem_w32(q + 16, 0xE3000A01);  // G_SETOTHERMODE_H G_CYC_1CYCLE
-    mem_w32(q + 20, 0);
+    u32 frame_list = mem_u32(sprite + 24);
+    mem_w32(frame_list, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x00504240
+    mem_w32(frame_list + 4, 0x00504240);
+    mem_w32(frame_list + 8, 0xFC121824);  // G_SETCOMBINE (texture x shade)
+    mem_w32(frame_list + 12, 0xFF33FFFF);
+    mem_w32(frame_list + 16, 0xE3000A01);  // G_SETOTHERMODE_H G_CYC_1CYCLE
+    mem_w32(frame_list + 20, 0);
 }
 
 }  // namespace vpw2

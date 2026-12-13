@@ -7,11 +7,11 @@
 
 namespace nm {
 
-s32 pause_menu_draw(u32 *dl, s16 opening);
+s32 pause_menu_backdrop(u32 *dl, s16 opening);
 void pause_menu_item(u32 *dl, s16 image, s16 palette);
-void pause_menu_item_b(u32 *dl, s16 at);
-s32 pause_menu_panel(u32 *dl, s16 draw);
-void pause_menu();
+void pause_menu_cursor(u32 *dl, s16 at);
+s32 pause_menu_sprites(u32 *dl, s16 draw);
+void pause_menu_init();
 void pause_menu_free();
 s16 pause_menu_update(s32 player);
 

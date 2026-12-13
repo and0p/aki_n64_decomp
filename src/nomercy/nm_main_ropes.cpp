@@ -42,7 +42,6 @@ enum : u32 {
     A_ROPES = 0x80084410,         // 4 groups x 3 bounce records of 40 bytes (see above)
     A_ROPE_HOLDERS = 0x800845F0,  // s16 (slot, limb) per [side][rope], 12 bytes a side: who holds it (rope_attach)
     A_BARRIER = 0x80084620,       // u32[4]: 5 when the side's far end projects left of its near end, else 0
-    A_MODELS = 0x800A1130,        // the wrestlers' 2852-byte model blocks
 };
 enum { NODE_SIZE = 220, GROUP_SIZE = 120, REC_SIZE = 40 };
 
@@ -184,9 +183,9 @@ void ropes_follow_limbs() {
             }
             f32 along, out;
             switch (side) {
-            case 1: along = z; out = x; break;
-            case 2: along = x; out = -z; break;
-            case 3: along = z; out = -x; break;
+            case ring_side::Right: along = z; out = x; break;
+            case ring_side::Near: along = x; out = -z; break;
+            case ring_side::Left: along = z; out = -x; break;
             default: along = x; out = z; break;  // side 0
             }
             rope_pull_to((s16)side, (s16)rope, 0, 6, along, out, y);
@@ -436,7 +435,7 @@ s32 ropes_visible() {
 
 // N64 0x800231A4: for each barrier side 0-3, 0x80084620[i] = 5 when its end A (0x800528BC + 12 i) projects left of
 // its end B (0x8005288C + 12 i) through the current view (view_x_less, low 16 bits tested), else 0. The sides are
-// the square of corners (+-280, 0, +-280); shadow_node_place reads the result through barrier_side_get.
+// the square of corners (+-280, 0, +-280); node_draw_mode_pick reads the result through barrier_side_get.
 void barrier_update() {
     for (u32 i = 0; i < 4; i++) {
         s32 v = view_x_less(A_BARRIER_A + 12 * i, A_BARRIER_B + 12 * i);

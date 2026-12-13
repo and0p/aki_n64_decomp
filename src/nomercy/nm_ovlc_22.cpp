@@ -20,7 +20,6 @@ namespace {
 
 enum : u32 {
     // main segment
-    A_TALLIES = 0x800A3DC0,       // 28 bytes a slot (results tallies, nm_frame.cpp): u8 +0, u8 +1 (both set: the slot's
                                   // stats show "0/0", 0x80138D10), s32 +0x18 the entrant the slot holds
     A_A3EE0 = 0x800A3EE0,         // 52-byte records, u16 +0 a count (read by kind 0x79's empty loop only)
     A_ROSTER_BANK = 0x800A9358,   // u8[101]: each entrant's bank / attire (string_get's second argument)
@@ -273,7 +272,7 @@ void results_stat_cell_draw(u32 *dl, s32 value, s32 row, u32 verts) {
 void results_slot_column_draw(u32 *dl, u32 item) {
     const u32 verts = mem_u32(mem_u32(item + IT_MODEL) + 4);           // s2 (reloaded through +104 in places)
     const s32 slot = mem_u16(item + IT_KIND) & 3;                      // s4
-    const s32 entrant = mem_s32(A_TALLIES + 0x18 + 28u * (u32)slot);   // s5
+    const s32 entrant = mem_s32(A_FALL_TALLIES + 0x18 + 28u * (u32)slot);   // s5
     const u32 g0 = *dl;
     mem_w32(g0 + 0, 0xFC5196A3);  // G_SETCOMBINE
     mem_w32(g0 + 4, 0x112CFE7F);
@@ -346,7 +345,7 @@ void results_slot_column_draw(u32 *dl, u32 item) {
     cmd = g;
     g += 8;
     ovlc_8011BD60(cmd, 0, mem_u8(item + IT_ALPHA));
-    const u32 tally = A_TALLIES + 28u * (u32)slot;
+    const u32 tally = A_FALL_TALLIES + 28u * (u32)slot;
     u32 status;
     if (mem_u8(tally + 0) == 0)
         status = 0xF603;

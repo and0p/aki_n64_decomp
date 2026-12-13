@@ -1,6 +1,7 @@
 // Maths helpers: angles (4096 to a turn), vectors, and the main segment's float routines.
 // Float order is the original's, including the steps it does in double precision.
 #include "nm_math.h"
+#include "nm_globals.h"
 
 namespace nm {
 
@@ -28,11 +29,11 @@ f32 sinf_n64(f32 x) {
         dx = dx - dn * 3.178650954705639e-08;
         f64 xsq = dx * dx;
         f64 poly = ((2.605780637968037e-06 * xsq + -0.0001980960290193795) * xsq + 0.008333066246082155) * xsq;
-        f64 r = dx + dx * xsq * (poly + -0.16666659550427756);
-        return (n & 1) ? -(f32)r : (f32)r;
+        f64 result = dx + dx * xsq * (poly + -0.16666659550427756);
+        return (n & 1) ? -(f32)result : (f32)result;
     }
     if (x != x)
-        return mem_f32(0x80056470);  // NaN
+        return mem_f32(A_LIBM_QNAN_F);  // NaN
     return 0.0f;
 }
 
@@ -51,11 +52,11 @@ f32 cosf_n64(f32 x) {
         dx = dx - dn * 3.178650954705639e-08;
         f64 xsq = dx * dx;
         f64 poly = ((2.605780637968037e-06 * xsq + -0.0001980960290193795) * xsq + 0.008333066246082155) * xsq;
-        f64 r = dx + dx * xsq * (poly + -0.16666659550427756);
-        return (n & 1) ? -(f32)r : (f32)r;
+        f64 result = dx + dx * xsq * (poly + -0.16666659550427756);
+        return (n & 1) ? -(f32)result : (f32)result;
     }
     if (x != x)
-        return mem_f32(0x80056470);
+        return mem_f32(A_LIBM_QNAN_F);
     return 0.0f;
 }
 
@@ -78,37 +79,37 @@ f32 atanf_n64(f32 x) {
         n = (f32)((f64)n - 1.0);
         frac = num / den;
     }
-    f32 r = x / (frac + 1.0f);
+    f32 result = x / (frac + 1.0f);
     if (flip > 0)
-        return (f32)(1.5707963267948966 - (f64)r);
+        return (f32)(1.5707963267948966 - (f64)result);
     if (flip < 0)
-        return (f32)(-1.5707963267948966 - (f64)r);
-    return r;
+        return (f32)(-1.5707963267948966 - (f64)result);
+    return result;
 }
 
 // N64 0x800055D8: atan2f(x, z) as the game uses it: the angle of (x, z) measured from +z.
-f32 atan2f_n64(f32 a, f32 b) {
-    if ((f64)a == 0.0)
-        return 0.0 <= (f64)b ? 0.0f : 3.14159274f;  // 0x40490FDB
-    if (0.0 <= (f64)a)
-        return (f32)(1.5707963267948966 - (f64)atanf_n64(b / a));
-    return (f32)-((f64)atanf_n64(b / a) + 1.5707963267948966);
+f32 atan2f_n64(f32 x, f32 z) {
+    if ((f64)x == 0.0)
+        return 0.0 <= (f64)z ? 0.0f : 3.14159274f;  // 0x40490FDB
+    if (0.0 <= (f64)x)
+        return (f32)(1.5707963267948966 - (f64)atanf_n64(z / x));
+    return (f32)-((f64)atanf_n64(z / x) + 1.5707963267948966);
 }
 
 // ---- angles ----
 
 // N64 0x8012E0DC
-s32 abs_i(s32 v) { return v < 0 ? -v : v; }
+s32 abs_i(s32 value) { return value < 0 ? -value : value; }
 
 // N64 0x8012E0F0
-f32 absf(f32 v) { return 0.0 <= (f64)v ? v : -v; }
+f32 absf(f32 value) { return 0.0 <= (f64)value ? value : -value; }
 
 // N64 0x8012E11C: wraps to -2048..2047.
-s32 angle_wrap(s32 a) {
-    a &= 0xFFF;
-    if (a & 0x800)
-        a |= -4096;
-    return a;
+s32 angle_wrap(s32 angle) {
+    angle &= 0xFFF;
+    if (angle & 0x800)
+        angle |= -4096;
+    return angle;
 }
 
 // N64 0x8012E13C
@@ -116,28 +117,28 @@ s32 angle_add(s32 a, s32 b) { return angle_wrap(a + b); }
 
 // N64 0x8012E294: a - b, the short way round (not wrapped past one turn).
 s32 angle_diff(s32 a, s32 b) {
-    s32 d = a - b;
-    if (abs_i(d) < 2049)
-        return d;
-    return d >= 0 ? d - 4096 : d + 4096;
+    s32 diff = a - b;
+    if (abs_i(diff) < 2049)
+        return diff;
+    return diff >= 0 ? diff - 4096 : diff + 4096;
 }
 
 // N64 0x8012E208: turns *angle toward target by at most step; 1 once there.
 s32 angle_approach(s32 *angle, s32 target, s32 step) {
-    s32 d = angle_diff(target, *angle);
-    if (abs_i(d) < step) {
+    s32 diff = angle_diff(target, *angle);
+    if (abs_i(diff) < step) {
         *angle = target;
         return 1;
     }
-    *angle = angle_add(*angle, d >= 0 ? step : -step);
+    *angle = angle_add(*angle, diff >= 0 ? step : -step);
     return 0;
 }
 
 // N64 0x8012E158
-f32 angle_to_float(s32 a) { return (f32)((f64)a * 0.0015339807878856412); }
+f32 angle_to_float(s32 angle) { return (f32)((f64)angle * 0.0015339807878856412); }
 
 // N64 0x8012E178
-s32 float_to_angle(f32 r) { return (s32)((f64)r * 651.8986469044033); }
+s32 float_to_angle(f32 radians) { return (s32)((f64)radians * 651.8986469044033); }
 
 // ---- vectors ----
 
@@ -160,26 +161,26 @@ Vec3 *vec_add(const Vec3 *a, const Vec3 *b, Vec3 *out) {
 }
 
 // N64 0x8012EE4C
-Vec3 *vec_scale(const Vec3 *a, f32 s, Vec3 *out) {
-    out->x = a->x * s;
-    out->y = a->y * s;
-    out->z = a->z * s;
+Vec3 *vec_scale(const Vec3 *a, f32 scale, Vec3 *out) {
+    out->x = a->x * scale;
+    out->y = a->y * scale;
+    out->z = a->z * scale;
     return out;
 }
 
 // N64 0x8012ECD4
-f32 vec_len(const Vec3 *v) { return sqrtf_n64(v->x * v->x + v->y * v->y + v->z * v->z); }
+f32 vec_len(const Vec3 *vec) { return sqrtf_n64(vec->x * vec->x + vec->y * vec->y + vec->z * vec->z); }
 
 // N64 0x8012ED0C
 f32 vec2_len(f32 x, f32 z) { return sqrtf_n64(x * x + z * z); }
 
 // N64 0x8012EDCC
-void vec_normalize(Vec3 *v) {
-    f32 len = vec_len(v);
-    f32 x = v->x / len, y = v->y / len, z = v->z / len;
-    v->x = x;
-    v->y = y;
-    v->z = z;
+void vec_normalize(Vec3 *vec) {
+    f32 len = vec_len(vec);
+    f32 x = vec->x / len, y = vec->y / len, z = vec->z / len;
+    vec->x = x;
+    vec->y = y;
+    vec->z = z;
 }
 
 // N64 0x8012EEE4
@@ -195,16 +196,16 @@ void vec_cross(const Vec3 *a, const Vec3 *b, Vec3 *out) {
 // N64 0x8012EAC4: the xz vector of length len pointing along angle.
 void vec_from_angle(s32 angle, f32 len, Vec3 *out) {
     out->x = len * sinf_n64(angle_to_float(angle));
-    f32 c = cosf_n64(angle_to_float(angle));
+    f32 cosine = cosf_n64(angle_to_float(angle));
     out->y = 0.0f;
-    out->z = len * c;
+    out->z = len * cosine;
 }
 
 // N64 0x8012EC5C
-void vec_from_s16(const s16 *p, Vec3 *out) {
-    out->x = (f32)p[0];
-    out->y = (f32)p[1];
-    out->z = (f32)p[2];
+void vec_from_s16(const s16 *coords, Vec3 *out) {
+    out->x = (f32)coords[0];
+    out->y = (f32)coords[1];
+    out->z = (f32)coords[2];
 }
 
 // N64 0x8012EC5C, for a point in the N64 image (collision data).
@@ -216,42 +217,42 @@ void vec_from_s16_mem(u32 addr, Vec3 *out) {
 
 // N64 0x8012EA74: distance from a to b in the xz plane.
 f32 dist_to(const Vec3 *a, const Vec3 *b) {
-    Vec3 d;
-    vec_sub(a, b, &d);
-    return vec2_len(d.x, d.z);
+    Vec3 delta;
+    vec_sub(a, b, &delta);
+    return vec2_len(delta.x, delta.z);
 }
 
 // N64 0x8012EA9C: the angle from a toward b.
 s32 angle_to(const Vec3 *a, const Vec3 *b) {
-    Vec3 d;
-    vec_sub(a, b, &d);
-    return vec_xz_angle(d.x, d.z);
+    Vec3 delta;
+    vec_sub(a, b, &delta);
+    return vec_xz_angle(delta.x, delta.z);
 }
 
 // N64 0x8012EC28: which quarter of the ring a point is in (0-3, by its angle round the centre).
-s32 ring_zone_of(const Vec3 *p) {
-    s32 a = vec_xz_angle(p->x, p->z) + 4608;
-    if (a < 0)
-        a += 1023;
-    return a >> 10 & 3;
+s32 ring_zone_of(const Vec3 *point) {
+    s32 angle = vec_xz_angle(point->x, point->z) + 4608;
+    if (angle < 0)
+        angle += 1023;
+    return angle >> 10 & 3;
 }
 
 // N64 0x8012E374: out (x, z) = base + offset (x, z) turned by angle; base may be null (origin).
 // out->y is left alone.
 void point_at_offset(const Vec3 *base, const Vec3 *offset, s32 angle, Vec3 *out) {
-    f32 bx, bz;
+    f32 base_x, base_z;
     if (base == nullptr) {
-        bx = 0.0f;
-        bz = 0.0f;
+        base_x = 0.0f;
+        base_z = 0.0f;
     } else {
-        bx = base->x;
-        bz = base->z;
+        base_x = base->x;
+        base_z = base->z;
     }
-    f32 c = cosf_n64(angle_to_float(angle));
-    f32 s = sinf_n64(angle_to_float(angle));
-    f32 ox = offset->x, oz = offset->z;
-    out->x = bx + (ox * c + oz * s);
-    out->z = bz + (oz * c - ox * s);
+    f32 cosine = cosf_n64(angle_to_float(angle));
+    f32 sine = sinf_n64(angle_to_float(angle));
+    f32 offset_x = offset->x, offset_z = offset->z;
+    out->x = base_x + (offset_x * cosine + offset_z * sine);
+    out->z = base_z + (offset_z * cosine - offset_x * sine);
 }
 
 }  // namespace nm

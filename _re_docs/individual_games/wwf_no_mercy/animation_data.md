@@ -40,7 +40,7 @@ Undertaker and Triple H match, codes, move numbers and records).
   have 0x1E00 gets the next pin slot from 292 on (code + 1), its index stored in the byte table
   0x800A5720 (`state_44_pin_attacker` reads it). All 548 slots and the pin table match RAM for the four
   loaded wrestlers.
-- The code goes to `g_move_anims[slot][move]`; **file 497** maps it to `g_move_anims2` (the move's index
+- The code goes to `g_move_anims[slot][move]`; **file 497** maps it to `g_move_record_ids` (the move's index
   in the shared move table) and **file 495** holds that table: **2,136 move records of 36 bytes**
   (`struct MoveRecord`), copied into `g_movesets`.
 - The animation: **file 496** = `anim_style`'s table (0x8015A700): animation file = file496[code] +
@@ -70,7 +70,7 @@ the viewer labels each animation with the move slots and wrestlers that use it (
 | 10 | +0x11 | **contact window end**: `state_move_step` keeps flags8a 0x2000 (in a move) up to this frame (the ground hold, 0xCE too); 255 in most records |
 | 11, 12 | +0x12, +0x13 | **the flight**: at frame byte 11 `aerial_step` aims the dive (`dive_aim`), and from byte 11 to byte 12 the wrestler is airborne (flags8a 0x40); 255 in byte 12 → last frame |
 | 17 | +0x14 | only normalised by `wrestler_set_anim` (0 → 1), not read elsewhere |
-| 16 | +0x15 | **the crossing frame of an apron move**: in 0x55 / 0x56 with flags78 0x600, until this frame the pair counts as still in the ring and `pair_follow` pulls the defender at 4.0, afterwards at 6.0 (`finisher_effects` reads it too) |
+| 16 | +0x15 | **the crossing frame of an apron move**: in 0x55 / 0x56 with flags78 0x600, until this frame the pair counts as still in the ring and `pair_follow` pulls the defender at 4.0, afterwards at 6.0 (`move_table_break` reads it too) |
 | 2 | +0x16 | always 0 |
 | 0 high 4 bits | +0x17 | the place class while it plays; from frame **byte 13** on it is **byte 14** instead (`anim_slot_event`) |
 | 13, 14, 15 | +0x18-+0x1A | that switch frame, the later place class, and byte 15 only normalised (0 → last frame) |

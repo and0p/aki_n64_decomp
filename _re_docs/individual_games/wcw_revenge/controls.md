@@ -39,4 +39,4 @@ The hidden wrestlers are in the select table at `0x8003A1EC` (record pointers in
 Hennig after the nWo White list, Kidman after Raven's Flock, Piper before DDP, Meng after
 Glacier, Kanyon after Van Hammer, Barbarian and Wrath after Larry Zbysko; then alternate entries
 63–79 for the second costumes, managers Onoo and Jimmy Hart). The "stay down" trick is
-probably the analog-stick taunt input read while down; worth finding in `state_2C_down`.
+probably the analog-stick taunt input read while down; worth finding in `state_2C_lying_down`.

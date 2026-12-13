@@ -13,7 +13,7 @@ s32 file_cache_count();                                                // 0x8000
 void mesh_tris_build(u32 part, u32 mesh);                              // 0x8000BEB0: display list at part +28
 void mesh_tris_build_b(u32 rec, u32 mesh);                             // 0x8000C02C: display list at rec +8
 void mesh_verts_build(u32 vtx, u32 mesh);                              // 0x8000C1A8
-void dl_alloc(u32 part, s16 verts, s16 tris, s16 cmds);                // 0x8000C314
+void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds);                // 0x8000C314
 void mesh_part_load(u32 part, u16 file);                               // 0x8000C398
 void sprite_init(u32 sprite);                                          // 0x8000C4FC
 void node_sprite_init(u32 node, u32 sprite, s8 kind, f32 x, f32 y, f32 z);  // 0x8000C548

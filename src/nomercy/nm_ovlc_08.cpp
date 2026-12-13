@@ -29,8 +29,6 @@ enum : u32 {
     // Main segment.
     A_SCREEN = 0x800457A4,        // s16: the current menu screen (index into 0x80158360, 312-byte records)
     A_SLOT_SEL = 0x8008FA60,      // s32: a slot index (player_pad_port reads 0x800A6028 by it; cleared here)
-    A_RESULTS_OUT = 0x80097FB8,   // u8[4][8]: per slot, the match's results (health, regions, bonus...)
-    A_SLOT_LEVEL0 = 0x8009ED10,   // s16: slot 0's CPU level (0x8009ED10 + 2 * slot)
     A_ANIM_KIND = 0x800A10F8,     // bracket descriptor (ovlc_80147A20): s32 +0 kind (1 / 2 / other: what
                                   // tournament_screen_frame does with a champion),
     A_DESC_4 = 0x800A10FC,        //   s32 +4: an entrant count (bracket: entrants below it get text 0x1300 | e,
@@ -41,12 +39,9 @@ enum : u32 {
     A_ANIM_STEP = 0x800A1110,     // s32: added to A_ANIM_T each frame (grows by 2 a frame unless held)
     A_MATCH_IDX = 0x800A1114,     // s32: the current match (index into A_MATCHES)
     A_RESULTS_TAB = 0x800A3DD8,   // 28-byte per-slot records; +0 s32 used as a roster index (Royal Rumble)
-    A_SLOT_WORD = 0x800A4038,     // s32[4]: each slot's roster word (string_get_b's name)
-    A_SLOT_WORD_M1 = 0x800A4034,  // A_SLOT_WORD - 4 (indexed from 1)
-    A_SLOT_CTRL = 0x800A6028,     // s32[4]: each slot's controller (0, or port + 1, as player_pad_port reads it)
+    A_SLOT_WORD_M1 = 0x800A4034,  // A_SLOT_ROSTER_IN - 4 (indexed from 1)
     A_MATCHES = 0x800A84F8,       // 8-byte match records (see the file header)
     A_SCENE_STEP = 0x800A872C,    // s32: the menu step machine's step (0x800EA774)
-    A_SLOT_BANK = 0x800A8958,     // s32[4]: each slot's name bank
     A_A894C = 0x800A894C,         // u32: tournament flags; 0x40 = a ranking table (ranking_result_step)
     A_PROMPT_CODE = 0x800A93C4,   // s32: prompt / message code (here: the champion entrant)
     A_SCENE_FLAGS = 0x800A9418,   // s32: given the champion with step 47
@@ -116,8 +111,8 @@ s32 menu_event_resolve(s32 code, u32 item, s32 arg) {
 
 // N64 0x8010F170: the pad port of slot 0x8008FA60: its controller word 0x800A6028[slot] less 1 (0 stays 0).
 s32 player_pad_port() {
-    u32 v = mem_u32(A_SLOT_CTRL + 4u * mem_u32(A_SLOT_SEL));
-    return (s32)(v - (v != 0 ? 1u : 0u));
+    u32 v = mem_u32(A_SLOT_PAD_IN + 4u * mem_u32(A_SLOT_SEL));
+    return (s32)(v - (v != (u32)slot_control::Cpu ? 1u : 0u));
 }
 
 // N64 0x8010F194: picks the pad the menus read (A_PAD_SEL 0x80104CFC) for the current screen 0x800457A4
@@ -191,15 +186,15 @@ s32 winner_theme_track() {
     } else if (cat & 0x1) {
         s32 w = mem_s32(A_WINNER);
         if (w == 1)
-            name = mem_s32(A_SLOT_WORD + 0);
+            name = mem_s32(A_SLOT_ROSTER_IN + 0);
         else if (w == 2)
-            name = mem_s32(A_SLOT_WORD + 4);
+            name = mem_s32(A_SLOT_ROSTER_IN + 4);
     } else {
         s32 w = mem_s32(A_WINNER);
         if (w == 1)
-            name = mem_s32(A_SLOT_WORD + 0);
+            name = mem_s32(A_SLOT_ROSTER_IN + 0);
         else if (w == 2)
-            name = mem_s32(A_SLOT_WORD + 8);
+            name = mem_s32(A_SLOT_ROSTER_IN + 8);
     }
     s32 track = 0;
     if (name >= 0) {
@@ -315,7 +310,7 @@ s32 league_result_step(u32 rec) {
 // N64 0x8010F688: copies slot `slot`'s 8 result bytes (0x80097FB8 + 8 * slot) to entrant `entrant`'s +4
 // (0x800A95A4 + 12 * entrant).
 void entrant_results_copy(s32 entrant, s32 slot) {
-    mem_copy(A_RESULTS_OUT + 8u * (u32)slot, A_ENTRANTS + 12u * (u32)entrant, 8);
+    mem_copy(A_SLOT_CONDITION + 8u * (u32)slot, A_ENTRANTS + 12u * (u32)entrant, 8);
 }
 
 // N64 0x8010F6CC: the two-team series' result step (no caller in the image: reached through a pointer). The
@@ -616,37 +611,37 @@ void tournament_lineup_set(s32 entrant) {
     if ((cat & 0x80000) && mem_s16(A_ENTRANTS_N) == 2) {
         if (entrant != 0) {
             if (cat & 0x2) {
-                u32 w2 = mem_u32(A_SLOT_WORD + 8), b2 = mem_u32(A_SLOT_BANK + 8);
-                u32 w3 = mem_u32(A_SLOT_WORD + 12), b3 = mem_u32(A_SLOT_BANK + 12);
-                u32 c2 = mem_u32(A_SLOT_CTRL + 8);
-                mem_w32(A_SLOT_WORD + 0, w2);
-                mem_w32(A_SLOT_BANK + 0, b2);
-                mem_w32(A_SLOT_WORD + 4, w3);
-                mem_w32(A_SLOT_BANK + 4, b3);
-                mem_w32(A_SLOT_CTRL + 0, c2);
+                u32 w2 = mem_u32(A_SLOT_ROSTER_IN + 8), b2 = mem_u32(A_SLOT_BANK_IN + 8);
+                u32 w3 = mem_u32(A_SLOT_ROSTER_IN + 12), b3 = mem_u32(A_SLOT_BANK_IN + 12);
+                u32 c2 = mem_u32(A_SLOT_PAD_IN + 8);
+                mem_w32(A_SLOT_ROSTER_IN + 0, w2);
+                mem_w32(A_SLOT_BANK_IN + 0, b2);
+                mem_w32(A_SLOT_ROSTER_IN + 4, w3);
+                mem_w32(A_SLOT_BANK_IN + 4, b3);
+                mem_w32(A_SLOT_PAD_IN + 0, c2);
             } else {
-                u32 w1 = mem_u32(A_SLOT_WORD + 4), b1 = mem_u32(A_SLOT_BANK + 4);
-                u32 c1 = mem_u32(A_SLOT_CTRL + 4);
-                mem_w32(A_SLOT_WORD + 0, w1);
-                mem_w32(A_SLOT_BANK + 0, b1);
-                mem_w32(A_SLOT_CTRL + 0, c1);
+                u32 w1 = mem_u32(A_SLOT_ROSTER_IN + 4), b1 = mem_u32(A_SLOT_BANK_IN + 4);
+                u32 c1 = mem_u32(A_SLOT_PAD_IN + 4);
+                mem_w32(A_SLOT_ROSTER_IN + 0, w1);
+                mem_w32(A_SLOT_BANK_IN + 0, b1);
+                mem_w32(A_SLOT_PAD_IN + 0, c1);
             }
         }
     } else if (mem_u32(A_CATEGORY) & 0x2) {
         s32 e = entrant * 2;   // s0
-        mem_w32(A_SLOT_WORD + 0, (u32)ovlc_8010ADC4((u32)e));
-        mem_w32(A_SLOT_BANK + 0, (u32)ovlc_8010ADF4((u32)e));
+        mem_w32(A_SLOT_ROSTER_IN + 0, (u32)ovlc_8010ADC4((u32)e));
+        mem_w32(A_SLOT_BANK_IN + 0, (u32)ovlc_8010ADF4((u32)e));
         s32 e1 = e + 1;        // s1
-        mem_w32(A_SLOT_WORD + 4, (u32)ovlc_8010ADC4((u32)e1));
-        mem_w32(A_SLOT_BANK + 4, (u32)ovlc_8010ADF4((u32)e1));
-        mem_w32(A_SLOT_CTRL + 0, (u32)ovlc_8010AD10(e));
+        mem_w32(A_SLOT_ROSTER_IN + 4, (u32)ovlc_8010ADC4((u32)e1));
+        mem_w32(A_SLOT_BANK_IN + 4, (u32)ovlc_8010ADF4((u32)e1));
+        mem_w32(A_SLOT_PAD_IN + 0, (u32)ovlc_8010AD10(e));
     } else {
-        mem_w32(A_SLOT_WORD + 0, (u32)ovlc_8010ADC4((u32)entrant));
-        mem_w32(A_SLOT_BANK + 0, (u32)ovlc_8010ADF4((u32)entrant));
-        mem_w32(A_SLOT_CTRL + 0, (u32)ovlc_8010AD10(entrant));
-        mem_w32(A_SLOT_WORD + 4, 0);
+        mem_w32(A_SLOT_ROSTER_IN + 0, (u32)ovlc_8010ADC4((u32)entrant));
+        mem_w32(A_SLOT_BANK_IN + 0, (u32)ovlc_8010ADF4((u32)entrant));
+        mem_w32(A_SLOT_PAD_IN + 0, (u32)ovlc_8010AD10(entrant));
+        mem_w32(A_SLOT_ROSTER_IN + 4, 0);
     }
-    mem_w16(A_SLOT_LEVEL0, mem_u8(A_OPTIONS));
+    mem_w16(A_CPU_LEVEL, mem_u8(A_OPTIONS));
 }
 
 // N64 0x80110254 (with its fragment 0x80110340): the tournament screen's frame (from ovl_c's menu tick 0x80111158).

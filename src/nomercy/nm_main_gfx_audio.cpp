@@ -103,7 +103,7 @@ s16 gfx_part_submit(u32 frame, s16 fb, s16 part) {
 
 // N64 0x80003044: clears the frame to draw (0x80060B3C). The original reads no arguments; a, b are kept from the
 // existing callers' prototype.
-void gfx_flag_clear(u32 a, u32 b) {
+void gfx_frame_clear(u32 a, u32 b) {
     (void)a;
     (void)b;
     mem_w32(A_GFX_FRAME, 0);

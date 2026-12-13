@@ -23,7 +23,7 @@ enum : u32 {
     // Main segment.
     A_MENU_SCREEN = 0x800457A4,   // s16: the current menu screen (index into 0x80158360)
     A_STAGE_SEL = 0x800A9461,     // u8: the stage / fly-in selection (-1 none; screen 41 draws layer 5 while < 6)
-    A_ARENA_ID = 0x800BD5A0,      // u8: the arena to build; + 13 is the item ovlc_80117CCC draws on screens 25 / 29
+    A_ARENA_ID_D5A0 = 0x800BD5A0,      // u8: the arena to build; + 13 is the item ovlc_80117CCC draws on screens 25 / 29
     // ovl_a data / bss (the overlay shared by the menus).
     A_DL_SETUP = 0x000F36C8,      // physical address of ovl_a's display-list set-up list (G_DL target)
     A_DL_TAIL = 0x800F3840,       // ovl_a display list closing the layers (G_DL target)
@@ -187,7 +187,7 @@ void menu_screen_layers_draw(u32 dl_ptr, s32 screen) {
     case 42: {
         s32 back = ovlc_8010B63C(0);
         if (back == 25)
-            ovlc_80117CCC(&dl, mem_u8(A_ARENA_ID) + 13, 1023, 0);
+            ovlc_80117CCC(&dl, mem_u8(A_ARENA_ID_D5A0) + 13, 1023, 0);
         else if (back >= 25 && back < 28)  // 26 / 27
             ovlc_80117CCC(&dl, 10, 1023, 0);
         break;
@@ -196,7 +196,7 @@ void menu_screen_layers_draw(u32 dl_ptr, s32 screen) {
         ovlc_80117CCC(&dl, 10, 1023, 0);
         break;
     case 25: case 29:
-        ovlc_80117CCC(&dl, mem_u8(A_ARENA_ID) + 13, 1023, 0);
+        ovlc_80117CCC(&dl, mem_u8(A_ARENA_ID_D5A0) + 13, 1023, 0);
         break;
     case 10:
         ovlc_80117CCC(&dl, 11, 1023, 0);

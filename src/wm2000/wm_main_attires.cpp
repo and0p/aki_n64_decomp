@@ -1,0 +1,102 @@
+// wm_main_attires.cpp: see README.md. Ported by difference from src/nomercy/nm_main_attires.cpp; checked against the
+// machine code only.
+#include "wm_funcs.h"
+#include "wm_libultra.h"
+
+namespace wm2000 {
+
+// N64 0x800096D0: sets up text drawing: loads three glyph files (archive files 8, 2 and 1 to 0x80057420, 0x80058020
+// and 0x80058D20, each through its own 16-byte stack record), allocates the 128 x 24-byte text records (pointer at
+// 0x80088458, word +0 of each cleared, last record first) and the 40 x 72-byte string pool (pointer at
+// 0x800951B8, words +64 / +68 cleared), and clears the word 0x800951B0.
+// No Mercy: texts_init (0x8000A4DC). The argument is not read (No Mercy reloads only the big glyphs for which ==
+// 0); three files (No Mercy four); 24-byte text records with only +0 cleared (No Mercy 28, +0 and +4); 72-byte pool
+// records keyed at +64 / +68 (No Mercy 88, +80 / +84).
+void texts_init(s32 which) {
+    (void)which;  // the original overwrites a0 before reading it
+    u32 info[3][4];  // sp+32, sp+48, sp+64
+    file_read(info[0], 8, 0x80057420);
+    file_read(info[1], 2, 0x80058020);
+    file_read(info[2], 1, 0x80058D20);
+    u32 texts = heap_alloc(3072);
+    mem_w32(0x80088458, texts);  // heap pointer: 128 text records x 24 bytes (No Mercy's kTexts)
+    for (s32 i = 127; i >= 0; i--)
+        mem_w32(texts + 24u * (u32)i, 0);
+    u32 pool = heap_alloc(2880);
+    mem_w32(0x800951B8, pool);  // heap pointer: the string pool, 40 x 72 bytes (No Mercy's kSlots88)
+    for (s32 i = 0; i < 40; i++) {
+        mem_w32(pool + 72u * (u32)i + 64, 0);
+        mem_w32(pool + 72u * (u32)i + 68, 0);
+    }
+    mem_w32(0x800951B0, 0);  // cleared with the pool (No Mercy's kSlots88Count)
+}
+
+// N64 0x8000A63C: the 66-byte name record of a name id and bank (bank & 3; 4 records an id). The index: id & 0xF00 ==
+// 0xD00 gives id - 3253 (0xD00 + n: index 75 + n); otherwise the position (0-75) of id among the u16 +4 of the 76
+// records the pointers at 0x800411B0 point to, 0 when absent. Indices 76-91: the table *0x80041390 (index - 76) when
+// it is loaded; indices 1-75: the table at 0x80090320; anything else (or 76-91 with no table) 0x8005A930.
+u32 func_8000A63C(s32 id, s32 bank) {
+    s32 idx;
+    if ((id & 0xF00) == 3328) {
+        idx = id - 3253;
+    } else {
+        idx = 0;
+        u32 p = 0x800411B0;  // 76 pointers to records whose u16 +4 is an id
+        s32 i = 0;
+        for (;;) {
+            if ((s32)mem_u16(mem_u32(p) + 4) == id) {
+                idx = i;
+                break;
+            }
+            i++;
+            p += 4;
+            if (!(i < 76))
+                break;
+        }
+    }
+    u32 k = (u32)(idx - 76);
+    if (k < 16) {
+        u32 extra = mem_u32(0x80041390);  // heap pointer: 16 x 4 extra name records (0 when not loaded)
+        if (extra != 0)
+            return extra + (k * 4 + ((u32)bank & 3)) * 66;
+    }
+    u32 table = 0x80090320;  // the 4 x 66-byte name records of ids 1-75 (the original tests this address against 0)
+    if (table == 0 || !((u32)(idx - 1) < 75))
+        return 0x8005A930;  // the fallback name record
+    return ((u32)idx * 4 + ((u32)bank & 3)) * 66 + table;
+}
+
+// N64 0x8000A784: the 188-byte record of a name id, with the index as func_8000A63C finds it. Indices 76-91: the
+// table *0x80041394 (index - 76) when it is loaded; indices 1-75: entry index of the table *0x8004138C when that is
+// loaded; anything else 0x8005A978.
+u32 func_8000A784(s32 id) {
+    s32 idx;
+    if ((id & 0xF00) == 3328) {
+        idx = id - 3253;
+    } else {
+        idx = 0;
+        u32 p = 0x800411B0;  // 76 pointers to records whose u16 +4 is an id
+        s32 i = 0;
+        for (;;) {
+            if ((s32)mem_u16(mem_u32(p) + 4) == id) {
+                idx = i;
+                break;
+            }
+            i++;
+            p += 4;
+            if (!(i < 76))
+                break;
+        }
+    }
+    if ((u32)(idx - 76) < 16) {
+        u32 extra = mem_u32(0x80041394);  // heap pointer: 16 extra 188-byte records (0 when not loaded)
+        if (extra != 0)
+            return extra + (u32)(idx * 188 - 14288);  // (index - 76) x 188
+    }
+    u32 table = mem_u32(0x8004138C);  // heap pointer: the 188-byte records of ids 1-75 (0 when not loaded)
+    if (table == 0 || !((u32)(idx - 1) < 75))
+        return 0x8005A978;  // the fallback record
+    return table + (u32)idx * 188;
+}
+
+}  // namespace wm2000

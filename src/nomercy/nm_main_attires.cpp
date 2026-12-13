@@ -52,7 +52,7 @@ enum : u32 {
 // stack record; 3584 bytes for the 128 x 28-byte text records (0x80091C84, string +0 and bitmap +4 cleared); 3520
 // bytes for the 40 x 88-byte string buffer pool (0x8009EDD8, keys +80 and +84 cleared); the word 0x8009EDD0 cleared.
 // which == 0: only the big glyphs (17527) again.
-void tex_pal_load(s32 which) {
+void texts_init(s32 which) {
     u32 info[4][4];
     if (which == 0) {
         file_read(info[0], 17527, 0x80065E60);
@@ -78,7 +78,7 @@ void tex_pal_load(s32 which) {
 }
 
 // N64 0x8000A5C4: frees all text records: texts_free_stale (frees the ones marked -1), then text_release on each of the
-// 128 records whose word +0 is set (the record's address is passed), then the two tables tex_pal_load allocated
+// 128 records whose word +0 is set (the record's address is passed), then the two tables texts_init allocated
 // (0x8009EDD8 first). The table pointers are not cleared.
 void texts_free() {
     texts_free_stale();  // 0x8000A280 (nm_main_text_objects)

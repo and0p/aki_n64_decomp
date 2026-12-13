@@ -4,59 +4,85 @@
 [[func]]
 addr = 0x800A7C80
 name = "wrestler_update"
-proto = "void wrestler_update(void)"
-desc = "Per-wrestler tick: sets the g_cur_* pointers, clears per-tick flags, updates ring_zone, then calls g_state_handlers[state]."
-status = "confirmed"
+proto = "void wrestler_update()"
+desc = "One wrestler's state frame: sets the g_cur_* record pointers, copies the tag partner's flags, clears per-frame flag bits, stores distance/angle to the opponent and the ring zone, runs the per-frame timers (hits_taken_decay, spirit, lying_timer, tag timer), then calls the state's handler."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A0860
 name = "wrestler_add_spirit"
-proto = "void wrestler_add_spirit(struct Wrestler *w, s16 delta)"
-desc = "Adds delta to spirit, clamped to 0..100; does nothing while flags_lo & 0x1800."
-status = "confirmed"
+proto = "void wrestler_add_spirit(Wrestler *w, s16 delta)"
+desc = "Adds delta to spirit clamped to 0..100, unless SPIRIT_EMPTY or SPECIAL (flags_lo 0x1800). Unlike Revenge it sets no flags at the limits."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A0E48
 name = "wrestler_set_anim"
-proto = "void wrestler_set_anim(struct Wrestler *w, s16 anim_id, s16 flag)"
-desc = "Sets anim_id, records it in g_last_anim[slot] and starts it on the wrestler's animation player."
-status = "confirmed"
+proto = "void wrestler_set_anim(Wrestler *w, s16 anim, s32 mode)"
+desc = "Starts animation `anim` on a wrestler (no-op when already playing): sets the player from anim_player_set, defaults its window / class bytes, frame 0, and stores the per-slot set-anim mode. Fewer player bytes are defaulted than in Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_anim.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A54B0
 name = "wrestler_set_state"
-proto = "void wrestler_set_state(struct Wrestler *w, s16 state)"
-desc = "Sets state, clears state_step and _unk350, clears some flag bits."
-status = "confirmed"
+proto = "void wrestler_set_state(Wrestler *w, s32 new_state)"
+desc = "Puts the wrestler into a new state: stores state, zeroes state_step and state_flags, clears flags_hi 0x42 and the rerun bit, and resets the apron-walk counter (apron_walk mode 0). No state_counter and no busy bit set, unlike Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A5D70
 name = "ring_zone_of"
-proto = "s16 ring_zone_of(struct Vec3 *pos)"
-desc = "Classifies a position into a ring zone (in ring, apron, floor...)."
-status = "guess"
+proto = "s16 ring_zone_of(Vec3 *pos)"
+desc = "Returns which quarter of the ring (0-3) a point lies in, from the angle of its x/z position around the centre; returned as s16 here."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AD7EC
-name = "state_42_attack_move"
-proto = "void state_42_attack_move(void)"
-desc = "Attacker side of a grapple move (part 0): kept snapped to the receiver, hit on move_frames_left == 1, then move_followup; swaps to 0x43 at the reversal frame when the receiver is REVERSING (grapples.md)."
+name = "state_42_move_attacker"
+proto = "void state_42_move_attacker()"
+desc = "State 0x42: the attacker's side of a paired grapple move: follows the opponent, lands the hit on the last frame, ends the move and chains or settles (0x27); swaps to 0x43 when the receiver reverses at the reversal frame. No per-frame object spawn or texture stamp as in Revenge."
 status = "likely"
-notes = "Reversal path: if opponent flags_lo & 0x80000 and _unk006 == anim_player[14], takes part 1 of the opponent's move and switches to state 0x43."
+notes = "Reversal path: if opponent flags_lo & 0x80000 and _unk006 == anim_player[14], takes part 1 of the opponent's move and switches to state 0x43. Renamed from state_42_attack_move (2026-12-10): checked against this game's code."
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800ADA38
-name = "state_43_receive_move"
-proto = "void state_43_receive_move(void)"
-desc = "Receiver side of a grapple move (part 1); takes the lead (0x42) when the attacker gets REVERSAL_ATTACKER; at the end neutral by pose and move_aftermath_check."
+name = "state_43_move_defender"
+proto = "void state_43_move_defender()"
+desc = "State 0x43: the receiver's side of a paired grapple move: follows the attacker; when the attacker played the reversal it takes the lead and goes to 0x42; at the end a neutral pose and move_aftermath_check. Unlike Revenge, no flags78 copy or move_stat_count on the reversal and no animation exceptions for the aftermath check."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from state_43_receive_move (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A6F54
-name = "wrestler_end_move"
-proto = "void wrestler_end_move(struct Wrestler *w)"
-desc = "Called when move_frames_left reaches 0."
-status = "guess"
+name = "move_use_count"
+proto = "void move_use_count(Wrestler *w)"
+desc = "Counts one more use of w's current move: word 1 of w's stat category in its g_move_stats row goes up unless it is 0xFFFFFFFF; nothing when the category is 58 (none)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_end_move (2026-12-10): checked against this game's code."
 
 [[data]]
 addr = 0x800F07F0
@@ -151,10 +177,11 @@ status = "confirmed"
 
 [[data]]
 addr = 0x800E7040
-name = "g_facing_quadrant_angles"
+name = "A_SIDE_IN_ANGLES"
 type = "s32[4]"
-desc = "Facing angle per facing_quadrant: {0x800, -0x400, 0, 0x400}."
+desc = "The inward angle from each ring side toward the ring centre {2048, -1024, 0, 1024} (A_SIDE_ANGLES + 2048), indexed by ring_zone / dir (or dir / 2 for an eight-way dir); the facing on the apron, entering from a side or rebounding off the ropes."
 status = "confirmed"
+notes = "Renamed from g_facing_quadrant_angles (2026-12-10)."
 
 [[enum]]
 name = "WrestlerState"
@@ -165,43 +192,49 @@ notes = "Only states with a known role are listed; each handler carries its own 
 [[func]]
 addr = 0x800B4178
 name = "wrestlers_update_all"
-proto = "void wrestlers_update_all(void)"
-desc = "Updates every wrestler once per frame, starting at g_update_first: first grapple leaders (flags_lo & GRAPPLE_LEAD) followed by their linked_idx partners, then everyone not yet updated, then anyone flagged RERUN; then attached pairs are synced and g_update_first rotates."
-status = "confirmed"
+proto = "void wrestlers_update_all()"
+desc = "The frame's wrestler pass: copies joints from models, then ticks wrestlers from the rotating g_update_first slot (grapple leaders with their pair slots, then the rest, then rerun requests), turns face-opponent wrestlers, rotates the start slot, steps weapons, and sets the player-control bytes and ground contact."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B47D4
 name = "wrestler_tick"
-proto = "void wrestler_tick(void)"
-desc = "Updates g_wrestlers[g_cur_index]: reads its pad (human) or runs the AI (CPU) into g_input_*, calls wrestler_update until RERUN clears, sets the anim window flag and marks it UPDATED."
-status = "confirmed"
+proto = "void wrestler_tick()"
+desc = "Runs one slot's frame (g_cur_slot): reads and remaps a human pad, or runs ai_think for a CPU wrestler, into g_cur_buttons/pressed/far; then calls wrestler_update until the rerun bit clears, sets the animation-window flag and marks the slot done."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B5780
-name = "ai_think"
-proto = "void ai_think(void)"
-desc = "CPU opponent decision for g_cur_index; result is read from g_ai[slot] as if it were pad input. Repeats while RERUN is set."
-status = "confirmed"
+name = "ai_update"
+proto = "void ai_update()"
+desc = "The CPU's frame for g_cur_index: sets the AI pointers, clears the pad it writes, classifies both wrestlers, perceives, measures, picks a mode from its own class and runs it through g_ai_modes. Simpler than Revenge: no partner pointers, zones, lying-body distance or apron timer, and the class overrides are unconditional."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_ai.cpp"
+ported = "full"
+notes = "Renamed from ai_think (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A553C
 name = "wrestler_set_state_now"
-proto = "void wrestler_set_state_now(struct Wrestler *w, s16 state)"
-desc = "wrestler_set_state plus flags_lo |= RERUN, so the new state runs again in the same frame."
-status = "confirmed"
-
-[[data]]
-addr = 0x800F1714
-name = "g_ai"
-type = "u8[4][84]"
-desc = "Per-slot CPU state (84 bytes). +2/+4 are fed to g_input_held/g_input_pressed and +8 to g_input_far when the slot is CPU-controlled."
-status = "confirmed"
+proto = "void wrestler_set_state_now(Wrestler *w, s16 state)"
+desc = "wrestler_set_state, then sets the rerun bit (flags_lo 0x1000000) so the new state's handler runs again this frame."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_wrestler.cpp"
+ported = "full"
 
 [[enum]]
 name = "WrestlerFlagsLo"
 desc = "Bits of Wrestler.flags_lo."
 values = { CPU = 0x1, LEGAL = 0x2, LOC_RING = 0x4, LOC_APRON = 0x8, LOC_FLOOR = 0x10, SPIRIT_EMPTY = 0x800, SPECIAL = 0x1000, SPECIAL_POSED = 0x2000, RUNNING = 0x4000, FACE_DOWN = 0x8000, BACK_HIT = 0x800000, REVERSAL_ATTACKER = 0x40000, REVERSING = 0x80000, CAN_REVERSE = 0x100000, RERUN = 0x1000000, UPDATED = 0x2000000, GRAPPLE_LEAD = 0x4000000, ATTACHED = 0x10000000, TEAM_B = 0x20000000, BLEEDING = 0x40000000 }
-notes = "Confirmed: CPU (wrestler_tick picks AI vs pad), RERUN, UPDATED (wrestlers_update_all), REVERSING (set by grapple_check_reversal, read by state_42). LOC_* are set together by wrestler_apply_anim_location (ring/floor heights confirmed; LOC_APRON is a guess, it is also checked by match phase 3). SPIRIT_EMPTY (spirit hit 0; spirit frozen for 300 ticks, then reset to 50) and SPECIAL (spirit hit 100; lasts 900 ticks, each hit taken removes 60, damage dealt x1.2, health reads health_max) are confirmed from wrestler_spirit_tick and move_apply_hit. LEGAL (the wrestler who is in the match in tag team; set on both in singles; countout_tick only counts these in tag matches) and TEAM_B (set on both members of the second team) are confirmed from snapshot 9. Guesses: CAN_REVERSE, GRAPPLE_LEAD, ATTACHED (pair is synced by sub_800A5658 / wrestler_turn_toward), BLEEDING."
+notes = "Confirmed: CPU (wrestler_tick picks AI vs pad), RERUN, UPDATED (wrestlers_update_all), REVERSING (set by grapple_check_reversal, read by state_42). LOC_* are set together by wrestler_apply_anim_location (ring/floor heights confirmed; LOC_APRON is a guess, it is also checked by match phase 3). SPIRIT_EMPTY (spirit hit 0; spirit frozen for 300 ticks, then reset to 50) and SPECIAL (spirit hit 100; lasts 900 ticks, each hit taken removes 60, damage dealt x1.2, health reads health_max) are confirmed from wrestler_spirit_tick and move_apply_hit. LEGAL (the wrestler who is in the match in tag team; set on both in singles; countout_tick only counts these in tag matches) and TEAM_B (set on both members of the second team) are confirmed from snapshot 9. Guesses: CAN_REVERSE, GRAPPLE_LEAD, ATTACHED (pair is synced by wrestler_dist_angle / wrestler_turn_toward), BLEEDING."
 
 [[enum]]
 name = "GrappleCtx"
@@ -211,74 +244,103 @@ notes = "STRONG/REAR/CORNER confirmed against the slot tables and the FAQ. SPECI
 
 [[func]]
 addr = 0x800A1C98
-name = "wrestler_apply_anim_frame"
-proto = "void wrestler_apply_anim_frame(struct Wrestler *w)"
-desc = "Per-frame animation side effects: facing += anim.yaw_delta, copies anim.pose_class to +0x038, then wrestler_apply_anim_location. Called by 87 functions (nearly every state)."
+name = "anim_end_apply"
+proto = "void anim_end_apply(Wrestler *w)"
+desc = "Applies the animation player's end-of-animation side effects to the wrestler: end_pose from its pose class, facing turned by its yaw delta, then the location change (anim_end_height). Called by nearly every state when its animation ends."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_apply_anim_frame (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A1D00
-name = "wrestler_apply_anim_location"
-proto = "void wrestler_apply_anim_location(struct Wrestler *w)"
-desc = "Sets the location bits of flags_lo from the animation's location class (anim._unk06): 1 -> LOC_RING with pos.y = 90, 2 -> LOC_FLOOR with pos.y = 0, 3 -> LOC_APRON? with pos.y = 90."
-status = "confirmed"
+name = "anim_end_height"
+proto = "void anim_end_height(Wrestler *w)"
+desc = "Sets the wrestler's location from the animation player's location byte: 1 in the ring (pos.y 90), 2 on the floor (pos.y 0), 3 on the apron (pos.y 90), clearing the other location bits (flags_lo 0x1C here, 0x1C0 in Revenge)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_apply_anim_location (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A56E0
 name = "wrestler_turn_toward"
-proto = "void wrestler_turn_toward(struct Wrestler *w, s32 target, s32 max_step)"
-desc = "Turns facing toward target by at most max_step per call; on arrival snaps to target and ORs a flag word (stack argument) into flags_lo/flags_hi."
+proto = "s32 wrestler_turn_toward(Wrestler *w, s32 angle, s32 step, u64 flags_on_arrive)"
+desc = "Turns the wrestler's facing toward an angle by at most step per call; on arrival snaps to it, ORs the 64-bit flag pair into flags_hi/flags_lo and returns 1, else 0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_wrestler.cpp"
+ported = "full"
 
 [[enum]]
 name = "WrestlerFlagsHi"
 desc = "Bits of Wrestler.flags_hi."
 values = { IN_ANIM_WINDOW = 0x4, HOLDING_WEAPON = 0x2000, WEAPON_ALT = 0x4000 }
-notes = "IN_ANIM_WINDOW is set by wrestler_tick while anim.window_start <= anim_frame <= anim.window_end (window meaning not yet known). HOLDING_WEAPON: set on the wrestler holding a bat in snapshot 9; wrestler_base_anim then uses the weapon idle/walk 3245/3246, or 3253/3254 with WEAPON_ALT (also set there; probably the weapon type)."
+notes = "IN_ANIM_WINDOW (busy) is set by wrestler_tick while anim.busy_start <= anim_frame <= anim.busy_end (AnimPlayer +0xC / +0xD; Revenge's Busy window +0xE / +0xF; not the hit window +8 / +9). HOLDING_WEAPON: set on the wrestler holding a bat in snapshot 9; wrestler_base_anim then uses the weapon idle/walk 3245/3246, or 3253/3254 with WEAPON_ALT (also set there; probably the weapon type)."
 
 # --- health and spirit timers (found 2026-10-30 while naming Wrestler fields) ---
 
 [[func]]
 addr = 0x800A05E0
 name = "wrestler_add_health"
-proto = "void wrestler_add_health(struct Wrestler *w, s16 delta, s16 mode)"
-desc = "health += delta, clamped to 0..health_max. mode 0 records |delta| in g_last_damage[slot], mode 2 clears it."
-status = "confirmed"
+proto = "void wrestler_add_health(Wrestler *w, s16 delta, s16 mode)"
+desc = "Adds delta to health, clamped to 0..health_max; mode 0 records |delta| as the slot's last damage, mode 2 clears it. No run-in roll or hit flash as in Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A0594
 name = "wrestler_health_eff"
-proto = "s16 wrestler_health_eff(struct Wrestler *w)"
-desc = "Health used by recovery and reaction code: health_max while SPECIAL (flags_lo & 0x1000), else health."
-status = "confirmed"
+proto = "s16 wrestler_health_eff(Wrestler *w)"
+desc = "Health used by recovery and reaction code: health_max while SPECIAL (flags_lo 0x1000), else health."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A0544
-name = "wrestler_add_region_condition"
-proto = "void wrestler_add_region_condition(struct Wrestler *w, s16 region, s8 delta)"
-desc = "region_condition[region] += delta, floored at 0."
-status = "confirmed"
+name = "region_add"
+proto = "void region_add(Wrestler *w, s16 region, s8 delta)"
+desc = "Adds delta to a body region's condition byte (+0x33C + region), floored at 0."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
+notes = "Renamed from wrestler_add_region_condition (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A04F0
 name = "wrestler_region_condition"
-proto = "s16 wrestler_region_condition(struct Wrestler *w, s16 region)"
-desc = "region_condition[region], or 50 while SPECIAL."
-status = "confirmed"
+proto = "s16 wrestler_region_condition(Wrestler *w, s16 region)"
+desc = "Returns a body region's condition byte (+0x33C + region), or 50 while the SPECIAL flag (flags_lo 0x1000) is set."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_walk.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A08D4
-name = "wrestler_spirit_tick"
-proto = "s16 wrestler_spirit_tick(struct Wrestler *w, s16 op)"
-desc = "Spirit timers. op 0 reset; 1 every 120 ticks drift spirit toward 50 (+3 below 31, +2 below 50, -1 above 50), set SPIRIT_EMPTY at 0 and SPECIAL at 100; 2 count down SPECIAL (900) and SPIRIT_EMPTY (300), then spirit = 50; 3 a hit while SPECIAL takes 60 off its timer; 4 returns the SPECIAL timer."
-status = "confirmed"
+name = "spirit_update"
+proto = "s16 spirit_update(Wrestler *w, s16 op)"
+desc = "Runs the spirit meter's per-slot timers by op: 0 resets them, 1 sets SPECIAL at 100 or SPIRIT_EMPTY at 0 and otherwise drifts spirit toward 50 every 120 frames, 2 counts down SPECIAL (900) and SPIRIT_EMPTY (300) and resets spirit to 50, 3 takes 60 off SPECIAL on a hit, 4 returns the SPECIAL timer. World Tour has three timers (Revenge four) and no opponent argument."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_spirit_tick (2026-12-10): checked against this game's code."
 
 [[data]]
 addr = 0x800F0610
-name = "g_last_damage"
+name = "A_LAST_HEALTH_CHANGE"
 type = "s16[4]"
-desc = "Damage of the last hit taken, per slot (wrestler_add_health mode 0); lengthens the time down (x3, recover_difficulty) and slows the get-up (get_up_anim)."
+desc = "Per slot, |amount| of the last health change made by wrestler_add_health mode 0 (zeroed otherwise); lengthens the time down (escape_time kind 0, x3) and is read by the AI as the last hit's size."
 status = "confirmed"
+notes = "Renamed from g_last_damage (2026-12-10)."
 
 [[data]]
 addr = 0x800F0620
@@ -304,20 +366,23 @@ status = "confirmed"
 [[func]]
 addr = 0x800A06F8
 name = "health_regen"
-proto = "void health_regen(struct Wrestler *w, s16 op)"
-desc = "op 1 (every standing frame): every 60 ticks adds header byte 1 to health, or every 90 ticks header byte 2 while BLEEDING (timer 0x800F0618[slot])."
-status = "confirmed"
+proto = "void health_regen(Wrestler *w, s16 op)"
+desc = "Health regeneration: op 0 restarts the slot's timer; op 1 counts it and every 60 ticks (90 while bleeding) adds the attribute record's regen byte to health."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000C6A0
 name = "blood_apply"
 proto = "void blood_apply(s16 slot)"
-desc = "Paints blood into the textures of mesh parts 5 (head), 4 (neck) and 3 (chest; another mask for some costumes): sets texels chosen by 1-bit masks at 0x8002DA30 to the last palette entry and makes that entry red (0xF801). Skipped when the blood option byte 0x80061FEF is set."
+desc = "Paints blood into the textures of mesh parts 5 (head), 4 (neck) and 3 (chest; another mask for some costumes): sets texels chosen by 1-bit masks at 0x8002DA30 to the last palette entry and makes that entry red (0xF801). Skipped when the blood option byte 0x80061FEF is set. [Paired with Revenge blood_apply (0x8000C784) by the earlier World Tour -> Revenge match (World Tour named blood_apply (from_wcw.toml, now)), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8000C260
 name = "tex_paint_mask"
 proto = "void tex_paint_mask(void *part, u32 *mask, u16 color)"
-desc = "For a loaded CI8 part texture: every texel whose mask bit is clear becomes index 0xFF, and palette entry 255 becomes color."
+desc = "For a loaded CI8 part texture: every texel whose mask bit is clear becomes index 0xFF, and palette entry 255 becomes color. [Paired with Revenge tex_paint_mask (0x8000C474) by constants (score 0.67), and the earlier World Tour -> Revenge match, guess]"
 status = "likely"

@@ -27,7 +27,7 @@ submission or TKO always means "this wrestler lost to the wrestler at its `partn
 |-----|---------|------------------|
 | 0x01 | **TKOs allowed** | `move_aftermath_check` only rolls for a TKO with it set |
 | 0x02 | **rope breaks**: a pin or a rope-break hold is broken when the defender is within reach (4.0) of the ropes | `state_32_pin_defender`, `state_36_hold_defender` |
-| 0x04 | ring-out count off (and other changes to leaving the ring; maybe lumberjack) | `countout_tick`, `run_inputs`, `input_apron_moves`, `input_cup_ropes`, `state_09_turnbuckle` |
+| 0x04 | ring-out count off (and other changes to leaving the ring; maybe lumberjack) | `countout_tick`, `run_inputs`, `input_apron_moves`, `input_c_up`, `state_09_turnbuckle` |
 | 0x08 | a once-per-hold random give-up (chance 7) | `state_36_hold_defender`; off by default, meaning unknown |
 | 0x10 | **submissions allowed** | `state_36_hold_defender` |
 | 0x20 | **pins allowed**; off, every pin is kicked out after 5 frames | `state_32_pin_defender` |

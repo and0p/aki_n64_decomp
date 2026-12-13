@@ -165,7 +165,7 @@ void camera_view_build(u32 cam, f32 roll, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay
 }
 
 // N64 0x8000E4BC: camera_view_build without the horizon row (match_draw's per-frame camera).
-void draw_call(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz) {
+void camera_view_build_no_horizon(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz) {
     camera_view_build(cam, angle, ex, ey, ez, tx, ty, tz, 0);
 }
 

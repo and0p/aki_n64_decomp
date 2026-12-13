@@ -17,16 +17,10 @@ enum : u32 {
     A_MORPH_BASE = 0x80069EF0,    // u32[4]: per slot, a 1024-byte heap buffer of decoded Vtx (morph target A)
     A_MORPH_TARGET = 0x80069F00,  // u32[4]: per slot, the same for morph target B (A_MORPH_BASE + 16)
     A_VTX_STAGING = 0x800698F0,   // 1536-byte staging buffer the packed vertex files are read into
-    A_DEG_TO_RAD = 0x80047EC0,    // f32 pi / 180
     A_BUILD_BY_TYPE = 0x80047FE8, // u8[8]: build (0-4) per body type: 0 1 1 2 3 2 4 4
     A_BUILD = 0x8006A268,         // s8[4]: each slot's model build, indexes the part-fit tables (nm_model.cpp)
     A_ANIM_INDEX_STALE = 0x80047FF4,  // u32: 1 until anim_index_build has run (1 in the image)
     A_ANIM_INDEX = 0x8006A220,    // pointer to the 4-byte index per animation 11737-17523 (anim_index_build)
-    A_ANIM_RECORDS = 0x8006A224,  // pointer to file 703's 36-byte animation records
-    A_LIMB_ROPE = 0x8006A228,     // s8[4][8]: the rope each limb holds, -1 none
-    A_LIMB_SIDE = 0x8006A248,     // s8[4][8]: the ring side of that rope
-    A_SOUND_ON = 0x8009EDD4,      // s16: 1 when animation sound events play
-    A_800A98C0 = 0x800A98C0,      // u8: cleared by anim_system_init (meaning unknown)
     A_STREAMS = 0x80069F20,       // AnimStream[4] (g_anim_streams), 192 bytes each
     A_MODEL_SIZE = 0x80070D02,    // s16[4]: per slot, the body size 0-255 (model_size_set; 128 when out of range)
     A_BODY_CLASS = 0x80070D0A,    // s16[4]: per slot, the body type's word from 0x80048A48 (wrestler_model_build)
@@ -58,7 +52,7 @@ inline f32 be_rf32(const u8 *p) {
 // N64 0x80010800: converts one channel of a 16-entry RGBA5551 palette at `tlut` in place into IA16 texels. channel
 // 0 takes red (entry >> 8), 1 green (entry >> 3), anything else blue (entry << 2), each masked to 0xF8 (c). A zero
 // c gives 0; otherwise intensity (high byte) c + 7 and alpha (low byte) 255 - ((255 - c)^2 & 0xFFFF) / 256.
-void hud_tint_text(u32 tlut, u8 channel) {
+void tlut_channel_to_ia16(u32 tlut, u8 channel) {
     for (u32 i = 0; i < 16; i++, tlut += 2) {
         u32 e = mem_u16(tlut);
         u32 v;
@@ -144,7 +138,7 @@ u32 gfx_pool_take_cmds(u32 pool, u16 n) {
 }
 
 // N64 0x80010A50: loads slot `slot`'s two morph targets for `mesh` (wrestler_model_build, for a body with appearance
-// flag 0x02, files from the 6-byte table 0x80048042). A first call after hud_buffers_free clears the 4 x 2 buffer
+// flag 0x02, files from the 6-byte table 0x80048042). A first call after morph_buffers_free clears the 4 x 2 buffer
 // pointers. Negative slot: nothing. Each non-zero file: a 1024-byte buffer (allocated once), the packed vertex file
 // read into A_VTX_STAGING, and if its count (byte 1 & 0x7F) equals the mesh's s8 count (+2) it is decoded into the
 // buffer (mesh_verts_build); a count mismatch on file_a returns before file_b.
@@ -180,7 +174,7 @@ void mesh_morph_load(s16 slot, u32 mesh, u16 file_a, u16 file_b) {
 
 // N64 0x80010BD8: frees the 4 x 2 morph buffers (A_MORPH_BASE, A_MORPH_TARGET) and sets A_MORPH_FREED; nothing when
 // already freed. (Not HUD code: the name is from the call graph.)
-void hud_buffers_free() {
+void morph_buffers_free() {
     if (mem_u32(A_MORPH_FREED) != 0)
         return;
     for (u32 row = 0; row < 2; row++) {
@@ -431,7 +425,7 @@ u32 anim_events_ptr(s16 anim) {
 // N64 0x80011D64: match set-up of the animation streams: loads file 703 (anim_records_load), then per slot two
 // 128-byte keyframe buffers, first = 1, same_anim = 0, anim = frame = -1, the two one-deep DMA queues (+0x58 with
 // its message at +0xB8, +0x70 with +0xBC), cur_buf = dma_pending = 0, limbs 1-7 of the limb-rope tables to -1 / 0
-// (limb 0 is not touched), build 1; then animation sounds on (A_SOUND_ON = 1) and 0x800A98C0 = 0.
+// (limb 0 is not touched), build 1; then animation sounds on (A_ANIM_SOUND_ON = 1) and 0x800A98C0 = 0.
 void anim_system_init() {
     anim_records_load();
     for (u32 i = 0; i < 4; i++) {
@@ -449,18 +443,18 @@ void anim_system_init() {
         st->dma_pending = 0;
         for (u32 k = 1; k < 8; k++) {
             mem_w8(A_LIMB_ROPE + 8 * i + k, 0xFF);
-            mem_w8(A_LIMB_SIDE + 8 * i + k, 0);
+            mem_w8(A_LIMB_ROPE_SIDE + 8 * i + k, 0);
         }
         mem_w8(A_BUILD + i, 1);
     }
-    mem_w16(A_SOUND_ON, 1);
-    mem_w8(A_800A98C0, 0);
+    mem_w16(A_ANIM_SOUND_ON, 1);
+    mem_w8(A_HUD_HIDDEN, 0);
 }
 
 // N64 0x80011EE0: tears down what anim_system_init set up: per slot waits for a keyframe DMA still pending (on the
 // queue of buf[cur_buf ^ 1]; dma_pending is left set) and frees both keyframe buffers; then frees file 703's records
-// and the morph buffers (hud_buffers_free). (Not HUD code: the name is from the call graph.)
-void hud_free_all() {
+// and the morph buffers (morph_buffers_free). (Not HUD code: the name is from the call graph.)
+void anim_system_free() {
     for (u32 i = 0; i < 4; i++) {
         AnimStream *st = &g_anim_streams[i];
         u32 mq = A_STREAMS + STREAM_SIZE * i + STREAM_MQ;
@@ -472,7 +466,7 @@ void hud_free_all() {
         st->buf[1] = 0;
     }
     anim_records_free();
-    hud_buffers_free();
+    morph_buffers_free();
 }
 
 // N64 0x80011FB8: after the model's render tree is built (wrestler_model_build), the bounds of each part's mesh: for

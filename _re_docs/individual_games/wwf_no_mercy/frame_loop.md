@@ -135,7 +135,7 @@ up, lying (0x31), off balance (0x33) and so on; on a ladder (location 0x08) 0xAE
 
 `state_30_settle` (read 2026-11-02): on a ladder (location 0x08) it goes to 0xAE (or 0xB1). **Step 0**
 copies the animation's end pose (anim player +0x2EF) into end_pose and plays the pose's idle by a jump
-table (0x8014E5B8): standing 11745 on the apron (`settle_zone`), 12804 on the cage wall, 12745 / 12519
+table (0x8014E5B8): standing 11745 on the apron (`apron_settle_on_side`), 12804 on the cage wall, 12745 / 12519
 standing, 12171 crouched, 12558 leaning on the ropes, 12092 the corner crouch; poses 20-47 are kneeling
 / lying poses (odd ones set flags8a 0x01, the face-down side) from 0x8014DA98. **Step 1** picks the state
 (0x8014E680): standing → 0x01; poses 20-47 → 0x4E, or 0x4F (count_timer 60) with flags8a 0x10; off
@@ -146,7 +146,7 @@ at step 5 (12564, a grapple straight from the pose); default 0x01. It clears fla
 
 - `wrestler_start_move(w, slot, move)` points `w->move` at record `move` (0-547) of the slot's move
   set (`g_movesets` + 0x4D10 × slot + 36 × move) and copies `move_anim` / `move_anim2` from
-  `g_move_anims` / `g_move_anims2` (548 u16 per slot, 1,096 bytes apart). `wrestler_set_generic_move`
+  `g_move_anims` / `g_move_record_ids` (548 u16 per slot, 1,096 bytes apart). `wrestler_set_generic_move`
   uses the shared generic table at 0x800A6040 instead (weapon attacks add 5 × the object's type).
 - **`move_anim` is a code, not a file number.** `anim_style(w, part)` turns it into the animation
   file: s16 RAM table 0x8015A700[code] + 13090 + part (checked in RAM 2026-11-02: code 4790 → 13093,
@@ -176,7 +176,7 @@ After the four update passes `wrestlers_update_all` turns wrestlers with flags8a
 opponents, runs `objects_cleanup` and `objects_wrestler_contact`, sets `g_cpu_flags` (0x8009ED20, 1 for
 each slot the CPU does not play), then:
 
-- `wrestlers_ground_contact`: per wrestler `head_look_update` (the head-look lean toward the opponent,
+- `wrestlers_animate`: per wrestler `head_look_update` (the head-look lean toward the opponent,
   0x801593A8), the restart of a looping animation that ran out (anim player byte 5), the posing
   (`model_pose_in_place` -> `model_animate` with the slot's posing mode from wrestler_set_anim,
   0x801593D8), then **the frame advance: anim_frame + 1, anim_frames_left - 1**. model_animate gets a

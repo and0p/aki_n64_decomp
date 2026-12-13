@@ -116,7 +116,7 @@ struct Wrestler {
     u16 flags86;
     u16 flags88;
     u16 flags8a;  // ? RAM: 0x0300 standing, 0x2000 in a grapple / move or on the table, 0x8000 while falling through the table, 0x6000 getting up
-    u16 flags8c;  // ? 0x80 on the waiting partners on the apron
+    u16 flags8c;  // see flags8c:: in nm_enums.h; 0x80 TauntDone: set when a taunt completes, cleared when one starts
     u16 flags8e;
     u16 saved_end_flags;  // +0x90: end_flags saved by match_end before it clears them (read by the run-in)
     u16 tko_flags;  // +0x92: set by move_aftermath_check, read by state_2E_tko_check and animation frame events
@@ -176,7 +176,7 @@ struct Wrestler {
     u8 flags_f1;  // ? 0x08 set when this wrestler's ally has run in
     u8 idle_flags;  // +0xF2: idle_timer, stand_flags_update, tag checks
     u8 bonus_flags;  // +0xF3: bit 0x04 faster regen (60 frames) and spirit bonuses (spirit_exchange); move_aftermath_check
-    u8 act_flags;  // +0xF4: bits 0x0F in the air (grapple_attempt_resolve catches them); bit 0x04 lets ai_press_focus_switch start from 0x0A
+    u8 act_flags;  // +0xF4: bits 0x0F in the air (grapple_attempt_resolve catches them); bit 0x02 (Perched) lets ai_press_focus_switch start from 0x0A
     u8 call_flags;  // +0xF5: guest_referee_call / the apron wait; cleared by wrestler_set_state
     u8 stay_flags;  // +0xF6: stay down / referee count (0xA7, 0xA6, strike_land, run_inputs); cleared by wrestler_set_state
     u8 flags_f7;  // ? bits 0x0C cleared every frame, 0x01 cleared by wrestler_set_state
@@ -214,7 +214,7 @@ struct Wrestler {
     s16 move_repeat;  // +0x306: 1, or +1 when the same move starts again
     s16 move_num;  // +0x308: current move number (0-547)
     s16 move_anim;  // +0x30A: its animation, from g_move_anims
-    s16 move_anim2;  // +0x30C: the partner's animation, from g_move_anims2
+    s16 move_anim2;  // +0x30C: the partner's animation, from g_move_record_ids
     s16 move_anim2_prev;  // +0x30E
     u32 move;
     u8 hit_by;  // +0x314: slot (or object owner) of the last hit (object_hit_check)
@@ -560,6 +560,26 @@ struct WrestlerCtx {
     Wrestler *rec_c;
     Wrestler *rec_d;
 };
+
+struct AiListEntry {
+    s16 move;  // +0x00: move number
+    u8 fav;  // +0x02: nonzero for one of the wrestler's favourites
+    u8 _pad03;
+};
+static_assert(sizeof(AiListEntry) == 0x4, "AiListEntry size");
+static_assert(offsetof(AiListEntry, move) == 0x0, "AiListEntry.move");
+static_assert(offsetof(AiListEntry, fav) == 0x2, "AiListEntry.fav");
+static_assert(offsetof(AiListEntry, _pad03) == 0x3, "AiListEntry._pad03");
+
+struct AiMoveReach {
+    f32 reach;  // +0x00: how far the move reaches
+    s16 frames;  // +0x04: the animation's frames to the hit
+    s16 count;  // +0x06: times used, balanced by ai_pick_grapple_move
+};
+static_assert(sizeof(AiMoveReach) == 0x8, "AiMoveReach size");
+static_assert(offsetof(AiMoveReach, reach) == 0x0, "AiMoveReach.reach");
+static_assert(offsetof(AiMoveReach, frames) == 0x4, "AiMoveReach.frames");
+static_assert(offsetof(AiMoveReach, count) == 0x6, "AiMoveReach.count");
 
 // Byte-swap tables: (offset, element size, count) runs covering each N64-layout struct.
 inline constexpr SwapRun kVec3Swap[] = {
@@ -1510,6 +1530,16 @@ inline constexpr SwapRun kInputSlotSwap[] = {
     {0x32, 2, 1},  // InputSlot.held2
     {0x34, 2, 1},  // InputSlot.pressed2
     {0x36, 2, 1},  // InputSlot.held_prev
+};
+inline constexpr SwapRun kAiListEntrySwap[] = {
+    {0x0, 2, 1},  // AiListEntry.move
+    {0x2, 1, 1},  // AiListEntry.fav
+    {0x3, 1, 1},  // AiListEntry._pad03
+};
+inline constexpr SwapRun kAiMoveReachSwap[] = {
+    {0x0, 4, 1},  // AiMoveReach.reach
+    {0x4, 2, 1},  // AiMoveReach.frames
+    {0x6, 2, 1},  // AiMoveReach.count
 };
 
 }  // namespace nm

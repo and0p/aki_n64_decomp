@@ -149,7 +149,7 @@ void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height,
 // buffer at dst +4, each only when its id is nonzero. For each: file_lookup for its unpacked size (record +8); an
 // existing buffer is kept when the size is below 2057 (texture) / 33 (palette), else freed and cleared; a missing
 // buffer is allocated at max(size, 2056) / max(size, 32) bytes; then file_read into it.
-void file_read_cached(u32 dst, s16 file, s16 palette) {
+void tex_pair_load(u32 dst, s16 file, s16 palette) {
     u32 rec[4];
     u32 info[4];
     if ((u16)file != 0) {
@@ -179,14 +179,14 @@ void file_read_cached(u32 dst, s16 file, s16 palette) {
 }
 
 // N64 0x8000FA54: builds the display list of a HUD glyph node: the paletted image `glyph` (a texture / palette
-// pair filled by file_read_cached: texture byte 0 width - 1, byte 1 height - 1, byte 2 format 1 = 8-bit CI else
+// pair filled by tex_pair_load: texture byte 0 width - 1, byte 1 height - 1, byte 2 format 1 = 8-bit CI else
 // 4-bit CI, texels at +8) drawn at screen (x, y). The first time (node +16 zero) it allocates the list: 2560 bytes
 // for a glyph with x == 0.0 (compared as doubles), else (u32)x * 8 bytes (so with no glyph, x is a size in
 // commands), attaches the node to layer 0, adds it to the draw list and sets +25. With no glyph the list is just
 // G_ENDDL. Else: render mode, combiner, 1-cycle, point filtering, no perspective correction; the palette loaded to
 // TMEM 0x100 (16 colours for 4-bit, 256 for 8-bit); dl_textured_rect in 64 x 32 (4-bit) or 32 x 32 (8-bit)
 // tiles; then pipe sync, perspective correction and bilinear filtering back on, G_ENDDL.
-void hud_box_build(u32 node, u32 glyph, f32 x, f32 y) {
+void hud_image_build(u32 node, u32 glyph, f32 x, f32 y) {
     if (mem_u32(node + NODE_DL) == 0) {
         u32 size;
         if (glyph != 0 && (f64)x == 0.0) {

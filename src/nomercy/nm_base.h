@@ -68,4 +68,33 @@ void swap_runs(u8 *p, const SwapRun *runs, int nruns);
 [[noreturn]] void unported(const char *func, const char *what);
 #define NM_UNPORTED(what) ::nm::unported(__func__, what)
 
+// The checks the original's compiler put around every divide by a variable: `break 7` when the divisor is 0
+// (div and divu), `break 6` when a signed divide overflows (INT32_MIN / -1). The game stops there, so the host
+// does too (trap() reports the function and which check, then aborts) instead of running C++ undefined
+// behaviour. A divide by a constant has no checks in the original (it becomes a multiply) and stays a plain /.
+// The checks come before the quotient or remainder is used, so NM_REM traps exactly like NM_DIV.
+[[noreturn]] void trap(const char *func, const char *what);
+inline s32 div_trap(s32 a, s32 b, const char *func) {
+    if (b == 0) trap(func, "break 7: signed divide by zero");
+    if (b == -1 && a == INT32_MIN) trap(func, "break 6: signed divide overflow");
+    return a / b;
+}
+inline s32 rem_trap(s32 a, s32 b, const char *func) {
+    if (b == 0) trap(func, "break 7: signed divide by zero");
+    if (b == -1 && a == INT32_MIN) trap(func, "break 6: signed divide overflow");
+    return a % b;
+}
+inline u32 divu_trap(u32 a, u32 b, const char *func) {
+    if (b == 0) trap(func, "break 7: unsigned divide by zero");
+    return a / b;
+}
+inline u32 remu_trap(u32 a, u32 b, const char *func) {
+    if (b == 0) trap(func, "break 7: unsigned divide by zero");
+    return a % b;
+}
+#define NM_DIV(a, b) ::nm::div_trap((s32)(a), (s32)(b), __func__)
+#define NM_REM(a, b) ::nm::rem_trap((s32)(a), (s32)(b), __func__)
+#define NM_DIVU(a, b) ::nm::divu_trap((u32)(a), (u32)(b), __func__)
+#define NM_REMU(a, b) ::nm::remu_trap((u32)(a), (u32)(b), __func__)
+
 }  // namespace nm

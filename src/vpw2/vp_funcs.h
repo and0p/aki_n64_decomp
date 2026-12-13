@@ -3,8 +3,33 @@
 // that is not ported yet.
 #pragma once
 #include "vp_host.h"
+#include "vp_libultra.h"
 
 namespace vpw2 {
+
+// ---- records shared between files ----
+// The 8-byte bit reader of bitstream_init (as No Mercy's nm_main_text.h BitStream); the original keeps it on the
+// caller's stack (vp_main_model_tex.cpp).
+struct BitStream {
+    u32 buf;   // +0 N64 address of the bytes
+    u8 size;   // +4 length in bytes
+    u8 bit;    // +5 bit within the current byte (0-7)
+    u16 byte;  // +6 current byte
+};
+
+// ---- helpers shared between files ----
+// mtx_rotate_y (0x80010CE4, not ported yet) on a host matrix (a stack local in the original); the u32 form
+// writes RDRAM.
+void mtx_rotate_y(f32 *m, f32 deg);
+// mtx_mul_point_xz (0x80010F04) with host outputs (vp_main_anim_setup.cpp); the u32 form writes RDRAM.
+void mtx_mul_point_xz(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oz);
+// The library matrix helpers (0x80023310 and up), in vp_math.cpp; the u32 forms work on RDRAM.
+void mtx_identity(f32 *m);                                         // 0x800342E0 (guMtxIdentF)
+void mtx_scale(f32 *m, f32 x, f32 y, f32 z);                       // 0x800344C0 (guScaleF)
+void mtx_scale(u32 m, f32 x, f32 y, f32 z);
+void mtx_translate(f32 *m, f32 x, f32 y, f32 z);                   // 0x80034580 (guTranslateF)
+void mtx_mul_point(const f32 *m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz);  // 0x800345E0 (guMtxXFMF)
+void mtx_mul_point(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz);
 
 // ---- vp_aerial.cpp ----
 void dive_aim(Wrestler *w, Wrestler *o);
@@ -20,7 +45,7 @@ void state_7E_apron_dive(WrestlerCtx *ctx);
 
 // ---- vp_ai.cpp ----
 void ai_decide_engage_chance();
-void ai_try_grapple(s32 kind);
+void ai_try_running_attack(s32 kind);
 void ai_state_init(s32 slot);
 void ai_floor_timer(s32 slot);
 void ai_mode_history_push(s32 slot);
@@ -32,14 +57,14 @@ void ai_decide_apron_vs_floor();
 void ai_decide_apron_vs_ring();
 void ai_decide_apron_side();
 void ai_decide_floor();
-void ai_decide_apron_vs_apron();
-void ai_think();
+void ai_decide_apron_vs_area40();
+void ai_decide_area40_vs_area40();
 s32 ai_decide_tag();
 s32 ai_tag_partner_check();
 s32 ai_tag_help_check();
 s32 ai_tag_reach_check();
 s32 ai_tag_reach();
-s32 ai_press_focus_switch();
+s32 ai_partner_busy();
 s32 ai_tag_extra();
 s32 ai_tag_position(u16 loc, s32 quad, s32 zone);
 s32 ai_decide_floor_timeout();
@@ -182,16 +207,17 @@ void ai_mode_2_grapple_approach();
 void ai_mode_8_go_pin();
 
 // ---- vp_anim.cpp ----
-void wrestlers_ground_contact();
+void wrestlers_animate();
 void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode);
 s32 head_look_update(s32 slot, u32 lean);
 void wrestler_anim_invalidate(Wrestler *w);
+void anim_player_set(u8 *p, s16 anim);
 
 // ---- vp_bounds.cpp ----
 s32 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale);
 f32 lying_body_dist(Body *b, const Vec3 *point);
 s32 wrestler_slide(Wrestler *w, f32 scale);
-s32 wrestler_move_step(Wrestler *w, f32 scale, u16 mask, s32 exclude, s32 mode);
+s32 wrestler_push_apart(Wrestler *w, f32 scale, u16 mask, s32 exclude, s32 mode);
 u32 keep_in_bounds_self(Wrestler *w, f32 scale, u16 mask, u32 joints);
 u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const u8 *until, Vec3 *pts3, Vec3 *pt, u16 mask, u32 joints, s32 apply);
 void wrestler_translate(Wrestler *w, const Vec3 *d);
@@ -206,7 +232,7 @@ s32 fade_out_step(s32 r, s32 g, s32 b);
 s32 camera_state_class(s32 slot);
 
 // ---- vp_camera_frame.cpp ----
-void camera_frame_all(s16 word, u16 *slots);
+void camera_frame_pair(s16 word, u16 *slots);
 
 // ---- vp_camera_preset.cpp ----
 void camera_preset(s16 word, u16 *slots);
@@ -233,7 +259,7 @@ void state_99_spin_dazed(WrestlerCtx *ctx);
 void state_9A_spun(WrestlerCtx *ctx);
 s32 cover_side_pick(const Wrestler *rec, s32 angle);
 s32 down_count_allowed(const Wrestler *w);
-void ground_grapple_start(WrestlerCtx *ctx);
+void grapple_strikes_move_pick(WrestlerCtx *ctx);
 void state_3E_pair_receiver(WrestlerCtx *ctx);
 void state_42_corner_reversal(WrestlerCtx *ctx);
 void state_37_held_upside_down(WrestlerCtx *ctx);
@@ -264,8 +290,8 @@ void state_3D_pull_down(WrestlerCtx *ctx);
 void state_3F_place_up(WrestlerCtx *ctx);
 void state_41_corner_hang_flip(WrestlerCtx *ctx);
 void state_43_yank_down(WrestlerCtx *ctx);
-void state_2F_bleeding(WrestlerCtx *ctx, f32 scale);
-void state_51(WrestlerCtx *ctx);
+void wrestler_push_bounds_along_side(WrestlerCtx *ctx, f32 scale);
+void state_51_crouch_after_get_up(WrestlerCtx *ctx);
 
 // ---- vp_frame.cpp ----
 void stats_clear(s32 slot);
@@ -287,7 +313,7 @@ s32 run_in_try(s32 slot);
 s32 match_end_start(s32 winner, s32 loser, u32 code);
 void match_frame_extras();
 s32 clock_tick(s32 *c, s32 frames_per_second);
-void match_flags_clear(s32 *p, s32 a, s32 b);
+void clock_init(s32 *p, s32 a, s32 b);
 void match_tick();
 void run_in_check();
 s32 match_hud_hidden();
@@ -342,7 +368,7 @@ s32 double_team_slide(WrestlerCtx *ctx);
 s32 wrestler_slide_with(Wrestler *w, s32 slot, f32 scale);
 u16 keep_in_bounds_pair(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u32 joints);
 u16 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints);
-u16 keep_in_bounds_masked(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, Vec3 *pt, u32 joints);
+u16 keep_in_bounds_with_point(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, Vec3 *pt, u32 joints);
 void state_9E_floor_to_apron_grapple(WrestlerCtx *ctx);
 void floor_grapple_anim(WrestlerCtx *ctx);
 s32 object_spawn_for_move(Wrestler *w, Wrestler *other, s32 mode);
@@ -372,41 +398,346 @@ void hud_count_show(s16 count);
 void hud_countout_show();
 void hud_countout_number(s16 n);
 void hud_result_message(u32 cause);
-s32 wrestler_byte_363(s32 slot);
+s32 wrestler_opponent_slot(s32 slot);
 u16 wrestlers_status_bits();
-s32 hud_health_value(s32 slot);
+s32 wrestler_health_low(s32 slot);
 s32 hud_spirit_value(s32 slot, u32 value, u32 timer);
 void hud_clock_draw(s16 seconds, s16 minutes);
 
 // ---- vp_hud_bars.cpp ----
-void hud_draw_bars();
+void hud_messages_play();
 s32 hud_name_plate(const u32 *nodes, f32 y, s32 step);
-void hud_message_tick();
-s32 hud_panel_3(const u32 *nodes, f32 x, s32 step, s32 count);
+void hud_panels_show();
+s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count);
+void hud_init();
 
 // ---- vp_hud_draw.cpp ----
 void dl_sprite(u32 *dl, u32 image, u32 tlut, f32 x, f32 y);
 void hud_text_dl(u32 *dl, u32 item);
-void hud_font_height(u32 sprite, u32 out);
+void hud_palette_brightest_rgb(u32 sprite, u32 out);
 void hud_sprite_alloc(u32 sprite, u16 mode);
-void hud_quad_reset(u32 sprite, u32 rec);
+void hud_msg_quad_set_texture(u32 sprite, u32 rec);
 
 // ---- vp_hud_layout.cpp ----
 void hud_panels_hide();
-void hud_draw_panels();
+void hud_counts_tick();
 
 // ---- vp_hud_panels.cpp ----
 void hud_draw_all(s32 skip);
 void hud_free_nodes();
-void hud_portrait_load(u8 slot);
+void hud_panel_copy_template(u8 slot);
 void hud_slots_layout();
 void hud_panels_draw(s32 unused);
 
 // ---- vp_ladder.cpp ----
-void objects_wrestler_contact();
+void objects_update();
+
+// ---- vp_main_anim_setup.cpp ----
+void mesh_morph_load(u32 sprite, u16 tex, u16 pal);
+void hud_tint_text(u32 tlut, u8 channel);
+void gfx_pool_alloc(u32 pool, u16 n_vtx, u16 n_cmd);
+void gfx_pool_reset(u32 pool);
+void gfx_pool_free(u32 pool);
+u32 gfx_pool_take_vtx(u32 pool, u16 n);
+u32 gfx_pool_take_cmds(u32 pool, u16 n);
+void mtx_mul_point_xz(u32 m, f32 x, f32 y, f32 z, u32 ox, u32 oz);
+void model_build_set(s16 slot, s8 type);
+void vtx_bounds(u32 node, u32 center, u32 max, u32 min);
+s16 anim_slot_anim(s16 slot);
+u32 anim_slot_event(s16 slot);
+void anim_system_init();
+void hud_free_all();
+void model_scale_apply(s16 slot);
+void anim_load(s32 slot, s32 anim, s32 frame);
+f32 model_size_scale(s16 slot);
+void anim_record(s16 slot, u16 pose);
+void model_part_bounds(s16 slot);
+void func_80011CFC(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5);
+s16 func_800140CC(s16 slot);
+
+// ---- vp_main_appearance.cpp ----
+void band_recolour(s16 slot, u32 layer, s16 part, u8 band);
+s32 layer_palette_scan(u32 pal, u32 band, u16 *colours, u16 *keys);
+u8 layer_palette_keys(s16 slot, u32 list, u32 parts, u32 out);
+
+// ---- vp_main_arena.cpp ----
+void ring_build(s32 count, s32 arena);
+void ring_free();
+void func_8001D2F0(f32 a0);
+void func_8001DBB0();
+void func_8001DF48();
+void func_8001E180();
+
+// ---- vp_main_arena_fx.cpp ----
+void flare_sprites_build();
+
+// ---- vp_main_attires.cpp ----
+void tex_pal_load(s32 which);
+void func_800097F4();
+u32 func_80009A7C(s16 ch, s16 id);
+u32 func_80009B10(s32 id, s32 bank);
+u32 func_80009BA8(s16 name, s16 bank);
+s16 func_80009D50(s16 name);
+s32 func_80009E90(s16 name);
+s32 func_80009F44(s16 ch);
+
+// ---- vp_main_backstage.cpp ----
+void glare_update();
+void glare_free();
+
+// ---- vp_main_boot.cpp ----
+void sched_add_client(u32 client, u32 mq);
+void rom_dma(u32 rom, u32 dst, s32 len);
+void heap_free(u32 p);
+void sched_client_add(u32 sc, u32 client, u32 mq);
+void gfx_thread_init(s32 a0);
+void camera_viewproj_set(u32 cam, u32 proj, u32 view);
+void node_init(u32 node, s32 kind, f32 x, f32 y, f32 z);
+void draw_list_add_unique(u32 node);
+void node_attach_display(u32 node, s32 layer);
+u32 node_display_append(u32 node);
+u32 draw_rec_alloc();
+u32 heap_alloc(u32 size);
+void camera_persp_norm_set(u32 cam, u16 persp_norm);
+void func_8000179C(u32 cam, u8 horizon, u8 row);
+
+// ---- vp_main_cam_material.cpp ----
+void camera_view_build(u32 cam, f32 roll, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, u16 horizon);
+void draw_call(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz);
+void vec3_set(u32 out, f32 x, f32 y, f32 z);
+void light0_color_set(u8 r, u8 g, u8 b, u8 a);
+void lights_init();
+u32 material_dl_build(u32 mat, s16 state_from_caller);
+void material_dl_build_prim(u32 mat);
+void material_dl_build_untextured(u32 mat);
+void camera_eye_get(f32 *x, f32 *y, f32 *z);
+void camera_target_get(f32 *x, f32 *y, f32 *z);
+
+// ---- vp_main_gfx_audio.cpp ----
+void gfx_flag_clear(u32 a, u32 b);
+void gfx_sync(u32 frame);
+void gfx_sync_none();
+void gfx_sync_end();
+void gfx_sync_reset();
+s32 sfx_is_playing(u32 handle);
+u32 music_song_start(u32 song);
+void music_stop(s32 speed);
+s32 music_is_playing();
+void lzss_decode(u32 src, u32 dst);
+u32 sfx_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio);
+u32 *file_read(u32 *info, u16 id, u32 dest);
+u32 func_80003944(s32 n);
+u32 func_80003AE8(s32 n, s32 vol, s32 pan, s32 restart, s32 prio);
+
+// ---- vp_main_hands_sfx.cpp ----
+void crowd_sfx_play(s32 id);
+void scene_setup(s32 a0);
+void hand_skin_copy(s32 slot);
+s32 sfx_play(s32 id);
+void models_reset();
+void func_800182F0();
+
+// ---- vp_main_mesh_tex.cpp ----
+void sprite_tex_overlay(u32 sprite, u16 tex_file, u16 pal_file, u8 base, u8 count, u8 first, u8 mode);
+void sprite_flip_x(u32 sprite);
+void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a);
+void node_buffers_free(u32 node, u32 rec);
+void mesh_load(u32 mesh, u32 pool, u16 file);
+void mesh_free(u32 mesh);
+void tex_file_load(u32 tex, u16 tex_file, u16 pal_file);
+void tex_file_free(u32 tex);
+void vtx_ring_init(u32 ring);
+void node_free(u32 ring);
+void vtx_ring_draw(u32 ring, u32 node, u32 mesh, u32 tex);
+void camera_set_view(u32 cam, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz);
+void func_8000D364(u32 p, u32 value);
+
+// ---- vp_main_model_nodes.cpp ----
+void limb_shadows_init(u32 nodes, u32 parts);
+void limb_shadows_free(u32 nodes, u32 parts);
+void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b);
+void model_nodes_build(u32 rec, s16 slot);
+void wrestler_models_draw();
+
+// ---- vp_main_model_tex.cpp ----
+void appearance_unpack(u32 packed, u8 *appearance);
+void ring_bounce_start(u16 id);
+
+// ---- vp_main_models.cpp ----
+void models_init(s32 slot, s32 name, s32 bank);
+void wrestler_nodes_mode_set(s32 slot, u8 mode);
+void wrestler_model_free(s32 slot);
+s32 camera_distance_lod(f32 x, f32 z);
+void shadow_node_place(u32 node, f32 x, f32 y, f32 z);
+void func_80014A40(s32 slot, f32 a1, f32 a2);
+void func_80014CE0(s16 slot, u8 *app, s16 profile_byte);
+void func_8001504C(s32 slot);
+
+// ---- vp_main_music.cpp ----
+s16 music_track_current();
+void voices_reset();
+void voices_stop();
+void voices_update(s32 paused);
+
+// ---- vp_main_object_fx.cpp ----
+u32 dl_load_ci4_texture(u32 tex, u32 dl, u16 kind);
+void object_fx_draw(s16 obj);
+u16 object_fx_colour5551(s16 obj);
+u32 dl_textured_quad(u32 tex, u32 dl, u32 vtx);
 
 // ---- vp_main_objects_draw.cpp ----
-void weapon_models_free();
+void match_texts_free();
+void objects_draw();
+void bitstream_init(BitStream *bs, u32 buf, u8 size);
+u32 bitstream_read(BitStream *bs, s32 n);
+
+// ---- vp_main_pads.cpp ----
+void pads_read(s32 a0);
+void rumble_probe(s32 a0);
+void rumble_start(s32 a0);
+void rumble_stop(s32 a0);
+void rumble_reset(s32 mode);
+void func_800049E8(s32 mode);
+
+// ---- vp_main_ring.cpp ----
+void rope_shape(u32 vtx, s32 side);
+u32 rope_dl(u32 dl);
+
+// ---- vp_main_ropes.cpp ----
+void rope_build_side(s32 side);
+void ropes_follow_limbs();
+void rope_pull_to(s16 side, s16 rope, s16 kind, s16 frames, f32 along, f32 out, f32 height);
+void ring_rope_push(s32 kind, s32 side, f32 along);
+void ropes_build();
+void ropes_tick();
+void rope_side_free();
+void barrier_update();
+u32 barrier_side_get(s32 q);
+void func_8001F4FC(s16 slot, s16 limb, s16 side, s16 rope);
+
+// ---- vp_main_scene.cpp ----
+void draw_rec_centre(u32 node);
+void light_set(u32 nodes, u32 dir, s32 a2, s32 a3);
+void node_tree_light(u32 node);
+s32 view_x_less(u32 a, u32 b);
+void shadows_update();
+void scene_nodes_select(s32 a0);
+void func_80001B0C();
+void func_80001C00(u8 idx, const u8 *rgba);
+
+// ---- vp_main_texdl.cpp ----
+void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height, s32 block_w, s32 block_h, s32 s_start, s32 t_start, s32 s_end, s32 t_end, f32 x, f32 y);
+void file_read_cached(u32 dst, s16 file, s16 palette);
+void hud_box_build(u32 node, u32 glyph, f32 x, f32 y);
+void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha);
+void node_free_buffers(u32 node);
+void sprite_free(u32 sprite);
+void ptr_pair_free(u32 pair);
+void tex_mirror_x(u32 tex);
+u32 scenery_object(u32 parts, u32 files, u32 palettes, s16 count);
+void node_bind_model(u32 node, u32 table, u32 dl, s16 index);
+void vtx_set_xy(u32 vtx, s16 x, s16 y, u16 s, u16 t, u8 r, u8 g, u8 b, u8 a);
+void func_800103F8(u32 parts, u32 dl, s16 count);
+void func_800106CC(u32 node, u32 parts, u32 user, s16 index);
+
+// ---- vp_main_text.cpp ----
+s32 glyph_draw(u32 str, u32 bitmap, s32 x, s32 y, s32 pitch, u32 flags);
+u32 glyph_get(u32 str, u32 flags);
+s32 func_80007390(u32 str);
+s32 func_800074B8(u32 str, u32 flags);
+
+// ---- vp_main_text_objects.cpp ----
+u32 number_format(u32 out, s32 value, u32 flags);
+u32 text_create(u32 str, u32 flags);
+void func_80008A08(u32 text, u32 flags);
+void func_80008C88(u32 text, u32 scratch, u8 colour);
+void func_80009278(u32 text);
+
+// ---- vp_main_textures.cpp ----
+void mesh_tris_build(u32 part, u32 mesh);
+void mesh_tris_build_b(u32 rec, u32 mesh);
+void mesh_verts_build(u32 vtx, u32 mesh);
+void dl_alloc(u32 part, s16 verts, s16 tris, s16 cmds);
+void sprite_init(u32 sprite);
+void node_setup_part(u32 node, u32 part, u32 pool, s16 file, u32 w0, u32 w1, u32 w2);
+void tlut_greyscale(u32 tlut, u16 count);
+void texture_load(u32 sprite, s16 tex, s16 pal);
+void texture_stamp_layer(u32 slot, u16 tex, u16 pal, u8 band, u8 count, s8 yoff, s8 row);
+void mesh_part_load(u32 part, u16 file);
+void node_sprite_init(u32 node, u32 sprite, s8 kind, f32 x, f32 y, f32 z);
+void func_8000C40C(u32 p, s16 n);
+
+// ---- vp_main_unsorted.cpp ----
+void func_80003BD4(s8 vol);
+void func_80003C34(s32 vol);
+void nullsub_1(s32 a0);
+f32 func_80004228(f32 x, f32 z);
+void func_800078DC(u32 text, u32 flags);
+void func_80007D44(u32 text, u32 flags);
+u32 func_8000ACB4(s32 id, s32 variant);
+u32 func_8000ADEC(s32 id);
+void func_8000C824(u32 part);
+u32 func_800118C0(s32 anim);
+void func_800140FC(s16 slot);
+void func_80014168(u32 sprite, s16 tex, s16 pal, s16 slot, s16 node);
+void func_80014284(u32 part, u32 mask, u16 colour);
+void func_80014594(s16 slot);
+void func_80014658(s16 slot, s16 tex_class);
+s32 func_80015A78(s16 slot, s16 roster, s32 costume);
+void func_8001600C(s32 a0);
+void func_8001606C(s16 slot, s16 id);
+s16 func_80016478(s16 slot, s16 kind);
+void func_800164FC(s32 track, s32 fade, s32 level);
+void func_80016B54();
+void func_80016C2C();
+s16 func_80016C88(s16 id);
+s16 func_80016DC4();
+void func_80016FCC();
+s16 func_8001707C(s16 id);
+void func_8001743C(s32 pad, s32 count, s32 on, s32 off);
+void func_80017C68(u32 rec, s16 slot, s16 which);
+s32 func_800186D0(s32 field, s16 code);
+s32 func_8001870C(s16 code);
+s32 func_8001871C(s32 field, s16 code);
+void func_80018758(u32 rec, const u8 *src, u8 variant, u8 set);  // src: the caller's host appearance copy
+void func_800188AC(const u8 *appearance, u32 rec);
+void func_8001A858(u8 *app, u32 rec);
+void nullsub_2(u32 rec);
+void func_8001A8A4(s16 slot, u32 layers, u32 parts, u8 band, s8 row);
+void func_8001AA0C(s16 slot, u32 layers, u32 parts, s8 type);
+void func_8001AB84(s16 slot, u32 rec);
+void func_8001B5B4(s16 slot, u32 rec);
+void func_8001B93C(s16 slot, s16 ramp, u8 band);
+void func_8001BA40(s16 slot, u32 rec);
+void func_8001C0D4(u32 pair, u32 out);
+void func_8001C160(s16 slot, u32 rec);
+void func_8001C210(s16 name, s16 bank, u8 *appearance);
+s32 func_8001C230();
+s32 func_8001C238();
+s32 func_8001C240();
+s32 func_8001C248(s32 /*body*/);
+s32 func_8001C250(s8 body, s8 idx);  // body not read
+s32 func_8001C284(s8 flag, s8 idx);
+s32 func_8001C2C8(s32 /*body*/, s32 /*lower*/, s32 /*upper*/);
+s32 func_8001C2D0(s32 /*body*/, s32 /*lower*/, s32 /*upper*/);
+s32 func_8001C2D8(s32 /*body*/, s32 /*lower*/, s32 /*upper*/);
+s32 func_8001C2E0(s32 /*body*/, s32 /*lower*/, s32 /*upper*/);
+s32 func_8001C2E8(s32 /*body*/, s32 /*lower*/, s32 /*upper*/);
+s32 func_8001C2F0();
+s32 func_8001C2F8();
+s32 func_8001C300(s32 /*style*/);
+s32 func_8001C308(s32 /*style*/, s32 /*shape*/);
+s32 func_8001C310(s32 a0, s32 a1, s32 part);
+s32 func_8001C33C(s32 /*style*/, s32 /*shape*/);
+s32 func_8001C344(s32 /*style*/, s32 /*shape*/);
+s32 func_8001C34C(s32 /*style*/, s32 /*shape*/);
+s32 func_8001C354();
+s32 func_8001C35C();
+s32 func_8001C364();
+s32 func_8001C36C();
+s32 func_8001C374();
+s16 func_8001E6FC();
+void func_800218AC();
 
 // ---- vp_match.cpp ----
 void match_main();
@@ -434,15 +765,39 @@ s32 angle_add(s32 a, s32 b);
 void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out);
 s32 vec_xz_angle(f32 x, f32 z);
 void vec_from_angle(s32 angle, f32 len, Vec3 *out);
+f32 cosf_n64(f32 x);
+f32 sinf_n64(f32 x);
 
 // ---- vp_model.cpp ----
 void slot_load_b(s32 slot, u32 data);
+void mtx_mul(const f32 *a, const f32 *b, f32 *out);
+void node_tree_update(u32 node);
+f32 absf_b(f32 x);
+unsigned long long bits_read(u32 data, s32 n, s32 go);
+void wrestler_data_unpack(u32 rec, u32 data);
+void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az);
+void mtx_set_translation(u32 m, f32 x, f32 y, f32 z);
+void mtx_set_translation(f32 *m, f32 x, f32 y, f32 z);  // the same on a host matrix
+void mtx_rotate_y(u32 m, f32 deg);
+void anim_stream_fetch(s32 slot, s32 wait);
+void anim_stream_open(s16 slot, s16 anim);
+void anim_stream_advance(s32 slot);
+void model_build_skin(s16 slot);
+u32 anim_decode_joint(u32 src, Vec3 *rot, Vec3 *pos);
+void anim_frame_events(s16 slot, s16 frame);
+s16 wrestler_model_visible(s16 slot, s16 visible);
+void file_lookup(u32 *out, u16 id);
+void model_decode_frame(s16 slot);
+void model_decode_frame_interp(s16 slot, s16 phase);
+void ropes_release_all(s32 slot);
+void func_800129C4(s16 slot, s16 frame, s8 mode);
+void func_80013F20(s16 slot, s16 limb);
 
 // ---- vp_new.cpp ----
-void state_1D_anim_frame_event_a(WrestlerCtx *ctx);
-void state_32(WrestlerCtx *ctx);
-void state_75_hit_holding_weapon(WrestlerCtx *ctx);
-void state_B1(WrestlerCtx *ctx);
+void state_1D_l_vs_runner(WrestlerCtx *ctx);
+void state_32_bleeding(WrestlerCtx *ctx);
+void state_75_grapple_deflect(WrestlerCtx *ctx);
+void state_B1_against_side_ropes(WrestlerCtx *ctx);
 void state_5A_grapple_strikes_attacker(WrestlerCtx *ctx);
 void state_5B_grapple_strikes_defender(WrestlerCtx *ctx);
 void state_5C_ground_strikes_start_attacker(WrestlerCtx *ctx);
@@ -451,62 +806,63 @@ void state_5E_ground_strikes_approach_attacker(WrestlerCtx *ctx);
 void state_5F_ground_strikes_approach_defender(WrestlerCtx *ctx);
 void state_60_ground_strikes_attacker(WrestlerCtx *ctx);
 void state_61_ground_strikes_defender(WrestlerCtx *ctx);
-void ai_mode_22_walk_and_pick_up();
-void ai_mode_23_pick_up();
-void ai_mode_25_strike_downed();
+void ai_mode_22_pick_up();
+void ai_mode_23_pickup();
+void ai_mode_25_strike();
 void ai_mode_26_grapple();
 void ai_mode_30_grapple_strikes();
 void ai_mode_31_grapple_strikes_defend();
-void ai_mode_43_leave_ring_through_ropes();
-void ai_mode_48();
-void ai_mode_49();
-void ai_mode_50();
-void ai_mode_53();
-void ai_mode_56();
-void ai_mode_62();
-void ai_mode_65();
-void ai_mode_66();
-void ai_mode_67();
-void ai_mode_81();
-void ai_mode_83_c_left_at_downed();
-void ai_mode_87_c_left_or_strike_at_downed();
-void ai_mode_97_hit_candidates();
-void ai_mode_99();
-void ai_mode_103();
-void ai_mode_104();
-void ai_mode_105();
-void ai_mode_111();
+void ai_mode_43_leave_ring();
+void ai_mode_48_taunt_unless_special();
+void ai_mode_49_walk_to_opponent();
+void ai_mode_50_run();
+void ai_mode_53_wait_then_grapple();
+void ai_mode_56_hold_block();
+void ai_mode_62_c_left();
+void ai_mode_65_wait_long();
+void ai_mode_66_dodge_dive();
+void ai_mode_67_move_from_corner();
+void ai_mode_81_walk_down();
+void ai_mode_83_c_left_at_downed_opponent();
+void ai_mode_87_c_left_or_strike_at_downed_opponent();
+void ai_mode_97_walk_to_opponent_zone_axis();
+void ai_mode_99_run_attack();
+void ai_mode_103_go_to_corner();
+void ai_mode_104_finisher_taunt_then_grapple();
+void ai_mode_105_corner_set_up();
+void ai_mode_111_ropes_l_move();
 void ai_mode_116_ground_strikes();
 void ai_mode_117_ground_strikes_defend();
-void ai_mode_124_lockup_l_or_c_up();
-void ai_mode_126();
-void ai_mode_128();
-void ai_mode_132();
-void ai_mode_133();
-void ai_mode_134();
-void state_89_lift_object(WrestlerCtx *ctx);
-void state_78(WrestlerCtx *ctx);
-void state_2D(WrestlerCtx *ctx);
-void state_56(WrestlerCtx *ctx);
-void state_57(WrestlerCtx *ctx);
-void state_A4(WrestlerCtx *ctx);
-void state_A5(WrestlerCtx *ctx);
-void state_B0(WrestlerCtx *ctx);
-void state_96_cage_yank(WrestlerCtx *ctx);
-void state_80(WrestlerCtx *ctx);
-void state_A6(WrestlerCtx *ctx);
-void state_AA(WrestlerCtx *ctx);
-void state_AB(WrestlerCtx *ctx);
-void state_93(WrestlerCtx *ctx);
+void ai_mode_124_lockup_whip();
+void ai_mode_126_special_move();
+void ai_mode_128_timed_follow_up_strike();
+void ai_mode_132_keep_running();
+void ai_mode_133_go_to_place_40();
+void ai_mode_134_walk_down_from_place_40();
+void state_89_carried_escape(WrestlerCtx *ctx);
+void state_78_climb_onto(WrestlerCtx *ctx);
+void state_2D_floor_strike_at_apron(WrestlerCtx *ctx);
+void state_56_lockup_struggle_attacker(WrestlerCtx *ctx);
+void state_57_lockup_struggle_defender(WrestlerCtx *ctx);
+void state_A4_running_corner_grapple_attacker(WrestlerCtx *ctx);
+void state_A5_running_corner_grapple_defender(WrestlerCtx *ctx);
+void state_B0_place_40_grapple_defender(WrestlerCtx *ctx);
+void state_96_tag_out(WrestlerCtx *ctx);
+void state_80_apron_to_ring_move(WrestlerCtx *ctx);
+void state_A6_do_nothing(WrestlerCtx *ctx);
+void state_AA_place_40_to_apron(WrestlerCtx *ctx);
+void state_AB_apron_to_place_40(WrestlerCtx *ctx);
+void state_93_crowd_weapon_grab(WrestlerCtx *ctx);
 
 // ---- vp_object.cpp ----
-void object_pose_in_place();
+void objects_cleanup();
 s32 object_free_slot();
 f32 weapon_tip_point(Wrestler *w, Vec3 *out);
+void object_model_update(s32 obj, s32 holder, s32 type, ObjectPose *io);
 
 // ---- vp_pause.cpp ----
-s32 pause_menu_draw(u32 *dl, s16 opening);
-void pause_menu();
+s32 pause_menu_backdrop(u32 *dl, s16 opening);
+void pause_menu_init();
 void pause_menu_free();
 s16 pause_menu_update(s32 player);
 
@@ -514,7 +870,7 @@ s16 pause_menu_update(s32 player);
 void replay_record();
 
 // ---- vp_results.cpp ----
-void results_screen_build();
+void text_layer_build();
 void results_page_text(u32 *dl);
 s32 results_page_draw();
 
@@ -522,6 +878,7 @@ s32 results_page_draw();
 s32 rand_pool_next();
 s32 rng_match();
 s32 chance_check(s32 n);
+u32 rng_main();
 
 // ---- vp_run.cpp ----
 void state_33_settle(WrestlerCtx *ctx);
@@ -548,12 +905,12 @@ void state_9B_roll(WrestlerCtx *ctx);
 void state_9C_climb(WrestlerCtx *ctx);
 void state_A2_running_grapple_attacker(WrestlerCtx *ctx);
 void state_A3_running_grapple_defender(WrestlerCtx *ctx);
-s32 wrestler_translate_pushed(Wrestler *w, const Vec3 *d, s32 exclude);
-u16 wrestler_translate_bounded(Wrestler *w, u32 joints, const Vec3 *d);
+s32 wrestler_probe_contact(Wrestler *w, const Vec3 *d, s32 exclude);
+u16 wrestler_probe_walls(Wrestler *w, u32 joints, const Vec3 *d);
 s32 dpad_to_side(u16 buttons);
 s32 dpad_diagonal_quadrant(u16 buttons);
 s32 climb_check(Wrestler *w, Wrestler *o);
-void settle_zone(Wrestler *w);
+void apron_settle_on_side(Wrestler *w);
 void state_15_run_into_corner(WrestlerCtx *ctx);
 void state_17_run_knockout_fall(WrestlerCtx *ctx);
 s32 run_toward_ropes_check(Wrestler *w);
@@ -577,11 +934,11 @@ void health_regen(Wrestler *w, s32 op);
 s32 illegal_check(Wrestler *w);
 s32 wrestler_may_act(Wrestler *w);
 s32 stand_flags_update(Wrestler *w);
-void illegal_man_check(Wrestler *w);
+void tag_reach_flags_update(Wrestler *w);
 s32 apron_grapple_start(const Wrestler *w, const Wrestler *o);
 s32 input_apron_moves(WrestlerCtx *ctx, u16 dpad);
 s32 may_act_b(const Wrestler *w, u16 dpad);
-s32 input_weapon_grab_zone(WrestlerCtx *ctx, u16 dpad_hi);
+s32 input_c_up_drop_down(WrestlerCtx *ctx, u16 dpad_hi);
 s32 input_climb_turnbuckle(WrestlerCtx *ctx, u16 dpad);
 s32 input_a(WrestlerCtx *ctx);
 s32 input_stir(Wrestler *w, Wrestler *opp, u16 held);
@@ -590,8 +947,8 @@ s32 input_l(WrestlerCtx *ctx);
 s32 input_stick(WrestlerCtx *ctx);
 s32 corner_free(const Wrestler *w);
 void state_1C_corner_taunt(WrestlerCtx *ctx);
-void state_77_climb_onto(WrestlerCtx *ctx);
-s32 input_leapfrog(WrestlerCtx *ctx);
+void state_77_drop_down(WrestlerCtx *ctx);
+s32 input_run(WrestlerCtx *ctx);
 void state_00_pre_bell(WrestlerCtx *ctx);
 void taunt_hold_opponent(WrestlerCtx *ctx);
 
@@ -624,7 +981,7 @@ void input_history_clear(s32 slot);
 void input_press_kind(s32 slot, u8 *out);
 s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op);
 s32 input_cup_opponent(WrestlerCtx *ctx);
-void strike_across_ropes(WrestlerCtx *ctx);
+void apron_strike_start(WrestlerCtx *ctx);
 void state_31_tko_check(WrestlerCtx *ctx);
 void state_38_knocked_back(WrestlerCtx *ctx);
 void state_50_block_hit(WrestlerCtx *ctx);
@@ -632,7 +989,7 @@ void wrestler_start_move(Wrestler *w, s32 from, s32 move);
 void wrestler_set_generic_move(Wrestler *w, s32 move);
 void stats_count(const Wrestler *w, s32 kind);
 void wrestler_settle_pose(Wrestler *w);
-void apply_damage(Wrestler *w, s32 kind);
+void point_rule_deduct(Wrestler *w, s32 kind);
 s32 chance_roll(Wrestler *w, Wrestler *opp, s32 kind);
 s32 wrestler_health_eff(const Wrestler *w);
 void strike_land(Wrestler *w, Wrestler *target, u32 flags);
@@ -670,169 +1027,169 @@ void state_97_apron_partner(WrestlerCtx *ctx);
 void state_B2_test_pose(WrestlerCtx *ctx);
 
 // ---- vp_unsorted.cpp ----
-s32 func_800E7374(u32 *dl, s16 draw);
-void func_800E8948(s16 slot, s16 id);
-s32 func_800E8A08();
-void func_800E97CC();
-s32 func_800EA7F4(const u32 *nodes, s32 step);
-void func_800EAA28(s32 count);
+s32 pause_menu_sprites(u32 *dl, s16 draw);
+void hud_slot_name_text(s16 slot, s16 id);
+s32 winner_theme_track();
+void hud_layout_init();
+s32 hud_clock_event_draw(const u32 *nodes, s32 step);
+void match_hud_init(s32 count);
 void nullsub_4();
 void nullsub_5();
-void nullsub_6(s32 slot, s32 opponent);
-void func_800EF3BC();
-void func_800EF698(s16 kind, s16 value);
-void func_800EF834();
-void func_800EF898();
-void func_800EF8FC();
-void func_800EF91C();
-void func_800EF93C(s16 n);
-void func_800EFA0C(s16 n);
-void func_800EFADC(s16 n);
-void func_800EFBAC();
-void func_800EFBD4(s16 kind);
-void func_800F0054(s32 paused);
-s32 func_800F04B0(s16 id);
-s32 func_800F051C();
+void opponent_changed_stub(s32 slot, s32 opponent);
+void hud_caption_tick();
+void ref_count_reset(s16 kind, s16 value);
+void hud_submission_message();
+void hud_near_fall_message();
+void hud_caption_pin_count();
+void hud_caption_count_out();
+void hud_points_message_kind1(s16 n);
+void hud_points_message_kind2(s16 n);
+void hud_points_message_kind0(s16 n);
+void hud_caption_clear();
+void point_rule_caption(s16 kind);
+void match_draw(s32 paused);
+s32 music_select(s16 id);
+s32 music_selected();
 void nullsub_7();
 void nullsub_8();
-void func_800F8F88(Wrestler *w, s32 state);
-void func_800F9090(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b);
-void func_800F90F0(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b);
-void func_800F9138(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b);
-void func_800F9260(Wrestler *w);
-void func_800F9320(Wrestler *a, Wrestler *b, s32 *angle_out, f32 *dist_out);
-void func_800F9538(Wrestler *w, const Vec3 *to, s32 frames);
-void func_800F96D0(Wrestler *w, const Vec3 *from, void *out, u16 mask);
-void func_800F98C4(Wrestler *w, void *out);
-s32 func_800F9CA4(Wrestler *w, u16 dpad);
-void func_800F9E7C(Wrestler *w);
-s32 func_800FA04C(Wrestler *w, u16 pressed);
-s32 func_800FB76C(Wrestler *w);
-s32 func_800FB8A8(void);
-s32 func_800FB940(const Wrestler *w, const Wrestler *o, s32 move);
-void func_800FBEF8(Wrestler *w);
+void wrestler_set_state_free(Wrestler *w, s32 state);
+void wrestler_pair_set_state_move(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b);
+void wrestler_pair_set_state_now(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b);
+void wrestler_pair_set_state(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b);
+void pair_link_clear_others(Wrestler *w);
+void wrestler_angle_dist_to(Wrestler *a, Wrestler *b, s32 *angle_out, f32 *dist_out);
+void slide_vector_from_point(Wrestler *w, const Vec3 *to, s32 frames);
+void wrestlers_by_distance(Wrestler *w, const Vec3 *from, void *out, u16 mask);
+void wrestler_contact_list(Wrestler *w, void *out);
+s32 dpad_side_for_facing(Wrestler *w, u16 dpad);
+void rope_rebound_slide(Wrestler *w);
+s32 opponent_switch_nearest(Wrestler *w, u16 pressed);
+s32 wrestler_snap_to_rope_line(Wrestler *w);
+s32 match_can_interrupt(void);
+s32 move_allowed(const Wrestler *w, const Wrestler *o, s32 move);
+void point_rule_caption_check(Wrestler *w);
 s32 func_800FBF90(void);
-void func_800FD3DC();
-void func_800FDB50();
-s32 func_800FE1DC();
-void func_8010057C();
-void func_80100BD0();
-void func_80101334();
-void func_80101CAC();
-void func_8010232C();
-void func_80102970();
-void func_80102DCC();
-void func_801040D0();
-void func_8010619C();
-void func_80106284();
-void func_8010638C();
-s32 func_80107CC4();
-void func_80109084();
-s32 func_80109B08(s32 slot);
-s32 func_80109CF0(s32 slot);
-void func_8010C78C(WrestlerCtx *ctx);
-s32 func_8010C808(WrestlerCtx *ctx);
-s32 func_8010C8D8(WrestlerCtx *ctx);
-s32 func_8010CA04(WrestlerCtx *ctx);
-s32 func_8010CCC0(WrestlerCtx *ctx);
-void func_8010CE50(WrestlerCtx *ctx);
-s32 func_8010CF88(s32 slot);
-s32 func_8010CFD0(s32 slot);
-void func_8010D404(s32 mode);
-void func_8010D460(s32 mode);
-void func_8010D4B8(u32 table);
-void func_8010D590(u32 table);
-f32 func_8010DB94(s32 side, const Vec3 *p);
-void func_8010DDB8();
-s32 func_80111E88();
-void func_80113A58(s32 *out);
-s32 func_80113B5C();
-s32 func_80113CA0();
-void func_80114A44(s32 n);
-s32 func_8011E6DC();
-s32 func_8011E7E4();
-s32 func_8012396C(WrestlerCtx *ctx, s32 angle);
-void func_801255E0(Wrestler *w, s32 damage, s32 mode);
-s32 func_80125630(const Wrestler *w, s32 *hits, s32 *ratio);
-s32 func_801256C4(Wrestler *a, Wrestler *b, Wrestler *c);
-s32 func_80125B08(Wrestler *w, Wrestler *other, s32 op);
-u8 func_80128660();
-s32 func_801286C0(s32 slot);
-void func_80128A8C();
-s32 func_80128AD8();
-void nullsub_9();
-void func_8012C36C();
-void func_8012C75C(s32 *winners, s32 *losers);
-void func_8012C9AC(s32 *bins);
-s32 func_8012CB50(s32 *bins, s32 from_top);
-void func_8012CC2C(u32 *code);
-s32 func_8012D024(Wrestler *w, s32 code);
-s32 func_8012D118(Wrestler *w, s32 *out, u32 mask);
-s32 func_8012D3B4(const s32 *list, s32 *out, u32 mask);
-s32 func_8012E9C0(WrestlerCtx *ctx, s32 d);
-void func_8013067C(Wrestler *w, s32 region, f32 amount);
-s32 func_80130D00(s32 slot);
-s32 func_80130D34(s32 slot);
-void func_8013100C(Wrestler *w);
-s32 func_80133834(Wrestler *w, u16 dpad);
-s32 func_80133A34(const Wrestler *w);
-void func_80134850(Wrestler *w, s32 kind, s32 *out);
-void func_80134AA0(Wrestler *w, s32 a, u32 bits);
-void func_80135E90(Wrestler *w);
-s32 func_80139380(WrestlerCtx *ctx);
-s32 func_8013949C(WrestlerCtx *ctx);
-void func_8013A198(Wrestler *att, Wrestler *def);
-s32 func_8013E200(Wrestler *w, const Vec3 *p, s32 kind);
-s32 func_8013E490(Wrestler *w, u16 mask, s32 exclude, f32 scale);
-void func_8013E660(WrestlerCtx *ctx);
-u16 func_8013EB78(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints);
-s32 func_8013F5B0(const Vec3 *from, const Vec3 *to);
-s32 func_8013F5E4(s32 *angle, s32 target, s32 step);
-s32 func_8013F67C(s32 a, s32 b);
-void func_8013F73C(f32 x, f32 z, f32 *len, s32 *angle);
-void func_8013F830(const Vec3 *from, const Vec3 *to, s32 frames, Vec3 *out);
-f32 func_8013F880(const Vec3 *from, const Vec3 *to, void *out);
-s32 func_8013F930(const Vec3 *from, const Vec3 *to);
-f32 func_8013F9B4(const Vec3 *from, const Vec3 *to, void *out);
-f32 func_8013FA64(const Vec3 *from, const Vec3 *to, void *out);
-s32 func_8013FB14(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out);
-s32 func_8013FBE8(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out);
-u32 func_8013FCBC(Wrestler *a, Wrestler *b);
-void func_801400F8(Wrestler *w, Body *out, s32 a2);
-void func_80140CF8(Wrestler *w, s32 anim, s32 mode);
-void func_8014158C(Wrestler *w);
-s32 func_80141C90(Wrestler *w, Wrestler *opp, s32 kind);
-void func_80141E2C();
-s32 func_80142BCC();
-void func_80142C74(Wrestler *w, const Vec3 *d);
-s32 func_80142F20(Wrestler *w, s32 dir);
-s32 func_801476EC(Wrestler *w, Wrestler *o);
-void func_801487D8(Wrestler *w);
-s32 func_80148DB8(Wrestler *a, Wrestler *b);
-void func_80148E00(Wrestler *w, Wrestler *p, s32 corner);
-void func_8014967C(Wrestler *w);
-void func_8014D03C(s32 slot, u32 data, u32 attrs);
-s32 func_8014DF78(WrestlerCtx *ctx, u32 dpad, s32 mode);
-s32 func_8014E198(WrestlerCtx *ctx, u32 dpad);
-s32 func_8014E4A0(WrestlerCtx *ctx);
-s32 func_8014E570(WrestlerCtx *ctx, u32 mask);
-s32 func_8014E784(WrestlerCtx *ctx, u32 mask);
-s32 func_8014E81C(WrestlerCtx *ctx, u32 mask);
-s32 func_8014F6C8(WrestlerCtx *ctx);
-void func_8014F8E4(Wrestler *w, u32 mask);
-void func_80150580();
-s32 func_801505D8(Wrestler *w, s32 flags);
-void func_801509CC(Wrestler *w);
-void func_80150C28(u32 rec);
-s32 func_80150F8C(WrestlerCtx *ctx, u32 mask);
+void ai_decide_in_ring();
+void ai_decide_standing();
+s32 ai_decide_change_area();
+void ai_decide_floor_vs_ring();
+void ai_decide_apron_vs_apron();
+void ai_decide_ring_vs_area40();
+void ai_decide_floor_vs_area40();
+void ai_decide_area40_vs_ring();
+void ai_decide_area40_vs_apron();
+void ai_decide_area40_vs_floor();
+void ai_press_focus_switch();
+void ai_decide_far();
+void ai_decide_far_b();
+void ai_decide_close_b();
+s32 ai_mode_104_pair_chance();
+void ai_decide_vs_lying();
+s32 ai_decide_vs_down_far(s32 slot);
+s32 ai_decide_vs_down_near(s32 slot);
+void ground_strikes_attacker_buttons(WrestlerCtx *ctx);
+s32 ground_strikes_check_push_off(WrestlerCtx *ctx);
+s32 ground_strikes_defender_guard(WrestlerCtx *ctx);
+s32 grapple_strikes_attacker_next_blow(WrestlerCtx *ctx);
+s32 grapple_strikes_defender_block(WrestlerCtx *ctx);
+void grapple_strikes_defender_reverse(WrestlerCtx *ctx);
+s32 grapple_strikes_blows_left(s32 slot);
+s32 strikes_defender_guard_count(s32 slot);
+void ai_set_mode_now(s32 mode);
+void ai_set_mode_if_new(s32 mode);
+void ai_pick_mode_weighted(u32 table);
+void ai_pick_mode_weighted_idle(u32 table);
+f32 ai_side_distance(s32 side, const Vec3 *p);
+void ai_decide_ring_simple();
+s32 ai_ground_move_needs_pickup();
+void ai_others_dirs(s32 *out);
+s32 ai_lockup_whip_check();
+s32 ai_lockup_tag_check();
+void ai_ground_hold_struggle_points(s32 n);
+s32 ai_ground_strikes_a_chance();
+s32 ai_ground_strikes_taunt_chance();
+s32 run_exit_check(WrestlerCtx *ctx, s32 angle);
+void damage_history_add(Wrestler *w, s32 damage, s32 mode);
+s32 damage_history_ratio(const Wrestler *w, s32 *hits, s32 *ratio);
+s32 apply_damage(Wrestler *a, Wrestler *b, Wrestler *c);
+s32 escape_time(Wrestler *w, Wrestler *other, s32 op);
+u8 slots_human_legal_mask();
+s32 wrestler_points(s32 slot);
+void countout_restart();
+s32 countout_tick();
+void match_fall_recorded_nop();
+void match_simulate_result();
+void match_simulate_pick_sides(s32 *winners, s32 *losers);
+void match_simulate_rank_slots(s32 *bins);
+s32 match_simulate_draw_slot(s32 *bins, s32 from_top);
+void match_simulate_advance_clock(u32 *code);
+s32 match_simulate_result_allowed(Wrestler *w, s32 code);
+s32 finish_moves_list(Wrestler *w, s32 *out, u32 mask);
+s32 finish_moves_pick(const s32 *list, s32 *out, u32 mask);
+s32 whip_target(WrestlerCtx *ctx, s32 d);
+void region_add(Wrestler *w, s32 region, f32 amount);
+s32 is_special(s32 slot);
+s32 is_special_alt_badge(s32 slot);
+void run_in_fresh_clear(Wrestler *w);
+s32 knockdown_dir_from_zone(Wrestler *w, u16 dpad);
+s32 may_leave_ring(const Wrestler *w);
+void hit_candidates(Wrestler *w, s32 kind, s32 *out);
+void wrestlers_knock_off_apron(Wrestler *w, s32 a, u32 bits);
+void strike_keep_in_bounds(Wrestler *w);
+s32 grapple_attempt_slide(WrestlerCtx *ctx);
+s32 grapple_attempt_plain_reach(WrestlerCtx *ctx);
+void grapple_start_pair(Wrestler *att, Wrestler *def);
+s32 nearest_corner(Wrestler *w, const Vec3 *p, s32 kind);
+s32 wrestler_slide_with_mask(Wrestler *w, u16 mask, s32 exclude, f32 scale);
+void state_move_step_auto(WrestlerCtx *ctx);
+u16 keep_in_bounds_pair_mask(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints);
+s32 dir8_to(const Vec3 *from, const Vec3 *to);
+s32 angle_approach(s32 *angle, s32 target, s32 step);
+s32 angle_diff(s32 a, s32 b);
+void vec_xz_len_angle(f32 x, f32 z, f32 *len, s32 *angle);
+void step_xz_over_frames(const Vec3 *from, const Vec3 *to, s32 frames, Vec3 *out);
+f32 line_xz(const Vec3 *from, const Vec3 *to, void *out);
+s32 angle_to(const Vec3 *from, const Vec3 *to);
+f32 line_xy(const Vec3 *from, const Vec3 *to, void *out);
+f32 line_yz(const Vec3 *from, const Vec3 *to, void *out);
+s32 vec_xz_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out);
+s32 vec_xy_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out);
+u32 relative_position(Wrestler *a, Wrestler *b);
+void lying_body_axis(Wrestler *w, Body *out, s32 a2);
+void wrestler_restart_anim(Wrestler *w, s32 anim, s32 mode);
+void lying_anim_settle(Wrestler *w);
+s32 anim_pick_hurt_b(Wrestler *w, Wrestler *opp, s32 kind);
+void match_buffers_reset();
+s32 replay_new_frame();
+void wrestler_translate_xyz(Wrestler *w, const Vec3 *d);
+s32 angle_to_corner(Wrestler *w, s32 dir);
+s32 ground_grapple_start(Wrestler *w, Wrestler *o);
+void idle_timer(Wrestler *w);
+s32 dist_between(Wrestler *a, Wrestler *b);
+void tag_exchange(Wrestler *w, Wrestler *p, s32 corner);
+void partner_in_move(Wrestler *w);
+void moveset_unpack(s32 slot, u32 data, u32 attrs);
+s32 input_apron_dpad(WrestlerCtx *ctx, u32 dpad, s32 mode);
+s32 input_c_up(WrestlerCtx *ctx, u32 dpad);
+s32 input_apron_to_place40(WrestlerCtx *ctx);
+s32 input_place40_to_apron(WrestlerCtx *ctx, u32 mask);
+s32 input_floor_climb_side(WrestlerCtx *ctx, u32 mask);
+s32 input_place40_dive(WrestlerCtx *ctx, u32 mask);
+s32 input_c_left_held(WrestlerCtx *ctx);
+void finisher_mode_end(Wrestler *w, u32 mask);
+void objects_match_init();
+s32 weapon_pick_type(Wrestler *w, s32 flags);
+void weapon_release(Wrestler *w);
+void replay_record_objects(u32 rec);
+s32 input_weapon_grab(WrestlerCtx *ctx, u32 mask);
 
 // ---- vp_walk.cpp ----
 f32 wrestler_region_condition(Wrestler *w, s32 region);
-s32 walk_anim_step(const Wrestler *w);
+s32 walk_anim_starting(const Wrestler *w);
 s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle);
 s32 anim_pick_hurt(Wrestler *w, Wrestler *opp, s32 angle);
 s32 dpad_dir8(u16 buttons);
-void state_AF_cage_yank(WrestlerCtx *ctx);
+void state_AF_grapple_across_ropes(WrestlerCtx *ctx);
 s32 anim_style_variant(const Wrestler *w);
 f32 walk_speed(Wrestler *w, Vec3 *out, s32 mode);
 s32 side_input_check(const Wrestler *w, u16 dpad);
@@ -856,123 +1213,23 @@ void wrestler_unpair(Wrestler *w);
 void state_move_step(WrestlerCtx *ctx, s32 step_from, s32 kind, u32 flags);
 void anim_end_location(Wrestler *w);
 s32 pose_lying(const Wrestler *w);
-s32 pose_is_lying(Wrestler *w);
+s32 pose_lying_set_flags(Wrestler *w);
 void wrestler_set_state(Wrestler *w, s32 state);
 
 // ---- not ported yet: declared as the ported code calls them ----
-f32 absf_b(f32 x);  // N64 0x80004494
+void ai_decide_engage_chance();  // N64 0x800FE418
 void ai_mode_run(s32 mode);  // N64 none (table g_ai_modes at 0x80152E20)
-void anim_load(s32 slot, s32 anim, s32 frame);  // N64 0x800123FC
-void anim_player_set(u8 *p, s16 anim);  // N64 0x8001178C
-u32 anim_slot_event(s16 slot);  // N64 0x8001170C
-void anim_system_init();  // N64 0x800118F4
+void ai_try_running_attack(s32 kind);  // N64 0x800FE854
 s32 audio_sfx_start(s32 handle, s32 vol);  // N64 0x80024180
 void audio_voices_set(s32 mask, s32 value);  // N64 0x80023D5C
-void barrier_update();  // N64 0x800205CC
-unsigned long long bits_read(u32 data, s32 n, s32 go);  // N64 0x80004F64
-s32 camera_distance_lod(f32 x, f32 z);  // N64 0x80014C70
-void camera_set_view(u32 cam, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz);  // N64 0x8000DF88
-f32 cosf_n64(f32 x);  // N64 0x80030E30
-void dl_alloc(u32 part, s16 verts, s16 tris, s16 cmds);  // N64 0x8000BEB8
-void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height, s32 block_w, s32 block_h, s32 s_start, s32 t_start, s32 s_end, s32 t_end, f32 x, f32 y);  // N64 0x8000F22C
-void draw_call(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz);  // N64 0x8000E3AC
-void draw_list_add_unique(u32 node);  // N64 0x8000186C
-void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha);  // N64 0x8000FCC8
-void file_lookup(u32 *out, u16 id);  // N64 0x80003DC4
-u32 *file_read(u32 *info, u16 id, u32 dest);  // N64 0x80003E88
-void file_read_cached(u32 dst, s16 file, s16 palette);  // N64 0x8000F7C0
-void func_80003BD4(s8 vol);  // N64 0x80003BD4
-f32 func_80004228(f32 x, f32 z);  // N64 0x80004228
-void func_800049E8(s32 mode);  // N64 0x800049E8
-void func_80009278(u32 text);  // N64 0x80009278
-void func_800097F4();  // N64 0x800097F4
-u32 func_80009A7C(s16 ch, s16 id);  // N64 0x80009A7C
-s32 func_80009F44(s16 ch);  // N64 0x80009F44
-u32 func_800118C0(s32 anim);  // N64 0x800118C0
-void func_80011CFC(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5);  // N64 0x80011CFC
-s16 func_800140CC(s16 slot);  // N64 0x800140CC
-void func_800140FC(s16 slot);  // N64 0x800140FC
-void func_80014594(s16 slot);  // N64 0x80014594
-void func_80014658(s16 slot, s16 tex_class);  // N64 0x80014658
-void func_80014A40(s32 slot, f32 a1, f32 a2);  // N64 0x80014A40
-void func_8001504C(s32 slot);  // N64 0x8001504C
-s32 func_80015A78(s16 slot, s16 roster, s32 costume);  // N64 0x80015A78
-void func_8001600C(s32 a0);  // N64 0x8001600C
-void func_8001606C(s16 slot, s16 id);  // N64 0x8001606C
-void func_800164FC(s32 track, s32 fade, s32 level);  // N64 0x800164FC
-void func_80016B54();  // N64 0x80016B54
-void func_80016C2C();  // N64 0x80016C2C
-void func_80016C88(s16 id);  // N64 0x80016C88
-void func_80016DC4();  // N64 0x80016DC4
-void func_80016FCC();  // N64 0x80016FCC
-void func_800182F0();  // N64 0x800182F0
-void func_8001D2F0(f32 a0);  // N64 0x8001D2F0
-s16 func_8001E6FC();  // N64 0x8001E6FC
-void func_800218AC();  // N64 0x800218AC
-void func_800FE418();  // N64 0x800FE418
-void func_800FE854(s32 kind);  // N64 0x800FE854
-void gfx_flag_clear(u32 a, u32 b);  // N64 0x800032E0
-void gfx_sync(u32 frame);  // N64 0x800032EC
-void gfx_sync_end();  // N64 0x80003374
-void gfx_sync_reset();  // N64 0x80003390
-void gfx_thread_init(s32 a0);  // N64 0x800014D0
-void glare_update();  // N64 0x8001E93C
-u32 heap_alloc(u32 size);  // N64 0x80000898
-void heap_free(u32 p);  // N64 0x80000A00
-void hud_box_build(u32 node, u32 glyph, f32 x, f32 y);  // N64 0x8000F8D0
-void hud_free_all();  // N64 0x80011AA8
-void hud_init();  // N64 0x8002122C
-void hud_tint_text(u32 tlut, u8 channel);  // N64 0x8001084C
-void light_set(u32 nodes, u32 dir, s32 a2, s32 a3);  // N64 0x80001DA4
-void lights_init();  // N64 0x8000E5FC
-void models_init(s32 slot, s32 name, s32 bank);  // N64 0x80014730
-void models_reset();  // N64 0x80018158
+u32 cur_frame_sp(u32 frame);  // N64
 void mtx_look_at(f32 *m, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, f32 ux, f32 uy, f32 uz);  // N64 0x80030F80
-void mtx_mul(const f32 *a, const f32 *b, f32 *out);  // N64 0x80002108
 void mtx_mul4(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);  // N64 0x80031690
-void mtx_rotate_y(u32 m, f32 deg);  // N64 0x80010CE4
-void mtx_set_translation(u32 m, f32 x, f32 y, f32 z);  // N64 0x80010CD4
-s16 music_track_current();  // N64 0x80003C20
-void node_attach_display(u32 node, s32 layer);  // N64 0x800018D4
-void node_free_buffers(u32 node);  // N64 0x8000FE60
-void node_init(u32 node, s32 kind, f32 x, f32 y, f32 z);  // N64 0x80001800
-void node_tree_update(u32 node);  // N64 0x80002568
-void nullsub_1(s32 a0);  // N64 0x80003C98
-void object_model_update(s32 obj, s32 holder, s32 type, ObjectPose *io);  // N64 0x80021D94
-void objects_draw();  // N64 0x80022754
-void pads_read(s32 a0);  // N64 0x80004628
-void ptr_pair_free(u32 pair);  // N64 0x8000FF9C
-void ring_build(s32 count, s32 arena);  // N64 0x8001CAD0
-void ring_free();  // N64 0x8001D408
-void ring_rope_push(s32 kind, s32 side, f32 along);  // N64 0x8001F6AC
-u32 rng_main();  // N64 0x80032050
-void rope_side_free();  // N64 0x800204FC
-void ropes_build();  // N64 0x8001FFCC
-void ropes_tick();  // N64 0x80020104
-void rumble_reset(s32 mode);  // N64 0x80004BB4
-void scene_nodes_select(s32 a0);  // N64 0x80002700
-void scene_setup(s32 a0);  // N64 0x80017EF4
-s32 sfx_play(s32 id);  // N64 0x80015DC0 (main segment); host_sfx where the voice it returns is not used
-void shadows_update();  // N64 0x800025D8
-f32 sinf_n64(f32 x);  // N64 0x80032080
-void sprite_free(u32 sprite);  // N64 0x8000FEB0
-void sprite_init(u32 sprite);  // N64 0x8000C0D8
+void ram_mtx_load(u32 addr, f32 *m);  // N64
+void ram_mtx_store(u32 addr, const f32 *m);  // N64
 f32 sqrtf_n64(f32 x);  // N64 0x80030A80
-void tex_pal_load(s32 which);  // N64 0x800096E0
-u32 text_create(u32 str, u32 flags);  // N64 0x80008EBC
-void texture_load(u32 sprite, s16 tex, s16 pal);  // N64 0x8000C4F0
-void tlut_greyscale(u32 tlut, u16 count);  // N64 0x8000C294
-void vec3_set(u32 out, f32 x, f32 y, f32 z);  // N64 0x8000E5B0
 u32 virt_to_phys(u32 addr);  // N64 0x80030A20
-void voices_reset();  // N64 0x800171DC
-void voices_stop();  // N64 0x80017244
-void voices_update(s32 paused);  // N64 0x800172BC
 typedef void (*StateHandler)(WrestlerCtx *); StateHandler state_handler(s32 state);  // N64 0x80152130
-void vtx_set_xy(u32 vtx, s16 x, s16 y, u16 s, u16 t, u8 r, u8 g, u8 b, u8 a);  // N64 0x80010778
-void wrestler_data_unpack(u32 rec, u32 data);  // N64 0x800051CC
-void wrestler_model_free(s32 slot);  // N64 0x80014AAC
-void wrestler_model_visible(s16 slot, s16 visible);  // N64 0x800159A8
-void wrestler_models_draw();  // N64 0x80015B60
 Wrestler *wrestler_ptr(u32 n64_addr);  // N64 host
 
 }  // namespace vpw2

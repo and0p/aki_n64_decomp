@@ -22,8 +22,6 @@ namespace {
 enum : u32 {
     // main segment
     A_CUR_SLOT = 0x8004597C,      // s32: the slot a "P0" text token names (the slot being shown)
-    A_SLOT_NAME = 0x800A4038,     // s32[4]: each slot's name id / roster word (-1 empty)
-    A_SLOT_BANK = 0x800A8958,     // s32[4]: each slot's name bank (attire)
     A_CATEGORY = 0x800A957C,      // u32: the match category word (match_rules.md; bit 0x02 tag)
     A_POINTS = 0x800A97F8,        // u8[]: per-side league points (2 per win, 1 per draw; see ovlc_80145620)
     // ovl_a data / bss
@@ -96,11 +94,11 @@ u32 slot_phrase_text(u32 rec) {
     if (buf == 0)
         return A_EMPTY_STR;
     const u32 slot = (u32)mem_s32(A_CUR_SLOT) << 2;
-    const u32 name = string_get(mem_s32(A_SLOT_NAME + slot), mem_s32(A_SLOT_BANK + slot));
+    const u32 name = string_get(mem_s32(A_SLOT_ROSTER_IN + slot), mem_s32(A_SLOT_BANK_IN + slot));
     u32 name2 = 0;
     if (mem_u32(A_CATEGORY) & 0x2) {
         const u32 s2 = (u32)mem_s32(A_CUR_SLOT) << 2;  // re-read
-        name2 = string_get(mem_s32(A_SLOT_NAME + 4 + s2), mem_s32(A_SLOT_BANK + 4 + s2));
+        name2 = string_get(mem_s32(A_SLOT_ROSTER_IN + 4 + s2), mem_s32(A_SLOT_BANK_IN + 4 + s2));
     }
     if (mem_u8(buf) == 0xFF)
         ovlc_801171AC(buf, rec, name, name2);

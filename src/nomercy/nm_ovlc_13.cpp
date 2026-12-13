@@ -23,8 +23,8 @@ enum : u32 {
     A_TITLE_RECS = 0x800A3EB0,    // 7 x 52 bytes: title records (u8 +2 / +3 holders' wrestler indexes, +4 / +5
                                   //      their attires)
     A_CATEGORY = 0x800A957C,      // u32: the match category word (match_rules.md)
-    A_WRESTLERS = 0x800A9582,     // s16: number of wrestlers in the match
-    A_ENTRANT_COUNT = 0x800A958A, // s16: number of entrants (King of the Ring)
+    A_WRESTLERS_9582 = 0x800A9582,     // s16: number of wrestlers in the match
+    A_ENTRANT_COUNT_958A = 0x800A958A, // s16: number of entrants (King of the Ring)
     A_SLOTS = 0x800A95A0,         // 12-byte selection slots: s16 +0 roster word (<= 0 not chosen yet), u8 +2 attire,
                                   //      u8 +3 the slot's player label (0 CPU?, 1-4 controller? a guess)
     A_TITLE = 0x800AA084,         // s32: the title at stake (-1 none)
@@ -119,12 +119,12 @@ void match_card_pick_count_draw(u32 *dl, u32 vtx) {
     mem_w32(p + 20, 0x91FF20FF);
     p += 24;
     s32 n = mem_s32(A_PICK_SLOT) + 1;
-    const s32 total = mem_s16(A_WRESTLERS);
+    const s32 total = mem_s16(A_WRESTLERS_9582);
     if (total < n)
         n = total;
     text_draw_fit(&p, n, 365, 130, 255, 0x8030, 35, 16);
     text_draw_fit(&p, (s32)S_SLASH, 382, 140, 255, 0x8030, 100, 100);
-    text_draw_fit(&p, mem_s16(A_WRESTLERS), 400, 145, 255, 0x8030, 35, 16);
+    text_draw_fit(&p, mem_s16(A_WRESTLERS_9582), 400, 145, 255, 0x8030, 35, 16);
     *dl = p;
 }
 
@@ -376,7 +376,7 @@ void match_title_draw(u32 *dl, s32 x, s32 y) {
         id = 0xF122;
         goto by_id;
     }
-    if (game_mode_get() == 3 && mem_s32(A_LINEUP_COUNT) == mem_s16(A_ENTRANT_COUNT) - 2) {
+    if (game_mode_get() == 3 && mem_s32(A_LINEUP_COUNT) == mem_s16(A_ENTRANT_COUNT_958A) - 2) {
         const s32 title = mem_s32(A_TITLE);
         if (title >= 0) {
             str = ovlc_80113314(((u32)title & 0xFF) | 0x200);

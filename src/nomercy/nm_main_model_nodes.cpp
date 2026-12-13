@@ -23,7 +23,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_GFX_BUSY = 0x80047EB0,        // u16 (nm_match.cpp's A_GFX_BUSY, nm_hud_bars.cpp's A_SFX_HOLD)
     A_PART_TEX = 0x80048020,        // s8[25]: >= 0 for the part slots 1-24 whose texture model_load_parts loads (not 21)
     A_SHADOW_KIND = 0x8004804C,     // u8[20]: how limb shadow i finds its far end: 0 none, 1-4 (limb_shadows_place)
     A_SHADOW_NEXT = 0x80048060,     // u8[20]: node i's next sibling is node i + this; [0] is the root's first child
@@ -34,14 +33,12 @@ enum : u32 {
     A_INV_64 = 0x80055C88,          // f64 0.015625
     A_NODE_POOL = 0x80070D20,       // 16 bytes a slot, passed to node_setup_part as the part's +48
     A_MODEL_COSTUME = 0x80070D12,   // s16[4]: each slot's costume (wrestler_model_set_costume)
-    A_SHADOWS_BUILT = 0x80076260,   // u8[4]: 1 once models_init has built the slot's limb shadows
+    A_SHADOWS_BUILT = 0x80076260,   // u8[4]: 1 once wrestler_model_load has built the slot's limb shadows
     A_ROSTER_NAME = 0x80076264,     // s16[4]: roster_name_id
     A_ROSTER_BANK = 0x8007626C,     // u8[4]: roster_name_bank
     A_MODEL_NAME = 0x80076270,      // s16[4]: each slot's model name (wrestler_model_set_costume)
-    A_LOAD_STEP = 0x80076278,       // s8[4]: each slot's model loading step, < 0 loaded (wrestler_model_visible)
     A_HAND_RECS = 0x80076BC0,       // 4 x 16 bytes a slot: copies of parts 17, 18, 9, 10 (+2, +3 bytes, +4 word)
     A_FACE_BUFS = 0x80076CF8,       // u32[4][2]: per slot two 2056-byte face textures (+0 stamped, +4 plain)
-    A_MODEL_NODES = 0x80091CC0,     // g_model_nodes: 28 nodes x 220 bytes = 6160 a slot
     A_MODEL_CONTEXT = 0x80097FD8,   // u8: 3 in the match (the face buffers, part 20's override); 1 / 2 elsewhere
     A_PARTS = 0x800A4050,           // part records (52 bytes): 28 a slot, 1456 bytes
     A_800A8970 = 0x800A8970,        // u8: zeroed before profile_byte1 in loading step 1 (meaning unknown)
@@ -129,7 +126,7 @@ f32 jf(s32 slot, s32 rec, u32 off) {
 
 }  // namespace
 
-// N64 0x80015388: sets up a slot's 20 limb-shadow nodes (`nodes`, 220 bytes each; models_init passes 0x80071DA0 +
+// N64 0x80015388: sets up a slot's 20 limb-shadow nodes (`nodes`, 220 bytes each; wrestler_model_load passes 0x80071DA0 +
 // 4400 x slot) and their part records (`parts`, 52 bytes each; 0x80070D60 + 1040 x slot). A guess that these are
 // shadows: one flat quad per limb, translucent (alpha 176), placed on the floor by limb_shadows_place.
 //  - node 0 is the root (kind 4 at the origin); its first child is node 0x80048060[0] (2);
@@ -157,7 +154,7 @@ void limb_shadows_init(u32 nodes, u32 parts) {
 }
 
 // N64 0x800154E0: frees the 20 limb-shadow nodes (0-19): each part's shared texture and palette, then the node and
-// its part (wrestler_model_free passes the same blocks as models_init).
+// its part (wrestler_model_free passes the same blocks as wrestler_model_load).
 void limb_shadows_free(u32 nodes, u32 parts) {
     for (u32 i = 0; i < 20; i++, nodes += NODE_SIZE, parts += PART_SIZE) {
         texture_release_shared(parts);
@@ -172,8 +169,8 @@ void limb_shadows_free(u32 nodes, u32 parts) {
 //    (1: (+0x30, pt_a.y, pt_a.z), 3: (pt_a.x, pt_a.y, +0x38)) through model node i's world matrix, x negated;
 //  - from pt_a_world (x, z): the angle atan2(dz, dx) in degrees and the length sqrt(dx^2 + dz^2) x A_SHADOW_LEN[i],
 //    truncated to a byte, at least A_SHADOW_WIDTH[i];
-//  - the height: context 1: y_a, or y_b when camera_distance_lod is 0 and arena_area_lookup finds no floor (0.0);
-//    context 2: y_a when camera_distance_lod is non-zero, else y_b; otherwise y_b, or y_a when camera_distance_lod
+//  - the height: context 1: y_a, or y_b when point_in_ring_area is 0 and arena_area_lookup finds no floor (0.0);
+//    context 2: y_a when point_in_ring_area is non-zero, else y_b; otherwise y_b, or y_a when point_in_ring_area
 //    is non-zero and pt_a_world.y >= y_a - 20;
 //  - the node copies model node i's +24 flags, and its matrix = scale (length / 64, 1, width / 64) x rotate-y
 //    (angle), translated to (-pt_a_world.x, height, pt_a_world.z).
@@ -230,17 +227,17 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
         u8 ctx = mem_u8(A_MODEL_CONTEXT);
         if (ctx == 1) {
             y = y_a;
-            if ((camera_distance_lod(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z)) & 0xFFFF) == 0) {
+            if ((point_in_ring_area(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z)) & 0xFFFF) == 0) {
                 if (arena_area_lookup(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z), nullptr) == 0.0f)
                     y = y_b;
             }
         } else if (ctx == 2) {
             y = y_b;
-            if ((camera_distance_lod(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z)) & 0xFFFF) != 0)
+            if ((point_in_ring_area(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z)) & 0xFFFF) != 0)
                 y = y_a;
         } else {
             y = y_b;
-            if ((camera_distance_lod(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z)) & 0xFFFF) != 0) {
+            if ((point_in_ring_area(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z)) & 0xFFFF) != 0) {
                 if (y_a - 20.0f <= jf(slot, r, J_PTAW_Y))
                     y = y_a;
             }
@@ -260,7 +257,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
 }
 
 // N64 0x80015B68: one step of each slot's model loading, run while the slot's step (0x80076278 + slot) is >= 0.
-// Misnamed: it draws nothing. Each active slot first syncs with the graphics thread (gfx_sync_none), then:
+// It draws nothing. Each active slot first syncs with the graphics thread (gfx_sync_none), then:
 //  0: copies the model name (0x80076270) to roster_name_id (0x80076264) and the costume's low byte (0x80070D12) to
 //     roster_name_bank (0x8007626C);
 //  1: builds the 63-byte appearance on the stack (appearance_unpack of profile_appearance(name, costume) for
@@ -268,20 +265,20 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
 //     calls wrestler_model_build(slot, appearance, (s16)profile_byte1(name, costume));
 //  2 / 3: model_load_parts_slot(slot, 0) / (slot, 1) (the part textures, then the extra parts and the face);
 //  then the step advances; any other step becomes -1 (loaded).
-void wrestler_models_draw() {
+void wrestler_models_load_tick() {
     for (s32 slot = 0; slot < 4; slot++) {
-        u32 step = A_LOAD_STEP + (u32)slot;
+        u32 step = A_MODEL_LOAD_STEP + (u32)slot;
         if (mem_s8(step) < 0)
             continue;
         gfx_sync_none();
         u8 next;
         switch (mem_s8(step)) {
-        case 0:
+        case model_load::CopyName:
             mem_w16(A_ROSTER_NAME + 2u * (u32)slot, mem_u16(A_MODEL_NAME + 2u * (u32)slot));
             mem_w8(A_ROSTER_BANK + (u32)slot, (u8)mem_u16(A_MODEL_COSTUME + 2u * (u32)slot));
             next = (u8)(mem_u8(step) + 1);
             break;
-        case 1: {
+        case model_load::Build: {
             u8 app[64];  // sp+16: the 63-byte appearance
             s16 name = mem_s16(A_MODEL_NAME + 2u * (u32)slot);
             if (name > 0)
@@ -295,16 +292,16 @@ void wrestler_models_draw() {
             next = (u8)(mem_u8(step) + 1);
             break;
         }
-        case 2:
+        case model_load::PartsTextures:
             model_load_parts_slot(slot, 0);
             next = (u8)(mem_u8(step) + 1);
             break;
-        case 3:
+        case model_load::PartsExtra:
             model_load_parts_slot(slot, 1);
             next = (u8)(mem_u8(step) + 1);
             break;
         default:
-            next = 0xFF;
+            next = (u8)model_load::Loaded;
             break;
         }
         mem_w8(step, next);
@@ -314,9 +311,9 @@ void wrestler_models_draw() {
 // N64 0x80015D2C: 0x80047EB0 (u16) = 1 when (u16)a0 is 0, else 0.
 void main_80015D2C(s32 a0) {
     if ((a0 & 0xFFFF) == 0)
-        mem_w16(A_GFX_BUSY, 1);
+        mem_w16(A_TLUT_GREYSCALE, 1);
     else
-        mem_w16(A_GFX_BUSY, 0);
+        mem_w16(A_TLUT_GREYSCALE, 0);
 }
 
 // N64 0x80015D54: empties a render node's part: hidden (+24 = 0x80), no parent; when it has a display record
@@ -446,7 +443,7 @@ void model_nodes_build(u32 rec, s16 slot) {
 }
 
 // N64 0x80016464: loads a slot's part textures from its model record `rec` into the part records (0x800A4050 +
-// 1456 x slot). Called twice by models_init and as loading steps 2 / 3 (model_load_parts_slot):
+// 1456 x slot). Called twice by wrestler_model_load and as loading steps 2 / 3 (model_load_parts_slot):
 //  which 0: for parts 1-24 with A_PART_TEX[i] >= 0 (all but 21): texture +8i+2, palette +8i+4 (part 20 in context 3
 //    with +600 set: texture +600); then with a skin tone (+597 > 0) the palette's first 32 bytes are replaced by the
 //    tone's (palette + 32 x tone), except for part 20 when +596 has 0x02 (the stock body);

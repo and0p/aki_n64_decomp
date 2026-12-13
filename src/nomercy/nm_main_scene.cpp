@@ -241,8 +241,8 @@ s32 view_x_less(u32 a, u32 b) {
 // N64 0x800022D8: each draw record's sort key (+40). Its node's kind bit 0x80 or node +25 set: key = bias (+36) *
 // 1024. Otherwise node +156 = world x view-projection (0x80062BA8), the centre through it to +24/+28/+32, and key =
 // (f32)((projected z + bias) * 1024.0) + sqrt(x^2 + y^2) (screen distance from the axis breaks ties). The name is
-// the old guess: nothing here is about shadows (rename: scene_depth_update).
-void shadows_update() {
+// the old guess: nothing here is about shadows.
+void scene_depth_update() {
     for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_COUNT); i++) {
         u32 rec = mem_u32(A_DRAW_RECS + 4 * i);
         u32 node = mem_u32(rec + 4);
@@ -271,9 +271,8 @@ void shadows_update() {
 
 // N64 0x80002400: sorts the draw records (0x80060BA0) by key (+40), largest first (far to near). a0's low 16 bits
 // nonzero: a full insertion sort; zero: one bubble pass (adjacent swaps), so the order settles over frames. A key
-// compare that fails (equal or NaN) leaves the pair. match_draw calls it with 1. Not a selection (rename:
-// scene_nodes_sort).
-void scene_nodes_select(s32 a0) {
+// compare that fails (equal or NaN) leaves the pair. match_draw calls it with 1. Not a selection.
+void scene_nodes_sort(s32 a0) {
     if ((a0 & 0xFFFF) != 0) {
         u32 n = (u32)(s32)mem_s16(A_DRAW_COUNT);
         for (u32 i = 1; i < n; i++) {

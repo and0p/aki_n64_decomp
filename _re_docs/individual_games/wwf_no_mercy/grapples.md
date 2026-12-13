@@ -143,7 +143,7 @@ table slam), both playing the move's two parts through `anim_style`. The attacke
 3. **Mid-move reversal:** when the defender's flags_f0 has 0x02 (`reversal_check` passed) and the
    animation reaches the move's reversal frame (anim player +0x2F8), the attacker switches to the
    reversal animation (part 1) and the defender takes over.
-4. Every frame `finisher_effects` (a finisher breaking a table) and, on frame 1 of a move with flags
+4. Every frame `move_table_break` (a finisher breaking a table) and, on frame 1 of a move with flags
    0x80000, the defender's flags8c 0x400; `object_spawn_for_move` (props in moves).
 5. `move_event(0x2480)`: at the end of the animation **the move's damage is applied** (0x2000), a chain is
    tried (0x400) and the move is counted (0x80).
@@ -233,7 +233,7 @@ State 0x83 step 0: `double_team_place`, then the move from the first attacker's 
 (0x1000), 164 (0x2000) or 165 (0x4000). With flags78 0x08 it instead starts the next move after the current
 one (`move_slot`, `move_num` + 1). The animation style is the mirror bit for 0x1000 / 0x2000 (flags78 0x8000)
 and the rear bit otherwise; `stats_count` records the move against the opponent. Step 1 slides into place
-(`double_team_slide`); step 2 runs `state_bounds`, `finisher_effects` and `move_event`. The joiner (0x84)
+(`double_team_slide`); step 2 runs `state_bounds`, `move_table_break` and `move_event`. The joiner (0x84)
 plays its side and gains spirit by the move record's +0x07; the held wrestler (0x85) is moved to the
 attacker's pelvis and ends with `move_event(31232)`.
 - **Drag:** 0xD0 pulling the opponent along (12042), 0xD1 being dragged (12041 / 12043).

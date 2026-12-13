@@ -37,7 +37,7 @@ enum : u32 {
     A_A9584 = 0x800A9584,         // s16: last cursor (< 9) of screens 26 / 27
     A_A9586 = 0x800A9586,         // s16: index of a 56-byte record at 0x800A9990
     A_ATTIRE = 0x800A9588,        // s16: the attire chosen on screens 26 / 27 (0x8010A960 / 0x8010A908)
-    A_ENTRANT_COUNT = 0x800A958A, // s16: number of entrants
+    A_ENTRANT_COUNT_958A = 0x800A958A, // s16: number of entrants
     A_A9592 = 0x800A9592,         // s16: a scroll offset moved toward 0 by 0x801094B8
     A_A9596 = 0x800A9596,         // s16: screen 10 is busy while non-zero
     A_A9598 = 0x800A9598,         // s16: screen 10 is busy while non-zero
@@ -494,7 +494,7 @@ void menu_screens_frame() {
     }
     case 25:  // 0x80111C0C
         if (mem_u16(scr + SCR_ARG) == 0) {  // first frame: step 105 (match type bit 0x08000000) or 93
-            w32(A_STEP, (g_match_type & 0x8000000) ? 105 : 93);
+            w32(A_STEP, (g_match_type & match_type::Headless) ? 105 : 93);
             next = 25;
             w32(A_PROMPT_ANSWER, 0);
             mem_w16(scr + SCR_ARG, 1);
@@ -802,7 +802,7 @@ L2044:
             if ((u32)(c - 1) < 8) {  // cursors 1-8: item 0 value 0
                 mem_w8(mem_u32(scr + SCR_ITEMS) + IT_VALUE, 0);
             } else if ((u32)(c - 9) < 8) {  // cursors 9-16: item 0 value 5 (9 entrants) or 6
-                mem_w8(mem_u32(scr + SCR_ITEMS) + IT_VALUE, (mem_s16(A_ENTRANT_COUNT) == 9) ? 5 : 6);
+                mem_w8(mem_u32(scr + SCR_ITEMS) + IT_VALUE, (mem_s16(A_ENTRANT_COUNT_958A) == 9) ? 5 : 6);
             }
             ovlc_80109928(mem_s8(mem_u32(scr + SCR_ITEMS) + IT_VALUE));
         } else if (mode == 1) {

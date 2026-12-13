@@ -14,7 +14,6 @@ namespace {
 
 enum : u32 {
     A_FILE_CACHE = 0x80047EB4,  // u32: head of the file cache list (12-byte records, FC_* below)
-    A_GREYSCALE = 0x80047EB0,   // u16: 1 = palettes and vertex colours are turned grey as they load (tlut_greyscale /
                                 // vtx_greyscale). The HUD set-up zeroes it while it loads (nm_hud_bars.cpp), so the
                                 // HUD keeps its colours; what sets it to 1 is not known (a guess: a black-and-white
                                 // presentation mode).
@@ -29,7 +28,7 @@ enum : u32 {
     FC_REFS = 10,  // u16: reference count
 };
 
-// A mesh part record (dl_alloc / mesh_part_load / node_setup_part).
+// A mesh part record (mesh_part_alloc / mesh_part_load / node_setup_part).
 enum : u32 {
     MP_LOADED = 0,  // u8: set to 1 by mesh_part_load
     MP_TRIS = 1,    // s8: triangle count (mesh header byte 2)
@@ -38,7 +37,7 @@ enum : u32 {
     MP_4 = 4,       // u8: mesh header byte 3, high nibble
     MP_5 = 5,       // u8: mesh header byte 3, low nibble
     MP_FLAG = 6,    // u8: mesh header byte 1 bit 7 (0x80 or 0)
-    MP_BASE = 16,   // u32: dl_alloc's single allocation
+    MP_BASE = 16,   // u32: mesh_part_alloc's single allocation
     MP_VTX = 20,    // u32: vertex buffer (16-byte Vtx)
     MP_DL_VTX = 24, // u32: vertex-load command list (24 commands; material_dl_build_untextured)
     MP_DL_TRI = 28, // u32: triangle command list (mesh_tris_build)
@@ -63,7 +62,7 @@ u32 dbl_to_u32(f64 d) {
 }
 
 // Finds file `id` in the cache, or adds a record and reads the file into a new heap buffer (palette: and greys it
-// when A_GREYSCALE is 1). The record's count goes up by one; returns its data.
+// when A_TLUT_GREYSCALE is 1). The record's count goes up by one; returns its data.
 u32 file_cache_get(u16 id, bool palette) {
     u32 rec = mem_u32(A_FILE_CACHE);  // s1
     u32 prev = 0;                     // s0
@@ -88,7 +87,7 @@ u32 file_cache_get(u16 id, bool palette) {
         u32 data = heap_alloc(info[2]);
         mem_w32(rec + FC_DATA, data);
         file_read(rd, id, data);
-        if (palette && mem_u16(A_GREYSCALE) == 1)
+        if (palette && mem_u16(A_TLUT_GREYSCALE) == 1)
             tlut_greyscale(mem_u32(rec + FC_DATA), (u16)((s32)info[2] / 2));
         mem_w16(rec + FC_ID, id);
         mem_w16(rec + FC_REFS, 0);
@@ -264,7 +263,7 @@ void mesh_verts_build(u32 vtx, u32 mesh) {
 // N64 0x8000C314: one heap block for a mesh part: verts * 16 bytes of vertices, then (tris / 2 + cmds + 5) * 8
 // bytes of commands. +16 / +20 the block (the vertices), +24 = +20 + verts * 16 (the `cmds`-command vertex-load
 // list), +28 = +24 + cmds * 8 (the triangle list). The name is World Tour's; it allocates the whole part.
-void dl_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
+void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
     s32 vbytes = (s32)verts * 16;  // s1 (sll 16, sra 12)
     s32 n = (s32)cmds;             // s0
     u32 p = heap_alloc((u32)(vbytes + ((s32)tris / 2 + (n + 5)) * 8));
@@ -279,7 +278,7 @@ void dl_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
 // N64 0x8000C398: reads mesh part file `file` into 0x800698F0 and sets the part record up from its header:
 // +6 = byte 1 & 0x80 (the byte is then cleared to its low 7 bits in the buffer), +0 = 1, +2 = vertices (byte 1),
 // +1 = triangles (byte 2), +4 / +5 = byte 3's nibbles. Buffers: with no pool (+48 = 0) and both counts above zero,
-// one heap block (dl_alloc, 24 vertex-load commands); otherwise each from the pool (gfx_pool_take_vtx for the vertices,
+// one heap block (mesh_part_alloc, 24 vertex-load commands); otherwise each from the pool (gfx_pool_take_vtx for the vertices,
 // gfx_pool_take_cmds for tris / 2 + 5 triangle and 24 vertex-load commands), which heap-allocates when the pool is 0.
 // Then the vertices (mesh_verts_build), the triangle list (mesh_tris_build) and the vertex-load list
 // (material_dl_build_untextured), each when its count is above zero.
@@ -299,7 +298,7 @@ void mesh_part_load(u32 part, u16 file) {
         if (verts > 0) {
             s32 tris = mem_s8(part + MP_TRIS);
             if (tris > 0) {
-                dl_alloc(part, (s16)verts, (s16)tris, 24);
+                mesh_part_alloc(part, (s16)verts, (s16)tris, 24);
                 tris_done = true;  // straight to the builds
             } else {
                 mem_w32(part + MP_VTX, gfx_pool_take_vtx(mem_u32(part + MP_POOL), (u16)verts));  // pool 0: heap
@@ -348,7 +347,7 @@ void sprite_init(u32 sprite) {
 }
 
 // N64 0x8000C548: node_init(node, kind, x, y, z) and sprite_init(sprite): a render node and its sprite / part
-// record together (models_init, the arena builders).
+// record together (wrestler_model_load, the arena builders).
 void node_sprite_init(u32 node, u32 sprite, s8 kind, f32 x, f32 y, f32 z) {
     node_init(node, kind, x, y, z);
     sprite_init(sprite);
@@ -409,7 +408,7 @@ void tlut_greyscale(u32 tlut, u16 count) {
 // r, g and b become grey. The colour bytes are read signed (lb), so a channel above 127 counts as negative: a quirk
 // of the original (bright colours come out dark). Stores in the original's order.
 void vtx_greyscale(u32 vtx, s16 count) {
-    if (mem_u16(A_GREYSCALE) != 1)
+    if (mem_u16(A_TLUT_GREYSCALE) != 1)
         return;
     s32 n = count;  // t0
     if (n <= 0)
@@ -484,7 +483,7 @@ void texture_load(u32 sprite, s16 tex, s16 pal) {
             mem_w32(sprite + SP_PAL, heap_alloc(info[2]));
         }
         file_read(rd, (u16)pal, mem_u32(sprite + SP_PAL));
-        if (mem_u16(A_GREYSCALE) == 1)
+        if (mem_u16(A_TLUT_GREYSCALE) == 1)
             tlut_greyscale(mem_u32(sprite + SP_PAL), (u16)((s32)info[2] / 2));
     }
 }
@@ -619,7 +618,7 @@ void texture_stamp_layer(u32 slot, u16 tex, u16 pal, u8 band, u8 count, s8 yoff,
                 } while (i < (u32)lim2);
             }
             d = mem_u32(slot + SP_PAL) + (u32)band * 2;
-            if (mem_u16(A_GREYSCALE) == 1)
+            if (mem_u16(A_TLUT_GREYSCALE) == 1)
                 tlut_greyscale(d, (u16)((s32)(s16)cnt / 2));
         }
     }

@@ -29,7 +29,7 @@ leaders are updated together with their linked partner (`match_state.md`).
   `input_remap`; `g_input_far` = the analog stick pushed past **41** on either axis. The stick
   is not used for walking at all (the d-pad gives 8 fixed directions, `movement.md`); pushing
   it is the taunt / special input.
-- **CPU (`flags_lo & 1`):** `ai_think` fills `g_ai[slot]` (+2 held, +4 pressed, +8 far), which
+- **CPU (`flags_lo & 1`):** `ai_think` fills `g_ai_state[slot]` (+6 held, +8 pressed, +0xC far), which
   is then used exactly like pad input. So the AI "presses buttons".
 
 ### Button configuration (`input_remap`)

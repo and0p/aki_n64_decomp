@@ -720,7 +720,7 @@ def attribute_files(arc):
 # *0x800442DC (*0x800442E0 with attrs +0x34 bit 1), read w + 5 bits (w = the widest category's index
 # width, 0x800442E4): the low w bits index the category's code list (*0x80045500[category]), the next
 # 2 bits pick which of the four categories, and bit w + 4 marks the move preferred (move flags 0x8000).
-# The code goes to g_move_anims; g_move_anims2 = file 497[code]; the 36-byte move record is file 495
+# The code goes to g_move_anims; g_move_record_ids = file 497[code]; the 36-byte move record is file 495
 # [that value]. Checked against RAM for four wrestlers (2026-11-02). Slots not in the list keep
 # defaults set after the loop (0x8014DCE0 ..., not decoded here).
 MOVE_LISTS = (0x800442DC, 0x800442E0)

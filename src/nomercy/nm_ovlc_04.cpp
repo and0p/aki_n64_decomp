@@ -26,16 +26,12 @@ enum : u32 {
     A_SLOT_BYTES = 0x80091CB5,     // u8: set to 0xFF here (main segment; meaning unknown)
     A_SLOT_KIND = 0x8009ED1C,      // u32: which screen / overlay of the 0x80106760 slot runs (nm_ovla_12)
     A_SCENE_TIMER = 0x8009ED18,    // s32: frames in the menu step machine's current step
-    A_RESULT_CAUSE = 0x800A10EC,   // u32: the last fall's cause word: bits 0-3 the winning slots, 0x100 / 0x200 the
                                    // winning team in tag, 0x800-0x2000000 the result code (match_rules.md)
     A_PROMPT_PARAM = 0x800A10D4,   // s32: the prompt's parameter (nm_ovla_14)
     A_A3E31 = 0x800A3E31,          // s8: written with 0x800A9461 (= -0x800A9460)
     A_TITLES = 0x800A3EB0,         // 7 title records of 52 bytes: +2 / +3 holders' wrestler indexes, +4 / +5 attires
-    A_SLOT_NAME = 0x800A4038,      // s32[4]: each slot's roster word (name id), -1 empty
-    A_SLOT_PADS_IN = 0x800A6028,       // s32[4]: the pad driving each slot
     A_MATCHES = 0x800A84F8,        // 8-byte match records (tournament / card); pair_result_set writes entry -1
     A_STEP = 0x800A872C,           // s32: the menu step machine's step (93 = the results' preview models)
-    A_SLOT_BANK = 0x800A8958,      // s32[4]: each slot's name bank (attire)
     A_PAK_STATUS = 0x800A93C4,     // s32: the Controller Pak / prompt code word
     A_FLOW_FLAGS = 0x800A9418,     // s32: the step machine's flow flags (-2 = return from a prompt)
     A_A9460 = 0x800A9460,          // s8: the menu's start screen / entry argument
@@ -45,11 +41,11 @@ enum : u32 {
     A_CHAMP_TITLE = 0x800A9579,    // s8: the title (0-6) of Championship mode (guess: it picks the belt shown)
     A_CATEGORY = 0x800A957C,       // u32: the match category word (match_rules.md: 0x01 single, 0x02 tag, 0x04 triple,
                                    // 0x08 handicap, 0x10 cage, 0x20 survival, 0x80 guest referee, 0x200 rumble)
-    A_WRESTLER_COUNT = 0x800A9582, // s16: number of wrestlers (match_rules.md)
+    A_WRESTLER_COUNT_9582 = 0x800A9582, // s16: number of wrestlers (match_rules.md)
     A_GROUP_CURSOR = 0x800A9584,   // s16: the cursor within the roster group
     A_GROUP = 0x800A9586,          // s16: the current roster group (0-11)
     A_A9588 = 0x800A9588,          // s16
-    A_ENTRANT_COUNT = 0x800A958A,  // s16: number of entrants (8 at a fresh start)
+    A_ENTRANT_COUNT_958A = 0x800A958A,  // s16: number of entrants (8 at a fresh start)
     A_IN_RING = 0x800A958C,        // s16: wrestlers in the ring (4 in a Royal Rumble)
     A_A958E = 0x800A958E,          // s16
     A_A9590 = 0x800A9590,          // s16
@@ -106,7 +102,7 @@ s32 pair_result_get(s32 a, s32 b) {
         return 4;
     if (a < 0)
         return 0;
-    const s32 n = mem_s16(A_ENTRANT_COUNT);
+    const s32 n = mem_s16(A_ENTRANT_COUNT_958A);
     if ((a >= n) | (b < 0))
         return 0;
     if (b < n)
@@ -123,7 +119,7 @@ s32 pair_result_set(s32 a, s32 b, s32 result) {
         return 4;
     if (a < 0)
         return 0;
-    const s32 n = mem_s16(A_ENTRANT_COUNT);
+    const s32 n = mem_s16(A_ENTRANT_COUNT_958A);
     if ((a >= n) | (b < 0))
         return 0;
     if (!(b < n))
@@ -158,14 +154,14 @@ s32 title_match_award() {
     const s32 w = mem_s32(A_WIN_SLOT);
     if (cat & 0x2) {
         const u32 o = 4u * (u32)w;
-        title_holder_set(mem_s32(A_TITLE_SEL), mem_u16(A_SLOT_NAME + o + 2), (u8)mem_s8(A_SLOT_BANK + o + 3),
-                         mem_u16(A_SLOT_NAME + o + 6), (u8)mem_s8(A_SLOT_BANK + o + 7));
+        title_holder_set(mem_s32(A_TITLE_SEL), mem_u16(A_SLOT_ROSTER_IN + o + 2), (u8)mem_s8(A_SLOT_BANK_IN + o + 3),
+                         mem_u16(A_SLOT_ROSTER_IN + o + 6), (u8)mem_s8(A_SLOT_BANK_IN + o + 7));
     } else if (cat & 0x200) {
         const u32 o = 2u * (u32)w;
         title_holder_set(mem_s32(A_TITLE_SEL), mem_u16(C_RUMBLE_ROSTER + o), (u8)mem_s8(C_RUMBLE_ATTIRE + o), 0, 0);
     } else {
         const u32 o = 4u * (u32)w;
-        title_holder_set(mem_s32(A_TITLE_SEL), mem_u16(A_SLOT_NAME + o + 2), (u8)mem_s8(A_SLOT_BANK + o + 3), 0, 0);
+        title_holder_set(mem_s32(A_TITLE_SEL), mem_u16(A_SLOT_ROSTER_IN + o + 2), (u8)mem_s8(A_SLOT_BANK_IN + o + 3), 0, 0);
     }
     mem_w32(A_TITLE_SEL, (u32)-1);
     s32 r;
@@ -276,7 +272,7 @@ void menu_enter() {
         mem_w16(A_A9588, 0);
         mem_w16(A_A9590, 0);
         mem_w16(A_A958E, 0);
-        mem_w16(A_ENTRANT_COUNT, 8);
+        mem_w16(A_ENTRANT_COUNT_958A, 8);
         mem_w8(A_GAME_MODE, 0);
         mem_w32(A_CATEGORY, 0);
         mem_w32(A_GROUP_PTR, A_ROSTER_GROUPS + 56u * (u32)group);
@@ -286,7 +282,7 @@ void menu_enter() {
         ovlc_80109264();
         ovlc_801091FC();
         ovlc_80135728(0);
-        mem_w16(A_WRESTLER_COUNT, 8);
+        mem_w16(A_WRESTLER_COUNT_9582, 8);
         mem_w32(A_RESULT_CAUSE, 0);
     } else {
         const u32 type = g_match_type;
@@ -296,7 +292,7 @@ void menu_enter() {
         mem_w32(A_SCENE_TIMER, 0);
         mem_w32(A_STEP, 0);
         mem_w32(C_158164, (u32)neg1);
-        if (type & 0x08000000)
+        if (type & match_type::Headless)
             mem_w32(A_FADE, 0);
         else
             mem_w32(A_FADE, 255);
@@ -306,8 +302,8 @@ void menu_enter() {
             mem_w32(C_RESULT_CODE, (u32)ovlc_80138360());
             mem_w32(C_RESULT_TEXT, (u32)ovlc_80109EF8(mem_u32(A_RESULT_CAUSE)));
             bool cont = true;
-            if (g_match_type & 0x08000000) {
-                if (!(mem_u32(A_CATEGORY) & 0x80000) || mem_s16(A_ENTRANT_COUNT) != 2)
+            if (g_match_type & match_type::Headless) {
+                if (!(mem_u32(A_CATEGORY) & 0x80000) || mem_s16(A_ENTRANT_COUNT_958A) != 2)
                     cont = false;
             }
             if (cont) {
@@ -542,25 +538,25 @@ s32 entrant_roster(u32 i) { return i < 50 ? mem_s16(entrant((s32)i) + ENT_ROSTER
 s32 entrant_attire(u32 i) { return i < 50 ? mem_u8(entrant((s32)i) + ENT_ATTIRE) : 0; }
 
 // N64 0x8010AE24: slot `slot`'s roster word (0x800A4038).
-s32 slot_name_id(s32 slot) { return mem_s32(A_SLOT_NAME + 4u * (u32)slot); }
+s32 slot_name_id(s32 slot) { return mem_s32(A_SLOT_ROSTER_IN + 4u * (u32)slot); }
 
 // N64 0x8010AE38: slot `slot`'s name bank / attire (0x800A8958).
-s32 slot_bank(s32 slot) { return mem_s32(A_SLOT_BANK + 4u * (u32)slot); }
+s32 slot_bank(s32 slot) { return mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot); }
 
 // N64 0x8010AE4C: slot `slot`'s short text (string_get_a).
 u32 slot_short_name(s32 slot) {
     const s32 name = slot_name_id(slot);
-    return string_get_a(name, mem_s32(A_SLOT_BANK + 4u * (u32)slot));
+    return string_get_a(name, mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot));
 }
 
 // N64 0x8010AE88: slot `slot`'s name (string_get).
 u32 slot_name(s32 slot) {
     const s32 name = slot_name_id(slot);
-    return string_get(name, mem_s32(A_SLOT_BANK + 4u * (u32)slot));
+    return string_get(name, mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot));
 }
 
 // N64 0x8010AEC4: slot `slot`'s pad word (0x800A6028).
-s32 slot_pad(s32 slot) { return mem_s32(A_SLOT_PADS_IN + 4u * (u32)slot); }
+s32 slot_pad(s32 slot) { return mem_s32(A_SLOT_PAD_IN + 4u * (u32)slot); }
 
 // N64 0x8010AED8: slot `slot`'s outcome in the last match from the cause word 0x800A10EC: 1 won, 2 lost, 3 no result.
 // Tag (category 0x02): 0x200 -> slots 0-1 won, 0x100 -> slots 2-3 won, else 3. Otherwise: bit 0x1 -> slot 0 won;
@@ -570,21 +566,21 @@ s32 slot_match_outcome(u32 slot) {
     const u32 cat = mem_u32(A_CATEGORY);
     const u32 c = mem_u32(A_RESULT_CAUSE);
     if (cat & 0x2) {
-        if (c & 0x200)
+        if (c & result_cause::TeamBWon)
             return slot < 2 ? 1 : 2;
-        if (c & 0x100)
+        if (c & result_cause::TeamAWon)
             return slot - 2 < 2 ? 1 : 2;
         return 3;
     }
-    if (c & 0x1)
+    if (c & result_cause::Slot0Won)
         return slot != 0 ? 2 : 1;
-    if (c & 0x2)
+    if (c & result_cause::Slot1Won)
         return slot == 1 ? 1 : 2;
-    if ((cat & 0x204) && (c & 0x4))
+    if ((cat & 0x204) && (c & result_cause::Slot2Won))
         return slot == 2 ? 1 : 2;
     if (!(mem_u32(A_CATEGORY) & 0x200))
         return 3;
-    if (!(mem_u32(A_RESULT_CAUSE) & 0x8))
+    if (!(mem_u32(A_RESULT_CAUSE) & result_cause::Slot3Won))
         return 3;
     return slot == 3 ? 1 : 2;
 }
@@ -628,41 +624,41 @@ s32 title_winner_find() {
         return 0;
     if (mem_s32(A_TITLE_SEL) < 0)
         return 0;
-    if (c & 0xA0000)
+    if (c & (result_cause::Dq | result_cause::CountOut))
         return 0;
     s32 win = -1;  // -1: nothing stored
     if (cat & 0x80) {
         if (cat & 0x1) {
-            if (c & 0x1)
+            if (c & result_cause::Slot0Won)
                 win = 0;
-            else if (c & 0x2)
+            else if (c & result_cause::Slot1Won)
                 win = 1;
         } else {
-            if (c & 0x1)
+            if (c & result_cause::Slot0Won)
                 win = 0;
-            else if (c & 0x2)
+            else if (c & result_cause::Slot1Won)
                 win = 1;
-            else if (c & 0x4)
+            else if (c & result_cause::Slot2Won)
                 win = 2;
         }
     } else if (cat & 0x20C) {
-        if (c & 0x1)
+        if (c & result_cause::Slot0Won)
             win = 0;
-        else if (c & 0x2)
+        else if (c & result_cause::Slot1Won)
             win = 1;
-        else if (c & 0x4)
+        else if (c & result_cause::Slot2Won)
             win = 2;
-        else if ((cat & 0x200) && (c & 0x8))
+        else if ((cat & 0x200) && (c & result_cause::Slot3Won))
             win = 3;
     } else if (cat & 0x2) {
-        if (c & 0x200)
+        if (c & result_cause::TeamBWon)
             win = 0;
-        else if (c & 0x100)
+        else if (c & result_cause::TeamAWon)
             win = 2;
     } else {
-        if (c & 0x1)
+        if (c & result_cause::Slot0Won)
             win = 0;
-        else if (c & 0x2)
+        else if (c & result_cause::Slot1Won)
             win = 1;
     }
     if (win >= 0)
@@ -742,8 +738,8 @@ s32 preview_model_set_entrant(s32 slot, s32 i, s32 flags, s32 a3) {
 // N64 0x8010B468: preview_model_set with menu slot `player`'s roster word (0x800A4038) and bank | flags (0x800A8958).
 s32 preview_model_set_slot(s32 slot, s32 player, s32 flags, s32 a3) {
     const u32 o = 4u * (u32)player;
-    const s32 bank = mem_s32(A_SLOT_BANK + o);
-    return preview_model_set(slot, mem_s32(A_SLOT_NAME + o), bank | flags, a3);
+    const s32 bank = mem_s32(A_SLOT_BANK_IN + o);
+    return preview_model_set(slot, mem_s32(A_SLOT_ROSTER_IN + o), bank | flags, a3);
 }
 
 }  // namespace nm

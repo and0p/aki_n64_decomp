@@ -38,7 +38,7 @@ port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think", "119 KeepRunning"]
-gen_entered_from = ["ai_try_grapple"]
+gen_entered_from = ["ai_try_running_attack"]
 
 [[func]]
 addr = 0x800FDEB8
@@ -58,7 +58,7 @@ gen_entered_from = ["ai_decide_vs_down_near", "ai_decide_vs_lying_c"]
 addr = 0x800FE508
 name = "ai_mode_6_strike"
 proto = "void ai_mode_6_strike(void)"
-desc = "A strike (code 2026-11-02): step 0 presses B (R under rule 0x2000; against a carried opponent, situation 20, a move from ai_pick_grapple_move kind 4 / 5), then waits for its own striking situation (8); afterwards, standing again: a knocked-back / off-balance opponent (17 / 18) in the ring beyond 0x8014FCA0 -> ai_try_grapple(1) with a skill chance; close: 25% strike again, else unarmed with a skill chance R against a striker (8), or A / L 50 / 50 against 1 / 11 / 14; then mode 0. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "A strike (code 2026-11-02): step 0 presses B (R under rule 0x2000; against a carried opponent, situation 20, a move from ai_pick_grapple_move kind 4 / 5), then waits for its own striking situation (8); afterwards, standing again: a knocked-back / off-balance opponent (17 / 18) in the ring beyond 0x8014FCA0 -> ai_try_running_attack(1) with a skill chance; close: 25% strike again, else unarmed with a skill chance R against a striker (8), or A / L 50 / 50 against 1 / 11 / 14; then mode 0. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
@@ -97,7 +97,7 @@ gen_sets_modes = ["0 Think"]
 addr = 0x800FEC98
 name = "ai_mode_9_strike_follow"
 proto = "void ai_mode_9_strike_follow(void)"
-desc = "Following a strike (code 2026-11-02): step 0 presses B; step 1 in its own strike (situation 8) prepares the next input: B on a raised place (where 0x80), else a grapple move from ai_pick_grapple_move (kind 1 with the finish plan, 2 with +0x80 0x02) or B / R (rule 0x2000) when armed; step 2 holds it while still striking in state 0x22; afterwards, standing, a knocked-back / off-balance opponent (17 / 18) beyond 0x8014FCE8 gets ai_try_grapple(1) at 50%; then mode 0. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Following a strike (code 2026-11-02): step 0 presses B; step 1 in its own strike (situation 8) prepares the next input: B on a raised place (where 0x80), else a grapple move from ai_pick_grapple_move (kind 1 with the finish plan, 2 with +0x80 0x02) or B / R (rule 0x2000) when armed; step 2 holds it while still striking in state 0x22; afterwards, standing, a knocked-back / off-balance opponent (17 / 18) beyond 0x8014FCE8 gets ai_try_running_attack(1) at 50%; then mode 0. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
@@ -117,7 +117,7 @@ port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think", "119 KeepRunning"]
-gen_entered_from = ["ai_decide_backstage", "ai_decide_floor_vs_ring", "ai_decide_in_ring", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down_far", "ai_try_grapple"]
+gen_entered_from = ["ai_decide_backstage", "ai_decide_floor_vs_ring", "ai_decide_in_ring", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down_far", "ai_try_running_attack"]
 
 [[func]]
 addr = 0x800FF288
@@ -333,7 +333,7 @@ gen_entered_from = ["ai_update"]
 addr = 0x801028F0
 name = "ai_mode_32_wait"
 proto = "void ai_mode_32_wait(void)"
-desc = "Stands and watches while the opponent's state stays the same, reacting to some of its states (running 0x03 / 0x04 / 0x0C by chance). From code 2026-11-02. AI mode 32 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm). Step 0: a wait of rand % 28 + 8 frames (AI block +0x18). Step 1: back to mode 0 when not standing, the wait runs out, wrestler_may_act fails or the opponent's state changed since the mode was set; the opponent standing, taunting or in the TKO check just waits; running or whipped (0x03 / 0x04 / 0x0C), half the time in team / tag matches with the teammate in the ring: mode 143 (same opponent) or a skill roll to press C-right; else beyond 170 (where-class 0x101) a 20% roll (0 for a weapon holder with trait +38 == 3 unless the opponent is down) to ai_try_grapple(1). Checked against the 4-CPU recording: 871 starts all with a wait of 8-35, the timer down one a frame, and every end explained (728 of them illegal men on the apron, who may not act)."
+desc = "Stands and watches while the opponent's state stays the same, reacting to some of its states (running 0x03 / 0x04 / 0x0C by chance). From code 2026-11-02. AI mode 32 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm). Step 0: a wait of rand % 28 + 8 frames (AI block +0x18). Step 1: back to mode 0 when not standing, the wait runs out, wrestler_may_act fails or the opponent's state changed since the mode was set; the opponent standing, taunting or in the TKO check just waits; running or whipped (0x03 / 0x04 / 0x0C), half the time in team / tag matches with the teammate in the ring: mode 143 (same opponent) or a skill roll to press C-right; else beyond 170 (where-class 0x101) a 20% roll (0 for a weapon holder with trait +38 == 3 unless the opponent is down) to ai_try_running_attack(1). Checked against the 4-CPU recording: 871 starts all with a wait of 8-35, the timer down one a frame, and every end explained (728 of them illegal men on the apron, who may not act)."
 status = "confirmed"
 name_basis = ["recording", "code"]
 port = "src/nomercy/nm_ai.cpp"
@@ -412,9 +412,10 @@ gen_entered_from = ["ai_decide_floor_b", "ai_decide_floor_vs_ring"]
 
 [[func]]
 addr = 0x80103AA8
-name = "ai_mode_39_fetch_weapon"
-proto = "void ai_mode_39_fetch_weapon(void)"
-desc = "Walks to a point; in the ring-steps zones (46-48, 51-53, 188-195) it presses C-left: going for the steps or a weapon. Picked 35-65% when out on the floor. From code 2026-11-02. AI mode 39 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+name = "ai_mode_39_walk_to_opponent"
+notes = "Renamed from ai_mode_39_fetch_weapon (2026-12-09): the old name did not match the code."
+proto = "void ai_mode_39_walk_to_opponent(void)"
+desc = "AI mode 39: walks toward the opponent (ai_dir8_to_target), detouring along x or z when a wall is in the way (nearest_segment_along); in a ring-steps zone (46-48, 51-53, 188-195, not under DQ rules) heads for the zone centre and presses C-left; ends within 180 (no detour), on an opponent state change, or when the time runs out. Picked e.g. when already holding a weapon and far from the opponent."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"

@@ -18,7 +18,6 @@ enum : u32 {
     A_GAME_PAD = 0x80097F14,      // u32: pointer; u16 +16 bit 0x8 tested in step 1 (meaning not known)
     A_STEP_TIMER = 0x8009ED18,    // s32: frames in the current step (the menu loop adds 1 before each call)
     A_CURSOR = 0x800A10D4,        // s32: list cursor used by steps 89-107 (also returned as an exit code by step 107)
-    A_RESULT_CAUSE = 0x800A10EC,  // u32: the match's last-fall cause word (cleared by step 35)
     A_CARD_INDEX = 0x800A1114,    // s32: index into the 8-byte table 0x800A84F8 (step 48)
     A_A3E31 = 0x800A3E31,         // s8: written by steps 113 / 116 (with 0x800A9461)
     A_CARD_TABLE = 0x800A84F8,    // 8-byte records; bytes +6 / +7 copied to 0x800A958E / 0x800A9590 (step 48)
@@ -639,7 +638,7 @@ void menu_transition_step(s32 step) {
             if (id == 25)
                 font_load(mem_u8(A_FONT_ID));
             else
-                tex_pal_load(0);
+                texts_init(0);
             break;
         }
         if (t == 2) {

@@ -138,7 +138,7 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   meter for 300 frames (then 40). `spirit_exchange` moves spirit after each hit from the move
   record (+0x07 attacker, +0x08 defender).
 - **Moves.** 548 moves per wrestler (`g_movesets`, 36-byte records, loaded per slot), with
-  animations for both sides (`g_move_anims`, `g_move_anims2`); `wrestler_start_move` points
+  animations for both sides (`g_move_anims`, `g_move_record_ids`); `wrestler_start_move` points
   Wrestler.move at one. The two finishers are named in the attribute record (attrs +0x1C /
   +0x20). Move numbers seen: 172-174 weak strikes, 183-185 kick-catch follow-ups, 186-188
   strong, 190 the A+B lunge. Grapple moves by number (lockup_input): front weak A 1-4 (none, side, up, down),

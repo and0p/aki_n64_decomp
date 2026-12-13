@@ -18,7 +18,7 @@ Not checked against a live match. Match options and elimination are in `match_en
 
 ## Making a tag (C-up)
 
-Through `input_cup_ropes` (C-up with the d-pad toward the ropes) and the turnbuckle state:
+Through `input_c_up` (C-up with the d-pad toward the ropes) and the turnbuckle state:
 
 - **Each team has a corner:** `on_own_corner` (`0x800DDE78`) is true on the apron with x and z
   both negative for team A, both positive for team B. The tag needs the legal man in the ring,

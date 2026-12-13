@@ -5,151 +5,115 @@
 [[func]]
 addr = 0x800004B8
 name = "idle_thread"
-desc = "Matches World Tour idle_thread (0x800004AC), call-graph score 1.10."
+desc = "Matches World Tour idle_thread (0x800004AC), call-graph score 1.10. [Paired with No Mercy idle_thread (0x800004D0) by call graph (score 1.42), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80000854
 name = "heap_alloc"
-desc = "Matches World Tour heap_alloc (0x800007F4), call-graph score 1.42."
+desc = "Matches World Tour heap_alloc (0x800007F4), call-graph score 1.42. [Paired with No Mercy heap_alloc (0x800007D4) by constants, through paired neighbours, and the earlier Revenge -> No Mercy match, guess]"
 status = "likely"
 
 [[func]]
 addr = 0x80000958
 name = "heap_free"
-desc = "Matches World Tour heap_free (0x800008FC), call-graph score 1.83."
+desc = "Matches World Tour heap_free (0x800008FC), call-graph score 1.83. [Paired with No Mercy heap_free (0x8000093C) by constants, through paired neighbours, and the earlier Revenge -> No Mercy match, guess]"
 status = "likely"
 
 [[func]]
 addr = 0x800014D8
 name = "node_init"
-desc = "Matches World Tour node_init (0x80001730), call-graph score 1.98."
+desc = "Matches World Tour node_init (0x80001730), call-graph score 1.98. [Paired with No Mercy node_init (0x800015B4) by constants (score 1.00), and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80001544
 name = "draw_list_add_unique"
-desc = "Matches World Tour draw_list_add_unique (0x800017AC), call-graph score 2.08."
+desc = "Matches World Tour draw_list_add_unique (0x800017AC), call-graph score 2.08. [Paired with No Mercy draw_list_add_unique (0x8000161C) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x800015AC
 name = "node_attach_display"
-desc = "Matches World Tour node_attach_display (0x80001808), call-graph score 2.07."
+desc = "Matches World Tour node_attach_display (0x80001808), call-graph score 2.07. [Paired with No Mercy node_attach_display (0x80001684) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8001B550
 name = "mtx_mul4"
-desc = "Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40."
+desc = "Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40. [Paired with No Mercy mtx_mul4 (0x80035750) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8002BBCC
 name = "node_tree_update"
-desc = "Matches World Tour node_tree_update (0x80002274), call-graph score 1.06."
+desc = "Matches World Tour node_tree_update (0x80002274), call-graph score 1.06. [Paired with No Mercy node_tree_update (0x80002268) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "likely"
 
 [[func]]
 addr = 0x80004580
 name = "file_load"
-desc = "Matches World Tour file_load (0x80004DDC), call-graph score 1.37."
+desc = "Matches World Tour file_load (0x80004DDC), call-graph score 1.37. [Paired with No Mercy file_load (0x8000BD18) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80003E78
 name = "pads_read"
-desc = "Matches World Tour pads_read (0x8000544C), call-graph score 1.32."
-status = "likely"
-
-[[func]]
-addr = 0x800046F0
-name = "mesh_build_tris"
-desc = "Matches World Tour mesh_build_tris (0x80005AE0), call-graph score 1.22."
-status = "likely"
-
-[[func]]
-addr = 0x8000486C
-name = "mesh_build_vtx"
-desc = "Matches World Tour mesh_build_vtx (0x80005C14), call-graph score 2.09."
-status = "likely"
-
-[[func]]
-addr = 0x8000498C
-name = "mesh_load"
-desc = "Matches World Tour mesh_load (0x80005D20), call-graph score 1.19."
+desc = "Matches World Tour pads_read (0x8000544C), call-graph score 1.32. [Paired with No Mercy pads_read (0x80005818) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80004F80
 name = "texture_load_bind"
-desc = "Matches World Tour texture_load_bind (0x80006540), call-graph score 1.09."
+desc = "Matches World Tour texture_load_bind (0x80006540), call-graph score 1.09. [Paired with No Mercy texture_load_bind (0x8000CA18) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80005304
 name = "camera_set_view"
-desc = "Matches World Tour camera_set_view (0x80006860), call-graph score 1.35."
-status = "likely"
-
-[[func]]
-addr = 0x8002AA28
-name = "tex_pal_load"
-desc = "Matches World Tour tex_pal_load (0x80007AC0), call-graph score 0.95."
-status = "guess"
-
-[[func]]
-addr = 0x80006814
-name = "hud_box_build"
-desc = "Matches World Tour hud_box_build (0x80007B58), call-graph score 1.62."
+desc = "Matches World Tour camera_set_view (0x80006860), call-graph score 1.35. [Paired with No Mercy camera_set_view (0x8000E098) by call graph (score 1.83), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80006B84
 name = "fade_quad_build"
-desc = "Matches World Tour fade_quad_build (0x800080EC), call-graph score 2.10."
+desc = "Matches World Tour fade_quad_build (0x800080EC), call-graph score 2.10. [Paired with No Mercy fade_quad_build (0x8000FE4C) by constants (score 0.68), and the earlier Revenge -> No Mercy match, guess]"
 status = "likely"
 
 [[func]]
 addr = 0x80006D14
 name = "node_free_buffers"
-desc = "Matches World Tour node_free_buffers (0x800082D0), call-graph score 2.05."
-status = "likely"
-
-[[func]]
-addr = 0x80006D64
-name = "node_free"
-desc = "Matches World Tour node_free (0x80008324), call-graph score 2.33."
+desc = "Matches World Tour node_free_buffers (0x800082D0), call-graph score 2.05. [Paired with No Mercy node_free_buffers (0x8000FFE4) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80006E2C
 name = "ptr_pair_free"
-desc = "Matches World Tour ptr_pair_free (0x800083D0), call-graph score 1.40."
+desc = "Matches World Tour ptr_pair_free (0x800083D0), call-graph score 1.40. [Paired with No Mercy ptr_pair_free (0x80010120) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80007818
 name = "node_bind_model"
-desc = "Matches World Tour node_bind_model (0x800089D4), call-graph score 1.07."
+desc = "Matches World Tour node_bind_model (0x800089D4), call-graph score 1.07. [Paired with No Mercy node_bind_model (0x8001062C) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "likely"
 
 [[func]]
 addr = 0x80007874
 name = "node_bind_model_ex"
-desc = "Matches World Tour node_bind_model_ex (0x80008A30), call-graph score 1.89."
+desc = "Matches World Tour node_bind_model_ex (0x80008A30), call-graph score 1.89. [Paired with No Mercy node_bind_model_ex (0x80010688) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "likely"
 
 [[func]]
 addr = 0x80007E14
 name = "mtx_rotate_y"
-desc = "Matches World Tour mtx_rotate_y (0x80008D54), call-graph score 2.07."
+desc = "Matches World Tour mtx_rotate_y (0x80008D54), call-graph score 2.07. [Paired with No Mercy mtx_rotate_y (0x80010FD4) by identical machine code, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x800086A4
 name = "anim_player_set"
-desc = "Matches World Tour anim_player_set (0x800097EC), call-graph score 1.14."
+desc = "Matches World Tour anim_player_set (0x800097EC), call-graph score 1.14. [Paired with No Mercy anim_player_set (0x80011BD8) by constants (score 0.72), and the earlier Revenge -> No Mercy match, guess]"
 status = "likely"
 
 [[func]]
@@ -161,43 +125,43 @@ status = "likely"
 [[func]]
 addr = 0x80008CE8
 name = "model_animate"
-desc = "Matches World Tour model_animate (0x80009D00), call-graph score 1.15."
+desc = "Matches World Tour model_animate (0x80009D00), call-graph score 1.15. [Paired with No Mercy model_animate (0x80012130) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80009B84
 name = "model_build_skin"
-desc = "Matches World Tour model_build_skin (0x8000A5C4), call-graph score 1.90."
+desc = "Matches World Tour model_build_skin (0x8000A5C4), call-graph score 1.90. [Paired with No Mercy model_build_skin (0x80012BE0) by call graph (score 1.93), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80009D98
 name = "model_blend_prev"
-desc = "Matches World Tour model_blend_prev (0x8000A7F0), call-graph score 0.99."
+desc = "Matches World Tour model_blend_prev (0x8000A7F0), call-graph score 0.99. [Paired with No Mercy model_blend_prev (0x80012F48) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "guess"
 
 [[func]]
 addr = 0x8000A310
 name = "model_decode_frame"
-desc = "Matches World Tour model_decode_frame (0x8000ABA0), call-graph score 1.08."
+desc = "Matches World Tour model_decode_frame (0x8000ABA0), call-graph score 1.08. [Paired with No Mercy model_decode_frame (0x80013234) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80009784
 name = "model_decode_frame_interp"
-desc = "Matches World Tour model_decode_frame_interp (0x8000AC80), call-graph score 0.90."
+desc = "Matches World Tour model_decode_frame_interp (0x8000AC80), call-graph score 0.90. [Paired with No Mercy model_decode_frame_interp (0x800132D8) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "guess"
 
 [[func]]
 addr = 0x8000AA70
 name = "anim_decode_joint"
-desc = "Matches World Tour anim_decode_joint (0x8000AF78), call-graph score 2.07."
+desc = "Matches World Tour anim_decode_joint (0x8000AF78), call-graph score 2.07. [Paired with No Mercy anim_decode_joint (0x800135D0) by identical machine code, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8000AD00
 name = "anim_frame_events"
-desc = "Matches World Tour anim_frame_events (0x8000B1B0), call-graph score 1.37."
+desc = "Matches World Tour anim_frame_events (0x8000B1B0), call-graph score 1.37. [Paired with No Mercy anim_frame_events (0x80013860) by call graph (score 1.65), likely]"
 status = "likely"
 
 [[func]]
@@ -225,12 +189,6 @@ desc = "Matches World Tour blood_apply (0x8000C6A0), call-graph score 1.14."
 status = "likely"
 
 [[func]]
-addr = 0x8000C91C
-name = "model_load"
-desc = "Matches World Tour model_load (0x8000C854), call-graph score 1.27."
-status = "likely"
-
-[[func]]
 addr = 0x8000CD18
 name = "wrestler_render_update"
 desc = "Matches World Tour wrestler_render_update (0x8000CB24), call-graph score 1.99."
@@ -245,79 +203,77 @@ status = "likely"
 [[func]]
 addr = 0x8000F710
 name = "rope_shape"
-desc = "Matches World Tour rope_shape (0x8000F8A4), call-graph score 1.37."
+desc = "Matches World Tour rope_shape (0x8000F8A4), call-graph score 1.37. [Paired with No Mercy rope_shape (0x80021B10) by constants (score 0.67), and the earlier Revenge -> No Mercy match, guess]"
 status = "likely"
 
 [[func]]
 addr = 0x80010200
 name = "ring_rope_push"
-desc = "Matches World Tour ring_rope_push (0x800103B0), call-graph score 1.25."
+desc = "Matches World Tour ring_rope_push (0x800103B0), call-graph score 1.25. [Paired with No Mercy ring_rope_push (0x800225BC) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80010D2C
 name = "ropes_build"
-desc = "Matches World Tour ropes_build (0x80010B18), call-graph score 1.98."
+desc = "Matches World Tour ropes_build (0x80010B18), call-graph score 1.98. [Paired with No Mercy ropes_build (0x80022B98) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80010E6C
 name = "ropes_tick"
-desc = "Matches World Tour ropes_tick (0x80010C6C), call-graph score 1.17."
+desc = "Matches World Tour ropes_tick (0x80010C6C), call-graph score 1.17. [Paired with No Mercy ropes_tick (0x80022CEC) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8001C580
 name = "rng_main"
-desc = "Matches World Tour rng_main (0x80011BF0), call-graph score 1.20."
+desc = "Matches World Tour rng_main (0x80011BF0), call-graph score 1.20. [Paired with No Mercy rng_main (0x80036110) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8001A480
 name = "sqrtf"
-desc = "Matches World Tour sqrtf (0x80013BF0), call-graph score 1.20."
+desc = "Matches World Tour sqrtf (0x80013BF0), call-graph score 1.20. [Paired with No Mercy sqrtf (0x80034B40) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8001CE80
 name = "virt_to_phys"
-desc = "Matches World Tour virt_to_phys (0x80013C00), call-graph score 1.04."
+desc = "Matches World Tour virt_to_phys (0x80013C00), call-graph score 1.04. [Paired with No Mercy virt_to_phys (0x80034AE0) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8001B7D0
 name = "mtx_perspective"
-desc = "Matches World Tour mtx_perspective (0x8001BD90), call-graph score 1.62."
+desc = "Matches World Tour mtx_perspective (0x8001BD90), call-graph score 1.62. [Paired with No Mercy mtx_perspective (0x800359D0) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8001BF50
 name = "sinf"
-desc = "Matches World Tour sinf (0x8001C970), call-graph score 2.09."
+desc = "Matches World Tour sinf (0x8001C970), call-graph score 2.09. [Paired with No Mercy sinf (0x80036460) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x8001A830
 name = "cosf"
-desc = "Matches World Tour cosf (0x8001CB30), call-graph score 2.09."
+desc = "Matches World Tour cosf (0x8001CB30), call-graph score 2.09. [Paired with No Mercy cosf (0x80034EF0) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80090030
 name = "match_run"
-desc = "Matches World Tour match_run (0x8009007C), call-graph score 1.72."
+desc = "One run of a match: set-up (globals, match_setup, pause menu), the frame loop (pads, opening and closing white fades, match_tick, pause menu and pause button, end timer, match_draw, music), then tear-down (match_hud_free, match_free). match_main repeats it on restart."
 status = "likely"
+proto = "void match_run()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000EDC4
 name = "arena_objects_init"
 desc = "Matches World Tour arena_objects_init (0x800916B4), call-graph score 1.00."
-status = "likely"
-
-[[func]]
-addr = 0x8000EDE0
-name = "arena_free"
-desc = "Matches World Tour arena_free (0x800916D4), call-graph score 1.15."
 status = "likely"
 
 [[func]]
@@ -329,116 +285,168 @@ status = "likely"
 [[func]]
 addr = 0x80004B34
 name = "hud_node_init"
-desc = "Matches World Tour hud_node_init (0x800925E0), call-graph score 0.94."
+desc = "Matches World Tour hud_node_init (0x800925E0), call-graph score 0.94. [Paired with No Mercy hud_node_init (0x800DC100) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "guess"
 
 [[func]]
 addr = 0x800905A4
 name = "hud_node_build"
-desc = "Matches World Tour hud_node_build (0x800927EC), call-graph score 1.76."
+desc = "Builds a HUD render node: node_init kind 5, attaches its display, adds it to the draw list, sets its matrix to a 480x240 ortho look-at, and leaves it hidden at depth -5000."
 status = "likely"
+proto = "void hud_node_build(u32 node)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud_draw.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009075C
 name = "node_set_xy"
-desc = "Matches World Tour node_set_xy (0x80092AA0), call-graph score 2.08."
+desc = "Binds a HUD node's texture with a temporary offset pair: copies the pair at `xy` into node +24 / +28, calls texture_load_bind(node, 0, 0), then clears the pair again. No Mercy keeps the pair at +32 / +36."
 status = "likely"
+proto = "void node_set_xy(u32 node, u32 xy)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800907A0
 name = "hud_text"
-desc = "Matches World Tour hud_text (0x80092AE4), call-graph score 1.69."
+desc = "Writes a HUD text sprite's quad vertices placed at (x, y) by anchors and scales with an r, g, b, a colour, and copies the sprite's texture to the node. The style comes as arguments instead of No Mercy's style record."
 status = "likely"
+proto = "void hud_text(u32 node, u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f32 scale_x, f32 scale_y, u8 r, u8 g, u8 b, u8 a)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80090A38
-name = "hud_panel_1"
-desc = "Matches World Tour hud_panel_1 (0x80092D4C), call-graph score 1.82."
+name = "hud_popup_animate"
+desc = "One frame of a pop-up message (the pin count, and with flag 1 the fall-result message): a node and its shadow at (240, y) shrinking in from scale 3, held, then faded by `step`; returns 1 when both are hidden or it is over. With two HUD panels and flag clear it also sets the camera request."
 status = "likely"
-
-[[func]]
-addr = 0x80091108
-name = "hud_panel_3"
-desc = "Matches World Tour hud_panel_3 (0x800935E8), call-graph score 1.75."
-status = "likely"
+proto = "s32 hud_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, f32 y, s16 step, s32 flag)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from hud_panel_1 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x80091748
-name = "hud_panel_4"
-desc = "Matches World Tour hud_panel_4 (0x800944F8), call-graph score 1.86."
+name = "hud_timed_popup_animate"
+desc = "One frame of the second pop-up (the clock-timed event message hud_clock_draw stores in 0x800E9448): a node and its shadow at (240, 194), scale 1.2, faded in, the shadow flashing white to red twice, then faded out over steps 120-122; returns 1 when hidden or over. Revenge only."
 status = "likely"
+proto = "s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, s16 step)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from hud_panel_4 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x80091CB4
-name = "hud_bars_draw"
-desc = "Matches World Tour hud_bars_draw (0x80094B78), call-graph score 1.78."
+name = "hud_intro_banner_start"
+desc = "Starts the match-start banner: draws its four image quads (nodes 0x800E9450 / 0x800E952C and 0x800E9608 / 0x800E96E4) at (240, 100) at alpha 0 and zeroes its frame counter 0x800E9870, which hud_messages_play then runs as a 24-frame cross-fade. Called by hud_clock_draw at 0:00 when the clock is first shown; No Mercy calls hud_message_refresh there instead."
 status = "likely"
-
-[[func]]
-addr = 0x80091DF4
-name = "hud_draw_bars"
-desc = "Matches World Tour hud_draw_bars (0x80094CAC), call-graph score 1.24."
-status = "likely"
+proto = "void hud_intro_banner_start()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from hud_bars_draw (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x80011BB4
 name = "hud_init"
-desc = "Matches World Tour hud_init (0x800952EC), call-graph score 1.13."
+desc = "Matches World Tour hud_init (0x800952EC), call-graph score 1.13. [Paired with No Mercy hud_init (0x800DDB10) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "likely"
 
 [[func]]
 addr = 0x80094424
 name = "hud_free_nodes"
-desc = "Matches World Tour hud_free_nodes (0x80095B80), call-graph score 1.06."
+desc = "Frees the match HUD's memory at match end: the clock glyph nodes, glyph pointer pairs, heap blocks and every HUD sprite (pin count, count-out digits, messages, banner, panels)."
 status = "likely"
+proto = "void hud_free_nodes()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud_panels.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800948B4
 name = "hud_layout"
-desc = "Matches World Tour hud_layout (0x80095F20), call-graph score 1.25."
+desc = "Places the HUD panels: gives each panel record (0x800E9D40, 12 bytes) a place (1 and 3 with under 3 panels, else its index) and its x / y from the place tables, draws each panel's badge node there and sets its palette byte to 20, then clears A_HUD_SLOTS_IN_PLAY. No No Mercy pair (its hud_layout_init is different)."
 status = "likely"
+proto = "void hud_layout()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80096018
 name = "hud_count_hide"
-desc = "Matches World Tour hud_count_hide (0x800974C8), call-graph score 1.76."
+desc = "Hides the pin count number and its shadow unless a count of 3 is up; then ends the count display (hud_count_reset) when it shows kind 1, the pin count. No Mercy has no hud_count_reset step."
 status = "likely"
+proto = "void hud_count_hide()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009608C
 name = "hud_count_show"
-desc = "Matches World Tour hud_count_show (0x80097530), call-graph score 1.38."
+desc = "Shows pin count 1-3: plays its sound, draws the white number and its red shadow when the count changed, then starts count display kind 1 (hud_count_show_n). Does nothing once the result is shown."
 status = "likely"
+proto = "void hud_count_show(s16 count)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009678C
 name = "hud_countout_show"
-desc = "Matches World Tour hud_countout_show (0x80097BF4), call-graph score 1.27."
+desc = "Despite the name, hides the count-out digits and their shadows unless the count reached its end (20 with the 20-count option, else 10), clears the count, and ends the count display when it shows kind 6 (count-out). Called when the count-out is reset."
 status = "likely"
+proto = "void hud_countout_show()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80096854
 name = "hud_countout_number"
-desc = "Matches World Tour hud_countout_number (0x80097CB0), call-graph score 1.16."
+desc = "Shows count-out number 1-20: its sound when it changes, then one digit (under 10) or two, each a white number over a red shadow, then starts count display kind 6. Does nothing once the result is shown."
 status = "likely"
+proto = "void hud_countout_number(s16 n)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80096E34
-name = "hud_message"
-desc = "Matches World Tour hud_message (0x80098360), call-graph score 1.71."
+name = "hud_message_show"
+desc = "Starts banner message `kind` (0 rope break, 1 near fall; 2 and up are ignored). It always stores the kind in 0x800E8D98. Only when the banner node 0x800E8B28 is hidden does it restart the step (0x800E8D9A = 0) and draw the message and its shadow at (240, 10), so a message that comes in mid-banner does not restart it. The per-frame redraw then uses the newer kind's sprites. No Mercy's version takes a message-script pointer and keeps the first one; Revenge's takes an index."
 status = "likely"
+proto = "void hud_message_show(s16 kind)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from hud_message (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800986DC
 name = "hud_text_dl"
-desc = "Matches World Tour hud_text_dl (0x80098B84), call-graph score 1.44."
+desc = "Writes a text item (palette index, alignment, x, y, image) as a paletted textured rectangle into the display list at *dl; nothing when the item's palette index is -1. Lacks No Mercy's 1-cycle othermode command."
 status = "likely"
+proto = "void hud_text_dl(u32 *dl, u32 item)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud_draw.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80097BE0
 name = "results_page_text"
-desc = "Matches World Tour results_page_text (0x800994C0), call-graph score 1.03."
+desc = "Draws the name banner each frame: widens a translucent panel (y 178-206) to full, shows the text record and plays sfx 1040, drops the name after 3 frames' age, then narrows the panel shut. No text-only banner as in No Mercy."
 status = "likely"
+proto = "void results_page_text(u32 *dl)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_results.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8002AAFC
@@ -447,70 +455,74 @@ desc = "Matches World Tour hud_buffers_free (0x800998EC), call-graph score 1.22.
 status = "likely"
 
 [[func]]
-addr = 0x8002AD34
-name = "results_name_text"
-desc = "Matches World Tour results_name_text (0x80099A50), call-graph score 0.90."
-status = "guess"
-
-[[func]]
 addr = 0x80097EF4
 name = "results_screen"
-desc = "Matches World Tour results_screen (0x80099D40), call-graph score 1.16."
+desc = "Builds the end-of-match result message once: the winner's name (or the winning team's two names, or the human loser's), an optional prefix, and the result line by outcome, then makes it a text object (0x800EB1B4). Called by match_tick at frame 90 of the end phase with the health gap."
 status = "likely"
-
-[[func]]
-addr = 0x800982AC
-name = "results_screen_build"
-desc = "Matches World Tour results_screen_build (0x8009A108), call-graph score 1.77."
-status = "likely"
-
-[[func]]
-addr = 0x800984C8
-name = "hud_free_all"
-desc = "Matches World Tour hud_free_all (0x8009A290), call-graph score 1.07."
-status = "likely"
-
-[[func]]
-addr = 0x80099628
-name = "pause_menu"
-desc = "Matches World Tour pause_menu (0x8009A900), call-graph score 1.78."
-status = "likely"
+proto = "void results_screen(s16 health_gap)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800998EC
 name = "match_hud_free"
-desc = "Matches World Tour match_hud_free (0x8009AD78), call-graph score 1.21."
+desc = "Frees the match HUD's files: clears 0x800EB1D0, then frees and clears the three HUD buffers at 0x800EB29C and the first 35 words of A_PAUSE_FILES."
 status = "likely"
+proto = "void match_hud_free()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80099968
 name = "pause_menu_update"
-desc = "Matches World Tour pause_menu_update (0x8009AE40), call-graph score 1.27."
+desc = "Runs the pause menu each frame for the pausing player: slides the backdrop, moves the cursor over open rows, toggles options, handles the quit confirm box (returns cursor + 2 on a confirmed exit, 2 to resume), halves and restores the music volume and shows or hides the node."
 status = "likely"
+proto = "s16 pause_menu_update(s32 player)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_pause.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80099F70
 name = "match_setup"
-desc = "Matches World Tour match_setup (0x8009B310), call-graph score 1.43."
+desc = "Sets up the match scene: graphics thread, camera block and records, light, ropes, arena (from byte 0x8007FC10), each slot's model and pose, the fade node, rumble patterns, HUD and text layer. Unlike No Mercy it takes no argument and camera records are 12 bytes apart."
 status = "likely"
+proto = "void match_setup()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009A374
 name = "match_draw"
-desc = "Matches World Tour match_draw (0x8009B6A8), call-graph score 1.09."
+desc = "Draws one match frame: camera and view, arena tick every 16th running frame, each slot's shadows and model with the rotating light, ropes and weapons unless paused, rumble, HUD, results page, then flips the camera record and counts the frame."
 status = "likely"
+proto = "void match_draw(s32 paused)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009A5F4
 name = "match_free"
-desc = "Matches World Tour match_free (0x8009B988), call-graph score 1.00."
+desc = "Frees the match scene at the end: gfx_sync_end, the four wrestler models, eight main-segment frees (including the text free), and clears A_TLUT_GREYSCALE."
 status = "likely"
+proto = "void match_free()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009A69C
 name = "camera_floor_snap"
-desc = "Matches World Tour camera_floor_snap (0x8009BA34), call-graph score 1.73."
+desc = "Places a model's root node at a placement record (x, y, z, yaw): y becomes 90 inside the ring area (point_in_ring_area) else 0, then the node's local matrix is a yaw turn translated there. Used at match start for each wrestler's model."
 status = "likely"
+proto = "void camera_floor_snap(u32 node, u32 place)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_camera.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000D324
@@ -521,1199 +533,1632 @@ status = "likely"
 [[func]]
 addr = 0x8000D424
 name = "shadow_node_place"
-desc = "Matches World Tour shadow_node_place (0x8009BBC8), call-graph score 1.43."
-status = "likely"
-
-[[func]]
-addr = 0x8009B2EC
-name = "camera_frame_all"
-desc = "Matches World Tour camera_frame_all (0x8009C308), call-graph score 1.60."
+desc = "Matches World Tour shadow_node_place (0x8009BBC8), call-graph score 1.43. [Paired with No Mercy node_draw_mode_pick (0x800151A0) by constants (score 0.60), guess; name kept: 1.0 against 2.0]"
 status = "likely"
 
 [[func]]
 addr = 0x8009D7A0
 name = "fade_in_step"
-desc = "Matches World Tour fade_in_step (0x8009DD58), call-graph score 2.02."
+desc = "One step of a fade to colour (r, g, b): raises the fade quad's alpha by 8 up to 255, rebuilds and shows the quad, and returns 1; returns 0 once the alpha is 255. The step is fixed at 8 (No Mercy takes it as an argument)."
 status = "likely"
+proto = "s32 fade_in_step(s32 r, s32 g, s32 b)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_camera.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009D844
 name = "fade_out_step"
-desc = "Matches World Tour fade_out_step (0x8009DDF0), call-graph score 2.03."
+desc = "One step of a fade out: while the alpha is 17 or more it drops by 8, the quad is rebuilt and it returns 1; otherwise the quad is hidden and it returns 0. Step fixed at 8 and the alpha is not zeroed when hidden, unlike No Mercy."
 status = "likely"
+proto = "s32 fade_out_step(s32 r, s32 g, s32 b)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_camera.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DA850
 name = "clock_tick"
-desc = "Matches World Tour clock_tick (0x8009DE70), call-graph score 2.08."
+desc = "Advances a (minutes, seconds, frames) clock of three s16 words by one frame at the given rate. Returns nothing, unlike No Mercy."
 status = "likely"
+proto = "void clock_tick(u32 clock, s16 frames_per_second)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B68A0
-name = "move_apply_hit"
-desc = "Matches World Tour move_apply_hit (0x8009DF20), call-graph score 1.47."
+name = "apply_damage"
+desc = "Applies the damage of the move whose parameters `rec` holds, from attacker att to defender d. The damage is the region-condition, strength-against-defence and spirit-difference parts, x1.2 in finisher mode (flags_lo 0x80000), x2 for the defender's flags_lo 0x8 and a per-slot scale. It comes off health, with a quarter of it off health_max (floor 128). It lowers the five region conditions, records the weakest region, gives spirit to both and moves the per-slot meters. Returns the damage."
 status = "likely"
+proto = "s16 apply_damage(Wrestler *rec, Wrestler *att, Wrestler *d)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_strike.cpp"
+ported = "full"
+notes = "Renamed from move_apply_hit (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B6DEC
-name = "recover_difficulty"
-desc = "Matches World Tour recover_difficulty (0x8009E6C4), call-graph score 1.56."
+name = "escape_time"
+desc = "Returns how many frames a wrestler stays down, pinned or held, by kind, from its health, spirit, heat and pins taken (and the other wrestler's spirit for some kinds); never below 0. Kinds: 0 down (x1.5 on the floor in tag, x0.65 on the apron), 1 the pin, 2 a short recover, 3 the ground hold, 4 a count-out-dependent recover, 5/6 lifts and carries."
 status = "likely"
+proto = "s16 escape_time(Wrestler *w, Wrestler *o, s32 kind)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from recover_difficulty (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B71F8
 name = "chance_roll"
-desc = "Matches World Tour chance_roll (0x8009EBF0), call-graph score 1.62."
+desc = "Rolls a per-mille chance of `kind` (0-18) for w against o, from Revenge's spirit / health tables and formulas, through chance_check."
 status = "likely"
+proto = "s8 chance_roll(Wrestler *w, Wrestler *o, s16 kind)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D3550
 name = "abs_i"
-desc = "Matches World Tour abs_i (0x8009F650), call-graph score 1.00."
+desc = "Absolute value of a signed int (INT_MIN stays INT_MIN)."
 status = "likely"
+proto = "s32 abs_i(s32 v)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D3564
 name = "absf"
-desc = "Matches World Tour absf (0x8009F680), call-graph score 1.17."
+desc = "Absolute value of a float (sign tested in f64)."
 status = "likely"
+proto = "f32 absf(f32 v)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D36B4
-name = "vec3_sub"
-desc = "Matches World Tour vec3_sub (0x8009F93C), call-graph score 1.03."
+name = "vec_sub"
+desc = "out = b - a componentwise (stored x, z, y)."
 status = "likely"
+proto = "void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from vec3_sub (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D37C0
 name = "vec_from_angle"
-desc = "Matches World Tour vec_from_angle (0x8009FA94), call-graph score 0.91."
-status = "guess"
+desc = "The x/z vector of a given length along a 12-bit angle (x = len * sin, z = len * cos). Unlike No Mercy, out->y is left alone rather than set to 0."
+status = "likely"
+proto = "void vec_from_angle(s32 angle, f32 length, Vec3 *out)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D3838
 name = "vec_xz_step"
-desc = "Matches World Tour vec_xz_step (0x8009FB1C), call-graph score 0.99."
-status = "guess"
+desc = "The per-frame x / z step from one point to another: (to - from) divided by frames when frames is not 0; y not written. Used to fill step_vec for scripted slides."
+status = "likely"
+proto = "void vec_xz_step(const Vec3 *from, const Vec3 *to, s16 frames, Vec3 *out)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C4610
 name = "relative_facing"
-desc = "Matches World Tour relative_facing (0x8009FEEC), call-graph score 1.00."
+desc = "Which side a strike from w comes from for defender d. When d's back is to the strike direction (within a quarter turn), it sets d's flags_lo 0x08000000 and hit_flags 0x1000. Moves 182, 222-224 and 231 reverse the attacker's facing."
 status = "likely"
+proto = "void relative_facing(Wrestler *w, Wrestler *d)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D3E40
 name = "point_at_offset"
-desc = "Matches World Tour point_at_offset (0x800A000C), call-graph score 1.34."
+desc = "Writes origin + offset turned by a 12-bit angle into out (x and z; y untouched). Unlike No Mercy, a null origin is not treated as the world origin."
 status = "likely"
+proto = "void point_at_offset(const Vec3 *origin, const Vec3 *offset, s32 angle, Vec3 *out)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D3EEC
 name = "lying_body_dist"
-desc = "Matches World Tour lying_body_dist (0x800A0100), call-graph score 1.00."
+desc = "Distance from a lying body at pos, turned by facing, to its edge toward point (an ellipse of radii 30 and 76); used by push-apart and AI reach tests against a downed wrestler."
 status = "likely"
+proto = "f32 lying_body_dist(const Vec3 *pos, const Vec3 *point, s32 facing)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_bounds.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D4088
 name = "rng_seed_match"
-desc = "Matches World Tour rng_seed_match (0x800A02D4), call-graph score 1.37."
+desc = "Seeds the match RNG from rng_main: the state, skip & 15 discarded draws, an odd increment, then the 32-entry pool from rng_match."
 status = "likely"
+proto = "void rng_seed_match(s32 skip)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D4148
 name = "rand_pool_next"
-desc = "Matches World Tour rand_pool_next (0x800A039C), call-graph score 1.89."
+desc = "Returns a value from the 32-entry s16 random pool (index from rng_main) and refills that entry with a new rng_match draw."
 status = "likely"
+proto = "s16 rand_pool_next()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_rng.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BF1E0
 name = "wrestler_region_condition"
-desc = "Matches World Tour wrestler_region_condition (0x800A04F0), call-graph score 1.26."
+desc = "A body region's condition (signed byte at +0x34C + region), or 50 for a wrestler with SPECIAL (flags_lo 0x80000). Read by walk_speed and the damage code."
 status = "likely"
+proto = "s32 wrestler_region_condition(Wrestler *w, s16 region)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_walk.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BF548
 name = "health_regen"
-desc = "Matches World Tour health_regen (0x800A06F8), call-graph score 1.02."
+desc = "Health regeneration. Op 0 restarts the slot's timer. Op 1 counts it and every 60 frames (90 with flags_hi 0x04) adds the attribute record's regen byte as health. Here the timer lives in a per-slot table at 0x800EB490, not in the wrestler record."
 status = "likely"
+proto = "void health_regen(Wrestler *w, s16 n)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BF700
-name = "wrestler_spirit_tick"
-desc = "Matches World Tour wrestler_spirit_tick (0x800A08D4), call-graph score 1.31."
+name = "spirit_update"
+desc = "The spirit (attitude) meter, by op, with four per-slot timers. Op 0 resets them all. Op 1 is the 120-frame drift toward 50 (-8 while on the floor against an opponent who is not). Op 2 counts down the meter modes: when 0x40000 ends spirit is set to 70, when 0x80000 or 0x20000 ends to 50, and the bit is cleared. Op 3 takes 60 off the 0x40000 / 0x80000 timers. Op 4 returns the 0x80000 (finisher-mode) timer. Revenge passes the opponent explicitly and has no No Mercy ops 5/7."
 status = "likely"
+proto = "s16 spirit_update(Wrestler *w, Wrestler *o, s16 n)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_spirit_tick (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BFB20
 name = "hud_spirit_value"
-desc = "Matches World Tour hud_spirit_value (0x800A0C9C), call-graph score 1.30."
+desc = "For hud_panels_draw: writes wrestler `slot`'s spirit meter value (100 under SPECIAL, else spirit shown as 99..1) and the SPECIAL timer (wrestler_spirit_tick op 4) to the given addresses, and returns whether flags_hi 0x400 is set."
 status = "likely"
+proto = "u8 hud_spirit_value(s8 slot, u32 value, u32 timer)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D427C
 name = "wrestler_set_anim"
-desc = "Matches World Tour wrestler_set_anim (0x800A0E48), call-graph score 0.98."
-status = "guess"
+desc = "Starts animation anim on a wrestler (nothing when it is already playing): sets the player from anim_player_set, frame 0, and the posing mode for model_animate."
+status = "likely"
+proto = "void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_anim.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D43DC
-name = "wrestlers_ground_contact"
-desc = "Matches World Tour wrestlers_ground_contact (0x800A1070), call-graph score 1.33."
+name = "wrestlers_animate"
+desc = "For each occupied slot: updates the head-look lean, poses the model (model_animate) at the current animation frame, restarting a looping animation that has ended, then advances anim_frame / anim_frames_left."
 status = "likely"
-
-[[func]]
-addr = 0x800D4604
-name = "wrestler_floor_height"
-desc = "Matches World Tour wrestler_floor_height (0x800A13A4), call-graph score 1.46."
-status = "likely"
+proto = "void wrestlers_animate()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from wrestlers_ground_contact (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D4B10
-name = "wrestler_apply_anim_location"
-desc = "Matches World Tour wrestler_apply_anim_location (0x800A1D00), call-graph score 1.17."
+name = "anim_end_height"
+desc = "Sets the wrestler's location bits (flags_lo 0x1C0) and height from the animation's end place (anim_player +6): 1 in ring at 90, 2 floor at 0, 3 apron at 90; other values change nothing."
 status = "likely"
+proto = "void anim_end_height(Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_apply_anim_location (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D4CC4
-name = "pose_is_lying"
-desc = "Matches World Tour pose_is_lying (0x800A1E30), call-graph score 1.36."
+name = "pose_lying_set_flags"
+desc = "For an end pose (+0x36F) in 7-32 sets the face-down flag (flags_lo 0x200000) on even poses and clears it on odd ones; returns 1 when the end pose is 7 or more (lying). Range 7-32 (No Mercy 20-47), no sitting flag, and the return is not limited to the range."
 status = "likely"
+proto = "u8 pose_lying_set_flags(Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
+notes = "Renamed from pose_is_lying (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D4D44
-name = "wrestler_base_anim"
-desc = "Matches World Tour wrestler_base_anim (0x800A1EEC), call-graph score 0.93."
-status = "guess"
+name = "anim_pick"
+desc = "Picks one of the generic animations by kind (0..12: walk / idle / hurt idles / run ...) from the body-type variant in the attrs flags, the flag words, the region condition and, for kinds 0/1, a distance f32 b (350..355); 0 for other kinds."
+status = "likely"
+proto = "s16 anim_pick(Wrestler *w, s32 kind, s32 b)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_base_anim (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D6360
 name = "wrestler_translate"
-desc = "Matches World Tour wrestler_translate (0x800A2490), call-graph score 1.11."
+desc = "Moves a wrestler and both of its joint arrays by step on x and z (y untouched)."
 status = "likely"
+proto = "void wrestler_translate(Wrestler *w, Vec3 *step)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_bounds.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D63F0
 name = "walk_speed"
-desc = "Matches World Tour walk_speed (0x800A2574), call-graph score 1.01."
+desc = "The wrestler's walk speeds by speed class and leg condition (fast toward the opponent, normal away), scaled by kind (doubled, 1.5, apron and fixed values); writes both to `out` and returns the fast one."
 status = "likely"
+proto = "f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_walk.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D6658
 name = "walk_step"
-desc = "Matches World Tour walk_step (0x800A2964), call-graph score 1.05."
+desc = "One frame of d-pad walking: moves the wrestler (toward the opponent at the fast speed), handles pushing a dazed opponent and the apron walk, and sets the walk or standing animation; returns keep_in_bounds_self's result."
 status = "likely"
+proto = "u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, s32 base_b)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_walk.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D6E78
 name = "carry_walk"
-desc = "Matches World Tour carry_walk (0x800A30F8), call-graph score 1.59."
+desc = "Carrying: w walks by the d-pad and the carried wrestler moves by the same step, both kept in bounds; A / B turn both."
 status = "likely"
+proto = "void carry_walk(Wrestler *w, Wrestler *carried, u16 buttons)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D7128
 name = "ground_approach_plan"
-desc = "Matches World Tour ground_approach_plan (0x800A3390), call-graph score 1.25."
+desc = "Plans the curved walk to a spot beside a lying opponent: three control points in the slot's plan record and the per-frame step of t from the length and the turn needed; returns the frame count. Planning only; ground_approach_step (0x800D732C) advances it."
 status = "likely"
+proto = "s16 ground_approach_plan(Wrestler *o, Wrestler *w, Vec3 *target, u32 plan)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D732C
 name = "ground_approach_step"
-desc = "Matches World Tour ground_approach_step (0x800A365C), call-graph score 0.97."
-status = "guess"
+desc = "One frame of the walk along the approach curve to a lying opponent: blends the plan's three control points by the current slot's t into pos.x/z; returns 1 once t reaches 1, else steps t and returns 0. No Mercy does this in ground_approach_plan's advance mode."
+status = "likely"
+proto = "u8 ground_approach_step(Wrestler *w, u32 plan)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D746C
 name = "side_point"
-desc = "Matches World Tour side_point (0x800A37F8), call-graph score 2.03."
+desc = "Where a line from `from` at `angle` meets the rope square (x / z +-230): writes that point's x and z to out and returns its ring zone."
 status = "likely"
+proto = "s32 side_point(const Vec3 *from, s32 angle, Vec3 *out)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D7690
 name = "mash_count"
-desc = "Matches World Tour mash_count (0x800A3B40), call-graph score 1.22."
+desc = "Per-slot button-mash counter: op 0 resets, op 1 counts A/B/L/R presses after a 2-frame cooldown toward a threshold by state (pins 3/2/1/0 by the referee's count, ground grapple 8, else 4), op 2 counts raw presses, op 3 returns them."
 status = "likely"
+proto = "s32 mash_count(Wrestler *w, u16 pressed, s16 op)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D7A2C
 name = "dpad_to_side"
-desc = "Matches World Tour dpad_to_side (0x800A3FA4), call-graph score 2.03."
+desc = "The d-pad as a ring side: 0 up, 1 right, 2 down, 3 left, or -1 for none."
 status = "likely"
+proto = "s32 dpad_to_side(u16 buttons)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D7A68
 name = "dpad_dir8"
-desc = "Matches World Tour dpad_dir8 (0x800A4010), call-graph score 2.05."
+desc = "The d-pad as one of 8 directions (1 up, then clockwise; 0 none or another mix)."
 status = "likely"
+proto = "s16 dpad_dir8(u16 buttons)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_walk.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D7B08
 name = "dpad_diagonal_quadrant"
-desc = "Matches World Tour dpad_diagonal_quadrant (0x800A40EC), call-graph score 2.04."
+desc = "The d-pad diagonal as a corner: 0 up-right, 1 down-right, 2 down-left, 3 up-left, or -1 when the d-pad is not exactly a diagonal."
 status = "likely"
-
-[[func]]
-addr = 0x800D26A0
-name = "wrestler_translate_pushed"
-desc = "Matches World Tour wrestler_translate_pushed (0x800A45A0), call-graph score 1.12."
-status = "likely"
-
-[[func]]
-addr = 0x800D2ACC
-name = "wrestler_translate_bounded"
-desc = "Matches World Tour wrestler_translate_bounded (0x800A4638), call-graph score 1.78."
-status = "likely"
+proto = "s32 dpad_diagonal_quadrant(u16 buttons)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D2B64
 name = "keep_in_bounds_self"
-desc = "Matches World Tour keep_in_bounds_self (0x800A46F0), call-graph score 1.39."
+desc = "keep_in_bounds for one wrestler alone (no other wrestlers or points), applying the push; returns its side bits."
 status = "likely"
+proto = "u32 keep_in_bounds_self(Wrestler *w, f32 scale, s32 mask, s32 joints)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_bounds.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D2C68
 name = "keep_in_bounds_pair_c"
-desc = "Matches World Tour keep_in_bounds_pair_c (0x800A4924), call-graph score 1.03."
+desc = "keep_in_bounds for a wrestler walking an approach curve next to another: also moves the curve's three control points (an RDRAM plan address) with it."
 status = "likely"
+proto = "u32 keep_in_bounds_pair_c(Wrestler *w, Wrestler *other, f32 scale, u32 pts3, u32 joints)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D2CAC
 name = "keep_in_bounds"
-desc = "Matches World Tour keep_in_bounds (0x800A4994), call-graph score 1.35."
+desc = "Pushes a wrestler (and what moves with it) back inside the axis-aligned box of its area (ring, apron side or floor zone, table 0x800E3D30); returns the sides pushed off in the low half and open sides crossed in the high half. No Mercy uses wall sets instead of boxes."
 status = "likely"
+proto = "u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const u8 *until, u32 pts3, u32 pt, u16 mask, u32 joints, s32 apply)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_bounds.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A6BE0
 name = "wrestler_set_state"
-desc = "Matches World Tour wrestler_set_state (0x800A54B0), call-graph score 1.27."
+desc = "Puts the wrestler into a new state: state set, step / counter / state_flags zeroed, flags_hi 0x108 cleared and 0x10 set, the rerun bit cleared, and the slot's apron-walk counter reset."
 status = "likely"
+proto = "void wrestler_set_state(Wrestler *w, s32 new_state)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A712C
 name = "wrestler_dist_angle"
-desc = "Matches World Tour wrestler_dist_angle (0x800A5658), call-graph score 0.97."
-status = "guess"
+desc = "Computes the xz distance and angle from a's point_120 to b's point_120 and stores each only when its out pointer is non-null."
+status = "likely"
+proto = "void wrestler_dist_angle(Wrestler *a, Wrestler *b, s32 *angle, f32 *distance)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A7240
 name = "wrestler_turn_toward"
-desc = "Matches World Tour wrestler_turn_toward (0x800A56E0), call-graph score 1.19."
+desc = "Turns the wrestler's facing toward `angle` by at most `step`; on arrival sets the given 64-bit flag pair (flags_hi / flags_lo) and returns 1."
 status = "likely"
+proto = "u8 wrestler_turn_toward(Wrestler *w, s32 angle, s32 step, u64 flags_on_arrive)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A72FC
 name = "wrestler_slide_to"
-desc = "Matches World Tour wrestler_slide_to (0x800A57D8), call-graph score 0.94."
-status = "guess"
+desc = "Sets up a slide of the wrestler's point_120 to *target over `frames` frames by writing the per-frame xz step into step_vec."
+status = "likely"
+proto = "void wrestler_slide_to(Wrestler *w, Vec3 *target, s16 frames)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A7328
 name = "wrestler_move_pos_to_pelvis"
-desc = "Matches World Tour wrestler_move_pos_to_pelvis (0x800A581C), call-graph score 1.21."
+desc = "Translates the whole wrestler by point_120 - pos so that pos meets point_120 (x and z; wrestler_translate ignores y). Used by pair_scripted_place before setting up a slide."
 status = "likely"
+proto = "void wrestler_move_pos_to_pelvis(Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_tag.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A76FC
 name = "dpad_to_side_any"
-desc = "Matches World Tour dpad_to_side_any (0x800A5C08), call-graph score 1.66."
+desc = "Turns a d-pad value into a ring side 0..3 for the apron/floor move inputs: straight directions map directly, a diagonal maps to a side and moves on to the next one unless that side's angle is near the wrestler's facing. No Mercy's dpad_to_side handles straight directions only and does not look at the facing."
 status = "likely"
+proto = "s16 dpad_to_side_any(Wrestler *w, u16 dpad)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A7828
-name = "input_a"
-desc = "Matches World Tour input_a (0x800A5DEC), call-graph score 0.97."
-status = "guess"
+name = "taunt_stir_check"
+desc = "After a taunt, an opponent in the same place who is down and not busy is kept down (the taunt's state_counter 0x01, or chance 300): written straight into state 0x2C at step 4, the stay-down path."
+status = "likely"
+proto = "void taunt_stir_check(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_stand.cpp"
+ported = "full"
+notes = "Renamed from input_a (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A7968
 name = "rope_rebound_slide"
-desc = "Matches World Tour rope_rebound_slide (0x800A5F00), call-graph score 1.38."
+desc = "Slides a wrestler along w->dir by the per-frame tables of the rope-rebound animations (3829 / 3831, 3830 / 3834)."
 status = "likely"
+proto = "void rope_rebound_slide(Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A7C40
-name = "wrestler_set_move"
-desc = "Matches World Tour wrestler_set_move (0x800A63F8), call-graph score 1.43."
+name = "wrestler_start_move"
+desc = "Makes move `move` of slot `slot`'s move set the wrestler's current move: stores the set byte (+0x384) and move_num, unpacks the move's 24-byte record into move_params / move, and for moves below 239 sets or clears flags_hi 0x40000000 from the record's flag 0x8000. Unlike No Mercy it unpacks a packed record instead of keeping a pointer, and keeps no repeat count or finisher flags."
 status = "likely"
+proto = "void wrestler_start_move(Wrestler *w, s8 slot, s16 move)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_set_move (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A7D64
 name = "move_record_unpack"
-desc = "Matches World Tour move_record_unpack (0x800A6514), call-graph score 1.69."
+desc = "Unpacks a 24-byte bit-packed move record into the wrestler's move parameter bytes (move_params +0..29, sign-extending five 6-bit fields) and the move flags word (params + 32, Wrestler.move). Only wrestler_start_move calls it; No Mercy stores move records unpacked and has no such step."
 status = "likely"
+proto = "void move_record_unpack(u8 *params, u32 rec)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B8278
-name = "camera_interest"
-desc = "Matches World Tour camera_interest (0x800A7AD0), call-graph score 1.26."
+name = "wrestlers_status_bits"
+desc = "Gives status bits over the loaded wrestlers for the camera and HUD. Bit 6+slot is set for one who has lost the fall (flags_lo 0x8000). Bit `slot` is set for a legal man (flags_lo 0x200), plus 0x10 when any legal man has flags_hi 0x6000 and 0x20 when any is on the floor."
 status = "likely"
-
-[[func]]
-addr = 0x8009DD60
-name = "state_01_stand"
-desc = "Matches World Tour state_01_stand (0x800A7EE4), call-graph score 1.28."
-status = "likely"
-
-[[func]]
-addr = 0x8009E624
-name = "state_03_run"
-desc = "Matches World Tour state_03_run (0x800A888C), call-graph score 0.91."
-status = "guess"
-
-[[func]]
-addr = 0x8009F73C
-name = "state_07_running_attack"
-desc = "Matches World Tour state_07_running_attack (0x800A9858), call-graph score 1.08."
-status = "likely"
-
-[[func]]
-addr = 0x800D23B4
-name = "state_19"
-desc = "Matches World Tour state_19 (0x800AAFC0), call-graph score 0.96."
-status = "guess"
-
-[[func]]
-addr = 0x800A156C
-name = "state_1D_strike"
-desc = "Matches World Tour state_1D_strike (0x800AB170), call-graph score 1.10."
-status = "likely"
-
-[[func]]
-addr = 0x800A164C
-name = "state_25_tko_check"
-desc = "Matches World Tour state_25_tko_check (0x800AB260), call-graph score 0.97."
-status = "guess"
-
-[[func]]
-addr = 0x800A2050
-name = "state_28_down"
-desc = "Matches World Tour state_28_down (0x800ABEB4), call-graph score 0.96."
-status = "guess"
-
-[[func]]
-addr = 0x800A2DDC
-name = "state_34_ground_grapple_def"
-desc = "Matches World Tour state_34_ground_grapple_def (0x800ACEA4), call-graph score 1.00."
-status = "likely"
-
-[[func]]
-addr = 0x800A2DF8
-name = "state_35_hold_attacker"
-desc = "Matches World Tour state_35_hold_attacker (0x800ACECC), call-graph score 0.98."
-status = "guess"
-
-[[func]]
-addr = 0x800A2E14
-name = "state_36_hold_defender"
-desc = "Matches World Tour state_36_hold_defender (0x800ACEF4), call-graph score 1.04."
-status = "likely"
-
-[[func]]
-addr = 0x800A2E68
-name = "state_39_block"
-desc = "Matches World Tour state_39_block (0x800ACF6C), call-graph score 1.20."
-status = "likely"
-
-[[func]]
-addr = 0x800A30FC
-name = "state_3A_block_hit"
-desc = "Matches World Tour state_3A_block_hit (0x800AD2EC), call-graph score 1.17."
-status = "likely"
-
-[[func]]
-addr = 0x800A3380
-name = "state_3C_get_up"
-desc = "Matches World Tour state_3C_get_up (0x800AD6FC), call-graph score 1.07."
-status = "likely"
-
-[[func]]
-addr = 0x800A37E0
-name = "state_46_move_walk_attacker"
-desc = "Matches World Tour state_46_move_walk_attacker (0x800ADC88), call-graph score 1.10."
-status = "likely"
-
-[[func]]
-addr = 0x800A3818
-name = "state_48_catch_runner"
-desc = "Matches World Tour state_48_catch_runner (0x800ADCD8), call-graph score 1.15."
-status = "likely"
-
-[[func]]
-addr = 0x800A3970
-name = "state_49_caught_runner"
-desc = "Matches World Tour state_49_caught_runner (0x800ADEA8), call-graph score 1.92."
-status = "likely"
-
-[[func]]
-addr = 0x800A3EF0
-name = "state_50_dive_knockdown"
-desc = "Matches World Tour state_50_dive_knockdown (0x800AE640), call-graph score 0.98."
-status = "guess"
-
-[[func]]
-addr = 0x800A4F80
-name = "state_5D_dive"
-desc = "Matches World Tour state_5D_dive (0x800AEE20), call-graph score 1.09."
-status = "likely"
-
-[[func]]
-addr = 0x800A4FB8
-name = "state_63_roll_out"
-desc = "Matches World Tour state_63_roll_out (0x800AEE70), call-graph score 1.03."
-status = "likely"
-
-[[func]]
-addr = 0x800A572C
-name = "state_6A"
-desc = "Matches World Tour state_6A (0x800AF95C), call-graph score 1.10."
-status = "likely"
+proto = "u16 wrestlers_status_bits()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from camera_interest (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B7CF4
 name = "match_tick"
-desc = "Matches World Tour match_tick (0x800B099C), call-graph score 1.40."
+desc = "The match's per-frame driver over five phases: set-up, a 31-frame wait to the bell, play (entrants, wrestlers, the end checks moving the phase on), the fall, and the end with the results screen."
 status = "likely"
+proto = "void match_tick()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B8C94
 name = "match_abort_draw"
-desc = "Matches World Tour match_abort_draw (0x800B2158), call-graph score 1.41."
+desc = "Records an abandoned match as a fall with no winners or losers, cause 0x100800, with the stats, and marks no results copy (0x800EB472 = 1)."
 status = "likely"
+proto = "void match_abort_draw()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B8D04
-name = "ref_count_reset"
-desc = "Matches World Tour ref_count_reset (0x800B21D0), call-graph score 0.92."
-status = "guess"
+name = "pin_counts_reset"
+desc = "Resets the referee's pin count at match start (match_tick phase 0): clears byte 0x800EB46E, sets the pinned slot (A_PIN_SLOT byte) to -1, hides the pin count display (hud_count_hide) and sets all four slots' pin clocks at 0x800FAF60 to 0:00. No Mercy's pin_count_reset does one slot; No Mercy's ref_count_reset is an unrelated count-display call for kind 9."
+status = "likely"
+proto = "void pin_counts_reset()"
+name_basis = ["code"]
+port = "src/revenge/rv_hold.cpp"
+ported = "full"
+notes = "Renamed from ref_count_reset (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B8D8C
 name = "referee_count_tick"
-desc = "Matches World Tour referee_count_tick (0x800B2238), call-graph score 1.19."
+desc = "The referee's pin count each frame: runs the pinned slot's clock at 30 a second, shows each count (with a sound under 50 health), shows a near fall when the pin breaks, and on three records the pinfall; with no pin it picks the first legal slot being pinned. Unlike No Mercy it records the fall itself (match_record_fall / match_decide) and returns 1 when that ends the match."
 status = "likely"
+proto = "u8 referee_count_tick()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B9148
 name = "countout_reset"
-desc = "Matches World Tour countout_reset (0x800B2628), call-graph score 1.05."
+desc = "Resets the count-out at match start: shows the count-out HUD, sets the count-out clock to 0:00, and sets the counts left (0x800FACE8) to the start value for the count-out option (table 0x800E3978)."
 status = "likely"
+proto = "void countout_reset()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B9194
 name = "countout_tick"
-desc = "Matches World Tour countout_tick (0x800B2680), call-graph score 1.40."
+desc = "The count-out each frame of play: with somebody outside, runs the clock and counts down (faster with fewer counts left), ending the match by count-out (match_result 0x10000) at zero; resets when nobody is outside. Returns match_result's answer or 0."
 status = "likely"
+proto = "u8 countout_tick()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B955C
-name = "match_check_finish_flags"
-desc = "Matches World Tour match_check_finish_flags (0x800B29A0), call-graph score 1.00."
+name = "match_end"
+desc = "Each frame of the match, acts on one fall-cause flag (flags_lo 0x2000 / 0x1000 / 0x800). For each wrestler with the flag, it clears the flag and records a fall against them with their pair_other as the winner. A battle-royal elimination (0x800) records the fall while entrants remain, otherwise it goes to match_result. For the other causes, it ends the match (match_decide, returns 1) when that side is out."
 status = "likely"
+proto = "u8 match_end(s32 mask_hi, s32 mask_lo)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from match_check_finish_flags (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BBA00
 name = "wrestlers_update_all"
-desc = "Matches World Tour wrestlers_update_all (0x800B4178), call-graph score 1.07."
+desc = "The frame's wrestler passes: joints update, then ticks the four wrestlers from a rotating start slot (pair leaders first, the rest, then reruns), the face-opponent turns, the weapon object update / pose, player-control bytes, ground contact and replay recording."
 status = "likely"
+proto = "void wrestlers_update_all()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BBFD8
 name = "wrestler_tick"
-desc = "Matches World Tour wrestler_tick (0x800B47D4), call-graph score 1.39."
+desc = "One slot's frame: remapped pad input and stick, the Z player/CPU switch, the CPU's decision (ai_think), the state frame (wrestler_update, rerun while flags_lo 0x10000000), then the animation-end bookkeeping."
 status = "likely"
+proto = "void wrestler_tick()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BC69C
 name = "input_remap"
-desc = "Matches World Tour input_remap (0x800B4C38), call-graph score 1.80."
+desc = "Applies the pad's button configuration (9 bytes at 0x8007E908 + 9 * pad) to one input word, replacing each configured button with its action bits."
 status = "likely"
+proto = "u32 input_remap(s16 pad, u16 *word, u32 bit)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BC7C8
 name = "match_tick_stub"
-desc = "Matches World Tour match_tick_stub (0x800B4DC8), call-graph score 1.20."
+desc = "Empty function called from the frame code."
 status = "likely"
+proto = "void match_tick_stub()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AA9A0
 name = "ai_vs_floor"
-desc = "Matches World Tour ai_vs_floor (0x800B6010), call-graph score 1.21."
+desc = "CPU decision for the where-class 0x40000 (floor) case: the early tag/special checks, a count-out table when count-outs are on with fewer than 4 left, mode 46 against a far opponent of class 9 or 1 for wrestlers with attrs +0x3C 0x1800, else a mode from table 0x800E33DC."
 status = "likely"
+proto = "void ai_vs_floor()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AABA0
 name = "ai_vs_apron_to_floor"
-desc = "Matches World Tour ai_vs_apron_to_floor (0x800B6238), call-graph score 1.40."
+desc = "CPU decision for the where-class 0x200000 case: the early tag/special checks, else AI mode 21."
 status = "likely"
+proto = "void ai_vs_apron_to_floor()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AB2B4
 name = "ai_check_target_tag"
-desc = "Matches World Tour ai_check_target_tag (0x800B67A0), call-graph score 1.28."
+desc = "Tag matches only (type 0x02000000, not rule 0x00400000): when the CPU and its target (+0x353) are on opposite sides of the flags_lo 0x200 bit in the apron/ring combinations it checks, sets AI block +0x08 to 1 and returns 1; else 0."
 status = "likely"
+proto = "u8 ai_check_target_tag()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800ABD50
 name = "ai_vs_cornered"
-desc = "Matches World Tour ai_vs_cornered (0x800B7090), call-graph score 1.29."
+desc = "CPU decision against an opponent of class 14: finisher mode 34 when perceived escape is 91+, perceived health under 40 and a 50 chance; else a mode table by distance (160) and skill or perceived escape."
 status = "likely"
+proto = "void ai_vs_cornered()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800ABE20
 name = "ai_vs_turnbuckle"
-desc = "Matches World Tour ai_vs_turnbuckle (0x800B71A0), call-graph score 1.33."
+desc = "CPU decision against an opponent of class 17 (near a turnbuckle): sets block +0x00 to 4 and picks AI mode 39-42 from its own place (flags_lo 0x40 ring / 0x80 apron / 0x100 floor), the corner distance on the opponent's side, the opponent's state 10 step and skill chances."
 status = "likely"
+proto = "void ai_vs_turnbuckle()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B4690
 name = "run_start"
-desc = "Matches World Tour run_start (0x800B7430), call-graph score 1.00."
+desc = "Starts a run: picks the run direction and target (a side, a corner, or toward the opponent) from the d-pad and position, sets flags86, and returns whether the run can start (the wall probe)."
 status = "likely"
+proto = "u8 run_start(Wrestler *w, u16 buttons, s32 *dir)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B4C60
 name = "run_step"
-desc = "Matches World Tour run_step (0x800B7A60), call-graph score 1.21."
+desc = "One frame of running: moves the runner, runs run_collide, and handles reaching ropes, corners and walls (rope rebound 0x04, slump 0x14, climb 0x0A, over the top, the stop)."
 status = "likely"
+proto = "u8 run_step(Wrestler *w, Wrestler *o, u16 buttons, s32 running)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B5340
 name = "run_collide"
-desc = "Matches World Tour run_collide (0x800B8214), call-graph score 1.16."
+desc = "Runner contact: two runners bump (0x05) or both go down, a blocker stops it, a whipped runner hits a corner-slumped wrestler, a downed or ducking target is passed. No object or ladder cases."
 status = "likely"
+proto = "u8 run_collide(Wrestler *w, s16 running, u16 buttons)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B5730
 name = "run_inputs"
-desc = "Matches World Tour run_inputs (0x800B87DC), call-graph score 0.96."
-status = "guess"
+desc = "Reads the buttons while running and starts running attacks, dives and dodges (states 0x63, 0x68, 0x6A, 0x26, 0x44, 0x06, 0x07 / 0x08); returns 1 when it started something."
+status = "likely"
+proto = "u8 run_inputs(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u8 in_byte, f32 distance)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B5F24
 name = "whip_run_inputs"
-desc = "Matches World Tour whip_run_inputs (0x800B9058), call-graph score 1.28."
+desc = "The whipped runner's reversal try: A / B / L / R pressed 75-175 units from the corner point it runs toward, once per whip, rolls chance_roll kind 3 and sets flags86 0x2000 (A) or 0x1000, else just 0x800 (tried). Always returns 0."
 status = "likely"
+proto = "u8 whip_run_inputs(Wrestler *w, Wrestler *o, u16 pressed)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B60C8
 name = "corner_run_step"
-desc = "Matches World Tour corner_run_step (0x800B926C), call-graph score 0.93."
-status = "guess"
+desc = "One run step with no buttons; when that did not change the state, run_corner_stop(w, 1) (the corner stop) decides: 1 only when it stopped the run."
+status = "likely"
+proto = "u8 corner_run_step(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_run.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B6114
-name = "run_step_corner"
-desc = "Matches World Tour run_step_corner (0x800B92D4), call-graph score 1.11."
+name = "run_step_keep_off_corner"
+desc = "One running step (run_step with no buttons) that, when the run goes on, keeps the runner at least 75.27 from the corner point for its dir (table 0x800E3C50) by pushing it back along the corner-to-runner angle; returns 1 when pushed, else 0."
 status = "likely"
+proto = "u8 run_step_keep_off_corner(Wrestler *w, Wrestler *o)"
+name_basis = ["code"]
+port = "src/revenge/rv_bounds.cpp"
+ported = "full"
+notes = "Renamed from run_step_corner (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800DE9C0
 name = "input_apron_moves"
-desc = "Matches World Tour input_apron_moves (0x800B93F0), call-graph score 1.17."
+desc = "A pressed with a move between the ring and the floor: from the ring at an opponent on the floor (0x64), from the apron to the floor (0x67) or into the ring (0x69), or onto a downed opponent in the ring with a straight d-pad (0x65), each gated by header traits."
 status = "likely"
+proto = "u8 input_apron_moves(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u16 walk_bits)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DECAC
-name = "apron_walk"
-desc = "Matches World Tour apron_walk (0x800B9664), call-graph score 0.90."
-status = "guess"
+name = "input_apron_dpad"
+desc = "Standing input on the apron: with the d-pad held along the apron (side_input_check) and may_act_b for 13 frames, and nobody else walking to that corner, sets dir and flags_hi 0x80 and enters the apron corner walk (state 0x02); returns 1 when it does. Mode 0 only zeroes the per-slot hold counter (used when states end); No Mercy waits 9 frames and has no mode argument."
+status = "likely"
+proto = "s32 input_apron_dpad(Wrestler *w, s32 buttons, s32 dpad, s32 mode)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from apron_walk (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800DA5E8
 name = "apron_walk_dpad"
-desc = "Matches World Tour apron_walk_dpad (0x800B9954), call-graph score 0.93."
-status = "guess"
+desc = "Whether the wrestler in a slot may walk along the apron in a tag match with tag rules: not the legal man and with a partner; always with partner_flags 0x6000, else when it may act or stay inside. The partner-flag case returns 1 outright (No Mercy can return 0)."
+status = "likely"
+proto = "s32 apron_walk_dpad(s8 slot)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DEF84
-name = "input_cup_ropes"
-desc = "Matches World Tour input_cup_ropes (0x800B9A94), call-graph score 1.39."
+name = "input_c_up"
+desc = "C-up from standing at the ropes: in the ring toward the ropes a tag or out over them (0x60); on the apron away from the ring a tag / illegal man's return in tag matches, then down to the floor (0x61), or toward the ring back in (0x60) when the wrestler may leave; on the floor up onto the apron (0x61). Returns 1 when it acted. No Mercy's version works from wall zone records and adds tables, raised places and the cage."
 status = "likely"
-
-[[func]]
-addr = 0x800DF3E4
-name = "input_strike"
-desc = "Matches World Tour input_strike (0x800BA448), call-graph score 1.29."
-status = "likely"
+proto = "u8 input_c_up(Wrestler *w, u16 buttons, u16 pressed, u16 dpad)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from input_cup_ropes (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800E0420
-name = "ground_grapple_try"
-desc = "Matches World Tour ground_grapple_try (0x800BAA0C), call-graph score 1.18."
+name = "cover_try"
+desc = "L at a downed opponent: when the rules or the ring allow it, both share a place and the opponent lies within reach of its body, starts the cover from standing (states 0x36 / 0x37, which go on to the pin 0x38). No Mercy does the same cover inline in input_l."
 status = "likely"
+proto = "u8 cover_try(Wrestler *w, Wrestler *o, f32 distance)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ground_grapple_try (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800E022C
 name = "input_l"
-desc = "Matches World Tour input_l (0x800BAC04), call-graph score 1.29."
+desc = "L held from standing: trips a whipped runner coming at the wrestler (0x19), spins a close dazed opponent (0x83 / 0x84), tries a ground grapple, else the grapple evade (0x5F). Returns 1 when it acted. Unlike No Mercy there is no weapon, cover, corner or apron case."
 status = "likely"
+proto = "u8 input_l(Wrestler *w, Wrestler *o, u16 buttons, u32 toward)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DF99C
 name = "input_cup_opponent"
-desc = "Matches World Tour input_cup_opponent (0x800BADA4), call-graph score 1.07."
+desc = "B from standing or taunting picks the strike. Close to a downed, faced opponent it gives the ground attack (0x24 / 0x55); close to one pinning or holding it gives the break-up (0x25); otherwise the strike 0x1E. On the apron it calls strike_across_ropes. Returns 1 when it acted."
 status = "likely"
+proto = "s32 input_cup_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800E0D60
-name = "state_3C_get_up_body"
-desc = "Matches World Tour state_3C_get_up_body (0x800BB7D8), call-graph score 1.15."
+name = "state_43_get_up_body"
+desc = "Body of state 0x43 (the get-up with an attack): gets up from the ground counting how long A / B are held, with R a getup attack (0x21), grapple (0x44) or strike (0x1E) on the way up, the taunt input, or the turn toward the opponent and settle 0x2B."
 status = "likely"
+proto = "void state_43_get_up_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_3C_get_up_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800E13F8
 name = "get_up_anim"
-desc = "Matches World Tour get_up_anim (0x800BBFC4), call-graph score 1.17."
+desc = "Picks the get-up animation (3901 / 3902 in finisher mode, else 3885 + a variant by heat or health, + 6 face down), stores it in the slot's s16 at 0x800F98D8 and returns it. Unlike No Mercy it writes the result to a per-slot table."
 status = "likely"
-
-[[func]]
-addr = 0x800E1560
-name = "stance_turn_anim"
-desc = "Matches World Tour stance_turn_anim (0x800BC1B8), call-graph score 1.35."
-status = "likely"
+proto = "s16 get_up_anim(Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DACE4
 name = "dive_aim"
-desc = "Matches World Tour dive_aim (0x800BC888), call-graph score 1.56."
+desc = "Aims a wrestler's dive at its target and returns the aim angle, setting the flight time and target point for the turnbuckle and other dive bodies. Unlike No Mercy the flight timer and target are per-slot globals (0x800F9888 / 0x800F9890), not record fields."
 status = "likely"
+proto = "s32 dive_aim(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_aerial.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DB348
-name = "dive_aim_step"
-desc = "Matches World Tour dive_aim_step (0x800BD244), call-graph score 1.57."
+name = "aerial_step"
+desc = "One frame of a dive's flight: sets the in-air flag; between anim_player +0x12 and +0x13 moves the wrestler a frame's share toward the slot's dive target (also y in 0x6C/0x6F) and counts the flight frames down; drops the target-down bit when the opponent is not down at step 3; from +9 on clears the air bits and keeps it in bounds."
 status = "likely"
+proto = "void aerial_step(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from dive_aim_step (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800DB4FC
-name = "apron_move_hit"
-desc = "Matches World Tour apron_move_hit (0x800BD508), call-graph score 0.95."
-status = "guess"
+name = "special_move_kind"
+desc = "The landing test of an apron / springboard / dive move: picks the strike_hit_test kind by move_num (218/219 12, 221 5, 222 6, 223 7, 224/225 8, 226/228 10, 227 11, 231 9, 234 16; kind 11 on a held opponent marks both lying for the test); a hit wrestler may counter (dive_counter, 0), else dive_land_hit and 1. Unlike No Mercy there is no object knock (target >= 100) and no flags_ea 0x08."
+status = "likely"
+proto = "u8 special_move_kind(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from apron_move_hit (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800DB874
 name = "dive_land_hit"
-desc = "Matches World Tour dive_land_hit (0x800BD810), call-graph score 1.02."
+desc = "Applies a landed dive to the defender: breaks up a pin / hold pair (states 0x38-0x3F), sends a lying target to 0x57, counts the move and applies the hit. No ladder damage or frame flags as in No Mercy."
 status = "likely"
+proto = "void dive_land_hit(Wrestler *w, Wrestler *d)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_aerial.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DBB80
-name = "state_09_turnbuckle_body"
-desc = "Matches World Tour state_09_turnbuckle_body (0x800BDC60), call-graph score 1.43."
+name = "state_0A_turnbuckle_perch_body"
+desc = "Body of state 0x0A (up on the turnbuckle): the climb from the ring or along the apron, the perch with B to get down and the taunt input, move 193 from the top, the climb down, or the dive (states 0x6B-0x6F by the dive move from turnbuckle_dive_move). Same role as No Mercy state_0A_turnbuckle_perch."
 status = "likely"
+proto = "void state_0A_turnbuckle_perch_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_09_turnbuckle_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800DDAC8
-name = "state_5D_body"
-desc = "Matches World Tour state_5D_body (0x800BFD00), call-graph score 1.07."
+name = "state_6B_turnbuckle_dive_moves256_and257_body"
+desc = "Body of states 0x6B-0x6F, the dive off the turnbuckle: sets the move's animation, aims (dive_aim), flies (dive_aim_step), then checks the counter and the landing on the target. No ladders, objects or statistics as in No Mercy's state_79_dive."
 status = "likely"
+proto = "void state_6B_turnbuckle_dive_moves256_and257_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_aerial.cpp"
+ported = "full"
+notes = "Renamed from state_5D_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C2634
-name = "ropes_ahead"
-desc = "Matches World Tour ropes_ahead (0x800C0E10), call-graph score 1.39."
+name = "knockdown_dir_from_zone"
+desc = "Whether a wrestler knocked into the ropes goes over them. It turns the wall bits from keep_in_bounds into a side (0..3; for diagonals it takes the next side when the first one is 513..1535 off the facing). With hit_flags 0x1000 (hit from behind, as relative_facing sets it) that side must be within 226 of the facing, otherwise at least 1821 away. On success it sets dir to the side and returns 1. No Mercy takes the side from zone_info's wall normal instead of the bits."
 status = "likely"
-
-[[func]]
-addr = 0x800C09C0
-name = "state_56_apron_recover_body"
-desc = "Matches World Tour state_56_apron_recover_body (0x800C1030), call-graph score 1.42."
-status = "likely"
+proto = "u8 knockdown_dir_from_zone(Wrestler *w, u16 bits)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ropes_ahead (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C129C
-name = "state_55_ropes_b_body"
-desc = "Matches World Tour state_55_ropes_b_body (0x800C1A68), call-graph score 1.28."
+name = "state_61_climb_onto_body"
+desc = "Body of state 0x61: from the floor it climbs onto the apron (scripted placement and slide, anim 3866), then either goes on through the ropes into the ring (C button 0x8 when illegal_check allows) or recovers on the apron; from the apron it steps into the ring with an animation chosen by the attribute record's flags."
 status = "likely"
+proto = "void state_61_climb_onto_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_55_ropes_b_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CD990
 name = "grapple_anim_attacker"
-desc = "Matches World Tour grapple_anim_attacker (0x800C3C6C), call-graph score 1.53."
+desc = "Sets up the attacker's side of a lock-up by its flags78 (front, rear, corner, apron, strong vs strong, clash): the facing and frame count per slot (0x800EB600 / 0x800EB620), the animation (3720-3764), the slide toward the opponent and the per-frame turn."
 status = "likely"
+proto = "void grapple_anim_attacker(Wrestler *w, Wrestler *o)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CDC04
-name = "grapple_anim_defender"
-desc = "Matches World Tour grapple_anim_defender (0x800C421C), call-graph score 1.54."
+name = "grapple_defender_anim"
+desc = "The defender's lock-up pose and place from the attacker's flags78 (front, rear, corner, apron, strong-vs-strong, clash): facing to turn to, turn frames, animation and position. Called from state_46_lockup_defender_body."
 status = "likely"
+proto = "void grapple_defender_anim(Wrestler *w, Wrestler *att)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
+notes = "Renamed from grapple_anim_defender (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CDF40
-name = "grapple_timeout"
-desc = "Matches World Tour grapple_timeout (0x800C46EC), call-graph score 1.37."
+name = "grapple_timer"
+desc = "The lock-up's clock and input for state_45_lockup_attacker_body: count_timer is cleared when the match is decided or on R pressed (0x10) and counts down; below 0 it plays the break animation by the flags78 kind (3724-3740, mode 1) and returns 2; a finisher input with in_byte sets flags78 0x200000 and returns 1; a move button (A / B / L / C-up under flags78 0x40, else A / B / C-down) writes the move bits plus the held d-pad to `out` and returns 1; L (pressed 0x20) under flags78 0x400 returns 3; else 0."
 status = "likely"
+proto = "s16 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ladder.cpp"
+ported = "full"
+notes = "Renamed from grapple_timeout (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CE124
 name = "double_team_place"
-desc = "Matches World Tour double_team_place (0x800C4964), call-graph score 1.16."
+desc = "Places a double-team attacker by the victim according to the kind and side: offset and facing into the per-slot record, a 10-frame slide and the turn per frame."
 status = "likely"
+proto = "void double_team_place(Wrestler *w, Wrestler *o, u32 place)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CE2C8
 name = "double_team_slide"
-desc = "Matches World Tour double_team_slide (0x800C4BC4), call-graph score 0.98."
-status = "guess"
-
-[[func]]
-addr = 0x800CE748
-name = "grapple_contact"
-desc = "Matches World Tour grapple_contact (0x800C5210), call-graph score 0.98."
-status = "guess"
+desc = "One frame of a double-team slide: 10 frames of step_vec and turn_step kept in bounds, then w placed and faced from its placement record around the victim's point. Returns 1 once placed."
+status = "likely"
+proto = "u8 double_team_slide(Wrestler *w, Wrestler *o, Wrestler *other2, u32 rec, u32 at)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CEC10
-name = "state_3D_grapple_attempt_body"
-desc = "Matches World Tour state_3D_grapple_attempt_body (0x800C56DC), call-graph score 1.58."
+name = "state_44_grapple_attempt_body"
+desc = "Body of Revenge state 0x44 (grapple attempt): clears the A-hold count and d-pad word, A held 8 frames makes it strong, starts the reach anim, then turns and tests contact (grapple_attempt_resolve) until the anim ends; extra steps for the floor reach and generic move 1. No double team or B strike as in No Mercy's state_50_grapple_attempt."
 status = "likely"
-
-[[func]]
-addr = 0x800CF1B8
-name = "grapple_reach_anim"
-desc = "Matches World Tour grapple_reach_anim (0x800C5C7C), call-graph score 1.24."
-status = "likely"
+proto = "void state_44_grapple_attempt_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
+notes = "Renamed from state_3D_grapple_attempt_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AD2C4
-name = "strike_combo_finish"
-desc = "Strike combo step (state 0x4B): SPECIAL ready -> slot 58; A+B -> 60; A (+Up/Down) ends it with strong grapple slot 18/23/28; B (+Up/Down/Left/Right) the next hit from slot 33/38/43/48/53, +2 on the last hit. Call-graph matching had named it grapple_check_reversal."
+name = "strike_combo_next_move"
+desc = "Picks and starts the strike combo's next move from the stored input: SPECIAL finishes (moves 58 / 60), A a finishing grapple (18/23/28, flags78 0x80000), B the next hit (33/38/43/48/53 by d-pad, +2 on the last hit, flags78 0x400000 for a move with flag 0x80000)."
 status = "likely"
+proto = "void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from strike_combo_finish (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D0700
 name = "grapple_defender_input"
-desc = "Matches World Tour grapple_defender_input (0x800C78B0), call-graph score 1.62."
+desc = "The lock-up defender's one reversal roll: on A / B / L / R, once per lock-up (flags_lo 0x4000000), chance_roll kind 1 sets flags_lo 0x2000000. Unlike No Mercy a defender with flags_lo 0x09 never rolls and there is no always-pressed trait."
 status = "likely"
-
-[[func]]
-addr = 0x800D1014
-name = "state_46_move_walk_attacker_body"
-desc = "Matches World Tour state_46_move_walk_attacker_body (0x800C83F4), call-graph score 0.92."
-status = "guess"
+proto = "void grapple_defender_input(Wrestler *d, Wrestler *att, u16 pressed)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D1B5C
 name = "move_walk_target"
-desc = "Matches World Tour move_walk_target (0x800C9110), call-graph score 0.92."
-status = "guess"
+desc = "Picks where a carrying walk heads: the side ahead, or (move 0x1000) the nearest corner not blocked by another wrestler; sets both wrestlers' dir and returns the heading angle."
+status = "likely"
+proto = "s32 move_walk_target(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C2CDC
 name = "strike_hit_test"
-desc = "Matches World Tour strike_hit_test (0x800C98B8), call-graph score 0.98."
-status = "guess"
+desc = "The wrestler slot a strike of `kind` reaches this frame, or -1. Inside the move's active window it tests the candidates by place and by reach from the attacking limbs (or the weapon point) to the target's joints 1 and 5. On a miss it saves the attacking joint."
+status = "likely"
+proto = "s32 strike_hit_test(Wrestler *w, s16 kind)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C357C
-name = "strike_targets"
-desc = "Matches World Tour strike_targets (0x800CA318), call-graph score 1.12."
+name = "hit_candidates"
+desc = "Fills out[0..3] with the slots a strike or grapple of `kind` could reach (-1 ended): each other loaded wrestler accepted by the kind's state or its exclude / require flag masks (kind 0 skips the partner, kinds 5/8/9/12 depend on the active-frame window), then moves the opponent to the front. No Mercy also lists ladders as 100 + index."
 status = "likely"
+proto = "void hit_candidates(Wrestler *w, s16 kind, s8 *out)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from strike_targets (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C38FC
-name = "run_collide_check"
-desc = "Matches World Tour run_collide_check (0x800CA83C), call-graph score 1.03."
+name = "wrestlers_knock_off_apron"
+desc = "Knocks every other loaded wrestler standing on the apron (flags_lo 0x80) within 66 of w, unless it has one of the caller's skip bits, into state 0x62 (over the ropes), with hit_bits | 0x80000000 as its hit flags and w as pair_other. The callers are the rope rebound (state 0x04) and two dives through or over the ropes (the state 0x63 dive outside and the 0x800DC798 body)."
 status = "likely"
+proto = "void wrestlers_knock_off_apron(Wrestler *w, u64 skip_mask, u32 hit_bits)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from run_collide_check (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C49B4
 name = "hits_taken_decay"
-desc = "Matches World Tour hits_taken_decay (0x800CC14C), call-graph score 1.23."
+desc = "Op 0 holds the wrestler's hit count for 60 frames (timer per slot at 0x800EB4D0); op 1 counts the timer down each frame and clears hits_taken when it runs out."
 status = "likely"
+proto = "void hits_taken_decay(Wrestler *w, s16 op)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C4C60
-name = "state_07_running_attack_body"
-desc = "Matches World Tour state_07_running_attack_body (0x800CC6D8), call-graph score 1.02."
+name = "state_07_running_shoulder_block_body"
+desc = "Body of state 0x07, the running strike: picks the move (165 at a draped opponent or one in state 20, else 161 / 163 by flags86 0x4), plays it, flags a runner closing on the opponent in the same place, then the hit test (strike 16 or 8 on a hit), the slide and bounds, and wrestler_to_recover."
 status = "likely"
-
-[[func]]
-addr = 0x800C5440
-name = "state_1D_strike_body"
-desc = "Matches World Tour state_1D_strike_body (0x800CCE78), call-graph score 0.94."
-status = "guess"
+proto = "void state_07_running_shoulder_block_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_07_running_attack_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C5FBC
 name = "ai_learn_strike_reach"
-desc = "Matches World Tour ai_learn_strike_reach (0x800CD894), call-graph score 0.97."
-status = "guess"
+desc = "On a strike's hit frame, records for the CPU how far the striking joint reaches (distance + 15) and on which frame, per slot and strike kind (8 kinds by move), averaging with earlier strikes and counting them. Revenge only; No Mercy has no such records."
+status = "likely"
+proto = "void ai_learn_strike_reach(Wrestler *w)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C9AC0
 name = "cover_side_pick"
-desc = "Matches World Tour cover_side_pick (0x800CEDD0), call-graph score 1.24."
+desc = "Which side of a lying wrestler an approach angle comes from: 0 at the head (within 512 of its facing), 2 from the feet (1537 or more off), else 1 / 3 by sign; swapped by two when it lies face down. Used by the flip and the cover to pick a spot."
 status = "likely"
+proto = "s32 cover_side_pick(Wrestler *lying, s32 angle)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C9B5C
-name = "state_2F_cover_attacker_body"
-desc = "Matches World Tour state_2F_cover_attacker_body (0x800CEEB8), call-graph score 1.51."
+name = "state_36_cover_from_standing_body"
+desc = "Body of state 0x36, the cover from standing: picks a side of the downed opponent (head, sides, feet; turned for face down), walks there (ground_approach_plan / step), turns face-down opponents over (3939 + 2 dir) and covers (3955 + 10 dir), then goes to the pin (0x38) with the opponent's state_flags 0x04."
 status = "likely"
-
-[[func]]
-addr = 0x800CA758
-name = "state_32_pin_defender_body"
-desc = "Matches World Tour state_32_pin_defender_body (0x800CFE44), call-graph score 1.67."
-status = "likely"
-
-[[func]]
-addr = 0x800CB054
-name = "state_33_body"
-desc = "Matches World Tour state_33_body (0x800D09BC), call-graph score 1.71."
-status = "likely"
-
-[[func]]
-addr = 0x800CB878
-name = "state_34_body"
-desc = "Matches World Tour state_34_body (0x800D1588), call-graph score 1.11."
-status = "likely"
+proto = "void state_36_cover_from_standing_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_2F_cover_attacker_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CBC4C
-name = "ground_grapple_move"
-desc = "Matches World Tour ground_grapple_move (0x800D1B80), call-graph score 0.99."
-status = "guess"
+name = "ground_grapple_start"
+desc = "Picks and sets the ground grapple move from w's ground_side (196/198/200/202 by feet/head and face up/down; the opponent's set on a reversal, ground_side 0x10); returns 1 and gives the opponent move + 1 when it reverses or escapes (ground_side 0x08 or its state_flags 0x10)."
+status = "likely"
+proto = "u8 ground_grapple_start(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ground_grapple_move (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CBD5C
 name = "ground_grapple_defend"
-desc = "Matches World Tour ground_grapple_defend (0x800D1CE8), call-graph score 1.60."
+desc = "The ground-grappled wrestler's one reversal try: a press of A, B, L or R (unless only the attacker is in finisher mode, or flags_lo 0x09) marks ground_side 0x04 on the attacker and, on chance_roll kind 0, 0x08 (reversed)."
 status = "likely"
+proto = "void ground_grapple_defend(Wrestler *w, Wrestler *o, u16 pressed)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CBE28
-name = "state_35_hold_attacker_body"
-desc = "Matches World Tour state_35_hold_attacker_body (0x800D1DF0), call-graph score 1.18."
+name = "state_3C_ground_hold_attacker_body"
+desc = "Body of state 0x3C, the ground hold: the hold move (239 + move_params[27]), held while the stick input byte sets state_flags 0x100; ends on Z / decided match, give-up, mash-out or break-up with the end animation + 2/4/6, then unpairs, adds 3 spirit below 49 health and lies down (move flag 0x02) or settles."
 status = "likely"
+proto = "void state_3C_ground_hold_attacker_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_35_hold_attacker_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CC158
-name = "state_36_hold_defender_body"
-desc = "Matches World Tour state_36_hold_defender_body (0x800D2338), call-graph score 1.15."
+name = "state_3D_ground_hold_defender_body"
+desc = "Body of state 0x3D, the wrestler held in a ground hold (holder is g_cur_opponent): step 0 sets the escape difficulty and count HUD, step 1 counts escape presses, applies the hold's damage every 31 frames, tests give-ups, crawls for the ropes and checks bounds, step 2 follows the holder's end animation into state 0x2B. Revenge adds a chance_roll(13) spirit/blood branch and a once-only chance_roll(7) give-up, and has no rope-break distance test."
 status = "likely"
+proto = "void state_3D_ground_hold_defender_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hold.cpp"
+ported = "full"
+notes = "Renamed from state_36_hold_defender_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BCA10
-name = "state_0A_whip_attacker_body"
-desc = "Matches World Tour state_0A_whip_attacker_body (0x800D3560), call-graph score 1.54."
+name = "state_0B_irish_whip_attacker_body"
+desc = "Body of state 0x0B (Irish whip, attacker): the grab, the choice of where to send the runner (or a special throw through whip_attacker_input), the turn and release, the reversal and the follow-through, then the settle into state 0x2B."
 status = "likely"
+proto = "void state_0B_irish_whip_attacker_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_0A_whip_attacker_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BD45C
-name = "state_0B_whip_runner_body"
-desc = "Matches World Tour state_0B_whip_runner_body (0x800D4514), call-graph score 1.47."
+name = "state_0C_irish_whip_runner_body"
+desc = "Body of state 0x0C (Irish whip, runner): picks the run animation, runs and rebounds until the run continues in state 3. On the way it may reverse the whip (the pair swaps into 0x0B / 0x0C) or take the attacker's hit, then settles into state 0x2B."
 status = "likely"
+proto = "void state_0C_irish_whip_runner_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_0B_whip_runner_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BD980
-name = "whip_attacker_input"
-desc = "Matches World Tour whip_attacker_input (0x800D4D4C), call-graph score 1.41."
+name = "whip_target"
+desc = "From the whip's first step (when flags78 0x2 is set), checks whether the whipper can throw the opponent into something behind instead. In the ring that is a turnbuckle (odd dir) or the ropes (even dir); on the floor it is the barrier or ring edge. When the facing and position fit, it sets the throw animation, a 15-frame slide to the target, the opponent's state_flags 1/2/4/8, both dirs and the turn, and returns 1."
 status = "likely"
+proto = "u8 whip_target(Wrestler *w, Wrestler *o, s16 dir)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from whip_attacker_input (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BE450
 name = "whip_place_runner"
-desc = "Matches World Tour whip_place_runner (0x800D5A58), call-graph score 0.97."
-status = "guess"
+desc = "Places the whipped runner at its point_120 moved along its facing and the whipper 73.5 in front of it."
+status = "likely"
+proto = "void whip_place_runner(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BE4E0
-name = "state_0C_whip_ctx_attacker_body"
-desc = "Matches World Tour state_0C_whip_ctx_attacker_body (0x800D5AF0), call-graph score 1.52."
+name = "state_0D_ropes_lockup_push_from_ring_attacker_body"
+desc = "Body of Revenge states 0x0D / 0x0F (C-down in a lock-up across the ropes, attacker): the grab, a walk along the ropes pushing the opponent, then a throw (generic move 83, to 0x2B) or a stop. Unlike No Mercy the d-pad word is not refreshed first and steps 3 / 4 are written out instead of move_event."
 status = "likely"
+proto = "void state_0D_ropes_lockup_push_from_ring_attacker_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
+notes = "Renamed from state_0C_whip_ctx_attacker_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BE908
-name = "state_0D_whip_ctx_runner_body"
-desc = "Matches World Tour state_0D_whip_ctx_runner_body (0x800D60BC), call-graph score 1.83."
+name = "state_0E_ropes_lockup_push_from_ring_defender_body"
+desc = "Body shared by states 0x0E and 0x10: the defender of a lock-up across the ropes. It plays the attacker's animation + 1 at each step, turned by the attacker's state_flags 0x1, and marks the attacker's state_flags 0x04 when whip_push_check hits someone. It takes the hit (stamp 39 in 0x0E, else 40), then settles into state 0x2B."
 status = "likely"
+proto = "void state_0E_ropes_lockup_push_from_ring_defender_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_0D_whip_ctx_runner_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BEB14
 name = "whip_ctx_steer"
-desc = "Matches World Tour whip_ctx_steer (0x800D6418), call-graph score 1.27."
+desc = "Limits the slot's d-pad word to the two ways along side w->dir (away from others on that side, else toward the middle) and returns 1 when it does not hold the side's way for the state. Unlike No Mercy the word is not rewritten."
 status = "likely"
+proto = "s32 whip_ctx_steer(Wrestler *w, Wrestler *o, u32 at)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BED3C
 name = "whip_ctx_targets"
-desc = "Matches World Tour whip_ctx_targets (0x800D6760), call-graph score 1.03."
+desc = "Returns the d-pad bits along the ropes of side w->dir toward each other wrestler in play past 190 out on that side."
 status = "likely"
+proto = "u16 whip_ctx_targets(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BF018
 name = "whip_ctx_dpad"
-desc = "Matches World Tour whip_ctx_dpad (0x800D6BD8), call-graph score 1.28."
+desc = "For pushing along the ropes past 125 from the middle: 0 not pushing out, 1 past the end, 2 with someone there."
 status = "likely"
+proto = "s32 whip_ctx_dpad(Wrestler *w, Wrestler *o, u16 dpad)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BF150
 name = "whip_push_check"
-desc = "Matches World Tour whip_push_check (0x800D6DC4), call-graph score 1.33."
+desc = "Returns 1 when w, being pushed, touches a wrestler other than `o` within 1024 of straight ahead."
 status = "likely"
+proto = "s32 whip_push_check(Wrestler *w, Wrestler *o)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D7E80
 name = "pair_scripted_place"
-desc = "Matches World Tour pair_scripted_place (0x800D6EA0), call-graph score 1.09."
+desc = "Sets up a scripted placement slide by the wrestler's state: a target (fixed corner / side coordinates or an offset from `other`), a facing and a frame count, then step_vec, turn_step and count_timer so pair_slide_step reaches them in that time. Built as one switch with fixed wall coordinates, unlike No Mercy."
 status = "likely"
+proto = "void pair_scripted_place(Wrestler *w, Wrestler *other)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_tag.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800E1AD8
-name = "weapons_reset"
-desc = "Matches World Tour weapons_reset (0x800D7DC0), call-graph score 1.03."
+name = "objects_match_init"
+desc = "At the match's set-up, clears the four weapon object records (types and holder -1, flags 0, position and angles 0). No Mercy's version also places ladder / backstage objects; Revenge places nothing."
 status = "likely"
-
-[[func]]
-addr = 0x800D49A0
-name = "weapons_tick"
-desc = "Matches World Tour weapons_tick (0x800D7EEC), call-graph score 1.09."
-status = "likely"
+proto = "void objects_match_init()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from weapons_reset (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800E2230
 name = "weapon_tip_point"
-desc = "Matches World Tour weapon_tip_point (0x800D8210), call-graph score 1.11."
+desc = "Where w's held weapon strikes from: the middle x / z of its model's probe points nearest to and farthest from w's point_120, with half their distance in out->y. Used by the strike hit test for weapon strikes."
 status = "likely"
+proto = "void weapon_tip_point(Wrestler *w, Vec3 *out)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_object.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800E2400
 name = "input_crowd_weapon"
-desc = "Matches World Tour input_crowd_weapon (0x800D84A4), call-graph score 1.57."
+desc = "Outside the ring (flags_lo 0x100), C-up (0x08) with the d-pad held toward the crowd faces the side the d-pad gives and starts the crowd-weapon grab (0x7D). Returns 1 when it acted."
 status = "likely"
+proto = "u8 input_crowd_weapon(Wrestler *w, u16 buttons, u16 pressed, u16 dpad)"
+name_basis = ["code"]
+port = "src/revenge/rv_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800E27B4
-name = "state_6F_crowd_weapon_body"
-desc = "Matches World Tour state_6F_crowd_weapon_body (0x800D85A8), call-graph score 1.56."
+name = "state_7D_crowd_weapon_grab_body"
+desc = "Body of state 0x7D: the wrestler slides to the crowd, plays the grab (4098) and with chance_roll kind 10 gets a weapon at once, then plays the hold animation (4115/4116, or 4117 empty-handed) and returns to standing. Unlike No Mercy there are no zone-dependent grab animations and the weapon is given at step 1, not at the end."
 status = "likely"
+proto = "void state_7D_crowd_weapon_grab_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_object.cpp"
+ported = "full"
+notes = "Renamed from state_6F_crowd_weapon_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800AD218
 name = "strike_combo_input"
-desc = "Matches World Tour strike_combo_input (0x800D9C10), call-graph score 0.91."
-status = "guess"
+desc = "Reads the strike combo's next input for the attacker: 0 once play is stopped; with SPECIAL and the input byte set, flags78 0x200000 and 1; else stores pressed A/B with the held d-pad in the per-slot input word and returns 1."
+status = "likely"
+proto = "u8 strike_combo_input(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AD454
 name = "strike_combo_counter"
-desc = "Matches World Tour strike_combo_counter (0x800D9F68), call-graph score 1.32."
+desc = "The defender's counter during a strike combo: in the two frames before the attacker's hit frame, a free defender pressing 0x10 (250 chance against SPECIAL) sets state_flags 0x02 and the counter move (attacker's move_num + 1, or move_anim_offset - 2 on the last hit)."
 status = "likely"
+proto = "void strike_combo_counter(Wrestler *att, Wrestler *def, u16 buttons, u16 pressed)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AD574
 name = "strike_combo_reversal"
-desc = "Matches World Tour strike_combo_reversal (0x800DA118), call-graph score 1.58."
+desc = "The defender's one try at reversing the combo's finishing move (not 58/60, reversible move, free defender, not SPECIAL-vs-non-SPECIAL): on A/B/0x30 a chance_roll kind 1 sets flags_lo 0x01000000 and the reversal move; flags_lo 0x04000000 marks the try."
 status = "likely"
+proto = "void strike_combo_reversal(Wrestler *att, Wrestler *def, u16 pressed)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AD6D0
 name = "strike_combo_meter"
-desc = "Matches World Tour strike_combo_meter (0x800DA300), call-graph score 1.39."
+desc = "Sets the slot's strike combo meter (s16 at 0x800F9B78) to 10 x its hits left, at least 30."
 status = "likely"
-
-[[func]]
-addr = 0x800C78F0
-name = "state_2D_pickup_attacker_body"
-desc = "Matches World Tour state_2D_pickup_attacker_body (0x800DA440), call-graph score 1.55."
-status = "likely"
-
-[[func]]
-addr = 0x800C8188
-name = "state_2B_body"
-desc = "Matches World Tour state_2B_body (0x800DAF50), call-graph score 1.15."
-status = "likely"
+proto = "void strike_combo_meter(Wrestler *w)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C86C8
-name = "state_64_hold_for_partner_body"
-desc = "Matches World Tour state_64_hold_for_partner_body (0x800DB5B0), call-graph score 1.44."
+name = "state_72_rear_lift_attacker_body"
+desc = "Body of state 0x72 (hold for partner, entered from an apron / rear grapple with flags78 0x40): holds the opponent (in 0x73) from behind so a partner can hit it (4261/4279 start, 4263/4281 held loop with hold_for_partner_walk), lets go on Z or a decided match (4265/4283/4285), then settles (0x2B)."
 status = "likely"
+proto = "void state_72_rear_lift_attacker_body()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_64_hold_for_partner_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C8D84
 name = "hold_for_partner_walk"
-desc = "Matches World Tour hold_for_partner_walk (0x800DC0B4), call-graph score 1.59."
+desc = "One frame of walking while holding `held` `dist` in front: d-pad movement (along the side on the apron), the pair kept in bounds, and A / B turning the pair off the apron."
 status = "likely"
+proto = "void hold_for_partner_walk(Wrestler *w, Wrestler *held, u16 buttons, f32 dist)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C9014
-name = "state_66_carry_attacker_body"
-desc = "Matches World Tour state_66_carry_attacker_body (0x800DC4E0), call-graph score 1.53."
+name = "state_74_carry_attacker_body"
+desc = "Body of state 0x74, carrying the opponent on the shoulders: chance_roll(11) lifts it (4288) or fails and drops back (4304, state_flags 0x08 tells the carried one); carry_walk while carrying; ends on Z / decided match (4292), the carried one's escapes (state_flags 0x10 / 0x04) or its reversal (0x02), then unpairs."
 status = "likely"
+proto = "void state_74_carry_attacker_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_66_carry_attacker_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C94CC
-name = "state_67_carry_carried_body"
-desc = "Matches World Tour state_67_carry_carried_body (0x800DCB80), call-graph score 1.30."
+name = "state_75_carry_defender_body"
+desc = "Body of state 0x75, being carried on the opponent's shoulders: follows the carrier, mashes free with recover_tick, and signals the carrier through its state_flags (0x01 let go, 0x02 reversal with move 143 that swaps the pair into 0x53 / 0x54); plays the carrier's endings and settles."
 status = "likely"
+proto = "void state_75_carry_defender_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_67_carry_carried_body (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D8DF0
 name = "wrestler_may_act"
-desc = "Matches World Tour wrestler_may_act (0x800DD200), call-graph score 1.45."
+desc = "Whether a wrestler may act: always outside tag matches or under rule 0x40, for the legal man, or while the partner pins / holds / carries; otherwise only while some legal wrestler still in the fall is on the floor."
 status = "likely"
+proto = "u8 wrestler_may_act(const Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D8F44
-name = "illegal_should_leave"
-desc = "Matches World Tour illegal_should_leave (0x800DD368), call-graph score 1.10."
+name = "stand_flags_update"
+desc = "For a wrestler who may not act (the illegal tag man): marks it out of place (flags_hi 0x80000) unless it is in one of its team's apron zones, and returns 1 once the out-of-place timer has run out (flags_hi 0x100000), which sends it back to its corner. Revenge adds a corner-perch case (state 10 at step >= 4)."
 status = "likely"
-
-[[func]]
-addr = 0x800D91C0
-name = "tag_time_tick"
-desc = "Matches World Tour tag_time_tick (0x800DD6C4), call-graph score 1.75."
-status = "likely"
+proto = "u8 stand_flags_update(Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from illegal_should_leave (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D9270
 name = "ai_wants_tag_out"
-desc = "Matches World Tour ai_wants_tag_out (0x800DD7B8), call-graph score 1.24."
+desc = "Whether a CPU legal man in a tag match with tag rules wants to tag out: a chance_check(250) after losing 51+ health since coming in, or after 2701+ frames in with the partner on the apron. Much simpler than No Mercy's."
 status = "likely"
+proto = "s32 ai_wants_tag_out(const Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D9944
-name = "tag_try"
-desc = "Matches World Tour tag_try (0x800DDF9C), call-graph score 1.40."
+name = "tag_try_partner"
+desc = "The tag: in a tag match without rule 0x40, the legal man with his partner at its post and in reach tags on the partner's hand-out plus the d-pad toward it, or on the corner buttons; the partner at its post tags in a standing legal man in reach. Calls tag_exchange and returns 1 on a tag."
 status = "likely"
+proto = "u8 tag_try_partner(Wrestler *w, u16 buttons)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from tag_try (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D9E1C
 name = "tag_exchange"
-desc = "Matches World Tour tag_exchange (0x800DE564), call-graph score 0.96."
-status = "guess"
+desc = "Makes the tag: the legal man goes to 0x80 (tag out), the partner to 0x7F (tag received), both get flags_hi 0x10; `at_step2` starts both at step 2 (a tag from the corner)."
+status = "likely"
+proto = "void tag_exchange(Wrestler *a, Wrestler *b, s16 at_step2)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_tag.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DA3D8
 name = "tag_in"
-desc = "Matches World Tour tag_in (0x800DEC6C), call-graph score 1.07."
+desc = "Makes the tagged-in partner the legal man: moves flags_lo 0x200 from the partner, records its health and resets the frames-since-tag in per-slot globals, and repoints both opponents at it."
 status = "likely"
+proto = "void tag_in(Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_tag.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800ADA38
-name = "ai_pick_mode"
-desc = "Matches World Tour ai_pick_mode (0x800DF298), call-graph score 1.08."
+name = "ai_pick_mode_weighted"
+desc = "Weighted mode pick for the CPU: rolls rand_pool_next and walks a table of (s16 threshold, u16 mode, u16 flags) entries ended by -1 to the first threshold not below the roll, then sets that mode inline (step 0, opponent state noted, flags 0x07 cleared) with the entry's flags ORed in. No Mercy replaces flag bits 0x03 with the entry's flags byte via ai_set_mode; here they are ORed after clearing 0x07."
 status = "likely"
+proto = "void ai_pick_mode_weighted(u32 table)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_pick_mode (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800ADE4C
 name = "ai_perceive"
-desc = "Matches World Tour ai_perceive (0x800DF360), call-graph score 1.02."
+desc = "The CPU's noisy reading of a value: adds a random error scaled by (1 - skill/1000), capped by value x cap, not below 0."
 status = "likely"
+proto = "f32 ai_perceive(f32 value, f32 cap)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AEBF0
-name = "ai_run_direction"
-desc = "Matches World Tour ai_run_direction (0x800E0710), call-graph score 0.99."
-status = "guess"
+name = "ai_evade_direction"
+desc = "The dir8 the CPU runs in for mode 7: an even 2i for the first ring side angle within 170 of the angle to the opponent, else an odd 2i+1 for the first ring corner whose direction from the CPU is within 170; -1 for none."
+status = "likely"
+proto = "s16 ai_evade_direction()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_run_direction (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B1634
-name = "ai_block_delay"
-desc = "Matches World Tour ai_block_delay (0x800E3608), call-graph score 1.13."
+name = "ai_block_timer"
+desc = "Frames to wait before blocking: when the opponent's class is 6, 23 or 17 (strike or dive) and a skill roll passes, the frames left in its animation (anim_player[8] - anim_frame - 1, at least 0); else 0. No Mercy omits the -1 and tests classes 8 / 25 / 26."
 status = "likely"
+proto = "s16 ai_block_timer()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_block_delay (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x8000B248
 name = "rope_release"
-desc = "Matches World Tour rope_release (0x8000B7CC), call-graph score 1.07."
+desc = "Matches World Tour rope_release (0x8000B7CC), call-graph score 1.07. [Paired with No Mercy rope_release (0x80013E40) by identical machine code, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x80010060
 name = "rope_attach"
-desc = "Matches World Tour rope_attach (0x800101F0), call-graph score 1.04."
-status = "likely"
-
-[[func]]
-addr = 0x80096210
-name = "hud_draw_panels"
-desc = "Matches World Tour hud_draw_panels (0x800976E8), call-graph score 1.01."
+desc = "Matches World Tour rope_attach (0x800101F0), call-graph score 1.04. [Paired with No Mercy rope_attach (0x8002240C) by identical machine code, likely]"
 status = "likely"
 
 [[func]]
 addr = 0x800D9DD4
-name = "xz_within"
-desc = "Matches World Tour xz_within (0x8009FE04), call-graph score 0.96."
-status = "guess"
+name = "dist_between"
+desc = "Returns 1 when the two wrestlers' point_120 are under 100 apart in x/z: the tag's reach."
+status = "likely"
+proto = "u8 dist_between(Wrestler *a, Wrestler *b)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from xz_within (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D7984
 name = "recover_tick_ground"
-desc = "Matches World Tour recover_tick_ground (0x800A3EFC), call-graph score 1.18."
+desc = "Recovery tick for a wrestler held on the ground (being dragged): recover_tick's count down inlined, then 3 in 4 one back (chance_check 750); returns 1 once out, unless in_byte holds it."
 status = "likely"
+proto = "u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 in_byte)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A7418
 name = "wrestler_dist_list"
-desc = "Matches World Tour wrestler_dist_list (0x800A5860), call-graph score 1.00."
+desc = "Lists the other present wrestlers (optionally only those with need_flags, never those with flags_hi 0x800) by xz distance from *point, nearest first, as four {slot, distance, angle} entries with unused slots -1; the AI uses it to pick targets."
 status = "likely"
-
-[[func]]
-addr = 0x800A4F9C
-name = "state_62_return_to_ring"
-desc = "Matches World Tour state_62_return_to_ring (0x800AEE48), call-graph score 1.02."
-status = "likely"
-
-[[func]]
-addr = 0x800A5EA8
-name = "state_70_to_apron"
-desc = "Matches World Tour state_70_to_apron (0x800B0238), call-graph score 1.10."
-status = "likely"
-
-[[func]]
-addr = 0x800B8484
-name = "match_end"
-desc = "Matches World Tour match_end (0x800B12FC), call-graph score 1.47."
-status = "likely"
+proto = "void wrestler_dist_list(Wrestler *w, const Vec3 *point, void *list, u64 need_flags)"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BAC30
 name = "match_init_wrestlers"
-desc = "Matches World Tour match_init_wrestlers (0x800B3400), call-graph score 1.19."
+desc = "Sets the four wrestlers up when a match starts: reset with roster word, CPU / team bits, start spot, opponent and partner by match type, facing, held-back run-ins, pad map, battle-royal entrant counters and tallies."
 status = "likely"
+proto = "void match_init_wrestlers()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800AB560
 name = "ai_vs_grappler"
-desc = "Matches World Tour ai_vs_grappler (0x800B6968), call-graph score 1.05."
+desc = "CPU decision against an opponent of class 10: a mode table by distance (over 200, over 160), and close in one of two tables, the counter table 0x800E351C when a skill x 1.3 chance passes and the opponent is in state 68 with flags78 0x2."
 status = "likely"
+proto = "void ai_vs_grappler()"
+name_basis = ["code"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DFC8C
-name = "strike_across_ropes"
-desc = "Matches World Tour strike_across_ropes (0x800BA694), call-graph score 1.13."
+name = "apron_strike_start"
+desc = "B on the apron picks the apron strike: the d-pad by the side tables gives 0x1B or 0x1C; else an opponent in the ring 0x1B, on the floor 0x1C, on the apron 0x1D with flags_hi 0x80 by which way it faces. Revenge's states 0x1B-0x1D are No Mercy's 0x1F-0x21."
 status = "likely"
+proto = "void apron_strike_start(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from strike_across_ropes (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800E07DC
 name = "corner_free"
-desc = "Matches World Tour corner_free (0x800BB194), call-graph score 0.90."
-status = "guess"
-
-[[func]]
-addr = 0x800E08C8
-name = "apron_recover_place"
-desc = "Matches World Tour apron_recover_place (0x800BB2A8), call-graph score 1.39."
+desc = "Whether the corner w->dir names is free: no wrestler at that dir slumped in it (0x14 before step 4), on the turnbuckle (0x0A) or in state 0x18."
 status = "likely"
+proto = "u8 corner_free(const Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DB72C
 name = "dive_counter"
-desc = "Matches World Tour dive_counter (0x800BD684), call-graph score 1.28."
+desc = "Whether the defender counters a dive: returns 1 when it dodges (state 0x5C) on a timed press with the diver behind it, or catches it (state 0x40 step 3). No mid-carry check or statistics as in No Mercy."
 status = "likely"
+proto = "s32 dive_counter(Wrestler *d, Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_aerial.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C16BC
-name = "state_62_body"
-desc = "Matches World Tour state_62_body (0x800C20E8), call-graph score 1.04."
+name = "state_70_walk_to_climb_body"
+desc = "Body of state 0x70: a wrestler outside walks back to the ring, facing the opponent; it picks the direction from its position, turns toward the opponent and walks the matching d-pad until walk_step reports it reached the ropes, then sets dir to its ring zone and goes to state 0x61 (climb onto)."
 status = "likely"
+proto = "void state_70_walk_to_climb_body()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from state_62_body (2026-12-10): checked against this game's code."
 
 [[func]]
-addr = 0x800C1DCC
-name = "state_70_body"
-desc = "Matches World Tour state_70_body (0x800C23D0), call-graph score 0.97."
-status = "guess"
+addr = 0x800AD7B0
+name = "ai_situation"
+desc = "A wrestler's situation class (0-23) for the CPU from its state, step and flags86. No previous class kept and Revenge's own state-to-class table."
+status = "likely"
+proto = "s32 ai_situation(const Wrestler *w, const Wrestler *self)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800ADB44
+name = "ai_update_perception"
+desc = "Fills the CPU's AI block with noisy perceived health, spirit, escape and distance (ai_perceive), then sets its where-class bit (ring / apron / elsewhere for self and opponent). Fewer values and cases than No Mercy; perceived values are s16 block fields."
+status = "likely"
+proto = "void ai_update_perception()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_ai.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800ADAE4
+name = "ring_quadrant"
+desc = "Which quarter of the ring a wrestler's point_120 is in by the signs of x and z (x>0,z>0: 0; x>0: 1; neither: 2; z>0: 3). ai_update_perception stores it for the CPU (+0x1C) and its opponent (+0x2A)."
+status = "likely"
+proto = "s32 ring_quadrant(const Wrestler *w)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_new.cpp"
+ported = "full"
+notes = "Renamed from ai_ring_quarter (2026-12-10): checked against this game's code."
+

@@ -5,6 +5,8 @@ Part of the WCW/nWo Revenge notes (index: `README.md`). Written as differences f
 
 ## Wrestler struct (first fields mapped)
 
+The full layout found so far, lined up with No Mercy's, is `../../symbols/revenge/types.h` (2026-12-10).
+
 From `wrestler_update`, `wrestler_set_state` (`0x800A6C48`), `wrestler_set_move`
 (`0x800A7C40`), `move_texture_stamp` (`0x800A7D1C`), `move_count_stats` (`0x800A7F6C`)
 and the facing update `0x800D4AD0`, compared with World Tour. The layout is **reordered**, not
@@ -23,8 +25,8 @@ just shifted:
 | teammate_idx | +0x355 | +0x344 |
 | teammate flags copy | +0x358 / +0x35C | +0x348 / +0x34C |
 | per-state scratch (`_unk350`) | +0x360 | +0x350 |
-| turn_step | +0x368 | +0x338 |
-| moveset / move_slot / stat_category | +0x384 / +0x386 / +0x388 | +0x370 / +0x372 / +0x374 |
+| turn_step | +0x348 (was given as +0x368; corrected 2026-12-10: `angle_add(facing, +0x348)` in states 0x03 / 0x84 and the whip) | +0x338 |
+| move_slot (s8, the slot whose move set is used; was "moveset") / move_num / stat_category | +0x384 / +0x386 / +0x388 | +0x370 / +0x372 / +0x374 |
 | move (MoveParams), its flags | +0x38C, +0x3AC | +0x378, +0x398 |
 
 Move data: **279 move slots per wrestler** (6,704-byte blocks at `0x80075478`; World Tour 222),
@@ -66,14 +68,14 @@ masks only; bits read through a variable, such as the stance style, are not in t
 | +0x3C | 0x2000, 0x8000, 0x10000 | `state_55_ropes_b_body` | ring-entry styles (World Tour used 0x400–0x2000) |
 | +0x3C | 0x4000, 0xE000 | `state_60_ropes_a_body` | ring-exit styles |
 | +0x3C | 0x20000 | `sub_800DF924`, `sub_800AB43C` | a turnbuckle / springboard ability (run and climb inputs) |
-| +0x3C | 0x40000 | `state_64_body` | its own animation (3832) and an extra step in state 0x64 instead of the stance animation |
+| +0x3C | 0x40000 | `state_64_rope_taunt_body` | its own animation (3832) and an extra step in state 0x64 instead of the stance animation |
 | +0x3C | 0x80000, 0x100000, 0x2000000 | `input_apron_moves` | apron moves 0x65, 0x67, 0x69 |
 | +0x3C | 0x200000 | `run_inputs` | running attack on the apron 0x68 |
 | +0x3C | 0x1000000 | `run_inputs` | a running move in the ring, gated by `run_flags` (+0x28) bit 1 and not bit 8; leads to `sub_800B5CA0` (not identified) |
 | +0x3C | 0x400000 | `input_climb_turnbuckle` | move on a downed opponent 0x66 |
 | +0x3C | 0x800000 | `get_up_anim` | get-up style |
 | +0x3C | 0x4000000, 0x8000000 | `state_2F_cover_attacker_body` | cover (pin) styles |
-| +0x3C | 0x80000000 | `state_63_dive_outside_body` | dive-to-the-floor style |
+| +0x3C | 0x80000000 | `state_63_running_move_off_the_side_body` | dive-to-the-floor style |
 | +0x38 | 0x4 | `grapple_attempt_resolve` | **test of strength**: when both wrestlers have it, both have health >= 151 and grapple at the same moment (opponent in 0x44 step 4, both in the ring) |
 | +0x38 | 0x40, 0xC0 | `weapon_give` | the wrestler's own weapon type |
 | +0x38 | 0x1000 | AI mode 9 (meet a runner) | AI preference |

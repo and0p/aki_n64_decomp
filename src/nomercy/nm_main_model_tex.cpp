@@ -32,16 +32,15 @@ enum : u32 {
     A_BOUNCE_TARGET = 0x8007D780,  // f32: the ring bounce's target offset
     A_BOUNCE_CUR = 0x8007D784,     // f32: its current offset (sub_8001BDDC translates by it)
     A_BOUNCE_VEL = 0x8007D788,     // f32: its step
-    A_CROWD_MODE = 0x8007D78C,     // u8: 1 = crowd_flash pending, 0 after crowd_update, 2 = crowd_nodes_hide
-    A_CROWD_B = 0x8007D78D,        // u8: crowd_flash sets 0
-    A_CROWD_ARG = 0x8007D78E,      // u8: crowd_flash's argument
-    A_CROWD_D = 0x8007D78F,        // u8: crowd_flash sets 2
+    A_CROWD_MODE = 0x8007D78C,     // u8: 1 = announce_table_break pending, 0 after announce_table_reset, 2 = crowd_nodes_hide
+    A_CROWD_B = 0x8007D78D,        // u8: announce_table_break sets 0
+    A_CROWD_ARG = 0x8007D78E,      // u8: announce_table_break's argument
+    A_CROWD_D = 0x8007D78F,        // u8: announce_table_break sets 2
     A_WOBBLE_TIMER = 0x8007D794,   // s16: frames of a +-2 wobble (bit 1 of the count) that sub_8001BDDC counts down
     A_ARENA_RING = 0x8007D796,     // u8: 1 = a ring arena was built (ring_build, 0x8001B548)
     A_ARENA_BACKSTAGE = 0x8007D797,// u8: 1 = a backstage area was built
-    A_ARENA_ID = 0x800A8968,       // s16: the arena (set here only for a backstage area)
     A_BACKSTAGE_VEC = 0x80050690,  // f32[4] per backstage area (arena - 10), 16 bytes each
-    A_CROWD_NODES = 0x8007AC40,    // 4 render nodes of 220 bytes (crowd_update / crowd_nodes_hide)
+    A_CROWD_NODES = 0x8007AC40,    // 4 render nodes of 220 bytes (announce_table_reset / crowd_nodes_hide)
     A_CROWD_POS = 0x800500B8,      // f32[4][3]: their positions
     A_CROWD_GROUPS = 0x8007B098,   // node flag bytes (+24 of a 220-byte node), 3 a group, 660 bytes a group
 };
@@ -407,7 +406,7 @@ void wobble_timer_set(s16 frames) {
 }
 
 // N64 0x8001B08C: queues a crowd flash: 0x8007D78C = 1, +1 = 0, +2 = v, +3 = 2.
-void crowd_flash(u8 v) {
+void announce_table_break(u8 v) {
     mem_w8(A_CROWD_MODE, 1);
     mem_w8(A_CROWD_B, 0);
     mem_w8(A_CROWD_ARG, v);
@@ -416,7 +415,7 @@ void crowd_flash(u8 v) {
 
 // N64 0x8001B0B8: places the 4 crowd nodes (0x8007AC40, 220 bytes each) at their positions (0x800500B8: (-120, 0,
 // -605), (0, 0, -545), (120, 0, -605), (0, 0, -605)), shows them (clears 0x80 of +24), then 0x8007D78C = 0.
-void crowd_update() {
+void announce_table_reset() {
     for (u32 i = 0; i < 4; i++) {
         u32 p = A_CROWD_POS + 12 * i;
         u32 node = A_CROWD_NODES + NODE_SIZE * i;
@@ -438,7 +437,7 @@ void crowd_nodes_hide() {
 // N64 0x8001B190: clears the hidden bit (0x80) of group `group`'s 3 nodes (flag bytes 0x8007B098 + 660 * group, 220
 // apart): it shows them, despite the name. Its neighbour 0x8001B1D8 (crowd_group_show, nm_ladder.cpp) sets the bit,
 // so the two symbol names are swapped; a rename has to swap both at once across the repo (not done here).
-void crowd_group_hide(s32 group) {
+void table_group_show(s32 group) {
     u32 f = A_CROWD_GROUPS + 660u * (u32)group;
     for (u32 i = 0; i < 3; i++) {
         mem_w8(f, (u8)(mem_u8(f) & 0x7F));
@@ -455,7 +454,7 @@ void arena_build(s32 arena) {
     mem_w8(A_ARENA_RING, 0);
     mem_w8(A_ARENA_BACKSTAGE, 0);
     ropes_build(a);
-    if (a >= 10 && a != 30) {
+    if (a >= arena_id::FirstBackstage && a != arena_id::ReducedRing) {
         mem_w8(A_ARENA_BACKSTAGE, 1);
         arena_scenery_show(0);
         s16 idx = (s16)(arena - 10);

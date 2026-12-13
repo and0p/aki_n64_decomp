@@ -745,3 +745,130 @@ Things the code cannot answer: they need a look in the viewer, a save state or a
 | 13073 | `floor_grapple_anim` | step 0 (floor_grapple_anim): raised defender: o->anim_id + 1 of 13072; state 0x87 move_event 592 |
 | 13074 | `floor_grapple_anim` | step 0 (floor_grapple_anim): at a raised opponent, no 0x4000000, flags78 0x80 |
 | 13075 | `floor_grapple_anim` | step 0 (floor_grapple_anim): raised defender: o->anim_id + 1 of 13074; state 0x87 move_event 593 |
+
+## Second pass: the functions the first audit missed (2026-12-09)
+
+The first run covered 841 of the 952 tagged functions of the match overlay. The other 111 were ported after
+it (`nm_match`, `nm_pause`, `nm_results`, `nm_hud_draw` / `_bars` / `_panels` / `_layout`, `nm_camera` /
+`_frame` / `_preset`: 82) or spliced into older files as helpers (`nm_hud` 14, `nm_ai` 7, `nm_frame` 3, one each
+in `nm_bounds`, `nm_grapple`, `nm_strike`, `nm_uncategorized`, `nm_wrestler`). They went through the same
+audit and verify steps in 25 units, with three units audited a second time blind (both agreed: clean).
+
+All 111 were covered in full. No behaviour differences. Applied: three comment fixes (`keep_in_bounds_masked`'s
+caller, `match_load`'s file read order: 494, 496, 498-503, then 495 and 497; `nullsub_5` has one caller, at
+0x80119038 in the fall recorder, which the port leaves out as the function is empty).
+
+Left open, confirmed but not changed: `hud_draw_panels` passes `hud_panel_positions` four values of which the
+original only sets the first two on its rules-0x80000 path without the 0x9000 bits (the other two are whatever
+is on the stack). No menu setting found reaches that combination.
+
+## The last NM_UNPORTED stops in the match code (2026-12-09)
+
+18 stops were left in the match code. Each was traced against the asm by one agent per file and checked by
+a second; their comments now say what the original does there and whether play reaches it.
+
+Translated (4):
+- `objects_probe_points`: objects of type 31 and up (the effect sprites, `object_fx_draw` 0x8002365C) are
+  handled as `objects_draw` handles them. Reached in play whenever such an object is posed.
+- `hold_region`, `hud_health_value`: an index past region[0..4] reads the neighbouring field, as the original
+  does. Not reached (the index is always 0-4).
+- `state_0D_shove` with no place bit: the original passes its caller's s0, which is always &g_wrestler_ctx
+  (0x80159080) from wrestler_update, as an animation id. Not reached (lockup_place_move always sets a place
+  bit). Accepted in the static gate baseline.
+
+Kept (14), because the original depends on something the port cannot have (a register or stack slot no caller
+sets, a divide trap, an endless loop): `state_0A_turnbuckle_perch` (2), `escape_time` op 8 and ops above 10,
+`whip_direction`, `object_set_motion`, `state_B8_ladder_climb_top`, `file_lookup`, `state_03_run`,
+`rope_rebound_slide`, `state_99_roll`, `nearest_corner`, `state_92_illegal_return`, `walk_speed` (speed class 0:
+none of the 66 ROM attribute records has it). None is reached as far as traced; `whip_direction`,
+`state_03_run` and `rope_rebound_slide` are "not reached as far as traced" rather than ruled out.
+
+## Function renames (2026-12-09)
+
+302 functions whose names rested only on an earlier game or on nothing were checked against their code, each
+proposal re-checked by a second agent; 81 were renamed (the rest fit). This document keeps the old names
+above, as they were when it was written.
+
+| old name | new name |
+|--|--|
+| `ai_mode_39_fetch_weapon` | `ai_mode_39_walk_to_opponent` |
+| `ai_try_grapple` | `ai_try_running_attack` |
+| `anim_is_dazed_like` | `lying_anim_settle` |
+| `any_wrestler_flag8c_8000` | `any_wrestler_leaving_area` |
+| `appearance_colours` | `appearance_item_parts` |
+| `arena_lights_update` | `props_area21_reset` |
+| `arena_spin_update` | `props_area24_reset` |
+| `camera_distance_lod` | `point_in_ring_area` |
+| `camera_frame_all` | `camera_frame_pair` |
+| `crowd_flash` | `announce_table_break` |
+| `crowd_group_hide` | `table_group_show` |
+| `crowd_update` | `announce_table_reset` |
+| `dist_to_ring_point` | `wall_push_mask` |
+| `dl_alloc` | `mesh_part_alloc` |
+| `draw_call` | `camera_view_build_no_horizon` |
+| `effect_group_hide` | `backstage_group_show` |
+| `file_read_cached` | `tex_pair_load` |
+| `finisher_effects` | `move_table_break` |
+| `gfx_flag_clear` | `gfx_frame_clear` |
+| `hud_box_build` | `hud_image_build` |
+| `hud_buffers_free` | `morph_buffers_free` |
+| `hud_draw_bars` | `hud_messages_play` |
+| `hud_draw_panels` | `hud_counts_tick` |
+| `hud_font_height` | `hud_palette_brightest_rgb` |
+| `hud_font_width` | `hud_palette_strongest_channel` |
+| `hud_free_all` | `anim_system_free` |
+| `hud_health_value` | `wrestler_health_low` |
+| `hud_hide_all` | `hud_msg_quads_free` |
+| `hud_panel_3` | `hud_countout_digit_popup` |
+| `hud_portrait_load` | `hud_panel_copy_template` |
+| `hud_quad_reset` | `hud_msg_quad_set_texture` |
+| `hud_text_node` | `hud_sprite_set_texture` |
+| `hud_tint_text` | `tlut_channel_to_ia16` |
+| `illegal_man_check` | `tag_reach_flags_update` |
+| `input_leapfrog` | `input_run` |
+| `joint_mirror` | `camera_slot_point_get` |
+| `keep_in_bounds_masked` | `keep_in_bounds_with_point` |
+| `match_flag_100` | `replay_new_frame` |
+| `match_flags_clear` | `clock_init` |
+| `models_init` | `wrestler_model_load` |
+| `models_reset` | `hand_meshes_free` |
+| `music_track_current` | `music_option_volume` |
+| `node_free` | `vtx_ring_free` |
+| `pads_mode_set` | `pads_read_mask_set` |
+| `pause_menu` | `pause_menu_init` |
+| `pause_menu_draw` | `pause_menu_backdrop` |
+| `pause_menu_item_b` | `pause_menu_cursor` |
+| `pause_menu_panel` | `pause_menu_sprites` |
+| `pose_is_lying` | `pose_lying_set_flags` |
+| `pyro_start` | `props_start` |
+| `results_screen_build` | `text_layer_build` |
+| `results_text_draw` | `text_layer_b_draw` |
+| `results_text_free` | `banner_text_free` |
+| `results_text_free_b` | `text_layer_b_free` |
+| `results_text_init` | `banner_text_init` |
+| `results_text_init_b` | `text_layer_b_init` |
+| `run_collide_check` | `wrestlers_knock_off_apron` |
+| `scene_nodes_select` | `scene_nodes_sort` |
+| `settle_zone` | `apron_settle_on_side` |
+| `shadow_node_place` | `node_draw_mode_pick` |
+| `shadows_update` | `scene_depth_update` |
+| `slots_flag8c_800` | `slots_beaten` |
+| `slots_on_turnbuckle` | `slots_on_cage_wall` |
+| `slots_positions` | `cage_wall_climber_near` |
+| `strike_across_ropes` | `apron_strike_start` |
+| `tex_pal_load` | `texts_init` |
+| `text_for_id` | `slot_name_copy` |
+| `vec_normalize_two` | `vec_cos_angle` |
+| `voices_reset` | `rumble_patterns_clear` |
+| `voices_stop` | `rumble_patterns_stop` |
+| `voices_update` | `rumble_patterns_update` |
+| `walk_anim_step` | `walk_anim_starting` |
+| `wrestler_byte_363` | `wrestler_opponent_slot` |
+| `wrestler_models_draw` | `wrestler_models_load_tick` |
+| `wrestler_move_anim` | `weapon_anim_family` |
+| `wrestler_move_step` | `wrestler_push_apart` |
+| `wrestler_move_step_window` | `wrestler_push_apart_window` |
+| `wrestler_shadow_place` | `wrestler_node_modes_pick` |
+| `wrestler_translate_bounded` | `wrestler_probe_walls` |
+| `wrestler_translate_pushed` | `wrestler_probe_contact` |
+| `wrestlers_ground_contact` | `wrestlers_animate` |

@@ -19,14 +19,12 @@ enum : u32 {
     A_LINEUP_COUNT = 0x800457AC,  // s32: line-up length; the match copies it to 0x80159210 (elimination entrants)
     A_GAME_FLAGS = 0x800A10B0,    // u32: game_thread's overlay flags (0x1 clear: ovl_b next; 0x8 clear: ovl_c;
                                   //      0x40: ovl_d; 0x2 clear: the match overlay)
-    A_RESULT_CAUSE = 0x800A10EC,  // u32: the last fall's cause word (match_record_fall)
     A_CAM_STAGE = 0x800A3E31,     // s8: camera fly-in stage: 0 none, 1 start, 2 running; negative = jump to
                                   //      CAM_JUMPS[~stage] at once
     A_FALL_RECS = 0x800A84B4,     // 12-byte fall records, indexed by the fall count (so the last fall's): s16 +0
                                   //      minutes, +2 seconds (0x800A84C0 is fall 0's in nm_frame.cpp)
     A_MATCHES = 0x800A84F8,       // 16 x 8 bytes: the tournament's matches (nm_ovla_09.cpp)
     A_STEP = 0x800A872C,          // s32: the menu transition step (0 = none)
-    A_FALL_COUNT = 0x800A8784,    // s16: falls recorded in the last match
     A_LINEUP_BANK = 0x800A9358,   // u8[101]: line-up attire / bank bytes (the match's run_in_e8)
     A_CAM_SCREEN = 0x800A9460,    // u8 / s8: screen the fly-in starts on (also picks CAM_FROM_SCREEN)
     A_CAM_PATH = 0x800A9461,      // s8: CAM_PATHS index (>= 0), else CAM_FROM_SCREEN by A_CAM_SCREEN
@@ -284,13 +282,13 @@ s32 menu_frame() {
     case -6: {
         const u32 mt = g_match_type;
         mem_w32(A_GAME_FLAGS, 1);
-        g_match_type = mt | 0x2000000;
+        g_match_type = mt | match_type::Demo;
         break;
     }
     case -5: {
         const u32 mt = g_match_type;
         mem_w32(A_GAME_FLAGS, 1);
-        g_match_type = mt | 0x8000000;
+        g_match_type = mt | match_type::Headless;
         break;
     }
     case -3: mem_w32(A_GAME_FLAGS, 6); break;
@@ -639,20 +637,20 @@ s32 screen10_grid_scroll() {
 // otherwise, with fixed partners (g_match_type 0x1000), 11 when any of bits 0xE0000000 is set, else 1. The
 // guest referee's call 0x800000 is not tested (gives 1 / 11).
 s32 fall_cause_code(u32 cause) {
-    if (cause & 0x1000000) return 14;
-    if (cause & 0x2000000) return 15;
-    if (cause & 0x40000) return 12;
-    if (cause & 0x800) return 0;
-    if (cause & 0x2000) return 2;
-    if (cause & 0x4000) return 3;
-    if (cause & 0x10000) return 5;
-    if (cause & 0x20000) return 13;
-    if (cause & 0x80000) return 6;
-    if (cause & 0x8000) return 4;
-    if (cause & 0x100000) return 7;
+    if (cause & result_cause::ByFalls) return 14;
+    if (cause & result_cause::CageEscape) return 15;
+    if (cause & result_cause::Ladder) return 12;
+    if (cause & result_cause::LastStanding) return 0;
+    if (cause & result_cause::Submission) return 2;
+    if (cause & result_cause::Pinfall) return 3;
+    if (cause & result_cause::Tko) return 5;
+    if (cause & result_cause::Dq) return 13;
+    if (cause & result_cause::CountOut) return 6;
+    if (cause & result_cause::TimeUp) return 4;
+    if (cause & result_cause::DoubleCountOut) return 7;
     if (cause & 0x200000) return 8;
     if (cause & 0x400000) return 9;
-    if (!(g_match_type & 0x1000))
+    if (!(g_match_type & match_type::Singles))
         return 1;
     return (s32)((-(u32)((cause & 0xE0000000) != 0) & 0xB) | 1);
 }

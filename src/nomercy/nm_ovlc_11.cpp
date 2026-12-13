@@ -17,7 +17,6 @@ namespace {
 
 enum : u32 {
     // main segment
-    A_TIME_LIMIT_OPT = 0x8009FE6C,  // s8: time limit option (index into 0x80148D9C here)
     A_CATEGORY       = 0x800A957C,  // u32: match category word (match_rules.md; 0x2 tag)
     A_TITLE          = 0x800AA084,  // s32: the title at stake (-1 none)
     // ovl_a data / bss (loaded beside ovl_c)
@@ -368,7 +367,7 @@ u32 match_kind_string(u32 v) {
 // Returns the terminator.
 u32 time_limit_tag_format(u32 out) {
     mem_w8(out, '<');
-    u32 p = text_id_copy(out + 1, mem_u16(A_TIME_LIMIT_IDS + (u32)(mem_s8(A_TIME_LIMIT_OPT) * 2)));
+    u32 p = text_id_copy(out + 1, mem_u16(A_TIME_LIMIT_IDS + (u32)(mem_s8(A_TIME_LIMIT) * 2)));
     p = text_id_copy(p, 0xF653);
     mem_w8(p, '>');
     p++;

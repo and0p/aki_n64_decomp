@@ -21,6 +21,10 @@ only (a port and a separate audit per function). The emulator build loads No Mer
 
 As `src/nomercy`, with these differences:
 
+- A divide by a variable is `VP_DIV(a, b)` / `VP_REM(a, b)` (signed) or `VP_DIVU` / `VP_REMU` (`vp_base.h`): the original's compiler
+  checked those divides (`break 7` on a zero divisor, `break 6` on INT32_MIN / -1) and the game stops there, so
+  the helpers call `trap()` in the same cases instead of running C++ undefined behaviour. A divide by a constant
+  had no check (it became a multiply) and stays a plain `/`.
 - Namespace `vpw2`, file prefix `vp_`.
 - Every function starts with `// N64 0x........: what it does`, and, where it has one, a second
   line `// No Mercy: <name> (0x........)` followed by what differs from it.
@@ -31,6 +35,12 @@ As `src/nomercy`, with these differences:
   the `_unk` arrays, with the offset in the code; name them in `types.h` when understood and
   regenerate `vp_types.h`.
 - A sound call is `host_sfx_slot(slot, id)` / `host_sfx(id)`, never a comment.
+- Names as in `src/nomercy` (README there): shared addresses from `vp_globals.h` (`A_...`, generated from
+  `_re_docs/symbols/vpw2/globals.toml` by `tools/decomp/gen_globals.py --game vpw2`), states and AI modes from
+  `vp_state_ids.h` / `vp_ai_mode_ids.h` (`gen_states.py --game vpw2`), value sets and flag bits from
+  `vp_enums.h` (`gen_enums.py --game vpw2`). A function that does what its No Mercy pair does has that
+  function's name; the same goes for states, modes, fields, globals and bits. Locals say what they hold;
+  headers are a summary line, the `// No Mercy:` line, then one `// - ` item per step.
 
 ## Tools
 

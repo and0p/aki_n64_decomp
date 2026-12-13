@@ -8,8 +8,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_REPLAY_WRESTLERS = 0x801593E8,  // u32: buffer, 7200 bytes (600 x 12) per wrestler
-    A_REPLAY_OBJECTS = 0x801593EC,    // u32: buffer, 7200 bytes per object
     A_REPLAY_SLOT = 0x801593F0,       // s32: the wrestler the replay follows
     A_REPLAY_OPPONENT = 0x801593F4,   // s32
     A_REPLAY_POS = 0x801593F8,        // s32: the frame being recorded (0-599)
@@ -29,8 +27,8 @@ s16 tenths(f32 v) { return (s16)(s32)((f64)v * 10.0); }
 
 // N64 0x8013092C
 void replay_record() {
-    if (!(g_frame_bits & 4)) {
-        u8 tables = mem_u8(0x8016B928);  // g_tables_intact
+    if (!(g_frame_bits & frame_bits::RecordStopped)) {
+        u8 tables = mem_u8(A_TABLES_INTACT);  // g_tables_intact
         s32 arena = mem_s32(A_ARENA);
         s32 pos = mem_s32(A_REPLAY_POS);
         for (s32 i = 0; i < 4; i++) {
@@ -49,11 +47,11 @@ void replay_record() {
                 u16 facing = (u16)((w->facing / 4) & 0x3FF);
                 mem_w16(rec + 6, facing);
                 u16 f8e = w->flags8e;
-                u16 bits = (f8e & 2) ? 0x8000 : 0;
-                if (f8e & 0x04) bits = 0x4000;
-                if (f8e & 0x08) bits = 0x2000;
-                if (f8e & 0x10) bits = 0x1000;
-                if (f8e & 0x20) bits = 0x0800;
+                u16 bits = (f8e & flags8e::ContactSfxOther) ? 0x8000 : 0;
+                if (f8e & flags8e::ContactSfx47) bits = 0x4000;
+                if (f8e & flags8e::ContactSfx40) bits = 0x2000;
+                if (f8e & flags8e::ContactSilent) bits = 0x1000;
+                if (f8e & flags8e::ContactSfx55) bits = 0x0800;
                 mem_w16(rec + 6, facing | bits);
                 u16 mode_bit = 0;
                 switch (g_anim_mode[i]) {
@@ -67,13 +65,13 @@ void replay_record() {
                 continue;
             // Slot 0's record also keeps which breakable tables are still standing.
             u16 t = 0;
-            if (arena < 10) {
+            if (arena < arena_id::FirstBackstage) {
                 if (tables & 0x04) t |= 0x2000;
                 if (tables & 0x01) t |= 0x1000;
                 if (tables & 0x02) t |= 0x0800;
-            } else if (arena == 21) {
+            } else if (arena == arena_id::Area21) {
                 if (tables & 0x08) t |= 0x2000;
-            } else if (arena == 24) {
+            } else if (arena == arena_id::Area24) {
                 if (tables & 0x10) t |= 0x2000;
                 if (tables & 0x20) t |= 0x1000;
                 if (tables & 0x40) t |= 0x0800;
@@ -81,7 +79,7 @@ void replay_record() {
             mem_w16(rec + 10, mem_u16(rec + 10) | t);
         }
         for (s32 j = 0; j < 7; j++) {
-            u32 obj = 0x8016AE10 + 180 * j;
+            u32 obj = A_OBJECTS + 180 * j;
             u32 rec = mem_u32(A_REPLAY_OBJECTS) + 7200 * j + 12 * mem_s32(A_REPLAY_POS);
             u8 holder = (u8)(mem_s32(obj + 8) & 7);
             mem_w8(rec, holder);
@@ -98,24 +96,24 @@ void replay_record() {
         mem_w32(A_REPLAY_POS, (u32)next);
         if (!(next < 600)) {
             mem_w32(A_REPLAY_POS, 0);
-            g_frame_bits |= 0x80000;
+            g_frame_bits |= frame_bits::RecordWrapped;
         }
     }
 
-    if (mem_u16(A_RUNIN_FLAGS) & 0xF)
+    if (mem_u16(A_RUNIN_FLAGS) & runin_flags::RunningIn)
         return;
-    if (!(g_frame_bits & 0x100) && !mem_u8(0x800A946A)) {
+    if (!(g_frame_bits & frame_bits::EndReplay) && !mem_u8(A_OPT_REPLAY_OFF)) {
         s32 count = 0;
         for (s32 i = 0; i < 4; i++)
             if (g_wrestlers[i].roster_id != -1)
-                count += (g_wrestlers[i].flags_e9 & 0x10) != 0;
-        if ((g_match_type & 0x1000) || ((g_match_type & 0xC000) && count < 3)) {
+                count += (g_wrestlers[i].flags_e9 & flags_e9::Legal) != 0;
+        if ((g_match_type & match_type::Singles) || ((g_match_type & (match_type::Elimination | match_type::TripleThreat)) && count < 3)) {
             u32 bits_now = g_frame_bits;
             for (s32 i = 0; i < 4; i++) {
                 const Wrestler *w = &g_wrestlers[i];
-                if (w->roster_id == -1 || !(w->flags_e9 & 0x10))
+                if (w->roster_id == -1 || !(w->flags_e9 & flags_e9::Legal))
                     continue;
-                if (!(g_wrestlers[w->opponent].flags_e9 & 0x10))
+                if (!(g_wrestlers[w->opponent].flags_e9 & flags_e9::Legal))
                     continue;
                 if (w->anim_frame != w->anim_player[AP_REPLAY_FRAME] + 15)
                     continue;
@@ -124,7 +122,7 @@ void replay_record() {
                     continue;
                 // A replay of this move: from 15 frames back, at half speed.
                 mem_w32(A_REPLAY_SLOT, (u32)i);
-                g_frame_bits = bits | ((bits_now & 0x80000) | 1);
+                g_frame_bits = bits | ((bits_now & frame_bits::RecordWrapped) | frame_bits::ReplayRequest);
                 mem_w32(A_REPLAY_SPEED, 2);
                 mem_w32(A_REPLAY_BACK, (u32)-15);
                 mem_w32(A_REPLAY_ON, 1);
@@ -135,23 +133,23 @@ void replay_record() {
             }
         }
     }
-    if (mem_u16(A_RUNIN_FLAGS) & 0xF)
+    if (mem_u16(A_RUNIN_FLAGS) & runin_flags::RunningIn)
         return;
-    if (!(g_frame_bits & 1))
+    if (!(g_frame_bits & frame_bits::ReplayRequest))
         return;
-    g_frame_bits = (g_frame_bits & 0xFFEFFFFE) | 0xFA;
+    g_frame_bits = (g_frame_bits & ~(frame_bits::ReplayTableStanding | frame_bits::ReplayRequest)) | frame_bits::Replaying | frame_bits::ReplayFirstFrame | frame_bits::AllSlotsReload;
     s32 start = mem_s32(A_REPLAY_START) + mem_s32(A_REPLAY_BACK);
     mem_w32(A_REPLAY_START, (u32)start);
     if (!(start < 600))
         mem_w32(A_REPLAY_START, (u32)(start - 600));
     start = mem_s32(A_REPLAY_START);
     if (start < 0)
-        mem_w32(A_REPLAY_START, (g_frame_bits & 0x80000) ? (u32)(start + 600) : 0);
-    if (g_frame_bits & 0x100) {
+        mem_w32(A_REPLAY_START, (g_frame_bits & frame_bits::RecordWrapped) ? (u32)(start + 600) : 0);
+    if (g_frame_bits & frame_bits::EndReplay) {
         // Back to where the move's animation started (a recorded frame number under 2).
         u32 buf = mem_u32(A_REPLAY_WRESTLERS) + 7200 * mem_s32(A_REPLAY_SLOT);
         if (!((mem_u16(buf + 12 * mem_s32(A_REPLAY_START) + 10) & 0x3FF) < 2)) {
-            u32 wrapped = g_frame_bits & 0x80000;
+            u32 wrapped = g_frame_bits & frame_bits::RecordWrapped;
             do {
                 s32 s = mem_s32(A_REPLAY_START);
                 mem_w32(A_REPLAY_START, (u32)(s - 1));

@@ -29,8 +29,8 @@ enum : u32 {
     SET_FILES = 0x80070CF0,      // u32[4]: where each voice file of the set was loaded (0 none)
     STREAM_BUF = 0x8006A270,     // (0x8006A27F >> 4) << 4: the music file buffer
     RUMBLE_PAT = 0x80076568,     // 4 bytes per pad: count (0x80 = motor-on phase), on frames, off frames, timer (s8)
-    RUMBLE_PAUSED = 0x80070D00,  // s16: voices_update's last argument
-    LOW_HEALTH = 0x800A10CC,     // u8[4]: per slot (camera / hud low-health byte); read here with a pad number
+    RUMBLE_PAUSED = 0x80070D00,  // s16: rumble_patterns_update's last argument
+    LOW_HEALTH = A_SLOT_LOW_HEALTH,     // u8[4]: per slot (camera / hud low-health byte); read here with a pad number
     PART_FIELD0 = 0x8004FDE8,    // s8[16]: part code field 0 (low nibble)
     PART_FIELD12 = 0x8004FD18,   // u8[16]: part code fields 1 and 2 (nibbles 1 and 2)
     COLOUR_GROUP = 0x80049804,   // u8[72]: item -> colour group
@@ -205,13 +205,13 @@ void music_update(s32 track, s32 fade, s32 level) {
     music_song_start(mem_u32(MUSIC_STREAM));
     s32 vol = mem_s16(MUSIC_VOLS + (u32)(tr * 2));
     if (vol == -1)
-        vol = music_track_current();
+        vol = music_option_volume();
     music_volume_set((s16)vol);
 }
 
 // N64 0x800181F4: the volume of the music volume option: MUSIC_OPT_VOLS[MUSIC_OPT] (96, 128, 144, 0). The name
 // is a misnomer.
-s16 music_track_current() {
+s16 music_option_volume() {
     return mem_s16(MUSIC_OPT_VOLS + (u32)mem_u8(MUSIC_OPT) * 2);
 }
 
@@ -253,7 +253,7 @@ s32 main_80018250() {
 
 // N64 0x80018258: clears the four pads' rumble patterns (RUMBLE_PAT), g_cpu_flags and the LOW_HEALTH bytes.
 // Despite the name these are Rumble Pak patterns, not voices.
-void voices_reset() {
+void rumble_patterns_clear() {
     for (u32 i = 0; i < 4; i++) {
         mem_w8(RUMBLE_PAT + i * 4 + 0, 0);
         mem_w8(RUMBLE_PAT + i * 4 + 1, 0);
@@ -265,7 +265,7 @@ void voices_reset() {
 }
 
 // N64 0x800182C0: clears each pad's rumble pattern and stops its motor (rumble_stop).
-void voices_stop() {
+void rumble_patterns_stop() {
     for (u32 i = 0; i < 4; i++) {
         mem_w8(RUMBLE_PAT + i * 4 + 0, 0);
         mem_w8(RUMBLE_PAT + i * 4 + 1, 0);
@@ -279,7 +279,7 @@ void voices_stop() {
 // Otherwise runs each pad's pattern: with a count left and the timer run out, an on phase ends (flag cleared, timer =
 // off frames, rumble_stop, count - 1) or an off phase ends (flag set, timer = on frames, rumble_start); a running
 // timer counts down. Then the crowd ambience (crowd_loop_update). Keeps the argument in RUMBLE_PAUSED.
-void voices_update(s32 paused) {
+void rumble_patterns_update(s32 paused) {
     s16 p = (s16)paused;
     if (p != 0) {
         if (mem_s16(RUMBLE_PAUSED) != p)
@@ -362,7 +362,7 @@ s32 part_code_field(u32 code, s32 field) {
 // record +596 bit 0x80 is set and the nibble is 0, part slot nibble + 25 (8 bytes at rec + 8 x slot) gets the mesh
 // from GROUP_FILES[group][variant], the palette file ITEM_PALS[item] (+4), texture = file + 1 (+2) and the two
 // colours (+6, +7).
-void appearance_colours(u32 rec, const u8 *colours, s32 variant, s32 item) {
+void appearance_item_parts(u32 rec, const u8 *colours, s32 variant, s32 item) {
     u32 it = (u8)item;
     if (it == 0 || it >= 72)
         return;

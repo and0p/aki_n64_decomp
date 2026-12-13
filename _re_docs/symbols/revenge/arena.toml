@@ -3,7 +3,7 @@
 [[func]]
 addr = 0x8000E920
 name = "arena_build"
-desc = "Builds arena 0-5 (Nitro, Souled Out, SuperBrawl, Bash at the Beach, Halloween Havoc, Starrcade): ring meshes and palettes from 0x80036C68, side pieces per ring side, corner pieces from 0x80036C50."
+desc = "Builds arena 0-5 (Nitro, Souled Out, SuperBrawl, Bash at the Beach, Halloween Havoc, Starrcade): ring meshes and palettes from 0x80036C68, side pieces per ring side, corner pieces from 0x80036C50. [Paired with No Mercy arena_build (0x8001B220) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "likely"
 
 [[func]]
@@ -15,7 +15,7 @@ status = "likely"
 [[func]]
 addr = 0x80007020
 name = "scenery_object"
-desc = "As World Tour's scenery_object: loads count mesh parts with palette p and texture p + 1 and returns one display list."
+desc = "As World Tour's scenery_object: loads count mesh parts with palette p and texture p + 1 and returns one display list. [Paired with No Mercy scenery_object (0x80010314) by call graph (score 1.01), likely]"
 status = "likely"
 
 [[data]]

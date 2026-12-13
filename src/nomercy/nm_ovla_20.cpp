@@ -22,16 +22,14 @@ namespace {
 enum : u32 {
     // main segment
     A_RUMBLE_TOTAL = 0x800457AC,  // s32: Royal Rumble entrants in all (nm_frame copies it to 0x80159210)
-    A_ED24 = 0x8009ED24,          // u8[4]: per-side bytes (ovlc_8012E670 sets them to entrants / 4 or 0); cleared for the rumble
     A_MATCH_TRACK = 0x800A10F0,   // u8: the match's music track (read by the match, nm_match.cpp)
-    A_MATCH_ARENA = 0x800A10F1,   // u8: the match's arena (read by the match, nm_match.cpp)
-    A_SLOT_BANK = 0x800A9358,     // u8[]: per roster slot, the attire / bank byte (w->run_in_e8 in the match)
+    A_SLOT_BANK_9358 = 0x800A9358,     // u8[]: per roster slot, the attire / bank byte (w->run_in_e8 in the match)
     A_CATEGORY = 0x800A957C,      // u32: match category word (match_rules.md: 0x01 single, 0x02 tag, 0x200 rumble ...)
     A_ENTRANTS = 0x800A958C,      // s16: wrestlers in the match (36 for the demo rumble)
     A_SLOT_LEVEL = 0x800A98E0,    // u8[]: per roster slot, copied to 0x8009ED10[slot] on entry (3 here; slot_wrestler_set
                                   // also writes 3; read as the CPU level)
     A_SLOT_NAME = 0x800BD4D0,     // u16[]: per roster slot, the wrestler (name id)
-    A_ARENA_ID = 0x800BD5A0,      // u8: the arena to build (nm_match.cpp copies it to 0x8016B340)
+    A_ARENA_ID_D5A0 = 0x800BD5A0,      // u8: the arena to build (nm_match.cpp copies it to 0x8016B340)
     // ovl_a data
     A_DEMO_MATCHES = 0x80102998,  // 10-byte demo match records (33): u16 slot words [4] (slot_wrestler_set: id & 0xFFF,
                                   // bank >> 12), u16 +8: bits 0-3 rule preset - 45, bits 8-11 arena variant; u8 +9 bits
@@ -121,17 +119,17 @@ s32 demo_match_setup(s32 n) {
             u32 src = A_RUMBLE_LINEUP;
             do {
                 mem_w16(A_SLOT_NAME + 2u * (u32)v, (u16)(mem_u16(src) & 0xFFF));
-                mem_w8(A_SLOT_LEVEL + (u32)v, 3);
-                mem_w8(A_SLOT_BANK + (u32)v, (u8)(mem_u16(src) >> 12));
+                mem_w8(A_SLOT_LEVEL + (u32)v, cpu_level::Hard);
+                mem_w8(A_SLOT_BANK_9358 + (u32)v, (u8)(mem_u16(src) >> 12));
                 src += 2;
                 v++;
             } while (v < mem_s16(A_ENTRANTS));
         }
         const s32 total = mem_s16(A_ENTRANTS);
-        mem_w8(A_ED24 + 3, 0);
-        mem_w8(A_ED24 + 2, 0);
-        mem_w8(A_ED24 + 1, 0);
-        mem_w8(A_ED24 + 0, 0);
+        mem_w8(A_LINEUP_SIZE + 3, 0);
+        mem_w8(A_LINEUP_SIZE + 2, 0);
+        mem_w8(A_LINEUP_SIZE + 1, 0);
+        mem_w8(A_LINEUP_SIZE + 0, 0);
         mem_w32(A_RUMBLE_TOTAL, (u32)total);
     }
 
@@ -140,7 +138,7 @@ s32 demo_match_setup(s32 n) {
     ovlc_80136CC8(0);
     const u8 arena = (u8)(mem_u8(rec + 9) >> 4);
     const s32 sel = (s32)((mem_u16(rec + 8) & 0xF00) >> 8);
-    mem_w8(A_ARENA_ID, arena);
+    mem_w8(A_ARENA_ID_D5A0, arena);
     mem_w8(A_MATCH_ARENA, (u8)champ_arena_variant((s32)arena, sel));
     const s32 r = (s32)rng_main();
     mem_w8(A_MATCH_TRACK, (u8)(r % 6 + 1));

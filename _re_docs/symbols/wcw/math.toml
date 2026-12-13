@@ -3,27 +3,40 @@
 [[func]]
 addr = 0x8009F650
 name = "abs_i"
-proto = "s32 abs_i(s32 x)"
-desc = "Absolute value."
-status = "confirmed"
+proto = "s32 abs_i(s32 value)"
+desc = "Absolute value of a signed int (INT_MIN stays INT_MIN)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009F6C4
 name = "angle_wrap"
-proto = "s32 angle_wrap(s16 a)"
-desc = "Wraps an angle to -0x800..0x7FF (low 12 bits, sign-extended)."
-status = "confirmed"
+proto = "s32 angle_wrap(s32 angle)"
+desc = "Wraps a 12-bit angle (4096 per turn) to -2048..2047."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009F6FC
 name = "angle_add"
-proto = "s32 angle_add(s16 a, s16 b)"
-desc = "angle_wrap(a + b)."
-status = "confirmed"
+proto = "s32 angle_add(s32 a, s32 b)"
+desc = "Adds two 12-bit angles and wraps the sum to -2048..2047."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009F8A8
 name = "angle_diff"
 proto = "s32 angle_diff(s32 a, s32 b)"
-desc = "Shortest signed difference a - b, folded into -0x800..0x800."
-status = "confirmed"
+desc = "Shortest signed difference a - b between two 12-bit angles, folded by a full turn when over 2048."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
+

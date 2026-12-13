@@ -8,8 +8,8 @@ namespace nm {
 
 void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height, s32 block_w, s32 block_h,
                       s32 s_start, s32 t_start, s32 s_end, s32 t_end, f32 x, f32 y);
-void file_read_cached(u32 dst, s16 file, s16 palette);
-void hud_box_build(u32 node, u32 glyph, f32 x, f32 y);
+void tex_pair_load(u32 dst, s16 file, s16 palette);
+void hud_image_build(u32 node, u32 glyph, f32 x, f32 y);
 void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha);
 void node_free_buffers(u32 node);
 void sprite_free(u32 sprite);

@@ -7,7 +7,7 @@ against a live match.
 ## How it plugs in
 
 The AI **presses buttons**: for a CPU wrestler (`flags_lo & 1`) `wrestler_tick` calls
-`ai_think`, which fills that slot's `g_ai` input (held +6, pressed +8, far/stick +0xC); the
+`ai_think`, which fills that slot's `g_ai_state` input (held +6, pressed +8, far/stick +0xC); the
 states then read it exactly like pad input (`frame_loop.md`). So the port can run the AI as a
 virtual controller and every rule (reversal windows, mashing, block timing) applies to it the
 same way.
@@ -161,8 +161,8 @@ x and z separately).
 | 3 | **strike**: B (half the time B + d-pad, the moving strike), then if still in reach: 25 % strike again; with a skill roll grapple a standing or blocking opponent (1), block a striker (R) or answer a grappler with A or L |
 | 4 | hold R for 0–12 frames (a short block) |
 | 10 | R next to a downed opponent: pick it up (state 0x2D) |
-| 31 | hold R; against a striker, with a skill roll, keep blocking only until its active frames are over (`anim_frame > window_end`) |
-| 32 | **timed block (block counter)**: wait until the striker's `window_start` (chance skill × 0.8, else block at once), then R, so the block starts inside the 3-frame catch window of `block_counter` (`strikes.md`) |
+| 31 | hold R; against a striker, with a skill roll, keep blocking only until its active frames are over (`anim_frame > hit_end`) |
+| 32 | **timed block (block counter)**: wait until the striker's `hit_start` (chance skill × 0.8, else block at once), then R, so the block starts inside the 3-frame catch window of `block_counter` (`strikes.md`) |
 | 5 | hold C-down while the opponent is lying: the **pin** |
 | 15 | the opponent slumped in the corner (0x13): run at it, then grapple (mode 2) |
 | 6 | hold B: the **strong strike**; picks Up+B or plain B by which has the earlier learned hit frame (below), else 50/50 |
@@ -185,7 +185,7 @@ x and z separately).
 | 24, 34 | stick for 80 frames: taunt |
 | 26 | run toward the opponent and stop when in reach |
 | 27 | **circle**: pick a direction (straight at the opponent 40 % of the time, otherwise 2–6 eighths of a turn off it; half a step off when a wall is in the way) for 5–36 frames; then 40 % running attack when far, 25 % keep circling |
-| 28, 29 | **timed counter**: wait until the frame before the opponent's grapple attempt becomes active (its `window_start`), with chance skill × 0.8 (else act at once), then L (28, evade) or A (29, grapple first) |
+| 28, 29 | **timed counter**: wait until the frame before the opponent's grapple attempt becomes active (its `hit_start`), with chance skill × 0.8 (else act at once), then L (28, evade) or A (29, grapple first) |
 | 30 | run in a direction (toward the opponent, or 45° off near a wall) for 8–15 frames, then stop (any d-pad press while running sets the run's stop step, `run_inputs`) |
 | 33 | walk to a downed opponent (to a point beside it, `sub_800A0100`) until within 125 |
 | 38 | **getting up**: with a skill roll in reach, hold R (kneel) and then strike (B 45 %), evade (L 45 %) or rise; reads the opponent: R against a striker, A or L against a grappler |

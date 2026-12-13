@@ -15,20 +15,7 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_SFX_HOLD = 0x80047EB0,      // u16, main segment: zeroed while hud_init and the message commands run, then restored (?)
-    A_HUD_PANELS = 0x80158E98,    // u16: hud_init's argument, overridden by match type (4 / 3 / 2, +1 guest referee)
-    A_MSG_PTR = 0x80158E90,       // u32: the next command word of the message playing (0 none; hud_message_show)
-    A_MSG_SPRITE_BASE = 0x80158E94,  // u16: added to a sprite command's file id when its bit 0x08000000 is set
-    A_MSG_TIMER = 0x80154630,     // s16: frames since hud_message_refresh queued message 0x80144890, -1 idle
-    A_MSG_TIMEUP = 0x80144890,    // the message hud_message_refresh shows
-    A_MSG_NODES = 0x801589C0,     // 4 render nodes of 220 bytes, one per message quad (+20: the display record)
-    A_MSG_SPRITES = 0x80158D30,   // 4 sprite records of 52 bytes
     A_MSG_SLOTS = 0x80158E00,     // 4 quad records of 36 bytes (below; hud_layout_init sets them up from +4)
-    A_COUNTOUT_OPTION_ = 0x800A9462,  // s8: count-out setting (2: 20 counts)
-    A_MATCH_A_450 = 0x801594D0,   // s16 match_a +0x450 (hud_result_message sets it to 1)
-    A_MATCH_A_454 = 0x801594D4,   // s16 match_a +0x454
-    A_MATCH_A_458 = 0x801594D8,   // s32 match_a +0x458
-    A_MATCH_A_45C = 0x801594DC,   // s16 match_a +0x45C
 };
 
 // A message quad record (A_MSG_SLOTS + 36 * slot).
@@ -44,7 +31,7 @@ enum : u32 {
     MQ_Y = 20,         // f32
     MQ_SCALE_X = 24,   // f32: eases toward 2.0
     MQ_SCALE_Y = 28,   // f32: eases toward 1.5
-    MQ_RGB = 32,       // u8[3]: tint (hud_quad_reset stores the palette's brightest colour)
+    MQ_RGB = 32,       // u8[3]: tint (hud_msg_quad_set_texture stores the palette's brightest colour)
 };
 
 // The original's float -> unsigned conversion: values from 2^31 up are converted less 2^31 with the top bit set.
@@ -81,78 +68,79 @@ bool node_hidden(u32 node) { return (mem_u32(mem_u32(node + 20)) & 0x80) != 0; }
 //       is hidden: a shown node is hidden instead and the script waits for the next frame.
 //     With the script at its end and no quad active, the message is cleared.
 // Messages: 0x80144890 (hud_message_refresh), 0x801448BC (a hold), 0x801448E4 (near fall), ...
-void hud_draw_bars() {
+void hud_messages_play() {
     s32 active = 0;
     for (u32 i = 0; i < 4; i++) {
-        u32 q = A_MSG_SLOTS + 36 * i;
-        u8 steps = mem_u8(q + MQ_STEPS);
+        u32 quad = A_MSG_SLOTS + 36 * i;
+        u8 steps = mem_u8(quad + MQ_STEPS);
         if (!steps)
             continue;
-        f32 x = mem_f32(q + MQ_X);
-        mem_wf32(q + MQ_X, x + ((f32)mem_s16(q + MQ_X_TO) - x) / (f32)(s32)steps);
-        f32 y = mem_f32(q + MQ_Y);
-        mem_wf32(q + MQ_Y, y + ((f32)mem_s16(q + MQ_Y_TO) - y) / (f32)(s32)mem_u8(q + MQ_STEPS));
-        f32 a = mem_f32(q + MQ_ALPHA);
-        mem_wf32(q + MQ_ALPHA, a + ((f32)(s32)mem_u8(q + MQ_ALPHA_TO) - a) / (f32)(s32)mem_u8(q + MQ_STEPS));
-        f64 sx = (f64)mem_f32(q + MQ_SCALE_X);
-        mem_wf32(q + MQ_SCALE_X, (f32)(sx + (2.0 - sx) / (f64)(s32)mem_u8(q + MQ_STEPS)));
-        f64 sy = (f64)mem_f32(q + MQ_SCALE_Y);
-        mem_wf32(q + MQ_SCALE_Y, (f32)(sy + (1.5 - sy) / (f64)(s32)mem_u8(q + MQ_STEPS)));
-        if (mem_f32(q + MQ_ALPHA) == 0.0f) {
+        f32 x = mem_f32(quad + MQ_X);
+        mem_wf32(quad + MQ_X, x + ((f32)mem_s16(quad + MQ_X_TO) - x) / (f32)(s32)steps);
+        f32 y = mem_f32(quad + MQ_Y);
+        mem_wf32(quad + MQ_Y, y + ((f32)mem_s16(quad + MQ_Y_TO) - y) / (f32)(s32)mem_u8(quad + MQ_STEPS));
+        f32 alpha = mem_f32(quad + MQ_ALPHA);
+        mem_wf32(quad + MQ_ALPHA,
+                 alpha + ((f32)(s32)mem_u8(quad + MQ_ALPHA_TO) - alpha) / (f32)(s32)mem_u8(quad + MQ_STEPS));
+        f64 scale_x = (f64)mem_f32(quad + MQ_SCALE_X);
+        mem_wf32(quad + MQ_SCALE_X, (f32)(scale_x + (2.0 - scale_x) / (f64)(s32)mem_u8(quad + MQ_STEPS)));
+        f64 scale_y = (f64)mem_f32(quad + MQ_SCALE_Y);
+        mem_wf32(quad + MQ_SCALE_Y, (f32)(scale_y + (1.5 - scale_y) / (f64)(s32)mem_u8(quad + MQ_STEPS)));
+        if (mem_f32(quad + MQ_ALPHA) == 0.0f) {
             node_flag_hide(A_MSG_NODES + 220 * i);
         } else {
-            HudTextStyle st;
-            st.x = (s16)(s32)mem_f32(q + MQ_X);
-            st.y = (s16)(s32)mem_f32(q + MQ_Y);
-            st.anchor_x = 0.5f;
-            st.anchor_y = 0.5f;
-            st.scale_x = mem_f32(q + MQ_SCALE_X);
-            st.scale_y = mem_f32(q + MQ_SCALE_Y);
-            st.a = (u8)f32_to_u32(mem_f32(q + MQ_ALPHA));
-            st.r = mem_u8(q + MQ_RGB);
-            st.g = mem_u8(q + MQ_RGB + 1);
-            st.b = mem_u8(q + MQ_RGB + 2);
-            hud_text(A_MSG_NODES + 220 * i, A_MSG_SPRITES + 52 * i, &st);
+            HudTextStyle style;
+            style.x = (s16)(s32)mem_f32(quad + MQ_X);
+            style.y = (s16)(s32)mem_f32(quad + MQ_Y);
+            style.anchor_x = 0.5f;
+            style.anchor_y = 0.5f;
+            style.scale_x = mem_f32(quad + MQ_SCALE_X);
+            style.scale_y = mem_f32(quad + MQ_SCALE_Y);
+            style.a = (u8)f32_to_u32(mem_f32(quad + MQ_ALPHA));
+            style.r = mem_u8(quad + MQ_RGB);
+            style.g = mem_u8(quad + MQ_RGB + 1);
+            style.b = mem_u8(quad + MQ_RGB + 2);
+            hud_text(A_MSG_NODES + 220 * i, A_MSG_SPRITES + 52 * i, &style);
             node_flag_show(A_MSG_NODES + 220 * i);
         }
         active++;
-        mem_w8(q + MQ_STEPS, (u8)(mem_u8(q + MQ_STEPS) - 1));
+        mem_w8(quad + MQ_STEPS, (u8)(mem_u8(quad + MQ_STEPS) - 1));
     }
 
     if (!mem_u32(A_MSG_PTR))
         return;
-    u16 saved = mem_u16(A_SFX_HOLD);
-    mem_w16(A_SFX_HOLD, 0);
+    u16 saved_greyscale = mem_u16(A_TLUT_GREYSCALE);
+    mem_w16(A_TLUT_GREYSCALE, 0);
     for (;;) {
-        u32 p = mem_u32(A_MSG_PTR);
-        u32 cmd = mem_u32(p);
+        u32 script = mem_u32(A_MSG_PTR);
+        u32 cmd = mem_u32(script);
         if (!cmd || mem_u8(A_MSG_SLOTS + 36 * (cmd >> 30) + MQ_STEPS))
             break;
-        u32 s = cmd >> 30;
-        u32 q = A_MSG_SLOTS + 36 * s;
+        u32 quad_index = cmd >> 30;
+        u32 quad = A_MSG_SLOTS + 36 * quad_index;
         if (cmd & 0x070000FF) {
             // A move.
             u8 n = (u8)((cmd >> 24) & 7);
-            mem_w8(q + MQ_STEPS, n);
+            mem_w8(quad + MQ_STEPS, n);
             if (n)
-                mem_w8(q + MQ_STEPS, (u8)((n - 1) * 4 + 1));
-            mem_w8(q + MQ_ALPHA_TO, (u8)mem_u32(mem_u32(A_MSG_PTR)));
-            u32 p2 = mem_u32(A_MSG_PTR);
-            mem_w16(q + MQ_X_TO, (u16)(mem_u8(p2 + 1) << 1));
-            mem_w16(q + MQ_Y_TO, mem_u8(p2 + 2));
-            if (mem_u32(p2) & 0x10000000)
-                mem_wf32(q + MQ_SCALE_X, 4.0f);
+                mem_w8(quad + MQ_STEPS, (u8)((n - 1) * 4 + 1));
+            mem_w8(quad + MQ_ALPHA_TO, (u8)mem_u32(mem_u32(A_MSG_PTR)));
+            u32 cmd_ptr = mem_u32(A_MSG_PTR);
+            mem_w16(quad + MQ_X_TO, (u16)(mem_u8(cmd_ptr + 1) << 1));
+            mem_w16(quad + MQ_Y_TO, mem_u8(cmd_ptr + 2));
+            if (mem_u32(cmd_ptr) & 0x10000000)
+                mem_wf32(quad + MQ_SCALE_X, 4.0f);
             if (mem_u32(mem_u32(A_MSG_PTR)) & 0x20000000)
-                mem_wf32(q + MQ_SCALE_Y, 3.0f);
-            if (!mem_u8(q + MQ_STEPS)) {
-                mem_wf32(q + MQ_ALPHA, (f32)(s32)mem_u8(q + MQ_ALPHA_TO));
-                mem_wf32(q + MQ_X, (f32)mem_s16(q + MQ_X_TO));
-                mem_wf32(q + MQ_Y, (f32)mem_s16(q + MQ_Y_TO));
+                mem_wf32(quad + MQ_SCALE_Y, 3.0f);
+            if (!mem_u8(quad + MQ_STEPS)) {
+                mem_wf32(quad + MQ_ALPHA, (f32)(s32)mem_u8(quad + MQ_ALPHA_TO));
+                mem_wf32(quad + MQ_X, (f32)mem_s16(quad + MQ_X_TO));
+                mem_wf32(quad + MQ_Y, (f32)mem_s16(quad + MQ_Y_TO));
             }
-            u32 p3 = mem_u32(A_MSG_PTR);
-            u32 word = mem_u32(p3);
-            mem_w32(A_MSG_PTR, p3 + 4);
-            mem_w32(q + MQ_CMD, word);
+            u32 taken_ptr = mem_u32(A_MSG_PTR);
+            u32 word = mem_u32(taken_ptr);
+            mem_w32(A_MSG_PTR, taken_ptr + 4);
+            mem_w32(quad + MQ_CMD, word);
             continue;
         }
         if ((cmd & 0x38000000) == 0x38000000) {
@@ -163,28 +151,29 @@ void hud_draw_bars() {
                 audio_sfx_start(voice, 30);
         } else {
             // A texture change: hide the quad first, load it the frame it is hidden.
-            u32 rec = mem_u32(A_MSG_NODES + 220 * s + 20);
-            u32 flags = mem_u32(rec);
-            if (!(flags & 0x80)) {
-                mem_w32(rec, flags | 0x80);
+            u32 rec = mem_u32(A_MSG_NODES + 220 * quad_index + 20);
+            u32 disp_flags = mem_u32(rec);
+            if (!(disp_flags & 0x80)) {
+                mem_w32(rec, disp_flags | 0x80);
                 break;
             }
             u16 file = (u16)((cmd << 8) >> 16);
-            mem_w16(q + MQ_FILE, file);
-            if (mem_u32(p) & 0x08000000)
-                mem_w16(q + MQ_FILE, (u16)(file + mem_u16(A_MSG_SPRITE_BASE)));
-            hud_quad_reset(A_MSG_SPRITES + 52 * s, q);
+            mem_w16(quad + MQ_FILE, file);
+            if (mem_u32(script) & 0x08000000)
+                mem_w16(quad + MQ_FILE, (u16)(file + mem_u16(A_MSG_FILE_BASE)));
+            hud_msg_quad_set_texture(A_MSG_SPRITES + 52 * quad_index, quad);
         }
         mem_w32(A_MSG_PTR, mem_u32(A_MSG_PTR) + 4);
     }
-    mem_w16(A_SFX_HOLD, saved);
+    mem_w16(A_TLUT_GREYSCALE, saved_greyscale);
     if (mem_u32(mem_u32(A_MSG_PTR)) == 0 && active == 0)
         mem_w32(A_MSG_PTR, 0);
 }
 
-// N64 0x800DD340: one frame of the pin count's pop-up (hud_draw_panels, y 10.0f; the name is a guess from call graphs):
-// nodes = {number node, its sprite, shadow node, its sprite}. Both nodes hidden: over, returns 1. Otherwise it draws
-// both at x 240, anchors 0.5 / -0.2, scale 2.0 x 1.5, the shadow in red (g = b = 0), by `step`:
+// N64 0x800DD340: one frame of the pin count's pop-up (hud_counts_tick, y 10.0f; the name is a guess from call
+// graphs): nodes = {number node, its sprite, shadow node, its sprite}.
+// - Both nodes hidden: over, returns 1.
+// - Otherwise it draws both at x 240, anchors 0.5 / -0.2, scale 2.0 x 1.5, the shadow in red (g = b = 0), by `step`:
 //   0-5   the shadow is shown (the number hidden), x scale 7 - step, alpha 95 + 32 * step: it narrows in;
 //   6-8   the number is shown (the shadow hidden), opaque;
 //   9-17  the same, the hidden shadow's alpha 255 - 30 * (step - 9);
@@ -197,45 +186,45 @@ s32 hud_name_plate(const u32 *nodes, f32 y, s32 step) {
     if (node_hidden(node) && node_hidden(shadow))
         return 1;
     s32 done = 0;
-    HudTextStyle st = {240, (s16)(s32)y, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 255};  // -0.2f: 0xBE4CCCCD
-    s32 t = (s16)step;
-    if (t < 6) {
-        st.a = (u8)(t * 32 + 95);
-        st.scale_x = (f32)(7.0 - (f64)t);  // double 0x8014E190
-        hud_text(node, sprite, &st);
-        st.g = 0;
-        st.b = 0;
-        hud_text(shadow, shadow_sprite, &st);
+    HudTextStyle style = {240, (s16)(s32)y, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 255};  // -0.2f: 0xBE4CCCCD
+    s32 frame = (s16)step;
+    if (frame < 6) {
+        style.a = (u8)(frame * 32 + 95);
+        style.scale_x = (f32)(7.0 - (f64)frame);  // double 0x8014E190
+        hud_text(node, sprite, &style);
+        style.g = 0;
+        style.b = 0;
+        hud_text(shadow, shadow_sprite, &style);
         node_flag_hide(node);
         node_flag_show(shadow);
         return done;
     }
-    if (t < 9) {
-        hud_text(node, sprite, &st);
-        st.g = 0;
-        st.b = 0;
-        hud_text(shadow, shadow_sprite, &st);
-    } else if (t < 18) {
-        hud_text(node, sprite, &st);
-        st.g = 0;
-        st.b = 0;
-        st.a = (u8)~(30 * (t - 9));
-        hud_text(shadow, shadow_sprite, &st);
+    if (frame < 9) {
+        hud_text(node, sprite, &style);
+        style.g = 0;
+        style.b = 0;
+        hud_text(shadow, shadow_sprite, &style);
+    } else if (frame < 18) {
+        hud_text(node, sprite, &style);
+        style.g = 0;
+        style.b = 0;
+        style.a = (u8)~(30 * (frame - 9));
+        hud_text(shadow, shadow_sprite, &style);
     } else {
-        if (t < 24) {
+        if (frame < 24) {
             // alpha stays 255
-        } else if (t < 27) {
-            st.a = (u8)~(90 * (t - 24));
+        } else if (frame < 27) {
+            style.a = (u8)~(90 * (frame - 24));
         } else {
-            st.a = 0;
+            style.a = 0;
             done = 1;
         }
-        hud_text(node, sprite, &st);
-        st.g = 0;
-        st.b = 0;
-        if (t < 27)
-            st.a = 0;
-        hud_text(shadow, shadow_sprite, &st);
+        hud_text(node, sprite, &style);
+        style.g = 0;
+        style.b = 0;
+        if (frame < 27)
+            style.a = 0;
+        hud_text(shadow, shadow_sprite, &style);
         if (done) {
             node_flag_hide(node);
             node_flag_hide(shadow);
@@ -247,32 +236,33 @@ s32 hud_name_plate(const u32 *nodes, f32 y, s32 step) {
     return done;
 }
 
-// N64 0x800DD5F4: one frame of a count-out digit's pop-up (hud_draw_panels: the tens and ones digits, `count` the
-// count-out number; the name is World Tour's). nodes = {digit node, its sprite, shadow node, its sprite}. The digit
-// node hidden: returns 1. The shadow's colour warns of the end: under the 20 count (0x800A9462 == 2) red from 19,
-// yellow 16-18, else teal (0, 255, 175); under 10, red from 9, yellow 6-8. The hold `span` is 28 frames (counts
-// below 15 / 5, and the last, 20 / 10), 58 (15-17 / 5-7) or 88 (the others). Drawn at x - 160, y 16, anchors 0.5 / 0,
-// scale 1.5, by `step`:
+// N64 0x800DD5F4: one frame of a count-out digit's pop-up (hud_counts_tick: the tens and ones digits, `count` the
+// count-out number; the name is World Tour's). nodes = {digit node, its sprite, shadow node, its sprite}.
+// - The shadow's colour warns of the end: under the 20 count (0x800A9462 == 2) red from 19, yellow 16-18, else teal
+//   (0, 255, 175); under 10, red from 9, yellow 6-8.
+// - The hold `span` is 28 frames (counts below 15 / 5, and the last, 20 / 10), 58 (15-17 / 5-7) or 88 (the others).
+// - The digit node hidden: returns 1.
+// - Drawn at x - 160, y 16, anchors 0.5 / 0, scale 1.5, by `step`:
 //   0-2          the digit invisible (alpha 0), the shadow opaque white;
 //   3-29         the digit opaque white; the shadow tints from white to its colour ((255 - c) / 24 a frame) and
 //                fades (255 - 9 * (step - 3));
 //   30-span+29   the digit fades (255 - (step - 30) * (255 / span)), the shadow its colour at alpha 0;
 //   later        both at alpha 0, both hidden, returns 1.
 // Neither node's visibility changes while it runs. Returns 0 while it runs.
-s32 hud_panel_3(const u32 *nodes, f32 x, s32 step, s32 count) {
+s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
     u32 node = nodes[0], sprite = nodes[1], shadow = nodes[2], shadow_sprite = nodes[3];
-    u8 r = 0, g = 255, b = 175;
+    u8 red = 0, green = 255, blue = 175;
     f32 left = x - 160.0f;
     s32 n = (s16)count;
     s32 span;
-    if (mem_s8(A_COUNTOUT_OPTION_) == 2) {
+    if (mem_s8(A_COUNTOUT_OPTION) == countout::Twenty) {
         if (n >= 19) {
-            r = 255;
-            g = 0;
-            b = 0;
+            red = 255;
+            green = 0;
+            blue = 0;
         } else if (n >= 16) {
-            r = 255;
-            b = 0;
+            red = 255;
+            blue = 0;
         }
         if (n < 15 || n == 20)
             span = 28;
@@ -282,12 +272,12 @@ s32 hud_panel_3(const u32 *nodes, f32 x, s32 step, s32 count) {
             span = 88;
     } else {
         if (n >= 9) {
-            r = 255;
-            g = 0;
-            b = 0;
+            red = 255;
+            green = 0;
+            blue = 0;
         } else if (n >= 6) {
-            r = 255;
-            b = 0;
+            red = 255;
+            blue = 0;
         }
         if (n < 5 || n == 10)
             span = 28;
@@ -298,46 +288,46 @@ s32 hud_panel_3(const u32 *nodes, f32 x, s32 step, s32 count) {
     }
     if (node_hidden(node))
         return 1;
-    HudTextStyle st = {(s16)(s32)left, (s16)(s32)16.0f, 0.5f, 0.0f, 1.5f, 1.5f, 255, 255, 255, 255};
-    s32 t = (s16)step;
-    if (t < 3) {
-        st.a = 0;
-        hud_text(node, sprite, &st);
-        st.a = 255;
-        hud_text(shadow, shadow_sprite, &st);
+    HudTextStyle style = {(s16)(s32)left, (s16)(s32)16.0f, 0.5f, 0.0f, 1.5f, 1.5f, 255, 255, 255, 255};
+    s32 frame = (s16)step;
+    if (frame < 3) {
+        style.a = 0;
+        hud_text(node, sprite, &style);
+        style.a = 255;
+        hud_text(shadow, shadow_sprite, &style);
         return 0;
     }
-    if (t < 30) {
-        hud_text(node, sprite, &st);
-        s32 k = t - 3;
-        st.r = (u8)~((255 - r) / 24 * k);
-        st.g = (u8)~((255 - g) / 24 * k);
-        st.b = (u8)~((255 - b) / 24 * k);
-        st.a = (u8)f32_to_u32(255.0f - (f32)k * 9.0f);
-        hud_text(shadow, shadow_sprite, &st);
+    if (frame < 30) {
+        hud_text(node, sprite, &style);
+        s32 tint_step = frame - 3;
+        style.r = (u8)~((255 - red) / 24 * tint_step);
+        style.g = (u8)~((255 - green) / 24 * tint_step);
+        style.b = (u8)~((255 - blue) / 24 * tint_step);
+        style.a = (u8)f32_to_u32(255.0f - (f32)tint_step * 9.0f);
+        hud_text(shadow, shadow_sprite, &style);
         return 0;
     }
-    if (t < span + 30) {
-        u32 per = 255u / (u32)span;
-        f64 d = (f64)(s32)per;
-        if ((s32)per < 0)
-            d = d + 4294967296.0;  // double 0x8014E198: the unsigned conversion
-        f32 rate = (f32)d;
-        st.a = (u8)f32_to_u32(255.0f - (f32)(t - 30) * rate);
-        hud_text(node, sprite, &st);
-        st.r = r;
-        st.g = g;
-        st.b = b;
-        st.a = 0;
-        hud_text(shadow, shadow_sprite, &st);
+    if (frame < span + 30) {
+        u32 fade_per_frame = NM_DIVU(255u, (u32)span);
+        f64 fade_wide = (f64)(s32)fade_per_frame;
+        if ((s32)fade_per_frame < 0)
+            fade_wide = fade_wide + 4294967296.0;  // double 0x8014E198: the unsigned conversion
+        f32 fade_rate = (f32)fade_wide;
+        style.a = (u8)f32_to_u32(255.0f - (f32)(frame - 30) * fade_rate);
+        hud_text(node, sprite, &style);
+        style.r = red;
+        style.g = green;
+        style.b = blue;
+        style.a = 0;
+        hud_text(shadow, shadow_sprite, &style);
         return 0;
     }
-    st.a = 0;
-    hud_text(node, sprite, &st);
-    st.r = r;
-    st.g = g;
-    st.b = b;
-    hud_text(shadow, shadow_sprite, &st);
+    style.a = 0;
+    hud_text(node, sprite, &style);
+    style.r = red;
+    style.g = green;
+    style.b = blue;
+    hud_text(shadow, shadow_sprite, &style);
     node_flag_hide(node);
     node_flag_hide(shadow);
     return 1;
@@ -347,15 +337,15 @@ s32 hud_panel_3(const u32 *nodes, f32 x, s32 step, s32 count) {
 // as soon as the message slot 0x80158E90 no longer points at the start of message 0x80144890 (it has started
 // playing, or another message holds the slot) it stops (-1) and sets match_a +0x454 = 0, +0x45C = 1.
 void hud_message_tick() {
-    s32 t = mem_s16(A_MSG_TIMER);
-    if (t < 0)
+    s32 timer = mem_s16(A_MSG_REFRESH_TIMER);
+    if (timer < 0)
         return;
-    mem_w16(A_MSG_TIMER, (u16)(t + 1));
-    if (mem_u32(A_MSG_PTR) == A_MSG_TIMEUP)
+    mem_w16(A_MSG_REFRESH_TIMER, (u16)(timer + 1));
+    if (mem_u32(A_MSG_PTR) == A_MSG_REFRESH_SCRIPT)
         return;
-    mem_w16(A_MSG_TIMER, 0xFFFF);
-    mem_w16(A_MATCH_A_454, 0);
-    mem_w16(A_MATCH_A_45C, 1);
+    mem_w16(A_MSG_REFRESH_TIMER, 0xFFFF);
+    mem_w16(A_PLAY_LOCK, 0);
+    mem_w16(A_PANELS_ON, 1);
 }
 
 // N64 0x800DDB10: builds the match HUD, with 0x80047EB0 zeroed until the end:
@@ -389,150 +379,151 @@ void hud_message_tick() {
 //    sprite 0x80155EC0 + 52i;
 //  - hud_slots_layout, hud_layout_init, 0x80047EB0 restored, then each slot's name text.
 void hud_init(s32 panels) {
-    u16 saved = mem_u16(A_SFX_HOLD);
-    u32 type = g_match_type;
-    mem_w16(A_SFX_HOLD, 0);
-    mem_w16(A_HUD_PANELS, (u16)(u8)panels);
-    if (type & 0x6000) {
-        mem_w16(A_HUD_PANELS, 4);
+    u16 saved_greyscale = mem_u16(A_TLUT_GREYSCALE);
+    u32 type_bits = g_match_type;
+    mem_w16(A_TLUT_GREYSCALE, 0);
+    mem_w16(A_HUD_PANEL_COUNT, (u16)(u8)panels);
+    if (type_bits & (match_type::Tag | match_type::Elimination)) {
+        mem_w16(A_HUD_PANEL_COUNT, 4);
     } else {
-        if (type & 0x28000)
-            mem_w16(A_HUD_PANELS, 3);
-        else if (type & 0x11000)
-            mem_w16(A_HUD_PANELS, 2);
-        if (g_match_type & 0x80000)
-            mem_w16(A_HUD_PANELS, (u16)(mem_u16(A_HUD_PANELS) + 1));
+        if (type_bits & (match_type::TripleThreat | match_type::Handicap))
+            mem_w16(A_HUD_PANEL_COUNT, 3);
+        else if (type_bits & (match_type::Singles | match_type::Cage))
+            mem_w16(A_HUD_PANEL_COUNT, 2);
+        if (g_match_type & match_type::GuestReferee)
+            mem_w16(A_HUD_PANEL_COUNT, (u16)(mem_u16(A_HUD_PANEL_COUNT) + 1));
     }
-    if (mem_u32(A_MATCH_A_458) == 0) {
-        mem_w16(A_MATCH_A_454, 1);
-        mem_w16(A_MATCH_A_45C, 0);
+    if (mem_u32(A_AREA_RELOADING) == 0) {
+        mem_w16(A_PLAY_LOCK, 1);
+        mem_w16(A_PANELS_ON, 0);
     } else {
-        mem_w16(A_MATCH_A_454, 0);
-        mem_w16(A_MATCH_A_45C, 1);
+        mem_w16(A_PLAY_LOCK, 0);
+        mem_w16(A_PANELS_ON, 1);
     }
-    mem_w16(A_MATCH_A_450, 0);
-    mem_w16(0x80153A84, 0);
-    mem_w16(0x80154622, 0);
+    mem_w16(A_RESULT_SHOWN, 0);
+    mem_w16(A_HUD_PIN_COUNT, 0);
+    mem_w16(A_CO_COUNT, 0);
 
     for (u32 i = 0; i < 4; i++) {
         for (u32 j = 0; j < 3; j++) {
-            u32 node = 0x80157F60 + 660 * i + 220 * j;
+            u32 node = A_PANEL_NODES + 660 * i + 220 * j;
             hud_node_init(node, 32);
             node_flag_hide(node);
-            mem_w8(0x801589B0 + 3 * i + j, 0xFF);
+            mem_w8(A_PANEL_DIGIT_CACHE + 3 * i + j, 0xFF);
         }
     }
     for (u32 k = 0; k < 5; k++)
-        hud_node_init(0x801532E0 + 220 * k, 32);
+        hud_node_init(A_HUD_CLOCK_NODES + 220 * k, 32);
     for (u32 k = 0; k < 11; k++)
-        file_read_cached(0x80153730 + 8 * k, (s16)(732 + k), 731);
+        tex_pair_load(A_DIGIT_GLYPHS + 8 * k, (s16)(732 + k), 731);
     for (u32 k = 0; k < 3; k++) {
-        hud_sprite_alloc(0x80153948 + 52 * k, 2);
-        hud_text_node(0x80153948 + 52 * k, (s16)(748 + k), 747, 16);
-        hud_sprite_alloc(0x801539E8 + 52 * k, 2);
-        hud_text_node(0x801539E8 + 52 * k, (s16)(744 + k), 743, 16);
+        hud_sprite_alloc(A_HUD_PIN_SPRITES + 52 * k, 2);
+        hud_sprite_set_texture(A_HUD_PIN_SPRITES + 52 * k, (s16)(748 + k), 747, 16);
+        hud_sprite_alloc(A_HUD_PIN_SHADOW_SPRITES + 52 * k, 2);
+        hud_sprite_set_texture(A_HUD_PIN_SHADOW_SPRITES + 52 * k, (s16)(744 + k), 743, 16);
     }
-    hud_node_build(0x80153868);
-    hud_node_build(0x80153788);
-    for (u32 d = 0; d < 2; d++) {
+    hud_node_build(A_HUD_PIN_SHADOW_NODE);
+    hud_node_build(A_HUD_PIN_NODE);
+    for (u32 place = 0; place < 2; place++) {
         for (u32 k = 0; k < 10; k++) {
-            u32 a = 0x80153E00 + 520 * d + 52 * k;
-            hud_sprite_alloc(a, 2);
-            hud_text_node(a, (s16)(772 + 2 * k), (s16)(771 + 2 * k), 16);
-            u32 b = 0x80154210 + 520 * d + 52 * k;
-            hud_sprite_alloc(b, 2);
-            hud_text_node(b, (s16)(752 + 2 * k), (s16)(751 + 2 * k), 16);
+            u32 sprite = A_CO_SPRITES + 520 * place + 52 * k;
+            hud_sprite_alloc(sprite, 2);
+            hud_sprite_set_texture(sprite, (s16)(772 + 2 * k), (s16)(771 + 2 * k), 16);
+            u32 shadow_sprite = A_CO_SHADOW_SPRITES + 520 * place + 52 * k;
+            hud_sprite_alloc(shadow_sprite, 2);
+            hud_sprite_set_texture(shadow_sprite, (s16)(752 + 2 * k), (s16)(751 + 2 * k), 16);
         }
-        hud_node_build(0x80153C40 + 220 * d);
-        hud_node_build(0x80153A88 + 220 * d);
+        hud_node_build(A_CO_SHADOW_NODES + 220 * place);
+        hud_node_build(A_CO_NODES + 220 * place);
     }
-    mem_w16(0x80154622, 0xFFFF);
-    mem_w16(0x80154620, 0xFFFF);
-    mem_w16(0x8015462C, 0xFFFF);
-    mem_w16(0x8015462E, 0);
-    mem_w16(0x80154630, 0xFFFF);
-    mem_w16(0x80154632, 0xFFFF);
-    mem_w16(0x80154634, 0xFFFF);
+    mem_w16(A_CO_COUNT, 0xFFFF);
+    mem_w16(A_CO_STEP, 0xFFFF);
+    mem_w16(A_RESULT_MSG_KIND, result_msg::None);
+    mem_w16(A_RESULT_MSG_DELAY, 0);
+    mem_w16(A_MSG_REFRESH_TIMER, 0xFFFF);
+    mem_w16(A_MSG_REFRESH_VALUE, 0xFFFF);
+    mem_w16(A_MSG_REFRESH_SHOWN, 0xFFFF);
     for (u32 k = 0; k < 12; k++)
-        file_read_cached(0x80157CD0 + 8 * k, (s16)(1090 + 2 * k), (s16)(1089 + 2 * k));
-    hud_sprite_alloc(0x80157F28, 1);
-    hud_node_build(0x80157E48);
-    hud_sprite_alloc(0x80157E10, 1);
-    hud_node_build(0x80157D30);
-    mem_w8(0x80157F5C, 0xFF);
-    mem_w8(0x80157F5D, 110);
-    node_set_xy(0x80157E10, 0x80157CD0);
-    node_set_xy(0x80157F28, 0x80157D28);
+        tex_pair_load(A_ENTRANCE_TITLE_PAIRS + 8 * k, (s16)(1090 + 2 * k), (s16)(1089 + 2 * k));
+    hud_sprite_alloc(A_ENTRANCE_FIXED_SPRITE, 1);
+    hud_node_build(A_ENTRANCE_FIXED_NODE);
+    hud_sprite_alloc(A_ENTRANCE_TITLE_SPRITE, 1);
+    hud_node_build(A_ENTRANCE_TITLE_NODE);
+    mem_w8(A_ENTRANCE_TITLE, (u8)entrance_title::None);
+    mem_w8(A_TITLE_SLIDE, 110);
+    node_set_xy(A_ENTRANCE_TITLE_SPRITE, A_ENTRANCE_TITLE_PAIRS);
+    node_set_xy(A_ENTRANCE_FIXED_SPRITE, 0x80157D28);
     for (u32 k = 0; k < 32; k += 8) {
-        mem_w32(0x801549D8 + k, 0);
+        mem_w32(A_PANEL_PAIRS + k, 0);
         mem_w32(0x801549DC + k, 0);
     }
-    file_read_cached(0x801549F8, 840, 828);
-    file_read_cached(0x80154A00, 841, 828);
+    tex_pair_load(A_PANEL_TEMPLATES, 840, 828);
+    tex_pair_load(0x80154A00, 841, 828);
     for (u32 k = 0; k < 20; k++) {
-        mem_w32(0x80154A08 + 8 * k, 0);
-        file_read_cached(0x80154A08 + 8 * k, 0, mem_s16(0x80144B98 + 2 * k));
+        mem_w32(A_PALETTES + 8 * k, 0);
+        tex_pair_load(A_PALETTES + 8 * k, 0, mem_s16(0x80144B98 + 2 * k));
     }
-    file_read_cached(0x80154EF0, 843, 842);
-    file_read_cached(0x80154EF8, 847, 846);
-    file_read_cached(0x80154F00, 849, 848);
-    const u32 table = (g_match_type & 0x2000000) ? 0x80144B70 : 0x80144B68;  // B70: 910, 908, 912, 914; B68: 910, 906, 912, 914
+    tex_pair_load(A_BADGE_8C_PAIR, 843, 842);
+    tex_pair_load(A_BADGE_SPECIAL_PAIR, 847, 846);
+    tex_pair_load(A_BADGE_EMPTY_PAIR, 849, 848);
+    // B70: 910, 908, 912, 914; B68: 910, 906, 912, 914
+    const u32 table = (g_match_type & match_type::Demo) ? 0x80144B70 : 0x80144B68;
     for (u32 k = 0; k < 4; k++) {
-        u16 v = mem_u16(table + 2 * k);
-        file_read_cached(0x80155178 + 8 * k, (s16)(v + 1), (s16)v);
+        u16 palette = mem_u16(table + 2 * k);
+        tex_pair_load(A_HUD_ICON_PAIRS + 8 * k, (s16)(palette + 1), (s16)palette);
     }
-    hud_sprite_alloc(0x801556B8, 1);
+    hud_sprite_alloc(A_BLINK_SPRITE, 1);
     hud_node_build(0x801555D8);
-    node_set_xy(0x801556B8, 0x80155180);
-    HudTextStyle st = {64, 24, 0.0f, 0.0f, 2.0f, 1.0f, 255, 255, 255, 255};
-    hud_text(0x801555D8, 0x801556B8, &st);
+    node_set_xy(A_BLINK_SPRITE, 0x80155180);
+    HudTextStyle style = {64, 24, 0.0f, 0.0f, 2.0f, 1.0f, 255, 255, 255, 255};
+    hud_text(0x801555D8, A_BLINK_SPRITE, &style);
 
     for (u32 i = 0; i < 4; i++) {
-        hud_sprite_alloc(0x80154AA8 + 52 * i, 1);
-        s32 file = 840, pal = 829;
-        if (mem_s32(0x800A4038 + 4 * i) > 0) {
-            u32 t = g_match_type;
-            u32 who = mem_u32(0x800A6028 + 4 * i);
-            if (t & 0x11000) {
+        hud_sprite_alloc(A_FRAME_SPRITES + 52 * i, 1);
+        s32 file = 840, palette = 829;
+        if (mem_s32(A_SLOT_ROSTER_IN + 4 * i) > 0) {
+            u32 slot_type_bits = g_match_type;
+            u32 who = mem_u32(A_SLOT_PAD_IN + 4 * i);
+            if (slot_type_bits & (match_type::Singles | match_type::Cage)) {
                 if (i != 0) {
-                    pal = 816;
+                    palette = 816;
                     file = (s8)mem_u8(who + 0x80144BC8) + 832;
                 } else {
-                    pal = 812;
-                    file = (s8)mem_u8(mem_u32(0x800A6028) + 0x80144BC0) + 832;
+                    palette = 812;
+                    file = (s8)mem_u8(mem_u32(A_SLOT_PAD_IN) + 0x80144BC0) + 832;
                 }
-            } else if (t & 0xC000) {
+            } else if (slot_type_bits & (match_type::Elimination | match_type::TripleThreat)) {
                 file = (s8)mem_u8(who + (i < 2 ? 0x80144BC0 : 0x80144BC8)) + 832;
-                pal = mem_u16(0x80144B98 + (mem_u32(0x800A6028 + 4 * i) << 2));
+                palette = mem_u16(0x80144B98 + (mem_u32(A_SLOT_PAD_IN + 4 * i) << 2));
             } else if (i < 2) {
-                pal = 813;
+                palette = 813;
                 file = (s8)mem_u8(who + 0x80144BC0) + 832;
             } else {
-                pal = 817;
+                palette = 817;
                 file = (s8)mem_u8(who + 0x80144BC8) + 832;
             }
         }
-        u32 tex = 0x801549D8 + 8 * i;
-        file_read_cached(tex, (s16)file, (s16)pal);
-        node_set_xy(0x80154AA8 + 52 * i, tex);
-        hud_node_build(0x80154668 + 220 * i);
-        hud_sprite_alloc(0x80155A60 + 52 * i, 1);
-        hud_node_build(0x801556F0 + 220 * i);
-        hud_node_build(0x80154B80 + 220 * i);
-        hud_sprite_alloc(0x80154F08 + 52 * i, 0);
-        node_set_xy(0x80154F08 + 52 * i, 0x80154EF0);
-        hud_sprite_alloc(0x80154FD8 + 52 * i, 0);
-        node_set_xy(0x80154FD8 + 52 * i, 0x80154EF8);
-        hud_sprite_alloc(0x801550A8 + 52 * i, 0);
-        node_set_xy(0x801550A8 + 52 * i, 0x80154F00);
-        hud_node_build(0x80155198 + 220 * i);
-        if (!(g_match_type & 0x110000)) {
-            hud_sprite_alloc(0x80155508 + 52 * i, 1);
-            if (mem_s32(0x800A4038 + 4 * i) > 0)
-                node_set_xy(0x80155508 + 52 * i, 0x80155178);
+        u32 pair = A_PANEL_PAIRS + 8 * i;
+        tex_pair_load(pair, (s16)file, (s16)palette);
+        node_set_xy(A_FRAME_SPRITES + 52 * i, pair);
+        hud_node_build(A_FRAME_NODES + 220 * i);
+        hud_sprite_alloc(A_BAR_SPRITES + 52 * i, 1);
+        hud_node_build(A_BAR_NODES + 220 * i);
+        hud_node_build(A_BADGE_NODES + 220 * i);
+        hud_sprite_alloc(A_BADGE_8C_SPRITES + 52 * i, 0);
+        node_set_xy(A_BADGE_8C_SPRITES + 52 * i, A_BADGE_8C_PAIR);
+        hud_sprite_alloc(A_BADGE_SPECIAL_SPRITES + 52 * i, 0);
+        node_set_xy(A_BADGE_SPECIAL_SPRITES + 52 * i, A_BADGE_SPECIAL_PAIR);
+        hud_sprite_alloc(A_BADGE_EMPTY_SPRITES + 52 * i, 0);
+        node_set_xy(A_BADGE_EMPTY_SPRITES + 52 * i, A_BADGE_EMPTY_PAIR);
+        hud_node_build(A_MARK_NODES + 220 * i);
+        if (!(g_match_type & (match_type::Cage | match_type::Ladder))) {
+            hud_sprite_alloc(A_MARK_SPRITES + 52 * i, 1);
+            if (mem_s32(A_SLOT_ROSTER_IN + 4 * i) > 0)
+                node_set_xy(A_MARK_SPRITES + 52 * i, A_HUD_ICON_PAIRS);
         } else {
-            hud_sprite_alloc(0x80155508 + 52 * i, 1);
-            node_set_xy(0x80155508 + 52 * i, 0x80155188);
+            hud_sprite_alloc(A_MARK_SPRITES + 52 * i, 1);
+            node_set_xy(A_MARK_SPRITES + 52 * i, 0x80155188);
         }
     }
 
@@ -540,19 +531,19 @@ void hud_init(s32 panels) {
     u32 info_a[4], info_b[4], info_c[4], info_d[4];
     file_read(info_a, 918, 0x80155F90);
     file_read(info_b, 916, 0x80156860);
-    file_read(info_c, 917, 0x801578C0);
+    file_read(info_c, 917, A_NAME_BITMAP_BLANK);
     for (u32 i = 0; i < 4; i++) {
         u32 bitmap = 0x80156880 + 1040 * i;
         file_read(info_d, 917, bitmap);
         mem_w32(0x80155B30 + 8 * i, bitmap);
         mem_w32(0x80155B34 + 8 * i, 0x80156860);
-        hud_node_build(0x80155B50 + 220 * i);
-        hud_sprite_alloc(0x80155EC0 + 52 * i, 1);
-        node_set_xy(0x80155EC0 + 52 * i, 0x80155B30 + 8 * i);
+        hud_node_build(A_NAME_NODES + 220 * i);
+        hud_sprite_alloc(A_NAME_SPRITES + 52 * i, 1);
+        node_set_xy(A_NAME_SPRITES + 52 * i, 0x80155B30 + 8 * i);
     }
     hud_slots_layout();
     hud_layout_init();
-    mem_w16(A_SFX_HOLD, saved);
+    mem_w16(A_TLUT_GREYSCALE, saved_greyscale);
     for (u32 i = 0; i < 4; i++)
         name_text_build((s16)i);
 }

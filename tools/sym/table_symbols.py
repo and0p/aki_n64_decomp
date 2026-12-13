@@ -37,6 +37,21 @@ CONFIG = {
         read="_re_docs/individual_games/virtual_pro_wrestling_2/handlers_read.toml",
         ctx="WrestlerCtx",
     ),
+    # Revenge's handlers take no argument (they read g_cur_wrestler); their World Tour line-up, which named
+    # them before, is kept in the description from `earlier`.
+    "revenge": dict(
+        src="nomercy", title="Revenge", src_title="No Mercy",
+        states=("0x800E2FF0:146", "0x80144CF0:211"), modes=("0x800E3660:62", "0x80145A10:145"),
+        read=None, ctx=None, floor=0.7,  # two games apart: align_tables.py --blind recovers 15 of 19 at 0.7, 11 at 0.9
+        earlier=("_re_docs/individual_games/wcw_revenge/handlers_wt.toml", "World Tour"),
+    ),
+    # WrestleMania 2000's handlers take no argument either (they read the context globals at 0x801588F0 that
+    # wrestler_update fills); No Mercy is the next game, so the tables are one game apart, as VPW2's.
+    "wm2000": dict(
+        src="nomercy", title="WrestleMania 2000", src_title="No Mercy",
+        states=("0x8014CD00:189", "0x80144CF0:211"), modes=("0x8014D960:125", "0x80145A10:145"),
+        read=None, ctx=None, floor=0.7,  # set from align_tables.py --blind (decomp_plan.md)
+    ),
 }
 
 
@@ -78,6 +93,10 @@ def read_notes(cfg, kind):
 def build(game, kind, cfg, prior):
     """Returns (toml text, rows for the docs table)."""
     notes = read_notes(cfg, kind)
+    earlier = {}  # handler -> (game, entry) from the file of an earlier naming (cfg "earlier")
+    if cfg.get("earlier"):
+        with open(os.path.join(REPO, cfg["earlier"][0]), "rb") as f:
+            earlier = {e["addr"]: (cfg["earlier"][1], e) for e in tomllib.load(f).get(kind, [])}
     src = cfg["src"]
     dst_t, src_t = cfg["states" if kind == "state" else "modes"]
     S, D = align_tables.load(src, src_t), align_tables.load(game, dst_t)
@@ -86,7 +105,7 @@ def build(game, kind, cfg, prior):
         D[1].pop(h, None)
     for a, (nm, _, _) in prior.items():
         D[1][a] = nm
-    rows = align_tables.align(S, D)
+    rows = align_tables.align(S, D, floor=cfg.get("floor", 0.9))
     se, sn = S[0], S[1]
     de = D[0]
     names = enum_names(src, "state_enum.toml" if kind == "state" else "ai_mode_enum.toml", "states" if kind == "state" else "modes")
@@ -107,11 +126,13 @@ def build(game, kind, cfg, prior):
             if i is not None and sn.get(se[i]):
                 suffix = pre.sub("", sn[se[i]])
                 break
-        pr = prior.get(h)
+        pr = prior.get(h) or prior.get(D[5].get(h))  # or the function a one-call handler calls
         if pr and not any(why == "name" for _, _, why, _ in uses):
             suffix = pre.sub("", pr[0]) if pre.match(pr[0]) else pr[0]
         if any(why == "name" for _, _, why, _ in uses) and pr:
             status = pr[1]
+        if not suffix and earlier.get(h):  # nothing of the source lines up: the earlier name's suffix
+            suffix = pre.sub("", earlier[h][1]["name"]) if pre.match(earlier[h][1]["name"]) else ""
         note = notes.get(j0)
         if note:
             suffix, status = note["suffix"], note["status"]
@@ -136,6 +157,9 @@ def build(game, kind, cfg, prior):
         if pr and not any(why == "name" for _, _, why, _ in uses):
             desc += " The function itself was paired with %s's %s by %s, which the table order does not agree with." % (cfg["src_title"], pr[0], pr[2])
         desc += " Unchecked: not read from this game's code."
+        old = earlier.get(h)
+        if old:
+            desc += " Before (named from %s, %s, %s): %s" % (old[0], old[1]["from"], old[1].get("status", ""), old[1]["desc"])
         nsrc = []
         if note:  # read from this game's code: the note replaces the line-up
             nsrc = note.get("src", [])

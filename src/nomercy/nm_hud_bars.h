@@ -6,9 +6,9 @@
 
 namespace nm {
 
-void hud_draw_bars();                                           // 0x800DCC9C
+void hud_messages_play();                                           // 0x800DCC9C
 s32 hud_name_plate(const u32 *nodes, f32 y, s32 step);          // 0x800DD340: nonzero when the animation is over
-s32 hud_panel_3(const u32 *nodes, f32 x, s32 step, s32 count);  // 0x800DD5F4: nonzero when the animation is over
+s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count);  // 0x800DD5F4: nonzero when the animation is over
 void hud_message_tick();                                        // 0x800DDAB4
 void hud_init(s32 panels);                                      // 0x800DDB10
 

@@ -88,7 +88,7 @@ enum : u32 {
 };
 
 // Render node offsets (220 bytes): +8 next sibling, +20 its display record, +24 u8 draw mode (bit 0x80 hidden),
-// +28 its local matrix. A display record's +36 is the depth-sort bias (shadows_update: key = bias * 1024).
+// +28 its local matrix. A display record's +36 is the depth-sort bias (scene_depth_update: key = bias * 1024).
 enum : u32 { NODE_SIZE = 220, NODE_NEXT = 8, NODE_REC = 20, NODE_MODE = 24, NODE_LOCAL = 28, REC_BIAS = 36 };
 enum : u32 { PART_SIZE = 52 };
 
@@ -149,7 +149,7 @@ void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
 
     // Object A: the ring.
     scenery_object_free(A_LOAD_RING_PARTS, mem_u32(A_LOAD_RING_DL), mem_s16(T_RING_COUNT + 2 * (u32)ring_cur()));
-    u32 files = (g_match_rules & 0x200000) ? mem_u32(T_RING_FILES_ALT + r4) : mem_u32(T_RING_FILES + r4);
+    u32 files = (g_match_rules & match_rules::Backstage) ? mem_u32(T_RING_FILES_ALT + r4) : mem_u32(T_RING_FILES + r4);
     mem_w32(A_LOAD_RING_DL, scenery_object(A_LOAD_RING_PARTS, files, mem_u32(T_RING_PALS + r4), mem_s16(T_RING_COUNT + r2)));
     mtx_translate(A_RING_NODE + NODE_LOCAL, pos[0], pos[1], pos[2]);
     ram_mtx_premul(rs, A_RING_NODE + NODE_LOCAL);

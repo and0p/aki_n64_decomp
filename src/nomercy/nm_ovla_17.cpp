@@ -28,11 +28,6 @@ enum : u32 {
     A_NODE_DESC = 0x80097F14,     // u32: the current node's 18-byte descriptor (0x800F8FA4 + 18 * node)
     A_TEAMS = 0x80097F18,         // 10 x 10-byte teams: u16 codes[4], u8 kind (+8), u8 variant (+9)
     A_NODE_BITS = 0x80097F86,     // u8[]: one bit per node (bit n & 7 of byte n >> 3; set by champ_node_bit_set)
-    A_RESULTS = 0x80097FB8,       // u8[4][8]: each slot's condition record (health, five regions, bonus, weakest region)
-    A_SLOT_LEVEL = 0x8009ED10,    // s16[4]: each slot's CPU level
-    A_SLOT_NAME = 0x800A4038,     // s32[4]: each slot's name id (-1 / 0 empty)
-    A_SLOT_PADS_IN = 0x800A6028,      // s32[4]: the pad driving each slot (0 = CPU)
-    A_SLOT_BANK = 0x800A8958,     // s32[4]: each slot's name / attire bank
     A_ROSTER_BANK = 0x800A9358,   // u8[101]: each roster record's bank
     A_CATEGORY = 0x800A957C,      // u32: the match category word (match_rules.md)
     A_ROSTER_LEVEL = 0x800A98E0,  // u8[101]: each roster record's CPU level
@@ -150,8 +145,8 @@ void champ_condition_records(s32 slot, s32 word, s32 save_back, s32 rec) {
         return;
     const u32 hi = ((u32)word >> 8) & 0xF;
     const u32 ri = ((u32)word >> 12) & 0xF;
-    u32 out = A_RESULTS + 8u * (u32)i;
-    u32 name = A_SLOT_NAME + 4u * (u32)i;
+    u32 out = A_SLOT_CONDITION + 8u * (u32)i;
+    u32 name = A_SLOT_ROSTER_IN + 4u * (u32)i;
     do {
         const s32 id = mem_s32(name);
         if (id > 0) {
@@ -435,7 +430,7 @@ s32 champ_entrant_set(s32 e, s32 word, s32 pad, s32 level, s32 preset) {
             break;
         case 0x8400: {
             const u32 i = (u32)(word & 0x3);
-            const u32 c = (mem_u32(A_SLOT_NAME + 4u * i) & 0xFFF) | (mem_u32(A_SLOT_BANK + 4u * i) << 12);
+            const u32 c = (mem_u32(A_SLOT_ROSTER_IN + 4u * i) & 0xFFF) | (mem_u32(A_SLOT_BANK_IN + 4u * i) << 12);
             code = champ_pair_lookup(c, 1);
             break;
         }
@@ -450,13 +445,13 @@ s32 champ_entrant_set(s32 e, s32 word, s32 pad, s32 level, s32 preset) {
     mem_w8(A_ROSTER_BANK + (u32)e, (u8)((code >> 12) & 3));
     mem_w8(A_ROSTER_LEVEL + (u32)e, (u8)level);
     if (e < 4) {
-        mem_w32(A_SLOT_PADS_IN + 4u * (u32)e, (u32)pad);
+        mem_w32(A_SLOT_PAD_IN + 4u * (u32)e, (u32)pad);
         const u16 id = mem_u16(idp);
         const u8 bank = mem_u8(A_ROSTER_BANK + (u32)e);
         const u8 lvl = mem_u8(A_ROSTER_LEVEL + (u32)e);
-        mem_w32(A_SLOT_BANK + 4u * (u32)e, bank);
-        mem_w16(A_SLOT_LEVEL + 2u * (u32)e, lvl);
-        mem_w32(A_SLOT_NAME + 4u * (u32)e, id);
+        mem_w32(A_SLOT_BANK_IN + 4u * (u32)e, bank);
+        mem_w16(A_CPU_LEVEL + 2u * (u32)e, lvl);
+        mem_w32(A_SLOT_ROSTER_IN + 4u * (u32)e, id);
         champ_condition_records(e, preset, 0, rec);
     }
     return code;

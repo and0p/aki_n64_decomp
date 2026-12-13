@@ -1,0 +1,22 @@
+# WWF WrestleMania 2000 (USA, V1.2): the regions tools/trace/fields.py lays out. There is no trace recorder for
+# this game (the emulator build loads No Mercy only); the file exists so that the header generator
+# (py tools/trace/fields.py --game wm2000 header src/wm2000/wm_types.h) and the disassembler's field names
+# work. Format as nomercy_regions.toml.
+
+[[region]]
+name = "wrestlers"
+addr = 0x801671E0
+size = 0x1250                # 4 x 1172 (g_wrestlers)
+type = "struct Wrestler[4]"
+
+[[region]]
+name = "ai_blocks"
+addr = 0x80167028
+size = 0x1B0                 # 4 x 108 (A_AI_BLOCKS)
+type = "struct AiBlock[4]"
+
+[header]
+base = "wm_base.h"
+namespace = "wm2000"
+# WrestleMania 2000 passes no handler context record (types.h): every struct here is an N64-layout mirror.
+host_structs = []

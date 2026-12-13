@@ -29,7 +29,7 @@ enum : u32 {
     A_FACIAL_HAIR = 0x800490AC,    // u16[byte 21]: facial hair texture
     A_LOWER_MESHES = 0x8004CF64,   // u32[lower kind] -> u32[build]: lower-outfit meshes
     A_LOWER_KIND = 0x8004CF98,     // u8[byte 3]: lower-outfit kind
-    A_LOWER_LAYERS = 0x8004D018,   // u32[byte 3]: lower-outfit layer list (+35 u8: appearance_colours kind)
+    A_LOWER_LAYERS = 0x8004D018,   // u32[byte 3]: lower-outfit layer list (+35 u8: appearance_item_parts kind)
     A_UPARM_LAYERS = 0x8004D234,   // u32[byte 33 / 36]: upper-arm item layer list
     A_FACE_TEX = 0x8004D254,       // u16[byte 15]: face palette file (texture = + 1)
     A_FACE_ROW = 0x8004D354,       // u8[byte 15]: face row base for the face detail shift (+620)
@@ -41,7 +41,7 @@ enum : u32 {
     A_DETAIL_ROW = 0x8004D568,     // u8[byte 24]: face detail row, subtracted from A_FACE_ROW
     A_UPPER_MESHES = 0x8004EB60,   // u32[upper kind] -> u32[build]: upper-outfit meshes
     A_UPPER_KIND = 0x8004EB98,     // u8[byte 6]: upper-outfit kind
-    A_UPPER_LAYERS = 0x8004EC18,   // u32[byte 6]: upper-outfit layer list (+23 u8: appearance_colours kind)
+    A_UPPER_LAYERS = 0x8004EC18,   // u32[byte 6]: upper-outfit layer list (+23 u8: appearance_item_parts kind)
     A_KNEE_LAYERS = 0x8004EE4C,    // u32[byte 42 / 45]: knee pad layer list
     A_B27_LAYERS = 0x8004EF84,     // u32[byte 27]: byte 27's layer list
     A_B27_ROW = 0x8004F004,        // s8[byte 27]: row, subtracted from A_FACE_ROW27 when >= 0
@@ -213,7 +213,7 @@ void appearance_build(const u8 *appearance, u32 rec) {
     appearance_meshes(rec, mem_u32(mem_u32(A_LOWER_MESHES + 4 * lower_kind) + 4 * b16), A_SLOTS_LOWER);
     appearance_layers(app + 3, rec + 224, mem_u32(A_LOWER_LAYERS + 4 * lo), A_SLOTS_LOWER_L);
     const u8 build_b = (u8)build;
-    appearance_colours(rec, app + 4, build_b, mem_u8(mem_u32(A_LOWER_LAYERS + 4 * lo) + 35));
+    appearance_item_parts(rec, app + 4, build_b, mem_u8(mem_u32(A_LOWER_LAYERS + 4 * lo) + 35));
 
     // 0x80018EC8: upper outfit (byte 6, or the defaults above). The kind is read even for item 0.
     const s32 up = (s16)upper;
@@ -221,7 +221,7 @@ void appearance_build(const u8 *appearance, u32 rec) {
     if (up != 0) {
         appearance_meshes(rec, mem_u32(mem_u32(A_UPPER_MESHES + 4 * upper_kind) + 4 * b16), A_SLOTS_UPPER);
         appearance_layers(app + 6, rec + 292, mem_u32(A_UPPER_LAYERS + 4 * up), A_SLOTS_UPPER_L);
-        appearance_colours(rec, app + 7, build_b, mem_u8(mem_u32(A_UPPER_LAYERS + 4 * up) + 23));
+        appearance_item_parts(rec, app + 7, build_b, mem_u8(mem_u32(A_UPPER_LAYERS + 4 * up) + 23));
     }
 
     // 0x80018F4C: arm wear (byte 30, 1-7); item 7 sets flag 0x08.
@@ -239,7 +239,7 @@ void appearance_build(const u8 *appearance, u32 rec) {
         appearance_meshes(rec, mem_u32(mem_u32(A_HEAD_MESHES + 4 * mem_s16(A_HEAD_KIND + 2 * hw)) + 4 * bs),
                           A_SLOTS_HEAD);
         appearance_layers(app + 9, rec + 336, mem_u32(A_HEAD_LAYERS + 4 * hw), A_SLOTS_HEAD);
-        appearance_colours(rec, app + 10, build_b, mem_u8(mem_u32(A_HEAD_LAYERS + 4 * hw) + 35));
+        appearance_item_parts(rec, app + 10, build_b, mem_u8(mem_u32(A_HEAD_LAYERS + 4 * hw) + 35));
         const s16 alt_ix = mem_s16(mem_u32(A_HEAD_LAYERS + 4 * hw) + 34);
         if (alt_ix >= 72) appearance_alt_head(rec, app, (s16)bs, (s16)(alt_ix - 65));
         if (hw == 28 || hw == 30 || hw == 31) {

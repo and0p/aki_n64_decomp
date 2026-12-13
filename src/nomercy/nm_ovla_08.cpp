@@ -138,7 +138,7 @@ void menu_cam_track_angles(u32 out, u32 target, u32 from, s32 unused) {
 //   A_MCAM_SMOOTH = rot + (tracked - rot) * k / 256, the look point = a + (b - a) * k / 256, and the rotation
 //   A_MCAM_ROT is replaced by the tracked angles (all single precision, in that order).
 // - Off: A_MCAM_SMOOTH = A_MCAM_ROT, the look point = m * (0, 0, 500).
-// Then the view: with the field of view A_MCAM_FOV at 33 (the default) draw_call with roll A_MCAM_ROT[2] in
+// Then the view: with the field of view A_MCAM_FOV at 33 (the default) camera_view_build_no_horizon with roll A_MCAM_ROT[2] in
 // radians (the main segment's own projection); any other value camera_view_build_persp(fov, aspect 4:3, near 100,
 // far 4000, scale 1), upright.
 void menu_cam_update(u32 cam) {
@@ -196,7 +196,7 @@ void menu_cam_update(u32 cam) {
     s32 fov = mem_s32(A_MCAM_FOV);
     if (fov == 33) {
         f32 roll = (f32)((f64)mem_f32(A_MCAM_ROT + 8) * k_deg_to_rad());
-        draw_call(cam, roll, mem_f32(A_MCAM_EYE), mem_f32(A_MCAM_EYE + 4), mem_f32(A_MCAM_EYE + 8),
+        camera_view_build_no_horizon(cam, roll, mem_f32(A_MCAM_EYE), mem_f32(A_MCAM_EYE + 4), mem_f32(A_MCAM_EYE + 8),
                   mem_f32(A_MCAM_LOOK), mem_f32(A_MCAM_LOOK + 4), mem_f32(A_MCAM_LOOK + 8));
     } else {
         camera_view_build_persp(cam, (f32)fov, f32_bits(0x3FAAAAAB) /* 4 / 3 */, 100.0f, 4000.0f, 1.0f,

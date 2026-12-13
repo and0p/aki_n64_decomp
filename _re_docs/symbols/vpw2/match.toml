@@ -16,16 +16,17 @@ status = "guess"
 
 [[data]]
 addr = 0x8015DCB0
-name = "g_rng_match_seed"
+name = "g_rng_match_state"
 type = "u32"
-desc = "rng_match's state. The increment is the word after it (0x8015DCB4)."
+desc = "rng_match's LCG state (state * 0x5D588B65 + g_rng_match_inc), seeded from rng_main at match load."
 status = "likely"
+notes = "Renamed from g_rng_match_seed (2026-12-10)."
 
 [[data]]
 addr = 0x8016C450
 name = "g_wrestlers"
 type = "struct Wrestler[4]"
-desc = "The four wrestler records, 788 bytes each (the code multiplies the slot by 788). As No Mercy's g_wrestlers (0x80159990): 17 of 17 address votes from paired functions (tools/sym/map_fields.py, 2026-11-27)."
+desc = "The four wrestler records, 788 bytes each; already the host array g_wrestlers, and the AI pointer globals hold N64 addresses into it ((ptr - 0x8016C450) / 788)."
 status = "likely"
 
 [[data]]
@@ -53,48 +54,64 @@ status = "likely"
 addr = 0x80175120
 name = "g_countout_left"
 type = "s32"
-desc = "As No Mercy's g_countout_left (0x8016B594): 4 of 4 address votes (map_fields.py, 2026-11-27). AI mode 26 holds R on the floor while it is under 3."
+desc = "Counts left before a count-out: set from the count-out option (0x80153780[0x800A4050]) by the count-out reset, one off per referee count; read by the AI (floor return margins), the count-out end check and the down-time formula."
 status = "guess"
 
 [[data]]
 addr = 0x80175AAC
-name = "g_match_minutes"
+name = "g_match_clock"
 type = "s32"
-desc = "As No Mercy's g_match_minutes (0x8016B930): 8 of 9 address votes (map_fields.py, 2026-11-27)."
+desc = "The match clock as minutes, seconds, frames (30 a second): ticked by match_clock_tick (0x80128CD4), held at 1000 minutes with no limit, advanced by match_simulate_advance_clock, read for the time limit, fall records (0x800A314A / 0x8009C1A2) and the CPU's time-based chances."
 status = "likely"
+notes = "Renamed from g_match_minutes (2026-12-10)."
 
 [[func]]
 addr = 0x80140944
 name = "rng_match"
-proto = "s32 rng_match(void)"
-desc = "The match random number, 0-999: seed = seed * 0x5D588B65 + increment, repeated until (seed & 0xFFFFF) / 1000 is below 1000. Same LCG as rng_match in the other four games; the only one in the ROM."
+proto = "s32 rng_match()"
+desc = "The match random number 0-999 from the LCG seed * 0x5D588B65 + increment, redrawn until in range."
 status = "likely"
-name_basis = ["earlier_game"]
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_rng.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800F3A00
 name = "wrestler_update"
-desc = "Holds the state dispatch (0x800F3E64): calls g_state_handlers[state]. Named for its role (No Mercy's wrestler_update is also called only by wrestler_tick and is close in size: 0x510 bytes against 0x488); its body is not read yet."
-status = "guess"
-name_basis = ["earlier_game"]
+desc = "One slot's update: fills the state context with the slot, opponent, partner and this frame's input, counts the state timer, clears per-frame flags, then runs the state handler (g_state_handlers[state]) and re-runs it while flags88 0x01."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_update(s32 slot)"
+port = "src/vpw2/vp_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800FC1D4
 name = "ai_update"
-desc = "Holds the only reference to g_ai_modes (0x800FCAFC), as No Mercy's ai_update does. Named for its role only; its body is not read yet."
-status = "guess"
-name_basis = ["earlier_game"]
+desc = "The CPU's frame: sets the AI globals, perceives and classifies both wrestlers, applies the situation overrides and watchdogs, then runs the current AI mode from g_ai_modes."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+proto = "void ai_update(s32 slot)"
+port = "src/vpw2/vp_ai.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800F8EE0
 name = "wrestler_set_state"
-desc = "Sets a wrestler's state (+0x20) and clears its step (+0x22), +0x24, +0x58 and +0x2BA, with a few flag bits at +0x5C to +0x62. Read 2026-11-25: state_00_pre_bell calls it with 1 where No Mercy's calls wrestler_set_state. Shorter than No Mercy's (0x54 bytes against 0xF4), with 14 callers."
+desc = "The state change: new state, step, state_counter, state_flags and +0x24 cleared, with flag-bit updates. Unlike No Mercy it saves no previous state and clears fewer fields."
 status = "likely"
 name_basis = ["code", "earlier_game"]
+proto = "void wrestler_set_state(Wrestler *w, s32 state)"
+port = "src/vpw2/vp_wrestler.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80140BB4
 name = "wrestler_anim_invalidate"
-desc = "Sets the wrestler's +0x1E to -1. Read 2026-11-25: the same three instructions as No Mercy's wrestler_anim_invalidate, called at the same place in state_00_pre_bell."
+desc = "Sets the wrestler's anim_id to -1 so the next wrestler_set_anim restarts even the same animation."
 status = "likely"
 name_basis = ["code", "earlier_game"]
+proto = "void wrestler_anim_invalidate(Wrestler *w)"
+port = "src/vpw2/vp_anim.cpp"
+ported = "full"
+

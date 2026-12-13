@@ -98,7 +98,7 @@ setting it up on the top turnbuckle, or one with frame_flags 0x08 (set while hel
 
 ## Strikes from the apron (0x1F-0x21, read 2026-11-02)
 
-A strike started on the apron goes through `strike_across_ropes`: **0x1F** into the ring (the d-pad
+A strike started on the apron goes through `apron_strike_start`: **0x1F** into the ring (the d-pad
 toward the ring for the ring zone, table 0x8014D220, or an opponent in the ring), **0x20** down at the
 floor or a raised place (table 0x8014D218, or the opponent's location & 0x3C4), **0x21** along the apron
 at an opponent on the apron. One handler serves all three.
@@ -177,7 +177,7 @@ From the turnbuckle perch (0x0A), the apron (0x73-0x77) or the ladder (0xB6):
   dive) and 56 (step away from the corner).
 - On a hit the damage is the move's × **1.25** (constant 0x80151CB0); a target lying down goes to 0x63;
   some dives land straight into a **pin pair 0x44 / 0x45** (a diving cover); finishers call
-  `finisher_effects` (breaking a table under the target).
+  `move_table_break` (breaking a table under the target).
 - On a miss the diver takes generic move 26 itself (also × 1.25), and goes down (0x31) or settles.
 - Objects can be knocked by the dive (`object_set_motion`).
 

@@ -1,0 +1,1328 @@
+# Revenge state and AI-mode handlers as named from World Tour (2026-10-31 to 2026-11-01), moved here
+# from _re_docs/symbols/revenge/ on 2026-12-10 when states.toml / ai.toml began to be written by
+# tools/sym/table_symbols.py --game revenge (lined up with No Mercy). That script reads this file and
+# keeps each entry's World Tour line-up in the handler's description. `from` is the file it was in.
+# Not loaded by the symbol index.
+
+[[state]]
+addr = 0x8009DC18
+name = "state_00"
+desc = "Handler for Revenge state 0x00, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009DD60
+name = "state_01_stand"
+desc = "Matches World Tour state_01_stand (0x800A7EE4), call-graph score 1.28."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x8009E55C
+name = "state_02"
+desc = "Handler for Revenge state 0x02; matches World Tour state 0x02 (state_02) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x8009E624
+name = "state_03_run"
+desc = "Matches World Tour state_03_run (0x800A888C), call-graph score 0.91."
+status = "guess"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x8009EDBC
+name = "state_04"
+desc = "Handler for Revenge state 0x04; matches World Tour state 0x04 (state_04) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x8009F468
+name = "state_05"
+desc = "Handler for Revenge state 0x05; World Tour state 0x05 (state_05) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F654
+name = "state_06"
+desc = "Handler for Revenge state 0x06; World Tour state 0x06 (state_06) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F73C
+name = "state_07_running_attack"
+desc = "Matches World Tour state_07_running_attack (0x800A9858), call-graph score 1.08."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x8009F758
+name = "state_08_run_weapon_attack"
+desc = "Revenge state, new: Running + B while holding a weapon (run_inputs; hi 0x10000)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F774
+name = "state_09"
+desc = "Handler for Revenge state 0x09; World Tour state 0x08 (state_08) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F80C
+name = "state_0A_turnbuckle"
+desc = "Handler for Revenge state 0x0A; matches World Tour state 0x09 (state_09_turnbuckle) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x8009F828
+name = "state_0B_whip_attacker"
+desc = "Handler for Revenge state 0x0B; matches World Tour state 0x0A (state_0A_whip_attacker) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x8009F844
+name = "state_0C_whip_runner"
+desc = "Handler for Revenge state 0x0C; matches World Tour state 0x0B (state_0B_whip_runner) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x8009F860
+name = "state_0D_whip_ctx_attacker"
+desc = "Handler for Revenge state 0x0D; World Tour state 0x0C (state_0C_whip_ctx_attacker) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F87C
+name = "state_0E_whip_ctx_runner"
+desc = "Handler for Revenge state 0x0E; World Tour state 0x0D (state_0D_whip_ctx_runner) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F898
+name = "state_0F_whip_ctx_attacker"
+desc = "Handler for Revenge state 0x0F; World Tour state 0x0E (state_0E_whip_ctx_attacker) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F8B4
+name = "state_10_whip_ctx_runner"
+desc = "Handler for Revenge state 0x10; World Tour state 0x0F (state_0F_whip_ctx_runner) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009F8D0
+name = "state_11_crash"
+desc = "Handler for Revenge state 0x11; World Tour state 0x10 (state_10_crash) by the state-table alignment (README). Also used for states 0x12."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009FC0C
+name = "state_13"
+desc = "Handler for Revenge state 0x13, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x8009FCBC
+name = "state_14_corner_slump"
+desc = "Handler for Revenge state 0x14; matches World Tour state 0x13 (state_13_corner_slump) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A0044
+name = "state_15"
+desc = "Handler for Revenge state 0x15; World Tour state 0x14 (state_14) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A0194
+name = "state_16"
+desc = "Handler for Revenge state 0x16; World Tour state 0x15 (state_15) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A01B0
+name = "state_17_taunt"
+desc = "Handler for Revenge state 0x17; World Tour state 0x16 (state_16_taunt) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A0FFC
+name = "state_18_special_pose"
+desc = "Handler for Revenge state 0x18; World Tour state 0x17 (state_17_special_pose) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A110C
+name = "state_19_trip_runner"
+desc = "Handler for Revenge state 0x19; World Tour state 0x18 (state_18_trip_runner) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A13DC
+name = "state_1A_tripped"
+desc = "Revenge state, new: Opponent of a successful trip (state_19_trip_runner)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A1550
+name = "state_1B"
+desc = "Handler for Revenge state 0x1B; World Tour state 0x1A (state_1A) by the state-table alignment (README). Also used for states 0x1C, 0x1D. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A156C
+name = "state_1D_strike"
+desc = "Matches World Tour state_1D_strike (0x800AB170), call-graph score 1.10."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A1588
+name = "state_1F_strong_strike"
+desc = "Handler for Revenge state 0x1F; World Tour state 0x1E (state_1E_strong_strike) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A15A4
+name = "state_20_strike_runner"
+desc = "Handler for Revenge state 0x20; World Tour state 0x1F (state_1F_strike_runner) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A15C0
+name = "state_21_getup_attack"
+desc = "Handler for Revenge state 0x21; World Tour state 0x20 (state_20_getup_attack) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A15DC
+name = "state_22"
+desc = "Handler for Revenge state 0x22; matches World Tour state 0x21 (state_21) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A15F8
+name = "state_25_break_up"
+desc = "Revenge state, new: C-up on a wrestler who is pinning, holding or carrying someone (hi 0x2000): breaks it up (move slots 185/186)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A1614
+name = "state_27"
+desc = "Handler for Revenge state 0x27, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A1630
+name = "state_28"
+desc = "Handler for Revenge state 0x28; matches World Tour state 0x24 (state_24) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A164C
+name = "state_25_tko_check"
+desc = "Matches World Tour state_25_tko_check (0x800AB260), call-graph score 0.97."
+status = "guess"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A1B94
+name = "state_2A"
+desc = "Handler for Revenge state 0x2A; World Tour state 0x26 (state_26) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A1D34
+name = "state_2B_recover"
+desc = "Handler for Revenge state 0x2B; matches World Tour state 0x27 (state_27_recover) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A2050
+name = "state_28_down"
+desc = "Matches World Tour state_28_down (0x800ABEB4), call-graph score 0.96."
+status = "guess"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A26AC
+name = "state_2D_dazed"
+desc = "Handler for Revenge state 0x2D; matches World Tour state 0x29 (state_29_dazed) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A297C
+name = "state_2E_recover_bent"
+desc = "Handler for Revenge state 0x2E; World Tour state 0x2A (state_2A_recover_bent) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2A70
+name = "state_2F_flip_over"
+desc = "Handler for Revenge state 0x2F; World Tour state 0x2B (state_2B_flip_over) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2CC4
+name = "state_31_flipped"
+desc = "Revenge state, new: Being flipped over by 0x30 (C-Left on a downed opponent; sub_800E0590 pair 0x30/0x31)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2CE0
+name = "state_32_pickup_attacker"
+desc = "Handler for Revenge state 0x32; matches World Tour state 0x2D (state_2D_pickup_attacker) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A2CFC
+name = "state_33_pickup_defender"
+desc = "Handler for Revenge state 0x33; World Tour state 0x2E (state_2E_pickup_defender) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2D18
+name = "state_34_r_counter"
+desc = "Revenge state, new: R counter of an attack (input_strike, opponent byte +0x37 bit 0); 0x35 is countered."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2D34
+name = "state_35_r_countered"
+desc = "Revenge state, new: Receiver of the R counter 0x34."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2D50
+name = "state_36_cover_attacker"
+desc = "Handler for Revenge state 0x36; matches World Tour state 0x2F (state_2F_cover_attacker) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A2D6C
+name = "state_37_ground_grappled"
+desc = "Revenge state, new: Receiver of the ground grapple 0x36 (ground_grapple_try)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2D88
+name = "state_38_pin_attacker"
+desc = "Handler for Revenge state 0x38; World Tour state 0x31 (state_31_pin_attacker) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2DA4
+name = "state_39_pin_defender"
+desc = "Handler for Revenge state 0x39; World Tour state 0x32 (state_32_pin_defender) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2DC0
+name = "state_3A"
+desc = "Handler for Revenge state 0x3A; matches World Tour state 0x33 (state_33) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A2DDC
+name = "state_34_ground_grapple_def"
+desc = "Matches World Tour state_34_ground_grapple_def (0x800ACEA4), call-graph score 1.00."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A2DF8
+name = "state_35_hold_attacker"
+desc = "Matches World Tour state_35_hold_attacker (0x800ACECC), call-graph score 0.98."
+status = "guess"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A2E14
+name = "state_36_hold_defender"
+desc = "Matches World Tour state_36_hold_defender (0x800ACEF4), call-graph score 1.04."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A2E30
+name = "state_3E_move_pin"
+desc = "Handler for Revenge state 0x3E; World Tour state 0x37 (state_37_move_pin) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2E4C
+name = "state_3F_move_pinned"
+desc = "Handler for Revenge state 0x3F; World Tour state 0x38 (state_38_move_pinned) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A2E68
+name = "state_39_block"
+desc = "Matches World Tour state_39_block (0x800ACF6C), call-graph score 1.20."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A30FC
+name = "state_3A_block_hit"
+desc = "Matches World Tour state_3A_block_hit (0x800AD2EC), call-graph score 1.17."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A3364
+name = "state_42_stance"
+desc = "Handler for Revenge state 0x42; World Tour state 0x3B (state_3B_stance) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A3380
+name = "state_3C_get_up"
+desc = "Matches World Tour state_3C_get_up (0x800AD6FC), call-graph score 1.07."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A339C
+name = "state_44_grapple_attempt"
+desc = "Handler for Revenge state 0x44; matches World Tour state 0x3D (state_3D_grapple_attempt) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A33B8
+name = "state_45_grapple"
+desc = "Handler for Revenge state 0x45; World Tour state 0x3E (state_3E_grapple) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A33D4
+name = "state_46_grappled"
+desc = "Handler for Revenge state 0x46; World Tour state 0x3F (state_3F_grappled) by the state-table alignment (README); confirmed by call-graph matching of its body. Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A33F0
+name = "state_47"
+desc = "Handler for Revenge state 0x47; matches World Tour state 0x40 (state_40) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A340C
+name = "state_48"
+desc = "Handler for Revenge state 0x48; matches World Tour state 0x41 (state_41) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A3428
+name = "state_49_attack_move"
+desc = "Handler for Revenge state 0x49; World Tour state 0x42 (state_42_attack_move) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A3610
+name = "state_4A_receive_move"
+desc = "Handler for Revenge state 0x4A; World Tour state 0x43 (state_43_receive_move) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A37A8
+name = "state_4B_strike_combo"
+desc = "Handler for Revenge state 0x4B; World Tour state 0x44 (state_44_strike_combo) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A37C4
+name = "state_4C_strike_combo_received"
+desc = "Handler for Revenge state 0x4C; World Tour state 0x45 (state_45_strike_combo_received) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A37E0
+name = "state_46_move_walk_attacker"
+desc = "Matches World Tour state_46_move_walk_attacker (0x800ADC88), call-graph score 1.10."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A37FC
+name = "state_4E_move_walk_defender"
+desc = "Handler for Revenge state 0x4E; World Tour state 0x47 (state_47_move_walk_defender) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A3818
+name = "state_48_catch_runner"
+desc = "Matches World Tour state_48_catch_runner (0x800ADCD8), call-graph score 1.15."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A3970
+name = "state_49_caught_runner"
+desc = "Matches World Tour state_49_caught_runner (0x800ADEA8), call-graph score 1.92."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A3A74
+name = "state_51_combo_move"
+desc = "Handler for Revenge state 0x51; World Tour state 0x4A (state_4A_combo_move) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A3BFC
+name = "state_52_combo_received"
+desc = "Handler for Revenge state 0x52; World Tour state 0x4B (state_4B_combo_received) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A3D74
+name = "state_53_chain_move"
+desc = "Handler for Revenge state 0x53; World Tour state 0x4C (state_4C_chain_move) by the state-table alignment (README). Seen in a CPU vs CPU emulator run (2026-11-01)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A3E54
+name = "state_54_chain_received"
+desc = "Chain-move receiver state handler (World Tour 0x4D): follows the attacker and runs the move aftermath."
+status = "likely"
+from = "bulk.toml"
+
+[[state]]
+addr = 0x800A3ED4
+name = "state_24_ground_attack"
+desc = "Handler for Revenge state 0x24; World Tour state 0x23 (state_23_ground_attack) by the state-table alignment (README); confirmed by call-graph matching of its body. Also used for states 0x55, 0x56."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A3EF0
+name = "state_50_dive_knockdown"
+desc = "Matches World Tour state_50_dive_knockdown (0x800AE640), call-graph score 0.98."
+status = "guess"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A4028
+name = "state_58_strike_counter"
+desc = "Handler for Revenge state 0x58; World Tour state 0x51 (state_51_strike_counter) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4274
+name = "state_59"
+desc = "Handler for Revenge state 0x59, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A442C
+name = "state_5A"
+desc = "Handler for Revenge state 0x5A, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4660
+name = "state_5B_strike_countered"
+desc = "Handler for Revenge state 0x5B; World Tour state 0x52 (state_52_strike_countered) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A47C4
+name = "state_5C"
+desc = "Handler for Revenge state 0x5C, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4864
+name = "state_5D"
+desc = "Handler for Revenge state 0x5D, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4AD8
+name = "state_5E"
+desc = "Handler for Revenge state 0x5E, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4E68
+name = "state_60_ropes_a"
+desc = "Handler for Revenge state 0x60; World Tour state 0x54 (state_54_ropes_a) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4E84
+name = "state_61_ropes_b"
+desc = "Handler for Revenge state 0x61; matches World Tour state 0x55 (state_55_ropes_b) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A4EA0
+name = "state_62_apron_recover"
+desc = "Handler for Revenge state 0x62; matches World Tour state 0x56 (state_56_apron_recover) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A4EBC
+name = "state_63_dive_outside"
+desc = "Handler for Revenge state 0x63; World Tour state 0x57 (state_57_dive_outside) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4ED8
+name = "state_64"
+desc = "Handler for Revenge state 0x64; World Tour state 0x58 (state_58) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4EF4
+name = "state_65"
+desc = "Handler for Revenge state 0x65, new in Revenge (no World Tour state in the alignment). Also used for states 0x66."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4F10
+name = "state_67"
+desc = "Handler for Revenge state 0x67; World Tour state 0x59 (state_59) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4F2C
+name = "state_68_apron_run_attack"
+desc = "Revenge state, new: Running on the apron + A with header trait 0x200000 (run_inputs)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4F48
+name = "state_69"
+desc = "Handler for Revenge state 0x69, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4F64
+name = "state_6A_rv"
+desc = "Handler for Revenge state 0x6A, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A4F80
+name = "state_5D_dive"
+desc = "Matches World Tour state_5D_dive (0x800AEE20), call-graph score 1.09."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A4F9C
+name = "state_62_return_to_ring"
+desc = "Matches World Tour state_62_return_to_ring (0x800AEE48), call-graph score 1.02."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A4FB8
+name = "state_63_roll_out"
+desc = "Matches World Tour state_63_roll_out (0x800AEE70), call-graph score 1.03."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A525C
+name = "state_72_hold_for_partner"
+desc = "Handler for Revenge state 0x72; matches World Tour state 0x64 (state_64_hold_for_partner) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A5278
+name = "state_73_held_for_partner"
+desc = "Handler for Revenge state 0x73; matches World Tour state 0x65 (state_65_held_for_partner) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A5294
+name = "state_74_carry_attacker"
+desc = "Handler for Revenge state 0x74; matches World Tour state 0x66 (state_66_carry_attacker) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A52B0
+name = "state_75_carry_carried"
+desc = "Handler for Revenge state 0x75; matches World Tour state 0x67 (state_67_carry_carried) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A52CC
+name = "state_76"
+desc = "Handler for Revenge state 0x76; World Tour state 0x68 (state_68) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A553C
+name = "state_77"
+desc = "Handler for Revenge state 0x77; World Tour state 0x69 (state_69) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A572C
+name = "state_6A"
+desc = "Matches World Tour state_6A (0x800AF95C), call-graph score 1.10."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A58BC
+name = "state_79_apron_strike_caught"
+desc = "Handler for Revenge state 0x79; World Tour state 0x6B (state_6B_apron_strike_caught) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A5A40
+name = "state_7A"
+desc = "Handler for Revenge state 0x7A; matches World Tour state 0x6C (state_6C) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A5D64
+name = "state_7C_turnbuckle_pull"
+desc = "Handler for Revenge state 0x7C; World Tour state 0x6D (state_6D_turnbuckle_pull) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A5E8C
+name = "state_7D_crowd_weapon"
+desc = "Handler for Revenge state 0x7D; matches World Tour state 0x6F (state_6F_crowd_weapon) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A5EA8
+name = "state_70_to_apron"
+desc = "Matches World Tour state_70_to_apron (0x800B0238), call-graph score 1.10."
+status = "likely"
+from = "from_wcw.toml"
+
+[[state]]
+addr = 0x800A5EC4
+name = "state_7F_tag_in"
+desc = "Handler for Revenge state 0x7F; World Tour state 0x71 (state_71_tag_in) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A5EE0
+name = "state_80_tag_out"
+desc = "Handler for Revenge state 0x80; World Tour state 0x72 (state_72_tag_out) by the state-table alignment (README); confirmed by call-graph matching of its body."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A5EFC
+name = "state_81"
+desc = "Handler for Revenge state 0x81; matches World Tour state 0x73 (state_73) by shared animations and constants and its place in the table."
+status = "likely"
+from = "states.toml"
+
+[[state]]
+addr = 0x800A5F18
+name = "state_82"
+desc = "Handler for Revenge state 0x82, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A5F34
+name = "state_83_turn_dazed"
+desc = "Revenge state 0x83, new: L next to a dazed opponent (state 0x2D) in the ring starts the pair 0x83 / 0x84 (input_l, pair_set_state). Plays 3934/3935 (World Tour 3091, the turn-around), turning the opponent half a turn over 6 frames, then ends in 0x2B. World Tour did this with C-up inside the dazed state."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A6108
+name = "state_84_turned_dazed"
+desc = "Revenge state 0x84, new: the dazed wrestler being turned around by 0x83 (3930 = World Tour 3087, the dazed idle)."
+status = "likely"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A6244
+name = "state_85"
+desc = "Handler for Revenge state 0x85, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A6260
+name = "state_86_intro_pose"
+desc = "Handler for Revenge state 0x86; World Tour state 0x74 (state_74_intro_pose) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A627C
+name = "state_87_eliminated_leave"
+desc = "Handler for Revenge state 0x87; World Tour state 0x75 (state_75_eliminated_leave) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A63D8
+name = "state_88_eliminated_collapse"
+desc = "Handler for Revenge state 0x88; World Tour state 0x76 (state_76_eliminated_collapse) by the state-table alignment (README)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A64CC
+name = "state_89"
+desc = "Handler for Revenge state 0x89, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A65E8
+name = "state_8A"
+desc = "Handler for Revenge state 0x8A, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A67B0
+name = "state_8B_apron_grapple"
+desc = "Revenge state, new: Grapple between the apron and the ring, attacker (sub_800CD3F8); 0x8C defender."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A67CC
+name = "state_8C_apron_grappled"
+desc = "Revenge state, new: Grapple between the apron and the ring, defender."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A67E8
+name = "state_8D_fetch_weapon"
+desc = "Revenge state, new: Run off to grab a weapon: run + Z + up at a set spot; a press wins chance_roll 3 and weapon_give hands the weapon."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A6AD8
+name = "state_8E_stay_down_getup"
+desc = "Revenge state, new: Get-up end of the stay-down pair (same animations as 0x85)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A6AF4
+name = "state_8F_run_in"
+desc = "Revenge state, new: Probably the interference / run-in: started by match_tick (sub_800C0004) with chance_check."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A6B10
+name = "state_90"
+desc = "Handler for Revenge state 0x90, new in Revenge (no World Tour state in the alignment)."
+status = "guess"
+from = "states_aligned.toml"
+
+[[state]]
+addr = 0x800A6B2C
+name = "state_91_pre_match_pose"
+desc = "Revenge state, new: Pose chosen by the d-pad with the facing reset; probably the pre-match pose."
+status = "guess"
+from = "states_aligned.toml"
+
+[[mode]]
+addr = 0x800AE1B8
+name = "ai_mode_0"
+desc = "AI mode 0; same mode as World Tour mode 0 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AE1D4
+name = "ai_mode_1_grapple"
+desc = "AI mode 1; same mode as World Tour mode 1 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AE37C
+name = "ai_mode_2"
+desc = "AI mode 2; same mode as World Tour mode 2 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AE46C
+name = "ai_mode_3_strike"
+desc = "AI mode 3; same mode as World Tour mode 3 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AE6B4
+name = "ai_mode_4_block_short"
+desc = "AI mode 4; same mode as World Tour mode 4 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AE75C
+name = "ai_mode_5_pin"
+desc = "AI mode 5; same mode as World Tour mode 5 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AE7C8
+name = "ai_mode_6_strong_strike"
+desc = "AI mode 6; same mode as World Tour mode 6 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AE8E8
+name = "ai_mode_7_running_attack"
+desc = "AI mode 7; same mode as World Tour mode 7 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AED24
+name = "ai_mode_8_whip"
+desc = "AI mode 8; same mode as World Tour mode 8 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AEEC8
+name = "ai_mode_9_meet_runner"
+desc = "AI mode 9; same mode as World Tour mode 9 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AF1B8
+name = "ai_mode_10_pick_up"
+desc = "AI mode 10; same mode as World Tour mode 10 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AF23C
+name = "ai_stick_taunt"
+desc = "AI mode 11; same mode as World Tour mode 11 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AF3DC
+name = "ai_mode_12_ground_attack"
+desc = "AI mode 12; same mode as World Tour mode 12 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AF52C
+name = "ai_mode_13_ground_hold"
+desc = "AI mode 13; same mode as World Tour mode 13 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AF670
+name = "ai_mode_14_grapple_attacker"
+desc = "AI mode 14; same mode as World Tour mode 14 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AFDAC
+name = "ai_mode_15"
+desc = "AI mode 15; same mode as World Tour mode 15 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AFEC8
+name = "ai_mode_16_reflex_grappled"
+desc = "AI mode 16; same mode as World Tour mode 16 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800AFFE0
+name = "ai_mode_17_reflex_whipped"
+desc = "AI mode 17; same mode as World Tour mode 17 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B0090
+name = "ai_mode_18_reflex_mash"
+desc = "AI mode 18; same mode as World Tour mode 18 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B015C
+name = "ai_mode_19_watch"
+desc = "AI mode 19; same mode as World Tour mode 19 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B0360
+name = "ai_mode_20"
+desc = "AI mode 20; same mode as World Tour mode 20 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B0518
+name = "ai_mode_21_climb_in"
+desc = "AI mode 21; same mode as World Tour mode 21 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B06F0
+name = "ai_mode_22_go_out"
+desc = "AI mode 22; same mode as World Tour mode 22 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B0830
+name = "ai_mode_23"
+desc = "AI mode 23; same mode as World Tour mode 23 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B09A4
+name = "ai_mode_24_taunt"
+desc = "AI mode 24; same mode as World Tour mode 24 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B09E8
+name = "ai_mode_25"
+desc = "AI mode 25; same mode as World Tour mode 25 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B0B74
+name = "ai_mode_26"
+desc = "AI mode 26; same mode as World Tour mode 26 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B0C90
+name = "ai_mode_27_circle"
+desc = "AI mode 27; same mode as World Tour mode 27 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B0FD4
+name = "ai_mode_28_counter_evade"
+desc = "AI mode 28; same mode as World Tour mode 28 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B113C
+name = "ai_mode_29_counter_grapple"
+desc = "AI mode 29; same mode as World Tour mode 29 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B1240
+name = "ai_mode_30"
+desc = "AI mode 30; same mode as World Tour mode 30 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B1440
+name = "ai_mode_31_block"
+desc = "AI mode 31; same mode as World Tour mode 31 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B1530
+name = "ai_mode_32_timed_block"
+desc = "AI mode 32; same mode as World Tour mode 32 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B16D0
+name = "ai_mode_33"
+desc = "AI mode 33; same mode as World Tour mode 33 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B18E0
+name = "ai_mode_34_taunt_hold"
+desc = "AI mode 34; same mode as World Tour mode 34 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B19AC
+name = "ai_mode_35"
+desc = "AI mode 35; same mode as World Tour mode 35 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B1BB8
+name = "ai_mode_36"
+desc = "AI mode 36; same mode as World Tour mode 36 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B1C3C
+name = "ai_mode_37_reflex_dazed"
+desc = "AI mode 37; same mode as World Tour mode 37 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B1E04
+name = "ai_mode_38_get_up"
+desc = "AI mode 38; same mode as World Tour mode 38 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B2354
+name = "ai_mode_39_wander"
+desc = "AI mode 39; same mode as World Tour mode 39 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B242C
+name = "ai_mode_40"
+desc = "AI mode 40; same mode as World Tour mode 40 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B25B4
+name = "ai_mode_41"
+desc = "AI mode 41; same mode as World Tour mode 41 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B2740
+name = "ai_mode_42"
+desc = "AI mode 42; same mode as World Tour mode 42 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B2934
+name = "ai_mode_43_strike_behind"
+desc = "AI mode 43; same mode as World Tour mode 43 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B2A78
+name = "ai_mode_44"
+desc = "AI mode 44; same mode as World Tour mode 44 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B2BDC
+name = "ai_mode_45_tag"
+desc = "AI mode 45; same mode as World Tour mode 45 (ai.md)."
+status = "likely"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B2D9C
+name = "ai_mode_46"
+desc = "New: holds A while running (state 3), ends on state 4 / 99; probably World Tour mode 47 (run, then A: dive to the floor) adapted."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B2F40
+name = "ai_mode_47"
+desc = "New: run (C-down toward a corner direction) when flags_lo 0x40 and a chance from +0x28; then climbs to the turnbuckle (state 10) and holds C-down."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B31F0
+name = "ai_mode_48"
+desc = "New: like 47 with flags 0xC0 and C-up+C-down: climbing in from the apron or onto the turnbuckle (states 43, 134, 137-138)."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B36A8
+name = "ai_mode_49"
+desc = "New mode 49 (not read)."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B37F8
+name = "ai_mode_50"
+desc = "New: in the new state 0x5D, waits a per-wrestler delay (header byte 0x18 table at 0x800E377C) then presses A or B 50/50; entered for situation class 20."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B3A08
+name = "ai_mode_51"
+desc = "New: in the new state 0x5E, holds A or B (50/50); entered for situation class 21."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B3B24
+name = "ai_mode_52"
+desc = "New: holds Down while the wrestler is below a height (pos y +0x74)."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B3B90
+name = "ai_mode_53"
+desc = "New: steers by comparing x and z separately (floor movement)."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B3D5C
+name = "ai_mode_54"
+desc = "New (also mode 55): waits for state 48, presses C-right (2) by flags_lo 0x200000, then B."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B3F24
+name = "ai_mode_56"
+desc = "New: circling like mode 27, using the pelvis joint (+0x6C)."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B4264
+name = "ai_mode_57"
+desc = "New (also 58-60): waits for state 48 and hands over to mode 13 (ground hold) by flags_lo 0x200000."
+status = "guess"
+from = "ai.toml"
+
+[[mode]]
+addr = 0x800B44B8
+name = "ai_mode_61"
+desc = "New: standing close to the opponent, a skill roll gives the timed block (mode 32); else repositions."
+status = "guess"
+from = "ai.toml"

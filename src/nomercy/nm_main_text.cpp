@@ -15,8 +15,6 @@ enum : u32 {
     A_TEXT_POOL = 0x8009EDD8,      // u32: base of the string buffer pool, 40 records of 88 bytes (set at run time)
     A_CHAR2_TABLE = 0x80067C60,    // 2-byte chars, 0-terminated (filled at run time)
     A_CUR_SLOT = 0x8004597C,       // s32: the slot a "P0" / "p0" token names
-    A_SLOT_NAME_ID = 0x800A4038,      // s32[4]: each slot's name id (-1 empty)
-    A_SLOT_NAME_BANK = 0x800A8958,      // s32[4]: each slot's name bank
     A_C_TOKEN_NAMES = 0x800BD900,  // u16[8]: a 'C' token's name word (low 12 bits the id, bits 12-13 the bank)
     A_COLOR_DEFAULT = 0x80069660,  // u8: the default text colour (palette index)
     A_COLOR_DRAW = 0x80069661,     // u8: the colour glyph_draw plots with (palette index, 4 bits)
@@ -290,7 +288,7 @@ s32 text_token_name_id(u32 tok) {
     if (c == 'P' || c == 'p') {
         u8 d = mem_u8(tok + 2);
         u32 idx4 = d == '0' ? (u32)mem_s32(A_CUR_SLOT) << 2 : ((u32)(d - 49) & 3) << 2;
-        return mem_s32(A_SLOT_NAME_ID + idx4);
+        return mem_s32(A_SLOT_ROSTER_IN + idx4);
     }
     if (c == 'C' || c == 'c') {
         u8 d = mem_u8(tok + 2);
@@ -310,7 +308,7 @@ s32 text_token_name_bank(u32 tok) {
     if (c == 'P' || c == 'p') {
         u8 d = mem_u8(tok + 2);
         u32 idx4 = d == '0' ? (u32)mem_s32(A_CUR_SLOT) << 2 : ((u32)(d - 49) & 3) << 2;
-        return mem_s32(A_SLOT_NAME_BANK + idx4);
+        return mem_s32(A_SLOT_BANK_IN + idx4);
     }
     if (c == 'C' || c == 'c') {
         u8 d = mem_u8(tok + 2);

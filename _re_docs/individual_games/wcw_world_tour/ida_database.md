@@ -36,7 +36,9 @@ out of scope.
   still use plain N64 addresses, and the setup script widens them.
 - **Function discovery:** functions are seeded from every `jal` target and every IDO
   prologue (`addiu sp,sp,-N` straight after `jr ra`), then IDA's auto-analysis runs. Result:
-  1178 functions.
+  1178 functions. Since 2026-12-10 the starts and sizes in the recomp's symbol dump
+  (`_recomps/WCWvsNWOWorldTourRecomp/WCWSyms/dump.toml`, main and ovl_b) are seeded too, as for Revenge:
+  1257 functions, 585 of them in ovl_b (ten small ones nothing calls, mostly empty `jr ra` stubs, were missing).
 - **Symbols:** names, types, prototypes and descriptions come from `_re_docs/symbols/wcw/`
   (the TOML files and `types.h`). Add new findings there and rebuild.
 - **Pointer arguments:** each documented prototype with pointer arguments is decompiled twice,

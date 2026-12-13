@@ -21,7 +21,7 @@ enum : u32 {
     A_GAME_MODE    = 0x800A9578,  // s8: game mode (match_rules.md: 1 Royal Rumble, 2 Pay Per View, 3 King of the Ring,
                                   //      7 Survival, 8 Championship, ...)
     A_CATEGORY     = 0x800A957C,  // u32: match category word (match_rules.md; 0x2 tag, 0x200 Royal Rumble)
-    A_WRESTLERS    = 0x800A9582,  // s16: number of wrestlers
+    A_WRESTLERS_9582    = 0x800A9582,  // s16: number of wrestlers
     A_GROUP        = 0x800A9586,  // s16: the roster group shown on the roster-select screen (0-11)
     A_GROUP_PTR    = 0x800A959C,  // u32: pointer to that group's 56-byte record (0x800A9990 + 56 group)
     A_ROSTER_GROUPS = 0x800A9990, // 12 roster groups x 56 bytes (9 x {u16 roster word, u16}, +36 u16 count)
@@ -451,7 +451,7 @@ void title_holders_to_slots(s32 set_count) {
             return;
         } else {  // 0x80110F1C
             const s32 roster = wrestler_roster_word(mem_u8(rec + 2));
-            ovlc_8010ABD8(mem_s16(A_WRESTLERS) - 1, roster, mem_u8(rec + 4));
+            ovlc_8010ABD8(mem_s16(A_WRESTLERS_9582) - 1, roster, mem_u8(rec + 4));
             return;
         }
     }

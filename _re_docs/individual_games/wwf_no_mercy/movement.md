@@ -29,13 +29,13 @@ Every frame, in this order (the first that acts ends the frame):
    0x01 eliminates it: flags80 0x01, end_flags 0x10, input dropped.
 9. Clears down_count (+0xCE), +0xB8, +0x10 = -1, +0xBC = -1; turns toward the opponent when in a
    place (location & 0x3E5); `health_regen` and `spirit_update` op 1 (the 120-frame drift);
-   `illegal_man_check` (tag rules).
+   `tag_reach_flags_update` (tag rules).
 10. `walk_step(ctx, buttons, 2)` moves it with the d-pad and stores the d-pad bits in +0x98.
 11. `input_apron_dpad` (on the apron, the d-pad toward the ring side).
 12. **Only with a d-pad direction held**: `input_climb_turnbuckle`, `input_apron_moves`, `input_c_up`
     (climb / exit / table / tag by zone flags), `input_weapon_grab` (C-left at the steps or crowd),
     `input_weapon_grab_zone`, `cage_climb_check`.
-13. Always: `input_leapfrog` (C-down at a runner), `input_r` (R held: the block and its special cases, `strikes.md`; this was `input_strike`, but it tests R, not B), `input_a`,
+13. Always: `input_run` (C-down at a runner), `input_r` (R held: the block and its special cases, `strikes.md`; this was `input_strike`, but it tests R, not B), `input_a`,
     `input_cup_opponent` (C-up at the opponent), `input_l` (L: evade, counters), `input_c_left_held`
     (C-left, guest referee only), `input_tag` (C-up), `input_ladder_climb` (C-up at a ladder),
     `input_stick` (A).
@@ -43,7 +43,7 @@ Every frame, in this order (the first that acts ends the frame):
 Corrections from the decompilation (2026-11-02): step 10 stores walk_step's result in +0x98, and that is
 **the direction bits of the walls keep_in_bounds pushed the wrestler off** (wall +0x26 & 0xF00), not the
 d-pad: so the place checks of step 12 run only against a wall. In step 13, C-down is tested *held*
-(input_leapfrog: the run, or the leapfrog over a downed wrestler ahead), B, L and C-left held, C-up
+(input_run: the run, or the leapfrog over a downed wrestler ahead), B, L and C-left held, C-up
 pressed; `input_a` is A held (the grapple attempt 0x50) and the last check,
 `input_stick`, is the control stick (the taunt).
 
@@ -99,7 +99,7 @@ From standing with a d-pad direction held (read 2026-11-02): in the ring, the ne
 `dir`, `run_inputs` reads the buttons and `run_collide` / `run_target_downed` handle what it meets.
 Rope rebounds go through **0x04** (`state_04_run_rebound`).
 
-0x03's steps (read 2026-11-02): it sets flags80 0x20 (running) and runs `illegal_man_check` every
+0x03's steps (read 2026-11-02): it sets flags80 0x20 (running) and runs `tag_reach_flags_update` every
 frame. **Step 0:** `run_start` picks the run direction (per slot at 0x801590D0); with none it stands (on
 the apron with the apron idle 11745); a wrestler bounced off the ropes (flags86 0x1000) goes straight to
 0x04 at step 5. Otherwise the start-up animation (`anim_pick` 4) plays and the facing turns by
@@ -137,7 +137,7 @@ units) does it go on to **11851, spinning round behind the opponent** and ending
 two halves are split because the second needs a target (animations named by Andrew).
 
 **The rope rebound (0x04, read 2026-11-02; animations named by Andrew):** the rebound animation (from the
-move set) plays with `rope_rebound_slide` moving the wrestler off the ropes and `run_collide_check`
+move set) plays with `rope_rebound_slide` moving the wrestler off the ropes and `wrestlers_knock_off_apron`
 running. In its **first 3 frames**, outside finisher mode, pressing A, B, L or R rolls `chance_roll` kind 3
 (by spirit). On success with B, L or R the runner does **11955, a very fast turn off the ropes**; with A it
 marks flags86 0x200 and, at the end of the rebound, plays **11956, grabbing the ropes to stop the whip**
@@ -163,13 +163,13 @@ What the run can turn into:
 
 **Running collisions** (`run_collide`, 0x801112F0): two runners both bounce (0x05), or both fall
 (0x2D) from the apron; a blocker facing the runner (0x4C / 0x4D) bounces it (runner 0x05, blocker
-0x4D step 2). With a charged run (flags8a 0x20): a wrestler slumped in the corner (0x18) is knocked
+0x4D step 2). With a whipped run (flags86 0x20 Whipped): a wrestler slumped in the corner (0x18) is knocked
 down (0x2D) and the runner bounces; one with frame_flags 0x10 goes over the ropes (0x70); one on a
 ladder is knocked off (0xB2) while the runner is knocked down 10% (0x2D) or back 90% (0x35).
 `run_target_downed` 1 is a dodge (0x9F). From the apron into a standing wrestler both go down.
-Objects are pushed (`object_set_motion`); a charged run into a ladder tips it.
+Objects are pushed (`object_set_motion`); a whipped run into a ladder tips it.
 
-**Responses to a runner:** C-down facing a runner within 512 starts the leapfrog (`input_leapfrog`),
+**Responses to a runner:** C-down facing a runner within 512 starts the leapfrog (`input_run`),
 L starts 0x1D (`state_1D_l_vs_runner`), a blocker stops it, and the CPU has its own modes for it
 (`ai.md`). The whip (0x0B / 0x0C) is a run the defender did not choose; its reversal is in
 `grapples.md`.
@@ -189,7 +189,7 @@ L starts 0x1D (`state_1D_l_vs_runner`), a blocker stops it, and the CPU has its 
 Animation end places (`anim_end_location`) move a wrestler between them: 1 ring, 2 floor, 3 apron,
 6 0x400, 7 on top of the current raised place (keeps the place bits, adds 0x20). Bits 0xF800 survive.
 `state_6F_climb_onto` picks the raised place from flags84 bits 0x01 / 0x02 / 0x10 / 0x20 and needs the
-table's intact bit; `finisher_effects` breaks a table when a finisher lands on it.
+table's intact bit; `move_table_break` breaks a table when a finisher lands on it.
 
 ## The zone record (`zone_info`, +0x348)
 
@@ -237,7 +237,7 @@ mat**, the y = 90 square. The ring set (0x80146BF0) is the rope group. The other
 | object surfaces (0x80147BB4, 8 sets by `arena_area_lookup`) | what thrown objects land on: the floor (y 0, x ±530, z −690 to 800), the ring block (x / z ±280, up to 220) and the barricades by side; ladders use a variant with the ring block's sides only up to the mat (90) | |
 
 
-**Pushing apart** (`wrestler_slide` -> `wrestler_move_step`, every walk frame): each wrestler is an ellipse
+**Pushing apart** (`wrestler_slide` -> `wrestler_push_apart`, every walk frame): each wrestler is an ellipse
 (33 x 33 standing; lying and cage bodies come from lying_body_axis) round point_120; everyone within the
 two radii (+20 for a downed one) pushes it straight out of the overlap, the sum capped at 7.5 a frame;
 ladders standing on the floor count as 60 x 60 bodies. The walk's result is kept in +0x68 (the slot it

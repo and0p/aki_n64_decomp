@@ -33,7 +33,7 @@ the function also sets a value the analysis cannot resolve.
 ### 0x03 Running
 
 - Handler `state_03_run` (confirmed, name from code+earlier_game, validated: recording)
-- Entered from: `input_leapfrog`, `run_collide`, `run_step`, `state_04_run_rebound`, `state_0C_whip_runner`, `state_1E_run_hop_over`, `state_9F_run_dodge`, `state_A5_run_to_side`
+- Entered from: `input_run`, `run_collide`, `run_step`, `state_04_run_rebound`, `state_0C_whip_runner`, `state_1E_run_hop_over`, `state_9F_run_dodge`, `state_A5_run_to_side`
 - Moves to (in the handler itself): 0x01 Standing, 0x04 RunningRopeRebound
 - Animations:
   - 11745: standing on apron, holding the ropes
@@ -276,19 +276,19 @@ the function also sets a value the analysis cannot resolve.
 ### 0x1F ApronStrikeIntoRing
 
 - Handler `state_1F_apron_strike` (confirmed, name from code, validated: recording)
-- Entered from: `strike_across_ropes`
+- Entered from: `apron_strike_start`
 - Moves to (in the handler itself): -
 
 ### 0x20 ApronStrikeDownToFloor
 
 - Handler `state_1F_apron_strike` (confirmed, name from code, validated: recording)
-- Entered from: `strike_across_ropes`
+- Entered from: `apron_strike_start`
 - Moves to (in the handler itself): -
 
 ### 0x21 ApronStrikeAlongApron
 
 - Handler `state_1F_apron_strike` (confirmed, name from code, validated: recording)
-- Entered from: `strike_across_ropes`
+- Entered from: `apron_strike_start`
 - Moves to (in the handler itself): -
 
 ### 0x22 Strike
@@ -863,7 +863,7 @@ the function also sets a value the analysis cannot resolve.
 ### 0x70 KnockedOverTopRope
 
 - Handler `state_70_over_ropes` (confirmed, name from recording+code, validated: recording)
-- Entered from: `dive_land_hit`, `run_collide`, `run_collide_check`, `run_step`, `state_2D_knocked_down`, `state_35_knocked_back`, `strike_land`
+- Entered from: `dive_land_hit`, `run_collide`, `wrestlers_knock_off_apron`, `run_step`, `state_2D_knocked_down`, `state_35_knocked_back`, `strike_land`
 - Moves to (in the handler itself): 0x30 SettleAfterAnimation
 
 ### 0x71 RunningMoveOffTheSide
@@ -1217,7 +1217,7 @@ the function also sets a value the analysis cannot resolve.
 ### 0x9E LeapfrogRunner
 
 - Handler `state_9E_leapfrog` (confirmed, name from code, validated: recording)
-- Entered from: `input_leapfrog`
+- Entered from: `input_run`
 - Moves to (in the handler itself): -
 - Animations:
   - 11979: leaping over someone on the ground, but turning to face them during the descent
@@ -1665,7 +1665,7 @@ the function also sets a value the analysis cannot resolve.
 ### 0 Think
 
 - Function `ai_mode_0_think` (confirmed, name from code, validated: recording)
-- Entered from: `ai_mode_100_ropes_l_move`, `ai_mode_101_go_to_area`, `ai_mode_102_lockup_direction`, `ai_mode_103_walk_around`, `ai_mode_104_circle`, `ai_mode_105_running`, `ai_mode_10_evade`, `ai_mode_111_lockup_whip`, `ai_mode_113_special_move`, `ai_mode_114_l_vs_runner`, `ai_mode_115_timed_follow_up_strike`, `ai_mode_116_run_ropes`, `ai_mode_117_lockup_react`, `ai_mode_118_apron_walk_to_tag`, `ai_mode_119_keep_running`, `ai_mode_11_side_step_and_run`, `ai_mode_120_lockup`, `ai_mode_121_cage_climb`, `ai_mode_123_walk_to_edge_then_c_right`, `ai_mode_124_walk_dir`, `ai_mode_127_walk_to_edge_and_climb_out`, `ai_mode_130_c_up_down`, `ai_mode_131_block_when_level`, `ai_mode_132_strike_from_cage_wall`, `ai_mode_133_head_for_ladder`, `ai_mode_134_drag_or_flip`, `ai_mode_135_ladder_match_climb`, `ai_mode_136_strike_from_behind`, `ai_mode_137_do_nothing`, `ai_mode_138_ladder_top`, `ai_mode_139_go_for_free_ladder`, `ai_mode_13_line_up_and_run_in_strike`, `ai_mode_140_do_nothing`, `ai_mode_141_after_crowd_weapon`, `ai_mode_142_do_nothing`, `ai_mode_143_tag_assist`, `ai_mode_144_chase_last`, `ai_mode_16_meet_runner`, `ai_mode_19_pick_up`, `ai_mode_1_engage`, `ai_mode_21_counter_l`, `ai_mode_23_grapple`, `ai_mode_25_lockup_choose`, `ai_mode_26_lockup_press_move`, `ai_mode_27_do_nothing`, `ai_mode_28_do_nothing`, `ai_mode_29_grappled_struggle`, `ai_mode_2_grapple_approach`, `ai_mode_30_whip_reverse`, `ai_mode_31_ground_hold`, `ai_mode_32_wait`, `ai_mode_33_apron`, `ai_mode_35_drop_off_apron`, `ai_mode_36_leave_ring`, `ai_mode_37_walk`, `ai_mode_38_evade_unless_special`, `ai_mode_39_fetch_weapon`, `ai_mode_3_run_in_and_counter`, `ai_mode_40_run`, `ai_mode_41_approach`, `ai_mode_42_evade_grapple`, `ai_mode_44_run_at`, `ai_mode_45_back_off`, `ai_mode_46_hold_block`, `ai_mode_47_block_dive`, `ai_mode_48_approach_downed`, `ai_mode_49_apron_wait_taunt`, `ai_mode_4_line_up_and_run_in`, `ai_mode_51_grapple_move`, `ai_mode_52_c_left`, `ai_mode_53_react_dazed`, `ai_mode_54_get_up`, `ai_mode_55_wait_long`, `ai_mode_56_dodge_dive`, `ai_mode_57_move_from_corner`, `ai_mode_59_strike_facing`, `ai_mode_60_walk_zone`, `ai_mode_61_apron_walk`, `ai_mode_62_go_outside`, `ai_mode_63_walk_to_edge_and_dive`, `ai_mode_65_run_to_corner_and_climb`, `ai_mode_67_vs_carried`, `ai_mode_68_run`, `ai_mode_69_kick_catch`, `ai_mode_6_strike`, `ai_mode_70_leg_caught`, `ai_mode_71_walk_down`, `ai_mode_72_walk_to_centre`, `ai_mode_73_c_left_at_downed_opponent`, `ai_mode_77_c_left_or_strike_at_downed_opponent`, `ai_mode_7_hold_r`, `ai_mode_82_approach_downed_opponent_and_act`, `ai_mode_86_circle_then_block`, `ai_mode_87_walk_to_opponent_zone_axis`, `ai_mode_88_run_attack`, `ai_mode_89_vs_lying`, `ai_mode_8_go_pin`, `ai_mode_90_run_to`, `ai_mode_91_walk_to`, `ai_mode_92_go_to_corner`, `ai_mode_93_do_nothing`, `ai_mode_94_corner_set_up`, `ai_mode_95_vs_runner_reply`, `ai_mode_96_approach_downed_opponent_by_angle`, `ai_mode_9_strike_follow`, `ai_try_corner_climb`, `ai_update`
+- Entered from: `ai_mode_100_ropes_l_move`, `ai_mode_101_go_to_area`, `ai_mode_102_lockup_direction`, `ai_mode_103_walk_around`, `ai_mode_104_circle`, `ai_mode_105_running`, `ai_mode_10_evade`, `ai_mode_111_lockup_whip`, `ai_mode_113_special_move`, `ai_mode_114_l_vs_runner`, `ai_mode_115_timed_follow_up_strike`, `ai_mode_116_run_ropes`, `ai_mode_117_lockup_react`, `ai_mode_118_apron_walk_to_tag`, `ai_mode_119_keep_running`, `ai_mode_11_side_step_and_run`, `ai_mode_120_lockup`, `ai_mode_121_cage_climb`, `ai_mode_123_walk_to_edge_then_c_right`, `ai_mode_124_walk_dir`, `ai_mode_127_walk_to_edge_and_climb_out`, `ai_mode_130_c_up_down`, `ai_mode_131_block_when_level`, `ai_mode_132_strike_from_cage_wall`, `ai_mode_133_head_for_ladder`, `ai_mode_134_drag_or_flip`, `ai_mode_135_ladder_match_climb`, `ai_mode_136_strike_from_behind`, `ai_mode_137_do_nothing`, `ai_mode_138_ladder_top`, `ai_mode_139_go_for_free_ladder`, `ai_mode_13_line_up_and_run_in_strike`, `ai_mode_140_do_nothing`, `ai_mode_141_after_crowd_weapon`, `ai_mode_142_do_nothing`, `ai_mode_143_tag_assist`, `ai_mode_144_chase_last`, `ai_mode_16_meet_runner`, `ai_mode_19_pick_up`, `ai_mode_1_engage`, `ai_mode_21_counter_l`, `ai_mode_23_grapple`, `ai_mode_25_lockup_choose`, `ai_mode_26_lockup_press_move`, `ai_mode_27_do_nothing`, `ai_mode_28_do_nothing`, `ai_mode_29_grappled_struggle`, `ai_mode_2_grapple_approach`, `ai_mode_30_whip_reverse`, `ai_mode_31_ground_hold`, `ai_mode_32_wait`, `ai_mode_33_apron`, `ai_mode_35_drop_off_apron`, `ai_mode_36_leave_ring`, `ai_mode_37_walk`, `ai_mode_38_evade_unless_special`, `ai_mode_39_walk_to_opponent`, `ai_mode_3_run_in_and_counter`, `ai_mode_40_run`, `ai_mode_41_approach`, `ai_mode_42_evade_grapple`, `ai_mode_44_run_at`, `ai_mode_45_back_off`, `ai_mode_46_hold_block`, `ai_mode_47_block_dive`, `ai_mode_48_approach_downed`, `ai_mode_49_apron_wait_taunt`, `ai_mode_4_line_up_and_run_in`, `ai_mode_51_grapple_move`, `ai_mode_52_c_left`, `ai_mode_53_react_dazed`, `ai_mode_54_get_up`, `ai_mode_55_wait_long`, `ai_mode_56_dodge_dive`, `ai_mode_57_move_from_corner`, `ai_mode_59_strike_facing`, `ai_mode_60_walk_zone`, `ai_mode_61_apron_walk`, `ai_mode_62_go_outside`, `ai_mode_63_walk_to_edge_and_dive`, `ai_mode_65_run_to_corner_and_climb`, `ai_mode_67_vs_carried`, `ai_mode_68_run`, `ai_mode_69_kick_catch`, `ai_mode_6_strike`, `ai_mode_70_leg_caught`, `ai_mode_71_walk_down`, `ai_mode_72_walk_to_centre`, `ai_mode_73_c_left_at_downed_opponent`, `ai_mode_77_c_left_or_strike_at_downed_opponent`, `ai_mode_7_hold_r`, `ai_mode_82_approach_downed_opponent_and_act`, `ai_mode_86_circle_then_block`, `ai_mode_87_walk_to_opponent_zone_axis`, `ai_mode_88_run_attack`, `ai_mode_89_vs_lying`, `ai_mode_8_go_pin`, `ai_mode_90_run_to`, `ai_mode_91_walk_to`, `ai_mode_92_go_to_corner`, `ai_mode_93_do_nothing`, `ai_mode_94_corner_set_up`, `ai_mode_95_vs_runner_reply`, `ai_mode_96_approach_downed_opponent_by_angle`, `ai_mode_9_strike_follow`, `ai_try_corner_climb`, `ai_update`
 - Moves to: -
 
 ### 1 EngageNearbyOpponent
@@ -1683,7 +1683,7 @@ the function also sets a value the analysis cannot resolve.
 ### 3 RunInAndCounter
 
 - Function `ai_mode_3_run_in_and_counter` (confirmed, name from code, validated: recording)
-- Entered from: `ai_try_grapple`
+- Entered from: `ai_try_running_attack`
 - Moves to: 0 Think, 119 KeepRunning
 
 ### 4 LineUpAndRunIn
@@ -1725,7 +1725,7 @@ the function also sets a value the analysis cannot resolve.
 ### 10 EvadeAndCounter
 
 - Function `ai_mode_10_evade` (confirmed, name from code, validated: recording)
-- Entered from: `ai_decide_backstage`, `ai_decide_floor_vs_ring`, `ai_decide_in_ring`, `ai_decide_standing`, `ai_decide_vs_cage_wall`, `ai_decide_vs_down_far`, `ai_try_grapple`
+- Entered from: `ai_decide_backstage`, `ai_decide_floor_vs_ring`, `ai_decide_in_ring`, `ai_decide_standing`, `ai_decide_vs_cage_wall`, `ai_decide_vs_down_far`, `ai_try_running_attack`
 - Moves to: 0 Think, 119 KeepRunning
 
 ### 11 SideStepAndRun
@@ -1896,9 +1896,9 @@ the function also sets a value the analysis cannot resolve.
 - Entered from: `ai_decide_floor_b`, `ai_decide_floor_vs_ring`
 - Moves to: 0 Think
 
-### 39 FetchWeapon
+### 39 WalkToOpponentRoundWalls
 
-- Function `ai_mode_39_fetch_weapon` (confirmed, name from code, validated: recording)
+- Function `ai_mode_39_walk_to_opponent` (confirmed, name from code, validated: recording)
 - Entered from: `ai_decide_engage_chance`, `ai_decide_floor_b`, `ai_decide_floor_vs_ring`, `ai_decide_in_ring_main`, `ai_decide_standing`, `ai_decide_vs_down`, `ai_tag_reach`
 - Moves to: 0 Think
 

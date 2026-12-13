@@ -84,8 +84,8 @@ enum Id : s32 {
     WalkToOpponent = 37,
     /// 38, ai_mode_38_evade_unless_special. Runs ai_stick_taunt unless the meter is in a mode, then Think. Not yet seen in a recording: named from the code.
     TauntUnlessMeterMode = 38,
-    /// 39, ai_mode_39_fetch_weapon. Walks to a point; in the steps zones presses C-left: the steps or a weapon.
-    FetchWeapon = 39,
+    /// 39, ai_mode_39_walk_to_opponent. Walks to the opponent, detouring round a wall between them; in a ring-steps zone presses C-left to take the steps. Was FetchWeapon: nothing in it reads a weapon.
+    WalkToOpponentRoundWalls = 39,
     /// 40, ai_mode_40_run.
     Run = 40,
     /// 41, ai_mode_41_approach.

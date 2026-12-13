@@ -6,14 +6,14 @@
 
 namespace nm {
 
-void results_text_init();
-void results_text_free();
+void banner_text_init();
+void banner_text_free();
 void results_page_text(u32 *dl);
-void results_text_init_b();
-void results_text_free_b();
-void results_text_draw(u32 *dl);
-u32 text_for_id(u32 buf, s16 slot);
-void results_screen_build();
+void text_layer_b_init();
+void text_layer_b_free();
+void text_layer_b_draw(u32 *dl);
+u32 slot_name_copy(u32 buf, s16 slot);
+void text_layer_build();
 void match_texts_free();
 s32 results_page_draw();
 

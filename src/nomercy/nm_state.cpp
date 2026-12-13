@@ -66,27 +66,27 @@ struct Var {
 
 #define RUNS(T) k##T##Swap, (int)(sizeof(k##T##Swap) / sizeof(SwapRun))
 const Var kVars[] = {
-    {0x80159990, g_wrestlers, sizeof(Wrestler), RUNS(Wrestler), 0, 4},
+    {A_WRESTLERS, g_wrestlers, sizeof(Wrestler), RUNS(Wrestler), 0, 4},
     {0x80159518, g_input, sizeof(InputSlot), RUNS(InputSlot), 0, 4},
     {0x8009EDA0, g_pads, sizeof(Pad), RUNS(Pad), 0, 4},
-    {0x800A1130, g_models, sizeof(ModelBlock), RUNS(ModelBlock), 0, 4},
+    {A_MODELS, g_models, sizeof(ModelBlock), RUNS(ModelBlock), 0, 4},
     {0x80069F20, g_anim_streams, sizeof(AnimStream), RUNS(AnimStream), 0, 4},
-    {0x80091CC0, g_model_nodes, sizeof(ModelNode), RUNS(ModelNode), 0, 4 * 28},
+    {A_MODEL_NODES, g_model_nodes, sizeof(ModelNode), RUNS(ModelNode), 0, 4 * 28},
     {0x80159350, &g_rng_match_state, 4, nullptr, 0, 4},
     {0x80159354, &g_rng_match_inc, 4, nullptr, 0, 4},
     {0x80159358, g_rand_pool, sizeof(g_rand_pool), nullptr, 0, 2},
     {0x80053780, &g_rng_main_state, 4, nullptr, 0, 4},
-    {0x801591F8, &g_update_first_slot, 4, nullptr, 0, 4},
+    {A_UPDATE_FIRST_SLOT, &g_update_first_slot, 4, nullptr, 0, 4},
     {0x801591FC, &g_match_phase, 4, nullptr, 0, 4},
-    {0x801591E0, &g_phase_wait, 4, nullptr, 0, 4},
+    {A_PHASE_WAIT, &g_phase_wait, 4, nullptr, 0, 4},
     {0x801591E4, &g_phase_timer, 4, nullptr, 0, 4},
     {0x8016B598, g_match_flags, 2, nullptr, 0, 1},
-    {0x8016B930, g_match_clock, sizeof(g_match_clock), nullptr, 0, 4},
+    {A_MATCH_MINUTES, g_match_clock, sizeof(g_match_clock), nullptr, 0, 4},
     {0x801595F8, g_run_clock, sizeof(g_run_clock), nullptr, 0, 4},
-    {0x80097EC0, &g_match_type, 4, nullptr, 0, 4},
-    {0x800A9950, &g_match_rules, 4, nullptr, 0, 4},
+    {A_MATCH_TYPE, &g_match_type, 4, nullptr, 0, 4},
+    {A_MATCH_RULES, &g_match_rules, 4, nullptr, 0, 4},
     {0x80162A7C, &g_frame_bits, 4, nullptr, 0, 4},
-    {0x8016B5A0, g_state_history, sizeof(g_state_history), nullptr, 0, 2},
+    {A_STATE_HISTORY, g_state_history, sizeof(g_state_history), nullptr, 0, 2},
     {0x8009ED20, g_cpu_flags, 4, nullptr, 0, 1},
     {0x801593A0, g_last_anim, sizeof(g_last_anim), nullptr, 0, 2},
     {0x801593A8, g_head_look, sizeof(g_head_look), nullptr, 0, 4},
@@ -113,11 +113,15 @@ void copy_var(const Var &v, bool to_host) {
     }
 }
 
-const u32 kCtx = 0x80159080;
 
 }  // namespace
 
 void set_unported_hook(void (*hook)(const char *, const char *)) { g_unported_hook = hook; }
+
+void trap(const char *func, const char *what) {
+    std::fprintf(stderr, "nomercy: the original traps in %s: %s\n", func, what);
+    std::abort();
+}
 
 void unported(const char *func, const char *what) {
     if (g_unported_hook)
@@ -133,18 +137,18 @@ void state_import() {
     WrestlerCtx &c = g_wrestler_ctx;
     s32 *ints = &c.slot;
     for (int i = 0; i < 8; i++)
-        ints[i] = mem_s32(kCtx + 4 * i);
-    c.buttons = mem_u16(kCtx + 0x20);
-    c.pressed = mem_u16(kCtx + 0x22);
-    c.in_0a = mem_u16(kCtx + 0x24);
-    c.in_0c = mem_u16(kCtx + 0x26);
-    c.in_0e = mem_u16(kCtx + 0x28);
-    c._pad2a = mem_u16(kCtx + 0x2A);
+        ints[i] = mem_s32(A_WRESTLER_CTX + 4 * i);
+    c.buttons = mem_u16(A_WRESTLER_CTX + 0x20);
+    c.pressed = mem_u16(A_WRESTLER_CTX + 0x22);
+    c.in_0a = mem_u16(A_WRESTLER_CTX + 0x24);
+    c.in_0c = mem_u16(A_WRESTLER_CTX + 0x26);
+    c.in_0e = mem_u16(A_WRESTLER_CTX + 0x28);
+    c._pad2a = mem_u16(A_WRESTLER_CTX + 0x2A);
     Wrestler **recs = &c.self;
     for (int i = 0; i < 5; i++) {
-        u32 a = mem_u32(kCtx + 0x2C + 4 * i);
+        u32 a = mem_u32(A_WRESTLER_CTX + 0x2C + 4 * i);
         // A slot of -1 gives the address just before the array; keep such indices as they are.
-        s32 d = (s32)(a - 0x80159990u);
+        s32 d = (s32)(a - A_WRESTLERS);
         recs[i] = a != 0 && d % 856 == 0 ? g_wrestlers + d / 856 : nullptr;
     }
 }
@@ -161,16 +165,16 @@ void state_export() {
     const WrestlerCtx &c = g_wrestler_ctx;
     const s32 *ints = &c.slot;
     for (int i = 0; i < 8; i++)
-        mem_w32(kCtx + 4 * i, (u32)ints[i]);
-    mem_w16(kCtx + 0x20, c.buttons);
-    mem_w16(kCtx + 0x22, c.pressed);
-    mem_w16(kCtx + 0x24, c.in_0a);
-    mem_w16(kCtx + 0x26, c.in_0c);
-    mem_w16(kCtx + 0x28, c.in_0e);
-    mem_w16(kCtx + 0x2A, c._pad2a);
+        mem_w32(A_WRESTLER_CTX + 4 * i, (u32)ints[i]);
+    mem_w16(A_WRESTLER_CTX + 0x20, c.buttons);
+    mem_w16(A_WRESTLER_CTX + 0x22, c.pressed);
+    mem_w16(A_WRESTLER_CTX + 0x24, c.in_0a);
+    mem_w16(A_WRESTLER_CTX + 0x26, c.in_0c);
+    mem_w16(A_WRESTLER_CTX + 0x28, c.in_0e);
+    mem_w16(A_WRESTLER_CTX + 0x2A, c._pad2a);
     Wrestler *const *recs = &c.self;
     for (int i = 0; i < 5; i++)
-        mem_w32(kCtx + 0x2C + 4 * i, recs[i] ? 0x80159990u + (u32)((recs[i] - g_wrestlers) * 856) : 0);
+        mem_w32(A_WRESTLER_CTX + 0x2C + 4 * i, recs[i] ? A_WRESTLERS + (u32)((recs[i] - g_wrestlers) * 856) : 0);
 }
 
 }  // namespace nm

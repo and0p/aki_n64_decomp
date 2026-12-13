@@ -1,5 +1,5 @@
 // Main segment 0x8001ED20-0x8001FFA8: backstage arena scenery. The camera glare billboards (glare_update / glare_free),
-// the effect-node resets of arenas 21 and 24 and the effect start (pyro_start), an effect group's show, and the build of
+// the effect-node resets of arenas 21 and 24 and the effect start (props_start), an effect group's show, and the build of
 // a backstage arena's scenery nodes (backstage_build). Static port, not yet run against a recording.
 #include "nm_funcs.h"
 #include "nm_main_unported.h"
@@ -34,7 +34,7 @@ enum : u32 {
     A_OBJ2_NODE = 0x8007E868,      // a second scenery object, child of A_SCENE_NODE
     A_OBJ2_DL = 0x8007E944,
     A_OBJ2_PARTS = 0x8007E948,
-    A_FX_NODES = 0x8007EC60,       // 61 effect nodes (groups of five: effect_group_hide / _show)
+    A_FX_NODES = 0x8007EC60,       // 61 effect nodes (groups of five: backstage_group_show / _show)
     A_FX_PARTS = 0x800820D0,       // their 61 part records
     A_LIGHT_NODES = 0x80082D40,    // 9 nodes: arena 21's lights / arena 24's six spinners
     A_LIGHT_PARTS = 0x80083500,    // their 9 part records
@@ -44,12 +44,12 @@ enum : u32 {
     A_OBJ4_NODE = 0x80083B78,      // fourth scenery object (variants)
     A_OBJ4_DLS = 0x80083C58,
     A_OBJ4_PARTS = 0x80083C98,
-    // Effect state (read elsewhere; names are guesses from pyro_start).
-    A_FX_TIMER = 0x80083FD8,       // s32: cleared by the resets and pyro_start
-    A_FX_ON = 0x80083FDC,          // s16: 1 while a pyro effect runs (pyro_start), 0 after a reset
+    // Effect state (read elsewhere; names are guesses from props_start).
+    A_FX_TIMER = 0x80083FD8,       // s32: cleared by the resets and props_start
+    A_FX_ON = 0x80083FDC,          // s16: 1 while a pyro effect runs (props_start), 0 after a reset
     A_BACKSTAGE = 0x80083FDE,      // s16: backstage index (arena - 10) for the tables below
-    A_FX_ARG = 0x80083FE0,         // s16: pyro_start's argument
-    A_FX_FE2 = 0x80083FE2,         // s16: 2 from pyro_start
+    A_FX_ARG = 0x80083FE0,         // s16: props_start's argument
+    A_FX_FE2 = 0x80083FE2,         // s16: 2 from props_start
     A_ORIGIN_X = 0x80083FE8,       // f32 x 3: the build's origin
     A_CONTEXT = 0x80097FD8,        // u8: the game's context (3 in a match)
     // Per-backstage tables (15 entries, index A_BACKSTAGE).
@@ -241,7 +241,7 @@ void glare_free() {
 // at their positions from 0x80051C7C (absolute: no build origin or matrix), shows them (mode &= 0x7F), and ends a
 // running effect (0x80083FDC = 0, 0x80083FD8 = 0). The match calls it every frame while the animation frame's
 // flag 0x2000 is set in backstage arenas other than 24.
-void arena_lights_update() {
+void props_area21_reset() {
     const f32 zero = 0.0f;
     u32 node = A_LIGHT_NODES;
     for (u32 i = 0; i < 9; i++) {
@@ -259,7 +259,7 @@ void arena_lights_update() {
 // (s32 degrees at 0x80052684, 135 for arena 24) and translated to the backstage's one position (0x800525D0, the
 // same for all six; no build origin or scale), shown (mode &= 0x7F), display-record +36 = 60 for nodes 0 and 3, 80
 // for the others; then the effect is ended (0x80083FDC = 0, 0x80083FD8 = 0).
-void arena_spin_update() {
+void props_area24_reset() {
     u32 node = A_LIGHT_NODES;
     for (u32 i = 0; i < 6; i++) {
         node_mtx_rotate_y(node + 28, (f32)mem_s32(T_SPIN_YAW + 4u * (u32)bs_idx()));
@@ -278,7 +278,7 @@ void arena_spin_update() {
 
 // N64 0x8001F1C4: starts the backstage effect: 0x80083FDC = 1 (running), 0x80083FD8 = 0, 0x80083FE0 = arg (the
 // match passes 1 when g_match_flags[1] 0x40, else 0), 0x80083FE2 = 2. What runs it is elsewhere.
-void pyro_start(s32 arg) {
+void props_start(s32 arg) {
     mem_w16(A_FX_ON, 1);
     mem_w32(A_FX_TIMER, 0);
     mem_w16(A_FX_ARG, (u16)arg);
@@ -288,7 +288,7 @@ void pyro_start(s32 arg) {
 // N64 0x8001F1F0: clears the hidden bit (mode &= 0x7F) of the five effect nodes of `group` (0x8007EC60 + 1100 x
 // group, nodes 5 group .. 5 group + 4): it SHOWS them, and effect_group_show (0x8001F264) sets the bit; the names
 // are swapped.
-void effect_group_hide(s32 group) {
+void backstage_group_show(s32 group) {
     u32 p = A_FX_NODES + (u32)(group * 1100) + 24;
     const s32 end = (group + 1) * 5;
     for (s32 k = group * 5; k < end; k++) {
@@ -330,7 +330,7 @@ void backstage_build(s16 idx, f32 scale, const f32 *xform) {
     {
         const u32 node = A_SCENE_NODE;
         const u32 off = 4u * (u32)bs_idx();
-        const u32 files = (g_match_rules & 0x200000) ? mem_u32(T_SCENE_FILES_ALT + off) : mem_u32(T_SCENE_FILES + off);
+        const u32 files = (g_match_rules & match_rules::Backstage) ? mem_u32(T_SCENE_FILES_ALT + off) : mem_u32(T_SCENE_FILES + off);
         const u32 dl = scenery_object(A_SCENE_PARTS, files, mem_u32(T_SCENE_PALS + off),
                                       mem_s16(T_SCENE_COUNT + 2u * (u32)bs_idx()));
         mem_w32(A_SCENE_DL, dl);
@@ -409,11 +409,11 @@ void backstage_build(s16 idx, f32 scale, const f32 *xform) {
             if (i < mem_u16(T_LIGHT_COUNT + 2u * (u32)b)) {
                 const s32 arena = b + 10;
                 f32 x = xform[0], y = xform[1], z = xform[2];
-                if (arena == 21) {
+                if (arena == arena_id::Area21) {
                     y = xform[1] + mem_f32(T_LIGHT_POS + 12u * i + 4);
                     x = xform[0] + mem_f32(T_LIGHT_POS + 12u * i);
                     z = xform[2] + mem_f32(T_LIGHT_POS + 12u * i + 8);
-                } else if (arena == 24) {
+                } else if (arena == arena_id::Area24) {
                     const u32 p = T_SPIN_POS + 12u * (u32)b;
                     y = xform[1] + mem_f32(p + 4);
                     x = xform[0] + mem_f32(p);
@@ -425,9 +425,9 @@ void backstage_build(s16 idx, f32 scale, const f32 *xform) {
                 node_mtx_premul(mtx, node + 28);
                 const u16 tex = mem_u16(mem_u32(T_LIGHT_TEX + 4u * (u32)bs_idx()) + 2u * i);
                 texture_load_bind(part, (s16)(tex + 1), (s16)tex);
-                if (arena == 21)
+                if (arena == arena_id::Area21)
                     mem_wf32(mem_u32(node + 20) + 36, 75.0f);
-                else if (arena == 24)
+                else if (arena == arena_id::Area24)
                     mem_wf32(mem_u32(node + 20) + 36, (i == 0 || i == 3) ? 60.0f : 80.0f);
             } else {
                 node_sprite_init(node, part, 0, zero, zero, zero);

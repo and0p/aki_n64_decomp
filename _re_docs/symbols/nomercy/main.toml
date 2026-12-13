@@ -3199,7 +3199,7 @@ validated = "none"
 addr = 0x80015364
 name = "model_draw_flag_set"
 proto = "void model_draw_flag_set(s32 slot)"
-desc = "u8 0x80076260[slot] = 1 (also set at the end of models_init). (Subsystem: models.)"
+desc = "u8 0x80076260[slot] = 1 (also set at the end of wrestler_model_load). (Subsystem: models.)"
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: named and described in the 2026-11-20 static port of the main segment (unverified); no recording has reached it."
@@ -3247,7 +3247,7 @@ validated = "none"
 addr = 0x80015540
 name = "limb_shadows_place"
 proto = "void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b)"
-desc = "Per frame (wrestler_model_update): for limb node i, the angle and length from joint i's pt_a_world to the limb's far end (by kind: pt_b_world, joint 3's pt_b_world, or a joint point through model node i's world matrix), and a height y_a or y_b chosen by the model context (0x80097FD8), camera_distance_lod and the arena floor. Writes the node's matrix scale(len/64, 1, width/64) x rotY(angle) at (-x, height, z) and copies model node i's flags. Hidden when the kind is 0 or 0x80076260[slot] is 0. (Subsystem: shadows.)"
+desc = "Per frame (wrestler_model_update): for limb node i, the angle and length from joint i's pt_a_world to the limb's far end (by kind: pt_b_world, joint 3's pt_b_world, or a joint point through model node i's world matrix), and a height y_a or y_b chosen by the model context (0x80097FD8), point_in_ring_area and the arena floor. Writes the node's matrix scale(len/64, 1, width/64) x rotY(angle) at (-x, height, z) and copies model node i's flags. Hidden when the kind is 0 or 0x80076260[slot] is 0. (Subsystem: shadows.)"
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: named and described in the 2026-11-20 static port of the main segment (unverified); no recording has reached it."
@@ -3799,7 +3799,7 @@ validated = "none"
 addr = 0x8001DF38
 name = "crowd_fx_tick"
 proto = "void crowd_fx_tick(void)"
-desc = "Per-frame panel animation driven by state 0x8007D78C (1 = crowd_flash: the three panels fold out by 10 degrees per step from step 4 and the fourth sinks 15 per step, to step 12; 2 = shown, then blinking from 31, hidden at 60; 3 = hidden; 0 = idle) and the groups' visibility; the visible mode byte (5 panels / 4 groups, else 0) is picked by comparing record +40 depth with scenery node 0's. (Subsystem: arena fx.)"
+desc = "Per-frame panel animation driven by state 0x8007D78C (1 = announce_table_break: the three panels fold out by 10 degrees per step from step 4 and the fourth sinks 15 per step, to step 12; 2 = shown, then blinking from 31, hidden at 60; 3 = hidden; 0 = idle) and the groups' visibility; the visible mode byte (5 panels / 4 groups, else 0) is picked by comparing record +40 depth with scenery node 0's. (Subsystem: arena fx.)"
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: named and described in the 2026-11-20 static port of the main segment (unverified); no recording has reached it."
@@ -3823,7 +3823,7 @@ validated = "none"
 addr = 0x8001E488
 name = "crowd_fx_reset"
 proto = "void crowd_fx_reset(void)"
-desc = "If the crowd-effect nodes are built: hides them in a ladder / cage match, else crowd_update and crowd_group_hide (which shows) on both groups. If not built: loads meshes and textures into the nodes (no node_sprite_init), group record +36 = 20.0, and sets 0x8007D79A. (Subsystem: arena fx.)"
+desc = "If the crowd-effect nodes are built: hides them in a ladder / cage match, else announce_table_reset and table_group_show (which shows) on both groups. If not built: loads meshes and textures into the nodes (no node_sprite_init), group record +36 = 20.0, and sets 0x8007D79A. (Subsystem: arena fx.)"
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: named and described in the 2026-11-20 static port of the main segment (unverified); no recording has reached it."

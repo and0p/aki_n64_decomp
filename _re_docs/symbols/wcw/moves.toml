@@ -3,38 +3,57 @@
 
 [[func]]
 addr = 0x800A2400
-name = "wrestler_move_anim"
-proto = "s16 wrestler_move_anim(struct Wrestler *w, s16 part)"
-desc = "Animation for part (0 attacker, 1 receiver, ...) of w's current move: g_moveset_anims[moveset][g_move_anim_first[move_slot] + part] + 0xD82."
-status = "confirmed"
+name = "anim_style"
+proto = "s16 anim_style(Wrestler *w, s16 part)"
+desc = "Returns the animation id of part `part` (0 attacker, 1 receiver, ...) of the wrestler's current move: the move's first animation index plus part, looked up in its move set's animation list, plus 3458."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_move_anim (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A63F8
-name = "wrestler_set_move"
-proto = "void wrestler_set_move(struct Wrestler *w, s8 moveset, s16 slot)"
-desc = "Selects move slot from a move set and unpacks its record into w->move."
-status = "confirmed"
+name = "wrestler_start_move"
+proto = "void wrestler_start_move(Wrestler *w, s8 slot, s16 move)"
+desc = "Sets the wrestler's current move (move_slot = the move set's slot, move_num = move) and unpacks that move's 24-byte record into move_params and move. Unlike Revenge it sets no favourite-move flag."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_set_move (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A649C
-name = "move_texture_stamp"
-proto = "void move_texture_stamp(struct Wrestler *w, struct Wrestler *src, s16 slot)"
-desc = "Like wrestler_set_move but takes the move set from src->slot."
+name = "wrestler_set_generic_move"
+proto = "void wrestler_set_generic_move(Wrestler *w, s16 move)"
+desc = "Selects generic move `move` for w: move_slot = w's own slot, move_num = move, and unpacks the move's 24-byte record from the generic move file (0x800F8608) into move_params. World Tour stores move_slot before move_num."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_grapple.cpp"
+ported = "full"
+notes = "Renamed from move_texture_stamp (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A6514
 name = "move_record_unpack"
-proto = "void move_record_unpack(struct MoveParams *dst, u32 *packed)"
-desc = "Unpacks a 24-byte bit-packed move record into MoveParams."
-status = "confirmed"
+proto = "void move_record_unpack(u8 *params, u32 rec)"
+desc = "Unpacks a 24-byte bit-packed move record into the move parameter bytes (id, end value, power, spirit, joints, damage per region, follow-ups) and the move flags word, sign-extending the 6-bit signed fields. Three damage fields are 4 bits wide here (3 in Revenge)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009DF20
-name = "move_apply_hit"
-proto = "void move_apply_hit(struct Wrestler *a, struct Wrestler *b, struct Wrestler *c)"
-desc = "Called by the attacker when move_frames_left reaches 1, with (self, self, opponent); probably applies damage/effects."
-status = "confirmed"
+name = "apply_damage"
+proto = "s16 apply_damage(Wrestler *w, Wrestler *att, Wrestler *d)"
+desc = "Applies a move's damage to the defender: region-condition, header-stat and spirit parts scaled by power, multipliers for SPECIAL and traits, health and health_max loss, region condition drops and injured region, spirit to both and the hit flags. Returns the damage."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
+notes = "Renamed from move_apply_hit (2026-12-10): checked against this game's code."
 
 [[data]]
 addr = 0x800E7BD0
@@ -45,67 +64,85 @@ status = "confirmed"
 
 [[data]]
 addr = 0x800F1D60
-name = "g_moveset_hdr"
+name = "A_ATTRS"
 type = "u8[4][0x20]"
-desc = "Move-set file 0 (header) per wrestler slot."
+desc = "Per slot 32-byte wrestler attribute records (Wrestler.attrs points here, set at match setup), loaded from each wrestler's base move-set file by match_load_movesets (0x800B07C0) and read by apply_damage (0x800B3400)."
 status = "confirmed"
+notes = "Renamed from g_moveset_hdr (2026-12-10)."
 
 [[data]]
 addr = 0x800F1DE0
-name = "g_moveset_x60"
+name = "A_SLOT_MOVE_VARIANTS"
 type = "u8[4][0x60]"
-desc = "Move-set file 3 (0x60-byte block) per wrestler slot."
+desc = "Per slot (the defender's), 96 bytes of 2-bit move-variant entries packed four per byte by global move id (base file + 3, loaded by 0x800B07C0); move_anim_offset (0x800A7750) adds entry + 1 to the attacker's move_num to pick the response move. (type: u8[4][0x60])"
 status = "confirmed"
+notes = "Renamed from g_moveset_x60 (2026-12-10)."
 
 [[data]]
 addr = 0x800F1F60
-name = "g_moveset_anims"
+name = "A_MOVE_ANIMS"
 type = "u8[4][0x4D0]"
-desc = "Move-set file 2 (animation lists) per slot, after an 8-byte gap."
+desc = "Per slot 0x4D0-byte block holding the wrestler's u16 move-part animation codes (base file + 2, loaded at +8 by 0x800B07C0); the anim id is entry + 3458 (0x800A2400 reads A_MOVE_ANIMS + 8 + 0x4D0*set + 2*index). (type: u8[4][0x4D0])"
 status = "confirmed"
+notes = "Renamed from g_moveset_anims (2026-12-10)."
 
 [[data]]
 addr = 0x800F32A0
-name = "g_moveset_moves"
+name = "A_MOVESETS"
 type = "u8[4][0x14D8]"
-desc = "Move-set file 1 (222 x 24-byte move records) per slot, after an 8-byte gap."
+desc = "The four wrestlers' move sets, 5336 bytes per slot, loaded at +8 from base file + 1 by 0x800B07C0: 24-byte move records (222) unpacked by wrestler_start_move (0x800A63F8) from A_MOVESETS + 8 + slot*5336 + move*24. (type: u8[4][0x14D8])"
 status = "confirmed"
+notes = "Renamed from g_moveset_moves (2026-12-10)."
 
 [[data]]
 addr = 0x800F8600
-name = "g_global_moves"
-desc = "File 221 loaded at +8: 42 generic move records (24 bytes, same packing as move sets) used by move_texture_stamp for crashes, block spirit (2/3: power 0), pins, ropes and the like."
+name = "A_GENERIC_MOVES"
+desc = "File 221, loaded at +8 by 0x800B07C0: the generic 24-byte move records (same packing as the move sets) unpacked by wrestler_set_generic_move (0x800A649C) from A_GENERIC_MOVES + 8 + move*24, for crashes, block spirit, pins, ropes and the like. (type: u8[8 + 42*24])"
 status = "confirmed"
+notes = "Renamed from g_global_moves (2026-12-10)."
 
 [[func]]
 addr = 0x800C6DFC
 name = "grapple_choose_move"
-proto = "void grapple_choose_move(struct Wrestler *atk, struct Wrestler *def, u16 buttons)"
-desc = "Turns grapple input into a move: picks the move-set slot from grapple_ctx, buttons and d-pad (g_grapple_slots), or a state pair (Irish whip, rear carry, ...); then counts stats and checks for a reversal."
-status = "confirmed"
+proto = "s32 grapple_choose_move(Wrestler *att, Wrestler *def, u16 buttons)"
+desc = "Turns the grapple input into a move or a pair state by att's grapple context (rear lift/carry, apron and corner moves, Irish whip, special, double-button move, strike exchange, g_grapple_slots), counts stats and checks for a reversal. Returns 0 move set, 1 pair state, 2 no input applied, 3 reversed."
+status = "likely"
 notes = "Front: slot = g_grapple_slots[6*strong + 3*(B) + dir(0 none,1 up,2 down)]. Rear: g_grapple_slots[12 + 4*strong + 2*(B) + (any dir)]. Corner: 83 / 88 / 93 (up) / 98 (down). Special: 58 front, 69 rear. C-down = Irish whip (states 10/11; 12/13 or 14/15 in the DEF_ON_APRON/ATK_ON_APRON contexts, which also use slots 105/106 for A/B). Rear grapple + R = states 102/103 (FAQ: put the opponent on your shoulders), rear + L = 100/101. Strong front B with header.traits & 1 = states 68/69. If the move can't be done (move.flags & 0x3000), falls back to states 70/71 or slot+5."
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C7680
 name = "grapple_check_reversal"
-proto = "s32 grapple_check_reversal(struct Wrestler *atk, struct Wrestler *def)"
-desc = "If def has CAN_REVERSE and the move is reversible (move.flags & 1), gives def its counter move (reversal_variant, or slots 70/71 rear, 185/186 turnbuckle) and sets def REVERSING."
+proto = "s32 grapple_check_reversal(Wrestler *att, Wrestler *def)"
+desc = "After att picks a reversible grapple move on a def that can reverse: from behind def gets its own move 70/71, on the apron 185/186 (returns 1); from the front or in the corner def is marked REVERSING and gets reversal_variant from att's move set (returns 0)."
 status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A7750
-name = "reversal_variant"
-proto = "s16 reversal_variant(struct Wrestler *atk, struct Wrestler *def)"
-desc = "Counter slot = atk->move_slot + 1..4, where the variant is 2 bits per global move id in the defender's move-set file 3 (g_moveset_x60). A debug override picks it from the d-pad while Z is held."
-status = "confirmed"
-notes = "This is why grapple moves (except weak A) occupy 5 consecutive slots: the move and its 4 reversal variants."
+name = "move_anim_offset"
+proto = "s16 move_anim_offset(Wrestler *att, Wrestler *def)"
+desc = "The defender's counter slot for the attacker's current move: att's move_num plus 1..4, from the 2-bit entry for the move id in the defender's per-slot move-set file 3 (g_moveset_x60). A debug flag lets the defender pick it with Z + d-pad. Revenge indexes a build table via attrs +32 and has no debug override."
+status = "likely"
+notes = "This is why grapple moves (except weak A) occupy 5 consecutive slots: the move and its 4 reversal variants. Renamed from reversal_variant (2026-12-10): checked against this game's code."
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A6808
-name = "move_count_stats"
-proto = "void move_count_stats(struct Wrestler *atk, struct Wrestler *def, s16 category)"
-desc = "Maps the attacker's move slot to statistic categories for both sides (stat_category), and increments g_move_stats[wrestler][category]."
-status = "confirmed"
+name = "move_stat_count"
+proto = "void move_stat_count(Wrestler *w, Wrestler *other, s16 category)"
+desc = "Sets the statistic category of the move just used for w (and `other`, when given) and counts each in g_move_stats. Unlike Revenge it takes the other wrestler and an explicit category (58 picks by w's state, 0 maps move_num through tables)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+notes = "Renamed from move_count_stats (2026-12-10): checked against this game's code."
 
 [[data]]
 addr = 0x800E7920
@@ -118,7 +155,7 @@ status = "confirmed"
 addr = 0x80061890
 name = "g_move_stats"
 type = "u32[4][116]"
-desc = "Per wrestler: 58 categories x 2 words; word 0 counts moves of that category (-1 = not tracked)."
+desc = "Per-slot move statistics, 58 categories of two u32 counters (word 0 counts moves of the category, -1 = not tracked), as Revenge A_MOVE_STATS (87 categories there)."
 status = "likely"
 
 # --- grapple flow; see individual_games/wcw_world_tour/grapples.md ---
@@ -126,150 +163,214 @@ status = "likely"
 [[func]]
 addr = 0x800C4054
 name = "grapple_lock_attacker"
-proto = "s16 grapple_lock_attacker(struct Wrestler *w, struct Wrestler *def)"
-desc = "Lock-up: while state_timer < the lock frames (6, 10 test of strength) slides by slide_vel and turns by turn_step; then sets the facing and opens the input window in state_timer: 60 weak, 90 strong, 60 apron/ropes, 30 if the defender is SPECIAL (the 0x40000 context jumps to step 7)."
-status = "confirmed"
+proto = "s32 grapple_lock_attacker(Wrestler *w, Wrestler *def)"
+desc = "One frame of the attacker's side of the lock-up: slides and turns until its lock frames pass, then sets the lock-up facing and the input window in count_timer (90 strong, 60 weak or apron, 30 against a SPECIAL defender; the mutual lock-up jumps to step 7). Returns 1 when done. Revenge inlines this in the state."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C45E8
 name = "grapple_lock_defender"
-proto = "s16 grapple_lock_defender(struct Wrestler *w, struct Wrestler *atk)"
-desc = "Defender side of the lock-up: turns by turn_step (and slides only across the ropes) until its lock frames pass, then sets its facing."
-status = "confirmed"
+proto = "s32 grapple_lock_defender(Wrestler *w, Wrestler *att)"
+desc = "One frame of the defender's side of the lock-up: turns (and slides only when the attacker is on the apron) until its turn frames pass, then takes its lock-up facing (step 7 in a mutual lock-up). Returns 1 when done."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C78B0
 name = "grapple_defender_input"
-proto = "void grapple_defender_input(struct Wrestler *w, struct Wrestler *atk, u16 pressed)"
-desc = "The defender's single reversal try: the first A/B/L/R press sets flags_lo 0x200000 and, if chance_roll(w, 0) wins (spirit table: 100 -> 500, 81 -> 333, 61 -> 250, 31 -> 125, 11 -> 62, else 31), CAN_REVERSE. Not allowed when only the attacker is SPECIAL. Debug: 0x800F16E0 & 1 with Z held grants it."
-status = "confirmed"
+proto = "void grapple_defender_input(Wrestler *d, Wrestler *att, u16 pressed)"
+desc = "The defender's single reversal try in a lock-up: the first A/B/L/R press marks it tried and, if chance_roll wins, can-reverse; not allowed when only the attacker is SPECIAL. A debug flag with Z held grants it."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009EBF0
 name = "chance_roll"
-proto = "s16 chance_roll(struct Wrestler *w, struct Wrestler *other, s16 kind)"
-desc = "Computes a chance (capped at 1000) for one of ~15 situations from spirit, health or move fields (tables at 0x800E6D60-0x800E6ED2) and rolls it with sub_800A0410. Kind 0 = grapple reversal by spirit."
-status = "confirmed"
+proto = "s32 chance_roll(Wrestler *w, Wrestler *o, u16 kind)"
+desc = "Computes a chance (capped at 1000) for one of 16 situations (reversal, bleeding, TKO, escape...) from spirit, health or move/header fields and rolls it with chance_check. Kind numbering differs from Revenge past 10."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A039C
 name = "rand_pool_next"
-desc = "Bays-Durham shuffle: returns g_rand_pool[rng_main() & 31] (0..999) and refills that slot with rng_match."
+desc = "Returns a value 0-999 from the 32-entry random pool (slot picked by rng_main) and refills that slot with rng_match."
 status = "likely"
+proto = "s16 rand_pool_next()"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_rng.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x800F06D0
-name = "g_grapple_input"
+name = "A_DPAD_WORD"
 type = "u16[4]"
-desc = "Per slot: the button (A/B/C-down, or L/R from behind) pressed in the grapple window, ORed with the held d-pad bits; read by grapple_choose_move."
+desc = "Per slot input word: the d-pad bits gathered while a strike / grapple / get-up button is held (or the combo's pressed buttons with the held d-pad); picks the grapple move, strike variant, combo step and tag-in direction."
 status = "confirmed"
+notes = "Renamed from g_grapple_input (2026-12-10)."
 
 [[func]]
 addr = 0x800C5C7C
-name = "grapple_reach_anim"
-proto = "void grapple_reach_anim(struct Wrestler *w, struct Wrestler *opp, u16 buttons, s32 angle_to_opp)"
-desc = "Starts the grab reach: 3365 from the apron (ctx APRON_REACH), runner catch (ctx CATCH_RUNNER, move slot 78/79, +2 strong) when the opponent is RUNNING with run_flags & 0x120, 2956 from the floor into the ring, else 2933 strong / 2932 weak."
-status = "confirmed"
+name = "grapple_attempt_start_anim"
+proto = "void grapple_attempt_start_anim(Wrestler *w, Wrestler *o, u16 input, s32 angle)"
+desc = "Picks what the attacker plays when a grapple attempt starts: the apron reach (3365), a runner catch move (slot 78+), the reach in from the floor (2956), or 2933 strong / 2932 weak."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_grapple.cpp"
+ported = "full"
+notes = "Renamed from grapple_reach_anim (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C5210
-name = "grapple_contact"
-proto = "s8 grapple_contact(struct Wrestler *w)"
-desc = "During the reach animation's active window: index of a wrestler whose pelvis is within 30 of a hand (45 from the floor into the ring) or within 56 of a point ahead; 85 from the pelvis for a runner catch. -1 if none."
+name = "grapple_attempt_target"
+proto = "s8 grapple_attempt_target(Wrestler *w)"
+desc = "Grapple contact test: during the reach animation's active window, returns the slot of the first strike_targets candidate the grappler reaches (runner catch: body point within 90, no angle test; grappler on the floor at one in the ring: joints 17 / 19 within 45; apron reach: joint 17 within 30; else a point 43 ahead within 56), or -1."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_ai.cpp"
+ported = "full"
+notes = "Renamed from grapple_contact (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C2A00
-name = "grapple_connect"
-proto = "s32 grapple_connect(struct Wrestler *atk, struct Wrestler *def)"
-desc = "Decides what a connected grab becomes: REAR, turnbuckle pull-down (0x6D/0x6E), runner catch (0x48/0x49), parry by a dodging defender, MUTUAL lock-up, test of strength (both reaching, both health >= 151), floor-to-apron/ring (0x6B/0x6C) or a normal lock-up via grapple_lock."
-status = "confirmed"
+name = "grapple_attempt_resolve"
+proto = "s32 grapple_attempt_resolve(Wrestler *att, Wrestler *def)"
+desc = "Decides what a grapple attempt that reached the defender becomes: rear grab, turnbuckle/dive pull-down (0x6D/0x6E), runner catch (0x48/0x49), dodge, mutual lock-up, test of strength, floor-to-apron, double team or a normal lock-up; returns 1 when the pair is set."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_grapple.cpp"
+ported = "full"
+notes = "Renamed from grapple_connect (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800C3228
 name = "grapple_lock"
-proto = "void grapple_lock(struct Wrestler *atk, struct Wrestler *def)"
-desc = "Sets the lock-up context (CORNER after a whip into the corner, ATK_ON_APRON / DEF_ON_APRON dropping STRONG, else HOLD), puts the pair in states 0x3E/0x3F (0x40/0x41, 0x64/0x65 or 0x6B/0x6C for the special cases) and links them."
-status = "confirmed"
+proto = "void grapple_lock(Wrestler *att, Wrestler *def)"
+desc = "Starts a grapple pair once the attacker's grab connects: sets the lock-up context in att->flags78 (corner, apron, HOLD; STRONG dropped on the apron), puts the pair in 0x3E/0x3F (0x64/0x65 from behind on the apron, 0x6B/0x6C floor to apron/ring, 0x40/0x41 test of strength) and links them."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009FEEC
 name = "relative_facing"
-proto = "u16 relative_facing(struct Wrestler *a, struct Wrestler *b)"
-desc = "Bits: 1 = a faces b (within +-90 deg), 2 = a faces away; 4 = b faces a, 8 = b faces away from a (so a is behind b). grapple_connect sets REAR from bit 8."
-status = "confirmed"
+proto = "u16 relative_facing(Wrestler *a, Wrestler *b)"
+desc = "Returns how two wrestlers face each other as bits, measured between their pelvis points: 1 a faces b / 2 not; 4 b faces a / 8 b faces away (a behind b). Unlike Revenge's relative_facing it only measures, writing no flags."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C3798
 name = "double_team_check"
-proto = "void double_team_check(struct Wrestler *atk, struct Wrestler *def)"
-desc = "If def is already held in a normal lock-up (state 0x3F, HOLD) whose window has run under 11 frames, and both attackers are in the same place (ring or floor) and the new one is not on the apron, starts a double team: 0x100 both in front, 0x200 both behind, 0x400 one of each."
-status = "confirmed"
+proto = "s32 double_team_check(Wrestler *att, Wrestler *def)"
+desc = "When def is already held in a plain lock-up (0x3F, HOLD, under 11 frames) and att joins from the same place (ring or floor, not the apron), starts a double team, the kind by who is behind (0x100 both front, 0x200 both behind, 0x400 mixed). Returns 1 when started."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C399C
 name = "double_team_start"
-proto = "void double_team_start(struct Wrestler *first, struct Wrestler *second, struct Wrestler *def, u16 kind)"
-desc = "Puts the trio in states 0x68 (leader), 0x69 (helper), 0x6A (receiver), marks which side each attacker stands on (ctx 0x800 / 0x1000), copies the kind and STRONG into the leader's grapple_ctx and links all three."
-status = "confirmed"
+proto = "void double_team_start(Wrestler *a, Wrestler *b, Wrestler *victim, u16 kind)"
+desc = "Puts three wrestlers into a double team: leader 0x68, helper 0x69, victim 0x6A; marks each attacker's side by facing, lets a helper with header trait 0x1 lead instead, copies STRONG and the kind into the leader and links all three."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C4964
 name = "double_team_place"
-proto = "void double_team_place(struct Wrestler *w, struct Wrestler *def, f32 *spot)"
-desc = "Picks a double-team attacker's spot relative to the receiver's pelvis and facing (front (+-50, 80), behind (+-50, -80), mixed (0, +-80)) and its facing, and starts a 10-frame slide and turn to it."
-status = "confirmed"
+proto = "void double_team_place(Wrestler *w, Wrestler *o, u32 place)"
+desc = "Places a double-team attacker relative to the receiver by kind (both in front, both behind, one behind) and side, then starts a 10-frame slide and turn there. Kind bits are 0x100/0x200/0x400 here."
+status = "likely"
 
 # --- strikes and blocking (strikes.md, 2026-10-30) ---
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_grapple.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C98B8
 name = "strike_hit_test"
-proto = "s8 strike_hit_test(struct Wrestler *att, s16 mode)"
-desc = "During the animation window: candidates from strike_targets, same-area rule, pelvis distance < 175, then each hit joint's point(s) within r_target + r_att of the target's pelvis or head (x/z only). Returns the wrestler hit or -1. Mode 3: weapon tip."
-status = "confirmed"
+proto = "s32 strike_hit_test(Wrestler *w, s16 kind)"
+desc = "Returns the wrestler slot a strike of the given kind reaches this frame (or -1): inside the move's active window, candidates from strike_targets, same-place rule, then limb points against the target's pelvis and head with summed radii (kind 3: weapon)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CA318
-name = "strike_targets"
-proto = "void strike_targets(struct Wrestler *att, s16 mode, s8 out[4])"
-desc = "Lists wrestlers that can be hit / grabbed in this mode (flag masks per mode), current opponent first; mode 0 (grapples) skips the tag partner."
+name = "hit_candidates"
+proto = "void hit_candidates(Wrestler *w, s16 kind, s8 *out)"
+desc = "Fills out[0..3] with the slots a strike or grab of the given kind can reach (-1 for none) by per-kind state, exclude and require flag masks, kind 0 skipping the tag partner in team matches; the current opponent is moved to out[0]. Used by strike_hit_test and the AI."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from strike_targets (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800CA9B0
 name = "strike_land"
-proto = "void strike_land(struct Wrestler *att, struct Wrestler *def, u32 kind)"
-desc = "Applies a strike: breaks up pins and holds, block / block counter / 0x3A, else sets def.hit_info (kind, back, height), damage, aftermath, and picks flinch / stagger / knockdown from weighted tables by hits_taken and health bracket; state 0x24."
-status = "confirmed"
+proto = "void strike_land(Wrestler *att, Wrestler *def, u32 hit_bits)"
+desc = "Applies a landed strike from att to def: breaks up a pin or hold def is in, handles blocks and counters, deals damage, and picks def's reaction bits (rolls or weighted tables by health and hits in a row), ending in hit reaction 0x24."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CB694
 name = "block_counter"
-proto = "s32 block_counter(struct Wrestler *blocker, struct Wrestler *att)"
-desc = "Just-frame block: if the block began <= 0x800E7950[header 0x18/0x19] frames ago (3 or 0; frame 3 = 50%), links both and sends them to states 0x51/0x52 (0x6B/0x6C for slot 131). Returns non-zero when caught."
-status = "confirmed"
+proto = "s32 block_counter(Wrestler *blocker, Wrestler *att)"
+desc = "Catches a strike with a block in time: if the blocker's block began within its header's window (byte 0x18, 0x19 for far strikes 120/121; frame 3 is 50%), records which strike, plays sound 279, counts stats, pairs both and sends them to 0x51/0x52 (0x6B/0x6C for slot 131). Returns 1 when caught."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800C9680
 name = "joint_radii_init"
-proto = "void joint_radii_init(struct Wrestler *w)"
-desc = "Fills g_joint_radii for a wrestler from each joint's mesh x/z extent times the per-joint factor at 0x800E7958."
+proto = "void joint_radii_init(Wrestler *w)"
+desc = "Fills g_joint_radii for a wrestler's joints 1-19: half the larger of each joint mesh's x and z extents, times a per-joint factor (0x800E7958)."
 status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009FE04
 name = "xz_within"
-proto = "s32 xz_within(f32 *a, f32 *b, f32 r, f32 *angle_out)"
-desc = "Horizontal distance test through vec_xz_dist_angle (true when closer than r, as used by the hit tests)."
+proto = "s32 xz_within(Vec3 *from, Vec3 *to, f32 radius, void *out)"
+desc = "Whether `to` is within `radius` of `from` in x/z (distance <= radius), filling vec_xz_dist_angle's record into out when not null."
 status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x800F1A20
-name = "g_joint_radii"
+name = "A_JOINT_RADIUS"
 type = "f32[4][23]"
-desc = "Per-wrestler collision radius of each joint (1-19 used): pelvis 28.9, head 13.5 (19.5 for Nash), hand 11."
+desc = "Per slot (92 bytes), each joint's collision / reach radius indexed by the 1-based joint number (1-19 used, entry 0 unused): pelvis 28.9, head 13.5 (19.5 for Nash), hand 11; filled by 0x800C9680 and read by the strike reach checks (0x800C98B8)."
 status = "confirmed"
+notes = "Renamed from g_joint_radii (2026-12-10)."
 
 [[data]]
 addr = 0x800E79BC
@@ -280,64 +381,92 @@ status = "confirmed"
 
 [[func]]
 addr = 0x800BA694
-name = "strike_across_ropes"
-proto = "void strike_across_ropes(struct Wrestler *w, struct Wrestler *opp, u16 dpad, void *ctx)"
-desc = "Picks a strike between areas: opponent in the ring -> state 0x1A (slot 130), on the floor -> 0x1B (131), on the apron -> 0x1C (132/133 by facing); d-pad vs ring-zone tables 0x800E7070/0x800E7078 can force 0x1A/0x1B."
+name = "apron_strike_start"
+proto = "void apron_strike_start(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
+desc = "Starts a strike from the apron at the opponent across the ropes: by the d-pad toward / away from the ring, else by where the opponent is: in the ring 0x1A, on the floor 0x1B, on the apron 0x1C with flags_hi 0x20 marking the turn side."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from strike_across_ropes (2026-12-10): checked against this game's code."
 
 [[data]]
 addr = 0x800F0720
-name = "g_opp_angle"
+name = "A_OPP_REL"
 type = "s32"
-desc = "Angle from the updating wrestler to its opponent (x/z), set each update by wrestler_update."
+desc = "The opponent-relation record of the wrestler being updated, passed by address to the stand inputs (input_strike / input_grapple / input_l / input_cup_opponent / apron_strike_start): +4 f32 distance (A_OPP_DISTANCE), +0xC s32 angle toward the opponent (A_FACING_TO_OPPONENT); +0 and +8 are never seen accessed."
 status = "confirmed"
+notes = "Renamed from g_opp_angle (2026-12-10)."
 
 [[data]]
 addr = 0x800F0724
-name = "g_opp_dist"
+name = "A_OPP_DISTANCE"
 type = "f32"
-desc = "x/z distance from the updating wrestler's pelvis to its opponent's; > 95 picks the far tap strike."
+desc = "x/z distance from the updating wrestler to its opponent, written each frame by wrestler_update (wrestler_dist_angle) and read by the state handlers (often passed as raw bits to anim_pick / walk_step)."
 status = "confirmed"
 
 # --- knockdowns (knockdown.md, 2026-10-30) ---
+notes = "Renamed from g_opp_dist (2026-12-10)."
 
 [[func]]
 addr = 0x800A7944
-name = "wrestler_neutral_by_pose"
-proto = "void wrestler_neutral_by_pose(struct Wrestler *w)"
-desc = "After a move: picks the next state from the animation's pose class (0/1 recover, 2 -> 0x2A, 3 dazed, 4/5 stand, 7-0x1C down face up (odd) / face down (even)); AnimPlayer +6 == 5 -> corner slump 0x13."
-status = "confirmed"
+name = "wrestler_settle_pose"
+proto = "void wrestler_settle_pose(Wrestler *w)"
+desc = "After a move, puts the wrestler in the state its animation ends in: corner slump (0x13, step 2) for location 5, else by end pose: settle 0x27, off balance 0x2A, dazed 0x29, standing, or lying (0x28) face up / down."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_unsorted.cpp"
+ported = "full"
+notes = "Renamed from wrestler_neutral_by_pose (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800BC460
 name = "wait_for_diver"
-proto = "s32 wait_for_diver(struct Wrestler *w)"
-desc = "True (and marks the diver's dive_flags 0x10) when a wrestler targeting w is in a top-rope dive (states 0x5D-0x5F, steps 2-3); keeps w lying down."
+proto = "s32 wait_for_diver(Wrestler *w)"
+desc = "True when another wrestler whose opponent is w is mid top-rope dive at it (states 0x5D-0x5F, steps 2-3, airborne, not landed); marks that diver's flags_ea 0x10. The lying states use it to keep w down instead of getting up."
 status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800BBFC4
 name = "get_up_anim"
-proto = "s16 get_up_anim(struct Wrestler *w)"
-desc = "Get-up animation: SPECIAL 3060/3061 (-2 with trait 0x40000), else 3043 + speed (g_last_damage >= 15 / >= 22, or health_eff < 128 / < 64), +6 face down."
-status = "confirmed"
+proto = "s16 get_up_anim(Wrestler *w)"
+desc = "Picks a wrestler's get-up animation (3060/3061 for SPECIAL, else 3043 + a speed from last damage or health, +6 face down), stores it in the slot's s16 at 0x800F1970 and returns it."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800DD200
 name = "wrestler_may_act"
-proto = "s32 wrestler_may_act(struct Wrestler *w)"
-desc = "Whether a wrestler may attack: singles, rule 0x40 (no tagging), legal, teammate flags_hi 0x800, or a legal wrestler on the floor."
-status = "confirmed"
+proto = "s32 wrestler_may_act(Wrestler *w)"
+desc = "Whether a wrestler may act: always outside tag matches or with tag rules off, for the legal man, or when the partner flag 0x800 is set; otherwise only while a legal wrestler still in the match is on the floor."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_stand.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A7300
-name = "move_followup"
-proto = "s32 move_followup(struct Wrestler *att, struct Wrestler *def)"
-desc = "After a grapple move: pose class 5 -> rear grapple (0x3E/0x3F); move flags 0x3C00 -> pin 0x37/0x38 (0x400) or hold 0x35/0x36; next_slot 123/124 -> strong strike, 136-144 -> 0x51/0x52, else the chained move as 0x4C/0x4D. Returns 0 when nothing follows."
-status = "confirmed"
+name = "move_chain_check"
+proto = "s32 move_chain_check(Wrestler *w, Wrestler *o)"
+desc = "At the end of a grapple move, decides what the attacker and defender go into next: the rear lock-up pair 0x3E / 0x3F (end pose 5), a pin (0x37 / 0x38) or hold (0x35 / 0x36) by move flags 0x3C00, a strong strike, the strike-counter pair 0x51 / 0x52, or a chained move 0x4C / 0x4D. Returns 0 when nothing follows. Unlike Revenge there is no unlinked state-7 case and the slot ranges and flags differ."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from move_followup (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A483C
 name = "pair_follow"
-desc = "Keeps a linked receiver snapped to its attacker during a move (tolerance in the last argument)."
+desc = "keep_in_bounds for a wrestler following its pair, passing w's animation player and the given mask and joints. Used by move and hold states to keep a linked pair inside the ring."
 status = "likely"
+proto = "u32 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_grapple.cpp"
+ported = "full"
+

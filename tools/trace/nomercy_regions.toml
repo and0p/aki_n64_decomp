@@ -81,6 +81,13 @@ size = 0x8
 # rng_main is an input the host gives the replay each frame: the camera draws from it outside the match
 # logic (a camera cut at the start of a grapple move), so its end-of-frame value is not the oracle's.
 g_rng_main_state = "ignore"
+# A_RESULT_SHOWN / A_PLAY_LOCK: written by hud_result_message, which the replay leaves to the host (host_hud); compared as unknown, as they
+# were while no [[data]] entry named them (2026-12-09).
+A_RESULT_SHOWN = "unknown"
+A_PLAY_LOCK = "unknown"
+# Set by the match end and the tag code, consumed and cleared by camera_update in the same frame; the replay
+# leaves the camera to the host.
+A_CAM_REQUEST = "unknown"
 
 [header]
 # Structs the C++ header gives host pointers instead of N64 addresses (not N64-layout mirrors).

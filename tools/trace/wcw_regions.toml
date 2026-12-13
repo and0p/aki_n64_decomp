@@ -1,0 +1,22 @@
+# WCW vs. nWo: World Tour (US): the regions tools/trace/fields.py lays out. There is no trace recorder for this
+# game (the emulator build loads No Mercy only); the file exists so that the header generator
+# (py tools/trace/fields.py --game wcw header src/wt/wt_types.h) and the disassembler's field names work.
+# Format as nomercy_regions.toml.
+
+[[region]]
+name = "wrestlers"
+addr = 0x800F07F0
+size = 0xE80                 # 4 x 928
+type = "struct Wrestler[4]"
+
+[[region]]
+name = "ai_blocks"
+addr = 0x800F1710
+size = 0x150                 # 4 x 84 (g_ai_state)
+type = "struct AiBlock[4]"
+
+[header]
+base = "wt_base.h"
+namespace = "wt"
+# World Tour has no handler context record (types.h): every struct here is an N64-layout mirror.
+host_structs = []

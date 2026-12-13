@@ -5,7 +5,7 @@
 addr = 0x80004D24
 name = "file_lookup"
 proto = "void file_lookup(struct FileInfo *info, u16 file)"
-desc = "Fills info with ROM start/end, unpacked size and packed length of archive file 1..5498."
+desc = "Fills info with ROM start/end, unpacked size and packed length of archive file 1..5498. [Paired with Revenge file_lookup (0x800035B4) by the earlier World Tour -> Revenge match (World Tour named file_lookup (from_nomercy.toml, now)), guess]"
 status = "confirmed"
 notes = "Hangs (infinite loop) on file 0 or >= 5499. Offsets are relative to ROM 0x39490; bit 0 of the offset entry marks LZSS."
 
@@ -13,21 +13,21 @@ notes = "Hangs (infinite loop) on file 0 or >= 5499. Offsets are relative to ROM
 addr = 0x80004DDC
 name = "file_load"
 proto = "void file_load(struct FileInfo *info, u16 file, void *dest)"
-desc = "Loads an archive file to dest, decompressing through a temporary heap buffer when packed."
+desc = "Loads an archive file to dest, decompressing through a temporary heap buffer when packed. [Paired with Revenge file_load (0x80004580) by the earlier World Tour -> Revenge match (World Tour named file_load (from_wcw.toml, now)), likely]"
 status = "confirmed"
 
 [[func]]
 addr = 0x80004E8C
 name = "lzss_decompress"
 proto = "void lzss_decompress(u8 *src, u8 *dest)"
-desc = "Okumura-style LZSS: u32 size header, LSB-first flag bytes, 4 KB zero-filled window starting at 0xFEE."
+desc = "Okumura-style LZSS: u32 size header, LSB-first flag bytes, 4 KB zero-filled window starting at 0xFEE. [Paired with Revenge lzss_decode (0x800037F4) by constants (score 1.00), guess; name kept: 1.0 against 3.5]"
 status = "confirmed"
 
 [[func]]
 addr = 0x80007AC0
 name = "tex_pal_load"
 proto = "void tex_pal_load(void *obj, s16 tex_file, s16 pal_file)"
-desc = "Loads a texture file and its palette file into heap buffers owned by obj."
+desc = "Loads a texture file and its palette file into heap buffers owned by obj. [Paired with Revenge texts_init (0x8002AA28) by the earlier World Tour -> Revenge match (World Tour named tex_pal_load (from_nomercy.toml, now)), guess; name kept: 1.0 against 2.5]"
 status = "likely"
 
 [[func]]
@@ -41,7 +41,7 @@ status = "confirmed"
 addr = 0x800097EC
 name = "anim_player_set"
 proto = "void anim_player_set(void *player, s16 anim_id)"
-desc = "Starts animation anim_id (= archive file number, >= 2901) on an animation player, copying its metadata."
+desc = "Starts animation anim_id (= archive file number, >= 2901) on an animation player, copying its metadata. [Paired with Revenge anim_player_set (0x800086A4) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
 status = "confirmed"
 
 [[data]]

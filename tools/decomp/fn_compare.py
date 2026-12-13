@@ -65,7 +65,7 @@ def entry_steps(k, slot, state):
         return [(k, DOUBLE_TEAM_START, (w, WRESTLERS + 856 * ((slot + 2) % 4), WRESTLERS + 856 * ((slot + 1) % 4),
                                         0x1000))]
     steps = [(k, SET_STATE, (w, state))]
-    if state in (0x9E, 0x9F):  # leapfrog / dodge a runner: runner_slot (+0x10), set by input_leapfrog / run_collide
+    if state in (0x9E, 0x9F):  # leapfrog / dodge a runner: runner_slot (+0x10), set by input_run / run_collide
         steps.append((None, POKE, (w + 0x10, slot ^ 1, 4)))
     if state in (0x0D, 0x0F):  # the shove (0x0F onto a table or the steps): state_counter (+0x84) holds the place
         # lockup_place_move found (0x01 / 0x02 the ropes, 0x04 - 0x200 the other places)

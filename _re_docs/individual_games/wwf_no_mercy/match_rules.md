@@ -15,7 +15,7 @@ overlay; `match_load` tests nearly all of them while setting up)
 |-----|--------------------------|
 | 0x1 - 0x800 | only `match_load` (set-up: probably arena, music or presentation choices) |
 | 0x1000 | team play with fixed partners (the partner is slot ^ 2: `ai_decide_in_ring`, `ai_decide_tag`, the lock-up tag checks, mode 143); also run-ins with rule 0x200 (`run_in_check`) |
-| 0x2000 | tag rules (`wrestler_may_act`, `illegal_man_check`, `apron_walk_dpad`, the tag deciders; the partner from 0x8016B92C) |
+| 0x2000 | tag rules (`wrestler_may_act`, `tag_reach_flags_update`, `apron_walk_dpad`, the tag deciders; the partner from 0x8016B92C) |
 | 0x4000 | elimination: **Survival** (with rules 0x100000, slot 0's fall ends it) and **Royal Rumble** (`elimination_record`, AI mode 144, the next entrant through 0xA3) |
 | 0x8000 | a tag variant (`tag_partner_takes_over`, `ai_decide_tag`, `ai_decide_floor`, the HUD panels; one-on-one count-out results in `match_result`) |
 | 0x10000 | cage (`cage_climb_check`, `run_exit_check`, the lock-up's C-right whip into the cage, the camera) |
@@ -218,7 +218,7 @@ a time-limit draw).
   (end_flags 0x100).
 - **Guest referee:** the referee slot (flags_e9 0x04) calls falls and DQs with C-left (0xA9) and counts
   count-outs (0xA8).
-- **Tag:** `illegal_man_check` / `illegal_man_leave`, tagging with C-up (`input_tag`; `tag_exchange` puts the partner on the apron in 0x93 and the legal man in 0x94), the
+- **Tag:** `tag_reach_flags_update` / `illegal_man_leave`, tagging with C-up (`input_tag`; `tag_exchange` puts the partner on the apron in 0x93 and the legal man in 0x94), the
   partner waiting on the apron (0x1B), the double-team finisher (A+B in a strong grapple). In full below.
 
 ## Tag matches (code 2026-11-03, `src/nomercy/nm_tag.cpp`)
@@ -251,14 +251,14 @@ had none (`tag_state` counted up for the two legal men, as `tag_rules_check` say
   wall; on the floor he walks to a point by side and team and climbs up (0x6F, within 10) along that side's
   path. On the apron the partner is in **0x95** (12919, 12920 with the partner down; C-up while the partner is
   in a hold jumps into the ring to help).
-- The partner's readiness (`illegal_man_check`, every frame for a wrestler with a partner): idle_flags
+- The partner's readiness (`tag_reach_flags_update`, every frame for a wrestler with a partner): idle_flags
   **0x08** while it stands (0x01), waits (0x1B step 1), dodges (0x09) or runs (0x03 before step 4) on the
   apron, or is in 0x95's first two steps: then the legal man tags it with the d-pad toward its side; **0x10**
   when perched in the air on the corner (0x0A with act_flags 0x0A) or in 0x95's later steps: then the d-pad
   must point at the corner.
 - `pair_scripted_place` (the placement for 0x94 and many paired states) is in `src/nomercy/nm_tag.cpp`.
 - **Tables:** three breakable tables (location 0x40 / 0x100 / 0x200, `g_tables_intact`); a finisher landing
-  on one breaks it (`finisher_effects`).
+  on one breaks it (`move_table_break`).
 
 ## The result (`match_result`, 0x80117438)
 

@@ -14,11 +14,11 @@ namespace {
 
 enum : u32 {
     A_PROP_TIMER = 0x80083FD8,   // u32: set-piece timer, +1 per tick (see A_PROP_WAIT)
-    A_PROP_PHASE = 0x80083FDC,   // u16: set-piece phase (0 idle; arena 21: 1-4, arena 24: 1-2); see pyro_start (nm_main_backstage.cpp)
+    A_PROP_PHASE = 0x80083FDC,   // u16: set-piece phase (0 idle; arena 21: 1-4, arena 24: 1-2); see props_start (nm_main_backstage.cpp)
     A_AREA_CUR = 0x80083FDE,        // s16: backstage index (arena id - 10); indexes every per-area table below
     A_PROP_SLOW = 0x80083FE0,    // u16: nonzero = the timer ticks only every third call
     A_PROP_WAIT = 0x80083FE2,    // s16: calls left before the next tick (reloaded with 2 when A_PROP_SLOW is set)
-    A_PROP_BASE = 0x80083FE8,    // f32[3]: arena 24's set-piece origin (stored by pyro_start, nm_main_backstage.cpp)
+    A_PROP_BASE = 0x80083FE8,    // f32[3]: arena 24's set-piece origin (stored by props_start, nm_main_backstage.cpp)
 
     A_PROP_NODES = 0x80082D40,   // 9 scene nodes (220 bytes; +24 kind byte, bit 7 = hidden; +28 local matrix)
     A_PROP_RECS = 0x80083500,    // their 9 mesh records (52 bytes)
@@ -240,9 +240,9 @@ void arena_props_animate() {
     flipbook_step(A_TBL_FLIP_B, A_FLIP_B_NODE, A_FLIP_B_DLS);
 
     const s32 idx = arena();
-    if (idx + 10 == 21)       // arena 21 (backstage index 11)
+    if (idx + 10 == arena_id::Area21)       // backstage index 11
         props_area21();
-    else if (idx + 10 == 24)  // arena 24 (backstage index 14)
+    else if (idx + 10 == arena_id::Area24)  // backstage index 14
         props_area24();
 
     node_tree_update(A_ROOT_NODE);

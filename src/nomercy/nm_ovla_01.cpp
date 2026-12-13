@@ -34,11 +34,9 @@ enum : u32 {
     A_ITEM_FLAGS = 0x800BD910,    // u8[25]: 175 flag bits (bit n in byte n / 8, bit n % 8); a copy of the save's
                                   // block at save buffer + 27495 (ovla_800E2C7C / ovla_800E2C44)
     A_PADS = 0x8009EDA0,          // g_pads (Pad[4], 12 bytes each; host mirror)
-    A_SOUND_ON = 0x8009EDD4,      // s16: animation sound events play (nm_main_anim_setup.cpp)
-    A_ARENA_ID = 0x800BD5A0,      // u8: the arena to build (nm_match.cpp copies it to 0x8016B340)
+    A_ARENA_ID_D5A0 = 0x800BD5A0,      // u8: the arena to build (nm_match.cpp copies it to 0x8016B340)
     A_SLOT_BYTES = 0x80091CB5,    // u8[4] 0x80091CB5-0x80091CB8, set to 0xFF at set-up (meaning unknown)
     A_DEPTH_ARG = 0x800A9580,     // s16: passed with the mean depth to ovla_800DEC8C (meaning unknown)
-    A_MODEL_NODES = 0x80091CC0,   // g_model_nodes: 28 nodes x 220 bytes = 6160 a slot; +24 the draw byte
     // ovl_a data / bss.
     A_FRAME_COUNT = 0x800F2950,   // s32: frames this session (cleared at set-up, +1 per ovla_frame)
     A_PADS_LIVE = 0x800F2954,     // s32: pads connected from port 1 up without a gap (menu_pad_update)
@@ -104,7 +102,7 @@ void ovla_entry() { ovla_run(); }
 // N64 0x800D997C: one session of a menu-side overlay pair. anim_index_build; music_update(-1, 0, 0) (stop);
 // gfx_sync_reset; ovla_setup; scene_setup(1) (the hand meshes); ovla_scene_build; gfx_sync_reset; then
 // ovla_frame until it returns nonzero (the partner overlay is done; it has already run ovla_session_end);
-// gfx_sync_end, gfx_sync_reset, ovla_scene_free, gfx_sync_reset, models_reset.
+// gfx_sync_end, gfx_sync_reset, ovla_scene_free, gfx_sync_reset, hand_meshes_free.
 void ovla_run() {
     anim_index_build();
     music_update(-1, 0, 0);
@@ -119,7 +117,7 @@ void ovla_run() {
     gfx_sync_reset();
     ovla_scene_free();
     gfx_sync_reset();
-    models_reset();
+    hand_meshes_free();
 }
 
 // N64 0x800D9A10: sets flag n (0-174) of A_ITEM_FLAGS; other n (unsigned compare) do nothing.
@@ -276,22 +274,22 @@ void item_flags_load() { ovla_800E2C7C(); }
 // N64 0x800DA094: writes A_ITEM_FLAGS into the save buffer and saves (ovla_800E2C44).
 void item_flags_save() { ovla_800E2C44(); }
 
-// N64 0x800DA0B0: session set-up. gfx_flag_clear(A_FRAMES, A_FRAMES + 8); gfx_sync_none; gfx_thread_init (the
-// original passes 480, unread); pads_mode_set(15) (all four pads); attires_alloc; seven ovl_a set-ups; tex_pal_load(1)
+// N64 0x800DA0B0: session set-up. gfx_frame_clear(A_FRAMES, A_FRAMES + 8); gfx_sync_none; gfx_thread_init (the
+// original passes 480, unread); pads_read_mask_set(15) (all four pads); attires_alloc; seven ovl_a set-ups; texts_init(1)
 // in between; ovla_800E19BC(A_FRAMES); ovla_800DEAAC unless context 2 (ovl_d); ovla_800DD1EC; the partner's set-up
 // (0x80106760). Then the ovl_a globals: 0x801066DC = 8, 0x801056E8 = 128, 0x80104CE8 = 0, 0x801064BC / B8 / B4 / B0 =
 // -1, 0x80106660-0x8010666C = 0, 0x80105814 = 0, 0x80104CD0 = 0, 0x80106680 = 64, A_PAD_SEL_SEEN = -1; clears the
 // key-repeat timers; A_FRAME_COUNT = 0; time_usec_sample (starts the frame timer); A_SLOT_BYTES 0x80091CB8 down to
 // 0x80091CB5 = 0xFF; music_master_volume_set(127).
 void ovla_setup() {
-    gfx_flag_clear(A_FRAMES, A_FRAMES + 8);
+    gfx_frame_clear(A_FRAMES, A_FRAMES + 8);
     gfx_sync_none();
     gfx_thread_init();
-    pads_mode_set(15);
+    pads_read_mask_set(15);
     attires_alloc();
     ovla_800E7238();
     ovla_800DF1F0();
-    tex_pal_load(1);
+    texts_init(1);
     ovla_800E49FC();
     ovla_800E347C();
     ovla_800E30DC();
@@ -347,31 +345,31 @@ void ovla_session_end() {
     weapon_off_mask_build();
 }
 
-// N64 0x800DA2EC: builds the session's scene: anim_system_init; A_SOUND_ON = 0 (no animation sounds);
-// ovla_800E5C30; arena_props_build; each slot 0-3 models_init(slot, 0, 0) and wrestler_nodes_mode_set(slot, 128);
-// arena_build(A_ARENA_ID) unless context 0 (ovl_c); main_80015D2C(1); arena_scenery_show(0) (ring scenery hidden).
+// N64 0x800DA2EC: builds the session's scene: anim_system_init; A_ANIM_SOUND_ON = 0 (no animation sounds);
+// ovla_800E5C30; arena_props_build; each slot 0-3 wrestler_model_load(slot, 0, 0) and wrestler_nodes_mode_set(slot, 128);
+// arena_build(A_ARENA_ID_D5A0) unless context 0 (ovl_c); main_80015D2C(1); arena_scenery_show(0) (ring scenery hidden).
 void ovla_scene_build() {
     anim_system_init();
-    mem_w16(A_SOUND_ON, 0);
+    mem_w16(A_ANIM_SOUND_ON, 0);
     ovla_800E5C30();
     arena_props_build();
     for (s32 s = 0; s < 4; s++) {
-        models_init((s16)s, 0, 0);
+        wrestler_model_load((s16)s, 0, 0);
         wrestler_nodes_mode_set((s16)s, 128);
     }
     if (context() != 0)
-        arena_build(mem_u8(A_ARENA_ID));
+        arena_build(mem_u8(A_ARENA_ID_D5A0));
     main_80015D2C(1);
     arena_scenery_show(0);
 }
 
-// N64 0x800DA388: frees the scene: wrestler_model_free for slots 0-3, arena_props_free, hud_free_all, arena_free
+// N64 0x800DA388: frees the scene: wrestler_model_free for slots 0-3, arena_props_free, anim_system_free, arena_free
 // unless context 0, ovla_800E5D50.
 void ovla_scene_free() {
     for (s32 s = 0; s < 4; s++)
         wrestler_model_free((s16)s);
     arena_props_free();
-    hud_free_all();
+    anim_system_free();
     if (context() != 0)
         arena_free();
     ovla_800E5D50();
@@ -380,7 +378,7 @@ void ovla_scene_free() {
 // N64 0x800DA3F4: the mean (integer, rounded toward zero) of (s32) f32 +40 of the record that each slot's model
 // node 1 points to (+20; 0x80091D9C + 6160 x slot), over the slots whose node is not hidden (draw byte +24 bit
 // 0x80 clear) and has a record; 0x7FFFFFFF when there are none. (+40 is likely the draw record's sort key,
-// shadows_update.)
+// scene_depth_update.)
 s32 wrestlers_mean_depth() {
     s32 result = 0x7FFFFFFF;
     s32 sum = 0;
@@ -424,7 +422,7 @@ s32 frames_elapsed() {
 
 // N64 0x800DA568: draws one frame. Unless context 2, ovla_800E2388(this frame's record A_FRAMES + 8 x
 // A_FRAME_INDEX); node_tree_update(A_SCENE_ROOT); ovla_800DEA70 unless context 2; barrier_update; ovla_800E6274(slot,
-// A_FRAME_COUNT) for slots 0-3; objects_draw; arena_tick unless context 0; shadows_update; scene_nodes_select(1);
+// A_FRAME_COUNT) for slots 0-3; objects_draw; arena_tick unless context 0; scene_depth_update; scene_nodes_sort(1);
 // unless context 2, ovla_800DEC8C(wrestlers_mean_depth(), A_DEPTH_ARG); A_FRAMES_ELAPSED = frames_elapsed() (waits
 // for the gfx thread); ovla_800E6EBC; ovla_800DF744; scene_draw; gfx_sync(the frame record); then A_LAST_FB = the
 // record's word +0, A_FRAME_INDEX ^= 1, A_DRAWS += 1.
@@ -440,8 +438,8 @@ void ovla_frame_draw() {
     objects_draw();
     if (context() != 0)
         arena_tick();
-    shadows_update();
-    scene_nodes_select(1);
+    scene_depth_update();
+    scene_nodes_sort(1);
     if (context() != 2) {
         s32 d = wrestlers_mean_depth();
         ovla_800DEC8C(d, mem_s16(A_DEPTH_ARG));

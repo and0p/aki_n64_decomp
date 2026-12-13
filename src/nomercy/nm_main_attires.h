@@ -7,7 +7,7 @@
 
 namespace nm {
 
-void tex_pal_load(s32 which);                                     // 0x8000A4DC
+void texts_init(s32 which);                                     // 0x8000A4DC
 void texts_free();                                                // 0x8000A5C4
 s32 texts_count_free(s32 which);                                  // 0x8000A638
 s32 roster_group_find(s32 roster);                                // 0x8000A6DC

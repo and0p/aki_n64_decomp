@@ -6,14 +6,14 @@
 
 namespace nm {
 
-void hud_tint_text(u32 tlut, u8 channel);                              // 0x80010800
+void tlut_channel_to_ia16(u32 tlut, u8 channel);                              // 0x80010800
 void gfx_pool_alloc(u32 pool, u16 n_vtx, u16 n_cmd);                   // 0x8001089C
 void gfx_pool_reset(u32 pool);                                         // 0x8001092C
 void gfx_pool_free(u32 pool);                                          // 0x80010938
 u32 gfx_pool_take_vtx(u32 pool, u16 n);                                // 0x80010980
 u32 gfx_pool_take_cmds(u32 pool, u16 n);                               // 0x800109E8
 void mesh_morph_load(s16 slot, u32 mesh, u16 file_a, u16 file_b);      // 0x80010A50
-void hud_buffers_free();                                               // 0x80010BD8
+void morph_buffers_free();                                               // 0x80010BD8
 void mesh_morph_lerp(s16 slot, u32 mesh, f32 t);                       // 0x80010C84
 void gu_link_dummy();                                                  // 0x80010D58
 void mtx_perspective_inv(f32 *m, f32 fovy, f32 aspect, f32 near_z, f32 far_z);  // 0x8001106C
@@ -30,7 +30,7 @@ void anim_records_load();                                              // 0x8001
 void anim_records_free();                                              // 0x80011BAC
 u32 anim_events_ptr(s16 anim);                                         // 0x80011D30 (symbol anim_record)
 void anim_system_init();                                               // 0x80011D64
-void hud_free_all();                                                   // 0x80011EE0
+void anim_system_free();                                                   // 0x80011EE0
 void model_part_bounds(s16 slot);                                      // 0x80011FB8
 void model_scale_apply(s16 slot);                                      // 0x800120DC
 void anim_load(s16 slot, s16 anim, s16 frame);                         // 0x80012994

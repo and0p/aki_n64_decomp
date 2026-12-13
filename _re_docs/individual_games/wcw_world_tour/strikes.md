@@ -48,9 +48,9 @@ otherwise it goes by where the opponent is. Their hit tests only accept a target
 
 Run every frame of the strike; returns the wrestler hit, or -1.
 
-1. **Active frames:** only while `anim_frame` is between the animation's `window_start` and
-   `window_end` (`AnimPlayer` +8 / +9). This is the window that sets `flags_hi & 4`
-   (`IN_ANIM_WINDOW`), so that bit means "attack frames active".
+1. **Active frames:** only while `anim_frame` is between the animation's `hit_start` and
+   `hit_end` (`AnimPlayer` +8 / +9). The `flags_hi & 4` (busy) window is a different one:
+   `busy_start` / `busy_end` (`AnimPlayer` +0xC / +0xD, set by `wrestler_tick`; settled 2026-12-11).
 2. **Candidates** (`strike_targets`, `0x800CA318`): every other wrestler without `flags_hi &
    0x14` or `flags_lo & 0x10000`, the current opponent first. In this mode a tag partner **can**
    be hit. (`flags_hi & 4` excludes a wrestler whose own attack is active, so it looks as if a

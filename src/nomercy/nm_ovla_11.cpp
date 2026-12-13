@@ -40,10 +40,9 @@ enum : u32 {
     A_LIGHT_AMB = 0x80106680,     // u8: the ambient byte handed to light_set
     A_TITLE_DEFAULTS = 0x800F6370,  // u16[7][2]: the default holders' roster words per title
     // main segment
-    A_NODES = 0x80091CC0,         // g_model_nodes: 28 nodes x 220 bytes = 6160 a slot
     A_CONTEXT = 0x80097FD8,       // u8: the game's context; 3 in a match
     A_SLOT_TITLE = 0x80091CB5,    // s8[4]: per slot, a title index or -1 (a guess from its use here)
-    A_SLOT_ROSTER = 0x800A9984,   // u16[4]: per slot, a roster word
+    A_SLOT_ROSTER_9984 = 0x800A9984,   // u16[4]: per slot, a roster word
     A_SLOT_ATTIRE = 0x80097EB8,   // u8[4]: per slot, an attire
     A_TITLE_SEL = 0x800AA084,     // s32: a title index (the title at stake? a guess)
     A_TITLES = 0x800A3EB0,        // the title holders: 7 records of 52 bytes; +2 / +3 holder wrestler indexes
@@ -358,7 +357,7 @@ void preview_light_params_set(s32 slot, s32 x, s32 y, s32 z, s32 level_a, s32 le
 //  2. resolves the request +754 (preview_anim_resolve) into +756, its frame count into +762; a frame past the end
 //     restarts at 0 (+758 / +760); model_animate(slot, +756, +758, the record's position / facing, no lean,
 //     mode +769, no tilt), the position written back.
-//  3. the secondary nodes (wrestler_model_update): with +776 == 4, wrestler_shadow_place and heights (90, y when
+//  3. the secondary nodes (wrestler_model_update): with +776 == 4, wrestler_node_modes_pick and heights (90, y when
 //     z > 550 else 0); otherwise by 0x801056E0: -4 / -3 both 0, -6 both y, else both -1000 (out of sight).
 //  4. frame + 1 into +758 / +760.
 //  5. when +780 is set: the light. Without +618 bit 0x8000: position (250, 1000, -1000), scale 255, ambient 128
@@ -389,7 +388,7 @@ void preview_model_update(s32 slot, s32 angle) {
     mem_wf32(e + E_POS + 4, pos.y);
     mem_wf32(e + E_POS + 8, pos.z);
     if (mem_s32(e + E_DRAW) == 4) {
-        wrestler_shadow_place(s);
+        wrestler_node_modes_pick(s);
         if (550.0f < mem_f32(e + E_POS + 8))  // 0x44098000
             wrestler_model_update(s, 90.0f, mem_f32(e + E_POS + 4));
         else
@@ -425,7 +424,7 @@ void preview_model_update(s32 slot, s32 angle) {
         amb = mem_u8(e + E_LIGHT_AMB);
     }
     mem_w8(A_LIGHT_AMB, amb);
-    light_set(A_NODES + 6160u * (u32)slot, A_LIGHT_DIR, mem_u8(A_LIGHT_SCALE), mem_u8(A_LIGHT_AMB));
+    light_set(A_MODEL_NODES + 6160u * (u32)slot, A_LIGHT_DIR, mem_u8(A_LIGHT_SCALE), mem_u8(A_LIGHT_AMB));
     mem_w16(e + E_LIGHT_DIRTY, 0);
 }
 
@@ -529,7 +528,7 @@ void preview_belt_update(s32 slot) {
         s32 t = mem_s8(A_SLOT_TITLE + (u32)k);
         if (t == -1)
             continue;
-        s32 roster = mem_u16(A_SLOT_ROSTER + 2u * (u32)k);
+        s32 roster = mem_u16(A_SLOT_ROSTER_9984 + 2u * (u32)k);
         kind = -1;
         if (roster != mem_s16(e + E_ROSTER))
             continue;

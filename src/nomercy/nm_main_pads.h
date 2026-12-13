@@ -6,7 +6,7 @@
 namespace nm {
 
 void pads_read(s32 a0);                                                // 0x80005818
-void pads_mode_set(s32 mode);                                          // 0x80005BD8
+void pads_read_mask_set(s32 mode);                                          // 0x80005BD8
 u32 pads_lock();                                                       // 0x80005BE4
 void pads_unlock();                                                    // 0x80005C28
 void rumble_probe(s32 ch);                                             // 0x80005C54

@@ -5,6 +5,12 @@ The hand-maintained source of truth for what we know about the game's code. The 
 xrefs are **not** written here; they are computed from the database by `tools/sym/build.py`.
 
 - `types.h`: recovered structs. Each field's trailing comment is its description.
+- `from_revenge.toml` (2026-12-10): World Tour functions named after their Revenge partner
+  (`tools/sym/merge_carry.py`; `was` is the World Tour name it replaced). A function that kept its own name
+  ends its `desc` with `[Paired with Revenge NAME (0x...) by METHOD, STATUS]`. See
+  `../../individual_games/wcw_world_tour/decomp_plan.md`.
+- `state_enum.toml`, `ai_mode_enum.toml`, `enums.toml` (2026-12-10): the names the decompilation in `src/wt`
+  uses for states, AI modes and value sets (generated into `wt_state_ids.h`, `wt_ai_mode_ids.h`, `wt_enums.h`).
 - `*.toml`: one file per subsystem, holding functions, globals and enums. `bulk.toml` holds the
   short helpers named in one pass over the match overlay (2026-10-31); move an entry to its
   subsystem file when it is studied properly.

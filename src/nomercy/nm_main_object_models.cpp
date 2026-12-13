@@ -41,7 +41,7 @@ enum : u32 {
 };
 
 // Object model records (A_OBJ_MODELS 0x800A9C70, 140 bytes; layout in nm_object.cpp).
-enum : u32 { A_OBJ_MODELS = 0x800A9C70, OBJ_MODEL_SIZE = 140 };
+enum : u32 { OBJ_MODEL_SIZE = 140 };
 
 // One scenery_object call: the part table, the s16 mesh file ids, the u16 palette ids, the part count, and the
 // display-list slot the result goes to (A_MODEL_DL + 4 * model).
@@ -135,8 +135,8 @@ inline void node_rec_flag80(u32 node) {
 //    models 11-20, 22-24; in contexts 2 / 3 also models 26-29;
 //  - the effect sprite's quad at 0x80088158: 80 x 80 (x, y -40..40), s 16..1007, t 1008..15 (10.5: a 32 x 32
 //    texture), colour (0, 0, 0, 255);
-//  - its 26 frames into 0x80088198 (file_read_cached): texture files 4271 + i with palettes 4258 + i for i < 12,
-//    palette 4270 for the rest; each palette is turned into IA16 from its green channel (hud_tint_text 1);
+//  - its 26 frames into 0x80088198 (tex_pair_load): texture files 4271 + i with palettes 4258 + i for i < 12,
+//    palette 4270 for the rest; each palette is turned into IA16 from its green channel (tlut_channel_to_ia16 1);
 //  - objects 0-6: render nodes 0x80084630 + 220 i (except object 6, the ladder slot, whose node is built elsewhere)
 //    drawing model 0 (kind 3 at the origin, added to the draw list, record flag 0x80); each object's model record
 //    cleared (+0 0, +2 / +3 -1, +4..+0xC and +0x10..+0x18 and +0x20..+0x28 0), its effect state 0x80085D20 + 1544 i
@@ -171,8 +171,8 @@ void arena_props_build() {
     for (u32 i = 0; i < 26; i++) {
         const s16 file = (s16)(0x10AF + i);
         const s16 pal = (i < 12) ? (s16)(0x10A2 + i) : (s16)4270;
-        file_read_cached(A_FX_TEX + 8 * i, file, pal);
-        hud_tint_text(mem_u32(A_FX_TEX + 8 * i + 4), 1);
+        tex_pair_load(A_FX_TEX + 8 * i, file, pal);
+        tlut_channel_to_ia16(mem_u32(A_FX_TEX + 8 * i + 4), 1);
     }
 
     // The objects' nodes and records. 0x800246AC: limit = ((context == 3) ? 0x1E : 0) | 6.
@@ -225,8 +225,8 @@ void arena_props_build() {
     vtx_set_xy(A_R_VTX + 16, 28, -26, 487, 487, 0, 0, 0, 255);
     vtx_set_xy(A_R_VTX + 32, -28, 26, 7, 7, 0, 0, 0, 255);
     vtx_set_xy(A_R_VTX + 48, 28, 26, 487, 7, 0, 0, 0, 255);
-    file_read_cached(A_R_TEX, 4329, 4328);
-    file_read_cached(A_R_TEX + 8, 4331, 4330);
+    tex_pair_load(A_R_TEX, 4329, 4328);
+    tex_pair_load(A_R_TEX + 8, 4331, 4330);
     dl_textured_quad(A_R_TEX, A_R_DL, A_R_VTX);
     dl_textured_quad(A_R_TEX + 8, A_R_DL + 512, A_R_VTX);
 
@@ -244,7 +244,7 @@ void arena_props_build() {
 // N64 0x80024AE4: frees what arena_props_build built (called at match end, nm_match.cpp): the scenery models 0-24
 // (scenery_object_free, each display-list slot zeroed after; order 0-10, 13, 11, 12, 14-24), models 26-29 in
 // contexts 2 / 3 (0x80097FD8), the 26 effect textures 0x80088198 (ptr_pair_free), the four vertex rings
-// (node_free), the four meshes with their pools (mesh_free, gfx_pool_free), the four textures (tex_file_free) and
+// (vtx_ring_free), the four meshes with their pools (mesh_free, gfx_pool_free), the four textures (tex_file_free) and
 // the two texture pairs at 0x80088AB8. The render nodes are left alone.
 void arena_props_free() {
     free_models(k_free_main, 25);
@@ -253,7 +253,7 @@ void arena_props_free() {
     for (u32 i = 0; i < 26; i++)
         ptr_pair_free(A_FX_TEX + 8 * i);
     for (u32 i = 0; i < 4; i++)
-        node_free(A_RINGS + 36 * i);
+        vtx_ring_free(A_RINGS + 36 * i);
     for (u32 i = 0; i < 4; i++) {
         mesh_free(A_MESHES + 16 * i);
         gfx_pool_free(A_POOLS + 16 * i);

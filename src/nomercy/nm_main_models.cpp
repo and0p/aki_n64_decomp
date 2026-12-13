@@ -1,6 +1,6 @@
-// Main segment 0x80013FD4-0x80015384: setting up, building and freeing a wrestler's model (models_init,
+// Main segment 0x80013FD4-0x80015384: setting up, building and freeing a wrestler's model (wrestler_model_load,
 // wrestler_model_build, wrestler_model_free), the stock bodies' face morph, the render nodes' draw-mode bytes (+24:
-// 0x80 hidden, else a side / camera pick per node) and camera_distance_lod. Static port, not yet run against a
+// 0x80 hidden, else a side / camera pick per node) and point_in_ring_area. Static port, not yet run against a
 // recording.
 #include "nm_funcs.h"
 #include "nm_main_models.h"
@@ -21,12 +21,12 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_MODELS_FIRST = 0x800484F0,   // u16: nonzero until the first models_init clears the per-slot tables
+    A_MODELS_FIRST = 0x800484F0,   // u16: nonzero until the first wrestler_model_load clears the per-slot tables
     A_STOCK_BODY15 = 0x8004803C,   // u8[2]: appearance byte 15 of the two stock bodies (5, 8)
     A_STOCK_PARTS = 0x80048040,    // 6 bytes per stock body: u16 +0 (7811 / 7817), s16 +2 (5171 / 5177), u16 +4 (5172 / 5178)
     A_SHADOW_COPY = 0x8004804C,    // u8[20]: nonzero for the secondary nodes 1-19 that copy the model node's mode byte
     A_BODY_TYPES = 0x80048A48,     // 2 bytes per appearance byte 0: u16 (to 0x80070D0A), its low byte the build type
-    A_LOD_FAR_GAME = 0x80055C40,   // f64 280.0: camera_distance_lod's limit in context 3
+    A_LOD_FAR_GAME = 0x80055C40,   // f64 280.0: point_in_ring_area's limit in context 3
     A_LOD_FAR = 0x80055C48,        // f64 280.0: the same limit in other contexts
     A_CAGE_Y = 0x80055C50,         // f64 90.0
     A_CAGE_Z = 0x80055C58,         // f64 270.0
@@ -39,11 +39,10 @@ enum : u32 {
     A_COSTUME = 0x80070D12,        // s16 per slot: the costume (bank) wrestler_model_set_costume compares
     A_SECOND_PARTS = 0x80070D60,   // 1040 bytes per slot: 20 part records of 52 for the secondary nodes
     A_SECOND_NODES = 0x80071DA0,   // 4400 bytes per slot: 20 secondary render nodes of 220 (N64 RAM, not host)
-    A_DRAW_FLAG = 0x80076260,      // u8 per slot: 1 once models_init has run (model_draw_flag_set / _clear)
+    A_DRAW_FLAG = 0x80076260,      // u8 per slot: 1 once wrestler_model_load has run (model_draw_flag_set / _clear)
     A_NAME_ID = 0x80076264,        // s16 per slot: roster name id (roster_name_id)
     A_NAME_BANK = 0x8007626C,      // u8 per slot: roster name bank (roster_name_bank)
     A_NAME_ID2 = 0x80076270,       // s16 per slot: the name wrestler_model_set_costume compares
-    A_LOADED = 0x80076278,         // s8 per slot: top bit once the model has loaded (wrestler_model_visible)
     A_MORPH_T = 0x80076CC0,        // f32 per slot: the face morph's position, 0-1
     A_MORPH_RATE = 0x80076CD0,     // f32 per slot: added to A_MORPH_T per step
     A_MORPH_FRAMES = 0x80076CE0,   // u16 per slot: frames between steps
@@ -51,12 +50,10 @@ enum : u32 {
     A_FACE_SCALED = 0x80076CF0,    // u8 per slot: 1 while node 20 is scaled to 0.025 (a stock body)
     A_FACE_BUFS = 0x80076CF8,      // u32[2] per slot: heap buffers (model_load_parts' two 2056-byte copies)
     A_CONTEXT = 0x80097FD8,        // u8: the game's context; 3 in a match (gameplay); 2 another (unknown)
-    A_APP_BYTE_FLAG = 0x80091CB4,  // u8: 0 while models_init builds in context 2, else 1
-    A_NODES = 0x80091CC0,          // the render nodes: 28 of 220 bytes per slot (host g_model_nodes)
+    A_APP_BYTE_FLAG = 0x80091CB4,  // u8: 0 while wrestler_model_load builds in context 2, else 1
     A_PARTS = 0x800A4050,          // 1456 bytes per slot: 28 part records of 52 (part 20, the face, at +0x410)
-    A_SLOT_10D9 = 0x800A10D9,      // u8 per slot: cleared by the first models_init (unknown)
+    A_SLOT_10D9 = 0x800A10D9,      // u8 per slot: cleared by the first wrestler_model_load (unknown)
     A_SPIRIT_COPY = 0x800A84F0,    // u8 per slot: the spirit shown (nm_hud_panels.cpp), 50 at the start
-    A_ARENA_MAIN = 0x800A8968,          // s16: the arena (under 10 the rings, 30 another ring-like arena)
     A_BLOOD_OFF = 0x800A8970,      // u8: copy of match_a +0x458 (blood off)
     A_RECORDS = 0x800A8980,        // the 624-byte model records, one per slot
     A_BLOOD_SETTING = 0x801594D8,  // s32: match_a +0x458, nonzero when the match has blood off
@@ -70,13 +67,13 @@ enum : u32 {
 };
 
 inline u32 rec_addr(s32 slot) { return A_RECORDS + REC_SIZE * (u32)slot; }
-inline u32 node_addr(s32 slot, s32 k) { return A_NODES + SLOT_NODES * (u32)slot + NODE_SIZE * (u32)k; }
+inline u32 node_addr(s32 slot, s32 k) { return A_MODEL_NODES + SLOT_NODES * (u32)slot + NODE_SIZE * (u32)k; }
 // The host node for an N64 node address in 0x80091CC0 + 6160 x slot (slots 0-3).
 inline ModelNode *node_at(u32 addr) {
-    u32 i = (addr - A_NODES) / NODE_SIZE;
+    u32 i = (addr - A_MODEL_NODES) / NODE_SIZE;
     return &g_model_nodes[i / NODES_PER_SLOT][i % NODES_PER_SLOT];
 }
-// Node byte +24: the draw mode (node_init's "kind"; 0x80 hidden; 0-3, 4, 5 as shadow_node_place picks).
+// Node byte +24: the draw mode (node_init's "kind"; 0x80 hidden; 0-3, 4, 5 as node_draw_mode_pick picks).
 inline u8 &node_mode(u32 addr) { return node_at(addr)->_unk0c[12]; }
 
 }  // namespace
@@ -108,7 +105,7 @@ void model_morph_start(s32 slot, f32 rate, s32 frames) {
 
 // N64 0x800140B4: sets up wrestler `slot`'s model for roster `name` / `bank` (the costume).
 // - The first call (u16 A_MODELS_FIRST nonzero, cleared here) resets every slot i 0-3: name id / name ids -1, bank
-//   255, A_LOADED 0xFF, 0x800A10D9 0, the spirit copy 50, the pair record's buffer words 0, the costume 0. The
+//   255, A_MODEL_LOAD_STEP 0xFF, 0x800A10D9 0, the spirit copy 50, the pair record's buffer words 0, the costume 0. The
 //   original also clears A_FACE_BUFS and A_FACE_SCALED there, but indexed by `slot`, not i: the word
 //   A_FACE_BUFS + 8 x slot + 4 x i (each twice: the inner loop's store does not advance) and byte
 //   A_FACE_SCALED[slot], four times. Kept as written.
@@ -120,7 +117,7 @@ void model_morph_start(s32 slot, f32 rate, s32 frames) {
 // - A_BLOOD_OFF from match_a +0x458; wrestler_model_build with profile_byte1; A_APP_BYTE_FLAG = 1.
 // - Frees the slot's two A_FACE_BUFS buffers, loads the parts (model_load_parts 0 and 1), inits the 20 secondary
 //   nodes (limb_shadows_init) and sets A_DRAW_FLAG.
-void models_init(s32 slot, s32 name, s32 bank) {
+void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     u8 app[64];  // sp+24: the 63-byte appearance (sp+24..sp+86)
     if (mem_u16(A_MODELS_FIRST) != 0) {
         mem_w16(A_MODELS_FIRST, 0);
@@ -129,7 +126,7 @@ void models_init(s32 slot, s32 name, s32 bank) {
             mem_w16(A_NAME_ID + 2u * i, 0xFFFF);
             mem_w8(A_NAME_BANK + i, 255);
             mem_w16(A_NAME_ID2 + 2u * i, 0xFFFF);
-            mem_w8(A_LOADED + i, 0xFF);
+            mem_w8(A_MODEL_LOAD_STEP + i, (u8)model_load::Loaded);
             mem_w8(A_SLOT_10D9 + i, 0);
             mem_w8(A_SPIRIT_COPY + i, 50);
             mem_w32(A_PAIRS + 16u * i, 0);
@@ -142,7 +139,7 @@ void models_init(s32 slot, s32 name, s32 bank) {
     }
     s32 s = (s16)slot;
     u32 part = A_PARTS + SLOT_PARTS * (u32)s;
-    u32 node = A_NODES + SLOT_NODES * (u32)s;
+    u32 node = A_MODEL_NODES + SLOT_NODES * (u32)s;
     mem_w16(A_NAME_ID + 2u * (u32)s, (u16)name);
     mem_w16(A_NAME_ID2 + 2u * (u32)s, (u16)name);
     mem_w8(A_NAME_BANK + (u32)s, (u8)bank);
@@ -239,7 +236,7 @@ void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
 void wrestler_model_free(s32 slot) {
     s32 s = (s16)slot;
     u32 part = A_PARTS + SLOT_PARTS * (u32)s;
-    u32 node = A_NODES + SLOT_NODES * (u32)s;
+    u32 node = A_MODEL_NODES + SLOT_NODES * (u32)s;
     mem_w16(A_NAME_ID + 2u * (u32)s, 0xFFFF);
     mem_w8(A_NAME_BANK + (u32)s, 255);
     mem_w16(A_NAME_ID2 + 2u * (u32)s, 0xFFFF);
@@ -262,14 +259,14 @@ void wrestler_model_free(s32 slot) {
 // N64 0x800147DC: 1 when the point (x, z) is within 280 of the centre on both axes (|x|, |z| < 280, double
 // compares) and the arena is a ring one: under 10, or in a match (context 3) the flag arena_scenery_shown
 // ((0x800785C8 >> 7) ^ 1) is set, or outside a match the arena is 30. Else 0. Callers test the low 16 bits.
-s32 camera_distance_lod(f32 x, f32 z) {
+s32 point_in_ring_area(f32 x, f32 z) {
     if (mem_u8(A_CONTEXT) == 3) {
         f64 lim = mem_f64(A_LOD_FAR_GAME);
         if (!((f64)absf_b(x) < lim))
             return 0;
         if (!((f64)absf_b(z) < lim))
             return 0;
-        if (mem_s16(A_ARENA_MAIN) < 10)
+        if (mem_s16(A_ARENA_ID) < arena_id::FirstBackstage)
             return 1;
         if ((arena_scenery_shown() & 0xFFFF) != 0)  // sll 16 / bne
             return 1;
@@ -280,8 +277,8 @@ s32 camera_distance_lod(f32 x, f32 z) {
         return 0;
     if (!((f64)absf_b(z) < lim))
         return 0;
-    s16 arena = mem_s16(A_ARENA_MAIN);
-    if (arena < 10 || arena == 30)
+    s16 arena = mem_s16(A_ARENA_ID);
+    if (arena < arena_id::FirstBackstage || arena == arena_id::ReducedRing)
         return 1;
     return 0;
 }
@@ -367,7 +364,7 @@ void model_load_parts_slot(s32 slot, s32 which) {
 // v < 4 (meaning of +26 unknown).
 void model_nodes_set_b26(s32 slot, s32 v) {
     s32 s = (s16)slot;
-    u32 node = A_NODES;
+    u32 node = A_MODEL_NODES;
     for (u32 k = 0; k < NODES_PER_SLOT; k++) {
         node_light_set(SLOT_NODES * (u32)s + node, (u8)v);
         node += NODE_SIZE;
@@ -396,17 +393,17 @@ void wrestler_nodes_mode_set(s32 slot, u8 mode) {
 // N64 0x80014F5C: picks the draw mode byte of each of the slot's render nodes from where its joint is (unless
 // node 1 is hidden, 0x80). In a cage match (g_match_type 0x10000) with joint 1's point at height >= 90 and
 // beyond |z| 270 or |x| 280 (double compares; z, x of pt_a_world), nodes 1-19 all get 5 when z < -270, else 0.
-// Otherwise node k (1-19) is placed by shadow_node_place at joint k's pt_a_world with x negated (the model is
+// Otherwise node k (1-19) is placed by node_draw_mode_pick at joint k's pt_a_world with x negated (the model is
 // x-mirrored). Then the nodes without a joint copy: 4 = 0x80 (hidden), 22 / 23 / 24 = nodes 1 / 2 / 3 (the torso's
 // other halves), 20 / 21 = node 5 (the face and head piece follow the head), and 25-27 their parent's byte.
 // The name is from Revenge's call graph; it sets draw modes, not a shadow (see the report).
-void wrestler_shadow_place(s32 slot) {
+void wrestler_node_modes_pick(s32 slot) {
     s32 s = (s16)slot;
     u32 base = node_addr(s, 0);  // s3
     if (node_mode(base + 1 * NODE_SIZE) & 0x80)
         return;
     bool placed = false;
-    if (g_match_type & 0x10000) {
+    if (g_match_type & match_type::Cage) {
         ModelJoint *j0 = &g_models[s].joint[0];
         if (mem_f64(A_CAGE_Y) <= (f64)j0->pt_a_world.y) {
             if (mem_f64(A_CAGE_Z) < (f64)absf_b(j0->pt_a_world.z) ||
@@ -422,7 +419,7 @@ void wrestler_shadow_place(s32 slot) {
         s32 s2 = (s16)slot;
         for (s32 k = 1; k < 20; k++) {
             ModelJoint *j = &g_models[s2].joint[k - 1];  // 0x800A1184 + 2852 x slot + 124 x k
-            shadow_node_place(base + NODE_SIZE * (u32)k, -j->pt_a_world.x, j->pt_a_world.y, j->pt_a_world.z);
+            node_draw_mode_pick(base + NODE_SIZE * (u32)k, -j->pt_a_world.x, j->pt_a_world.y, j->pt_a_world.z);
         }
     }
     u8 m1 = node_mode(base + 1 * NODE_SIZE);
@@ -442,7 +439,7 @@ void wrestler_shadow_place(s32 slot) {
         if (parent != 0) {
             // lbu 24(parent): wherever the parent word points. Through the host node when it is one of the
             // slots' render nodes, else the RAM image (model_nodes_build's parent choices are not ported yet).
-            u8 v = (parent >= A_NODES && parent < A_NODES + 4 * SLOT_NODES) ? node_mode(parent)
+            u8 v = (parent >= A_MODEL_NODES && parent < A_MODEL_NODES + 4 * SLOT_NODES) ? node_mode(parent)
                                                                            : mem_u8(parent + 24);
             node_mode(n) = v;
         }
@@ -452,12 +449,12 @@ void wrestler_shadow_place(s32 slot) {
 // N64 0x800151A0: picks a node's draw mode byte (+24) from its point (x, y, z): 4 outside a ring arena (the arena
 // 10 or more and not 30), inside the ring (|x|, |z| < 224), or at height >= 90 within 230. Otherwise the quadrant
 // q = (x + z < 0 ? 2 : 0) | (x - z < 0 ? 1 : 0) (double compares) is looked up in the run-time word table
-// 0x80084620 (barrier_side_get); at height >= 90 with camera_distance_lod(x, z) set the byte is 2 for a nonzero entry,
+// 0x80084620 (barrier_side_get); at height >= 90 with point_in_ring_area(x, z) set the byte is 2 for a nonzero entry,
 // else 1. Which walls / barrier sides the modes select is not known from this code.
-void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
-    s16 arena = mem_s16(A_ARENA_MAIN);
+void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z) {
+    s16 arena = mem_s16(A_ARENA_ID);
     u32 mode;
-    if (!(arena < 10) && arena != 30) {
+    if (!(arena < arena_id::FirstBackstage) && arena != arena_id::ReducedRing) {
         mode = 4;
     } else {
         f32 lim = 224.0f;
@@ -476,7 +473,7 @@ void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
             s32 q = ((f64)(x + z) < 0.0) ? 2 : 0;
             s32 b = ((f64)(x - z) < 0.0) ? 1 : 0;
             q |= b;
-            if (mem_f64(A_NODE_Y2) <= (f64)y && (camera_distance_lod(x, z) & 0xFFFF) != 0)
+            if (mem_f64(A_NODE_Y2) <= (f64)y && (point_in_ring_area(x, z) & 0xFFFF) != 0)
                 mode = (barrier_side_get(q) != 0) ? 2 : 1;
             else
                 mode = barrier_side_get(q);

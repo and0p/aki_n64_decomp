@@ -7,7 +7,7 @@
 namespace nm {
 
 void camera_view_build(u32 cam, f32 roll, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, u16 horizon);
-void draw_call(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz);
+void camera_view_build_no_horizon(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz);
 void draw_call_horizon(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz, u16 horizon);
 void camera_view_build_persp(u32 cam, f32 fovy, f32 aspect, f32 znear, f32 zfar, f32 scale, f32 ex, f32 ey, f32 ez,
                              f32 ax, f32 ay, f32 az);

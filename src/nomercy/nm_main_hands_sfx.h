@@ -8,7 +8,7 @@
 namespace nm {
 
 void scene_setup(s32 a0);                                              // 0x8001692C
-void models_reset();                                                   // 0x80016B94
+void hand_meshes_free();                                                   // 0x80016B94
 void scene_draw();                                                     // 0x80016D2C
 void roster_name_id_set(s32 slot, s32 id);                             // 0x80017148
 void hand_skin_copy(s32 slot);                                         // 0x80017190

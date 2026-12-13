@@ -4,50 +4,71 @@
 [[func]]
 addr = 0x8009DE70
 name = "clock_tick"
-proto = "void clock_tick(struct MatchClock *clk, s16 ticks_per_second)"
-desc = "Advances a count-up clock by one tick, carrying into seconds and minutes."
-status = "confirmed"
+proto = "void clock_tick(u32 clock, s16 frames_per_second)"
+desc = "Advances a (minutes, seconds, ticks) s16 clock by one tick, carrying at frames_per_second into seconds and at 60 into minutes."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009DEE8
 name = "clock_set"
-proto = "void clock_set(struct MatchClock *clk, s16 minutes, s16 seconds)"
-desc = "Sets a clock and clears its ticks."
-status = "confirmed"
+proto = "void clock_set(u32 clock, s16 minutes, s16 seconds)"
+desc = "Sets a match clock (s16 minutes, seconds, ticks) to minutes:seconds with 0 ticks."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B28BC
-name = "match_clock_update"
-proto = "void match_clock_update(void)"
-desc = "Per-tick match clock: ticks at 30/s, ends the match on the time limit, wraps at 60 min with no limit, draws the HUD clock."
-status = "confirmed"
+name = "match_clock_tick"
+proto = "s32 match_clock_tick()"
+desc = "Per-frame match clock: ticks at 30/s and draws it; with no time limit it wraps to 0:00 at 60 minutes, with one it ends the match by time limit (match_end 0x4000) at the limit. Unlike Revenge there is no run clock and no run-in roll."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from match_clock_update (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B12FC
-name = "match_end"
-proto = "void match_end(s32 reason)"
-desc = "Decides a count-out (0x10000) or time limit (0x4000): sorts teams, compares health + spirit when g_match_type & 0x800, handles elimination tag; calls match_record_result. See match_end.md."
-status = "confirmed"
+name = "match_result"
+proto = "s32 match_result(u32 reason)"
+desc = "Decides the result for a cause code, a count-out (0x10000) or the time limit: per side counts who is outside or legal, compares health/spirit for decisions, handles battle royal and tag elimination, and records the fall. Tag elimination (rule 0x80) is new here."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_frame.cpp"
+ported = "full"
+notes = "Renamed from match_end (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800970FC
-name = "hud_draw_clock"
-proto = "void hud_draw_clock(s16 seconds, s16 minutes)"
-desc = "Draws the match clock on the HUD."
+name = "hud_clock_draw"
+proto = "void hud_clock_draw(s16 seconds, s16 minutes)"
+desc = "Draws the match clock (capped at 60:00) as five glyphs, rebuilding those that changed, and fires the clock's timed pop-up events; nothing while the result is shown. No HUD-hidden test, and a re-shown clock always restarts the banner."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from hud_draw_clock (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B07C0
 name = "match_load_movesets"
-proto = "void match_load_movesets(void)"
-desc = "Loads file 221 and, for each occupied slot, the wrestler's 4 move-set files (header, moves, anim lists, 0x60 block)."
-status = "confirmed"
+proto = "void match_load_movesets()"
+desc = "Clears the debug, match and phase flags, loads file 221 (generic moves) and, for each occupied slot, the wrestler's four move-set files (header, moves, animation lists, 0x60 block). Revenge loads three per slot and no file 221."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_appearance.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x80061828
 name = "g_roster_slots"
 type = "u32[4]"
-desc = "Per slot: low byte = roster index + 1, bits 8-11 = group; -1 = empty."
+desc = "Per slot the wrestler set before the match: low byte roster index + 1, bits 8-11 group; negative (-1) = empty (Revenge A_SLOT_ROSTER_IN)."
 status = "confirmed"
 
 [[data]]
@@ -75,66 +96,81 @@ status = "confirmed"
 addr = 0x800F16E2
 name = "g_match_phase"
 type = "s8"
-desc = "Match-flow phase counter used by the match state machine around 0x800B09E0."
+desc = "The match phase match_tick switches on (read as u8), incremented to move on: 0 set-up, 1 31-frame wait, 2 intros until the bell, 3 tag wait for the apron, 4 16-frame pre-bell, 5 fight, 6 decided, 7 end."
 status = "guess"
 
 [[data]]
 addr = 0x800F16EC
 name = "g_match_clock"
 type = "struct MatchClock"
-desc = "Match clock (elapsed time)."
+desc = "The match clock (elapsed minutes, seconds, ticks of 30): set to 0 in match_tick phase 0, ticked during play, and copied into the fall history by match_record_fall."
 status = "confirmed"
 
 [[func]]
 addr = 0x80090000
 name = "match_main"
-proto = "void match_main(void)"
-desc = "Entry of the match overlay (ovl_b): runs match_run until g_match_restart is clear; a special path (sub_800903D8) when only slot 0 is set with its top bit."
-status = "confirmed"
+proto = "void match_main()"
+desc = "Entry of the match overlay: runs match_run repeatedly while the restart flag is set; when all four roster slots are empty it runs match_run_loop once instead (a World Tour addition)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009007C
 name = "match_run"
-proto = "void match_run(void)"
-desc = "One match: loads move sets and assets, then the frame loop (match_tick, pause/menu sub_8009AE40, fades) until the match is over; tears down at the end."
+proto = "void match_run()"
+desc = "Runs one match: set-up, the frame loop (pads, fades, match_tick, pause menu and pausing, end timer, match_draw, music) until the closing fade ends, then tear-down."
 status = "likely"
-notes = "sub_8009AE40 returns >= 2 to leave the loop; 3 sets g_match_restart. Probably the pause menu."
+notes = "pause_menu_update returns >= 2 to leave the loop; 3 sets g_match_restart. Probably the pause menu."
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B099C
 name = "match_tick"
-proto = "void match_tick(void)"
-desc = "Per-frame match logic: steps the MatchPhase machine and updates all wrestlers; in FIGHT it runs the clock and the end-of-match checks."
-status = "confirmed"
-notes = "FIGHT checks, each advancing the phase when true: sub_800B2238(), match_clock_update, sub_800B2680(), sub_800B29A0(0,64), sub_800B29A0(0,32) - probably pinfall/submission/KO/count-out (unverified). POST_MATCH waits 90 frames, announces (sub_80099D40), then ends after 900 frames or A/B/Start on any pad and writes g_match_results."
+proto = "void match_tick()"
+desc = "The match's per-frame logic: steps the match phase (set-up, intros, tag apron wait, fight, decided, end), runs the wrestlers and, during the fight, the clock and the end-of-match checks. Same as Revenge's match_tick."
+status = "likely"
+notes = "FIGHT checks, each advancing the phase when true: referee_count_tick(), match_clock_update, countout_tick(), match_check_finish_flags(0,64), match_check_finish_flags(0,32) - probably pinfall/submission/KO/count-out (unverified). POST_MATCH waits 90 frames, announces (results_screen), then ends after 900 frames or A/B/Start on any pad and writes g_match_results."
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B5304
-name = "match_pick_winner"
-proto = "s8 match_pick_winner(void)"
-desc = "Called once when the match is decided: reads g_match_result winner/loser bits and returns the wrestler the end screen follows (a human loser rather than a CPU winner), or -1; in tag marks the winning partner flags_lo 0x80."
+name = "match_events"
+proto = "s8 match_events()"
+desc = "After the deciding fall: lists winners and losers from g_match_result and returns the slot the end screen follows (a human loser over a CPU winner), -1 with no winner or more than two; in team matches marks the winner's partner flags_lo 0x80."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from match_pick_winner (2026-12-10): checked against this game's code."
 
 [[data]]
 addr = 0x800E9400
-name = "g_match_restart"
+name = "A_MATCH_RESTART"
 type = "s16"
-desc = "Set by match_run when the match should be played again (match_main loops)."
+desc = "Set to 1 by the pause menu to restart the match; match_main clears it before each run of the match and runs it again while it is set."
 status = "confirmed"
+notes = "Renamed from g_match_restart (2026-12-10)."
 
 [[data]]
 addr = 0x800F16C0
 name = "g_match_flags"
 type = "u8"
-desc = "0x80 = leave the match loop, 0x40 = winner decided, 0x20 = changes the result banner."
+desc = "The match's end flags: 0x40 winner decided (set by match_tick phase 6), 0x20 changes the result banner / end camera, 0x80 leave the match loop (phase 7); cleared at match init."
 status = "likely"
 
 [[data]]
 addr = 0x800F16E3
-name = "g_update_first"
+name = "g_update_first_slot"
 type = "s8"
-desc = "Wrestler index updated first this frame; rotates 0..3 every frame so no slot always acts first."
+desc = "The slot wrestlers are updated from first this frame; cleared in match_tick phase 0 and rotated 0..3 every frame so no slot always acts first."
 status = "confirmed"
+notes = "Renamed from g_update_first (2026-12-10)."
 
 [[data]]
 addr = 0x800F16F8
@@ -154,100 +190,118 @@ status = "confirmed"
 addr = 0x80061868
 name = "g_match_results"
 type = "u8[4][8]"
-desc = "Per-wrestler record kept between matches (8 bytes): health, head, arms, legs, body, whole-body condition, flags (1 bleeding, 2 power-out), injury region; written 900 frames after the decision unless 0x800F16F6, read by match_init_wrestlers."
+desc = "Per-wrestler condition record kept between matches: health, head, arms, legs, body, whole-body condition, flags (1 bleeding, 2 power-out), injury region; written after the decision, read at match start."
 status = "likely"
 
 [[enum]]
 name = "MatchPhase"
 desc = "Values of g_match_phase, stepped by match_tick."
 values = { INIT = 0, INTRO_WAIT = 1, ENTRANCE = 2, PRE_BELL_WAIT_P2 = 3, PRE_BELL = 4, FIGHT = 5, DECIDED = 6, POST_MATCH = 7 }
-notes = "Names for 2-4 are guesses; 3 waits for g_wrestlers[1].flags_lo & 8, 4 counts 16 frames, both then ring the bell (sub_80098ACC?)."
+notes = "Names for 2-4 are guesses; 3 waits for g_wrestlers[1].flags_lo & 8, 4 counts 16 frames, both then ring the bell (hud_count_show_n?)."
 
 # --- count-out (found from a live pause with one wrestler outside, 2026-10-30) ---
 
 [[func]]
 addr = 0x800B2680
 name = "countout_tick"
-proto = "void countout_tick(void)"
-desc = "Ring-out count, run every FIGHT frame. If any active wrestler has LOC_FLOOR (flags_lo & 0x10, not & 0x100) it ticks g_countout_clock; each time its seconds reach 2 (count left >= 6), 3 (left 3-5) or 4 (left 1-2) it decrements g_countout_left, resets the clock and shows the number (sub_80097CB0); at 0 the match ends with result 0x10000. With nobody outside, countout_reset."
-status = "confirmed"
-notes = "One global count, not per wrestler: another wrestler leaving the ring does not restart it; only everyone being back in does. It is skipped while g_countout_setting is 0, while 0x8006205A & 4, and while another count is running (s8 at 0x800F16F3, the wrestler that sub_800B2238 is counting, is not -1). In tag-style settings (0x80062058 & 0x200) only wrestlers with flags_lo & 2 count."
+proto = "s32 countout_tick()"
+desc = "The ring-out count every frame of play: while someone legal is on the floor the count drops every 2-4 seconds and at 0 calls match_result(0x10000); with nobody outside it resets. Off by rule 0x4 or while a pin count runs."
+status = "likely"
+notes = "One global count, not per wrestler: another wrestler leaving the ring does not restart it; only everyone being back in does. It is skipped while g_countout_setting is 0, while 0x8006205A & 4, and while another count is running (s8 at 0x800F16F3, the wrestler that referee_count_tick is counting, is not -1). In tag-style settings (0x80062058 & 0x200) only wrestlers with flags_lo & 2 count."
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B2628
 name = "countout_reset"
-proto = "void countout_reset(void)"
-desc = "Clears the count display (sub_80097BF4), zeroes g_countout_clock and reloads g_countout_left from g_countout_lengths[g_countout_setting]."
-status = "confirmed"
+proto = "void countout_reset()"
+desc = "Resets the ring-out count when none is under way: shows the count-out HUD, sets the count-out clock to 0:00 and the counts left to the ring-out setting's length."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x800F16E4
-name = "g_countout_clock"
+name = "A_COUNTOUT_CLOCK"
 type = "struct MatchClock"
-desc = "Time since the last count-out number (minutes, seconds, ticks of 30)."
+desc = "The count-out clock (minutes, seconds, ticks of 30): time since the last count-out number, ticked by the count-out check and restarted when its seconds reach the seconds per count."
 status = "confirmed"
+notes = "Renamed from g_countout_clock (2026-12-10)."
 
 [[data]]
 addr = 0x800F16C4
-name = "g_countout_left"
+name = "A_COUNTOUT_LEFT"
 type = "s8"
-desc = "Count-out numbers left before the match ends; the screen shows g_countout_lengths[setting] - this."
+desc = "Count-out numbers left before the match ends: set from the count-out setting, one off per referee count; the screen shows g_countout_lengths[setting] - this."
 status = "confirmed"
+notes = "Renamed from g_countout_left (2026-12-10)."
 
 [[data]]
 addr = 0x8006205D
 name = "g_countout_setting"
 type = "s8"
-desc = "Ring-out rule from the match options: index into g_countout_lengths (0 off, 1 ten count, 2 twenty count, probably 3 lumberjack). 2 in the paused match."
+desc = "Ring-out count option from the match settings, indexing the count lengths (0 off, 1 ten count, 2 twenty count, 3 probably lumberjack); Revenge A_COUNTOUT_OPTION."
 status = "likely"
 
 [[data]]
 addr = 0x800E7450
-name = "g_countout_lengths"
+name = "A_COUNTOUT_COUNTS"
 type = "s8[3]"
-desc = "Count length per ring-out setting: 0, 10, 20, 0 (the last is probably lumberjack)."
+desc = "{0, 10, 20}: the counts a count-out starts from, indexed by the count-out setting (A_COUNTOUT_SETTING); loaded into A_COUNTOUT_LEFT and used to work out the count shown / made."
 status = "confirmed"
 
 # --- random numbers and frame loop; see individual_games/wcw_world_tour/frame_loop.md ---
+notes = "Renamed from g_countout_lengths (2026-12-10)."
 
 [[func]]
 addr = 0x80011BF0
 name = "rng_main"
 proto = "u32 rng_main(void)"
-desc = "s = ((4s + 2) * (4s + 3)) >> 2 (unsigned 32-bit), state at 0x80032C40. Also spun in a busy loop by the idle thread, so its state depends on spare CPU time."
+desc = "s = ((4s + 2) * (4s + 3)) >> 2 (unsigned 32-bit), state at 0x80032C40. Also spun in a busy loop by the idle thread, so its state depends on spare CPU time. [Paired with Revenge rng_main (0x8001C580) by the earlier World Tour -> Revenge match (World Tour named rng_main (from_wcw.toml, now)), likely]"
 status = "confirmed"
 
 [[func]]
 addr = 0x800A0468
 name = "rng_match"
-proto = "s16 rng_match(void)"
-desc = "LCG s = s * 0x5D588B65 + inc (0x800F05C0 / 0x800F05C4); returns (s & 0xFFFFF) / 1000, retrying until below 1000 (0..999)."
-status = "confirmed"
+proto = "s16 rng_match()"
+desc = "The match LCG (s = s * 0x5D588B65 + inc), returning (s & 0xFFFFF) / 1000, redrawn until below 1000."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_rng.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A02D4
 name = "rng_seed_match"
-proto = "void rng_seed_match(s8 spins)"
-desc = "Match start (spins = 10): rng_match state = rng_main(), spins & 15 more rng_main calls, inc = rng_main() | 1, then fills the 32-entry g_rand_pool with rng_match."
-status = "confirmed"
+proto = "void rng_seed_match(s8 skip)"
+desc = "Seeds the match RNG from rng_main (state, skip & 15 discarded draws, odd increment) and fills the 32-entry random pool from rng_match."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_match.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A0410
 name = "chance_check"
 proto = "s32 chance_check(s16 chance)"
-desc = "1 when rand_pool_next() <= chance, so a chance c succeeds (c + 1) / 1000 of the time."
-status = "confirmed"
+desc = "Returns 1 when the next rand_pool_next value is at most `chance` (0-999), so it passes (chance + 1) in 1000."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_rng.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800004AC
 name = "idle_thread"
-desc = "Boot thread: sets up the managers and threads, then becomes the idle loop spinning rng_main forever."
+desc = "Boot thread: sets up the managers and threads, then becomes the idle loop spinning rng_main forever. [Paired with Revenge idle_thread (0x800004B8) by the earlier World Tour -> Revenge match (World Tour named idle_thread (from_wcw.toml, now)), likely]"
 status = "confirmed"
 
 [[func]]
 addr = 0x8000544C
 name = "pads_read"
-desc = "Reads the controllers once per frame into g_pads (held, pressed, stick)."
+desc = "Reads the controllers once per frame into g_pads (held, pressed, stick). [Paired with Revenge pads_read (0x80003E78) by the earlier World Tour -> Revenge match (World Tour named pads_read (from_wcw.toml, now)), likely]"
 status = "likely"
 
 [[data]]
@@ -259,88 +313,116 @@ status = "confirmed"
 
 [[data]]
 addr = 0x800F05C8
-name = "g_rand_pool"
+name = "A_RAND_POOL"
 type = "s16[32]"
-desc = "Shuffle pool of 0..999 values drawn by rand_pool_next."
+desc = "The 32-entry random pool of 0..999 values: filled from rng_match by rng_seed_match, an entry picked by rng_main and replaced by a fresh rng_match draw in rand_pool_next."
 status = "confirmed"
 
 # --- match endings (match_end.md, 2026-10-30) ---
+notes = "Renamed from g_rand_pool (2026-12-10)."
 
 [[func]]
 addr = 0x800B2238
 name = "referee_count_tick"
-proto = "void referee_count_tick(void)"
-desc = "Pin count: picks a wrestler with flags_lo 0x400 (only while no ring-out count runs), ticks its g_pin_clocks entry at 30/s, the count is its seconds; 3 = pinfall (0x2000). Kick-out after 2 s 20 ticks = near-fall reaction."
-status = "confirmed"
+proto = "s32 referee_count_tick()"
+desc = "The referee's pin count: picks the slot being counted (flags_lo 0x400), runs its pin clock at 30 a second and shows each count; the third eliminates the pinned man (pinfall), a kick-out after 2 counts is a near fall. Unlike Revenge it eliminates via wrestler_eliminate and returns at once at three."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_frame.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B29A0
 name = "match_check_finish_flags"
-proto = "void match_check_finish_flags(u32 hi_mask, u32 lo_mask)"
-desc = "Each wrestler with flags_lo & lo_mask (0x40 TKO -> result 0x8000, 0x20 submission -> 0x1000) loses to its partner_idx."
-status = "confirmed"
+proto = "s32 match_check_finish_flags(u32 hi_mask, u32 lo_mask)"
+desc = "For each wrestler with the given finish flag (flags_lo 0x40 TKO -> 0x8000, 0x20 submission -> 0x1000): clears it, records the fall with its pair_other as winner (with 0x100000 when wrestler_eliminate says the match is over) and returns 1 if any ended the match."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B2BAC
-name = "match_record_result"
-proto = "void match_record_result(s8 *winners, s8 *losers, u32 result)"
-desc = "Appends to g_fall_history, sets g_match_result (result, team bit, per-slot bits), winners flags_lo 0x80, losers 0x100 and not LEGAL, computes g_result_margin, announces (sub_80098194)."
-status = "confirmed"
+name = "match_record_fall"
+proto = "void match_record_fall(s8 *winners, s8 *losers, u32 result)"
+desc = "Records a fall: appends time and loser to g_fall_history, sets g_match_result with team and per-slot bits, marks winners (flags_lo 0x80) and losers (out, not legal), computes the health margin and announces the result."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_frame.cpp"
+ported = "full"
+notes = "Renamed from match_record_result (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B31F8
-name = "wrestler_eliminate"
-proto = "s32 wrestler_eliminate(s8 idx)"
-desc = "Marks a loser out (flags_lo 0x100); returns whether the match is over (singles yes; elimination tag only if the partner is out too, else tag_partner_takes_over)."
+name = "wrestler_out_ends_match"
+proto = "s32 wrestler_out_ends_match(s8 idx)"
+desc = "Marks a wrestler out (flags_lo 0x100) and returns whether that ends the match: singles yes; team match yes unless elimination tag with the partner still in (then tag_partner_takes_over and no); otherwise yes when fewer than two are left."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_eliminate (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800B1FFC
 name = "tag_partner_takes_over"
 proto = "void tag_partner_takes_over(s8 idx)"
-desc = "Makes idx^1 LEGAL and swaps the CPU flags of the pair, so a human whose wrestler is eliminated controls the partner."
-status = "confirmed"
+desc = "Elimination tag: the partner (idx ^ 1) of an eliminated wrestler becomes legal, and if exactly one of the two is CPU-controlled both CPU flags flip so the human keeps playing with the partner."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8009E6C4
-name = "recover_difficulty"
-proto = "s16 recover_difficulty(struct Wrestler *w, struct Wrestler *opp, s16 kind)"
-desc = "Frames to recover / escape, clamped >= 0. 0 knockdown: 200 + 3*0x800F0610[slot] - (health+spirit)/2 - 60*down_count; 1 pin: 110 + opp.spirit/4 + 3*g_times_pinned - (health_eff + spirit/2), capped 87; 2: 100 - spirit/2 - health/4; 3 hold: (300 + opp.spirit/2 - health - spirit/4)/2; 4: 180 - spirit/2 - health/4 (0 late in a ring-out count); 5, 6 as 3. SPECIAL gives 0 (60 for holds)."
-status = "confirmed"
+name = "escape_time"
+proto = "s16 escape_time(Wrestler *w, Wrestler *o, u16 kind)"
+desc = "Frames w needs to recover or escape, by kind (0 down, 1 pinned, 2, 3/5/6 holds against o, 4 ring-out), from health, spirit, last damage, down count and times pinned; never below 0, and 0 (60 for kind 3) while special. Unlike Revenge, kind 0 has no match-type or floor scaling (200 + 3 x last damage)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
+notes = "Renamed from recover_difficulty (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A3B40
 name = "mash_count"
-proto = "s16 mash_count(struct Wrestler *w, u16 pressed, s16 mode)"
-desc = "Counts A/B/L/R presses (0x800F06B0[slot]); mode 1 returns 1 every N presses (N = 4; in pins 4/2/1 by referee count) or 3 per press late in count 2; mode 0 resets."
-status = "confirmed"
+proto = "s32 mash_count(Wrestler *w, u16 pressed, s16 op)"
+desc = "Per-slot button-mash counter: op 1 counts A/B/L/R presses and returns 1 every N (4, 8 in the ground grapple defender, 4/2/1 by referee count in pins); op 0 clears it. No cooldown array, unlike Revenge."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_down.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800CBC94
 name = "move_aftermath_check"
-proto = "void move_aftermath_check(struct Wrestler *att, struct Wrestler *def, s16 kind)"
-desc = "End of a move on def: may start bleeding (move f07, chance_roll 4 -> state 0x26) or a TKO stagger (rule 0x01, health_eff < 26, move f08, chance_roll 5 -> state 0x25)."
-status = "confirmed"
+proto = "s32 move_aftermath_check(Wrestler *att, Wrestler *d, s16 kind)"
+desc = "At the end of a move on the defender: may start bleeding (chance_roll 4 -> 0x26) or a TKO stagger (rule 0x01, health_eff < 26, chance_roll 5 -> 0x25). Returns 1 when it did; has a debug Z-button override."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_strike.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x80062058
 name = "g_match_type"
 type = "u16"
-desc = "0x100 one-on-one, 0x200 two teams, 0x400 everyone for themselves, 0x800 decide time limit / double count-out on health + spirit; low byte a slot mask (singles 0x012F, tag 0x02C0)."
+desc = "Match type bits set outside the match (0x100 one-on-one, 0x200 two teams, 0x400 everyone for themselves, 0x800 decide on health + spirit, 0x1000 tested by the pause menu), low byte a slot mask."
 status = "likely"
 
 [[data]]
 addr = 0x8006205A
 name = "g_match_rules"
 type = "u16"
-desc = "0x01 TKO, 0x02 rope breaks, 0x04 ring-out count off, 0x08 random give-up, 0x10 submissions, 0x20 pins, 0x40 tag format, 0x80 elimination tag (0x0033 seen)."
+desc = "Rule bits: 0x01 TKO, 0x02 rope breaks, 0x04 ring-out count off, 0x08 random give-up, 0x10 submissions, 0x20 pins, 0x40 tag format, 0x80 elimination tag."
 status = "likely"
 
 [[data]]
 addr = 0x80062054
 name = "g_match_result"
 type = "u32"
-desc = "Result word of the last fall (match_end.md table) | team bit | winner bits 0x800E745C | loser bits 0x800E7464."
+desc = "Result word of the last fall (cause | team bit | winner / loser bits); set to 0 by a pause-menu abort."
 status = "confirmed"
 
 [[data]]
@@ -354,74 +436,92 @@ status = "likely"
 addr = 0x80062050
 name = "g_fall_count"
 type = "s16"
-desc = "Entries in g_fall_history."
+desc = "Number of falls recorded in g_fall_history (the next fall's index), as Revenge A_FALL_COUNT."
 status = "likely"
 
 [[data]]
 addr = 0x800F16C8
-name = "g_pin_clocks"
+name = "A_PIN_COUNTS"
 type = "struct MatchClock[4]"
-desc = "Per-slot referee count clock; the count is its seconds."
+desc = "Per slot (6 bytes), the referee's pin count clock: minutes, count (+2, the seconds), frames (+4), ticked at 30 a second while the slot is counted and reset by pin_counts_reset."
 status = "confirmed"
+notes = "Renamed from g_pin_clocks (2026-12-10)."
 
 [[data]]
 addr = 0x800F16F2
-name = "g_ref_count"
+name = "A_PIN_SHOWN"
 type = "s8"
-desc = "Referee's current count number (shown on screen)."
+desc = "The referee's pin count (0-3) last shown for the slot being counted: a change shows it on the HUD and plays the count's sound, 3 records the fall; reset to 0 with the count."
 status = "confirmed"
+notes = "Renamed from g_ref_count (2026-12-10)."
 
 [[data]]
 addr = 0x800F16F3
-name = "g_ref_count_slot"
+name = "A_PIN_SLOT"
 type = "s8"
-desc = "Wrestler being counted, -1 = none."
+desc = "The slot whose pin the referee is counting, -1 for none; set by the pin count, reset by pin_counts_reset, and blocks the count-out while set."
 status = "confirmed"
+notes = "Renamed from g_ref_count_slot (2026-12-10)."
 
 [[data]]
 addr = 0x800F16F4
-name = "g_result_margin"
+name = "A_HEALTH_GAP"
 type = "s16"
-desc = "Average winner health minus average loser health (>= 0), scaled by the float at 0x800E84B4."
+desc = "The winners' minus the losers' average health (floored at 0, x 100 / 255), set by match_record_fall and passed to results_screen by the end phase."
 status = "likely"
+notes = "Renamed from g_result_margin (2026-12-10)."
 
 [[data]]
 addr = 0x800F05A8
-name = "g_times_pinned"
+name = "A_PINS_TAKEN"
 type = "s16[4]"
-desc = "Pins on each wrestler this match; each adds 3 to the kick-out difficulty; fewer than 2 caps it at 87."
+desc = "Per slot, pins taken this match (counted when a pin starts off the floor with pins on); each adds 3 to the kick-out window in escape_time kind 1; cleared at match start."
 status = "confirmed"
+notes = "Renamed from g_times_pinned (2026-12-10)."
 
 [[data]]
 addr = 0x800F16E0
 name = "g_debug_flags"
 type = "u16"
-desc = "Bit 0 enables Z debug shortcuts in pins, holds and move_aftermath_check; cleared at match load, never set by match code."
+desc = "Debug flags: bit 0 enables the Z debug shortcuts in pins, holds and move_aftermath_check; cleared at match load and never set by match code."
 status = "likely"
 
 [[func]]
 addr = 0x80098194
-name = "result_announce"
-proto = "void result_announce(u32 result)"
-desc = "Picks the result banner (0x800ED628: 0 pinfall, 1 submission, 2 count-out, 3 TKO, 4 time limit, 5 double count-out, 6 draw) and rings the bell (sub_80098ACC 3/5/7/11)."
+name = "hud_result_message"
+proto = "void hud_result_message(u32 cause)"
+desc = "Picks the result banner for a fall by its cause bits (pinfall, submission, count-out, TKO, time limit, double count-out, draw) when none is set yet; once the match is over sets the result-shown flags and hides the clock nodes."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_hud.cpp"
+ported = "full"
+notes = "Renamed from result_announce (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x80099D40
 name = "results_screen"
 proto = "void results_screen(s16 margin)"
-desc = "Post-match results (90 frames after the decision): per-slot winner (1 << slot) and loser (16 << slot) bits of g_match_result, and the result margin."
+desc = "Builds the end-of-match result message once (winner's or team's names, optional decision prefix, result line), resets each winner's and loser's HUD quad colours from g_match_result, and loads it as a text object; stores the margin in 0x800F01BA."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800B3400
 name = "match_init_wrestlers"
-desc = "Per-wrestler match start: health and region conditions from g_match_results, injury region, AI setup (ai_init_slot, ai_learn_reset), clears links."
-status = "confirmed"
+desc = "Sets the four wrestlers up at match start: health and conditions from the stored results, CPU/team flags, AI setup, legal-in-ring flags, start spots, partners and opponents per match type, and clears move statistics."
+status = "likely"
+proto = "void match_init_wrestlers()"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_frame.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x800F05B0
-name = "g_ring_kickouts"
+name = "A_PIN_KICKOUTS"
 type = "s16[4]"
-desc = "Kick-outs per slot in the ring: state_32_pin_defender adds 1 when a kicked-out pin ends while LOC_RING. Below 2 caps the pin kick-out difficulty at 87 (automatic kick-out). Seen 1 after the first kick-out in RAM (aki_debug, 2026-10-31)."
+desc = "Per slot, kick-outs from pins that ended with the defender in the ring (LOC_RING); while under 2 a new pin's escape time is capped at 87; cleared at match start."
 status = "confirmed"
+notes = "Renamed from g_ring_kickouts (2026-12-10)."
+
