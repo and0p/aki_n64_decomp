@@ -4,3 +4,6 @@ __pycache__/
 _re_docs/gamefaq/*
 *.state
 _build/
+
+# mac .DS_store
+.DS_store
