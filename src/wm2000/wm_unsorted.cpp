@@ -5,12 +5,12 @@
 namespace wm2000 {
 
 // N64 0x800E1BC0: one run of the match: set-up, the frame loop and the tear-down (match_main calls it again while
-// the restart flag 0x80153F10 is set). The job of No Mercy's match_globals_init + match_frame, laid out as Revenge's
+// the restart flag 0x80153F10 is set). The job of No Mercy's match_run + match_frame, laid out as Revenge's
 // match_run: each frame reads the pads, runs the opening white fade-out, the closing white fade-in (match flags
 // 0x8016ED2A & 0x80) and match_tick while not paused, then the pause menu, the end timer, the pause button,
 // match_draw and the music.
-// - Set-up: rumble_reset(0), func_800049E8(15) (the pad-read mask), match_load (Revenge's match_load),
-//   scene_setup(0), match_setup, pause_menu_init, audio_voices_set(3, 2), func_80016248(0, 0, 0) (music off),
+// - Set-up: rumble_reset(0), pads_read_mask_set(15) (the pad-read mask), match_load (Revenge's match_load),
+//   scene_setup(0), match_setup, pause_menu_init, audio_voices_set(3, 2), music_update(0, 0, 0) (music off),
 //   nullsub_1(byte 0x80097495), gfx_sync_reset. The match's track is the byte 0x800974C0.
 // - Not paused: the opening fade (fade_out_step) until it returns 0; once flag 0x80 is set, the fade to white
 //   (fade_in_step) ends the loop when it returns 0; match_tick unless the loop is ending.
@@ -22,11 +22,11 @@ namespace wm2000 {
 //   under g_match_type 0x8000 any of 0xF03F pressed on pads 0-3 starts the end timer; otherwise the last of pads
 //   0-3 pressing Start (0x1000) pauses. A pause pad pressing B or Start (0x5000) unpauses.
 // - match_draw(pause result); then the music: the first frame with 0x80166E64 clear takes the match's track; from
-//   then on func_80016248(track, 8, -128) each frame, the track being the selected music (music_selected; the
+//   then on music_update(track, 8, -128) each frame, the track being the selected music (music_selected; the
 //   match's track when negative) until the result is shown, then after 90 frames the winner's theme
 //   (winner_theme_track). While the result is shown, A_ANIM_SOUND_ON is cleared once the HUD is hidden.
 // - Tear-down: the quit flag calls match_simulate_result; else an end timer still set clears the result cause. Then
-//   rumble_reset(1), pads_read(0), func_80015DDC(0), audio_voices_set(3, 2), func_80016248(0, 0, 0), gfx_sync_reset
+//   rumble_reset(1), pads_read(0), crowd_loop_stop(0), audio_voices_set(3, 2), music_update(0, 0, 0), gfx_sync_reset
 //   twice, pause_menu_free, match_free, hand_meshes_free.
 void match_run() {
     s16 track = (s16)mem_u8(0x800974C0);  // u8: the match's music track
@@ -40,13 +40,13 @@ void match_run() {
     s16 end_timer = 0;      // s1
     u16 quit = 0;           // sp+22: pause result 5
     rumble_reset(0);
-    func_800049E8(15);
+    pads_read_mask_set(15);
     match_load();
     scene_setup(0);
     match_setup();
     pause_menu_init();
     audio_voices_set(3, 2);
-    func_80016248(0, 0, 0);
+    music_update(0, 0, 0);
     nullsub_1(mem_s8(0x80097495));
     gfx_sync_reset();
     do {
@@ -118,7 +118,7 @@ void match_run() {
                 if (music_track < 0)
                     music_track = track;
             }
-            func_80016248(music_track, 8, -128);
+            music_update(music_track, 8, -128);
         } else if (mem_s16(A_PLAY_LOCK) == 0) {
             music_on = 1;
             music_track = track;
@@ -130,9 +130,9 @@ void match_run() {
         mem_w32(A_RESULT_CAUSE, 0);
     rumble_reset(1);
     pads_read(0);
-    func_80015DDC(0);
+    crowd_loop_stop(0);
     audio_voices_set(3, 2);
-    func_80016248(0, 0, 0);
+    music_update(0, 0, 0);
     gfx_sync_reset();
     gfx_sync_reset();
     pause_menu_free();
@@ -246,9 +246,9 @@ s32 pause_menu_sprites(u32 *dl, s16 draw) {
 // - The same slot as the one up (s16 A_BANNER_NAME) again: the age (A_BANNER_AGE) is set to 1 when that slot is not
 //   negative.
 // - A different slot: A_BANNER_REC = -1 and the age 0; then
-//   - when a text is still made (A_BANNER_REC + 8) it is released (func_80009290) and the name set to 4, so the name
+//   - when a text is still made (A_BANNER_REC + 8) it is released (text_release) and the name set to 4, so the name
 //     is made on a later call;
-//   - otherwise the slot is kept and the text made: text_create(func_80009964(func_80013C8C(slot), slot), 0x8030).
+//   - otherwise the slot is kept and the text made: text_create(string_get_a(roster_name_id(slot), slot), 0x8030).
 // - `value` (a1) is moved to s0 and never read.
 void banner_text_set(s32 index, s32 value) {
     (void)value;  // saved in s0, never used
@@ -264,22 +264,22 @@ void banner_text_set(s32 index, s32 value) {
     mem_w16(A_BANNER_AGE, 0);
     if (text != 0) {
         mem_w16(A_BANNER_NAME, banner_name::Released);  // released: no slot
-        func_80009290(text);
+        text_release(text);
         mem_w32(A_BANNER_REC + 8, 0);
     } else {
         mem_w16(A_BANNER_NAME, (u16)index);
-        s16 character = func_80013C8C(slot);
-        // ? The second argument is a1 after func_80013C8C returns, sign-extended: a1 still holds the slot because
-        // func_80013C8C (a leaf) does not write it. The compiler cannot normally rely on that; translated as the
+        s16 character = roster_name_id(slot);
+        // ? The second argument is a1 after roster_name_id returns, sign-extended: a1 still holds the slot because
+        // roster_name_id (a leaf) does not write it. The compiler cannot normally rely on that; translated as the
         // slot. VPW2 passes the second argument (`id`) here.
-        u32 name = func_80009964(character, slot);
+        u32 name = string_get_a(character, slot);
         mem_w32(A_BANNER_REC + 8, text_create(name, 0x8030));
     }
 }
 
 // N64 0x800E3988: the music track for the match's winner. As VPW2's winner_theme_track.
 // - The winner: the highest slot whose bit is set in the result cause (bits 0-3).
-// - Its character (func_80013C8C; 0 with no bit set); the track is 0 for a character id <= 0.
+// - Its character (roster_name_id; 0 with no bit set); the track is 0 for a character id <= 0.
 // - Otherwise that character's value from string_get_b, kept plus 22 when it is below 69 (as u16) and 21 otherwise.
 s16 winner_theme_track() {
     s16 slot = -1;
@@ -292,7 +292,7 @@ s16 winner_theme_track() {
     if (slot < 0)
         character = 0;
     else
-        character = func_80013C8C(slot);
+        character = roster_name_id(slot);
     if (character <= 0)
         return 0;
     s32 value = string_get_b(character);
@@ -316,7 +316,7 @@ s16 winner_theme_track() {
 // - Otherwise: the winner's name, or the human loser's when the winner has no pad in, g_match_type lacks 0x10000
 //   and exactly one loser has a pad in; the line 0x8014F2A8 (the winner's name), 0x8014F2C0 (the loser's) or
 //   0x8014F2CC (no winner).
-// - Names are func_80009980(func_80013C8C(slot), the slot's bank word 0x8009DF78 + 4 x slot).
+// - Names are string_get(roster_name_id(slot), the slot's bank word 0x8009DF78 + 4 x slot).
 // - text_create(0x801551C0, 0x8030) into 0x801551BC, and 0x801551B4 = 0.
 void result_message_build(s16 health_gap) {
     if (mem_s16(A_TEXT_B_SHOW) >= 0)  // s16: the result message is made (negative: not yet; No Mercy's A_TEXT_B_SHOW)
@@ -343,18 +343,18 @@ void result_message_build(s16 health_gap) {
         } else {
             if ((s16)winner == 2 && mem_s32(A_MATCH_KIND) == match_kind::Handicap) {  // the match kind (Revenge's A_MATCH_KIND)
                 // Slot 2 wins alone: its name only.
-                s16 character = func_80013C8C(2);
-                u32 name = func_80009980(character, mem_u32(0x8009DF80));  // slot 2's bank word
+                s16 character = roster_name_id(2);
+                u32 name = string_get(character, mem_u32(0x8009DF80));  // slot 2's bank word
                 cursor = str_copy(cursor, name);
             } else {
                 s16 first = (s16)(winner & -2);
-                s16 character = func_80013C8C(first);
+                s16 character = roster_name_id(first);
                 // 0x8009DF78: u32[4], each slot's bank (attire) word
-                u32 name = func_80009980(character, mem_u32(A_SLOT_BANK_IN + 4u * (u32)(s32)first));
+                u32 name = string_get(character, mem_u32(A_SLOT_BANK_IN + 4u * (u32)(s32)first));
                 cursor = str_copy(str_copy(cursor, name), 0x8014F2A0);
                 s16 second = (s16)(winner | 1);
-                character = func_80013C8C(second);
-                name = func_80009980(character, mem_u32(A_SLOT_BANK_IN + 4u * (u32)(s32)second));
+                character = roster_name_id(second);
+                name = string_get(character, mem_u32(A_SLOT_BANK_IN + 4u * (u32)(s32)second));
                 cursor = str_copy(cursor, name);
             }
             // The winner test again (cannot be negative here).
@@ -376,8 +376,8 @@ void result_message_build(s16 health_gap) {
                 (s16)human_losers == 1)
                 shown = loser;
             s16 shown_slot = (s16)shown;
-            s16 character = func_80013C8C(shown_slot);
-            u32 name = func_80009980(character, mem_u32(A_SLOT_BANK_IN + 4u * (u32)(s32)shown_slot));
+            s16 character = roster_name_id(shown_slot);
+            u32 name = string_get(character, mem_u32(A_SLOT_BANK_IN + 4u * (u32)(s32)shown_slot));
             cursor = str_copy(cursor, name);
             // The winner test again (cannot be negative here).
             if ((s16)winner < 0)
@@ -648,7 +648,7 @@ void hud_init(s32 panels) {
     {
         u32 buffer = mem_u32(A_HUD_CAPTION_NODE_DL);  // node 0x801552E0 +16
         mem_w16(A_HUD_CAPTION_FLAGS, hud_caption_flags::Parked);
-        func_800009A0(buffer);  // frees it (heap free, by its pseudocode)
+        heap_free(buffer);  // frees it (heap free, by its pseudocode)
         mem_w32(A_HUD_CAPTION_NODE_DL, 0);
     }
     for (u32 k = 0; k < 3; k++)
@@ -657,18 +657,18 @@ void hud_init(s32 panels) {
     for (u32 k = 0; k < 19; k++) {
         tex_pair_load(A_HUD_CAPTION_GLYPHS + 8 * k, (s16)(1283 + 2 * k), (s16)(1282 + 2 * k));
         if (mem_u16(A_TLUT_GREYSCALE) == 1)
-            func_8000BA34(mem_u32(0x801553CC + 8 * k), 16);  // greys the pair's palette (16 colours)
+            tlut_greyscale(mem_u32(0x801553CC + 8 * k), 16);  // greys the pair's palette (16 colours)
     }
 
     // pin count 1-3: the number sprites and their shadows (No Mercy's A_HUD_PIN_SPRITES / A_HUD_PIN_SHADOW_SPRITES)
     for (u32 k = 0; k < 3; k++) {
         u32 sprite = A_HUD_PIN_SPRITES + 52 * k;
         hud_sprite_alloc(sprite, 2);
-        texture_load(sprite, (s16)(1111 + k), 1110);
+        texture_load_bind(sprite, (s16)(1111 + k), 1110);
         tint_sprite(sprite);
         u32 shadow = A_HUD_PIN_SHADOW_SPRITES + 52 * k;
         hud_sprite_alloc(shadow, 2);
-        texture_load(shadow, (s16)(1107 + k), 1106);
+        texture_load_bind(shadow, (s16)(1107 + k), 1106);
         tint_sprite(shadow);
     }
     build_screen_node(A_HUD_PIN_SHADOW_NODE);
@@ -679,11 +679,11 @@ void hud_init(s32 panels) {
         for (u32 k = 0; k < 10; k++) {
             u32 sprite = A_CO_SPRITES + 520 * place + 52 * k;
             hud_sprite_alloc(sprite, 2);
-            texture_load(sprite, (s16)(1135 + 2 * k), (s16)(1134 + 2 * k));
+            texture_load_bind(sprite, (s16)(1135 + 2 * k), (s16)(1134 + 2 * k));
             tint_sprite(sprite);
             u32 shadow = A_CO_SHADOW_SPRITES + 520 * place + 52 * k;
             hud_sprite_alloc(shadow, 2);
-            texture_load(shadow, (s16)(1115 + 2 * k), (s16)(1114 + 2 * k));
+            texture_load_bind(shadow, (s16)(1115 + 2 * k), (s16)(1114 + 2 * k));
             tint_sprite(shadow);
         }
         build_screen_node(A_CO_SHADOW_NODES + 220 * place);
@@ -703,9 +703,9 @@ void hud_init(s32 panels) {
         hud_sprite_alloc(second, 0);
         s16 file = mem_s16(0x8014CA00 + 2 * k);
         if (file >= 0) {
-            texture_load(first, (s16)(file + 1), file);
+            texture_load_bind(first, (s16)(file + 1), file);
             u16 second_file = mem_u16(0x8014CA04 + 2 * k);
-            texture_load(second, (s16)(second_file + 1), (s16)second_file);
+            texture_load_bind(second, (s16)(second_file + 1), (s16)second_file);
         }
     }
     build_screen_node(A_CLOCK_EVENT_LAYER_NODE);
@@ -728,7 +728,7 @@ void hud_init(s32 panels) {
         mem_w8(A_TITLE_SLIDE, 110);
         mem_w32(A_ENTRANCE_TITLE_SPRITE_IMAGE, image);  // the title sprite +32 / +36
         mem_w32(A_ENTRANCE_TITLE_SPRITE_PALETTE, palette);
-        texture_load(A_ENTRANCE_TITLE_SPRITE, 0, 0);
+        texture_load_bind(A_ENTRANCE_TITLE_SPRITE, 0, 0);
     }
     {
         u32 image = mem_u32(0x80157FB0);  // title entry 11
@@ -737,7 +737,7 @@ void hud_init(s32 panels) {
         mem_w32(A_ENTRANCE_TITLE_SPRITE_PALETTE, 0);
         mem_w32(0x801581D0, image);  // the fixed sprite +32 / +36
         mem_w32(0x801581D4, palette);
-        texture_load(A_ENTRANCE_FIXED_SPRITE, 0, 0);
+        texture_load_bind(A_ENTRANCE_FIXED_SPRITE, 0, 0);
         mem_w32(0x801581D0, 0);
         mem_w32(0x801581D4, 0);
     }
@@ -766,7 +766,7 @@ void hud_init(s32 panels) {
     build_screen_node(0x80157A00);
     mem_w32(0x80157B00, mem_u32(0x801575A8));  // the sprite +32 / +36
     mem_w32(0x80157B04, mem_u32(0x801575AC));
-    texture_load(A_BLINK_SPRITE, 0, 0);
+    texture_load_bind(A_BLINK_SPRITE, 0, 0);
     mem_w32(0x80157B00, 0);
     mem_w32(0x80157B04, 0);
     {
@@ -805,7 +805,7 @@ void hud_init(s32 panels) {
         u32 frame_sprite = A_FRAME_SPRITES + 52 * i;
         mem_w32(frame_sprite + 32, mem_u32(pair));
         mem_w32(frame_sprite + 36, mem_u32(pair + 4));
-        texture_load(frame_sprite, 0, 0);
+        texture_load_bind(frame_sprite, 0, 0);
         mem_w32(frame_sprite + 32, 0);
         mem_w32(frame_sprite + 36, 0);
         build_screen_node(A_FRAME_NODES + 220 * i);  // No Mercy's A_FRAME_NODES
@@ -818,21 +818,21 @@ void hud_init(s32 panels) {
         hud_sprite_alloc(badge, 0);
         mem_w32(badge + 32, mem_u32(A_BADGE_SPECIAL_SHORT_PAIR));
         mem_w32(badge + 36, mem_u32(0x8015731C));
-        texture_load(badge, 0, 0);
+        texture_load_bind(badge, 0, 0);
         mem_w32(badge + 32, 0);
         mem_w32(badge + 36, 0);
         badge = A_BADGE_SPECIAL_SPRITES + 52 * i;
         hud_sprite_alloc(badge, 0);
         mem_w32(badge + 32, mem_u32(A_BADGE_SPECIAL_PAIR));
         mem_w32(badge + 36, mem_u32(0x80157324));
-        texture_load(badge, 0, 0);
+        texture_load_bind(badge, 0, 0);
         mem_w32(badge + 32, 0);
         mem_w32(badge + 36, 0);
         badge = A_BADGE_EMPTY_SPRITES + 52 * i;
         hud_sprite_alloc(badge, 0);
         mem_w32(badge + 32, mem_u32(A_BADGE_EMPTY_PAIR));
         mem_w32(badge + 36, mem_u32(0x8015732C));
-        texture_load(badge, 0, 0);
+        texture_load_bind(badge, 0, 0);
         mem_w32(badge + 32, 0);
         mem_w32(badge + 36, 0);
 
@@ -844,7 +844,7 @@ void hud_init(s32 panels) {
             if (mem_s32(A_SLOT_ROSTER_IN + 4 * i) > 0) {
                 mem_w32(mark + 32, mem_u32(A_HUD_ICON_PAIRS));
                 mem_w32(mark + 36, mem_u32(0x801575A4));
-                texture_load(mark, 0, 0);
+                texture_load_bind(mark, 0, 0);
                 mem_w32(mark + 32, 0);
                 mem_w32(mark + 36, 0);
             }
@@ -854,7 +854,7 @@ void hud_init(s32 panels) {
             u32 entry = 0x801575B0 + 8 * (i >> 1);
             mem_w32(mark + 32, mem_u32(entry));
             mem_w32(mark + 36, mem_u32(entry + 4));
-            texture_load(mark, 0, 0);
+            texture_load_bind(mark, 0, 0);
             mem_w32(mark + 32, 0);
             mem_w32(mark + 36, 0);
         }
@@ -4759,7 +4759,7 @@ void state_62_mount_attacker_body(u32 ctx) {
 // - Step 7: the events (9216 with opponent 0x20, else 512).
 // - Step 2: the events (512).
 // - Step 8: end_flags 0x20 when a (frame, 2) entry of the opponent animation's 8-entry table
-//   (func_8001108C) matches the frame; the events (512), end_flags 0x20 when they return non-zero.
+//   (anim_record_events) matches the frame; the events (512), end_flags 0x20 when they return non-zero.
 void state_63_mount_defender_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;   // ctx +0x08
     Wrestler *o = g_cur_opponent;   // ctx +0x0C
@@ -4871,7 +4871,7 @@ void state_63_mount_defender_body(u32 ctx) {
         move_event(ctx, 512);
         return;
     case 8: {
-        u32 entry = func_8001108C(o->anim_id);  // 8 (frame, kind) byte pairs for the opponent's animation
+        u32 entry = anim_record_events(o->anim_id);  // 8 (frame, kind) byte pairs for the opponent's animation
         for (s16 i = 0; i < 8; i++, entry += 2) {
             u8 frame = mem_u8(entry);
             if (frame != 0 && (s32)frame == (s32)w->anim_frame && mem_u8(entry + 1) == 2)
@@ -9948,11 +9948,11 @@ void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
     out->y = b->y - a->y;
 }
 
-// N64 0x8013A05C: the length (sqrt(dx^2 + dz^2)) and the 12-bit angle (func_80004228(dx, dz) x 4096 / 2pi,
+// N64 0x8013A05C: the length (sqrt(dx^2 + dz^2)) and the 12-bit angle (atan2f_n64(dx, dz) x 4096 / 2pi,
 // truncated) of an (x, z) offset.
 void vec_xz_len_angle(f32 dx, f32 dz, f32 *dist, s32 *angle) {
     *dist = sqrtf_n64(dx * dx + dz * dz);
-    f32 radians = func_80004228(dx, dz);
+    f32 radians = atan2f_n64(dx, dz);
     *angle = (s32)((f64)radians * 651.8986469044033);  // 0x80153348
 }
 
@@ -9976,7 +9976,7 @@ f32 vec_xz_offset(const Vec3 *from, const Vec3 *to, f32 *out) {
     f32 dx = to->x - from->x;
     f32 dz = to->z - from->z;
     f32 dist = sqrtf_n64(dx * dx + dz * dz);
-    s32 angle = (s32)((f64)func_80004228(dx, dz) * 651.8986469044033);  // 0x80153358
+    s32 angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);  // 0x80153358
     if (out != nullptr) {
         out[0] = dx;
         out[1] = dist;
@@ -9993,7 +9993,7 @@ s32 angle_to(const Vec3 *from, const Vec3 *to) {
     f32 dz = to->z - from->z;
     f32 dist = sqrtf_n64(dx * dx + dz * dz);  // stored to the stack record and not used
     (void)dist;
-    return (s32)((f64)func_80004228(dx, dz) * 651.8986469044033);  // 0x80153360
+    return (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);  // 0x80153360
 }
 
 // N64 0x8013D9B0: moves a wrestler by a step on x / z only: pos, then entries 1-19 of two 16-byte point
@@ -11569,7 +11569,7 @@ f32 vec_xy_offset(const Vec3 *from, const Vec3 *to, f32 *out) {
     f32 dy = to->y - from->y;
     rec[1] = dy;
     rec[2] = sqrtf_n64(dx * dx + dy * dy);
-    s32 angle = (s32)((f64)func_80004228(dx, dy) * 651.8986469044033);
+    s32 angle = (s32)((f64)atan2f_n64(dx, dy) * 651.8986469044033);
     std::memcpy(&rec[3], &angle, 4);  // swc1 of the truncated word
     if (out != nullptr)
         std::memcpy(out, rec, 16);  // four word copies
@@ -11586,7 +11586,7 @@ f32 vec_yz_offset(const Vec3 *from, const Vec3 *to, f32 *out) {
     f32 dy = to->y - from->y;
     rec[1] = dy;
     rec[0] = sqrtf_n64(dy * dy + dz * dz);
-    s32 angle = (s32)((f64)func_80004228(dy, dz) * 651.8986469044033);
+    s32 angle = (s32)((f64)atan2f_n64(dy, dz) * 651.8986469044033);
     std::memcpy(&rec[3], &angle, 4);
     if (out != nullptr)
         std::memcpy(out, rec, 16);
@@ -11602,7 +11602,7 @@ s32 vec_xz_within(const Vec3 *from, const Vec3 *to, f32 reach, f32 *out) {
     f32 dz = to->z - from->z;
     rec[2] = dz;
     rec[1] = sqrtf_n64(dx * dx + dz * dz);
-    s32 angle = (s32)((f64)func_80004228(dx, dz) * 651.8986469044033);
+    s32 angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);
     std::memcpy(&rec[3], &angle, 4);
     if (out != nullptr)
         std::memcpy(out, rec, 16);
@@ -11618,7 +11618,7 @@ s32 vec_xy_within(const Vec3 *from, const Vec3 *to, f32 reach, f32 *out) {
     f32 dy = to->y - from->y;
     rec[1] = dy;
     rec[2] = sqrtf_n64(dx * dx + dy * dy);
-    s32 angle = (s32)((f64)func_80004228(dx, dy) * 651.8986469044033);
+    s32 angle = (s32)((f64)atan2f_n64(dx, dy) * 651.8986469044033);
     std::memcpy(&rec[3], &angle, 4);
     if (out != nullptr)
         std::memcpy(out, rec, 16);
@@ -11636,7 +11636,7 @@ u16 relative_position(Wrestler *a, Wrestler *b) {
     f32 dz = b->point_120.z - a->point_120.z;
     rec[2] = dz;
     rec[1] = sqrtf_n64(dx * dx + dz * dz);
-    s32 angle = (s32)((f64)func_80004228(dx, dz) * 651.8986469044033);
+    s32 angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);
     std::memcpy(&rec[3], &angle, 4);
     u32 bits = 0;
     // a's facing against the angle to b, folded into -2048 .. 2048
@@ -11682,7 +11682,7 @@ static void lying_seg_xz(f32 from_x, f32 from_z, f32 to_x, f32 to_z, f32 *rec) {
     f32 dz = to_z - from_z;
     rec[2] = dz;
     rec[1] = sqrtf_n64(dx * dx + dz * dz);
-    s32 angle = (s32)((f64)func_80004228(dx, dz) * 651.8986469044033);
+    s32 angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);
     std::memcpy(&rec[3], &angle, 4);
 }
 
@@ -13502,14 +13502,14 @@ f32 weapon_tip_point(Wrestler *w, Vec3 *out) {
 }
 
 // N64 0x8014C320: a move that throws an object (the animation player's byte +0x434 set) stamps the object's
-// texture on the other wrestler (func_8001430C with o's slot and w's held object) at 7 frames past the spawn
+// texture on the other wrestler (texture_stamp_by_class with o's slot and w's held object) at 7 frames past the spawn
 // frame (+0x435).
 void move_texture_stamp(Wrestler *w, Wrestler *o) {
     if (w->anim_player[12] == 0)  // the animation player's object kind (No Mercy's anim_player[12])
         return;
     if (w->anim_frame != w->anim_player[13] + 7)  // its spawn frame (anim_player[13])
         return;
-    func_8001430C(o->slot, mem_s8(A_HELD_OBJECT + (u32)(s32)w->slot));  // the slot's held object
+    texture_stamp_by_class(o->slot, mem_s8(A_HELD_OBJECT + (u32)(s32)w->slot));  // the slot's held object
 }
 
 // N64 0x8014C36C: state 0x95's worker (takes the context block 0x801588F0): taking a weapon from the crowd.

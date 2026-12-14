@@ -33,20 +33,20 @@ void node_tree_light(u32 node) {
         u32 rec = mem_u32(node + 20);
         if (rec != 0 && mem_u8(node + 26) != 0) {
             f32 lx, ly, lz;
-            func_80013950(node + 92, mem_f32(rec + 12), mem_f32(rec + 16), mem_f32(rec + 20), &lx, &ly, &lz);
+            mtx_mul_point(node + 92, mem_f32(rec + 12), mem_f32(rec + 16), mem_f32(rec + 20), &lx, &ly, &lz);
             lx = mem_f32(0x80042C70) - lx;  // light position
             ly = mem_f32(0x80042C74) - ly;
             lz = mem_f32(0x80042C78) - lz;
             func_80013B60(&lx, &ly, &lz);  // normalize
             do {
                 f32 ox, oy, oz;
-                func_80013950(mem_u32(rec + 4) + 92, 0.0f, 0.0f, 0.0f, &ox, &oy, &oz);
+                mtx_mul_point(mem_u32(rec + 4) + 92, 0.0f, 0.0f, 0.0f, &ox, &oy, &oz);
                 u32 v = mem_u32(rec + 48);
                 if (mem_s16(rec + 44) > 0) {
                     s32 i = 0;
                     do {
                         f32 nx, ny, nz;
-                        func_80013950(mem_u32(rec + 4) + 92, (f32)mem_s8(v + 12), (f32)mem_s8(v + 13),
+                        mtx_mul_point(mem_u32(rec + 4) + 92, (f32)mem_s8(v + 12), (f32)mem_s8(v + 13),
                                       (f32)mem_s8(v + 14), &nx, &ny, &nz);
                         nx = nx - ox;
                         ny = ny - oy;

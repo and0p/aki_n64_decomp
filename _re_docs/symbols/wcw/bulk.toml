@@ -6,6 +6,7 @@ addr = 0x80098ACC
 name = "hud_count_show_n"
 desc = "Empty stub at the place of Revenge's count-display start: called with the same kind numbers (bell 3/5/7/11, near fall 2, pin 1, hold 4, count-out 6, rope break 8, start 9) and ignores them; World Tour has no count-display caption."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009786C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_count_show_n(s32 cue)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -17,6 +18,7 @@ addr = 0x80098B74
 name = "hud_cue_stub"
 desc = "Empty function, called where Revenge resets the referee count display (count hidden, holds)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80097BB4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_cue_stub()"
 name_basis = ["code"]
 port = "src/wt/wt_new.cpp"
@@ -27,6 +29,7 @@ addr = 0x800B4DC8
 name = "match_tick_stub"
 desc = "Empty function called from the match tick."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BC7C8, method = "ported against it (src/wt/wt_match.cpp)", status = "likely" }
 proto = "void match_tick_stub()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_match.cpp"
@@ -37,6 +40,7 @@ addr = 0x80098354
 name = "opponent_switch_hook"
 desc = "Empty function that input_switch_target calls with the wrestler's slot and new opponent after a target switch; neither argument is read."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096E2C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void opponent_switch_hook(s8 slot, s8 target)"
 name_basis = ["code"]
 port = "src/wt/wt_new.cpp"
@@ -48,6 +52,7 @@ addr = 0x800A0E30
 name = "wrestler_anim_invalidate"
 desc = "Sets the wrestler's anim_id to -1 so the next wrestler_set_anim restarts its animation even when it is the same id."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4270, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void wrestler_anim_invalidate(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -56,8 +61,9 @@ ported = "full"
 [[func]]
 addr = 0x800916B4
 name = "crowd_anim_step"
-desc = "Advances the crowd's two-frame animation by calling crowd_frame_swap; match_draw calls it every 8th running frame while func_8000E180 reports it due."
+desc = "Advances the crowd's two-frame animation by calling crowd_frame_swap; match_draw calls it every 8th running frame while crowd_reaction_tick reports it due."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000EDC4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void crowd_anim_step()"
 name_basis = ["code"]
 port = "src/wt/wt_new.cpp"
@@ -69,6 +75,7 @@ addr = 0x80098B34
 name = "hud_count_show_1"
 desc = "Count display kind 1 (the pin count) via the empty hud_count_show_n; no callers found."
 status = "likely"
+pair = { game = "revenge", addr = 0x80097A74, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_count_show_1()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -80,6 +87,7 @@ addr = 0x80098B54
 name = "hud_count_show_6"
 desc = "Count display kind 6 (the count-out) via the empty hud_count_show_n; no callers found."
 status = "likely"
+pair = { game = "revenge", addr = 0x80097B14, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_count_show_6()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -91,6 +99,7 @@ addr = 0x800DF9E8
 name = "ai_mode_0_think"
 desc = "AI mode 0 (think): calls ai_decide each frame to choose the next mode."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE1B8, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_0_think()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -102,6 +111,7 @@ addr = 0x80098AD4
 name = "hud_submission_message"
 desc = "Rope break during a pin or hold: the (empty) count display kind 8, HUD message 0 and sound 70 (Revenge plays 78)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009791C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_submission_message()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -113,6 +123,7 @@ addr = 0x80098B04
 name = "hud_near_fall_message"
 desc = "Near fall (kick-out): the (empty) count display kind 2, HUD message 1 and sound 76 (Revenge plays no sound)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800979CC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_near_fall_message()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -135,6 +146,7 @@ addr = 0x8009F680
 name = "absf"
 desc = "Absolute value of a float (sign tested in f64)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3564, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 proto = "f32 absf(f32 value)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
@@ -145,6 +157,7 @@ addr = 0x8009F73C
 name = "angle_to_float"
 desc = "Converts a 12-bit angle to radians as f32 (angle / 2048 * pi in f64; Revenge multiplies once by 2*pi/4096, which can differ in the last f64 bit)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D35D4, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 proto = "f32 angle_to_float(s32 angle)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
@@ -156,6 +169,7 @@ addr = 0x800E2674
 name = "ai_mode_24_taunt"
 desc = "AI mode 24: pushes the stick to 80 (the taunt input) for one frame, then mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B09A4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_24_taunt()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -167,6 +181,7 @@ addr = 0x80092AA0
 name = "node_set_xy"
 desc = "Binds a scene node's texture with the offset pair at xy (written to +24/+28 for one texture_load_bind call), then clears the offset again."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009075C, method = "ported against it (src/wt/wt_hud.cpp)", status = "likely" }
 proto = "void node_set_xy(u32 node, u32 xy)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud.cpp"
@@ -177,6 +192,7 @@ addr = 0x8009F93C
 name = "vec_sub"
 desc = "out = b - a for a 3-float vector (written x, z, y)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D36B4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -188,6 +204,7 @@ addr = 0x800A581C
 name = "wrestler_move_pos_to_pelvis"
 desc = "Translates the whole wrestler so that pos meets its pelvis point (point_120)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7328, method = "ported against it (src/wt/wt_tag.cpp)", status = "likely" }
 proto = "void wrestler_move_pos_to_pelvis(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_tag.cpp"
@@ -208,6 +225,7 @@ addr = 0x8009BD88
 name = "camera_set"
 desc = "Writes the camera eye (0x800F0520) and look-at (0x800F0530) positions, negating z."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A714, method = "ported against it (src/wt/wt_unsorted.cpp)", status = "likely" }
 proto = "void camera_set(f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_unsorted.cpp"
@@ -218,6 +236,7 @@ addr = 0x8009F9E0
 name = "vec2_len"
 desc = "Length of an x/z vector, sqrtf(x*x + z*z)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D371C, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 proto = "f32 vec2_len(f32 x, f32 z)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
@@ -228,6 +247,7 @@ addr = 0x800A1024
 name = "wrestler_restart_anim"
 desc = "Plays an animation from its start even when it is the current one: wrestler_anim_invalidate then wrestler_set_anim."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D43B4, method = "ported against it (src/wt/wt_anim.cpp)", status = "likely" }
 proto = "void wrestler_restart_anim(Wrestler *w, s16 anim, s32 mode)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_anim.cpp"
@@ -292,6 +312,7 @@ addr = 0x8009F988
 name = "vec_xz_angle"
 desc = "12-bit angle of an x/z vector: atan2f then radians_to_angle."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D36E8, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 proto = "s32 vec_xz_angle(f32 x, f32 z)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
@@ -302,6 +323,7 @@ addr = 0x800A5600
 name = "wrestler_set_state_free_now"
 desc = "wrestler_set_state_free, then sets the rerun bit (flags_lo 0x1000000) so the new state runs again this frame."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A6D80, method = "ported against it (src/wt/wt_wrestler.cpp)", status = "likely" }
 proto = "void wrestler_set_state_free_now(Wrestler *w, s16 state)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_wrestler.cpp"
@@ -313,6 +335,7 @@ addr = 0x800B6238
 name = "ai_vs_apron_to_floor"
 desc = "CPU AI on the apron with the opponent on the floor: the 4-way and tag target checks, else mode 21 (head for the ring)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AABA0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_vs_apron_to_floor()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -323,6 +346,7 @@ addr = 0x800A3FA4
 name = "dpad_to_side"
 desc = "Maps d-pad bits to a ring side: up 0, right 1, down 2, left 3, else -1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D7A2C, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "s32 dpad_to_side(u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -333,6 +357,7 @@ addr = 0x8009A290
 name = "match_texts_free"
 desc = "Frees what text_layer_build allocated: clears the text layer node's list word, frees the three display lists at 0x800EFF80, then calls hud_text_free and hud_buffers_free (Revenge frees the text textures and string buffer inline)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800984C8, method = "ported against it (src/wt/wt_main_texdl.cpp)", status = "likely" }
 proto = "void match_texts_free()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_main_texdl.cpp"
@@ -344,6 +369,7 @@ addr = 0x800E007C
 name = "ai_mode_5_pin"
 desc = "AI mode 5, the pin: holds C-down while the opponent is lying (flags_lo 0x10000), else mode 0. Revenge's version instead taps L once."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE75C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_5_pin()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -355,6 +381,7 @@ addr = 0x800974C8
 name = "hud_count_hide"
 desc = "Hides the pin count number and its shadow unless a count of 3 is up; does nothing if already hidden."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096018, method = "ported against it (src/wt/wt_hud.cpp)", status = "likely" }
 proto = "void hud_count_hide()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud.cpp"
@@ -387,6 +414,7 @@ addr = 0x800B21D0
 name = "pin_counts_reset"
 desc = "Resets the referee's pin count (count 0, counted slot -1), hides the count display and zeroes the given slot's pin clock. Unlike Revenge it takes a slot and resets only that slot's clock."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B8D04, method = "ported against it (src/wt/wt_hold.cpp)", status = "likely" }
 proto = "void pin_counts_reset(s8 slot)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hold.cpp"
@@ -398,6 +426,7 @@ addr = 0x800B926C
 name = "corner_run_step"
 desc = "Step of the run toward a corner for the corner move (state 0x5C): run_step, then run_target_side to detect arrival. Returns 1 only when the corner is reached."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B60C8, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "s32 corner_run_step(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -408,6 +437,7 @@ addr = 0x800A40EC
 name = "dpad_diagonal_quadrant"
 desc = "Maps an exact diagonal d-pad to a corner quadrant (up-right 0, down-right 1, down-left 2, up-left 3), else -1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D7B08, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "s32 dpad_diagonal_quadrant(u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -418,6 +448,7 @@ addr = 0x800A4760
 name = "keep_in_bounds_pair"
 desc = "keep_in_bounds for w against one other wrestler only (no second wrestler, animation player or point, mask 0, the given joints, applied). Returns keep_in_bounds's result (the walls hit)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D2BAC, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "u32 keep_in_bounds_pair(Wrestler *w, Wrestler *other, f32 scale, u32 joints)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -428,6 +459,7 @@ addr = 0x800A5594
 name = "wrestler_set_state_free"
 desc = "wrestler_set_state, then unlinks the wrestler from a grapple: clears the leader bit (flags_lo 0x4000000) and sets pair_slot to -1. Unlike Revenge, pair_slot2 is left alone."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A6CDC, method = "ported against it (src/wt/wt_wrestler.cpp)", status = "likely" }
 proto = "void wrestler_set_state_free(Wrestler *w, s16 state)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_wrestler.cpp"
@@ -458,6 +490,7 @@ addr = 0x8009FB1C
 name = "vec_xz_step"
 desc = "out.x/out.z = (to - from) divided by frames (when not 0): the per-frame x/z slide toward a point."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3838, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void vec_xz_step(const Vec3 *from, const Vec3 *to, s16 frames, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -489,6 +522,7 @@ addr = 0x800A48B4
 name = "keep_in_bounds_with_point"
 desc = "keep_in_bounds with an extra N64 point (point_at) that is pushed back too; no animation player, mask 0. Used by double_team_slide with the victim's placement record."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D2C2C, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "u32 keep_in_bounds_with_point(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u32 point_at, u32 joints)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -500,6 +534,7 @@ addr = 0x800A4924
 name = "keep_in_bounds_pair_c"
 desc = "keep_in_bounds for a wrestler walking an approach curve with `other`, moving the curve's three control points (pts3) with it; used by ground grapples, covers and pick-ups."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D2C68, method = "ported against it (src/wt/wt_down.cpp)", status = "likely" }
 proto = "u32 keep_in_bounds_pair_c(Wrestler *w, Wrestler *other, f32 scale, u32 pts3, u32 joints)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_down.cpp"
@@ -543,6 +578,7 @@ addr = 0x800B2158
 name = "match_abort_draw"
 desc = "Records an abandoned match from the pause menu: a draw result 0x100800 with no winners or losers, and marks the results as not saved (0x800F16F6 = 1)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B8C94, method = "ported against it (src/wt/wt_match.cpp)", status = "likely" }
 proto = "void match_abort_draw()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_match.cpp"
@@ -553,6 +589,7 @@ addr = 0x800DA300
 name = "strike_combo_meter"
 desc = "Sets the slot's strike-exchange meter (s16 at 0x800F1CB0) to 10 x its combo hits left (0x800F1CB8), at least 30."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AD6D0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void strike_combo_meter(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -574,6 +611,7 @@ addr = 0x8009BA34
 name = "camera_floor_snap"
 desc = "Puts a node on the floor: height 90 (the mat) when x and z are within the 280 ring square, else 0, then sets the node's local matrix to a yaw turn translated to that place."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A69C, method = "ported against it (src/wt/wt_camera.cpp)", status = "likely" }
 proto = "void camera_floor_snap(u32 node, u32 place)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_camera.cpp"
@@ -594,6 +632,7 @@ addr = 0x8009DDF0
 name = "fade_out_step"
 desc = "One step of clearing the screen fade: lowers the alpha by 8 and rebuilds the quad while it is 17 or more (returns 1); otherwise hides the quad and returns 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009D844, method = "ported against it (src/wt/wt_camera.cpp)", status = "likely" }
 proto = "s32 fade_out_step(s32 r, s32 g, s32 b)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_camera.cpp"
@@ -657,6 +696,7 @@ addr = 0x800A5658
 name = "wrestler_dist_angle"
 desc = "Computes the xz distance and angle from one wrestler's point_120 to another's and stores each through its pointer when non-null."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A712C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void wrestler_dist_angle(Wrestler *a, Wrestler *b, s32 *angle, f32 *distance)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -678,6 +718,7 @@ addr = 0x800D9C10
 name = "strike_combo_input"
 desc = "Reads the strike combo's next input: 0 once the winner is decided; with SPECIAL and `far` set, flags78 0x80000 and 1; else stores pressed A/B with the held d-pad in the per-slot input word and returns 1. Tests g_match_flags 0x40 directly where Revenge calls match_can_interrupt."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AD218, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 strike_combo_input(Wrestler *w, u16 held, u16 pressed, s8 far, u32 input_at)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -720,6 +761,7 @@ addr = 0x8009DD58
 name = "fade_in_step"
 desc = "One step of a screen fade to colour (r, g, b): raises the alpha at 0x800F043A by 8 up to 255, rebuilds and shows the fade quad and returns 1; returns 0 once at 255."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009D7A0, method = "ported against it (src/wt/wt_camera.cpp)", status = "likely" }
 proto = "s32 fade_in_step(s32 r, s32 g, s32 b)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_camera.cpp"
@@ -730,6 +772,7 @@ addr = 0x800A45A0
 name = "wrestler_probe_contact"
 desc = "Probe: moves the wrestler by `step`, returns the slot push_apart reports it overlapping (-1 none), then moves it back. Unlike Revenge there is no null-step case or exclude argument."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D26A0, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "s8 wrestler_probe_contact(Wrestler *w, Vec3 *step)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -741,6 +784,7 @@ addr = 0x800D5A58
 name = "whip_place_runner"
 desc = "Whip: places the runner o at its point_120 offset (1.43, 27.77) along its facing, and the whipper w 73.5 in front of the runner."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BE450, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "void whip_place_runner(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -762,6 +806,7 @@ addr = 0x800DF4A8
 name = "ring_quadrant"
 desc = "Which quarter of the ring a wrestler's point_120 is in, from the signs of x and z (0-3); used by the AI's perception."
 status = "likely"
+pair = { game = "revenge", addr = 0x800ADAE4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s16 ring_quadrant(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -773,6 +818,7 @@ addr = 0x800E25D4
 name = "ai_mode_23_dive_to_floor"
 desc = "AI mode 23: while the CPU is off the floor and the opponent is on it, presses A and steers at the opponent (a dive to the floor); otherwise mode 0. Simpler than Revenge: no steps and no wait on a dive state."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B0830, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_23_dive_to_floor()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -804,6 +850,7 @@ addr = 0x800A3EFC
 name = "recover_tick_ground"
 desc = "One recovery tick for a wrestler held down: recover_tick, then 3 times in 4 one extra point back; returns 1 once out, unless `hold` is set (then the escape is zeroed and it returns 0)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D7984, method = "ported against it (src/wt/wt_down.cpp)", status = "likely" }
 proto = "s32 recover_tick_ground(Wrestler *w, u16 pressed, s8 hold)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_down.cpp"
@@ -814,6 +861,7 @@ addr = 0x8009B988
 name = "match_free"
 desc = "Frees the match scene: present wrestlers' models, weapon models, fade node, rumble, arena, ropes, animation system and HUD."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A5F4, method = "ported against it (src/wt/wt_match.cpp)", status = "likely" }
 proto = "void match_free()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_match.cpp"
@@ -824,6 +872,7 @@ addr = 0x800A0220
 name = "quadratic_bspline_weights"
 desc = "Fills out[3] with the quadratic B-spline weights of t ((1-t)^2/2, (1-t)t + 1/2, t^2/2), used by ground_approach_step to blend a three-point path."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4028, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void quadratic_bspline_weights(f32 t, f32 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -835,6 +884,7 @@ addr = 0x800A1E30
 name = "pose_lying_set_flags"
 desc = "From the current animation's pose class (+0x35F): for poses 7-28 sets or clears the face-down bit (flags_lo 0x8000) by parity, and returns 1 when the pose is 7 or more (lying). Range 7-28 versus Revenge's 7-32."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4CC4, method = "ported against it (src/wt/wt_wrestler.cpp)", status = "likely" }
 proto = "s32 pose_lying_set_flags(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_wrestler.cpp"
@@ -846,6 +896,7 @@ addr = 0x800C515C
 name = "scripted_slide_step"
 desc = "One frame of a 6-frame scripted slide: moves by step_vec and turns by turn_step while count_timer is under 6 (returns 0), then sets the facing and returns 1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CE6E4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 scripted_slide_step(Wrestler *w, s32 facing)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -856,6 +907,7 @@ addr = 0x800E0E28
 name = "ai_mode_10_pickup"
 desc = "AI mode 10: presses R for one frame next to a downed opponent, waits while picking it up (state 45), then mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AF1B8, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_10_pickup()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -867,6 +919,7 @@ addr = 0x800E3C64
 name = "ai_mode_36_flip_over"
 desc = "AI mode 36: holds C-up next to a downed opponent and waits until the CPU leaves state 0x2B (flip the opponent over), then mode 0. Same as Revenge's mode 36 (ai_mode_36_c_left, its state 0x30 flip-over), which uses C-left."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B1BB8, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_36_flip_over()"
 name_basis = ["code"]
 port = "src/wt/wt_new.cpp"
@@ -888,6 +941,7 @@ addr = 0x800A4638
 name = "wrestler_probe_walls"
 desc = "Probe: moves the wrestler by `step`, returns keep_in_bounds' wall bits for `joints` (without applying them), then moves it back."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D2ACC, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "u32 wrestler_probe_walls(Wrestler *w, u32 joints, Vec3 *step)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -899,6 +953,7 @@ addr = 0x800CC14C
 name = "hits_taken_decay"
 desc = "Hits-in-a-row timer per slot (0x800F1B90): mode 0 restarts it at 60 frames, mode 1 counts it down and clears hits_taken once it has run out."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C49B4, method = "ported against it (src/wt/wt_wrestler.cpp)", status = "likely" }
 proto = "void hits_taken_decay(Wrestler *w, s16 mode)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_wrestler.cpp"
@@ -909,6 +964,7 @@ addr = 0x80097040
 name = "hud_panels_hide"
 desc = "Hides every wrestler panel's nodes (badge, frame node, bar, frame, hits-left panel) by setting their hidden bit. Unlike Revenge it does not clear the hits-left count shown."
 status = "likely"
+pair = { game = "revenge", addr = 0x80095BF0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_panels_hide()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -920,6 +976,7 @@ addr = 0x80097BF4
 name = "hud_countout_show"
 desc = "Clears the count-out display: unless already hidden, sets both digit values to -1 and hides the digits and shadows when the count has not reached its end (20 or 10 by the option at 0x80061FE6)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009678C, method = "ported against it (src/wt/wt_hud.cpp)", status = "likely" }
 proto = "void hud_countout_show()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud.cpp"
@@ -940,6 +997,7 @@ addr = 0x8009AD78
 name = "match_hud_free"
 desc = "Frees the match HUD: clears 0x800F01D0, frees and clears the three HUD buffers at 0x800F02A0, and releases the text objects of the HUD text records (13 at 0x800F02B0, the first 2 again, 4 at 0x800F0368). Revenge frees pause files where this releases text objects."
 status = "likely"
+pair = { game = "revenge", addr = 0x800998EC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void match_hud_free()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -992,6 +1050,7 @@ addr = 0x800D6DC4
 name = "whip_push_check"
 desc = "Whip states: pushes w apart from the others (not o) and returns 1 when it touched a wrestler within 1024 of straight ahead, else 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BF150, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "s32 whip_push_check(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -1002,6 +1061,7 @@ addr = 0x800E38C0
 name = "ai_mode_34_taunt_hold"
 desc = "AI mode 34: pushes the stick to 80 (taunt) and stays while the CPU is in state 0x16 (taunt) and the opponent's state is unchanged."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B18E0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_34_taunt_hold()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1013,6 +1073,7 @@ addr = 0x800916D4
 name = "arena_free"
 desc = "Frees the arena: the scene nodes' buffers (0x800EB810 of them), the ring list when the arena has one, the 2-part list, then the crowd lists."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000EDE0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void arena_free()"
 name_basis = ["code"]
 port = "src/wt/wt_new.cpp"
@@ -1023,6 +1084,7 @@ addr = 0x8009A2F0
 name = "results_page_draw"
 desc = "Each frame builds the text layer's display list (name banner, then the second text record), hides the node when nothing was drawn, publishes the list and cycles the three buffers. Unlike Revenge it rebuilds every frame (no drawn flag)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80098560, method = "ported against it (src/wt/wt_results.cpp)", status = "likely" }
 proto = "void results_page_draw()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_results.cpp"
@@ -1033,6 +1095,7 @@ addr = 0x800D7CD4
 name = "pair_slide_step"
 desc = "One frame of the slide pair_scripted_place set up: while count_timer runs, translates w (and `other`, if given) by step_vec and turns w by turn_step; counts down and returns 1 once done."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D8D74, method = "ported against it (src/wt/wt_tag.cpp)", status = "likely" }
 proto = "s32 pair_slide_step(Wrestler *w, Wrestler *other)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_tag.cpp"
@@ -1043,6 +1106,7 @@ addr = 0x800E26AC
 name = "ai_mode_25_walk_to_opponent"
 desc = "AI mode 25: while the CPU's class is 1, steers at the opponent (by axis on the floor) until within 200, then mode 0. Revenge stops at 160 and has a ring-zone switch."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B09E8, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_25_walk_to_opponent()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1054,6 +1118,7 @@ addr = 0x8009BDD4
 name = "camera_update"
 desc = "The match camera each frame: picks the camera routine from the request word (0x800F054C) and the close-up flag (0x800F0584), running the manual camera when 0x800E6794 is 0. Much smaller than Revenge's: no banners, slot lists, event requests or zoom easing, and `paused` is unread."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A75C, method = "ported against it (src/wt/wt_camera.cpp)", status = "likely" }
 proto = "void camera_update(s16 paused)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_camera.cpp"
@@ -1064,6 +1129,7 @@ addr = 0x800CEDD0
 name = "cover_side_pick"
 desc = "Which side of a lying wrestler an approach angle comes from: 0 head-on, 2 behind, 1/3 the sides, rotated by two when it lies face down. Used by the flip, pick-up and cover approaches."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C9AC0, method = "ported against it (src/wt/wt_down.cpp)", status = "likely" }
 proto = "s16 cover_side_pick(Wrestler *lying, s32 angle)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_down.cpp"
@@ -1096,6 +1162,7 @@ addr = 0x800DFF84
 name = "ai_mode_4_hold_r"
 desc = "AI mode 4, a short block: holds R for a short random time (rand_pool_next & 0xC), then mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE6B4, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_4_hold_r()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1107,6 +1174,7 @@ addr = 0x800E2F68
 name = "ai_mode_29_wait_then_grapple"
 desc = "AI mode 29: waits ai_counter_delay frames, then holds A and goes to mode 1 (engage) at its step 1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B113C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_29_wait_then_grapple()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1118,6 +1186,7 @@ addr = 0x800926E8
 name = "hud_sprite_alloc"
 desc = "Allocates a HUD sprite: sprite_init, three heap buffers (64-byte vertices, 64-byte fixed quad display list, 512-byte per-frame list), writes the fixed F3DEX quad list and has hud_rect_dl write the per-frame list. Unlike Revenge it takes no mode argument and its fixed list is 64 bytes."
 status = "likely"
+pair = { game = "revenge", addr = 0x80090380, method = "ported against it (src/wt/wt_hud_draw.cpp)", status = "likely" }
 proto = "void hud_sprite_alloc(u32 sprite)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud_draw.cpp"
@@ -1128,6 +1197,7 @@ addr = 0x800C4BC4
 name = "double_team_slide"
 desc = "One frame of the double-team slide (states 0x68/0x69): for 10 frames w slides by step_vec and turns, kept in bounds with the victim's point; then it is placed from its 16-byte record around the victim. Returns 0 while sliding, 1 once placed."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CE2C8, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "s32 double_team_slide(Wrestler *w, Wrestler *o, Wrestler *other2, u32 rec, u32 victim_rec)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -1138,6 +1208,7 @@ addr = 0x800D1CE8
 name = "ground_grapple_defend"
 desc = "The ground-grappled wrestler's one reversal try: the first A/B/L/R press sets ground_side 0x04 on the attacker and a successful chance_roll kind 0 sets 0x08; debug Z forces it."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CBD5C, method = "ported against it (src/wt/wt_down.cpp)", status = "likely" }
 proto = "void ground_grapple_defend(Wrestler *w, Wrestler *o, u16 pressed)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_down.cpp"
@@ -1148,6 +1219,7 @@ addr = 0x800BC1B8
 name = "stance_turn_anim"
 desc = "Plays the turn animation (3046-3048) matching the slot's stored get-up animation (0x800F1970) and sets turn_step to reach `angle` over the animation's frames."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E1560, method = "ported against it (src/wt/wt_uncategorized.cpp)", status = "likely" }
 proto = "void stance_turn_anim(Wrestler *w, s32 angle)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_uncategorized.cpp"
@@ -1178,6 +1250,7 @@ addr = 0x800A5DEC
 name = "taunt_stir_check"
 desc = "At the end of a taunt: an opponent lying in the same place and not busy stirs with a 30 % chance (animation 3052, 3053 face down) and goes to the lying state 0x28 at step 4. Unlike Revenge the chance is always rolled first and the state is set with wrestler_set_state_now."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7828, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 proto = "void taunt_stir_check(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
@@ -1189,6 +1262,7 @@ addr = 0x800BB194
 name = "corner_free"
 desc = "Whether the corner w->dir names is free: false when a wrestler in play at the same dir is on its turnbuckle (0x09) or slumped in it (0x13)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E07DC, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 proto = "s32 corner_free(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
@@ -1199,6 +1273,7 @@ addr = 0x800DFBC0
 name = "ai_mode_2_grapple_approach"
 desc = "AI mode 2: holds A for a grapple attempt (state 0x3D); back standing or settling, hands over to mode 1 at step 1; anything else mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE37C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_2_grapple_approach()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1220,6 +1295,7 @@ addr = 0x800927EC
 name = "hud_node_build"
 desc = "Builds a HUD render node: node_init kind 5, attached and added to the draw list, its matrix a look-at times a 480x240 ortho, hidden, depth -5000."
 status = "likely"
+pair = { game = "revenge", addr = 0x800905A4, method = "ported against it (src/wt/wt_hud_draw.cpp)", status = "likely" }
 proto = "void hud_node_build(u32 node)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud_draw.cpp"
@@ -1230,6 +1306,7 @@ addr = 0x800A0100
 name = "lying_body_dist"
 desc = "Distance from a lying body at `pos`, turned by `facing`, to its edge toward `point`, treating the body as an ellipse of radii 30 and 76; used to tell whether a downed wrestler is within reach."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3EEC, method = "ported against it (src/wt/wt_bounds.cpp)", status = "likely" }
 proto = "f32 lying_body_dist(const Vec3 *pos, const Vec3 *point, s32 facing)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_bounds.cpp"
@@ -1240,6 +1317,7 @@ addr = 0x800E122C
 name = "ai_mode_13_grapple"
 desc = "AI mode 13: holds A into a ground grapple or hold (states 51 / 53) on a downed opponent; on the floor presses R while fewer than 4 count-outs are left; leaving those states, mode 0. No A+B or count-out option test, unlike Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AF52C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_13_grapple()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1251,6 +1329,7 @@ addr = 0x800D7DC0
 name = "objects_match_init"
 desc = "Match start: resets the four weapon/object records (32 bytes each at g_weapons): type, holder and third byte to -1, the rest to 0. Revenge's records are 48 bytes."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E1AD8, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void objects_match_init()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1262,6 +1341,7 @@ addr = 0x80094B78
 name = "hud_intro_banner_start"
 desc = "Starts the intro banner: shows two node pairs at (240, 100) drawn at alpha 0 (white text, red shadow) and clears the banner step."
 status = "likely"
+pair = { game = "revenge", addr = 0x80091CB4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_intro_banner_start()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1273,6 +1353,7 @@ addr = 0x800E2D4C
 name = "ai_mode_28_evade_grapple"
 desc = "AI mode 28: waits ai_counter_delay frames, holds L (evade) and waits while the CPU is in state 0x53 (grapple evade), then mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B0FD4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_28_evade_grapple()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1284,6 +1365,7 @@ addr = 0x800E2498
 name = "ai_mode_22_leave_ring"
 desc = "AI mode 22, out of the ring toward the opponent: C-up pressed with the d-pad toward it (ai_steer) held, waited through the exit through the ropes (state 0x54)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B06F0, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_22_leave_ring()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1306,6 +1388,7 @@ addr = 0x800B9954
 name = "apron_walk_allowed"
 desc = "For a wrestler walking on the apron: returns 1 when it may act (wrestler_may_act), else 0 when the d-pad holds the blocked direction for its team and ring zone (team B zone 0 Left / 1 Down, team A zone 2 Right / 3 Up), else 1. Called by apron_walk."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DA5E8, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "s32 apron_walk_allowed(Wrestler *w, u16 buttons)"
 name_basis = ["code"]
 port = "src/wt/wt_ai.cpp"
@@ -1317,6 +1400,7 @@ addr = 0x800E1B48
 name = "ai_mode_16_grappled_struggle"
 desc = "AI mode 16, held in a lock-up as defender (own class 3): presses A+B+L+R on a roll of skill x rate (0.9 / 1.0 / 1.2 by perceived health, x 0.6); mode 0 once the class changes."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AFEC8, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_16_grappled_struggle()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1338,6 +1422,7 @@ addr = 0x800DE418
 name = "tag_reach"
 desc = "Tag range test: true when w's and partner p's pelvis positions are under 90 apart across the ring side and under 80 along it (axes swapped for sides 1 and 3)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C2B8C, method = "ported against it (src/wt/wt_unsorted.cpp)", status = "likely" }
 proto = "s32 tag_reach(s16 side, Wrestler *w, Wrestler *p)"
 name_basis = ["code"]
 port = "src/wt/wt_unsorted.cpp"
@@ -1348,6 +1433,7 @@ addr = 0x800E19F4
 name = "ai_mode_15_run_at_cornered"
 desc = "AI mode 15: holds C-down (run) at an opponent slumped in the corner (19), waits until its own class is no longer 2, then grapples (mode 2) once standing if the opponent is still slumped; otherwise mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AFDAC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_15_run_at_cornered()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1359,6 +1445,7 @@ addr = 0x800E34A8
 name = "ai_mode_32_block_dive"
 desc = "AI mode 32: a timed block: waits ai_block_timer's frames, holds R and waits out state 0x39 (block); with no wait it goes straight to mode 31."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B1530, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_32_block_dive()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1370,6 +1457,7 @@ addr = 0x80098360
 name = "hud_message_show"
 desc = "Starts HUD message kind 0 (rope break) or 1 (near fall): keeps the kind and, when the message node is hidden, resets its step, draws it and its shadow and shows both."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096E34, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_message_show(s16 kind)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1381,6 +1469,7 @@ addr = 0x800A5C08
 name = "dpad_to_side_any"
 desc = "Maps a d-pad direction (straight or diagonal) to a ring side 0..3; a diagonal moves on to the next side when that side's angle is too far off w's facing."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A76FC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s16 dpad_to_side_any(Wrestler *w, u16 dpad)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1391,6 +1480,7 @@ addr = 0x800DFA10
 name = "ai_mode_1_engage"
 desc = "AI mode 1, a grapple attempt: A, then while standing within 160 a skill-rolled follow-up by opponent class (block mode 31, or mode 11 / 29); waits through its own grapple attempt (61), else mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE1D4, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_1_engage()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1402,6 +1492,7 @@ addr = 0x800E00E0
 name = "ai_mode_6_strong_strike"
 desc = "AI mode 6: holds B through a strike (0x1D), adding the d-pad by the learned hit frames (AI flag 0x02) or on a 50% roll, waits through the strong strike (0x1E), then mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE7C8, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_6_strong_strike()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1413,6 +1504,7 @@ addr = 0x800E02D4
 name = "ai_mode_7_evade"
 desc = "AI mode 7, a running attack: C-down with the run direction's d-pad, then at the run's step 2 either evades (R+L held against a striker / grappler within 170 on a skill x 1.3 roll) or holds B inside the learned running-attack reach; stops the run with the whole d-pad."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE8E8, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_7_evade()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1424,6 +1516,7 @@ addr = 0x800E08A8
 name = "ai_mode_8_whip_follow_up"
 desc = "AI mode 8, the whip and its follow-up: presses C-down with a random d-pad direction, waits through the whip / settle / lockup and while the opponent runs, then against a runner (class 5) picks mode 43 (30%) or 9 (meet the runner); else mode 0. World Tour adds the first whip-input step."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AED24, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_8_whip_follow_up()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1435,6 +1528,7 @@ addr = 0x800E0AA4
 name = "ai_mode_9_meet_runner"
 desc = "AI mode 9, meeting a running opponent face to face: waits for it to come within 150 (or 100), then holds A (with the d-pad half the time) into the grapple attempt. No SPECIAL stick case as in Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AEEC8, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_9_meet_runner()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1446,6 +1540,7 @@ addr = 0x800E0EDC
 name = "ai_mode_11_counter_l"
 desc = "AI mode 11: holds L (evade/counter), waits through the grapple evade (83); back standing within 130 of a grappling opponent (class 10) on a skill roll picks mode 11 (50%), 28 or 29; else mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AF23C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_11_counter_l()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1457,6 +1552,7 @@ addr = 0x800E10A4
 name = "ai_mode_12_strike_downed"
 desc = "AI mode 12, against a downed opponent: on a skill roll a pick-up (mode 10) when its perceived escape is 25 above the learned threshold, else a ground strike (B) waited out in state 78."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AF3DC, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_12_strike_downed()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1468,6 +1564,7 @@ addr = 0x800E1C8C
 name = "ai_mode_17_whip_reverse"
 desc = "AI mode 17, being whipped (own class 5): on a roll of skill x rate (1.3 / 1.0 / 0.9 by perceived health, x 0.6) presses B or A 50/50, the reversal try; mode 0 once the class changes."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AFFE0, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_17_whip_reverse()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1479,6 +1576,7 @@ addr = 0x800E1DF4
 name = "ai_mode_18_ground_hold"
 desc = "AI mode 18, held or pinned: every frame presses A+B+L+R on a roll of skill x a rate from perceived health (0.9/1.0/1.2, halved), then leaves for mode 0 (rerun) unless the CPU's class is 4, 8 or 14. The rate is inline and the roll precedes the class test, unlike Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B0090, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_18_ground_hold()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1490,6 +1588,7 @@ addr = 0x800E1F64
 name = "ai_mode_19_wait"
 desc = "AI mode 19, standing and watching for 8-39 frames; ends within 130, when not standing, or when the opponent's state changes; when the wait runs out an unchanged opponent over 170 away gives 20% a running attack (mode 7), else mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B015C, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_19_wait()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1501,6 +1600,7 @@ addr = 0x800E213C
 name = "ai_mode_20_walk_to_opponent_timed"
 desc = "AI mode 20: while the CPU's class is 1, steers at the opponent (ai_steer, or ai_steer_axis on the floor) for a random 0-15 frames, ending early within 100. Unlike Revenge it has no ring-zone switch to mode 21."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B0360, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_20_walk_to_opponent_timed()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1512,6 +1612,7 @@ addr = 0x800E2324
 name = "ai_mode_21_apron"
 desc = "AI mode 21, back into the ring from the floor: C-up pressed with the d-pad toward the ring centre held, waited through the climb (state 0x55)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B0518, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_21_apron()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1523,6 +1624,7 @@ addr = 0x800E2790
 name = "ai_mode_26_run"
 desc = "AI mode 26: holds C-down to run at the opponent, presses the whole d-pad to stop within 200 (Revenge 130), and ends when the run (states 3/4) is over."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B0B74, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_26_run()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1534,6 +1636,7 @@ addr = 0x800E2950
 name = "ai_mode_27_approach"
 desc = "AI mode 27, walking toward / circling the opponent: holds a d-pad toward it (40%) or 2-6 eighths off it for 5-36 frames; then 40% a running attack beyond 170, 25% a new plan, else mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B0C90, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_27_approach()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1545,6 +1648,7 @@ addr = 0x800E3060
 name = "ai_mode_30_run_at"
 desc = "AI mode 30, backing off: runs away from the opponent (C-down with the d-pad of the direction from it to the CPU, turned when that leads outward) for 8-15 frames, then stops the run with the whole d-pad."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B1240, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_30_run_at()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1556,6 +1660,7 @@ addr = 0x800E3310
 name = "ai_mode_31_hold_block"
 desc = "AI mode 31: holds R (block) until a skill roll passes (against a class-6 opponent only once its anim frame is past its anim player byte +0x361), then waits out state 0x39 (block) and goes to mode 0. Revenge instead holds R while the opponent's attack state and animation last."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B1440, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_31_hold_block()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1567,6 +1672,7 @@ addr = 0x800E36EC
 name = "ai_mode_33_approach_downed"
 desc = "AI mode 33: walks toward a downed opponent until within reach (lying_body_dist + 85 for class 8, else 125), ending also when the opponent's state changes or the CPU's class is not 1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B16D0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_33_approach_downed()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1578,6 +1684,7 @@ addr = 0x800E3998
 name = "ai_mode_35_grapple_move"
 desc = "AI mode 35, a running attack at a cornered opponent: C-down, then at the run's step 2 breaks off far out (whole d-pad or L+R, on a skill roll when the opponent is not in class 14) or holds B inside the learned corner-strike reach."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B19AC, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_35_grapple_move()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1589,6 +1696,7 @@ addr = 0x800E3D18
 name = "ai_mode_37_react_dazed"
 desc = "AI mode 37, mashing while dazed (own class 9): on a skill x rate roll presses and holds a button picked by the opponent's class (A 80% / L at a grappler, R at a striker, else B), else keeps holding it; mode 0 rerun once out of class 9."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B1C3C, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_37_react_dazed()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1600,6 +1708,7 @@ addr = 0x800E3F94
 name = "ai_mode_38_get_up"
 desc = "AI mode 38, getting up (state 0x3C): holds R through the crouch, then reacts to the opponent with L, B, or a counter mode (29 / 28) once up."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B1E04, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_38_get_up()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1611,6 +1720,7 @@ addr = 0x800E45B4
 name = "ai_mode_39_wander"
 desc = "AI mode 39: wanders: holds a random dir8 d-pad for 8-15 frames, then picks a new one, until the CPU's class is not 1 or the opponent's state changes. Revenge's mode 39 waits 150 frames without input."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B2354, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_39_wander()"
 name_basis = ["code"]
 port = "src/wt/wt_new.cpp"
@@ -1622,6 +1732,7 @@ addr = 0x800E4758
 name = "ai_mode_40_dodge_dive"
 desc = "AI mode 40: runs away from the opponent (C-down with the d-pad from the opponent toward the CPU), presses the whole d-pad to stop when the corner distance is over 380 or the opponent's class is not 17, and ends with the run."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B242C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_40_dodge_dive()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1633,6 +1744,7 @@ addr = 0x800E4938
 name = "ai_mode_41_move_from_corner"
 desc = "AI mode 41: at a turnbuckle, holds the d-pad toward the opponent's side while standing; with the opponent perched (state 9, steps 3/4/7) and its corner within 160, goes to mode 1; otherwise mode 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B25B4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_41_move_from_corner()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1644,6 +1756,7 @@ addr = 0x800E4B3C
 name = "ai_mode_42_move_from_corner_run"
 desc = "AI mode 42: at a turnbuckle, runs (C-down) toward the opponent's side and presses the whole d-pad to stop by a perched opponent's corner (within 160), ending with the run."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B2740, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_42_move_from_corner_run()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1655,6 +1768,7 @@ addr = 0x800E4DE0
 name = "ai_mode_43_strike_facing"
 desc = "AI mode 43, a strike at an opponent facing away: standing, with facings more than 90 degrees apart and the opponent inside the learned strike-entry-7 reach, holds B, then waits out the strike (state 0x1F)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B2934, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_43_strike_facing()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1666,6 +1780,7 @@ addr = 0x800E4F8C
 name = "ai_mode_44_walk_to_corner"
 desc = "AI mode 44, walking a while toward a ring corner (corner 0 with slot bit 1 set, else corner 2, table 0x800E7010): the d-pad direction to it held for 5-20 frames while standing. Revenge's mode 44 walks along its ring zone instead."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B2A78, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_44_walk_to_corner()"
 name_basis = ["code"]
 port = "src/wt/wt_ai.cpp"
@@ -1677,6 +1792,7 @@ addr = 0x800E5154
 name = "ai_mode_45_tag"
 desc = "AI mode 45: steers toward the tag partner on the apron and presses C-up within 80 to tag; ends when the partner is not on the apron or not waiting, or the CPU is not standing."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B2BDC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_mode_45_tag()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1699,6 +1815,7 @@ addr = 0x800BB2A8
 name = "apron_settle_on_side"
 desc = "Places a wrestler recovering on the apron: moves it to its pelvis point, faces the ring side of its zone and snaps it to that side's apron line (+-265). Used by the settle state 0x27 on the apron."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E08C8, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "void apron_settle_on_side(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -1710,6 +1827,7 @@ addr = 0x800D1B80
 name = "ground_grapple_start"
 desc = "Picks and sets the ground grapple move from w's ground_side bits (158, +1 with 0x02, +4 without 0x01) and counts it; on a reversal (ground_side 0x08 or the opponent's state_flags 0x10) the opponent gets its own set's 160-based move and 1 is returned. Unlike Revenge, w always uses its own set."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CBC4C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 ground_grapple_start(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1731,6 +1849,7 @@ addr = 0x800CA83C
 name = "wrestlers_knock_off_apron"
 desc = "For a runner or diver: every other wrestler on the apron without the skip flags and within 66 of w gets hit_bits | 0x04000000 as its hit flags and is put into state 0x56 (knocked over the top rope / off the apron)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C38FC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void wrestlers_knock_off_apron(Wrestler *w, u64 skip_flags, u32 hit_bits)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1742,6 +1861,7 @@ addr = 0x800BD508
 name = "special_move_kind"
 desc = "Hit test of the apron and dive states 0x57-0x5C: picks the strike kind by state, and a target that does not counter (dive_counter) takes the landing (dive_land_hit); returns 1 on a hit. Revenge picks the kind by move number and has a kind-11 case."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DB4FC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 special_move_kind(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1753,6 +1873,7 @@ addr = 0x80095F20
 name = "hud_layout"
 desc = "Lays out the HUD panels: assigns each panel a place (1 and 3 with fewer than 3 panels, else 0..n-1), sets its x/y from the place tables and draws its node there opaque white at scale 1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800948B4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_layout()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1763,6 +1884,7 @@ addr = 0x800A0C9C
 name = "hud_spirit_value"
 desc = "Spirit meter values for a slot: 100 and the SPECIAL timer while SPECIAL (flags_lo 0x1000), else spirit capped at 99 and 0. Returns whether flags_hi 0x100 is set."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BFB20, method = "ported against it (src/wt/wt_hud.cpp)", status = "likely" }
 proto = "s32 hud_spirit_value(s8 slot, u32 value, u32 timer)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud.cpp"
@@ -1784,6 +1906,7 @@ addr = 0x800E0710
 name = "ai_evade_direction"
 desc = "The dir8 the CPU runs in relative to its opponent: an even 2i for the first ring side whose angle is within 170 of the angle to the opponent, else an odd 2i+1 for the first ring corner whose direction from the CPU is, else -1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AEBF0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s16 ai_evade_direction()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1795,6 +1918,7 @@ addr = 0x800A365C
 name = "ground_approach_step"
 desc = "Advances the current slot's approach toward the spot beside a lying opponent one frame: blends the plan's three points with the B-spline weights of t into pos.x/pos.z, returns 1 when t has reached 1.0, else adds the slot's step to t and returns 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D732C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 ground_approach_step(Wrestler *w, u32 plan)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1837,6 +1961,7 @@ addr = 0x800D9F68
 name = "strike_combo_counter"
 desc = "Strike exchange defender: in the two frames before the attacker's hit frame of a reversible move, R (debug: Z) counters, with a 25% chance against an attacker with flags78 0x01; sets state_flags 0x02 and the counter move (next combo move, or reversal_variant - 2 on the last hit)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AD454, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void strike_combo_counter(Wrestler *att, Wrestler *def, u16 pressed)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1847,6 +1972,7 @@ addr = 0x80097530
 name = "hud_count_show"
 desc = "Shows pin count 1-3: plays sound 72 + count, draws the white number and its red shadow and unhides both; nothing once the result is shown."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009608C, method = "ported against it (src/wt/wt_hud.cpp)", status = "likely" }
 proto = "void hud_count_show(s16 count)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud.cpp"
@@ -1899,6 +2025,7 @@ addr = 0x800DA118
 name = "strike_combo_reversal"
 desc = "Strike exchange defender: once per exchange, A/B/L/R on a reversible move and a passing chance_roll(kind 1) sets flags_lo 0x80000 (reversing) and the reversal_variant move; skipped when only the attacker is SPECIAL (flags_lo 0x1000); debug Z forces it."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AD574, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void strike_combo_reversal(Wrestler *att, Wrestler *def, u16 pressed)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1909,6 +2036,7 @@ addr = 0x800D6BD8
 name = "whip_ctx_dpad"
 desc = "While pushing along the ropes past 125 from the middle: 0 when not pushing outward, 1 past the end, 2 when someone (whip_ctx_targets) is there."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BF018, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "s32 whip_ctx_dpad(Wrestler *w, Wrestler *o, u16 dpad)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -1929,6 +2057,7 @@ addr = 0x800994C0
 name = "results_page_text"
 desc = "Draws the name banner into the display list each frame: opens the panel 24 px a frame, reveals the name's third text record with sfx 1042, draws the panel and its text records; closes it when hidden. Unlike Revenge the name is not dropped after age 3."
 status = "likely"
+pair = { game = "revenge", addr = 0x80097BE0, method = "ported against it (src/wt/wt_results.cpp)", status = "likely" }
 proto = "void results_page_text(u32 *dl)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_results.cpp"
@@ -1939,6 +2068,7 @@ addr = 0x800C0E10
 name = "knockdown_dir_from_zone"
 desc = "For a wrestler pushed into the ropes: maps the d-pad wall bits to a ring side (diagonals adjusted by facing) and, if the facing is within 226 of it (with hit_flags 0x800, hit from behind) or at least 1821 from it (otherwise), sets dir to that side and returns 1; else 0. Used by run_step and the hit reaction to send a wrestler over the top rope."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C2634, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 knockdown_dir_from_zone(Wrestler *w, u16 dpad)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1950,6 +2080,7 @@ addr = 0x800BD244
 name = "aerial_step"
 desc = "One frame of a dive's flight: within the animation's flight window moves the diver toward its target over the frames left (also in y for turnbuckle dives 0x5E / 0x61), drops the lying-target bit when the opponent is no longer lying, and keeps it in bounds once landed."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DB348, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void aerial_step(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -1972,6 +2103,7 @@ addr = 0x80092AE4
 name = "hud_text"
 desc = "Writes the four vertices of a HUD sprite quad at (x, y) by its anchors and scales, in colour r, g, b, a, and copies the sprite's texture to the node when one is given. Texture coordinates differ slightly from Revenge (32 / 32 x (size - 1) - 1)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800907A0, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void hud_text(u32 node, u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f32 scale_x, f32 scale_y, u8 r, u8 g, u8 b, u8 a)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -1982,6 +2114,7 @@ addr = 0x800DD368
 name = "stand_flags_update"
 desc = "Tag, a wrestler not allowed to act (the illegal man): marks it out of place (flags_hi 0x10000) unless it is on the apron in one of its team's zones, and returns 1 once flags_hi 0x20000 (out of place too long) is set, sending it back; also counts the turnbuckle perch from step 4. Clears only one bit when allowed (Revenge two)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D8F44, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 stand_flags_update(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2004,6 +2137,7 @@ addr = 0x800D8210
 name = "weapon_tip_point"
 desc = "For a weapon swing hit test: the midpoint (x/z) of the held weapon's probe points nearest and farthest from the wrestler, with half their distance in y."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E2230, method = "ported against it (src/wt/wt_object.cpp)", status = "likely" }
 proto = "void weapon_tip_point(Wrestler *w, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_object.cpp"
@@ -2014,6 +2148,7 @@ addr = 0x800A30F8
 name = "carry_walk"
 desc = "While carrying an opponent: walks the carrier by the d-pad (diagonals scaled by 0.707) and moves the carried wrestler by the same step; A / B turn both. Uses push_apart instead of Revenge's wrestler_slide_with."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D6E78, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "void carry_walk(Wrestler *w, Wrestler *carried, u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -2034,6 +2169,7 @@ addr = 0x80098B84
 name = "hud_text_dl"
 desc = "Writes a text item (palette, alignment, position, image) into the display list at *dl as a textured rectangle; nothing when the item's palette index is -1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800986DC, method = "ported against it (src/wt/wt_hud_draw.cpp)", status = "likely" }
 proto = "void hud_text_dl(u32 *dl, u32 item)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud_draw.cpp"
@@ -2044,6 +2180,7 @@ addr = 0x800D9CAC
 name = "strike_combo_next_move"
 desc = "Picks and sets the strike combo's next move from the stored input: SPECIAL finishes (own 58, or the opponent set's 183 with A+B), A a finishing grapple (18 / 23 / 28), B the next hit (33-53 by d-pad, +2 on the last hit unless the move has flag 0x100000); then counts it."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AD2C4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2065,6 +2202,7 @@ addr = 0x8009B6A8
 name = "match_draw"
 desc = "Draws one match frame: per-slot camera focus and close-up class, camera and view, arena objects, shadows, models and rotating light, ropes (running only), weapons, rumble, HUD and results page; flips the camera record."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A374, method = "ported against it (src/wt/wt_match.cpp)", status = "likely" }
 proto = "void match_draw(s16 paused)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_match.cpp"
@@ -2075,6 +2213,7 @@ addr = 0x800A5F00
 name = "rope_rebound_slide"
 desc = "Slides a wrestler along its run direction during the rope-rebound animations (2995/2997 and 2996/3000), reading per-frame f32 offsets from tables indexed by the animation frame. Same as Revenge apart from the animation ids and tables."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7968, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "void rope_rebound_slide(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -2085,6 +2224,7 @@ addr = 0x800B9664
 name = "input_apron_dpad"
 desc = "Standing input on the apron: with the d-pad held along the apron for 13 frames and nobody else walking that stretch, sets dir and flags_hi 0x20 and enters the apron walk (state 0x02), returning 1. Mode 0 only zeroes the slot's hold counter."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DECAC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 input_apron_dpad(Wrestler *w, u16 buttons, u16 dpad, s16 mode)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2117,6 +2257,7 @@ addr = 0x800A1070
 name = "wrestlers_animate"
 desc = "Per frame for each loaded wrestler: clears flags_lo 0x400000 and sets it when the animation has ended, gets the head look target, restarts a looping animation, poses the model with model_animate and advances anim_frame / anim_frames_left."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D43DC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void wrestlers_animate()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2128,6 +2269,7 @@ addr = 0x800A37F8
 name = "side_point"
 desc = "Finds where a line from a point at an angle meets the rope square (x/z +-230), writes that point and returns its ring zone. Used to aim runs and whips at the ropes."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D746C, method = "ported against it (src/wt/wt_run.cpp)", status = "likely" }
 proto = "s16 side_point(const Vec3 *from, s32 angle, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_run.cpp"
@@ -2138,6 +2280,7 @@ addr = 0x800D6418
 name = "whip_ctx_steer"
 desc = "Limits the attacker's d-pad word to the two directions along its rope side, choosing away from others or toward the middle when none is held; returns 1 when the word does not hold the side's way for the state."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BEB14, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "s32 whip_ctx_steer(Wrestler *w, Wrestler *o, u32 dpad_at)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -2170,6 +2313,7 @@ addr = 0x8009B310
 name = "match_setup"
 desc = "Sets up the match scene: graphics thread, frame records, models, wrestler count, cameras and light, ropes, arena and props, the present wrestlers' models, fade quad, rumble, HUD and text layer."
 status = "likely"
+pair = { game = "revenge", addr = 0x80099F70, method = "ported against it (src/wt/wt_match.cpp)", status = "likely" }
 proto = "void match_setup()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_match.cpp"
@@ -2189,8 +2333,9 @@ notes = "Renamed from hold_escape_input (2026-12-10): checked against this game'
 [[func]]
 addr = 0x80095B80
 name = "hud_free_nodes"
-desc = "Frees all HUD memory: the five HUD nodes' buffers, the pointer pairs, the 40-byte sprites, each slot's panel nodes and text, then func_8002924C. No caption node or heap blocks as in Revenge."
+desc = "Frees all HUD memory: the five HUD nodes' buffers, the pointer pairs, the 40-byte sprites, each slot's panel nodes and text, then texts_free. No caption node or heap blocks as in Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x80094424, method = "ported against it (src/wt/wt_hud_panels.cpp)", status = "likely" }
 proto = "void hud_free_nodes()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud_panels.cpp"
@@ -2201,6 +2346,7 @@ addr = 0x800A5860
 name = "wrestler_dist_list"
 desc = "Lists the other loaded wrestlers (matching a flag mask, without flags_hi 0x200) by xz distance and angle from a point, nearest first, in four 12-byte entries {slot, distance, angle}; unused entries keep slot -1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7418, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void wrestler_dist_list(Wrestler *w, const Vec3 *point, void *list, u64 need_flags)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2231,6 +2377,7 @@ addr = 0x800DC0B4
 name = "hold_for_partner_walk"
 desc = "One frame of walking while holding an opponent (state 0x64): moves the pair by the d-pad (along the apron side only when on the apron), keeps them in bounds, A / B turn the pair, holder kept dist behind the held one."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C8D84, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "void hold_for_partner_walk(Wrestler *w, Wrestler *held, u16 buttons, f32 dist)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -2241,6 +2388,7 @@ addr = 0x800BD810
 name = "dive_land_hit"
 desc = "Applies a landed dive to the defender: breaks up a pin / hold pair (states 0x31-0x38), else pairs it with the diver, drops its weapon and applies the hit (down 0x50, apron 0x56, carry cases, else knockdown 0x24)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DB874, method = "ported against it (src/wt/wt_aerial.cpp)", status = "likely" }
 proto = "void dive_land_hit(Wrestler *w, Wrestler *d)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_aerial.cpp"
@@ -2251,6 +2399,7 @@ addr = 0x8009A900
 name = "pause_menu_init"
 desc = "Sets the pause menu up at match load: the screen node with its 480x240 ortho matrix, three display lists, 19 text items with positions, row state, and the counts of filled roster slots and of those with a pad. Returns nothing; Revenge loads archive images instead of text items."
 status = "likely"
+pair = { game = "revenge", addr = 0x80099628, method = "ported against it (src/wt/wt_pause.cpp)", status = "likely" }
 proto = "void pause_menu_init()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_pause.cpp"
@@ -2262,6 +2411,7 @@ addr = 0x800D6760
 name = "whip_ctx_targets"
 desc = "Returns the d-pad bits along side w->dir's ropes pointing toward each other wrestler in play (in the ring or on the apron) beyond 190 out on that side."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BED3C, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "u16 whip_ctx_targets(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -2283,6 +2433,7 @@ addr = 0x8009AE40
 name = "pause_menu_update"
 desc = "Runs the pause menu for a frame for the pausing pad (player = pad + 1, or 0 closed): cursor, row selection, confirm box and abort-to-draw, and builds the menu's display list; returns the choice."
 status = "likely"
+pair = { game = "revenge", addr = 0x80099968, method = "ported against it (src/wt/wt_pause.cpp)", status = "likely" }
 proto = "s16 pause_menu_update(s32 player)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_pause.cpp"
@@ -2293,6 +2444,7 @@ addr = 0x800C9110
 name = "move_walk_target"
 desc = "Picks where state 0x46's walk heads and returns its angle: the side ahead, or (move flag 0x2000) the corner nearest the facing, skipping corners other wrestlers occupy; sets w's dir (and o's for a corner)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D1B5C, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "s32 move_walk_target(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -2303,6 +2455,7 @@ addr = 0x80097CB0
 name = "hud_countout_number"
 desc = "Shows count-out number 1-20: plays sound 48 + n when it changes and draws one or two digits with their shadows. A quirk redraws both places only when the ones digit changes."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096854, method = "ported against it (src/wt/wt_hud.cpp)", status = "likely" }
 proto = "void hud_countout_number(s16 n)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud.cpp"
@@ -2313,6 +2466,7 @@ addr = 0x800976E8
 name = "hud_counts_tick"
 desc = "The HUD's per-frame tick of the pin count, the count-out digits, the result message and the timed pop-up message, each advancing its own step counter and hiding its nodes when done."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096210, method = "ported against it (src/wt/wt_hud_layout.cpp)", status = "likely" }
 proto = "void hud_counts_tick()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud_layout.cpp"
@@ -2324,6 +2478,7 @@ addr = 0x800A13A4
 name = "head_look_update"
 desc = "Eases the head-look lean (degrees) of the wrestler in `slot` toward its opponent's joint 3: yaw by the angle against its facing (8 a frame, +-67.5), pitch only when the heads differ by more than 30 in height (8 a frame, +-40). Without flags_hi 0x400 it zeroes the lean and returns 0, else 1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4604, method = "ported against it (src/wt/wt_anim.cpp)", status = "likely" }
 proto = "s32 head_look_update(s8 slot, Vec3 *lean)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_anim.cpp"
@@ -2357,6 +2512,7 @@ addr = 0x80094CAC
 name = "hud_banner_play"
 desc = "Plays the match-start banner on four image quads over 45 frames (zoom in, flash, split and slide apart), then hides them and turns the panels on. Revenge's banner cross-fades over 24 frames instead."
 status = "likely"
+pair = { game = "revenge", addr = 0x80091DF4, method = "ported against it (src/wt/wt_hud_bars.cpp)", status = "likely" }
 proto = "void hud_banner_play()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud_bars.cpp"
@@ -2368,6 +2524,7 @@ addr = 0x800935E8
 name = "hud_countout_digit_popup"
 desc = "One frame of a count-out digit's pop-up: draws the digit and a shadow tinted by how close the count is to its end, then fades both out. Returns 1 when the digit is hidden or the pop-up has ended."
 status = "likely"
+pair = { game = "revenge", addr = 0x80091108, method = "ported against it (src/wt/wt_hud_bars.cpp)", status = "likely" }
 proto = "s32 hud_countout_digit_popup(u32 node, u32 sprite, u32 shadow, u32 shadow_sprite, f32 x, s16 step, s16 count)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud_bars.cpp"
@@ -2400,6 +2557,7 @@ addr = 0x80092D4C
 name = "hud_popup_animate"
 desc = "Animates a pop-up HUD message (a node and a red-tinted shadow at (240, y)) by step: zoom in, hold, fade; returns 1 when hidden or over, and sets the camera request in 2-panel matches. Differs from Revenge in scale and the shadow's tint."
 status = "likely"
+pair = { game = "revenge", addr = 0x80090A38, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 hud_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, f32 y, s16 step, s16 long_hold)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2411,6 +2569,7 @@ addr = 0x800BC888
 name = "dive_aim"
 desc = "Aims a wrestler's dive at its target and returns the aim angle, storing the flight time and landing point in per-slot globals (0x800F1980 / 0x800F1988). Moves 166-182 have their own aim cases; the reach is dive_pct x 2.0 x header byte 26 / 10."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DACE4, method = "ported against it (src/wt/wt_aerial.cpp)", status = "likely" }
 proto = "s32 dive_aim(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_aerial.cpp"
@@ -2421,6 +2580,7 @@ addr = 0x800D4D4C
 name = "whip_target"
 desc = "From the whip's first step (needs flags78 0x2), checks whether the whipper can throw the runner into a turnbuckle (odd dir) or the ropes (even dir) in the ring, or the barrier / ring edge on the floor; when facing and position fit, sets the throw animation, a 15-frame slide to the target, the runner's state_flags 1/2/4/8, both dirs and the turn, and returns 1. No match-rule check or move counts here, unlike Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BD980, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 whip_target(Wrestler *w, Wrestler *o, s16 dir)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2443,6 +2603,7 @@ addr = 0x800D6EA0
 name = "pair_scripted_place"
 desc = "Sets up a scripted slide for a wrestler by its state (turnbuckle perch, strike exchange, rope taunt, drop down / climb onto apron, tag out, crowd weapon...): step_vec, turn_step and count_timer to reach a target position and facing in N frames, for pair_slide_step to play out. Handles fewer states than Revenge's."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D7E80, method = "ported against it (src/wt/wt_tag.cpp)", status = "likely" }
 proto = "void pair_scripted_place(Wrestler *w, Wrestler *other)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_tag.cpp"
@@ -2453,6 +2614,7 @@ addr = 0x800960A0
 name = "hud_panels_draw"
 desc = "Draws each wrestler's HUD panel every frame: spirit bar with rise / fall marker, SPECIAL badge at spirit 100, frame and hits-left digit. Fewer features than Revenge (no palette step, no out-of-play shading, no apron marker)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80094A9C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void hud_panels_draw()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -2464,6 +2626,7 @@ addr = 0x8009C308
 name = "camera_frame_pair"
 desc = "The follow camera: frames the wrestlers of slots 0 and 1 (centre, spread and pull level), runs a scripted shot when requested or triggered by animation classes, eases toward the goal and hands it to camera_set. Always slots 0 and 1, where Revenge takes a slot list."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009B2EC, method = "ported against it (src/wt/wt_camera_frame.cpp)", status = "likely" }
 proto = "void camera_frame_pair(s16 request)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_camera_frame.cpp"
@@ -2473,56 +2636,97 @@ notes = "Renamed from camera_frame_all (2026-12-10): checked against this game's
 [[func]]
 addr = 0x8001C970
 name = "sinf"
-desc = "sin(x): range-reduced polynomial (used as sin in mtx_rotate_y). [Paired with Revenge sinf (0x8001BF50) by constants (score 1.00), and the earlier World Tour -> Revenge match, likely]"
-status = "confirmed"
+desc = "libultra sinf: range-reduced polynomial sine; huge and NaN arguments return constants read from rodata."
+status = "likely"
+proto = "f32 sinf(f32 x)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
+notes = "Renamed from sinf (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8001CB30
 name = "cosf"
-desc = "cos(x): range-reduced polynomial. [Paired with Revenge cosf (0x8001A830) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
-status = "confirmed"
+desc = "libultra cosf: range-reduced polynomial cosine; the out-of-range result is read from rodata 0x80034440."
+status = "likely"
+proto = "f32 cosf(f32 x)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
+notes = "Renamed from cosf (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80005080
 name = "atanf"
-desc = "atan of a ratio (called by atan2f)."
+desc = "Arctangent of a value (series with range reduction against +-1), called by atan2f_n64. Compares are f32 where No Mercy's are f64, same results."
 status = "likely"
+proto = "f32 atanf(f32 x)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
+notes = "Renamed from atanf (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80005208
 name = "atan2f"
-desc = "atan2 by quadrant on top of atanf; used for facing angles."
+desc = "atan2 by quadrant on top of atanf_n64; used for facing and limb-shadow angles."
 status = "likely"
+proto = "f32 atan2f(f32 x, f32 z)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_math.cpp"
+ported = "full"
+notes = "Renamed from atan2f (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x800007F4
 name = "heap_alloc"
-desc = "First-fit allocator over the 2 MB heap at 0x80200000, 16-byte units; returns 0 when full. [Paired with Revenge heap_alloc (0x80000854) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
-status = "confirmed"
+desc = "First-fit allocator over the 2 MB heap at 0x80200000 in 16-byte units (initialising it on first use); returns the payload address or 0 when nothing fits. First fit here, best fit in No Mercy."
+status = "likely"
+proto = "u32 heap_alloc(u32 size)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800008FC
 name = "heap_free"
-desc = "Frees a heap_alloc block, merging with neighbours. [Paired with Revenge heap_free (0x80000958) by the earlier World Tour -> Revenge match (World Tour named heap_free (from_wcw.toml, now)), likely]"
-status = "confirmed"
+desc = "Returns a heap_alloc block to the circular free list, merging it with adjacent free neighbours, and decrements the block count. Unlike No Mercy it does no header magic checks: it just zeroes the header's +8 / +12."
+status = "likely"
+proto = "void heap_free(u32 ptr)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80002004
 name = "mtx_mul4"
-desc = "4x4 float matrix multiply (out = a*b)."
-status = "confirmed"
+desc = "4x4 float matrix product out = a x b (row vectors, a applied first); not alias-safe when out is an input."
+status = "likely"
+proto = "void mtx_mul4(const f32 *a, const f32 *b, f32 *out)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
+notes = "Renamed from mtx_mul4 (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80002274
 name = "node_tree_update"
-desc = "Walks a scene-node tree (child at +4, sibling at +8) computing world matrices: parent world * local, or the local copied at the root. [Paired with Revenge node_tree_update (0x8002BBCC) by the earlier World Tour -> Revenge match (World Tour named node_tree_update (from_wcw.toml, now)), likely]"
+desc = "Walks a render-node tree (first child +4, sibling +8) computing each node's world matrix: the root copies its local matrix, every other node gets local x parent world."
 status = "likely"
+proto = "void node_tree_update(u32 node)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80008D54
 name = "mtx_rotate_y"
-desc = "Builds a rotation matrix about Y from sinf/cosf. [Paired with Revenge mtx_rotate_y (0x80007E14) by the earlier World Tour -> Revenge match (World Tour named mtx_rotate_y (from_wcw.toml, now)), likely]"
-status = "confirmed"
+desc = "Builds a rotation of deg degrees about Y into a host 4x4 matrix."
+status = "likely"
+proto = "void mtx_rotate_y(f32 *m, f32 deg)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8001C7B0
@@ -2535,147 +2739,240 @@ addr = 0x8001C020
 name = "mtx_lookat"
 desc = "Look-at view matrix from eye/target/up. [Paired with Revenge mtx_look_at (0x8001A980) by constants, through paired neighbours, guess; name kept: 1.0 against 2.5]"
 status = "likely"
+pair = { game = "revenge", addr = 0x8001A980, method = "constants, through paired neighbours; name kept: 1.0 against 2.5", status = "guess" }
 
 [[func]]
 addr = 0x8000CCBC
 name = "vec_xz_near_zero"
-desc = "True when both components are below a small epsilon. [Paired with Revenge barrier_side_get (0x8001143C) by constants, through paired neighbours, guess; name kept: 1.0 against 2.5]"
+desc = "Returns 1 when the point (x, z) is within 280 of the centre on both axes (over the ring), else 0; used by the camera and limb shadows as the in-ring test. No Mercy's point_in_ring_area adds an arena check."
 status = "likely"
+proto = "s32 vec_xz_near_zero(f32 x, f32 z)"
+name_basis = ["code"]
+port = "src/wt/wt_main_ropes.cpp"
+ported = "full"
+notes = "Renamed from vec_xz_near_zero (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80001730
 name = "node_init"
-desc = "Clears a scene node and sets its type byte (+24). [Paired with Revenge node_init (0x800014D8) by constants (score 1.00), and the earlier World Tour -> Revenge match, likely]"
+desc = "Initialises a render node: clears its words and display chain, sets the type byte +24, a translation matrix (x, y, z) at +28 and identity matrices at +92 and +156."
 status = "likely"
+proto = "void node_init(u32 node, s8 type, f32 x, f32 y, f32 z)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800017AC
 name = "draw_list_add_unique"
-desc = "Appends a node display pointer to the list at 0x80041060 if not already present (count at 0x80041862). [Paired with Revenge draw_list_add_unique (0x80001544) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
+desc = "Appends a node's display record to the draw list 0x80041060 unless it is already present (no bound check)."
 status = "likely"
+proto = "void draw_list_add_unique(u32 node)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80001808
 name = "node_attach_display"
-desc = "Creates (if needed) and binds a node display record, flag byte +27. [Paired with Revenge node_attach_display (0x800015AC) by constants (score 1.00), and the earlier World Tour -> Revenge match, likely]"
-status = "guess"
+desc = "Gives a render node a display record (allocating one if +20 is empty), sets its layer byte +27, links the record to the node and its display list, then recomputes the records' centres."
+status = "likely"
+proto = "void node_attach_display(u32 node, s32 layer)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000896C
 name = "node_array_free"
-desc = "Frees an array of 40-byte nodes and the array itself (arena, crowd, weapons)."
+desc = "Frees a scenery object: sprite_free on each of its `count` 40-byte part records, then its display list. arena_free and the crowd / object free code use it on the lists scenery_object built; unlike No Mercy there is no shared-texture release first."
 status = "likely"
+proto = "void node_array_free(u32 parts, u32 list, s16 count)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
+notes = "Renamed from node_array_free (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000D978
 name = "sfx_play"
-desc = "Plays a sound id (1025-1044 remapped through 0x8002D204) on one of three rotating voices at volume 100; called by the HUD counters."
-status = "guess"
+desc = "Plays a sound effect id (0-190 directly, 1025-1044 remapped through the s16 table at 0x8002D204) on the next of three rotating libaudio voices at volume 100, stopping the oldest voice. Unlike No Mercy it uses its own voice records instead of libmus and returns no handle."
+status = "likely"
+proto = "void sfx_play(s16 id)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_hands_sfx.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80028FCC
 name = "text_release"
-desc = "Frees a loaded text/font block unless it lives in the static pool at 0x80062078."
-status = "guess"
+desc = "Frees a text object: clears its string buffer when it is from the static pool (2176 bytes), frees the bitmap and clears the string word."
+status = "likely"
+proto = "void text_release(u32 text)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_text_objects.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80028E90
 name = "text_load"
-desc = "Loads a text/font resource (heap_alloc + copy) for the HUD, results and pause menu."
-status = "guess"
+desc = "Makes (or finds) the rendered text object for a string or number and kind flags, returning its 24-byte slot (0 if none); kind bits 1/4/2/8 run extra bitmap passes. Used by the pause menu, the HUD name plates and the results message."
+status = "likely"
+proto = "u32 text_load(u32 text, u16 kind)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_text_objects.cpp"
+ported = "full"
+notes = "Renamed from text_load (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80006540
 name = "texture_load_bind"
-desc = "Loads a texture (sub_80006478) and selects it (sub_80006954). [Paired with Revenge texture_load_bind (0x80004F80) by the earlier World Tour -> Revenge match (World Tour named texture_load_bind (from_wcw.toml, now)), likely]"
-status = "guess"
+desc = "Loads a node's texture and palette files (texture_load) and builds its texture display list (material_dl_build(node, 0))."
+status = "likely"
+proto = "void texture_load_bind(u32 node, s16 a1, s16 a2)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_textures.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80013BF0
 name = "sqrtf"
 desc = "sqrt. [Paired with Revenge sqrtf (0x8001A480) by the earlier World Tour -> Revenge match (World Tour named sqrtf (from_wcw.toml, now)), likely]"
 status = "confirmed"
+pair = { game = "revenge", addr = 0x8001A480, method = "the earlier World Tour -> Revenge match (World Tour named sqrtf (from_wcw.toml, now))", status = "likely" }
 
 [[func]]
 addr = 0x80008D34
 name = "mtx_set_translation"
-desc = "Writes x,y,z into elements 12-14 of a 4x4 matrix. [Paired with Revenge mtx_set_translation (0x80007E04) by constants, through paired neighbours, guess]"
-status = "confirmed"
+desc = "Writes (x, y, z) into the translation row (elements 12-14) of a host 4x4 matrix."
+status = "likely"
+proto = "void mtx_set_translation(f32 *m, f32 x, f32 y, f32 z)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8001BD90
 name = "mtx_perspective"
 desc = "Perspective projection; the match camera uses fov 33 and aspect 4/3. [Paired with Revenge mtx_perspective (0x8001B7D0) by the earlier World Tour -> Revenge match (World Tour named mtx_perspective (from_wcw.toml, now)), likely]"
 status = "likely"
+pair = { game = "revenge", addr = 0x8001B7D0, method = "the earlier World Tour -> Revenge match (World Tour named mtx_perspective (from_wcw.toml, now))", status = "likely" }
 
 [[func]]
 addr = 0x80006860
 name = "camera_set_view"
-desc = "Builds the match projection (mtx_perspective at 0x80047B50) and view (mtx_lookat at 0x80047B90) for a camera node. [Paired with Revenge camera_set_view (0x80005304) by the earlier World Tour -> Revenge match (World Tour named camera_set_view (from_wcw.toml, now)), likely]"
+desc = "Builds a camera's projection (33 degrees, 4:3, near 100, far 4000) and look-at view (no roll) and stores the view-projection and perspNorm in the camera record. Unlike No Mercy it does not remember eye/target in globals."
 status = "likely"
+proto = "void camera_set_view(u32 cam, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_mesh_tex.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800080EC
 name = "fade_quad_build"
-desc = "Builds the full-screen fade rectangle display list with an RGB colour (match start, fade in/out). [Paired with Revenge fade_quad_build (0x80006B84) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
-status = "guess"
+desc = "Builds a node's full-screen fill-rectangle display list in colour (r, g, b, a) for screen fades, allocating and attaching it the first time (depth -15000). Draws 8 rectangles of 30 lines where No Mercy draws 60 of 4."
+status = "likely"
+proto = "void fade_quad_build(u32 node, u8 r, u8 g, u8 b, u8 a)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80005E44
 name = "sprite_init"
-desc = "Clears a sprite record."
+desc = "Clears a 40-byte sprite / part record: bytes 0-5 and words 12-36."
 status = "likely"
+proto = "void sprite_init(u32 sprite)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_textures.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80008324
 name = "node_free"
-desc = "Frees a node and its four buffers (+12..+24). [Paired with Revenge sprite_free (0x80006D64) by the earlier World Tour -> Revenge match (World Tour named node_free (from_nomercy.toml, now)), likely; name kept: 2.0 against 2.5]"
+desc = "Frees a 40-byte sprite / part record in use (+0 set, then cleared): each of its five buffers +12..+28 that is set is freed and cleared. No Mercy's version also handles a single-block buffer and a shared flag."
 status = "likely"
+proto = "void node_free(u32 sprite)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
+notes = "Renamed from node_free (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x800082D0
 name = "node_free_buffers"
-desc = "Frees the buffers at +12 and +16. [Paired with Revenge node_free_buffers (0x80006D14) by the earlier World Tour -> Revenge match (World Tour named node_free_buffers (from_wcw.toml, now)), likely]"
+desc = "Frees a node's buffer (+12) and display list (+16), clearing each that was set."
 status = "likely"
+proto = "void node_free_buffers(u32 node)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800083D0
 name = "ptr_pair_free"
-desc = "Frees two heap pointers and clears them. [Paired with Revenge ptr_pair_free (0x80006E2C) by the earlier World Tour -> Revenge match (World Tour named ptr_pair_free (from_wcw.toml, now)), likely]"
+desc = "Frees and clears the two pointers of a texture / palette pair (+0, +4) when set."
 status = "likely"
+proto = "void ptr_pair_free(u32 pair)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800089D4
 name = "node_bind_model"
-desc = "Points a node at a model from a 40-byte model table entry and attaches its display. [Paired with Revenge node_bind_model (0x80007818) by the earlier World Tour -> Revenge match (World Tour named node_bind_model (from_wcw.toml, now)), likely]"
+desc = "Points a node at entry `index` of a 40-byte model table: display list at node +16, the entry's buffer at +12, attaches its display and clears the display record's first word."
 status = "likely"
+proto = "void node_bind_model(u32 node, u32 parts, u32 list, s16 index)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80008A30
 name = "node_bind_model_ex"
-desc = "Like node_bind_model, also copying the entry flags/size bytes (arena props, weapons). [Paired with Revenge node_bind_model_ex (0x80007874) by the earlier World Tour -> Revenge match (World Tour named node_bind_model_ex (from_wcw.toml, now)), likely]"
+desc = "Like node_bind_model but draws through the node's display record: copies the entry's flag, vertex buffer and count bytes into node and record and sets the record's list to `list`."
 status = "likely"
+proto = "void node_bind_model_ex(u32 node, u32 parts, u32 list, s16 index)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80006780
 name = "node_set_model"
-desc = "Sets the node model pointer (+16)."
+desc = "Sets a render node's model/display pointer (node +16)."
 status = "likely"
+proto = "void node_set_model(u32 node, u32 model)"
+name_basis = ["code"]
+port = "src/wt/wt_main_mesh_tex.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80009728
 name = "anim_meta_class"
-desc = "High nibble of the g_anim_meta byte for the wrestler current animation (camera framing class)."
+desc = "Camera framing class of model slot's current animation (the anim id at stream +2): the high nibble of byte 0 of its file-618 metadata record. Used by the match camera code."
 status = "likely"
+proto = "s16 anim_meta_class(s16 slot)"
+name_basis = ["code"]
+port = "src/wt/wt_anim.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000CB24
 name = "wrestler_render_update"
-desc = "Updates the 5060-byte render record of a wrestler (0x800524B0 + 5060*slot) and its node tree. [Paired with Revenge wrestler_render_update (0x8000CD18) by the earlier World Tour -> Revenge match (World Tour named wrestler_render_update (from_wcw.toml, now)), likely]"
+desc = "Per-frame update of a wrestler's secondary render nodes (record 0x800524B0 + 5060 * slot): places the limb shadows with the two heights, then updates the node tree. No Mercy also steps the face morph afterwards."
 status = "likely"
+proto = "void wrestler_render_update(s16 slot, f32 a, f32 b)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_render_update (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80013C00
 name = "virt_to_phys"
 desc = "Address translation: KSEG0/KSEG1 directly, otherwise through the TLB lookup. [Paired with Revenge virt_to_phys (0x8001CE80) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
 status = "guess"
+pair = { game = "revenge", addr = 0x8001CE80, method = "constants, through paired neighbours, and the earlier World Tour -> Revenge match", status = "guess" }

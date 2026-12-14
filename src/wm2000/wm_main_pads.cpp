@@ -165,7 +165,7 @@ void rumble_reset(s32 mode) {
 }
 
 // N64 0x800049E8: stores the pad-read mask byte (0x800573F9).
-void func_800049E8(s32 mask) {
+void pads_read_mask_set(s32 mask) {
     mem_w8(0x800573F9, (u8)mask);  // pad-read mask
 }
 

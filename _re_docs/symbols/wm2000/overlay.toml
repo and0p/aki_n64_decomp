@@ -5,7 +5,7 @@
 addr = 0x800E1BC0
 name = "match_run"
 proto = "void match_run()"
-desc = "One run of a match, called by match_main while the restart flag is set: set-up, the frame loop (pads, the opening and closing white fades, match_tick while not paused, the pause menu, the end timer, the pause button, match_draw and the music, with the winner's theme after the result) and the tear-down. No Mercy's equivalent is the single function IDA split into match_globals_init + match_frame."
+desc = "One run of a match, called by match_main while the restart flag is set: set-up, the frame loop (pads, the opening and closing white fades, match_tick while not paused, the pause menu, the end timer, the pause button, match_draw and the music, with the winner's theme after the result) and the tear-down. No Mercy's equivalent is the single function IDA split into match_run (named match_globals_init until 2026-12-13) + its tail match_frame."
 status = "likely"
 name_basis = ["code"]
 port = "src/wm2000/wm_unsorted.cpp"
@@ -197,6 +197,7 @@ name = "wrestler_set_state_now"
 proto = "void wrestler_set_state_now(Wrestler *w, s32 state)"
 desc = "Puts a wrestler in a new state and runs it again this frame (flags88 0x01 with the state-set 0x10); the state change is inlined."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB6D4, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -207,6 +208,7 @@ name = "wrestler_set_state_free"
 proto = "void wrestler_set_state_free(Wrestler *w, s32 state)"
 desc = "Puts a wrestler in a new state and frees it from any paired move (wrestler_unpair)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB704, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -217,6 +219,7 @@ name = "wrestler_set_state_free_now"
 proto = "void wrestler_set_state_free_now(Wrestler *w, s32 state)"
 desc = "Puts a wrestler in a new state, frees it from its pair and runs the new state again this frame."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB730, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -227,6 +230,7 @@ name = "wrestler_pair_set_state_move"
 proto = "void wrestler_pair_set_state_move(Wrestler *w, s32 state, Wrestler *o, s32 o_state)"
 desc = "Puts two wrestlers into a paired move (wrestler_pair_set_state), then marks both busy (+0x40 bit 0x01) and already updated this frame (flags88 0x02)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB77C, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -237,6 +241,7 @@ name = "wrestler_pair_set_state_now"
 proto = "void wrestler_pair_set_state_now(Wrestler *w, s32 state, Wrestler *o, s32 o_state)"
 desc = "Puts two wrestlers into a paired move and runs both new states again this frame (flags88 0x01). No callers found."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB7DC, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -247,6 +252,7 @@ name = "wrestler_pair_set_state"
 proto = "void wrestler_pair_set_state(Wrestler *w, s32 state, Wrestler *o, s32 o_state)"
 desc = "Puts two wrestlers into a paired move: each into its state and unpaired, other wrestlers' links to them cleared, w made the pair leader, and the two linked as opponents. w's pair_other is set to -1 where No Mercy sets it to o's slot."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB824, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -257,6 +263,7 @@ name = "pair_link_clear_others"
 proto = "void pair_link_clear_others(Wrestler *w)"
 desc = "Clears every other loaded wrestler's pair links (pair_slot, pair_slot2) to w, dropping their pair-leader flag once both are clear."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB8B0, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -335,6 +342,7 @@ name = "opponent_switch_nearest"
 proto = "s32 opponent_switch_nearest(Wrestler *w, u16 pressed)"
 desc = "C-right: the nearest other wrestler from point_120 that is neither the partner nor the current opponent becomes the opponent; returns 1 when it switched. The sorted list comes from the separate 0x800F5854 and the HUD call is an empty stub here."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EC484, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -354,6 +362,7 @@ name = "wrestler_start_move"
 proto = "void wrestler_start_move(Wrestler *w, s32 slot, s32 move)"
 desc = "Makes move `move` of slot `slot`'s move set the wrestler's current move: repeat count, slot, move number, the 32-byte record pointer, its two animation words, and flags8c 0x01 (record flag 0x8000), 0x02 (one of its finishers) and 0x04 (moves 70-72 / 81-83). Unlike No Mercy the repeat test compares the old slot byte with the new move number (an original quirk) and there is no move_anim2_prev save."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EC698, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -373,6 +382,7 @@ name = "move_anim_offset"
 proto = "s32 move_anim_offset(Wrestler *att, Wrestler *def, s32 kind)"
 desc = "The defender's variant of a move: move + 1..4 from the 2-bit entry for the move's animation word in the defender build's table (0x80087330, 720 bytes a build). Kind 0 uses the attacker's current move; otherwise move `kind` with its word from the attacker's slot table."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EC7D8, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1230,6 +1240,7 @@ name = "ai_stick_taunt"
 proto = "void ai_stick_taunt()"
 desc = "Sets the CPU's AI stick to one of four random directions (80 up / down / right / left) for a taunt. Unlike No Mercy there is no 40% pick of a favourite taunt; the direction is always random."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010A084, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1250,6 +1261,7 @@ name = "state_3D_corner_pull_down_attacker_body"
 proto = "void state_3D_corner_pull_down_attacker_body(u32 ctx)"
 desc = "Worker of state 0x3D: pulls an opponent slumped in the corner out (animation 5893 / 5895), with the scripted pair placing, slide and move events. No Mercy's small_pair_attacker is inlined."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E5C8, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1260,6 +1272,7 @@ name = "state_3F_corner_place_on_top_attacker_body"
 proto = "void state_3F_corner_place_on_top_attacker_body(u32 ctx)"
 desc = "Worker of state 0x3F: sets an opponent slumped in the corner on the top turnbuckle (animation 5897 / 5899), with the scripted pair placing, slide and move events."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E6D0, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1270,6 +1283,7 @@ name = "state_41_lockup_corner_hang_flip_attacker_body"
 proto = "void state_41_lockup_corner_hang_flip_attacker_body(u32 ctx)"
 desc = "Worker of state 0x41: the flip from a front lock-up in the corner (5901), or 5910 replayed while the opponent has flags_f0 0x06, then the move's events."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E768, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1280,6 +1294,7 @@ name = "state_43_yank_down_attacker_body"
 proto = "void state_43_yank_down_attacker_body(u32 ctx)"
 desc = "Worker of state 0x43: yanks an opponent down from the turnbuckle (5904) with the scripted pair placing, slide and move events."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E928, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1290,6 +1305,7 @@ name = "state_15_run_into_corner_body"
 proto = "void state_15_run_into_corner_body(u32 ctx)"
 desc = "Worker of states 0x15 / 0x16: a wrestler whipped into a corner turns to the side's angle and hits it (5841); a press with a chance_roll kind 3 keeps him up, else he is down for escape_time kind 4."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E6424, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1300,6 +1316,7 @@ name = "state_17_run_knockout_fall_body"
 proto = "void state_17_run_knockout_fall_body(u32 ctx)"
 desc = "Worker of state 0x17: the fall from a running knockout (6344) then the move's events. Unlike No Mercy the animation is set once at step 0 rather than every frame."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E9AC, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1310,6 +1327,7 @@ name = "state_18_slumped_in_corner_body"
 proto = "void state_18_slumped_in_corner_body(u32 ctx)"
 desc = "Worker of state 0x18: slumped in the corner after running into it: placed and turned to the corner, damaged, down for escape_time kind 2, then recovers out of the corner."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E9E8, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1320,6 +1338,7 @@ name = "state_19_turning_in_corner_body"
 proto = "void state_19_turning_in_corner_body(u32 ctx)"
 desc = "Worker of state 0x19: placed at the corner by dir and turned (341 a frame) to the corner angle with 5881, then the move's events. No Mercy's corner_place is inlined (x / z only)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010EC90, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1530,6 +1549,7 @@ name = "match_result"
 proto = "s8 match_result(u32 code)"
 desc = "Decides and records (match_record_fall) the result of a count-out (code 0x10000) or a time limit (0x4000): counts legal men inside/outside per side by match type and picks a winner, a draw, or lets play go on. Much smaller than No Mercy's: no guest referee, no at_once, no score tallies; the time limit is always a draw."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80117438, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1540,6 +1560,7 @@ name = "state_8A_rear_lift_attacker_body"
 proto = "void state_8A_rear_lift_attacker_body(u32 ctx)"
 desc = "Worker for state 0x8A, the wrestler holding the opponent from behind (the one held is in 0x8B): grab, hold distance, walking the held opponent (hold_for_partner_walk) until R or an interruption lets go, then the release animation. No slide into place at the start and the interruption test is match_can_interrupt."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80119E00, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1550,6 +1571,7 @@ name = "state_0B_irish_whip_attacker_body"
 proto = "void state_0B_irish_whip_attacker_body(u32 ctx)"
 desc = "Worker for state 0x0B, the wrestler doing an Irish whip (the runner is in 0x0C): picks the whip direction from facing and d-pad, tries a throw target (whip_target), handles a resisted or reversed whip and the cage whip. The direction search is inline here (No Mercy whip_direction) and steps 4-5 are a timed slide."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8011A580, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1560,6 +1582,7 @@ name = "state_0C_irish_whip_runner_body"
 proto = "void state_0C_irish_whip_runner_body(u32 ctx)"
 desc = "Worker for state 0x0C, the wrestler being Irish-whipped: the start animation (resisted, from the corner, or into a corner/ropes/wall), the reversal back onto the whipper, then the run (state 0x03). Uses this game's own animations and events."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8011AC94, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1830,6 +1853,7 @@ name = "state_22_strike_body"
 proto = "void state_22_strike_body(u32 ctx)"
 desc = "Body of state 0x22 (the A/B action start), passed the context block: walks and turns while reading the press, then hands off to grapple (0x53), strong strike, weapon swings, cage-wall, apron-to-floor, runner, corner or upside-down strikes by place, else starts weak strike 172/174 and lands it."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123288, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1840,6 +1864,7 @@ name = "state_23_strong_strike_body"
 proto = "void state_23_strong_strike_body(u32 ctx)"
 desc = "Body of state 0x23 (the strong strike), passed the context block: move 190/188/186 by press, its style animation and count, the kind-1 hit test landing with flags 2, then strike_slide and bounds."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801237A4, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1850,6 +1875,7 @@ name = "state_24_strike_at_returning_whipped_runner_body"
 proto = "void state_24_strike_at_returning_whipped_runner_body(u32 ctx)"
 desc = "Body of state 0x24, the strike at a whipped opponent coming back: move 205, flags8a 0x6000 throughout, the kind-1 hit landing with flags 4, slide 4.0 and bounds."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012394C, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1860,6 +1886,7 @@ name = "state_25_get_up_attack_body"
 proto = "void state_25_get_up_attack_body(u32 ctx)"
 desc = "Body of state 0x25 (the get-up attack): move 217, its style animation and count, the kind-1 hit landing with flags 0x100, slide and bounds."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123A78, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1870,6 +1897,7 @@ name = "state_28_weapon_ground_attack_body"
 proto = "void state_28_weapon_ground_attack_body(u32 ctx)"
 desc = "Body of states 0x28/0x6C/0x6D, the attack at a downed opponent: state 0x28 a weapon animation 6251/6255 with generic move 22/25, the others a move by the victim's lie; a hit puts the victim in 0x6E (hit while down) and trims its escape count."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123BD4, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1880,6 +1908,7 @@ name = "state_26_weapon_swing_light_body"
 proto = "void state_26_weapon_swing_light_body(u32 ctx)"
 desc = "Body of states 0x26/0x27, the light and hard weapon swings: animation 6249/6253 (+1 in 0x27) by flags_ef 0x02 with a generic move by animation and stats 71/72, the kind-3 hit landing with flags 0x200, slide and bounds."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123FDC, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1900,6 +1929,7 @@ name = "state_29_break_up_pin_or_hold_body"
 proto = "void state_29_break_up_pin_or_hold_body(u32 ctx)"
 desc = "Body of states 0x29 / 0x2A (breaking up a pin or hold): drops any weapon, plays move 222 (223 in state 42), and on a kind-20 hit frees the victim (state_flags 0x04 / 0x10 on the holder or the hit one's opponent), then keeps in bounds and runs move events. Unlike No Mercy there is no weapon-swing or guest-referee branch."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801241E0, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -1910,6 +1940,7 @@ name = "state_2B_strike_at_opponent_slumped_in_corner_body"
 proto = "void state_2B_strike_at_opponent_slumped_in_corner_body(u32 ctx)"
 desc = "Body of state 0x2B: the strike at an opponent slumped in the corner (move 0xB0, or 0xB1 with press_kind 0x20), landing on a kind-21 hit with strike flags 0x1000. Also counts the move in the stats, unlike No Mercy."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801244C0, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2170,6 +2201,7 @@ name = "lying_body_axis"
 proto = "void lying_body_axis(Wrestler *w, Body *out, s32 zone_arg)"
 desc = "Builds a lying wrestler's collision ellipse (rx 36, rz a quarter of the longest pair of part-to-part distances, at least 29.7) along the mean angle of that pair. The zone argument is new: at the ropes (flags40 0x80) the parts come from cage_wall_unfold_point turned by that ring zone."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012E578, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2190,6 +2222,7 @@ name = "lying_anim_settle"
 proto = "void lying_anim_settle(Wrestler *w)"
 desc = "At the end of a lying animation: listed animations just set flags88 0x01 to run again. Otherwise it applies the end pose, facing and height, and for end poses 18-47 sets face-down / flags40 0x400 and starts that pose's lying animation."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013026C, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2320,6 +2353,7 @@ name = "tag_try_partner"
 proto = "s32 tag_try_partner(Wrestler *w, u16 buttons)"
 desc = "Tries to tag in a tag match (and returns 1 when the tag is made). The legal man tags a reaching partner on his apron, or an apron man tags a standing partner in the ring. Unlike No Mercy it takes (w, buttons), and the reach is 100 instead of 130."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801382BC, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2330,6 +2364,7 @@ name = "dist_between"
 proto = "s32 dist_between(Wrestler *a, Wrestler *b)"
 desc = "Returns 1 when two wrestlers' point_120 are within 100 of each other (the tag's reach; No Mercy 130)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801384A0, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2340,6 +2375,7 @@ name = "tag_exchange"
 proto = "void tag_exchange(Wrestler *a, Wrestler *b, s16 at_step2)"
 desc = "Makes the tag: the legal man goes to state 152 (tagging out), the other to 151 (taking the tag), and both get flags40 0x01. b gets flags88 0x02, and at_step2 starts both at step 2."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801384E4, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2350,6 +2386,7 @@ name = "state_98_tag_out_body"
 proto = "void state_98_tag_out_body(u32 ctx)"
 desc = "Body of state 0x98, tagging out: plays 6598 placed against the partner (pair_scripted_place) and drops any weapon, then slides and runs move events."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801388B0, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2370,6 +2407,7 @@ name = "dive_aim"
 proto = "void dive_aim(Wrestler *w, Wrestler *o)"
 desc = "Aims a dive at o: it sets the flight frames, the end location by state, and the aim angle clamped by move. The dive target (x, z) is point_120 plus the reach along the aim. Unlike No Mercy there are no ladder cases, flags_ea is set to 0x40 outright, and the state and move tables are this game's."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80138F54, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2380,6 +2418,7 @@ name = "state_0A_turnbuckle_perch_body"
 proto = "void state_0A_turnbuckle_perch_body(u32 ctx)"
 desc = "Body of state 0x0A, up on the turnbuckle: the climb from the ring or the apron, the perch waiting for a dive, a taunt, or a tag (tag_try_partner). Animations are 5917+ / 5922-5931, and the taunt counts a stat in place of No Mercy's spirit update."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013A9D4, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2390,6 +2429,7 @@ name = "state_7D_rope_taunt_body"
 proto = "void state_7D_rope_taunt_body(u32 ctx)"
 desc = "Body of state 0x7D, up on the ropes: the slide into place, then the springboard move 268 and its flight, landing and knock-off, or the taunt (5937, event 72)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B0B4, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2400,6 +2440,7 @@ name = "state_7E_apron_move_body"
 proto = "void state_7E_apron_move_body(u32 ctx)"
 desc = "Body of states 0x7E / 0x7F (state_7E_apron_move passes the context block): the aerial off the apron (move 269 in 0x7E, 270 in 0x7F). It slides into place, runs the landing test and the flight, and at the end either settles (state 51) or, on a miss, costs the move's spirit and may hurt w itself. Unlike No Mercy's state_73_apron_move it does not clear flags_ea, counts a stat in step 0, and inlines the height and landing code."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B34C, method = "ported against it (src/wm2000/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"
 ported = "full"
@@ -2588,7 +2629,7 @@ ported = "full"
 addr = 0x8014C320
 name = "move_texture_stamp"
 proto = "void move_texture_stamp(Wrestler *w, Wrestler *o)"
-desc = "For a move whose animation spawns an object (anim player byte +0x434), 7 frames after its spawn frame (+0x435) stamps the object's texture on the other wrestler's model (func_8001430C)."
+desc = "For a move whose animation spawns an object (anim player byte +0x434), 7 frames after its spawn frame (+0x435) stamps the object's texture on the other wrestler's model (texture_stamp_by_class)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_unsorted.cpp"

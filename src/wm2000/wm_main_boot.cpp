@@ -72,7 +72,7 @@ void sched_client_add(u32 sc, u32 client, u32 mq) {
 // 0x80049AD0) to 0x80055BC0 and, with interrupts masked (0x80401), sets its width 480, xScale 768 and both fields'
 // origin 960; sets it, special features 0x6A, blacks the screen. Then two 10520-byte task buffers (0x80052780),
 // the 110400-byte display-record pool (0x80055C10, cleared), two 60-word tables of doubled halfwords, and
-// sub_80001A4C. Every call clears the display counts 0x80056580 / 82 / 84.
+// tints_reset. Every call clears the display counts 0x80056580 / 82 / 84.
 // No Mercy: gfx_thread_init (0x80001340). The task buffers are 10520 bytes (done queue at +10480, done message
 // pointer +10484 = its own +10488, a u16 2) instead of 12120 (+12080 / +12084 / +12088); the pool is 0x1AF40 bytes
 // (600 records) instead of 0x286E0 (900); and it fills two 60-word tables (0x800559E0 with 0x1BFE1BFE, 0x80055AD0
@@ -80,7 +80,7 @@ void sched_client_add(u32 sc, u32 client, u32 mq) {
 // - init flag 0x8003BAD4 == 1: clear it, heap block, rom_dma of the 160 bytes
 // - the queue, the scheduler client, the thread, two more queues, start the thread
 // - the VI mode by TV type, edited with interrupts masked, set; special features; screen black
-// - the two task buffers, the display-record pool, the two 60-word tables, sub_80001A4C
+// - the two task buffers, the display-record pool, the two 60-word tables, tints_reset
 // - always: the three display counts = 0
 void gfx_thread_init() {
     u8 first = mem_u8(0x8003BAD4);  // u8: 1 until gfx_thread_init has run once (No Mercy A_GFX_INIT)
@@ -140,7 +140,7 @@ void gfx_thread_init() {
             u32 vb = mem_u32(b);
             mem_w32(b, vb | (vb << 16));
         }
-        func_80001A4C();
+        tints_reset();
     }
     mem_w16(0x80056580, 0);  // s16: records taken from the pool (No Mercy A_DRAW_POOL_N)
     mem_w16(0x80056582, 0);  // s16: entries in the draw list (No Mercy A_DRAW_LIST_N)
@@ -206,7 +206,7 @@ void draw_list_add_unique(u32 node) {
 }
 
 // N64 0x80001814: gives the node a display record (+20; allocated if it has none), sets its layer (+27, byte), the
-// record's next (+8) = 0, node (+4) and +52 = node +16, then draw_rec_centre on the node.
+// record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
 // No Mercy: node_attach_display (0x80001684). No difference found.
 void node_attach_display(u32 node, s32 layer) {
     u32 rec = mem_u32(node + 20);
@@ -218,7 +218,7 @@ void node_attach_display(u32 node, s32 layer) {
     mem_w32(rec + 8, 0);
     mem_w32(rec + 4, node);
     mem_w32(rec + 52, mem_u32(node + 16));
-    draw_rec_centre(node);
+    node_recs_centre(node);
 }
 
 // N64 0x80001874: allocates a display record for `node` (+4) and appends it at the end of the node's chain (+20,
@@ -313,7 +313,7 @@ void camera_persp_norm_set(u32 cam, u16 persp_norm) {
 
 // N64 0x800016DC: stores the horizon byte at cam+6 and row / 4 at cam+7 (camera_view_build's horizon row).
 // The quarter is taken in f64 ((f64)(row & 0xFF) * 0.25) and converted the compiler's double-to-unsigned way.
-void func_800016DC(u32 cam, u8 horizon, u8 row) {
+void camera_horizon_set(u32 cam, u8 horizon, u8 row) {
     f64 quarter = (f64)(s32)(row & 0xFF) * 0.25;  // 0x8004A7D0 (f64 0.25)
     mem_w8(cam + 6, horizon);  // stored in the bc1t delay slot: before the row on both paths
     u32 v;

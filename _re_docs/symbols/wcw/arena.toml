@@ -7,6 +7,7 @@ name = "arena_build"
 proto = "void arena_build(s16 wrestler_count, s16 arena)"
 desc = "Builds the arena's scene nodes: the ring list, an extra floor piece when exactly 2 wrestlers are in the match, per side three ring pieces, a 2-part list node and a barrier, then the crowd (arena_crowd_build)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000E920, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -24,22 +25,32 @@ ported = "full"
 [[func]]
 addr = 0x80008774
 name = "scenery_object"
-proto = "void *scenery_object(void *parts, u16 *meshes, u16 *palettes, s16 count)"
-desc = "Loads count mesh parts with their palette (palette file p, texture p + 1) and returns one display list drawing them all (G_VTX + part DLs). [Paired with Revenge scenery_object (0x80007020) by the earlier World Tour -> Revenge match (same name at a9345e7 (arena.toml)), guess]"
-status = "confirmed"
+proto = "u32 scenery_object(u32 parts, u32 meshes, u32 palettes, s16 count)"
+desc = "Loads `count` mesh parts (with textures / palettes when given) into 40-byte part records and returns one display list that draws them all (G_VTX plus each part's list). Unlike No Mercy, parts without a palette are still drawn."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80010B18
 name = "ropes_build"
-desc = "For each ring side: resets its rope deflections (ring_rope_push 11), places a rope node 230 units from the centre rotated to that side and builds the rope (rope_build_side). [Paired with Revenge ropes_build (0x80010D2C) by the earlier World Tour -> Revenge match (World Tour named ropes_build (from_wcw.toml, now)), likely]"
+desc = "Builds the ring's ropes: per side resets its deflections, places and rotates the rope node 230 units out, builds the rope and clears its holders."
 status = "likely"
+proto = "void ropes_build()"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ropes.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000FD88
 name = "rope_build_side"
-proto = "void rope_build_side(s16 side)"
-desc = "Allocates a side's 84 rope vertices and 6 bone nodes spaced 74 units apart along the side (from -187), then generates the vertices (sub_8000F8A4). [Paired with Revenge rope_build_side (0x8000FAF8) by constants (score 0.69), and the earlier World Tour -> Revenge match, guess]"
+proto = "void rope_build_side(s32 side)"
+desc = "Builds one rope side's render node: vertex buffer, display list and six segment draw records, then the vertices and shape."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ropes.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x800EB814
@@ -51,27 +62,42 @@ status = "likely"
 [[func]]
 addr = 0x8000F790
 name = "rope_vertices_init"
-desc = "Fills a side's 84 rope vertices: 7 stations from x = -224 every 74, 3 ropes, 4 cross-section vertices each; s along the rope with a 0-7 random jitter, t 16/31, grey shades 100/0/50/50."
-status = "confirmed"
+desc = "Fills one ring side's 84 rope vertices: 7 stations, 3 ropes, 4 cross-section vertices each, with jittered texture s and fixed grey shades. No colour-style argument (No Mercy picks the colour by style)."
+status = "likely"
+proto = "void rope_vertices_init(u32 node)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ring.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000F8A4
 name = "rope_shape"
-proto = "void rope_shape(void *vtx, s16 side)"
-desc = "Sets each rope vertex's y and z: rope height (140/175/210) plus the cross-section offset (+-3) plus the rope's deflection weighted by a tent that is 1 at the push position and 0 at +-224. [Paired with Revenge rope_shape (0x8000F710) by constants, through paired neighbours, and the earlier World Tour -> Revenge match, guess]"
-status = "confirmed"
+proto = "void rope_shape(u32 vtx, s32 side)"
+desc = "Sets each rope vertex's y and z from the rope height, cross-section offset and the rope's deflection weighted by a tent around the push position. Deflection fields sit 4 bytes later than in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ring.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000FBF0
 name = "rope_dl"
-desc = "Builds the per-segment rope display list: 4 triangles per rope linking two stations (two crossed ribbons). [Paired with Revenge rope_dl (0x8000F964) by constants, through paired neighbours, guess]"
-status = "confirmed"
+desc = "Builds the rope display list: 4 triangles per rope between two stations (two crossed ribbons), with the older Fast3D opcodes."
+status = "likely"
+proto = "void rope_dl(u32 dl)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ring.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80010C6C
 name = "ropes_tick"
-desc = "Per frame: steps every rope's deflection toward its target; at the end of a swing flips the target to -60% (-70% outward for kind 7) over 6 frames (13 for kind 7) until it is below 0.1. [Paired with Revenge ropes_tick (0x80010E6C) by the earlier World Tour -> Revenge match (World Tour named ropes_tick (from_wcw.toml, now)), likely]"
+desc = "Per frame: follows held ropes, steps every rope's deflection toward its target, bounces it back damped until it settles, and rebuilds each side's rope shape."
 status = "likely"
+proto = "void ropes_tick()"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ropes.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x80058600

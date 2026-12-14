@@ -486,9 +486,9 @@ static s32 side_of_point(f32 x, f32 z) {
 
 // N64 0x800138FC: fires the animation's (frame, event) byte pairs (eight pairs from byte 20 of the animation's
 // 36-byte record, the table at 0x800707C4 from animation 6800) whose frame equals `frame`.
-// No Mercy: anim_frame_events (0x80013860). The code ranges differ: 1-169 a sound through func_8001606C (the
+// No Mercy: anim_frame_events (0x80013860). The code ranges differ: 1-169 a sound through sfx_play_slot (the
 // sound front end), 170-189 anim_record (No Mercy's anim_hand_pose_set, 176-195 there), 190-199 a voice through
-// func_80016478 / func_8001707C (new; No Mercy has 170-175 anim_event_special instead). The rope codes 200-243
+// wrestler_voice_id / voice_play (new; No Mercy has 170-175 anim_event_special instead). The rope codes 200-243
 // are as No Mercy's.
 // - 1-169: when animation sounds are on, sound code + 0x100 for the slot.
 // - 170-189: the hand shape code - 170.
@@ -511,18 +511,18 @@ void anim_frame_events(s16 slot, s16 frame) {
             continue;
         if (code < 170) {
             if (mem_s16(A_ANIM_SOUND_ON) != 0)
-                func_8001606C(slot, (s16)(code | 0x100));
+                sfx_play_slot(slot, (s16)(code | 0x100));
             continue;
         }
         if (code < 190) {
-            anim_record(slot, (u16)(code - 170));  // No Mercy's anim_hand_pose_set
+            anim_hand_pose_set(slot, (u16)(code - 170));  // No Mercy's anim_hand_pose_set
             continue;
         }
         if (code < 200) {
             if (mem_s16(A_ANIM_SOUND_ON) == 0)
                 continue;
-            const s16 voice = func_80016478(slot, (s16)(code - 190));
-            func_8001707C(voice);
+            const s16 voice = wrestler_voice_id(slot, (s16)(code - 190));
+            voice_play(voice);
             continue;
         }
         if ((s32)code - 200 < 20) {
@@ -558,18 +558,18 @@ void anim_frame_events(s16 slot, s16 frame) {
         const s32 rope_code = (s16)(code - 220);
         if (rope_code >= 20) {
             // 240-243: release the limb the table names (0x8003FE20 + 20..23).
-            func_80013F20((s16)slot, (s16)mem_s8(0x8003FE20 + (u32)rope_code));  // No Mercy rope_release
+            rope_release((s16)slot, (s16)mem_s8(0x8003FE20 + (u32)rope_code));  // No Mercy rope_release
             continue;
         }
         if ((s16)(rope_code % 10) == 0) {
             if (rope_code < 10) {  // 220: release the hands' limbs 1-3
-                func_80013F20(slot, 1);
-                func_80013F20(slot, 2);
-                func_80013F20(slot, 3);
+                rope_release(slot, 1);
+                rope_release(slot, 2);
+                rope_release(slot, 3);
             } else {  // 230: the feet's limbs 5-7
-                func_80013F20(slot, 5);
-                func_80013F20(slot, 6);
-                func_80013F20(slot, 7);
+                rope_release(slot, 5);
+                rope_release(slot, 6);
+                rope_release(slot, 7);
             }
             continue;
         }
@@ -587,8 +587,8 @@ void anim_frame_events(s16 slot, s16 frame) {
         const s32 jt = mem_s8(0x8003FE38 + (u32)(s32)(s16)limb);
         const u32 point = A_MODEL_JOINT_PT_A_WORLD + (u32)(jt * 124) + 2480 * (u32)(s32)slot;
         const s32 side = side_of_point(mem_f32(point), mem_f32(point + 8));
-        func_8001F4FC(slot, (s16)limb, (s16)side, (s16)rope);  // No Mercy rope_attach
-        func_80013F20(slot, (s16)limb);                         // No Mercy rope_release
+        rope_attach(slot, (s16)limb, (s16)side, (s16)rope);  // No Mercy rope_attach
+        rope_release(slot, (s16)limb);                         // No Mercy rope_release
         mem_w8(0x800707C8 + 8 * (u32)(s32)slot + (u32)(s32)(s16)limb, (u8)rope);  // the limb's rope (No Mercy A_LIMB_ROPE)
         mem_w8(0x800707E8 + 8 * (u32)(s32)slot + (u32)(s32)(s16)limb, (u8)side);  // its side (No Mercy A_LIMB_ROPE_SIDE)
     }
@@ -746,10 +746,10 @@ void model_decode_frame_interp(s16 slot, s16 phase) {
 }
 
 // N64 0x80013F90: every hand and foot of the slot lets go of the ropes: for limbs 0-7 holding a rope (s8 table
-// 0x800707C8 + 8 x slot, -1 none), func_8001F4FC(slot, 0, side, rope) with the side from 0x800707E8 + 8 x slot
+// 0x800707C8 + 8 x slot, -1 none), rope_attach(slot, 0, side, rope) with the side from 0x800707E8 + 8 x slot
 // (writes (slot, limb 0) as the rope's holder), then the limb's rope byte -1.
 // No Mercy: ropes_release_all (0x80013EB0). The per-limb release is inline here (No Mercy calls rope_release,
-// which does the same); the rope-holder write is func_8001F4FC (No Mercy rope_attach).
+// which does the same); the rope-holder write is rope_attach (No Mercy rope_attach).
 void ropes_release_all(s32 slot) {
     s16 s = (s16)slot;
     u32 limb_rope = 0x800707C8 + 8u * (u32)(s32)s;  // s8[4][8]: the rope each limb holds (No Mercy A_LIMB_ROPE)
@@ -758,7 +758,7 @@ void ropes_release_all(s32 slot) {
         s32 rope = mem_s8(limb_rope + (u32)(s32)(s16)limb);
         if (rope < 0)
             continue;
-        func_8001F4FC(s, 0, mem_s8(limb_side + (u32)(s32)(s16)limb), (s16)rope);
+        rope_attach(s, 0, mem_s8(limb_side + (u32)(s32)(s16)limb), (s16)rope);
         mem_w8(limb_rope + (u32)(s32)(s16)limb, 0xFF);
     }
 }
@@ -772,7 +772,7 @@ void ropes_release_all(s32 slot) {
 //   weight; the rotation differences prev_rot - rot (+24 - +0) are wrapped into (-180, 180] and stored in prev_rot;
 //   when |x| and |z| of them both exceed 110 both get 180 added and are wrapped again; the rotation moves by
 //   difference x weight.
-void func_800129C4(s16 slot, s16 frame, s8 mode) {
+void model_blend_prev(s16 slot, s16 frame, s8 mode) {
     u32 block = A_MODELS + 2480u * (u32)(s32)slot;
     if (frame == 0 && !(mode & 4)) {
         f32 root_x = mem_f32(block + 0xA0);  // joint 1's prev_pos.x
@@ -826,16 +826,16 @@ void func_800129C4(s16 slot, s16 frame, s8 mode) {
 }
 
 // N64 0x80013F20: limb `limb` of the slot lets go of its rope, if it holds one (s8 table 0x800707C8 + 8 x slot, -1
-// none): func_8001F4FC(slot, 0, side, rope) with the side from 0x800707E8 + 8 x slot, then the limb's rope byte -1.
+// none): rope_attach(slot, 0, side, rope) with the side from 0x800707E8 + 8 x slot, then the limb's rope byte -1.
 // No Mercy: rope_release (0x80013E40). No difference found (the tables are this game's; the holder write is
-// func_8001F4FC, No Mercy's rope_attach).
-void func_80013F20(s16 slot, s16 limb) {
+// rope_attach, No Mercy's rope_attach).
+void rope_release(s16 slot, s16 limb) {
     u32 limb_rope = 0x800707C8 + 8u * (u32)(s32)slot + (u32)(s32)limb;  // s8[4][8]: rope held (No Mercy A_LIMB_ROPE)
     s32 rope = mem_s8(limb_rope);
     if (rope < 0)
         return;
     s32 side = mem_s8(0x800707E8 + 8u * (u32)(s32)slot + (u32)(s32)limb);  // s8[4][8]: its side (A_LIMB_ROPE_SIDE)
-    func_8001F4FC(slot, 0, (s16)side, (s16)rope);
+    rope_attach(slot, 0, (s16)side, (s16)rope);
     mem_w8(limb_rope, 0xFF);
 }
 

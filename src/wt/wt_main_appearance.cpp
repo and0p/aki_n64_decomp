@@ -19,8 +19,8 @@ void match_load_movesets() {
     mem_w16(A_DEBUG_FLAGS, 0);
     mem_w8(A_MATCH_FLAGS, 0);
     mem_w8(A_MATCH_PHASE, match_phase::Setup);
-    u32 info[4];  // sp+24: file_load's returned FileInfo, shared by every load
-    file_load(info, 221, A_GENERIC_MOVES + 8);
+    u32 info[4];  // sp+24: file_read's returned FileInfo, shared by every load
+    file_read(info, 221, A_GENERIC_MOVES + 8);
     for (s16 i = 0; i < 4; i++) {
         if (mem_u32(A_ROSTER_SLOTS + 4u * (u32)(s32)i) == 0xFFFFFFFFu)  // empty slot
             continue;
@@ -28,10 +28,10 @@ void match_load_movesets() {
         s16 group = (s16)((s32)(mem_u32(A_ROSTER_SLOTS + 4u * (u32)(s32)i) & 0xF00) >> 8);
         // Neither index (0 gives -1) nor group is checked by the original.
         s16 base = mem_s16(mem_u32(A_ROSTER_MOVESETS + 4u * (u32)(s32)group) + 2u * (u32)(s32)index);
-        file_load(info, (u16)base, A_ATTRS + 0x20u * (u32)(s32)i);
-        file_load(info, (u16)(base + 1), A_MOVESETS + 0x14D8u * (u32)(s32)i + 8);
-        file_load(info, (u16)(base + 2), A_MOVE_ANIMS + 0x4D0u * (u32)(s32)i + 8);
-        file_load(info, (u16)(base + 3), A_SLOT_MOVE_VARIANTS + 0x60u * (u32)(s32)i);
+        file_read(info, (u16)base, A_ATTRS + 0x20u * (u32)(s32)i);
+        file_read(info, (u16)(base + 1), A_MOVESETS + 0x14D8u * (u32)(s32)i + 8);
+        file_read(info, (u16)(base + 2), A_MOVE_ANIMS + 0x4D0u * (u32)(s32)i + 8);
+        file_read(info, (u16)(base + 3), A_SLOT_MOVE_VARIANTS + 0x60u * (u32)(s32)i);
     }
 }
 

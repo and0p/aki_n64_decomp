@@ -8,7 +8,7 @@ namespace wt {
 // N64 0x80003388: clears the frame word the graphics thread reads (0x80040FFC, as gfx_sync_reset does) and sets
 // halfword +10 of the two records `rec_a` and `rec_b` to 1. Misnamed: it does not set a vector.
 // No Mercy: vec3_set (0x8000E6C0) is a different function (out[0..2] = x, y, z); the pairing is wrong.
-void vec3_set(u32 rec_a, u32 rec_b) {
+void gfx_frame_clear(u32 rec_a, u32 rec_b) {
     mem_w32(0x80040FFC, 0);  // the frame handed to the gfx thread (No Mercy's A_GFX_FRAME)
     mem_w16(rec_a + 10, 1);
     mem_w16(rec_b + 10, 1);

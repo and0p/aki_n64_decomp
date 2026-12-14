@@ -12,32 +12,32 @@ void match_texts_free() {
     u32 text = mem_u32(A_BANNER_REC + 8);  // banner record +8: its text (No Mercy's A_BANNER_TEXT)
     mem_w32(A_TEXT_LAYER_NODE_DL, 0);  // the text layer node's list word (No Mercy's A_TEXT_LAYER_NODE_DL)
     if (text)
-        func_80009290(text);  // text_release in No Mercy's terms (0x8000A1BC there)
+        text_release(text);  // text_release in No Mercy's terms (0x8000A1BC there)
     text = mem_u32(A_TEXT_B_TEXT);  // second record +8: its text (No Mercy's A_TEXT_B_TEXT)
     if (text)
-        func_80009290(text);
-    func_80009780();  // texts_free in No Mercy's terms
+        text_release(text);
+    texts_free();  // texts_free in No Mercy's terms
 }
 
 // N64 0x8001C078: frees the ring set.
 // No Mercy: ring_free (0x8001C484). Differs in more than addresses: different lists and steps, no arena-30 return
 // and no match-context test (glare_free is always called), no ring-node count word.
-// - arena kind (s16 0x8007CE82) 4: frees the 2 x 4 buffers at 0x8007CE60 (func_800009A0), then the six 936-byte
-//   objects at 0x8007B870 with their lists 0x8007B850[i] (func_8000FA6C, 4 parts each).
+// - arena kind (s16 0x8007CE82) 4: frees the 2 x 4 buffers at 0x8007CE60 (heap_free), then the six 936-byte
+//   objects at 0x8007B870 with their lists 0x8007B850[i] (scenery_object_free, 4 parts each).
 // - node_buffers_free on the 25 ring nodes 0x80075C90 (220 bytes) with their part records 0x80077210 (52 bytes).
 // - when 0x80047A5C[arena kind] is nonzero: frees the objects 0x80077798 (list 0x80077790, parts
 //   0x80047A7C[s16 0x8007CE84]) and 0x80077728 (list 0x80077724, parts 0x80047A48[s16 0x8007CE84]), clearing both lists.
 // - the object 0x80077EF8 (list 0x80077EF0, 5 parts) when loaded.
 // - the objects 0x80077B48 (list 0x80077B40, parts 0x80047AC4[arena kind]) and 0x80078000 / 0x800780A0 / 0x80078140 /
 //   0x800781E0 (lists at -4 of each, 3 parts), each list cleared.
-// - func_8001D1A0, then glare_free.
+// - backdrop_free, then glare_free.
 void ring_free() {
     if (mem_s16(0x8007CE82) == 4) {  // arena kind
         u32 list = 0x8007CE60;
         for (u32 j = 0; j < 2; j++) {
             u32 p = list;
             for (u32 i = 0; i < 4; i++) {
-                func_800009A0(mem_u32(p));  // free
+                heap_free(mem_u32(p));  // free
                 p += 4;
             }
             list += 16;
@@ -45,7 +45,7 @@ void ring_free() {
         u32 obj = 0x8007B870;
         u32 dl = 0x8007B850;
         for (u32 i = 0; i < 6; i++) {
-            func_8000FA6C(obj, mem_u32(dl), 4);
+            scenery_object_free(obj, mem_u32(dl), 4);
             dl += 4;
             obj += 936;
         }
@@ -60,32 +60,32 @@ void ring_free() {
         }
     }
     if (mem_u32(0x80047A5C + 4 * (u32)(s32)mem_s16(0x8007CE82)) != 0) {
-        func_8000FA6C(0x80077798, mem_u32(0x80077790), mem_s16(0x80047A7C + 2 * (u32)(s32)mem_s16(0x8007CE84)));
+        scenery_object_free(0x80077798, mem_u32(0x80077790), mem_s16(0x80047A7C + 2 * (u32)(s32)mem_s16(0x8007CE84)));
         const u32 dl2 = mem_u32(0x80077724);
         const s16 n2 = mem_s16(0x80047A48 + 2 * (u32)(s32)mem_s16(0x8007CE84));
         mem_w32(0x80077790, 0);
-        func_8000FA6C(0x80077728, dl2, n2);
+        scenery_object_free(0x80077728, dl2, n2);
         mem_w32(0x80077724, 0);
     }
     if (mem_u32(0x80077EF0) != 0) {
-        func_8000FA6C(0x80077EF8, mem_u32(0x80077EF0), 5);
+        scenery_object_free(0x80077EF8, mem_u32(0x80077EF0), 5);
         mem_w32(0x80077EF0, 0);
     }
-    func_8000FA6C(0x80077B48, mem_u32(0x80077B40), mem_s16(0x80047AC4 + 2 * (u32)(s32)mem_s16(0x8007CE82)));
+    scenery_object_free(0x80077B48, mem_u32(0x80077B40), mem_s16(0x80047AC4 + 2 * (u32)(s32)mem_s16(0x8007CE82)));
     u32 dl = mem_u32(0x80077FFC);
     mem_w32(0x80077B40, 0);
-    func_8000FA6C(0x80078000, dl, 3);
+    scenery_object_free(0x80078000, dl, 3);
     dl = mem_u32(0x8007809C);
     mem_w32(0x80077FFC, 0);
-    func_8000FA6C(0x800780A0, dl, 3);
+    scenery_object_free(0x800780A0, dl, 3);
     dl = mem_u32(0x8007813C);
     mem_w32(0x8007809C, 0);
-    func_8000FA6C(0x80078140, dl, 3);
+    scenery_object_free(0x80078140, dl, 3);
     dl = mem_u32(0x800781DC);
     mem_w32(0x8007813C, 0);
-    func_8000FA6C(0x800781E0, dl, 3);
+    scenery_object_free(0x800781E0, dl, 3);
     mem_w32(0x800781DC, 0);
-    func_8001D1A0();
+    backdrop_free();
     glare_free();
 }
 
@@ -108,8 +108,8 @@ void ring_free() {
 //   kind-0 node (0x80078140 on side 0, else 0x80078000) and a kind-5 node (0x800781E0 on side 0, else 0x800780A0)
 //   with the rotation copied in.
 // - A last kind-4 node for the cage object (shown when 0x80077EF0 is nonzero, else hidden and cut from the chain);
-//   0x8007CE80 = the node count; node_tree_update; clears 0x8007CE88 / 0x8007CE8C / 0x8007CE90; func_8001CB30,
-//   flare_sprites_build, and arena_prop_build for ring index 4.
+//   0x8007CE80 = the node count; node_tree_update; clears 0x8007CE88 / 0x8007CE8C / 0x8007CE90; backdrop_build,
+//   flare_sprites_build, and ring4_props_build for ring index 4.
 // No Mercy: ring_build (0x8001B548). Largely different: the argument is a ring index (mod 8), not an arena id; the
 // object tables, the cage object's display-list patch and vertex reshaping, the 2+20+1 node layout (no single
 // parts, ladder prize or cage-wall nodes), and the closing calls all differ.
@@ -266,7 +266,7 @@ void ring_build(s32 a0, s16 a1) {
             node_setup_part(nd, pt, 0, mem_s16(files), 0, 0, nodes + nx);
             const u16 t = mem_u16(texs + 2u * k);
             if (t != 0)
-                texture_load(pt, (s16)t, mem_s16(pals + 2u * k));
+                texture_load_bind(pt, (s16)t, mem_s16(pals + 2u * k));
             {
                 // mtx_mul_obj(rot, node +28, node +28): the node's matrix lives in RDRAM; through a host copy.
                 f32 m[16];
@@ -337,10 +337,10 @@ void ring_build(s32 a0, s16 a1) {
     mem_w32(0x8007CE88, 0);  // ring bounce words (No Mercy's A_BOUNCE_TARGET / _Y / _STEP by position)
     mem_w32(0x8007CE8C, 0);
     mem_w32(0x8007CE90, 0);
-    func_8001CB30();
+    backdrop_build();
     flare_sprites_build();
     if (mem_s16(0x8007CE82) == 4)
-        arena_prop_build();
+        ring4_props_build();
 }
 
 // N64 0x8001CB30: builds the arena's scenery models and their render nodes (0x800755B0, 220 bytes each, 8 nodes).
@@ -357,7 +357,7 @@ void ring_build(s32 a0, s16 a1) {
 // - Nodes 5-7: node_init(kind 5), bound to the 0x8007B6A8 model, added to the draw list, parent node 0, next node
 //   i+1 (node 7's cleared after), matrix a turn of 90 x (i & 3) + 180 degrees about y.
 // - node_tree_update(node 0).
-void func_8001CB30() {
+void backdrop_build() {
     const u32 nodes = 0x800755B0;  // s6: the scenery render nodes, 220 bytes
     u32 parts_a = 0x80078290;      // s1: set A part records, 1664 bytes per model
     u32 model_a = 0x80078280;      // s3: set A model words
@@ -463,10 +463,10 @@ void func_8001CB30() {
 // N64 0x8001CFA8: one frame of the arena scenery's display lists. In arena 4 (s16 0x8007CE82) four part records
 // (52 bytes, from 0x8007AB40 when 0x80047C14 is set, else 0x80079130) get 8 words copied into their buffer (+36)
 // from the pointers at 0x8007CE60 + 16 x (counter 0x80047C12 & 1), and node 0x80075E48 (the ring's node 2) gets the
-// display list 0x8007B850[0x80047BF8[counter % 9]] (func_8000C9E0). Then scenery nodes 1-4 (0x800755B0 + 220 i) get
+// display list 0x8007B850[0x80047BF8[counter % 9]] (node_buffer_set). Then scenery nodes 1-4 (0x800755B0 + 220 i) get
 // set A's or, when 0x80047C14 is set, set B's models (0x80078280 / 0x80079C90), and nodes 5-7 the model at
 // 0x8007B6A0 / 0x8007B778. Every 8th frame (counter & 7 == 0) 0x80047C14 flips; the counter counts up.
-void func_8001CFA8() {
+void backdrop_animate() {
     const u32 nodes = 0x800755B0;  // s3: the scenery render nodes
     if (mem_s16(0x8007CE82) == 4) {  // the arena
         u32 rec = 0x8007AB40;               // v1
@@ -487,7 +487,7 @@ void func_8001CFA8() {
         }
         const u32 idx = (u32)(counter % 9) & 0xFFFF;  // multu by 0x38E38E39
         const u32 pick = mem_u8(0x80047BF8 + idx);     // u8[9]: the frame's display-list index
-        func_8000C9E0(0x80075E48, mem_u32(0x8007B850 + 4u * pick));
+        node_buffer_set(0x80075E48, mem_u32(0x8007B850 + 4u * pick));
     }
 
     u32 last;
@@ -495,7 +495,7 @@ void func_8001CFA8() {
     if (mem_u16(0x80047C14) == 0) {
         u32 model = 0x80078280;  // set A
         for (u32 i = 1; i < 5; i++) {
-            func_8000C9E0(node, mem_u32(model));
+            node_buffer_set(node, mem_u32(model));
             model += 4;
             node += 220;
         }
@@ -503,7 +503,7 @@ void func_8001CFA8() {
     } else {
         u32 model = 0x80079C90;  // set B
         for (u32 i = 1; i < 5; i++) {
-            func_8000C9E0(node, mem_u32(model));
+            node_buffer_set(node, mem_u32(model));
             model += 4;
             node += 220;
         }
@@ -511,7 +511,7 @@ void func_8001CFA8() {
     }
     node = nodes + 1100;  // node 5
     for (u32 i = 5; i < 8; i++) {
-        func_8000C9E0(node, last);
+        node_buffer_set(node, last);
         node += 220;
     }
 
@@ -521,12 +521,12 @@ void func_8001CFA8() {
     mem_w16(0x80047C12, (u16)(counter + 1));
 }
 
-// N64 0x8001D1A0: frees the arena scenery models func_8001CB30 built, clearing each model word after it.
+// N64 0x8001D1A0: frees the arena scenery models backdrop_build built, clearing each model word after it.
 // - For i 0-3 (r = the arena, s16 0x8007CE82): i == 2 frees 0x80078F90 with model 0x80078288 and 0x8007A9A0 with
 //   0x80079C98, count s8 0x80047B54[r]; the others set A (parts 0x80078290 + 1664 i, model 0x80078280[i]) and set B
 //   (0x80079CA0 + 1664 i, 0x80079C90[i]) with count ((s8 *)0x80047AD4[r])[i].
 // - Then 0x8007B6A8 / 0x8007B6A0 and 0x8007B780 / 0x8007B778, count 3 (whatever the arena).
-void func_8001D1A0() {
+void backdrop_free() {
     u32 parts_a = 0x80078290;  // s3
     u32 model_a = 0x80078280;  // s1
     u32 parts_b = 0x80079CA0;  // s4
@@ -534,18 +534,18 @@ void func_8001D1A0() {
     for (u32 i = 0; i < 4; i++) {
         if (i == 2) {
             s32 r = mem_s16(0x8007CE82);
-            func_8000FA6C(0x80078F90, mem_u32(0x80078288), mem_s8(0x80047B54 + (u32)r));
+            scenery_object_free(0x80078F90, mem_u32(0x80078288), mem_s8(0x80047B54 + (u32)r));
             const u32 dl_b = mem_u32(0x80079C98);
             r = mem_s16(0x8007CE82);
             mem_w32(0x80078288, 0);
-            func_8000FA6C(0x8007A9A0, dl_b, mem_s8(0x80047B54 + (u32)r));
+            scenery_object_free(0x8007A9A0, dl_b, mem_s8(0x80047B54 + (u32)r));
             mem_w32(0x80079C98, 0);
         } else {
             s32 r = mem_s16(0x8007CE82);
-            func_8000FA6C(parts_a, mem_u32(model_a), mem_s8(mem_u32(0x80047AD4 + 4u * (u32)r) + i));
+            scenery_object_free(parts_a, mem_u32(model_a), mem_s8(mem_u32(0x80047AD4 + 4u * (u32)r) + i));
             r = mem_s16(0x8007CE82);
             mem_w32(model_a, 0);
-            func_8000FA6C(parts_b, mem_u32(model_b), mem_s8(mem_u32(0x80047AD4 + 4u * (u32)r) + i));
+            scenery_object_free(parts_b, mem_u32(model_b), mem_s8(mem_u32(0x80047AD4 + 4u * (u32)r) + i));
             mem_w32(model_b, 0);
         }
         model_b += 4;
@@ -553,10 +553,10 @@ void func_8001D1A0() {
         model_a += 4;
         parts_a += 1664;
     }
-    func_8000FA6C(0x8007B6A8, mem_u32(0x8007B6A0), 3);
+    scenery_object_free(0x8007B6A8, mem_u32(0x8007B6A0), 3);
     const u32 dl = mem_u32(0x8007B778);
     mem_w32(0x8007B6A0, 0);
-    func_8000FA6C(0x8007B780, dl, 3);
+    scenery_object_free(0x8007B780, dl, 3);
     mem_w32(0x8007B778, 0);
 }
 

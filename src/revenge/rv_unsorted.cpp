@@ -6,13 +6,13 @@ namespace revenge {
 
 // No N64 address of its own: the original inlines this twice (match_hud_init: the five-node loop at 0x80092368
 // and the single node 0x800E77C0). Sets up a HUD glyph node:
-// node_init (kind 5 at the origin), hud_image_build with no image at (0, 0), func_80001DC4 (No Mercy's
+// node_init (kind 5 at the origin), hud_image_build with no image at (0, 0), node_tree_update (No Mercy's
 // node_tree_update), then hides it (display record flag 0x80) at depth -3000 (0xC53B8000; the asm note's -2992 is
 // a misreading).
 static void hud_init_glyph_node(u32 node) {
     node_init(node, 5, 0.0f, 0.0f, 0.0f);
     hud_image_build(node, 0, 0.0f, 0.0f);
-    func_80001DC4(node);
+    node_tree_update(node);
     u32 rec = mem_u32(node + 20);
     mem_w32(rec, mem_u32(rec) | 0x80);
     mem_wf32(mem_u32(node + 20) + 36, -3000.0f);
@@ -452,7 +452,7 @@ void hud_count_message_tick() {
 // - A different slot: 0x800EB19C = -1 and the age (A_BANNER_AGE) 0; then
 //   - when a text is still made (0x800EB1A4) it is released and the slot word set to 4, so the name is made on a
 //     later call;
-//   - otherwise the slot is kept and the text made: text_create(attire_get(func_8000B3C4(slot), attire), 0x8008).
+//   - otherwise the slot is kept and the text made: text_create(attire_get(roster_name_id(slot), attire), 0x8008).
 void banner_text_set(s16 slot, s16 attire) {
     s16 shown = mem_s16(A_BANNER_NAME);  // the slot whose name is up
     if (shown == slot) {
@@ -465,11 +465,11 @@ void banner_text_set(s16 slot, s16 attire) {
     mem_w16(A_BANNER_AGE, 0);
     if (text != 0) {
         mem_w16(A_BANNER_NAME, banner_name::Released);
-        texture_release_shared(text);
+        text_release(text);
         mem_w32(A_BANNER_TEXT, 0);
     } else {
         mem_w16(A_BANNER_NAME, (u16)slot);
-        s16 roster = func_8000B3C4(slot);
+        s16 roster = roster_name_id(slot);
         u32 name = attire_get((s16)roster, attire);
         mem_w32(A_BANNER_TEXT, text_create(name, 0x8008));
     }
@@ -1245,7 +1245,7 @@ void ai_decide_in_ring() {
             Wrestler *opp = g_ai_opp;
             if (opp->flags_hi & flags_hi::Holding) {
                 if ((f64)g_ai_cur_block->dist < 90.0) {
-                    ai_set_mode(ai_mode::RunInAndCounter);
+                    ai_set_mode(ai_mode::StrikeThenReact);
                     return;
                 }
                 ai_set_mode(ai_mode::RunInDirection);
@@ -1612,7 +1612,7 @@ void ai_vs_dazed() {
                 return;
             }
             if (chance_check(500)) {
-                ai_set_mode(ai_mode::RunInAndCounter);  // run in and counter
+                ai_set_mode(ai_mode::StrikeThenReact);  // strike, then react
                 return;
             }
             ai_set_mode(ai_mode::EngageNearbyOpponent);  // engage
@@ -2640,7 +2640,7 @@ u8 floor_reach_into_ring(Wrestler *w, Wrestler *o, s32 angle) {
 }
 
 // N64 0x800D3CCC: how a and b face each other. The angle from a to b (from the xz offset of their
-// point_120, func_80003A3C scaled by 4096 / 2pi) against a's facing gives bit 1 (within 1024) or 2;
+// point_120, atan2f_n64 scaled by 4096 / 2pi) against a's facing gives bit 1 (within 1024) or 2;
 // the opposite angle against b's facing gives bit 4 (within 1024) or 8.
 // - The xz distance is computed (sqrtf) and stored in a stack record with dx, dz and the angle, but
 //   only the angle is read back.
@@ -2649,7 +2649,7 @@ u16 relative_position(Wrestler *a, Wrestler *b) {
     f32 dz = b->point_120.z - a->point_120.z;
     f32 dist = sqrtf_n64(dx * dx + dz * dz);  // stored at sp+36, never read
     (void)dist;
-    s32 angle = (s32)((f64)func_80003A3C(dx, dz) * 651.8986469044033);  // trunc.w.d
+    s32 angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);  // trunc.w.d
     u16 bits = 0;
     // a's facing against the angle to b, wrapped into -2048..2048
     s32 diff = a->facing - angle;

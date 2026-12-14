@@ -453,7 +453,7 @@ void state_02_apron_corner_walk(WrestlerCtx *ctx) {
 // - One at a time: the run-in word 0x80175848 takes the slot's bits (0x80153914 by slot), 0x200 from
 //   step 5 on; another's bits there stop it (clearing +0x64 bit 0x10).
 // - Steps 0-1: an optional 85-frame wait (+0x64 0x10).
-// - Step 2: the entrance sound / music (func_80016C88(slot + 32)).
+// - Step 2: the entrance sound / music (sfx_bank1_play(slot + 32)).
 // - Step 3: 45 frames.
 // - Step 4: the animation's end.
 // - Steps 5-9: the newcomer's data and model loaded (7 falls into 8 in the same frame).
@@ -495,7 +495,7 @@ void state_A7_run_in(WrestlerCtx *ctx) {
             break;
         return;
     case 2:
-        func_80016C88((s16)(ctx->slot + 32));  // ? the newcomer's entrance sound / music (main segment)
+        sfx_bank1_play((s16)(ctx->slot + 32));  // ? the newcomer's entrance sound / music (main segment)
         ctx->self->aux_timer = 0;
         break;
     case 3:
@@ -529,7 +529,7 @@ void state_A7_run_in(WrestlerCtx *ctx) {
         break;
     case 9:
         // No Mercy wrestler_model_set_costume; the costume byte comes from 0x800A3FA0 by team member
-        if ((s16)func_80015A78((s16)ctx->slot, w->ally_id, mem_u8(0x800A3FA0 + member)) == 0)
+        if ((s16)wrestler_model_set_costume((s16)ctx->slot, w->ally_id, mem_u8(0x800A3FA0 + member)) == 0)
             break;
         return;
     case 10: {

@@ -1733,7 +1733,7 @@ status = "likely"
 addr = 0x8015D960
 name = "A_MUSIC_SELECTED"
 type = "s16"
-desc = "The theme track music_select picked for a name id (func_80009F44 result + 19 when under 32), -1 for none; read back by music_selected for the match loop, set to -1 by match_setup. The id itself is the s16 after it (0x8015D962)."
+desc = "The theme track music_select picked for a name id (string_get_b result + 19 when under 32), -1 for none; read back by music_selected for the match loop, set to -1 by match_setup. The id itself is the s16 after it (0x8015D962)."
 status = "likely"
 
 [[data]]

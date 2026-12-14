@@ -49,6 +49,7 @@ import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "tools", "sym"))
+import pairs  # noqa: E402
 import symdb  # noqa: E402
 from games import title as game_title  # noqa: E402
 
@@ -284,7 +285,7 @@ def main():
                 old = {k: v for k, v in e.items() if k not in ("addr", "name")}
                 f.write('\n[[func]]\naddr = 0x%08X\nname = "%s"\n' % (d, n))
                 for k, v in old.items():
-                    f.write("%s = %s\n" % (k, q(v) if isinstance(v, str) else "[%s]" % ", ".join(q(x) for x in v)))
+                    f.write("%s = %s\n" % (k, pairs.toml_value(v)))  # `pair` holds tables
                 continue
             sa, sd, sp, _ = sdesc.get(n, (0, "", "", ""))
             desc = "As %s %s (0x%08X), matched by %s. %s: %s" % (title, n, sa, method(d, n, how), title, sd)
@@ -297,6 +298,7 @@ def main():
             if e:
                 f.write('was = %s\nwas_file = %s\nwas_status = %s\n' % (q(e["name"]), q(e["file"]), q(e.get("status", ""))))
     files.save()
+    pairs.update_files(a.dst)  # the structured `pair` field, from the descriptions just written
     print("written", len(out), "dropped (conflicts, already named, or address names)", dropped)
     if a.resolve:
         print("already named: same name %(agree)d, renamed to the %(src)s name %(renamed)d, name kept %(kept)d, "

@@ -12,7 +12,7 @@ namespace wt {
 
 void osCreateThread(u32 t, s32 id, u32 entry, u32 arg, u32 stack, s32 pri);      // 0x80011560 (No Mercy osCreateThread 0x80037520): sp = stack - 16
 void osStartThread(u32 t);                                                       // 0x800116B0 (No Mercy osStartThread 0x800376E0)
-u32 osDriveRomInit();                                                            // 0x80011990 (No Mercy osDriveRomInit 0x80026BE0): returns the cartridge OSPiHandle * (models_init stores it at 0x80047BD0)
+u32 osDriveRomInit();                                                            // 0x80011990 (No Mercy osDriveRomInit 0x80026BE0): returns the cartridge OSPiHandle * (wrestler_model_load stores it at 0x80047BD0)
 void osCreateMesgQueue(u32 mq, u32 msgs, s32 count);                             // 0x80011AE0 (No Mercy osCreateMesgQueue 0x80036B60)
 s32 osSendMesg(u32 mq, u32 msg, s32 flag);                                       // 0x80011C20 (No Mercy osSendMesg 0x80036E00)
 void func_80011D70(u32 addr, s32 len);                                           // 0x80011D70 (No Mercy func_80034310 0x80034310): identified by its callers and code; osInvalDCache by its code (cache ops 0x15 / 0x11 over the range, 8 KB). The host has no cache

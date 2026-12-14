@@ -5,14 +5,14 @@
 namespace wt {
 
 // N64 0x8009BA34: places a node on the floor; `place` is x, y, z, yaw (f32).
-// Revenge: camera_floor_snap (0x8009A69C). No difference found (the in-ring test is called vec_xz_near_zero here,
+// Revenge: camera_floor_snap (0x8009A69C). No difference found (the in-ring test is called point_in_ring_area here,
 // point_in_ring_area there; its result is tested as a full word, not s16).
-// - place[1] becomes 90 (the mat) when vec_xz_near_zero(place x, place z) (|x| < 280 and |z| < 280: over the
+// - place[1] becomes 90 (the mat) when point_in_ring_area(place x, place z) (|x| < 280 and |z| < 280: over the
 //   ring) is nonzero, else 0.
 // - Then the node's local matrix (node + 0x1C) becomes a turn of place[3] degrees about y, translated to
 //   place[0..2]. The matrix is in RDRAM, so it is copied out and back.
 void camera_floor_snap(u32 node, u32 place) {
-    if (vec_xz_near_zero(mem_f32(place), mem_f32(place + 8)) != 0)
+    if (point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
     else
         mem_wf32(place + 4, 0.0f);

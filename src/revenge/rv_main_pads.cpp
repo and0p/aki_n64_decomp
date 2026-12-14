@@ -181,7 +181,7 @@ void rumble_reset(s32 mode) {
 }
 
 // N64 0x80004240: sets the wanted pad mask (byte 0x800484F1) that the pad read copies to the Controller driver.
-void func_80004240(s32 value) {
+void pads_read_mask_set(s32 value) {
     mem_w8(0x800484F1, (u8)value);  // wanted pad mask (No Mercy PAD_MASK_REQ)
 }
 

@@ -8,6 +8,7 @@ name = "heap_alloc"
 proto = "u32 heap_alloc(u32 size)"
 desc = "Checked against No Mercy's code 2026-11-02: first-fit allocator over the 2,234,368-byte heap at 0x8016E000 (16-byte units, headers (next, units, 0, magic), the search starting from the last block 0x800435F0); counts 0x800A945C. As Revenge heap_alloc (0x80000854), matched by constants, through paired neighbours. Revenge: Matches World Tour heap_alloc (0x800007F4), call-graph score 1.42."
 status = "likely"
+pair = { game = "revenge", addr = 0x80000854, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_boot.cpp"
@@ -20,6 +21,7 @@ name = "heap_free"
 proto = "void heap_free(u32 p)"
 desc = "Checked against No Mercy's code 2026-11-02: returns a block to the free list (magic check, coalescing with both neighbours), counts 0x800A945C down. As Revenge heap_free (0x80000958), matched by constants, through paired neighbours. Revenge: Matches World Tour heap_free (0x800008FC), call-graph score 1.83."
 status = "likely"
+pair = { game = "revenge", addr = 0x80000958, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_boot.cpp"
@@ -32,6 +34,7 @@ name = "node_init"
 proto = "void node_init(u32 node, s32 kind, f32 x, f32 y, f32 z)"
 desc = "As Revenge node_init (0x800014D8), matched by constants (score 1.00). Revenge: Matches World Tour node_init (0x80001730), call-graph score 1.98."
 status = "likely"
+pair = { game = "revenge", addr = 0x800014D8, method = "constants (score 1.00)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_boot.cpp"
@@ -44,6 +47,7 @@ name = "draw_list_add_unique"
 proto = "void draw_list_add_unique(u32 node)"
 desc = "As Revenge draw_list_add_unique (0x80001544), matched by identical machine code. Revenge: Matches World Tour draw_list_add_unique (0x800017AC), call-graph score 2.08."
 status = "likely"
+pair = { game = "revenge", addr = 0x80001544, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_boot.cpp"
@@ -56,6 +60,7 @@ name = "node_attach_display"
 proto = "void node_attach_display(u32 node, s32 layer)"
 desc = "As Revenge node_attach_display (0x800015AC), matched by identical machine code. Revenge: Matches World Tour node_attach_display (0x80001808), call-graph score 2.07."
 status = "likely"
+pair = { game = "revenge", addr = 0x800015AC, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_boot.cpp"
@@ -68,6 +73,7 @@ name = "pads_read"
 proto = "void pads_read(s32 a0)"
 desc = "As Revenge pads_read (0x80003E78), matched by call graph (score 1.43). Revenge: Matches World Tour pads_read (0x8000544C), call-graph score 1.32."
 status = "likely"
+pair = { game = "revenge", addr = 0x80003E78, method = "call graph (score 1.43)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_pads.cpp"
@@ -80,6 +86,7 @@ name = "texts_init"
 proto = "void texts_init(s32 which)"
 desc = "Sets up text drawing: loads the glyph sets (files 18835, 17528, 17529, 17527) and allocates and clears the 128 text records (0x80091C84) and the 40-entry string pool (0x8009EDD8). which == 0 only reloads the big glyphs (17527). Counterpart of texts_free."
 status = "likely"
+pair = { game = "revenge", addr = 0x8002AA28, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from tex_pal_load (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_attires.cpp"
@@ -92,6 +99,7 @@ name = "file_load"
 proto = "u32 file_load(u16 id)"
 desc = "As Revenge file_load (0x80004580), matched by identical machine code. Revenge: Matches World Tour file_load (0x80004DDC), call-graph score 1.37."
 status = "likely"
+pair = { game = "revenge", addr = 0x80004580, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_textures.cpp"
@@ -104,6 +112,7 @@ name = "texture_load_bind"
 proto = "void texture_load_bind(u32 sprite, s16 a1, s16 a2)"
 desc = "As Revenge texture_load_bind (0x80004F80), matched by identical machine code. Revenge: Matches World Tour texture_load_bind (0x80006540), call-graph score 1.09."
 status = "likely"
+pair = { game = "revenge", addr = 0x80004F80, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_textures.cpp"
@@ -128,6 +137,7 @@ name = "camera_set_view"
 proto = "void camera_set_view(u32 cam, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz)"
 desc = "Sets a camera's view with no roll: 33-degree 4:3 perspective (near 16, far 8192) and look-at from eye to target with up (0,1,0), then the view-projection and perspNorm. Called by match_setup (both cameras) and ovla_07."
 status = "likely"
+pair = { game = "revenge", addr = 0x80005304, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_mesh_tex.cpp"
@@ -140,6 +150,7 @@ name = "hud_image_build"
 proto = "void hud_image_build(u32 node, u32 glyph, f32 x, f32 y)"
 desc = "Builds a HUD node's display list drawing a CI4 / CI8 texture-palette pair at screen (x, y) as textured rectangles; the first call allocates the list (2560 bytes, or x * 8 bytes when no image is given), attaches the node and adds it to the draw list. With no image the list is just G_ENDDL."
 status = "likely"
+pair = { game = "revenge", addr = 0x80006814, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from hud_box_build (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_texdl.cpp"
@@ -152,6 +163,7 @@ name = "fade_quad_build"
 proto = "void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha)"
 desc = "Checked against No Mercy's code 2026-11-02: builds the full-screen fade quad display list (768 bytes, 60 rows) with the colour a2-a4 / alpha, on a node at depth -60000. As Revenge fade_quad_build (0x80006B84), matched by constants (score 0.68). Revenge: Matches World Tour fade_quad_build (0x800080EC), call-graph score 2.10."
 status = "likely"
+pair = { game = "revenge", addr = 0x80006B84, method = "constants (score 0.68)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_texdl.cpp"
@@ -164,6 +176,7 @@ name = "node_free_buffers"
 proto = "void node_free_buffers(u32 node)"
 desc = "As Revenge node_free_buffers (0x80006D14), matched by identical machine code. Revenge: Matches World Tour node_free_buffers (0x800082D0), call-graph score 2.05."
 status = "likely"
+pair = { game = "revenge", addr = 0x80006D14, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_texdl.cpp"
@@ -176,6 +189,7 @@ name = "ptr_pair_free"
 proto = "void ptr_pair_free(u32 pair)"
 desc = "As Revenge ptr_pair_free (0x80006E2C), matched by identical machine code. Revenge: Matches World Tour ptr_pair_free (0x800083D0), call-graph score 1.40."
 status = "likely"
+pair = { game = "revenge", addr = 0x80006E2C, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_texdl.cpp"
@@ -188,6 +202,7 @@ name = "scenery_object"
 proto = "u32 scenery_object(u32 parts, u32 files, u32 palettes, s16 count)"
 desc = "Loads count mesh parts (mesh ids, palette p / texture p + 1) into 52-byte part records and returns one heap display list drawing the textured ones. Used for the ring, cage, prize and backstage scenery."
 status = "likely"
+pair = { game = "revenge", addr = 0x80007020, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_texdl.cpp"
@@ -200,6 +215,7 @@ name = "node_bind_model_ex"
 proto = "void node_bind_model_ex(u32 node, u32 table, u32 dl, s16 index)"
 desc = "As Revenge node_bind_model_ex (0x80007874), matched by call graph (score 2.59). Revenge: Matches World Tour node_bind_model_ex (0x80008A30), call-graph score 1.89."
 status = "likely"
+pair = { game = "revenge", addr = 0x80007874, method = "call graph (score 2.59)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_texdl.cpp"
@@ -224,6 +240,7 @@ name = "mtx_rotate_y"
 proto = "void mtx_rotate_y(f32 *m, f32 deg)"
 desc = "A rotation about y (m[0] = m[10] = cos, m[8] = sin, m[2] = -sin, row vectors; code 2026-11-02, decompiled in src/nomercy/nm_model.cpp)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x80007E14, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_model.cpp"
 ported = "full"
@@ -235,6 +252,7 @@ name = "anim_player_set"
 proto = "void anim_player_set(u8 *p, s16 anim)"
 desc = "Code 2026-11-02: copies animation id's 36-byte record from file 703 (0x8006A224, id - 11737) into the animation player (Wrestler +0x2E8): +0 turn, +4 frames, +6 end place, +7 end pose, +8 / +9 the active window, +0x15 the paired hold frame ... (map in animation_data.md). As Revenge anim_player_set (0x800086A4), matched by constants (score 0.72). Revenge: Matches World Tour anim_player_set (0x800097EC), call-graph score 1.14."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800086A4, method = "constants (score 0.72)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_anim.cpp"
 ported = "full"
@@ -246,6 +264,7 @@ name = "anim_system_free"
 proto = "void anim_system_free(void)"
 desc = "Tears down anim_system_init: per slot waits for a pending keyframe DMA and frees both keyframe buffers, then frees file 703's animation records and the morph buffers."
 status = "likely"
+pair = { game = "revenge", addr = 0x80008AF0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from hud_free_all (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_anim_setup.cpp"
@@ -258,6 +277,7 @@ name = "model_animate"
 proto = "void model_animate(s32 slot, s32 anim, s32 frame, struct Vec3 *pos, s32 facing, const struct Vec3 *lean, s8 mode, s32 tilt_a, s32 tilt_b)"
 desc = "Poses a wrestler's model for frame `frame` of animation `anim` (full read, code 2026-11-02, decompiled in src/nomercy/nm_model.cpp). `pos_facing` points at four words: the position (x, y, z as f32) and then the facing (s32, 1/4096 turns), read at +0x0C; model_pose_in_place passes a stack copy of the wrestler's pos and facing and stores the moved position back (eight arguments, not nine: code 2026-11-04). A change of animation (or a restart at frame 0) reopens the stream (anim_stream_open: keyframes DMA'd from the ROM 98 bytes at a time into two heap buffers), lets go of the ropes and clears the hand shape; then, when the frame is new, decodes it (model_decode_frame on even frames and the last; model_decode_frame_interp halfway to the next keyframe on odd ones; anim_stream_advance at frame count - 2), blends frames 0-4 of a new animation from the previous pose with mode bit 2 (model_blend_prev; not on a restart, nor the slot's first animation), writes the head-look lean into joint 5 (x + 180, y, z = 180), builds the skin matrices (model_build_skin). With mode bit 1 on a switch the body is moved so that joint 1's world point stays where the old animation left it (x and z; y too with bit 8): the root's place is recomputed under the old translation and the new pose through nodes 0 and 1. Then the model block's translation (-pos.x, pos.y + the carry offset 0x800A9352 for slot 0x8009FDE0 - 1, pos.z) and yaw (-(facing + 2048) * 360 / 4096 degrees), the body matrix (scale x (tilt(x, 0, z) x yaw) + translation) into render node 0's local matrix, node_tree_update over the tree, each joint's world points (pt_a / pt_b through the node's world matrix, x mirrored) and its yaw (rot.y + the body's), and the frame's events (anim_frame_events, frame + 1). The stream's `first` byte (anim_system_init) is cleared at the end. As Revenge model_animate (0x80008CE8), matched by call graph (score 1.44). Revenge: Matches World Tour model_animate (0x80009D00), call-graph score 1.15."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x80008CE8, method = "call graph (score 1.44)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_model.cpp"
 ported = "partial"
@@ -269,6 +289,7 @@ name = "model_build_skin"
 proto = "void model_build_skin(s32 slot)"
 desc = "Walks joints 1-19 in g_joint_order (0x80047EF8, parents first; code 2026-11-02, decompiled in src/nomercy/nm_model.cpp): a joint with a parent (0x80047F0C) gets its position from the parent's matrix at the bind-pose offset (0x80047ED0, s8 x / y pairs); its matrix is mtx_rotate_xyz(rot) with pos as translation; the render node's local matrix is the part's fit times that: a translation by -bind for joints with -1 in 0x80047F40, else the build's scale (0x80047F54 / 68 / 7C by 0x8006A268[slot]) and offsets (x from the row 0x80047FE0[fit] by build, y 0x80047FB8, z 0x80047FCC, minus the bind x / y). rot and pos are then kept as prev_rot / prev_pos for model_blend_prev. As Revenge model_build_skin (0x8000A020), matched by call graph."
 status = "confirmed"
+pair = [{ game = "revenge", addr = 0x8000A020, method = "call graph", status = "confirmed" }, { game = "revenge", addr = 0x80009B84, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }]
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_model.cpp"
 ported = "full"
@@ -280,6 +301,7 @@ name = "model_decode_frame"
 proto = "void model_decode_frame(s32 slot)"
 desc = "Decodes the current keyframe (stream buf[cur_buf]) into the rot / pos of joints 1-19 of the slot's model block (anim_decode_joint; code 2026-11-02, decompiled in src/nomercy/nm_model.cpp). As Revenge model_decode_frame (0x8000A310), matched by call graph (score 1.21)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x8000A310, method = "call graph (score 1.21)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_model.cpp"
 ported = "full"
@@ -291,6 +313,7 @@ name = "anim_decode_joint"
 proto = "const u8 *anim_decode_joint(const u8 *src, struct Vec3 *rot, struct Vec3 *pos)"
 desc = "Decodes one joint of a keyframe (code 2026-11-02, decompiled in src/nomercy/nm_model.cpp): a big-endian word with three 10-bit angles (bits 0-9 x, 10-19 y, 20-29 z, each x 0.3515625 degrees); bit 31 adds a position: bit 30 clear a word of sign-magnitude units (x bits 0-10, y 11-21, z 22-31) that also becomes the last absolute position (0x80069F10), bit 30 set three sign-magnitude bytes x 0.5 added to that last absolute position. Returns the next source byte. As Revenge anim_decode_joint (0x8000A6C0), matched by call graph."
 status = "confirmed"
+pair = [{ game = "revenge", addr = 0x8000A6C0, method = "call graph", status = "confirmed" }, { game = "revenge", addr = 0x8000AA70, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }]
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_model.cpp"
 ported = "full"
@@ -302,6 +325,7 @@ name = "anim_frame_events"
 proto = "void anim_frame_events(s32 slot, s32 frame)"
 desc = "Fires the animation's (frame, event) byte pairs (file 703 record bytes 20-35, eight pairs) whose frame equals `frame` (code 2026-11-02, decompiled in src/nomercy/nm_model.cpp): 1-169 sfx_play_slot(slot, 0x100 + code) when 0x8009EDD4 is set; 170-175 anim_event_special; 176-195 anim_hand_pose_set(code - 176); 200-219 a rope push: kind from 0x80047F20[code - 200] (6 is dropped when joint 1's world z >= 280, 10 when the drawn y is 0; 6 becomes 12 when z >= 230), the side from joint 1's world x / z by diagonal halves, corrected to the side the body faces (quarter turns from the block's yaw; kind 9 takes that quarter + 3), ring_rope_push(kind, side, the x or z along it); 220-243 the ropes: 220 / 230 release limbs 1-3 / 5-7, 240-243 release the limb in 0x80047F20[20 + k], 221-229 / 231-239 limb (k - 1) / 3 + 1 (hands) or (k - 11) / 3 + 5 (feet) takes rope 2 - (k - 1) % 3 on the side of its joint's world point (0x80047F38[limb]), recorded in 0x8006A228 (rope) and 0x8006A248 (side). As Revenge anim_frame_events (0x8000ACE4), matched by call graph."
 status = "confirmed"
+pair = [{ game = "revenge", addr = 0x8000ACE4, method = "call graph", status = "confirmed" }, { game = "revenge", addr = 0x8000AD00, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }]
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_model.cpp"
 ported = "full"
@@ -313,6 +337,7 @@ name = "rope_release"
 proto = "void rope_release(s32 slot, s32 limb)"
 desc = "Lets go of the rope limb 1-7 of the slot holds, if any (0x8006A228[slot][limb] >= 0): rope_attach(slot, 0, side, rope) clears the holder entry and the limb's byte becomes -1 (code 2026-11-02, decompiled in src/nomercy/nm_model.cpp)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x8000B248, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_model.cpp"
 ported = "full"
@@ -324,6 +349,7 @@ name = "wrestler_model_load"
 proto = "void wrestler_model_load(s32 slot, s32 name, s32 bank)"
 desc = "Sets up a wrestler slot's model for roster name / bank: records the name and costume, inits the 28 render nodes, allocates the pair buffers, builds the appearance (profile or fixed) and runs wrestler_model_build, loads the parts and inits the secondary nodes. The first call ever also resets all four slots."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000C91C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it. Renamed from models_init (2026-12-09): the old name did not match the code."
 port = "src/nomercy/nm_main_models.cpp"
@@ -360,6 +386,7 @@ name = "rope_shape"
 proto = "void rope_shape(u32 vtx, s32 side)"
 desc = "Checked against No Mercy's code 2026-11-02: lays out one rope side (7 posts x 3 ropes x 4 vertices from the sag table 0x80084414, the post / rope offsets at 0x800528E8 / 0x800528EC) and the rope node heights. As Revenge rope_shape (0x8000F710), matched by constants (score 0.67). Revenge: Matches World Tour rope_shape (0x8000F8A4), call-graph score 1.37."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000F710, method = "constants (score 0.67)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_ring.cpp"
@@ -372,6 +399,7 @@ name = "rope_attach"
 proto = "void rope_attach(s32 slot, s32 limb, s32 side, s32 rope)"
 desc = "Records who holds rope `rope` (0-2) on ring side `side` (0-3): the slot and its limb as two s16 at 0x800845F0 + 12 * side + 4 * rope; limb 0 = nobody (code 2026-11-02, decompiled in src/nomercy/nm_model.cpp). Rendering: the rope's shape follows the limb."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x80010060, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_model.cpp"
 ported = "full"
@@ -383,6 +411,7 @@ name = "ring_rope_push"
 proto = "void ring_rope_push(s16 kind, s16 side, f32 along)"
 desc = "Checked against No Mercy's code 2026-11-02: pushes a rope side (a1 1-3, the depth a3 clamped to +-180, mirrored for sides 0-1) through rope_anim_set. As Revenge ring_rope_push (0x80010200), matched by constants, through paired neighbours. Revenge: Matches World Tour ring_rope_push (0x800103B0), call-graph score 1.25."
 status = "likely"
+pair = { game = "revenge", addr = 0x80010200, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_ropes.cpp"
@@ -395,6 +424,7 @@ name = "ropes_build"
 proto = "void ropes_build(s16 arena)"
 desc = "As Revenge ropes_build (0x80010D2C), matched by constants (score 1.00). Revenge: Matches World Tour ropes_build (0x80010B18), call-graph score 1.98."
 status = "likely"
+pair = { game = "revenge", addr = 0x80010D2C, method = "constants (score 1.00)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_ropes.cpp"
@@ -407,6 +437,7 @@ name = "ropes_tick"
 proto = "void ropes_tick(void)"
 desc = "As Revenge ropes_tick (0x80010E6C), matched by call graph (score 1.36). Revenge: Matches World Tour ropes_tick (0x80010C6C), call-graph score 1.17."
 status = "likely"
+pair = { game = "revenge", addr = 0x80010E6C, method = "call graph (score 1.36)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."
 port = "src/nomercy/nm_main_ropes.cpp"
@@ -418,6 +449,7 @@ addr = 0x80034AE0
 name = "virt_to_phys"
 desc = "As Revenge virt_to_phys (0x8001CE80), matched by identical machine code. Revenge: Matches World Tour virt_to_phys (0x80013C00), call-graph score 1.04."
 status = "likely"
+pair = { game = "revenge", addr = 0x8001CE80, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 
 [[func]]
@@ -425,6 +457,7 @@ addr = 0x80034B40
 name = "sqrtf"
 desc = "As Revenge sqrtf (0x8001A480), matched by call graph (score 1.20). Revenge: Matches World Tour sqrtf (0x80013BF0), call-graph score 1.20."
 status = "likely"
+pair = { game = "revenge", addr = 0x8001A480, method = "call graph (score 1.20)", status = "likely" }
 name_basis = ["earlier_game"]
 
 [[func]]
@@ -433,6 +466,7 @@ name = "cosf"
 proto = "f32 cosf_n64(f32 x)"
 desc = "As Revenge cosf (0x8001A830), matched by identical machine code. Revenge: Matches World Tour cosf (0x8001CB30), call-graph score 2.09."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x8001A830, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -443,6 +477,7 @@ addr = 0x80035750
 name = "mtx_mul4"
 desc = "As Revenge mtx_mul4 (0x8001B550), matched by identical machine code. Revenge: Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40."
 status = "likely"
+pair = { game = "revenge", addr = 0x8001B550, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 
 [[func]]
@@ -450,6 +485,7 @@ addr = 0x800359D0
 name = "mtx_perspective"
 desc = "As Revenge mtx_perspective (0x8001B7D0), matched by identical machine code. Revenge: Matches World Tour mtx_perspective (0x8001BD90), call-graph score 1.62."
 status = "likely"
+pair = { game = "revenge", addr = 0x8001B7D0, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 
 [[func]]
@@ -458,6 +494,7 @@ name = "rng_main"
 proto = "u32 rng_main(void)"
 desc = "As Revenge rng_main (0x8001C580), matched by identical machine code. Revenge: Matches World Tour rng_main (0x80011BF0), call-graph score 1.20."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x8001C580, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_rng.cpp"
 ported = "full"
@@ -469,6 +506,7 @@ name = "sinf"
 proto = "f32 sinf_n64(f32 x)"
 desc = "As Revenge sinf (0x8001BF50), matched by identical machine code. Revenge: Matches World Tour sinf (0x8001C970), call-graph score 2.09."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x8001BF50, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -480,6 +518,7 @@ name = "match_main"
 proto = "void match_main(void)"
 desc = "As Revenge match_main (0x80090000), matched by identical machine code. Revenge: Loops match_run while 0x800F99B0 (restart flag) is set."
 status = "likely"
+pair = { game = "revenge", addr = 0x80090000, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_match.cpp"
 ported = "full"
@@ -492,6 +531,7 @@ notes = "Renamed from pause_menu (2026-12-09): the old name did not match the co
 proto = "void pause_menu_init(void)"
 desc = "Sets the pause menu up at match load: the ortho screen node 0x80151F00 (hidden), three 4096-byte display lists, archive files 1221-1261, and which rows are open by match type and arena."
 status = "likely"
+pair = { game = "revenge", addr = 0x80099628, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_pause.cpp"
 ported = "full"
@@ -503,6 +543,7 @@ name = "pause_menu_update"
 proto = "s16 pause_menu_update(s32 player)"
 desc = "Runs the pause menu for a frame (cursor, toggles, confirm box, slide, sounds, music hold) and returns the choice (0 shut, 1 shown, 2 resume, 3-5 exits)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80099968, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_pause.cpp"
 ported = "full"
@@ -514,6 +555,7 @@ name = "results_page_text"
 proto = "void results_page_text(u32 *dl)"
 desc = "Checked against No Mercy's code 2026-11-02: the end-of-match banner: slides the panel in 24 pixels a frame to 239 (sfx 137 when it lands), draws the quad and the banner text, then counts it out (0x801531A2). As Revenge results_page_text (0x80097BE0), matched by constants, through paired neighbours. Revenge: Matches World Tour results_page_text (0x800994C0), call-graph score 1.03."
 status = "likely"
+pair = { game = "revenge", addr = 0x80097BE0, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_results.cpp"
 ported = "full"
@@ -525,6 +567,7 @@ name = "match_tick_stub"
 proto = "void match_tick_stub(void)"
 desc = "Empty; match_tick calls it at phase timer 90 of the end."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BC7C8, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_match.cpp"
 ported = "full"
@@ -537,6 +580,7 @@ notes = "Renamed from results_screen_build (2026-12-09): the old name did not ma
 proto = "void text_layer_build(void)"
 desc = "At match start: builds the screen-space text layer (node 0x801520B0, 480x240 ortho, hidden, both display lists empty) and resets the banner and second text records."
 status = "likely"
+pair = { game = "revenge", addr = 0x800982AC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_results.cpp"
 ported = "full"
@@ -548,6 +592,7 @@ name = "results_page_draw"
 proto = "s32 results_page_draw(void)"
 desc = "Checked against No Mercy's code 2026-11-02: draws the results page from match_draw into the double-buffered list 0x80152190 (2 KB each) and hides it when the HUD is hidden. As Revenge results_page_draw (0x80098560), matched by constants (score 0.75). Revenge: Draws the end-of-match results page."
 status = "likely"
+pair = { game = "revenge", addr = 0x80098560, method = "constants (score 0.75)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_results.cpp"
 ported = "full"
@@ -559,6 +604,7 @@ name = "hud_text_dl"
 proto = "void hud_text_dl(u32 *dl, u32 item)"
 desc = "Writes a paletted text image item (palette index, alignment, x, y, image) into a display list as a point-filtered textured rectangle; nothing when item +0 is -1. Used by the results screen."
 status = "likely"
+pair = { game = "revenge", addr = 0x800986DC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_hud_draw.cpp"
 ported = "full"
@@ -570,6 +616,7 @@ name = "hud_node_build"
 proto = "void hud_node_build(u32 node)"
 desc = "As Revenge hud_node_build (0x800905A4), matched by identical machine code. Revenge: Matches World Tour hud_node_build (0x800927EC), call-graph score 1.76."
 status = "likely"
+pair = { game = "revenge", addr = 0x800905A4, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_hud_draw.cpp"
 ported = "full"
@@ -581,6 +628,7 @@ name = "node_set_xy"
 proto = "void node_set_xy(u32 node, u32 xy)"
 desc = "Sets a node's texture offset for one bind (texture_load_bind, main segment). Decompiled 2026-11-03 (src/nomercy/nm_hud.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009075C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_hud.cpp"
@@ -606,6 +654,7 @@ notes = "Renamed from hud_panel_3 (2026-12-09): the old name did not match the c
 proto = "s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count)"
 desc = "One frame of a count-out digit's pop-up (tens or ones): fades the digit in and its coloured shadow (teal / yellow / red as the count nears the limit) out over a hold that depends on the count; returns 1 when done or the digit is hidden."
 status = "likely"
+pair = { game = "revenge", addr = 0x80091108, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_hud_bars.cpp"
 ported = "full"
@@ -617,6 +666,7 @@ name = "hud_draw_all"
 proto = "void hud_draw_all(s32 skip)"
 desc = "As Revenge hud_draw_all (0x800942F0), matched by call graph (score 1.43). Revenge: Draws the match HUD (panels, bars) from match_draw; hides it while match_hud_hidden."
 status = "likely"
+pair = { game = "revenge", addr = 0x800942F0, method = "call graph (score 1.43)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_hud_panels.cpp"
 ported = "full"
@@ -628,6 +678,7 @@ name = "hud_free_nodes"
 proto = "void hud_free_nodes(void)"
 desc = "Checked against No Mercy's code 2026-11-02: frees the HUD nodes, sprites and pointer pairs (4 x 3 panels, 5 message nodes, 11 pairs, 3 + 3 and 2 x 10 sprites). As Revenge hud_free_nodes (0x80094424), matched by call graph (score 0.99). Revenge: Matches World Tour hud_free_nodes (0x80095B80), call-graph score 1.06."
 status = "likely"
+pair = { game = "revenge", addr = 0x80094424, method = "call graph (score 0.99)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_hud_panels.cpp"
 ported = "full"
@@ -639,6 +690,7 @@ name = "hud_count_hide"
 proto = "void hud_count_hide(void)"
 desc = "Hides the pin count, unless a count of 3 is up. Decompiled 2026-11-03 (src/nomercy/nm_hud.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096018, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_hud.cpp"
@@ -651,6 +703,7 @@ name = "hud_count_show"
 proto = "void hud_count_show(s32 count)"
 desc = "Shows pin count 1-3: its sound, the number and its shadow. Decompiled 2026-11-03 (src/nomercy/nm_hud.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009608C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_hud.cpp"
@@ -664,6 +717,7 @@ notes = "Renamed from hud_draw_panels (2026-12-09): the old name did not match t
 proto = "void hud_counts_tick(void)"
 desc = "Per-frame tick of the HUD counts: the pin count and count-out digits (shown and animated, or hidden with the HUD), the pending result message, and the falls per slot / side or wrestlers left into the panel counters (hud_panel_positions / hud_panel_update)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096210, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_hud_layout.cpp"
 ported = "full"
@@ -675,6 +729,7 @@ name = "hud_countout_show"
 proto = "void hud_countout_show(void)"
 desc = "Hides the count-out digits, unless the count has reached its end (10, or 20 with rule value 2). Decompiled 2026-11-03 (src/nomercy/nm_hud.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009678C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_hud.cpp"
@@ -687,6 +742,7 @@ name = "hud_countout_number"
 proto = "void hud_countout_number(s32 n)"
 desc = "Shows count-out 1-20: its sound, then one large digit under 10 or two. Decompiled 2026-11-03 (src/nomercy/nm_hud.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096854, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_hud.cpp"
@@ -699,6 +755,7 @@ name = "ref_count_reset"
 proto = "void ref_count_reset(s32 kind, s32 count)"
 desc = "Code 2026-11-03: a referee count display call that only acts for kind 9 (the shown count at 0x80154632 = a1; a count of 0 or less sets 0x80154634 = -1, else hud_message_refresh). state_49_held's call with kind 4 at the start of a submission is a no-op in No Mercy. Decompiled 2026-11-03 (src/nomercy/nm_hold.cpp). As Revenge ref_count_reset (0x800B8D04), matched by call graph (score 1.67). Revenge: Matches World Tour ref_count_reset (0x800B21D0), call-graph score 0.92."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B8D04, method = "call graph (score 1.67)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_hold.cpp"
 ported = "full"
@@ -710,6 +767,7 @@ name = "match_setup"
 proto = "void match_setup(s32 arena)"
 desc = "Sets up the match's scene for an arena: graphics thread, cameras, light, arena and props, the four wrestler models, the fade quad, voices, HUD, results screen and camera mode."
 status = "likely"
+pair = { game = "revenge", addr = 0x80099F70, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_match.cpp"
 ported = "full"
@@ -721,6 +779,7 @@ name = "match_draw"
 proto = "void match_draw(s32 paused)"
 desc = "Draws a match frame: camera, arena, wrestlers' shadows and models, objects, HUD, results page; flips the camera record and counts the frame."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A374, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_match.cpp"
 ported = "full"
@@ -732,6 +791,7 @@ name = "match_free"
 proto = "void match_free(void)"
 desc = "Frees the match's scene: wrestler models, props, weapon models, fade node, voices, arena, HUD and match texts."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A5F4, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_match.cpp"
 ported = "full"
@@ -743,6 +803,7 @@ name = "camera_floor_snap"
 proto = "void camera_floor_snap(u32 node, u32 place)"
 desc = "As Revenge camera_floor_snap (0x8009A69C), matched by identical machine code. Revenge: Matches World Tour camera_floor_snap (0x8009BA34), call-graph score 1.73."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009A69C, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_camera.cpp"
 ported = "full"
@@ -755,6 +816,7 @@ notes = "Renamed from camera_frame_all (2026-12-09): the old name did not match 
 proto = "void camera_frame_pair(s16 word, u16 *slots)"
 desc = "Close framing camera when few wrestlers are in play (camera_update: under 3 listed, a cage, or a request preset >= 32, no guest referee, and no close-up preset): frames the first two listed slots by their spread and centre, running scripted shots 1-19 chosen from the request word or those two wrestlers' animation events, then smooths and sets the camera."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009B2EC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_camera_frame.cpp"
 ported = "full"
@@ -766,6 +828,7 @@ name = "fade_in_step"
 proto = "s32 fade_in_step(s32 r, s32 g, s32 b, s32 step)"
 desc = "One step of the full-screen fade quad fading in to colour (r, g, b): raises its alpha (0x80158F12) by step up to 255, rebuilds and shows the quad; returns 1 while rising, 0 once opaque. Used for the end-of-match white / black fades in match_tick."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009D7A0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_camera.cpp"
 ported = "full"
@@ -777,6 +840,7 @@ name = "fade_out_step"
 proto = "s32 fade_out_step(s32 r, s32 g, s32 b, s32 step)"
 desc = "One step of the full-screen fade quad fading away: lowers its alpha by step and rebuilds it, returning 1; once step reaches the alpha, the alpha is zeroed, the quad hidden (bit 0x80) and 0 returned."
 status = "likely"
+pair = { game = "revenge", addr = 0x8009D844, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_camera.cpp"
 ported = "full"
@@ -788,6 +852,7 @@ name = "wrestler_turn_toward"
 proto = "s32 wrestler_turn_toward(struct Wrestler *w, s32 angle, s32 step, u16 flag)"
 desc = "As Revenge wrestler_turn_toward (0x800A7240), matched by call graph (score 1.51). Revenge: Matches World Tour wrestler_turn_toward (0x800A56E0), call-graph score 1.19."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800A7240, method = "call graph (score 1.51)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_wrestler.cpp"
 ported = "full"
@@ -799,6 +864,7 @@ name = "apron_line_pos"
 proto = "void apron_line_pos(const struct Wrestler *w, struct Vec3 *out)"
 desc = "Writes the point on the apron line (x or z = +-265) of the wrestler's ring_zone side nearest its point_120; used to place wrestlers on the apron."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800A7364, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_strike.cpp"
 ported = "full"
@@ -810,6 +876,7 @@ name = "cover_side_pick"
 proto = "s32 cover_side_pick(const struct Wrestler *rec, s32 angle)"
 desc = "Read for the decompilation 2026-11-02 (src/nomercy/nm_down.cpp): which side of a lying wrestler the second argument (the approacher's facing to it) comes from: 0 head-on (within 512 of its facing), 2 from behind (1537 or more off), else 3 / 1 by the sign of the difference; the sides swap by two for a wrestler lying face up (flags8a 0x01). Indexes the cover tables (0x80146330 offsets, 0x8014D1D8 facings) and the cover animations (12358 + 2 * side, 12256 + 10 * side). As Revenge cover_side_pick (0x800C9AC0), matched by call graph (score 1.34). Revenge: Matches World Tour cover_side_pick (0x800CEDD0), call-graph score 1.24."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800C9AC0, method = "call graph (score 1.34)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_down.cpp"
 ported = "full"
@@ -821,6 +888,7 @@ name = "rope_rebound_slide"
 proto = "void rope_rebound_slide(struct Wrestler *w)"
 desc = "Per frame of the rope-rebound animations 11953-11956, moves the wrestler along w->dir by the per-frame slide table (0x80145060 for 11953/11955, 0x80145078 for 11954/11956)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7968, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "partial"
@@ -832,6 +900,7 @@ name = "camera_state_class"
 proto = "s32 camera_state_class(s32 slot)"
 desc = "Framing class of a slot from its state for camera_frame: 2 in a pin from a move (0x4A), 16 in a running shoulder block (0x07) with flags8c 0x10, 1 in a grapple move (0x55) with flags78 Strong (0x04), 4 countering a strike (0x64), else 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A9028, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_camera.cpp"
 ported = "full"
@@ -844,6 +913,7 @@ notes = "Renamed from wrestler_byte_363 (2026-12-09): the old name did not match
 proto = "s32 wrestler_opponent_slot(s32 slot)"
 desc = "The opponent slot (Wrestler +0x08) of wrestler slot; for camera_update and camera_frame_pair."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A90FC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_hud.cpp"
 ported = "full"
@@ -855,6 +925,7 @@ name = "down_count_allowed"
 proto = "s32 down_count_allowed(const struct Wrestler *w)"
 desc = "Whether a downed wrestler may roll to stay down: 0 for a legal wrestler on the floor in an over-the-top elimination match; with end_flags Out / Tko only once OutSettled (0x02) is set; else 1. Used by state_31_down and the low-health stay-down check."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800A9348, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_down.cpp"
 ported = "full"
@@ -866,6 +937,7 @@ name = "ai_state_init"
 proto = "void ai_state_init(s32 slot)"
 desc = "A slot's AI block: level from 0x8009ED10 (5 -> 3, 6 up -> 4), skill by level (0x80145284) +- 20, a random focus count, its lists and finisher. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A97A0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_ai.cpp"
@@ -878,6 +950,7 @@ name = "ai_wants_tag_out"
 proto = "s32 ai_wants_tag_out(const struct Wrestler *w)"
 desc = "As Revenge ai_wants_tag_out (0x800D9270), matched by call graph (score 1.06). Revenge: Matches World Tour ai_wants_tag_out (0x800DD7B8), call-graph score 1.24. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D9270, method = "call graph (score 1.06)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
@@ -901,6 +974,7 @@ name = "ai_update_perception"
 proto = "void ai_update_perception(void)"
 desc = "As Revenge ai_update_perception (0x800ADB44), matched by call graph (score 1.13). Revenge: Noisy perceived values into the AI block, as World Tour's 0x800DF548. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm). Caps (ai_perceive's second argument): own health 0.1, opponent's health 0.3, own spirit 0.1, opponent's spirit 0.2, distance 0.2, height difference 0.1, own five regions 0.1, the opponent's time down 0.3. The where-class (+0x82, bits 0x1E00 kept): self in the ring 0x01 / 0x2000 / 0x02 / 0x04 (opponent in the ring / on the cage wall / on the apron / else), self on the apron 0x08 / 0x10 / 0x20, self on the floor 0x40 / 0x80 (ring / apron), self on the cage wall 0x4000 / 0x8000 (ring / wall), anything else 0x100. Mode flags: 0x10 both have attrs +0x34 0x2000 (or only self, in finisher mode), 0x20 an illegal man in tag, 0x40 over-the-top elimination."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800ADB44, method = "call graph (score 1.13)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
@@ -912,6 +986,7 @@ name = "ai_stick_taunt"
 proto = "void ai_stick_taunt(void)"
 desc = "As Revenge ai_stick_taunt (0x800AF23C), matched by call graph (score 1.05). Revenge: AI mode 11; same mode as World Tour mode 11 (ai.md). Renamed 2026-11-03 from ai_mode_11_evade: it is not a mode in No Mercy but mode 49's taunt: 40% the first favourite (record flag 0x8000) of the taunts 227 / 231 / 229 / 228 (0x80145F18), else a random one, as the stick up / down / right / left (+0x12 / +0x13 = 0 / 80). Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800AF23C, method = "call graph (score 1.05)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
@@ -923,6 +998,7 @@ name = "run_start"
 proto = "s32 run_start(struct WrestlerCtx *ctx, s32 *dir)"
 desc = "Sets the run's direction from the d-pad (a side, a corner, along the apron, or with no d-pad toward the opponent, facing_to_opponent) and its step at walk_speed(8). 0 when the run cannot start. Decompiled 2026-11-03 (src/nomercy/nm_run.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B4690, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -934,6 +1010,7 @@ name = "run_inputs"
 proto = "s32 run_inputs(struct WrestlerCtx *ctx)"
 desc = "The buttons while running. Decompiled 2026-11-03 (src/nomercy/nm_run.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B5730, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -946,6 +1023,7 @@ name = "run_step"
 proto = "s32 run_step(struct WrestlerCtx *ctx, s32 mode)"
 desc = "One frame of the run: the step, what it meets, the ropes (rebound 0x04), the corners and walls. 1 when the state changed. Decompiled 2026-11-03 (src/nomercy/nm_run.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B4C60, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -958,6 +1036,7 @@ name = "corner_run_step"
 proto = "s32 corner_run_step(struct WrestlerCtx *ctx)"
 desc = "Run_step, and when it ends run_corner_stop (state 0x78). Decompiled 2026-11-03 (src/nomercy/nm_run.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: run_step(ctx, 1) and, when it ends, run_corner_stop (state 0x78). As Revenge corner_run_step (0x800B60C8), matched by call graph (score 0.98). Revenge: Matches World Tour corner_run_step (0x800B926C), call-graph score 0.93."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B60C8, method = "call graph (score 0.98)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_run.cpp"
@@ -970,6 +1049,7 @@ name = "match_init_wrestlers"
 proto = "void match_init_wrestlers(void)"
 desc = "Places the wrestlers when a match or area starts. Moving between areas (match flag 0x02): each at the new area's door by the order 0x80159608 (0x100 running in, 0x200 / 0x400 the pair walking in), a run-in going on. A new match: each reset and measured, its role from the match type (referee, manager, run-in, team), start spot, then the run-ins held back, tag / royal rumble set-up. Decompiled 2026-11-03 (src/nomercy/nm_frame.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BAC30, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_frame.cpp"
@@ -984,6 +1064,7 @@ notes = "Renamed from hud_health_value (2026-12-09): the old name did not match 
 proto = "s32 wrestler_health_low(s32 slot)"
 desc = "1 when wrestler slot reads low on health, for camera_update: in a ground hold (state 0x49) the region the opponent's move works on below 10.0, otherwise wrestler_health_eff below 25."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B83CC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_hud.cpp"
 ported = "partial"
@@ -995,6 +1076,7 @@ name = "match_abort_draw"
 proto = "void match_abort_draw(void)"
 desc = "Records a match abandoned from the pause menu (restart / quit) as a draw: a fall with no winners or losers, cause Draw | MatchOver, and no results copy (0x8015920C = 1)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B8C94, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_match.cpp"
 ported = "full"
@@ -1006,6 +1088,7 @@ name = "referee_count_tick"
 proto = "void referee_count_tick(void)"
 desc = "The referee's pin count each frame: while the counted wrestler has flags8a PinCount, ticks its pin clock (30 frames a count), shows each count on the HUD and on 3 sets end_flags Pinned; when the cover breaks, a near-fall message at 2 and reset; with no counted slot, picks the first wrestler with PinCount (not during a count-out, except under a guest referee)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B8D8C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_frame.cpp"
 ported = "full"
@@ -1017,6 +1100,7 @@ name = "wrestler_tick"
 proto = "void wrestler_tick(s32 slot)"
 desc = "Checked against No Mercy's code 2026-11-02: per slot from wrestlers_update_all: copies the pad (0x8009EDA4 + 12 x pad) into the input entry (0x80159540 + 56 x slot) through input_remap; Z with a C button toggles CPU control (flags_e9 0x08, AI block cleared) when the match type allows (not for a legal man under 0x1000 unless 0x400000, not in elimination / ladder matches); then the per-slot update. As Revenge wrestler_tick (0x800BBFD8), matched by call graph (score 0.91). Revenge: Matches World Tour wrestler_tick (0x800B47D4), call-graph score 1.39."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800BBFD8, method = "call graph (score 0.91)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_wrestler.cpp"
 ported = "full"
@@ -1028,6 +1112,7 @@ name = "match_record_fall"
 proto = "void match_record_fall(const s32 *winners, const s32 *losers, u32 code, s32 record_stats)"
 desc = "Decompiled 2026-11-02 (src/nomercy/nm_frame.cpp) and trace-checked through a singles pin (nm_count3.json); the tag / elimination / multi-fall branches stop a replay at NM_UNPORTED. Checked against No Mercy's code 2026-11-02: records a fall (match_end, match_result, match_abort_draw): result_stats_record, the fall time per slot (0x8009FE58), the move that ended it (0x800A84C4), the cause word 0x800A10EC (plus 0x100 / 0x200 by the winner's team flags_e9 0x20 in tag / handicap), end_flags 0x04 on the winners' bits from 0x8014637C, then the elimination / entrant bookkeeping. As Revenge match_record_fall (0x800B9730), matched by call graph (score 0.94). Revenge: Records a fall (World Tour match_record_result): result word 0x8007E848, winners lo 0x4000, losers lo 0x8000; each loser gets the next battle-royal entrant (br_next_entrant, then lo 0x10) or, with none left, loses LEGAL (lo 0x200)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B9730, method = "call graph (score 0.94)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_frame.cpp"
 ported = "full"
@@ -1039,6 +1124,7 @@ name = "result_stats_record"
 proto = "s32 result_stats_record(const s32 *winners, const s32 *losers, u32 code)"
 desc = "Decompiled 2026-11-02 (src/nomercy/nm_frame.cpp) and trace-checked through a singles pin (nm_count3.json); the tag / elimination / multi-fall branches stop a replay at NM_UNPORTED. As Revenge result_stats_record (0x800B9D60), matched by call graph (score 1.27). Revenge: Adds a fall to the per-wrestler win/loss tallies at 0x8007E850 (24 bytes each) by result kind (pin 0x2000, submission 0x1000, TKO 0x8000, count-out 0x10000). 2026-11-03: the elimination tallies are decompiled (code; not trace-checked): two columns by flags_e9 0x08, wins +0x02 / +0x16, pins +0x10 / +0x0C, submissions +0x11 / +0x0D, count-outs +0x12 / +0x0E, over the top +0x13 / +0x0F (+0x15 / +0x14 when the winner is out too), the beaten slots +0x08 / +0x04 + slot, losses +0x03 / +0x17, all bytes of the 28-byte slot record at 0x800A3DC0."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B9D60, method = "call graph (score 1.27)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_frame.cpp"
 ported = "full"
@@ -1050,6 +1136,7 @@ name = "nullsub_5"
 proto = "void nullsub_5_0(void)"
 desc = "As Revenge nullsub_5 (0x00000000), matched by call graph (score 1.20). Revenge: "
 status = "likely"
+pair = { game = "revenge", addr = 0x800BC7D0, method = "call graph (score 1.20)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_uncategorized.cpp"
 ported = "full"
@@ -1061,6 +1148,7 @@ name = "hold_for_partner_walk"
 proto = "void hold_for_partner_walk(struct Wrestler *w, struct Wrestler *held, u16 buttons, f32 dist)"
 desc = "One frame of walking while holding the opponent (`held`, kept `dist` in front): the d-pad moves the holder at walk speed (class 0x20): on the apron (flags78 0x20) only along its side (0x80146590 by ring_zone & 1: x for even sides, z for odd), else in the eight directions (diagonals x 0.707). The 4.0 slide ignoring the held one, which follows by the same x / z, the pair kept in bounds; off the apron A / B turn the pair by +-34 and the holder is put back `dist` in front of the held one. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800C8D84, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1072,6 +1160,7 @@ name = "whip_place_runner"
 proto = "void whip_place_runner(struct WrestlerCtx *ctx)"
 desc = "Puts the runner at its point_120 moved (1.43, 0, 27.77) along its facing, and the whipper 73.5 in front of it. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800BE450, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1083,6 +1172,7 @@ name = "whip_ctx_steer"
 proto = "s32 whip_ctx_steer(const struct Wrestler *w, const struct Wrestler *o, u32 at)"
 desc = "The d-pad word at `at` limited to the side's two ways; none held: away from anyone there, else toward the middle. It ends as the side's way for the state: 1 when that is the second way. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BEB14, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_grapple.cpp"
@@ -1095,6 +1185,7 @@ name = "whip_ctx_targets"
 proto = "u16 whip_ctx_targets(const struct Wrestler *w, const struct Wrestler *o)"
 desc = "The d-pad bits along the ropes of side w->dir toward any other wrestler past 190 on that side. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BED3C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_grapple.cpp"
@@ -1107,6 +1198,7 @@ name = "whip_ctx_dpad"
 proto = "s32 whip_ctx_dpad(const struct Wrestler *w, const struct Wrestler *o, u16 dpad)"
 desc = "Pushing along the ropes (past 125 from the middle): 0 not pushing out, 1 past the end, 2 with someone there. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BF018, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_grapple.cpp"
@@ -1119,6 +1211,7 @@ name = "whip_push_check"
 proto = "s32 whip_push_check(struct Wrestler *w, struct Wrestler *o)"
 desc = "1 when w, pushed, runs into a wrestler other than `o` within 1024 of straight ahead. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BF150, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_grapple.cpp"
@@ -1132,6 +1225,7 @@ notes = "Renamed from run_collide_check (2026-12-09): the old name did not match
 proto = "void wrestlers_knock_off_apron(struct Wrestler *w, u32 bits)"
 desc = "Knocks every other present wrestler standing on the apron (not in the ring, not busy, not at a corner post) within 66 of w off it: state 0x70 KnockedOverTopRope, hit_flags = bits | NoDamage, pair_other = w's slot. Used by the rope rebound and aerial moves."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800C38FC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -1144,6 +1238,7 @@ name = "relative_facing"
 proto = "void relative_facing(const struct Wrestler *w, struct Wrestler *d, s32 from_behind)"
 desc = "Decides whether a strike hits the defender from behind: the attacker's facing (reversed for back-facing moves 219, 61, 269-271, 278, 207 with record flag 0x100000, or on the cage wall) halfway toward the direction to the defender; when the defender faces within a quarter turn of that, sets flags8a 0x02, strike_flags 0x10000 and hit_flags 0x2000000."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800C4610, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_strike.cpp"
 ported = "full"
@@ -1155,6 +1250,7 @@ name = "hits_taken_decay"
 proto = "void hits_taken_decay(struct Wrestler *w, s32 op)"
 desc = "Per-slot timer for the hits_taken count: op 0 (a strike lands on w) sets the timer (0x80159270 + 4*slot) to 60; op 1 (every frame, wrestler_update) counts it down and when it has run out clears hits_taken."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800C49B4, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_wrestler.cpp"
 ported = "full"
@@ -1166,6 +1262,7 @@ name = "strike_reaction_anim"
 proto = "s32 strike_reaction_anim(const struct Wrestler *w, s32 fallback)"
 desc = "The knockdown fall animation from the hit's reaction bits in hit_flags (12565-12573 odd, or 12566-12574 even when hit from behind; highest bit wins; fallback when none), + 14 when health is below 100 (the slouched sitting fall)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800C778C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_strike.cpp"
 ported = "full"
@@ -1177,6 +1274,7 @@ name = "carry_walk"
 proto = "void carry_walk(struct Wrestler *w, struct Wrestler *c, u16 b)"
 desc = "Carrying: w walks by the d-pad (diagonals x 0.707), the carried keep with it, B / A turn them. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D6E78, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_grapple.cpp"
@@ -1189,6 +1287,7 @@ name = "grapple_double_team_check"
 proto = "s32 grapple_double_team_check(struct Wrestler *att, struct Wrestler *def)"
 desc = "A double-team grapple: when the defender is locked up (state 82, its attacker's flags78 0x800, within 11 frames) in the same place as both, its opponent starts it: the kind by which of the two hold with flags78 0x80 (0x1000 neither, 0x4000 one, 0x2000 both). 1 when started. Decompiled 2026-11-03 (src/nomercy/src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800CD6C4, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1200,6 +1299,7 @@ name = "double_team_grapple_start"
 proto = "void double_team_grapple_start(struct Wrestler *a, struct Wrestler *b, struct Wrestler *c, u16 kind)"
 desc = "Sets three wrestlers on a double-team: a leads (0x83), b joins (0x84), c takes it (0x85). Each attacker's side (flags78 0x8000 / 0x10000) by which way it faces of the other; `kind` the move's flags78 bit. Decompiled 2026-11-03 (src/nomercy/src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800CD80C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1212,6 +1312,7 @@ name = "move_walk_target"
 proto = "s32 move_walk_target(struct Wrestler *a, struct Wrestler *b)"
 desc = "Where a carrying walk heads, and its angle. Moves with 0x1000 walk to a corner: the one ahead, turned by 0x20000, past corners another wrestler blocks (slumped there, whipped, or running with flags86 0x08). Others to the side ahead. Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D1B5C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_grapple.cpp"
@@ -1224,6 +1325,7 @@ name = "move_walk_step"
 proto = "void move_walk_step(struct Wrestler *a, struct Wrestler *b)"
 desc = "One step of the carrying walk, both moved: at the corner or along the side (speed class 8 with 0x10000). Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D1EA8, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_grapple.cpp"
@@ -1236,6 +1338,7 @@ name = "double_team_place"
 proto = "void double_team_place(struct WrestlerCtx *ctx)"
 desc = "A double-team attacker's place beside the victim (dive_target, around its point_120 along its facing) by the move's kind and side, and the 10-frame slide and turn there. Decompiled 2026-11-03 (src/nomercy/src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800CE124, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1247,6 +1350,7 @@ name = "double_team_slide"
 proto = "s32 double_team_slide(struct WrestlerCtx *ctx)"
 desc = "One frame of that slide, kept in bounds; after 10 frames placed exactly on the victim's start. 1 then. Decompiled 2026-11-03 (src/nomercy/src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800CE2C8, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1259,6 +1363,7 @@ notes = "Renamed from wrestler_translate_pushed (2026-12-09): the old name did n
 proto = "s32 wrestler_probe_contact(struct Wrestler *w, const struct Vec3 *d, s32 exclude)"
 desc = "Probe: moves the wrestler by d (or not at all), returns what wrestler_push_apart reports it overlaps (a slot, 100+ an object, -1 none, skipping `exclude`), then moves it back."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D26A0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -1270,6 +1375,7 @@ name = "wrestler_slide"
 proto = "s32 wrestler_slide(struct Wrestler *w, f32 scale)"
 desc = "wrestler_push_apart(w, null, scale, all directions, no exclusion, mode 1): pushes w out of anyone it overlaps, the push divided by scale; called by most states after moving."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D25D0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_bounds.cpp"
 ported = "full"
@@ -1281,6 +1387,7 @@ name = "wrestler_slide_with"
 proto = "s32 wrestler_slide_with(struct Wrestler *w, s32 slot, f32 scale)"
 desc = "Wrestler_move_step(w, none, scale, 0, slot, 1): a slide that ignores the wrestler in `slot` (the one being carried or held). Decompiled 2026-11-03 (src/nomercy/nm_grapple.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2600, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1292,6 +1399,7 @@ name = "wrestler_slide_b"
 proto = "s32 wrestler_slide_b(struct Wrestler *w, f32 scale)"
 desc = "As Revenge wrestler_slide_b (0x800D2670), matched by call graph (score 1.61). Revenge: wrestler_push_apart(w, a2, 0, -1), used by state 0x70. Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp; code, not trace-checked). wrestler_push_apart(w, none, scale, 0, -1, 2)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2670, method = "call graph (score 1.61)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1304,6 +1412,7 @@ notes = "Renamed from wrestler_move_step (2026-12-09): the old name did not matc
 proto = "s32 wrestler_push_apart(struct Wrestler *w, struct Wrestler *other, f32 scale, u32 mask, s32 exclude, s32 mode)"
 desc = "Pushes w (and other) out of every wrestler or body it overlaps, limited to the mask's directions and divided by scale (on the cage wall along the wall); returns the nearest overlapped slot or -1. Mode 0 only measures, mode 2 is the walk's rule."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2758, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_bounds.cpp"
 ported = "full"
@@ -1316,6 +1425,7 @@ notes = "Renamed from wrestler_translate_bounded (2026-12-09): the old name did 
 proto = "u16 wrestler_probe_walls(struct Wrestler *w, u32 joints, const struct Vec3 *d)"
 desc = "Probe: moves the wrestler by d, returns keep_in_bounds' wall-direction bits for the given joints, then moves it back."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2ACC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -1327,6 +1437,7 @@ name = "keep_in_bounds_self"
 proto = "u16 keep_in_bounds_self(struct Wrestler *w, f32 scale, u16 mask, u32 joints)"
 desc = "keep_in_bounds for w alone (no partners or extra points), applying the push."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2B64, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_bounds.cpp"
 ported = "full"
@@ -1338,6 +1449,7 @@ name = "keep_in_bounds_pair"
 proto = "u16 keep_in_bounds_pair(struct Wrestler *w, struct Wrestler *other, struct Wrestler *other2, f32 scale, u32 joints)"
 desc = "As Revenge keep_in_bounds_pair (0x800D2BAC), matched by call graph (score 1.12). Revenge: keep_in_bounds(w, opp, 0, factor)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2BAC, method = "call graph (score 1.12)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1349,6 +1461,7 @@ name = "pair_follow"
 proto = "u16 pair_follow(struct Wrestler *w, struct Wrestler *other, struct Wrestler *other2, f32 scale, u16 mask, u32 joints)"
 desc = "As Revenge pair_follow (0x800D2BEC), matched by call graph (score 1.25). Revenge: keep_in_bounds with all arguments passed through."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2BEC, method = "call graph (score 1.25)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1361,6 +1474,7 @@ notes = "Renamed from keep_in_bounds_masked (2026-12-09): the old name did not m
 proto = "u16 keep_in_bounds_with_point(struct Wrestler *w, struct Wrestler *other, struct Wrestler *other2, f32 scale, struct Vec3 *pt, u32 joints)"
 desc = "keep_in_bounds(w, other, other2, scale, no until, no pts3, pt, mask 0, joints, apply 1): the push also moves the point `pt`. One caller, double_team_slide (0x8012A374), which drags the victim's dive_target along."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D2C2C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"
@@ -1372,6 +1486,7 @@ name = "keep_in_bounds_pair_c"
 proto = "u16 keep_in_bounds_pair_c(struct Wrestler *w, struct Wrestler *other, f32 scale, struct Vec3 *pts3, u32 joints)"
 desc = "keep_in_bounds for a wrestler walking an approach curve against the lying opponent, moving its three curve control points (approach_pts) with it."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2C68, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_down.cpp"
 ported = "full"
@@ -1383,6 +1498,7 @@ name = "run_step_corner"
 proto = "s32 run_step_corner(u32 wall, const struct Vec3 *center, f32 radius, f32 *depth)"
 desc = "Checked against No Mercy's code 2026-11-02: from keep_in_bounds: the distance of a point from a collision quad along its normal, pushing it back when inside (quad_contains_point) or near the first two corners; writes the depth into a4. As Revenge run_step_corner (0x800B6114), matched by constants (score 0.80). Revenge: Matches World Tour run_step_corner (0x800B92D4), call-graph score 1.11."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B6114, method = "constants (score 0.80)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_bounds.cpp"
 ported = "full"
@@ -1394,6 +1510,7 @@ name = "rng_seed_match"
 proto = "void rng_seed_match(s32 skip)"
 desc = "Seeds the match RNG from rng_main (state, `skip` discarded draws, odd increment) and fills the 32-entry pool from rng_match."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4088, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_match.cpp"
 ported = "full"
@@ -1405,6 +1522,7 @@ name = "rand_pool_next"
 proto = "s32 rand_pool_next(void)"
 desc = "Returns a value (0-999) from the 32-entry random pool at a slot picked by rng_main, replacing it with a new rng_match draw."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D4148, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_rng.cpp"
 ported = "full"
@@ -1416,6 +1534,7 @@ name = "abs_i"
 proto = "s32 abs_i(s32 v)"
 desc = "Integer absolute value."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D3550, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -1427,6 +1546,7 @@ name = "angle_wrap"
 proto = "s32 angle_wrap(s32 a)"
 desc = "As Revenge angle_wrap (0x800D3590), matched by identical machine code. Revenge: Sign-extends a 12-bit angle (4096 = full turn)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D3590, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -1438,6 +1558,7 @@ name = "angle_to_float"
 proto = "f32 angle_to_float(s32 a)"
 desc = "As Revenge angle_to_float (0x800D35D4), matched by identical machine code. Revenge: Converts a 12-bit angle to radians (or degrees) by a double constant."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D35D4, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -1449,6 +1570,7 @@ name = "float_to_angle"
 proto = "s32 float_to_angle(f32 r)"
 desc = "As Revenge float_to_angle (0x800D35F4), matched by identical machine code. Revenge: Inverse of angle_to_float."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D35F4, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -1460,6 +1582,7 @@ name = "angle_dir8_back"
 proto = "s32 angle_dir8_back(s32 angle)"
 desc = "As Revenge angle_dir8_back (0x800D3614), matched by call graph (score 2.06). Revenge: angle_dir8 of the angle turned half a turn. Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D3614, method = "call graph (score 2.06)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
@@ -1471,6 +1594,7 @@ name = "angle_dir8"
 proto = "s32 angle_dir8(s32 angle)"
 desc = "As Revenge angle_dir8 (0x800D3638), matched by identical machine code. Revenge: Octant 0-7 of an angle ((a + 256) / 512, wrapped). Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D3638, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
@@ -1482,6 +1606,7 @@ name = "point_at_offset"
 proto = "void point_at_offset(const struct Vec3 *base, const struct Vec3 *offset, s32 angle, struct Vec3 *out)"
 desc = "out (x, z) = base + offset (x, z) rotated by angle (base null = origin); out->y untouched."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D3E40, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -1493,6 +1618,7 @@ name = "vec2_len"
 proto = "f32 vec2_len(f32 x, f32 z)"
 desc = "As Revenge vec2_len (0x800D371C), matched by identical machine code. Revenge: sqrt(x*x + z*z)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D371C, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -1505,6 +1631,7 @@ notes = "Renamed from wrestlers_ground_contact (2026-12-09): the old name did no
 proto = "void wrestlers_animate(void)"
 desc = "Per frame, for each present wrestler: head-look lean (head_look_update), restarts a looping animation that ran out (wrestler_restart_anim), poses the model (model_pose_in_place), then advances anim_frame / anim_frames_left by one."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D43DC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_anim.cpp"
 ported = "full"
@@ -1516,6 +1643,7 @@ name = "head_look_update"
 proto = "s32 head_look_update(s32 slot, struct Vec3 *lean)"
 desc = "Full read for the decompilation 2026-11-02 (was wrestler_floor_height, from Revenge, which did not fit): the head-look lean of a standing wrestler (flags8a 0x100, set by state_01_stand every frame), kept per slot at 0x801593A8 (x, y, z degrees) and passed to model_animate by wrestlers_animate. From joint 4 (joints[3]) of itself and of its opponent (segment_distance): y follows the angle to the opponent against the facing (x 0.0879 degrees a unit, at most 8 a frame, +-67.5; held at 0 unless on the apron or a ladder (location 0x0A) or in animation 12092), x the pitch from the height difference (4 a frame, +-30). Returns 1; without flags8a 0x100 the lean is zeroed and it returns 0 (no lean passed). As Revenge wrestler_floor_height (0x800D4604), matched by call graph (score 0.96). Revenge: Matches World Tour wrestler_floor_height (0x800A13A4), call-graph score 1.46."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D4604, method = "call graph (score 0.96)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_anim.cpp"
 ported = "full"
@@ -1527,6 +1655,7 @@ name = "dazed_turn_target"
 proto = "s32 dazed_turn_target(const struct Wrestler *w, s32 *angle)"
 desc = "Checked against No Mercy's code 2026-11-02: for the dazed animations listed at 0x8014DAC0 (0-ended): the facing plus the animation's turn (+0x2E8) into a2, else the facing. As Revenge dazed_turn_target (0x800A9208), matched by call graph (score 0.99). Revenge: For C-up on a dazed opponent: facing to use, adjusted by +872 when the opponent animation is in the table at 0x800E3270."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800A9208, method = "call graph (score 0.99)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_strike.cpp"
 ported = "full"
@@ -1539,6 +1668,7 @@ notes = "Renamed from anim_is_dazed_like (2026-12-09): the old name did not matc
 proto = "void lying_anim_settle(struct Wrestler *w)"
 desc = "Entry step of the lying-defender states (0x31 stay-down, 0x39 ...): if the current animation is in the dazed-turn list (dazed_turn_target) it sets flags88 RunAgain; otherwise applies the animation's end (anim_end_apply) and, when the end pose is lying, plays that pose's lying animation (table 0x8014DA98) at speed 1."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800A9290, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_down.cpp"
 ported = "full"
@@ -1551,6 +1681,7 @@ name = "match_hud_hidden"
 proto = "s32 match_hud_hidden(void)"
 desc = "As Revenge match_hud_hidden (0x800D633C), matched by identical machine code. Revenge: True while bit 2 of the match flags 0x800FABD8 is set (HUD and clock skip drawing)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D633C, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_frame.cpp"
 ported = "full"
@@ -1563,6 +1694,7 @@ notes = "Renamed from match_flag_100 (2026-12-09): the old name did not match th
 proto = "s32 replay_new_frame(void)"
 desc = "Returns g_frame_bits ReplayNewFrame (bit 0x40000): during replay playback, set on frames where a new recorded frame is shown; match_draw reads it."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D6350, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_frame.cpp"
 ported = "full"
@@ -1574,6 +1706,7 @@ name = "side_input_check"
 proto = "s32 side_input_check(const struct Wrestler *w, u16 dpad)"
 desc = "On the apron: 1 if the d-pad points along it (mask table 0x8014DBD0 by ring_zone), 2 if back along it (0x8014DBD8), else 0."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D65D0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_walk.cpp"
 ported = "full"
@@ -1585,6 +1718,7 @@ name = "walk_step"
 proto = "u16 walk_step(struct WrestlerCtx *ctx, u16 buttons, s32 flags)"
 desc = "Checked against No Mercy's code 2026-11-02: the walk from standing and the rope / exit states: speeds walk_speed 2 / 3 (toward the opponent faster), world-axis d-pad, the apron line (11794 / 11745), then walk_move. As Revenge walk_step (0x800D6658), matched by call graph (score 0.91). Revenge: Matches World Tour walk_step (0x800A2964), call-graph score 1.05."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D6658, method = "call graph (score 0.91)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_walk.cpp"
 ported = "full"
@@ -1598,6 +1732,7 @@ name = "side_point"
 proto = "s32 side_point(const struct Vec3 *p, s32 angle, struct Vec3 *out)"
 desc = "Where a ray from p at `angle` meets the rope square (x / z = +-230, y 90), written to out; returns that point's ring zone (side)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D746C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -1609,6 +1744,7 @@ name = "input_remap"
 proto = "void input_remap(s32 pad, u16 *word)"
 desc = "As Revenge input_remap (0x800BC69C), matched by constants (score 0.86). Revenge: Matches World Tour input_remap (0x800B4C38), call-graph score 1.80."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800BC69C, method = "constants (score 0.86)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_wrestler.cpp"
 ported = "full"
@@ -1620,6 +1756,7 @@ name = "recover_tick"
 proto = "s32 recover_tick(struct Wrestler *w, u16 pressed)"
 desc = "One frame of the time down: escape -= 1, once more when mash_count counts a press; returns 1 once escape is below 0."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D7894, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_down.cpp"
 ported = "full"
@@ -1631,6 +1768,7 @@ name = "dpad_to_side"
 proto = "s32 dpad_to_side(u16 buttons)"
 desc = "As Revenge dpad_to_side (0x800D7A2C), matched by identical machine code. Revenge: Matches World Tour dpad_to_side (0x800A3FA4), call-graph score 2.03."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D7A2C, method = "identical machine code", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -1642,6 +1780,7 @@ name = "dpad_dir8"
 proto = "s32 dpad_dir8(u16 buttons)"
 desc = "The d-pad as one of 8 directions (1 up, then clockwise to 8 up-left), 0 for none."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D7A68, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_walk.cpp"
 ported = "full"
@@ -1653,6 +1792,7 @@ name = "dpad_diagonal_quadrant"
 proto = "s32 dpad_diagonal_quadrant(u16 buttons)"
 desc = "The d-pad diagonal as a ring corner (0 up-right, 1 down-right, 2 down-left, 3 up-left), or -1 when not a diagonal."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D7B08, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -1664,6 +1804,7 @@ name = "pair_scripted_place"
 proto = "void pair_scripted_place(struct Wrestler *w, struct Wrestler *other, u16 dpad)"
 desc = "Places a wrestler for a scripted paired animation against another, by its state (0xDC4 bytes; the whip, state 0x0B, and the drop, 0x6E, are decompiled): an opponent whipped into a corner (state_flags 0x04) slides the CPU over 15 frames to 56.57 in front of the corner it faces (0x8014D1A8 / 0x8014D208 by dir) and turns it to that corner's angle; otherwise place_from_zone (15 frames, 40 in front of the wall, 50 for a cage whip, state_flags 0x10). Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D7E80, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1675,6 +1816,7 @@ name = "pair_slide_step"
 proto = "s32 pair_slide_step(struct Wrestler *w, struct Wrestler *other)"
 desc = "One step of the slide pair_scripted_place set up: while count_timer runs, move the wrestler (and `other`, when given) by step_vec and turn by turn_step; then count down. 1 once the count has run out. Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D8D74, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1686,6 +1828,7 @@ name = "ground_grapple_defend"
 proto = "void ground_grapple_defend(struct Wrestler *w, struct Wrestler *o, u16 pressed)"
 desc = "A press of A, B, L or R by one being taken (not in finisher mode against a normal attacker, nor flags_e9 0x01) gets one try, ground_side 0x04: chance_roll kind 0 is a reversal, 0x08. Decompiled 2026-11-03 (src/nomercy/nm_down.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800CBD5C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_down.cpp"
 ported = "full"
@@ -1697,6 +1840,7 @@ name = "wrestler_may_act"
 proto = "s32 wrestler_may_act(const struct Wrestler *w)"
 desc = "Code 2026-11-02: 1 (may act) except in tag matches (g_match_type 0x2000) without rule 0x40, in the ring arenas, for a wrestler not in play (flags_e9 0x10 clear; the partner on the apron) when every wrestler in play who has not lost a fall is in the ring or on the apron (and +0x96 0xC0 is clear or 0x400 set): then 0. So the partner may only join in while a legal man is outside. As Revenge wrestler_may_act (0x800D8DF0), matched by call graph (score 1.25). Revenge: Matches World Tour wrestler_may_act (0x800DD200), call-graph score 1.45."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D8DF0, method = "call graph (score 1.25)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1709,6 +1853,7 @@ notes = "Renamed from illegal_man_check (2026-12-09): the old name did not match
 proto = "void tag_reach_flags_update(struct Wrestler *w)"
 desc = "In tag matches (not the NoTag rule), sets a wrestler's idle bits TagReachSide / TagReachCorner from its state (standing / running / dodging / taunting on the apron, perched on or waiting at the corner) so the partner can tag him; clears them otherwise."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D93DC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1720,6 +1865,7 @@ name = "illegal_man_leave"
 proto = "s32 illegal_man_leave(struct Wrestler *w)"
 desc = "The illegal man of a tag match going back to his apron (0x95). Standing (state 1, not under rule 0x40) when apron_side_ok says he is in his own corner; otherwise, not the legal man, on his team's ring side (dir 0 for team 0x20, else 2), at step 2. Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp, from the code and asm)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D9568, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 notes = "Unvalidated: ported from the code and asm; no recording has reached it."
 port = "src/nomercy/nm_tag.cpp"
@@ -1733,6 +1879,7 @@ name = "apron_side_ok"
 proto = "s32 apron_side_ok(const struct Wrestler *w)"
 desc = "Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp; code, not trace-checked). Whether a wrestler is where a tag can be made from: in the ring perched on its own team's corner (state 0x0A with dir 0 for team flags_e9 0x20, else 2), or on the apron in its own team's quarter (team 0x20: pos.x and pos.z both above 20.0; the other team: both below -20.0). As Revenge apron_side_ok (0x800D9814), matched by call graph (score 1.12)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D9814, method = "call graph (score 1.12)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1744,6 +1891,7 @@ name = "tag_exchange"
 proto = "void tag_exchange(struct Wrestler *a, struct Wrestler *b, s32 at_step2)"
 desc = "Checked against No Mercy's code 2026-11-02: the tag: the legal man into 0x94 (tag out) and the partner into 0x93 (tag received), flags80 0x01, the partner's flags88 0x02; a3 starts both at step 2. As Revenge tag_exchange (0x800D9E1C), matched by call graph (score 0.92). Revenge: Matches World Tour tag_exchange (0x800DE564), call-graph score 0.96. Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp; code, not trace-checked). Arguments (a, b, at_step2): a goes to 0x94 when it is the legal man (flags_e9 0x10), else 0x93; b the other."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D9E1C, method = "call graph (score 0.92)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1756,6 +1904,7 @@ name = "tag_in"
 proto = "void tag_in(struct Wrestler *w)"
 desc = "Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp; code, not trace-checked). The tagged-in partner becomes the legal man: flags_e9 0x10 moves to it (the partner gets idle_flags 0x04), tag_state (+0xDC) = 0, tag_health (+0xDE) = health; flags_e9 0x08 moves to it when the two differ; its opponent is re-picked (slot ^ 2, or slot ^ 3 when that one is out or not legal) and both opponents' +0x08 point at it. Called by state_93_tag_received. As Revenge tag_in (0x800DA3D8), matched by call graph (score 1.10)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DA3D8, method = "call graph (score 1.10)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1767,6 +1916,7 @@ name = "apron_walk_dpad"
 proto = "s32 apron_walk_dpad(s32 slot)"
 desc = "As Revenge apron_walk_dpad (0x800DA5E8), matched by call graph (score 1.58). Revenge: Matches World Tour apron_walk_dpad (0x800B9954), call-graph score 0.93. No Mercy reading (code 2026-11-03): returns 1 when the slot's wrestler may walk along the apron in a tag match with tag rules: not legal, with a partner, and either its partner_flags80 has 0xC0 without 0x400, or it may act (wrestler_may_act) or may stay inside. Decompiled in src/nomercy/nm_ai.cpp."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DA5E8, method = "call graph (score 1.58)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
@@ -1778,6 +1928,7 @@ name = "idle_check"
 proto = "s32 idle_check(struct Wrestler *w)"
 desc = "Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp; code, not trace-checked). Corrected from the asm: returns 1 (may stay) for the legal man; with the partner in a hold (partner_flags80 0xC0) 1 unless that hold has flags80 0x400; else wrestler_may_act, then may_stay_inside; 0 sends stand_flags_update's wrestler into 0x92 (walk back). As Revenge idle_check (0x800DA6DC), matched by call graph (score 0.91)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DA6DC, method = "call graph (score 0.91)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1789,6 +1940,7 @@ name = "may_stay_inside"
 proto = "s32 may_stay_inside(const struct Wrestler *w)"
 desc = "Decompiled 2026-11-03 (src/nomercy/nm_tag.cpp; code, not trace-checked). Whether an illegal man may stay in the ring: always outside tag rules (type 0x2000 without rule 0x40), for the legal man, or while its partner is in a hold (partner_flags80 0xC0); otherwise only while another illegal wrestler still in play is in the ring with idle_flags 0x04 and not 0x02. As Revenge may_stay_inside (0x800D96A0), matched by call graph (score 1.26)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D96A0, method = "call graph (score 1.26)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
 port = "src/nomercy/nm_tag.cpp"
 ported = "full"
@@ -1800,6 +1952,7 @@ name = "clock_tick"
 proto = "s32 clock_tick(s32 *c, s32 frames_per_second)"
 desc = "Advances a (minutes, seconds, frames) clock by one frame at the given frames per second; returns 1 when a second passed."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DA850, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_frame.cpp"
 ported = "full"
@@ -1823,6 +1976,7 @@ name = "dive_aim"
 proto = "void dive_aim(struct Wrestler *w, struct Wrestler *o)"
 desc = "Aims a dive at `o`. The flight lasts from the move record's +0x12 to +0x13 frame (aux_timer, at least 1), with 6 turn frames (slide_frames); flags_ea keeps 0x08 and gets 0x40 (0xC0 from a ladder, location 0x08). By state the minimum reach and where it ends: 0x72 / 0x75 the floor (0x04, no turn 0x40), 0x73 / 0x78 100, 0x74 60, 0x76 the floor 100, 0x77 the ring 100, 0x79 / 0x7B / 0x7C into the ring (0x03; from a ladder 120 and the climb to 90 above 23.7 as step_vec.y, else 60), 0x7A / 0x7D onto the floor (0x06; from a ladder 120 and down to 23.7, else 60 and down 90), 0xC0 the floor 60. The aim is the line from point_120 to the opponent's joint by the record's aim byte, clamped by move: 272 within 512 of the corner past the side (0x8014D1F8, 480.83 out); 269 / 278 within 227 of the side's angle (0x8014D1E8) and 270 of 0x8014D208, lockup_facing turned about; 273-275 / 281 within 341 of the facing; 256 / 257 / 279 (and 261 / 262 with flags_ea 0x02) within 455 of 0x8014D208, 263 / 280 (264 with 0x02) within 1251 of 0x8014D1F8, unless from a ladder; lockup_facing takes the aim (turned about with record flag 0x08). The reach is the distance, at most twice the record's +0x02 scaled by the build (0x8014DCC0; flags_ea 0x01 when cut short) and at least the minimum; dive_target = point_120 + the reach along the aim. From a ladder the states 0x79-0x7D re-aim at a target off the ring (dive_aim_target) and pick the ring or the floor by where that lands. Decompiled 2026-11-03 (src/nomercy/nm_aerial.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: aims a dive / aerial move: flight frames from the record (+0x2FA to +0x2FB), 6 turn frames, flags_ea 0x40 / 0xC0, the location by state (0x72 / 0x75 the floor, 0x76 / 0x77 the ring, 0x79-0x7D the floor / apron with the fall per frame), then the target (dive_aim_target). As Revenge dive_aim (0x800DACE4), matched by call graph (score 0.95). Revenge: Matches World Tour dive_aim (0x800BC888), call-graph score 1.56."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DACE4, method = "call graph (score 0.95)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_aerial.cpp"
 ported = "full"
@@ -1834,6 +1988,7 @@ name = "dive_counter"
 proto = "s32 dive_counter(struct Wrestler *d, struct Wrestler *w)"
 desc = "Whether `d` counters w's dive: not w's partner; one in a corner or the ropes (flags8a 0x02) not mid-roll (0x82) with a timed press dodges (0x68); one blocking (0x4C, under 3 frames in) or with a timed press, unless a cage escaper (flags_e9 0x01), catches it (0x4C step 3, the two paired); the counter sound and statistics either way. Decompiled 2026-11-03 (src/nomercy/nm_aerial.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: the defender's counter to a dive: a timed press (op 2) catches it (state 0x68 dodge, or 0x4C step 3 with the roles swapped), sfx 21, stats table 1. As Revenge dive_counter (0x800DB72C), matched by call graph (score 0.93). Revenge: Matches World Tour dive_counter (0x800BD684), call-graph score 1.28."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DB72C, method = "call graph (score 0.93)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_aerial.cpp"
 ported = "full"
@@ -1846,6 +2001,7 @@ name = "dive_land_hit"
 proto = "void dive_land_hit(struct Wrestler *w, struct Wrestler *d)"
 desc = "W's dive lands on d. On a grapple pair (0x44 / 0x48 / 0x4A the attacker, 0x45 / 0x49 / 0x4B the defender's attacker) state_flags 0x10 breaks it up. Otherwise d is paired with w (and targets w unless partners), drops its weapon and takes the move (hit_move_copy; x1.25 damage with flags_ea 0x80): on a ladder it falls off (0xB2), lying the hit while down (0x63); else strike flags 0x800 from the side it faces, 10 spirit off in a taunt, off the apron over the ropes (0x70), 0x81's catcher (0x82) passes it on, by the frame flags (0x01 knocked down 0x04, 0x08 0x02, 0x10 over the ropes) or the aftermath, else the stagger (0x2D). Decompiled 2026-11-03 (src/nomercy/nm_aerial.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: a dive landing on a2: hit_move_copy (half damage with flags_ea 0x80), a climber knocked off the ladder (0xB2), a downed target 0x63, strike_flags 0x800, the reaction by its state (ropes 0x70, lying hit ...). As Revenge dive_land_hit (0x800DB874), matched by call graph (score 0.99). Revenge: Matches World Tour dive_land_hit (0x800BD810), call-graph score 1.02."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DB874, method = "call graph (score 0.99)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_aerial.cpp"
 ported = "full"
@@ -1858,6 +2014,7 @@ name = "input_apron_moves"
 proto = "s32 input_apron_moves(struct WrestlerCtx *ctx)"
 desc = "A on the apron. Unless over-the-top rules (0x400): at an opponent on the floor or a raised place (0x44) from the ropes' side (+0x26 0x02) the weapon drops and the dive over the ropes (0x72); with trait 0x8000 from the apron's edge (0x04 with a way down) and the d-pad toward it the jump down onto it (0x75); at one on the floor from a raised place's edge (0x10E0 with a way down, the d-pad toward it, facing it within 80 degrees of the wall's normal) the dive from there (0xC0). Then the springboard / apron grapple apron_grapple_start allows at an opponent in the ring, from the apron's way in with the d-pad toward it, when w may act (0x77, move_num). Last, with trait 0x2000, a straight d-pad at the ropes at a downed opponent in the ring: the slingshot (0x73, dir the joint zone, weapon dropped). Decompiled 2026-11-03 (src/nomercy/nm_stand.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: from standing with the opponent on the apron / floor (0x44) at an exit segment: 0x72 (over the ropes), 0x75 with attrs +0x38 0x8000, 0xC0 at the ropes toward it; then apron_grapple_start (move 275) and the apron grapple 0x7F when the opponent is standing in the ring. As Revenge input_apron_moves (0x800DE9C0), matched by call graph (score 0.92). Revenge: Matches World Tour input_apron_moves (0x800B93F0), call-graph score 1.17."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DE9C0, method = "call graph (score 0.92)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1871,6 +2028,7 @@ notes = "Renamed from input_leapfrog (2026-12-09): the old name did not match th
 proto = "s32 input_run(struct WrestlerCtx *ctx)"
 desc = "C-down held (not on the cage wall): sets the turn from the d-pad and starts the run (state Running); with a downed wrestler right ahead in the same place it leaps over him instead (state LeapfrogRunner, runner_slot set)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DF214, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1883,6 +2041,7 @@ name = "input_climb_turnbuckle"
 proto = "s32 input_climb_turnbuckle(struct WrestlerCtx *ctx)"
 desc = "At a free corner the d-pad points at (0x8014D228 by corner). In the ring: C-down with a dive available (climb_check) climbs up for it (0x0A, move_num); A with trait 0x4000 at a downed opponent in the ring, 0x74 (weapon dropped); the stay-down input (in_byte) sits up on the corner (0x1C, or 0x1B with a weapon) unless flags_e9 0x01. On the apron, C-down with a dive available and the d-pad along it (0x8014DF6C by side) climbs the corner ahead when it is free. Decompiled 2026-11-03 (src/nomercy/nm_stand.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DF5C4, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1895,6 +2054,7 @@ name = "input_cup_opponent"
 proto = "s32 input_cup_opponent(struct WrestlerCtx *ctx)"
 desc = "B held from standing: in a place shared with the opponent, a downed opponent (flags80 0x08) within 120 and facing it within a sixth of a turn gives 40 (with a weapon) or 97; a dazed or lying one (stay_flags 0x05, or flags80 0x40 without 0x200) within 120 and facing within a quarter turn gives 41; else the strike 34 (flags8a 0x80 from state 27). On the apron the strike across the ropes; up on the cage 204 at an opponent in the ring. Decompiled 2026-11-03 (src/nomercy/nm_strike.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DF99C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_strike.cpp"
 ported = "full"
@@ -1908,6 +2068,7 @@ notes = "Renamed from strike_across_ropes (2026-12-09): the old name did not mat
 proto = "void apron_strike_start(struct WrestlerCtx *ctx)"
 desc = "B pressed on the apron: starts the apron strike, 0x1F into the ring (d-pad toward the ring, or opponent in the ring), 0x20 down to the floor (d-pad away, or opponent outside), or 0x21 along the apron at an opponent on the apron (flags8a 0x04 by side)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DFC8C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_strike.cpp"
 ported = "full"
@@ -1920,6 +2081,7 @@ name = "input_a"
 proto = "s32 input_a(struct WrestlerCtx *ctx)"
 desc = "Renamed 2026-11-03 from taunt_stir_opponent: A held from standing (the grapple attempt 0x50, the stir, the cage / weapon moves). Checked against No Mercy's code 2026-11-02, full read for the decompilation the same day: A held from standing / the apron wait (it clears flags8a 0x80 first). Up on the cage wall / turnbuckle (location 0x400) A gives 0xCF; with a weapon 0x8B; otherwise input_stir (the ground move at a downed opponent), then with A held the grapple attempt 0x50 (from 0x1B it sets flags8a 0x80 first). So this, not input_stick, starts a grapple from standing. As Revenge input_a (0x800A7828), matched by call graph (score 0.93). Revenge: Matches World Tour input_a (0x800A5DEC), call-graph score 0.97."
 status = "confirmed"
+pair = [{ game = "revenge", addr = 0x800A7828, method = "call graph (score 0.93)", status = "confirmed" }, { game = "revenge", addr = 0x800DFDD4, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }]
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1932,6 +2094,7 @@ name = "input_r"
 proto = "s32 input_r(struct WrestlerCtx *ctx)"
 desc = "R held from standing (buttons 0x10; code 2026-11-02, renamed from input_strike: it never tests B). In order: location 0x400 does nothing; on the apron state 0x09; holding a weapon 0x8B; at a downed opponent in the same place running_ground_attack_check gives 0x38 / 0x39; both in the ring within 120: an opponent slumped in the corner (frame_flags 0x01, not 0x02) gives 0x3A / 0x3B (pulling it out), frame_flags 0x08 gives 0x40 / 0x41; otherwise the block 0x4C. As Revenge input_strike (0x800DF3E4), matched by call graph (score 1.01). Revenge: Matches World Tour input_strike (0x800BA448), call-graph score 1.29."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800DF3E4, method = "call graph (score 1.01)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1944,6 +2107,7 @@ name = "input_l"
 proto = "s32 input_l(struct WrestlerCtx *ctx)"
 desc = "L held from standing: weapon drop with a weapon; duck a whipped runner (trait bits 0x700000); spin a dazed opponent; cover a downed one (not run-ins / allies); corner place-on-top or yank-down; else the L evade, or on the apron the apron dodge."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800E022C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1956,6 +2120,7 @@ name = "input_stick"
 proto = "s32 input_stick(struct WrestlerCtx *ctx)"
 desc = "The control stick pushed (1 when it acted), not up on the cage wall: with move 94 allowed (move_allowed) the weapon is dropped and 0x50 starts at step 3 with flags78 0x400000 (the taunt as a move), otherwise the taunt state 0x1B. Decompiled 2026-11-03 (src/nomercy/nm_stand.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800E06C0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1968,6 +2133,7 @@ name = "corner_free"
 proto = "s32 corner_free(const struct Wrestler *w)"
 desc = "Returns 1 when no wrestler with the same corner (dir) is slumped in it, perched, corner-taunting, doing the corner aerial, or held upside down."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800E07DC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_stand.cpp"
 ported = "full"
@@ -1979,6 +2145,7 @@ name = "weapon_tip_point"
 proto = "f32 weapon_tip_point(const struct Wrestler *w, s32 obj, struct Vec3 *out)"
 desc = "Where a held or thrown object strikes from: of its probe points (the model record's +0x2C, x negated) the nearest to and farthest from w's point_120 (in xz) give the middle (x, z) and the lowest probe the y. Returns half the distance between those two (the reach). Decompiled 2026-11-03 (src/nomercy/nm_object.cpp, from the code and asm)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800E2230, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
 port = "src/nomercy/nm_object.cpp"
 ported = "full"
@@ -1990,6 +2157,7 @@ name = "move_texture_stamp"
 proto = "void move_texture_stamp(struct Wrestler *w, struct Wrestler *other)"
 desc = "7 frames after the animation player's frame byte 13 of a move with byte 12 set, stamps texture class (s16)held_obj on the opponent's model (texture_stamp_by_class; rendering only, through the host)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800E2768, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["unknown"]
 port = "src/nomercy/nm_grapple.cpp"
 ported = "full"

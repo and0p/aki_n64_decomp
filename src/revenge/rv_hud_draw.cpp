@@ -5,7 +5,7 @@
 namespace revenge {
 
 // N64 0x800905A4: builds a HUD render node.
-// No Mercy: hud_node_build (0x800DC3F8). No difference found (the matrix multiply is sub_80001C28 here, which writes
+// No Mercy: hud_node_build (0x800DC3F8). No difference found (the matrix multiply is mtx_mul here, which writes
 // straight into the node's matrix at +156; the host multiplies into a local and copies it there).
 // - node_init (kind 5 at the origin), node_attach_display(node, 0), draw_list_add_unique.
 // - Its matrix at +156 = look-at (eye (0, 240, -1), at (0, 240, 0), up (0, -1, 0)) x ortho (0..480, 0..240,
@@ -18,7 +18,7 @@ void hud_node_build(u32 node) {
     f32 ortho[16], look[16], out[16];
     mtx_mul4(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(look, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
-    func_80001C28(look, ortho, out);  // the original's third argument is node + 156 itself
+    mtx_mul(look, ortho, out);  // the original's third argument is node + 156 itself
     for (u32 i = 0; i < 16; i++)
         mem_wf32(node + 156 + 4 * i, out[i]);
     mem_w8(node + 25, 1);
@@ -190,9 +190,9 @@ void hud_sprite_alloc(u32 sprite, u16 mode) {
 // (no G_SETOTHERMODE_H cycle type) at +16. It matches No Mercy's hud_sprite_set_texture better.
 void hud_sprite_set_texture(u32 sprite, s16 texture_file, s16 palette_file, u8 channel) {
     texture_load_bind(sprite, texture_file, palette_file);
-    // Revenge's symbol is hud_palette_strongest_channel, but the code converts the 16 TLUT entries to IA16
+    // Revenge's symbol is tlut_channel_to_ia16_alpha, but the code converts the 16 TLUT entries to IA16
     // (No Mercy tlut_channel_to_ia16).
-    hud_palette_strongest_channel(mem_u32(sprite + 28), channel);
+    tlut_channel_to_ia16_alpha(mem_u32(sprite + 28), channel);
     u32 list = mem_u32(sprite + 16);
     mem_w32(list, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x00504240
     mem_w32(list + 4, 0x00504240);
@@ -207,7 +207,7 @@ void hud_sprite_set_texture(u32 sprite, s16 texture_file, s16 palette_file, u8 c
 // No Mercy: hud_palette_strongest_channel (0x800DC52C). A different function: No Mercy's scans a sprite's palette
 // for the strongest channel and returns it; this one is a tlut_channel_to_ia16 variant (intensity 0xFF, alpha
 // c + 7) and matches neither No Mercy's name nor its body.
-void hud_palette_strongest_channel(u32 tlut, u8 channel) {
+void tlut_channel_to_ia16_alpha(u32 tlut, u8 channel) {
     for (u32 i = 0; i < 16; i++, tlut += 2) {
         u32 e = mem_u16(tlut);
         u32 v;
@@ -227,8 +227,8 @@ void hud_palette_strongest_channel(u32 tlut, u8 channel) {
 // N64 0x80004B34: sets up node `node` with node_init(node, kind, x, y, z) and clears its part record `part`: bytes
 // +0..+5 and the words +12..+36.
 // No Mercy: hud_node_init (0x800DC100). Not the same function (the pairing is by name only): No Mercy's places a HUD
-// glyph node; this one is node_init plus clearing a second record, as World Tour's hud_node_init (0x800925E0).
-void hud_node_init(u32 node, u32 part, s8 kind, f32 x, f32 y, f32 z) {
+// glyph node; this one is node_init plus clearing a second record, as World Tour's node_sprite_init (0x800925E0).
+void node_sprite_init(u32 node, u32 part, s8 kind, f32 x, f32 y, f32 z) {
     node_init(node, kind, x, y, z);
     mem_w8(part + 0, 0);
     mem_w8(part + 1, 0);

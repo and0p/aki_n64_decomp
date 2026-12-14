@@ -60,7 +60,7 @@ void sfx_play_slot(s32 slot, s32 id) {
                 // ? unreachable: e is 45-63 here. Translated literally: the same start-up as in
                 // rumble_patterns_update.
                 if (mem_u32(0x80041EC4) == 0) {
-                    mem_w32(0x80041EC4, func_80003944(51));
+                    mem_w32(0x80041EC4, sfx_start(51));
                     for (s32 k = 149; k >= 0; k--)
                         mem_w32(0x80073A70 + 4u * (u32)k, 0);
                 }
@@ -281,7 +281,7 @@ void hand_meshes_free() {
 
 // N64 0x80015DDC: stops the effect-51 loop whose handle 0x80041EC4 keeps (speed 30) and clears the handle. The
 // argument is not read.
-void func_80015DDC(s32 a0) {
+void crowd_loop_stop(s32 a0) {
     (void)a0;
     const u32 handle = mem_u32(0x80041EC4);  // the effect-51 handle (crowd loop?)
     if (handle != 0) {
@@ -294,7 +294,7 @@ void func_80015DDC(s32 a0) {
 // kept only for the slot whose model name (s16 0x80073800[slot]) is 0x202; any other slot gets 0 instead.
 // No Mercy: anim_hand_pose_set (0x80017160). Pose 19 is reserved for model name 0x202 here; No Mercy has no such
 // check. The bound is an unsigned compare of the low 16 bits (a negative pose stores nothing).
-void func_800176AC(s16 slot, s16 pose) {
+void anim_hand_pose_set(s16 slot, s16 pose) {
     u16 shape = (u16)pose;  // a2
     if (pose == 19) {
         // the slot's model name (No Mercy A_ROSTER_NAME); only 0x202 keeps hand shape 19

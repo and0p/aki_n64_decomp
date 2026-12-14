@@ -17,7 +17,7 @@ namespace wm2000 {
 // - part 20 (+1040): (+560, +562) band 64, y offset (s8)(u8 +594 + 32); (+564, +566) band 96, y offset (s8)+595,
 //   only when bit 0x02 of 0x80046808[(s16)(+564 - 4563)] is clear; (+576, +578) band 96, y offset (s8)+596;
 //   (+556, +558) band 32 with 29 colours; then (+564, +566) band 96, y offset (s8)+595, when that bit is set.
-void layers_stamp(s16 slot, u32 rec) {
+void appearance_layers_stamp(s16 slot, u32 rec) {
     const u32 parts = 0x8009B0D0 + 1300 * (u32)(s32)slot;  // s3: the slot's part records
     const u32 flags = mem_u32(rec + 580);
     if (flags & 0x1)
@@ -92,8 +92,8 @@ static void band_recolour_core(s16 slot, u32 cols, const u8 *host, s16 part, s32
     }
 }
 
-// N64 0x8001A364: band_recolour with the colours in a host copy of the caller's stack buffer (layers_stamp,
-// sub_80019954). Same code as above.
+// N64 0x8001A364: band_recolour with the colours in a host copy of the caller's stack buffer (appearance_layers_stamp,
+// model_build_textures). Same code as above.
 // No Mercy: band_recolour (0x80019550). As the N64-address form.
 void band_recolour(s16 slot, const u8 *cols, s16 part, s32 band) {
     band_recolour_core(slot, 0, cols, part, band);

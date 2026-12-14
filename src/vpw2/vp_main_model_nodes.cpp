@@ -5,14 +5,14 @@
 
 namespace vpw2 {
 
-// N64 0x8001533C: sets up a slot's 20 limb-shadow nodes (`nodes`, 220 bytes each; models_init passes 0x8007AF70 +
+// N64 0x8001533C: sets up a slot's 20 limb-shadow nodes (`nodes`, 220 bytes each; wrestler_model_load passes 0x8007AF70 +
 // 4400 x slot) and their part records (`parts`, 52 bytes each; 0x80079F30 + 1040 x slot).
 // No Mercy: limb_shadows_init (0x80015388). node_setup_part (mesh file 2331, next sibling node i + 0x8003FF38[i]) runs
 // for every node 1-19 before the kind test (No Mercy only for shown ones, file 4332); textures 2332 / 2333 (No Mercy
 // 4333 / 4340); material_dl_build_prim takes no alpha; the display record's +36 gets 100.0 (No Mercy 50.0).
 // - node 0 is the root (kind 4 at the origin); its child (+4) is node 0x8003FF38[0];
 // - nodes 1-19: node_sprite_init, node_setup_part; for 0x8003FF24[i] == 0 hidden (+24 = 0x80); else the shared
-//   texture (mesh_morph_load 2332 / 2333), a primitive display list and 100.0 into the display record's +36;
+//   texture (texture_load_bind_shared 2332 / 2333), a primitive display list and 100.0 into the display record's +36;
 // - node 19's next sibling cleared (+4188).
 void limb_shadows_init(u32 nodes, u32 parts) {
     node_sprite_init(nodes, parts, 4, 0.0f, 0.0f, 0.0f);
@@ -26,19 +26,19 @@ void limb_shadows_init(u32 nodes, u32 parts) {
             mem_w8(node + 24, 0x80);
             continue;
         }
-        mesh_morph_load(part, 2332, 2333);
+        texture_load_bind_shared(part, 2332, 2333);
         material_dl_build_prim(part);
         mem_wf32(mem_u32(node + 20) + 36, 100.0f);
     }
     mem_w32(nodes + 19 * 220 + 8, 0);  // +4188: node 19's next sibling
 }
 
-// N64 0x80015490: frees the 20 limb-shadow nodes (0-19): each part's shared texture (func_8000C824), then the node
+// N64 0x80015490: frees the 20 limb-shadow nodes (0-19): each part's shared texture (texture_release_shared), then the node
 // and its part (node_buffers_free).
 // No Mercy: limb_shadows_free (0x800154E0). No difference found (identical machine code; addresses differ).
 void limb_shadows_free(u32 nodes, u32 parts) {
     for (u32 i = 0; i < 20; i++, nodes += 220, parts += 52) {
-        func_8000C824(parts);
+        texture_release_shared(parts);
         node_buffers_free(nodes, parts);
     }
 }
@@ -47,13 +47,13 @@ void limb_shadows_free(u32 nodes, u32 parts) {
 // node i = 1-19 (render node i of `nodes`, joint record i of the slot's model block, model node i of A_MODEL_NODES):
 // No Mercy: limb_shadows_place (0x80015540). The kind table is 0x8003FF24 and a kind of 0 leaves the node untouched
 // (No Mercy sets its hide bit, and also hides all when the slot's shadows are not built: no such check here); the
-// height is chosen by func_8001E6FC() == 4 and fixed ring bounds (|x| < 280, |z| < 280; a far-side strip z >= 280,
+// height is chosen by arena_variant_kind() == 4 and fixed ring bounds (|x| < 280, |z| < 280; a far-side strip z >= 280,
 // |x| < 140 in context 4) instead of No Mercy's model context / point_in_ring_area / arena_area_lookup.
 // - kind (u8 0x8003FF24[i]) 0: skipped;
 // - the limb's far end (x, z) by kind: 2 joint i's +0x6C / +0x74; 4 joint 3's +0x6C / +0x74; 1 / 3 a point of joint i
 //   ((+0x30, +0x4C, +0x50) / (+0x48, +0x4C, +0x38)) through model node i's matrix (+92), x negated; any other kind
 //   reuses the previous node's values;
-// - from pt_a_world (joint +0x54 / +0x5C): dx, dz, the angle func_80004228(dz, dx) in degrees and the length
+// - from pt_a_world (joint +0x54 / +0x5C): dx, dz, the angle atan2f_n64(dz, dx) in degrees and the length
 //   sqrt(dx^2 + dz^2) x f32 0x8003FF60[i], truncated, at least u8 0x8003FF4C[i] (the width);
 // - the height y_b, or y_a when the joint is inside the ring (|x|, |z| < 280) and pt_a_world.y >= y_a - 20; in context 4
 //   also y_a when z >= 280, |x| < 140 and pt_a_world.y >= y_a - 20;
@@ -95,7 +95,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
         f32 dx = px - mem_f32(joint + 0x54);  // pt_a_world.x
         pz = dz;
         px = dx;
-        f32 ang = func_80004228(dz, dx);
+        f32 ang = atan2f_n64(dz, dx);
         f32 dx2 = px * px;
         f32 dz2 = pz * pz;
         f32 deg = (f32)((f64)ang * 57.29577951308232);
@@ -112,7 +112,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
 
         f32 y;
         bool done = false;
-        if (func_8001E6FC() == 4 && 280.0 <= (f64)mem_f32(joint + 0x5C) &&
+        if (arena_variant_kind() == 4 && 280.0 <= (f64)mem_f32(joint + 0x5C) &&
             (f64)absf_b(mem_f32(joint + 0x54)) < 140.0 && y_a - 20.0f <= mem_f32(joint + 0x58)) {
             y = y_a;
             done = true;
@@ -156,11 +156,11 @@ static void node_part_clear_inline(u32 node) {
 }
 
 // No N64 address of its own (repeated inline in model_nodes_build): extra part k's node from field `field` of its
-// code (s16 rec + 606 + 2k) through func_800186D0, where 2 means node 1; 0 for none.
+// code (s16 rec + 606 + 2k) through part_code_field, where 2 means node 1; 0 for none.
 static u32 extra_part_node(u32 nodes, u32 rec, u32 k, s32 field) {
     s32 v = 0;
     if ((k & 0xFF) < 3) {
-        v = func_800186D0(field, mem_s16(rec + 606 + 2 * (k & 0xFF)));
+        v = part_code_field(field, mem_s16(rec + 606 + 2 * (k & 0xFF)));
         if ((s16)v == 2)
             v = 1;
     }
@@ -175,16 +175,16 @@ static u32 extra_part_node(u32 nodes, u32 rec, u32 k, s32 field) {
 // 0x80079EC8 + 16 x slot.
 // No Mercy: model_nodes_build (0x80015D8C). Laid out differently: no parts 22-24 under nodes 1-3 and no fixed
 // clear of nodes 25-27; the three extra parts are nodes / parts 22-24 (codes at +606, meshes at +176), parented by
-// code field 0 and seamed unconditionally to fields 2 / 1 (func_800186D0, field 2 meaning node 1); their record +36
-// is func_8001870C(code) (not -20), and code +618's nibble k (func_8001871C) names a node whose record +12/+16/+20 they
+// code field 0 and seamed unconditionally to fields 2 / 1 (part_code_field, field 2 meaning node 1); their record +36
+// is part_code_top_x2(code) (not -20), and code +618's nibble k (extra_part_offset_node) names a node whose record +12/+16/+20 they
 // copy. Fewer fixed seams (seven, different pairs), a head-offset set chosen by rec +584 bits (0x20, 0x200, 0x80,
 // 0x100, 0x1), node 5's record +20 copied to node 3's, and no hand-record copy at the end.
 // - node 0's first child is node 1; parts 1-19 with a mesh: parent node 0, next sibling node i + 1; node 19's next 0;
 // - part 20 (face, +160) under node 5 and part 21 (+168) under node 20, each copying its parent's flags; a missing one
 //   is cleared and its parent's child zeroed;
 // - extra parts k = 0-2 (nodes / parts 22 + k): parent from code field 0; none: node cleared; else set up (mesh
-//   +176 + 8k), inserted as the parent's first child, seamed (fields 2, 1), record +36 = func_8001870C(code), and
-//   when func_8001871C(k, s16 rec +618) names a node, that node's record +12 / +16 / +20 copied;
+//   +176 + 8k), inserted as the parent's first child, seamed (fields 2, 1), record +36 = part_code_top_x2(code), and
+//   when extra_part_offset_node(k, s16 rec +618) names a node, that node's record +12 / +16 / +20 copied;
 // - the seams: 2 (1, 3), 4 (3, 5), 7 (6, 1), 14 (13, 1), 11 (9, 12), 16 (17, 19), 1 (7, 14);
 // - nudges: record +16 -= 5 on nodes 12 and 19; node 3's record +20 = node 5's; +36 = 0 on nodes 4 and 21; by
 //   rec +584: 0x20: 20 0, 4 -4, 5 0; 0x200: 20 3, 5 -2; 0x80: 20 1, 5 2, 21 -4; 0x100: 20 0, 4 4, 5 3, 21 -1;
@@ -235,9 +235,9 @@ void model_nodes_build(u32 rec, s16 slot) {
         u32 seam_a = extra_part_node(nodes, rec, k, 2);
         u32 seam_b = extra_part_node(nodes, rec, k, 1);
         mesh_split_seam(node, part, seam_a, seam_b);
-        s32 off = (s16)func_8001870C(mem_s16(rec + 606 + 2 * k));
+        s32 off = (s16)part_code_top_x2(mem_s16(rec + 606 + 2 * k));
         mem_wf32(mem_u32(node + 20) + 36, (f32)off);
-        s32 src = (s16)func_8001871C((s32)(k & 0xFF), mem_s16(rec + 618));
+        s32 src = (s16)extra_part_offset_node((s32)(k & 0xFF), mem_s16(rec + 618));
         if (src != 0) {
             u32 sn = nodes + 220u * (u32)src;
             mem_wf32(mem_u32(node + 20) + 12, mem_f32(mem_u32(sn + 20) + 12));
@@ -299,15 +299,15 @@ void model_nodes_build(u32 rec, s16 slot) {
 // returns (one slot a call). It draws nothing. The slot first syncs with the graphics thread (gfx_sync_none), then
 // by its step:
 //  0: copies the model name (0x8007F690) to the roster name id (0x8007F430);
-//  1: builds the appearance on the stack (appearance_unpack of func_80009BA8(name, bank) for name > 0, else
-//     func_8001C210(name, bank, appearance)), clears its byte 54, and calls func_80014CE0(slot, appearance,
-//     (s16)func_80009D50(name));
-//  2 / 3: func_80017C68(0x800A35D0 + 624 x slot, slot, 0) / (..., 1);
+//  1: builds the appearance on the stack (appearance_unpack of profile_appearance(name, bank) for name > 0, else
+//     appearance_fixed(name, bank, appearance)), clears its byte 54, and calls wrestler_model_build(slot, appearance,
+//     (s16)profile_byte1(name));
+//  2 / 3: model_load_parts(0x800A35D0 + 624 x slot, slot, 0) / (..., 1);
 //  then the step advances; any other step becomes -1 (loaded).
 // No Mercy: wrestler_models_load_tick (0x80015B68). Only one slot is stepped per call (No Mercy steps every active
 // slot); step 0 writes no bank byte; step 1 clears appearance byte 54 (No Mercy byte 9) and writes no 0x800A8970
 // counterpart.
-void wrestler_models_draw() {
+void wrestler_models_load_tick() {
     for (s32 slot = 0; slot < 4; slot++) {
         u32 step = 0x8007F698 + (u32)slot;          // s8[4]: model load step, -1 loaded (No Mercy A_MODEL_LOAD_STEP)
         u32 name = 0x8007F690 + 2u * (u32)slot;     // s16[4]: model name (No Mercy A_MODEL_NAME)
@@ -320,12 +320,12 @@ void wrestler_models_draw() {
             u8 app[64];  // sp+16
             s16 n = mem_s16(name);
             if (n > 0)
-                appearance_unpack(func_80009BA8(n, mem_s16(bank)), app);
+                appearance_unpack(profile_appearance(n, mem_s16(bank)), app);
             else
-                func_8001C210(n, mem_s16(bank), app);
+                appearance_fixed(n, mem_s16(bank), app);
             app[54] = 0;  // sb zero, 70(sp)
-            s16 profile = func_80009D50(mem_s16(name));
-            func_80014CE0((s16)slot, app, profile);
+            s16 profile = profile_byte1(mem_s16(name));
+            wrestler_model_build((s16)slot, app, profile);
         } else if (cur < 2) {
             if (cur != 0) {
                 mem_w8(step, 0xFF);
@@ -333,9 +333,9 @@ void wrestler_models_draw() {
             }
             mem_w16(0x8007F430 + 2u * (u32)slot, mem_u16(name));  // roster name id (No Mercy A_ROSTER_NAME)
         } else if (cur == 2) {
-            func_80017C68(0x800A35D0 + 624u * (u32)slot, (s16)slot, 0);
+            model_load_parts(0x800A35D0 + 624u * (u32)slot, (s16)slot, 0);
         } else if (cur == 3) {
-            func_80017C68(0x800A35D0 + 624u * (u32)slot, (s16)slot, 1);
+            model_load_parts(0x800A35D0 + 624u * (u32)slot, (s16)slot, 1);
         } else {
             mem_w8(step, 0xFF);
             return;

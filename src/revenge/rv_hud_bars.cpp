@@ -199,7 +199,7 @@ void hud_banner_play() {
 // gives each three 512-byte buffers (0x8005AAA0 + 16 i); with the second it sets the byte pairs 0x80070478 + 2 i to
 // (-1, 2).
 // No Mercy: hud_init (0x800DDB10) by name only; nothing in No Mercy's HUD set-up matches this code.
-void hud_init() {
+void arena_props_build() {
     mem_w32(0x8005AAE0, scenery_object(0x8005AAE8, 0x80036D40, 0x80036D44, 2));
     mem_w32(0x8005AB40, scenery_object(0x8005AB48, 0x80036D40, 0x80036D48, 2));
     mem_w32(0x8005ABA0, scenery_object(0x8005ABA8, 0x80036D4C, 0x80036D54, 3));

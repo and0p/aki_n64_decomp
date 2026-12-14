@@ -212,7 +212,7 @@ void object_model_update(s32 obj, s32 holder, s32 type, void *io) {
                 mem_w8(colour_rec + 0xD, 6);
                 mem_w8(colour_rec + 0xE, 0);
                 mem_w8(colour_rec + 0xF, 0);
-                mem_w16(0x80070B14 + 2u * (u32)(s32)obj16, func_80011B24(obj16));  // ? the object's 5551 colour
+                mem_w16(0x80070B14 + 2u * (u32)(s32)obj16, object_fx_colour(obj16));  // ? the object's 5551 colour
                 mem_w8(model + 1, 0);
                 break;
             }
@@ -223,7 +223,7 @@ void object_model_update(s32 obj, s32 holder, s32 type, void *io) {
                 mem_w8(colour_rec + 0xE, 0);
                 mem_w8(colour_rec + 0xF, 0);
                 mem_w8(colour_rec + 0xD, colour);
-                mem_w16(0x80070B14 + 2u * (u32)(s32)obj16, func_80011B24(obj16));
+                mem_w16(0x80070B14 + 2u * (u32)(s32)obj16, object_fx_colour(obj16));
                 mem_w8(model + 1, 0);
                 break;
             }

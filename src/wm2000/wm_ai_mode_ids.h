@@ -64,8 +64,8 @@ enum Id : s32 {
     DropOffApron = 27,
     /// 28, ai_mode_28_leave_ring. Out of the ring through the ropes toward the opponent's side; gives up under over-the-top rules or near count-out.
     LeaveRingThroughRopes = 28,
-    /// 29, ai_mode_29_walk. In the ring with the opponent on the floor: walks the ropes to it and presses A at it.
-    WalkToOpponent = 29,
+    /// 29, ai_mode_29_walk. In the ring with the opponent on the floor: walks the ropes to it and presses A at it, the dive (state 125). Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk).
+    DiveAtOpponentOnFloor = 29,
     /// 30, ai_mode_30_taunt. Runs ai_stick_taunt unless the meter is in a mode (flags_ee 0x02) or the taunt trait is 2, then Think.
     TauntUnlessMeterMode = 30,
     /// 31, ai_mode_31_walk_to_opponent. Walks toward the opponent for up to 15 frames, ending within 180, on an opponent state change or off its feet.
@@ -94,8 +94,8 @@ enum Id : s32 {
     ApronWaitAndTaunt = 42,
     /// 43, ai_mode_43_grapple_move. Walks in, runs, and holds a picked move's buttons as it reaches the opponent.
     RunThenMove = 43,
-    /// 44, ai_mode_44_c_left. Holds C-left until out of state 57 (the approach to a downed opponent).
-    PressCLeftAtDownedOpponent = 44,
+    /// 44, ai_mode_44_c_left. Holds C-left until out of state 57 (0x39 FlipDownedOpponentAttacker: turning the downed opponent over). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour).
+    FlipDownedOpponent = 44,
     /// 45, ai_mode_45_react_dazed. With a skill roll presses A, L, R or B at a dazed, knocked-back or off-balance opponent.
     ReactToDazedOpponent = 45,
     /// 46, ai_mode_46_get_up. While getting up (state 82) decides what to do as it rises.

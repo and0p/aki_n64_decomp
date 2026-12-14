@@ -258,7 +258,7 @@ u32 material_dl_build(u32 part, s16 mode) {
 
 // N64 0x800056CC: the eye last given to the view builders (0x80048580).
 // No Mercy: camera_eye_get (0x8000E670). No difference found.
-void func_800056CC(f32 *x, f32 *y, f32 *z) {
+void camera_eye_get(f32 *x, f32 *y, f32 *z) {
     *x = mem_f32(0x80048580);  // camera eye (No Mercy A_CAM_EYE)
     *y = mem_f32(0x80048584);
     *z = mem_f32(0x80048588);

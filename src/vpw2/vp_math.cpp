@@ -85,11 +85,11 @@ void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
 }
 
 // N64 0x8013F6E0: angle (4096 = a turn) of an x / z vector, measured from +z: the arctangent
-// (func_80004228, No Mercy's atan2f_n64), then radians to angle units in double, truncated toward
+// (atan2f_n64, No Mercy's atan2f_n64), then radians to angle units in double, truncated toward
 // zero (float_to_angle, inlined). Not wrapped.
 // No Mercy: vec_xz_angle (0x8012ED34). No difference found (float_to_angle is inlined here).
 s32 vec_xz_angle(f32 x, f32 z) {
-    f32 radians = func_80004228(x, z);
+    f32 radians = atan2f_n64(x, z);
     return (s32)((f64)radians * 651.8986469044033);
 }
 
@@ -170,7 +170,7 @@ void mtx_identity(f32 *m) {
 }
 
 // N64 0x800344C0: a scale matrix (guScaleF): x, y, z (a1-a3) on the diagonal, 1 at [15], zero elsewhere; all 16
-// words stored by the function itself. Also known as func_800344C0.
+// words stored by the function itself. Also known as mtx_scale.
 // No Mercy: mtx_scale (0x80038A00). No difference found.
 void mtx_scale(f32 *m, f32 x, f32 y, f32 z) {
     for (u32 i = 0; i < 16; i++)

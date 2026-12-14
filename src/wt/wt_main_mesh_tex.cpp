@@ -5,10 +5,10 @@
 
 namespace wt {
 
-// N64 0x800065C8: mirrors the sprite's texture (word +24) left to right (func_80008424).
-// No Mercy: sprite_flip_x (0x8000D230). The texture word is at +24 (No Mercy +32); the mirror is func_80008424
+// N64 0x800065C8: mirrors the sprite's texture (word +24) left to right (tex_mirror_x).
+// No Mercy: sprite_flip_x (0x8000D230). The texture word is at +24 (No Mercy +32); the mirror is tex_mirror_x
 // (No Mercy's tex_mirror_x, func_80010170).
-void sprite_flip_x(u32 sprite) { func_80008424(mem_u32(sprite + 24)); }
+void sprite_flip_x(u32 sprite) { tex_mirror_x(mem_u32(sprite + 24)); }
 
 // N64 0x800065E8: sets a display record's vertex load: +0 = 1, +44 = count, +46 = first index, +48 = verts +
 // first * 16 (the first vertex), or 0 when count is 0.
@@ -68,13 +68,13 @@ void camera_set_view(u32 cam, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32
 // N64 0x80006630: seam skinning of a model part (`part`: +2 s8 vertex count, +4 s8 count A, +5 s8 count B, +12 its
 // vertex buffer, +32 / +36 two extra display records). Only when both A and B are positive:
 // - the node's own display record (node +20) loads count - (A + B) vertices from index A + B (own matrix);
-// - record +36 (allocated with func_80001860(node), which appends it to the node's chain, when zero; when it already
+// - record +36 (allocated with node_display_append(node), which appends it to the node's chain, when zero; when it already
 //   exists it is linked after the node's own record) loads B vertices from index A, with node_b's matrix (+4);
 // - record +32 (likewise, linked after record +36) loads A vertices from index 0, with node_a's matrix (+4).
 // Otherwise the existing extra records get a zero-vertex load and the node's own record is left alone.
 // No Mercy: mesh_split_seam (0x8000D284). Offsets differ (vertices +12, records +32 / +36). Nothing is done unless
 // both counts are positive (No Mercy handles each count on its own and always reloads the node's record); a
-// record allocated here is not linked by this function (func_80001860 appends it), and no +8 chain ends are
+// record allocated here is not linked by this function (node_display_append appends it), and no +8 chain ends are
 // written.
 void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a) {
     if (mem_s8(part + 5) > 0 && mem_s8(part + 4) > 0) {
@@ -83,12 +83,12 @@ void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a) {
         if (rec_b != 0)
             mem_w32(own + 8, rec_b);
         else
-            mem_w32(part + 36, func_80001860(node));
+            mem_w32(part + 36, node_display_append(node));
         u32 rec_a = mem_u32(part + 32);
         if (rec_a != 0)
             mem_w32(mem_u32(part + 36) + 8, rec_a);
         else
-            mem_w32(part + 32, func_80001860(node));
+            mem_w32(part + 32, node_display_append(node));
         s32 seam = mem_s8(part + 5) + mem_s8(part + 4);
         disp_rec_set_verts(own, mem_u32(part + 12), (s16)(mem_s8(part + 2) - seam), (s16)seam);
         mem_w32(mem_u32(part + 36) + 4, node_b);

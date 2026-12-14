@@ -702,7 +702,7 @@ enum Bits : u8 {
 // once-per-match latches. Cleared by wrestler_reset (wm_frame.cpp:709).
 namespace bonus_flags {
 enum Bits : u8 {
-    RegionBrokenInHold = 0x1,  // a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 13 passed (attrs +0x30 bit 0x04000000): 100 spirit at frame 40 and the func_80013CBC stamp; carried into the results and re-stamped at the pre-bell
+    RegionBrokenInHold = 0x1,  // a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 13 passed (attrs +0x30 bit 0x04000000): 100 spirit at frame 40 and the face_alt_apply stamp; carried into the results and re-stamped at the pre-bell
     Bled = 0x2,                // this wrestler has started bleeding
     FinisherTauntUsed = 0x4,   // the once-a-match finisher taunt boost (flags_ee FinisherTauntBoost) has been used
     LockupStruggleUsed = 0x8,  // this wrestler started the lock-up struggle (flags78 0x80000) this match; neither wrestler may start another while either has it

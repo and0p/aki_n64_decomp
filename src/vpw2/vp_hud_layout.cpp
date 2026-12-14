@@ -133,9 +133,9 @@ void hud_counts_tick() {
                 if (sound >= 0) {
                     s32 event_step = mem_s16(A_CLOCK_EVENT_STEP);
                     if (event_step == 6) {
-                        func_80016C88((s16)sound);  // ? a sound / voice start (main segment), id from 0x80151C48[event]
+                        sfx_bank1_play((s16)sound);  // ? a sound / voice start (main segment), id from 0x80151C48[event]
                     } else if (event_step == 78) {
-                        func_80016C88(mem_s16(0x80151C68 + 2 * event));  // ? the second one, from 0x80151C68[event]
+                        sfx_bank1_play(mem_s16(0x80151C68 + 2 * event));  // ? the second one, from 0x80151C68[event]
                     }
                 }
                 mem_w16(A_CLOCK_EVENT_STEP, (u16)(mem_u16(A_CLOCK_EVENT_STEP) + 1));

@@ -101,7 +101,7 @@ void hud_layout() {
 // for a loser); the human-loser count reads g_slot_pad; a team win shows both partners when the winner's
 // partner slot (winner | 1) holds a wrestler (g_roster_slots > 0), else the winner alone (Revenge: slot 2
 // alone in a handicap match); the names come from results_name_text; the decision prefix moves the message
-// up 30 only in team matches; the text is loaded with text_load(.., 264).
+// up 30 only in team matches; the text is loaded with text_create(.., 264).
 // - Stores the margin in 0x800F01BA and clears 0x800EFE88.
 // - Scans the four slots of g_match_result: bit 1 << i marks the winner (last one kept); otherwise bit
 //   0x10 << i a loser (last one kept), counting the losers with a pad.
@@ -110,7 +110,7 @@ void hud_layout() {
 // - Otherwise: the name shown is the winner's, or the loser's when the winner has no pad and exactly one loser
 //   has; under result 0x400 a prefix first (0x800E6A3C when the winner is shown, 0x800E6A54 otherwise); then
 //   the result line.
-// - text_load(the buffer at 0x800F0144, 264) into 0x800F0140, and 0x800F0138 = 0.
+// - text_create(the buffer at 0x800F0144, 264) into 0x800F0140, and 0x800F0138 = 0.
 void results_screen(s16 margin) {
     if (mem_s16(A_TEXT_B_SHOW) >= 0)  // s16: the result message is made (negative: not yet)
         return;
@@ -182,7 +182,7 @@ void results_screen(s16 margin) {
         else
             str_copy(cursor, 0x800E6A78);
     }
-    mem_w32(A_TEXT_B_TEXT, text_load(mem_u32(A_TEXT_B_BUF), 264));  // the message's text handle
+    mem_w32(A_TEXT_B_TEXT, text_create(mem_u32(A_TEXT_B_BUF), 264));  // the message's text handle
     mem_w16(A_TEXT_B_REC, 0);  // ? s16 cleared
 }
 
@@ -6506,18 +6506,18 @@ void ai_mode_45_tag() {
 // runs the opening white fade-out, the closing white fade-in (match flag 0x80) and match_tick while not paused,
 // then the pause menu, the end timer, the pause button, match_draw and the music.
 // Revenge: match_run (0x80090030). Same frame loop, with these differences:
-// - Set-up is func_80005A58(0), func_80005874(15), match_load_movesets, match_setup, pause_menu_init,
-//   func_8000441C(byte 0x8006201B), with no gfx_sync_reset.
-// - nullsub_1 (which returns the word at 0x8003CCF4, unused) is called at the start and end of every frame.
+// - Set-up is rumble_reset(0), pads_read_mask_set(15), match_load_movesets, match_setup, pause_menu_init,
+//   sfx_master_volume_set(byte 0x8006201B), with no gfx_sync_reset.
+// - sched_frame_count (which returns the word at 0x8003CCF4, unused) is called at the start and end of every frame.
 // - The end timer at 1 only sets match flag 0x80 (no audio_voices_set); the restart flag is a s16.
 // - The pause test checks the pads of slots 3..1 (g_slot_pad) and then pad 0 unconditionally; only Start
 //   (not B) unpauses, and the unpause test is also gated by the opening fade / match ending / 0x800EFE86.
-// - The music is func_8000E218(track, fade) every frame from the start: the track is picked once 0x800EFE86
-//   is clear (byte 0x80062019, +14 when slot 3 is filled, and func_80003E2C(byte 0x8006201A)), and becomes 9
+// - The music is music_update(track, fade) every frame from the start: the track is picked once 0x800EFE86
+//   is clear (byte 0x80062019, +14 when slot 3 is filled, and music_volume_set(byte 0x8006201A)), and becomes 9
 //   with fade 8 while 0x800EFE84 is set.
-// - Tear-down calls func_8000DCBC(0) three times and no audio_voices_set / gfx_sync_reset.
-// - Set-up: func_80005A58(0), func_80005874(15), match_load_movesets, match_setup, pause_menu_init,
-//   func_8000441C(s8 at 0x8006201B).
+// - Tear-down calls crowd_sound_stop_last(0) three times and no audio_voices_set / gfx_sync_reset.
+// - Set-up: rumble_reset(0), pads_read_mask_set(15), match_load_movesets, match_setup, pause_menu_init,
+//   sfx_master_volume_set(s8 at 0x8006201B).
 // - Not paused: the opening fade (fade_out_step) until it returns 0; once match flag 0x80 is set, the fade to
 //   white (fade_in_step) ends the loop when it returns 0; match_tick unless the loop is ending.
 // - pause_menu_update(pause pad): 2 and above clear the pause pad; above 2 starts the 60-frame end timer, and 3
@@ -6526,9 +6526,9 @@ void ai_mode_45_tag() {
 // - With no end timer, the opening fade over, the match not ending and 0x800EFE86 clear: with no pause pad, the
 //   pad of slot 3, 2 or 1 pressing Start pauses (the lowest such slot wins), then pad 0 pressing Start makes it
 //   1; with a pause pad, that pad pressing Start unpauses.
-// - match_draw(pause result); then the music; nullsub_1.
-// - Tear-down: an end timer still set clears g_match_result; func_80005A58(1), pads_read(0),
-//   func_8000DCBC(0) x3, match_hud_free, match_free.
+// - match_draw(pause result); then the music; sched_frame_count.
+// - Tear-down: an end timer still set clears g_match_result; rumble_reset(1), pads_read(0),
+//   crowd_sound_stop_last(0) x3, match_hud_free, match_free.
 void match_run() {
     s16 opening_fade = 1;  // sp+74: the opening fade-out still runs
     s16 music_track = 0;   // s5
@@ -6538,14 +6538,14 @@ void match_run() {
     s16 pause_pad = 0;     // s0: 1-4, the pad that paused
     s32 done = 0;          // fp: the closing fade is over: leave the loop
     s16 end_timer = 0;     // s4
-    func_80005A58(0);
-    func_80005874(15);
+    rumble_reset(0);
+    pads_read_mask_set(15);
     match_load_movesets();
     match_setup();
     pause_menu_init();
-    func_8000441C(mem_s8(0x8006201B));
+    sfx_master_volume_set(mem_s8(0x8006201B));
     do {
-        nullsub_1();  // its result (the word at 0x8003CCF4) is stored to the stack and never read
+        sched_frame_count();  // its result (the word at 0x8003CCF4) is stored to the stack and never read
         pads_read(0);
         if (pause == pause_result::Running) {
             if (opening_fade != 0)
@@ -6600,18 +6600,18 @@ void match_run() {
             music_track = mem_u8(0x80062019);  // the match's music track
             if (mem_s32(A_ROSTER_SLOTS + 0xC) != -1)  // slot 3 filled
                 music_track = (s16)(music_track + 14);
-            func_80003E2C(mem_s8(0x8006201A));
+            music_volume_set(mem_s8(0x8006201A));
         }
-        func_8000E218(music_track, music_fade);
-        nullsub_1();
+        music_update(music_track, music_fade);
+        sched_frame_count();
     } while (done == 0);
     if (end_timer != 0)
         mem_w32(A_MATCH_RESULT, 0);
-    func_80005A58(1);
+    rumble_reset(1);
     pads_read(0);
-    func_8000DCBC(0);
-    func_8000DCBC(0);
-    func_8000DCBC(0);
+    crowd_sound_stop_last(0);
+    crowd_sound_stop_last(0);
+    crowd_sound_stop_last(0);
     match_hud_free();
     match_free();
 }
@@ -8207,17 +8207,17 @@ s16 ai_evade_direction() {
 // - Overview: it loads the match with wrestlers 259 and 1 in slots 0 and 1, then plays nine scenes of two models
 //   running fixed animations at fixed places, with camera presets, a white fade-out at the start, a black fade
 //   between scenes 2 and 4 and a fade to white at the end or when any pad holds a button. Then frees the match.
-// - Set-up: func_80005874(15); slots 0/1 get roster 259 / 1 (costumes 0 / 1), slots 2/3 empty; match_setup; camera
+// - Set-up: pads_read_mask_set(15); slots 0/1 get roster 259 / 1 (costumes 0 / 1), slots 2/3 empty; match_setup; camera
 //   preset 19 (0x800F054C); 0x8004B89C and 0x80032B60 cleared; crowd sounds 187 and 189.
 // - Each frame: pads_read(1); any pad holding a button (see the `?` below) marks the skip; a skip while no black fade
-//   runs and the scene is not ending starts the ending (func_8000DCBC(0) twice, sounds 188 / 190 before scene 4).
+//   runs and the scene is not ending starts the ending (crowd_sound_stop_last(0) twice, sounds 188 / 190 before scene 4).
 // - The opening fade from white (fade_out_step(255, 255, 255)) until it returns 0 or the ending starts; the fade from
 //   black (fade_out_step(0, 0, 0)) started by scene 4; the ending fade to white (fade_in_step(255, 255, 255)) ends the
 //   loop when it returns 0.
 // - The scene (jump table 0x800E67E0): 0 and 1 loop two animations for 151 / 121 frames; 2 drops model 1 from y 590
 //   to the mat and fades to black, then jumps to scene 4 (3 is never reached: it and 9 and above start the ending);
 //   4-8 load two other wrestlers and play one animation each; scene 8 starts the ending 32 frames before its end.
-// - func_8000E218(0, 1), match_draw(0); after the loop 0x80032B60 = 1 and match_free.
+// - music_update(0, 1), match_draw(0); after the loop 0x80032B60 = 1 and match_free.
 void scripted_cutscene_run() {
     // Two local records the models are animated at: x, y, z then the facing (model_animate reads +12).
     struct ModelPlace {
@@ -8241,7 +8241,7 @@ void scripted_cutscene_run() {
     // written before (sp+110 / sp+108); every scene that reads them sets them on its first frame.
     s16 anim1 = 0;
     s16 anim0 = 0;
-    func_80005874(15);
+    pads_read_mask_set(15);
     mem_w32(A_ROSTER_SLOTS + 0, 259);  // slot 0: group 1, roster index 2
     mem_w32(A_SLOT_BANK_IN, 0);            // slot 0's costume (s32 per slot after g_roster_slots)
     mem_w32(A_ROSTER_SLOTS + 4, 1);    // slot 1: group 0, roster index 0
@@ -8252,8 +8252,8 @@ void scripted_cutscene_run() {
     mem_w16(A_CAM_REQUEST, 19);  // camera request (s16; camera_update): preset 19
     mem_w16(0x8004B89C, 0);   // ? s16, set to 1 when scene 2 ends
     mem_w16(0x80032B60, 0);   // ? s16, set to 1 when the cut-scene is over
-    host_sfx(187);  // crowd_sound_play
-    host_sfx(189);  // crowd_sound_play
+    host_sfx(187);  // crowd_sfx_play
+    host_sfx(189);  // crowd_sfx_play
     do {
         pads_read(1);
         // ? The original ORs the four pads' held words (g_pads[n] +4) as booleans and masks the 0/1 result with
@@ -8264,11 +8264,11 @@ void scripted_cutscene_run() {
             skip = 1;
         if (skip != 0 && black == 0 && ending == 0) {
             ending = 1;
-            func_8000DCBC(0);
-            func_8000DCBC(0);
+            crowd_sound_stop_last(0);
+            crowd_sound_stop_last(0);
             if (scene < 4) {
-                host_sfx(188);  // crowd_sound_play
-                host_sfx(190);  // crowd_sound_play
+                host_sfx(188);  // crowd_sfx_play
+                host_sfx(190);  // crowd_sfx_play
             }
         }
         if (fade_from_white != 0 && ending == 0)
@@ -8324,9 +8324,9 @@ void scripted_cutscene_run() {
             if (frame == 1) {
                 gfx_sync_reset();
                 mem_w16(A_CAM_REQUEST, 138);  // camera preset 138
-                func_8000CD08(1, 258, 0, 0, 0, 0, 0);  // slot 1 becomes roster 258
-                func_8000CE84(1, 0);  // model_load_textures(1, 0)
-                func_8000CE84(1, 1);  // model_load_textures(1, 1)
+                model_reload(1, 258, 0, 0, 0, 0, 0);  // slot 1 becomes roster 258
+                model_reload_textures(1, 0);  // model_load_textures(1, 0)
+                model_reload_textures(1, 1);  // model_load_textures(1, 1)
                 weapon_model_set(0, 1, 0, 0);  // weapon object 0: ? type 0, held by slot 1
                 place0.pos.y = 90.0f;
                 place0.facing = 0;
@@ -8367,15 +8367,15 @@ void scripted_cutscene_run() {
                 gfx_sync_reset();
                 mem_w16(A_CAM_REQUEST, 147);  // camera preset 147
                 if (ending == 0) {
-                    host_sfx(188);  // crowd_sound_play
-                    host_sfx(190);  // crowd_sound_play
+                    host_sfx(188);  // crowd_sfx_play
+                    host_sfx(190);  // crowd_sfx_play
                 }
-                func_8000CD08(0, 1, 1, 0, 0, 0, 0);  // slot 0 becomes roster 1, costume 1
-                func_8000CE84(0, 0);
-                func_8000CE84(0, 1);
-                func_8000CD08(1, 257, 0, 0, 0, 0, 0);  // slot 1 becomes roster 257
-                func_8000CE84(1, 0);
-                func_8000CE84(1, 1);
+                model_reload(0, 1, 1, 0, 0, 0, 0);  // slot 0 becomes roster 1, costume 1
+                model_reload_textures(0, 0);
+                model_reload_textures(0, 1);
+                model_reload(1, 257, 0, 0, 0, 0, 0);  // slot 1 becomes roster 257
+                model_reload_textures(1, 0);
+                model_reload_textures(1, 1);
                 place0.pos.x = 0.0f;
                 place0.pos.y = 90.0f;
                 place0.facing = 2048;
@@ -8408,12 +8408,12 @@ void scripted_cutscene_run() {
                 anim1 = 3977;
                 gfx_sync_reset();
                 mem_w16(A_CAM_REQUEST, 136);  // camera preset 136
-                func_8000CD08(0, 269, 0, 0, 0, 0, 0);  // slot 0 becomes roster 269
-                func_8000CE84(0, 0);
-                func_8000CE84(0, 1);
-                func_8000CD08(1, 3, 0, 0, 0, 0, 0);  // slot 1 becomes roster 3
-                func_8000CE84(1, 0);
-                func_8000CE84(1, 1);
+                model_reload(0, 269, 0, 0, 0, 0, 0);  // slot 0 becomes roster 269
+                model_reload_textures(0, 0);
+                model_reload_textures(0, 1);
+                model_reload(1, 3, 0, 0, 0, 0, 0);  // slot 1 becomes roster 3
+                model_reload_textures(1, 0);
+                model_reload_textures(1, 1);
                 place0.facing = 2048;
                 place1.facing = 0;
                 frame0 = 0;
@@ -8438,12 +8438,12 @@ void scripted_cutscene_run() {
                 anim1 = 3923;
                 gfx_sync_reset();
                 mem_w16(A_CAM_REQUEST, 135);  // camera preset 135
-                func_8000CD08(0, 6, 0, 0, 0, 0, 0);  // slot 0 becomes roster 6
-                func_8000CE84(0, 0);
-                func_8000CE84(0, 1);
-                func_8000CD08(1, 267, 0, 0, 0, 0, 0);  // slot 1 becomes roster 267
-                func_8000CE84(1, 0);
-                func_8000CE84(1, 1);
+                model_reload(0, 6, 0, 0, 0, 0, 0);  // slot 0 becomes roster 6
+                model_reload_textures(0, 0);
+                model_reload_textures(0, 1);
+                model_reload(1, 267, 0, 0, 0, 0, 0);  // slot 1 becomes roster 267
+                model_reload_textures(1, 0);
+                model_reload_textures(1, 1);
                 place0.pos.x = 0.0f;
                 place1.pos.x = 0.0f;
                 frame0 = 0;
@@ -8464,12 +8464,12 @@ void scripted_cutscene_run() {
                 anim1 = 4121;
                 gfx_sync_reset();
                 mem_w16(A_CAM_REQUEST, 137);  // camera preset 137
-                func_8000CD08(0, 258, 0, 0, 0, 0, 0);  // slot 0 becomes roster 258
-                func_8000CE84(0, 0);
-                func_8000CE84(0, 1);
-                func_8000CD08(1, 4, 0, 0, 0, 0, 0);  // slot 1 becomes roster 4
-                func_8000CE84(1, 0);
-                func_8000CE84(1, 1);
+                model_reload(0, 258, 0, 0, 0, 0, 0);  // slot 0 becomes roster 258
+                model_reload_textures(0, 0);
+                model_reload_textures(0, 1);
+                model_reload(1, 4, 0, 0, 0, 0, 0);  // slot 1 becomes roster 4
+                model_reload_textures(1, 0);
+                model_reload_textures(1, 1);
                 place0.pos.z = 0.0f;
                 place0.facing = 2048;
                 place1.facing = 2048;
@@ -8494,12 +8494,12 @@ void scripted_cutscene_run() {
                 anim1 = 5498;
                 gfx_sync_reset();
                 mem_w16(A_CAM_REQUEST, 142);  // camera preset 142
-                func_8000CD08(0, 259, 0, 0, 0, 0, 0);  // slot 0 becomes roster 259
-                func_8000CE84(0, 0);
-                func_8000CE84(0, 1);
-                func_8000CD08(1, 7, 0, 0, 0, 0, 0);  // slot 1 becomes roster 7
-                func_8000CE84(1, 0);
-                func_8000CE84(1, 1);
+                model_reload(0, 259, 0, 0, 0, 0, 0);  // slot 0 becomes roster 259
+                model_reload_textures(0, 0);
+                model_reload_textures(0, 1);
+                model_reload(1, 7, 0, 0, 0, 0, 0);  // slot 1 becomes roster 7
+                model_reload_textures(1, 0);
+                model_reload_textures(1, 1);
                 place0.facing = 2048;
                 place1.facing = 0;
                 frame0 = 0;
@@ -8525,7 +8525,7 @@ void scripted_cutscene_run() {
             break;
         }
         frame++;
-        func_8000E218(0, 1);
+        music_update(0, 1);
         match_draw(0);
     } while (done == 0);
     mem_w16(0x80032B60, 1);  // ? s16: the cut-scene is over
@@ -8564,7 +8564,7 @@ void arena_build(s16 wrestler_count, s16 arena) {
     else
         mem_w16(A_ARENA_LOW_DETAIL, 1);
     // The arena root node (0x800E9938, 220-byte nodes) and its part record (0x800EAD00, 40 bytes each).
-    func_80005F5C(A_ARENA_NODES, A_ARENA_PARTS, 6, 0.0f, 0.0f, 0.0f);
+    node_sprite_init(A_ARENA_NODES, A_ARENA_PARTS, 6, 0.0f, 0.0f, 0.0f);
     if (mem_u32(A_RING_PALETTE_LISTS + 4 * (s32)mem_s16(A_ARENA)) != 0) {
         node_bind_model(A_ARENA_NODES, A_RING_LIST_PARTS, mem_u32(A_RING_LIST), 2);
         draw_list_add_unique(A_ARENA_NODES);
@@ -8583,8 +8583,8 @@ void arena_build(s16 wrestler_count, s16 arena) {
     if (mem_s16(A_ARENA_LOW_DETAIL) == 0) {
         mem_w32(0x800E9940, 0x800E9AF0);  // root +8: node 2
         mem_w32(0x800E993C, 0x800E9A14);  // root +4: node 1 (its child)
-        func_80005F5C(0x800E9A14, 0x800EAD28, 0, 0.0f, 500.0f, 0.0f);
-        func_80005FA0(0x800E9A14, 0x800EAD28, 991, 0, 0, 0);
+        node_sprite_init(0x800E9A14, 0x800EAD28, 0, 0.0f, 500.0f, 0.0f);
+        node_setup_part(0x800E9A14, 0x800EAD28, 991, 0, 0, 0);
         texture_load_bind(0x800EAD28, 993, 992);
         mem_wf32(mem_u32(0x800E9A28) + 36, 3500.0f);  // node 1's display record (+0x14): +36 (f32 at 0x800E6820)
         mem_w32(mem_u32(0x800E9A28), 0);  // shown
@@ -8598,12 +8598,12 @@ void arena_build(s16 wrestler_count, s16 arena) {
         f32 side_rotation[16];  // sp+152
         mtx_rotate_y(side_rotation, (f32)((f64)side * 90.0));  // f64 90.0 at 0x800E6828
         for (u32 j = 0; j != 3; j++) {
-            func_80005F5C(node, part, 3, 0.0f, (f32)mem_u8(0x800E6284 + j), 0.0f);  // u8[3]: y of the 3 pieces
+            node_sprite_init(node, part, 3, 0.0f, (f32)mem_u8(0x800E6284 + j), 0.0f);  // u8[3]: y of the 3 pieces
             if (mem_u8(0x800E6288 + (s32)mem_s16(A_ARENA)) == 0) {  // u8[4] per arena: which mesh / texture set
-                func_80005FA0(node, part, mem_s16(0x800E628C + 2 * j), 0, 0, node + 220);
+                node_setup_part(node, part, mem_s16(0x800E628C + 2 * j), 0, 0, node + 220);
                 texture_load_bind(part, mem_s16(0x800E629C + 2 * j), mem_s16(tex_row + 2 * j));
             } else {
-                func_80005FA0(node, part, mem_s16(0x800E6294 + 2 * j), 0, 0, node + 220);
+                node_setup_part(node, part, mem_s16(0x800E6294 + 2 * j), 0, 0, node + 220);
                 texture_load_bind(part, mem_s16(0x800E62A4 + 2 * j), mem_s16(tex_row + 2 * j));
             }
             // node matrix (+0x1C) = side_rotation x node matrix; mtx_mul_obj takes host matrices: copied out and back.
@@ -8618,7 +8618,7 @@ void arena_build(s16 wrestler_count, s16 arena) {
             part += 40;
             node += 220;
         }
-        func_80005F5C(node, part, 0, 0.0f, 0.0f, 0.0f);
+        node_sprite_init(node, part, 0, 0.0f, 0.0f, 0.0f);
         node_bind_model(node, A_SIDE_LIST_PARTS, mem_u32(A_SIDE_LIST), 0);
         draw_list_add_unique(node);
         mem_w32(node + 0, 0);
@@ -8631,8 +8631,8 @@ void arena_build(s16 wrestler_count, s16 arena) {
         after_next += 220;
         part += 40;
         node += 220;
-        func_80005F5C(node, part, 5, 0.0f, 0.0f, 0.0f);
-        func_80005FA0(node, part, 985, node - 220, 0, 0);
+        node_sprite_init(node, part, 5, 0.0f, 0.0f, 0.0f);
+        node_setup_part(node, part, 985, node - 220, 0, 0);
         u16 palette = mem_u16(mem_u32(0x800E6360 + 4 * (s32)mem_s16(A_ARENA)) + 2);  // the 2-part list's 2nd palette
         texture_load_bind(part, (s16)(palette + 1), (s16)palette);
         mem_w32(mem_u32(node + 20), 0);  // display record (+0x14) word 0: shown
@@ -8662,10 +8662,10 @@ void arena_free() {
     for (s32 i = 0; i < mem_s16(A_ARENA_NODE_COUNT); i++)  // the count is reread every pass
         node_buffers_free(A_ARENA_NODES + (u32)i * 220, A_ARENA_PARTS + (u32)i * 40);
     if (mem_u32(A_RING_PALETTE_LISTS + 4 * (s32)mem_s16(A_ARENA)) != 0) {  // the arena has a ring list
-        node_array_free(A_RING_LIST_PARTS, mem_u32(A_RING_LIST), 5);
+        scenery_object_free(A_RING_LIST_PARTS, mem_u32(A_RING_LIST), 5);
         mem_w32(A_RING_LIST, 0);
     }
-    node_array_free(A_SIDE_LIST_PARTS, mem_u32(A_SIDE_LIST), 2);
+    scenery_object_free(A_SIDE_LIST_PARTS, mem_u32(A_SIDE_LIST), 2);
     mem_w32(A_SIDE_LIST, 0);
     crowd_lists_free();
 }
@@ -8730,11 +8730,11 @@ void crowd_frame_swap() {
 // 0x800EB812 is set) and clears their pointers.
 void crowd_lists_free() {
     if (mem_s16(A_ARENA_LOW_DETAIL) == 0) {
-        node_array_free(A_CROWD_LIST_A_PARTS, mem_u32(A_CROWD_LIST_A), mem_s8(A_CROWD_PART_COUNTS + (s32)mem_s16(A_ARENA)));
-        node_array_free(A_CROWD_LIST_B_PARTS, mem_u32(A_CROWD_LIST_B), mem_s8(A_CROWD_PART_COUNTS + (s32)mem_s16(A_ARENA)));
+        scenery_object_free(A_CROWD_LIST_A_PARTS, mem_u32(A_CROWD_LIST_A), mem_s8(A_CROWD_PART_COUNTS + (s32)mem_s16(A_ARENA)));
+        scenery_object_free(A_CROWD_LIST_B_PARTS, mem_u32(A_CROWD_LIST_B), mem_s8(A_CROWD_PART_COUNTS + (s32)mem_s16(A_ARENA)));
     } else {
-        node_array_free(A_CROWD_LIST_A_PARTS, mem_u32(A_CROWD_LIST_A), 3);
-        node_array_free(A_CROWD_LIST_B_PARTS, mem_u32(A_CROWD_LIST_B), 3);
+        scenery_object_free(A_CROWD_LIST_A_PARTS, mem_u32(A_CROWD_LIST_A), 3);
+        scenery_object_free(A_CROWD_LIST_B_PARTS, mem_u32(A_CROWD_LIST_B), 3);
     }
     mem_w32(A_CROWD_LIST_A, 0);
     mem_w32(A_CROWD_LIST_B, 0);
@@ -8772,13 +8772,13 @@ void weapon_models_build() {
 // N64 0x80091D14: frees the four weapon display lists and their parts (built by weapon_models_build) and clears
 // their pointers.
 void weapon_models_free() {
-    node_array_free(A_OBJ_TYPE0_PARTS, mem_u32(A_OBJ_TYPE0_LIST), 2);
+    scenery_object_free(A_OBJ_TYPE0_PARTS, mem_u32(A_OBJ_TYPE0_LIST), 2);
     mem_w32(A_OBJ_TYPE0_LIST, 0);
-    node_array_free(A_OBJ_TYPE1_PARTS, mem_u32(A_OBJ_TYPE1_LIST), 2);
+    scenery_object_free(A_OBJ_TYPE1_PARTS, mem_u32(A_OBJ_TYPE1_LIST), 2);
     mem_w32(A_OBJ_TYPE1_LIST, 0);
-    node_array_free(A_OBJ_TYPE2_PARTS, mem_u32(A_OBJ_TYPE2_LIST), 3);
+    scenery_object_free(A_OBJ_TYPE2_PARTS, mem_u32(A_OBJ_TYPE2_LIST), 3);
     mem_w32(A_OBJ_TYPE2_LIST, 0);
-    node_array_free(A_OBJ_TYPE3_PARTS, mem_u32(A_OBJ_TYPE3_LIST), 3);
+    scenery_object_free(A_OBJ_TYPE3_PARTS, mem_u32(A_OBJ_TYPE3_LIST), 3);
     mem_w32(A_OBJ_TYPE3_LIST, 0);
 }
 
@@ -8904,7 +8904,7 @@ void weapon_model_set(s16 weapon, s16 holder, s16 type, u32 pose) {
 //   + k] is transformed into +44 + 12k.
 // - Held (s8 +2 >= 0): byte +24 copied from the holder's model node 17. On the floor, from the last point transformed
 //   (the last probe, or the origin): at height >= 90 within |x|, |z| < 230 (the ring) 4; at height >= 90 within the
-//   apron square (vec_xz_near_zero, |x|, |z| < 280) 5 if the table word 0x80058810 by quadrant ((x + z < 0) x 2 |
+//   apron square (point_in_ring_area, |x|, |z| < 280) 5 if the table word 0x80058810 by quadrant ((x + z < 0) x 2 |
 //   (x - z < 0)) is not 0, else 1; elsewhere the table word itself (its low byte).
 void weapons_draw() {
     for (s32 i = 0; i < 4; i++) {
@@ -8916,25 +8916,25 @@ void weapons_draw() {
         f32 rotation[16];  // sp+200
         f32 yaw[16];       // sp+264
         // 0x800E6850: f64 0.087890625 (360 / 4096)
-        mtx_rotate_xyz(rotation, (f32)((f64)mem_s32(model + 16) * 0.087890625),
+        mtx_rotate_joint(rotation, (f32)((f64)mem_s32(model + 16) * 0.087890625),
                        (f32)((f64)mem_s32(model + 20) * 0.087890625), (f32)((f64)mem_s32(model + 24) * 0.087890625));
         mtx_rotate_y(yaw, (f32)((f64)mem_s32(model + 28) * 0.087890625));
         // The original multiplies straight into node + 28 and sets the translation there; the host builds the
         // matrix in a local and copies it in.
         f32 local[16];
-        mtx_mul4(rotation, yaw, local);
+        mtx_mul(rotation, yaw, local);
         mtx_set_translation(local, mem_f32(model + 4), mem_f32(model + 8), mem_f32(model + 12));
         for (u32 k = 0; k < 16; k++)
             mem_wf32(node + 28 + 4 * k, local[k]);
         node_tree_update(node);
         u32 point = model + 32;  // the last point transformed (s4)
-        func_80013950(node + 92, 0.0f, 0.0f, 0.0f, model + 32, model + 36, model + 40);
+        mtx_mul_point(node + 92, 0.0f, 0.0f, 0.0f, model + 32, model + 36, model + 40);
         if (mem_s8(model + 3) != -1) {
             for (s32 k = 0; k < mem_s8(model + 1); k++) {
                 s32 probe = mem_s8(model + 3) * 4 + k;
                 point = model + 44 + 12 * k;
                 // s8 probe x / z per type (4 each) at 0x800E63E0 / 0x800E63F0
-                func_80013950(node + 92, (f32)mem_s8(0x800E63E0 + probe), 0.0f, (f32)mem_s8(0x800E63F0 + probe),
+                mtx_mul_point(node + 92, (f32)mem_s8(0x800E63E0 + probe), 0.0f, (f32)mem_s8(0x800E63F0 + probe),
                               point, point + 4, point + 8);
             }
         }
@@ -8950,15 +8950,15 @@ void weapons_draw() {
         // |x| and |z| are the inline abs.s (not a call to absf).
         if (90.0 <= (f64)y && (x < 0.0f ? -x : x) < 230.0f && (z < 0.0f ? -z : z) < 230.0f) {
             mem_w8(node + 24, 4);  // in the ring
-        } else if (90.0 <= (f64)y && vec_xz_near_zero(x, z) != 0) {
+        } else if (90.0 <= (f64)y && point_in_ring_area(x, z) != 0) {
             s32 quadrant = ((f64)(x + z) < 0.0 ? 1 : 0) << 1 | ((f64)(x - z) < 0.0 ? 1 : 0);
-            if (absf_b(quadrant) != 0)
+            if (ring_side_draw_mode(quadrant) != 0)
                 mem_w8(node + 24, 5);
             else
                 mem_w8(node + 24, 1);
         } else {
             s32 quadrant = ((f64)(x + z) < 0.0 ? 1 : 0) << 1 | ((f64)(x - z) < 0.0 ? 1 : 0);
-            mem_w8(node + 24, (u8)absf_b(quadrant));
+            mem_w8(node + 24, (u8)ring_side_draw_mode(quadrant));
         }
     }
 }
@@ -9076,7 +9076,7 @@ s32 hud_popup_slide_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sp
 }
 
 // N64 0x800952EC: builds every HUD node, sprite and texture for the match, then lays out the panels.
-// - The panel count (u8 0x800EFE80) = `wrestler_count`; func_8002910C (heap buffers and files 1, 2 ... for the
+// - The panel count (u8 0x800EFE80) = `wrestler_count`; texts_init (heap buffers and files 1, 2 ... for the
 //   HUD text); s16 0x800EFE84 = 0, 0x800EFE86 = 1, 0x800EFE88 = 0.
 // - Five image nodes 0x800EBEB0 (220 apart) by hud_node_init; eleven texture pairs 0x800EC300 (8 apart) from files
 //   633.. with palette 632.
@@ -9104,7 +9104,7 @@ s32 hud_popup_slide_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sp
 // - hud_layout.
 void hud_init(u8 wrestler_count) {
     mem_w8(A_HUD_PANEL_COUNT, wrestler_count);  // u8: the HUD panel count
-    func_8002910C();
+    texts_init();
     mem_w16(A_RESULT_SHOWN, 0);
     mem_w16(A_PLAY_LOCK, 1);
     mem_w16(A_PANELS_ON, 0);  // s16: panels on (set when the banner ends)
@@ -9750,8 +9750,8 @@ void hud_sprite_place(u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f32 
 // - No page shown (s16 0x800F0130 = -1).
 // - Each slot's page at 0x800F00A0 + 36 x slot holds three 12-byte text records (+0 s16 -1 hidden, +2 s16 1,
 //   +4 / +6 x / y from the s16 tables 0x800E6698 / 0x800E66A0, +8 text).
-// - A filled slot (g_roster_slots > 0) gets its name text in the third record (func_80029544(roster, costume
-//   0x80061838[slot]) loaded with text_load kind 264) and no text in the first two.
+// - A filled slot (g_roster_slots > 0) gets its name text in the third record (roster_name_text(roster, costume
+//   0x80061838[slot]) loaded with text_create kind 264) and no text in the first two.
 // - An empty slot gets no text in any.
 void hud_names_init() {
     mem_w16(A_BANNER_NAME, (u16)banner_name::None);  // the page shown: none
@@ -9771,8 +9771,8 @@ void hud_names_init() {
             mem_w32(page + 8, 0);
             mem_w32(page + 20, 0);
             // u32[4] at 0x80061838: the costume per slot
-            u32 name = func_80029544(roster, mem_u32(A_SLOT_BANK_IN + 4 * slot));
-            mem_w32(page + 32, text_load(name, 264));
+            u32 name = roster_name_text(roster, mem_u32(A_SLOT_BANK_IN + 4 * slot));
+            mem_w32(page + 32, text_create(name, 264));
         } else {
             for (s32 i = 0; i < 3; i++)
                 mem_w32(page + 12 * i + 8, 0);
@@ -9857,7 +9857,7 @@ void results_text_init() {
 
 // N64 0x800998EC: frees what results_text_init set up: each text record's text (when it has one) and string
 // buffer (0x800F0138 / 0x800F0144, 0x800F0148 / 0x800F0154, six records 0x800F0158 with buffers 0x800F01A0),
-// the four quad sprites 0x800EFFB0 (node_free), the four texture pairs 0x800EFF90 (ptr_pair_free) and the
+// the four quad sprites 0x800EFFB0 (sprite_free), the four texture pairs 0x800EFF90 (ptr_pair_free) and the
 // sprites 0x800F0050 and 0x800F0078. No pointer is cleared.
 void hud_buffers_free() {
     u32 text = mem_u32(A_TEXT_B_TEXT);
@@ -9875,11 +9875,11 @@ void hud_buffers_free() {
         heap_free(mem_u32(A_RESULT_LINE_BUFS + 4 * i));
     }
     for (u32 sprite = A_RESULT_SLOT_QUADS; sprite < A_RESULT_HEADER_QUAD_L; sprite += 40)
-        node_free(sprite);
+        sprite_free(sprite);
     for (u32 pair = A_RESULT_QUAD_TEXTURES; pair != A_RESULT_SLOT_QUADS; pair += 8)
         ptr_pair_free(pair);
-    node_free(A_RESULT_HEADER_QUAD_L);
-    node_free(A_RESULT_HEADER_QUAD_R);
+    sprite_free(A_RESULT_HEADER_QUAD_L);
+    sprite_free(A_RESULT_HEADER_QUAD_R);
 }
 
 // N64 0x80099A04: draws the results text record 0x800F0138 (hud_text_dl) into the display list at *dl while
@@ -9894,12 +9894,12 @@ void results_text_draw(u32 *dl) {
 
 // N64 0x80099A50: writes the name of the wrestler in `slot` at `cursor` in a results text buffer and returns the
 // new end of the text. The name is looked up from the slot's roster word (g_roster_slots) and the u32 beside it at
-// 0x80061838, and copied by attire_ptr (which drops the <...> / {...} markup).
+// 0x80061838, and copied by str_copy_marked (which drops the <...> / {...} markup).
 u32 results_name_text(u32 cursor, s16 slot) {
     // The slot is not checked (both tables are in RDRAM).
-    u32 name = func_80029568(mem_u32(A_ROSTER_SLOTS + 4 * (s32)slot),
+    u32 name = roster_name_text_b(mem_u32(A_ROSTER_SLOTS + 4 * (s32)slot),
                              mem_u32(A_SLOT_BANK_IN + 4 * (s32)slot));  // ? u32[4] after g_roster_slots
-    return attire_ptr(cursor, name);
+    return str_copy_marked(cursor, name);
 }
 
 // N64 0x80099AA4: lays out the results screen: resets the two header quads (0x800F0050 / 0x800F0078) and places them
@@ -10088,7 +10088,7 @@ void shadow_nodes_update(u32 nodes, s32 slot) {
 // - 4 inside the 224 square, or at y >= 90 inside the 230 square.
 // - Otherwise a value from the u32 table 0x80058810 by the diagonal quadrant of (x, z) (bit 1: x + z < 0,
 //   bit 0: x - z < 0).
-// - At y >= 90 inside the 280 square (vec_xz_near_zero) that table value only picks 1 (zero) or 5 (nonzero).
+// - At y >= 90 inside the 280 square (point_in_ring_area) that table value only picks 1 (zero) or 5 (nonzero).
 void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
     f32 abs_x = fabs_s(x);
     if (abs_x < 224.0f && fabs_s(z) < 224.0f) {
@@ -10099,16 +10099,16 @@ void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
         mem_w8(node + 24, 4);
         return;
     }
-    if (90.0 <= (f64)y && vec_xz_near_zero(x, z) != 0) {
+    if (90.0 <= (f64)y && point_in_ring_area(x, z) != 0) {
         s32 quadrant = ((f64)(x + z) < 0.0 ? 1 : 0) << 1 | ((f64)(x - z) < 0.0 ? 1 : 0);
-        if (absf_b(quadrant) == 0)
+        if (ring_side_draw_mode(quadrant) == 0)
             mem_w8(node + 24, 1);
         else
             mem_w8(node + 24, 5);
         return;
     }
     s32 quadrant = ((f64)(x + z) < 0.0 ? 1 : 0) << 1 | ((f64)(x - z) < 0.0 ? 1 : 0);
-    mem_w8(node + 24, (u8)absf_b(quadrant));
+    mem_w8(node + 24, (u8)ring_side_draw_mode(quadrant));
 }
 
 // N64 0x8009BEBC: eases the f32 at `cur` a tenth of the way toward the f32 at `goal`; when the step would be under 0.1
@@ -11466,7 +11466,7 @@ void ai_decide_grapple_or_finish() {
         return;
     }
     if (g_ai_cur_block->a28 >= 91 && chance_check(50)) {
-        ai_set_mode(ai_mode::PressCLeftAtDownedOpponent);  // 36
+        ai_set_mode(ai_mode::FlipDownedOpponent);  // 36
         return;
     }
     if (g_ai_cur_block->skill < 100)
@@ -13195,7 +13195,7 @@ u16 ai_steer_axis() {
 // - Every frame: flags_hi 0x400000 (the AI skips its mode).
 // - Step 0: wrestler_anim_invalidate; step 1, and on into step 1 the same frame.
 // - Step 1: move slot 146 (entrance pose) and its animation (mode 3); step 2.
-// - Step 2: keep_in_bounds_self (8.0, joints 0xFFFFE); flags_hi 0x8000 -> func_8000BA20(slot); flags_lo
+// - Step 2: keep_in_bounds_self (8.0, joints 0xFFFFE); flags_hi 0x8000 -> model_alt_look_apply(slot); flags_lo
 //   0x40000000 (bleeding) -> blood_apply(slot). At the bell (0x800F16C2 bit 0x1): joint_radii_init, then the
 //   illegal partner (slot 1 or 3, tag match needing tags) goes to state 0x70; anyone else takes the base stand
 //   animation and state 0x01. Before the bell: state 0x74 when this slot's bit in the table at 0x800E7BC0 is set
@@ -13215,7 +13215,7 @@ void state_00_pre_bell_body() {
         keep_in_bounds_self(g_cur_wrestler, 8.0f, 0, 0xFFFFE);
         // flags_hi & AltLook / flags_lo & 0: the 64-bit flag pair tested as two words; the alternate look
         if ((g_cur_wrestler->flags_hi & flags_hi::AltLook) != 0 || (g_cur_wrestler->flags_lo & 0u) != 0)
-            func_8000BA20(g_cur_slot);
+            model_alt_look_apply(g_cur_slot);
         // flags_hi & 0 / flags_lo & Bled: bleeding
         if ((g_cur_wrestler->flags_hi & 0u) != 0 || (g_cur_wrestler->flags_lo & flags_lo::Bled) != 0)
             blood_apply(g_cur_slot);

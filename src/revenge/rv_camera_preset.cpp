@@ -92,8 +92,8 @@ void camera_preset(s16 word, u16 *slots) {
         look_z = (f32)(kept_z + mid_z);
     }
 
-    // The eye's current yaw round the look-at point. func_80003A3C: atan2f (No Mercy's atan2f_n64).
-    yaw = camera_wrap_2pi(func_80003A3C(mem_f32(A_CAM_CUR) - mem_f32(A_CAM_CUR + 12),
+    // The eye's current yaw round the look-at point. atan2f_n64: atan2f (No Mercy's atan2f_n64).
+    yaw = camera_wrap_2pi(atan2f_n64(mem_f32(A_CAM_CUR) - mem_f32(A_CAM_CUR + 12),
                                         mem_f32(A_CAM_CUR + 8) - mem_f32(A_CAM_CUR + 20)));  // 0x800E4360 / 0x800E4368
 
     // A new preset.

@@ -8,7 +8,7 @@ namespace vpw2 {
 // N64 0x800032E0: clears the frame the gfx thread is to draw (0x800557BC). The original reads no arguments; a, b are
 // kept from the declared prototype the overlay calls.
 // No Mercy: gfx_frame_clear (0x80003044). No difference found.
-void gfx_flag_clear(u32 a, u32 b) {
+void gfx_frame_clear(u32 a, u32 b) {
     (void)a;
     (void)b;
     mem_w32(0x800557BC, 0);  // u32: frame record for the gfx thread, 0 none (No Mercy A_GFX_FRAME)
@@ -178,13 +178,13 @@ u32 *file_read(u32 *info, u16 id, u32 dest) {
 }
 
 // N64 0x80003944: starts sound `n` through the music library (func_80023BC4, n as s16) and returns its handle.
-u32 func_80003944(s32 n) { return func_80023BC4((s16)n); }
+u32 sfx_start(s32 n) { return func_80023BC4((s16)n); }
 
 // N64 0x80003AE8: starts music `n` on the music bank: stops the current music handle (0x8003C8C0) at speed 0 when
 // there is one, selects the bank in 0x80056FCC (func_80024468), starts n with (vol, pan, restart, prio) (all s16,
 // func_80023C44), and keeps the new handle in 0x8003C8C0 and vol (as a word) in 0x8003C8C4. Returns the handle
 // (left in v0).
-u32 func_80003AE8(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
+u32 music_effect_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
     u32 handle = mem_u32(0x8003C8C0);  // u32: music handle, 0 none (No Mercy A_MUSIC_HANDLE)
     if (handle != 0)
         func_80023EA8(handle, 0);

@@ -124,17 +124,32 @@ if(NOT MSVC)
 endif()
 
 # WWF WrestleMania 2000: the decompilation of its match overlay (ovl_d), written by difference from No Mercy's
-# (src/wm2000/README.md). Checked against the machine code only; nothing links it yet.
+# (src/wm2000/README.md). Checked against the machine code only; wm_replay links it (the harness:
+# _re_docs/individual_games/wwf_wrestlemania_2000/harness_plan.md).
+# The host boundary (WM2000_BOUNDARY: the library stubs and the main segment's host stubs, each stopping at
+# WM_UNPORTED) is kept out of the shared objects, so a host links its own instead: wm2000_decomp takes the stubs,
+# wm_replay takes src/tools/wm_replay_host.cpp.
 file(GLOB WM2000_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/wm2000/*.cpp)
-add_library(wm2000_decomp STATIC ${WM2000_SOURCES})
-target_include_directories(wm2000_decomp PUBLIC src/wm2000)
+set(WM2000_BOUNDARY ${CMAKE_SOURCE_DIR}/src/wm2000/wm_libultra.cpp ${CMAKE_SOURCE_DIR}/src/wm2000/wm_main_unported.cpp)
+list(REMOVE_ITEM WM2000_SOURCES ${WM2000_BOUNDARY})
+add_library(wm2000_core OBJECT ${WM2000_SOURCES})
+target_include_directories(wm2000_core PUBLIC src/wm2000)
 if(NOT MSVC)
   # wf<T>() reads record fields that have no name yet through a cast
-  target_compile_options(wm2000_decomp PRIVATE -fno-strict-aliasing)
+  target_compile_options(wm2000_core PRIVATE -fno-strict-aliasing)
 endif()
+add_library(wm2000_decomp STATIC $<TARGET_OBJECTS:wm2000_core> ${WM2000_BOUNDARY})
+target_include_directories(wm2000_decomp PUBLIC src/wm2000)
 
 add_executable(nm_replay src/tools/nm_replay.cpp)
 target_link_libraries(nm_replay PRIVATE nomercy_decomp)
+
+# wm_replay: WrestleMania 2000's nm_replay (src/tools/wm_replay.cpp), with the replay's host boundary.
+add_executable(wm_replay src/tools/wm_replay.cpp src/tools/wm_replay_host.cpp $<TARGET_OBJECTS:wm2000_core>)
+target_include_directories(wm_replay PRIVATE src/wm2000)
+# The harness's checks that need no recording (state import / export, the replay's library calls, the trace files).
+add_executable(wm_harness_test src/tools/wm_harness_test.cpp src/tools/wm_replay_host.cpp $<TARGET_OBJECTS:wm2000_core>)
+target_include_directories(wm_harness_test PRIVATE src/wm2000)
 
 enable_testing()
 # The golden traces are ROM-derived and live in _tools/traces (git-ignored); the test is skipped
@@ -190,4 +205,27 @@ if(Python3_FOUND)
   # The same for WrestleMania 2000: src/wm2000/wm_globals.h and wm_enums.h from _re_docs/symbols/wm2000/.
   add_test(NAME wm_globals_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_globals.py --game wm2000 --check)
   add_test(NAME wm_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game wm2000 --check)
+  # _re_docs/symbols/concordance.json and CONCORDANCE.md must be what tools/sym/concordance.py makes from the
+  # symbol files, the decompilation's // N64 tags and the state / AI-mode line-ups.
+  add_test(NAME symbols_concordance COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/sym/concordance.py --check)
+  # src/wm2000/wm_states.cpp (state_handler) must be what tools/trace/gen_wm_dispatch.py makes from g_state_handlers.
+  add_test(NAME wm_states_dispatch COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/trace/gen_wm_dispatch.py --check)
+endif()
+add_test(NAME wm_harness_test COMMAND wm_harness_test ${CMAKE_BINARY_DIR})
+# WrestleMania 2000's replay tests, as No Mercy's: one per trace and mode, skipped while the trace is missing (none is
+# recorded yet: _re_docs/individual_games/wwf_wrestlemania_2000/harness_plan.md). Add a trace's name to WM_TRACES
+# once tools/trace/scripts/<name>.json and its save state exist.
+set(WM_ROM "${CMAKE_SOURCE_DIR}/_roms/WWF WrestleMania 2000 (U) (V1.2).z64" CACHE FILEPATH "WWF WrestleMania 2000 USA V1.2 ROM")
+set(WM_TRACES "")
+if(Python3_FOUND)
+  foreach(trace ${WM_TRACES})
+    foreach(mode step free)
+      add_test(NAME ${trace}_${mode}
+        COMMAND ${CMAKE_COMMAND} -DREPLAY=$<TARGET_FILE:wm_replay> -DPYTHON=${Python3_EXECUTABLE}
+                -DTRACE=${CMAKE_SOURCE_DIR}/_tools/traces/${trace}.akt -DROM=${WM_ROM} -DMODE=${mode}
+                -DOUT=${CMAKE_BINARY_DIR}/${trace}_${mode}.akt
+                -DDIFF=${CMAKE_SOURCE_DIR}/tools/trace/diff.py -P ${CMAKE_SOURCE_DIR}/tools/trace/replay_test.cmake)
+      set_tests_properties(${trace}_${mode} PROPERTIES SKIP_RETURN_CODE 77)
+    endforeach()
+  endforeach()
 endif()

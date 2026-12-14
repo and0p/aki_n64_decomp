@@ -5,7 +5,7 @@
 namespace wt {
 
 // Host helper (no N64 address): reads a 4x4 f32 matrix the game keeps in RDRAM into a host array, so the
-// declared host-pointer matrix builders (mtx_mul4, mtx_rotate_xyz, mtx_set_translation, mtx_rotate_y) can work
+// declared host-pointer matrix builders (mtx_mul, mtx_rotate_joint, mtx_set_translation, mtx_rotate_y) can work
 // on it.
 static void mtx_from_rdram(u32 addr, f32 *m) {
     for (u32 i = 0; i < 16; i++)
@@ -18,13 +18,13 @@ static void mtx_to_rdram(u32 addr, const f32 *m) {
         mem_wf32(addr + 4 * i, m[i]);
 }
 
-// Host helper (no N64 address): mtx_mul4 (0x80002004) on three matrices that live in RDRAM: out = a x b,
-// through host temporaries (mtx_mul4 writes all 16 elements of out).
+// Host helper (no N64 address): mtx_mul (0x80002004) on three matrices that live in RDRAM: out = a x b,
+// through host temporaries (mtx_mul writes all 16 elements of out).
 static void mtx_mul4_rdram(u32 a, u32 b, u32 out) {
     f32 ma[16], mb[16], mo[16];
     mtx_from_rdram(a, ma);
     mtx_from_rdram(b, mb);
-    mtx_mul4(ma, mb, mo);
+    mtx_mul(ma, mb, mo);
     mtx_to_rdram(out, mo);
 }
 
@@ -81,7 +81,7 @@ void mtx_rotate_y(f32 *m, f32 deg) {
 // the per-joint loop skips joint 20 only (No Mercy 20 and 21); stream->frame is written after the decode.
 // - yaw = -((facing + 2048) * 360 / 4096), all f32.
 // - A new animation: stream frame -1 and frame 0.
-// - Frame 0 with the stream not at frame 0: same_anim flag, release all ropes (func_8000B844), stream anim -1.
+// - Frame 0 with the stream not at frame 0: same_anim flag, release all ropes (ropes_release_all), stream anim -1.
 // - A different stream anim: open the stream, store the anim; on a stream not marked first, save joint 1's
 //   world point A (x, z) as the anchor.
 // - A new frame inside the animation: keyframe (even, or the last frame) or the halfway pose (odd); blend from
@@ -108,7 +108,7 @@ void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, u32 look, s8 mode) 
             mem_w8(stream + 1, 1);
         else
             mem_w8(stream + 1, 0);
-        func_8000B844(slot);  // releases all 8 limbs' ropes (rope_release 0-7)
+        ropes_release_all(slot);  // releases all 8 limbs' ropes (rope_release 0-7)
         mem_w16(stream + 0x14, (u16)-1);
     }
     u32 joints = A_MODEL_JOINTS + 2852u * (u32)(s32)slot;  // g_model_joints[slot]
@@ -158,7 +158,7 @@ void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, u32 look, s8 mode) 
         mtx_to_rdram(parent_world2, body);
         mtx_mul4_rdram(node1 + 0x1C, mem_u32(node1 + 0) + 0x5C, node1 + 0x5C);
         u32 root = joints + 124;  // joint 1
-        func_80013950(node1 + 0x5C, mem_f32(root + 0x48), mem_f32(root + 0x4C), mem_f32(root + 0x50), root + 0x54,
+        mtx_mul_point(node1 + 0x5C, mem_f32(root + 0x48), mem_f32(root + 0x4C), mem_f32(root + 0x50), root + 0x54,
                       root + 0x58, root + 0x5C);
         mem_wf32(root + 0x54, -mem_f32(root + 0x54));
         pos->x = pos->x + (saved_x - mem_f32(root + 0x54));
@@ -173,10 +173,10 @@ void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, u32 look, s8 mode) 
     mtx_rotate_y(body, yaw);
     mtx_set_translation(body, mem_f32(joints + 12), mem_f32(joints + 16), mem_f32(joints + 20));
     {
-        // mtx_mul4(stream +0x18 (the scale matrix), body, node 0 local): the scale and the output are in RDRAM.
+        // mtx_mul(stream +0x18 (the scale matrix), body, node 0 local): the scale and the output are in RDRAM.
         f32 scale[16], local[16];
         mtx_from_rdram(stream + 0x18, scale);
-        mtx_mul4(scale, body, local);
+        mtx_mul(scale, body, local);
         mtx_to_rdram(nodes + 0x1C, local);
     }
     node_tree_update(nodes);
@@ -187,10 +187,10 @@ void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, u32 look, s8 mode) 
         u32 bone = joints + 124u * (u32)j;
         u32 bone_world = nodes + 220u * (u32)j + 0x5C;
         mem_wf32(bone + 0x78, mem_f32(bone + 4) + yaw);
-        func_80013950(bone_world, mem_f32(bone + 0x48), mem_f32(bone + 0x4C), mem_f32(bone + 0x50), bone + 0x54,
+        mtx_mul_point(bone_world, mem_f32(bone + 0x48), mem_f32(bone + 0x4C), mem_f32(bone + 0x50), bone + 0x54,
                       bone + 0x58, bone + 0x5C);
         mem_wf32(bone + 0x54, -mem_f32(bone + 0x54));
-        func_80013950(bone_world, mem_f32(bone + 0x60), mem_f32(bone + 0x64), mem_f32(bone + 0x68), bone + 0x6C,
+        mtx_mul_point(bone_world, mem_f32(bone + 0x60), mem_f32(bone + 0x64), mem_f32(bone + 0x68), bone + 0x6C,
                       bone + 0x70, bone + 0x74);
         mem_wf32(bone + 0x6C, -mem_f32(bone + 0x6C));
     }
@@ -204,10 +204,10 @@ void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, u32 look, s8 mode) 
 // (parents first).
 // No Mercy: model_build_skin (0x80012BE0). World Tour keeps the joint matrices in RDRAM (0x8004AAF0, 64 bytes a
 // joint, shared by all slots) and multiplies by a precomputed inverse bind matrix per joint (0x8004B0B0, built
-// by models_init) instead of No Mercy's per-part fit (bind offset or the build's scale and offsets); the
+// by wrestler_model_load) instead of No Mercy's per-part fit (bind offset or the build's scale and offsets); the
 // order table has 19 entries walked from its first.
 // - A joint with a parent: position = the parent's joint matrix applied to (bind - parent bind, 0).
-// - Joint matrix = rotation (mtx_rotate_xyz) with the position.
+// - Joint matrix = rotation (mtx_rotate_joint) with the position.
 // - Node local = inverse bind x joint matrix.
 // - The joint's rot / pos are kept as the previous frame's (+0x18 / +0x24).
 void model_build_skin(s16 slot) {
@@ -222,12 +222,12 @@ void model_build_skin(s16 slot) {
             u32 parent_bind = A_BIND_XY + 2u * (u32)parent;
             s32 dx = mem_s8(bind + 0) - mem_s8(parent_bind + 0);
             s32 dy = mem_s8(bind + 1) - mem_s8(parent_bind + 1);
-            func_80013950(0x8004AAF0u + 64u * (u32)parent, (f32)dx, (f32)dy, 0.0f, bone + 12, bone + 16, bone + 20);
+            mtx_mul_point(0x8004AAF0u + 64u * (u32)parent, (f32)dx, (f32)dy, 0.0f, bone + 12, bone + 16, bone + 20);
         }
         u32 joint_mtx = 0x8004AAF0u + 64u * (u32)j;  // the joint matrices, 64 bytes a joint
         f32 m[16];
         mtx_from_rdram(joint_mtx, m);
-        mtx_rotate_xyz(m, mem_f32(bone + 0), mem_f32(bone + 4), mem_f32(bone + 8));
+        mtx_rotate_joint(m, mem_f32(bone + 0), mem_f32(bone + 4), mem_f32(bone + 8));
         mtx_to_rdram(joint_mtx, m);
         mtx_from_rdram(joint_mtx, m);
         mtx_set_translation(m, mem_f32(bone + 12), mem_f32(bone + 16), mem_f32(bone + 20));
@@ -325,7 +325,7 @@ u32 anim_decode_joint(u32 src, u32 rot, u32 pos) {
 // - 220-243: a limb grabbing a rope (rope_attach, kept in 0x8004AAB0 / 0x8004AAD0) or releasing (220 / 230 all
 //   hands / feet, 240 and up one limb from table[code - 220]).
 // No Mercy: anim_frame_events (0x80013860). No specials or hand shapes (170-199 there): 190-199 are voice calls
-// here; sounds go through sound_play_event; no kind 6 / 10 / 12 adjustments of the rope push; the side of a
+// here; sounds go through sfx_play_slot; no kind 6 / 10 / 12 adjustments of the rope push; the side of a
 // point is computed inline (z / x against the diagonals); the record has no null check; the limb's joint is
 // table 0x8002D408[limb] itself (No Mercy subtracts 1).
 void anim_frame_events(s16 slot, s16 frame) {
@@ -340,13 +340,13 @@ void anim_frame_events(s16 slot, s16 frame) {
             continue;
         if (code < 190) {
             if (mem_s16(0x8004B89C) != 0)  // s16: animation sounds on
-                sound_play_event(slot, (s16)(code + 256));
+                sfx_play_slot(slot, (s16)(code + 256));
             continue;
         }
         if (code < 200) {
             if (mem_s16(0x8004B89C) != 0) {
                 // the voice's sound id (v0, 0x8000B2DC) is the event played
-                sound_play_event(slot, wrestler_voice_sound(slot, (s16)(code - 190)));
+                sfx_play_slot(slot, wrestler_voice_sound(slot, (s16)(code - 190)));
             }
             continue;
         }
@@ -448,7 +448,7 @@ void rope_attach(s16 slot, s16 limb, s16 side, s16 rope) {
 // N64 0x80013950: guMtxXFMF (mtx_mul_point): (x, y, z, 1) x mtx for a row-major f32 matrix at an RDRAM address,
 // out = (m0*x + m4*y + m8*z) + m12 and so on for each column, summed in that order. Outputs to host pointers (the
 // callers' stack locals, node_tree_light).
-void func_80013950(u32 mtx, f32 x, f32 y, f32 z, f32 *out_x, f32 *out_y, f32 *out_z) {
+void mtx_mul_point(u32 mtx, f32 x, f32 y, f32 z, f32 *out_x, f32 *out_y, f32 *out_z) {
     f32 sum = mem_f32(mtx + 0) * x;
     f32 term_y = mem_f32(mtx + 16) * y;
     f32 term_z = mem_f32(mtx + 32) * z;
@@ -470,7 +470,7 @@ void func_80013950(u32 mtx, f32 x, f32 y, f32 z, f32 *out_x, f32 *out_y, f32 *ou
 }
 
 // N64 0x80013950 with the outputs at RDRAM addresses (node and bone records). Same code as above.
-void func_80013950(u32 mtx, f32 x, f32 y, f32 z, u32 out_x, u32 out_y, u32 out_z) {
+void mtx_mul_point(u32 mtx, f32 x, f32 y, f32 z, u32 out_x, u32 out_y, u32 out_z) {
     f32 sum = mem_f32(mtx + 0) * x;
     f32 term_y = mem_f32(mtx + 16) * y;
     f32 term_z = mem_f32(mtx + 32) * z;
@@ -559,8 +559,8 @@ void anim_stream_open(s16 slot, s16 anim) {
 // records are in RDRAM; |x| is taken inline (abs.s), not through a call.
 // - On frame 0, unless mode bit 4 is set: the previous pose of joints 1-19 is re-centred on joint 1's (x and z).
 // - Per joint 1-19: a root joint (no parent) moves its position toward the previous one by the weight.
-// - prev_rot = the short-way difference prev_rot - rot (func_800091FC); with both x and z beyond 110 degrees,
-//   x and z are flipped by 180 (func_80009158 wraps them); rot += prev_rot x weight.
+// - prev_rot = the short-way difference prev_rot - rot (angle_diff_deg); with both x and z beyond 110 degrees,
+//   x and z are flipped by 180 (angle_wrap_deg wraps them); rot += prev_rot x weight.
 void model_blend_prev(s16 slot, s16 frame, s8 mode) {
     u32 joints = A_MODEL_JOINTS + 2852u * (u32)(s32)slot;  // g_model_joints[slot]
     if (frame == 0 && !(mode & 4)) {
@@ -584,14 +584,14 @@ void model_blend_prev(s16 slot, s16 frame, s8 mode) {
             f32 z = mem_f32(bone + 20);
             mem_wf32(bone + 20, z + (mem_f32(bone + 44) - z) * mem_f32(weight_at));
         }
-        mem_wf32(bone + 24, func_800091FC(mem_f32(bone + 0), mem_f32(bone + 24)));
-        mem_wf32(bone + 28, func_800091FC(mem_f32(bone + 4), mem_f32(bone + 28)));
-        mem_wf32(bone + 32, func_800091FC(mem_f32(bone + 8), mem_f32(bone + 32)));
+        mem_wf32(bone + 24, angle_diff_deg(mem_f32(bone + 0), mem_f32(bone + 24)));
+        mem_wf32(bone + 28, angle_diff_deg(mem_f32(bone + 4), mem_f32(bone + 28)));
+        mem_wf32(bone + 32, angle_diff_deg(mem_f32(bone + 8), mem_f32(bone + 32)));
         f32 diff_x = mem_f32(bone + 24);
         // 110.0 is the f64 at 0x80033FB0; 180.0f is lui 0x4334.
         if (110.0 < (f64)std::fabs(diff_x) && 110.0 < (f64)std::fabs(mem_f32(bone + 32))) {
-            mem_wf32(bone + 24, func_80009158(diff_x + 180.0f));
-            mem_wf32(bone + 32, func_80009158(mem_f32(bone + 32) + 180.0f));
+            mem_wf32(bone + 24, angle_wrap_deg(diff_x + 180.0f));
+            mem_wf32(bone + 32, angle_wrap_deg(mem_f32(bone + 32) + 180.0f));
         }
         mem_wf32(bone + 0, mem_f32(bone + 0) + mem_f32(bone + 24) * mem_f32(weight_at));
         mem_wf32(bone + 4, mem_f32(bone + 4) + mem_f32(bone + 28) * mem_f32(weight_at));
@@ -608,8 +608,8 @@ void model_blend_prev(s16 slot, s16 frame, s8 mode) {
 // are in RDRAM; weights are the f32 table at 0x8002D424 by phase % 3; |x| is taken inline.
 // - Decode joints 1-19 into the target buffers.
 // - In g_joint_order: a root joint moves its position toward the target by the weight.
-// - target rot = the short-way difference target - rot (func_800091FC); x or z beyond 120: x and z flipped by
-//   180 (func_80009158); rot += target rot x weight.
+// - target rot = the short-way difference target - rot (angle_diff_deg); x or z beyond 120: x and z flipped by
+//   180 (angle_wrap_deg); rot += target rot x weight.
 void model_decode_frame_interp(s16 slot, s16 a1) {
     s16 phase = (s16)(a1 % 3);  // div by the constant 3: no trap
     anim_stream_next(slot);
@@ -631,14 +631,14 @@ void model_decode_frame_interp(s16 slot, s16 a1) {
         }
         u32 bone = joints + 124u * (u32)j;
         u32 target_rot = 0x8004B788u + 12u * (u32)j;  // f32[20][3]: the decoded rotations
-        mem_wf32(target_rot + 0, func_800091FC(mem_f32(bone + 0), mem_f32(target_rot + 0)));
-        mem_wf32(target_rot + 4, func_800091FC(mem_f32(bone + 4), mem_f32(target_rot + 4)));
-        mem_wf32(target_rot + 8, func_800091FC(mem_f32(bone + 8), mem_f32(target_rot + 8)));
+        mem_wf32(target_rot + 0, angle_diff_deg(mem_f32(bone + 0), mem_f32(target_rot + 0)));
+        mem_wf32(target_rot + 4, angle_diff_deg(mem_f32(bone + 4), mem_f32(target_rot + 4)));
+        mem_wf32(target_rot + 8, angle_diff_deg(mem_f32(bone + 8), mem_f32(target_rot + 8)));
         f32 diff_x = mem_f32(target_rot + 0);
         // 120.0 is the f64 0x405E000000000000 (lui into the high half); 180.0f is lui 0x4334.
         if (120.0 < (f64)std::fabs(diff_x) || 120.0 < (f64)std::fabs(mem_f32(target_rot + 8))) {
-            mem_wf32(target_rot + 0, func_80009158(diff_x + 180.0f));
-            mem_wf32(target_rot + 8, func_80009158(mem_f32(target_rot + 8) + 180.0f));
+            mem_wf32(target_rot + 0, angle_wrap_deg(diff_x + 180.0f));
+            mem_wf32(target_rot + 8, angle_wrap_deg(mem_f32(target_rot + 8) + 180.0f));
             diff_x = mem_f32(target_rot + 0);
         }
         mem_wf32(bone + 0, mem_f32(bone + 0) + diff_x * mem_f32(weight_at));
@@ -650,7 +650,7 @@ void model_decode_frame_interp(s16 slot, s16 a1) {
 // N64 0x800110A0: returns word `index % 4` (C remainder: a negative index gives -3..0) of the table at
 // 0x80058810. Not an absolute value: the name is the pairing's.
 // No Mercy: absf_b (0x8000567C). Not the same function (No Mercy's is |x| of an f32).
-s32 absf_b(s32 index) {
+s32 ring_side_draw_mode(s32 index) {
     s32 r = index % 4;  // andi 3, minus 4 when the index is negative and the low bits are non-zero
     // ? s32[4] at 0x80058810: the original does not check the index; a negative remainder reads before it.
     return mem_s32(0x80058810u + 4u * (u32)r);
@@ -673,7 +673,7 @@ void mtx_identity(u32 m) {
             mem_wf32(m + 16 * row + 4 * col, (row == col) ? 1.0f : 0.0f);
 }
 
-// N64 0x80013310 with a host matrix (func_8001C710's). Same code as above.
+// N64 0x80013310 with a host matrix (mtx_scale's). Same code as above.
 void mtx_identity(f32 *m) {
     for (u32 row = 0; row < 4; row++)
         for (u32 col = 0; col < 4; col++)
@@ -683,7 +683,7 @@ void mtx_identity(f32 *m) {
 // N64 0x8001C710: a scale matrix (guScaleF): the identity with (x, y, z) on the diagonal, into the host matrix m.
 // No Mercy: mtx_scale (0x80038A00). World Tour stores 1.0 into m[15] again after the identity (no effect on the
 // result); stores are m[0], m[5], m[15], m[10].
-void func_8001C710(f32 *m, f32 x, f32 y, f32 z) {
+void mtx_scale(f32 *m, f32 x, f32 y, f32 z) {
     mtx_identity(m);
     m[0] = x;
     m[5] = y;

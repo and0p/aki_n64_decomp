@@ -1417,7 +1417,7 @@ name_basis = ["code"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "recording"
-gen_sets_modes = ["37 WalkToOpponent"]
+gen_sets_modes = ["37 DiveAtOpponentOnFloor"]
 
 [[func]]
 addr = 0x800FADC8
@@ -1430,7 +1430,7 @@ notes = "Unvalidated: ported from the code and asm; no recording has reached it.
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"
 validated = "none"
-gen_sets_modes = ["37 WalkToOpponent"]
+gen_sets_modes = ["37 DiveAtOpponentOnFloor"]
 
 [[func]]
 addr = 0x800FAFDC
@@ -3514,9 +3514,9 @@ validated = "recording"
 
 [[func]]
 addr = 0x800D9990
-name = "match_globals_init"
-proto = "void match_globals_init(void)"
-desc = "Match start (match_main): sets the match flow bytes at 0x80151ED0 (1, 1, 30, 90, 0, -1, -1, the arena id from 0x800A10F0), music, audio voices, gfx sync, rumble reset, pad mode 15, match_load(0), scene_setup, match_setup(0x800A10F1), the pause menu, then match_frame (code 2026-11-02)."
+name = "match_run"
+proto = "void match_run(void)"
+desc = "Renamed from match_globals_init (2026-12-13): it is the whole match run by match_main (set-up, then the frame loop and tear-down in its tail match_frame, which IDA split off at 0x800D9AB0); WrestleMania 2000 / Revenge / World Tour call it match_run. Match start (match_main): sets the match flow bytes at 0x80151ED0 (1, 1, 30, 90, 0, -1, -1, the arena id from 0x800A10F0), music, audio voices, gfx sync, rumble reset, pad mode 15, match_load(0), scene_setup, match_setup(0x800A10F1), the pause menu, then match_frame (code 2026-11-02)."
 status = "confirmed"
 name_basis = ["code"]
 port = "src/nomercy/nm_match.cpp"
@@ -3527,7 +3527,7 @@ validated = "recording"
 addr = 0x800D9AB0
 name = "match_frame"
 proto = "void match_frame(void)"
-desc = "The tail of match_globals_init (not a separate function): the match's frame loop (pads, fades, area reload, match_tick, pause, match_draw, music) until it ends, then the teardown."
+desc = "The tail of match_run (not a separate function): the match's frame loop (pads, fades, area reload, match_tick, pause, match_draw, music) until it ends, then the teardown."
 status = "likely"
 name_basis = ["unknown"]
 port = "src/nomercy/nm_match.cpp"

@@ -32,7 +32,7 @@ static f32 camera_preset_wrap(f32 a) {
 // - Step 1, the look-at point: the slot's joint-0 point (z negated) or the origin; presets below 32 (unless the
 //   HUD is held, 0x8016C010) pulled toward the two wrestlers' midpoint by their xz distance (capped at 200,
 //   x 0.005).
-// - Step 2: the eye's current bearing round the look-at point (func_80004228, wrapped).
+// - Step 2: the eye's current bearing round the look-at point (atan2f_n64, wrapped).
 // - Step 3, a new preset: 26 / 30 become a random 20-25, 20 / 23 become 26 one time in five; 31 / 32 aim from
 //   the current bearing (A_PRESET_CLOSE when the two are over 100 apart in height and the slot is inside the
 //   LOD range); others a side by A_SIDE_INDEX (quarter turns less the slot's yaw), stepping it, and a random
@@ -40,21 +40,21 @@ static f32 camera_preset_wrap(f32 a) {
 // - Step 4: distance / height by preset, then:
 //   - 22 / 25 lift the eye 50 near the look-at height;
 //   - 31 (close: 200 closer, height 100, look +50) and 32 orbit a degree a frame, look +20;
-//   - 33 from the slot's facing (with a per-slot offset angle and look-at x unless func_8001E6FC() is 4),
+//   - 33 from the slot's facing (with a per-slot offset angle and look-at x unless arena_variant_kind() is 4),
 //     look +20, height + model y;
 //   - 34 the facing + 30 degrees, look +40; 35 the facing;
-//   - 36 a fixed shot (0, 200, -1250, angle 0 when func_8001E6FC() is 4, else per-slot tables).
-// - Step 5: with func_8001E6FC() == 4 the bearing is 0. Else it eases halfway to the target (or jumps with
+//   - 36 a fixed shot (0, 200, -1250, angle 0 when arena_variant_kind() is 4, else per-slot tables).
+// - Step 5: with arena_variant_kind() == 4 the bearing is 0. Else it eases halfway to the target (or jumps with
 //   0x80); presets below 32 lift the eye 250 (under 120) with a wrestler outside the LOD range and take a fixed
 //   floor angle with one grounded at z >= 280; presets 32 and up (not 33 / 36) take angle 0 for a grounded
 //   slot at z >= 280 or in a g_match_type 0x20000 match.
 // - Step 6: the eye from bearing and distance; the six values eased a tenth a frame (or snapped) and handed to
 //   the camera block with both z negated.
 // No Mercy: camera_preset (0x800E4B60).
-// - The wrap, the six eases (camera_smooth) and camera_set are inline; the atan2 is func_80004228.
+// - The wrap, the six eases (camera_smooth) and camera_set are inline; the atan2 is atan2f_n64.
 // - The side choice has no ring-arena check (No Mercy forces side 2 / angle 0 outside ring arenas).
 // - Presets 33 and 36 take per-slot tables indexed by slot - (g_match_type 0x400 ? 0 : 1) unless
-//   func_8001E6FC() is 4 (new); func_8001E6FC() == 4 also zeroes the bearing and skips step 5's easing and
+//   arena_variant_kind() is 4 (new); arena_variant_kind() == 4 also zeroes the bearing and skips step 5's easing and
 //   adjustments (new).
 // - Presets 33 / 36 skip the 32-and-up floor / match-type test (new); the match-type bit is 0x20000 (No Mercy
 //   0x10000).
@@ -121,7 +121,7 @@ void camera_preset(s16 word, u16 *slots) {
     }
 
     // 2. the eye's current bearing round the look-at point
-    bearing = camera_preset_wrap(func_80004228(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
+    bearing = camera_preset_wrap(atan2f_n64(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
                                            mem_f32(A_CAM_CUR + 0x8) - mem_f32(A_CAM_CUR + 0x14)));
 
     // 3. a new preset
@@ -142,7 +142,7 @@ void camera_preset(s16 word, u16 *slots) {
             u16 close = 0;
             if (100.0f < absf_b(mem_f32(a + 4) - mem_f32(b + 4))) {
                 u32 point = A_SLOT_POINTS + 20u * (u32)slot;  // the original does not check the slot
-                if ((s16)camera_distance_lod(mem_f32(point), mem_f32(point + 8)) != 0)  // sll 16 / beq
+                if ((s16)point_in_ring_area(mem_f32(point), mem_f32(point + 8)) != 0)  // sll 16 / beq
                     close = 1;
             }
             mem_w16(A_PRESET_CLOSE, close);
@@ -191,7 +191,7 @@ void camera_preset(s16 word, u16 *slots) {
         }
         case 33: {
             // from the slot's facing, look +20, the eye raised by its model height
-            if ((s16)func_8001E6FC() == 4) {
+            if ((s16)arena_variant_kind() == 4) {
                 f64 facing = (f64)(-mem_f32(A_MODEL_YAW + 2480u * (u32)slot)) * kDegToRad;  // 0x80154B98
                 mem_wf32(A_CAM_ANGLE, camera_preset_wrap((f32)facing));
             } else {
@@ -219,7 +219,7 @@ void camera_preset(s16 word, u16 *slots) {
         }
         case 36:
             // a fixed shot, look-at height 200
-            if ((s16)func_8001E6FC() == 4) {
+            if ((s16)arena_variant_kind() == 4) {
                 look_z = -1250.0f;  // 0xC49C4000
                 look_x = 0.0f;
                 mem_w32(A_CAM_ANGLE, 0);
@@ -237,7 +237,7 @@ void camera_preset(s16 word, u16 *slots) {
         }
     }
 
-    if ((s16)func_8001E6FC() == 4) {
+    if ((s16)arena_variant_kind() == 4) {
         bearing = 0.0f;  // no easing and no floor / outside adjustments
     } else {
         // 5. the bearing toward the target angle
@@ -256,10 +256,10 @@ void camera_preset(s16 word, u16 *slots) {
         // wrestlers outside the LOD range / on the floor
         if (preset < 32) {
             u32 a = A_SLOT_POINTS + 20u * slots[0];
-            bool outside = (s16)camera_distance_lod(mem_f32(a), mem_f32(a + 8)) == 0;  // sll 16 / beq
+            bool outside = (s16)point_in_ring_area(mem_f32(a), mem_f32(a + 8)) == 0;  // sll 16 / beq
             if (!outside) {
                 u32 b = A_SLOT_POINTS + 20u * slots[1];
-                outside = (s16)camera_distance_lod(mem_f32(b), mem_f32(b + 8)) == 0;  // sll 16 / bne
+                outside = (s16)point_in_ring_area(mem_f32(b), mem_f32(b + 8)) == 0;  // sll 16 / bne
             }
             if (outside && (f64)height < 120.0)          // 0x80154C10
                 height = (f32)((f64)height + 250.0);  // 0x80154C18

@@ -881,7 +881,7 @@ void ai_mode_run(s16 mode) {
     // The table g_ai_modes (0x800E3660): the original jumps through entry `mode` (jalr), unchecked.
     switch (mode) {
     case ai_mode::EngageNearbyOpponent: ai_mode_1_engage(); return;
-    case ai_mode::RunInAndCounter: ai_mode_3_strike(); return;
+    case ai_mode::StrikeThenReact: ai_mode_3_strike(); return;
     case ai_mode::CatchRunner: ai_mode_9_meet_runner(); return;
     case ai_mode::GetUp: ai_mode_38_get_up(); return;
     case ai_mode::WalkRandomlyByZone: ai_mode_44_walk_zone(); return;

@@ -61,7 +61,7 @@ void results_page_text(u32 *dl) {
 // N64 0x8009A108: at match start, builds the screen-space text layer (node 0x800EFEA0, 480 x 240 ortho, hidden)
 // with three 4 KB display lists, then sets the name plates and the results texts up.
 // - Node 0x800EFEA0 (kind 5, at the origin) attached and in the draw list.
-// - Its matrix (+156, 0x800EFF3C): mtx_mul4 of a view from (0, 240, -1) toward (0, 240, 0), up (0, -1, 0), and
+// - Its matrix (+156, 0x800EFF3C): mtx_mul of a view from (0, 240, -1) toward (0, 240, 0), up (0, -1, 0), and
 //   an ortho 0..480, 0..240, -1..10 (scale 1).
 // - Byte +0x19 = 1; display record hidden, +0x24 = -5000.0, +0x20 = 100.0.
 // - Three display lists (pointers at 0x800EFF80), each ended empty (F3D G_ENDDL 0xB8000000, 0); s16 0x800EFF8C = 0.
@@ -77,7 +77,7 @@ void text_layer_build() {
     f32 ortho[16], view[16], product[16];
     mtx_ortho(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_lookat(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
-    mtx_mul4(view, ortho, product);  // the original's third argument is node + 156 (0x800EFF3C) itself
+    mtx_mul(view, ortho, product);  // the original's third argument is node + 156 (0x800EFF3C) itself
     for (u32 i = 0; i < 16; i++)
         mem_wf32(node + 156 + 4 * i, product[i]);
     mem_w8(node + 25, 1);  // node +0x19

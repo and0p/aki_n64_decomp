@@ -127,11 +127,11 @@ void text_italic(u32 text, u32 flags) {
 // - Globals: margin 0x8005A924, outline colour 0x8005A922, budget 0x8003DFD0.
 // - Slot found; already made (str set): returned as is.
 // - str set (the number buffer for a number), the margin from flags & 0x30 (0x10 8, 0x20 2, 0x30 1, else 0), the
-//   flags to +18, the measure (func_80007810).
+//   flags to +18, the measure (text_measure).
 // - The budget: size (+8) plus size x margin / 4 for a shaded text; over 32767 (when something was already counted)
 //   or no bitmap memory: the slot is freed (str 0), 0.
-// - Bitmap (+4) and, when shaded, a scratch copy of the same size; bitmap cleared, rendered (func_80007C78), the
-//   number word back into str, italics (flags 8, text_italic), the shading passes (func_80008CB4) into the scratch,
+// - Bitmap (+4) and, when shaded, a scratch copy of the same size; bitmap cleared, rendered (text_render), the
+//   number word back into str, italics (flags 8, text_italic), the shading passes (text_outline_pass) into the scratch,
 //   the scratch freed, the budget counted.
 u32 text_create(u32 str, u32 flags) {
     u32 flags16 = flags & 0xFFFF;
@@ -190,7 +190,7 @@ u32 text_create(u32 str, u32 flags) {
     default: mem_w32(0x8005A924, 0); break;
     }
     mem_w16(t + 18, (u16)flags);
-    func_80007810(t, flags16);  // measure (No Mercy text_measure)
+    text_measure(t, flags16);  // measure (No Mercy text_measure)
     s32 bytes = mem_s32(t + 8);
     if (flags & 0x30) {
         s32 extra = bytes * mem_s32(0x8005A924);
@@ -212,7 +212,7 @@ u32 text_create(u32 str, u32 flags) {
     if (mode != 0)
         scratch = heap_alloc(mem_u32(t + 8));
     mem_zero(mem_u32(t + 4), mem_u32(t + 8));
-    func_80007C78(t, flags16);  // render (No Mercy text_render)
+    text_render(t, flags16);  // render (No Mercy text_render)
     if (str & 0x40000000)
         mem_w32(t + 0, str);  // the number word again, not the stack buffer
     if (flags & 8)
@@ -221,15 +221,15 @@ u32 text_create(u32 str, u32 flags) {
         // the shading (No Mercy text_shade, inline); 0x8005A922: u8 the outline colour (No Mercy A_OUTLINE_COLOUR)
         switch (mode) {
         case 0x20:
-            func_80008CB4(t, scratch, mem_u8(0x8005A922));
+            text_outline_pass(t, scratch, mem_u8(0x8005A922));
             // fall through
         case 0x30:
-            func_80008CB4(t, scratch, mem_u8(0x8005A922));
+            text_outline_pass(t, scratch, mem_u8(0x8005A922));
             break;
         case 0x10: {
             s32 n = 6;
             do {
-                func_80008CB4(t, scratch, (u8)n);
+                text_outline_pass(t, scratch, (u8)n);
                 n--;
             } while (n > 0);
             break;
@@ -237,7 +237,7 @@ u32 text_create(u32 str, u32 flags) {
         default:
             break;
         }
-        func_800009A0(scratch);  // heap free
+        heap_free(scratch);  // heap free
     }
     mem_w32(0x8003DFD0, mem_u32(0x8003DFD0) + (u32)bytes);
     return t;
@@ -248,7 +248,7 @@ u32 text_create(u32 str, u32 flags) {
 // are. The result is built in `scratch` and copied over the bitmap (mem_copy, the text's size +8).
 // No Mercy: text_outline_pass (0x80009C94). Not paired by the group file; compared by hand. No Mercy's edge test
 // (text_outline_edge) is inline here; otherwise no difference found.
-void func_80008CB4(u32 text, u32 scratch, u8 colour) {
+void text_outline_pass(u32 text, u32 scratch, u8 colour) {
     u8 lo = colour;             // sp+17: right (odd) pixel
     u8 hi = (u8)(colour << 4);  // sp+16: left (even) pixel
     s32 i = 0;                  // byte index in the bitmap
@@ -291,7 +291,7 @@ void func_80008CB4(u32 text, u32 scratch, u8 colour) {
 // set to 255); then the bitmap (+4) goes back to the heap and +0 is cleared (+4 is left as it was).
 // No Mercy: text_release (0x8000A1BC). Not paired by the group file; compared by hand. The pool free is inline (No
 // Mercy calls text_buf_free); the pool is 2880 bytes (No Mercy 3520); +4 is not cleared.
-void func_80009290(u32 text) {
+void text_release(u32 text) {
     u32 s = mem_u32(text + 0);
     if (s == 0)
         return;
@@ -301,7 +301,7 @@ void func_80009290(u32 text) {
         mem_w32(s + 68, 0);
         mem_w8(s + 0, 255);
     }
-    func_800009A0(mem_u32(text + 4));  // heap free
+    heap_free(mem_u32(text + 4));  // heap free
     mem_w32(text + 0, 0);
 }
 

@@ -124,18 +124,18 @@ void gfx_thread_init(s32 a0) {
     mem_w16(0x80047066, 0);
 }
 
-// N64 0x800014AC: 0x80048288 = view x proj (func_80001C28, view applied first). `cam` is not read.
+// N64 0x800014AC: 0x80048288 = view x proj (mtx_mul, view applied first). `cam` is not read.
 // No Mercy: camera_viewproj_set (0x80001580). The product goes to 0x80048288 (No Mercy 0x80062BA8); the product
 // routine is 0x80001C28.
 void camera_viewproj_set(u32 cam, u32 proj, u32 view) {
     (void)cam;
-    // func_80001C28 is declared on host matrices: copy the RDRAM matrices in and the product out.
+    // mtx_mul is declared on host matrices: copy the RDRAM matrices in and the product out.
     f32 a[16], b[16], out[16];
     for (u32 i = 0; i < 16; i++) {
         a[i] = mem_f32(view + 4 * i);
         b[i] = mem_f32(proj + 4 * i);
     }
-    func_80001C28(a, b, out);
+    mtx_mul(a, b, out);
     for (u32 i = 0; i < 16; i++)
         mem_wf32(0x80048288 + 4 * i, out[i]);  // the view-projection matrix
 }

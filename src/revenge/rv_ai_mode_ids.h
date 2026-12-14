@@ -12,8 +12,8 @@ enum Id : s32 {
     EngageNearbyOpponent = 1,
     /// 2, ai_mode_2_grapple_approach. Holds A into a grapple attempt (state 0x44), then hands over to mode 1 at its step 1.
     GrappleApproach = 2,
-    /// 3, ai_mode_3_strike. Runs (C-down), and once standing again decides a counter (mode 1, R, A or L by the opponent's class) or restarts.
-    RunInAndCounter = 3,
+    /// 3, ai_mode_3_strike. Holds B into a strike (state 0x1E; half the time with the whole d-pad); standing again within 160, a skill roll and 25% repeats, else on a skill roll reacts (mode 1 against a standing or blocking opponent, R against class 6, A or L against class 10). Renamed from RunInAndCounter (2026-12-13): it holds B into a strike and never runs, then repeats or reacts; No Mercy's mode 6 / WM2000's mode 3 (Strike) do the same, but mode 6 here already has the name Strike. No Mercy / VPW2 mode 3 (a C-down run) keeps RunInAndCounter.
+    StrikeThenReact = 3,
     /// 4, ai_mode_4_hold_r. Holds R (block) for 2-14 frames.
     ShortBlockHold = 4,
     /// 5, ai_mode_5_pin. Presses L (the cover) for one frame, then mode 0; picked at a hurt opponent by a heat x match-time roll. No Mercy GoPinDownedOpponent without the walk.
@@ -52,8 +52,8 @@ enum Id : s32 {
     HeadForRing = 21,
     /// 22, ai_mode_22_leave_ring. From the apron: C-up with the d-pad toward the opponent, down to the floor (state 0x60).
     DropOffApron = 22,
-    /// 23, ai_mode_23_dive_to_floor. In the ring at an opponent on the floor: d-pad toward it and A, up on the ropes at it (state 0x64); No Mercy / VPW2 WalkToOpponent without the walk along the ropes.
-    WalkToOpponent = 23,
+    /// 23, ai_mode_23_dive_to_floor. In the ring at an opponent on the floor: d-pad toward it and A, up on the ropes at it and the dive off them (state 0x64); No Mercy / VPW2 DiveAtOpponentOnFloor without the walk along the ropes. Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk).
+    DiveAtOpponentOnFloor = 23,
     /// 24, ai_mode_24_taunt. Pushes the analog stick (the taunt) for one frame, then mode 0.
     Taunt = 24,
     /// 25, ai_mode_25_walk_to_opponent. Walks toward the opponent while standing until within 160 or its state changes; across ring zones on the floor, mode 21.
@@ -78,8 +78,8 @@ enum Id : s32 {
     TauntAtOpponent = 34,
     /// 35, ai_mode_35_grapple_move. C-down, then while running B in reach or, far off, the d-pad or R; a rebound runs on.
     RunThenMove = 35,
-    /// 36, ai_mode_36_c_left. Holds C-left (flip the downed opponent over) and waits out the flip (state 0x30).
-    PressCLeftAtDownedOpponent = 36,
+    /// 36, ai_mode_36_c_left. Holds C-left (flip the downed opponent over) and waits out the flip (state 0x30). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour).
+    FlipDownedOpponent = 36,
     /// 37, ai_mode_37_react_dazed. While the CPU is in states 45-47, presses A, L, R or B by the opponent's class on a skill x mash-rate roll.
     ReactToDazedOpponent = 37,
     /// 38, ai_mode_38_get_up. Rising (state 0x43): R through the crouch, then a reaction to what the opponent does.

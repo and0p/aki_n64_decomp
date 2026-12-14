@@ -64,10 +64,10 @@ u32 cur_frame_sp(u32 frame);
 // Host-only RDRAM scratch: stand-ins for buffers the original keeps in its own stack frame, where the port must
 // hand a callee an N64 address. Above the 4 MB the game uses (the image is 8 MB, RAM_SIZE); the original never
 // touches them. Keep new ranges clear of these (src/wm2000 / src/vpw2 use one A_STACK = 0x807FF000 instead).
-// - 0x807FFE00-0x807FFE1B: func_80011334 (rv_main_ropes.cpp), its two f32[3] points (sp+16, sp+32) for
-//   func_80001CA0.
+// - 0x807FFE00-0x807FFE1B: barrier_update (rv_main_ropes.cpp), its two f32[3] points (sp+16, sp+32) for
+//   view_x_less.
 // - 0x807FFF00-0x807FFF1F: text_create (rv_main_text_objects.cpp), the 32-byte number string (sp+16) that
-//   func_80029A24 writes and the text record points at while it is measured and drawn.
+//   number_format writes and the text record points at while it is measured and drawn.
 // cur_frame_sp above has no range yet: give it one outside these when it is defined.
 
 }  // namespace revenge

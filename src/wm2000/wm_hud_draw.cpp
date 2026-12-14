@@ -185,7 +185,7 @@ void hud_sprite_alloc(u32 sprite, u16 mode) {
 //   list (+24).
 void hud_msg_quad_set_texture(u32 sprite, u32 rec) {
     u16 file = mem_u16(rec + 4);
-    texture_load(sprite, (s16)(file + 1), (s16)file);
+    texture_load_bind(sprite, (s16)(file + 1), (s16)file);
     // No Mercy's hud_palette_strongest_channel, inline.
     s32 best = 0;
     u32 channel = 0;

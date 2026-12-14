@@ -20,7 +20,7 @@ void ram_mtx_store(u32 addr, const f32 *m) {
 
 // N64 0x8001CAD0: builds the ring set. The ring variant comes from the arena: 0x80047B30[arena] % 7 (6 -> 0) into
 // 0x800869D2; its scenery objects and the 23 chained render nodes from 0x80081AB0 (220 bytes each; part records
-// from 0x80083030, 52 bytes each), then the crowd / backdrop objects (func_8001DBB0) and the glare billboards.
+// from 0x80083030, 52 bytes each), then the crowd / backdrop objects (backdrop_build) and the glare billboards.
 // No Mercy: ring_build (0x8001B548). Rewritten here, not by offsets: the first argument (No Mercy's count / arena)
 // is not read; no arena-30 reduced set, no cage / ladder / prize / cage-wall nodes, no carry or cage-shake clears,
 // and the variant tables pick every file / palette / count.
@@ -35,10 +35,10 @@ void ram_mtx_store(u32 addr, const f32 *m) {
 // - node 2 (kind 0): object 0x80083860, record +36 = 4000.0, +0 = +4 = 0, +8 -> node 3; variant 4 turns it 180.
 // - 4 sides (turned 90 x side degrees about y, matrix at the stand-in for sp+32): 3 part nodes (kind 3, files
 //   0x800478BC[k], textures 0x800478C4[k] with palettes from the s16 table 0x800478EC[side] -> [k], or
-//   func_8000C40C when the texture is 0), each multiplied by the turn; then two object nodes (kinds 0 and 5:
+//   vtx_greyscale when the texture is 0), each multiplied by the turn; then two object nodes (kinds 0 and 5:
 //   0x80083D50 / 0x80083DF0 on side 0, 0x80083C10 / 0x80083CB0 otherwise) taking the turn as their matrix.
 // - 0x800869D0 = 23 (the node count, as s8), node_tree_update over the chain, the ring bounce zeroed
-//   (0x800869D8 / DC / E0), func_8001DBB0, flare_sprites_build.
+//   (0x800869D8 / DC / E0), backdrop_build, flare_sprites_build.
 void ring_build(s32 count, s32 arena) {
     (void)count;  // a0 is not read
     const u32 nodes = 0x80081AB0;  // the ring's render nodes, 220 bytes each (No Mercy's 0x800785B0)
@@ -129,7 +129,7 @@ void ring_build(s32 count, s32 arena) {
             if (tex != 0)
                 texture_load(part, (s16)tex, mem_s16(mem_u32(0x800478EC + 4 * side) + 2 * k));
             else
-                func_8000C40C(mem_u32(part + 20), mem_s8(part + 2));
+                vtx_greyscale(mem_u32(part + 20), mem_s8(part + 2));
             f32 m[16];
             ram_mtx_load(node + 28, m);
             mtx_mul_obj(turn, m, m);
@@ -168,13 +168,13 @@ void ring_build(s32 count, s32 arena) {
     mem_w32(0x800869D8, 0);  // ring bounce target
     mem_w32(0x800869DC, 0);  // ring bounce current
     mem_w32(0x800869E0, 0);  // ring bounce step
-    func_8001DBB0();
+    backdrop_build();
     flare_sprites_build();
 }
 
 // N64 0x8001D408: frees the ring set: node_buffers_free on the 25 ring node slots (0x80081AB0) with their part
 // records (0x80083030), the scenery objects ring_build made (lists cleared), the crowd / backdrop objects
-// (func_8001E180) and the glare billboards.
+// (backdrop_free) and the glare billboards.
 // No Mercy: ring_free (0x8001C484). Rewritten here: a fixed 25 nodes (not the count word), the first two objects only
 // when the variant has them (0x80047A10[variant] != 0), counts from the variant tables, the four 3-part objects, no
 // arena-30 / prize / cage paths, and glare_free unconditionally.
@@ -182,7 +182,7 @@ void ring_build(s32 count, s32 arena) {
 // - variant with objects: 0x800835B8 (list 0x800835B0, count 0x80047A28[v]), then 0x80083548 (list 0x80083544,
 //   count 0x800479EC[v]); each list cleared.
 // - 0x80083860 (0x8008385C, count 0x80047A64[v]), then 0x80083C10 / 0x80083CB0 / 0x80083D50 / 0x80083DF0 (count 3).
-// - func_8001E180, glare_free.
+// - backdrop_free, glare_free.
 void ring_free() {
     u32 node = 0x80081AB0;
     u32 part = 0x80083030;
@@ -193,43 +193,43 @@ void ring_free() {
     }
     s32 v = mem_s16(0x800869D2);  // the ring variant
     if (mem_u32(0x80047A10 + 4 * (u32)v) != 0) {
-        func_800103F8(0x800835B8, mem_u32(0x800835B0), mem_s16(0x80047A28 + 2 * (u32)v));
+        scenery_object_free(0x800835B8, mem_u32(0x800835B0), mem_s16(0x80047A28 + 2 * (u32)v));
         v = mem_s16(0x800869D2);
         const u32 dl0 = mem_u32(0x80083544);
         const s16 n0 = mem_s16(0x800479EC + 2 * (u32)v);
         mem_w32(0x800835B0, 0);
-        func_800103F8(0x80083548, dl0, n0);
+        scenery_object_free(0x80083548, dl0, n0);
         mem_w32(0x80083544, 0);
     }
     v = mem_s16(0x800869D2);
-    func_800103F8(0x80083860, mem_u32(0x8008385C), mem_s16(0x80047A64 + 2 * (u32)v));
+    scenery_object_free(0x80083860, mem_u32(0x8008385C), mem_s16(0x80047A64 + 2 * (u32)v));
     u32 dl = mem_u32(0x80083C08);
     mem_w32(0x8008385C, 0);
-    func_800103F8(0x80083C10, dl, 3);
+    scenery_object_free(0x80083C10, dl, 3);
     dl = mem_u32(0x80083CAC);
     mem_w32(0x80083C08, 0);
-    func_800103F8(0x80083CB0, dl, 3);
+    scenery_object_free(0x80083CB0, dl, 3);
     dl = mem_u32(0x80083D4C);
     mem_w32(0x80083CAC, 0);
-    func_800103F8(0x80083D50, dl, 3);
+    scenery_object_free(0x80083D50, dl, 3);
     dl = mem_u32(0x80083DEC);
     mem_w32(0x80083D4C, 0);
-    func_800103F8(0x80083DF0, dl, 3);
+    scenery_object_free(0x80083DF0, dl, 3);
     mem_w32(0x80083DEC, 0);
-    func_8001E180();
+    backdrop_free();
     glare_free();
 }
 
 // N64 0x8001D2F0: the ring's per-frame update: the ring bounce (0x800869D8 target, 0x800869DC y, 0x800869E0 step),
-// ring node 0's translation, node_tree_update over the ring chain, then func_8001DF48.
+// ring node 0's translation, node_tree_update over the ring chain, then backdrop_animate.
 // No Mercy: arena_tick (0x8001B320) -> ring_tick (0x8001BDDC), the ring bounce part only. No cage / ladder / prize /
-// arena-30 node work here; the rest of the frame is func_8001DF48.
+// arena-30 node work here; the rest of the frame is backdrop_animate.
 // - while |target - y| > 0.1 (f64), y += step.
 // - else target = -(target x 0.3) (f64, stored f32); when |target| < 0.1 all three are zeroed, else
 //   step = (target - y) x (1/6) (f64, stored f32).
-// - node 0's matrix (0x80081ACC, node +28) translation = (0, y, 0); node_tree_update(0x80081AB0); func_8001DF48().
+// - node 0's matrix (0x80081ACC, node +28) translation = (0, y, 0); node_tree_update(0x80081AB0); backdrop_animate().
 // `unused` is the declared argument (the overlay passes -1.0f): the asm never reads f12 before loading it.
-void func_8001D2F0(f32 unused) {
+void ring_tick(f32 unused) {
     (void)unused;
     const f64 eps = 0.1;  // 0x8004AB90
     const f32 target = mem_f32(0x800869D8);  // ring bounce target
@@ -251,7 +251,7 @@ void func_8001D2F0(f32 unused) {
     const u32 nodes = 0x80081AB0;  // the ring's render nodes, 220 bytes each
     mtx_set_translation(nodes + 28, 0.0f, mem_f32(0x800869DC), 0.0f);
     node_tree_update(nodes);
-    func_8001DF48();
+    backdrop_animate();
 }
 
 // N64 0x8001DBB0: builds the backdrop objects for the ring variant (s16 0x800869D2) and their nine render nodes
@@ -267,7 +267,7 @@ void func_8001D2F0(f32 unused) {
 // - nodes 5-8 (kind 5): bound to object 0x80086758 / 0x80086750, on the draw list, parent node 0, +8 -> the next
 //   node, each turned ((k & 3) x 90 + 180) degrees about y for k = 5..8 (270, 360, 450, 180);
 // - node 8's +8 = 0 and node_tree_update(node 0).
-void func_8001DBB0() {
+void backdrop_build() {
     const u32 base = 0x800812F0;  // the backdrop's nine render nodes, 220 bytes each
 
     // The two sets of four backdrop objects.
@@ -329,26 +329,26 @@ void func_8001DBB0() {
 
 // N64 0x8001DF48: one frame of the backdrop (nodes 0x800812F0). Every 8th frame (u16 counter 0x80047B4E & 7 == 0)
 // it swaps the display lists of nodes 1-8 between the two object sets (u16 toggle 0x80047B50): nodes 1-4 take
-// 0x80083E90[i] / 0x800852F0[i], nodes 5-8 take 0x80086750 / 0x80086890 (func_8000D364 sets node +16). Then,
+// 0x80083E90[i] / 0x800852F0[i], nodes 5-8 take 0x80086750 / 0x80086890 (node_buffer_set sets node +16). Then,
 // unless the root is hidden (+24 & 0x80) or the ring variant is 4, nodes 5-8 are hidden and the ones on the
 // camera's side are shown again: with |eye x| >= 500 node 7 (eye x >= 0) or node 5 (else); with |eye z| >= 500
 // node 6 (eye z >= 0) or node 8 (else). The counter is bumped and the node tree updated.
-void func_8001DF48() {
+void backdrop_animate() {
     const u32 base = 0x800812F0;  // the backdrop's render nodes, 220 bytes each
 
     if ((mem_u16(0x80047B4E) & 7) == 0) {
         u32 dl;  // the display list nodes 5-8 take
         if (mem_u16(0x80047B50) == 0) {
             for (u32 i = 1; i < 5; i++)
-                func_8000D364(base + 220 * i, mem_u32(0x80083E90 + 4 * (i - 1)));
+                node_buffer_set(base + 220 * i, mem_u32(0x80083E90 + 4 * (i - 1)));
             dl = mem_u32(0x80086750);
         } else {
             for (u32 i = 1; i < 5; i++)
-                func_8000D364(base + 220 * i, mem_u32(0x800852F0 + 4 * (i - 1)));
+                node_buffer_set(base + 220 * i, mem_u32(0x800852F0 + 4 * (i - 1)));
             dl = mem_u32(0x80086890);
         }
         for (u32 i = 5; i < 9; i++)
-            func_8000D364(base + 220 * i, dl);
+            node_buffer_set(base + 220 * i, dl);
         mem_w16(0x80047B50, (u16)(mem_u16(0x80047B50) ^ 1));
     }
 
@@ -375,23 +375,23 @@ void func_8001DF48() {
     node_tree_update(base);
 }
 
-// N64 0x8001E180: frees the backdrop objects func_8001DBB0 built (called from the arena teardown): both sets of four
+// N64 0x8001E180: frees the backdrop objects backdrop_build built (called from the arena teardown): both sets of four
 // (counts (s8) 0x80047A70[variant][i]) and the two 5-part objects, each display-list slot zeroed after its free.
 // The render nodes are left alone.
-void func_8001E180() {
+void backdrop_free() {
     for (u32 i = 0; i < 4; i++) {
         s32 v = mem_s16(0x800869D2);  // the ring variant
-        func_800103F8(0x80083EA0 + 1300 * i, mem_u32(0x80083E90 + 4 * i),
+        scenery_object_free(0x80083EA0 + 1300 * i, mem_u32(0x80083E90 + 4 * i),
                       mem_s8(mem_u32(0x80047A70 + 4 * (u32)v) + i));
         mem_w32(0x80083E90 + 4 * i, 0);
         v = mem_s16(0x800869D2);
-        func_800103F8(0x80085300 + 1300 * i, mem_u32(0x800852F0 + 4 * i),
+        scenery_object_free(0x80085300 + 1300 * i, mem_u32(0x800852F0 + 4 * i),
                       mem_s8(mem_u32(0x80047A70 + 4 * (u32)v) + i));
         mem_w32(0x800852F0 + 4 * i, 0);
     }
-    func_800103F8(0x80086758, mem_u32(0x80086750), 5);
+    scenery_object_free(0x80086758, mem_u32(0x80086750), 5);
     mem_w32(0x80086750, 0);
-    func_800103F8(0x80086898, mem_u32(0x80086890), 5);
+    scenery_object_free(0x80086898, mem_u32(0x80086890), 5);
     mem_w32(0x80086890, 0);
 }
 

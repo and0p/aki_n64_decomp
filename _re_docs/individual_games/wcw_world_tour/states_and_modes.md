@@ -143,7 +143,7 @@ the Revenge and Basis columns are still the 2026-12-10 line-up, so a row whose R
 | 0 | `ai_mode_0` | Think | 0 Think | paired |
 | 1 | `ai_mode_1` | EngageNearbyOpponent | 1 EngageNearbyOpponent | paired |
 | 2 | `ai_mode_2` | GrappleApproach | 2 GrappleApproach | paired |
-| 3 | `ai_mode_3_strike` | RunInAndCounter | 3 RunInAndCounter | paired |
+| 3 | `ai_mode_3_strike` | StrikeThenReact | 3 StrikeThenReact | paired |
 | 4 | `ai_mode_4` | ShortBlockHold | 4 ShortBlockHold | paired |
 | 5 | `ai_mode_5` | PinDownedOpponent | 5 PinDownedOpponent | paired |
 | 6 | `ai_mode_6` | Strike | 6 Strike | paired |
@@ -163,7 +163,7 @@ the Revenge and Basis columns are still the 2026-12-10 line-up, so a row whose R
 | 20 | `ai_mode_20` | WalkToOpponentBriefly | 20 WalkToOpponentBriefly | paired |
 | 21 | `ai_mode_21` | HeadForRing | 21 HeadForRing | paired |
 | 22 | `ai_mode_22` | DropOffApron | 22 DropOffApron | paired |
-| 23 | `ai_mode_23` | WalkToOpponent | 23 WalkToOpponent | paired |
+| 23 | `ai_mode_23` | DiveAtOpponentOnFloor | 23 DiveAtOpponentOnFloor | paired |
 | 24 | `ai_mode_24` | Taunt | 24 Taunt | paired |
 | 25 | `ai_mode_25` | HeadForOpponent | 25 HeadForOpponent | paired |
 | 26 | `ai_mode_26` | Run | 26 Run | paired |
@@ -176,7 +176,7 @@ the Revenge and Basis columns are still the 2026-12-10 line-up, so a row whose R
 | 33 | `ai_mode_33` | WalkToDownedOpponent | 33 WalkToDownedOpponent | paired |
 | 34 | `ai_mode_34` | TauntAtOpponent | 34 TauntAtOpponent | paired |
 | 35 | `ai_mode_35` | RunThenMove | 35 RunThenMove | paired |
-| 36 | `ai_mode_36` | PressCLeftAtDownedOpponent | 36 PressCLeftAtDownedOpponent | paired |
+| 36 | `ai_mode_36` | FlipDownedOpponent | 36 FlipDownedOpponent | paired |
 | 37 | `ai_mode_37` | ReactToDazedOpponent | 37 ReactToDazedOpponent | paired |
 | 38 | `ai_mode_38` | GetUp | 38 GetUp | paired |
 | 39 | `ai_mode_39` | Wander | 39 LongWait | paired |

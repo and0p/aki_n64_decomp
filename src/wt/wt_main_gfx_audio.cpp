@@ -33,7 +33,7 @@ void gfx_sync_end() {
 // nibble). Window positions before the output start give 0. The first min(size, 4096) output bytes are zeroed first.
 // No Mercy: lzss_decode (0x80003D64). The size is unsigned here: min(size, 4096) and the end test (sltu) compare
 // unsigned, where No Mercy's compare signed.
-void lzss_decompress(u32 src, u32 dst) {
+void lzss_decode(u32 src, u32 dst) {
     u32 size = mem_u32(src);
     src += 4;
     u32 clear = size < 4096u ? size : 4096u;

@@ -41,7 +41,7 @@ void state_95_crowd_weapon_grab() {
 // No Mercy: object_model_update (0x80024F84). Different:
 // - Types run 0-22 (No Mercy 0-32). A new type is bound inline instead of through a helper: the render node's
 //   draw record (node +20) word 0 loses bit 0x80 (shown), the probe count comes from 0x80047CB0 by type; types
-//   0-20 bind their model with func_8000FD38(node, 0x80047E28[type], 0x8007D840[type], 0); 21 and 22 set the
+//   0-20 bind their model with node_bind_model_ex(node, 0x80047E28[type], 0x8007D840[type], 0); 21 and 22 set the
 //   effect bytes of 0x8007E670 + 1544 x obj (+1 = 6, or 0x80047E12 for 22, which also sets 0x8007F9A0[obj] = 2;
 //   +2 = +3 = 0) and store object_fx_colour5551(obj) to the s16 at 0x800974B8 + 2 x obj. No debris pick
 //   (rng_main) here. No type (23+) sets bit 0x80 (hidden).
@@ -64,7 +64,7 @@ void object_model_update(s32 obj, s32 holder, s32 type, void *io) {
             mem_w8(model + 1, mem_u8(0x80047CB0 + (u32)(s32)pose_type));  // probe count by type
             if (pose_type < 21) {
                 // the model by type (No Mercy's node_bind_model_ex, left to the renderer there)
-                func_8000FD38(node, mem_u32(0x80047E28 + 4u * (u32)(s32)pose_type),
+                node_bind_model_ex(node, mem_u32(0x80047E28 + 4u * (u32)(s32)pose_type),
                               mem_u32(0x8007D840 + 4u * (u32)(s32)pose_type), 0);
             } else {
                 u32 fx = 0x8007E670 + 1544u * (u32)(s32)o;  // the object's effect record (1544 bytes)

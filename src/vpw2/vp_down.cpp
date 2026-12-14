@@ -640,7 +640,7 @@ void state_39_cover_approach(WrestlerCtx *ctx) {
 }
 
 // N64 0x80125404: state 0x3A, flipped over by 0x39.
-// - Step 0: lying_anim_settle (No Mercy's anim_is_dazed_like).
+// - Step 0: lying_anim_settle (No Mercy's lying_anim_settle).
 // - Step 1: flags5c 0x201 every frame; on the attacker's state_flags 0x01 its animation + 1 (mode 6).
 // - Step 2: flags5c 0x01, bounds, and 3 frames from the end lying again (0x34 step 1).
 // No Mercy: state_37_flipped (0x80111DA8). No difference found beyond offsets and numbers.

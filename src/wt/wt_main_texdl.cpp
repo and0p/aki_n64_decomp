@@ -104,7 +104,7 @@ void node_free_buffers(u32 node) {
 // +16, +20, +24, +28 that is set is freed and cleared.
 // No Mercy: sprite_free (0x80010034). World Tour's record has no single-block buffer (+16 there) and no shared
 // flag (+48): the five words are freed one by one, unconditionally on any flag.
-void node_free(u32 sprite) {
+void sprite_free(u32 sprite) {
     if (mem_u8(sprite + 0) == 0) return;
     mem_w8(sprite + 0, 0);
     for (u32 off = 12; off <= 28; off += 4) {
@@ -325,24 +325,24 @@ void fade_quad_build(u32 node, u8 r, u8 g, u8 b, u8 a) {
     mem_w32(cur + 12, 0);
 }
 
-// N64 0x80008774: loads `count` mesh parts into the 40-byte records at `parts` (func_80005E7C with the s16 ids at
-// `meshes`; for a nonzero u16 p at `palettes`, func_80006584(part, p + 1, p): texture file p + 1, palette file p, and
+// N64 0x80008774: loads `count` mesh parts into the 40-byte records at `parts` (mesh_part_load_s16 with the s16 ids at
+// `meshes`; for a nonzero u16 p at `palettes`, texture_load_bind_scenery(part, p + 1, p): texture file p + 1, palette file p, and
 // material_dl_build(part, 1)) and returns one display list (heap, count * 32 + 64 bytes) drawing them: render mode
 // (G_SETOTHERMODE_L 0x0F0A7008), combiner FCFFFFFF : FFFCF279; then per part with a positive s8 +1: an F3DEX 1 G_VTX
 // (0x04) of its vertex buffer (+12) when set (count +2, base +3), and G_DL (0x06, push: a call) to +16, or to +20 when
 // +16 is zero; G_ENDDL (0xB8).
 // No Mercy: scenery_object (0x80010314). 40-byte records with other offsets (vertices +12, lists +16 / +20); the list
-// is allocated at count * 32 + 64; material_dl_build is called inside func_80006584, not here; one fixed combiner
+// is allocated at count * 32 + 64; material_dl_build is called inside texture_load_bind_scenery, not here; one fixed combiner
 // and no cycle-type command (No Mercy picks by the first part's +6 and the two-cycle flag); the draw loop does not
 // skip parts without a palette; the G_VTX is F3DEX 1's encoding (0x04) and the G_DL is Fast3D's 0x06 (still a push).
 u32 scenery_object(u32 parts, u32 meshes, u32 palettes, s16 count) {
     u32 dl = heap_alloc(((u32)(s32)count << 5) + 64);
     for (s32 i = 0; i < count; i++) {
         u32 part = parts + 40u * (u32)i;
-        func_80005E7C(part, mem_s16(meshes + 2u * (u32)i));
+        mesh_part_load_s16(part, mem_s16(meshes + 2u * (u32)i));
         u32 pal = mem_u16(palettes + 2u * (u32)i);
         if (pal != 0)
-            func_80006584(part, (s16)(pal + 1), (s16)pal);
+            texture_load_bind_scenery(part, (s16)(pal + 1), (s16)pal);
     }
     mem_w32(dl, 0xB900031D);  // G_SETOTHERMODE_L: render mode
     mem_w32(dl + 4, 0x0F0A7008);
@@ -404,12 +404,12 @@ s64 vtx_bounds_ll_div(s64 a, s64 b) {
     return a / b;
 }
 
-// N64 0x8000896C: frees `count` 40-byte part records starting at `parts` (node_free on each), then frees the
+// N64 0x8000896C: frees `count` 40-byte part records starting at `parts` (sprite_free on each), then frees the
 // array `list` (heap_free).
-void node_array_free(u32 parts, u32 list, s16 count) {
+void scenery_object_free(u32 parts, u32 list, s16 count) {
     u32 part = parts;
     for (s32 i = 0; i < count; i++) {
-        node_free(part);
+        sprite_free(part);
         part += 40;
     }
     heap_free(list);
@@ -423,7 +423,7 @@ void node_array_free(u32 parts, u32 list, s16 count) {
 // - format 1: per row, buffer[width - 1 - i] = row[i], then row[i] = buffer[i]
 // - else: per row of width / 2 bytes, the same with each byte nibble-swapped on the way into the buffer
 // - heap_free(buffer)
-void func_80008424(u32 tex) {
+void tex_mirror_x(u32 tex) {
     const u32 width = (u16)(1u << mem_u8(tex + 6));    // texels per row
     const u32 height = (u16)(1u << mem_u8(tex + 7));   // rows (kept as a u16 on the stack)
     const u32 buf = heap_alloc(width);

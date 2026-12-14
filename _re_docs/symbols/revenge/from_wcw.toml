@@ -7,264 +7,459 @@ addr = 0x800004B8
 name = "idle_thread"
 desc = "Matches World Tour idle_thread (0x800004AC), call-graph score 1.10. [Paired with No Mercy idle_thread (0x800004D0) by call graph (score 1.42), likely]"
 status = "likely"
+pair = [{ game = "wcw", addr = 0x800004AC, method = "call graph (score 1.10)", status = "likely" }, { game = "nomercy", addr = 0x800004D0, method = "call graph (score 1.42)", status = "likely" }]
 
 [[func]]
 addr = 0x80000854
 name = "heap_alloc"
-desc = "Matches World Tour heap_alloc (0x800007F4), call-graph score 1.42. [Paired with No Mercy heap_alloc (0x800007D4) by constants, through paired neighbours, and the earlier Revenge -> No Mercy match, guess]"
+desc = "General heap allocator over 0x801F0000 (0x210000 bytes, 16-byte units): K&R first fit on a circular free list, set up on the first call; returns 0 when nothing fits and raises the allocation count. No Mercy's is best fit and writes free-block magic."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800007D4, method = "ported against it (src/revenge/rv_main_boot.cpp)", status = "likely" }, { game = "wcw", addr = 0x800007F4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "u32 heap_alloc(u32 size)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80000958
 name = "heap_free"
-desc = "Matches World Tour heap_free (0x800008FC), call-graph score 1.83. [Paired with No Mercy heap_free (0x8000093C) by constants, through paired neighbours, and the earlier Revenge -> No Mercy match, guess]"
+desc = "Returns a block to the heap's free list, merging with adjacent free blocks, and lowers the allocation count. Unlike No Mercy it does not check the header magic, so any nonzero pointer is freed."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000093C, method = "ported against it (src/revenge/rv_main_boot.cpp)", status = "likely" }, { game = "wcw", addr = 0x800008FC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void heap_free(u32 ptr)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800014D8
 name = "node_init"
-desc = "Matches World Tour node_init (0x80001730), call-graph score 1.98. [Paired with No Mercy node_init (0x800015B4) by constants (score 1.00), and the earlier Revenge -> No Mercy match, likely]"
+desc = "Initialises a render node: sets its kind byte, clears its flags and display-record chain, and builds a translation matrix (x, y, z) plus two identity matrices."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800015B4, method = "ported against it (src/revenge/rv_main_boot.cpp)", status = "likely" }, { game = "wcw", addr = 0x80001730, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void node_init(u32 node, s32 kind, f32 x, f32 y, f32 z)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80001544
 name = "draw_list_add_unique"
-desc = "Matches World Tour draw_list_add_unique (0x800017AC), call-graph score 2.08. [Paired with No Mercy draw_list_add_unique (0x8000161C) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "Appends a node's display record to the frame's draw list (0x80046860) unless it is already present; no bound check."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000161C, method = "ported against it (src/revenge/rv_main_boot.cpp)", status = "likely" }, { game = "wcw", addr = 0x800017AC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void draw_list_add_unique(u32 node)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800015AC
 name = "node_attach_display"
-desc = "Matches World Tour node_attach_display (0x80001808), call-graph score 2.07. [Paired with No Mercy node_attach_display (0x80001684) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "Gives a render node a display record (allocating one if it has none), sets its draw layer and links the record back to the node, then recomputes the node's record centres."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80001684, method = "ported against it (src/revenge/rv_main_boot.cpp)", status = "likely" }, { game = "wcw", addr = 0x80001808, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void node_attach_display(u32 node, s32 layer)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_boot.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8001B550
 name = "mtx_mul4"
 desc = "Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40. [Paired with No Mercy mtx_mul4 (0x80035750) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
+pair = [{ game = "wcw", addr = 0x80002004, method = "call graph (score 1.40)", status = "likely" }, { game = "nomercy", addr = 0x80035750, method = "identical machine code, and the earlier Revenge -> No Mercy match", status = "likely" }]
 
 [[func]]
 addr = 0x8002BBCC
-name = "node_tree_update"
-desc = "Matches World Tour node_tree_update (0x80002274), call-graph score 1.06. [Paired with No Mercy node_tree_update (0x80002268) by the same name only (the name came from World Tour; no matcher paired them), guess]"
+name = "func_8002BBCC"
+desc = "Renamed from node_tree_update (2026-12-13): that name belongs to 0x80001DC4, ported and checked against its code; this pairing was by call graph / the same name only. Matches World Tour node_tree_update (0x80002274), call-graph score 1.06. [Paired with No Mercy node_tree_update (0x80002268) by the same name only (the name came from World Tour; no matcher paired them), guess]"
 status = "likely"
+pair = [{ game = "wcw", addr = 0x80002274, method = "call graph (score 1.06)", status = "likely" }, { game = "nomercy", addr = 0x80002268, method = "the same name only (the name came from World Tour; no matcher paired them)", status = "guess" }]
 
 [[func]]
 addr = 0x80004580
 name = "file_load"
 desc = "Matches World Tour file_load (0x80004DDC), call-graph score 1.37. [Paired with No Mercy file_load (0x8000BD18) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
+pair = [{ game = "wcw", addr = 0x80004DDC, method = "call graph (score 1.37)", status = "likely" }, { game = "nomercy", addr = 0x8000BD18, method = "identical machine code, and the earlier Revenge -> No Mercy match", status = "likely" }]
 
 [[func]]
 addr = 0x80003E78
 name = "pads_read"
-desc = "Matches World Tour pads_read (0x8000544C), call-graph score 1.32. [Paired with No Mercy pads_read (0x80005818) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
+desc = "Per frame: waits for the last controller read, keeps the previous pad data, fetches new data, runs each port's Rumble Pak state and probes one port, then starts the next read and fills the pad records (held/pressed/released/stick). Does nothing while pads are locked."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80005818, method = "ported against it (src/revenge/rv_main_pads.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000544C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void pads_read(s32 mode)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_pads.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80004F80
 name = "texture_load_bind"
-desc = "Matches World Tour texture_load_bind (0x80006540), call-graph score 1.09. [Paired with No Mercy texture_load_bind (0x8000CA18) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "texture_load, then material_dl_build(node, 0) to build the part's texture display list."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000CA18, method = "ported against it (src/revenge/rv_main_textures.cpp)", status = "likely" }, { game = "wcw", addr = 0x80006540, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void texture_load_bind(u32 node, s32 a1, s32 a2)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_textures.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80005304
 name = "camera_set_view"
-desc = "Matches World Tour camera_set_view (0x80006860), call-graph score 1.35. [Paired with No Mercy camera_set_view (0x8000E098) by call graph (score 1.83), likely]"
+desc = "Sets a camera's view with no roll: remembers the eye, builds the perspective (33 degrees, 4:3, near 100, far 4000) and look-at matrices, then the view-projection and perspNorm. No Mercy uses near/far 16/8192 and also stores the target."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000E098, method = "ported against it (src/revenge/rv_main_mesh_tex.cpp)", status = "likely" }, { game = "wcw", addr = 0x80006860, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void camera_set_view(u32 cam, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_mesh_tex.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80006B84
 name = "fade_quad_build"
-desc = "Matches World Tour fade_quad_build (0x800080EC), call-graph score 2.10. [Paired with No Mercy fade_quad_build (0x8000FE4C) by constants (score 0.68), and the earlier Revenge -> No Mercy match, guess]"
+desc = "Builds a node's full-screen fade quad in primitive colour (r, g, b, alpha), allocating and attaching its display list on first use. Revenge draws 8 fill rectangles of 30 lines at depth -15000 (No Mercy 60 of 4 at -60000)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000FE4C, method = "ported against it (src/revenge/rv_main_texdl.cpp)", status = "likely" }, { game = "wcw", addr = 0x800080EC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80006D14
 name = "node_free_buffers"
-desc = "Matches World Tour node_free_buffers (0x800082D0), call-graph score 2.05. [Paired with No Mercy node_free_buffers (0x8000FFE4) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "Frees a node's vertex buffer (+12) and display list (+16), clearing each pointer that was set."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000FFE4, method = "ported against it (src/revenge/rv_main_texdl.cpp)", status = "likely" }, { game = "wcw", addr = 0x800082D0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void node_free_buffers(u32 node)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80006E2C
 name = "ptr_pair_free"
-desc = "Matches World Tour ptr_pair_free (0x800083D0), call-graph score 1.40. [Paired with No Mercy ptr_pair_free (0x80010120) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "Frees and clears the two pointers (+0 texture, +4 palette) of a texture / palette pair when set."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80010120, method = "ported against it (src/revenge/rv_main_texdl.cpp)", status = "likely" }, { game = "wcw", addr = 0x800083D0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void ptr_pair_free(u32 pair)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80007818
 name = "node_bind_model"
-desc = "Matches World Tour node_bind_model (0x800089D4), call-graph score 1.07. [Paired with No Mercy node_bind_model (0x8001062C) by the same name only (the name came from World Tour; no matcher paired them), guess]"
+desc = "Points a render node at part index of a 44-byte part table: sets its display list and vertex buffer, attaches it to the part's layer, and marks the display record as a plain list."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8001062C, method = "ported against it (src/revenge/rv_main_texdl.cpp)", status = "likely" }, { game = "wcw", addr = 0x800089D4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void node_bind_model(u32 node, u32 table, u32 dl, s16 index)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80007874
 name = "node_bind_model_ex"
-desc = "Matches World Tour node_bind_model_ex (0x80008A30), call-graph score 1.89. [Paired with No Mercy node_bind_model_ex (0x80010688) by the same name only (the name came from World Tour; no matcher paired them), guess]"
+desc = "As node_bind_model for a part drawn through its display record: puts the part's vertex buffer, vertex count / base and the display list into the record (mode 1) and attaches the node."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80010688, method = "ported against it (src/revenge/rv_main_texdl.cpp)", status = "likely" }, { game = "wcw", addr = 0x80008A30, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void node_bind_model_ex(u32 node, u32 models, u32 data, s16 index)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_texdl.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80007E14
 name = "mtx_rotate_y"
-desc = "Matches World Tour mtx_rotate_y (0x80008D54), call-graph score 2.07. [Paired with No Mercy mtx_rotate_y (0x80010FD4) by identical machine code, likely]"
+desc = "Writes a whole matrix turning `deg` degrees about y."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80010FD4, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x80008D54, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void mtx_rotate_y(f32 *m, f32 deg)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800086A4
 name = "anim_player_set"
-desc = "Matches World Tour anim_player_set (0x800097EC), call-graph score 1.14. [Paired with No Mercy anim_player_set (0x80011BD8) by constants (score 0.72), and the earlier Revenge -> No Mercy match, guess]"
+desc = "Loads animation anim's index pair and 36-byte record into an animation player; ids below 3641 (the first animation) are ignored."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80011BD8, method = "ported against it (src/revenge/rv_anim.cpp)", status = "likely" }, { game = "wcw", addr = 0x800097EC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void anim_player_set(u8 *player, s16 anim)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_anim.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80008810
 name = "models_init"
-desc = "Matches World Tour models_init (0x8000992C), call-graph score 1.39."
+desc = "Match set-up of the animation system: once, reads the 4-byte headers of animation files 3641-7657 into the frame-count table; loads the animation records (file 527); sets up the four slots' 252-byte stream records, stream buffers, message queues and limb-rope bytes; builds 19 pivot translation matrices; opens the cartridge PI handle and turns animation sounds on."
 status = "likely"
+pair = { game = "wcw", addr = 0x8000992C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void models_init()"
+name_basis = ["code"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
+notes = "Renamed from models_init (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80008CE8
 name = "model_animate"
-desc = "Matches World Tour model_animate (0x80009D00), call-graph score 1.15. [Paired with No Mercy model_animate (0x80012130) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
+desc = "Poses wrestler `slot`'s model for `frame` of `anim`: (re)opens the anim stream on a change, decodes even frames (model_decode_frame) and blends odd ones (0x8000A3DC), blends from the previous pose, builds the body matrix from position and facing, and the joint world points. Unlike No Mercy it takes no tilts or carry height (the 5th argument is a head-aim f32 pair address) and reads the facing from pos + 0xC."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80012130, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x80009D00, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 a4, s8 mode)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80009B84
 name = "model_build_skin"
-desc = "Matches World Tour model_build_skin (0x8000A5C4), call-graph score 1.90. [Paired with No Mercy model_build_skin (0x80012BE0) by call graph (score 1.93), likely]"
+desc = "Walks joints 1-19 in skeleton order and builds each one's skin matrix from its rotation, position and parent. The fit matrix comes from a per-joint RDRAM table (0x80074E80) instead of being built from the wrestler's scale as in No Mercy."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80012BE0, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000A5C4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void model_build_skin(s32 slot)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80009D98
 name = "model_blend_prev"
-desc = "Matches World Tour model_blend_prev (0x8000A7F0), call-graph score 0.99. [Paired with No Mercy model_blend_prev (0x80012F48) by the same name only (the name came from World Tour; no matcher paired them), guess]"
-status = "guess"
+desc = "In a new animation's first frames, leans wrestler `slot`'s pose toward the previous one by the frame's weight; on frame 0 the previous pose is re-centred on the pelvis in x and z (No Mercy's mode bit 8 y re-centring does not exist here)."
+status = "likely"
+pair = [{ game = "nomercy", addr = 0x80012F48, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000A7F0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void model_blend_prev(s16 slot, s16 frame, s8 mode)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000A310
 name = "model_decode_frame"
-desc = "Matches World Tour model_decode_frame (0x8000ABA0), call-graph score 1.08. [Paired with No Mercy model_decode_frame (0x80013234) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
+desc = "Decodes the stream's next keyframe into the model's joints 1-19 (even frames), first fetching the next chunk (0x80009990) once the stream is past frame 0. It reads and advances the stream's running pointer (+8) rather than a double buffer as No Mercy does."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80013234, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000ABA0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void model_decode_frame(s32 slot)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80009784
-name = "model_decode_frame_interp"
-desc = "Matches World Tour model_decode_frame_interp (0x8000AC80), call-graph score 0.90. [Paired with No Mercy model_decode_frame_interp (0x800132D8) by the same name only (the name came from World Tour; no matcher paired them), guess]"
-status = "guess"
+name = "anim_stream_open"
+desc = "Renamed from model_decode_frame_interp (2026-12-13): the code names this address anim_stream_open. Opens animation `anim` from its first frame on wrestler `slot`'s stream: looks up the file, DMAs its first 256 bytes (past the 4-byte header) into the slot's buffer and waits for them, and sets the anim, start frame 0 and read pointer. No Mercy's anim_stream_open double-buffers 98-byte keyframes instead."
+status = "likely"
+pair = [{ game = "nomercy", addr = 0x800132D8, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000A42C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void model_decode_frame_interp(s16 slot, s16 anim)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
+notes = "Renamed from model_decode_frame_interp (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000AA70
 name = "anim_decode_joint"
-desc = "Matches World Tour anim_decode_joint (0x8000AF78), call-graph score 2.07. [Paired with No Mercy anim_decode_joint (0x800135D0) by identical machine code, likely]"
+desc = "Decodes one joint of a keyframe: three 10-bit angles and an optional absolute or delta position (against the last absolute one at 0x80048590); returns the next source address."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800135D0, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000AF78, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "u32 anim_decode_joint(u32 src, u32 rot, u32 pos)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000AD00
 name = "anim_frame_events"
-desc = "Matches World Tour anim_frame_events (0x8000B1B0), call-graph score 1.37. [Paired with No Mercy anim_frame_events (0x80013860) by call graph (score 1.65), likely]"
+desc = "Fires the animation's (frame, event) pairs for `frame`: sounds (codes below 190), wrestler voices (190-199), rope grabs and releases by limb. No Mercy instead has sounds below 170 and specials / hand poses in 170-199."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80013860, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000B1B0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void anim_frame_events(s32 slot, s32 frame)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000BDD0
 name = "model_build_nodes"
-desc = "Matches World Tour model_build_nodes (0x8000BB8C), call-graph score 1.30."
+desc = "Links wrestler `slot`'s 23 render nodes into its body tree and sets each up with its part and mesh file from the body / costume tables (head and face from the costume, node 20 hidden when absent), then seams the node groups and applies the per-node depth nudges."
 status = "likely"
+pair = { game = "wcw", addr = 0x8000BB8C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void model_build_nodes(s16 slot)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
+notes = "Renamed from model_build_nodes (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000C1B8
 name = "model_load_textures"
-desc = "Matches World Tour model_load_textures (0x8000BF70), call-graph score 1.00."
+desc = "Loads the textures and palettes of wrestler `slot`'s parts in two halves: which 0 parts 1-12, the head (4), part 5 and the alternate-look pair; nonzero parts 13-19 (mirrored for low texture files) and the face part 20."
 status = "likely"
+pair = { game = "wcw", addr = 0x8000BF70, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void model_load_textures(s16 slot, s16 which)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
+notes = "Renamed from model_load_textures (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000C474
 name = "tex_paint_mask"
-desc = "Matches World Tour tex_paint_mask (0x8000C260), call-graph score 1.31."
+desc = "Paints a 64 x 32-bit mask onto a part's texture: each clear mask bit sets its texel to the palette's last entry, which is set to `colour` (CI8 or CI4, with mirrored layouts for wide / tall textures); greys the palette when greyscale is on. Used for blood marks."
 status = "likely"
+pair = { game = "wcw", addr = 0x8000C260, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void tex_paint_mask(u32 sprite, u32 mask, u16 colour)"
+name_basis = ["code"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000C784
 name = "blood_apply"
-desc = "Matches World Tour blood_apply (0x8000C6A0), call-graph score 1.14."
+desc = "Paints the blood masks in red (0xF801) onto wrestler `slot`'s head parts 5, 4 and 3 (part 3's mask chosen by body byte bit 0x80), unless blood is off (u8 0x8007EF30)."
 status = "likely"
+pair = { game = "wcw", addr = 0x8000C6A0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void blood_apply(s16 slot)"
+name_basis = ["code"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000CD18
 name = "wrestler_render_update"
-desc = "Matches World Tour wrestler_render_update (0x8000CB24), call-graph score 1.99."
+desc = "Per-frame update of a wrestler's secondary (shadow) nodes: places them with limb_shadows_place(nodes, slot, angle, lift) and updates their render tree. No Mercy's version also runs the face morph in a match."
 status = "likely"
+pair = { game = "wcw", addr = 0x8000CB24, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void wrestler_render_update(s32 slot, f32 angle, f32 lift)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_models.cpp"
+ported = "full"
+notes = "Renamed from wrestler_render_update (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000E4FC
 name = "wrestler_voice_sound"
-desc = "Matches World Tour wrestler_voice_sound (0x8000E1B8), call-graph score 1.30."
+desc = "Returns wrestler `slot`'s voice sound id `n` (two per wrestler): the roster name picks the voice index row, which indexes the s16 sound table 0x80030DD4. Plays nothing; the animation event code passes it to sfx_play_slot."
 status = "likely"
+pair = { game = "wcw", addr = 0x8000E1B8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "s16 wrestler_voice_sound(s16 slot, s16 n)"
+name_basis = ["code"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000F710
 name = "rope_shape"
-desc = "Matches World Tour rope_shape (0x8000F8A4), call-graph score 1.37. [Paired with No Mercy rope_shape (0x80021B10) by constants (score 0.67), and the earlier Revenge -> No Mercy match, guess]"
+desc = "Bends one ring side's rope vertices from its push records, the push falling off linearly toward the posts, and updates the station values and segment bounds."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80021B10, method = "ported against it (src/revenge/rv_main_ring.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000F8A4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void rope_shape(u32 vtx, s32 side)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_ring.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80010200
 name = "ring_rope_push"
-desc = "Matches World Tour ring_rope_push (0x800103B0), call-graph score 1.25. [Paired with No Mercy ring_rope_push (0x800225BC) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
+desc = "Starts a rope bounce of a given kind on a ring side (which ropes move, by how much and over how many frames; kind 9 the corner, 10 all ropes, 11 reset). Kinds 1-11 only: No Mercy's kind 12 (push into the ring) does not exist."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800225BC, method = "ported against it (src/revenge/rv_main_ropes.cpp)", status = "likely" }, { game = "wcw", addr = 0x800103B0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void ring_rope_push(s32 kind, s32 side, f32 along)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_ropes.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80010D2C
 name = "ropes_build"
-desc = "Matches World Tour ropes_build (0x80010B18), call-graph score 1.98. [Paired with No Mercy ropes_build (0x80022B98) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
+desc = "Builds the ring ropes: per side resets its bounce records, inits and turns the side's render node, builds its vertices (rope_build_side), updates the node tree and clears the side's rope holders. No arena or rope-style argument."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80022B98, method = "ported against it (src/revenge/rv_main_ropes.cpp)", status = "likely" }, { game = "wcw", addr = 0x80010B18, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void ropes_build()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_ropes.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80010E6C
 name = "ropes_tick"
-desc = "Matches World Tour ropes_tick (0x80010C6C), call-graph score 1.17. [Paired with No Mercy ropes_tick (0x80022CEC) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
+desc = "One frame of the rope physics: ropes_follow_limbs, then each bounce record steps toward its target and rebounds (-0.6 each time, kind 7 the big outward rebound) until it settles, and rope_shape relays each group's vertices."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80022CEC, method = "ported against it (src/revenge/rv_main_ropes.cpp)", status = "likely" }, { game = "wcw", addr = 0x80010C6C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void ropes_tick()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_ropes.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8001C580
 name = "rng_main"
-desc = "Matches World Tour rng_main (0x80011BF0), call-graph score 1.20. [Paired with No Mercy rng_main (0x80036110) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "The main-segment random generator: state = ((s << 2) + 2) * ((s << 2) + 3) >> 2, stored at 0x80037230 and returned. Identical to No Mercy's."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80036110, method = "ported against it (src/revenge/rv_rng.cpp)", status = "likely" }, { game = "wcw", addr = 0x80011BF0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "u32 rng_main()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_rng.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8001A480
 name = "sqrtf"
 desc = "Matches World Tour sqrtf (0x80013BF0), call-graph score 1.20. [Paired with No Mercy sqrtf (0x80034B40) by the earlier Revenge -> No Mercy match (named in No Mercy's description), likely]"
 status = "likely"
+pair = [{ game = "wcw", addr = 0x80013BF0, method = "call graph (score 1.20)", status = "likely" }, { game = "nomercy", addr = 0x80034B40, method = "the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }]
 
 [[func]]
 addr = 0x8001CE80
 name = "virt_to_phys"
 desc = "Matches World Tour virt_to_phys (0x80013C00), call-graph score 1.04. [Paired with No Mercy virt_to_phys (0x80034AE0) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
+pair = [{ game = "wcw", addr = 0x80013C00, method = "call graph (score 1.04)", status = "likely" }, { game = "nomercy", addr = 0x80034AE0, method = "identical machine code, and the earlier Revenge -> No Mercy match", status = "likely" }]
 
 [[func]]
 addr = 0x8001B7D0
 name = "mtx_perspective"
 desc = "Matches World Tour mtx_perspective (0x8001BD90), call-graph score 1.62. [Paired with No Mercy mtx_perspective (0x800359D0) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
 status = "likely"
+pair = [{ game = "wcw", addr = 0x8001BD90, method = "call graph (score 1.62)", status = "likely" }, { game = "nomercy", addr = 0x800359D0, method = "identical machine code, and the earlier Revenge -> No Mercy match", status = "likely" }]
 
 [[func]]
 addr = 0x8001BF50
 name = "sinf"
-desc = "Matches World Tour sinf (0x8001C970), call-graph score 2.09. [Paired with No Mercy sinf (0x80036460) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "libultra sinf (single-precision sine with range reduction by pi)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80036460, method = "ported against it (src/revenge/rv_math.cpp)", status = "likely" }, { game = "wcw", addr = 0x8001C970, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "f32 sinf(f32 x)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_math.cpp"
+ported = "full"
+notes = "Renamed from sinf (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8001A830
 name = "cosf"
-desc = "Matches World Tour cosf (0x8001CB30), call-graph score 2.09. [Paired with No Mercy cosf (0x80034EF0) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "libultra cosf (single-precision cosine with range reduction by pi)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80034EF0, method = "ported against it (src/revenge/rv_math.cpp)", status = "likely" }, { game = "wcw", addr = 0x8001CB30, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "f32 cosf(f32 x)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_math.cpp"
+ported = "full"
+notes = "Renamed from cosf (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80090030
 name = "match_run"
 desc = "One run of a match: set-up (globals, match_setup, pause menu), the frame loop (pads, opening and closing white fades, match_tick, pause menu and pause button, end timer, match_draw, music), then tear-down (match_hud_free, match_free). match_main repeats it on restart."
 status = "likely"
+pair = { game = "wcw", addr = 0x8009007C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void match_run()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -273,26 +468,44 @@ ported = "full"
 [[func]]
 addr = 0x8000EDC4
 name = "arena_objects_init"
-desc = "Matches World Tour arena_objects_init (0x800916B4), call-graph score 1.00."
+desc = "Animates the crowd: swaps the crowd / stands render nodes between their two model-palette sets (arena_crowd_swap). match_draw calls it every 16th drawn frame while running."
 status = "likely"
+proto = "void arena_objects_init()"
+name_basis = ["code"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
+notes = "Renamed from arena_objects_init (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80012CD0
 name = "weapons_draw"
-desc = "Matches World Tour weapons_draw (0x800921D0), call-graph score 1.30."
+desc = "Per frame, places the four loose objects' render nodes from their model records (rotation or, for effect types 11+, object_fx_draw and a camera-facing matrix; translation; world origin and probe points) and updates the four held-object nodes' draw modes."
 status = "likely"
+pair = { game = "wcw", addr = 0x800921D0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void weapons_draw()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
+notes = "Renamed from weapons_draw (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80004B34
 name = "hud_node_init"
-desc = "Matches World Tour hud_node_init (0x800925E0), call-graph score 0.94. [Paired with No Mercy hud_node_init (0x800DC100) by the same name only (the name came from World Tour; no matcher paired them), guess]"
-status = "guess"
+desc = "Initialises a render node with node_init(node, kind, x, y, z) and clears its part record as sprite_init does (bytes 0-5, words +12..+36, inlined). Used by the model, limb-shadow and model-texture node setup."
+status = "likely"
+pair = { game = "wcw", addr = 0x800925E0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void hud_node_init(u32 node, u32 part, s8 kind, f32 x, f32 y, f32 z)"
+name_basis = ["code"]
+port = "src/revenge/rv_hud_draw.cpp"
+ported = "full"
+notes = "Renamed from hud_node_init (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x800905A4
 name = "hud_node_build"
 desc = "Builds a HUD render node: node_init kind 5, attaches its display, adds it to the draw list, sets its matrix to a 480x240 ortho look-at, and leaves it hidden at depth -5000."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DC3F8, method = "ported against it (src/revenge/rv_hud_draw.cpp)", status = "likely" }, { game = "wcw", addr = 0x800927EC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_node_build(u32 node)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud_draw.cpp"
@@ -303,6 +516,7 @@ addr = 0x8009075C
 name = "node_set_xy"
 desc = "Binds a HUD node's texture with a temporary offset pair: copies the pair at `xy` into node +24 / +28, calls texture_load_bind(node, 0, 0), then clears the pair again. No Mercy keeps the pair at +32 / +36."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DC818, method = "ported against it (src/revenge/rv_hud.cpp)", status = "likely" }, { game = "wcw", addr = 0x80092AA0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void node_set_xy(u32 node, u32 xy)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud.cpp"
@@ -313,6 +527,7 @@ addr = 0x800907A0
 name = "hud_text"
 desc = "Writes a HUD text sprite's quad vertices placed at (x, y) by anchors and scales with an r, g, b, a colour, and copies the sprite's texture to the node. The style comes as arguments instead of No Mercy's style record."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800F0E78, method = "ported against it (src/revenge/rv_ai.cpp)", status = "likely" }, { game = "wcw", addr = 0x80092AE4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_text(u32 node, u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f32 scale_x, f32 scale_y, u8 r, u8 g, u8 b, u8 a)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ai.cpp"
@@ -323,6 +538,7 @@ addr = 0x80090A38
 name = "hud_popup_animate"
 desc = "One frame of a pop-up message (the pin count, and with flag 1 the fall-result message): a node and its shadow at (240, y) shrinking in from scale 3, held, then faded by `step`; returns 1 when both are hidden or it is over. With two HUD panels and flag clear it also sets the camera request."
 status = "likely"
+pair = { game = "wcw", addr = 0x80092D4C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s32 hud_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, f32 y, s16 step, s32 flag)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -334,6 +550,7 @@ addr = 0x80091748
 name = "hud_timed_popup_animate"
 desc = "One frame of the second pop-up (the clock-timed event message hud_clock_draw stores in 0x800E9448): a node and its shadow at (240, 194), scale 1.2, faded in, the shadow flashing white to red twice, then faded out over steps 120-122; returns 1 when hidden or over. Revenge only."
 status = "likely"
+pair = { game = "wcw", addr = 0x800944F8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, s16 step)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -345,6 +562,7 @@ addr = 0x80091CB4
 name = "hud_intro_banner_start"
 desc = "Starts the match-start banner: draws its four image quads (nodes 0x800E9450 / 0x800E952C and 0x800E9608 / 0x800E96E4) at (240, 100) at alpha 0 and zeroes its frame counter 0x800E9870, which hud_messages_play then runs as a 24-frame cross-fade. Called by hud_clock_draw at 0:00 when the clock is first shown; No Mercy calls hud_message_refresh there instead."
 status = "likely"
+pair = { game = "wcw", addr = 0x80094B78, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void hud_intro_banner_start()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -354,14 +572,21 @@ notes = "Renamed from hud_bars_draw (2026-12-10): checked against this game's co
 [[func]]
 addr = 0x80011BB4
 name = "hud_init"
-desc = "Matches World Tour hud_init (0x800952EC), call-graph score 1.13. [Paired with No Mercy hud_init (0x800DDB10) by the same name only (the name came from World Tour; no matcher paired them), guess]"
+desc = "Builds the match's loose-object models at match start: eleven scenery objects and six one-part ones, the effect sprite quad (+-40) and its 26 texture frames (files 999-1024, palettes 986-997 then 998, each palette turned to IA16 from channel 1), four object render nodes (display record flagged 0x80) with their 92-byte model records cleared and three 512-byte buffers each, and a second set of four flagged nodes with byte pairs (-1, 2). Same job as No Mercy's arena_props_build with fewer models, four objects instead of seven and no ring/pool/small-quad groups."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DDB10, method = "ported against it (src/revenge/rv_hud_bars.cpp)", status = "likely" }, { game = "wcw", addr = 0x800952EC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void hud_init()"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_hud_bars.cpp"
+ported = "full"
+notes = "Renamed from hud_init (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80094424
 name = "hud_free_nodes"
 desc = "Frees the match HUD's memory at match end: the clock glyph nodes, glyph pointer pairs, heap blocks and every HUD sprite (pin count, count-out digits, messages, banner, panels)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DE6EC, method = "ported against it (src/revenge/rv_hud_panels.cpp)", status = "likely" }, { game = "wcw", addr = 0x80095B80, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_free_nodes()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud_panels.cpp"
@@ -372,6 +597,7 @@ addr = 0x800948B4
 name = "hud_layout"
 desc = "Places the HUD panels: gives each panel record (0x800E9D40, 12 bytes) a place (1 and 3 with under 3 panels, else its index) and its x / y from the place tables, draws each panel's badge node there and sets its palette byte to 20, then clears A_HUD_SLOTS_IN_PLAY. No No Mercy pair (its hud_layout_init is different)."
 status = "likely"
+pair = { game = "wcw", addr = 0x80095F20, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void hud_layout()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -382,6 +608,7 @@ addr = 0x80096018
 name = "hud_count_hide"
 desc = "Hides the pin count number and its shadow unless a count of 3 is up; then ends the count display (hud_count_reset) when it shows kind 1, the pin count. No Mercy has no hud_count_reset step."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E0158, method = "ported against it (src/revenge/rv_hud.cpp)", status = "likely" }, { game = "wcw", addr = 0x800974C8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_count_hide()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud.cpp"
@@ -392,6 +619,7 @@ addr = 0x8009608C
 name = "hud_count_show"
 desc = "Shows pin count 1-3: plays its sound, draws the white number and its red shadow when the count changed, then starts count display kind 1 (hud_count_show_n). Does nothing once the result is shown."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E01A4, method = "ported against it (src/revenge/rv_hud.cpp)", status = "likely" }, { game = "wcw", addr = 0x80097530, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_count_show(s16 count)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud.cpp"
@@ -402,6 +630,7 @@ addr = 0x8009678C
 name = "hud_countout_show"
 desc = "Despite the name, hides the count-out digits and their shadows unless the count reached its end (20 with the 20-count option, else 10), clears the count, and ends the count display when it shows kind 6 (count-out). Called when the count-out is reset."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E0F14, method = "ported against it (src/revenge/rv_hud.cpp)", status = "likely" }, { game = "wcw", addr = 0x80097BF4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_countout_show()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud.cpp"
@@ -412,6 +641,7 @@ addr = 0x80096854
 name = "hud_countout_number"
 desc = "Shows count-out number 1-20: its sound when it changes, then one digit (under 10) or two, each a white number over a red shadow, then starts count display kind 6. Does nothing once the result is shown."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E0FB4, method = "ported against it (src/revenge/rv_hud.cpp)", status = "likely" }, { game = "wcw", addr = 0x80097CB0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_countout_number(s16 n)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud.cpp"
@@ -422,6 +652,7 @@ addr = 0x80096E34
 name = "hud_message_show"
 desc = "Starts banner message `kind` (0 rope break, 1 near fall; 2 and up are ignored). It always stores the kind in 0x800E8D98. Only when the banner node 0x800E8B28 is hidden does it restart the step (0x800E8D9A = 0) and draw the message and its shadow at (240, 10), so a message that comes in mid-banner does not restart it. The per-frame redraw then uses the newer kind's sprites. No Mercy's version takes a message-script pointer and keeps the first one; Revenge's takes an index."
 status = "likely"
+pair = { game = "wcw", addr = 0x80098360, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void hud_message_show(s16 kind)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -433,6 +664,7 @@ addr = 0x800986DC
 name = "hud_text_dl"
 desc = "Writes a text item (palette index, alignment, x, y, image) as a paletted textured rectangle into the display list at *dl; nothing when the item's palette index is -1. Lacks No Mercy's 1-cycle othermode command."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DBE60, method = "ported against it (src/revenge/rv_hud_draw.cpp)", status = "likely" }, { game = "wcw", addr = 0x80098B84, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hud_text_dl(u32 *dl, u32 item)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud_draw.cpp"
@@ -443,6 +675,7 @@ addr = 0x80097BE0
 name = "results_page_text"
 desc = "Draws the name banner each frame: widens a translucent panel (y 178-206) to full, shows the text record and plays sfx 1040, drops the name after 3 frames' age, then narrows the panel shut. No text-only banner as in No Mercy."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DB6C0, method = "ported against it (src/revenge/rv_results.cpp)", status = "likely" }, { game = "wcw", addr = 0x800994C0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void results_page_text(u32 *dl)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_results.cpp"
@@ -451,14 +684,21 @@ ported = "full"
 [[func]]
 addr = 0x8002AAFC
 name = "hud_buffers_free"
-desc = "Matches World Tour hud_buffers_free (0x800998EC), call-graph score 1.22."
+desc = "Frees the text system texts_init set up: the stale records' bitmaps, then every live record's pool string and bitmap, then the two glyph-width buffers, the string pool and the record table."
 status = "likely"
+pair = { game = "wcw", addr = 0x800998EC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void hud_buffers_free()"
+name_basis = ["code"]
+port = "src/revenge/rv_main_new.cpp"
+ported = "full"
+notes = "Renamed from hud_buffers_free (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80097EF4
 name = "results_screen"
 desc = "Builds the end-of-match result message once: the winner's name (or the winning team's two names, or the human loser's), an optional prefix, and the result line by outcome, then makes it a text object (0x800EB1B4). Called by match_tick at frame 90 of the end phase with the health gap."
 status = "likely"
+pair = { game = "wcw", addr = 0x80099D40, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void results_screen(s16 health_gap)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -469,6 +709,7 @@ addr = 0x800998EC
 name = "match_hud_free"
 desc = "Frees the match HUD's files: clears 0x800EB1D0, then frees and clears the three HUD buffers at 0x800EB29C and the first 35 words of A_PAUSE_FILES."
 status = "likely"
+pair = { game = "wcw", addr = 0x8009AD78, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void match_hud_free()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -479,6 +720,7 @@ addr = 0x80099968
 name = "pause_menu_update"
 desc = "Runs the pause menu each frame for the pausing player: slides the backdrop, moves the cursor over open rows, toggles options, handles the quit confirm box (returns cursor + 2 on a confirmed exit, 2 to resume), halves and restores the music volume and shows or hides the node."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DAF18, method = "ported against it (src/revenge/rv_pause.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009AE40, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s16 pause_menu_update(s32 player)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_pause.cpp"
@@ -489,6 +731,7 @@ addr = 0x80099F70
 name = "match_setup"
 desc = "Sets up the match scene: graphics thread, camera block and records, light, ropes, arena (from byte 0x8007FC10), each slot's model and pose, the fade node, rumble patterns, HUD and text layer. Unlike No Mercy it takes no argument and camera records are 12 bytes apart."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E1980, method = "ported against it (src/revenge/rv_match.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009B310, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void match_setup()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_match.cpp"
@@ -499,6 +742,7 @@ addr = 0x8009A374
 name = "match_draw"
 desc = "Draws one match frame: camera and view, arena tick every 16th running frame, each slot's shadows and model with the rotating light, ropes and weapons unless paused, rumble, HUD, results page, then flips the camera record and counts the frame."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E1E60, method = "ported against it (src/revenge/rv_match.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009B6A8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void match_draw(s32 paused)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_match.cpp"
@@ -509,6 +753,7 @@ addr = 0x8009A5F4
 name = "match_free"
 desc = "Frees the match scene at the end: gfx_sync_end, the four wrestler models, eight main-segment frees (including the text free), and clears A_TLUT_GREYSCALE."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E2110, method = "ported against it (src/revenge/rv_match.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009B988, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void match_free()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_match.cpp"
@@ -519,6 +764,7 @@ addr = 0x8009A69C
 name = "camera_floor_snap"
 desc = "Places a model's root node at a placement record (x, y, z, yaw): y becomes 90 inside the ring area (point_in_ring_area) else 0, then the node's local matrix is a yaw turn translated there. Used at match start for each wrestler's model."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E21B8, method = "ported against it (src/revenge/rv_camera.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009BA34, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void camera_floor_snap(u32 node, u32 place)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_camera.cpp"
@@ -527,20 +773,33 @@ ported = "full"
 [[func]]
 addr = 0x8000D324
 name = "shadow_nodes_update"
-desc = "Matches World Tour shadow_nodes_update (0x8009BB00), call-graph score 1.54."
+desc = "Unless node 1 is hidden, picks the draw mode of a wrestler's render nodes 1-19 from their joints' world points (node_draw_mode_pick) and copies the modes of nodes 5, 8 and 15 to nodes 20-22. No cage branch and different copy targets from No Mercy."
 status = "likely"
+pair = { game = "wcw", addr = 0x8009BB00, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
+proto = "void shadow_nodes_update(s32 slot)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_models.cpp"
+ported = "full"
+notes = "Renamed from shadow_nodes_update (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000D424
 name = "shadow_node_place"
-desc = "Matches World Tour shadow_node_place (0x8009BBC8), call-graph score 1.43. [Paired with No Mercy node_draw_mode_pick (0x800151A0) by constants (score 0.60), guess; name kept: 1.0 against 2.0]"
+desc = "Picks a render node's draw-mode byte (+24) from its world point: 4 inside the ring (224, or 230 when high), otherwise the quadrant's barrier side word (barrier_side_get), with 5 or 1 when high within 280. Unlike No Mercy there is no arena test and the high value is 5, not 2."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800151A0, method = "ported against it (src/revenge/rv_main_models.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009BBC8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void shadow_node_place(u32 node, f32 x, f32 y, f32 z)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_models.cpp"
+ported = "full"
+notes = "Renamed from shadow_node_place (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8009D7A0
 name = "fade_in_step"
 desc = "One step of a fade to colour (r, g, b): raises the fade quad's alpha by 8 up to 255, rebuilds and shows the quad, and returns 1; returns 0 once the alpha is 255. The step is fixed at 8 (No Mercy takes it as an argument)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E5750, method = "ported against it (src/revenge/rv_camera.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009DD58, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 fade_in_step(s32 r, s32 g, s32 b)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_camera.cpp"
@@ -551,6 +810,7 @@ addr = 0x8009D844
 name = "fade_out_step"
 desc = "One step of a fade out: while the alpha is 17 or more it drops by 8, the quad is rebuilt and it returns 1; otherwise the quad is hidden and it returns 0. Step fixed at 8 and the alpha is not zeroed when hidden, unlike No Mercy."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E57F8, method = "ported against it (src/revenge/rv_camera.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009DDF0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 fade_out_step(s32 r, s32 g, s32 b)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_camera.cpp"
@@ -561,6 +821,7 @@ addr = 0x800DA850
 name = "clock_tick"
 desc = "Advances a (minutes, seconds, frames) clock of three s16 words by one frame at the given rate. Returns nothing, unlike No Mercy."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80138E30, method = "ported against it (src/revenge/rv_frame.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009DE70, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void clock_tick(u32 clock, s16 frames_per_second)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_frame.cpp"
@@ -571,6 +832,7 @@ addr = 0x800B68A0
 name = "apply_damage"
 desc = "Applies the damage of the move whose parameters `rec` holds, from attacker att to defender d. The damage is the region-condition, strength-against-defence and spirit-difference parts, x1.2 in finisher mode (flags_lo 0x80000), x2 for the defender's flags_lo 0x8 and a per-slot scale. It comes off health, with a quarter of it off health_max (floor 128). It lowers the five region conditions, records the weakest region, gives spirit to both and moves the per-slot meters. Returns the damage."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80112074, method = "ported against it (src/revenge/rv_strike.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009DF20, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s16 apply_damage(Wrestler *rec, Wrestler *att, Wrestler *d)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_strike.cpp"
@@ -582,6 +844,7 @@ addr = 0x800B6DEC
 name = "escape_time"
 desc = "Returns how many frames a wrestler stays down, pinned or held, by kind, from its health, spirit, heat and pins taken (and the other wrestler's spirit for some kinds); never below 0. Kinds: 0 down (x1.5 on the floor in tag, x0.65 on the apron), 1 the pin, 2 a short recover, 3 the ground hold, 4 a count-out-dependent recover, 5/6 lifts and carries."
 status = "likely"
+pair = { game = "wcw", addr = 0x8009E6C4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s16 escape_time(Wrestler *w, Wrestler *o, s32 kind)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -593,6 +856,7 @@ addr = 0x800B71F8
 name = "chance_roll"
 desc = "Rolls a per-mille chance of `kind` (0-18) for w against o, from Revenge's spirit / health tables and formulas, through chance_check."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x801128C8, method = "ported against it (src/revenge/rv_strike.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009EBF0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s8 chance_roll(Wrestler *w, Wrestler *o, s16 kind)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_strike.cpp"
@@ -603,6 +867,7 @@ addr = 0x800D3550
 name = "abs_i"
 desc = "Absolute value of a signed int (INT_MIN stays INT_MIN)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012E0DC, method = "ported against it (src/revenge/rv_math.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009F650, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 abs_i(s32 v)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_math.cpp"
@@ -613,6 +878,7 @@ addr = 0x800D3564
 name = "absf"
 desc = "Absolute value of a float (sign tested in f64)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012E0F0, method = "ported against it (src/revenge/rv_math.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009F680, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "f32 absf(f32 v)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_math.cpp"
@@ -623,6 +889,7 @@ addr = 0x800D36B4
 name = "vec_sub"
 desc = "out = b - a componentwise (stored x, z, y)."
 status = "likely"
+pair = { game = "wcw", addr = 0x8009F93C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -634,6 +901,7 @@ addr = 0x800D37C0
 name = "vec_from_angle"
 desc = "The x/z vector of a given length along a 12-bit angle (x = len * sin, z = len * cos). Unlike No Mercy, out->y is left alone rather than set to 0."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012EAC4, method = "ported against it (src/revenge/rv_math.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009FA94, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void vec_from_angle(s32 angle, f32 length, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_math.cpp"
@@ -644,6 +912,7 @@ addr = 0x800D3838
 name = "vec_xz_step"
 desc = "The per-frame x / z step from one point to another: (to - from) divided by frames when frames is not 0; y not written. Used to fill step_vec for scripted slides."
 status = "likely"
+pair = { game = "wcw", addr = 0x8009FB1C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void vec_xz_step(const Vec3 *from, const Vec3 *to, s16 frames, Vec3 *out)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -654,6 +923,7 @@ addr = 0x800C4610
 name = "relative_facing"
 desc = "Which side a strike from w comes from for defender d. When d's back is to the strike direction (within a quarter turn), it sets d's flags_lo 0x08000000 and hit_flags 0x1000. Moves 182, 222-224 and 231 reverse the attacker's facing."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012265C, method = "ported against it (src/revenge/rv_strike.cpp)", status = "likely" }, { game = "wcw", addr = 0x8009FEEC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void relative_facing(Wrestler *w, Wrestler *d)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_strike.cpp"
@@ -664,6 +934,7 @@ addr = 0x800D3E40
 name = "point_at_offset"
 desc = "Writes origin + offset turned by a 12-bit angle into out (x and z; y untouched). Unlike No Mercy, a null origin is not treated as the world origin."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012E374, method = "ported against it (src/revenge/rv_math.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A000C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void point_at_offset(const Vec3 *origin, const Vec3 *offset, s32 angle, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_math.cpp"
@@ -674,6 +945,7 @@ addr = 0x800D3EEC
 name = "lying_body_dist"
 desc = "Distance from a lying body at pos, turned by facing, to its edge toward point (an ellipse of radii 30 and 76); used by push-apart and AI reach tests against a downed wrestler."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012E434, method = "ported against it (src/revenge/rv_bounds.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A0100, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "f32 lying_body_dist(const Vec3 *pos, const Vec3 *point, s32 facing)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_bounds.cpp"
@@ -684,6 +956,7 @@ addr = 0x800D4088
 name = "rng_seed_match"
 desc = "Seeds the match RNG from rng_main: the state, skip & 15 discarded draws, an odd increment, then the 32-entry pool from rng_match."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012DF70, method = "ported against it (src/revenge/rv_match.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A02D4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void rng_seed_match(s32 skip)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_match.cpp"
@@ -694,6 +967,7 @@ addr = 0x800D4148
 name = "rand_pool_next"
 desc = "Returns a value from the 32-entry s16 random pool (index from rng_main) and refills that entry with a new rng_match draw."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012DFF4, method = "ported against it (src/revenge/rv_rng.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A039C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s16 rand_pool_next()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_rng.cpp"
@@ -704,6 +978,7 @@ addr = 0x800BF1E0
 name = "wrestler_region_condition"
 desc = "A body region's condition (signed byte at +0x34C + region), or 50 for a wrestler with SPECIAL (flags_lo 0x80000). Read by walk_speed and the damage code."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011CC80, method = "ported against it (src/revenge/rv_walk.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A04F0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 wrestler_region_condition(Wrestler *w, s16 region)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_walk.cpp"
@@ -714,6 +989,7 @@ addr = 0x800BF548
 name = "health_regen"
 desc = "Health regeneration. Op 0 restarts the slot's timer. Op 1 counts it and every 60 frames (90 with flags_hi 0x04) adds the attribute record's regen byte as health. Here the timer lives in a per-slot table at 0x800EB490, not in the wrestler record."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011CF14, method = "ported against it (src/revenge/rv_stand.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A06F8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void health_regen(Wrestler *w, s16 n)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_stand.cpp"
@@ -724,6 +1000,7 @@ addr = 0x800BF700
 name = "spirit_update"
 desc = "The spirit (attitude) meter, by op, with four per-slot timers. Op 0 resets them all. Op 1 is the 120-frame drift toward 50 (-8 while on the floor against an opponent who is not). Op 2 counts down the meter modes: when 0x40000 ends spirit is set to 70, when 0x80000 or 0x20000 ends to 50, and the bit is cleared. Op 3 takes 60 off the 0x40000 / 0x80000 timers. Op 4 returns the 0x80000 (finisher-mode) timer. Revenge passes the opponent explicitly and has no No Mercy ops 5/7."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A08D4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s16 spirit_update(Wrestler *w, Wrestler *o, s16 n)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -735,6 +1012,7 @@ addr = 0x800BFB20
 name = "hud_spirit_value"
 desc = "For hud_panels_draw: writes wrestler `slot`'s spirit meter value (100 under SPECIAL, else spirit shown as 99..1) and the SPECIAL timer (wrestler_spirit_tick op 4) to the given addresses, and returns whether flags_hi 0x400 is set."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011D328, method = "ported against it (src/revenge/rv_hud.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A0C9C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 hud_spirit_value(s8 slot, u32 value, u32 timer)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hud.cpp"
@@ -745,6 +1023,7 @@ addr = 0x800D427C
 name = "wrestler_set_anim"
 desc = "Starts animation anim on a wrestler (nothing when it is already playing): sets the player from anim_player_set, frame 0, and the posing mode for model_animate."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012F848, method = "ported against it (src/revenge/rv_anim.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A0E48, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_anim.cpp"
@@ -755,6 +1034,7 @@ addr = 0x800D43DC
 name = "wrestlers_animate"
 desc = "For each occupied slot: updates the head-look lean, poses the model (model_animate) at the current animation frame, restarting a looping animation that has ended, then advances anim_frame / anim_frames_left."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A1070, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void wrestlers_animate()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -766,6 +1046,7 @@ addr = 0x800D4B10
 name = "anim_end_height"
 desc = "Sets the wrestler's location bits (flags_lo 0x1C0) and height from the animation's end place (anim_player +6): 1 in ring at 90, 2 floor at 0, 3 apron at 90; other values change nothing."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A1D00, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void anim_end_height(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -777,6 +1058,7 @@ addr = 0x800D4CC4
 name = "pose_lying_set_flags"
 desc = "For an end pose (+0x36F) in 7-32 sets the face-down flag (flags_lo 0x200000) on even poses and clears it on odd ones; returns 1 when the end pose is 7 or more (lying). Range 7-32 (No Mercy 20-47), no sitting flag, and the return is not limited to the range."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80130180, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A1E30, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 pose_lying_set_flags(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -788,6 +1070,7 @@ addr = 0x800D4D44
 name = "anim_pick"
 desc = "Picks one of the generic animations by kind (0..12: walk / idle / hurt idles / run ...) from the body-type variant in the attrs flags, the flag words, the region condition and, for kinds 0/1, a distance f32 b (350..355); 0 for other kinds."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A1EEC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s16 anim_pick(Wrestler *w, s32 kind, s32 b)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -799,6 +1082,7 @@ addr = 0x800D6360
 name = "wrestler_translate"
 desc = "Moves a wrestler and both of its joint arrays by step on x and z (y untouched)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80131BD0, method = "ported against it (src/revenge/rv_bounds.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A2490, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void wrestler_translate(Wrestler *w, Vec3 *step)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_bounds.cpp"
@@ -809,6 +1093,7 @@ addr = 0x800D63F0
 name = "walk_speed"
 desc = "The wrestler's walk speeds by speed class and leg condition (fast toward the opponent, normal away), scaled by kind (doubled, 1.5, apron and fixed values); writes both to `out` and returns the fast one."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80131C40, method = "ported against it (src/revenge/rv_walk.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A2574, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_walk.cpp"
@@ -819,6 +1104,7 @@ addr = 0x800D6658
 name = "walk_step"
 desc = "One frame of d-pad walking: moves the wrestler (toward the opponent at the fast speed), handles pushing a dazed opponent and the apron walk, and sets the walk or standing animation; returns keep_in_bounds_self's result."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80131E08, method = "ported against it (src/revenge/rv_walk.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A2964, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, s32 base_b)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_walk.cpp"
@@ -829,6 +1115,7 @@ addr = 0x800D6E78
 name = "carry_walk"
 desc = "Carrying: w walks by the d-pad and the carried wrestler moves by the same step, both kept in bounds; A / B turn both."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80125748, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A30F8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void carry_walk(Wrestler *w, Wrestler *carried, u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -839,6 +1126,7 @@ addr = 0x800D7128
 name = "ground_approach_plan"
 desc = "Plans the curved walk to a spot beside a lying opponent: three control points in the slot's plan record and the per-frame step of t from the length and the turn needed; returns the frame count. Planning only; ground_approach_step (0x800D732C) advances it."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132374, method = "ported against it (src/revenge/rv_down.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A3390, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s16 ground_approach_plan(Wrestler *o, Wrestler *w, Vec3 *target, u32 plan)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_down.cpp"
@@ -849,6 +1137,7 @@ addr = 0x800D732C
 name = "ground_approach_step"
 desc = "One frame of the walk along the approach curve to a lying opponent: blends the plan's three control points by the current slot's t into pos.x/z; returns 1 once t reaches 1, else steps t and returns 0. No Mercy does this in ground_approach_plan's advance mode."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A365C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 ground_approach_step(Wrestler *w, u32 plan)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -859,6 +1148,7 @@ addr = 0x800D746C
 name = "side_point"
 desc = "Where a line from `from` at `angle` meets the rope square (x / z +-230): writes that point's x and z to out and returns its ring zone."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132700, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A37F8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 side_point(const Vec3 *from, s32 angle, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -869,6 +1159,7 @@ addr = 0x800D7690
 name = "mash_count"
 desc = "Per-slot button-mash counter: op 0 resets, op 1 counts A/B/L/R presses after a 2-frame cooldown toward a threshold by state (pins 3/2/1/0 by the referee's count, ground grapple 8, else 4), op 2 counts raw presses, op 3 returns them."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132C30, method = "ported against it (src/revenge/rv_down.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A3B40, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 mash_count(Wrestler *w, u16 pressed, s16 op)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_down.cpp"
@@ -879,6 +1170,7 @@ addr = 0x800D7A2C
 name = "dpad_to_side"
 desc = "The d-pad as a ring side: 0 up, 1 right, 2 down, 3 left, or -1 for none."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132EEC, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A3FA4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 dpad_to_side(u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -889,6 +1181,7 @@ addr = 0x800D7A68
 name = "dpad_dir8"
 desc = "The d-pad as one of 8 directions (1 up, then clockwise; 0 none or another mix)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132F28, method = "ported against it (src/revenge/rv_walk.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A4010, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s16 dpad_dir8(u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_walk.cpp"
@@ -899,6 +1192,7 @@ addr = 0x800D7B08
 name = "dpad_diagonal_quadrant"
 desc = "The d-pad diagonal as a corner: 0 up-right, 1 down-right, 2 down-left, 3 up-left, or -1 when the d-pad is not exactly a diagonal."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132F90, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A40EC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 dpad_diagonal_quadrant(u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -909,6 +1203,7 @@ addr = 0x800D2B64
 name = "keep_in_bounds_self"
 desc = "keep_in_bounds for one wrestler alone (no other wrestlers or points), applying the push; returns its side bits."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012C928, method = "ported against it (src/revenge/rv_bounds.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A46F0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u32 keep_in_bounds_self(Wrestler *w, f32 scale, s32 mask, s32 joints)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_bounds.cpp"
@@ -919,6 +1214,7 @@ addr = 0x800D2C68
 name = "keep_in_bounds_pair_c"
 desc = "keep_in_bounds for a wrestler walking an approach curve next to another: also moves the curve's three control points (an RDRAM plan address) with it."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012CA34, method = "ported against it (src/revenge/rv_down.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A4924, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u32 keep_in_bounds_pair_c(Wrestler *w, Wrestler *other, f32 scale, u32 pts3, u32 joints)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_down.cpp"
@@ -929,6 +1225,7 @@ addr = 0x800D2CAC
 name = "keep_in_bounds"
 desc = "Pushes a wrestler (and what moves with it) back inside the axis-aligned box of its area (ring, apron side or floor zone, table 0x800E3D30); returns the sides pushed off in the low half and open sides crossed in the high half. No Mercy uses wall sets instead of boxes."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012CB8C, method = "ported against it (src/revenge/rv_bounds.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A4994, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const u8 *until, u32 pts3, u32 pt, u16 mask, u32 joints, s32 apply)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_bounds.cpp"
@@ -939,6 +1236,7 @@ addr = 0x800A6BE0
 name = "wrestler_set_state"
 desc = "Puts the wrestler into a new state: state set, step / counter / state_flags zeroed, flags_hi 0x108 cleared and 0x10 set, the rerun bit cleared, and the slot's apron-walk counter reset."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800EB5E0, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A54B0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void wrestler_set_state(Wrestler *w, s32 new_state)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -949,6 +1247,7 @@ addr = 0x800A712C
 name = "wrestler_dist_angle"
 desc = "Computes the xz distance and angle from a's point_120 to b's point_120 and stores each only when its out pointer is non-null."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A5658, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void wrestler_dist_angle(Wrestler *a, Wrestler *b, s32 *angle, f32 *distance)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -959,6 +1258,7 @@ addr = 0x800A7240
 name = "wrestler_turn_toward"
 desc = "Turns the wrestler's facing toward `angle` by at most `step`; on arrival sets the given 64-bit flag pair (flags_hi / flags_lo) and returns 1."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800EBA84, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A56E0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 wrestler_turn_toward(Wrestler *w, s32 angle, s32 step, u64 flags_on_arrive)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -969,6 +1269,7 @@ addr = 0x800A72FC
 name = "wrestler_slide_to"
 desc = "Sets up a slide of the wrestler's point_120 to *target over `frames` frames by writing the per-frame xz step into step_vec."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A57D8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void wrestler_slide_to(Wrestler *w, Vec3 *target, s16 frames)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -979,6 +1280,7 @@ addr = 0x800A7328
 name = "wrestler_move_pos_to_pelvis"
 desc = "Translates the whole wrestler by point_120 - pos so that pos meets point_120 (x and z; wrestler_translate ignores y). Used by pair_scripted_place before setting up a slide."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800EBBB4, method = "ported against it (src/revenge/rv_tag.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A581C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void wrestler_move_pos_to_pelvis(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_tag.cpp"
@@ -989,6 +1291,7 @@ addr = 0x800A76FC
 name = "dpad_to_side_any"
 desc = "Turns a d-pad value into a ring side 0..3 for the apron/floor move inputs: straight directions map directly, a diagonal maps to a side and moves on to the next one unless that side's angle is near the wrestler's facing. No Mercy's dpad_to_side handles straight directions only and does not look at the facing."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A5C08, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s16 dpad_to_side_any(Wrestler *w, u16 dpad)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -999,6 +1302,7 @@ addr = 0x800A7828
 name = "taunt_stir_check"
 desc = "After a taunt, an opponent in the same place who is down and not busy is kept down (the taunt's state_counter 0x01, or chance 300): written straight into state 0x2C at step 4, the stay-down path."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013E798, method = "ported against it (src/revenge/rv_stand.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A5DEC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void taunt_stir_check(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_stand.cpp"
@@ -1010,6 +1314,7 @@ addr = 0x800A7968
 name = "rope_rebound_slide"
 desc = "Slides a wrestler along w->dir by the per-frame tables of the rope-rebound animations (3829 / 3831, 3830 / 3834)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800EC2B0, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A5F00, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void rope_rebound_slide(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -1020,6 +1325,7 @@ addr = 0x800A7C40
 name = "wrestler_start_move"
 desc = "Makes move `move` of slot `slot`'s move set the wrestler's current move: stores the set byte (+0x384) and move_num, unpacks the move's 24-byte record into move_params / move, and for moves below 239 sets or clears flags_hi 0x40000000 from the record's flag 0x8000. Unlike No Mercy it unpacks a packed record instead of keeping a pointer, and keeps no repeat count or finisher flags."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A63F8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void wrestler_start_move(Wrestler *w, s8 slot, s16 move)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1031,6 +1337,7 @@ addr = 0x800A7D64
 name = "move_record_unpack"
 desc = "Unpacks a 24-byte bit-packed move record into the wrestler's move parameter bytes (move_params +0..29, sign-extending five 6-bit fields) and the move flags word (params + 32, Wrestler.move). Only wrestler_start_move calls it; No Mercy stores move records unpacked and has no such step."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A6514, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void move_record_unpack(u8 *params, u32 rec)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1052,6 +1359,7 @@ addr = 0x800B7CF4
 name = "match_tick"
 desc = "The match's per-frame driver over five phases: set-up, a 31-frame wait to the bell, play (entrants, wrestlers, the end checks moving the phase on), the fall, and the end with the results screen."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80114514, method = "ported against it (src/revenge/rv_frame.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B099C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void match_tick()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_frame.cpp"
@@ -1062,6 +1370,7 @@ addr = 0x800B8C94
 name = "match_abort_draw"
 desc = "Records an abandoned match as a fall with no winners or losers, cause 0x100800, with the stats, and marks no results copy (0x800EB472 = 1)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80116328, method = "ported against it (src/revenge/rv_match.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B2158, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void match_abort_draw()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_match.cpp"
@@ -1072,6 +1381,7 @@ addr = 0x800B8D04
 name = "pin_counts_reset"
 desc = "Resets the referee's pin count at match start (match_tick phase 0): clears byte 0x800EB46E, sets the pinned slot (A_PIN_SLOT byte) to -1, hides the pin count display (hud_count_hide) and sets all four slots' pin clocks at 0x800FAF60 to 0:00. No Mercy's pin_count_reset does one slot; No Mercy's ref_count_reset is an unrelated count-display call for kind 9."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800E1454, method = "ported against it (src/revenge/rv_hold.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B21D0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void pin_counts_reset()"
 name_basis = ["code"]
 port = "src/revenge/rv_hold.cpp"
@@ -1083,6 +1393,7 @@ addr = 0x800B8D8C
 name = "referee_count_tick"
 desc = "The referee's pin count each frame: runs the pinned slot's clock at 30 a second, shows each count (with a sound under 50 health), shows a near fall when the pin breaks, and on three records the pinfall; with no pin it picks the first legal slot being pinned. Unlike No Mercy it records the fall itself (match_record_fall / match_decide) and returns 1 when that ends the match."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x801163C4, method = "ported against it (src/revenge/rv_frame.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B2238, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 referee_count_tick()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_frame.cpp"
@@ -1093,6 +1404,7 @@ addr = 0x800B9148
 name = "countout_reset"
 desc = "Resets the count-out at match start: shows the count-out HUD, sets the count-out clock to 0:00, and sets the counts left (0x800FACE8) to the start value for the count-out option (table 0x800E3978)."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B2628, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void countout_reset()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1103,6 +1415,7 @@ addr = 0x800B9194
 name = "countout_tick"
 desc = "The count-out each frame of play: with somebody outside, runs the clock and counts down (faster with fewer counts left), ending the match by count-out (match_result 0x10000) at zero; resets when nobody is outside. Returns match_result's answer or 0."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x801166B8, method = "ported against it (src/revenge/rv_frame.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B2680, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 countout_tick()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_frame.cpp"
@@ -1124,6 +1437,7 @@ addr = 0x800BBA00
 name = "wrestlers_update_all"
 desc = "The frame's wrestler passes: joints update, then ticks the four wrestlers from a rotating start slot (pair leaders first, the rest, then reruns), the face-opponent turns, the weapon object update / pose, player-control bytes, ground contact and replay recording."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80117F28, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B4178, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void wrestlers_update_all()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -1134,6 +1448,7 @@ addr = 0x800BBFD8
 name = "wrestler_tick"
 desc = "One slot's frame: remapped pad input and stick, the Z player/CPU switch, the CPU's decision (ai_think), the state frame (wrestler_update, rerun while flags_lo 0x10000000), then the animation-end bookkeeping."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80118368, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B47D4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void wrestler_tick()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -1144,6 +1459,7 @@ addr = 0x800BC69C
 name = "input_remap"
 desc = "Applies the pad's button configuration (9 bytes at 0x8007E908 + 9 * pad) to one input word, replacing each configured button with its action bits."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132940, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B4C38, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u32 input_remap(s16 pad, u16 *word, u32 bit)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -1154,6 +1470,7 @@ addr = 0x800BC7C8
 name = "match_tick_stub"
 desc = "Empty function called from the frame code."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DBB80, method = "ported against it (src/revenge/rv_match.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B4DC8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void match_tick_stub()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_match.cpp"
@@ -1164,6 +1481,7 @@ addr = 0x800AA9A0
 name = "ai_vs_floor"
 desc = "CPU decision for the where-class 0x40000 (floor) case: the early tag/special checks, a count-out table when count-outs are on with fewer than 4 left, mode 46 against a far opponent of class 9 or 1 for wrestlers with attrs +0x3C 0x1800, else a mode from table 0x800E33DC."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B6010, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void ai_vs_floor()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1174,6 +1492,7 @@ addr = 0x800AABA0
 name = "ai_vs_apron_to_floor"
 desc = "CPU decision for the where-class 0x200000 case: the early tag/special checks, else AI mode 21."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B6238, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void ai_vs_apron_to_floor()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1184,6 +1503,7 @@ addr = 0x800AB2B4
 name = "ai_check_target_tag"
 desc = "Tag matches only (type 0x02000000, not rule 0x00400000): when the CPU and its target (+0x353) are on opposite sides of the flags_lo 0x200 bit in the apron/ring combinations it checks, sets AI block +0x08 to 1 and returns 1; else 0."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B67A0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 ai_check_target_tag()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1194,6 +1514,7 @@ addr = 0x800ABD50
 name = "ai_vs_cornered"
 desc = "CPU decision against an opponent of class 14: finisher mode 34 when perceived escape is 91+, perceived health under 40 and a 50 chance; else a mode table by distance (160) and skill or perceived escape."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B7090, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void ai_vs_cornered()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1204,6 +1525,7 @@ addr = 0x800ABE20
 name = "ai_vs_turnbuckle"
 desc = "CPU decision against an opponent of class 17 (near a turnbuckle): sets block +0x00 to 4 and picks AI mode 39-42 from its own place (flags_lo 0x40 ring / 0x80 apron / 0x100 floor), the corner distance on the opponent's side, the opponent's state 10 step and skill chances."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B71A0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void ai_vs_turnbuckle()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1214,6 +1536,7 @@ addr = 0x800B4690
 name = "run_start"
 desc = "Starts a run: picks the run direction and target (a side, a corner, or toward the opponent) from the d-pad and position, sets flags86, and returns whether the run can start (the wall probe)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8010FF78, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B7430, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 run_start(Wrestler *w, u16 buttons, s32 *dir)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -1224,6 +1547,7 @@ addr = 0x800B4C60
 name = "run_step"
 desc = "One frame of running: moves the runner, runs run_collide, and handles reaching ropes, corners and walls (rope rebound 0x04, slump 0x14, climb 0x0A, over the top, the stop)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80110D7C, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B7A60, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 run_step(Wrestler *w, Wrestler *o, u16 buttons, s32 running)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -1234,6 +1558,7 @@ addr = 0x800B5340
 name = "run_collide"
 desc = "Runner contact: two runners bump (0x05) or both go down, a blocker stops it, a whipped runner hits a corner-slumped wrestler, a downed or ducking target is passed. No object or ladder cases."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x801112F0, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B8214, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 run_collide(Wrestler *w, s16 running, u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -1244,6 +1569,7 @@ addr = 0x800B5730
 name = "run_inputs"
 desc = "Reads the buttons while running and starts running attacks, dives and dodges (states 0x63, 0x68, 0x6A, 0x26, 0x44, 0x06, 0x07 / 0x08); returns 1 when it started something."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80110410, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B87DC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 run_inputs(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u8 in_byte, f32 distance)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -1254,6 +1580,7 @@ addr = 0x800B5F24
 name = "whip_run_inputs"
 desc = "The whipped runner's reversal try: A / B / L / R pressed 75-175 units from the corner point it runs toward, once per whip, rolls chance_roll kind 3 and sets flags86 0x2000 (A) or 0x1000, else just 0x800 (tried). Always returns 0."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80110880, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B9058, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 whip_run_inputs(Wrestler *w, Wrestler *o, u16 pressed)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -1264,6 +1591,7 @@ addr = 0x800B60C8
 name = "corner_run_step"
 desc = "One run step with no buttons; when that did not change the state, run_corner_stop(w, 1) (the corner stop) decides: 1 only when it stopped the run."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x801118D8, method = "ported against it (src/revenge/rv_run.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B926C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 corner_run_step(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_run.cpp"
@@ -1274,6 +1602,7 @@ addr = 0x800B6114
 name = "run_step_keep_off_corner"
 desc = "One running step (run_step with no buttons) that, when the run goes on, keeps the runner at least 75.27 from the corner point for its dir (table 0x800E3C50) by pushing it back along the corner-to-runner angle; returns 1 when pushed, else 0."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012D404, method = "ported against it (src/revenge/rv_bounds.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B92D4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 run_step_keep_off_corner(Wrestler *w, Wrestler *o)"
 name_basis = ["code"]
 port = "src/revenge/rv_bounds.cpp"
@@ -1285,6 +1614,7 @@ addr = 0x800DE9C0
 name = "input_apron_moves"
 desc = "A pressed with a move between the ring and the floor: from the ring at an opponent on the floor (0x64), from the apron to the floor (0x67) or into the ring (0x69), or onto a downed opponent in the ring with a straight d-pad (0x65), each gated by header traits."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013D630, method = "ported against it (src/revenge/rv_stand.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B93F0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 input_apron_moves(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u16 walk_bits)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_stand.cpp"
@@ -1295,6 +1625,7 @@ addr = 0x800DECAC
 name = "input_apron_dpad"
 desc = "Standing input on the apron: with the d-pad held along the apron (side_input_check) and may_act_b for 13 frames, and nobody else walking to that corner, sets dir and flags_hi 0x80 and enters the apron corner walk (state 0x02); returns 1 when it does. Mode 0 only zeroes the per-slot hold counter (used when states end); No Mercy waits 9 frames and has no mode argument."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B9664, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s32 input_apron_dpad(Wrestler *w, s32 buttons, s32 dpad, s32 mode)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1306,6 +1637,7 @@ addr = 0x800DA5E8
 name = "apron_walk_dpad"
 desc = "Whether the wrestler in a slot may walk along the apron in a tag match with tag rules: not the legal man and with a partner; always with partner_flags 0x6000, else when it may act or stay inside. The partner-flag case returns 1 outright (No Mercy can return 0)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80138B14, method = "ported against it (src/revenge/rv_ai.cpp)", status = "likely" }
 proto = "s32 apron_walk_dpad(s8 slot)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ai.cpp"
@@ -1316,6 +1648,7 @@ addr = 0x800DEF84
 name = "input_c_up"
 desc = "C-up from standing at the ropes: in the ring toward the ropes a tag or out over them (0x60); on the apron away from the ring a tag / illegal man's return in tag matches, then down to the floor (0x61), or toward the ring back in (0x60) when the wrestler may leave; on the floor up onto the apron (0x61). Returns 1 when it acted. No Mercy's version works from wall zone records and adds tables, raised places and the cage."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B9A94, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 input_c_up(Wrestler *w, u16 buttons, u16 pressed, u16 dpad)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1327,6 +1660,7 @@ addr = 0x800E0420
 name = "cover_try"
 desc = "L at a downed opponent: when the rules or the ring allow it, both share a place and the opponent lies within reach of its body, starts the cover from standing (states 0x36 / 0x37, which go on to the pin 0x38). No Mercy does the same cover inline in input_l."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B9E44, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 cover_try(Wrestler *w, Wrestler *o, f32 distance)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1338,6 +1672,7 @@ addr = 0x800E022C
 name = "input_l"
 desc = "L held from standing: trips a whipped runner coming at the wrestler (0x19), spins a close dazed opponent (0x83 / 0x84), tries a ground grapple, else the grapple evade (0x5F). Returns 1 when it acted. Unlike No Mercy there is no weapon, cover, corner or apron case."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013EB58, method = "ported against it (src/revenge/rv_stand.cpp)", status = "likely" }, { game = "wcw", addr = 0x800BAC04, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 input_l(Wrestler *w, Wrestler *o, u16 buttons, u32 toward)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_stand.cpp"
@@ -1348,6 +1683,7 @@ addr = 0x800DF99C
 name = "input_cup_opponent"
 desc = "B from standing or taunting picks the strike. Close to a downed, faced opponent it gives the ground attack (0x24 / 0x55); close to one pinning or holding it gives the break-up (0x25); otherwise the strike 0x1E. On the apron it calls strike_across_ropes. Returns 1 when it acted."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013E4C4, method = "ported against it (src/revenge/rv_strike.cpp)", status = "likely" }, { game = "wcw", addr = 0x800BADA4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 input_cup_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_strike.cpp"
@@ -1369,6 +1705,7 @@ addr = 0x800E13F8
 name = "get_up_anim"
 desc = "Picks the get-up animation (3901 / 3902 in finisher mode, else 3885 + a variant by heat or health, + 6 face down), stores it in the slot's s16 at 0x800F98D8 and returns it. Unlike No Mercy it writes the result to a per-slot table."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013FEF4, method = "ported against it (src/revenge/rv_down.cpp)", status = "likely" }, { game = "wcw", addr = 0x800BBFC4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s16 get_up_anim(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_down.cpp"
@@ -1379,6 +1716,7 @@ addr = 0x800DACE4
 name = "dive_aim"
 desc = "Aims a wrestler's dive at its target and returns the aim angle, setting the flight time and target point for the turnbuckle and other dive bodies. Unlike No Mercy the flight timer and target are per-slot globals (0x800F9888 / 0x800F9890), not record fields."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80138F54, method = "ported against it (src/revenge/rv_aerial.cpp)", status = "likely" }, { game = "wcw", addr = 0x800BC888, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 dive_aim(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_aerial.cpp"
@@ -1389,6 +1727,7 @@ addr = 0x800DB348
 name = "aerial_step"
 desc = "One frame of a dive's flight: sets the in-air flag; between anim_player +0x12 and +0x13 moves the wrestler a frame's share toward the slot's dive target (also y in 0x6C/0x6F) and counts the flight frames down; drops the target-down bit when the opponent is not down at step 3; from +9 on clears the air bits and keeps it in bounds."
 status = "likely"
+pair = { game = "wcw", addr = 0x800BD244, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void aerial_step(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1400,6 +1739,7 @@ addr = 0x800DB4FC
 name = "special_move_kind"
 desc = "The landing test of an apron / springboard / dive move: picks the strike_hit_test kind by move_num (218/219 12, 221 5, 222 6, 223 7, 224/225 8, 226/228 10, 227 11, 231 9, 234 16; kind 11 on a held opponent marks both lying for the test); a hit wrestler may counter (dive_counter, 0), else dive_land_hit and 1. Unlike No Mercy there is no object knock (target >= 100) and no flags_ea 0x08."
 status = "likely"
+pair = { game = "wcw", addr = 0x800BD508, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 special_move_kind(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1411,6 +1751,7 @@ addr = 0x800DB874
 name = "dive_land_hit"
 desc = "Applies a landed dive to the defender: breaks up a pin / hold pair (states 0x38-0x3F), sends a lying target to 0x57, counts the move and applies the hit. No ladder damage or frame flags as in No Mercy."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013A2F0, method = "ported against it (src/revenge/rv_aerial.cpp)", status = "likely" }, { game = "wcw", addr = 0x800BD810, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void dive_land_hit(Wrestler *w, Wrestler *d)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_aerial.cpp"
@@ -1432,6 +1773,7 @@ addr = 0x800DDAC8
 name = "state_6B_turnbuckle_dive_moves256_and257_body"
 desc = "Body of states 0x6B-0x6F, the dive off the turnbuckle: sets the move's animation, aims (dive_aim), flies (dive_aim_step), then checks the counter and the landing on the target. No ladders, objects or statistics as in No Mercy's state_79_dive."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013C164, method = "ported against it (src/revenge/rv_aerial.cpp)", status = "likely" }
 proto = "void state_6B_turnbuckle_dive_moves256_and257_body()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_aerial.cpp"
@@ -1443,6 +1785,7 @@ addr = 0x800C2634
 name = "knockdown_dir_from_zone"
 desc = "Whether a wrestler knocked into the ropes goes over them. It turns the wall bits from keep_in_bounds into a side (0..3; for diagonals it takes the next side when the first one is 513..1535 off the facing). With hit_flags 0x1000 (hit from behind, as relative_facing sets it) that side must be within 226 of the facing, otherwise at least 1821 away. On success it sets dir to the side and returns 1. No Mercy takes the side from zone_info's wall normal instead of the bits."
 status = "likely"
+pair = { game = "wcw", addr = 0x800C0E10, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 knockdown_dir_from_zone(Wrestler *w, u16 bits)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1465,6 +1808,7 @@ addr = 0x800CD990
 name = "grapple_anim_attacker"
 desc = "Sets up the attacker's side of a lock-up by its flags78 (front, rear, corner, apron, strong vs strong, clash): the facing and frame count per slot (0x800EB600 / 0x800EB620), the animation (3720-3764), the slide toward the opponent and the per-frame turn."
 status = "likely"
+pair = { game = "wcw", addr = 0x800C3C6C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void grapple_anim_attacker(Wrestler *w, Wrestler *o)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1475,6 +1819,7 @@ addr = 0x800CDC04
 name = "grapple_defender_anim"
 desc = "The defender's lock-up pose and place from the attacker's flags78 (front, rear, corner, apron, strong-vs-strong, clash): facing to turn to, turn frames, animation and position. Called from state_46_lockup_defender_body."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80127DCC, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800C421C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void grapple_defender_anim(Wrestler *w, Wrestler *att)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1486,6 +1831,7 @@ addr = 0x800CDF40
 name = "grapple_timer"
 desc = "The lock-up's clock and input for state_45_lockup_attacker_body: count_timer is cleared when the match is decided or on R pressed (0x10) and counts down; below 0 it plays the break animation by the flags78 kind (3724-3740, mode 1) and returns 2; a finisher input with in_byte sets flags78 0x200000 and returns 1; a move button (A / B / L / C-up under flags78 0x40, else A / B / C-down) writes the move bits plus the held d-pad to `out` and returns 1; L (pressed 0x20) under flags78 0x400 returns 3; else 0."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012A648, method = "ported against it (src/revenge/rv_ladder.cpp)", status = "likely" }, { game = "wcw", addr = 0x800C46EC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s16 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ladder.cpp"
@@ -1497,6 +1843,7 @@ addr = 0x800CE124
 name = "double_team_place"
 desc = "Places a double-team attacker by the victim according to the kind and side: offset and facing into the per-slot record, a 10-frame slide and the turn per frame."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012A114, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800C4964, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void double_team_place(Wrestler *w, Wrestler *o, u32 place)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1507,6 +1854,7 @@ addr = 0x800CE2C8
 name = "double_team_slide"
 desc = "One frame of a double-team slide: 10 frames of step_vec and turn_step kept in bounds, then w placed and faced from its placement record around the victim's point. Returns 1 once placed."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012A308, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800C4BC4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 double_team_slide(Wrestler *w, Wrestler *o, Wrestler *other2, u32 rec, u32 at)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1517,6 +1865,7 @@ addr = 0x800CEC10
 name = "state_44_grapple_attempt_body"
 desc = "Body of Revenge state 0x44 (grapple attempt): clears the A-hold count and d-pad word, A held 8 frames makes it strong, starts the reach anim, then turns and tests contact (grapple_attempt_resolve) until the anim ends; extra steps for the floor reach and generic move 1. No double team or B strike as in No Mercy's state_50_grapple_attempt."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80125900, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }
 proto = "void state_44_grapple_attempt_body()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1528,6 +1877,7 @@ addr = 0x800AD2C4
 name = "strike_combo_next_move"
 desc = "Picks and starts the strike combo's next move from the stored input: SPECIAL finishes (moves 58 / 60), A a finishing grapple (18/23/28, flags78 0x80000), B the next hit (33/38/43/48/53 by d-pad, +2 on the last hit, flags78 0x400000 for a move with flag 0x80000)."
 status = "likely"
+pair = { game = "wcw", addr = 0x800D9CAC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1539,6 +1889,7 @@ addr = 0x800D0700
 name = "grapple_defender_input"
 desc = "The lock-up defender's one reversal roll: on A / B / L / R, once per lock-up (flags_lo 0x4000000), chance_roll kind 1 sets flags_lo 0x2000000. Unlike No Mercy a defender with flags_lo 0x09 never rolls and there is no always-pressed trait."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012906C, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800C78B0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void grapple_defender_input(Wrestler *d, Wrestler *att, u16 pressed)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1549,6 +1900,7 @@ addr = 0x800D1B5C
 name = "move_walk_target"
 desc = "Picks where a carrying walk heads: the side ahead, or (move 0x1000) the nearest corner not blocked by another wrestler; sets both wrestlers' dir and returns the heading angle."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80129B10, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800C9110, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 move_walk_target(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1559,6 +1911,7 @@ addr = 0x800C2CDC
 name = "strike_hit_test"
 desc = "The wrestler slot a strike of `kind` reaches this frame, or -1. Inside the move's active window it tests the candidates by place and by reach from the attacking limbs (or the weapon point) to the target's joints 1 and 5. On a miss it saves the attacking joint."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8012069C, method = "ported against it (src/revenge/rv_strike.cpp)", status = "likely" }, { game = "wcw", addr = 0x800C98B8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 strike_hit_test(Wrestler *w, s16 kind)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_strike.cpp"
@@ -1569,6 +1922,7 @@ addr = 0x800C357C
 name = "hit_candidates"
 desc = "Fills out[0..3] with the slots a strike or grapple of `kind` could reach (-1 ended): each other loaded wrestler accepted by the kind's state or its exclude / require flag masks (kind 0 skips the partner, kinds 5/8/9/12 depend on the active-frame window), then moves the opponent to the front. No Mercy also lists ladders as 100 + index."
 status = "likely"
+pair = { game = "wcw", addr = 0x800CA318, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void hit_candidates(Wrestler *w, s16 kind, s8 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1580,6 +1934,7 @@ addr = 0x800C38FC
 name = "wrestlers_knock_off_apron"
 desc = "Knocks every other loaded wrestler standing on the apron (flags_lo 0x80) within 66 of w, unless it has one of the caller's skip bits, into state 0x62 (over the ropes), with hit_bits | 0x80000000 as its hit flags and w as pair_other. The callers are the rope rebound (state 0x04) and two dives through or over the ropes (the state 0x63 dive outside and the 0x800DC798 body)."
 status = "likely"
+pair = { game = "wcw", addr = 0x800CA83C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void wrestlers_knock_off_apron(Wrestler *w, u64 skip_mask, u32 hit_bits)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1591,6 +1946,7 @@ addr = 0x800C49B4
 name = "hits_taken_decay"
 desc = "Op 0 holds the wrestler's hit count for 60 frames (timer per slot at 0x800EB4D0); op 1 counts the timer down each frame and clears hits_taken when it runs out."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80122AB0, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }, { game = "wcw", addr = 0x800CC14C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hits_taken_decay(Wrestler *w, s16 op)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -1601,6 +1957,7 @@ addr = 0x800C4C60
 name = "state_07_running_shoulder_block_body"
 desc = "Body of state 0x07, the running strike: picks the move (165 at a draped opponent or one in state 20, else 161 / 163 by flags86 0x4), plays it, flags a runner closing on the opponent in the same place, then the hit test (strike 16 or 8 on a hit), the slide and bounds, and wrestler_to_recover."
 status = "likely"
+pair = { game = "wcw", addr = 0x800CC6D8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void state_07_running_shoulder_block_body()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1612,6 +1969,7 @@ addr = 0x800C5FBC
 name = "ai_learn_strike_reach"
 desc = "On a strike's hit frame, records for the CPU how far the striking joint reaches (distance + 15) and on which frame, per slot and strike kind (8 kinds by move), averaging with earlier strikes and counting them. Revenge only; No Mercy has no such records."
 status = "likely"
+pair = { game = "wcw", addr = 0x800CD894, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void ai_learn_strike_reach(Wrestler *w)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1622,6 +1980,7 @@ addr = 0x800C9AC0
 name = "cover_side_pick"
 desc = "Which side of a lying wrestler an approach angle comes from: 0 at the head (within 512 of its facing), 2 from the feet (1537 or more off), else 1 / 3 by sign; swapped by two when it lies face down. Used by the flip and the cover to pick a spot."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800EBCA8, method = "ported against it (src/revenge/rv_down.cpp)", status = "likely" }, { game = "wcw", addr = 0x800CEDD0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 cover_side_pick(Wrestler *lying, s32 angle)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_down.cpp"
@@ -1643,6 +2002,7 @@ addr = 0x800CBC4C
 name = "ground_grapple_start"
 desc = "Picks and sets the ground grapple move from w's ground_side (196/198/200/202 by feet/head and face up/down; the opponent's set on a reversal, ground_side 0x10); returns 1 and gives the opponent move + 1 when it reverses or escapes (ground_side 0x08 or its state_flags 0x10)."
 status = "likely"
+pair = { game = "wcw", addr = 0x800D1B80, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 ground_grapple_start(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1654,6 +2014,7 @@ addr = 0x800CBD5C
 name = "ground_grapple_defend"
 desc = "The ground-grappled wrestler's one reversal try: a press of A, B, L or R (unless only the attacker is in finisher mode, or flags_lo 0x09) marks ground_side 0x04 on the attacker and, on chance_roll kind 0, 0x08 (reversed)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80136FBC, method = "ported against it (src/revenge/rv_down.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D1CE8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void ground_grapple_defend(Wrestler *w, Wrestler *o, u16 pressed)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_down.cpp"
@@ -1675,6 +2036,7 @@ addr = 0x800CC158
 name = "state_3D_ground_hold_defender_body"
 desc = "Body of state 0x3D, the wrestler held in a ground hold (holder is g_cur_opponent): step 0 sets the escape difficulty and count HUD, step 1 counts escape presses, applies the hold's damage every 31 frames, tests give-ups, crawls for the ropes and checks bounds, step 2 follows the holder's end animation into state 0x2B. Revenge adds a chance_roll(13) spirit/blood branch and a once-only chance_roll(7) give-up, and has no rope-break distance test."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80137364, method = "ported against it (src/revenge/rv_hold.cpp)", status = "likely" }
 proto = "void state_3D_ground_hold_defender_body()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_hold.cpp"
@@ -1708,6 +2070,7 @@ addr = 0x800BD980
 name = "whip_target"
 desc = "From the whip's first step (when flags78 0x2 is set), checks whether the whipper can throw the opponent into something behind instead. In the ring that is a turnbuckle (odd dir) or the ropes (even dir); on the floor it is the barrier or ring edge. When the facing and position fit, it sets the throw animation, a 15-frame slide to the target, the opponent's state_flags 1/2/4/8, both dirs and the turn, and returns 1."
 status = "likely"
+pair = { game = "wcw", addr = 0x800D4D4C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 whip_target(Wrestler *w, Wrestler *o, s16 dir)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1719,6 +2082,7 @@ addr = 0x800BE450
 name = "whip_place_runner"
 desc = "Places the whipped runner at its point_120 moved along its facing and the whipper 73.5 in front of it."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011B524, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D5A58, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void whip_place_runner(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1729,6 +2093,7 @@ addr = 0x800BE4E0
 name = "state_0D_ropes_lockup_push_from_ring_attacker_body"
 desc = "Body of Revenge states 0x0D / 0x0F (C-down in a lock-up across the ropes, attacker): the grab, a walk along the ropes pushing the opponent, then a throw (generic move 83, to 0x2B) or a stop. Unlike No Mercy the d-pad word is not refreshed first and steps 3 / 4 are written out instead of move_event."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8011BAC4, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }
 proto = "void state_0D_ropes_lockup_push_from_ring_attacker_body()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1751,6 +2116,7 @@ addr = 0x800BEB14
 name = "whip_ctx_steer"
 desc = "Limits the slot's d-pad word to the two ways along side w->dir (away from others on that side, else toward the middle) and returns 1 when it does not hold the side's way for the state. Unlike No Mercy the word is not rewritten."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011BF68, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D6418, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 whip_ctx_steer(Wrestler *w, Wrestler *o, u32 at)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1761,6 +2127,7 @@ addr = 0x800BED3C
 name = "whip_ctx_targets"
 desc = "Returns the d-pad bits along the ropes of side w->dir toward each other wrestler in play past 190 out on that side."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011C1C8, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D6760, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u16 whip_ctx_targets(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1771,6 +2138,7 @@ addr = 0x800BF018
 name = "whip_ctx_dpad"
 desc = "For pushing along the ropes past 125 from the middle: 0 not pushing out, 1 past the end, 2 with someone there."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011C3E4, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D6BD8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 whip_ctx_dpad(Wrestler *w, Wrestler *o, u16 dpad)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1781,6 +2149,7 @@ addr = 0x800BF150
 name = "whip_push_check"
 desc = "Returns 1 when w, being pushed, touches a wrestler other than `o` within 1024 of straight ahead."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011C510, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D6DC4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 whip_push_check(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1791,6 +2160,7 @@ addr = 0x800D7E80
 name = "pair_scripted_place"
 desc = "Sets up a scripted placement slide by the wrestler's state: a target (fixed corner / side coordinates or an offset from `other`), a facing and a frame count, then step_vec, turn_step and count_timer so pair_slide_step reaches them in that time. Built as one switch with fixed wall coordinates, unlike No Mercy."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80134420, method = "ported against it (src/revenge/rv_tag.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D6EA0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void pair_scripted_place(Wrestler *w, Wrestler *other)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_tag.cpp"
@@ -1801,6 +2171,7 @@ addr = 0x800E1AD8
 name = "objects_match_init"
 desc = "At the match's set-up, clears the four weapon object records (types and holder -1, flags 0, position and angles 0). No Mercy's version also places ladder / backstage objects; Revenge places nothing."
 status = "likely"
+pair = { game = "wcw", addr = 0x800D7DC0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void objects_match_init()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1812,6 +2183,7 @@ addr = 0x800E2230
 name = "weapon_tip_point"
 desc = "Where w's held weapon strikes from: the middle x / z of its model's probe points nearest to and farthest from w's point_120, with half their distance in out->y. Used by the strike hit test for weapon strikes."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80142730, method = "ported against it (src/revenge/rv_object.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D8210, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void weapon_tip_point(Wrestler *w, Vec3 *out)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_object.cpp"
@@ -1822,6 +2194,7 @@ addr = 0x800E2400
 name = "input_crowd_weapon"
 desc = "Outside the ring (flags_lo 0x100), C-up (0x08) with the d-pad held toward the crowd faces the side the d-pad gives and starts the crowd-weapon grab (0x7D). Returns 1 when it acted."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013D8BC, method = "ported against it (src/revenge/rv_stand.cpp)", status = "likely" }, { game = "wcw", addr = 0x800D84A4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 input_crowd_weapon(Wrestler *w, u16 buttons, u16 pressed, u16 dpad)"
 name_basis = ["code"]
 port = "src/revenge/rv_stand.cpp"
@@ -1832,6 +2205,7 @@ addr = 0x800E27B4
 name = "state_7D_crowd_weapon_grab_body"
 desc = "Body of state 0x7D: the wrestler slides to the crowd, plays the grab (4098) and with chance_roll kind 10 gets a weapon at once, then plays the hold animation (4115/4116, or 4117 empty-handed) and returns to standing. Unlike No Mercy there are no zone-dependent grab animations and the weapon is given at step 1, not at the end."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8014310C, method = "ported against it (src/revenge/rv_object.cpp)", status = "likely" }
 proto = "void state_7D_crowd_weapon_grab_body()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_object.cpp"
@@ -1843,6 +2217,7 @@ addr = 0x800AD218
 name = "strike_combo_input"
 desc = "Reads the strike combo's next input for the attacker: 0 once play is stopped; with SPECIAL and the input byte set, flags78 0x200000 and 1; else stores pressed A/B with the held d-pad in the per-slot input word and returns 1."
 status = "likely"
+pair = { game = "wcw", addr = 0x800D9C10, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 strike_combo_input(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1853,6 +2228,7 @@ addr = 0x800AD454
 name = "strike_combo_counter"
 desc = "The defender's counter during a strike combo: in the two frames before the attacker's hit frame, a free defender pressing 0x10 (250 chance against SPECIAL) sets state_flags 0x02 and the counter move (attacker's move_num + 1, or move_anim_offset - 2 on the last hit)."
 status = "likely"
+pair = { game = "wcw", addr = 0x800D9F68, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void strike_combo_counter(Wrestler *att, Wrestler *def, u16 buttons, u16 pressed)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1863,6 +2239,7 @@ addr = 0x800AD574
 name = "strike_combo_reversal"
 desc = "The defender's one try at reversing the combo's finishing move (not 58/60, reversible move, free defender, not SPECIAL-vs-non-SPECIAL): on A/B/0x30 a chance_roll kind 1 sets flags_lo 0x01000000 and the reversal move; flags_lo 0x04000000 marks the try."
 status = "likely"
+pair = { game = "wcw", addr = 0x800DA118, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void strike_combo_reversal(Wrestler *att, Wrestler *def, u16 pressed)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1873,6 +2250,7 @@ addr = 0x800AD6D0
 name = "strike_combo_meter"
 desc = "Sets the slot's strike combo meter (s16 at 0x800F9B78) to 10 x its hits left, at least 30."
 status = "likely"
+pair = { game = "wcw", addr = 0x800DA300, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void strike_combo_meter(Wrestler *w)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -1894,6 +2272,7 @@ addr = 0x800C8D84
 name = "hold_for_partner_walk"
 desc = "One frame of walking while holding `held` `dist` in front: d-pad movement (along the side on the apron), the pair kept in bounds, and A / B turning the pair off the apron."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8011A2E4, method = "ported against it (src/revenge/rv_grapple.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DC0B4, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void hold_for_partner_walk(Wrestler *w, Wrestler *held, u16 buttons, f32 dist)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_grapple.cpp"
@@ -1926,6 +2305,7 @@ addr = 0x800D8DF0
 name = "wrestler_may_act"
 desc = "Whether a wrestler may act: always outside tag matches or under rule 0x40, for the legal man, or while the partner pins / holds / carries; otherwise only while some legal wrestler still in the fall is on the floor."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80137D90, method = "ported against it (src/revenge/rv_stand.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DD200, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 wrestler_may_act(const Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_stand.cpp"
@@ -1936,6 +2316,7 @@ addr = 0x800D8F44
 name = "stand_flags_update"
 desc = "For a wrestler who may not act (the illegal tag man): marks it out of place (flags_hi 0x80000) unless it is in one of its team's apron zones, and returns 1 once the out-of-place timer has run out (flags_hi 0x100000), which sends it back to its corner. Revenge adds a corner-perch case (state 10 at step >= 4)."
 status = "likely"
+pair = { game = "wcw", addr = 0x800DD368, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 stand_flags_update(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1947,6 +2328,7 @@ addr = 0x800D9270
 name = "ai_wants_tag_out"
 desc = "Whether a CPU legal man in a tag match with tag rules wants to tag out: a chance_check(250) after losing 51+ health since coming in, or after 2701+ frames in with the partner on the apron. Much simpler than No Mercy's."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800FB4C0, method = "ported against it (src/revenge/rv_ai.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DD7B8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 ai_wants_tag_out(const Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ai.cpp"
@@ -1957,6 +2339,7 @@ addr = 0x800D9944
 name = "tag_try_partner"
 desc = "The tag: in a tag match without rule 0x40, the legal man with his partner at its post and in reach tags on the partner's hand-out plus the d-pad toward it, or on the corner buttons; the partner at its post tags in a standing legal man in reach. Calls tag_exchange and returns 1 on a tag."
 status = "likely"
+pair = { game = "wcw", addr = 0x800DDF9C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 tag_try_partner(Wrestler *w, u16 buttons)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1968,6 +2351,7 @@ addr = 0x800D9E1C
 name = "tag_exchange"
 desc = "Makes the tag: the legal man goes to 0x80 (tag out), the partner to 0x7F (tag received), both get flags_hi 0x10; `at_step2` starts both at step 2 (a tag from the corner)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x801384E4, method = "ported against it (src/revenge/rv_tag.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DE564, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void tag_exchange(Wrestler *a, Wrestler *b, s16 at_step2)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_tag.cpp"
@@ -1978,6 +2362,7 @@ addr = 0x800DA3D8
 name = "tag_in"
 desc = "Makes the tagged-in partner the legal man: moves flags_lo 0x200 from the partner, records its health and resets the frames-since-tag in per-slot globals, and repoints both opponents at it."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80138994, method = "ported against it (src/revenge/rv_tag.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DEC6C, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void tag_in(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_tag.cpp"
@@ -1988,6 +2373,7 @@ addr = 0x800ADA38
 name = "ai_pick_mode_weighted"
 desc = "Weighted mode pick for the CPU: rolls rand_pool_next and walks a table of (s16 threshold, u16 mode, u16 flags) entries ended by -1 to the first threshold not below the roll, then sets that mode inline (step 0, opponent state noted, flags 0x07 cleared) with the entry's flags ORed in. No Mercy replaces flag bits 0x03 with the entry's flags byte via ai_set_mode; here they are ORed after clearing 0x07."
 status = "likely"
+pair = { game = "wcw", addr = 0x800DF298, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void ai_pick_mode_weighted(u32 table)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -1999,6 +2385,7 @@ addr = 0x800ADE4C
 name = "ai_perceive"
 desc = "The CPU's noisy reading of a value: adds a random error scaled by (1 - skill/1000), capped by value x cap, not below 0."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800FD6DC, method = "ported against it (src/revenge/rv_ai.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DF360, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "f32 ai_perceive(f32 value, f32 cap)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ai.cpp"
@@ -2009,6 +2396,7 @@ addr = 0x800AEBF0
 name = "ai_evade_direction"
 desc = "The dir8 the CPU runs in for mode 7: an even 2i for the first ring side angle within 170 of the angle to the opponent, else an odd 2i+1 for the first ring corner whose direction from the CPU is within 170; -1 for none."
 status = "likely"
+pair = { game = "wcw", addr = 0x800E0710, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s16 ai_evade_direction()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -2020,6 +2408,7 @@ addr = 0x800B1634
 name = "ai_block_timer"
 desc = "Frames to wait before blocking: when the opponent's class is 6, 23 or 17 (strike or dive) and a skill roll passes, the frames left in its animation (anim_player[8] - anim_frame - 1, at least 0); else 0. No Mercy omits the -1 and tests classes 8 / 25 / 26."
 status = "likely"
+pair = { game = "wcw", addr = 0x800E3608, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s16 ai_block_timer()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -2029,14 +2418,24 @@ notes = "Renamed from ai_block_delay (2026-12-10): checked against this game's c
 [[func]]
 addr = 0x8000B248
 name = "rope_release"
-desc = "Matches World Tour rope_release (0x8000B7CC), call-graph score 1.07. [Paired with No Mercy rope_release (0x80013E40) by identical machine code, likely]"
+desc = "Lets go of the rope that wrestler `slot`'s limb `limb` holds, if any: clears the rope's holder and marks the limb free."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80013E40, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x8000B7CC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void rope_release(s32 slot, s32 limb)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80010060
 name = "rope_attach"
-desc = "Matches World Tour rope_attach (0x800101F0), call-graph score 1.04. [Paired with No Mercy rope_attach (0x8002240C) by identical machine code, likely]"
+desc = "Records who holds rope `rope` (0-2) on ring side `side`: the slot and its limb (0 = no limb)."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8002240C, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }, { game = "wcw", addr = 0x800101F0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
+proto = "void rope_attach(s32 slot, s32 limb, s32 side, s32 rope)"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800D9DD4
@@ -2054,6 +2453,7 @@ addr = 0x800D7984
 name = "recover_tick_ground"
 desc = "Recovery tick for a wrestler held on the ground (being dragged): recover_tick's count down inlined, then 3 in 4 one back (chance_check 750); returns 1 once out, unless in_byte holds it."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80132E7C, method = "ported against it (src/revenge/rv_down.cpp)", status = "likely" }, { game = "wcw", addr = 0x800A3EFC, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 in_byte)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_down.cpp"
@@ -2064,6 +2464,7 @@ addr = 0x800A7418
 name = "wrestler_dist_list"
 desc = "Lists the other present wrestlers (optionally only those with need_flags, never those with flags_hi 0x800) by xz distance from *point, nearest first, as four {slot, distance, angle} entries with unused slots -1; the AI uses it to pick targets."
 status = "likely"
+pair = { game = "wcw", addr = 0x800A5860, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void wrestler_dist_list(Wrestler *w, const Vec3 *point, void *list, u64 need_flags)"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -2074,6 +2475,7 @@ addr = 0x800BAC30
 name = "match_init_wrestlers"
 desc = "Sets the four wrestlers up when a match starts: reset with roster word, CPU / team bits, start spot, opponent and partner by match type, facing, held-back run-ins, pad map, battle-royal entrant counters and tallies."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x80115000, method = "ported against it (src/revenge/rv_frame.cpp)", status = "likely" }, { game = "wcw", addr = 0x800B3400, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void match_init_wrestlers()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_frame.cpp"
@@ -2084,6 +2486,7 @@ addr = 0x800AB560
 name = "ai_vs_grappler"
 desc = "CPU decision against an opponent of class 10: a mode table by distance (over 200, over 160), and close in one of two tables, the counter table 0x800E351C when a skill x 1.3 chance passes and the opponent is in state 68 with flags78 0x2."
 status = "likely"
+pair = { game = "wcw", addr = 0x800B6968, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void ai_vs_grappler()"
 name_basis = ["code"]
 port = "src/revenge/rv_new.cpp"
@@ -2094,6 +2497,7 @@ addr = 0x800DFC8C
 name = "apron_strike_start"
 desc = "B on the apron picks the apron strike: the d-pad by the side tables gives 0x1B or 0x1C; else an opponent in the ring 0x1B, on the floor 0x1C, on the apron 0x1D with flags_hi 0x80 by which way it faces. Revenge's states 0x1B-0x1D are No Mercy's 0x1F-0x21."
 status = "likely"
+pair = { game = "wcw", addr = 0x800BA694, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void apron_strike_start(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"
@@ -2105,6 +2509,7 @@ addr = 0x800E07DC
 name = "corner_free"
 desc = "Whether the corner w->dir names is free: no wrestler at that dir slumped in it (0x14 before step 4), on the turnbuckle (0x0A) or in state 0x18."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013F820, method = "ported against it (src/revenge/rv_stand.cpp)", status = "likely" }, { game = "wcw", addr = 0x800BB194, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 corner_free(const Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_stand.cpp"
@@ -2115,6 +2520,7 @@ addr = 0x800DB72C
 name = "dive_counter"
 desc = "Whether the defender counters a dive: returns 1 when it dodges (state 0x5C) on a timed press with the diver behind it, or catches it (state 0x40 step 3). No mid-carry check or statistics as in No Mercy."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x8013A1A4, method = "ported against it (src/revenge/rv_aerial.cpp)", status = "likely" }, { game = "wcw", addr = 0x800BD684, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 dive_counter(Wrestler *d, Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_aerial.cpp"
@@ -2136,6 +2542,7 @@ addr = 0x800AD7B0
 name = "ai_situation"
 desc = "A wrestler's situation class (0-23) for the CPU from its state, step and flags86. No previous class kept and Revenge's own state-to-class table."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800FCBB0, method = "ported against it (src/revenge/rv_ai.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DEEF0, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 ai_situation(const Wrestler *w, const Wrestler *self)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ai.cpp"
@@ -2146,6 +2553,7 @@ addr = 0x800ADB44
 name = "ai_update_perception"
 desc = "Fills the CPU's AI block with noisy perceived health, spirit, escape and distance (ai_perceive), then sets its where-class bit (ring / apron / elsewhere for self and opponent). Fewer values and cases than No Mercy; perceived values are s16 block fields."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800FD188, method = "ported against it (src/revenge/rv_ai.cpp)", status = "likely" }, { game = "wcw", addr = 0x800DF548, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void ai_update_perception()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ai.cpp"
@@ -2156,6 +2564,7 @@ addr = 0x800ADAE4
 name = "ring_quadrant"
 desc = "Which quarter of the ring a wrestler's point_120 is in by the signs of x and z (x>0,z>0: 0; x>0: 1; neither: 2; z>0: 3). ai_update_perception stores it for the CPU (+0x1C) and its opponent (+0x2A)."
 status = "likely"
+pair = { game = "wcw", addr = 0x800DF4A8, method = "same name, in from_wcw.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s32 ring_quadrant(const Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_new.cpp"

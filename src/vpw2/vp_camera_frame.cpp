@@ -8,7 +8,7 @@ namespace vpw2 {
 // No Mercy: camera_frame_pair (0x800E38A4).
 // - The default framing's eye height is pull x 40 + 300 (No Mercy + 200).
 // - The bearing wrap (No Mercy's angle_wrap_f), the six eases (camera_smooth) and camera_set are inline here, same
-//   arithmetic; the atan2 is sub_80004228 (No Mercy calls atan2f 0x800055D8).
+//   arithmetic; the atan2 is atan2f_n64 (No Mercy calls atan2f 0x800055D8).
 // - The model blocks are 2480 bytes here (No Mercy 2852). Addresses differ throughout.
 // `word` is the camera request word: nonzero asks for shot word & 0x3F; bit 0x80 snaps (no easing).
 // - Spread: the larger of |dx| x 1.1, |dy|, |dz| between the two joint-0 points (0x8015D7B0, 20 bytes a slot), x 0.02;
@@ -78,8 +78,8 @@ void camera_frame_pair(s16 word, u16 *slots) {
         mem_wf32(A_CAM_PULL, pull);
     }
     f32 gap = sqrtf_n64(wide_dx * wide_dx + dz * dz);  // f20
-    s32 lod_a = camera_distance_lod(mem_f32(point_a), mem_f32(point_a + 8));
-    s32 lod_b = camera_distance_lod(mem_f32(point_b), mem_f32(point_b + 8));
+    s32 lod_a = point_in_ring_area(mem_f32(point_a), mem_f32(point_a + 8));
+    s32 lod_b = point_in_ring_area(mem_f32(point_b), mem_f32(point_b + 8));
     s32 either_lod_zero = ((u16)lod_a == 0) | ((u16)lod_b == 0);  // s7
 
     // ---- the shot ----
@@ -130,11 +130,11 @@ void camera_frame_pair(s16 word, u16 *slots) {
                         if (camera_state_class(slots[0]) & 0x10) {
                             u32 from = A_SLOT_POINTS + 20u * slots[0];
                             u32 to = A_SLOT_POINTS + 20u * slots[1];
-                            orbit_angle = func_80004228(mem_f32(from) - mem_f32(to), -dz);
+                            orbit_angle = atan2f_n64(mem_f32(from) - mem_f32(to), -dz);
                         } else {
                             u32 from = A_SLOT_POINTS + 20u * slots[1];
                             u32 to = A_SLOT_POINTS + 20u * slots[0];
-                            orbit_angle = func_80004228(mem_f32(from) - mem_f32(to), -dz);
+                            orbit_angle = atan2f_n64(mem_f32(from) - mem_f32(to), -dz);
                         }
                         mem_wf32(A_CAM_SHOT_ANGLE, orbit_angle);
                     }
@@ -314,7 +314,7 @@ void camera_frame_pair(s16 word, u16 *slots) {
         }
         break;
     default: {  // no shot (0, 19, ...): the follow framing by the pull-back level
-        if ((u16)camera_distance_lod(cx, cz) == 0) {
+        if ((u16)point_in_ring_area(cx, cz) == 0) {
             cx = (f32)((f64)cx * 0.9);  // 0x80154A28
             cz = (f32)((f64)cz * 0.9);
         }
@@ -344,7 +344,7 @@ void camera_frame_pair(s16 word, u16 *slots) {
     // ---- limit the swing around the look-at point ----
     // The two bearings are wrapped into [0, 2 pi] inline (No Mercy calls angle_wrap_f): 2 pi off in double while
     // above 2 pi, 2 pi on while below 0, rounding to f32 after each step.
-    f32 cur_ang = func_80004228(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
+    f32 cur_ang = atan2f_n64(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
                                 mem_f32(A_CAM_CUR + 0x8) - mem_f32(A_CAM_CUR + 0x14));  // s0
     {
         f64 wrapped = (f64)cur_ang;
@@ -364,7 +364,7 @@ void camera_frame_pair(s16 word, u16 *slots) {
             }
         }
     }
-    f32 new_ang = func_80004228(eye_x - cx, eye_z - cz);  // f28
+    f32 new_ang = atan2f_n64(eye_x - cx, eye_z - cz);  // f28
     {
         f64 wrapped = (f64)new_ang;
         while (6.283185307179586 < wrapped) {  // 0x80154A60

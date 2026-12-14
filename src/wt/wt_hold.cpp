@@ -29,7 +29,7 @@ void state_36_ground_hold_defender() {
 //   (flags_lo 0x10), holder move 0x200: the holder's 0x04, move_use_count, hud_submission_message.
 // - Once the holder's 0x20 (the hold is ending) is set: hud_cue_stub, flags_hi 0x1000 for an escape in the ring,
 //   the end animation (holder's part 7 for 0x10, 5 for 0x208, else 3, mode 0), the power-out's spirit 100,
-//   func_8000BA20 and blood_apply when bleeding; step 2.
+//   model_alt_look_apply and blood_apply when bleeding; step 2.
 // - Step 2: pair_follow; at the animation's end anim_end_apply, then wrestler_settle_pose
 //   (on the floor, holder move 0x04, or out once the winner is decided) or flags_hi 0x80000 and state 0x27;
 //   move_aftermath_check(holder, w, 2) unless out (flags_lo 0x100) without 0x200.
@@ -38,7 +38,7 @@ void state_36_ground_hold_defender() {
 //   move_stat_count(w, 0, 30) at step 0; escape from escape_time (Revenge: escape_time).
 // - The debug Z branch; the singles-or-both-legal test is match type 0x200 with both flags_lo 0x2 (Revenge:
 //   both flags_lo Legal); the region / 0x1000 tests are part of the give-up here.
-// - The power-out takes chance_roll(14) and the region test, and its spirit 100 / func_8000BA20 / blood_apply
+// - The power-out takes chance_roll(14) and the region test, and its spirit 100 / model_alt_look_apply / blood_apply
 //   happen at once when the hold ends (Revenge: at frame 40 of step 2).
 // - Crawling (ground_hold_crawl) and the rope break have no extra rule; the rope break needs no legal test,
 //   ends the move and cues the break (Revenge: move_stat_count / move_use_count / hud message).
@@ -161,7 +161,7 @@ void state_36_ground_hold_defender_body() {
         wrestler_set_anim(w, anim_style(o, part), 0);
         if (o->state_flags & state_flags::HeldPowersUp) {  // powered out
             w->spirit = 100;
-            func_8000BA20(g_cur_slot);
+            model_alt_look_apply(g_cur_slot);
             if (w->flags_lo & flags_lo::Bled)  // bleeding
                 blood_apply(g_cur_slot);
         }

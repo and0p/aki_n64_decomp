@@ -42,7 +42,9 @@ import trace  # noqa: E402
 BUTTONS = {"a": 0x8000, "b": 0x4000, "z": 0x2000, "start": 0x1000, "up": 0x0800, "down": 0x0400,
            "left": 0x0200, "right": 0x0100, "l": 0x0020, "r": 0x0010, "cup": 0x0008, "cdown": 0x0004,
            "cleft": 0x0002, "cright": 0x0001}
-CLOCK = {"nomercy": 0x8016B930}
+# The match clock (minutes, seconds, frames): No Mercy s32 at 0x8016B930, WrestleMania 2000 s16 at 0x8016F0AC
+# (clock_tick, wm_frame.cpp).
+CLOCK = {"nomercy": (0x8016B930, ">iii"), "wm2000": (0x8016F0AC, ">hhh")}
 RAM = 0x800000
 
 
@@ -72,7 +74,8 @@ def set_pads(d, pads):
 
 
 def match_tick(d, game):
-    m, s, f = struct.unpack(">iii", d.read(CLOCK[game], 12))
+    addr, fmt = CLOCK[game]
+    m, s, f = struct.unpack(fmt, d.read(addr, struct.calcsize(fmt)))
     return (m * 60 + s) * 30 + f
 
 

@@ -24,11 +24,11 @@ void match_texts_free() {
     mem_w32(A_TEXT_LAYER_NODE_DL, 0);  // the list built last frame (No Mercy's 0x801520C0)
     u32 text = mem_u32(A_BANNER_TEXT);  // banner record +8: its text (No Mercy's 0x8015319C)
     if (text)
-        func_80009278(text);  // text_release in No Mercy's terms (0x8000A1BC there)
+        text_release(text);  // text_release in No Mercy's terms (0x8000A1BC there)
     text = mem_u32(A_TEXT_B_TEXT);  // second record +8: its text (No Mercy's 0x801531AC)
     if (text)
-        func_80009278(text);
-    func_800097F4();  // texts_free in No Mercy's terms
+        text_release(text);
+    texts_free();  // texts_free in No Mercy's terms
 }
 
 // N64 0x80022754: the objects' part of each draw. The camera eye is fetched first into the stack words that the
@@ -134,7 +134,7 @@ void objects_draw() {
                     q = 2;
                 if ((f64)(ex - ez) < 0.0)
                     q = (s16)(q | 1);
-                if (90.0 <= (f64)ey && (s16)camera_distance_lod(ex, ez) != 0)  // 0x8004AC88
+                if (90.0 <= (f64)ey && (s16)point_in_ring_area(ex, ez) != 0)  // 0x8004AC88
                     v = (barrier_side_get(q) != 0) ? 2 : 1;
                 else
                     v = (u8)barrier_side_get(q);

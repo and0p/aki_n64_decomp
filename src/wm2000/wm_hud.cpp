@@ -127,7 +127,7 @@ void hud_entrance_reset() { mem_w8(A_ENTRANCE_TITLE, (u8)entrance_title::None); 
 // N64 0x800E9B70: shows a run-in title 0-11 (a new one only), with a sound for the first four: binds the title
 // node's texture at the title's offset pair and shows the title and fixed nodes.
 // No Mercy: hud_entrance_title (0x800E07FC). No extra sound 70 for title 0. No Mercy's node_set_xy is inline here
-// (texture_load, 0x8000BBAC, on node 0x80158098 with the pair from 0x80157F58).
+// (texture_load_bind, 0x8000BBAC, on node 0x80158098 with the pair from 0x80157F58).
 void hud_entrance_title(s32 title_id) {
     s32 title = (s16)title_id;
     if (title == mem_s8(A_ENTRANCE_TITLE) || title >= 12)
@@ -138,7 +138,7 @@ void hud_entrance_title(s32 title_id) {
     u32 pair = A_ENTRANCE_TITLE_PAIRS + 8 * (u32)(s32)mem_s8(A_ENTRANCE_TITLE);  // texture offset pairs, 8 bytes a title
     mem_w32(A_ENTRANCE_TITLE_SPRITE_IMAGE, mem_u32(pair));      // the title node (0x80158098) +32 / +36
     mem_w32(A_ENTRANCE_TITLE_SPRITE_PALETTE, mem_u32(pair + 4));
-    texture_load(A_ENTRANCE_TITLE_SPRITE, 0, 0);
+    texture_load_bind(A_ENTRANCE_TITLE_SPRITE, 0, 0);
     u32 title_disp = mem_u32(A_ENTRANCE_TITLE_NODE_DISP);  // the title node's display flags (No Mercy A_ENTRANCE_TITLE_NODE_DISP)
     mem_w32(A_ENTRANCE_TITLE_SPRITE_IMAGE, 0);
     mem_w32(A_ENTRANCE_TITLE_SPRITE_PALETTE, 0);

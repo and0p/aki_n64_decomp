@@ -7,7 +7,7 @@ namespace vpw2 {
 
 // N64 0x8001E93C: per-frame update of the 12 glare billboards (nodes 0x800805F0, 220 bytes each). Ring variant 2
 // (0x800869D2) has none shown: when they are built (0x800812E0) all are hidden (mode 0x80). Otherwise, only while the
-// camera looks up (eye y < target y): d = |atan2(eye - target) - atan2(eye)| (func_80004228, absf_b); with
+// camera looks up (eye y < target y): d = |atan2(eye - target) - atan2(eye)| (atan2f_n64, absf_b); with
 // 0.2 - d >= 0 the alpha is ((0.2 - d) * 5)^2 * 128. Alpha > 0: the glare list's G_SETPRIMCOLOR (0x80047B18) gets
 // black with that alpha and each billboard is shown (mode 5), aligned (func_80030A90, angle 0) along
 // (-eye x, height - eye y, -eye z), placed at (0, height, 0) (heights 0x800812B0) and its tree updated; else all
@@ -31,8 +31,8 @@ void glare_update() {
     u32 alpha = 0;  // s0 (left unset in the original on the paths that do not use it)
     f32 f4 = 0.0f;
     if (ey < ty) {
-        const f32 a = func_80004228(ex - tx, ez - tz);
-        const f32 b = func_80004228(ex, ez);
+        const f32 a = atan2f_n64(ex - tx, ez - tz);
+        const f32 b = atan2f_n64(ex, ez);
         const f32 d = absf_b(a - b);
         f4 = (f32)(0.2 - (f64)d);
         if (f4 < 0.0f) {

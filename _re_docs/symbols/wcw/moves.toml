@@ -7,6 +7,7 @@ name = "anim_style"
 proto = "s16 anim_style(Wrestler *w, s16 part)"
 desc = "Returns the animation id of part `part` (0 attacker, 1 receiver, ...) of the wrestler's current move: the move's first animation index plus part, looked up in its move set's animation list, plus 3458."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D5438, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -18,6 +19,7 @@ name = "wrestler_start_move"
 proto = "void wrestler_start_move(Wrestler *w, s8 slot, s16 move)"
 desc = "Sets the wrestler's current move (move_slot = the move set's slot, move_num = move) and unpacks that move's 24-byte record into move_params and move. Unlike Revenge it sets no favourite-move flag."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7C40, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -29,6 +31,7 @@ name = "wrestler_set_generic_move"
 proto = "void wrestler_set_generic_move(Wrestler *w, s16 move)"
 desc = "Selects generic move `move` for w: move_slot = w's own slot, move_num = move, and unpacks the move's 24-byte record from the generic move file (0x800F8608) into move_params. World Tour stores move_slot before move_num."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7D1C, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
 ported = "full"
@@ -40,6 +43,7 @@ name = "move_record_unpack"
 proto = "void move_record_unpack(u8 *params, u32 rec)"
 desc = "Unpacks a 24-byte bit-packed move record into the move parameter bytes (id, end value, power, spirit, joints, damage per region, follow-ups) and the move flags word, sign-extending the 6-bit signed fields. Three damage fields are 4 bits wide here (3 in Revenge)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7D64, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -50,6 +54,7 @@ name = "apply_damage"
 proto = "s16 apply_damage(Wrestler *w, Wrestler *att, Wrestler *d)"
 desc = "Applies a move's damage to the defender: region-condition, header-stat and spirit parts scaled by power, multipliers for SPECIAL and traits, health and health_max loss, region condition drops and injured region, spirit to both and the hit flags. Returns the damage."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B68A0, method = "ported against it (src/wt/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_strike.cpp"
 ported = "full"
@@ -139,6 +144,7 @@ name = "move_stat_count"
 proto = "void move_stat_count(Wrestler *w, Wrestler *other, s16 category)"
 desc = "Sets the statistic category of the move just used for w (and `other`, when given) and counts each in g_move_stats. Unlike Revenge it takes the other wrestler and an explicit category (58 picks by w's state, 0 maps move_num through tables)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A7F6C, method = "ported against it (src/wt/wt_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_unsorted.cpp"
 ported = "full"
@@ -186,6 +192,7 @@ name = "grapple_defender_input"
 proto = "void grapple_defender_input(Wrestler *d, Wrestler *att, u16 pressed)"
 desc = "The defender's single reversal try in a lock-up: the first A/B/L/R press marks it tried and, if chance_roll wins, can-reverse; not allowed when only the attacker is SPECIAL. A debug flag with Z held grants it."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D0700, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
 ported = "full"
@@ -196,6 +203,7 @@ name = "chance_roll"
 proto = "s32 chance_roll(Wrestler *w, Wrestler *o, u16 kind)"
 desc = "Computes a chance (capped at 1000) for one of 16 situations (reversal, bleeding, TKO, escape...) from spirit, health or move/header fields and rolls it with chance_check. Kind numbering differs from Revenge past 10."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B71F8, method = "ported against it (src/wt/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_strike.cpp"
 ported = "full"
@@ -205,6 +213,7 @@ addr = 0x800A039C
 name = "rand_pool_next"
 desc = "Returns a value 0-999 from the 32-entry random pool (slot picked by rng_main) and refills that slot with rng_match."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4148, method = "ported against it (src/wt/wt_rng.cpp)", status = "likely" }
 proto = "s16 rand_pool_next()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_rng.cpp"
@@ -224,6 +233,7 @@ name = "grapple_attempt_start_anim"
 proto = "void grapple_attempt_start_anim(Wrestler *w, Wrestler *o, u16 input, s32 angle)"
 desc = "Picks what the attacker plays when a grapple attempt starts: the apron reach (3365), a runner catch move (slot 78+), the reach in from the floor (2956), or 2933 strong / 2932 weak."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CF1B8, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
 ported = "full"
@@ -235,6 +245,7 @@ name = "grapple_attempt_target"
 proto = "s8 grapple_attempt_target(Wrestler *w)"
 desc = "Grapple contact test: during the reach animation's active window, returns the slot of the first strike_targets candidate the grappler reaches (runner catch: body point within 90, no angle test; grappler on the floor at one in the ring: joints 17 / 19 within 45; apron reach: joint 17 within 30; else a point 43 ahead within 56), or -1."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CE748, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
 ported = "full"
@@ -246,6 +257,7 @@ name = "grapple_attempt_resolve"
 proto = "s32 grapple_attempt_resolve(Wrestler *att, Wrestler *def)"
 desc = "Decides what a grapple attempt that reached the defender becomes: rear grab, turnbuckle/dive pull-down (0x6D/0x6E), runner catch (0x48/0x49), dodge, mutual lock-up, test of strength, floor-to-apron, double team or a normal lock-up; returns 1 when the pair is set."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CCE50, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
 ported = "full"
@@ -267,6 +279,7 @@ name = "relative_facing"
 proto = "u16 relative_facing(Wrestler *a, Wrestler *b)"
 desc = "Returns how two wrestlers face each other as bits, measured between their pelvis points: 1 a faces b / 2 not; 4 b faces a / 8 b faces away (a behind b). Unlike Revenge's relative_facing it only measures, writing no flags."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C4610, method = "ported against it (src/wt/wt_strike.cpp)", status = "likely" }
 name_basis = ["code"]
 port = "src/wt/wt_strike.cpp"
 ported = "full"
@@ -297,6 +310,7 @@ name = "double_team_place"
 proto = "void double_team_place(Wrestler *w, Wrestler *o, u32 place)"
 desc = "Places a double-team attacker relative to the receiver by kind (both in front, both behind, one behind) and side, then starts a 10-frame slide and turn there. Kind bits are 0x100/0x200/0x400 here."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CE124, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 
 # --- strikes and blocking (strikes.md, 2026-10-30) ---
 name_basis = ["code", "earlier_game"]
@@ -309,6 +323,7 @@ name = "strike_hit_test"
 proto = "s32 strike_hit_test(Wrestler *w, s16 kind)"
 desc = "Returns the wrestler slot a strike of the given kind reaches this frame (or -1): inside the move's active window, candidates from strike_targets, same-place rule, then limb points against the target's pelvis and head with summed radii (kind 3: weapon)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C2CDC, method = "ported against it (src/wt/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_strike.cpp"
 ported = "full"
@@ -319,6 +334,7 @@ name = "hit_candidates"
 proto = "void hit_candidates(Wrestler *w, s16 kind, s8 *out)"
 desc = "Fills out[0..3] with the slots a strike or grab of the given kind can reach (-1 for none) by per-kind state, exclude and require flag masks, kind 0 skipping the tag partner in team matches; the current opponent is moved to out[0]. Used by strike_hit_test and the AI."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C357C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -330,6 +346,7 @@ name = "strike_land"
 proto = "void strike_land(Wrestler *att, Wrestler *def, u32 hit_bits)"
 desc = "Applies a landed strike from att to def: breaks up a pin or hold def is in, handles blocks and counters, deals damage, and picks def's reaction bits (rolls or weighted tables by health and hits in a row), ending in hit reaction 0x24."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C3A78, method = "ported against it (src/wt/wt_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_unsorted.cpp"
 ported = "full"
@@ -385,6 +402,7 @@ name = "apron_strike_start"
 proto = "void apron_strike_start(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 desc = "Starts a strike from the apron at the opponent across the ropes: by the d-pad toward / away from the ring, else by where the opponent is: in the ring 0x1A, on the floor 0x1B, on the apron 0x1C with flags_hi 0x20 marking the turn side."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DFC8C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -414,6 +432,7 @@ name = "wrestler_settle_pose"
 proto = "void wrestler_settle_pose(Wrestler *w)"
 desc = "After a move, puts the wrestler in the state its animation ends in: corner slump (0x13, step 2) for location 5, else by end pose: settle 0x27, off balance 0x2A, dazed 0x29, standing, or lying (0x28) face up / down."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A8D8C, method = "ported against it (src/wt/wt_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_unsorted.cpp"
 ported = "full"
@@ -435,6 +454,7 @@ name = "get_up_anim"
 proto = "s16 get_up_anim(Wrestler *w)"
 desc = "Picks a wrestler's get-up animation (3060/3061 for SPECIAL, else 3043 + a speed from last damage or health, +6 face down), stores it in the slot's s16 at 0x800F1970 and returns it."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E13F8, method = "ported against it (src/wt/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_down.cpp"
 ported = "full"
@@ -445,6 +465,7 @@ name = "wrestler_may_act"
 proto = "s32 wrestler_may_act(Wrestler *w)"
 desc = "Whether a wrestler may act: always outside tag matches or with tag rules off, for the legal man, or when the partner flag 0x800 is set; otherwise only while a legal wrestler still in the match is on the floor."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D8DF0, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"
@@ -465,6 +486,7 @@ addr = 0x800A483C
 name = "pair_follow"
 desc = "keep_in_bounds for a wrestler following its pair, passing w's animation player and the given mask and joints. Used by move and hold states to keep a linked pair inside the ring."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D2BEC, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "u32 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"

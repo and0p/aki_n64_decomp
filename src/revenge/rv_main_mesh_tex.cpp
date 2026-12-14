@@ -87,7 +87,7 @@ void camera_set_view(u32 cam, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32
 // (0 when the stored count is 0).
 // No Mercy: mesh_split_seam (0x8000D284). The vertex buffer is at part +12 (No Mercy +20) and the records at +36 /
 // +32 (No Mercy +44 / +40); No Mercy's disp_rec_set_verts helper is written inline here (same stores).
-void func_80005014(u32 node, u32 part, u32 node_b, u32 node_a) {
+void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a) {
     u32 own = mem_u32(node + 20);  // s2: the node's display record
     if (mem_u32(part + 36) == 0)
         mem_w32(part + 36, node_display_append(node));
@@ -161,7 +161,7 @@ void func_80005014(u32 node, u32 part, u32 node_b, u32 node_a) {
 
 // N64 0x80005204: node +16 = buf.
 // No Mercy: node_buffer_set (0x8000D3F0). No difference found.
-void func_80005204(u32 node, u32 buf) {
+void node_buffer_set(u32 node, u32 buf) {
     mem_w32(node + 16, buf);
 }
 

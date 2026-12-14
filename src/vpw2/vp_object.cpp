@@ -104,7 +104,7 @@ f32 weapon_tip_point(Wrestler *w, Vec3 *out) {
 
 // N64 0x80021D94: poses object `obj` for holder `holder` (-1 loose) as type `type` (-1 or 9+ none).
 // No Mercy: object_model_update (0x80024F84). Nine types (0-8), not 33: a new type 0-8 shows the node (record flag
-// 0x80 cleared) and binds the model itself: types 0-6 node_bind_model_ex (func_800106CC) with the part table
+// 0x80 cleared) and binds the model itself: types 0-6 node_bind_model_ex (node_bind_model_ex) with the part table
 // 0x80047C98[type] and display list 0x80087390[type]; type 7 starts the object's effect (state +1 = 6, +2 / +3 = 0)
 // and stores object_fx_colour5551 to 0x8009D5E0[obj]; type 8 is the debris (rng_main % 8 unless A_HUD_HIDDEN, then
 // state +1 = 0x80047C80[debris] and the colour likewise). Type 9+ hides the node. Records are 92 bytes; a holder's
@@ -129,7 +129,7 @@ void object_model_update(s32 obj, s32 holder, s32 type, ObjectPose *io) {
             mem_w32(rec, mem_u32(rec) & ~0x80u);                    // shown
             mem_w8(model + 1, mem_u8(0x80047BF0 + (u32)(s32)pose_type));  // u8 per type: probe count (No Mercy 0x800528F0)
             if (pose_type < 7) {
-                func_800106CC(node, mem_u32(0x80047C98 + 4u * (u32)(s32)pose_type),
+                node_bind_model_ex(node, mem_u32(0x80047C98 + 4u * (u32)(s32)pose_type),
                               mem_u32(0x80087390 + 4u * (u32)(s32)pose_type), 0);  // node_bind_model_ex
             } else if (pose_type == 7) {
                 const u32 fx = 0x80087CA0 + 1544u * (u32)o;  // the object's effect state

@@ -62,7 +62,7 @@ void arena_props_build() {
     for (u32 i = 0; i < 4; i++) {
         const u32 node = 0x8007D4D0 + 220 * i;               // the objects' render nodes
         node_init(node, 3, 0.0f, 0.0f, 0.0f);
-        func_8000FD38(node, 0x8007D8A0, mem_u32(0x8007D880), 0);  // bind the first scenery model's part 0
+        node_bind_model_ex(node, 0x8007D8A0, mem_u32(0x8007D880), 0);  // bind the first scenery model's part 0
         draw_list_add_unique(node);
         const u32 rec = mem_u32(node + 20);
         mem_w32(rec, mem_u32(rec) | 0x80);
@@ -83,7 +83,7 @@ void arena_props_build() {
     for (u32 i = 0; i < 4; i++) {
         const u32 node = 0x8007F9C0 + 220 * i;               // four nodes (No Mercy A_Q_NODES by place)
         node_init(node, 3, 0.0f, 0.0f, 0.0f);
-        func_8000FD38(node, 0x8007D8A0, mem_u32(0x8007D880), 0);
+        node_bind_model_ex(node, 0x8007D8A0, mem_u32(0x8007D880), 0);
         draw_list_add_unique(node);
         const u32 rec = mem_u32(node + 20);
         mem_w32(rec, mem_u32(rec) | 0x80);
@@ -121,7 +121,7 @@ void arena_props_build() {
 }
 
 // N64 0x80020D2C: frees what arena_props_build built (called at match end): the 21 scenery models in build order
-// (func_8000FA6C, each display-list slot zeroed after), the four vertex rings, the 18 meshes, the 16 textures, the
+// (scenery_object_free, each display-list slot zeroed after), the four vertex rings, the 18 meshes, the 16 textures, the
 // mesh pool 0x8007F9B0, the 26 effect textures 0x8007F8D0 (ptr_pair_free) and the texture pair 0x80080390. The
 // render nodes are left alone.
 // No Mercy: arena_props_free (0x80024AE4). The model list is WrestleMania 2000's 21 (no context test); one pool,
@@ -130,7 +130,7 @@ void arena_props_build() {
 void arena_props_free() {
     for (u32 i = 0; i < 21; i++) {
         const PropModel &m = k_prop_models[i];
-        func_8000FA6C(m.parts, mem_u32(m.slot), m.count);    // No Mercy scenery_object_free
+        scenery_object_free(m.parts, mem_u32(m.slot), m.count);    // No Mercy scenery_object_free
         mem_w32(m.slot, 0);
     }
     for (u32 i = 0; i < 4; i++)

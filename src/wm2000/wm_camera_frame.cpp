@@ -131,11 +131,11 @@ void camera_frame_pair(s16 request_word, u16 *slots) {
                         if (camera_state_class((s16)slots[0]) & 0x10) {
                             u32 first_point = points + 20u * slots[0];
                             u32 second_point = points + 20u * slots[1];
-                            angle = func_80004228(mem_f32(first_point) - mem_f32(second_point), -dz);  // atan2
+                            angle = atan2f_n64(mem_f32(first_point) - mem_f32(second_point), -dz);  // atan2
                         } else {
                             u32 second_point = points + 20u * slots[1];
                             u32 first_point = points + 20u * slots[0];
-                            angle = func_80004228(mem_f32(second_point) - mem_f32(first_point), -dz);  // atan2
+                            angle = atan2f_n64(mem_f32(second_point) - mem_f32(first_point), -dz);  // atan2
                         }
                         mem_wf32(angle_addr, angle);
                     }
@@ -346,7 +346,7 @@ void camera_frame_pair(s16 request_word, u16 *slots) {
     // ---- limit the swing around the look-at point ----
     // Both bearings are wrapped into [0, 2 pi] inline (No Mercy calls angle_wrap_f): 2 pi off in double while
     // above 2 pi, 2 pi on while below 0, rounding to f32 after each step.
-    f32 cur_ang = func_80004228(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
+    f32 cur_ang = atan2f_n64(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
                                 mem_f32(A_CAM_CUR + 0x8) - mem_f32(A_CAM_CUR + 0x14));  // atan2 -> s0
     f64 as_double = (f64)cur_ang;
     while (6.283185307179586 < as_double) {  // 0x8014F520
@@ -364,7 +364,7 @@ void camera_frame_pair(s16 request_word, u16 *slots) {
             as_double = (f64)cur_ang;
         }
     }
-    f32 new_ang = func_80004228(eye_x - cx, eye_z - cz);  // atan2 -> f28
+    f32 new_ang = atan2f_n64(eye_x - cx, eye_z - cz);  // atan2 -> f28
     as_double = (f64)new_ang;
     while (6.283185307179586 < as_double) {  // 0x8014F530
         as_double = as_double - 6.283185307179586;

@@ -6,6 +6,7 @@ name = "abs_i"
 proto = "s32 abs_i(s32 value)"
 desc = "Absolute value of a signed int (INT_MIN stays INT_MIN)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3550, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
 ported = "full"
@@ -16,6 +17,7 @@ name = "angle_wrap"
 proto = "s32 angle_wrap(s32 angle)"
 desc = "Wraps a 12-bit angle (4096 per turn) to -2048..2047."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3590, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
 ported = "full"
@@ -26,6 +28,7 @@ name = "angle_add"
 proto = "s32 angle_add(s32 a, s32 b)"
 desc = "Adds two 12-bit angles and wraps the sum to -2048..2047."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D35B0, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
 ported = "full"
@@ -36,6 +39,7 @@ name = "angle_diff"
 proto = "s32 angle_diff(s32 a, s32 b)"
 desc = "Shortest signed difference a - b between two 12-bit angles, folded by a full turn when over 2048."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3684, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
 ported = "full"

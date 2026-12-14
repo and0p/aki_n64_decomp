@@ -10,7 +10,7 @@ namespace wm2000 {
 //  - node 0: node_sprite_init (kind 4 at the origin); its first child is node 0x80041538[0];
 //  - nodes 1-19: node_sprite_init, then node_setup_part (mesh file 1999, next sibling node i + 0x80041538[i]) for
 //    every node; a node whose kind 0x80041524[i] is 0 is hidden (+24 = 0x80); the others get texture 2000 /
-//    palette 2001 (palette_load), the primitive display list (material_dl_build_prim) and 100.0 into the display
+//    palette 2001 (texture_load_bind_shared), the primitive display list (material_dl_build_prim) and 100.0 into the display
 //    record's +36;
 //  - node 19's next sibling cleared (+4188).
 // No Mercy: limb_shadows_init (0x80015388). node_setup_part runs for every limb (No Mercy: only the kinds != 0);
@@ -28,19 +28,19 @@ void limb_shadows_init(u32 nodes, u32 parts) {
             mem_w8(node + 24, 128);
             continue;
         }
-        palette_load(part, 2000, 2001);
+        texture_load_bind_shared(part, 2000, 2001);
         material_dl_build_prim(part);
         mem_wf32(mem_u32(node + 20) + 36, 100.0f);
     }
     mem_w32(nodes + 4188, 0);  // node 19's next sibling
 }
 
-// N64 0x800153A4: frees the 20 limb-shadow nodes (0-19): each part's shared texture (func_8000BEA8), then the node
+// N64 0x800153A4: frees the 20 limb-shadow nodes (0-19): each part's shared texture (texture_release_shared), then the node
 // and its part (node_buffers_free).
 // No Mercy: limb_shadows_free (0x800154E0). No difference found.
 void limb_shadows_free(u32 nodes, u32 parts) {
     for (u32 i = 0; i < 20; i++, nodes += 220, parts += 52) {
-        func_8000BEA8(parts);  // No Mercy texture_release_shared
+        texture_release_shared(parts);  // No Mercy texture_release_shared
         node_buffers_free(nodes, parts);
     }
 }
@@ -52,7 +52,7 @@ void limb_shadows_free(u32 nodes, u32 parts) {
 //  - the limb's far end (x, z), by kind: 2 joint i's pt_b_world; 4 joint 3's pt_b_world; 1 / 3 a point of joint i
 //    (1: (+0x30, +0x4C, +0x50), 3: (+0x48, +0x4C, +0x38)) through model node i's world matrix (+92), x negated;
 //    any other kind reuses the last values;
-//  - from pt_a_world (x, z): the angle func_80004228(dz, dx) in degrees and the length sqrt(dx^2 + dz^2) x
+//  - from pt_a_world (x, z): the angle atan2f_n64(dz, dx) in degrees and the length sqrt(dx^2 + dz^2) x
 //    0x80041560[i], truncated, its low byte at least 0x8004154C[i] (the width);
 //  - the height: y_b, or y_a when pt_a_world is inside |x| < 280 and |z| < 280 and pt_a_world.y >= y_a - 20;
 //  - the node copies model node i's +24 byte; its matrix (+28) = scale (length / 64, 1, width / 64) x rotate-y
@@ -96,7 +96,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
         f32 dx = px - mem_f32(jr + 0x54);
         pz = dz;  // swc1 f12, 156(sp)
         px = dx;  // swc1 f14, 152(sp)
-        f32 ang = func_80004228(dz, dx);  // atan2
+        f32 ang = atan2f_n64(dz, dx);  // atan2
         f32 sx2 = dx * dx;
         f32 sz2 = dz * dz;
         f32 deg = (f32)((f64)ang * 57.29577951308232);  // 0x8004AD58
@@ -143,9 +143,9 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
 // N64 0x800159EC: one step of model loading for the first slot whose step (0x80073A68 + slot, s8) is >= 0, then
 // returns (one slot a call). It syncs with the graphics thread (gfx_sync_none), then by step:
 //  0: copies the slot's model name (0x80073A60, s16) to 0x80073800;
-//  1: builds the 63-byte appearance on the stack (appearance_unpack of func_800099A0(name, costume), costume the
-//     s16 at 0x8006E288), clears its byte 51, and calls func_80014AD4(slot, appearance, (s16)func_80009A34(name));
-//  2 / 3: func_80016D0C(0x8009DF90 + 600 x slot, slot, 0) / (..., 1);
+//  1: builds the 63-byte appearance on the stack (appearance_unpack of profile_appearance(name, costume), costume the
+//     s16 at 0x8006E288), clears its byte 51, and calls wrestler_model_build(slot, appearance, (s16)profile_byte1(name));
+//  2 / 3: model_load_parts(0x8009DF90 + 600 x slot, slot, 0) / (..., 1);
 //  then the step advances; any other step becomes -1 (loaded).
 // No Mercy: wrestler_models_load_tick (0x80015B68). Returns after the first active slot (No Mercy runs all four);
 // step 0 copies only the name (no bank byte); step 1 always goes through the profile (no name > 0 / fixed
@@ -164,18 +164,18 @@ void wrestler_models_load_tick() {
             break;
         case 1: {
             u8 app[64];  // sp+16: the 63-byte appearance
-            u32 packed = func_800099A0(mem_s16(name), mem_s16(0x8006E288 + 2u * (u32)slot));  // costume
+            u32 packed = profile_appearance(mem_s16(name), mem_s16(0x8006E288 + 2u * (u32)slot));  // costume
             appearance_unpack(packed, app);
             app[51] = 0;  // sb zero, 67(sp)
-            s32 b = func_80009A34(mem_s16(name));
-            func_80014AD4((s16)slot, app, (s16)b);
+            s32 b = profile_byte1(mem_s16(name));
+            wrestler_model_build((s16)slot, app, (s16)b);
             break;
         }
         case 2:
-            func_80016D0C(0x8009DF90 + 600u * (u32)slot, (s16)slot, 0);
+            model_load_parts(0x8009DF90 + 600u * (u32)slot, (s16)slot, 0);
             break;
         case 3:
-            func_80016D0C(0x8009DF90 + 600u * (u32)slot, (s16)slot, 1);
+            model_load_parts(0x8009DF90 + 600u * (u32)slot, (s16)slot, 1);
             break;
         default:
             mem_w8(step, 0xFF);  // -1: loaded
@@ -193,8 +193,8 @@ void wrestler_models_load_tick() {
 //  - part 20 (the face, mesh +160) under node 5, copying its flags, as node 5's first child; without one node 20 is
 //    cleared (flags 0x80, parent 0, its display record's +48 / +44 / +46 / +52 zeroed) and node 5's child zeroed;
 //  - three extra parts k = 0-2 (code s16 at +586 + 2k, mesh +176 + 8k) on nodes 22-24: parent field 0 of the code
-//    (func_80017840; 2 counts as 1, 0 is none). With a parent: set up, inserted as the parent's first child, seamed
-//    to the nodes of fields 2 and 1, display record +36 = (f32)func_8001787C(code), and when func_8001788C(k, +592)
+//    (part_code_field; 2 counts as 1, 0 is none). With a parent: set up, inserted as the parent's first child, seamed
+//    to the nodes of fields 2 and 1, display record +36 = (f32)part_code_depth(code), and when part_code_field_copy(k, +592)
 //    names a node, that node's record centre (+12 / +16 / +20) is copied. Without: cleared like node 20;
 //  - the seams: 2 (1, 3), 4 (3, 5), 7 (6, 1), 14 (13, 1), 11 (9, 12), 16 (17, 19), 1 (7, 14);
 //  - display record +16 -= 5 on nodes 12 and 19; node 3's +20 = node 5's +20; by the record's flags (+580): 0x20:
@@ -238,7 +238,7 @@ void model_nodes_build(u32 rec, s16 slot) {
     for (u32 k = 0; k < 3; k++) {
         u32 code_at = rec + 586 + 2 * k;
         // The parent: field 0 of the code; 2 counts as 1, 0 is none.
-        s32 v = func_80017840(0, mem_s16(code_at));  // (k & 0xFF) < 3 is always true here
+        s32 v = part_code_field(0, mem_s16(code_at));  // (k & 0xFF) < 3 is always true here
         if ((s16)v == 2)
             v = 1;
         u32 parent = ((s16)v == 0) ? 0 : N((u32)(s32)(s16)v);
@@ -248,18 +248,18 @@ void model_nodes_build(u32 rec, s16 slot) {
             node_setup_part(node, part, pool, mem_s16(rec + 176 + 8 * k), parent, 0, 0);
             mem_w32(node + 8, mem_u32(parent + 4));
             mem_w32(parent + 4, node);
-            s32 b = func_80017840(2, mem_s16(code_at));
+            s32 b = part_code_field(2, mem_s16(code_at));
             if ((s16)b == 2)
                 b = 1;
             u32 nb = ((s16)b == 0) ? 0 : N((u32)(s32)(s16)b);
-            s32 a = func_80017840(1, mem_s16(code_at));
+            s32 a = part_code_field(1, mem_s16(code_at));
             if ((s16)a == 2)
                 a = 1;
             u32 na = ((s16)a == 0) ? 0 : N((u32)(s32)(s16)a);
             mesh_split_seam(node, part, nb, na);
-            s32 depth = func_8001787C(mem_s16(code_at));
+            s32 depth = part_code_depth(mem_s16(code_at));
             mem_wf32(mem_u32(node + 20) + 36, (f32)(s32)(s16)depth);
-            s32 src = (s16)func_8001788C((s32)k, mem_s16(rec + 592));
+            s32 src = (s16)part_code_field_copy((s32)k, mem_s16(rec + 592));
             if (src != 0) {
                 // the source node's display-record centre, word by word
                 mem_w32(mem_u32(node + 20) + 12, mem_u32(mem_u32(N((u32)src) + 20) + 12));

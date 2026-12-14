@@ -220,7 +220,7 @@ void hud_messages_play() {
             mem_w16(quad + 4, file);
             if (mem_u32(cmd_ptr) & 0x08000000) {
                 // Into the shared sprite: load, tint by channel 0, textured header (as hud_msg_quad_set_texture's).
-                texture_load(A_MSG_SHARED_SPRITE, (s16)(file + 1), (s16)file);
+                texture_load_bind(A_MSG_SHARED_SPRITE, (s16)(file + 1), (s16)file);
                 tlut_channel_to_ia16(mem_u32(A_MSG_SHARED_SPRITE + 36), 0);
                 u32 frame_list = mem_u32(A_MSG_SHARED_SPRITE + 24);
                 mem_w32(frame_list, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x00504240

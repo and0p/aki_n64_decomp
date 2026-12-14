@@ -86,11 +86,11 @@ s32 ring_zone_of(Vec3 *point) {
     return angle >> 10 & 3;
 }
 
-// N64 0x8013A000: angle (4096 = a turn) of an x / z vector: func_80004228 (atan2f) then the radians scaled
+// N64 0x8013A000: angle (4096 = a turn) of an x / z vector: atan2f_n64 (atan2f) then the radians scaled
 // to angle units and truncated.
 // No Mercy: vec_xz_angle (0x8012ED34). float_to_angle is inlined (same constant, f64 multiply, truncation).
 s32 vec_xz_angle(f32 x, f32 z) {
-    f32 radians = func_80004228(x, z);
+    f32 radians = atan2f_n64(x, z);
     return (s32)((f64)radians * 651.8986469044033);
 }
 

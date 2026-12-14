@@ -15,7 +15,7 @@ namespace vpw2 {
 // - Finds or adds `tex` in the cache, count + 1, data to +32 (no greyscale on this one).
 // - Finds or adds `pal` in the cache (greyscale pass on a new read), count + 1, data to +36.
 // - material_dl_build(sprite, 0).
-void mesh_morph_load(u32 sprite, u16 tex, u16 pal) {
+void texture_load_bind_shared(u32 sprite, u16 tex, u16 pal) {
     // texture: file_load inlined
     u32 rec = mem_u32(0x8003FDB4);  // head of the file cache list (No Mercy's A_FILE_CACHE 0x80047EB4)
     u32 prev = 0;
@@ -85,7 +85,7 @@ void mesh_morph_load(u32 sprite, u16 tex, u16 pal) {
 // 0 takes red (entry >> 8), 1 green (entry >> 3), anything else blue (entry << 2), each masked to 0xF8 (c). A zero
 // c gives 0; otherwise intensity (high byte) c + 7 and alpha (low byte) 255 - ((255 - c)^2 & 0xFFFF) / 256.
 // No Mercy: tlut_channel_to_ia16 (0x80010800). No difference found.
-void hud_tint_text(u32 tlut, u8 channel) {
+void tlut_channel_to_ia16(u32 tlut, u8 channel) {
     for (u32 i = 0; i < 16; i++, tlut += 2) {
         u32 e = mem_u16(tlut);
         u32 v;
@@ -337,7 +337,7 @@ void anim_system_init() {
 // records buffer (0x800707C4). (Not HUD code: the name is from the call graph.)
 // No Mercy: anim_system_free (0x80011EE0). The records free is inline (No Mercy calls anim_records_free), and there
 // is no morph_buffers_free call.
-void hud_free_all() {
+void anim_system_free() {
     for (u32 i = 0; i < 4; i++) {
         u32 st = 0x800704C0 + 192 * i;  // animation stream
         if (mem_u8(st + 0x03) != 0)     // dma_pending
@@ -396,7 +396,7 @@ f32 model_size_scale(s16 slot) {
 // call graph.)
 // No Mercy: anim_record (0x80011D30). Wrong pairing: this does what No Mercy's anim_hand_pose_set (0x80017160) does
 // (No Mercy: < 20, from events 176-195).
-void anim_record(s16 slot, u16 pose) {
+void anim_hand_pose_set(s16 slot, u16 pose) {
     if (pose < 19)
         mem_w8(0x8007FA78 + (u32)(s32)slot, (u8)pose);  // hand pose per slot (No Mercy A_HAND_POSE)
 }
@@ -430,19 +430,19 @@ void model_part_bounds(s16 slot) {
 // and no tilts here: the body matrix is the yaw and translation only; facing + 2048 is added as f32; the head look
 // writes joint 5; the world points are for joints 1-19 (No Mercy 1-22 without 20 and 21).
 // - yaw = -((f32)facing + 2048) x 0.087890625 (in f64, rounded to f32).
-// - Another animation than the stream's: stream frame = -1, anim_record(slot, 0), frame = 0.
+// - Another animation than the stream's: stream frame = -1, anim_hand_pose_set(slot, 0), frame = 0.
 // - Frame 0 with the stream's frame not 0: same_anim (+1), anim_stream_open, ropes_release_all, stream anim = anim;
 //   if not the first pose, the root (joint 1's pt_a_world) is kept and anchoring is on.
 // - A new frame: stored; under the frame count (s16 at +2 of the animation's index entry), odd frames but the last
 //   one are in-betweens (model_decode_frame_interp), the rest keyframes (model_decode_frame, plus
-//   anim_stream_advance at count - 2); mode bit 2 blends the first five frames of a new animation (func_800129C4);
+//   anim_stream_advance at count - 2); mode bit 2 blends the first five frames of a new animation (model_blend_prev);
 //   the head look; model_build_skin.
 // - Mode bit 1 with anchoring: node 1's parent's world matrix = stream scale x (yaw, old translation); node 1's world;
 //   joint 1's pt_a_world (x mirrored); pos moves by the root's shift (x, z; y too with mode bit 8).
 // - The translation (-x, y, z), node 0's local matrix = stream scale x (yaw, translation), node_tree_update, the
 //   model's yaw, then per joint 1-19 its yaw (rot.y + yaw) and its two world points (x mirrored).
 // - The frame's events when a frame was posed; first = 0.
-void func_80011CFC(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5) {
+void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5) {
     u32 look = (u32)a4;  // N64 address of the head look (f32 x, y), 0 none
     u8 mode = (u8)a5;    // lbu of the argument word's low byte
     // ? the original reads the word after pos (pos + 0xC) as the facing: a wrestler's facing follows its pos, and
@@ -460,7 +460,7 @@ void func_80011CFC(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5) {
     f32 saved_x = 0.0f, saved_y = 0.0f, saved_z = 0.0f;  // sp+96 (only read with anchor set)
     if (anim != mem_s16(stream + 4)) {  // stream .anim
         mem_w16(stream + 6, 0xFFFF);    // stream .frame = -1
-        anim_record(slot, 0);
+        anim_hand_pose_set(slot, 0);
         frame = 0;
     }
     if (frame == 0 && mem_s16(stream + 6) != 0) {
@@ -490,7 +490,7 @@ void func_80011CFC(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5) {
                     anim_stream_advance(slot);
             }
             if ((mode & 2) && mem_u8(stream + 0) == 0 && frame < 5 && mem_u8(stream + 1) == 0)
-                func_800129C4(slot, frame, (s8)mode);
+                model_blend_prev(slot, frame, (s8)mode);
             if (look != 0) {
                 u32 head = model + 124 * 5;  // joint 5's record
                 mem_wf32(head + 0, (f32)((f64)mem_f32(look + 0) + 180.0));  // 0x8004AA70
@@ -572,7 +572,7 @@ void func_80011CFC(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5) {
 }
 
 // N64 0x800140CC: the slot's roster name id (s16 at 0x8007F430 + 2 x slot; No Mercy's A_NAME_ID).
-s16 func_800140CC(s16 slot) {
+s16 roster_name_id(s16 slot) {
     return mem_s16(0x8007F430 + 2u * (u32)(s32)slot);
 }
 

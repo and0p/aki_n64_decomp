@@ -81,7 +81,7 @@ s32 angle_diff(s32 a, s32 b) {
 // No Mercy: vec_xz_angle (0x8012ED34). No difference found (the radians-to-angle conversion is inlined here,
 // same constant as float_to_angle).
 s32 vec_xz_angle(f32 x, f32 z) {
-    f32 radians = func_80003A3C(x, z);  // atan2 (No Mercy's atan2f_n64)
+    f32 radians = atan2f_n64(x, z);  // atan2 (No Mercy's atan2f_n64)
     return (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6B80
 }
 

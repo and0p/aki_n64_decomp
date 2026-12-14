@@ -224,7 +224,7 @@ u8 hud_spirit_value(s8 slot, u32 value, u32 timer);
 // ---- rv_hud_bars.cpp ----
 s32 hud_countout_digit_popup(u32 node, u32 sprite, u32 shadow, u32 shadow_sprite, f32 x, s16 step, s16 count);
 void hud_banner_play();
-void hud_init();
+void arena_props_build();
 
 // ---- rv_hud_draw.cpp ----
 void hud_node_build(u32 node);
@@ -232,8 +232,8 @@ void hud_text_dl(u32 *dl, u32 item);
 void dl_sprite(u32 *dl, u32 image, u32 tlut, f32 x, f32 y);
 void hud_sprite_alloc(u32 sprite, u16 mode);
 void hud_sprite_set_texture(u32 sprite, s16 texture_file, s16 palette_file, u8 channel);
-void hud_palette_strongest_channel(u32 tlut, u8 channel);
-void hud_node_init(u32 node, u32 part, s8 kind, f32 x, f32 y, f32 z);
+void tlut_channel_to_ia16_alpha(u32 tlut, u8 channel);
+void node_sprite_init(u32 node, u32 part, s8 kind, f32 x, f32 y, f32 z);
 
 // ---- rv_hud_layout.cpp ----
 void hud_panels_hide();
@@ -256,16 +256,16 @@ void mtx_mul_point_xz(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oz);
 u32 anim_slot_event(s16 slot);
 void vtx_bounds(u32 node, u32 center, u32 max, u32 min);
 void model_part_bounds(s16 slot);
-void func_80007AFC(u32 pool);
-u32 func_80007B50(u32 pool, u16 n);
-u32 func_80007B84(u32 pool, u16 n);
-s16 func_80008574(s16 anim);
+void gfx_pool_reset(u32 pool);
+u32 gfx_pool_take_vtx(u32 pool, u16 n);
+u32 gfx_pool_take_cmds(u32 pool, u16 n);
+s16 anim_frame_count(s16 anim);
 
 // ---- rv_main_appearance.cpp ----
 void match_load_movesets();
 
 // ---- rv_main_arena_fx.cpp ----
-void crowd_fx_free();
+void ring_free();
 
 // ---- rv_main_attires.cpp ----
 void texts_init();
@@ -290,7 +290,7 @@ void vec3_set(u32 out, f32 x, f32 y, f32 z);
 void material_dl_build_prim(u32 mat);
 void material_dl_build_untextured(u32 mat);
 u32 material_dl_build(u32 part, s16 mode);
-void func_800056CC(f32 *x, f32 *y, f32 *z);
+void camera_eye_get(f32 *x, f32 *y, f32 *z);
 
 // ---- rv_main_gfx_audio.cpp ----
 void gfx_sync(u32 cam);
@@ -303,19 +303,19 @@ void lzss_decode(u32 src, u32 dst);
 // info: the 16-byte record (start, end, size, packed length), written through a0 and returned. Every caller
 // keeps it in its own stack frame (addiu a0, sp, N), so it is a host u32[4] here.
 u32 *file_read(u32 *info, u16 id, u32 dest);
-u32 func_8000327C(s16 n);
+u32 sfx_start(s16 n);
 
 // ---- rv_main_hands_sfx.cpp ----
 void sfx_play_slot(s32 slot, s32 id);
 s32 sfx_play(s32 id);
-void func_8000E09C(s32 unused);
+void crowd_loop_stop(s32 unused);
 
 // ---- rv_main_mesh_tex.cpp ----
 void sprite_flip_x(u32 sprite);
 void node_buffers_free(u32 node, u32 rec);
 void camera_set_view(u32 cam, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z);
-void func_80005014(u32 node, u32 part, u32 node_b, u32 node_a);
-void func_80005204(u32 node, u32 buf);
+void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a);
+void node_buffer_set(u32 node, u32 buf);
 
 // ---- rv_main_model_nodes.cpp ----
 void limb_shadows_init(u32 nodes, u32 parts);
@@ -324,17 +324,17 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b);
 void wrestler_models_load_tick();
 
 // ---- rv_main_model_tex.cpp ----
-void arena_build(s16 count, u8 arena);
+void ring_build(s16 count, u8 arena);
 
 // ---- rv_main_models.cpp ----
 void wrestler_model_load(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40);
 void wrestler_model_free(s16 slot);
 void wrestler_nodes_mode_set(s32 slot, u8 mode);
 s32 point_in_ring_area(f32 x, f32 z);
-void shadow_node_place(u32 node, f32 x, f32 y, f32 z);
-void wrestler_render_update(s32 slot, f32 angle, f32 lift);
-void shadow_nodes_update(s32 slot);
-void func_8000CFD4(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40);
+void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z);
+void wrestler_model_update(s32 slot, f32 angle, f32 lift);
+void wrestler_node_modes_pick(s32 slot);
+void wrestler_model_reload(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40);
 
 // ---- rv_main_music.cpp ----
 s32 music_option_volume();
@@ -344,16 +344,16 @@ void rumble_patterns_update(s16 paused);
 void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off);
 
 // ---- rv_main_new.cpp ----
-void models_init();
-void model_build_nodes(s16 slot);
-void model_load_textures(s16 slot, s16 which);
+void anim_system_init();
+void model_nodes_build(s16 slot);
+void model_load_parts(s16 slot, s16 which);
 void tex_paint_mask(u32 sprite, u32 mask, u16 colour);
 void blood_apply(s16 slot);
 s16 wrestler_voice_sound(s16 slot, s16 n);
-void arena_objects_init();
+void crowd_animate();
 void arena_crowd_build();
-void weapons_draw();
-void hud_buffers_free();
+void objects_draw();
+void texts_free();
 
 // ---- rv_main_object_fx.cpp ----
 u32 dl_load_ci4_texture(u32 tex, u32 dl, u16 kind);
@@ -365,7 +365,7 @@ void rumble_probe(s32 a0);
 void rumble_start(s32 a0);
 void rumble_stop(s32 a0);
 void rumble_reset(s32 mode);
-void func_80004240(s32 value);
+void pads_read_mask_set(s32 value);
 
 // ---- rv_main_ring.cpp ----
 void rope_shape(u32 vtx, s32 side);
@@ -379,18 +379,18 @@ void ropes_tick();
 u32 barrier_side_get(s32 q);
 void rope_build_side(s32 side);
 void rope_pull_to(s16 side, s16 rope, s32 kind, s32 frames, f32 along, f32 out, f32 height);
-void rope_side_free();
-void func_80011334();
+void ropes_free();
+void barrier_update();
 
 // ---- rv_main_scene.cpp ----
 void node_recs_centre(u32 node);
 void light_set(u32 nodes, u32 dir, s32 a2, s32 a3);
 void node_tree_light(u32 node);
 void draw_rec_centre(u32 rec);
-void func_80001C28(const f32 *a, const f32 *b, f32 *out);
-s32 func_80001CA0(u32 a, u32 b);
-void func_80001DC4(u32 node);
-void func_80001EA8(s32 a0);
+void mtx_mul(const f32 *a, const f32 *b, f32 *out);
+s32 view_x_less(u32 a, u32 b);
+void node_tree_update(u32 node);
+void scene_depth_sort(s32 a0);
 
 // ---- rv_main_texdl.cpp ----
 void match_texts_free();
@@ -406,19 +406,19 @@ void vtx_set_xy(u32 vtx, s32 x, s32 y, s32 s, s32 t, u8 r, u8 g, u8 b, u8 a);
 void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha);
 void node_bind_model(u32 node, u32 table, u32 dl, s16 index);
 void node_bind_model_ex(u32 node, u32 models, u32 data, s16 index);
-void func_800072E8(u32 nodes, u32 list, s16 count);
+void scenery_object_free(u32 nodes, u32 list, s16 count);
 
 // ---- rv_main_text.cpp ----
 void text_measure(u32 rec, u32 flags);
-s32 func_80028E28(u32 str, u32 flags);
+s32 glyph_width(u32 str, u32 flags);
 
 // ---- rv_main_text_objects.cpp ----
 void text_italic(u32 rec, u32 flags);
 u32 text_create(u32 str, u32 flags);
-void func_8002A1C4(u32 rec);
+void text_outline_in_place(u32 rec);
 
 // ---- rv_main_textures.cpp ----
-void mesh_tris_build_b(u32 part, u32 mesh);
+void mesh_tris_build(u32 part, u32 mesh);
 void mesh_verts_build(u32 vtx, u32 mesh);
 void mesh_part_load(u32 part, u16 file);
 void sprite_init(u32 sprite);
@@ -426,40 +426,40 @@ void node_setup_part(u32 node, u32 part, u32 pool, s16 file, u32 w0, u32 w1, u32
 void tlut_greyscale(u32 tlut, u16 count);
 void texture_load(u32 sprite, s16 tex, s16 pal);
 void texture_load_bind(u32 node, s32 a1, s32 a2);
-void palette_load(u32 node, s16 tex, s16 pal, s16 slot, s16 idx);
-void texture_release_shared(u32 sprite);
+void texture_load_bind_recolour(u32 node, s16 tex, s16 pal, s16 slot, s16 idx);
+void text_release(u32 sprite);
 
 // ---- rv_main_unsorted.cpp ----
-void func_80002BA0(u32 cam_a, u32 cam_b);
-u32 func_8000337C(u32 song);
-void func_800033C0(s32 speed);
-s32 func_800033F8();
-void func_80003418(s8 volume);
+void gfx_frame_clear(u32 cam_a, u32 cam_b);
+u32 music_song_start(u32 song);
+void music_stop(s32 speed);
+s32 music_songs_playing();
+void music_master_volume_set(s8 volume);
 void nullsub_1(s32 value);
-f32 func_80003A3C(f32 x, f32 z);
-void func_80005428(u32 cam, f32 angle, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z);
-u32 func_800087DC(s16 anim);
-void func_80008AF0();
-void func_80008C94(s16 slot);
-void func_8000B2B8(s16 slot);
-f32 func_8000B370(s16 slot);
-s16 func_8000B3C4(s16 slot);
-s8 func_8000B710(s16 slot);
-void func_8000B728(s16 slot);
-void func_8000B884(u32 tlut, s16 slot, s16 idx);
-void func_8000C848(s16 slot, s16 colour_index);
-u32 func_8000DC50(s16 slot, s16 roster);
-void func_8000E55C(s32 track, s32 fade, s32 enabled);
-void func_8000F314();
-void func_8000F408();
-u16 func_80011B24(s16 i);
-void func_8001211C();
-s32 func_800291C0(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags);
-void func_800295B4(u32 rec, u32 flags);
-u8 func_80029868(u32 rec, s32 col, s32 row, s32 level, u8 pixel);
-u32 func_80029A24(u32 out, s32 value, u32 flags);
-void func_80029E94(u32 rec);
-u32 func_8002B7E0(s16 name, s16 bank);
+f32 atan2f_n64(f32 x, f32 z);
+void camera_view_build(u32 cam, f32 angle, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z);
+u32 anim_events_ptr(s16 anim);
+void anim_system_free();
+void model_scale_apply(s16 slot);
+void ropes_release_all(s16 slot);
+f32 model_size_scale(s16 slot);
+s16 roster_name_id(s16 slot);
+s8 wrestler_alt_look(s16 slot);
+void wrestler_alt_look_apply(s16 slot);
+void part_palette_recolour(u32 tlut, s16 slot, s16 idx);
+void wrestler_masks_paint_colour(s16 slot, s16 colour_index);
+u32 wrestler_model_set_name(s16 slot, s16 roster);
+void music_update(s32 track, s32 fade, s32 enabled);
+void arena_crowd_swap();
+void arena_crowd_free();
+u16 object_fx_colour(s16 i);
+void object_models_free();
+s32 glyph_draw(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags);
+void text_render(u32 rec, u32 flags);
+u8 text_outline_edge(u32 rec, s32 col, s32 row, s32 level, u8 pixel);
+u32 number_format(u32 out, s32 value, u32 flags);
+void text_glow(u32 rec);
+u32 attire_record_get(s16 name, s16 bank);
 
 // ---- rv_match.cpp ----
 void match_main();
@@ -500,14 +500,14 @@ void rope_release(s32 slot, s32 limb);
 s16 wrestler_model_visible(s32 slot, s32 visible);
 void rope_attach(s32 slot, s32 limb, s32 side, s32 rope);
 void file_lookup(u32 *out, u16 id);
-void model_decode_frame_interp(s16 slot, s16 anim);
+void anim_stream_open(s16 slot, s16 anim);
 void model_blend_prev(s16 slot, s16 frame, s8 mode);
 void mtx_identity(u32 m);
-void func_8001BE70(f32 *m, f32 x, f32 y, f32 z);
+void mtx_scale(f32 *m, f32 x, f32 y, f32 z);
 void mtx_translate(u32 m, f32 x, f32 y, f32 z);
-void func_8000946C(s32 slot, s32 anim, s32 frame);
-void func_80009990(s16 slot);
-void func_8000A3DC(s16 slot, s16 a1);
+void anim_load(s32 slot, s32 anim, s32 frame);
+void anim_stream_fetch(s16 slot);
+void model_decode_frame_interp(s16 slot, s16 a1);
 
 // ---- rv_new.cpp ----
 void match_run();
@@ -887,9 +887,9 @@ void state_16_corner_rebound_strike_body();
 // ---- rv_strings.cpp ----
 u32 str_copy(u32 to, u32 from);
 u32 attire_get(s32 roster, s32 attire);
-u32 attire_field74(s32 roster, u32 attire);
-u32 attire_ptr(s32 roster);
-u32 roster_wrestler_index(s32 wrestler, s32 attire);
+u32 attire_short_name(s32 roster, u32 attire);
+u32 roster_wrestler_index(s32 roster);
+u32 attire_ptr(s32 wrestler, s32 attire);
 
 // ---- rv_tag.cpp ----
 void state_7E_illegal_man_return();

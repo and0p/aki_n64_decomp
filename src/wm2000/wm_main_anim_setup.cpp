@@ -38,12 +38,12 @@ void tlut_channel_to_ia16(u32 tlut, u8 channel) {
 // heap_alloc (No Mercy's port writes 0 there); the end state is the same.
 void gfx_pool_alloc(u32 pool, u16 n_vtx, u16 n_cmd) {
     if (mem_u32(pool) != 0)
-        func_800009A0(mem_u32(pool));  // heap free
+        heap_free(mem_u32(pool));  // heap free
     mem_w16(pool + 6, 0);
     mem_w16(pool + 4, n_vtx);
     mem_w32(pool, heap_alloc((u32)n_vtx << 4));
     if (mem_u32(pool + 8) != 0)
-        func_800009A0(mem_u32(pool + 8));  // heap free
+        heap_free(mem_u32(pool + 8));  // heap free
     mem_w16(pool + 14, 0);
     mem_w16(pool + 12, n_cmd);
     mem_w32(pool + 8, heap_alloc((u32)n_cmd << 3));
@@ -55,12 +55,12 @@ void gfx_pool_free(u32 pool) {
     u32 buf = mem_u32(pool);
     mem_w16(pool + 6, 0);
     mem_w16(pool + 4, 0);
-    func_800009A0(buf);  // heap free
+    heap_free(buf);  // heap free
     buf = mem_u32(pool + 8);
     mem_w32(pool, 0);
     mem_w16(pool + 14, 0);
     mem_w16(pool + 12, 0);
-    func_800009A0(buf);  // heap free
+    heap_free(buf);  // heap free
     mem_w32(pool + 8, 0);
 }
 
@@ -158,7 +158,7 @@ void morph_buffers_free() {
         for (s16 i = 0; i < 4; i++) {
             u32 ptr = 0x8005B0E0 + 16 * row + 4 * (u32)(s32)i;  // u32[3][4] morph buffers
             if (mem_u32(ptr) != 0) {
-                func_800009A0(mem_u32(ptr));  // heap free
+                heap_free(mem_u32(ptr));  // heap free
                 mem_w32(ptr, 0);
             }
         }
@@ -340,13 +340,13 @@ void anim_system_init() {
 // No Mercy: anim_system_free (0x80011EE0). No wait on a pending keyframe DMA here (No Mercy receives on the queue
 // when dma_pending is set); the records are freed inline and first, not after the slots.
 void anim_system_free() {
-    func_800009A0(mem_u32(0x8005B424));  // heap free
+    heap_free(mem_u32(0x8005B424));  // heap free
     mem_w32(0x8005B424, 0);
     for (u32 i = 0; i < 4; i++) {
         u32 st = 0x8005B120 + 192u * i;
-        func_800009A0(mem_u32(st + 0x8));
+        heap_free(mem_u32(st + 0x8));
         mem_w32(st + 0x8, 0);
-        func_800009A0(mem_u32(st + 0xC));
+        heap_free(mem_u32(st + 0xC));
         mem_w32(st + 0xC, 0);
     }
     morph_buffers_free();
@@ -411,7 +411,7 @@ void model_part_bounds(s16 slot) {
 
 // N64 0x8000FFD0: empties a display-list pool (gfx_pool_alloc's 16-byte record): both used counts (+6, +14) to 0.
 // No Mercy: gfx_pool_reset (0x8001092C). No difference found.
-void func_8000FFD0(u32 pool) {
+void gfx_pool_reset(u32 pool) {
     mem_w16(pool + 6, 0);
     mem_w16(pool + 14, 0);
 }

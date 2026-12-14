@@ -115,11 +115,11 @@ void mtx_rotate_y(f32 *m, f32 deg) {
 // 124-byte joint records 1-22 at +124 * j: rot +0, pos +0xC, yaw +0x78, point a +0x48 -> world +0x54,
 // point b +0x60 -> world +0x6C) and the 23 220-byte render nodes A_MODEL_NODES (local +0x1C, world +0x5C).
 // - A new anim restarts the stream (frame forced to 0); at frame 0 of a stream not at 0, the limbs let go of
-//   the ropes (func_8000B2B8) and the anim is forgotten.
+//   the ropes (ropes_release_all) and the anim is forgotten.
 // - A new anim: reuses the stream's data pointer (0x800485A0 + 4 * slot) when it is the same anim and +6 is 0,
-//   else opens it (model_decode_frame_interp); then, unless this is the first pose, keeps joint 1's world x / z.
+//   else opens it (anim_stream_open); then, unless this is the first pose, keeps joint 1's world x / z.
 // - A new frame within the anim's frame count (0x800669CC + 4 * anim + 2): decodes it (odd frames but the last
-//   through func_8000A3DC), blends the first five frames of a new anim from the previous pose (mode bit 2),
+//   through model_decode_frame_interp), blends the first five frames of a new anim from the previous pose (mode bit 2),
 //   aims the head (record 5) from `a4`, builds the skin matrices.
 // - With mode bit 1 and the anchor kept: moves pos (x and z) so that joint 1 stays where it was.
 // - Then the body's matrix from pos (x mirrored) and the facing (pos + 0xC), the render tree, the yaw and the
@@ -148,7 +148,7 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 a4, s8 mode) {
     }
     if (cur_frame == 0 && mem_s16(stream + 0x1A) != 0) {
         mem_w16(stream + 0x02, (u16)((s16)anim == mem_s16(stream + 0x18)));
-        func_8000B2B8(s);  // the limbs let go of the ropes (No Mercy ropes_release_all)
+        ropes_release_all(s);  // the limbs let go of the ropes (No Mercy ropes_release_all)
         mem_w16(stream + 0x18, (u16)-1);
     }
     if ((s16)anim != mem_s16(stream + 0x18)) {
@@ -156,7 +156,7 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 a4, s8 mode) {
             mem_w16(stream + 0x04, (u16)anim);
             mem_w32(stream + 0x08, mem_u32(0x800485A0u + 4u * (u32)(s32)s));  // the slot's stream data start
         } else {
-            model_decode_frame_interp(s, (s16)anim);
+            anim_stream_open(s, (s16)anim);
         }
         mem_w16(stream + 0x18, (u16)anim);
         if (mem_s16(stream + 0x00) == 0) {
@@ -170,7 +170,7 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 a4, s8 mode) {
         s16 count = mem_s16(0x800669CEu + (u32)((s32)(s16)anim * 4));  // the anim's frame count (u16 pairs at 0x800669CC)
         if (cur_frame < count) {
             if ((cur_frame & 1) && cur_frame != (s32)count - 1)
-                func_8000A3DC(s, 0);  // an odd frame (No Mercy model_decode_frame_interp)
+                model_decode_frame_interp(s, 0);  // an odd frame (No Mercy model_decode_frame_interp)
             else
                 model_decode_frame(s);
             if ((mode_bits & 2) && mem_s16(stream + 0x00) == 0 && cur_frame < 5 && mem_s16(stream + 0x02) == 0)
@@ -198,7 +198,7 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 a4, s8 mode) {
         mtx_to_rdram(parent_world, world);
         f32 local[16], node_world[16];
         mtx_from_rdram(local, node1 + 0x1C);
-        func_80001C28(local, world, node_world);
+        mtx_mul(local, world, node_world);
         mtx_to_rdram(node1 + 0x5C, node_world);
         const u32 rec1 = model + 124;
         f32 wx, wy, wz;
@@ -220,9 +220,9 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 a4, s8 mode) {
     mtx_rotate_y(body, yaw);
     mtx_set_translation(body, mem_f32(model + 0xC), mem_f32(model + 0x10), mem_f32(model + 0x14));
     mtx_from_rdram(stream_mtx, stream + 0x1C);
-    func_80001C28(stream_mtx, body, root_local);
+    mtx_mul(stream_mtx, body, root_local);
     mtx_to_rdram(nodes + 0x1C, root_local);  // node 0's local matrix
-    func_80001DC4(nodes);                    // the render tree's world matrices (No Mercy node_tree_update)
+    node_tree_update(nodes);                    // the render tree's world matrices (No Mercy node_tree_update)
     mem_wf32(model + 0x78, yaw);
     for (u32 j = 1; j < 23; j++) {
         if (j == 20)
@@ -285,7 +285,7 @@ void model_build_skin(s32 slot) {
         mtx_to_rdram(joint_mtx, jm);
         f32 fit[16], local[16];
         mtx_from_rdram(fit, 0x80074E80u + (u32)(j * 64));
-        func_80001C28(fit, jm, local);
+        mtx_mul(fit, jm, local);
         mtx_to_rdram(node + 0x1C, local);
         f32 px = mem_f32(rec + 0xC), py = mem_f32(rec + 0x10), pz = mem_f32(rec + 0x14);
         f32 rx = mem_f32(rec + 0x0), ry = mem_f32(rec + 0x4), rz = mem_f32(rec + 0x8);
@@ -299,14 +299,14 @@ void model_build_skin(s32 slot) {
 }
 
 // N64 0x8000A310: decodes the stream's next keyframe into joints 1-19 (rot +0, pos +0xC), reading from and
-// advancing the stream's data pointer (+8). Past frame 0 it first runs func_80009990.
+// advancing the stream's data pointer (+8). Past frame 0 it first runs anim_stream_fetch.
 // No Mercy: model_decode_frame (0x80013234). The source is the stream's running pointer (+8), written back after
-// every joint, not buf[cur_buf]; func_80009990 runs first when the stream's frame (+0x1A) is above 0.
+// every joint, not buf[cur_buf]; anim_stream_fetch runs first when the stream's frame (+0x1A) is above 0.
 void model_decode_frame(s32 slot) {
     const s16 s = (s16)slot;
     const u32 stream = 0x800706A8u + 252u * (u32)(s32)s;
     if (mem_s16(stream + 0x1A) > 0)
-        func_80009990(s);
+        anim_stream_fetch(s);
     const u32 model = A_MODELS + 2852u * (u32)(s32)s;
     for (u32 j = 1; j < 20; j++) {
         const u32 rec = model + 124 * j;
@@ -592,7 +592,7 @@ void file_lookup(u32 *out, u16 id) {
 // No Mercy: model_decode_frame_interp (0x800132D8): a pairing by name only and wrong. This is a stream open, nearest
 // No Mercy's anim_stream_open (0x80012A8C), which double-buffers 98-byte keyframes; this one does a single
 // blocking DMA of up to 256 bytes into one per-slot buffer, and sets the read pointer and the anim itself.
-void model_decode_frame_interp(s16 slot, s16 anim) {
+void anim_stream_open(s16 slot, s16 anim) {
     u32 info[4];
     file_lookup(info, (u16)anim);
     const u32 stream = 0x800706A8u + 252u * (u32)(s32)slot;  // the slot's animation stream record
@@ -614,7 +614,7 @@ void model_decode_frame_interp(s16 slot, s16 anim) {
     mem_w32(io_mesg + 0x10, (u32)n);  // size
     mem_w32(io_mesg + 0x0C, rom_addr);  // devAddr
     mem_w32(io_mesg + 0x08, dram_addr);  // dramAddr
-    // Retried until the PI manager takes the request (PI handle at 0x8004859C, stored by models_init).
+    // Retried until the PI manager takes the request (PI handle at 0x8004859C, stored by anim_system_init).
     while (osEPiStartDma(mem_u32(0x8004859Cu), io_mesg, 0) != 0) {
     }
     mem_w16(stream + 0x04, (u16)anim);
@@ -713,7 +713,7 @@ void mtx_identity(u32 m) {
             mem_wf32(m + 16 * i + 4 * j, (i == j) ? 1.0f : 0.0f);
 }
 
-// mtx_identity's body for a host matrix (no N64 address of its own; the original func_8001BE70 calls
+// mtx_identity's body for a host matrix (no N64 address of its own; the original mtx_scale calls
 // mtx_identity (0x8001B1D0), which rv_funcs.h declares on an RDRAM matrix). Static helper of this file.
 static void mtx_identity_host(f32 *m) {
     for (s32 i = 0; i < 4; i++)
@@ -723,7 +723,7 @@ static void mtx_identity_host(f32 *m) {
 
 // N64 0x8001BE70: a scale matrix (guScaleF): the identity with (x, y, z) on the diagonal and m[15] = 1.
 // No Mercy: mtx_scale (0x80038A00). Also stores 1.0 into m[15] again after the identity (no effect).
-void func_8001BE70(f32 *m, f32 x, f32 y, f32 z) {
+void mtx_scale(f32 *m, f32 x, f32 y, f32 z) {
     mtx_identity_host(m);  // the original calls mtx_identity (0x8001B1D0) on m
     m[0] = x;
     m[5] = y;
@@ -742,19 +742,19 @@ void mtx_translate(u32 m, f32 x, f32 y, f32 z) {
 
 // N64 0x8000946C: points wrestler `slot`'s animation stream (record 0x800706A8 + 252 x slot) at `frame` of
 // `anim`. When the anim differs from the stream's (+0x18) or the frame is before the stream's start frame (+6),
-// the stream is reopened: the limbs let go of the ropes (func_8000B2B8), the archive file `anim` is looked up and
+// the stream is reopened: the limbs let go of the ropes (ropes_release_all), the archive file `anim` is looked up and
 // the data from the 32-byte-aligned offset of the frame pair (98 bytes per two frames) is read again from ROM, the
 // first chunk (up to 256 bytes) synchronously. Then the read pointer (+8) is set to the frame pair's data, the
 // frame first clamped to the anim's frame count.
 // - Stream record: +4 anim (events), +6 start frame, +8 read pointer, +0xC ROM address, +0x10 RAM address,
 //   +0x14 bytes left, +0x18 anim, +0x1A frame, +0x5C an OSMesgQueue, +0x74 its OSIoMesg.
 // - The slot's data buffer is the word 0x800485A0 + 4 x slot; it mirrors the file from its +4.
-void func_8000946C(s32 slot, s32 anim, s32 frame) {
+void anim_load(s32 slot, s32 anim, s32 frame) {
     const s16 s = (s16)slot;
     const u32 rec = 0x800706A8u + 252u * (u32)(s32)s;  // the slot's animation stream record
     s16 at_frame = (s16)frame;                            // s4
     if ((s16)anim != mem_s16(rec + 0x18) || (s16)frame < mem_s16(rec + 0x06)) {
-        func_8000B2B8(s);  // the limbs let go of the ropes
+        ropes_release_all(s);  // the limbs let go of the ropes
         u32 info[4];
         file_lookup(info, (u16)anim);
         s32 off = ((s32)(s16)frame >> 1) * 98 & -32;  // the frame pair's offset, rounded down to 32 bytes
@@ -795,7 +795,7 @@ void func_8000946C(s32 slot, s32 anim, s32 frame) {
 // two OSIoMesgs (24 bytes, +0xC0), the one in use by the u16 index +0xF8. The DMA starts on the current pair, then
 // the index flips and, once a DMA has gone out before (u16 +0xFA), the previous one is waited for on the other
 // queue; the first time only the flag is set. ROM / RAM addresses advance and bytes left shrink by the chunk.
-void func_80009990(s16 slot) {
+void anim_stream_fetch(s16 slot) {
     const u32 rec = 0x800706A8u + 252u * (u32)(s32)slot;  // the slot's animation stream record
     s32 left = mem_s32(rec + 0x14);
     if (left == 0)
@@ -846,7 +846,7 @@ static f32 frame_blend_wrap180(f32 d) {
 
 // N64 0x8000A3DC: the odd-frame pose: decodes the next keyframe of wrestler `slot`'s stream into scratch joint
 // records and moves the model's joints part of the way to it.
-// - func_80009990 (stream the next chunk) runs first.
+// - anim_stream_fetch (stream the next chunk) runs first.
 // - Joints 1-19 are decoded from the stream's read pointer (+8, not advanced here) into the scratch rotations
 //   0x80070488 + 12 x j and positions 0x80070B28 + 12 x j.
 // - The weight is the f32 0x80030848[phase % 3].
@@ -855,9 +855,9 @@ static f32 frame_blend_wrap180(f32 d) {
 //   - the rotation differences (target - rot, +0 / +4 / +8) are wrapped into (-180, 180] and kept in the scratch;
 //   - when |dx| or |dz| is above 120, dx and dz each get 180 added and wrapped again (dy not);
 //   - rot += difference x weight.
-void func_8000A3DC(s16 slot, s16 a1) {
+void model_decode_frame_interp(s16 slot, s16 a1) {
     const s32 phase = (s32)a1 % 3;
-    func_80009990(slot);
+    anim_stream_fetch(slot);
     {
         u32 src = mem_u32(0x800706B0u + 252u * (u32)(s32)slot);  // the stream's read pointer (+8)
         u32 rot = 0x80070494u;  // scratch rotations from joint 1

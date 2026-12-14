@@ -5864,7 +5864,7 @@ static s32 ai_list_pick_floor(s32 slot, u32 count_at, u32 list, s32 fav_chance, 
         if (move == 266)
             return ai_decide_ring_edge(0);
         if (move == 268) {
-            ai_set_mode(ai_mode::WalkToOpponent);
+            ai_set_mode(ai_mode::DiveAtOpponentOnFloor);
             return 1;
         }
         if (move == climb_move)
@@ -7689,7 +7689,7 @@ void ai_mode_42_drop_off_apron() {
 // - ai_dir8_to_target is inlined (dir8_to, table 0x80153C90); ai_set_mode is inlined.
 void ai_mode_46_walk() {
     const Wrestler *w = g_ai_self;
-    if (mem_s32(blk(0x00)) == ai_mode::WalkToOpponent) {
+    if (mem_s32(blk(0x00)) == ai_mode::DiveAtOpponentOnFloor) {
         if (!(w->flags5c & flags5c::InRing) || !(g_ai_opp->flags5c & flags5c::OnFloor)) {
             ai_set_mode(ai_mode::Think);  // think
             return;

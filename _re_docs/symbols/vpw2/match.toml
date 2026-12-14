@@ -71,6 +71,7 @@ name = "rng_match"
 proto = "s32 rng_match()"
 desc = "The match random number 0-999 from the LCG seed * 0x5D588B65 + increment, redrawn until in range."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012E07C, method = "ported against it (src/vpw2/vp_rng.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/vpw2/vp_rng.cpp"
 ported = "full"
@@ -80,6 +81,7 @@ addr = 0x800F3A00
 name = "wrestler_update"
 desc = "One slot's update: fills the state context with the slot, opponent, partner and this frame's input, counts the state timer, clears per-frame flags, then runs the state handler (g_state_handlers[state]) and re-runs it while flags88 0x01."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E5890, method = "ported against it (src/vpw2/vp_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void wrestler_update(s32 slot)"
 port = "src/vpw2/vp_wrestler.cpp"
@@ -90,6 +92,7 @@ addr = 0x800FC1D4
 name = "ai_update"
 desc = "The CPU's frame: sets the AI globals, perceives and classifies both wrestlers, applies the situation overrides and watchdogs, then runs the current AI mode from g_ai_modes."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F03F0, method = "ported against it (src/vpw2/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_update(s32 slot)"
 port = "src/vpw2/vp_ai.cpp"
@@ -100,6 +103,7 @@ addr = 0x800F8EE0
 name = "wrestler_set_state"
 desc = "The state change: new state, step, state_counter, state_flags and +0x24 cleared, with flag-bit updates. Unlike No Mercy it saves no previous state and clears fewer fields."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB5E0, method = "ported against it (src/vpw2/vp_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void wrestler_set_state(Wrestler *w, s32 state)"
 port = "src/vpw2/vp_wrestler.cpp"
@@ -110,6 +114,7 @@ addr = 0x80140BB4
 name = "wrestler_anim_invalidate"
 desc = "Sets the wrestler's anim_id to -1 so the next wrestler_set_anim restarts even the same animation."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012F83C, method = "ported against it (src/vpw2/vp_anim.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void wrestler_anim_invalidate(Wrestler *w)"
 port = "src/vpw2/vp_anim.cpp"

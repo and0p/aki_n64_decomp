@@ -7,11 +7,11 @@ namespace wm2000 {
 // N64 0x800E1B90: the match. Runs match_run (start, frame loop, end) again for as long as the restart flag
 // 0x80153F10 is set at the end; the flag is cleared before each run.
 // No Mercy: match_main (0x800D9960). No difference found (the restart flag is 0x80153F10, the callee is
-// match_run, No Mercy's match_globals_init).
+// match_run, No Mercy's match_run).
 void match_main() {
     do {
         mem_w32(A_MATCH_RESTART, 0);  // the restart flag (No Mercy's A_MATCH_RESTART)
-        match_run();         // No Mercy's match_globals_init
+        match_run();         // No Mercy's match_run
     } while (mem_u32(A_MATCH_RESTART) != 0);
 }
 
@@ -81,7 +81,7 @@ void match_setup() {
         u32 nodes = A_MODEL_NODES + 5500 * i;
         camera_floor_snap(nodes, A_SLOT_POINTS + 20 * i);
         node_tree_update(nodes);
-        func_800147C4(slot, 90.0f, 0.0f);  // No Mercy's wrestler_model_update
+        wrestler_model_update(slot, 90.0f, 0.0f);  // No Mercy's wrestler_model_update
         mem_w8(A_SLOT_LOW_HEALTH + i, 0);         // No Mercy's A_SLOT_LOW_HEALTH
         if (mem_s16(A_SLOT_ROSTER + 2 * i) < 0)
             wrestler_model_visible(slot, 0);
@@ -102,7 +102,7 @@ void match_setup() {
 // - The arena tick passes -1.0f; ropes_tick and glare_update run with objects_draw.
 // Steps:
 // - The HUD-hidden byte, the camera, the draw call for this frame's camera record (the view angle in radians, eye
-//   and target), the barrier; the arena ticks (func_8001BB84(-1.0)) unless paused.
+//   and target), the barrier; the arena ticks (ring_tick(-1.0)) unless paused.
 // - Per slot with a name: its node modes, its model (passing the model's translation.y when |translation.z| > 400,
 //   else 0), and the light on one of them, rotating with the frame count (frame % slots == the slot's place among
 //   the present ones).
@@ -120,18 +120,18 @@ void match_draw(s32 paused) {
                                  mem_f32(A_CAM_VIEW_TARGET + 4), mem_f32(A_CAM_VIEW_TARGET + 8));
     barrier_update();
     if (pause_state == pause_result::Running)
-        func_8001BB84(-1.0f);  // No Mercy's arena_tick (no argument there)
+        ring_tick(-1.0f);  // No Mercy's arena_tick (no argument there)
     u32 present = 0;
     for (u32 i = 0; i < 4; i++) {
         if (mem_s16(A_SLOT_ROSTER + 2 * i) < 0)
             continue;
         s32 slot = (s16)i;
-        func_80014F60(slot);  // No Mercy's wrestler_node_modes_pick
+        wrestler_node_modes_pick(slot);  // No Mercy's wrestler_node_modes_pick
         u32 model = A_MODELS + 2480 * i;
         f32 lift = 0.0f;
         if (400.0 < (f64)absf_b(mem_f32(model + 0x14)))  // |translation.z|
             lift = mem_f32(model + 0x10);                // translation.y
-        func_800147C4(slot, 90.0f, lift);  // No Mercy's wrestler_model_update
+        wrestler_model_update(slot, 90.0f, lift);  // No Mercy's wrestler_model_update
         // divu: the frame count and the slot count (sign-extended s16) divide unsigned; the original traps
         // (break) on a zero count, which cannot happen with a slot present.
         u32 n = (u32)(s32)mem_s16(A_WRESTLER_COUNT);

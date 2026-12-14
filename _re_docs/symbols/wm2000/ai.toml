@@ -7,6 +7,7 @@ addr = 0x8010B434
 name = "ai_mode_0_think"
 desc = "AI mode 0: runs the mode choice (ai_choose_mode) each frame until a mode is set."
 status = "likely"
+pair = [{ game = "nomercy", addr = 0x800F0EF0, method = "table line-up, the functions paired by call graph (score 1.38)", status = "likely" }, { game = "nomercy", addr = 0x800FD970, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }]
 name_basis = ["code", "earlier_game"]
 src_match = ["ai_choose_mode", "likely", "call graph (score 1.38)"]
 proto = "void ai_mode_0_think()"
@@ -18,6 +19,7 @@ addr = 0x8010B450
 name = "ai_mode_1_engage"
 desc = "AI mode 1, the grapple attempt: presses A, waits through its own grapple attempt (state 0x53), then standing within 160 a skill roll goes to mode 38 against a striker (situation 6) or, against a grappler (10), 75% mode 14 (L counter) else 35; otherwise mode 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FDCD8, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_1_engage()"
 port = "src/wm2000/wm_ai.cpp"
@@ -40,6 +42,7 @@ addr = 0x8010B9AC
 name = "ai_mode_3_strike"
 desc = "AI mode 3: a strike (B, or a pick from the strike list) and what follows: once standing again, a run with a planned attack (mode 8) at a distant runner, another strike, the grapple attempt (mode 1), or an R / A / L reply by the opponent's situation."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FE508, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_3_strike()"
 port = "src/wm2000/wm_ai.cpp"
@@ -50,6 +53,7 @@ addr = 0x8010C0E8
 name = "ai_mode_4_hold_r"
 desc = "AI mode 4: holds R for 1, 5, 9 or 13 frames after the first, then mode 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FEA94, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_4_hold_r()"
 port = "src/wm2000/wm_ai.cpp"
@@ -71,6 +75,7 @@ addr = 0x8010C28C
 name = "ai_mode_7_strike_follow"
 desc = "AI mode 7: B, then while striking (state 0x22) a follow-up strike from the list (or B) pending and held; standing again it may switch to mode 8 at a distant runner."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FEC98, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_7_strike_follow()"
 port = "src/wm2000/wm_ai.cpp"
@@ -81,6 +86,7 @@ addr = 0x8010C4CC
 name = "ai_mode_8_evade"
 desc = "AI mode 8, a run with a planned attack: C-down with a follow-up pending and its reach in the global f32 0x80158960; while running, a counter R / L (or d-pad when armed) against an incoming attacker, or the follow-up released within reach + 25. Has a new step 2 that keeps running."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FEE64, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_8_evade()"
 port = "src/wm2000/wm_ai.cpp"
@@ -91,6 +97,7 @@ addr = 0x8010C9D0
 name = "ai_mode_9_partner_decide"
 desc = "AI mode 9, the decision after the CPU whips the opponent: waits through its own whip and the opponent's run, then against the runner picks mode 109 (room behind, 45%), mode 82 (a side target with move 278, 20/40/100%), or the reply ai_partner_mode gives for a running opponent. Lacks No Mercy's catch-runner branch."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FF5CC, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_9_partner_decide()"
 port = "src/wm2000/wm_ai.cpp"
@@ -102,6 +109,7 @@ addr = 0x8010D118
 name = "ai_mode_10_meet_runner"
 desc = "AI modes 10-12: a runner (situation 5) coming at the CPU face to face; within 200 (mode 11) or 150 (10 / 12) it presses A (mode 12 with up-stick in finisher mode) and holds it through its grapple attempt (state 0x53)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80100174, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_10_meet_runner()"
 port = "src/wm2000/wm_ai.cpp"
@@ -123,6 +131,7 @@ addr = 0x8010D5EC
 name = "ai_mode_14_counter_l"
 desc = "AI mode 14: presses L (the counter), waits through the grapple evade (state 0x76), then standing within 130 against a grappler a skill roll picks mode 14 again, 34 or 35; else mode 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010051C, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_14_counter_l()"
 port = "src/wm2000/wm_ai.cpp"
@@ -155,6 +164,7 @@ addr = 0x8010DC10
 name = "ai_mode_17_lockup_choose"
 desc = "AI mode 17: the CPU's choice of action in a lock-up after a random wait (special, A, B, side switch, push direction, or the modes 18 / 96 / 97 / 106 / 107). Same steps as No Mercy's mode 25, with this game's tables and keyed on its own state 0x54."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801009B0, method = "table line-up, the functions paired by call graph (score 1.04)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 src_match = ["ai_mode_25_lockup_choose", "likely", "call graph (score 1.04)"]
 proto = "void ai_mode_17_lockup_choose()"
@@ -166,6 +176,7 @@ addr = 0x8010EB94
 name = "ai_mode_18_lockup_press_move"
 desc = "AI mode 18, in a lock-up (own state 0x54 / 0x5A / 0x5E): picks the planned move's buttons or one from ai_lockup_move_list into pending, presses and holds them while the lock-up lasts, then mode 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80101590, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_18_lockup_press_move()"
 port = "src/wm2000/wm_ai.cpp"
@@ -198,6 +209,7 @@ addr = 0x801101D0
 name = "ai_mode_21_grappled_struggle"
 desc = "AI mode 21, held in a lock-up (own situation 3): mashes A+B+L+R on a skill x struggle-rate roll (trait rates, health factors 1.5 / 1.25, x1.2 below skill 700); mode 0 once released."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80102404, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_21_grappled_struggle()"
 port = "src/wm2000/wm_ai.cpp"
@@ -208,6 +220,7 @@ addr = 0x801102FC
 name = "ai_mode_22_whip_reverse"
 desc = "AI mode 22, being whipped (own situation 5): a skill x struggle-rate roll then 90% presses B or A to reverse; once the whip is over and it is running in the ring, mode 103 or 104, else mode 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010257C, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_22_whip_reverse()"
 port = "src/wm2000/wm_ai.cpp"
@@ -218,6 +231,7 @@ addr = 0x80110484
 name = "ai_mode_23_ground_hold"
 desc = "AI mode 23, held (a hold, a pin, the corner, ...): in the ground hold state 76 steers toward the ropes by ring zone, and mashes A+B+L+R on a skill x struggle-rate roll while its situation is a held one; else mode 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80102660, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_23_ground_hold()"
 port = "src/wm2000/wm_ai.cpp"
@@ -228,6 +242,7 @@ addr = 0x8011075C
 name = "ai_mode_24_wait"
 desc = "AI mode 24, waiting and watching: notes the opponent's state, waits 8-35 frames, then decides: a run with planned attack (mode 8) at a distant opponent, a reply to an ended taunt (39 / 34 / 35), or mode 0. Lacks No Mercy's tag and plain-wait branches."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801028F0, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_24_wait()"
 port = "src/wm2000/wm_ai.cpp"
@@ -238,6 +253,7 @@ addr = 0x80110ABC
 name = "ai_mode_25_apron"
 desc = "AI modes 25 and 26, back into the ring from outside: standing, drop a weapon with R, then every 32 frames steer toward the ring centre, pressing C-up (25, climb in) or holding C-down (26, run), until climbing onto the apron (0x7A / 0x9F). Much shorter than No Mercy's (no defence while climbing)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012A888, method = "table line-up, the functions paired by call graph (score 0.90)", status = "guess" }
 name_basis = ["code", "earlier_game"]
 src_match = ["state_AA_ladder_climb", "guess", "call graph (score 0.90)"]
 proto = "void ai_mode_25_apron()"
@@ -261,6 +277,7 @@ addr = 0x80110F6C
 name = "ai_mode_28_leave_ring"
 desc = "AI mode 28, leaving the ring toward an opponent outside: runs (C-up within 180) or walks (C-down) to the ropes on the opponent's side and drops out, unless over-the-top rules or a late count-out forbid it."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80103310, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_28_leave_ring()"
 port = "src/wm2000/wm_ai.cpp"
@@ -271,6 +288,7 @@ addr = 0x801112E8
 name = "ai_mode_29_walk"
 desc = "AI mode 29, in the ring with the opponent on the floor: walks to the ropes on the opponent's side, along them to it, then presses A at it."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80103690, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_29_walk()"
 port = "src/wm2000/wm_ai.cpp"
@@ -314,6 +332,7 @@ addr = 0x80111BB0
 name = "ai_mode_33_approach"
 desc = "AI mode 33, walking toward the opponent (turned aside near the edge) for 5-36 frames, then a run with planned attack (mode 8), another walk or mode 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80104024, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_33_approach()"
 port = "src/wm2000/wm_ai.cpp"
@@ -346,6 +365,7 @@ addr = 0x80112200
 name = "ai_mode_36_run_at"
 desc = "AI mode 36: runs (C-down) with the d-pad from the opponent toward itself, turned aside near the edge, and after 8-15 frames presses the d-pad 0xF00 while running; mode 0 once it stops running."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801044B8, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_36_run_at()"
 port = "src/wm2000/wm_ai.cpp"
@@ -356,6 +376,7 @@ addr = 0x80112458
 name = "ai_mode_37_back_off"
 desc = "AI mode 37: picks the d-pad leading away from the opponent (turned two directions aside when that would head out of the ring from more than 100 from the centre) and holds it 15-30 frames while standing, then thinks again. Same as No Mercy's mode 45, with its own state 1 tested instead of the situation."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80104648, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_37_back_off()"
 port = "src/wm2000/wm_ai.cpp"
@@ -388,6 +409,7 @@ addr = 0x801128C0
 name = "ai_mode_40_approach_downed"
 desc = "AI mode 40: walks toward a downed opponent, holding the d-pad toward it until within reach (its lying body's distance + 75, or 120), or until the opponent's state changes or the CPU stops standing. Same as No Mercy's mode 48; the downed situation is 8 here."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80104BB8, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_40_approach_downed()"
 port = "src/wm2000/wm_ai.cpp"
@@ -409,6 +431,7 @@ addr = 0x80112C4C
 name = "ai_mode_43_grapple_move"
 desc = "AI mode 43: walks to within 220 of the opponent, picks a running grapple move (or B with a weapon) and its reach, runs with C-down and holds the move's buttons on reaching the opponent, else may press the d-pad or R. As No Mercy's mode 51, but steps key on its own state and a rebound adds a d-pad step 3."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80104E18, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_43_grapple_move()"
 port = "src/wm2000/wm_ai.cpp"
@@ -430,6 +453,7 @@ addr = 0x80113030
 name = "ai_mode_45_react_dazed"
 desc = "AI mode 45: while dazed, off balance or knocked back (states 53 / 54 / 56), rolls on skill x the struggle rate and picks A / L, R or B by the opponent's situation to struggle out; leaves the mode in any other state. As No Mercy's mode 53 without the level bonus and with a 1.25 second roll."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80105134, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_45_react_dazed()"
 port = "src/wm2000/wm_ai.cpp"
@@ -440,6 +464,7 @@ addr = 0x80113258
 name = "ai_mode_46_get_up"
 desc = "AI mode 46: while getting up (state 82), near the opponent holds R and answers what the opponent does by a skill roll, or switches focus to a closer third wrestler; once up (51 / 1), a skill roll answers situation 6 with R and 10 with mode 35 / 34. As No Mercy's mode 54 with state checks and no favourite-move chance."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80105354, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_46_get_up()"
 port = "src/wm2000/wm_ai.cpp"
@@ -483,6 +508,7 @@ addr = 0x80113CEC
 name = "ai_mode_51_strike_facing"
 desc = "AI mode 51: standing with the opponent facing more than 1024 away and nearer than the CPU list's strike reach, holds B for a strike from behind or the side and waits out state 36; ends when the opponent's situation is not 2 / 5. As No Mercy's mode 59 with own-state checks."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80105AD0, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_51_strike_facing()"
 port = "src/wm2000/wm_ai.cpp"
@@ -493,6 +519,7 @@ addr = 0x80113E54
 name = "ai_mode_52_walk_zone"
 desc = "AI mode 52: walks 25-42 frames along a d-pad direction chosen by its ring zone and slot while standing, then back to mode 0 (think)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80105BDC, method = "table line-up, the functions paired by call graph (score 1.07)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 src_match = ["ai_mode_60_walk_zone", "likely", "call graph (score 1.07)"]
 proto = "void ai_mode_52_walk_zone()"
@@ -526,6 +553,7 @@ addr = 0x801146FC
 name = "ai_mode_55_walk_to_edge_and_dive"
 desc = "AI modes 55 / 56: lines up along the ring side with an opponent on the floor outside, runs at the ropes (C-down + d-pad) and dives with A (55) or the stick up (56), then waits out the dive (state 124). As No Mercy's modes 63 / 64, keyed on its own state."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80106438, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_55_walk_to_edge_and_dive()"
 port = "src/wm2000/wm_ai.cpp"
@@ -536,6 +564,7 @@ addr = 0x80114BA4
 name = "ai_mode_57_run_to_corner_and_climb"
 desc = "AI modes 57 / 58: runs (C-down + corner d-pad) to the opponent's corner from the ring or apron, climbs to the top (perch, state 10) and acts by the opponent's state from there. As No Mercy's modes 65 / 66, with state checks, a rebound step and an extra running step 5."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801068AC, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_57_run_to_corner_and_climb()"
 port = "src/wm2000/wm_ai.cpp"
@@ -546,6 +575,7 @@ addr = 0x801151B8
 name = "ai_mode_59_vs_carried"
 desc = "AI mode 59: goes at an opponent in the ring from outside: up onto the apron (C-down + C-up), walks the apron until straight across from it, then A with the d-pad toward the ring and waits out the springboard (state 130); not in 0x10400 matches. Same as No Mercy's mode 67, whose current name is kept."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80106D44, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_59_vs_carried()"
 port = "src/wm2000/wm_ai.cpp"
@@ -556,6 +586,7 @@ addr = 0x801155CC
 name = "ai_mode_60_run"
 desc = "AI mode 60: runs (C-down), striking with B within 150 or turning the run (0xF00), and on stopping walks 20 frames a quarter round the opponent; then thinks. As No Mercy's mode 68 with state checks and an added run-turn step."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010711C, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_60_run()"
 port = "src/wm2000/wm_ai.cpp"
@@ -566,6 +597,7 @@ addr = 0x801158C0
 name = "ai_mode_61_kick_catch"
 desc = "AI mode 61: holding a caught kick (state 116), waits a time from the style tables (15 +- 7 against a finisher-mode opponent) then presses A or B at even odds; thinks once out of state 116. As No Mercy's mode 69."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010735C, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_61_kick_catch()"
 port = "src/wm2000/wm_ai.cpp"
@@ -576,6 +608,7 @@ addr = 0x80115ABC
 name = "ai_mode_62_leg_caught"
 desc = "AI mode 62: its own kick caught (state 117), holds A or B (picked at even odds) to break out, then thinks. As No Mercy's mode 70."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801074E4, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_62_leg_caught()"
 port = "src/wm2000/wm_ai.cpp"
@@ -597,6 +630,7 @@ addr = 0x80115C94
 name = "ai_mode_64_walk_to_centre"
 desc = "AI mode 64: walks along its ring side toward its team's corner quarter (slot 2 the other way), switching d-pad past 330, and thinks on reaching it. Same mapping as No Mercy's mode 72, whose name is kept although it walks to the team's quarter rather than the centre."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80107668, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_64_walk_to_centre()"
 port = "src/wm2000/wm_ai.cpp"
@@ -618,6 +652,7 @@ addr = 0x80116138
 name = "ai_mode_69_c_left_or_strike_at_downed_opponent"
 desc = "AI modes 69-73: at a downed opponent, optionally turns it over with C-left (by mode and face up/down) or sits it up via mode 86, then runs away and back to strike it with B on the run. As No Mercy's modes 77-81, with state checks and the C-left steps inline."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80107A64, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_69_c_left_or_strike_at_downed_opponent()"
 port = "src/wm2000/wm_ai.cpp"
@@ -628,6 +663,7 @@ addr = 0x80116688
 name = "ai_mode_74_approach_downed_opponent_and_act"
 desc = "AI modes 74-77: approaches a downed opponent (situation 8), turning it with C-left or sitting it up via mode 15 first, then by the angle to its facing presses A, runs (C-down) or walks round to its feet / head. As No Mercy's modes 82-85."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80107E4C, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_74_approach_downed_opponent_and_act()"
 port = "src/wm2000/wm_ai.cpp"
@@ -638,6 +674,7 @@ addr = 0x80116B28
 name = "ai_mode_78_circle_then_block"
 desc = "AI mode 78: walks a quarter turn round the opponent's facing while standing; near and off the apron, a skill roll switches to mode 39; thinks when the opponent's state changes. Same as No Mercy's mode 86."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80108238, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_78_circle_then_block()"
 port = "src/wm2000/wm_ai.cpp"
@@ -648,6 +685,7 @@ addr = 0x80116D04
 name = "ai_mode_79_walk_to_opponent_zone_axis"
 desc = "AI mode 79: in the opponent's ring zone, walks along the zone's axis to within 30 of it, then presses A with the side's d-pad and waits out the leap (state 128). As No Mercy's mode 87 without its empty first step."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010838C, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_79_walk_to_opponent_zone_axis()"
 port = "src/wm2000/wm_ai.cpp"
@@ -669,6 +707,7 @@ addr = 0x801170AC
 name = "ai_mode_81_vs_lying"
 desc = "AI mode 81: at a lying (13) or dazed (9) opponent, lines up on a side (ai_line_up into the global 0x8015896C), waits for the right frame, then runs at it (C-down + side d-pad), presses A on the run and turns the run after. As No Mercy's mode 89 with a global line-up record and an added run-turn step."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801086AC, method = "table line-up, the functions paired by call graph (score 0.90)", status = "guess" }
 name_basis = ["code", "earlier_game"]
 src_match = ["ai_mode_89_vs_lying", "guess", "call graph (score 0.90)"]
 proto = "void ai_mode_81_vs_lying()"
@@ -691,6 +730,7 @@ addr = 0x801177A0
 name = "ai_mode_83_walk_to"
 desc = "AI mode 83: walks to a downed opponent across the ropes (situation 8), pushes into the ropes and presses A with its side's d-pad to go out after it, waiting out state 126. As No Mercy's mode 91, testing its own state."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80108B38, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_83_walk_to()"
 port = "src/wm2000/wm_ai.cpp"
@@ -756,6 +796,7 @@ addr = 0x8011811C
 name = "ai_mode_89_vs_runner_reply"
 desc = "AI mode 89: the reply to a running opponent within 250: strike (mode 3) at 30 %, a trait / spirit chance to wait, else run at it (mode 36); against a running weapon strike (state 8) holds R as its hit frame comes. Same as No Mercy's mode 95."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801090D4, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_89_vs_runner_reply()"
 port = "src/wm2000/wm_ai.cpp"
@@ -766,6 +807,7 @@ addr = 0x80118338
 name = "ai_mode_90_approach_downed_opponent_by_angle"
 desc = "AI modes 90-93: goes for a downed opponent by the angle it lies at: turns it with C-left, sits it up or picks it up (mode 86), then A or a run by the angle to its facing. As No Mercy's modes 96-99 with the helper steps inline."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80109244, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_90_approach_downed_opponent_by_angle()"
 port = "src/wm2000/wm_ai.cpp"
@@ -787,6 +829,7 @@ addr = 0x801189FC
 name = "ai_mode_95_go_to_area"
 desc = "AI mode 95: walks toward its own side pressing C-up to grab a weapon from the crowd (state 149), turning along the barrier past z 528; gives up near the opponent; may go again by an attribute chance. As No Mercy's mode 101 (C-left there, with a rules check)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801097A8, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_95_go_to_area()"
 port = "src/wm2000/wm_ai.cpp"
@@ -797,6 +840,7 @@ addr = 0x80118CB4
 name = "ai_mode_96_lockup_direction"
 desc = "AI mode 96: as the lock-up attacker (state 84), pushes toward its own side, sidestepping while the opponent pushes back, then C-down with its side's d-pad until the lock-up ends. As No Mercy's mode 102 (C-up there)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80109980, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_96_lockup_direction()"
 port = "src/wm2000/wm_ai.cpp"
@@ -807,6 +851,7 @@ addr = 0x80118F4C
 name = "ai_mode_97_walk_around"
 desc = "AI mode 97: as the lock-up attacker (state 84), walks the opponent toward the middle of the ring, sidestepping while it pushes, then along its side to within 230 of the middle and C-down with the inward d-pad. As No Mercy's mode 103, without the arena check."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80109BCC, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_97_walk_around()"
 port = "src/wm2000/wm_ai.cpp"
@@ -817,6 +862,7 @@ addr = 0x80119330
 name = "ai_mode_98_circle"
 desc = "AI mode 98: a short random walk (0-12 frames) along or across its ring zone while standing, then back to mode 0 (think)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80109F50, method = "table line-up, the functions paired by call graph (score 1.22)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 src_match = ["ai_mode_104_circle", "likely", "call graph (score 1.22)"]
 proto = "void ai_mode_98_circle()"
@@ -828,6 +874,7 @@ addr = 0x8011949C
 name = "ai_mode_99_ground_strikes"
 desc = "AI mode 99: the attacker's side of the mount (strikes on a downed opponent, state 0x62): after a 3-6 frame delay, at state_step 2 presses A by one chance, else the stick taunt by another, else B with a d-pad side from the table 0x8014DB54. VPW2's mode 116; nothing like No Mercy's lock-up reaction."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010B1C4, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void ai_mode_99_ground_strikes()"
 port = "src/wm2000/wm_ai.cpp"
@@ -839,6 +886,7 @@ addr = 0x801198EC
 name = "ai_mode_100_ground_strikes_defend"
 desc = "AI mode 100: the defender's side of the mount (state 0x63): guards each blow with a d-pad from the table 0x8014DB54, and against the attacker's taunt (state_flags 0x200 at state_step 4) pushes the stick up after a 2-frame delay by a skill chance. VPW2's mode 117; nothing like No Mercy's wall walk."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010BFC8, method = "table line-up, the functions paired by call graph (score 0.99)", status = "guess" }
 name_basis = ["code"]
 src_match = ["ai_mode_124_walk_dir", "guess", "call graph (score 0.99)"]
 proto = "void ai_mode_100_ground_strikes_defend()"
@@ -939,6 +987,7 @@ addr = 0x8011B0E8
 name = "ai_mode_113_walk_dir"
 desc = "AI modes 113-115: a short walk left or right along the ropes (by its ring zone and the angle to the opponent) for up to 12 frames while standing; 113 / 114 stop at the zone's end bits, 115 (this game's own) walks until pushing a table direction then C-right, or goes to mode 121 within 140. As No Mercy's modes 124-126."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010BFC8, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_113_walk_dir()"
 port = "src/wm2000/wm_ai.cpp"
@@ -949,6 +998,7 @@ addr = 0x8011B414
 name = "ai_mode_116_walk_to_edge_and_climb_out"
 desc = "AI modes 116-118: standing, walks along its own (116) or the opponent's (117) ring side to within 180 of its middle, then C-up with the d-pad out of the ring to climb out (118 straight to it); special goes to mode 42. As No Mercy's modes 127-129."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010C188, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_116_walk_to_edge_and_climb_out()"
 port = "src/wm2000/wm_ai.cpp"

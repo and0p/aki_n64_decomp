@@ -55,11 +55,11 @@ void state_1D_l_vs_runner(WrestlerCtx *ctx) {
 // No Mercy: state_2F_bleeding (0x800E7AD4) (the group file lists no counterpart; this is it).
 // - The cut flags are +0x66 (No Mercy tko_flags +0x92) and step 2 tests their 0x100 (No Mercy 0x80).
 // - flags5c 0x01 is set where No Mercy sets flags80 0x01.
-// - The stamp is func_80014594((s16)ctx->slot) (No Mercy blood_stamp_apply(ctx->slot)).
+// - The stamp is blood_stamp_apply((s16)ctx->slot) (No Mercy blood_stamp_apply(ctx->slot)).
 // - Animations 7917 / 7916 / 7919 / 7918 (No Mercy 12622 / 12621 / 12624 / 12623) and the pose table
 //   0x801542D8 (No Mercy 0x8014DA98).
 // - No guest-referee flag (flags8c 0x800) after the events.
-// - Step 0: flags5c 0x01 and bonus_flags 0x02 (one cut a match), the blood stamp (func_80014594). The
+// - Step 0: flags5c 0x01 and bonus_flags 0x02 (one cut a match), the blood stamp (blood_stamp_apply). The
 //   reaction by the cut flags (+0x66): 0x04, or flags8a 0x02, 7917, else 7916, straight to step 2; with
 //   0x08 the end pose's animation (0x801542D8 by end_pose) and step 1.
 // - Step 1: the next animation, 7919 (flags8a 0x01) or 7918.
@@ -72,7 +72,7 @@ void state_32_bleeding(WrestlerCtx *ctx) {
     case 0:
         w->flags5c |= flags5c::Busy;
         w->bonus_flags |= bonus_flags::Bled;
-        func_80014594((s16)ctx->slot);  // No Mercy's blood_stamp_apply
+        blood_stamp_apply((s16)ctx->slot);  // No Mercy's blood_stamp_apply
         if (w->tko_flags & tko_flags::FromSlump) {
             wrestler_set_anim(w, 7917, 3);
         } else if (w->tko_flags & tko_flags::FromLyingPose) {
@@ -400,7 +400,7 @@ void state_5B_grapple_strikes_defender(WrestlerCtx *ctx) {
                         break;
                     }
                     if (chain) {
-                        func_8001606C(w->slot, 300);
+                        sfx_play_slot(w->slot, 300);
                         move_chain_check(ctx);
                         return;
                     }
@@ -1020,7 +1020,7 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
     case 8: {
         // The attacker's animation's 8 (frame, kind) event pairs; a kind-2 event at this frame marks
         // end_flags 0x20. Frame 0 entries are skipped.
-        u32 event = func_800118C0(attacker->anim_id);
+        u32 event = anim_events_ptr(attacker->anim_id);
         for (s32 k = 0; k < 8; k++, event += 2) {
             u8 frame = mem_u8(event);
             if (frame != 0 && frame == w->anim_frame && mem_u8(event + 1) == 2)
@@ -1615,8 +1615,8 @@ void ai_mode_56_hold_block() {
     ai_set_mode(ai_mode::Think);  // think (inlined in the original)
 }
 
-// N64 0x80117D84: mode 62: C-left (pin) for one frame, then waits while the CPU is in the cover
-// approach (situation 58, state 0x39); anything else ends the mode (Think).
+// N64 0x80117D84: mode 62: C-left (flip the downed opponent over) for one frame, then waits while the CPU
+// is turning it over (situation 58, state 0x39 FlipDownedOpponentAttacker); anything else ends the mode (Think).
 // No Mercy: ai_mode_52_c_left (0x801050D0). The wait is on situation 58 (No Mercy 53); otherwise no
 // difference found. (Not paired by the group file; lined up by the code.)
 void ai_mode_62_c_left() {
@@ -1626,7 +1626,7 @@ void ai_mode_62_c_left() {
         mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
         return;
     case 1:
-        if (mem_s32(blk(0x24)) != 58)  // its own situation: no longer the cover approach
+        if (mem_s32(blk(0x24)) != 58)  // its own situation: no longer turning the downed opponent over
             ai_set_mode(ai_mode::Think);  // think (inlined in the original)
         return;
     default:

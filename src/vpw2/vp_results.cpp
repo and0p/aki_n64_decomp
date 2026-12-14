@@ -14,7 +14,7 @@ namespace vpw2 {
 // No Mercy: text_layer_build (0x800DBB88). No Mercy calls banner_text_init and text_layer_b_init; here the
 // same stores are inlined (in a different order, the banner's name -1 among them); the values are the same.
 void text_layer_build() {
-    tex_pal_load(1);
+    texts_init(1);
     node_init(0x801588F0, 5, 0.0f, 0.0f, 0.0f);
     node_attach_display(0x801588F0, 0);
     draw_list_add_unique(0x801588F0);

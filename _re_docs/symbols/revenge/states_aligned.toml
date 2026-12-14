@@ -17,6 +17,7 @@ addr = 0x800C4A2C
 name = "state_16_corner_rebound_strike_body"
 desc = "Body of state 0x16, a strike off the corner: placed at the corner (table 0x800E3C70 by dir), move 173 and its animation, turned in, then the hit test (kind 1) and strike_land on a hit, and wrestler_to_recover each frame after. Same as No Mercy's corner rebound strike, with move 173 (not 207) and the turn table picked by the animation."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80122B6C, method = "ported against it (src/revenge/rv_strike.cpp)", status = "likely" }
 proto = "void state_16_corner_rebound_strike_body()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_strike.cpp"

@@ -44,7 +44,7 @@ void gfx_sync_reset() {
 // No Mercy: sfx_start_ex (0x8000367C). No audio-off check here (No Mercy returns 0 while A_AUDIO_OFF is set), and
 // the library call takes the effect bank first.
 u32 sfx_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
-    u32 bank = mem_u32(0x800482D4u);   // u32: the effect bank (also passed by sub_8000327C to func_80014064)
+    u32 bank = mem_u32(0x800482D4u);   // u32: the effect bank (also passed by sfx_start to func_80014064)
     return func_80014140(bank, (s16)n, (s16)vol, (s16)pan, (s16)restart, (s16)prio);
 }
 
@@ -151,7 +151,7 @@ u32 *file_read(u32 *info, u16 id, u32 dest) {
 
 // N64 0x8000327C: starts sound effect n from the effect bank at 0x800482D4 (music library func_80014064); returns
 // its handle.
-u32 func_8000327C(s16 n) {
+u32 sfx_start(s16 n) {
     return func_80014064(mem_u32(0x800482D4), n);  // 0x800482D4: the effect bank
 }
 

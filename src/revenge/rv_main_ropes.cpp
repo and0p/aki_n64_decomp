@@ -176,7 +176,7 @@ void ring_rope_push(s32 kind, s32 side, f32 along) {
 
 // N64 0x80010D2C: builds the ring's ropes. For each side 0-3: ring_rope_push(11, side, 0) resets its group's
 // records; node_init(node, 4, 0, 0, 230) on node 0x80059D90 + 220 x side; the node's local matrix (+28) = itself x
-// a turn of 90 x side degrees about y; rope_build_side(side); func_80001DC4(node) (No Mercy's node_tree_update);
+// a turn of 90 x side degrees about y; rope_build_side(side); node_tree_update(node) (No Mercy's node_tree_update);
 // and the side's three holders (0x8005A380, s16 slot / s16 limb per rope, 12 bytes a side) are cleared to -1, 0.
 // No Mercy: ropes_build (0x80022B98). No arena argument and no rope style: rope_build_side takes the side only.
 void ropes_build() {
@@ -197,7 +197,7 @@ void ropes_build() {
         for (u32 i = 0; i < 16; i++)
             mem_wf32(node + 28 + 4 * i, local[i]);
         rope_build_side((s32)side);
-        func_80001DC4(node);
+        node_tree_update(node);
         for (u32 r = 0; r < 3; r++) {
             u32 h = A_ROPE_HOLDERS + 12u * side + 4u * r;
             mem_w16(h, 0xFFFF);  // no holder slot
@@ -387,7 +387,7 @@ void rope_pull_to(s16 side, s16 rope, s32 kind, s32 frames, f32 along, f32 out, 
 // and clears both words.
 // No Mercy: rope_side_free (0x80022098). Takes no node: it loops over all four rope nodes itself (No Mercy frees
 // the one node it is given).
-void rope_side_free() {
+void ropes_free() {
     u32 node = 0x80059D90;  // the rope nodes, 220 bytes each
     for (u32 i = 0; i < 4; i++) {
         heap_free(mem_u32(node + 12));
@@ -399,13 +399,13 @@ void rope_side_free() {
 }
 
 // N64 0x80011334: for each of the four ring sides, compares two corner points (+-280, 0, +-280) with
-// func_80001CA0 and stores 5 in 0x8005A3B0[side] when it returns nonzero, else 0.
+// view_x_less and stores 5 in 0x8005A3B0[side] when it returns nonzero, else 0.
 // - side 0: a = (280, 0, 280),   b = (280, 0, -280)
 // - side 1: a = (-280, 0, 280),  b = (280, 0, 280)
 // - side 2: a = (280, 0, -280),  b = (-280, 0, -280)
 // - side 3: a = (-280, 0, -280), b = (-280, 0, 280)
-void func_80011334() {
-    // func_80001CA0 takes N64 addresses of two f32[3]; the original passes its stack frame (a = sp+16,
+void barrier_update() {
+    // view_x_less takes N64 addresses of two f32[3]; the original passes its stack frame (a = sp+16,
     // b = sp+32). The port uses host-only RDRAM scratch above the 4 MB the game uses (16 bytes apart, as on the
     // stack); the original never writes these bytes.
     const u32 a = 0x807FFE00;  // sp+16
@@ -423,7 +423,7 @@ void func_80011334() {
         } else {
             mem_wf32(b + 0, -280.0f); mem_wf32(b + 8, 280.0f); mem_wf32(a + 0, -280.0f); mem_wf32(a + 8, -280.0f);
         }
-        if ((s16)func_80001CA0(a, b) != 0)
+        if ((s16)view_x_less(a, b) != 0)
             mem_w32(out, 5);
         else
             mem_w32(out, 0);

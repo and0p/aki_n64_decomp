@@ -18,10 +18,10 @@ namespace revenge {
 //   node_setup_part), each node's matrix (+28) multiplied by the turn; a kind-0 node bound to the side object
 //   (+0 = 0, +4 = the next node, +8 = the one after, matrix = the turn); for sides 1-3 also a kind-5 node bound to
 //   the second object (+0 = the previous node, +4 = +8 = 0).
-// - the node count + 1 (21) -> 0x80059D80, func_80001DC4 over the tree from node 0, arena_crowd_build.
+// - the node count + 1 (21) -> 0x80059D80, node_tree_update over the tree from node 0, arena_crowd_build.
 // No Mercy: arena_build (0x8001B220) by name only; the code matches No Mercy's ring_build (0x8001B548) in shape
-// (scenery objects, node 0 kind 6, 4 sides x 3 kind-3 parts turned 90 degrees each), not arena_build.
-void arena_build(s16 count, u8 arena) {
+// (scenery objects, node 0 kind 6, 4 sides x 3 kind-3 parts turned 90 degrees each), not ring_build.
+void ring_build(s16 count, u8 arena) {
     (void)count;  // a0 is never read
     const u32 kArena = 0x80059D82;   // s16: the ring arena being built
     const u32 kNodes = 0x80057030;   // the arena's 220-byte render nodes
@@ -38,7 +38,7 @@ void arena_build(s16 count, u8 arena) {
     mem_w32(0x80058984, scenery_object(0x80058988, 0x80036CFC, 0x80036D04, 3));
 
     // Node 0: the ring.
-    hud_node_init(kNodes, kParts, 6, 0.0f, 0.0f, 0.0f);
+    node_sprite_init(kNodes, kParts, 6, 0.0f, 0.0f, 0.0f);
     if (mem_u32(ring_pals + ((u32)(s32)mem_s16(kArena) << 2)) != 0) {
         node_bind_model(kNodes, 0x800587F0, mem_u32(0x800587EC), 0);
         draw_list_add_unique(kNodes);
@@ -57,7 +57,7 @@ void arena_build(s16 count, u8 arena) {
         for (u32 k = 0; k < 3; k++) {
             const u32 node = kNodes + 220 * n;
             const u32 part = kParts + 44 * n;
-            hud_node_init(node, part, 3, 0.0f, 0.0f, 0.0f);
+            node_sprite_init(node, part, 3, 0.0f, 0.0f, 0.0f);
             node_setup_part(node, part, 0, mem_s16(files), 0, 0, kNodes + 220 * (n + 1));
             const u16 tex = mem_u16(0x80036C58 + 2 * k);  // u16[3]: the pieces' textures
             if (tex != 0)
@@ -75,7 +75,7 @@ void arena_build(s16 count, u8 arena) {
         // The side object's node.
         {
             const u32 node = kNodes + 220 * n;
-            hud_node_init(node, kParts + 44 * n, 0, 0.0f, 0.0f, 0.0f);
+            node_sprite_init(node, kParts + 44 * n, 0, 0.0f, 0.0f, 0.0f);
             node_bind_model(node, 0x80058900, mem_u32(0x800588F8), 0);
             draw_list_add_unique(node);
             mem_w32(node + 0, 0);
@@ -90,7 +90,7 @@ void arena_build(s16 count, u8 arena) {
         if (side != 0) {
             // Sides 1-3: the second object's node, pointing back at the node before it.
             const u32 node = kNodes + 220 * n;
-            hud_node_init(node, kParts + 44 * n, 5, 0.0f, 0.0f, 0.0f);
+            node_sprite_init(node, kParts + 44 * n, 5, 0.0f, 0.0f, 0.0f);
             node_bind_model(node, 0x80058988, mem_u32(0x80058984), 0);
             draw_list_add_unique(node);
             n++;
@@ -100,7 +100,7 @@ void arena_build(s16 count, u8 arena) {
         }
     }
     mem_w16(0x80059D80, (u16)(s16)((s32)(s8)n + 1));  // s16: the arena node count (sll 24 / sra 24, + 1)
-    func_80001DC4(kNodes);
+    node_tree_update(kNodes);
     arena_crowd_build();
 }
 

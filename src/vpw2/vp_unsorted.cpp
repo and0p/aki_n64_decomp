@@ -107,7 +107,7 @@ s32 pause_menu_sprites(u32 *dl, s16 draw) {
     return 1;
 }
 
-// N64 0x800E8948: the caption for wrestler slot `slot` (text from the slot's character, func_800140CC, and `id`).
+// N64 0x800E8948: the caption for wrestler slot `slot` (text from the slot's character, roster_name_id, and `id`).
 // Called from the camera code with the halfword 0x800A44D0 + 2 x slot as `id`.
 // - Asked again for the slot already shown (0x801599E0): marks it as wanted (0x801599E2 = 1) when that slot is
 //   valid.
@@ -127,19 +127,19 @@ void hud_slot_name_text(s16 slot, s16 id) {
     mem_w16(A_BANNER_AGE, 0);
     if (text != 0) {
         mem_w16(A_BANNER_NAME, banner_name::Released);
-        func_80009278(text);
+        text_release(text);
         mem_w32(A_BANNER_TEXT, 0);
     } else {
         mem_w16(A_BANNER_NAME, (u16)slot);
-        s16 character = func_800140CC(slot);
-        u32 name_text = func_80009A7C(character, id);
+        s16 character = roster_name_id(slot);
+        u32 name_text = string_get_a(character, id);
         mem_w32(A_BANNER_TEXT, text_create(name_text, 48));
     }
 }
 
 // N64 0x800E8A08: the music track for the match's winner: the highest slot whose bit is set in the cause word
-// 0x8009D5DC (bits 0-3), its character (func_800140CC; 0 with no bit set) and that character's track
-// (func_80009F44), kept when it is 22-31 and 18 otherwise (also 18 for a character id <= 0).
+// 0x8009D5DC (bits 0-3), its character (roster_name_id; 0 with no bit set) and that character's track
+// (string_get_b), kept when it is 22-31 and 18 otherwise (also 18 for a character id <= 0).
 s32 winner_theme_track() {
     s16 slot = -1;
     u32 cause = mem_u32(A_RESULT_CAUSE);
@@ -151,10 +151,10 @@ s32 winner_theme_track() {
     if (slot < 0)
         character = 0;
     else
-        character = func_800140CC(slot);
+        character = roster_name_id(slot);
     if (character <= 0)
         return 18;
-    s32 track = func_80009F44(character);
+    s32 track = string_get_b(character);
     if ((u16)(track - 22) >= 10)
         track = 18;
     return (s16)track;
@@ -293,7 +293,7 @@ s32 hud_clock_event_draw(const u32 *nodes, s32 step) {
 
 // Inlined in match_hud_init (no N64 address of its own): after texture_load, picks the colour channel (0 red,
 // 1 green, 2 blue: shifts from the s8 table 0x80152018) holding the highest 5-bit value in the sprite's 16-entry
-// palette (+36; 0xFFFF entries skipped, ties keep the first), tints the palette by it (hud_tint_text) and writes
+// palette (+36; 0xFFFF entries skipped, ties keep the first), tints the palette by it (tlut_channel_to_ia16) and writes
 // the header of the sprite's per-frame list (+24): render mode 0x00504240, combiner 0xFC121824 / 0xFF33FFFF,
 // G_CYC_1CYCLE. (The same pick as hud_msg_quad_set_texture at 0x800E9418, without its brightest-colour store.)
 static void hud_sprite_tint(u32 sprite) {
@@ -313,7 +313,7 @@ static void hud_sprite_tint(u32 sprite) {
             }
         }
     }
-    hud_tint_text(mem_u32(sprite + 36), (u8)channel);
+    tlut_channel_to_ia16(mem_u32(sprite + 36), (u8)channel);
     u32 dl = mem_u32(sprite + 24);
     mem_w32(dl, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x00504240
     mem_w32(dl + 4, 0x00504240);
@@ -406,14 +406,14 @@ void match_hud_init(s32 count) {
     for (u32 i = 0; i < 5; i++) {
         u32 node = A_HUD_CLOCK_NODES + 220 * i;
         node_init(node, 5, 0.0f, 0.0f, 0.0f);
-        hud_box_build(node, 0, 32.0f, 0.0f);  // x: the f64 32.0 at 0x80154838, rounded to f32
+        hud_image_build(node, 0, 32.0f, 0.0f);  // x: the f64 32.0 at 0x80154838, rounded to f32
         node_tree_update(node);
         u32 disp = mem_u32(node + 20);
         mem_w32(disp, mem_u32(disp) | 0x80);
         mem_wf32(mem_u32(node + 20) + 36, -3000.0f);  // 0xC53B8000
     }
     for (u32 i = 0; i < 11; i++)
-        file_read_cached(A_DIGIT_GLYPHS + 8 * i, (s16)(864 + i), 863);  // the clock glyph textures
+        tex_pair_load(A_DIGIT_GLYPHS + 8 * i, (s16)(864 + i), 863);  // the clock glyph textures
     if (mem_u16(A_HUD_PANEL_COUNT) < 3 && mem_u8(A_OPT_4053) != 0)
         mem_w16(A_HUD_CAPTIONS_ON, 1);
     else
@@ -426,7 +426,7 @@ void match_hud_init(s32 count) {
     mem_w8(A_HUD_CAPTION_KIND, hud_caption::None);
     mem_w8(A_HUD_CAPTION_GLYPH, 0);
     node_init(A_HUD_CAPTION_NODE, 5, 0.0f, 0.0f, 0.0f);
-    hud_box_build(A_HUD_CAPTION_NODE, 0, 192.0f, 0.0f);
+    hud_image_build(A_HUD_CAPTION_NODE, 0, 192.0f, 0.0f);
     node_tree_update(A_HUD_CAPTION_NODE);
     {
         u32 disp = mem_u32(A_HUD_CAPTION_NODE_DISP);  // node 0x80159B10 + 0x14
@@ -443,7 +443,7 @@ void match_hud_init(s32 count) {
     // 18 textures; the file and palette move with the byte table 0x8015202C at 0x800A4053 (re-read each time).
     for (u32 i = 0; i < 18; i++) {
         u8 file_offset = mem_u8(0x8015202C + mem_u8(A_OPT_4053));
-        file_read_cached(A_HUD_CAPTION_GLYPHS + 8 * i, (s16)(file_offset + 2 * i + 1193),
+        tex_pair_load(A_HUD_CAPTION_GLYPHS + 8 * i, (s16)(file_offset + 2 * i + 1193),
                          (s16)(file_offset + 1192 + 2 * i));
         if (mem_u16(A_TLUT_GREYSCALE) == 1)  // ? zeroed above; only true if a callee sets it
             tlut_greyscale(mem_u32(0x80159BFC + 8 * i), 16);
@@ -506,7 +506,7 @@ void match_hud_init(s32 count) {
     mem_w16(A_MSG_REFRESH_SHOWN, 0xFFFF);
 
     for (u32 i = 0; i < 20; i++)
-        file_read_cached(A_BLOWS_PAIRS + 8 * i, (s16)(923 + i), 943);
+        tex_pair_load(A_BLOWS_PAIRS + 8 * i, (s16)(923 + i), 943);
     for (u32 i = 0; i < 4; i++) {
         hud_sprite_alloc(A_BLOWS_SPRITES + 52 * i, 1);
         hud_screen_node(A_BLOWS_NODES + 220 * i);
@@ -517,25 +517,25 @@ void match_hud_init(s32 count) {
         mem_w32(A_PANEL_PAIRS + k, 0);
         mem_w32(0x8015BB7C + k, 0);
     }
-    file_read_cached(A_PANEL_TEMPLATES, 970, 960);
-    file_read_cached(0x8015BBA0, 971, 960);
+    tex_pair_load(A_PANEL_TEMPLATES, 970, 960);
+    tex_pair_load(0x8015BBA0, 971, 960);
     for (u32 k = 0; k < 20; k++) {
         mem_w32(A_PALETTES + 8 * k, 0);
-        file_read_cached(A_PALETTES + 8 * k, 0, mem_s16(0x80151E78 + 2 * k));
+        tex_pair_load(A_PALETTES + 8 * k, 0, mem_s16(0x80151E78 + 2 * k));
     }
-    file_read_cached(A_BADGE_SPECIAL_ALT_PAIR, 973, 972);
-    file_read_cached(A_BADGE_SPECIAL_PAIR, 975, 974);
-    file_read_cached(A_BADGE_EMPTY_PAIR, 977, 976);
+    tex_pair_load(A_BADGE_SPECIAL_ALT_PAIR, 973, 972);
+    tex_pair_load(A_BADGE_SPECIAL_PAIR, 975, 974);
+    tex_pair_load(A_BADGE_EMPTY_PAIR, 977, 976);
     const u32 icon_table = (g_match_type & match_type::Demo) ? 0x80151E60 : 0x80151E5C;
     for (u32 k = 0; k < 2; k++) {
         u16 icon_palette = mem_u16(icon_table + 2 * k);
-        file_read_cached(A_HUD_ICON_PAIRS + 8 * k, (s16)(icon_palette + 1), (s16)icon_palette);
+        tex_pair_load(A_HUD_ICON_PAIRS + 8 * k, (s16)(icon_palette + 1), (s16)icon_palette);
     }
     if (g_match_rules & match_rules::PointRule) {
         for (u32 k = 0; k < 16; k++) {
             s16 mark_file = (s16)(1048 + k);
-            file_read_cached(A_MARK_PAIRS_SLOT0 + 8 * k, mark_file, 1047);
-            file_read_cached(A_MARK_PAIRS_OTHERS + 8 * k, mark_file, 1046);
+            tex_pair_load(A_MARK_PAIRS_SLOT0 + 8 * k, mark_file, 1047);
+            tex_pair_load(A_MARK_PAIRS_OTHERS + 8 * k, mark_file, 1046);
         }
     }
 
@@ -579,7 +579,7 @@ void match_hud_init(s32 count) {
             pal = 961;
         }
         u32 texture = A_PANEL_PAIRS + 8 * i;
-        file_read_cached(texture, (s16)file, (s16)pal);
+        tex_pair_load(texture, (s16)file, (s16)pal);
         hud_sprite_bind(A_FRAME_SPRITES + 52 * i, texture);
         hud_screen_node(A_FRAME_NODES + 220 * i);
         hud_sprite_alloc(A_BAR_SPRITES + 52 * i, 1);
@@ -696,7 +696,7 @@ void hud_caption_tick() {
     mem_w32(A_HUD_CAPTION_NODE_DL, mem_u32(A_HUD_CAPTION_BUFS + 4 * (s32)(s16)buffer_index));
     mem_w16(A_HUD_CAPTION_BUF_INDEX, (u16)(next_index - next_index / 3 * 3));
     s32 glyph = mem_s8(A_HUD_CAPTION_GLYPH);
-    hud_box_build(A_HUD_CAPTION_NODE, A_HUD_CAPTION_GLYPHS + 8 * glyph, (f32)(480 - mem_s16(A_HUD_CAPTION_SLIDE)), (f32)mem_s16(A_HUD_CAPTION_Y));
+    hud_image_build(A_HUD_CAPTION_NODE, A_HUD_CAPTION_GLYPHS + 8 * glyph, (f32)(480 - mem_s16(A_HUD_CAPTION_SLIDE)), (f32)mem_s16(A_HUD_CAPTION_Y));
 }
 
 // N64 0x800EF698: shows caption `kind`.
@@ -891,19 +891,19 @@ void point_rule_caption(s16 kind) {
 
 // N64 0x800F0054: draws a frame. `paused` is the pause state.
 // - The HUD-hidden byte (0x800A44A0), the camera, the draw call for this frame's camera record (0x8015D7A0 + 8 x
-//   index; the view angle in radians, eye and target from 0x8015D8E4), the barrier; func_8001D2F0(-1.0) unless
+//   index; the view angle in radians, eye and target from 0x8015D8E4), the barrier; ring_tick(-1.0) unless
 //   paused.
 // - Per slot with a model: its shadow, its model (lifted by the float at 0x8009D630 + 2480 x slot when the next
 //   float's magnitude is over 400), and the light on one of them, rotating with the frame count (frame % slots ==
 //   the slot's place among the present ones).
 // - Unless paused, and with the HUD hidden only when replay_new_frame says so: the ropes, the objects and the
 //   glare.
-// - Then voices, shadows, scene nodes, the HUD, the results page, func_800182F0 and the wrestlers; gfx_sync, then
+// - Then voices, shadows, scene nodes, the HUD, the results page, scene_draw and the wrestlers; gfx_sync, then
 //   flips the camera record and counts the frame.
 // No Mercy: match_draw (0x800E1E60) (found by this port; the group gave no counterpart). Here:
 // - the model lift is the float at 0x8009D630 + 2480 x slot when |the float at +4| > 400 (No Mercy:
 //   arena_ramp_height when the model z is past 800);
-// - arena_tick is func_8001D2F0(-1.0);
+// - arena_tick is ring_tick(-1.0);
 // - the unpaused block calls ropes_tick and glare_update around objects_draw, with replay_new_frame in place of
 //   replay_new_frame;
 // - the light nodes are 5500 bytes a slot (No Mercy 6160).
@@ -913,22 +913,22 @@ void match_draw(s32 paused) {
     camera_update(pause_state);
     s32 cam_index = mem_s32(0x801520F4);  // the camera record index, 0 / 1 (No Mercy's A_CAM_INDEX)
     f32 angle = (f32)((f64)mem_f32(A_CAM_ROLL) * 0.017453292519943295);  // the view angle, degrees to radians
-    draw_call(A_CAMS + ((u32)cam_index << 3), angle,
+    camera_view_build_no_horizon(A_CAMS + ((u32)cam_index << 3), angle,
               mem_f32(A_CAM_VIEW_BLOCK), mem_f32(0x8015D8E8), mem_f32(0x8015D8EC),
               mem_f32(A_CAM_VIEW_TARGET), mem_f32(0x8015D8F4), mem_f32(0x8015D8F8));  // eye, then target (the camera block)
     barrier_update();
     if (pause_state == 0)
-        func_8001D2F0(-1.0f);  // No Mercy calls arena_tick() here
+        ring_tick(-1.0f);  // No Mercy calls arena_tick() here
     u32 present = 0;
     for (u32 i = 0; i < 4; i++) {
         if (mem_s16(A_SLOT_ROSTER + 2 * i) < 0)  // no model in the slot (No Mercy's A_SLOT_NAME)
             continue;
         s32 slot = (s16)i;
-        func_8001504C(slot);  // No Mercy's wrestler_node_modes_pick
+        wrestler_node_modes_pick(slot);  // No Mercy's wrestler_node_modes_pick
         f32 lift = 0.0f;
         if ((f64)absf_b(mem_f32(0x8009D634 + 2480 * i)) > 400.0)
             lift = mem_f32(A_MODEL_TRANS_Y + 2480 * i);
-        func_80014A40(slot, 90.0f, lift);  // No Mercy's wrestler_model_update
+        wrestler_model_update(slot, 90.0f, lift);  // No Mercy's wrestler_model_update
         // divu: the frame count (0x801520F8) and the slot count (s16 0x8015D800, sign-extended) divide unsigned.
         // The original traps (break) when the count is 0.
         u32 n = (u32)(s32)mem_s16(A_WRESTLER_COUNT);
@@ -943,26 +943,26 @@ void match_draw(s32 paused) {
             glare_update();
         }
     }
-    voices_update((s16)(paused | mem_u16(A_RESULT_SHOWN)));  // 0x8016C010: the HUD held (the result shown)
-    shadows_update();
-    scene_nodes_select(1);
+    rumble_patterns_update((s16)(paused | mem_u16(A_RESULT_SHOWN)));  // 0x8016C010: the HUD held (the result shown)
+    scene_depth_update();
+    scene_nodes_sort(1);
     hud_draw_all((s16)paused);
     results_page_draw();
-    func_800182F0();  // No Mercy's scene_draw
-    wrestler_models_draw();
+    scene_draw();  // No Mercy's scene_draw
+    wrestler_models_load_tick();
     gfx_sync(A_CAMS + ((u32)mem_s32(0x801520F4) << 3));
     mem_w32(0x801520F4, mem_u32(0x801520F4) ^ 1);
     mem_w32(0x801520F8, mem_u32(0x801520F8) + 1);
 }
 
-// N64 0x800F04B0: stores `id` at 0x8015D962 and, for id >= 0, looks it up with func_80009F44; the s16 at 0x8015D960
+// N64 0x800F04B0: stores `id` at 0x8015D962 and, for id >= 0, looks it up with string_get_b; the s16 at 0x8015D960
 // becomes the result + 19 when it is under 32 (unsigned 16-bit), -1 otherwise (and -1 for a negative id). Returns 1
 // when that value is above 0.
 s32 music_select(s16 id) {
     mem_w16(0x8015D962, (u16)id);
     s32 selected_track;
     if (id >= 0) {
-        s32 track = func_80009F44(id);
+        s32 track = string_get_b(id);
         mem_w16(A_MUSIC_SELECTED, (u16)track);  // overwritten below
         if ((u16)track < 32)
             selected_track = track + 19;
@@ -5648,12 +5648,12 @@ s32 angle_diff(s32 a, s32 b) {
 }
 
 // N64 0x8013F73C: length and angle of the ground-plane vector (x, z): *len = sqrt(x*x + z*z) in f32
-// (stored before the arctangent is taken), *angle = func_80004228(x, z) (No Mercy's atan2f_n64)
+// (stored before the arctangent is taken), *angle = atan2f_n64(x, z) (No Mercy's atan2f_n64)
 // converted to angle units in double and truncated toward zero (float_to_angle, inlined). Not
 // wrapped.
 void vec_xz_len_angle(f32 x, f32 z, f32 *len, s32 *angle) {
     *len = sqrtf_n64(x * x + z * z);
-    f32 radians = func_80004228(x, z);
+    f32 radians = atan2f_n64(x, z);
     *angle = (s32)((f64)radians * 651.8986469044033);
 }
 
@@ -5674,7 +5674,7 @@ void step_xz_over_frames(const Vec3 *from, const Vec3 *to, s32 frames, Vec3 *out
 
 // N64 0x8013F880: the ground-plane line from `from` to `to`. Builds the 16-byte record
 // {dx (f32), dist (f32), dz (f32), angle (s32)} with dx = to->x - from->x, dz = to->z - from->z,
-// dist = sqrt(dx*dx + dz*dz) and angle = func_80004228(dx, dz) in angle units (truncated, not
+// dist = sqrt(dx*dx + dz*dz) and angle = atan2f_n64(dx, dz) in angle units (truncated, not
 // wrapped); copies it to out when out is not null, and returns dist. Every input is read before
 // out is written.
 f32 line_xz(const Vec3 *from, const Vec3 *to, void *out) {
@@ -5684,7 +5684,7 @@ f32 line_xz(const Vec3 *from, const Vec3 *to, void *out) {
     f32 dz = to->z - from->z;
     rec.dz = dz;
     rec.dist = sqrtf_n64(dx * dx + dz * dz);
-    f32 radians = func_80004228(dx, dz);
+    f32 radians = atan2f_n64(dx, dz);
     rec.angle = (s32)((f64)radians * 651.8986469044033);
     if (out != nullptr)
         memcpy(out, &rec, 16);
@@ -5692,19 +5692,19 @@ f32 line_xz(const Vec3 *from, const Vec3 *to, void *out) {
 }
 
 // N64 0x8013F930: the angle (12-bit units, truncated, not wrapped) of the ground-plane line from
-// `from` to `to`: func_80004228(to->x - from->x, to->z - from->z). The original also takes the
+// `from` to `to`: atan2f_n64(to->x - from->x, to->z - from->z). The original also takes the
 // length (sqrtf) and throws it away; the call is kept.
 s32 angle_to(const Vec3 *from, const Vec3 *to) {
     f32 dx = to->x - from->x;
     f32 dz = to->z - from->z;
     (void)sqrtf_n64(dx * dx + dz * dz);  // stored to the stack only; unused
-    f32 radians = func_80004228(dx, dz);
+    f32 radians = atan2f_n64(dx, dz);
     return (s32)((f64)radians * 651.8986469044033);
 }
 
 // N64 0x8013F9B4: as line_xz but in the x-y (vertical) plane. Builds
 // {dx (f32), dy (f32), dist (f32), angle (s32)} with dx = to->x - from->x, dy = to->y - from->y,
-// dist = sqrt(dx*dx + dy*dy), angle = func_80004228(dx, dy) in angle units; copies it to out when
+// dist = sqrt(dx*dx + dy*dy), angle = atan2f_n64(dx, dy) in angle units; copies it to out when
 // out is not null, and returns dist. Note the record order differs from line_xz's (dist is
 // the third word here).
 f32 line_xy(const Vec3 *from, const Vec3 *to, void *out) {
@@ -5714,7 +5714,7 @@ f32 line_xy(const Vec3 *from, const Vec3 *to, void *out) {
     f32 dy = to->y - from->y;
     rec.dy = dy;
     rec.dist = sqrtf_n64(dx * dx + dy * dy);
-    f32 radians = func_80004228(dx, dy);
+    f32 radians = atan2f_n64(dx, dy);
     rec.angle = (s32)((f64)radians * 651.8986469044033);
     if (out != nullptr)
         memcpy(out, &rec, 16);
@@ -5723,7 +5723,7 @@ f32 line_xy(const Vec3 *from, const Vec3 *to, void *out) {
 
 // N64 0x8013FA64: as line_xz but in the y-z (vertical) plane. Builds
 // {dist (f32), dy (f32), dz (f32), angle (s32)} with dz = to->z - from->z, dy = to->y - from->y,
-// dist = sqrt(dy*dy + dz*dz), angle = func_80004228(dy, dz) in angle units; copies it to out when
+// dist = sqrt(dy*dy + dz*dz), angle = atan2f_n64(dy, dz) in angle units; copies it to out when
 // out is not null, and returns dist. Every input is read before out is written, so out may be
 // from or to.
 f32 line_yz(const Vec3 *from, const Vec3 *to, void *out) {
@@ -5733,7 +5733,7 @@ f32 line_yz(const Vec3 *from, const Vec3 *to, void *out) {
     f32 dy = to->y - from->y;
     rec.dy = dy;
     rec.dist = sqrtf_n64(dy * dy + dz * dz);  // the asm adds dy*dy + dz*dz in that order
-    f32 radians = func_80004228(dy, dz);
+    f32 radians = atan2f_n64(dy, dz);
     rec.angle = (s32)((f64)radians * 651.8986469044033);
     if (out != nullptr)
         memcpy(out, &rec, 16);
@@ -5751,7 +5751,7 @@ s32 vec_xz_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out) {
     f32 dz = b->z - a->z;
     rec.dz = dz;
     rec.dist = sqrtf_n64(dx * dx + dz * dz);
-    f32 radians = func_80004228(dx, dz);
+    f32 radians = atan2f_n64(dx, dz);
     rec.angle = (s32)((f64)radians * 651.8986469044033);
     if (out != nullptr)
         memcpy(out, &rec, 16);  // out->w receives the angle's integer bits
@@ -5768,7 +5768,7 @@ s32 vec_xy_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out) {
     f32 dy = b->y - a->y;
     rec.dy = dy;
     rec.dist = sqrtf_n64(dx * dx + dy * dy);
-    f32 radians = func_80004228(dx, dy);
+    f32 radians = atan2f_n64(dx, dy);
     rec.angle = (s32)((f64)radians * 651.8986469044033);
     if (out != nullptr)
         memcpy(out, &rec, 16);  // out->w receives the angle's integer bits
@@ -5786,14 +5786,14 @@ struct XzSeg {
 };
 
 // No address of its own (inlined): from (bx, bz) to (ax, az): dx = ax - bx, dz = az - bz, the length
-// by sqrtf, the angle by func_80004228 (atan2-like, radians) times 4096 / 2pi, truncated.
+// by sqrtf, the angle by atan2f_n64 (atan2-like, radians) times 4096 / 2pi, truncated.
 static void xz_seg(f32 ax, f32 az, f32 bx, f32 bz, XzSeg *out) {
     f32 dx = ax - bx;
     f32 dz = az - bz;
     out->dx = dx;
     out->dz = dz;
     out->dist = sqrtf_n64(dx * dx + dz * dz);
-    out->angle = (s32)((f64)func_80004228(dx, dz) * 651.8986469044033);
+    out->angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);
 }
 
 // No address of its own (inlined angle difference): a difference of two angles brought into

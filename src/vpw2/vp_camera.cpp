@@ -4,12 +4,12 @@
 
 namespace vpw2 {
 
-// N64 0x800F03E4: places a node on the floor: the height place[1] is 90 when camera_distance_lod(place x, place z) is
+// N64 0x800F03E4: places a node on the floor: the height place[1] is 90 when point_in_ring_area(place x, place z) is
 // nonzero, else 0; then the node's local matrix (node + 0x1C, in RDRAM) becomes a turn of place[3] degrees about y,
 // translated to place[0..2]. `place` is x, y, z, yaw (f32).
 // No Mercy: camera_floor_snap (0x800E21B8). No difference found (the matrix calls take the RDRAM address directly).
 void camera_floor_snap(u32 node, u32 place) {
-    if ((s16)camera_distance_lod(mem_f32(place), mem_f32(place + 8)) != 0)
+    if ((s16)point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
     else
         mem_w32(place + 4, 0);

@@ -199,7 +199,7 @@ void node_setup_part(u32 node, u32 part, u32 pool, s16 file, u32 w0, u32 w1, u32
 // No Mercy: texture_load (0x8000C8CC). Calls material_dl_build(node, 0) at the end (No Mercy's texture_load_bind,
 // 0x8000CA18, does that around its texture_load); the capacity test is unsigned (No Mercy signed); the freed
 // pointers are not zeroed before the new heap_alloc (No Mercy zeroes them).
-void texture_load(u32 node, s32 a1, s32 a2) {
+void texture_load_bind(u32 node, s32 a1, s32 a2) {
     u32 rd[4];  // sp+48: file_read's record (both reads)
     if ((u16)a1 != 0) {
         u32 info[4];  // sp+16: file_lookup's record, +8 the unpacked size
@@ -210,7 +210,7 @@ void texture_load(u32 node, s32 a1, s32 a2) {
             if (!(mem_u32(node + 12) < info[2]))  // sltu
                 reuse = true;
             else
-                func_800009A0(p);  // heap_free
+                heap_free(p);  // heap_free
         }
         if (!reuse) {
             if ((s32)info[2] < 2056)
@@ -229,7 +229,7 @@ void texture_load(u32 node, s32 a1, s32 a2) {
             if ((s32)info[2] < 33)
                 reuse = true;
             else
-                func_800009A0(p);  // heap_free
+                heap_free(p);  // heap_free
         }
         if (!reuse) {
             if ((s32)info[2] < 32)
@@ -238,7 +238,7 @@ void texture_load(u32 node, s32 a1, s32 a2) {
         }
         file_read(rd, (u16)a2, mem_u32(node + 36));
         if (mem_u16(A_TLUT_GREYSCALE) == 1)
-            func_8000BA34(mem_u32(node + 36), (u16)((s32)info[2] / 2));  // tlut_greyscale
+            tlut_greyscale(mem_u32(node + 36), (u16)((s32)info[2] / 2));  // tlut_greyscale
     }
     material_dl_build(node, 0);
 }
@@ -246,7 +246,7 @@ void texture_load(u32 node, s32 a1, s32 a2) {
 // Finds archive file `id` in the ref-counted file cache (list head 0x800413A4, No Mercy's 0x80047EB4; 12-byte
 // records: +0 next, +4 data, +8 id u16, +10 count u16), or appends a record and reads the file into a new heap
 // buffer (count 0; no greyscale pass). The count goes up by one; returns the data.
-// Static helper (no N64 address of its own): palette_load (0x8000BCFC) has this code inline twice, the same
+// Static helper (no N64 address of its own): texture_load_bind_shared (0x8000BCFC) has this code inline twice, the same
 // instructions both times; it is No Mercy's file_load (0x8000BD18).
 static u32 file_cache_ref(u16 id) {
     u32 rec = mem_u32(0x800413A4);  // file cache list head (No Mercy A_FILE_CACHE)
@@ -286,7 +286,7 @@ static u32 file_cache_ref(u16 id) {
 // No Mercy: palette_load (0x8000BC10). Mis-paired: the matching function is texture_load_bind_shared (0x8000CA58).
 // Against that one: the two cache lookups are inline, and the palette is not greyed when A_TLUT_GREYSCALE is 1
 // (No Mercy's palette_load greys a newly read palette).
-void palette_load(u32 part, s32 tex, s32 pal) {
+void texture_load_bind_shared(u32 part, s32 tex, s32 pal) {
     u32 t = file_cache_ref((u16)tex);
     mem_w32(part + 32, t);
     u32 p = file_cache_ref((u16)pal);
@@ -440,11 +440,11 @@ void texture_stamp_layer(u32 slot, u16 tex, u16 pal, u8 band, u8 count, s8 yoff,
             }
             d = mem_u32(slot + 36) + (u32)band * 2;
             if (mem_u16(A_TLUT_GREYSCALE) == 1)
-                func_8000BA34(d, (u16)((s32)(s16)cnt / 2));  // tlut_greyscale
+                tlut_greyscale(d, (u16)((s32)(s16)cnt / 2));  // tlut_greyscale
         }
     }
-    func_800009A0(lpal);   // heap_free
-    func_800009A0(layer);  // heap_free
+    heap_free(lpal);   // heap_free
+    heap_free(layer);  // heap_free
 }
 
 // N64 0x8000B6DC: reads mesh part file `file` into 0x8005AAE0 and sets the part record up from its header: +6 =
@@ -534,7 +534,7 @@ void node_sprite_init(u32 node, u32 sprite, s8 kind, f32 x, f32 y, f32 z) {
 // three channels, alpha bit kept. Each double -> unsigned conversion is the compiler's (trunc.w.d, or for values
 // at or above 2^31 trunc of value - 2^31 with bit 31 set).
 // No Mercy: tlut_greyscale (0x8000C674). No difference found (constants at 0x8004AC30 here).
-void func_8000BA34(u32 tlut, u16 count) {
+void tlut_greyscale(u32 tlut, u16 count) {
     u32 p = tlut;
     for (u32 i = 0; i < (u32)count; i++) {
         const u32 c = mem_u16(p);
@@ -563,7 +563,7 @@ void func_8000BA34(u32 tlut, u16 count) {
 // record itself are heap-freed. The pointer is zeroed whether or not the data was found.
 // No Mercy: texture_release_shared (0x8000CAA8). file_release (No Mercy 0x8000BDF0) is inline here, and the record's
 // data word (+4) is not zeroed between the two frees (No Mercy's file_release zeroes it).
-void func_8000BEA8(u32 part) {
+void texture_release_shared(u32 part) {
     for (u32 off = 32; off <= 36; off += 4) {  // +32 the texture, then +36 the palette
         const u32 data = mem_u32(part + off);
         if (data == 0)
@@ -584,8 +584,8 @@ void func_8000BEA8(u32 part) {
                     mem_w32(0x800413A4, mem_u32(rec + 0));
                 else
                     mem_w32(prev + 0, mem_u32(rec + 0));
-                func_800009A0(mem_u32(rec + 4));  // heap free: the cached data
-                func_800009A0(rec);               // heap free: the cache record
+                heap_free(mem_u32(rec + 4));  // heap free: the cached data
+                heap_free(rec);               // heap free: the cache record
             }
         }
         mem_w32(part + off, 0);

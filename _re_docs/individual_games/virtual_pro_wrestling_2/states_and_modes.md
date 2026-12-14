@@ -287,7 +287,7 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 43 | `ai_mode_43_leave_ring_through_ropes` | 36 LeaveRingThroughRopes | read from code (guess) |
 | 44 | `ai_mode_43_leave_ring_through_ropes` | 36 LeaveRingThroughRopes | read from code (guess) |
 | 45 | `ai_mode_43_leave_ring_through_ropes` | 36 LeaveRingThroughRopes | read from code (guess) |
-| 46 | `ai_mode_46_walk` | 37 WalkToOpponent | alignment, 0.99 |
+| 46 | `ai_mode_46_walk` | 37 DiveAtOpponentOnFloor | alignment, 0.99 |
 | 47 | `ai_mode_46_walk` |  |  |
 | 48 | `ai_mode_48` |  |  |
 | 49 | `ai_mode_49` |  |  |

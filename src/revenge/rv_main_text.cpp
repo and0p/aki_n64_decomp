@@ -7,7 +7,7 @@ namespace revenge {
 
 // N64 0x80028F3C: measures a text record's string (+0): line height 24 (flags 0x8000) or 14; walks the chars:
 // '\n' a new line, '#d' a gap of base-36 d pixels, '@X' a colour code (no width), others the glyph width
-// (func_80028E28). With flags 0x40, only text between '{' and '}' (or after '<') counts; '>' stops counting.
+// (glyph_width). With flags 0x40, only text between '{' and '}' (or after '<') counts; '>' stops counting.
 // Then height +14 = lines * line height + 1 and width +16 = widest line + 1 (+2 with flags 4), +1 with flags 8,
 // +16 / +8 (big / small) with flags 1, both +16 with flags 2; pitch +12 = (width + 17) & ~15 and the bitmap
 // bytes +8 = pitch * height / 2.
@@ -75,7 +75,7 @@ void text_measure(u32 rec, u32 flags) {
                 break;
             default:
                 if (counting)
-                    line_w += func_80028E28(s, flags);  // the glyph's width
+                    line_w += glyph_width(s, flags);  // the glyph's width
                 s++;
                 break;
             }
@@ -112,7 +112,7 @@ void text_measure(u32 rec, u32 flags) {
 // each from the pointer 0x80064AD4; small: 30 bytes each from 0x80064AD0). Large: last column - first column + 1
 // (bytes 1 and 0); small: byte 1 holds first (high nibble) and last (low nibble) column, 4 when last < first.
 // A null glyph pointer gives 4.
-s32 func_80028E28(u32 str, u32 flags) {
+s32 glyph_width(u32 str, u32 flags) {
     if ((flags & 0x80) != 0)
         return (flags & 0x8000) != 0 ? 24 : 14;
     u32 list = 0x80038AC0u;  // u8[]: the small font's characters, 0-terminated

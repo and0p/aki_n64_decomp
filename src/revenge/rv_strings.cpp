@@ -17,20 +17,20 @@ u32 str_copy(u32 to, u32 from) {
 }
 
 // N64 0x8002AD04: the 42-byte attire record (its name at +0) of a roster word:
-// roster_wrestler_index(attire_ptr(roster), attire).
+// attire_ptr(roster_wrestler_index(roster), attire).
 // No Mercy: attire_get (0x8000B530). The two callees swap roles: here 0x8002B5AC (named attire_ptr) maps the
-// roster word to a wrestler index and 0x8002B790 (named roster_wrestler_index) returns the attire record.
+// roster word to a wrestler index and 0x8002B790 (named attire_ptr) returns the attire record.
 u32 attire_get(s32 roster, s32 attire) {
-    return roster_wrestler_index((s32)attire_ptr(roster), attire);
+    return attire_ptr((s32)roster_wrestler_index(roster), attire);
 }
 
 // N64 0x8002AD34: the address of byte +25 of the attire record of a roster word (a second string: the callers
 // make a text of it).
 // No Mercy: attire_field74 (0x8000A958). Different: returns the record address + 25, not a byte read and clamped;
 // the callees swap roles as in attire_get.
-// The roster word is passed whole (a0 goes to attire_ptr untouched), so it is s32 here.
-u32 attire_field74(s32 roster, u32 attire) {
-    return roster_wrestler_index((s32)attire_ptr(roster), (s32)attire) + 25;
+// The roster word is passed whole (a0 goes to roster_wrestler_index untouched), so it is s32 here.
+u32 attire_short_name(s32 roster, u32 attire) {
+    return attire_ptr((s32)roster_wrestler_index(roster), (s32)attire) + 25;
 }
 
 // N64 0x8002B5AC: the wrestler index (byte +2) of a roster word, from the 11 roster groups at 0x8003A4F8 (8 bytes
@@ -38,7 +38,7 @@ u32 attire_field74(s32 roster, u32 attire) {
 // The default entry 0x8003A59C's byte when absent.
 // No Mercy: roster_wrestler_index (0x8000AE78), not attire_ptr: the group's pairing is by name; this is the roster
 // lookup. Different: grouped tables of entry pointers, the index is the entry's byte +2, no 0x0Bxx created range.
-u32 attire_ptr(s32 roster) {
+u32 roster_wrestler_index(s32 roster) {
     s32 found = -1;  // group << 8 | index
     for (s32 group = 0; group < 11; group++) {
         u32 grp = 0x8003A4F8 + 8u * (u32)group;  // the roster group records
@@ -68,7 +68,7 @@ u32 attire_ptr(s32 roster) {
 // No Mercy: attire_ptr (0x8000B4B8), not roster_wrestler_index: the group's pairing is by name; this is the
 // attire record lookup. Different: 42-byte records (No Mercy 78), wrestlers 1-79, attire 0-3 checked (not masked),
 // no created-wrestler table; out of range gives the table base, not a default record.
-u32 roster_wrestler_index(s32 wrestler, s32 attire) {
+u32 attire_ptr(s32 wrestler, s32 attire) {
     if ((u32)(wrestler - 1) < 79 && (u32)attire < 4)
         return mem_u32(0x8003A594) + 42u * (u32)(wrestler * 4 + attire);  // the attire records
     return mem_u32(0x8003A594);

@@ -7,6 +7,7 @@ addr = 0x800D4204
 name = "rng_match"
 desc = "The match LCG (s = s * 0x5D588B65 + inc), returning 0-999 by redrawing while the scaled value is 1000 or more."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012E07C, method = "ported against it (src/revenge/rv_rng.cpp)", status = "likely" }
 proto = "s32 rng_match()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_rng.cpp"
@@ -17,6 +18,7 @@ addr = 0x8009D8D0
 name = "wrestler_update"
 desc = "One wrestler's state frame: sets the g_cur_* handler globals, clears the per-frame flag bits, computes distance / angle to the opponent and the ring zone, runs the per-frame timers, then calls the state handler."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E5890, method = "ported against it (src/revenge/rv_wrestler.cpp)", status = "likely" }
 proto = "void wrestler_update()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_wrestler.cpp"
@@ -27,6 +29,7 @@ addr = 0x800A9924
 name = "ai_update"
 desc = "The CPU's per-frame update: sets the AI pointers, clears its pad, classifies and perceives both wrestlers, measures distance, angle and corners, applies the situation overrides, then runs the current AI mode. No taunt / TKO overrides, floor timer, watchdog or mode history as in No Mercy."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FC810, method = "ported against it (src/revenge/rv_ai.cpp)", status = "likely" }
 proto = "void ai_update()"
 name_basis = ["code", "earlier_game"]
 port = "src/revenge/rv_ai.cpp"

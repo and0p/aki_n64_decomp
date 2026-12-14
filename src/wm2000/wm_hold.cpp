@@ -205,7 +205,7 @@ void state_4C_ground_hold_defender() {
 //     the ring (or rule 0x100) sets +0x58 0x08; the holder's style + 7 (0x10), + 5 (0x208) or + 3 (mode 0).
 // - Step 2: the bounds as step 1 (or past the +0x439 frame); after a give-up (0x08) end_flags 0x20 at an
 //   event-2 frame of the holder's animation (or at the end unless end_flags 0x21); the holder's 0x200 at frame
-//   40: spirit 100, func_80013CBC, func_8001424C for +0x5B 0x02; at the end anim_end_apply, then down
+//   40: spirit 100, face_alt_apply, blood_stamp_apply for +0x5B 0x02; at the end anim_end_apply, then down
 //   (wrestler_settle_pose: flags40 0x20, move flag 0x04, state_flags 0x01 or end_flags 0x01) or settle (flags8a
 //   0x10, state 0x33), then move_aftermath_check unless end_flags & 3 == 1.
 void state_4C_ground_hold_defender_body(u32 ctx) {
@@ -333,7 +333,7 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
             state_bounds(w, a, nullptr, 0);
         if (w->state_flags & state_flags::Defeated) {
             // The holder animation's event list (8 two-byte entries: frame, kind): event 2 ends the hold.
-            u32 event = func_8001108C(a->anim_id);
+            u32 event = anim_record_events(a->anim_id);
             for (s16 k = 0; k < 8; k++, event += 2) {
                 u8 frame = mem_u8(event);
                 if (frame != 0 && frame == w->anim_frame && mem_u8(event + 1) == 2)
@@ -344,9 +344,9 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
         }
         if ((a->state_flags & state_flags::HeldPowersUp) && w->anim_frame == 40) {
             w->spirit = 100;
-            func_80013CBC(g_cur_slot);
+            face_alt_apply(g_cur_slot);
             if (w->bonus_flags & bonus_flags::Bled)
-                func_8001424C(g_cur_slot);
+                blood_stamp_apply(g_cur_slot);
         }
         if (w->anim_frames_left > 0)
             return;

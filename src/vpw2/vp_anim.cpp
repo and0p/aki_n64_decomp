@@ -8,12 +8,12 @@ namespace vpw2 {
 // No Mercy: wrestlers_animate (0x8012FA78).
 // - The restart is inlined as anim_id = -1 then wrestler_set_anim(old anim_id, 0) (No Mercy calls
 //   wrestler_restart_anim).
-// - The posing call is func_80011CFC with the wrestler's fields as arguments (No Mercy
+// - The posing call is model_animate with the wrestler's fields as arguments (No Mercy
 //   model_pose_in_place(w, lean, mode)).
 // Per wrestler, in order:
 // - The head look: head_look_update into 0x8015DD08 + 12 x slot, passed on only when it returns non-zero.
 // - The restart of a looping animation that ran out.
-// - The posing: func_80011CFC with the slot, animation, frame, position, the look and the animation
+// - The posing: model_animate with the slot, animation, frame, position, the look and the animation
 //   mode byte.
 // - The frame advance.
 void wrestlers_animate() {
@@ -26,14 +26,14 @@ void wrestlers_animate() {
         u32 mode_byte = A_ANIM_MODE + 4u * (u32)i + 3;  // the low byte of No Mercy's g_anim_mode[i], read at each call
         if (w->anim_frames_left <= 0) {
             if (w->anim_player[5] == 0) {  // not a looping animation
-                func_80011CFC(w->slot, w->anim_id, w->anim_frame, &w->pos, look, mem_s8(mode_byte));
+                model_animate(w->slot, w->anim_id, w->anim_frame, &w->pos, look, mem_s8(mode_byte));
                 continue;
             }
             s32 anim = w->anim_id;
             w->anim_id = -1;
             wrestler_set_anim(w, anim, 0);
         }
-        func_80011CFC(w->slot, w->anim_id, w->anim_frame, &w->pos, look, mem_s8(mode_byte));
+        model_animate(w->slot, w->anim_id, w->anim_frame, &w->pos, look, mem_s8(mode_byte));
         if (w->anim_frames_left > 0) {
             w->anim_frame = (s16)(w->anim_frame + 1);
             w->anim_frames_left = (s16)(w->anim_frames_left - 1);

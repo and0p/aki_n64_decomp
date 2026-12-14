@@ -45,7 +45,7 @@ u32 str_copy(u32 to, u32 from) {
 
 // N64 0x80009B7C: a byte for name id `id`. With the word 0x8004138C clear: the position of id among the 40 u16 ids
 // at 0x800B0FC0 (A_ENTRANT_ALLY_IDS) picks byte +0 of a 244-byte record at 0x8008DC30, -1 when absent. Otherwise
-// the record func_8000A784 gives for id, and the code at 0x8003B4D0 (a jump out of the function and back to its
+// the record roster_blocks_ptr gives for id, and the code at 0x8003B4D0 (a jump out of the function and back to its
 // epilogue, not a call): with the s32 0x8011B77C above 0, byte 0x80102436 + 12 x (that - 1); else the record's +6.
 // No Mercy: string_get_b (0x8000AAF4). What differs: nearly everything. No Mercy takes (name, bank) and returns the
 // theme track through the attire (0x800F50D0) or the roster (0x80097FE0); this one takes one id and reads other
@@ -59,7 +59,7 @@ s32 string_get_b(s32 id) {
         }
         return -1;
     }
-    u32 rec = func_8000A784(id);
+    u32 rec = roster_blocks_ptr(id);
     // ? 0x8003B4D0 (named roster_entry_index from No Mercy's symbols) lies past the library start and is reached by a
     // plain j with ra still saved; it ends with j 0x80009BEC (this function's epilogue). It reads overlay addresses
     // (0x8011B77C, 0x80102436), so it is translated here in place.

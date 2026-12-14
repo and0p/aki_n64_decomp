@@ -177,7 +177,7 @@ void state_A9_run_in_body(u32 ctx) {
             w->state_step = (s16)(w->state_step + 1);
         return;
     case 9:
-        if ((s16)func_80015904(g_cur_slot, w->ally_id, mem_u8(0x8009E8F0 + (u32)w->team_member)) != 0)  // No Mercy wrestler_model_set_costume
+        if ((s16)wrestler_model_set_costume(g_cur_slot, w->ally_id, mem_u8(0x8009E8F0 + (u32)w->team_member)) != 0)  // No Mercy wrestler_model_set_costume
             return;
         w->state_step = (s16)(w->state_step + 1);
         return;

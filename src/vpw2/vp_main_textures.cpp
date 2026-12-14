@@ -120,7 +120,7 @@ void mesh_verts_build(u32 vtx, u32 mesh) {
 // bytes of commands. +16 / +20 the block (the vertices), +24 = +20 + verts * 16 (the `cmds`-command vertex-load
 // list), +28 = +24 + cmds * 8 (the triangle list).
 // No Mercy: mesh_part_alloc (0x8000C314). No difference found.
-void dl_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
+void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
     s32 vbytes = (s32)verts * 16;  // s1 (sll 16, sra 12)
     s32 n = (s32)cmds;             // s0
     u32 p = heap_alloc((u32)(vbytes + ((s32)tris / 2 + (n + 5)) * 8));
@@ -501,7 +501,7 @@ void node_sprite_init(u32 node, u32 sprite, s8 kind, f32 x, f32 y, f32 z) {
 // trunc(b x 0.4)) / 3, truncated, in all three.
 // - Each step is stored as the asm does: g x 0.7 into +13 and read back as an s8, the sum x 1/3 into +12, then
 //   +14 = b x 0.4, +13 = grey, +14 = grey (read back from +12 as a u8).
-void func_8000C40C(u32 p, s16 n) {
+void vtx_greyscale(u32 p, s16 n) {
     if (mem_u16(A_TLUT_GREYSCALE) != 1)
         return;
     if (n == 0)

@@ -12,8 +12,8 @@ enum Id : s32 {
     EngageNearbyOpponent = 1,
     /// 2, ai_mode_2_grapple_approach. Holds A into a grapple attempt (state 0x3D), then hands over to mode 1 at its step 1.
     GrappleApproach = 2,
-    /// 3, ai_mode_3_strike. Holds B into a strike (state 0x1D); standing again within 160, repeats or reacts (mode 1, R, A or L by the opponent's class). Revenge's name kept; it does not run.
-    RunInAndCounter = 3,
+    /// 3, ai_mode_3_strike. Holds B into a strike (state 0x1D); standing again within 160, repeats or reacts (mode 1, R, A or L by the opponent's class). Renamed from RunInAndCounter (2026-12-13): it holds B into a strike and never runs, then repeats or reacts; No Mercy's mode 6 / WM2000's mode 3 (Strike) do the same, but mode 6 here already has the name Strike. No Mercy / VPW2 mode 3 (a C-down run) keeps RunInAndCounter.
+    StrikeThenReact = 3,
     /// 4, ai_mode_4_hold_r. Holds R (block) for a short random time (rand & 0xC frames).
     ShortBlockHold = 4,
     /// 5, ai_mode_5_pin. Holds C-down (the pin) while the opponent is lying (flags_lo 0x10000), else mode 0.
@@ -52,8 +52,8 @@ enum Id : s32 {
     HeadForRing = 21,
     /// 22, ai_mode_22_leave_ring. C-up with the d-pad toward the opponent, out through the ropes (state 0x54).
     DropOffApron = 22,
-    /// 23, ai_mode_23_dive_to_floor. Off the floor at an opponent on the floor: A with the d-pad toward it (the dive to the floor), else mode 0. Revenge's name kept; there is no walk.
-    WalkToOpponent = 23,
+    /// 23, ai_mode_23_dive_to_floor. Off the floor at an opponent on the floor: A with the d-pad toward it (the dive to the floor), else mode 0. Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk).
+    DiveAtOpponentOnFloor = 23,
     /// 24, ai_mode_24_taunt. Pushes the analog stick (the taunt) for one frame, then mode 0.
     Taunt = 24,
     /// 25, ai_mode_25_walk_to_opponent. While in class 1, steers at the opponent until within 200, then mode 0.
@@ -78,8 +78,8 @@ enum Id : s32 {
     TauntAtOpponent = 34,
     /// 35, ai_mode_35_grapple_move. C-down, then while running B in reach or, far off, the whole d-pad or L+R; a rebound runs on.
     RunThenMove = 35,
-    /// 36, ai_mode_36_flip_over. Holds C-up (flip the downed opponent over; C-left in Revenge) and waits out the flip (state 0x2B).
-    PressCLeftAtDownedOpponent = 36,
+    /// 36, ai_mode_36_flip_over. Holds C-up (flip the downed opponent over; C-left in Revenge) and waits out the flip (state 0x2B). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour).
+    FlipDownedOpponent = 36,
     /// 37, ai_mode_37_react_dazed. While dazed (own class 9), presses A, L, R or B by the opponent's class on a skill x struggle-rate roll.
     ReactToDazedOpponent = 37,
     /// 38, ai_mode_38_get_up. Getting up (state 0x3C): R through the crouch, then a reaction to what the opponent does.

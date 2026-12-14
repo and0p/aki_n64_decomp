@@ -144,11 +144,11 @@ void camera_frame_pair(s16 word, u16 *slots) {
                         if (camera_state_class((s16)slots[0]) & 0x10) {
                             u32 first_point = SLOT_POINTS + 20u * slots[0];
                             u32 second_point = SLOT_POINTS + 20u * slots[1];
-                            angle = func_80003A3C(mem_f32(first_point) - mem_f32(second_point), -dz);
+                            angle = atan2f_n64(mem_f32(first_point) - mem_f32(second_point), -dz);
                         } else {
                             u32 second_point = SLOT_POINTS + 20u * slots[1];
                             u32 first_point = SLOT_POINTS + 20u * slots[0];
-                            angle = func_80003A3C(mem_f32(second_point) - mem_f32(first_point), -dz);
+                            angle = atan2f_n64(mem_f32(second_point) - mem_f32(first_point), -dz);
                         }
                         mem_wf32(SHOT_ANGLE, angle);
                     }
@@ -358,13 +358,13 @@ void camera_frame_pair(s16 word, u16 *slots) {
 
     // ---- limit the swing around the look-at point ----
     // The bearings, each wrapped into [0, 2 pi) inline (No Mercy's angle_wrap_f).
-    f32 cur_angle = func_80003A3C(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
+    f32 cur_angle = atan2f_n64(mem_f32(A_CAM_CUR + 0x0) - mem_f32(A_CAM_CUR + 0xC),
                                   mem_f32(A_CAM_CUR + 0x8) - mem_f32(A_CAM_CUR + 0x14));  // s0
     while (6.283185307179586 < (f64)cur_angle)  // 0x800E42C8
         cur_angle = (f32)((f64)cur_angle - 6.283185307179586);
     while (cur_angle < 0.0f)  // 0x800E42D0
         cur_angle = (f32)((f64)cur_angle + 6.283185307179586);
-    f32 new_angle = func_80003A3C(eye_x - cx, eye_z - cz);  // f28
+    f32 new_angle = atan2f_n64(eye_x - cx, eye_z - cz);  // f28
     while (6.283185307179586 < (f64)new_angle)  // 0x800E42D8
         new_angle = (f32)((f64)new_angle - 6.283185307179586);
     while (new_angle < 0.0f)  // 0x800E42E0

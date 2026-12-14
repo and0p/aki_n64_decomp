@@ -607,7 +607,7 @@ enum Bits : u8 {
 // / 1); 0x04 / 0x08 are once-per-match latches. Cleared by wrestler_reset outside mode 2.
 namespace bonus_flags {
 enum Bits : u8 {
-    RegionBrokenInHold = 0x1,  // a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 14 passed (for a wrestler with attrs +0x30 bit 0x8000000): 100 spirit and the func_800140FC model stamp; carried into the results and re-stamped at the pre-bell
+    RegionBrokenInHold = 0x1,  // a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 14 passed (for a wrestler with attrs +0x30 bit 0x8000000): 100 spirit and the face_texture_restore model stamp; carried into the results and re-stamped at the pre-bell
     Bled = 0x2,                // this wrestler has started bleeding
     FinisherTauntUsed = 0x4,   // the once-a-match finisher taunt boost (flags_ee FinisherTauntBoost) has been used
     LockupStruggleUsed = 0x8,  // this wrestler started the lock-up struggle (flags78 0x80000) this match; neither wrestler may start another while either has it
@@ -785,7 +785,7 @@ enum Bits : u16 {
     Released = 0x40,       // set on the pin defender when the attacker let go; the 0x4E defender then ends in the down pose
     PinStarted = 0x80,     // the pin attacker has held for at least one frame (the count and the let-go are checked only after it)
     StickPushed = 0x100,   // the ground-hold attacker is pushing the stick this frame; while set the held wrestler's give-up checks are skipped
-    HeldPowersUp = 0x200,  // the held wrestler powered out of the hold (move flag 0x4000, own attrs +0x30 0x8000000, region at or below 0, chance_roll 14, once a match via bonus_flags 0x01): ends the hold like a give-up (+ 4 / + 5) and at frame 40 the held wrestler gets 100 spirit and func_800140FC
+    HeldPowersUp = 0x200,  // the held wrestler powered out of the hold (move flag 0x4000, own attrs +0x30 0x8000000, region at or below 0, chance_roll 14, once a match via bonus_flags 0x01): ends the hold like a give-up (+ 4 / + 5) and at frame 40 the held wrestler gets 100 spirit and face_texture_restore
     HoldOutcome = 0x21F,   // group Outcome|HeldPowersUp: the ground hold has been decided (tested whole in the hold states)
 };
 }  // namespace state_flags

@@ -1,0 +1,1064 @@
+# Virtual Pro Wrestling 2 main-segment functions that had no entry in the other symbol files when
+# they were named from their ported code (2026-12-13). Each was ported and audited in src/vpw2.
+
+[[func]]
+addr = 0x8000179C
+name = "camera_horizon_set"
+proto = "void camera_horizon_set(u32 cam, u8 horizon, u8 row)"
+desc = "Stores the horizon flag in the camera record (+6) and the horizon screen row divided by 4 (+7, a 0-60 byte). Called only by camera_view_build; No Mercy's function at this call site (camera_horizon_nop) is empty."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_boot.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80001B0C
+name = "tints_reset"
+proto = "void tints_reset()"
+desc = "Resets all four tints of both buffer rows to neutral (128, 128, 128, 255): 0x80056F38 bytes 0 (alpha 254) and 0x80056F58 bytes 255. Called at boot. Unlike No Mercy it writes both rows, not the current one twice."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_scene.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80001C00
+name = "tint_set_current"
+proto = "void tint_set_current(u8 idx, const u8 *rgba)"
+desc = "Sets tint idx (0-3) of the current buffer row (0x8003C8B0) from an rgba array, splitting each channel into a prim / env byte pair (255 and v << 1 when v >= 128, else 0 and ~(v << 1)). Called by light0_color_set and lights_init."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_scene.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003944
+name = "sfx_start"
+proto = "u32 sfx_start(s32 n)"
+desc = "Starts sound effect n through the music library (func_80023BC4, n as s16) and returns its handle. No Mercy's sfx_start (0x80003644) also returns 0 while audio is off; this one has no such check, like this game's sfx_start_ex."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_gfx_audio.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003AE8
+name = "music_effect_start_ex"
+proto = "u32 music_effect_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio)"
+desc = "Starts music played as effect n of the music bank: stops the current music handle at speed 0, selects the bank 0x80056FCC, starts n with volume, pan, restart and priority, and stores the handle (0x8003C8C0) and volume (a word, 0x8003C8C4). Returns the handle; unlike No Mercy there is no audio-off check. Used by the music player for tracks whose entry is below 844."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_gfx_audio.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003BD4
+name = "music_master_volume_set"
+proto = "void music_master_volume_set(s8 vol)"
+desc = "Sets the songs master volume from a signed byte (negative ignored): stores vol << 8 (| 0xFF when non-zero) at 0x80056FD4 and passes it to the music library (func_80023918(2, ...)). Unlike No Mercy there is no audio-off check."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003C34
+name = "music_volume_set"
+proto = "void music_volume_set(s32 vol)"
+desc = "Sets the current music's volume: clamps (s16)vol to 0..256 and, when it differs from the word 0x8003C8C4, stores it and applies it to the music handle 0x8003C8C0 (func_80023FB4). The music player calls it after starting a song."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003C98
+name = "nullsub_1"
+proto = "void nullsub_1(s32 a0)"
+desc = "An empty function taking one argument; match_frame calls it once at the start with the s8 at 0x8009D5D4."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80004228
+name = "atan2f_n64"
+proto = "f32 atan2f_n64(f32 x, f32 z)"
+desc = "The game's atan2: the angle in radians of (x, z) measured from +z (0 / pi on the z axis, else pi/2 - atan(z/x) or -(atan(z/x) + pi/2)), with the 8-term continued-fraction arctangent inlined. Used by the camera, shadows and the angle helpers."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800049E8
+name = "pads_read_mask_set"
+proto = "void pads_read_mask_set(s32 mode)"
+desc = "Sets the requested pad mask byte 0x800571D9 (which ports to read), which pads_read copies into the active mask."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_pads.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80007390
+name = "text_token_name_id"
+proto = "s32 text_token_name_id(u32 str)"
+desc = "Returns the name id a three-char '%' text token stands for: \"pN\"/\"PN\" gives the roster name of slot N-1 (or the slot in 0x8003EFB4 for '0'); anything else is three base-36 digits combined as (a << 8) + (b << 4) + c. No Mercy's 'C' token form is absent."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_text.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800074B8
+name = "text_token_width"
+proto = "s32 text_token_width(u32 str, u32 flags)"
+desc = "Returns the pixel width of the name a '%' text token stands for: gets the name id (text_token_name_id) and, for a \"pN\" token, the slot's name bank (0x800A35B8), then sums the glyph widths of the name string. The bank lookup and per-glyph widths are inline where No Mercy calls text_token_name_bank and glyph_width."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_text.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800078DC
+name = "text_measure"
+proto = "void text_measure(u32 text, u32 flags)"
+desc = "Measures a text record's string (for text_create): walks the chars and tokens keeping the widest line, and sets the record's height, drawn width, pitch and bitmap size. Differs from No Mercy in the big line height (24) and the big-font conditions, with glyph and name-token widths inline."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80008E9C, method = "ported against it (src/vpw2/vp_main_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80007D44
+name = "text_render"
+proto = "void text_render(u32 text, u32 flags)"
+desc = "Draws a text record's string into its zeroed bitmap (glyphs, gaps, big digits, name tokens and colour codes) for text_create. Differs from No Mercy in the outline colour."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800090CC, method = "ported against it (src/vpw2/vp_main_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80008A08
+name = "text_italic"
+proto = "void text_italic(u32 text, u32 flags)"
+desc = "Italicises a text bitmap (flags & 8) by shifting each row right in place by its distance from the line bottom / 4, clearing the uncovered bytes. The 24-row line height also needs the big font loaded."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80009B30, method = "ported against it (src/vpw2/vp_main_text_objects.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_text_objects.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80008C88
+name = "text_outline_pass"
+proto = "void text_outline_pass(u32 text, u32 scratch, u8 colour)"
+desc = "One outline pass over a 4-bit text bitmap: every empty pixel next to ink takes colour, built in scratch then copied back; text_create runs it for the outline and shading modes."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80009C94, method = "ported against it (src/vpw2/vp_main_text_objects.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_text_objects.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009278
+name = "text_release"
+proto = "void text_release(u32 text)"
+desc = "Frees a text slot: releases its string buffer when it lies in the string pool, frees the bitmap and clears the string word. Unlike No Mercy the pool buffer is freed inline and the bitmap word is not cleared."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000A1BC, method = "ported against it (src/vpw2/vp_main_text_objects.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_text_objects.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800097F4
+name = "texts_free"
+proto = "void texts_free()"
+desc = "Frees every text record (discarded ones, then each live one with its pool string buffer and bitmap), the big-font buffer when loaded, the string pool and the record table. No Mercy's texts_free_stale / text_release are inline here."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000A5C4, method = "ported against it (src/vpw2/vp_main_attires.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_attires.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009A7C
+name = "string_get_a"
+proto = "u32 string_get_a(s16 ch, s16 id)"
+desc = "A wrestler's short name string (the HUD name banner's text): the start of its 62-byte record (attire_get) when the records are loaded (0x8003FD8C), else 0x800981C4 + 305 x its line-up index (A_ROSTER_RECORD_DATA + 0x28), the index found by name id."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_attires.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009B10
+name = "string_get"
+proto = "u32 string_get(s32 id, s32 bank)"
+desc = "A wrestler's name string, the one the text code's name tokens (p0-p3) measure and draw: +25 of its 62-byte record (attire_get) when the records are loaded, else 0x800981DD + 305 x its line-up index (A_ROSTER_RECORD_DATA + 0x41), 25 bytes after string_get_a's."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_attires.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009BA8
+name = "profile_appearance"
+proto = "u32 profile_appearance(s16 name, s16 bank)"
+desc = "The packed appearance of a name / costume: +41 of its 62-byte record when the records are loaded, else 0x800981EC + 305 x the line-up index (A_ROSTER_RECORD_DATA + 0x50) whose name and costume byte (0x800A3FA0) match. wrestler_model_load and the model load stepper unpack it to build the model."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000A900, method = "ported against it (src/vpw2/vp_main_attires.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_attires.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009D50
+name = "profile_byte1"
+proto = "s16 profile_byte1(s16 name)"
+desc = "The model size byte of a name id, passed to wrestler_model_build: the byte at 0x800980D3 + 305 x its line-up index when 0x8003FD90 is clear, else from the u16 +0 of its 192-byte record (profile_record_get): v = u16 + 150 clamped to 170..210 (v >= 251 instead maps to 40 x (u16 - 101) / 3 + 170), returned as (v - 170) x 255 / 40, above 255 for u16 > 101. No Mercy's source is the attire's field74 scale instead."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_attires.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009E90
+name = "profile_voice_ids"
+proto = "s32 profile_voice_ids(s16 name)"
+desc = "A name id's two voice ids as a 16-bit value (low byte first): line-up record bytes +1 / +2, or bytes +4 / +5 of its 192-byte record. Its caller wrestler_voice_id picks the low byte (kind 0) or the high byte + 63."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_attires.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009F44
+name = "string_get_b"
+proto = "s32 string_get_b(s16 ch)"
+desc = "A name id's theme music track: the signed byte at line-up record +0 (0x800980D0), or the s16 of the theme table 0x80105F78 entry indexed by its 192-byte record's byte +10. Takes no costume, unlike No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_attires.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000ACB4
+name = "attire_get"
+proto = "u32 attire_get(s32 id, s32 variant)"
+desc = "The 62-byte attire record of a roster name id and costume (variant & 3, four per wrestler): the index is id - 3214 for 0xD00 ids, else the id's position in the 115-entry table at 0x8003FAB0; records come from the extra block (indices 115-130) or the main block, else a default record. Its callers read the name string (+0), second name (+25) and packed appearance (+41) from it."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000ADEC
+name = "profile_record_get"
+proto = "u32 profile_record_get(s32 id)"
+desc = "The 192-byte per-wrestler profile record of a roster name id (one per wrestler, indexed as attire_get does), from the extra block for indices 115-130 or the main block, else a default record. Callers read a rating from u16 +0, the voice bytes +4 / +5 and other per-wrestler values from it."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000C40C
+name = "vtx_greyscale"
+proto = "void vtx_greyscale(u32 vtx, s16 count)"
+desc = "When greyscale is on (A_TLUT_GREYSCALE == 1), turns the colours of n 16-byte vertices grey ((r + trunc(0.7g) + trunc(0.4b)) / 3, bytes read signed). Called by the arena builder for untextured parts."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_textures.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000C824
+name = "texture_release_shared"
+proto = "void texture_release_shared(u32 part)"
+desc = "Drops a part's shared texture (+32) and palette (+36) references in the file cache: each record's use count goes down and at zero it is unlinked and freed; the part's pointers are cleared either way. No Mercy calls file_release for this; here the cache walk is inline."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000D364
+name = "node_buffer_set"
+proto = "void node_buffer_set(u32 node, u32 buf)"
+desc = "Sets a render node's display list / buffer pointer (+16). The backdrop frame update (backdrop_animate) uses it to swap its 220-byte nodes' display lists between two object sets every 8th frame."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_mesh_tex.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800103F8
+name = "scenery_object_free"
+proto = "void scenery_object_free(u32 parts, u32 dl, s16 count)"
+desc = "Frees a scenery object built by scenery_object: for each of count 52-byte parts releases its shared texture / palette references and frees its buffers, then frees the object's display list. Called by the ring / arena free code."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_texdl.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800106CC
+name = "node_bind_model_ex"
+proto = "void node_bind_model_ex(u32 node, u32 table, u32 dl, s16 index)"
+desc = "As node_bind_model for a part drawn through the node's display record: copies the part's flag (+6) and vertex buffer to the node, attaches its display, and sets the record's vertex load (count, first, vertices) with display list `dl` at +52. Used by the HUD bars and match objects."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_texdl.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800118C0
+name = "anim_events_ptr"
+proto = "u32 anim_events_ptr(s32 anim)"
+desc = "The frame-event list of animation `anim`: +20 of its 36-byte record in the animation record table (*0x800707C4, indexed by anim - 6800)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80011CFC
+name = "model_animate"
+proto = "void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5)"
+desc = "Poses a wrestler slot's model for a frame of an animation: opens / advances the stream, decodes the key or in-between frame (blending the first frames of a new animation), applies the head look, root anchoring and yaw, computes world points for joints 1-19 and fires the frame's events. Unlike No Mercy there is no carried-wrestler height and no tilt."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80012130, method = "ported against it (src/vpw2/vp_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_anim_setup.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800129C4
+name = "model_blend_prev"
+proto = "void model_blend_prev(s16 slot, s16 frame, s8 mode)"
+desc = "During the first frames (0-4) of a new animation, blends each joint's pose toward the previous animation's pose by a per-frame weight (on frame 0 re-centring the previous positions on joint 1 unless mode bit 4)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80012F48, method = "ported against it (src/vpw2/vp_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_model.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80013F20
+name = "rope_release"
+proto = "void rope_release(s16 slot, s16 limb)"
+desc = "Makes one limb of the slot let go of the rope it holds, if any: rewrites that rope's holder as (slot, limb 0) via rope_attach (No Mercy rope_attach) and sets the limb's rope byte to -1. anim_frame_events calls it for rope-release codes and before a limb grabs a rope."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80013E40, method = "ported against it (src/vpw2/vp_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_model.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800140CC
+name = "roster_name_id"
+proto = "s16 roster_name_id(s16 slot)"
+desc = "The slot's roster name id (s16 at 0x8007F430 + 2 x slot), read by the wrestler caption and the per-character lookups in vp_unsorted.cpp."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_anim_setup.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800140FC
+name = "face_texture_restore"
+proto = "void face_texture_restore(s16 slot)"
+desc = "Restores slot `slot`'s face texture (part 20) from its saved clean copy (2056 bytes at the pointer 0x80079F08 + 8 x slot), when the slot has one (0x8009D5D5[slot]); erases stamped marks, after which callers re-stamp blood if the wrestler bled."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80014168
+name = "part_texture_load"
+proto = "void part_texture_load(u32 sprite, s16 tex, s16 pal, s16 slot, s16 node)"
+desc = "Loads texture `tex` with palette `pal` into a part record (texture_load) and, for a non-zero palette, keeps a private heap copy of the palette file for that render node of the slot (0x8007F438 + 100 x slot + 4 x node, freed first if set) plus its colour count (0x8007F5C8). Used by model_load_parts for the wrestler's parts."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80014284
+name = "texture_stamp_mask"
+proto = "void texture_stamp_mask(u32 part, u32 mask, u16 colour)"
+desc = "Stamps a mark into a part's texture: every texel whose bit is clear in a 64-word mask gets `colour` (CI8 / CI4 formats, mirrored halves handled), the palette entry set to the colour and greyed when the greyscale TLUT mode is on. Used for the blood and move marks."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80014594
+name = "blood_stamp_apply"
+proto = "void blood_stamp_apply(s16 slot)"
+desc = "A wrestler starts to show blood: under the bleeding match rule (0x800) stamps the blood marks (colour 0xF801) into slot `slot`'s face (part 20), part 4 and chest (part 3, mask chosen by its texture width). Unlike No Mercy there is no reloading check, model flag or mark timer."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80014658
+name = "texture_stamp_by_class"
+proto = "void texture_stamp_by_class(s16 slot, s16 tex_class)"
+desc = "Stamps a move's mark of texture class `tex_class` on slot `slot`'s model: the same three mask stamps as blood_stamp_apply (face, part 4, chest) in the class's colour (u16 0x8009D5E0[class]), unconditionally."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80014A40
+name = "wrestler_model_update"
+proto = "void wrestler_model_update(s32 slot, f32 a1, f32 a2)"
+desc = "Per-frame update of a slot's secondary (limb shadow) nodes: limb_shadows_place with the two heights, then node_tree_update. No Mercy's face-morph step in a match is absent."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_models.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80014CE0
+name = "wrestler_model_build"
+proto = "void wrestler_model_build(s16 slot, u8 *app, s16 profile_byte)"
+desc = "(Re)builds a slot's model from an unpacked appearance: frees the per-node palette copies, resets the pool, fills the 624-byte model record (model_record_build), builds nodes and part bounds, stores the profile byte (128 when out of range), applies the scale and the build type from appearance byte 0."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_models.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001504C
+name = "wrestler_node_modes_pick"
+proto = "void wrestler_node_modes_pick(s32 slot)"
+desc = "Each frame, unless render node 1 is hidden, picks draw modes for a slot's nodes 1-19 with node_draw_mode_pick at joints 1-19 (x negated), copies node 5's to nodes 20 / 21, and nodes 22-24 take their linked node's byte. No cage-match branch, unlike No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_models.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80015A78
+name = "wrestler_model_set_costume"
+proto = "s32 wrestler_model_set_costume(s16 slot, s16 roster, s32 costume)"
+desc = "Changes slot `slot`'s model to roster `roster`, costume `costume` & 3 when either differs and no load is running: stores them, starts the load (step 0) and hides the model's nodes. Returns 1 while a load is running."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001600C
+name = "crowd_loop_stop"
+proto = "void crowd_loop_stop(s32 a0)"
+desc = "Stops the looping crowd sound kept at 0x80040878 (stopped with speed 30, handle cleared); the argument is not read. match_frame and the pause menu call it where No Mercy calls sfx_stop_all, but it stops only that loop, not the per-sound handles."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001606C
+name = "sfx_play_slot"
+proto = "void sfx_play_slot(s16 slot, s16 id)"
+desc = "Plays sound `id` on wrestler `slot`: ids from 256 are animation events mapped through a table (with rumble, ring bounce, crowd sounds and ground / out-of-ring substitutions), then the sound plays at a volume falling off with the camera distance, its handle kept per sound; 33 / 35 add extra sounds. Differs from No Mercy in its tables, volume curve and no female voice / area effects."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80016478
+name = "wrestler_voice_id"
+proto = "s16 wrestler_voice_id(s16 slot, s16 kind)"
+desc = "The voice id of slot `slot`'s wrestler for voice kind `kind` (animation events 190-199): from the two voice bytes of its profile (profile_voice_ids of the roster name), kind 0 the low byte (1-62), else the high byte + 63; 0 when none or out of range. The result goes to voice_play."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800164FC
+name = "music_update"
+proto = "void music_update(s32 track, s32 fade, s32 level)"
+desc = "The music player, called every frame with the wanted track (0-31; silence when level's low byte is 0) and the fade-out frames: fades out the old music, then starts the new track as a music effect or streams its file and sets its volume. A simpler form of No Mercy's music_update without voice sets or cross-fades."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80016B54
+name = "sfx_bank1_load"
+proto = "void sfx_bank1_load()"
+desc = "Loads the first extra sound bank once (flag 0x80040882): its pointer bank and effect bank from ROM into heap buffers, then inits both in the music library and links them. match_setup calls it."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80016C2C
+name = "sfx_bank1_free"
+proto = "void sfx_bank1_free()"
+desc = "Frees the first extra sound bank when loaded: stops its sound (sfx_bank1_play(0x6000)), frees both buffers and clears the loaded flag."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80016C88
+name = "sfx_bank1_play"
+proto = "s16 sfx_bank1_play(s16 id)"
+desc = "Plays sound `id` (0-35) from the first extra sound bank, one at a time, at volume 255 (0x4000 stops, 0x2000 / 0x4000 interrupt the one playing); returns the id playing (-1 none). Used by HUD events and the tag-in entrance sound."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80016DC4
+name = "voice_banks_load"
+proto = "s16 voice_banks_load()"
+desc = "Loads the second and third extra sound banks (the wrestler voices) once: four ROM blocks into heap buffers (freeing them if any allocation fails), then inits and links each bank; returns the loaded flag 0x80040884."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80016FCC
+name = "voice_banks_free"
+proto = "void voice_banks_free()"
+desc = "Frees the two voice banks when loaded: stops the voice playing (voice_play(0x6000)), frees each of the four buffers that is set and clears the loaded flag."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001707C
+name = "voice_play"
+proto = "s16 voice_play(s16 id)"
+desc = "Plays wrestler voice `id` (1-179, taken as id - 1) from the voice banks, one at a time: 0-62 from bank A, 63+ from bank B, volume 128 (0x4000 stops, 0x2000 / 0x4000 interrupt); returns the voice playing (-1 none)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001743C
+name = "rumble_pattern_set"
+proto = "void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off)"
+desc = "Sets a pad's rumble pattern: count (low 7 bits) pulses of `on` frames with `off` frames between, timer 0; with the pad's low-health byte set the pattern is lengthened. Unlike No Mercy there is no check for a negative pad."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80017C68
+name = "model_load_parts"
+proto = "void model_load_parts(u32 rec, s16 slot, s16 which)"
+desc = "Loads a slot's part textures from its 624-byte model record into the part records, in two passes: which 0 the body parts (skin tone / greying palettes), the extra parts, the body texture build and hand skin; which != 0 parts 4 / 5, the saved face copy, parts 20 / 21 and the head build. Same role as No Mercy's model_load_parts, with a different part split."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800182F0
+name = "scene_draw"
+proto = "void scene_draw()"
+desc = "Per frame, while the hand meshes are loaded, for each slot whose model record flags lack 0x4 and 0x400: rebinds each of the four hand parts to the mesh for the slot's current hand pose (vtx_ring_draw) when it changed. Unlike No Mercy, mesh 0 is a mesh like any other (no rebind of the model's own hand) and there is no pose-19 layer stamp."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80016D2C, method = "ported against it (src/vpw2/vp_main_hands_sfx.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_hands_sfx.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800186D0
+name = "part_code_field"
+proto = "s32 part_code_field(s32 field, s16 code)"
+desc = "One field (0-2) of a 16-bit extra-part code, its nibble mapped through the s8 table 0x80046BAC to a node number; 0 for any other field. model_nodes_build uses field 0 for the extra part's parent and fields 2 / 1 for its seams. Its code is identical to extra_part_offset_node."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001870C
+name = "part_code_top_x2"
+proto = "s32 part_code_top_x2(s16 code)"
+desc = "The signed top nibble of a 16-bit extra-part code, times 2; model_nodes_build stores it as the extra part's record +36 (No Mercy stores a constant -20 there)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001871C
+name = "extra_part_offset_node"
+proto = "s32 extra_part_offset_node(s32 field, s16 code)"
+desc = "Returns the node named by nibble `field` (0-2) of the packed word at model record +618, through the s8 nibble->node table 0x80046BAC; 0 (no node) for field 3 and up. model_nodes_build uses it so extra part k (nodes 22-24) copies that node's record +12/+16/+20."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80018758
+name = "appearance_item_parts"
+proto = "void appearance_item_parts(u32 rec, const u8 *src, u8 variant, u8 set)"
+desc = "Sets up a model record's three extra parts (parts 22-24) for an appearance item: per part with a non-zero code from the set's code table it stores the code (+606), ORs the variant's flag mask into +618, copies the item's two colours (+612) and fills the part's mesh entry (+176). Called by appearance_build for the lower, upper and head-wear items; No Mercy's version writes part slots 25+ from a group table and an item palette."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800188AC
+name = "appearance_build"
+proto = "void appearance_build(const u8 *appearance, u32 rec)"
+desc = "Expands the 62-byte appearance into the slot's 624-byte model record: range-checks each byte against the appearance_*_limit getters, fills default item colours, writes body / item / head meshes, texture layer lists, head and face files and the u32 flag word +584. Unlike No Mercy it does not zero the record itself (model_record_build does) and has a separate masked-head path (byte 11, flag 0x1)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001A858
+name = "model_record_build"
+proto = "void model_record_build(u8 *app, u32 rec)"
+desc = "Zeroes the slot's 624-byte model record and fills it from the 62-byte appearance (appearance_build). Called by wrestler_model_build (No Mercy wrestler_model_build); in No Mercy the zeroing is inside appearance_build itself."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001A89C
+name = "model_record_nop"
+proto = "void model_record_nop(u32 rec)"
+desc = "Does nothing (jr ra). models_init calls it with the slot's 624-byte model record, between building the model and loading its parts."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001A8A4
+name = "layers_stamp"
+proto = "void layers_stamp(s16 slot, u32 layers, u32 parts, u8 band, s8 row)"
+desc = "Stamps a layer list into slot `slot`'s part textures: for each part slot of the 0-ended list with a non-zero file and a texture type, CI8 parts (type 8) get texture_stamp_layer at `band` (row `row`) then band_recolour at that band; other types get texture_load(file + 1, file) and band_recolour at band 0. No Mercy skips non-CI8 parts and passes a face y offset instead of a row."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001AA0C
+name = "tone_layers_stamp"
+proto = "void tone_layers_stamp(s16 slot, u32 layers, u32 parts, s8 type)"
+desc = "Stamps the layer entries of `layers` whose part slot has texture type `type`: CI8 parts get the layer at band 96 and then palette band (entry +2) copied over band 96, CI4 parts get sprite_tex_overlay with first colour (entry +2) << 4. Its only list is the record's +404 layers, whose +2 byte appearance_build takes from the skin-tone table, so it picks a skin-toned band (the role No Mercy's tattoo_layers_stamp fills with a palette-file step)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001AB84
+name = "model_build_textures"
+proto = "void model_build_textures(s16 slot, u32 rec)"
+desc = "Builds slot `slot`'s body textures from its model record: stamps the skin-toned, outfit, item and head-wear layer lists (layers_stamp / tone_layers_stamp), the part 2/3 overlays, extra-part recolours and flips, then writes the per-slot palette-key record at 0x800804F0 + 64 x slot (layer_palette_keys, ramp_colour_pair overrides, mask colours). Unlike No Mercy the head and face layers are in model_build_head_textures (model_build_head_textures) and there is no recipe table."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001B5B4
+name = "model_build_head_textures"
+proto = "void model_build_head_textures(s16 slot, u32 rec)"
+desc = "Builds slot `slot`'s head and face textures from its model record. Masked head (flag 0x1): skin / hair ramps (head_ramps_apply), the four mask colours into bands 2-5 (ramp_band_apply) and optional greyscale; otherwise stamps the face, hair and detail file pairs onto parts 5, 4 and 20 in an order set by a per-file flag."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001B93C
+name = "ramp_band_apply"
+proto = "void ramp_band_apply(s16 slot, s16 ramp, u8 band)"
+desc = "Copies colour ramp `ramp` (16 colours from the ramp table 0x800800F0, file 3664 loaded on first use) into band `band` of the palette of every part in the ramp-coloured part list 0x80046B98. model_build_head_textures uses it for the masked head's four colours."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001BA40
+name = "head_ramps_apply"
+proto = "void head_ramps_apply(s16 slot, u32 rec)"
+desc = "Loads ramp files 6442 and 6443 in turn and copies the hair-colour ramp (rec +592) into band 1 and the skin-tone ramp (rec +591) into band 0 of each ramp-coloured part's palette; with flag 0x800 (tone 32) both passes fill band 0 with colour 0x0001 instead. Used for the masked head."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C0D4
+name = "ramp_colour_pair"
+proto = "void ramp_colour_pair(u32 pair, u32 out)"
+desc = "Writes the two colours named by the s8 pair at `pair` to u16 `out`[0..1]: shade 10 of each colour's ramp (0x80080104 + 32 x colour), loading the ramps (file 3664) first if pending. model_build_textures uses it to put an item's default colours in the palette-key record."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C160
+name = "mask_colours_set"
+proto = "void mask_colours_set(s16 slot, u32 rec)"
+desc = "Writes the masked head's four colours for slot `slot` to u16[4] at 0x80080524 + 64 x slot: shade 10 of the ramps named by the colour set 0x80046AD4[rec +604] (the mask shape), loading the ramps first if pending."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C210
+name = "appearance_fixed"
+proto = "void appearance_fixed(s16 name, s16 bank, u8 *appearance)"
+desc = "The stand-in appearance for a roster name <= 0: clears the 62 bytes (`name` and `bank` unread). No Mercy's appearance_fixed also fills fixed appearances for kinds 1-3; this game's only zeroes."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C230
+name = "appearance_tone_limit"
+proto = "s32 appearance_tone_limit()"
+desc = "Returns 4: appearance_build's upper bound for the skin tone (byte 1)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C238
+name = "appearance_hair_colour_limit"
+proto = "s32 appearance_hair_colour_limit()"
+desc = "Returns 8: appearance_build's upper bound for the hair colour (byte 10, rec +592)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C240
+name = "appearance_body_limit"
+proto = "s32 appearance_body_limit()"
+desc = "Returns 9: appearance_build's upper bound for the body (byte 0)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C248
+name = "appearance_lower_limit"
+proto = "s32 appearance_lower_limit(s32 /*body*/)"
+desc = "Returns 121: appearance_build's upper bound for the lower outfit item (byte 3); the body argument is not read."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C250
+name = "appearance_upper_limit"
+proto = "s32 appearance_upper_limit(s8, s8 idx)"
+desc = "appearance_build's upper bound for the upper outfit item (byte 6): 1 (no upper item) when the lower item's record (0x80044160[lower]) has a non-zero s16 +4 or +2, else 52."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C284
+name = "appearance_head_wear_limit"
+proto = "s32 appearance_head_wear_limit(s8 flag, s8 idx)"
+desc = "appearance_build's upper bound for the head wear (byte 54): 1 when the lower item's record has a non-zero s16 +4 or +2, else 29 with a masked head (byte 11 non-zero) or 32."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C2C8
+name = "appearance_byte30_limit"
+proto = "s32 appearance_byte30_limit(s32 /*body*/, s32 /*lower*/, s32 /*upper*/)"
+desc = "Returns 8: appearance_build's upper bound for the item in byte 30 (meshes and layers +476; 7 sets flag 0x400)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C2D0
+name = "appearance_byte33_limit"
+proto = "s32 appearance_byte33_limit(s32 /*body*/, s32 /*lower*/, s32 /*upper*/)"
+desc = "Returns 4: appearance_build's upper bound for the items in bytes 33 and 36 (layers +500 / +508)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C2D8
+name = "appearance_byte42_limit"
+proto = "s32 appearance_byte42_limit(s32 /*body*/, s32 /*lower*/, s32 /*upper*/)"
+desc = "Returns 14: appearance_build's upper bound for the item in byte 42 (layers +472, stamped on two part lists)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C2E0
+name = "appearance_byte45_limit"
+proto = "s32 appearance_byte45_limit(s32 /*body*/, s32 /*lower*/, s32 /*upper*/)"
+desc = "Returns 16: appearance_build's upper bound for the items in bytes 45 and 48 (layers +516 / +524)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C2E8
+name = "appearance_byte51_limit"
+proto = "s32 appearance_byte51_limit(s32 /*body*/, s32 /*lower*/, s32 /*upper*/)"
+desc = "Returns 52: appearance_build's upper bound for the item in byte 51 (meshes and layers +532, files stepped by skin tone)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C2F0
+name = "appearance_byte39_limit"
+proto = "s32 appearance_byte39_limit()"
+desc = "Returns 16: appearance_build's upper bound for the skin-toned item in byte 39 (layers +404)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C2F8
+name = "appearance_head_style_limit"
+proto = "s32 appearance_head_style_limit()"
+desc = "Returns 5: appearance_build's upper bound for byte 9, the column of the head-mesh table 0x80045D70[face kind][build]."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C300
+name = "appearance_face_limit"
+proto = "s32 appearance_face_limit(s32 /*style*/)"
+desc = "Returns 110: appearance_build's upper bound for byte 12, the face texture offset (+162 = 6128 + byte 12)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C308
+name = "appearance_face_kind_limit"
+proto = "s32 appearance_face_kind_limit(s32 /*style*/, s32 /*shape*/)"
+desc = "Returns 16: appearance_build's upper bound for byte 15, which picks the face record (0x80046008) and face kind (0x80046048) for the face / hair files +548 - +558."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C310
+name = "appearance_byte18_limit"
+proto = "s32 appearance_byte18_limit(s32 a0, s32 a1, s32 part)"
+desc = "appearance_build's upper bound for byte 18 (the offset added to file 6238 at rec +556): 1 when byte 15's face record (0x80046008[part]) has a non-zero s16 +4, else 110."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C33C
+name = "appearance_hair_limit"
+proto = "s32 appearance_hair_limit(s32 style, s32 shape)"
+desc = "Option count (32) for the appearance's hair byte 21: the model-record expansion (appearance_build) uses hair file 6347 + byte 21 only when 0 < byte 21 < this. The arguments (bytes 9, 12) are passed but not read."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C344
+name = "appearance_face_detail_limit"
+proto = "s32 appearance_face_detail_limit(s32 style, s32 shape)"
+desc = "Option count (32) for the appearance's face-detail byte 24: appearance_build zeroes the detail when it is not in 1..count-1. Arguments not read."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C34C
+name = "appearance_face_detail2_limit"
+proto = "s32 appearance_face_detail2_limit(s32 style, s32 shape)"
+desc = "Option count (32) for the appearance's byte 27, a second face-detail index (used as byte 27 + 31 in the detail range): appearance_build zeroes it when out of 1..count-1. Arguments not read."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C354
+name = "appearance_mask_style_limit"
+proto = "s32 appearance_mask_style_limit()"
+desc = "Option count (3) for the appearance's byte 9 on the masked-head path of appearance_build (inner index of mask table 0x80046764 and of the extra-piece table 0x80046AC8); out of range becomes 0."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C35C
+name = "appearance_mask_shape_limit"
+proto = "s32 appearance_mask_shape_limit()"
+desc = "Option count (22) for the appearance's byte 12 on the masked-head path of appearance_build (selects +162, +580 and the default mask colours 0x80046AD4); out of range becomes 0."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C364
+name = "appearance_mask_face_limit"
+proto = "s32 appearance_mask_face_limit()"
+desc = "Option count (4) for the appearance's byte 15 on the masked-head path of appearance_build (palette row 0x800468CC and a 0x80046764 index); out of range becomes 0."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C36C
+name = "appearance_mask_kind_limit"
+proto = "s32 appearance_mask_kind_limit()"
+desc = "Option count (5) for the appearance's byte 18 on the masked-head path of appearance_build (outer index of mask table 0x80046764; kind 3 sets record flag 0x100); out of range becomes 0."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001C374
+name = "appearance_mask_piece_limit"
+proto = "s32 appearance_mask_piece_limit()"
+desc = "Option count (12) for the appearance's byte 21 on the masked-head path of appearance_build: the extra head piece from table 0x80046AC8 (pieces 7 and 11 set flag 0x80); out of range becomes 0."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001D2F0
+name = "ring_tick"
+proto = "void ring_tick(f32 unused)"
+desc = "The ring's per-frame update: steps the ring bounce (target / y / step, decay 0.3, step 1/6), sets ring node 0's translation, updates the ring node tree, then animates the backdrop. Lacks No Mercy's cage, ladder and prize work; match_draw calls it where No Mercy calls arena_tick (ropes_tick is called separately there)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8001B320, method = "ported against it (src/vpw2/vp_main_arena.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_arena.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001DBB0
+name = "backdrop_build"
+proto = "void backdrop_build()"
+desc = "Builds the ring variant's backdrop: two sets of four scenery objects (two animation frames) and two 5-part objects, and nine render nodes (root, four sides, four camera-facing pieces turned 90 degrees apart). Called at the end of ring_build."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_arena.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001DF48
+name = "backdrop_animate"
+proto = "void backdrop_animate()"
+desc = "One frame of the backdrop: every 8th frame swaps nodes 1-8 between the two object sets (two-frame animation); unless the root is hidden or the variant is 4, hides nodes 5-8 and shows the ones on the camera's side (|eye x| or |eye z| >= 500). Then counts the frame and updates the node tree."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_arena.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001E180
+name = "backdrop_free"
+proto = "void backdrop_free()"
+desc = "Frees the backdrop's scenery objects (both sets of four and the two 5-part objects), clearing each display-list word; the nodes are left alone. Called from ring_free."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_arena.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001E6FC
+name = "arena_variant_kind"
+proto = "s16 arena_variant_kind()"
+desc = "The kind of the current ring variant: s16 table 0x80047B54 indexed by the ring variant (s16 0x800869D2). The camera presets and limb-shadow placement treat kind 4 specially (fixed shots, a far-side area at z >= 280)."
+status = "likely"
+name_basis = ["code"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001F4FC
+name = "rope_attach"
+proto = "void rope_attach(s16 slot, s16 limb, s16 side, s16 rope)"
+desc = "Records which wrestler slot and limb holds a given rope on a ring side (the rope-holder table ropes_follow_limbs reads)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_ropes.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800218AC
+name = "arena_props_free"
+proto = "void arena_props_free()"
+desc = "Frees the arena props built at match start: seven scenery objects (display-list slots zeroed), four vertex rings, four meshes with their pools, four textures, 26 effect frames and two texture pairs. Like No Mercy's arena_props_free without the context-2/3 models, effect frames freed last."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/vpw2/vp_main_unsorted.cpp"
+ported = "full"

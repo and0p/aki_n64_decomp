@@ -267,9 +267,9 @@ void gfx_thread_init(s32 size) {
     mem_w16(0x80041C6A, 0);
 }
 
-// N64 0x800016F8: 0x80042C80 = view x proj (mtx_mul4; view applied first). `cam` is not read.
+// N64 0x800016F8: 0x80042C80 = view x proj (mtx_mul; view applied first). `cam` is not read.
 // No Mercy: camera_viewproj_set (0x80001580). No difference found (the product is at 0x80042C80 here).
-// The three matrices live in RDRAM; mtx_mul4 is declared on host matrices, so they are copied through host
+// The three matrices live in RDRAM; mtx_mul is declared on host matrices, so they are copied through host
 // temporaries. The original writes the product element by element while reading the inputs: the same result as long
 // as 0x80042C80 is neither input (its callers pass other matrices).
 void camera_viewproj_set(u32 cam, u32 proj, u32 view) {
@@ -279,7 +279,7 @@ void camera_viewproj_set(u32 cam, u32 proj, u32 view) {
         mv[i] = mem_f32(view + 4 * i);
         mp[i] = mem_f32(proj + 4 * i);
     }
-    mtx_mul4(mv, mp, mo);
+    mtx_mul(mv, mp, mo);
     for (u32 i = 0; i < 16; i++)
         mem_wf32(0x80042C80 + 4 * i, mo[i]);  // the view-projection matrix
 }
@@ -308,13 +308,13 @@ void draw_list_add_unique(u32 node) {
 
 // N64 0x80000644: returns the word at 0x8003CCF4, the scheduler record's retrace count (scheduler record at
 // 0x8003CA78, +0x27C). Its callers (the match frame loop) do not use it.
-u32 nullsub_1() {
+u32 sched_frame_count() {
     return mem_u32(0x8003CCF4);  // scheduler (0x8003CA78) +0x27C: retrace count (No Mercy sched_frame_count)
 }
 
 // N64 0x80001860: takes a new display record (draw_rec_alloc), points it at node (record +4), appends it to the end
 // of the node's record chain (the first record is node +20; records link through +8) and returns it.
-u32 func_80001860(u32 node) {
+u32 node_display_append(u32 node) {
     u32 rec = draw_rec_alloc();
     mem_w32(rec + 4, node);
     u32 tail = mem_u32(node + 20);  // the node's first display record

@@ -134,7 +134,7 @@ void state_32_bleeding_stagger() {
     if (step == 0) {
         w->flags40 |= flags40::Busy;
         g_cur_wrestler->bonus_flags |= bonus_flags::Bled;  // has bled
-        func_8001424C(g_cur_slot);
+        blood_stamp_apply(g_cur_slot);
         w = g_cur_wrestler;
         u16 bits = w->tko_flags;
         s32 anim;
@@ -1349,7 +1349,7 @@ void ai_mode_41_apron_wait_taunt() {
 }
 
 // N64 0x80112FAC: AI mode 44: step 0 holds C-left (2) and steps on; step 1 ends the mode (mode 0) once the CPU
-// is out of state 57 (cover_approach).
+// is out of state 57 (0x39 FlipDownedOpponentAttacker: turning a downed opponent over).
 void ai_mode_44_c_left() {
     AiBlock *b = g_ai_cur_block;
     s16 step = (s16)b->step;
@@ -1360,7 +1360,7 @@ void ai_mode_44_c_left() {
     }
     if (step != 1)
         return;
-    if (g_ai_self->state == state::FlipDownedOpponentAttacker)  // cover_approach
+    if (g_ai_self->state == state::FlipDownedOpponentAttacker)  // turning the downed opponent over
         return;
     u16 where = b->flags;
     b->mode = ai_mode::Think;

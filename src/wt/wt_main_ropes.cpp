@@ -268,7 +268,7 @@ void ropes_tick() {
 // (the overlay's camera code uses it as the in-ring test). The name "near zero" is the symbol's.
 // No Mercy: barrier_side_get (0x80023234). Not the same function: that one reads a barrier word; this is a
 // float range test, ported from the asm alone.
-s32 vec_xz_near_zero(f32 x, f32 z) {
+s32 point_in_ring_area(f32 x, f32 z) {
     const f32 ax = x < 0.0f ? -x : x;  // abs.s
     if ((f64)ax < 280.0) {             // 0x80033FD0 (f64)
         const f32 az = z < 0.0f ? -z : z;
@@ -351,20 +351,20 @@ void rope_pull_to(s16 side, s16 rope, s16 kind, s16 frames, f32 along, f32 out, 
     mem_w16(rec + 2, (u16)frames);
 }
 
-// N64 0x80010F2C: frees the four 220-byte rope nodes' buffers (0x800581F0-0x80058560), func_8000FECC on each.
+// N64 0x80010F2C: frees the four 220-byte rope nodes' buffers (0x800581F0-0x80058560), rope_side_free on each.
 // No Mercy: rope_side_free (0x80022098). Not the same function: this is No Mercy's ropes_free (0x800230E4); No
-// Mercy's rope_side_free is World Tour's func_8000FECC.
-void rope_side_free() {
+// Mercy's ropes_free is World Tour's rope_side_free.
+void ropes_free() {
     u32 node = 0x800581F0;  // rope nodes, 4 x 220 bytes
     do {
-        func_8000FECC(node);
+        rope_side_free(node);
         node += 220;
     } while (node != 0x80058560);
 }
 
 // N64 0x8000FECC: frees a rope node's two buffers (+12 and +16, heap_free) and clears both words.
 // (Group file has no counterpart; wt_main_ropes.cpp notes this is No Mercy's rope_side_free (0x80022098).)
-void func_8000FECC(u32 node) {
+void rope_side_free(u32 node) {
     heap_free(mem_u32(node + 12));
     mem_w32(node + 12, 0);
     heap_free(mem_u32(node + 16));

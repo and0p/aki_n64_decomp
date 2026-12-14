@@ -338,7 +338,7 @@ s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
 // No Mercy: hud_init (0x800DDB10) is a wrong pairing; the code is No Mercy's arena_props_build (0x80023E9C,
 // nm_main_object_models.cpp). Against that: 7 scenery models in fixed order with no context / Start-button
 // alternatives; the rings / pools / meshes / textures come before the effect quad; the effect frames go through
-// file_read_cached and hud_tint_text; 4 objects with 92-byte records and no +0x20..+0x28 clear, every object node
+// tex_pair_load and tlut_channel_to_ia16; 4 objects with 92-byte records and no +0x20..+0x28 clear, every object node
 // built and all bound to model 0x80087598 (No Mercy model 0); the last node group sets its vertex list inline
 // (node_attach_display and the record words) where No Mercy calls node_set_vtx_dl.
 // - scenery_object x 7 into 0x800873A0 / 9C / A4 / A8 / 94 / 90 / 98;
@@ -346,7 +346,7 @@ s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
 //   0x800893E0 of file 6726; four textures 0x80089420 (files 6745 / 6744);
 // - the effect quad at 0x80088EC0 (x, y -40..40, s 16..1007, t 1008..15, colour 0, 0, 0, 255);
 // - its 26 frames into 0x80088F00 (file 2270 + i, palette 2257 + i for i < 12, else 2269), each palette tinted
-//   (hud_tint_text channel 1);
+//   (tlut_channel_to_ia16 channel 1);
 // - objects 0-3: node 0x80087020 + 220 i (kind 3, origin) bound to 0x80087598 / 0x8008739C, on the draw list,
 //   hidden; model record A_OBJ_MODELS + 92 i cleared; effect state 0x80087CA0 + 1544 i and debris 0x80088FD0 + i = 0;
 // - four nodes 0x80088FE0 bound the same way, hidden, s8 0x80088FD4 + 2 i = -1;
@@ -354,7 +354,7 @@ s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
 //   0x80089828 (2330 / 2329), their display lists 0x80089830 / 0x80089A30;
 // - four nodes 0x800894B0 drawing that quad with the first list (hidden, record f32 +36 = -2000.0),
 //   s8 0x80089C71 + 2 i = -1.
-void hud_init() {
+void arena_props_build() {
     // The scenery models (No Mercy's 0x80084DF0 display-list slots).
     mem_w32(0x800873A0, scenery_object(0x80087638, 0x80047C0C, 0x80047C14, 2));
     mem_w32(0x8008739C, scenery_object(0x80087598, 0x80047C0C, 0x80047C10, 2));
@@ -383,15 +383,15 @@ void hud_init() {
     for (u32 i = 0; i < 26; i++) {
         const s16 file = (s16)(0x8DE + i);
         const s16 pal = (i < 12) ? (s16)(0x8D1 + i) : (s16)2269;
-        file_read_cached(0x80088F00 + 8 * i, file, pal);
-        hud_tint_text(mem_u32(0x80088F04 + 8 * i), 1);
+        tex_pair_load(0x80088F00 + 8 * i, file, pal);
+        tlut_channel_to_ia16(mem_u32(0x80088F04 + 8 * i), 1);
     }
 
     // The objects' nodes and model records.
     for (u32 i = 0; i < 4; i++) {
         const u32 node = 0x80087020 + 220 * i;  // the objects' render nodes (No Mercy A_OBJ_NODES)
         node_init(node, 3, 0.0f, 0.0f, 0.0f);
-        func_800106CC(node, 0x80087598, mem_u32(0x8008739C), 0);  // node_bind_model_ex
+        node_bind_model_ex(node, 0x80087598, mem_u32(0x8008739C), 0);  // node_bind_model_ex
         draw_list_add_unique(node);
         const u32 rec = mem_u32(node + 20);
         mem_w32(rec, mem_u32(rec) | 0x80);
@@ -413,7 +413,7 @@ void hud_init() {
     for (u32 i = 0; i < 4; i++) {
         const u32 node = 0x80088FE0 + 220 * i;
         node_init(node, 3, 0.0f, 0.0f, 0.0f);
-        func_800106CC(node, 0x80087598, mem_u32(0x8008739C), 0);  // node_bind_model_ex
+        node_bind_model_ex(node, 0x80087598, mem_u32(0x8008739C), 0);  // node_bind_model_ex
         draw_list_add_unique(node);
         const u32 rec = mem_u32(node + 20);
         mem_w32(rec, mem_u32(rec) | 0x80);
@@ -426,8 +426,8 @@ void hud_init() {
     vtx_set_xy(vtx + 16, 28, -26, 487, 487, 0, 0, 0, 255);
     vtx_set_xy(vtx + 32, -28, 26, 7, 7, 0, 0, 0, 255);
     vtx_set_xy(vtx + 48, 28, 26, 487, 7, 0, 0, 0, 255);
-    file_read_cached(0x80089820, 2328, 2327);
-    file_read_cached(0x80089828, 2330, 2329);
+    tex_pair_load(0x80089820, 2328, 2327);
+    tex_pair_load(0x80089828, 2330, 2329);
     dl_textured_quad(0x80089820, 0x80089830, vtx);
     dl_textured_quad(0x80089828, 0x80089830 + 512, vtx);
 

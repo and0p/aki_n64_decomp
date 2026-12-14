@@ -6,6 +6,7 @@ addr = 0x8013B54C
 name = "rng_match"
 desc = "The match LCG (s = s * 0x5D588B65 + inc), returning (s & 0xFFFFF) / 1000, redrawn while that is 1000 or more."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012E07C, method = "ported against it (src/wm2000/wm_rng.cpp)", status = "likely" }
 proto = "s32 rng_match()"
 name_basis = ["code", "earlier_game"]
 port = "src/wm2000/wm_rng.cpp"
@@ -16,6 +17,7 @@ addr = 0x800EE5D0
 name = "wrestler_update"
 desc = "One slot's frame update: fills the handler context block (0x801588F0) from the record and input entry, clears per-frame bits, runs the per-frame helpers (hit count, spirit, idle, tag rules, hit flash, timed presses, move step) and calls the state handler."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E5890, method = "ported against it (src/wm2000/wm_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void wrestler_update(s32 slot)"
 port = "src/wm2000/wm_wrestler.cpp"
@@ -26,6 +28,7 @@ addr = 0x800FA644
 name = "ai_update"
 desc = "The CPU's per-frame AI step for a slot (from wrestler_tick before the state handler): sets the AI pointers, clears the pad, reads both situations, distance / angle, height, corner and zone data, then runs the AI mode. Unlike No Mercy it has no move-set / list pointers or opponent's-partner pointer, and can measure the distance between rope side points."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F03F0, method = "ported against it (src/wm2000/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_update(s8 slot)"
 port = "src/wm2000/wm_ai.cpp"

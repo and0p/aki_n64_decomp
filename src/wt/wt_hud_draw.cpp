@@ -125,7 +125,7 @@ void hud_sprite_alloc(u32 sprite) {
 // Revenge: hud_node_build (0x800905A4). No difference found.
 // - node_init (kind 5 at the origin), node_attach_display(node, 0), draw_list_add_unique.
 // - Its matrix at +156 = look-at (eye (0, 240, -1), at (0, 240, 0), up (0, -1, 0)) x ortho (0..480, 0..240,
-//   near -1, far 10, scale 1); mtx_mul4 writes straight into node + 156 in the original, the host multiplies into a
+//   near -1, far 10, scale 1); mtx_mul writes straight into node + 156 in the original, the host multiplies into a
 //   local and copies it there.
 // - Byte +25 = 1; hidden (display record flag 0x80), display record +36 = -5000 (f32 0x800E6864), +32 = 100.
 void hud_node_build(u32 node) {
@@ -135,7 +135,7 @@ void hud_node_build(u32 node) {
     f32 ortho[16], look[16], product[16];
     mtx_ortho(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_lookat(look, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
-    mtx_mul4(look, ortho, product);  // the original's third argument is node + 156 itself
+    mtx_mul(look, ortho, product);  // the original's third argument is node + 156 itself
     for (u32 i = 0; i < 16; i++)
         mem_wf32(node + 156 + 4 * i, product[i]);
     u32 disp = mem_u32(node + 20);

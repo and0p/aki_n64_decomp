@@ -1393,13 +1393,13 @@ s32 input_run(WrestlerCtx *ctx) {
 
 // N64 0x800F3E88: state 0x00, every wrestler before the bell.
 // - Step 0: plays the waiting pose (6808 on the apron, flags5c 0x10, else 6807) and applies the two
-//   per-wrestler stamps by bonus_flags bits 0x01 (func_800140FC) and 0x02 (func_80014594, No Mercy's
+//   per-wrestler stamps by bonus_flags bits 0x01 (face_texture_restore) and 0x02 (blood_stamp_apply, No Mercy's
 //   blood_stamp_apply).
 // - Step 1: waits for the bell (0x80175790 bit 0), then the bounding box and standing.
 // No Mercy: state_00_pre_bell (0x800E5DA0).
 // - The pose is 6808 / 6807 by flags5c 0x10 where No Mercy plays 11745 (location 0x02) or
 //   anim_pick(ctx, 7, 0).
-// - bonus_flags 0x01 calls func_800140FC (No Mercy has no such call).
+// - bonus_flags 0x01 calls face_texture_restore (No Mercy has no such call).
 // - No corner start (No Mercy's flags_e9 0x04 into 0x1B with 12959).
 void state_00_pre_bell(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1407,9 +1407,9 @@ void state_00_pre_bell(WrestlerCtx *ctx) {
         wrestler_anim_invalidate(w);
         wrestler_set_anim(w, (w->flags5c & flags5c::OnApron) ? 6808 : 6807, 0);
         if (w->bonus_flags & bonus_flags::RegionBrokenInHold)
-            func_800140FC(w->slot);
+            face_texture_restore(w->slot);
         if (w->bonus_flags & bonus_flags::Bled)
-            func_80014594(w->slot);  // No Mercy's blood_stamp_apply
+            blood_stamp_apply(w->slot);  // No Mercy's blood_stamp_apply
         w->state_step++;
     } else if (w->state_step == 1) {
         if (mem_u8(A_MATCH_FLAGS) & match_flags0::BellRung) {  // the bell has rung (No Mercy's g_match_flags[0] 0x01)

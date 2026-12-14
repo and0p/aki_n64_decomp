@@ -13,18 +13,18 @@ namespace revenge {
 // next sibling the following node (no 0x80048060 sibling table), the files are 1114 / 1115 / 1116, the material is
 // material_dl_build_prim(part) with no alpha argument, the display record's +36 is 100.0, and kind-0 nodes are
 // hidden after the build (+24 = 0x80). Parts are 44 bytes, the child link is +4 and the next link +8.
-// - root: hud_node_init(nodes, parts, kind 4, origin); its child (+4) = node 1;
-// - nodes 1-19: hud_node_init, node_setup_part(node, part, 0, 1114, parent = root, child = 0, next = node + 220),
+// - root: node_sprite_init(nodes, parts, kind 4, origin); its child (+4) = node 1;
+// - nodes 1-19: node_sprite_init, node_setup_part(node, part, 0, 1114, parent = root, child = 0, next = node + 220),
 //   texture_load_bind(part, 1115, 1116), material_dl_build_prim(part), display record +36 = 100.0, hidden when the
 //   limb's kind is 0;
 // - node 19's next link (+4188 = 19 x 220 + 8) cleared.
 void limb_shadows_init(u32 nodes, u32 parts) {
-    hud_node_init(nodes, parts, 4, 0.0f, 0.0f, 0.0f);
+    node_sprite_init(nodes, parts, 4, 0.0f, 0.0f, 0.0f);
     u32 node = nodes + 220;
     mem_w32(nodes + 4, node);  // the root's child: node 1
     u32 part = parts + 44;
     for (u32 i = 1; i < 20; i++) {
-        hud_node_init(node, part, 4, 0.0f, 0.0f, 0.0f);
+        node_sprite_init(node, part, 4, 0.0f, 0.0f, 0.0f);
         u32 next = node + 220;
         node_setup_part(node, part, 0, 1114, nodes, 0, next);
         texture_load_bind(part, 1115, 1116);
@@ -92,7 +92,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
         f32 dx = px - mem_f32(joint + 0x54);  // pt_a_world.x
         pz = dz;
         px = dx;
-        f32 ang = func_80003A3C(dz, dx);  // atan2 (No Mercy's atan2f_n64(dz, dx))
+        f32 ang = atan2f_n64(dz, dx);  // atan2 (No Mercy's atan2f_n64(dz, dx))
         f32 sq = dx * dx;
         f32 sum = sq + dz * dz;
         f32 deg = (f32)((f64)ang * 57.29577951308232);
@@ -121,9 +121,9 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
         f32 sx = (f32)((f64)(f32)(s32)(lenw & 0xFF) * 0.015625);
         f32 sz = (f32)((f64)(f32)(s32)mem_u8(0x800308A8 + i) * 0.015625);
         f32 sc[16], rot[16], m[16];
-        func_8001BE70(sc, sx, 1.0f, sz);  // guScaleF (No Mercy's mtx_scale)
+        mtx_scale(sc, sx, 1.0f, sz);  // guScaleF (No Mercy's mtx_scale)
         mtx_rotate_y(rot, deg);
-        func_80001C28(sc, rot, m);  // the original's third argument is sh + 28 itself
+        mtx_mul(sc, rot, m);  // the original's third argument is sh + 28 itself
         mtx_set_translation(m, -mem_f32(joint + 0x54), y, mem_f32(joint + 0x5C));
         for (u32 k = 0; k < 16; k++)
             mem_wf32(sh + 28 + 4 * k, m[k]);
@@ -133,9 +133,9 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
 // N64 0x8000DD0C: runs one step of model loading for the first slot whose step (0x800566E8 + slot) is >= 0, then
 // returns (one slot per call). It syncs with the graphics thread (gfx_sync_none) first, then:
 //  0: clears the slot's name bank (A_SLOT_BANK);
-//  1: looks up the profile (func_8002B7E0(model name 0x800566E0[slot], bank)) and loads the model from its bytes
-//     +36..+40 (func_8000CFD4);
-//  2 / 3: model_load_textures(slot, 0) / (slot, 1);
+//  1: looks up the profile (attire_record_get(model name 0x800566E0[slot], bank)) and loads the model from its bytes
+//     +36..+40 (wrestler_model_reload);
+//  2 / 3: model_load_parts(slot, 0) / (slot, 1);
 //  then the step advances; any other step becomes -1 (loaded).
 // No Mercy: wrestler_models_load_tick (0x80015B68). Only the first active slot is stepped per call (No Mercy steps
 // all four); step 0 clears the bank instead of copying name / costume; step 1 is one call with the profile's bytes
@@ -152,16 +152,16 @@ void wrestler_models_load_tick() {
             break;
         case 1: {
             // 0x800566E0: s16[4], each slot's model name id
-            u32 prof = func_8002B7E0(mem_s16(0x800566E0 + 2u * (u32)slot), mem_s16(A_SLOT_BANK + 2u * (u32)slot));
-            func_8000CFD4((s16)slot, mem_s16(0x800566E0 + 2u * (u32)slot), mem_u8(prof + 37), mem_u8(prof + 36),
+            u32 prof = attire_record_get(mem_s16(0x800566E0 + 2u * (u32)slot), mem_s16(A_SLOT_BANK + 2u * (u32)slot));
+            wrestler_model_reload((s16)slot, mem_s16(0x800566E0 + 2u * (u32)slot), mem_u8(prof + 37), mem_u8(prof + 36),
                           mem_s8(prof + 38), mem_s8(prof + 39), mem_s8(prof + 40));
             break;
         }
         case 2:
-            model_load_textures((s16)slot, 0);
+            model_load_parts((s16)slot, 0);
             break;
         case 3:
-            model_load_textures((s16)slot, 1);
+            model_load_parts((s16)slot, 1);
             break;
         default:
             mem_w8(step, (u8)-1);

@@ -1179,7 +1179,7 @@ void ai_mode_run(s16 mode) {
     case ai_mode::Think: ai_mode_0_think(); return;
     case ai_mode::EngageNearbyOpponent: ai_mode_1_engage(); return;
     case ai_mode::GrappleApproach: ai_mode_2_grapple_approach(); return;
-    case ai_mode::RunInAndCounter: ai_mode_3_strike(); return;
+    case ai_mode::StrikeThenReact: ai_mode_3_strike(); return;
     case ai_mode::ShortBlockHold: ai_mode_4_hold_r(); return;
     case ai_mode::PinDownedOpponent: ai_mode_5_pin(); return;
     case ai_mode::Strike: ai_mode_6_strong_strike(); return;
@@ -1199,7 +1199,7 @@ void ai_mode_run(s16 mode) {
     case ai_mode::WalkToOpponentBriefly: ai_mode_20_walk_to_opponent_timed(); return;
     case ai_mode::HeadForRing: ai_mode_21_apron(); return;
     case ai_mode::DropOffApron: ai_mode_22_leave_ring(); return;
-    case ai_mode::WalkToOpponent: ai_mode_23_dive_to_floor(); return;
+    case ai_mode::DiveAtOpponentOnFloor: ai_mode_23_dive_to_floor(); return;
     case ai_mode::Taunt: ai_mode_24_taunt(); return;
     case ai_mode::HeadForOpponent: ai_mode_25_walk_to_opponent(); return;
     case ai_mode::Run: ai_mode_26_run(); return;
@@ -1212,7 +1212,7 @@ void ai_mode_run(s16 mode) {
     case ai_mode::WalkToDownedOpponent: ai_mode_33_approach_downed(); return;
     case ai_mode::TauntAtOpponent: ai_mode_34_taunt_hold(); return;
     case ai_mode::RunThenMove: ai_mode_35_grapple_move(); return;
-    case ai_mode::PressCLeftAtDownedOpponent: ai_mode_36_flip_over(); return;
+    case ai_mode::FlipDownedOpponent: ai_mode_36_flip_over(); return;
     case ai_mode::ReactToDazedOpponent: ai_mode_37_react_dazed(); return;
     case ai_mode::GetUp: ai_mode_38_get_up(); return;
     case ai_mode::Wander: ai_mode_39_wander(); return;

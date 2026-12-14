@@ -244,7 +244,7 @@ the entry it lines up with (state names from No Mercy's `state_enum.toml`, mode 
 | 26 | `ai_mode_25_state_AA_ladder_climb` |  |  |
 | 27 | `ai_mode_27` |  |  |
 | 28 | `ai_mode_28_leave_ring` | 36 LeaveRingThroughRopes | alignment, 0.80 |
-| 29 | `ai_mode_29_walk` | 37 WalkToOpponent | alignment, 0.84 |
+| 29 | `ai_mode_29_walk` | 37 DiveAtOpponentOnFloor | alignment, 0.84 |
 | 30 | `ai_mode_30` |  |  |
 | 31 | `ai_mode_31` |  |  |
 | 32 | `ai_mode_32` |  |  |

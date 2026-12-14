@@ -180,7 +180,7 @@ u32 *file_read(u32 *info, u16 id, u32 dest) {
         u32 buf = heap_alloc(rec[3]);
         rom_dma(rec[0], buf, (s32)rec[3]);
         lzss_decode(buf, dest);
-        func_800009A0(buf);  // heap free
+        heap_free(buf);  // heap free
     } else {
         rom_dma(rec[0], dest, (s32)rec[2]);
     }
@@ -192,7 +192,7 @@ u32 *file_read(u32 *info, u16 id, u32 dest) {
 }
 
 // N64 0x80003944: starts sound effect n (func_80022DF4, the music library) and returns its handle.
-u32 func_80003944(s16 n) {
+u32 sfx_start(s16 n) {
     return func_80022DF4((s16)n);
 }
 
@@ -200,7 +200,7 @@ u32 func_80003944(s16 n) {
 // 0 when there is one, passes the word at 0x800571EC to func_80023698, starts effect (n, vol, pan, restart, prio)
 // through func_80022E74 (each argument cut to s16), and keeps the handle in 0x8003BAE0 and (s16)vol as a word in
 // 0x8003BAE4 (the music volume).
-void func_80003AE8(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
+void music_effect_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
     u32 handle = mem_u32(0x8003BAE0);  // music handle (No Mercy: A_MUSIC_HANDLE)
     if (handle != 0)
         func_800230D8(handle, 0);

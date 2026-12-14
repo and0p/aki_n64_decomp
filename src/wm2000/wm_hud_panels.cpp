@@ -118,7 +118,7 @@ void hud_draw_all(s32 skip) {
 // No Mercy: hud_free_nodes (0x800DE6EC). Largely the same list at this game's addresses, with these differences:
 // - No panel digit nodes (4 x 3).
 // - New: the node 0x801552E0 (its word 0x801552F0 cleared first), three heap blocks (words 0x801553BC,
-//   func_800009A0) and 19 pairs at 0x801553C8.
+//   heap_free) and 19 pairs at 0x801553C8.
 // - Two more sprite pairs at 0x80156988 / 0x801569F0.
 // - The panel sprites are six per slot (frame, bar, two SPECIAL badges, empty badge, marker) plus 0x80157AE0, freed
 //   four times; there is no name sprite.
@@ -128,7 +128,7 @@ void hud_draw_all(s32 skip) {
 // - node_free_buffers: the five clock glyph nodes (0x80155470, 220 apart).
 // - ptr_pair_free: the 11 digit glyph pairs (0x801558C0).
 // - Word 0x801552F0 = 0, node_free_buffers(0x801552E0).
-// - func_800009A0 (heap free) on the three words at 0x801553BC (not cleared).
+// - heap_free (heap free) on the three words at 0x801553BC (not cleared).
 // - ptr_pair_free: 19 pairs at 0x801553C8.
 // - sprite_free: pin count 1-3 and shadows (0x80155AD8, 0x80155B78); count-out tens / ones and shadows (2 x 10,
 //   A_CO_SPRITES / A_CO_SHADOW_SPRITES, 520 apart); 2 + 2 at 0x80156988 / 0x801569F0.
@@ -147,7 +147,7 @@ void hud_free_nodes() {
     mem_w32(A_HUD_CAPTION_NODE_DL, 0);
     node_free_buffers(A_HUD_CAPTION_NODE);  // ? a node No Mercy's list does not have (its +0x10 word cleared first)
     for (u32 i = 0; i < 3; i++)
-        func_800009A0(mem_u32(A_HUD_CAPTION_BUFS + 4 * i));  // heap free; the words are not cleared
+        heap_free(mem_u32(A_HUD_CAPTION_BUFS + 4 * i));  // heap free; the words are not cleared
     for (u32 i = 0; i < 19; i++)
         ptr_pair_free(A_HUD_CAPTION_GLYPHS + 8 * i);
     for (u32 i = 0; i < 3; i++) {

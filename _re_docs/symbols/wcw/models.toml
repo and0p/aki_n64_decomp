@@ -5,51 +5,73 @@
 [[func]]
 addr = 0x800095C0
 name = "anim_headers_load"
-proto = "void anim_headers_load(void)"
-desc = "DMAs the first 4 bytes (header word) of each of the 2598 animation files into g_anim_headers."
-status = "confirmed"
+proto = "void anim_headers_load()"
+desc = "Reads the 4-byte header word of each of the 2598 animation files (file ids 2901-5498) into g_anim_headers, through a small heap buffer; called by models_init."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80009678
 name = "anim_frame_count"
 proto = "s16 anim_frame_count(s16 anim_id)"
-desc = "Frame count of an animation: low 16 bits of its header word."
-status = "confirmed"
+desc = "Frame count of an animation: the s16 low half of its header word (table indexed from anim 2901, unchecked)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_anim.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800096F4
 name = "anim_pose_class"
 proto = "s16 anim_pose_class(s16 anim_id)"
-desc = "Pose class of an animation: header bits 26-30 (copied to Wrestler.pose every frame)."
-status = "confirmed"
+desc = "Pose class of an animation: header word bits 26-30. Unlike No Mercy the result is masked to 5 bits."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_anim.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000992C
 name = "models_init"
-proto = "void models_init(void)"
-desc = "Match start: allocates g_anim_headers and four 0x6880-byte animation stream buffers, loads headers and file 618, builds the inverse bind matrices from g_bind_xy. [Paired with Revenge models_init (0x80008810) by the earlier World Tour -> Revenge match (World Tour named models_init (from_wcw.toml, now)), likely]"
-status = "confirmed"
+proto = "void models_init()"
+desc = "Match-start set-up of the model system: allocates and loads the animation headers and table (file 618), sets up the four animation stream buffers and records, the rope tables, the inverse bind matrices for joints 1-19, and stores the PI handle used by the animation streams."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80009D00
 name = "model_animate"
-desc = "Per-frame skeleton update for one wrestler model: switches animation, decodes or interpolates the frame, blends from the previous animation, builds the skin matrices and the world joint positions. [Paired with Revenge model_animate (0x80008CE8) by the earlier World Tour -> Revenge match (World Tour named model_animate (from_wcw.toml, now)), likely]"
+desc = "Per-frame skeleton update of one wrestler model: switches animation, decodes or interpolates the frame, blends from the previous animation, builds the skin matrices and world joint positions. World Tour has no carried-wrestler y offset and no tilts."
 status = "likely"
 notes = "Odd frames interpolate (model_decode_frame_interp), even frames decode a keyframe (model_decode_frame). set_anim flag (0x800F0640[slot]): bit 0 shifts pos so the new animation's pelvis xz lands where the old one was; bit 1 blends the first 5 frames from the previous pose (weights 0.75/0.6/0.45/0.3/0.15 at 0x8002D410). Joint 5 (head) is aimed at a look-at target when one is passed (from head_look_update, 0x800F0658 + slot*12)."
+proto = "void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, u32 look, s8 mode)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000A42C
 name = "anim_stream_open"
-proto = "void anim_stream_open(s16 slot, u16 anim_id)"
-desc = "Starts streaming an animation file (always stored raw) into the slot's ring buffer: DMAs the first 128 bytes after the 4-byte header."
-status = "confirmed"
+proto = "void anim_stream_open(s16 slot, s16 anim)"
+desc = "Starts streaming an animation file into the slot's ring buffer: sets the ROM, read and write pointers past the 4-byte header and DMAs the first up-to-128 bytes. World Tour does that first DMA inline."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000A500
 name = "anim_stream_next"
 proto = "void anim_stream_next(s16 slot)"
-desc = "Queues a PI DMA of the next 128 bytes of the slot's animation file."
-status = "confirmed"
+desc = "Queues a PI DMA of the next piece (up to 128 bytes) of the slot's animation file into its stream buffer, if bytes remain, and advances the stream pointers without waiting."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000A2E0
@@ -62,99 +84,146 @@ status = "confirmed"
 addr = 0x8000A5C4
 name = "model_build_skin"
 proto = "void model_build_skin(s16 slot)"
-desc = "Walks the joints in g_joint_order: child position = parent position + (bind offset) * parent rotation, then joint matrix = rotation + position, skin matrix = inverse bind * joint matrix into the render node. [Paired with Revenge model_build_skin (0x80009B84) by constants (score 0.92), and the earlier World Tour -> Revenge match, likely]"
-status = "confirmed"
+desc = "Walks the joints in g_joint_order (parents first), placing each from its parent's matrix and bind offset and writing the joint and skin matrices for the model's render nodes. World Tour keeps joint matrices in RDRAM at 0x8004AAF0."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000A7F0
 name = "model_blend_prev"
-proto = "void model_blend_prev(s16 slot, s16 frame, u8 flags)"
-desc = "Blends the new animation's first frames toward the previous pose (weights at 0x8002D410). [Paired with Revenge model_blend_prev (0x80009D98) by the earlier World Tour -> Revenge match (World Tour named model_blend_prev (from_wcw.toml, now)), guess]"
+proto = "void model_blend_prev(s16 slot, s16 frame, s8 mode)"
+desc = "In the first frames (0-4) of a new animation, moves each joint's rotation (and a root joint's position) toward the previous pose by the frame's weight (table 0x8002D410). No mode bit 8 y re-centring as in No Mercy."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000ABA0
 name = "model_decode_frame"
 proto = "void model_decode_frame(s16 slot)"
-desc = "Decodes one keyframe (19 joints) from the stream into the slot's joint records. [Paired with Revenge model_decode_frame (0x8000A310) by the earlier World Tour -> Revenge match (World Tour named model_decode_frame (from_wcw.toml, now)), likely]"
-status = "confirmed"
+desc = "Queues the next piece of the slot's animation stream, then decodes one keyframe (joints 1-19) from the stream's read pointer into the joint records."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000AC80
 name = "model_decode_frame_interp"
-proto = "void model_decode_frame_interp(s16 slot, s16 phase)"
-desc = "Odd frame: decodes the next keyframe into a temp buffer and moves each joint halfway to it (angles by the shortest arc). [Paired with Revenge model_decode_frame_interp (0x80009784) by the earlier World Tour -> Revenge match (World Tour named model_decode_frame_interp (from_wcw.toml, now)), guess]"
-status = "confirmed"
+proto = "void model_decode_frame_interp(s16 slot, s16 a1)"
+desc = "In-between frame: advances the stream, decodes the next keyframe into scratch buffers and moves every joint toward it by the phase's weight (angles the short way round)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000AF78
 name = "anim_decode_joint"
-proto = "u8 *anim_decode_joint(u8 *src, f32 *rot, f32 *pos)"
-desc = "Decodes one joint: u32 with three 10-bit angles (x 360/1024 deg); bit 31 adds a position, absolute (bit 30 clear, 4 bytes 11/11/10-bit sign-magnitude) or delta from the last absolute one (bit 30 set, 3 sign-magnitude bytes x 0.5). Returns the next src. [Paired with Revenge anim_decode_joint (0x8000AA70) by constants (score 1.00), and the earlier World Tour -> Revenge match, likely]"
-status = "confirmed"
+proto = "u32 anim_decode_joint(u32 src, u32 rot, u32 pos)"
+desc = "Decodes one joint from the animation stream: three 10-bit angles, plus an absolute or delta position when bit 31 is set; returns the next source address."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000B1B0
 name = "anim_frame_events"
 proto = "void anim_frame_events(s16 slot, s16 frame)"
-desc = "Fires the 8 (frame, event) byte pairs at file 618 bytes 16-31 whose frame matches: 1-189 sound events, 190-199 the wrestler's own calls, 200-219 rope deflections, 220-243 limbs grabbing / releasing ropes. [Paired with Revenge anim_frame_events (0x8000AD00) by the earlier World Tour -> Revenge match (World Tour named anim_frame_events (from_wcw.toml, now)), likely]"
-status = "confirmed"
+desc = "Fires the animation's 8 (frame, event) pairs whose frame matches: sounds, the wrestler's voice calls (190-199), rope deflections and limbs grabbing or releasing ropes. No specials or hand shapes as in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x80008BD0
 name = "mtx_rotate_xyz"
 proto = "void mtx_rotate_xyz(f32 *m, f32 ax, f32 ay, f32 az)"
-desc = "Row-vector rotation matrix from three Euler angles in degrees (the joint angle convention of the animations)."
-status = "confirmed"
+desc = "Builds a joint rotation matrix from three Euler angles in degrees (the animations' convention) into a host matrix, zero translation."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
+notes = "Renamed from mtx_rotate_xyz (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000BB8C
 name = "model_build_nodes"
 proto = "void model_build_nodes(s16 slot)"
-desc = "Loads the 22 mesh parts of a wrestler's costume into render nodes 1-22 (body list by body type, head parts by head variant) and sets up the seam vertices that follow a neighbouring bone. [Paired with Revenge model_build_nodes (0x8000BDD0) by the earlier World Tour -> Revenge match (World Tour named model_build_nodes (from_wcw.toml, now)), likely]"
-status = "confirmed"
+desc = "Builds a wrestler model's 23 render nodes from its costume record: body-part meshes for bones 1-19, head meshes by head variant, the optional third head mesh and the feet extras, then the seam vertex splits."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000BF70
 name = "model_load_textures"
-proto = "void model_load_textures(s16 slot, s16 half)"
-desc = "Loads texture and palette per node from the costume record (half 0: nodes 1-12 plus head, half 1: nodes 13-22). [Paired with Revenge model_load_textures (0x8000C1B8) by the earlier World Tour -> Revenge match (World Tour named model_load_textures (from_wcw.toml, now)), likely]"
-status = "confirmed"
+proto = "void model_load_textures(s16 slot, s16 which)"
+desc = "Loads the textures and palettes of a wrestler model's parts from its costume and head records: which 0 does parts 1-12, the head and the face texture; otherwise the mirrored parts 13-22."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000C854
 name = "model_load"
-proto = "void model_load(s16 slot, s16 roster_entry, s16 costume, s16 unused)"
-desc = "Loads a wrestler model for a slot: clears nodes, builds nodes, textures, joint positions and scale. [Paired with Revenge wrestler_model_load (0x8000C91C) by the earlier World Tour -> Revenge match (World Tour named model_load (from_nomercy.toml, now)), likely; name kept: 2.0 against 3.5]"
-status = "confirmed"
+proto = "void model_load(s16 slot, s16 roster_entry, s16 costume, s16 unused, s8 a4, s8 a5, s8 a6)"
+desc = "Loads a wrestler slot's model for a roster entry, costume and variant (clamped): inits the 23 nodes / parts, builds nodes, loads textures, computes part bounds and sets up the limb shadows. No appearance, blood or face buffers as in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_models.cpp"
+ported = "full"
+notes = "Renamed from model_load (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80005D20
 name = "mesh_load"
-proto = "void mesh_load(void *part, u16 file)"
-desc = "Loads a mesh part file and converts it: 8-byte vertices to N64 Vtx, triangle index triples to G_TRI2/G_TRI1 commands. [Paired with Revenge mesh_part_load (0x8000498C) by the earlier World Tour -> Revenge match (World Tour named mesh_load (from_nomercy.toml, now)), likely; name kept: 2.0 against 3.5]"
-status = "confirmed"
+proto = "void mesh_load(u32 part, u16 file)"
+desc = "Loads a mesh part file into a temporary heap block, fills the part record from its header and builds its vertices, triangle list and material list (all heap-allocated), then frees the block."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_textures.cpp"
+ported = "full"
+notes = "Renamed from mesh_load (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80005C14
 name = "mesh_build_vtx"
-proto = "u8 *mesh_build_vtx(void *out, u8 *file)"
-desc = "Vertex conversion: pos = (s8 + header offset*16) * (scale+1), s/t = 32 * (u8 + 16*nibble) + 8, normal bytes copied, alpha 0xFF. [Paired with Revenge mesh_verts_build (0x8000486C) by constants (score 1.00), and the earlier World Tour -> Revenge match, likely; name kept: 2.5 against 3.5]"
-status = "confirmed"
+proto = "void mesh_build_vtx(u32 vtx, u32 mesh)"
+desc = "Converts a mesh file's 8-byte vertices into 16-byte N64 Vtx: scaled offset positions, texture coordinates from the header nibbles, normal bytes copied, alpha 255. No wide coordinate mode as in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_textures.cpp"
+ported = "full"
+notes = "Renamed from mesh_build_vtx (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80005AE0
 name = "mesh_build_tris"
-proto = "u32 *mesh_build_tris(void *part, u8 *file)"
-desc = "Packs triangle index triples into G_TRI2 (0xB1) pairs plus a trailing G_TRI1. [Paired with Revenge mesh_tris_build_b (0x800046F0) by the earlier World Tour -> Revenge match (World Tour named mesh_build_tris (from_nomercy.toml, now)), likely; name kept: 2.0 against 3.5]"
-status = "confirmed"
+proto = "void mesh_build_tris(u32 part, u32 mesh)"
+desc = "Writes a mesh part's triangle display list (part +20) from the mesh file: G_TRI2 pairs, a G_TRI1 for an odd last triangle, pipe sync, end. Uses F3DEX opcodes and no geometry-mode commands, unlike No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_textures.cpp"
+ported = "full"
+notes = "Renamed from mesh_build_tris (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80006630
 name = "mesh_split_seam"
-proto = "void mesh_split_seam(void *node, void *part, void *node_b, void *node_a)"
-desc = "Seam skinning: the first header[3]>>4 vertices load with node_a's matrix, the next header[3]&15 with node_b's, the rest with the part's own node."
-status = "confirmed"
+proto = "void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a)"
+desc = "Seam skinning of a model part: when both seam counts are positive, the first A vertices load with node_a's matrix, the next B with node_b's, the rest with the node's own; otherwise the extra records get zero-vertex loads."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_mesh_tex.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x80047BD8
@@ -262,6 +331,7 @@ name = "anim_pick"
 proto = "s16 anim_pick(Wrestler *w, s16 kind, f32 dist)"
 desc = "Returns the base animation id of a kind (0 walk, 1 idle, 2 block, 3-8 block-hit variants) for the wrestler, chosen by its stance style (header traits bits 0x04-0x20), weapon held, an injured body region (condition below 26) and, for walk/idle, the distance (350/355). World Tour has 4 styles and kinds 0-8 only (Revenge 7 styles, kinds 0-12)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4D44, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 notes = "Tables at 0x800E6F40: walk[4] 2911-2914, idle[4] 2901-2904, injured walk[4] 2918/2919/2921/2923, injured idle[4] 2905/2906/2908/2910, block[4] 2969/2972x3, then 6 rows of block-hit [2970, 2973x3]. flags_hi 0x2000 overrides with 3245/3246 (3253/3254 when 0x4000 too). dist is the float third argument; 350/355 thresholds at 0x800E7F40.., its meaning is not traced. Renamed from wrestler_base_anim (2026-12-10): checked against this game's code."
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -272,6 +342,7 @@ addr = 0x800C3C6C
 name = "grapple_anim_attacker"
 desc = "Starts the attacker's grapple-lock pose by its flags78 (front 2936, rear 2940, corner 2944, defender on apron 2948, attacker on apron 2952, test of strength 2957, mutual 2934): sets the per-slot facing to turn to and turn frames, slides to the lock offset from the opponent, and sets turn_step."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CD990, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void grapple_anim_attacker(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -282,6 +353,7 @@ addr = 0x800C421C
 name = "grapple_defender_anim"
 desc = "Sets the defender's lock-up pose and place by the attacker's grab kind: facing to turn to, turn frames, animation (2937/2941/2945/2949/2953/2958/2935) and position on point_120."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CDC04, method = "ported against it (src/wt/wt_grapple.cpp)", status = "likely" }
 proto = "void grapple_defender_anim(Wrestler *w, Wrestler *att)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_grapple.cpp"
@@ -293,6 +365,7 @@ addr = 0x800C46EC
 name = "grapple_timer"
 desc = "The grapple's input window: counts the wrestler's count_timer down and returns 1 with a move input (A/B/C-down; from behind A/B, plus L/R in team matches) or the finisher call, 2 after playing the break animation when it runs out, else 0. No return 3 and no move_allowed tests, unlike Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800CDF40, method = "ported against it (src/wt/wt_ladder.cpp)", status = "likely" }
 proto = "s32 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ladder.cpp"
@@ -329,6 +402,7 @@ name = "vec_xz_dist_angle"
 proto = "f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out)"
 desc = "Returns the x/z distance from `from` to `to`; fills out (if not null) with {dx, distance, dz, angle (4096 a turn)}. Uses vec_xz_polar where Revenge inlines sqrt/atan2."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3890, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -339,6 +413,7 @@ name = "point_at_offset"
 proto = "void point_at_offset(const Vec3 *origin, const Vec3 *offset, s32 angle, Vec3 *out)"
 desc = "Sets out x/z to origin plus an x/z offset rotated by a 12-bit angle; out y is untouched."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D3E40, method = "ported against it (src/wt/wt_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_math.cpp"
 ported = "full"
@@ -349,6 +424,7 @@ name = "wrestler_translate"
 proto = "void wrestler_translate(Wrestler *w, Vec3 *step)"
 desc = "Moves a wrestler's position and both sets of world joints by `step` in x and z (y untouched)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D6360, method = "ported against it (src/wt/wt_bounds.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_bounds.cpp"
 ported = "full"
@@ -359,6 +435,7 @@ name = "wrestler_slide_to"
 proto = "void wrestler_slide_to(Wrestler *w, Vec3 *target, s16 frames)"
 desc = "Sets up a slide of the wrestler's point_120 to a target over `frames` frames by writing the per-frame xz step into step_vec (+0x32C)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A72FC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -368,6 +445,7 @@ addr = 0x800A3390
 name = "ground_approach_plan"
 desc = "Plans the walk to a spot beside a lying opponent as a quadratic curve through three points in the per-slot record at 0x800F0730 + 48 x slot; sets the curve's t and per-frame step and returns the frame count."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D7128, method = "ported against it (src/wt/wt_down.cpp)", status = "likely" }
 proto = "s16 ground_approach_plan(Wrestler *o, Wrestler *w, Vec3 *target, u32 plan)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_down.cpp"
@@ -379,6 +457,7 @@ name = "ai_learn_strike_reach"
 proto = "void ai_learn_strike_reach(Wrestler *w)"
 desc = "On a strike's hit frame, records for the CPU how far the striking joint reaches (xz distance + 15) and on which frame, per slot and strike kind (8 kinds by this game's move numbers), averaging with earlier strikes and counting them."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C5FBC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 
 # --- animation frame events (file 618 bytes 16-31); see file_formats/animations.md ---
 name_basis = ["code", "earlier_game"]
@@ -389,53 +468,82 @@ ported = "full"
 addr = 0x8000DE1C
 name = "sound_play_event"
 proto = "void sound_play_event(s16 slot, s16 code)"
-desc = "Plays a sound on the wrestler's 3-voice channel. code < 256 is a sound id; code >= 256 is an animation sound event (code - 256): looked up in the event tables at 0x8002D86E (sound id), 0x8002D907 / 0x8002D953 (two play parameters) and 0x8002D9B7 (grunt category), with floor substitutions and crowd events 45-63 routed to crowd_sound_play."
+desc = "Plays a sound for a wrestler slot on its three rotating voices (0x800573C0 + 40 * slot): codes under 256 are sound ids; codes from 256 are animation sound events that may start a controller rumble pattern for a player slot, are dropped or switched to floor variants (24-27 -> 8, 28-29 -> 9) when the root height is under 90, or route crowd reactions (45-63) to crowd_sfx_play."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
+notes = "Renamed from sound_play_event (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000DB2C
 name = "crowd_sound_play"
 proto = "void crowd_sound_play(s16 id)"
-desc = "Plays a sound on the shared (non-wrestler) 3-voice channel at 0x80057488; ids 1025-1044 map through a table at 0x8002D204."
+desc = "Plays a crowd sound on the crowd's own three rotating voices (index word 0x80057488): ids 0-190 as themselves, 1025-1044 through the table at 0x8002D204, anything else nothing; sounds 187-188 / 189+ also set voice byte +8. sfx_play_slot routes crowd-reaction events (45-63) here."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
+notes = "Renamed from crowd_sound_play (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000E5A4
 name = "wrestler_grunt"
-proto = "void wrestler_grunt(s16 voice_set, s8 a, s8 b, s8 c)"
-desc = "Queues the wrestler's own voice sample (voice set 0x800F1848[slot] - 1) for a grunt category 1-6 of an animation sound event."
-status = "guess"
+proto = "void wrestler_grunt(s8 pad, s8 count, s8 on_time, s8 off_time)"
+desc = "Starts a rumble pattern on a controller pad: writes the pad's record (0x80057658 + 4 * pad) with pulse count (& 0x7F), on time, off time and timer 0, run later by rumble_patterns_update. Unlike No Mercy there is no negative-pad check and no low-health boost."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
+notes = "Renamed from wrestler_grunt (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x8000E1B8
 name = "wrestler_voice_sound"
 proto = "s16 wrestler_voice_sound(s16 slot, s16 k)"
-desc = "Sound id of the wrestler's own call k (0 or 1) from the per-roster table at 0x8002E670 (two s16 per wrestler, -1 = none); used by frame events 190/191. [Paired with Revenge wrestler_voice_sound (0x8000E4FC) by the earlier World Tour -> Revenge match (World Tour named wrestler_voice_sound (from_wcw.toml, now)), likely]"
-status = "confirmed"
+desc = "Returns the sound id of a slot's wrestler's own call k (0 or 1) from the per-roster table at 0x8002E670; used by animation frame events 190-191."
+status = "likely"
+name_basis = ["code"]
+port = "src/wt/wt_main_new.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800103B0
 name = "ring_rope_push"
 proto = "void ring_rope_push(s16 kind, s16 side, f32 along)"
-desc = "Starts a rope deflection on one ring side at a position along it (clamped to +-180): kind 1-11 picks which of the 3 ropes (0x80058600 + side*120 + rope*40) move, by how much (+-10) and over how many frames (6/12). Frame events 200-219. [Paired with Revenge ring_rope_push (0x80010200) by the earlier World Tour -> Revenge match (World Tour named ring_rope_push (from_wcw.toml, now)), likely]"
+desc = "Starts a rope deflection on one ring side at a position along it: kind 1-11 picks which ropes move, by how much and for how long (11 resets the side)."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ropes.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000FF08
 name = "rope_anim_set"
-desc = "Fills one rope's deflection record: position, start/end offsets and per-frame steps over n frames. [Paired with Revenge rope_anim_set (0x8000FD34) by constants (score 1.00), likely]"
+desc = "Starts a push on one rope record: along position, up / out targets, displacement jumps to half of them, then per-frame steps over `frames`."
 status = "likely"
+proto = "void rope_anim_set(u32 rec, s16 kind, s16 frames, f32 along, f32 out, f32 up)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_ropes.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800101F0
 name = "rope_attach"
 proto = "void rope_attach(s16 slot, s16 limb, s16 side, s16 rope)"
-desc = "Records that a wrestler's limb holds or stands on rope 'rope' (0 bottom .. 2 top, from the order of the turnbuckle climb) of ring side 'side' (table 0x800587E0, 4 sides x 3 ropes); frame events 221-239. [Paired with Revenge rope_attach (0x80010060) by the earlier World Tour -> Revenge match (World Tour named rope_attach (from_wcw.toml, now)), likely]"
+desc = "Records which slot and limb holds rope `rope` (0-2) of ring side `side` in the holder table 0x800587E0."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x8000B7CC
 name = "rope_release"
 proto = "void rope_release(s16 slot, s16 limb)"
-desc = "Releases a limb's rope attachment (per-slot tables at 0x8004AAB0 rope / 0x8004AAD0 side); frame events 220/230 (all hands/feet) and 240-243. [Paired with Revenge rope_release (0x8000B248) by the earlier World Tour -> Revenge match (World Tour named rope_release (from_wcw.toml, now)), likely]"
+desc = "Lets go of the rope a model's limb holds, if any: clears the rope holder via rope_attach and marks the limb free."
 status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_model.cpp"
+ported = "full"
+

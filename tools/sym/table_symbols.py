@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import align_tables  # noqa: E402
+import pairs  # noqa: E402
 import symdb  # noqa: E402
 
 CONFIG = {
@@ -222,6 +223,7 @@ def main():
     if a.md:
         with open(a.md, "w", encoding="utf-8", newline="\n") as f:
             f.write("".join(md))
+    pairs.update_files(a.game)  # the structured `pair` field, from the descriptions just written
 
 
 if __name__ == "__main__":

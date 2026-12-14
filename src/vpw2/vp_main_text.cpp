@@ -25,7 +25,7 @@ s32 glyph_draw(u32 str, u32 bitmap, s32 x, s32 y, s32 pitch, u32 flags) {
     nib[0] = (u8)(col << 4);   // even x: high nibble
     s32 step = (flags & 2) ? -1 : 1;
     s32 left, right;
-    if ((flags & 0x8000) && mem_u32(0x8003EFB8) != 0) {  // u32: the big-font buffer (tex_pal_load), 0 none
+    if ((flags & 0x8000) && mem_u32(0x8003EFB8) != 0) {  // u32: the big-font buffer (texts_init), 0 none
         if (flags & 4) {
             left = 0;
             right = 23;
@@ -154,7 +154,7 @@ u32 glyph_get(u32 str, u32 flags) {
 // N64 0x80007390: the name id a three-char text code stands for. "pN" / "PN" (third char N): the roster name id of
 // slot N - 1 (& 3), or of the slot in 0x8003EFB4 when N is '0' (A_SLOT_ROSTER_IN). Otherwise the three chars as
 // base-36-style digits ('0'-'9' = 0-9, 'a'-'z' and 'A'-'Z' = 10-35, anything else 0): d0 * 256 + d1 * 16 + d2.
-s32 func_80007390(u32 str) {
+s32 text_token_name_id(u32 str) {
     u32 c0 = mem_u8(str);
     if (c0 == 0x70 || c0 == 0x50) {  // 'p' / 'P'
         u32 c2 = mem_u8(str + 2);
@@ -197,16 +197,16 @@ s32 func_80007390(u32 str) {
     return (s32)(((u32)d0 << 8) + ((u32)d1 << 4) + (u32)d2);
 }
 
-// N64 0x800074B8: the pixel width of the name a text code (func_80007390) stands for, drawn with `flags`.
+// N64 0x800074B8: the pixel width of the name a text code (text_token_name_id) stands for, drawn with `flags`.
 // - name id from the code; for a "pN" code the slot's name bank from 0x800A35B8 (same slot choice), else bank 0
-// - the name string from func_80009B10(id, bank); empty: 0
+// - the name string from string_get(id, bank); empty: 0
 // - per char: big set (flags 0x8000 with the big font 0x8003EFB8 loaded): 24 when flags & 4 (fixed pitch), else
 //   glyph bytes [0] / [1] as first / last column, width last - first + 1 (6 when none or last < first); small
 //   set: 14 fixed, else glyph byte [1]'s nibbles (high first, low last), width last - first + 1 (4 when none or
 //   last < first)
 // - chars with high nibble 0x80 / 0x90 / 0xE0 / 0xF0 are two bytes, the rest one
-s32 func_800074B8(u32 str, u32 flags) {
-    s32 id = func_80007390(str);
+s32 text_token_width(u32 str, u32 flags) {
+    s32 id = text_token_name_id(str);
     u32 c0 = mem_u8(str);
     s32 total = 0;
     s32 bank;
@@ -221,7 +221,7 @@ s32 func_800074B8(u32 str, u32 flags) {
     } else {
         bank = 0;
     }
-    u32 s = func_80009B10(id, bank);
+    u32 s = string_get(id, bank);
     if (mem_u8(s) == 0)
         return total;
     u32 fixed = flags & 4;

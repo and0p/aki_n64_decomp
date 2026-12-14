@@ -150,7 +150,7 @@ u32 glyph_get(u32 str, u32 flags) {
 // slot N - 1 (N & 3 after the subtraction; N == '0' uses the slot in the word at 0x8003DFD4) from
 // A_SLOT_ROSTER_IN. Otherwise three hex digits (0-9, a-z, A-Z valued as base 36; anything else 0), returned as
 // d0 * 256 + d1 * 16 + d2.
-s32 func_800072E4(u32 str) {
+s32 text_token_name_id(u32 str) {
     u32 c0 = mem_u8(str);
     if (c0 == 0x70 || c0 == 0x50) {  // 'p' / 'P'
         u32 c2 = mem_u8(str + 2);
@@ -239,11 +239,11 @@ s32 text_glyph_width(u32 str, u32 flags) {
 }
 
 // N64 0x8000740C: the width in pixels of a "%abc" name token (str points at "abc"): the 3-character id
-// (func_800072E4; "pN" a slot's roster id) is looked up as a name (func_80009980) with, for a "pN" / "PN" id, slot
+// (text_token_name_id; "pN" a slot's roster id) is looked up as a name (string_get) with, for a "pN" / "PN" id, slot
 // N - 1's bank word from A_SLOT_BANK_IN (N == '0': the slot in the word 0x8003DFD4), else bank 0; returns the sum of
 // the name's glyph advances (0 for an empty name).
-s32 func_8000740C(u32 str, u32 flags) {
-    s32 id = func_800072E4(str);
+s32 text_token_width(u32 str, u32 flags) {
+    s32 id = text_token_name_id(str);
     u32 c0 = mem_u8(str);
     u32 bank = 0;
     if (c0 == 0x70 || c0 == 0x50) {  // 'p' / 'P'
@@ -255,7 +255,7 @@ s32 func_8000740C(u32 str, u32 flags) {
             off = ((c2 - 49) & 3) << 2;
         bank = mem_u32(A_SLOT_BANK_IN + off);
     }
-    u32 p = func_80009980(id, bank);  // the name string
+    u32 p = string_get(id, bank);  // the name string
     s32 total = 0;
     if (mem_u8(p) == 0)
         return total;

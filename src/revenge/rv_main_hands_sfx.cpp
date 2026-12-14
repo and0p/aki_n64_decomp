@@ -10,7 +10,7 @@ namespace revenge {
 // under 90.0: 6 dropped, 24-27 -> 8, 28-29 -> 9, 13 -> 0), 45-63 start a crowd sample (0x80030D38[id]) when it is not
 // already playing, and the result goes through the sample table 0x80030D38 (33 / 34: skipped while their sample is
 // still playing). Ids under 256 are samples already. The sample (under 151) is started with a volume from the
-// distance between the camera point (func_800056CC) and the wrestler (48 + 80 x (1 - (d - 500) x 0.0004), at most
+// distance between the camera point (camera_eye_get) and the wrestler (48 + 80 x (1 - (d - 500) x 0.0004), at most
 // 128), its handle kept in 0x800566F0[sample]; with the slot's 0x8006A2A4 under 2304, sample 34 adds 150 (when
 // 0x80075468[slot] < 20) and 36 adds 148.
 // No Mercy: sfx_play_slot (0x80017780). Much simpler: no voice lines (ids from 256 are effects through a table, with
@@ -52,7 +52,7 @@ void sfx_play_slot(s32 slot, s32 id) {
                 // ? Unreachable ((s16)eff is 45-63 here); the same start of effect 52 and handle clear as
                 // rumble_patterns_update's.
                 if (mem_u32(0x80036738) == 0) {
-                    mem_w32(0x80036738, func_8000327C(52));
+                    mem_w32(0x80036738, sfx_start(52));
                     u32 a = 0x80056948;
                     for (s32 n = 150; n >= 0; n--, a -= 4)
                         mem_w32(a, 0);
@@ -72,7 +72,7 @@ void sfx_play_slot(s32 slot, s32 id) {
     if (s < 0)
         return;
     f32 cx, cy, cz;
-    func_800056CC(&cx, &cy, &cz);  // the camera point (0x80048580)
+    camera_eye_get(&cx, &cy, &cz);  // the camera point (0x80048580)
     s32 sl = (s16)slot;
     u32 model = A_MODELS + 2852u * (u32)sl;
     f32 dx = cx - mem_f32(model + 0xD0);  // joint-0 world point x
@@ -119,8 +119,8 @@ s32 sfx_play(s32 id) {
 }
 
 // N64 0x8000E09C: stops the sound handle kept at 0x80036738 (started by the hands / sfx code with
-// func_8000327C(52)) with speed 30 and clears it. The argument is not read.
-void func_8000E09C(s32 unused) {
+// sfx_start(52)) with speed 30 and clears it. The argument is not read.
+void crowd_loop_stop(s32 unused) {
     (void)unused;
     u32 handle = mem_u32(0x80036738);  // the running sound handle, 0 when none
     if (handle != 0) {

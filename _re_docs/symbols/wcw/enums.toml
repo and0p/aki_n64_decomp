@@ -668,8 +668,8 @@ basis = "crowd-weapon grab sets it for type < 2 (wt_object.cpp:86); cleared with
 [[enum.value]]
 name = "AltLook"
 value = 0x8000
-desc = "The wrestler's alternate look is on (the World Tour port comments call it the power-out): set once in a ground hold whose move has flag 0x8000 on a wrestler with header trait 0x1000000 (with chance_roll 14 on a worn-out region); state 0x00 calls func_8000BA20(slot) with it; kept into the next match through the results byte (+6 bit 0x02)."
-basis = "wt_hold.cpp:88-90 and :106-113 (move 0x8000, trait 0x1000000, region <= 0, chance_roll(14), holder state_flags 0x200); match_init_wrestlers from results+6 bit 0x2 (wt_frame.cpp:687); the match end writes it back (wt_frame.cpp:171); state_00_pre_bell_body calls func_8000BA20 with it (wt_new.cpp:13045). Same structure as Revenge flags_hi 0x40000 AltLook (hold move flag, per-slot gate, chance roll, condition bit 0x02, func called in state 0)."
+desc = "The wrestler's alternate look is on (the World Tour port comments call it the power-out): set once in a ground hold whose move has flag 0x8000 on a wrestler with header trait 0x1000000 (with chance_roll 14 on a worn-out region); state 0x00 calls model_alt_look_apply(slot) with it; kept into the next match through the results byte (+6 bit 0x02)."
+basis = "wt_hold.cpp:88-90 and :106-113 (move 0x8000, trait 0x1000000, region <= 0, chance_roll(14), holder state_flags 0x200); match_init_wrestlers from results+6 bit 0x2 (wt_frame.cpp:687); the match end writes it back (wt_frame.cpp:171); state_00_pre_bell_body calls model_alt_look_apply with it (wt_new.cpp:13045). Same structure as Revenge flags_hi 0x40000 AltLook (hold move flag, per-slot gate, chance roll, condition bit 0x02, func called in state 0)."
 
 [[enum.value]]
 name = "OutOfPlace"
@@ -1370,7 +1370,7 @@ basis = "state_35 step 1 g_cur_far != 0 ? |= 0x100 : &= 0xFEFF (wt_new.cpp 3992-
 [[enum.value]]
 name = "HeldPowersUp"
 value = 0x200
-desc = "The held wrestler powered out of the hold (header trait 0x1000000, holder move PowerOutAllowed 0x8000, region at or below 0, chance_roll 14, flags_hi 0x8000 once): ends the hold like a give-up (+ 4 / + 5); at once the held wrestler gets 100 spirit and func_8000BA20."
+desc = "The held wrestler powered out of the hold (header trait 0x1000000, holder move PowerOutAllowed 0x8000, region at or below 0, chance_roll 14, flags_hi 0x8000 once): ends the hold like a give-up (+ 4 / + 5); at once the held wrestler gets 100 spirit and model_alt_look_apply."
 basis = "state_36 o->state_flags |= 0x200 (wt_hold.cpp 91, 114); state_35 / state_36 offset (& 0x208) (wt_new.cpp 4017, wt_hold.cpp 150); state_36 (o->state_flags & 0x200) -> spirit 100 (155). Revenge state_flags::HeldPowersUp"
 
 [[enum.value]]

@@ -15,7 +15,7 @@ namespace wt {
 //   mask (0x80047B10) when they differ.
 // - mode 1 with rumble enabled: re-queries controller status (func_80017F90 / osRecvMesg / func_80018014) instead
 //   of running rumble this frame.
-// - Otherwise (rumble disabled: func_80005A58(1), No Mercy's rumble_reset, first) per port: with a pak (0x80047B13
+// - Otherwise (rumble disabled: rumble_reset(1), No Mercy's rumble_reset, first) per port: with a pak (0x80047B13
 //   bit) a request (0x80047B14[i]) starts the motor on state 0 and counts the state (0x80047B1C[i]) up each frame;
 //   state < 0 re-inits the pak if its flag (0x80047B18[i]) is 1 and sends the stop command, counting down unless
 //   osMotorStop returned 4; past -3 the port goes idle (flag 0, state 0). A port without a pak acts only while
@@ -45,7 +45,7 @@ void pads_read(s32 mode_arg) {
         func_80018014(0x80047930);  // osContGetQuery (likely) into OSContStatus[4]
     } else {
         if (mem_s32(0x8002D29C) != 0)
-            func_80005A58(1);  // No Mercy rumble_reset(1)
+            rumble_reset(1);  // No Mercy rumble_reset(1)
         for (s32 i = 0; i < 4; i++) {
             u32 st = 0x80047B1C + (u32)i;    // s8[4] rumble state (No Mercy RUMBLE_STATE)
             u32 ini = 0x80047B18 + (u32)i;   // s8[4] re-init flag (No Mercy RUMBLE_INIT); A_PAD_HELD_BY_ID's base
@@ -164,7 +164,7 @@ void rumble_stop(s32 a0) {
 }
 
 // N64 0x80005874: sets the requested pad mask (0x80047B11), which pads_read copies into the read mask (0x80047B10).
-void func_80005874(s32 value) {
+void pads_read_mask_set(s32 value) {
     mem_w8(0x80047B11, (u8)value);  // u8: requested pad mask (No Mercy PAD_MASK_REQ)
 }
 

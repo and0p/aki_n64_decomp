@@ -696,7 +696,7 @@ s32 input_weapon_grab(u32 ctx, u16 wall_bits) {
 // else 5648, mode 0) and runs the two +0x5B bit calls; step 1 waits for the bell (0x8016ED29 0x01), then
 // the bounds and the standing state.
 // No Mercy: state_00_pre_bell (0x800E5DA0). The pose off the apron is the fixed 5648, not anim_pick 7;
-// +0x5B 0x01 calls func_80013CBC and 0x02 calls func_8001424C (No Mercy has one bit, Bled, and
+// +0x5B 0x01 calls face_alt_apply and 0x02 calls blood_stamp_apply (No Mercy has one bit, Bled, and
 // blood_stamp_apply); there is no guest-referee branch: the bell always leads to state 1.
 // - Step 0: wrestler_anim_invalidate, the pose, the +0x5B calls, step 1.
 // - Step 1: with the bell, wrestler_bbox and state 1 (stand).
@@ -711,10 +711,10 @@ void state_00_pre_bell() {
             wrestler_set_anim(g_cur_wrestler, 5648, 0);
         w = g_cur_wrestler;
         if (w->bonus_flags & bonus_flags::RegionBrokenInHold)  // ? No Mercy's bonus_flags (+0xF3) by votes
-            func_80013CBC(w->slot);
+            face_alt_apply(w->slot);
         w = g_cur_wrestler;
         if (w->bonus_flags & bonus_flags::Bled)
-            func_8001424C(w->slot);
+            blood_stamp_apply(w->slot);
         w = g_cur_wrestler;
         w->state_step = (s16)(w->state_step + 1);
     } else if (step == 1) {

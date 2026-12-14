@@ -57,12 +57,12 @@ enum : u32 {
 
 }  // namespace
 
-// N64 0x800D9960: the match. Runs match_globals_init (start, frame loop, end) again for as long as the restart
+// N64 0x800D9960: the match. Runs match_run (start, frame loop, end) again for as long as the restart
 // flag 0x80151EF0 is set at the end; the flag is cleared before each run.
 void match_main() {
     do {
         mem_w32(A_MATCH_RESTART, 0);
-        match_globals_init();
+        match_run();
     } while (mem_u32(A_MATCH_RESTART) != 0);
 }
 
@@ -73,7 +73,7 @@ void match_main() {
 // - Then clears pause / quit / end and runs on into match_frame.
 // The two are one function in the original (match_frame has no prologue: it uses this one's frame, and returns for
 // it); IDA split it at 0x800D9AB0.
-void match_globals_init() {
+void match_run() {
     u8 track = mem_u8(A_MATCH_TRACK);
     mem_w8(A_OPEN_FADE, 1);
     mem_w8(A_OPEN_DELAY, 1);
@@ -105,7 +105,7 @@ void match_globals_init() {
     match_frame();
 }
 
-// N64 0x800D9AB0: the rest of match_globals_init (not a function of its own): the frame loop and the end of the match.
+// N64 0x800D9AB0: the rest of match_run (not a function of its own): the frame loop and the end of the match.
 // - Who may pause: A_PAUSE_PAD_COUNT by match type (0x6000: 4, 0x1000: 2, 0x28000: 3, else 1; one more under
 //   0x80000 unless 0x6000), the mask of their pads from 0x800A6028 (15 when none); under 0x80000 the mask is
 //   shifted up with bit 0 set.

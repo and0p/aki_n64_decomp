@@ -6,6 +6,7 @@ name = "input_remap"
 proto = "void input_remap(s16 pad, u16 *word)"
 desc = "Applies a pad's button configuration (8 bytes at 0x80061FF8 + 8*pad, 7 actions) to an input word in place: keeps Start and the d-pad, replaces each configured held button with its action bits, drops the rest. Takes no carried button and returns nothing, unlike Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BC69C, method = "ported against it (src/wt/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_wrestler.cpp"
 ported = "full"
@@ -58,6 +59,7 @@ name = "input_run"
 proto = "s32 input_run(Wrestler *w, Wrestler *o, u16 held, f32 dist)"
 desc = "C-down held: drops the weapon, then with no d-pad direction tries the running ground attack, else starts running (state 0x03). Returns 1 when C-down was held."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DF214, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"
@@ -68,6 +70,7 @@ name = "input_climb_turnbuckle"
 proto = "s32 input_climb_turnbuckle(Wrestler *w, u16 pressed, u16 held, u16 dpad)"
 desc = "C-down pressed toward a free corner (in the ring or from the apron side): climbs the turnbuckle (state 0x09, step 1). Returns 1 when it climbed."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DF5C4, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"
@@ -78,6 +81,7 @@ name = "input_crowd_weapon"
 proto = "s32 input_crowd_weapon(Wrestler *w, u16 held, u16 pressed, u16 sides)"
 desc = "On the floor, C-up with the d-pad toward the barrier and no weapon held starts the crowd-weapon grab (0x6F) facing that side. Returns 1 when it acted."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E2400, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"
@@ -108,6 +112,7 @@ name = "input_l"
 proto = "s32 input_l(Wrestler *w, Wrestler *o, u16 held, u32 toward)"
 desc = "L held from standing: drops the weapon, may start a ground grapple, trips a whipped runner coming at it (0x18), else the grapple evade (0x53). Returns 1 when it acted."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E022C, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"
@@ -118,6 +123,7 @@ name = "input_cup_opponent"
 proto = "s32 input_cup_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 desc = "C-up near the opponent: flips a downed face-up opponent over (w 0x2B, o 0x2C), or turns a dazed opponent in 0x29 (w 0x53, o 0x29 step 3). Returns 1 when it started one."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DF99C, method = "ported against it (src/wt/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_strike.cpp"
 ported = "full"
@@ -128,6 +134,7 @@ name = "input_r"
 proto = "s32 input_r(Wrestler *w, Wrestler *o, u16 held, f32 dist)"
 desc = "R held: on the apron state 0x08; else drops the weapon and picks up a down opponent within lying_body_dist + 90 in the same place (0x2D / 0x2E pair), or blocks (0x39). Returns 1 when R was held."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DF3E4, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"
@@ -138,6 +145,7 @@ name = "input_apron_moves"
 proto = "s32 input_apron_moves(Wrestler *w, Wrestler *o, u16 held, u16 pressed, u16 dpad)"
 desc = "A pressed for a move between the ring and the floor: from the ring at an opponent on the floor -> 0x58; from the apron toward the floor -> 0x59; from the apron toward the ring -> 0x5B, by header traits. Returns 1 when it acted; no downed-opponent case as in Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DE9C0, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"
@@ -148,6 +156,7 @@ name = "input_stick"
 proto = "s32 input_stick(Wrestler *w, s8 far)"
 desc = "Last standing input: with the stick pushed (far), drops the weapon and starts the taunt (0x16). Returns 1 when it acted; no grapple-attempt branch as in Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E06C0, method = "ported against it (src/wt/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_stand.cpp"
 ported = "full"

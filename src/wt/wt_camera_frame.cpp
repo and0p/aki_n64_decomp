@@ -26,7 +26,7 @@ static f32 abs_s(f32 value) {
 //   of event 8 is wrestler_camera_bits(0) | wrestler_camera_bits(1) & 0x10, and when it fails the shot is
 //   cleared but the shot-on flag stays set. Shot 13's angle also records which wrestler had the bit (0x800F0590).
 // - The shot globals are s32 here.
-// - The default framing scales the centre by 0.9 when vec_xz_near_zero(centre) is nonzero (inside the 280 square)
+// - The default framing scales the centre by 0.9 when point_in_ring_area(centre) is nonzero (inside the 280 square)
 //   and has no floor / deep-z adjustment.
 // - The angle wrap is angle_wrap_f, the easing camera_smooth and the output camera_set (calls, not inline).
 // In order:
@@ -85,8 +85,8 @@ void camera_frame_pair(s16 request) {
         mem_wf32(PULL, pull);
     }
     f32 gap = sqrtf_n64(dx * dx + dz * dz);  // sqrt.s inline; sp+76
-    s32 a_out = vec_xz_near_zero(mem_f32(POINT_A), mem_f32(POINT_A + 8)) == 0;  // sp+60
-    s32 b_out = vec_xz_near_zero(mem_f32(POINT_B), mem_f32(POINT_B + 8)) == 0;
+    s32 a_out = point_in_ring_area(mem_f32(POINT_A), mem_f32(POINT_A + 8)) == 0;  // sp+60
+    s32 b_out = point_in_ring_area(mem_f32(POINT_B), mem_f32(POINT_B + 8)) == 0;
     s8 far = (s8)(b_out | a_out);  // sp+69
 
     // ---- the shot ----
@@ -319,7 +319,7 @@ void camera_frame_pair(s16 request) {
         }
         break;
     default: {  // no shot (0, 19, ...): the follow framing by the pull level
-        if (vec_xz_near_zero(cx, cz) != 0) {
+        if (point_in_ring_area(cx, cz) != 0) {
             cx = (f32)((f64)cx * 0.9);  // 0x800E6CB0
             cz = (f32)((f64)cz * 0.9);
         }

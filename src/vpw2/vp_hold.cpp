@@ -120,9 +120,9 @@ void state_4B_hold(WrestlerCtx *ctx) {
 //     flags_e9 0x08; the holder's 0x02 with (rule 0x100 or flags5c 0x08) sets +0x72 0x08; the end
 //     animation: the holder's style + 7 (0x10), + 5 (0x208), + 3 the rest (mode 0).
 // - Step 2: the bounds as 0x4B's.
-//   - After a give-up end_flags 0x20 at a frame of the holder's animation event list (func_800118C0) whose
+//   - After a give-up end_flags 0x20 at a frame of the holder's animation event list (anim_events_ptr) whose
 //     kind is 2, or at the end (unless 0x21).
-//   - The holder's 0x200 at frame 40: 100 spirit, func_800140FC and (bonus_flags 0x02) func_80014594.
+//   - The holder's 0x200 at frame 40: 100 spirit, face_texture_restore and (bonus_flags 0x02) blood_stamp_apply.
 //   - At the end down (flags5c 0x20, move flag 0x04 or end_flags 0x01) or 0x33 (flags8a 0x10), then
 //     move_aftermath_check unless end_flags & 3 is 1.
 // No Mercy: state_49_held (0x80137364).
@@ -143,7 +143,7 @@ void state_4B_hold(WrestlerCtx *ctx) {
 // - At the end-animation start hud_caption_clear and the +0x72 0x08 for an escape are new; the end
 //   animation uses 0x208 for + 5 (No Mercy 0x08).
 // - Step 2 has no submission_fall, sfx, fall_count_add or finisher_effects: a give-up only sets end_flags
-//   0x20 at an event-2 frame (or at the end); the frame-40 spirit / func_800140FC / func_80014594 branch is
+//   0x20 at an event-2 frame (or at the end); the frame-40 spirit / face_texture_restore / blood_stamp_apply branch is
 //   new.
 // - The end has no rule 0x80000 stand-up and no flags8c 0x800, and lies down for flags5c 0x20 / move flag
 //   0x04 / end_flags 0x01 only (No Mercy also location 0x3C4 and state_flags 0x08).
@@ -286,7 +286,7 @@ void state_4C_held(WrestlerCtx *ctx) {
         if (w->state_flags & state_flags::Defeated) {
             // The holder's animation's 8 (frame, kind) event pairs; a kind-2 event at this frame is
             // the give-up (end_flags 0x20). Frame 0 entries are skipped.
-            u32 event = func_800118C0(holder->anim_id);
+            u32 event = anim_events_ptr(holder->anim_id);
             for (s32 k = 0; k < 8; k++, event += 2) {
                 u8 frame = mem_u8(event);
                 if (frame != 0 && frame == w->anim_frame && mem_u8(event + 1) == 2)
@@ -301,9 +301,9 @@ void state_4C_held(WrestlerCtx *ctx) {
         if ((holder->state_flags & state_flags::HeldPowersUp) && w->anim_frame == 40) {
             wrestler_add_spirit(w, 100);
             // ? The asm reads ctx +2 as an s16: the low half of ctx->slot.
-            func_800140FC((s16)ctx->slot);
+            face_texture_restore((s16)ctx->slot);
             if (w->bonus_flags & bonus_flags::Bled)
-                func_80014594((s16)ctx->slot);
+                blood_stamp_apply((s16)ctx->slot);
         }
         if (w->anim_frames_left > 0)
             return;

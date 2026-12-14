@@ -164,7 +164,7 @@ void rumble_reset(s32 mode) {
 }
 
 // N64 0x800049E8: sets the requested pad mask byte 0x800571D9 (the pad poll copies it to 0x800571D8).
-void func_800049E8(s32 mode) {
+void pads_read_mask_set(s32 mode) {
     mem_w8(0x800571D9, (u8)mode);  // u8: the requested pad mask (No Mercy PAD_MASK_REQ)
 }
 

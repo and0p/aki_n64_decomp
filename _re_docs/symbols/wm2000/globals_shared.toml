@@ -109,7 +109,7 @@ values = "Values 0-4 index the tables: pause slots {2,4,3,4,1}, HUD panels {2,4,
 addr = 0x8009DF78
 name = "A_SLOT_BANK_IN"
 type = "s32[4]"
-desc = "Each slot's name bank (attire) as set before the match: match load uses it as the model bank (stored to A_MODEL_BANK as a halfword, 0 when negative) and the results text passes it to func_80009980 as the bank for the slot's name."
+desc = "Each slot's name bank (attire) as set before the match: match load uses it as the model bank (stored to A_MODEL_BANK as a halfword, 0 when negative) and the results text passes it to string_get as the bank for the slot's name."
 status = "likely"
 
 [[data]]
@@ -577,7 +577,7 @@ status = "likely"
 addr = 0x801553BC
 name = "A_HUD_CAPTION_BUFS"
 type = "u32[3]"
-desc = "Three 2560-byte heap buffers (heap_alloc in the HUD init, func_800009A0 free in hud_free_nodes, words not cleared) that hud_caption_tick rotates into the caption node's +0x10."
+desc = "Three 2560-byte heap buffers (heap_alloc in the HUD init, heap_free free in hud_free_nodes, words not cleared) that hud_caption_tick rotates into the caption node's +0x10."
 status = "likely"
 
 [[data]]

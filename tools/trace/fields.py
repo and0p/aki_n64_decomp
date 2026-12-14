@@ -107,6 +107,12 @@ def type_size(structs, t):
     return base, count, esize
 
 
+def known_type(structs, t):
+    """True when type_size can lay out `t`: a scalar or a types.h struct, optionally with array dimensions."""
+    m = re.match(r"(?:struct\s+)?(\w+)((?:\[(?:0x[0-9A-Fa-f]+|\d+)\])*)$", t.strip())
+    return bool(m) and (m.group(1) in structs or m.group(1) in BASE)
+
+
 def flatten(structs, typ, count, prefix, off, rules, out, comment=""):
     """Expands a typed range into leaf fields (scalars and scalar arrays)."""
     if typ in structs:
@@ -146,6 +152,8 @@ def region_fields(game, syms, structs, cfg):
                        if addr <= e["addr"] < addr + size]
             entries += [dict(name=k, addr=v["addr"], type=v["type"]) for k, v in r.get("fields", {}).items()]
             for e in sorted(entries, key=lambda e: e["addr"]):
+                if not known_type(structs, e["type"]):
+                    continue  # a type types.h does not define (a pointer, ModelNode ...): its bytes take gap_rule
                 base, count, esize = type_size(structs, e["type"])
                 if e["addr"] + esize * count > addr + size:
                     count = (addr + size - e["addr"]) // esize

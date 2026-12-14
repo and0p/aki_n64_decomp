@@ -8,7 +8,7 @@ namespace revenge {
 // - Clears node 0x800EB0B0's +0x10 word.
 // - Frees the three display lists (0x800EB18C) and zeroes their pointers.
 // - Releases the two text records' textures (the pointers at 0x800EB1A4 and 0x800EB1B4, when set).
-// - Frees the string buffer (0x800EB1B8), then hud_buffers_free.
+// - Frees the string buffer (0x800EB1B8), then texts_free.
 // The group pairs it with No Mercy's scenery_object_free (0x800105B4), which it does not resemble (World Tour's
 // hud_free_all, as from_wcw.toml had it, is the match): no counterpart difference is listed.
 void match_texts_free() {
@@ -18,11 +18,11 @@ void match_texts_free() {
         mem_w32(A_TEXT_LAYER_DLS + 4 * i, 0);
     }
     if (mem_u32(A_BANNER_TEXT) != 0)
-        texture_release_shared(mem_u32(A_BANNER_TEXT));
+        text_release(mem_u32(A_BANNER_TEXT));
     if (mem_u32(A_TEXT_B_TEXT) != 0)
-        texture_release_shared(mem_u32(A_TEXT_B_TEXT));
+        text_release(mem_u32(A_TEXT_B_TEXT));
     heap_free(mem_u32(A_TEXT_B_BUF));
-    hud_buffers_free();
+    texts_free();
 }
 
 // Display-list helpers kept static in No Mercy's nm_main_texdl.cpp (no N64 address of their own); every function of
@@ -488,7 +488,7 @@ void node_bind_model_ex(u32 node, u32 models, u32 data, s16 index) {
 // frees +12 / +16 / +20 unless +40 (shared buffers) is set, and +24 / +28 when set, zeroing each; finally frees the
 // display list `list` (always, even with no parts).
 // - A texture not found in the list only clears +24.
-void func_800072E8(u32 nodes, u32 list, s16 count) {
+void scenery_object_free(u32 nodes, u32 list, s16 count) {
     if (count != 0) {
         const u32 end = nodes + (u32)((s32)count * 44);  // compared unsigned
         u32 part = nodes;  // s1

@@ -80,7 +80,7 @@ void state_58_move_attacker(WrestlerCtx *ctx) {
 // No Mercy: state_56_move_defender (0x800E9174).
 // - The across-the-ropes follow is inline (as in state_58_move_attacker: flags5c place bits
 //   0x08 / 0x10 / 0x20 under 0xFF87, the whole flags5c saved around the 4.0 pair_follow).
-// - No finisher_effects call; stats_count takes two arguments here (No Mercy passes the opponent
+// - No move_table_break call; stats_count takes two arguments here (No Mercy passes the opponent
 //   too).
 // - The bounds as the attacker's (across the ropes the defender's own place bits and frames, the
 //   attacker's dir for the mask).
@@ -3230,7 +3230,7 @@ void state_66_chain_move(WrestlerCtx *ctx) {
 // - The side: 0x3000 sets it from 0x8000, then 0x4000 (not "else") overrides it from 0x80, with
 //   neither left unset (No Mercy: 0x3000 ? 0x8000 : 0x80).
 // - Step 0 falls straight into the slide without re-reading the step.
-// - No finisher_effects; stats_count takes two arguments here (No Mercy passes rec_a too).
+// - No move_table_break; stats_count takes two arguments here (No Mercy passes rec_a too).
 void state_8C_double_team_a(WrestlerCtx *ctx) {
     ctx->self->flags8a |= flags8a::InMove;
     Wrestler *w = ctx->self;
@@ -3985,12 +3985,12 @@ s32 floor_grapple_slide(WrestlerCtx *ctx) {
 
 // N64 0x80151308: the texture stamp of a move: 7 frames after the player's frame byte 13 of a move
 // with byte 12 set, stamps the texture class (s16 at +0x2FE) on the opponent's model
-// (func_80014658, the texture_stamp_by_class equivalent; rendering).
+// (texture_stamp_by_class, the texture_stamp_by_class equivalent; rendering).
 // No Mercy: move_texture_stamp (0x80142AE4). The class is read from +0x2FE (No Mercy: held_obj,
 // +0x3E); the stamp is called by its N64 name here (No Mercy: host_texture_stamp).
 void move_texture_stamp(Wrestler *w, Wrestler *other) {
     if (w->anim_player[12] != 0 && w->anim_frame == w->anim_player[13] + 7)
-        func_80014658(other->slot, wf<s16>(w, 0x2FE));
+        texture_stamp_by_class(other->slot, wf<s16>(w, 0x2FE));
 }
 
 }  // namespace vpw2

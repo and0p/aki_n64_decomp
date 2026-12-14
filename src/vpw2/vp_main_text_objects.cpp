@@ -86,10 +86,10 @@ u32 number_format(u32 out, s32 value, u32 flags) {
 //   given the key's length and hash; else 0. A slot already holding its string is returned as it is.
 // - A number is formatted (number_format, low 22 bits) into a stack buffer that the slot points at while it is
 //   rendered, then the slot gets the number word back.
-// - Flags & 0x30 set the margin 0x8006FD04 (0x10 8, 0x20 2, 0x30 1, else 0); +18 the flags; func_800078DC
+// - Flags & 0x30 set the margin 0x8006FD04 (0x10 8, 0x20 2, 0x30 1, else 0); +18 the flags; text_measure
 //   measures it (size at +8). The budget counts size + size * margin / 4 for the shaded modes.
-// - Bitmap (+4) from the heap, plus a scratch copy for the shaded modes; zeroed, drawn (func_80007D44),
-//   slanted when flags & 8 (func_80008A08), then shaded: 0x20 two outline passes and 0x30 one (func_80008C88,
+// - Bitmap (+4) from the heap, plus a scratch copy for the shaded modes; zeroed, drawn (text_render),
+//   slanted when flags & 8 (text_italic), then shaded: 0x20 two outline passes and 0x30 one (text_outline_pass,
 //   colour 0x8006FD02), 0x10 six passes in colours 6 down to 1; the scratch is freed.
 // No Mercy: text_create (0x80009F6C). Same steps, but the slot search and its hash (No Mercy's text_slot_find /
 // text_key_hash) and the shading (No Mercy's text_shade) are inlined here, the key has no flags in its hash
@@ -151,7 +151,7 @@ u32 text_create(u32 str, u32 flags) {
     default: mem_w32(0x8006FD04, 0); break;
     }
     mem_w16(slot + 18, (u16)flags);
-    func_800078DC(slot, flags & 0xFFFF);  // measure (No Mercy text_measure)
+    text_measure(slot, flags & 0xFFFF);  // measure (No Mercy text_measure)
     s32 bytes = mem_s32(slot + 8);
     if (flags & 0x30)
         bytes += (s32)((u32)bytes * mem_u32(0x8006FD04)) / 4;
@@ -172,24 +172,24 @@ u32 text_create(u32 str, u32 flags) {
         scratch = heap_alloc(mem_u32(slot + 8));
     u32 f = flags & 0xFFFF;
     mem_zero(mem_u32(slot + 4), mem_u32(slot + 8));
-    func_80007D44(slot, f);  // draw the string (No Mercy text_render)
+    text_render(slot, f);  // draw the string (No Mercy text_render)
     if (str & 0x40000000)
         mem_w32(slot, str);  // the number word again, not the dead stack buffer
     if (flags & 8)
-        func_80008A08(slot, f);  // slant (No Mercy text_italic)
+        text_italic(slot, f);  // slant (No Mercy text_italic)
     if (scratch != 0) {
         if (mode != 0) {
             switch (mode) {
             case 0x20:
-                func_80008C88(slot, scratch, mem_u8(0x8006FD02));  // outline pass (No Mercy text_outline_pass)
+                text_outline_pass(slot, scratch, mem_u8(0x8006FD02));  // outline pass (No Mercy text_outline_pass)
                 // fall through
             case 0x30:
-                func_80008C88(slot, scratch, mem_u8(0x8006FD02));  // outline colour
+                text_outline_pass(slot, scratch, mem_u8(0x8006FD02));  // outline colour
                 break;
             case 0x10: {
                 s32 n = 6;
                 do {
-                    func_80008C88(slot, scratch, (u8)n);
+                    text_outline_pass(slot, scratch, (u8)n);
                     n--;
                 } while (n > 0);
                 break;
@@ -210,7 +210,7 @@ u32 text_create(u32 str, u32 flags) {
 // (inclusive); line height 24 with flags & 0x8000 and the big font loaded, else 14.
 // No Mercy: text_italic (0x80009B30), by function (the group file pairs none). Different: the 24-row line height
 // also needs the big font loaded (*0x8003EFB8 != 0).
-void func_80008A08(u32 text, u32 flags) {
+void text_italic(u32 text, u32 flags) {
     s32 line_h = 14;  // t6
     if ((flags & 0x8000) && mem_u32(0x8003EFB8) != 0)
         line_h = 24;
@@ -255,7 +255,7 @@ void func_80008A08(u32 text, u32 flags) {
 // reads as 0). The result is built in `scratch` and copied over the bitmap (mem_copy, the text's size +8).
 // No Mercy: text_outline_pass (0x80009C94), by function (the group file pairs none). The edge test (No Mercy's
 // text_outline_edge) is inline here; same rules.
-void func_80008C88(u32 text, u32 scratch, u8 colour) {
+void text_outline_pass(u32 text, u32 scratch, u8 colour) {
     u8 lo = colour;              // sp+17
     u8 hi = (u8)(colour << 4);   // sp+16
     s32 i = 0;                   // t8: byte index
@@ -299,7 +299,7 @@ void func_80008C88(u32 text, u32 scratch, u8 colour) {
 // word cleared. Nothing for a free record (string 0).
 // No Mercy: text_release (0x8000A1BC), by function (the group file pairs none). Different: the pool buffer is freed
 // inline (No Mercy calls text_buf_free) and the bitmap word +4 is not cleared.
-void func_80009278(u32 text) {
+void text_release(u32 text) {
     u32 s = mem_u32(text + 0);
     if (s == 0)
         return;

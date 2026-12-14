@@ -10,8 +10,8 @@ namespace wm2000 {
 // node +27, s16 x / y / z at +0 / +2 / +4 of each 16-byte vertex). A node with no vertices pointer: that record is
 // left alone; count 0: (0, 0, 0). The count is sign-extended but compared and converted unsigned.
 // No Mercy: draw_rec_centre (0x800017D0). Here it is No Mercy's node_recs_centre (0x800018A4) with
-// draw_rec_centre inlined: the parameter is the node whose record chain is walked, not one record.
-void draw_rec_centre(u32 node) {
+// node_recs_centre inlined: the parameter is the node whose record chain is walked, not one record.
+void node_recs_centre(u32 node) {
     for (u32 rec = mem_u32(node + 20); rec != 0; rec = mem_u32(rec + 8)) {
         u32 rnode = mem_u32(rec + 4);
         u32 v = mem_u32(rnode + 12);
@@ -220,7 +220,7 @@ void scene_nodes_sort(s32 a0) {
 // N64 0x80001A4C: every tint of both display buffers to neutral (128, 128, 128, 255) in its split form: env bytes
 // (0x80057178) 255, prim bytes (0x80057158) 0, 0, 0, 254. Tints 0-3 outer (4 bytes each), buffers 0-1 inner (16
 // bytes each). gfx init (wm_main_boot) calls it.
-void func_80001A4C() {
+void tints_reset() {
     for (u32 tint = 0; tint < 4; tint++) {
         u32 t3 = tint << 2;
         for (u32 buf_off = 0; buf_off < 32; buf_off += 16) {
@@ -240,7 +240,7 @@ void func_80001A4C() {
 // N64 0x80001B40: sets tint `idx` (0-3, ignored otherwise) of the current display buffer (s16 0x8003BAD0) to rgba,
 // each channel c split into env / prim bytes: c with bit 7 set gives env 255, prim (c << 1); else env 0, prim
 // ~(c << 1). The four channels are written in order r, g, b, a, the buffer index re-read for each.
-void func_80001B40(u8 idx, const u8 *rgba) {
+void tint_set_current(u8 idx, const u8 *rgba) {
     u32 i = idx & 0xFF;
     if (!(i < 4))
         return;

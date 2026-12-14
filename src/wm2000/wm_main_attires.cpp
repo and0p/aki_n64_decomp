@@ -35,7 +35,7 @@ void texts_init(s32 which) {
 // 0xD00 gives id - 3253 (0xD00 + n: index 75 + n); otherwise the position (0-75) of id among the u16 +4 of the 76
 // records the pointers at 0x800411B0 point to, 0 when absent. Indices 76-91: the table *0x80041390 (index - 76) when
 // it is loaded; indices 1-75: the table at 0x80090320; anything else (or 76-91 with no table) 0x8005A930.
-u32 func_8000A63C(s32 id, s32 bank) {
+u32 attire_get(s32 id, s32 bank) {
     s32 idx;
     if ((id & 0xF00) == 3328) {
         idx = id - 3253;
@@ -66,10 +66,10 @@ u32 func_8000A63C(s32 id, s32 bank) {
     return ((u32)idx * 4 + ((u32)bank & 3)) * 66 + table;
 }
 
-// N64 0x8000A784: the 188-byte record of a name id, with the index as func_8000A63C finds it. Indices 76-91: the
+// N64 0x8000A784: the 188-byte record of a name id, with the index as attire_get finds it. Indices 76-91: the
 // table *0x80041394 (index - 76) when it is loaded; indices 1-75: entry index of the table *0x8004138C when that is
 // loaded; anything else 0x8005A978.
-u32 func_8000A784(s32 id) {
+u32 roster_blocks_ptr(s32 id) {
     s32 idx;
     if ((id & 0xF00) == 3328) {
         idx = id - 3253;

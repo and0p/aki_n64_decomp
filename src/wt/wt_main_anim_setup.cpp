@@ -98,7 +98,7 @@ void model_part_bounds(s16 slot) {
 
 // N64 0x80009158: wraps an angle in degrees into (-180, 180]: subtracts 360 while above 180, adds 360 while at
 // or below -180, each step in f64 and rounded back to f32.
-f32 func_80009158(f32 deg) {
+f32 angle_wrap_deg(f32 deg) {
     f64 d = (f64)deg;
     if (0.0 <= d) {
         if (180.0 < d) {  // 0x80033F80
@@ -118,9 +118,9 @@ f32 func_80009158(f32 deg) {
     return deg;
 }
 
-// N64 0x800091FC: the angle from `a` to `b` in degrees, wrapped into (-180, 180]: func_80009158(b - a).
-f32 func_800091FC(f32 a, f32 b) {
-    return func_80009158(b - a);
+// N64 0x800091FC: the angle from `a` to `b` in degrees, wrapped into (-180, 180]: angle_wrap_deg(b - a).
+f32 angle_diff_deg(f32 a, f32 b) {
+    return angle_wrap_deg(b - a);
 }
 
 }  // namespace wt

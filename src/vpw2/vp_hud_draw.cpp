@@ -123,7 +123,7 @@ void hud_palette_brightest_rgb(u32 sprite, u32 out) {
 }
 
 // N64 0x800E90F0: allocates a HUD sprite.
-// - sprite_init, bytes +0 / +1 / +2 = 1 / 2 / 4, dl_alloc (4 vertices, 24, 24 commands).
+// - sprite_init, bytes +0 / +1 / +2 = 1 / 2 / 4, mesh_part_alloc (4 vertices, 24, 24 commands).
 // - Writes its fixed list at +28: [mode 2: G_TT_IA16 / other non-zero: G_TF_POINT], flat shading, G_VTX 4 vertices
 //   from +20, G_TRI2 (0,1,2) (2,1,3), G_RDPPIPESYNC, smooth shading, [mode 2: G_TT_RGBA16 / other non-zero:
 //   G_TF_BILERP], G_ENDDL.
@@ -135,7 +135,7 @@ void hud_sprite_alloc(u32 sprite, u16 mode) {
     mem_w8(sprite + 0, 1);
     mem_w8(sprite + 2, 4);
     mem_w8(sprite + 1, 2);
-    dl_alloc(sprite, mem_s8(sprite + 2), 24, 24);
+    mesh_part_alloc(sprite, mem_s8(sprite + 2), 24, 24);
     u32 cursor = mem_u32(sprite + 28);  // the fixed list
     if (mode != 0) {
         if (mode == 2) {
@@ -222,7 +222,7 @@ void hud_msg_quad_set_texture(u32 sprite, u32 rec) {
         }
     }
     hud_palette_brightest_rgb(sprite, rec);
-    hud_tint_text(mem_u32(sprite + 36), (u8)channel);
+    tlut_channel_to_ia16(mem_u32(sprite + 36), (u8)channel);
     // No Mercy's tex_header, inline.
     u32 frame_list = mem_u32(sprite + 24);
     mem_w32(frame_list, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x00504240

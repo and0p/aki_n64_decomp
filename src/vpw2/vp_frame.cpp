@@ -21,7 +21,7 @@ void stats_clear(s32 slot) {
 //   1 / 0).
 // - The kind's entry is not cleared first (No Mercy clears it for every kind; here only kind 11
 //   clears its entry).
-// - The posing call is func_80011CFC(slot, anim_id, frame, &pos, 0, 0) where No Mercy calls
+// - The posing call is model_animate(slot, anim_id, frame, &pos, 0, 0) where No Mercy calls
 //   model_pose_in_place(w, 0, 0); the distance is line_xz(&pos, &p, 0) (No Mercy dist_to).
 // - Kinds 12 / 13 and the posed kinds re-read the kind counter for the entry's address after the
 //   calls.
@@ -95,7 +95,7 @@ s32 move_metrics_measure(s32 slot) {
         }
         wrestler_set_anim(w, anim, 0);
         for (s32 i = 0; i < (s32)w->anim_player[8]; i++)
-            func_80011CFC((s16)slot, w->anim_id, (s16)i, &w->pos, 0, 0);
+            model_animate((s16)slot, w->anim_id, (s16)i, &w->pos, 0, 0);
         // The joint point: 12 bytes at 0x8009D674 + 2480 x slot + 124 x the move's joint (+0x0D).
         u32 joint = A_MODEL_JOINT_PT_A_WORLD + 2480u * (u32)slot + 124u * (u32)(s32)mem_s8(w->move + 13);
         Vec3 point;
@@ -1575,7 +1575,7 @@ void match_frame_extras() {
         }
         rec = A_REPLAY_WRESTLER_FRAMES + 7200 * i + 12 * mem_s32(replay + 0x18);
         // the pose on the stack (sp+24): a position and, right after it, the facing word, which
-        // func_80011CFC reads at pos + 0xC (as a wrestler's facing follows its pos)
+        // model_animate reads at pos + 0xC (as a wrestler's facing follows its pos)
         struct { Vec3 pos; s32 facing; } pose;
         pose.pos.x = (f32)((f64)mem_s16(rec + 0) * 0.1);
         pose.pos.z = (f32)((f64)mem_s16(rec + 2) * 0.1);
@@ -1593,7 +1593,7 @@ void match_frame_extras() {
             mode = (mode & 0x4000) ? 6 : 0;
         }
         rec = A_REPLAY_WRESTLER_FRAMES + 7200 * i + 12 * mem_s32(replay + 0x18);
-        func_80011CFC((s16)i, mem_s16(rec + 8), (s16)frame, &pose.pos, 0, (s8)mode);
+        model_animate((s16)i, mem_s16(rec + 8), (s16)frame, &pose.pos, 0, (s8)mode);
         mem_w32(bits_word, mem_u32(bits_word) & ~mem_u32(bits_at));
     }
     for (s32 i = 0; i < 4; i++) {

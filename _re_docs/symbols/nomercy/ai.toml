@@ -536,6 +536,7 @@ name = "ai_mode_48_approach_downed"
 proto = "void ai_mode_48_approach_downed(void)"
 desc = "Walks to a downed opponent (situation 15: to its body via lying_body_dist) until close, then mode 0. From code 2026-11-02. AI mode 48 in No Mercy's table (0x80145A10). Name from its Revenge match ai_mode_33 (0x800B16D0), unchecked. As World Tour ai_mode_33 (0x800E36EC), matched by call graph (score 1.11). World Tour: AI mode 33: walk to a downed opponent (ai.md). Decompiled 2026-11-03 (src/nomercy/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
+pair = { game = "wcw", addr = 0x800E36EC, method = "call graph (score 1.11)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_ai.cpp"
 ported = "full"

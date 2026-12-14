@@ -26,6 +26,8 @@ desc   = "One line: what it does."
 status = "confirmed"           # confirmed | likely | guess
 notes  = "Optional longer notes, edge cases, open questions."
 port   = ""                    # later: where the port implements it, e.g. "src/match/spirit.cpp"
+pair   = { game = "revenge", addr = 0x80000854, method = "call graph (score 1.42)", status = "likely" }
+                               # written by tools/sym/pairs.py from the desc's pairing (or a list); do not edit
 
 [[data]]
 addr = 0x800F16EC

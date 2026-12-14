@@ -7,7 +7,7 @@ namespace revenge {
 // N64 0x80090030: one run of the match: set-up, the frame loop, and the tear-down. Each frame reads the pads,
 // runs the opening white fade-out, the closing white fade-in (match flag 0x800FADCF & 0x80) and match_tick while
 // not paused, then the pause menu, the end timer, the pause button, match_draw and the music.
-// - Set-up: rumble_reset(0), func_80004240(15), match_load (the match globals: rng seed, flags, roster),
+// - Set-up: rumble_reset(0), pads_read_mask_set(15), match_load (the match globals: rng seed, flags, roster),
 //   match_setup, pause_menu_init, nullsub_1(byte 0x8007E831), gfx_sync_reset.
 // - Not paused: the opening fade (fade_out_step) until it returns 0; once the match flag 0x80 is set, the fade to
 //   white (fade_in_step) ends the loop when it returns 0; match_tick unless the loop is ending.
@@ -17,10 +17,10 @@ namespace revenge {
 // - With no end timer: no pause pad, the opening fade over, the match not ending and 0x800F9A9C clear: the last of
 //   pads 0-3 with Start (0x1000) pressed pauses; a pause pad pressing B or Start (0x5000) unpauses.
 // - match_draw(pause result); then the music: the first frame with 0x800F9A9C clear takes the track from byte
-//   0x8007E84C; from then on func_8000E55C(track, fade, byte 0x8007E830) each frame. Once the result is shown,
+//   0x8007E84C; from then on music_update(track, fade, byte 0x8007E830) each frame. Once the result is shown,
 //   0x8006E440 is cleared while the HUD is hidden, the track becomes 0 (end timer running) or 15 / 0 (HUD hidden /
 //   shown) and the fade 8 (from 30).
-// - Tear-down: an end timer still set clears the result cause; rumble_reset(1), pads_read(0), func_8000E09C(0),
+// - Tear-down: an end timer still set clears the result cause; rumble_reset(1), pads_read(0), crowd_loop_stop(0),
 //   audio_voices_set(1, 1), gfx_sync_reset twice, match_hud_free, match_free.
 void match_run() {
     s16 opening_fade = 1;   // the opening fade-out still runs
@@ -32,7 +32,7 @@ void match_run() {
     s32 done = 0;           // the closing fade is over: leave the loop
     s16 end_timer = 0;
     rumble_reset(0);
-    func_80004240(15);
+    pads_read_mask_set(15);
     match_load();
     match_setup();
     pause_menu_init();
@@ -94,7 +94,7 @@ void match_run() {
                 music_fade = 8;
             }
             // 0x8007E830: s8, music enabled (track 0 when clear)
-            func_8000E55C(music_track, music_fade, mem_s8(0x8007E830));
+            music_update(music_track, music_fade, mem_s8(0x8007E830));
         } else if (mem_s16(A_PLAY_LOCK) == 0) {
             music_on = 1;
             music_track = mem_u8(0x8007E84C);  // the match's music track
@@ -104,7 +104,7 @@ void match_run() {
         mem_w32(A_RESULT_CAUSE, 0);
     rumble_reset(1);
     pads_read(0);
-    func_8000E09C(0);
+    crowd_loop_stop(0);
     audio_voices_set(1, 1);
     gfx_sync_reset();
     gfx_sync_reset();
@@ -472,20 +472,20 @@ void results_screen(s16 health_gap) {
         if ((s16)winner >= 0) {
             if ((s16)winner == 2 && mem_u32(A_MATCH_KIND) == match_kind::Handicap) {
                 // Slot 2 wins alone: its name only.
-                s16 roster = func_8000B3C4(2);
-                u32 name = attire_field74(roster, mem_u32(0x8007E938));  // 0x8007E930[2]: slot 2's attire
+                s16 roster = roster_name_id(2);
+                u32 name = attire_short_name(roster, mem_u32(0x8007E938));  // 0x8007E930[2]: slot 2's attire
                 cursor = str_copy(cursor, name);
             } else {
                 s16 first = (s16)(winner & -2);
-                s16 roster = func_8000B3C4(first);
+                s16 roster = roster_name_id(first);
                 // 0x8007E930: u32[4], each slot's attire
-                u32 name = attire_field74(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)first));
+                u32 name = attire_short_name(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)first));
                 cursor = str_copy(str_copy(cursor, name), 0x800E40F8);
                 if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision)
                     cursor = str_copy(cursor, 0x800E4100);
                 s16 second = (s16)(winner | 1);
-                roster = func_8000B3C4(second);
-                name = attire_field74(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)second));
+                roster = roster_name_id(second);
+                name = attire_short_name(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)second));
                 cursor = str_copy(cursor, name);
             }
         }
@@ -505,9 +505,9 @@ void results_screen(s16 health_gap) {
             if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision)
                 cursor = str_copy(cursor, (s16)shown == winner_slot ? 0x800E40E0 : 0x800E4120);
             s16 shown_slot = (s16)shown;
-            s16 roster = func_8000B3C4(shown_slot);
+            s16 roster = roster_name_id(shown_slot);
             // 0x8007E930: u32[4], each slot's attire
-            u32 name = attire_field74(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)shown_slot));
+            u32 name = attire_short_name(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)shown_slot));
             cursor = str_copy(cursor, name);
         }
         if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision)
@@ -540,7 +540,7 @@ void match_hud_free() {
 
 // N64 0x8009DC18: handler of state 0x00 (the match-start pose).
 // - Step 0: clears the animation and plays 4225 (flags_lo 0x80, on the apron) or anim_pick kind 1, then
-//   applies sub_8000B728 (flags_hi 0x40000) and blood (flags_hi 0x4) to the wrestler's slot.
+//   applies wrestler_alt_look_apply (flags_hi 0x40000) and blood (flags_hi 0x4) to the wrestler's slot.
 // - Step 1: waits for the bell (0x800FADCE 0x01), then calls wrestler_bbox and goes to stand.
 void state_00_pre_bell() {
     Wrestler *w = g_cur_wrestler;
@@ -561,7 +561,7 @@ void state_00_pre_bell() {
         w = g_cur_wrestler;
         // The original tests the 64-bit flag pair against 0x00040000'00000000.
         if ((w->flags_hi & flags_hi::AltLook) || (w->flags_lo & 0)) {
-            func_8000B728((s16)(s8)w->slot);  // lb: the slot read as a signed byte
+            wrestler_alt_look_apply((s16)(s8)w->slot);  // lb: the slot read as a signed byte
             w = g_cur_wrestler;
         }
         // The original tests the 64-bit flag pair against 0x00000004'00000000.
@@ -4030,7 +4030,7 @@ void ai_mode_34_taunt_hold() {
 }
 
 // N64 0x800B1BB8: AI mode 36: step 0 holds C-left (0x02); step 1 goes to mode 0 once the CPU leaves state 0x30
-// (cover from standing).
+// (FlipDownedOpponentAttacker: steps to the downed opponent's side and turns it over).
 void ai_mode_36_c_left() {
     AiBlock *block = g_ai_cur_block;
     s16 step = block->step;
@@ -4041,7 +4041,7 @@ void ai_mode_36_c_left() {
     }
     if (step != 1)
         return;
-    if (g_ai_self->state == state::FlipDownedOpponentAttacker)  // 0x30 cover from standing
+    if (g_ai_self->state == state::FlipDownedOpponentAttacker)  // 0x30: turning the downed opponent over
         return;
     block->mode = ai_mode::Think;  // mode 0 (think)
     block->step = 0;
@@ -5873,7 +5873,7 @@ void run_in_check() {
 // - Step 0: waits for the animation to end.
 // - Steps 1-3: hide the model, then file_read the move-set files (header, moves, animations) of the roster word
 //   at +0x48, the base file id kept in 0x800EB4C0, as match_load_movesets does for the starting four.
-// - Step 4: waits until func_8000DC50 (the model is loaded?) returns 0.
+// - Step 4: waits until wrestler_model_set_name (the model is loaded?) returns 0.
 // - Step 5: shows the model (battle royal: wrestler_reset with +0x48 again), clears flags_lo 0x1C0, places the
 //   wrestler (+0x02 == 1: flags_lo 0x40, y 1496, step 8 with anim 4317; else flags_lo 0x100, z 1144, a walk at
 //   1.25 x walk speed), becomes its partner's partner, gets spirit 100 / flags_lo 0x80024 in singles, weapon_pick_type 6.
@@ -5928,7 +5928,7 @@ void state_8F_run_in_body() {
         break;
     }
     case 4:
-        if ((u16)func_8000DC50((s8)g_cur_slot, g_cur_wrestler->ally_id) != 0)
+        if ((u16)wrestler_model_set_name((s8)g_cur_slot, g_cur_wrestler->ally_id) != 0)
             return;
         break;
     case 5: {
@@ -9439,7 +9439,7 @@ void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
 // N64 0x800D3744: the length and angle (4096 a turn, truncated) of the x / z vector (x, z).
 void vec_to_polar(f32 x, f32 z, f32 *length, s32 *angle) {
     *length = sqrtf_n64(x * x + z * z);
-    *angle = (s32)((f64)func_80003A3C(x, z) * 651.8986469044033);  // 0x800E6B88: 4096 / 2pi
+    *angle = (s32)((f64)atan2f_n64(x, z) * 651.8986469044033);  // 0x800E6B88: 4096 / 2pi
 }
 
 // N64 0x800D3838: out.x / out.z = (to - from) per frame: the x / z difference, divided by `frames` when it is
@@ -9470,7 +9470,7 @@ f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
     f32 dz = to->z - from->z;
     record.dz = dz;
     record.distance = sqrtf_n64(dx * dx + dz * dz);
-    record.angle = (s32)((f64)func_80003A3C(dx, dz) * 651.8986469044033);  // 0x800E6B98: 4096 / 2pi
+    record.angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);  // 0x800E6B98: 4096 / 2pi
     if (out != nullptr)
         std::memcpy(out, &record, 16);
     return record.distance;
@@ -9486,7 +9486,7 @@ s32 angle_to(const Vec3 *from, const Vec3 *to) {
     f32 dx_squared = dx * dx;
     f32 distance = sqrtf_n64(dx_squared + dz * dz);
     (void)distance;  // stored at sp+20 with dx / dz / angle; the record is not used
-    f32 radians = func_80003A3C(dx, dz);  // atan2 (No Mercy's atan2f_n64)
+    f32 radians = atan2f_n64(dx, dz);  // atan2 (No Mercy's atan2f_n64)
     return (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BA0
 }
 
@@ -9507,7 +9507,7 @@ f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out) {
     f32 dx_squared = dx * dx;
     rec.dy = dy;
     rec.distance = sqrtf_n64(dx_squared + dy * dy);
-    f32 radians = func_80003A3C(dx, dy);  // atan2 (No Mercy's atan2f_n64)
+    f32 radians = atan2f_n64(dx, dy);  // atan2 (No Mercy's atan2f_n64)
     rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BA8
     if (out)
         std::memcpy(out, &rec, 16);  // four word copies
@@ -9533,7 +9533,7 @@ f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
     rec.dy = dy;
     f32 dy_squared = dy * dy;
     rec.distance = sqrtf_n64(dy_squared + dz_squared);
-    f32 radians = func_80003A3C(dy, dz);  // atan2 (No Mercy's atan2f_n64)
+    f32 radians = atan2f_n64(dy, dz);  // atan2 (No Mercy's atan2f_n64)
     rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BB0
     if (out)
         std::memcpy(out, &rec, 16);  // four word copies
@@ -9558,7 +9558,7 @@ u8 point_in_reach(const Vec3 *from, const Vec3 *to, f32 reach, void *out) {
     f32 dx_squared = dx * dx;
     rec.dz = dz;
     rec.distance = sqrtf_n64(dx_squared + dz * dz);
-    f32 radians = func_80003A3C(dx, dz);  // atan2 (No Mercy's atan2f_n64)
+    f32 radians = atan2f_n64(dx, dz);  // atan2 (No Mercy's atan2f_n64)
     rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BB8
     if (out)
         std::memcpy(out, &rec, 16);  // four word copies
@@ -9583,7 +9583,7 @@ u8 point_in_reach_xy(const Vec3 *from, const Vec3 *to, f32 reach, void *out) {
     f32 dx_squared = dx * dx;
     rec.dy = dy;
     rec.distance = sqrtf_n64(dx_squared + dy * dy);
-    f32 radians = func_80003A3C(dx, dy);  // atan2 (No Mercy's atan2f_n64)
+    f32 radians = atan2f_n64(dx, dy);  // atan2 (No Mercy's atan2f_n64)
     rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BC0
     if (out)
         std::memcpy(out, &rec, 16);  // four word copies
@@ -11712,15 +11712,15 @@ void weapon_release(Wrestler *w) {
 }
 
 // N64 0x800E2768: On the frame (byte +0x375) + 7 of the current animation, when byte +0x374 is set, repaints
-// the other wrestler's texture masks (sub_8000C848) with the colour picked by w's object index
-// (0x800F99A0[w->slot]). Despite the name, no sound is played: sub_8000C848 only calls tex_paint_mask.
+// the other wrestler's texture masks (wrestler_masks_paint_colour) with the colour picked by w's object index
+// (0x800F99A0[w->slot]). Despite the name, no sound is played: wrestler_masks_paint_colour only calls tex_paint_mask.
 void move_texture_stamp(Wrestler *w, Wrestler *other)
 {
     if (w->anim_player[12] == 0) return;
     if (w->anim_frame != (s32)w->anim_player[13] + 7) return;
     // 0x800F99A0: per-slot object (weapon) index byte, read signed; the original does not check w->slot.
     s8 object = mem_s8(A_HELD_OBJECT + (u32)(s32)(s8)w->slot);
-    func_8000C848((s8)other->slot, object);
+    wrestler_masks_paint_colour((s8)other->slot, object);
 }
 
 }  // namespace revenge

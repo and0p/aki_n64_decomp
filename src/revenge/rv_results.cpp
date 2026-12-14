@@ -8,7 +8,7 @@ namespace revenge {
 // with three 8 KB display lists, and resets the two text records that follow it.
 // No Mercy: text_layer_build (0x800DBB88). What differs:
 // - texts_init takes no argument.
-// - The product of the two matrices is written by func_80001C28 straight into the node (+156); the
+// - The product of the two matrices is written by mtx_mul straight into the node (+156); the
 //   -5000 / 100 are the same.
 // - Three display lists are allocated (heap_alloc 8192 each, pointers at 0x800EB18C) instead of two fixed
 //   ones.
@@ -32,7 +32,7 @@ void text_layer_build() {
     mtx_mul4(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
     f32 product[16];
-    func_80001C28(view, proj, product);  // matrix product into the node's matrix (0x800EB14C)
+    mtx_mul(view, proj, product);  // matrix product into the node's matrix (0x800EB14C)
     for (u32 i = 0; i < 16; i++)
         mem_wf32(kNode + 156 + 4 * i, product[i]);
     mem_w8(0x800EB0C9, 1);  // node +0x19

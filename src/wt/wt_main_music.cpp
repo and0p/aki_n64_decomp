@@ -5,7 +5,7 @@
 
 namespace wt {
 
-// N64 0x80003E60: returns the current music volume, the signed byte 0x8002D2D4 (written by func_80003E2C when its
+// N64 0x80003E60: returns the current music volume, the signed byte 0x8002D2D4 (written by music_volume_set when its
 // argument is not negative). The pause menu saves it and plays at half of it.
 // No Mercy: music_option_volume (0x800181F4). World Tour reads the stored volume byte (s8) directly; No Mercy looks
 // it up from the option table MUSIC_OPT_VOLS[MUSIC_OPT].
@@ -27,7 +27,7 @@ void rumble_patterns_stop() {
     }
 }
 
-// N64 0x8000E498: per frame. Paused (non-zero): on the first paused frame resets every pak (func_80005A58(1)).
+// N64 0x8000E498: per frame. Paused (non-zero): on the first paused frame resets every pak (rumble_reset(1)).
 // Otherwise runs each pad's pattern (0x80057658 + 4 x pad: +0 count | 0x80 on, +1 on frames, +2 off frames,
 // +3 timer): with a count left and the timer run out, an on phase ends (flag cleared, timer = off frames,
 // rumble_stop, count - 1) or an off phase ends (flag set, timer = on frames, rumble_start); a running timer counts
@@ -36,7 +36,7 @@ void rumble_patterns_stop() {
 void rumble_patterns_update(s16 paused) {
     if (paused != 0) {
         if (mem_s16(0x8004B8BCu) != paused)  // s16: last frame's paused flag (No Mercy's RUMBLE_PAUSED)
-            func_80005A58(1);
+            rumble_reset(1);
     } else {
         for (s32 i = 0; i < 4; i++) {
             u32 r = 0x80057658u + 4u * (u32)i;

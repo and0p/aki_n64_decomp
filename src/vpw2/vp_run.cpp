@@ -505,7 +505,7 @@ void state_03_run(WrestlerCtx *ctx) {
 // - Steps 5-7: the rebound turned round off a corner bounce, 7110, then on the bounds hit 7109.
 // No Mercy: state_04_run_rebound (0x8010F624).
 // - No weapon variants of the animations: step 0 calls weapon_release(w) (weapon drop) and plays the
-//   one animation 7105 (No Mercy 11959 + 2 * wrestler_move_anim with a weapon), and the step-1 trick
+//   one animation 7105 (No Mercy 11959 + 2 * weapon_anim_family with a weapon), and the step-1 trick
 //   test has no "no weapon" (flags_ef) term.
 // - Steps 1 / 6 use fixed ids 7106 / 7109 (No Mercy anim_id + 1 / anim_id - 1 or - 4).
 // - In step 1 the facing is set before the animation.

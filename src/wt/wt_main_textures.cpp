@@ -11,14 +11,14 @@ namespace wt {
 // which is returned.
 // No Mercy: file_load (0x8000BD18). No Mercy's is a ref-counted file cache that allocates the destination itself;
 // World Tour's takes the destination, has no cache, and does the DMA / decompression inline.
-u32 *file_load(u32 *info, u16 id, u32 dest) {
+u32 *file_read(u32 *info, u16 id, u32 dest) {
     u32 fi[4];  // sp+32: the FileInfo
     file_lookup(fi, id);
     s32 packed = (s32)fi[3];
     if (packed > 0) {
         u32 tmp = heap_alloc((u32)packed);  // sp+28: the packed data
         rom_dma(fi[0], tmp, packed);
-        lzss_decompress(tmp, dest);
+        lzss_decode(tmp, dest);
         heap_free(tmp);
     } else {
         rom_dma(fi[0], dest, (s32)fi[2]);
@@ -38,7 +38,7 @@ u32 *file_load(u32 *info, u16 id, u32 dest) {
 // No Mercy: mesh_tris_build_b (0x8000C02C). Older microcode (F3DEX opcodes B1 / BF / E7 / B8 instead of F3DEX2's
 // 06 / 05 / E7 / DF, G_TRI1's indices in word 1), no geometry-mode commands first, the list pointer at +20, and
 // signed loop compares.
-void mesh_build_tris(u32 part, u32 mesh) {
+void mesh_tris_build(u32 part, u32 mesh) {
     s32 tris = mem_s8(part + 1);
     u32 dl = mem_u32(part + 20);
     u32 tri = mesh + (u32)((s32)mem_s8(part + 2) * 8) + 8;  // first triangle, after the vertices
@@ -77,9 +77,9 @@ void mesh_build_tris(u32 part, u32 mesh) {
 // Each 8-byte entry (from +8): x, y, z (s8) -> (c + offset) * scale; flag 0; s = (byte3 + s_add) * 32 + 8,
 // t = (byte4 + t_add) * 32 + 8; normal / colour bytes 5 / 6 / 7 copied; alpha 255.
 // No Mercy: mesh_verts_build (0x8000C1A8). No "wide" mode (no bit-7 test, no u16 texture coordinates, no fixed
-// 200 colour): the scale is the whole of byte 0 + 1 and the count the whole of byte 1 (mesh_load clears its bit 7
+// 200 colour): the scale is the whole of byte 0 + 1 and the count the whole of byte 1 (mesh_part_load clears its bit 7
 // first); the loop compare is signed and re-reads the count each pass.
-void mesh_build_vtx(u32 vtx, u32 mesh) {
+void mesh_verts_build(u32 vtx, u32 mesh) {
     s32 xo = (s32)mem_s8(mesh + 4) * 16;
     s32 yo = (s32)mem_s8(mesh + 5) * 16;
     s32 zo = (s32)mem_s8(mesh + 6) * 16;
@@ -113,19 +113,19 @@ void mesh_build_vtx(u32 vtx, u32 mesh) {
 // header, then builds its buffers and frees the block.
 // - +6 = byte 1 & 0x80 (the byte is then cleared to its low 7 bits in the block), +0 = 1, +2 = vertices (byte 1),
 //   +1 = triangles (byte 2), +4 / +5 = byte 3's nibbles.
-// - Vertices (+2 > 0): +12 = heap_alloc(vertices * 16), mesh_build_vtx.
+// - Vertices (+2 > 0): +12 = heap_alloc(vertices * 16), mesh_verts_build.
 // - Triangles (+1 > 0): +20 = heap_alloc(tris / 2 * 8 + 40) (triangle list), +16 = heap_alloc(512) (the list
-//   material_dl_build_untextured writes), mesh_build_tris, material_dl_build_untextured.
+//   material_dl_build_untextured writes), mesh_tris_build, material_dl_build_untextured.
 // No Mercy: mesh_part_load (0x8000C398). World Tour reads the file into a heap block it frees at the end (No Mercy
 // uses the fixed buffer 0x800698F0), has no pool (+48) or single-block path (mesh_part_alloc): every buffer is a
 // heap_alloc; the record is laid out differently (+12 vertices, +16 material list, +20 triangle list), and the
 // material list is 512 bytes.
-void mesh_load(u32 part, u16 file) {
+void mesh_part_load(u32 part, u16 file) {
     u32 fi[4];  // sp+56: the FileInfo (for the size)
     file_lookup(fi, file);
     u32 buf = heap_alloc(fi[2]);
-    u32 info[4];  // sp+36: file_load's copy, unused after
-    file_load(info, file, buf);
+    u32 info[4];  // sp+36: file_read's copy, unused after
+    file_read(info, file, buf);
     mem_w8(part + 6, (u8)(mem_u8(buf + 1) & 0x80));
     mem_w8(buf + 1, (u8)(mem_u8(buf + 1) & 0x7F));
     mem_w8(part + 0, 1);
@@ -136,13 +136,13 @@ void mesh_load(u32 part, u16 file) {
     if (mem_s8(part + 2) > 0) {
         u32 vtx = heap_alloc((u32)mem_u8(buf + 1) << 4);
         mem_w32(part + 12, vtx);
-        mesh_build_vtx(vtx, buf);
+        mesh_verts_build(vtx, buf);
     }
     s32 tris = mem_s8(part + 1);
     if (tris > 0) {
         mem_w32(part + 20, heap_alloc((u32)((tris / 2) * 8 + 40)));
         mem_w32(part + 16, heap_alloc(512));
-        mesh_build_tris(part, buf);
+        mesh_tris_build(part, buf);
         material_dl_build_untextured(part);
     }
     heap_free(buf);
@@ -154,7 +154,7 @@ void mesh_load(u32 part, u16 file) {
 // that is not 0. Then draw_list_add_unique(node) and node +0 / +4 / +8 = w0 / w1 / w2.
 // No Mercy: node_setup_part (0x8000C58C). World Tour does not load the part here (no pool / file arguments, no
 // mesh_part_load call); the part's offsets differ (+12 vertices, +16 / +20 lists).
-void node_setup_part(u32 node, u32 part, u32 w0, u32 w1, u32 w2) {
+void node_attach_part(u32 node, u32 part, u32 w0, u32 w1, u32 w2) {
     mem_w8(node + 26, mem_u8(part + 6));
     mem_w32(node + 12, mem_u32(part + 12));
     node_attach_display(node, mem_s8(part + 2));
@@ -177,11 +177,11 @@ void node_setup_part(u32 node, u32 part, u32 w0, u32 w1, u32 w2) {
     mem_w32(node + 8, w2);
 }
 
-// N64 0x80006540: loads the node's texture and palette files (func_80006478), then builds its texture display list
+// N64 0x80006540: loads the node's texture and palette files (texture_load), then builds its texture display list
 // (material_dl_build(node, 0)).
 // No Mercy: texture_load_bind (0x8000CA18). No difference found.
 void texture_load_bind(u32 node, s16 a1, s16 a2) {
-    func_80006478(node, a1, a2);
+    texture_load(node, a1, a2);
     material_dl_build(node, 0);
 }
 
@@ -203,31 +203,31 @@ void sprite_init(u32 sprite) {
     mem_w32(sprite + 36, 0);
 }
 
-// N64 0x80005E7C: mesh_load(part, mesh): a wrapper that only narrows the mesh file id to s16.
-void func_80005E7C(u32 part, s16 mesh) {
-    mesh_load(part, (u16)mesh);
+// N64 0x80005E7C: mesh_part_load(part, mesh): a wrapper that only narrows the mesh file id to s16.
+void mesh_part_load_s16(u32 part, s16 mesh) {
+    mesh_part_load(part, (u16)mesh);
 }
 
 // N64 0x80005F5C: node_init(node, type, x, y, z) and sprite_init(part): a render node and its part record
 // together.
-void func_80005F5C(u32 node, u32 part, s8 type, f32 x, f32 y, f32 z) {
+void node_sprite_init(u32 node, u32 part, s8 type, f32 x, f32 y, f32 z) {
     node_init(node, type, x, y, z);
     sprite_init(part);
 }
 
-// N64 0x80005FA0: loads mesh file `mesh` into `part` (func_80005E7C) and hangs it on `node`
-// (node_setup_part(node, part, a3, a4, a5): a3 / a4 / a5 become node +0 / +4 / +8).
-void func_80005FA0(u32 node, u32 part, s16 mesh, u32 a3, u32 a4, u32 a5) {
-    func_80005E7C(part, mesh);
-    node_setup_part(node, part, a3, a4, a5);
+// N64 0x80005FA0: loads mesh file `mesh` into `part` (mesh_part_load_s16) and hangs it on `node`
+// (node_attach_part(node, part, a3, a4, a5): a3 / a4 / a5 become node +0 / +4 / +8).
+void node_setup_part(u32 node, u32 part, s16 mesh, u32 a3, u32 a4, u32 a5) {
+    mesh_part_load_s16(part, mesh);
+    node_attach_part(node, part, a3, a4, a5);
 }
 
 // N64 0x80006478: loads a texture file and a palette file into fresh heap buffers owned by `node`: for a nonzero
 // id, file_lookup gives the file's size (info +8); the old buffer (+24 texture, +28 palette) is freed if there is
-// one, a new one of that size is allocated and stored there, and the file is file_load'ed into it. file_lookup and
-// file_load use separate 16-byte stack records (sp+64 / sp+48, and sp+32 shared by both loads).
-void func_80006478(u32 node, s16 tex, s16 pal) {
-    u32 io[4];  // sp+32: file_load's record, shared by both loads
+// one, a new one of that size is allocated and stored there, and the file is file_read'ed into it. file_lookup and
+// file_read use separate 16-byte stack records (sp+64 / sp+48, and sp+32 shared by both loads).
+void texture_load(u32 node, s16 tex, s16 pal) {
+    u32 io[4];  // sp+32: file_read's record, shared by both loads
     if (tex != 0) {
         u32 info[4];  // sp+64
         file_lookup(info, (u16)tex);
@@ -236,7 +236,7 @@ void func_80006478(u32 node, s16 tex, s16 pal) {
             heap_free(old);
         u32 buf = heap_alloc(info[2]);
         mem_w32(node + 24, buf);
-        file_load(io, (u16)tex, buf);
+        file_read(io, (u16)tex, buf);
     }
     if (pal != 0) {
         u32 info[4];  // sp+48
@@ -246,7 +246,7 @@ void func_80006478(u32 node, s16 tex, s16 pal) {
             heap_free(old);
         u32 buf = heap_alloc(info[2]);
         mem_w32(node + 28, buf);
-        file_load(io, (u16)pal, buf);
+        file_read(io, (u16)pal, buf);
     }
 }
 

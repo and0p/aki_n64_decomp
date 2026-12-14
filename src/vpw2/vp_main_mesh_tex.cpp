@@ -449,7 +449,7 @@ void vtx_ring_init(u32 ring) {
 // vertices (+4) and their three slot pointers, the display lists (+20) and theirs, all zeroed. Despite the name
 // (from Revenge by call graph) it frees a vertex ring, not a scene node.
 // No Mercy: vtx_ring_free (0x8000DE40). No difference found.
-void node_free(u32 ring) {
+void vtx_ring_free(u32 ring) {
     if (mem_u16(ring) == 0)
         return;
     mem_w16(ring, 0);
@@ -518,7 +518,7 @@ void camera_set_view(u32 cam, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz) {
 }
 
 // N64 0x8000D364: stores `value` at +16 of the record at `p`.
-void func_8000D364(u32 p, u32 value) {
+void node_buffer_set(u32 p, u32 value) {
     mem_w32(p + 16, value);
 }
 

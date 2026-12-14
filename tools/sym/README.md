@@ -65,5 +65,10 @@ In lists, `*` marks a documented function. Undocumented ones show as `sub_<addr>
   `merge_carry.py --prior` takes it, `--tables` the handler line-up and `--annotate` names files whose names are
   noted but never replaced; `align_tables.py --paired` names each destination handler by its paired source
   function, and `--pairs-out` writes the line-up for `--tables`.
+- `pairs.py`: writes each `[[func]]` entry's structured `pair` field from its pairing prose, the port's
+  `// <Game>:` header line and `from_<game>.toml` names (re-run safe; `--check`). `merge_carry.py` and
+  `table_symbols.py` call it after rewriting a file.
+- `concordance.py`: the cross-game table `_re_docs/symbols/CONCORDANCE.md` / `concordance.json` (`--check` is the
+  CTest `symbols_concordance`; `--verify` checks the ROM offsets); see `_re_docs/README.md`.
 - `games.py`: what the tools need per game (title, match overlay range, tables, C++ file prefix and
   namespace, the tree's folder and the game it is ported from). Add a game there first.

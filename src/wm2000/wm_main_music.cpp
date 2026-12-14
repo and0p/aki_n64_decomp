@@ -45,7 +45,7 @@ void rumble_patterns_stop() {
 // (rumble_reset(1)). Otherwise runs each pad's pattern (0x80073CC8: count | 0x80 on-flag, on frames, off frames,
 // timer): with a count left and the timer run out, an on phase ends (flag cleared, timer = off frames, rumble_stop,
 // count - 1) or an off phase ends (flag set, timer = on frames, rumble_start); a running timer counts down. Then,
-// once (0x80041EC4 still 0), starts effect 51 (func_80003944), keeps its handle in 0x80041EC4 and clears the 150
+// once (0x80041EC4 still 0), starts effect 51 (sfx_start), keeps its handle in 0x80041EC4 and clears the 150
 // sample handles 0x80073A70. Keeps the argument in 0x8006E270.
 // No Mercy: rumble_patterns_update (0x80018338). The crowd step is inline here (start effect 51 once, clear the
 // handle table) where No Mercy calls crowd_loop_update.
@@ -78,7 +78,7 @@ void rumble_patterns_update(s32 paused) {
             }
         }
         if (mem_u32(0x80041EC4) == 0) {  // the effect-51 handle (crowd loop?)
-            mem_w32(0x80041EC4, func_80003944(51));
+            mem_w32(0x80041EC4, sfx_start(51));
             for (s32 k = 149; k >= 0; k--)
                 mem_w32(0x80073A70 + 4u * (u32)k, 0);  // last handle per sample
         }

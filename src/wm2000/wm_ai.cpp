@@ -2534,7 +2534,7 @@ s32 ai_list_pick_floor_a(s8 slot) {
             if ((u8)ai_decide_ring_edge(0))
                 return 1;
         } else if (move == 268) {
-            ai_set_mode(ai_mode::WalkToOpponent);  // walk
+            ai_set_mode(ai_mode::DiveAtOpponentOnFloor);  // walk the ropes, dive
             return 1;
         }
     }
@@ -2551,7 +2551,7 @@ s32 ai_list_pick_floor_a(s8 slot) {
     if (move == 266)
         return (u8)ai_decide_ring_edge(0) ? 1 : 0;
     if (move == 268) {
-        ai_set_mode(ai_mode::WalkToOpponent);  // walk
+        ai_set_mode(ai_mode::DiveAtOpponentOnFloor);  // walk the ropes, dive
         return 1;
     }
     return 0;
@@ -2587,7 +2587,7 @@ s32 ai_list_pick_floor_b(s8 slot) {
             if ((u8)ai_decide_ring_edge(0))
                 return 1;
         } else if (move == 268) {
-            ai_set_mode(ai_mode::WalkToOpponent);  // walk
+            ai_set_mode(ai_mode::DiveAtOpponentOnFloor);  // walk the ropes, dive
             return 1;
         }
     }
@@ -2604,7 +2604,7 @@ s32 ai_list_pick_floor_b(s8 slot) {
     if (move == 266)
         return (u8)ai_decide_ring_edge(0) ? 1 : 0;
     if (move == 268) {
-        ai_set_mode(ai_mode::WalkToOpponent);  // walk
+        ai_set_mode(ai_mode::DiveAtOpponentOnFloor);  // walk the ropes, dive
         return 1;
     }
     return 0;

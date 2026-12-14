@@ -129,7 +129,7 @@ void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height,
 // cleared; a missing buffer is allocated at max(size, 2056) / max(size, 32) bytes; then file_read into it.
 // No Mercy: tex_pair_load (0x8000F944). No difference found (the lookups use two stack records, sp+16 / sp+32,
 // where No Mercy's port reuses one; same effect).
-void file_read_cached(u32 dst, s16 file, s16 palette) {
+void tex_pair_load(u32 dst, s16 file, s16 palette) {
     u32 rec_tex[4];  // sp+16
     u32 rec_pal[4];  // sp+32
     u32 info[4];     // sp+48
@@ -160,7 +160,7 @@ void file_read_cached(u32 dst, s16 file, s16 palette) {
 }
 
 // N64 0x8000F8D0: builds the display list of a HUD image node: the paletted image `glyph` (a texture / palette pair
-// filled by file_read_cached: texture byte 0 width - 1, byte 1 height - 1, byte 2 format 1 = 8-bit CI else 4-bit
+// filled by tex_pair_load: texture byte 0 width - 1, byte 1 height - 1, byte 2 format 1 = 8-bit CI else 4-bit
 // CI, texels at +8) drawn at screen (x, y).
 // No Mercy: hud_image_build (0x8000FA54). No difference found.
 // - First time (node +16 zero): allocate the list: 2560 bytes for a glyph with x == 0.0 (compared as doubles),
@@ -169,7 +169,7 @@ void file_read_cached(u32 dst, s16 file, s16 palette) {
 // - Else: render mode, combiner, 1-cycle, point filtering, no perspective correction; the palette loaded to TMEM
 //   0x100 (16 colours for 4-bit, 256 for 8-bit); dl_textured_rect in 64 x 32 (4-bit) or 32 x 32 (8-bit) tiles;
 //   pipe sync, perspective correction and bilinear filtering back on; G_ENDDL.
-void hud_box_build(u32 node, u32 glyph, f32 x, f32 y) {
+void hud_image_build(u32 node, u32 glyph, f32 x, f32 y) {
     if (mem_u32(node + 16) == 0) {  // node display list
         u32 size;
         if (glyph != 0 && (f64)x == 0.0) {
@@ -341,7 +341,7 @@ void tex_mirror_x(u32 tex) {
 // count * 16 + 64 bytes) drawing them.
 // No Mercy: scenery_object (0x80010314). The combiner does not depend on the first part's +6 flag here: it is
 // always 0xFC15FE2B (one-cycle) / 0xFC15FEA3 (two-cycle), chosen only by the u16 at 0x8003FDB2.
-// - Per part: mesh_part_load with the s16 id at `files`; for a nonzero u16 p at `palettes`, mesh_morph_load(part,
+// - Per part: mesh_part_load with the s16 id at `files`; for a nonzero u16 p at `palettes`, texture_load_bind_shared(part,
 //   p + 1, p) (texture and palette, No Mercy texture_load_bind_shared) then material_dl_build(part, 1).
 // - The list: render mode; combiner and cycle type by 0x8003FDB2 (two-cycle when set).
 // - Per part with a palette and a positive s8 +1: G_VTX of its vertex buffer (+20) when set (count +2, base +3),
@@ -355,7 +355,7 @@ u32 scenery_object(u32 parts, u32 files, u32 palettes, s16 count) {
         const u32 p = mem_u16(palettes + 2 * i);
         if (p != 0) {
             // The asm passes both ids sign-extended from 16 bits; the declaration takes u16.
-            mesh_morph_load(part, (u16)(p + 1), (u16)p);
+            texture_load_bind_shared(part, (u16)(p + 1), (u16)p);
             material_dl_build(part, 1);
         }
     }
@@ -425,17 +425,17 @@ void vtx_set_xy(u32 vtx, s16 x, s16 y, u16 s, u16 t, u8 r, u8 g, u8 b, u8 a) {
 }
 
 // N64 0x800103F8: frees `count` 52-byte parts from `parts`, then the display list buffer `dl`.
-// - Per part: the two cached files (+32, +36) are released (inline here: the same code as func_8000C824, which is
+// - Per part: the two cached files (+32, +36) are released (inline here: the same code as texture_release_shared, which is
 //   called for it).
 // - A part in use (+0 non-zero) is marked unused; with a buffer at +16 that is freed and +16..+28 cleared; else
 //   +20, +24 and +28 are freed when +48 is 0 (shared otherwise: only the pointer is cleared).
 // - Then +32 and +36 are freed if still set (they are 0 by now) and cleared.
 // - count is tested for 0 first; the loop runs while the part address is below parts + 52 x count (unsigned).
-void func_800103F8(u32 parts, u32 dl, s16 count) {
+void scenery_object_free(u32 parts, u32 dl, s16 count) {
     if (count != 0) {
         u32 part = parts;
         do {
-            func_8000C824(part);  // inlined in the original
+            texture_release_shared(part);  // inlined in the original
             if (mem_u8(part + 0) != 0) {
                 mem_w8(part + 0, 0);
                 u32 buf = mem_u32(part + 16);
@@ -475,7 +475,7 @@ void func_800103F8(u32 parts, u32 dl, s16 count) {
 // N64 0x800106CC: sets render node `node` up from part `index` of the 52-byte parts at `parts`: node +26 = the part's
 // +6 (u8), node +12 = the part's +20; node_attach_display(node, part +2 as s8); then the node's draw record (node
 // +20): +0 = 1, +44 = part +2 (s8), +46 = part +3 (s8), +48 = part +20, +52 = `user`.
-void func_800106CC(u32 node, u32 parts, u32 user, s16 index) {
+void node_bind_model_ex(u32 node, u32 parts, u32 user, s16 index) {
     u32 part = parts + 52u * (u32)(s32)index;
     mem_w8(node + 26, mem_u8(part + 6));
     mem_w32(node + 12, mem_u32(part + 20));

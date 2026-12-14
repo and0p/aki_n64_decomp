@@ -158,7 +158,7 @@ void pause_menu_free() {
 //     volume (0x801516B2); A on 2 goes back to the main menu (sound 1032 either way).
 //   - Then the sprites (0x800E7374).
 // - player == 0: the backdrop slides shut when 0x801516B1 is set (still opens otherwise).
-// - Shown: on the first shown frame (node still hidden) saves music_track_current in 0x801516B2, sets the music
+// - Shown: on the first shown frame (node still hidden) saves music_master_volume_get in 0x801516B2, sets the music
 //   volume to 0, stops the crowd sound and plays 1037; the node is unhidden; returns 1 if nothing else.
 // - Fully shut: the first such frame restores the music volume from 0x801516B2; the node is hidden; returns the
 //   result (0).
@@ -169,8 +169,8 @@ void pause_menu_free() {
 // - The row-1 exception tests g_match_type 0x1000 (No Mercy 0x400000); the cause word cleared is 0x8009D5DC.
 // - Music: No Mercy calls music_volume_set(music_option_volume()) on confirm / close and, while shown,
 //   sfx_stop_all for 4 frames (0x80144733 count), then sound 1036, then music_volume_set(0) every frame; here the
-//   first shown frame (node hidden) saves the volume, calls func_80003BD4(0), func_8001600C(0) and sound 1037
-//   once, and confirm / close restore with func_80003BD4(saved).
+//   first shown frame (node hidden) saves the volume, calls music_master_volume_set(0), crowd_loop_stop(0) and sound 1037
+//   once, and confirm / close restore with music_master_volume_set(saved).
 // - No 3-frame rearm on close.
 s16 pause_menu_update(s32 player) {
     s32 result = pause_result::Running;  // s1
@@ -236,7 +236,7 @@ s16 pause_menu_update(s32 player) {
                             match_abort_draw();
                             mem_w32(A_RESULT_CAUSE, 0);  // No Mercy's A_RESULT_CAUSE (0x800A10EC) at this site
                         }
-                        func_80003BD4(mem_s8(0x801516B2));  // the music volume back to the one saved on opening
+                        music_master_volume_set(mem_s8(0x801516B2));  // the music volume back to the one saved on opening
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Menu);
                     }
@@ -262,16 +262,16 @@ s16 pause_menu_update(s32 player) {
     mem_w8(0x801516B0, (u8)(next_index - 3 * (next_index / 3)));
     if ((s16)shut != 0) {
         if (!(mem_u32(mem_u32(A_PAUSE_NODE_DISP)) & 0x80))
-            func_80003BD4(mem_s8(0x801516B2));  // the music volume back to the one saved on opening
+            music_master_volume_set(mem_s8(0x801516B2));  // the music volume back to the one saved on opening
         u32 draw_entry = mem_u32(A_PAUSE_NODE_DISP);
         mem_w32(draw_entry, mem_u32(draw_entry) | 0x80);
         return (s16)result;
     }
     if (mem_u32(mem_u32(A_PAUSE_NODE_DISP)) & 0x80) {
         // The first frame shown: save the music volume, silence the music, stop the crowd, play the pause sound.
-        mem_w8(0x801516B2, (u8)music_track_current());
-        func_80003BD4(0);
-        func_8001600C(0);
+        mem_w8(0x801516B2, (u8)music_master_volume_get());
+        music_master_volume_set(0);
+        crowd_loop_stop(0);
         host_sfx(1037);  // sfx_play(1037), then audio_sfx_start(handle, 0)
     }
     u32 draw_entry = mem_u32(A_PAUSE_NODE_DISP);

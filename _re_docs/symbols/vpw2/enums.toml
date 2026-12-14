@@ -1976,14 +1976,14 @@ desc = "Wrestler.bonus_flags (+0x75): per-match and carried-over wrestler marks.
 [[enum.value]]
 name = "RegionBrokenInHold"
 value = 0x1
-desc = "a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 14 passed (for a wrestler with attrs +0x30 bit 0x8000000): 100 spirit and the func_800140FC model stamp; carried into the results and re-stamped at the pre-bell"
-basis = "vp_hold.cpp:194-203 sets it (with the holder's state_flags 0x200 -> spirit 100 + func_800140FC at frame 40, vp_hold.cpp:286-291); match_init_wrestlers from record bit 0x02 (vp_frame.cpp:833); state_00_pre_bell calls func_800140FC on it (vp_stand.cpp:1332); results byte 6 = 2 (vp_frame.cpp:1742). VPW2 only; named from what the code does, the stamp's look and the game's term are unknown"
+desc = "a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 14 passed (for a wrestler with attrs +0x30 bit 0x8000000): 100 spirit and the face_texture_restore model stamp; carried into the results and re-stamped at the pre-bell"
+basis = "vp_hold.cpp:194-203 sets it (with the holder's state_flags 0x200 -> spirit 100 + face_texture_restore at frame 40, vp_hold.cpp:286-291); match_init_wrestlers from record bit 0x02 (vp_frame.cpp:833); state_00_pre_bell calls face_texture_restore on it (vp_stand.cpp:1332); results byte 6 = 2 (vp_frame.cpp:1742). VPW2 only; named from what the code does, the stamp's look and the game's term are unknown"
 
 [[enum.value]]
 name = "Bled"
 value = 0x2
 desc = "this wrestler has started bleeding"
-basis = "state_32_bleeding sets it (vp_new.cpp:70) with the blood stamp func_80014594; the pre-bell re-stamps it (vp_stand.cpp:1334); the bleed roll / regeneration / spirit exchange read it (vp_strike.cpp:2458, vp_stand.cpp:456, vp_unsorted.cpp:3903-3910); result cause OR (vp_frame.cpp:1145); No Mercy bonus_flags::Bled 0x02"
+basis = "state_32_bleeding sets it (vp_new.cpp:70) with the blood stamp blood_stamp_apply; the pre-bell re-stamps it (vp_stand.cpp:1334); the bleed roll / regeneration / spirit exchange read it (vp_strike.cpp:2458, vp_stand.cpp:456, vp_unsorted.cpp:3903-3910); result cause OR (vp_frame.cpp:1145); No Mercy bonus_flags::Bled 0x02"
 
 [[enum.value]]
 name = "FinisherTauntUsed"
@@ -2612,7 +2612,7 @@ basis = "state_4B step 1 `if (ctx->in_byte) |= 0x100 else &= 0xFEFF`; state_4C `
 [[enum.value]]
 name = "HeldPowersUp"
 value = 0x200
-desc = "the held wrestler powered out of the hold (move flag 0x4000, own attrs +0x30 0x8000000, region at or below 0, chance_roll 14, once a match via bonus_flags 0x01): ends the hold like a give-up (+ 4 / + 5) and at frame 40 the held wrestler gets 100 spirit and func_800140FC"
+desc = "the held wrestler powered out of the hold (move flag 0x4000, own attrs +0x30 0x8000000, region at or below 0, chance_roll 14, once a match via bonus_flags 0x01): ends the hold like a give-up (+ 4 / + 5) and at frame 40 the held wrestler gets 100 spirit and face_texture_restore"
 basis = "state_4C (vp_hold.cpp:203) sets it on the holder; state_4B `sf & 0x208` for + 4; state_4C step 2 `(a->state_flags & 0x200) && anim_frame == 40`. VPW2-only (No Mercy 0x200 is RefRopeBreak); named by what the code does"
 
 [[enum.value]]

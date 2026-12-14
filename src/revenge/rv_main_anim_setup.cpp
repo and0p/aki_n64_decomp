@@ -166,7 +166,7 @@ void model_part_bounds(s16 slot) {
 
 // N64 0x80007AFC: empties a display-list pool (both used counts to 0).
 // No Mercy: gfx_pool_reset (0x8001092C). No difference found.
-void func_80007AFC(u32 pool) {
+void gfx_pool_reset(u32 pool) {
     mem_w16(pool + 6, 0);
     mem_w16(pool + 14, 0);
 }
@@ -174,7 +174,7 @@ void func_80007AFC(u32 pool) {
 // N64 0x80007B50: takes n Vtx (16 bytes each) from a pool (+0 buffer, +4 u16 capacity, +6 u16 used): the next free
 // entry, or 0 when that passes the capacity (the used count is advanced either way, 16-bit).
 // No Mercy: gfx_pool_take_vtx (0x80010980). No null-pool case (No Mercy heap_allocs n * 16 bytes for pool 0).
-u32 func_80007B50(u32 pool, u16 n) {
+u32 gfx_pool_take_vtx(u32 pool, u16 n) {
     u32 used = mem_u16(pool + 6);
     u32 p = mem_u32(pool) + (used << 4);
     u16 now = (u16)(used + n);
@@ -185,7 +185,7 @@ u32 func_80007B50(u32 pool, u16 n) {
 // N64 0x80007B84: the same for n Gfx commands (8 bytes each), from the pool's second buffer (+8 buffer, +12 u16
 // capacity, +14 u16 used).
 // No Mercy: gfx_pool_take_cmds (0x800109E8). No null-pool case (No Mercy heap_allocs n * 8 bytes for pool 0).
-u32 func_80007B84(u32 pool, u16 n) {
+u32 gfx_pool_take_cmds(u32 pool, u16 n) {
     u32 used = mem_u16(pool + 14);
     u32 p = mem_u32(pool + 8) + (used << 3);
     u16 now = (u16)(used + n);
@@ -194,7 +194,7 @@ u32 func_80007B84(u32 pool, u16 n) {
 }
 
 // N64 0x80008574: animation `anim`'s frame count: the second s16 of its 4-byte entry in the table at 0x800669CC.
-s16 func_80008574(s16 anim) {
+s16 anim_frame_count(s16 anim) {
     return mem_s16(0x800669CEu + (u32)((s32)anim * 4));  // anim frame counts (u16 pairs at 0x800669CC)
 }
 

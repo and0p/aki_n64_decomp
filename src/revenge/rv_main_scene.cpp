@@ -127,7 +127,7 @@ void draw_rec_centre(u32 rec) {
 // Each element is summed from 0.0f in k order (0 + p0 + p1 + p2 + p3) and stored as soon as it is done, row by row.
 // No Mercy: mtx_mul (0x80001E08). Revenge sums from 0.0f (0 + p0 ..., so an all -0 sum is +0; No Mercy starts
 // from p0) and re-reads a's row per element (No Mercy caches the row first, so out may alias a there, not here).
-void func_80001C28(const f32 *a, const f32 *b, f32 *out) {
+void mtx_mul(const f32 *a, const f32 *b, f32 *out) {
     for (u32 i = 0; i < 4; i++) {
         for (u32 j = 0; j < 4; j++) {
             f32 sum = 0.0f;
@@ -142,7 +142,7 @@ void func_80001C28(const f32 *a, const f32 *b, f32 *out) {
 // for each, with x = p . column 0 + m12 and w = p . column 2 + m14 (sums in row order). a, b: f32[3] in N64 RAM.
 // No Mercy: view_x_less (0x8000214C). The + 1000 is an f32 add here (No Mercy adds 1000.0 in double); matrix at
 // 0x80048288.
-s32 func_80001CA0(u32 a, u32 b) {
+s32 view_x_less(u32 a, u32 b) {
     const u32 M = 0x80048288;  // the view-projection matrix (No Mercy A_VIEWPROJ), f32[16]
     f32 ax = mem_f32(a), ay = mem_f32(a + 4), az = mem_f32(a + 8);
     f32 bx = mem_f32(b), by = mem_f32(b + 4), bz = mem_f32(b + 8);
@@ -181,13 +181,13 @@ s32 func_80001CA0(u32 a, u32 b) {
 // node with no parent (+0) copies its local matrix (+28) to +92 (mem_copy, 64 bytes); otherwise +92 = local (+28)
 // x the parent's world matrix (parent +92). Then its children (+4), recursively.
 // No Mercy: node_tree_update (0x80002268). No difference found.
-void func_80001DC4(u32 node) {
+void node_tree_update(u32 node) {
     for (; node != 0; node = mem_u32(node + 8)) {
         u32 parent = mem_u32(node + 0);
         if (parent == 0) {
             mem_copy(node + 28, node + 92, 64);
         } else {
-            // the 4x4 product written inline (the same loop as func_80001C28), on RDRAM matrices
+            // the 4x4 product written inline (the same loop as mtx_mul), on RDRAM matrices
             u32 a = node + 28;     // local matrix
             u32 b = parent + 92;   // parent's world matrix
             u32 out = node + 92;   // world matrix
@@ -202,7 +202,7 @@ void func_80001DC4(u32 node) {
         }
         u32 child = mem_u32(node + 4);
         if (child != 0)
-            func_80001DC4(child);
+            node_tree_update(child);
     }
 }
 
@@ -217,7 +217,7 @@ void func_80001DC4(u32 node) {
 //   +40 += sqrt(x^2 + y^2).
 // - a0's low 16 bits nonzero: a full insertion sort; zero: one bubble pass (adjacent swaps). A compare that fails
 //   (equal or NaN) leaves the pair.
-void func_80001EA8(s32 a0) {
+void scene_depth_sort(s32 a0) {
     const u32 LIST = 0x80046860;   // draw list, u32[] of record addresses
     const u32 COUNT = 0x80047062;  // draw list count, s16
     const u32 M = 0x80048288;      // the view-projection matrix

@@ -134,11 +134,11 @@ void pause_menu_init() {
 void pause_menu_free() {
     mem_w32(A_PAUSE_NODE_DL, 0);
     for (u32 i = 0; i < 3; i++) {
-        func_800009A0(mem_u32(A_PAUSE_DLS + 4u * i));  // heap_free
+        heap_free(mem_u32(A_PAUSE_DLS + 4u * i));  // heap_free
         mem_w32(A_PAUSE_DLS + 4u * i, 0);
     }
     for (u32 i = 0; i < 41; i++) {
-        func_800009A0(mem_u32(A_PAUSE_FILES + 4u * i));
+        heap_free(mem_u32(A_PAUSE_FILES + 4u * i));
         mem_w32(A_PAUSE_FILES + 4u * i, 0);
     }
 }
@@ -152,7 +152,7 @@ void pause_menu_free() {
 // - Sounds 1033 move / 1032 confirm / 1040 pause (No Mercy 1030 / 1029 / 1036).
 // - Confirming restores the music to a saved volume (s8 0x8014C702) instead of music_option_volume().
 // - When shown there is no 4-frame wait: the first shown frame saves music_option_volume() into 0x8014C702,
-//   sets the volume 0, calls func_80015DDC(0) and plays 1040 once, and later frames do nothing to the music.
+//   sets the volume 0, calls crowd_loop_stop(0) and plays 1040 once, and later frames do nothing to the music.
 // Each frame:
 // - player != 0: the backdrop slides open (pause_menu_backdrop 1); until it is fully open the cursor stays at row 0
 //   of the main menu. Then:
@@ -234,7 +234,7 @@ s16 pause_menu_update(s32 player) {
                             match_abort_draw();
                             mem_w32(A_RESULT_CAUSE, 0);
                         }
-                        func_80003BD4(mem_s8(0x8014C702));  // music volume set (No Mercy's music_volume_set): the saved volume
+                        music_master_volume_set(mem_s8(0x8014C702));  // music volume set (No Mercy's music_volume_set): the saved volume
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Menu);
                     }
@@ -260,7 +260,7 @@ s16 pause_menu_update(s32 player) {
     mem_w8(0x8014C700, (u8)(next_index - 3 * (next_index / 3)));
     if ((s16)shut != 0) {
         if (!(mem_u32(mem_u32(A_PAUSE_NODE_DISP)) & 0x80))
-            func_80003BD4(mem_s8(0x8014C702));  // restore the saved music volume
+            music_master_volume_set(mem_s8(0x8014C702));  // restore the saved music volume
         u32 display = mem_u32(A_PAUSE_NODE_DISP);
         mem_w32(display, mem_u32(display) | 0x80);  // hide the node
         return (s16)result;
@@ -268,8 +268,8 @@ s16 pause_menu_update(s32 player) {
     if (mem_u32(mem_u32(A_PAUSE_NODE_DISP)) & 0x80) {
         // First shown frame: save the music volume option's volume, silence the music, stop the sounds, pause sound.
         mem_w8(0x8014C702, (u8)music_option_volume());  // s8: the saved music volume
-        func_80003BD4(0);
-        func_80015DDC(0);  // No Mercy's sfx_stop_all?
+        music_master_volume_set(0);
+        crowd_loop_stop(0);  // No Mercy's sfx_stop_all?
         host_sfx(1040);
     }
     u32 display = mem_u32(A_PAUSE_NODE_DISP);

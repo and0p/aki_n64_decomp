@@ -17,13 +17,13 @@ namespace wt {
 //   (+24 = 0x80) when 0x8002D43C[i] is 0;
 // - node 19's next sibling (+8, at +4188) cleared.
 void limb_shadows_init(u32 nodes, u32 parts) {
-    func_80005F5C(nodes, parts, 4, 0.0f, 0.0f, 0.0f);
+    node_sprite_init(nodes, parts, 4, 0.0f, 0.0f, 0.0f);
     mem_w32(nodes + 4, nodes + 220);  // first child: node 1
     u32 node = nodes + 220;
     u32 part = parts + 40;
     for (u32 i = 1; i < 20; i++, node += 220, part += 40) {
-        func_80005F5C(node, part, 4, 0.0f, 0.0f, 0.0f);
-        func_80005FA0(node, part, 1008, nodes, 0, node + 220);
+        node_sprite_init(node, part, 4, 0.0f, 0.0f, 0.0f);
+        node_setup_part(node, part, 1008, nodes, 0, node + 220);
         texture_load_bind(part, 1009, 1010);
         material_dl_build_prim(part);
         mem_wf32(mem_u32(node + 20) + 36, 100.0f);
@@ -48,13 +48,13 @@ void limb_shadows_free(u32 nodes, u32 parts) {
 //   kind keeps the previous placed node's dx / dz;
 // - from pt_a_world (+84, +92): the angle atan2f(dz, dx) in degrees (/ pi/180 in double) and the length
 //   sqrt(dx^2 + dz^2) x 0x8002D464[i] truncated to a byte, at least the width 0x8002D450[i];
-// - the height: height_a when vec_xz_near_zero(pt_a_world x, z) and pt_a_world.y (+88) >= height_a - 20, else
+// - the height: height_a when point_in_ring_area(pt_a_world x, z) and pt_a_world.y (+88) >= height_a - 20, else
 //   height_b;
 // - the node copies model node i's +24 flags, and its matrix (+28) = scale (length / 64, 1, width / 64) x rotate-y
 //   (angle), translated to (-pt_a_world.x, height, pt_a_world.z).
 // No Mercy: limb_shadows_place (0x80015540). Here: a kind-0 node is skipped, not hidden, and there is no
 // shadows-built check (0x80076260); the height is not chosen by a model context, point_in_ring_area or the arena
-// floor but by vec_xz_near_zero (|x|, |z| < 280) and the y test; kind 1's point is (+48, +76, +80) and kind 3's
+// floor but by point_in_ring_area (|x|, |z| < 280) and the y test; kind 1's point is (+48, +76, +80) and kind 3's
 // (+72, +76, +56); degrees by dividing by pi/180.
 void limb_shadows_place(u32 nodes, s16 slot, f32 height_a, f32 height_b) {
     // sp180 / sp176: the far end (x, z), overwritten with dx / dz each placed node. A kind outside 1-4 reuses those
@@ -101,7 +101,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 height_a, f32 height_b) {
             len = mem_u8(width_at);
 
         f32 y;
-        if (vec_xz_near_zero(mem_f32(j + 84), mem_f32(j + 92)) != 0) {
+        if (point_in_ring_area(mem_f32(j + 84), mem_f32(j + 92)) != 0) {
             if (height_a - 20.0f <= mem_f32(j + 88))
                 y = height_a;
             else
@@ -114,9 +114,9 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 height_a, f32 height_b) {
         f32 sx = (f32)((f64)(f32)(s32)len * 0.015625);
         f32 sz = (f32)((f64)(f32)(s32)mem_u8(width_at) * 0.015625);
         f32 sc[16], rot[16], m[16];
-        func_8001C710(sc, sx, 1.0f, sz);  // guScaleF
+        mtx_scale(sc, sx, 1.0f, sz);  // guScaleF
         mtx_rotate_y(rot, deg);
-        mtx_mul4(sc, rot, m);  // the original's third argument is the node's +28 itself
+        mtx_mul(sc, rot, m);  // the original's third argument is the node's +28 itself
         mtx_set_translation(m, -mem_f32(j + 84), y, mem_f32(j + 92));
         for (u32 k = 0; k < 16; k++)
             mem_wf32(sh + 28 + 4 * k, m[k]);

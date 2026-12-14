@@ -121,7 +121,7 @@ void pause_menu_init() {
     f32 ortho[16], view[16], view_ortho[16];
     mtx_mul4(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
-    func_80001C28(view, ortho, view_ortho);  // the original's third argument is node + 156 (0x800EB25C) itself
+    mtx_mul(view, ortho, view_ortho);  // the original's third argument is node + 156 (0x800EB25C) itself
     for (u32 i = 0; i < 16; i++)
         mem_wf32(node + 156 + 4u * i, view_ortho[i]);
     u32 entry = mem_u32(A_PAUSE_NODE_DISP);
@@ -253,7 +253,7 @@ s16 pause_menu_update(s32 player) {
                         match_abort_draw();
                         s8 volume = mem_s8(0x800E2F5A);  // music volume saved when the menu opened
                         mem_w32(A_RESULT_CAUSE, 0);
-                        func_80003418(volume);  // music volume set
+                        music_master_volume_set(volume);  // music volume set
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Menu);
                     }
@@ -279,7 +279,7 @@ s16 pause_menu_update(s32 player) {
     mem_w8(0x800E2F58, (u8)(next_index - 3 * (next_index / 3)));
     if ((s16)shut != 0) {
         if (!(mem_u32(mem_u32(A_PAUSE_NODE_DISP)) & 0x80))
-            func_80003418(mem_s8(0x800E2F5A));  // restore the saved music volume
+            music_master_volume_set(mem_s8(0x800E2F5A));  // restore the saved music volume
         u32 entry = mem_u32(A_PAUSE_NODE_DISP);
         mem_w32(entry, mem_u32(entry) | 0x80);
         return (s16)result;
@@ -288,7 +288,7 @@ s16 pause_menu_update(s32 player) {
         // First frame shown: save the music volume, play at half of it, pause sound.
         s32 volume = music_option_volume();
         mem_w8(0x800E2F5A, (u8)volume);
-        func_80003418((s8)((s8)volume / 2));
+        music_master_volume_set((s8)((s8)volume / 2));
         audio_sfx_start(sfx_play(1040), 0);
     }
     u32 entry = mem_u32(A_PAUSE_NODE_DISP);

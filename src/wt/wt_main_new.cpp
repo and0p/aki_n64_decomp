@@ -8,7 +8,7 @@ namespace wt {
 // N64 0x80002004: 4x4 f32 matrix product out = a x b (row i of out = row i of a times b). Each element is summed
 // from 0.0f in the order a[i][0]*b[0][j] + a[i][1]*b[1][j] + a[i][2]*b[2][j] + a[i][3]*b[3][j] and stored straight
 // into out, so (as in the original) it is not safe when out is a or b.
-void mtx_mul4(const f32 *a, const f32 *b, f32 *out) {
+void mtx_mul(const f32 *a, const f32 *b, f32 *out) {
     for (s32 i = 0; i < 4; i++) {
         const f32 *row = a + 4 * i;
         f32 *dst = out + 4 * i;
@@ -25,7 +25,7 @@ void mtx_mul4(const f32 *a, const f32 *b, f32 *out) {
 
 // N64 0x80008BD0: rotation matrix from three Euler angles in degrees (ax, ay, az) into the host matrix m, the
 // joint angle convention of the animations. Translation row 0, m[15] 1.
-void mtx_rotate_xyz(f32 *m, f32 ax, f32 ay, f32 az) {
+void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az) {
     const f32 deg_to_rad = 0.01745329238474369f;  // f32 at 0x8002D390
     f32 rx = ax * deg_to_rad;  // sp+76
     f32 ry = ay * deg_to_rad;  // sp+80
@@ -138,11 +138,11 @@ void model_build_nodes(s16 slot) {
         s8 bp = mem_s8(bone_part);
         u32 node = nodes + 220u * (u32)i;
         if (bp >= 0) {
-            func_80005FA0(node, parts + 40u * (u32)i, mem_s16(body + 2u * (u32)(s32)bp), nodes, 0, node + 220);
+            node_setup_part(node, parts + 40u * (u32)i, mem_s16(body + 2u * (u32)(s32)bp), nodes, 0, node + 220);
         } else if (i == 4) {
-            func_80005FA0(node, parts + 40u * (u32)i, mem_s16(head + 0), nodes, 0, node + 220);
+            node_setup_part(node, parts + 40u * (u32)i, mem_s16(head + 0), nodes, 0, node + 220);
         } else if (i == 5) {
-            func_80005FA0(node, parts + 40u * (u32)i, mem_s16(head + 2), nodes, 0, node + 220);
+            node_setup_part(node, parts + 40u * (u32)i, mem_s16(head + 2), nodes, 0, node + 220);
         }
     }
     mem_w32(nodes + 4188, 0);  // node 19's sibling
@@ -153,14 +153,14 @@ void model_build_nodes(s16 slot) {
     } else {
         u32 node20 = nodes + 4400;
         mem_w8(nodes + 4424, mem_u8(nodes + 1124));  // node 20 +24 = node 5 +24
-        func_80005FA0(node20, parts + 800, mem_s16(head + 4), node5, 0, 0);
+        node_setup_part(node20, parts + 800, mem_s16(head + 4), node5, 0, 0);
         mem_w32(nodes + 1104, node20);  // node 5's first child
     }
     u32 node21 = nodes + 4620;
-    func_80005FA0(node21, parts + 840, mem_s16(body + 34), nodes + 1760, 0, 0);  // under node 8
+    node_setup_part(node21, parts + 840, mem_s16(body + 34), nodes + 1760, 0, 0);  // under node 8
     mem_w32(nodes + 1764, node21);  // node 8's first child
     u32 node22 = nodes + 4840;
-    func_80005FA0(node22, parts + 880, mem_s16(body + 36), nodes + 3300, 0, 0);  // under node 15
+    node_setup_part(node22, parts + 880, mem_s16(body + 36), nodes + 3300, 0, 0);  // under node 15
     mem_w32(nodes + 3304, node22);  // node 15's first child
     u32 node3 = nodes + 660;
     mesh_split_seam(nodes + 440, parts + 80, node1, node3);          // node 2
@@ -204,7 +204,7 @@ void model_load_textures(s16 slot, s16 which) {
             if (bp < 0)
                 continue;
             u32 pair = crec + 4u * (u32)(s32)bp;
-            func_8000BB54(parts + 40u * (u32)i, mem_s16(pair + 4), mem_s16(pair + 2), slot, (s16)i);
+            texture_load_bind_s16(parts + 40u * (u32)i, mem_s16(pair + 4), mem_s16(pair + 2), slot, (s16)i);
         }
         texture_load_bind(parts + 160, mem_s16(head + 8), mem_s16(head + 6));    // part 4
         texture_load_bind(parts + 200, mem_s16(head + 12), mem_s16(head + 10));  // part 5
@@ -224,7 +224,7 @@ void model_load_textures(s16 slot, s16 which) {
             continue;
         u32 pair = crec + 4u * (u32)(s32)bp;
         u32 part = parts + 40u * (u32)i;
-        func_8000BB54(part, mem_s16(pair + 4), mem_s16(pair + 2), slot, (s16)i);
+        texture_load_bind_s16(part, mem_s16(pair + 4), mem_s16(pair + 2), slot, (s16)i);
         sprite_flip_x(part);
     }
     s16 extra = 2;
@@ -232,9 +232,9 @@ void model_load_textures(s16 slot, s16 which) {
         texture_load_bind(parts + 800, mem_s16(head + 16), mem_s16(head + 14));  // part 20
         extra = 1;
     }
-    func_8000BB54(parts + 840, mem_s16(crec + 72), mem_s16(crec + 70), slot, extra);  // part 21
+    texture_load_bind_s16(parts + 840, mem_s16(crec + 72), mem_s16(crec + 70), slot, extra);  // part 21
     u32 part22 = parts + 880;
-    func_8000BB54(part22, mem_s16(crec + 72), mem_s16(crec + 70), slot, extra);
+    texture_load_bind_s16(part22, mem_s16(crec + 72), mem_s16(crec + 70), slot, extra);
     sprite_flip_x(part22);
 }
 
@@ -346,7 +346,7 @@ void blood_apply(s16 slot) {
 
 // N64 0x8000CB24: places slot's limb shadows on its render record (0x800524B0 + 5060 * slot) with the two heights,
 // then updates the record's node tree.
-void wrestler_render_update(s16 slot, f32 a, f32 b) {
+void wrestler_model_update(s16 slot, f32 a, f32 b) {
     const u32 rec = 0x800524B0u + 5060u * (u32)(s32)slot;  // per-slot render record (node tree)
     limb_shadows_place(rec, slot, a, b);
     node_tree_update(rec);
@@ -355,11 +355,11 @@ void wrestler_render_update(s16 slot, f32 a, f32 b) {
 // N64 0x8000DB2C: plays a sound on the crowd's own three rotating voices (index word 0x80057488, 12-byte voice
 // records from 0x8005748C). Ids 0-190 play as themselves, 1025-1044 through the s16 table at 0x8002D204 (indexed by
 // the raw id); anything else, or a negative result, plays nothing.
-// - func_80004248 frees the current voice's sound, func_800041E4 allocates sound n on it, func_8000D66C sets it up
+// - voice_sound_release frees the current voice's sound, voice_sound_alloc allocates sound n on it, sound_voice_setup sets it up
 //   with the byte at 0x8002D7B0 + n and volume 100.
 // - Voice byte +8: 0 for sounds 187-188, 127 for 189 and up, unchanged below 187.
-// - func_80004348 starts it; the index moves on ((index + 1) % 3) and func_80004388 stops the voice it now points at.
-void crowd_sound_play(s16 id) {
+// - voice_play starts it; the index moves on ((index + 1) % 3) and voice_stop stops the voice it now points at.
+void crowd_sfx_play(s16 id) {
     s32 n = -1;
     if (id < 191)
         n = id;
@@ -368,10 +368,10 @@ void crowd_sound_play(s16 id) {
     if (n < 0)
         return;
     const u32 voices = 0x80057488;  // word: current voice; then 3 voice records of 12 bytes from +4
-    func_80004248(voices + 12 * mem_u32(voices) + 4);
-    func_800041E4(voices + 12 * mem_u32(voices) + 4, n);
+    voice_sound_release(voices + 12 * mem_u32(voices) + 4);
+    voice_sound_alloc(voices + 12 * mem_u32(voices) + 4, n);
     const u32 param = 0x8002D7B0u + (u32)n;  // per-sound byte
-    func_8000D66C(voices + 12 * mem_u32(voices) + 4, (s16)n, mem_u8(param), 100);
+    sound_voice_setup(voices + 12 * mem_u32(voices) + 4, (s16)n, mem_u8(param), 100);
     // The asm compares the table address (unsigned) with 0x8002D86B / 0x8002D86D, i.e. n with 187 / 189.
     if (param >= 0x8002D86Bu) {
         if (param < 0x8002D86Du)
@@ -379,28 +379,28 @@ void crowd_sound_play(s16 id) {
         else
             mem_w8(voices + 12 * mem_u32(voices) + 12, 127);  // voice record +8
     }
-    func_80004348(voices + 12 * mem_u32(voices) + 4);
+    voice_play(voices + 12 * mem_u32(voices) + 4);
     const s32 next = (s32)mem_u32(voices) + 1;
     mem_w32(voices, (u32)next);  // stored, then overwritten with the remainder
     mem_w32(voices, (u32)(next % 3));
-    func_80004388(voices + 12 * (u32)(next % 3) + 4);
+    voice_stop(voices + 12 * (u32)(next % 3) + 4);
 }
 
 // N64 0x8000DE1C: plays a sound for slot on its three rotating voices (index word 0x800573C0 + 40 * slot, 12-byte
 // voice records from +4). code < 256 is a sound id (setup byte 0x8002D7B0 + id, volume 100); code >= 256 is
 // animation sound event e = code - 256:
 // - Rumble: if the event's category (u8 0x8002D9B7 + e) is non-zero and the slot is player-controlled (u8
-//   0x80057668 + slot), wrestler_grunt starts rumble pattern (s8 0x8002D9B0 / 0x8002D9A0 / 0x8002D9A8 + category)
+//   0x80057668 + slot), rumble_pattern_set starts rumble pattern (s8 0x8002D9B0 / 0x8002D9A0 / 0x8002D9A8 + category)
 //   on the slot's pad (A_SLOT_PAD[slot] - 1).
 // - When the model's root height (joint 0 +0x10, f32, compared as f64) is under 90: event 6 is dropped, events
 //   24-27 become 8 and 28-29 become 9.
-// - Events 45-63 are crowd reactions: dropped when the s16 0x80032B60 is 0; otherwise played with crowd_sound_play
+// - Events 45-63 are crowd reactions: dropped when the s16 0x80032B60 is 0; otherwise played with crowd_sfx_play
 //   (s16 table 0x8002D86E + 2 e) unless the same event is still running (timer 0x80032B68 >= 60 and last event
 //   0x80032B6C == e); a new one stores e, sets 0x80032B64 = 1 and the timer to 100. They never play on the voice.
 // - Any other event e > 0: sound = s16 0x8002D86E + 2 e, setup byte 0x8002D907 + e, volume byte 0x8002D953 + e.
-// - Then, for a sound >= 0: as crowd_sound_play's voice sequence (free, allocate, set up, start, rotate, stop the
+// - Then, for a sound >= 0: as crowd_sfx_play's voice sequence (free, allocate, set up, start, rotate, stop the
 //   next), without the voice byte +8 step.
-void sound_play_event(s16 slot, s16 code) {
+void sfx_play_slot(s16 slot, s16 code) {
     s16 sound = -1;  // sp42
     u8 setup = 0;    // sp40 (left unset on the N64 when no sound is chosen; not read then)
     u8 volume = 0;   // sp41 (same)
@@ -411,7 +411,7 @@ void sound_play_event(s16 slot, s16 code) {
         const u8 category = mem_u8(cat_at - 1);         // 0x8002D9B7 + e
         if (category != 0 && mem_u8(0x80057668u + (u32)(s32)slot) != 0) {  // u8[4]: 1 = player-controlled
             const s8 pad = (s8)(mem_s32(A_SLOT_PAD + 4u * (u32)(s32)slot) - 1);
-            wrestler_grunt(pad, mem_s8(0x8002D9B0u + category), mem_s8(0x8002D9A0u + category),
+            rumble_pattern_set(pad, mem_s8(0x8002D9B0u + category), mem_s8(0x8002D9A0u + category),
                            mem_s8(0x8002D9A8u + category));
         }
         const f32 root_y = mem_f32(A_MODEL_JOINTS + 0x10 + 2852u * (u32)(s32)slot);  // joint 0 position y
@@ -427,7 +427,7 @@ void sound_play_event(s16 slot, s16 code) {
                     mem_w16(0x80032B6C, (u16)e);    // last crowd event
                     mem_w16(0x80032B64, 1);
                     mem_w16(0x80032B68, 100);       // crowd event timer
-                    crowd_sound_play(mem_s16(0x8002D86Eu + 2u * (u32)(s32)e));
+                    crowd_sfx_play(mem_s16(0x8002D86Eu + 2u * (u32)(s32)e));
                 }
             }
             e = -1;
@@ -447,14 +447,14 @@ void sound_play_event(s16 slot, s16 code) {
     if (sound < 0)
         return;
     const u32 voices = 0x800573C0u + 40u * (u32)(s32)slot;  // word: current voice; 3 voice records from +4
-    func_80004248(voices + 12 * mem_u32(voices) + 4);
-    func_800041E4(voices + 12 * mem_u32(voices) + 4, sound);
-    func_8000D66C(voices + 12 * mem_u32(voices) + 4, sound, setup, volume);
-    func_80004348(voices + 12 * mem_u32(voices) + 4);
+    voice_sound_release(voices + 12 * mem_u32(voices) + 4);
+    voice_sound_alloc(voices + 12 * mem_u32(voices) + 4, sound);
+    sound_voice_setup(voices + 12 * mem_u32(voices) + 4, sound, setup, volume);
+    voice_play(voices + 12 * mem_u32(voices) + 4);
     const s32 next = (s32)mem_u32(voices) + 1;
     mem_w32(voices, (u32)next);  // stored, then overwritten with the remainder
     mem_w32(voices, (u32)(next % 3));
-    func_80004388(voices + 12 * (u32)(next % 3) + 4);
+    voice_stop(voices + 12 * (u32)(next % 3) + 4);
 }
 
 // N64 0x8000E1B8: the sound id of slot's wrestler's own call k (0 or 1): the roster entry loaded in the slot
@@ -469,8 +469,8 @@ s16 wrestler_voice_sound(s16 slot, s16 k) {
 // N64 0x8000E5A4: starts a rumble pattern on a controller: record pad (4 bytes at 0x80057658 + 4 * pad, which
 // rumble_patterns_update runs) = pulse count (& 0x7F), on time, off time, timer 0. The name is a misreading: it
 // is not a voice sample.
-void wrestler_grunt(s8 pad, s8 count, s8 on_time, s8 off_time) {
-    // The original does not check pad; a CPU slot would give -1 (sound_play_event only calls it for player slots).
+void rumble_pattern_set(s8 pad, s8 count, s8 on_time, s8 off_time) {
+    // The original does not check pad; a CPU slot would give -1 (sfx_play_slot only calls it for player slots).
     const u32 rec = 0x80057658u + 4u * (u32)(s32)pad;  // rumble pattern records, one per pad
     mem_w8(rec + 0, (u8)(count & 0x7F));
     mem_w8(rec + 1, (u8)on_time);

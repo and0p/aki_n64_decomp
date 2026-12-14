@@ -584,7 +584,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
 // - The frame-bit clear is in step 2 only and unconditional (No Mercy in steps 2-3 unless flags_ea 0x08).
 // - strike_hit_test and stats_count take no object / defender argument. No object hit (t >= 100) branch.
 // - A countered kind-13 dive does not advance the step.
-// - No finisher_effects in steps 4-6; the height is inlined (No Mercy's aerial_height).
+// - No move_table_break in steps 4-6; the height is inlined (No Mercy's aerial_height).
 // - The end-of-flight pos.y is set only in 0x83 / 0x86, with flags5c 0x58 (No Mercy every state,
 //   location 0x43).
 // - The 0x04 hit plays style 1 (No Mercy 4).

@@ -407,6 +407,7 @@ name = "objects_cleanup"
 proto = "void objects_cleanup()"
 desc = "Clears spent thrown objects (type 11 / 12 whose model record byte 0 is 1) and poses every one of the four objects' models (object_model_update with holder, type, position and angles). Same as No Mercy objects_cleanup (0x80142620) with object_pose_in_place inlined, over four objects instead of seven."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80142620, method = "named in the description", status = "likely" }
 name_basis = ["code"]
 port = "src/revenge/rv_unsorted.cpp"
 ported = "full"

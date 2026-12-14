@@ -11,7 +11,7 @@ namespace revenge {
 // end. Vertex indices are written * 2 (F3DEX2).
 // No Mercy: mesh_tris_build_b (0x8000C02C). No Mercy's is a call to its static tris_dl_write with the list at
 // rec +8; Revenge writes the list inline, at part +20. The display-list code is the same.
-void mesh_tris_build_b(u32 part, u32 mesh) {
+void mesh_tris_build(u32 part, u32 mesh) {
     u32 dl = mem_u32(part + 20);   // a3: the part's triangle list
     mem_w32(dl + 0, 0xD9FFF9FF);   // G_GEOMETRYMODE: clear 0x600 (G_CULL_BOTH)
     mem_w32(dl + 4, 0);
@@ -93,14 +93,14 @@ void mesh_verts_build(u32 vtx, u32 mesh) {
 // No Mercy: mesh_part_load (0x8000C398). Revenge reads into a heap block sized from file_lookup (freed at the end)
 // instead of a fixed buffer; the pool is at +40 (not +48), vertices +12, vertex-load list +16, triangle list +20;
 // there is no single-block mesh_part_alloc path: with no pool each buffer is its own heap_alloc (vertices * 16,
-// (tris / 2 + 5) * 8, 256). The triangle list is built by mesh_tris_build_b (the +20 list).
+// (tris / 2 + 5) * 8, 256). The triangle list is built by mesh_tris_build (the +20 list).
 // - file_lookup for the size; heap_alloc a buffer; file_read the file into it.
 // - +6 = byte 1 & 0x80 (byte 1 then masked to 0x7F in the buffer), +0 = 1, +2 = vertices (byte 1), +1 = triangles
 //   (byte 2), +4 / +5 = byte 3's high / low nibble.
-// - Vertices above zero: +12 = func_80007B50(pool, count) (pool's vertex block) or heap_alloc(count * 16) with no
+// - Vertices above zero: +12 = gfx_pool_take_vtx(pool, count) (pool's vertex block) or heap_alloc(count * 16) with no
 //   pool; mesh_verts_build.
-// - Triangles above zero: +20 = func_80007B84(pool, tris / 2 + 5), +16 = func_80007B84(pool, 24) (pool's command
-//   blocks), or heap_alloc((tris / 2 + 5) * 8) and heap_alloc(256) with no pool; mesh_tris_build_b;
+// - Triangles above zero: +20 = gfx_pool_take_cmds(pool, tris / 2 + 5), +16 = gfx_pool_take_cmds(pool, 24) (pool's command
+//   blocks), or heap_alloc((tris / 2 + 5) * 8) and heap_alloc(256) with no pool; mesh_tris_build;
 //   material_dl_build_untextured.
 // - heap_free the buffer.
 void mesh_part_load(u32 part, u16 file) {
@@ -119,7 +119,7 @@ void mesh_part_load(u32 part, u16 file) {
     if (mem_s8(part + 2) > 0) {
         u32 pool = mem_u32(part + 40);
         if (pool != 0)
-            mem_w32(part + 12, func_80007B50(pool, mem_u8(buf + 1)));
+            mem_w32(part + 12, gfx_pool_take_vtx(pool, mem_u8(buf + 1)));
         else
             mem_w32(part + 12, heap_alloc((u32)mem_u8(buf + 1) << 4));
         mesh_verts_build(mem_u32(part + 12), buf);
@@ -128,13 +128,13 @@ void mesh_part_load(u32 part, u16 file) {
     if (tris > 0) {
         u32 pool = mem_u32(part + 40);
         if (pool != 0) {
-            mem_w32(part + 20, func_80007B84(pool, (u16)(tris / 2 + 5)));
-            mem_w32(part + 16, func_80007B84(mem_u32(part + 40), 24));
+            mem_w32(part + 20, gfx_pool_take_cmds(pool, (u16)(tris / 2 + 5)));
+            mem_w32(part + 16, gfx_pool_take_cmds(mem_u32(part + 40), 24));
         } else {
             mem_w32(part + 20, heap_alloc((u32)((tris / 2 + 5) << 3)));
             mem_w32(part + 16, heap_alloc(256));
         }
-        mesh_tris_build_b(part, buf);
+        mesh_tris_build(part, buf);
         material_dl_build_untextured(part);
     }
     heap_free(buf);
@@ -286,10 +286,10 @@ void texture_load_bind(u32 node, s32 a1, s32 a2) {
 // N64 0x8000BC78: texture_load_bind(node, tex, pal), then, when `pal` is not 0, loads palette file `pal` a second
 // time into the per-slot palette table entry [slot][idx] (u32 pointers at 0x8007C438, 23 per slot; the old buffer
 // is freed and a new one of max(size, 32) bytes allocated; its colour count, size / 2, goes in the u16 table at
-// 0x8007C318, 23 per slot), and finally calls func_8000B884(node's palette buffer +28, slot, idx). No greying here.
+// 0x8007C318, 23 per slot), and finally calls part_palette_recolour(node's palette buffer +28, slot, idx). No greying here.
 // The group pairs it with No Mercy's palette_load (0x8000BC10), a file-cache lookup it does not resemble: no
 // counterpart difference is listed.
-void palette_load(u32 node, s16 tex, s16 pal, s16 slot, s16 idx) {
+void texture_load_bind_recolour(u32 node, s16 tex, s16 pal, s16 slot, s16 idx) {
     texture_load_bind(node, (s32)tex, (s32)pal);
     if (pal != 0) {
         u32 info[4];  // sp+16
@@ -310,7 +310,7 @@ void palette_load(u32 node, s16 tex, s16 pal, s16 slot, s16 idx) {
         // palette colour-count table (u16[][23])
         mem_w16(0x8007C318u + (u32)(row * 2) + (u32)((s32)idx * 2), (u16)(size >> 1));
     }
-    func_8000B884(mem_u32(node + 28), slot, idx);
+    part_palette_recolour(mem_u32(node + 28), slot, idx);
 }
 
 // N64 0x8002A5F4: frees a text record: when its string (+0) is a buffer of the string pool *0x8007FC3C (40 x
@@ -318,7 +318,7 @@ void palette_load(u32 node, s16 tex, s16 pal, s16 slot, s16 idx) {
 // the string word cleared. Nothing for a free record.
 // No Mercy: texture_release_shared (0x8000CAA8) by call graph only; the code is No Mercy's text_release
 // (0x8000A1BC) with text_buf_free written inline. Unlike text_release it does not clear +4 after freeing it.
-void texture_release_shared(u32 sprite) {
+void text_release(u32 sprite) {
     const u32 text = sprite;
     const u32 str = mem_u32(text + 0);
     if (str == 0)

@@ -28,17 +28,17 @@ static inline void mtx_load(f32 *m, u32 addr) {
 // (0x80001768) forms the view-projection product, camera_persp_norm_set (0x8000178C) stores perspNorm in the
 // camera record (+4). With `horizon` set it also projects a ground point 1280 units out along the yaw
 // ((1280 sin yaw, 0, -1280 cos yaw), double maths) through view * proj, forces its third coordinate to at most -1,
-// takes y * 120 / that as a 0-240 screen row and passes (horizon & 0xFF, row) to func_8000179C, which here stores
+// takes y * 120 / that as a 0-240 screen row and passes (horizon & 0xFF, row) to camera_horizon_set, which here stores
 // them in the camera record (+6 = horizon, +7 = row / 4). Counts the call at 0x8003FDB8.
 // No Mercy: camera_view_build (0x8000E1D8). Same code; the horizon callee (No Mercy camera_horizon_nop, empty
 // there) is not empty in this game. Addresses differ.
 // - yaw from the eye-target vector; with horizon, the ground point (-1280 sin(-yaw), -1280 cos(-yaw)) in double
 // - up vector from roll and yaw
 // - eye / target saved, projection and view built into RDRAM, view-proj and perspNorm into the camera
-// - with horizon: project the point, clamp, hand the screen row to func_8000179C
+// - with horizon: project the point, clamp, hand the screen row to camera_horizon_set
 // - view count + 1
 void camera_view_build(u32 cam, f32 roll, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, u16 horizon) {
-    f32 yaw = func_80004228(ex - ax, az - ez);  // No Mercy atan2f_n64
+    f32 yaw = atan2f_n64(ex - ax, az - ez);  // No Mercy atan2f_n64
     u32 flag = horizon;
     f32 px = 0.0f, pz = 0.0f;  // the original leaves s6 / s5 unset when flag is 0; only read when flag != 0
     if (flag != 0) {
@@ -85,14 +85,14 @@ void camera_view_build(u32 cam, f32 roll, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay
             row = 0;
         else if (!(row < 241))
             row = 240;
-        func_8000179C(cam, (u8)horizon, (u8)row);
+        camera_horizon_set(cam, (u8)horizon, (u8)row);
     }
     mem_w16(0x8003FDB8, (u16)(mem_u16(0x8003FDB8) + 1));  // view build count (No Mercy A_VIEW_COUNT)
 }
 
 // N64 0x8000E3AC: camera_view_build without the horizon row (match_draw's per-frame camera).
 // No Mercy: camera_view_build_no_horizon (0x8000E4BC). No difference found.
-void draw_call(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz) {
+void camera_view_build_no_horizon(u32 cam, f32 angle, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz) {
     camera_view_build(cam, angle, ex, ey, ez, tx, ty, tz, 0);
 }
 
@@ -104,12 +104,12 @@ void vec3_set(u32 out, f32 x, f32 y, f32 z) {
     mem_wf32(out + 8, z);
 }
 
-// N64 0x8000E5C0: light 0's colour = (r, g, b, a) through func_80001C00 (No Mercy tint_set_current); marks the
+// N64 0x8000E5C0: light 0's colour = (r, g, b, a) through tint_set_current (No Mercy tint_set_current); marks the
 // lights tinted (0x8003FDB2 = 1), which switches the material builders to their two-cycle combiners.
 // No Mercy: light0_color_set (0x8000E6D0). No difference found.
 void light0_color_set(u8 r, u8 g, u8 b, u8 a) {
     u8 rgba[4] = {r, g, b, a};
-    func_80001C00(0, rgba);
+    tint_set_current(0, rgba);
     mem_w16(0x8003FDB2, 1);  // lights tinted flag (No Mercy A_LIGHT_TINTED)
 }
 
@@ -118,7 +118,7 @@ void light0_color_set(u8 r, u8 g, u8 b, u8 a) {
 void lights_init() {
     u8 rgba[4] = {128, 128, 128, 255};
     for (u32 i = 0; i < 4; i++)
-        func_80001C00((u8)i, rgba);
+        tint_set_current((u8)i, rgba);
     mem_w16(0x8003FDB2, 0);  // lights tinted flag
 }
 

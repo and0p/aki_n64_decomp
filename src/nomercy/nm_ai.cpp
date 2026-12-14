@@ -4440,7 +4440,7 @@ s32 ai_list_pick_floor(s32 slot, u32 count_at, u32 list, s32 fav_chance, s32 cli
         if (move == 266)
             return ai_decide_ring_edge(0);
         if (move == 268) {
-            ai_set_mode(ai_mode::WalkToOpponent);
+            ai_set_mode(ai_mode::DiveAtOpponentOnFloor);
             return 1;
         }
         if (move == climb_move)
@@ -9622,7 +9622,7 @@ void ai_mode_103_walk_around() {
 // - Walks to the ropes on the opponent's side, along them to within 30 of it, then A at it, the leap (situation 26).
 void ai_mode_37_walk() {
     const Wrestler *w = g_ai_self;
-    if (mem_s32(blk(AI_MODE)) == ai_mode::WalkToOpponent) {
+    if (mem_s32(blk(AI_MODE)) == ai_mode::DiveAtOpponentOnFloor) {
         if (!(w->location & location::InRing) || !(g_ai_opp->location & location::OnFloor) || ((w->flags_e9 & flags_e9::Legal) && (mem_u8(A_COUNTOUT) & countout_flags::Enabled) && mem_s32(A_COUNTOUT_LEFT) < 4)) {
             ai_set_mode(ai_mode::Think);
             return;
@@ -11195,7 +11195,7 @@ void ai_mode_run(s32 mode) {
     case ai_mode::ApproachDownedOpponentByAngleVariant4: ai_mode_96_approach_downed_opponent_by_angle(); return;
     case ai_mode::WalkToEdgeAndDive: ai_mode_63_walk_to_edge_and_dive(); return;
     case ai_mode::WalkToEdgeAndDiveAlternate: ai_mode_63_walk_to_edge_and_dive(); return;
-    case ai_mode::WalkToOpponent: ai_mode_37_walk(); return;
+    case ai_mode::DiveAtOpponentOnFloor: ai_mode_37_walk(); return;
     case ai_mode::Lockup: ai_mode_120_lockup(); return;
     case ai_mode::RunToCornerAndClimb: ai_mode_65_run_to_corner_and_climb(); return;
     case ai_mode::RunToCornerAndClimbAlternate: ai_mode_65_run_to_corner_and_climb(); return;
@@ -11263,7 +11263,7 @@ void ai_mode_run(s32 mode) {
     case ai_mode::TauntUnlessMeterMode: ai_mode_38_evade_unless_special(); return;
     case ai_mode::WalkDownTheRing: ai_mode_71_walk_down(); return;
     case ai_mode::CUpWithDpadDown: ai_mode_130_c_up_down(); return;
-    case ai_mode::PressCLeftAtDownedOpponent: ai_mode_52_c_left(); return;
+    case ai_mode::FlipDownedOpponent: ai_mode_52_c_left(); return;
     case ai_mode::LockupWhip: ai_mode_111_lockup_whip(); return;
     case ai_mode::LockupWhipAlternate: ai_mode_111_lockup_whip(); return;
     case ai_mode::StrikeFromCageWall: ai_mode_132_strike_from_cage_wall(); return;

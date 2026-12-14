@@ -32,16 +32,16 @@ static inline void mtx_load(f32 *m, u32 addr) {
 // (0x800016A8) forms the view-projection product, camera_persp_norm_set (0x800016CC) stores perspNorm in the camera
 // record (+4). With `horizon` set it also projects a ground point 1280 units out along the yaw through view * proj,
 // forces its third coordinate to at most -1, takes y * 120 / that as a 0-240 screen row and passes
-// (horizon & 0xFF, row) to func_800016DC. Counts the call at 0x800413AC.
+// (horizon & 0xFF, row) to camera_horizon_set. Counts the call at 0x800413AC.
 // No Mercy: camera_view_build (0x8000E1D8). Addresses only, except that the horizon callee (0x800016DC) is not empty
 // here: it stores the horizon byte at cam+6 and row / 4 at cam+7.
 // - yaw, then (horizon only) the ground point (sinf / cosf of -yaw times -1280.0 in f64)
 // - the up vector from sinf(roll) * cosf(yaw), cosf(roll), sinf(roll) * sinf(yaw)
 // - eye / target stored, projection and view built into RDRAM, combined, perspNorm stored
-// - horizon only: the screen row of the ground point, clamped 0-240, handed to func_800016DC
+// - horizon only: the screen row of the ground point, clamped 0-240, handed to camera_horizon_set
 // - the per-frame view counter +1
 void camera_view_build(u32 cam, f32 roll, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, u16 horizon) {
-    f32 yaw = func_80004228(ex - ax, az - ez);  // atan2f
+    f32 yaw = atan2f_n64(ex - ax, az - ez);  // atan2f
     u32 flag = horizon;
     f32 px = 0.0f, pz = 0.0f;  // the asm leaves s6 / s5 unset without the horizon; only read with it
     if (flag != 0) {
@@ -87,7 +87,7 @@ void camera_view_build(u32 cam, f32 roll, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay
             row = 0;
         else if (!(row < 241))
             row = 240;
-        func_800016DC(cam, (u8)horizon, (u8)row);
+        camera_horizon_set(cam, (u8)horizon, (u8)row);
     }
     mem_w16(0x800413AC, (u16)(mem_u16(0x800413AC) + 1));  // per-frame view counter (No Mercy's A_VIEW_COUNT)
 }
@@ -106,12 +106,12 @@ void vec3_set(u32 out, f32 x, f32 y, f32 z) {
     mem_wf32(out + 8, z);
 }
 
-// N64 0x8000DC3C: light 0's colour = (r, g, b, a) through func_80001B40; marks the lights tinted (0x800413A2 = 1),
+// N64 0x8000DC3C: light 0's colour = (r, g, b, a) through tint_set_current; marks the lights tinted (0x800413A2 = 1),
 // which switches the material builders to their two-cycle combiners.
 // No Mercy: light0_color_set (0x8000E6D0). Addresses only.
 void light0_color_set(u8 r, u8 g, u8 b, u8 a) {
     u8 rgba[4] = {r, g, b, a};
-    func_80001B40(0, rgba);  // No Mercy's tint_set_current
+    tint_set_current(0, rgba);  // No Mercy's tint_set_current
     mem_w16(0x800413A2, 1);  // lights tinted flag (No Mercy's A_LIGHT_TINTED)
 }
 
@@ -120,7 +120,7 @@ void light0_color_set(u8 r, u8 g, u8 b, u8 a) {
 void lights_init() {
     u8 rgba[4] = {128, 128, 128, 255};
     for (u32 i = 0; i < 4; i++)
-        func_80001B40((u8)i, rgba);  // No Mercy's tint_set_current
+        tint_set_current((u8)i, rgba);  // No Mercy's tint_set_current
     mem_w16(0x800413A2, 0);  // lights tinted flag (No Mercy's A_LIGHT_TINTED)
 }
 

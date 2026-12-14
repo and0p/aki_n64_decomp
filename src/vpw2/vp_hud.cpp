@@ -296,7 +296,7 @@ s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
 // - At 0:00 (after the clamp to 60:00) with 0x8015B7D2 zero and 0x8015B7D4 non-zero, the message refresh
 //   (0x8015B7D4 = 0, message 0x801517A0, 0x8015B7D0 = 0) runs inline.
 // - Then five glyphs (tens and ones of minutes, colon 10, tens and ones of seconds) into the boxes
-//   0x80159CA0 + 220 * i, hud_box_build for those changed.
+//   0x80159CA0 + 220 * i, hud_image_build for those changed.
 // No Mercy: hud_clock_draw (0x800DFED0).
 // - New here: the timed-event block at the start (none in No Mercy).
 // - The message refresh No Mercy calls (hud_message_refresh, hud_message_show) is written inline.
@@ -358,7 +358,7 @@ void hud_clock_draw(s16 seconds, s16 minutes) {
     for (u32 i = 0; i < 5; i++) {
         if (mem_s8(0x80159B08 + i) != glyph[i]) {
             mem_w8(0x80159B08 + i, (u8)glyph[i]);
-            hud_box_build(A_HUD_CLOCK_NODES + 220 * i, A_DIGIT_GLYPHS + 8 * (s32)glyph[i],
+            hud_image_build(A_HUD_CLOCK_NODES + 220 * i, A_DIGIT_GLYPHS + 8 * (s32)glyph[i],
                           (f32)(s32)mem_u16(0x80151BF4 + 2 * i), 208.0f);
         }
     }

@@ -73,6 +73,7 @@ name = "wrestler_set_anim"
 proto = "void wrestler_set_anim(struct Wrestler *w, s32 anim, s32 mode)"
 desc = "Starts animation anim on w: stores it in anim_id and in the per-slot table at 0x801593A0 (index anim_slot), and when it changed calls anim_player_set on w->anim_player. As Revenge wrestler_set_anim (0x800D427C), matched by call graph."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D427C, method = "call graph", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_anim.cpp"
 ported = "full"
@@ -84,6 +85,7 @@ name = "ring_zone_of"
 proto = "s32 ring_zone_of(const struct Vec3 *p)"
 desc = "Ring zone of a position; wrestler_update stores it in ring_zone every frame. As Revenge ring_zone_of (0x800A77F0), matched by constants."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800A77F0, method = "constants", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_math.cpp"
 ported = "full"
@@ -539,6 +541,7 @@ name = "walk_speed"
 proto = "f32 walk_speed(struct Wrestler *w, u32 flags)"
 desc = "Movement speed per frame, read from the disassembly. Speed class = attrs +0 (1-3), lowered by one for each threshold the legs' condition (region 3) is below: class 1 [10], class 2 [30, 10], class 3 [30, 10] (tables at 0x8014DB90 / 0x8014DB98 / 0x8014DBA4). Speeds by class 0-3 (0x8014DBB0, pairs {fast, normal}): {4.5, 3.4}, {5.25, 3.7}, {6.0, 4.0}, {6.75, 4.3}. Returns normal, or fast with flags & 1. Flags: 0x08 doubles both; 0x10 / 0x20 set fast to 1.5; on the apron (location 0x02) flags 0x02 -> 3.0, 0x08 -> 12.0; 0x40 -> 8.0 (each of these only matters with flags & 1). As Revenge walk_speed (0x800D63F0)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D63F0, method = "named in the description", status = "confirmed" }
 name_basis = ["earlier_game"]
 port = "src/nomercy/nm_walk.cpp"
 ported = "partial"
@@ -573,6 +576,7 @@ name = "keep_in_bounds"
 proto = "u16 keep_in_bounds(struct Wrestler *w, struct Wrestler *other, struct Wrestler *other2, f32 scale, const u8 *until, struct Vec3 *pts3, struct Vec3 *pt, u16 mask, u32 joints, s32 apply)"
 desc = "Keeps a wrestler (or a pair) out of the arena's collision geometry (from code 2026-11-02). The wrestler's radius is half its joint spread, or 30 on raised places (location 0x340) and in state 0x49 step 1. The collision set is the state's override (Wrestler +0x350, cleared by wrestler_set_state) or by location: ring 0x80146BF0; apron by ring zone (table 0x8014D390); floor by ring zone and area (0x8014D290 + 16 * (g_arena - 9 for backstage, else 0)); 0x40 0x80147E20; 0x80 0x8014BC8C; 0x100 0x8014B704; turnbuckle (0x400) by zone (0x8014D3A0); otherwise 0x8014C500. Each set is a list of triangle lists tested with run_step_corner (really a segment / triangle test); the nearest hit pushes the wrestler back. As Revenge keep_in_bounds (0x800D2CAC)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800D2CAC, method = "named in the description", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_bounds.cpp"
 ported = "full"
@@ -595,6 +599,7 @@ name = "run_collide"
 proto = "s32 run_collide(struct Wrestler *w, s32 mode, u16 held)"
 desc = "What a running wrestler hits (from code 2026-11-02). Another runner (flags80 0x20): both bounce into 0x05, or from the apron both are knocked down (0x2D). A blocker facing it (0x4C / 0x4D): runner 0x05, blocker 0x4D at step 2. With a charged run (flags8a 0x20): a wrestler slumped in the corner (0x18) is knocked down (0x2D, hit flags 4) while the runner bounces (0x05); one with frame_flags 0x10 goes over the ropes (0x70); one on a ladder is knocked off (0xB2) and the runner is knocked down 10% (0x2D) or back 90% (0x35). run_target_downed 1: the runner dodges (0x9F). From the apron into a standing wrestler: both knocked down. Otherwise the run goes on (state 3, step 3). Objects in the way are pushed (object_set_motion); a charged run into a ladder (type2 25) tips it and knocks the runner down or back. As Revenge run_collide (0x800B5340)."
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800B5340, method = "named in the description", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 port = "src/nomercy/nm_run.cpp"
 ported = "full"
@@ -694,7 +699,7 @@ status = "likely"
 addr = 0x8001692C
 name = "scene_setup"
 proto = "void scene_setup(s32 a0)"
-desc = "Scene set-up at match start (match_globals_init / match_frame) (full read 2026-11-02): once (0x800484EC): lights (sub_8000E6D0, lights_init), the shared texture pool 0x80076578 (1582 x 848), the 2 x 11 arena part models from the table byte_80048074 + 932, the 2 x 2 x 5 crowd / effect models (+1004), the 4 x 4 ring-post / rope nodes (+1012) and the 4 x 4 shadow nodes."
+desc = "Scene set-up at match start (match_run / match_frame) (full read 2026-11-02): once (0x800484EC): lights (sub_8000E6D0, lights_init), the shared texture pool 0x80076578 (1582 x 848), the 2 x 11 arena part models from the table byte_80048074 + 932, the 2 x 2 x 5 crowd / effect models (+1004), the 4 x 4 ring-post / rope nodes (+1012) and the 4 x 4 shadow nodes."
 status = "confirmed"
 name_basis = ["code"]
 notes = "Unvalidated: ported in the 2026-11-20 static port of the main segment; no recording has reached it."

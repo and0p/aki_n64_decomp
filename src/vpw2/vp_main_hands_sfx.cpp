@@ -19,7 +19,7 @@ void crowd_sfx_play(s32 id) {
     if (n <= 0) {
         if (mem_u32(0x80040878) != 0)  // crowd loop handle (No Mercy A_CROWD_HANDLE)
             return;
-        mem_w32(0x80040878, func_80003944(51));
+        mem_w32(0x80040878, sfx_start(51));
         for (u32 i = 0; i < 227; i++)
             mem_w32(0x8007F6A0 + 4 * i, 0);  // sound handles (No Mercy A_SFX_HANDLES)
         return;
@@ -129,10 +129,10 @@ s32 sfx_play(s32 id) {
 
 // N64 0x80018158: frees the hand meshes hands_load loaded (0x80040888 1 -> 0; nothing if not loaded): the 2 x 11
 // meshes 0x8007FF90 and the 2 x 4 x 3 meshes 0x8007FE10 (mesh_free), the 4 x 4 texture records 0x8007FCD0
-// (tex_file_free), the 4 x 4 vertex rings 0x8007FA90 (node_free), then the pool 0x8007FA68 (gfx_pool_free).
+// (tex_file_free), the 4 x 4 vertex rings 0x8007FA90 (vtx_ring_free), then the pool 0x8007FA68 (gfx_pool_free).
 // No Mercy: hand_meshes_free (0x80016B94). The second mesh set is 2 x 4 x 3 at strides 192 / 48 / 16 (No Mercy
 // 2 x 2 x 5); the addresses are this game's.
-void models_reset() {
+void hand_meshes_free() {
     if (mem_s32(0x80040888) == 0)  // hand meshes loaded (No Mercy A_SCENE_READY)
         return;
     mem_w32(0x80040888, 0);
@@ -148,7 +148,7 @@ void models_reset() {
             tex_file_free(0x8007FCD0 + 80u * s + 20u * p);
     for (u32 s = 0; s < 4; s++)
         for (u32 p = 0; p < 4; p++)
-            node_free(0x8007FA90 + 144u * s + 36u * p);  // No Mercy vtx_ring_free
+            vtx_ring_free(0x8007FA90 + 144u * s + 36u * p);  // No Mercy vtx_ring_free
     gfx_pool_free(0x8007FA68);  // hand pool (No Mercy A_HAND_POOL)
 }
 
@@ -164,7 +164,7 @@ void models_reset() {
 // No Mercy: scene_draw (0x80016D2C) does this (not paired by the group). Here the skip flags are 0x4 / 0x400 of the
 // record's +584 word, mesh 0 is drawn like any other (index m, not m - 1; No Mercy rebinds the model's own hand for
 // 0), and there is no pose-19 layer stamping.
-void func_800182F0() {
+void scene_draw() {
     if (mem_s32(0x80040888) == 0)  // hand meshes loaded (No Mercy A_SCENE_READY)
         return;
     s16 slot = 0;  // fp

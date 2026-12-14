@@ -13,7 +13,7 @@ status = "likely"
 addr = 0x80061838
 name = "A_SLOT_BANK_IN"
 type = "s32[4]"
-desc = "Each slot's costume / name bank as set before the match (right after g_roster_slots): match_setup passes its low half to model_load, the name text code passes it to func_80029544 with the roster id, and the attract cut-scene (0x800903D8) writes slots 0 and 1."
+desc = "Each slot's costume / name bank as set before the match (right after g_roster_slots): match_setup passes its low half to model_load, the name text code passes it to roster_name_text with the roster id, and the attract cut-scene (0x800903D8) writes slots 0 and 1."
 status = "likely"
 
 [[data]]
@@ -240,7 +240,7 @@ status = "likely"
 addr = 0x800EAD00
 name = "A_ARENA_PARTS"
 type = "u8[23][40]"
-desc = "The arena nodes' 40-byte part records, one per A_ARENA_NODES entry (sub_80005F5C / func_80005FA0 / texture_load_bind fill them with the node's mesh and textures), freed with their nodes by arena_free (node_buffers_free); node 1's is the single-use 0x800EAD28."
+desc = "The arena nodes' 40-byte part records, one per A_ARENA_NODES entry (node_sprite_init / node_setup_part / texture_load_bind fill them with the node's mesh and textures), freed with their nodes by arena_free (node_buffers_free); node 1's is the single-use 0x800EAD28."
 status = "likely"
 
 [[data]]

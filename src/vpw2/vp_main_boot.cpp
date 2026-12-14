@@ -194,7 +194,7 @@ void gfx_thread_init(s32 a0) {
             u32 vb = mem_u32(b);
             mem_w32(b, vb | (vb << 16));
         }
-        func_80001B0C();
+        tints_reset();
     }
     mem_w16(0x80056360, 0);  // display records taken from the pool (No Mercy's A_DRAW_POOL_N)
     mem_w16(0x80056362, 0);  // draw list count (No Mercy's A_DRAW_LIST_N)
@@ -269,7 +269,7 @@ void draw_list_add_unique(u32 node) {
 }
 
 // N64 0x800018D4: gives the node a display record (+20; allocated if it has none), sets its layer (+27, byte), the
-// record's next (+8) = 0, node (+4) and +52 = node +16, then draw_rec_centre on the node.
+// record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
 // No Mercy: node_attach_display (0x80001684). No difference found.
 void node_attach_display(u32 node, s32 layer) {
     u32 rec = mem_u32(node + 20);
@@ -281,7 +281,7 @@ void node_attach_display(u32 node, s32 layer) {
     mem_w32(rec + 8, 0);
     mem_w32(rec + 4, node);
     mem_w32(rec + 52, mem_u32(node + 16));
-    draw_rec_centre(node);
+    node_recs_centre(node);
 }
 
 // N64 0x80001934: allocates a display record for `node` (+4) and appends it at the end of the node's chain (+20,
@@ -386,7 +386,7 @@ void camera_persp_norm_set(u32 cam, u16 persp_norm) {
 
 // N64 0x8000179C: the camera record's horizon: cam+6 = horizon, cam+7 = row * 0.25 (the 0-240 screen row camera_view_build
 // hands over, as a 0-60 byte), converted through a double and the compiler's unsigned truncation.
-void func_8000179C(u32 cam, u8 horizon, u8 row) {
+void camera_horizon_set(u32 cam, u8 horizon, u8 row) {
     f64 quarter = (f64)(s32)row * 0.25;  // 0x8004A610 (double 0.25)
     mem_w8(cam + 6, horizon);            // u8: horizon flag (sb in the branch delay slot, before the truncation)
     u32 q;

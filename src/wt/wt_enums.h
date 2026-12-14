@@ -268,7 +268,7 @@ enum Bits : u32 {
     GiveUpArmed = 0x1000,         // Set on the held wrestler when it escapes a hold in the ring; the submission give-up test (targeted region condition <= 0) requires it.
     HoldingWeapon = 0x2000,       // Holding a weapon.
     OneHandedWeapon = 0x4000,     // The held weapon is one of the one-handed types (here types 0-1).
-    AltLook = 0x8000,             // The wrestler's alternate look is on (the World Tour port comments call it the power-out): set once in a ground hold whose move has flag 0x8000 on a wrestler with header trait 0x1000000 (with chance_roll 14 on a worn-out region); state 0x00 calls func_8000BA20(slot) with it; kept into the next match through the results byte (+6 bit 0x02).
+    AltLook = 0x8000,             // The wrestler's alternate look is on (the World Tour port comments call it the power-out): set once in a ground hold whose move has flag 0x8000 on a wrestler with header trait 0x1000000 (with chance_roll 14 on a worn-out region); state 0x00 calls model_alt_look_apply(slot) with it; kept into the next match through the results byte (+6 bit 0x02).
     OutOfPlace = 0x10000,         // Illegal tag man who may not act and is not on the apron in one of his team's zones: the slot's frame counter (0x800F1D40) counts while it is set.
     OutOfPlaceTooLong = 0x20000,  // The out-of-place count reached 211 frames: the stand-flags check returns it and the illegal man is sent back.
     AtCornerPost = 0x40000,       // At a corner post: perched on the turnbuckle (with Aerial) or the tag partner waiting at his apron corner. Per frame.
@@ -453,7 +453,7 @@ enum Bits : u16 {
     Outcome = 0x1F,        // Group LetGo|Escaped|RopeBreak|Defeated|BrokenUp: the pin has been decided (tested whole).
     Ending = 0x20,         // The attacker has started its end animation; the defender follows it.
     StickPushed = 0x100,   // The ground-hold attacker is pushing the stick (g_cur_far) this frame; while set the held wrestler's give-up / power-out checks and the first-damage give-up are skipped.
-    HeldPowersUp = 0x200,  // The held wrestler powered out of the hold (header trait 0x1000000, holder move PowerOutAllowed 0x8000, region at or below 0, chance_roll 14, flags_hi 0x8000 once): ends the hold like a give-up (+ 4 / + 5); at once the held wrestler gets 100 spirit and func_8000BA20.
+    HeldPowersUp = 0x200,  // The held wrestler powered out of the hold (header trait 0x1000000, holder move PowerOutAllowed 0x8000, region at or below 0, chance_roll 14, flags_hi 0x8000 once): ends the hold like a give-up (+ 4 / + 5); at once the held wrestler gets 100 spirit and model_alt_look_apply.
     HoldOutcome = 0x21F,   // Group Outcome|HeldPowersUp: the ground hold has been decided (tested whole in the hold states).
 };
 }  // namespace state_flags

@@ -10,7 +10,7 @@ namespace revenge {
 // appearance_fixed / wrestler_model_build), no face buffers, no context-2 overrides, no draw flag; 23 render nodes
 // (hud_node_init) instead of 28; pool sizes 700 / 1200 (No Mercy 900 / 1300); two clamped selectors (b37 against
 // a per-kind limit, b36 against the costume list's length) and two s8 values (b39, b40) are recorded; the parts
-// are built by model_build_nodes / model_load_textures x2 / model_part_bounds / func_80008C94.
+// are built by model_nodes_build / model_load_parts x2 / model_part_bounds / model_scale_apply.
 // - The first call (u16 0x80036746 nonzero, cleared here) resets every slot i 0-3: the name words 0x8006A2A4,
 //   0x8007DFBC, 0x8007DFB0 and 0x800566E0 to -1, byte 0x800706A4 to 0, byte 0x80075468 to 50, byte 0x800566E8 to
 //   0xFF, the 23 part buffer words (0x8007C438) and u16s (0x8007C318), the three u16s at 0x80075440 and the pool's
@@ -77,17 +77,17 @@ void wrestler_model_load(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 
     mem_w16(0x80075444u + 6 * (u32)s, (u16)(s16)b40);
     mem_w16(0x80075440u + 6 * (u32)s, v22);
     for (u32 k = 0; k < 23; k++) {
-        hud_node_init(node, part, 4, 0.0f, 0.0f, 0.0f);
+        node_sprite_init(node, part, 4, 0.0f, 0.0f, 0.0f);
         part += 44;
         node += 220;
     }
     s16 ss = (s16)slot;
     gfx_pool_alloc(0x8007C3D0u + 16 * (u32)(s32)ss, 700, 1200);
-    model_build_nodes(ss);
-    model_load_textures(ss, 0);
-    model_load_textures(ss, 1);
+    model_nodes_build(ss);
+    model_load_parts(ss, 0);
+    model_load_parts(ss, 1);
     model_part_bounds(ss);
-    func_80008C94(ss);
+    model_scale_apply(ss);
     limb_shadows_init(0x800517D0u + 5060 * (u32)(s32)ss, 0x80050800u + 1012 * (u32)(s32)ss);
 }
 
@@ -169,7 +169,7 @@ s32 point_in_ring_area(f32 x, f32 z) {
 // No Mercy: node_draw_mode_pick (0x800151A0). No arena test (No Mercy gives 4 outside a ring arena), the 280 test is
 // written inline (No Mercy calls point_in_ring_area) and the high value is 5 where No Mercy's is 2. Same order of
 // tests and float precision otherwise.
-void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
+void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z) {
     u8 mode;
     f32 lim = 224.0f;
     if (absf_b(x) < lim && absf_b(z) < lim) {
@@ -204,17 +204,17 @@ store:
 }
 
 // N64 0x8000CD18: places wrestler `slot`'s secondary (shadow) nodes (0x800517D0 + 5060 x slot) with
-// limb_shadows_place(nodes, slot, angle, lift) and updates their render tree (func_80001DC4).
-void wrestler_render_update(s32 slot, f32 angle, f32 lift) {
+// limb_shadows_place(nodes, slot, angle, lift) and updates their render tree (node_tree_update).
+void wrestler_model_update(s32 slot, f32 angle, f32 lift) {
     const u32 nodes = 0x800517D0 + 5060 * (u32)(s32)(s16)slot;
     limb_shadows_place(nodes, (s16)slot, angle, lift);
-    func_80001DC4(nodes);
+    node_tree_update(nodes);
 }
 
 // N64 0x8000D324: unless wrestler `slot`'s node 1 is hidden (mode byte bit 0x80), places its nodes 1-19 from
-// the model block's joint records 1-19 (shadow_node_place(node, -world x, world y, world z) of point a, +0x54)
+// the model block's joint records 1-19 (node_draw_mode_pick(node, -world x, world y, world z) of point a, +0x54)
 // and copies the mode byte of node 5 to node 20, node 8 to 21 and node 15 to 22.
-void shadow_nodes_update(s32 slot) {
+void wrestler_node_modes_pick(s32 slot) {
     const s32 s = (s16)slot;
     const u32 nodes = A_MODEL_NODES + 5060 * (u32)s;
     if (mem_u8(nodes + 244) & 0x80)  // node 1's mode byte
@@ -225,7 +225,7 @@ void shadow_nodes_update(s32 slot) {
         const f32 x = mem_f32(joint + 0x54);
         const f32 y = mem_f32(joint + 0x58);
         const f32 z = mem_f32(joint + 0x5C);
-        shadow_node_place(node, -x, y, z);
+        node_draw_mode_pick(node, -x, y, z);
         joint += 124;
         node += 220;
     }
@@ -245,8 +245,8 @@ void shadow_nodes_update(s32 slot) {
 // - Records name (0x8006A2A4), b37 (0x8007DFBC), b36 (0x8007DFB0), the name copy (0x800566E0), then the costume
 //   record's +22 u16, b39 and b40 at 0x80075440 + 6 x slot.
 // - Frees the 23 part buffers (word 0x8007C438[slot][k], u16 0x8007C318[slot][k] cleared), empties the pool
-//   (func_80007AFC(0x8007C3D0 + 16 x slot)) and rebuilds: model_build_nodes, model_part_bounds, func_80008C94.
-void func_8000CFD4(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40) {
+//   (gfx_pool_reset(0x8007C3D0 + 16 x slot)) and rebuilds: model_nodes_build, model_part_bounds, model_scale_apply.
+void wrestler_model_reload(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40) {
     (void)b38;  // the fifth argument (sp+16) is not read
     const u32 bank4 = ((u32)name >> 6) & 0x7C;  // 4 x bits 8-12
     const u32 index = (u32)(name & 0x1F) - 1;
@@ -287,10 +287,10 @@ void func_8000CFD4(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40) {
         bufs += 4;
     }
     const s16 ss = (s16)slot;
-    func_80007AFC(0x8007C3D0u + 16u * (u32)(s32)ss);  // A_GENERIC_MOVES+0x658: the slot's display-list pool
-    model_build_nodes(ss);
+    gfx_pool_reset(0x8007C3D0u + 16u * (u32)(s32)ss);  // A_GENERIC_MOVES+0x658: the slot's display-list pool
+    model_nodes_build(ss);
     model_part_bounds(ss);
-    func_80008C94(ss);
+    model_scale_apply(ss);
 }
 
 }  // namespace revenge

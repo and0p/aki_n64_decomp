@@ -83,7 +83,7 @@ void state_3D_ground_hold_defender() {
 // - The give-up test reads the condition byte at +0x34C indexed by the holder's move_params[0xA] (<= 0), and needs
 //   flags_hi 0x8000 (set by the input byte) for the counted fall.
 // - A second, chance_roll(13) test (holder move 0x4000) sets flags_hi 0x40000 and the holder's 0x200, and at the
-//   hold's frame 40 that gives spirit 100 and func_8000B728 / blood_apply.
+//   hold's frame 40 that gives spirit 100 and wrestler_alt_look_apply / blood_apply.
 // - A once-only chance_roll(7) give-up after the first damage.
 // - No escape-time call (escape_time op 3), no rope-break distance test (keep_in_bounds_pair plus rule 0x20000 /
 //   move 0x100 makes the break, move_stat_count(w, 86)).
@@ -149,7 +149,7 @@ void state_3D_ground_hold_defender_body() {
                 if (!(w->region[(s32)region] > 0) && (w->flags_hi & flags_hi::GiveUpArmed))
                     o->state_flags |= state_flags::Defeated;  // gave up
             }
-            if ((o->move & 0x4000) && (s16)func_8000B710((s8)w->slot) != 0 && !(w->flags_hi & flags_hi::AltLook) &&
+            if ((o->move & 0x4000) && (s16)wrestler_alt_look((s8)w->slot) != 0 && !(w->flags_hi & flags_hi::AltLook) &&
                 !(w->state_flags & 0x400)) {
                 s8 region = (s8)o->move_params[0xA];
                 if ((u32)region >= 5) RV_UNPORTED("state_3D_ground_hold_defender_body: region index out of range");  // unchecked
@@ -222,7 +222,7 @@ void state_3D_ground_hold_defender_body() {
         pair_follow(w, o, nullptr, 2.0f, 0, 0xFFFFE);
         if (o->state_flags & state_flags::Defeated) {
             // The holder animation's eight (frame, kind) event bytes: one at this frame with kind 2 sets flags_lo 0x1000.
-            u32 events = func_800087DC(o->anim_id);
+            u32 events = anim_events_ptr(o->anim_id);
             for (s16 i = 0; i < 8; i++, events += 2) {
                 u8 frame = mem_u8(events);
                 if (frame != 0 && (s32)frame == (s32)w->anim_frame && mem_u8(events + 1) == 2)
@@ -231,7 +231,7 @@ void state_3D_ground_hold_defender_body() {
         }
         if ((o->state_flags & state_flags::HeldPowersUp) && w->anim_frame == 40) {
             w->spirit = 100;
-            func_8000B728((s8)g_cur_slot);
+            wrestler_alt_look_apply((s8)g_cur_slot);
             if (w->flags_hi & flags_hi::Bled)  // (flags_hi & 4) || (flags_lo & 0)
                 blood_apply((s8)g_cur_slot);
         }

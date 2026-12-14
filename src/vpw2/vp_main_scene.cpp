@@ -12,7 +12,7 @@ namespace vpw2 {
 // loop ~4G times). node_attach_display (0x800018D4) calls it.
 // No Mercy: node_recs_centre (0x800018A4) with draw_rec_centre (0x800017D0) inlined into its loop. The
 // argument is the node, not one record.
-void draw_rec_centre(u32 node) {
+void node_recs_centre(u32 node) {
     for (u32 rec = mem_u32(node + 20); rec != 0; rec = mem_u32(rec + 8)) {
         u32 rec_node = mem_u32(rec + 4);
         u32 v = mem_u32(rec_node + 12);
@@ -163,7 +163,7 @@ s32 view_x_less(u32 a, u32 b) {
 // No Mercy: scene_depth_update (0x800022D8). No difference found.
 // mtx_mul and mtx_mul_point take host matrices: the original multiplies straight into node +156 in RDRAM, so the
 // operands are copied to host temporaries, the product written back to node +156, and read again from there.
-void shadows_update() {
+void scene_depth_update() {
     for (u32 i = 0; i < (u32)(s32)mem_s16(0x80056362); i++) {  // draw record count (No Mercy A_DRAW_COUNT)
         u32 rec = mem_u32(0x80055A00 + 4 * i);                  // draw record list (No Mercy A_DRAW_RECS)
         u32 node = mem_u32(rec + 4);
@@ -202,7 +202,7 @@ void shadows_update() {
 // settles over frames. A key compare that fails (equal or NaN) leaves the pair. The count is read once. Not a
 // selection, despite the name.
 // No Mercy: scene_nodes_sort (0x80002400). No difference found.
-void scene_nodes_select(s32 a0) {
+void scene_nodes_sort(s32 a0) {
     const u32 RECS = 0x80055A00;  // draw record list (No Mercy A_DRAW_RECS)
     if ((a0 & 0xFFFF) != 0) {
         u32 n = (u32)(s32)mem_s16(0x80056362);  // draw record count (No Mercy A_DRAW_COUNT)
@@ -233,8 +233,8 @@ void scene_nodes_select(s32 a0) {
 
 // N64 0x80001B0C: resets the light colour tables: two rows (16 bytes each) of four lights x four bytes. Table
 // 0x80056F38 gets (0, 0, 0, 254) per light and table 0x80056F58 (255, 255, 255, 255): the byte pair
-// func_80001C00 writes for colour (128, 128, 128, 255).
-void func_80001B0C() {
+// tint_set_current writes for colour (128, 128, 128, 255).
+void tints_reset() {
     for (u32 light = 0; light < 4; light++) {
         u32 lofs = light << 2;
         for (u32 row = 0; row < 32; row += 16) {
@@ -254,7 +254,7 @@ void func_80001B0C() {
 // N64 0x80001C00: sets light `idx` (< 4, else nothing) of the current row (s16 0x8003C8B0) to `rgba`: per byte v,
 // table 0x80056F58 gets 255 and 0x80056F38 gets (u8)(v << 1) when v has bit 7, else 0 and (u8)~(v << 1).
 // - the four channels in order r, g, b, a; each re-reads the row halfword; the 0x80056F58 byte is stored first
-void func_80001C00(u8 idx, const u8 *rgba) {
+void tint_set_current(u8 idx, const u8 *rgba) {
     if (!(idx < 4))
         return;
     for (u32 c = 0; c < 4; c++) {

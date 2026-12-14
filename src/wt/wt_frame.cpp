@@ -432,7 +432,7 @@ s32 referee_count_tick() {
         hud_count_show(mem_s8(A_PIN_SHOWN));
         slot = mem_s8(A_PIN_SLOT);
         if (g_wrestlers[slot].health < 50)
-            // sound_play_event(slot, code): code from the u32 table 0x800E74F0 by the count (taken as s16).
+            // sfx_play_slot(slot, code): code from the u32 table 0x800E74F0 by the count (taken as s16).
             host_sfx_slot(mem_s8(A_PIN_SLOT), (s16)mem_u32(0x800E74F0 + 4 * (s32)mem_s8(A_PIN_SHOWN)));
         if (mem_s8(A_PIN_SHOWN) != 3)
             return 0;

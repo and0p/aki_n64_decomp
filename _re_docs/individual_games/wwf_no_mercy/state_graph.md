@@ -1884,7 +1884,7 @@ the function also sets a value the analysis cannot resolve.
 - Entered from: `ai_decide_backstage`, `ai_decide_in_ring`, `ai_decide_ring_vs_floor`, `ai_tag_extra`, `ai_tag_reach`
 - Moves to: 0 Think, 119 KeepRunning
 
-### 37 WalkToOpponent
+### 37 DiveAtOpponentOnFloor
 
 - Function `ai_mode_37_walk` (likely, name from code, validated: none)
 - Entered from: `ai_list_pick_floor_a`, `ai_list_pick_floor_b`
@@ -1974,7 +1974,7 @@ the function also sets a value the analysis cannot resolve.
 - Entered from: `ai_decide_in_ring_main`
 - Moves to: 0 Think, 119 KeepRunning
 
-### 52 PressCLeftAtDownedOpponent
+### 52 FlipDownedOpponent
 
 - Function `ai_mode_52_c_left` (likely, name from code, validated: none)
 - Entered from: nothing with a constant

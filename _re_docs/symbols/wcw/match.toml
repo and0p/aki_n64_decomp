@@ -7,6 +7,7 @@ name = "clock_tick"
 proto = "void clock_tick(u32 clock, s16 frames_per_second)"
 desc = "Advances a (minutes, seconds, ticks) s16 clock by one tick, carrying at frames_per_second into seconds and at 60 into minutes."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DA850, method = "ported against it (src/wt/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_frame.cpp"
 ported = "full"
@@ -17,6 +18,7 @@ name = "clock_set"
 proto = "void clock_set(u32 clock, s16 minutes, s16 seconds)"
 desc = "Sets a match clock (s16 minutes, seconds, ticks) to minutes:seconds with 0 ticks."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DA8B4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -38,6 +40,7 @@ name = "match_result"
 proto = "s32 match_result(u32 reason)"
 desc = "Decides the result for a cause code, a count-out (0x10000) or the time limit: per side counts who is outside or legal, compares health/spirit for decisions, handles battle royal and tag elimination, and records the fall. Tag elimination (rule 0x80) is new here."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B8484, method = "ported against it (src/wt/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_frame.cpp"
 ported = "full"
@@ -49,6 +52,7 @@ name = "hud_clock_draw"
 proto = "void hud_clock_draw(s16 seconds, s16 minutes)"
 desc = "Draws the match clock (capped at 60:00) as five glyphs, rebuilding those that changed, and fires the clock's timed pop-up events; nothing while the result is shown. No HUD-hidden test, and a re-shown clock always restarts the banner."
 status = "likely"
+pair = { game = "revenge", addr = 0x80095CB0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -60,6 +64,7 @@ name = "match_load_movesets"
 proto = "void match_load_movesets()"
 desc = "Clears the debug, match and phase flags, loads file 221 (generic moves) and, for each occupied slot, the wrestler's four move-set files (header, moves, animation lists, 0x60 block). Revenge loads three per slot and no file 221."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B7BC4, method = "ported against it (src/wt/wt_main_appearance.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_main_appearance.cpp"
 ported = "full"
@@ -112,6 +117,7 @@ name = "match_main"
 proto = "void match_main()"
 desc = "Entry of the match overlay: runs match_run repeatedly while the restart flag is set; when all four roster slots are empty it runs match_run_loop once instead (a World Tour addition)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80090000, method = "ported against it (src/wt/wt_match.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_match.cpp"
 ported = "full"
@@ -122,6 +128,7 @@ name = "match_run"
 proto = "void match_run()"
 desc = "Runs one match: set-up, the frame loop (pads, fades, match_tick, pause menu and pausing, end timer, match_draw, music) until the closing fade ends, then tear-down."
 status = "likely"
+pair = { game = "revenge", addr = 0x80090030, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 notes = "pause_menu_update returns >= 2 to leave the loop; 3 sets g_match_restart. Probably the pause menu."
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -133,6 +140,7 @@ name = "match_tick"
 proto = "void match_tick()"
 desc = "The match's per-frame logic: steps the match phase (set-up, intros, tag apron wait, fight, decided, end), runs the wrestlers and, during the fight, the clock and the end-of-match checks. Same as Revenge's match_tick."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B7CF4, method = "ported against it (src/wt/wt_frame.cpp)", status = "likely" }
 notes = "FIGHT checks, each advancing the phase when true: referee_count_tick(), match_clock_update, countout_tick(), match_check_finish_flags(0,64), match_check_finish_flags(0,32) - probably pinfall/submission/KO/count-out (unverified). POST_MATCH waits 90 frames, announces (results_screen), then ends after 900 frames or A/B/Start on any pad and writes g_match_results."
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_frame.cpp"
@@ -207,6 +215,7 @@ name = "countout_tick"
 proto = "s32 countout_tick()"
 desc = "The ring-out count every frame of play: while someone legal is on the floor the count drops every 2-4 seconds and at 0 calls match_result(0x10000); with nobody outside it resets. Off by rule 0x4 or while a pin count runs."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B9194, method = "ported against it (src/wt/wt_frame.cpp)", status = "likely" }
 notes = "One global count, not per wrestler: another wrestler leaving the ring does not restart it; only everyone being back in does. It is skipped while g_countout_setting is 0, while 0x8006205A & 4, and while another count is running (s8 at 0x800F16F3, the wrestler that referee_count_tick is counting, is not -1). In tag-style settings (0x80062058 & 0x200) only wrestlers with flags_lo & 2 count."
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_frame.cpp"
@@ -218,6 +227,7 @@ name = "countout_reset"
 proto = "void countout_reset()"
 desc = "Resets the ring-out count when none is under way: shows the count-out HUD, sets the count-out clock to 0:00 and the counts left to the ring-out setting's length."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B9148, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -258,9 +268,12 @@ notes = "Renamed from g_countout_lengths (2026-12-10)."
 [[func]]
 addr = 0x80011BF0
 name = "rng_main"
-proto = "u32 rng_main(void)"
-desc = "s = ((4s + 2) * (4s + 3)) >> 2 (unsigned 32-bit), state at 0x80032C40. Also spun in a busy loop by the idle thread, so its state depends on spare CPU time. [Paired with Revenge rng_main (0x8001C580) by the earlier World Tour -> Revenge match (World Tour named rng_main (from_wcw.toml, now)), likely]"
-status = "confirmed"
+proto = "u32 rng_main()"
+desc = "Advances the main-segment random generator s = ((4s+2)*(4s+3)) >> 2 (state at 0x80032C40) and returns the new state; used by the camera shot picks, ring rope jitter and to seed the match RNG."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_rng.cpp"
+ported = "full"
 
 [[func]]
 addr = 0x800A0468
@@ -268,6 +281,7 @@ name = "rng_match"
 proto = "s16 rng_match()"
 desc = "The match LCG (s = s * 0x5D588B65 + inc), returning (s & 0xFFFFF) / 1000, redrawn until below 1000."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4204, method = "ported against it (src/wt/wt_rng.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_rng.cpp"
 ported = "full"
@@ -278,6 +292,7 @@ name = "rng_seed_match"
 proto = "void rng_seed_match(s8 skip)"
 desc = "Seeds the match RNG from rng_main (state, skip & 15 discarded draws, odd increment) and fills the 32-entry random pool from rng_match."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4088, method = "ported against it (src/wt/wt_match.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_match.cpp"
 ported = "full"
@@ -288,6 +303,7 @@ name = "chance_check"
 proto = "s32 chance_check(s16 chance)"
 desc = "Returns 1 when the next rand_pool_next value is at most `chance` (0-999), so it passes (chance + 1) in 1000."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D4198, method = "ported against it (src/wt/wt_rng.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_rng.cpp"
 ported = "full"
@@ -297,12 +313,17 @@ addr = 0x800004AC
 name = "idle_thread"
 desc = "Boot thread: sets up the managers and threads, then becomes the idle loop spinning rng_main forever. [Paired with Revenge idle_thread (0x800004B8) by the earlier World Tour -> Revenge match (World Tour named idle_thread (from_wcw.toml, now)), likely]"
 status = "confirmed"
+pair = { game = "revenge", addr = 0x800004B8, method = "the earlier World Tour -> Revenge match (World Tour named idle_thread (from_wcw.toml, now))", status = "likely" }
 
 [[func]]
 addr = 0x8000544C
 name = "pads_read"
-desc = "Reads the controllers once per frame into g_pads (held, pressed, stick). [Paired with Revenge pads_read (0x80003E78) by the earlier World Tour -> Revenge match (World Tour named pads_read (from_wcw.toml, now)), likely]"
+desc = "Reads the controllers once per frame into the pad records (held, pressed, released, stick) and drives the Rumble Pak motors and probing. Previous pad data goes to a global, and the motor calls are osMotorStart/Stop."
 status = "likely"
+proto = "void pads_read(s32 mode_arg)"
+name_basis = ["code", "earlier_game"]
+port = "src/wt/wt_main_pads.cpp"
+ported = "full"
 
 [[data]]
 addr = 0x80032C40
@@ -327,6 +348,7 @@ name = "referee_count_tick"
 proto = "s32 referee_count_tick()"
 desc = "The referee's pin count: picks the slot being counted (flags_lo 0x400), runs its pin clock at 30 a second and shows each count; the third eliminates the pinned man (pinfall), a kick-out after 2 counts is a near fall. Unlike Revenge it eliminates via wrestler_eliminate and returns at once at three."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B8D8C, method = "ported against it (src/wt/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_frame.cpp"
 ported = "full"
@@ -347,6 +369,7 @@ name = "match_record_fall"
 proto = "void match_record_fall(s8 *winners, s8 *losers, u32 result)"
 desc = "Records a fall: appends time and loser to g_fall_history, sets g_match_result with team and per-slot bits, marks winners (flags_lo 0x80) and losers (out, not legal), computes the health margin and announces the result."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B9730, method = "ported against it (src/wt/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_frame.cpp"
 ported = "full"
@@ -379,6 +402,7 @@ name = "escape_time"
 proto = "s16 escape_time(Wrestler *w, Wrestler *o, u16 kind)"
 desc = "Frames w needs to recover or escape, by kind (0 down, 1 pinned, 2, 3/5/6 holds against o, 4 ring-out), from health, spirit, last damage, down count and times pinned; never below 0, and 0 (60 for kind 3) while special. Unlike Revenge, kind 0 has no match-type or floor scaling (200 + 3 x last damage)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B6DEC, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -390,6 +414,7 @@ name = "mash_count"
 proto = "s32 mash_count(Wrestler *w, u16 pressed, s16 op)"
 desc = "Per-slot button-mash counter: op 1 counts A/B/L/R presses and returns 1 every N (4, 8 in the ground grapple defender, 4/2/1 by referee count in pins); op 0 clears it. No cooldown array, unlike Revenge."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D7690, method = "ported against it (src/wt/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_down.cpp"
 ported = "full"
@@ -400,6 +425,7 @@ name = "move_aftermath_check"
 proto = "s32 move_aftermath_check(Wrestler *att, Wrestler *d, s16 kind)"
 desc = "At the end of a move on the defender: may start bleeding (chance_roll 4 -> 0x26) or a TKO stagger (rule 0x01, health_eff < 26, chance_roll 5 -> 0x25). Returns 1 when it did; has a debug Z-button override."
 status = "likely"
+pair = { game = "revenge", addr = 0x800C472C, method = "ported against it (src/wt/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_strike.cpp"
 ported = "full"
@@ -492,6 +518,7 @@ name = "hud_result_message"
 proto = "void hud_result_message(u32 cause)"
 desc = "Picks the result banner for a fall by its cause bits (pinfall, submission, count-out, TKO, time limit, double count-out, draw) when none is set yet; once the match is over sets the result-shown flags and hides the clock nodes."
 status = "likely"
+pair = { game = "revenge", addr = 0x80096CC0, method = "ported against it (src/wt/wt_hud.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_hud.cpp"
 ported = "full"
@@ -503,6 +530,7 @@ name = "results_screen"
 proto = "void results_screen(s16 margin)"
 desc = "Builds the end-of-match result message once (winner's or team's names, optional decision prefix, result line), resets each winner's and loser's HUD quad colours from g_match_result, and loads it as a text object; stores the margin in 0x800F01BA."
 status = "likely"
+pair = { game = "revenge", addr = 0x80097EF4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -512,6 +540,7 @@ addr = 0x800B3400
 name = "match_init_wrestlers"
 desc = "Sets the four wrestlers up at match start: health and conditions from the stored results, CPU/team flags, AI setup, legal-in-ring flags, start spots, partners and opponents per match type, and clears move statistics."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BAC30, method = "ported against it (src/wt/wt_frame.cpp)", status = "likely" }
 proto = "void match_init_wrestlers()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_frame.cpp"

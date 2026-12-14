@@ -207,8 +207,10 @@ Every pass compiled to identical machine code, except the field-type change, whi
 `apply_damage` and `match_tick` only. CTests `wt_globals_header` / `wt_enums_header` keep the headers in step
 with the symbol files. Nothing has been run against the game.
 
-Open, for all games at once: Revenge's AI mode names 3 RunInAndCounter (holds B into a strike, never runs), 23
-WalkToOpponent (a dive at a downed opponent) and 36 PressCLeftAtDownedOpponent (C-up here) fit poorly.
+Done 2026-12-13, for all games at once: Revenge / World Tour AI mode 3 RunInAndCounter (holds B into a strike,
+never runs) is now StrikeThenReact (No Mercy / VPW2 mode 3, a real run, keep RunInAndCounter); WalkToOpponent (a
+dive at an opponent on the floor in every game) is DiveAtOpponentOnFloor; PressCLeftAtDownedOpponent (C-up here)
+is FlipDownedOpponent.
 
 ## Main segment (ported 2026-12-13)
 
@@ -231,6 +233,7 @@ stack vectors) and `mtx_identity` (guScaleF's host matrix); `osDriveRomInit` ret
 PI handle at 0x80047BD0); `wrestler_voice_sound` returns s16 and `anim_frame_events` plays that value, not the
 event code (0x8000B2DC); the two host-only stack stand-ins (0x807FE500, 0x807FE540) listed in `wt_host.h`.
 `decl_check.py src/wt`: no mismatches.
+Checked 2026-12-13: `func_8000FECC` (frees and zeroes a rope node's +12 / +16; No Mercy's `rope_side_free`) was not missed, since the closure has it (group `p4_main_unsorted_05`, `wt_main_ropes.cpp`) and it matches the asm. A scan of the 203 for `jalr`, `j` tail calls and taken addresses, and of the data for pointers to main functions, finds one function outside the walk: `gfx_thread_main` (0x80003450), the graphics thread entry `gfx_thread_init` hands to `osCreateThread` (not ported).
 
 **The main segment is compiled with optimisation**, unlike the overlay: registers kept across statements, filled
 delay slots, `beql` / `bnel`, leaf functions without a frame (`heap_alloc`, `text_release`, the game code on both

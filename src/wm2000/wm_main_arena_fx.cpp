@@ -20,7 +20,7 @@ void flare_sprites_build() {
         node_sprite_init(node, part, 5, 0.0f, 0.0f, 0.0f);
         node_setup_part(node, part, 0, (s16)(0x05A9 + i), 0, 0, 0);
         const u16 tex = mem_u16(0x80047BBC + 2u * i);  // u16[12]: texture files (No Mercy's A_FLARE_TEX)
-        texture_load(part, (s16)(tex + 1), (s16)tex);
+        texture_load_bind(part, (s16)(tex + 1), (s16)tex);
         const u32 dl = mem_u32(part + 24);
         mem_w32(dl + 0, 0xE200001C);   // G_SETOTHERMODE_L: render mode
         mem_w32(dl + 4, 0x00504240);

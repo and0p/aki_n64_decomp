@@ -15,13 +15,13 @@ namespace vpw2 {
 //   halfwords at 0x8007F5C8 + 50 i cleared, the pool record's buffer words (+0, +8) 0, the costume 0.
 // - Records the name twice; inits the slot's 25 render nodes (node_sprite_init kind 4 at the origin with part record
 //   k, node_attach_display layer 0); allocates the pool (800, 1192); sets the costume.
-// - The appearance on the stack: func_80009BA8 + appearance_unpack for a roster name > 0, else func_8001C210
+// - The appearance on the stack: profile_appearance + appearance_unpack for a roster name > 0, else appearance_fixed
 //   (zeroes it); byte 54 cleared either way.
-// - func_80014CE0 builds the model with func_80009D50(name); nullsub_2 and func_80017C68 (0, then 1) on the slot's
+// - wrestler_model_build builds the model with profile_byte1(name); model_record_nop and model_load_parts (0, then 1) on the slot's
 //   624-byte record; limb_shadows_init on the slot's secondary nodes and parts.
-void models_init(s32 slot, s32 name, s32 bank) {
+void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     u8 app[64];  // sp+24: the appearance (byte 54 at sp+78)
-    if (mem_u16(0x8004088C) != 0) {  // u16: non-zero until the first models_init (No Mercy A_MODELS_FIRST)
+    if (mem_u16(0x8004088C) != 0) {  // u16: non-zero until the first wrestler_model_load (No Mercy A_MODELS_FIRST)
         mem_w16(0x8004088C, 0);
         for (u32 i = 0; i < 4; i++) {
             mem_w16(0x8007F430 + 2u * i, 0xFFFF);  // s16[4]: roster name id (No Mercy A_NAME_ID)
@@ -31,7 +31,7 @@ void models_init(s32 slot, s32 name, s32 bank) {
             mem_w8(0x800A3178 + i, 50);            // u8[4]: the spirit shown (No Mercy A_SPIRIT_COPY)
             for (u32 k = 0; k < 25; k++) {
                 mem_w32(0x8007F438 + 100u * i + 4u * k, 0);  // u32[4][25]: ? one word per render node
-                mem_w16(0x8007F5C8 + 50u * i + 2u * k, 0);   // u16[4][25]: ? one halfword per render node (func_80014CE0 reads it)
+                mem_w16(0x8007F5C8 + 50u * i + 2u * k, 0);   // u16[4][25]: ? one halfword per render node (wrestler_model_build reads it)
             }
             mem_w32(0x80079EC8 + 16u * i, 0);      // the slot's display-list pool: Vtx buffer (No Mercy A_PAIRS)
             mem_w32(0x80079ED0 + 16u * i, 0);      // ... Gfx buffer
@@ -52,16 +52,16 @@ void models_init(s32 slot, s32 name, s32 bank) {
     gfx_pool_alloc(0x80079EC8 + 16u * (u32)s, 800, 1192);
     mem_w16(0x80079EBC + 2u * (u32)s, (u16)bank);
     if ((s16)name > 0)
-        appearance_unpack(func_80009BA8((s16)name, (s16)bank), app);
+        appearance_unpack(profile_appearance((s16)name, (s16)bank), app);
     else
-        func_8001C210((s16)name, (s16)bank, app);
+        appearance_fixed((s16)name, (s16)bank, app);
     app[54] = 0;
-    s16 pb = func_80009D50((s16)name);
-    func_80014CE0((s16)s, app, pb);
+    s16 pb = profile_byte1((s16)name);
+    wrestler_model_build((s16)s, app, pb);
     u32 rec = 0x800A35D0 + 624u * (u32)s;  // the slot's 624-byte model record (No Mercy A_RECORDS)
-    nullsub_2(rec);
-    func_80017C68(rec, (s16)s, 0);
-    func_80017C68(rec, (s16)s, 1);
+    model_record_nop(rec);
+    model_load_parts(rec, (s16)s, 0);
+    model_load_parts(rec, (s16)s, 1);
     limb_shadows_init(0x8007AF70 + 4400u * (u32)s, 0x80079F30 + 1040u * (u32)s);  // secondary nodes / parts
 }
 
@@ -128,7 +128,7 @@ void wrestler_model_free(s32 slot) {
 // double compares against 0x8004AB00), else 0.
 // No Mercy: point_in_ring_area (0x800147DC). No arena test and no match-context split: one limit, 280, and the
 // answer does not depend on the arena.
-s32 camera_distance_lod(f32 x, f32 z) {
+s32 point_in_ring_area(f32 x, f32 z) {
     if (!((f64)absf_b(x) < 280.0))
         return 0;
     if ((f64)absf_b(z) < 280.0)
@@ -139,11 +139,11 @@ s32 camera_distance_lod(f32 x, f32 z) {
 // N64 0x80015168: picks a node's draw mode byte (+24) from its point (x, y, z): 4 inside the ring (|x|, |z| < 224,
 // f32 compares), or at height >= 90 within 230 (f32 compares). Otherwise the quadrant
 // q = (x + z < 0 ? 2 : 0) | (x - z < 0 ? 1 : 0) (double compares) is looked up with barrier_side_get; at height
-// >= 90 with |x|, |z| < 280 (camera_distance_lod inlined, double compares) the byte is 2 for a nonzero entry, else
+// >= 90 with |x|, |z| < 280 (point_in_ring_area inlined, double compares) the byte is 2 for a nonzero entry, else
 // 1; otherwise it is barrier_side_get's value.
 // No Mercy: node_draw_mode_pick (0x800151A0). No arena test (No Mercy gives 4 outside a ring arena); the 224 / 230
 // compares are single precision; the 280 test is inline and has no arena test either.
-void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
+void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z) {
     u32 mode;
     bool inside = absf_b(x) < 224.0f && absf_b(z) < 224.0f;  // f32 compares
     if (!inside && 90.0 <= (f64)y)  // 0x8004AB08
@@ -172,7 +172,7 @@ void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
 
 // N64 0x80014A40: places slot `slot`'s limb shadows (limb_shadows_place on its secondary nodes 0x8007AF70 + 4400 x
 // slot with the two heights) and updates that node tree.
-void func_80014A40(s32 slot, f32 a1, f32 a2) {
+void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
     s16 s = (s16)slot;
     u32 nodes = 0x8007AF70 + 4400 * s;  // the slot's secondary node tree
     limb_shadows_place(nodes, s, a1, a2);
@@ -181,11 +181,11 @@ void func_80014A40(s32 slot, f32 a1, f32 a2) {
 
 // N64 0x80014CE0: (re)builds slot `slot`'s model from the appearance `app`.
 // - The 25 per-node palette copies (0x8007F438 / 0x8007F5C8) are freed and cleared.
-// - The display-list pool (0x80079EC8 + 16 x slot) is reset; func_8001A858 fills the slot's 624-byte model record
+// - The display-list pool (0x80079EC8 + 16 x slot) is reset; model_record_build fills the slot's 624-byte model record
 //   (0x800A35D0) from the appearance; model_nodes_build, model_part_bounds.
 // - The profile byte (128 when >= 256 unsigned) goes to 0x80079EAC[slot]; model_scale_apply; model_build_set with
 //   the appearance's byte 0, which is also kept in 0x80079EB4[slot].
-void func_80014CE0(s16 slot, u8 *app, s16 profile_byte) {
+void wrestler_model_build(s16 slot, u8 *app, s16 profile_byte) {
     if (app == nullptr)  // the original tests the appearance address a1 against 0 (0x80014D08)
         return;
     for (u32 k = 0; k < 25; k++) {
@@ -198,7 +198,7 @@ void func_80014CE0(s16 slot, u8 *app, s16 profile_byte) {
     }
     gfx_pool_reset(0x80079EC8 + 16 * slot);
     u32 rec = 0x800A35D0 + 624 * slot;  // the slot's 624-byte model record
-    func_8001A858(app, rec);
+    model_record_build(app, rec);
     model_nodes_build(rec, slot);
     model_part_bounds(slot);
     s16 profile = profile_byte;
@@ -211,9 +211,9 @@ void func_80014CE0(s16 slot, u8 *app, s16 profile_byte) {
 }
 
 // N64 0x8001504C: unless the slot's render node 1 is hidden (draw byte +24 bit 0x80), places the slot's shadow
-// nodes 1-19 under the model joints 1-19 (shadow_node_place with the joint's world point, x negated) and copies
+// nodes 1-19 under the model joints 1-19 (node_draw_mode_pick with the joint's world point, x negated) and copies
 // draw bytes: node 5's to nodes 20 and 21, and nodes 22-24 take the draw byte of the node their word +0 points to.
-void func_8001504C(s32 slot) {
+void wrestler_node_modes_pick(s32 slot) {
     s16 s = (s16)slot;
     u32 nodes = A_MODEL_NODES + 5500 * s;
     if (mem_u8(nodes + 244) & 0x80)
@@ -222,7 +222,7 @@ void func_8001504C(s32 slot) {
     for (u32 j = 1; j < 20; j++) {
         u32 pt = A_MODEL_JOINT_PT_A_WORLD + 2480 * s + 124 * j;
         f32 x = mem_f32(pt + 0);
-        shadow_node_place(node, -x, mem_f32(pt + 4), mem_f32(pt + 8));
+        node_draw_mode_pick(node, -x, mem_f32(pt + 4), mem_f32(pt + 8));
         node += 220;
     }
     u8 mode = mem_u8(nodes + 1124);  // node 5's draw byte

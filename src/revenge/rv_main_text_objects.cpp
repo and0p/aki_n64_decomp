@@ -52,10 +52,10 @@ void text_italic(u32 rec, u32 flags) {
 // - The key: for a string (not str & 0x40000000), its length and hash = sum of byte << (index & 7), both u16.
 // - A record with the same string, flags (+18) and key (+20) is returned; else the first free one (+0 == 0)
 //   takes the key; none: 0. A record already made (+0 set) is returned as is.
-// - str & 0x40000000: a number (low 22 bits) formatted (func_80029A24) into a stack buffer while rendering.
+// - str & 0x40000000: a number (low 22 bits) formatted (number_format) into a stack buffer while rendering.
 // - Flags to +18, text_measure, the bitmap (+4) from heap_alloc(+8) (none: the record is freed, 0), cleared,
-//   rendered (func_800295B4); then italics (flags 1), the fringe pass (flags 4), func_80029E94 (flags 2) and
-//   func_8002A1C4 (flags 8).
+//   rendered (text_render); then italics (flags 1), the fringe pass (flags 4), text_glow (flags 2) and
+//   text_outline_in_place (flags 8).
 u32 text_create(u32 str, u32 flags) {
     u32 flags16 = flags & 0xFFFF;
     // the key (sp+48 .. sp+71): +20 u16 length, +22 u16 hash
@@ -104,7 +104,7 @@ u32 text_create(u32 str, u32 flags) {
         // port uses a host scratch address above the 4 MB the game uses.
         const u32 kNumberBuf = 0x807FFF00;
         mem_w32(t + 0, kNumberBuf);
-        func_80029A24(kNumberBuf, str & 0x3FFFFF, flags & 0xFFFF);  // the number's string
+        number_format(kNumberBuf, str & 0x3FFFFF, flags & 0xFFFF);  // the number's string
     } else {
         mem_w32(t + 0, str);
     }
@@ -118,7 +118,7 @@ u32 text_create(u32 str, u32 flags) {
         return 0;
     }
     mem_zero(bitmap, mem_u32(t + 8));
-    func_800295B4(t, mode);  // renders the string into the bitmap
+    text_render(t, mode);  // renders the string into the bitmap
     if (str & 0x40000000)
         mem_w32(t + 0, str);  // the number word again, not the dead stack buffer
     if (flags & 1)
@@ -144,22 +144,22 @@ u32 text_create(u32 str, u32 flags) {
         }
     }
     if (flags & 2)
-        func_80029E94(t);
+        text_glow(t);
     if (flags & 8)
-        func_8002A1C4(t);
+        text_outline_in_place(t);
     return t;
 }
 
 // N64 0x8002A1C4: a one-pixel outline in colour 1 over a text bitmap, worked in place: each empty nibble whose
-// neighbours func_80029868 reports (threshold 2) is set to 1. Every byte is written back, changed or not.
+// neighbours text_outline_edge reports (threshold 2) is set to 1. Every byte is written back, changed or not.
 // - No Mercy's text_outline_pass (0x80009C94) with colour 1 is the nearest relative; not paired by the group.
 //   Different there: no scratch buffer (in place), fixed colour 1, the test is made for every byte (also full
 //   ones), and the offset is col + row * width / 2.
-void func_8002A1C4(u32 rec) {
+void text_outline_in_place(u32 rec) {
     for (s32 row = 0; row < mem_s16(rec + 14); row++) {
         for (s32 col = 0; col < mem_s16(rec + 12) / 2; col++) {
             u8 b = mem_u8(mem_u32(rec + 4) + (u32)(col + row * mem_s16(rec + 12) / 2));
-            u32 edge = func_80029868(rec, col, row, 2, b);
+            u32 edge = text_outline_edge(rec, col, row, 2, b);
             if ((edge & 0xF0) && !(b & 0xF0))
                 b |= 0x10;
             if ((edge & 0xF) && !(b & 0xF))

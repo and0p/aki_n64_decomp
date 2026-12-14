@@ -944,7 +944,7 @@ void match_frame_extras() {
             s32 load_frame = flags & 0x3FF;
             if (flags & 1)
                 load_frame = (flags & 0x3FF) - 1;  // an even frame
-            func_8000946C(i, mem_s16(rec + 8), (s16)load_frame);  // anim_load (No Mercy)
+            anim_load(i, mem_s16(rec + 8), (s16)load_frame);  // anim_load (No Mercy)
         }
         rec = A_REPLAY_WRESTLERS + 7200u * (u32)(s32)i + 12u * (u32)(s32)mem_s16(A_REPLAY_FRAME);
         // the pose on the stack (sp+24): a position and, right after it, the facing word, which

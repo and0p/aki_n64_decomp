@@ -189,12 +189,12 @@ void anim_table_load() {
     file_lookup(info, 618);
     u32 buf = heap_alloc(info[2]);
     mem_w32(A_ANIM_META, buf);
-    u32 io[4];  // sp+28: file_load's copy, unused after
-    file_load(io, 618, buf);
+    u32 io[4];  // sp+28: file_read's copy, unused after
+    file_read(io, 618, buf);
 }
 
 // N64 0x800097C4: frees the animation metadata (file 618's contents, g_anim_meta) and clears its pointer.
-void func_800097C4() {
+void anim_table_free() {
     heap_free(mem_u32(A_ANIM_META));
     mem_w32(A_ANIM_META, 0);
 }

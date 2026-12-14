@@ -361,8 +361,8 @@ void ropes_tick() {
 
 // N64 0x800204FC: frees the four rope nodes' vertex buffers (+12) and display lists (+16) and clears both words.
 // No Mercy: ropes_free (0x800230E4), with No Mercy's rope_side_free (0x80022098) inlined into its loop. No
-// difference found beyond that (the group's pairing with rope_side_free is by the inlined body).
-void rope_side_free() {
+// difference found beyond that (the group's pairing with ropes_free is by the inlined body).
+void ropes_free() {
     u32 node = 0x800869F0u;  // rope render node 0
     for (s32 i = 0; i < 4; i++) {
         heap_free(mem_u32(node + 12));
@@ -391,7 +391,7 @@ u32 barrier_side_get(s32 q) {
 }
 
 // N64 0x8001F4FC: records who holds a rope: the s16 pair (slot, limb) at 0x80086FE0 + 12 side + 4 rope.
-void func_8001F4FC(s16 slot, s16 limb, s16 side, s16 rope) {
+void rope_attach(s16 slot, s16 limb, s16 side, s16 rope) {
     const u32 h = 0x80086FE0u + 12u * (u32)(s32)side + 4u * (u32)(s32)rope;  // rope holders (No Mercy 0x800845F0)
     mem_w16(h + 0, (u16)slot);
     mem_w16(h + 2, (u16)limb);

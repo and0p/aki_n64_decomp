@@ -7,9 +7,9 @@ namespace wm2000 {
 
 // N64 0x800144C0: sets up wrestler slot's model for roster name / bank (the costume).
 // No Mercy: wrestler_model_load (0x800140B4). Much simpler: 25 render nodes (No Mercy 28) and no
-// node_attach_display; pair buffers (800, 1192); the appearance always comes from func_800099A0 + appearance_unpack
+// node_attach_display; pair buffers (800, 1192); the appearance always comes from profile_appearance + appearance_unpack
 // (no appearance_fixed path, no context-2 overrides, no blood flag); byte 51 of the appearance is cleared; the
-// profile byte comes from func_80009A34(name) alone; no face buffers freed, no draw flag set; the first-call reset
+// profile byte comes from profile_byte1(name) alone; no face buffers freed, no draw flag set; the first-call reset
 // clears different tables (below) and indexes them all by i.
 // - The first call (u16 0x80041ECC nonzero, cleared here) resets each slot i 0-3: name ids 0x80073800 / 0x80073A60
 //   -1, byte 0x80073A68 -1, byte 0x80097496 0, the spirit copy 0x8009D9C8 50, 25 words at 0x80073808 + 100 i and
@@ -17,8 +17,8 @@ namespace wm2000 {
 //   the halfword 0x800743C0 and the word 0x800743B0.
 // - Records the name twice; inits the slot's 25 render nodes (node_sprite_init kind 4 at the origin with part
 //   record k); allocates the pair buffers; records the bank.
-// - Builds the 63-byte appearance on the stack, clears its byte 51 and builds the model (func_80014AD4).
-// - nullsub_4 on the slot's 600-byte model record, loads the parts (func_80016D0C 0 and 1) and inits the 20
+// - Builds the 63-byte appearance on the stack, clears its byte 51 and builds the model (wrestler_model_build).
+// - model_record_nullsub on the slot's 600-byte model record, loads the parts (model_load_parts 0 and 1) and inits the 20
 //   secondary nodes (limb_shadows_init).
 void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     u8 app[64];  // sp+24: the 63-byte appearance (sp+24..sp+86)
@@ -53,14 +53,14 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     }
     gfx_pool_alloc(0x8006E290 + 16u * (u32)s, 800, 1192);
     mem_w16(0x8006E288 + 2u * (u32)s, (u16)bank);
-    appearance_unpack(func_800099A0((s16)name, (s16)bank), app);
+    appearance_unpack(profile_appearance((s16)name, (s16)bank), app);
     app[51] = 0;
-    s32 pb = func_80009A34((s16)name);
-    func_80014AD4(s, app, (s16)pb);
+    s32 pb = profile_byte1((s16)name);
+    wrestler_model_build(s, app, (s16)pb);
     u32 rec = 0x8009DF90 + 600u * (u32)s;  // the slot's 600-byte model record (No Mercy's A_RECORDS, 624)
-    nullsub_4(rec);
-    func_80016D0C(rec, s, 0);
-    func_80016D0C(rec, s, 1);
+    model_record_nullsub(rec);
+    model_load_parts(rec, s, 0);
+    model_load_parts(rec, s, 1);
     // 20 secondary nodes of 220 / part records of 52 (No Mercy's A_SECOND_NODES / A_SECOND_PARTS)
     limb_shadows_init(0x8006F340 + 4400u * (u32)s, 0x8006E300 + 1040u * (u32)s);
 }
@@ -102,7 +102,7 @@ void wrestler_model_free(s32 slot) {
     u32 half = 0x80073998 + 50u * (u32)s;   // s16[4][25]: a halfword per render node
     for (u32 k = 0; k < 25; k++) {
         if (mem_u32(buf) != 0) {
-            func_800009A0(mem_u32(buf));  // heap free
+            heap_free(mem_u32(buf));  // heap free
             mem_w32(buf, 0);
             mem_w16(half, 0);
         }
@@ -182,7 +182,7 @@ store:
 // N64 0x800147C4: places the slot's limb-shadow nodes (0x8006F340 + 4400 x slot) at heights a1 / a2
 // (limb_shadows_place) and updates their tree; when the slot's model record flags (0x8009DF90 + 600 x slot, +580)
 // have 0x02, also blends the face mesh (part 20, 0x8009B4E0 + 1300 x slot) by the f32 at 0x800743B0 + 4 x slot.
-void func_800147C4(s32 slot, f32 a1, f32 a2) {
+void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
     const s32 s = (s16)slot;
     const u32 nodes = 0x8006F340 + 4400u * (u32)s;  // the slot's limb-shadow nodes
     limb_shadows_place(nodes, (s16)s, a1, a2);
@@ -196,14 +196,14 @@ void func_800147C4(s32 slot, f32 a1, f32 a2) {
 
 // N64 0x80014AD4: builds the slot's model from the 63-byte appearance `app` (nothing when app is null): frees
 // the slot's 25 clean palette copies (words 0x80073808, halfwords 0x80073998), clears the slot's pair record halves
-// (func_8000FFD0 on 0x8006E290 + 16 x slot), fills the 600-byte model record (func_800195FC), builds the nodes
+// (gfx_pool_reset on 0x8006E290 + 16 x slot), fills the 600-byte model record (appearance_record_fill), builds the nodes
 // and the part bounds, records the size (profile_byte, 128 when 256 or more) at 0x8006E278 and applies the
 // scale, builds the model set (app[0]), clears the byte 0x800743C8 + slot and records app[0] as the body type
 // (0x8006E280). With model record flag 0x02 the face morph targets are loaded (files 4732 / 4733 with flag 0x20,
 // setting 0x800743C8 to 1, else 4729 / 4730 / 4731) and the face node's matrix (A_MODEL_NODES + 5500 x slot +
 // 0x114C) is a 0.00625 scale; otherwise it is the identity scale 1.
 // - `app` is the caller's stack buffer in the original; here it is a host pointer (as the declaration has it).
-void func_80014AD4(s32 slot, u8 *app, s32 profile_byte) {
+void wrestler_model_build(s32 slot, u8 *app, s32 profile_byte) {
     if (app == nullptr)
         return;
     const s32 s = (s16)slot;
@@ -211,16 +211,16 @@ void func_80014AD4(s32 slot, u8 *app, s32 profile_byte) {
     u32 buf = 0x80073808 + 100u * (u32)s;  // s0: u32[4][25]
     for (u32 i = 0; i < 25; i++) {
         if (mem_u32(buf) != 0) {
-            func_800009A0(mem_u32(buf));  // heap free
+            heap_free(mem_u32(buf));  // heap free
             mem_w32(buf, 0);
             mem_w16(half, 0);
         }
         half += 2;
         buf += 4;
     }
-    func_8000FFD0(0x8006E290 + 16u * (u32)s);  // clears the halves +6 and +14 of the slot's pair record
+    gfx_pool_reset(0x8006E290 + 16u * (u32)s);  // clears the halves +6 and +14 of the slot's pair record
     const u32 rec = 0x8009DF90 + 600u * (u32)s;  // the slot's 600-byte model record
-    func_800195FC(app, rec);
+    appearance_record_fill(app, rec);
     model_nodes_build(rec, (s16)s);
     model_part_bounds((s16)s);
     s32 size = profile_byte;
@@ -257,7 +257,7 @@ void func_80014AD4(s32 slot, u8 *app, s32 profile_byte) {
 // N64 0x80014F60: picks the draw mode of the slot's render nodes 1-19 from their joints' points (node_draw_mode_pick
 // with x negated, joint j of the slot's model block), unless node 1 is hidden (+24 bit 0x80). Then nodes 20 and 21
 // copy node 5's mode, and nodes 22-24 copy their parent's (+0) mode when they have one.
-void func_80014F60(s32 slot) {
+void wrestler_node_modes_pick(s32 slot) {
     const s32 s = (s16)slot;
     const u32 nodes = A_MODEL_NODES + 5500u * (u32)s;  // s3
     if (mem_u8(nodes + 244) & 0x80)  // node 1's mode byte: hidden

@@ -7,6 +7,7 @@ name = "ai_situation"
 proto = "s16 ai_situation(Wrestler *w, Wrestler *self)"
 desc = "Classifies a wrestler's state, step and flags into a situation class (1-19, 0 for unlisted states) for the CPU deciding as `self`. Unlike Revenge, KnockedDown with hit_flags 0x4000 gives 11 (staggered) and there are no classes 20-23."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AD7B0, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
 ported = "full"
@@ -17,6 +18,7 @@ name = "ai_set_mode"
 proto = "void ai_set_mode(s16 mode)"
 desc = "Sets the current CPU block's mode, resets its step to 0, notes the opponent's state and clears block flags 0x07."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AD958, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
 ported = "full"
@@ -27,6 +29,7 @@ name = "ai_pick_mode_weighted"
 proto = "void ai_pick_mode_weighted(u32 table)"
 desc = "CPU: weighted pick of the next AI mode from a table of (threshold, mode, flags) entries ended by -1, against a rand_pool_next roll; sets the mode and ORs the entry's flags into the AI flags."
 status = "likely"
+pair = { game = "revenge", addr = 0x800ADA38, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -38,6 +41,7 @@ name = "ai_perceive"
 proto = "f32 ai_perceive(f32 value, f32 cap)"
 desc = "The CPU's noisy reading of a value: a random error scaled by (1 - skill/1000), capped by value x cap, not below 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800ADE4C, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
 ported = "full"
@@ -48,6 +52,7 @@ name = "ai_update_perception"
 proto = "void ai_update_perception()"
 desc = "Fills the CPU's AI block with perceived own / opponent health, spirit and escape (30% cap each) and the pelvis distance (20% cap, measured anew), then the ring / apron / floor where-class bits for self and opponent."
 status = "likely"
+pair = { game = "revenge", addr = 0x800ADB44, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
 ported = "full"
@@ -139,6 +144,7 @@ addr = 0x800B6598
 name = "ai_maybe_climb_in"
 desc = "CPU AI on the floor (and not flags_lo 0x100): switches to mode 21 to climb back in and returns 1 when the ring-out count has under 6 left, or on a 100 chance with no count; else 0. Revenge rolls 200 x (6 - left) with a count and 20 without."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AB0E8, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 ai_maybe_climb_in()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -161,6 +167,7 @@ addr = 0x800B67A0
 name = "ai_check_target_tag"
 desc = "CPU AI in a two-team match without rule 0x40: presses C-right (tag) and returns 1 when, as the illegal man on the apron, its target is also illegal on the apron, or, as the legal man in the ring, its target is illegal and out of the ring; else 0."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AB2B4, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s32 ai_check_target_tag()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -171,6 +178,7 @@ addr = 0x800DD7B8
 name = "ai_wants_tag_out"
 desc = "Whether the CPU's legal man in a tag match with tag rules wants to tag out: a 25% roll after losing 51+ health since tagging in, or after 2701+ frames in with the partner on the apron."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D9270, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "s32 ai_wants_tag_out(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -191,6 +199,7 @@ addr = 0x800B71A0
 name = "ai_vs_turnbuckle"
 desc = "CPU AI against an opponent on the turnbuckle: picks mode 39-42 (wait, go to the corner, grapple him off) from where the CPU stands, the distance to the opponent's corner, the opponent's turnbuckle step and skill chances."
 status = "likely"
+pair = { game = "revenge", addr = 0x800ABE20, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_vs_turnbuckle()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -201,6 +210,7 @@ addr = 0x800B6010
 name = "ai_vs_floor"
 desc = "CPU AI in the ring with the opponent on the floor: the 4-way and tag target checks, a table when the ring-out count is late (under 5 left), a dive (mode 47) for wrestlers with traits 0x300 when the opponent is far enough, else table 0x800E7638."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AA9A0, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_vs_floor()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -233,6 +243,7 @@ addr = 0x800B6D9C
 name = "ai_vs_dazed"
 desc = "CPU AI against a dazed or rising opponent (classes 9 and 13): may taunt (34) when the opponent escapes well and its own health is low, walks over (33) beyond 130, waits and watches (19) a rising opponent, else picks from a table by skill."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AB96C, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_vs_dazed()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -243,6 +254,7 @@ addr = 0x800B6968
 name = "ai_vs_grappler"
 desc = "CPU AI against an opponent attempting a grapple: a mode table by distance (over 200, over 160); close in, table 0x800E7730 on a skill x 1.3 chance when the opponent is in a strong grapple attempt (0x3D, flags78 0x2), otherwise 0x800E7718."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AB560, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_vs_grappler()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -253,6 +265,7 @@ addr = 0x800B6EEC
 name = "ai_decide_mid"
 desc = "CPU AI decision against a staggered opponent (class 11): over 100 away with a skill chance a running attack (mode 7, AI flag 0x02), over 130 away mode 33, else a weighted pick from 0x800E7820 (skill < 100) or 0x800E7808. Revenge has one table and no flag 0x02."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AB64C, method = "ported against it (src/wt/wt_unsorted.cpp)", status = "likely" }
 proto = "void ai_decide_mid()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_unsorted.cpp"
@@ -264,6 +277,7 @@ addr = 0x800B7090
 name = "ai_vs_cornered"
 desc = "CPU AI against a cornered opponent: a running corner attack (mode 35) on a skill chance when over 130 away, a taunt (mode 34) when the opponent seems trapped and weak, else a table by the opponent's perceived escape. Revenge checks the taunt first and uses a table for the run."
 status = "likely"
+pair = { game = "revenge", addr = 0x800ABD50, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "void ai_vs_cornered()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
@@ -305,6 +319,7 @@ addr = 0x800DF948
 name = "ai_weighted_pick"
 desc = "Weighted random pick for the AI: walks a table of (s16 bound, s16 value) pairs ended by -1 and returns the value of the first entry whose bound is at least a 0..999 roll. When the table runs out it returns the roll itself (Revenge returns 0)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800ADF40, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "s16 ai_weighted_pick(u32 table)"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -316,6 +331,7 @@ addr = 0x800E1350
 name = "ai_mode_14_lockup_choose"
 desc = "AI mode 14, the attacker's choice in the lock-up (state 0x3E): after 5-20 frames picks a d-pad (Up / Down / none) and A / B / the stick / A+B by flags78 and header traits, or whips (mode 8); in the strike combo (0x44) keeps it going. Much simpler than Revenge's."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AF670, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_14_lockup_choose()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -327,6 +343,7 @@ addr = 0x800DFCD4
 name = "ai_mode_3_strike"
 desc = "AI mode 3, a strike: B (half the time with the whole d-pad), then once standing again within 160 a 25% repeat or a skill-rolled reaction to the opponent (grapple mode 1, R, A or L)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800AE46C, method = "ported against it (src/wt/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_3_strike()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_ai.cpp"
@@ -337,6 +354,7 @@ addr = 0x800E3608
 name = "ai_block_timer"
 desc = "The wait for AI mode 32: against a class-6 opponent, its anim player byte +0x360 minus its anim_frame, or 0 when a roll at 80% of the skill fails; 0 for other classes; never negative. Revenge also counts classes 23 and 17 and rolls the full skill."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B1634, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 proto = "s16 ai_block_timer()"
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"

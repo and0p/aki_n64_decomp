@@ -5,12 +5,12 @@
 namespace wt {
 
 // N64 0x8009A900: sets the pause menu up at match load (it returns nothing; the name is from an older guess).
-// - The screen node 0x800F01C0 (kind 5, attached to layer 0 and the draw list) gets mtx_mul4 of a look-at
+// - The screen node 0x800F01C0 (kind 5, attached to layer 0 and the draw list) gets mtx_mul of a look-at
 //   (eye (0, 240, -1), at (0, 240, 0), up (0, -1, 0)) and an ortho 0-480 x 0-240, near -1, far 10, into +156;
 //   node +0x19 = 1; its display record is hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
 // - Three 4096-byte display lists (pointers at 0x800F02A0), each starting F3D G_ENDDL.
 // - 13 text items (12 bytes, hud_text_dl's layout) at 0x800F02B0: palette -1 (hidden), centred (align 1), x 240,
-//   y from the u16 table 0x800E66E4 (+10 for the first 8), image text_load(table 0x800E66B0, 8).
+//   y from the u16 table 0x800E66E4 (+10 for the first 8), image text_create(table 0x800E66B0, 8).
 // - Five row bytes 0x800F03A0 = 0 and five s16 0x800F03A8 = -1.
 // - 2 text items at 0x800F0350: hidden, align 0, y 184, images from 0x800E6700; both get x = 240 - half the
 //   width of the second item's image.
@@ -20,7 +20,7 @@ namespace wt {
 // - Row 1 (byte 0x800F03A1) closes (-1) with match type 0x1000 when a pad is in play; row 4 (0x800F03A4) always
 //   closes; s16 0x800F0398 = 0.
 // Revenge: pause_menu_init (0x80099628). The node, matrices and three lists are the same (F3D G_ENDDL here).
-// Instead of loading 35 archive files, World Tour builds its menu from text items (text_load, 19 of them) with
+// Instead of loading 35 archive files, World Tour builds its menu from text items (text_create, 19 of them) with
 // their positions; the slot count is the four roster slots filled (g_roster_slots > 0), the pad count those of
 // them with a pad (Revenge counts by a match-kind table); row 1 closes on match type 0x1000 with a pad in play
 // as in Revenge, row 4 closes always, and there is no row 5 rule.
@@ -32,7 +32,7 @@ void pause_menu_init() {
     f32 ortho[16], view[16], product[16];
     mtx_ortho(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_lookat(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
-    mtx_mul4(view, ortho, product);  // the original's third argument is node + 156 (0x800F025C) itself
+    mtx_mul(view, ortho, product);  // the original's third argument is node + 156 (0x800F025C) itself
     for (u32 i = 0; i < 16; i++)
         mem_wf32(node + 156 + 4 * i, product[i]);
     mem_w8(node + 25, 1);  // node +0x19
@@ -56,7 +56,7 @@ void pause_menu_init() {
         else
             mem_w16(item + 6, mem_u16(0x800E66E4 + 2 * i));
         mem_w16(item, (u16)text_palette::Hidden);  // palette -1: not drawn
-        mem_w32(item + 8, text_load(mem_u32(0x800E66B0 + 4 * i), 8));
+        mem_w32(item + 8, text_create(mem_u32(0x800E66B0 + 4 * i), 8));
     }
     for (u32 i = 0; i < 5; i++) {
         mem_w16(A_PAUSE_ROW_TEXT + 2 * i, 0xFFFF);
@@ -68,7 +68,7 @@ void pause_menu_init() {
         mem_w16(item + 2, 0);    // left aligned
         mem_w16(item + 6, 184);  // y
         mem_w16(item, (u16)text_palette::Hidden);
-        mem_w32(item + 8, text_load(mem_u32(0x800E6700 + 4 * i), 8));
+        mem_w32(item + 8, text_create(mem_u32(0x800E6700 + 4 * i), 8));
     }
     for (u32 i = 0; i < 2; i++) {
         // ? both items take x from the second item's image (0x800F0364), as the original does
@@ -84,7 +84,7 @@ void pause_menu_init() {
         mem_w16(item + 4, 240);  // x
         mem_w16(item + 6, 42);   // y
         mem_w16(item, (u16)text_palette::Hidden);
-        mem_w32(item + 8, text_load(mem_u32(0x800E6714 + 4 * i), 8));
+        mem_w32(item + 8, text_create(mem_u32(0x800E6714 + 4 * i), 8));
     }
     mem_w16(0x800F03C2, 0);  // s16: filled slots with a pad
     mem_w16(0x800F03C4, 0);  // s16: filled slots
@@ -190,7 +190,7 @@ s16 pause_menu_update(s32 player) {
                         result = (s16)(mem_s16(A_PAUSE_CURSOR) + 2);
                         match_abort_draw();
                         mem_w32(A_MATCH_RESULT, 0);
-                        func_80003E2C(mem_s8(A_PAUSE_SAVED_VOLUME));  // music volume set from the saved byte
+                        music_volume_set(mem_s8(A_PAUSE_SAVED_VOLUME));  // music volume set from the saved byte
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Menu);
                     }
@@ -222,7 +222,7 @@ s16 pause_menu_update(s32 player) {
     if (shut != 0) {
         u32 display = mem_u32(0x800F01D4);  // node +0x14: its display record
         if (!(mem_u32(display) & node_display::Hidden)) {
-            func_80003E2C(mem_s8(A_PAUSE_SAVED_VOLUME));  // restore the saved music volume
+            music_volume_set(mem_s8(A_PAUSE_SAVED_VOLUME));  // restore the saved music volume
             display = mem_u32(0x800F01D4);
         }
         mem_w32(display, mem_u32(display) | node_display::Hidden);  // hidden
@@ -233,7 +233,7 @@ s16 pause_menu_update(s32 player) {
         // First frame shown: save the music volume, play at half of it, pause sound.
         s32 volume = music_option_volume();
         mem_w8(A_PAUSE_SAVED_VOLUME, (u8)volume);
-        func_80003E2C((s8)(volume / 2));
+        music_volume_set((s8)(volume / 2));
         host_sfx(1041);
         display = mem_u32(0x800F01D4);
     }

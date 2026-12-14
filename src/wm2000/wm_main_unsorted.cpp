@@ -14,7 +14,7 @@ namespace wm2000 {
 // - the walk from the rover
 // - merge with (or link to) the next block, then merge into (or link from) the previous one
 // - rover = previous block, count - 1
-void func_800009A0(u32 p) {
+void heap_free(u32 p) {
     if (p == 0)
         return;
     u32 q = mem_u32(0x8003BAB0);  // heap rover (No Mercy's A_HEAP_ROVER)
@@ -57,7 +57,7 @@ void func_800009A0(u32 p) {
 
 // N64 0x80003BD4: sets the songs' master volume: ignored when (s8)vol is negative; above 87 it is 87. Stores
 // vol << 8 (low byte | 0xFF when nonzero) at s16 0x800571F4 and hands it to func_80022B48(2, ...).
-void func_80003BD4(s32 vol) {
+void music_master_volume_set(s32 vol) {
     s32 v = vol;
     s32 b = (s8)vol;
     if (b < 0)
@@ -73,7 +73,7 @@ void func_80003BD4(s32 vol) {
 
 // N64 0x80003C48: sets the music volume (word 0x8003BAE4) and the music handle's volume (func_800231E4) when it
 // changes. (s16)vol below 0 is 0, above 256 is 256.
-void func_80003C48(s32 vol) {
+void music_volume_set(s32 vol) {
     s32 v = vol;
     s32 s = (s16)vol;
     if (s < 0)
@@ -100,7 +100,7 @@ void nullsub_1(s32 value) {
 // - y == 0: 0 or pi by the sign of x
 // - t = x / y and the fold (the asm repeats this block for each sign of y, with its own copies of the constants)
 // - the continued fraction, the unfold, the quadrant
-f32 func_80004228(f32 y, f32 x) {
+f32 atan2f_n64(f32 y, f32 x) {
     if ((f64)y == 0.0) {
         if (0.0 <= (f64)x)
             return 0.0f;
@@ -146,13 +146,13 @@ f32 func_80004228(f32 y, f32 x) {
 // N64 0x80007810: measures a text's string (+0) for its bitmap: the widest line and the line count, then the text
 // record's +16 (s16 ink width), +14 (s16 rows), +12 (s16 pitch in pixels) and +8 (bitmap bytes). Line height 24 with
 // flags 0x8000, else 14. Codes: '{' stops measuring and '}' resumes it (the pointer still advances), '<' and '>'
-// are skipped, '\n' a new line, "#c" moves the pen by base-36 digit c, "%abc" a name token (func_8000740C), "$c" a
+// are skipped, '\n' a new line, "#c" moves the pen by base-36 digit c, "%abc" a name token (text_token_width), "$c" a
 // 20-pixel big digit, "@c" a colour code (no width); a doubled code measures the character itself.
 // - the scan: the pen x per line, the widest x kept after every step
 // - ink width = widest + 1 + 2 x margin (0x8005A924), rows = lines x line height + 1 + 2 x margin; italics (flags
 //   8) widen by 16 (big) or 8
 // - pitch = (ink width + 17) & ~15, bytes = pitch x rows / 2
-void func_80007810(u32 text, u32 flags) {
+void text_measure(u32 text, u32 flags) {
     u32 p = mem_u32(text + 0);
     s32 widest = 0;
     s32 x = 0;
@@ -212,7 +212,7 @@ void func_80007810(u32 text, u32 flags) {
                     p += 2;
                 } else {
                     if (on)
-                        x += func_8000740C(p + 1, flags);
+                        x += text_token_width(p + 1, flags);
                     p += 4;
                 }
                 break;
@@ -279,7 +279,7 @@ void func_80007810(u32 text, u32 flags) {
 //   flag 1 makes the pen start at (rows - margin - 1) x pitch and each new line go up by the line height.
 // - The name token (No Mercy's text_token_draw) and the big digit (No Mercy's big_digit_draw) are inline; the colour
 //   letters are an inline switch (No Mercy's text_color_code), and 'H' is not special.
-void func_80007C78(u32 text, u32 flags) {
+void text_render(u32 text, u32 flags) {
     u8 outline;
     switch (flags & 0x7000) {
     case 0x1000: outline = 10; break;
@@ -378,10 +378,10 @@ void func_80007C78(u32 text, u32 flags) {
                 p += 4;
                 break;
             }
-            // the name token (No Mercy's text_token_draw, inline): as func_8000740C, drawing each glyph
+            // the name token (No Mercy's text_token_draw, inline): as text_token_width, drawing each glyph
             u32 bitmap = mem_u32(text + 4);  // sp+44
             s32 pitch = mem_s16(text + 12);  // sp+52
-            s32 id = func_800072E4(p + 1);
+            s32 id = text_token_name_id(p + 1);
             u32 c1 = mem_u8(p + 1);
             u32 bank = 0;
             if (c1 == 0x70 || c1 == 0x50) {  // 'p' / 'P'
@@ -394,7 +394,7 @@ void func_80007C78(u32 text, u32 flags) {
                 bank = mem_u32(A_SLOT_BANK_IN + off);
             }
             s32 total = 0;
-            u32 s = func_80009980(id, bank);  // the name string
+            u32 s = string_get(id, bank);  // the name string
             s32 pen = x;
             while (mem_u8(s) != 0) {
                 s32 w = glyph_draw(s, bitmap, pen, y, pitch, flags);
@@ -507,15 +507,15 @@ void func_80007C78(u32 text, u32 flags) {
 }
 
 // N64 0x80009780: frees all texts and the text tables: first the bitmaps of the discarded slots (+0 == -1, cleared
-// to 0), then every slot as func_80009290 does (inline), then the string pool (*0x800951B8) and the slot table
+// to 0), then every slot as text_release does (inline), then the string pool (*0x800951B8) and the slot table
 // (*0x80088458) themselves.
 // No Mercy: texts_free (0x8000A5C4). Not paired by the group file; compared by hand. texts_free_stale and
 // text_release are inline; the pool and the slot table are freed too.
-void func_80009780() {
+void texts_free() {
     u32 t = mem_u32(0x80088458);  // heap pointer: 128 text slots x 24 bytes (No Mercy's A_TEXTS)
     for (s32 i = 0; i < 128; i++, t += 24) {
         if (mem_u32(t + 0) == 0xFFFFFFFF) {
-            func_800009A0(mem_u32(t + 4));  // heap free
+            heap_free(mem_u32(t + 4));  // heap free
             mem_w32(t + 0, 0);
         }
     }
@@ -531,34 +531,34 @@ void func_80009780() {
             mem_w32(s + 68, 0);
             mem_w8(s + 0, 255);
         }
-        func_800009A0(mem_u32(slot + 4));
+        heap_free(mem_u32(slot + 4));
         mem_w32(slot + 0, 0);
     }
-    func_800009A0(mem_u32(0x800951B8));
-    func_800009A0(mem_u32(0x80088458));
+    heap_free(mem_u32(0x800951B8));
+    heap_free(mem_u32(0x80088458));
 }
 
-// N64 0x80009964: the 66-byte name record of (character, b) (func_8000A63C), its first string (+0).
-u32 func_80009964(s32 character, s32 b) {  // both passed on in full (a0 / a1 untouched)
-    return func_8000A63C(character, b);
+// N64 0x80009964: the 66-byte name record of (character, b) (attire_get), its first string (+0).
+u32 string_get_a(s32 character, s32 b) {  // both passed on in full (a0 / a1 untouched)
+    return attire_get(character, b);
 }
 
-// N64 0x80009980: the name record of (character, bank) (func_8000A63C) + 29: its second string.
-u32 func_80009980(s32 character, u32 bank) {
-    return func_8000A63C(character, (s32)bank) + 29;
+// N64 0x80009980: the name record of (character, bank) (attire_get) + 29: its second string.
+u32 string_get(s32 character, u32 bank) {
+    return attire_get(character, (s32)bank) + 29;
 }
 
-// N64 0x800099A0: the name record of (name, bank) (func_8000A63C) + 45: its third field (the packed appearance the
+// N64 0x800099A0: the name record of (name, bank) (attire_get) + 45: its third field (the packed appearance the
 // models code unpacks).
-u32 func_800099A0(s32 name, s32 bank) {
-    return func_8000A63C(name, bank) + 45;
+u32 profile_appearance(s32 name, s32 bank) {
+    return attire_get(name, bank) + 45;
 }
 
 // N64 0x80009A34: a byte 0-255 for a name id (the models code passes it on with the appearance). With the word
 // 0x8004138C clear: the position i of id among the 40 u16 ids at A_ENTRANT_ALLY_IDS picks byte +3 of the i-th
-// 244-byte record at 0x8008DC30; 128 when absent. Otherwise the u16 +0 of the 188-byte record func_8000A784 gives:
+// 244-byte record at 0x8008DC30; 128 when absent. Otherwise the u16 +0 of the 188-byte record roster_blocks_ptr gives:
 // v below 36 as is, else (v - 36) x 12; returned as that x 255 / 35.
-s32 func_80009A34(s32 name) {
+s32 profile_byte1(s32 name) {
     if (mem_u32(0x8004138C) == 0) {  // heap pointer: the 188-byte records (0 when not loaded)
         u32 p = A_ENTRANT_ALLY_IDS;
         for (s32 i = 0; i < 40; i++, p += 2) {
@@ -567,7 +567,7 @@ s32 func_80009A34(s32 name) {
         }
         return 128;
     }
-    u32 rec = func_8000A784(name);
+    u32 rec = roster_blocks_ptr(name);
     s32 v = mem_u16(rec + 0);
     s32 x = v + 60;
     if (!(x < 96))
@@ -578,7 +578,7 @@ s32 func_80009A34(s32 name) {
 
 // N64 0x8001108C: the address of animation `anim`'s event pairs: byte +20 of its 36-byte record in the animation
 // record file (*0x8005B424, the first animation 5641; 0xFFFCE6BC = -36 x 5641).
-u32 func_8001108C(s16 anim) {
+u32 anim_record_events(s16 anim) {
     const u32 rec_off = (u32)((s32)anim * 36) + 0xFFFCE6BCu;
     return mem_u32(0x8005B424) + rec_off + 20;  // 0x8005B424: animation records file (No Mercy A_ANIM_RECORDS)
 }
@@ -586,7 +586,7 @@ u32 func_8001108C(s16 anim) {
 // N64 0x80013B44: lets go of every rope the slot's limbs hold: for limbs 0-7 whose rope (A_LIMB_ROPE[slot][limb])
 // is set (>= 0), rope_attach(slot, 0, that limb's side, rope) marks the rope free, and the limb's rope becomes -1.
 // No Mercy: ropes_release_all (0x80013EB0). rope_release (No Mercy's per-limb helper) is inline.
-void func_80013B44(s16 slot) {
+void ropes_release_all(s16 slot) {
     const u32 ropes = A_LIMB_ROPE + 8u * (u32)(s32)slot;
     const u32 sides = A_LIMB_ROPE_SIDE + 8u * (u32)(s32)slot;
     for (u32 limb = 0; limb < 8; limb++) {
@@ -599,7 +599,7 @@ void func_80013B44(s16 slot) {
 }
 
 // N64 0x80013C8C: slot's roster name id (s16[4] at 0x80073800, No Mercy's A_NAME_ID / A_ROSTER_NAME).
-s16 func_80013C8C(s16 slot) {
+s16 roster_name_id(s16 slot) {
     return mem_s16(0x80073800 + 2u * (u32)(s32)slot);
 }
 
@@ -607,12 +607,12 @@ s16 func_80013C8C(s16 slot) {
 // copies the pointer pair 0x8006E2D0 + 8 x slot holds, when the slot has them (byte 0x80097496 + slot): the palette
 // (pair +4) into the part's palette (+36), in 8-byte steps counted by the halfword 0x8006E2F0 + 2 x slot, then 257
 // 8-byte steps (2056 bytes) of the texture (pair +0) into the part's texture (+32). Under the greyscale HUD flag the
-// restored palette is greyed again (func_8000BA34 with that count).
+// restored palette is greyed again (tlut_greyscale with that count).
 // - The palette copy runs count x 8 bytes although the halfword holds the palette file's size in bytes
-//   (func_80016D0C stores file_lookup's +8 there).
-void func_80013CBC(s16 slot) {
+//   (model_load_parts stores file_lookup's +8 there).
+void face_alt_apply(s16 slot) {
     const s32 s = slot;
-    if (mem_s8(0x80097496 + (u32)s) == 0)  // s8[4]: the slot has a clean face pair (set by func_80016D0C)
+    if (mem_s8(0x80097496 + (u32)s) == 0)  // s8[4]: the slot has a clean face pair (set by model_load_parts)
         return;
     u32 src = mem_u32(0x8006E2D4 + 8u * (u32)s);         // the pair's palette copy (pair +4)
     u32 dst = mem_u32(0x8009B504 + 1300u * (u32)s);      // part 20's palette (+36)
@@ -637,16 +637,16 @@ void func_80013CBC(s16 slot) {
         dst += 8;
     }
     if (mem_u16(A_TLUT_GREYSCALE) == 1)
-        func_8000BA34(mem_u32(0x8009B504 + 1300u * (u32)s), mem_u16(0x8006E2F0 + 2u * (u32)s));
+        tlut_greyscale(mem_u32(0x8009B504 + 1300u * (u32)s), mem_u16(0x8006E2F0 + 2u * (u32)s));
 }
 
-// N64 0x80013E20: loads a part record's texture `tex` and palette `pal` (texture_load) and, when `pal` is not 0,
+// N64 0x80013E20: loads a part record's texture `tex` and palette `pal` (texture_load_bind) and, when `pal` is not 0,
 // keeps a clean heap copy of the palette file for slot `slot`, entry `index` (u32 0x80073808 + 100 x slot + 4 x
 // index; any old copy is freed first) with its size / 2 in the halfword 0x80073998 + 50 x slot + 2 x index. The
 // copy is allocated at least 32 bytes.
-void func_80013E20(u32 part, s32 tex, s32 pal, s32 slot, s32 index) {
+void part_texture_load_save_palette(u32 part, s32 tex, s32 pal, s32 slot, s32 index) {
     const s32 p = (s16)pal;
-    texture_load(part, (s16)tex, p);
+    texture_load_bind(part, (s16)tex, p);
     if (p == 0)
         return;
     u32 info[4];  // sp+16: file_lookup's record (+8 the size)
@@ -656,7 +656,7 @@ void func_80013E20(u32 part, s32 tex, s32 pal, s32 slot, s32 index) {
     const s32 col = (s16)index;           // s2
     const u32 buf = 0x80073808 + 4u * (u32)row + 4u * (u32)col;  // u32[4][25]: clean palette copies
     if (mem_u32(buf) != 0) {
-        func_800009A0(mem_u32(buf));  // heap free
+        heap_free(mem_u32(buf));  // heap free
         mem_w32(buf, 0);
     }
     u32 size = info[2];
@@ -679,8 +679,8 @@ void func_80013E20(u32 part, s32 tex, s32 pal, s32 slot, s32 index) {
 //     15: even bits set the high nibble of both, odd bits the low nibble of both;
 //   - wider: mask word 2 x r + h (r 0-31, h 0-1) goes forwards into row 4r + h (nibble high for even bits) and
 //     backwards from byte 15 of row 4r + 3 - h (the other nibble).
-// Then, under the greyscale HUD flag, the palette's last entry is greyed (func_8000BA34 on that one entry).
-void func_80013F3C(u32 part, u32 mask, u16 colour) {
+// Then, under the greyscale HUD flag, the palette's last entry is greyed (tlut_greyscale on that one entry).
+void texture_mask_stamp(u32 part, u32 mask, u16 colour) {
     const u32 tex = mem_u32(part + 32);  // s0: the texture header
     const u32 pix = tex + 8;             // t2: the pixels
     if (mem_u16(tex + 2) == 256) {
@@ -764,42 +764,42 @@ void func_80013F3C(u32 part, u32 mask, u16 colour) {
         }
     }
     if (mem_u16(A_TLUT_GREYSCALE) == 1)
-        func_8000BA34(mem_u32(part + 36) + 2u * mem_u16(tex + 2) - 2, 1);  // the last palette entry
+        tlut_greyscale(mem_u32(part + 36) + 2u * mem_u16(tex + 2) - 2, 1);  // the last palette entry
 }
 
 // N64 0x8001424C: blood on the slot's model, unless the byte 0x8009E997 is set (blood off?): stamps the masks
 // 0x800415B0 into part 20 (the face, 0x8009B0D0 + 1300 x slot + 1040) and 0x800416B0 into part 4 (+208), then
-// 0x800418B0 (texture width byte 63) or 0x800417B0 into part 3 (+156), all in red 0xF801 (func_80013F3C).
-void func_8001424C(s16 slot) {
+// 0x800418B0 (texture width byte 63) or 0x800417B0 into part 3 (+156), all in red 0xF801 (texture_mask_stamp).
+void blood_stamp_apply(s16 slot) {
     if (mem_u8(0x8009E997) != 0)  // ? an option byte: no blood when set
         return;
     const u32 off = 1300u * (u32)(s32)slot;  // s0
-    func_80013F3C(0x8009B4E0 + off, 0x800415B0, 0xF801);  // part 20
-    func_80013F3C(0x8009B1A0 + off, 0x800416B0, 0xF801);  // part 4
+    texture_mask_stamp(0x8009B4E0 + off, 0x800415B0, 0xF801);  // part 20
+    texture_mask_stamp(0x8009B1A0 + off, 0x800416B0, 0xF801);  // part 4
     if (mem_u8(mem_u32(0x8009B18C + off)) == 63)           // part 3's texture: width byte
-        func_80013F3C(0x8009B16C + off, 0x800418B0, 0xF801);
+        texture_mask_stamp(0x8009B16C + off, 0x800418B0, 0xF801);
     else
-        func_80013F3C(0x8009B16C + off, 0x800417B0, 0xF801);
+        texture_mask_stamp(0x8009B16C + off, 0x800417B0, 0xF801);
 }
 
-// N64 0x8001430C: as func_8001424C without the 0x8009E997 test, in the colour of object `index` (u16 at
+// N64 0x8001430C: as blood_stamp_apply without the 0x8009E997 test, in the colour of object `index` (u16 at
 // 0x800974B8 + 2 x index, the object's effect colour) instead of blood red.
-void func_8001430C(s32 slot, s32 index) {
+void texture_stamp_by_class(s32 slot, s32 index) {
     const u32 off = 1300u * (u32)(s32)(s16)slot;                         // s0
     const u16 colour = mem_u16(0x800974B8 + 2u * (u32)(s32)(s16)index);  // s1: the object's effect colour
-    func_80013F3C(0x8009B4E0 + off, 0x800415B0, colour);  // part 20
-    func_80013F3C(0x8009B1A0 + off, 0x800416B0, colour);  // part 4
+    texture_mask_stamp(0x8009B4E0 + off, 0x800415B0, colour);  // part 20
+    texture_mask_stamp(0x8009B1A0 + off, 0x800416B0, colour);  // part 4
     if (mem_u8(mem_u32(0x8009B18C + off)) == 63)          // part 3's texture: width byte
-        func_80013F3C(0x8009B16C + off, 0x800418B0, colour);
+        texture_mask_stamp(0x8009B16C + off, 0x800418B0, colour);
     else
-        func_80013F3C(0x8009B16C + off, 0x800417B0, colour);
+        texture_mask_stamp(0x8009B16C + off, 0x800417B0, colour);
 }
 
 // N64 0x80015904: asks for the slot's model to become wrestler `id` in costume `costume` (0-3). While the slot's
 // load step (s8 0x80073A68 + slot) is negative (loaded) and the id (0x80073A60) or costume (0x8006E288) differs,
 // records both, sets the step to 0 (start loading) and hides the slot's nodes (node 1's mode | 0x80). Returns 1
 // while the step is not negative (loading), 0 once the model is the one asked for.
-s32 func_80015904(s32 slot, s32 id, s32 costume) {
+s32 wrestler_model_set_costume(s32 slot, s32 id, s32 costume) {
     const s32 s = (s16)slot;
     if (mem_s8(0x80073A68 + (u32)s) < 0) {  // load step: loaded
         const u32 bank = 0x8006E288 + 2u * (u32)s;  // s16[4]: the costume
@@ -819,8 +819,8 @@ s32 func_80015904(s32 slot, s32 id, s32 costume) {
 // track -1, so a later call starts the new one. Otherwise the track becomes current and its song (s16 table
 // 0x800419B0) starts, unless negative: songs from 1078 are files read into one of two 38656-byte buffers
 // (0x8005B470, the halfword 0x80041ECE picks it and flips) and started with music_song_start and the track's volume
-// (s16 table 0x80041A3C, x 4) through func_80003C48; lower ones go to func_80003AE8 with that volume, pan 128.
-void func_80016248(s32 track, s32 fade, s32 enabled) {
+// (s16 table 0x80041A3C, x 4) through music_volume_set; lower ones go to music_effect_start_ex with that volume, pan 128.
+void music_update(s32 track, s32 fade, s32 enabled) {
     s32 speed = fade;  // s1
     if (!((u16)track < 69))
         return;
@@ -844,24 +844,24 @@ void func_80016248(s32 track, s32 fade, s32 enabled) {
         u32 info[4];  // sp+24: file_read's record
         file_read(info, (u16)song, 0x8005B470 + 38656u * (u32)(s32)mem_s16(0x80041ECE));
         music_song_start(0x8005B470 + 38656u * (u32)(s32)mem_s16(0x80041ECE));
-        func_80003C48((s16)(u16)((u32)(s32)mem_s16(0x80041A3C + i2) << 2));  // s16[69]: the track's volume, x 4
+        music_volume_set((s16)(u16)((u32)(s32)mem_s16(0x80041A3C + i2) << 2));  // s16[69]: the track's volume, x 4
         mem_w16(0x80041ECE, (u16)(mem_u16(0x80041ECE) ^ 1));  // the other buffer next time
     } else {
-        func_80003AE8(song, (s16)(u16)((u32)(s32)mem_s16(0x80041A3C + i2) << 2), 128, 0, -1);
+        music_effect_start_ex(song, (s16)(u16)((u32)(s32)mem_s16(0x80041A3C + i2) << 2), 128, 0, -1);
     }
 }
 
 // N64 0x80016D0C: loads one half of the slot's textures from its 600-byte model record `rec` into the slot's part
 // records (0x8009B0D0 + 1300 x slot, 52 bytes a part).
 // - which 0: parts 1-19 whose kind (s8 0x8004150C[i]) is not negative get texture / palette (rec +8i +2 / +4)
-//   through func_80013E20 (entry i); with rec +597 > 0 that palette row (x 32 bytes) is copied to the palette's
-//   start. Parts 22-24 get (rec +178 / +180 + 8k) when the texture is not 0 (entry 22 + k). Then func_80019954 and
+//   through part_texture_load_save_palette (entry i); with rec +597 > 0 that palette row (x 32 bytes) is copied to the palette's
+//   start. Parts 22-24 get (rec +178 / +180 + 8k) when the texture is not 0 (entry 22 + k). Then model_build_textures and
 //   hand_skin_copy.
-// - which != 0: part 4 from rec +34 / +36 (entry 4), part 5 from +42 / +44 (texture_load). With a palette at +172
+// - which != 0: part 4 from rec +34 / +36 (entry 4), part 5 from +42 / +44 (texture_load_bind). With a palette at +172
 //   the clean face pair 0x8006E2D0 + 8 x slot is loaded (+170 / +172), the flag 0x80097496 set and the palette's
 //   size kept at 0x8006E2F0; else the flag is cleared. Part 20 from +162 / +164 when +164 is not 0; then
-//   layers_stamp.
-void func_80016D0C(u32 rec, s32 slot, s32 which) {
+//   appearance_layers_stamp.
+void model_load_parts(u32 rec, s32 slot, s32 which) {
     const s32 s = (s16)slot;
     const u32 parts = 0x8009B0D0 + 1300u * (u32)s;  // s5
     if ((u16)which == 0) {
@@ -869,7 +869,7 @@ void func_80016D0C(u32 rec, s32 slot, s32 which) {
         u32 part = parts + 52;  // s0
         for (u32 i = 1; i < 20; i++) {
             if (mem_s8(0x8004150C + i) >= 0) {  // s8[20]: the part's kind
-                func_80013E20(part, mem_s16(src + 2), mem_s16(src + 4), (s16)s, (s16)i);
+                part_texture_load_save_palette(part, mem_s16(src + 2), mem_s16(src + 4), (s16)s, (s16)i);
                 const s32 row = mem_s8(rec + 597);
                 if (row > 0) {
                     const u32 pal = mem_u32(part + 36);
@@ -883,15 +883,15 @@ void func_80016D0C(u32 rec, s32 slot, s32 which) {
         for (u32 k = 0; k < 3; k++) {
             const s32 tex = mem_s16(e + 178);
             if (tex != 0)
-                func_80013E20(parts + 1144 + 52 * k, tex, mem_s16(e + 180), (s16)s, (s16)(22 + k));
+                part_texture_load_save_palette(parts + 1144 + 52 * k, tex, mem_s16(e + 180), (s16)s, (s16)(22 + k));
             e += 8;
         }
-        func_80019954((s16)s, rec);
+        model_build_textures((s16)s, rec);
         hand_skin_copy((s16)s);
         return;
     }
-    func_80013E20(parts + 208, mem_s16(rec + 34), mem_s16(rec + 36), s, 4);  // part 4
-    texture_load(parts + 260, mem_s16(rec + 42), mem_s16(rec + 44));        // part 5
+    part_texture_load_save_palette(parts + 208, mem_s16(rec + 34), mem_s16(rec + 36), s, 4);  // part 4
+    texture_load_bind(parts + 260, mem_s16(rec + 42), mem_s16(rec + 44));        // part 5
     const s32 pal = mem_s16(rec + 172);
     if (pal != 0) {
         tex_pair_load(0x8006E2D0 + 8u * (u32)s, mem_s16(rec + 170), (s16)pal);  // the clean face pair
@@ -905,14 +905,14 @@ void func_80016D0C(u32 rec, s32 slot, s32 which) {
     }
     const s32 face_pal = mem_s16(rec + 164);
     if (face_pal != 0)
-        texture_load(parts + 1040, mem_s16(rec + 162), face_pal);  // part 20
-    layers_stamp((s16)slot, rec);
+        texture_load_bind(parts + 1040, mem_s16(rec + 162), face_pal);  // part 20
+    appearance_layers_stamp((s16)slot, rec);
 }
 
 // N64 0x80017840: field `field` (0-2) of the extra-part code `code`: the 4-bit nibble at bit 4 x field, mapped
 // through the s8 table 0x80047144 (a node number, model_nodes_build's parent / seam nodes). Field 3 and up (of the
 // low byte) gives 0.
-s32 func_80017840(s32 field, s16 code) {
+s32 part_code_field(s32 field, s16 code) {
     u32 f = (u32)field & 0xFF;
     if (f >= 3)
         return 0;
@@ -921,13 +921,13 @@ s32 func_80017840(s32 field, s16 code) {
 }
 
 // N64 0x8001787C: the depth of the extra-part code `code`: its top nibble (signed, bits 12-15) times 2.
-s32 func_8001787C(s16 code) {
+s32 part_code_depth(s16 code) {
     return ((s32)code >> 12) * 2;
 }
 
-// N64 0x8001788C: the same code as func_80017840 (a second copy at its own address): field `field` (0-2) of the
+// N64 0x8001788C: the same code as part_code_field (a second copy at its own address): field `field` (0-2) of the
 // code `code`, its nibble mapped through the s8 table 0x80047144; 0 for field 3 and up.
-s32 func_8001788C(s32 field, s16 code) {
+s32 part_code_field_copy(s32 field, s16 code) {
     u32 f = (u32)field & 0xFF;
     if (f >= 3)
         return 0;
@@ -965,7 +965,7 @@ s32 func_8001788C(s32 field, s16 code) {
 //   puts meshes 5450 / 5451 and textures 5335-5338 and sets flag 0x20;
 // - flag 0x01 set: flag 0x02, and fixed meshes / textures (head wear 12: 4732, 5450, 5451, 4723, 4724, 5335-5338
 //   and flag 0x20; otherwise 4727-4729, 4717-4722).
-void func_800178FC(u32 app, u32 rec) {
+void appearance_build(u32 app, u32 rec) {
     u8 file_ok = 0;  // sp+55: set when the layer file read below starts with byte 63
 
     // Mesh list: each part slot in the 0-ended s8 list `slots` takes the next s16 of `meshes` when nonzero.
@@ -999,29 +999,29 @@ void func_800178FC(u32 app, u32 rec) {
 
     // Skin tone (+597) and hair colour (+598), 0 when not under their counts.
     mem_w8(rec + 597, mem_u8(app + 1));
-    s8 tone_count = (s8)func_8001A7C8();
+    s8 tone_count = (s8)appearance_skin_tone_limit();
     if (!(mem_s8(rec + 597) < tone_count))
         mem_w8(rec + 597, 0);
     mem_w8(rec + 598, mem_u8(app + 10));
-    s8 hair_count = (s8)func_8001A7D0();
+    s8 hair_count = (s8)appearance_hair_colour_limit();
     if (!(mem_s8(rec + 598) < hair_count))
         mem_w8(rec + 598, 0);
 
     // The items, each 0 when not under its count (signed compare: a negative item passes).
     s32 body = mem_s8(app + 0);  // s5
-    if (!(body < (s8)func_8001A7D8()))
+    if (!(body < (s8)appearance_body_limit()))
         body = 0;
     s32 lower = mem_s8(app + 3);  // s6
-    if (!(lower < (s8)func_8001A7E0()))  // the asm sets a0 = body; the callee does not read it
+    if (!(lower < (s8)appearance_lower_limit()))  // the asm sets a0 = body; the callee does not read it
         lower = 0;
     s32 upper = mem_s8(app + 6);  // s7
-    if (!(upper < (s8)func_8001A7E8(body, lower)))
+    if (!(upper < (s8)appearance_upper_limit(body, lower)))
         upper = 0;
     s32 head = mem_s8(app + 51);  // fp
-    if (!(head < (s8)func_8001A82C(body, lower)))
+    if (!(head < (s8)appearance_headwear_limit(body, lower)))
         head = 0;
     s32 detail = mem_s8(app + 24);  // s2: face detail item
-    if (!(detail < (s8)func_8001A8E4()))  // a0/a1 = app[9], app[12] set up, not read
+    if (!(detail < (s8)appearance_face_detail_limit()))  // a0/a1 = app[9], app[12] set up, not read
         detail = 0;
 
     // 0x80017A9C: base body meshes (17 slots of the list 0x80047104) and palettes (texture = palette + 1).
@@ -1179,13 +1179,13 @@ void func_800178FC(u32 app, u32 rec) {
             }
             file_ok = 1;
         }
-        func_800009A0(buf);  // heap free
+        heap_free(buf);  // heap free
     }
 
     // 0x8001856C: item 27: meshes and layers (+476).
     {
         s32 item = mem_s8(app + 27);
-        if (item < (s8)func_8001A86C(body, lower, upper)) {
+        if (item < (s8)appearance_item27_limit(body, lower, upper)) {
             put_meshes(mem_u32(mem_u32(0x80045CAC + (u32)(4 * item)) + (u32)(4 * body)), 0x80047118);
             put_layers(rec + 476, mem_u32(0x80045CC8 + (u32)(4 * mem_s8(app + 27))), 0x80047118, app + 27);
         }
@@ -1193,19 +1193,19 @@ void func_800178FC(u32 app, u32 rec) {
     // 0x80018694: item 30: layers (+500).
     {
         s32 item = mem_s8(app + 30);
-        if (item < (s8)func_8001A874(body, lower, upper))
+        if (item < (s8)appearance_item30_limit(body, lower, upper))
             put_layers(rec + 500, mem_u32(0x80045CF8 + (u32)(4 * item)), 0x80047120, app + 30);
     }
     // 0x80018748: item 33: layers (+508), same table.
     {
         s32 item = mem_s8(app + 33);
-        if (item < (s8)func_8001A874(body, lower, upper))
+        if (item < (s8)appearance_item30_limit(body, lower, upper))
             put_layers(rec + 508, mem_u32(0x80045CF8 + (u32)(4 * item)), 0x80047124, app + 33);
     }
     // 0x800187FC: item 36: layers (+404), colour 1 from the skin tone; +412 when the file read found byte 63.
     {
         s32 item = mem_s8(app + 36);
-        if (item < (s8)func_8001A894()) {
+        if (item < (s8)appearance_item36_limit()) {
             if (mem_u32(0x80047060 + (u32)(4 * item)) != 0) {
                 u8 col = mem_u8(0x800470CC + (u32)(s32)mem_s8(rec + 597));  // u8[tone]
                 u32 list = mem_u32(0x80047060 + (u32)(4 * mem_s8(app + 36)));
@@ -1220,26 +1220,26 @@ void func_800178FC(u32 app, u32 rec) {
     // 0x80018900: item 39: layers (+472).
     {
         s32 item = mem_s8(app + 39);
-        if (item < (s8)func_8001A87C(body, lower, upper))
+        if (item < (s8)appearance_item39_limit(body, lower, upper))
             put_layers(rec + 472, mem_u32(0x80045D28 + (u32)(4 * item)), 0x80047128, app + 39);
     }
     // 0x800189B4: item 42: layers (+516).
     {
         s32 item = mem_s8(app + 42);
-        if (item < (s8)func_8001A884(body, lower, upper))
+        if (item < (s8)appearance_item42_limit(body, lower, upper))
             put_layers(rec + 516, mem_u32(0x80045D8C + (u32)(4 * item)), 0x80047130, app + 42);
     }
     // 0x80018A68: item 45: layers (+524), same table.
     {
         s32 item = mem_s8(app + 45);
-        if (item < (s8)func_8001A884(body, lower, upper))
+        if (item < (s8)appearance_item42_limit(body, lower, upper))
             put_layers(rec + 524, mem_u32(0x80045D8C + (u32)(4 * item)), 0x80047134, app + 45);
     }
     // 0x80018B1C: item 48: meshes and layers (+532); then by the lower item's mesh table: flag 0x08, or meshes
     // +532 / +540 cleared where the lower item has meshes in list entries 3 / 10.
     {
         s32 item = mem_s8(app + 48);
-        if (item < (s8)func_8001A88C(body, lower, upper)) {
+        if (item < (s8)appearance_item48_limit(body, lower, upper)) {
             put_meshes(mem_u32(0x80045EE8 + (u32)(4 * item)), 0x80047138);
             put_layers(rec + 532, mem_u32(0x80045F68 + (u32)(4 * mem_s8(app + 48))), 0x80047138, app + 48);
             u32 tbl_at = 0x80044D04 + (u32)(4 * lower);
@@ -1259,7 +1259,7 @@ void func_800178FC(u32 app, u32 rec) {
     u8 head_set = mem_u8(0x80044014 + (u32)body);  // u8[body]
     u32 entry_at;
     s32 a9 = mem_s8(app + 9);
-    if (a9 < (s8)func_8001A89C()) {
+    if (a9 < (s8)appearance_item9_limit()) {
         u8 row = mem_u8(0x80046790 + (u32)(s32)mem_s8(app + 15));  // face row of app[15]
         if (row < 16) {
             u32 rows = mem_u32(0x80046510 + (u32)(4 * (s32)(s8)row));
@@ -1287,7 +1287,7 @@ void func_800178FC(u32 app, u32 rec) {
         mem_w16(rec + 162, 4431);
         mem_w16(rec + 44, head_pal);
         s32 a12 = mem_s8(app + 12);
-        if (a12 < (s8)func_8001A8A4(mem_s8(app + 9)))
+        if (a12 < (s8)appearance_item12_limit(mem_s8(app + 9)))
             mem_w16(rec + 162, (u16)(mem_u16(rec + 162) + a12));
         mem_w16(rec + 34, 4400);
         mem_w16(rec + 42, 4399);
@@ -1295,7 +1295,7 @@ void func_800178FC(u32 app, u32 rec) {
         // 0x80018E10: face layers +548..+558 by app[15].
         bool face_layers = false;
         if (mem_s8(app + 15) != 0) {
-            s8 cnt = (s8)func_8001A8AC(mem_s8(app + 9), mem_s8(app + 12));
+            s8 cnt = (s8)appearance_item15_limit(mem_s8(app + 9), mem_s8(app + 12));
             if (mem_s8(app + 15) < cnt)
                 face_layers = true;
         }
@@ -1311,7 +1311,7 @@ void func_800178FC(u32 app, u32 rec) {
             s16 v = mem_s16(mem_u32(0x80046750 + (u32)(4 * mem_s8(app + 15))) + 4);
             if (v == 0) {
                 mem_w16(rec + 556, 4482);
-                s8 cnt = (s8)func_8001A8B4(mem_s8(app + 9), mem_s8(app + 12), mem_s8(app + 15));
+                s8 cnt = (s8)appearance_item18_limit(mem_s8(app + 9), mem_s8(app + 12), mem_s8(app + 15));
                 s32 a18 = mem_s8(app + 18);
                 if (a18 < cnt)
                     mem_w16(rec + 556, (u16)(mem_u16(rec + 556) + a18));
@@ -1334,7 +1334,7 @@ void func_800178FC(u32 app, u32 rec) {
         mem_w16(rec + 560, 0);
         mem_w16(rec + 562, pal562);
         if (mem_s8(app + 21) > 0) {
-            s8 cnt = (s8)func_8001A8DC();  // a0/a1 = app[9], app[12] set up, not read
+            s8 cnt = (s8)appearance_item21_limit();  // a0/a1 = app[9], app[12] set up, not read
             s32 a21 = mem_s8(app + 21);
             if (a21 < cnt) {
                 mem_w16(rec + 560, (u16)(a21 + 4532));
@@ -1425,7 +1425,7 @@ void func_800178FC(u32 app, u32 rec) {
     }
 }
 
-// N64 0x80019268: fills a 600-byte appearance record `rec` (the record layers_stamp reads; an N64 address) from
+// N64 0x80019268: fills a 600-byte appearance record `rec` (the record appearance_layers_stamp reads; an N64 address) from
 // the source record `src` (N64 address) by its kind byte src+3 (0 when it is not 0..11, compared unsigned).
 // - rec+580 |= 0x04 (before the rec == 0 test)
 // - rec != 0: the kind's table 0x80046AA8[kind] (17 s16 files): each nonzero file to rec + 8 * part (+0), the
@@ -1437,7 +1437,7 @@ void func_800178FC(u32 app, u32 rec) {
 //   (file, file + 1, file) triples at rec+176 + 8 i, their key at rec+586 + 2 i
 // - src+4..+5 to rec+584..+585; nine u16 from the kind's record 0x800468C8[kind] to rec+32..+44 / +160..+164
 // - kind 6: rec+516 = rec+524 = 4900, src+4..+5 after each
-void func_80019268(u32 src, u32 rec) {
+void appearance_build_preset(u32 src, u32 rec) {
     s32 kind = mem_s8(src + 3);  // t5
     if ((u32)kind >= 12)         // sltiu: negative kinds become 0 too
         kind = 0;
@@ -1527,38 +1527,38 @@ void func_80019268(u32 src, u32 rec) {
     }
 }
 
-// N64 0x800195FC: clears the 600-byte appearance record `rec` and fills it from `src`: with func_800178FC when
-// (s8)src+9 is below (s8)func_8001A89C() (5), else with func_80019268 (both N64 addresses).
-void func_800195FC(u32 src, u32 rec) {
+// N64 0x800195FC: clears the 600-byte appearance record `rec` and fills it from `src`: with appearance_build when
+// (s8)src+9 is below (s8)appearance_item9_limit() (5), else with appearance_build_preset (both N64 addresses).
+void appearance_record_fill(u32 src, u32 rec) {
     mem_zero(rec, 600);
-    const s32 limit = (s8)func_8001A89C();
+    const s32 limit = (s8)appearance_item9_limit();
     if (mem_s8(src + 9) < limit)
-        func_800178FC(src, rec);
+        appearance_build(src, rec);
     else
-        func_80019268(src, rec);
+        appearance_build_preset(src, rec);
 }
 
-// func_800195FC (0x800195FC) on a host copy of the caller's stack buffer (func_80014AD4's 63-byte appearance): the
+// appearance_record_fill (0x800195FC) on a host copy of the caller's stack buffer (wrestler_model_build's 63-byte appearance): the
 // bytes go to the A_STACK stand-in, as the other stack buffers of this port, and the N64-address form reads them there.
-void func_800195FC(const u8 *app, u32 rec) {
+void appearance_record_fill(const u8 *app, u32 rec) {
     const u32 src = A_STACK + 24;  // the appearance's place in the original caller's frame (sp+24)
     for (u32 k = 0; k < 63; k++)
         mem_w8(src + k, app[k]);
-    func_800195FC(src, rec);
+    appearance_record_fill(src, rec);
 }
 
 // N64 0x8001966C: empty.
-void nullsub_4(u32 rec) { (void)rec; }
+void model_record_nullsub(u32 rec) { (void)rec; }
 
-// The body of func_80019674 (0x80019674) for both forms of its entry list: `entries` an N64 address, or `host` a
-// host copy (sub_80019954 passes a stack buffer of 17 entries). Not an N64 function of its own.
+// The body of layers_stamp (0x80019674) for both forms of its entry list: `entries` an N64 address, or `host` a
+// host copy (model_build_textures passes a stack buffer of 17 entries). Not an N64 function of its own.
 static void func_80019674_core(s16 slot, u32 entries, const u8 *host, u32 list, u8 band, s32 row) {
     const u32 parts = 0x8009B0D0 + 1300 * (u32)(s32)slot;  // s4 + s5: the slot's part records (52 bytes each)
     const s32 row8 = (s8)row;                             // s6
     u32 i = 0;                                             // entry number (s1 steps 4 bytes per list byte)
     for (u32 p = list; mem_s8(p) != 0; p++, i++) {
         if (host && i >= 17)
-            WM_UNPORTED("func_80019674: entry list longer than the 17-entry stack buffer");  // original does not check
+            WM_UNPORTED("layers_stamp: entry list longer than the 17-entry stack buffer");  // original does not check
         const s16 file = host ? (s16)(((u32)host[4 * i] << 8) | host[4 * i + 1]) : mem_s16(entries + 4 * i);
         if (file == 0)
             continue;
@@ -1572,7 +1572,7 @@ static void func_80019674_core(s16 slot, u32 entries, const u8 *host, u32 list, 
             texture_stamp_layer(t, (u16)(s16)(file + 1), (u16)file, band, 32, 0, row8);
             band_arg = band;
         } else {
-            texture_load(t, (s32)(s16)(file + 1), (s32)file);
+            texture_load_bind(t, (s32)(s16)(file + 1), (s32)file);
             band_arg = 0;
         }
         u8 cols[4];  // the entry's 4 bytes (band_recolour reads +2 / +3)
@@ -1582,13 +1582,13 @@ static void func_80019674_core(s16 slot, u32 entries, const u8 *host, u32 list, 
     }
 }
 
-// N64 0x80019674 with the entries in a host copy of the caller's stack buffer (sub_80019954). Same code as above.
-void func_80019674(s16 slot, const u8 *entries, u32 list, u8 band, s32 row) {
+// N64 0x80019674 with the entries in a host copy of the caller's stack buffer (model_build_textures). Same code as above.
+void layers_stamp(s16 slot, const u8 *entries, u32 list, u8 band, s32 row) {
     func_80019674_core(slot, 0, entries, list, band, row);
 }
 
 // N64 0x80019674 with the entries at an N64 address (the appearance record's lists). Same code as above.
-void func_80019674(s16 slot, u32 entries, u32 list, u8 band, s32 row) {
+void layers_stamp(s16 slot, u32 entries, u32 list, u8 band, s32 row) {
     func_80019674_core(slot, entries, nullptr, list, band, row);
 }
 
@@ -1596,7 +1596,7 @@ void func_80019674(s16 slot, u32 entries, u32 list, u8 band, s32 row) {
 // entry (4 bytes at `entries` + 4 i: s16 file, s8 shade at +2) has a nonzero file: kind 8 stamps file + 1 / file
 // at band 96 (32 rows) and copies the 32 palette bytes at +192 + 32 shade over +192 (the part's palette, +36);
 // other kinds overlay the sprite with sprite_tex_overlay(file + 1, file, 11, 4, shade << 4, palette +14 != 0).
-void func_800197DC(s16 slot, u32 entries, u32 list, s8 kind) {
+void tattoo_layers_stamp(s16 slot, u32 entries, u32 list, s8 kind) {
     const u32 parts = 0x8009B0D0 + 1300 * (u32)(s32)slot;  // s4: the slot's part records
     u32 shade = entries + 2;                              // s1: the entry's byte +2
     u32 ent = entries;                                    // s3
@@ -1622,30 +1622,30 @@ void func_800197DC(s16 slot, u32 entries, u32 list, s8 kind) {
 
 // N64 0x80019954: applies the appearance record `rec` (N64 address) to slot `slot`'s part textures and records the
 // per-slot band results at 0x800747D0 + 60 slot.
-// - func_800197DC(rec+404, list 0x80047104, kind 8)
-// - flags rec+580 bit 0x10: five func_80019674 passes (rec+472 lists 0x80047128 / 0x8004712C band 192, rec+500
+// - tattoo_layers_stamp(rec+404, list 0x80047104, kind 8)
+// - flags rec+580 bit 0x10: five layers_stamp passes (rec+472 lists 0x80047128 / 0x8004712C band 192, rec+500
 //   0x80047120 / rec+508 0x80047124 band 128, rec+476 0x80047118 band 160) before the rest, else after it
 // - a 17-entry stack list: rec+200 + 4 i, or rec+268 + 4 i where that file is 0; entries 0..2 replaced by
-//   rec+336 + 4 i where nonzero; func_80019674(list 0x80047104, band 64)
+//   rec+336 + 4 i where nonzero; layers_stamp(list 0x80047104, band 64)
 // - entry 2 / entry 1 nonzero: rec+412 / rec+408 cleared when part 3's / part 2's palette +22 is nonzero
-// - func_800197DC(rec+404, 0x80047104, kind 4)
+// - tattoo_layers_stamp(rec+404, 0x80047104, kind 4)
 // - entry 2 nonzero: sprite overlays on parts 3 and 2 (files 2665 / 2664, 2667 / 2666 when part 3's texture byte is
 //   63, else rec+26 / +28 and rec+18 / +20), each skipped by a nonzero palette field
 // - band_recolour with rec+584..+585 for the three parts of 0x80047140 whose rec + 8 part +2 is nonzero
 // - rec+532 (0x80047138, band 192, row 43 when rec+580 bit 0x08), rec+516 (0x80047130) and rec+524 (0x80047134)
 //   band 160
 // - rec+580 bit 0x40: sprite_flip_x on parts 7 and 14
-// - a second stack list (first halves zeroed, kind-8 parts from rec+336) through func_80019674(band 224)
-// - ten func_8001A65C results into the bytes 0x800747D0.. + 60 slot (one cleared), their colours to 0x800747DC..
-void func_80019954(s16 slot, u32 rec) {
+// - a second stack list (first halves zeroed, kind-8 parts from rec+336) through layers_stamp(band 224)
+// - ten layer_palette_keys results into the bytes 0x800747D0.. + 60 slot (one cleared), their colours to 0x800747DC..
+void model_build_textures(s16 slot, u32 rec) {
     const u32 parts = 1300 * (u32)(s32)slot;
-    func_800197DC(slot, rec + 404, 0x80047104, 8);
+    tattoo_layers_stamp(slot, rec + 404, 0x80047104, 8);
     if (mem_u32(rec + 580) & 0x10) {
-        func_80019674(slot, rec + 472, 0x80047128, 192, 0);
-        func_80019674(slot, rec + 472, 0x8004712C, 192, 0);
-        func_80019674(slot, rec + 500, 0x80047120, 128, 0);
-        func_80019674(slot, rec + 508, 0x80047124, 128, 0);
-        func_80019674(slot, rec + 476, 0x80047118, 160, 0);
+        layers_stamp(slot, rec + 472, 0x80047128, 192, 0);
+        layers_stamp(slot, rec + 472, 0x8004712C, 192, 0);
+        layers_stamp(slot, rec + 500, 0x80047120, 128, 0);
+        layers_stamp(slot, rec + 508, 0x80047124, 128, 0);
+        layers_stamp(slot, rec + 476, 0x80047118, 160, 0);
     }
     u8 ents[68];  // sp+32: 17 entries of 4 bytes (kept across both uses below, as on the stack)
     for (u32 i = 0; i < 17; i++) {
@@ -1658,14 +1658,14 @@ void func_80019954(s16 slot, u32 rec) {
             for (u32 k = 0; k < 4; k++)
                 ents[4 * i + k] = mem_u8(rec + 336 + 4 * i + k);
     }
-    func_80019674(slot, ents, 0x80047104, 64, 0);
+    layers_stamp(slot, ents, 0x80047104, 64, 0);
     const bool ent2 = (s16)(((u32)ents[8] << 8) | ents[9]) != 0;  // lh sp+40
     const bool ent1 = (s16)(((u32)ents[4] << 8) | ents[5]) != 0;  // lh sp+36
     if (ent2 && mem_u16(mem_u32(0x8009B190 + parts) + 22) != 0)  // part 3's palette (+36)
         mem_w16(rec + 412, 0);
     if (ent1 && mem_u16(mem_u32(0x8009B15C + parts) + 22) != 0)  // part 2's palette (+36)
         mem_w16(rec + 408, 0);
-    func_800197DC(slot, rec + 404, 0x80047104, 4);
+    tattoo_layers_stamp(slot, rec + 404, 0x80047104, 4);
     if ((s16)(((u32)ents[8] << 8) | ents[9]) != 0) {
         if (mem_u8(mem_u32(0x8009B18C + parts)) == 63) {  // part 3's texture (+32), byte 0
             if (mem_u16(mem_u32(0x8009B190 + parts) + 14) == 0)
@@ -1690,15 +1690,15 @@ void func_80019954(s16 slot, u32 rec) {
             band_recolour(slot, cols, (s16)part, 0);
     }
     if (!(mem_u32(rec + 580) & 0x10)) {
-        func_80019674(slot, rec + 472, 0x80047128, 192, 0);
-        func_80019674(slot, rec + 472, 0x8004712C, 192, 0);
-        func_80019674(slot, rec + 500, 0x80047120, 128, 0);
-        func_80019674(slot, rec + 508, 0x80047124, 128, 0);
-        func_80019674(slot, rec + 476, 0x80047118, 160, 0);
+        layers_stamp(slot, rec + 472, 0x80047128, 192, 0);
+        layers_stamp(slot, rec + 472, 0x8004712C, 192, 0);
+        layers_stamp(slot, rec + 500, 0x80047120, 128, 0);
+        layers_stamp(slot, rec + 508, 0x80047124, 128, 0);
+        layers_stamp(slot, rec + 476, 0x80047118, 160, 0);
     }
-    func_80019674(slot, rec + 532, 0x80047138, 192, (mem_u32(rec + 580) & 0x8) ? 0x2B : 0);
-    func_80019674(slot, rec + 516, 0x80047130, 160, 0);
-    func_80019674(slot, rec + 524, 0x80047134, 160, 0);
+    layers_stamp(slot, rec + 532, 0x80047138, 192, (mem_u32(rec + 580) & 0x8) ? 0x2B : 0);
+    layers_stamp(slot, rec + 516, 0x80047130, 160, 0);
+    layers_stamp(slot, rec + 524, 0x80047134, 160, 0);
     if (mem_u32(rec + 580) & 0x40) {
         sprite_flip_x(0x8009B23C + parts);  // part 7
         sprite_flip_x(0x8009B3A8 + parts);  // part 14
@@ -1711,29 +1711,29 @@ void func_80019954(s16 slot, u32 rec) {
             for (u32 k = 0; k < 4; k++)
                 ents[4 * i + k] = mem_u8(rec + 336 + 4 * i + k);
     }
-    func_80019674(slot, ents, 0x80047104, 224, 0);
+    layers_stamp(slot, ents, 0x80047104, 224, 0);
     const u32 blk = 60 * (u32)(s32)slot;  // per-slot block at 0x800747D0
     u8 r;
-    r = (u8)func_8001A65C(slot, rec + 200, 0x80047104, 64, 0x800747DC + blk);
+    r = (u8)layer_palette_keys(slot, rec + 200, 0x80047104, 64, 0x800747DC + blk);
     mem_w8(0x800747D0 + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 268, 0x80047104, 64, 0x800747E0 + blk);
+    r = (u8)layer_palette_keys(slot, rec + 268, 0x80047104, 64, 0x800747E0 + blk);
     mem_w8(0x800747D1 + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 336, 0x80047104, 224, 0x80074808 + blk);
+    r = (u8)layer_palette_keys(slot, rec + 336, 0x80047104, 224, 0x80074808 + blk);
     mem_w8(0x800747DB + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 476, 0x80047118, 160, 0x800747E4 + blk);
+    r = (u8)layer_palette_keys(slot, rec + 476, 0x80047118, 160, 0x800747E4 + blk);
     mem_w8(0x800747D2 + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 500, 0x80047120, 128, 0x800747E8 + blk);
+    r = (u8)layer_palette_keys(slot, rec + 500, 0x80047120, 128, 0x800747E8 + blk);
     mem_w8(0x800747D3 + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 508, 0x80047124, 128, 0x800747EC + blk);
+    r = (u8)layer_palette_keys(slot, rec + 508, 0x80047124, 128, 0x800747EC + blk);
     mem_w8(0x800747D4 + blk, r);
     mem_w8(0x800747D5 + blk, 0);
-    r = (u8)func_8001A65C(slot, rec + 472, 0x8004712C, 192, 0x800747F4 + blk);
+    r = (u8)layer_palette_keys(slot, rec + 472, 0x8004712C, 192, 0x800747F4 + blk);
     mem_w8(0x800747D6 + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 516, 0x80047130, 160, 0x800747F8 + blk);
+    r = (u8)layer_palette_keys(slot, rec + 516, 0x80047130, 160, 0x800747F8 + blk);
     mem_w8(0x800747D7 + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 524, 0x80047134, 160, 0x800747FC + blk);
+    r = (u8)layer_palette_keys(slot, rec + 524, 0x80047134, 160, 0x800747FC + blk);
     mem_w8(0x800747D8 + blk, r);
-    r = (u8)func_8001A65C(slot, rec + 532, 0x80047138, 192, 0x80074800 + blk);
+    r = (u8)layer_palette_keys(slot, rec + 532, 0x80047138, 192, 0x80074800 + blk);
     mem_w8(0x800747D9 + blk, r);
 }
 
@@ -1743,7 +1743,7 @@ void func_80019954(s16 slot, u32 rec) {
 // across calls) wins and its colour goes to out[f]. Field value >= 16: the smallest value is kept locally, and its
 // colour goes to out[f] only when best[f] is still 0 after the band. Returns the field bits.
 // `out` / `best`: the caller's stack arrays of two u16 (host).
-u32 func_8001A4CC(u32 pal, s32 band, u16 *out, u16 *best) {
+u32 layer_palette_scan(u32 pal, s32 band, u16 *out, u16 *best) {
     u32 result = 0;      // a0
     u16 low_val[2];      // sp+0: the smallest field value >= 16 (starts 255)
     u16 low_colour[2];   // sp+8: its colour
@@ -1782,11 +1782,11 @@ u32 func_8001A4CC(u32 pal, s32 band, u16 *out, u16 *best) {
     return result;
 }
 
-// N64 0x8001A65C: runs func_8001A4CC over the palettes (+36) of slot `slot`'s parts named by the 0-ended list
+// N64 0x8001A65C: runs layer_palette_scan over the palettes (+36) of slot `slot`'s parts named by the 0-ended list
 // `list` whose entry (s16 at `entries` + 4 i) is nonzero and whose kind (0x800470D4[part]) is nonzero: band
 // `band` & 0xFF for kind 8, else 0. best / out start at 0 and are shared by all parts. Stores the two out colours
 // at `dst` (N64 address) when nonzero; returns the OR of the field bits.
-u32 func_8001A65C(s16 slot, u32 entries, u32 list, s32 band, u32 dst) {
+u32 layer_palette_keys(s16 slot, u32 entries, u32 list, s32 band, u32 dst) {
     u16 best[2];  // sp+16
     u16 out[2];   // sp+24
     for (u32 f = 0; f < 2; f++) {
@@ -1805,7 +1805,7 @@ u32 func_8001A65C(s16 slot, u32 entries, u32 list, s32 band, u32 dst) {
             continue;
         const u32 pal = mem_u32(0x8009B0F4 + 52 * (u32)part + parts);  // the part record's palette (+36)
         const s32 b = (kind == 8) ? (s32)((u32)band & 0xFF) : 0;
-        bits |= func_8001A4CC(pal, b, out, best);
+        bits |= layer_palette_scan(pal, b, out, best);
     }
     if (dst != 0)
         for (u32 f = 0; f < 2; f++)
@@ -1813,22 +1813,22 @@ u32 func_8001A65C(s16 slot, u32 entries, u32 list, s32 band, u32 dst) {
     return bits;
 }
 
-// N64 0x8001A7C8: returns 5 (func_800178FC's limit for src+1, stored at rec+597).
-s32 func_8001A7C8() { return 5; }
+// N64 0x8001A7C8: returns 5 (appearance_build's limit for src+1, stored at rec+597).
+s32 appearance_skin_tone_limit() { return 5; }
 
-// N64 0x8001A7D0: returns 7 (func_800178FC's limit for src+10, stored at rec+598).
-s32 func_8001A7D0() { return 7; }
+// N64 0x8001A7D0: returns 7 (appearance_build's limit for src+10, stored at rec+598).
+s32 appearance_hair_colour_limit() { return 7; }
 
 // N64 0x8001A7D8: returns 8.
-s32 func_8001A7D8() { return 8; }
+s32 appearance_body_limit() { return 8; }
 
 // N64 0x8001A7E0: returns 87.
-s32 func_8001A7E0() { return 87; }
+s32 appearance_lower_limit() { return 87; }
 
-// N64 0x8001A7E8: option count for one appearance slot of the wrestler-appearance builder (func_800178FC, its only
+// N64 0x8001A7E8: option count for one appearance slot of the wrestler-appearance builder (appearance_build, its only
 // caller). Reads the record that the pointer table 0x80044E60 holds for index `idx`: 0x3A (58) when the record's
 // s16 words +4, +2 and +34 are all zero, else 0. The caller clamps its byte to this count.
-s32 func_8001A7E8(s8 unused_a0, s8 idx) {
+s32 appearance_upper_limit(s8 unused_a0, s8 idx) {
     (void)unused_a0;  // a0 is set up by the caller but never read
     u32 rec = mem_u32(0x80044E60 + (u32)((s32)idx * 4));  // pointer table 0x80044E60 (s8 index, not checked)
     if (mem_s16(rec + 4) != 0)
@@ -1838,9 +1838,9 @@ s32 func_8001A7E8(s8 unused_a0, s8 idx) {
     return mem_s16(rec + 34) == 0 ? 0x3A : 0;  // sltiu / subu / andi 0x3A
 }
 
-// N64 0x8001A82C: option count for another appearance slot (caller func_800178FC). Same record as func_8001A7E8
+// N64 0x8001A82C: option count for another appearance slot (caller appearance_build). Same record as appearance_upper_limit
 // (pointer table 0x80044E60 at `idx`): 21 when its s16 words +4, +2 and +34 are all zero, else 10.
-s32 func_8001A82C(s8 unused_a0, s8 idx) {
+s32 appearance_headwear_limit(s8 unused_a0, s8 idx) {
     (void)unused_a0;  // a0 is set up by the caller but never read
     u32 rec = mem_u32(0x80044E60 + (u32)((s32)idx * 4));  // pointer table 0x80044E60 (s8 index, not checked)
     if (mem_s16(rec + 4) != 0)
@@ -1852,83 +1852,83 @@ s32 func_8001A82C(s8 unused_a0, s8 idx) {
     return 10;
 }
 
-// N64 0x8001A86C: constant option count (7) for an appearance slot (caller func_800178FC passes three s8 values,
+// N64 0x8001A86C: constant option count (7) for an appearance slot (caller appearance_build passes three s8 values,
 // not read).
-s32 func_8001A86C(s8 a0, s8 a1, s8 a2) {
+s32 appearance_item27_limit(s8 a0, s8 a1, s8 a2) {
     (void)a0; (void)a1; (void)a2;
     return 7;
 }
 
-// N64 0x8001A874: constant option count (6) for an appearance slot (caller func_800178FC passes three s8 values,
+// N64 0x8001A874: constant option count (6) for an appearance slot (caller appearance_build passes three s8 values,
 // not read).
-s32 func_8001A874(s8 a0, s8 a1, s8 a2) {
+s32 appearance_item30_limit(s8 a0, s8 a1, s8 a2) {
     (void)a0; (void)a1; (void)a2;
     return 6;
 }
 
-// N64 0x8001A87C: constant option count (7) for an appearance slot (caller func_800178FC passes three s8 values,
+// N64 0x8001A87C: constant option count (7) for an appearance slot (caller appearance_build passes three s8 values,
 // not read).
-s32 func_8001A87C(s8 a0, s8 a1, s8 a2) {
+s32 appearance_item39_limit(s8 a0, s8 a1, s8 a2) {
     (void)a0; (void)a1; (void)a2;
     return 7;
 }
 
-// N64 0x8001A884: constant option count (19) for an appearance slot (caller func_800178FC passes three s8 values,
+// N64 0x8001A884: constant option count (19) for an appearance slot (caller appearance_build passes three s8 values,
 // not read).
-s32 func_8001A884(s8 a0, s8 a1, s8 a2) {
+s32 appearance_item42_limit(s8 a0, s8 a1, s8 a2) {
     (void)a0; (void)a1; (void)a2;
     return 19;
 }
 
-// N64 0x8001A88C: constant option count (32) for an appearance slot (caller func_800178FC passes three s8 values,
+// N64 0x8001A88C: constant option count (32) for an appearance slot (caller appearance_build passes three s8 values,
 // not read).
-s32 func_8001A88C(s8 a0, s8 a1, s8 a2) {
+s32 appearance_item48_limit(s8 a0, s8 a1, s8 a2) {
     (void)a0; (void)a1; (void)a2;
     return 32;
 }
 
-// N64 0x8001A894: constant option count (27) for an appearance slot (caller func_800178FC, no arguments set up).
-s32 func_8001A894() {
+// N64 0x8001A894: constant option count (27) for an appearance slot (caller appearance_build, no arguments set up).
+s32 appearance_item36_limit() {
     return 27;
 }
 
-// N64 0x8001A89C: constant option count (5) for an appearance slot (caller func_800178FC, no arguments set up).
-s32 func_8001A89C() {
+// N64 0x8001A89C: constant option count (5) for an appearance slot (caller appearance_build, no arguments set up).
+s32 appearance_item9_limit() {
     return 5;
 }
 
-// N64 0x8001A8A4: constant option count (51) for an appearance slot (caller func_800178FC passes one s8, not read).
-s32 func_8001A8A4(s8 a0) {
+// N64 0x8001A8A4: constant option count (51) for an appearance slot (caller appearance_build passes one s8, not read).
+s32 appearance_item12_limit(s8 a0) {
     (void)a0;
     return 51;
 }
 
-// N64 0x8001A8AC: constant option count (16) for an appearance slot (caller func_800178FC passes two s8 values,
+// N64 0x8001A8AC: constant option count (16) for an appearance slot (caller appearance_build passes two s8 values,
 // not read).
-s32 func_8001A8AC(s8 a0, s8 a1) {
+s32 appearance_item15_limit(s8 a0, s8 a1) {
     (void)a0; (void)a1;
     return 16;
 }
 
-// N64 0x8001A8B4: option count for an appearance slot (caller func_800178FC). Reads the record that the pointer
+// N64 0x8001A8B4: option count for an appearance slot (caller appearance_build). Reads the record that the pointer
 // table 0x80046750 holds for index `idx` (the third argument): 0x33 (51) when its s16 word +4 is zero, else 0.
-s32 func_8001A8B4(s8 unused_a0, s8 unused_a1, s8 idx) {
+s32 appearance_item18_limit(s8 unused_a0, s8 unused_a1, s8 idx) {
     (void)unused_a0; (void)unused_a1;  // set up by the caller but never read
     u32 rec = mem_u32(0x80046750 + (u32)((s32)idx * 4));  // pointer table 0x80046750 (s8 index, not checked)
     return mem_s16(rec + 4) == 0 ? 0x33 : 0;  // sltiu / subu / andi 0x33
 }
 
 // N64 0x8001A8DC: returns 32.
-s32 func_8001A8DC() {
+s32 appearance_item21_limit() {
     return 32;
 }
 
 // N64 0x8001A8E4: returns 32.
-s32 func_8001A8E4() {
+s32 appearance_face_detail_limit() {
     return 32;
 }
 
-// Not in the original as a function (the asm inlines this loop twice in func_8001BB84): for each of the 5 part
+// Not in the original as a function (the asm inlines this loop twice in ring_tick): for each of the 5 part
 // records (52 bytes) from `parts`, each of its vertices (count s8 at +2, 16-byte vertices from the pointer at +20):
 // a vertex at y >= 91 gets y = 540 - prev when x * z < 0, else 540 + prev; a lower one gets y = -jitter when x is 0,
 // else y = jitter when z is 0 (else it keeps its y). Every vertex's alpha byte (+15) is set to `alpha`.
@@ -1963,7 +1963,7 @@ static void func_8001BB84_vtx_pass(u32 parts, s32 prev, s32 jitter, u8 alpha) {
 // target flips to -0.3 x itself and the step becomes (target - height) / 6, or, once |target| < 0.1, all three are
 // cleared. The ring node (0x80075C90) is raised to the height and its tree updated. In arena kind 1 (0x8007CE84)
 // a fade level 0-192 (`a`, or from the camera's ground distance when `a` < 0) and a wobble (+-2 while the countdown
-// 0x8007CE86 runs) are written into two sets of scenery vertices when either changed. Then func_8001CFA8.
+// 0x8007CE86 runs) are written into two sets of scenery vertices when either changed. Then backdrop_animate.
 // - |target - height| > 0.1: height += step. Else target = -(target x 0.3) in double; |target| < 0.1 clears target,
 //   height and step, else step = (target - height) x (1/6) in double.
 // - mtx_set_translation(node +28, 0, height, 0); node_tree_update(node).
@@ -1973,7 +1973,7 @@ static void func_8001BB84_vtx_pass(u32 parts, s32 prev, s32 jitter, u8 alpha) {
 //   get func_8001BB84_vtx_pass(prev wobble, jitter, level), where jitter = 3 x (rng_main() % 3 - 1) when the previous
 //   wobble is nonzero, else 0; if the wobble changed, the parts at 0x8007789C get the same pass (a new jitter) with
 //   alpha 255. Then the level and the wobble are stored.
-void func_8001BB84(f32 a) {
+void ring_tick(f32 a) {
     const u32 target = 0x8007CE88;  // f32: ring bounce target
     const u32 height = 0x8007CE8C;  // f32: ring bounce height
     const u32 step = 0x8007CE90;    // f32: ring bounce step per frame
@@ -2052,7 +2052,7 @@ void func_8001BB84(f32 a) {
             mem_w8(0x80047C11, (u8)wobble);
         }
     }
-    func_8001CFA8();
+    backdrop_animate();
 }
 
 }  // namespace wm2000

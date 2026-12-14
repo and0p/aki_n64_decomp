@@ -98,9 +98,9 @@ enum Id : s32 {
     LeaveRingTowardRaisedPlace = 44,
     /// 45, ai_mode_43_leave_ring. Out through the ropes by the opponent's ring quarter (d-pad down past z 498); set from the raised place (flags5c 0x40) toward a target on the floor, and when out of the fall.
     LeaveRaisedPlaceToFloor = 45,
-    /// 46, ai_mode_46_walk. In the ring with the opponent on the floor (flags5c 0x20): walks the ropes to it and goes out at it.
-    WalkToOpponent = 46,
-    /// 47, ai_mode_46_walk. As WalkToOpponent with the opponent in the raised place (flags5c 0x40); first steps back toward the middle (x past +-140).
+    /// 46, ai_mode_46_walk. In the ring with the opponent on the floor (flags5c 0x20): walks the ropes to it and goes out at it with A, the dive (situation 27). Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk).
+    DiveAtOpponentOnFloor = 46,
+    /// 47, ai_mode_46_walk. As DiveAtOpponentOnFloor with the opponent in the raised place (flags5c 0x40); first steps back toward the middle (x past +-140).
     WalkToOpponentOnRaisedPlace = 47,
     /// 48, ai_mode_48_taunt_unless_special. Runs ai_stick_taunt unless the meter is in a mode (flags_ee 0x06) or the taunt trait is 2, then Think.
     TauntUnlessMeterMode = 48,
@@ -130,8 +130,8 @@ enum Id : s32 {
     ApronWaitAndTaunt = 60,
     /// 61, ai_mode_61_grapple_move. Runs at the opponent and presses a picked running grapple move within reach.
     RunThenMove = 61,
-    /// 62, ai_mode_62_c_left. C-left (pin) once, then waits through the cover approach.
-    PressCLeftAtDownedOpponent = 62,
+    /// 62, ai_mode_62_c_left. C-left once, then waits while the CPU turns the downed opponent over (situation 58, state 0x39 FlipDownedOpponentAttacker). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour).
+    FlipDownedOpponent = 62,
     /// 63, ai_mode_63_react_dazed. While dazed, knocked back or off balance, struggles with a button picked by what the opponent does.
     ReactToDazedOpponent = 63,
     /// 64, ai_mode_64_get_up. Decides what to do while getting up (block, get-up strike, focus switch).

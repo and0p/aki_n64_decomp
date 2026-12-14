@@ -129,7 +129,7 @@ void tex_pair_load(u32 pair, s16 file, s16 palette) {
         file_lookup(tex_rec, (u16)file);
         if (mem_u32(pair) != 0) {
             if ((s32)tex_rec[2] < 2057) goto read_tex;
-            func_800009A0(mem_u32(pair));  // heap free; the word is not cleared (overwritten just below)
+            heap_free(mem_u32(pair));  // heap free; the word is not cleared (overwritten just below)
         }
         if ((s32)tex_rec[2] < 2056) tex_rec[2] = 2056;
         mem_w32(pair, heap_alloc(tex_rec[2]));
@@ -140,7 +140,7 @@ void tex_pair_load(u32 pair, s16 file, s16 palette) {
         file_lookup(pal_rec, (u16)palette);
         if (mem_u32(pair + 4) != 0) {
             if ((s32)pal_rec[2] < 33) goto read_pal;
-            func_800009A0(mem_u32(pair + 4));  // heap free; the word is not cleared (overwritten just below)
+            heap_free(mem_u32(pair + 4));  // heap free; the word is not cleared (overwritten just below)
         }
         if ((s32)pal_rec[2] < 32) pal_rec[2] = 32;
         mem_w32(pair + 4, heap_alloc(pal_rec[2]));
@@ -236,11 +236,11 @@ void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha) {
 // No Mercy: node_free_buffers (0x8000FFE4). No difference found (identical machine code).
 void node_free_buffers(u32 node) {
     if (mem_u32(node + 12) != 0) {
-        func_800009A0(mem_u32(node + 12));  // heap free
+        heap_free(mem_u32(node + 12));  // heap free
         mem_w32(node + 12, 0);
     }
     if (mem_u32(node + 16) != 0) {
-        func_800009A0(mem_u32(node + 16));  // heap free
+        heap_free(mem_u32(node + 16));  // heap free
         mem_w32(node + 16, 0);
     }
 }
@@ -253,7 +253,7 @@ void sprite_free(u32 sprite) {
     if (mem_u8(sprite + 0) == 0) return;
     mem_w8(sprite + 0, 0);
     if (mem_u32(sprite + 16) != 0) {
-        func_800009A0(mem_u32(sprite + 16));  // heap free: the block holding +20..+28
+        heap_free(mem_u32(sprite + 16));  // heap free: the block holding +20..+28
         mem_w32(sprite + 16, 0);
         mem_w32(sprite + 20, 0);
         mem_w32(sprite + 24, 0);
@@ -262,16 +262,16 @@ void sprite_free(u32 sprite) {
         const u32 offs[3] = {20, 24, 28};  // vertex buffer, display lists
         for (u32 k = 0; k < 3; k++) {
             if (mem_u32(sprite + offs[k]) == 0) continue;
-            if (mem_u32(sprite + 48) == 0) func_800009A0(mem_u32(sprite + offs[k]));  // heap free unless shared
+            if (mem_u32(sprite + 48) == 0) heap_free(mem_u32(sprite + offs[k]));  // heap free unless shared
             mem_w32(sprite + offs[k], 0);
         }
     }
     if (mem_u32(sprite + 32) != 0) {
-        func_800009A0(mem_u32(sprite + 32));  // heap free: texture
+        heap_free(mem_u32(sprite + 32));  // heap free: texture
         mem_w32(sprite + 32, 0);
     }
     if (mem_u32(sprite + 36) != 0) {
-        func_800009A0(mem_u32(sprite + 36));  // heap free: palette
+        heap_free(mem_u32(sprite + 36));  // heap free: palette
         mem_w32(sprite + 36, 0);
     }
 }
@@ -280,11 +280,11 @@ void sprite_free(u32 sprite) {
 // No Mercy: ptr_pair_free (0x80010120). No difference found (identical machine code).
 void ptr_pair_free(u32 pair) {
     if (mem_u32(pair) != 0) {
-        func_800009A0(mem_u32(pair));  // heap free
+        heap_free(mem_u32(pair));  // heap free
         mem_w32(pair, 0);
     }
     if (mem_u32(pair + 4) != 0) {
-        func_800009A0(mem_u32(pair + 4));  // heap free
+        heap_free(mem_u32(pair + 4));  // heap free
         mem_w32(pair + 4, 0);
     }
 }
@@ -316,11 +316,11 @@ void tex_mirror_x(u32 tex) {
             base += width;
         }
     }
-    func_800009A0(tmp);  // heap free
+    heap_free(tmp);  // heap free
 }
 
 // N64 0x8000F804: loads `count` mesh parts into the 52-byte records at `parts` (mesh_part_load with the s16 ids at
-// `files`; for a nonzero u16 p at `palettes`, palette_load(part, p + 1, p), then material_dl_build(part, 1)) and
+// `files`; for a nonzero u16 p at `palettes`, texture_load_bind_shared(part, p + 1, p), then material_dl_build(part, 1)) and
 // returns one display list (heap, count * 16 + 64 bytes) drawing them: render mode, a combiner and cycle type
 // chosen by the lights-tinted flag 0x800413A2 (two-cycle when set); then per part with a palette and a positive
 // +1: G_VTX of its vertex buffer (+20) when set (count +2, base +3), and G_DL to +24, or to +28 when +24 is zero;
@@ -336,7 +336,7 @@ u32 scenery_object(u32 parts, u32 files, u32 palettes, s16 count) {
         mesh_part_load(part, mem_s16(files + 2 * i));
         const u32 p = mem_u16(palettes + 2 * i);
         if (p != 0) {
-            palette_load(part, (s32)(s16)(p + 1), (s32)(s16)p);
+            texture_load_bind_shared(part, (s32)(s16)(p + 1), (s32)(s16)p);
             material_dl_build(part, 1);
         }
     }
@@ -406,7 +406,7 @@ void vtx_set_xy(u32 vtx, s16 x, s16 y, u16 s, u16 t, u8 r, u8 g, u8 b, u8 a) {
 }
 
 // N64 0x8000FA6C: frees a scenery object: for each of `count` 52-byte part records, the shared texture / palette
-// release (as func_8000BEA8, inline), then the part free (as sprite_free, inline); then the object's display list
+// release (as texture_release_shared, inline), then the part free (as sprite_free, inline); then the object's display list
 // `dl` (heap free).
 // - The loop is a do-while over the records with an unsigned end test (parts + 52 x count): any nonzero count runs
 //   at least once (a negative count runs once).
@@ -414,13 +414,13 @@ void vtx_set_xy(u32 vtx, s16 x, s16 y, u16 s, u16 t, u8 r, u8 g, u8 b, u8 a) {
 //   cleared; else +20, +24, +28 each freed unless +48 (shared) is set, and cleared; then +32 / +36 freed and
 //   cleared when set (always 0 by then: the release above has cleared them).
 // No Mercy: scenery_object_free (0x800105B4). texture_release_shared and sprite_free are inline here (the cache
-// release without No Mercy's zeroing of the record's data word, see func_8000BEA8); the loop is a do-while.
-void func_8000FA6C(u32 parts, u32 dl, s16 count) {
+// release without No Mercy's zeroing of the record's data word, see texture_release_shared); the loop is a do-while.
+void scenery_object_free(u32 parts, u32 dl, s16 count) {
     const s32 n = count;
     if (n != 0) {
         u32 part = parts;
         do {
-            // Shared texture (+32) and palette (+36) release (func_8000BEA8 inline).
+            // Shared texture (+32) and palette (+36) release (texture_release_shared inline).
             for (u32 off = 32; off <= 36; off += 4) {
                 const u32 data = mem_u32(part + off);
                 if (data == 0)
@@ -441,8 +441,8 @@ void func_8000FA6C(u32 parts, u32 dl, s16 count) {
                             mem_w32(0x800413A4, mem_u32(rec + 0));
                         else
                             mem_w32(prev + 0, mem_u32(rec + 0));
-                        func_800009A0(mem_u32(rec + 4));  // heap free: the cached data
-                        func_800009A0(rec);               // heap free: the cache record
+                        heap_free(mem_u32(rec + 4));  // heap free: the cached data
+                        heap_free(rec);               // heap free: the cache record
                     }
                 }
                 mem_w32(part + off, 0);
@@ -451,7 +451,7 @@ void func_8000FA6C(u32 parts, u32 dl, s16 count) {
             if (mem_u8(part + 0) != 0) {
                 mem_w8(part + 0, 0);
                 if (mem_u32(part + 16) != 0) {
-                    func_800009A0(mem_u32(part + 16));  // heap free: the one block
+                    heap_free(mem_u32(part + 16));  // heap free: the one block
                     mem_w32(part + 16, 0);
                     mem_w32(part + 20, 0);
                     mem_w32(part + 24, 0);
@@ -461,30 +461,30 @@ void func_8000FA6C(u32 parts, u32 dl, s16 count) {
                         if (mem_u32(part + off) == 0)
                             continue;
                         if (mem_u32(part + 48) == 0)  // not shared
-                            func_800009A0(mem_u32(part + off));
+                            heap_free(mem_u32(part + off));
                         mem_w32(part + off, 0);
                     }
                 }
                 if (mem_u32(part + 32) != 0) {
-                    func_800009A0(mem_u32(part + 32));
+                    heap_free(mem_u32(part + 32));
                     mem_w32(part + 32, 0);
                 }
                 if (mem_u32(part + 36) != 0) {
-                    func_800009A0(mem_u32(part + 36));
+                    heap_free(mem_u32(part + 36));
                     mem_w32(part + 36, 0);
                 }
             }
             part += 52;
         } while (part < parts + (u32)(n * 52));
     }
-    func_800009A0(dl);  // heap free: the object's display list
+    heap_free(dl);  // heap free: the object's display list
 }
 
 // N64 0x8000FD38: points `node` at part `index` of the 52-byte part table `table`, drawn through its display
 // record: node +26 = part +6 (byte), node +12 = part +20 (the vertices), node_attach_display(node, (s8) part +2);
 // then the node's record (+20): +0 = 1, s16 +44 = (s8) part +2, s16 +46 = (s8) part +3, +52 = `dl`, +48 = part +20.
 // No Mercy: node_bind_model_ex (0x80010688). No difference found.
-void func_8000FD38(u32 node, u32 table, u32 dl, s16 index) {
+void node_bind_model_ex(u32 node, u32 table, u32 dl, s16 index) {
     const u32 part = table + 52u * (u32)(s32)index;
     mem_w8(node + 26, mem_u8(part + 6));
     mem_w32(node + 12, mem_u32(part + 20));

@@ -12,7 +12,7 @@ namespace revenge {
 // their three message queues and their rope bytes, builds 19 translation matrices from the byte pairs at
 // 0x800307C2, opens the cartridge's PI handle and turns animation sounds on.
 // - First call: a 4-byte buffer; for files 3641-7657: file_lookup, rom_dma 4 bytes from the file's ROM address,
-//   its two u16s to 0x8006A2B0 + 4 x i / +2, func_80008574(file) (result unused); the buffer is freed.
+//   its two u16s to 0x8006A2B0 + 4 x i / +2, anim_frame_count(file) (result unused); the buffer is freed.
 // - File 527: heap_alloc(size) to A_ANIM_RECORDS, file_read into it.
 // - Slots 0-3: stream buffer heap_alloc(25088) to 0x800485A0 + 4 x slot; the stream record's +0 = 1, +2 = 0,
 //   +4 = -1, +0x18 = -1, +0x1A = -1; queues +0x5C (message +0x8C), +0x90 (message +0xF0), +0xA8 (message +0xF4),
@@ -20,7 +20,7 @@ namespace revenge {
 // - Matrices 0x80074EC0 + 64 x m (m 0-18): mtx_translate(-(f32)s8 [0x800307C2 + 2 m],
 //   -(f32)s8 [0x800307C3 + 2 m], 0) (the s8 pairs at 0x800307C0, pair 0 unused).
 // - osCartRomInit's handle to 0x8004859C; s16 0x8006E440 (No Mercy A_ANIM_SOUND_ON) = 1.
-void models_init() {
+void anim_system_init() {
     if (mem_u32(0x80030830) != 0) {  // u32: the animation frame-count table still to be read
         const u32 buf = heap_alloc(4);
         for (u32 i = 0; i < 4017; i++) {
@@ -30,7 +30,7 @@ void models_init() {
             // 0x800669CC + 4 x file: per animation file, two u16 from its header (+2 the frame count)
             mem_w16(0x8006A2B0 + 4 * i, mem_u16(buf + 0));
             mem_w16(0x8006A2B2 + 4 * i, mem_u16(buf + 2));
-            func_80008574((s16)(3641 + i));  // reads the entry back; result unused
+            anim_frame_count((s16)(3641 + i));  // reads the entry back; result unused
         }
         heap_free(buf);
         mem_w32(0x80030830, 0);
@@ -80,9 +80,9 @@ void models_init() {
 //   node is skipped. Node 19's +8 = 0.
 // - Costume +4 nonzero: node 20 (mode byte from node 5) is set up under node 5 with that file and is node 5's
 //   +4; else node 20 is hidden (mode 0x80, +0 = 0), its display record cleared, node 5's +4 = 0.
-// - func_80005014 links seven groups of nodes, then nudges node 12's and 19's records (+16 -= 5), copies node
+// - mesh_split_seam links seven groups of nodes, then nudges node 12's and 19's records (+16 -= 5), copies node
 //   4's record +20 to node 3's, and sets +36 of nodes 7 / 14 (-5), 6 / 13 (-7), 8 / 15 (7).
-void model_build_nodes(s16 slot) {
+void model_nodes_build(s16 slot) {
     const s32 s = slot;
     const u32 pool = 0x8007C3D0 + 16 * (u32)s;  // the slot's Vtx / Gfx pool
     const u32 name = mem_u16(0x8006A2A4 + 2 * (u32)s);
@@ -135,13 +135,13 @@ void model_build_nodes(s16 slot) {
         }
         mem_w32(nodes + 1104, 0);
     }
-    func_80005014(nodes + 440, parts + 88, nodes + 220, nodes + 660);
-    func_80005014(nodes + 880, parts + 176, nodes + 660, nodes + 1100);
-    func_80005014(nodes + 1540, parts + 308, nodes + 1320, nodes + 220);
-    func_80005014(nodes + 3080, parts + 616, nodes + 2860, nodes + 220);
-    func_80005014(nodes + 2420, parts + 484, nodes + 1980, nodes + 2640);
-    func_80005014(nodes + 3520, parts + 704, nodes + 3740, nodes + 4180);
-    func_80005014(nodes + 220, parts + 44, nodes + 1540, nodes + 3080);
+    mesh_split_seam(nodes + 440, parts + 88, nodes + 220, nodes + 660);
+    mesh_split_seam(nodes + 880, parts + 176, nodes + 660, nodes + 1100);
+    mesh_split_seam(nodes + 1540, parts + 308, nodes + 1320, nodes + 220);
+    mesh_split_seam(nodes + 3080, parts + 616, nodes + 2860, nodes + 220);
+    mesh_split_seam(nodes + 2420, parts + 484, nodes + 1980, nodes + 2640);
+    mesh_split_seam(nodes + 3520, parts + 704, nodes + 3740, nodes + 4180);
+    mesh_split_seam(nodes + 220, parts + 44, nodes + 1540, nodes + 3080);
     u32 rec = mem_u32(nodes + 2660);  // node 12 +20
     mem_wf32(rec + 16, mem_f32(rec + 16) - 5.0f);
     rec = mem_u32(nodes + 4200);  // node 19 +20
@@ -162,13 +162,13 @@ void model_build_nodes(s16 slot) {
 // N64 0x8000C1B8: loads the textures of wrestler `slot`'s parts, in two halves (`which` 0: parts 1-12, the
 // head (part 4), part 5 and the alternate-look pair; nonzero: parts 13-19 and part 20).
 // - The body texture table: 0x800360F0[kind & 0x7F][0x8007DFBC[slot]], entry costume +22; per part k with
-//   s8 0x80031088[k] = t >= 0: palette_load(part k, table[t] +4, table[t] +2, slot, k).
-// - which 0: palette_load(part 4, costume +8, +6, slot, 4); texture_load_bind(part 5, costume +12, +10); costume
+//   s8 0x80031088[k] = t >= 0: texture_load_bind_recolour(part k, table[t] +4, table[t] +2, slot, k).
+// - which 0: texture_load_bind_recolour(part 4, costume +8, +6, slot, 4); texture_load_bind(part 5, costume +12, +10); costume
 //   +18 nonzero: tex_pair_load(0x80070458 + 8 x slot, costume +20, +18), the slot's alternate-look byte
 //   0x800706A4 = 1 and the u16 0x80073E90[slot] = the size of file costume +18; else the byte = 0.
 // - which nonzero: parts 13-19 as above, and each but 15 whose texture file is below 2541 is mirrored
 //   (sprite_flip_x); then costume +4 nonzero: texture_load_bind(part 20, costume +16, +14).
-void model_load_textures(s16 slot, s16 which) {
+void model_load_parts(s16 slot, s16 which) {
     const s32 s = slot;
     const u32 name = mem_u16(0x8006A2A4 + 2 * (u32)s);
     const u32 bank4 = (name >> 6) & 0x7C;
@@ -189,10 +189,10 @@ void model_load_textures(s16 slot, s16 which) {
         for (u32 k = 1; k < 13; k++) {
             const s32 t = mem_s8(0x80031088 + k);
             if (t >= 0)
-                palette_load(part, mem_s16(texs + 4 * (u32)t + 4), mem_s16(texs + 4 * (u32)t + 2), slot, (s16)k);
+                texture_load_bind_recolour(part, mem_s16(texs + 4 * (u32)t + 4), mem_s16(texs + 4 * (u32)t + 2), slot, (s16)k);
             part += 44;
         }
-        palette_load(parts + 176, mem_s16(costume + 8), mem_s16(costume + 6), slot, 4);
+        texture_load_bind_recolour(parts + 176, mem_s16(costume + 8), mem_s16(costume + 6), slot, 4);
         texture_load_bind(parts + 220, mem_s16(costume + 12), mem_s16(costume + 10));
         if (mem_s16(costume + 18) != 0) {
             tex_pair_load(0x80070458 + 8 * (u32)s, mem_s16(costume + 20), mem_s16(costume + 18));
@@ -209,7 +209,7 @@ void model_load_textures(s16 slot, s16 which) {
         for (u32 k = 13; k < 20; k++) {
             if (mem_s8(sel) >= 0) {
                 const s32 t = mem_s8(sel);
-                palette_load(part, mem_s16(texs + 4 * (u32)t + 4), mem_s16(texs + 4 * (u32)t + 2), slot, (s16)k);
+                texture_load_bind_recolour(part, mem_s16(texs + 4 * (u32)t + 4), mem_s16(texs + 4 * (u32)t + 2), slot, (s16)k);
                 if (k != 15) {
                     const s32 t2 = mem_s8(sel);  // read again
                     if (mem_s16(texs + 4 * (u32)t2 + 4) < 2541)
@@ -348,10 +348,10 @@ s16 wrestler_voice_sound(s16 slot, s16 n) {
     return mem_s16(0x80030DD4 + 2 * (u32)v);
 }
 
-// N64 0x8000EDC4: sets up the arena's objects: calls func_8000F314 (which binds the crowd nodes' models,
+// N64 0x8000EDC4: sets up the arena's objects: calls arena_crowd_swap (which binds the crowd nodes' models,
 // alternating the two palette sets each call).
-void arena_objects_init() {
-    func_8000F314();
+void crowd_animate() {
+    arena_crowd_swap();
 }
 
 // N64 0x8000EF90: builds the arena's crowd: six scenery objects (the arena's stage pair from the per-arena tables
@@ -361,7 +361,7 @@ void arena_objects_init() {
 // - Nodes 1-4: kind 0, bound to the first stands object (node 4: the arena's first object), added to the draw
 //   list, display record +36 = 2992, turned (k & 3) x 90 degrees about y.
 // - Nodes 5-7: kind 5, bound to the first small object, turned (k & 3) x 90 degrees.
-// - Node 7's +8 = 0; the tree is updated (func_80001DC4).
+// - Node 7's +8 = 0; the tree is updated (node_tree_update).
 void arena_crowd_build() {
     const u32 nodes = 0x80056950;  // the crowd's eight render nodes, 220 bytes each
     s32 arena = mem_s16(0x80059D82);  // s16: the arena
@@ -409,20 +409,20 @@ void arena_crowd_build() {
         k++;
     }
     mem_w32(nodes + 220 * k - 212, 0);  // node 7's +8: end of the sibling chain
-    func_80001DC4(nodes);
+    node_tree_update(nodes);
 }
 
 // N64 0x80012CD0: per frame, places the four loose objects' render nodes (0x8005A3C0 + 220 x i) from their
 // model records (A_OBJ_MODELS + 92 x i) and the four held-object nodes (0x8005A730 + 220 x i).
 // - Record +3 (type) not -1: types below 11 get the rotation of the three s32 angles (+0x10 / +0x14 / +0x18,
 //   x 0.087890625 degrees) times a y turn (+0x1C) into node +28; types 11 and up are drawn by object_fx_draw
-//   and get func_8001A490(node +28, 0, pos - the camera point from func_800056CC). Then the translation
+//   and get func_8001A490(node +28, 0, pos - the camera point from camera_eye_get). Then the translation
 //   (+4 / +8 / +0xC), the tree update, the world point of the origin into +0x20 and, with a probe count (+1),
 //   the probe points (s8 tables 0x80036D30 / 0x80036D38 from index count) into +0x2C (12 bytes each); the
 //   node's mode byte is the holder's (+2) node 17 mode byte.
 // - Then, when s8 0x80070478[2 i] is not -1, node 0x8005A730 + 220 x i takes the mode byte of slot i's node
 //   0x80070479[2 i] and its tree is updated.
-void weapons_draw() {
+void objects_draw() {
     const f64 k_deg = 0.087890625;  // 0x8003B310: 360 / 4096
     for (u32 i = 0; i < 4; i++) {
         const u32 rec = A_OBJ_MODELS + 92 * i;
@@ -439,11 +439,11 @@ void weapons_draw() {
                 const f32 az = (f32)((f64)mem_s32(rec + 0x18) * k_deg);
                 mtx_rotate_joint(rot, ax, ay, az);
                 mtx_rotate_y(yaw, (f32)((f64)mem_s32(rec + 0x1C) * k_deg));
-                func_80001C28(rot, yaw, obj_m);  // into node +28 in the original
+                mtx_mul(rot, yaw, obj_m);  // into node +28 in the original
             } else {
                 object_fx_draw((s16)i);
                 f32 cx, cy, cz;  // sp+160 / 164 / 168
-                func_800056CC(&cx, &cy, &cz);
+                camera_eye_get(&cx, &cy, &cz);
                 const f32 dx = mem_f32(rec + 0x4) - cx;
                 const f32 dy = mem_f32(rec + 0x8) - cy;
                 const f32 dz = mem_f32(rec + 0xC) - cz;
@@ -455,7 +455,7 @@ void weapons_draw() {
             mtx_set_translation(obj_m, mem_f32(rec + 0x4), mem_f32(rec + 0x8), mem_f32(rec + 0xC));
             for (u32 j = 0; j < 16; j++)
                 mem_wf32(m + 4 * j, obj_m[j]);
-            func_80001DC4(node);
+            node_tree_update(node);
             {
                 f32 ox, oy, oz;
                 mtx_mul_point(node + 92, 0.0f, 0.0f, 0.0f, &ox, &oy, &oz);
@@ -486,7 +486,7 @@ void weapons_draw() {
             const s32 k = mem_s8(0x80070479 + 2 * i);  // the slot's node index
             const u32 node = 0x8005A730 + 220 * i;      // the held object's render node
             mem_w8(node + 24, mem_u8(0x800651B8 + 220 * (u32)k + 5060 * i));  // slot i's node k mode byte
-            func_80001DC4(node);
+            node_tree_update(node);
         }
     }
 }
@@ -495,7 +495,7 @@ void weapons_draw() {
 // 24 bytes each) whose string word is -1; then every record still in use: a string inside the 2880-byte
 // string area (*0x8007FC3C) has its +64 / +68 words and first byte cleared, the bitmap (+4) is freed and the
 // record emptied; then the two buffers 0x80064AD0 / 0x80064AD4, the string area and the table.
-void hud_buffers_free() {
+void texts_free() {
     u32 rec = mem_u32(0x8007FC34);  // the 128 text records
     for (s32 i = 0; i < 128; i++) {
         if (mem_s32(rec + 0) == -1) {

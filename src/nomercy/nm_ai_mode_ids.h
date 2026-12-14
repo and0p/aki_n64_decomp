@@ -80,8 +80,8 @@ enum Id : s32 {
     DropOffApron = 35,
     /// 36, ai_mode_36_leave_ring. C-down then C-up toward an area: going through the ropes. Not yet seen in a recording: named from the code.
     LeaveRingThroughRopes = 36,
-    /// 37, ai_mode_37_walk. Not yet seen in a recording: named from the code.
-    WalkToOpponent = 37,
+    /// 37, ai_mode_37_walk. In the ring with the opponent on the floor (not the legal man near count-out): walks to the ropes on its side, along them to within 30, then A at it, the dive off the ropes (situation 26). Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk). Not yet seen in a recording: named from the code.
+    DiveAtOpponentOnFloor = 37,
     /// 38, ai_mode_38_evade_unless_special. Runs ai_stick_taunt unless the meter is in a mode, then Think. Not yet seen in a recording: named from the code.
     TauntUnlessMeterMode = 38,
     /// 39, ai_mode_39_walk_to_opponent. Walks to the opponent, detouring round a wall between them; in a ring-steps zone presses C-left to take the steps. Was FetchWeapon: nothing in it reads a weapon.
@@ -110,8 +110,8 @@ enum Id : s32 {
     ApronWaitAndTaunt = 50,
     /// 51, ai_mode_51_grapple_move. C-down, then a move by ai_mode_50_apron_wait_taunt's choice.
     RunThenMove = 51,
-    /// 52, ai_mode_52_c_left. Held while approaching a downed opponent (state 0x36). Not yet seen in a recording: named from the code.
-    PressCLeftAtDownedOpponent = 52,
+    /// 52, ai_mode_52_c_left. Holds C-left, then waits while the CPU turns the downed opponent over (situation 53, state 0x36 FlipDownedOpponentAttacker). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour). Not yet seen in a recording: named from the code.
+    FlipDownedOpponent = 52,
     /// 53, ai_mode_53_react_dazed. With a skill chance presses B, R or similar at a dazed, knocked-back or off-balance opponent.
     ReactToDazedOpponent = 53,
     /// 54, ai_mode_54_get_up. At the get-up's step 2 decides what to do as it rises.

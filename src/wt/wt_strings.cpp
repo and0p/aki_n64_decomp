@@ -23,7 +23,7 @@ u32 str_copy(u32 to, u32 from) {
 // wrestler; this one is a markup filter over a name string.
 // - the copy flag starts off; '<' / '{' turn it on, '>' / '}' turn it off;
 // - any other byte is copied while the flag is on; a lead byte (bit 7) takes its second byte with it.
-u32 attire_ptr(u32 to, u32 from) {
+u32 str_copy_marked(u32 to, u32 from) {
     u8 c = mem_u8(from);
     bool copying = false;
     while (c != 0) {

@@ -12,7 +12,7 @@ namespace nm {
 
 // ---- nm_match.cpp ----
 void match_main();
-void match_globals_init();
+void match_run();
 void match_frame();
 s32 match_rule_slot();
 void match_tick_stub();

@@ -41,9 +41,9 @@ static inline u8 nibble_add(u8 base, u32 n) {
 // Then the palette: bytes from palette-file entry `first` to sprite entry `base`, `count` entries but at most
 // (file size / 2) when the file size in bytes is below `count`, counted in bytes as a byte (2 * count & 0xFF), and
 // at most up to the end of the 16 entries (32 - 2 * base). With A_TLUT_GREYSCALE == 1 those entries are greyed
-// (func_8000BA34, No Mercy's tlut_greyscale).
+// (tlut_greyscale, No Mercy's tlut_greyscale).
 // No Mercy: sprite_tex_overlay (0x8000CEEC). No difference found (addresses only; heap free and the greying are
-// still func_800009A0 / func_8000BA34 in this game's symbols).
+// still heap_free / tlut_greyscale in this game's symbols).
 void sprite_tex_overlay(u32 sprite, u16 tex_file, u16 pal_file, u8 base, u8 count, u8 first, u8 mode) {
     if (!(mem_u8(mem_u32(sprite + 32) + 2) != 1 && tex_file != 0))
         return;
@@ -108,10 +108,10 @@ void sprite_tex_overlay(u32 sprite, u16 tex_file, u16 pal_file, u8 base, u8 coun
             mem_w8(to + i, mem_u8(from + i));
         u32 tl = mem_u32(sprite + 36) + 2u * base;
         if (mem_u16(A_TLUT_GREYSCALE) == 1)
-            func_8000BA34(tl, (u16)(n16 >> 1));  // greys the copied entries (No Mercy's tlut_greyscale)
+            tlut_greyscale(tl, (u16)(n16 >> 1));  // greys the copied entries (No Mercy's tlut_greyscale)
     }
-    func_800009A0(pal);  // heap free
-    func_800009A0(tex);  // heap free
+    heap_free(pal);  // heap free
+    heap_free(tex);  // heap free
 }
 
 // N64 0x8000C7D4: mirrors the sprite's texture (+32) left to right (tex_mirror_x). No callers known.
@@ -214,12 +214,12 @@ void node_buffers_free(u32 node, u32 rec) {
         return;
     mem_w8(rec, 0);
     if (mem_u32(node + 16) != 0) {
-        func_800009A0(mem_u32(node + 16));  // heap free
+        heap_free(mem_u32(node + 16));  // heap free
         mem_w32(node + 16, 0);
     }
     node_attach_display(node, 0);
     if (mem_u32(rec + 16) != 0) {
-        func_800009A0(mem_u32(rec + 16));  // heap free
+        heap_free(mem_u32(rec + 16));  // heap free
         mem_w32(rec + 16, 0);
         mem_w32(rec + 20, 0);
         mem_w32(rec + 24, 0);
@@ -227,26 +227,26 @@ void node_buffers_free(u32 node, u32 rec) {
     } else {
         if (mem_u32(rec + 20) != 0) {
             if (mem_u32(rec + 48) == 0)
-                func_800009A0(mem_u32(rec + 20));  // heap free
+                heap_free(mem_u32(rec + 20));  // heap free
             mem_w32(rec + 20, 0);
         }
         if (mem_u32(rec + 24) != 0) {
             if (mem_u32(rec + 48) == 0)
-                func_800009A0(mem_u32(rec + 24));
+                heap_free(mem_u32(rec + 24));
             mem_w32(rec + 24, 0);
         }
         if (mem_u32(rec + 28) != 0) {
             if (mem_u32(rec + 48) == 0)
-                func_800009A0(mem_u32(rec + 28));
+                heap_free(mem_u32(rec + 28));
             mem_w32(rec + 28, 0);
         }
     }
     if (mem_u32(rec + 32) != 0) {
-        func_800009A0(mem_u32(rec + 32));
+        heap_free(mem_u32(rec + 32));
         mem_w32(rec + 32, 0);
     }
     if (mem_u32(rec + 36) != 0) {
-        func_800009A0(mem_u32(rec + 36));
+        heap_free(mem_u32(rec + 36));
         mem_w32(rec + 36, 0);
     }
 }
@@ -291,7 +291,7 @@ void mesh_free(u32 mesh) {
     mem_w8(mesh, 0);
     if (mem_u32(mesh + 4) != 0) {
         if (mem_u32(mesh + 12) == 0)
-            func_800009A0(mem_u32(mesh + 4));  // heap free
+            heap_free(mem_u32(mesh + 4));  // heap free
         mem_w32(mesh + 4, 0);
     }
     if (mem_u32(mesh + 8) == 0) {
@@ -299,7 +299,7 @@ void mesh_free(u32 mesh) {
         return;
     }
     if (mem_u32(mesh + 12) == 0)
-        func_800009A0(mem_u32(mesh + 8));  // heap free
+        heap_free(mem_u32(mesh + 8));  // heap free
     mem_w32(mesh + 8, 0);
     mem_w32(mesh + 12, 0);
 }
@@ -308,7 +308,7 @@ void mesh_free(u32 mesh) {
 // list that loads them (24 commands allocated). `tex` (20 bytes): +0 / +2 s16 width / height (1 << header bytes 6
 // / 7), +4 the texture's unpacked size, +8 the display list, +12 the texture (8-byte header: +2 1 = CI8 else CI4,
 // +4 cms, +5 cmt, +6 masks / log2 width, +7 maskt / log2 height; pixels from +8), +16 the palette. Nothing when
-// either file number is 0. With A_TLUT_GREYSCALE == 1 the palette is greyed (func_8000BA34, file size / 2 entries).
+// either file number is 0. With A_TLUT_GREYSCALE == 1 the palette is greyed (tlut_greyscale, file size / 2 entries).
 // The list: render mode, combiner and cycle type (two-cycle with the 0x800413A2 light tint), TLUT mode RGBA16,
 // the palette load (16 colours for CI4, 256 for CI8), the texture as a 16-bit block load on tile 7, the render
 // tile 0 and its size, G_ENDDL (gDPLoadTextureBlock(_4b) expanded by hand).
@@ -328,7 +328,7 @@ void tex_file_load(u32 tex, s16 tex_file, s16 pal_file) {
     file_read(rd2, (u16)pal_file, p);
     if (mem_u16(A_TLUT_GREYSCALE) == 1) {
         s32 sz = (s32)info2[2];
-        func_8000BA34(mem_u32(tex + 16), (u16)((sz + (s32)((u32)sz >> 31)) >> 1));  // greys the palette
+        tlut_greyscale(mem_u32(tex + 16), (u16)((sz + (s32)((u32)sz >> 31)) >> 1));  // greys the palette
     }
     u32 dl = gfx_pool_take_cmds(0, 24);
     u32 c = dl + 8;
@@ -421,15 +421,15 @@ void tex_file_free(u32 tex) {
         return;
     mem_w32(tex + 4, 0);
     if (mem_u32(tex + 8) != 0) {
-        func_800009A0(mem_u32(tex + 8));  // heap free
+        heap_free(mem_u32(tex + 8));  // heap free
         mem_w32(tex + 8, 0);
     }
     if (mem_u32(tex + 12) != 0) {
-        func_800009A0(mem_u32(tex + 12));
+        heap_free(mem_u32(tex + 12));
         mem_w32(tex + 12, 0);
     }
     if (mem_u32(tex + 16) != 0) {
-        func_800009A0(mem_u32(tex + 16));
+        heap_free(mem_u32(tex + 16));
         mem_w32(tex + 16, 0);
     }
 }
@@ -456,11 +456,11 @@ void vtx_ring_free(u32 ring) {
     if (mem_u16(ring) == 0)
         return;
     mem_w16(ring, 0);
-    func_800009A0(mem_u32(ring + 4));  // heap free
+    heap_free(mem_u32(ring + 4));  // heap free
     mem_w32(ring + 4, 0);
     for (u32 i = 0; i < 3; i++)
         mem_w32(ring + 8 + 4 * i, 0);
-    func_800009A0(mem_u32(ring + 20));  // heap free
+    heap_free(mem_u32(ring + 20));  // heap free
     mem_w32(ring + 20, 0);
     for (u32 i = 0; i < 3; i++)
         mem_w32(ring + 24 + 4 * i, 0);
@@ -518,7 +518,7 @@ void camera_set_view(u32 cam, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz) {
 }
 
 // N64 0x8000C9E0: stores `value` in word +16 of `node` (a node's display list word, No Mercy's NODE_DL).
-void func_8000C9E0(u32 node, u32 value) {
+void node_buffer_set(u32 node, u32 value) {
     mem_w32(node + 16, value);
 }
 

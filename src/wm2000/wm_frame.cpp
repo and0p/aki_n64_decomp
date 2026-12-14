@@ -961,7 +961,7 @@ void match_frame_extras() {
 
     if (mem_u32(A_FRAME_BITS) & frame_bits::ReplayFirstFrame) {  // first frame of a replay
         mem_w16(A_CAM_REQUEST, mem_u16(A_REPLAY_CAMERA));  // the recorded camera word
-        func_8001E7F0(11, 0, 0.0f);  // ? ring_rope_push (Revenge); a2 = 0: the callee reads its f32 from a2 (mtc1 a2, f12)
+        ring_rope_push(11, 0, 0.0f);  // ? ring_rope_push (Revenge); a2 = 0: the callee reads its f32 from a2 (mtc1 a2, f12)
     } else {
         mem_w16(A_CAM_REQUEST, (u16)(mem_u16(A_REPLAY_CAMERA) & (cam_request::Slot | cam_request::Preset)));
     }
@@ -982,7 +982,7 @@ void match_frame_extras() {
             s32 load_frame = flags & replay_frame_flags::Frame;
             if (flags & 1)
                 load_frame = (flags & replay_frame_flags::Frame) - 1;  // an even frame
-            func_80011B88(i, mem_s16(rec + 8), (s16)load_frame);  // ? anim_load (Revenge)
+            anim_load(i, mem_s16(rec + 8), (s16)load_frame);  // ? anim_load (Revenge)
         }
         rec = A_REPLAY_WRESTLERS + 7200u * (u32)(s32)i + 12u * (u32)(s32)mem_s16(A_REPLAY_FRAME);
         // the pose on the stack (sp+24): a position and, right after it, the facing word, which

@@ -2242,7 +2242,7 @@ desc = "Wrestler.bonus_flags (+0x5B): per-match and carried-over wrestler marks 
 [[enum.value]]
 name = "RegionBrokenInHold"
 value = 0x1
-desc = "a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 13 passed (attrs +0x30 bit 0x04000000): 100 spirit at frame 40 and the func_80013CBC stamp; carried into the results and re-stamped at the pre-bell"
+desc = "a hold (move flag 0x4000) took the region it works to 0 and chance_roll kind 13 passed (attrs +0x30 bit 0x04000000): 100 spirit at frame 40 and the face_alt_apply stamp; carried into the results and re-stamped at the pre-bell"
 basis = "state_4C_ground_hold_defender sets it with the holder's state_flags 0x200 (wm_hold.cpp:249-255, 334-337); pre-bell re-stamp (wm_stand.cpp:702); match_init_wrestlers / results (wm_frame.cpp:1085, 144). VPW2 bonus_flags::RegionBrokenInHold"
 
 [[enum.value]]

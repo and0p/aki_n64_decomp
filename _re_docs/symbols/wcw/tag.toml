@@ -7,6 +7,7 @@ name = "tag_try_partner"
 proto = "s32 tag_try_partner(Wrestler *w)"
 desc = "The tag (on C-up): in a team match without rule 0x40, tags between w and its partner when one is in the ring and legal and the other at its own corner (standing, reaching from the apron or on the turnbuckle) and in reach or facing; calls tag_exchange and returns 1. World Tour tests states, corners and facing instead of Revenge's button tables."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D9944, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -28,6 +29,7 @@ name = "tag_exchange"
 proto = "void tag_exchange(Wrestler *w, Wrestler *p, s16 from_top)"
 desc = "Starts a tag: the legal man goes to 0x72 (tag out) and the other to 0x71 (tag received), both marked busy; from_top starts both at step 2 (the tag from the corner)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D9E1C, method = "ported against it (src/wt/wt_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_tag.cpp"
 ported = "full"
@@ -38,6 +40,7 @@ name = "tag_in"
 proto = "void tag_in(Wrestler *w)"
 desc = "Makes w the legal man (flags_lo 0x2) instead of its partner, moves human control to w, records its tag-in health and zeroes its time in, and retargets both opponents onto it. Unlike Revenge the partner gets no tagged-out flags_hi bit."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DA3D8, method = "ported against it (src/wt/wt_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_tag.cpp"
 ported = "full"
@@ -58,6 +61,7 @@ name = "tag_rules_check"
 proto = "void tag_rules_check(Wrestler *w)"
 desc = "In team matches (match type 0x200) without rule 0x40, adds one to the legal man's (flags_lo 0x02) time-in counter g_tag_time_in[slot] each frame."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D91C0, method = "ported against it (src/wt/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_wrestler.cpp"
 ported = "full"
@@ -79,6 +83,7 @@ name = "input_stir"
 proto = "s32 input_stir(Wrestler *w, Wrestler *o, f32 distance)"
 desc = "Grab of a lying opponent within reach (body + 90) when both share the ring or the floor, the opponent is not busy and header trait 0x2 is clear: clears flags_hi 0x01000000, links the pair and starts the ground grapple 0x33 / 0x34 (ground_side 0); returns 1 when it starts. Called for A and L in state 0x3B and from input_l (which adds ground_side 0x10, the drag). Unlike Revenge it takes no buttons (no noncombatant or A+B finisher branch)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800E0420, method = "ported against it (src/wt/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_new.cpp"
 ported = "full"
@@ -123,6 +128,7 @@ addr = 0x800D7EEC
 name = "weapons_tick"
 desc = "Per frame for the four weapon objects: a falling one (byte +3 bit 0) drops 10 units in y, and once below 0 its slot is freed (type/holder -1, state 0)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D49A0, method = "ported against it (src/wt/wt_wrestler.cpp)", status = "likely" }
 proto = "void weapons_tick()"
 name_basis = ["code"]
 port = "src/wt/wt_wrestler.cpp"
@@ -144,6 +150,7 @@ name = "dive_counter"
 proto = "s32 dive_counter(Wrestler *d, Wrestler *w)"
 desc = "Whether the defender catches a dive: a blocking target (0x39), or one in 0x29 winning chance_roll 15, within its header's count window catches it (to 0x39 step 3, paired). Unlike Revenge there is no dodge, and a dive from behind is never countered."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DB72C, method = "ported against it (src/wt/wt_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 port = "src/wt/wt_aerial.cpp"
 ported = "full"

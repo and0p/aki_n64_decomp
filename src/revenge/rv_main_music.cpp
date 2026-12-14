@@ -47,7 +47,7 @@ void rumble_patterns_stop() {
 // count - 1) or an off phase ends (flag set, timer = on frames, rumble_start); a running timer counts down. Then,
 // when effect 52 (the crowd loop, handle 0x80036738) is not started, starts it and clears the 151 sample handles
 // (0x800566F0-0x80056948). Keeps the argument in 0x800507F0.
-// No Mercy: rumble_patterns_update (0x80018338). The crowd part is this inline start of effect 52 (func_8000327C)
+// No Mercy: rumble_patterns_update (0x80018338). The crowd part is this inline start of effect 52 (sfx_start)
 // instead of a call to crowd_loop_update.
 void rumble_patterns_update(s16 paused) {
     if (paused != 0) {
@@ -77,7 +77,7 @@ void rumble_patterns_update(s16 paused) {
             }
         }
         if (mem_u32(0x80036738) == 0) {  // the crowd loop's handle
-            mem_w32(0x80036738, func_8000327C(52));
+            mem_w32(0x80036738, sfx_start(52));
             u32 a = 0x80056948;  // the sample handles 0x800566F0[151], cleared from the top down
             for (s32 n = 150; n >= 0; n--, a -= 4)
                 mem_w32(a, 0);

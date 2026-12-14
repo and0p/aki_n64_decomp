@@ -205,7 +205,7 @@ void rope_pull_to(s16 side, s16 rope, s16 kind, s16 frames, f32 along, f32 out, 
     mem_w16(rec + 2, (u16)frames);
 }
 
-// N64 0x8001F21C: builds the ring's ropes. For each side 0-3: func_8001E7F0(11, side, 0) (No Mercy's ring_rope_push)
+// N64 0x8001F21C: builds the ring's ropes. For each side 0-3: ring_rope_push(11, side, 0) (No Mercy's ring_rope_push)
 // resets its group's records; node_init(node, 4, 0, 0, 230); the node's local matrix (+28) = itself x a turn of
 // 90 x side degrees about y; rope_build_side(side); node_tree_update(node); and the side's three holders
 // (0x8007D490) are cleared to slot -1, limb 0.
@@ -214,7 +214,7 @@ void rope_pull_to(s16 side, s16 rope, s16 kind, s16 frames, f32 along, f32 out, 
 void ropes_build() {
     for (s32 side = 0; side < 4; side++) {
         u32 node = 0x8007CEA0u + 220u * (u32)side;  // rope render nodes
-        func_8001E7F0(11, (s16)side, 0.0f);
+        ring_rope_push(11, (s16)side, 0.0f);
         node_init(node, 4, 0.0f, 0.0f, 230.0f);
         f32 rot[16];
         mtx_rotate_y(rot, (f32)((f64)side * 90.0));
@@ -326,10 +326,10 @@ u32 barrier_side_get(s32 q) {
 void rope_side_free() {
     u32 node = 0x8007CEA0;  // the rope nodes
     for (s32 i = 0; i < 4; i++) {
-        func_800009A0(mem_u32(node + 12));  // heap free
+        heap_free(mem_u32(node + 12));  // heap free
         const u32 dl = mem_u32(node + 16);
         mem_w32(node + 12, 0);
-        func_800009A0(dl);  // heap free
+        heap_free(dl);  // heap free
         mem_w32(node + 16, 0);
         node += 220;
     }
@@ -350,7 +350,7 @@ void rope_side_free() {
 //   0.25 (`along` itself unused).
 // - 10: all twelve records (every group): (3, 6, 0, 0), along 0, 4 frames, 0.25.
 // - 11: the group's three records cleared (all but +16 / +28).
-void func_8001E7F0(s32 kind, s16 side, f32 along) {
+void ring_rope_push(s32 kind, s16 side, f32 along) {
     const u32 group = mem_u8(0x80047C40u + (u32)(s32)side);  // u8[4]: game side -> rope group
     if ((s32)group < 2)
         along = -along;

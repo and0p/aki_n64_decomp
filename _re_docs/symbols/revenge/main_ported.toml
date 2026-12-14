@@ -1,0 +1,547 @@
+# WCW/nWo Revenge main-segment functions that had no entry in the other symbol files when
+# they were named from their ported code (2026-12-13). Each was ported and audited in src/revenge.
+
+[[func]]
+addr = 0x80001C28
+name = "mtx_mul"
+proto = "void mtx_mul(const f32 *a, const f32 *b, f32 *out)"
+desc = "4x4 f32 matrix product out = a x b (row-major), each element summed from 0.0f and stored immediately. Unlike No Mercy's mtx_mul the sum starts from 0.0f and a's row is re-read per element, so out must not alias a."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80001E08, method = "ported against it (src/revenge/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_scene.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80001CA0
+name = "view_x_less"
+proto = "s32 view_x_less(u32 a, u32 b)"
+desc = "Returns 1 when point a projects to the left of point b through the view-projection matrix 0x80048288 (x / (w + 1000) for each). The + 1000 is an f32 add here (No Mercy adds in double). Called by barrier_update, which compares the ring corners side by side and stores 5 or 0 in 0x8005A3B0[side]."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000214C, method = "ported against it (src/revenge/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_scene.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80001DC4
+name = "node_tree_update"
+proto = "void node_tree_update(u32 node)"
+desc = "Updates the world matrices (+92) of a render-node tree: a root copies its local matrix (+28), any other node gets local x parent world; recurses into children. Called by the match frame, ropes and HUD node set-up."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80002268, method = "ported against it (src/revenge/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_scene.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80001EA8
+name = "scene_depth_sort"
+proto = "void scene_depth_sort(s32 a0)"
+desc = "Computes each draw-list record's depth key (+40: bias*1024 + projected z*1024 + screen distance from the axis, projection skipped when node +25 is set) and then sorts the draw list 0x80046860 far to near: a full insertion sort when the argument is nonzero, one bubble pass otherwise. No Mercy splits this into scene_depth_update and scene_nodes_sort."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800022D8, method = "ported against it (src/revenge/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code"]
+port = "src/revenge/rv_main_scene.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80002BA0
+name = "gfx_frame_clear"
+proto = "void gfx_frame_clear(u32 cam_a, u32 cam_b)"
+desc = "Clears the graphics thread's frame record (0x800467FC) at match start. Unlike No Mercy it also clears the reset flag 0x80046800 and sets halfword +10 of both camera records passed in to 1."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003044, method = "ported against it (src/revenge/rv_main_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000327C
+name = "sfx_start"
+proto = "u32 sfx_start(s16 n)"
+desc = "Starts sound effect n from the effect bank 0x800482D4 with default settings and returns its handle; used for the looping crowd effect 52. Unlike No Mercy's sfx_start it has no audio-off check and passes the bank explicitly."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_gfx_audio.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000337C
+name = "music_song_start"
+proto = "u32 music_song_start(u32 song)"
+desc = "Stops the current song and starts song record `song` through the music library, keeping its handle at 0x8002EED0; returns that handle (the current one when song is 0). No audio-off test and no volume reset, unlike No Mercy."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800033C0
+name = "music_stop"
+proto = "void music_stop(s32 speed)"
+desc = "Stops the current song (handle 0x8002EED0) at fade speed `speed` and clears the handle; does nothing when no song is playing. No Mercy keeps the handle."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800033F8
+name = "music_songs_playing"
+proto = "s32 music_songs_playing()"
+desc = "1 while the music library reports anything still playing in channel group 2 (the songs), else 0. music_update uses it to wait for a fading song before starting the next."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003418
+name = "music_master_volume_set"
+proto = "void music_master_volume_set(s8 volume)"
+desc = "Sets the songs' master volume from a signed byte (negative ignored): stores v << 8 (| 0xFF when nonzero) at 0x800482D8 and passes it to the music library for group 2. Used by the pause menu's music volume option."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003478
+name = "nullsub_1"
+proto = "void nullsub_1(s32 value)"
+desc = "Does nothing (jr ra). match_run calls it at set-up with the option byte 0x8007E831 (next to the music-enabled byte), so it is probably a stubbed-out sound option setter."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80003A3C
+name = "atan2f_n64"
+proto = "f32 atan2f_n64(f32 x, f32 z)"
+desc = "atan2 as the game uses it: the angle of (x, z) measured from +z, with the arctangent's 8-term continued fraction inlined (twice). Used for camera yaw, facing angles and limb shadows."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800055D8, method = "ported against it (src/revenge/rv_main_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80004240
+name = "pads_read_mask_set"
+proto = "void pads_read_mask_set(s32 value)"
+desc = "Sets the wanted pad mask (byte 0x800484F1) that pads_read copies into the active pad mask; match set-up calls it with 15 (all four ports)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_pads.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80005014
+name = "mesh_split_seam"
+proto = "void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a)"
+desc = "Seam skinning of a model part: splits its vertices into up to three display loads chained on the node's record, the seam vertices drawn with node_b's and node_a's matrices (extra records allocated on first use). As No Mercy, with the vertex buffer at +12, records at +36/+32 and the vertex-set helper inlined."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000D284, method = "ported against it (src/revenge/rv_main_mesh_tex.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_mesh_tex.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80005204
+name = "node_buffer_set"
+proto = "void node_buffer_set(u32 node, u32 buf)"
+desc = "Sets a node's buffer pointer (node +16 = buf)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000D3F0, method = "ported against it (src/revenge/rv_main_mesh_tex.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_mesh_tex.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80005428
+name = "camera_view_build"
+proto = "void camera_view_build(u32 cam, f32 angle, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z)"
+desc = "Builds camera `cam`'s projection (33 degrees, 4:3, near 100, far 4000) and look-at view with a roll of `angle` about the line of sight, remembers the eye, and hands both matrices and the perspNorm to the camera. match_draw's per-frame camera; no horizon row and no view count, unlike No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800056CC
+name = "camera_eye_get"
+proto = "void camera_eye_get(f32 *x, f32 *y, f32 *z)"
+desc = "Returns the eye last given to the view builders (0x80048580); used for distance-based sound volume and object facing."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000E670, method = "ported against it (src/revenge/rv_main_cam_material.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_cam_material.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800072E8
+name = "scenery_object_free"
+proto = "void scenery_object_free(u32 nodes, u32 list, s16 count)"
+desc = "Frees what scenery_object loaded: for each 44-byte part, drops its texture's reference in the shared list at 0x800307A4 (unlinking and freeing the entry at zero), then frees its buffers unless shared (sprite_free's body inline); finally frees the object's display list. Called from the arena / scenery teardowns (crowd_fx_free, 0x8000F408, 0x8001211C)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_texdl.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80007AFC
+name = "gfx_pool_reset"
+proto = "void gfx_pool_reset(u32 pool)"
+desc = "Empties a display-list pool by zeroing its Vtx and Gfx used counts (+6 / +14), keeping the buffers."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8001092C, method = "ported against it (src/revenge/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_anim_setup.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80007B50
+name = "gfx_pool_take_vtx"
+proto = "u32 gfx_pool_take_vtx(u32 pool, u16 n)"
+desc = "Takes n Vtx (16 bytes each) from a display-list pool: returns the next free entry and advances the used count, or 0 when that passes the capacity. Unlike No Mercy there is no heap fallback for pool 0."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80010980, method = "ported against it (src/revenge/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_anim_setup.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80007B84
+name = "gfx_pool_take_cmds"
+proto = "u32 gfx_pool_take_cmds(u32 pool, u16 n)"
+desc = "Takes n Gfx commands (8 bytes each) from a display-list pool's second buffer, or 0 when that passes the capacity. Unlike No Mercy there is no heap fallback for pool 0."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800109E8, method = "ported against it (src/revenge/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_anim_setup.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80008574
+name = "anim_frame_count"
+proto = "s16 anim_frame_count(s16 anim)"
+desc = "Animation `anim`'s frame count: the s16 at +2 of its 4-byte header entry in the table at 0x800669CC (filled once from each animation file's first 4 bytes). Its only main-segment callers are the header-reading loops, which discard the result."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_anim_setup.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800087DC
+name = "anim_events_ptr"
+proto = "u32 anim_events_ptr(s16 anim)"
+desc = "Address of animation `anim`'s frame-event list: bytes 20-35 of its 36-byte record in A_ANIM_RECORDS (first animation id 3641). Read by the hold code to fire animation events."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80011D30, method = "ported against it (src/revenge/rv_main_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80008AF0
+name = "anim_system_free"
+proto = "void anim_system_free()"
+desc = "Match tear-down of the animation system: frees the animation records (A_ANIM_RECORDS) and the four per-slot stream data buffers at 0x800485A0, then zeroes 0x800485B0 (one past the four, as the asm does). No keyframe-DMA wait or morph buffers, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80011EE0, method = "ported against it (src/revenge/rv_main_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80008C94
+name = "model_scale_apply"
+proto = "void model_scale_apply(s16 slot)"
+desc = "Sets wrestler `slot`'s stream scale matrix (stream record 0x800706A8 + 252 x slot, +0x1C) to a uniform scale of model_size_scale(slot). Called after a wrestler model is built or reloaded."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000946C
+name = "anim_load"
+proto = "void anim_load(s32 slot, s32 anim, s32 frame)"
+desc = "Points wrestler `slot`'s animation stream at `frame` of `anim` (replay playback uses it): on a different anim or a frame before the stream's start, it releases the ropes the limbs hold and reloads the file from the frame pair's 32-byte-aligned offset (first 256 bytes synchronously); then sets the read pointer to the frame pair (98 bytes per two frames), the frame clamped to the anim's count. Unlike No Mercy's anim_load it skips the reload when the data is already buffered."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80009990
+name = "anim_stream_fetch"
+proto = "void anim_stream_fetch(s16 slot)"
+desc = "Streams the next chunk (up to 128 bytes) of wrestler `slot`'s animation from ROM when any is left, double-buffered: starts the DMA on the current queue / OSIoMesg pair, flips the index and waits for the previous DMA (once one has been started). No Mercy's fetches 98-byte keyframes and takes a priority argument."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000A3DC
+name = "model_decode_frame_interp"
+proto = "void model_decode_frame_interp(s16 slot, s16 phase)"
+desc = "The odd-frame pose: fetches the next stream chunk, decodes the next keyframe into scratch joint records and moves each joint's position and rotation part of the way to it by the phase's weight (angles wrapped the short way, with the x/z flip past 120 degrees). Unlike No Mercy the read pointer is not advanced."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000B2B8
+name = "ropes_release_all"
+proto = "void ropes_release_all(s16 slot)"
+desc = "Every limb (0-7) of wrestler `slot` that holds a rope lets go of it: rope_attach(slot, 0, side, rope) and the limb's rope byte back to -1. Called when a stream changes animation."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000B370
+name = "model_size_scale"
+proto = "f32 model_size_scale(s16 slot)"
+desc = "Wrestler `slot`'s model scale: the slot's roster word (0x8006A2A4) picks a u16 entry in the per-group table 0x80031998, whose bits 12-14 index the f32 scale table 0x800318C0. No Mercy computes it from a 0-255 size instead."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000B3C4
+name = "roster_name_id"
+proto = "s16 roster_name_id(s16 slot)"
+desc = "Wrestler `slot`'s roster name word (0x8006A2A4 + 2 x slot), as used for attire and name lookups."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000B710
+name = "wrestler_alt_look"
+proto = "s8 wrestler_alt_look(s16 slot)"
+desc = "Wrestler `slot`'s alternate-look byte (0x800706A4 + slot): nonzero when its costume has a saved alternate texture / palette pair."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000B728
+name = "wrestler_alt_look_apply"
+proto = "void wrestler_alt_look_apply(s16 slot)"
+desc = "When wrestler `slot` has an alternate look, copies its saved texture and palette (0x80070458 + 8 x slot) into its part record 5's texture and palette buffers, greying the palette when A_TLUT_GREYSCALE is set. Applied at the bell and when a hold succeeds on a worn-out region (possibly an unmasking)."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000B884
+name = "part_palette_recolour"
+proto = "void part_palette_recolour(u32 tlut, s16 slot, s16 idx)"
+desc = "Recolours the 16-colour palette `tlut` of wrestler `slot`'s part `idx` from the colour ramps of file 2641 (and a per-part ramp file from 0x8003086C): masked colour indices of the part's source palette are replaced by ramp colours picked by the slot's ramps 0x80075440; greys the result when A_TLUT_GREYSCALE is 1."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000C848
+name = "wrestler_masks_paint_colour"
+proto = "void wrestler_masks_paint_colour(s16 slot, s16 colour_index)"
+desc = "Paints colour 0x80070B14[colour_index] into wrestler `slot`'s part records 5, 4 and 3 through the blood masks (tex_paint_mask, the part 3 mask chosen by body byte 0x80070450 bit 0x80). Used by move_texture_stamp to stain the victim with the held object's colour; blood_apply is the same with fixed red and the blood-off test."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000CFD4
+name = "wrestler_model_reload"
+proto = "void wrestler_model_reload(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40)"
+desc = "Reloads a wrestler slot's model in place for a roster name (step 1 of the model-change stepper): records the clamped selectors like wrestler_model_load, frees the 23 part buffers, empties the pool and rebuilds the parts, without node inits or pool allocation (textures come in later steps)."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_models.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000DC50
+name = "wrestler_model_set_name"
+proto = "u32 wrestler_model_set_name(s16 slot, s16 roster)"
+desc = "Asks for wrestler `slot`'s model to be changed to roster `roster`: when the slot is loaded and the name differs, stores it at 0x800566E0, restarts the load (step 0) and hides the slot's nodes. Returns 1 while the slot is still loading. Used by the run-in to swap in the ally's model."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000E09C
+name = "crowd_loop_stop"
+proto = "void crowd_loop_stop(s32 unused)"
+desc = "Stops the crowd loop sound (handle 0x80036738, effect 52) with speed 30 and clears the handle; the argument is unused. Called at match tear-down; No Mercy's equivalent there, sfx_stop_all, also stops every sample handle."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_hands_sfx.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000E55C
+name = "music_update"
+proto = "void music_update(s32 track, s32 fade, s32 enabled)"
+desc = "Per-frame music request from match_run: tracks 22+ ignored, track 0 when music is disabled; when the track changes, waits (track 0) while a song is still playing, stopping it over max(fade, 2), otherwise sets the current track (0x80036748) and reads and starts its song file. Much simpler than No Mercy's (no voice sets or cross-fades)."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000F314
+name = "arena_crowd_swap"
+proto = "void arena_crowd_swap()"
+desc = "Rebinds the arena crowd's render nodes (0x80056950: node 4, nodes 1-3, nodes 5-7) to one of the two object list sets arena_crowd_build made, chosen by flag 0x80036D0A, then toggles the flag. Called through arena_objects_init."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8000F408
+name = "arena_crowd_free"
+proto = "void arena_crowd_free()"
+desc = "Frees the six arena crowd object lists arena_crowd_build made (two per-arena-sized, two of 19 and two of 3 entries) through scenery_object_free and clears their pointers. Called at the end of crowd_fx_free."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80011334
+name = "barrier_update"
+proto = "void barrier_update()"
+desc = "Each frame, for each ring side 0-3, stores 5 in 0x8005A3B0[side] when its first corner projects left of its second through the current view (view_x_less), else 0; node_draw_mode_pick reads these through barrier_side_get. The corners (+-280, 0, +-280) are built on the stack where No Mercy reads them from tables."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_ropes.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80011B24
+name = "object_fx_colour"
+proto = "u16 object_fx_colour(s16 i)"
+desc = "RGBA5551 colour (alpha 1) of object `i`'s effect record (0x8005AAA0 + 16 x i): its colour index byte +13 (6 read as 5) picks red / green / blue bytes from 0x80036DFC / E04 / E0C, each halved and raised by 64 when nonzero. object_model_update stores it per object at 0x80070B14."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001211C
+name = "object_models_free"
+proto = "void object_models_free()"
+desc = "Match tear-down of the loose objects: frees the eleven scenery object lists and six one-part lists, the effect quad (0x8005B218), the 26 effect texture / palette pairs (0x8005B220) and the three buffers of each object effect record (0x8005AAA0), clearing every pointer. Undoes the object set-up at 0x80011BB4."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8001BE70
+name = "mtx_scale"
+proto = "void mtx_scale(f32 *m, f32 x, f32 y, f32 z)"
+desc = "Writes a scale matrix (guScaleF): the identity with (x, y, z) on the diagonal. Used for the model stream's size scale and the model nodes' scale."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80038A00, method = "ported against it (src/revenge/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_model.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80028E28
+name = "glyph_width"
+proto = "s32 glyph_width(u32 str, u32 flags)"
+desc = "Returns the pixel width of the character at str: fixed 24 / 14 with flag 0x80, else from the glyph header (large font, flag 0x8000: last - first column + 1; small: the nibbles of byte 1), 4 when missing. Used by text_measure."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+port = "src/revenge/rv_main_text.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800291C0
+name = "glyph_draw"
+proto = "s32 glyph_draw(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags)"
+desc = "Draws the glyph of the character at `str` into a 4-bit text bitmap (`stride` pixels a row) at (x, y), ORing in the current colour where a glyph bit is clear; large font with flag 0x8000, right to left with 0x10. Returns the advance in pixels."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x800295B4
+name = "text_render"
+proto = "void text_render(u32 rec, u32 flags)"
+desc = "Draws a text record's string into its zeroed 4-bit bitmap with glyph_draw, handling newlines, colour escapes ('@'), gaps ('#') and the show / hide markers; flags & 0x700 pick the start colour, 0x10 right to left, 0x20 lines upward. Called by text_create."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80029868
+name = "text_outline_edge"
+proto = "u8 text_outline_edge(u32 rec, s32 col, s32 row, s32 level, u8 pixel)"
+desc = "Neighbour test for one bitmap byte (two 4-bit pixels) of a text record: for each empty pixel, counts the neighbouring pixels at or above `level`, returned as high-nibble and low-nibble counts. Used by the outline and glow passes."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80029A24
+name = "number_format"
+proto = "u32 number_format(u32 out, s32 value, u32 flags)"
+desc = "Writes `value` as decimal text at `out` and returns the address of the closing NUL: bit 0x200000 adds a '-', flags & 0x3000 add a suffix string, and mode 0x2000 is tenths (a decimal point before the last digit). text_create uses it for number texts."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x80029E94
+name = "text_glow"
+proto = "void text_glow(u32 rec)"
+desc = "Text flag 2's six-level glow over a text bitmap, in place: for level 6 down to 1, every empty pixel next to ink of a higher level gets that level. No Mercy's nearest is text_shade's outline passes, which use a scratch copy."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8002A1C4
+name = "text_outline_in_place"
+proto = "void text_outline_in_place(u32 rec)"
+desc = "The text flags-8 pass: draws a one-pixel outline in colour 1 around a text bitmap in place, filling each empty nibble that text_outline_edge reports as next to ink. Nearest to No Mercy's text_outline_pass, which works through a scratch copy with a set colour."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_text_objects.cpp"
+ported = "full"
+
+[[func]]
+addr = 0x8002B7E0
+name = "attire_record_get"
+proto = "u32 attire_record_get(s16 name, s16 bank)"
+desc = "The 42-byte attire record of roster word `name`, attire `bank` (0-3): looks the roster word up in the 11 roster groups for its wrestler index, then indexes the attire table *0x8003A594 (its base when out of range). The model loader and match_load read the model bytes 36-40 from it."
+status = "likely"
+name_basis = ["code"]
+port = "src/revenge/rv_main_unsorted.cpp"
+ported = "full"

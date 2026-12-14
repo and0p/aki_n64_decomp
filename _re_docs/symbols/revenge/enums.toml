@@ -757,8 +757,8 @@ basis = "weapon_pick_type sets it for types below 6; moved / cleared with Holdin
 [[enum.value]]
 name = "AltLook"
 value = 0x40000
-desc = "The wrestler's alternate look is on: func_8000B728 (a per-slot texture / palette copy, only for slots whose byte at 0x800706A4 is non-zero) is applied at the bell and when a hold with move flag 0x4000 succeeds on a worn-out region; kept into the next match through the slot condition byte (+6 bit 0x02). Possibly an unmasking, not confirmed."
-basis = "state_3D_ground_hold_defender_body: holder move 0x4000, func_8000B710(slot) != 0, region <= 0, chance_roll(13) -> flags_hi 0x40000 (once), and at frame 40 func_8000B728 + spirit 100; match_init_wrestlers from condition byte bit 0x02; state_00_pre_bell calls func_8000B728 with it; match_tick writes cond+6 = 2. func_8000B728 copies 8-byte texture / tlut records (asm). No No Mercy counterpart found; named from what the code does."
+desc = "The wrestler's alternate look is on: wrestler_alt_look_apply (a per-slot texture / palette copy, only for slots whose byte at 0x800706A4 is non-zero) is applied at the bell and when a hold with move flag 0x4000 succeeds on a worn-out region; kept into the next match through the slot condition byte (+6 bit 0x02). Possibly an unmasking, not confirmed."
+basis = "state_3D_ground_hold_defender_body: holder move 0x4000, wrestler_alt_look(slot) != 0, region <= 0, chance_roll(13) -> flags_hi 0x40000 (once), and at frame 40 wrestler_alt_look_apply + spirit 100; match_init_wrestlers from condition byte bit 0x02; state_00_pre_bell calls wrestler_alt_look_apply with it; match_tick writes cond+6 = 2. wrestler_alt_look_apply copies 8-byte texture / tlut records (asm). No No Mercy counterpart found; named from what the code does."
 
 [[enum.value]]
 name = "OutOfPlace"
@@ -1921,7 +1921,7 @@ basis = "state_3C_ground_hold_attacker_body `if (mem_s8(A_CUR_IN_BYTE) != 0) |= 
 [[enum.value]]
 name = "HeldPowersUp"
 value = 0x200
-desc = "the held wrestler powered out of the hold (holder move 0x4000, func_8000B710, region at or below 0, chance_roll 13, flags_hi 0x40000 once): ends the hold like a give-up (+ 4 / + 5) and at frame 40 the held wrestler gets 100 spirit and func_8000B728"
+desc = "the held wrestler powered out of the hold (holder move 0x4000, wrestler_alt_look, region at or below 0, chance_roll 13, flags_hi 0x40000 once): ends the hold like a give-up (+ 4 / + 5) and at frame 40 the held wrestler gets 100 spirit and wrestler_alt_look_apply"
 basis = "state_3D `o->state_flags |= 0x200` (rv_hold.cpp:152); state_3C offset `flags & 0x208`; state_3D step 2 `(o->state_flags & 0x200) && anim_frame == 40`. VPW2 HeldPowersUp (No Mercy 0x200 is RefRopeBreak)"
 
 [[enum.value]]
