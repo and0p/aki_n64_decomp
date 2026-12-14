@@ -35,7 +35,7 @@ CONFIG = {
     "vpw2": dict(
         src="nomercy", title="Virtual Pro Wrestling 2", src_title="No Mercy",
         states=("0x80152130:179", "0x80144CF0:211"), modes=("0x80152E20:136", "0x80145A10:145"),
-        read="_re_docs/individual_games/virtual_pro_wrestling_2/handlers_read.toml",
+        read="games/vpw2/docs/handlers_read.toml",
         ctx="WrestlerCtx",
     ),
     # Revenge's handlers take no argument (they read g_cur_wrestler); their World Tour line-up, which named
@@ -44,7 +44,7 @@ CONFIG = {
         src="nomercy", title="Revenge", src_title="No Mercy",
         states=("0x800E2FF0:146", "0x80144CF0:211"), modes=("0x800E3660:62", "0x80145A10:145"),
         read=None, ctx=None, floor=0.7,  # two games apart: align_tables.py --blind recovers 15 of 19 at 0.7, 11 at 0.9
-        earlier=("_re_docs/individual_games/wcw_revenge/handlers_wt.toml", "World Tour"),
+        earlier=("games/revenge/docs/handlers_wt.toml", "World Tour"),
     ),
     # WrestleMania 2000's handlers take no argument either (they read the context globals at 0x801588F0 that
     # wrestler_update fills); No Mercy is the next game, so the tables are one game apart, as VPW2's.

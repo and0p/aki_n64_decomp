@@ -1,0 +1,2767 @@
+# Revenge functions named after their No Mercy match (tools/sym/match_games.py, match_consts.py,
+# match_calls.py, --src nomercy --dst revenge; merged by merge_carry.py). The first method that found a pair is
+# named in desc. Everything after "No Mercy:" in a desc is the source game's description: its addresses,
+# offsets and state / mode numbers are No Mercy's. `guess` entries are unchecked; when one is checked,
+# move it to its subsystem file.
+# `was` is the name the function had before (from another game; `was_file`), and the text after
+# "Before:" its description then.
+
+[[func]]
+addr = 0x80000400
+name = "entry_point"
+proto = "void entry_point(u32 a0)"
+desc = "As No Mercy entry_point (0x80000400), matched by identical machine code. No Mercy: Hand-written boot stub: clears the BSS 0x80056670 (0x672F0 bytes, two words per step), sets sp = 0x8009FDE0 and jumps to boot_main (0x80000460) with a0 as IPL3 left it. (Subsystem: boot.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80000400, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000580
+name = "sched_add_client"
+proto = "void sched_add_client(u32 client, u32 mq)"
+desc = "Registers a client record and its message queue with the game's scheduler (0x8003DE30) by calling sched_client_add on it."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80000590, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800005AC
+name = "sched_remove_client"
+proto = "void sched_remove_client(u32 client)"
+desc = "As No Mercy sched_remove_client (0x800005BC), matched by identical machine code. No Mercy: sched_client_remove on the scheduler 0x80057188. (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800005BC, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800005D0
+name = "sched_gfx_task_send"
+proto = "void sched_gfx_task_send(u32 task)"
+desc = "As No Mercy sched_gfx_task_send (0x800005E0), matched by identical machine code. No Mercy: Blocking send of a graphics task record to the graphics task queue 0x8005D448 (sched_gfx_thread). (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800005E0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000061C
+name = "rom_dma"
+desc = "Copies len bytes from cartridge ROM to RAM through PI DMA in pieces of at most 512 bytes, invalidating the data cache over the destination and blocking on each piece's completion. Unlike No Mercy the piece size is a constant and the PI handle is a global rather than re-fetched with osCartRomInit."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000062C, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void rom_dma(u32 rom, u32 dst, s32 len)"
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000082C
+name = "overlay_entry"
+proto = "void overlay_entry(u32 a0, u32 a1, u32 a2, u32 a3)"
+desc = "As No Mercy overlay_entry (0x800007AC), matched by identical machine code. No Mercy: Calls the entry of whatever overlay is loaded at 0x800D9960 (match_main for ovl_e), passing a0-a3 through unchanged. (Subsystem: overlay.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800007AC, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000A40
+name = "text_buf_get"
+desc = "As No Mercy text_buf_get (0x80008184), matched by call graph (score 0.99). No Mercy: Gets or claims the pool string buffer for keys (a, b); 0 if either key is 0 or the pool is full. A new claim stores the keys, zeroes the 80 string bytes and sets byte 0 to 0xFF. (Subsystem: text.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x80008184, method = "call graph (score 0.99)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000AF0
+name = "sched_create"
+desc = "As No Mercy sched_create (0x80000A90), matched by constants (score 0.88). No Mercy: Modified osCreateScheduler: initialises the record (retrace msg type 1, pre-NMI type 4, client list +608, count +636), the task flags 0x8005D8C0-C8 and pre-NMI state 0x8005D8D4/D6 (countdown = (PAL 25 / else 30) / retrace - 3), the interrupt queue and six global queues, the VI manager (254), VI mode, black screen, VI / pre-NMI / SP / DP events (666 / 669 / 667 / 668), and starts the VI (id 4, pri 120), audio (id 18, pri 110) and graphics (id 17, pri 100) threads. pri is unused. (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80000A90, method = "constants (score 0.88)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000D28
+name = "sched_client_add"
+desc = "osScAddClient: links a client (next, queue) at the head of the scheduler's client list (+608) with interrupts masked. Unlike No Mercy it never sends a pre-NMI message to the new client."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80000D38, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void sched_client_add(u32 sc, u32 client, u32 mq)"
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80000D80
+name = "sched_client_remove"
+proto = "void sched_client_remove(u32 sc, u32 client)"
+desc = "As No Mercy sched_client_remove (0x80000DB0), matched by identical machine code. No Mercy: osScRemoveClient: unlinks a client from sc+608 with interrupts masked. (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80000DB0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000E0C
+name = "sched_vi_thread"
+desc = "As No Mercy sched_vi_thread (0x80000E3C), matched by constants (score 1.00). No Mercy: Scheduler VI thread: on retrace counts frames and broadcasts sc to clients (unless pre-NMI blanking has started); after pre-NMI counts down 0x8005D8D6 retraces, then sets bit 2, Y scale 1.0 and blacks the screen, calling 0x8003C3A0 each retrace; on pre-NMI sets 0x8005D8D4 = 1 and broadcasts the pre-NMI message. (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80000E3C, method = "constants (score 1.00)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000EE0
+name = "sched_gfx_queue"
+desc = "As No Mercy sched_gfx_queue (0x80000F8C), matched by call graph (score 1.20). No Mercy: Returns the graphics task queue 0x8005D448. (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80000F8C, method = "call graph (score 1.20)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80000EEC
+name = "sched_audio_thread"
+desc = "As No Mercy sched_audio_thread (0x80000F98), matched by constants (score 0.67). No Mercy: Scheduler audio thread: per task from 0x8005D410 writes back the D-cache, yields a running graphics task, runs the audio task (0x8005D8C4), wakes a graphics task waiting on audio via 0x8005D4F0, resumes the yielded task or re-posts its SP message, then sends the task's done message. Tasks are dropped (but still acknowledged) once pre-NMI blanking has started. (Subsystem: scheduler.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x80000F98, method = "constants (score 0.67)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001034
+name = "sched_gfx_thread"
+desc = "As No Mercy sched_gfx_thread (0x800010F4), matched by constants (score 0.86). No Mercy: Scheduler graphics thread: registers a stack client on 0x8005D528; per task from 0x8005D448 waits for its frame buffer to be free, waits out any running audio task, runs it on the RSP (0x8005D8C0), waits SP and DP done, on flag 0x40 swaps buffers (first swap: PAL Y scale 0.833 and unblack), then sends its done message. After pre-NMI blanking it sends the task pointer itself as the done message. (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800010F4, method = "constants (score 0.86)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800011D4
+name = "sched_wait_framebuffer"
+proto = "void sched_wait_framebuffer(u32 task)"
+desc = "As No Mercy sched_wait_framebuffer (0x800012B0), matched by identical machine code. No Mercy: Drains the graphics retrace queue, then waits retraces while the task's frame buffer (+12) is the current or next VI buffer. (Subsystem: scheduler.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800012B0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001260
+name = "gfx_thread_init"
+desc = "One-time graphics setup: creates and starts the graphics thread with its scheduler client and queues, sets the VI mode by TV type, allocates the task buffers and the 512-record display-record pool; every call clears the render counts. Revenge has two VI tables, four 16504-byte task buffers and three extra heap blocks where No Mercy has three tables and two 12120-byte buffers."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80001340, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void gfx_thread_init(s32 a0)"
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800014AC
+name = "camera_viewproj_set"
+proto = "void camera_viewproj_set(u32 cam, u32 proj, u32 view)"
+desc = "Stores the view x projection matrix product (view applied first) at 0x80048288 for the renderer; the camera argument is unused."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80001580, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800014D0
+name = "camera_persp_norm_set"
+desc = "Stores the perspective normalisation value (perspNorm) as a halfword in the camera record at +8 (No Mercy +4)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800015A4, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void camera_persp_norm_set(u32 cam, u16 persp_norm)"
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000160C
+name = "node_display_append"
+proto = "u32 node_display_append(u32 node)"
+desc = "Allocates a new display record for a node and appends it to the end of the node's record chain (which must already be non-empty); returns the record."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800016E4, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80001660
+name = "node_display_prepend"
+proto = "u32 node_display_prepend(u32 node)"
+desc = "As No Mercy node_display_prepend (0x80001738), matched by identical machine code. No Mercy: Allocates a display record for node and pushes it at the head of node+20's chain. Returns it (v0 left from the allocation). (Subsystem: render nodes.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80001738, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80001694
+name = "draw_rec_alloc"
+desc = "Bump-allocates the next 184-byte display record from the per-frame pool (no bound check) and clears its key fields. Unlike No Mercy it does not clear +40."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000176C, method = "decompiled against it (games/revenge/src/rv_main_boot.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 draw_rec_alloc()"
+decomp = "games/revenge/src/rv_main_boot.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800016F4
+name = "draw_rec_centre"
+desc = "Sets a draw record's centre (+12/+16/+20) to the mean of its node's vertex positions; no vertex pointer leaves it unwritten, count 0 gives zeros. Unlike No Mercy (f32 sums times 1/count) the sums and divide are 64-bit integer, so the means truncate to whole units."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800017D0, method = "decompiled against it (games/revenge/src/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void draw_rec_centre(u32 rec)"
+decomp = "games/revenge/src/rv_main_scene.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80001888
+name = "node_recs_centre"
+proto = "void node_recs_centre(u32 node)"
+desc = "Runs draw_rec_centre on every draw record in a node's chain (node +20, then record +8). Called by node_attach_display."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800018A4, method = "decompiled against it (games/revenge/src/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_scene.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800018C4
+name = "light_set"
+proto = "void light_set(u32 nodes, u32 dir, s32 a2, s32 a3)"
+desc = "Stores the light scale, ambient and position (globals at 0x80048270..0x80048280) and relights the node tree through node_tree_light."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80001AA4, method = "decompiled against it (games/revenge/src/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_scene.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80001930
+name = "node_tree_light"
+proto = "void node_tree_light(u32 node)"
+desc = "Recursive per-vertex lighting of a node tree: for lit nodes (+26) each vertex's alpha byte (+15) = ambient + scale * max(L . N, 0), clamped to 255, with L toward the light from the first record's world centre."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80001B10, method = "decompiled against it (games/revenge/src/rv_main_scene.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_scene.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80002110
+name = "draw_group_collect"
+desc = "As No Mercy draw_group_collect (0x800025B0), matched by constants (score 0.75). No Mercy: For each record (in sort order) with class cls and kind (s8): marks it taken (255), appends it to the group list 0x80061D40, and converts its chain's node +156 matrices into the record's Mtx for buffer buf (+56+64*buf, guMtxF2L). Kind 1 is culled first (draw_rec_in_view; a culled record is stored but not counted). Other kinds also refresh +52 from node +16. (Subsystem: scene draw.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x800025B0, method = "constants (score 0.75)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80002324
+name = "draw_groups_build"
+desc = "As No Mercy draw_groups_build (0x80002730), matched by call graph (score 0.94). No Mercy: Graphics-thread pass that builds the draw groups for task buffer buf. Each record's class is its node's kind byte; bit 0x80 means taken, with its Mtx made now; kind-1 records map through 0x80043618. It then collects (class, kind) in order (0,0) (0,1) (6,0) (3,0) (4,1) (4,0) (5,1) (5,0). (Subsystem: scene draw.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x80002730, method = "call graph (score 0.94)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80002454
+name = "draw_group_emit"
+desc = "As No Mercy draw_group_emit (0x800028B4), matched by constants (score 0.71). No Mercy: Emits groups from start while they share the first group's kind (one microcode per task); returns the first group it did not emit. Per record: gSPForceMatrix of its Mtx and G_VTX loads in batches of 32. Then per record with a display list: prim/env colour from its tint (unless node +25), then G_DL. (Subsystem: scene draw.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x800028B4, method = "constants (score 0.71)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80002664
+name = "dl_frame_begin"
+desc = "As No Mercy dl_frame_begin (0x80002BB4), matched by constants (score 0.79). No Mercy: Starts a task display list in the current task buffer: segments 0/1, perspnorm from frame +4, a call to segment 1 +0x10. With clear set (first task of a frame), it clears the 480-wide 16-bit colour image (frame +0) with 80 three-line fill rects. Then sets texture, geometry and other modes and returns the cursor. (Subsystem: display list.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x80002BB4, method = "constants (score 0.79)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80002BC0
+name = "gfx_sync"
+desc = "Hands a frame record to the graphics thread (0x800467FC), clears the thread's reset flag 0x80046800, then sends on the start queue and waits on the done queue until the thread has taken it. Unlike No Mercy it also clears the reset flag."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003050, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void gfx_sync(u32 cam)"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80002C0C
+name = "gfx_sync_none"
+desc = "Runs the graphics thread's start/done handshake with no frame record and the reset flag clear. In Revenge it differs from gfx_sync_reset (which sets the flag to 1); in No Mercy the two were the same code."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003094, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void gfx_sync_none()"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80002C58
+name = "gfx_sync_end"
+desc = "Wrapper that calls gfx_sync_reset."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800030D8, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void gfx_sync_end()"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80002C74
+name = "gfx_sync_reset"
+desc = "Runs the graphics thread handshake with no frame record and the reset flag 0x80046800 set to 1, waiting until the thread has taken it. No Mercy writes only the frame word."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800030F4, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void gfx_sync_reset()"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80002CC4
+name = "gfx_thread_main"
+desc = "As No Mercy gfx_thread_main (0x80003138), matched by call graph (score 0.97). No Mercy: The graphics thread body (never returns). For each gfx_sync it gives the frame record alternating framebuffers 0x8038F800 / 0x803C7C00, runs func_80002730(fb) and releases the caller. It then waits for 2 retraces from the scheduler queue 0x80060AA8, writes back the D-cache and submits the frame's parts with at most two in flight. Scheduler pre-NMI (type 4) sets 0x80043612 = 1 and calls osViSetYScale(1), osViBlack(1) and audio_stop_all. (Subsystem: graphics.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x80003138, method = "call graph (score 0.97)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800032A4
+name = "sfx_start_ex"
+desc = "Starts a sound effect from the effect bank 0x800482D4 with four more settings (volume, pan, restart, priority, all cut to s16) through the music library's five-argument effect start; returns its handle. Unlike No Mercy there is no audio-off check."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000367C, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 sfx_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio)"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800032FC
+name = "audio_stop_all"
+desc = "As No Mercy audio_stop_all (0x800036DC), matched by call graph (score 1.39). No Mercy: Stops all songs and effects (audio_voices_set(3, 0)) and spins until func_800276F8(3) reports that nothing plays. Then sets 0x80043626 = 1 so later start and volume calls are skipped. Used on pre-NMI. (Subsystem: audio.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800036DC, method = "call graph (score 1.39)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000335C
+name = "sfx_is_playing"
+desc = "Returns 1 while any channel still plays the effect handle (library channel count nonzero), else 0."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003734, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 sfx_is_playing(u32 handle)"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80003464
+name = "music_option_volume"
+desc = "Returns the music volume as the sign-extended high byte of the halfword at 0x800482D8 (which the music volume setter 0x80003418 writes); the pause menu saves it to restore. No Mercy looks it up in an option table instead."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800181F4, method = "decompiled against it (games/revenge/src/rv_main_music.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 music_option_volume()"
+decomp = "games/revenge/src/rv_main_music.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800034A0
+name = "file_table_init"
+desc = "As No Mercy file_table_init (0x80003AB0), matched by call graph (score 1.01). No Mercy: Loads the archive offset table (ROM 0x016C31D8, 0x1300C bytes) to the heap (0x80062C10) and builds the 19458-entry unpacked-size table at 0x80062C14. A packed file (offset bit 0 set) reads its size from its first ROM word; a raw file uses the next offset minus its own (offsets relative to ROM 0x1BD150). (Subsystem: files.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003AB0, method = "call graph (score 1.01)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800035B4
+name = "file_lookup"
+desc = "Looks up archive file `id` (1-7657): ROM start and end, unpacked size, and packed length (0 when stored raw); an out-of-range id hangs the original."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003BD0, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void file_lookup(u32 *out, u16 id)"
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80003684
+name = "file_read"
+desc = "Reads archive file id into dest by ROM DMA (packed files through a temporary heap buffer and lzss_decode) and copies the 16-byte lookup record (start, end, size, packed length) to info, which it returns. The lookup is inlined (No Mercy calls file_lookup) and a bad id hangs the game."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003C94, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 *file_read(u32 *info, u16 id, u32 dest)"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800037F4
+name = "lzss_decode"
+desc = "LZSS unpacker for archive files (4096-byte window, matches of 3-18 bytes, flag bit set = literal); src starts with the u32 output size. Compares are unsigned where No Mercy's are signed."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80003D64, method = "decompiled against it (games/revenge/src/rv_main_gfx_audio.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void lzss_decode(u32 src, u32 dst)"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80003CF0
+name = "absf_b"
+desc = "|x| for an f32, compared as a double: kept when 0.0 <= x, negated otherwise (so a NaN comes back negated, unlike No Mercy's x < 0 test)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000567C, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "f32 absf_b(f32 x)"
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80003D20
+name = "pads_init"
+proto = "s32 pads_init(void)"
+desc = "As No Mercy pads_init (0x800056C0), matched by identical machine code. No Mercy: Controller start-up: points each g_pads entry at its OSContStatus (0x80063388 + 4i), osContInit with a stack SI queue, osContSetCh(4), creates the SI queue 0x80063368, probes and stops each Rumble Pak, clears per-channel rumble state, starts the first controller read. Returns osContInit's result. (Subsystem: controller.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800056C0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000424C
+name = "pads_lock"
+proto = "u32 pads_lock(void)"
+desc = "As No Mercy pads_lock (0x80005BE4), matched by identical machine code. No Mercy: Takes the SI message queue 0x80063368 for other use: waits for the pending controller read, sets 0x8006353A = 1 (pads_read then does nothing) and returns the queue address. (Subsystem: controller.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80005BE4, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80004290
+name = "pads_unlock"
+proto = "void pads_unlock(void)"
+desc = "As No Mercy pads_unlock (0x80005C28), matched by identical machine code. No Mercy: Gives the SI queue back: starts a controller read (func_80034590, likely osContStartReadData) and clears 0x8006353A. (Subsystem: controller.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80005C28, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800042BC
+name = "rumble_probe"
+proto = "void rumble_probe(s32 a0)"
+desc = "Re-detects a Rumble Pak on port ch: clears its present bit, and sets it again when the pad is in the mask, reports a pak and osMotorInit succeeds (stopping the motor when newly found)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80005C54, method = "decompiled against it (games/revenge/src/rv_main_pads.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_pads.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000439C
+name = "rumble_start"
+proto = "void rumble_start(s32 a0)"
+desc = "Requests rumble on port ch (request byte 0x800484F4[ch] = 1 if it was 0); pads_read drives the motor."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80005D34, method = "decompiled against it (games/revenge/src/rv_main_pads.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_pads.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800043CC
+name = "rumble_stop"
+proto = "void rumble_stop(s32 a0)"
+desc = "Ends a rumble request on port ch: if requested, clears it and sets the decomp's rumble state to -1 so pads_read sends the stop."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80005D64, method = "decompiled against it (games/revenge/src/rv_main_pads.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_pads.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000440C
+name = "rumble_reset"
+proto = "void rumble_reset(s32 mode)"
+desc = "Resets all four ports' rumble: no request, init flag = mode, state -1 so pads_read sends stop commands."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80005DA4, method = "decompiled against it (games/revenge/src/rv_main_pads.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_pads.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800046F0
+name = "mesh_tris_build_b"
+desc = "Writes a mesh part's triangle display list into the part's own list (+20) from the mesh file's 3-byte triangles: back-face culling, G_TRI2 per pair, G_TRI1 for an odd one, pipe sync, end."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000C02C, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "mesh_build_tris"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void mesh_tris_build_b(u32 part, u32 mesh)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+notes = "Renamed from mesh_tris_build_b (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x8000486C
+name = "mesh_verts_build"
+desc = "Expands a mesh file's 8-byte packed vertices into 16-byte F3DEX2 Vtx: (s8 coord + header offset x 16) x scale, byte texture coords plus header nibble pages, per-vertex colour, alpha 255. No wide-texture-coordinate mode (unlike No Mercy)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000C1A8, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "mesh_build_vtx"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void mesh_verts_build(u32 vtx, u32 mesh)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000498C
+name = "mesh_part_load"
+desc = "Loads a mesh part file into a part record (flag, vertex and triangle counts, seam nibbles), takes vertex and command blocks from the pool (or the heap) and builds the vertices, triangles and untextured material list."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000C398, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "mesh_load"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void mesh_part_load(u32 part, u16 file)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80004AFC
+name = "sprite_init"
+desc = "Clears a 44-byte sprite / mesh part record (bytes 0-5, words 12-36)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000C4FC, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void sprite_init(u32 sprite)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80004BA8
+name = "node_setup_part"
+desc = "Sets up a render node with a mesh part: mesh_part_load from the pool, attaches its vertices and display lists to the node's display record, adds it to the draw list and links it (+0 / +4 / +8)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000C58C, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void node_setup_part(u32 node, u32 part, u32 pool, s16 file, u32 w0, u32 w1, u32 w2)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80004C90
+name = "tlut_greyscale"
+proto = "void tlut_greyscale(u32 tlut, u16 count)"
+desc = "Turns count RGBA5551 colours grey (r + 0.7 g + 0.4 b) / 3, keeping alpha."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000C674, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80004E08
+name = "texture_load"
+desc = "Loads a texture file into the sprite's +24 buffer (reused up to 2056 bytes, else reallocated) and a palette file into +28 (reused up to 32 bytes), greying the palette when greyscale is on; a 0 id skips that part."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000C8CC, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void texture_load(u32 sprite, s16 tex, s16 pal)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80004FC0
+name = "sprite_flip_x"
+desc = "Mirrors a sprite's texture (+24) left to right via tex_mirror_x."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000D230, method = "decompiled against it (games/revenge/src/rv_main_mesh_tex.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void sprite_flip_x(u32 sprite)"
+decomp = "games/revenge/src/rv_main_mesh_tex.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80004FDC
+name = "disp_rec_set_verts"
+proto = "void disp_rec_set_verts(u32 rec, u32 verts, s16 count, s16 first)"
+desc = "As No Mercy disp_rec_set_verts (0x8000D24C), matched by identical machine code. No Mercy: Sets a 184-byte display record's vertex load: +0 = 1, +44 count, +46 first index, +48 = verts + first * 16 (0 when count is 0). (Subsystem: render tree.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000D24C, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000520C
+name = "node_buffers_free"
+desc = "When a model record is loaded (flag cleared here), frees the node's buffer (+16), detaches its display, then frees the record's vertex buffers (+12/+16/+20 unless shared, flag +40) and +24/+28. No single-block case as in No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000D3F8, method = "decompiled against it (games/revenge/src/rv_main_mesh_tex.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void node_buffers_free(u32 node, u32 rec)"
+decomp = "games/revenge/src/rv_main_mesh_tex.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800055AC
+name = "camera_view_build_persp"
+desc = "As No Mercy camera_view_build_persp (0x8000E538), matched by call graph (score 1.58). No Mercy: Like camera_view_build but with a caller-given guPerspectiveF and up (0,1,0); stores the eye/target globals, matrices at 0x80069850/0x80069890, camera_viewproj_set, perspNorm. No horizon, no view counter. (Subsystem: camera.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000E538, method = "call graph (score 1.58)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800056F4
+name = "vec3_set"
+proto = "void vec3_set(u32 out, f32 x, f32 y, f32 z)"
+desc = "Stores three floats x, y, z at out[0..2]."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000E6C0, method = "decompiled against it (games/revenge/src/rv_main_cam_material.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_cam_material.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80005704
+name = "material_dl_build"
+desc = "Writes a textured model part's display list (render mode and combiner in mode 0, only a G_CULLDL otherwise; palette and CI texture loads from the header, tile size, branch or end) and returns the last command's address. Simpler than No Mercy: no G_TEXTURE, cycle-type, TLUT or tint choice."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000E784, method = "decompiled against it (games/revenge/src/rv_main_cam_material.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 material_dl_build(u32 part, s16 mode)"
+decomp = "games/revenge/src/rv_main_cam_material.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80005CE0
+name = "material_dl_build_prim"
+desc = "Writes a CI 4-bit material's display list with a fixed prim colour (0,0,0,0xD0): optional G_CULLDL, render mode, combiner, palette and texture loads, tile size, then branch or end. Unlike No Mercy it takes no alpha, uses a different record layout and writes no cycle-type / TLUT commands."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000EE30, method = "decompiled against it (games/revenge/src/rv_main_cam_material.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void material_dl_build_prim(u32 mat)"
+decomp = "games/revenge/src/rv_main_cam_material.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800060A4
+name = "material_dl_build_untextured"
+desc = "Writes an untextured material's display list: optional G_CULLDL, render mode 0x0F0A4000, one combiner, then branch to +20 or G_ENDDL. No Mercy's tinted / two-cycle choice is absent."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000F278, method = "decompiled against it (games/revenge/src/rv_main_cam_material.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void material_dl_build_untextured(u32 mat)"
+decomp = "games/revenge/src/rv_main_cam_material.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80006178
+name = "dl_textured_rect"
+proto = "void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height, s32 block_w, s32 block_h, s32 s_start, s32 t_start, s32 s_end, s32 t_end, f32 x, f32 y)"
+desc = "Writes a texture into a display list as a grid of tile loads and texture rectangles (4 / 8 / 16-bit), clipped to 480 x 240; the 2D image drawer behind HUD images."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000F3B0, method = "decompiled against it (games/revenge/src/rv_main_texdl.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_texdl.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000670C
+name = "tex_pair_load"
+desc = "Loads a texture file and a palette file from the archive into a texture / palette pair's two buffers, reusing each buffer when the file fits and reallocating otherwise; used for HUD and effect images."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000F944, method = "decompiled against it (games/revenge/src/rv_main_texdl.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void tex_pair_load(u32 pair, s16 file, s16 palette)"
+decomp = "games/revenge/src/rv_main_texdl.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80006814
+name = "hud_image_build"
+desc = "Builds a HUD node's display list drawing a CI4 / CI8 texture-palette pair at screen (x, y) through dl_textured_rect, allocating, attaching and listing the node on first use. The list is always 2560 bytes and has no cycle-type command, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000FA54, method = "decompiled against it (games/revenge/src/rv_main_texdl.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "hud_box_build"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void hud_image_build(u32 node, u32 image, f32 x, f32 y)"
+decomp = "games/revenge/src/rv_main_texdl.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80006D64
+name = "sprite_free"
+desc = "Frees an in-use 44-byte mesh part / sprite record: its vertex buffer and display lists (unless marked shared at +40) and its texture and palette, clearing each. The record layout differs from No Mercy's 52-byte part and there is no one-block case."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80010034, method = "decompiled against it (games/revenge/src/rv_main_texdl.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "node_free"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void sprite_free(u32 sprite)"
+decomp = "games/revenge/src/rv_main_texdl.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80006E7C
+name = "tex_mirror_x"
+proto = "void tex_mirror_x(u32 tex)"
+desc = "Mirrors a 4-bit or 8-bit texture left-right in place, row by row through a temporary heap buffer (4-bit rows also swap each byte's nibbles)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80010170, method = "decompiled against it (games/revenge/src/rv_main_texdl.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_texdl.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80007920
+name = "vtx_set_xy"
+proto = "void vtx_set_xy(u32 vtx, s32 x, s32 y, s32 s, s32 t, u8 r, u8 g, u8 b, u8 a)"
+desc = "Fills a 16-byte N64 Vtx on the z = 0 plane with x, y, texture s, t and colour r, g, b, a."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8001072C, method = "decompiled against it (games/revenge/src/rv_main_texdl.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_texdl.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80007960
+name = "hud_palette_strongest_channel"
+desc = "Converts a 16-entry RGBA5551 palette in place to IA16 texels of full intensity whose alpha is one channel (c + 7, 0 for black); used by hud_sprite_set_texture. A variant of tlut_channel_to_ia16 (0x80010800 here), which puts the channel in the intensity instead."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DC52C, method = "decompiled against it (games/revenge/src/rv_hud_draw.cpp)", status = "likely" }
+name_basis = ["code"]
+proto = "void hud_palette_strongest_channel(u32 tlut, u8 channel)"
+decomp = "games/revenge/src/rv_hud_draw.cpp"
+decompiled = "full"
+notes = "Renamed from hud_palette_strongest_channel (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x800079D8
+name = "tlut_channel_to_ia16"
+proto = "void tlut_channel_to_ia16(u32 tlut, u8 channel)"
+desc = "Converts a 16-entry RGBA5551 palette in place to IA16 taken from one channel (0 red, 1 green, else blue): intensity c + 7, alpha 255 - (255 - c)^2 / 256, 0 for c = 0. Makes HUD and effect textures tintable."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80010800, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80007A74
+name = "gfx_pool_alloc"
+desc = "(Re)allocates a 16-byte display-list pool: frees any old Vtx / Gfx buffers, allocates n_vtx x 16 and n_cmd x 8 bytes, sets the capacities and zeroes the used counts."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8001089C, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void gfx_pool_alloc(u32 pool, u16 n_vtx, u16 n_cmd)"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80007B08
+name = "gfx_pool_free"
+proto = "void gfx_pool_free(u32 pool)"
+desc = "Frees both buffers of a display-list pool (no null check) and zeroes its pointers, capacities and used counts."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80010938, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80007BB8
+name = "gu_link_dummy"
+desc = "As No Mercy gu_link_dummy (0x80010D58), matched by constants (score 0.67). No Mercy: Calls a guRotateF-like routine, mtx_rotate_xyz_b, mtx_rotate_xyz (7 floats), mtx_scale, guOrthoF (-160,160,-120,120,100,4000,1), mtx_mul_obj and sprintf with an empty format, on stack scratch with zero arguments, and drops the results. It seems to exist only to link these in. (Subsystem: math.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x80010D58, method = "constants (score 0.67)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80007C90
+name = "mtx_rotate_joint"
+proto = "void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az)"
+desc = "Builds a joint's rotation matrix (row vectors) from three Euler angles in degrees; model_build_skin uses it for every joint."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80010E50, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80007E04
+name = "mtx_set_translation"
+proto = "void mtx_set_translation(f32 *m, f32 x, f32 y, f32 z)"
+desc = "Writes (x, y, z) into a matrix's translation row (elements 12-14), leaving the rest."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80010FC4, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80007EAC
+name = "mtx_perspective_inv"
+desc = "As No Mercy mtx_perspective_inv (0x8001106C), matched by constants (score 1.00). No Mercy: The inverse of a perspective projection: identity, then with t = sin/cos(fovy/2 degrees) m[0] = t*aspect, m[5] = t, m[10] = 0, m[11] = (n-f)/(2nf), m[14] = -1, m[15] = (n+f)/(2nf) (1/(2nf) in double, rounded once). (Subsystem: math.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x8001106C, method = "constants (score 1.00)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80007F70
+name = "mtx_mul_point_col"
+proto = "void mtx_mul_point_col(const f32 *m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz)"
+desc = "As No Mercy mtx_mul_point_col (0x80011148), matched by identical machine code. No Mercy: M x (x, y, z, 1) with column vectors, using rows 0-2 of a row-major 4x4 (the transpose of mtx_mul_point's convention). (Subsystem: math.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80011148, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000801C
+name = "mtx_mul_point_xz"
+proto = "void mtx_mul_point_xz(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oz)"
+desc = "Transforms (x, y, z, 1) by a 4x4 row-vector matrix in RDRAM and returns only the x and z of the result; used by limb_shadows_place."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800111F4, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800080A0
+name = "vtx_bounds"
+desc = "Centre (s64 mean) and bounds of a render node's vertices (s8 count +27, Vtx array +12) into three RDRAM Vec3s; the z bounds are compared against the running y bounds (original slip). Count 0 writes nothing."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80011554, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void vtx_bounds(u32 node, u32 center, u32 max, u32 min)"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800084AC
+name = "anim_index_build"
+desc = "As No Mercy anim_index_build (0x800119A4), matched by call graph (score 0.99). No Mercy: Once (flag 0x80047FF4): allocates the 23148-byte animation index (pointer 0x8006A220) and fills it with the first 4 bytes of each animation file 11737-17523 (turn/pose-class u16, frame-count s16), read from the ROM 4 bytes at a time through a 4-byte heap buffer. The 4-byte reads go through rom_dma (0x8000062C, nm_main_01.cpp). (Subsystem: animation.)"
+status = "guess"
+pair = { game = "nomercy", addr = 0x800119A4, method = "call graph (score 0.99)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800085E4
+name = "anim_slot_event"
+desc = "The current animation event of a slot: the high nibble of byte 0 of the 36-byte animation record of the slot's current animation (ids from 3641). Unlike No Mercy there is no byte-13 frame test returning byte 14."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80011AE8, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 anim_slot_event(s16 slot)"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80008678
+name = "anim_records_free"
+proto = "void anim_records_free(void)"
+desc = "As No Mercy anim_records_free (0x80011BAC), matched by identical machine code. No Mercy: Frees file 703's records and clears 0x8006A224. (Subsystem: animation.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80011BAC, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80008B5C
+name = "model_part_bounds"
+desc = "After a slot's model tree is built, computes each part's mesh bounds (joints 1-22 except 20) into its joint record (centre +72, max +48, min +60) and the part's top point +96 = (centre.x, max.y, centre.z)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80011FB8, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void model_part_bounds(s16 slot)"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000BC78
+name = "palette_load"
+desc = "Loads a wrestler part's texture and palette (texture_load_bind), keeps a second copy of the palette file in the per-slot part palette table (0x8007C438 / lengths 0x8007C318, 23 per slot), then recolours the part's palette from the slot's colour ramps (part_palette_recolour)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000BC10, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
+name_basis = ["code"]
+proto = "void palette_load(u32 node, s16 tex, s16 pal, s16 slot, s16 idx)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+notes = "Renamed from palette_load (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x8000C91C
+name = "wrestler_model_load"
+desc = "Sets up a wrestler slot's model for a roster name: records name and costume selectors, inits the 23 render nodes, allocates the pool, builds and loads the model parts and inits the secondary (shadow) nodes; the first call resets all four slots. No appearance build, 23 nodes instead of 28."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800140B4, method = "decompiled against it (games/revenge/src/rv_main_models.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "model_load"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void wrestler_model_load(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40)"
+decomp = "games/revenge/src/rv_main_models.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000CD84
+name = "wrestler_model_free"
+desc = "Frees a wrestler slot's model: resets its name words, frees the 23 part buffers and render nodes, the alternate-look pair when present, the secondary nodes and the pool."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80014678, method = "decompiled against it (games/revenge/src/rv_main_models.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_model_free(s16 slot)"
+decomp = "games/revenge/src/rv_main_models.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000CF64
+name = "point_in_ring_area"
+desc = "Returns 1 when the point (x, z) lies within 280 of the centre on both axes, else 0. No Mercy also requires a ring arena; Revenge has no arena test."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800147DC, method = "decompiled against it (games/revenge/src/rv_main_models.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 point_in_ring_area(f32 x, f32 z)"
+decomp = "games/revenge/src/rv_main_models.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000D238
+name = "wrestler_nodes_mode_set"
+desc = "Sets the draw-mode byte of a slot's render nodes 1-22 (0x80 hides), forcing node 20 hidden when empty, and copies each to the matching secondary node where the table allows, else hides it. Nodes 1-22 instead of 1-27; node 4 not forced."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80014E44, method = "decompiled against it (games/revenge/src/rv_main_models.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_nodes_mode_set(s32 slot, u8 mode)"
+decomp = "games/revenge/src/rv_main_models.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000D5F8
+name = "limb_shadows_init"
+desc = "Sets up a slot's 20 limb-shadow nodes and parts: a root plus 19 flat quads (mesh 1114, texture 1115/1116) chained as siblings, hiding limbs whose kind is 0. Unlike No Mercy all 19 are built regardless of kind."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80015388, method = "decompiled against it (games/revenge/src/rv_main_model_nodes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void limb_shadows_init(u32 nodes, u32 parts)"
+decomp = "games/revenge/src/rv_main_model_nodes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000D718
+name = "limb_shadows_free"
+desc = "Frees the 20 limb-shadow nodes and their part records. No shared-texture release first, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800154E0, method = "decompiled against it (games/revenge/src/rv_main_model_nodes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void limb_shadows_free(u32 nodes, u32 parts)"
+decomp = "games/revenge/src/rv_main_model_nodes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000D770
+name = "limb_shadows_place"
+desc = "Per frame, places each limb shadow under its joint: angle and length from the joint to the limb's far end, height y_a or y_b by a 280-unit box test, and the model node's flags copied. No hiding and a simpler height choice than No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80015540, method = "decompiled against it (games/revenge/src/rv_main_model_nodes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b)"
+decomp = "games/revenge/src/rv_main_model_nodes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000DB90
+name = "wrestler_model_visible"
+desc = "Shows (1) or hides (0) a wrestler's model through the top bit of its nodes' mode byte, only once the model has loaded; returns the visible value, or 0 when not loaded."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800159FC, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s16 wrestler_model_visible(s32 slot, s32 visible)"
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000DD0C
+name = "wrestler_models_load_tick"
+desc = "Runs one step of wrestler model loading for the first slot still loading (clear bank, load the model from the attire profile, load textures in two steps), then marks it loaded. Steps one slot per call where No Mercy steps all four."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80015B68, method = "decompiled against it (games/revenge/src/rv_main_model_nodes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_models_load_tick()"
+decomp = "games/revenge/src/rv_main_model_nodes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000DEE4
+name = "sfx_play"
+desc = "Plays a sound id (1025-1067 remapped through 0x800306A0) at volume and pan 128 if its sample is 0-150 and returns the handle (0 when none). Starts with restart 0 and sets the volume to 0 via audio_sfx_start, which callers then override."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800173C0, method = "decompiled against it (games/revenge/src/rv_main_hands_sfx.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 sfx_play(s32 id)"
+decomp = "games/revenge/src/rv_main_hands_sfx.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000DF78
+name = "sfx_stop_if_playing"
+proto = "void sfx_stop_if_playing(u32 handle)"
+desc = "As No Mercy sfx_stop_if_playing (0x80017444), matched by identical machine code. No Mercy: Stops a handle (func_80027778 speed 2) when sfx_is_playing's low 16 bits are nonzero. (Subsystem: sound.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80017444, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000DFB0
+name = "sfx_voices_reset"
+proto = "void sfx_voices_reset(void)"
+desc = "As No Mercy sfx_voices_reset (0x8001747C), matched by identical machine code. No Mercy: audio_voices_set(1, 4). The name is a guess at intent. (Subsystem: sound.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x8001747C, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000E0CC
+name = "sfx_play_slot"
+desc = "Plays a sound for a wrestler slot: ids from 256 also rumble the pad and are remapped (by the wrestler's height) through the sample table, crowd samples 45-63 start once; the sample is started at a volume from the camera distance. No voice lines or panning, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80017780, method = "decompiled against it (games/revenge/src/rv_main_hands_sfx.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void sfx_play_slot(s32 slot, s32 id)"
+decomp = "games/revenge/src/rv_main_hands_sfx.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000E644
+name = "rumble_patterns_clear"
+proto = "void rumble_patterns_clear()"
+desc = "Clears the four pads' rumble patterns, the per-slot CPU-flag bytes and low-health bytes; called at match start."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80018258, method = "decompiled against it (games/revenge/src/rv_main_music.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_music.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000E6AC
+name = "rumble_patterns_stop"
+proto = "void rumble_patterns_stop()"
+desc = "Clears each pad's rumble pattern and stops its motor (rumble_stop); called at match end."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800182C0, method = "decompiled against it (games/revenge/src/rv_main_music.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_music.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000E724
+name = "rumble_patterns_update"
+desc = "Per frame: when paused, resets the paks on a change of the paused value; otherwise steps each pad's on/off pulse pattern with rumble_start / rumble_stop, then starts the crowd loop effect (52) if it is not running. No Mercy calls crowd_loop_update for that last part."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80018338, method = "decompiled against it (games/revenge/src/rv_main_music.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void rumble_patterns_update(s16 paused)"
+decomp = "games/revenge/src/rv_main_music.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000E8A0
+name = "rumble_pattern_set"
+desc = "Sets a pad's rumble pattern: count & 0x7F pulses of on frames, off frames apart, timer 0, lengthened when the slot's low-health flag is set. Called from sfx_play_slot; unlike No Mercy there is no negative-pad check."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80018480, method = "decompiled against it (games/revenge/src/rv_main_music.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off)"
+decomp = "games/revenge/src/rv_main_music.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000EDE0
+name = "crowd_fx_free"
+desc = "Frees the ring set built by ring_build (0x8000E920) at match end: node_buffers_free over the 0x80059D80 ring nodes and parts, the ring object (when the arena has one), the side object and the second 3-part object (lists cleared), then arena_crowd_free for the arena's node lists. Like No Mercy's ring_free, with no prize/cage objects and no built flag."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8001E3A8, method = "decompiled against it (games/revenge/src/rv_main_arena_fx.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "arena_free"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void crowd_fx_free()"
+decomp = "games/revenge/src/rv_main_arena_fx.cpp"
+decompiled = "full"
+notes = "Renamed from crowd_fx_free (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x8000F964
+name = "rope_dl"
+desc = "Writes one rope segment's display list (culling off, render mode, one combiner, two crossed ribbons per rope, culling on) and returns the G_ENDDL address. One fixed combiner where No Mercy picks one- or two-cycle."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80021D64, method = "decompiled against it (games/revenge/src/rv_main_ring.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 rope_dl(u32 dl)"
+decomp = "games/revenge/src/rv_main_ring.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000FAF8
+name = "rope_build_side"
+desc = "Builds one ring side's rope render node: allocates its 84 vertices and display list, makes six draw records along the side, and fills each vertex's position, texture coords and colour before rope_shape lays them out. No style argument; vertex setup inline."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80021F38, method = "decompiled against it (games/revenge/src/rv_main_ropes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void rope_build_side(s32 side)"
+decomp = "games/revenge/src/rv_main_ropes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000FD34
+name = "rope_anim_set"
+desc = "As No Mercy rope_anim_set (0x800220D0), matched by constants (score 1.00). No Mercy: Starts a push on one rope bounce record: position along, up / out targets, displacement set to half of them, per-frame steps over `frames` (0 = no steps), kind and timer."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800220D0, method = "constants (score 1.00)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8000FDCC
+name = "ropes_follow_limbs"
+desc = "Each frame, drags every held rope to its holder's grip: for each side/rope with a holder (slot, limb) it takes the limb joint's world point (y - 2, some limbs averaged), turns it into the side's frame and calls rope_pull_to(side, rope, 0, 6, ...)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80022178, method = "decompiled against it (games/revenge/src/rv_main_ropes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void ropes_follow_limbs()"
+decomp = "games/revenge/src/rv_main_ropes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8001009C
+name = "rope_pull_to"
+desc = "Sets a rope's bounce record to a held point (along clamped to +-180 and mirrored for groups 0-1, height relative to the rope, out minus 230) and, with frames nonzero, targets -0.6 x that and the steps to reach it. Steps divide in single precision where No Mercy multiplies by 1/frames."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80022448, method = "decompiled against it (games/revenge/src/rv_main_ropes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void rope_pull_to(s16 side, s16 rope, s32 kind, s32 frames, f32 along, f32 out, f32 height)"
+decomp = "games/revenge/src/rv_main_ropes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80011264
+name = "rope_side_free"
+desc = "Frees all four rope nodes' vertex buffers and display lists and clears the words; called from match teardown. It is No Mercy's ropes_free with the per-node rope_side_free inlined."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80022098, method = "decompiled against it (games/revenge/src/rv_main_ropes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void rope_side_free()"
+decomp = "games/revenge/src/rv_main_ropes.cpp"
+decompiled = "full"
+notes = "Renamed from rope_side_free (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x800112BC
+name = "ropes_set_visible"
+proto = "void ropes_set_visible(s16 show)"
+desc = "As No Mercy ropes_set_visible (0x8002312C), matched by identical machine code. No Mercy: Nonzero: clears bit 0x80 of each rope node's byte +24 (shown); zero: sets it (hidden). (Subsystem: ring ropes.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002312C, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001143C
+name = "barrier_side_get"
+proto = "u32 barrier_side_get(s32 q)"
+desc = "Returns the barrier side word 0x8005A3B0[q & 3] that barrier_update (0x80011334) writes; node_draw_mode_pick reads it per quadrant."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80023234, method = "decompiled against it (games/revenge/src/rv_main_ropes.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_main_ropes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80011460
+name = "dl_load_ci4_texture"
+desc = "Writes a display list loading a CI4 texture and its 16-colour palette into tile 0 (render mode, alpha compare unless kind 6, combiner) and returns the G_ENDDL slot for the caller to continue. No cycle-type command, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80023250, method = "decompiled against it (games/revenge/src/rv_main_object_fx.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 dl_load_ci4_texture(u32 tex, u32 dl, u16 kind)"
+decomp = "games/revenge/src/rv_main_object_fx.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80011764
+name = "object_fx_draw"
+desc = "Builds an effect object's flipbook display list (prim colour, frame texture, a textured quad) into one of three buffers, ending the object after the last frame, and attaches it to the object's node. State lives in a 16-byte record rather than No Mercy's fixed buffers."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002365C, method = "decompiled against it (games/revenge/src/rv_main_object_fx.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void object_fx_draw(s16 obj)"
+decomp = "games/revenge/src/rv_main_object_fx.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80012364
+name = "object_model_update"
+desc = "Poses loose object `obj` (weapon) for holder `holder` (-1 loose) as type `type`: a new type binds its model and probe count or hides the node, a new holder hangs it under the holder's hand or, on release, hands the place and angles back in `io`, and a held object gets its hand offset by type. Revenge has 13 types with per-type bind code and 92-byte records instead of No Mercy's probe table and 140-byte records."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80024F84, method = "decompiled against it (games/revenge/src/rv_object.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void object_model_update(s32 obj, s32 holder, s32 type, void *io)"
+decomp = "games/revenge/src/rv_object.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800130A0
+name = "game_thread_start"
+desc = "As No Mercy game_thread_start (0x80026830), matched by call graph (score 1.67). No Mercy: Creates and starts thread 6 (OSThread 0x80089040, entry game_thread 0x80026888, stack 0x8008D1F0, priority 8). nm_main_01.h declares it as func_80026830. (Subsystem: boot.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80026830, method = "call graph (score 1.67)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80013B58
+name = "audio_voices_set"
+desc = "As No Mercy audio_voices_set (0x8002762C), matched by call graph (score 1.10). No Mercy: Audio: sets voices by mask."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002762C, method = "call graph (score 1.10)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80013F7C
+name = "audio_sfx_start"
+desc = "As No Mercy audio_sfx_start (0x80027A50), matched by call graph (score 1.02). No Mercy: Audio: starts a sound with volume (0-127)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80027A50, method = "call graph (score 1.02)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001A980
+name = "mtx_look_at"
+desc = "As No Mercy mtx_look_at (0x80035040), matched by identical machine code. No Mercy: Look-at matrix (camera)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80035040, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001B1D0
+name = "mtx_identity"
+desc = "Writes the 4x4 identity into the f32 matrix at RDRAM address `m`."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80038820, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void mtx_identity(u32 m)"
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8001B310
+name = "mtx_mul_obj"
+desc = "As No Mercy mtx_mul_obj (0x80038900), matched by call graph (score 0.91). No Mercy: 4x4 matrix product (the one the ropes, ladder and object code call; renamed 2026-11-03 from mtx_mul, which is now 0x80001E08, the main segment's). "
+status = "guess"
+pair = { game = "nomercy", addr = 0x80038900, method = "call graph (score 0.91)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001B3EC
+name = "mtx_mul_point"
+proto = "void mtx_mul_point(const f32 *m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz)"
+desc = "Transforms the point (x, y, z, 1) by a row-major matrix with the translation in row 3, writing the result to three outputs."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80038B20, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8001BB50
+name = "mtx_rotate_xyz_b"
+proto = "void mtx_rotate_xyz_b(f32 *m, f32 ax, f32 ay, f32 az)"
+desc = "As No Mercy mtx_rotate_xyz_b (0x80036140), matched by identical machine code. No Mercy: The body's rotation matrix from three angles in degrees, row vectors, the x turn applied first (m = Rx * Ry * Rz: row 0 (cy cz, cy sz, -sy), row 1 (sx sy cz - cx sz, sx sy sz + cx cz, sx cy), row 2 (cx sy cz + sx sz, cx sy sz - sx cz, cx cy)); a different convention from the joints' mtx_rotate_xyz (code 2026-11-02, decompiled in games/nomercy/src/nm_model.cpp). model_animate uses it for the ladder tilts (x, 0, z)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036140, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001C0F0
+name = "mtx_translate"
+desc = "Writes a translation matrix: the identity with (x, y, z) in row 3, at RDRAM address `m`."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80038AC0, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void mtx_translate(u32 m, f32 x, f32 y, f32 z)"
+decomp = "games/revenge/src/rv_model.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8001C1C0
+name = "mtx_rotate_xyz"
+desc = "As No Mercy mtx_rotate_xyz (0x80035D50), matched by identical machine code. No Mercy: As World Tour mtx_rotate_xyz (0x80008BD0), matched by call graph (score 1.02). World Tour: Row-vector rotation matrix from three Euler angles in degrees (the joint angle convention of the animations)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80035D50, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001C398
+name = "camera_manual"
+desc = "As No Mercy camera_manual (0x80035F28), matched by identical machine code. No Mercy: Checked against No Mercy's code 2026-11-02: builds a camera matrix from two angles (sin / cos, 0x80053770 = the angle unit); no caller. As World Tour camera_manual (0x8009D474), matched by call graph (score 0.98). World Tour: Camera moved by player 1's stick (dead zone 5)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80035F28, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001C740
+name = "osSetIntMask"
+desc = "As No Mercy osSetIntMask (0x8002E980), matched by identical machine code. No Mercy: Named osSetIntMask in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002E980, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001C890
+name = "osCreateMesgQueue"
+desc = "As No Mercy osCreateMesgQueue (0x80036B60), matched by identical machine code. No Mercy: Named osCreateMesgQueue in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036B60, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001C8C0
+name = "osCreateThread"
+desc = "As No Mercy osCreateThread (0x80037520), matched by identical machine code. No Mercy: Named osCreateThread in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80037520, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001C990
+name = "osRecvMesg"
+desc = "As No Mercy osRecvMesg (0x80036CD0), matched by identical machine code. No Mercy: Named osRecvMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036CD0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001CAC0
+name = "osSendMesg"
+desc = "As No Mercy osSendMesg (0x80036E00), matched by identical machine code. No Mercy: Named osSendMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036E00, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001CBF0
+name = "osSetEventMesg"
+desc = "As No Mercy osSetEventMesg (0x80036F30), matched by constants, through paired neighbours. No Mercy: Named osSetEventMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+pair = { game = "nomercy", addr = 0x80036F30, method = "constants, through paired neighbours", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001CC50
+name = "osSetThreadPri"
+desc = "As No Mercy osSetThreadPri (0x80037610), matched by identical machine code. No Mercy: Named osSetThreadPri in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80037610, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8001CD20
+name = "osStartThread"
+desc = "As No Mercy osStartThread (0x800376E0), matched by identical machine code. No Mercy: Named osStartThread in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800376E0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020A80
+name = "osAiGetLength"
+desc = "As No Mercy osAiGetLength (0x80030710), matched by identical machine code. No Mercy: Named osAiGetLength in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80030710, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020A90
+name = "osAiGetStatus"
+desc = "As No Mercy osAiGetStatus (0x80030720), matched by identical machine code. No Mercy: Named osAiGetStatus in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80030720, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020AA0
+name = "osAiSetNextBuffer"
+desc = "As No Mercy osAiSetNextBuffer (0x80030850), matched by constants (score 1.00). No Mercy: Named osAiSetNextBuffer in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80030850, method = "constants (score 1.00)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020B40
+name = "osSpTaskLoad"
+desc = "As No Mercy osSpTaskLoad (0x80036FE0), matched by identical machine code. No Mercy: Named osSpTaskLoad in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036FE0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020D4C
+name = "osSpTaskStartGo"
+desc = "As No Mercy osSpTaskStartGo (0x800371EC), matched by identical machine code. No Mercy: Named osSpTaskStartGo in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800371EC, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020D80
+name = "osSpTaskYield"
+desc = "As No Mercy osSpTaskYield (0x80037220), matched by identical machine code. No Mercy: Named osSpTaskYield in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80037220, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020DA0
+name = "osSpTaskYielded"
+desc = "As No Mercy osSpTaskYielded (0x80037240), matched by identical machine code. No Mercy: Named osSpTaskYielded in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80037240, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020E70
+name = "osViSetEvent"
+desc = "As No Mercy osViSetEvent (0x800381F0), matched by identical machine code. No Mercy: Named osViSetEvent in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800381F0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020ED0
+name = "osViSetMode"
+desc = "As No Mercy osViSetMode (0x80038250), matched by identical machine code. No Mercy: Named osViSetMode in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80038250, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80020F20
+name = "osViSetSpecialFeatures"
+desc = "As No Mercy osViSetSpecialFeatures (0x800382A0), matched by identical machine code. No Mercy: Named osViSetSpecialFeatures in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800382A0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80021090
+name = "osViSetYScale"
+desc = "As No Mercy osViSetYScale (0x80038410), matched by identical machine code. No Mercy: Named osViSetYScale in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80038410, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800210E0
+name = "osViSwapBuffer"
+desc = "As No Mercy osViSwapBuffer (0x80038460), matched by identical machine code. No Mercy: Named osViSwapBuffer in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80038460, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80021130
+name = "osViBlack"
+desc = "As No Mercy osViBlack (0x800387C0), matched by identical machine code. No Mercy: Named osViBlack in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800387C0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80021230
+name = "osContInit"
+desc = "As No Mercy osContInit (0x80034770), matched by identical machine code. No Mercy: Named osContInit in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80034770, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800219B0
+name = "osEPiStartDma"
+desc = "As No Mercy osEPiStartDma (0x8002EDA0), matched by identical machine code. No Mercy: Named osEPiStartDma in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002EDA0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80021AA0
+name = "osCartRomInit"
+desc = "osCartRomInit (an older libultra: PI domain 0xB0000000; returns the handle models_init stores). Renamed from osDriveRomInit (2026-12-13): the call-graph match to No Mercy osDriveRomInit (0x80026BE0, score 1.14) was wrong; the code is osCartRomInit's."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002EE40, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80021C40
+name = "mem_copy"
+desc = "As No Mercy mem_copy (0x80036710), matched by identical machine code. No Mercy: memmove / memcpy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036710, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80021F60
+name = "mem_zero"
+desc = "As No Mercy mem_zero (0x80036A30), matched by identical machine code. No Mercy: Clears memory."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036A30, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80022000
+name = "osAiSetFrequency"
+desc = "As No Mercy osAiSetFrequency (0x80030730), matched by identical machine code. No Mercy: Named osAiSetFrequency in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80030730, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800255B0
+name = "osCreatePiManager"
+desc = "As No Mercy osCreatePiManager (0x8002EA20), matched by call graph (score 1.78). No Mercy: Named osCreatePiManager in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002EA20, method = "call graph (score 1.78)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80025810
+name = "__osSiRawStartDma"
+desc = "As No Mercy __osSiRawStartDma (0x80037290), matched by identical machine code. No Mercy: Named __osSiRawStartDma in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80037290, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800258C0
+name = "osCreateViManager"
+desc = "As No Mercy osCreateViManager (0x80037EB0), matched by identical machine code. No Mercy: Named osCreateViManager in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80037EB0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800268A0
+name = "osInitialize"
+desc = "As No Mercy osInitialize (0x8003C478), matched by call graph (score 1.43). No Mercy: Named osInitialize in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8003C478, method = "call graph (score 1.43)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80026AF0
+name = "osGetCount"
+desc = "As No Mercy osGetCount (0x8003E270), matched by constants, through paired neighbours. No Mercy: Named osGetCount in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "guess"
+pair = { game = "nomercy", addr = 0x8003E270, method = "constants, through paired neighbours", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80026B30
+name = "__osRestoreInt"
+desc = "As No Mercy __osRestoreInt (0x8002E960), matched by identical machine code. No Mercy: Named __osRestoreInt in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8002E960, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80026CE0
+name = "osDestroyThread"
+desc = "As No Mercy osDestroyThread (0x8003E470), matched by call graph (score 1.58). No Mercy: Named osDestroyThread in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8003E470, method = "call graph (score 1.58)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80026DB0
+name = "osGetThreadPri"
+desc = "As No Mercy osGetThreadPri (0x800375F0), matched by identical machine code. No Mercy: Named osGetThreadPri in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800375F0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80026DD0
+name = "osGetTime"
+desc = "As No Mercy osGetTime (0x80037890), matched by identical machine code. No Mercy: Named osGetTime in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80037890, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80026E60
+name = "osJamMesg"
+desc = "As No Mercy osJamMesg (0x80036B90), matched by identical machine code. No Mercy: Named osJamMesg in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80036B90, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x800281F0
+name = "__osSiDeviceBusy"
+desc = "As No Mercy __osSiDeviceBusy (0x8003FBE0), matched by identical machine code. No Mercy: Named __osSiDeviceBusy in the No Mercy recomp's symbol dump (libultra / boot)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8003FBE0, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80028B48
+name = "hex_digit_ptr"
+proto = "u32 hex_digit_ptr(s32 v)"
+desc = "As No Mercy hex_digit_ptr (0x80007F80), matched by identical machine code. No Mercy: Address of the hex digit for v's low nibble in \"0123456789ABCDEF\" at 0x80045964. (Subsystem: text.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80007F80, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80028B5C
+name = "str_copy"
+proto = "u32 str_copy(u32 to, u32 from)"
+desc = "strcpy that returns the address of the terminator it wrote, so callers can chain copies (the results text builder)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80007F94, method = "decompiled against it (games/revenge/src/rv_strings.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_strings.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80028C44
+name = "sjis_char_len"
+desc = "As No Mercy sjis_char_len (0x80007F34), matched by call graph (score 1.02). No Mercy: Byte length of the character at p: 2 when its high nibble is 0x8, 0x9, 0xE or 0xF (a Shift-JIS lead byte), else 1. (Subsystem: text.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80007F34, method = "call graph (score 1.02)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80028CC0
+name = "text_put_gap"
+proto = "u32 text_put_gap(u32 out, s32 px)"
+desc = "As No Mercy text_put_gap (0x800080B8), matched by identical machine code. No Mercy: Writes a px-pixel horizontal gap as '#' escapes ('#' plus one base-36 digit, at most 35 each) and a terminator; returns the terminator's address. (Subsystem: text.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x800080B8, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80028F3C
+name = "text_measure"
+desc = "Measures a text record's string (newlines, '#' gaps, '@' colour codes, and '{' '}' '<' '>' counting switches with flags 0x40) and sets its height, width, pitch and bitmap size. Lacks No Mercy's '$' and '%' tokens and margin."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80008E9C, method = "decompiled against it (games/revenge/src/rv_main_text.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void text_measure(u32 rec, u32 flags)"
+decomp = "games/revenge/src/rv_main_text.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80029C7C
+name = "attire_record_unpack"
+desc = "As No Mercy attire_record_unpack (0x8000B60C), matched by call graph (score 0.98). No Mercy: Scatters a 38-byte attire record from archive file 1 into a 63-byte appearance, then packs it to +49 of the 78-byte attire."
+status = "guess"
+pair = { game = "nomercy", addr = 0x8000B60C, method = "call graph (score 0.98)", status = "guess" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80029FFC
+name = "text_italic"
+desc = "Italicises a text bitmap (flags 1) by shifting each row right by (line height - 1 - row in line) / 4 pixels and clearing the uncovered bytes. No margin rows, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80009B30, method = "decompiled against it (games/revenge/src/rv_main_text_objects.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void text_italic(u32 rec, u32 flags)"
+decomp = "games/revenge/src/rv_main_text_objects.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8002A2FC
+name = "text_create"
+desc = "Finds or makes the text object for a string and flags in the 128-record table: measures it, allocates and renders its bitmap, then applies the italic, fringe and outline passes; returns the record or 0. Keyed by string, flags and hash, without No Mercy's margin modes and byte budget."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80009F6C, method = "decompiled against it (games/revenge/src/rv_main_text_objects.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u32 text_create(u32 str, u32 flags)"
+decomp = "games/revenge/src/rv_main_text_objects.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8002A5F4
+name = "texture_release_shared"
+desc = "Frees a text record: releases its string-pool buffer when the string lies in the pool (clears its +64 / +68 words and first byte), frees the bitmap and clears the string word. Unlike No Mercy it leaves the bitmap word (+4) set."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000CAA8, method = "decompiled against it (games/revenge/src/rv_main_textures.cpp)", status = "likely" }
+name_basis = ["code"]
+proto = "void texture_release_shared(u32 text)"
+decomp = "games/revenge/src/rv_main_textures.cpp"
+decompiled = "full"
+notes = "Renamed from texture_release_shared (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x8002A970
+name = "text_dl_tlut"
+proto = "void text_dl_tlut(u32 *dl)"
+desc = "As No Mercy text_dl_tlut (0x8000A3B8), matched by identical machine code. No Mercy: Appends 7 commands at *dl: G_DL to the text setup list 0x80045830, then SETTIMG/TILESYNC/SETTILE/LOADSYNC/LOADTLUT of the 16-colour RGBA16 palette 0x80045860 into tile 7, and PIPESYNC; advances *dl by 56. (Subsystem: text gfx.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000A3B8, method = "identical machine code", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x8002AA28
+name = "texts_init"
+desc = "Sets up text drawing: loads archive files 1 and 2 (the glyph width tables) into heap buffers of their size, allocates and clears the 128 x 24-byte text records and the 40 x 72-byte string buffer pool, and clears 0x8007FC38. Unlike No Mercy it takes no argument and loads two files into heap buffers instead of four glyph files to fixed addresses."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000A4DC, method = "decompiled against it (games/revenge/src/rv_main_attires.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "tex_pal_load"
+was_file = "from_worldtour.toml"
+was_status = "guess"
+proto = "void texts_init()"
+decomp = "games/revenge/src/rv_main_attires.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8002AD04
+name = "attire_get"
+proto = "u32 attire_get(s32 roster, s32 attire)"
+desc = "Returns the 42-byte attire record (name at +0) for a roster word and attire 0-3: roster word to wrestler index, then the record lookup."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000B530, method = "decompiled against it (games/revenge/src/rv_strings.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_strings.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8002AD34
+name = "attire_field74"
+desc = "Returns the address of the short name (+25, up to 10 characters) in a roster word's 42-byte attire record; the results screen copies it into the winner line. No Mercy's attire_field74 reads and clamps a byte instead."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8000A958, method = "decompiled against it (games/revenge/src/rv_strings.cpp)", status = "likely" }
+name_basis = ["code"]
+was = "results_name_text"
+was_file = "from_worldtour.toml"
+was_status = "guess"
+proto = "u32 attire_field74(s32 roster, u32 attire)"
+decomp = "games/revenge/src/rv_strings.cpp"
+decompiled = "full"
+notes = "Renamed from attire_field74 (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x8002B5AC
+name = "attire_ptr"
+desc = "Returns the wrestler index (byte +2) of a roster word, found in the 11 roster groups at 0x8003A4F8, or the default entry's when absent. Grouped pointer tables instead of No Mercy's flat table, and no created-wrestler range."
+status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000AE78, method = "decompiled against it (games/revenge/src/rv_strings.cpp)", status = "likely" }, { game = "nomercy", addr = 0x8000B4B8, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+name_basis = ["code", "earlier_game"]
+proto = "u32 attire_ptr(s32 roster)"
+decomp = "games/revenge/src/rv_strings.cpp"
+decompiled = "full"
+notes = "Renamed from attire_ptr (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x8002B790
+name = "roster_wrestler_index"
+desc = "Returns the 42-byte attire record for wrestler 1-79 and attire 0-3 from the table at *0x8003A594, or the table's first record when out of range. No created-wrestler table (No Mercy's records are 78 bytes)."
+status = "likely"
+pair = [{ game = "nomercy", addr = 0x8000B4B8, method = "decompiled against it (games/revenge/src/rv_strings.cpp)", status = "likely" }, { game = "nomercy", addr = 0x8000AE78, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+name_basis = ["code", "earlier_game"]
+proto = "u32 roster_wrestler_index(s32 wrestler, s32 attire)"
+decomp = "games/revenge/src/rv_strings.cpp"
+decompiled = "full"
+notes = "Renamed from roster_wrestler_index (2026-12-13): checked against this game's code."
+
+[[func]]
+addr = 0x8002B8E4
+name = "text_layout"
+desc = "As No Mercy text_layout (0x80009958), matched by call graph (score 1.39). No Mercy: Lays a string out into buf, one word per string byte (x low 16, glyph width bits 16-23, line bits 24-31), handling the same control codes as text_render; zeroes count words first but can write words [count..count+3]. Returns end x | last width << 16. (Subsystem: text.)"
+status = "likely"
+pair = { game = "nomercy", addr = 0x80009958, method = "call graph (score 1.39)", status = "likely" }
+name_basis = ["earlier_game"]
+
+[[func]]
+addr = 0x80090380
+name = "hud_sprite_alloc"
+desc = "Allocates a HUD sprite: three heap buffers (vertices, a fixed quad display list, a per-frame list) and writes the quad list and a per-frame header that sets the render mode / combiner and branches to it. Revenge allocates with heap_alloc itself where No Mercy uses mesh_part_alloc / hud_rect_dl."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DC260, method = "decompiled against it (games/revenge/src/rv_hud_draw.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void hud_sprite_alloc(u32 sprite, u16 mode)"
+decomp = "games/revenge/src/rv_hud_draw.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800906D8
+name = "hud_sprite_set_texture"
+desc = "Binds a texture / palette file pair to a HUD sprite (texture_load_bind), recolours its 16-colour palette as intensity from the given channel, and writes the textured header at the start of its per-frame list. Used by the HUD setup for its sprites."
+status = "likely"
+pair = [{ game = "nomercy", addr = 0x800DC75C, method = "decompiled against it (games/revenge/src/rv_hud_draw.cpp)", status = "likely" }, { game = "nomercy", addr = 0x800DC6A4, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+name_basis = ["code", "earlier_game"]
+proto = "void hud_sprite_set_texture(u32 sprite, s16 texture_file, s16 palette_file, u8 channel)"
+decomp = "games/revenge/src/rv_hud_draw.cpp"
+decompiled = "full"
+notes = "Renamed from hud_msg_quad_set_texture (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x80091108
+name = "hud_countout_digit_popup"
+desc = "One frame of a count-out digit's pop-up: the digit and its shadow start white, the shadow tints (teal / yellow / red as the count nears the limit) and fades, then the digit fades over a hold that depends on the count; returns 1 when done or the digit is hidden."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DD5F4, method = "decompiled against it (games/revenge/src/rv_hud_bars.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "hud_panel_3"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "s32 hud_countout_digit_popup(u32 node, u32 sprite, u32 shadow, u32 shadow_sprite, f32 x, s16 step, s16 count)"
+decomp = "games/revenge/src/rv_hud_bars.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80091DF4
+name = "hud_banner_play"
+desc = "Plays the HUD banner started by hud_bars_draw when the clock first shows 0:00: a fixed 24-frame cross-fade of four image quads at (240, 100) with sounds 2 and 76 on frame 16; at the end hides the quads, sets the counter 0x800E9870 to -1 and sets 0x800F9AFA, which lets hud_draw_all draw the panels. No message script, unlike No Mercy's hud_messages_play."
+status = "likely"
+name_basis = ["code"]
+was = "hud_draw_bars"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void hud_banner_play()"
+decomp = "games/revenge/src/rv_hud_bars.cpp"
+decompiled = "full"
+notes = "Renamed from hud_messages_play (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x80094804
+name = "hud_panel_copy_template"
+desc = "Copies the left or right panel template image (by the slot's panel place >> 1) into the slot's own panel image buffer, past both 8-byte headers; the length is archive file 638's size less 8 (No Mercy's file 840)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DEA00, method = "decompiled against it (games/revenge/src/rv_hud_panels.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void hud_panel_copy_template(u8 slot)"
+decomp = "games/revenge/src/rv_hud_panels.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80094A9C
+name = "hud_panels_draw"
+desc = "Draws the wrestlers' HUD panels each frame: per-slot palette, spirit bar with rise / fall marker and bounce, SPECIAL / empty badge, apron-walk marker. Unlike No Mercy it takes no argument, uses camera_interest for the in-play bits, and adds a per-slot hits-left panel (hud_combo_hits_left)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DEDE0, method = "decompiled against it (games/revenge/src/rv_hud_panels.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void hud_panels_draw()"
+decomp = "games/revenge/src/rv_hud_panels.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80095BF0
+name = "hud_panels_hide"
+desc = "Hides each panel's badge, frame, spirit bar, marker and hits-left nodes and forgets the hits-left count shown, for each of the 0x800EB0AA panels."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DFE38, method = "decompiled against it (games/revenge/src/rv_hud_layout.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void hud_panels_hide()"
+decomp = "games/revenge/src/rv_hud_layout.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80095CB0
+name = "hud_clock_draw"
+desc = "Draws the match clock (capped at 60:00) as five glyphs, rebuilding those that changed. Revenge first returns while the result is shown or the HUD hidden, runs a clock-keyed timed-event list (0x800E9448), and when the clock node is re-shown at 0:00 starts the banner (hud_bars_draw)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DFED0, method = "decompiled against it (games/revenge/src/rv_hud.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void hud_clock_draw(s16 seconds, s16 minutes)"
+decomp = "games/revenge/src/rv_hud.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80096210
+name = "hud_counts_tick"
+desc = "Per-frame tick of the HUD counts: animates the pin count and count-out digits (hidden with the HUD), the pending result message pop-up and a second timed pop-up (0x800E9448). Revenge has no falls / survival panel counters."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E0304, method = "decompiled against it (games/revenge/src/rv_hud_layout.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "hud_draw_panels"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void hud_counts_tick()"
+decomp = "games/revenge/src/rv_hud_layout.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80096CC0
+name = "hud_result_message"
+desc = "Picks the HUD message for a fall from its cause bits (kind 0-6 with a 30-frame delay) and starts the matching count display kind; when the match is over (cause 0x100000) marks the result shown and hides the five clock glyphs. Bit order and kinds differ from No Mercy, with no survival message."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E12F8, method = "decompiled against it (games/revenge/src/rv_hud.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void hud_result_message(u32 cause)"
+decomp = "games/revenge/src/rv_hud.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800982AC
+name = "text_layer_build"
+desc = "At match start builds the screen-space text layer (node 0x800EB0B0, 480x240 ortho, hidden), allocates three display lists and a 256-byte string buffer, and resets the banner and second text records."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DBB88, method = "decompiled against it (games/revenge/src/rv_results.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "results_screen_build"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void text_layer_build()"
+decomp = "games/revenge/src/rv_results.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800984C8
+name = "match_texts_free"
+desc = "Frees what text_layer_build allocated, at match end: clears the text layer node's list, frees its three display lists, releases the two text records' textures, frees the string buffer, then hud_buffers_free. Called with no argument from match_free."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DBD10, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "hud_free_all"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void match_texts_free()"
+decomp = "games/revenge/src/rv_main_texdl.cpp"
+decompiled = "full"
+notes = "Renamed from scenery_object_free (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x80098960
+name = "pause_menu_backdrop"
+desc = "Appends the pause menu's translucent backdrop (centre panel and two bars) to a display list and steps its open/close slide; returns 1 when fully open or fully shut. The lower bar runs x 230-250 +- offset (No Mercy 240) and there is no cycle-type command."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DA310, method = "decompiled against it (games/revenge/src/rv_pause.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 pause_menu_backdrop(u32 *dl, s16 opening)"
+decomp = "games/revenge/src/rv_pause.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80098C64
+name = "pause_menu_item"
+proto = "void pause_menu_item(u32 *dl, s16 image, s16 palette)"
+desc = "Appends one pause-menu sprite (archive file 714-748) with a given palette at its place from the per-id x/y tables."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DA630, method = "decompiled against it (games/revenge/src/rv_pause.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_pause.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80098CE8
+name = "pause_menu_cursor"
+proto = "void pause_menu_cursor(u32 *dl, s16 at)"
+desc = "Appends the pause-menu cursor sprite (file 725, palette 714) 16 pixels left of item `at`'s place."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DA6B4, method = "decompiled against it (games/revenge/src/rv_pause.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_pause.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80099628
+name = "pause_menu_init"
+desc = "Sets the pause menu up at match load: the hidden ortho screen node, three 4096-byte display lists, archive files 714-748, the slot and pad counts, and which rows are open by match type. Simpler row rules than No Mercy and no camera setup."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DAAE4, method = "decompiled against it (games/revenge/src/rv_pause.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "pause_menu"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void pause_menu_init()"
+decomp = "games/revenge/src/rv_pause.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80099E2C
+name = "dl_sprite"
+proto = "void dl_sprite(u32 *dl, u32 image, u32 tlut, f32 x, f32 y)"
+desc = "Writes a paletted image at (x, y) into the display list at *dl: loads its 16-colour TLUT, a textured rectangle on its texels, then a pipe sync."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800DB420, method = "decompiled against it (games/revenge/src/rv_hud_draw.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/revenge/src/rv_hud_draw.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8009A75C
+name = "camera_update"
+desc = "The match camera each frame: gathers the listed slots' points and animation events, then frames them with camera_preset (a close-up request), camera_frame_pair (few wrestlers) or camera_target, and eases the zoom; a nonzero hold only does the bookkeeping and the zoom easing. Unlike No Mercy it uses one interest mask and has no cage, guest-referee or arena tests."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E2344, method = "decompiled against it (games/revenge/src/rv_camera.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void camera_update(s32 hold)"
+decomp = "games/revenge/src/rv_camera.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8009AAC8
+name = "camera_target"
+desc = "The framing target when three or more wrestlers are listed: the bounding box and mean height of the slots in play give the eye and look-at goals, which are smoothed and set. Revenge has no per-arena cases (always the ring shot) and adds a near-side pull-in for a slot on the floor."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E28C0, method = "decompiled against it (games/revenge/src/rv_camera.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void camera_target()"
+decomp = "games/revenge/src/rv_camera.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8009B2EC
+name = "camera_frame_pair"
+desc = "Frames the first two listed wrestlers by their spread and centre, running a scripted shot when the request word or their states ask for one (0x80 snaps), then smooths and sets the camera. Thresholds, heights and the spread measure differ from No Mercy, and the smoothing is inline."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E38A4, method = "decompiled against it (games/revenge/src/rv_camera_frame.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "camera_frame_all"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void camera_frame_pair(s16 word, u16 *slots)"
+decomp = "games/revenge/src/rv_camera_frame.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8009C774
+name = "camera_preset"
+desc = "The close-up camera for a request word (bits 0-5 the preset, 0x40 a cut, 0x80 snap, bits 8-15 the slot + 1): computes eye and look-at from preset tables, eases them a tenth of the gap a frame, and writes the camera directly. Revenge skips the random zoom when the HUD is hidden and has no cage test or camera_set call."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E4B60, method = "decompiled against it (games/revenge/src/rv_camera_preset.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void camera_preset(s16 word, u16 *slots)"
+decomp = "games/revenge/src/rv_camera_preset.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800A90FC
+name = "wrestler_opponent_slot"
+desc = "Returns the opponent slot (s8 +0x353) of wrestler `slot`; used by the camera to frame pairs."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800ED8F8, method = "decompiled against it (games/revenge/src/rv_hud.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "wrestler_byte_363"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "s32 wrestler_opponent_slot(s16 slot)"
+decomp = "games/revenge/src/rv_hud.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800A9290
+name = "lying_anim_settle"
+desc = "Entry step of the lying-defender states: if the current animation is already a lying one, reruns the state this frame; otherwise applies the animation's end and, when the end pose is lying, plays that pose's lying animation."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013026C, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "anim_is_dazed_like"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "void lying_anim_settle(Wrestler *w)"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800A9D5C
+name = "ai_choose_mode"
+desc = "The CPU's mode-0 choice: settles which opponent to work on (focus counting on hurt states, lock-on within reach, a wrestler working on it), handles the tag part, then calls the decider for its where-class. Simpler gating than No Mercy."
+status = "likely"
+pair = [{ game = "nomercy", addr = 0x800F8F48, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }, { game = "nomercy", addr = 0x800F0EF0, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+name_basis = ["code", "earlier_game"]
+proto = "void ai_choose_mode()"
+decomp = "games/revenge/src/rv_ai.cpp"
+decompiled = "full"
+notes = "Renamed from ai_decide_move_list (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800ADF40
+name = "ai_weighted_pick"
+desc = "Weighted pick for the AI: walks a table of (s16 threshold, s16 value) pairs ended by -1 and returns the value of the first entry whose threshold reaches a random-pool roll, else 0."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800FEA94, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
+name_basis = ["code"]
+was = "ai_weighted_pick"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "s16 ai_weighted_pick(u32 table)"
+decomp = "games/revenge/src/rv_ai.cpp"
+decompiled = "full"
+notes = "Renamed from ai_mode_7_hold_r (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800B4B3C
+name = "run_toward_ropes_check"
+desc = "In the ring: true when the wrestler is already close to side w->dir while facing away from it (within 967 of the side's inward angle)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80110308, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u8 run_toward_ropes_check(Wrestler *w)"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800B5CA0
+name = "run_attack_input"
+desc = "While running: B with both wrestlers in the ring or both on the floor, the opponent down, within lying_body_dist + 130 and within 512 of the facing starts the running ground attack (state 0x56) and clears the weapon flags. Unlike No Mercy it takes the distance from the caller and has no raised places."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801109D8, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u8 run_attack_input(Wrestler *w, Wrestler *o, u16 buttons, f32 distance)"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800B678C
+name = "run_target_downed"
+desc = "With C-down held while running (not whipped), picks a downed opponent in the same place within 682 of the facing as the runner's target (+0x352): 1 when newly picked, 2 when it already was."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801117E4, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s16 run_target_downed(Wrestler *w, Wrestler *o, u16 buttons)"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800B8484
+name = "match_result"
+desc = "Decides the match result for a cause code (count-out, time limit) by match type: sides scored by health + spirit, winners and losers or a draw recorded with match_record_fall; returns 1 when recorded, 0 when play goes on. Rewritten around Revenge's match types (battle royal, singles, teams), no guest referee."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80117438, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "match_end"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "s32 match_result(u32 code)"
+decomp = "games/revenge/src/rv_frame.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800BC7D0
+name = "nullsub_5"
+desc = "Does nothing (jr ra); called once by the fall recorder (rv_frame.cpp), as No Mercy's nullsub_5."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80119C20, method = "decompiled against it (games/revenge/src/rv_uncategorized.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void nullsub_5()"
+decomp = "games/revenge/src/rv_uncategorized.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800BC7D8
+name = "match_events"
+desc = "After a fall, lists the winners and losers from the cause word and returns the slot to act (a non-CPU loser when the winner is CPU-controlled), -1 with no winner or three or more; in tag matches marks the winner's partner as having won."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80119C28, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 match_events()"
+decomp = "games/revenge/src/rv_frame.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800C02E4
+name = "run_in_fresh_clear"
+desc = "Each frame (from wrestler_update), a run-in (flags_lo 0x02) still marked fresh (flags_lo 0x20) loses the mark once its health_max falls below 248. The run-in state sets 0x20 on a singles run-in and the AI's opponent choice reads it. No Mercy's version (0x8011D7EC) also skips the clear for a human in a championship match and uses 249."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011D7EC, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
+name_basis = ["code"]
+was = "wrestler_special_tick"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "void run_in_fresh_clear(Wrestler *w)"
+decomp = "games/revenge/src/rv_wrestler.cpp"
+decompiled = "full"
+notes = "Renamed from hit_flash (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C09C0
+name = "state_62_knocked_over_top_rope_body"
+desc = "Body of state 0x62: knocked over the top rope (20% to the floor, else onto the apron) or off the apron to the floor; slides over, applies the hit as a generic move, then settles on the apron or lies on the floor below 25 health when a count may run. No cage escape, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011E2F0, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_56_apron_recover_body"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void state_62_knocked_over_top_rope_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_70_over_ropes (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C0E44
+name = "state_60_drop_down_body"
+desc = "Body of state 0x60 (state_60_climb only calls it): climbs out of the ring through the ropes onto the apron and, when leaving is wanted (out of the fall, may leave the ring, or the button held), on down to the floor; from the apron it drops straight to the floor (4232). Not No Mercy's state_9A_climb (a run off an edge)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011FDE8, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code"]
+was = "state_60_ropes_a_body"
+was_file = "states_aligned.toml"
+was_status = "likely"
+proto = "void state_60_drop_down_body()"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+notes = "Renamed from state_9A_climb (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C1A24
+name = "state_85_roll_to_ring_side_body"
+desc = "Body of state 0x85 (state_85_roll_to_ring_side only calls it): rolls to the nearest ring side (3869-3872 by angle and face-down), then along toward the next side to the 185 line with the turn spread over the animation, and settles at its end. Same four steps as No Mercy's state_99_roll."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011F590, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_85_body"
+was_file = "states_aligned.toml"
+was_status = "guess"
+proto = "void state_85_roll_to_ring_side_body()"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+notes = "Renamed from state_99_roll (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C1DCC
+name = "state_7E_illegal_man_return_body"
+desc = "Body of state 0x7E: a tag partner who may not act walks back to its own side (health and spirit ticking, +0x40 cleared) and leaves the ring via 0x60 (from the ring or apron) or climbs up via 0x61 from the floor; back to standing as soon as it may act. Unlike No Mercy, the floor walk has fixed targets and no path segments."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011F8D8, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_70_body"
+was_file = "from_worldtour.toml"
+was_status = "guess"
+proto = "void state_7E_illegal_man_return_body()"
+decomp = "games/revenge/src/rv_tag.cpp"
+decompiled = "full"
+notes = "Renamed from state_92_illegal_return (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C278C
+name = "ropes_step_through"
+desc = "Helper for stepping or climbing through the ropes: moves 4.0 while turning toward the side's angle (768, or 3072 with dir bit 0x01), then keeps the wrestler in bounds with `margin` while counted as in the ring, restoring both flag words afterwards. Not a state handler, so the No Mercy pairing with state_2F_bleeding was wrong."
+status = "likely"
+name_basis = ["code"]
+was = "ropes_step_through"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "void ropes_step_through(Wrestler *w, f32 margin)"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_2F_bleeding (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C472C
+name = "move_aftermath_check"
+desc = "After a landed strike or move, rolls whether the defender starts bleeding (chance_roll 4) or takes a TKO knockdown (rule bit, health below 25, chance_roll 5). On either it sets the aftermath bits (+0x35) and state 0x2A (bleeding) or 0x29 (TKO). Returns 1 when it did."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801227A4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 move_aftermath_check(Wrestler *att, Wrestler *d, s32 how)"
+decomp = "games/revenge/src/rv_strike.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800C5440
+name = "state_1E_strike_body"
+desc = "Body of state 0x1E, the A / B strike start. Holding the strike button for 8 frames goes to the strong strike 0x23 / 0x1F. Otherwise a running opponent gives 0x20 and strike_special_hit_check gives 0x27; else it plays the weak strike move (147 + 2 far + 1 with a d-pad direction) and runs the hit test. Much simpler than No Mercy's: no press-kind decoding, no grapple attempt and no place-based targets."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80123288, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_1D_strike_body"
+was_file = "from_worldtour.toml"
+was_status = "guess"
+proto = "void state_1E_strike_body()"
+decomp = "games/revenge/src/rv_strike.cpp"
+decompiled = "full"
+notes = "Renamed from state_22_strike (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C78F0
+name = "state_32_pick_up_downed_opponent_attacker_body"
+desc = "Body of state 0x32: walks to the side of a downed opponent (90 out), plays the pick-up animation (3906-3916 by side and face down) with state_flags 0x01 for the one lifted, then the follow-on or the reversal animation (3923-3929), ending in 0x2B, wrestler_settle_pose or the opponent's move. Six steps against No Mercy's eight: no sitting case, no animation row, no R-held test."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80133CC0, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_2D_pickup_attacker_body"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void state_32_pick_up_downed_opponent_attacker_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_38_pickup_attacker (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C7E6C
+name = "state_33_pick_up_downed_opponent_defender_body"
+desc = "Body of state 0x33, being picked up: follows the lifter's animation + 1 and, without flags_lo 0x09 and under 129 health, may reverse it (chance_roll kind 12, state_flags 0x02 on the lifter); a reversal from 3926 / 3928 leads into the floor grapple pair 0x53 / 0x54. No sitting case or finisher-mode test unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80134114, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_33_pick_up_downed_opponent_defender_body"
+was_file = "states_aligned.toml"
+was_status = "likely"
+proto = "void state_33_pick_up_downed_opponent_defender_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_39_pickup_defender (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C8188
+name = "state_30_flip_downed_opponent_attacker_body"
+desc = "Body of state 0x30, the flip of a downed opponent: walks (4025) to one of four spots round it chosen by cover_side_pick, then plays the flip 3947 + 2*dir (3939 + 2*dir face down) with state_flags 0x01 so the 0x31 wrestler rolls over, unpairs and settles in 0x2B. No pin follows; this is No Mercy's 0x36 flip approach, not the 0x42 cover."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80112FE0, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_2B_body"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void state_30_flip_downed_opponent_attacker_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_42_cover_from_standing (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C858C
+name = "state_31_flip_downed_opponent_defender_body"
+desc = "Body of state 0x31, a downed wrestler being flipped over: on the flipper's state_flags 0x01 plays its animation + 1, and 3 frames from the end updates face down (pose_is_lying) and lies again in 0x2C step 1."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80111DA8, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_31_flip_downed_opponent_defender_body"
+was_file = "states_aligned.toml"
+was_status = "guess"
+proto = "void state_31_flip_downed_opponent_defender_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_37_flipped (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800C8A10
+name = "state_73_rear_lift_defender_body"
+desc = "Body of Revenge state 0x73 (lifted from behind by a 0x72 lifter): struggle anim, an escape time from recover_difficulty (1.5 times against a strong lift), mashing out with recover_tick, then the end anim and wrestler_to_recover. Same steps as No Mercy's state_80_carried_escape, with the apron bit flags78 0x10."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011A06C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void state_73_rear_lift_defender_body()"
+decomp = "games/revenge/src/rv_grapple.cpp"
+decompiled = "full"
+notes = "Renamed from state_80_carried_escape (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800CA758
+name = "state_39_pin_defender_body"
+desc = "Shared body of states 0x39 (pinned) and 0x3F (pinned after a move): follows the pinner's animation, sets the escape time from recover_difficulty and the rules, counts pins per slot, then mashing and the count down decide the kick-out, rope break or the pinner's end; 0x3F also takes hold damage every 31 frames. Kick-out stamps move 19 and calls move_apply_hit (no No Mercy spirit exchange)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80113860, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_32_pin_defender_body"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void state_39_pin_defender_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_45_pin_defender (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800CB054
+name = "state_3A_ground_grapple_attacker_body"
+desc = "Body of state 0x3A, a ground grapple on a downed opponent: walks to its head (150) or feet (130), then either starts the move (ground_grapple_move: the move or the reversal) or, with A and a direction, lifts and drags it round by the d-pad until A is released or it escapes. No flip branch and no move_event, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80136240, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_33_body"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void state_3A_ground_grapple_attacker_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_46_ground_grapple_approach (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800CB878
+name = "state_3B_ground_grapple_defender_body"
+desc = "Body of state 0x3B, a downed wrestler taken in a ground grapple: one try to reverse (ground_grapple_defend), then by the attacker's state_flags follows its move, swaps the pair on a reversal, or is dragged until recover_tick_ground frees it; ends lying in 0x2C or settling in 0x2B."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80136AA8, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_34_body"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void state_3B_ground_grapple_defender_body()"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+notes = "Renamed from state_47_ground_grappled (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800CCC64
+name = "ground_hold_crawl"
+desc = "The held wrestler's crawl for the ropes in a ground hold, from the hold defender body: both wrestlers move 2.5 toward the nearest ring side (by the larger of |x| and |z|), and d-pad right / left turn both by +-11 and swing the held wrestler round the holder. Unlike No Mercy the swing uses point_in_reach / point_at_offset in place and keeps y."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80137B6C, method = "decompiled against it (games/revenge/src/rv_hold.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void ground_hold_crawl(Wrestler *held, Wrestler *holder, u16 buttons)"
+decomp = "games/revenge/src/rv_hold.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800CE388
+name = "floor_grapple_anim"
+desc = "Animation and placement for the floor / apron grapples (states 0x79 / 0x87 and their victims): at the apron or at the ring's edge, a 6-frame slide (none for the one taken from the apron) and the turn per frame."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801336D4, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void floor_grapple_anim(Wrestler *w, Wrestler *o, u32 facing_at)"
+decomp = "games/revenge/src/rv_grapple.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800CE748
+name = "grapple_attempt_target"
+desc = "The wrestler a grapple attempt reaches this frame: inside the attempt's hit window (anim_player +8..+9), the slot of the first strike_targets candidate in reach (flags78 0x04: body point within 90 and within 227 of the facing; on the floor at one in the ring joints 17 / 19 within 45; flags78 0x10 joints 17 / 18 within 35; else grapple_hand_reach), or -1. Called by state_3D_grapple_attempt_body."
+status = "likely"
+pair = [{ game = "nomercy", addr = 0x80108B38, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }, { game = "nomercy", addr = 0x80126384, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+name_basis = ["code"]
+was = "grapple_contact"
+was_file = "from_worldtour.toml"
+was_status = "guess"
+proto = "s8 grapple_attempt_target(Wrestler *w)"
+decomp = "games/revenge/src/rv_ai.cpp"
+decompiled = "full"
+notes = "Renamed from ai_mode_91_walk_to (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800CF1B8
+name = "grapple_attempt_start_anim"
+desc = "What the attacker plays when a grapple attempt starts: the apron reach, the grab of a running opponent, the floor reach toward the ring, or the normal reach. No from-behind grab, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80125D44, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "grapple_reach_anim"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void grapple_attempt_start_anim(Wrestler *w, Wrestler *o, u16 buttons, s32 angle)"
+decomp = "games/revenge/src/rv_grapple.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D1014
+name = "state_4D_move_follow_up_walk_attacker_body"
+desc = "Body of Revenge state 0x4D (a move's follow-up with a walk, attacker): turns to the walk's way carrying the held one, reversal to 0x4A, then walks to the corner or a wall and plays the end anim before settling in 0x2B. Same steps as No Mercy's state_59_move_walk_attacker."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80129128, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
+name_basis = ["code"]
+was = "state_46_move_walk_attacker_body"
+was_file = "from_worldtour.toml"
+was_status = "guess"
+proto = "void state_4D_move_follow_up_walk_attacker_body()"
+decomp = "games/revenge/src/rv_grapple.cpp"
+decompiled = "full"
+notes = "Renamed from state_59_move_walk_attacker (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800D23B4
+name = "grapple_floor_reach"
+desc = "A grapple reach from the floor: a wrestler on the floor reaching into the ring within 200 plays 3746, or at an opponent on the apron within 150 plays 3716; returns 1 when it started one (its caller then enters the grapple attempt, state 0x44 step 4)."
+status = "likely"
+name_basis = ["code"]
+was = "state_19"
+was_file = "from_worldtour.toml"
+was_status = "guess"
+proto = "u8 grapple_floor_reach(Wrestler *w, Wrestler *o, u32 rec)"
+decomp = "games/revenge/src/rv_grapple.cpp"
+decompiled = "full"
+notes = "Renamed from grapple_timer (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800D26A0
+name = "wrestler_probe_contact"
+desc = "Probe: moves the wrestler by offset (or not at all when null), returns what wrestler_push_apart reports it overlaps (a slot, an object, or -1, skipping exclude), then moves it back."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012BF50, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "wrestler_translate_pushed"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "s8 wrestler_probe_contact(Wrestler *w, const void *offset, s32 exclude)"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D2758
+name = "wrestler_push_apart"
+desc = "Pushes a wrestler out of every wrestler it overlaps (up to four, nearest first, reach 66 or a lying body's edge + 50), limited to the mask's directions and divided by scale; returns the nearest overlapped slot or -1. Mode 0 only measures. Unlike No Mercy it moves no partner record and has no cage-wall branch."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012C474, method = "decompiled against it (games/revenge/src/rv_bounds.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "wrestler_move_step"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "s8 wrestler_push_apart(Wrestler *w, f32 scale, s32 mask, s8 exclude, s16 mode)"
+decomp = "games/revenge/src/rv_bounds.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D2ACC
+name = "wrestler_probe_walls"
+desc = "Probe: moves the wrestler by offset, returns keep_in_bounds' wall-direction bits for the given joints, then moves it back."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012C884, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "wrestler_translate_bounded"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "u32 wrestler_probe_walls(Wrestler *w, u32 joints, Vec3 *offset)"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D4604
+name = "head_look_update"
+desc = "Per-slot head-look lean of a wrestler with flags_hi 0x1000 toward its opponent: y follows the angle to it (8 a frame, +-67.5, zeroed in the ring / on the floor unless in animation 3859), x the pitch (4 a frame, +-30); returns 1, or 0 with no lean."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012FBD0, method = "decompiled against it (games/revenge/src/rv_anim.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "wrestler_floor_height"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "s32 head_look_update(s8 slot, Vec3 *lean)"
+decomp = "games/revenge/src/rv_anim.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D49A0
+name = "wrestler_joints_update"
+desc = "For each of the four wrestlers copies the posed joints 1-19 of its model block (two points each) into the record at +0x5C and +0x1CC; joint 1 becomes point_120."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012FEDC, method = "decompiled against it (games/revenge/src/rv_wrestler.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "weapons_tick"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void wrestler_joints_update()"
+decomp = "games/revenge/src/rv_wrestler.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D548C
+name = "match_buffers_reset"
+desc = "Clears the frame bits word 0x800FABD8 and the replay recording's frame 0x800F97D2 when a match starts (match_tick phase 0). The records are fixed arrays here, so there are no buffer pointers to set as in No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801308FC, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "match_flags_clear"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "void match_buffers_reset()"
+decomp = "games/revenge/src/rv_frame.cpp"
+decompiled = "full"
+notes = "Renamed from clock_init (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800D54A0
+name = "replay_record"
+desc = "Instant-replay recorder run every frame: stores each wrestler's pose in a 600-frame ring buffer (objects via replay_record_objects) and, in singles or a battle royal down to its last two, starts a replay when the move's replay frame is reached. Unlike No Mercy there is no wrapped bit and no breakable-table record."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013092C, method = "decompiled against it (games/revenge/src/rv_replay_rec.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void replay_record()"
+decomp = "games/revenge/src/rv_replay_rec.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D5D1C
+name = "match_frame_extras"
+desc = "Plays one recorded frame back for the pause replay and the end replay: camera word and rope push on the first frame, each wrestler's animation and pose, the four objects, the slow-motion step and the end-frame loop / countdown. Rendering only; no frame sounds or crowd / lights, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013140C, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void match_frame_extras()"
+decomp = "games/revenge/src/rv_frame.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D6350
+name = "replay_new_frame"
+desc = "Returns frame bit 0x10000, which match_frame_extras sets on frames where a new recorded frame is shown; read by match_draw."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80131BB4, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "match_flag_100"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "s32 replay_new_frame()"
+decomp = "games/revenge/src/rv_frame.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D7B54
+name = "timed_press_check"
+desc = "The timed R / L / A press behind the counters. Op 1 tracks the last pressed button and how long it has been held, per slot, plus a bit for the state (0x2D / 0x2E / 0x2F). Ops 2-4 return 1 when that button was pressed under 3 frames ago and chance_roll (kinds 14-17) succeeds. Op 0 clears the checked bit."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80132FFC, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "u8 timed_press_check(Wrestler *w, u16 held, u16 pressed, s16 kind)"
+decomp = "games/revenge/src/rv_strike.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D91C0
+name = "tag_rules_check"
+desc = "In tag matches without rule 0x40, a legal man (flags_lo 0x200) counts his tag timer (u16 at 0x800F9850 + 2 * slot) up every frame."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80137F84, method = "decompiled against it (games/revenge/src/rv_wrestler.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "tag_time_tick"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void tag_rules_check(Wrestler *w)"
+decomp = "games/revenge/src/rv_wrestler.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D93DC
+name = "tag_reach_flags_update"
+desc = "In tag matches, ORs the tag-reach bits into frame_flags2 from the wrestler's state: 0x01 on the apron side (stand, run, apron dodge, taunt, apron partner), 0x02 at the corner (turnbuckle, apron partner later), so the partner can tag him."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80137FD0, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "illegal_man_check"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "void tag_reach_flags_update(Wrestler *w)"
+decomp = "games/revenge/src/rv_stand.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800D9F04
+name = "state_81_apron_partner_waiting_body"
+desc = "Body of state 0x81, the tag partner waiting on the apron: plays its wait animation (C-up while the partner is in a hold sends it in to help), or the corner taunt balancing on the ledge, R setting a flag, ending perched on the corner (0x0A). Unlike No Mercy, step 1 ends in state 0x2B at the animation's end."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80138588, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_81_body"
+was_file = "states_aligned.toml"
+was_status = "guess"
+proto = "void state_81_apron_partner_waiting_body()"
+decomp = "games/revenge/src/rv_tag.cpp"
+decompiled = "full"
+notes = "Renamed from state_95_apron_partner (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800DA158
+name = "state_7F_tag_received_body"
+desc = "Body of state 0x7F, the partner taking the tag: reaches in on the apron line (4233) or from the corner (4259 / 4260), drops its weapon, then tag_in and either state 0x2B or perched on the corner (0x0A)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013874C, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "state_7F_tag_in_body"
+was_file = "states_aligned.toml"
+was_status = "likely"
+proto = "void state_7F_tag_received_body()"
+decomp = "games/revenge/src/rv_tag.cpp"
+decompiled = "full"
+notes = "Renamed from state_93_tag_received (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800DA8D0
+name = "down_count_others"
+desc = "For a downed wrestler: returns 1 when another wrestler targeting it is in a dive (states 0x6B-0x6D, steps 2-3, flags_ea 0x02 and not 0x01), marking that diver flags_ea 0x10."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80138E90, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 down_count_others(Wrestler *w)"
+decomp = "games/revenge/src/rv_down.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800DF214
+name = "input_run"
+desc = "C-down from standing: leaps over a downed wrestler right ahead in the same place (state 0x89) or else starts the run (0x03)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013E108, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "input_leapfrog"
+was_file = "bulk.toml"
+was_status = "guess"
+proto = "u8 input_run(Wrestler *w, u16 buttons)"
+decomp = "games/revenge/src/rv_stand.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800DF3E4
+name = "input_r"
+desc = "R from standing: on the apron the apron dodge; at a downed opponent within reach the pick-up pair (0x32 / 0x33); at an opponent slumped in the corner within 80 the pull-down pair (0x34 / 0x35); else the block (0x40). No weapon case."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013E9C4, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "input_strike"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "u8 input_r(Wrestler *w, Wrestler *o, u16 buttons, f32 distance)"
+decomp = "games/revenge/src/rv_stand.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E08C8
+name = "apron_settle_on_side"
+desc = "For a wrestler settling on the apron: clears the rerun bit, sets ring_zone from point_120, faces back in from that side and snaps x or z to the apron line (+-265) of that side."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013F8E4, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+was = "apron_recover_place"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void apron_settle_on_side(Wrestler *w)"
+decomp = "games/revenge/src/rv_run.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E1560
+name = "stance_turn_anim"
+desc = "Plays the turn animation matching the slot's stored stance animation (0x800F98D8: 3888 / 3889 / 3890, else the fallback) and sets turn_step to reach `angle` over its frames. Used by the stance and get-up bodies."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB51C, method = "decompiled against it (games/revenge/src/rv_uncategorized.cpp)", status = "likely" }
+name_basis = ["code"]
+was = "stance_turn_anim"
+was_file = "from_worldtour.toml"
+was_status = "likely"
+proto = "void stance_turn_anim(Wrestler *w, s32 angle, s32 fallback_anim)"
+decomp = "games/revenge/src/rv_uncategorized.cpp"
+decompiled = "full"
+notes = "Renamed from state_D2_test_pose (2026-12-10): checked against this game's code."
+
+[[func]]
+addr = 0x800E2500
+name = "object_spawn_for_move"
+desc = "A move that throws an object spawns it at the anim player's spawn frame, ahead of w's hand and flying at the other; returns 1 when spawned. Revenge's object record uses byte fields and the function returns a result (No Mercy void)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8014291C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s32 object_spawn_for_move(Wrestler *w, Wrestler *other, s16 mode)"
+decomp = "games/revenge/src/rv_grapple.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E2A18
+name = "object_free_slot"
+desc = "The first free weapon object slot of 0-3 (type -1), or -1; a slot is only given while the free slots outnumber the empty wrestler slots. No Mercy has six slots, two kept for the ringside tables."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801409B8, method = "decompiled against it (games/revenge/src/rv_object.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "s8 object_free_slot()"
+decomp = "games/revenge/src/rv_object.cpp"
+decompiled = "full"
+

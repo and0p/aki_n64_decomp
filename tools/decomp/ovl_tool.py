@@ -1,12 +1,12 @@
-"""Disassembly, pseudocode and port groups for No Mercy's other overlays (ovl_a, ovl_b, ovl_c, ovl_d).
+"""Disassembly, pseudocode and decomp groups for No Mercy's other overlays (ovl_a, ovl_b, ovl_c, ovl_d).
 
     py tools/decomp/ovl_tool.py --overlay c dis ADDR|NAME [...] [--out DIR]   disassemble functions
     py tools/decomp/ovl_tool.py --overlay c code ADDR|NAME [...]              IDA pseudocode (a hint only)
     py tools/decomp/ovl_tool.py --overlay c list                              the overlay's functions
-    py tools/decomp/ovl_tool.py --overlay c groups OUT_DIR [--bytes 5200]     port groups + their asm
+    py tools/decomp/ovl_tool.py --overlay c groups OUT_DIR [--bytes 5200]     decomp groups + their asm
 
 The overlays share address ranges (ovl_a and ovl_e start at 0x800D9960; ovl_b, ovl_c and ovl_d at
-0x80106760), so each has its own flat image and IDA export in _tools/ida_nomercy_<x>/ (built by
+0x80106760), so each has its own flat image and IDA export in _local/ida_nomercy_<x>/ (built by
 `py tools/ida/nomercy_build_idb.py --overlay x`: main, ovl_a in the first slot, the overlay in the
 second). mips_dis.py and hr_draft.py read the match overlay's (ovl_e) and must not be used for these:
 they would name ovl_e's functions and globals at the same addresses. Here main-segment addresses get
@@ -42,7 +42,7 @@ class OvlNamer(mips_dis.Namer):
 
     def __init__(self, overlay):
         super().__init__()
-        d = os.path.join(REPO, "_tools", "ida_nomercy_" + overlay)
+        d = os.path.join(REPO, "_local", "ida_nomercy_" + overlay)
         self.image = os.path.join(d, "nomercy_ovl_%s.bin" % overlay)
         with open(os.path.join(d, "export.json"), encoding="utf-8") as f:
             ex = json.load(f)

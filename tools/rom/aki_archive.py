@@ -1,6 +1,6 @@
 """Read the asset archive of WCW vs. nWo: World Tour or WCW/nWo Revenge (US) and unpack its files.
 
-Format notes: _re_docs/file_formats/asset_archive.md
+Format notes: docs/file_formats/asset_archive.md
 
     python tools/rom/aki_archive.py ROM list
     python tools/rom/aki_archive.py ROM extract OUT_DIR [FILE ...]
@@ -16,7 +16,7 @@ import sys
 # Per game (US releases, by ROM SHA1): file offsets are relative to data_base; the offset table
 # holds a u32 per file plus one end entry (bit 0 = compressed); files are numbered 1..count.
 LAYOUTS = {
-    "5ad2d8359058c8bb71f08e3d3433b7a50d3bb645": dict(game="wcw", data_base=0x39490, table=0x7C1A78, count=5498),
+    "5ad2d8359058c8bb71f08e3d3433b7a50d3bb645": dict(game="worldtour", data_base=0x39490, table=0x7C1A78, count=5498),
     # Revenge: table at ROM 0xCE2752 (DMA'd by func_800034A0), data at 0xDAC50 (file loader func_80003684)
     "e1711a2511394b9357b5f1ac8ca5cc17bd674836": dict(game="revenge", data_base=0xDAC50, table=0xCE2752, count=7657),
     # No Mercy (Rev 1): data right after the overlays (the recomp's "assets" segment), offset table
@@ -92,15 +92,15 @@ class Archive:
         return raw
 
 
-# Known fixed ranges (see _re_docs/file_formats/asset_archive.md)
+# Known fixed ranges (see docs/file_formats/asset_archive.md)
 MOVESET_FIRST, MOVESET_LAST = 222, 617  # 99 groups of 4 files
 ANIM_META = 618
 ANIM_FIRST = 2901                       # animation id == file number
 
 
-def classify(n, data, game="wcw"):
+def classify(n, data, game="worldtour"):
     """Best-effort file type from the file number (World Tour only) and its contents."""
-    if game != "wcw":
+    if game != "worldtour":
         n = 0
     if n >= ANIM_FIRST:
         return "anim"

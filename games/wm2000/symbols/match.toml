@@ -1,0 +1,63 @@
+# WWF WrestleMania 2000 (USA, V1.2): match overlay (ovl_d, 0x800E1B90) first landmarks, from a static read of
+# the ROM (2026-12-11). Found from this game's code (the recomp names nothing in the overlay).
+
+[[func]]
+addr = 0x8013B54C
+name = "rng_match"
+desc = "The match LCG (s = s * 0x5D588B65 + inc), returning (s & 0xFFFFF) / 1000, redrawn while that is 1000 or more."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012E07C, method = "decompiled against it (games/wm2000/src/wm_rng.cpp)", status = "likely" }
+proto = "s32 rng_match()"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_rng.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EE5D0
+name = "wrestler_update"
+desc = "One slot's frame update: fills the handler context block (0x801588F0) from the record and input entry, clears per-frame bits, runs the per-frame helpers (hit count, spirit, idle, tag rules, hit flash, timed presses, move step) and calls the state handler."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E5890, method = "decompiled against it (games/wm2000/src/wm_wrestler.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_update(s32 slot)"
+decomp = "games/wm2000/src/wm_wrestler.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800FA644
+name = "ai_update"
+desc = "The CPU's per-frame AI step for a slot (from wrestler_tick before the state handler): sets the AI pointers, clears the pad, reads both situations, distance / angle, height, corner and zone data, then runs the AI mode. Unlike No Mercy it has no move-set / list pointers or opponent's-partner pointer, and can measure the distance between rope side points."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800F03F0, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void ai_update(s8 slot)"
+decomp = "games/wm2000/src/wm_ai.cpp"
+decompiled = "full"
+
+[[data]]
+addr = 0x8014CD00
+name = "g_state_handlers"
+type = "u32[189]"
+desc = "Action-state handler table (called from wrestler_update at 0x800EEA74). 189 entries by the length of the pointer run (170 distinct handlers, every one a function start), preceded by two zero words; not confirmed against a limit check. VPW2 has 179, No Mercy 211."
+status = "likely"
+
+[[data]]
+addr = 0x8014D960
+name = "g_ai_modes"
+type = "u32[125]"
+desc = "CPU AI mode handler table (called from ai_update at 0x800FAF68). 125 entries by the length of the pointer run (96 distinct functions), not confirmed against a limit check. VPW2 has 136, No Mercy 145."
+status = "likely"
+
+[[data]]
+addr = 0x80158B20
+name = "g_rng_match_state"
+type = "u32"
+desc = "Match RNG state, seeded from rng_main by 0x8013B3C8 and advanced by rng_match."
+status = "likely"
+
+[[data]]
+addr = 0x80158B24
+name = "g_rng_match_inc"
+type = "u32"
+desc = "Match RNG increment (forced odd), seeded from rng_main by 0x8013B3C8."
+status = "likely"

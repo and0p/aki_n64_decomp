@@ -1,0 +1,464 @@
+# Revenge globals (2026-12-10). First the state-handler context: Revenge's handlers take no argument and
+# read these, which wrestler_update fills each frame (No Mercy gathers the same in WrestlerCtx; types.h).
+# Then the globals tools/sym/map_fields.py --src nomercy --dst revenge paired with a named No Mercy global
+# (3 or more votes, 75 % agreeing): the name and the text after "No Mercy:" are No Mercy's; unchecked.
+
+[[data]]
+addr = 0x800FAF5C
+name = "g_cur_wrestler_b"
+type = "struct Wrestler *"
+desc = "Second copy of g_cur_wrestler (0x800EB408), set with it by wrestler_update; the state handlers mostly read this one. No Mercy: WrestlerCtx.self (78 of 93 context votes). Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800EB40C
+name = "g_cur_opponent"
+type = "struct Wrestler *"
+desc = "Record of the opponent (slot 0x800FABE4), set by wrestler_update. No Mercy: WrestlerCtx.rec_a. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800F9B00
+name = "g_cur_opponent_b"
+type = "struct Wrestler *"
+desc = "Second copy of g_cur_opponent. No Mercy: WrestlerCtx.rec_a (12 of 15 context votes). Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800EB410
+name = "g_cur_partner"
+type = "struct Wrestler *"
+desc = "Record of the wrestler's +0x355 slot (the partner), set by wrestler_update. No Mercy: WrestlerCtx.rec_b. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800FABE0
+name = "g_cur_partner_b"
+type = "struct Wrestler *"
+desc = "Second copy of g_cur_partner. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800EB414
+name = "g_cur_rec_c"
+type = "struct Wrestler *"
+desc = "Record of the wrestler's +0x351 slot (pair_other), set by wrestler_update. No Mercy: WrestlerCtx.rec_c. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800F9B64
+name = "g_cur_rec_c_b"
+type = "struct Wrestler *"
+desc = "Second copy of g_cur_rec_c. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800EB418
+name = "g_cur_rec_d"
+type = "struct Wrestler *"
+desc = "Record of the wrestler's +0x352 slot (slot_d), set by wrestler_update. No Mercy: WrestlerCtx.rec_d. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF7C
+name = "g_cur_rec_d_b"
+type = "struct Wrestler *"
+desc = "Second copy of g_cur_rec_d. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800FADB8
+name = "g_cur_slot"
+type = "u8"
+desc = "Slot being updated (wrestler_update multiplies it by 944). No Mercy: WrestlerCtx.slot. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800FABE4
+name = "g_cur_opp_slot"
+type = "u8"
+desc = "Slot of the opponent of the wrestler being updated. No Mercy: WrestlerCtx.slot_a. Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800FABE6
+name = "g_cur_buttons"
+type = "u16"
+desc = "Buttons held by the wrestler being updated (0x2000 tested by wrestler_update). No Mercy: WrestlerCtx.buttons (4 of 6 context votes). Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF8A
+name = "g_cur_pressed"
+type = "u16"
+desc = "Buttons newly pressed by the wrestler being updated. No Mercy: WrestlerCtx.pressed (2 of 2 context votes). Read from wrestler_update, 2026-12-10."
+status = "likely"
+
+[[data]]
+addr = 0x800307A0
+name = "A_TLUT_GREYSCALE"
+type = "u16"
+desc = "1 = palettes loaded from now on are turned grey (tlut_greyscale); tested by the HUD build (800922C0) and cleared by match_free (8009A5F4)."
+status = "likely"
+
+[[data]]
+addr = 0x800307B0
+name = "A_DEG_TO_RAD"
+type = "f32"
+desc = "As No Mercy A_DEG_TO_RAD (0x80047EC0), paired by map_fields.py (6 of 6 votes). No Mercy: Read-only constant pi/180 (0x3C8EFA35) used to turn degrees into radians."
+status = "likely"
+
+[[data]]
+addr = 0x8003B960
+name = "A_LIBM_QNAN_F"
+type = "f32"
+desc = "As No Mercy A_LIBM_QNAN_F (0x80056470), paired by map_fields.py (4 of 4 votes). No Mercy: libultra's quiet-NaN constant (0x7F810000) returned by sinf_n64 / cosf_n64 for a NaN argument."
+status = "likely"
+
+[[data]]
+addr = 0x8007BD38
+name = "A_ANIM_RECORDS"
+type = "u32"
+desc = "As No Mercy A_ANIM_RECORDS (0x8006A224), paired by map_fields.py (6 of 6 votes). No Mercy: Heap pointer to file 703's 36-byte animation records, indexed by animation - 11737 (anim_record; event pairs at +20). Was A_ANIM_TABLE in the decomp. Type: pointer."
+status = "likely"
+
+[[data]]
+addr = 0x800485B0
+name = "A_LIMB_ROPE"
+type = "s8[4][8]"
+desc = "As No Mercy A_LIMB_ROPE (0x8006A228), paired by map_fields.py (4 of 4 votes). No Mercy: Per slot and limb, the ring rope that limb holds (-1 none), set by anim_frame_events and cleared on release / anim system init."
+status = "likely"
+
+[[data]]
+addr = 0x800485D0
+name = "A_LIMB_ROPE_SIDE"
+type = "s8[4][8]"
+desc = "As No Mercy A_LIMB_ROPE_SIDE (0x8006A248), paired by map_fields.py (4 of 4 votes). No Mercy: Per slot and limb, the ring side of the rope in A_LIMB_ROPE (passed to rope_attach on release). Was A_LIMB_SIDE in the decomp."
+status = "likely"
+
+[[data]]
+addr = 0x800651A0
+name = "g_model_nodes"
+desc = "The four wrestlers' render node trees, 5060 bytes (23 nodes of 220) per slot, used by match_setup and the per-frame light update."
+status = "likely"
+
+[[data]]
+addr = 0x8007E280
+name = "g_match_type"
+type = "u32"
+desc = "The match type word set outside the match; the code mostly reads its upper half (lhu) as type bits."
+status = "likely"
+
+[[data]]
+addr = 0x8007E848
+name = "A_RESULT_CAUSE"
+type = "u32"
+desc = "The last fall's cause word: winner bits 1 << slot, loser bits 0x10 << slot, team bits 0x100 / 0x200, 0x400 alternate result line, 0x100000 match over."
+status = "likely"
+
+[[data]]
+addr = 0x80070C40
+name = "g_models"
+desc = "The four wrestlers' 2852-byte model blocks (translation y +0x10, yaw +0x78, joint-0 world point +0xD0, 124-byte joint records)."
+status = "likely"
+
+[[data]]
+addr = 0x8007E8C0
+name = "A_SLOT_PAD_IN"
+type = "s32[4]"
+desc = "Per slot, the controller (1-4) driving it, 0 for the CPU, as set before the match; copied to 0x800FAF96 by match_load and read by the HUD, pause and results code."
+status = "likely"
+
+[[data]]
+addr = 0x8007E92C
+name = "A_FALL_COUNT"
+type = "s16"
+desc = "The fall record count / index: the fall's cause goes in the 12-byte record at 0x8007E8E0 + 12 * count, then it is incremented; zeroed at match start."
+status = "likely"
+
+[[data]]
+addr = 0x8007EF2F
+name = "A_OPT_HUD_OFF"
+type = "u8"
+desc = "Option byte toggled (^ 1) by pause row 3; while nonzero the HUD panels are not drawn (No Mercy A_OPT_HUD_OFF)."
+status = "likely"
+
+[[data]]
+addr = 0x8007EF33
+name = "A_OPT_REPLAY_OFF"
+type = "u8"
+desc = "Option byte toggled (^ 1) by pause row 5; while zero the replay recorder may trigger a move's instant replay (No Mercy A_OPT_REPLAY_OFF)."
+status = "likely"
+
+[[data]]
+addr = 0x8007F0A0
+name = "g_match_rules"
+type = "u32"
+desc = "The match's second rule word, set outside the match (No Mercy g_match_rules); a host variable in rv_host.h, often read by the asm as its upper halfword (lhu 0x8007F0A0)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB1D4
+name = "A_PAUSE_NODE_DISP"
+type = "u32"
+desc = "Field +0x14 of the pause menu's screen node (0x800EB1C0): its display record pointer (word +0 bit 0x80 hides it; +0x20 / +0x24 set to 100.0 / -5000.0 in pause_menu_init), as No Mercy's A_PAUSE_NODE_DISP."
+status = "likely"
+
+[[data]]
+addr = 0x800EB2A8
+name = "A_PAUSE_CONFIRM"
+type = "s16"
+desc = "Pause menu confirm-box state: 0 the main menu, 1 / 2 the confirm box with the cursor on accept / cancel."
+status = "likely"
+
+[[data]]
+addr = 0x800EB2AA
+name = "A_PAUSE_CURSOR"
+type = "s16"
+desc = "The pause main menu's selected row (0-5), wrapping and skipping rows closed in A_PAUSE_ROW_OFF."
+status = "likely"
+
+[[data]]
+addr = 0x800EB2B8
+name = "A_PAUSE_FILES"
+type = "u32[41]"
+desc = "Archive files 714-748 loaded for the pause menu (heap pointers; +0 the normal palette, +0x2C the cursor sprite), freed by 0x800998EC; 0x800EA790 = A_PAUSE_FILES - 4 x 714 indexes it by raw file id."
+status = "likely"
+
+[[data]]
+addr = 0x800EB0C4
+name = "A_TEXT_LAYER_NODE_DISP"
+type = "u32"
+desc = "Field +0x14 of the text layer's screen node: its display record (first word bit 0x80 hides the layer; +0x20 / +0x24 set to 100.0 / -5000.0 by text_layer_build)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB1AA
+name = "A_BANNER_AGE"
+type = "s16"
+desc = "A_BANNER_REC + 0xE: frames since banner_text_set last asked for the name; results_page_text counts it up and drops the name at 3."
+status = "likely"
+
+[[data]]
+addr = 0x800E7964
+name = "A_HUD_CLOCK_NODE_DISP"
+type = "u32"
+desc = "Clock glyph node +0x14: pointer to its display record, whose first word's bit 0x80 hides the glyph; read for node i at + 220 * i."
+status = "likely"
+
+[[data]]
+addr = 0x800E7E0C
+name = "A_HUD_PIN_NODE_DISP"
+type = "u32"
+desc = "A_HUD_PIN_NODE + 0x14: pointer to the pin count node's display record; bit 0x80 of its first word hides the number."
+status = "likely"
+
+[[data]]
+addr = 0x800E80C4
+name = "A_HUD_PIN_COUNT"
+type = "s16"
+desc = "The pin count on screen (1-3), 0 when none: set by hud_count_show, cleared by hud_init, by hud_count_hide when the node is hidden, and when the counts tick's animation ends."
+status = "likely"
+
+[[data]]
+addr = 0x800E80C6
+name = "A_HUD_PIN_STEP"
+type = "s16"
+desc = "The pin count number's animation step: 0 from hud_count_show, counted up by the counts tick while hud_popup_animate returns 0."
+status = "likely"
+
+[[data]]
+addr = 0x800E8B18
+name = "A_CO_STEP"
+type = "s16"
+desc = "The count-out digit animation step: -1 at init, 0 when a new count is shown (hud_countout_number), counted up by the counts tick until the ones digit's animation ends."
+status = "likely"
+
+[[data]]
+addr = 0x800E8B1A
+name = "A_CO_COUNT"
+type = "s16"
+desc = "The count-out number on screen (1-20), 0 when none (cleared by hud_countout_show and when the animation ends), -1 at init; a change replays the digit animation."
+status = "likely"
+
+[[data]]
+addr = 0x800E8B20
+name = "A_CO_DIGIT"
+type = "s16[2]"
+desc = "The count-out digits last drawn (tens, ones at +2), -1 to force a redraw; selects the sprite among the count-out digit sprites 0x800E8438 (44 bytes each)."
+status = "likely"
+
+[[data]]
+addr = 0x800E91CC
+name = "A_RESULT_MSG_KIND"
+type = "s16"
+desc = "The pending fall-result message, 0-6, set from the fall cause bits by hud_result_message and shown by hud_counts_tick after A_RESULT_MSG_DELAY; -1 none (init and when the message ends)."
+status = "likely"
+
+[[data]]
+addr = 0x800E91CE
+name = "A_RESULT_MSG_DELAY"
+type = "s16"
+desc = "Frames before the pending result message shows: hud_result_message sets 30 (0 for cause 0x800), hud_counts_tick counts it down; 0 at init."
+status = "likely"
+
+[[data]]
+addr = 0x800EA260
+name = "A_PALETTE_NOW"
+type = "u8[4]"
+desc = "Each slot's A_PALETTES index last copied into its panel palette (20 = none, set by hud_layout); compared and updated by hud_panels_draw."
+status = "likely"
+
+[[data]]
+addr = 0x800EA268
+name = "A_BADGE_NODES"
+desc = "Each slot's spirit badge render node (220 bytes, hide word pointer at +0x14 = 0x800EA27C), built by match_hud_init, drawn by hud_panels_draw with the SPECIAL or empty badge sprites, hidden by hud_panels_hide."
+status = "likely"
+
+[[data]]
+addr = 0x800EB0A8
+name = "A_HUD_SLOTS_IN_PLAY"
+type = "u16"
+desc = "Bitmask (wrestlers_status_bits & 0xF) of slots in play last seen by hud_panels_draw with 3+ panels; a slot whose bit is clear is drawn as out; cleared by hud_layout."
+status = "likely"
+
+[[data]]
+addr = 0x800EB0AA
+name = "A_HUD_PANEL_COUNT"
+type = "u16"
+desc = "Number of HUD wrestler panels, set by hud_init from the u16 table 0x800E2D84 by match kind (0x8007E8D0); loop bound of the HUD panel init / layout / draw / free code."
+status = "likely"
+
+[[data]]
+addr = 0x800EB360
+name = "A_CAMS"
+type = "u8[2][8]"
+desc = "Two 12-byte renderer camera records, double-buffered by 0x800E2FA8; match_setup sets both views, match_draw builds the frame's into A_CAMS + 12 x index and gfx_syncs it."
+status = "likely"
+
+[[data]]
+addr = 0x800EB378
+name = "A_WRESTLER_COUNT"
+type = "s16"
+desc = "Number of slots with a wrestler, counted in match_setup; match_draw rotates the light among them by frame count modulo this."
+status = "likely"
+
+[[data]]
+addr = 0x800EB37A
+name = "A_FADE_ALPHA"
+type = "s16"
+desc = "Full-screen fade quad's alpha (0-255), raised by fade_in_step and lowered by fade_out_step; its low byte (A_FADE_ALPHA + 1) is passed to fade_quad_build."
+status = "likely"
+
+[[data]]
+addr = 0x800F99C0
+name = "A_FADE_NODE"
+desc = "Render node (220 bytes) of the full-screen fade quad: node_init'd and built white by match_setup (rv_match.cpp), rebuilt by fade_quad_build in the fade steps (rv_camera.cpp), freed at match end."
+status = "likely"
+
+[[data]]
+addr = 0x800F99D4
+name = "A_FADE_NODE_DISP"
+type = "u32"
+desc = "The fade node's +0x14 display-record pointer; bit 0x80 of the word it points at hides the quad (fade steps set / clear it)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB388
+name = "A_CAM_VIEW_TARGET"
+type = "f32[3]"
+desc = "The look-at half (x, y, -z) of the renderer camera block; kept as its own name as in No Mercy (A_CAM_VIEW_BLOCK + 0xC)."
+status = "likely"
+
+[[data]]
+addr = 0x800EB3A0
+name = "A_CAM_ROLL_GOAL"
+type = "f32"
+desc = "Goal of the camera roll in degrees: camera_preset sets a random one of the f32[3] at 0x800E2FC8, camera_update resets it to 0."
+status = "likely"
+
+[[data]]
+addr = 0x800EB3A4
+name = "A_CAM_ROLL"
+type = "f32"
+desc = "Camera roll in degrees, eased a tenth per frame toward A_CAM_ROLL_GOAL (snapping to 0 under 0.1) and passed in radians by match_draw to the view build."
+status = "likely"
+
+[[data]]
+addr = 0x800EB3A8
+name = "A_CAM_PULL"
+type = "f32"
+desc = "The framing camera's extent, eased a tenth per frame toward the wrestlers' spread; raises the eye and lowers the look-at height."
+status = "likely"
+
+[[data]]
+addr = 0x800EB3AC
+name = "A_CAM_CUR"
+type = "f32[6]"
+desc = "Current camera eye x, y, z and look-at x, y, z (unnegated), eased a tenth per frame toward A_CAM_GOAL and copied into A_CAM_VIEW_BLOCK."
+status = "likely"
+
+[[data]]
+addr = 0x800EB3C4
+name = "A_CAM_GOAL"
+type = "f32[6]"
+desc = "Goal camera eye x, y, z and look-at x, y, z that A_CAM_CUR eases toward, set by the framing and preset camera paths."
+status = "likely"
+
+[[data]]
+addr = 0x800EB46F
+name = "A_PIN_SLOT"
+type = "s32"
+desc = "The slot whose pin the referee is counting, -1 for none; set by the pin count, reset by pin_counts_reset, and blocks the count-out while set."
+status = "likely"
+
+[[data]]
+addr = 0x800F99B6
+name = "A_RESULT_SHOWN"
+type = "s16"
+desc = "Set to 1 when a deciding result message is shown, cleared by the HUD build; while set, counts, further result messages and the camera preset's pull-in are suppressed (as No Mercy A_RESULT_SHOWN)."
+status = "likely"
+
+[[data]]
+addr = 0x800F99BA
+name = "A_CAM_REQUEST"
+type = "s16"
+desc = "Camera request word for camera_update / camera_preset: bits 0-5 a preset, 0x40 a cut, high byte slot + 1; set by events, the end phase and replay playback (as No Mercy A_CAM_REQUEST)."
+status = "likely"
+
+[[data]]
+addr = 0x800F9B60
+name = "A_AI_OPP"
+type = "struct Wrestler *"
+desc = "As No Mercy A_AI_OPP (0x80159618), paired by map_fields.py (7 of 9 votes). No Mercy: The opponent of the CPU being updated, stored by ai_update's set-up and read back into the host g_ai_opp. Type: Wrestler *."
+status = "likely"
+
+[[data]]
+addr = 0x800FADD0
+name = "A_RUNIN_FLAGS"
+type = "u16"
+desc = "Run-in bits: 0x0F one per slot running in (u16 table 0x800E3AB4), 0x30 the sides armed (0x800E3AB0 by side), 0x100 the timed run-in roll done; also set from the 0x800E3AA0 / 0x800E3AA4 tables by wrestler_add_health; cleared at match start."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF58
+name = "A_AI_SELF"
+type = "struct Wrestler *"
+desc = "As No Mercy A_AI_SELF (0x8016B8E8), paired by map_fields.py (8 of 10 votes). No Mercy: The CPU wrestler being updated (g_ai_self mirrors it). Type: Wrestler *."
+status = "likely"
+
+[[data]]
+addr = 0x800FACEA
+name = "A_SLOT_ROSTER"
+type = "s16[4]"
+desc = "Each slot's current wrestler (roster) id, negative / -1 when empty; read by match load, camera, move-set load and the run-in code."
+status = "likely"
+
+[[data]]
+addr = 0x800FAF84
+name = "A_MATCH_MINUTES"
+type = "s32"
+desc = "The match clock: s16 minutes, seconds (+2), frames (+4), cleared at match start and ticked at 30 a second by 0x800B93B0 (capped at 1000 minutes), drawn by the HUD and compared with the time limit."
+status = "likely"
+notes = "Renamed from g_match_minutes (2026-12-10)."
+

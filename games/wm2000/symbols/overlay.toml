@@ -1,0 +1,2646 @@
+# WWF WrestleMania 2000 match-overlay (ovl_d) functions that had no entry in the other symbol files when
+# they were named from their decompiled code (2026-12-12). Each was decompiled and audited in games/wm2000/src.
+
+[[func]]
+addr = 0x800E1BC0
+name = "match_run"
+proto = "void match_run()"
+desc = "One run of a match, called by match_main while the restart flag is set: set-up, the frame loop (pads, the opening and closing white fades, match_tick while not paused, the pause menu, the end timer, the pause button, match_draw and the music, with the winner's theme after the result) and the tear-down. No Mercy's equivalent is the single function IDA split into match_run (named match_globals_init until 2026-12-13) + its tail match_frame."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E2320
+name = "pause_menu_sprites"
+proto = "s32 pause_menu_sprites(u32 *dl, s16 draw)"
+desc = "Appends the pause menu's sprites (main menu or confirm box, cursor, footer, the pausing player's label) to the display list when draw is 1; returns 1 either way."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E38C8
+name = "banner_text_set"
+proto = "void banner_text_set(s32 index, s32 value)"
+desc = "Sets the name banner to wrestler slot index's name: the same slot again just refreshes the banner's age; a new slot releases the old text first (on this call) and creates the slot's name text on a later one. Takes a slot (name looked up through the slot's character) where No Mercy takes a string id and bank; the second argument is unused."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E3988
+name = "winner_theme_track"
+proto = "s16 winner_theme_track()"
+desc = "Returns the music track for the match winner's theme: the highest slot set in the result cause's winner bits, its character's value from string_get_b plus 22 (21 when 69 or more), or 0 with no winner."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E3A24
+name = "result_message_build"
+proto = "void result_message_build(s16 health_gap)"
+desc = "Builds the result message once (the winner's or winning pair's names plus the result line, or a human loser's name) into the buffer 0x801551C0 and creates its text object; stores the health-gap argument as the made flag. Revenge's results_screen without the decision prefix / suffix."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E4A38
+name = "hud_layout_init"
+proto = "void hud_layout_init()"
+desc = "Sets up the four HUD message quads (position, alpha, scale, tint, sprite and ortho screen node each) that hud_messages_play animates, then allocates the shared fifth sprite."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E5AFC
+name = "hud_timed_popup_animate"
+proto = "s32 hud_timed_popup_animate(const u32 *nodes, s32 step)"
+desc = "Draws one step of a timed HUD pop-up (two text sprites at (240,194)): fade in, the second layer flashes red, fade out, then hides both; returns 1 when done or hidden, 0 while running."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800E5D30
+name = "hud_init"
+proto = "void hud_init(s32 panels)"
+desc = "Builds the match HUD: clock glyphs, the caption node and textures, pin-count and count-out digit sprites and shadows, slot markers, then hud_slots_layout and hud_layout_init. Unlike No Mercy it ignores its argument and takes the panel count from a table by match kind."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EA2C0
+name = "nullsub_hud_a"
+proto = "void nullsub_hud_a()"
+desc = "Empty; the C-right opponent switch calls it with the wrestler's slot and its new opponent, as No Mercy calls its empty nullsub_hud_a."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EA5A8
+name = "hud_caption_show"
+proto = "void hud_caption_show(s32 kind)"
+desc = "Shows HUD caption kind (low byte): sets the shown caption, its glyph sequence start, row and slide from per-kind tables; clears it instead when captions are off (0x80166E66 zero). Called with 1 (pin count), 4 (hold), 6 (count-out), 9 (match start) and the result captions (10, 7, 3, 5) from the result message."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EA658
+name = "hud_submission_message"
+proto = "void hud_submission_message()"
+desc = "The hold / submission HUD message: shows caption 8, then queues message 0's script when none is queued and the HUD is shown. No Mercy only queues the message."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EA74C
+name = "hud_near_fall_message"
+proto = "void hud_near_fall_message()"
+desc = "The near-fall HUD message: shows caption 2, then queues message 1's script when none is queued and the HUD is shown."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EA844
+name = "hud_caption_pin_count"
+proto = "void hud_caption_pin_count()"
+desc = "Shows caption 1, the pin count's (hud_caption_show inlined with kind 1). No callers found."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EA8E4
+name = "hud_caption_count_out"
+proto = "void hud_caption_count_out()"
+desc = "Shows caption 6, the count-out's (hud_caption_show inlined with kind 6). No callers found."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EA984
+name = "hud_caption_clear"
+proto = "void hud_caption_clear()"
+desc = "Clears the HUD caption: when one is shown, sets it to 0 and its timer byte to 120."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800EB278
+name = "music_selected"
+proto = "s16 music_selected()"
+desc = "Returns the selected music track (A_MUSIC_SELECTED); match_run plays it each frame until the result is shown."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800ED454
+name = "nullsub_9"
+proto = "void nullsub_9()"
+desc = "Empty function (jr ra); no callers found in the decompiled code."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800ED45C
+name = "nullsub_10"
+proto = "void nullsub_10()"
+desc = "Empty function (jr ra); no callers found in the decompiled code."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F4EC0
+name = "wrestler_set_state"
+proto = "void wrestler_set_state(Wrestler *w, s32 state)"
+desc = "Puts a wrestler in a new state: clears step, counter, state flags and the state timer, resets via input_apron_dpad, sets +0x40 bit 0x01 and the state-set flag (flags88 0x10). Unlike No Mercy it saves no previous state / step."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F4F50
+name = "wrestler_set_state_now"
+proto = "void wrestler_set_state_now(Wrestler *w, s32 state)"
+desc = "Puts a wrestler in a new state and runs it again this frame (flags88 0x01 with the state-set 0x10); the state change is inlined."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB6D4, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F4FE0
+name = "wrestler_set_state_free"
+proto = "void wrestler_set_state_free(Wrestler *w, s32 state)"
+desc = "Puts a wrestler in a new state and frees it from any paired move (wrestler_unpair)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB704, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5078
+name = "wrestler_set_state_free_now"
+proto = "void wrestler_set_state_free_now(Wrestler *w, s32 state)"
+desc = "Puts a wrestler in a new state, frees it from its pair and runs the new state again this frame."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB730, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5138
+name = "wrestler_pair_set_state_move"
+proto = "void wrestler_pair_set_state_move(Wrestler *w, s32 state, Wrestler *o, s32 o_state)"
+desc = "Puts two wrestlers into a paired move (wrestler_pair_set_state), then marks both busy (+0x40 bit 0x01) and already updated this frame (flags88 0x02)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB77C, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F51A8
+name = "wrestler_pair_set_state_now"
+proto = "void wrestler_pair_set_state_now(Wrestler *w, s32 state, Wrestler *o, s32 o_state)"
+desc = "Puts two wrestlers into a paired move and runs both new states again this frame (flags88 0x01). No callers found."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB7DC, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5200
+name = "wrestler_pair_set_state"
+proto = "void wrestler_pair_set_state(Wrestler *w, s32 state, Wrestler *o, s32 o_state)"
+desc = "Puts two wrestlers into a paired move: each into its state and unpaired, other wrestlers' links to them cleared, w made the pair leader, and the two linked as opponents. w's pair_other is set to -1 where No Mercy sets it to o's slot."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB824, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5370
+name = "pair_link_clear_others"
+proto = "void pair_link_clear_others(Wrestler *w)"
+desc = "Clears every other loaded wrestler's pair links (pair_slot, pair_slot2) to w, dropping their pair-leader flag once both are clear."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB8B0, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5494
+name = "wrestler_angle_dist_to"
+proto = "void wrestler_angle_dist_to(Wrestler *w, Wrestler *o, s32 *angle_out, f32 *dist_out)"
+desc = "Gives the angle and horizontal distance from w's point_120 to o's (either output may be null)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F56B4
+name = "slide_vector_from_point"
+proto = "void slide_vector_from_point(Wrestler *w, const Vec3 *target, s16 frames)"
+desc = "Sets w's per-frame step (step_vec) to slide from its point_120 to target over frames frames."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5854
+name = "wrestlers_by_distance"
+proto = "void wrestlers_by_distance(Wrestler *w, const Vec3 *point, NearbyEntry *list, u16 mask)"
+desc = "Lists the other loaded, non-airborne wrestlers (only those with a flags88 bit of mask when mask is non-zero) by distance from point, nearest first, with angle and distance; unused entries get slot -1."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5AEC
+name = "wrestler_contact_list"
+proto = "void wrestler_contact_list(Wrestler *w, Contact *out)"
+desc = "Builds w's wrestler-against-wrestler contact list: w's own body in entry 3 and every other loaded wrestler sharing its place in entries 0-2 (body, angle, distance), sorted nearest first. No Mercy's move_step_collide does a larger (11-entry, objects too) version."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F5FF8
+name = "dpad_ring_side"
+proto = "s16 dpad_ring_side(Wrestler *w, u16 held)"
+desc = "Turns a d-pad word into a ring side (0 far, 1 right, 2 near, 3 left): a straight direction gives its side; a diagonal gives its first side clockwise when the wrestler's facing is within -512..+1536 of that side's angle, else the next side. Used by the taunt state and the cage-climb check to set w->dir."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6144
+name = "taunt_stir_check_mid"
+desc = "Not a function: the middle of 0x800F6124 (currently apron_line_snap, really No Mercy's taunt_stir_check) from its second flag test to its return; decompiled inside that function. The symbol should be folded into 0x800F6124 (which runs to 0x800F6203)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F63D0
+name = "rope_rebound_slide_tail"
+desc = "Not a function: the tail of rope_rebound_slide (0x800F6270) from the slide-table read of dir 0 to its return; decompiled there. Fold into 0x800F6270."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6440
+name = "opponent_switch_nearest"
+proto = "s32 opponent_switch_nearest(Wrestler *w, u16 pressed)"
+desc = "C-right: the nearest other wrestler from point_120 that is neither the partner nor the current opponent becomes the opponent; returns 1 when it switched. The sorted list comes from the separate 0x800F5854 and the HUD call is an empty stub here."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EC484, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6534
+name = "opponent_switch_nearest_epilogue"
+desc = "Not a function: the epilogue (jr ra; addiu sp, sp, 80) of 0x800F6440; decompiled there. Fold into 0x800F6440."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F653C
+name = "wrestler_start_move"
+proto = "void wrestler_start_move(Wrestler *w, s32 slot, s32 move)"
+desc = "Makes move `move` of slot `slot`'s move set the wrestler's current move: repeat count, slot, move number, the 32-byte record pointer, its two animation words, and flags8c 0x01 (record flag 0x8000), 0x02 (one of its finishers) and 0x04 (moves 70-72 / 81-83). Unlike No Mercy the repeat test compares the old slot byte with the new move number (an original quirk) and there is no move_anim2_prev save."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EC698, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F65A0
+name = "wrestler_start_move_tail"
+desc = "Not a function: the second half of 0x800F653C, from the move record's address on; decompiled there. Fold into 0x800F653C (which runs to 0x800F6683)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6684
+name = "move_anim_offset"
+proto = "s32 move_anim_offset(Wrestler *att, Wrestler *def, s32 kind)"
+desc = "The defender's variant of a move: move + 1..4 from the 2-bit entry for the move's animation word in the defender build's table (0x80087330, 720 bytes a build). Kind 0 uses the attacker's current move; otherwise move `kind` with its word from the attacker's slot table."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EC7D8, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F66BC
+name = "move_anim_offset_mid"
+desc = "Not a function: the middle of 0x800F6684 (the kind != 0 table read and the variant lookup); decompiled there. Fold into 0x800F6684."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F671C
+name = "move_anim_offset_tail"
+desc = "Not a function: the last ten instructions of 0x800F6684, reading the registers it leaves live (a0, v0, t0) to finish the variant sum; nothing calls it. Fold into 0x800F6684."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6744
+name = "wrestler_set_generic_move"
+proto = "void wrestler_set_generic_move(Wrestler *w, s32 move)"
+desc = "Makes entry `move` of the shared (non-move-set) move table (0x8009CE50, 32 bytes each) the wrestler's current move, with its own slot as the owner. No Mercy also shifts moves 107-111 by the held object's form; this game has no such shift."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F676C
+name = "stats_clear"
+proto = "void stats_clear(s32 slot)"
+desc = "Clears a slot's match statistics: 87 entries of two u32 counters at 0x8009F2D0 + 8 x (87 x slot + i). Same role as No Mercy's stats_clear at the same point of slot setup, but the table layout is this game's (87 kinds per slot, not three 4x4 u16 tables)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6964
+name = "stats_count_landed"
+proto = "void stats_count_landed(Wrestler *w)"
+desc = "Adds one, saturating, to the second counter of the wrestler's last counted statistic (+0x44E, set by stats_count; 87 = none) in its slot's statistics table. Called when a move connects, so the second word counts landed moves against stats_count's attempts."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F69C4
+name = "stats_landed_total"
+proto = "u64 stats_landed_total(s32 slot)"
+desc = "64-bit sum of a slot's 87 landed counters (0x8009F2D4); the count-out / time-limit result code (0x80124668) calls it for types 0x100 and 0x200 and drops the result."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6A48
+name = "move_metrics_measure"
+proto = "s32 move_metrics_measure(s32 slot)"
+desc = "At match start, measures one of the slot's 17 move kinds per call (entry counter at 0x8014D20E): plays the move with the wrestler at the origin and stores its reach and frame count in the slot's CPU list block (0x8016EAE0, 120 bytes a slot); entry 11 averages moves 256-264 and entries 15/16 mark move records instead. Returns 1 after the last entry."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F6B54
+name = "move_metrics_measure_mid"
+desc = "Not a function: the middle of 0x800F6A48 from the wrestler_set_anim call in entry 11's loop to the epilogue, using its saved registers and stack frame; decompiled there. Fold into 0x800F6A48 (which runs to 0x800F6FC0)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F76E8
+name = "wrestler_settle_pose"
+proto = "void wrestler_settle_pose(Wrestler *w)"
+desc = "At the end of a move, puts the wrestler into the state its end pose (+0x42F) calls for: settle (51) for 0-2, off balance 54, dazed 53, corner slump 24 step 3, held upside down 55 step 1, down 52 for poses 20-47, else stand. Differs from No Mercy in the state numbers and without poses 13 / 49 in the settle case."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F7A8C
+name = "wrestler_team_member"
+proto = "u8 wrestler_team_member(s16 slot)"
+desc = "Returns a slot's team member byte (+0x63, the line-up entry the slot is playing). No caller in the match overlay."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F7AC0
+name = "apron_line_snap"
+proto = "s32 apron_line_snap(Wrestler *w)"
+desc = "A wrestler on the apron line (flags8a 0x800) is snapped to it: x and z from point_120, then the coordinate of its ring-zone side set to +-264; returns 1 when it did. The apron-line position is inlined here at 264 (No Mercy calls apron_line_pos, 265)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F7BD8
+name = "match_can_interrupt"
+proto = "s32 match_can_interrupt()"
+desc = "1 while play is stopped for everyone: the match-flag byte 0x8016ED2A has 0x40, or a run-in has arrived (A_RUNIN_FLAGS 0x200) with any wrestler loaded. Much shorter than No Mercy's (no area change, leaving-area or special-state tests)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F7C9C
+name = "move_allowed"
+proto = "s32 move_allowed(Wrestler *w, Wrestler *o, s32 command)"
+desc = "Whether a special move may start: by the wrestler's specials word (attrs +0x38), its grapple position bits (flags78), finisher mode (flags_ee 0x04) and the opponent's flags40 for 102/103, 257/275 and 262. This game adds the finishers 70/71/81/82 and the 128/138 cases."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F8310
+name = "cage_climb_check"
+proto = "s32 cage_climb_check(u32 ctx, u16 dpad)"
+desc = "In a cage match (type 0x20000) from the ring: C-right (pressed 0x0001), or A/B (0xC000) at an opponent on the cage wall more than 100 away or above 350 with the d-pad toward its wall, starts the cage climb (state 0xAB). Unlike No Mercy it also sets dir: from the d-pad (dpad_ring_side) for C-right, the opponent's wall otherwise."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F842C
+name = "state_AB_cage_climb_start_body"
+proto = "void state_AB_cage_climb_start_body(u32 ctx)"
+desc = "Body of state 0xAB, starting the climb up the cage wall: placed at the wall (6534), then the mash loop (6535/6536) where more than (140 - spirit) / 8 presses of A/B/C win the climb (flags_f7 0x01), every second press taking a spirit point from an opponent on the same wall."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F87E0
+name = "state_AD_cage_fall_off_body"
+proto = "void state_AD_cage_fall_off_body(u32 ctx)"
+desc = "Body of state 0xAD, falling off the cage wall: the let-go (6542), the drop (step_vec down 20, 6543, back in the ring), falling 3 more a frame until point_120 is 100 up, landing at 90 (6544), then the events (598)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F8A4C
+name = "state_AF_cage_yank_defender_body"
+proto = "void state_AF_cage_yank_defender_body(u32 ctx)"
+desc = "Body of state 0xAF, being yanked off the cage: animation 6529, easing up to height 308 over 12 frames, back in the ring past the pair frame (+0x439), then the events (599)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F8C58
+name = "state_B3_cage_wall_turn_to_opponent_body"
+proto = "void state_B3_cage_wall_turn_to_opponent_body(u32 ctx)"
+desc = "Body of state 0xB3, R held while on the cage wall: plays 6524 or 6525 by which side of the wall's angle the opponent is on, then back to the cage idle (6482) and state 1."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F8D00
+name = "state_B4_cage_escape_body"
+proto = "void state_B4_cage_escape_body(u32 ctx)"
+desc = "Body of state 0xB4, over the top of the cage and out (the win): climb over (6489), the opponent marked (end_flags 0x100) and paired, facing the side's angle and dropping (2.61 a frame, 6493) until below 218, climbing off (6484), then on the floor at y 0 and settle (51)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F9690
+name = "state_B8_run_at_cage_climber_body"
+proto = "void state_B8_run_at_cage_climber_body(u32 ctx)"
+desc = "Body of state 0xB8, running at an opponent on the cage wall: 6533, sliding 2.0; touching the wall in the animation's window (+0x430..+0x431) toward the side's d-pad bits sets state_counter 0x01 and flags_f7 0x01 (shaking the climber); past the window the bounds widen; then the events."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F9B0C
+name = "state_BB_cage_wall_taunt_body"
+proto = "void state_BB_cage_wall_taunt_body(u32 ctx)"
+desc = "Body of state 0xBB, the taunt on the cage wall: animation 6526; a SPECIAL (flags_ee 0x02) becomes finisher mode (0x04); then turnbuckle_check and the events (92)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F9BA8
+name = "cage_wall_unfold_point"
+proto = "void cage_wall_unfold_point(Wrestler *w, s16 zone, s16 kind, u32 out)"
+desc = "A joint of w as a point on the cage walls laid flat: turned by its wall's side angle, the joint's height in z, and x shifted 560 per side (1120 for the opposite wall) from `zone` by the table 0x8014D210, so wrestlers on different walls are measured on one strip. Used whenever wrestlers are on the cage wall (flags40 0x80): AI perception, state 0xB2's strike (0x801326A4), the lying-body collision (0x8013AA20) and the run clearance check (0x80149400)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F9CCC
+name = "slots_in_state_b5"
+proto = "u8 slots_in_state_b5()"
+desc = "Bit mask (bit i = slot i) of the loaded wrestlers in state 0xB5 (cage climb); the HUD panels blink a slot's marker while its bit is set. Half of No Mercy's slots_in_state_c4: no ladder-prize half."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800FB11C
+name = "ai_mode_recent"
+proto = "s32 ai_mode_recent(s16 mode, s8 n)"
+desc = "1 when `mode` is among the first n (at most 10) entries of the CPU's AI mode history (0x8016ECD8 + 20 x slot), else 0."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800FB918
+name = "ai_decide_in_ring"
+proto = "void ai_decide_in_ring()"
+desc = "The CPU's decision with both in the ring (where-class 0x10) or the opponent on the apron (0x20): tag deciders, apron knock-off rolls, situation dispatch, grapple help, a time-down check under match type 0x20000 (mode 116), then the standing tree inline. Unlike No Mercy the tag deciders are called one by one and the standing tree is inlined."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800FC7A8
+name = "ai_decide_change_area"
+proto = "s32 ai_decide_change_area()"
+desc = "Against an opponent in finisher mode, after a skill roll: in different ring zones beyond 200 the trait chances for going to an area (95) or mode 25; otherwise the trait +37 chance for approach (33) or run at (36). 1 when it set a mode."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800FF014
+name = "ai_decide_apron_vs_apron"
+proto = "void ai_decide_apron_vs_apron()"
+desc = "The CPU's decision for where-class 0x100 (both on the apron): tag deciders, then by ring zone and distance a strike (3), the apron walk (52), dropping off (27) or heading in (25) with recent-mode guards, or 48."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800FF50C
+name = "ai_decide_floor"
+proto = "void ai_decide_floor()"
+desc = "The CPU's default where-class decider (0x1000), run last by ai_choose_mode and also while carrying: tag reach / extra, the carry walk toward its own corner, floor time-out and tag checks, change-area and both-on-floor deciders, then the standing tree inline."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80100048
+name = "ai_decide_cage_wall_vs_ring"
+proto = "void ai_decide_cage_wall_vs_ring()"
+desc = "The CPU's decision for where-class 0x4000 (CPU on the cage wall, opponent in the ring): mode 118 with +0x88 bit 0x20; else on trait chances mode 4 or a wall strike (121), holding A at a climber (state 171) when under 10 spirit, else by height and spirit climbing on (113) or 41. No corner check vs No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80100364
+name = "ai_decide_both_cage_wall"
+proto = "void ai_decide_both_cage_wall()"
+desc = "The CPU's decision for where-class 0x8000 (both on the cage wall), by ring zones: strike from the wall (121), climb moves 113-115/119, or 41, with a trait +37 x +34 chance adjusted +300 / -150 by the opponent's state and the CPU's spirit."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80100848
+name = "ai_tag_reach_check"
+proto = "s8 ai_tag_reach_check()"
+desc = "Whether the tag deciders' reach step should run (then ai_mode_91_walk_to): always in a tag match under the no-tag rule or for a non-legal man; in team play when a line-up wrestler is marked flags_f1 0x02."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80100E54
+name = "ai_partner_busy"
+proto = "s8 ai_partner_busy()"
+desc = "1 when the CPU's tag partner is in a move that should not be broken up: state 69, or 73 at step 5, 88, 104, 106 with a move whose move-set flags have 0x600. Unlike No Mercy there is no in-ring check."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80102838
+name = "ai_decide_close"
+proto = "void ai_decide_close()"
+desc = "Standing-tree follow-up against an opponent in situation 10 (working on the CPU): by distance (200 / 160) a trait +36 x +37 chance picks between weighted lists; closer, only against state 83, a (skill + spirit) x 2.2/1.2 x rate x trait chance picks a list."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801029DC
+name = "ai_decide_opponent_focused"
+proto = "void ai_decide_opponent_focused()"
+desc = "Follow-up when the opponent works on the CPU (situation 6, or state 7): against a running shoulder block the trait +35 chance x 1.3/1.15 for 39 else 38; beyond 200 weighted lists; closer a 60% wait when 101+ healthier, else the scaled (skill + spirit) roll (x1.2 / x1.35 by the opponent's state) for block 39 / 38."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80102D78
+name = "ai_decide_far"
+proto = "void ai_decide_far()"
+desc = "Standing-tree follow-up against situations 11 / 26: beyond 170 mode 8 on a skill roll else 40; 160-170 40; closer the trait +34 chance x 10 picks one of two weighted lists. No SPECIAL taunt check here."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80102E54
+name = "ai_decide_far_b"
+proto = "void ai_decide_far_b()"
+desc = "As ai_decide_far with a skill roll first (failing it: 40), for an opponent in situation 12."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80102F50
+name = "ai_decide_close_b"
+proto = "void ai_decide_close_b()"
+desc = "Standing-tree follow-up against situation 15: on a skill roll, a weighted list by distance (beyond / within 160), with attrs +0x30 bit 0x04 choosing the first far list or mode 37 close."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010301C
+name = "ai_decide_in_ring_main"
+proto = "void ai_decide_in_ring_main()"
+desc = "In-ring follow-up against an opponent in the corner (situation 14) or rebounding (25): special taunt 42, the finish plan's bits (43 / 32 / 40 / 88 / 2 / 1 / 86), armed trait-3 lists, the rebound trait chance for 31, finisher-mode approach, taunting a staying-down opponent (41), then distance and down-time picks."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80103568
+name = "ai_decide_ropes"
+proto = "s8 ai_decide_ropes()"
+desc = "Against an opponent on the ropes (situation 30): mode 58 (run to the corner and climb) when the CPU has the corner move bit for the opponent's place (attrs +0x34 0x100000 in the ring, 0x200000 on the floor, the latter not under type/rules 0x400/0x404). 1 when set. No rope-move roll or corner-distance check as in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80103B50
+name = "ai_decide_floor_b"
+proto = "s32 ai_decide_floor_b()"
+desc = "Both on the floor, after a skill roll: different zones beyond 200 (or the same zone beyond 250 with the first chances halved) tries go to area (95), taunt (30), enter (25), mode 32, else a weighted list. 1 when it set a mode. No both-out branch as in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80103E5C
+name = "ai_side_target"
+proto = "s32 ai_side_target(u32 out_addr)"
+desc = "1 when the ring side beyond the opponent is more than 60 + 7 walk steps and under 250 from the CPU; when given an out record it gets the side (s16) and the frames to walk there (s8)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801059F0
+name = "ai_third_party_active"
+proto = "s32 ai_third_party_active()"
+desc = "1 when another loaded wrestler (not the CPU nor its opponent) going after the same opponent is in state 10, 108-109, 124-130 or 132-134; used to hold off pick-ups and ground moves."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80105C0C
+name = "ai_try_ground_move_269"
+proto = "s32 ai_try_ground_move_269()"
+desc = "Plan move 269: in the ring against an opponent in situation 8 down 21+ frames with attrs +0x34 0x2000, sets mode 83 and returns 1. One of three split copies of No Mercy's ai_try_ground_move (kind 1)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80105C84
+name = "ai_try_ground_move_270"
+proto = "s32 ai_try_ground_move_270()"
+desc = "Plan move 270: as ai_try_ground_move_269 with down 46+, attrs +0x34 0x4000 and mode 84 (No Mercy's ai_try_ground_move kind 0)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80105CFC
+name = "ai_try_ground_move_274"
+proto = "s32 ai_try_ground_move_274()"
+desc = "Plan move 274: as ai_try_ground_move_269 with down 16+, attrs +0x34 0x40000 and mode 59 (No Mercy's ai_try_ground_move kind 2)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80107338
+name = "ai_list_build"
+proto = "s32 ai_list_build(s32 slot, s32 n, u32 out, u32 pairs)"
+desc = "Builds one of a slot's CPU move lists from n {attrs mask, move} pairs: pairs with mask 0 or a mask met by attrs +0x34 add {u16 move, u8 move-set bit 0x8000}; returns the count, writing -1 as the first move when none."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80107474
+name = "ai_list_build_moveset"
+proto = "s32 ai_list_build_moveset(s32 slot, s32 n, u32 out, u32 pairs)"
+desc = "As ai_list_build, but keeps a pair when the slot's move-set word for its move has bit 0x200 (the mask is not read); builds this game's seventh CPU move list."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80107950
+name = "state_5A_strike_exchange_attacker_body"
+proto = "void state_5A_strike_exchange_attacker_body(u32 ctx)"
+desc = "Body of state 0x5A, the attacker of the standing strike exchange out of a lock-up (entered from lockup_input on B, strong, from the front, with attrs +0x30 0x02): stores the styles of generic moves 284/285/286 at 0x80158930, then trades blows (aux_timer 6, or 10 with flags78 0x01) via grapple_strikes_attacker_next_blow / grapple_strikes_move_pick until the defender (0x5B) counters or the blows run out; a finishing blow (flags78 0x100000) ends in 0x64/0x65 or 0x68."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80107F1C
+name = "state_5B_strike_exchange_defender_body"
+proto = "void state_5B_strike_exchange_defender_body(u32 ctx)"
+desc = "Body of state 0x5B, the defender of 0x5A's strike exchange: plays the styles 0x5A stored for its slot, blocks or counters each blow with the d-pad (grapple_strikes_defender_block), takes damage otherwise, tries the reversal (grapple_strikes_defender_reverse) against the finishing blow, and ends in 0x6A/0x6B, 0x69 or out."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80108404
+name = "state_5C_mount_tackle_attacker_body"
+proto = "void state_5C_mount_tackle_attacker_body(u32 ctx)"
+desc = "Body of state 0x5C, entered from grapple_start_pair instead of the lock-up 0x54 when the attacker has attrs +0x30 0x04 (except a weak grapple from behind): pelvis move and anim 6607 (6384 / 6419 when strong); a weak grapple hands the pair to 0x5E/0x5F after 7 frames, a strong one stays and runs the move events (0x400)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80108508
+name = "state_5D_mount_tackle_defender_body"
+proto = "void state_5D_mount_tackle_defender_body(u32 ctx)"
+desc = "Body of state 0x5D, the defender's half of 0x5C: lines up 73.5 in front of the attacker and turns a half turn over 6 frames while playing the attacker's animation + 1."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801086BC
+name = "state_5E_tackle_strike_exchange_attacker_body"
+proto = "void state_5E_tackle_strike_exchange_attacker_body(u32 ctx)"
+desc = "Body of state 0x5E: a lock-up hold (anim 6607, AI treats it as a lock-up) that is also a strike exchange: within a 90/150-frame window a press of 0x10 (or time-out) plays 6609 and runs the move events, 0x20 breaks to 5795/5775 and on to a move-73 pair ending (0x6A/0x6B, grapple_strikes_check_reversal deciding who attacks), and the next-blow test (grapple_strikes_attacker_next_blow) starts blows that loop with 0x5F while aux_timer (6/10) lasts, as in 0x5A."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80108B6C
+name = "state_5F_tackle_strike_exchange_defender_body"
+proto = "void state_5F_tackle_strike_exchange_defender_body(u32 ctx)"
+desc = "Body of state 0x5F: the defender of the 0x5E strike-exchange lock-up (wrestlers whose attrs +0x30 has bit 0x04, entered from 0x5C or a move ending in end pose 6). It holds 6608/6610 following the attacker's state_flags, blocks or counters each blow with the d-pad (grapple_strikes_defender_block), against the attacker's A / A+B / finisher moves (flags78 0x100000) tries grapple_strikes_defender_reverse and pairs into 0x68/0x69, and follows the attacker round into the rear hold (5796 then 5776) on its 0x10."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80108F08
+name = "state_60_mount_from_side_attacker_body"
+proto = "void state_60_mount_from_side_attacker_body(u32 ctx)"
+desc = "Body of state 0x60: the attacker walks to the side of a downed opponent (side by angle, face up/down row), turns across it and plays the mount-entry animation from the table at 0x8014D93C, setting state_flags 0x01 for the defender; then runs the move's events, which lead into the mount (0x62)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80109178
+name = "state_61_mount_from_side_defender_body"
+proto = "void state_61_mount_from_side_defender_body(u32 ctx)"
+desc = "Body of state 0x61: the downed wrestler while the attacker (0x60) walks to its side to mount it: flags40 0x201 each frame, waits for the attacker's state_flags 0x01, then plays the attacker's animation + 1 and keeps in bounds with it."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80109254
+name = "state_62_mount_attacker_body"
+proto = "void state_62_mount_attacker_body(u32 ctx)"
+desc = "Body of state 0x62: the attacker sitting on a downed opponent (the mount). B lands blows on the d-pad's side, A or a time-out does the finishing move, the stick taunts, R gets off; four sides hit can start the special finish, ten blows play the ten-blow animation, and a rope break under rule 0x02 ends it."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80109948
+name = "state_63_mount_defender_body"
+proto = "void state_63_mount_defender_body(u32 ctx)"
+desc = "Body of state 0x63: the mounted wrestler under the 0x62 attacker, playing the attacker's animation + 1; guards blows with the d-pad (ground_strikes_defender_guard, which can reverse them), resists the finishing move, and ORs state_bounds' result into +0x88 so the attacker can see a rope break."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80109D54
+name = "ground_strikes_attacker_buttons"
+proto = "void ground_strikes_attacker_buttons(u32 ctx)"
+desc = "The mount attacker's strike buttons (state 0x62): once per blow, A or B sets state_flags 0x04 and keeps the d-pad side + 1 at +0x61; A also sets 0x08 (the finishing move)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80109DD0
+name = "ground_strikes_check_push_off"
+proto = "s32 ground_strikes_check_push_off(u32 ctx)"
+desc = "The mount's push-off test for both sides: in 0x62 marks the hold bits and, when the defender set the attacker's state_flags 0x10, plays the thrown-off animation (6423/6408) and step 3; in 0x63 plays the attacker's animation + 1 and step 2. Returns 1 when the mount broke."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80109EA8
+name = "ground_strikes_defender_guard"
+proto = "s32 ground_strikes_defender_guard(u32 ctx)"
+desc = "The mounted wrestler's guard test (state 0x63): against the finishing move a 1000/(blows + 8 - guards) roll; otherwise the held d-pad must match the attacker's side, and a chance by guards so far, scaled by own spirit over the attacker's, reverses the blow (attacker state_flags 0x40). Returns 1 when the d-pad matched."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010A098
+name = "grapple_strikes_attacker_next_blow"
+proto = "s32 grapple_strikes_attacker_next_blow(u32 ctx)"
+desc = "The strike-exchange attacker's next-blow test (states 0x5A and 0x5E): 0 while match_can_interrupt holds; in finisher mode with the attrs bit the input byte calls the finishing move (flags78 0x400000) and returns 1; else 1 when A or B is pressed."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010A144
+name = "grapple_strikes_move_pick"
+proto = "void grapple_strikes_move_pick(u32 ctx)"
+desc = "Picks the strike exchange's next move from the buttons: finisher 70/71, A+B move 72, A a d-pad strike 25/30/35/40 (287 outside the ring with move bits 0x1800), B a blow 45-65 by the d-pad (+2 on the last blow, or flags78 0x800000); sets flags78 0x100000 and counts stats 0."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010A368
+name = "grapple_strikes_defender_block"
+proto = "s32 grapple_strikes_defender_block(u32 ctx)"
+desc = "The strike-exchange defender's d-pad on the frame before the attacker's hit (states 0x5B/0x5F): counts a block, then by chance counters (2), blocks with move_num + 1 (1) or counters the last blow (2); 0 when it does not apply."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010A518
+name = "grapple_strikes_defender_reverse"
+proto = "void grapple_strikes_defender_reverse(u32 ctx)"
+desc = "The strike-exchange defender's chance to reverse the attacker's current move (state 0x5B steps 7/8, state 0x5F step 3): clears the low flags_f0 bits; then, for a move other than 70 / 72 with move +0x1C bit 0x01, not CPU-blocked (flags_e9 0x01) and not when only the attacker is in finisher mode, with the d-pad matching the attacker's side (left read as right) and a 50% roll, sets flags_f0 0x02 and starts the reversal move."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010A6BC
+name = "grapple_strikes_check_reversal"
+proto = "s32 grapple_strikes_check_reversal(u32 ctx)"
+desc = "The 0x5E attacker's check, after it starts move 73 from the rear hold (flags78 0x80), whether the defender reversed (its flags_f0 0x06): for an own move other than 70 / 72 with move +0x1C 0x01 (and flags78 0x01 clear or the defender in finisher mode) the defender gets move 85 / 84 (flags78 0x80) or the reversal move and it returns 1; else it clears the defender's low flags_f0 bits and returns 0. Its result picks which side takes 0x6A and which 0x6B."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010A7BC
+name = "grapple_strikes_blows_left"
+proto = "s16 grapple_strikes_blows_left(s16 slot)"
+desc = "A wrestler's blows left in a strike exchange: its aux_timer (signed) while it is the attacker in state 0x5A or 0x5E, else -1. Read by the CPU AI."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010A81C
+name = "strikes_defender_guard_count"
+proto = "s16 strikes_defender_guard_count(s16 slot)"
+desc = "A wrestler's block/guard count (slide_frames) while it defends a strike exchange (0x5B, 0x5F) or is mounted (0x63); else 0. Read by the CPU AI."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010AB48
+name = "ai_set_mode_now"
+proto = "void ai_set_mode_now(s16 mode)"
+desc = "Sets the CPU's AI mode (mode, step 0, timer 0, opponent state noted, where bits 0x03 cleared) and sets its flags88 0x01 so the AI runs again this frame. No caller found."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010AB90
+name = "ai_set_mode_if_new"
+proto = "void ai_set_mode_if_new(s16 mode)"
+desc = "Sets the CPU's AI mode (ai_set_mode inlined) only when it is not already that mode; used by the AI's reaction dispatch."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010B208
+name = "ai_pick_dpad"
+proto = "s16 ai_pick_dpad(u32 table)"
+desc = "Weighted pick: draws rand_pool_next and returns the value of the first {threshold, value} entry whose threshold is not below the roll, 0 at the -1 terminator. No caller found."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010B280
+name = "ai_decide_ring_simple"
+proto = "void ai_decide_ring_simple()"
+desc = "The fallback decision for a standing CPU: a following wrestler (flags_e9 0x01) more than 200 away takes its partner as opponent, or taunts (ai_stick_taunt) while the partner taunts or is flagged; outside the ring it heads up the aisle (mode 63) at z 528+ or toward the ring (mode 64) by its zone."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010CDD4
+name = "ai_partner_mode"
+proto = "s16 ai_partner_mode(s32 kind)"
+desc = "The CPU's mode for meeting a runner (from mode 9): 12 in finisher mode by plan or attrs bit; else from the kind's {move, mode} table (7 entries near the ropes, else 3): the plan's move, 101/102 in a 0x400 match, a favourite move at 40%, or a random entry."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010DAB8
+name = "ai_ground_move_needs_pickup"
+proto = "s32 ai_ground_move_needs_pickup()"
+desc = "For an opponent on the mat (flags40 0x200): whether the CPU's ground move from where it stands (by side, face down and sitting) starts from a pick-up: 1 when the move record has 0x200 or its animation is the pick-up style; mode 16 then hands over to mode 13."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010E6F0
+name = "ai_lockup_special"
+proto = "s8 ai_lockup_special()"
+desc = "The weak-opponent plan's lock-up action: by the plan's target bits queues a push direction, the plan move's stick or C-up+C-down presses, a 0x20 press, or sets mode 18; 1 when it acted."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010EF1C
+name = "ai_lockup_dir_move"
+proto = "s8 ai_lockup_dir_move()"
+desc = "A ring side 0-3 to push the opponent toward from the lock-up: of the three sides by the CPU's facing, the first with the most room and no other wrestler that way, else the second, else the third, else random."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010F4D4
+name = "ai_lockup_whip_check"
+proto = "s8 ai_lockup_whip_check()"
+desc = "Whether the CPU whips the opponent from the lock-up (mode 106): in the ring, not singles, the tag partner standing in the ring or a third wrestler standing in the ring, then advantage(1) over 80, neither in finisher mode, a 15% roll."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010F6B4
+name = "ai_lockup_tag_check"
+proto = "s8 ai_lockup_tag_check()"
+desc = "Whether the CPU drags the opponent to its partner from the lock-up (mode 107): the partner (or a third wrestler) standing in the ring with the attrs rope bit for the CPU's place, then advantage(2) over 100, neither in finisher mode, a 15% roll."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8010F930
+name = "ai_advantage"
+proto = "s16 ai_advantage(s8 kind)"
+desc = "How far ahead the CPU is: (200 or 300 for kind 1 / 2, + its perceived spirit / 2, - the opponent's health and spirit / 4) / 2; used by the lock-up whip and tag checks."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80112078
+name = "ai_evade_timer"
+proto = "s16 ai_evade_timer()"
+desc = "Against an opponent in its grapple attempt (state 83) after a skill roll, the frames before its grab lands (hit frame - anim_frame - 1, at least 0); else 0. Mode 34's wait before L."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80112814
+name = "ai_block_timer"
+proto = "s16 ai_block_timer()"
+desc = "Against an incoming strike (opponent situation 6, 17, 22 or 178) after a skill roll, the frames until the opponent's hit frame less 1 (at least 0); else 0. Mode 39's wait before blocking with R."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80114470
+name = "ai_go_outside_steps"
+proto = "u8 ai_go_outside_steps()"
+desc = "AI mode 54's way out to an opponent outside, for a CPU with attrs +0x34 bit 0x04: holds C-down with the d-pad of the corner farther from the opponent's line, then follows the run (states 3/4) and presses the whole d-pad on the rebound; returns 0 to end the mode."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011505C
+name = "ai_runner_target"
+proto = "s8 ai_runner_target(s16 quad)"
+desc = "1 when no other wrestler on ring side `quad` blocks a run there (corner slump before step 5, states 10 / 28, frame_flags 0x08, or running with flags86 0x08); used by modes 57/58's run to the corner."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801175D4
+name = "ai_counter_run_wait_frames"
+proto = "s16 ai_counter_run_wait_frames(s8 frames)"
+desc = "Frames AI mode 82 waits before the CPU starts its own rope run to meet a running opponent: the opponent's run to the side he faces (230 -/+ his x or z, less 100) over his walk speed, + 18, plus (460 - (the CPU's reach + 30)) over that speed, less the CPU's own frames to its side (from ai_side_target) and the slot's list-block halfword at 0x8016EB4C."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011964C
+name = "ai_mode_99_a_chance"
+proto = "s32 ai_mode_99_a_chance()"
+desc = "Per-mille chance that AI mode 99 (the CPU's reply in state 0x62) presses A: the s16 table at 0x8014DD8C by the opponent's tier (strikes_defender_guard_count, capped at 5), scaled by the CPU's perceived health / 50 over the opponent's (each at least 1)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011975C
+name = "ai_mode_99_stick_chance"
+proto = "s32 ai_mode_99_stick_chance()"
+desc = "Per-mille chance that AI mode 99 (the CPU's reply in state 0x62) pushes a random stick direction (ai_stick_taunt): (250 - the opponent's perceived health, capped at 250) / 25, times the trait-39 factor (f32 table 0x8014DD98), times 10."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80119804
+name = "ai_stick_taunt"
+proto = "void ai_stick_taunt()"
+desc = "Sets the CPU's AI stick to one of four random directions (80 up / down / right / left) for a taunt. Unlike No Mercy there is no 40% pick of a favourite taunt; the direction is always random."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010A084, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011A5E4
+name = "ai_tag_corner_check"
+proto = "s32 ai_tag_corner_check()"
+desc = "For AI mode 105 in a tag match (type 0x200, not rule 0x40): 1 when quad_opp is 0 for an opponent in slots 2-3 or 2 for one in slots 0-1, and both the CPU's partner and the opponent's partner (slot ^ 1) are on the apron (flags40 0x10); else 0. Mode 105 then steers toward the partner's zone (step 4)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011C0F0
+name = "state_3D_corner_pull_down_attacker_body"
+proto = "void state_3D_corner_pull_down_attacker_body(u32 ctx)"
+desc = "Worker of state 0x3D: pulls an opponent slumped in the corner out (animation 5893 / 5895), with the scripted pair placing, slide and move events. No Mercy's small_pair_attacker is inlined."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010E5C8, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011C200
+name = "state_3F_corner_place_on_top_attacker_body"
+proto = "void state_3F_corner_place_on_top_attacker_body(u32 ctx)"
+desc = "Worker of state 0x3F: sets an opponent slumped in the corner on the top turnbuckle (animation 5897 / 5899), with the scripted pair placing, slide and move events."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010E6D0, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011C298
+name = "state_41_lockup_corner_hang_flip_attacker_body"
+proto = "void state_41_lockup_corner_hang_flip_attacker_body(u32 ctx)"
+desc = "Worker of state 0x41: the flip from a front lock-up in the corner (5901), or 5910 replayed while the opponent has flags_f0 0x06, then the move's events."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010E768, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011C460
+name = "state_43_yank_down_attacker_body"
+proto = "void state_43_yank_down_attacker_body(u32 ctx)"
+desc = "Worker of state 0x43: yanks an opponent down from the turnbuckle (5904) with the scripted pair placing, slide and move events."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010E928, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011C4E4
+name = "state_15_run_into_corner_body"
+proto = "void state_15_run_into_corner_body(u32 ctx)"
+desc = "Worker of states 0x15 / 0x16: a wrestler whipped into a corner turns to the side's angle and hits it (5841); a press with a chance_roll kind 3 keeps him up, else he is down for escape_time kind 4."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E6424, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011C714
+name = "state_17_run_knockout_fall_body"
+proto = "void state_17_run_knockout_fall_body(u32 ctx)"
+desc = "Worker of state 0x17: the fall from a running knockout (6344) then the move's events. Unlike No Mercy the animation is set once at step 0 rather than every frame."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010E9AC, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011C77C
+name = "state_18_slumped_in_corner_body"
+proto = "void state_18_slumped_in_corner_body(u32 ctx)"
+desc = "Worker of state 0x18: slumped in the corner after running into it: placed and turned to the corner, damaged, down for escape_time kind 2, then recovers out of the corner."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010E9E8, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011CB24
+name = "state_19_turning_in_corner_body"
+proto = "void state_19_turning_in_corner_body(u32 ctx)"
+desc = "Worker of state 0x19: placed at the corner by dir and turned (341 a frame) to the corner angle with 5881, then the move's events. No Mercy's corner_place is inlined (x / z only)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8010EC90, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011CD90
+name = "state_03_running_body"
+proto = "void state_03_running_body(u32 ctx)"
+desc = "Worker of state 0x03 (running): starts the run, turns into the run angle, runs with run_step, run exits and run inputs, and handles the rope / apron ends."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011D2BC
+name = "state_04_running_rope_rebound_body"
+proto = "void state_04_running_rope_rebound_body(u32 ctx)"
+desc = "Worker of state 0x04: rebounds off the ropes at the side in dir and runs back, with a reversal-style press on the first rebound when whipped, and a second rope run."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011D7A8
+name = "state_05_hit_by_runner_body"
+proto = "void state_05_hit_by_runner_body(u32 ctx)"
+desc = "Worker of state 0x05 (hit by a runner): a stagger (5727 / 5728), or 30% a fall (strike_reaction_anim) or knock-back (state 56); kept in bounds every frame."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011D964
+name = "state_06_running_r_button_move_body"
+proto = "void state_06_running_r_button_move_body(u32 ctx)"
+desc = "Worker of state 0x06 (R while running): starts running move 208 with its styled animation, then keeps in bounds and runs the move's events."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011E864
+name = "run_exit_check"
+proto = "s32 run_exit_check(u32 ctx, s32 angle)"
+desc = "While running, leaves the ring by the ropes / apron (C-up / C-down at an exit wall) or climbs the cage (C-right, type 0x20000); 1 when it changed the state."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011FA68
+name = "run_corner_stop"
+proto = "s32 run_corner_stop(Wrestler *w, s32 push)"
+desc = "Measures how far the wrestler is out along his running side: with push 0, 1 when 130..180 out; otherwise past 180 he is moved back to 180 and 1 is returned."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011FE78
+name = "state_3A_flip_downed_opponent_defender_body"
+proto = "void state_3A_flip_downed_opponent_defender_body(u32 ctx)"
+desc = "Worker of state 0x3A: a lying wrestler being flipped over waits for the opponent's state_flags 0x01, plays the opponent's animation + 1, and near its end lies down again (state 52)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011FF90
+name = "damage_history_init"
+proto = "void damage_history_init(Wrestler *w)"
+desc = "Clears the wrestler's damage history: 30 (hits, damage) byte pairs at +0x455 and the index at +0x454."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8011FFCC
+name = "damage_history_tick"
+proto = "void damage_history_tick()"
+desc = "For all four wrestlers, moves the damage history on one entry (wrapping at 30) and clears the new entry."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80120098
+name = "damage_history_add"
+proto = "void damage_history_add(Wrestler *w, s32 amount, s32 skip)"
+desc = "Counts a hit and adds its damage to the current damage history entry, unless skip is set or the damage is 0."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801200E8
+name = "damage_history_ratio"
+proto = "void damage_history_ratio(Wrestler *w, u16 *hits, s16 *ratio)"
+desc = "Sums the damage history's 30 entries: *hits gets the hit total and *ratio the damage per hit (0 with no hits). No caller found in the overlay; escape_time inlines the same loop."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012062C
+name = "escape_time"
+proto = "s16 escape_time(Wrestler *w, Wrestler *other, s32 kind)"
+desc = "How long a wrestler stays down, pinned or held, by kind (0 down, 1 pin, 2-8 holds and other cases), from health, spirit, heat, down count and damage history; 0 in finisher mode for most kinds. Kind numbering differs from No Mercy (e.g. kind 8 is No Mercy's 10)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80122180
+name = "match_load"
+proto = "void match_load()"
+desc = "Sets up a match before play: seeds the match RNG, clears match globals, settles match type bits, copies the entrants to the slot roster, loads the match files and wrestlers, and sets each slot's flags_e9 / flags_f1 and pad mapping."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80122E34
+name = "cpu_slot_mask"
+proto = "u8 cpu_slot_mask()"
+desc = "A bit per loaded slot that is CPU-controlled (flags_e9 0x08) and not the guest referee (0x04). The pause menu greys a row in tag matches when any is set."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80122F2C
+name = "match_simulate_result"
+proto = "void match_simulate_result()"
+desc = "When the match is quit from the pause menu, decides its result without playing it (winner and loser by score, team grouping or random draw, cause by chance), advances the clock and records the fall."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012353C
+name = "match_simulate_rank_slots"
+proto = "void match_simulate_rank_slots(s8 *groups)"
+desc = "For a simulated match, groups the loaded slots that are not out into three groups of {4 slots, count} by the s16 at 0x80090290 + 2 x slot."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80123680
+name = "match_simulate_draw_top"
+proto = "s8 match_simulate_draw_top(s8 *groups)"
+desc = "For a simulated match, a random slot from the highest non-empty group of match_simulate_rank_slots's record (the winner); 0 if all are empty."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80123720
+name = "match_simulate_draw_bottom"
+proto = "s8 match_simulate_draw_bottom(s8 *groups)"
+desc = "Returns a random slot from the lowest group that is not empty (groups 0, 1, 2) in the record that match_simulate_rank_slots fills, or 1 when all groups are empty. match_simulate_result uses it to pick the loser and to place list entries; match_simulate_draw_top is its mirror image."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80123AFC
+name = "countout_restart"
+proto = "void countout_restart()"
+desc = "Restarts the count-out: shows its HUD, clears the count's clock (0x801589D8) and sets the counts left (0x8016ECC0) from the option's start value (u8 table 0x8014E198). It does the job of No Mercy's countout_tick ops 0/1, but as a separate function."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80123B48
+name = "countout_tick"
+proto = "s8 countout_tick()"
+desc = "The count-out run every frame of play: while a legal man is outside and play is not paused, counts down (a count every 2/3/4 seconds by the counts left) with the HUD number, and when no counts are left returns the result of match_result(0x10000). Unlike No Mercy's countout_tick it takes no op (set-up is countout_restart) and has no falls-count rule."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80124668
+name = "match_result"
+proto = "s8 match_result(u32 code)"
+desc = "Decides and records (match_record_fall) the result of a count-out (code 0x10000) or a time limit (0x4000): counts legal men inside/outside per side by match type and picks a winner, a draw, or lets play go on. Much smaller than No Mercy's: no guest referee, no at_once, no score tallies; the time limit is always a draw."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80117438, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80127580
+name = "state_8A_rear_lift_attacker_body"
+proto = "void state_8A_rear_lift_attacker_body(u32 ctx)"
+desc = "Worker for state 0x8A, the wrestler holding the opponent from behind (the one held is in 0x8B): grab, hold distance, walking the held opponent (hold_for_partner_walk) until R or an interruption lets go, then the release animation. No slide into place at the start and the interruption test is match_can_interrupt."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80119E00, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80127CA0
+name = "state_0B_irish_whip_attacker_body"
+proto = "void state_0B_irish_whip_attacker_body(u32 ctx)"
+desc = "Worker for state 0x0B, the wrestler doing an Irish whip (the runner is in 0x0C): picks the whip direction from facing and d-pad, tries a throw target (whip_target), handles a resisted or reversed whip and the cage whip. The direction search is inline here (No Mercy whip_direction) and steps 4-5 are a timed slide."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011A580, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801286FC
+name = "state_0C_irish_whip_runner_body"
+proto = "void state_0C_irish_whip_runner_body(u32 ctx)"
+desc = "Worker for state 0x0C, the wrestler being Irish-whipped: the start animation (resisted, from the corner, or into a corner/ropes/wall), the reversal back onto the whipper, then the run (state 0x03). Uses this game's own animations and events."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8011AC94, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80128AFC
+name = "whip_target"
+proto = "s32 whip_target(u32 ctx, s16 side2)"
+desc = "For the Irish whip: checks whether the whipper is placed and facing so that the whip sends the runner into a corner, the ropes, off the apron or into the barrier, marks the runner's state_flags with that kind, aims the whipper's 15-frame step and returns 1; else 0. Wider than No Mercy's (which only finds a corner or wall slam): it also covers rope and apron throws."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801297B0
+name = "state_0D_shove_at_wall_attacker_body"
+proto = "void state_0D_shove_at_wall_attacker_body(u32 ctx)"
+desc = "Worker for states 0x0D / 0x0F (handler 0x800EF524), the wrestler shoving the opponent after a whip: keeps the starting distance and carries the opponent along its 15-frame step, then follows the animation's events. Animation 5833 in 0x0D, 5835 in 0x0F."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80129924
+name = "state_0E_shove_at_wall_defender_body"
+proto = "void state_0E_shove_at_wall_defender_body(u32 ctx)"
+desc = "Worker for states 0x0E / 0x10 (handler state_0E_shove_at_wall_defender): the shoved wrestler plays the shover's animation + 1 and follows it; in 0x10 it moves from the apron into the ring."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80129A30
+name = "state_11_ropes_lockup_push_from_ring_attacker_body"
+proto = "void state_11_ropes_lockup_push_from_ring_attacker_body(u32 ctx)"
+desc = "Worker for states 0x11 / 0x13 (C-down in a lock-up across the ropes): the grab, the quarter turn and the walk along the ropes, ending in a push or a whip. Its d-pad word is at 0x80158A20 and step 3 tallies stats on its event."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80129D9C
+name = "state_12_ropes_lockup_push_from_ring_defender_body"
+proto = "void state_12_ropes_lockup_push_from_ring_defender_body(u32 ctx)"
+desc = "Worker for states 0x12 / 0x14: the defender walked along the ropes in that lock-up, playing the attacker's animation + 1 each step and ending on the attacker's push or whip."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012A6A4
+name = "hit_flash_clear"
+proto = "void hit_flash_clear(s32 slot)"
+desc = "Clears a slot's hit-flash timer (s16 at 0x80158A60 + 2 x slot), at wrestler set-up. No Mercy does this as hit_flash(w, 0); here it is a separate function taking the slot."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012AA8C
+name = "spirit_update"
+proto = "s32 spirit_update(Wrestler *w, Wrestler *other, s32 mode)"
+desc = "The spirit (attitude) meter by mode: 0 reset timers, 1 drift toward 50 (or -8 on the apron), 2 count down the empty / SPECIAL / finisher modes, 3 shorten them by 60, 4 return the finisher timer, 5 empty the meter. Takes the opponent as a second argument (mode 1) and keeps its timers in per-slot s16 tables."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012AEF4
+name = "hud_spirit_value"
+proto = "s32 hud_spirit_value(s32 slot, u32 value, u32 timer)"
+desc = "For hud_panels_draw: writes the spirit to show (100 in finisher mode, 99 at 100+, 1 at 0 unless empty) and the finisher timer, and returns whether flags_ee 0x10 (damage exchanged) is set."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012B008
+name = "is_special"
+proto = "s32 is_special(s32 slot)"
+desc = "1 when wrestler `slot` has a stored SPECIAL (flags_ee 0x02), for hud_panels_draw."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012B044
+name = "is_finisher_mode_short"
+proto = "s32 is_finisher_mode_short(s32 slot)"
+desc = "1 when wrestler `slot` has flags_ee 0x08, the finisher-mode variant whose timer is 300 frames (0x80158A58) instead of 600; hud_panels_draw picks the spirit-100 badge sprite by it."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012B23C
+name = "run_in_try"
+proto = "s32 run_in_try(s32 slot)"
+desc = "Brings a run-in wrestler in at slot 2 or 3 when that side's run-in bit is armed and the side's wrestler is standing or down: takes the roster entry, marks the partner (flags_f1 0x08) and starts state 0xA9 at step 3. Takes only the slot (side = slot & 1) and has no arming conditions by time or arena."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012B390
+name = "run_in_fresh_clear"
+proto = "void run_in_fresh_clear(Wrestler *w)"
+desc = "Clears a run-in wrestler's flags_f1 0x02 once its health_max is below 248; called every frame from wrestler_update."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012BEF4
+name = "state_79_drop_down_body"
+proto = "void state_79_drop_down_body(u32 ctx)"
+desc = "Worker for state 0x79, getting down off the apron or out of the ring: keeps a legal wrestler's weapon, slides into place, picks the way through the ropes by build, then the landing with the events (spirit -10 off the cage wall)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012C270
+name = "state_7A_climb_onto_body"
+proto = "void state_7A_climb_onto_body(u32 ctx)"
+desc = "Worker for state 0x7A, climbing from the floor onto the apron or from the apron into the ring: the climb animation by build and health, slide into place, then on through or back by C-up."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012C6A4
+name = "state_9A_leave_after_fall_body"
+proto = "void state_9A_leave_after_fall_body(u32 ctx)"
+desc = "Worker for state 0x9A: after a fall the wrestler turns toward the nearest ring side and walks there, dropping down (state 0x79) once the walk reaches the ropes."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012C774
+name = "state_AA_illegal_man_leave_body"
+proto = "void state_AA_illegal_man_leave_body(u32 ctx)"
+desc = "Worker for state 0xAA: the illegal tag partner walks to his own side of the ring (zone remapped by slot) and drops down (state 0x79) when he gets there."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012D0D0
+name = "state_9E_through_ropes_out_of_ring_body"
+proto = "void state_9E_through_ropes_out_of_ring_body(u32 ctx)"
+desc = "Worker for states 0x9E and 0x9F (handler state_9E): going through the ropes. 0x9E starts in the ring (flags40 0x08 becomes 0x10 or 0x30) and 0x9F on the floor (0x20 becomes 0x10 or 0x18). When the caller set flags86 0x4000 (running at the ropes) it is placed by a script and slides (animations 5725/5726); otherwise it makes a 6-frame turn (5723/5724). Then it is kept in bounds and the move's events run."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012D340
+name = "knockdown_dir_from_zone"
+proto = "s32 knockdown_dir_from_zone(Wrestler *w, u16 sides)"
+desc = "Whether a knockdown against the ropes/wall carries the wrestler over: picks the ring side from the keep_in_bounds side bits (diagonals by facing), and with hit_flags 0x200000 within 227 of the facing, or without it 1821 away or more, sets dir to that side and returns 1. The callers then send him over the ropes (0x7B)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012D498
+name = "apron_keep_in_bounds"
+proto = "void apron_keep_in_bounds(u32 ctx, f32 scale)"
+desc = "Keeps the current wrestler in bounds during the drop-down, climb-onto and through-the-ropes states (scale 2.0 or 6.0). It pushes him apart from the opponent and keeps him in bounds with a side mask chosen by dir. With flags40 0x80 it also sets ring_zone and stores the bounds result in +0x88."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012D588
+name = "may_leave_ring"
+proto = "s32 may_leave_ring(Wrestler *w)"
+desc = "1 when the wrestler may leave the ring: a tag partner / run-in (flags_e9 0x03), or anyone when the match rules have neither 0x400 (over the top) nor 0x04. Unlike No Mercy the end_flags 0x01 test is left to the callers."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012D8E0
+name = "strike_hit_test"
+proto = "s32 strike_hit_test(Wrestler *w, s16 kind)"
+desc = "The wrestler a strike of kind `kind` reaches this frame (a slot, or -1): inside the move's hit window, tests the candidates from hit_candidates by place, distance and joint/point radii per kind. No object targets and two arguments."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012E710
+name = "hit_candidates"
+proto = "void hit_candidates(Wrestler *w, s32 kind, s8 *out)"
+desc = "Lists who a strike or grab of kind `kind` (0-27) could reach into out[] (-1 ended, up to three): the other loaded wrestlers passing the kind's location masks or accepted state, the current opponent first."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012E9DC
+name = "wrestlers_knock_off_apron"
+proto = "void wrestlers_knock_off_apron(Wrestler *w, u32 loc_mask, u32 flags)"
+desc = "Knocks every other loaded wrestler on the apron (flags40 0x10, none of `loc_mask`) within 66 of w over the ropes (state 0x7B), with hit_flags `flags | 0x20000` and w as pair_other; used by rope rebounds and runs."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8012FE34
+name = "state_1A_corner_rebound_strike_body"
+proto = "void state_1A_corner_rebound_strike_body(u32 ctx)"
+desc = "Body of state 0x1A (the strike off the corner's rebound), passed the context block: places the wrestler on its corner spot, starts move 207, turns to the corner angle, then runs the kind-1 hit test and lands the strike (flags 0x8000)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013005C
+name = "state_07_running_shoulder_block_body"
+proto = "void state_07_running_shoulder_block_body(u32 ctx)"
+desc = "Body of state 0x07 (the running strike), passed the context block: picks move 200/204/196/192 (+2 with input 0x8000) by place and the opponent's state, faces the opponent, hit-tests and lands the strike, then slides and keeps in bounds."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801304B0
+name = "state_1F_apron_strike_into_ring_body"
+proto = "void state_1F_apron_strike_into_ring_body(u32 ctx)"
+desc = "Body of states 0x1F/0x20/0x21 (strikes from the apron), passed the context block: move 218/219/220-221 by state, hit kinds 17/19/18 and strike flags 32/64/128 by state, then slide and bounds."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80130730
+name = "state_22_strike_body"
+proto = "void state_22_strike_body(u32 ctx)"
+desc = "Body of state 0x22 (the A/B action start), passed the context block: walks and turns while reading the press, then hands off to grapple (0x53), strong strike, weapon swings, cage-wall, apron-to-floor, runner, corner or upside-down strikes by place, else starts weak strike 172/174 and lands it."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80123288, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80130DAC
+name = "state_23_strong_strike_body"
+proto = "void state_23_strong_strike_body(u32 ctx)"
+desc = "Body of state 0x23 (the strong strike), passed the context block: move 190/188/186 by press, its style animation and count, the kind-1 hit test landing with flags 2, then strike_slide and bounds."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801237A4, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80130FE8
+name = "state_24_strike_at_returning_whipped_runner_body"
+proto = "void state_24_strike_at_returning_whipped_runner_body(u32 ctx)"
+desc = "Body of state 0x24, the strike at a whipped opponent coming back: move 205, flags8a 0x6000 throughout, the kind-1 hit landing with flags 4, slide 4.0 and bounds."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012394C, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801311E8
+name = "state_25_get_up_attack_body"
+proto = "void state_25_get_up_attack_body(u32 ctx)"
+desc = "Body of state 0x25 (the get-up attack): move 217, its style animation and count, the kind-1 hit landing with flags 0x100, slide and bounds."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80123A78, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801313EC
+name = "state_28_weapon_ground_attack_body"
+proto = "void state_28_weapon_ground_attack_body(u32 ctx)"
+desc = "Body of states 0x28/0x6C/0x6D, the attack at a downed opponent: state 0x28 a weapon animation 6251/6255 with generic move 22/25, the others a move by the victim's lie; a hit puts the victim in 0x6E (hit while down) and trims its escape count."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80123BD4, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801317EC
+name = "state_26_weapon_swing_light_body"
+proto = "void state_26_weapon_swing_light_body(u32 ctx)"
+desc = "Body of states 0x26/0x27, the light and hard weapon swings: animation 6249/6253 (+1 in 0x27) by flags_ef 0x02 with a generic move by animation and stats 71/72, the kind-3 hit landing with flags 0x200, slide and bounds."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80123FDC, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80131A54
+name = "state_08_running_weapon_strike_body"
+proto = "void state_08_running_weapon_strike_body(u32 ctx)"
+desc = "Body of state 0x08, the running strike with a weapon: animation 6252/6256 by flags_ef 0x02 with generic move 41/42 and stats_count 74, the kind-3 hit landing with flags 0x400, slide and bounds."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80131C40
+name = "state_29_break_up_pin_or_hold_body"
+proto = "void state_29_break_up_pin_or_hold_body(u32 ctx)"
+desc = "Body of states 0x29 / 0x2A (breaking up a pin or hold): drops any weapon, plays move 222 (223 in state 42), and on a kind-20 hit frees the victim (state_flags 0x04 / 0x10 on the holder or the hit one's opponent), then keeps in bounds and runs move events. Unlike No Mercy there is no weapon-swing or guest-referee branch."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801241E0, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80131F10
+name = "state_2B_strike_at_opponent_slumped_in_corner_body"
+proto = "void state_2B_strike_at_opponent_slumped_in_corner_body(u32 ctx)"
+desc = "Body of state 0x2B: the strike at an opponent slumped in the corner (move 0xB0, or 0xB1 with press_kind 0x20), landing on a kind-21 hit with strike flags 0x1000. Also counts the move in the stats, unlike No Mercy."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801244C0, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80132128
+name = "state_2C_strike_at_opponent_held_upside_down_body"
+proto = "void state_2C_strike_at_opponent_held_upside_down_body(u32 ctx)"
+desc = "Body of state 0x2C: the strike at an opponent held upside down (move 0xB2 / 0xB3), landing on a kind-22 hit with strike flags 0x2000, then the slide, the bounds and move events."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80132340
+name = "state_2D_floor_strike_at_apron_opponent_body"
+proto = "void state_2D_floor_strike_at_apron_opponent_body(u32 ctx)"
+desc = "Body of states 0x2D-0x2F: a strike chosen by the state (animations 6590 / 6591 / 6592, generic moves 82 / 83 / 84) that lands on a kind-27 hit with strike flags 0x400000 / 0x800000 / 0x1000000. No No Mercy counterpart lines up."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801326A4
+name = "state_B2_cage_wall_strike_body"
+proto = "void state_B2_cage_wall_strike_body(u32 ctx)"
+desc = "Body of state 0xB2: a strike whose animation is picked from where the opponent is (at the ropes: 6513-6520 by the angle between their side points; otherwise 6530-6532 by the angle off w's side). It lands on a kind-24 / 25 hit and at the animation's end returns to 6482. No No Mercy counterpart lines up."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80133E1C
+name = "grapple_attempt_from_floor"
+proto = "s8 grapple_attempt_from_floor(u32 ctx)"
+desc = "Returns 1 when a grapple attempt is made from the floor at an opponent in the ring: w on the floor (flags40 0x20), the opponent in the ring (0x08), facing within 512 of it, and w's point_120 inside +-340 in x and z. grapple_attempt_start_anim then plays 5768. Only this game has it."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80133EFC
+name = "grapple_attempt_plain_reach"
+proto = "s8 grapple_attempt_plain_reach(u32 ctx)"
+desc = "For a wrestler with attrs +0x30 bit 0x04 (who otherwise reaches with 5762): plays the plain reach 5756 and returns 1 when the opponent is within 190 and within 512 of w's facing, with w on the floor and the opponent on the apron in the same ring zone, or both in the ring with the opponent's frame_flags 0x08. Otherwise 0."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80136DF0
+name = "state_56_lockup_struggle_attacker_body"
+proto = "void state_56_lockup_struggle_attacker_body(u32 ctx)"
+desc = "Body of state 0x56 (started by grapple_start_pair with flags78 0x80000), the attacker's side of a lock-up mashing contest: it slides in, mashes against a 30-frame count, and at the end the totals decide: on a tie or more w starts move 153 and the pair goes to 106 / 107 (w 106); otherwise the opponent starts move 153 and w plays the opponent's style-1 animation."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80137190
+name = "state_57_lockup_struggle_defender_body"
+proto = "void state_57_lockup_struggle_defender_body(u32 ctx)"
+desc = "Body of state 0x57, the defender's side of the lock-up mashing contest: it slides in and mashes until the attacker's state_flags 0x02 settles the result (5805 / 5806), then plays its style animation and the pair goes to states 106 / 107."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801380E4
+name = "state_A4_running_grapple_attacker_body"
+proto = "void state_A4_running_grapple_attacker_body(u32 ctx)"
+desc = "Body of state 0xA4, the running grapple's attacker: keeps both in bounds, starts move 0x68 (0x69 from behind), slides into the lock-up, then runs move events 0x2400. Unlike No Mercy's state_A0 it has no style choice or damage-entry change."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80138280
+name = "state_A5_running_grapple_defender_body"
+proto = "void state_A5_running_grapple_defender_body(u32 ctx)"
+desc = "Body of state 0xA5, the running grapple's defender: grapple_defender_anim, the opponent's style-1 animation, the defender's slide into the lock-up, then move events 0x1A00 (No Mercy's state_A1_running_grapple_defender role)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801383C4
+name = "state_A6_running_corner_grapple_attacker_body"
+proto = "void state_A6_running_corner_grapple_attacker_body(u32 ctx)"
+desc = "Body of state 0xA6, the attacker of a running grapple at an opponent slumped in the corner (grapple_start_pair: flags78 0x100 + 0x40 gives 0xA6 / 0xA7): state_A4's steps without the state_bounds call and with moves 0x6A / 0x6B (from behind), then move events 0x2400."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013854C
+name = "state_A7_running_corner_grapple_defender_body"
+proto = "void state_A7_running_corner_grapple_defender_body(u32 ctx)"
+desc = "Body of state 0xA7, the defender's side of the running grapple at an opponent slumped in the corner (grapple_start_pair starts 0xA6/0xA7 on flags78 0x100+0x40): the defender pose and the attacker's style-1 animation, the turn over slide_frames to lockup_facing, then the move's events (0x1A00)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80138B14
+name = "state_move_step"
+proto = "void state_move_step(u32 ctx, s32 opp_state, s32 push_index, s32 step_mask)"
+desc = "Per-step movement of a paired state, on the steps whose bit is in step_mask: sets flags8a 0x2000 (in move) while the opponent is in opp_state and the animation is not past the pair frame (+0x439), or when lying, and pushes the wrestler apart from the others at speed 0x8014E680[push_index]. Called with (112, 3, 2) by the counter state 0x6F."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80139CCC
+name = "nearest_corner"
+proto = "s32 nearest_corner(Wrestler *w, Vec3 *point, s32 mode)"
+desc = "Returns the first ring corner (0-3) within reach of a point, or -1; the point is w's point_120 when null, and the reach by mode is 43.8/56.6/73.5/99.0. Used by corner grapples and runs."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80139EB0
+name = "angle_add"
+proto = "s32 angle_add(s32 a, s32 b)"
+desc = "Angle add: a + b wrapped to a signed 12-bit angle (-2048..2047)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80139F9C
+name = "angle_diff"
+proto = "s32 angle_diff(s32 a, s32 b)"
+desc = "Angle difference a - b taken the short way round (+-4096 when its size is over 2048)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80139FCC
+name = "vec_sub"
+proto = "void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out)"
+desc = "out = b - a for a Vec3 (written x, z, then y)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A05C
+name = "vec_xz_len_angle"
+proto = "void vec_xz_len_angle(f32 dx, f32 dz, f32 *dist, s32 *angle)"
+desc = "Gives the length sqrt(dx^2 + dz^2) and the 12-bit angle (atan2 scaled by 4096 / 2pi, truncated) of an (x, z) offset through two out pointers. No caller found."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A150
+name = "vec_xz_step"
+proto = "void vec_xz_step(const Vec3 *from, const Vec3 *to, s32 frames, Vec3 *out)"
+desc = "The per-frame (x, z) step from one point to another over a number of frames (to - from divided by frames, undivided when 0); y is not written. Used to fill step_vec for scripted slides."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A1A8
+name = "vec_xz_offset"
+proto = "f32 vec_xz_offset(const Vec3 *from, const Vec3 *to, f32 *out)"
+desc = "The horizontal offset from one point to another: fills a 4-word record { dx, xz distance, dz, 12-bit angle as s32 } when out is not null, and returns the distance. Used by the AI's distance records, aerial dives and dir8."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A258
+name = "angle_to"
+proto = "s32 angle_to(const Vec3 *from, const Vec3 *to)"
+desc = "The 12-bit xz angle from one point toward another (the distance is computed and dropped)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A2DC
+name = "vec_xy_offset"
+proto = "f32 vec_xy_offset(const Vec3 *from, const Vec3 *to, f32 *out)"
+desc = "The x-y counterpart of vec_xz_offset: the record {dx, dy, distance, angle} from one point to another in the x-y plane, copied to out when it is not null. Returns the distance."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A38C
+name = "vec_yz_offset"
+proto = "f32 vec_yz_offset(const Vec3 *from, const Vec3 *to, f32 *out)"
+desc = "The y-z counterpart of vec_xz_offset: the record {distance, dy, dz, angle} from one point to another in the y-z plane, copied to out when it is not null. Returns the distance. The animation code uses it for a joint's lean."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A43C
+name = "vec_xz_within"
+proto = "s32 vec_xz_within(const Vec3 *from, const Vec3 *to, f32 reach, f32 *out)"
+desc = "Writes the x-z record {dx, distance, dz, angle} from one point to another (vec_xz_offset's) to out when it is not null. Returns 1 when the distance is at most reach. Grapple, AI and carry code use it as a reach test."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A510
+name = "vec_xy_within"
+proto = "s32 vec_xy_within(const Vec3 *from, const Vec3 *to, f32 reach, f32 *out)"
+desc = "Writes the x-y record {dx, dy, distance, angle} from one point to another to out when it is not null. Returns 1 when the distance is at most reach."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013A5E4
+name = "relative_position"
+proto = "u16 relative_position(Wrestler *a, Wrestler *b)"
+desc = "Returns which way two wrestlers face relative to each other as bits: 0x01 when a faces b (within 1024), else 0x02; 0x04 when b faces a, else 0x08. Grapple and run code use it to tell attacks from behind."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013AA20
+name = "lying_body_axis"
+proto = "void lying_body_axis(Wrestler *w, Body *out, s32 zone_arg)"
+desc = "Builds a lying wrestler's collision ellipse (rx 36, rz a quarter of the longest pair of part-to-part distances, at least 29.7) along the mean angle of that pair. The zone argument is new: at the ropes (flags40 0x80) the parts come from cage_wall_unfold_point turned by that ring zone."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012E578, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013B87C
+name = "wrestler_restart_anim"
+proto = "void wrestler_restart_anim(Wrestler *w, s32 anim, s32 mode)"
+desc = "Restarts an animation: sets anim_id to -1 first so that wrestler_set_anim plays the animation again even when it is already playing."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013C1E4
+name = "lying_anim_settle"
+proto = "void lying_anim_settle(Wrestler *w)"
+desc = "At the end of a lying animation: listed animations just set flags88 0x01 to run again. Otherwise it applies the end pose, facing and height, and for end poses 18-47 sets face-down / flags40 0x400 and starts that pose's lying animation."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013026C, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013C8E0
+name = "anim_pick_hurt_b"
+proto = "s32 anim_pick_hurt_b(Wrestler *w, const Wrestler *opp, s32 kind)"
+desc = "anim_pick's kinds 1 and 7, the idle animation: kind 7 is 5641 plus the style variant. Kind 1 is the weapon idle (6212 / 6217), the weakest-region hurt idle (5650 + region) when its condition is under 25, or otherwise by the distance to the opponent the style idle or 5648 (far)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013CA90
+name = "frame_bits_clear"
+proto = "void frame_bits_clear()"
+desc = "Clears the frame bits word (0x8016EA7C) and the halfword at 0x80166CC2 at the start of a match (phase 0)."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013D9B0
+name = "wrestler_translate_xz"
+proto = "void wrestler_translate_xz(Wrestler *w, const Vec3 *d)"
+desc = "Moves a wrestler by a step on x and z only: pos and entries 1-19 of the two 16-byte point lists (+0x9C, +0x22C); the step's y is ignored."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013DA40
+name = "wrestler_translate"
+proto = "void wrestler_translate(Wrestler *w, Vec3 *step)"
+desc = "Moves a wrestler by a step on x, y and z: pos and entries 1-19 of the two 16-byte point lists at +0x9C and +0x22C. Used by the bounds pushes and slides."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013DCCC
+name = "side_input_check"
+proto = "s32 side_input_check(Wrestler *w, u16 held)"
+desc = "On the apron, whether the held d-pad bits point along the side (1), back along it (2) or neither (0), from the two u16 mask tables by ring_zone."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013DD0C
+name = "angle_to_corner"
+proto = "s32 angle_to_corner(Wrestler *w, s32 corner)"
+desc = "The 12-bit angle from the wrestler's point_120 to a ring corner (the (x, z) pairs at 0x8014E5B0). Used by the corner grapples."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013F0CC
+name = "recover_tick_stay"
+proto = "s32 recover_tick_stay(Wrestler *w, u16 pressed, s32 stay)"
+desc = "One frame of the time down: escape -1, again on a mash step; returns 1 once below 0 unless stay is set, which holds it at 0. No caller found."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013F620
+name = "state_91_grapple_from_floor_attacker_body"
+proto = "void state_91_grapple_from_floor_attacker_body(u32 ctx)"
+desc = "Body of state 0x91 (grapple from the floor, attacker), passed the context block: floor_grapple_anim, stats_count 84, the slide, then state_bounds with the opponent and the move's events."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8013F828
+name = "state_A0_grapple_from_floor_to_apron_attacker_body"
+proto = "void state_A0_grapple_from_floor_to_apron_attacker_body(u32 ctx)"
+desc = "Body of state 0xA0 (grapple from the floor at an opponent on the apron, attacker), passed the context block: floor_grapple_anim, stats_count 84, the slide, then the move's events (0x2000)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801415E8
+name = "cage_drop_down_target"
+proto = "void cage_drop_down_target(Wrestler *w, Wrestler *other, Vec3 *target)"
+desc = "The landing spot for dropping down off the cage wall on side dir (170 out), shifted 20 away from another wrestler on the wall on the same side (below y 400, within 20 along it) and pulled 40 back toward the middle when that passes 185. Used by pair_scripted_place's drop-down case when flags40 0x80."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80142390
+name = "ground_grapple_start"
+proto = "s32 ground_grapple_start(Wrestler *w, Wrestler *o)"
+desc = "Starts a ground grapple's move from the table by ground_side and the victim's sitting/lie (the victim's slot on a reversal), counts it, and when it escapes or the victim is broken up gives the victim the answer move (move_num + 1) and returns 1."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801433AC
+name = "idle_timer"
+proto = "void idle_timer(Wrestler *w)"
+desc = "Each frame from wrestler_update: while idle_flags 0x01, counts the slot's idle frames and sets idle_flags 0x02 once past the limit for the setting; otherwise clears 0x02 and the count."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80143778
+name = "tag_try_partner"
+proto = "s32 tag_try_partner(Wrestler *w, u16 buttons)"
+desc = "Tries to tag in a tag match (and returns 1 when the tag is made). The legal man tags a reaching partner on his apron, or an apron man tags a standing partner in the ring. Unlike No Mercy it takes (w, buttons), and the reach is 100 instead of 130."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801382BC, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80143AE4
+name = "dist_between"
+proto = "s32 dist_between(Wrestler *a, Wrestler *b)"
+desc = "Returns 1 when two wrestlers' point_120 are within 100 of each other (the tag's reach; No Mercy 130)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801384A0, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80143B2C
+name = "tag_exchange"
+proto = "void tag_exchange(Wrestler *a, Wrestler *b, s16 at_step2)"
+desc = "Makes the tag: the legal man goes to state 152 (tagging out), the other to 151 (taking the tag), and both get flags40 0x01. b gets flags88 0x02, and at_step2 starts both at step 2."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801384E4, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80143F00
+name = "state_98_tag_out_body"
+proto = "void state_98_tag_out_body(u32 ctx)"
+desc = "Body of state 0x98, tagging out: plays 6598 placed against the partner (pair_scripted_place) and drops any weapon, then slides and runs move events."
+status = "likely"
+pair = { game = "nomercy", addr = 0x801388B0, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801443E4
+name = "partner_in_move"
+proto = "void partner_in_move(Wrestler *w)"
+desc = "Re-targets w while its partner is in a pin, hold or carry. When the partner is the attacker (states 71, 75, 77, 138, 140), w's opponent becomes the partner's opponent's partner. When the partner is the defender (72, 76, 78, 139, 141), it becomes the partner's opponent."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80144658
+name = "dive_aim"
+proto = "void dive_aim(Wrestler *w, Wrestler *o)"
+desc = "Aims a dive at o: it sets the flight frames, the end location by state, and the aim angle clamped by move. The dive target (x, z) is point_120 plus the reach along the aim. Unlike No Mercy there are no ladder cases, flags_ea is set to 0x40 outright, and the state and move tables are this game's."
+status = "likely"
+pair = { game = "nomercy", addr = 0x80138F54, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801458C8
+name = "state_0A_turnbuckle_perch_body"
+proto = "void state_0A_turnbuckle_perch_body(u32 ctx)"
+desc = "Body of state 0x0A, up on the turnbuckle: the climb from the ring or the apron, the perch waiting for a dive, a taunt, or a tag (tag_try_partner). Animations are 5917+ / 5922-5931, and the taunt counts a stat in place of No Mercy's spirit update."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013A9D4, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80145FA0
+name = "state_7D_rope_taunt_body"
+proto = "void state_7D_rope_taunt_body(u32 ctx)"
+desc = "Body of state 0x7D, up on the ropes: the slide into place, then the springboard move 268 and its flight, landing and knock-off, or the taunt (5937, event 72)."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013B0B4, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801462B0
+name = "state_7E_apron_move_body"
+proto = "void state_7E_apron_move_body(u32 ctx)"
+desc = "Body of states 0x7E / 0x7F (state_7E_apron_move passes the context block): the aerial off the apron (move 269 in 0x7E, 270 in 0x7F). It slides into place, runs the landing test and the flight, and at the end either settles (state 51) or, on a miss, costs the move's spirit and may hurt w itself. Unlike No Mercy's state_73_apron_move it does not clear flags_ea, counts a stat in step 0, and inlines the height and landing code."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8013B34C, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014656C
+name = "state_80_apron_dive_move271_body"
+proto = "void state_80_apron_dive_move271_body(u32 ctx)"
+desc = "Body of states 0x80-0x82 (state_80_apron_dive_move271 passes the context block): the dive from the apron (move 271, 272, or move_num for 0x82) in mode 3. It runs the landing test and the flight, then settles (51) on a hit; on a miss it costs the move's spirit and may hurt w itself. Unlike No Mercy's state_75_apron_dive it does not clear flags_ea, has no generic-move state and no landed stat."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801467F4
+name = "state_83_running_flying_move_body"
+proto = "void state_83_running_flying_move_body(u32 ctx)"
+desc = "Body of state 0x83 (state_83_running_flying_move passes the context block): the running flying move. corner_run_step runs until take-off, then it starts move 278 (mode 1), runs the landing test and flight, and settles (51) on a hit or costs spirit on a miss. Unlike No Mercy's state_78_running_move it counts a stat, does not clear flags_ea and inlines the height."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80146BB0
+name = "state_7C_running_move_off_the_side_body"
+proto = "void state_7C_running_move_off_the_side_body(u32 ctx)"
+desc = "Body of state 0x7C (state_7C_running_move_off_the_side passes the context block): a running move at a target off the side (move_num; move 267 goes straight to its event step). It moves w from the ring to the floor during the hit window, runs the landing test, keeps w in bounds by side, and ends in the miss or the settle (51). Unlike No Mercy's state_71_running_target_move it has no climb_target / bounds set-up (the side mask comes from +0x78 bit 0 each frame) and does not clear flags_ea."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014904C
+name = "input_apron_dpad"
+proto = "s32 input_apron_dpad(Wrestler *w, s32 a, s32 b, s32 c, s32 d)"
+desc = "The standing d-pad input for walking along the apron into the next corner (state 2) after 9 frames held, if nobody is already walking to that corner; this game adds the same walk along the cage wall (flags40 0x80) with C-up / C-right. Mode 0 only clears the slot's hold counter (called that way when states are set). Unlike No Mercy it keeps the hold counter in a per-slot table (0x80166D80) and takes a mode argument."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x801494FC
+name = "input_c_up"
+proto = "s32 input_c_up(u32 ctx, u16 dpad)"
+desc = "C-up with the d-pad while standing: gets down from the ring (121), tags or climbs from the apron / floor into the ring (122, with the tag and illegal-man checks in tag matches), and climbs up (181) or down the cage wall (by press or 21 frames held). This game's version uses side tables instead of No Mercy's zone_info and has no raised places or tables."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014A194
+name = "input_r"
+proto = "s32 input_r(u32 ctx)"
+desc = "R held from standing: on the cage wall state 0xB3, on the apron the apron dodge (9), else the held weapon is dropped and, by the opponent, the pick-up pair (59/60), the corner pull-down pair (61/62), the pair 67/68, or the block (79)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014A65C
+name = "input_c_left_held"
+proto = "s32 input_c_left_held(u32 ctx)"
+desc = "C-left held at an opponent in the same place: the flip pair at a downed one (57/58), the spin pair at a dazed one in state 53 (155/156), or the place-on-top pair at a corner-slumped one (63/64), dropping the held weapon first. Only the anyone part of No Mercy's input_c_left_held: no guest referee, no weapon use and no fallback taunt."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014A7B8
+name = "input_stick"
+proto = "s32 input_stick(u32 ctx)"
+desc = "The control stick pushed (the context's in byte), last in the standing input chain: drops the held weapon; on the cage wall state 0xBB; with command 102 allowed the grapple attempt (83) at step 3 with flags78 0x400000 (the taunt as a move); else the taunt (27)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014A858
+name = "input_tag"
+proto = "s32 input_tag(u32 ctx)"
+desc = "C-up pressed: tries the tag (tag_try_partner with the held buttons); 1 when made."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014A89C
+name = "finisher_mode_end"
+proto = "void finisher_mode_end(Wrestler *w, u16 buttons)"
+desc = "With Z in the given buttons while w is in finisher mode (flags_ee 0x04), ends finisher mode and sets spirit back to 50. No direct caller in the overlay, as in No Mercy."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014B274
+name = "state_A8_side_roll_body"
+proto = "void state_A8_side_roll_body(u32 ctx)"
+desc = "Body of state 0xA8 (state_A8 passes the context block): a lying wrestler rolls to one side and gets up. The side is the d-pad (left / right), or chosen from the angle to the opponent; the roll start (5968-5971 by face-down and side) is followed by 5972 / 5973 moving 4.5 a frame at a quarter turn off the facing, then get_up (0x52) with flags8a face-down set. No No Mercy state lines up."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014B4D0
+name = "weapon_pick_type"
+proto = "s32 weapon_pick_type(Wrestler *w, s32 how)"
+desc = "Gives w a weapon from a free object slot: the kind from the place (how 0x04, by attrs +8), the wrestler's special (attrs +9, 80% roll), or one of 8 crowd kinds at random; it records the holder, the per-slot held object and flags_ef 0x01 (0x02 for kinds below 17), and with how 0x02 copies the kind to the second kind byte. Returns 1 when one was given. Simpler than No Mercy's: no how 0x08 re-give and no allowed-type filter."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014B678
+name = "objects_clear_all"
+proto = "void objects_clear_all()"
+desc = "Empties the four 48-byte object records (0x80166D90): kinds and holder -1, flags 0, position and angles 0. Called at match start."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014B73C
+name = "objects_update"
+proto = "void objects_update()"
+desc = "Every object's frame: a dropped one falls 10 a frame and is removed below the floor (90 in the ring, else 0); a thrown one moves along its angle by its speed and rises, with speed and rise changing each frame and kept above 1.0. Much simpler than No Mercy's objects_update (no arena collision)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014B9A8
+name = "objects_cleanup"
+proto = "void objects_cleanup()"
+desc = "Removes spent thrown move objects (kind 21 / 22 whose model byte is 1) and poses every object's model for its holder and kind."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014BABC
+name = "replay_record_objects"
+proto = "void replay_record_objects(u32 rec)"
+desc = "The instant-replay recorder's objects part: writes four 12-byte entries (holder, kind, position x10 as s16, the four angles /16 as bytes) for the frame being recorded."
+status = "likely"
+name_basis = ["code"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014BC98
+name = "weapon_release"
+proto = "void weapon_release(Wrestler *w)"
+desc = "w lets go of its held weapon (flags_ef 0x01): clears flags_ef 0x03, frees the object (holder -1, posed in place) and starts it falling (to the ring floor when w is in the ring). Only No Mercy's drop: no how argument, no toss / set-down / throw."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014BD58
+name = "weapon_tip_point"
+proto = "f32 weapon_tip_point(Wrestler *w, Vec3 *out)"
+desc = "Where w's held weapon strikes from: of its model's probe points, the nearest to and farthest from w's point_120 give the midpoint in out; returns half their distance (the reach). Used by the weapon hit test."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014C320
+name = "move_texture_stamp"
+proto = "void move_texture_stamp(Wrestler *w, Wrestler *o)"
+desc = "For a move whose animation spawns an object (anim player byte +0x434), 7 frames after its spawn frame (+0x435) stamps the object's texture on the other wrestler's model (texture_stamp_by_class)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8014C36C
+name = "state_95_crowd_weapon_grab_body"
+proto = "void state_95_crowd_weapon_grab_body(u32 ctx)"
+desc = "Body of state 0x95 (state_95_crowd_weapon_grab passes the context block): w drops any weapon, slides into place at the barrier, reaches into the crowd (6205) and, if allowed and on a chance roll, gets a weapon (weapon_pick_type how 1), then plays 6207/6208 with one or 6206 without, and stands (1)."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/wm2000/src/wm_unsorted.cpp"
+decompiled = "full"

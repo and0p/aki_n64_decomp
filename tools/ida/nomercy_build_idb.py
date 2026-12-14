@@ -1,11 +1,11 @@
 """Build a MIPS IDA database for WWF No Mercy (USA, Rev 1) from the ROM.
 
 Same pipeline as revenge_build_idb.py: lays the main segment and the match overlay (ovl_e) out
-at their N64 addresses in a flat image and runs idat headless with wcw_idb_setup.py
+at their N64 addresses in a flat image and runs idat headless with idb_setup.py
 (AKI_GAME=nomercy). Function starts are seeded from the No Mercy recomp's symbol dump
-(_recomps/WWFNoMercyRecomp/syms/dump.toml, the main and ovl_e sections). The recomp and these
+(games/nomercy/symbols/func_bounds.json, the function starts and sizes snapshotted from the recomp's symbol dump, the main and ovl_e sections). The recomp and these
 symbols are for Rev 1; Rev 0 is laid out differently and is refused. The database is
-ROM-derived, so it goes under _tools/ (git-ignored). Usually run via
+ROM-derived, so it goes under _local/ (git-ignored). Usually run via
 `py tools/sym/build.py --game nomercy --ida`.
 
     py tools/ida/nomercy_build_idb.py [--rom ROM] [--idat PATH] [--out DIR]
@@ -20,7 +20,7 @@ import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHA1_US = "91cee3d096f4a76644d8b35b9aead6448909abd1"  # Rev 1
-DUMP = os.path.join(REPO, "_recomps", "WWFNoMercyRecomp", "syms", "dump.toml")
+BOUNDS = os.path.join(REPO, "games", "nomercy", "symbols", "func_bounds.json")
 
 IMAGE_BASE = 0x80000000
 IMAGE_END = 0x80170000  # covers ovl_e bss (ends 0x8016B9F0)
@@ -73,7 +73,7 @@ def build_image(rom, pieces=PIECES):
 def seed_functions(path, overlay="e"):
     """Function starts of main and the chosen overlay (the other overlays share its addresses)."""
     with open(path, "rb") as f:
-        dump = tomllib.load(f)
+        dump = json.load(f)
     secs = ("entry", "main_1050", "ovl_" + overlay) + (("ovl_a",) if overlay in "bcd" else ())
     return sorted(fn["vram"] for sec in dump["section"] if sec["name"] in secs
                   for fn in sec.get("functions", []))
@@ -82,7 +82,7 @@ def seed_functions(path, overlay="e"):
 def seed_sizes(path, overlay="e"):
     """{start: size} for the same sections, for starts IDA will not turn into functions by itself."""
     with open(path, "rb") as f:
-        dump = tomllib.load(f)
+        dump = json.load(f)
     secs = ("entry", "main_1050", "ovl_" + overlay) + (("ovl_a",) if overlay in "bcd" else ())
     return {str(fn["vram"]): fn["size"] for sec in dump["section"] if sec["name"] in secs
             for fn in sec.get("functions", [])}
@@ -92,12 +92,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rom", default=os.path.join(REPO, "_roms", "WWF No Mercy (USA) (Rev A).z64"))
     ap.add_argument("--idat", default=r"C:\Program Files\IDA Professional 9.2\idat.exe")
-    ap.add_argument("--out", default=None, help="output folder (default _tools/ida_nomercy, or _tools/ida_nomercy_c)")
+    ap.add_argument("--out", default=None, help="output folder (default _local/ida_nomercy, or _local/ida_nomercy_c)")
     ap.add_argument("--overlay", choices=("e", "c", "b", "d", "a"), default="e",
                     help="which overlay to lay out beside main: e (the match, default), c (the menus) or b (the story)")
     args = ap.parse_args()
     if args.out is None:
-        args.out = os.path.join(REPO, "_tools", "ida_nomercy" + ("" if args.overlay == "e" else "_" + args.overlay))
+        args.out = os.path.join(REPO, "_local", "ida_nomercy" + ("" if args.overlay == "e" else "_" + args.overlay))
     pieces = {"e": PIECES, "c": PIECES_C, "b": PIECES_B, "d": PIECES_D, "a": PIECES_A}[args.overlay]
 
     rom = open(args.rom, "rb").read()
@@ -110,17 +110,17 @@ def main():
         f.write(build_image(rom, pieces))
     seeds = os.path.join(args.out, "seed_funcs.json")
     with open(seeds, "w", encoding="utf-8") as f:
-        json.dump(seed_functions(DUMP, args.overlay), f)
+        json.dump(seed_functions(BOUNDS, args.overlay), f)
     sizes = os.path.join(args.out, "seed_sizes.json")
     with open(sizes, "w", encoding="utf-8") as f:
-        json.dump(seed_sizes(DUMP, args.overlay), f)
+        json.dump(seed_sizes(BOUNDS, args.overlay), f)
     idb = os.path.join(args.out, "nomercy_ovl_%s.i64" % args.overlay)
     for ext in (".i64", ".id0", ".id1", ".id2", ".nam", ".til"):
         p = os.path.splitext(idb)[0] + ext
         if os.path.exists(p):
             os.remove(p)
 
-    setup = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wcw_idb_setup.py")
+    setup = os.path.join(os.path.dirname(os.path.abspath(__file__)), "idb_setup.py")
     log = os.path.join(args.out, "build.log")
     if os.path.exists(log):
         os.remove(log)  # idat appends to -L logs

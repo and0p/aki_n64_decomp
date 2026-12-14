@@ -33,7 +33,7 @@ SUB = re.compile(r"^(?:sub|func)_([0-9A-Fa-f]{8})$")
 
 
 def load(game):
-    c = sqlite3.connect(os.path.join(REPO, "_tools", "sym", game + ".sqlite"))
+    c = sqlite3.connect(os.path.join(REPO, "_local", "sym", game + ".sqlite"))
     funcs = {a: (n, d) for a, n, d in c.execute("select addr, name, documented from func")}
     descs = {a: t or "" for a, t in c.execute("select addr, desc from func where documented = 1")}
     sizes = {a: z for a, z in c.execute("select addr, size from func")}
@@ -66,18 +66,18 @@ def load(game):
 
 
 def load_files(game):
-    c = sqlite3.connect(os.path.join(REPO, "_tools", "sym", game + ".sqlite"))
+    c = sqlite3.connect(os.path.join(REPO, "_local", "sym", game + ".sqlite"))
     return {a: f for a, f in c.execute("select addr, file from func where documented = 1")}
 
 
 def load_descs(game):
-    c = sqlite3.connect(os.path.join(REPO, "_tools", "sym", game + ".sqlite"))
+    c = sqlite3.connect(os.path.join(REPO, "_local", "sym", game + ".sqlite"))
     return {a: t or "" for a, t in c.execute("select addr, desc from func where documented = 1")}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default="wcw")
+    ap.add_argument("--src", default="worldtour")
     ap.add_argument("--dst", default="revenge")
     ap.add_argument("--out")
     ap.add_argument("--rounds", type=int, default=8)

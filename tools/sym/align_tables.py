@@ -40,9 +40,9 @@ BASE = 0x80000000
 def load(game, table):
     addr, n = table.split(":")
     addr, n = int(addr, 0), int(n, 0)
-    image = open(glob.glob(os.path.join(REPO, "_tools", "ida_" + game, "*.bin"))[0], "rb").read()
+    image = open(glob.glob(os.path.join(REPO, "_local", "ida_" + game, "*.bin"))[0], "rb").read()
     entries = list(struct.unpack_from(">%dI" % n, image, addr - BASE))
-    c = sqlite3.connect(os.path.join(REPO, "_tools", "sym", game + ".sqlite"))
+    c = sqlite3.connect(os.path.join(REPO, "_local", "sym", game + ".sqlite"))
     names = {a: nm for a, nm, d in c.execute("select addr, name, documented from func") if d}
     sizes = dict(c.execute("select addr, size from func"))
     cs = {a: consts(t) for a, t in c.execute("select addr, text from code")}
@@ -58,7 +58,7 @@ def load(game, table):
 
 def paired_names(game, src):
     """{dst addr: src name} of the destination functions paired with a source function."""
-    c = sqlite3.connect(os.path.join(REPO, "_tools", "sym", game + ".sqlite"))
+    c = sqlite3.connect(os.path.join(REPO, "_local", "sym", game + ".sqlite"))
     pat = re.compile(r"\[Paired with %s (\w+) \(0x" % re.escape(game_title(src)))
     out = {}
     for a, n, f, d in c.execute("select addr, name, file, desc from func where documented = 1"):

@@ -1,0 +1,218 @@
+// rv_walk.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_walk.cpp; checked against the
+// machine code only.
+#include "rv_funcs.h"
+
+namespace revenge {
+
+// N64 0x800BF1E0: a body region's condition byte (w + 0x34C + region, signed), or 50 when flags_lo 0x80000
+// is set (the 64-bit test's high-word mask is 0).
+// No Mercy: wrestler_region_condition (0x8011CC80).
+// - The override bit is flags_lo 0x80000 (No Mercy: flags_ee finisher mode).
+// - The condition is a signed byte at +0x34C + region returned as an integer, not an f32 array.
+s32 wrestler_region_condition(Wrestler *w, s16 region) {
+    if (w->flags_lo & flags_lo::FinisherMode)
+        return 50;
+    return w->region[(s32)region];
+}
+
+// N64 0x800D63F0: the walk speed (the fast one is returned; `out` gets fast in x and normal in z).
+// No Mercy: walk_speed (0x80131C40). Takes an out record and a kind (s16) instead of flag bits, and
+// returns the fast speed, not the normal one. The speed class is the s8 at attrs+4; its thresholds are
+// s16 (tables 0x800E3F50 / 0x800E3F54 / 0x800E3F5C) against wrestler_region_condition(w, 3) as s16;
+// speeds at 0x800E3F64 + 8 * class (fast, normal).
+// - kind 2: both doubled; kind 3 / 4: fast 1.5. Then `out` is written.
+// - On the apron (flags_lo 0x80): kind 0 fast 3.0, kind 2 fast 12.0. kind 5: 8.0.
+f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind) {
+    s8 class_byte = mem_s8(w->attrs + 4);  // the speed class (attrs is the N64 address of the attribute record)
+    u32 thresholds;                        // s16 list, walked down from the class
+    switch (class_byte) {
+    case 1: thresholds = 0x800E3F50; break;
+    case 2: thresholds = 0x800E3F54; break;
+    case 3: thresholds = 0x800E3F5C; break;
+    default:
+        // ? Any other class leaves s2 (the threshold list) unset: the loop reads s16 thresholds through
+        // whatever the caller left in s2. Not translated.
+        RV_UNDECOMPILED("walk_speed: speed class other than 1-3");
+    }
+    s16 speed_class = (s8)mem_u8(w->attrs + 4);
+    for (s16 i = 0;; i++, speed_class--) {
+        if (!(wrestler_region_condition(w, 3) < mem_s16(thresholds + 2 * i)))
+            break;
+    }
+    f32 fast = mem_f32(0x800E3F64 + 8 * speed_class);
+    f32 normal = mem_f32(0x800E3F68 + 8 * speed_class);
+    if (kind == 2) {
+        fast = (f32)((f64)fast + (f64)fast);
+        normal = (f32)((f64)normal + (f64)normal);
+    }
+    if (kind == 3)
+        fast = 1.5f;
+    if (kind == 4)
+        fast = 1.5f;
+    if (out) {
+        out->x = fast;
+        out->z = normal;
+    }
+    if (w->flags_lo & flags_lo::OnApron) {  // on the apron
+        if (kind == 0)
+            fast = 3.0f;
+        if (kind == 2)
+            fast = 12.0f;
+    }
+    if (kind == 5)
+        fast = 8.0f;
+    return fast;
+}
+
+// N64 0x800D6658: moves the wrestler with the d-pad, toward the opponent at the fast speed and away at
+// the normal one, and picks the walk animation. Returns keep_in_bounds_self's result.
+// No Mercy: walk_step (0x80131E08). Takes (w, o, buttons, flag, base_b) instead of a context; no cage
+// wall case. On the apron: the step at walk_speed's returned speed (3.0 there), 4237 / 4225 by the side's
+// d-pad tables (0x800E3F84 / 0x800E3F8C), mode 0, no keep result from wrestler_slide. flag 1 scales by
+// 0.125; any nonzero flag skips the slide and animation. Pushing (flags_hi 0x8) a dazed (0x2D) opponent:
+// both move at half the step; else the walk animation is anim_pick(w, 0, base_b); the push walk
+// is 3679; no object_underfoot. No d-pad: input_apron_dpad, the slide always, 4225 on the apron else
+// anim_pick(w, 1, base_b).
+// - D-pad held: walk_speed(w, &speeds, 0); on the apron, along the apron and return.
+// - Else the step per direction, diagonals by 0.7071, flag 1 by 0.125.
+// - flags_hi 0x8 (pushing): facing within 256 of the d-pad direction and the opponent dazed: both
+//   move at half; otherwise the bit is cleared and the walk animation set (mode 1).
+// - Otherwise move; flag 0: the slide, and the push starts when it touched the dazed opponent faced
+//   within 22 and pushed within 256 without flags_hi 0x10000; the animation (mode 3).
+// - No d-pad: clears 0x8, input_apron_dpad, the slide, and with flag 0 the standing animation.
+u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, s32 base_b) {
+    if (buttons & btn::DPad) {
+        Vec3 step;  // sp+0x10; y is not set by the original (not read)
+        step.x = 0.0f;
+        step.y = 0.0f;
+        step.z = 0.0f;
+        Vec3 speeds;  // sp+0x20: x fast, z normal
+        f32 fast = walk_speed(w, &speeds, 0);
+        if (w->flags_lo & flags_lo::OnApron) {
+            // On the apron: the returned speed (walk_speed's apron override, 3.0).
+            if (buttons & btn::DUp)
+                step.z = fast;
+            if (buttons & btn::DRight)
+                step.x = fast;
+            if (buttons & btn::DDown)
+                step.z = -fast;
+            if (buttons & btn::DLeft)
+                step.x = -fast;
+            wrestler_translate(w, &step);  // inlined in the original (same code)
+            // Along the apron: the side's two d-pad masks (u16 per side at 0x800E3F84 / 0x800E3F8C).
+            s16 side = w->ring_zone;
+            s16 along = 1;
+            if (!(mem_u16(A_APRON_DPAD_PREV + 2 * side) & buttons)) {
+                along = 2;
+                if (!(mem_u16(A_APRON_DPAD_NEXT + 2 * side) & buttons))
+                    along = 0;
+            }
+            wrestler_set_anim(w, along != 0 ? 4237 : 4225, 0);
+            wrestler_slide(w, 4.0f);
+            return keep_in_bounds_self(w, 1.0f, 0, 2);
+        }
+        if (buttons & btn::DUp)
+            step.z = w->point_120.z < o->point_120.z ? speeds.x : speeds.z;
+        if (buttons & btn::DRight)
+            step.x = w->point_120.x < o->point_120.x ? speeds.x : speeds.z;
+        if (buttons & btn::DDown)
+            step.z = o->point_120.z < w->point_120.z ? -speeds.x : -speeds.z;
+        if (buttons & btn::DLeft)
+            step.x = o->point_120.x < w->point_120.x ? -speeds.x : -speeds.z;
+        s16 dir = dpad_dir8(buttons);
+        if (!(dir & 1)) {  // a diagonal
+            step.x = (f32)((f64)step.x * 0.707106781);
+            step.z = (f32)((f64)step.z * 0.707106781);
+        }
+        if (flag == 1) {
+            step.x = (f32)((f64)step.x * 0.125);
+            step.z = (f32)((f64)step.z * 0.125);
+        }
+        // The d-pad direction's angle: s32 per direction at 0x800E3CFC (No Mercy's A_DPAD_ANGLES).
+        u32 dir_angle = A_DPAD_ANGLES + 4 * dir;
+        if (w->flags_hi & flags_hi::PushingDazed) {  // pushing a dazed opponent (No Mercy's flags8a PushingDazed)
+            if (abs_i(angle_diff(w->facing, mem_s32(dir_angle))) < 257 && o->state == state::Dazed) {  // 0x2D
+                step.x = (f32)((f64)step.x * 0.5);
+                step.z = (f32)((f64)step.z * 0.5);
+                wrestler_translate(w, &step);  // inlined in the original
+                wrestler_translate(o, &step);  // inlined in the original
+                return keep_in_bounds_self(w, 1.0f, 0, 2);
+            }
+            w->flags_hi &= ~(u32)flags_hi::PushingDazed;
+            wrestler_translate(w, &step);  // inlined in the original
+            wrestler_set_anim(w, anim_pick(w, 0, base_b), 1);
+            return keep_in_bounds_self(w, 1.0f, 0, 2);
+        }
+        wrestler_translate(w, &step);  // inlined in the original
+        if (flag != 0)
+            return keep_in_bounds_self(w, 1.0f, 0, 2);
+        s8 touched = wrestler_slide(w, 4.0f);
+        // ? flags_hi 0x10000: No Mercy tests HoldingWeapon here.
+        if (touched == w->opponent && o->state == state::Dazed && !(w->flags_hi & flags_hi::HoldingWeapon)) {
+            struct {
+                f32 dx;
+                f32 distance;
+                f32 dz;
+                s32 angle;
+            } toward;  // vec_xz_dist_angle's out record (sp+0x30; the angle at +0x0C)
+            vec_xz_dist_angle(&w->point_120, &o->point_120, &toward);
+            if (abs_i(angle_diff(w->facing, toward.angle)) < 23 &&
+                abs_i(angle_diff(w->facing, mem_s32(dir_angle))) < 257)
+                w->flags_hi |= flags_hi::PushingDazed;
+        }
+        if (w->flags_hi & flags_hi::PushingDazed)
+            wrestler_set_anim(w, 3679, 3);  // the push walk
+        else
+            wrestler_set_anim(w, anim_pick(w, 0, base_b), 3);
+        return keep_in_bounds_self(w, 1.0f, 0, 2);
+    }
+
+    // No direction.
+    w->flags_hi &= ~(u32)flags_hi::PushingDazed;
+    input_apron_dpad(w, 0, 0, 0);
+    wrestler_slide(w, 4.0f);
+    if (flag != 0)
+        return keep_in_bounds_self(w, 1.0f, 0, 2);
+    if (w->flags_lo & flags_lo::OnApron)  // on the apron
+        wrestler_set_anim(w, 4225, 0);
+    else
+        wrestler_set_anim(w, anim_pick(w, 1, base_b), 3);
+    return keep_in_bounds_self(w, 1.0f, 0, 2);
+}
+
+// N64 0x800D7A68: the d-pad as one of 8 directions (1 up, then clockwise; 0 none or another mix).
+// No Mercy: dpad_dir8 (0x80132F28). No difference found (returns s16 here).
+s16 dpad_dir8(u16 buttons) {
+    u16 dpad = buttons & btn::DPad;
+    if (dpad == 0)
+        return 0;
+    if (dpad == btn::DUp)  // up
+        return 1;
+    if (dpad == (btn::DUp | btn::DRight))  // up right
+        return 2;
+    if (dpad == btn::DRight)  // right
+        return 3;
+    if (dpad == (btn::DDown | btn::DRight))  // down right
+        return 4;
+    if (dpad == btn::DDown)  // down
+        return 5;
+    if (dpad == (btn::DDown | btn::DLeft))  // down left
+        return 6;
+    if (dpad == btn::DLeft)  // left
+        return 7;
+    if (dpad == (btn::DUp | btn::DLeft))  // up left
+        return 8;
+    return 0;
+}
+
+// N64 0x800D65D0: whether the input bits point one way along the wrestler's side (ring_zone) (1), the
+// other way (2), or neither (0), from the tables 0x800E3F84 / 0x800E3F8C (u16 by ring_zone).
+// No Mercy: side_input_check (0x80131DC8). No difference found beyond the table addresses.
+s32 side_input_check(Wrestler *w, u16 bits) {
+    u32 index = (u32)((s32)w->ring_zone * 2);
+    if (mem_u16(A_APRON_DPAD_PREV + index) & bits)
+        return 1;
+    return (mem_u16(A_APRON_DPAD_NEXT + index) & bits) ? 2 : 0;
+}
+
+}  // namespace revenge

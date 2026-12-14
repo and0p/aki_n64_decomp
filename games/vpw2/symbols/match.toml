@@ -1,0 +1,122 @@
+# Virtual Pro Wrestling 2 match overlay (ovl_d): first landmarks, from a static read of the ROM.
+
+[[data]]
+addr = 0x80152130
+name = "g_state_handlers"
+type = "u32[179]"
+desc = "Action-state handler table: the code at 0x800F3E64 takes the s16 at +0x20 of the record that the pointer at 0x8015D9AC points to and calls table[value]. 179 entries by the length of the pointer run (153 distinct handlers), not confirmed against a limit check. No Mercy has 211 states."
+status = "likely"
+
+[[data]]
+addr = 0x80152E20
+name = "g_ai_modes"
+type = "u32[136]"
+desc = "CPU AI mode handler table (referenced at 0x800FCAFC). 136 entries by the length of the pointer run (96 distinct functions), not confirmed against a limit check. No Mercy has 145 modes."
+status = "guess"
+
+[[data]]
+addr = 0x8015DCB0
+name = "g_rng_match_state"
+type = "u32"
+desc = "rng_match's LCG state (state * 0x5D588B65 + g_rng_match_inc), seeded from rng_main at match load."
+status = "likely"
+notes = "Renamed from g_rng_match_seed (2026-12-10)."
+
+[[data]]
+addr = 0x8016C450
+name = "g_wrestlers"
+type = "struct Wrestler[4]"
+desc = "The four wrestler records, 788 bytes each; already the host array g_wrestlers, and the AI pointer globals hold N64 addresses into it ((ptr - 0x8016C450) / 788)."
+status = "likely"
+
+[[data]]
+addr = 0x800980A0
+name = "g_match_type"
+type = "u32"
+desc = "As No Mercy's g_match_type (0x80097EC0): 48 of 51 address votes from paired functions (map_fields.py, 2026-11-27). Which bit means what is not checked for this game."
+status = "likely"
+
+[[data]]
+addr = 0x800A44D8
+name = "g_match_rules"
+type = "u32"
+desc = "As No Mercy's g_match_rules (0x800A9950): 39 of 40 address votes (map_fields.py, 2026-11-27). The bits are not checked for this game; the ground strikes test 0x02, 0x10, 0x100 and 0x10000 in it."
+status = "likely"
+
+[[data]]
+addr = 0x8015DB9C
+name = "g_update_first_slot"
+type = "s32"
+desc = "As No Mercy's g_update_first_slot (0x801591F8): 6 of 6 address votes (map_fields.py, 2026-11-27)."
+status = "likely"
+
+[[data]]
+addr = 0x80175120
+name = "g_countout_left"
+type = "s32"
+desc = "Counts left before a count-out: set from the count-out option (0x80153780[0x800A4050]) by the count-out reset, one off per referee count; read by the AI (floor return margins), the count-out end check and the down-time formula."
+status = "guess"
+
+[[data]]
+addr = 0x80175AAC
+name = "g_match_clock"
+type = "s32"
+desc = "The match clock as minutes, seconds, frames (30 a second): ticked by match_clock_tick (0x80128CD4), held at 1000 minutes with no limit, advanced by match_simulate_advance_clock, read for the time limit, fall records (0x800A314A / 0x8009C1A2) and the CPU's time-based chances."
+status = "likely"
+notes = "Renamed from g_match_minutes (2026-12-10)."
+
+[[func]]
+addr = 0x80140944
+name = "rng_match"
+proto = "s32 rng_match()"
+desc = "The match random number 0-999 from the LCG seed * 0x5D588B65 + increment, redrawn until in range."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012E07C, method = "decompiled against it (games/vpw2/src/vp_rng.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/vpw2/src/vp_rng.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F3A00
+name = "wrestler_update"
+desc = "One slot's update: fills the state context with the slot, opponent, partner and this frame's input, counts the state timer, clears per-frame flags, then runs the state handler (g_state_handlers[state]) and re-runs it while flags88 0x01."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800E5890, method = "decompiled against it (games/vpw2/src/vp_wrestler.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_update(s32 slot)"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800FC1D4
+name = "ai_update"
+desc = "The CPU's frame: sets the AI globals, perceives and classifies both wrestlers, applies the situation overrides and watchdogs, then runs the current AI mode from g_ai_modes."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800F03F0, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void ai_update(s32 slot)"
+decomp = "games/vpw2/src/vp_ai.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800F8EE0
+name = "wrestler_set_state"
+desc = "The state change: new state, step, state_counter, state_flags and +0x24 cleared, with flag-bit updates. Unlike No Mercy it saves no previous state and clears fewer fields."
+status = "likely"
+pair = { game = "nomercy", addr = 0x800EB5E0, method = "decompiled against it (games/vpw2/src/vp_wrestler.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_set_state(Wrestler *w, s32 state)"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80140BB4
+name = "wrestler_anim_invalidate"
+desc = "Sets the wrestler's anim_id to -1 so the next wrestler_set_anim restarts even the same animation."
+status = "likely"
+pair = { game = "nomercy", addr = 0x8012F83C, method = "decompiled against it (games/vpw2/src/vp_anim.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+proto = "void wrestler_anim_invalidate(Wrestler *w)"
+decomp = "games/vpw2/src/vp_anim.cpp"
+decompiled = "full"
+

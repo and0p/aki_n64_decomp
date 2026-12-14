@@ -94,13 +94,13 @@ def propagate(pairs, src, dst):
 
 
 def load(game):
-    with open(os.path.join(REPO, "_tools", "ida_" + game, "export.json"), encoding="utf-8") as f:
+    with open(os.path.join(REPO, "_local", "ida_" + game, "export.json"), encoding="utf-8") as f:
         return {fn["addr"]: fn for fn in json.load(f)["funcs"]}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", default="wcw")
+    ap.add_argument("--src", default="worldtour")
     ap.add_argument("--dst", default="revenge")
     ap.add_argument("--min", type=float, default=0.6)
     ap.add_argument("--out")

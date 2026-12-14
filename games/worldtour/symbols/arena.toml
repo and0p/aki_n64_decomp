@@ -1,0 +1,114 @@
+# Ring, ropes and arena scenery.
+# Notes: games/worldtour/docs/arena.md
+
+[[func]]
+addr = 0x80091100
+name = "arena_build"
+proto = "void arena_build(s16 wrestler_count, s16 arena)"
+desc = "Builds the arena's scene nodes: the ring list, an extra floor piece when exactly 2 wrestlers are in the match, per side three ring pieces, a 2-part list node and a barrier, then the crowd (arena_crowd_build)."
+status = "likely"
+pair = { game = "revenge", addr = 0x8000E920, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_new.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x800917B0
+name = "arena_crowd_build"
+desc = "Builds the crowd: two display lists of the same parts with two palette sets (the two animation frames), a 3-part set when not exactly 2 wrestlers, and a crowd root with 4 child nodes turned 90 degrees apart."
+status = "likely"
+proto = "void arena_crowd_build()"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_new.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80008774
+name = "scenery_object"
+proto = "u32 scenery_object(u32 parts, u32 meshes, u32 palettes, s16 count)"
+desc = "Loads `count` mesh parts (with textures / palettes when given) into 40-byte part records and returns one display list that draws them all (G_VTX plus each part's list). Unlike No Mercy, parts without a palette are still drawn."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_main_texdl.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80010B18
+name = "ropes_build"
+desc = "Builds the ring's ropes: per side resets its deflections, places and rotates the rope node 230 units out, builds the rope and clears its holders."
+status = "likely"
+proto = "void ropes_build()"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_main_ropes.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000FD88
+name = "rope_build_side"
+proto = "void rope_build_side(s32 side)"
+desc = "Builds one rope side's render node: vertex buffer, display list and six segment draw records, then the vertices and shape."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_main_ropes.cpp"
+decompiled = "full"
+
+[[data]]
+addr = 0x800EB814
+name = "g_arena"
+type = "s16"
+desc = "Arena index 0 WCW, 1 nWo, 2 Dead or Alive, 3 Independent Union, set by arena_build (4 or more becomes 0); picks the ring, side, barrier and crowd texture / mesh tables."
+status = "likely"
+
+[[func]]
+addr = 0x8000F790
+name = "rope_vertices_init"
+desc = "Fills one ring side's 84 rope vertices: 7 stations, 3 ropes, 4 cross-section vertices each, with jittered texture s and fixed grey shades. No colour-style argument (No Mercy picks the colour by style)."
+status = "likely"
+proto = "void rope_vertices_init(u32 node)"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_main_ring.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000F8A4
+name = "rope_shape"
+proto = "void rope_shape(u32 vtx, s32 side)"
+desc = "Sets each rope vertex's y and z from the rope height, cross-section offset and the rope's deflection weighted by a tent around the push position. Deflection fields sit 4 bytes later than in No Mercy."
+status = "likely"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_main_ring.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x8000FBF0
+name = "rope_dl"
+desc = "Builds the rope display list: 4 triangles per rope between two stations (two crossed ribbons), with the older Fast3D opcodes."
+status = "likely"
+proto = "void rope_dl(u32 dl)"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_main_ring.cpp"
+decompiled = "full"
+
+[[func]]
+addr = 0x80010C6C
+name = "ropes_tick"
+desc = "Per frame: follows held ropes, steps every rope's deflection toward its target, bounces it back damped until it settles, and rebuilds each side's rope shape."
+status = "likely"
+proto = "void ropes_tick()"
+name_basis = ["code", "earlier_game"]
+decomp = "games/worldtour/src/wt_main_ropes.cpp"
+decompiled = "full"
+
+[[data]]
+addr = 0x80058600
+name = "g_rope_state"
+type = "u8[4][3][40]"
+desc = "Rope deflection records per side and rope: kind, frames left, position along the side, current and target offsets (vertical, outward) and per-frame steps."
+status = "likely"
+
+[[data]]
+addr = 0x80032B9C
+name = "g_rope_heights"
+type = "u8[3]"
+desc = "Rope heights above the floor: 140, 175, 210 (mat at 90)."
+status = "confirmed"

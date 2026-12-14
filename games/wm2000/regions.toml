@@ -1,0 +1,89 @@
+# WWF WrestleMania 2000 (USA, V1.2): the RAM ranges a recording holds each frame, laid out by tools/decomp/fields.py, and
+# the comparison rule overrides. Format as games/nomercy/regions.toml. Used by the header generator
+# (py tools/decomp/fields.py --game wm2000 header games/wm2000/src/wm_types.h), the disassembler's field names, and the
+# parity tools to come.
+#
+# No trace has been recorded yet: these regions are the plan's first cut (2026-12-13), chosen from wm_globals.h and the
+# decomp's reads; revise them after the first recording. WM2000's decomp keeps nearly every global in the RDRAM image (only
+# the records and the handler context are host variables), so the regions are wider than No Mercy's around the match
+# globals. Many [[data]] entries there have no struct type that types.h knows (ModelNode, InputSlot, AiListEntry ...):
+# fields.py leaves those to the region's gap_rule, which is "exact" here, so their bytes are still compared, as raw
+# bytes.
+
+[[region]]
+name = "wrestlers"
+addr = 0x801671E0
+size = 0x1250                # 4 x 1172 (g_wrestlers)
+type = "struct Wrestler[4]"
+
+[[region]]
+name = "ai_blocks"
+addr = 0x80167028
+size = 0x1B0                 # 4 x 108 (A_AI_BLOCKS)
+type = "struct AiBlock[4]"
+
+[[region]]
+name = "match_a"             # the handler context block (0x801588F0), the strike-exchange styles, the match phase, the
+addr = 0x801588F0            # count-out clock, the pin and entrant words, rng_match and its pool, the posing modes
+size = 0x2D0                 # (up to the replay ring buffers at 0x80158BC0)
+gap_rule = "exact"
+
+[[region]]
+name = "match_b"             # the replay words, the objects, the held objects, the result / camera-request words, the
+addr = 0x80166CC0            # input entries, the run clock, the AI pointers and lists (up to the AI blocks)
+size = 0x368
+gap_rule = "exact"
+
+[[region]]
+name = "match_c"             # the AI block pointer (A_AI_BLOCK)
+addr = 0x80168430
+size = 0x10
+gap_rule = "exact"
+
+[[region]]
+name = "match_d"             # the frame bits, the fall winner, the AI tables, the count-out, the match flags, the state
+addr = 0x8016EA70            # history, the run-in flags, the AI self / partner pointers, the pin counts, the match clock
+size = 0x700
+gap_rule = "exact"
+[region.fields]
+g_match_clock_hms = { addr = 0x8016F0AC, type = "s16[3]" }   # the symbol says s32; the code reads three halfwords
+
+[[region]]
+name = "pads"                # the four controllers as the game read them (pads_read, 12 bytes each from 0x80095180;
+addr = 0x80095180            # wm_main_pads.cpp addresses them as 0x80095184 + 12 x pad: held +0, pressed +2)
+size = 0x30
+gap_rule = "exact"
+
+[[region]]
+name = "models"              # the four 2480-byte model blocks (A_MODELS): the posed joints (model_animate)
+addr = 0x800974F0
+size = 0x26C0
+gap_rule = "exact"
+
+[[region]]
+name = "anim_streams"        # the four 192-byte animation stream states (0x8005B120, wm_model.cpp)
+addr = 0x8005B120
+size = 0x300
+gap_rule = "exact"
+
+[[region]]
+name = "main_misc"           # rng_main's state (main segment, rng_main 0x80031280): the host's input each frame
+addr = 0x80048830
+size = 0x4
+[region.fields]
+g_rng_main_state = { addr = 0x80048830, type = "u32" }
+
+[rules]
+# rng_main is an input the replay takes from the trace each frame (the camera and the renderer draw from it outside
+# match_tick), as in No Mercy.
+g_rng_main_state = "ignore"
+# Written by code the replay leaves to the host (the HUD result message, the camera), as in nomercy_regions.toml.
+A_RESULT_SHOWN = "unknown"
+A_PLAY_LOCK = "unknown"
+A_CAM_REQUEST = "unknown"
+
+[header]
+base = "wm_base.h"
+namespace = "wm2000"
+# WrestleMania 2000 passes no handler context record (types.h): every struct here is an N64-layout mirror.
+host_structs = []

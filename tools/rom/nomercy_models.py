@@ -1,6 +1,6 @@
 """Wrestler appearance data of WWF No Mercy (USA, Rev 1): first pass for the previewer.
 
-Notes: _re_docs/individual_games/wwf_no_mercy/wrestler_models.md.
+Notes: games/nomercy/docs/wrestler_models.md.
 
     python tools/rom/nomercy_models.py ROM roster      # wrestlers, attires, appearance bytes
     python tools/rom/nomercy_models.py ROM assets      # mesh / texture counts in the archive
@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from aki_archive import Archive, classify  # noqa: E402
-from wcw_models import is_mesh, decode_mesh  # noqa: E402
+from worldtour_models import is_mesh, decode_mesh  # noqa: E402
 
 MAIN_ROM, MAIN_VRAM, MAIN_END = 0x1000, 0x80000400, 0x80056670
 OVL_E_ROM, OVL_E_VRAM, OVL_E_END = 0x144BE0, 0x800D9960, 0x80151ED0
@@ -334,7 +334,7 @@ def recolour(pal, band, colours, ramps):
 def composite(arc, p):
     """One slot's texture: the CI8 base with its layers stamped in (sub_8000CAF8).
     Returns (w, h, rgba, wrap)."""
-    from wcw_models import decode_texture
+    from worldtour_models import decode_texture
     base, pal = arc.read(p["tex"]), bytearray(arc.read(p["pal"]))
     w, h = base[0] + 1, base[1] + 1
     ramps = arc.read(COLOUR_RAMPS)
@@ -372,7 +372,7 @@ def preview(main, arc, out_path, slots=range(1, 12)):
     """Static bind-pose page (three.js) of the first wrestlers' attires, to check the decode."""
     import base64
     import json
-    from wcw_models import png
+    from worldtour_models import png
     wrestlers, tex_cache, textures, meshes = [], {}, [], {}
     for w in roster(main, arc):
         if w["slot"] not in slots:
@@ -611,7 +611,7 @@ def build_viewer(main, arc, out_path):
     import base64
     import json
     from revenge_models import is_anim
-    from wcw_models import png
+    from worldtour_models import png
     sk = skeleton(main)
     roster_out, meshes, textures = [], {}, {}
     for w in roster(main, arc):
@@ -655,7 +655,7 @@ def build_viewer(main, arc, out_path):
             "meshes": {str(k): v for k, v in meshes.items()}, "textures": textures,
             "anims": anims, "labels": labels}
     here = os.path.dirname(os.path.abspath(__file__))
-    page = open(os.path.join(here, "wcw_viewer.html"), encoding="utf-8").read()
+    page = open(os.path.join(here, "viewer.html"), encoding="utf-8").read()
     # No Mercy parts name their seam bones, and one seam group may be empty (torso halves).
     page = page.replace("const [sa, sb] = m.seam, sm = seams[node.bone];",
                         "const [sa, sb] = m.seam, sm = node.seamBones || seams[node.bone];")
@@ -685,7 +685,7 @@ def build_viewer(main, arc, out_path):
 
 # The attribute record (wrestler_data_unpack, 0x800063BC): (offset, bits), read most significant bit
 # first from a wrestler's packed 32-byte data file (505, 507, ... 677: the 32-byte files that are
-# followed by a 184-byte file). Field meanings are in _re_docs/.../damage_and_spirit.md.
+# followed by a 184-byte file). Field meanings are in docs/.../damage_and_spirit.md.
 ATTR_FIELDS = ([(0, 3), (1, 4), (2, 3), (3, 4), (4, 4), (5, 3), (6, 3), (7, 3), (8, 5), (9, 6)]
                + [(10 + i, 4) for i in range(10)]
                + [(20, 3), (21, 5), (22, 3), (23, 3), (24, 4), (25, 3), (26, 3), (28, 9), (30, 4), (31, 4),
@@ -801,7 +801,7 @@ def move_files(main, slot):
 
 # Collision sets (keep_in_bounds, object_fly): a 0-ended list of pointers to (first, last) groups of
 # consecutive 48-byte walls: four s16 corners (x, y, z), a run-time normal, +0x24 u16 wall id. See
-# _re_docs/individual_games/wwf_no_mercy/movement.md.
+# games/nomercy/docs/movement.md.
 COLLISION_SETS = [("ring", 0x80146BF0)] + [("apron zone %d" % k, ("ptr", 0x8014D390 + 4 * k)) for k in range(4)]     + [("cage zone %d" % k, ("ptr", 0x8014D3A0 + 4 * k)) for k in range(4)]     + [("raised 0x40", 0x80147E20), ("raised 0x80", 0x8014BC8C), ("raised 0x100", 0x8014B704),
        ("default", 0x8014C500)]     + [("floor area %d zone %d" % (a, z), ("ptr", 0x8014D290 + 16 * a + 4 * z)) for a in range(10) for z in range(4)]     + [("object surfaces %d" % k, 0x80147BB4 + 16 * k) for k in range(8)]
 
@@ -844,7 +844,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("rom")
     ap.add_argument("cmd", choices=["roster", "assets", "preview", "viewer", "attrs", "moves", "collision"])
-    ap.add_argument("out", nargs="?", help="preview: output .html (keep it out of git, e.g. under _tools/)")
+    ap.add_argument("out", nargs="?", help="preview: output .html (keep it out of git, e.g. under _local/)")
     args = ap.parse_args()
     rom = open(args.rom, "rb").read()
     arc = Archive(rom)
@@ -884,10 +884,10 @@ def main():
                   + " 34:%08x" % a[52])
         return
     if args.cmd == "viewer":
-        build_viewer(Main(rom), arc, args.out or "_tools/viewer/nomercy_viewer.html")
+        build_viewer(Main(rom), arc, args.out or "_local/viewer/nomercy_viewer.html")
         return
     if args.cmd == "preview":
-        preview(Main(rom), arc, args.out or "_tools/viewer/nomercy_parts.html")
+        preview(Main(rom), arc, args.out or "_local/viewer/nomercy_parts.html")
         return
     for w in roster(Main(rom), arc):
         if not w["name"]:

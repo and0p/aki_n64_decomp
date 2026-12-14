@@ -1,14 +1,14 @@
-"""Split the No Mercy port into audit units for parallel static review, and write their packets.
+"""Split the No Mercy decomp into audit units for parallel static review, and write their packets.
 
-    py tools/decomp/audit_units.py OUT_DIR [--lines 400] [--files nm_ladder.cpp ...] [--game vpw2|revenge|wcw|wm2000]
+    py tools/decomp/audit_units.py OUT_DIR [--lines 400] [--files nm_ladder.cpp ...] [--game vpw2|revenge|worldtour|wm2000]
 
-For each src/nomercy/*.cpp it finds the functions tagged `// N64 0x...`, cuts the file at tag
+For each games/nomercy/src/*.cpp it finds the functions tagged `// N64 0x...`, cuts the file at tag
 boundaries into units of about --lines lines (a longer function is a unit of its own), and writes
   OUT_DIR/units.json            [{id, file, start, end, funcs}] (the short list an orchestrator needs)
   OUT_DIR/units/<id>.json       the unit with each function's name, address, C line range and asm file
   OUT_DIR/asm/<ADDR>_<name>.s   the original's disassembly of every tagged function (mips_dis.py)
 Nothing here runs the game: the asm comes from the flat image the IDA build writes.
---game picks another tree and image: src/<game>/ (src/wt for wcw) and mips_dis.py --game <game> (default nomercy).
+--game picks another tree and image: games/<game>/src/ (games/worldtour/src for wcw) and mips_dis.py --game <game> (default nomercy).
 """
 import argparse
 import glob
@@ -22,7 +22,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "tools", "sym"))
 from games import prefixes, src_dir  # noqa: E402
 
-SRC = os.path.join(REPO, "src", "nomercy")
+SRC = os.path.join(REPO, "games", "nomercy", "src")
 TAG = re.compile(r"^// N64 0x([0-9A-Fa-f]{8})")
 NAME = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 
@@ -54,7 +54,7 @@ def main():
     ap.add_argument("--files", nargs="*")
     ap.add_argument("--game", default="nomercy")
     a = ap.parse_args()
-    src = os.path.join(REPO, "src", src_dir(a.game))
+    src = os.path.join(REPO, src_dir(a.game))
     os.makedirs(os.path.join(a.out, "units"), exist_ok=True)
     os.makedirs(os.path.join(a.out, "asm"), exist_ok=True)
     os.makedirs(os.path.join(a.out, "out"), exist_ok=True)
@@ -88,7 +88,7 @@ def main():
             groups.append(cur)
         for k, g in enumerate(groups):
             uid = "%s_%02d" % (stem, k + 1)
-            unit = {"id": uid, "file": "src/%s/%s" % (src_dir(a.game), base), "start": g[0]["start"], "end": g[-1]["end"],
+            unit = {"id": uid, "file": "%s/%s" % (src_dir(a.game), base), "start": g[0]["start"], "end": g[-1]["end"],
                     "preamble_end": funcs[0][0] - 1, "funcs": g}
             json.dump(unit, open(os.path.join(a.out, "units", uid + ".json"), "w"), indent=1)
             units.append({"id": uid, "file": unit["file"], "start": unit["start"], "end": unit["end"],

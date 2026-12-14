@@ -1,27 +1,27 @@
-"""Static consistency checks for No Mercy: the binary, the symbol files, the enums and the port.
+"""Static consistency checks for No Mercy: the binary, the symbol files, the enums and the decomp.
 
     py tools/decomp/static_checks.py                # summary of every check
     py tools/decomp/static_checks.py --detail       # every finding
     py tools/decomp/static_checks.py --graph OUT    # also write the state / AI-mode transition graphs (JSON)
     py tools/decomp/static_checks.py --gate         # exit 1 on a new hard finding (CTest case static_checks)
     py tools/decomp/static_checks.py --write-baseline   # accept the current hard findings
-    py tools/decomp/static_checks.py --write-facts  # rewrite the gen_* keys in _re_docs/symbols/nomercy/*.toml
-    py tools/decomp/static_checks.py --dossier _re_docs/individual_games/wwf_no_mercy/state_graph.md
+    py tools/decomp/static_checks.py --write-facts  # rewrite the gen_* keys in games/nomercy/symbols/*.toml
+    py tools/decomp/static_checks.py --dossier games/nomercy/docs/state_graph.md
 
-No emulator, no RAM: everything comes from the flat image (_tools/ida_nomercy/nomercy_ovl_e.bin), the IDA
-export (export.json: function bounds and call graph), _re_docs/symbols/nomercy/*.toml, the generated enums
-and src/nomercy/*.cpp.
+No emulator, no RAM: everything comes from the flat image (_local/ida_nomercy/nomercy_ovl_e.bin), the IDA
+export (export.json: function bounds and call graph), games/nomercy/symbols/*.toml, the generated enums
+and games/nomercy/src/*.cpp.
 
 1. Setter calls in the binary. Every `jal` to a state setter, wrestler_set_anim or an ai_set_mode
    variant, with the argument register's value worked out by constant propagation over the
    function's basic blocks (a value that differs by path, or comes from memory, is "dynamic").
    This is the transition graph straight from the machine code: it does not depend on IDA's
    pseudocode or on anything anyone has written.
-2. The same calls in the port: for each `// N64 0x...` function, the set_state / set_anim /
+2. The same calls in the decomp: for each `// N64 0x...` function, the set_state / set_anim /
    ai_set_mode calls and their constant arguments (enum names resolved through nm_state_ids.h
    and nm_ai_mode_ids.h).
-3. Checks: (a) port vs binary, per function: a constant the binary sets that the port never sets
-   (missing branch, or behind NM_UNPORTED), or one the port sets that the binary never does (a
+3. Checks: (a) decomp vs binary, per function: a constant the binary sets that the decomp never sets
+   (missing branch, or behind NM_UNDECOMPILED), or one the decomp sets that the binary never does (a
    wrong transition); (b) "Entered through the state setters from:" lists in desc vs the binary's
    callers; (c) states / modes nothing sets; (d) a handler named state_XX that is not the handler
    of XX; (e) status "confirmed" next to hedging words or an Unvalidated note; (f) animations a
@@ -31,7 +31,7 @@ and src/nomercy/*.cpp.
    through a typed pointer against the types.h field at that offset (width, past the end, padding,
    lwc1 on an integer, a 32-bit read over two fields, a typed pointer passed as another struct),
    plus advisory lists of fields read mostly with the other sign and of _unk bytes the code uses;
-   (j) constants (const_check.py): a float literal, an address or a state / AI mode id in a port
+   (j) constants (const_check.py): a float literal, an address or a state / AI mode id in a decomp
    function that the original function (with its callees) never builds.
 """
 import argparse
@@ -44,12 +44,12 @@ import tomllib
 from collections import defaultdict
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-IMAGE = os.path.join(REPO, "_tools", "ida_nomercy", "nomercy_ovl_e.bin")
-EXPORT = os.path.join(REPO, "_tools", "ida_nomercy", "export.json")
-SYMS = os.path.join(REPO, "_re_docs", "symbols", "nomercy")
-SRC = os.path.join(REPO, "src", "nomercy")
+IMAGE = os.path.join(REPO, "_local", "ida_nomercy", "nomercy_ovl_e.bin")
+EXPORT = os.path.join(REPO, "_local", "ida_nomercy", "export.json")
+SYMS = os.path.join(REPO, "games", "nomercy", "symbols")
+SRC = os.path.join(REPO, "games", "nomercy", "src")
 BASELINE = os.path.join(REPO, "tools", "decomp", "static_checks_baseline.txt")
-TAGS = os.path.join(REPO, "_re_docs", "individual_games", "wwf_no_mercy", "anim_tags.json")
+TAGS = os.path.join(REPO, "games", "nomercy", "docs", "anim_tags.json")
 BASE = 0x80000000
 STATE_TABLE, STATE_COUNT = 0x80144CF0, 212
 MODE_TABLE, MODE_COUNT = 0x80145A10, 145
@@ -70,7 +70,7 @@ PORT_CALLS = {
     "modetable": re.compile(r"\bai_pick_mode_weighted(?:_idle)?\s*\("),
 }
 PORT_ARGS = {"state": None, "anim": [1], "mode": [0], "modetable": [0]}
-IMG = None  # the image, for the port side's table arguments  # state: [1] single, [1, 3] pair
+IMG = None  # the image, for the decomp side's table arguments  # state: [1] single, [1, 3] pair
 HEDGES = re.compile(r"\b(unchecked|probably|maybe|perhaps|unsure|not sure|unclear|guess|seems?|I think)\b|\?", re.I)
 
 DYN = "dyn"
@@ -480,7 +480,7 @@ def float_params_read(img, a, e):
     return out
 
 
-# ---------------------------------------------------------------- symbols, enums, port
+# ---------------------------------------------------------------- symbols, enums, decomp
 
 def load_symbols():
     syms = {}
@@ -525,7 +525,7 @@ DEF = re.compile(r"^(?:static\s+|inline\s+)*[A-Za-z_][\w:<>]*(?:\s*\*)?\s+\**([A
 
 
 def port_functions():
-    """[(file, name, n64 addr or None, body)] for every function definition in src/nomercy/*.cpp."""
+    """[(file, name, n64 addr or None, body)] for every function definition in games/nomercy/src/*.cpp."""
     out = []
     for path in sorted(glob.glob(os.path.join(SRC, "*.cpp"))):
         text = open(path, encoding="utf-8").read()
@@ -600,7 +600,7 @@ def ternary_values(e):
 
 def body_facts(body, states, modes):
     f = {"state": set(), "anim": set(), "mode": set(), "modetable": set(), "dyn": defaultdict(int), "raw": [],
-         "unported": "NM_UNPORTED" in body}
+         "undecompiled": "NM_UNDECOMPILED" in body}
     for kind, rx in PORT_CALLS.items():
         for c in rx.finditer(body):
             args = split_args(body[c.end():])
@@ -636,7 +636,7 @@ def body_facts(body, states, modes):
 
 def port_facts(states, modes):
     """{addr: facts}: each tagged function with what it sets, including what the untagged helpers it
-    calls set (helpers the port factored out of the original's code have no N64 address)."""
+    calls set (helpers the decomp factored out of the original's code have no N64 address)."""
     fns = port_functions()
     helpers = {name: body for _, name, addr, body in fns if addr is None}
     out = {}
@@ -655,13 +655,13 @@ def port_facts(states, modes):
                         f[k] |= hf[k]
                         f["dyn"][k] += hf["dyn"][k]
                     f["raw"] += hf["raw"]
-                    f["unported"] |= hf["unported"]
+                    f["undecompiled"] |= hf["undecompiled"]
                     todo.append(helpers[h])
         f["file"] = file
         if addr in out:
             for k in ("state", "anim", "mode"):
                 out[addr][k] |= f[k]
-            out[addr]["unported"] |= f["unported"]
+            out[addr]["undecompiled"] |= f["undecompiled"]
         else:
             out[addr] = f
     return out
@@ -716,7 +716,7 @@ def main():
             "%08X %s is inside %s%s" % (piece, nm(piece), nm(own), "" if s else " (no TOML entry)"))
     P = port_facts(states, modes)
 
-    # (a) port vs binary
+    # (a) decomp vs binary
     for addr, p in sorted(P.items()):
         b = B.get(addr, {"state": set(), "anim": set(), "mode": set(), "dyn": {}})
         for kind in ("state", "mode", "anim"):
@@ -725,16 +725,16 @@ def main():
             fmt = (lambda v: "0x%02X %s" % (v, sname.get(v, "?"))) if kind == "state" else \
                   (lambda v: "%d %s" % (v, mname.get(v, "?"))) if kind == "mode" else str
             if only_p and b["dyn"].get(kind):
-                report["a'. port constant the binary only reaches through a computed value (check by hand)"].append(
+                report["a'. decomp constant the binary only reaches through a computed value (check by hand)"].append(
                     "%s %08X %s %s: %s" % (p["file"], addr, nm(addr), kind, ", ".join(fmt(v) for v in sorted(only_p))))
             if only_b and p["dyn"].get(kind):
-                report["a'. binary constant the port only reaches through a computed value (check by hand)"].append(
+                report["a'. binary constant the decomp only reaches through a computed value (check by hand)"].append(
                     "%s %08X %s %s: %s" % (p["file"], addr, nm(addr), kind, ", ".join(fmt(v) for v in sorted(only_b))))
             if only_p and not b["dyn"].get(kind):
-                report["a. port sets a %s the binary never sets" % kind].append(
+                report["a. decomp sets a %s the binary never sets" % kind].append(
                     "%s %08X %s: %s" % (p["file"], addr, nm(addr), ", ".join(fmt(v) for v in sorted(only_p))))
             if only_b and not p["dyn"].get(kind):
-                key = "a. binary sets a %s the port does not%s" % (kind, " (function has NM_UNPORTED)" if p["unported"] else "")
+                key = "a. binary sets a %s the decomp does not%s" % (kind, " (function has NM_UNDECOMPILED)" if p["undecompiled"] else "")
                 report[key].append("%s %08X %s: %s" % (p["file"], addr, nm(addr), ", ".join(fmt(v) for v in sorted(only_b))))
         for raw in sorted(set(p.get("raw", []))):
             report["a. raw number instead of an enum name in a set_state / ai_set_mode call"].append(
@@ -893,12 +893,12 @@ def main():
     print("binary: %d of %d loads / stores (not through sp) have a typed base" % (
         field_check.STATS["typed"], field_check.STATS["memory"]))
 
-    # j. constants: the port's floats, addresses and state / mode ids against the original's (const_check.py)
+    # j. constants: the decomp's floats, addresses and state / mode ids against the original's (const_check.py)
     import const_check
     titles = {
-        "j. float": "j. float: a float literal in the port that the original function never loads",
-        "j. address": "j. address: an address in the port that the original function never touches",
-        "j. enum": "j. enum: a state / AI mode id in the port that the original function never uses",
+        "j. float": "j. float: a float literal in the decomp that the original function never loads",
+        "j. address": "j. address: an address in the decomp that the original function never touches",
+        "j. enum": "j. enum: a state / AI mode id in the decomp that the original function never uses",
     }
     for cat, rows in const_check.check(img, regions, syms).items():
         report[titles[cat]].extend(rows)
@@ -911,7 +911,7 @@ def main():
           (total_b_state, const_state, dyn_state))
     print("binary: %d animations started with a constant id, %d of them tagged in anim_tags.json" %
           (len(every_anim), sum(1 for x in every_anim if str(x) in tags)))
-    print("port: %d tagged functions" % len(P))
+    print("decomp: %d tagged functions" % len(P))
     print()
     for k in sorted(report):
         print("%-90s %4d" % (k, len(report[k])))
@@ -964,7 +964,7 @@ def main():
 
 def is_hard(key):
     """Categories that are wrong by definition (the rest are review lists)."""
-    return key.startswith(("a. port sets", "a. binary sets", "a. raw", "d.", "g.", "h.", "i. width", "i. outside",
+    return key.startswith(("a. decomp sets", "a. binary sets", "a. raw", "d.", "g.", "h.", "i. width", "i. outside",
                            "i. padding", "i. float", "i. argument", "i. spans", "j."))
 
 

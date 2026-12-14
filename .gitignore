@@ -1,9 +1,14 @@
+# ROM backups, and everything derived from them (IDA databases, the query index, viewer pages,
+# traces, batch scratch): never committed.
 _roms/*
-_tools/
-__pycache__/
-_re_docs/gamefaq/*
-*.state
+_local/
 _build/
+
+# Game-guide text used as a reference while reverse engineering (not ours to distribute).
+docs/gamefaq/*
+
+__pycache__/
+*.state
 
 # mac .DS_store
 .DS_store

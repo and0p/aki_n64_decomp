@@ -1,11 +1,11 @@
 """Build a MIPS IDA database for Virtual Pro Wrestling 2: Oudou Keishou (Japan) from the ROM.
 
 Same pipeline as wm2000_build_idb.py: lays the main segment and the match overlay (ovl_d) out at
-their N64 addresses in a flat image and runs idat headless with wcw_idb_setup.py (AKI_GAME=vpw2).
+their N64 addresses in a flat image and runs idat headless with idb_setup.py (AKI_GAME=vpw2).
 There is no recomp for this game, so the layout comes from the ROM's own overlay table (ROM
-0x488C0, see _re_docs/individual_games/virtual_pro_wrestling_2/README.md) and the function starts
+0x488C0, see games/vpw2/docs/README.md) and the function starts
 are worked out here from the code (find_seeds) instead of read from a symbol dump. The database is
-ROM-derived, so it goes under _tools/ (git-ignored). Usually run via
+ROM-derived, so it goes under _local/ (git-ignored). Usually run via
 `py tools/sym/build.py --game vpw2 --ida`.
 
     py tools/ida/vpw2_build_idb.py [--rom ROM] [--idat PATH] [--out DIR]
@@ -133,7 +133,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rom", default=os.path.join(REPO, "_roms", "Virtual Pro Wrestling 2 - Oudou Keishou (Japan).z64"))
     ap.add_argument("--idat", default=r"C:\Program Files\IDA Professional 9.2\idat.exe")
-    ap.add_argument("--out", default=os.path.join(REPO, "_tools", "ida_vpw2"))
+    ap.add_argument("--out", default=os.path.join(REPO, "_local", "ida_vpw2"))
     args = ap.parse_args()
 
     rom = open(args.rom, "rb").read()
@@ -158,7 +158,7 @@ def main():
         if os.path.exists(p):
             os.remove(p)
 
-    setup = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wcw_idb_setup.py")
+    setup = os.path.join(os.path.dirname(os.path.abspath(__file__)), "idb_setup.py")
     log = os.path.join(args.out, "build.log")
     if os.path.exists(log):
         os.remove(log)  # idat appends to -L logs

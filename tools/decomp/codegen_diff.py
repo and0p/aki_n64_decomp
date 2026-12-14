@@ -4,7 +4,7 @@ native build's flags (without -g) and compare each object's disassembly.
 
     py tools/decomp/codegen_diff.py OLD_DIR NEW_DIR OUT_DIR [--names MAP.json [--mask-rip]] [--only nm_x.cpp] [--full]
 
-Copy the folder (src/nomercy) before the pass; afterwards run this on the copy and the folder. A name that
+Copy the folder (games/nomercy/src) before the pass; afterwards run this on the copy and the folder. A name that
 stands for the number it replaced compiles to the same code, so any file listed as DIFF has a changed value
 (or a different expression type: check each hunk; a ?: of two enum values can reorder registers). Used for
 the globals / enums / flag-bits passes (2026-12-09), where it caught one wrong rename.

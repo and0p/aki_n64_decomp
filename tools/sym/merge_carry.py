@@ -1,4 +1,4 @@
-"""Merge name matches between any two games into _re_docs/symbols/<dst>/from_<src>.toml.
+"""Merge name matches between any two games into games/<dst>/symbols/from_<src>.toml.
 
     py tools/sym/merge_carry.py --src nomercy --dst vpw2 GAMES.toml CONSTS.tsv [CALLS.tsv ...]
     py tools/sym/merge_carry.py --src nomercy --dst revenge --back-refs --resolve --report R.tsv GAMES.toml ...
@@ -125,7 +125,7 @@ def main():
     a = ap.parse_args()
     title, dtitle = game_title(a.src), game_title(a.dst)
     out_name = "from_%s.toml" % a.src
-    con = sqlite3.connect(os.path.join(REPO, "_tools", "sym", a.src + ".sqlite"))
+    con = sqlite3.connect(os.path.join(REPO, "_local", "sym", a.src + ".sqlite"))
     sdesc = {n: (ad, d or "", p or "", st) for ad, n, d, p, st in
              con.execute("select addr,name,desc,proto,status from func where documented=1")}
     sym_dir = symdb.symbols_dir(a.dst)
@@ -177,7 +177,7 @@ def main():
         for n, _, d, st, basis in read_tsv(a.tables):
             cands.append((int(d, 16), n, "the state / AI-mode table line-up (%s)" % basis, st, False))
     if a.back_refs:
-        dfuncs = {ad for (ad,) in sqlite3.connect(os.path.join(REPO, "_tools", "sym", a.dst + ".sqlite")).execute(
+        dfuncs = {ad for (ad,) in sqlite3.connect(os.path.join(REPO, "_local", "sym", a.dst + ".sqlite")).execute(
             "select addr from func")}
         fwd = {(c[0], c[1]) for c in cands}
         pat = re.compile(r"\b%s (\w+) \((0x8[0-9A-Fa-f]{7})\)" % re.escape(dtitle))

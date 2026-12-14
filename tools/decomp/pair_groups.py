@@ -1,18 +1,18 @@
-"""Cut a game's match overlay into porting groups, each function beside its No Mercy counterpart.
+"""Cut a game's match overlay into decompiling groups, each function beside its No Mercy counterpart.
 
-    py tools/decomp/pair_groups.py OUT_DIR [--game vpw2|revenge|wcw|wm2000] [--src GAME] [--funcs 10] [--bytes 7000]
+    py tools/decomp/pair_groups.py OUT_DIR [--game vpw2|revenge|worldtour|wm2000] [--src GAME] [--funcs 10] [--bytes 7000]
                                    [--funcs-file LIST.json [--stem-prefix main_]]
 
---src defaults to the game the tree is ported from (tools/sym/games.py: No Mercy, Revenge for World Tour).
+--src defaults to the game the tree is decompiled from (tools/sym/games.py: No Mercy, Revenge for World Tour).
 
-For a game ported by difference from an earlier one (_re_docs/individual_games/virtual_pro_wrestling_2/
+For a game decompiled by difference from an earlier one (games/vpw2/docs/
 decomp_plan.md). Every overlay function of --game (its range and file prefix from tools/sym/games.py) is put in a phase:
 
-  1  paired with a ported --src function, status `likely`
-  2  paired with a ported --src function, status `guess` (the pairing itself is to be checked); a function
+  1  paired with a decompiled --src function, status `likely`
+  2  paired with a decompiled --src function, status `guess` (the pairing itself is to be checked); a function
      that kept a name from another game is graded by its pairing's status ("[Paired with ...]"), and one whose
      counterpart is found by the same name only (no matcher paired them) is `guess`
-  3  read by hand, or named without a ported counterpart (what only this game has, mostly)
+  3  read by hand, or named without a decompiled counterpart (what only this game has, mostly)
   4  unnamed
 
 and the phases are cut into groups of about --funcs functions (--bytes of code at most; a larger
@@ -27,10 +27,10 @@ Writes
   OUT_DIR/src/<name>.cpp        the counterpart's C++, cut from src/<src>/ at its `// N64 0x...` tag
 --funcs-file groups an explicit list instead of the overlay range: a JSON list of addresses ("0x80001234" or ints),
 or main_closure.py's output ({"funcs": [{addr, boundary, ...}]}, whose boundary entries are left out). Used for the
-main segment (_tools/wm2000_main/). A function whose description names its No Mercy partner only by address
+main segment (_local/wm2000_main/). A function whose description names its No Mercy partner only by address
 ("same-named No Mercy 0x80000460", the identical-code pairs of the recomp dumps) is paired with the --src function at
 that address; a non-boundary entry of main_closure.py's output carrying "nm_pair" (a hand pairing the index lacks) is
-paired with that --src function, as a `guess`. Functions without a ported counterpart go to <prefix><stem-prefix>new / unsorted (stem prefix
+paired with that --src function, as a `guess`. Functions without a decompiled counterpart go to <prefix><stem-prefix>new / unsorted (stem prefix
 default "main_" with --funcs-file, so wm_main_new.cpp; none for the overlay); paired ones mirror the counterpart's
 file (nm_main_pads.cpp -> wm_main_pads.cpp, nm_math.cpp -> wm_math.cpp).
 Nothing here runs the game.
@@ -47,7 +47,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools", "sym"))
 import audit_units  # noqa: E402
-from games import GAMES, ported_from, src_dir, title as game_title  # noqa: E402
+from games import GAMES, derived_from, src_dir, title as game_title  # noqa: E402
 
 
 def counterpart(desc, name, title):
@@ -74,7 +74,7 @@ def main():
     a = ap.parse_args()
     only = None
     pair_extra = {}  # addr -> --src name: a pairing main_closure.py adds (NM_PAIR_EXTRA) that the index does not carry
-    pair_extra_status = {}  # addr -> the status main_closure.py gives a pairing through an earlier port
+    pair_extra_status = {}  # addr -> the status main_closure.py gives a pairing through an earlier decomp
     if a.funcs_file:
         lst = json.load(open(a.funcs_file, encoding="utf-8"))
         if isinstance(lst, dict):
@@ -86,20 +86,20 @@ def main():
             lst = [e["addr"] for e in lst["funcs"] if not e.get("boundary")]
         only = {int(x, 16) if isinstance(x, str) else int(x) for x in lst}
     sp = a.stem_prefix if a.stem_prefix is not None else ("main_" if only is not None else "")
-    a.src = a.src or ported_from(a.game)
+    a.src = a.src or derived_from(a.game)
     lo, hi = GAMES[a.game]["overlay"]
     PREFIX = {g: c["prefix"] for g, c in GAMES.items() if "prefix" in c}
     title = game_title(a.src)
-    dst = sqlite3.connect(os.path.join(REPO, "_tools", "sym", a.game + ".sqlite"))
-    src = sqlite3.connect(os.path.join(REPO, "_tools", "sym", a.src + ".sqlite"))
-    ported = {n: (ad, port) for n, ad, port in src.execute("select name, addr, port from func where documented=1") if port}
-    ported_at = {ad: n for n, (ad, port) in ported.items()}
+    dst = sqlite3.connect(os.path.join(REPO, "_local", "sym", a.game + ".sqlite"))
+    src = sqlite3.connect(os.path.join(REPO, "_local", "sym", a.src + ".sqlite"))
+    decompiled = {n: (ad, decomp) for n, ad, decomp in src.execute("select name, addr, decomp from func where documented=1") if decomp}
+    ported_at = {ad: n for n, (ad, decomp) in decompiled.items()}
     tags = {}  # source file -> {addr: (start line, end line)}
 
     def by_address(c, desc):
-        """A counterpart named "<title> NAME (0xADDR)" that --src has since renamed: the ported function at ADDR
+        """A counterpart named "<title> NAME (0xADDR)" that --src has since renamed: the decompiled function at ADDR
         under its current name (2026-12-13: VPW2's main-segment descriptions carry No Mercy's older names)."""
-        if c in ported:
+        if c in decompiled:
             return c
         m = re.search(r"%s %s \(0x([0-9A-Fa-f]{8})\)" % (re.escape(title), re.escape(c or "")), desc)
         return ported_at.get(int(m.group(1), 16), c) if m else c
@@ -114,12 +114,12 @@ def main():
     for d in ("groups", "asm", "pseudo", "src"):
         os.makedirs(os.path.join(a.out, d), exist_ok=True)
     funcs = []
-    paired_files = []  # (addr, counterpart file) of every function of --game whose description pairs it with a port
+    paired_files = []  # (addr, counterpart file) of every function of --game whose description pairs it with a decomp
     if only is not None:
         for ad, nm, ds in dst.execute("select addr, name, desc from func where documented=1 order by addr"):
             c = by_address(counterpart(ds or "", nm, title), ds or "")
-            if c in ported:
-                paired_files.append((ad, ported[c][1]))
+            if c in decompiled:
+                paired_files.append((ad, decompiled[c][1]))
 
     def neighbour_file(addr):
         """With --funcs-file: the counterpart file both nearest paired neighbours (by address, same side of the
@@ -129,7 +129,7 @@ def main():
         return before[-1] if before and after and before[-1] == after[0] else None
 
     declared_at = {}  # N64 address -> the declaration <prefix>funcs.h already has for it (code in the tree calls it so)
-    fh = os.path.join(REPO, "src", src_dir(a.game), PREFIX[a.game] + "funcs.h")
+    fh = os.path.join(REPO, src_dir(a.game), PREFIX[a.game] + "funcs.h")
     if os.path.exists(fh):
         for line in open(fh, encoding="utf-8"):
             m = re.search(r"//\s*N64 0x([0-9A-Fa-f]{8})", line)
@@ -157,7 +157,7 @@ def main():
         by_addr = re.search(r"same-named %s 0x([0-9A-Fa-f]{8})" % re.escape(title), desc) if doc else None
         if by_addr and int(by_addr.group(1), 16) in ported_at:
             cp = ported_at[int(by_addr.group(1), 16)]  # an identical-code pair named by address only (game_main)
-        if addr in pair_extra and pair_extra[addr] in ported:
+        if addr in pair_extra and pair_extra[addr] in decompiled:
             cp, doc, status = pair_extra[addr], 1, pair_extra_status.get(addr, "guess")  # paired by hand (main_closure.py NM_PAIR_EXTRA) or through Revenge
             by_addr = True
         status = pair_status(desc, status, title)
@@ -165,24 +165,24 @@ def main():
         if doc and same_name_only and not re.search(r"%s %s \(0x" % (re.escape(title), re.escape(name)), desc):
             status = "guess"  # a counterpart by the same name only: no matcher paired them (2026-12-10)
         f["status"] = status if doc else ""
-        if cp in ported:
-            sa, path = ported[cp]
+        if cp in decompiled:
+            sa, path = decompiled[cp]
             lines = src_lines(path, sa)
             f["counterpart"] = {"name": cp, "addr": "0x%08X" % sa, "file": path,
                                 "lines": list(lines) if lines else None, "copy": "src/%s.cpp" % cp if lines else None}
             stem = os.path.basename(path)[len(PREFIX[a.src]):-4]
             f["phase"] = 3 if read else (1 if status == "likely" else 2)
-            f["target"] = "src/%s/%s%s.cpp" % (src_dir(a.game), PREFIX[a.game], stem)
+            f["target"] = "%s/%s%s.cpp" % (src_dir(a.game), PREFIX[a.game], stem)
             if lines:
                 text = open(os.path.join(REPO, path), encoding="utf-8").read().splitlines()[lines[0] - 1:lines[1]]
                 with open(os.path.join(a.out, "src", cp + ".cpp"), "w", encoding="utf-8", newline="\n") as o:
                     o.write("\n".join(text) + "\n")
         else:
             f["phase"] = 3 if doc else 4
-            f["target"] = "src/%s/%s%s%s.cpp" % (src_dir(a.game), PREFIX[a.game], sp, "new" if doc else "unsorted")
+            f["target"] = "%s/%s%s%s.cpp" % (src_dir(a.game), PREFIX[a.game], sp, "new" if doc else "unsorted")
             near = neighbour_file(addr) if only is not None else None
-            if near:  # placed by its paired neighbours' file; the porter confirms or names a better one
-                f["target"] = "src/%s/%s%s.cpp" % (src_dir(a.game), PREFIX[a.game], os.path.basename(near)[len(PREFIX[a.src]):-4])
+            if near:  # placed by its paired neighbours' file; the decomp agent confirms or names a better one
+                f["target"] = "%s/%s%s.cpp" % (src_dir(a.game), PREFIX[a.game], os.path.basename(near)[len(PREFIX[a.src]):-4])
                 f["target_from"] = "neighbours"
         code = dst.execute("select text from code where addr=?", (addr,)).fetchone()
         with open(os.path.join(a.out, f["pseudo"]), "w", encoding="utf-8", newline="\n") as o:

@@ -1,14 +1,14 @@
 """Wrestler models and animations of WCW/nWo Revenge (US), for the same previewer as World Tour.
 
-Format notes: _re_docs/individual_games/wcw_revenge/README.md (models section); the mesh,
-texture and animation formats are World Tour's (_re_docs/file_formats/).
+Format notes: games/revenge/docs/README.md (models section); the mesh,
+texture and animation formats are World Tour's (docs/file_formats/).
 
     python tools/rom/revenge_models.py ROM roster
     python tools/rom/revenge_models.py ROM viewer OUT.html
 
 `viewer` writes one self-contained HTML page (the World Tour template) with every Revenge
 roster slot, costume and animation. It holds ROM-derived data, so keep it out of git (for
-example under _tools/).
+example under _local/).
 """
 import argparse
 import base64
@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from aki_archive import Archive  # noqa: E402
-from wcw_models import Main, decode_mesh, decode_texture, png, KEYFRAME_SIZE, SEAMS  # noqa: E402
+from worldtour_models import Main, decode_mesh, decode_texture, png, KEYFRAME_SIZE, SEAMS  # noqa: E402
 
 JOINTS = 19
 BIND_XY = 0x800307C0       # same data as World Tour's 0x8002D3A0
@@ -33,7 +33,7 @@ COSTUME_SETS = 0x800360F0  # ptr per costume set -> ptr per costume -> ptr per t
 BODY_PARTS = 0x800317F0    # ptr per body type -> u16 mesh file per body part
 COSTUME_COUNT = 0x8003673C  # u16 per costume set: number of costumes (model_load caps the choice)
 GROUPS = 10
-ARENA_TABLE = 0x80036C68   # see _re_docs/individual_games/wcw_revenge/README.md (arenas)
+ARENA_TABLE = 0x80036C68   # see games/revenge/docs/README.md (arenas)
 ARENAS = 6
 # Identified from the renders (logos on the mat, entrance and banners).
 ARENA_NAMES = ["Nitro", "Souled Out", "SuperBrawl", "Bash at the Beach", "Halloween Havoc", "Starrcade"]
@@ -178,7 +178,7 @@ def arena_pieces(main, arc):
     0-3 = repeated per ring side (rotated 90 deg). From func_8000E920 (ring, sides, corners)
     and func_8000EF90 (crowd, first palette set); textures follow scenery_object's
     "texture = palette + 1" rule except the corner pieces, which name both."""
-    from wcw_models import is_mesh
+    from worldtour_models import is_mesh
     t = ARENA_TABLE
     ring = main.u16(t, 6)
     sides = main.u16(t + 2 * 18, 3)
@@ -279,7 +279,7 @@ def build_viewer(rom, out_path):
             "meshes": {str(k): v for k, v in meshes.items()}, "textures": textures,
             "anims": anims, "labels": {}}
     here = os.path.dirname(os.path.abspath(__file__))
-    page = open(os.path.join(here, "wcw_viewer.html"), encoding="utf-8").read()
+    page = open(os.path.join(here, "viewer.html"), encoding="utf-8").read()
     page = page.replace("/*DATA*/null", json.dumps(data, separators=(",", ":")))
     page = page.replace("/*ANIMBLOB*/\"\"", '"' + base64.b64encode(bytes(blob)).decode() + '"')
     with open(out_path, "w", encoding="utf-8") as f:

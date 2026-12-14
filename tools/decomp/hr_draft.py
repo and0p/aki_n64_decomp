@@ -1,8 +1,8 @@
-"""Print a first draft of a No Mercy function in the port's style, from IDA's pseudocode.
+"""Print a first draft of a No Mercy function in the decomp's style, from IDA's pseudocode.
 
     py tools/decomp/hr_draft.py NAME|ADDR [...]
 
-Reads the pseudocode in _tools/ida_nomercy/export.json (types.h applied), strips the casts and sign
+Reads the pseudocode in _local/ida_nomercy/export.json (types.h applied), strips the casts and sign
 extensions Hex-Rays adds for 64-bit MIPS, and names the usual locals. It is a draft to check, not C to
 compile. Hex-Rays drops f32 arguments on MIPS (they show as uninitialised v-variables) and the return
 through $ra shows as a call, so after each function it lists the float constants and calls in asm order, to
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-EXPORT = os.path.join(REPO, "_tools", "ida_nomercy", "export.json")
+EXPORT = os.path.join(REPO, "_local", "ida_nomercy", "export.json")
 
 
 # The AI block's fields, as nm_ai.cpp names them.

@@ -1,24 +1,24 @@
-"""The main-segment functions a game's match overlay depends on: the list a main-segment port starts from.
+"""The main-segment functions a game's match overlay depends on: the list a main-segment decomp starts from.
 
-    py tools/decomp/main_closure.py --game wm2000 --out _tools/wm2000_main/main_funcs.json
+    py tools/decomp/main_closure.py --game wm2000 --out _local/wm2000_main/main_funcs.json
 
 Starts from the main functions the overlay calls directly (jal targets below the overlay start) and adds their own
 main callees transitively, but stops at the library: a function is the host boundary (declared with a stub, like
-src/nomercy/nm_libultra.h, never ported or followed) when
+games/nomercy/src/nm_libultra.h, never decompiled or followed) when
   - its name is a libultra / C library one (os*, __os*, gu*, gsp*, bcopy, bzero, sprintf, ...), or
   - its code has a syscall, a COP0 / cache instruction, or a 0xA4xx hardware address (lui 0xA400-0xA4FF), or
   - it is at or above the library start (--lib-start, default: the game's function paired with No Mercy's first
-    nm_libultra.h address, osDriveRomInit 0x80026BE0; No Mercy's main port stops at that address too) and below
+    nm_libultra.h address, osDriveRomInit 0x80026BE0; No Mercy's main decomp stops at that address too) and below
     the library end (--lib-end, default none), or
     (LIB_RANGE overrides both per game: Revenge links the library as a band inside main, its music library right
     after game_thread at 0x80013260 and game code again from hex_digit_ptr 0x80028B48, with osDriveRomInit in the
     middle at 0x80021AA0; checked by masked machine code against No Mercy's library 2026-12-13; World Tour likewise,
     0x800112D0 to 0x80027060), or
   - it is paired (desc "As No Mercy NAME (0x...)") with a function nm_libultra.h declares,
-unless its No Mercy counterpart is ported in src/nomercy (sinf / cosf in nm_math, rng_main in nm_rng, the mtx_*
-helpers in nm_model sit in the library range but are game code there too): those are ported and followed.
+unless its No Mercy counterpart is decompiled in games/nomercy/src (sinf / cosf in nm_math, rng_main in nm_rng, the mtx_*
+helpers in nm_model sit in the library range but are game code there too): those are decompiled and followed.
 The No Mercy partner is read from the description ("No Mercy NAME (0x...)"); for a game paired with an earlier
-port instead (World Tour with Revenge, tools/sym/games.py ported_from), through that game's partner's description
+decomp instead (World Tour with Revenge, tools/sym/games.py derived_from), through that game's partner's description
 first (written as "nm_pair" with "nm_pair_status" on the game-code entries, likely only when both links are, for
 pair_groups.py), then its own.
 Writes {"game", "lib_start", "funcs": [{addr, name, size, direct, boundary, why, nm_stub}]} sorted by address;
@@ -37,10 +37,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "tools", "sym"))
 from games import GAMES  # noqa: E402
 
-CFG = {"wm2000": ("_tools/ida_wm2000/wm2000_ovl_d.bin", "_tools/ida_wm2000/export.json"),
-       "vpw2": ("_tools/ida_vpw2/vpw2_ovl_d.bin", "_tools/ida_vpw2/export.json"),
-       "revenge": ("_tools/ida_revenge/revenge_ovl_b.bin", "_tools/ida_revenge/export.json"),
-       "wcw": ("_tools/ida_wcw/wcw_ovl_b.bin", "_tools/ida_wcw/export.json")}
+CFG = {"wm2000": ("_local/ida_wm2000/wm2000_ovl_d.bin", "_local/ida_wm2000/export.json"),
+       "vpw2": ("_local/ida_vpw2/vpw2_ovl_d.bin", "_local/ida_vpw2/export.json"),
+       "revenge": ("_local/ida_revenge/revenge_ovl_b.bin", "_local/ida_revenge/export.json"),
+       "worldtour": ("_local/ida_worldtour/worldtour_ovl_b.bin", "_local/ida_worldtour/export.json")}
 LIB = re.compile(r"^(os[A-Z]|__os|gu[A-Z]|gsp|alSyn|alSeq|alCSP|alEvt|alHeap|alLink|alUnlink|n_al|__ll|__d|__f|"
                  r"bcopy$|bzero$|bcmp$|memcpy$|strlen$|strchr$|sprintf$|_Printf$|_Litob$|_Ldtob$|virt_to_phys$|"
                  r"sinf$|cosf$|sqrtf$)")
@@ -49,19 +49,19 @@ NM_LIB_START = 0x80026BE0
 # first library function (game_thread_start 0x800110D0 and its thread 0x80011134 are game code below it); the last
 # is 0x80026D1C, and 0x80027060 (a character lookup the text code calls), str_copy and the text / attire code after
 # it are game code again (as in Revenge).
-LIB_RANGE = {"revenge": (0x80013260, 0x80028B48), "wcw": (0x800112D0, 0x80027060)}
+LIB_RANGE = {"revenge": (0x80013260, 0x80028B48), "worldtour": (0x800112D0, 0x80027060)}
 # No Mercy pairings the symbol index does not carry yet (game -> {addr: (No Mercy name, No Mercy addr)}), checked by
 # hand: Revenge's 0x8001BE70 is guScaleF (mtx_identity, then x / y / z / 1.0 on the diagonal), No Mercy's mtx_scale
 # World Tour (2026-12-13, its callers' call sites lined up with No Mercy's, then the code read): 0x80013950 is
 # guMtxXFMF (No Mercy's mtx_mul_point), 0x8001C710 guScaleF (mtx_scale).
 NM_PAIR_EXTRA = {"revenge": {0x8001BE70: ("mtx_scale", 0x80038A00)},
-                 "wcw": {0x80013950: ("mtx_mul_point", 0x80038B20), 0x8001C710: ("mtx_scale", 0x80038A00)}}
+                 "worldtour": {0x80013950: ("mtx_mul_point", 0x80038B20), 0x8001C710: ("mtx_scale", 0x80038A00)}}
 
 
 def nm_stubs():
     """nm_libultra.h: address -> stub name."""
     out = {}
-    for line in open(os.path.join(REPO, "src", "nomercy", "nm_libultra.h"), encoding="utf-8"):
+    for line in open(os.path.join(REPO, "games", "nomercy", "src", "nm_libultra.h"), encoding="utf-8"):
         m = re.match(r"^\s*[\w\s\*]+?\b(\w+)\(.*//\s*0x([0-9A-Fa-f]{8})", line)
         if m:
             out[int(m.group(2), 16)] = m.group(1)
@@ -80,22 +80,22 @@ def main():
     img = open(os.path.join(REPO, binp), "rb").read()
     fl = json.load(open(os.path.join(REPO, expp), encoding="utf-8"))["funcs"]
     main_f = {f["addr"]: f for f in fl if f["addr"] < lo}
-    db = sqlite3.connect(os.path.join(REPO, "_tools", "sym", a.game + ".sqlite"))
+    db = sqlite3.connect(os.path.join(REPO, "_local", "sym", a.game + ".sqlite"))
     desc = {ad: d or "" for ad, d in db.execute("select addr, desc from func where addr<?", (lo,))}
     names = {ad: n for ad, n in db.execute("select addr, name from func where addr<?", (lo,))}
     stubs = nm_stubs()
-    nm_db = sqlite3.connect(os.path.join(REPO, "_tools", "sym", "nomercy.sqlite"))
-    nm_ported = {ad for ad, port in nm_db.execute("select addr, port from func") if port}
-    via = GAMES[a.game].get("ported_from")
+    nm_db = sqlite3.connect(os.path.join(REPO, "_local", "sym", "nomercy.sqlite"))
+    nm_ported = {ad for ad, decomp in nm_db.execute("select addr, decomp from func") if decomp}
+    via = GAMES[a.game].get("derived_from")
     via = via if via and via != "nomercy" else None
     via_desc, via_title = {}, None
     if via:  # World Tour: its descriptions name a Revenge partner; Revenge's name the No Mercy one
-        vdb = sqlite3.connect(os.path.join(REPO, "_tools", "sym", via + ".sqlite"))
+        vdb = sqlite3.connect(os.path.join(REPO, "_local", "sym", via + ".sqlite"))
         via_desc = {ad: d or "" for ad, d in vdb.execute("select addr, desc from func")}
         via_status = {ad: st or "" for ad, st in vdb.execute("select addr, status from func")}
         via_title = GAMES[via]["title"]
     status_of = {ad: st or "" for ad, st in db.execute("select addr, status from func where addr<?", (lo,))}
-    chained = {}  # addr -> status of a pairing through the earlier port: likely when both links are
+    chained = {}  # addr -> status of a pairing through the earlier decomp: likely when both links are
     stub_names = set(stubs.values())
 
     def nm_pair(ad):
@@ -104,7 +104,7 @@ def main():
             return NM_PAIR_EXTRA[a.game][ad]
         d = desc.get(ad, "")
         m = None
-        if via:  # through the earlier port first: World Tour's own description may quote a different No Mercy name
+        if via:  # through the earlier decomp first: World Tour's own description may quote a different No Mercy name
             v = re.search(r"%s \w+ \(0x([0-9A-Fa-f]{8})\)( by [^\]]*?, (likely|guess|confirmed)[;\]])?" % re.escape(via_title), d)
             vd = via_desc.get(int(v.group(1), 16), "") if v else ""
             m = re.search(r"No Mercy (\w+) \(0x([0-9A-Fa-f]{8})\)", vd)
@@ -154,7 +154,7 @@ def main():
         n = names.get(ad) or main_f[ad]["name"]
         p = nm_pair(ad)
         if p and p[1] in nm_ported:
-            return None  # No Mercy ported its counterpart as game code
+            return None  # No Mercy decompiled its counterpart as game code
         if LIB.match(n):
             return "libultra name"
         if lib_start is not None and ad >= lib_start and (lib_end is None or ad < lib_end):

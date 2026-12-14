@@ -92,7 +92,7 @@ def show(con, key):
                                "%s.toml" % r["file"] if r["file"] else ""))
     if r["proto"]:
         print("  " + r["proto"])
-    for k in ("desc", "notes", "port"):
+    for k in ("desc", "notes", "decomp"):
         if r[k]:
             print("  %s: %s" % (k, r[k]))
     if r["size"]:
@@ -224,10 +224,10 @@ def todo(con, n):
 
 def stats(con):
     q = lambda s: con.execute(s).fetchone()[0]  # noqa: E731
-    print("functions: %d, documented %d (confirmed %d, likely %d, guess %d), ported %d" % (
+    print("functions: %d, documented %d (confirmed %d, likely %d, guess %d), decompiled %d" % (
         q("SELECT COUNT(*) FROM func"), q("SELECT COUNT(*) FROM func WHERE documented"),
         q("SELECT COUNT(*) FROM func WHERE status='confirmed'"), q("SELECT COUNT(*) FROM func WHERE status='likely'"),
-        q("SELECT COUNT(*) FROM func WHERE status='guess'"), q("SELECT COUNT(*) FROM func WHERE port<>''")))
+        q("SELECT COUNT(*) FROM func WHERE status='guess'"), q("SELECT COUNT(*) FROM func WHERE decomp<>''")))
     print("globals documented: %d" % q("SELECT COUNT(*) FROM data"))
     for s, total, unk in con.execute("SELECT struct, COUNT(*), SUM(name LIKE '\\_unk%' ESCAPE '\\') FROM field GROUP BY struct"):
         print("struct %-12s %3d fields, %3d unknown" % (s, total, unk))
@@ -252,7 +252,7 @@ def check(con):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--game", default="wcw")
+    ap.add_argument("--game", default="worldtour")
     ap.add_argument("cmd")
     ap.add_argument("arg", nargs="?")
     ap.add_argument("-d", "--depth", type=int, default=2)

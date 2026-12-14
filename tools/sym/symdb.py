@@ -1,4 +1,4 @@
-"""Load the hand-written symbol files (_re_docs/symbols/<game>/).
+"""Load the hand-written symbol files (games/<game>/symbols/).
 
 Shared by the IDA build script (runs inside IDA's Python) and the query index builder, so
 it uses only the standard library.
@@ -10,12 +10,12 @@ import tomllib
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def symbols_dir(game="wcw"):
-    return os.path.join(REPO, "_re_docs", "symbols", game)
+def symbols_dir(game="worldtour"):
+    return os.path.join(REPO, "games", game, "symbols")
 
 
 class Symbols:
-    def __init__(self, game="wcw"):
+    def __init__(self, game="worldtour"):
         self.dir = symbols_dir(game)
         self.funcs, self.data, self.enums = [], [], []
         for fn in sorted(os.listdir(self.dir)):

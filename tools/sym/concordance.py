@@ -1,6 +1,6 @@
 """The cross-game concordance: one row per "same function" (state, AI mode, global) across the five games.
 
-    py tools/sym/concordance.py            # writes _re_docs/symbols/concordance.json and CONCORDANCE.md
+    py tools/sym/concordance.py            # writes docs/concordance/concordance.json and CONCORDANCE.md
     py tools/sym/concordance.py --check    # exit 1 when the committed files are not what this would write
     py tools/sym/concordance.py --verify   # also checks the ROM layout against the ROMs, IDA images and recomp dumps
 
@@ -12,12 +12,12 @@ is marked `ambiguous` (two pairings disagree, or one function serves two). A fun
 with but that has no entry of its own appears as sub_<addr>.
 
 Each function carries its segment (main or the match overlay's id), its ROM offset (see SEGMENTS), the
-symbol file and status, and where the decompilation ports it (the `// N64 0x...` tags of src/<tree>, file
+symbol file and status, and where the decompilation decompiles it (the `// N64 0x...` tags of src/<tree>, file
 and line; No Mercy's menu-side overlay files nm_ovla_* / nm_ovlc_* are left out, their addresses being
-another overlay's). The row's `system` is the port's file name without the tree prefix (`strike`,
-`main_text`), taken from No Mercy's port first, then VPW2, WrestleMania 2000, Revenge, World Tour.
+another overlay's). The row's `system` is the decomp's file name without the tree prefix (`strike`,
+`main_text`), taken from No Mercy's decomp first, then VPW2, WrestleMania 2000, Revenge, World Tour.
 
-States and AI modes: the line-ups in `_re_docs/individual_games/*/states_and_modes.md` (World Tour beside
+States and AI modes: the line-ups in `games/*/docs/states_and_modes.md` (World Tour beside
 Revenge, the others beside No Mercy), chained the same way; names come from each game's state_enum.toml /
 ai_mode_enum.toml at the time of the run.
 
@@ -44,11 +44,11 @@ import pairs  # noqa: E402
 import symdb  # noqa: E402
 
 REPO = symdb.REPO
-OUT_JSON = os.path.join(REPO, "_re_docs", "symbols", "concordance.json")
-OUT_MD = os.path.join(REPO, "_re_docs", "symbols", "CONCORDANCE.md")
+OUT_JSON = os.path.join(REPO, "docs", "concordance", "concordance.json")
+OUT_MD = os.path.join(REPO, "docs", "concordance", "CONCORDANCE.md")
 ORDER = pairs.ORDER          # columns, in release order
-HUB = ("nomercy", "vpw2", "wm2000", "revenge", "wcw")  # which game names a row first
-SHORT = {"wcw": "WT", "revenge": "RV", "wm2000": "WM", "nomercy": "NM", "vpw2": "VP"}
+HUB = ("nomercy", "vpw2", "wm2000", "revenge", "worldtour")  # which game names a row first
+SHORT = {"worldtour": "WT", "revenge": "RV", "wm2000": "WM", "nomercy": "NM", "vpw2": "VP"}
 
 # Where each game's code sits in the ROM. Main: the ROM header's entry point (word at 0x08) is 0x80000400 in
 # all five, and IPL3 copies main there from ROM 0x1000, so ROM = addr - 0x80000400 + 0x1000 up to the end of
@@ -56,20 +56,17 @@ SHORT = {"wcw": "WT", "revenge": "RV", "wm2000": "WM", "nomercy": "NM", "vpw2": 
 # from the IDA build scripts (tools/ida/<game>_build_idb.py PIECES / SEGS, taken from the recomps' splat
 # configs or, for VPW2, the game's own overlay table), ROM = addr - vram + ROM start below vram + (end -
 # start); the bss after it has none. --verify checks these against the ROM headers, the IDA images and the
-# recomps' symbol dumps.
+# function-bound snapshots (games/<game>/symbols/func_bounds.json).
 SEGMENTS = {
     #          main: (rom end)       overlay: (id, vram, rom start, rom end, bss end)
-    "wcw": dict(main_rom_end=0x0393F0, ovl=("ovl_b", 0x80090000, 0xA69570, 0xAC2970, 0x800F8AC0),
+    "worldtour": dict(main_rom_end=0x0393F0, ovl=("ovl_b", 0x80090000, 0xA69570, 0xAC2970, 0x800F8AC0),
                 rom="WCW vs. nWo - World Tour (USA).z64", sha1="5ad2d8359058c8bb71f08e3d3433b7a50d3bb645"),
     "revenge": dict(main_rom_end=0x03C770, ovl=("ovl_b", 0x80090000, 0x0834A0, 0x0DAC50, 0x800FAFA0),
-                    rom="WCW-nWo Revenge (USA).z64", sha1="e1711a2511394b9357b5f1ac8ca5cc17bd674836",
-                    recomp="WCWnWoRevengeRecomp"),
+                    rom="WCW-nWo Revenge (USA).z64", sha1="e1711a2511394b9357b5f1ac8ca5cc17bd674836"),
     "wm2000": dict(main_rom_end=0x04C0C0, ovl=("ovl_d", 0x800E1B90, 0x0D2720, 0x144AA0, 0x8016F170),
-                   rom="WWF WrestleMania 2000 (U) (V1.2).z64", sha1="d7d1fad473fef9b61fe5f8273c975ee7c603a51b",
-                   recomp="WWFWrestleMania2000Recomp"),
+                   rom="WWF WrestleMania 2000 (U) (V1.2).z64", sha1="d7d1fad473fef9b61fe5f8273c975ee7c603a51b"),
     "nomercy": dict(main_rom_end=0x057270, ovl=("ovl_e", 0x800D9960, 0x144BE0, 0x1BD150, 0x8016B9F0),
-                    rom="WWF No Mercy (USA) (Rev A).z64", sha1="91cee3d096f4a76644d8b35b9aead6448909abd1",
-                    recomp="WWFNoMercyRecomp"),
+                    rom="WWF No Mercy (USA) (Rev A).z64", sha1="91cee3d096f4a76644d8b35b9aead6448909abd1"),
     "vpw2": dict(main_rom_end=0x04BEA0, ovl=("ovl_d", 0x800E6AF0, 0x0E11A0, 0x152DF0, 0x80175B70),
                  rom="Virtual Pro Wrestling 2 - Oudou Keishou (Japan).z64", sha1="82dd25a044689eab57ab362fe10c0da6388c217a"),
 }
@@ -146,8 +143,8 @@ def build_symbols(names):
                  segment=seg, rom=hx(rom) if rom is not None else None)
         if kind == "func":
             m["decomp"] = [dict(file=t["file"], line=t["line"]) for t in tags[g].get(addr, [])]
-            if not m["decomp"] and e and e.get("port"):
-                m["decomp"] = [dict(file=e["port"], line=None)]
+            if not m["decomp"] and e and e.get("decomp"):
+                m["decomp"] = [dict(file=e["decomp"], line=None)]
         return m
 
     def collect(kind, info):
@@ -169,13 +166,13 @@ def build_symbols(names):
                 by_name.setdefault((g, e["name"]), addr)
             have = {(l["a"], l["b"]) for l in links} | {(l["b"], l["a"]) for l in links}
             for (g, addr), e in sorted(info.items(), key=lambda kv: (ORDER.index(kv[0][0]), kv[0][1])):
-                src = games.ported_from(g) if g != "nomercy" else None
+                src = games.derived_from(g) if g != "nomercy" else None
                 if not src or re.search(r"[0-9A-Fa-f]{8}", e["name"]):
                     continue
                 b = by_name.get((src, e["name"]))
                 if b is not None and ((g, addr), (src, b)) not in have:
                     links.append(dict(a=(g, addr), b=(src, b), method="same name", status="guess"))
-        # one entry claiming two functions of the same game: follow the best claim only (the port's header,
+        # one entry claiming two functions of the same game: follow the best claim only (the decomp's header,
         # then the stronger status, then a matcher over the table line-up or a bare file name)
         best, unfollowed = {}, []
         for l in links:
@@ -213,7 +210,7 @@ def build_symbols(names):
 
 def link_rank(l):
     m = l["method"]
-    return (m.startswith("ported against"), STATUS_RANK.get(l["status"], 0),
+    return (m.startswith("decompiled against"), STATUS_RANK.get(l["status"], 0),
             not (m.startswith(("same name", "table line-up")) or "table line-up" in m))
 
 
@@ -233,17 +230,17 @@ def system_of(members):
     for g in HUB:
         if g in members:
             seg = members[g][0]["segment"]
-            return "(not ported: %s)" % ("main" if seg == "main" else "match overlay" if seg.startswith("ovl") else seg)
-    return "(not ported)"
+            return "(not decompiled: %s)" % ("main" if seg == "main" else "match overlay" if seg.startswith("ovl") else seg)
+    return "(not decompiled)"
 
 
 # ---------------------------------------------------------------- states and AI modes
 
 LINEUPS = {  # game -> (doc, the game it is lined up with)
-    "wcw": ("wcw_world_tour", "revenge"),
-    "revenge": ("wcw_revenge", "nomercy"),
-    "wm2000": ("wwf_wrestlemania_2000", "nomercy"),
-    "vpw2": ("virtual_pro_wrestling_2", "nomercy"),
+    "worldtour": ("worldtour", "revenge"),
+    "revenge": ("revenge", "nomercy"),
+    "wm2000": ("wm2000", "nomercy"),
+    "vpw2": ("vpw2", "nomercy"),
 }
 
 
@@ -262,7 +259,7 @@ def basis_status(b):
 
 def read_lineup(game):
     doc, src = LINEUPS[game]
-    path = os.path.join(REPO, "_re_docs", "individual_games", doc, "states_and_modes.md")
+    path = os.path.join(REPO, "games", doc, "docs", "states_and_modes.md")
     links, handlers = [], {}
     kind = None
     with open(path, encoding="utf-8") as f:
@@ -351,7 +348,7 @@ def build():
                        main=dict(vram=hx(MAIN_VRAM), rom=hx(MAIN_ROM), rom_end=hx(SEGMENTS[g]["main_rom_end"])),
                        match_overlay=dict(id=SEGMENTS[g]["ovl"][0], vram=hx(SEGMENTS[g]["ovl"][1]), rom=hx(SEGMENTS[g]["ovl"][2]),
                                           rom_end=hx(SEGMENTS[g]["ovl"][3]), bss_end=hx(SEGMENTS[g]["ovl"][4])),
-                       decomp="src/%s" % games.src_dir(g)) for g in ORDER},
+                       decomp=games.src_dir(g)) for g in ORDER},
         lineup_sources=sources,
         counts=dict(functions=counts(funcs), globals=counts(data), states=counts(enums["states"]),
                     ai_modes=counts(enums["ai_modes"])),
@@ -400,7 +397,7 @@ def write_md(doc):
     for r in doc["functions"]:
         if len(r["games"]) > 1:
             by_sys.setdefault(r["system"], []).append(r)
-    L.append("Systems (the port's file): " + ", ".join("[%s](#%s) %d" % (s, anchor(s), len(v)) for s, v in sorted(by_sys.items())))
+    L.append("Systems (the decomp's file): " + ", ".join("[%s](#%s) %d" % (s, anchor(s), len(v)) for s, v in sorted(by_sys.items())))
     L.append("")
     head = "| %s | Link |" % " | ".join(games.title(g) for g in ORDER)
     for s, rows in sorted(by_sys.items()):
@@ -426,7 +423,7 @@ def write_md(doc):
           "Main: the ROM header's entry point (0x80000400) is where IPL3 copies main from ROM 0x1000, so ROM = addr - "
           "0x80000400 + 0x1000 up to the end of main's text and data. The match overlay: ROM = addr - vram + its ROM "
           "start, from the IDA build scripts' layout (the recomps' splat configs; VPW2's own overlay table). bss has no "
-          "ROM offset. `py tools/sym/concordance.py --verify` checks this against the ROMs and the recomps' symbol dumps.", "",
+          "ROM offset. `py tools/sym/concordance.py --verify` checks this against the ROMs and the function-bound snapshots (games/<game>/symbols/func_bounds.json).", "",
           "| Game | ROM | Main ROM | Match overlay | vram | ROM |", "|---|---|---|---|---|---|"]
     for g in ORDER:
         x = doc["games"][g]
@@ -467,7 +464,7 @@ def verify(doc):
             entry = int.from_bytes(rom[8:12], "big")
             print("%s: ROM %s, header entry point %s" % (g, "sha1 ok" if ok else "SHA1 DIFFERS", hx(entry)))
             bad += (not ok) + (entry != MAIN_VRAM)
-            img_path = os.path.join(REPO, "_tools", "ida_" + g, "%s_%s.bin" % (g, s["ovl"][0]))
+            img_path = os.path.join(REPO, "_local", "ida_" + g, "%s_%s.bin" % (g, s["ovl"][0]))
             if os.path.exists(img_path):  # the IDA build's memory image (main + match overlay from 0x80000000)
                 img = open(img_path, "rb").read()
                 n = wrong = 0
@@ -482,10 +479,10 @@ def verify(doc):
                 bad += wrong
         else:
             print("%s: ROM not present (%s)" % (g, s["rom"]))
-        if s.get("recomp"):
-            path = os.path.join(REPO, "_recomps", s["recomp"], "syms", "dump.toml")
-            with open(path, "rb") as f:
-                secs = tomllib.load(f).get("section", [])
+        bounds = os.path.join(REPO, "games", g, "symbols", "func_bounds.json")
+        if os.path.exists(bounds):  # function bounds snapshotted from the recomp's symbol dump
+            with open(bounds, encoding="utf-8") as f:
+                secs = json.load(f).get("section", [])
             n = wrong = 0
             for r in doc["functions"]:
                 for m in r["games"].get(g, []):

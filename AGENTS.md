@@ -1,31 +1,68 @@
 ## Goal
 
--Derive gameplay state, functionality, graphics, and audio for matches in the AKI series of wrestling games for N64 into a C/C++ library (or set of libraries) that are agnostic to graphical implementation and easily portable to other languages and environments such as webassembly in the browser.
-- Other facets of the games (intros, menus, "story" or "career" modes, customization ("create-a-wrestler"), etc) are not relevent as they will be reimplemented and recontextualized in more modern ways.
-- N64 rendering logic should be recontextualized for modern shader-based rendering pipelines. Quirks and glitches in the N64 rendering pipeline should be understood but will ultimately be reimplemented.
+An evolving, annotated decompilation of the match code of AKI's five N64 wrestling games, with the
+reverse-engineering notes, symbol tables and input replays that go with it, so that others can build
+modern ports from it. The decompilation is the product. Any port is a separate, later project in
+another repository.
 
-## Context
+- In scope: match gameplay (the wrestler state machine, moves, strikes, grapples, holds, pins, damage
+  and spirit, the CPU opponent, the frame loop) and the main-segment code the match depends on (models,
+  animation, pads, arenas, sound and graphics front ends as host boundaries).
+- Not in scope: menus, create-a-wrestler, the story and career modes, the N64 rendering pipeline. A
+  port reimplements those.
 
-AKI released a series of 3D wrestling video games for the N64. The relevent titles, in order:
+## The games
 
-- WCW vs. nWo: World Tour (1997)
-- Virtual Pro Wrestling 64 (1997, Japan only)
-- WCW/nWo Revenge (1998)
-- WWF WrestleMania 2000 (1999)
-- WWF No Mercy (2000)
+| id | Game | ROM used | Match overlay |
+|---|---|---|---|
+| `worldtour` | WCW vs. nWo: World Tour (1997) | USA | ovl_b |
+| `revenge` | WCW/nWo Revenge (1998) | USA | ovl_b |
+| `wm2000` | WWF WrestleMania 2000 (1999) | USA V1.2 (not V1.0) | ovl_d |
+| `nomercy` | WWF No Mercy (2000) | USA Rev 1 / Rev A (not Rev 0) | ovl_e |
+| `vpw2` | Virtual Pro Wrestling 2: Oudou Keishou (2000, Japan) | Japan | ovl_d |
 
-Within the `_recomps/` folder are git submodules for existing recomps for all five games. They were seemingly created in matching order of release, and share some context and references to earlier projects to avoid listing redundant information. These recomps use advanced graphical libraries to replicate how the N64 rendered, which we do not need to replicate.
+The id is the folder name under `games/` and the `--game` value every tool takes. Virtual Pro Wrestling
+64 (1997) may be added later; it is the least important. Andrew's own ROM backups are in `_roms/`
+(git-ignored) under the names the tools expect (`tools/sym/concordance.py` lists them with SHA1s).
 
-Within `_roms/` are big endian (z64) ROM files for these games, which I legally backed up from my own cartridges. One exception is Virtual Pro Wrestling 64 as I have no need to own a Japanese N64 game, but my understanding it is very nearly identical to WCW vs nWo: World Tour.
+## Layout
+
+- `games/<id>/`: `README.md`, generated `STATUS.md`, `src/` (the decompilation), `symbols/` (the source
+  of truth: TOML + `types.h` + `func_bounds.json`), `docs/` (notes per system), `regions.toml`,
+  `replays/` (decomp-dj segments), `CMakeLists.txt`.
+- `docs/`: shared notes (`methodology/`, `file_formats/`, `concordance/`, `QUESTIONS.md`).
+- `tools/`: `decomp/` (generators, checks, batch tools), `sym/` (the symbol index, matchers,
+  `games.py` with every per-game fact and path helper), `ida/`, `rom/`.
+- `_local/` (git-ignored): everything derived from a ROM or generated locally (IDA databases
+  `ida_<id>/`, the index `sym/<id>.sqlite`, viewer pages, batch scratch). Nothing ROM-derived is
+  committed, ever.
 
 ## Decisions
 
-- Start with WCW vs. nWo: World Tour. VPW64 should follow closely, since it is nearly identical.
-- Language: C++17 core exposed through a plain C API, built for native and for WebAssembly (Emscripten). The core avoids exceptions, RTTI, threads, and any platform or GPU calls.
-- Build system: CMake with CMakePresets and Ninja, plus Emscripten's toolchain (`emcmake`) for the WebAssembly build; tests run under CTest.
-- License: GPL-3.0, so code and findings can be borrowed from the GPL-3.0 recomps in `_recomps/`.
-- Fidelity: game logic, AI and animation are frame-exact with the original and run at the original frame rate. Higher display frame rates come from interpolating poses in the host. Known inconsistencies may be logged and fixed later; these parameters may change as research continues.
-- Assets: a separate converter tool turns a ROM into a folder of assets (wrestler metadata, textures, rings, arenas, moves, animations, etc.) that the library reads. The library never reads ROMs directly, and no ROM-derived data is committed. The exact split is decided as each game is analysed.
-- One shared engine for all games. Where a newer game uses a newer format, the asset format is versioned (or the old format is ported) so data from every game can be used; the approach is chosen once analysis is complete.
-- CPU opponent AI is in scope.
-- Reverse-engineering notes live in `_re_docs/` (see its README for layout).
+- Language: C-style C++17 (plain functions and structs, no classes, exceptions, RTTI or threads), one
+  static library per game, CMake with presets and Ninja, checks under CTest.
+- Fidelity: frame-exact behaviour with the original from the same inputs, at the original 30 Hz. Float
+  operations keep the original's order and precision. Not a byte-matching decompilation.
+- Vocabulary: this is a **decompilation**; the code is **decompiled**, never "ported". "Port" means a
+  future reimplementation, or a controller port.
+- Each later game is decompiled by difference from the nearest earlier tree (Revenge, WrestleMania 2000
+  and VPW2 from No Mercy; World Tour from Revenge), checked against its own machine code.
+- The symbol files are the one place a name, address, type or description lives; headers are generated
+  from them and checked by CTest. Names come from evidence; renames are allowed and noted.
+- License: MIT for everything we wrote. The decompiled functions express the games' own code and the
+  README says so.
+- Replays: decomp-dj segments under `games/<id>/replays/` are the one replay format. The earlier trace
+  harness and its recordings were removed on 2026-12-14.
+
+## Working rules
+
+- Conventions for the C++ are in `docs/methodology/decomp_conventions.md`, the symbol-file format in
+  `docs/methodology/symbol_files.md`, the batch workflow in `docs/methodology/workflow.md`. Each game's
+  `README.md` lists what differs for that game.
+- Before and after a change: `cmake --preset native && cmake --build --preset native && ctest --preset native`.
+  Regenerate what a check says is stale (`gen_globals.py`, `gen_enums.py`, `gen_states.py`,
+  `gen_wm_dispatch.py`, `concordance.py`, `status_md.py`, `decomp_status.py`) rather than editing it.
+- Work from the code first. Use RAM or an emulator only when the code cannot answer; take the GameFAQs
+  guides (`docs/gamefaq/`) at face value for names and move lists.
+- Open questions go in `docs/QUESTIONS.md`; when one is answered, record it in its doc and remove it.
+- Never commit, push or touch git state on Andrew's behalf.

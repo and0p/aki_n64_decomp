@@ -8,11 +8,11 @@ matched by METHOD", "Matches World Tour NAME (0x...), call-graph score S", "[Pai
 script reads those claims and writes them beside the description as a structured field:
 
     pair = { game = "nomercy", addr = 0x800004D0, method = "constants (score 0.67)", status = "guess" }
-    pair = [{ game = "nomercy", ... }, { game = "wcw", ... }]      # more than one pairing
+    pair = [{ game = "nomercy", ... }, { game = "worldtour", ... }]      # more than one pairing
 
 Two more sources fill in what the prose lost when a description was rewritten by hand:
 - the decompilation: a `// <Game>: NAME (0x...)` line in the comment block a `// N64 0x...` tag opens, for
-  the game the tree is ported from (method "ported against it (FILE)", status likely). A line that goes
+  the game the tree is decompiled from (method "decompiled against it (FILE)", status likely). A line that goes
   on "Not the same function" turns the pairing it contradicts into status "rejected";
 - an entry of from_<src>.toml whose desc no longer says how it was matched: the source function of the
   same name (the file holds functions named after their <src> match).
@@ -40,14 +40,14 @@ sys.path.insert(0, HERE)
 import games  # noqa: E402
 import symdb  # noqa: E402
 
-ORDER = ("wcw", "revenge", "wm2000", "nomercy", "vpw2")  # release order
-TITLES = {"World Tour": "wcw", "Revenge": "revenge", "WrestleMania 2000": "wm2000", "No Mercy": "nomercy",
+ORDER = ("worldtour", "revenge", "wm2000", "nomercy", "vpw2")  # release order
+TITLES = {"World Tour": "worldtour", "Revenge": "revenge", "WrestleMania 2000": "wm2000", "No Mercy": "nomercy",
           "Virtual Pro Wrestling 2": "vpw2", "VPW2": "vpw2"}
 T = "(World Tour|Revenge|WrestleMania 2000|No Mercy|Virtual Pro Wrestling 2|VPW2)"
 A = r"(0x[0-9A-Fa-f]{1,8})"
 STATUSES = ("confirmed", "likely", "guess")
 # the game whose "[Paired with ...]" note merge_carry.py appends to this game's own entries
-NOTE_SRC = {"wcw": "revenge", "revenge": "nomercy"}
+NOTE_SRC = {"worldtour": "revenge", "revenge": "nomercy"}
 
 NESTED = re.compile(r"(?:^|(?<=[\s.)\]]))(?:%s|Before(?: \([^)]*\))?(?: \S+ \([^)]*\))?): " % T)
 RE_AS = re.compile(r"\bAs %s(?:'s)? (\w+) \(%s\)(?:, (?:matched|paired) by (.+?))?(?=\.\s|\.$|:|;|$)" % (T, A))
@@ -123,14 +123,14 @@ def decomp_tags(game):
     """addr -> [{file, line, counterparts: [(game, name, addr, rejected)]}] from the `// N64 0x...` tags of
     src/<tree>, with the `// <Game>: NAME (0x...)` lines of the comment block each tag opens. Files of No
     Mercy's other overlays (nm_ovla_*, nm_ovlc_*) are left out: their addresses are not the match overlay's."""
-    d = os.path.join(symdb.REPO, "src", games.src_dir(game))
+    d = os.path.join(symdb.REPO, games.src_dir(game))
     out = {}
     if not os.path.isdir(d):
         return out
     for fn in sorted(os.listdir(d)):
         if not fn.endswith((".cpp", ".h")) or OTHER_OVERLAY.match(fn):
             continue
-        rel = "src/%s/%s" % (games.src_dir(game), fn)
+        rel = "%s/%s" % (games.src_dir(game), fn)
         cur = None
         with open(os.path.join(d, fn), encoding="utf-8", errors="replace") as f:
             for n, line in enumerate(f, 1):
@@ -193,18 +193,18 @@ def prose_pairs(game, e, names, kind="func", tags=None, file=""):
     sm = e.get("src_match")
     if sm and game in ("revenge", "wm2000", "vpw2"):  # table_symbols.py: [source name, status, method]; source is No Mercy
         add("nomercy", sm[0], 0, "table line-up, the functions paired by %s" % sm[2], sm[1])
-    # the port's header names the counterpart it was ported against (only the game the tree is ported from;
+    # the decomp's header names the counterpart it was decompiled against (only the game the tree is decompiled from;
     # other games' lines there are carried over from that game's header)
     rejected = {}
     for t in (tags or {}).get(e["addr"], []) if kind == "func" else []:
         for g, n, a, rej in t["counterparts"]:
-            if g != games.ported_from(game):
+            if g != games.derived_from(game):
                 continue
             where = "%s:%d" % (t["file"], t["line"])
             if rej:
                 rejected[(g, a)] = where
             else:
-                add(g, n, a, "ported against it (%s)" % t["file"], "likely")
+                add(g, n, a, "decompiled against it (%s)" % t["file"], "likely")
     # an entry of from_<src>.toml whose description was rewritten since: named after the source function
     mm = re.match(r"from_(\w+)$", file)
     if mm and mm.group(1) in ORDER and e["name"] in names.func[mm.group(1)] and kind == "func":
@@ -216,7 +216,7 @@ def prose_pairs(game, e, names, kind="func", tags=None, file=""):
             continue
         seen.add(k)
         if k in rejected:
-            p = dict(p, status="rejected", method=p["method"] + "; the port says it is not the same function (%s)" % rejected[k].rsplit(":", 1)[0])
+            p = dict(p, status="rejected", method=p["method"] + "; the decomp says it is not the same function (%s)" % rejected[k].rsplit(":", 1)[0])
         res.append(p)
     return res
 

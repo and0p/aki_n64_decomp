@@ -3,9 +3,9 @@
     py tools/decomp/mips_dis.py NAME|ADDR [...]          print each function (symbol names applied)
     py tools/decomp/mips_dis.py --out DIR NAME|ADDR ...   one .s file per function
     py tools/decomp/mips_dis.py --game vpw2 NAME|ADDR     another game (default nomercy): its image is the
-                                                         one .bin in _tools/ida_<game>/, its names the sym index
+                                                         one .bin in _local/ida_<game>/, its names the sym index
 
-Reads the flat image the IDA build writes (_tools/ida_nomercy/nomercy_ovl_e.bin, based at
+Reads the flat image the IDA build writes (_local/ida_nomercy/nomercy_ovl_e.bin, based at
 0x80000000: main plus the match overlay) and the function table of the sym index. Calls and
 lui/addiu (lui/lw ...) pairs are annotated with symbol names and addresses, and float loads from
 constants show the value, which is what matters for keeping float order exact. It covers the
@@ -20,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "tools", "sym"))
 import sym  # noqa: E402
 
-IMAGE = os.path.join(REPO, "_tools", "ida_nomercy", "nomercy_ovl_e.bin")
+IMAGE = os.path.join(REPO, "_local", "ida_nomercy", "nomercy_ovl_e.bin")
 
 
 def image_path(game):
@@ -28,9 +28,9 @@ def image_path(game):
     if game == "nomercy":
         return IMAGE
     import glob
-    found = glob.glob(os.path.join(REPO, "_tools", "ida_" + game, "*.bin"))
+    found = glob.glob(os.path.join(REPO, "_local", "ida_" + game, "*.bin"))
     if len(found) != 1:
-        raise SystemExit("expected one image in _tools/ida_%s (py tools/sym/build.py --game %s --ida)" % (game, game))
+        raise SystemExit("expected one image in _local/ida_%s (py tools/sym/build.py --game %s --ida)" % (game, game))
     return found[0]
 BASE = 0x80000000
 R = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7",
@@ -201,7 +201,7 @@ class Namer:
         return self.name(a)
 
     def _load_ranges(self):
-        sys.path.insert(0, os.path.join(REPO, "tools", "trace"))
+        sys.path.insert(0, os.path.join(REPO, "tools", "decomp"))
         import fields
         syms, structs, cfg = fields.load(self.game)
         self.ranges = []

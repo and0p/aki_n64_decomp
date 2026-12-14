@@ -1,4 +1,4 @@
-"""Apply the verified replacements of a static audit (audit_units.py units) to src/nomercy.
+"""Apply the verified replacements of a static audit (audit_units.py units) to games/nomercy/src.
 
     py tools/decomp/audit_apply.py AUDIT_DIR [--dry] [--kinds behavior suspect comment question annotation new]
 

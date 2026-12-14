@@ -28,7 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(REPO, "tools", "trace"))
+sys.path.insert(0, os.path.join(REPO, "tools", "decomp"))
 import symdb  # noqa: E402
 import fields as trace_fields  # noqa: E402
 from games import title as game_title  # noqa: E402
@@ -43,8 +43,8 @@ CALLER_SAVED = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 31]
 class Game:
     def __init__(self, name):
         self.name = name
-        self.image = open(glob.glob(os.path.join(REPO, "_tools", "ida_" + name, "*.bin"))[0], "rb").read()
-        self.con = sqlite3.connect(os.path.join(REPO, "_tools", "sym", name + ".sqlite"))
+        self.image = open(glob.glob(os.path.join(REPO, "_local", "ida_" + name, "*.bin"))[0], "rb").read()
+        self.con = sqlite3.connect(os.path.join(REPO, "_local", "sym", name + ".sqlite"))
         self.funcs = {a: (n, s, d, p or "", st, desc or "") for a, n, s, d, p, st, desc in self.con.execute(
             "select addr, name, size, documented, proto, status, desc from func")}
         self.by_name = {v[0]: a for a, v in self.funcs.items() if v[2]}

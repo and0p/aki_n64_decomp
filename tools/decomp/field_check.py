@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Field widths: check the original code's loads and stores against the struct layouts in
-_re_docs/symbols/nomercy/types.h (and the [[data]] globals' types in the symbol files).
+games/nomercy/symbols/types.h (and the [[data]] globals' types in the symbol files).
 
-A wrong width, sign or float type in types.h does not stay a documentation slip: tools/trace/fields.py
-generates src/nomercy/nm_types.h from it, and nm_layout.cpp converts the N64 RAM image with those
-field tables, so the port would read the wrong bytes on every state import.
+A wrong width, sign or float type in types.h does not stay a documentation slip: tools/decomp/fields.py
+generates games/nomercy/src/nm_types.h from it, and nm_layout.cpp converts the N64 RAM image with those
+field tables, so the decomp would read the wrong bytes on every state import.
 
 How a pointer's type is known, per function (a forward pass over the control-flow graph):
   - the proto's parameters (struct X *a0 ...), and a callee's return type after a jal;
@@ -51,9 +51,9 @@ def parse_type(t):
 
 
 def struct_layouts(path=TYPES_H):
-    """{struct: (size, [(offset, type string, field name)])}: the layout tools/trace/fields.py computes
-    (the N64's natural alignment), the same one src/nomercy/nm_types.h is generated from."""
-    sys.path.insert(0, os.path.join(sc.REPO, "tools", "trace"))
+    """{struct: (size, [(offset, type string, field name)])}: the layout tools/decomp/fields.py computes
+    (the N64's natural alignment), the same one games/nomercy/src/nm_types.h is generated from."""
+    sys.path.insert(0, os.path.join(sc.REPO, "tools", "decomp"))
     import fields  # noqa: E402
     out = {}
     for name, st in fields.parse_types(open(path, encoding="utf-8").read()).items():

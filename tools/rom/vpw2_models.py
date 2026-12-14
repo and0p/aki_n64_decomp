@@ -2,9 +2,9 @@
 
     python tools/rom/vpw2_models.py viewer [OUT.html] [--rom ROM] [--nomercy ROM]
 
-Builds the World Tour / Revenge / No Mercy previewer page (tools/rom/wcw_viewer.html) with this
+Builds the World Tour / Revenge / No Mercy previewer page (tools/rom/viewer.html) with this
 game's animations: archive files 6800-13090, animation id = file number. The page holds ROM data,
-so it goes under git-ignored _tools/ (default _tools/viewer/vpw2_viewer.html).
+so it goes under git-ignored _local/ (default _local/viewer/vpw2_viewer.html).
 
 This game's wrestler models are not decoded yet. Its skeleton table (0x8003FDD0) is byte for byte
 No Mercy's (0x80047ED0), so the page shows a few No Mercy wrestlers as stand-ins, built by
@@ -14,7 +14,7 @@ Labels, searchable in the page's filter:
 - `new: not in No Mercy`: no No Mercy animation file has the same bytes.
 - `No Mercy N`: the same bytes as No Mercy's animation N, with Andrew's tag for N when there is one.
 - `check: ...`: animations the state handlers read from this game's code start by constant
-  (CHECK_ANIMS; notes in _re_docs/individual_games/virtual_pro_wrestling_2/handlers_read.toml).
+  (CHECK_ANIMS; notes in games/vpw2/docs/handlers_read.toml).
 """
 import argparse
 import base64
@@ -29,11 +29,11 @@ sys.path.insert(0, HERE)
 from aki_archive import Archive  # noqa: E402
 import nomercy_models as nm  # noqa: E402
 from revenge_models import is_anim  # noqa: E402
-from wcw_models import decode_mesh, png  # noqa: E402
+from worldtour_models import decode_mesh, png  # noqa: E402
 
 ANIM_FIRST = 6800
 STAND_INS = 4               # No Mercy wrestlers to show the animations on
-NM_TAGS = os.path.join(REPO, "_re_docs", "individual_games", "wwf_no_mercy", "anim_tags.json")
+NM_TAGS = os.path.join(REPO, "games", "nomercy", "docs", "anim_tags.json")
 
 # Strikes on a downed opponent (states 0x5C-0x61): the attacker's animation; the defender plays
 # the one after it. Two sets, taken as opponent face up / face down.
@@ -137,7 +137,7 @@ def build_viewer(rom, nm_rom, out_path):
     data = {"skeleton": sk, "seams": [], "roster": roster, "arenas": [], "arenaNames": [],
             "meshes": {str(k): v for k, v in meshes.items()}, "textures": textures,
             "anims": anims, "labels": labels}
-    page = open(os.path.join(HERE, "wcw_viewer.html"), encoding="utf-8").read()
+    page = open(os.path.join(HERE, "viewer.html"), encoding="utf-8").read()
 
     def rep(a, b):
         nonlocal page
@@ -166,7 +166,7 @@ def build_viewer(rom, nm_rom, out_path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["viewer"])
-    ap.add_argument("out", nargs="?", default=os.path.join(REPO, "_tools", "viewer", "vpw2_viewer.html"))
+    ap.add_argument("out", nargs="?", default=os.path.join(REPO, "_local", "viewer", "vpw2_viewer.html"))
     ap.add_argument("--rom", default=os.path.join(REPO, "_roms", "Virtual Pro Wrestling 2 - Oudou Keishou (Japan).z64"))
     ap.add_argument("--nomercy", default=os.path.join(REPO, "_roms", "WWF No Mercy (USA) (Rev A).z64"))
     args = ap.parse_args()

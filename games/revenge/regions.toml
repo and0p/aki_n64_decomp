@@ -1,0 +1,22 @@
+# WCW/nWo Revenge (US): the regions tools/decomp/fields.py lays out. There is no trace recorder for this game
+# (the emulator build loads No Mercy only); the file exists so that the header generator
+# (py tools/decomp/fields.py --game revenge header games/revenge/src/rv_types.h) and the disassembler's field names
+# work. Format as games/nomercy/regions.toml.
+
+[[region]]
+name = "wrestlers"
+addr = 0x800F9D10
+size = 0xEC0                 # 4 x 944
+type = "struct Wrestler[4]"
+
+[[region]]
+name = "ai_blocks"
+addr = 0x800F9B88
+size = 0x180                 # 4 x 96 (g_ai_state)
+type = "struct AiBlock[4]"
+
+[header]
+base = "rv_base.h"
+namespace = "revenge"
+# Revenge has no handler context record (types.h): every struct here is an N64-layout mirror.
+host_structs = []

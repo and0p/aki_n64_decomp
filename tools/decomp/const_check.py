@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Constants: each ported function's literals against the constants in the original's machine code.
+"""Constants: each decompiled function's literals against the constants in the original's machine code.
 
 A wrong float (73.539 for 73.5), a neighbouring table (0x8014D1F8 for 0x8014D208), an address with a
 wrong digit (0x80046264 for 0x80076264) or the wrong enum (state::Strike 0x22 where the code compares
-with 8) all leave a constant in the port that the original function never uses. Per `// N64 0x...`
-function, the binary side is every constant the function (and the functions it calls, since the port
+with 8) all leave a constant in the decomp that the original function never uses. Per `// N64 0x...`
+function, the binary side is every constant the function (and the functions it calls, since the decomp
 sometimes folds a helper in) builds:
 
   - floats: lui (+ ori) moved into an FPU register, and lwc1 / ldc1 from a constant address;
@@ -12,8 +12,8 @@ sometimes folds a helper in) builds:
   - integers: every immediate (li, addiu, andi, ori, xori, slti, load / store offsets), and the
     shifted, negated and complemented forms the compiler emits for the same value.
 
-The port side is the function's body: float literals, 0x80xxxxxx literals and the A_ names defined in
-src/nomercy, and state:: / ai_mode:: names. A port constant the binary side never builds is reported:
+The decomp side is the function's body: float literals, 0x80xxxxxx literals and the A_ names defined in
+games/nomercy/src, and state:: / ai_mode:: names. A decomp constant the binary side never builds is reported:
 
   j. float     a float literal the original does not load (a wrong digit, a rounded constant)
   j. address   an address the original does not touch (none from 12 bytes below to 3 above: a field of a
@@ -117,7 +117,7 @@ def binary_constants(img, start, end):
 
 
 def port_names():
-    """{A_NAME or kName: value} for the 0x8... constants named in src/nomercy (enums and constexprs)."""
+    """{A_NAME or kName: value} for the 0x8... constants named in games/nomercy/src (enums and constexprs)."""
     out = {}
     for path in glob.glob(os.path.join(sc.SRC, "*.cpp")) + glob.glob(os.path.join(sc.SRC, "*.h")):
         for m in re.finditer(r"\b((?:A|k)_?[A-Z][A-Za-z0-9_]*)\s*=\s*(0x8[0-9A-Fa-f]{7})u?\b",
@@ -175,7 +175,7 @@ def const_terms(body, i):
 
 
 def port_constants(body, names, enums):
-    """({floats}, {address: spelling}, {(kind, name): value}) used in a port function body."""
+    """({floats}, {address: spelling}, {(kind, name): value}) used in a decomp function body."""
     floats = {}
     # a literal quotient (1.0 / 6.0) is one constant to the compiler
     for m in re.finditer(r"(?<![\w.])(\d+\.\d*)f?\s*/\s*(\d+\.\d*)f?(?![\w.])", body):
@@ -229,7 +229,7 @@ def check(img, regions, syms):
         seen.add(addr)
         fl, ad, it, calls = consts(addr)
         fl, ad, it = set(fl), set(ad), set(it)
-        for c in calls:  # one level of callees: the port folds small helpers in
+        for c in calls:  # one level of callees: the decomp folds small helpers in
             cf, ca, ci, _ = consts(c)
             fl |= cf
             ad |= ca

@@ -2,7 +2,7 @@
 
     py tools/sym/match_games.py [--src wcw] [--dst revenge] [--out FILE.toml] [--keep-named]
 
-Each function's MIPS code (from the flat images the IDA builds lay out, _tools/ida_<game>/*.bin,
+Each function's MIPS code (from the flat images the IDA builds lay out, _local/ida_<game>/*.bin,
 with sizes from export.json) is normalised so that only what moves between builds is hidden:
 jal targets, lui immediates, and the low halves (%lo) of addresses built from a lui (tracked per
 register through the function). Struct offsets, constants and control flow stay. Functions with
@@ -29,7 +29,7 @@ LOADSTORE = {0x08, 0x09, 0x20, 0x21, 0x23, 0x24, 0x25, 0x27, 0x28, 0x29, 0x2B, 0
 
 
 def load(game):
-    d = os.path.join(REPO, "_tools", "ida_" + game)
+    d = os.path.join(REPO, "_local", "ida_" + game)
     with open(os.path.join(d, "export.json"), encoding="utf-8") as f:
         ex = json.load(f)
     image = open(glob.glob(os.path.join(d, "*.bin"))[0], "rb").read()
@@ -60,7 +60,7 @@ def shape(image, addr, size):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", default="wcw")
+    ap.add_argument("--src", default="worldtour")
     ap.add_argument("--dst", default="revenge")
     ap.add_argument("--out")
     ap.add_argument("--keep-named", action="store_true",

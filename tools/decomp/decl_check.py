@@ -1,7 +1,7 @@
 """List functions whose declaration in a game's headers differs from their definition in its .cpp files (a C++
 overload, not an error, so the build does not catch it: the callers then bind to a function nobody defines).
 Compares parameter types only (names ignored) and the return type.
-  py tools/decomp/decl_check.py src/wm2000"""
+  py tools/decomp/decl_check.py games/wm2000/src"""
 import glob
 import re
 import sys

@@ -3,9 +3,9 @@
     py tools/sym/build.py            # index only (seconds); uses the last IDA export
     py tools/sym/build.py --ida      # rebuild the IDA database + export first (~1 min)
 
-Inputs:  _re_docs/symbols/<game>/*.toml, types.h      (hand-written, in git)
-         _tools/ida_<game>/export.json               (computed by IDA, git-ignored)
-Output:  _tools/sym/<game>.sqlite                    (git-ignored)
+Inputs:  games/<game>/symbols/*.toml, types.h      (hand-written, in git)
+         _local/ida_<game>/export.json               (computed by IDA, git-ignored)
+Output:  _local/sym/<game>.sqlite                    (git-ignored)
 
 sym.py calls index() itself when any input is newer than the index.
 """
@@ -22,7 +22,7 @@ import symdb  # noqa: E402
 
 SCHEMA = """
 CREATE TABLE func   (addr INTEGER PRIMARY KEY, name TEXT, size INTEGER, documented INTEGER,
-                     file TEXT, proto TEXT, desc TEXT, status TEXT, notes TEXT, port TEXT);
+                     file TEXT, proto TEXT, desc TEXT, status TEXT, notes TEXT, decomp TEXT);
 CREATE TABLE data   (addr INTEGER PRIMARY KEY, name TEXT, type TEXT, desc TEXT, status TEXT, file TEXT);
 CREATE TABLE name   (addr INTEGER PRIMARY KEY, name TEXT);
 CREATE TABLE calls  (caller INTEGER, callee INTEGER);
@@ -42,8 +42,8 @@ CREATE INDEX name_name ON name(name);
 
 def paths(game):
     sym_dir = symdb.symbols_dir(game)
-    export = os.path.join(symdb.REPO, "_tools", "ida_" + game, "export.json")
-    db = os.path.join(symdb.REPO, "_tools", "sym", game + ".sqlite")
+    export = os.path.join(symdb.REPO, "_local", "ida_" + game, "export.json")
+    db = os.path.join(symdb.REPO, "_local", "sym", game + ".sqlite")
     return sym_dir, export, db
 
 
@@ -66,7 +66,7 @@ def tidy(text):
     return re.sub(r"_FFFFFFFF(?=[0-9A-F]{8})", "_", text) if text else text
 
 
-def index(game="wcw", quiet=False):
+def index(game="worldtour", quiet=False):
     sym_dir, export, db = paths(game)
     sym = symdb.Symbols(game)
     ex = {"funcs": [], "structs": {}, "names": {}}
@@ -87,7 +87,7 @@ def index(game="wcw", quiet=False):
         seen.add(f["addr"])
         con.execute("INSERT INTO func VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (f["addr"], h.get("name", tidy(f["name"])), f["size"], int(bool(h)), h.get("file"),
-                     h.get("proto"), h.get("desc"), h.get("status"), h.get("notes"), h.get("port")))
+                     h.get("proto"), h.get("desc"), h.get("status"), h.get("notes"), h.get("decomp")))
         con.executemany("INSERT INTO calls VALUES (?,?)", [(f["addr"], c) for c in f["callees"]])
         con.executemany("INSERT INTO dref VALUES (?,?)", [(f["addr"], d) for d in f["drefs"]])
         con.executemany("INSERT INTO access VALUES (?,?,?,?)", [(f["addr"], s, o, rw) for s, o, rw in f["fields"]])
@@ -97,7 +97,7 @@ def index(game="wcw", quiet=False):
         if addr not in seen:
             con.execute("INSERT INTO func VALUES (?,?,?,?,?,?,?,?,?,?)",
                         (addr, h["name"], None, 1, h["file"], h.get("proto"), h.get("desc"),
-                         h.get("status"), h.get("notes"), h.get("port")))
+                         h.get("status"), h.get("notes"), h.get("decomp")))
     for d in sym.data:
         con.execute("INSERT INTO data VALUES (?,?,?,?,?,?)",
                     (d["addr"], d["name"], d.get("type"), d.get("desc"), d.get("status"), d["file"]))
@@ -125,7 +125,7 @@ def index(game="wcw", quiet=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--game", default="wcw")
+    ap.add_argument("--game", default="worldtour")
     ap.add_argument("--ida", action="store_true", help="rebuild the IDA database and export first")
     args = ap.parse_args()
     if args.ida:
