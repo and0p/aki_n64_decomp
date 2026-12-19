@@ -1,0 +1,12 @@
+dj-segment 1
+id: 3946cbbb-1603-488a-b4c3-863b48459859
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 78
+title: Run Direction (none)
+tags: gameplay running direction none
+nm-case: run-direction-none
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Run Direction (none)
+8 P1 ANALOG RIGHT Y 32767
+12 P1 ANALOG RIGHT Y 0

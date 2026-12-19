@@ -202,5 +202,6 @@ lying side are applied; without flags80 0x01, frames inside the active window (b
 - `wrestler_joints_update`: copies the model's world joint positions into the record (+0x120 on,
   12 bytes each), used for hit tests and placement.
 - `damage_history_tick`: every 30 frames moves each wrestler's damage history on one second.
-- `health_regen`: every 90 frames (60 with +0xF3 bit 2) adds the attribute regen values.
+- `health_regen`: every 60 frames adds attrs +3 (90 frames and attrs +4 while bleeding, +0xF3 0x02);
+  called from standing (0x01), not here (corrected 2026-12-13, `damage_and_spirit.md`).
 - `objects_update`: weapons and props.

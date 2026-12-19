@@ -172,6 +172,12 @@ From `ai_decide_in_ring` for an opponent slumped in the corner (situation 20) or
 - Last: table 0x8014571C (**50% strike (6), 50% follow-up strikes (9)**) or 0x80145728 (**50% engage (1),
   50% grapple (2)**).
 
+
+**When the CPU is the one slumped in the corner** (code 2026-12-13): situation 20 puts it in mode 31
+(`ai_mode_31_ground_hold`, step 1), which mashes A+B+L+R on skill × the struggle rate and never pushes
+the stick, so a CPU leaves the slump early rather than staying in it; its corner lock-up menu is only
+open while the escape count (`escape_time` op 2) lasts, which is longer the lower its health and spirit
+(`grapples.md`).
 ### Ring vs floor (`ai_decide_ring_vs_floor`, 0x800F2BBC)
 
 The CPU in the ring, its opponent on the floor (first pass 2026-11-02):

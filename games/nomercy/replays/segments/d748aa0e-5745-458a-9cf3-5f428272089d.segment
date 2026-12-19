@@ -1,0 +1,12 @@
+dj-segment 1
+id: d748aa0e-5745-458a-9cf3-5f428272089d
+parent: 6092da38-f078-44a7-8599-17afc1ea03a7
+frames: 304
+title: Rear Carry
+tags: gameplay lockup carry rear
+nm-case: lockup-rear-carry
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Rear Carry
+8 P1 ANALOG RIGHT Y -32767
+12 P1 ANALOG RIGHT Y 0

@@ -1,0 +1,47 @@
+dj-segment 1
+id: 4bff8d77-49e2-4c19-be92-c529bc62c435
+parent: d31f4d95-7158-47c1-9d44-503c4e95e8d2
+title: Handicap Match
+frames: 1377
+tags: match cfg-handicap
+nm-config: Exhibition; Handicap; default rules; The Rock (P1) & Steve Austin (P2) vs The Undertaker (P3)
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x15a054) != 0
+---
+10 P1 JOYPAD DOWN 1
+18 P1 JOYPAD DOWN 0
+42 P1 JOYPAD DOWN 1
+50 P1 JOYPAD DOWN 0
+74 P1 JOYPAD DOWN 1
+82 P1 JOYPAD DOWN 0
+109 [EVENT] Handicap Match
+109 P1 JOYPAD B 1
+113 P1 JOYPAD B 0
+174 [EVENT] every slot human
+174 P1 JOYPAD START 1
+178 P1 JOYPAD START 0
+314 [EVENT] P1 selects The Rock
+314 P1 JOYPAD B 1
+318 P1 JOYPAD B 0
+384 P2 JOYPAD RIGHT 1
+388 P2 JOYPAD RIGHT 0
+416 P2 JOYPAD RIGHT 1
+420 P2 JOYPAD RIGHT 0
+456 [EVENT] P2 selects Steve Austin
+456 P2 JOYPAD B 1
+460 P2 JOYPAD B 0
+526 P3 JOYPAD DOWN 1
+530 P3 JOYPAD DOWN 0
+558 P3 JOYPAD LEFT 1
+562 P3 JOYPAD LEFT 0
+590 P3 JOYPAD LEFT 1
+594 P3 JOYPAD LEFT 0
+630 [EVENT] P3 selects The Undertaker
+630 P3 JOYPAD B 1
+634 P3 JOYPAD B 0
+800 [EVENT] Match description exited with START
+800 P1 JOYPAD START 1
+804 P1 JOYPAD START 0
+1182 [EVENT] Skip the entrances with START
+1182 P1 JOYPAD START 1
+1186 P1 JOYPAD START 0
+1376 [EVENT] Every wrestler in control

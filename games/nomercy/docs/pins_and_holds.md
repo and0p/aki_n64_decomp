@@ -20,7 +20,8 @@ All in frames; negative results become 0; every op except 1 and 3 is **0 in fini
 | 7 | held upside down (0x34) | (100 − (spirit / 2 + health / 4)) × 4, × 8 against a strong hold (flags78 0x04) |
 | 10 | hanging on the cage (0xC6, 0xCA) | (100 − (spirit / 2 + health / 4)) × 4 |
 
-- **finisher_heat** (+0xBE) is set to 180 when the wrestler is beaten (flags8c 0x800 Beaten: a give-up that was not a fall, a TKO stop, or the end of a cut under a guest referee).
+- **finisher_heat** (+0xBE) also holds the size of the last health change from a hit (`wrestler_add_health`
+  modes 0 and 2 set it to |amount|; code 2026-12-13), so a big hit means a longer time down. It is set to 180 when the wrestler is beaten (flags8c 0x800 Beaten: a give-up that was not a fall, a TKO stop, or the end of a cut under a guest referee).
 - **down_count** (+0xCE) counts knockdowns this match (state 0x31 adds one each time; two fewer after
   a finisher: the attacker's flags8c 0x04, moves 70 / 81). Standing clears it.
 - **pin_count** (+0xBA) counts pins taken this match.
@@ -45,6 +46,11 @@ finisher on the same wrestler gives 540 + 180 − 60 + 80 = 740.
   control stick pushed past 40** on either axis; `frame_loop.md`).
 - Under the battle royal rule (g_match_rules 0x400) a wrestler down on the floor is eliminated
   (end_flags 0x10).
+- In RAM (2026-12-13, the bot in `tools/bots/nomercy2`): after the same move, time down was about 0 / 12 / 48 / 80
+  ticks at full health / 200 / 155 / 110, as op 0 gives; health comes back while standing
+  (`damage_and_spirit.md`), so a wrestler hit again later goes down for less. A lying wrestler can be in
+  0x31 step 6 without flags80 0x08 (lying), on its way up into 0x32 (dazed); a pin or ground grapple
+  then does nothing.
 - Hit while down: **0x63** (by a weapon on the ground 0x28, or a dive landing), back to 0x31 after about
   35 VIs.
 
@@ -115,7 +121,8 @@ instead of getting up (unless it is out of the fall, flags_f1 0x01); in 0x45 / 0
 time runs out while the stick is pushed, it is held at 0, so **the pinned wrestler does not kick out**
 (letting a player stay down on purpose, at the cost of the fall); 0xA7 (staying down, breaking a
 pick-up) starts its duck-back on it; and on the turnbuckle perch (0x0A) it sets flags84 0x04 (the
-taunt up there).
+taunt up there). Slumped in the corner (0x18 step 4) a pushed stick holds the escape count at 0 too,
+so the wrestler stays slumped and can be grabbed for the corner moves (RAM 2026-12-13, `grapples.md`).
 
 ## Mashing (`mash_count`, 0x80132C30)
 

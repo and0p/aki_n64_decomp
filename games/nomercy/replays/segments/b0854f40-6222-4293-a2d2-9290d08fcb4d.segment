@@ -1,0 +1,14 @@
+dj-segment 1
+id: b0854f40-6222-4293-a2d2-9290d08fcb4d
+parent: b95c8fd5-99db-4ae6-8f52-589643d8bccc
+frames: 226
+title: Weak B (down)
+tags: gameplay lockup move weak
+nm-case: lockup-front-weak-b-down
+nm-goal: s16(RAM:0x159c98) == 20
+---
+0 [EVENT] Weak B (down)
+8 P1 JOYPAD DOWN 1
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD DOWN 0
+12 P1 JOYPAD Y 0

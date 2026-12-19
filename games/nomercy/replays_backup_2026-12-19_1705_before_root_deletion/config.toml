@@ -1,0 +1,205 @@
+format = 2
+dj = "0.1.0"
+name = "No Mercy"
+
+[rom]
+sha256 = "fc561fce443010b114cc8ea41226772b7b2a2d33055be163fad91ac9c3b096cb"
+file = "baseline.z64"
+
+[core]
+name = "mupen64plus-next"
+build = "mupen64plus@15bada85+dj.3314c805"
+
+[core.options]
+mupen64plus-169screensize = "960x540"
+mupen64plus-43screensize = "640x480"
+mupen64plus-BackgroundMode = "OnePiece"
+mupen64plus-BilinearMode = "standard"
+mupen64plus-CorrectTexrectCoords = "Off"
+mupen64plus-CountPerOp = "0"
+mupen64plus-CountPerOpDenomPot = "0"
+mupen64plus-DitheringPattern = "False"
+mupen64plus-DitheringQuantization = "False"
+mupen64plus-EnableCopyAuxToRDRAM = "False"
+mupen64plus-EnableCopyColorFromRDRAM = "False"
+mupen64plus-EnableCopyColorToRDRAM = "Async"
+mupen64plus-EnableCopyDepthToRDRAM = "Software"
+mupen64plus-EnableEnhancedHighResStorage = "False"
+mupen64plus-EnableEnhancedTextureStorage = "False"
+mupen64plus-EnableFBEmulation = "True"
+mupen64plus-EnableFragmentDepthWrite = "True"
+mupen64plus-EnableHWLighting = "False"
+mupen64plus-EnableHiResAltCRC = "False"
+mupen64plus-EnableInaccurateTextureCoordinates = "False"
+mupen64plus-EnableLODEmulation = "True"
+mupen64plus-EnableLegacyBlending = "False"
+mupen64plus-EnableN64DepthCompare = "False"
+mupen64plus-EnableNativeResFactor = "0"
+mupen64plus-EnableNativeResTexrects = "Disabled"
+mupen64plus-EnableOverscan = "Enabled"
+mupen64plus-EnableShadersStorage = "True"
+mupen64plus-EnableTexCoordBounds = "False"
+mupen64plus-EnableTextureCache = "True"
+mupen64plus-FXAA = "0"
+mupen64plus-ForceDisableExtraMem = "False"
+mupen64plus-FrameDuping = "False"
+mupen64plus-Framerate = "Original"
+mupen64plus-GLideN64IniBehaviour = "late"
+mupen64plus-HybridFilter = "True"
+mupen64plus-IgnoreTLBExceptions = "False"
+mupen64plus-MaxHiResTxVramLimit = "0"
+mupen64plus-MaxTxCacheSize = "8000"
+mupen64plus-MultiSampling = "0"
+mupen64plus-OverscanBottom = "0"
+mupen64plus-OverscanLeft = "0"
+mupen64plus-OverscanRight = "0"
+mupen64plus-OverscanTop = "0"
+mupen64plus-RDRAMImageDitheringMode = "False"
+mupen64plus-ThreadedRenderer = "False"
+mupen64plus-alt-map = "False"
+mupen64plus-angrylion-multithread = "all threads"
+mupen64plus-angrylion-overscan = "disabled"
+mupen64plus-angrylion-sync = "Low"
+mupen64plus-angrylion-vioverlay = "Filtered"
+mupen64plus-aspect = "4:3"
+mupen64plus-astick-deadzone = "15"
+mupen64plus-astick-sensitivity = "100"
+mupen64plus-cpucore = "pure_interpreter"
+mupen64plus-d-cbutton = "C3"
+mupen64plus-l-cbutton = "C2"
+mupen64plus-pak1 = "memory"
+mupen64plus-pak2 = "none"
+mupen64plus-pak3 = "none"
+mupen64plus-pak4 = "none"
+mupen64plus-parallel-rdp-deinterlace-method = "Bob"
+mupen64plus-parallel-rdp-dither-filter = "True"
+mupen64plus-parallel-rdp-divot-filter = "True"
+mupen64plus-parallel-rdp-downscaling = "disable"
+mupen64plus-parallel-rdp-gamma-dither = "True"
+mupen64plus-parallel-rdp-native-tex-rect = "True"
+mupen64plus-parallel-rdp-native-texture-lod = "False"
+mupen64plus-parallel-rdp-overscan = "0"
+mupen64plus-parallel-rdp-super-sampled-read-back = "False"
+mupen64plus-parallel-rdp-super-sampled-read-back-dither = "True"
+mupen64plus-parallel-rdp-synchronous = "True"
+mupen64plus-parallel-rdp-upscaling = "1x"
+mupen64plus-parallel-rdp-vi-aa = "True"
+mupen64plus-parallel-rdp-vi-bilinear = "True"
+mupen64plus-r-cbutton = "C1"
+mupen64plus-rdp-plugin = "gliden64"
+mupen64plus-rsp-plugin = "hle"
+mupen64plus-txCacheCompression = "True"
+mupen64plus-txEnhancementMode = "None"
+mupen64plus-txFilterIgnoreBG = "True"
+mupen64plus-txFilterMode = "None"
+mupen64plus-txHiresEnable = "False"
+mupen64plus-txHiresFullAlphaChannel = "False"
+mupen64plus-u-cbutton = "C4"
+mupen64plus-virefresh = "Auto"
+
+[[ports]]
+port = 1
+device = "JOYPAD"
+hide = [
+    "A",
+    "X",
+    "R2",
+]
+
+[ports.labels]
+B = "A"
+L = "L"
+L2 = "Z"
+"LEFT X" = "Stick X"
+"LEFT Y" = "Stick Y"
+R = "R"
+"RIGHT X+" = "C Right"
+"RIGHT X-" = "C Left"
+"RIGHT Y+" = "C Down"
+"RIGHT Y-" = "C Up"
+Y = "B"
+
+[[ports]]
+port = 2
+device = "JOYPAD"
+hide = [
+    "A",
+    "X",
+    "R2",
+]
+
+[ports.labels]
+B = "A"
+L = "L"
+L2 = "Z"
+"LEFT X" = "Stick X"
+"LEFT Y" = "Stick Y"
+R = "R"
+"RIGHT X+" = "C Right"
+"RIGHT X-" = "C Left"
+"RIGHT Y+" = "C Down"
+"RIGHT Y-" = "C Up"
+Y = "B"
+
+[[ports]]
+port = 3
+device = "JOYPAD"
+hide = [
+    "A",
+    "X",
+    "R2",
+]
+
+[ports.labels]
+B = "A"
+L = "L"
+L2 = "Z"
+"LEFT X" = "Stick X"
+"LEFT Y" = "Stick Y"
+R = "R"
+"RIGHT X+" = "C Right"
+"RIGHT X-" = "C Left"
+"RIGHT Y+" = "C Down"
+"RIGHT Y-" = "C Up"
+Y = "B"
+
+[[ports]]
+port = 4
+device = "JOYPAD"
+hide = [
+    "A",
+    "X",
+    "R2",
+]
+
+[ports.labels]
+B = "A"
+L = "L"
+L2 = "Z"
+"LEFT X" = "Stick X"
+"LEFT Y" = "Stick Y"
+R = "R"
+"RIGHT X+" = "C Right"
+"RIGHT X-" = "C Left"
+"RIGHT Y+" = "C Down"
+"RIGHT Y-" = "C Up"
+Y = "B"
+
+[hash]
+regions = [
+    "RAM",
+    "SRAM",
+]
+# The framebuffers, which the graphics plugin copies into RAM and a save state does not
+# carry: they depend on what ran before, so they are left out of state hashes.
+exclude = ["RAM:0x38F800-0x3FFFFF"]
+
+[cache]
+preset = "large"
+# Zeroed in stored snapshots, so snapshots share them.
+exclude = ["RAM:0x38F800-0x3FFFFF"]
+
+[tick]
+# match_tick (0x80114514, in the match overlay): one call per game logic tick. Outside a match
+# other code may sit at this address, so ticks only mean something during a match.
+exec = "RDRAM:0x114514"

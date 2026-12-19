@@ -1,4 +1,4 @@
-format = 1
+format = 2
 dj = "0.1.0"
 name = "No Mercy"
 
@@ -149,7 +149,6 @@ hide = [
     "X",
     "R2",
 ]
-hidden = true
 
 [ports.labels]
 B = "A"
@@ -172,7 +171,6 @@ hide = [
     "X",
     "R2",
 ]
-hidden = true
 
 [ports.labels]
 B = "A"
@@ -200,3 +198,8 @@ exclude = ["RAM:0x38F800-0x3FFFFF"]
 preset = "large"
 # Zeroed in stored snapshots, so snapshots share them.
 exclude = ["RAM:0x38F800-0x3FFFFF"]
+
+[tick]
+# match_tick (0x80114514, in the match overlay): one call per game logic tick. Outside a match
+# other code may sit at this address, so ticks only mean something during a match.
+exec = "RDRAM:0x114514"

@@ -1,0 +1,14 @@
+dj-segment 1
+id: 468a38ee-90e6-4d08-bdf4-ec56eb77617f
+parent: f8b43771-47da-4d71-8431-98165b56f523
+frames: 72
+title: P1 Running
+tags: hub cfg-exhibition
+nm-situation: P1 running at P2, both in the ring
+nm-goal: s32(RAM:0x1599a4) == 3 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] P1 go_to -150,0 ring
+0 [EVENT] P2 go_to 50,0 ring
+0 P1 JOYPAD LEFT 1
+68 P1 JOYPAD LEFT 0
+68 P1 ANALOG RIGHT Y 32767

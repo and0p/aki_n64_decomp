@@ -9,7 +9,10 @@ straight from the disassembly). Names in `symbols/nomercy/`; World Tour's equiva
 - `health` (+0xAA) 0 to `health_max` (+0xAC), 255 at the start; `wrestler_add_health` caps and floors it.
 - Every hit takes a quarter of its damage off health_max too (not below 64; skipped for moves with flags
   0x8000000), so a beaten wrestler cannot regain as much.
-- `health_regen`: every 90 frames (60 with +0xF3 bit 2) adds attrs +3 / +4. (`run_in_fresh_clear`, once
+- `health_regen`: **every 60 frames adds attrs +3; with bonus_flags (+0xF3) 0x02, bleeding, every 90
+  frames attrs +4** (corrected 2026-12-13 from the code, `nm_stand.cpp`; in RAM both wrestlers at 100
+  health gained 4 every 60 ticks). It ticks only in standing (0x01, `state_01_stand`), which also clears
+  down_count. (`run_in_fresh_clear`, once
   read as a regeneration gate, only clears a run-in's fresh flag flags_f1 0x02 when its health_max drops
   below 249; code 2026-11-02.)
 - Thresholds in the code: 0 rolls a run-in for that side (below); below 49 the receiver gains 3 more

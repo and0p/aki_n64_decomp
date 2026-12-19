@@ -1,0 +1,12 @@
+dj-segment 1
+id: 9a15c2da-b791-4b0f-835a-a745059d6e5d
+parent: b95c8fd5-99db-4ae6-8f52-589643d8bccc
+frames: 98
+title: Release
+tags: gameplay lockup release
+nm-case: lockup-release
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Release
+8 P1 JOYPAD R 1
+12 P1 JOYPAD R 0

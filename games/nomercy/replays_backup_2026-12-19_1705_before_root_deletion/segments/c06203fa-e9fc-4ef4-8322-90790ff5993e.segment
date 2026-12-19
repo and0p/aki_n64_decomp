@@ -1,0 +1,26 @@
+dj-segment 1
+id: c06203fa-e9fc-4ef4-8322-90790ff5993e
+parent: 403dace5-0154-4712-a1c0-e1f9be12cdbc
+frames: 127
+title: Ropes
+tags: hub cfg-exhibition-v2
+nm-situation: P2 at the ropes, P1 in reach
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1 && f32(RAM:0x159de4) > 150 && f32(RAM:0x159dec) > -40 && f32(RAM:0x159dec) < 40 && f32(RAM:0x159c48) < 75
+---
+7 [EVENT] P1 go_to 105,0 ring
+7 [EVENT] P2 go_to 165,0 ring
+7 P1 JOYPAD RIGHT 1
+7 P1 JOYPAD UP 1
+7 P2 JOYPAD DOWN 1
+59 P2 JOYPAD LEFT 1
+63 P1 JOYPAD UP 0
+67 P2 JOYPAD LEFT 0
+67 P2 JOYPAD DOWN 0
+71 P1 JOYPAD UP 1
+79 P1 JOYPAD UP 0
+87 P1 JOYPAD UP 1
+95 P1 JOYPAD UP 0
+103 P1 JOYPAD UP 1
+111 P1 JOYPAD UP 0
+119 P1 JOYPAD UP 1
+123 P1 JOYPAD UP 0

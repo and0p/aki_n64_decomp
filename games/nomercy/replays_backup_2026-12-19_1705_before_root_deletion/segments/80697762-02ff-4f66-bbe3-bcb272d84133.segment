@@ -1,0 +1,12 @@
+dj-segment 1
+id: 80697762-02ff-4f66-bbe3-bcb272d84133
+parent: ae613440-8005-43d8-95b3-e91035aeda83
+frames: 112
+title: Landing Attack (Outside)
+tags: gameplay turnbuckle outside aerial
+nm-case: turnbuckle-outside-landing
+nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159d92) < 255
+---
+0 [EVENT] Landing Attack (Outside)
+0 P1 JOYPAD B 1
+8 P1 JOYPAD B 0

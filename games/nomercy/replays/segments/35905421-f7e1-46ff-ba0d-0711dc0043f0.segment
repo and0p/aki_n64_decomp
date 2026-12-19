@@ -1,0 +1,12 @@
+dj-segment 1
+id: 35905421-f7e1-46ff-ba0d-0711dc0043f0
+parent: 6092da38-f078-44a7-8599-17afc1ea03a7
+frames: 490
+title: Rear Weak A (none)
+tags: gameplay lockup move rear weak
+nm-case: lockup-rear-weak-a-none
+nm-goal: s16(RAM:0x159c98) == 73
+---
+0 [EVENT] Rear Weak A (none)
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0

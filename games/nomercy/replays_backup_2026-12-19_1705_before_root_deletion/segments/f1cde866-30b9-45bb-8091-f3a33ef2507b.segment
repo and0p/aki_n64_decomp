@@ -1,0 +1,12 @@
+dj-segment 1
+id: f1cde866-30b9-45bb-8091-f3a33ef2507b
+parent: b95c8fd5-99db-4ae6-8f52-589643d8bccc
+frames: 58
+title: Switch (Weak)
+tags: gameplay lockup switch weak
+nm-case: lockup-switch-weak
+nm-goal: s32(RAM:0x1599a4) == 0x51 && (u32(RAM:0x159a08) & 0x80) != 0
+---
+0 [EVENT] Switch (Weak)
+8 P1 JOYPAD L 1
+12 P1 JOYPAD L 0

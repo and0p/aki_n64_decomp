@@ -3,9 +3,6 @@ id: 1a714d66-c3fd-4539-a5b9-e43df84bce4c
 parent: ba91f83f-34d3-423b-9408-7afa2bbabdc9
 title: Skip Intro
 frames: 331
-start-frame: 1710
-start-hash: e9a0852a4cdf26925e553cffa2f21d21
-end-hash: 5588c554fd0a7b575a74cb1fdd600b10
 ---
 75 [EVENT] Skip intro with start
 76 P1 JOYPAD START 1

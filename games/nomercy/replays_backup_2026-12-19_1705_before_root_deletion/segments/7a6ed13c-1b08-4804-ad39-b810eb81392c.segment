@@ -1,0 +1,15 @@
+dj-segment 1
+id: 7a6ed13c-1b08-4804-ad39-b810eb81392c
+parent: 9c0e886b-3a1d-4227-b997-3e8f8bec378e
+frames: 178
+title: P1 on Floor
+tags: hub cfg-exhibition
+nm-situation: P1 on the floor, P2 in the ring
+nm-goal: u16(RAM:0x159a12) == 4 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] P1 go_to 338,-130 floor allow=leave_ring
+0 P1 JOYPAD RIGHT 1
+6 P1 ANALOG RIGHT Y -32767
+10 P1 JOYPAD RIGHT 0
+10 P1 ANALOG RIGHT Y 0
+62 P1 JOYPAD DOWN 1

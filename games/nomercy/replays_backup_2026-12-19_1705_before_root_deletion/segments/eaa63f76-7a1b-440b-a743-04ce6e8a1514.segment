@@ -1,0 +1,24 @@
+dj-segment 1
+id: eaa63f76-7a1b-440b-a743-04ce6e8a1514
+parent: f8b43771-47da-4d71-8431-98165b56f523
+frames: 282
+title: Opponent on Apron
+tags: hub cfg-exhibition
+nm-situation: A in the ring, D on the right-hand apron, in reach across the ropes
+nm-goal: u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 2 && f32(RAM:0x159c48) < 90
+---
+0 [EVENT] P1 go_to 195,110 ring
+0 [EVENT] P2 go_to 265,110 apron allow=leave_ring
+0 P1 JOYPAD UP 1
+0 P1 JOYPAD RIGHT 1
+0 P2 JOYPAD RIGHT 1
+44 P1 JOYPAD UP 0
+48 P1 JOYPAD UP 1
+60 P1 JOYPAD UP 0
+68 P1 JOYPAD UP 1
+78 P2 ANALOG RIGHT Y -32767
+82 P2 ANALOG RIGHT Y 0
+82 P2 JOYPAD RIGHT 0
+88 P1 JOYPAD UP 0
+92 P1 JOYPAD RIGHT 0
+206 P2 JOYPAD UP 1

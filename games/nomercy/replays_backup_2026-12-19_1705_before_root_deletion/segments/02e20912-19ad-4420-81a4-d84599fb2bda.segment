@@ -1,0 +1,30 @@
+dj-segment 1
+id: 02e20912-19ad-4420-81a4-d84599fb2bda
+parent: 48289de4-d891-4c17-a988-080c3b4bd868
+frames: 390
+title: Opponent Downed
+tags: hub cfg-exhibition-v2 poked
+nm-situation: P1 perched on the top-left turnbuckle, P2 lying on its back in the ring
+nm-goal: s32(RAM:0x1599a4) == 0x0A && s32(RAM:0x1599a8) == 3 && s32(RAM:0x159cfc) == 0x31 && (u16(RAM:0x159d68) & 8) != 0 && s32(RAM:0x159d00) >= 2 && (u16(RAM:0x159d72) & 1) == 0
+---
+8 [EVENT] P1 grapple_move A up
+8 [WRITE] RAM 0x159d91 00
+8 [WRITE] RAM 0x159d90 28
+8 P1 JOYPAD DOWN 1
+8 P1 JOYPAD RIGHT 1
+20 P1 JOYPAD DOWN 0
+20 P1 JOYPAD RIGHT 0
+20 P1 JOYPAD B 1
+24 P1 JOYPAD B 0
+68 P1 JOYPAD UP 1
+68 P1 JOYPAD B 1
+72 P1 JOYPAD UP 0
+72 P1 JOYPAD B 0
+210 [EVENT] P1 climb top-left
+210 P1 JOYPAD LEFT 1
+218 P1 JOYPAD UP 1
+224 P1 ANALOG RIGHT Y 32767
+228 P1 JOYPAD UP 0
+228 P1 ANALOG RIGHT Y 0
+228 P1 JOYPAD LEFT 0
+228 P1 JOYPAD B 1

@@ -1,0 +1,14 @@
+dj-segment 1
+id: d5761870-f3e6-4603-b4ea-d327bf3fcc73
+parent: eaa63f76-7a1b-440b-a743-04ce6e8a1514
+frames: 62
+title: Opponent on Floor
+tags: hub cfg-exhibition
+nm-situation: P1 in the ring, P2 on the floor beyond the right-hand side
+nm-goal: u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] P2 go_to 342,109 floor allow=leave_ring
+0 P2 JOYPAD RIGHT 1
+6 P2 ANALOG RIGHT Y -32767
+10 P2 JOYPAD RIGHT 0
+10 P2 ANALOG RIGHT Y 0

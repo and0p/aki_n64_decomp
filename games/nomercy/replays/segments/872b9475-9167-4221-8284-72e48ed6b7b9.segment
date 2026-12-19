@@ -1,0 +1,13 @@
+dj-segment 1
+id: 872b9475-9167-4221-8284-72e48ed6b7b9
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 92
+title: Front Lock-up Strong
+tags: hub cfg-exhibition-v2
+nm-situation: front strong lock-up, A at step 2
+nm-goal: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x1599a8) == 2 && s32(RAM:0x159cfc) == 0x52 && (u32(RAM:0x159a08) & 0x04) != 0 && (u32(RAM:0x159a08) & 0x80) == 0 && (u32(RAM:0x159a08) & 0x100) == 0
+---
+8 P1 JOYPAD RIGHT 1
+16 P1 JOYPAD RIGHT 0
+16 P1 JOYPAD B 1
+40 P1 JOYPAD B 0

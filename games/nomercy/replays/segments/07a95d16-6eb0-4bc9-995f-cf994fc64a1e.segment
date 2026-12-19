@@ -1,0 +1,39 @@
+dj-segment 1
+id: 07a95d16-6eb0-4bc9-995f-cf994fc64a1e
+parent: 189f8936-4111-4832-9e22-426e0837f32b
+title: Hardcore Count Out
+frames: 1230
+tags: match cfg-singles-hardcore
+nm-config: Exhibition; Single; Count Out: Hardcore, the rest default; The Rock (P1) vs Steve Austin (P2)
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0
+---
+40 [EVENT] 1P vs 2P; to the RULES tab
+40 P1 JOYPAD R 1
+44 P1 JOYPAD R 0
+80 P1 JOYPAD R 1
+84 P1 JOYPAD R 0
+130 P1 JOYPAD DOWN 1
+134 P1 JOYPAD DOWN 0
+162 [EVENT] Count Out: Hardcore
+162 P1 JOYPAD LEFT 1
+166 P1 JOYPAD LEFT 0
+202 [EVENT] rules set
+202 P1 JOYPAD START 1
+206 P1 JOYPAD START 0
+342 [EVENT] P1 selects The Rock
+342 P1 JOYPAD B 1
+346 P1 JOYPAD B 0
+412 P2 JOYPAD RIGHT 1
+416 P2 JOYPAD RIGHT 0
+444 P2 JOYPAD RIGHT 1
+448 P2 JOYPAD RIGHT 0
+484 [EVENT] P2 selects Steve Austin
+484 P2 JOYPAD B 1
+488 P2 JOYPAD B 0
+654 [EVENT] Match description exited with START
+654 P1 JOYPAD START 1
+658 P1 JOYPAD START 0
+1036 [EVENT] Skip the entrances with START
+1036 P1 JOYPAD START 1
+1040 P1 JOYPAD START 0
+1229 [EVENT] Every wrestler in control

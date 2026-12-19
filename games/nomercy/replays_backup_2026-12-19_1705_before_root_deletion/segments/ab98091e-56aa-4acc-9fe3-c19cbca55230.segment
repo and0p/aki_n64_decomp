@@ -1,0 +1,22 @@
+dj-segment 1
+id: ab98091e-56aa-4acc-9fe3-c19cbca55230
+parent: bf685460-d0df-4874-8c90-fcc939c0f812
+frames: 83
+title: Grapple Range
+tags: hub cfg-singles
+nm-situation: A facing D in reach, mid-ring, nothing attempted
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1 && f32(RAM:0x159c48) < 75
+---
+0 [EVENT] P1 go_to -10,0 ring
+0 [EVENT] P2 go_to 50,0 ring
+0 P1 JOYPAD RIGHT 1
+0 P1 JOYPAD UP 1
+0 P2 JOYPAD DOWN 1
+0 P2 JOYPAD LEFT 1
+47 P2 JOYPAD LEFT 0
+55 P2 JOYPAD LEFT 1
+63 P2 JOYPAD LEFT 0
+71 P2 JOYPAD LEFT 1
+75 P2 JOYPAD DOWN 0
+75 P2 JOYPAD LEFT 0
+79 P1 JOYPAD RIGHT 0

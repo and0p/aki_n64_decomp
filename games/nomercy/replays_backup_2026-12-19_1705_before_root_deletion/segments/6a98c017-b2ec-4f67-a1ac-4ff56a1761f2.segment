@@ -1,0 +1,11 @@
+dj-segment 1
+id: 6a98c017-b2ec-4f67-a1ac-4ff56a1761f2
+parent: aaf442be-141d-4c79-a660-9568580c3317
+frames: 150
+title: Corner Hang
+tags: hub cfg-exhibition poked
+nm-situation: P2 held upside down in the corner, P1 standing in reach
+nm-goal: s32(RAM:0x159cfc) == 0x34 && s32(RAM:0x1599a4) == 1
+---
+0 P1 JOYPAD L 1
+4 P1 JOYPAD L 0

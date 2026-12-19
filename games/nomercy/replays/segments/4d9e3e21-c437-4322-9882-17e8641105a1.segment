@@ -3,9 +3,6 @@ id: 4d9e3e21-c437-4322-9882-17e8641105a1
 parent: 1a714d66-c3fd-4539-a5b9-e43df84bce4c
 title: Special
 frames: 2000
-start-hash: 5588c554fd0a7b575a74cb1fdd600b10
-end-hash: 81a1b6d730edb689e70ae276b51264f0
-start-frame: 2041
 ---
 21 [EVENT] taunt
 23 P1 ANALOG LEFT X -32767

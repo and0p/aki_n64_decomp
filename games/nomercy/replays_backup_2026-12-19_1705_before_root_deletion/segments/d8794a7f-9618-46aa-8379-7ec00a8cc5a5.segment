@@ -1,0 +1,14 @@
+dj-segment 1
+id: d8794a7f-9618-46aa-8379-7ec00a8cc5a5
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 42
+title: Run Direction (DOWN)
+tags: gameplay running direction down
+nm-case: run-direction-down
+nm-goal: s32(RAM:0x1599a4) == 4 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Run Direction (DOWN)
+8 P1 ANALOG RIGHT Y 32767
+8 P1 JOYPAD DOWN 1
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD DOWN 0

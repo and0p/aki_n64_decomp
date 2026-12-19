@@ -1,0 +1,50 @@
+dj-segment 1
+id: 6d3f5b04-0e46-4313-84aa-0b2fc7aca245
+parent: 7889dd5c-90d4-4166-a458-91b7e5c4ed49
+title: Guest Referee
+frames: 1460
+tags: match cfg-guest-ref
+nm-config: Multi Play; Guest Referee; Single; default rules; The Undertaker (P1, referee); The Rock (P2) vs Steve Austin (P3)
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x15a054) != 0
+---
+20 P1 JOYPAD DOWN 1
+28 P1 JOYPAD DOWN 0
+52 P1 JOYPAD DOWN 1
+60 P1 JOYPAD DOWN 0
+84 P1 JOYPAD DOWN 1
+92 P1 JOYPAD DOWN 0
+116 P1 JOYPAD DOWN 1
+124 P1 JOYPAD DOWN 0
+156 [EVENT] Guest Referee
+156 P1 JOYPAD START 1
+162 P1 JOYPAD START 0
+217 [EVENT] Single Match
+217 P1 JOYPAD B 1
+221 P1 JOYPAD B 0
+282 [EVENT] REF. 2P vs 3P
+282 P1 JOYPAD START 1
+286 P1 JOYPAD START 0
+422 P1 JOYPAD DOWN 1
+426 P1 JOYPAD DOWN 0
+462 [EVENT] P1 selects The Undertaker (referee)
+462 P1 JOYPAD B 1
+466 P1 JOYPAD B 0
+532 P2 JOYPAD UP 1
+536 P2 JOYPAD UP 0
+572 [EVENT] P2 selects The Rock
+572 P2 JOYPAD B 1
+576 P2 JOYPAD B 0
+642 P3 JOYPAD RIGHT 1
+646 P3 JOYPAD RIGHT 0
+674 P3 JOYPAD RIGHT 1
+678 P3 JOYPAD RIGHT 0
+714 [EVENT] P3 selects Steve Austin
+714 P3 JOYPAD B 1
+718 P3 JOYPAD B 0
+884 [EVENT] Match description exited with START
+884 P1 JOYPAD START 1
+888 P1 JOYPAD START 0
+1266 [EVENT] Skip the entrances with START
+1266 P1 JOYPAD START 1
+1270 P1 JOYPAD START 0
+1459 [EVENT] Every wrestler in control

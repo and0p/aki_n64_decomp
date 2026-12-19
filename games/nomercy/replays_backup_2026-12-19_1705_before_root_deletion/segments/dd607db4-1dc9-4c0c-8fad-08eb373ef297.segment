@@ -1,0 +1,12 @@
+dj-segment 1
+id: dd607db4-1dc9-4c0c-8fad-08eb373ef297
+parent: 4b5527b9-f300-4e2a-a87e-f21ab1edf095
+frames: 360
+title: Corner Front Weak A
+tags: gameplay lockup move corner weak
+nm-case: lockup-corner-weak-a
+nm-goal: (s16(RAM:0x159c98) == 108 || s16(RAM:0x159c98) == 304)
+---
+0 [EVENT] Corner Front Weak A
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0

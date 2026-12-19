@@ -1,0 +1,14 @@
+dj-segment 1
+id: 1172887e-30ea-4199-8843-b97f91cbb669
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 440
+title: Strong B (down)
+tags: gameplay lockup move strong
+nm-case: lockup-front-strong-b-down
+nm-goal: s16(RAM:0x159c98) == 60
+---
+0 [EVENT] Strong B (down)
+8 P1 JOYPAD DOWN 1
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD DOWN 0
+12 P1 JOYPAD Y 0

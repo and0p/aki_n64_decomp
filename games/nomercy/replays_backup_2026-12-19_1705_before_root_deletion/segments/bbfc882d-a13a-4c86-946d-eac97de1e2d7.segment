@@ -1,0 +1,25 @@
+dj-segment 1
+id: bbfc882d-a13a-4c86-946d-eac97de1e2d7
+parent: bf685460-d0df-4874-8c90-fcc939c0f812
+frames: 87
+title: Low Health
+tags: hub cfg-singles poked
+nm-situation: D's health 5, standing in A's reach
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159d92) <= 5 && f32(RAM:0x159c48) < 75
+---
+0 [EVENT] P1 go_to -10,0 ring
+0 [EVENT] P2 go_to 50,0 ring
+0 P1 JOYPAD RIGHT 1
+0 P1 JOYPAD UP 1
+0 P2 JOYPAD DOWN 1
+0 P2 JOYPAD LEFT 1
+47 P2 JOYPAD LEFT 0
+55 P2 JOYPAD LEFT 1
+63 P2 JOYPAD LEFT 0
+71 P2 JOYPAD LEFT 1
+75 P2 JOYPAD DOWN 0
+75 P2 JOYPAD LEFT 0
+79 P1 JOYPAD RIGHT 0
+83 P1 JOYPAD UP 0
+83 [WRITE] RAM 0x159d91 00
+83 [WRITE] RAM 0x159d90 05

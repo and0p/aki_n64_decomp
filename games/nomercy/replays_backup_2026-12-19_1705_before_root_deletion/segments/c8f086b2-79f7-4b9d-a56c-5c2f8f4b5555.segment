@@ -1,0 +1,17 @@
+dj-segment 1
+id: c8f086b2-79f7-4b9d-a56c-5c2f8f4b5555
+parent: ae613440-8005-43d8-95b3-e91035aeda83
+frames: 192
+title: Missing Attack (Outside)
+tags: gameplay turnbuckle outside aerial
+nm-case: turnbuckle-outside-miss
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159d92) == 255 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Missing Attack (Outside)
+0 P1 JOYPAD B 1
+8 [EVENT] P2 go_to -480,100 floor
+8 P2 JOYPAD LEFT 1
+80 P2 JOYPAD DOWN 1
+84 P2 JOYPAD DOWN 0
+84 P2 JOYPAD LEFT 0
+84 P1 JOYPAD B 0

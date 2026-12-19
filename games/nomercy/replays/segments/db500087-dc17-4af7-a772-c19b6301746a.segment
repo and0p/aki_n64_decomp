@@ -1,0 +1,14 @@
+dj-segment 1
+id: db500087-dc17-4af7-a772-c19b6301746a
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 408
+title: Strong B (left)
+tags: gameplay lockup move strong
+nm-case: lockup-front-strong-b-left
+nm-goal: s16(RAM:0x159c98) == 50
+---
+0 [EVENT] Strong B (left)
+8 P1 JOYPAD LEFT 1
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD LEFT 0
+12 P1 JOYPAD Y 0

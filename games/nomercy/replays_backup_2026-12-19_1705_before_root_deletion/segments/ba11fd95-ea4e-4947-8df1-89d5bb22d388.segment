@@ -1,0 +1,12 @@
+dj-segment 1
+id: ba11fd95-ea4e-4947-8df1-89d5bb22d388
+parent: 02e20912-19ad-4420-81a4-d84599fb2bda
+frames: 300
+title: Missing Attack (Downed, Gets Up)
+tags: gameplay turnbuckle downed aerial self-down
+nm-case: turnbuckle-downed-miss
+nm-goal: s32(RAM:0x1599a4) == 0x31 && s16(RAM:0x159a3a) == 255 && s16(RAM:0x159d92) == 34
+---
+0 [EVENT] Missing Attack (Downed, Gets Up)
+0 P1 JOYPAD B 1
+88 P1 JOYPAD B 0

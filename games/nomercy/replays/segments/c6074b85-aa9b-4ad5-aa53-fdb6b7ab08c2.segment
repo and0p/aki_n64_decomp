@@ -1,0 +1,14 @@
+dj-segment 1
+id: c6074b85-aa9b-4ad5-aa53-fdb6b7ab08c2
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 320
+title: Strong A (left)
+tags: gameplay lockup move strong
+nm-case: lockup-front-strong-a-left
+nm-goal: s16(RAM:0x159c98) == 30
+---
+0 [EVENT] Strong A (left)
+8 P1 JOYPAD B 1
+8 P1 JOYPAD LEFT 1
+12 P1 JOYPAD B 0
+12 P1 JOYPAD LEFT 0

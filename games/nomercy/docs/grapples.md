@@ -177,6 +177,27 @@ a shove (0x0D / 0x0E) or putting the opponent onto the table or steps (0x0F / 0x
 announce tables, 25-27 the steps); not over the ropes in the ring under the battle royal rule
 (g_match_rules 0x400).
 
+**Aiming** (`whip_direction`, 0x8011B168; code, checked in RAM 2026-12-13 with the bot in `tools/bots/nomercy2`):
+the d-pad names a world direction, not one relative to the pair: UP +z, RIGHT +x, so the diagonals are
+the corners, UP+RIGHT (+230, +230), DOWN+RIGHT (+230, −230), DOWN+LEFT (−230, −230), UP+LEFT (−230,
++230). A choice within 768 angle units of the whipper's own facing (a whip into the whipper itself)
+is replaced by the side, or for a diagonal the corner, nearest behind the whipper; with no d-pad it
+is the side nearest behind. In RAM, a whipper facing 1798 sent UP+RIGHT to the top-right corner and
+the other three diagonals all to top-left (UP+LEFT by its own direction; DOWN+RIGHT at 1536 and
+DOWN+LEFT at 2560 both within 768 of the facing, so swapped for the corner behind). So from one
+lock-up only the corners away from the whipper's front can be reached. At an opponent already
+slumped in the corner the whip goes to the opposite corner.
+
+**The corner slump as a target** (RAM 2026-12-13): a whipped runner that reaches a free corner slumps
+(0x18). Steps 0-1 (the turn into the corner and the hit) last about 19 ticks; step 4, held by the
+escape count (`escape_time` op 2: 100 − (spirit / 2 + health / 4), with `recover_tick`, so mashing
+shortens it), lasted about 20 more at full health; step 5 is the rise. `grapple_start_pair` makes a
+grab a corner one (flags78 0x100) from the defender's frame_flags 0x02 / 0x04, which only steps 4-5
+set, so a grab has to land in that window. A slumped player who pushes the stick keeps step 4 going
+(the escape count is held at 0, as on the ground), which is how a test with P2's stick held got the
+corner lock-up menu from a walk-up grab (B → 113, strong A → 118, L → the hang 0x3E / 0x34). A CPU
+never does that: slumped in the corner (situation 20) it is in mode 31 and mashes (`ai.md`).
+
 The runner (0x0C, read 2026-11-02) is pushed off at **walk_speed(w, 8)**, double the normal speed,
 along the whip direction and then simply becomes an ordinary run (state 0x03) with flags86 0x20
 (being whipped); into a corner it plays 12001 / 12002, into the cage 12825 / 12826; the whipper takes
@@ -253,6 +274,15 @@ attacker's animation + 1 and settles by the end pose (`move_event` 0x200).
 | 0x40 / 0x41 | **L or R** at an opponent with frame_flags 0x08 (hanging in 0x34, or 0x2D), and `grapple_attempt_resolve` on a defender in 0x34 | pulling the hanging opponent down out of the corner (12077) |
 
 ## Open
+
+- **The running corner grab** (RAM 2026-12-13, bot in `tools/bots/nomercy2`): running at an opponent slumped
+  in the corner (whip, then a run with the corner's diagonal), A pressed 170-190 away while the
+  opponent was still in 0x18 step 1 gave the corner running grab (flags78 0x140, then move 108); A
+  pressed at the same distances after a run started 4-26 ticks later, with the opponent in step 4 or
+  5 when pressed, gave a plain running grapple 0xA0 (flags78 0x840) or an attempt that missed. That
+  is the wrong way round for `grapple_start_pair`, which reads the defender's frame_flags 0x02 / 0x04
+  (steps 4-5 only). Not settled: what the grab reads at the moment it resolves (the attempt is
+  0x50 step 8, entered on A released), or whether something in the late case clears the bits.
 
 - ~~0x51's step list in full~~ (code 2026-11-02, `state_51_grapple_attacker`): step 0 clears flags_f0's low
   bits and starts the defender's lock-up animation; step 1 slides in (`lockup_slide_in`) and then goes to

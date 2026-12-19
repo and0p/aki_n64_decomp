@@ -3,9 +3,6 @@ id: 3d2aaaed-f993-407a-a3f1-b9109a20b997
 parent: 1a714d66-c3fd-4539-a5b9-e43df84bce4c
 title: Grapples
 frames: 2406
-start-frame: 2041
-start-hash: 5588c554fd0a7b575a74cb1fdd600b10
-end-hash: 6337170474adf14d8d99147ff564e58d
 ---
 14 [EVENT] miss weak grapple
 17 P1 JOYPAD B 1

@@ -1,0 +1,12 @@
+dj-segment 1
+id: 74351edc-5f24-4219-92cc-d1ec33500a9c
+parent: 02e20912-19ad-4420-81a4-d84599fb2bda
+frames: 212
+title: Landing Attack (Downed)
+tags: gameplay turnbuckle downed aerial
+nm-case: turnbuckle-downed-landing
+nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159d92) < 34
+---
+0 [EVENT] Landing Attack (Downed)
+0 P1 JOYPAD B 1
+8 P1 JOYPAD B 0

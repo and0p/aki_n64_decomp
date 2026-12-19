@@ -1,0 +1,43 @@
+dj-segment 1
+id: b16e3d88-b88c-48cc-8fc6-5b578f0c6d34
+parent: b8c01b6b-7b17-4b73-9e7b-bfc85d800493
+title: Default Rules
+frames: 1319
+tags: match cfg-tag
+nm-config: Exhibition; Tag; default rules; The Rock (P1) & Steve Austin (P2) vs The Undertaker (P3) & Kane (P4)
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x15a054) != 0 && s32(RAM:0x15a3ac) != 0
+---
+10 [EVENT] 1P & 2P vs 3P & 4P
+10 P1 JOYPAD START 1
+14 P1 JOYPAD START 0
+150 [EVENT] P1 selects The Rock
+150 P1 JOYPAD B 1
+154 P1 JOYPAD B 0
+220 P2 JOYPAD RIGHT 1
+224 P2 JOYPAD RIGHT 0
+252 P2 JOYPAD RIGHT 1
+256 P2 JOYPAD RIGHT 0
+280 [EVENT] P2 selects Steve Austin
+280 P2 JOYPAD B 1
+284 P2 JOYPAD B 0
+350 P3 JOYPAD DOWN 1
+354 P3 JOYPAD DOWN 0
+382 P3 JOYPAD LEFT 1
+386 P3 JOYPAD LEFT 0
+414 P3 JOYPAD LEFT 1
+418 P3 JOYPAD LEFT 0
+460 [EVENT] P3 selects The Undertaker
+460 P3 JOYPAD B 1
+464 P3 JOYPAD B 0
+530 P4 JOYPAD RIGHT 1
+534 P4 JOYPAD RIGHT 0
+570 [EVENT] P4 selects Kane
+570 P4 JOYPAD B 1
+574 P4 JOYPAD B 0
+740 [EVENT] Match description exited with START
+740 P1 JOYPAD START 1
+744 P1 JOYPAD START 0
+1122 [EVENT] Skip the entrances with START
+1122 P1 JOYPAD START 1
+1126 P1 JOYPAD START 0
+1318 [EVENT] Every wrestler in control

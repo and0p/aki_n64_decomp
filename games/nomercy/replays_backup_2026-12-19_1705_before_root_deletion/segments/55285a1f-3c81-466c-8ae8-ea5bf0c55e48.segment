@@ -1,0 +1,31 @@
+dj-segment 1
+id: 55285a1f-3c81-466c-8ae8-ea5bf0c55e48
+parent: f8b43771-47da-4d71-8431-98165b56f523
+frames: 250
+title: Opponent Down
+tags: hub cfg-exhibition poked
+nm-situation: D lying mid-ring (held down), A standing near
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] P1 go_to -50,0 ring
+0 [EVENT] P2 go_to 50,0 ring
+0 P1 JOYPAD LEFT 1
+16 [EVENT] P1 grapple_move A none
+16 P1 JOYPAD LEFT 0
+16 P1 JOYPAD RIGHT 1
+36 P1 JOYPAD RIGHT 0
+36 P1 JOYPAD B 1
+40 P1 JOYPAD B 0
+84 P1 JOYPAD B 1
+88 P1 JOYPAD B 0
+202 [EVENT] P1 go_to 21.385,8.27722 ring
+202 [WRITE] RAM 0x159d9f 03
+202 [WRITE] RAM 0x159d9e 84
+202 P1 JOYPAD RIGHT 1
+202 P1 JOYPAD DOWN 1
+210 P1 JOYPAD DOWN 0
+218 P1 JOYPAD DOWN 1
+226 P1 JOYPAD DOWN 0
+242 P1 JOYPAD DOWN 1
+246 P1 JOYPAD RIGHT 0
+246 P1 JOYPAD DOWN 0

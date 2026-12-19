@@ -1,0 +1,22 @@
+dj-segment 1
+id: 9c0e886b-3a1d-4227-b997-3e8f8bec378e
+parent: f8b43771-47da-4d71-8431-98165b56f523
+frames: 302
+title: P1 on Apron
+tags: hub cfg-exhibition
+nm-situation: P1 on the right-hand apron, P2 in the ring, in reach
+nm-goal: u16(RAM:0x159a12) == 2 && u16(RAM:0x159d6a) == 1 && f32(RAM:0x159c48) < 90
+---
+0 [EVENT] P1 go_to 265,110 apron allow=leave_ring
+0 [EVENT] P2 go_to 195,110 ring
+0 P1 JOYPAD RIGHT 1
+0 P2 JOYPAD UP 1
+0 P2 JOYPAD RIGHT 1
+68 P2 JOYPAD UP 0
+76 P2 JOYPAD UP 1
+80 P2 JOYPAD UP 0
+80 P2 JOYPAD RIGHT 0
+90 P1 ANALOG RIGHT Y -32767
+94 P1 ANALOG RIGHT Y 0
+94 P1 JOYPAD RIGHT 0
+218 P1 JOYPAD UP 1

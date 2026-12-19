@@ -145,12 +145,21 @@ marks flags86 0x200 and, at the end of the rebound, plays **11956, grabbing the 
 `walk_speed(w, 8)` along the new direction, turning over up to **7 frames** (a third of the difference a
 frame), and goes back to the run (0x03), or stands (0x01) when the run was a single bounce.
 
+**Run direction** (`run_start`, 0x8010FF78; code, checked in RAM 2026-12-13): a single d-pad direction at
+the start runs to that side (UP +z, RIGHT +x, as in the whip); a diagonal in the ring runs **straight at
+that corner's turnbuckle point** (`angle_to` the corner, flags86 0x0A), not along a fixed angle, and
+does not start at all toward the corner the wrestler is nearest. With no d-pad the run goes at the
+opponent, and when the point on the ropes in that direction falls in a corner area (`nearest_corner`
+mode 0) it becomes a corner run too. The bot ran at a slumped opponent from every reachable corner with
+the diagonal. In RAM (bot): the run takes no buttons during its start-up (step 1), so a press there is
+lost.
+
 What the run can turn into:
 
 | From the run | State |
 |--------------|-------|
 | A near the opponent | the running grapple 0xA0 / 0xA1 (`grapple_start_pair`, flags78 0x40), moves 108 / 130 / 145 |
-| A at a target within 390 units | 0x71 (a running move toward a target) |
+| A at a target within 390 units | 0x71 (a running move toward a target): in the ring with the opponent outside, moves 265 / 266 / 267 by traits (attrs +0x38 0x200 / 0x400 / 0x800, undirected / directed / directed but not at a corner), only when the ropes ahead (`side_point` along the facing) are within the reach, 180 (390 with the long-reach bit 0x04 / 0x08), and at most 12 short of it: a 12-unit window |
 | A at a run's end, `run_corner_stop` | 0x78 (`state_78_running_move`, move 278) |
 | A running along the apron at an opponent on the floor (trait attrs +0x38 0x10000) | 0x76 (a dive off the apron) |
 | B at a downed opponent in the same place | `run_attack_input`: a running attack on the downed opponent |
@@ -248,3 +257,7 @@ more squarely becomes zone_info (+0x348), the other +0x34C.
 ## Open
 
 - Nothing major; the run's frame-by-frame timings come from the animations' file 703 records.
+- The dive over the ropes (0x71) by the code's window is 168-180 from `side_point`; the bot (RAM
+  2026-12-13) found A worked 190-210 short of the rope line (x or z = 230), measured from the body
+  centre (+0x120). Not checked: where `side_point` puts the point (on the ropes, or about 196 in, where
+  a wrestler stops), which would make the two agree.

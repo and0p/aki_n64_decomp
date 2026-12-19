@@ -1,0 +1,13 @@
+dj-segment 1
+id: a6d23715-d716-43fc-8b0f-a21d2739b178
+parent: 26cf0d90-e2d3-419b-80dc-a1470d42eab1
+frames: 100
+title: Rear Lock-up
+tags: hub cfg-exhibition poked
+nm-situation: rear lock-up, A at step 2
+nm-goal: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x1599a8) == 2 && s32(RAM:0x159cfc) == 0x52 && (u32(RAM:0x159a08) & 0x80) != 0
+---
+0 P1 JOYPAD RIGHT 1
+48 P1 JOYPAD RIGHT 0
+48 P1 JOYPAD B 1
+52 P1 JOYPAD B 0

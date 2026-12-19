@@ -1,0 +1,18 @@
+dj-segment 1
+id: b02cfa2b-e713-4eea-90af-850f8f8375c2
+parent: c29bc6ac-cd4b-4366-bc86-c36fb47e576d
+frames: 172
+title: On Announce Table
+tags: hub cfg-exhibition
+nm-situation: P1 standing on the announce table, P2 on the floor beside it
+nm-goal: s32(RAM:0x1599a4) == 1 && (u16(RAM:0x159a12) & 0x60) == 0x60 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] P1 go_to 8,-576 raised allow=climb,leave_ring
+0 P1 JOYPAD DOWN 1
+8 P1 JOYPAD RIGHT 1
+32 P1 JOYPAD RIGHT 0
+36 P1 JOYPAD RIGHT 1
+96 P1 ANALOG RIGHT Y -32767
+104 P1 JOYPAD RIGHT 0
+104 P1 ANALOG RIGHT Y 0
+104 P1 JOYPAD DOWN 0

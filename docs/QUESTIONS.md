@@ -153,6 +153,12 @@ the state numbers inside `state_XX_...` names are Revenge's (or World Tour's), n
   a test pose nothing sets (`state_D2_test_pose`, `nm_uncategorized.cpp`).
 
 ### No Mercy: RAM follow-ups
+- **[RAM]** The running corner grab came out a corner one (flags78 0x140) only when A went in while the
+  slumped opponent was still in 0x18 step 1, the opposite of what `grapple_start_pair` reads (frame_flags
+  0x02 / 0x04, steps 4-5). Watch the defender's frame_flags (+0xEC) and state step on the
+  frame 0x50 step 8 resolves (`grapples.md`, Open).
+- **[RAM]** The dive over the ropes: where `side_point` puts its point, to square the code's 168-180
+  window with the 190-210 from the rope line the bot measured (`movement.md`, Open).
 - States with no constant setter (2026-11-02): **0x7E** (`state_7E_walk_to_climb`, the only state still `guess`).
   Watch for it in RAM to see what sets it. (~~0x9A~~: settled from code later that day: `run_exit_check`
   sets 0x9A / 0x9B with a computed number, 0x9A for the run out of the ring at an exit segment with +0x26

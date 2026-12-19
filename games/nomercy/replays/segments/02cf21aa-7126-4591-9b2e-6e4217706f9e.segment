@@ -1,0 +1,41 @@
+dj-segment 1
+id: 02cf21aa-7126-4591-9b2e-6e4217706f9e
+parent: 189f8936-4111-4832-9e22-426e0837f32b
+title: No Pin
+frames: 1265
+tags: match cfg-singles-no-pin
+nm-config: Exhibition; Single; Pin: No, the rest default; The Rock (P1) vs Steve Austin (P2)
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0
+---
+40 [EVENT] 1P vs 2P; to the RULES tab
+40 P1 JOYPAD R 1
+44 P1 JOYPAD R 0
+80 P1 JOYPAD R 1
+84 P1 JOYPAD R 0
+130 P1 JOYPAD DOWN 1
+134 P1 JOYPAD DOWN 0
+162 P1 JOYPAD DOWN 1
+166 P1 JOYPAD DOWN 0
+194 [EVENT] Pin: No
+194 P1 JOYPAD RIGHT 1
+198 P1 JOYPAD RIGHT 0
+234 [EVENT] rules set
+234 P1 JOYPAD START 1
+238 P1 JOYPAD START 0
+374 [EVENT] P1 selects The Rock
+374 P1 JOYPAD B 1
+378 P1 JOYPAD B 0
+444 P2 JOYPAD RIGHT 1
+448 P2 JOYPAD RIGHT 0
+476 P2 JOYPAD RIGHT 1
+480 P2 JOYPAD RIGHT 0
+516 [EVENT] P2 selects Steve Austin
+516 P2 JOYPAD B 1
+520 P2 JOYPAD B 0
+686 [EVENT] Match description exited with START
+686 P1 JOYPAD START 1
+690 P1 JOYPAD START 0
+1068 [EVENT] Skip the entrances with START
+1068 P1 JOYPAD START 1
+1072 P1 JOYPAD START 0
+1264 [EVENT] Every wrestler in control

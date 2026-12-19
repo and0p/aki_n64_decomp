@@ -1,0 +1,11 @@
+dj-segment 1
+id: aaf442be-141d-4c79-a660-9568580c3317
+parent: 81f0bc60-9fd9-4d28-81fb-3a5a630a6d9a
+frames: 52
+title: Corner Lock-up
+tags: hub cfg-exhibition poked
+nm-situation: corner lock-up on a slumped P2, A at step 2
+nm-goal: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x1599a8) == 2 && s32(RAM:0x159cfc) == 0x52 && (u32(RAM:0x159a08) & 0x100) != 0
+---
+0 P1 JOYPAD B 1
+4 P1 JOYPAD B 0

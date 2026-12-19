@@ -1,0 +1,12 @@
+dj-segment 1
+id: f47cd83b-ff18-4e28-bde2-139240ad42ac
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 92
+title: Leapfrog (Downed)
+tags: gameplay running leapfrog down
+nm-case: run-leapfrog-down
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x31
+---
+0 [EVENT] Leapfrog (Downed)
+8 P1 ANALOG RIGHT Y 32767
+12 P1 ANALOG RIGHT Y 0
