@@ -2,7 +2,7 @@ dj-segment 1
 id: 44afc8d0-2b88-4724-964f-c7f1d9303733
 parent: 403dace5-0154-4712-a1c0-e1f9be12cdbc
 frames: 95
-title: Special
+title: Full Energy
 tags: hub cfg-exhibition-v2 poked
 nm-situation: P1 in SPECIAL (spirit full), P2 standing in reach
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (s16(RAM:0x159a3e) == 100) && f32(RAM:0x159c48) < 75 && (u8(RAM:0x159a7e) & 2) != 0

@@ -183,10 +183,13 @@ python3 record.py --cases lockup_cases.py --dry
 python3 record.py --cases lockup_cases.py --save
 ```
 
-Thirty-eight cases cover the front weak/strong move matrix, the rear weak/strong table, the corner
-front table, plus switch, release, whip, rear lift and rear carry. `Rear Lock-up Strong` and
+Forty cases cover the front weak/strong move matrix, the rear weak/strong table, the corner
+front table, plus switch, release, whip, and the rear hold/carry outcomes. `Rear Lock-up Strong` and
 `Corner Lock-up Strong` were added as setup children. Strong moves that chain into a hold or pin
 are checked against either the table move number or the chained move number.
+`Rear Hold (P2 Escapes)` and `Rear Carry (Fails)` preserve the immediate escape/failed lift;
+`Rear Hold (Held)` and `Rear Carry (Succeeds)` poke P2's health to 31 a few frames before the
+attempt and end while the hold/carry is active.
 The move cases now wait for both wrestlers to be standing or in a stable downed/dazed state, then
 run a one-second tail and check stability again. The four corner move cases were extended in the
 editor and were not re-recorded.

@@ -2,11 +2,11 @@ dj-segment 1
 id: 4465656b-a9dd-4cd5-85b7-071d0da43261
 parent: 6092da38-f078-44a7-8599-17afc1ea03a7
 frames: 186
-title: Rear Lift
-tags: gameplay lockup lift rear
+title: Rear Hold (P2 Escapes)
+tags: gameplay lockup hold escape rear
 nm-case: lockup-rear-lift
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
 ---
-0 [EVENT] Rear Lift
+0 [EVENT] Rear Hold (P2 Escapes)
 8 P1 ANALOG RIGHT Y 32767
 12 P1 ANALOG RIGHT Y 0

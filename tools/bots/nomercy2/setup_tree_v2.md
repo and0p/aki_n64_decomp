@@ -9,12 +9,12 @@ replay tree; their remaining child segments are still on disk. The interaction i
 
 - Root: `Exhibition v2 (P1 vs P2)`, id `403dace5-0154-4712-a1c0-e1f9be12cdbc`, 2124 frames,
   tagged `match cfg-exhibition-v2`; a TAS root from power-on, not a snapshot root.
-- **26 setup nodes**, **11 turnbuckle cases**, **6 dazed cases**, **38 lock-up cases** and **16
+- **26 setup nodes**, **11 turnbuckle cases**, **6 dazed cases**, **40 lock-up cases** and **16
   running cases** are saved below it. Every segment
   starts with the 4-frame buffer and is at least 30 frames; the shortest setup node is `Corner
   Lock-up` at 64 frames, and the shortest saved scenario is `Run Direction (DOWN)` at 42 frames.
 - The category roots and all child setup nodes were goal-checked; the full tree revalidates, and
-  the 11 turnbuckle, 6 dazed, 38 lock-up and 16 running cases pass `record.py --check`.
+  the 11 turnbuckle, 6 dazed, 40 lock-up and 16 running cases pass `record.py --check`.
 - The old `Default Rules` and v1 `Exhibition (P1 vs P2)` root segments were removed after the
   replay backup at `games/nomercy/replays_backup_2026-12-19_1705_before_root_deletion`; their
   remaining child segments were not removed.
@@ -57,7 +57,7 @@ Exhibition (P1 vs P2) match root
 │  ├─ Front Lock-up Strong    (10 front move cases)
 │  └─ strike / block / evade / counter / running-at-close test flows
 ├─ Rear                (P1 behind dazed P2, direct setup)
-│  ├─ Rear Lock-up            (4 weak rear move cases)
+│  ├─ Rear Lock-up            (4 weak rear move cases + hold/carry outcomes)
 │  └─ Rear Lock-up Strong     (4 strong rear move cases)
 ├─ Down                (P2 down, direct setup; running down strike, leapfrog)
 ├─ Corner              (P2 slumped in corner, direct setup)
@@ -219,8 +219,13 @@ lock-up hub and let it settle:
 - **Front:** 20 cases, A/B × none / left / right / up / down, weak and strong.
 - **Rear:** 8 cases, A/B × none / direction, weak and strong.
 - **Corner:** 4 cases, front A/B, weak and strong.
-- **Controls:** `Switch (Weak)`, `Switch (Strong)`, `Release`, `Whip (Weak)`, `Rear Lift` and
-  `Rear Carry`.
+- **Controls:** `Switch (Weak)`, `Switch (Strong)`, `Release`, `Whip (Weak)`, plus the rear hold
+  and carry outcomes.
+
+The rear list has four cases: `Rear Hold (P2 Escapes)` and `Rear Carry (Fails)` keep the observed
+immediate escape/failed lift, while `Rear Hold (Held)` and `Rear Carry (Succeeds)` use a P2 health
+poke (health 31) a few frames before the attempt to make the hold and carry succeed. The hold and
+carry success cases end while the move is active.
 
 `Rear Lock-up Strong` and `Corner Lock-up Strong` are setup children added for the strong input
 tables. The cases check `P1.move_num`; the strong front/rear and corner moves that chain into a

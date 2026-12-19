@@ -1,0 +1,14 @@
+dj-segment 1
+id: a0e16a46-acfe-4118-a63d-d73dbe3b338e
+parent: 6092da38-f078-44a7-8599-17afc1ea03a7
+frames: 210
+title: Rear Carry (Succeeds)
+tags: gameplay poked lockup carry rear
+nm-case: lockup-rear-carry-succeeds
+nm-goal: s32(RAM:0x1599a4) == 0x81 && s32(RAM:0x1599a8) == 2 && s32(RAM:0x159cfc) == 0x82
+---
+0 [EVENT] Rear Carry (Succeeds)
+8 [WRITE] RAM 0x159d91 00
+8 [WRITE] RAM 0x159d90 1f
+24 P1 ANALOG RIGHT Y -32767
+28 P1 ANALOG RIGHT Y 0

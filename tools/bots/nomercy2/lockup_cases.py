@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from nmbot import Intent, game  # noqa: E402
+from nmbot import Intent, game, poke  # noqa: E402
 from nmbot.bot import TAP_TICKS  # noqa: E402
 from nmbot.case import Case  # noqa: E402
 
@@ -23,6 +23,8 @@ def f(slot: int, name: str) -> str:
 MOVE_STATES = {0x55, 0x56, 0x59, 0x5A, 0x5D, 0x5E, 0x5F, 0x60}
 STABLE_P2 = {0x01, 0x2D, 0x31, 0x32}
 TAIL_TICKS = 15
+# The v2 root is currently being restructured; its Rear Lock-up segment id is stable.
+REAR_LOCKUP = "6092da38-f078-44a7-8599-17afc1ea03a7"
 DIRS = {
     "none": [],
     "left": ["LEFT"],
@@ -112,9 +114,9 @@ def rear_lift_play(bot):
     bot.run(4)
     p1.press("C Down", ticks=TAP_TICKS)
     wait_until(bot, lambda: bot.w[0].state == 0x7F and bot.w[1].state == 0x80, 60,
-               "rear lift did not start")
+               "rear hold did not start")
     wait_until(bot, lambda: bot.w[0].state == 1 and bot.w[1].state == 1, 200,
-               "rear lift did not finish")
+               "rear hold did not finish")
     settle_and_tail(bot)
 
 
@@ -127,6 +129,35 @@ def rear_carry_play(bot):
     wait_until(bot, lambda: bot.w[0].state == 1 and bot.w[1].state == 1, 200,
                "rear carry did not finish")
     settle_and_tail(bot)
+
+
+def rear_carry_success_play(bot):
+    p1 = bot.player(1)
+    bot.run(4)
+    # Lower P2's health to move the carry table into its higher-chance band.
+    poke.field(bot, 1, "health", 31)
+    bot.run(8)
+    p1.press("C Up", ticks=TAP_TICKS)
+    wait_until(bot, lambda: (bot.w[0].state == 0x81 and bot.w[0].step == 2
+                             and bot.w[1].state == 0x82), 150,
+               "rear carry did not succeed")
+    for _ in range(TAIL_TICKS):
+        bot.run(1)
+
+
+def rear_hold_play(bot):
+    p1 = bot.player(1)
+    bot.run(4)
+    # The rear hold's escape timer is health-dependent; make P2 weak enough
+    # that the hold is not escaped immediately.
+    poke.field(bot, 1, "health", 31)
+    bot.run(8)
+    p1.press("C Down", ticks=TAP_TICKS)
+    wait_until(bot, lambda: (bot.w[0].state == 0x7F and bot.w[0].step == 2
+                             and bot.w[1].state == 0x80), 60,
+               "rear hold did not start")
+    for _ in range(TAIL_TICKS):
+        bot.run(1)
 
 
 CASES: list[Case] = []
@@ -206,10 +237,17 @@ CASES.extend([
     Case("lockup-whip-weak", "Whip (Weak)", "exhibition-v2/front-lockup-weak",
          whip_play, tags=["lockup", "whip", "weak"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"),
-    Case("lockup-rear-lift", "Rear Lift", "exhibition-v2/rear-lockup",
-         rear_lift_play, tags=["lockup", "lift", "rear"],
+    Case("lockup-rear-lift", "Rear Hold (P2 Escapes)", "exhibition-v2/rear-lockup",
+         rear_lift_play, tags=["lockup", "hold", "escape", "rear"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"),
-    Case("lockup-rear-carry", "Rear Carry", "exhibition-v2/rear-lockup",
-         rear_carry_play, tags=["lockup", "carry", "rear"],
+    Case("lockup-rear-carry", "Rear Carry (Fails)", "exhibition-v2/rear-lockup",
+         rear_carry_play, tags=["lockup", "carry", "fail", "rear"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"),
+    Case("lockup-rear-carry-succeeds", "Rear Carry (Succeeds)", REAR_LOCKUP,
+         rear_carry_success_play, tags=["lockup", "carry", "rear"],
+         goal=f"{f(0, 'state')} == 0x81 && {f(0, 'step')} == 2 && {f(1, 'state')} == 0x82"),
+    Case("lockup-rear-hold", "Rear Hold (Held)", REAR_LOCKUP,
+         rear_hold_play, tags=["lockup", "hold", "rear"],
+         goal=f"{f(0, 'state')} == 0x7F && {f(0, 'step')} == 2 && {f(1, 'state')} == 0x80"
+              + f" && {f(1, 'escape')} > 0"),
 ])
