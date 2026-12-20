@@ -1,0 +1,11 @@
+dj-segment 1
+id: e33ade8b-edec-4942-afd1-5dc81df7bead
+parent: ba4588a4-8fef-4adb-bd85-189576e9aa96
+frames: 72
+title: Yank Down
+tags: gameplay corner hang yank
+nm-case: corner-hang-yank
+nm-goal: s32(RAM:0x1599a4) == 0x40 && s32(RAM:0x159cfc) == 0x41
+---
+0 [EVENT] Yank Down
+68 P1 JOYPAD L 1

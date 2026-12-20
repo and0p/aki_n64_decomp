@@ -1,0 +1,11 @@
+dj-segment 1
+id: 742b0cc4-b589-494e-ac09-ce70ab8eba99
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 42
+title: Block
+tags: gameplay block r
+nm-case: block-hold
+nm-goal: s32(RAM:0x1599a4) == 0x4C && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Block
+8 P1 JOYPAD R 1

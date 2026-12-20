@@ -5319,7 +5319,7 @@ void strike_keep_in_bounds(Wrestler *w) {
             break;  // to the scale-2 bounds
         return;
     case state::RunningShoulderBlock - 7:  // 0x07
-    case state::StrongStrike - 7: case state::StrikeAtReturningWhippedRunner - 7: case state::GetUpAttack - 7:
+    case state::StrongStrike - 7: case state::StrikeAtRunner - 7: case state::GetUpAttack - 7:
     case state::WeaponGroundAttack - 7: case state::BreakUpPinOrHold - 7: case state::RunningBreakUpPinOrHold - 7:
     case state::BareHandedGroundAttack - 7: case state::RunningGroundAttack - 7:  // 0x6A, 0x6B
         if ((s32)w->anim_player[9] < w->anim_frame) {
@@ -6558,6 +6558,8 @@ s32 input_place40_dive(WrestlerCtx *ctx, u32 mask) {
 //   opponent);
 // - the opponent's frame_flags 0x01 without 0x02 under 120 away -> 63 / 64 (0x3F / 0x40).
 // Returns 1 when a pair started.
+// No Mercy: input_c_left_held (0x8013EE00). Only its anyone part: no guest referee, no weapon use, no
+// taunt when none applies.
 s32 input_c_left_held(WrestlerCtx *ctx) {
     if (!(ctx->buttons & btn::CLeft))
         return 0;

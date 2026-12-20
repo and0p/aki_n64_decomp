@@ -221,7 +221,7 @@ Questions:
 
 Questions:
 
-- ai_mode_43 step 1 waits in state 31 (0x1F, state::StrikeAtReturningWhippedRunner, 'strike_runner'): is B from standing really that state here (the desc says 'strike a runner'), or is the strike-at-back state another number?
+- ai_mode_43 step 1 waits in state 31 (0x1F, state::StrikeAtRunner, 'strike_runner'): is B from standing really that state here (the desc says 'strike a runner'), or is the strike-at-back state another number?
 - ai_mode_44: point.y is uninitialised stack in the original; confirm vec_xz_dist_angle never reads y.
 
 ## p1_bounds_01
@@ -3071,7 +3071,7 @@ Questions:
 
 - Wrestler.end_pose (+0x38) is declared u8 but move_aftermath_check reads it back with lb (s8) for the < 7 and parity tests; decompiled as the asm does ((s8) casts).
 - MoveParams.f07 / f08 (+0x37F / +0x380) are declared u8 but read with lb; only a nonzero test, so no behavioural difference.
-- state 0x1F is named StrikeAtReturningWhippedRunner, but World Tour enters it at any opponent with flags_lo 0x4000 (no returning / facing test); the name may be too narrow.
+- state 0x1F is named StrikeAtRunner, but World Tour enters it at any opponent with flags_lo 0x4000 (no returning / facing test); the name may be too narrow.
 
 ## p2_wrestler_01
 

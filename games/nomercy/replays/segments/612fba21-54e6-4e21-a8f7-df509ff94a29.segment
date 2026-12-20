@@ -1,7 +1,7 @@
 dj-segment 1
 id: 612fba21-54e6-4e21-a8f7-df509ff94a29
 parent: dae5c2b1-b5df-4622-ac3c-a304e286c3d8
-frames: 100
+frames: 141
 title: Block/Counter
 tags: gameplay turnbuckle standing aerial
 nm-case: turnbuckle-stand-block
@@ -11,3 +11,4 @@ nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x4C && s16(RAM:0x159d92
 0 P1 JOYPAD B 1
 8 P1 JOYPAD B 0
 56 P2 JOYPAD R 1
+100 P2 JOYPAD R 0

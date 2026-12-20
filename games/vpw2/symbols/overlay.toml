@@ -1531,6 +1531,7 @@ name = "input_c_left_held"
 proto = "s32 input_c_left_held(WrestlerCtx *ctx)"
 desc = "C-left held at an opponent in the same place: drops the weapon and starts a paired move: flip a lying opponent over (0x39 / 0x3A), spin a dazed one (0x99 / 0x9A), or 0x3F / 0x40 at a slumped one. No guest-referee, weapon-use or taunt branches as in No Mercy."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013EE00, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_unsorted.cpp"
 decompiled = "full"

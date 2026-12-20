@@ -35,8 +35,8 @@ Every frame, in this order (the first that acts ends the frame):
 12. **Only with a d-pad direction held**: `input_climb_turnbuckle`, `input_apron_moves`, `input_c_up`
     (climb / exit / table / tag by zone flags), `input_weapon_grab` (C-left at the steps or crowd),
     `input_weapon_grab_zone`, `cage_climb_check`.
-13. Always: `input_run` (C-down at a runner), `input_r` (R held: the block and its special cases, `strikes.md`; this was `input_strike`, but it tests R, not B), `input_a`,
-    `input_cup_opponent` (C-up at the opponent), `input_l` (L: evade, counters), `input_c_left_held`
+13. Always: `input_run` (C-down: the run, or the hop 0x9E `LeapOverDownedOpponent` over a downed wrestler right ahead; the state was `LeapfrogRunner` until 2026-12-20), `input_r` (R held: the block and its special cases, `strikes.md`; this was `input_strike`, but it tests R, not B), `input_a`,
+    `input_b` (B: the strike, the ground attack, the break-up; `input_cup_opponent` until 2026-12-20), `input_l` (L: evade, counters), `input_c_left_held`
     (C-left, guest referee only), `input_tag` (C-up), `input_ladder_climb` (C-up at a ladder),
     `input_stick` (A).
 
@@ -138,10 +138,19 @@ two halves are split because the second needs a target (animations named by Andr
 
 **The rope rebound (0x04, read 2026-11-02; animations named by Andrew):** the rebound animation (from the
 move set) plays with `rope_rebound_slide` moving the wrestler off the ropes and `wrestlers_knock_off_apron`
-running. In its **first 3 frames**, outside finisher mode, pressing A, B, L or R rolls `chance_roll` kind 3
-(by spirit). On success with B, L or R the runner does **11955, a very fast turn off the ropes**; with A it
-marks flags86 0x200 and, at the end of the rebound, plays **11956, grabbing the ropes to stop the whip**
-(as in the earlier games), ending through `move_event`. Otherwise at the end it relaunches at
+running. In its **first 3 frames**, for a **whipped** runner on its first rebound (not after a hop-over, no
+weapon, with trait bit attrs +0x34 0x2000, and not while only the opponent is in finisher mode), pressing
+A, B, L or R rolls `chance_roll` kind 3 (by spirit). On success:
+- **B, L or R** (without A) **stops the whip at the ropes**: 11955 (step 3), then 11956 (step 4, facing back
+  into the ring), ending through `move_event` 0x44. The runner does not relaunch.
+- **A** only marks flags86 0x200 (`RopeReversal`) and the rebound goes on. At the relaunch the mark makes
+  the run the wrestler's own: Whipped is cleared and ToSide | Directed set, so `run_inputs` reads its
+  buttons again instead of `whip_run_inputs`. The opponent's moves at a whipped runner still accept it
+  (they test 0x220).
+
+(Asm re-read 2026-12-20, 0x8010F780-0x8010F7D0: buttons 0xC030, then 0x8000 chooses the mark. This
+paragraph had the two the other way round, with 11956 after A. In the emulator the same day: B / L / R
+stopped the runner at the ropes; A left flags86 0x221, then 0x203 after the relaunch.) Otherwise at the end it relaunches at
 `walk_speed(w, 8)` along the new direction, turning over up to **7 frames** (a third of the difference a
 frame), and goes back to the run (0x03), or stands (0x01) when the run was a single bounce.
 
@@ -175,7 +184,7 @@ What the run can turn into:
 0x4D step 2). With a whipped run (flags86 0x20 Whipped): a wrestler slumped in the corner (0x18) is knocked
 down (0x2D) and the runner bounces; one with frame_flags 0x10 goes over the ropes (0x70); one on a
 ladder is knocked off (0xB2) while the runner is knocked down 10% (0x2D) or back 90% (0x35).
-`run_target_downed` 1 is a dodge (0x9F). From the apron into a standing wrestler both go down.
+`run_target_downed` 1 is the runner's jump over a downed wrestler in its path (0x9F `RunningLeapOverDownedOpponent`; `SideStepRunner` until 2026-12-20). From the apron into a standing wrestler both go down.
 Objects are pushed (`object_set_motion`); a whipped run into a ladder tips it.
 
 **Responses to a runner:** C-down facing a runner within 512 starts the leapfrog (`input_run`),

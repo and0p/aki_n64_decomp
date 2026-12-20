@@ -155,7 +155,7 @@ void state_01_stand(WrestlerCtx *ctx) {
             input_weapon_grab(ctx, dpad_high))
             return;
     }
-    if (input_run(ctx) || input_r(ctx) || input_a(ctx) || input_cup_opponent(ctx) || input_l(ctx) ||
+    if (input_run(ctx) || input_r(ctx) || input_a(ctx) || input_b(ctx) || input_l(ctx) ||
         input_c_left_held(ctx) || input_tag(ctx))
         return;
     input_stick(ctx);
@@ -300,7 +300,7 @@ void state_1B_taunt(WrestlerCtx *ctx) {
         }
         if (input_a(ctx))
             return;
-        if (input_cup_opponent(ctx) || input_l(ctx) || input_c_left_held(ctx)) {
+        if (input_b(ctx) || input_l(ctx) || input_c_left_held(ctx)) {
             wrestler_snap_to_rope_line(w);
             return;
         }
@@ -336,7 +336,7 @@ void state_1B_taunt(WrestlerCtx *ctx) {
             return;
         if ((ctx->pressed & btn::R) && input_r(ctx))
             return;
-        if (input_a(ctx) || input_cup_opponent(ctx) || input_l(ctx) || input_c_left_held(ctx))
+        if (input_a(ctx) || input_b(ctx) || input_l(ctx) || input_c_left_held(ctx))
             return;
         wrestler_slide(w, 4.0f);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
@@ -1382,7 +1382,7 @@ s32 input_run(WrestlerCtx *ctx) {
         line_xz(&ctx->self->point_120, &o->point_120, &segment);
         if (abs_i(angle_diff(segment.angle, ctx->self->turn_step)) < 910) {  // angle_diff
             ctx->self->runner_slot = o->slot;
-            wrestler_set_state_now(ctx->self, state::LeapfrogRunner);  // 0xA0 leapfrog (No Mercy LeapfrogRunner)
+            wrestler_set_state_now(ctx->self, state::LeapOverDownedOpponent);  // 0xA0 leapfrog (No Mercy LeapOverDownedOpponent)
             weapon_release(ctx->self);  // drops the weapon (No Mercy weapon_release(w, 0))
             return 1;
         }

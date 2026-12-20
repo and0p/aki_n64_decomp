@@ -1,0 +1,14 @@
+dj-segment 1
+id: 63fa3448-05fb-41cb-bff3-8690adaa427a
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 226
+title: Weapon Counter
+tags: gameplay weapon counter timed-r
+nm-case: weapon-counter
+nm-goal: s32(RAM:0x1599a4) == 0x67 && s32(RAM:0x159cfc) == 0x66
+---
+0 [EVENT] Weapon Counter
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0
+46 P2 JOYPAD R 1
+50 P2 JOYPAD R 0

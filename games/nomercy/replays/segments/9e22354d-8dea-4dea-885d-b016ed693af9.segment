@@ -1,0 +1,12 @@
+dj-segment 1
+id: 9e22354d-8dea-4dea-885d-b016ed693af9
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 176
+title: Weapon Light Swing
+tags: gameplay weapon swing light
+nm-case: weapon-light-swing
+nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159c98) == 107
+---
+0 [EVENT] Weapon Light Swing
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0

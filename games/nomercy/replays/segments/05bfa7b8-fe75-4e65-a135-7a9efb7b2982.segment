@@ -1,0 +1,13 @@
+dj-segment 1
+id: 05bfa7b8-fe75-4e65-a135-7a9efb7b2982
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 72
+title: Block Hit
+tags: gameplay block hit
+nm-case: block-hit
+nm-goal: s32(RAM:0x1599a4) == 0x4D
+---
+0 [EVENT] Block Hit
+8 P1 JOYPAD R 1
+48 P2 JOYPAD Y 1
+52 P2 JOYPAD Y 0

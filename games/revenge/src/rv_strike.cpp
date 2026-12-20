@@ -648,7 +648,7 @@ void state_1E_strike_body() {
             u32 shared_place = w->flags_lo & o->flags_lo;
             if ((shared_place & flags_lo::InRing) || (shared_place & flags_lo::OnFloor)) {
                 if (!(abs_i(angle_diff(g_cur_wrestler->facing, g_cur_opponent->facing)) < 1537)) {
-                    wrestler_set_state_now(g_cur_wrestler, state::StrikeAtReturningWhippedRunner);  // 0x20 strike_runner
+                    wrestler_set_state_now(g_cur_wrestler, state::StrikeAtRunner);  // 0x20 strike_runner
                     return;
                 }
             }
@@ -688,7 +688,7 @@ void state_1E_strike_body() {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 // anim_player[9] (+0x371): the end of the active window.
@@ -863,7 +863,7 @@ u8 timed_press_check(Wrestler *w, u16 held, u16 pressed, s16 kind) {
 // faced 0x25 (break up), otherwise the strike 0x1E; on the apron apron_strike_start. Returns 1 when it
 // started something. `rec` is an N64 address: the distance / angle record at 0x800F9B08 (f32 distance
 // +4, s32 angle to the opponent +12).
-// No Mercy: input_cup_opponent (0x8013E4C4).
+// No Mercy: input_b (0x8013E4C4).
 // - Takes (w, o, buttons, rec), no context. Also clears flags_hi 0x1000000 on B.
 // - The places are flags_lo 0x40 / 0x100 (no raised places, no cage).
 // - The distances are the record's distance against lying_body_dist(o) + 100 / + 120 (no
@@ -879,7 +879,7 @@ u8 timed_press_check(Wrestler *w, u16 held, u16 pressed, s16 kind) {
 //   512: 0x25.
 // - Else 0x1E (flags_hi 0x200 when from the taunt 0x17).
 // - Not there: on the apron (flags_lo 0x80) apron_strike_start, 1; else 0.
-s32 input_cup_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 rec) {
+s32 input_b(Wrestler *w, Wrestler *o, u16 buttons, u32 rec) {
     w->flags_hi &= ~flags_hi::FromTaunt;
     if (!(buttons & btn::B))
         return 0;

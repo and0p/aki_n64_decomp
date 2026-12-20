@@ -1302,7 +1302,7 @@ addr = 0x800A7828
 name = "taunt_stir_check"
 desc = "After a taunt, an opponent in the same place who is down and not busy is kept down (the taunt's state_counter 0x01, or chance 300): written straight into state 0x2C at step 4, the stay-down path."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x8013E798, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800A5DEC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = [{ game = "nomercy", addr = 0x800EC238, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800A5DEC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void taunt_stir_check(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_stand.cpp"
@@ -1680,11 +1680,12 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800DF99C
-name = "input_cup_opponent"
+name = "input_b"
+notes = "Renamed from input_cup_opponent (2026-12-20): it tests B, never C-up; the old name came from World Tour's C-up handler, a different function. World Tour's counterpart is input_strike (0x800BA448), paired from its side; World Tour's C-up handler goes with input_flip_opponent (0x800E0590)."
 desc = "B from standing or taunting picks the strike. Close to a downed, faced opponent it gives the ground attack (0x24 / 0x55); close to one pinning or holding it gives the break-up (0x25); otherwise the strike 0x1E. On the apron it calls strike_across_ropes. Returns 1 when it acted."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x8013E4C4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800BADA4, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
-proto = "s32 input_cup_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
+pair = { game = "nomercy", addr = 0x8013E4C4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
+proto = "s32 input_b(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"

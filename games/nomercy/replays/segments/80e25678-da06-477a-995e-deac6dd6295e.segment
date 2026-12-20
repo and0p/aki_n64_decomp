@@ -1,0 +1,13 @@
+dj-segment 1
+id: 80e25678-da06-477a-995e-deac6dd6295e
+parent: 36cb1004-8e5d-48d4-9bab-d19f4ffb2b9e
+frames: 213
+title: P1 Gets Out of the Way
+tags: gameplay irish-whip run aside
+nm-case: irish-whip-step-aside
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && f32(RAM:0x159de4) > 100
+---
+0 [EVENT] P1 Gets Out of the Way
+8 [EVENT] P1 go_to 68,100 ring
+8 P1 JOYPAD UP 1
+56 P1 JOYPAD UP 0

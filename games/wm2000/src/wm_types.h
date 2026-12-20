@@ -82,13 +82,13 @@ struct Wrestler {
     u8 end_pose;  // +0x5D: No Mercy's end_pose (+0xE2 there); 36 of 36 votes (exact:0x5D/12 loose:0x5D/13 streams:0x5D/11)
     u8 hits_taken;  // +0x5E: No Mercy's hits_taken (+0xE3 there); 5 of 5 votes (exact:0x5E/2 loose:0x5E/2 streams:0x5E/1)
     u8 fall_chance;  // +0x5F: No Mercy's fall_chance (+0xE4 there); 9 of 9 votes (exact:0x5F/5 loose:0x5F/4)
-    u8 down_hit_kind;  // +0x60: No Mercy's down_hit_kind (+0xE5 there); 2 of 2 votes (loose:0x60/1 streams:0x60/1)
+    u8 down_hits;
     s8 strike_side;
     u8 weakest_region;
     u8 team_member;
     u8 team_size;
     u8 _unk65[1];
-    s16 down_hit_count;
+    s16 down_damage;
     s16 ring_zone;  // +0x68: No Mercy's ring_zone (+0x60 there) (s32 there); 22 of 27 votes (exact:0x68/22 loose:0x98/1 streams:0x34/3)
     s16 dir;  // +0x6A: No Mercy's dir (+0xCC there); 163 of 164 votes (exact:0x6A/59 loose:0x6A/69 streams:0x6A/35)
     s16 down_count;  // +0x6C: No Mercy's down_count (+0xCE there); 6 of 6 votes (exact:0x6C/2 loose:0x6C/2 streams:0x6C/2)
@@ -198,13 +198,13 @@ static_assert(offsetof(Wrestler, act_flags) == 0x5C, "Wrestler.act_flags");
 static_assert(offsetof(Wrestler, end_pose) == 0x5D, "Wrestler.end_pose");
 static_assert(offsetof(Wrestler, hits_taken) == 0x5E, "Wrestler.hits_taken");
 static_assert(offsetof(Wrestler, fall_chance) == 0x5F, "Wrestler.fall_chance");
-static_assert(offsetof(Wrestler, down_hit_kind) == 0x60, "Wrestler.down_hit_kind");
+static_assert(offsetof(Wrestler, down_hits) == 0x60, "Wrestler.down_hits");
 static_assert(offsetof(Wrestler, strike_side) == 0x61, "Wrestler.strike_side");
 static_assert(offsetof(Wrestler, weakest_region) == 0x62, "Wrestler.weakest_region");
 static_assert(offsetof(Wrestler, team_member) == 0x63, "Wrestler.team_member");
 static_assert(offsetof(Wrestler, team_size) == 0x64, "Wrestler.team_size");
 static_assert(offsetof(Wrestler, _unk65) == 0x65, "Wrestler._unk65");
-static_assert(offsetof(Wrestler, down_hit_count) == 0x66, "Wrestler.down_hit_count");
+static_assert(offsetof(Wrestler, down_damage) == 0x66, "Wrestler.down_damage");
 static_assert(offsetof(Wrestler, ring_zone) == 0x68, "Wrestler.ring_zone");
 static_assert(offsetof(Wrestler, dir) == 0x6A, "Wrestler.dir");
 static_assert(offsetof(Wrestler, down_count) == 0x6C, "Wrestler.down_count");
@@ -414,13 +414,13 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x5D, 1, 1},  // Wrestler.end_pose
     {0x5E, 1, 1},  // Wrestler.hits_taken
     {0x5F, 1, 1},  // Wrestler.fall_chance
-    {0x60, 1, 1},  // Wrestler.down_hit_kind
+    {0x60, 1, 1},  // Wrestler.down_hits
     {0x61, 1, 1},  // Wrestler.strike_side
     {0x62, 1, 1},  // Wrestler.weakest_region
     {0x63, 1, 1},  // Wrestler.team_member
     {0x64, 1, 1},  // Wrestler.team_size
     {0x65, 1, 1},  // Wrestler._unk65
-    {0x66, 2, 1},  // Wrestler.down_hit_count
+    {0x66, 2, 1},  // Wrestler.down_damage
     {0x68, 2, 1},  // Wrestler.ring_zone
     {0x6A, 2, 1},  // Wrestler.dir
     {0x6C, 2, 1},  // Wrestler.down_count

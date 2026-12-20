@@ -2,7 +2,7 @@ dj-segment 1
 id: 56df778b-371f-490d-8107-500c6d6d793a
 parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
 frames: 212
-title: Two Runners
+title: Two Runners Collide
 tags: gameplay running collision
 nm-case: run-two-runners
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1

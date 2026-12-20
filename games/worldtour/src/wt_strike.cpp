@@ -259,9 +259,14 @@ void state_3A_block_hit() {
 // 0x2B / 0x2C) or, with the opponent dazed (0x29, step 0-1) and close, starts the turn-around (self 0x53 at
 // step 2, the opponent 0x29 at step 3). Returns 1 when it started something, else 0. `rec` is an N64
 // address: the record at 0x800F0720 (s32 angle +0, f32 distance +4 to the opponent).
-// Revenge: input_cup_opponent (0x800DF99C). A different function: Revenge's picks the B strike (down attack,
-// break-up, strike, apron strike); this one handles C-up (buttons 8) and the flip / turn of a downed or
-// dazed opponent.
+// Revenge: input_flip_opponent (0x800E0590). Here:
+// - The button is C-up (buttons 8); Revenge's is C-left.
+// - The reach is lying_body_dist + 90 (Revenge + 100), and the weapon is dropped before any test.
+// - The pair's flags and states are set by hand (Revenge: wrestler_pair_set_state_move, 0x30 / 0x31).
+// - The turn of a dazed opponent is also here; Revenge has it in input_l (0x800E022C: the spin pair
+//   0x83 / 0x84, the same 85.0 reach).
+// (Until 2026-12-20 this was lined up with Revenge's B handler at 0x800DF99C, then named
+// input_cup_opponent after this function and now input_b. That one's counterpart is input_strike.)
 // - Without C-up: 0.
 // - weapon_drop(w).
 // - Opponent flags_lo 0x10000 (? down, face up / flippable), the record's distance < lying_body_dist(o's
@@ -1041,7 +1046,7 @@ void state_1D_strike_body() {
         }
         // The opponent is running (flags_hi mask 0).
         if (g_cur_opponent->flags_lo & flags_lo::Running) {
-            wrestler_set_state_now(g_cur_wrestler, state::StrikeAtReturningWhippedRunner);  // 0x1F
+            wrestler_set_state_now(g_cur_wrestler, state::StrikeAtRunner);  // 0x1F
             return;
         }
         s16 move_id = (g_cur_wrestler->flags_hi & flags_hi::StrikeFromA) ? 0 : 118;

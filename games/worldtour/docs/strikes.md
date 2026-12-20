@@ -7,7 +7,7 @@ First pass (2026-10-30), read from the code: `state_1D_strike`, the hit test
 
 ## Starting a strike (`state_1D_strike`)
 
-B (`input_strike`) enters state 0x1D. For the first frames the wrestler can still walk and turn
+B (`input_strike`; Revenge's `input_b`, and A's `input_grapple` is Revenge's `input_a`, paired 2026-12-20) enters state 0x1D. For the first frames the wrestler can still walk and turn
 toward the opponent, and the d-pad is collected into `g_grapple_input`. Then:
 
 - **B held for 8 frames** → state 0x1E (strong strike, slot 123 or 124 with Up), or 0x22 with a

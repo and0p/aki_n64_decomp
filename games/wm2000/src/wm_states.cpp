@@ -51,7 +51,7 @@ void (*state_handler(s32 state))() {
     case state::ApronStrikeAlongApron: return state_1F_apron_strike_into_ring;  // 0x800F055C
     case state::Strike: return state_22_strike;  // 0x800F057C
     case state::StrongStrike: return state_23_strong_strike;  // 0x800F059C
-    case state::StrikeAtReturningWhippedRunner: return state_24_strike_at_returning_whipped_runner;  // 0x800F05BC
+    case state::StrikeAtRunner: return state_24_strike_at_runner;  // 0x800F05BC
     case state::GetUpAttack: return state_25_get_up_attack;  // 0x800F05DC
     case state::WeaponSwingLight: return state_26_weapon_swing_light;  // 0x800F05FC
     case state::WeaponSwingHard: return state_26_weapon_swing_light;  // 0x800F05FC
@@ -177,8 +177,8 @@ void (*state_handler(s32 state))() {
     case state::ThroughRopesIntoRing: return state_9E_through_ropes_out_of_ring;  // 0x800F4698
     case state::GrappleFromFloorToApronAttacker: return state_A0_grapple_from_floor_to_apron_attacker;  // 0x800F46B8
     case state::GrappleFromFloorToApronDefender: return state_A1_grapple_from_floor_to_apron_defender;  // 0x800F46D8
-    case state::LeapfrogRunner: return state_A2_leapfrog_runner;  // 0x800F46F8
-    case state::SideStepRunner: return state_A3_side_step_runner;  // 0x800F4888
+    case state::LeapOverDownedOpponent: return state_A2_leap_over_downed_opponent;  // 0x800F46F8
+    case state::RunningLeapOverDownedOpponent: return state_A3_running_leap_over_downed_opponent;  // 0x800F4888
     case state::RunningGrappleAttacker: return state_A4_running_grapple_attacker;  // 0x800F4AEC
     case state::RunningGrappleDefender: return state_A5_running_grapple_defender;  // 0x800F4B10
     case state::RunningCornerGrappleAttacker: return state_A6_running_corner_grapple_attacker;  // 0x800F4B30

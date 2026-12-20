@@ -1,0 +1,12 @@
+dj-segment 1
+id: 1f2ba860-4357-4d57-b5e0-87c89c35d617
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 64
+title: Weapon Drop
+tags: gameplay weapon drop
+nm-case: weapon-drop
+nm-goal: s32(RAM:0x1599a4) == 1 && u8(RAM:0x159a7f) == 0 && s16(RAM:0x159d92) == 255
+---
+0 [EVENT] Weapon Drop
+8 P1 JOYPAD R 1
+12 P1 JOYPAD R 0

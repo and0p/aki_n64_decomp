@@ -1,0 +1,19 @@
+dj-segment 1
+id: 4d4afdba-c164-4d89-b4d8-56c0740b6266
+parent: 67ed2516-a958-47fc-a3f3-22b8fb9b9532
+frames: 488
+title: Finisher (Rear)
+tags: gameplay poked special finisher rear
+nm-case: finisher-rear
+nm-goal: (s16(RAM:0x159c98) == 81 || s16(RAM:0x159c98) == 299)
+---
+0 [EVENT] Finisher (Rear)
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159a0b 00
+8 [WRITE] RAM 0x159a0a 00
+8 [WRITE] RAM 0x159a09 08
+8 [WRITE] RAM 0x159a08 85
+24 P1 JOYPAD B 1
+24 P1 JOYPAD Y 1
+32 P1 JOYPAD B 0
+32 P1 JOYPAD Y 0

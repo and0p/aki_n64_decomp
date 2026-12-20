@@ -1,0 +1,14 @@
+dj-segment 1
+id: d0cae197-e040-4668-9b7b-150655d7cba6
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 50
+title: Rope Push (From Apron)
+tags: gameplay ropes apron push
+nm-case: apron-rope-push
+nm-goal: s32(RAM:0x1599a4) == 0x13 && s32(RAM:0x159cfc) == 0x14
+---
+0 [EVENT] Rope Push (From Apron)
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0
+44 P1 ANALOG RIGHT Y 32767
+48 P1 ANALOG RIGHT Y 0

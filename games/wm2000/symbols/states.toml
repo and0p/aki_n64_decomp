@@ -366,12 +366,13 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800F05BC
-name = "state_24_strike_at_returning_whipped_runner"
+name = "state_24_strike_at_runner"
+notes = "Renamed from state_24_strike_at_returning_whipped_runner (2026-12-20): the setter needs only a running opponent, whipped or not."
 desc = "Handler of state 0x24, the strike at a whipped opponent coming back: a wrapper passing the context block to its body at 0x80130FE8 (move 205, strike_land with 4, as No Mercy's)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8012394C, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_24_strike_at_returning_whipped_runner()"
+proto = "void state_24_strike_at_runner()"
 decomp = "games/wm2000/src/wm_strike.cpp"
 decompiled = "full"
 
@@ -1658,24 +1659,26 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800F46F8
-name = "state_A2_leapfrog_runner"
+name = "state_A2_leap_over_downed_opponent"
+notes = "Renamed from state_A2_leapfrog_runner (2026-12-20): the wrestler leapt over is down, not running."
 desc = "State 0xA2: leaping over a downed wrestler ahead (slot at +0x41C, set by input_run): animation 5817, adds the jump's length to the downed one's escape time, faces turn_step, slides on contact and runs the move's events."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAD70, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_A2_leapfrog_runner()"
+proto = "void state_A2_leap_over_downed_opponent()"
 decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x800F4888
-name = "state_A3_side_step_runner"
+name = "state_A3_running_leap_over_downed_opponent"
+notes = "Renamed from state_A3_side_step_runner (2026-12-20): the wrestler leapt over is down, not running."
 desc = "State 0xA3 handler: a C-down runner jumping over a downed wrestler in its path (5818), adding the jump's length to the downed one's escape; at the end with C-down held the run goes on (state 0x03 step 2), else it slides to a stop and runs the events. Keeps itself in bounds first rather than last as No Mercy does."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAEDC, method = "table line-up, the functions paired by call graph (score 1.02)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 src_match = ["state_9F_run_dodge", "likely", "call graph (score 1.02)"]
-proto = "void state_A3_side_step_runner()"
+proto = "void state_A3_running_leap_over_downed_opponent()"
 decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 

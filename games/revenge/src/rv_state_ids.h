@@ -70,8 +70,8 @@ enum Id : s32 {
     Strike = 0x1E,
     /// 0x1F, state_1F_strong_strike. B held 8 frames without a weapon: moves 157 / 159 (5 / 6 with flags_hi 0x1000000).
     StrongStrike = 0x1F,
-    /// 0x20, state_20_strike_at_returning_whipped_runner. Strike at a running opponent coming head-on (move 172, or 4).
-    StrikeAtReturningWhippedRunner = 0x20,
+    /// 0x20, state_20_strike_at_runner. Strike at a running opponent coming head-on (move 172, or 4). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner: any runner, whipped or not.
+    StrikeAtRunner = 0x20,
     /// 0x21, state_21_get_up_attack. Attack while getting up (move 180).
     GetUpAttack = 0x21,
     /// 0x22, state_22_weapon_swing_light. B tapped with a weapon: animation 4101 / 4109.
@@ -280,10 +280,10 @@ enum Id : s32 {
     GrappleFromFloorToApronAttacker = 0x87,
     /// 0x88, state_88_grapple_from_floor_to_apron_defender. On the apron, grappled by an attacker on the floor (pair of 0x87).
     GrappleFromFloorToApronDefender = 0x88,
-    /// 0x89, state_89_leapfrog_runner. Dropping / leapfrogging as a runner passes (animation 3706).
-    LeapfrogRunner = 0x89,
-    /// 0x8A, state_8A_side_step_runner. A dodge out of the run (animation 3707); back to running with C-down held.
-    SideStepRunner = 0x8A,
+    /// 0x89, state_89_leap_over_downed_opponent. From standing, C-down leaps over a downed wrestler ahead (input_run; animation 3706). Renamed 2026-12-20 from LeapfrogRunner: the one leapt over is down, not running.
+    LeapOverDownedOpponent = 0x89,
+    /// 0x8A, state_8A_running_leap_over_downed_opponent. A runner jumping over a downed wrestler in its path (run_target_downed 1; animation 3707); back to running with C-down held. Renamed 2026-12-20 from SideStepRunner.
+    RunningLeapOverDownedOpponent = 0x8A,
     /// 0x8B, state_8B_running_grapple_attacker. The grapple a running attacker starts (grapple_start_pair, flags78 0x20 with none of 0x40384): moves 0x58 / 0x59.
     RunningGrappleAttacker = 0x8B,
     /// 0x8C, state_8C_running_grapple_defender. Taken by a running grapple (pair of 0x8B).

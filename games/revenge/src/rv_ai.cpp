@@ -495,7 +495,7 @@ void ai_mode_48_walk_to_edge_and_dive() {
             break;
         }
         // 0x89 leapfrog / 0x8A run_dodge
-        if (own_state < state::SideStepRunner + 1 && !(own_state < state::LeapfrogRunner)) {
+        if (own_state < state::RunningLeapOverDownedOpponent + 1 && !(own_state < state::LeapOverDownedOpponent)) {
             g_ai_cur_block->held = g_ai_cur_block->a0a;
             return;
         }
@@ -1202,7 +1202,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self) {
         break;
     case state::RunningShoulderBlock: case state::CornerReboundStrike: case state::ApronStrikeIntoRing:
     case state::ApronStrikeDownToFloor: case state::ApronStrikeAlongApron: case state::StrongStrike:
-    case state::StrikeAtReturningWhippedRunner: case state::GetUpAttack: case state::WeaponSwingLight:
+    case state::StrikeAtRunner: case state::GetUpAttack: case state::WeaponSwingLight:
     case state::WeaponSwingHard:
         situation = 6;
         break;

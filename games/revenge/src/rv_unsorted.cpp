@@ -2792,6 +2792,11 @@ s16 turnbuckle_dive_move(Wrestler *w, Wrestler *o) {
 //   at 0x800E3CD8 (state 27) / 0x800E3CD0 (state 28); else o in the ring 27, o on the floor 28; else o
 //   on the apron: flags_hi 0x80 set when w's facing is not past the record's angle, state 29;
 //   otherwise 1 with no new state.
+// No Mercy: input_a (0x8013E798). There:
+// - The cage-top dive (0xCF) and the weapon drop (0x8B) come first, and input_stir runs before the A
+//   test (it reads the buttons itself).
+// - No strike for a wrestler who cannot grapple, no reach from the floor and no apron strikes here.
+// (Until 2026-12-20 an old call-graph match paired No Mercy's input_a with taunt_stir_check, 0x800A7828.)
 u8 input_a(Wrestler *w, Wrestler *o, u16 buttons, u32 rec) {
     w->flags_hi &= (u32)~flags_hi::FromTaunt;
     if (!(buttons & btn::A))

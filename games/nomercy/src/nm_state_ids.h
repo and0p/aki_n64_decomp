@@ -78,8 +78,8 @@ enum Id : s32 {
     Strike = 0x22,
     /// 0x23, state_23_strong_strike. A / B held: moves 186, 188 or 190.
     StrongStrike = 0x23,
-    /// 0x24, state_24. Move 205.
-    StrikeAtReturningWhippedRunner = 0x24,
+    /// 0x24, state_24. A B tap at a runner coming head-on (flags80 Running, whipped or not; facings 1537 or more apart): move 205. Not a strike from behind. Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
+    StrikeAtRunner = 0x24,
     /// 0x25, state_25_getup_attack.
     GetUpAttack = 0x25,
     /// 0x26, state_26_weapon_swing.
@@ -88,7 +88,7 @@ enum Id : s32 {
     WeaponSwingHard = 0x27,
     /// 0x28, state_28_weapon_ground_attack. Ground attack at a downed opponent, with a weapon.
     WeaponGroundAttack = 0x28,
-    /// 0x29, state_29_break_up. C-up at someone pinning or holding a downed opponent.
+    /// 0x29, state_29_break_up. B at someone pinning or holding a downed opponent.
     BreakUpPinOrHold = 0x29,
     /// 0x2A, state_29_break_up. B while running, at someone pinning or holding a downed opponent.
     RunningBreakUpPinOrHold = 0x2A,
@@ -192,7 +192,7 @@ enum Id : s32 {
     CarryMoveAttacker = 0x5F,
     /// 0x60, state_60_carry_move_defender.
     CarryMoveDefender = 0x60,
-    /// 0x61, state_28_weapon_ground_attack.
+    /// 0x61, state_28_weapon_ground_attack. Ground attack at a downed opponent, bare-handed: B from standing (input_b).
     BareHandedGroundAttack = 0x61,
     /// 0x62, state_28_weapon_ground_attack. Ground attack at a downed opponent, from the run.
     RunningGroundAttack = 0x62,
@@ -314,10 +314,10 @@ enum Id : s32 {
     GrappleFromFloorToApronAttacker = 0x9C,
     /// 0x9D, state_9D_floor_to_apron_grappled.
     GrappleFromFloorToApronDefender = 0x9D,
-    /// 0x9E, state_9E_leapfrog. Going over a runner.
-    LeapfrogRunner = 0x9E,
-    /// 0x9F, state_9F_run_dodge. Stepping aside from a runner.
-    SideStepRunner = 0x9F,
+    /// 0x9E, state_9E_leapfrog. From standing, C-down leaps over a downed wrestler right ahead (input_run). Renamed 2026-12-20 from LeapfrogRunner: the one leapt over is down, not running.
+    LeapOverDownedOpponent = 0x9E,
+    /// 0x9F, state_9F_run_dodge. A runner jumping over a downed wrestler in its path (run_collide). Renamed 2026-12-20 from SideStepRunner.
+    RunningLeapOverDownedOpponent = 0x9F,
     /// 0xA0, state_A0_running_grapple_attacker.
     RunningGrappleAttacker = 0xA0,
     /// 0xA1, state_A1_running_grapple_defender.

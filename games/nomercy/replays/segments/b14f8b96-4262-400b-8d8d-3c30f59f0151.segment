@@ -1,0 +1,14 @@
+dj-segment 1
+id: b14f8b96-4262-400b-8d8d-3c30f59f0151
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 360
+title: Swith Corners Both Directions
+tags: gameplay apron drop-floor
+nm-case: apron-drop-floor
+nm-goal: s32(RAM:0x1599a4) == 1 && u16(RAM:0x159a12) == 4
+---
+0 [EVENT] Apron Drop to Floor
+12 P1 JOYPAD UP 1
+140 P1 JOYPAD UP 0
+206 P1 JOYPAD RIGHT 1
+294 P1 JOYPAD RIGHT 0

@@ -1499,7 +1499,7 @@ status = "likely"
 addr = 0x800F9B08
 name = "A_OPP_REL"
 type = "u8[16]"
-desc = "The opponent-relation record of the wrestler being updated, passed by address (state_01_standing, state_17_taunt) to the stand inputs (input_a / input_l / input_cup_opponent / input_flip_opponent / grapple_floor_reach): +4 f32 distance to the opponent (A_OPP_DISTANCE), +0xC s32 angle to it (A_FACING_TO_OPPONENT); +0 and +8 are never seen accessed. (type: u8[16] (record: +4 f32 distance, +0xC s32 facing; other words unknown))"
+desc = "The opponent-relation record of the wrestler being updated, passed by address (state_01_standing, state_17_taunt) to the stand inputs (input_a / input_l / input_b / input_flip_opponent / grapple_floor_reach): +4 f32 distance to the opponent (A_OPP_DISTANCE), +0xC s32 angle to it (A_FACING_TO_OPPONENT); +0 and +8 are never seen accessed. (type: u8[16] (record: +4 f32 distance, +0xC s32 facing; other words unknown))"
 status = "guess"
 
 [[data]]

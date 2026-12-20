@@ -1,0 +1,12 @@
+dj-segment 1
+id: 10dd30d8-3fa2-48a0-93d9-31d6ee090071
+parent: 81edc1df-f9a4-4f05-b6c2-2bd9b4384589
+title: Smash through table
+frames: 307
+---
+5 P1 JOYPAD B 1
+33 P1 JOYPAD B 0
+71 P1 JOYPAD UP 1
+81 P1 JOYPAD B 1
+99 P1 JOYPAD UP 0
+109 P1 JOYPAD B 0

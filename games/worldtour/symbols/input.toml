@@ -92,6 +92,7 @@ name = "input_strike"
 proto = "s32 input_strike(Wrestler *w, Wrestler *o, u16 held, u32 toward)"
 desc = "B from standing: at a lying opponent within body reach in the same place the ground attack (0x23 with a weapon, else 0x4E), otherwise the strike 0x1D; on the apron strike_across_ropes. Returns 1 when it acted."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DF99C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_new.cpp"
 decompiled = "full"
@@ -102,6 +103,7 @@ name = "input_grapple"
 proto = "s32 input_grapple(Wrestler *w, Wrestler *o, u16 held, u32 toward)"
 desc = "A pressed from standing: drops any weapon, tries a ground grapple at the opponent's distance, else starts the grapple attempt (state 0x3D); a wrestler whose header trait 0x2 says it does not grapple throws a strike instead (0x1D, or strike_across_ropes on the apron). Returns 1 when it acted."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DFDD4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_new.cpp"
 decompiled = "full"
@@ -123,7 +125,7 @@ name = "input_cup_opponent"
 proto = "s32 input_cup_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 desc = "C-up near the opponent: flips a downed face-up opponent over (w 0x2B, o 0x2C), or turns a dazed opponent in 0x29 (w 0x53, o 0x29 step 3). Returns 1 when it started one."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DF99C, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800E0590, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"

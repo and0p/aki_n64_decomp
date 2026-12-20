@@ -2094,7 +2094,7 @@ void ai_mode_84_go_to_corner() {
         }
         if (self_state == state::SettleAfterAnimation)  // 0x33 settle: wait
             return;
-        if (self_state < state::LeapfrogRunner || self_state >= state::RunningGrappleAttacker) {  // the asm tests < 51, >= 164, < 162 in turn
+        if (self_state < state::LeapOverDownedOpponent || self_state >= state::RunningGrappleAttacker) {  // the asm tests < 51, >= 164, < 162 in turn
             set_mode_0();
             return;
         }
@@ -3189,7 +3189,7 @@ void ai_mode_122_timed_follow_up_strike() {
         s16 self_state = g_ai_self->state;
         if (self_state == state::StrongStrike)  // state 0x23
             return;
-        if (self_state < state::StrikeAtReturningWhippedRunner) {
+        if (self_state < state::StrikeAtRunner) {
             if (self_state == state::Strike) {  // state 0x22
                 block->held = btn::B;  // 0x4000
                 return;
@@ -3253,7 +3253,7 @@ void ai_mode_123_run_ropes() {
         self_state = g_ai_self->state;
         if (self_state == state::RunningRopeRebound) {  // run rebound
             g_ai_cur_block->step = (u16)(g_ai_cur_block->step + 1);
-        } else if (self_state == state::Running || (self_state >= state::LeapfrogRunner && self_state < state::RunningGrappleAttacker)) {  // run / leapfrog / run dodge
+        } else if (self_state == state::Running || (self_state >= state::LeapOverDownedOpponent && self_state < state::RunningGrappleAttacker)) {  // run / leapfrog / run dodge
             g_ai_cur_block->held = btn::CDown;
         } else {
             reset_mode();

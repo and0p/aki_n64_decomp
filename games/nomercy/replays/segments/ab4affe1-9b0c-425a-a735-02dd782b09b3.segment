@@ -1,0 +1,17 @@
+dj-segment 1
+id: ab4affe1-9b0c-425a-a735-02dd782b09b3
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 90
+title: Kick Catch
+tags: gameplay counter kick timed-r
+nm-case: counter-kick-catch
+nm-goal: s32(RAM:0x1599a4) == 0x6A && s32(RAM:0x159cfc) == 0x69
+---
+0 [EVENT] Kick Catch
+8 [EVENT] P1 go_to -40,0 ring
+8 P1 JOYPAD RIGHT 1
+20 P1 JOYPAD RIGHT 0
+20 P1 JOYPAD Y 1
+24 P1 JOYPAD Y 0
+36 P2 JOYPAD R 1
+40 P2 JOYPAD R 0

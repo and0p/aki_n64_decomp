@@ -540,13 +540,13 @@ void state_85_roll_to_ring_side() {
     state_85_roll_to_ring_side_body();
 }
 
-// N64 0x800A65E8: state 0x8A, a dodge out of the run (3707), kept in bounds every frame; at its end
+// N64 0x800A65E8: state 0x8A, a runner's jump over a downed wrestler in its path (3707), kept in bounds every frame; at its end
 // back to running with C-down (0x4) held (base 10, 0x03 step 2), else the stop (base 11, 0x03 step 3).
 // No Mercy: state_9F_run_dodge (0x800EAEDC). No running flag, no downed wrestler's escape bump; kept in
 // bounds first, not last; the contact slide is wrestler_slide_with(-1, 2.0) when the touched wrestler
 // lacks flags_lo 0x400000 (No Mercy: wrestler_slide 4.0, also for touched >= 4);
 // the stop goes into the run's step 3 instead of a step of its own; no 12.0 slide / move_event step.
-void state_8A_side_step_runner() {
+void state_8A_running_leap_over_downed_opponent() {
     Wrestler *w = g_cur_wrestler;
     keep_in_bounds_self(w, 1.0f, 0, 2);
     if (w->state_step == 0) {
@@ -559,7 +559,7 @@ void state_8A_side_step_runner() {
     s8 touched = wrestler_probe_contact(g_cur_wrestler, nullptr, -1);  // N64: the 0x800FAF5C copy
     if (touched != -1) {
         if ((u32)touched >= 4)  // the original does not check the slot
-            RV_UNDECOMPILED("state_8A_side_step_runner: a touched slot outside 0-3");
+            RV_UNDECOMPILED("state_8A_running_leap_over_downed_opponent: a touched slot outside 0-3");
         if (!(g_wrestlers[touched].flags_lo & flags_lo::Down))
             wrestler_slide_with(g_cur_wrestler, -1, 2.0f);
     }
@@ -1019,7 +1019,7 @@ u8 run_collide(Wrestler *w, s16 running, u16 buttons) {
             if (down != 1)
                 return 0;
             weapon_release(w);
-            wrestler_set_state_now(w, state::SideStepRunner);
+            wrestler_set_state_now(w, state::RunningLeapOverDownedOpponent);
             return 1;
         }
     }
@@ -1660,7 +1660,7 @@ void state_86_run_off_or_onto_edge() {
     state_86_run_off_or_onto_edge_body();
 }
 
-// N64 0x800A64CC: state 0x89, the drop / leapfrog as a runner passes (3706).
+// N64 0x800A64CC: state 0x89, the C-down leap from standing over a downed wrestler ahead (3706; set by input_run).
 // No Mercy: state_9E_leapfrog (0x800EAD70). What differs:
 // - Animation 3706 (No Mercy 11979); no time added to the runner's escape and no turn to turn_step.
 // - Kept in bounds first (1.0, 0, 2), not last.
@@ -1671,8 +1671,8 @@ void state_86_run_off_or_onto_edge() {
 // - Kept in bounds every frame.
 // - Slid back (wrestler_slide_with -1, 2.0) while touching a wrestler without flags_lo 0x400000.
 // - At the animation's end it settles (0x2B).
-// Same code shape as state_8A_side_step_runner (0x800A65E8) up to its end.
-void state_89_leapfrog_runner() {
+// Same code shape as state_8A_running_leap_over_downed_opponent (0x800A65E8) up to its end.
+void state_89_leap_over_downed_opponent() {
     Wrestler *w = g_cur_wrestler;
     keep_in_bounds_self(w, 1.0f, 0, 2);
     w = g_cur_wrestler;
@@ -1686,7 +1686,7 @@ void state_89_leapfrog_runner() {
     s8 touched = wrestler_probe_contact(g_cur_wrestler, nullptr, -1);  // N64: the 0x800FAF5C copy
     if (touched != -1) {
         if ((u32)(s32)touched >= 4)  // the original does not check the slot
-            RV_UNDECOMPILED("state_89_leapfrog_runner: a touched slot outside 0-3");
+            RV_UNDECOMPILED("state_89_leap_over_downed_opponent: a touched slot outside 0-3");
         // flags_hi & 0 is tested too (64-bit test); it is always 0.
         if (!(g_wrestlers[touched].flags_lo & flags_lo::Down))
             wrestler_slide_with(g_cur_wrestler, -1, 2.0f);  // N64: the 0x800FAF5C copy

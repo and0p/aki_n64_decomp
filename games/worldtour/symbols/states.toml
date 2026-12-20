@@ -334,15 +334,15 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800AB1C0
-name = "state_1F_strike_at_returning_whipped_runner"
-proto = "void state_1F_strike_at_returning_whipped_runner()"
+name = "state_1F_strike_at_runner"
+proto = "void state_1F_strike_at_runner()"
 desc = "State 0x1F handler: calls its body, a strike at a whipped opponent running back."
 status = "likely"
 pair = { game = "revenge", addr = 0x800A15A4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_new.cpp"
 decompiled = "full"
-notes = "Renamed from state_1F_strike_runner (2026-12-10): checked against this game's code."
+notes = "Renamed from state_1F_strike_runner (2026-12-10): checked against this game's code. Renamed from state_1F_strike_at_returning_whipped_runner (2026-12-20): the setter needs only a running opponent, whipped or not."
 
 [[func]]
 addr = 0x800AB1E8
@@ -1403,15 +1403,15 @@ notes = "Renamed from state_1E_body (2026-12-10): checked against this game's co
 
 [[func]]
 addr = 0x800CD688
-name = "state_1F_strike_at_returning_whipped_runner_body"
-proto = "void state_1F_strike_at_returning_whipped_runner_body()"
+name = "state_1F_strike_at_runner_body"
+proto = "void state_1F_strike_at_runner_body()"
 desc = "Body of state 0x1F, a strike at an oncoming whipped runner: move 4 or 122, its animation, hit test and strike_land with 0x4, settle 0x27."
 status = "likely"
 pair = { game = "revenge", addr = 0x800C5D48, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_new.cpp"
 decompiled = "full"
-notes = "Renamed from state_1F_body (2026-12-10): checked against this game's code."
+notes = "Renamed from state_1F_body (2026-12-10): checked against this game's code. Renamed from state_1F_strike_at_returning_whipped_runner_body (2026-12-20): the setter needs only a running opponent, whipped or not."
 
 [[func]]
 addr = 0x800CDBB0

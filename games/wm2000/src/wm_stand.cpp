@@ -430,7 +430,7 @@ s32 input_run(u32 ctx) {
         std::memcpy(&angle, &delta[3], 4);
         if (abs_i(angle_diff(angle, g_cur_wrestler->turn_step)) < 910) {
             g_cur_wrestler->runner_slot = o->slot;
-            wrestler_set_state_now(g_cur_wrestler, state::LeapfrogRunner);
+            wrestler_set_state_now(g_cur_wrestler, state::LeapOverDownedOpponent);
             weapon_release(g_cur_wrestler);         // drop any weapon
             return 1;
         }
@@ -880,7 +880,7 @@ void state_01_standing() {
     if (g_cur_wrestler->flags40 & flags40::CageWall) {  // on the cage wall
         if ((u8)input_a(A_CUR_SLOT))
             return;
-        if ((u8)input_cup_opponent(A_CUR_SLOT))
+        if ((u8)input_b(A_CUR_SLOT))
             return;
         if ((u8)input_r(A_CUR_SLOT))
             return;
@@ -891,7 +891,7 @@ void state_01_standing() {
             return;
         if ((u8)input_a(A_CUR_SLOT))
             return;
-        if ((u8)input_cup_opponent(A_CUR_SLOT))
+        if ((u8)input_b(A_CUR_SLOT))
             return;
         if ((u8)input_l(A_CUR_SLOT))
             return;
@@ -1070,7 +1070,7 @@ void state_1B_taunt() {
         }
         if ((u8)input_a(A_CUR_SLOT))
             return;
-        if ((u8)input_cup_opponent(A_CUR_SLOT) || (u8)input_l(A_CUR_SLOT) || (u8)input_c_left_held(A_CUR_SLOT)) {
+        if ((u8)input_b(A_CUR_SLOT) || (u8)input_l(A_CUR_SLOT) || (u8)input_c_left_held(A_CUR_SLOT)) {
             apron_line_snap(w);  // No Mercy apron_line_snap
             return;
         }
@@ -1113,7 +1113,7 @@ void state_1B_taunt() {
             return;
         if ((u8)input_a(A_CUR_SLOT))
             return;
-        if ((u8)input_cup_opponent(A_CUR_SLOT))
+        if ((u8)input_b(A_CUR_SLOT))
             return;
         if ((u8)input_l(A_CUR_SLOT))
             return;

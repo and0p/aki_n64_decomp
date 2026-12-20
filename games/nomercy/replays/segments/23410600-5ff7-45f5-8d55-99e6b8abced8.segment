@@ -1,0 +1,24 @@
+dj-segment 1
+id: 23410600-5ff7-45f5-8d55-99e6b8abced8
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 350
+title: Standing Timed Counter
+tags: gameplay poked counter timed-r running
+nm-case: counter-standing
+nm-goal: s32(RAM:0x1599a4) == 0x65 && s32(RAM:0x159cfc) == 0x64
+---
+0 [EVENT] Standing Timed Counter
+8 [EVENT] P1 go_to -130,0 ring
+8 P1 JOYPAD LEFT 1
+32 P1 JOYPAD UP 1
+36 P1 JOYPAD UP 0
+36 P1 JOYPAD LEFT 0
+36 P1 JOYPAD RIGHT 1
+38 P1 ANALOG RIGHT Y 32767
+42 P1 ANALOG RIGHT Y 0
+42 P1 JOYPAD Y 1
+66 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+66 P2 JOYPAD R 1
+74 P1 JOYPAD Y 0
+74 P1 JOYPAD RIGHT 0
+74 P2 JOYPAD R 0

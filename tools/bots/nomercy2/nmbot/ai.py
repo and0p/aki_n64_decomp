@@ -209,7 +209,7 @@ def _ids(*names):
 
 _SIT1 = _ids("Standing", "ApronCornerWalk", "CarryAttacker")
 _SIT8 = _ids("RunningShoulderBlock", "RunningWeaponStrike", "CornerReboundStrike", "ApronStrikeIntoRing",
-             "ApronStrikeDownToFloor", "ApronStrikeAlongApron", "StrongStrike", "StrikeAtReturningWhippedRunner",
+             "ApronStrikeDownToFloor", "ApronStrikeAlongApron", "StrongStrike", "StrikeAtRunner",
              "GetUpAttack", "WeaponSwingLight", "WeaponSwingHard", "BreakUpPinOrHold", "RunningBreakUpPinOrHold",
              "StrikeAtOpponentSlumpedInCorner", "StrikeAtOpponentHeldUpsideDown", "LadderTopStrike")
 _SIT14 = _ids("ApronDodge", "Blocking", "BlockHit", "GrappleEvade")
@@ -234,7 +234,7 @@ _SIT26 = _ids("RunningMoveOffTheSide", "RopeTaunt", "ApronDiveMove271", "ApronDi
 _SIT27 = _ids("ApronMove", "AerialAttackAtDownedOpponent")
 _SIT25 = _ids("TurnbuckleDiveMoves256And257", "TurnbuckleDiveMoves263And264", "TurnbuckleDiveMoves261And262",
               "TurnbuckleDiveMove279", "TurnbuckleDiveMove280")
-_SIT42 = _ids("LeapfrogRunner", "SideStepRunner")
+_SIT42 = _ids("LeapOverDownedOpponent", "RunningLeapOverDownedOpponent")
 
 
 def situation(w, self_slot: int, prev: int = 0, ai_flags: int = 0) -> int:

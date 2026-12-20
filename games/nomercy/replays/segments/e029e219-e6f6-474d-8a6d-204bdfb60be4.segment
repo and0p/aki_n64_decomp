@@ -1,0 +1,14 @@
+dj-segment 1
+id: e029e219-e6f6-474d-8a6d-204bdfb60be4
+parent: c79de736-bda2-40e6-b268-1a588cd9f919
+frames: 270
+title: Corner Strike (Slumped)
+tags: gameplay strike corner
+nm-case: strike-corner-slump
+nm-goal: s32(RAM:0x1599a4) == 0x2B
+---
+0 [EVENT] Corner Strike (Slumped)
+68 P1 JOYPAD Y 1
+72 P1 JOYPAD Y 0
+121 P1 JOYPAD Y 1
+144 P1 JOYPAD Y 0

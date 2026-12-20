@@ -1,0 +1,16 @@
+dj-segment 1
+id: 5b496f5a-3030-4b46-8359-971bc0f9b7ba
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 266
+title: Floor to Apron
+tags: gameplay floor apron climb
+nm-case: floor-to-apron
+nm-goal: s32(RAM:0x1599a4) == 1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Floor to Apron
+8 [EVENT] P1 go_to 265,104 apron allow=climb,enter_ring,leave_ring
+8 P1 JOYPAD LEFT 1
+30 P1 ANALOG RIGHT Y -32767
+34 P1 JOYPAD LEFT 0
+34 P1 ANALOG RIGHT Y 0
+114 P1 JOYPAD UP 1

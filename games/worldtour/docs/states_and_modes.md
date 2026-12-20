@@ -46,7 +46,7 @@ the Revenge and Basis columns are still the 2026-12-10 line-up, so a row whose R
 | 0x1C | `state_1A` | ApronStrikeAlongApron | 0x1D ApronStrikeAlongApron | paired |
 | 0x1D | `state_1D_strike` | Strike | 0x1E Strike | paired |
 | 0x1E | `state_1E_strong_strike` | StrongStrike | 0x1F StrongStrike | paired |
-| 0x1F | `state_1F_strike_runner` | StrikeAtReturningWhippedRunner | 0x20 StrikeAtReturningWhippedRunner | paired |
+| 0x1F | `state_1F_strike_runner` | StrikeAtRunner | 0x20 StrikeAtRunner | paired |
 | 0x20 | `state_20_getup_attack` | GetUpAttack | 0x21 GetUpAttack | paired |
 | 0x21 | `state_21_weapon_swing` | WeaponSwingLight | 0x22 WeaponSwingLight | paired |
 | 0x22 | `state_21_weapon_swing` | WeaponSwingHard | 0x23 WeaponSwingHard | paired |

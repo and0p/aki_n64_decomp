@@ -1665,8 +1665,8 @@ void wrestler_settle_pose(Wrestler *w) {
                 w->flags40 |= flags40::Sitting;
             else
                 w->flags40 &= (u16)~flags40::Sitting;
-            w->down_hit_count = 0;
-            w->down_hit_kind = 0;
+            w->down_damage = 0;
+            w->down_hits = 0;
             new_state = state::LyingDown;  // down
         } else {
             new_state = state::Standing;  // stand
@@ -9703,7 +9703,7 @@ void state_07_running_shoulder_block_body(u32 ctx) {
             switch (w->state) {
             case state::RunningShoulderBlock:
             case state::StrongStrike:
-            case state::StrikeAtReturningWhippedRunner:
+            case state::StrikeAtRunner:
             case state::GetUpAttack:
             case state::WeaponGroundAttack:
             case state::BreakUpPinOrHold:
@@ -10310,7 +10310,7 @@ void state_22_strike_body(u32 ctx) {
         }
         if ((o->flags40 & flags40::Running) && (w->flags40 & o->flags40 & (flags40::InRing | flags40::OnFloor)) &&
             !(abs_i(angle_diff(w->facing, o->facing)) < 1537)) {
-            wrestler_set_state_now(w, state::StrikeAtReturningWhippedRunner);  // 0x24: at a runner coming back head-on
+            wrestler_set_state_now(w, state::StrikeAtRunner);  // 0x24: at a runner coming back head-on
             return;
         }
         if ((o->frame_flags & frame_flags::CornerSlumped) && (w->flags40 & o->flags40 & flags40::InRing) && (f64)dist < 180.0) {
@@ -10347,7 +10347,7 @@ void state_22_strike_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152108, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10426,7 +10426,7 @@ void state_23_strong_strike_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x801522C0, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10456,14 +10456,14 @@ void state_23_strong_strike_body(u32 ctx) {
 }
 
 // N64 0x80130FE8: the strike at a whipped opponent coming back (state 0x24, the body of
-// state_24_strike_at_returning_whipped_runner): move 205, flags8a 0x6000 throughout.
-// No Mercy: state_24_strike_at_returning_whipped_runner (0x8012394C). Step 0 also counts the move (stats_count);
+// state_24_strike_at_runner): move 205, flags8a 0x6000 throughout.
+// No Mercy: state_24_strike_at_runner (0x8012394C). Step 0 also counts the move (stats_count);
 // the bounds inlined.
 // - Step 0: move 205 for its own slot (the record's +0x00), the style animation (mode 3), stats_slot_count,
 //   on into 1.
 // - Step 1: clears its frame bit; a kind-1 hit lands with strike flags 4 (step 2).
 // - Steps 1-2: the slide (4.0), the bounds by place and state, move_event(0).
-void state_24_strike_at_returning_whipped_runner_body(u32 ctx) {
+void state_24_strike_at_runner_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     w->flags8a |= (flags8a::InMove | flags8a::Sliding);
     switch (w->state_step) {
@@ -10478,7 +10478,7 @@ void state_24_strike_at_returning_whipped_runner_body(u32 ctx) {
         s8 hit_slot = (s8)strike_hit_test(w, 1);
         if (hit_slot != -1) {
             w->state_step++;
-            if ((u32)hit_slot >= 4) WM_UNDECOMPILED("state_24_strike_at_returning_whipped_runner_body: hit slot out of range");  // the original does not check
+            if ((u32)hit_slot >= 4) WM_UNDECOMPILED("state_24_strike_at_runner_body: hit slot out of range");  // the original does not check
             strike_land(w, &g_wrestlers[hit_slot], 4);
         }
         [[fallthrough]];
@@ -10489,7 +10489,7 @@ void state_24_strike_at_returning_whipped_runner_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152460, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10549,7 +10549,7 @@ void state_25_get_up_attack_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152600, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10667,7 +10667,7 @@ void state_28_weapon_ground_attack_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x801527A0, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10750,7 +10750,7 @@ void state_26_weapon_swing_light_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152940, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10817,7 +10817,7 @@ void state_08_running_weapon_strike_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152AE0, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10895,7 +10895,7 @@ void state_29_break_up_pin_or_hold_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152C80, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -10957,7 +10957,7 @@ void state_2B_strike_at_opponent_slumped_in_corner_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152E20, by state - 7
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if (w->anim_player[9] < w->anim_frame)  // past the hold frame
@@ -11024,7 +11024,7 @@ void state_2C_strike_at_opponent_held_upside_down_body(u32 ctx) {
             keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
         } else {
             switch (w->state) {  // jump table 0x80152FC0, states 7..109
-            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+            case state::RunningShoulderBlock: case state::StrongStrike: case state::StrikeAtRunner:
             case state::GetUpAttack: case state::WeaponGroundAttack: case state::BreakUpPinOrHold:
             case state::RunningBreakUpPinOrHold: case state::BareHandedGroundAttack: case state::RunningGroundAttack:
                 if ((s32)w->anim_player[9] < (s32)w->anim_frame)  // +0x431: the hit window's last frame
@@ -13132,8 +13132,8 @@ s32 input_r(u32 ctx) {
 
 // N64 0x8014A65C: C-left held at an opponent in the same place (ring or floor): the ground and corner
 // pairs (1 when it acted).
-// Resembles the anyone part of No Mercy's input_c_left_held (0x8013EE00), which the group does not pair: no
-// guest referee, no weapon use, nothing done when none applies.
+// No Mercy: input_c_left_held (0x8013EE00). Only its anyone part: no guest referee, no weapon use,
+// nothing done when none applies (No Mercy taunts).
 // - At a downed opponent (flags40 0x200 without 0x01) that running_ground_attack_check finds within 100:
 //   the weapon dropped, the flip pair 57 / 58.
 // - At one in state 53 (dazed) under 85: the weapon dropped, the spin pair 155 / 156.

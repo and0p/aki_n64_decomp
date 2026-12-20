@@ -35,7 +35,7 @@
 | 0x1D | `state_1B_apron_strike_into_ring` | 0x21 ApronStrikeAlongApron | alignment, 1.04 |
 | 0x1E | `state_1E_strike` | 0x22 Strike | functions paired (likely) |
 | 0x1F | `state_1F_strong_strike` |  |  |
-| 0x20 | `state_20_strike_at_returning_whipped_runner` |  |  |
+| 0x20 | `state_20_strike_at_runner` |  |  |
 | 0x21 | `state_21_get_up_attack` |  |  |
 | 0x22 | `state_22` |  |  |
 | 0x23 | `state_22` |  |  |
@@ -140,8 +140,8 @@
 | 0x86 | `state_86_run_off_or_onto_edge` | 0x9A RunOffEdge | alignment, 0.77 |
 | 0x87 | `state_87_eliminated_leave` |  |  |
 | 0x88 | `state_88_eliminated_collapse` |  |  |
-| 0x89 | `state_89_leapfrog_runner` | 0x9E LeapfrogRunner | alignment, 0.77 |
-| 0x8A | `state_8A_side_step_runner` | 0x9F SideStepRunner | functions paired (likely) |
+| 0x89 | `state_89_leap_over_downed_opponent` | 0x9E LeapOverDownedOpponent | alignment, 0.77 |
+| 0x8A | `state_8A_running_leap_over_downed_opponent` | 0x9F RunningLeapOverDownedOpponent | functions paired (likely) |
 | 0x8B | `state_8B_apron_grapple` |  |  |
 | 0x8C | `state_8C_apron_grappled` |  |  |
 | 0x8D | `state_8D_fetch_weapon_off_screen` |  |  |

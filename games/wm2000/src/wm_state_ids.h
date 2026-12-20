@@ -78,8 +78,8 @@ enum Id : s32 {
     Strike = 0x22,
     /// 0x23, state_23_strong_strike. A / B held: moves 186, 188 or 190.
     StrongStrike = 0x23,
-    /// 0x24, state_24_strike_at_returning_whipped_runner. The strike (move 205) at a whipped opponent coming back head-on.
-    StrikeAtReturningWhippedRunner = 0x24,
+    /// 0x24, state_24_strike_at_runner. The strike (move 205) at a runner coming head-on (flags40 Running, whipped or not; facings 1537 or more apart). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
+    StrikeAtRunner = 0x24,
     /// 0x25, state_25_get_up_attack. The attack while getting up.
     GetUpAttack = 0x25,
     /// 0x26, state_26_weapon_swing_light. A light swing of the held weapon (B tapped with flags_ef 0x01).
@@ -330,10 +330,10 @@ enum Id : s32 {
     GrappleFromFloorToApronAttacker = 0xA0,
     /// 0xA1, state_A1_grapple_from_floor_to_apron_defender. Grappled from the floor while on the apron.
     GrappleFromFloorToApronDefender = 0xA1,
-    /// 0xA2, state_A2_leapfrog_runner. Leapfrogging a runner (5817); the downed one's time down gets the jump's length.
-    LeapfrogRunner = 0xA2,
-    /// 0xA3, state_A3_side_step_runner. Getting out of a runner's way (5818); with C-down held at the end the run goes on.
-    SideStepRunner = 0xA3,
+    /// 0xA2, state_A2_leap_over_downed_opponent. From standing, C-down leaps over a downed wrestler ahead (5817); the downed one's time down gets the jump's length. Renamed 2026-12-20 from LeapfrogRunner.
+    LeapOverDownedOpponent = 0xA2,
+    /// 0xA3, state_A3_running_leap_over_downed_opponent. A runner jumping over a downed wrestler in its path (5818); with C-down held at the end the run goes on. Renamed 2026-12-20 from SideStepRunner.
+    RunningLeapOverDownedOpponent = 0xA3,
     /// 0xA4, state_A4_running_grapple_attacker. A running grapple, attacker (set with 0xA5 when flags78 0x40; moves 0x68 / 0x69 from behind).
     RunningGrappleAttacker = 0xA4,
     /// 0xA5, state_A5_running_grapple_defender. Taken by a running grapple: the attacker's style-1 animation, the slide; events 0x1A00.

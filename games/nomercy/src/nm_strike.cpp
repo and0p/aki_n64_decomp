@@ -1482,28 +1482,28 @@ s32 dazed_turn_target(const Wrestler *w, s32 *angle) {
 }
 
 // N64 0x8013E6C0: B on the apron picks the apron strike.
-// - The d-pad toward the ring (0x8014D220 by zone) gives 31, away (0x8014D218) 32.
-// - Else at an opponent in the ring 31, elsewhere 32.
-// - Against an opponent on the apron the strike over the ropes 33 (flags8a 0x04 by the side).
+// - The d-pad toward the ring (0x8014D220 by zone) gives 0x1F, away (0x8014D218) 0x20.
+// - Else at an opponent in the ring 0x1F, on the floor or a raised place 0x20.
+// - Against an opponent on the apron the strike along it, 0x21 (flags8a 0x04 by the side).
 void apron_strike_start(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     u32 zone = (u32)w->ring_zone;
     s32 new_state;
     if (mem_u16(A_SIDE_IN_DPAD + 2 * zone) & ctx->buttons) {
-        new_state = 31;
+        new_state = state::ApronStrikeIntoRing;
     } else if (mem_u16(A_SIDE_DPAD + 2 * zone) & ctx->buttons) {
-        new_state = 32;
+        new_state = state::ApronStrikeDownToFloor;
     } else {
         u16 opp_loc = ctx->rec_a->location;
         if (opp_loc & location::InRing) {
-            new_state = 31;
+            new_state = state::ApronStrikeIntoRing;
         } else if (opp_loc & (location::OnFloor | location::RaisedPlaces)) {
-            new_state = 32;
+            new_state = state::ApronStrikeDownToFloor;
         } else if (opp_loc & location::OnApron) {
             w->flags8a &= (u16)~flags8a::CounterClockwise;
             if (angle_diff(w->facing, w->facing_to_opponent) <= 0)
                 w->flags8a |= flags8a::CounterClockwise;
-            new_state = 33;
+            new_state = state::ApronStrikeAlongApron;
         } else {
             return;
         }
@@ -1511,14 +1511,19 @@ void apron_strike_start(WrestlerCtx *ctx) {
     wrestler_set_state_now(w, new_state);
 }
 
-// N64 0x8013E4C4: B held from standing picks the strike.
+// N64 0x8013E4C4: B held from standing picks the strike. (Named input_cup_opponent until
+// 2026-12-20: it tests B, buttons 0x4000, and never C-up.) State numbers below are hex.
 // - In a place shared with the opponent: a downed opponent (flags80 0x08) within 120 and facing it
-//   within 341 (a twelfth of a turn either side) gives 40 (with a weapon) or 97.
+//   within 341 (a twelfth of a turn either side) gives the ground attack: 0x28 WeaponGroundAttack
+//   holding a weapon, else 0x61 BareHandedGroundAttack (both state_28_weapon_ground_attack; the
+//   one hit goes to 0x63). Seen in the emulator 2026-12-20: 0x61 with move 214 at one on all
+//   fours, 0x28 with generic move 110 holding a weapon.
 // - One pinning or holding (stay_flags 0x05, or flags80 0x40 without 0x200: a ground hold's
-//   attacker) within 120 and facing within 512 (an eighth of a turn either side) gives 41.
-// - Else the strike 34 (flags8a 0x80 from state 27).
-// - On the apron the strike across the ropes; up on the cage 204 at an opponent in the ring.
-s32 input_cup_opponent(WrestlerCtx *ctx) {
+//   attacker) within 120 and facing within 512 (an eighth of a turn either side) gives 0x29
+//   BreakUpPinOrHold.
+// - Else the strike 0x22 (flags8a 0x80 when coming from the taunt 0x1B).
+// - On the apron apron_strike_start; up on the cage wall 0xCC at an opponent in the ring.
+s32 input_b(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags8a &= (u16)~flags8a::FromTaunt;
     if (!(ctx->buttons & btn::B))
@@ -1534,7 +1539,7 @@ s32 input_cup_opponent(WrestlerCtx *ctx) {
                     dazed_turn_target(o, nullptr);
                     angle = abs_i(angle_diff(w->facing, angle));
                     if (angle < 341) {
-                        new_state = (w->flags_ef & flags_ef::HoldingWeapon) ? 40 : 97;
+                        new_state = (w->flags_ef & flags_ef::HoldingWeapon) ? state::WeaponGroundAttack : state::BareHandedGroundAttack;
                         wrestler_set_state_now(w, new_state);
                         return 1;
                     }
@@ -1628,8 +1633,8 @@ s32 knockdown_dir_from_zone(Wrestler *w) {
 // - 3 -> 51; 4 -> 50.
 // - 7 / 8 -> 24 step 3 (with flags8a bit 0 by the pose's low bit).
 // - 10 -> 52 step 1.
-// - 20-47 lying -> 49 (flags8a bit 0 by the low bit, flags80 0x10 for 44 / 45; down_hit_count and
-//   down_hit_kind cleared).
+// - 20-47 lying -> 49 (flags8a bit 0 by the low bit, flags80 0x10 for 44 / 45; down_damage and
+//   down_hits cleared).
 // - Else stand 1.
 void wrestler_settle_pose(Wrestler *w) {
     u8 pose = w->anim_player[AP_END_POSE];
@@ -1667,8 +1672,8 @@ void wrestler_settle_pose(Wrestler *w) {
             w->flags80 |= flags80::Sitting;
         else
             w->flags80 &= (u16)~flags80::Sitting;
-        w->down_hit_count = 0;
-        w->down_hit_kind = 0;
+        w->down_damage = 0;
+        w->down_hits = 0;
         wrestler_set_state_now(w, state::LyingDown);
         return;
     }
@@ -1746,7 +1751,7 @@ void state_22_strike(WrestlerCtx *ctx) {
         }
         if ((o->flags80 & flags80::Running) && (w->location & o->location & (location::InRing | location::OnFloor | location::RaisedPlaces)) &&
             !(abs_i(angle_diff(w->facing, o->facing)) < 1537)) {
-            wrestler_set_state_now(w, state::StrikeAtReturningWhippedRunner);
+            wrestler_set_state_now(w, state::StrikeAtRunner);
             return;
         }
         if ((o->frame_flags & frame_flags::CornerSlumped) && (w->location & o->location & location::InRing) && (f64)w->opp_distance < 180.0) {
@@ -2317,9 +2322,12 @@ void state_07_running_shoulder_block(WrestlerCtx *ctx) {
 // N64 0x80123BD4: states 0x28 / 0x61 / 0x62, the ground attack at a downed opponent (0x28 with a
 // weapon, 0x61 bare, 0x62 from the run).
 // - Step 0 the move: 0x62 with a weapon the weapon's animation 12494 + 5 * family and generic move
-//   104; 0x28 12493 + 5 * family and generic move 110; else the move from 0x801469B0 (0x801469B8
-//   for 0x62; s16 x4: +4 at a face-down opponent, flags80 0x10, which also sets state_counter 0x01;
-//   +2 with its flags8a 0x01). The opponent's escape grows by the player's hold frame.
+//   104; 0x28 12493 + 5 * family and generic move 110; else the wrestler's own move from the s16
+//   table 0x801469B0 (0x61: 209, 210, 213, 214) or 0x801469B8 (0x62: 211, 212, 215, 216): two
+//   entries on at an opponent sitting up or on all fours (flags80 0x10 Sitting, which also sets
+//   state_counter 0x01), one entry on when it is face down (flags8a 0x01). So 209 / 210 at one
+//   lying flat face up / face down, 213 at one sitting, 214 at one on all fours. The opponent's
+//   escape grows by the player's hold frame.
 // - Step 1 the hit test (kind 4 with a weapon, else 2): the hit wrestler takes the move
 //   (hit_move_copy; a weapon's sound and the DQ check, stats kind 2), pairs with the attacker and
 //   goes to 0x63; the opponent's escape shrinks by 30 less the frames left (at least 0) and
@@ -2438,9 +2446,14 @@ void state_26_weapon_swing(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8012394C: state 0x24, the strike at a whipped opponent coming back (move 205), flags8a 0x6000
+// N64 0x8012394C: state 0x24, the strike at a runner coming head-on (move 205), flags8a 0x6000
 // throughout: step 0 the move; step 1 the hit test (kind 1; a hit lands with strike flags 0x04, step
 // 2); steps 1-2 the slide (4.0), bounds and the events.
+// - Its one setter is state_22_strike: a B tap at an opponent with flags80 0x20 (Running: a whipped
+//   opponent coming back, or one running by itself) whose facing is 1537 or more from the striker's.
+//   It is not a strike from behind: B behind a standing or dazed opponent is the weak strike (0x22,
+//   move 172 / 174), and "from behind" is a mark on the one hit (relative_facing: flags8a 0x02,
+//   strike_flags 0x10000, hit_flags 0x2000000).
 void state_24(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags8a |= flags8a::InMove | flags8a::Sliding;

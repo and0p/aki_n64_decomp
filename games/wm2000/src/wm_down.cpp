@@ -27,7 +27,7 @@ namespace wm2000 {
 //   rule 0x400 on the floor (+0x40 0x20) without end_flags 0x01, the elimination (+0x40 0x01, end_flags
 //   0x10).
 // - Step 3: bounds (4.0); at the match's end (0x8016ED2A 0x40): end_flags 0x04 gets up at once, else the
-//   time counts down (recover_tick) and gets up unless the stay-down input (in_byte) or down_count_others
+//   time counts down (recover_tick) and gets up unless the stay-down input (in_byte) or wait_for_diver
 //   resets it to 0. Otherwise a stay-down from step 0 (state_counter 0x02) waits until the opponent is not
 //   running (+0x40 0x800), then clears 0x02; else recover_tick, the same resets (in_byte only without
 //   flags_f1 0x01), and the roll out (0x9D) after a lost fall (end_flags 0x01) in the ring, or the get-up.
@@ -110,7 +110,7 @@ void state_34_lying_down() {
                 w->escape = 0;
                 return;
             }
-            if ((u8)down_count_others(w)) {
+            if ((u8)wait_for_diver(w)) {
                 w->escape = 0;
                 return;
             }
@@ -129,7 +129,7 @@ void state_34_lying_down() {
             w->escape = 0;
             return;
         }
-        if ((u8)down_count_others(w)) {
+        if ((u8)wait_for_diver(w)) {
             w->escape = 0;
             return;
         }
@@ -365,7 +365,7 @@ void state_52_get_up() {
 // lying-but-not-seated animation is one pair (6579 / 6580 by flags8a 0x01) with no finisher-heat band;
 // at the end the escape always loses 15 (no flags8c / escape_time branch) and move_aftermath_check is
 // called after that with its result ignored.
-// - Step 0: the damage (apply_damage by rec_c) adds to the hit count (+0x66) and down_hit_kind;
+// - Step 0: the damage (apply_damage by rec_c) adds to the hit count (+0x66) and down_hits;
 //   lying_anim_settle (No Mercy lying_anim_settle).
 // - Step 1: seated (+0x40 0x400) under an attacker in state 0x6C (weapon ground attack) with fewer than
 //   5 hits so far: the chance for the hit count's band (0x8014CFF4: s16 threshold, s16 chance) to stay
@@ -381,17 +381,17 @@ void state_6E_hit_while_down() {
     case 0: {
         s16 damage = apply_damage(g_cur_rec_c, g_cur_rec_c, w);
         w = g_cur_wrestler;
-        w->down_hit_count = (s16)((u16)w->down_hit_count + damage);  // the hits' damage (No Mercy down_hit_count)
-        g_cur_wrestler->down_hit_kind = (u8)(g_cur_wrestler->down_hit_kind + 1);
+        w->down_damage = (s16)((u16)w->down_damage + damage);  // the hits' damage (No Mercy down_damage)
+        g_cur_wrestler->down_hits = (u8)(g_cur_wrestler->down_hits + 1);
         lying_anim_settle(g_cur_wrestler);  // No Mercy lying_anim_settle
         break;
     }
     case 1: {
         s32 anim;
         if ((w->flags40 & flags40::Sitting) && g_cur_opponent->state == state::BareHandedGroundAttack  // seated; attacker in 0x6C
-            && (s8)w->down_hit_kind < 5) {
+            && (s8)w->down_hits < 5) {
             s16 band = 0;
-            s16 hit_count = w->down_hit_count;
+            s16 hit_count = w->down_damage;
             s32 entry_offset;
             // The first band whose threshold reaches the hit count (the table is not bounds-checked).
             do {
@@ -403,8 +403,8 @@ void state_6E_hit_while_down() {
         }
         w = g_cur_wrestler;
         if (!(w->state_counter & 0x1)) {
-            w->down_hit_count = 0;
-            g_cur_wrestler->down_hit_kind = 0;
+            w->down_damage = 0;
+            g_cur_wrestler->down_hits = 0;
             w = g_cur_wrestler;
         }
         if (w->flags40 & flags40::Sitting) {  // seated
@@ -2023,8 +2023,8 @@ void ground_grapple_defend(Wrestler *w, Wrestler *o, u16 pressed) {
 
 // N64 0x80144560: 1 when another wrestler whose opponent this is is diving at it: a dive state 0x84-0x86 in
 // its flight (step 2-3), a flags_ea 0x02 dive not cut short (0x01); that diver gets flags_ea 0x10.
-// No Mercy: down_count_others (0x80138E90). No difference found.
-s32 down_count_others(Wrestler *w) {
+// No Mercy: wait_for_diver (0x80138E90). No difference found.
+s32 wait_for_diver(Wrestler *w) {
     for (s16 i = 0; i < 4; i = (s16)(i + 1)) {
         Wrestler *other = &g_wrestlers[i];
         if (other->roster_id == -1)  // No Mercy's roster_id: an empty slot

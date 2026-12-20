@@ -690,7 +690,7 @@ s32 input_run(WrestlerCtx *ctx) {
         if (wrestler_probe_contact(self, &self->step_vec, -1) == o->slot &&
             abs_i(angle_diff(angle_to(&self->point_120, &o->point_120), self->turn_step)) < 910) {
             self->runner_slot = o->slot;
-            wrestler_set_state_now(self, state::LeapfrogRunner);
+            wrestler_set_state_now(self, state::LeapOverDownedOpponent);
             weapon_release(self, 0);
             return 1;
         }
@@ -700,14 +700,16 @@ s32 input_run(WrestlerCtx *ctx) {
 }
 
 // N64 0x8013E9C4: R held: the block (and its special cases).
-// R held from standing (not up on the cage):
-// - On the apron: 9.
-// - With a weapon: 139.
+// R held from standing (not up on the cage); state numbers are hex:
+// - On the apron: 0x09.
+// - With a weapon: 0x8B.
 // - At a downed opponent (flags80 0x08 without 0x01) in the same place within 100: the pick-up pair
-//   56 / 57.
-// - In the ring at a corner-slumped opponent (frame_flags 0x01, not 0x02) within 120: the pair 58 / 59.
-// - In the ring at one with frame_flags 0x08 within 120: the pair 64 / 65.
-// - Else the block 76.
+//   0x38 / 0x39.
+// - In the ring at a corner-slumped opponent (frame_flags 0x01, not 0x02) within 120: the pair
+//   0x3A / 0x3B.
+// - In the ring at one with frame_flags 0x08 (held upside down) within 120: the yank-down pair
+//   0x40 / 0x41.
+// - Else the block 0x4C.
 s32 input_r(WrestlerCtx *ctx) {
     if (!(ctx->buttons & btn::R))
         return 0;
@@ -842,16 +844,17 @@ s32 input_a(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x8013EB58: L held from standing.
-// - With a weapon: 139.
-// - A wrestler with the trait bits 0x700000 at a slumped opponent (flags80 0x20, flags86 0x20) in the
-//   ring, roughly facing it: 29.
-// - At a dazed opponent (50 = 0x32) in the same place within 85: the pair 151 / 152.
+// N64 0x8013EB58: L held from standing; state numbers are hex.
+// - With a weapon: 0x8B.
+// - A wrestler with the trait bits 0x700000 (attrs +0x34) at a whipped runner (flags80 0x20 Running
+//   and flags86 0x20 Whipped; a run the opponent started itself does not count), both in the ring,
+//   the runner's facing within 113 of the line between them (toward or away): the duck 0x1D.
+// - At a dazed opponent (0x32) in the same place within 85: the pair 0x97 / 0x98.
 // - A human at a downed opponent (flags80 0x08 without 0x01) in the same place in reach (100): the
-//   cover 66 / 67.
+//   cover 0x42 / 0x43.
 // - In the ring at a corner-slumped opponent (frame_flags 0x01, not 0x02) within 120: the pair
-//   60 / 61, or one with frame_flags 0x08 the pair 64 / 65.
-// - Else the L evade 107 (not for a CPU-limited wrestler), or on the apron 9.
+//   0x3C / 0x3D, or one with frame_flags 0x08 the pair 0x40 / 0x41.
+// - Else the L evade 0x6B (not for a CPU-limited wrestler), or on the apron 0x09.
 s32 input_l(WrestlerCtx *ctx) {
     if (!(ctx->buttons & btn::L))
         return 0;
@@ -1222,7 +1225,7 @@ void state_01_stand(WrestlerCtx *ctx) {
             input_weapon_grab_zone(ctx) || cage_climb_check(ctx))
             return;
     }
-    if (input_run(ctx) || input_r(ctx) || input_a(ctx) || input_cup_opponent(ctx) || input_l(ctx) ||
+    if (input_run(ctx) || input_r(ctx) || input_a(ctx) || input_b(ctx) || input_l(ctx) ||
         input_c_left_held(ctx) || input_tag(ctx) || input_ladder_climb(ctx))
         return;
     input_stick(ctx);
@@ -1428,7 +1431,7 @@ void state_1B_taunt(WrestlerCtx *ctx) {
         }
         if (input_a(ctx))
             return;
-        if (input_cup_opponent(ctx) || input_l(ctx) || input_c_left_held(ctx)) {
+        if (input_b(ctx) || input_l(ctx) || input_c_left_held(ctx)) {
             apron_line_snap(w);
             return;
         }
@@ -1478,7 +1481,7 @@ void state_1B_taunt(WrestlerCtx *ctx) {
             return;
         if ((ctx->pressed & btn::R) && input_r(ctx))
             return;
-        if (input_a(ctx) || input_cup_opponent(ctx) || input_l(ctx) || input_c_left_held(ctx))
+        if (input_a(ctx) || input_b(ctx) || input_l(ctx) || input_c_left_held(ctx))
             return;
         wrestler_slide(w, 4.0f);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);

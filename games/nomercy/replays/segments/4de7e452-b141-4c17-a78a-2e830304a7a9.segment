@@ -1,0 +1,12 @@
+dj-segment 1
+id: 4de7e452-b141-4c17-a78a-2e830304a7a9
+parent: 4b5527b9-f300-4e2a-a87e-f21ab1edf095
+frames: 74
+title: Corner Hang Flip
+tags: gameplay corner hang flip
+nm-case: corner-hang-flip
+nm-goal: s32(RAM:0x1599a4) == 0x3E && s32(RAM:0x159cfc) == 0x3F
+---
+0 [EVENT] Corner Hang Flip
+68 P1 JOYPAD L 1
+72 P1 JOYPAD L 0

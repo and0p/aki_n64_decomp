@@ -2738,7 +2738,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self) {
         break;
     case state::RunningShoulderBlock: case state::CornerReboundStrike: case state::ApronStrikeIntoRing:
     case state::ApronStrikeDownToFloor: case state::ApronStrikeAlongApron: case state::StrongStrike:
-    case state::StrikeAtReturningWhippedRunner: case state::GetUpAttack: case state::WeaponSwingLight:
+    case state::StrikeAtRunner: case state::GetUpAttack: case state::WeaponSwingLight:
     case state::WeaponSwingHard:
         situation = 6;
         break;
@@ -6659,7 +6659,7 @@ void ai_mode_51_strike_facing() {
                 return;
         }
     } else if (step == 1) {
-        if (g_ai_self->state == state::StrikeAtReturningWhippedRunner)  // 0x24
+        if (g_ai_self->state == state::StrikeAtRunner)  // 0x24
             return;
     } else {
         return;
@@ -6910,7 +6910,7 @@ void ai_mode_57_run_to_corner_and_climb() {
             }
             goto think;
         }
-        if (own_state < state::RunningGrappleAttacker && own_state >= state::LeapfrogRunner)  // 0xA2, 0xA3
+        if (own_state < state::RunningGrappleAttacker && own_state >= state::LeapOverDownedOpponent)  // 0xA2, 0xA3
             goto hold_pending;
         goto think;
     }
@@ -7123,7 +7123,7 @@ void ai_mode_59_vs_carried() {
                 return;
             goto think;
         }
-        if (self_state < state::RunningGrappleAttacker && self_state >= state::LeapfrogRunner)  // 0xA2 / 0xA3
+        if (self_state < state::RunningGrappleAttacker && self_state >= state::LeapOverDownedOpponent)  // 0xA2 / 0xA3
             goto hold_pending;
         goto think;
     }
@@ -7856,7 +7856,7 @@ void ai_mode_74_approach_downed_opponent_and_act() {
             return;
         }
         if (self_state >= state::RunningRopeRebound && self_state < state::RunningGrappleAttacker &&
-            self_state >= state::LeapfrogRunner) {  // 162 / 163
+            self_state >= state::LeapOverDownedOpponent) {  // 162 / 163
             AiBlock *cur_block = g_ai_cur_block;
             cur_block->step = (u16)(cur_block->step + 1);
             return;
@@ -7873,7 +7873,7 @@ void ai_mode_74_approach_downed_opponent_and_act() {
         }
         if (self_state == state::Running)
             return;
-        if (self_state >= state::LeapfrogRunner && self_state < state::RunningGrappleAttacker)
+        if (self_state >= state::LeapOverDownedOpponent && self_state < state::RunningGrappleAttacker)
             return;
         break;  // think
     }
@@ -8274,7 +8274,7 @@ void ai_mode_83_walk_to() {
             return;
         }
         if (own_state <= state::PreBell || own_state >= state::RunningGrappleAttacker ||
-            own_state < state::LeapfrogRunner)
+            own_state < state::LeapOverDownedOpponent)
             goto think;
         // states 162 / 163 (leapfrog / side step): keep holding
         g_ai_cur_block->held = g_ai_cur_block->pending;
@@ -8564,7 +8564,7 @@ void ai_mode_90_approach_downed_opponent_by_angle() {
             g_ai_cur_block->held = btn::CDown;
             return;
         }
-        if (own_state >= state::LeapfrogRunner && own_state < state::RunningGrappleAttacker)  // 0xA2 / 0xA3
+        if (own_state >= state::LeapOverDownedOpponent && own_state < state::RunningGrappleAttacker)  // 0xA2 / 0xA3
             goto next_step;
         goto think;
     }
@@ -8576,7 +8576,7 @@ void ai_mode_90_approach_downed_opponent_by_angle() {
             g_ai_cur_block->step = 4;
             return;
         }
-        if (own_state >= state::LeapfrogRunner && own_state < state::RunningGrappleAttacker)  // 0xA2 / 0xA3
+        if (own_state >= state::LeapOverDownedOpponent && own_state < state::RunningGrappleAttacker)  // 0xA2 / 0xA3
             return;
         goto think;
     }

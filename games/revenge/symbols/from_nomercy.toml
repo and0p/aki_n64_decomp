@@ -2677,12 +2677,13 @@ notes = "Renamed from state_93_tag_received (2026-12-10): checked against this g
 
 [[func]]
 addr = 0x800DA8D0
-name = "down_count_others"
+name = "wait_for_diver"
+notes = "Renamed from down_count_others (2026-12-20): it counts nothing; it reports a dive in the air at this downed wrestler and marks the diver. The name is World Tour's for the same function (0x800BC460)."
 desc = "For a downed wrestler: returns 1 when another wrestler targeting it is in a dive (states 0x6B-0x6D, steps 2-3, flags_ea 0x02 and not 0x01), marking that diver flags_ea 0x10."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80138E90, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "s32 down_count_others(Wrestler *w)"
+proto = "s32 wait_for_diver(Wrestler *w)"
 decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 

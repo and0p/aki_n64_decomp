@@ -1052,8 +1052,8 @@ Questions:
 
 Fields without a name:
 
-- `Wrestler` +0x80 `u16` `down_hit_count`: state_6C: lhu/sh accumulating func_801256C4's damage, read lh (s16) against the 0x80152408 band thresholds; No Mercy's down_hit_count.
-- `Wrestler` +0x7A `u8` `down_hit_kind`: state_6C: lbu/sb +1 per hit, read lb (s8) < 5; No Mercy's down_hit_kind.
+- `Wrestler` +0x80 `u16` `down_damage`: state_6C: lhu/sh accumulating func_801256C4's damage, read lh (s16) against the 0x80152408 band thresholds; No Mercy's down_damage.
+- `Wrestler` +0x7A `u8` `down_hits`: state_6C: lbu/sb +1 per hit, read lb (s8) < 5; No Mercy's down_hits.
 - `Wrestler` +0x7B `u8` `grapple_dir`: 0x8010CAAC stores the d-pad index of the picked lock-up move (A: 0-3, B: 0-4).
 - `WrestlerCtx` +0x26 `u16` `in_0c`: 0x8010CAAC tests 0xC000 (A+B) and 0x8000 (A) in it, as No Mercy's lockup_input does with in_0c.
 
@@ -1211,14 +1211,14 @@ Questions:
 **`ground_grapple_defend`** (0x801477A8): decomp confidence high, pairing right, audit: matches.
 - Note: Not static here (No Mercy's is static); called from state_4A.
 
-**`down_count_others`** (0x801497D0): decomp confidence high, pairing right, audit: matches.
+**`wait_for_diver`** (0x801497D0): decomp confidence high, pairing right, audit: matches.
 - Note: Dive states 130-132 (0x82-0x84); the empty-slot test reads +0x18 as s16 (No Mercy roster_id), not named in types.h.
 
 Fields without a name:
 
 - `Wrestler` +0x29C `f32` `approach_t`: ground_approach_plan's curve parameter (No Mercy approach_t, +0x2BC there)
 - `Wrestler` +0x2A0 `f32` `approach_dt`: ground_approach_plan's step per frame (No Mercy approach_dt, +0x2C0 there)
-- `Wrestler` +0x18 `s16` `roster_id`: down_count_others skips a slot whose +0x18 is -1, where No Mercy tests roster_id
+- `Wrestler` +0x18 `s16` `roster_id`: wait_for_diver skips a slot whose +0x18 is -1, where No Mercy tests roster_id
 
 Questions:
 
@@ -1354,7 +1354,7 @@ Questions:
 - Not written here: No Mercy's dq_victim, tko_count, flags8e; instead the byte +0x72 is cleared, and flags5c (the word for No Mercy's location / flags80) is cleared.
 - Match record at 0x800980A8 + 8 x slot (No Mercy 0x80097FB8); the weakest region (+7) is stored as is (No Mercy forces it to 0 when >= 4).
 - Run-in keeps flags_e9 & 0x1C (No Mercy & 0x38).
-- Note: Slot guard added (VP_UNDECOMPILED). Unnamed fields are written through wf<>: roster_id +0x18, health_max +0x28, down_hit_kind +0x7A, down_hit_count +0x80, pin_count +0x36, pair_slot2 +0x2C0, tag_health +0x96, region[5] +0x2A4. The +0x30C write sits in the delay slot of the j to 0x80129D8C, which then re-tests mode != 2 (always true on that path).
+- Note: Slot guard added (VP_UNDECOMPILED). Unnamed fields are written through wf<>: roster_id +0x18, health_max +0x28, down_hits +0x7A, down_damage +0x80, pin_count +0x36, pair_slot2 +0x2C0, tag_health +0x96, region[5] +0x2A4. The +0x30C write sits in the delay slot of the j to 0x80129D8C, which then re-tests mode != 2 (always true on that path).
 
 **`match_init_wrestlers`** (0x80129F5C): decomp confidence medium, pairing right, audit: matches.
 - No area-change branch: No Mercy's whole match-flag-0x02 door placement (0x80159608 order, state 190 walk-ins, run-in step fix-ups, opponent_switch_nearest, angle_to) is absent; the function goes straight to the per-slot reset.
@@ -1401,9 +1401,9 @@ Fields without a name:
 - `Wrestler` +0x18 `s16` `roster_id`: wrestler_reset stores its roster argument here; match_record_fall skips slots with -1; match_init_wrestlers moves it to the partner's +0x90 (No Mercy roster_id)
 - `Wrestler` +0x28 `s16` `health_max`: set with health from the record / 255, and with the random health (No Mercy health_max +0xAC)
 - `Wrestler` +0x36 `s16` `pin_count`: cleared in wrestler_reset where No Mercy clears pin_count (+0xBA)
-- `Wrestler` +0x7A `u8` `down_hit_kind`: cleared in wrestler_reset at No Mercy's down_hit_kind (+0xE5) place
+- `Wrestler` +0x7A `u8` `down_hits`: cleared in wrestler_reset at No Mercy's down_hits (+0xE5) place
 - `Wrestler` +0x7D `u8` `team_member`: copied into the elimination tally record's last word, as No Mercy's team_member (+0xF8)
-- `Wrestler` +0x80 `s16` `down_hit_count`: cleared in wrestler_reset at No Mercy's down_hit_count (+0xCA) place
+- `Wrestler` +0x80 `s16` `down_damage`: cleared in wrestler_reset at No Mercy's down_damage (+0xCA) place
 - `Wrestler` +0x90 `s16` `ally_id`: gets the held-back wrestler's roster id in match_init_wrestlers (No Mercy ally_id)
 - `Wrestler` +0x96 `s16` `tag_health`: set to health at the reset (No Mercy tag_health +0xDE)
 - `Wrestler` +0x248 `u32` `block_248`: pointer 0x80175150 + 400 x slot set in wrestler_reset; meaning unknown
@@ -2708,7 +2708,7 @@ Questions:
 - walk_step: No Mercy (ctx, buttons, 2) with a 16-bit result stored to dpad_held before input_apron_dpad; this game (ctx, buttons, 0, ctx->opp_distance) with a 32-bit result, stored to dpad_held (s32) only after func_8014E4A0 returns 0.
 - Handler groups: No Mercy gates six handlers on dpad_held; this game gates four (func_8014DF78(ctx, lo, 1), input_climb_turnbuckle, input_apron_moves, func_8014E198) on the low 16 bits, calls func_8014DF78(ctx, 0, 0) ignoring the result when the low half is 0, and gates five more (func_8014E570, input_weapon_grab_zone, func_8014E784, func_8014E81C, func_80150F8C) on the high 16 bits; all take the mask as a second argument.
 - New call func_800FBEF8(self) after illegal_man_check, before walk_step.
-- Final chain: No Mercy ends with input_tag then input_ladder_climb; this game has no ladder handler (input_leapfrog, input_r, input_a, input_cup_opponent, input_l, func_8014F6C8, input_tag, then input_stick).
+- Final chain: No Mercy ends with input_tag then input_ladder_climb; this game has no ladder handler (input_leapfrog, input_r, input_a, input_b, input_l, func_8014F6C8, input_tag, then input_stick).
 - Audit doubt: 0x800F3FB0-0x800F4024: the end_flags 0x04 post-match exits really do run in sequence with no return between them (each re-reads ctx->self and flags5c after the previous wrestler_set_state_now); the C++ copies that literally. Whether more than one can fire depends on whether flags5c 0x08 / 0x10 / 0x60 can be set together, which the asm here does not show.
 - Note: walk_step's 4th argument: the caller loads the word at ctx+0x30 into a3. walk_step never reads a3 as a value; it uses it only as an uninitialised table pointer (s0) when attrs[0] is not 1-3, so the value can matter. Declared here as f32 (O32 puts it in a3 as raw bits). The three post-match exits without returns are deliberate literal translation; whether more than one can fire in one frame depends on what wrestler_set_state_now does to flags5c (it sets bit 0x01 only).
 
@@ -3110,7 +3110,7 @@ Questions:
 - Audit doubt: 0x801446B4-0x801446EC: with bit 0x01 set but none of 0x20/0x40/0x80/0x100, chance_roll gets the caller's t1 as its kind (t1 never written here). The decomp flags this with VP_UNDECOMPILED and passes 0; the real value depends on the callers' register state and cannot be shown from this function alone.
 - Note: When none of the state bits 0x20-0x100 is set, the original passes t1 to chance_roll as its caller left it: t1 is never written in this function, and the callers checked (strike_land, grapple_attempt_resolve, dive_counter, state_35_dazed) do not set it before the call. No Mercy's asm is the same; its decomp assumed 12. Written here as VP_UNDECOMPILED on that path, which a strike landing on a wrestler outside states 0x35 / 0x36 / 0x38 with bit 0x01 set may reach often.
 
-**`input_cup_opponent`** (0x8014ED54): decomp confidence medium, pairing right, audit: matches.
+**`input_b`** (0x8014ED54): decomp confidence medium, pairing right, audit: matches.
 - No Mercy's place mask for the shared-place branch is location 0x3C5; here flags5c 0x68
 - No Mercy's downed-opponent test is flags80 0x08; here the opponent's flags5c 0x200
 - No Mercy's reach for the downed opponent is 120.0; here 100.0 (the second check keeps 120.0)
@@ -3127,12 +3127,12 @@ Questions:
 
 Fields without a name:
 
-- `Wrestler` +0x72 `u8` `stay_flags`: input_cup_opponent reads the opponent's byte +0x72 (lbu) and takes the state-41 branch (No Mercy's BreakUpPinOrHold) when 0x01 is set and 0x10 clear, where No Mercy tests stay_flags 0x05; types.h has _unk72 there. The name is a suggestion by that place only.
+- `Wrestler` +0x72 `u8` `stay_flags`: input_b reads the opponent's byte +0x72 (lbu) and takes the state-41 branch (No Mercy's BreakUpPinOrHold) when 0x01 is set and 0x10 clear, where No Mercy tests stay_flags 0x05; types.h has _unk72 there. The name is a suggestion by that place only.
 
 Questions:
 
 - timed_press_check: with none of the state bits 0x20-0x100 set, chance_roll gets the caller's leftover t1 as its kind (No Mercy the same). What does t1 hold at the callers in practice, or does chance_roll tolerate any value? Decompiled as VP_UNDECOMPILED on that path.
-- input_cup_opponent: is flags5c 0x200 'downed' for the opponent here (it is the No Mercy flags80 0x08 test's place), and what are +0x72 bits 0x01 / 0x10 (pinning / holding, and an exception)?
+- input_b: is flags5c 0x200 'downed' for the opponent here (it is the No Mercy flags80 0x08 test's place), and what are +0x72 bits 0x01 / 0x10 (pinning / holding, and an exception)?
 - strike_reaction_anim: the front branch's order (0x200000, 0x400000, 0x100000) makes 0x100000 win; is that intended, or do the bits never occur together?
 - Anim ids 7872-7877 and 7880-7885 (the reaction falls, hurt variants) have no anim_tags entry.
 
@@ -4752,8 +4752,8 @@ Fields without a name:
 - `Wrestler` +0x2EA `u16` `move_anim`: wrestler_start_move from 0x800906B0 (No Mercy's move_anim)
 - `Wrestler` +0x2EC `u16` `move_anim2`: wrestler_start_move from 0x8009C4A0 (No Mercy's move_anim2); other decompiled code reads it as s16
 - `Wrestler` +0x28 `s16` `health_max`: wrestler_health_eff returns it with flags_ee 0x0C
-- `Wrestler` +0x80 `s16` `down_hit_count`: cleared by wrestler_settle_pose for the lying poses
-- `Wrestler` +0x7A `u8` `down_hit_kind`: cleared by wrestler_settle_pose for the lying poses
+- `Wrestler` +0x80 `s16` `down_damage`: cleared by wrestler_settle_pose for the lying poses
+- `Wrestler` +0x7A `u8` `down_hits`: cleared by wrestler_settle_pose for the lying poses
 
 Questions:
 

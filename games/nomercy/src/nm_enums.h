@@ -407,7 +407,7 @@ enum Bits : u16 {
     StrongWhip = 0x40,             // The whip came from a strong hold (whipper's flags78 0x04).
     AfterHop = 0x80,               // Set by the run hop-over (state 0x1E, with 0x1A0) and kept into the run after it (until the rebound relaunch, or dropped at the hop's end when run_timer > 0): no whip reversal tries, no corner mash, passes through the ducker, treated like a whipped run at a corner.
     Hopping = 0x100,               // During the hop-over itself (state 0x1E); with AfterHop (0x180) a rope hit before frame 20 throws the runner over the top rope.
-    RopeReversal = 0x200,          // The whipped runner reversed at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped.
+    RopeReversal = 0x200,          // The whipped runner took the run over at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped. B / L / R instead stop at the ropes and do not set it.
     CornerTurnReversal = 0x400,    // The whip-into-corner reversal try with B / L / R succeeded: at the corner the runner turns (TurningInCorner).
     CornerStrikeReversal = 0x800,  // The same try with A: at the corner a rebound strike (CornerReboundStrike).
     StartAtRopes = 0x1000,         // The run starts already at the ropes (run_toward_ropes_check: close to side dir, facing away): it goes straight into the rope rebound (0x04 step 5).

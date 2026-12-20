@@ -97,6 +97,9 @@ Things the decomp agents need told, beyond Revenge's brief:
    with 0x800B6B78 (`ai_vs_downed`) while World Tour's `ai_vs_dazed` is 0x800B6D9C, Revenge's `input_r` with
    0x800BA448 (`input_strike`) while World Tour's `input_r` is 0x800B9FE8 (which gets Revenge's `input_r` as a
    same-name counterpart, phase 2). Settle them when the functions are decompiled.
+   (The third is settled, 2026-12-20, from both decompiled functions: `input_strike` is the B handler and
+   pairs with Revenge's `input_b` 0x800DF99C; `input_grapple` with `input_a` 0x800DFDD4; the C-up handler
+   `input_cup_opponent` 0x800BADA4 with `input_flip_opponent` 0x800E0590, no longer with the B handler.)
 
    The tables: 116 of the 120 states and 46 of the 48 AI modes line up with a Revenge entry (109 and 46 on a
    paired handler, 7 states by similarity only). Blind check (`--paired --blind`): at floor 0.6 the similarity

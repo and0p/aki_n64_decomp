@@ -698,8 +698,8 @@ void wrestler_reset(s8 slot, s16 roster, s16 run_in) {
     w->roster_id = roster;  // the roster word (No Mercy's roster_id)
     w->hits_taken = 0;
     w->fall_chance = 0;
-    w->down_hit_kind = 0;
-    w->down_hit_count = 0;  // ? No Mercy's down_hit_count
+    w->down_hits = 0;
+    w->down_damage = 0;  // ? No Mercy's down_damage
     w->escape = 0;
     w->rebound_count = 0;  // ? No Mercy's rebound_count
     w->pair_other = 0;

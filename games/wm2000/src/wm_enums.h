@@ -299,7 +299,7 @@ enum Bits : u16 {
     BetweenPlaces = 0x100,  // Per frame: moving between places, so contacts every wrestler whatever their place: shoved at the wall (0x0E), the ropes lock-up push from the ring (0x12), the drop down (0x79, unless on the cage wall), the floor grapple defenders (0x92, 0xA1). Cleared every frame.
     Down = 0x200,           // On the mat: set when the animation passes its 'ended' frame (wrestler_tick: frame >= anim_player[20]) and, with Busy (0x201), by the lying / pin / ground states; dives mark a held opponent and clear it after (&= 0xFDFF). Cleared every frame.
     Sitting = 0x400,        // Down sitting up (end poses 44 / 45): set by pose_lying_set_flags / lying_anim_settle for those poses, cleared for other lying poses; survives the per-frame clear.
-    Running = 0x800,        // Running: set every frame by the run, run-rebound, side-step-runner and run-to-side-point states. Cleared every frame.
+    Running = 0x800,        // Running: set every frame by the run, run-rebound, running-leap (0xA3) and run-to-side-point states. Cleared every frame.
 };
 }  // namespace flags40
 

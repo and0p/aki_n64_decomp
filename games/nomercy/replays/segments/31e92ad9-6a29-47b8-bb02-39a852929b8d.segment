@@ -1,0 +1,10 @@
+dj-segment 1
+id: 31e92ad9-6a29-47b8-bb02-39a852929b8d
+parent: 4e8bd59c-305a-4c8b-8059-6d04e3329757
+title: Drag to turnbickle by direction
+frames: 279
+---
+37 P1 JOYPAD DOWN 1
+43 P1 ANALOG RIGHT Y 32767
+52 P1 ANALOG RIGHT Y 0
+74 P1 JOYPAD DOWN 0

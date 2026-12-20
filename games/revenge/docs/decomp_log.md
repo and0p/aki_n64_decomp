@@ -192,7 +192,7 @@ Questions:
 - Step 6 ends at the animation's end with wrestler_apply_anim_frame + func_800A8D8C instead of move_event(512).
 - Step 7 anims 4096 / 4094 / 4095, reading the opponent's +0x3AC move word directly (No Mercy reads rec_a->move + 0x20 through a pointer).
 - Step 8 ends at the animation's end with wrestler_apply_anim_frame + state 0x2B (settle) instead of move_event(129).
-- Audit doubt: The asm reloads g_cur_wrestler (0x800EB408) after every call; the decomp caches it in a local w. Equivalent only if none of recover_difficulty, mash_count, match_is_decided, down_count_allowed, chance_roll, wrestler_set_anim, keep_in_bounds_self, wrestler_set_state_now (0x800A23C0, after which 0x800A23C8 reloads), recover_tick, down_count_others, lying_anim_settle, wrestler_apply_anim_frame changes g_cur_wrestler; not checked in the callees.
+- Audit doubt: The asm reloads g_cur_wrestler (0x800EB408) after every call; the decomp caches it in a local w. Equivalent only if none of recover_difficulty, mash_count, match_is_decided, down_count_allowed, chance_roll, wrestler_set_anim, keep_in_bounds_self, wrestler_set_state_now (0x800A23C0, after which 0x800A23C8 reloads), recover_tick, wait_for_diver, lying_anim_settle, wrestler_apply_anim_frame changes g_cur_wrestler; not checked in the callees.
 - Note: State numbers: 67 = 0x43 get up, 133 = 0x85 roll out, 43 = 0x2B settle. Flag mapping inferred from the No Mercy shape: flags_hi 0x10 = busy, flags_lo 0x400000 = down, 0x200000 = face down, 0x8000 = out (end flag), 0x10000 = out settled, 0x4000 = won fall, 0x100 = on the floor, 0x40 = in the ring, 0x800 = over-the-top elimination. The asm reloads g_cur_wrestler after every call; the decomp keeps one local w (the callees are not expected to change it). g_match_rules is read as its top halfword (lhu 0x8007F0A0) & 0x400.
 
 **`state_31_flipped`** (0x800A2CC4): decomp confidence high, pairing right, audit: matches.
@@ -369,13 +369,13 @@ Questions:
 **`recover_tick`** (0x800D7894): decomp confidence high, pairing right, audit: matches.
 - Note: Kept rv_funcs.h's u8 return (the value is 0 / 1).
 
-**`down_count_others`** (0x800DA8D0): decomp confidence high, pairing right, audit: matches.
+**`wait_for_diver`** (0x800DA8D0): decomp confidence high, pairing right, audit: matches.
 - Dive states 107-109 (0x6B-0x6D); the roster test is the s16 at +0x02.
 - Note: state_step is read with lhu (unsigned) before the -2 < 2 test.
 
 Fields without a name:
 
-- `Wrestler` +0x02 `s16` `roster_id`: down_count_others skips a record whose s16 at +0x02 is -1 (No Mercy's roster_id test).
+- `Wrestler` +0x02 `s16` `roster_id`: wait_for_diver skips a record whose s16 at +0x02 is -1 (No Mercy's roster_id test).
 - `Wrestler` +0x44 `s16` `move_link`: state_45_pin_defender step 0 writes -1 here in the pin where No Mercy writes move_link -1; move_aftermath_check also writes +0x44 (from the attacker's +0x38E).
 
 Questions:
@@ -1485,7 +1485,7 @@ Questions:
 - Rule 0x04 with the wrestler on the floor sends singles with flags_lo 0x200, or any team match, to 0x70: no No Mercy counterpart.
 - flags_lo 0x03 without func_800C2870(w): in the ring 0x90, on the apron off it (No Mercy: RingsideAlly/RunIn and illegal_check).
 - Off the apron: dir = ring_zone and state 0x60 (No Mercy: zone_info from a table and DropDown).
-- The input chain: apron_walk(w, buttons, dpad, 1), input_climb_turnbuckle, input_apron_moves, input_cup_ropes under the d-pad half of walk_step's result; input_crowd_weapon under its high half; then input_run, input_r, func_800DFDD4, input_cup_opponent, input_l, input_flip_opponent, input_tag, input_stick. No input_apron_dpad / weapon-grab / cage / ladder / c-left-held inputs, and input_a is not called here.
+- The input chain: apron_walk(w, buttons, dpad, 1), input_climb_turnbuckle, input_apron_moves, input_cup_ropes under the d-pad half of walk_step's result; input_crowd_weapon under its high half; then input_run, input_r, func_800DFDD4, input_b, input_l, input_flip_opponent, input_tag, input_stick. No input_apron_dpad / weapon-grab / cage / ladder / c-left-held inputs, and input_a is not called here.
 - Audit doubt: walk_step's result is used as a full word (0x8009E2FC-0x8009E3D4: andi 0xFFFF gates the d-pad inputs, srl 16 gates input_crowd_weapon). walk_step returns keep_in_bounds_self's v0 unchanged (tail at 0x800D6E48), but keep_in_bounds_self is declared u16 in rv_funcs.h, so the high-half gate is always 0 on the host unless the callee really returns a wider value.
 - Audit doubt: walk_step's 5th argument is the f32 at 0x800F9B0C stored to sp+16 with swc1 (0x8009DED4 / 0x8009E2EC-0x8009E2F8); the C++ passes its bits with mem_s32 because rv_funcs.h declares the parameter s32. Bit-identical, but the declaration looks like it should be f32.
 - Note: Callees take explicit arguments (the context globals) instead of a ctx. 0x800F9B08..0x800F9B14 is the opponent record (dx, distance, dz, angle); input_r takes the f32 distance, four inputs take the record's N64 address as u32. walk_step's 5th parameter is an f32 in the original (lwc1 / mfc1 into wrestler_base_anim) but rv_walk.cpp declares it s32, so the distance's bits are passed with mem_s32(0x800F9B0C). The off-apron set_state_now uses g_cur_wrestler_b in the original (same pointer on the host).
@@ -1500,7 +1500,7 @@ Questions:
 - Step 0 double taunt: partner not flags_lo 0x01, in 0x17, anim_frame < 10: with own flags_lo 0x01 move 193 from self; else the partner's move from the partner when it matches.
 - Animations come from wrestler_move_anim(w, 0); func_800A7F6C(w, 0/63) replaces the aux_timer/move_anim2 handling; no state_counter 0x04 from move flag 0x1000000 and no anim+1 second part.
 - Step 1: the stick switch picks 190/189 by the opponent's flags_lo 0x80000 (No Mercy: 230 or a random 227-231) and is skipped by the opponent's flags_lo 0x01 and own state_counter 0x01.
-- Step 1 inputs: input_run, input_r (held), func_800DFDD4 (no apron snap after it), input_cup_opponent, input_l; no input_a, c-left, or grapple-attempt input; bounds always 4.0.
+- Step 1 inputs: input_run, input_r (held), func_800DFDD4 (no apron snap after it), input_b, input_l; no input_a, c-left, or grapple-attempt input; bounds always 4.0.
 - End of steps 1/3: move_apply_hit(w, w, o) unless self on the floor and the opponent not; input_a (taunt stir); wrestler_apply_anim_frame; step 1 stands (4237 from the apron line, else set_state_now), step 3 settles 0x2B; then move_use_count. Order differs from No Mercy.
 - Step 2: move 191 at speed 1; flags_lo 0x40000 clears to 0x80000 and turnbuckle_spirit_bonus (no spirit_update).
 - Step 3: input_r gets g_cur_pressed (No Mercy tests pressed R before calling).
@@ -1722,7 +1722,7 @@ Questions:
 - Audit doubt: 0x800D7E1C-0x800D7E58: with bit 0x01 set and none of 0x20/0x40/0x80/0x100, chance_roll gets the caller's t2 as its kind; the C++ stops with RV_UNDECOMPILED there (deliberate, noted by the decomp agent). Whether that path is reachable is not shown statically.
 - Note: The uninitialised-t2 path (ops 2-4 in time, bit 0x01 set, none of 0x20/0x40/0x80/0x100) cannot be translated and stops with RV_UNDECOMPILED; none of the seven callers (wrestler_update, states 0x2D / 0x2E / 0x2F, sub_800C3A78, grapple_attempt_resolve, dive_counter) set t2 before the call. Ops 0, 1 and out-of-range ops fall to the common tail with the in-time flag 0, so they return 0 with no further effect.
 
-**`input_cup_opponent`** (0x800DF99C): decomp confidence high, pairing right, audit: matches.
+**`input_b`** (0x800DF99C): decomp confidence high, pairing right, audit: matches.
 - Takes (w, o, buttons, rec) where rec is the N64 address of the distance / angle record (0x800F9B08 from the callers); also clears flags_hi 0x1000000 after the B test.
 - Places are flags_lo 0x40 / 0x100 (0x140); no raised places or cage wall.
 - Distances: the record's distance against lying_body_dist(&o->point_120, &w->point_120, o->facing) + 100 / + 120 in f64, instead of running_ground_attack_check; the angle compared is the record's angle (+12).
@@ -3972,7 +3972,7 @@ Questions:
 - Note: The opponent's state is read only when the trait bit is clear (no side effect either way).
 
 **`strike_across_ropes`** (0x800DFC8C): decomp confidence high, pairing none, audit: matches.
-- Note: rec is the RDRAM record 0x800F9B08 passed through by input_cup_opponent; its +12 (0x800F9B14) is the facing toward the opponent, read with mem_s32.
+- Note: rec is the RDRAM record 0x800F9B08 passed through by input_b; its +12 (0x800F9B14) is the facing toward the opponent, read with mem_s32.
 
 Questions:
 

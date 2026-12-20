@@ -6188,7 +6188,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8013C15C
 name = "dazed_turn_target"
-desc = "Whether w's animation is in the dazed-turn list at 0x8014ED40; when it is, *out (if given) gets the facing plus the animation's turn (+0x428) and 1 is returned, else *out gets the facing and 0. Used by input_cup_opponent before the ground attack."
+desc = "Whether w's animation is in the dazed-turn list at 0x8014ED40; when it is, *out (if given) gets the facing plus the animation's turn (+0x428) and 1 is returned, else *out gets the facing and 0. Used by input_b before the ground attack."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801301F4, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -6791,12 +6791,13 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80144560
-name = "down_count_others"
+name = "wait_for_diver"
+notes = "Renamed from down_count_others (2026-12-20): it counts nothing; it reports a dive in the air at this downed wrestler and marks the diver. The name is World Tour's for the same function (0x800BC460)."
 desc = "For a lying wrestler: 1 when another wrestler targeting it is mid-flight (step 2-3) in a dive at a lying opponent (states 0x84-0x86, flags_ea 0x02 not cut short), marking that diver flags_ea 0x10. Called from the down state (0x34)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80138E90, method = "decompiled against it (games/wm2000/src/wm_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "s32 down_count_others(Wrestler *w)"
+proto = "s32 wait_for_diver(Wrestler *w)"
 decomp = "games/wm2000/src/wm_down.cpp"
 decompiled = "full"
 
@@ -6979,12 +6980,13 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80149CB0
-name = "input_cup_opponent"
+name = "input_b"
+notes = "Renamed from input_cup_opponent (2026-12-20): it tests B, never C-up; the old name came from World Tour's C-up handler, a different function."
 desc = "B held from standing picks the strike state: a ground attack (40 / 0x6C) at a downed opponent in reach, a break-up (41) of a hold, else the strike 0x22; the apron strike on the apron and 0xB2 at flags40 0x80."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013E4C4, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "s32 input_cup_opponent(u32 ctx)"
+proto = "s32 input_b(u32 ctx)"
 decomp = "games/wm2000/src/wm_strike.cpp"
 decompiled = "full"
 

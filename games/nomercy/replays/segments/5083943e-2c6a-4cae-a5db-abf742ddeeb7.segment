@@ -1,0 +1,12 @@
+dj-segment 1
+id: 5083943e-2c6a-4cae-a5db-abf742ddeeb7
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+title: Throw Weapon Into Ring
+frames: 317
+---
+0 P2 JOYPAD LEFT 1
+8 P2 ANALOG RIGHT Y 32767
+12 P2 JOYPAD LEFT 0
+20 P2 ANALOG RIGHT Y 0
+146 P1 ANALOG RIGHT X -32767
+158 P1 ANALOG RIGHT X 0

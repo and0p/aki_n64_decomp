@@ -302,7 +302,7 @@ StateHandler state_handler(s32 state) {
     case state::ApronDiveMove271: return state_75_apron_dive;
     case state::ApronDiveMove272: return state_75_apron_dive;
     case state::ApronDiveGenericMove75: return state_75_apron_dive;
-    case state::StrikeAtReturningWhippedRunner: return state_24;
+    case state::StrikeAtRunner: return state_24;
     case state::CatchWhippedRunnerAttacker: return state_5B_counter_runner;
     case state::CatchWhippedRunnerDefender: return state_5C_runner_countered;
     case state::CageHang: return state_C6_cage_hang;
@@ -380,8 +380,8 @@ StateHandler state_handler(s32 state) {
     case state::RunningMoveOffTheSide: return state_71_running_target_move;
     case state::RunningFlyingMove: return state_78_running_move;
     case state::RollToRingSide: return state_99_roll;
-    case state::LeapfrogRunner: return state_9E_leapfrog;
-    case state::SideStepRunner: return state_9F_run_dodge;
+    case state::LeapOverDownedOpponent: return state_9E_leapfrog;
+    case state::RunningLeapOverDownedOpponent: return state_9F_run_dodge;
     case state::RunningGrappleAttacker: return state_A0_running_grapple_attacker;
     case state::RunningGrappleDefender: return state_A1_running_grapple_defender;
     case state::HitHoldingBigWeapon: return state_90_hit_holding_weapon;

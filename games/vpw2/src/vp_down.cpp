@@ -98,7 +98,7 @@ void state_34_down(WrestlerCtx *ctx) {
                 w->escape = 0;
                 return;
             }
-            if (down_count_others(w)) {
+            if (wait_for_diver(w)) {
                 w->escape = 0;
                 return;
             }
@@ -117,7 +117,7 @@ void state_34_down(WrestlerCtx *ctx) {
             w->escape = 0;
             return;
         }
-        if (down_count_others(w)) {
+        if (wait_for_diver(w)) {
             w->escape = 0;
             return;
         }
@@ -240,23 +240,23 @@ void state_6C_hit_while_down(WrestlerCtx *ctx) {
     switch (w->state_step) {
     case 0: {
         s32 damage = apply_damage(ctx->rec_c, ctx->rec_c, w);  // No Mercy's apply_damage
-        wf<u16>(w, 0x80) = (u16)((u16)w->down_hit_count + damage);  // No Mercy's down_hit_count
-        w->down_hit_kind = (u8)(w->down_hit_kind + 1);     // No Mercy's down_hit_kind
+        wf<u16>(w, 0x80) = (u16)((u16)w->down_damage + damage);  // No Mercy's down_damage
+        w->down_hits = (u8)(w->down_hits + 1);     // No Mercy's down_hits
         lying_anim_settle(w);  // No Mercy's lying_anim_settle
         w->state_step++;
         return;
     }
     case 1: {
-        if ((w->flags5c & flags5c::Sitting) && ctx->rec_a->state == state::BareHandedGroundAttack && (s8)w->down_hit_kind < 5) {  // 0x6A ground attack
+        if ((w->flags5c & flags5c::Sitting) && ctx->rec_a->state == state::BareHandedGroundAttack && (s8)w->down_hits < 5) {  // 0x6A ground attack
             s32 i = 0;
-            while (mem_s16(0x80152408 + 4 * i) < (s16)(u16)w->down_hit_count)
+            while (mem_s16(0x80152408 + 4 * i) < (s16)(u16)w->down_damage)
                 i++;
             if (chance_check(mem_s16(0x8015240A + 4 * i)))
                 w->state_counter |= 1;  // ? +0x58 as flag bits: stays down
         }
         if (!(w->state_counter & 1)) {
             wf<u16>(w, 0x80) = 0;
-            w->down_hit_kind = 0;
+            w->down_hits = 0;
         }
         s32 anim;
         if (w->flags5c & flags5c::Sitting) {
@@ -1990,8 +1990,8 @@ void ground_grapple_defend(Wrestler *w, Wrestler *o, u16 pressed) {
 // N64 0x801497D0: 1 when another wrestler whose opponent this is is diving at it: a dive state
 // 0x82-0x84 (state_82_dive) in its flight (step 2-3), a flags_ea 0x02 dive not cut short (0x01);
 // that diver gets flags_ea 0x10.
-// No Mercy: down_count_others (0x80138E90). No difference found.
-s32 down_count_others(const Wrestler *w) {
+// No Mercy: wait_for_diver (0x80138E90). No difference found.
+s32 wait_for_diver(const Wrestler *w) {
     for (s32 i = 0; i < 4; i++) {
         Wrestler *o = &g_wrestlers[i];
         if (o->roster_id == -1 || o->opponent != w->slot)  // +0x18: an empty slot (No Mercy's roster_id)

@@ -1,0 +1,12 @@
+dj-segment 1
+id: 30be9e5c-ec23-4fc9-aeef-acdf91f00f40
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 152
+title: Cover Pin
+tags: gameplay ground pin
+nm-case: ground-cover-pin
+nm-goal: s32(RAM:0x1599a4) == 0x44 && s32(RAM:0x159cfc) == 0x45
+---
+0 [EVENT] Cover Pin
+8 P1 JOYPAD L 1
+12 P1 JOYPAD L 0

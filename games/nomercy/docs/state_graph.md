@@ -294,8 +294,8 @@ the function also sets a value the analysis cannot resolve.
 ### 0x22 Strike
 
 - Handler `state_22_strike` (confirmed, name from code+earlier_game, validated: recording)
-- Entered from: `get_up_finish`, `input_cup_opponent`, `state_50_grapple_attempt`
-- Moves to (in the handler itself): 0x23 StrongStrike, 0x24 StrikeAtReturningWhippedRunner, 0x26 WeaponSwingLight, 0x27 WeaponSwingHard, 0x2B StrikeAtOpponentSlumpedInCorner, 0x2C StrikeAtOpponentHeldUpsideDown, 0x50 GrappleAttempt, 0xBF StrikeFromRaisedPlaceAtFloor, 0xC9 StrikeAtOpponentOnCageWall
+- Entered from: `get_up_finish`, `input_b`, `state_50_grapple_attempt`
+- Moves to (in the handler itself): 0x23 StrongStrike, 0x24 StrikeAtRunner, 0x26 WeaponSwingLight, 0x27 WeaponSwingHard, 0x2B StrikeAtOpponentSlumpedInCorner, 0x2C StrikeAtOpponentHeldUpsideDown, 0x50 GrappleAttempt, 0xBF StrikeFromRaisedPlaceAtFloor, 0xC9 StrikeAtOpponentOnCageWall
 
 ### 0x23 StrongStrike
 
@@ -303,7 +303,7 @@ the function also sets a value the analysis cannot resolve.
 - Entered from: `move_chain_check`, `state_22_strike`
 - Moves to (in the handler itself): -
 
-### 0x24 StrikeAtReturningWhippedRunner
+### 0x24 StrikeAtRunner
 
 - Handler `state_24` (confirmed, name from code, validated: recording)
 - Entered from: `state_22_strike`
@@ -330,13 +330,13 @@ the function also sets a value the analysis cannot resolve.
 ### 0x28 WeaponGroundAttack
 
 - Handler `state_28_weapon_ground_attack` (confirmed, name from recording+code, validated: recording)
-- Entered from: `input_cup_opponent`
+- Entered from: `input_b`
 - Moves to (in the handler itself): 0x63 HitWhileDown
 
 ### 0x29 BreakUpPinOrHold
 
 - Handler `state_29_break_up` (likely, name from code, validated: none)
-- Entered from: `input_cup_opponent`
+- Entered from: `input_b`
 - Moves to (in the handler itself): -
 
 ### 0x2A RunningBreakUpPinOrHold
@@ -738,7 +738,7 @@ the function also sets a value the analysis cannot resolve.
 ### 0x61 BareHandedGroundAttack
 
 - Handler `state_28_weapon_ground_attack` (confirmed, name from recording+code, validated: recording)
-- Entered from: `input_cup_opponent`
+- Entered from: `input_b`
 - Moves to (in the handler itself): 0x63 HitWhileDown
 
 ### 0x62 RunningGroundAttack
@@ -1214,7 +1214,7 @@ the function also sets a value the analysis cannot resolve.
 - Entered from: `grapple_start_pair`
 - Moves to (in the handler itself): -
 
-### 0x9E LeapfrogRunner
+### 0x9E LeapOverDownedOpponent
 
 - Handler `state_9E_leapfrog` (confirmed, name from code, validated: recording)
 - Entered from: `input_run`
@@ -1222,7 +1222,7 @@ the function also sets a value the analysis cannot resolve.
 - Animations:
   - 11979: leaping over someone on the ground, but turning to face them during the descent
 
-### 0x9F SideStepRunner
+### 0x9F RunningLeapOverDownedOpponent
 
 - Handler `state_9F_run_dodge` (likely, name from code, validated: none)
 - Entered from: `run_collide`
@@ -1600,7 +1600,7 @@ the function also sets a value the analysis cannot resolve.
 ### 0xCC CageWallStrike
 
 - Handler `state_CC_cage_climb_idle` (confirmed, name from tag+code, validated: recording)
-- Entered from: `input_cup_opponent`
+- Entered from: `input_b`
 - Moves to (in the handler itself): 0x01 Standing
 - Animations:
   - 12804: climbing cage but idle, like if the player stops any input during cage climb

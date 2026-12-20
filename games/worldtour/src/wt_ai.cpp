@@ -1099,7 +1099,7 @@ void ai_mode_43_strike_facing() {
             g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         }
     } else if (step == 1) {
-        if (g_ai_self->state != state::StrikeAtReturningWhippedRunner)  // 0x1F: the strike
+        if (g_ai_self->state != state::StrikeAtRunner)  // 0x1F: the strike
             ai_set_mode(ai_mode::Think);
     }
 }
@@ -1431,7 +1431,7 @@ s16 ai_situation(Wrestler *w, Wrestler *self) {
         break;
     case state::RunningShoulderBlock: case state::CornerReboundStrike: case state::ApronStrikeIntoRing:
     case state::ApronStrikeDownToFloor: case state::ApronStrikeAlongApron: case state::StrongStrike:
-    case state::StrikeAtReturningWhippedRunner: case state::GetUpAttack: case state::WeaponSwingLight:
+    case state::StrikeAtRunner: case state::GetUpAttack: case state::WeaponSwingLight:
     case state::WeaponSwingHard:  // 7, 0x15, 0x1A-0x1C, 0x1E-0x22
         situation = 6;
         break;

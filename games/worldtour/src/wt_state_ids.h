@@ -68,8 +68,8 @@ enum Id : s32 {
     Strike = 0x1D,
     /// 0x1E, state_1E_strong_strike. Strike button held 8 frames without a weapon: the strong strike.
     StrongStrike = 0x1E,
-    /// 0x1F, state_1F_strike_at_returning_whipped_runner. Strike at an opponent running back (opponent flags_lo 0x4000).
-    StrikeAtReturningWhippedRunner = 0x1F,
+    /// 0x1F, state_1F_strike_at_runner. Strike at a running opponent (opponent flags_lo 0x4000; no facing test here). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
+    StrikeAtRunner = 0x1F,
     /// 0x20, state_20_get_up_attack. Attack while getting up.
     GetUpAttack = 0x20,
     /// 0x21, state_21_weapon_swing_light. Strike tapped while holding a weapon: the light swing (shares its handler with 0x22).

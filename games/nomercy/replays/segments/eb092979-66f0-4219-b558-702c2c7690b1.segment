@@ -1,0 +1,13 @@
+dj-segment 1
+id: eb092979-66f0-4219-b558-702c2c7690b1
+parent: 36cb1004-8e5d-48d4-9bab-d19f4ffb2b9e
+frames: 129
+title: P2 Grabs Ropes
+tags: gameplay poked irish-whip run rope stop b
+nm-case: irish-whip-p2-rope
+nm-goal: s32(RAM:0x159cfc) == 1 && f32(RAM:0x159de4) < -150
+---
+0 [EVENT] P2 Grabs Ropes
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+12 P2 JOYPAD Y 1
+16 P2 JOYPAD Y 0

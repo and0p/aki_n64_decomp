@@ -832,8 +832,8 @@ basis = "pose_lying_set_flags wm_wrestler.cpp 343-346 (|= 0x400 / &= 0xFBFF, 'No
 [[enum.value]]
 name = "Running"
 value = 0x800
-desc = "Running: set every frame by the run, run-rebound, side-step-runner and run-to-side-point states. Cleared every frame."
-basis = "state_03_running wm_unsorted.cpp 6326, state_04_running_rope_rebound 6465, state_A3_side_step_runner wm_run.cpp 144, state_BA_run_to_side_point wm_tag.cpp 51 (|= 0x800, the only setters); hit_candidates kind 0 with flags78 0x8 includes only 0x800 (a running target). No Mercy flags80 0x20 Running, VPW2 flags5c 0x800 Running."
+desc = "Running: set every frame by the run, run-rebound, running-leap (0xA3) and run-to-side-point states. Cleared every frame."
+basis = "state_03_running wm_unsorted.cpp 6326, state_04_running_rope_rebound 6465, state_A3_running_leap_over_downed_opponent wm_run.cpp 144, state_BA_run_to_side_point wm_tag.cpp 51 (|= 0x800, the only setters); hit_candidates kind 0 with flags78 0x8 includes only 0x800 (a running target). No Mercy flags80 0x20 Running, VPW2 flags5c 0x800 Running."
 
 [[enum]]
 namespace = "flags_58"
@@ -2003,13 +2003,13 @@ desc = "Wrestler.flags_ea (+0x51): the current dive / aerial move's state; dive_
 name = "ReachCut"
 value = 0x1
 desc = "the dive's distance was cut short to the move's reach"
-basis = "dive_aim |= 0x1 (wm_unsorted.cpp:12108); down_count_others skips on it (wm_down.cpp:2005); the dive's pin follow-up skips on it (wm_aerial.cpp:547). No Mercy / VPW2 ReachCut"
+basis = "dive_aim |= 0x1 (wm_unsorted.cpp:12108); wait_for_diver skips on it (wm_down.cpp:2005); the dive's pin follow-up skips on it (wm_aerial.cpp:547). No Mercy / VPW2 ReachCut"
 
 [[enum.value]]
 name = "DownedTargetDive"
 value = 0x2
 desc = "a dive at a lying opponent"
-basis = "dive_aim |= 0x2 (wm_unsorted.cpp:12066/12080); the dive state's lying-target landing (wm_aerial.cpp:407/474/497); aerial_step and down_count_others (wm_aerial.cpp:155, wm_down.cpp:2001). No Mercy / VPW2 DownedTargetDive"
+basis = "dive_aim |= 0x2 (wm_unsorted.cpp:12066/12080); the dive state's lying-target landing (wm_aerial.cpp:407/474/497); aerial_step and wait_for_diver (wm_aerial.cpp:155, wm_down.cpp:2001). No Mercy / VPW2 DownedTargetDive"
 
 [[enum.value]]
 name = "HitStanding"
@@ -2027,7 +2027,7 @@ basis = "the dive state |= 0x8 on every hit (wm_aerial.cpp:421/453/466); the end
 name = "TargetKeptDown"
 value = 0x10
 desc = "the target stays down for this diver"
-basis = "down_count_others sets it (wm_down.cpp:2007); aerial_step clears it unless the opponent lies in LyingDown step 3 (wm_aerial.cpp:155-156). No Mercy / VPW2 TargetKeptDown"
+basis = "wait_for_diver sets it (wm_down.cpp:2007); aerial_step clears it unless the opponent lies in LyingDown step 3 (wm_aerial.cpp:155-156). No Mercy / VPW2 TargetKeptDown"
 
 [[enum.value]]
 name = "BrokeUpPair"

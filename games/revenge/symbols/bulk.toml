@@ -552,6 +552,7 @@ addr = 0x800E0590
 name = "input_flip_opponent"
 desc = "C-left next to a downed opponent in the same place within reach of its body: drops the weapon and starts the turn-over pair (states 0x30 / 0x31). Returns 1 when it starts."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013EE00, method = "decompiled against it (games/revenge/src/rv_new.cpp)", status = "likely" }
 proto = "u8 input_flip_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 opp_rec)"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_new.cpp"

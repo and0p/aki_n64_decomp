@@ -760,8 +760,8 @@ void wrestler_reset(s32 slot, s32 roster, s32 mode) {
     w->roster_id = (s16)roster;  // roster_id (No Mercy +0xA0)
     w->hits_taken = 0;
     w->fall_chance = 0;
-    w->down_hit_kind = 0;    // down_hit_kind (No Mercy +0xE5)
-    w->down_hit_count = 0;   // down_hit_count (No Mercy +0xCA)
+    w->down_hits = 0;    // down_hits (No Mercy +0xE5)
+    w->down_damage = 0;   // down_damage (No Mercy +0xCA)
     w->escape = 0;
     w->rebound_count = 0;
     w->run_counter = -1;

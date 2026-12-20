@@ -777,7 +777,7 @@ s32 strike_counter_check(Wrestler *d, Wrestler *w) {
         if (d->state == state::Blocking)
             return 0;
         s32 att_state = w->state;
-        if (att_state < state::StrikeAtReturningWhippedRunner) {
+        if (att_state < state::StrikeAtRunner) {
             if (att_state < state::Strike && att_state != state::RunningShoulderBlock &&
                 att_state != state::ApronStrikeDownToFloor)
                 return 0;
@@ -795,7 +795,7 @@ s32 strike_counter_check(Wrestler *d, Wrestler *w) {
     s32 att_state = w->state;
     s32 check_204 = 0;
     if (att_state == state::StrongStrike) {
-    } else if (att_state < state::StrikeAtReturningWhippedRunner) {
+    } else if (att_state < state::StrikeAtRunner) {
         if (att_state == state::RunningWeaponStrike) {
         } else if (att_state < state::ApronDodge) {
             if (att_state != state::RunningShoulderBlock)
@@ -1332,7 +1332,7 @@ s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op) {
 }
 
 // N64 0x80149CB0: B held from standing picks the strike.
-// No Mercy: input_cup_opponent (0x8013E4C4). The downed check is flags40 0x200 within 100 (No Mercy
+// No Mercy: input_b (0x8013E4C4). The downed check is flags40 0x200 within 100 (No Mercy
 // flags80 Down within 120) giving 40 / 0x6C; the break-up check tests the opponent's +0x58 bits (0x01
 // without 0x10) before the range check (No Mercy stay_flags / flags80 after it); up on the cage the
 // strike 0xB2 is taken whatever the opponent's place.
@@ -1342,7 +1342,7 @@ s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op) {
 //   0x6C; an opponent with +0x58 0x01 and not 0x10 within 120 and facing within 512 gives 41 (break up).
 // - Else the strike 0x22 (flags8a 0x80 when coming from the taunt 0x1B).
 // - On the apron (0x10) the apron strike; on the cage (0x80) 0xB2.
-s32 input_cup_opponent(u32 ctx) {
+s32 input_b(u32 ctx) {
     (void)ctx;  // the context block: self +0x08, opponent +0x0C, buttons +0x1C
     g_cur_wrestler->flags8a &= (u16)~flags8a::FromTaunt;
     if (!(g_cur_buttons & btn::B))
@@ -1471,10 +1471,10 @@ void state_23_strong_strike() {
 
 // N64 0x800F05BC: the strike at a whipped opponent coming back (state 0x24): hands the context block to the
 // body at 0x80130FE8.
-// No Mercy: state_24_strike_at_returning_whipped_runner (0x8012394C). The whole No Mercy handler is the
+// No Mercy: state_24_strike_at_runner (0x8012394C). The whole No Mercy handler is the
 // callee here (0x80130FE8: move 205, strike_land with 4, as No Mercy's); this function is only the wrapper.
-void state_24_strike_at_returning_whipped_runner() {
-    state_24_strike_at_returning_whipped_runner_body(A_CUR_SLOT);  // the context block at 0x801588F0
+void state_24_strike_at_runner() {
+    state_24_strike_at_runner_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F061C: breaking up a pin or hold (states 0x29 / 0x2A): hands the context block to the body at

@@ -245,8 +245,9 @@ s32 down_count_allowed(const Wrestler *w) {
 
 // N64 0x80138E90: 1 when another wrestler whose opponent this is is diving at it: a dive state
 // 0x79-0x7B (state_79_dive) in its flight (step 2-3), a flags_ea 0x02 dive (261 / 262 / 264) not
-// cut short (0x01); that diver gets flags_ea 0x10.
-s32 down_count_others(const Wrestler *w) {
+// cut short (0x01); that diver gets flags_ea 0x10. (Named down_count_others until 2026-12-20; this
+// is World Tour's name for the same function, 0x800BC460.)
+s32 wait_for_diver(const Wrestler *w) {
     for (s32 i = 0; i < 4; i++) {
         Wrestler *o = &g_wrestlers[i];
         if (o->roster_id == -1 || o->opponent != w->slot)
@@ -348,9 +349,14 @@ void get_up_finish(WrestlerCtx *ctx) {
 //   (12877 / 12878, mode 6) and under rule 0x400 on the floor the elimination (end_flags 0x10,
 //   flags80 0x01).
 // - Step 3: bounds; with the match flag 0x40 (the end) end_flags 0x04 stands up at once, else the
-//   time counts down (recover_tick) and stands (0x4F) unless the stick is pushed or someone is
-//   approaching on the ground (then the time is reset to 0), or rolls out (153) after a lost fall
-//   in the ring; the count pauses while the opponent swings a weapon.
+//   time counts down (recover_tick) and stands (0x4F), or rolls out (0x99) after a lost fall in the
+//   ring. It stays down, the time held at 0, while the stick is pushed (in_byte; not with flags_f1
+//   0x01) or while a dive at it is in the air (wait_for_diver: an opponent in 0x79-0x7B at step
+//   2-3 with flags_ea 0x02). The count does not run at all while the opponent is in its special
+//   taunt (0x1B with state_counter 0x10, move 230), nor under a forced stay-down (state_counter
+//   0x02), which ends once the opponent is no longer running. There is no weapon test here: a
+//   weapon ground attack reaches it only through 0x63 (strike_hit_test), and nothing in this state
+//   reads a button to dodge or reverse one.
 // - Steps 4-6 (stay-down): the dazed-turn check, the slumped pose 12162 / 12163 (by flags8a
 //   0x01), bounds and move_event 512.
 // - Steps 7-8: the prone roll to dodge an aerial attack (12107; 12108 the roll to the left with
@@ -423,7 +429,7 @@ void state_31_down(WrestlerCtx *ctx) {
                     w->escape = 0;
                     return;
                 }
-                if (down_count_others(w)) {
+                if (wait_for_diver(w)) {
                     w->escape = 0;
                     return;
                 }
@@ -444,7 +450,7 @@ void state_31_down(WrestlerCtx *ctx) {
             w->escape = 0;
             return;
         }
-        if (down_count_others(w)) {
+        if (wait_for_diver(w)) {
             w->escape = 0;
             return;
         }
@@ -1146,10 +1152,12 @@ void state_43_pin_start(WrestlerCtx *ctx) {
 }
 // N64 0x800E97B8: state 0x63, hit while lying (a weapon ground attack, a dive): flags80 0x09 every
 // frame.
-// - Step 0: the damage (apply_damage by rec_c) adds to down_hit_count and down_hit_kind.
-// - Step 1: a ground attack (flags80 0x10) from an attacker in 0x61 with fewer than 5 hits so far
-//   rolls the chance for the hit count's band (0x80145048: s16 threshold, s16 chance) to stay hit
-//   (state_counter 0x01). Unless staying the hit count and kind are cleared.
+// - Step 0: the damage (apply_damage by rec_c) adds to down_damage, the damage total, and
+//   down_hits, the number of hits, goes up by one.
+// - Step 1: one sitting up or on all fours (flags80 0x10) hit by an attacker in 0x61 (the
+//   bare-handed ground attack; not 0x28 or 0x62) with fewer than 5 hits so far rolls the chance for
+//   the damage total's band (0x80145048: s16 threshold, s16 chance) to stay sitting (state_counter
+//   0x01). Unless staying, the total and the hit number are cleared.
 // - Step 1, the animation: a ground attack knocks the seated wrestler flat (12204; 12229 from all
 //   fours, flags8a 0x01) or, staying, only rocks it (12218 head snaps back; 12243 on all fours);
 //   +1 when facing away from the opponent (|angle_diff| >= 1025): 12205 slower fall back, 12230
@@ -1163,23 +1171,23 @@ void state_63_hit_while_down(WrestlerCtx *ctx) {
     switch (w->state_step) {
     case 0: {
         s32 damage = apply_damage(ctx->rec_c, w);
-        w->down_hit_count = (u16)(w->down_hit_count + damage);
-        w->down_hit_kind = (u8)(w->down_hit_kind + 1);
+        w->down_damage = (u16)(w->down_damage + damage);
+        w->down_hits = (u8)(w->down_hits + 1);
         lying_anim_settle(w);
         w->state_step++;
         return;
     }
     case 1: {
-        if ((w->flags80 & flags80::Sitting) && ctx->rec_a->state == state::BareHandedGroundAttack && (s8)w->down_hit_kind < 5) {
+        if ((w->flags80 & flags80::Sitting) && ctx->rec_a->state == state::BareHandedGroundAttack && (s8)w->down_hits < 5) {
             s32 band = 0;
-            while (!(mem_s16(0x80145048 + 4u * (u32)band) >= (s16)w->down_hit_count))
+            while (!(mem_s16(0x80145048 + 4u * (u32)band) >= (s16)w->down_damage))
                 band++;
             if (chance_check(mem_s16(0x8014504A + 4u * (u32)band)))
                 w->state_counter |= 1;
         }
         if (!(w->state_counter & 1)) {
-            w->down_hit_count = 0;
-            w->down_hit_kind = 0;
+            w->down_damage = 0;
+            w->down_hits = 0;
         }
         s32 anim;
         if (w->flags80 & flags80::Sitting) {
@@ -1678,6 +1686,12 @@ void state_2F_bleeding(WrestlerCtx *ctx) {
 
 // N64 0x80136D90: which ground grapple the attacker's side, the victim's sitting and which way it lies give
 // (0x8014DC90 by ground_side 0x01, flags80 0x10, ground_side 0x02).
+// - The table, s16 x8, index 4 * head side + 2 * sitting + face down: at the legs 240 / 242 (flat, face
+//   up / down) and 248 / 250 (sitting up / on all fours); at the head 236 / 238 and 244 / 246.
+// - It only picks the move. Whether that move ends in a hold (0x48 / 0x49) or a pin (0x4A / 0x4B) is the
+//   move record's flags 0x400-0x1000 / 0x200 (move_chain_check), so it differs by move set: in the
+//   emulator (2026-12-20) 246, at the head of one on all fours, went to the pin pair and the move at one
+//   lying flat face down to the hold.
 // - In finisher mode at one lying flat: the attacker's finisher for that move when its attrs +60 bit
 //   allows (236 / 238 / 240 / 242 to 155-158).
 // - On a reversal (ground_side 0x10): the victim's bit decides and it is the victim's own move.
@@ -1743,8 +1757,10 @@ static s32 recover_tick_ground(Wrestler *w, u16 pressed, s32 stay) {
 // N64 0x80136240: state 0x46, a ground grapple on a downed opponent (0x47), or with flags8a 0x08 already at
 // it.
 // - Step 0: the walk.
-// - Step 1, the place: ground_side 0x01 if at its feet side, 0x02 if it lies face down; 80, 110, 130,
-//   140 or 150 along it (flags80 0x10 sitting; ground_side 0x20 a drag).
+// - Step 1, the place: ground_side 0x01 if at its head (upper body) side, 0x02 if it lies face down;
+//   80, 110, 130, 140 or 150 along it (flags80 0x10 sitting; ground_side 0x20 a drag). The head side
+//   is behind its facing face up and ahead of it face down; ground_grapple_start's table and the RAM
+//   check in pins_and_holds.md (236 the head move, 240 the leg move) fix which bit is which.
 // - Step 2: walks there and crouches (12168) unless flags8a 0x08.
 // - Step 3 (ground_side 0x20: a drag): C-left held in the ring or on the floor takes the hold (step 6,
 //   the distance and angle to keep in match_a +0x3E0, 24 bytes a slot); else 0x36 / 0x37 at step 3 / 1

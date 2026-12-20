@@ -93,7 +93,7 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x21 | `state_1F_apron_strike` | 0x21 ApronStrikeAlongApron | functions paired (likely) |
 | 0x22 | `state_22_strike` | 0x22 Strike | functions paired (likely) |
 | 0x23 | `state_23_strong_strike` | 0x23 StrongStrike | functions paired (likely) |
-| 0x24 | `state_24` | 0x24 StrikeAtReturningWhippedRunner | functions paired (likely) |
+| 0x24 | `state_24` | 0x24 StrikeAtRunner | functions paired (likely) |
 | 0x25 | `state_25_getup_attack` | 0x25 GetUpAttack | functions paired (likely) |
 | 0x26 | `state_26_weapon_swing` | 0x26 WeaponSwingLight | alignment, 1.09 |
 | 0x27 | `state_26_weapon_swing` | 0x27 WeaponSwingHard | alignment, 1.09 |
@@ -217,8 +217,8 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x9D | `state_9C_climb` | 0x9B RunOntoRaisedPlace | functions paired (likely) |
 | 0x9E | `state_9E_floor_to_apron_grapple` | 0x9C GrappleFromFloorToApronAttacker | functions paired (likely) |
 | 0x9F | `state_9F_floor_to_apron_grappled` | 0x9D GrappleFromFloorToApronDefender | alignment, 1.83 |
-| 0xA0 | `state_A0_leapfrog` | 0x9E LeapfrogRunner | functions paired (likely) |
-| 0xA1 | `state_A1_run_dodge` | 0x9F SideStepRunner | functions paired (likely) |
+| 0xA0 | `state_A0_leapfrog` | 0x9E LeapOverDownedOpponent | functions paired (likely) |
+| 0xA1 | `state_A1_run_dodge` | 0x9F RunningLeapOverDownedOpponent | functions paired (likely) |
 | 0xA2 | `state_A2_running_grapple_attacker` | 0xA0 RunningGrappleAttacker | functions paired (likely) |
 | 0xA3 | `state_A3_running_grapple_defender` | 0xA1 RunningGrappleDefender | functions paired (likely) |
 | 0xA4 | `state_A4` |  |  |

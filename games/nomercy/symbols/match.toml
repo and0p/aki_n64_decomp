@@ -604,7 +604,7 @@ name_basis = ["code", "earlier_game"]
 decomp = "games/nomercy/src/nm_run.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x03 Running", "0x05 HitByRunner", "0x2D KnockedDown", "0x35 KnockedBack", "0x4D BlockHit", "0x70 KnockedOverTopRope", "0x9F SideStepRunner", "0xB2 LadderHit"]
+gen_sets_states = ["0x03 Running", "0x05 HitByRunner", "0x2D KnockedDown", "0x35 KnockedBack", "0x4D BlockHit", "0x70 KnockedOverTopRope", "0x9F RunningLeapOverDownedOpponent", "0xB2 LadderHit"]
 
 [[func]]
 addr = 0x8011C5AC

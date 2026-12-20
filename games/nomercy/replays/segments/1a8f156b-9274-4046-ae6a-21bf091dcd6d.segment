@@ -1,0 +1,12 @@
+dj-segment 1
+id: 1a8f156b-9274-4046-ae6a-21bf091dcd6d
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 166
+title: Weapon Throw
+tags: gameplay weapon throw
+nm-case: weapon-throw
+nm-goal: s32(RAM:0x1599a4) == 1 && u8(RAM:0x159a7f) == 0 && s16(RAM:0x159d92) < 255
+---
+0 [EVENT] Weapon Throw
+8 P1 ANALOG RIGHT X -32767
+12 P1 ANALOG RIGHT X 0

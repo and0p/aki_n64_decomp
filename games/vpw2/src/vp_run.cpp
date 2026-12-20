@@ -467,7 +467,7 @@ void state_03_run(WrestlerCtx *ctx) {
                 switch (o->state) {
                 case state::Strike: strike = o->state_step >= 2; break;
                 case state::RunningShoulderBlock: case state::RunningWeaponStrike: case state::StrongStrike:
-                case state::StrikeAtReturningWhippedRunner: case state::GetUpAttack: case state::WeaponSwingLight:
+                case state::StrikeAtRunner: case state::GetUpAttack: case state::WeaponSwingLight:
                 case state::WeaponSwingHard: strike = true; break;
                 default: break;
                 }
@@ -1417,7 +1417,7 @@ s32 run_collide(Wrestler *w, s32 mode, u16 held) {
         if (downed != 1)
             return 0;
         weapon_release(w);
-        wrestler_set_state_now(w, state::SideStepRunner);  // 0xA1, the run over a downed wrestler
+        wrestler_set_state_now(w, state::RunningLeapOverDownedOpponent);  // 0xA1, the run over a downed wrestler
         return 1;
     }
     if ((w->flags86 & flags86::AfterHop) && hit == w->pair_other && g_wrestlers[hit].state == state::DuckingRunner)

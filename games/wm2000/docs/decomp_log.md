@@ -706,7 +706,7 @@ Questions:
 - Step 6 move_event 512 and steps 7-8 move_event 0 (No Mercy 129).
 - Step 7: 5941 face down; else 5939 when the opponent's move record +0x1C has bit 0x10, 5940 otherwise (No Mercy reads +0x20, and orders 12106 / 12107 the same way).
 - Step 5's slumped pose is a select 5993 / 5994, not an or with flags8a.
-- Audit doubt: down_count_allowed, down_count_others and func_8013C1E4 are not declared in games/wm2000/src/*.h (wm_funcs.h); their declarations in the decomp agent's notes (Wrestler* arg, u8 result) agree with the asm at 0x800F0F74-0x800F0F7C, 0x800F1180-0x800F1188, 0x800F1264.
+- Audit doubt: down_count_allowed, wait_for_diver and func_8013C1E4 are not declared in games/wm2000/src/*.h (wm_funcs.h); their declarations in the decomp agent's notes (Wrestler* arg, u8 result) agree with the asm at 0x800F0F74-0x800F0F7C, 0x800F1180-0x800F1188, 0x800F1264.
 - Note: Flags at +0x40 (types.h 'location') carry No Mercy's flags80 bits here too (0x1 busy, 0x200 down, 0x400 sitting, 0x800 running) next to the location bits (0x8 ring, 0x10 apron, 0x20 floor), as in the earlier wm_run.cpp decomps. Lying-animation table at 0x8014ED18 and the match-flags byte 0x8016ED2A are written as raw addresses (not in wm_globals.h). States: 0x52 get_up, 0x9D roll.
 
 **`state_35_dazed`** (0x800F1368): decomp confidence high, pairing right, audit: matches.
@@ -801,7 +801,7 @@ Questions:
 
 Fields without a name:
 
-- `Wrestler` +0x66 `u16` `down_hit_count`: No Mercy's down_hit_count: damage of hits taken while down; added with lhu/sh, compared as lh (s16) against the band thresholds, cleared with sh.
+- `Wrestler` +0x66 `u16` `down_damage`: No Mercy's down_damage: damage of hits taken while down; added with lhu/sh, compared as lh (s16) against the band thresholds, cleared with sh.
 
 Questions:
 
@@ -987,7 +987,7 @@ Questions:
 **`ground_grapple_defend`** (0x80142468): decomp confidence high, pairing right, audit: matches.
 - Note: No Mercy keeps it static; here it has its own address, so it is a plain function (declare it in wm_funcs.h).
 
-**`down_count_others`** (0x80144560): decomp confidence high, pairing right, audit: matches.
+**`wait_for_diver`** (0x80144560): decomp confidence high, pairing right, audit: matches.
 - Note: Dive states here are 132-134 (0x84-0x86). Reads the s16 at +0x02 (No Mercy roster_id) through wf. The step test is on the lhu value (unsigned).
 
 **`state_4F_get_up`** (0x8014ADD0): decomp confidence high, pairing right, audit: matches.
@@ -1009,7 +1009,7 @@ Questions:
 
 Fields without a name:
 
-- `Wrestler` +0x02 `s16` `roster_id`: down_count_others skips slots where the lh at +0x02 is -1, as No Mercy's roster_id test
+- `Wrestler` +0x02 `s16` `roster_id`: wait_for_diver skips slots where the lh at +0x02 is -1, as No Mercy's roster_id test
 - `Wrestler` +0x88 `u32` `dpad_held`: state_46 step 7 stores keep_in_bounds_pair's result with sw at +0x88 (No Mercy's dpad_held, u16 at +0x98 there); wm_walk.cpp also reads it as u32
 - `Wrestler` +0x42C `u8` `anim_frames_total`: state_4F step 3 divides the turn by the lbu at +0x42C (No Mercy anim_player[AP_FRAMES]); already read the same way in wm_run.cpp
 
@@ -1172,7 +1172,7 @@ Fields without a name:
 - `Wrestler` +0x62 `u8` `weakest_region`: wrestler_reset copies the condition record's byte 7 (No Mercy's weakest_region); types.h lists it unplaced.
 - `Wrestler` +0x63 `u8` `team_member`: elimination_record steps it (No Mercy's team_member); types.h's unplaced +0x08 guess is wrong (that is anim_id).
 - `Wrestler` +0x64 `u8` `team_size`: elimination_record compares team_member + 1 against it.
-- `Wrestler` +0x66 `s16` `down_hit_count`: Cleared (sh) by wrestler_reset where No Mercy clears down_hit_count.
+- `Wrestler` +0x66 `s16` `down_damage`: Cleared (sh) by wrestler_reset where No Mercy clears down_damage.
 - `Wrestler` +0x76 `u16` `ally_id`: elimination_record loads it from the u16 table 0x800B0FC0 (No Mercy's ally_id from 0x800BD4D0).
 - `Wrestler` +0x414 `u8[5]` `region`: wrestler_reset fills five bytes from the condition record (cond+1, +4, +2, +3, +5) or 50: No Mercy's five f32 regions.
 - `Wrestler` +0x41C `s8` `runner_slot`: Set to -1 by wrestler_reset where No Mercy sets runner_slot.
@@ -2557,7 +2557,7 @@ Questions:
 - Audit doubt: 0x8013F5EC: with bit 0x01 set but none of 0x20/0x40/0x80/0x100, chance_roll's kind is sll/sra of t1, which this function never writes (the caller's leftover). The C++ passes 0 under WM_UNDECOMPILED with a // ? comment; the true value depends on the callers' t1 at their jal and cannot be shown from this function alone.
 - Note: Declaration matches wm_funcs.h (param named op in the body). When none of bits 0x20-0x100 are set, the original passes the caller's uninitialised t1 as the kind; written as WM_UNDECOMPILED + kind 0 with a // ? comment (No Mercy's decomp used its lowest kind, 12).
 
-**`input_cup_opponent`** (0x80149CB0): decomp confidence high, pairing right, audit: matches.
+**`input_b`** (0x80149CB0): decomp confidence high, pairing right, audit: matches.
 - Downed opponent test is location 0x200, range 100.0f (No Mercy flags80 Down, 120); states 40 (weapon) / 0x6C (No Mercy 97).
 - Break-up test is opponent +0x58 (u8) bit 0x01 without 0x10, checked before running_ground_attack_check (No Mercy: stay_flags 0x05 or flags80 Holding without RearLift, after the range/angle check).
 - Cage (location 0x80) gives state 0xB2 with no check of the opponent's place (No Mercy requires the opponent in the ring).
@@ -2572,7 +2572,7 @@ Questions:
 Fields without a name:
 
 - `Wrestler` +0x44A `s16` `move_anim`: anim_style indexes the style animation table with it (lh), as No Mercy's move_anim (+0x30A).
-- `Wrestler` +0x58 `u8` `hold_flags`: input_cup_opponent breaks up an opponent with bit 0x01 set and 0x10 clear (lbu); stands where No Mercy tests stay_flags / flags80 Holding.
+- `Wrestler` +0x58 `u8` `hold_flags`: input_b breaks up an opponent with bit 0x01 set and 0x10 clear (lbu); stands where No Mercy tests stay_flags / flags80 Holding.
 
 Questions:
 
@@ -4143,7 +4143,7 @@ Questions:
 - func_8012AA8C(w, opponent, 1) where No Mercy has spirit_update(self, 1).
 - On the cage wall (location 0x80) walk_move instead of walk_step; walk_step gets buttons and flags 0 (No Mercy 2).
 - The walk result is stored to +0x88 and the d-pad chain run only while the state is still 1; the chain starts with func_8014904C(w, buttons, pressed, dpad, 1); input_apron_dpad takes the high half of the walk result and runs after the d-pad chain.
-- Button chains: cage wall: input_a, input_cup_opponent, func_8014A194, then func_8014A7B8; otherwise input_run, func_8014A194, input_a, input_cup_opponent, input_l, func_8014A65C, func_8014A858, then func_8014A7B8.
+- Button chains: cage wall: input_a, input_b, func_8014A194, then func_8014A7B8; otherwise input_run, func_8014A194, input_a, input_b, input_l, func_8014A65C, func_8014A858, then func_8014A7B8.
 - Audit doubt: 0x800EF000-0x800EF008: func_8012AA8C is called with a1 = g_cur_opponent (a Wrestler*), but wm_funcs.h declares the second parameter s32; the C passes g_cur_opponent, which will not compile until the declaration changes (see callee_checks). Behavior is otherwise right.
 - Note: Calls func_8012AA8C with a Wrestler* second argument: its wm_funcs.h declaration says s32 a; mode 1 reads +0x40 through a1 (0x8012ABB4), so the declaration should become (Wrestler *w, Wrestler *o, s32 mode) (existing calls pass 0, which still compiles as nullptr). walk_step also gets a dead a3 (word at 0x80158920), as already settled for state_35_dazed. 0x8016ED2A = No Mercy's g_match_flags[1].
 
@@ -5009,7 +5009,7 @@ Fields without a name:
 
 - `Wrestler` +0x0E `s16` `state_aux`: cleared (sh) with state / step / +0x3C / +0x420 on every state change in func_800F76E8
 - `Wrestler` +0x63 `u8` `byte_63`: read by func_800F7A8C (lbu) for a slot; meaning unknown
-- `Wrestler` +0x66 `s16` `down_aux`: cleared (sh) with down_hit_kind when func_800F76E8 puts the wrestler down
+- `Wrestler` +0x66 `s16` `down_aux`: cleared (sh) with down_hits when func_800F76E8 puts the wrestler down
 - `Wrestler` +0x42E `u8` `move_kind_42e`: func_800F6A48 skips marking the move record when this is 2 (lbu)
 - `Wrestler` +0x42F `u8` `move_end_pose`: func_800F76E8 copies it to end_pose (+0x5D) and switches on it
 - `Wrestler` +0x430 `u8` `move_frames`: func_800F6A48 runs model_animate this many times and stores it as the move's frame count (lbu)

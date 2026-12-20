@@ -140,7 +140,7 @@ void state_9D_roll_to_ring_side() {
 // - Step 1: slide 4 off a touched wrestler that is not down; at the end anim_end_apply, then with
 //   C-down anim_pick 5 into state 0x03 step 2 (flags_f0 0x02 cleared), else anim_pick 6, step 2.
 // - Step 2: slide 12, keep in bounds, move_event 0.
-void state_A3_side_step_runner() {
+void state_A3_running_leap_over_downed_opponent() {
     g_cur_wrestler->flags40 |= flags40::Running;  // ? +0x40 bit 0x800 here behaves as No Mercy's flags80 Running
     keep_in_bounds_self(g_cur_wrestler, 1.0f, 0, 2);
     Wrestler *w = g_cur_wrestler;
@@ -149,7 +149,7 @@ void state_A3_side_step_runner() {
         w = g_cur_wrestler;
         s32 downed_slot = w->runner_slot;  // the downed wrestler being jumped (No Mercy runner_slot)
         // The original does not check the slot.
-        if ((u32)downed_slot >= 4) WM_UNDECOMPILED("state_A3_side_step_runner: downed slot out of range");
+        if ((u32)downed_slot >= 4) WM_UNDECOMPILED("state_A3_running_leap_over_downed_opponent: downed slot out of range");
         Wrestler *downed = &g_wrestlers[downed_slot];
         if (!(downed->state_counter & 2))
             downed->escape = (s16)(u16)((u16)downed->escape + w->anim_player[4]);  // anim player frames
@@ -158,7 +158,7 @@ void state_A3_side_step_runner() {
         if (touched != -1) {
             // The original indexes the records with what the probe returns (100+ for an object)
             // without checking it.
-            if ((u32)touched >= 4) WM_UNDECOMPILED("state_A3_side_step_runner: touched slot out of range");
+            if ((u32)touched >= 4) WM_UNDECOMPILED("state_A3_running_leap_over_downed_opponent: touched slot out of range");
             if (!(g_wrestlers[touched].flags40 & flags40::Down))  // ? +0x40 0x200: down
                 wrestler_slide(g_cur_wrestler, 4.0f);
         }
@@ -1227,7 +1227,7 @@ void state_83_running_flying_move() {
 //   state_counter 0x02, and faces turn_step.
 // - Then (step 0 or 1): a contact slides it 4, or 8 from frame 14 when the wrestler touched has flags40 0x200;
 //   the events.
-void state_A2_leapfrog_runner() {
+void state_A2_leap_over_downed_opponent() {
     keep_in_bounds_self(g_cur_wrestler, 1.0f, 0, 2);
     Wrestler *w = g_cur_wrestler;
     s16 step = w->state_step;
@@ -1339,7 +1339,7 @@ s32 run_collide(Wrestler *w, s32 mode, u16 buttons) {
         if (target_downed != 1)
             return 0;
         weapon_release(w);
-        wrestler_set_state_now(w, state::SideStepRunner);  // run dodge 0xA3 (No Mercy wrestler_set_state_now)
+        wrestler_set_state_now(w, state::RunningLeapOverDownedOpponent);  // run dodge 0xA3 (No Mercy wrestler_set_state_now)
         return 1;
     }
     if ((w->flags86 & flags86::AfterHop) && contact == w->pair_other && g_wrestlers[contact].state == state::DuckingRunner)

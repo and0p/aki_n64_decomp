@@ -57,7 +57,7 @@ the entry it lines up with (state names from No Mercy's `state_enum.toml`, mode 
 | 0x21 | `state_1F_apron_strike_into_ring` | 0x21 ApronStrikeAlongApron | functions paired (guess) |
 | 0x22 | `state_22_strike` | 0x22 Strike | functions paired (likely) |
 | 0x23 | `state_23_strong_strike` | 0x23 StrongStrike | functions paired (guess) |
-| 0x24 | `state_24_strike_at_returning_whipped_runner` | 0x24 StrikeAtReturningWhippedRunner | alignment, 0.87 |
+| 0x24 | `state_24_strike_at_runner` | 0x24 StrikeAtRunner | alignment, 0.87 |
 | 0x25 | `state_25_get_up_attack` | 0x25 GetUpAttack | alignment, 0.87 |
 | 0x26 | `state_26` |  |  |
 | 0x27 | `state_26` |  |  |
@@ -183,8 +183,8 @@ the entry it lines up with (state names from No Mercy's `state_enum.toml`, mode 
 | 0x9F | `state_9E` |  |  |
 | 0xA0 | `state_A0_grapple_from_floor_to_apron_attacker` | 0x9C GrappleFromFloorToApronAttacker | alignment, 1.18 |
 | 0xA1 | `state_A1_grapple_from_floor_to_apron_defender` | 0x9D GrappleFromFloorToApronDefender | functions paired (likely) |
-| 0xA2 | `state_A2_leapfrog_runner` | 0x9E LeapfrogRunner | alignment, 1.46 |
-| 0xA3 | `state_A3_side_step_runner` | 0x9F SideStepRunner | functions paired (likely) |
+| 0xA2 | `state_A2_leap_over_downed_opponent` | 0x9E LeapOverDownedOpponent | alignment, 1.46 |
+| 0xA3 | `state_A3_running_leap_over_downed_opponent` | 0x9F RunningLeapOverDownedOpponent | functions paired (likely) |
 | 0xA4 | `state_A4` |  |  |
 | 0xA5 | `state_A5_running_grapple_attacker` | 0xA0 RunningGrappleAttacker | alignment, 1.04 |
 | 0xA6 | `state_A6` |  |  |

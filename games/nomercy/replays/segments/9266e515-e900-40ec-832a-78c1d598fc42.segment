@@ -1,0 +1,12 @@
+dj-segment 1
+id: 9266e515-e900-40ec-832a-78c1d598fc42
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 118
+title: Weapon Heavy Swing
+tags: gameplay weapon swing heavy
+nm-case: weapon-heavy-swing
+nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159c98) == 108
+---
+0 [EVENT] Weapon Heavy Swing
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0

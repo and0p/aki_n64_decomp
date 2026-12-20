@@ -46,7 +46,8 @@ Every frame, `recover_tick`: −1, and −1 more per 4 presses of A/B/L/R. When 
 - **stick pushed** → stays down (count held at 0): playing possum;
 - someone is diving at this wrestler from the top rope (state 0x5D–0x5F, `dive_flags` 2, in
   its step 2 or 3) → stays down, and the diver's `dive_flags |= 0x10`, so the dive does not
-  miss because the target got up (`wait_for_diver`, `0x800BC460`);
+  miss because the target got up (`wait_for_diver`, `0x800BC460`; the same function in the four
+  later games, paired with Revenge's 0x800DA8D0 on 2026-12-20);
 - otherwise → **get up** (0x3C).
 
 When the match is decided the winner (`flags_lo & 0x80`) gets up at once and the loser stays
@@ -104,7 +105,7 @@ ring or both on the floor, and the wrestler within reach of a point beside the o
 | Input | Result |
 |-------|--------|
 | **R** (`input_r`) | **pick up**: states 0x2D / 0x2E. On the apron, R is state 0x08 instead; otherwise R blocks |
-| **C-up** (`input_cup_opponent`) | **flip over**: states 0x2B / 0x2C |
+| **C-up** (`input_cup_opponent`; Revenge's `input_flip_opponent`, on C-left there) | **flip over**: states 0x2B / 0x2C |
 | **L** (`input_l`, via `sub_800BAA0C`) | **ground grapple / drag**: states 0x33 / 0x34 (not for wrestlers with header trait bit 1) |
 | C-down (running) | hurdle, or the running ground attack 0x4F (`movement.md`) |
 | B | ground attack 0x23 (`strikes.md`) |

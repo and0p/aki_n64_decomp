@@ -1648,8 +1648,8 @@ void wrestler_reset(s32 slot, s32 roster, s32 run_in) {
     w->roster_id = (s16)roster;
     w->hits_taken = 0;
     w->fall_chance = 0;
-    w->down_hit_kind = 0;
-    w->down_hit_count = 0;
+    w->down_hits = 0;
+    w->down_damage = 0;
     w->escape = 0;
     w->rebound_count = 0;
     w->run_counter = -1;

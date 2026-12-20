@@ -1,0 +1,12 @@
+dj-segment 1
+id: 1e135c08-7351-4686-92a3-a336f2ea4b38
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 156
+title: Ground Pickup
+tags: gameplay ground pickup
+nm-case: ground-pickup
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x32
+---
+0 [EVENT] Ground Pickup
+8 P1 JOYPAD R 1
+12 P1 JOYPAD R 0

@@ -1,0 +1,12 @@
+dj-segment 1
+id: 81847a35-e32e-4bf1-ae48-add68165a334
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 80
+title: Standing Evade
+tags: gameplay evade l
+nm-case: evade-stand
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Standing Evade
+8 P1 JOYPAD L 1
+12 P1 JOYPAD L 0

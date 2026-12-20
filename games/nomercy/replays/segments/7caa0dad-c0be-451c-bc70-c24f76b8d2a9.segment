@@ -1,0 +1,12 @@
+dj-segment 1
+id: 7caa0dad-c0be-451c-bc70-c24f76b8d2a9
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 238
+title: Whip (Strong)
+tags: gameplay whip strong lockup
+nm-case: whip-strong
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Whip (Strong)
+8 P1 ANALOG RIGHT Y 32767
+12 P1 ANALOG RIGHT Y 0

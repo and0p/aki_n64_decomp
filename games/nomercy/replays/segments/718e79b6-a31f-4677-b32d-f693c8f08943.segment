@@ -1,0 +1,12 @@
+dj-segment 1
+id: 718e79b6-a31f-4677-b32d-f693c8f08943
+parent: 36cb1004-8e5d-48d4-9bab-d19f4ffb2b9e
+frames: 137
+title: P1 Drops (Runner Hop)
+tags: gameplay irish-whip run duck l hop
+nm-case: irish-whip-drop
+nm-goal: s32(RAM:0x1599a4) == 0x1D && s32(RAM:0x159cfc) == 0x1E
+---
+0 [EVENT] P1 Drops (Runner Hop)
+28 P1 JOYPAD L 1
+32 P1 JOYPAD L 0

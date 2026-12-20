@@ -1737,13 +1737,13 @@ desc = "Wrestler.flags_ea (+0x6B): the current dive / aerial move's state; dive_
 name = "ReachCut"
 value = 0x1
 desc = "the dive's distance was cut short to the move's reach"
-basis = "dive_aim: reach <= dist sets it (vp_aerial.cpp:165); down_count_others (vp_down.cpp:1923) and the pin follow-up of the dive (vp_aerial.cpp:714) skip on it; No Mercy flags_ea::ReachCut"
+basis = "dive_aim: reach <= dist sets it (vp_aerial.cpp:165); wait_for_diver (vp_down.cpp:1923) and the pin follow-up of the dive (vp_aerial.cpp:714) skip on it; No Mercy flags_ea::ReachCut"
 
 [[enum.value]]
 name = "DownedTargetDive"
 value = 0x2
 desc = "a dive at a lying opponent (moves 261 / 262 / 264)"
-basis = "dive_aim sets it for 261/262/264 (vp_aerial.cpp:136/146); the dive state uses hit kind 14 and the lying outcomes on it (vp_aerial.cpp:571); aerial_step; down_count_others; No Mercy flags_ea::DownedTargetDive"
+basis = "dive_aim sets it for 261/262/264 (vp_aerial.cpp:136/146); the dive state uses hit kind 14 and the lying outcomes on it (vp_aerial.cpp:571); aerial_step; wait_for_diver; No Mercy flags_ea::DownedTargetDive"
 
 [[enum.value]]
 name = "HitStanding"
@@ -1761,7 +1761,7 @@ basis = "the dive state sets it on every hit (vp_aerial.cpp:591/620/633); the en
 name = "TargetKeptDown"
 value = 0x10
 desc = "the target stays down for this diver"
-basis = "down_count_others sets it (vp_down.cpp:1924); aerial_step clears it unless the opponent is in LyingDown step 3 (vp_aerial.cpp:859-860); the dive end puts the target in LyingDown step 7 on it (vp_aerial.cpp:694); No Mercy flags_ea::TargetKeptDown"
+basis = "wait_for_diver sets it (vp_down.cpp:1924); aerial_step clears it unless the opponent is in LyingDown step 3 (vp_aerial.cpp:859-860); the dive end puts the target in LyingDown step 7 on it (vp_aerial.cpp:694); No Mercy flags_ea::TargetKeptDown"
 
 [[enum.value]]
 name = "BrokeUpPair"

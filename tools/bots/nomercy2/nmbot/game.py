@@ -24,6 +24,7 @@ FIELDS: dict[str, tuple[int, str]] = {
     "flags78": (0x78, "u32"),  # 0x04 strong, 0x80 behind, 0x100 corner lock-up
     "flags80": (0x80, "u16"),  # 0x08 lying
     "flags86": (0x86, "u16"),
+    "flags8a": (0x8A, "u16"),  # 0x01 face down
     "flags8c": (0x8C, "u16"),
     "location": (0x82, "u16"),
     "walls": (0x98, "u16"),
@@ -139,6 +140,7 @@ class Wrestler:
     flags78: int
     flags80: int
     flags86: int
+    flags8a: int
     flags8c: int
     location: int
     walls: int

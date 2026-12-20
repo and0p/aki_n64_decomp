@@ -47,10 +47,11 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800C5D48
-name = "state_20_strike_at_returning_whipped_runner_body"
+name = "state_20_strike_at_runner_body"
+notes = "Renamed from state_20_strike_at_returning_whipped_runner_body (2026-12-20): the setter needs only a running opponent, whipped or not."
 desc = "Body of state 0x20, a strike at a runner coming back off the ropes: move 4 or 172 by flags_hi 0x1000000, its animation, reach learning, the hit test (hit bits 4), the slide and bounds."
 status = "likely"
-proto = "void state_20_strike_at_returning_whipped_runner_body()"
+proto = "void state_20_strike_at_runner_body()"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_new.cpp"
 decompiled = "full"

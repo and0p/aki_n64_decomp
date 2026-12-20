@@ -1871,8 +1871,9 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80130FE8
-name = "state_24_strike_at_returning_whipped_runner_body"
-proto = "void state_24_strike_at_returning_whipped_runner_body(u32 ctx)"
+name = "state_24_strike_at_runner_body"
+notes = "Renamed from state_24_strike_at_returning_whipped_runner_body (2026-12-20): the setter needs only a running opponent, whipped or not."
+proto = "void state_24_strike_at_runner_body(u32 ctx)"
 desc = "Body of state 0x24, the strike at a whipped opponent coming back: move 205, flags8a 0x6000 throughout, the kind-1 hit landing with flags 4, slide 4.0 and bounds."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8012394C, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
@@ -2511,6 +2512,7 @@ name = "input_c_left_held"
 proto = "s32 input_c_left_held(u32 ctx)"
 desc = "C-left held at an opponent in the same place: the flip pair at a downed one (57/58), the spin pair at a dazed one in state 53 (155/156), or the place-on-top pair at a corner-slumped one (63/64), dropping the held weapon first. Only the anyone part of No Mercy's input_c_left_held: no guest referee, no weapon use and no fallback taunt."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013EE00, method = "decompiled against it (games/wm2000/src/wm_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/wm2000/src/wm_unsorted.cpp"
 decompiled = "full"

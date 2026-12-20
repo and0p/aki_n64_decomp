@@ -1,0 +1,25 @@
+dj-segment 1
+id: e5150681-4b21-4686-a4c5-4b5c2117f983
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 328
+title: Weapon Running Counter
+tags: gameplay weapon running strike
+nm-case: weapon-running-strike
+nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159c98) == 109
+---
+0 [EVENT] Weapon Running Strike
+8 [EVENT] P1 go_to 341,-100 floor
+8 P1 JOYPAD DOWN 1
+56 P1 JOYPAD LEFT 1
+60 P1 JOYPAD LEFT 0
+68 P1 JOYPAD LEFT 1
+76 P1 JOYPAD LEFT 0
+84 P1 JOYPAD DOWN 0
+84 P1 JOYPAD UP 1
+84 P1 JOYPAD Y 1
+84 P1 ANALOG RIGHT Y 32767
+88 P1 ANALOG RIGHT Y 0
+106 P1 JOYPAD Y 0
+106 P1 JOYPAD UP 0
+111 P2 JOYPAD R 1
+123 P2 JOYPAD R 0

@@ -42,8 +42,13 @@ finisher on the same wrestler gives 540 + 180 − 60 + 80 = 740.
 - **Steps 1-2:** the lying pose (46 / 47 face up / down; 12877 / 12878).
 - **Step 3:** escape counts down by 1 a frame and once more per mash (`recover_tick` / `mash_count`); at
   0 it gets up through **0x4F**, or rolls out of the ring (**0x99**) when it has lost a fall in the
-  ring. It waits while another wrestler is down (`down_count_others`) or while in_byte is set (**the
-  control stick pushed past 40** on either axis; `frame_loop.md`).
+  ring. It stays down, the time held at 0, while a dive at it is in the air (`wait_for_diver`, `down_count_others` until 2026-12-20: an
+  opponent in the dive states 0x79-0x7B at step 2-3 with flags_ea 0x02; despite the name it does not
+  count downed wrestlers) or while in_byte is set (**the control stick pushed past 40** on either axis;
+  `frame_loop.md`). The count does not run while the opponent is in its **special taunt** (0x1B with
+  state_counter 0x10, move 230), nor under a forced stay-down (state_counter 0x02) until the opponent
+  stops running. Nothing here tests a weapon, and the state reads no button that dodges or reverses a
+  ground attack (asm re-read 2026-12-20).
 - Under the battle royal rule (g_match_rules 0x400) a wrestler down on the floor is eliminated
   (end_flags 0x10).
 - In RAM (2026-12-13, the bot in `tools/bots/nomercy2`): after the same move, time down was about 0 / 12 / 48 / 80
@@ -51,8 +56,12 @@ finisher on the same wrestler gives 540 + 180 − 60 + 80 = 740.
   (`damage_and_spirit.md`), so a wrestler hit again later goes down for less. A lying wrestler can be in
   0x31 step 6 without flags80 0x08 (lying), on its way up into 0x32 (dazed); a pin or ground grapple
   then does nothing.
-- Hit while down: **0x63** (by a weapon on the ground 0x28, or a dive landing), back to 0x31 after about
-  35 VIs.
+- Hit while down: **0x63** (by the ground attack: B at a downed opponent, 0x61 bare-handed or 0x28 with
+  a weapon, 0x62 from the run; or a dive landing), back to 0x31 after about 35 VIs. One sitting up or on
+  all fours (flags80 0x10) that is hit bare-handed (0x61) may stay sitting (a chance by the damage taken
+  so far, `Wrestler.down_damage` +0xCA against table 0x80145048, for at most 4 hits, `down_hits` +0xE5; the two
+  fields were `down_hit_count` / `down_hit_kind` until 2026-12-20); otherwise it is knocked flat. In the emulator
+  (2026-12-20): B at an opponent on all fours gave 0x61 with move 214 and the opponent 0x63.
 
 ## Getting up: 0x4F, 0x4E and the get-up attack
 
@@ -149,10 +158,14 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
 
 - **How a hold starts.** A ground grapple (0x46 / 0x47; L or A near a lying opponent) plays one fixed
   move per position (`ground_grapple_start`: table 0x8014DC90 by head / legs, face up / down and sitting:
-  240, 242, 248, 250 at the legs, 236, 238, 244, 246 at the head; the four ground specials 155-158 in
-  finisher mode). The direction pressed does not change it. When that move (or any move) has record
+  at the legs 240 / 242 (lying flat, face up / down) and 248 / 250 (sitting up / on all fours), at the
+  head 236 / 238 and 244 / 246; the four ground specials 155-158 in finisher mode, lying flat only). The
+  direction pressed does not change it. When that move (or any move) has record
   flags 0x400 / 0x800 / 0x1000, `move_chain_check` sends the pair to **0x48 / 0x49** (0x200 goes to the
-  pin pair 0x4A / 0x4B). The hold's move is **292 + the move's follow-up variant** (byte table 0x800A5720
+  pin pair 0x4A / 0x4B). So the position picks the move and the move's record picks hold or pin: it
+  depends on the move set. In the emulator (2026-12-20) A at the head of an opponent on all fours
+  (flags80 0x18) played 246 and went to the pin pair 0x4A / 0x4B, while A at one lying flat face down
+  went to the hold 0x48 / 0x49. The hold's move is **292 + the move's follow-up variant** (byte table 0x800A5720
   by slot and move, the same table the pin reads): moves 292-322 of each move set are its pins
   (record flags 0x2300) and holds (0x2500, 0x2580, ...).
 - In RAM (2026-11-03, the default move set of slot 0): the head move 236 (flags 0xA501) chains into
@@ -202,7 +215,7 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
 ## Open
 
 - Decompiled and trace-checked 2026-11-02 (`games/nomercy/src/nm_down.cpp`): lying 0x31, getting up 0x4F,
-  the counts (`down_count_allowed`, `down_count_others`), mashing and the escape times (ops 0, 1, 2, 8,
+  the counts (`down_count_allowed`, `wait_for_diver`), mashing and the escape times (ops 0, 1, 2, 8,
   9), the pin from a move (0x44 / 0x45, also 0x4A / 0x4B), 0x4E and 0x6B, through a roll-up and the
   strong grapple that rolls into a pin (`pad script nm_pins.json (removed with the trace harness, 2026-12-14)`, `nm_pin_move.json`).
 - ~~The cover from standing (L over a lying opponent, states 0x42 / 0x43) is not traced yet~~ (code and

@@ -1239,13 +1239,13 @@ desc = "Wrestler.flags_ea (+0x2C, u8; Revenge +0x34, No Mercy +0xEA): the curren
 name = "ReachCut"
 value = 0x1
 desc = "The dive's distance was cut short to the move's reach."
-basis = "dive_aim: reach <= distance -> |= 0x01 (wt_aerial.cpp 196-198); down_count_others skips divers with it (wt_new.cpp 11539); state_5D 0x5F's pin pair needs it clear (wt_aerial.cpp 493). Revenge flags_ea::ReachCut"
+basis = "dive_aim: reach <= distance -> |= 0x01 (wt_aerial.cpp 196-198); wait_for_diver skips divers with it (wt_new.cpp 11539); state_5D 0x5F's pin pair needs it clear (wt_aerial.cpp 493). Revenge flags_ea::ReachCut"
 
 [[enum.value]]
 name = "DownedTargetDive"
 value = 0x2
 desc = "A dive at a lying target (moves 167-169, 171)."
-basis = "dive_aim |= 0x02 for moves 167 / 168 / 169 and 171 (wt_aerial.cpp 94, 109); state_5D step 2 hit test 12 and the pair break-up (376), step 3 lying-target outcomes (446); aerial_step (wt_new.cpp 1653); down_count_others (11535). Revenge flags_ea::DownedTargetDive (moves 213-215, 217 there)"
+basis = "dive_aim |= 0x02 for moves 167 / 168 / 169 and 171 (wt_aerial.cpp 94, 109); state_5D step 2 hit test 12 and the pair break-up (376), step 3 lying-target outcomes (446); aerial_step (wt_new.cpp 1653); wait_for_diver (11535). Revenge flags_ea::DownedTargetDive (moves 213-215, 217 there)"
 
 [[enum.value]]
 name = "HitStanding"
@@ -1263,7 +1263,7 @@ basis = "state_5D step 2 |= 0x08 on every hit (wt_aerial.cpp 379, 412, 426); ste
 name = "TargetKeptDown"
 value = 0x10
 desc = "The lying target stays down for this diver."
-basis = "down_count_others |= 0x10 on a DownedTargetDive diver (wt_new.cpp 11541); aerial_step clears it unless the opponent is in 0x28 step 3 (wt_new.cpp 1655); state_5D step 3 puts the target in LyingDown step 5 on it (wt_aerial.cpp 469). Revenge flags_ea::TargetKeptDown"
+basis = "wait_for_diver |= 0x10 on a DownedTargetDive diver (wt_new.cpp 11541); aerial_step clears it unless the opponent is in 0x28 step 3 (wt_new.cpp 1655); state_5D step 3 puts the target in LyingDown step 5 on it (wt_aerial.cpp 469). Revenge flags_ea::TargetKeptDown"
 
 [[enum.value]]
 name = "BrokeUpPair"
@@ -1611,7 +1611,7 @@ basis = "state_1E_strong_strike_body strike_land(.., 2) (wt_new.cpp:3401); strik
 name = "AtRunner"
 value = 0x4
 desc = "the strike at a returning whipped runner (state 0x1F); its own reaction tables (0x800E7A0C / 0x800E7A34 / 0x800E7A5C / 0x800E7A8C)"
-basis = "state_1F_strike_at_returning_whipped_runner_body strike_land(.., 4) (wt_new.cpp:3447); strike_land `& 0x4` (wt_unsorted.cpp:507-534). Revenge AtRunner (0x4)"
+basis = "state_1F_strike_at_runner_body strike_land(.., 4) (wt_new.cpp:3447); strike_land `& 0x4` (wt_unsorted.cpp:507-534). Revenge AtRunner (0x4)"
 
 [[enum.value]]
 name = "ShoulderBlock"

@@ -1,0 +1,14 @@
+dj-segment 1
+id: 6529cb1b-8c7e-4199-9d9a-984d6a5ff368
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 118
+title: Apron Enter Ring
+tags: gameplay apron enter-ring
+nm-case: apron-enter-ring
+nm-goal: s32(RAM:0x1599a4) == 1 && u16(RAM:0x159a12) == 1
+---
+0 [EVENT] Apron Enter Ring
+8 P1 JOYPAD LEFT 1
+8 P1 ANALOG RIGHT Y -32767
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD LEFT 0

@@ -1,0 +1,19 @@
+dj-segment 1
+id: c6eec798-b791-4b15-82d1-71f5889edccd
+parent: 364379d8-37b0-4fe1-8c68-275c4fe1fa3b
+frames: 422
+title: Finisher (Corner)
+tags: gameplay poked special finisher corner
+nm-case: finisher-corner
+nm-goal: s16(RAM:0x159c98) == 128
+---
+0 [EVENT] Finisher (Corner)
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159a0b 00
+8 [WRITE] RAM 0x159a0a 00
+8 [WRITE] RAM 0x159a09 01
+8 [WRITE] RAM 0x159a08 05
+24 P1 JOYPAD B 1
+24 P1 JOYPAD Y 1
+32 P1 JOYPAD B 0
+32 P1 JOYPAD Y 0

@@ -1224,7 +1224,7 @@ basis = "Set by state_1E with 0x1A0, cleared 0xFEFF at its end; run_step (flags8
 [[enum.value]]
 name = "RopeReversal"
 value = 0x200
-desc = "The whipped runner reversed at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped."
+desc = "The whipped runner took the run over at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped. B / L / R instead stop at the ropes and do not set it."
 basis = "state_04 step 1 |= 0x200; step 2 (& 0x220) == 0x20; grapple moves at a runner test 0x220 (whipped, or so reversed)."
 
 [[enum.value]]
@@ -1399,7 +1399,7 @@ basis = "aerial_step / cage dive set it, wrestler_update clears it each frame (0
 name = "FromTaunt"
 value = 0x80
 desc = "The strike / grapple attempt was started from the Taunt state: it plays out the current animation (sliding) before walking / turning."
-basis = "input_a and input_cup_opponent set it only when state == Taunt; grapple-attempt and strike step skip walk_step while it is set and clear it when the animation ends; cleared by input_a / input_cup_opponent / get_up_finish."
+basis = "input_a and input_b set it only when state == Taunt; grapple-attempt and strike step skip walk_step while it is set and clear it when the animation ends; cleared by input_a / input_b / get_up_finish."
 
 [[enum.value]]
 name = "HeadLook"
@@ -2209,13 +2209,13 @@ desc = "Wrestler.flags_ea (+0xEA): the current dive / aerial move's state; zeroe
 name = "ReachCut"
 value = 0x1
 desc = "the dive's distance was cut short to the move's reach"
-basis = "dive_aim: reach <= dist sets it; down_count_others and the pin follow-up of state_79_dive skip on it"
+basis = "dive_aim: reach <= dist sets it; wait_for_diver and the pin follow-up of state_79_dive skip on it"
 
 [[enum.value]]
 name = "DownedTargetDive"
 value = 0x2
 desc = "a dive at a lying opponent (moves 261 / 262 / 264)"
-basis = "dive_aim sets it for those moves; state_79_dive uses hit kind 14 and the lying-target outcomes on it; down_count_others"
+basis = "dive_aim sets it for those moves; state_79_dive uses hit kind 14 and the lying-target outcomes on it; wait_for_diver"
 
 [[enum.value]]
 name = "HitStanding"
@@ -2233,7 +2233,7 @@ basis = "special_move_kind and state_79_dive set it on a hit; the states then co
 name = "TargetKeptDown"
 value = 0x10
 desc = "the target stays down for this diver"
-basis = "down_count_others sets it on a diver at a lying opponent; aerial_step clears it unless the target lies in 0x31 step 3; state_79_dive then puts the target in LyingDown step 7"
+basis = "wait_for_diver sets it on a diver at a lying opponent; aerial_step clears it unless the target lies in 0x31 step 3; state_79_dive then puts the target in LyingDown step 7"
 
 [[enum.value]]
 name = "BrokeUpPair"

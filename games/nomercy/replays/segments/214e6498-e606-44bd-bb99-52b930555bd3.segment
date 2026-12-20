@@ -1,0 +1,12 @@
+dj-segment 1
+id: 214e6498-e606-44bd-bb99-52b930555bd3
+parent: eb3e73a1-01a2-4c37-a97a-fb08fcaaa3bb
+frames: 104
+title: Strike
+tags: gameplay table strike
+nm-case: table-strike-floor
+nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159c98) == 73
+---
+0 [EVENT] Table Strike to Floor
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0

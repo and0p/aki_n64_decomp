@@ -1,0 +1,12 @@
+dj-segment 1
+id: c141432b-a4d6-459c-b034-ad6e635743c6
+parent: 36cb1004-8e5d-48d4-9bab-d19f4ffb2b9e
+frames: 187
+title: P1 B (Strike Returning Runner)
+tags: gameplay irish-whip run strike b
+nm-case: irish-whip-p1-b
+nm-goal: s32(RAM:0x1599a4) == 0x24 && s32(RAM:0x159cfc) == 0x2D
+---
+0 [EVENT] P1 B (Strike Returning Runner)
+54 P1 JOYPAD Y 1
+58 P1 JOYPAD Y 0

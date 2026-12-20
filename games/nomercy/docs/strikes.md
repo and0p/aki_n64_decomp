@@ -10,13 +10,16 @@ B (or A) from standing goes to 0x22, which asks `input_press_kind` how the butto
 (the 20-entry input history: a **tap** is a recent press, a **hold** is the button held through the
 last 8 entries, A+B held is its own kind):
 
-- **A alone** becomes the grapple attempt 0x50 (`grapples.md`).
-- **A hold** (strong): 0x23 (`state_23_strong_strike`), or 0x27 with a weapon.
-- **A tap** picks by place and target:
+- **The A button alone** becomes the grapple attempt 0x50 (`grapples.md`).
+- **Held** (strong): 0x23 (`state_23_strong_strike`), or 0x27 with a weapon.
+- **Tapped**, it picks by place and target:
   - 0xC9 at an opponent up on the cage wall (location 0x400) in front and close;
   - 0x26 with a weapon (`state_26_weapon_swing`);
   - 0xBF from a raised place (location 0x3C0) at an opponent on the floor below;
-  - 0x24 at an opponent facing away (its flags80 0x20): own move 205, the strike from behind;
+  - 0x24 (`StrikeAtRunner`; `StrikeAtReturningWhippedRunner` until 2026-12-20) at a **runner coming head-on** (its flags80 0x20 Running, whipped or running by itself, and
+    the two facings 1537 or more apart): own move 205. This is not a strike from behind: B behind a
+    standing or dazed opponent is the ordinary weak strike (in the emulator 2026-12-20: 0x22, move
+    172), and "from behind" is only a mark on the hit (`relative_facing`);
   - 0x2B at an opponent slumped in the corner (its frame_flags 0x01): moves 176 / 177;
   - 0x2C at an opponent with frame_flags 0x08 (set by 0x34): moves 178 / 179;
   - otherwise the **weak strike** itself: move 172 close / 174 far, +1 with a d-pad direction; the hit
@@ -24,8 +27,9 @@ last 8 entries, A+B held is its own kind):
 - **Strong strike** (0x23): move 186, 188 with a direction, **190 with A+B held** (the long-press
   lunge); case 1 uses the wrestler's own move from its data. 0x23 is also the counter-strike after an
   R counter (0x64).
-- Other strike states: 0x1A own move 207, 0x06 move 208, 0x25 the get-up attack (move 217), 0x28 a
-  weapon at a downed opponent (generic moves 104 / 110), 0xB7 across the top of a ladder.
+- Other strike states: 0x1A own move 207, 0x06 move 208, 0x25 the get-up attack (move 217), the
+  ground attack at a downed opponent (0x28 with a weapon, generic moves 104 / 110; 0x61 bare-handed and
+  0x62 from the run, own moves 209-216), 0xB7 across the top of a ladder.
 
 Strike moves come from the wrestler's own move set; their animations from `anim_style`
 (`frame_loop.md`). Distance close / far comes from `opp_distance` (+0x2B8).
@@ -89,7 +93,9 @@ the cage instead (12151 / 12152); then a slide (8.0) with flags8a 0x6000.
 
 ## L from standing (`input_l`, read 2026-11-02)
 
-In order: with a held weapon, state 0x8B; at a runner coming at it (within 1823 angle units) **0x1D**;
+In order: with a held weapon, state 0x8B; for a wrestler with the trait bits 0x700000, at a **whipped**
+runner in the ring (flags80 0x20 and flags86 0x20: an opponent running by itself does not count) whose
+facing is within 113 of the line between them, **0x1D**;
 at an opponent leaning on the ropes (0x32) within **85** in the same place, the pair **0x97 / 0x98**;
 at a downed opponent, `running_ground_attack_check` or the cover **0x42 / 0x43** (L pins); both in the
 ring and within **120**: an opponent slumped in the corner (frame_flags 0x01, not 0x02) → **0x3C / 0x3D**,
@@ -102,6 +108,20 @@ A strike started on the apron goes through `apron_strike_start`: **0x1F** into t
 toward the ring for the ring zone, table 0x8014D220, or an opponent in the ring), **0x20** down at the
 floor or a raised place (table 0x8014D218, or the opponent's location & 0x3C4), **0x21** along the apron
 at an opponent on the apron. One handler serves all three.
+
+## B from standing (`input_b`, asm re-read 2026-12-20)
+
+`input_b` (0x8013E4C4) is the **B** handler (buttons 0x4000). It was named `input_cup_opponent` until
+2026-12-20, after World Tour's C-up handler, which is a different function. In a place shared with the opponent, in order: at a **downed** opponent (flags80 0x08)
+within **120** of its body and facing it within 341, the ground attack, **0x28** holding a weapon or
+**0x61** bare-handed (`state_28_weapon_ground_attack`; the one hit goes to 0x63, `pins_and_holds.md`);
+at one **pinning or holding** (stay_flags 0x05, or flags80 0x40 without 0x200) within 120 and facing
+within 512, the break-up **0x29**; otherwise the strike **0x22** above. On the apron it is
+`apron_strike_start`, on the cage wall **0xCC** at an opponent in the ring. The bare-handed move is the
+wrestler's own, by how the opponent lies: 209 / 210 flat face up / down, 213 sitting up, 214 on all
+fours (211, 212, 215, 216 from the run, 0x62). The machine code loads these states as decimal 40, 97,
+41, 34 and 204; 0x40 / 0x41 (the yank-down) and 0x97 / 0x98 (spinning a dazed opponent) are other
+things, reached with R / L and L / C-left.
 
 ## R from standing (`input_r`, read 2026-11-02)
 
@@ -162,8 +182,8 @@ kick-catch follow-ups. With no input the caught wrestler reverses: the two swap 
   in 0x6B with count_timer 4 or less (a **5-frame window**) in the same place is **deflected**: 0x6C /
   0x6D, and the grappler is off balance (0x33, about 50 VIs). Against a running grapple the defender
   counters instead: 0x5B with move 90 against 0x5C (`grapples.md`).
-- L at an opponent running at you (and roughly facing you) starts 0x1D; L at an opponent leaning on
-  the ropes (0x32) close by starts 0x97 / 0x98.
+- L at a whipped opponent running along the line between you (trait bits 0x700000 only) starts 0x1D;
+  L at an opponent leaning on the ropes (0x32) close by starts 0x97 / 0x98.
 
 ## Dives: state 0x79 (`state_79_dive`, first pass 2026-11-02)
 

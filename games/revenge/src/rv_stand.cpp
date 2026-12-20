@@ -154,7 +154,7 @@ void state_01_standing() {
     // 0x800F9B08: the opponent record (dx, distance, dz, angle at 0x800F9B08..0x800F9B14), by address.
     if (input_a(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
         return;
-    if (input_cup_opponent(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
+    if (input_b(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
         return;
     if (input_l(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
         return;
@@ -330,7 +330,7 @@ void state_17_taunt() {
         }
         if (input_a(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
             return;
-        if (input_cup_opponent(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL) ||
+        if (input_b(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL) ||
             input_l(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL)) {
             apron_line_snap(g_cur_wrestler);
             return;
@@ -374,7 +374,7 @@ void state_17_taunt() {
             return;
         if (input_a(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
             return;
-        if (input_cup_opponent(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
+        if (input_b(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
             return;
         if (input_l(g_cur_wrestler, g_cur_opponent, g_cur_buttons, A_OPP_REL))
             return;
@@ -465,8 +465,7 @@ void state_17_taunt() {
 // - With taunt state_counter 0x01, or else chance_check(300): it is put straight into 0x2C (written, not
 //   through wrestler_set_state_now), input_apron_dpad(o, 0, 0, 0), and step 4 (the stay-down path),
 //   flags_lo 0x10000000.
-// No Mercy: input_a (0x8013E798). Wrong pairing: this is No Mercy's taunt_stir_check (0x800EC238).
-// Against that:
+// No Mercy: taunt_stir_check (0x800EC238). What differs:
 // - The taunt's state_counter 0x01 skips the roll; no sitting test.
 // - The state is written directly with step / counter / state_flags 0, flags_hi 0x108 cleared and 0x10
 //   set, flags_lo 0x10000000 cleared, then input_apron_dpad, step 4 and flags_lo 0x10000000 set.
@@ -722,7 +721,7 @@ u8 input_run(Wrestler *w, u16 buttons) {
         vec_xz_dist_angle(&w->point_120, &o->point_120, &toward);
         if (abs_i(angle_diff(toward.angle, w->facing)) < 512) {
             wf<u8>(w, 0x354) = o->slot;  // lbu / sb
-            wrestler_set_state_now(w, state::LeapfrogRunner);  // 0x89
+            wrestler_set_state_now(w, state::LeapOverDownedOpponent);  // 0x89
             weapon_release(w);
             return 1;
         }

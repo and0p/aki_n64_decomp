@@ -2026,14 +2026,14 @@ addr = 0x8013E108
 name = "input_run"
 notes = "Renamed from input_leapfrog (2026-12-09): the old name did not match the code."
 proto = "s32 input_run(struct WrestlerCtx *ctx)"
-desc = "C-down held (not on the cage wall): sets the turn from the d-pad and starts the run (state Running); with a downed wrestler right ahead in the same place it leaps over him instead (state LeapfrogRunner, runner_slot set)."
+desc = "C-down held (not on the cage wall): sets the turn from the d-pad and starts the run (state Running); with a downed wrestler right ahead in the same place it leaps over him instead (state LeapOverDownedOpponent, runner_slot set)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800DF214, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
 decomp = "games/nomercy/src/nm_stand.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x03 Running", "0x9E LeapfrogRunner"]
+gen_sets_states = ["0x03 Running", "0x9E LeapOverDownedOpponent"]
 
 [[func]]
 addr = 0x8013E280
@@ -2050,9 +2050,10 @@ gen_sets_states = ["0x0A TurnbucklePerch", "0x1B Taunt", "0x1C CornerTaunt", "0x
 
 [[func]]
 addr = 0x8013E4C4
-name = "input_cup_opponent"
-proto = "s32 input_cup_opponent(struct WrestlerCtx *ctx)"
-desc = "B held from standing: in a place shared with the opponent, a downed opponent (flags80 0x08) within 120 and facing it within a sixth of a turn gives 40 (with a weapon) or 97; a dazed or lying one (stay_flags 0x05, or flags80 0x40 without 0x200) within 120 and facing within a quarter turn gives 41; else the strike 34 (flags8a 0x80 from state 27). On the apron the strike across the ropes; up on the cage 204 at an opponent in the ring. Decompiled 2026-11-03 (games/nomercy/src/nm_strike.cpp, from the code and asm)."
+name = "input_b"
+proto = "s32 input_b(struct WrestlerCtx *ctx)"
+desc = "B held from standing (state numbers are hex): in a place shared with the opponent, a downed opponent (flags80 0x08) within 120 and facing it within 341 either side gives the ground attack, 0x28 WeaponGroundAttack with a weapon or 0x61 BareHandedGroundAttack; one pinning or holding (stay_flags 0x05, or flags80 0x40 without 0x200) within 120 and facing within 512 either side gives 0x29 BreakUpPinOrHold; else the strike 0x22 (flags8a 0x80 from the taunt 0x1B). On the apron apron_strike_start; up on the cage wall 0xCC at an opponent in the ring. Decompiled 2026-11-03 (games/nomercy/src/nm_strike.cpp, from the code and asm). Checked again against the asm 2026-12-20 (li a1, 97 / 40 / 41 / 34 / 204, all decimal) and in the emulator: B at an opponent on all fours gave 0x61 with move 214, with a weapon 0x28 with generic move 110, the one hit going to 0x63."
+notes = "Renamed from input_cup_opponent (2026-12-20): the function tests B (buttons 0x4000) and never C-up; the old name came down the matcher chain from World Tour's C-up handler, a different function. An earlier version of this description gave the states as decimal 40 / 97 / 41 / 34 / 204, which read as 0x40 / 0x97 (the yank-down and the dazed spin)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800DF99C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
@@ -2079,9 +2080,9 @@ gen_sets_states = ["0x1F ApronStrikeIntoRing", "0x20 ApronStrikeDownToFloor", "0
 addr = 0x8013E798
 name = "input_a"
 proto = "s32 input_a(struct WrestlerCtx *ctx)"
-desc = "Renamed 2026-11-03 from taunt_stir_opponent: A held from standing (the grapple attempt 0x50, the stir, the cage / weapon moves). Checked against No Mercy's code 2026-11-02, full read for the decompilation the same day: A held from standing / the apron wait (it clears flags8a 0x80 first). Up on the cage wall / turnbuckle (location 0x400) A gives 0xCF; with a weapon 0x8B; otherwise input_stir (the ground move at a downed opponent), then with A held the grapple attempt 0x50 (from 0x1B it sets flags8a 0x80 first). So this, not input_stick, starts a grapple from standing. As Revenge input_a (0x800A7828), matched by call graph (score 0.93). Revenge: Matches World Tour input_a (0x800A5DEC), call-graph score 0.97."
+desc = "Renamed 2026-11-03 from taunt_stir_opponent: A held from standing (the grapple attempt 0x50, the stir, the cage / weapon moves). Checked against No Mercy's code 2026-11-02, full read for the decompilation the same day: A held from standing / the apron wait (it clears flags8a 0x80 first). Up on the cage wall / turnbuckle (location 0x400) A gives 0xCF; with a weapon 0x8B; otherwise input_stir (the ground move at a downed opponent), then with A held the grapple attempt 0x50 (from 0x1B it sets flags8a 0x80 first). So this, not input_stick, starts a grapple from standing. As Revenge input_a (0x800DFDD4), matched by both decompiled functions (2026-12-20). An earlier call-graph match (score 0.93) put Revenge 0x800A7828 here; that is taunt_stir_check, No Mercy's 0x800EC238."
 status = "confirmed"
-pair = [{ game = "revenge", addr = 0x800A7828, method = "call graph (score 0.93)", status = "confirmed" }, { game = "revenge", addr = 0x800DFDD4, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }]
+pair = { game = "revenge", addr = 0x800DFDD4, method = "both decompiled functions (2026-12-20)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/nomercy/src/nm_stand.cpp"
 decompiled = "full"

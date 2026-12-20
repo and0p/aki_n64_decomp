@@ -1,0 +1,11 @@
+dj-segment 1
+id: dbdbc2d2-2631-492c-a68b-15dca95f56fd
+parent: c79de736-bda2-40e6-b268-1a588cd9f919
+frames: 72
+title: Corner Pull
+tags: gameplay corner pull
+nm-case: corner-pull
+nm-goal: s32(RAM:0x1599a4) == 0x3A && s32(RAM:0x159cfc) == 0x3B
+---
+0 [EVENT] Corner Pull
+68 P1 JOYPAD R 1

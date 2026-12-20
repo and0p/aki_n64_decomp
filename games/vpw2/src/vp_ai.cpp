@@ -5994,7 +5994,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self, s32 prev) {
         break;
     case state::RunningShoulderBlock: case state::RunningWeaponStrike: case state::CornerReboundStrike:
     case state::ApronStrikeIntoRing: case state::ApronStrikeDownToFloor: case state::ApronStrikeAlongApron:
-    case state::StrongStrike: case state::StrikeAtReturningWhippedRunner: case state::GetUpAttack:
+    case state::StrongStrike: case state::StrikeAtRunner: case state::GetUpAttack:
     case state::WeaponSwingLight: case state::WeaponSwingHard:
     case state::BreakUpPinOrHold: case state::RunningBreakUpPinOrHold: case state::StrikeAtOpponentSlumpedInCorner:
     case state::StrikeAtOpponentHeldUpsideDown: case state::FloorStrikeAtApronOpponent:
@@ -6184,7 +6184,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self, s32 prev) {
     case state::SpinDazedOpponentAttacker:
         situation = 56;
         break;
-    case state::LeapfrogRunner: case state::SideStepRunner:
+    case state::LeapOverDownedOpponent: case state::RunningLeapOverDownedOpponent:
         situation = 47;
         break;
     case state::RunIn:
@@ -8865,8 +8865,8 @@ void ai_mode_75_run_to_corner_and_climb() {
         s32 cur_state = w->state;
         if (cur_state == state::TurnbucklePerch)  // turnbuckle perch
             mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
-        else if (cur_state == state::Running || cur_state == state::LeapfrogRunner ||
-                 cur_state == state::SideStepRunner)  // running
+        else if (cur_state == state::Running || cur_state == state::LeapOverDownedOpponent ||
+                 cur_state == state::RunningLeapOverDownedOpponent)  // running
             mem_w16(blk(0x0C), mem_u16(blk(0x10)));
         else if (cur_state == state::RunningRopeRebound)  // run rebound
             ai_set_mode(ai_mode::KeepRunning);

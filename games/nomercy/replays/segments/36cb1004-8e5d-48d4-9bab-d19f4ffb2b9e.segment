@@ -1,0 +1,35 @@
+dj-segment 1
+id: 36cb1004-8e5d-48d4-9bab-d19f4ffb2b9e
+parent: 403dace5-0154-4712-a1c0-e1f9be12cdbc
+frames: 299
+title: Irish Whip
+tags: hub cfg-exhibition-v2
+nm-situation: P1 has just whipped P2 directly left; P2 is running toward the left ropes, P1 standing
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x03 && (u16(RAM:0x159d6e) & 0x20) != 0 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1
+---
+7 [EVENT] P1 go_to 100,0 ring
+7 [EVENT] P2 go_to 160,0 ring
+7 P1 JOYPAD RIGHT 1
+7 P1 JOYPAD UP 1
+7 P2 JOYPAD DOWN 1
+55 P2 JOYPAD LEFT 1
+63 P1 JOYPAD UP 0
+63 P2 JOYPAD LEFT 0
+71 P1 JOYPAD UP 1
+71 P2 JOYPAD DOWN 0
+79 P1 JOYPAD UP 0
+87 P1 JOYPAD UP 1
+95 P1 JOYPAD UP 0
+103 P1 JOYPAD UP 1
+107 P1 JOYPAD UP 0
+115 P1 JOYPAD UP 1
+123 P1 JOYPAD RIGHT 0
+123 P1 JOYPAD UP 0
+123 P1 JOYPAD RIGHT 1
+131 P1 JOYPAD RIGHT 0
+131 P1 JOYPAD B 1
+135 P1 JOYPAD B 0
+183 P1 JOYPAD LEFT 1
+183 P1 ANALOG RIGHT Y 32767
+187 P1 JOYPAD LEFT 0
+187 P1 ANALOG RIGHT Y 0

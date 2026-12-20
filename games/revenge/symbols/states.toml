@@ -332,11 +332,12 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800A15A4
-name = "state_20_strike_at_returning_whipped_runner"
+name = "state_20_strike_at_runner"
+notes = "Renamed from state_20_strike_at_returning_whipped_runner (2026-12-20): the setter needs only a running opponent, whipped or not."
 desc = "State 0x20 handler, a strike at a runner: calls its body (0x800C5D48: own-slot move 172 or 4, hit test kind 1)."
 status = "likely"
 name_basis = ["code"]
-proto = "void state_20_strike_at_returning_whipped_runner()"
+proto = "void state_20_strike_at_runner()"
 decomp = "games/revenge/src/rv_new.cpp"
 decompiled = "full"
 
@@ -1411,24 +1412,26 @@ notes = "Renamed from state_88_eliminated_collapse (2026-12-10): checked against
 
 [[func]]
 addr = 0x800A64CC
-name = "state_89_leapfrog_runner"
+name = "state_89_leap_over_downed_opponent"
+notes = "Renamed from state_89_leapfrog_runner (2026-12-20): the wrestler leapt over is down, not running."
 desc = "State 0x89: the C-down leap over a downed wrestler ahead (3706, set by input_run), kept in bounds, slid back when touching a wrestler who is not down, settling (0x2B) at the animation's end. Simpler than No Mercy: no time added to the jumped wrestler's down time and no turn."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAD70, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_89_leapfrog_runner()"
+proto = "void state_89_leap_over_downed_opponent()"
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x800A65E8
-name = "state_8A_side_step_runner"
-desc = "Handler of state 0x8A: a side dodge out of the run (3707), kept in bounds; at its end back to running with C-down held, else the run's stop."
+name = "state_8A_running_leap_over_downed_opponent"
+notes = "Renamed from state_8A_side_step_runner (2026-12-20): the wrestler leapt over is down, not running."
+desc = "Handler of state 0x8A: a runner's jump over a downed wrestler in its path (3707; set when run_target_downed gives 1), kept in bounds; at its end back to running with C-down held, else the run's stop."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAEDC, method = "table line-up, the functions paired by call graph (score 1.04)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 src_match = ["state_9F_run_dodge", "likely", "call graph (score 1.04)"]
-proto = "void state_8A_side_step_runner()"
+proto = "void state_8A_running_leap_over_downed_opponent()"
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 

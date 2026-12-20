@@ -9,11 +9,11 @@ A row is one function (state, AI mode, global) linked across games; `*` after a 
 | | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 |
 |---|---|---|---|---|---|
 | functions in the symbol files | 851 | 945 | 1290 | 1487 | 1194 |
-| linked to another game | 622 | 782 | 915 | 1034 | 923 |
+| linked to another game | 625 | 784 | 916 | 1035 | 924 |
 
-Rows linking 2 / 3 / 4 / 5 games: 374 / 326 / 165 / 348 (2704 rows in all, 1491 of them single-game). Weakest link in a row: confirmed 2, guess 65, likely 1146. Rows with several entries of one game: 86.
+Rows linking 2 / 3 / 4 / 5 games: 374 / 325 / 164 / 351 (2697 rows in all, 1483 of them single-game). Weakest link in a row: confirmed 2, guess 65, likely 1147. Rows with several entries of one game: 86.
 
-Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, [aerial](#aerial) 11, [ai](#ai) 187, [anim](#anim) 8, [bounds](#bounds) 10, [camera](#camera) 7, [camera_frame](#camera_frame) 1, [camera_preset](#camera_preset) 1, [counter](#counter) 14, [down](#down) 41, [frame](#frame) 27, [grapple](#grapple) 69, [hold](#hold) 4, [hud](#hud) 14, [hud_bars](#hud_bars) 6, [hud_draw](#hud_draw) 10, [hud_layout](#hud_layout) 5, [hud_panels](#hud_panels) 5, [ladder](#ladder) 8, [main_anim_setup](#main_anim_setup) 28, [main_appearance](#main_appearance) 4, [main_arena](#main_arena) 5, [main_arena_fx](#main_arena_fx) 2, [main_attires](#main_attires) 16, [main_backstage](#main_backstage) 2, [main_boot](#main_boot) 28, [main_cam_material](#main_cam_material) 13, [main_gfx_audio](#main_gfx_audio) 17, [main_hands_sfx](#main_hands_sfx) 10, [main_mesh_tex](#main_mesh_tex) 14, [main_model_nodes](#main_model_nodes) 5, [main_model_tex](#main_model_tex) 5, [main_models](#main_models) 9, [main_music](#main_music) 5, [main_new](#main_new) 11, [main_object_fx](#main_object_fx) 4, [main_object_models](#main_object_models) 2, [main_objects_draw](#main_objects_draw) 8, [main_pads](#main_pads) 12, [main_ring](#main_ring) 3, [main_ropes](#main_ropes) 12, [main_save](#main_save) 1, [main_scene](#main_scene) 12, [main_scenery](#main_scenery) 1, [main_texdl](#main_texdl) 14, [main_text](#main_text) 9, [main_text_objects](#main_text_objects) 9, [main_textures](#main_textures) 16, [main_unsorted](#main_unsorted) 1, [main_wrestler_data](#main_wrestler_data) 5, [match](#match) 12, [math](#math) 18, [model](#model) 30, [new](#new) 166, [object](#object) 6, [pause](#pause) 6, [replay_rec](#replay_rec) 1, [results](#results) 4, [rng](#rng) 4, [run](#run) 45, [stand](#stand) 31, [strike](#strike) 52, [strings](#strings) 7, [tag](#tag) 25, [todo](#todo) 1, [uncategorized](#uncategorized) 2, [unsorted](#unsorted) 6, [walk](#walk) 17, [wrestler](#wrestler) 22
+Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, [aerial](#aerial) 11, [ai](#ai) 187, [anim](#anim) 8, [bounds](#bounds) 10, [camera](#camera) 7, [camera_frame](#camera_frame) 1, [camera_preset](#camera_preset) 1, [counter](#counter) 14, [down](#down) 41, [frame](#frame) 27, [grapple](#grapple) 69, [hold](#hold) 4, [hud](#hud) 14, [hud_bars](#hud_bars) 6, [hud_draw](#hud_draw) 10, [hud_layout](#hud_layout) 5, [hud_panels](#hud_panels) 5, [ladder](#ladder) 8, [main_anim_setup](#main_anim_setup) 28, [main_appearance](#main_appearance) 4, [main_arena](#main_arena) 5, [main_arena_fx](#main_arena_fx) 2, [main_attires](#main_attires) 16, [main_backstage](#main_backstage) 2, [main_boot](#main_boot) 28, [main_cam_material](#main_cam_material) 13, [main_gfx_audio](#main_gfx_audio) 17, [main_hands_sfx](#main_hands_sfx) 10, [main_mesh_tex](#main_mesh_tex) 14, [main_model_nodes](#main_model_nodes) 5, [main_model_tex](#main_model_tex) 5, [main_models](#main_models) 9, [main_music](#main_music) 5, [main_new](#main_new) 11, [main_object_fx](#main_object_fx) 4, [main_object_models](#main_object_models) 2, [main_objects_draw](#main_objects_draw) 8, [main_pads](#main_pads) 12, [main_ring](#main_ring) 3, [main_ropes](#main_ropes) 12, [main_save](#main_save) 1, [main_scene](#main_scene) 12, [main_scenery](#main_scenery) 1, [main_texdl](#main_texdl) 14, [main_text](#main_text) 9, [main_text_objects](#main_text_objects) 9, [main_textures](#main_textures) 16, [main_unsorted](#main_unsorted) 1, [main_wrestler_data](#main_wrestler_data) 5, [match](#match) 12, [math](#math) 18, [model](#model) 30, [new](#new) 166, [object](#object) 6, [pause](#pause) 6, [replay_rec](#replay_rec) 1, [results](#results) 4, [rng](#rng) 4, [run](#run) 45, [stand](#stand) 32, [strike](#strike) 52, [strings](#strings) 7, [tag](#tag) 25, [todo](#todo) 1, [uncategorized](#uncategorized) 2, [unsorted](#unsorted) 6, [walk](#walk) 17, [wrestler](#wrestler) 22
 
 ### (not decompiled: main)
 
@@ -386,7 +386,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `state_33_ground_grapple_attacker` 0x800ACE7C<br>`state_33_ground_grapple_attacker_body` 0x800D09BC | `state_3A_ground_grapple_attacker` 0x800A2DC0<br>`state_3A_ground_grapple_attacker_body` 0x800CB054 | `state_49_ground_grapple_attacker` 0x800F1AE4<br>`state_49_ground_grapple_attacker_body` 0x801418C0 | `state_46_ground_grapple_approach` 0x80136240 | `state_49_ground_grapple_approach` 0x80146CB0 | likely* |
 | `state_34_ground_grapple_defender` 0x800ACEA4<br>`state_34_ground_grapple_defender_body` 0x800D1588 | `state_3B_ground_grapple_defender` 0x800A2DDC<br>`state_3B_ground_grapple_defender_body` 0x800CB878 | `state_4A_ground_grapple_defender` 0x800F1B04<br>`state_4A_ground_grapple_defender_body` 0x80142088 | `state_47_ground_grappled` 0x80136AA8 | `state_4A_ground_grappled` 0x80147414 | likely* |
 | `ground_grapple_defend` 0x800D1CE8 | `ground_grapple_defend` 0x800CBD5C | `ground_grapple_defend` 0x80142468 | `ground_grapple_defend` 0x80136FBC | `ground_grapple_defend` 0x801477A8 | likely |
-|  | `down_count_others` 0x800DA8D0 | `down_count_others` 0x80144560 | `down_count_others` 0x80138E90 | `down_count_others` 0x801497D0 | likely |
+| `wait_for_diver` 0x800BC460 | `wait_for_diver` 0x800DA8D0 | `wait_for_diver` 0x80144560 | `wait_for_diver` 0x80138E90 | `wait_for_diver` 0x801497D0 | likely |
 |  |  | `state_51_crouch_after_get_up` 0x800F1F90<br>`state_51_crouch_after_get_up_body` 0x8014AAE8 | `state_4E` 0x8013F9DC | `state_51_crouch_after_get_up` 0x8014FAD4 | guess* |
 | `state_3B_crouch_after_get_up` 0x800AD6D4 | `state_42_crouch_after_get_up` 0x800A3364 | `state_52_get_up` 0x800F1FB0<br>`state_52_get_up_body` 0x8014ADD0 | `state_4F_get_up` 0x8013FBB8 | `state_52_get_up` 0x8014FDB0 | likely* |
 |  |  | `get_up_finish` 0x8014B0AC | `get_up_finish` 0x8013FE48 | `get_up_finish` 0x80150084 | likely |
@@ -1124,7 +1124,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `state_15_corner_rebound_strike` 0x800AA5EC | `state_16_corner_rebound_strike` 0x800A0194 |  |  |  | likely |
 | `state_18_ducking_runner` 0x800AAD54 | `state_19_ducking_runner` 0x800A110C |  |  |  | likely |
 | `state_1E_strong_strike` 0x800AB198 | `state_1F_strong_strike` 0x800A1588 |  |  |  | likely |
-| `state_1F_strike_at_returning_whipped_runner` 0x800AB1C0 | `state_20_strike_at_returning_whipped_runner` 0x800A15A4 |  |  |  | likely |
+| `state_1F_strike_at_runner` 0x800AB1C0 | `state_20_strike_at_runner` 0x800A15A4 |  |  |  | likely |
 | `state_20_get_up_attack` 0x800AB1E8 | `state_21_get_up_attack` 0x800A15C0 |  |  |  | likely |
 | `state_21_weapon_swing_light` 0x800AB210 | `state_22_weapon_swing_light` 0x800A15DC |  |  |  | likely |
 | `state_24_knocked_down` 0x800AB238 | `state_28_knocked_down` 0x800A1630 |  |  |  | likely |
@@ -1222,7 +1222,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `state_07_running_shoulder_block_body` 0x800CC6D8 | `state_07_running_shoulder_block_body` 0x800C4C60 |  |  |  | likely |
 | `state_1A_apron_strike_into_ring_body` 0x800CCB44 | `state_1B_apron_strike_into_ring_body` 0x800C5190 |  |  |  | likely |
 | `state_1E_strong_strike_body` 0x800CD3D4 | `state_1F_strong_strike_body` 0x800C5A28 |  |  |  | likely |
-| `state_1F_strike_at_returning_whipped_runner_body` 0x800CD688 | `state_20_strike_at_returning_whipped_runner_body` 0x800C5D48 |  |  |  | likely |
+| `state_1F_strike_at_runner_body` 0x800CD688 | `state_20_strike_at_runner_body` 0x800C5D48 |  |  |  | likely |
 | `ai_learn_strike_reach` 0x800CD894 | `ai_learn_strike_reach` 0x800C5FBC |  |  |  | likely |
 | `state_20_get_up_attack_body` 0x800CDBB0 | `state_21_get_up_attack_body` 0x800C61D8 |  |  |  | likely |
 | `state_23_weapon_ground_attack_body` 0x800CDD70 | `state_24_weapon_ground_attack_body` 0x800C6418 |  |  |  | likely |
@@ -1323,8 +1323,8 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  |  | `state_1D_l_vs_runner` 0x800E7498 | `state_1D_l_vs_runner` 0x800F4F2C | likely |
 |  |  |  | `state_1E_run_hop_over` 0x800E7658 | `state_1E_run_hop_over` 0x800F50E0 | likely |
 | `state_27_settle_after_animation` 0x800ABA58 | `state_2B_settle_after_animation` 0x800A1D34 | `state_33_settle_after_animation` 0x800F0BEC | `state_30_settle` 0x800E7CA0 | `state_33_settle` 0x800F597C | likely |
-|  | `state_89_leapfrog_runner` 0x800A64CC | `state_A2_leapfrog_runner` 0x800F46F8 | `state_9E_leapfrog` 0x800EAD70 | `state_A0_leapfrog` 0x800F88BC | likely |
-|  | `state_8A_side_step_runner` 0x800A65E8 | `state_A3_side_step_runner` 0x800F4888 | `state_9F_run_dodge` 0x800EAEDC | `state_A1_run_dodge` 0x800F8A20 | likely |
+|  | `state_89_leap_over_downed_opponent` 0x800A64CC | `state_A2_leap_over_downed_opponent` 0x800F46F8 | `state_9E_leapfrog` 0x800EAD70 | `state_A0_leapfrog` 0x800F88BC | likely |
+|  | `state_8A_running_leap_over_downed_opponent` 0x800A65E8 | `state_A3_running_leap_over_downed_opponent` 0x800F4888 | `state_9F_run_dodge` 0x800EAEDC | `state_A1_run_dodge` 0x800F8A20 | likely |
 | `rope_rebound_slide` 0x800A5F00 | `rope_rebound_slide` 0x800A7968 | `rope_rebound_slide` 0x800F6270 | `rope_rebound_slide` 0x800EC2B0 |  | likely |
 |  |  | `state_17_run_knockout_fall` 0x800EF604<br>`state_17_run_knockout_fall_body` 0x8011C714 | `state_16_run_knockout_fall` 0x8010E9AC | `state_17_run_knockout_fall` 0x801216FC | likely* |
 | `state_13_slumped_in_corner` 0x800A9F84 | `state_14_slumped_in_corner` 0x8009FCBC | `state_18_slumped_in_corner` 0x800EF624<br>`state_18_slumped_in_corner_body` 0x8011C77C | `state_18_corner_slump` 0x8010E9E8 | `state_18_corner_slump` 0x80121764 | likely* |
@@ -1374,7 +1374,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `state_08_apron_dodge` 0x800A9880 | `state_09_apron_dodge` 0x8009F774 | `state_09_apron_dodge` 0x800EF418 | `state_09_apron_dodge` 0x800E638C | `state_09_apron_dodge` 0x800F4508 | likely |
 | `state_16_taunt` 0x800AA614 | `state_17_taunt` 0x800A01B0 | `state_1B_taunt` 0x800EF684 | `state_1B_taunt` 0x800E67F0 | `state_1B_taunt` 0x800F45A0 | likely |
 |  |  | `state_1C_corner_taunt` 0x800F0138 | `state_1C_corner_taunt` 0x800E7380 | `state_1C_corner_taunt` 0x800F4E44 | likely |
-|  |  | `taunt_stir_check` 0x800F6124 | `taunt_stir_check` 0x800EC238 | `taunt_stir_check` 0x800F9DC0 | likely |
+| `taunt_stir_check` 0x800A5DEC | `taunt_stir_check` 0x800A7828 | `taunt_stir_check` 0x800F6124 | `taunt_stir_check` 0x800EC238 | `taunt_stir_check` 0x800F9DC0 | likely |
 |  |  | `opponent_switch_nearest` 0x800F6440 | `opponent_switch_nearest` 0x800EC484 |  | likely |
 |  |  | `taunt_hold_opponent` 0x800F7C68 | `taunt_hold_opponent` 0x800EDA98 | `taunt_hold_opponent` 0x800FB90C | likely |
 | `wrestler_add_health` 0x800A05E0 | `wrestler_add_health` 0x800BF338 | `wrestler_add_health` 0x8012A740 | `wrestler_add_health` 0x8011CD60 | `wrestler_add_health` 0x80130730 | likely |
@@ -1392,10 +1392,11 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  |  | `input_c_up` 0x8013DA8C | `input_c_up` 0x8014E198 | likely |
 | `input_run` 0x800B9DA0 | `input_run` 0x800DF214 | `input_run` 0x80149844 | `input_run` 0x8013E108 | `input_run` 0x8014E948 | likely |
 | `input_climb_turnbuckle` 0x800BA1E8 | `input_climb_turnbuckle` 0x800DF5C4 | `input_climb_turnbuckle` 0x801499F8 | `input_climb_turnbuckle` 0x8013E280 | `input_climb_turnbuckle` 0x8014EABC | likely |
-| `taunt_stir_check` 0x800A5DEC | `taunt_stir_check` 0x800A7828 | `input_a` 0x80149F5C | `input_a` 0x8013E798 | `input_a` 0x8014EFE4 | likely |
+| `input_grapple` 0x800BA850 | `input_a` 0x800DFDD4 | `input_a` 0x80149F5C | `input_a` 0x8013E798 | `input_a` 0x8014EFE4 | likely |
 |  |  | `input_stir` 0x8014A058 | `input_stir` 0x8013E870 | `input_stir` 0x8014F0B8 | likely |
 | `input_r` 0x800B9FE8 | `input_r` 0x800DF3E4 |  | `input_r` 0x8013E9C4 | `input_r` 0x8014F1F0 | likely |
 | `input_l` 0x800BAC04 | `input_l` 0x800E022C | `input_l` 0x8014A364 | `input_l` 0x8013EB58 | `input_l` 0x8014F3AC | likely |
+| `input_cup_opponent` 0x800BADA4 | `input_flip_opponent` 0x800E0590 | `input_c_left_held` 0x8014A65C | `input_c_left_held` 0x8013EE00 | `input_c_left_held` 0x8014F6C8 | likely |
 | `input_stick` 0x800BB134 | `input_stick` 0x800E06C0 |  | `input_stick` 0x8013F538 | `input_stick` 0x8014F820 | likely |
 | `corner_free` 0x800BB194 | `corner_free` 0x800E07DC | `corner_free` 0x8014A8CC | `corner_free` 0x8013F820 | `corner_free` 0x8014F914 | likely |
 |  |  | `input_weapon_grab` 0x8014BF70 | `input_weapon_grab` 0x80142E80 | `input_weapon_grab` 0x80150F8C | likely |
@@ -1438,7 +1439,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `state_1A_apron_strike_into_ring` 0x800AB148 | `state_1B_apron_strike_into_ring` 0x800A1550 | `state_1F_apron_strike_into_ring` 0x800F055C | `state_1F_apron_strike` 0x80123058 | `state_1F_apron_strike` 0x8013649C | likely |
 | `state_1D_strike` 0x800AB170<br>`state_1D_strike_body` 0x800CCE78 | `state_1E_strike` 0x800A156C<br>`state_1E_strike_body` 0x800C5440 | `state_22_strike` 0x800F057C<br>`state_22_strike_body` 0x80130730 | `state_22_strike` 0x80123288 | `state_22_strike` 0x801366F0 | likely* |
 |  |  | `state_23_strong_strike` 0x800F059C<br>`state_23_strong_strike_body` 0x80130DAC | `state_23_strong_strike` 0x801237A4 | `state_23_strong_strike` 0x80136D04 | guess* |
-|  |  | `state_24_strike_at_returning_whipped_runner` 0x800F05BC<br>`state_24_strike_at_returning_whipped_runner_body` 0x80130FE8 | `state_24` 0x8012394C | `state_24` 0x80136E8C | likely* |
+|  |  | `state_24_strike_at_runner` 0x800F05BC<br>`state_24_strike_at_runner_body` 0x80130FE8 | `state_24` 0x8012394C | `state_24` 0x80136E8C | likely* |
 |  |  | `state_28_weapon_ground_attack` 0x800F284C<br>`state_28_weapon_ground_attack_body` 0x801313EC | `state_28_weapon_ground_attack` 0x80123BD4 | `state_28_weapon_ground_attack` 0x8013711C | likely* |
 |  |  | `state_26_weapon_swing_light_body` 0x801317EC | `state_26_weapon_swing` 0x80123FDC | `state_26_weapon_swing` 0x80137464 | likely |
 |  |  | `state_29_break_up_pin_or_hold` 0x800F061C<br>`state_29_break_up_pin_or_hold_body` 0x80131C40 | `state_29_break_up` 0x801241E0 | `state_29_break_up` 0x80137710 | guess* |
@@ -1455,7 +1456,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  | `input_history_clear` 0x8013EC88 | `input_history_clear` 0x80132AC0 | `input_history_clear` 0x80143EB0 | likely |
 |  |  | `input_press_kind` 0x8013ECC0 | `input_press_kind` 0x80132AE8 | `input_press_kind` 0x80143ED8 | likely |
 |  | `timed_press_check` 0x800D7B54 | `timed_press_check` 0x8013F314 | `timed_press_check` 0x80132FFC | `timed_press_check` 0x80144414 | likely |
-| `input_cup_opponent` 0x800BADA4 | `input_cup_opponent` 0x800DF99C | `input_cup_opponent` 0x80149CB0 | `input_cup_opponent` 0x8013E4C4 | `input_cup_opponent` 0x8014ED54 | likely |
+| `input_strike` 0x800BA448 | `input_b` 0x800DF99C | `input_b` 0x80149CB0 | `input_b` 0x8013E4C4 | `input_b` 0x8014ED54 | likely |
 | `apron_strike_start` 0x800BA694 | `apron_strike_start` 0x800DFC8C | `apron_strike_start` 0x80149E84 | `apron_strike_start` 0x8013E6C0 | `apron_strike_start` 0x8014EF0C | likely |
 
 ### strings
@@ -1620,7 +1621,7 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x1C ApronStrikeAlongApron | 0x1D ApronStrikeAlongApron | 0x21 ApronStrikeAlongApron | 0x21 ApronStrikeAlongApron | 0x21 ApronStrikeAlongApron | guess |
 | 0x1D Strike | 0x1E Strike | 0x22 Strike | 0x22 Strike | 0x22 Strike | likely |
 |  |  | 0x23 StrongStrike | 0x23 StrongStrike | 0x23 StrongStrike | guess |
-|  |  | 0x24 StrikeAtReturningWhippedRunner | 0x24 StrikeAtReturningWhippedRunner | 0x24 StrikeAtReturningWhippedRunner | guess |
+|  |  | 0x24 StrikeAtRunner | 0x24 StrikeAtRunner | 0x24 StrikeAtRunner | guess |
 |  |  | 0x25 GetUpAttack | 0x25 GetUpAttack | 0x25 GetUpAttack | guess |
 |  |  |  | 0x26 WeaponSwingLight | 0x26 WeaponSwingLight | guess |
 |  |  |  | 0x27 WeaponSwingHard | 0x27 WeaponSwingHard | guess |
@@ -1729,8 +1730,8 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 |  |  |  | 0x9B RunOntoRaisedPlace | 0x9D RunOntoRaisedPlace | likely |
 |  |  | 0xA0 GrappleFromFloorToApronAttacker | 0x9C GrappleFromFloorToApronAttacker | 0x9E GrappleFromFloorToApronAttacker | guess |
 |  |  | 0xA1 GrappleFromFloorToApronDefender | 0x9D GrappleFromFloorToApronDefender | 0x9F GrappleFromFloorToApronDefender | guess |
-|  | 0x89 LeapfrogRunner | 0xA2 LeapfrogRunner | 0x9E LeapfrogRunner | 0xA0 LeapfrogRunner | guess |
-|  | 0x8A SideStepRunner | 0xA3 SideStepRunner | 0x9F SideStepRunner | 0xA1 SideStepRunner | likely |
+|  | 0x89 LeapOverDownedOpponent | 0xA2 LeapOverDownedOpponent | 0x9E LeapOverDownedOpponent | 0xA0 LeapOverDownedOpponent | guess |
+|  | 0x8A RunningLeapOverDownedOpponent | 0xA3 RunningLeapOverDownedOpponent | 0x9F RunningLeapOverDownedOpponent | 0xA1 RunningLeapOverDownedOpponent | likely |
 |  |  | 0xA5 RunningGrappleDefender | 0xA0 RunningGrappleAttacker | 0xA2 RunningGrappleAttacker | guess |
 |  |  |  | 0xA1 RunningGrappleDefender | 0xA3 RunningGrappleDefender | likely |
 |  | 0x8F RunIn | 0xA9 RunIn | 0xA3 RunIn | 0xA7 RunIn | guess |
@@ -1757,7 +1758,7 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x17 SpecialPose | 0x18 CornerTaunt |  |  |  | likely |
 | 0x18 DuckingRunner | 0x19 DuckingRunner |  |  |  | likely |
 | 0x1E StrongStrike | 0x1F StrongStrike |  |  |  | likely |
-| 0x1F StrikeAtReturningWhippedRunner | 0x20 StrikeAtReturningWhippedRunner |  |  |  | likely |
+| 0x1F StrikeAtRunner | 0x20 StrikeAtRunner |  |  |  | likely |
 | 0x20 GetUpAttack | 0x21 GetUpAttack |  |  |  | likely |
 | 0x21 WeaponSwingLight | 0x22 WeaponSwingLight |  |  |  | likely |
 | 0x22 WeaponSwingHard | 0x23 WeaponSwingHard |  |  |  | likely |

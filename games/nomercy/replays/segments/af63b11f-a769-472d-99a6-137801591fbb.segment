@@ -1,0 +1,14 @@
+dj-segment 1
+id: af63b11f-a769-472d-99a6-137801591fbb
+parent: dae5c2b1-b5df-4622-ac3c-a304e286c3d8
+frames: 141
+title: Block Failure
+tags: gameplay turnbuckle standing aerial
+nm-case: turnbuckle-stand-block
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x4C && s16(RAM:0x159d92) == 255
+---
+0 [EVENT] Block/Counter
+0 P1 JOYPAD B 1
+8 P1 JOYPAD B 0
+18 P2 JOYPAD R 1
+101 P2 JOYPAD R 0

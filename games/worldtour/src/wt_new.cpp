@@ -526,9 +526,9 @@ void state_1E_strong_strike() {
 }
 
 // N64 0x800AB1C0: handler of state 0x1F (strike at a runner): calls its body.
-// Revenge: state_20_strike_at_returning_whipped_runner (0x800A15A4). No difference found.
-void state_1F_strike_at_returning_whipped_runner() {
-    state_1F_strike_at_returning_whipped_runner_body();
+// Revenge: state_20_strike_at_runner (0x800A15A4). No difference found.
+void state_1F_strike_at_runner() {
+    state_1F_strike_at_runner_body();
 }
 
 // N64 0x800AB1E8: handler of state 0x20 (get-up attack): calls its body.
@@ -3464,7 +3464,7 @@ void state_1E_strong_strike_body() {
 
 // N64 0x800CD688: body of state 0x1F (strike at a runner): the move, its animation, the hit test, and the end of
 // the state with the animation.
-// Revenge: state_20_strike_at_returning_whipped_runner_body (0x800C5D48). Moves 4 / 122 (Revenge 4 / 172);
+// Revenge: state_20_strike_at_runner_body (0x800C5D48). Moves 4 / 122 (Revenge 4 / 172);
 // ai_learn_strike_reach runs once, in step 0 (Revenge each frame of step 1); no frame-bit clear; ends with
 // wrestler_push_apart, strike_keep_in_bounds and state 0x27 at the animation's end (Revenge's slide / bounds /
 // wrestler_to_recover).
@@ -3472,7 +3472,7 @@ void state_1E_strong_strike_body() {
 //   move_stat_count, ai_learn_strike_reach, step 1.
 // - Step 1: strike_hit_test(1): a hit goes to step 2 and strike_land with 4.
 // - Step 2 (and after 1): wrestler_push_apart, strike_keep_in_bounds; at the animation's end state 0x27 at once.
-void state_1F_strike_at_returning_whipped_runner_body() {
+void state_1F_strike_at_runner_body() {
     Wrestler *w = g_cur_wrestler;
     switch (w->state_step) {
     case 0: {
@@ -11561,6 +11561,11 @@ s32 cover_try(Wrestler *w, Wrestler *o, f32 distance) {
 
 // N64 0x800BA448: B held from standing (1 when it acted). `toward` is the RDRAM record of the opponent at
 // 0x800F0720 (distance at +4).
+// Revenge: input_b (0x800DF99C). Here:
+// - The ground attack needs only the reach, lying_body_dist + 90 from the opponent's point_120 (Revenge
+//   + 100, then dazed_turn_target and a facing within 341).
+// - No break-up of a pin or hold (Revenge's 0x25).
+// - The bit B clears (a strike started with A) is flags_hi 0x200000 (Revenge 0x1000000).
 // - Always: flags_hi 0x80 cleared.
 // - B held: flags_hi 0x200000 cleared. In the ring or on the floor (flags_lo 0x14): an opponent lying
 //   (flags_lo 0x10000) within its lying_body_dist + 90 and sharing the ring (0x04) or the floor (0x10):
@@ -11602,6 +11607,12 @@ s32 input_strike(Wrestler *w, Wrestler *o, u16 held, u32 toward) {
 
 // N64 0x800BA850: A held from standing (1 when it acted). `toward` is the RDRAM record of the opponent at
 // 0x800F0720 (distance at +4).
+// Revenge: input_a (0x800DFDD4). Here:
+// - The weapon is dropped before input_stir (Revenge releases it after input_stir succeeds, and again
+//   before the grapple).
+// - The strike instead of a grapple is by the move-set header's trait 0x2 (Revenge: flags_lo 0x9).
+// - No reach from the floor into the ring, and on the apron apron_strike_start picks the strike
+//   (Revenge picks 0x1B-0x1D here by zone and by where the opponent is).
 // - Always: flags_hi 0x80 cleared.
 // - A held: flags_hi 0x200000 cleared, the weapon dropped; input_stir at the distance.
 // - flags_hi 0x80 set when w was in state 0x16 / 0x17 (taunting).
@@ -11672,6 +11683,7 @@ void state_53_grapple_evade_body() {
 
 // N64 0x800BC460: 1 when a wrestler whose opponent is w is diving at it from the top rope: state 0x5D-0x5F,
 // flags_ea 0x2 set, step 2 or 3, flags_ea 0x1 clear; that diver's flags_ea gets 0x10. Else 0.
+// Revenge: wait_for_diver (0x800DA8D0). The same scan; the dive states are 0x6B-0x6D there.
 // - Slots 0-3 in order; an empty slot (roster_id -1) is skipped; the first match ends the scan.
 s32 wait_for_diver(Wrestler *w) {
     for (s16 i = 0; i < 4; i++) {
@@ -12492,7 +12504,7 @@ void strike_keep_in_bounds(Wrestler *w) {
     switch (w->state) {
     case state::RunningShoulderBlock:              // 0x07
     case state::StrongStrike:                      // 0x1E
-    case state::StrikeAtReturningWhippedRunner:    // 0x1F
+    case state::StrikeAtRunner:    // 0x1F
     case state::GetUpAttack:                       // 0x20
     case state::WeaponGroundAttack:                // 0x23
     case state::BareHandedGroundAttack:            // 0x4E

@@ -341,7 +341,7 @@ s32 run_collide(Wrestler *w, s32 mode, u16 held) {
     s32 down = run_target_downed(w, o, held);
     if (down == 1) {
         weapon_release(w, 0);
-        wrestler_set_state_now(w, state::SideStepRunner);
+        wrestler_set_state_now(w, state::RunningLeapOverDownedOpponent);
         return 1;
     }
     if (down != 0)
@@ -950,7 +950,7 @@ void state_03_run(WrestlerCtx *ctx) {
             bool strike = false;
             switch (o->state) {
             case state::Strike: strike = o->state_step >= 2; break;
-            case state::RunningShoulderBlock: case state::RunningWeaponStrike: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner: case state::GetUpAttack: case state::WeaponSwingLight: case state::WeaponSwingHard: strike = true; break;
+            case state::RunningShoulderBlock: case state::RunningWeaponStrike: case state::StrongStrike: case state::StrikeAtRunner: case state::GetUpAttack: case state::WeaponSwingLight: case state::WeaponSwingHard: strike = true; break;
             default: break;
             }
             if (strike && !(o->anim_frame < o->anim_player[AP_HIT_FROM]) && !(o->anim_player[AP_HOLD_FRAME] < o->anim_frame) &&
@@ -1012,9 +1012,11 @@ void rope_rebound_slide(Wrestler *w) {
 // - Step 0: into the ropes 11953 (weapon: 11959 + 2 * weapon_anim_family).
 // - Step 1: off them (anim + 1).
 // - Step 2: the relaunch.
-// - With B / L / R (not A) pressed in the first 3 frames of the first rebound and chance_roll(3):
-//   step 3 the running rope rebound 11955, step 4 11956 ending in move_event 0x44 (generic move 12
-//   on itself). A instead sets flags86 0x200.
+// - With B / L / R (not A) pressed in the first 3 frames of a whipped runner's first rebound and
+//   chance_roll(3): step 3 the running rope rebound 11955, step 4 11956 ending in move_event 0x44
+//   (generic move 12 on itself): the runner stops at the ropes. A instead sets flags86 0x200, and
+//   step 2 then relaunches it as its own run (Whipped cleared). Buttons 0xC030 at 0x8010F784, A
+//   0x8000 at 0x8010F7A8.
 // - Steps 5-7: the rebound turned round off a corner bounce, 11958 (weapon 11970-11974:
 //   11971 + weapon_anim_family), then on the bounds hit anim - 1 (weapon - 4).
 void state_04_run_rebound(WrestlerCtx *ctx) {

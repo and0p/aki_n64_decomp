@@ -79,13 +79,13 @@ struct Wrestler {
     u8   end_pose;               /* +0x77: No Mercy's end_pose (+0xE2 there); 10 of 10 votes */
     u8   hits_taken;             /* +0x78: No Mercy's hits_taken (+0xE3 there); 3 of 3 votes */
     u8   fall_chance;            /* +0x79: No Mercy's fall_chance (+0xE4 there); 8 of 8 votes */
-    u8   down_hit_kind;          /* +0x7A: No Mercy's down_hit_kind. hits taken while down: state_6C_hit_while_down adds 1 per hit and tests (s8) < 5 for the stay-down roll; cleared there, by wrestler_settle_pose and wrestler_reset (named 2026-12-09) */
+    u8   down_hits;          /* +0x7A: No Mercy's down_hits. hits taken while down: state_6C_hit_while_down adds 1 per hit and tests (s8) < 5 for the stay-down roll; cleared there, by wrestler_settle_pose and wrestler_reset (named 2026-12-09; was down_hit_kind until 2026-12-20) */
     s8   side_index;             /* +0x7B: a side / direction index 0-5: the side of the current blow (grapple_strikes_move_pick 0-4 from the d-pad, ground_strikes_attacker_buttons side + 1), offsets the animation (+2 x it) and generic move (+ it), indexes the d-pad table 0x80152DF0, shifts the mount's side bit into +0x64 (vp_new.cpp:763); state_A7_run_in reuses it as the corner index into 0x80153920 / 0x80153940 (named 2026-12-09) */
     u8   weakest_region;         /* +0x7C: No Mercy's weakest_region (+0xE7 there); 4 of 4 votes */
     u8   team_member;            /* +0x7D: No Mercy's team_member. which member of the slot's line-up is in: set at match load (sum of earlier line-ups, or the slot), indexes the line-up table 0x8009819C (305-byte records) in slot_load_b; elimination_record moves it on after a fall; elimination_record copies it into the fall record (named 2026-12-09) */
     u8   team_size;              /* +0x7E: No Mercy's team_size. end of the slot's line-up (start index + member count, not a plain count): set at match load from 0x8009B0D0[slot] + the running sum; elimination_record compares team_member + 1 with it (named 2026-12-09) */
     u8   _unk7F[0x1];
-    s16  down_hit_count;         /* +0x80: No Mercy's down_hit_count. hits taken while down: state_6C_hit_while_down adds to it and looks it up in the 0x80152408 table; wrestler_settle_pose / wrestler_reset clear it (named 2026-12-09) */
+    s16  down_damage;         /* +0x80: No Mercy's down_damage. damage taken while down, summed: state_6C_hit_while_down adds apply_damage's result and looks the total up in the 0x80152408 table; wrestler_settle_pose / wrestler_reset clear it (named 2026-12-09; was down_hit_count until 2026-12-20) */
     s16  ring_zone;              /* +0x82: No Mercy's ring_zone (+0x60 there) (s32 there); 23 of 23 votes */
     s16  dir;                    /* +0x84: No Mercy's dir (+0xCC there); 75 of 75 votes */
     s16  down_count;             /* +0x86: No Mercy's down_count (+0xCE there); 3 of 3 votes */

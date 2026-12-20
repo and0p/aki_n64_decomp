@@ -444,6 +444,7 @@ name = "wait_for_diver"
 proto = "s32 wait_for_diver(Wrestler *w)"
 desc = "True when another wrestler whose opponent is w is mid top-rope dive at it (states 0x5D-0x5F, steps 2-3, airborne, not landed); marks that diver's flags_ea 0x10. The lying states use it to keep w down instead of getting up."
 status = "likely"
+pair = { game = "revenge", addr = 0x800DA8D0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_new.cpp"
 decompiled = "full"

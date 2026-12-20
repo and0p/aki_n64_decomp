@@ -78,8 +78,8 @@ enum Id : s32 {
     Strike = 0x22,
     /// 0x23, state_23_strong_strike. The strong (held) strike: move 186 / 188 / 190 by the press.
     StrongStrike = 0x23,
-    /// 0x24, state_24. The strike (move 205) at a whipped opponent coming back.
-    StrikeAtReturningWhippedRunner = 0x24,
+    /// 0x24, state_24. The strike (move 205) at a runner coming head-on (flags5c Running, whipped or not; facings 1537 or more apart). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
+    StrikeAtRunner = 0x24,
     /// 0x25, state_25_getup_attack. The get-up attack (move 217).
     GetUpAttack = 0x25,
     /// 0x26, state_26_weapon_swing. A light swing of the held weapon (animation 7818 / 7822).
@@ -326,10 +326,10 @@ enum Id : s32 {
     GrappleFromFloorToApronAttacker = 0x9E,
     /// 0x9F, state_9F_floor_to_apron_grappled. A grapple from the floor at an opponent on the apron, defender.
     GrappleFromFloorToApronDefender = 0x9F,
-    /// 0xA0, state_A0_leapfrog. Leapfrogging over a downed wrestler ahead.
-    LeapfrogRunner = 0xA0,
-    /// 0xA1, state_A1_run_dodge. A runner jumping over a downed wrestler in its path, then running on or stopping.
-    SideStepRunner = 0xA1,
+    /// 0xA0, state_A0_leapfrog. Leapfrogging over a downed wrestler ahead. Renamed 2026-12-20 from LeapfrogRunner.
+    LeapOverDownedOpponent = 0xA0,
+    /// 0xA1, state_A1_run_dodge. A runner jumping over a downed wrestler in its path, then running on or stopping. Renamed 2026-12-20 from SideStepRunner.
+    RunningLeapOverDownedOpponent = 0xA1,
     /// 0xA2, state_A2_running_grapple_attacker. A running grapple, attacker.
     RunningGrappleAttacker = 0xA2,
     /// 0xA3, state_A3_running_grapple_defender. Taken by a running grapple.

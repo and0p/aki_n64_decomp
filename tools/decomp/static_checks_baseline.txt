@@ -40,7 +40,7 @@ i. :: 80137A68 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slo
 i. :: 80137AD8 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slot as one value
 i. :: 80137B20 in state_49_held: load32 at Wrestler+0x94 reads end_flags + partner_flags80 as one value
 i. :: 8013C394 in state_79_dive: load32 at Wrestler+0x80 reads flags80 + location as one value
-i. :: 8013E61C in input_cup_opponent: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 8013E61C in input_b: load32 at Wrestler+0x80 reads flags80 + location as one value
 i. :: 8013E8C4 in input_stir: load32 at Wrestler+0x80 reads flags80 + location as one value
 i. :: 8013EFEC in input_c_left_held: load32 at Wrestler+0x80 reads flags80 + location as one value
 i. :: 8014141C in object_fly: load32 at Object+0x20 reads flags + _unk22[0] + _unk22[1] as one value

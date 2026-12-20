@@ -1,0 +1,12 @@
+dj-segment 1
+id: e8411687-188e-4bcf-9716-90ef54a84101
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 92
+title: Weak Strike
+tags: gameplay strike weak
+nm-case: strike-weak
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159d92) < 255
+---
+0 [EVENT] Weak Strike
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0

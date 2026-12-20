@@ -1,0 +1,12 @@
+dj-segment 1
+id: 650f43a5-4554-4df2-81ed-e2119678c333
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 159
+title: Hit While Down
+tags: gameplay ground strike down
+nm-case: ground-hit-while-down
+nm-goal: s32(RAM:0x1599a4) == 0x61 && s32(RAM:0x159cfc) == 0x63
+---
+0 [EVENT] Hit While Down
+38 P1 JOYPAD Y 1
+42 P1 JOYPAD Y 0

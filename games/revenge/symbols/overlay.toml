@@ -377,6 +377,7 @@ name = "input_a"
 proto = "u8 input_a(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 desc = "The standing A press: first the ground grab of a lying opponent (input_stir), else the grapple attempt (state 0x44); a wrestler with flags_lo 0x9 strikes instead (0x1E, or from the apron the apron strikes 0x1B-0x1D by zone and where o is), and from the floor a reach into the ring / at the apron (grapple_timer) starts 0x44 at step 4. Returns 1 when it handled the press."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013E798, method = "decompiled against it (games/revenge/src/rv_unsorted.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_unsorted.cpp"
 decompiled = "full"

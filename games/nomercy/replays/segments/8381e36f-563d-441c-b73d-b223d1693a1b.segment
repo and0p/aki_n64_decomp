@@ -1,0 +1,17 @@
+dj-segment 1
+id: 8381e36f-563d-441c-b73d-b223d1693a1b
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 338
+title: Pickup Reversal
+tags: gameplay poked ground pickup reversal
+nm-case: ground-pickup-reversal
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159ff0) == 84
+---
+0 [EVENT] Pickup Reversal
+8 [WRITE] RAM 0x159d91 00
+8 [WRITE] RAM 0x159d90 64
+8 [WRITE] RAM 0x159d95 00
+8 [WRITE] RAM 0x159d94 64
+24 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+24 P1 JOYPAD R 1
+28 P1 JOYPAD R 0

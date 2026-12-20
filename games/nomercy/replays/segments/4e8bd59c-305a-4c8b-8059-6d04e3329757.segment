@@ -1,0 +1,12 @@
+dj-segment 1
+id: 4e8bd59c-305a-4c8b-8059-6d04e3329757
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 60
+title: Apron Lock-up
+tags: gameplay apron lockup
+nm-case: apron-lockup
+nm-goal: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x159cfc) == 0x52
+---
+0 [EVENT] Apron Lock-up
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0

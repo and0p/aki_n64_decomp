@@ -213,9 +213,10 @@ from the side it runs toward uses the one try and rolls `chance_roll` kind 3 (sp
 ## Ground grapples, pick-ups and carries
 
 - **Ground grapple:** A by a downed opponent: 0x46 (stepping into place at the head or legs, 12168 /
-  15909) with 0x47 (15910), then the hold **0x48 / 0x49** (15911 / 15912; flags80 0x40 / 0x80). The
-  submission and its escape are in `pins_and_holds.md`. `ground_grapple_start` picks the animation by
-  head / legs and face up / down.
+  15909) with 0x47 (15910), then what the move's record says: the hold **0x48 / 0x49** (15911 / 15912;
+  flags80 0x40 / 0x80) or the pin pair **0x4A / 0x4B**. The submission and its escape are in
+  `pins_and_holds.md`. `ground_grapple_start` picks the move by head / legs, face up / down and
+  whether the opponent lies flat or sits up / is on all fours (flags80 0x10): eight moves, 236-250.
 - **Pick-up:** R by a downed opponent (AI mode 19): 0x38 / 0x39 (the squatting rear grapple, 11909 /
   11910), resisting at `chance_roll` kind 11 (spirit 100 / 80 / 60 / 40 / below → 600 / 400 / 300 / 200
   / 100). The downed wrestler can break it by ducking back (0xA7, 12943 / 12950).

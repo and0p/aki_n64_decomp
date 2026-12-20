@@ -25,7 +25,7 @@ namespace revenge {
 //   0x04000000 on the floor (flags_lo 0x100) and not 0x8000, flags_hi 0x10 / flags_lo 0x800 and stays.
 // - Step 3: bounds (4.0); match over (0x800FADCF 0x40): flags_lo 0x4000 gets up (0x43) at once, then
 //   unless 0x8000 the time counts down and gets up; else unless flags_lo 0x10 the time counts down and
-//   gets up (0x43), or rolls out (0x85) with 0x8000 and 0x40. in_byte or down_count_others reset the time.
+//   gets up (0x43), or rolls out (0x85) with 0x8000 and 0x40. in_byte or wait_for_diver reset the time.
 // - Steps 4-6 (stay-down): lying_anim_settle; 3894 / 3895 (face down); bounds (2.0) and at the
 //   animation's end wrestler_settle_pose.
 // - Steps 7-8: the roll away from an aerial attack (4096 face down; else 4094 / 4095 by the attacker's
@@ -82,7 +82,7 @@ void state_2C_lying_down() {
             if (!recover_tick(w, g_cur_pressed))
                 return;
             // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte?)
-            if (mem_s8(A_CUR_IN_BYTE) != 0 || down_count_others(w)) {
+            if (mem_s8(A_CUR_IN_BYTE) != 0 || wait_for_diver(w)) {
                 w->escape = 0;
                 return;
             }
@@ -93,7 +93,7 @@ void state_2C_lying_down() {
             return;
         if (!recover_tick(w, g_cur_pressed))
             return;
-        if (mem_s8(A_CUR_IN_BYTE) != 0 || down_count_others(w)) {
+        if (mem_s8(A_CUR_IN_BYTE) != 0 || wait_for_diver(w)) {
             w->escape = 0;
             return;
         }
@@ -1370,8 +1370,8 @@ u8 recover_tick(Wrestler *w, u16 pressed) {
 
 // N64 0x800DA8D0: 1 when another wrestler whose opponent this is dives at it: a dive state 0x6B-0x6D
 // in its flight (step 2-3), flags_ea 0x02 and not 0x01; that diver gets flags_ea 0x10.
-// No Mercy: down_count_others (0x80138E90). No difference found (the states are 107-109 here).
-s32 down_count_others(Wrestler *w) {
+// No Mercy: wait_for_diver (0x80138E90). No difference found (the states are 107-109 here).
+s32 wait_for_diver(Wrestler *w) {
     for (s16 i = 0; i < 4; i++) {
         Wrestler *o = &g_wrestlers[i];
         if (o->roster_id == -1)  // No Mercy's roster_id: an empty slot

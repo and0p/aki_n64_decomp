@@ -2,9 +2,9 @@ dj-segment 1
 id: b516121a-5df8-43cb-9857-59d29329aa42
 parent: 403dace5-0154-4712-a1c0-e1f9be12cdbc
 frames: 301
-title: Downed (Kneeling)
+title: Kneeling
 tags: hub cfg-exhibition-v2 poked
-nm-situation: P2 lying mid-ring (held down), P1 standing near
+nm-situation: P2 kneeling/sitting down mid-ring (Down + Sitting), P1 standing near
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1
 ---
 7 [EVENT] P1 go_to -50,0 ring

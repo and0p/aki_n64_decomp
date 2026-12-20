@@ -146,7 +146,7 @@ struct Wrestler {
     u8 _unk0c2[2];
     u32 pickup_anims;  // +0xC4: state_38_pickup_attacker's place in its animation row, an N64 address (0x8014DC50 / 0x8014DC78; read as a timer until 2026-11-03)
     s16 regen_timer;  // +0xC8: health_regen's frame counter (90, or 60)
-    s16 down_hit_count;  // +0xCA: hits taken while down (state_63), cleared by wrestler_settle_pose / wrestler_reset
+    s16 down_damage;  // +0xCA: damage taken while down, summed by state_63; was down_hit_count until 2026-12-20
     s16 dir;  // ? direction index into the angle table at 0x8014D1D8
     s16 down_count;  // +0xCE: knockdowns so far: state_31_down adds one each time; each one takes 80 frames off the time down (escape_time op 0)
     u16 aux_timer;
@@ -161,7 +161,7 @@ struct Wrestler {
     u8 end_pose;  // +0xE2: pose class the last move or animation ended in; state_30_settle switches on it to pick the next state
     u8 hits_taken;  // +0xE3: hits taken recently (strike_land adds, hits_taken_decay lowers; reset when down); the CPU's focus switch reads it
     u8 fall_chance;  // +0xE4: knockdown chance level for chance_roll kinds 16-18 (100 x this); set by the rope / corner / held states
-    u8 down_hit_kind;  // +0xE5: state_63_hit_while_down
+    u8 down_hits;  // +0xE5: hits taken while down (state_63 adds 1 a hit; stays sitting only under 5); was down_hit_kind until 2026-12-20
     u8 ai_e6;  // +0xE6: read by ai_decide_in_ring / ai_decide_backstage
     u8 weakest_region;  // +0xE7: the weakest body region (apply_damage); picks hurt animations (anim_pick_hurt)
     u8 run_in_e8;  // +0xE8: read by state_A3_run_in
@@ -300,7 +300,7 @@ static_assert(offsetof(Wrestler, hit_flash_timer) == 0xC0, "Wrestler.hit_flash_t
 static_assert(offsetof(Wrestler, _unk0c2) == 0xC2, "Wrestler._unk0c2");
 static_assert(offsetof(Wrestler, pickup_anims) == 0xC4, "Wrestler.pickup_anims");
 static_assert(offsetof(Wrestler, regen_timer) == 0xC8, "Wrestler.regen_timer");
-static_assert(offsetof(Wrestler, down_hit_count) == 0xCA, "Wrestler.down_hit_count");
+static_assert(offsetof(Wrestler, down_damage) == 0xCA, "Wrestler.down_damage");
 static_assert(offsetof(Wrestler, dir) == 0xCC, "Wrestler.dir");
 static_assert(offsetof(Wrestler, down_count) == 0xCE, "Wrestler.down_count");
 static_assert(offsetof(Wrestler, aux_timer) == 0xD0, "Wrestler.aux_timer");
@@ -315,7 +315,7 @@ static_assert(offsetof(Wrestler, climb_counter) == 0xE0, "Wrestler.climb_counter
 static_assert(offsetof(Wrestler, end_pose) == 0xE2, "Wrestler.end_pose");
 static_assert(offsetof(Wrestler, hits_taken) == 0xE3, "Wrestler.hits_taken");
 static_assert(offsetof(Wrestler, fall_chance) == 0xE4, "Wrestler.fall_chance");
-static_assert(offsetof(Wrestler, down_hit_kind) == 0xE5, "Wrestler.down_hit_kind");
+static_assert(offsetof(Wrestler, down_hits) == 0xE5, "Wrestler.down_hits");
 static_assert(offsetof(Wrestler, ai_e6) == 0xE6, "Wrestler.ai_e6");
 static_assert(offsetof(Wrestler, weakest_region) == 0xE7, "Wrestler.weakest_region");
 static_assert(offsetof(Wrestler, run_in_e8) == 0xE8, "Wrestler.run_in_e8");
@@ -686,7 +686,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0xC2, 1, 2},  // Wrestler._unk0c2
     {0xC4, 4, 1},  // Wrestler.pickup_anims
     {0xC8, 2, 1},  // Wrestler.regen_timer
-    {0xCA, 2, 1},  // Wrestler.down_hit_count
+    {0xCA, 2, 1},  // Wrestler.down_damage
     {0xCC, 2, 1},  // Wrestler.dir
     {0xCE, 2, 1},  // Wrestler.down_count
     {0xD0, 2, 1},  // Wrestler.aux_timer
@@ -701,7 +701,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0xE2, 1, 1},  // Wrestler.end_pose
     {0xE3, 1, 1},  // Wrestler.hits_taken
     {0xE4, 1, 1},  // Wrestler.fall_chance
-    {0xE5, 1, 1},  // Wrestler.down_hit_kind
+    {0xE5, 1, 1},  // Wrestler.down_hits
     {0xE6, 1, 1},  // Wrestler.ai_e6
     {0xE7, 1, 1},  // Wrestler.weakest_region
     {0xE8, 1, 1},  // Wrestler.run_in_e8

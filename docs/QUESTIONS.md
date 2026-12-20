@@ -132,6 +132,13 @@ Addresses are USA Rev 1 (`symbols/nomercy/README.md`). Names in `symbols/nomercy
 and `from_worldtour.toml` come from call-graph and constant matching and are unchecked; in particular
 the state numbers inside `state_XX_...` names are Revenge's (or World Tour's), not No Mercy's.
 
+- **Names left over from the 2026-12-20 renames** (`input_cup_opponent` to `input_b`, `LeapfrogRunner` /
+  `SideStepRunner` to `LeapOverDownedOpponent` / `RunningLeapOverDownedOpponent`,
+  `StrikeAtReturningWhippedRunner` to `StrikeAtRunner`, `down_hit_count` / `down_hit_kind` to
+  `down_damage` / `down_hits`, `down_count_others` to `wait_for_diver`; recorded in `strikes.md`,
+  `movement.md`, `pins_and_holds.md` and each symbol entry's notes):
+  - The handlers `state_9E_leapfrog` / `state_9F_run_dodge` (No Mercy) and `state_A0_leapfrog` /
+    `state_A1_run_dodge` (VPW2) keep their names; only the states were renamed.
 - Feature leads (Andrew, 2026-11-01, and `gamefaq/no_mercy_misc.txt`), to find in code: climbing
   onto the announce table (C-up) and putting or throwing an opponent onto it; walking along the
   apron and round the corners to other sides (maybe not new); countering strikes with a timed R;
@@ -518,8 +525,8 @@ emulator with recorded traces (`dump.py`):
     `run_collide` (a whipped runner meets a wrestler), `run_inputs` (B at a downed opponent), `run_step`
     (a whipped runner at a wall), state 0x04's reversal chance and state 0x80's apron-lift slide.
   - Then (same day) the apron corner walk input and B at a downed opponent while running are in, and
-    three more fixes from the asm: `input_cup_opponent` gives 0x28 with a weapon and 0x61 without (the C
-    had them swapped); `wrestler_settle_pose` clears down_hit_count / down_hit_kind (+0xCA / +0xE5), not
+    three more fixes from the asm: `input_b` gives 0x28 with a weapon and 0x61 without (the C
+    had them swapped); `wrestler_settle_pose` clears down_damage / down_hits (+0xCA / +0xE5), not
     dir / fall_chance; `run_start` aims at facing_to_opponent (+0x24), not facing. All four tag traces
     now replay identical in every decompiled state (4-CPU 5,972 / 5,972 slot-frames; tag start 2,356; taunt
     1,348; tag-in 1,312), with 7 one-frame undecompiled paths left on the 4-CPU trace.
@@ -572,8 +579,8 @@ emulator with recorded traces (`dump.py`):
     a low meter can still throw the climber off (flags_ee 0x01 goes to 0xC6, and 5 spirit drains each
     loop). Not tested: a win from the top without SPECIAL. A recording of that would settle it.
   - **Decomp bugs the replays caught, both my misreads of the asm:** `input_c_up` returned early on no
-    press and skipped the cage hold counter; state 0x63 cleared `down_hit_count` every time, when the
-    asm only clears it (and `down_hit_kind`) when the hit does not stay. Static reading of branch
+    press and skipped the cage hold counter; state 0x63 cleared `down_damage` every time, when the
+    asm only clears it (and `down_hits`) when the hit does not stay. Static reading of branch
     structure stays the main source of error, not formulas.
   - Wrestler +0x50 is `dive_hit` (what a dive landed on), +0xC4 is `pickup_anims`, an N64 pointer into
     the row tables 0x8014DC50 / 0x8014DC78 (it was named `pickup_timer`; it is no counter).

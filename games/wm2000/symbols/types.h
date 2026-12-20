@@ -78,13 +78,13 @@ struct Wrestler {
     u8   end_pose;              /* +0x5D: No Mercy's end_pose (+0xE2 there); 36 of 36 votes (exact:0x5D/12 loose:0x5D/13 streams:0x5D/11) */
     u8   hits_taken;            /* +0x5E: No Mercy's hits_taken (+0xE3 there); 5 of 5 votes (exact:0x5E/2 loose:0x5E/2 streams:0x5E/1) */
     u8   fall_chance;           /* +0x5F: No Mercy's fall_chance (+0xE4 there); 9 of 9 votes (exact:0x5F/5 loose:0x5F/4) */
-    u8   down_hit_kind;         /* +0x60: No Mercy's down_hit_kind (+0xE5 there); 2 of 2 votes (loose:0x60/1 streams:0x60/1) */
+    u8   down_hits;         /* +0x60: No Mercy's down_hits (+0xE5 there), the number of hits taken while down; was down_hit_kind until 2026-12-20; 2 of 2 votes (loose:0x60/1 streams:0x60/1) */
     s8   strike_side;            /* +0x61: side (0-3) of the current grapple / mount / ground strike exchange: picks anim + 2 x side and move + side; the defender must hold the matching d-pad to block / reverse; hand 2026-12-12 */
     u8   weakest_region;         /* +0x62: No Mercy's weakest_region; the weakest body region: from the condition record byte 7 at reset, set by apply_damage; anim_pick_hurt adds it to 5650 / 5732; hand 2026-12-12 */
     u8   team_member;            /* +0x63: No Mercy's team_member; which member of the slot's line-up is in: set at load, moved on by elimination_record and the run-in; indexes the 244-byte roster records; hand 2026-12-12 */
     u8   team_size;              /* +0x64: No Mercy's team_size; members in the slot's line-up (match_load_wrestlers); elimination_record compares team_member + 1 with it; hand 2026-12-12 */
     u8   _unk65[0x1];
-    s16  down_hit_count;         /* +0x66: No Mercy's down_hit_count; damage taken while down: state_6E adds apply_damage's result and picks a stay chance band from it; cleared there, by wrestler_settle_pose and wrestler_reset; hand 2026-12-12 */
+    s16  down_damage;         /* +0x66: No Mercy's down_damage; damage taken while down: state_6E adds apply_damage's result and picks a stay chance band from it; cleared there, by wrestler_settle_pose and wrestler_reset; hand 2026-12-12; was down_hit_count until 2026-12-20 */
     s16  ring_zone;             /* +0x68: No Mercy's ring_zone (+0x60 there) (s32 there); 22 of 27 votes (exact:0x68/22 loose:0x98/1 streams:0x34/3) */
     s16  dir;                   /* +0x6A: No Mercy's dir (+0xCC there); 163 of 164 votes (exact:0x6A/59 loose:0x6A/69 streams:0x6A/35) */
     s16  down_count;            /* +0x6C: No Mercy's down_count (+0xCE there); 6 of 6 votes (exact:0x6C/2 loose:0x6C/2 streams:0x6C/2) */
@@ -158,7 +158,7 @@ struct Wrestler {
  *   +0x58 stay_flags: No Mercy's stay_flags (+0xF6 there); 1 of 1 votes (streams:0x58/1)
  *   +0x5B bonus_flags: No Mercy's bonus_flags (+0xF3 there); 4 of 6 votes (exact:0x5B/1 loose:0x5B/2 streams:0x50/2)
  *   +0x62 weakest_region: No Mercy's weakest_region (+0xE7 there); 1 of 1 votes (loose:0x62/1)
- *   +0x66 down_hit_count: No Mercy's down_hit_count (+0xCA there); 2 of 3 votes (loose:0x66/1 streams:0xA/1)
+ *   +0x66 down_damage: No Mercy's down_damage (+0xCA there); 2 of 3 votes (loose:0x66/1 streams:0xA/1)
  *   +0x74 move_link: No Mercy's move_link (+0xD6 there); 1 of 2 votes (loose:0x74/1 streams:0x4A/1)
  *   +0x80 run_dir_copy: No Mercy's run_dir_copy (+0x28 there); 2 of 3 votes (exact:0x80/1 loose:0x80/1)
  *   +0x88 dpad_held: No Mercy's dpad_held (+0x98 there) (u16 there); 4 of 6 votes (exact:0x88/4 loose:0x68/1)

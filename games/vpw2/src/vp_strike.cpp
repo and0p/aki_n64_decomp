@@ -440,7 +440,7 @@ s32 strike_counter_check(Wrestler *d, Wrestler *w) {
             return 0;
         s32 attacker_state = w->state;
         s32 counterable;  // 0: cannot be countered, 1: in the same place, 2: always
-        if (attacker_state < state::StrikeAtReturningWhippedRunner) {
+        if (attacker_state < state::StrikeAtRunner) {
             if (attacker_state >= state::Strike)
                 counterable = 1;
             else if (attacker_state < state::RunningShoulderBlock)
@@ -470,7 +470,7 @@ s32 strike_counter_check(Wrestler *d, Wrestler *w) {
     {
         s32 attacker_state = w->state;
         s32 counterable;  // 0: cannot be countered, 1: in the same place, 2: always
-        if (attacker_state < state::StrikeAtReturningWhippedRunner) {
+        if (attacker_state < state::StrikeAtRunner) {
             if (attacker_state >= state::Strike)
                 counterable = 1;
             else if (attacker_state == state::RunningWeaponStrike)
@@ -924,7 +924,7 @@ void state_22_strike(WrestlerCtx *ctx) {
             if ((o->flags5c & flags5c::Running) &&
                 (ctx->self->flags5c & o->flags5c & (flags5c::InRing | flags5c::OnFloor | flags5c::RaisedPlace)) &&
                 !(abs_i(angle_diff(ctx->self->facing, o->facing)) < 1537)) {
-                wrestler_set_state_now(ctx->self, state::StrikeAtReturningWhippedRunner);
+                wrestler_set_state_now(ctx->self, state::StrikeAtRunner);
                 return;
             }
         }
@@ -1535,7 +1535,7 @@ s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op) {
 }
 
 // N64 0x8014ED54: B held (ctx->buttons 0x4000) from standing. Returns 1 when it acted.
-// No Mercy: input_cup_opponent (0x8013E4C4).
+// No Mercy: input_b (0x8013E4C4).
 // - The place masks are 0x68 / 0x10 (No Mercy 0x3C5 / 2).
 // - The downed test is flags5c 0x200 (No Mercy flags80 0x08); the downed reach is 100.0 (No Mercy
 //   120.0); the no-weapon ground attack is state 106 (No Mercy 97).
@@ -1549,7 +1549,7 @@ s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op) {
 //   - an opponent whose +0x72 has 0x01 and not 0x10, within 120 and faced within 512, gives 41;
 //   - else the strike 34 (flags8a 0x80 when coming from state 27).
 // - On the apron (flags5c 0x10): the strike across the ropes.
-s32 input_cup_opponent(WrestlerCtx *ctx) {
+s32 input_b(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags8a &= (u16)~flags8a::FromTaunt;
     if (!(ctx->buttons & btn::B))
@@ -2060,8 +2060,8 @@ void wrestler_settle_pose(Wrestler *w) {
             w->flags5c |= flags5c::Sitting;
         else
             w->flags5c &= (u16)~flags5c::Sitting;
-        w->down_hit_count = 0;  // down_hit_count (No Mercy +0xCA)
-        w->down_hit_kind = 0;   // down_hit_kind (No Mercy +0xE5)
+        w->down_damage = 0;  // down_damage (No Mercy +0xCA)
+        w->down_hits = 0;   // down_hits (No Mercy +0xE5)
         wrestler_set_state_now(w, state::LyingDown);
         return;
     }

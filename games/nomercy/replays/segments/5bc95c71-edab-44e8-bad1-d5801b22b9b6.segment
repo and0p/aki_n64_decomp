@@ -1,0 +1,12 @@
+dj-segment 1
+id: 5bc95c71-edab-44e8-bad1-d5801b22b9b6
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 86
+title: Strike Into Ring
+tags: gameplay apron strike
+nm-case: apron-side-strike
+nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159c98) == 218
+---
+0 [EVENT] Apron Side Strike
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0

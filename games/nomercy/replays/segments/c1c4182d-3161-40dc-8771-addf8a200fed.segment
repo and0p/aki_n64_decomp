@@ -1,0 +1,16 @@
+dj-segment 1
+id: c1c4182d-3161-40dc-8771-addf8a200fed
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 147
+title: Run Into Block
+tags: gameplay running direction right
+nm-case: run-direction-right
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Run Direction (RIGHT)
+8 P1 ANALOG RIGHT Y 32767
+8 P1 JOYPAD RIGHT 1
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD RIGHT 0
+14 P2 JOYPAD R 1
+26 P2 JOYPAD R 0

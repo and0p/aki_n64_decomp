@@ -1,0 +1,14 @@
+dj-segment 1
+id: a31b32e4-c96c-41d8-bbf7-1b9ef8aee768
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 94
+title: Apron Drop to Floor
+tags: gameplay apron drop-floor
+nm-case: apron-drop-floor
+nm-goal: s32(RAM:0x1599a4) == 1 && u16(RAM:0x159a12) == 4
+---
+0 [EVENT] Apron Drop to Floor
+8 P1 JOYPAD RIGHT 1
+8 P1 ANALOG RIGHT Y -32767
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD RIGHT 0

@@ -1,0 +1,17 @@
+dj-segment 1
+id: 554d3ef1-b918-4043-a915-6811332270ce
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 70
+title: Run Blocked
+tags: gameplay running block collision
+nm-case: run-blocked
+nm-goal: s32(RAM:0x1599a4) == 0x05 && s32(RAM:0x159cfc) == 0x4D
+---
+0 [EVENT] Run Blocked
+8 [EVENT] P1 go_to -150,0 ring
+8 P1 JOYPAD LEFT 1
+44 P1 JOYPAD LEFT 0
+44 P2 JOYPAD R 1
+44 P1 JOYPAD RIGHT 1
+44 P1 ANALOG RIGHT Y 32767
+48 P1 ANALOG RIGHT Y 0

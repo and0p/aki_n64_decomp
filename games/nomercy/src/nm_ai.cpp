@@ -395,7 +395,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self, s32 prev) {
     case state::RunningRButtonMove:
         sit = 5;
         break;
-    case state::RunningShoulderBlock: case state::RunningWeaponStrike: case state::CornerReboundStrike: case state::ApronStrikeIntoRing: case state::ApronStrikeDownToFloor: case state::ApronStrikeAlongApron: case state::StrongStrike: case state::StrikeAtReturningWhippedRunner:
+    case state::RunningShoulderBlock: case state::RunningWeaponStrike: case state::CornerReboundStrike: case state::ApronStrikeIntoRing: case state::ApronStrikeDownToFloor: case state::ApronStrikeAlongApron: case state::StrongStrike: case state::StrikeAtRunner:
     case state::GetUpAttack: case state::WeaponSwingLight: case state::WeaponSwingHard: case state::BreakUpPinOrHold: case state::RunningBreakUpPinOrHold: case state::StrikeAtOpponentSlumpedInCorner: case state::StrikeAtOpponentHeldUpsideDown: case state::LadderTopStrike:
         sit = 8;
         break;
@@ -475,7 +475,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self, s32 prev) {
     case state::CarryDefender: sit = 38; break;
     case state::CrowdWeaponGrab: sit = 50; break;
     case state::SpinDazedOpponentAttacker: sit = 51; break;
-    case state::LeapfrogRunner: case state::SideStepRunner: sit = 42; break;
+    case state::LeapOverDownedOpponent: case state::RunningLeapOverDownedOpponent: sit = 42; break;
     case state::RunIn: sit = 52; break;
     case state::RunToSidePoint: sit = 55; break;
     case state::CageTopClimbOver: sit = 60; break;
@@ -10814,7 +10814,7 @@ static void ai_hold_toward(f32 dx, f32 dz) {
 // N64 0x8010C58C: mode 133, a free ladder: walks to it (C-up over walls) and, in its place within 100, C-left to take
 // it.
 // - A downed target near the walk (+0x68) stops it.
-// - With 40 or fewer frames spent leapfrogging / side-stepping a runner (states 158/159, counted at +0xA0) it holds 4
+// - With 40 or fewer frames spent leaping over a downed wrestler (states 0x9E / 0x9F, counted at +0xA0) it holds 4
 //   once, then gives up.
 // - Past 40 it walks to the opponent (sit 15), R, and holds R through the pick-up (state 0x38,
 //   PickUpDownedOpponentAttacker).
@@ -11002,7 +11002,7 @@ static void ai_ladder_face_delta(s32 i, f32 *dx, f32 *dz) {
 // - Steps 2-3: to 100 out along the nearer of its two faces (to within 20).
 // - Step 4: d-pad toward it + C-up (30 frames).
 // - A wrestler touched on the way (+0x68, flags80 & 0x18): C-down while +0xA0 (frames spent in 0x9E / 0x9F,
-//   leapfrogging / side-stepping a runner) <= 40.
+//   leaping over a downed wrestler) <= 40.
 // - Else step 5: walk at the opponent (situation 15) and hold R, kept while in 0x38 PickUpDownedOpponentAttacker
 //   (step < 4).
 void ai_mode_135_ladder_match_climb() {

@@ -1,0 +1,19 @@
+dj-segment 1
+id: 4ccabec6-87f3-4433-bb87-630b35e8dd06
+parent: b95c8fd5-99db-4ae6-8f52-589643d8bccc
+frames: 221
+title: Whip Reversal (Corner Turn)
+tags: gameplay poked whip reversal corner b
+nm-case: whip-reversal-turn
+nm-goal: s32(RAM:0x159cfc) == 0x19 && (u16(RAM:0x159d6e) & 0x400) != 0
+---
+0 [EVENT] Whip Reversal (Corner Turn)
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD UP 1
+8 P1 ANALOG RIGHT Y 32767
+8 P1 JOYPAD RIGHT 1
+12 P1 JOYPAD UP 0
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD RIGHT 0
+122 P2 JOYPAD Y 1
+126 P2 JOYPAD Y 0

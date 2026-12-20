@@ -40,7 +40,7 @@ basis = "rv_pause.cpp pause_menu_update `& 0x8000  // A`; input_remap config 0 -
 name = "B"
 value = 0x4000
 desc = "B button"
-basis = "input_cup_opponent `buttons & 0x4000` (strike); input_remap config 1; rv_new.cpp match_run unpause on 0x5000 (B | Start); No Mercy btn::B"
+basis = "input_b `buttons & 0x4000` (strike); input_remap config 1; rv_new.cpp match_run unpause on 0x5000 (B | Start); No Mercy btn::B"
 
 [[enum.value]]
 name = "Z"
@@ -698,7 +698,7 @@ basis = "state_07_running_shoulder_block_body step 2 sets it when no slot has it
 name = "FromTaunt"
 value = 0x200
 desc = "The strike / grapple attempt was started from the Taunt state: the current animation plays out (sliding) before walking / turning."
-basis = "input_a and input_cup_opponent clear it and set it when state == Taunt (0x17); the grapple-attempt step tests it ('the taunt slide (No Mercy's flags8a FromTaunt)') and the strike step, clearing it when the animation ends. No Mercy flags8a 0x80 FromTaunt."
+basis = "input_a and input_b clear it and set it when state == Taunt (0x17); the grapple-attempt step tests it ('the taunt slide (No Mercy's flags8a FromTaunt)') and the strike step, clearing it when the animation ends. No Mercy flags8a 0x80 FromTaunt."
 
 [[enum.value]]
 name = "DamageExchanged"
@@ -722,7 +722,7 @@ basis = "head_look_update returns 0 without it (rv_anim 'No Mercy's flags8a Head
 name = "Holding"
 value = 0x2000
 desc = "The attacker side of a pin, hold, carry or rear lift; C-up on such a wrestler breaks it up (0x25)."
-basis = "set every frame by state_38_pin_attacker, state_3C_ground_hold_attacker, state_74_carry_attacker and state_72_hold_for_partner (rear lift, with RearLift as 0x04002000); input_cup_opponent's break-up target (0x2000 without 0x04000000), the run break-up (rv_run), AI tests of opp / partner_flags[0] & 0x2000 (rv_unsorted); wrestler.md 'pinning, holding or carrying'. No Mercy flags80 0x40 Holding."
+basis = "set every frame by state_38_pin_attacker, state_3C_ground_hold_attacker, state_74_carry_attacker and state_72_hold_for_partner (rear lift, with RearLift as 0x04002000); input_b's break-up target (0x2000 without 0x04000000), the run break-up (rv_run), AI tests of opp / partner_flags[0] & 0x2000 (rv_unsorted); wrestler.md 'pinning, holding or carrying'. No Mercy flags80 0x40 Holding."
 
 [[enum.value]]
 name = "Held"
@@ -794,7 +794,7 @@ basis = "set before wrestler_set_state_now(SettleAfterAnimation) in the pin / ho
 name = "StrikeFromA"
 value = 0x1000000
 desc = "The strike was started with A by a wrestler who cannot grapple (flags_lo 0x09): the strike state reads A (0x8000) instead of B for the held-strike count and uses move 0 / 4 / 6 instead of 147 / 172 / 5."
-basis = "input_a sets it for flags_lo 0x09 before state 30 (Strike); input_a and input_cup_opponent clear it; the strike step (strike_button = flags_hi 0x1000000 ? 0x8000 : 0x4000; move 0 vs 147), state 32 (move 4 vs 172), the run-strike move pick (6 / 5) and the get-up hold (rv_new) test it. No No Mercy counterpart; named from what the code does."
+basis = "input_a sets it for flags_lo 0x09 before state 30 (Strike); input_a and input_b clear it; the strike step (strike_button = flags_hi 0x1000000 ? 0x8000 : 0x4000; move 0 vs 147), state 32 (move 4 vs 172), the run-strike move pick (6 / 5) and the get-up hold (rv_new) test it. No No Mercy counterpart; named from what the code does."
 
 [[enum.value]]
 name = "FromCrouch"
@@ -806,7 +806,7 @@ basis = "state_42_crouch_after_get_up_body sets it on the ground grab (0x3A / 0x
 name = "RearLift"
 value = 0x4000000
 desc = "Set with Holding / Held by the rear-lift pair (state_72 0x04002000, state_73 0x04004000). A wrestler in a hold is not grabbed or struck as a hold target unless it is set; hit_candidates kind 20 (break-up) excludes it. Per frame."
-basis = "state_72_rear_lift_attacker_body / state_73_rear_lift_defender_body; grapple_attempt_resolve ((hi & 0x6000) && !(hi & 0x04000000) -> no grapple); input_cup_opponent / rv_run / rv_unsorted break-up targets need 0x2000 without it; hit_candidates kind 20 excl_hi 0x04000050. No Mercy flags80 0x200 RearLift."
+basis = "state_72_rear_lift_attacker_body / state_73_rear_lift_defender_body; grapple_attempt_resolve ((hi & 0x6000) && !(hi & 0x04000000) -> no grapple); input_b / rv_run / rv_unsorted break-up targets need 0x2000 without it; hit_candidates kind 20 excl_hi 0x04000050. No Mercy flags80 0x200 RearLift."
 
 [[enum.value]]
 name = "ApronLine"
@@ -1454,13 +1454,13 @@ desc = "Wrestler.flags_ea (+0x34, u8; No Mercy +0xEA): the current dive's state;
 name = "ReachCut"
 value = 0x1
 desc = "The dive's distance was cut short to the move's reach."
-basis = "dive_aim: reach <= distance sets 0x01 (rv_aerial.cpp 169); down_count_others skips divers with it (rv_down.cpp 1327/1338); state 0x6D's pin follow-up requires it clear (rv_aerial.cpp 483). No Mercy / VPW2 flags_ea::ReachCut"
+basis = "dive_aim: reach <= distance sets 0x01 (rv_aerial.cpp 169); wait_for_diver skips divers with it (rv_down.cpp 1327/1338); state 0x6D's pin follow-up requires it clear (rv_aerial.cpp 483). No Mercy / VPW2 flags_ea::ReachCut"
 
 [[enum.value]]
 name = "DownedTargetDive"
 value = 0x2
 desc = "A dive at a lying target (moves 213-215, 217)."
-basis = "dive_aim |= 0x02 for moves 213 / 214 / 215 and 217 (rv_aerial.cpp 80, 90); state_6B step 2 hit kind 14 and the pair break-up on it (341), step 3's lying-target outcomes (421-); aerial_step (rv_new.cpp 10142); down_count_others (rv_down.cpp 1338). No Mercy / VPW2 DownedTargetDive (moves 261 / 262 / 264 there)"
+basis = "dive_aim |= 0x02 for moves 213 / 214 / 215 and 217 (rv_aerial.cpp 80, 90); state_6B step 2 hit kind 14 and the pair break-up on it (341), step 3's lying-target outcomes (421-); aerial_step (rv_new.cpp 10142); wait_for_diver (rv_down.cpp 1338). No Mercy / VPW2 DownedTargetDive (moves 261 / 262 / 264 there)"
 
 [[enum.value]]
 name = "HitStanding"
@@ -1478,7 +1478,7 @@ basis = "state_6B step 2 |= 0x8 on every hit (rv_aerial.cpp 360, 392, 402); step
 name = "TargetKeptDown"
 value = 0x10
 desc = "The lying target stays down for this diver."
-basis = "down_count_others sets it on a DownedTargetDive diver (rv_down.cpp 1344); aerial_step clears it unless the opponent is in LyingDown step 3 (rv_new.cpp 10142-10145); state_6B step 3 puts the target in 0x2C step 7 on it. No Mercy / VPW2 TargetKeptDown"
+basis = "wait_for_diver sets it on a DownedTargetDive diver (rv_down.cpp 1344); aerial_step clears it unless the opponent is in LyingDown step 3 (rv_new.cpp 10142-10145); state_6B step 3 puts the target in 0x2C step 7 on it. No Mercy / VPW2 TargetKeptDown"
 
 [[enum.value]]
 name = "BrokeUpPair"
@@ -1688,7 +1688,7 @@ basis = "state_1F_strong_strike_body strike_land(w, t, 2); strike_land `(hf & 0x
 name = "AtRunner"
 value = 0x4
 desc = "the strike at a running opponent coming head-on (state 0x20, move 172 / 4); its own reaction tables (0x800E3B74 ...)"
-basis = "state_20_strike_at_returning_whipped_runner_body strike_land(w, t, 4); strike_land `hf2 & 0x4`. No Mercy strike_flags AtRunner (0x4)"
+basis = "state_20_strike_at_runner_body strike_land(w, t, 4); strike_land `hf2 & 0x4`. No Mercy strike_flags AtRunner (0x4)"
 
 [[enum.value]]
 name = "ShoulderBlock"
