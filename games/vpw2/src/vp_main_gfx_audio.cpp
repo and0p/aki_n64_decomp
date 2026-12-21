@@ -81,7 +81,7 @@ s32 music_is_playing() {
 
 // N64 0x80004008: LZSS unpacker (4096-byte window, matches of 3-18 bytes). src: u32 output size, then the stream:
 // a flag byte per 8 items, bit set = a literal byte, clear = two bytes, a 12-bit window position (low byte, high
-// nibble of the second byte; stored 18 ahead) and length - 3 (low nibble). Window positions before the output start
+// nibble of the second byte; stored 18 behind) and length - 3 (low nibble). Window positions before the output start
 // give 0. The first min(size, 4096) output bytes are zeroed first.
 // No Mercy: lzss_decode (0x80003D64). Size and every loop bound compare unsigned here (sltiu / sltu), where No Mercy's
 // compare signed; the match copy has no len < 0 guard before its first byte.
@@ -196,4 +196,32 @@ u32 music_effect_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
     return h;
 }
 
+// N64 0x80003BD4: sets the music master volume: vol < 0 does nothing; otherwise the halfword 0x80056FD4 = vol << 8,
+// | 0xFF when non-zero, and the library gets it (func_80023918(2, that as s16)).
+void music_master_volume_set(s8 vol) {
+    s32 v = vol;
+    if (v < 0)
+        return;
+    v <<= 8;
+    mem_w16(0x80056FD4, (u16)v);  // s16: music master volume << 8 (| 0xFF)
+    if (v != 0)
+        mem_w16(0x80056FD4, (u16)(v | 0xFF));
+    func_80023918(2, mem_s16(0x80056FD4));
+}
+
+// N64 0x80003C34: sets the current music's volume: (s16)vol clamped to 0..256; when it differs from the word
+// 0x8003C8C4 it is stored there and passed to func_80023FB4 with the music handle 0x8003C8C0.
+void music_volume_set(s32 vol) {
+    s32 v = vol;
+    s16 v16 = (s16)vol;
+    if (v16 < 0)
+        v = 0;
+    else if (!(v16 < 257))
+        v = 256;
+    s32 clamped = (s16)v;
+    if (clamped == mem_s32(0x8003C8C4))  // s32: music volume
+        return;
+    mem_w32(0x8003C8C4, (u32)clamped);
+    func_80023FB4(mem_u32(0x8003C8C0), (s16)clamped);  // u32: music handle
+}
 }  // namespace vpw2

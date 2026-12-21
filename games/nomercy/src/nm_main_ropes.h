@@ -1,6 +1,5 @@
 // Declarations for nm_main_ropes.cpp: the ring ropes (build, free, show / hide, the per-rope bounce records, the
 // pushes and the ropes held by a limb) and the barrier sides' camera test (main segment 0x80021F38-0x8002324C).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

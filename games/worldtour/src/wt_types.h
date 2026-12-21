@@ -68,10 +68,10 @@ static_assert(offsetof(WrestlerHeader, _unk00) == 0x0, "WrestlerHeader._unk00");
 static_assert(offsetof(WrestlerHeader, traits) == 0x1C, "WrestlerHeader.traits");
 
 struct AnimPlayer {
-    u32 yaw_delta;  // animation header bits 16-25 * 4 (1/4096 turns); added to Wrestler.facing by anim_end_apply
+    u32 yaw_delta;  // animation header bits 16-25 * 4 (1/4096 turns); added to Wrestler.facing by wrestler_apply_anim_frame
     u8 frame_count;  // animation header bits 0-15 (anim_frame_count), truncated to u8
     s8 _unk05;  // meta[1] >> 7
-    u8 location;  // meta[0] & 0xF: 1 ring, 2 floor, 3 apron?, see anim_end_height
+    u8 location;  // meta[0] & 0xF: 1 ring, 2 floor, 3 apron?, see wrestler_apply_anim_location
     u8 pose_class;  // animation header bits 26-30 (anim_pose_class); copied to Wrestler.pose every frame
     u8 hit_start;  // meta[3]: first frame of the attack's hit window hit_start..hit_end (grapple reach from - 2). No Mercy's AP_HIT_FROM
     u8 hit_end;  // meta[4]: last frame of the hit window; strikes hit lying targets on it. Revenge +9, No Mercy's AP_HOLD_FRAME
@@ -115,19 +115,19 @@ static_assert(offsetof(MatchClock, ticks) == 0x4, "MatchClock.ticks");
 
 struct MoveParams {
     s16 move_id;  // W0 & 0x7FF, global move id (read with lh)
-    u16 end_value;  // ? (W5 >> 5) & 0xFFF, rises with slot number; copied to the receiver's +0x03A when the move ends (move_chain_check, move_aftermath_check)
-    u8 power;  // (W0 >> 11) & 0x3F; apply_damage scales all damage by it (0-40+)
+    u16 end_value;  // ? (W5 >> 5) & 0xFFF, rises with slot number; copied to the receiver's +0x03A when the move ends (sub_800A7300, sub_800CBC94)
+    u8 power;  // (W0 >> 11) & 0x3F; move_apply_hit scales all damage by it (0-40+)
     s8 spirit_atk;  // (W0 >> 17) & 0x3F signed; attacker's spirit change on the hit (0..15)
     s8 spirit_def;  // (W0 >> 23) & 0x3F signed; defender's spirit change on the hit (-15..+5)
-    u8 f07;  // W1 & 7; 0-5, rare (grapples); read by chance_roll (spirit-based timing) and move_aftermath_check
-    u8 f08;  // (W1 >> 3) & 7; 0-5, rare; indexes a float table at 0x800E6E38 in chance_roll
+    u8 f07;  // W1 & 7; 0-5, rare (grapples); read by sub_8009EBF0 (spirit-based timing) and sub_800CBC94
+    u8 f08;  // (W1 >> 3) & 7; 0-5, rare; indexes a float table at 0x800E6E38 in sub_8009EBF0
     u8 atk_part;
     u8 target_region;  // (W1 >> 9) & 7; defender region hit, same numbering, 4 = none; selects the defence stat header[10 + region] and can set g_injury_region
     u8 hit_joint;  // W2 & 0x1F; strikes: attacker joint that lands the blow (ai_learn_strike_reach measures from it), 0 for grapples
     u8 hit_joint2;  // (W2 >> 5) & 0x1F; strikes: second joint of the striking limb
     u8 hit_joint3;  // (W2 >> 10) & 0x1F; strikes: third joint of the striking limb
-    u8 aim_joint;  // W5 & 0x1F; ground attacks and dives (slots 154-182): defender joint 1-4 the attacker aims at (dive_aim)
-    u8 hit_reaction;  // (W3 >> 22) & 7; strikes (slots 118-130, 157): switch value for the receiver's reaction (state_24, strike_land)
+    u8 aim_joint;  // W5 & 0x1F; ground attacks and dives (slots 154-182): defender joint 1-4 the attacker aims at (sub_800BC888)
+    u8 hit_reaction;  // (W3 >> 22) & 7; strikes (slots 118-130, 157): switch value for the receiver's reaction (state_24, sub_800CA9B0)
     u8 dmg_head;  // (W3 >> 28) & 0xF; region 0 damage, subtracted from the defender's +0x33C[0]
     u8 dmg_body;  // W4 & 0xF; region 1 damage
     u8 dmg_arms;  // (W4 >> 4) & 0xF; region 2 damage
@@ -135,10 +135,10 @@ struct MoveParams {
     u8 dmg_region4;  // (W1 >> 12) & 0xF; region 4 damage
     u8 reaction_variant;  // (W3 >> 25) & 7; 0-2 on a few strikes; state_24 plays animation 3309 + this
     s8 dive_value;
-    u8 next_slot;  // W3 & 0xFF; move slot chained after this one (strike counters 136-144, rear slots 63-68); state_1E and move_chain_check start it
+    u8 next_slot;  // W3 & 0xFF; move slot chained after this one (strike counters 136-144, rear slots 63-68); state_1E and sub_800A7300 start it
     u8 f18;  // (W2 >> 20) & 0x3F; always 0 in World Tour
     u8 f19;  // (W2 >> 15) & 0x1F; 1/3/5/7/13, mostly 1 strikes, 3 grapples; no reader found
-    u8 dive_pct;  // (W3 >> 8) & 0xFF; slots 166-182 only, 50/75/100/125; scales header[0x1A] in the dive aim code (dive_aim)
+    u8 dive_pct;  // (W3 >> 8) & 0xFF; slots 166-182 only, 50/75/100/125; scales header[0x1A] in the dive aim code (sub_800BC888)
     s8 followup_190;  // (W2 >> 26) & 0x3F (read with lb); pins, holds and failed moves continue with move slot 190 + this
     s8 meter_atk;  // (W1 >> 16) & 0x3F signed; added to the attacker's 0x800F1CB0[slot] (clamped 30..200); always 0 in World Tour
     s8 meter_def;  // (W1 >> 22) & 0x3F signed; same for the defender; always 0 in World Tour
@@ -185,7 +185,7 @@ struct Wrestler {
     s16 anim_frame;  // +0x06: frames into the current animation; tested against the anim player's window and reversal bytes. 13 of 15 votes
     s16 anim_id;  // +0x08: current animation = archive file number (>= 2901). 20 of 27 votes
     s16 state;  // +0x0A: action state, index into g_state_handlers. 49 of 56 votes
-    s16 health;  // +0x0C: current health; wrestler_add_health clamps it to 0..health_max; apply_damage subtracts the damage. Revenge +0x10; 2 of 2 votes
+    s16 health;  // +0x0C: current health; wrestler_add_health clamps it to 0..health_max; move_apply_hit subtracts the damage. Revenge +0x10; 2 of 2 votes
     s16 health_max;
     s16 spirit;  // +0x10: 0..100. Revenge +0x14; 3 of 6 votes
     s16 state_step;  // +0x12: step within the current state; reset by wrestler_set_state. Revenge +0x0C; 342 of 388 votes (streams:0x12/336)
@@ -234,7 +234,7 @@ struct Wrestler {
     s8 move_slot;
     s8 _unk371;
     s16 move_num;
-    s16 stat_category;  // +0x374: move statistics category set by move_stat_count (58 = none). Revenge +0x388
+    s16 stat_category;  // +0x374: move statistics category set by move_count_stats (58 = none). Revenge +0x388
     u8 _unk376[2];
     u8 move_params[32];
     u32 move;
@@ -304,15 +304,15 @@ static_assert(offsetof(Wrestler, move) == 0x398, "Wrestler.move");
 static_assert(offsetof(Wrestler, _unk39C) == 0x39C, "Wrestler._unk39C");
 
 struct AiBlock {
-    s16 a00;  // +0x00: ? read by ai_mode_40_dodge_dive-42, written once. Revenge +0x00; 5 of 5 votes
-    s16 mode;  // +0x02: the AI mode, index into g_ai_modes (ai_update, ai_set_mode). Revenge +0x02 (its 7 votes are split: the accesses are few)
+    s16 a00;  // +0x00: ? read by ai_mode_40-42, written once. Revenge +0x00; 5 of 5 votes
+    s16 mode;  // +0x02: the AI mode, index into g_ai_modes (ai_think, ai_set_mode). Revenge +0x02 (its 7 votes are split: the accesses are few)
     s16 step;  // +0x04: step within the mode; 185 accesses. Revenge +0x04; 58 of 74 votes
     u16 held;  // +0x06: buttons the CPU holds (fed to g_input_held). Revenge +0x06; 33 of 45 votes
     u16 pressed;  // +0x08: buttons the CPU presses (fed to g_input_pressed). Revenge +0x08; 12 of 15 votes
-    u16 a0a;  // +0x0A: ? 27 accesses (ai_mode_27_approach, 33, 37). Revenge +0x0A; 6 of 9 votes
+    u16 a0a;  // +0x0A: ? 27 accesses (ai_mode_27, 33, 37). Revenge +0x0A; 6 of 9 votes
     s8 stick[2];  // +0x0C: the control stick the CPU gives (byte writes; +0x0C fed to g_input_far). Revenge +0x0C; 1 vote
     s16 a0e;  // +0x0E: ? 52 accesses, read with lh (Revenge's a0e is u16)
-    s16 level;  // +0x10: difficulty level 0-2, from 0x80062060[slot] (values above 2 become 1) by ai_state_init. Revenge +0x10
+    s16 level;  // +0x10: difficulty level 0-2, from 0x80062060[slot] (values above 2 become 1) by ai_init_slot. Revenge +0x10
     s16 skill;  // +0x12: skill 0-1000 (g_ai_skill_by_level[level] +- 30): a chance_check value for good decisions. Revenge +0x12; 10 of 13 votes
     s16 self_class;  // +0x14: the CPU's situation class (ai_situation). Revenge +0x14
     s16 a16;  // +0x16: perceived health, self (ai_update_perception). Revenge +0x16; 2 of 2 votes
@@ -325,13 +325,13 @@ struct AiBlock {
     s16 opp_state_at_mode;  // +0x24: the opponent's state when the mode was chosen; 10 accesses. Revenge's opp_state_at_mode (+0x2E) by ai.md (its 7 votes are split)
     u8 _unk26[2];
     f32 dist_p;
-    f32 dx;  // +0x2C: record {dx, dist, dz, angle} to the opponent from vec_xz_dist_angle; ai_update takes its address. Revenge's dx (+0x38)
+    f32 dx;  // +0x2C: record {dx, dist, dz, angle} to the opponent from vec_xz_dist_angle; ai_think takes its address. Revenge's dx (+0x38)
     f32 dist;  // +0x30: true x/z distance to the opponent. Revenge's dist (+0x3C); 2 of 2 votes
     f32 dz;  // +0x34: z offset to the opponent. Revenge's dz (+0x40)
     s32 angle;  // +0x38: the angle to the opponent (4096 a turn). Revenge's angle (+0x44); 2 of 2 votes
-    s16 self_quarter;  // +0x3C: the ring quarter the CPU stands in (ring_quadrant, by the signs of x and z), written by ai_update. Revenge's self_quarter (+0x1C)
+    s16 self_quarter;  // +0x3C: the ring quarter the CPU stands in (ai_ring_quarter, by the signs of x and z), written by ai_think. Revenge's self_quarter (+0x1C)
     u8 _unk3E[2];
-    f32 corners[4];  // +0x40: x/z distances to 4 points (probably the ring corners), written by ai_update. Revenge's corners (+0x48)
+    f32 corners[4];  // +0x40: x/z distances to 4 points (probably the ring corners), written by ai_think. Revenge's corners (+0x48)
     u32 flags;
 };
 static_assert(sizeof(AiBlock) == 0x54, "AiBlock size");

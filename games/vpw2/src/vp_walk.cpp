@@ -463,4 +463,238 @@ u32 walk_step(WrestlerCtx *ctx, u16 buttons, s32 mode, f32 class0_list) {
     return keep_in_bounds_self(ctx->self, 1.0f, 0, 2);
 }
 
+// N64 0x80141C90: the standing idle animation for anim_pick kinds 1 and 7.
+// - The stance comes from the trait word (attrs + 0x30): 0, or by the highest of bits 0x10-0x200
+//   set, 1-6.
+// - Kind 7: 6800 + stance (6800 "idle standing", 6801 martial artist stance, 6802 boxer stance).
+// - Kind 1:
+//   - holding a weapon (flags_ef 0x01): 7780 / 7785 by flags_ef 0x02;
+//   - else the weakest region's idle (6809 + region) when its condition is under 15;
+//   - else by the xz distance to the opponent: under 340 6800 + stance, over 360 6807, between the
+//     two 6807 only if it is already playing.
+s32 anim_pick_hurt_b(Wrestler *w, Wrestler *opp, s32 kind) {
+    u32 traits = mem_u32(w->attrs + 0x30);
+    s32 stance = 0;
+    if (traits & 0x3F8) {
+        // The original ands its saved register with 0 when bit 0x08 is set and leaves it as it was
+        // otherwise; with 0x08 clear one of the bits below is set and overwrites it, so it is 0 here.
+        if (traits & 0x10)
+            stance = 1;
+        if (traits & 0x20)
+            stance = 2;
+        if (traits & 0x40)
+            stance = 3;
+        if (traits & 0x80)
+            stance = 4;
+        if (traits & 0x100)
+            stance = 5;
+        if (traits & 0x200)
+            stance = 6;
+    }
+    if (kind == 1) {
+        u8 flags = w->flags_ef;
+        if (flags & flags_ef::HoldingWeapon)  // holding a weapon
+            return (flags & flags_ef::WeaponKindBelow5) ? 7785 : 7780;
+        if ((f64)wrestler_region_condition(w, (s8)w->weakest_region) < 15.0)
+            return (s8)w->weakest_region + 6809;
+        f64 dist = (f64)line_xz(&w->point_120, &opp->point_120, nullptr);
+        if (dist < 340.0)
+            return stance + 6800;
+        if (360.0 < dist)
+            return 6807;
+        if (w->anim_id != 6807)
+            return stance + 6800;
+        return 6807;
+    }
+    if (kind == 7)
+        return stance + 6800;
+    // ? any other kind returns the caller's a3 register untouched; the only caller (anim_pick) passes
+    // 1 or 7 only.
+    VP_UNDECOMPILED("kind other than 1 / 7: the original returns its caller's a3");
+}
+
+// N64 0x80142F20: the xz angle from the wrestler (point_120) to point `dir` of the (x, z) f32 table at
+// 0x80153BF0 (8 bytes a point; the first is (230, 230), so ? the ring corners).
+s32 angle_to_corner(Wrestler *w, s32 dir) {
+    u32 entry = A_RING_CORNERS + ((u32)dir << 3);  // not range-checked
+    f32 corner_x = mem_f32(entry);
+    f32 corner_z = mem_f32(entry + 4);
+    return vec_xz_angle(corner_x - w->point_120.x, corner_z - w->point_120.z);
+}
+
+// N64 0x801491EC: state 0x96. Steps 0 and 2 play 8182, slide w into place against its partner's
+// record (pair_scripted_place), drop w's weapon and advance; steps 1 and 3 run the slide and the
+// move's events.
+// ? Steps 0 and 2 run the same set-up and steps 1 and 3 the same slide, as the asm's compare chain
+// does; nothing here returns the step to 0 or stops it at 3 except the move's events.
+void state_96_tag_out(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    switch (w->state_step) {
+    case 0:
+    case 2: {
+        wrestler_set_anim(w, 8182, 2);
+        // the original does not check the slot
+        if ((u32)w->partner >= 4) VP_UNDECOMPILED("partner out of range");
+        pair_scripted_place(w, &g_wrestlers[w->partner], 0);
+        weapon_release(w);  // drops the weapon
+        w->state_step++;
+        return;
+    }
+    case 1:
+    case 3:
+        pair_slide_step(w, nullptr);
+        move_event(ctx, 0);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8013DFE0: state 0xB0.
+// - Step 0: flags_f0 0, pair_scripted_place, 6990 (mode 2), on.
+// - Step 1: unless only the other has flags_ee 0x0C, and once only (flags_f0 0x08): with a press of
+//   0xC030 (or always with attrs +0x30 bit 0x1000) a chance_roll kind 1 against the other sets
+//   flags_f0 0x04 (not with flags_e9 0x01 unless attrs 0x1000), and flags_f0 0x08 is set. When
+//   pair_slide_step ends the other's animation + 1 (mode 3), on.
+// - Step 2: pair_follow (4.0, mask 0x300); when the other's flags_f0 has 0x01, its own animation + 1
+//   (mode 1), stats_count 1, generic move the other's move_num + 1, states 0xAF / 0xB0 and both at
+//   step 2; the events (0x1A00).
+void state_B0_place_40_grapple_defender(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    switch (w->state_step) {
+    case 0:
+        w->flags_f0 = 0;
+        pair_scripted_place(w, ctx->rec_a, 0);
+        wrestler_set_anim(w, 6990, 2);
+        w->state_step++;
+        [[fallthrough]];
+    case 1: {
+        u16 pressed = ctx->pressed;
+        Wrestler *o = ctx->rec_a;
+        if (((w->flags_ee & (flags_ee::FinisherMode | flags_ee::FinisherTauntBoost)) || !(o->flags_ee & (flags_ee::FinisherMode | flags_ee::FinisherTauntBoost))) && !(w->flags_f0 & flags_f0::ReversalTried)) {
+            if (mem_u32(w->attrs + 0x30) & 0x1000)
+                pressed = (btn::A | btn::B | btn::L | btn::R);
+            if (pressed & (btn::A | btn::B | btn::L | btn::R)) {
+                if (chance_roll(w, o, 1)) {
+                    if (!(w->flags_e9 & flags_e9::RingsideAlly) || (mem_u32(w->attrs + 0x30) & 0x1000))
+                        w->flags_f0 |= flags_f0::LockupReversal;
+                }
+                w->flags_f0 |= flags_f0::ReversalTried;  // tried
+            }
+        }
+        if (pair_slide_step(w, nullptr)) {
+            wrestler_set_anim(w, ctx->rec_a->anim_id + 1, 3);
+            w->state_step++;
+        }
+        return;
+    }
+    case 2:
+        pair_follow(w, ctx->rec_a, nullptr, 4.0f, 768, 0xFFFFE);
+        if (ctx->rec_a->flags_f0 & flags_f0::ReversalPlayed) {
+            wrestler_set_anim(w, w->anim_id + 1, 1);
+            stats_count(w, 1);
+            wrestler_set_generic_move(w, ctx->rec_a->move_num + 1);
+            wrestler_pair_set_state_move(w, state::RaisedPlaceRopesGrappleAttacker, ctx->rec_a, state::RaisedPlaceRopesGrappleDefender);  // states 0xAF / 0xB0
+            w->state_step = 2;
+            ctx->rec_a->state_step = 2;
+        }
+        move_event(ctx, 0x1A00);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80150238: state 0xAA.
+// - Step 0: clears flags5c bits 0x78 and sets 0x10, slides into place against rec_a
+//   (pair_scripted_place), plays anim_pick(ctx, 0, 0).
+// - Step 1 (every frame): sets flags5c bit 0 and slides w at 4.0; when the slide meets a wrestler
+//   (met_slot), w goes back to standing (state 1) once it is past it toward the centre along x (w at
+//   x < 0: its x < w.x; else w.x < its x). Then the scripted slide; standing (state 1) when it ends.
+void state_AA_place_40_to_apron(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    switch (w->state_step) {
+    case 0:
+        w->flags5c &= (u16)~flags5c::AnyPlace;
+        w->flags5c |= flags5c::OnApron;
+        pair_scripted_place(w, ctx->rec_a, 0);
+        wrestler_set_anim(w, anim_pick(ctx, 0, 0), 2);
+        w->state_step++;
+        [[fallthrough]];
+    case 1: {
+        w->flags5c |= flags5c::Busy;
+        s32 met_slot = wrestler_slide(w, 4.0f);
+        if (met_slot != -1) {
+            f32 x = w->pos.x;
+            s32 past;
+            // the original does not check the slot
+            if ((u32)met_slot >= 4) VP_UNDECOMPILED("slide slot out of range");
+            if ((f64)x < 0.0)
+                past = g_wrestlers[met_slot].pos.x < x;
+            else
+                past = x < g_wrestlers[met_slot].pos.x;
+            if (past)
+                wrestler_set_state_now(w, state::Standing);  // standing
+        }
+        if (pair_slide_step(w, nullptr))
+            wrestler_set_state_now(w, state::Standing);  // standing
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x801503B4: state 0xAB.
+// - Step 0: clears flags5c bits 0x78 and sets 0x40.
+// - Step 1 (every frame): sets flags5c bit 0, turns w toward the opponent (ctx's angle, step 341, 512),
+//   and walks it along x only:
+//   - with flags8a 0x04 it takes the walk speed's x when w is behind rec_a in point_120.x, else its z;
+//   - without, the negated x when rec_a is behind w, else the negated z.
+//   The direction picks the walk animation (anim_pick(ctx, 0, angle)); w goes to standing
+//   (wrestler_set_state 1) once its x is past -100.0 (flags8a 0x04) or short of 100.0 (without).
+void state_AB_apron_to_place_40(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    switch (w->state_step) {
+    case 0:
+        w->flags5c &= (u16)~flags5c::AnyPlace;
+        w->flags5c |= flags5c::RaisedPlace;
+        w->state_step++;
+        [[fallthrough]];
+    case 1: {
+        w->flags5c |= flags5c::Busy;
+        wrestler_turn_toward(w, ctx->facing_to_opponent, 341, 512);
+        Vec3 delta;
+        delta.x = 0.0f;
+        delta.z = 0.0f;
+        delta.y = 0.0f;
+        Vec3 speed;
+        walk_speed(w, &speed, 0);
+        if (w->flags8a & flags8a::CounterClockwise) {
+            if (w->point_120.x < ctx->rec_a->point_120.x)
+                delta.x = speed.x;
+            else
+                delta.x = speed.z;
+        } else {
+            if (ctx->rec_a->point_120.x < w->point_120.x)
+                delta.x = -speed.x;
+            else
+                delta.x = -speed.z;
+        }
+        s32 angle = vec_xz_angle(delta.x, delta.z);
+        wrestler_translate_xyz(w, &delta);
+        wrestler_set_anim(w, anim_pick(ctx, 0, angle), 3);
+        s32 done;
+        if (w->flags8a & flags8a::CounterClockwise)
+            done = -100.0 < (f64)w->pos.x;
+        else
+            done = (f64)w->pos.x < 100.0;
+        if (done)
+            wrestler_set_state(w, state::Standing);  // standing
+        return;
+    }
+    default:
+        return;
+    }
+}
 }  // namespace vpw2

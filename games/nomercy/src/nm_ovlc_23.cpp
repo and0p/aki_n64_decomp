@@ -1,7 +1,7 @@
 // ovl_c (the menus) 0x8012096C-0x80121BA0: menu item drawers called from menu_item_draw_kind (0x80106B14) for
 // kinds 0x31 / 0x33 (a wrestler row, the 8-row wrestler list), 0x34 (the Pay Per View card list), 0x7B (an icon
 // panel), 0x7C (a six-line text panel with a pulsing cursor box) and 0x83, plus their helpers. Static decomp from the
-// asm (ovl_c IDA build), not yet run against a recording.
+// asm (ovl_c IDA build).
 #include "nm_ovlc_23.h"
 #include "nm_libultra.h"           // virt_to_phys
 #include "nm_main_attires.h"       // wrestler_roster_word, roster_group_of
@@ -158,7 +158,7 @@ void text_setup_draw(u32 *dl, u32 item) {
 //   striped: the wrestler's record text (ovlc_80112DD8(order record, 1)) at (pts +0, pts +56), a6 144;
 //   single: the record text (variant 0) at (pts +96, pts +48), a6 128, then, unless the roster word's group nibble
 //           (& 0xF00) is 0xD00 or more, the roster group's name at (pts +104, pts +72), a6 96;
-//   both: the short name string_get_a(roster word, 0), a6 128, at (pts +8, pts +0) striped, (pts +0, pts +24) single.
+//   both: the full name string_get_a(roster word, 0), a6 128, at (pts +8, pts +0) striped, (pts +0, pts +24) single.
 // The order record is A_ORDER_BUF + 10 * wrestler.
 void wrestler_row_draw(u32 *dl, u32 item, s32 wrestler, s32 dy, s32 striped) {
     u32 g = *dl;                     // sp+48

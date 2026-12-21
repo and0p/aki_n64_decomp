@@ -1,6 +1,6 @@
 // Declarations for nm_main_object_fx.cpp (main segment 0x80023250-0x80023E9C): F3DEX2 display lists for a CI4 texture with a
 // 16-colour palette drawn on a 4-vertex quad, and the loose objects' animated effect sprite (objects of type 31 / 32:
-// a 12-frame or 14-frame flipbook, triple-buffered display lists). Static decomp, not yet run against a recording.
+// a 12-frame or 14-frame flipbook, triple-buffered display lists).
 #pragma once
 #include "nm_funcs.h"
 

@@ -41,7 +41,7 @@ void state_36_off_balance(WrestlerCtx *ctx) {
 // - Every frame: the slide (4) and the bounds (scale 1, joints 2).
 // - Step 0 sets flags8a 0x100, starts the block pose (anim_pick 2) and clears count_timer.
 // - Step 1 (flags8a 0x100) turns toward the opponent and counts up (cap 100), holds 5 frames, then
-//   releasing R (or match_can_interrupt) plays the release pose (anim_pick 1, count_timer 100, step 2).
+//   releasing R (or match_play_stopped) plays the release pose (anim_pick 1, count_timer 100, step 2).
 // - Step 2 (flags8a 0x100) turns and after 106 stands.
 // - Step 3 plays 7460 (No Mercy's kick caught).
 // - Step 4 is the hit taken through the block, move_event 71.
@@ -69,8 +69,8 @@ void state_4F_block(WrestlerCtx *ctx) {
             return;
         if (!((s16)ctx->self->count_timer < 100))
             ctx->self->count_timer = 100;
-        // R still held: keep blocking unless match_can_interrupt (No Mercy's match_can_interrupt) says so.
-        if ((ctx->buttons & btn::R) && match_can_interrupt() == 0)
+        // R still held: keep blocking unless match_play_stopped (No Mercy's match_play_stopped) says so.
+        if ((ctx->buttons & btn::R) && match_play_stopped() == 0)
             return;
         wrestler_set_anim(ctx->self, anim_pick(ctx, 1, 0), 3);
         ctx->self->count_timer = 100;
@@ -1639,7 +1639,7 @@ void apron_strike_start(WrestlerCtx *ctx) {
 // - The step-5 count is new under rule 0x10000 (the press takes frames off the count, the ten-count
 //   on the HUD, escape_time for its length, the point loss at step 3 instead of spirit_update).
 // - The stay-in bit is +0x66 0x10 for every reason and the rise test is & 0xB0 (No Mercy: 0x40 from
-//   match_can_interrupt and the rise test 0x10 alone).
+//   match_play_stopped and the rise test 0x10 alone).
 // - The chance_check 500 is gated by +0x66 0x40 (No Mercy 0x20).
 // - The stop step has no rule 0x80000 fall_count_add and no flags8c 0x800: the bell is timed on
 //   anim_player +4 - 2 (No Mercy anim_frames_left == 2) and end_flags gets 0x440 under rule 0x10000.
@@ -1661,7 +1661,7 @@ void apron_strike_start(WrestlerCtx *ctx) {
 //   - else with state_counter bit 0 a press rolls chance_roll 7 for +0x66 0x10.
 //   At the end +0x66 0x10 is also set out of the ring (flags5c 0x60 without rule 0x100), without
 //   flags_e9 0x08, under the rule with 0x80175791 & 0x48 or flags5c 0x40, else when
-//   match_can_interrupt says so. +0x66 & 0xB0 then rises (7914 / 7915, step 7), else fails (7912 /
+//   match_play_stopped says so. +0x66 & 0xB0 then rises (7914 / 7915, step 7), else fails (7912 /
 //   7913, step 6).
 // - Step 6: the bell sound two frames before the animation's last frame (anim_player +4), end_flags
 //   0x40 (0x440 under the rule) on its last frame.
@@ -1763,7 +1763,7 @@ void state_31_tko_check(WrestlerCtx *ctx) {
                 tko |= tko_flags::StayedIn;
             if (w->flags5c & flags5c::RaisedPlace)
                 tko |= tko_flags::StayedIn;
-        } else if (match_can_interrupt()) {
+        } else if (match_play_stopped()) {
             tko |= tko_flags::StayedIn;
         }
         {
@@ -2935,4 +2935,435 @@ s32 anim_style(const Wrestler *w, s32 variant) {
     return mem_s16(A_STYLE_ANIMS + (u32)(2 * (s32)move_anim)) + variant + 8278;
 }
 
+// N64 0x800F9090: puts w and other into their paired states (wrestler_pair_set_state), then sets flags5c
+// 0x01 and flags88 0x02 on both.
+void wrestler_pair_set_state_move(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b) {
+    wrestler_pair_set_state(w, state_a, other, state_b);
+    w->flags5c |= flags5c::Busy;      // ? already set by wrestler_pair_set_state; the original sets it again
+    other->flags5c |= flags5c::Busy;
+    w->flags88 |= flags88::Updated;
+    other->flags88 |= flags88::Updated;
+}
+
+// N64 0x800F9138: starts a two-wrestler state: w goes to state_a and other to state_b.
+// - Each from step 0 with state_counter, state_flags and +0x24 cleared, flags88 0x01 off and 0x10 on, flags8c
+//   0x10 off, flags5c 0x01 on, flags8a 0x20 off, and unpaired.
+// - Both drop out of every record's pair_slot / +0x2C0 (pair_link_clear_others).
+// - Then w gets flags88 0x04, pair_other -1 and pair_slot = other's slot; the two become each other's opponent
+//   and other's pair_other is w.
+void wrestler_pair_set_state(Wrestler *w, s32 state_a, Wrestler *other, s32 state_b) {
+    w->state = (s16)state_a;
+    w->state_step = 0;
+    w->state_counter = 0;
+    w->state_flags = 0;
+    wf<s16>(w, 0x24) = 0;
+    w->flags88 = (u16)(w->flags88 & (u16)~flags88::RunAgain);
+    w->flags8c = (u16)(w->flags8c & (u16)~flags8c::RunStrikeCamera);
+    w->flags5c = (u16)(w->flags5c | flags5c::Busy);
+    w->flags8a = (u16)(w->flags8a & (u16)~flags8a::PushingDazed);
+    w->flags88 = (u16)(w->flags88 | flags88::StateSet);
+    wrestler_unpair(w);
+    other->state = (s16)state_b;
+    other->state_step = 0;
+    other->state_counter = 0;
+    other->state_flags = 0;
+    wf<s16>(other, 0x24) = 0;
+    other->flags88 = (u16)(other->flags88 & (u16)~flags88::RunAgain);
+    other->flags8c = (u16)(other->flags8c & (u16)~flags8c::RunStrikeCamera);
+    other->flags5c = (u16)(other->flags5c | flags5c::Busy);
+    other->flags8a = (u16)(other->flags8a & (u16)~flags8a::PushingDazed);
+    other->flags88 = (u16)(other->flags88 | flags88::StateSet);
+    wrestler_unpair(other);
+    pair_link_clear_others(w);
+    pair_link_clear_others(other);
+    w->flags88 |= flags88::PairLeader;
+    w->pair_other = -1;
+    w->pair_slot = other->slot;
+    w->opponent = other->slot;
+    other->opponent = w->slot;
+    other->pair_other = w->slot;
+}
+
+// N64 0x800F9260: removes w's slot from every live record's pair_slot and +0x2C0 (No Mercy's
+// pair_slot2), setting each match to -1; a record left with both -1 loses flags88 0x04. Records with
+// +0x18 == -1 (empty slots) are skipped; w's own record is not.
+void pair_link_clear_others(Wrestler *w) {
+    for (s32 i = 0; i < 4; i++) {
+        Wrestler *rec = &g_wrestlers[i];
+        if (rec->roster_id == -1)  // an empty slot (No Mercy's roster_id)
+            continue;
+        if (rec->pair_slot == w->slot)
+            rec->pair_slot = -1;
+        if (rec->pair_slot2 == w->slot)
+            rec->pair_slot2 = -1;
+        if (rec->pair_slot != -1)
+            continue;
+        if (rec->pair_slot2 != rec->pair_slot)
+            continue;
+        rec->flags88 = (u16)(rec->flags88 & (u16)~flags88::PairLeader);
+    }
+}
+
+// N64 0x801255E0: counts a hit (and its damage) in the current damage history entry (the byte pair
+// at damage_history + 2 x +0x2F4); nothing for mode != 0 or no damage.
+// (No counterpart given; it is No Mercy's damage_history_add (0x80111F90) line for line.)
+void damage_history_add(Wrestler *w, s32 damage, s32 mode) {
+    if (mode != 0)
+        return;
+    if (damage == 0)
+        return;
+    u32 entry = w->damage_history + 2u * (u32)w->damage_hist_pos;  // the current entry
+    mem_w8(entry, (u8)(mem_u8(entry) + 1));
+    entry = w->damage_history + 2u * (u32)w->damage_hist_pos;
+    mem_w8(entry + 1, (u8)(mem_u8(entry + 1) + damage));
+}
+
+// N64 0x801256C4: the damage of `src`'s current move (its `move` record) landed by `att` on `d`.
+// - The damage: the base (+0x06) scaled by att's region condition + 50 %, plus (strength - defence)
+//   x base / 10 and the spirit difference / 20 (each part not below 0), x1.2 in finisher mode.
+// - It comes off d's health (mode 1 in states 72 / 76 / 78, 2 with the move's flag 0x8000000) and
+//   goes into the damage history.
+// - A quarter of it comes off +0x28 (not below 64).
+// - Then the five regions (state 76 adds the table by both +22 traits), the weakest region, then
+//   the spirit each side gets (+0x07 / +0x08).
+// - Returns the damage.
+// (No counterpart given; it does what No Mercy's apply_damage (0x80112074) and spirit_exchange do.)
+s32 apply_damage(Wrestler *src, Wrestler *att, Wrestler *d) {
+    u32 move_rec = src->move;
+    s32 region = mem_s8(move_rec + 11);
+    s32 base = mem_s8(move_rec + 6);
+    s32 hit_kind = mem_s8(move_rec + 12);
+    f32 condition = wrestler_region_condition(att, region);
+    s32 parts[3];
+    parts[0] = (s32)(((f64)condition + 50.0) * (f64)base * 0.01);
+    parts[1] = ((s32)mem_s8(att->attrs + 10 + region) - (s32)mem_s8(d->attrs + 15 + hit_kind)) * base / 10;
+    if (base != 0)
+        parts[2] = (att->spirit - d->spirit) / 20;
+    else
+        parts[2] = 0;
+    s32 damage = 0;
+    for (s32 i = 0; i < 3; i++) {
+        if (parts[i] < 0)
+            parts[i] = 0;
+        damage += parts[i];
+    }
+    if (att->flags_ee & flags_ee::FinisherMode)  // finisher mode
+        damage = (s32)((f64)damage * 1.2);
+    s32 mode = (d->state == state::GroundHoldDefender || d->state == state::PinDefender ||
+                d->state == state::PinFromMoveDefender) ? 1 : 0;
+    if (mem_u32(move_rec + 28) & 0x8000000)
+        mode = 2;
+    wrestler_add_health(d, -damage, mode);
+    if (mode == 0 && damage != 0) {  // damage_history_add, inlined
+        u32 entry = d->damage_history + 2u * (u32)d->damage_hist_pos;
+        mem_w8(entry, (u8)(mem_u8(entry) + 1));
+        entry = d->damage_history + 2u * (u32)d->damage_hist_pos;
+        mem_w8(entry + 1, (u8)(mem_u8(entry + 1) + damage));
+    }
+    s32 max_cut = damage / 4;
+    if (max_cut <= 0 && base != 0)
+        max_cut = 1;
+    wf<u16>(d, 0x28) = (u16)((u16)d->health_max - max_cut);  // No Mercy's health_max
+    if ((s16)(u16)d->health_max < 65)
+        wf<u16>(d, 0x28) = 64;
+    for (s32 i = 0; i < 5; i++) {
+        f32 region_damage = (f32)mem_s8(move_rec + 18 + i);
+        if (d->state == state::GroundHoldDefender && !((f64)region_damage == 0.0))
+            region_damage = region_damage + mem_f32(0x801535C4 + 12u * (u32)(s32)mem_s8(att->attrs + 22) +
+                                                    4u * (u32)(s32)mem_s8(d->attrs + 22));
+        region_damage = -region_damage;
+        region_add(d, i, region_damage);  // region_add
+    }
+    if (hit_kind != 4) {
+        f32 lowest = 50.0f;
+        for (s32 i = 0; i < 4; i++)
+            if (wf<f32>(d, 0x2A4 + 4u * (u32)i) <= lowest)
+                lowest = wf<f32>(d, 0x2A4 + 4u * (u32)i);
+        if (wf<f32>(d, 0x2A4 + 4u * (u32)hit_kind) <= lowest)
+            d->weakest_region = (u8)hit_kind;
+    }
+    s32 att_spirit_gain = mem_s8(move_rec + 7);  // the attacker's spirit
+    if (att->state != state::GroundHoldDefender && att->health < 49)
+        att_spirit_gain += 3;
+    if (att->bonus_flags & bonus_flags::Bled) {
+        att_spirit_gain += mem_s8(0x801535C0 + (u32)(s32)mem_s8(att->attrs + 5));
+        if (att_spirit_gain < 0)
+            att_spirit_gain = 0;
+    }
+    wrestler_add_spirit(att, att_spirit_gain);
+    s32 d_spirit_gain = mem_s8(move_rec + 8);  // the defender's
+    if (d->bonus_flags & bonus_flags::Bled)
+        d_spirit_gain += mem_s8(0x801535C0 + (u32)(s32)mem_s8(d->attrs + 5));
+    wrestler_add_spirit(d, d_spirit_gain);
+    spirit_update(d, 3);
+    att->flags_ee |= flags_ee::DamageExchanged;
+    d->flags_ee |= flags_ee::DamageExchanged;
+    return damage;
+}
+
+// N64 0x8013067C: adds `amount` to w's body-region value `region` (the f32 array at +0x2A4, No
+// Mercy's +0x2C4 regions) and clamps it at 0 from below (a double compare).
+void region_add(Wrestler *w, s32 region, f32 amount) {
+    f32 value = wf<f32>(w, 0x2A4 + 4u * (u32)region) + amount;
+    wf<f32>(w, 0x2A4 + 4u * (u32)region) = value;
+    if ((f64)value < 0.0)
+        wf<f32>(w, 0x2A4 + 4u * (u32)region) = 0.0f;
+}
+
+// N64 0x80133834: whether w goes over the side of the ring the d-pad / bounds bits `dpad` (& 0xF00)
+// name, and which side (w->dir).
+// - A diagonal (0x900 / 0x500 / 0x600 / 0xA00: sides 0-3) moves on to the next side (+1, & 3) when
+//   w's facing is 513-1535 off the side's angle (table 0x80153C10).
+// - A straight one is 0x800 / 0x100 / 0x400 / 0x200 (sides 0-3).
+// - Then with hit_flags bit 0x00800000 the facing must be within 226 of the side's angle, without it
+//   at least 1821 off; if so w->dir is the side and 1 is returned, else 0.
+s32 knockdown_dir_from_zone(Wrestler *w, u16 dpad) {
+    u32 zone_bits = dpad & 0xF00;
+    s32 side;
+    if (dpad_diagonal_quadrant((u16)zone_bits) != ring_corner::None) {
+        if (zone_bits == 0x900) side = ring_side::Far;
+        else if (zone_bits == 0x500) side = ring_side::Right;
+        else if (zone_bits == 0x600) side = ring_side::Near;
+        else if (zone_bits == 0xA00) side = ring_side::Left;
+        else VP_UNDECOMPILED("side from the caller's s1");  // ? unreachable: the quadrant test admits only these four
+        s32 off = abs_i(angle_diff(mem_s32(A_SIDE_ANGLES + 4u * (u32)side), w->facing));  // angle_diff
+        if ((u32)(off - 513) < 1023)
+            side = (side + 1) & 3;
+    } else {
+        if (zone_bits == 0x800) side = ring_side::Far;
+        else if (zone_bits == 0x100) side = ring_side::Right;
+        else if (zone_bits == 0x400) side = ring_side::Near;
+        else if (zone_bits == 0x200) side = ring_side::Left;
+        else VP_UNDECOMPILED("side from the caller's s1");  // ? the original keeps whatever its caller left in s1
+    }
+    s32 off = abs_i(angle_diff(mem_s32(A_SIDE_ANGLES + 4u * (u32)side), w->facing));  // angle_diff
+    u32 back = (w->hit_flags >> 23) & 1;
+    if (back && off < 227) {
+        w->dir = (s16)side;
+        return 1;
+    }
+    if (!back && !(off < 1821)) {
+        w->dir = (s16)side;
+        return 1;
+    }
+    return 0;
+}
+
+// N64 0x80134850: the wrestlers w's attack `kind` can reach, in out[0..3] (-1 filled, -1 ended), the
+// opponent moved to the front.
+// - Each kind gives a place mask the target must not have (`skip`), one it must have (`need`, -1
+//   any) and a state that passes regardless (`pass`, -1 none), tested against the target's
+//   (+0x72 << 16 | flags5c).
+// - Targets with +0x18 == -1 and w itself are left out, and kind 0 (a grab) leaves out w's partner.
+// - Kinds 5 / 8 / 9 / 12 depend on the animation frame against anim_player[8..9]:
+//   - in the window: skip 517 / pass 139;
+//   - on its last frame: (kind 9 or anim_player[6] 2) skip 5 / need 512 / pass 139, or else skip
+//     517 / pass 139;
+//   - anywhere else nothing is collected.
+void hit_candidates(Wrestler *w, s32 kind, s32 *out) {
+    for (s32 i = 3; i >= 0; i--)
+        out[i] = -1;
+    s32 need = -1;
+    s32 pass = -1;
+    u32 skip;
+    if ((u32)kind >= 26)
+        VP_UNDECOMPILED("kind >= 26: skip mask from a stale t1");  // ? the original goes on with t1 unset
+    switch (kind) {
+    case 0: {
+        u32 flags = w->flags78;
+        if (flags & flags78::Grab) {
+            skip = 0x30013;
+            need = flags5c::Running;
+        } else if (flags & flags78::FromApron) {
+            skip = 115;
+        } else {
+            u16 place = w->flags5c;
+            if ((place & flags5c::InRing) || (place & flags5c::RaisedPlace))
+                skip = 35;
+            else
+                skip = 3;
+            pass = state::LockupDefender;  // 0x55
+        }
+        break;
+    }
+    case 1: case 10: case 13: case 21: case 22: case 25:
+        skip = (flags5c::Busy | flags5c::Aerial | flags5c::Down);
+        break;
+    case 3:
+        skip = (flags5c::Busy | flags5c::Aerial | flags5c::Down);
+        pass = state::ApronDodge;
+        break;
+    case 23:
+        skip = (flags5c::Busy | flags5c::Aerial | flags5c::InRing | flags5c::Down);
+        pass = state::ApronDodge;
+        break;
+    case 5: case 8: case 9: case 12: {
+        s32 frame = w->anim_frame;
+        if (!(frame < (s32)w->anim_player[8]) && frame < (s32)w->anim_player[9]) {
+            skip = (flags5c::Busy | flags5c::Aerial | flags5c::Down);
+            pass = state::CarryDefender;  // 0x8B
+            break;
+        }
+        if (w->anim_frame != (s32)w->anim_player[9])
+            return;  // outside the window: nothing collected
+        skip = (flags5c::Busy | flags5c::Aerial);
+        if (kind == 9 || w->anim_player[6] == 2)
+            need = flags5c::Down;
+        else
+            skip = (flags5c::Busy | flags5c::Aerial | flags5c::Down);
+        pass = state::CarryDefender;  // 0x8B
+        break;
+    }
+    case 15: case 16:
+        skip = (flags5c::Busy | flags5c::Aerial);
+        pass = state::CarryDefender;  // 0x8B
+        break;
+    case 17:
+        skip = (flags5c::Busy | flags5c::Aerial | flags5c::OnApron | flags5c::OnFloor | flags5c::RaisedPlace | flags5c::Down);
+        break;
+    case 18:
+        skip = (flags5c::Busy | flags5c::Aerial | flags5c::InRing | flags5c::OnFloor);
+        break;
+    case 19:
+        skip = (flags5c::Busy | flags5c::Aerial | flags5c::InRing | flags5c::OnApron | flags5c::RaisedPlace | flags5c::Down);
+        break;
+    case 2: case 4: case 6: case 7: case 11: case 14:
+        skip = (flags5c::Busy | flags5c::Aerial);
+        need = flags5c::Down;
+        break;
+    case 20:
+        skip = 0x100005;
+        need = 0x40000;
+        break;
+    case 24:
+        skip = (flags5c::Busy | flags5c::Aerial | flags5c::InRing | flags5c::OnApron | flags5c::Down);
+        break;
+    default:
+        skip = 0;  // not reached (VP_UNDECOMPILED above)
+        break;
+    }
+    s32 *next = out;
+    for (s32 i = 0; i < 4; i++) {
+        if (i == w->slot)
+            continue;
+        Wrestler *target = &g_wrestlers[i];
+        if (target->roster_id == -1)
+            continue;
+        u32 bits = (u32)target->flags_72 << 16 | target->flags5c;
+        if (target->state != pass) {
+            if (bits & skip)
+                continue;
+            if (!(bits & (u32)need))  // need -1: any bit at all (a target with none is still left out)
+                continue;
+        }
+        if (kind == 0 && i == w->partner)
+            continue;
+        *next++ = i;
+    }
+    if (out[0] == -1)
+        return;
+    for (s32 *entry = out; *entry != -1; entry++) {
+        s32 slot = *entry;
+        if (slot == w->opponent) {
+            if (entry != out) {
+                s32 first = out[0];
+                out[0] = slot;
+                *entry = first;
+            }
+            return;
+        }
+    }
+}
+
+// N64 0x80135E90: keeps a wrestler in an attacking state inside the ring bounds.
+// - With flags5c 0x20: states 0x08 and 0x26-0x27 at scale 2 on joints 14 (bits 1-3), every other
+//   state at scale 2 on joints 0xFFFFE (point_120 and joints 2-19).
+// - Otherwise by state:
+//   - 0x08, 0x22, 0x26, 0x27, 0x2B, 0x2C at scale 2 on joints 14;
+//   - 0x1A the same once the animation frame passes anim_player[9];
+//   - 0x07, 0x23-0x25, 0x28-0x2A, 0x6A, 0x6B as the first set until the frame passes
+//     anim_player[9], then at scale 4 on joints 0xFFFFE;
+//   - any other state nothing.
+void strike_keep_in_bounds(Wrestler *w) {
+    if (w->flags5c & flags5c::OnFloor) {
+        s16 current = w->state;
+        if (current == state::RunningWeaponStrike ||
+            (current >= state::RunningWeaponStrike && current < state::WeaponGroundAttack &&
+             current >= state::WeaponSwingLight)) {
+            keep_in_bounds_self(w, 2.0f, 0, 14);
+            return;
+        }
+        keep_in_bounds_self(w, 2.0f, 0, 0x000FFFFE);
+        return;
+    }
+    s16 offset = (s16)(w->state - state::RunningShoulderBlock);
+    if ((u32)(s32)offset >= 101)
+        return;
+    switch (offset) {
+    case state::CornerReboundStrike - 7:  // 0x1A
+        if ((s32)w->anim_player[9] < w->anim_frame)
+            break;  // to the scale-2 bounds
+        return;
+    case state::RunningShoulderBlock - 7:  // 0x07
+    case state::StrongStrike - 7: case state::StrikeAtRunner - 7: case state::GetUpAttack - 7:
+    case state::WeaponGroundAttack - 7: case state::BreakUpPinOrHold - 7: case state::RunningBreakUpPinOrHold - 7:
+    case state::BareHandedGroundAttack - 7: case state::RunningGroundAttack - 7:  // 0x6A, 0x6B
+        if ((s32)w->anim_player[9] < w->anim_frame) {
+            keep_in_bounds_self(w, 4.0f, 0, 0x000FFFFE);
+            return;
+        }
+        break;
+    case state::RunningWeaponStrike - 7:  // 0x08
+    case state::Strike - 7:  // 0x22
+    case state::WeaponSwingLight - 7: case state::WeaponSwingHard - 7:  // 0x26, 0x27
+    case state::StrikeAtOpponentSlumpedInCorner - 7: case state::StrikeAtOpponentHeldUpsideDown - 7:  // 0x2B, 0x2C
+        break;
+    default:
+        return;
+    }
+    keep_in_bounds_self(w, 2.0f, 0, 14);
+}
+
+// N64 0x8014F6C8: buttons 0x02 with both wrestlers' flags5c sharing a bit of 0x68: drops self's
+// weapon and starts a paired move on the opponent (wrestler_pair_set_state_move), in this order of tests:
+// - the opponent's flags5c 0x200 without 0x01 and within 100 of its lying body
+//   (running_ground_attack_check) -> 57 / 58 (0x39 / 0x3A, No Mercy's flip-over pair);
+// - the opponent in 53 (0x35, dazed) under 85 away -> 153 / 154 (0x99 / 0x9A, the spin of a dazed
+//   opponent);
+// - the opponent's frame_flags 0x01 without 0x02 under 120 away -> 63 / 64 (0x3F / 0x40).
+// Returns 1 when a pair started.
+// No Mercy: input_c_left_held (0x8013EE00). Only its anyone part: no guest referee, no weapon use, no
+// taunt when none applies.
+s32 input_c_left_held(WrestlerCtx *ctx) {
+    if (!(ctx->buttons & btn::CLeft))
+        return 0;
+    if (((ctx->self->flags5c & ctx->rec_a->flags5c) & (flags5c::InRing | flags5c::OnFloor | flags5c::RaisedPlace)) == 0)
+        return 0;
+    Wrestler *o = ctx->rec_a;
+    // the asm reads +0x5C as one 32-bit word (flags5c, flags88): flags5c 0x200 set, 0x01 clear
+    if ((((u32)o->flags5c << 16 | o->flags88) & 0x02010000) == 0x02000000 &&
+        running_ground_attack_check(ctx->self, ctx->rec_a, 100.0f, nullptr, 0)) {
+        weapon_release(ctx->self);  // drops the weapon
+        wrestler_pair_set_state_move(ctx->self, state::FlipDownedOpponentAttacker, ctx->rec_a,
+                                     state::FlipDownedOpponentDefender);  // 0x39 / 0x3A
+        return 1;
+    }
+    if (ctx->rec_a->state == state::Dazed && (f64)ctx->opp_distance < 85.0) {  // 0x35
+        weapon_release(ctx->self);
+        wrestler_pair_set_state_move(ctx->self, state::SpinDazedOpponentAttacker, ctx->rec_a,
+                                     state::SpinDazedOpponentDefender);  // 0x99 / 0x9A
+        return 1;
+    }
+    u8 opp_frame_flags = ctx->rec_a->frame_flags;
+    if (!(opp_frame_flags & frame_flags::CornerSlumped))
+        return 0;
+    if (opp_frame_flags & frame_flags::CornerSlumpRising)
+        return 0;
+    if (!((f64)ctx->opp_distance < 120.0))
+        return 0;
+    weapon_release(ctx->self);
+    wrestler_pair_set_state_move(ctx->self, state::CornerPlaceOnTopAttacker, ctx->rec_a,
+                                 state::CornerPlaceOnTopDefender);  // 0x3F / 0x40
+    return 1;
+}
 }  // namespace vpw2

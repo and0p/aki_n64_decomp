@@ -6,7 +6,8 @@ namespace nm {
 
 namespace {
 
-// The animation tables loaded from file 703 (pointers at 0x8006A220 / 0x8006A224), indexed from
+// The animation tables (pointers at 0x8006A220, the index built from the animation files' first 4 bytes,
+// and 0x8006A224, file 703's records), indexed from
 // the first generic animation, 11737.
 u32 anim_index(s32 anim) { return mem_u32(0x8006A220) + 4 * (u32)(anim - 11737); }
 u32 anim_record(s32 anim) { return mem_u32(A_ANIM_RECORDS) + 36 * (u32)(anim - 11737); }
@@ -115,7 +116,8 @@ void model_pose_in_place(Wrestler *w, Vec3 *lean, s32 mode) {
 // - y follows the angle to it (8 degrees a frame, at most 67.5), only on the apron (location 0x02), a
 //   ladder (0x08) or in 12092, squatting up on the corner ready to pounce.
 // - x follows its height (4 a frame, at most 30).
-// - Returns 0 (and no lean) when not standing.
+// - Returns 0 (and a zeroed lean) without flags8a 0x100 (HeadLook), which standing sets each frame, as do some steps
+//   of other states (the block, the corner perch, the approach to a downed opponent, the ladder).
 s32 head_look_update(s32 slot, Vec3 *lean) {
     Wrestler *w = &g_wrestlers[slot];
     if (!(w->flags8a & flags8a::HeadLook)) {

@@ -1,7 +1,6 @@
 // Declarations for nm_ovla_01.cpp: the start of ovl_a (0x800D9960-0x800DACD4), the shared base the menu-side
 // overlays (ovl_b / ovl_c / ovl_d) run on: its entry and session loop, set-up / teardown, the per-frame tick and
-// draw, the menu pad reader, the 175-bit save flag block and the 9 flag tables. Static decomp, not yet run against a
-// recording.
+// draw, the menu pad reader, the 175-bit save flag block and the 9 flag tables.
 #pragma once
 #include "nm_funcs.h"
 

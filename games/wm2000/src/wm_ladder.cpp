@@ -219,4 +219,448 @@ void state_B8_run_at_cage_climber() {
     state_B8_run_at_cage_climber_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
+// N64 0x800F4D30: state 0xB6, the whip into the cage: the handler only passes the context block
+// (0x801588F0) to its worker, state_B6_cage_whip_attacker_body (0x800F9138).
+void state_B6_cage_whip_attacker() {
+    state_B6_cage_whip_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x800F4D50: state 0xB7, whipped into the cage: the handler only passes the context block (0x801588F0)
+// to its worker, state_B7_cage_whip_defender_body (0x800F94DC).
+void state_B7_cage_whip_defender() {
+    state_B7_cage_whip_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x800F842C: a paired scripted move driven by button presses (state_step 0-4).
+// - 0: pair_scripted_place, anim 6534 (mode 2), aux_timer = (140 - spirit) / 8, slide_frames 0, then on to 1.
+// - 1: pair_slide_step; when it reports done, step 2.
+// - 2: on the last animation frame, anim 6535 (mode 1), step 3.
+// - 3: slide 4.0 and keep in bounds; on the last animation frame with state_counter bit 0 clear, anim 6536
+//   (mode 3) and step 4; with it set, clear it. Then each press of 0xC031 sets state_counter bit 0, counts
+//   slide_frames; every second press, with the opponent in flags40 0x80 at w's dir zone, +1 spirit to w and
+//   -1 to the opponent; once slide_frames passes aux_timer, flags_f7 0x01 and slide_frames 0.
+// - 4: slide 4.0, keep in bounds, move_event(ctx, 0).
+void state_AB_cage_climb_start_body(u32 ctx) {
+    Wrestler *w;
+    switch ((u32)(s32)g_cur_wrestler->state_step) {  // sltiu: unsigned < 5
+    case 0:
+        pair_scripted_place(g_cur_wrestler, nullptr, 0);
+        wrestler_set_anim(g_cur_wrestler, 6534, 2);
+        w = g_cur_wrestler;
+        w->aux_timer = (s16)((140 - (s32)w->spirit) / 8);  // signed division (bltzl +7, sra 3)
+        g_cur_wrestler->slide_frames = 0;
+        g_cur_wrestler->state_step++;
+        // fall through
+    case 1:
+        if ((s8)pair_slide_step(g_cur_wrestler, nullptr) == 0)  // tests the low byte
+            return;
+        g_cur_wrestler->state_step++;
+        return;
+    case 2:
+        w = g_cur_wrestler;
+        if (w->anim_frames_left != 1)
+            return;
+        wrestler_set_anim(w, 6535, 1);
+        g_cur_wrestler->state_step++;
+        return;
+    case 3:
+        wrestler_slide(g_cur_wrestler, 4.0f);
+        keep_in_bounds_self(g_cur_wrestler, 4.0f, 0, 2);
+        w = g_cur_wrestler;
+        if (w->anim_frames_left == 1) {
+            u16 counter = w->state_counter;
+            if (!(counter & 0x1)) {
+                wrestler_set_anim(w, 6536, 3);
+                g_cur_wrestler->state_step++;
+                return;
+            }
+            w->state_counter = counter & 0xFFFE;
+        }
+        if (!(g_cur_pressed & (btn::A | btn::B | btn::L | btn::R | btn::CRight)))  // ctx +0x1E
+            return;
+        g_cur_wrestler->state_counter |= 0x1;
+        g_cur_wrestler->slide_frames++;
+        w = g_cur_wrestler;
+        if (!(w->slide_frames & 0x1)) {
+            Wrestler *o = g_cur_opponent;
+            if ((o->flags40 & flags40::CageWall) && o->ring_zone == w->dir) {
+                wrestler_add_spirit(w, 1);
+                wrestler_add_spirit(g_cur_opponent, -1);
+                w = g_cur_wrestler;
+            }
+        }
+        if (w->aux_timer < w->slide_frames) {  // lh: aux_timer read signed
+            w->flags_f7 |= flags_f7::ShakingClimber;
+            g_cur_wrestler->slide_frames = 0;
+        }
+        return;
+    case 4:
+        wrestler_slide(g_cur_wrestler, 4.0f);
+        keep_in_bounds_self(g_cur_wrestler, 4.0f, 0, 2);
+        move_event(ctx, 0);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x800F9690: a slide toward the ropes with a window for a rope press (state_step 0-1).
+// - 0: anim 6533 (mode 3); dir = the ring side side_point finds ahead of point_120 by facing; step 1.
+// - 1: slide 2.0.
+//   - Up to the frame in +0x431: keep in bounds (4.0, joints 2); a wall met, state_counter bit 0 clear, and the
+//     frame at least +0x430: past +0x431 releases, else with a wall bit of the side's d-pad bits (0x8014E630
+//     by dir) flags_f7 0x01 and state_counter 0x01.
+//   - Past +0x431: flags_f7 0x01 cleared and keep in bounds (4.0, 0xFFFFE).
+//   - Then move_event(ctx, 0).
+void state_B8_run_at_cage_climber_body(u32 ctx) {
+    Wrestler *w = g_cur_wrestler;  // ctx +0x08
+    switch (w->state_step) {
+    case 0: {
+        wrestler_set_anim(w, 6533, 3);
+        w = g_cur_wrestler;
+        s32 side = side_point(&w->point_120, w->facing, nullptr);  // a2 = 0: no point out
+        g_cur_wrestler->dir = (s16)side;
+        g_cur_wrestler->state_step++;
+        break;
+    }
+    case 1: {
+        wrestler_slide(w, 2.0f);
+        w = g_cur_wrestler;
+        // +0x430 / +0x431: u8 frame numbers (the press window's first and last frames)
+        s32 release = (s32)w->anim_player[9] < w->anim_frame;
+        if (!release) {
+            u32 walls = keep_in_bounds_self(w, 4.0f, 0, 2);
+            if (walls != 0) {
+                w = g_cur_wrestler;
+                if (!(w->state_counter & 0x1)) {
+                    s16 frame = w->anim_frame;
+                    if (!(frame < (s32)w->anim_player[8])) {
+                        if ((s32)w->anim_player[9] < frame) {
+                            release = 1;
+                        } else if (walls & mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)w->dir)) {
+                            // 0x8014E630: the side d-pad bits by ring zone (u16)
+                            w->flags_f7 |= flags_f7::ShakingClimber;
+                            g_cur_wrestler->state_counter |= 0x1;
+                        }
+                    }
+                }
+            }
+            if (!release) {
+                w = g_cur_wrestler;
+                release = (s32)w->anim_player[9] < w->anim_frame;
+            }
+        }
+        if (release) {
+            w = g_cur_wrestler;
+            w->flags_f7 &= (u16)~flags_f7::ShakingClimber;
+            keep_in_bounds_self(g_cur_wrestler, 4.0f, 0, 0xFFFFE);
+        }
+        move_event(ctx, 0);
+        break;
+    }
+    }
+}
+
+// N64 0x80110ABC: AI modes 25 and 26, back into the ring from outside: step 0 (standing) clears the timer,
+// may turn 26 into 25 (cage match type 0x200 without rule 0x40, no flags_e9 0x08, wrestler_may_act false),
+// then holds R when armed (flags_ef 0x01) unless trait +38 is 3, else goes to step 1; step 1 holds the
+// d-pad toward the ring centre (every 32 frames from its position's angle, turned round), with C-up pressed
+// (25) or C-down held (26), until state 0x7A / 0x9F (step 2). Mode 0 on end_flags 0x01 or an unexpected
+// state.
+// - Step 0: block (0x4F): wait; not standing: mode 0. Standing: timer 0; end_flags 0x01: mode 0; the 26 to
+//   25 switch (no return); armed with trait +38 not 3: held R; else step 1.
+// - Step 1:
+//   - the direction every 32 frames into pending; 25: pressed C-up, held pending; 26: held pending | C-down;
+//   - running (3): nothing; standing (1): in the cage match on the floor (flags40 0x10), mode 0;
+//     0x7A / 0x9F: step 2; else mode 0;
+//   - then end_flags 0x01: mode 0.
+// - Step 2: mode 0 (the test is always true).
+void ai_mode_25_apron() {
+    auto set_mode = [](s16 mode) {
+        g_ai_cur_block->mode = mode;
+        g_ai_cur_block->step = 0;
+        g_ai_cur_block->timer = 0;
+        g_ai_cur_block->opp_state = (s16)(u16)g_ai_opp->state;
+        g_ai_cur_block->flags = (u16)(g_ai_cur_block->flags & 0xFFFC);
+    };
+    AiBlock *block = g_ai_cur_block;
+    s16 step = (s16)block->step;  // read lh
+    if (step == 0) {
+        Wrestler *self = g_ai_self;
+        s16 own_state = self->state;
+        if (own_state == state::Blocking)  // 0x4F block: wait
+            return;
+        if (own_state != state::Standing) {  // not standing
+            set_mode(ai_mode::Think);  // think
+            return;
+        }
+        block->mode_timer = 0;
+        if (self->end_flags & end_flags::Out) {
+            set_mode(ai_mode::Think);  // think
+            return;
+        }
+        if (block->mode == ai_mode::HeadForRingAlternate && (g_match_type & match_type::Tag) &&
+            !(g_match_rules & match_rules::NoTag) && !(self->flags_e9 & flags_e9::Legal) &&
+            !(u8)wrestler_may_act(self))
+            set_mode(ai_mode::HeadForRing);  // and go on
+        if ((g_ai_self->flags_ef & flags_ef::HoldingWeapon) && mem_s8(A_AI_TRAIT_38) != 3) {
+            g_ai_cur_block->held = btn::R;  // 16
+            return;
+        }
+        g_ai_cur_block->step = (u16)(g_ai_cur_block->step + 1);
+        return;
+    }
+    if (step == 1) {
+        block->mode_timer = (u16)(block->mode_timer - 1);
+        if ((s16)block->mode_timer <= 0) {
+            // The d-pad toward the ring centre: the angle of its position, turned round, as a direction.
+            s32 angle = vec_xz_angle(g_ai_self->pos.x, g_ai_self->pos.z);
+            s32 dir = angle_dir8_back(angle);
+            block = g_ai_cur_block;
+            block->pending = mem_u16(A_DIR8_BUTTONS + 2u * (u32)(s32)(s16)dir);  // the d-pad by dir8
+            block->mode_timer = 32;
+        }
+        block = g_ai_cur_block;
+        if (block->mode == ai_mode::HeadForRing) {
+            u16 pending = block->pending;
+            block->pressed = btn::CUp;  // 8
+            block->held = pending;
+            block = g_ai_cur_block;
+        }
+        if (block->mode == ai_mode::HeadForRingAlternate)
+            block->held = (u16)(block->pending | btn::CDown);
+        Wrestler *self = g_ai_self;
+        s16 own_state = self->state;
+        if (own_state == state::Running) {
+            // run: go on
+        } else if (own_state == state::Standing) {  // stand
+            if ((g_match_type & match_type::Tag) && !(g_match_rules & match_rules::NoTag) &&
+                !(self->flags_e9 & flags_e9::Legal) && (self->flags40 & flags40::OnApron))
+                set_mode(ai_mode::Think);  // think
+        } else if (own_state == state::ClimbOnto || own_state == state::ThroughRopesIntoRing) {  // 0x7A climb onto, 0x9F
+            g_ai_cur_block->step = (u16)(g_ai_cur_block->step + 1);
+        } else {
+            set_mode(ai_mode::Think);  // think
+        }
+        if (g_ai_self->end_flags & end_flags::Out)
+            set_mode(ai_mode::Think);  // think
+        return;
+    }
+    if (step == 2) {
+        s16 own_state = g_ai_self->state;
+        // ? the original tests (state != 0x7A) | (state != 0x9F), true for every state: mode 0 every time
+        if ((own_state != state::ClimbOnto) | (own_state != state::ThroughRopesIntoRing))
+            set_mode(ai_mode::Think);  // think
+    }
+}
+
+// N64 0x800F4C50: state 0xAF: the handler only passes the context block (0x801588F0) to its worker
+// (0x800F8A4C, still state_AF_cage_yank_defender_body in the symbols; animation 6529, next to the cage
+// yank's 6528, likely the side being yanked).
+void state_AF_cage_yank_defender() {
+    state_AF_cage_yank_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x800F4CD0: state 0xB3: the handler only passes the context block (0x801588F0) to its worker
+// (0x800F8C58, still state_B3_cage_wall_turn_to_opponent_body in the symbols; animations 6524 / 6525, then 6482).
+void state_B3_cage_wall_turn_to_opponent() {
+    state_B3_cage_wall_turn_to_opponent_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x800F4CF0: state 0xB4: the handler only passes the context block (0x801588F0) to its worker
+// (0x800F8D00, still state_B4_cage_escape_body in the symbols; animations 6489 / 6493, marks the opponent).
+void state_B4_cage_escape() {
+    state_B4_cage_escape_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x800F8A4C: a move that lifts the wrestler to height 308 over aux_timer frames (state_step 0-1).
+// - 0: anim 6529 (mode 14), aux_timer 12, step 1.
+// - 1: while aux_timer > 0, pos.y moves 1/aux_timer of the way to 308 (f64) and aux_timer counts down; past
+//   the frame in +0x439, flags40 0xB8 cleared and 0x08 set and keep in bounds; then move_event(ctx, 599).
+void state_AF_cage_yank_defender_body(u32 ctx) {
+    Wrestler *w = g_cur_wrestler;  // ctx +0x08
+    switch (w->state_step) {
+    case 0:
+        wrestler_set_anim(w, 6529, 14);
+        g_cur_wrestler->aux_timer = 12;
+        g_cur_wrestler->state_step++;
+        break;
+    case 1: {
+        s16 frames_left = w->aux_timer;  // lh: read signed
+        if (frames_left > 0) {
+            f64 y = (f64)w->pos.y;
+            w->pos.y = (f32)(y + (308.0 - y) / (f64)(s32)frames_left);
+            g_cur_wrestler->aux_timer--;
+        }
+        w = g_cur_wrestler;
+        // +0x439: a u8 frame number (the frame the wrestler is back in the ring)
+        if ((s32)w->anim_player[17] < w->anim_frame) {
+            w->flags40 &= (u16)~flags40::AnyPlace;
+            g_cur_wrestler->flags40 |= flags40::InRing;
+            keep_in_bounds_self(g_cur_wrestler, 4.0f, 0, 0xFFFFE);
+        }
+        move_event(ctx, 599);
+        break;
+    }
+    }
+}
+
+// N64 0x800F8C58: turn to one side (state_step 0-1): anim 6524 or 6525 (mode 14) by the sign of the angle
+// from the wrestler's ring-zone side angle to the opponent; on the last animation frame anim 6482 (mode 14)
+// and state 1.
+void state_B3_cage_wall_turn_to_opponent_body(u32 ctx) {
+    Wrestler *w = g_cur_wrestler;  // ctx +0x08
+    switch (w->state_step) {
+    case 0: {
+        // ctx +0x38: the angle to the opponent; angle_diff: angle_diff
+        s32 diff = angle_diff(mem_s32(A_SIDE_ANGLES + 4u * (u32)(s32)w->ring_zone), mem_s32(ctx + 0x38));
+        s32 anim = ((diff >> 31) & 0x197D) | 0x197C;  // 6525 when diff < 0, else 6524
+        wrestler_set_anim(g_cur_wrestler, anim, 14);
+        g_cur_wrestler->state_step++;
+        break;
+    }
+    case 1:
+        if (w->anim_frames_left != 1)
+            break;
+        wrestler_set_anim(w, 6482, 14);
+        wrestler_set_state_now(g_cur_wrestler, state::Standing);
+        break;
+    }
+}
+
+// N64 0x800F8D00: a jump down from a height (state_step 0-3).
+// - 0: anim 6489 (mode 9), step 1.
+// - 1: on the last animation frame: the opponent's end_flags 0x100 and pair_other = this slot; facing the
+//   side angle of the ring zone (0x8014E600), step_vec (0, -2.61, 0), anim 6493 (mode 9), step 2.
+// - 2: on the last animation frame wrestler_restart_anim(6493, 8); otherwise translate by step_vec and, below
+//   height 218, anim 6484 (mode 14), step 3.
+// - 3: when the animation is over: anim_end_apply, flags40 0xB8 cleared and 0x20 set (on the floor),
+//   pos.y 0, state 51.
+void state_B4_cage_escape_body(u32 ctx) {
+    Wrestler *w = g_cur_wrestler;  // ctx +0x08
+    switch (w->state_step) {
+    case 0:
+        wrestler_set_anim(w, 6489, 9);
+        g_cur_wrestler->state_step++;
+        break;
+    case 1:
+        if (w->anim_frames_left != 1)
+            break;
+        g_cur_opponent->end_flags |= end_flags::CageEscaped;
+        g_cur_opponent->pair_other = (s8)(u8)g_cur_slot;  // lbu ctx +0x00, sb
+        w = g_cur_wrestler;
+        // 0x8014E600: s32 per side (No Mercy's A_SIDE_IN_ANGLES)
+        w->facing = mem_s32(A_SIDE_IN_ANGLES + 4u * (u32)(s32)w->ring_zone);
+        g_cur_wrestler->step_vec.x = 0.0f;
+        g_cur_wrestler->step_vec.z = 0.0f;
+        g_cur_wrestler->step_vec.y = -2.61f;  // 0xC0270A3D
+        wrestler_set_anim(g_cur_wrestler, 6493, 9);
+        g_cur_wrestler->state_step++;
+        break;
+    case 2:
+        if (w->anim_frames_left == 1) {
+            wrestler_restart_anim(w, 6493, 8);
+            break;
+        }
+        wrestler_translate(w, &w->step_vec);  // translate (No Mercy wrestler_translate)
+        w = g_cur_wrestler;
+        if (!((f64)w->pos.y < 218.0))
+            break;
+        wrestler_set_anim(w, 6484, 14);
+        g_cur_wrestler->state_step++;
+        break;
+    case 3:
+        if (w->anim_frames_left > 0)
+            break;
+        anim_end_apply(w);
+        g_cur_wrestler->flags40 &= (u16)~flags40::AnyPlace;
+        g_cur_wrestler->flags40 |= flags40::OnFloor;
+        g_cur_wrestler->pos.y = 0.0f;  // sw zero
+        wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);
+        break;
+    }
+}
+
+// N64 0x800F9BA8: a side point of w for the ropes test: joint `kind` of w (the 16-byte joint records at +0x9C)
+// turned by the side angle of w's own ring zone (A_SIDE_ANGLES), written to the RDRAM Vec3 at `out`.
+// - Then out.z takes the joint's +4 word.
+// - out.x is moved by the s8 table 0x8014D210[zone][w->ring_zone]: 2 pushes it 1120 toward the middle
+//   (x < 0: +1120, else -1120), any other value adds value x 560.
+void cage_wall_unfold_point(Wrestler *w, s16 zone, s16 kind, u32 out) {
+    s32 side_angle = mem_s32(A_SIDE_ANGLES + 4u * (u32)(s32)w->ring_zone);
+    s32 angle = angle_diff(0, side_angle);
+    const Vec3 *joint = (const Vec3 *)((u8 *)w + 0x9C + 16 * (s32)kind);  // x at +0, z at +8 of the record
+    // out lives in RDRAM: copy it through a host Vec3 for point_at_offset (which writes x and z only).
+    Vec3 point = {mem_f32(out), mem_f32(out + 4), mem_f32(out + 8)};
+    point_at_offset(nullptr, joint, angle, &point);
+    mem_wf32(out, point.x);
+    mem_wf32(out + 8, point.z);
+    // ? the joint record's +4 word (y) is stored over out.z (swc1 +8), replacing the turned z just written.
+    mem_wf32(out + 8, wf<f32>(w, 0xA0 + 16 * (s32)kind));
+    s8 push = mem_s8(0x8014D210 + 4u * (u32)(s32)zone + (u32)(s32)w->ring_zone);
+    f64 new_x;
+    if (push == 2) {
+        f64 x = (f64)mem_f32(out);
+        if (x < 0.0)
+            new_x = 1120.0 + x;
+        else
+            new_x = x - 1120.0;
+    } else {
+        new_x = (f64)mem_f32(out) + (f64)(s32)push * 560.0;
+    }
+    mem_wf32(out, (f32)new_x);
+}
+
+// N64 0x801415E8: the drop-down spot outside the ring side `dir` (pair_scripted_place).
+// - First 170 out along the side: dir 0: z = 170; 1: x = 170; 2: z = -170; 3: x = -170 (other values: nothing).
+// - When the other is on the cage wall (flags40::CageWall, 0x80) on the same side, below y 400 and within 20 along the side:
+//   moved 20 past it (away from it).
+// - Then pulled back 40 towards the middle when that puts it more than 185 along the side.
+// - Along the side is z for an odd dir, x for an even one.
+void cage_drop_down_target(Wrestler *w, Wrestler *other, Vec3 *target) {
+    switch (w->dir) {
+    case ring_side::Far: target->z = 170.0f; break;
+    case ring_side::Right: target->x = 170.0f; break;
+    case ring_side::Near: target->z = -170.0f; break;
+    case ring_side::Left: target->x = -170.0f; break;
+    default: break;
+    }
+    if (!(other->flags40 & flags40::CageWall))
+        return;
+    s16 dir = w->dir;
+    if (other->ring_zone != dir)
+        return;
+    if (!((f64)other->point_120.y < 400.0))
+        return;
+    f32 along;
+    if (dir & 1)
+        along = other->point_120.z - w->point_120.z;
+    else
+        along = other->point_120.x - w->point_120.x;
+    if (!((f64)absf(along) < 20.0))
+        return;
+    f64 gap = (f64)along;
+    if (w->dir & 1) {  // lhu
+        if (gap < 0.0)
+            target->z = (f32)((f64)target->z + (gap + 20.0));
+        else
+            target->z = (f32)((f64)target->z - (20.0 - gap));
+    } else {
+        if (gap < 0.0)
+            target->x = (f32)((f64)target->x + (gap + 20.0));
+        else
+            target->x = (f32)((f64)target->x - (20.0 - gap));
+    }
+    if (w->dir & 1) {  // lhu
+        if (185.0 < (f64)absf(target->z)) {
+            f64 z = (f64)target->z;
+            target->z = (z < 0.0) ? (f32)(z + 40.0) : (f32)(z - 40.0);
+        }
+    } else {
+        if (185.0 < (f64)absf(target->x)) {
+            f64 x = (f64)target->x;
+            target->x = (x < 0.0) ? (f32)(x + 40.0) : (f32)(x - 40.0);
+        }
+    }
+}
 }  // namespace wm2000

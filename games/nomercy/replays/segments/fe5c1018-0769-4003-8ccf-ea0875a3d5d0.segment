@@ -1,0 +1,20 @@
+dj-segment 1
+id: fe5c1018-0769-4003-8ccf-ea0875a3d5d0
+parent: 94c9030e-6a11-43f6-bed2-a85701dd4e3b
+frames: 506
+title: Apron Partner Waiting
+tags: gameplay tag tag-match apron
+nm-case: tag-apron-waiting
+nm-goal: s32(RAM:0x1599a4) == 0x95
+---
+0 [EVENT] Apron Partner Waiting
+8 P1 ANALOG RIGHT Y -32767
+8 P1 JOYPAD DOWN 1
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD DOWN 0
+68 P2 JOYPAD UP 1
+70 P2 ANALOG RIGHT Y -32767
+74 P2 JOYPAD UP 0
+74 P2 ANALOG RIGHT Y 0
+502 P1 ANALOG RIGHT Y -32767
+502 P1 JOYPAD RIGHT 1

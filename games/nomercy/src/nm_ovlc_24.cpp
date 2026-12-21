@@ -1,7 +1,7 @@
 // ovl_c 0x80121BA0-0x80122FBC (menus, match set-up, edit mode): menu item drawers. Kind 0x7D draws a bar of cells
 // with a blinking cursor span, kind 0x64 the button-assignment panel of one controller (10 rows of action name +
 // button glyph), kind 0x06 a button (background texture + caption); plus the "text resource in a rectangle" helpers
-// they share. Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// they share. Static decomp from the asm (ovl_c IDA build).
 #include "nm_funcs.h"
 #include "nm_ovlc_24.h"
 #include "nm_libultra.h"           // virt_to_phys

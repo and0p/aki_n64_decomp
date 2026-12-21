@@ -1,7 +1,6 @@
 // Main segment 0x80023250-0x80023E9C: F3DEX2 display lists that load a CI4 texture with a 16-colour RGBA16 palette and
 // draw it on a 4-vertex quad, and the loose objects' effect sprite (object types 31 / 32): a flipbook of 12 or 14 frames
 // with a per-kind primitive colour, rebuilt every second draw into one of three display-list buffers per object.
-// Static decomp, not yet run against a recording.
 #include "nm_main_object_fx.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"

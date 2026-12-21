@@ -1,7 +1,7 @@
 // ovl_a (code shared by the menus and modes) 0x800DD298-0x800DE4D4: the text-item queue (64 x 20 bytes at
 // *0x80106490) with its fade-in table (96 x 12 bytes at *0x8010581C), text id -> string lookup, cached formatted
 // strings (mm:ss times, dates, clock times, attendance), and full-screen fill / fade / letterbox / background image
-// display lists. Static decomp, not yet run against a recording.
+// display lists.
 #include "nm_ovla_04.h"
 #include "nm_main_boot.h"
 #include "nm_main_text.h"

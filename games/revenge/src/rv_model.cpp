@@ -1,6 +1,7 @@
 // rv_model.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_model.cpp; checked against the
 // machine code only.
 #include "rv_funcs.h"
+#include "rv_libultra.h"
 
 namespace revenge {
 
@@ -896,4 +897,19 @@ void model_decode_frame_interp(s16 slot, s16 a1) {
     }
 }
 
+// N64 0x8000B2B8: every limb (0-7) of wrestler `slot` that holds a rope lets go of it: rope_attach(slot, 0, side,
+// rope) and the limb's rope byte back to -1.
+void ropes_release_all(s16 slot) {
+    const u32 ropes = A_LIMB_ROPE + 8u * (u32)(s32)slot;
+    const u32 sides = A_LIMB_ROPE_SIDE + 8u * (u32)(s32)slot;
+    for (u32 i = 0; i < 8; i++) {
+        const u32 k = (u32)(s32)(s16)i;
+        s8 rope = mem_s8(ropes + k);
+        if (rope < 0)
+            continue;
+        // ? the limb argument is 0 for every limb (the asm passes a1 = 0, not i)
+        rope_attach(slot, 0, mem_s8(sides + k), rope);
+        mem_w8(ropes + k, (u8)-1);
+    }
+}
 }  // namespace revenge

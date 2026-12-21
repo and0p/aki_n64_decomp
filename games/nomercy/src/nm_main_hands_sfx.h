@@ -1,7 +1,6 @@
 // Declarations for nm_main_hands_sfx.cpp (main segment 0x8001692C-0x80017C64): the wrestlers' swappable hand meshes (set-up,
 // teardown, the per-frame swap by hand pose, the skin copy), the roster name setter, the face event of animations,
-// and the sound front end (sfx_play, sfx_play_slot, the crowd sounds and loop, sfx_stop_all). Static decomp, not yet
-// run against a recording.
+// and the sound front end (sfx_play, sfx_play_slot, the crowd sounds and loop, sfx_stop_all).
 #pragma once
 #include "nm_funcs.h"
 

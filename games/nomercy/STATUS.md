@@ -9,8 +9,8 @@ WWF No Mercy (USA, Rev 1). Match overlay ovl_e (text 0x800D9960-0x80144670); the
 |---|---|---|
 | Functions named in the symbol files | 898 | 589 |
 | Decompiled (a `decomp` file set) | 895 (100%) | 528 (90%) |
-| Of which complete / partial | 882 / 13 | 524 / 4 |
-| Run by a recording (`validated = "recording"`) | 672 | 41 |
+| Of which complete / partial | 884 / 11 | 525 / 3 |
+| Run by a recording (`validated = "recording"`) | 674 | 41 |
 | Name confidence confirmed / likely / guess | 581 / 317 / 0 | 58 / 531 / 0 |
 
 | | |
@@ -20,7 +20,7 @@ WWF No Mercy (USA, Rev 1). Match overlay ovl_e (text 0x800D9960-0x80144670); the
 | Globals named (`[[data]]`) | 323 |
 | Enums (`[[enum]]`) | 58 |
 | C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 122 / 2143 / 107 |
-| Pages in docs/ | 15 |
+| Pages in docs/ | 14 |
 
 A function counts as decompiled when its symbol entry names the C++ file that holds it (`decomp_status.py`
 writes that from the `// N64` tags). "Run by a recording" is only ever set for No Mercy, the one game whose

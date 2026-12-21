@@ -1,6 +1,6 @@
 // Declarations for nm_main_arena_fx.cpp (main segment 0x8001DA6C-0x8001ED20): the ring arenas' scenery model swap and
 // show / hide, the crowd-effect nodes (the four animated panels at 0x8007AC40 announce_table_break starts and the two
-// three-node groups at 0x8007B080) and the twelve flare sprites. Static decomp, not yet run against a recording.
+// three-node groups at 0x8007B080) and the twelve flare sprites.
 #pragma once
 #include "nm_funcs.h"
 

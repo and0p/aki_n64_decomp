@@ -201,7 +201,7 @@ enum Id : s32 {
     /// 96, ai_mode_96_lockup_direction. In the lock-up as attacker (state 84), pushes toward its zone's d-pad, sidestepping, then C-down with that d-pad.
     LockupDirectionMove = 96,
     /// 97, ai_mode_97_walk_around. In the lock-up as attacker, walks toward the ring centre, then C-down with the side's inward d-pad.
-    CircleInRing = 97,
+    LockupWalkToRing = 97,
     /// 98, ai_mode_98_circle. A short walk (0-12 frames) along or across by its ring zone while standing, then think.
     CircleBriefly = 98,
     /// 99, ai_mode_99_ground_strikes. The attacker's side of the ground strike exchange (state 98): A, a taunt, or B with a d-pad from a table.

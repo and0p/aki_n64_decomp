@@ -4,8 +4,8 @@ Lays the main segment and the match overlay (ovl_b) out at their N64 addresses i
 image, then runs idat headless with idb_setup.py to split segments, find functions,
 apply games/worldtour/symbols and export xrefs/pseudocode for tools/sym. The database is
 ROM-derived, so it goes under _local/ (git-ignored). Usually run via
-`py tools/sym/build.py --ida`. Function starts and sizes are also seeded from the recomp's symbol
-dump (games/worldtour/symbols/func_bounds.json, the function starts and sizes snapshotted from the recomp's symbol dump, main and ovl_b; added 2026-12-10, as for
+`py tools/sym/build.py --ida`. Function starts and sizes are also seeded from our own function
+list (games/worldtour/symbols/functions.toml, main and ovl_b; added 2026-12-10, as for
 Revenge: it has ten small ovl_b functions nothing calls, which the jal / prologue scan misses).
 
     py tools/ida/worldtour_build_idb.py [--rom ROM] [--idat PATH] [--out DIR]
@@ -20,7 +20,7 @@ import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHA1_US = "5ad2d8359058c8bb71f08e3d3433b7a50d3bb645"
-BOUNDS = os.path.join(REPO, "games", "worldtour", "symbols", "func_bounds.json")
+FUNCTIONS = os.path.join(REPO, "games", "worldtour", "symbols", "functions.toml")
 
 IMAGE_BASE = 0x80000000
 IMAGE_END = 0x80100000  # covers ovl_b bss (ends 0x800F8AC0)
@@ -43,9 +43,9 @@ def build_image(rom):
 def seed_functions(path):
     """{start: size} of every section except ovl_a, which shares ovl_b's addresses."""
     with open(path, "rb") as f:
-        dump = json.load(f)
-    return {fn["vram"]: fn["size"] for sec in dump["section"] if sec["name"] != "ovl_a"
-            for fn in sec.get("functions", [])}
+        secs = tomllib.load(f)["section"]
+    return {fn["addr"]: fn["size"] for sec in secs if sec["name"] != "ovl_a"
+            for fn in sec["functions"]}
 
 
 def main():
@@ -77,8 +77,8 @@ def main():
            "-S" + setup, "-o" + idb, image]
     print(" ".join('"%s"' % c if " " in c else c for c in cmd))
     env = dict(os.environ, AKI_GAME="worldtour")
-    if os.path.exists(BOUNDS):
-        seeds = seed_functions(BOUNDS)
+    if os.path.exists(FUNCTIONS):
+        seeds = seed_functions(FUNCTIONS)
         with open(os.path.join(args.out, "seed_funcs.json"), "w", encoding="utf-8") as f:
             json.dump(sorted(seeds), f)
         with open(os.path.join(args.out, "seed_sizes.json"), "w", encoding="utf-8") as f:

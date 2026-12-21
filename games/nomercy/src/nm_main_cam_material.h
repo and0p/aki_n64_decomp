@@ -1,6 +1,6 @@
 // Declarations for nm_main_cam_material.cpp: main-segment camera view / projection setup (0x8000E1D8-0x8000E538), the
 // camera eye / target getters, the light colour setters, and the material display-list builders (0x8000E784-
-// 0x8000F278). Static decomp, not yet run against a recording.
+// 0x8000F278).
 #pragma once
 #include "nm_funcs.h"
 

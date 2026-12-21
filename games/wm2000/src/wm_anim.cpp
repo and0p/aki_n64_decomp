@@ -198,4 +198,10 @@ void anim_player_set(u8 *player, s16 anim) {
     player[26] = mem_u8(rec + 15);
 }
 
+// N64 0x8013B87C: sets the animation anew: anim_id -1 first, so wrestler_set_anim does not treat `anim` as
+// the one already playing.
+void wrestler_restart_anim(Wrestler *w, s32 anim, s32 mode) {
+    w->anim_id = -1;
+    wrestler_set_anim(w, (s16)anim, mode);
+}
 }  // namespace wm2000

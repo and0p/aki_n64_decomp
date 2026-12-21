@@ -312,4 +312,117 @@ void model_nodes_build(u32 rec, s16 slot) {
     mem_wf32(mem_u32(N(15) + 20) + 36, 7.0f);
 }
 
+// N64 0x80016D0C: loads one half of the slot's textures from its 600-byte model record `rec` into the slot's part
+// records (0x8009B0D0 + 1300 x slot, 52 bytes a part).
+// - which 0: parts 1-19 whose kind (s8 0x8004150C[i]) is not negative get texture / palette (rec +8i +2 / +4)
+//   through part_texture_load_save_palette (entry i); with rec +597 > 0 that palette row (x 32 bytes) is copied to the palette's
+//   start. Parts 22-24 get (rec +178 / +180 + 8k) when the texture is not 0 (entry 22 + k). Then model_build_textures and
+//   hand_skin_copy.
+// - which != 0: part 4 from rec +34 / +36 (entry 4), part 5 from +42 / +44 (texture_load_bind). With a palette at +172
+//   the clean face pair 0x8006E2D0 + 8 x slot is loaded (+170 / +172), the flag 0x80097496 set and the palette's
+//   size kept at 0x8006E2F0; else the flag is cleared. Part 20 from +162 / +164 when +164 is not 0; then
+//   appearance_layers_stamp.
+void model_load_parts(u32 rec, s32 slot, s32 which) {
+    const s32 s = (s16)slot;
+    const u32 parts = 0x8009B0D0 + 1300u * (u32)s;  // s5
+    if ((u16)which == 0) {
+        u32 src = rec + 8;      // s2
+        u32 part = parts + 52;  // s0
+        for (u32 i = 1; i < 20; i++) {
+            if (mem_s8(0x8004150C + i) >= 0) {  // s8[20]: the part's kind
+                part_texture_load_save_palette(part, mem_s16(src + 2), mem_s16(src + 4), (s16)s, (s16)i);
+                const s32 row = mem_s8(rec + 597);
+                if (row > 0) {
+                    const u32 pal = mem_u32(part + 36);
+                    mem_copy(pal + ((u32)row << 5), pal, 32);
+                }
+            }
+            src += 8;
+            part += 52;
+        }
+        u32 e = rec;  // s0
+        for (u32 k = 0; k < 3; k++) {
+            const s32 tex = mem_s16(e + 178);
+            if (tex != 0)
+                part_texture_load_save_palette(parts + 1144 + 52 * k, tex, mem_s16(e + 180), (s16)s, (s16)(22 + k));
+            e += 8;
+        }
+        model_build_textures((s16)s, rec);
+        hand_skin_copy((s16)s);
+        return;
+    }
+    part_texture_load_save_palette(parts + 208, mem_s16(rec + 34), mem_s16(rec + 36), s, 4);  // part 4
+    texture_load_bind(parts + 260, mem_s16(rec + 42), mem_s16(rec + 44));        // part 5
+    const s32 pal = mem_s16(rec + 172);
+    if (pal != 0) {
+        tex_pair_load(0x8006E2D0 + 8u * (u32)s, mem_s16(rec + 170), (s16)pal);  // the clean face pair
+        u32 info[4];  // sp+24: file_lookup's record (+8 the size)
+        file_lookup(info, mem_u16(rec + 172));
+        const u32 size = info[2];
+        mem_w8(0x80097496 + (u32)s, 1);                // u8[4]: the slot has a clean face pair
+        mem_w16(0x8006E2F0 + 2u * (u32)s, (u16)size);  // s16[4]: its palette size
+    } else {
+        mem_w8(0x80097496 + (u32)s, 0);
+    }
+    const s32 face_pal = mem_s16(rec + 164);
+    if (face_pal != 0)
+        texture_load_bind(parts + 1040, mem_s16(rec + 162), face_pal);  // part 20
+    appearance_layers_stamp((s16)slot, rec);
+}
+
+// N64 0x80013E20: loads a part record's texture `tex` and palette `pal` (texture_load_bind) and, when `pal` is not 0,
+// keeps a clean heap copy of the palette file for slot `slot`, entry `index` (u32 0x80073808 + 100 x slot + 4 x
+// index; any old copy is freed first) with its size / 2 in the halfword 0x80073998 + 50 x slot + 2 x index. The
+// copy is allocated at least 32 bytes.
+void part_texture_load_save_palette(u32 part, s32 tex, s32 pal, s32 slot, s32 index) {
+    const s32 p = (s16)pal;
+    texture_load_bind(part, (s16)tex, p);
+    if (p == 0)
+        return;
+    u32 info[4];  // sp+16: file_lookup's record (+8 the size)
+    const u16 file = (u16)pal;
+    file_lookup(info, file);
+    const s32 row = 25 * (s32)(s16)slot;  // s3
+    const s32 col = (s16)index;           // s2
+    const u32 buf = 0x80073808 + 4u * (u32)row + 4u * (u32)col;  // u32[4][25]: clean palette copies
+    if (mem_u32(buf) != 0) {
+        heap_free(mem_u32(buf));  // heap free
+        mem_w32(buf, 0);
+    }
+    u32 size = info[2];
+    if (size < 32)
+        size = 32;
+    u32 rd[4];  // sp+32: file_read's record
+    u32 copy = heap_alloc(size);
+    mem_w32(buf, copy);
+    file_read(rd, file, copy);
+    mem_w16(0x80073998 + 2u * (u32)row + 2u * (u32)col, (u16)(size >> 1));  // s16[4][25]: the copy's size / 2
+}
+
+// N64 0x8001787C: the depth of the extra-part code `code`: its top nibble (signed, bits 12-15) times 2.
+s32 part_code_depth(s16 code) {
+    return ((s32)code >> 12) * 2;
+}
+
+// N64 0x8001788C: the same code as part_code_field (a second copy at its own address): field `field` (0-2) of the
+// code `code`, its nibble mapped through the s8 table 0x80047144; 0 for field 3 and up.
+s32 part_code_field_copy(s32 field, s16 code) {
+    u32 f = (u32)field & 0xFF;
+    if (f >= 3)
+        return 0;
+    u32 nibble = (u32)((s32)code >> (4 * f)) & 0xF;
+    return mem_s8(0x80047144 + nibble);  // s8[16]: node per code nibble
+}
+
+// N64 0x80017840: field `field` (0-2) of the extra-part code `code`: the 4-bit nibble at bit 4 x field, mapped
+// through the s8 table 0x80047144 (a node number, model_nodes_build's parent / seam nodes). Field 3 and up (of the
+// low byte) gives 0.
+s32 part_code_field(s32 field, s16 code) {
+    u32 f = (u32)field & 0xFF;
+    if (f >= 3)
+        return 0;
+    u32 nibble = (u32)((s32)code >> (4 * f)) & 0xF;
+    return mem_s8(0x80047144 + nibble);  // s8[16]: node per code nibble
+}
+
 }  // namespace wm2000

@@ -162,4 +162,55 @@ void anim_player_set(u8 *player, s16 anim) {
     player[26] = mem_u8(rec + 15);
 }
 
+// N64 0x800D4270: forgets the current animation (anim_id = -1), so the next wrestler_set_anim starts its
+// animation even when it is the same one.
+void wrestler_anim_invalidate(Wrestler *w) {
+    w->anim_id = -1;
+}
+
+// N64 0x800D43DC: poses all four wrestlers' models for this frame and advances their animations (the
+// name, from World Tour's match, does not describe it).
+// - A slot whose +0x02 is -1 (no wrestler in it) is skipped.
+// - The head-look lean (s32 x3 per slot at 0x800EB688) is updated by head_look_update; model_animate gets
+//   its N64 address when head_look_update returns non-zero (low byte), else 0.
+// - Animation ended (anim_frames_left <= 0): without anim_player byte +0x36D, the last frame is posed again
+//   and nothing advances; with it, the animation restarts (anim_id -1, then wrestler_set_anim with the
+//   same id, mode 0).
+// - model_animate with the slot, anim_id, anim_frame, the position, the lean and the slot's posing mode
+//   (the low byte of the s32 at 0x800EB6B8, No Mercy's g_anim_mode, read as s8).
+// - Then, while frames are left: anim_frame + 1, anim_frames_left - 1.
+void wrestlers_animate() {
+    for (s16 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        if (w->roster_id == -1)  // no wrestler in this slot
+            continue;
+        u32 lean_addr = 0x800EB688u + 12u * (u32)(s32)i;  // f32 x3 per slot: the head-look lean
+        // head_look_update takes a host Vec3: copy the lean in and back out.
+        Vec3 lean;
+        lean.x = mem_f32(lean_addr + 0);
+        lean.y = mem_f32(lean_addr + 4);
+        lean.z = mem_f32(lean_addr + 8);
+        s32 looked = head_look_update((s8)i, &lean);
+        mem_wf32(lean_addr + 0, lean.x);
+        mem_wf32(lean_addr + 4, lean.y);
+        mem_wf32(lean_addr + 8, lean.z);
+        u32 lean_arg = ((u8)looked != 0) ? lean_addr : 0;  // the low byte tested (sll 24)
+        if (w->anim_frames_left <= 0) {
+            if (w->anim_player[5] == 0) {  // +0x36D: ? no loop / restart
+                model_animate((s8)w->slot, w->anim_id, w->anim_frame, &w->pos, (s32)lean_arg,
+                              mem_s8(A_ANIM_MODE + 4u * (u32)(s32)i + 3));  // posing mode, low byte
+                continue;
+            }
+            s16 anim = w->anim_id;
+            w->anim_id = -1;
+            wrestler_set_anim(w, anim, 0);
+        }
+        model_animate((s8)w->slot, w->anim_id, w->anim_frame, &w->pos, (s32)lean_arg,
+                      mem_s8(A_ANIM_MODE + 4u * (u32)(s32)i + 3));  // posing mode, low byte
+        if (w->anim_frames_left > 0) {
+            w->anim_frame = (s16)(w->anim_frame + 1);
+            w->anim_frames_left = (s16)(w->anim_frames_left - 1);
+        }
+    }
+}
 }  // namespace revenge

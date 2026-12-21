@@ -91,7 +91,7 @@ void mesh_verts_build(u32 vtx, u32 mesh) {
 // N64 0x8000498C: loads mesh part file `file` into a fresh heap buffer and sets the part record up from its
 // header, then frees the buffer.
 // No Mercy: mesh_part_load (0x8000C398). Revenge reads into a heap block sized from file_lookup (freed at the end)
-// instead of a fixed buffer; the pool is at +40 (not +48), vertices +12, vertex-load list +16, triangle list +20;
+// instead of a fixed buffer; the pool is at +40 (not +48), vertices +12, material list +16, triangle list +20;
 // there is no single-block mesh_part_alloc path: with no pool each buffer is its own heap_alloc (vertices * 16,
 // (tris / 2 + 5) * 8, 256). The triangle list is built by mesh_tris_build (the +20 list).
 // - file_lookup for the size; heap_alloc a buffer; file_read the file into it.
@@ -161,7 +161,7 @@ void sprite_init(u32 sprite) {
 
 // N64 0x80004BA8: loads mesh part `file` into `part` with pool `pool` (part +40; mesh_part_load) and hangs it on
 // `node`: node +26 = the part's flag byte (+6), +12 = its vertices, node_attach_display(node, vertex count). The
-// node's display record (+20): +0 = 1, +48 vertices, +44 / +46 = part bytes 2 / 3 (s8), +52 = the vertex-load list
+// node's display record (+20): +0 = 1, +48 vertices, +44 / +46 = part bytes 2 / 3 (s8), +52 = the material list
 // (part +16), or if that is 0 the triangle list (+20) when that is not 0. Then draw_list_add_unique(node) and
 // node +0 / +4 / +8 = w0 / w1 / w2.
 // No Mercy: node_setup_part (0x8000C58C). The part's pool is +40 (not +48) and its lists +16 / +20 (not +24 / +28);
@@ -333,4 +333,66 @@ void text_release(u32 sprite) {
     mem_w32(text + 0, 0);
 }
 
+// N64 0x8000B884: recolours the 16-colour palette at `tlut` (RDRAM) for wrestler `slot`'s part `idx` from the
+// colour ramps of file 2641 (read into 0x800485F0, 16 u16 colours per ramp).
+// - When the part's palette length (u16 0x8007C318[slot][idx]) is 17 or more, for the two masks t = 1, 2
+//   (u16 0x80030860[t], shift s8 0x80030868[t], ramp s16 0x80075440[slot][t]): every colour c of the part's
+//   source palette's second half (+32 + 2 x n, the source being the word 0x8007C438[slot][idx]) that has bits
+//   only inside the mask and is 2 or more becomes, with a ramp below 15, ramp colour 15 - ((c & mask) >> shift
+//   >> 1); with a ramp of 15 up, the first half's colour n.
+// - When s16 0x8003086C[idx] is a file number: that file is read into 0x800485F0 and the first half's colours,
+//   tested against mask 0, become ramp colour ((c & mask) >> shift >> 1) of ramp 0x80075440[slot][0].
+// - Greys the 16 colours when A_TLUT_GREYSCALE is 1.
+void part_palette_recolour(u32 tlut, s16 slot, s16 idx) {
+    const s32 s = slot;
+    u32 info[4];  // sp+16
+    file_read(info, 2641, 0x800485F0u);  // the colour ramps
+    if (mem_u16(0x8007C318u + (u32)(s * 46) + (u32)((s32)idx * 2)) >= 17) {  // A_GENERIC_MOVES+0x5A0: part palette lengths
+        const u32 src_word = 0x8007C438u + (u32)(s * 92) + (u32)((s32)idx * 4);  // A_GENERIC_MOVES+0x6C0: part palettes
+        for (u32 t = 1; t < 3; t++) {
+            const u32 maskp = 0x80030860u + 2u * t;
+            const u32 rampp = 0x80075440u + (u32)(s * 6) + 2u * t;
+            u32 dst = tlut;
+            for (u32 n = 0; n < 16; n++, dst += 2) {
+                u32 src = mem_u32(src_word) + 2u * n;
+                u32 colour = mem_u16(src + 32);
+                u32 mask = mem_u16(maskp);
+                if ((colour & ~mask) != 0)
+                    continue;
+                if (colour < 2)
+                    continue;
+                s32 ramp = mem_s16(rampp);
+                if (ramp < 15) {
+                    s32 shift = mem_s8(0x80030868u + t);
+                    u32 level = (u32)((s32)(mask & colour) >> (shift & 31));
+                    u32 col = 15u - (level >> 1);
+                    mem_w16(dst, mem_u16(0x800485F0u + (((u32)ramp << 4) + col) * 2u));
+                } else {
+                    mem_w16(dst, mem_u16(src));
+                }
+            }
+        }
+    }
+    s16 file = mem_s16(0x8003086Cu + 2u * (u32)(s32)idx);
+    if (file != 0) {
+        u32 info2[4];  // sp+32
+        file_read(info2, (u16)file, 0x800485F0u);
+        const u32 src_word = 0x8007C438u + (u32)(s * 92) + 4u * (u32)(s32)idx;
+        u32 dst = tlut;
+        for (u32 n = 0; n < 16; n++, dst += 2) {
+            u32 colour = mem_u16(mem_u32(src_word) + 2u * n);
+            u32 mask = mem_u16(0x80030860u);
+            if ((colour & ~mask) != 0)
+                continue;
+            if (colour < 2)
+                continue;
+            s32 shift = mem_s8(0x80030868u);
+            s32 ramp = mem_s16(0x80075440u + (u32)(s * 6));
+            u32 level = (u32)((s32)(mask & colour) >> (shift & 31));
+            mem_w16(dst, mem_u16(0x800485F0u + (((u32)ramp << 4) + (level >> 1)) * 2u));
+        }
+    }
+    if (mem_u16(A_TLUT_GREYSCALE) == 1)
+        tlut_greyscale(tlut, 16);
+}
 }  // namespace revenge

@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_24.cpp: ovl_c 0x80121BA0-0x80122FBC, menu item drawers: kind 0x7D (a cell bar with a
 // blinking cursor), kind 0x64 (the controller button-assignment panel of one pad), kind 0x06 (a button: background
-// texture plus caption) and the text-in-a-rectangle helpers. Static decomp, not yet run against a recording.
+// texture plus caption) and the text-in-a-rectangle helpers.
 #pragma once
 #include "nm_funcs.h"
 

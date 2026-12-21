@@ -72,7 +72,7 @@ struct Wrestler {
     u8   flags_f0;              /* +0x57: No Mercy's flags_f0 (+0xF0 there); 59 of 63 votes (exact:0x57/25 loose:0x57/27 streams:0x57/7) */
     u8   flags_58;               /* +0x58: hold / carry bits: 0x01 holding, 0x02 held, 0x04 break-up target, 0x08 hold region bit, 0x10 rear lift, 0x20 no partner save; zeroed by wrestler_reset, copied to the partner's partner_flags80 by wrestler_update; tested & 0x3 as 'in a hold'; hand 2026-12-12 */
     u8   flags_f1;              /* +0x59: No Mercy's flags_f1 (+0xF1 there); 15 of 17 votes (exact:0x59/5 loose:0x59/7 streams:0x59/3) */
-    u8   idle_flags;            /* +0x5A: No Mercy's idle_flags (+0xF2 there); 21 of 21 votes (exact:0x5A/7 loose:0x5A/7 streams:0x5A/7) */
+    u8   tag_place_flags;            /* +0x5A: No Mercy's tag_place_flags (+0xF2 there); 21 of 21 votes (exact:0x5A/7 loose:0x5A/7 streams:0x5A/7) */
     u8   bonus_flags;            /* +0x5B: No Mercy's bonus_flags; once-per-match bits: 0x02 has bled, 0x01 hold bonus taken, 0x04 walk / AI bit, 0x08 grapple one-shot; health_regen reads 0x01 / 0x02; cleared by wrestler_reset; hand 2026-12-12 */
     u8   act_flags;             /* +0x5C: No Mercy's act_flags (+0xF4 there); 12 of 12 votes (exact:0x5C/4 loose:0x5C/4 streams:0x5C/4) */
     u8   end_pose;              /* +0x5D: No Mercy's end_pose (+0xE2 there); 36 of 36 votes (exact:0x5D/12 loose:0x5D/13 streams:0x5D/11) */

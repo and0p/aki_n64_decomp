@@ -1,7 +1,6 @@
 // Main segment 0x80013FD4-0x80015384: setting up, building and freeing a wrestler's model (wrestler_model_load,
 // wrestler_model_build, wrestler_model_free), the stock bodies' face morph, the render nodes' draw-mode bytes (+24:
-// 0x80 hidden, else a side / camera pick per node) and point_in_ring_area. Static decomp, not yet run against a
-// recording.
+// 0x80 hidden, else a side / camera pick per node) and point_in_ring_area.
 #include "nm_funcs.h"
 #include "nm_main_models.h"
 #include "nm_main_anim_setup.h"
@@ -49,14 +48,14 @@ enum : u32 {
     A_MORPH_WAIT = 0x80076CE8,     // u16 per slot: frames left to the next step
     A_FACE_SCALED = 0x80076CF0,    // u8 per slot: 1 while node 20 is scaled to 0.025 (a stock body)
     A_FACE_BUFS = 0x80076CF8,      // u32[2] per slot: heap buffers (model_load_parts' two 2056-byte copies)
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context; 3 in a match (gameplay); 2 another (unknown)
+    A_CONTEXT = 0x80097FD8,        // u8: the game's context (game_thread): 1 in a match (ovl_e), 3 in ovl_b (story, entrances), 0 / 2 ovl_c / ovl_d
     A_APP_BYTE_FLAG = 0x80091CB4,  // u8: 0 while wrestler_model_load builds in context 2, else 1
     A_PARTS = 0x800A4050,          // 1456 bytes per slot: 28 part records of 52 (part 20, the face, at +0x410)
     A_SLOT_10D9 = 0x800A10D9,      // u8 per slot: cleared by the first wrestler_model_load (unknown)
     A_SPIRIT_COPY = 0x800A84F0,    // u8 per slot: the spirit shown (nm_hud_panels.cpp), 50 at the start
-    A_BLOOD_OFF = 0x800A8970,      // u8: copy of match_a +0x458 (blood off)
+    A_BLOOD_OFF = 0x800A8970,      // u8: 1 while reloading for an area change: appearance_build then keeps the blood / mark flag 0x20
     A_RECORDS = 0x800A8980,        // the 624-byte model records, one per slot
-    A_BLOOD_SETTING = 0x801594D8,  // s32: match_a +0x458, nonzero when the match has blood off
+    A_BLOOD_SETTING = 0x801594D8,  // s32: A_AREA_RELOADING, 1 only while the match is reloaded for an area change
 };
 enum : u32 {
     NODE_SIZE = 220, NODES_PER_SLOT = 28, SLOT_NODES = 6160, PART_SIZE = 52, SLOT_PARTS = 1456,
@@ -110,11 +109,12 @@ void model_morph_start(s32 slot, f32 rate, s32 frames) {
 //   A_FACE_BUFS + 8 x slot + 4 x i (each twice: the inner loop's store does not advance) and byte
 //   A_FACE_SCALED[slot], four times. Kept as written.
 // - Records the name and bank; inits the slot's 28 render nodes (node_sprite_init kind 4 at the origin with part
-//   record k, node_attach_display layer 0); allocates the pair buffers (900, 1300); sets the costume.
+//   record k, node_attach_display vertex count 0); allocates the pair buffers (900, 1300); sets the costume.
 // - The 63-byte appearance on the stack: profile_appearance + appearance_unpack for a roster name > 0, else
-//   appearance_fixed (referees and others). In context 2 it forces bytes 54 = 1, 9 = 23, 6 = 12 and clears
+//   appearance_fixed with kind 0 (all 63 bytes zero). In context 2 it forces bytes 54 = 1, 9 = 23, 6 = 12 and clears
 //   A_APP_BYTE_FLAG; otherwise byte 9 = 0 and A_APP_BYTE_FLAG = 1.
-// - A_BLOOD_OFF from match_a +0x458; wrestler_model_build with profile_byte1; A_APP_BYTE_FLAG = 1.
+// - 0x800A8970 = 1 during an area-change reload (A_AREA_RELOADING), so appearance_build keeps the mark flag, else 0;
+//   wrestler_model_build with profile_byte1; A_APP_BYTE_FLAG = 1.
 // - Frees the slot's two A_FACE_BUFS buffers, loads the parts (model_load_parts 0 and 1), inits the 20 secondary
 //   nodes (limb_shadows_init) and sets A_DRAW_FLAG.
 void wrestler_model_load(s32 slot, s32 name, s32 bank) {
@@ -186,9 +186,9 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
 }
 
 // N64 0x80014494: the per-frame update of a wrestler's 20 secondary nodes (limb_shadows_place with the two floats, then
-// node_tree_update on them), and in a match (context 3) the stock body's face morph while record flag 0x04 is set:
-// the countdown A_MORPH_WAIT runs down to 0, then the position steps by the rate and clamps at 1 (rate > 0) or 0
-// (otherwise; ending the morph: flag 0x04 cleared), the countdown restarts from A_MORPH_FRAMES, and
+// node_tree_update on them), and in context 3 (story and entrances) the stock body's face morph while record flag 0x04
+// is set: the countdown A_MORPH_WAIT runs down to 0, then the position steps by the rate and clamps at 1 (rate > 0) or
+// 0 (otherwise; ending the morph: flag 0x04 cleared), the countdown restarts from A_MORPH_FRAMES, and
 // mesh_morph_lerp rewrites the face part's vertices at the new position (also on the step that ends it).
 void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
     s32 s = (s16)slot;
@@ -257,8 +257,9 @@ void wrestler_model_free(s32 slot) {
 }
 
 // N64 0x800147DC: 1 when the point (x, z) is within 280 of the centre on both axes (|x|, |z| < 280, double
-// compares) and the arena is a ring one: under 10, or in a match (context 3) the flag arena_scenery_shown
-// ((0x800785C8 >> 7) ^ 1) is set, or outside a match the arena is 30. Else 0. Callers test the low 16 bits.
+// compares) and the arena is a ring one: under 10, or in context 3 (story and entrances) the flag
+// arena_scenery_shown ((0x800785C8 >> 7) ^ 1) is set, or in any other context (a match included) the arena is 30. Else
+// 0. Callers test the low 16 bits.
 s32 point_in_ring_area(f32 x, f32 z) {
     if (mem_u8(A_CONTEXT) == 3) {
         f64 lim = mem_f64(A_LOD_FAR_GAME);
@@ -285,15 +286,15 @@ s32 point_in_ring_area(f32 x, f32 z) {
 
 // N64 0x800148F0: builds wrestler `slot`'s model from the 63-byte appearance `app` (nothing for none):
 // - gfx_pool_reset on the pair record, appearance_build into the 624-byte record.
-// - In a match (context 3), detects the two stock bodies: appearance byte 15 equal to A_STOCK_BODY15[i] (5, 8)
-//   and the rest of the pattern: body 0 bytes 9, 10, 11 = 0, skin tone (+0x255) 0, 12 = 1, 18 = 8, 19 = 5,
-//   21 = 5, 24 = 3, 27 = 54 = 55 = 0; body 1 byte 9 = 17, 10, 11 = 0, skin 3, 12 = 5, 18 = 8, 19 = byte 12,
-//   21 = byte 18, 24 = 12, 27 = 54 = 55 = 0. A match sets record flag 0x02. With flag 0x02 (now or
+// - In context 3 (story and entrances, not a match), detects the two stock bodies: appearance byte 15 equal to
+//   A_STOCK_BODY15[i] (5, 8) and the rest of the pattern: body 0 bytes 9, 10, 11 = 0, skin tone (+0x255) 0, 12 = 1, 18
+//   = 8, 19 = 5, 21 = 5, 24 = 3, 27 = 54 = 55 = 0; body 1 byte 9 = 17, 10, 11 = 0, skin 3, 12 = 5, 18 = 8, 19 = byte
+//   12, 21 = byte 18, 24 = 12, 27 = 54 = 55 = 0. A match sets record flag 0x02. With flag 0x02 (now or
 //   already) the face slot's ids +0xA0 / +0xA4 / +0xA2 come from A_STOCK_PARTS[i] (+4, +0, +0 + 1), i the last
 //   body whose byte 15 matched (0 if none).
 // - model_nodes_build, model_part_bounds, model_size_set (profile_byte), the build type from A_BODY_TYPES[byte 0]
 //   (model_build_set) and its word into A_BODY_TYPE_WORD.
-// - In a match: a stock body loads its face morph sets (mesh_morph_load with A_STOCK_PARTS[i] +2 / +4), scales
+// - In context 3: a stock body loads its face morph sets (mesh_morph_load with A_STOCK_PARTS[i] +2 / +4), scales
 //   node 20 (the face) to 0.025, writes the face vertices at position 0 and sets A_FACE_SCALED; any other body
 //   with A_FACE_SCALED set has it cleared and node 20 scaled back to 1.0.
 void wrestler_model_build(s32 slot, u8 *app, s32 profile_byte) {
@@ -372,8 +373,9 @@ void model_nodes_set_b26(s32 slot, s32 v) {
 }
 
 // N64 0x80014E44: sets the draw mode byte (+24) of the slot's render nodes 1-27 to `mode` (wrestler_model_visible
-// passes 0x80 to hide); node 20 (the face) is forced to 0x80 when it has no parent, node 4 always. Then the
-// secondary nodes 1-19 copy their model node's byte where A_SHADOW_COPY[k] is nonzero, else get 0x80.
+// passes node 1's own byte with bit 0x80 set to hide, cleared to show); node 20 (the face) is forced to 0x80 when it
+// has no parent, node 4 always. Then the secondary nodes 1-19 copy their model node's byte where
+// A_SHADOW_COPY[k] is nonzero, else get 0x80.
 void wrestler_nodes_mode_set(s32 slot, u8 mode) {
     s32 s = (s16)slot;
     for (s32 k = 1; k < 28; k++)
@@ -396,7 +398,6 @@ void wrestler_nodes_mode_set(s32 slot, u8 mode) {
 // Otherwise node k (1-19) is placed by node_draw_mode_pick at joint k's pt_a_world with x negated (the model is
 // x-mirrored). Then the nodes without a joint copy: 4 = 0x80 (hidden), 22 / 23 / 24 = nodes 1 / 2 / 3 (the torso's
 // other halves), 20 / 21 = node 5 (the face and head piece follow the head), and 25-27 their parent's byte.
-// The name is from Revenge's call graph; it sets draw modes, not a shadow (see the report).
 void wrestler_node_modes_pick(s32 slot) {
     s32 s = (s16)slot;
     u32 base = node_addr(s, 0);  // s3

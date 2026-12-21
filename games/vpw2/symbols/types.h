@@ -73,14 +73,14 @@ struct Wrestler {
     u8   flags_f0;               /* +0x71: No Mercy's flags_f0 (+0xF0 there); 36 of 36 votes */
     u8   flags_72;               /* +0x72: hold / carry bits: 0x01 attacker (hold, carry, mount), 0x02 held / carried / mounted, 0x04 set with both by holds and carries, 0x08 hold region bit, 0x10 / 0x20 more grapple and hold bits; cleared by wrestler_reset, tested '& 3' as 'in a hold' by AI, aerial, run and strike code. Where No Mercy uses flags80 0x40 / 0x80 / 0x100 / 0x200 (named 2026-12-09) */
     u8   flags_f1;               /* +0x73: No Mercy's flags_f1 (+0xF1 there); 5 of 5 votes */
-    u8   idle_flags;             /* +0x74: No Mercy's idle_flags (+0xF2 there); 5 of 5 votes */
+    u8   tag_place_flags;             /* +0x74: No Mercy's tag_place_flags (+0xF2 there); 5 of 5 votes */
     u8   bonus_flags;            /* +0x75: No Mercy's bonus_flags (+0xF3 there); 2 of 2 votes */
     u8   act_flags;              /* +0x76: No Mercy's act_flags (+0xF4 there); 8 of 8 votes */
     u8   end_pose;               /* +0x77: No Mercy's end_pose (+0xE2 there); 10 of 10 votes */
     u8   hits_taken;             /* +0x78: No Mercy's hits_taken (+0xE3 there); 3 of 3 votes */
     u8   fall_chance;            /* +0x79: No Mercy's fall_chance (+0xE4 there); 8 of 8 votes */
     u8   down_hits;          /* +0x7A: No Mercy's down_hits. hits taken while down: state_6C_hit_while_down adds 1 per hit and tests (s8) < 5 for the stay-down roll; cleared there, by wrestler_settle_pose and wrestler_reset (named 2026-12-09; was down_hit_kind until 2026-12-20) */
-    s8   side_index;             /* +0x7B: a side / direction index 0-5: the side of the current blow (grapple_strikes_move_pick 0-4 from the d-pad, ground_strikes_attacker_buttons side + 1), offsets the animation (+2 x it) and generic move (+ it), indexes the d-pad table 0x80152DF0, shifts the mount's side bit into +0x64 (vp_new.cpp:763); state_A7_run_in reuses it as the corner index into 0x80153920 / 0x80153940 (named 2026-12-09) */
+    s8   side_index;             /* +0x7B: a side / direction index 0-5: the side of the current blow (grapple_strikes_move_pick 0-4 from the d-pad, ground_strikes_attacker_buttons side + 1), offsets the animation (+2 x it) and generic move (+ it), indexes the d-pad table 0x80152DF0, shifts the mount's side bit into +0x64 (vp_strike_exchange.cpp); state_A7_run_in reuses it as the corner index into 0x80153920 / 0x80153940 (named 2026-12-09) */
     u8   weakest_region;         /* +0x7C: No Mercy's weakest_region (+0xE7 there); 4 of 4 votes */
     u8   team_member;            /* +0x7D: No Mercy's team_member. which member of the slot's line-up is in: set at match load (sum of earlier line-ups, or the slot), indexes the line-up table 0x8009819C (305-byte records) in slot_load_b; elimination_record moves it on after a fall; elimination_record copies it into the fall record (named 2026-12-09) */
     u8   team_size;              /* +0x7E: No Mercy's team_size. end of the slot's line-up (start index + member count, not a plain count): set at match load from 0x8009B0D0[slot] + the running sum; elimination_record compares team_member + 1 with it (named 2026-12-09) */
@@ -137,7 +137,7 @@ struct Wrestler {
     s32  held_obj;               /* +0x2FC: No Mercy's held_obj. index into the object records (0x8016BF10 + 64 x index) of the object held: set by object_spawn_for_move / state_93_crowd_weapon_grab, handed over by object_hand_over, read by weapon_release / weapon_tip_point / weapon_pick_type (named 2026-12-09) */
     s32  apron_hold;             /* +0x300: No Mercy's apron_hold. frames the d-pad has pushed along the apron: input_apron_dpad counts it up to 9 and clears it otherwise (named 2026-12-09) */
     s32  dive_hit;               /* +0x304: No Mercy's dive_hit (+0x50 there); 6 of 6 votes */
-    s32  idle_count;             /* +0x308: No Mercy's idle_count. frames idle_timer has counted while idle; compared with the per-difficulty limit at 0x80154504[0x800B62CA], cleared otherwise (named 2026-12-09) */
+    s32  out_of_place_count;             /* +0x308: No Mercy's out_of_place_count. frames out_of_place_timer has counted while out of place; compared with the per-difficulty limit at 0x80154504[0x800B62CA], cleared otherwise (named 2026-12-09) */
     s32  points;                 /* +0x30C: the point rule's (g_match_rules 0x10000) points: wrestler_reset loads the starting value from 0x801537E4[0x800B5D15] (else -1), point_rule_deduct takes costs off (at 0 end_flags 0x200), match_result's time limit compares slot 0's and 1's, wrestler_points returns it (named 2026-12-09) */
     s32  tko_count;              /* +0x310: No Mercy's tko_count. staggers so far: state_31_tko_check adds 1; chance_roll kind 7 and escape_time kind 8 scale with it; wrestler_reset clears it (not in mode 2) (named 2026-12-09) */
 };

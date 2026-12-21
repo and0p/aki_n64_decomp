@@ -1,5 +1,5 @@
 // Declarations for nm_results.cpp: the match's screen-space text layer (the name banner, a second text record) and its
-// double-buffered display list. Static decomp, not yet run against a recording.
+// double-buffered display list.
 #pragma once
 #include "nm_funcs.h"
 #include "nm_hud_draw.h"

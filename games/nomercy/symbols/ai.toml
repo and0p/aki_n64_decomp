@@ -5,7 +5,7 @@
 addr = 0x800FD98C
 name = "ai_mode_1_engage"
 proto = "void ai_mode_1_engage(void)"
-desc = "Standing close to the opponent: with chance = skill it reacts to what the opponent is doing (striking, situation 8: mode 46 block; grapple attempt, 11: mode 21 L counter 75% or 43), otherwise presses A to grapple. From code 2026-11-02. Presses A (with chance_check): a grapple attempt. From a profile of the mode's code: the buttons it writes to AI block +0x0C, the situation (+0x24) and states it checks, the modes it goes to (2026-11-02). AI mode 1 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "The grapple attempt: step 0 presses A, with no roll. Step 1: waits while its own attempt (situation 11) runs; standing again within 160, with chance = skill, it reacts to the opponent (striking, situation 8: mode 46 block; grapple attempt, 11: mode 21 L counter 75% or 43); anything else, mode 0. From code 2026-11-02. From a profile of the mode's code: the buttons it writes to AI block +0x0C, the situation (+0x24) and states it checks, the modes it goes to (2026-11-02). AI mode 1 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -37,7 +37,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_try_running_attack"]
 
 [[func]]
@@ -51,14 +51,14 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "100 RopesLButtonMove", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "100 RopesLButtonMove", "119 StopRun"]
 gen_entered_from = ["ai_decide_vs_down_near", "ai_decide_vs_lying_c"]
 
 [[func]]
 addr = 0x800FE508
 name = "ai_mode_6_strike"
 proto = "void ai_mode_6_strike(void)"
-desc = "A strike (code 2026-11-02): step 0 presses B (R under rule 0x2000; against a carried opponent, situation 20, a move from ai_pick_grapple_move kind 4 / 5), then waits for its own striking situation (8); afterwards, standing again: a knocked-back / off-balance opponent (17 / 18) in the ring beyond 0x8014FCA0 -> ai_try_running_attack(1) with a skill chance; close: 25% strike again, else unarmed with a skill chance R against a striker (8), or A / L 50 / 50 against 1 / 11 / 14; then mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "A strike (code 2026-11-02): step 0 presses B in where-class 0xE0FE (different places, or both on the apron or cage wall); otherwise, holding a weapon, B (R under rule 0x2000), unarmed the buttons of a strike from ai_pick_strike_move (kind 0; situation 20: 4 at an opponent slumped in the corner, 5 at one held upside down), then waits for its own striking situation (8); afterwards, standing again: a knocked-back / off-balance opponent (17 / 18) beyond 170 (where-class 0x103) -> ai_try_running_attack(1) with a skill chance; within 160: a skill chance and 25% strike again, else unarmed with a skill chance R against a striker (8), A / L 50 / 50 against a grappler (11), or mode 1 against a standing or blocking opponent (1 / 14); otherwise, and after a press, mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -97,7 +97,7 @@ gen_sets_modes = ["0 Think"]
 addr = 0x800FEC98
 name = "ai_mode_9_strike_follow"
 proto = "void ai_mode_9_strike_follow(void)"
-desc = "Following a strike (code 2026-11-02): step 0 presses B; step 1 in its own strike (situation 8) prepares the next input: B on a raised place (where 0x80), else a grapple move from ai_pick_grapple_move (kind 1 with the finish plan, 2 with +0x80 0x02) or B / R (rule 0x2000) when armed; step 2 holds it while still striking in state 0x22; afterwards, standing, a knocked-back / off-balance opponent (17 / 18) beyond 0x8014FCE8 gets ai_try_running_attack(1) at 50%; then mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Following a strike (code 2026-11-02): step 0 presses B; step 1 in its own strike (situation 8) prepares the next input: B on a raised place (where 0x80), else a strike from ai_pick_strike_move (kind 1 with the finish plan, 2 with +0x80 0x02) or B / R (rule 0x2000) when armed; step 2 holds it while still striking in state 0x22; afterwards, standing, a knocked-back / off-balance opponent (17 / 18) beyond 0x8014FCE8 gets ai_try_running_attack(1) at 50%; then mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -110,13 +110,13 @@ gen_entered_from = ["ai_decide_backstage", "ai_decide_close", "ai_decide_engage_
 addr = 0x800FEE64
 name = "ai_mode_10_evade"
 proto = "void ai_mode_10_evade(void)"
-desc = "Evade and counter (code 2026-11-02): step 0 presses C-down with the direction from ai_evade_direction and prepares the follow-up in +0x10: B on a raised place, B / R when armed (no finish plan), else a grapple move (ai_pick_grapple_move kind 1 / 2, list 2 or 3); the reach (+0xA0) comes from the move's record; step 1 by its own situation: a rebound (4) -> 119, running (2 / 5 / 8) stays: at run step 2 close with a skill chance L (the C buttons 3840 when armed) against a striker / grappler (8 / 11), within reach of an opponent in a move (flags80 0x05) a skill roll under 200 R / 600 L / else 119, otherwise the prepared input; mode 0 when it ends. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Evade and counter (code 2026-11-02): step 0 presses C-down with the direction from ai_evade_direction and prepares the follow-up in +0x10: B on a raised place, B / R when armed (no finish plan), else a strike (ai_pick_strike_move kind 1 / 2, list 2 or 3); the reach (+0xA0) comes from the move's record; step 1 by its own situation: a rebound (4) -> 119, running (2 / 5 / 8) stays: at run step 2 close with a skill chance L (the C buttons 3840 when armed) against a striker / grappler (8 / 11), within reach of an opponent in a move (flags80 0x05) a skill roll under 200 R / 600 L / else 119, otherwise the prepared input; mode 0 when it ends. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_backstage", "ai_decide_floor_vs_ring", "ai_decide_in_ring", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down_far", "ai_try_running_attack"]
 
 [[func]]
@@ -130,7 +130,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_vs_down_far", "ai_decide_vs_lying_c"]
 
 [[func]]
@@ -144,7 +144,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_vs_down_far", "ai_decide_vs_lying_c"]
 
 [[func]]
@@ -242,7 +242,7 @@ gen_entered_from = ["ai_decide_move_list", "ai_finisher_check", "ai_list_pick_b"
 addr = 0x801009B0
 name = "ai_mode_25_lockup_choose"
 proto = "void ai_mode_25_lockup_choose(void)"
-desc = "In the lock-up (situation 13): waits a time from the style tables (word_80145C54 by attrs +0x15) and then picks the grapple move (a long mode with many helpers). Read from code 2026-11-02 (quick pass). AI mode 25 in No Mercy's table (0x80145A10). Not identified. Written in C 2026-11-03 (games/nomercy/src/nm_ai.cpp) from the pseudocode, then checked branch by branch against the asm the same day (all steps match); its helpers (ai_lockup_*) are decompiled too."
+desc = "In the lock-up (situation 13): waits a time by size class (attrs +0x15 / 3: base 0x80145D84, spread 0x80145D90) and then picks the grapple move (a long mode with many helpers). Read from code 2026-11-02 (quick pass). AI mode 25 in No Mercy's table (0x80145A10). Not identified. Written in C 2026-11-03 (games/nomercy/src/nm_ai.cpp) from the pseudocode, then checked branch by branch against the asm the same day (all steps match); its helpers (ai_lockup_*) are decompiled too."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -333,7 +333,7 @@ gen_entered_from = ["ai_update"]
 addr = 0x801028F0
 name = "ai_mode_32_wait"
 proto = "void ai_mode_32_wait(void)"
-desc = "Stands and watches while the opponent's state stays the same, reacting to some of its states (running 0x03 / 0x04 / 0x0C by chance). From code 2026-11-02. AI mode 32 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm). Step 0: a wait of rand % 28 + 8 frames (AI block +0x18). Step 1: back to mode 0 when not standing, the wait runs out, wrestler_may_act fails or the opponent's state changed since the mode was set; the opponent standing, taunting or in the TKO check just waits; running or whipped (0x03 / 0x04 / 0x0C), half the time in team / tag matches with the teammate in the ring: mode 143 (same opponent) or a skill roll to press C-right; else beyond 170 (where-class 0x101) a 20% roll (0 for a weapon holder with trait +38 == 3 unless the opponent is down) to ai_try_running_attack(1). Checked against the 4-CPU recording: 871 starts all with a wait of 8-35, the timer down one a frame, and every end explained (728 of them illegal men on the apron, who may not act)."
+desc = "Stands and watches while the opponent's state stays the same, reacting to some of its states (running 0x03 / 0x04 / 0x0C by chance). From code 2026-11-02. AI mode 32 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm). Step 0: a wait of rand % 28 + 8 frames (AI block +0x18). Step 1: back to mode 0 when not standing, the wait runs out, wrestler_may_act fails or the opponent's state changed since the mode was set; the opponent standing, taunting or in the TKO check just waits; running or whipped (0x03 / 0x04 / 0x0C), 5% of the time in singles / tag matches with the teammate in the ring: mode 143 (same opponent) or a skill roll to press C-right; else beyond 170 (where-class 0x101) a 20% roll (0 for a weapon holder with trait +38 == 3 unless the opponent is down) to ai_try_running_attack(1). Checked against the 4-CPU recording: 871 starts all with a wait of 8-35, the timer down one a frame, and every end explained (728 of them illegal men on the apron, who may not act)."
 status = "confirmed"
 name_basis = ["recording", "code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -352,7 +352,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "33 HeadForRing", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "33 HeadForRing", "119 StopRun"]
 gen_entered_from = ["ai_decide_apron_side", "ai_decide_apron_vs_apron", "ai_decide_apron_vs_floor", "ai_decide_apron_vs_ring", "ai_decide_change_area", "ai_decide_floor_b", "ai_decide_floor_timeout", "ai_decide_floor_vs_ring", "ai_mode_33_apron", "ai_tag_extra", "ai_tag_reach", "ai_think"]
 
 [[func]]
@@ -379,7 +379,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_backstage", "ai_decide_in_ring", "ai_decide_ring_vs_floor", "ai_tag_extra", "ai_tag_reach"]
 
 [[func]]
@@ -422,33 +422,33 @@ decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
-gen_entered_from = ["ai_decide_engage_chance", "ai_decide_floor_b", "ai_decide_floor_vs_ring", "ai_decide_in_ring_main", "ai_decide_standing", "ai_decide_vs_down", "ai_tag_reach"]
+gen_entered_from = ["ai_decide_engage_chance", "ai_decide_floor_b", "ai_decide_floor_vs_ring", "ai_decide_in_ring_main", "ai_decide_standing", "ai_decide_at_distance", "ai_tag_reach"]
 
 [[func]]
 addr = 0x80103F4C
 name = "ai_mode_40_run"
 proto = "void ai_mode_40_run(void)"
-desc = "Run (code 2026-11-02): step 0 presses C-down (with the direction to the opponent's zone when both are on the floor, where 0x100); step 1 while running (situation 2): when the opponent comes within 0x801500E8 presses the C buttons (3840, the stop) and goes to 119; a rebound (4) -> 119, else 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Run (code 2026-11-02): step 0 presses C-down (with the direction to the opponent's zone when both are on the floor, where 0x100); step 1 while running (situation 2): when the opponent comes within 180 presses all four d-pad directions (3840 = 0x0F00, which stops the run) and goes to 119; a rebound (4) -> 119, else 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
-gen_entered_from = ["ai_decide_floor_b", "ai_decide_in_ring_main", "ai_decide_vs_down", "ai_tag_extra", "ai_tag_reach"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
+gen_entered_from = ["ai_decide_floor_b", "ai_decide_in_ring_main", "ai_decide_at_distance", "ai_tag_extra", "ai_tag_reach"]
 
 [[func]]
 addr = 0x80104024
 name = "ai_mode_41_approach"
 proto = "void ai_mode_41_approach(void)"
-desc = "Walks toward the opponent (dir8_to the target, d-pad held from AI block +0x10) for a timer while the opponent's state stays the same; when close with both in the ring (where-class 0x101) it tries a grapple (sub_800F2968) at 40%. The most common pick in the weighted tables. From code 2026-11-02. AI mode 41 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Walks (the d-pad held from AI block +0x10) for a timer while the opponent's state stays the same: 40% straight at the opponent (dir8_to), else 90-270 degrees round from that; when straight points outward more than 100 from the ring centre, 90 degrees to a random side. With the opponent not standing, taunting or in the TKO check, more than 170 away and both in the ring or both outside (where-class 0x101), it starts a running attack (ai_try_running_attack) at 40%. The most common pick in the weighted tables. From code 2026-11-02. AI mode 41 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
-gen_entered_from = ["ai_decide_apron_vs_ring", "ai_decide_change_area", "ai_decide_close", "ai_decide_close_b", "ai_decide_engage_chance", "ai_decide_floor_b", "ai_decide_floor_vs_ring", "ai_decide_in_ring_main", "ai_decide_opponent_focused", "ai_decide_ring_vs_floor", "ai_decide_standing", "ai_decide_vs_down", "ai_tag_reach", "ai_update", "ai_vs_runner_armed"]
+gen_entered_from = ["ai_decide_apron_vs_ring", "ai_decide_change_area", "ai_decide_close", "ai_decide_close_b", "ai_decide_engage_chance", "ai_decide_floor_b", "ai_decide_floor_vs_ring", "ai_decide_in_ring_main", "ai_decide_opponent_focused", "ai_decide_ring_vs_floor", "ai_decide_standing", "ai_decide_at_distance", "ai_tag_reach", "ai_update", "ai_vs_runner_armed"]
 
 [[func]]
 addr = 0x801042F4
@@ -480,28 +480,28 @@ gen_entered_from = ["ai_decide_close", "ai_mode_1_engage", "ai_mode_21_counter_l
 addr = 0x801044B8
 name = "ai_mode_44_run_at"
 proto = "void ai_mode_44_run_at(void)"
-desc = "Mode 44: runs (C-down) from the opponent's side through itself, turned a quarter away if that points back at the ring's centre from 100 out; after 8-15 frames releases, keeps running. Named RunAtOpponent from older notes. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 44: runs (C-down) from the opponent's side through itself, turned a quarter away if that points back at the ring's centre from 100 out; after 8-15 frames presses the whole d-pad and stops the run (mode 119). Named RunAtOpponent from older notes. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_close", "ai_decide_opponent_focused", "ai_decide_ring_vs_floor", "ai_mode_95_vs_runner_reply", "ai_vs_runner_armed"]
 
 [[func]]
 addr = 0x80104648
 name = "ai_mode_45_back_off"
 proto = "void ai_mode_45_back_off(void)"
-desc = "Walks away from the opponent (direction from the opponent to itself, sidestepping by chance when that points the same way) for 15-30 frames while standing. From code 2026-11-02. AI mode 45 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Walks away from the opponent (direction from the opponent to itself, turned two steps to a random side when more than 100 from the ring centre and that points outward) for 15-30 frames while standing. From code 2026-11-02. AI mode 45 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
-gen_entered_from = ["ai_decide_change_area", "ai_decide_close_b", "ai_decide_ring_vs_floor", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down", "ai_decide_wait_or_engage", "ai_update"]
+gen_entered_from = ["ai_decide_change_area", "ai_decide_close_b", "ai_decide_ring_vs_floor", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_at_distance", "ai_decide_wait_or_engage", "ai_update"]
 
 [[func]]
 addr = 0x801047C4
@@ -542,7 +542,7 @@ decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
-gen_entered_from = ["ai_decide_backstage", "ai_decide_both_raised", "ai_decide_engage_chance", "ai_decide_far", "ai_decide_far_b", "ai_decide_finisher", "ai_decide_in_ring", "ai_decide_in_ring_main", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down", "ai_decide_vs_down_far", "ai_decide_vs_down_near", "ai_decide_vs_lying", "ai_decide_vs_lying_b", "ai_decide_vs_lying_c", "ai_list_pick_a", "ai_list_pick_b"]
+gen_entered_from = ["ai_decide_backstage", "ai_decide_both_raised", "ai_decide_engage_chance", "ai_decide_far", "ai_decide_far_b", "ai_decide_finisher", "ai_decide_in_ring", "ai_decide_in_ring_main", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_at_distance", "ai_decide_vs_down_far", "ai_decide_vs_down_near", "ai_decide_vs_lying", "ai_decide_vs_lying_b", "ai_decide_vs_lying_c", "ai_list_pick_a", "ai_list_pick_b"]
 
 [[func]]
 addr = 0x80104CDC
@@ -555,19 +555,19 @@ decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
-gen_entered_from = ["ai_decide_apron_side", "ai_decide_apron_vs_floor", "ai_decide_apron_vs_ring", "ai_decide_close_b", "ai_decide_far", "ai_decide_far_b", "ai_decide_finisher", "ai_decide_in_ring_main", "ai_decide_ring_vs_floor", "ai_decide_special", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down", "ai_decide_vs_lying", "ai_decide_vs_lying_c", "ai_decide_wait_or_engage", "ai_mode_127_walk_to_edge_and_climb_out", "ai_update"]
+gen_entered_from = ["ai_decide_apron_side", "ai_decide_apron_vs_floor", "ai_decide_apron_vs_ring", "ai_decide_close_b", "ai_decide_far", "ai_decide_far_b", "ai_decide_finisher", "ai_decide_in_ring_main", "ai_decide_ring_vs_floor", "ai_decide_vs_opponent_down", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_at_distance", "ai_decide_vs_lying", "ai_decide_vs_lying_c", "ai_decide_wait_or_engage", "ai_mode_127_walk_to_edge_and_climb_out", "ai_update"]
 
 [[func]]
 addr = 0x80104E18
 name = "ai_mode_51_grapple_move"
 proto = "void ai_mode_51_grapple_move(void)"
-desc = "Mode 51, the running grapple move: walks in (table 0x8014D228 by the opponent's zone) to 220, then C-down with a move from ai_pick_grapple_move (or, armed, B / R by rules 0x2000) and its reach. Running (step 2): within reach + 20 the move's button; beyond it, past 160 and a skill roll against an opponent not in 20 or 30, A / B to stop or R (weapon style 3 always stops). A rebound runs on (119). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 51, the running grapple move: walks in (table 0x8014D228 by the opponent's zone) to 220, then C-down with a move from ai_pick_strike_move (or, armed, B / R by rules 0x2000) and its reach. Running (step 2): within reach + 20 the move's button; beyond it, past 160 and a skill roll against an opponent not in 20 or 30, A / B to stop or R (weapon style 3 always stops). A rebound runs on (119). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_in_ring_main"]
 
 [[func]]
@@ -620,7 +620,7 @@ decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
-gen_entered_from = ["ai_decide_close_b", "ai_decide_special", "ai_decide_vs_cage_wall", "ai_decide_vs_down_far", "ai_decide_vs_down_near", "ai_decide_vs_lying_b", "ai_decide_vs_lying_c", "ai_decide_wait_or_engage"]
+gen_entered_from = ["ai_decide_close_b", "ai_decide_vs_opponent_down", "ai_decide_vs_cage_wall", "ai_decide_vs_down_far", "ai_decide_vs_down_near", "ai_decide_vs_lying_b", "ai_decide_vs_lying_c", "ai_decide_wait_or_engage"]
 
 [[func]]
 addr = 0x80105854
@@ -647,7 +647,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "1 EngageNearbyOpponent", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "1 EngageNearbyOpponent", "119 StopRun"]
 gen_entered_from = ["ai_decide_opponent_raised", "ai_decide_self_raised", "ai_decide_wait_or_engage"]
 
 [[func]]
@@ -727,8 +727,8 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
-gen_entered_from = ["ai_decide_move_list", "ai_decide_ropes", "ai_decide_vs_lying_b", "ai_try_corner_climb", "ai_update"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
+gen_entered_from = ["ai_decide_move_list", "ai_decide_vs_carried", "ai_decide_vs_lying_b", "ai_try_corner_climb", "ai_update"]
 
 [[func]]
 addr = 0x80106D44
@@ -741,8 +741,8 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
-gen_entered_from = ["ai_decide_apron_vs_ring", "ai_decide_ropes", "ai_try_ground_move", "ai_try_run_at_dazed_opponent"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
+gen_entered_from = ["ai_decide_apron_vs_ring", "ai_decide_vs_carried", "ai_try_ground_move", "ai_try_run_at_dazed_opponent"]
 
 [[func]]
 addr = 0x8010711C
@@ -755,7 +755,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_mode_118_apron_walk_to_tag", "ai_tag_extra", "ai_tag_reach"]
 
 [[func]]
@@ -838,7 +838,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "20 PickUpDownedOpponent", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "20 PickUpDownedOpponent", "119 StopRun"]
 gen_entered_from = ["ai_decide_finisher", "ai_list_pick_a"]
 
 [[func]]
@@ -907,7 +907,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_try_line_up_on_lying_opponent"]
 
 [[func]]
@@ -921,7 +921,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 
 [[func]]
 addr = 0x80108B38
@@ -948,7 +948,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_try_ground_move"]
 
 [[func]]
@@ -1086,7 +1086,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_mode_30_whip_reverse"]
 
 [[func]]
@@ -1128,8 +1128,8 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
-gen_entered_from = ["ai_decide_special", "ai_decide_vs_lying"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
+gen_entered_from = ["ai_decide_vs_opponent_down", "ai_decide_vs_lying"]
 
 [[func]]
 addr = 0x8010AC3C
@@ -1169,7 +1169,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_update"]
 
 [[func]]
@@ -1183,7 +1183,7 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_mode_25_lockup_choose"]
 
 [[func]]
@@ -1202,10 +1202,11 @@ gen_entered_from = ["ai_tag_reach"]
 
 [[func]]
 addr = 0x8010B8B0
-name = "ai_mode_119_keep_running"
-proto = "void ai_mode_119_keep_running(void)"
-desc = "While running (own situation 2) holds the whole d-pad (+0x0E 0xF00); rebound (4) keeps it; anything else, mode 0. Read from code 2026-11-02 (quick pass). AI mode 119 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+name = "ai_mode_119_stop_run"
+proto = "void ai_mode_119_stop_run(void)"
+desc = "While running (own situation 2) presses the whole d-pad (+0x0E 0xF00), which stops the run; a rebound (4) keeps the mode; anything else, mode 0. Read from code 2026-11-02 (quick pass). AI mode 119 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
+notes = "Renamed from ai_mode_119_keep_running (2026-12-21): the d-pad press ends the run."
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
@@ -1413,7 +1414,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "9 StrikeThenFollowUp", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "9 StrikeThenFollowUp", "119 StopRun"]
 gen_entered_from = ["ai_think"]
 
 [[func]]
@@ -1479,10 +1480,10 @@ notes = "Unvalidated: decompiled from the code and asm; no recording has reached
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "119 KeepRunning"]
+gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_choose_mode"]
 
 [[enum]]
 name = "AiSituation"
 desc = "Situation class (AI block +0x24 for the CPU's own wrestler, +0x48 for its opponent), from the wrestler's state by ai_situation (0x800FCBB0). Modes test these to decide. flags8c 0x20 gives 22 and 0x40 gives 23 over everything."
-values = { STANDING = 1, RUNNING = 2, RUNNING_B = 3, ROPE_REBOUND = 4, STATE_06 = 5, GRAPPLED_HELD = 6, PINNED_OR_HELD = 7, STRIKING = 8, HIT_28_61 = 9, STATE_62 = 10, GRAPPLE_ATTEMPT = 11, STATE_5A_5C = 12, LOCKUP = 13, BLOCKING = 14, HIT_WHILE_DOWN = 15, DAZED = 16, KNOCKED_BACK = 17, OFF_BALANCE = 18, LYING = 19, CORNER_SLUMP = 20, STATE_3C = 21, FLAG8C_20 = 22, FLAG8C_40 = 23, GETTING_UP = 24, DIVING = 25, MOVE_71 = 26, MOVE_73 = 27, WHIPPING = 28, WHIPPED = 29, RUNNING_C = 30, RUNNING_D = 31, STATE_11_13 = 32, STATE_12_14 = 33, CATCHING_KICK = 34, KICK_CAUGHT = 35, CARRIED = 38, APRON_GRAPPLE = 39, STATE_80 = 40, STAGGER_ROPES = 41, LEAPFROG_DODGE = 42, STATE_1B_1C = 43, MOVE_ATTACKER = 44, MOVE_DEFENDER = 45, KNOCKED_DOWN = 46, AFTER_MOVE = 47, STATE_6F_9B = 48, STATE_6E_9A = 49, CROWD_WEAPON = 50, STATE_97 = 51, RUN_IN = 52, COVER_APPROACH = 53, PICKUP = 54, RUN_TO_SIDE = 55, PINNING = 56, GROUND_GRAPPLE = 57, STATE_1D = 58, STATE_C6 = 59, TURNBUCKLE = 60, STATE_C8 = 61 }
+values = { STANDING = 1, RUNNING = 2, RUNNING_B = 3, ROPE_REBOUND = 4, STATE_06 = 5, GRAPPLED_HELD = 6, PINNED_OR_HELD = 7, STRIKING = 8, GROUND_ATTACK = 9, STATE_62 = 10, GRAPPLE_ATTEMPT = 11, STATE_5A_5C = 12, LOCKUP = 13, BLOCKING = 14, HIT_WHILE_DOWN = 15, DAZED = 16, KNOCKED_BACK = 17, OFF_BALANCE = 18, LYING = 19, CORNER_SLUMP = 20, STATE_3C = 21, FLAG8C_20 = 22, FLAG8C_40 = 23, GETTING_UP = 24, DIVING = 25, MOVE_71 = 26, MOVE_73 = 27, WHIPPING = 28, WHIPPED = 29, WHIPPED_TO_CORNER = 30, WHIPPED_TO_CORNER_STRONG = 31, STATE_11_13 = 32, STATE_12_14 = 33, CATCHING_KICK = 34, KICK_CAUGHT = 35, CARRIED = 38, REAR_LIFTING = 39, STATE_80 = 40, STAGGER_ROPES = 41, LEAPFROG_DODGE = 42, STATE_1B_1C = 43, MOVE_ATTACKER = 44, MOVE_DEFENDER = 45, KNOCKED_DOWN = 46, AFTER_MOVE = 47, STATE_6F_9B = 48, STATE_6E_9A = 49, CROWD_WEAPON = 50, STATE_97 = 51, RUN_IN = 52, COVER_APPROACH = 53, PICKUP = 54, RUN_TO_SIDE = 55, PINNING = 56, GROUND_GRAPPLE = 57, STATE_1D = 58, STATE_C6 = 59, CAGE_TOP = 60, STATE_C8 = 61 }

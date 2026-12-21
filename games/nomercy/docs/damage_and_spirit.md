@@ -59,8 +59,8 @@ attrs +0x0A-+0x0E are strength by body region, +0x0F-+0x13 defence by hit kind.
 - op 3 takes 60 frames off a mode; op 7 (after a fall) sets 50. A mode blocks `wrestler_add_spirit`
   (SPECIAL does not on the cage wall).
 - **Exchange** (`spirit_exchange`): after a hit or move both sides gain the move's +0x07 (attacker) and
-  +0x08 (defender), 3 more for a receiver below 49 health (not in 0x49), plus per-wrestler bonuses from
-  0x8014659C (by attrs +5) with +0xF3 bit 2.
+  +0x08 (defender), 3 more for an attacker below 49 health (not in 0x49), plus per-wrestler bonuses from
+  0x801465B4 (by attrs +5) with +0xF3 bit 2.
 - The HUD shows 99 at 100 outside finisher mode (`hud_spirit_value`; `finisher_full_spirit_roll` makes the
   same adjustment, so it is true only in finisher mode with full spirit).
 
@@ -77,7 +77,7 @@ attrs +0x0A-+0x0E are strength by body region, +0x0F-+0x13 defence by hit kind.
 | 4 | bleeding (`move_aftermath_check`) | 1000 / (15 − the defender's attrs +2 − the move's bleed_class (+0x09) − the attacker's spirit / 30); w is the attacker, other the defender (callers checked 2026-11-02) |
 | 5 | the TKO stagger (`move_aftermath_check`) | only when the **defender's** health_eff is below 25 (the second record is the one hit; the callers pass (attacker, defender), checked 2026-11-02): by the move's tko_class (+0x0A), 0x80146270 = 16 / 133 / 166 / 222 / 333 / 666 |
 | 6 | the TKO recovery, per press (0x2E) | 1000 / (0x80146288[attrs +7] + 6 × (tries − 1)); the table is 17, 17, 12, 8, so the first press is 58 / 58 / 83 / 125 and each later try is harder |
-| 7 | staying down (0x31) | by health and (100 − spirit) / 40 |
+| 7 | getting up dazed at once (0x31 to 0x32) | by health and (100 − spirit) / 40 |
 | 8 | move reversals (`reversal_check`) | 500 − 10 × max(0, other.spirit − w.spirit) |
 | 9 | crowd weapon | by attrs +6 |
 | 10 | lifting | 1000 in finisher mode, else by the size difference (attrs +0x15 / 3) and the other's health (table 0x8014628C) |
@@ -125,9 +125,9 @@ and unpacking them gives the records at 0x8009FE78 exactly, except +0x15 (overwr
 | 0x20 | 9 (u16) | second finisher move number |
 | 0x22-0x27 | 4, 3, 3, 4, 4, 3 | AI traits: grapple keenness, defence, close range, aggression, outside fighting, specials (`ai.md`) |
 | 0x28, 0x2A, 0x2C | 12 each (u16) | not read in the match (probably menu data) |
-| 0x2E | 12 (u16) | **probably the regular tag partner**: in tag matches a slot whose partner has this roster id (and 0x33 matching) is marked a real team (flags_e9 0x01) |
+| 0x2E | 12 (u16) | **the regular partner's roster id** (tag partner or valet: Edge / Christian, Val Venis / Trish Stratus; 0 none): in singles matches (type 0x1000) a slot 2 / 3 wrestler whom slot & 1 names here (and 0x33 matching) becomes its ringside ally (flags_e9 0x01) |
 | 0x30-0x32 | 3 each | not read in the match |
-| 0x33 | 3 | the tag-team check above |
+| 0x33 | 3 | that partner's bank (attire), for the check above |
 | 0x34 | 32 | trait bits: 0x1000 can reverse, 0x2000 whip reversal, 0x3F8 animation style (`anim_style_variant`), 0x700000 partner behaviour |
 | 0x38 | 1 (u32) | **bits for moves the wrestler has**, set by `moveset_unpack` (below) |
 | 0x3C | 1 (u16) | the same for a second list |
@@ -150,18 +150,19 @@ wrestler's set as well as the move; the converter needs this table and each wres
 ## Escaping while staggered: the timed press (`timed_press_check`)
 
 **`timed_press_check`** (0x80132FFC, read 2026-11-02, disassembly checked later that day; it was called
-`mash_escape`) passes kinds **12-15** in a register. It is a **timed press, not a mash**. Op 1 runs every
-frame from `wrestler_update` (not only while staggered): a new press of A / R / L records that button
+`mash_escape`) passes kinds **12-15** in a register. It is a **timed press, not a mash**. Op 0 runs every
+frame from `wrestler_update` and clears the checked bit 0x01. Op 1 runs from the staggered states (0x32 dazed,
+0x33 off balance, 0x35 knocked back) and sets it: a new press of A / R / L records that button
 (bits 0x04 / 0x08 / 0x10 in 0x80159458 + 2 × slot) and resets the count in 0x80159450 + 2 × slot;
 every frame the same button stays held the count goes up (releasing clears the record); the state's
-class bit is set alongside (0x50 step 1 → 0x20, 0x50 → 0x40, 0x53 → 0x80, 0x51 → 0x100; so the classes
-are the grapple states, not the staggered ones). When something then lands, the caller asks for a button
-(op 2 R, op 3 L, op 4 A: `strike_land`, `dive_counter`, `grapple_attempt_resolve`, 0x32 / 0x33 / 0x35):
+class bit is set alongside (0x32 step 1 → 0x20, 0x32 other steps → 0x40, 0x35 → 0x80, 0x33 → 0x100).
+When something then lands, the caller asks for a button
+(op 2 R: `strike_land`, `dive_counter`; op 3 L and op 4 A: `grapple_attempt_resolve`):
 the check passes only when that button is the recorded one and has been **held for fewer than 3
 frames**, i.e. it was pressed in the 3 frames before the hit, and the wrestler is not flags_e9 0x01;
-then it rolls `chance_roll` with kind 12 + the class in the grapple states (12 by the escape counter,
-13 → 700, 14 → 500, 15 → 600) or the caller's kind elsewhere, and on success the defender escapes
-(`strike_counter_check` / the grapple reversal). Op 0 clears the checked bit. Only **kind 2 is never
+then it rolls `chance_roll` with kind 12 + the class (12 by the escape counter,
+13 → 700, 14 → 500, 15 → 600), and on success the defender escapes
+(`strike_counter_check` / the grapple reversal). Only **kind 2 is never
 used**.
 
 ## Open

@@ -230,7 +230,8 @@ s32 run_step_corner(u32 wall, const Vec3 *center, f32 radius, f32 *depth) {
 }
 
 // N64 0x8012CB8C: pushes the wrestler (and whatever moves with it) back inside its collision set.
-// Returns the direction bits (+0x26 & 0xF00) of the walls it touched.
+// Returns the direction bits (+0x26 & 0xF00) of the walls it touched; with apply, 0xF00 when they have
+// none (the mask does not limit that push).
 // - other / other2: wrestlers moved by the same push.
 // - scale: the push is divided by it.
 // - until: an animation player whose byte 0x11 limits when `other` moves.
@@ -320,7 +321,7 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         }
     }
 
-    // The nearest wall, then the nearest other one after the first push.
+    // The touched wall with the least overlap, then the same among the others after the first push.
     u16 dirs = 0;
     u32 first = 0, second = 0;
     Vec3 push = {0.0f, 0.0f, 0.0f};
@@ -474,8 +475,9 @@ f32 lying_body_dist(Body *body, const Vec3 *point) {
 }
 
 // N64 0x8012E578: the body of a lying wrestler for collision.
-// - Normally: an ellipse 36 wide and half the longer of the shoulder / hip joint pairs long (at
-//   least 29.7), along the mean angle of that pair, placed from the pair's midpoint.
+// - Normally: an ellipse with half-width 36 and as half-length a quarter of the sum of a left and a
+//   right joint distance in xz (at least 29.7): the longest of feet to head, feet to pelvis, hands to
+//   feet and hands to head. It lies along their mean angle, from the midpoint of the feet (or hands).
 // - Up on the cage wall (location 0x400) the body lies in the wall's plane: joints 17 / 9 / 15 / 8
 //   (0x8014DAB0) with y swapped for z (joint_zone 0 / 2) or for x (1 / 3), the pairs 17-8 and 9-15,
 //   placed from the midpoint of the first two.
@@ -567,7 +569,8 @@ void lying_body_axis(Wrestler *w, Body *out) {
     out->center.y = 0.0f;
 }
 
-// N64 0x800EBD2C: everyone (and every standing ladder) near enough to collide with, nearest first.
+// N64 0x800EBD2C: everyone in the same place or between places (and, off the apron, every standing
+// ladder near in height), nearest first, however far; wrestler_push_apart does the overlap test.
 // entries[10] holds the wrestler's own body.
 void move_step_collide(Wrestler *w, Contact entries[11]) {
     for (s32 i = 10; i >= 0; i--)
@@ -654,7 +657,9 @@ void move_step_collide(Wrestler *w, Contact entries[11]) {
 }
 
 // N64 0x8012C474: pushes the wrestler (and `other`) out of everyone it overlaps. Returns the slot
-// of the nearest one it overlapped, or -1. mode 0 only measures; 2 is the walk's own rule.
+// of the nearest one it overlapped, or -1. mode 0 only measures; 2 is for an illegal
+// man walking back out (state 0x92): pushed 512 (an eighth of a turn) to the side, straight away
+// only from a legal man.
 s32 wrestler_push_apart(Wrestler *w, Wrestler *other, f32 scale, u32 mask, s32 exclude, s32 mode) {
     if ((mask & 0xFFFF) == 0)
         mask = 0xF00;

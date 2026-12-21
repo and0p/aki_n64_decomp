@@ -22,7 +22,7 @@ segment are decompiled; a singles match from the lock-up to the results, strikes
 tag matches, the count-out and time limit, and the CPU's situation classes and deciders replayed exactly
 against recordings before the trace harness was retired (2026-12-14). The remaining `NM_UNDECOMPILED`
 stops are in paths no recording reached (some lock-up kinds, double teams, the cage, objects, the tag /
-elimination / multi-fall results, the end replay). `docs/static_audit.md` lists the renaming passes;
+elimination / multi-fall results, the end replay). `provenance/static_audit.md` lists the renaming passes;
 `docs/state_graph.md` is the generated per-state and per-mode summary.
 
 ## Layout
@@ -40,6 +40,7 @@ elimination / multi-fall results, the end replay). `docs/static_audit.md` lists 
 | `src/nm_ovla_*.cpp`, `nm_ovlc_*.cpp` | the menu / attract and story / create overlays: translated, not built, not checked against recordings |
 | `symbols/` | the symbol files (see `symbols/README.md` for the keys this game adds) |
 | `docs/` | the system notes (below) |
+| `provenance/` | records of how the decompilation was made: the batch plan, per-function logs, audits. Not needed to read the code |
 | `replays/` | decomp-dj input replays: `config.toml` (ROM hash, core build) and `segments/` |
 | `regions.toml` | the RAM regions a recording holds, with the comparison rule per field |
 
@@ -54,7 +55,7 @@ This tree is the reference for them; specific to it:
   decomp cannot match (written by code it leaves to the host) gets an `unknown` rule in `regions.toml`.
 - The animation keyframes are streamed from the ROM through the host (`rom_read`), as the original DMAs them.
 - Function names were checked against the code on 2026-12-09 (renames listed at the end of
-  `docs/static_audit.md`).
+  `provenance/static_audit.md`).
 
 ## Docs
 
@@ -62,8 +63,11 @@ This tree is the reference for them; specific to it:
 changes), `frame_loop.md`, `movement.md`, `strikes.md`, `grapples.md`, `pins_and_holds.md`,
 `damage_and_spirit.md`, `match_rules.md`, `ai.md`, `objects_and_weapons.md`, `animation_data.md`,
 `wrestler_models.md`, `shared_addresses.md` (every named address), `state_graph.md` (generated),
-`static_audit.md` (the audit and renaming passes), `anim_tags.json` (Andrew's hand tags for the
+`anim_tags.json` (Andrew's hand tags for the
 generic animations, used to name states and check the code).
+
+`provenance/static_audit.md` records the instruction-by-instruction audit and the renaming passes.
+`provenance/annotation_review.md` records the check of names and comments against recorded calls (75 functions so far).
 
 ## Tools
 

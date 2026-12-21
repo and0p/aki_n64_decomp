@@ -4,9 +4,9 @@
 
 namespace revenge {
 
-// N64 0x8009075C: binds a node's texture with the offset pair at `xy` for one texture_load_bind call
-// (main segment), then clears the offset again.
-// No Mercy: node_set_xy (0x800DC818). The offset pair is at node +24 / +28 (No Mercy +32 / +36); the bind is
+// N64 0x8009075C: binds an already loaded texture to a sprite record: the (image, palette) pointer pair at `xy` is
+// put in it for one texture_load_bind call (main segment), then cleared again.
+// No Mercy: node_set_xy (0x800DC818). The pair is at sprite +24 / +28 (No Mercy +32 / +36); the bind is
 // a direct texture_load_bind(node, 0, 0) call.
 void node_set_xy(u32 node, u32 xy) {
     mem_w32(node + 24, mem_u32(xy));
@@ -361,4 +361,363 @@ u8 hud_spirit_value(s8 slot, u32 value, u32 timer) {
     return (w->flags_hi & flags_hi::DamageExchanged) ? 1 : 0;  // (flags_hi & 0x400) || (flags_lo & 0)
 }
 
+// N64 0x80096E34: starts message `kind` (0 or 1; 2 and up do nothing).
+// - Keeps the kind (0x800E8D98).
+// - When the message node 0x800E8B28 is hidden: clears its step (0x800E8D9A) and draws it (sprites 0x800E8CE8,
+//   44 apart) at (240, 10), anchors 0.5 / 0, scale 1, white at alpha 15, and its shadow 0x800E8C08 (sprites
+//   0x800E8D40) in (0, 87, 255) at alpha 0.
+// - The nodes are not shown here.
+void hud_message_show(s16 kind) {
+    if (kind >= 2)
+        return;
+    mem_w16(A_HUD_MSG_KIND, (u16)kind);
+    if (!(mem_u32(mem_u32(A_HUD_MSG_NODE_DISP)) & 0x80))  // node 0x800E8B28 +0x14: its display word pointer
+        return;
+    mem_w16(A_HUD_MSG_STEP, 0);
+    hud_text(A_HUD_MSG_NODE, A_HUD_MSG_SPRITES + 44 * (s32)kind, 240, 10, 0.5f, 0.0f, 1.0f, 1.0f, 255, 255, 255, 15);
+    hud_text(A_HUD_MSG_SHADOW_NODE, A_HUD_MSG_SHADOW_SPRITES + 44 * (s32)mem_s16(A_HUD_MSG_KIND), 240, 10, 0.5f, 0.0f, 1.0f, 1.0f, 0, 87, 255,
+             0);
+}
+
+// N64 0x80096F64: loads the count display's current entry: for kind 0x800F99B4 and entry 0x800F9A9E, half of
+// (entry byte +1 + 92) as s8 into 0x800F9AF8, the entry's byte from the kind's second list into 0x800F99B5, and
+// 0x800F9AA0 = 80 (half under 5) or 111.
+void hud_count_update() {
+    s32 kind = mem_s8(A_HUD_CAPTION_KIND);
+    s32 entry = mem_s8(A_HUD_CAPTION_STEP);
+    u32 sequence = mem_u32(A_HUD_CAPTION_SEQS + 4 * (u32)kind);  // the kind's 2-byte entries
+    u32 timers = mem_u32(A_HUD_CAPTION_FRAMES + 4 * (u32)kind);  // the kind's 1-byte entries
+    s32 half = (s8)(mem_u8(sequence + 2 * (u32)entry + 1) + 92) / 2;  // signed, truncating
+    mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(timers + (u32)entry));
+    mem_w16(A_HUD_CAPTION_Y, half < 5 ? 80 : 111);
+}
+
+// N64 0x80096FE8: per-frame update of two HUD items: the count display (node 0x800E77C0, the
+// hud_count_show_n / hud_count_update sequence) and the message banner (node 0x800E8B28 with its second
+// node 0x800E8C08, started by hud_message_show).
+// - Count display, skipped when 0x800E7942 has 0x80 and its slide 0x800F99B8 is at or below 0:
+//   - The entry timer (s8 0x800F99B5) counts down; when it reaches 0 the next entry (0x800F9A9E + 1, back to 0 at a
+//     -1 terminator) of the kind's s16 list (0x800E2CF4 by kind 0x800F99B4) is loaded: an entry 0 ends the
+//     display (hud_count_reset); otherwise its image (entry + 92) / 2 into 0x800F9AF8, its duration from the
+//     kind's byte list (0x800E2D58) and y 80 (image under 5) or 111 into 0x800F9AA0.
+//   - The node is hidden (display word bit 0x80) while match_hud_hidden says so, else shown.
+//   - With a kind showing, the slide (0x800F99B8) closes half the gap to 128 each frame (128 when within 2);
+//     with none, it drops by 20, and under 20 it is cleared, 0x800E7942 set to 128 and the node hidden.
+//   - The node's +0x10 word takes frame 0x800E7940 of the three-entry table 0x800E789C (the frame steps 0-2),
+//     and hud_image_build places image 0x800E78A8 + 8 x image at (480 - slide, y).
+// - Banner, while its step 0x800E8D9A is not negative: both nodes shown, then by step: slides in from
+//   x 540 - 25 step (steps 0-11), holds at 240 (12-14), fades the second node (15-23, alpha ~(30 (step - 15))),
+//   switches the second node to (0, 87, 255) alpha 0 (24-41), fades the first (42-62, alpha ~(12 (step - 42))),
+//   and hides both from 63. Sprites by kind 0x800E8D98 (0x800E8CE8 / 0x800E8D40, 44 apart), y 130, anchors
+//   (0.5, -0.2), scales (2.0, 1.5).
+// - Then both nodes are hidden while match_hud_hidden says so; otherwise the step ends (-1) once the first
+//   node is hidden, or advances.
+void hud_count_message_tick() {
+    if (!(mem_u16(A_HUD_CAPTION_FLAGS) & hud_caption_flags::Parked) || mem_s16(A_HUD_CAPTION_SLIDE) > 0) {
+        // The count display's entry timer (s8 0x800F99B5).
+        s32 timer = mem_s8(A_HUD_CAPTION_TIMER);
+        if (timer > 0) {
+            mem_w8(A_HUD_CAPTION_TIMER, (u8)(timer - 1));
+            if ((u8)(timer - 1) == 0) {
+                s32 kind = mem_s8(A_HUD_CAPTION_KIND);  // the count display's kind
+                u32 list = A_HUD_CAPTION_SEQS + 4u * (u32)kind;  // u32 per kind: its s16 entries
+                u8 next_index = (u8)(mem_u8(A_HUD_CAPTION_STEP) + 1);  // the entry index
+                s16 next_value = mem_s16(mem_u32(list) + 2u * (u32)(s32)(s8)next_index);
+                mem_w8(A_HUD_CAPTION_STEP, next_index);
+                if (next_value == -1)
+                    mem_w8(A_HUD_CAPTION_STEP, 0);
+                s32 entry_index = mem_s8(A_HUD_CAPTION_STEP);
+                s16 entry_value = mem_s16(mem_u32(list) + 2u * (u32)entry_index);
+                if (entry_value != 0) {
+                    s32 image = (s8)(entry_value + 92) / 2;  // signed, truncating
+                    u32 durations = mem_u32(A_HUD_CAPTION_FRAMES + 4u * (u32)kind);  // u32 per kind: its duration bytes
+                    mem_w8(A_HUD_CAPTION_GLYPH, (u8)image);
+                    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(durations + (u32)entry_index));
+                    if (image < 5)
+                        mem_w16(A_HUD_CAPTION_Y, 80);  // y
+                    else
+                        mem_w16(A_HUD_CAPTION_Y, 111);
+                } else {
+                    hud_count_reset();
+                }
+            }
+        }
+        if ((u8)match_hud_hidden() != 0) {
+            u32 display = mem_u32(0x800E77D4);  // node 0x800E77C0 +0x14: its display word
+            mem_w32(display, mem_u32(display) | 0x80);
+        } else {
+            u32 display = mem_u32(0x800E77D4);
+            mem_w32(display, mem_u32(display) & 0xFFFFFF7Fu);
+        }
+        if (mem_s8(A_HUD_CAPTION_KIND) != hud_caption::None) {
+            s32 slide = mem_s16(A_HUD_CAPTION_SLIDE);
+            s32 gap = 128 - slide;
+            if (gap < 2)
+                mem_w16(A_HUD_CAPTION_SLIDE, 128);
+            else
+                mem_w16(A_HUD_CAPTION_SLIDE, (u16)(slide + gap / 2));
+        } else {
+            s32 slide = mem_s16(A_HUD_CAPTION_SLIDE);
+            if (slide >= 20) {
+                mem_w16(A_HUD_CAPTION_SLIDE, (u16)(slide - 20));
+            } else {
+                u32 display = mem_u32(0x800E77D4);
+                u32 display_flags = mem_u32(display);
+                mem_w16(A_HUD_CAPTION_SLIDE, 0);
+                mem_w16(A_HUD_CAPTION_FLAGS, hud_caption_flags::Parked);
+                mem_w32(display, display_flags | 0x80);
+            }
+        }
+        s32 image = mem_s8(A_HUD_CAPTION_GLYPH);
+        u16 frame = mem_u16(A_HUD_CAPTION_BUF_INDEX);  // 0-2
+        s32 y = mem_s16(A_HUD_CAPTION_Y);
+        u16 frame_next = (u16)(frame + 1);
+        u32 frame_dl = mem_u32(A_HUD_CAPTION_BUFS + 4u * (u32)(s32)(s16)frame);  // u32[3]
+        f32 x = (f32)(480 - (s32)mem_s16(A_HUD_CAPTION_SLIDE));
+        mem_w16(A_HUD_CAPTION_BUF_INDEX, frame_next);
+        mem_w32(A_HUD_CAPTION_NODE_DL, frame_dl);  // node 0x800E77C0 +0x10
+        mem_w16(A_HUD_CAPTION_BUF_INDEX, (u16)((s16)frame_next % 3));
+        hud_image_build(A_HUD_CAPTION_NODE, A_HUD_CAPTION_GLYPHS + 8u * (u32)image, x, (f32)y);
+    }
+    s16 step = mem_s16(A_HUD_MSG_STEP);  // the banner's step
+    if (step < 0)
+        return;
+    {
+        u32 display = mem_u32(A_HUD_MSG_NODE_DISP);  // node 0x800E8B28 +0x14
+        mem_w32(display, mem_u32(display) & 0xFFFFFF7Fu);
+        display = mem_u32(0x800E8C1C);  // node 0x800E8C08 +0x14
+        mem_w32(display, mem_u32(display) & 0xFFFFFF7Fu);
+    }
+    // f32 constants: 0.5 (0x3F000000), -0.2 (0xBE4CCCCD), 2.0, 1.5.
+    if (step < 12) {
+        s32 kind = mem_s16(A_HUD_MSG_KIND);
+        hud_text(A_HUD_MSG_NODE, A_HUD_MSG_SPRITES + 44u * (u32)kind, (s16)(540 - 25 * step), 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 255, 255, 255, 255);
+        kind = mem_s16(A_HUD_MSG_KIND);
+        s32 step_now = mem_s16(A_HUD_MSG_STEP);
+        hud_text(A_HUD_MSG_SHADOW_NODE, A_HUD_MSG_SHADOW_SPRITES + 44u * (u32)kind, (s16)(540 - 25 * step_now), 130, 0.5f, -0.2f, 2.0f,
+                 1.5f, 255, 255, 255, 255);
+    } else if (step < 15) {
+        hud_text(A_HUD_MSG_NODE, A_HUD_MSG_SPRITES + 44u * (u32)(s32)mem_s16(A_HUD_MSG_KIND), 240, 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 255, 255, 255, 255);
+        hud_text(A_HUD_MSG_SHADOW_NODE, A_HUD_MSG_SHADOW_SPRITES + 44u * (u32)(s32)mem_s16(A_HUD_MSG_KIND), 240, 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 255, 255, 255, 255);
+    } else if (step < 24) {
+        hud_text(A_HUD_MSG_NODE, A_HUD_MSG_SPRITES + 44u * (u32)(s32)mem_s16(A_HUD_MSG_KIND), 240, 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 255, 255, 255, 255);
+        s32 kind = mem_s16(A_HUD_MSG_KIND);
+        s32 step_now = mem_s16(A_HUD_MSG_STEP);
+        u8 alpha = (u8)~((step_now - 15) * 30);
+        hud_text(A_HUD_MSG_SHADOW_NODE, A_HUD_MSG_SHADOW_SPRITES + 44u * (u32)kind, 240, 130, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, alpha);
+    } else if (step < 42) {
+        hud_text(A_HUD_MSG_NODE, A_HUD_MSG_SPRITES + 44u * (u32)(s32)mem_s16(A_HUD_MSG_KIND), 240, 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 255, 255, 255, 255);
+        hud_text(A_HUD_MSG_SHADOW_NODE, A_HUD_MSG_SHADOW_SPRITES + 44u * (u32)(s32)mem_s16(A_HUD_MSG_KIND), 240, 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 0, 87, 255, 0);
+    } else if (step < 63) {
+        u8 alpha = (u8)~((step - 42) * 12);
+        hud_text(A_HUD_MSG_NODE, A_HUD_MSG_SPRITES + 44u * (u32)(s32)mem_s16(A_HUD_MSG_KIND), 240, 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 255, 255, 255, alpha);
+        hud_text(A_HUD_MSG_SHADOW_NODE, A_HUD_MSG_SHADOW_SPRITES + 44u * (u32)(s32)mem_s16(A_HUD_MSG_KIND), 240, 130, 0.5f, -0.2f, 2.0f, 1.5f,
+                 0, 87, 255, 0);
+    } else {
+        u32 display = mem_u32(A_HUD_MSG_NODE_DISP);
+        mem_w32(display, mem_u32(display) | 0x80);
+        display = mem_u32(0x800E8C1C);
+        mem_w32(display, mem_u32(display) | 0x80);
+    }
+    if ((u8)match_hud_hidden() != 0) {
+        u32 display = mem_u32(A_HUD_MSG_NODE_DISP);
+        mem_w32(display, mem_u32(display) | 0x80);
+        display = mem_u32(0x800E8C1C);
+        mem_w32(display, mem_u32(display) | 0x80);
+    } else {
+        u16 step_next;
+        if (mem_u32(mem_u32(A_HUD_MSG_NODE_DISP)) & 0x80)
+            step_next = 0xFFFF;  // -1: the banner is over
+        else
+            step_next = (u16)(mem_u16(A_HUD_MSG_STEP) + 1);
+        mem_w16(A_HUD_MSG_STEP, step_next);
+    }
+}
+
+// N64 0x8009786C: starts count display kind `requested_kind` (as a byte) at entry 0.
+// - With the count display option 0x800F9AA2 on: the kind, entry 0 and its values as hud_count_update loads
+//   them, and 0x800E7942 cleared.
+// - With the option off: hud_count_reset.
+void hud_count_show_n(s32 requested_kind) {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {  // s16: the count display option (toggled in the pause menu)
+        hud_count_reset();
+        return;
+    }
+    s32 kind = (s8)requested_kind;
+    u32 sequence = mem_u32(A_HUD_CAPTION_SEQS + 4 * (u32)kind);
+    mem_w8(A_HUD_CAPTION_KIND, (u8)requested_kind);
+    mem_w8(A_HUD_CAPTION_STEP, 0);
+    u32 timers = mem_u32(A_HUD_CAPTION_FRAMES + 4 * (u32)kind);
+    s32 half = (s8)(mem_u8(sequence + 1) + 92) / 2;
+    mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(timers));
+    mem_w16(A_HUD_CAPTION_Y, half < 5 ? 80 : 111);
+    mem_w16(A_HUD_CAPTION_FLAGS, 0);
+}
+
+// N64 0x8009791C: the count display for pins and holds: hud_count_show_n(8) written out (kind 8 at entry 0 when
+// the option 0x800F9AA2 is on, else hud_count_reset); then message 0 (hud_message_show) and sound 78.
+void hud_submission_message() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
+        hud_count_reset();
+    } else {
+        u32 sequence = mem_u32(0x800E2D14);  // 0x800E2CF4 + 4 x 8
+        mem_w8(A_HUD_CAPTION_KIND, hud_caption::RopeBreak);
+        mem_w8(A_HUD_CAPTION_STEP, 0);
+        u32 timers = mem_u32(0x800E2D78);  // 0x800E2D58 + 4 x 8
+        s32 half = (s8)(mem_u8(sequence + 1) + 92) / 2;
+        mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+        mem_w8(A_HUD_CAPTION_TIMER, mem_u8(timers));
+        mem_w16(A_HUD_CAPTION_Y, half < 5 ? 80 : 111);
+        mem_w16(A_HUD_CAPTION_FLAGS, 0);
+    }
+    hud_message_show(0);
+    host_sfx(78);  // sfx_play(78), result unused
+}
+
+// N64 0x800979CC: the count display from referee_count_tick: hud_count_show_n(2) written out (kind 2 at entry 0
+// when the option 0x800F9AA2 is on, else hud_count_reset); then message 1 (hud_message_show).
+void hud_near_fall_message() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
+        hud_count_reset();
+    } else {
+        u32 sequence = mem_u32(0x800E2CFC);  // 0x800E2CF4 + 4 x 2
+        mem_w8(A_HUD_CAPTION_KIND, hud_caption::NearFall);
+        mem_w8(A_HUD_CAPTION_STEP, 0);
+        u32 timers = mem_u32(0x800E2D60);  // 0x800E2D58 + 4 x 2
+        s32 half = (s8)(mem_u8(sequence + 1) + 92) / 2;
+        mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+        mem_w8(A_HUD_CAPTION_TIMER, mem_u8(timers));
+        mem_w16(A_HUD_CAPTION_Y, half < 5 ? 80 : 111);
+        mem_w16(A_HUD_CAPTION_FLAGS, 0);
+    }
+    hud_message_show(1);
+}
+
+// N64 0x80097A74: starts count display kind 1 (the pin count): hud_count_show_n(1) with the kind built in.
+// - With the count display on (0x800F9AA2): records kind 1, clears 0x800F9A9E, takes the half-width from
+//   byte +1 of the kind's sprite record (0x800E2CF8) and the start byte from the kind's second record
+//   (0x800E2D5C), and picks the x 80 / 111 by the half-width.
+// - With the display off: hud_count_reset.
+void hud_count_show_1() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {  // 0x800F9AA2: s16, the HUD count display is on
+        hud_count_reset();
+        return;
+    }
+    u32 sprite = mem_u32(0x800E2CF8);  // 0x800E2CF4[1]: the kind's sprite record (u32 table)
+    mem_w8(A_HUD_CAPTION_KIND, hud_caption::PinCount);  // the count display's kind
+    mem_w8(A_HUD_CAPTION_STEP, 0);
+    u32 second = mem_u32(0x800E2D5C);  // 0x800E2D58[1]: the kind's second record (u32 table)
+    // (byte +1 of the sprite record + 92) as an s8, halved toward zero (sra with the sign bit added).
+    s32 half = (s32)(s8)(u8)(mem_u8(sprite + 1) + 92) / 2;
+    mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(second + 0));
+    mem_w16(A_HUD_CAPTION_Y, (u16)(half < 5 ? 80 : 111));
+    mem_w16(A_HUD_CAPTION_FLAGS, 0);
+}
+
+// N64 0x80097B14: starts count display kind 6 (the count-out): hud_count_show_n(6) with the kind built in.
+// As hud_count_show_1 with kind 6: the records at 0x800E2D0C / 0x800E2D70.
+void hud_count_show_6() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {  // 0x800F9AA2: s16, the HUD count display is on
+        hud_count_reset();
+        return;
+    }
+    u32 sprite = mem_u32(0x800E2D0C);  // 0x800E2CF4[6]: the kind's sprite record (u32 table)
+    mem_w8(A_HUD_CAPTION_KIND, hud_caption::CountOut);  // the count display's kind
+    mem_w8(A_HUD_CAPTION_STEP, 0);
+    u32 second = mem_u32(0x800E2D70);  // 0x800E2D58[6]: the kind's second record (u32 table)
+    // (byte +1 of the sprite record + 92) as an s8, halved toward zero (sra with the sign bit added).
+    s32 half = (s32)(s8)(u8)(mem_u8(sprite + 1) + 92) / 2;
+    mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(second + 0));
+    mem_w16(A_HUD_CAPTION_Y, (u16)(half < 5 ? 80 : 111));
+    mem_w16(A_HUD_CAPTION_FLAGS, 0);
+}
+
+// N64 0x80097BB4: turns the HUD count display off: when a kind is showing (0x800F99B4, read as s8),
+// clears the kind and sets 0x800F99B5 to 120.
+void hud_count_reset() {
+    if (mem_s8(A_HUD_CAPTION_KIND) != hud_caption::None) {  // the count display's kind (hud_count_show_n)
+        mem_w8(A_HUD_CAPTION_KIND, hud_caption::None);
+        mem_w8(A_HUD_CAPTION_TIMER, 120);
+    }
+}
+
+// N64 0x80097E34: sets the name banner to wrestler `slot`'s name in attire `attire`.
+// - The same slot as the one up (s16 0x800EB1A8) again: the age is set to 1 (when the slot word is not negative).
+// - A different slot: 0x800EB19C = -1 and the age (A_BANNER_AGE) 0; then
+//   - when a text is still made (0x800EB1A4) it is released and the slot word set to 4, so the name is made on a
+//     later call;
+//   - otherwise the slot is kept and the text made: text_create(attire_get(roster_name_id(slot), attire), 0x8008).
+void banner_text_set(s16 slot, s16 attire) {
+    s16 shown = mem_s16(A_BANNER_NAME);  // the slot whose name is up
+    if (shown == slot) {
+        if (shown >= 0)
+            mem_w16(A_BANNER_AGE, 1);
+        return;
+    }
+    u32 text = mem_u32(A_BANNER_TEXT);  // the banner's text object
+    mem_w16(A_BANNER_REC, 0xFFFF);
+    mem_w16(A_BANNER_AGE, 0);
+    if (text != 0) {
+        mem_w16(A_BANNER_NAME, banner_name::Released);
+        text_release(text);
+        mem_w32(A_BANNER_TEXT, 0);
+    } else {
+        mem_w16(A_BANNER_NAME, (u16)slot);
+        s16 roster = roster_name_id(slot);
+        u32 name = attire_get((s16)roster, attire);
+        mem_w32(A_BANNER_TEXT, text_create(name, 0x8008));
+    }
+}
+
+// N64 0x800B8278: a bit mask of who the camera follows, over the loaded wrestlers (+0x02 not -1).
+// - Bit (64 << slot) for each with flags_lo 0x8000.
+// - Bit (1 << slot) for each with flags_lo 0x200 (and not flags_lo 0x8000).
+// - 0x10 when any such flags_lo 0x200 wrestler has flags_hi 0x6000, 0x20 when any has flags_lo 0x100.
+u16 wrestlers_status_bits() {
+    u32 mask = 0;      // a2
+    u32 in_bit = 1;    // t1
+    u32 out_bit = 64;  // t0
+    for (s16 i = 0; i < 4; i++, out_bit <<= 1) {
+        Wrestler *w = &g_wrestlers[i];
+        if (w->roster_id == -1) {  // the slot is not loaded
+            in_bit <<= 1;
+            continue;
+        }
+        if (w->flags_lo & flags_lo::Out) {
+            mask |= out_bit;
+            in_bit <<= 1;
+            continue;
+        }
+        if (!(w->flags_lo & flags_lo::Legal)) {
+            in_bit <<= 1;
+            continue;
+        }
+        mask |= in_bit;
+        if (w->flags_hi & flags_hi::InHold)
+            mask |= 0x10;
+        if (g_wrestlers[i].flags_lo & flags_lo::OnFloor)
+            mask |= 0x20;
+        in_bit <<= 1;
+    }
+    return (u16)mask;
+}
+
+// N64 0x800BFC90: 1 while the wrestler in `slot` has flags_lo 0x40000 (the 0x800EB4A8 spirit timer's bit; read by
+// the HUD panels), else 0.
+u8 is_special(s8 slot) {
+    // The original does not check the slot.
+    if ((u32)(s32)slot >= 4) RV_UNDECOMPILED("is_special: slot out of range");
+    return (g_wrestlers[slot].flags_lo & flags_lo::Special) ? 1 : 0;
+}
 }  // namespace revenge

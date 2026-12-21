@@ -1,6 +1,6 @@
 // Declarations for nm_main_backstage.cpp: main-segment backstage arena scenery (0x8001ED20-0x8001FFA8): the camera glare
 // billboards' update and free, the effect-node resets for arenas 21 and 24, the effect start and group show, and the
-// backstage arena build. Static decomp, not yet run against a recording.
+// backstage arena build.
 #pragma once
 #include "nm_funcs.h"
 

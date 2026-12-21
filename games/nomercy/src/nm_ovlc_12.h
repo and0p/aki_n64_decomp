@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_12.cpp: ovl_c (the menus) 0x80113A30-0x80114798: the wrestler-select screen's info
 // panels: the profile line under the preview (name, two numbers, attire number), tinted texture quads, the preview's
-// badge and the match-layout panel. Static decomp, not yet run against a recording.
+// badge and the match-layout panel.
 #pragma once
 #include "nm_funcs.h"
 

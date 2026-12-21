@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_27.cpp: ovl_c 0x801252B0-0x80126620 (menus): the league results screen's grid display
 // lists (screen 10: the cell grid with its result icons, the row headers with each entrant's points, the column
-// header strip) and the tournament bracket's entrant tags and connector strips. Static decomp, not yet run against a
-// recording.
+// header strip) and the tournament bracket's entrant tags and connector strips.
 #pragma once
 #include "nm_funcs.h"
 

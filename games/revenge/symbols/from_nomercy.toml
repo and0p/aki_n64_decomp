@@ -1233,7 +1233,7 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x80013B58
 name = "audio_voices_set"
-desc = "As No Mercy audio_voices_set (0x8002762C), matched by call graph (score 1.10). No Mercy: Audio: sets voices by mask."
+desc = "As No Mercy audio_voices_set (0x8002762C), matched by call graph (score 1.10). No Mercy: stops the playing voices picked by the mask (0x01 effects, 0x02 songs), fading them out over a1 steps."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8002762C, method = "call graph (score 1.10)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -2747,7 +2747,7 @@ notes = "Renamed from state_D2_test_pose (2026-12-10): checked against this game
 [[func]]
 addr = 0x800E2500
 name = "object_spawn_for_move"
-desc = "A move that throws an object spawns it at the anim player's spawn frame, ahead of w's hand and flying at the other; returns 1 when spawned. Revenge's object record uses byte fields and the function returns a result (No Mercy void)."
+desc = "A move that throws an object spawns it at the anim player's spawn frame, ahead of w's hand and flying at the other; returns 1 when spawned. Revenge's object record uses byte fields."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8014291C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

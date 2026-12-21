@@ -1,6 +1,6 @@
 // Declarations for nm_main_scene.cpp: main-segment 0x800017D0-0x80002FA4, the scene's draw records: their centres,
 // per-vertex lighting, the tint (prim / env colour) tables, the depth sort, the grouping into RSP tasks, the display
-// list each task carries and the task's submission. Static decomp, not yet run against a recording.
+// list each task carries and the task's submission.
 #pragma once
 #include "nm_funcs.h"
 

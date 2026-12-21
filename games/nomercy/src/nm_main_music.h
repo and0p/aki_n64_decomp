@@ -1,6 +1,6 @@
 // Declarations for nm_main_music.cpp: main segment 0x80017C64-0x80018A3C: the music player (music_update and the
-// music volume option), eight empty leftover stubs, the per-pad rumble patterns (voices_*, rumble_pattern_set), the
-// model-part code decoder and the appearance helpers appearance_build calls. Static decomp, not yet run against a recording.
+// music volume option), eight empty leftover stubs, the per-pad rumble patterns (rumble_patterns_*,
+// rumble_pattern_set), the model-part code decoder and the appearance helpers appearance_build calls.
 #pragma once
 #include "nm_funcs.h"
 

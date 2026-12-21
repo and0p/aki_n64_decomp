@@ -13,6 +13,8 @@ if(Python3_FOUND)
   set_tests_properties(static_checks PROPERTIES SKIP_RETURN_CODE 77)
   # src/nm_globals.h and src/nm_enums.h must be what the generators make from symbols/.
   add_test(NAME nm_globals_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_globals.py --game nomercy --check)
+  # replays/symbols.csv, decomp-dj's symbol map, must be what tools/decomp/gen_dj_symbols.py makes from symbols/.
+  add_test(NAME nm_dj_symbols COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_dj_symbols.py --game nomercy --check)
   add_test(NAME nm_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game nomercy --check)
   # STATUS.md must be what tools/decomp/status_md.py makes from the symbol files and the C++ tree.
   add_test(NAME nm_status COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/status_md.py --game nomercy --check)

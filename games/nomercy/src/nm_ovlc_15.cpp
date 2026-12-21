@@ -3,7 +3,7 @@
 // 0x80117714, which dispatches every 12-byte item on its kind word (text, text id, sprite file, standings row, icon
 // strip, wrestler portrait / name, logo zoom, ...). Also a slot-name phrase builder, a pulsing banner, a tiled
 // full-screen picture with a diagonal wipe and the texture-17539 icon quads. Static decomp from the asm (ovl_c IDA
-// build), not yet run against a recording.
+// build).
 #include "nm_ovlc_15.h"
 #include "nm_ovla_03.h"       // text_draw_fx, sprite_file_draw
 #include "nm_ovla_04.h"       // text_id_string, text_fade_rate, tagged_list_clear, dl_letterbox, dl_screen_fade, ...

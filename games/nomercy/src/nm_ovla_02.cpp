@@ -2,7 +2,7 @@
 // (48 rows for 4-bit images, 24 for 8 / 16-bit), each loaded with ovla_800E1448 and drawn either as a G_TEXRECT or as
 // a screen-space quad (G_MODIFYVTX on four pre-loaded vertices, then G_QUAD), scaled and optionally rotated. Called
 // from the menu / story / edit overlays (ovl_b, ovl_c, ovl_d) and from ovl_a itself; nothing here touches match state.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 #include "nm_ovla_02.h"
 
 namespace nm {

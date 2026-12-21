@@ -21,7 +21,7 @@ s8 wrestler_move_step_b(Wrestler *w, u32 mask, f32 scale) {
 }
 
 // N64 0x80138D98: pushes w out of every wrestler it overlaps. Returns the slot of the nearest one it
-// overlapped, or -1. Mode 0 only measures; 2 is the walk's rule.
+// overlapped, or -1. Mode 0 only measures; 2 is for the illegal man's walk out (state 0x96).
 // No Mercy: wrestler_push_apart (0x8012C474). What differs:
 // - No `other` record to move along; the arguments are (w, scale, mask, exclude, mode).
 // - The list (wrestler_contact_list) has four 44-byte entries, the last being w's own body; only wrestlers.
@@ -401,4 +401,227 @@ f32 lying_body_dist(Body *body, const Vec3 *point) {
     return sqrtf_n64(x_squared + z_squared);
 }
 
+// N64 0x8013AA20: the body of a lying wrestler for collision: an ellipse of half-width 36 (rx), ry 0, rz a quarter
+// of the longer pair of part-to-part distances (at least 29.7), along the mean angle of that pair, its centre
+// rz along that angle from the midpoint of the pair's two start parts (centre y 0; center_w not written).
+// No Mercy: lying_body_axis (0x8012E578), not paired by the group file.
+// - The same choice of pairs.
+// - The zone argument (s16) is new and only used under flags40 0x80; there the points come from
+//   cage_wall_unfold_point (the part turned by the ring zone's side angle, its y over z) instead of swapping
+//   y with z / x.
+// - Under flags40 0x80 (at the ropes, as cage_wall_corner_clear reads it): parts 17, 9, 15, 8 through
+//   cage_wall_unfold_point(w, zone, ...); the pairs are 17 -> 8 and 9 -> 15, the midpoint that of 17 and 9.
+// - Otherwise: of the part pairs 15 -> 5 / 8 -> 5, 15 -> 1 / 8 -> 1, 17 -> 15 / 9 -> 8 and 17 -> 5 / 9 -> 5
+//   (each the sum of two x-z distances), the longest wins in that order (a later one only when strictly
+//   longer); the midpoint is that of the pair's start parts (15 / 8, or 17 / 9).
+void lying_body_axis(Wrestler *w, Body *out, s32 zone_arg) {
+    f32 far_rec[4];   // sp+144
+    f32 near_rec[4];  // sp+160
+    f32 mid_x, mid_z;  // sp+272 / sp+280 (also sp+176 / sp+184)
+    Vec3 offset;       // sp+192: x 0, z = rz (y unused)
+    if (w->flags40 & flags40::CageWall) {  // ? at the ropes (No Mercy tests 0x400 here)
+        s16 zone = (s16)zone_arg;
+        // ? The four side points are on the N64 stack (sp+208 / 224 / 240 / 256); 0x807FF000 + the same
+        // offsets stand in for them as in cage_wall_corner_clear (wm_wrestler.cpp), since cage_wall_unfold_point writes an
+        // RDRAM address. Read back x / z (y is never used).
+        cage_wall_unfold_point(w, zone, 17, A_STACK + 208);
+        cage_wall_unfold_point(w, zone, 9, A_STACK + 224);
+        cage_wall_unfold_point(w, zone, 15, A_STACK + 240);
+        cage_wall_unfold_point(w, zone, 8, A_STACK + 256);
+        Vec3 p17 = {mem_f32(A_STACK + 208), 0.0f, mem_f32(A_STACK + 216)};
+        Vec3 p9 = {mem_f32(A_STACK + 224), 0.0f, mem_f32(A_STACK + 232)};
+        Vec3 p15 = {mem_f32(A_STACK + 240), 0.0f, mem_f32(A_STACK + 248)};
+        Vec3 p8 = {mem_f32(A_STACK + 256), 0.0f, mem_f32(A_STACK + 264)};
+        lying_seg_xz(p17.x, p17.z, p8.x, p8.z, far_rec);
+        lying_seg_xz(p9.x, p9.z, p15.x, p15.z, near_rec);
+        s32 far_angle, near_angle;
+        std::memcpy(&far_angle, &far_rec[3], 4);
+        std::memcpy(&near_angle, &near_rec[3], 4);
+        s32 spread = far_angle - near_angle;
+        s32 size = spread >= 0 ? spread : -spread;
+        if (!(size < 2049)) {
+            if (spread >= 0)
+                spread = spread - 4096;
+            else
+                spread = spread + 4096;
+        }
+        s32 sum = spread / 2 + near_angle;
+        s32 angle = sum & 0xFFF;
+        if (sum & 0x800)
+            angle |= (s32)0xFFFFF000;
+        out->angle = angle;
+        out->rx = 36.0f;
+        out->rz = (f32)((f64)(far_rec[1] + near_rec[1]) * 0.25);
+        out->ry = 0.0f;
+        if ((f64)out->rz < 29.7)
+            out->rz = 29.7f;  // 0x41ED999A
+        mid_x = (f32)((f64)(p9.x - p17.x) * 0.5 + (f64)p17.x);
+        mid_z = (f32)((f64)(p9.z - p17.z) * 0.5 + (f64)p17.z);
+    } else {
+        f32 seg[8][4];  // sp+16 .. sp+140
+        lying_seg_xz(lying_part(w, 15)->x, lying_part(w, 15)->z, lying_part(w, 5)->x, lying_part(w, 5)->z, seg[0]);
+        lying_seg_xz(lying_part(w, 8)->x, lying_part(w, 8)->z, lying_part(w, 5)->x, lying_part(w, 5)->z, seg[1]);
+        lying_seg_xz(lying_part(w, 15)->x, lying_part(w, 15)->z, lying_part(w, 1)->x, lying_part(w, 1)->z, seg[2]);
+        lying_seg_xz(lying_part(w, 8)->x, lying_part(w, 8)->z, lying_part(w, 1)->x, lying_part(w, 1)->z, seg[3]);
+        lying_seg_xz(lying_part(w, 17)->x, lying_part(w, 17)->z, lying_part(w, 15)->x, lying_part(w, 15)->z, seg[4]);
+        lying_seg_xz(lying_part(w, 9)->x, lying_part(w, 9)->z, lying_part(w, 8)->x, lying_part(w, 8)->z, seg[5]);
+        lying_seg_xz(lying_part(w, 17)->x, lying_part(w, 17)->z, lying_part(w, 5)->x, lying_part(w, 5)->z, seg[6]);
+        lying_seg_xz(lying_part(w, 9)->x, lying_part(w, 9)->z, lying_part(w, 5)->x, lying_part(w, 5)->z, seg[7]);
+        s32 far_part = 15, near_part = 8;
+        if (seg[2][1] + seg[3][1] < seg[0][1] + seg[1][1]) {
+            std::memcpy(far_rec, seg[0], 16);
+            std::memcpy(near_rec, seg[1], 16);
+        } else {
+            std::memcpy(far_rec, seg[2], 16);
+            std::memcpy(near_rec, seg[3], 16);
+        }
+        if (far_rec[1] + near_rec[1] < seg[4][1] + seg[5][1]) {
+            std::memcpy(far_rec, seg[4], 16);
+            std::memcpy(near_rec, seg[5], 16);
+            far_part = 17;
+            near_part = 9;
+        }
+        if (far_rec[1] + near_rec[1] < seg[6][1] + seg[7][1]) {
+            std::memcpy(far_rec, seg[6], 16);
+            std::memcpy(near_rec, seg[7], 16);
+            far_part = 17;
+            near_part = 9;
+        }
+        s32 far_angle, near_angle;
+        std::memcpy(&far_angle, &far_rec[3], 4);
+        std::memcpy(&near_angle, &near_rec[3], 4);
+        s32 spread = far_angle - near_angle;
+        s32 size = spread >= 0 ? spread : -spread;
+        if (!(size < 2049)) {
+            if (spread >= 0)
+                spread = spread - 4096;
+            else
+                spread = spread + 4096;
+        }
+        s32 sum = spread / 2 + near_angle;
+        s32 angle = sum & 0xFFF;
+        if (sum & 0x800)
+            angle |= (s32)0xFFFFF000;
+        out->angle = angle;
+        out->rx = 36.0f;
+        out->rz = (f32)((f64)(far_rec[1] + near_rec[1]) * 0.25);
+        out->ry = 0.0f;
+        if ((f64)out->rz < 29.7)
+            out->rz = 29.7f;  // 0x41ED999A
+        const Vec3 *part_near = lying_part(w, near_part), *part_far = lying_part(w, far_part);
+        mid_x = (f32)((f64)(part_near->x - part_far->x) * 0.5 + (f64)part_far->x);
+        mid_z = (f32)((f64)(part_near->z - part_far->z) * 0.5 + (f64)part_far->z);
+    }
+    // point_at_offset inlined: the offset (0, -, rz) turned by the angle, from the midpoint.
+    offset.x = 0.0f;
+    offset.z = out->rz;
+    f32 radians = (f32)((f64)out->angle * 0.0015339807878856412);
+    f32 cosine = cosf_n64(radians);
+    f32 sine = sinf_n64(radians);
+    out->center.x = mid_x + (offset.x * cosine + offset.z * sine);
+    out->center.y = 0.0f;
+    out->center.z = mid_z + (offset.z * cosine - offset.x * sine);
+}
+
+// N64 0x8013D9B0: moves a wrestler by a step on x / z only: pos, then entries 1-19 of two 16-byte point
+// lists (from +0x9C and from +0x22C; entry 0 of each is skipped). The y of the step is never read.
+// (No Mercy's wrestler_translate does the same for pos and its joints, x / y / z.)
+void wrestler_translate_xz(Wrestler *w, const Vec3 *step) {
+    w->pos.x = w->pos.x + step->x;
+    w->pos.z = w->pos.z + step->z;
+    for (s16 i = 1; i < 20; i++) {
+        // 16-byte stride from +0x9C (entry 1 is point_120 at +0xAC, entries 2-19 joints[0..17]) and joint_pts2 (+0x22C)
+        u32 offset = (u32)((s32)i * 16);
+        wf<f32>(w, 156 + offset) = wf<f32>(w, 156 + offset) + step->x;
+        wf<f32>(w, 164 + offset) = wf<f32>(w, 164 + offset) + step->z;
+        wf<f32>(w, 556 + offset) = wf<f32>(w, 556 + offset) + step->x;
+        wf<f32>(w, 564 + offset) = wf<f32>(w, 564 + offset) + step->z;
+    }
+}
+
+// N64 0x8013DA40: moves a wrestler by a step on x / z / y: pos (x, z, then y), then entries 1-19 of the two
+// 16-byte point lists at +0x9C and +0x22C (x, z, then y of each). As wrestler_translate_xz with y.
+// (No Mercy's wrestler_translate.)
+void wrestler_translate(Wrestler *w, Vec3 *step) {
+    w->pos.x = w->pos.x + step->x;
+    w->pos.z = w->pos.z + step->z;
+    w->pos.y = w->pos.y + step->y;
+    for (s16 i = 1; i < 20; i++) {
+        // ? 16-byte stride, as wrestler_translate_xz
+        u32 offset = (u32)((s32)i * 16);
+        wf<f32>(w, 156 + offset) = wf<f32>(w, 156 + offset) + step->x;
+        wf<f32>(w, 164 + offset) = wf<f32>(w, 164 + offset) + step->z;
+        wf<f32>(w, 160 + offset) = wf<f32>(w, 160 + offset) + step->y;
+        wf<f32>(w, 556 + offset) = wf<f32>(w, 556 + offset) + step->x;
+        wf<f32>(w, 564 + offset) = wf<f32>(w, 564 + offset) + step->z;
+        wf<f32>(w, 560 + offset) = wf<f32>(w, 560 + offset) + step->y;
+    }
+}
+
+// N64 0x800F5AEC: the contact list for w: entry 3 holds w's own body, entries 0-2 every other loaded
+// wrestler (+0x02 not -1) that shares a place with w (flags40 0xB8 in common, or either one at 0x100) and
+// is not flagged out (flags8a 0x40), with its body, the angle and xz distance from w's body centre to its
+// body centre; entries 0-2 are then sorted nearest first. A body is the lying body (0x8013AA20) for a
+// wrestler down (flags40 0x200), lying (flags8a 0x2000) or at 0x80, else a 33 x 33 circle at point_120.
+// No Mercy: move_step_collide does the same job with 11 entries and objects; not paired here.
+// - All four slots to -1.
+// - w's own body into entry 3 (the lying body gets w's ring_zone).
+// - Each other wrestler appended; its lying body also gets w's ring_zone, not its own (lh +0x68 of w).
+// - Sorted by distance (strictly nearer moves up).
+void wrestler_contact_list(Wrestler *w, Contact *out) {
+    for (s16 i = 0; i < 4; i++)
+        out[i].slot = -1;
+    s16 n = 0;  // s4
+    if ((w->flags40 & flags40::Down) || (w->flags8a & flags8a::InMove) || (w->flags40 & flags40::CageWall)) {
+        lying_body_axis(w, &out[3].body, w->ring_zone);
+    } else {
+        out[3].body.ry = 0.0f;
+        out[3].body.angle = w->facing;
+        out[3].body.rx = 33.0f;
+        out[3].body.rz = 33.0f;
+        out[3].body.center = w->point_120;
+        std::memcpy(&out[3].body.center_w, &w->point_120_w, 4);  // lw / sw of point_120's fourth word
+    }
+    for (s16 i = 0; i < 4; i++) {
+        Wrestler *other = &g_wrestlers[i];
+        if (other->roster_id == -1)  // not loaded (No Mercy's roster_id)
+            continue;
+        if (other->slot == w->slot)
+            continue;
+        u16 other_place = other->flags40;
+        if (!(w->flags40 & (other_place & flags40::AnyPlace)) &&
+            !((w->flags40 | other_place) & flags40::BetweenPlaces))
+            continue;
+        u16 other_flags8a = other->flags8a;
+        if (other_flags8a & flags8a::Airborne)
+            continue;
+        Contact *entry = &out[n];
+        if ((other_place & flags40::Down) || (other_flags8a & flags8a::InMove) ||
+            (other_place & flags40::CageWall)) {
+            lying_body_axis(other, &entry->body, w->ring_zone);  // ? w's ring_zone, as the asm loads it (lh +0x68 of w)
+        } else {
+            entry->body.rx = 33.0f;
+            entry->body.rz = 33.0f;
+            entry->body.ry = 0.0f;
+            entry->body.angle = other->facing;
+            entry->body.center = other->point_120;
+            std::memcpy(&entry->body.center_w, &other->point_120_w, 4);  // point_120's fourth word
+        }
+        f32 toward[4];  // sp+16: vec_xz_offset's record (the xz distance in word 1, the angle in word 3)
+        vec_xz_offset(&out[3].body.center, &entry->body.center, toward);  // its return value is not used
+        entry->slot = (s8)i;
+        std::memcpy(&entry->angle, &toward[3], 4);
+        entry->dist = toward[1];
+        n++;
+    }
+    for (s16 i = 0; i < n - 1; i++) {
+        for (s16 k = i + 1; k < n; k++) {
+            if (out[k].dist < out[i].dist) {
+                Contact swap = out[i];  // sp+32, copied word by word
+                out[i] = out[k];
+                out[k] = swap;
+            }
+        }
+    }
+}
 }  // namespace wm2000

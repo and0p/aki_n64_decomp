@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_32.cpp: ovl_c (the menus) 0x8012AFB0-0x8012BBB0: menu item drawers for kinds 0x6A (a
 // player's panel: "1P".."4P", Player / Computer, a count and a 5-column grid of entrant names) and 0x68 (the edit
 // record's six text fields, or an empty placeholder), and two Pay Per View card-entry drawers (the result line and
-// the wrestler names laid out by match kind). Static decomp, not yet run against a recording.
+// the wrestler names laid out by match kind).
 #pragma once
 #include "nm_funcs.h"
 

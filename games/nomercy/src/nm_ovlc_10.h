@@ -1,6 +1,5 @@
 // Declarations for nm_ovlc_10.cpp: ovl_c 0x80111158, the menu overlay's per-frame screen loop (input on the current
 // menu screen's items, the per-screen handlers, screen changes, the transition-step hand-off and the menu sound).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

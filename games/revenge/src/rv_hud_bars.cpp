@@ -269,4 +269,76 @@ void arena_props_build() {
     }
 }
 
+// N64 0x80091748: animates the second pop-up message: a node and its shadow at (240, 194), anchors 0.5 / 0.5,
+// scale 1.2, by `step`. Returns 1 when the node is hidden or the pop-up is over (both hidden then), else 0.
+// - 0-5: both white, alpha 95 + 32 x step.
+// - 6-8: both opaque white.
+// - 9-17: the shadow tints from white to red (green and blue ~(30 x (step - 9))).
+// - 18-77: the shadow opaque red.
+// - 78-80: the shadow opaque white again; 81-89 tints to red again; 90-119 opaque red.
+// - 120-122: both fade (alpha ~(90 x (step - 120))), the shadow red.
+// - 123 on: both at alpha 0 (the shadow red), both hidden, returns 1.
+s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, s16 step) {
+    // +20: the node's display word pointer (0x80: hidden)
+    if (mem_u32(mem_u32(node + 20)) & 0x80)
+        return 1;
+    s32 frame = step;
+    const f32 half = 0.5f;
+    const f32 scale = 1.2f;  // 0x3F99999A
+    if (frame < 6) {
+        u8 alpha = (u8)(frame * 32 + 95);
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, alpha);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, 255, 255, alpha);
+    } else if (frame < 9) {
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+    } else if (frame < 18) {
+        u8 tint = (u8)~(30 * (frame - 9));
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, tint, tint, 255);
+    } else if (frame < 78) {
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, 0, 0, 255);
+    } else if (frame < 81) {
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+    } else if (frame < 90) {
+        u8 tint = (u8)~(30 * (frame - 81));
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, tint, tint, 255);
+    } else if (frame < 120) {
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 255);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, 0, 0, 255);
+    } else if (frame < 123) {
+        u8 alpha = (u8)~(90 * (frame - 120));
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, alpha);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, 0, 0, alpha);
+    } else {
+        hud_text(node, sprite, 240, 194, half, half, scale, scale, 255, 255, 255, 0);
+        hud_text(shadow_node, shadow_sprite, 240, 194, half, half, scale, scale, 255, 0, 0, 0);
+        u32 display = mem_u32(node + 20);
+        mem_w32(display, mem_u32(display) | 0x80);
+        u32 shadow_display = mem_u32(shadow_node + 20);
+        mem_w32(shadow_display, mem_u32(shadow_display) | 0x80);
+        return 1;
+    }
+    return 0;
+}
+
+// N64 0x80091CB4: puts up two node pairs (0x800E9450 / 0x800E9608, 220 bytes apart) at (240, 100), anchors and
+// scale 0.5, both shown but drawn at alpha 0: the node white with sprites from 0x800E97C0, the shadow red with
+// sprites from 0x800E9818 (44 bytes apart); then clears 0x800E9870.
+void hud_intro_banner_start() {
+    for (u32 i = 0; i < 2; i++) {
+        u32 node = A_INTRO_BANNER_NODES + 220 * i;
+        u32 shadow = A_INTRO_BANNER_SHADOW_NODES + 220 * i;
+        u32 display = mem_u32(0x800E9464 + 220 * i);  // node +0x14: its display word pointer
+        mem_w32(display, mem_u32(display) & ~0x80u);
+        u32 shadow_display = mem_u32(0x800E961C + 220 * i);  // shadow +0x14
+        mem_w32(shadow_display, mem_u32(shadow_display) & ~0x80u);
+        hud_text(node, A_INTRO_BANNER_SPRITES + 44 * i, 240, 100, 0.5f, 0.5f, 0.5f, 0.5f, 255, 255, 255, 0);
+        hud_text(shadow, A_INTRO_BANNER_SHADOW_SPRITES + 44 * i, 240, 100, 0.5f, 0.5f, 0.5f, 0.5f, 255, 0, 0, 0);
+    }
+    mem_w16(A_INTRO_BANNER_STEP, 0);  // s16, cleared with the pairs (read elsewhere)
+}
 }  // namespace revenge

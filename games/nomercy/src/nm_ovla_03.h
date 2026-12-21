@@ -1,7 +1,6 @@
 // Declarations for nm_ovla_03.cpp: ovl_a (the code shared by the menus and modes, 0x800DBE48-0x800DD298) 2D
 // drawing helpers: a wavy tiled image, sprite files, texts (numbers / strings) drawn plain, scaled, clipped to a box,
-// partly revealed or with an appear effect, and the init of two ovl_a caches. Static decomp, not yet run against a
-// recording; nothing calls these yet.
+// partly revealed or with an appear effect, and the init of two ovl_a caches. Nothing calls these yet.
 #pragma once
 #include "nm_funcs.h"
 

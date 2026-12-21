@@ -9,7 +9,7 @@ proto = "void anim_headers_load()"
 desc = "Reads the 4-byte header word of each of the 2598 animation files (file ids 2901-5498) into g_anim_headers, through a small heap buffer; called by models_init."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_anim_setup.cpp"
 decompiled = "full"
 
 [[func]]
@@ -39,7 +39,7 @@ proto = "void models_init()"
 desc = "Match-start set-up of the model system: allocates and loads the animation headers and table (file 618), sets up the four animation stream buffers and records, the rope tables, the inverse bind matrices for joints 1-19, and stores the PI handle used by the animation streams."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
 
 [[func]]
@@ -147,7 +147,7 @@ proto = "void mtx_rotate_xyz(f32 *m, f32 ax, f32 ay, f32 az)"
 desc = "Builds a joint rotation matrix from three Euler angles in degrees (the animations' convention) into a host matrix, zero translation."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
 notes = "Renamed from mtx_rotate_xyz (2026-12-13): checked against this game's code."
 
@@ -158,7 +158,7 @@ proto = "void model_build_nodes(s16 slot)"
 desc = "Builds a wrestler model's 23 render nodes from its costume record: body-part meshes for bones 1-19, head meshes by head variant, the optional third head mesh and the feet extras, then the seam vertex splits."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
 
 [[func]]
@@ -168,7 +168,7 @@ proto = "void model_load_textures(s16 slot, s16 which)"
 desc = "Loads the textures and palettes of a wrestler model's parts from its costume and head records: which 0 does parts 1-12, the head and the face texture; otherwise the mirrored parts 13-22."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
 
 [[func]]
@@ -331,10 +331,10 @@ name = "anim_pick"
 proto = "s16 anim_pick(Wrestler *w, s16 kind, f32 dist)"
 desc = "Returns the base animation id of a kind (0 walk, 1 idle, 2 block, 3-8 block-hit variants) for the wrestler, chosen by its stance style (header traits bits 0x04-0x20), weapon held, an injured body region (condition below 26) and, for walk/idle, the distance (350/355). World Tour has 4 styles and kinds 0-8 only (Revenge 7 styles, kinds 0-12)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D4D44, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D4D44, method = "decompiled against it (games/worldtour/src/wt_walk.cpp)", status = "likely" }
 notes = "Tables at 0x800E6F40: walk[4] 2911-2914, idle[4] 2901-2904, injured walk[4] 2918/2919/2921/2923, injured idle[4] 2905/2906/2908/2910, block[4] 2969/2972x3, then 6 rows of block-hit [2970, 2973x3]. flags_hi 0x2000 overrides with 3245/3246 (3253/3254 when 0x4000 too). dist is the float third argument; 350/355 thresholds at 0x800E7F40.., its meaning is not traced. Renamed from wrestler_base_anim (2026-12-10): checked against this game's code."
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_walk.cpp"
 decompiled = "full"
 
 [[func]]
@@ -342,10 +342,10 @@ addr = 0x800C3C6C
 name = "grapple_anim_attacker"
 desc = "Starts the attacker's grapple-lock pose by its flags78 (front 2936, rear 2940, corner 2944, defender on apron 2948, attacker on apron 2952, test of strength 2957, mutual 2934): sets the per-slot facing to turn to and turn frames, slides to the lock offset from the opponent, and sets turn_step."
 status = "likely"
-pair = { game = "revenge", addr = 0x800CD990, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800CD990, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 proto = "void grapple_anim_attacker(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -402,9 +402,9 @@ name = "vec_xz_dist_angle"
 proto = "f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out)"
 desc = "Returns the x/z distance from `from` to `to`; fills out (if not null) with {dx, distance, dz, angle (4096 a turn)}. Uses vec_xz_polar where Revenge inlines sqrt/atan2."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D3890, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D3890, method = "decompiled against it (games/worldtour/src/wt_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -435,9 +435,9 @@ name = "wrestler_slide_to"
 proto = "void wrestler_slide_to(Wrestler *w, Vec3 *target, s16 frames)"
 desc = "Sets up a slide of the wrestler's point_120 to a target over `frames` frames by writing the per-frame xz step into step_vec (+0x32C)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A72FC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A72FC, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -457,11 +457,11 @@ name = "ai_learn_strike_reach"
 proto = "void ai_learn_strike_reach(Wrestler *w)"
 desc = "On a strike's hit frame, records for the CPU how far the striking joint reaches (xz distance + 15) and on which frame, per slot and strike kind (8 kinds by this game's move numbers), averaging with earlier strikes and counting them."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C5FBC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C5FBC, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 
 # --- animation frame events (file 618 bytes 16-31); see file_formats/animations.md ---
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -471,7 +471,7 @@ proto = "void sound_play_event(s16 slot, s16 code)"
 desc = "Plays a sound for a wrestler slot on its three rotating voices (0x800573C0 + 40 * slot): codes under 256 are sound ids; codes from 256 are animation sound events that may start a controller rumble pattern for a player slot, are dropped or switched to floor variants (24-27 -> 8, 28-29 -> 9) when the root height is under 90, or route crowd reactions (45-63) to crowd_sfx_play."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
 decompiled = "full"
 notes = "Renamed from sound_play_event (2026-12-13): checked against this game's code."
 
@@ -482,7 +482,7 @@ proto = "void crowd_sound_play(s16 id)"
 desc = "Plays a crowd sound on the crowd's own three rotating voices (index word 0x80057488): ids 0-190 as themselves, 1025-1044 through the table at 0x8002D204, anything else nothing; sounds 187-188 / 189+ also set voice byte +8. sfx_play_slot routes crowd-reaction events (45-63) here."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
 decompiled = "full"
 notes = "Renamed from crowd_sound_play (2026-12-13): checked against this game's code."
 
@@ -493,7 +493,7 @@ proto = "void wrestler_grunt(s8 pad, s8 count, s8 on_time, s8 off_time)"
 desc = "Starts a rumble pattern on a controller pad: writes the pad's record (0x80057658 + 4 * pad) with pulse count (& 0x7F), on time, off time and timer 0, run later by rumble_patterns_update. Unlike No Mercy there is no negative-pad check and no low-health boost."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_music.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_grunt (2026-12-13): checked against this game's code."
 
@@ -504,7 +504,7 @@ proto = "s16 wrestler_voice_sound(s16 slot, s16 k)"
 desc = "Returns the sound id of a slot's wrestler's own call k (0 or 1) from the per-roster table at 0x8002E670; used by animation frame events 190-191."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
 decompiled = "full"
 
 [[func]]

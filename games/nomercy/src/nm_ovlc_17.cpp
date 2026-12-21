@@ -1,7 +1,7 @@
 // ovl_c (the menus) 0x801196E8-0x8011A81C: fixed parts of three menu screens, drawn by the screen drawer 0x8011A81C:
 // the Pay Per View card header (three title rows, the left / right arrows and the 15-match strip, screen 15), the
 // backdrop layers every screen draws (by layer kind), and the Survival results page (screen 24). Static decomp from the
-// asm (ovl_c IDA build), not yet run against a recording; nothing calls these yet.
+// asm (ovl_c IDA build); nothing calls these yet.
 #include "nm_ovlc_17.h"
 #include "nm_main_attires.h"  // extra_name_ptr, attire_appearance_byte60
 #include "nm_strings.h"       // string_get_a

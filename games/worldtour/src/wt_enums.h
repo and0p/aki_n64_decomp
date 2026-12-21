@@ -10,10 +10,9 @@ namespace wt {
 // pressed +6), the AI block's held / pressed words (+6 / +8), g_input_held / g_input_pressed /
 // g_cur_buttons, and the d-pad tables A_SIDE_DPAD / A_SIDE_IN_DPAD / A_CORNER_DPAD / A_DIR8_BUTTONS
 // (0x800E7070..0x800E709E). Already in games/worldtour/symbols/enums.toml with Revenge's bases; same
-// values, World Tour bases below. input_remap (wt_wrestler.cpp:373) maps each configured button to an
-// action word from u16[7] 0x800E7550 = {0x8000, 0x4000, 0x4, 0x10, 0x20, 0x8, 0x1} (image), so the
-// post-remap words the input handlers test use the same bit values. input.toml's N64Button enum is this
-// set.
+// values, World Tour bases below. input_remap (wt_wrestler.cpp) maps each configured button to an action
+// word from u16[7] 0x800E7550 = {0x8000, 0x4000, 0x4, 0x10, 0x20, 0x8, 0x1} (image), so the post-remap
+// words the input handlers test use the same bit values. input.toml's N64Button enum is this set.
 namespace btn {
 enum Id : u16 {
     A = 0x8000,      // A button
@@ -37,9 +36,9 @@ enum Id : u16 {
 // The four ring sides by world direction from the centre (outward angle 1024 x side): A_SIDE_ANGLES
 // 0x800E7030 = {0, 1024, 2048, -1024}, A_SIDE_IN_ANGLES 0x800E7040 = {2048, -1024, 0, 1024}, A_SIDE_DPAD
 // 0x800E7070 = {0x800, 0x100, 0x400, 0x200}, A_SIDE_IN_DPAD 0x800E7078 = {0x400, 0x200, 0x800, 0x100} (all
-// read from the image). Held in Wrestler.ring_zone (ring_zone_of, wt_math.cpp:84: ((angle + 4608) / 1024)
-// & 3) and Wrestler.dir when used as a side; returned by dpad_to_side (wt_run.cpp:10) and dpad_to_side_any
-// (wt_new.cpp:407). Same values as Revenge / No Mercy / VPW2.
+// read from the image). Held in Wrestler.ring_zone (ring_zone_of, wt_math.cpp: ((angle + 4608) / 1024) &
+// 3) and Wrestler.dir when used as a side; returned by dpad_to_side (wt_run.cpp) and dpad_to_side_any
+// (wt_run.cpp). Same values as Revenge / No Mercy / VPW2.
 namespace ring_side {
 enum Id : s32 {
     None = -1,  // no side
@@ -53,8 +52,8 @@ enum Id : s32 {
 // The four ring corners A_RING_CORNERS (0x800E6FF0, (x, z) = (230,230), (230,-230), (-230,-230),
 // (-230,230)) with A_CORNER_SPOTS 0x800E7010, A_CORNER_OUT_ANGLES 0x800E7050 = {512, 1536, -1536, -512},
 // A_CORNER_IN_ANGLES 0x800E7060, A_CORNER_DPAD 0x800E7080 = {0x900, 0x500, 0x600, 0xA00, ...} (image).
-// Held in Wrestler.dir when used as a corner; returned by nearest_corner (wt_new.cpp:10511), ring_quadrant
-// (wt_new.cpp:5564) and dpad_diagonal_quadrant (wt_run.cpp:21). Same values as Revenge / No Mercy / VPW2.
+// Held in Wrestler.dir when used as a corner; returned by nearest_corner (wt_stand.cpp), ring_quadrant
+// (wt_ai.cpp) and dpad_diagonal_quadrant (wt_run.cpp). Same values as Revenge / No Mercy / VPW2.
 namespace ring_corner {
 enum Id : s32 {
     None = -1,      // no corner
@@ -67,10 +66,9 @@ enum Id : s32 {
 
 // The eight world directions, angle 512 x d: A_DIR8_ANGLES 0x800E70A0 = {0, 512, 1024, 1536, 2048, -1536,
 // -1024, -512}, A_DIR8_BUTTONS 0x800E7090 = {0x800, 0x900, 0x100, 0x500, 0x400, 0x600, 0x200, 0xA00}
-// (image); even = ring side d / 2, odd = corner (d - 1) / 2. Returned by dir8_to (wt_new.cpp:10314,
-// ((angle + 4352) / 512) & 7) and angle_dir8_back (+ 6400, the opposite direction); dpad_dir8
-// (wt_walk.cpp:172) returns d + 1 (0 none), read through A_DPAD_ANGLES / A_DPAD_BUTTONS. Same values as
-// Revenge / No Mercy / VPW2.
+// (image); even = ring side d / 2, odd = corner (d - 1) / 2. Returned by dir8_to (wt_ai.cpp, ((angle +
+// 4352) / 512) & 7) and angle_dir8_back (+ 6400, the opposite direction); dpad_dir8 (wt_walk.cpp) returns
+// d + 1 (0 none), read through A_DPAD_ANGLES / A_DPAD_BUTTONS. Same values as Revenge / No Mercy / VPW2.
 namespace dir8 {
 enum Id : s32 {
     Far = 0,        // angle 0, +z
@@ -96,8 +94,8 @@ enum Id : s8 {
 }  // namespace countout
 
 // The time-limit setting A_TIME_LIMIT_SETTING (0x8006205C, s8, set outside the match): 0 no limit, else
-// match_clock_tick (wt_new.cpp:10823) ends the match with match_result(0x4000) when the clock's minutes
-// equal A_TIME_LIMIT_MINUTES[setting] (0x800E74FF, s8 = {48 (unused), 5, 10, 30, 60}, then 0; image). Five
+// match_clock_tick (wt_frame.cpp) ends the match with match_result(0x4000) when the clock's minutes equal
+// A_TIME_LIMIT_MINUTES[setting] (0x800E74FF, s8 = {48 (unused), 5, 10, 30, 60}, then 0; image). Five
 // options: no 15-minute option, so Min30 / Min60 sit at 3 / 4 (Revenge 4 / 5).
 namespace time_limit {
 enum Id : s8 {
@@ -109,10 +107,10 @@ enum Id : s8 {
 };
 }  // namespace time_limit
 
-// CPU difficulty level: per slot s16 A_CPU_LEVEL (0x80062060[4]), copied by ai_state_init
-// (wt_new.cpp:11026) into AiBlock.level (+0x10) after resetting anything outside 0-2 to 1; it only indexes
-// A_AI_SKILL_BY_LEVEL (0x800E7560, s16[3] = {50, 250, 900}, image), to which a -30..+29 roll is added.
-// Three levels as Revenge (whose skills are 150 / 450 / 800); names by skill order as Revenge's.
+// CPU difficulty level: per slot s16 A_CPU_LEVEL (0x80062060[4]), copied by ai_state_init (wt_ai.cpp) into
+// AiBlock.level (+0x10) after resetting anything outside 0-2 to 1; it only indexes A_AI_SKILL_BY_LEVEL
+// (0x800E7560, s16[3] = {50, 250, 900}, image), to which a -30..+29 roll is added. Three levels as Revenge
+// (whose skills are 150 / 450 / 800); names by skill order as Revenge's.
 namespace cpu_level {
 enum Id : s16 {
     Easy = 0,    // skill 50
@@ -121,9 +119,9 @@ enum Id : s16 {
 };
 }  // namespace cpu_level
 
-// What pause_menu_update (wt_pause.cpp:122, N64 0x8009AE40) returns, kept in match_run's local `pause`
-// (wt_new.cpp:6443) and passed to match_draw. >= 2 clears the pause pad; != 2 starts the 60-frame end
-// timer; 3 also sets A_MATCH_RESTART. Same values as Revenge.
+// What pause_menu_update (wt_pause.cpp, N64 0x8009AE40) returns, kept in match_run's local `pause`
+// (wt_match.cpp) and passed to match_draw. >= 2 clears the pause pad; != 2 starts the 60-frame end timer;
+// 3 also sets A_MATCH_RESTART. Same values as Revenge.
 namespace pause_result {
 enum Id : s16 {
     Running = 0,  // menu fully shut: the match runs
@@ -158,8 +156,8 @@ enum Id : s16 {
 }  // namespace pause_row
 
 // The pending fall-result message A_RESULT_MSG_KIND (0x800ED628, stored as a halfword, read as u16 by
-// hud_counts_tick `kind < 4` / `kind < 7`): set by hud_result_message (wt_hud.cpp:212, N64 0x80098194)
-// from the fall cause bits only while negative; indexes the 7 sprite records A_RESULT_MSG_SPRITES /
+// hud_counts_tick `kind < 4` / `kind < 7`): set by hud_result_message (wt_hud.cpp, N64 0x80098194) from
+// the fall cause bits only while negative; indexes the 7 sprite records A_RESULT_MSG_SPRITES /
 // A_RESULT_MSG_SHADOW_SPRITES and the sound table 0x800E653C; 0-3 pop up (hud_popup_animate), 4-6 slide
 // (hud_popup_slide_animate). Same kinds 0-6 as Revenge; World Tour's count-out test is cause & 0x10000 and
 // the double count-out cause & 0xE0000 (Revenge 0xD0000 / 0x20000).
@@ -176,10 +174,10 @@ enum Id : u16 {
 };
 }  // namespace result_msg
 
-// The phase match_tick (wt_frame.cpp:46, N64 0x800B099C) switches on, A_MATCH_PHASE / g_match_phase
-// (0x800F16E2, s8, read as u8: phases 0-7); cleared before the match (wt_main_appearance.cpp:18); most
-// phases move on by + 1. Eight phases where Revenge has five: World Tour adds the intro wait (2), the tag
-// apron wait (3) and the pre-fight wait (4). match.toml's MatchPhase enum (INIT, INTRO_WAIT, ENTRANCE,
+// The phase match_tick (wt_frame.cpp, N64 0x800B099C) switches on, A_MATCH_PHASE / g_match_phase
+// (0x800F16E2, s8, read as u8: phases 0-7); cleared before the match (wt_main_appearance.cpp); most phases
+// move on by + 1. Eight phases where Revenge has five: World Tour adds the intro wait (2), the tag apron
+// wait (3) and the pre-fight wait (4). match.toml's MatchPhase enum (INIT, INTRO_WAIT, ENTRANCE,
 // PRE_BELL_WAIT_P2, PRE_BELL, FIGHT, DECIDED, POST_MATCH) is the older reading of this set; names below
 // follow Revenge's where the phase is Revenge's.
 namespace match_phase {
@@ -195,10 +193,9 @@ enum Id : s8 {
 };
 }  // namespace match_phase
 
-// The slide-in HUD message A_HUD_MSG_KIND (0x800ED230, s16), kept by hud_message_show (wt_new.cpp:6635,
-// ignores 2 and up) and indexing A_HUD_MSG_SPRITES / A_HUD_MSG_SHADOW_SPRITES (2 records each) in
-// hud_message_show and hud_message_banner_tick. No Revenge / No Mercy / VPW2 namespace; named from the
-// global.
+// The slide-in HUD message A_HUD_MSG_KIND (0x800ED230, s16), kept by hud_message_show (wt_hud.cpp, ignores
+// 2 and up) and indexing A_HUD_MSG_SPRITES / A_HUD_MSG_SHADOW_SPRITES (2 records each) in hud_message_show
+// and hud_message_banner_tick. No Revenge / No Mercy / VPW2 namespace; named from the global.
 namespace hud_msg {
 enum Id : s16 {
     RopeBreak = 0,  // a rope break
@@ -207,11 +204,11 @@ enum Id : s16 {
 }  // namespace hud_msg
 
 // The palette word (+0, s16) of a hud_text_dl text record (12 bytes: palette, align, x, y, image): an
-// index into the u32 palette table 0x800E64F0, -1 not drawn (hud_text_dl wt_hud_draw.cpp:36). Used with
-// these meanings by the pause menu (A_PAUSE_TEXTS, A_PAUSE_BUTTON_HELP, A_PAUSE_PLAYER_TEXTS:
-// pause_menu_sprites / pause_menu_update) and the name plates (A_BANNER_PAGES: hud_names_init,
-// hud_names_show, results_page_text). Colours not decoded; names from what the pause menu shows with them.
-// No Revenge namespace.
+// index into the u32 palette table 0x800E64F0, -1 not drawn (hud_text_dl wt_hud_draw.cpp). Used with these
+// meanings by the pause menu (A_PAUSE_TEXTS, A_PAUSE_BUTTON_HELP, A_PAUSE_PLAYER_TEXTS: pause_menu_sprites
+// / pause_menu_update) and the name plates (A_BANNER_PAGES: hud_names_init, hud_names_show,
+// results_page_text). Colours not decoded; names from what the pause menu shows with them. No Revenge
+// namespace.
 namespace text_palette {
 enum Id : s16 {
     Hidden = -1,    // not drawn
@@ -230,11 +227,11 @@ enum Id : s16 {
 };
 }  // namespace banner_name
 
-// The match's arena A_ARENA / g_arena (0x800EB814, s16), stored by arena_build (wt_new.cpp:8438) from the
-// u8 chosen at 0x80062018 (wt_match.cpp:56), 4 and up becoming 0; it indexes the per-arena ring / side /
-// crowd tables (0x800E6348, 0x800E6360, 0x800E6374.., 0x800E6288, A_CROWD_PART_COUNTS). Four arenas, one
-// per federation; the match code compares it only with 4 (the clamp). Namespace reused from Revenge / No
-// Mercy for the same concept, values World Tour's.
+// The match's arena A_ARENA / g_arena (0x800EB814, s16), stored by arena_build (wt_main_model_tex.cpp)
+// from the u8 chosen at 0x80062018 (match_setup in wt_match.cpp), 4 and up becoming 0; it indexes the
+// per-arena ring / side / crowd tables (0x800E6348, 0x800E6360, 0x800E6374.., 0x800E6288,
+// A_CROWD_PART_COUNTS). Four arenas, one per federation; the match code compares it only with 4 (the
+// clamp). Namespace reused from Revenge / No Mercy for the same concept, values World Tour's.
 namespace arena_id {
 enum Id : s16 {
     Wcw = 0,               // WCW; also what an out-of-range arena becomes
@@ -289,11 +286,11 @@ enum Bits : u32 {
 // bleeding, legal and place bits; wrestler_update clears 0x11034000 every frame (flags_lo &= 0xEEFCBFFF:
 // FaceOpponent, RunAgain, the never-set 0x20000, Down, Running) after copying the tag partner's flags_hi /
 // flags_lo into partner_flags[0] / [1]. Wrestler.partner_flags[1] (+0x34C) is that plain copy of the
-// partner's flags_lo (wt_wrestler.cpp 337) and uses this namespace; no code in games/worldtour/src reads
-// it with a non-zero mask (the two 64-bit partner tests, wt_stand.cpp 292 and wt_new.cpp 12801, mask it
-// with 0). Most tests are 64-bit (flags_hi:flags_lo) pairs whose high-word mask is 0. Bit values differ
-// from Revenge's: most Revenge flags_lo bits sit 5 bits lower here, and FaceOpponent / TeamA / Bled are
-// Revenge flags_hi bits.
+// partner's flags_lo (wrestler_update in wt_wrestler.cpp) and uses this namespace; no code in
+// games/worldtour/src reads it with a non-zero mask (the two 64-bit partner tests, wt_stand.cpp and
+// apron_enter_try in wt_tag.cpp, mask it with 0). Most tests are 64-bit (flags_hi:flags_lo) pairs whose
+// high-word mask is 0. Bit values differ from Revenge's: most Revenge flags_lo bits sit 5 bits lower here,
+// and FaceOpponent / TeamA / Bled are Revenge flags_hi bits.
 namespace flags_lo {
 enum Bits : u32 {
     CpuControlled = 0x1,        // Driven by the AI (ai_think fills its inputs); set by match init from the per-slot CPU mask by match type (0x800E7508) and for a tag teammate sharing its partner's pad; tag swaps move it between partners when they differ; picks whom the end screen follows.
@@ -515,14 +512,14 @@ enum Bits : u32 {
 // Wrestler.hit_flags (+0x28, u32; Revenge +0x30): how the last hit landed. Low bits the strike kind
 // (strike_land's hit_bits argument, one per strike state, or 0x400 from dive_land_hit) plus FromBehind /
 // CornerSlumped; above them the outcome bits strike_land derives, the attacker's reaction kind
-// (move_params[15]) and NoDamage. Written whole by strike_land (def->hit_flags = hit_bits,
-// wt_unsorted.cpp:380), dive_land_hit (0x400, wt_aerial.cpp:286), run_collide (wt_run.cpp:693-725),
-// run_step (0x800, wt_run.cpp:569) and wrestlers_knock_off_apron (hit_bits | 0x04000000, wt_new.cpp:3168);
-// read by state_24_knocked_down_body (wt_new.cpp:12370-12500), state_56_knocked_over_top_rope_body
-// (wt_down.cpp:441-457), the block-hit state (wt_strike.cpp:184-206), knockdown_dir_from_zone
-// (wt_new.cpp:2252), the tag code (wt_tag.cpp:185) and the AI situation pick (wt_ai.cpp:1432). Same layout
-// idea as Revenge's word but every bit above 0x200 sits lower (World Tour has no RunningWeapon /
-// AtCornerSlump / CornerStrike / StrongStrikeFall / RunningWeaponFront bits).
+// (move_params[15]) and NoDamage. Written whole by strike_land (def->hit_flags = hit_bits, wt_strike.cpp),
+// dive_land_hit (0x400, wt_aerial.cpp), run_collide (wt_run.cpp), run_step (0x800, wt_run.cpp) and
+// wrestlers_knock_off_apron (hit_bits | 0x04000000, wt_run.cpp); read by state_24_knocked_down_body
+// (wt_strike.cpp), state_56_knocked_over_top_rope_body (wt_down.cpp), the block-hit state (wt_strike.cpp),
+// knockdown_dir_from_zone (wt_strike.cpp), the tag code (pair_scripted_place in wt_tag.cpp) and the AI
+// situation pick (ai_situation in wt_ai.cpp). Same layout idea as Revenge's word but every bit above 0x200
+// sits lower (World Tour has no RunningWeapon / AtCornerSlump / CornerStrike / StrongStrikeFall /
+// RunningWeaponFront bits).
 namespace hit_flags {
 enum Bits : u32 {
     Weak = 0x1,                        // the plain A / B strike (state 0x1D Strike); picks the tap-strike reaction tables (A_TAP_REACTION_WEIGHTS by hits in a row, 0x800E7A14 / 0x800E7A3C / 0x800E7A64 by situation); on the apron rolls ApronFall (701) or OffApron
@@ -591,9 +588,9 @@ enum Bits : u16 {
 };
 }  // namespace match_rules
 
-// g_match_flags (u8 at 0x800F16C0): the match's end bits; cleared at match load
-// (wt_main_appearance.cpp:17). Revenge's counterpart is g_match_flags[1] (namespace match_flags1, same
-// three bits); World Tour's start bits live in the separate g_match_start_flags.
+// g_match_flags (u8 at 0x800F16C0): the match's end bits; cleared at match load (wt_main_appearance.cpp).
+// Revenge's counterpart is g_match_flags[1] (namespace match_flags1, same three bits); World Tour's start
+// bits live in the separate g_match_start_flags.
 namespace match_flags {
 enum Bits : u8 {
     PostMatchPose = 0x20,  // the winner has gone into the post-match pose (state 0x16 taunt once the match is decided); match_tick phase 7 then points the end camera word at the followed slot (| 0x20)
@@ -603,7 +600,7 @@ enum Bits : u8 {
 }  // namespace match_flags
 
 // g_match_start_flags (u16 at 0x800F16C2): the pre-match intro sequence and start bits; zeroed by
-// match_tick phase 0 (wt_frame.cpp:58). Per slot an intro-turn bit (set by match_phase_flags in a fixed
+// match_tick phase 0 (wt_frame.cpp). Per slot an intro-turn bit (set by match_phase_flags in a fixed
 // order) and an intro-done bit (set by state 0x74's end); the bell once every taking-part slot is done;
 // the fight once match_tick lets play start.
 namespace match_start_flags {
@@ -622,7 +619,7 @@ enum Bits : u16 {
 };
 }  // namespace match_start_flags
 
-// g_debug_flags (u16 at 0x800F16E0): debug options; cleared at match load (wt_main_appearance.cpp:16) and
+// g_debug_flags (u16 at 0x800F16E0): debug options; cleared at match load (wt_main_appearance.cpp) and
 // never set by the match code. Only bit 0 is tested.
 namespace debug_flags {
 enum Bits : u16 {
@@ -631,12 +628,12 @@ enum Bits : u16 {
 }  // namespace debug_flags
 
 // A_MATCH_RESULT (g_match_result, 0x80062054, u32): the last fall's result word written by
-// match_record_fall (wt_frame.cpp:558-594): the cause code passed in (match_result / referee_count_tick /
+// match_record_fall (wt_frame.cpp): the cause code passed in (match_result / referee_count_tick /
 // match_check_finish_flags / match_abort_draw), the winning team bit and the per-slot winner / loser bits;
-// copied to the fall history entry A_FALL_HISTORY + 12 x fall + 8 (wt_frame.cpp:603); read by
-// hud_result_message (wt_hud.cpp:212-243), results_screen (wt_new.cpp:122-174) and the winner / loser scan
-// (wt_new.cpp:10986 / 10994); set to 0 by the pause abort (wt_new.cpp:6515, wt_pause.cpp:191). Same layout
-// as Revenge's A_RESULT_CAUSE.
+// copied to the fall history entry A_FALL_HISTORY + 12 x fall + 8 (wt_frame.cpp); read by
+// hud_result_message (wt_hud.cpp), results_screen (wt_results.cpp) and the winner / loser scan
+// (match_events in wt_frame.cpp); set to 0 by the pause abort (match_run in wt_match.cpp,
+// pause_menu_update in wt_pause.cpp). Same layout as Revenge's A_RESULT_CAUSE.
 namespace result_cause {
 enum Bits : u32 {
     Slot0Won = 0x1,            // slot 0 won the fall
@@ -661,12 +658,12 @@ enum Bits : u32 {
 };
 }  // namespace result_cause
 
-// A_CAM_REQUEST (0x800F054C, s16): the camera request word read by camera_update (wt_camera.cpp:76-92),
-// camera_frame_pair (wt_camera_frame.cpp:62 / 95-100) and camera_preset (wt_new.cpp:10190): low 6 bits a
-// preset / shot number, 0x40 a cut, 0x80 a snap, bits 8-10 slot + 1 (A_CAM_REQUEST_SLOT_HI 0x800E7BB0 =
-// {0x100..0x400}). The end-camera word 0x800F1700 that match_tick phase 7 copies into it
-// (wt_frame.cpp:126-143) has the same layout. Whole-word presets (282, 138 = 0x8A, 147 = 0x93, 135-142)
-// and the low codes 0x20-0x23, 5, 6, 19 stay numbers (or are written as preset | Snap).
+// A_CAM_REQUEST (0x800F054C, s16): the camera request word read by camera_update (wt_camera.cpp),
+// camera_frame_pair (wt_camera_frame.cpp) and camera_preset (wt_camera_preset.cpp): low 6 bits a preset /
+// shot number, 0x40 a cut, 0x80 a snap, bits 8-10 slot + 1 (A_CAM_REQUEST_SLOT_HI 0x800E7BB0 =
+// {0x100..0x400}). The end-camera word 0x800F1700 that match_tick phase 7 copies into it (wt_frame.cpp)
+// has the same layout. Whole-word presets (282, 138 = 0x8A, 147 = 0x93, 135-142) and the low codes
+// 0x20-0x23, 5, 6, 19 stay numbers (or are written as preset | Snap).
 namespace cam_request {
 enum Bits : u16 {
     Preset = 0x3F,  // mask: the preset / shot number (>= 20 with a slot runs camera_preset; < 32 with 3+ wrestlers runs camera_target)
@@ -677,8 +674,8 @@ enum Bits : u16 {
 }  // namespace cam_request
 
 // A_PANEL_SLOTS (0x800EE350, u8[4][12]) byte +0 of each HUD panel record: the panel's place (bits 0-1) and
-// the spirit rise / fall marker bits. hud_layout writes the place (wt_new.cpp:74-83); hud_panels_draw
-// sets, tests and clears the marker (wt_new.cpp:9203-9256). Revenge has no namespace for it.
+// the spirit rise / fall marker bits. hud_layout writes the place (wt_hud_panels.cpp); hud_panels_draw
+// sets, tests and clears the marker (wt_hud_panels.cpp). Revenge has no namespace for it.
 namespace panel_flags {
 enum Bits : u8 {
     Place = 0x3,           // mask: the panel's screen place 0-3 (indexes the x / y and other per-place tables)
@@ -689,8 +686,7 @@ enum Bits : u8 {
 }  // namespace panel_flags
 
 // A_OBJECTS (0x800F1C20, 32-byte weapon object records) byte +3: the object's flags. Cleared by
-// objects_match_init (wt_new.cpp:4664) and when a dropped weapon lands (weapons_tick); only bit 0x1 is
-// used.
+// objects_match_init (wt_object.cpp) and when a dropped weapon lands (weapons_tick); only bit 0x1 is used.
 namespace object_flags {
 enum Bits : u8 {
     Falling = 0x1,  // the dropped weapon falls: weapons_tick lowers its y by 10 a frame and frees the record once y is below 0
@@ -698,8 +694,8 @@ enum Bits : u8 {
 }  // namespace object_flags
 
 // A_MATCH_RESULTS (g_match_results, 0x80061868, u8[4][8]) byte +6 of each slot's carried-over condition
-// record: written at the end of the match (match_tick phase 7, wt_frame.cpp:170-174), read at match start
-// (match_init_wrestlers, wt_frame.cpp:686-689).
+// record: written at the end of the match (match_tick phase 7, wt_frame.cpp), read at match start
+// (match_init_wrestlers, wt_frame.cpp).
 namespace match_results_flags {
 enum Bits : u8 {
     Bled = 0x1,     // the wrestler was bleeding (flags_lo 0x40000000) at the end; restores that bit next match

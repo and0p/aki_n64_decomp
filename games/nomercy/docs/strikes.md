@@ -28,8 +28,8 @@ last 8 entries, A+B held is its own kind):
   lunge); case 1 uses the wrestler's own move from its data. 0x23 is also the counter-strike after an
   R counter (0x64).
 - Other strike states: 0x1A own move 207, 0x06 move 208, 0x25 the get-up attack (move 217), the
-  ground attack at a downed opponent (0x28 with a weapon, generic moves 104 / 110; 0x61 bare-handed and
-  0x62 from the run, own moves 209-216), 0xB7 across the top of a ladder.
+  ground attack at a downed opponent (0x28 with a weapon, generic move 110; 0x61 bare-handed and
+  0x62 from the run, own moves 209-216, or generic move 104 for 0x62 with a weapon), 0xB7 across the top of a ladder.
 
 Strike moves come from the wrestler's own move set; their animations from `anim_style`
 (`frame_loop.md`). Distance close / far comes from `opp_distance` (+0x2B8).
@@ -42,9 +42,10 @@ Returns the target slot (or 100 + object index), -1 for none. Only inside the mo
 (0x8016B778 + 112 × slot); for an object from its y + 126. By strike kind:
 
 - kinds 1, 3, 17-19, 21, 22, 24-27, 29, 30 (and 5-16, 28, 31 with another joint list): the two
-  wrestlers' joint 0 within **460**, then each attacking joint of the move's joint list (`test_kind`, move +0x0D, indexes
-  the lists at 0x80146844; the weapon tip for kinds 3 / 24) against the target's joints 5 and 1 (list 0x8014689C): distance at most
-  the per-slot joint radius (0x8016B728 + 112 × slot) and height inside the window;
+  wrestlers' joint 0 within **460**, then each attacking joint (the move's bytes +0x0D-0x0F: joint numbers, or for kinds
+  5-16 / 28 / 31 indices of the lists at 0x80146844; the weapon's middle, with half its length as the reach, for kinds 3
+  / 24) against the target's joints 5 and 1 (list 0x8014689C): distance at most the sum of the two radii (a joint's at
+  0x8016B728 + 112 × slot + 4 × joint) and height inside the window;
 - kinds 2 / 4: the current opponent in the same place (location & 0x3C5);
 - kinds 20 / 23: any wrestler.
 
@@ -52,39 +53,42 @@ Returns the target slot (or 100 + object index), -1 for none. Only inside the mo
 
 - **Hitting an object** (target 100 + object; read 2026-11-02): it is knocked along the line from the
   striker with `object_set_motion` cause 4 or 5 (by strike flags 0x4418), 6 (flags 0x106) or, for a
-  weapon swing (flags 0x200), 7 from the heavy swing (state 0x27) or 8: so a ladder topples always, at
+  weapon swing (flags 0x200), 8 from the heavy swing (state 0x27), else 7: so a ladder topples always, at
   25% or at 50% when someone is on it (`objects_and_weapons.md`).
-- **Who can be hit:** a wrestler in a pin or hold (flags80 0xC0) only by strikes with flags 0x200, and none
-  with stay_flags 0x05 (staying down). The defender then records the striker as its pair_other and, unless
-  they are partners, its opponent, takes the strike flags, drops any weapon (`weapon_release` 0) and gets
-  the side it was hit from (`relative_facing`; flags 0x100000 also sets hit_flags 0x4000000).
+- **Who can be hit:** a wrestler in a pin or hold (its flags80 0xC0) only when its flags80 also has 0x200 (the rear
+  lift), and none with stay_flags 0x05 (a guest referee counting or at a hold). The defender then records the striker as
+  its pair_other and, unless they are partners, its opponent, takes the strike flags, drops any weapon (`weapon_release`
+  0) and gets the side it was hit from (`relative_facing`; flags 0x100000 also sets hit_flags 0x4000000).
 - Resets the defender's hit_flags and copies the move into it (`hit_move_copy`).
 - **A blocking defender** (state 0x4C): if it started blocking **less than 3 frames ago** (its
   count_timer < 3) and `strike_counter_check` accepts, the strike is **countered** (below); otherwise
   the block holds (state 0x4D) unless the strike is unblockable: strike_flags 0x100600 (0x600 a
   weapon), from behind (flags8a 0x02), or 0x40 at location 0x10 (the ladder top).
-- Defenders in 0x34 / 0x35 can escape by mashing; 0x34 / 0xC1 add hit flags.
-- Stats, DQ checks (`strike_dq_check`: weapons under g_match_rules 0x2000, hits on the referee or the
-  guest referee), a hit on a ladder climber (location 0x08) knocks it off (0xB2).
+- Defenders in 0x32 / 0x33 / 0x35 can counter with a timed R press (`timed_press_check` op 2, then
+  `strike_counter_check`); 0x17 / 0x18 (with frame_flags 0x01) / 0x34 / 0xC1 add their strike_flags bit
+  (0x80000 / 0x20000 / 0x40000 / 0x400000).
+- Stats, DQ checks (`strike_dq_check`: weapon hits by a legal man in the ring on another legal man under
+  g_match_rules 0x2000), a hit on a ladder climber (location 0x08) gives 0xB2, which may knock it off (0xB3).
 - The **reaction** comes from hit_flags (+0x74), chosen with chances (700, 800, 500, 300) and
   `chance_roll` kind 18: 0x100000-0x1000000 pick one of five reaction kinds, 0x2000000 mirrors it,
   others pick falls. Then `apply_damage` (`damage_and_spirit.md`) and the reaction state: 0x17
   (knocked onto the ropes, 12147-12150), 0x70 (over / through the ropes), 0x2D (knocked down), 0x32
-  (leaning on the ropes), 0x35 (knocked back), 0x18 (slumped in the corner)...
+  (dazed), 0x35 (knocked back), 0x18 (slumped in the corner)...
 
 **The reaction roll** (read 2026-11-02, end of `strike_land`): when the strike has no special outcome,
 the defender's `health_eff` picks a band (≥ 128, ≥ 64, ≥ 32, else; thresholds 0x801468A0) and a table of
 two per-mille weights per band is chosen by the defender's condition (running flags80 0x20, off balance
-0x33, leaning on the ropes 0x32, otherwise standing) and the strike's weight (strike_flags 0x100202
+0x33, dazed 0x32, otherwise standing) and the strike's weight (strike_flags 0x100202
 heavy, 0x04, 0x01; tables 0x801468E8-0x80146980, plus one indexed by hits_taken +0xE3). A
 `rand_pool_next` roll walks the two weights to outcome 0 or 1, and **heavy strikes (strike_flags
 0x100306) add one**: outcome 0 → hit_flags 0x40000 and a knockdown (0x2D), 1 → 0x10000 knocked back
 (0x35), 2 → 0x20000 and a knockdown (0x2D). For example one table gives 70 / 30, 60 / 40, 50 / 50, 30 /
 70 down the bands, so a hurt wrestler more often gets the second outcome. Before that: strikes into the
 ropes (strike_flags 0x80000) roll `chance_roll` kind 18 for going over (0x70) or being draped (0x17 step
-6); finisher mode on the attacker turns a knock-back chance of 800 into 300 / 850 splits (0x04 strikes);
-hits_taken (+0xE3) counts up to 4 and decays (`hits_taken_decay`); several strike_flags bits map straight
-to hit_flags bits (0x20010 → 0x10020, 0x44000 → 0x02, 0x8000 → 0x40 plus 50% 0x10000 ...).
+6); a strike from the cage wall (strike_flags 0x1000000) gives outcome 0 at 800 and else a knock-back, or with the
+attacker in finisher mode outcome 0 at 300, else a knock-back at 850, else outcome 2; hits_taken (+0xE3) counts up to 4
+and decays (`hits_taken_decay`); several strike_flags bits map straight to hit_flags bits (0x20010 → 0x10020, 0x44000 →
+0x02, 0x8000 → 0x40 plus 50% 0x10000 ...).
 
 **Over the ropes** (0x70, `state_70_over_ropes`): from the apron down to the floor (12908-12911 by
 hit_flags 0x1000 / 0x400 and position); from the ring **20% straight to the floor** (12143 / 12144) and
@@ -96,7 +100,7 @@ the cage instead (12151 / 12152); then a slide (8.0) with flags8a 0x6000.
 In order: with a held weapon, state 0x8B; for a wrestler with the trait bits 0x700000, at a **whipped**
 runner in the ring (flags80 0x20 and flags86 0x20: an opponent running by itself does not count) whose
 facing is within 113 of the line between them, **0x1D**;
-at an opponent leaning on the ropes (0x32) within **85** in the same place, the pair **0x97 / 0x98**;
+at a dazed opponent (0x32) within **85** in the same place, the pair **0x97 / 0x98**;
 at a downed opponent, `running_ground_attack_check` or the cover **0x42 / 0x43** (L pins); both in the
 ring and within **120**: an opponent slumped in the corner (frame_flags 0x01, not 0x02) → **0x3C / 0x3D**,
 setting it up on the top turnbuckle, or one with frame_flags 0x08 (set while held upside down, 0x34, or knocked down, 0x2D) → **0x40 /
@@ -115,7 +119,7 @@ at an opponent on the apron. One handler serves all three.
 2026-12-20, after World Tour's C-up handler, which is a different function. In a place shared with the opponent, in order: at a **downed** opponent (flags80 0x08)
 within **120** of its body and facing it within 341, the ground attack, **0x28** holding a weapon or
 **0x61** bare-handed (`state_28_weapon_ground_attack`; the one hit goes to 0x63, `pins_and_holds.md`);
-at one **pinning or holding** (stay_flags 0x05, or flags80 0x40 without 0x200) within 120 and facing
+at a guest referee **counting or at a hold** (stay_flags 0x05) or one **holding** (flags80 0x40 without 0x200) within 120 and facing
 within 512, the break-up **0x29**; otherwise the strike **0x22** above. On the apron it is
 `apron_strike_start`, on the cage wall **0xCC** at an opponent in the ring. The bare-handed move is the
 wrestler's own, by how the opponent lies: 209 / 210 flat face up / down, 213 sitting up, 214 on all
@@ -135,15 +139,15 @@ one with frame_flags 0x08 → **0x40 / 0x41**; otherwise the block **0x4C**.
 
 R from standing starts **0x4C** (`state_4C_block`). Each frame it turns toward the opponent (341 /
 512) and counts count_timer (+0xB2) up from 0 (capped at 100). It holds at least **5 frames**; after
-that, letting go of R (when `match_can_interrupt` allows) plays the release and stands. A strike that
-hits the block puts the blocker in **0x4D** (`state_4D_block_hit`) and back. Steps 5-7 of both are
+that, letting go of R, or `match_play_stopped` while it is held, plays the release and stands. A strike that
+hits the block puts the blocker in **0x4D** (`state_4D_block_hit`) and back. Steps 5-7 of 0x4C and step 4 of 0x4D are
 the **ladder** version (12989 / 12990 / 12991, and it ends when the ladder falls, object flags 0x4000).
 
 ## The timed R counter (`strike_counter_check`, 0x8012201C)
 
 Called from `strike_land` for a defender that started blocking less than 3 frames before the hit:
 
-- Not when the strike's flags have 0x100000 against the defender's own partner; not on a ladder
+- Not against the defender's own partner, unless the strike's flags have 0x100000 (a thrown object); not on a ladder
   (location 0x08), except that a strike across the ladder top (attacker state 0xB7) gives the ladder
   counter pair **0xBA / 0xBB** (shove / yank).
 - The attacker must be in a strike state (7, 8, 0x20, 0x22, 0x23, 0x26, 0x27, 0xBF, 0xCC) in the same
@@ -166,8 +170,9 @@ Called from `strike_land` for a defender that started blocking less than 3 frame
   - an attacker in 0xCC (on the cage): 0xCD / 0xCE with sound 278.
 
 When the defender is attacked from behind (its flags8a 0x02) the check gives the dodge 0x68 instead
-(or 0x90 with an unblockable strike), for attackers in states 7-8, 0x20, 0x22-0x23, 0x26-0x27, 0xBF,
-0xCC in the same place.
+(not from the block 0x4C): for a thrown object (strike_flags 0x100000), for attackers in states 7-8,
+0x22-0x23, 0x26-0x27 in the same place, and in 0x20, 0xBF, 0xCC wherever they are. A thrown object that
+does not come from behind gives 0x90.
 
 ## The kick catch: 0x69 / 0x6A
 
@@ -183,22 +188,27 @@ kick-catch follow-ups. With no input the caught wrestler reverses: the two swap 
   0x6D, and the grappler is off balance (0x33, about 50 VIs). Against a running grapple the defender
   counters instead: 0x5B with move 90 against 0x5C (`grapples.md`).
 - L at a whipped opponent running along the line between you (trait bits 0x700000 only) starts 0x1D;
-  L at an opponent leaning on the ropes (0x32) close by starts 0x97 / 0x98.
+  L at a dazed opponent (0x32) close by starts 0x97 / 0x98 (spins it round).
 
 ## Dives: state 0x79 (`state_79_dive`, first pass 2026-11-02)
 
-From the turnbuckle perch (0x0A), the apron (0x73-0x77) or the ladder (0xB6):
+From the turnbuckle perch (0x0A) or the ladder (0xB8); the apron's aerial moves (0x73-0x77) have their own
+states and share the helpers:
 
 - `dive_aim` picks the landing point against the arena geometry (`dive_aim_target`, segment tests); the
   diver turns toward it (136 units a frame) and plays the move's parts (`anim_style`; 12091 for some).
 - In flight `aerial_step` / `aerial_height` move it; `strike_hit_test` runs with the **dive kinds 13, 14
   and 15**; a hit goes through `dive_land_hit`. The target can answer through `dive_counter` (the dodge
-  roll 0x68, or catching the flyer 0x88 / 0x89 from a grapple attempt), and the CPU has modes 47 (block a
+  roll 0x68, or the block 0x4C at step 3), or catch the flyer with a grapple attempt (0x88 / 0x89),
+  and the CPU has modes 47 (block a
   dive) and 56 (step away from the corner).
-- On a hit the damage is the move's × **1.25** (constant 0x80151CB0); a target lying down goes to 0x63;
-  some dives land straight into a **pin pair 0x44 / 0x45** (a diving cover); finishers call
-  `move_table_break` (breaking a table under the target).
-- On a miss the diver takes generic move 26 itself (also × 1.25), and goes down (0x31) or settles.
+- On a hit the damage is the move's, × **1.25** from a ladder only (flags_ea 0x80; constant 0x80151CB0);
+  a target lying down goes to 0x63;
+  some dives land straight into a **pin pair 0x44 / 0x45** (a diving cover); the landing steps call
+  `move_table_break` (a table under the diver breaks at the animation's frame +0x15).
+- On a miss a diver that lands lying takes generic move 25 itself (`special_move_land`), or move 26 when the
+  target rolled clear face up from a move with record flag 0x10 (step 6); × 1.25 from a ladder only. Then it
+  goes down (0x31) or settles.
 - Objects can be knocked by the dive (`object_set_motion`).
 
 ## The reaction weight tables (ROM data, read 2026-11-02)
@@ -212,10 +222,10 @@ a plain knockdown (0x2D). Which table (strike_flags: 0x100202 "heavy", 0x04, 0x0
 
 | Defender | heavy, bands 0-3 | 0x04 | light, bands 0-3 | other |
 |----------|------------------|------|------------------|-------|
-| standing | 900/100, 700/300, 500/500, 350/650 (0x801468E8) | 300/700 | by hits_taken (+0xE3, 0-4; 0x801468A8 + 16 x hits): 0: 900/100, 800/200, 700/300, 550/450; 1: 800/200, 700/300, 550/450, 450/550; 2: 700/300, 550/450, 450/550, 400/600; 3: 550/450, 450/550, 400/600, 200/800; 4: the heavy row | 900/100 |
+| standing | 900/100, 700/300, 500/500, 350/650 (0x801468E8) | 300/700 | by hits_taken (+0xE3, 1-4, this hit counted; 0x80146898 + 16 x hits): 1: 900/100, 800/200, 700/300, 550/450; 2: 800/200, 700/300, 550/450, 450/550; 3: 700/300, 550/450, 450/550, 400/600; 4: 550/450, 450/550, 400/600, 200/800 | 900/100 |
 | running (flags80 0x20) | 600/400, 500/500, 350/650, 250/750 (0x80146910) | 300/700 | 700/300, 600/400, 500/500, 300/700 (0x80146900) | 200/800 |
 | off balance (0x33) | 400/600, 300/700, 200/800, 100/900 (0x80146938) | 0/1000 | 850/150, 700/300, 500/500, 400/600 (0x80146928) | 400/600 |
-| leaning on the ropes (0x32) | 300/700, 200/800, 100/900, 50/950 (0x80146968) | 0/1000 | three outcomes, 6 bytes a band (0x80146950): 850/150/0, 600/300/100, 300/500/200, 200/500/300 | 200/800 |
+| dazed (0x32) | 300/700, 200/800, 100/900, 50/950 (0x80146968) | 0/1000 | three outcomes, 6 bytes a band (0x80146950): 850/150/0, 600/300/100, 300/500/200, 200/500/300 | 200/800 |
 | any, strike_flags 0x40 | 750/250, 600/400, 350/650, 250/750 (0x80146980) | | | |
 
 Before the tables: a hit move whose copied record byte +0x21 (Wrestler +0x331) is 4 always gives outcome 0
@@ -228,7 +238,7 @@ often, and a running or staggered wrestler almost always goes down to a heavy on
 
 0x17 knocked onto the ropes and dazed over them; 0x32 leaning on the ropes (12557-12559); 0x33 off
 balance, shaking the head (12562 / 12563); 0x2D knocked down (12565 flat, 12579 onto the butt,
-slouched); 0x35 knocked back into something; 0x18 slumped in the corner, then 12060 stumbling out; 0x16
+slouched); 0x35 knocked back; 0x18 slumped in the corner, then 12060 stumbling out; 0x16
 falling as if knocked out (from a run); 0x2E failing to get up (12611-12616, the TKO check).
 
 ## Open

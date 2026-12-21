@@ -1,7 +1,6 @@
 // ovl_c 0x8011CE80-0x8011E2B4 (menus): a text bitmap drawn over a screen rectangle (split into vertical strips
 // when it is too wide for one TMEM load), the aligned-text wrapper, a translucent shaded box, a 4-bit mask texture
-// drawn in a flat colour through an alpha-ramp palette, and the roster-portrait item (kind 0x30). Static decomp from
-// the asm, not yet run against a recording.
+// drawn in a flat colour through an alpha-ramp palette, and the roster-portrait item (kind 0x30).
 #include "nm_funcs.h"
 #include "nm_ovlc_20.h"
 #include "nm_libultra.h"
@@ -50,7 +49,7 @@ enum : s32 {
     TEX_PORTRAIT_FRAME = 17817,   // drawn over the portrait on the IT_87 path (a frame or veil; not seen)
     TEX_BOX = 17820,              // the portrait box / frame
     TEX_BOX_GLOW = 17821,         // its highlight (mask, drawn through tex_mask_load)
-    TEX_NO_PORTRAIT = 17842,      // shown when the wrestler's short text is empty (guess: a blank portrait)
+    TEX_NO_PORTRAIT = 17842,      // shown when the wrestler's full name is empty (guess: a blank portrait)
     TEX_PORTRAIT_0 = 17843,       // + an attire's appearance byte 60: the wrestler's portrait
 };
 
@@ -409,7 +408,7 @@ s32 tex_mask_load(u32 *dl, u32 vtx, s32 id, u32 *out_w, u32 *out_h, s32 ramp, s3
 
 // N64 0x8011DCC4 (+ fragment 0x8011E028): menu item kind 0x30, a roster portrait: the wrestler of roster word
 // item +98, attire item +96 & 3. Its picture is texture 17843 + (s8) appearance byte 60 of that attire, or 17842
-// when the wrestler's short text (string_get_a) is empty, fetched through texture slot slot_base + (slot_param -
+// when the wrestler's full name (string_get_a) is empty, fetched through texture slot slot_base + (slot_param -
 // 26) * 9 (dl_load_tex_slot; slot_param is the caller's a3, so 26 is the first). The item template's +4 word
 // points at a table of s16 rectangles {x0, y0, -, -, x1, y1, -, -} (16 bytes each); every rectangle gets ovl_a's
 // offset-table entry item +84 applied (tab16_offsets_apply). Starts with the textured combine (0xFC5196A3).

@@ -37,4 +37,40 @@ void texts_init() {
     mem_w32(0x8007FC38, 0);
 }
 
+// N64 0x8000B3C4: wrestler `slot`'s roster word (0x8006A2A4 + 2 x slot).
+s16 roster_name_id(s16 slot) {
+    return mem_s16(0x8006A2A4u + 2u * (u32)(s32)slot);
+}
+
+// N64 0x8002B7E0: the 42-byte attire record of roster word `name`, attire `bank` (0-3): finds the entry whose u16
+// +0 is `name` in the 11 roster groups at 0x8003A4F8 (8 bytes each: +0 the address of a table of entry pointers,
+// +4 u16 the count), else the default entry 0x8003A59C; its byte +2 is the wrestler index. Returns
+// *0x8003A594 + 42 * (index * 4 + bank), or *0x8003A594 itself when the index is not 1-79 or bank not 0-3.
+// - roster_wrestler_index (0x8002B5AC) and attire_ptr (0x8002B790) in rv_strings.cpp, written inline.
+u32 attire_record_get(s16 name, s16 bank) {
+    s32 found = -1;  // group << 8 | index
+    for (s32 group = 0; group < 11; group++) {
+        u32 grp = 0x8003A4F8 + 8u * (u32)group;  // the roster group records
+        bool hit = false;
+        for (s32 i = 0; i < (s32)mem_u16(grp + 4); i++) {
+            // The u16 roster word against the sign-extended name.
+            if ((s32)mem_u16(mem_u32(mem_u32(grp) + 4u * (u32)i)) == (s32)name) {
+                found = (group << 8) + i;
+                hit = true;
+                break;
+            }
+        }
+        if (hit)
+            break;
+    }
+    u32 entry;
+    if (found >= 0)
+        entry = mem_u32(mem_u32(0x8003A4F8 + 8u * (u32)(found >> 8)) + 4u * (u32)(found & 0xFF));
+    else
+        entry = 0x8003A59C;  // the default entry
+    u32 wrestler = mem_u8(entry + 2);
+    if (wrestler - 1 < 79 && (u32)(s32)bank < 4)
+        return mem_u32(0x8003A594) + 42u * (wrestler * 4 + (u32)(s32)bank);  // the attire records
+    return mem_u32(0x8003A594);
+}
 }  // namespace revenge

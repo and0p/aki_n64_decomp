@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_13.cpp (ovl_a 0x800E7C18-0x800E8F74, the copy loaded beside ovl_c): the edit-mode
 // moveset editor's helpers (decoding a wrestler into an edit record, the move pages and their slot lists, slot value
-// lookups) and the Controller Pak save / load prompt screens. Static decomp, not yet run against a recording.
+// lookups) and the Controller Pak save / load prompt screens.
 #pragma once
 #include "nm_funcs.h"
 

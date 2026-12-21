@@ -1,6 +1,5 @@
 // The HUD's drawing side: its four sprite records (52 bytes at 0x80158D30), their render nodes (220 bytes at 0x801589C0),
 // the layout slots (36 bytes at 0x80158E04) and the RDP display lists they write (0x800DB420-0x800DCC70).
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
 #include "nm_hud_draw.h"
 #include "nm_libultra.h"
 #include "nm_main_anim_setup.h"
@@ -111,8 +110,9 @@ void hud_text_dl(u32 *dl, u32 item) {
     *dl = cur + 24;
 }
 
-// N64 0x800DC100: sets up a HUD node (kind 5 at the origin), places it with hud_image_build (main segment; no glyph,
-// x = (f32)x taken unsigned, y 0), updates its tree, then hides it (display record flag 0x80) at depth -3000.
+// N64 0x800DC100: sets up a HUD node (kind 5 at the origin), gives it an empty display list with room for `x`
+// commands (hud_image_build in the main segment: with no glyph its x, here (f32)x taken unsigned, is the size to
+// allocate, 8 bytes a command; y 0), updates its tree, then hides it (display record flag 0x80) at depth -3000.
 void hud_node_init(u32 node, u32 x) {
     node_init(node, 5, 0.0f, 0.0f, 0.0f);
     f64 x_double = (f64)(s32)x;

@@ -1,6 +1,5 @@
 // Declarations for nm_main_text.cpp: main-segment text helpers (0x80007FB8-0x800090CC): string walking, the 40-slot
 // string buffer pool, 7-bit packing, glyph lookup, measuring and drawing glyphs into 4-bit text bitmaps.
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 #include "nm_strings.h"

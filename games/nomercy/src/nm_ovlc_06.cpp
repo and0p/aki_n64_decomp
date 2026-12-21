@@ -1,7 +1,7 @@
 // ovl_c (the menus) 0x8010C8D4-0x8010DAF8: the button handlers of the mode set-up menu screens (Start on a screen:
 // menu_on_start, B: menu_on_back), the "all entrants picked" check, applying the remembered set-up bytes 0x80158154-9
 // (style / title / entrant count) to the match globals before match_rules_build, the per-mode set-up presets
-// (0x801582C8) and a style text id. Static decomp from the asm, not yet run against a recording.
+// (0x801582C8) and a style text id.
 #include "nm_ovlc_06.h"
 #include "nm_main_music.h"   // music_update
 #include "nm_ovla_09.h"      // save_title_records_load, save_word_table_load

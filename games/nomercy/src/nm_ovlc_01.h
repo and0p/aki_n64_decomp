@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_01.cpp: the start of ovl_c (the menus, 0x80106760-0x801079B4): the three entry stubs
 // ovl_a calls, the build of the 43 menu screens' item records, and the per-item draw (placement matrix, render mode
-// and the item-kind dispatch to the widget drawers). Static decomp, not yet run against a recording.
+// and the item-kind dispatch to the widget drawers).
 #pragma once
 #include "nm_funcs.h"
 

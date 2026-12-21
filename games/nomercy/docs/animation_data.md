@@ -57,28 +57,28 @@ the viewer labels each animation with the move slots and wrestlers that use it (
 |-------------|-------------|-----------------|
 | header | +0x00 | the turn over the animation (from the header table), added to facing at the end (`anim_end_apply`) |
 | header | +0x04 | frame count |
-| 1 bit 7 | +0x05 | set in 704 animations; no match code reads player +5 |
+| 1 bit 7 | +0x05 | **loops** (704 animations): when it runs out `wrestlers_animate` starts it again |
 | 0 low 4 bits | +0x06 | **where it ends**: `anim_end_location` (1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top of a raised place), `anim_end_height`, 0x55 / 0x56 |
 | header | +0x07 | **end pose** (pose class), read by 0x30 `state_30_settle`, `wrestler_settle_pose`, the lying checks |
 | 3 | +0x08 | **active window start** (frame): strikes, grapple attempts, the run, aerials; 0 is read as 1, 255 as the last frame (`wrestler_set_anim`) |
 | 4 | +0x09 | **active window end**: the hit test only runs while anim_frame is between +8 and +9 (0 → 1, 255 → last frame) |
-| 18, 19 | +0x0A, +0x0B | not read in the match code |
+| 18 | +0x0A | **the body-contact frame** (0 none): at it `objects_wrestler_contact` tests the body against loose objects |
+| 19 | +0x0B | not read in the match code |
 | 5 | +0x0C | **object spawn kind** for moves with a prop (`object_spawn_for_move`; 0 none), also read by 0x59 / 0x5A |
 | 6 | +0x0D | **the frame the prop appears** (spawned when anim_frame equals it) |
 | 7 | +0x0E | **a lead-in frame** (126 animations use it): the run's contact checks with the opponent start only from this frame, and the turnbuckle perch counts as perched (act_flags 0x04, location 0x800) until it |
 | 9 | +0x10 | **the reversal frame**: at this frame, if the defender's reversal roll passed (flags_f0 0x02), 0x55 switches to the reversal (also the whip, 0x59, 0x5D; 0 → 1) |
 | 10 | +0x11 | **contact window end**: `state_move_step` keeps flags8a 0x2000 (in a move) up to this frame (the ground hold, 0xCE too); 255 in most records |
-| 11, 12 | +0x12, +0x13 | **the flight**: at frame byte 11 `aerial_step` aims the dive (`dive_aim`), and from byte 11 to byte 12 the wrestler is airborne (flags8a 0x40); 255 in byte 12 → last frame |
-| 17 | +0x14 | only normalised by `wrestler_set_anim` (0 → 1), not read elsewhere |
+| 11, 12 | +0x12, +0x13 | **the flight**: at frame byte 11 `aerial_step` aims the dive (`dive_aim`), and from byte 11 to byte 12 the wrestler is carried toward the target (flags8a 0x40 is set before that window too); 255 in byte 12 → last frame |
+| 17 | +0x14 | **the end frame** (0 → 1): from it `wrestler_tick` counts the animation as ended (flags80 Down, the end pose's flags and place) |
 | 16 | +0x15 | **the crossing frame of an apron move**: in 0x55 / 0x56 with flags78 0x600, until this frame the pair counts as still in the ring and `pair_follow` pulls the defender at 4.0, afterwards at 6.0 (`move_table_break` reads it too) |
 | 2 | +0x16 | always 0 |
-| 0 high 4 bits | +0x17 | the place class while it plays; from frame **byte 13** on it is **byte 14** instead (`anim_slot_event`) |
-| 13, 14, 15 | +0x18-+0x1A | that switch frame, the later place class, and byte 15 only normalised (0 → last frame) |
+| 0 high 4 bits | +0x17 | the camera event while it plays (`camera_update`, `camera_frame_pair`); from frame **byte 13** on it is **byte 14** instead (`anim_slot_event`) |
+| 13, 14, 15 | +0x18-+0x1A | that switch frame, the later camera event, and byte 15 (0 → last frame): 15 frames after it `replay_record` may start a replay |
 | 20-35 | (record) | **eight frame events** (below) |
 
 Counts across the 5,787 records: 685 have an active window (byte 3 non-zero), 5,079 leave byte 1 at 0,
-4,035 have byte 8 = 255. Read user by user on 2026-11-02: every byte is placed; byte 1's top bit and bytes
-15, 17, 18 and 19 are never read by the match code.
+4,035 have byte 8 = 255. Read user by user on 2026-11-02: every byte is placed; byte 19 is never read by the match code.
 
 ## Placing a paired move (`pair_scripted_place`, 0x80134420)
 
@@ -97,31 +97,32 @@ target by the state (a jump table over states 0x0A-0xD0) and slides there:
 | States | Target | N |
 |--------|--------|---|
 | 0x0A (turnbuckle perch), 0x1C, 0x74 | 73.5 out from the corner (+0xCC), along the corner's angle; 0x1C picks the angle by the move's flags 0x18 | 8 / 8 / 7 |
-| 0x88 (catching a flyer) | 91.5 out from the corner | 10 |
+| 0x88 (catching a flyer) | 91.9 out from the corner | 10 |
 | 0x89 (caught in the air) | a fixed spot ±229 / ±230 in x and z by the corner index (which pair by the attacker's flags78 0x80) | 6 |
-| 0x0B (whip, attacker) | with flags 0x9C 0x04: 56.5 out from the corner; otherwise a zone spot (kind 15, 40 or 50) | 15 |
+| 0x0B (whip, attacker) | with flags 0x9C 0x04: 56.6 out from the corner; otherwise a zone spot (kind 15, 40 or 50) | 15 |
 | 0x0D / 0x0F, 0xD0 | a zone spot, kind 15, radius 40 / 50 | — |
 | 0x11 / 0x13 | its own pelvis, clamped to ±125 in x / z by the flags passed | the whole animation |
 | 0x17 (onto the ropes) | a zone spot, kind 7, 30 | — |
-| 0x3A / 0x3C / 0x40 | 40 from the other wrestler, facing it (0x3C turns to the other's facing + half a turn when it is face down) | 12 |
-| 0x5C (runner countered), 0x66 | 80 / 100 from the other's pelvis, behind it | 6 |
-| 0x65 (strike countered) | 100 from the other's position, behind it | 6 |
+| 0x3A / 0x3C / 0x40 | 40 in front of the other wrestler, facing it; for 0x3A and 0x3C, when it is face down (flags8a 0x01), 40 behind it with the same facing | 12 |
+| 0x5C (runner countered), 0x66 | 80 / 100 from the other's pelvis, in front of it and facing it | 6 |
+| 0x65 (strike countered) | 100 from the other's position, in front of it and facing it | 6 |
 | 0x69 | stays at its pelvis, turns to face the other | 6 |
 | 0x6A | 100 from the other, on the line to itself, turned half round | 6 |
 | 0x6E (dropping down) | a raised place: 30; with location 0x400: `place_from_zone_pair`; else a zone spot, kind 6, 55 | — |
-| 0x6F (climbing onto) | with flags84 0x0C: a fixed spot 370 in x or z (facing −1536 / 512); else a zone spot, kind 6, 55 (65 with flags84 0x33) | 6 |
+| 0x6F (climbing onto) | with flags84 0x0C: a fixed spot 370.7 out in both x and z (facing −1536 / 512); else a zone spot, kind 6, 55 (65 with flags84 0x33) | 6 |
 | 0x70 (over the ropes) | a zone spot, kind 6, 55, facing by hit_flags bit 0x2000000 | — |
 | 0x72 / 0x73 | a zone spot, kind 7, 47 / 50 | — |
-| 0x7F / 0x80 (rear lift / its receiver) | with flags84 0x10 / 0x08 a fixed spot 266.5 or 193.5 out (by zone); else 53.5 / 73 from the other | 6 |
-| 0x8A, 0x8E, 0x91 | a zone spot, kind 6, 55 | — |
-| 0x94 | 80 from the other's pelvis, by its facing or zone | 12 |
+| 0x7F / 0x80 (rear lift / its receiver) | with flags84 0x10 / 0x08 z 266.5 or 193.5 (always the +z side), the facing by ring side; else 53.5 / 73 from the other | 6 |
+| 0x8A, 0x8E, 0x91 | a zone spot, kind 8 (0x8A) or 6, 55 | — |
+| 0x94 | 80 from the other's pelvis, toward the ring by its side (ring_zone), or from step 2 by its corner (dir) | 12 |
 | 0x9A / 0x9B | a zone spot, kind 3, 80 / 55 | — |
-| 0xA1 (running grapple, defender) | from the other's position, by the move: 100 straight, or 33 / 70 with a sideways 33 or 52 (move 104 and the move's byte +0x17); facing by flags78 0x80 | 6 |
+| 0xA1 (running grapple, defender) | from the other's position, by the move's byte +0x17: 0 is 70 straight ahead (100 for move 104), 1 / 2 are 52 ahead and 33 to one side or the other; facing by flags78 0x80 | 6 |
 | 0xC8 (cage climb start) | a zone spot, kind 8, 60, turned half round | — |
-| 0xCD (turnbuckle grapple) | its own scripted path (point_at_offset, slide) | 12 |
+| 0xCD (yanking the opponent off the cage) | 50 behind the other's pelvis, with the same facing | 12 |
 
-  The zone spots come from `place_from_zone(w, kind, facing, radius)`, which takes the spot from the
-  wrestler's ring-zone data. States not listed get no placement.
+  The zone spots come from `place_from_zone(w, frames, angle, dist)`: the point `dist` in front of the
+  wall the wrestler is at (`zone_info`), facing the wall normal's direction plus `angle`. The "kind" in
+  the table is `frames`, the N of the slide. States not listed get no placement.
 
 During the move both wrestlers just play their animations (the receiver's is the attacker's + 1); the
 pair is held together by `pair_follow` / `state_bounds`, so **where the bodies are each frame comes from
@@ -149,7 +150,8 @@ order 0x80047EF8, parents 0x80047F0C). What the main segment does with them each
 - **The stream** (`struct AnimStream`, 0x80069F20 + 192 × slot): keyframes are DMA'd from the ROM one
   at a time (98 bytes) into two 128-byte heap buffers; `buf[cur_buf]` is the keyframe being posed, the
   other the next one in flight (`anim_stream_open`, `anim_stream_fetch`, `anim_stream_advance`). An
-  animation change, or a restart at frame 0, reopens the stream, releases the ropes and the hand shape.
+  animation change, or a restart at frame 0, reopens the stream and releases the ropes;
+  a change also clears the hand shape.
 - **The frame:** even frames and the last one decode `buf[cur_buf]` (`model_decode_frame`); odd ones
   move the stream on and go halfway to the next keyframe (`model_decode_frame_interp`: positions of
   the parentless joints, every rotation the short way round, with a 180-degree flip of x and z when
@@ -165,7 +167,8 @@ order 0x80047EF8, parents 0x80047F0C). What the main segment does with them each
 - **The root anchoring** (mode bit 0): on a switch the body is moved so that joint 1's world point
   stays where the old animation left it (x and z; y too with mode bit 3), by posing the root under the
   old translation first. This is why a position changes inside the posing.
-- **The body:** the block's translation is (-pos.x, pos.y + a carry offset, pos.z), its yaw
+- **The body:** the block's translation is (-pos.x, pos.y + the cage shake's -2 / +2
+  for a wrestler on the cage wall, pos.z), its yaw
   -(facing + 2048) × 360 / 4096 degrees; the body matrix is scale × (tilt(x, 0, z) × yaw) with the
   tilts only on a ladder (Wrestler +0x108 / +0x110). Each joint's world points (+0x54, +0x6C of its
   record) come out x-mirrored; `wrestler_joints_update` copies them into the wrestler record.

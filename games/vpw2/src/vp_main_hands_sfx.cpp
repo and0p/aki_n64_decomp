@@ -199,4 +199,96 @@ void scene_draw() {
     } while (slot < 4);
 }
 
+// N64 0x8001600C: stops the sound handle kept at 0x80040878 (func_80023EA8 with 30) and clears it, if set. The
+// argument is not read.
+void crowd_loop_stop(s32 a0) {
+    (void)a0;
+    u32 handle = mem_u32(0x80040878);  // u32: ? a playing music / sound handle
+    if (handle != 0) {
+        func_80023EA8(handle, 30);
+        mem_w32(0x80040878, 0);
+    }
+}
+
+// N64 0x8001606C: plays animation sound `id` for slot `slot`, its volume falling off with the camera's distance.
+// - id < 256: the sound is `id`.
+// - id >= 256: e = id - 256. If the rumble table byte 0x8004054B[e] is set and the slot's byte 0x8009B0CC is set,
+//   rumble_pattern_set on the slot's pad (A_SLOT_PAD_IN - 1) with the table's three bytes.
+//   - On the ground (model y < 90) and away from the ring centre (|x| or |z| >= 280): e 6 or 13 becomes 0, e 24-29
+//     becomes 8 (24-27) or 9 (28, 29). Otherwise e 24-29 starts ring_bounce_start(e - 24).
+//   - e 45-63: crowd_sfx_play(e) and e becomes 0.
+//   - The sound is the table entry u16 0x80040438[e]; for e 33 / 34 none (-1) while that sound's last handle is
+//     still playing.
+// - Volume = (1 - (distance - 500) x 0.0004) x 80 + 48, at most 128, from the camera eye's ground distance to the
+//   model (x difference, z sum); sounds 0-226 play with pan 128, the handle kept in 0x8007F6A0[sound]. Sound 33
+//   also plays 217 when the slot's spirit (0x800A3178) is below 20; sound 35 also plays 215.
+void sfx_play_slot(s16 slot, s16 id) {
+    s32 ev = id;    // s0
+    s32 sound;      // s3
+    if (id < 256) {
+        sound = id;
+    } else {
+        ev = id - 256;
+        u8 rumble = mem_u8(0x8004054B + (s16)ev);  // u8[]: rumble kind per event (0 none)
+        if (rumble != 0 && mem_u8(0x8009B0CC + slot) != 0) {  // u8[4]: ? rumble enabled for the slot
+            rumble_pattern_set((s8)(mem_s32(A_SLOT_PAD_IN + 4 * slot) - 1),
+                          mem_s8(0x80040544 + rumble), mem_s8(0x80040534 + rumble), mem_s8(0x8004053C + rumble));
+        }
+        u32 model = 2480 * (u32)(s32)slot;
+        bool bounce = true;  // take the ring_bounce_start test (L80016228)
+        if ((f64)mem_f32(A_MODEL_TRANS_Y + model) < 90.0) {
+            f32 mx = mem_f32(0x8009D6F0 + model);  // g_models + 0xD0: model x
+            f32 mz = mem_f32(0x8009D6F8 + model);  // g_models + 0xD8: model z
+            bool centre = false;
+            if ((f64)absf_b(mx) < 280.0)
+                centre = (f64)absf_b(mz) < 280.0;
+            if (!centre) {
+                bounce = false;
+                s16 e = (s16)ev;
+                if (e == 6 || e == 13)
+                    ev = 0;
+                else if ((u16)(ev - 24) < 6)
+                    ev = (e >= 28) ? 9 : 8;
+            }
+        }
+        if (bounce) {
+            u16 b = (u16)(ev - 24);
+            if (b < 6)
+                ring_bounce_start(b);
+        }
+        if ((u16)(ev - 45) < 19) {
+            crowd_sfx_play((s16)ev);
+            ev = 0;
+        }
+        sound = mem_u16(0x80040438 + 2 * (s16)ev);  // u16[]: sound per event
+        if ((u16)(ev - 33) < 2) {
+            if ((s16)sfx_is_playing(mem_u32(0x8007F6A0 + 4 * (s16)sound)) == 1)
+                sound = -1;
+        }
+    }
+    s32 snd = (s16)sound;  // s1
+    if (snd < 0)
+        return;
+    f32 ex, ey, ez;
+    camera_eye_get(&ex, &ey, &ez);
+    u32 model = 2480 * (u32)(s32)slot;
+    f32 dx = ex - mem_f32(0x8009D6F0 + model);
+    f32 dz = ez + mem_f32(0x8009D6F8 + model);  // add.s: the sum, as the asm
+    f32 dist = sqrtf_n64(dx * dx + dz * dz);
+    s32 vol = (s32)((1.0 - ((f64)dist - 500.0) * 0.0004) * 80.0) + 48;  // trunc.w.d
+    if ((s16)vol >= 129)
+        vol = 128;
+    if (snd >= 227)
+        return;
+    s32 v = (s16)vol;
+    mem_w32(0x8007F6A0 + 4 * snd, sfx_start_ex(snd, v, 128, 0, -1));  // u32[227]: last handle per sound
+    if (snd == 33) {
+        if (mem_s8(0x800A3178 + slot) < 20) {  // the spirit shown
+            sound = 217;
+            mem_w32(0x8007FA04, sfx_start_ex(217, v, 128, 0, -1));  // u32: ? the handle of sound 217
+        }
+    }
+    if ((s16)sound == 35)
+        mem_w32(0x8007F9FC, sfx_start_ex(215, (s16)vol, 128, 0, -1));  // u32: ? the handle of sound 215
+}
 }  // namespace vpw2

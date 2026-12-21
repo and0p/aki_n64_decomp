@@ -1,7 +1,6 @@
 // Main segment 0x80015388-0x80016928: a wrestler's 20 limb-shadow nodes (0x80071DA0 + 4400 x slot, part records
 // 0x80070D60 + 1040 x slot), the per-slot model loading steps, and the render nodes and part textures built from a
 // slot's 624-byte model record (0x800A8980 + 624 x slot; see wrestler_models.md).
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
 #include "nm_main_model_nodes.h"
 #include <cstring>
 #include "nm_libultra.h"
@@ -39,9 +38,9 @@ enum : u32 {
     A_MODEL_NAME = 0x80076270,      // s16[4]: each slot's model name (wrestler_model_set_costume)
     A_HAND_RECS = 0x80076BC0,       // 4 x 16 bytes a slot: copies of parts 17, 18, 9, 10 (+2, +3 bytes, +4 word)
     A_FACE_BUFS = 0x80076CF8,       // u32[4][2]: per slot two 2056-byte face textures (+0 stamped, +4 plain)
-    A_MODEL_CONTEXT = 0x80097FD8,   // u8: 3 in the match (the face buffers, part 20's override); 1 / 2 elsewhere
+    A_MODEL_CONTEXT = 0x80097FD8,   // u8: 1 in the match; 3 in story / entrances (the face buffers, part 20's override); 2 with ovl_d
     A_PARTS = 0x800A4050,           // part records (52 bytes): 28 a slot, 1456 bytes
-    A_800A8970 = 0x800A8970,        // u8: zeroed before profile_byte1 in loading step 1 (meaning unknown)
+    A_800A8970 = 0x800A8970,        // u8: zeroed in loading step 1, so appearance_build drops the mark flag 0x20
 };
 enum : u32 { NODE_SIZE = 220, PART_SIZE = 52, SLOT_NODES = 6160, SLOT_PARTS = 1456 };
 // Render-node offsets: +0 parent, +4 first child, +8 next sibling, +20 the display record, +24 flags (0x80 hidden),

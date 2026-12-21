@@ -37,7 +37,7 @@ name = "pads"                # the four controllers as the game read them (0x800
 addr = 0x8009ED20
 size = 0xC0
 [region.fields]
-g_cpu_flags = { addr = 0x8009ED20, type = "u8[4]" }
+g_human_flags = { addr = 0x8009ED20, type = "u8[4]" }
 g_pads = { addr = 0x8009EDA0, type = "struct Pad[4]" }
 
 [[region]]

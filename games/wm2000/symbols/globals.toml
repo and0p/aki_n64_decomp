@@ -212,7 +212,7 @@ status = "likely"
 addr = 0x800961D2
 name = "A_TIME_LIMIT"
 type = "s8"
-desc = "Time-limit option index into the s16 minutes table 0x8014E1C4; 0 none, 1 also doubles an AI timing value (wm_ai 2010)."
+desc = "Time-limit option index into the s16 minutes table 0x8014E1C4; 0 none, 1 also doubles an AI timing value (wm_ai.cpp)."
 status = "likely"
 
 [[data]]

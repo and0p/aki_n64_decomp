@@ -1,6 +1,6 @@
 // Declarations for nm_main_ring.cpp (main segment 0x80020B58-0x80021F38): loading a ring-type arena's scenery (the
 // ring object, an attached object, two prop sets and two node groups), showing / hiding it, and the ropes' vertex,
-// shape and display-list builders. Static decomp, not yet run against a recording.
+// shape and display-list builders.
 #pragma once
 #include "nm_funcs.h"
 

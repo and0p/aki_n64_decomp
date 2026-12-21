@@ -1,6 +1,6 @@
-// Main segment 0x8001DA6C-0x8001ED20: the ring arenas' scenery model (swap, show / hide), the crowd-effect nodes
-// (four animated panels at 0x8007AC40 that announce_table_break starts, two groups of three nodes at 0x8007B080) and the
-// twelve flare sprites at 0x800771D0. Static decomp, not yet run against a recording.
+// Main segment 0x8001DA6C-0x8001ED20: the ring arenas' scenery model (swap, show / hide), the announce table's four
+// pieces (0x8007AC40, broken apart by announce_table_break), the two ring steps (three nodes each at 0x8007B080) and
+// the twelve flare sprites at 0x800771D0.
 #include "nm_funcs.h"
 #include "nm_main_textures.h"
 #include "nm_main_mesh_tex.h"
@@ -90,7 +90,7 @@ void arena_scenery_load(s16 arena) {
     node_tree_update(A_SCENERY_PARENT);
 }
 
-// N64 0x8001DB4C: builds the crowd-effect nodes (the arena builder sub_8001B548 calls it).
+// N64 0x8001DB4C: builds the announce table (the four panels) and the two ring steps (the groups); from ring_build.
 // Under rule match_rules::Survival (0x100000; ladder is g_match_type 0x100000, not this) or in a cage match (g_match_type 0x10000) they are only initialised, empty
 // and hidden: the four panels (node_sprite_init kind 5 at the origin, node_attach_display(node, 0),
 // draw_list_add_unique, +24 = 0x80, +8 = 0), panel state 3; the six group nodes the same with kind 0; 0x8007D79A = 0.
@@ -155,8 +155,8 @@ void crowd_fx_build() {
     mem_w16(A_FX_BUILT, 1);
 }
 
-// N64 0x8001DF38: per-frame update of the crowd-effect nodes (from sub_8001BDDC, the ring arenas' tick). Nothing in a
-// ladder or cage match. The panel state 0x8007D78C:
+// N64 0x8001DF38: per-frame update of the announce table's four pieces (the panels) and the two ring steps (the
+// groups), from ring_tick (0x8001BDDC). Nothing under the Survival rule or in a cage match. The panel state 0x8007D78C:
 // - 1 (announce_table_break): the counter 0x8007D78D steps when the wait 0x8007D78F is 0 (the wait reloads to 2 if
 //   0x8007D78E is set, so every third frame; else every frame), else the wait counts down. From counter 4 the panels
 //   fold: panel 0 turns (0, 0, (n-3)*10) at its place, panel 1 ((n-3)*10, 0, 0), panel 2 (0, 0, (3-n)*10), each at its
@@ -281,9 +281,9 @@ void crowd_fx_free() {
 }
 
 // N64 0x8001E488: resets the crowd-effect nodes for a new scene (sub_8001C62C, before arena_scenery_load).
-// Built (0x8007D79A): in a ladder or cage match hides the panels (+24 |= 0x80, node_tree_update) and each group
-// (crowd_group_show, which sets the hide bit, then node_tree_update(group)); otherwise announce_table_reset (panels at their
-// places and shown, state 0) and table_group_show on both groups (which clears the hide bit).
+// Built (0x8007D79A): under the Survival rule or in a cage match hides the panels (+24 |= 0x80, node_tree_update) and
+// each group (crowd_group_show, which sets the hide bit, then node_tree_update(group)); otherwise announce_table_reset
+// (panels at their places and shown, state 0) and table_group_show on both groups (which clears the hide bit).
 // Not built: loads the meshes and textures into the already-initialised nodes as crowd_fx_build does, without
 // node_sprite_init: panels with record +36 = 70.0 (60.0 for panel 3), state 0, node_tree_update(panels); the groups
 // with record +36 = 20.0 (crowd_fx_build writes -10.0); then 0x8007D79A = 1. It does not check the match rules here.
@@ -338,10 +338,10 @@ void crowd_fx_reset() {
 // node_tree_update here. Show: the first 0x8007D790 scenery nodes (0x800785B0) shown, then nodes 15 / 18 / 21 / 24
 // hidden again while 0x8007AC04 is set; node 0x8007A290 shown while 0x8007A36C is set; in a cage match the seven
 // nodes at 0x8007A3B0 and the node at 0x8007AB28 shown; nodes 1-7 of the eight at 0x80077ED0 (mode bytes from
-// 0x80077FC4) and the scenery model node 0x8007B7BC shown; outside a ladder / cage match the four panels and six group
-// nodes shown and the panel state 0. Hide: all 25 scenery nodes; 0x8007A290 while 0x8007A36C is set; the cage nodes
-// unless 0x8007D79C is set; all eight 0x80077ED0 nodes; 0x8007B6E0 and 0x8007B7BC; the panels (state 3) and groups.
-// Both end with ropes_set_visible(show).
+// 0x80077FC4) and the scenery model node 0x8007B7BC shown; except under the Survival rule or in a cage match the four
+// panels and six group nodes shown and the panel state 0. Hide: all 25 scenery nodes; 0x8007A290 while 0x8007A36C is
+// set; the cage nodes unless 0x8007D79C is set; all eight 0x80077ED0 nodes; 0x8007B6E0 and 0x8007B7BC; the panels
+// (state 3) and groups. Both end with ropes_set_visible(show).
 void arena_scenery_show(s16 show) {
     if (show != 0) {
         for (s32 i = 0; i < mem_s32(A_SCENERY_COUNT); i++)

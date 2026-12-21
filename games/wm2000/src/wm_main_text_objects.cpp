@@ -305,4 +305,279 @@ void text_release(u32 text) {
     mem_w32(text + 0, 0);
 }
 
+// N64 0x80007C78: draws a text's string (+0) into its (zeroed) bitmap (+4, pitch +12). Flags & 0x7000 set the outline
+// colour 0x8005A922 (0 1, 0x1000 10, 0x2000 12, 0x3000 13, 0x4000 11, 0x5000 15, 0x6000 6, 0x7000 7); flags & 0x700
+// the start colour 0x8005A921, copied to the home colour 0x8005A920 (0 15, 0x100 10, 0x200 12, 0x300 13, 0x400 11,
+// 0x500 1, 0x600 6, 0x700 7). Flag 2: right to left from the ink width (+16); flag 1: lines go upwards from the
+// bottom; 0x8000 tall lines (24, else 14). The pen starts at the margin 0x8005A924. Codes: '{' stops drawing and '}'
+// resumes it (the pointer still advances), '<' / '>' skipped, '\n' a new line, "#c" moves the pen by base-36 digit
+// c, "%abc" draws a name token (inline), "$c" a 20 x 14 big digit from the glyphs at 0x80057420, "@c" a colour
+// (B 13, C 7, G 12, K 1, O 9, P 6, R 10, W 15, Y 11, either case; anything else the home colour); a doubled code
+// draws the character itself.
+// No Mercy: text_render (0x800090CC). What differs:
+// - Not paired by the group file; compared by hand. The outline colour comes from flags & 0x7000 (No Mercy sets it
+//   to 1); the start-colour table has 0 -> 15 and 0x500 -> 1 as No Mercy's.
+// - '{' / '}' (draw off / on) and '<' / '>' (skipped) are new; '\n' does not test flag 1 (No Mercy stops there):
+//   flag 1 makes the pen start at (rows - margin - 1) x pitch and each new line go up by the line height.
+// - The name token (No Mercy's text_token_draw) and the big digit (No Mercy's big_digit_draw) are inline; the colour
+//   letters are an inline switch (No Mercy's text_color_code), and 'H' is not special.
+void text_render(u32 text, u32 flags) {
+    u8 outline;
+    switch (flags & 0x7000) {
+    case 0x1000: outline = 10; break;
+    case 0x2000: outline = 12; break;
+    case 0x3000: outline = 13; break;
+    case 0x4000: outline = 11; break;
+    case 0x5000: outline = 15; break;
+    case 0x6000: outline = 6; break;
+    case 0x7000: outline = 7; break;
+    default: outline = 1; break;  // 0
+    }
+    mem_w8(0x8005A922, outline);  // u8: the outline colour (No Mercy's A_OUTLINE_COLOUR)
+    u8 colour;
+    switch (flags & 0x700) {
+    case 0x000: colour = 15; break;
+    case 0x100: colour = 10; break;
+    case 0x200: colour = 12; break;
+    case 0x300: colour = 13; break;
+    case 0x400: colour = 11; break;
+    case 0x600: colour = 6; break;
+    case 0x700: colour = 7; break;
+    default: colour = 1; break;  // 0x500
+    }
+    mem_w8(0x8005A921, colour);  // u8: the colour glyph_draw plots with (No Mercy's A_COLOR_DRAW)
+    u32 p = mem_u32(text + 0);
+    mem_w8(0x8005A920, mem_u8(0x8005A921));  // u8: the home colour (No Mercy's A_COLOUR_HOME)
+    s32 on = 1;  // drawing (cleared by '{', set by '}')
+    s32 x;
+    if (flags & 2)
+        x = mem_s16(text + 16) - mem_s32(0x8005A924);  // the margin
+    else
+        x = mem_s32(0x8005A924);
+    s32 y;
+    if (flags & 1)  // ? y in rows times the pitch: glyph_draw multiplies y by the pitch again; literal
+        y = (mem_s16(text + 14) - (mem_s32(0x8005A924) + 1)) * mem_s16(text + 12);
+    else
+        y = mem_s32(0x8005A924);
+    s32 line_h = (flags & 0x8000) ? 24 : 14;  // sp+28
+    if (mem_u8(p) == 0)
+        return;
+    u32 rtl = flags & 2;  // sp+36
+    u32 c = mem_u8(p);
+    do {
+        s32 adv = 0;
+        switch (c) {
+        case '\n':
+            if (!on) {
+                p += 1;
+                break;
+            }
+            x = rtl ? mem_s16(text + 16) : 0;
+            if (flags & 1)
+                y -= line_h;
+            else
+                y += line_h;
+            p += 1;
+            break;
+        case '{':
+            on = 0;
+            p += 1;
+            break;
+        case '}':
+            on = 1;
+            p += 1;
+            break;
+        case '<':
+        case '>':
+            p += 1;
+            break;
+        case '#': {
+            if (!on) {
+                p += 2;
+                break;
+            }
+            u32 c1 = mem_u8(p + 1);
+            if (c1 == c) {
+                adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+            } else if (c1 - 48 < 10) {  // base-36 digit; anything else moves nothing
+                adv = (s32)c1 - 48;
+            } else if (c1 - 97 < 26) {
+                adv = (s32)c1 - 87;
+            } else if (c1 - 65 < 26) {
+                adv = (s32)c1 - 55;
+            }
+            p += 2;
+            break;
+        }
+        case '%': {
+            if (mem_u8(p + 1) == c) {
+                if (on)
+                    adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+                p += 2;
+                break;
+            }
+            if (!on) {
+                p += 4;
+                break;
+            }
+            // the name token (No Mercy's text_token_draw, inline): as text_token_width, drawing each glyph
+            u32 bitmap = mem_u32(text + 4);  // sp+44
+            s32 pitch = mem_s16(text + 12);  // sp+52
+            s32 id = text_token_name_id(p + 1);
+            u32 c1 = mem_u8(p + 1);
+            u32 bank = 0;
+            if (c1 == 0x70 || c1 == 0x50) {  // 'p' / 'P'
+                u32 c3 = mem_u8(p + 3);
+                u32 off;
+                if (c3 == 48)  // '0'
+                    off = mem_u32(0x8003DFD4) << 2;  // ? a current slot index (not range checked, as in the original)
+                else
+                    off = ((c3 - 49) & 3) << 2;
+                bank = mem_u32(A_SLOT_BANK_IN + off);
+            }
+            s32 total = 0;
+            u32 s = string_get(id, bank);  // the name string
+            s32 pen = x;
+            while (mem_u8(s) != 0) {
+                s32 w = glyph_draw(s, bitmap, pen, y, pitch, flags);
+                s += (u32)text_char_len(s);
+                if (rtl)
+                    pen -= w;
+                else
+                    pen += w;
+                total += w;
+            }
+            adv = total;
+            p += 4;
+            break;
+        }
+        case '$': {
+            if (!on) {
+                p += 2;
+                break;
+            }
+            u32 c1 = mem_u8(p + 1);
+            if (c1 == c) {
+                adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+                p += 2;
+                break;
+            }
+            // a big digit (No Mercy's big_digit_draw, inline): 14 rows of 20 4-bit pixels, 12 bytes a row, 192 a digit
+            u32 bitmap = mem_u32(text + 4);
+            s32 pitch = mem_s16(text + 12);
+            s32 d;
+            if (c1 - 48 < 10)
+                d = (s32)c1 - 48;
+            else if (c1 - 97 < 26)
+                d = (s32)c1 - 87;
+            else if (c1 - 65 < 26)
+                d = (s32)c1 - 55;
+            else
+                d = 0;
+            u32 src = (u32)(d * 192) + 0x80057420;  // the big digit glyphs (file 8, texts_init)
+            for (s32 row = 0; row < 14; row++, src += 12) {
+                u32 line = bitmap + (u32)(pitch * (y + row) / 2);
+                s32 sc = 0;  // source column
+                s32 dc = x;  // destination column
+                do {
+                    u32 nib;
+                    if (sc & 1) {
+                        u32 lo = mem_u8(src + (u32)(sc / 2)) & 0xF;
+                        nib = (dc & 1) ? lo : lo << 4;
+                    } else {
+                        nib = mem_u8(src + (u32)(sc / 2)) & 0xF0;
+                        if (dc & 1)
+                            nib >>= 4;
+                    }
+                    u32 a = line + (u32)(dc >> 1);
+                    mem_w8(a, (u8)(mem_u8(a) | nib));
+                    if (rtl) {
+                        // ? right to left the source column also counts down from 0, so the loop (sc < 20) runs on
+                        // until sc wraps past INT32_MIN (an original bug); written with wrapping arithmetic
+                        dc = (s32)((u32)dc - 1);
+                        sc = (s32)((u32)sc - 1);
+                    } else {
+                        dc++;
+                        sc++;
+                    }
+                } while (sc < 20);
+            }
+            adv = 20;
+            p += 2;
+            break;
+        }
+        case '@': {
+            if (!on) {
+                p += 2;
+                break;
+            }
+            u32 c1 = mem_u8(p + 1);
+            if (c1 == c) {
+                adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+                p += 2;
+                break;
+            }
+            u8 col;
+            switch (c1) {  // jump table 0x8004AA88, c1 - 'B' below 56
+            case 'B': case 'b': col = 13; break;
+            case 'C': case 'c': col = 7; break;
+            case 'G': case 'g': col = 12; break;
+            case 'K': case 'k': col = 1; break;
+            case 'O': case 'o': col = 9; break;
+            case 'P': case 'p': col = 6; break;
+            case 'R': case 'r': col = 10; break;
+            case 'W': case 'w': col = 15; break;
+            case 'Y': case 'y': col = 11; break;
+            default: col = mem_u8(0x8005A920); break;  // the home colour
+            }
+            mem_w8(0x8005A921, col);
+            p += 2;
+            break;
+        }
+        default:
+            if (on)
+                adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+            p += (u32)text_char_len(p);
+            break;
+        }
+        if (rtl == 0)
+            x += adv;
+        else
+            x -= adv;
+        c = mem_u8(p);
+    } while (c != 0);
+}
+
+// N64 0x80009780: frees all texts and the text tables: first the bitmaps of the discarded slots (+0 == -1, cleared
+// to 0), then every slot as text_release does (inline), then the string pool (*0x800951B8) and the slot table
+// (*0x80088458) themselves.
+// No Mercy: texts_free (0x8000A5C4). Not paired by the group file; compared by hand. texts_free_stale and
+// text_release are inline; the pool and the slot table are freed too.
+void texts_free() {
+    u32 t = mem_u32(0x80088458);  // heap pointer: 128 text slots x 24 bytes (No Mercy's A_TEXTS)
+    for (s32 i = 0; i < 128; i++, t += 24) {
+        if (mem_u32(t + 0) == 0xFFFFFFFF) {
+            heap_free(mem_u32(t + 4));  // heap free
+            mem_w32(t + 0, 0);
+        }
+    }
+    u32 off = 0;
+    for (s32 i = 0; i < 128; i++, off += 24) {
+        u32 slot = off + mem_u32(0x80088458);
+        u32 s = mem_u32(slot + 0);
+        if (s == 0)
+            continue;
+        u32 pool = mem_u32(0x800951B8);  // heap pointer: the string pool
+        if (!(s < pool) && s < pool + 2880) {
+            mem_w32(s + 64, 0);
+            mem_w32(s + 68, 0);
+            mem_w8(s + 0, 255);
+        }
+        heap_free(mem_u32(slot + 4));
+        mem_w32(slot + 0, 0);
+    }
+    heap_free(mem_u32(0x800951B8));
+    heap_free(mem_u32(0x80088458));
+}
+
 }  // namespace wm2000

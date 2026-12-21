@@ -1,7 +1,6 @@
 // Declarations for nm_main_objects_draw.cpp (main segment 0x8002585C-0x80026BD4): the ladder / ladder-match models (build and
 // free), the weapon-off mask, the per-wrestler attached model and billboard quad, objects_draw (the objects' render
-// nodes each draw), the little-endian bit stream, and the game thread (its overlay loop). Static decomp, not yet run
-// against a recording.
+// nodes each draw), the little-endian bit stream, and the game thread (its overlay loop).
 #pragma once
 #include "nm_funcs.h"
 #include "nm_main_text.h"  // BitStream

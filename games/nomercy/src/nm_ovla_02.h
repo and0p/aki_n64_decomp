@@ -1,6 +1,5 @@
 // Declarations for nm_ovla_02.cpp: ovl_a's 2D image blitters (0x800DACD8-0x800DBE44), used by the menus, story and
 // edit screens to draw a large texture as 64-texel-wide strips (texrects or screen-space quads, scaled and rotated).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

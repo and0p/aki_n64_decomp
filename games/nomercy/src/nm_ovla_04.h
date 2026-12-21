@@ -1,7 +1,7 @@
 // Declarations for nm_ovla_04.cpp: ovl_a (shared menu / mode code) text items and formatted text
 // (0x800DD298-0x800DE4D4): the 64-entry text-item queue and its 96-entry fade-in table, text id -> string lookup,
 // cached minutes:seconds, date, clock and attendance strings, and full-screen fill / fade / letterbox / background
-// display lists. Static decomp, not yet run against a recording.
+// display lists.
 #pragma once
 #include "nm_funcs.h"
 

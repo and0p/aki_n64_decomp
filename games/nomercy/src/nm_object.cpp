@@ -41,7 +41,8 @@ void object_bind_model(s32 obj, s32 type) {
 // - A new holder clears the angles.
 // - A release (holder -1) takes the angles from the old holder's model (yaw and joint 17's rotation,
 //   scaled to 4096ths) and the place from the hand point, and hands both back in `io` (x negated).
-// - Loose and posed before, the record takes the place and angles from `io`.
+// - Loose before and now (holder -1) with a real type, even one just given, the record takes the place
+//   and angles from `io`.
 // - With a holder and a new type or holder, the hand offset by type:
 //   below 11 and 26-28 / 30 (-20, -5, 30); 11-24 (10, -5, 40) but 22 (5, -5, 45); 29 (-20, -5, -10);
 //   25 and 31+ none.
@@ -152,8 +153,9 @@ void object_clear(s32 obj) {
 
 // N64 0x80141880: lets go of the held object (flags_ef 0x01).
 // - how 4 removes it (object_clear).
-// - Otherwise it comes loose (holder and last_hit -1) at point_120 (in the ring kept to +-200 when at
-//   225 or more out), is posed in place and starts flying (flags 0x08, velocity +0x60 and its change
+// - Otherwise it comes loose (holder and last_hit -1) where the hand has it (object_pose_in_place), with
+//   point_120 (in the ring put at +-200 when 225 or more out) kept in prev_pos for object_fly's wall
+//   test, and starts flying (flags 0x08, velocity +0x60 and its change
 //   +0x7C cleared, +0x1C 0), then by how:
 // - how 0, dropped (0x10): up 16-22, fall 1.75 a frame, a spin of -5..4 x 11.38.
 // - how 1, tossed aside (0x20): 3.0 along facing + 910, up -5.25, fall 1.75.
@@ -378,7 +380,8 @@ s32 object_hit_check(s32 obj) {
 // N64 0x80140FD4: one frame of an object's motion against the arena.
 // - Its probe points (the model record's +0x2C, x negated, the count at +1) and its position, each
 //   moved by the velocity (+0x60), are pushed out of the walls of the floor area under it
-//   (arena_area_lookup from prev_pos when tossed or dropped, flags 0x30, else from pos).
+//   (arena_area_lookup from prev_pos, where it came loose, when tossed or dropped, flags 0x30, else
+//   from pos).
 // - For each point up to three passes, each taking the first wall in the area's groups that the
 //   segment from there to the point crosses (segment_hit kind 1, 3 for a ladder, whose areas map
 //   0x80147BB4-0x80147BE4 to 0x80147BF4-0x80147C24); the push carries to the points after it.
@@ -483,13 +486,14 @@ void object_fly(s32 obj, Vec3 *out) {
 //   - Landed (0x400) and down again (0x800): a set-down (0x100) lies at 216 above 153 or else 126
 //     (flags 0x2104); spinning down (0x200) slows the sideways velocity and spin by 1 / (5 - n) for
 //     5 frames, then lies (0x04, falling); else the x / z angles (+0x50 / +0x58) settle 113 a frame
-//     toward flat (0 or a half turn), the larger first unless it is flat, then 0x200 once both are
+//     toward flat (0 or a half turn), the one nearer 0 first unless it is flat, then 0x200 once both are
 //     within 11.
-//   - A landed object frees the ladder sides (a ladder flat on the ground also moves the camera,
+//   - A landed object frees the ladder sides (a ladder that is not standing also folds its legs,
 //     ladder_camera).
 //   - Below -20 it is gone (object_clear).
-// - Carried (0x03): moved along +0x5C by +0x98 (up +0xA0), both growing by +0x9C / +0xA4 to at
-//   least 1.
+// - Thrown by a move (0x03, object_spawn_for_move): moved
+//   along +0x5C by +0x98 (up +0xA0), each then changed by +0x9C / +0xA4
+//   and kept at 1 or more.
 // - Then the ladder rules.
 void objects_update() {
     for (s32 j = 0; j < 7; j++) {
@@ -640,11 +644,12 @@ s32 weapon_type_allowed(s32 type) {
 // - how 0x08 hands it the object it already has (holder and owner its slot, flags 0, ladder sides
 //   free).
 // - Else the type:
-//   - with 0x04 the place's type (0x8014E05B by attrs +8; none, 0 returned, without one);
+//   - with 0x04 (no caller passes it) the wrestler's own type (0x8014E05B by attrs +8; none, 0 returned,
+//     without one);
 //   - a special (attrs +9, less 1) on an 80% roll;
 //   - otherwise a random one of the crowd types (g_crowd_weapon_types, 0x8014E064, -1 ended) that are
 //     allowed (weapon_type_allowed; 14 and 22 not in type 0x100000).
-// - It goes into a free slot (object_free_slot; 0 returned without one) at joint 16, held by the
+// - It goes into a free slot (object_free_slot; 0 returned without one) at joint 17 (joints[15], the hand), held by the
 //   wrestler (held_obj), type2 too with 0x02. flags_ef takes the type's bits (0x8014DF80).
 s32 weapon_pick_type(Wrestler *w, s32 how) {
     if (how & 8) {
@@ -698,13 +703,13 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
     return 1;
 }
 
-// N64 0x8014310C: state 0x8A, taking a weapon from the crowd (or a table / the steps).
+// N64 0x8014310C: state 0x8A, taking a weapon from the crowd (over the barrier), or at a backstage wall.
 // - Step 0: a ladder (family 3) is put down first; the stand set's 1 and the slide to 55 from the
 //   wall over 8 frames (pair_scripted_place).
 // - Step 1 (flags80 0x01): the slide, then step 2.
 // - Step 2: with wall flags +0x26 0x08 or zone ids 174-187, 367-379 or 147, the grab over the crowd
 //   barrier 12374 (state_counter 0x01), else 13062; two frames from its end any held object is
-//   dropped for good; at the end, with a crowd type (attrs +6) and the chance (kind 9), the weapon
+//   dropped for good; at the end, with a weapon trait (attrs +6) and the chance it gives (kind 9), the weapon
 //   (weapon_pick_type 1), then step 3.
 // - Step 3: with the weapon (its type2 set from its type) 12376 / 13063 + its family 0-3 (family 3,
 //   the ladder: 12379 pick up weapon / 13066, the empty-handed anim), without 12375 / 13066;
@@ -767,7 +772,8 @@ void state_8A_crowd_weapon_grab(WrestlerCtx *ctx) {
 
 
 // N64 0x8014012C: clears the objects and places a match's own.
-// - In ladder matches: the cage door and ladder.
+// - In ladder matches in a ring: the prize above it (object 3: 22 the belt in a title match, else 14) and the
+//   ladder (object 6, type 25).
 // - Backstage areas 20-23: the props at random spots.
 // Renamed from ai_mode_14_grapple (World Tour's name by call graph; it is not that).
 void objects_match_init(s32 pose) {

@@ -1,7 +1,7 @@
 // ovl_a 0x800E7C18-0x800E8F74 (the copy loaded beside ovl_c, the menus): the create-a-wrestler moveset editor's
 // helpers (decoding a roster wrestler into a 614-byte edit record, the move pages and the slots shown on each, the
 // slot value / move record / move name lookups) and the Controller Pak save / load prompt screens with their status
-// step. Static decomp from the asm, not yet run against a recording.
+// step.
 #include "nm_ovla_13.h"
 #include "nm_libultra.h"
 #include "nm_main_attires.h"

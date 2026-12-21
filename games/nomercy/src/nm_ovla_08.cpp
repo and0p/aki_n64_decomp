@@ -1,7 +1,7 @@
 // ovl_a (the overlay shared by the menus and modes) 0x800E20C4-0x800E347C: the menu screens' 3D camera (a position
 // and rotation, an optional look-at target it turns toward 3 degrees a call, the view build), and the save-buffer
 // packers: match-rule presets, attires, game options, pad button configurations, the 12 roster groups and a created
-// wrestler's attires / profile block. Static decomp, not yet run against a recording.
+// wrestler's attires / profile block.
 #include "nm_funcs.h"
 #include "nm_ovla_08.h"
 #include "nm_libultra.h"

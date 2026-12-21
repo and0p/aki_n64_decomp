@@ -123,4 +123,85 @@ void node_recs_centre(u32 node) {
         draw_rec_centre(rec);
 }
 
+// N64 0x80002004: 4x4 f32 matrix product out = a x b (row i of out = row i of a times b). Each element is summed
+// from 0.0f in the order a[i][0]*b[0][j] + a[i][1]*b[1][j] + a[i][2]*b[2][j] + a[i][3]*b[3][j] and stored straight
+// into out, so (as in the original) it is not safe when out is a or b.
+void mtx_mul(const f32 *a, const f32 *b, f32 *out) {
+    for (s32 i = 0; i < 4; i++) {
+        const f32 *row = a + 4 * i;
+        f32 *dst = out + 4 * i;
+        for (s32 j = 0; j < 4; j++) {
+            f32 sum = 0.0f;
+            sum = sum + row[0] * b[j];
+            sum = sum + row[1] * b[4 + j];
+            sum = sum + row[2] * b[8 + j];
+            sum = sum + row[3] * b[12 + j];
+            dst[j] = sum;
+        }
+    }
+}
+
+// N64 0x800022EC: computes each display record's sort depth and sorts the record list. The list is the u32[] of
+// display records at 0x80041060, s16 count at 0x80041862 (re-read every pass).
+// - Per record: +40 = +36 x 1024. When its node (+4) is visible (node byte +25 == 0): node +156 = node +92 x the
+//   view matrix 0x80042C80 (mtx_mul), transforms the record's point (+12, +16, +20) through node +156 into
+//   (+24, +28, +32) (mtx_mul_point), then +40 += +32 x 1024 and +40 += sqrt(+24^2 + +28^2).
+// - mode != 0: a full insertion sort, largest +40 first.
+// - mode == 0: one bubble pass, swapping neighbours whose later one has the larger +40.
+void scene_depth_sort(s32 mode) {
+    const u32 list = 0x80041060;   // u32[]: the display records to draw
+    const u32 n_addr = 0x80041862; // s16: their count
+    const u32 view = 0x80042C80;   // f32[4][4]: the view matrix
+    s32 count = mem_s16(n_addr);
+    for (s32 i = 0; i < count; i++) {
+        u32 rec = mem_u32(list + 4u * (u32)i);
+        u32 node = mem_u32(rec + 4);
+        mem_wf32(rec + 40, mem_f32(rec + 36) * 1024.0f);
+        if (mem_u8(node + 25) == 0) {
+            // mtx_mul takes host matrices: copy node +92 and the view matrix out, write the product to node +156
+            f32 lhs[16], rhs[16], out[16];
+            for (s32 k = 0; k < 16; k++) {
+                lhs[k] = mem_f32(node + 92 + 4u * (u32)k);
+                rhs[k] = mem_f32(view + 4u * (u32)k);
+            }
+            mtx_mul(lhs, rhs, out);
+            for (s32 k = 0; k < 16; k++)
+                mem_wf32(node + 156 + 4u * (u32)k, out[k]);
+            mtx_mul_point(node + 156, mem_f32(rec + 12), mem_f32(rec + 16), mem_f32(rec + 20), rec + 24, rec + 28,
+                          rec + 32);
+            f32 x = mem_f32(rec + 24);
+            f32 y = mem_f32(rec + 28);
+            f32 zs = mem_f32(rec + 32) * 1024.0f;
+            mem_wf32(rec + 40, mem_f32(rec + 40) + zs);
+            f32 d = sqrtf_n64(x * x + y * y);
+            mem_wf32(rec + 40, mem_f32(rec + 40) + d);
+        }
+        count = mem_s16(n_addr);
+    }
+    if ((s16)mode != 0) {
+        if (count < 2)
+            return;
+        for (s32 i = 1; i < mem_s16(n_addr); i++) {
+            u32 cur = mem_u32(list + 4u * (u32)i);
+            s32 j = i;
+            while (j > 0 && mem_f32(mem_u32(list + 4u * (u32)(j - 1)) + 40) < mem_f32(cur + 40)) {
+                mem_w32(list + 4u * (u32)j, mem_u32(list + 4u * (u32)(j - 1)));
+                j--;
+            }
+            mem_w32(list + 4u * (u32)j, cur);
+        }
+    } else {
+        if (count < 2)
+            return;
+        for (s32 i = 1; i < count; i++) {
+            u32 prev = mem_u32(list + 4u * (u32)(i - 1));
+            u32 cur = mem_u32(list + 4u * (u32)i);
+            if (mem_f32(prev + 40) < mem_f32(cur + 40)) {
+                mem_w32(list + 4u * (u32)i, prev);
+                mem_w32(list + 4u * (u32)(i - 1), cur);
+                count = mem_s16(n_addr);  // the count is re-read only after a swap
+            }
+        }
+    }
+}
 }  // namespace wt

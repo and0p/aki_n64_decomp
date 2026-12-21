@@ -15,9 +15,8 @@ replay tree; their remaining child segments are still on disk. The interaction i
   Lock-up` at 64 frames, and the shortest saved scenario is `Run Direction (DOWN)` at 42 frames.
 - The category roots and all child setup nodes were goal-checked; the full tree revalidates, and
   the 11 turnbuckle, 6 dazed, 40 lock-up and 16 running cases pass `record.py --check`.
-- The old `Default Rules` and v1 `Exhibition (P1 vs P2)` root segments were removed after the
-  replay backup at `games/nomercy/replays_backup_2026-12-19_1705_before_root_deletion`; their
-  remaining child segments were not removed.
+- The old `Default Rules` and v1 `Exhibition (P1 vs P2)` trees have been removed; this is the
+  only match root.
 - Builder: `newtree_v2.py`; scenario cases: `turnbuckle_cases.py`, `dazed_cases.py`,
   `lockup_cases.py` and `running_cases.py`; references resolve as `exhibition-v2/...`
   (including saved case titles).

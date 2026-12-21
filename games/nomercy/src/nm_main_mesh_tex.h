@@ -1,6 +1,6 @@
 // Declarations for nm_main_mesh_tex.cpp: main-segment sprite texture overlay, model meshes (load / free / seam vertex
 // split), CI texture files and their load display lists, the triple-buffered vertex ring, node binding, and
-// camera_set_view (0x8000CEEC-0x8000E1D8). Static decomp, not yet run against a recording.
+// camera_set_view (0x8000CEEC-0x8000E1D8).
 #pragma once
 #include "nm_funcs.h"
 

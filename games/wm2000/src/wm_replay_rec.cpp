@@ -141,4 +141,22 @@ void replay_record() {
     mem_w16(A_REPLAY_CAMERA, (u16)(mem_u16(0x8014EE48 + 2u * (u32)(s32)slot) | 0xDE));  // the camera word
 }
 
+// N64 0x8014BABC: the replay recorder's objects frame: four 12-byte entries at `rec`, one per object record
+// (0x80166D90): the holder (+2) and kind (+1) bytes, the position x / y / z x 10 as s16, and the four angle
+// words / 16 as bytes.
+void replay_record_objects(u32 rec) {
+    for (s16 i = 0; i < 4; i++) {
+        u32 obj = A_OBJECTS + 48u * (u32)(s32)i;
+        u32 out = rec + 12u * (u32)(s32)i;
+        mem_w8(out + 0, mem_u8(obj + 2));
+        mem_w8(out + 1, mem_u8(obj + 1));
+        mem_w16(out + 2, (u16)(s32)((f64)mem_f32(obj + 0x04) * 10.0));  // trunc.w.d
+        mem_w16(out + 4, (u16)(s32)((f64)mem_f32(obj + 0x08) * 10.0));
+        mem_w16(out + 6, (u16)(s32)((f64)mem_f32(obj + 0x0C) * 10.0));
+        mem_w8(out + 8, (u8)(s32)((f64)mem_s32(obj + 0x10) * 0.0625));  // cvt.d.w: the words are integers
+        mem_w8(out + 9, (u8)(s32)((f64)mem_s32(obj + 0x14) * 0.0625));
+        mem_w8(out + 10, (u8)(s32)((f64)mem_s32(obj + 0x18) * 0.0625));
+        mem_w8(out + 11, (u8)(s32)((f64)mem_s32(obj + 0x1C) * 0.0625));
+    }
+}
 }  // namespace wm2000

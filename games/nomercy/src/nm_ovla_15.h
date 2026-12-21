@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_15.cpp: ovl_a 0x800EA368-0x800EA774 (as loaded beside ovl_c): helpers of the scene
 // step machine at 0x800EA774 (results tie check, revealed text lines, the two side names, the match card kind
-// code, the per-scene music pick). Static decomp, not yet run against a recording.
+// code, the per-scene music pick).
 #pragma once
 #include "nm_funcs.h"
 

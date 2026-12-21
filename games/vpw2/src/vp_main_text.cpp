@@ -269,4 +269,158 @@ s32 text_token_width(u32 str, u32 flags) {
     return total;
 }
 
+// N64 0x800078DC: measures a text record's string (text_create): walks the chars, keeping the widest line, and sets
+// the record's height (+14), drawn width (+16), pitch (+12) and bitmap size (+8).
+// No Mercy: text_measure (0x80008E9C), by function (the group file pairs none). Different: the big line height (24)
+// and the big glyph widths need the big font loaded (*0x8003EFB8 != 0) as well as flag 0x8000, and the italic
+// (flag 8) widening is +16 only on that same condition; glyph widths and name-token widths are inline here.
+// - Line height 24 (flag 0x8000 with the big font loaded) else 14; the height starts at one line.
+// - '\n': flag 1 stops; else a new line (width 0, height + line height). "##" / "%%" / "$$" / "@@" a literal glyph
+//   (2 bytes); "#d" a gap of base-36 d pixels; "$d" a big digit, 20; "%abc" a name token (text_token_width, 4 bytes);
+//   "@c" a colour code (no width); any other char its glyph width, 1 or 2 bytes by its lead nibble.
+// - Glyph width: big set 24 fixed (flag 4), else glyph bytes [0] / [1] first / last column, last - first + 1 (6 when
+//   no glyph or last < first); small set 14 fixed, else glyph byte [1]'s nibbles, high first (4 when none / reversed).
+// - Height + 1 and widest + 1, each plus twice the margin 0x8006FD04; flag 8 adds 16 (big) or 8 to the width.
+// - Pitch = (width + 17) & ~15; size = pitch * height >> 1.
+void text_measure(u32 text, u32 flags) {
+    u32 s = mem_u32(text + 0);
+    s32 max_w = 0;   // fp
+    s32 line_w = 0;  // s1
+    s32 stop = 0;    // s7
+    s32 line_h, h;   // sp+20, s6
+    if ((flags & 0x8000) && mem_u32(0x8003EFB8) != 0) {  // u32: the big-font buffer (texts_init), 0 none
+        line_h = 24;
+        h = 24;
+    } else {
+        line_h = 14;
+        h = 14;
+    }
+    u32 c = mem_u8(s);
+    while (c != 0 && stop == 0) {
+        s32 glyph = 0;  // 1: a literal glyph (2 bytes), 2: a plain char (1 or 2 bytes)
+        switch (c) {
+        case 10:  // '\n'
+            if (flags & 1) {
+                stop = 1;
+            } else {
+                line_w = 0;
+                s += 1;
+                h += line_h;
+            }
+            break;
+        case 35: {  // '#': "##" literal, else a gap of base-36 pixels
+            u32 n = mem_u8(s + 1);
+            if (n == c) {
+                glyph = 1;
+                break;
+            }
+            s32 d;
+            if (n - 48 < 10)
+                d = (s32)n - 48;
+            else if (n - 97 < 26)
+                d = (s32)n - 87;
+            else if (n - 65 < 26)
+                d = (s32)n - 55;
+            else
+                d = 0;
+            line_w += d;
+            s += 2;
+            break;
+        }
+        case 37:  // '%': "%%" literal, else a 3-char name token
+            if (mem_u8(s + 1) == c) {
+                glyph = 1;
+            } else {
+                line_w += text_token_width(s + 1, flags);
+                s += 4;
+            }
+            break;
+        case 36:  // '$': "$$" literal, else a big digit (20 wide)
+            if (mem_u8(s + 1) == c) {
+                glyph = 1;
+            } else {
+                line_w += 20;
+                s += 2;
+            }
+            break;
+        case 64:  // '@': "@@" literal, else a colour code (no width)
+            if (mem_u8(s + 1) != c)
+                s += 2;
+            else
+                glyph = 1;
+            break;
+        default:
+            glyph = 2;
+            break;
+        }
+        if (glyph != 0) {
+            s32 w;
+            if ((flags & 0x8000) && mem_u32(0x8003EFB8) != 0) {
+                if (flags & 4) {
+                    w = 24;
+                } else {
+                    u32 g = glyph_get(s, flags);
+                    if (g == 0) {
+                        w = 6;
+                    } else {
+                        s32 first = mem_u8(g + 0);
+                        s32 last = mem_u8(g + 1);
+                        w = (last < first) ? 6 : last - first + 1;
+                    }
+                }
+            } else {
+                if (flags & 4) {
+                    w = 14;
+                } else {
+                    u32 g = glyph_get(s, flags);
+                    if (g == 0) {
+                        w = 4;
+                    } else {
+                        u32 cols = mem_u8(g + 1);
+                        s32 first = (s32)(cols >> 4);
+                        s32 last = (s32)(cols & 0xF);
+                        w = (last < first) ? 4 : last - first + 1;
+                    }
+                }
+            }
+            line_w += w;
+            if (glyph == 1) {
+                s += 2;
+            } else {
+                u32 lead = mem_u8(s) & 0xF0;
+                u32 len;
+                if (lead == 144)
+                    len = 2;
+                else if (lead < 145)
+                    len = (lead == 128) ? 2 : 1;
+                else
+                    len = (lead == 224 || lead == 240) ? 2 : 1;
+                s += len;
+            }
+        }
+        if (max_w < line_w)
+            max_w = line_w;
+        c = mem_u8(s);
+    }
+    s32 extra = mem_s32(0x8006FD04) << 1;  // s32: the text margin (No Mercy A_MARGIN), both sides
+    mem_w16(text + 14, (u16)(h + 1));
+    u32 rows = mem_u16(text + 14);
+    u32 w = (u32)(max_w + 1);
+    mem_w16(text + 16, (u16)w);
+    w += (u32)extra;
+    rows += (u32)extra;
+    mem_w16(text + 16, (u16)w);
+    mem_w16(text + 14, (u16)rows);
+    if (flags & 8) {
+        s32 iw = mem_s16(text + 16);
+        if ((flags & 0x8000) && mem_u32(0x8003EFB8) != 0)
+            mem_w16(text + 16, (u16)(iw + 16));
+        else
+            mem_w16(text + 16, (u16)(iw + 8));
+    }
+    u32 pitch = ((u32)mem_u16(text + 16) + 17u) & 0xFFFFFFF0u;
+    s32 r = mem_s16(text + 14);
+    mem_w16(text + 12, (u16)pitch);
+    mem_w32(text + 8, (u32)(((s32)(s16)pitch * r) >> 1));  // mult (lo), sra 1
+}
 }  // namespace vpw2

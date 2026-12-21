@@ -1,6 +1,6 @@
 // Declarations for nm_main_texdl.cpp: main-segment texture-rectangle and HUD-quad display-list builders, the cached
 // texture / palette loader, the sprite and node buffer frees, scenery mesh objects and node model binding
-// (0x8000F3B0-0x800107FC). Static decomp, not yet run against a recording.
+// (0x8000F3B0-0x800107FC).
 #pragma once
 #include "nm_funcs.h"
 

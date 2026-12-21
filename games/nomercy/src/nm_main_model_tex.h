@@ -1,6 +1,6 @@
 // Declarations for nm_main_model_tex.cpp (main segment 0x80019D88-0x8001B320): stamping a wrestler model's texture layers
 // (model_build_textures, the blood / class marks), fixed and packed appearances, a few arena / crowd helpers (ring
-// bounce, crowd nodes, arena_build). Static decomp, not yet run against a recording.
+// bounce, crowd nodes, arena_build).
 #pragma once
 #include "nm_funcs.h"
 
@@ -21,7 +21,7 @@ void wobble_timer_set(s16 frames);                                     // 0x8001
 void announce_table_break(u8 v);                                                // 0x8001B08C
 void announce_table_reset();                                                   // 0x8001B0B8
 void crowd_nodes_hide();                                               // 0x8001B158
-void table_group_show(s32 group);                                      // 0x8001B190 (clears the hidden bit: shows; names swapped with 0x8001B1D8)
+void table_group_show(s32 group);                                      // 0x8001B190 (clears the hidden bit: shows; 0x8001B1D8 hides)
 void arena_build(s32 arena);                                           // 0x8001B220
 
 }  // namespace nm

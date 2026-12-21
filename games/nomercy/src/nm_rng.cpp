@@ -4,7 +4,7 @@
 namespace nm {
 
 // N64 0x80036110: the main segment's generator (also driven by the camera and, on hardware, the
-// idle loop; traces are recorded with the idle loop's call patched out).
+// idle loop; the replay recordings include the idle loop's calls).
 u32 rng_main() {
     u32 shifted = g_rng_main_state << 2;
     g_rng_main_state = (shifted + 2) * (shifted + 3) >> 2;
@@ -29,7 +29,7 @@ s32 rand_pool_next() {
     return value;
 }
 
-// N64 0x8012E040: true with probability n / 1000.
+// N64 0x8012E040: true when a pool value (0-999) is <= n: (n + 1) / 1000 of the time; 0 never, without a draw.
 s32 chance_check(s32 n) {
     if (n == 0)
         return 0;

@@ -1,6 +1,6 @@
 // Main segment 0x8000E1D8-0x8000F3B0: the camera's view / projection matrices (and the per-frame draw counter),
 // eye / target getters, light colour setters, and the display-list builders for a model material (texture load,
-// render mode, combiner). Static decomp, not yet run against a recording.
+// render mode, combiner).
 #include "nm_funcs.h"
 #include "nm_main_cam_material.h"
 #include "nm_libultra.h"

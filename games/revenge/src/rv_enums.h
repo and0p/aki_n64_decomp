@@ -58,7 +58,7 @@ enum Id : s32 {
 
 // The four ring corners A_RING_CORNERS (0x800E3C50, (x, z) = (230,230), (230,-230), (-230,-230),
 // (-230,230)) with A_CORNER_OUT_ANGLES 0x800E3CB0 / A_CORNER_IN_ANGLES 0x800E3CC0 / A_CORNER_DPAD
-// 0x800E3CE0. Held in Wrestler.dir when used as a corner; returned by nearest_corner (rv_new.cpp, N64
+// 0x800E3CE0. Held in Wrestler.dir when used as a corner; returned by nearest_corner (rv_stand.cpp, N64
 // 0x800D33C4), ring_quadrant (N64 0x800ADAE4) and dpad_diagonal_quadrant (N64 0x800D7B08). Same values as
 // No Mercy / VPW2.
 namespace ring_corner {
@@ -72,7 +72,7 @@ enum Id : s32 {
 }  // namespace ring_corner
 
 // The eight world directions, angle 512 x d (A_DIR8_ANGLES 0x800E3D00, A_DIR8_BUTTONS 0x800E3CF0): even =
-// ring side d / 2, odd = corner (d - 1) / 2. Returned by angle_dir8 (rv_ai.cpp) and dir8_to (rv_new.cpp,
+// ring side d / 2, odd = corner (d - 1) / 2. Returned by angle_dir8 (rv_ai.cpp) and dir8_to (rv_ai.cpp,
 // N64 0x800D3650), both ((angle + 4352) / 512) & 7; dpad_dir8 (rv_walk.cpp, N64 0x800D7A68) returns d + 1
 // (0 none), read through A_DPAD_ANGLES / A_DPAD_BUTTONS. Same values as No Mercy / VPW2.
 namespace dir8 {
@@ -119,7 +119,7 @@ enum Id : s16 {
 
 // What pause_menu_update (rv_pause.cpp, N64 0x80099968) returns, kept in match_run's local `pause` and
 // passed to match_draw. >= 2 clears the pause pad; > 2 starts the 60-frame end timer; 3 also sets
-// A_MATCH_RESTART (rv_new.cpp match_run). No Quit (5): the confirm accept always returns cursor + 2.
+// A_MATCH_RESTART (rv_match.cpp match_run). No Quit (5): the confirm accept always returns cursor + 2.
 namespace pause_result {
 enum Id : s16 {
     Running = 0,  // menu fully shut: the match runs
@@ -174,7 +174,7 @@ enum Id : u16 {
 }  // namespace result_msg
 
 // The HUD count display (caption) kind A_HUD_CAPTION_KIND (0x800F99B4, s8): set by hud_count_show_n
-// (rv_new.cpp, N64 0x8009786C) and its written-out copies when A_HUD_CAPTIONS_ON, cleared by
+// (rv_hud.cpp, N64 0x8009786C) and its written-out copies when A_HUD_CAPTIONS_ON, cleared by
 // hud_count_reset; indexes A_HUD_CAPTION_SEQS (0x800E2CF4, u32[11]) and A_HUD_CAPTION_FRAMES (0x800E2D58).
 // Kinds 0-10 match VPW2's hud_caption one for one (VPW2's RoundStart 11 does not exist); No Mercy has no
 // namespace. Caption images not decoded: names from the callers.
@@ -195,8 +195,8 @@ enum Id : s8 {
 }  // namespace hud_caption
 
 // The phase match_tick (rv_frame.cpp, N64 0x800B7CF4) switches on, A_MATCH_PHASE / g_match_phase
-// (0x800EB465, s8); cleared at match setup (rv_unsorted.cpp:1870); each phase moves on by + 1. Phases 0-4
-// as VPW2's match_phase 0-4 (its round phases 5-9 do not exist; No Mercy has no enum).
+// (0x800EB465, s8); cleared at match setup (match_load in rv_match.cpp); each phase moves on by + 1.
+// Phases 0-4 as VPW2's match_phase 0-4 (its round phases 5-9 do not exist; No Mercy has no enum).
 namespace match_phase {
 enum Id : s8 {
     Setup = 0,        // set-up: clears counters, clocks, counts, weapons; then OpeningWait
@@ -218,10 +218,10 @@ enum Id : s16 {
 }  // namespace banner_name
 
 // The match's arena A_MATCH_ARENA (0x8007FC10, u8), set outside the match and passed to arena_build
-// (rv_match.cpp:63); the floor-whip code (rv_run.cpp:809 / 813) compares it with 2 and 0 for the aisle
-// widths (|x| < 114 / < 44). Revenge has six ring arenas and no backstage areas, so No Mercy's arena_id
-// values (10 / 20 range starts, areas 20-24) do not apply; the namespace is reused for the same concept.
-// Names from arena.md (arena_build, previewer renders).
+// (match_setup in rv_match.cpp); the floor-whip code (run_step in rv_run.cpp) compares it with 2 and 0 for
+// the aisle widths (|x| < 114 / < 44). Revenge has six ring arenas and no backstage areas, so No Mercy's
+// arena_id values (10 / 20 range starts, areas 20-24) do not apply; the namespace is reused for the same
+// concept. Names from arena.md (arena_build, previewer renders).
 namespace arena_id {
 enum Id : u8 {
     Nitro = 0,           // Nitro; aisle |x| < 44
@@ -235,8 +235,8 @@ enum Id : u8 {
 
 // A_MATCH_KIND (0x8007E8D0, s32), the match layout set outside the match: indexes the u16 tables
 // 0x800E2D84 (HUD panels) and 0x800E2F50 (pause slot count), both {2, 4, 3, 4} (image). Only kind 2 is
-// compared (results text, rv_new.cpp:469 / 492). No No Mercy / VPW2 namespace. Kinds 1 and 3 (both four
-// wrestlers) are left unnamed: nothing in the match code tells them apart.
+// compared (results text, results_screen in rv_results.cpp). No No Mercy / VPW2 namespace. Kinds 1 and 3
+// (both four wrestlers) are left unnamed: nothing in the match code tells them apart.
 namespace match_kind {
 enum Id : s32 {
     Singles = 0,   // two wrestlers (2 panels, 2 pause slots)
@@ -246,11 +246,11 @@ enum Id : s32 {
 
 // Wrestler.flags_hi (+0x20, u32): the high word of Revenge's 64-bit flag pair (flags_hi / flags_lo; the
 // asm often tests and ors both words with a u64 mask whose other half is 0). Holds what No Mercy spreads
-// over flags80 (Busy, Aerial, the hold bits), flags8a (pose / motion bits), flags8c, idle_flags, flags_ee,
-// flags_ef, bonus_flags, flags_e9 TeamA and location AtCornerPost. wrestler_update copies the partner's
-// flags_hi into partner_flags[0] (+0x358) and then clears 0x2C407C71 every frame (flags_hi &= 0xD3BF838E:
-// FaceOpponent, Busy, 0x20, Aerial, DamageExchanged, Airborne, HeadLook, Holding, Held, AtCornerPost,
-// RearLift, ApronLine, ZHeld). wrestler_set_state / _now / wrestler_to_recover /
+// over flags80 (Busy, Aerial, the hold bits), flags8a (pose / motion bits), flags8c, tag_place_flags,
+// flags_ee, flags_ef, bonus_flags, flags_e9 TeamA and location AtCornerPost. wrestler_update copies the
+// partner's flags_hi into partner_flags[0] (+0x358) and then clears 0x2C407C71 every frame (flags_hi &=
+// 0xD3BF838E: FaceOpponent, Busy, 0x20, Aerial, DamageExchanged, Airborne, HeadLook, Holding, Held,
+// AtCornerPost, RearLift, ApronLine, ZHeld). wrestler_set_state / _now / wrestler_to_recover /
 // wrestler_pair_set_state_move clear 0x108 (PushingDazed, RunStrikeCamera) and set Busy. wrestler_reset
 // keeps only TeamA (flags_hi &= 0x2); match init zeroes the word. partner_flags[0] is a plain copy of the
 // partner's flags_hi (wrestler_update: w->partner_flags[0] = partner's +0x20), so it uses this namespace,
@@ -276,7 +276,7 @@ enum Bits : u32 {
     HoldingWeapon = 0x10000,       // Holding a weapon.
     OneHandedWeapon = 0x20000,     // The held weapon is one of the one-handed types 0-5.
     AltLook = 0x40000,             // The wrestler's alternate look is on: wrestler_alt_look_apply (a per-slot texture / palette copy, only for slots whose byte at 0x800706A4 is non-zero) is applied at the bell and when a hold with move flag 0x4000 succeeds on a worn-out region; kept into the next match through the slot condition byte (+6 bit 0x02). Possibly an unmasking, not confirmed.
-    OutOfPlace = 0x80000,          // Illegal tag man who may not act and is not on the apron at its own corner: idle_timer counts while it is set.
+    OutOfPlace = 0x80000,          // Illegal tag man who may not act and is not on the apron at its own corner: out_of_place_timer counts while it is set.
     OutOfPlaceTooLong = 0x100000,  // The out-of-place count passed the limit for the mode byte 0x8007FC2C: stand_flags_update returns it and the illegal man is sent back.
     TaggedOut = 0x200000,          // Tagged out (the old legal man): lets another illegal man stay in the ring.
     AtCornerPost = 0x400000,       // At a corner post: perched on the turnbuckle (with Aerial) or the tag partner waiting at his apron corner. Per frame.
@@ -299,9 +299,9 @@ enum Bits : u32 {
 // keeps only 0x204 for a run-in and ORs 0x1 / 0x8 from the header traits; wrestler_update clears
 // 0x10500000 every frame (flags_lo &= 0xEFAFFFFF: RunAgain, Down, Running) after copying the partner's
 // flags_hi / flags_lo into partner_flags[0] / [1]. Wrestler.partner_flags[1] (+0x35C) is that plain copy
-// of the partner's flags_lo (rv_wrestler.cpp 57) and uses this namespace; no code in games/revenge/src
-// reads partner_flags[1] (only partner_flags[0] & 0x6000). Many tests are 64-bit pairs (flags_hi:flags_lo)
-// whose high-word mask is 0. Bit 0x80000000 is never set or tested.
+// of the partner's flags_lo (wrestler_update in rv_wrestler.cpp) and uses this namespace; no code in
+// games/revenge/src reads partner_flags[1] (only partner_flags[0] & 0x6000). Many tests are 64-bit pairs
+// (flags_hi:flags_lo) whose high-word mask is 0. Bit 0x80000000 is never set or tested.
 namespace flags_lo {
 enum Bits : u32 {
     RingsideAlly = 0x1,          // A ringside-ally character: in singles starts on the floor at its table spot (0x800E3A50) with partner = slot & 1 instead of fighting; the CPU follows its partner (ai_choose_mode's 0x01 branch, the taunt beside it); spirit tops out at 99 (never Special); no corner climb taunt, no 3897 crawl. Set per character by wrestler_reset from header trait attrs +0x38 bit 0x200 (the high word of the 64-bit trait), not by slot role as in No Mercy.
@@ -456,7 +456,7 @@ enum Bits : u8 {
     Bleeding = 0x2,         // The blow cut: the bleeding stagger (0x2A).
     FromSlump = 0x4,        // Hit while slumped in the corner (how 0, state 0x14).
     FromLyingPose = 0x8,    // From a move (how 1, or how 2 ending in end pose 7 or more): starts in the end pose's lying animation.
-    StayedIn = 0x10,        // Struggles up instead of the stoppage: a won mash (state_counter 0x01, A / B / L / R, chance_roll 6), or set at the count's end on the floor without rule 0x1000000, when not legal (flags_lo 0x200 clear), or when match_can_interrupt says so.
+    StayedIn = 0x10,        // Struggles up instead of the stoppage: a won mash (state_counter 0x01, A / B / L / R, chance_roll 6), or set at the count's end on the floor without rule 0x1000000, when not legal (flags_lo 0x200 clear), or when match_play_stopped says so.
     FromPartner = 0x20,     // The TKO roll came from the defender's own partner: the stagger rises instead of stopping.
     StayInByChance = 0x40,  // The attacker was in finisher mode (flags_lo 0x80000): the stay-in mash is allowed (state_counter 0x01) only when chance_check(500) passes.
     FromOutsider = 0x80,    // The attacker is not in play (its flags_lo 0x200 clear): the stagger rises instead of stopping.
@@ -472,8 +472,8 @@ enum Bits : u8 {
 }  // namespace frame_flags
 
 // Wrestler.frame_flags2 (+0x38, u8): the tag partner's readiness to be tagged, cleared (0x03) every frame
-// by wrestler_update and rewritten by tag_reach_flags_update. No Mercy / VPW2 keep these in idle_flags
-// (0x08 / 0x10).
+// by wrestler_update and rewritten by tag_reach_flags_update. No Mercy / VPW2 keep these in
+// tag_place_flags (0x08 / 0x10).
 namespace frame_flags2 {
 enum Bits : u8 {
     TagReachSide = 0x1,    // Ready to be tagged on the apron at its side (standing / running before step 4 / taunt step 1 on the apron, the apron dodge 0x09, the apron partner 0x81 before step 2): the legal man's d-pad must point at the partner's ring zone side.
@@ -558,7 +558,7 @@ enum Bits : u32 {
 // its own purposes; those uses are left hex.
 namespace state_flags {
 enum Bits : u16 {
-    LetGo = 0x1,           // the pin / hold attacker let go (Z, pressed 0x10, or match_can_interrupt) before any outcome; end animation + 2
+    LetGo = 0x1,           // the pin / hold attacker let go (Z, pressed 0x10, or match_play_stopped) before any outcome; end animation + 2
     Escaped = 0x2,         // the defender kicked out / broke out (escape below 0): set on the attacker
     RopeBreak = 0x4,       // rope break: the pair at the bounds under rule 0x02 off the floor (in a hold also the move's 0x100)
     Defeated = 0x8,        // the defender lost: the pin counted (defender flags_lo 0x8000 without 0x10000) or the held wrestler gave up; end animation + 4 / + 5; in a hold it clears BrokenUp
@@ -617,8 +617,8 @@ enum Bits : u32 {
 // A_RESULT_CAUSE (0x8007E848, u32): the last fall's cause word written by match_record_fall
 // (rv_frame.cpp): the result-code bits (the `code` passed to match_result / match_record_fall /
 // match_end_start), the winning team, the winning and losing slots; copied to the fall record 0x8007E8E0 +
-// 12 x A_FALL_COUNT; read by match_events, results_screen and hud_result_message; cleared in
-// rv_new.cpp:104. Bit layout is VPW2's (TimeUp 0x4000, Pinfall 0x2000, MatchOver 0x100000 ...), not No
+// 12 x A_FALL_COUNT; read by match_events, results_screen and hud_result_message; cleared in match_run in
+// rv_match.cpp. Bit layout is VPW2's (TimeUp 0x4000, Pinfall 0x2000, MatchOver 0x100000 ...), not No
 // Mercy's. Revenge has no A_RESULT_FLAGS and ORs no ally / bleeding bits into this word.
 namespace result_cause {
 enum Bits : u32 {
@@ -646,7 +646,7 @@ enum Bits : u32 {
 
 // g_frame_bits (A_FRAME_BITS, 0x800FABD8, u32): the replay / per-frame bits: move replays, the
 // end-of-match replay and its cause, playback state, and the per-slot replayable bits; cleared by
-// match_buffers_reset (rv_frame.cpp:861) and when a playback's countdown ends (rv_frame.cpp:977).
+// match_buffers_reset (rv_frame.cpp) and when a playback's countdown ends (rv_frame.cpp).
 namespace frame_bits {
 enum Bits : u32 {
     ReplayRequest = 0x1,       // a replay is asked for: replay_record starts it next (then clears it)
@@ -671,8 +671,8 @@ enum Bits : u32 {
 }  // namespace frame_bits
 
 // A_RUNIN_FLAGS (0x800FADD0, u16): the run-in state: who is running in, which side's run-in is armed and
-// the one-time rolls made; cleared at match start (rv_frame.cpp:39). Layout as VPW2's except there is no
-// Arrived bit.
+// the one-time rolls made; cleared at match start (match_tick in rv_frame.cpp). Layout as VPW2's except
+// there is no Arrived bit.
 namespace runin_flags {
 enum Bits : u16 {
     Slot0RunningIn = 0x1,  // slot 0 is running in (state 0x8F run-in)
@@ -702,15 +702,15 @@ enum Bits : u16 {
 };
 }  // namespace cam_request
 
-// g_match_flags[0] (A_MATCH_FLAGS, 0x800FADCE, u8): the match's start bits; cleared by
-// rv_unsorted.cpp:1869. Only 0x01 is used (No Mercy's 0x02 / 0x08 / 0x10 have no Revenge counterpart).
+// g_match_flags[0] (A_MATCH_FLAGS, 0x800FADCE, u8): the match's start bits; cleared by run_exit_check in
+// rv_run.cpp. Only 0x01 is used (No Mercy's 0x02 / 0x08 / 0x10 have no Revenge counterpart).
 namespace match_flags0 {
 enum Bits : u8 {
     BellRung = 0x1,  // the opening bell: set when the 31 frames of match_tick phase 1 end; the pre-bell state waits for it
 };
 }  // namespace match_flags0
 
-// g_match_flags[1] (0x800FADCF, u8): the match's end bits; cleared by rv_unsorted.cpp:1868.
+// g_match_flags[1] (0x800FADCF, u8): the match's end bits; cleared by match_load in rv_match.cpp.
 namespace match_flags1 {
 enum Bits : u8 {
     PostMatchPose = 0x20,  // the winner has gone into the post-match pose (state 0x1B taunt after the match); phase 4 points the camera at the event slot while set

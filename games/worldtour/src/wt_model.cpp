@@ -1,6 +1,7 @@
 // wt_model.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_model.cpp; checked against the
 // machine code only.
 #include "wt_funcs.h"
+#include "wt_libultra.h"
 
 namespace wt {
 
@@ -444,7 +445,6 @@ void rope_attach(s16 slot, s16 limb, s16 side, s16 rope) {
     mem_w16(holder + 2, (u16)limb);
 }
 
-
 // N64 0x80013950: guMtxXFMF (mtx_mul_point): (x, y, z, 1) x mtx for a row-major f32 matrix at an RDRAM address,
 // out = (m0*x + m4*y + m8*z) + m12 and so on for each column, summed in that order. Outputs to host pointers (the
 // callers' stack locals, node_tree_light).
@@ -715,4 +715,43 @@ void anim_stream_next(s16 slot) {
     mem_w32(stream + 16, (u32)(mem_s32(stream + 16) - n));
 }
 
+// N64 0x80008BD0: rotation matrix from three Euler angles in degrees (ax, ay, az) into the host matrix m, the
+// joint angle convention of the animations. Translation row 0, m[15] 1.
+void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az) {
+    const f32 deg_to_rad = 0.01745329238474369f;  // f32 at 0x8002D390
+    f32 rx = ax * deg_to_rad;  // sp+76
+    f32 ry = ay * deg_to_rad;  // sp+80
+    f32 rz = az * deg_to_rad;  // sp+84
+    f32 sin_x = sinf_n64(rx);
+    f32 cos_x = cosf_n64(rx);
+    f32 sin_y = sinf_n64(ry);
+    f32 cos_y = cosf_n64(ry);
+    f32 sin_z = sinf_n64(rz);
+    f32 cos_z = cosf_n64(rz);
+    m[0] = cos_z * cos_y;
+    m[3] = 0.0f;
+    f32 cz_sy = cos_z * sin_y;
+    m[1] = sin_z * cos_x + cz_sy * sin_x;
+    m[2] = sin_z * sin_x - cz_sy * cos_x;
+    m[4] = (-sin_z) * cos_y;
+    m[7] = 0.0f;
+    f32 sz_sy = sin_z * sin_y;
+    m[5] = cos_z * cos_x - sz_sy * sin_x;
+    m[6] = cos_z * sin_x + sz_sy * cos_x;
+    m[11] = 0.0f;
+    m[8] = sin_y;
+    m[12] = 0.0f;
+    m[9] = (-cos_y) * sin_x;
+    m[13] = 0.0f;
+    m[14] = 0.0f;
+    m[10] = cos_y * cos_x;
+    m[15] = 1.0f;
+}
+
+// N64 0x8000B844: lets go of every rope limb (0-7) of model slot `slot`: rope_release for each.
+// No Mercy: ropes_release_all (0x80013EB0), a missed pairing. No difference found.
+void ropes_release_all(s16 slot) {
+    for (s32 limb = 0; limb < 8; limb++)
+        rope_release(slot, (s16)limb);
+}
 }  // namespace wt

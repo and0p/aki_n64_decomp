@@ -2,8 +2,8 @@
 // builders write N64 Vtx records (16 bytes: s16 x, y, z at +0/+2/+4, flag +6 untouched, s16 s, t at +8/+10 in 10.5,
 // u8 r, g, b, a at +12..+15) for screen-space quads and points; the gfx_* emitters put G_VTX / G_QUAD / colour
 // commands in a display list and take their vertices from the vertex pool 0x80158328. Nothing here is read by the
-// match. Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
-// 0x8011BC40 (IDA's func_8011BC40) is the tail of 0x8011B9E8 (group ovlc_18) and is not decompiled here.
+// match. Static decomp from the asm (ovl_c IDA build). 0x8011BC40 (IDA's func_8011BC40) is the tail of 0x8011B9E8
+// (group ovlc_18) and is not decompiled here.
 #include "nm_ovlc_19.h"
 #include "nm_libultra.h"   // virt_to_phys, mem_zero
 #include "nm_ovla_01.h"    // tab16_offsets_get (0x800DABC0)

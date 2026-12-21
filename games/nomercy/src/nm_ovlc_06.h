@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_06.cpp: ovl_c (the menus) 0x8010C8D4-0x8010DAF8: the mode set-up menus' button handlers
 // (Start / B on a menu screen), the "all entrants picked" check, applying the remembered set-up bytes (title, entrant
-// count) before match_rules_build, the per-mode set-up presets and a style text id. Static decomp, not yet run
-// against a recording.
+// count) before match_rules_build, the per-mode set-up presets and a style text id.
 #pragma once
 #include "nm_funcs.h"
 

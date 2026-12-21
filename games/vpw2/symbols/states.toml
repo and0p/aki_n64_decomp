@@ -286,11 +286,11 @@ addr = 0x800F4F2C
 name = "state_1D_l_vs_runner"
 desc = "State 0x1D, L pressed against a runner: plays the duck animation (7122 / 7121 by attributes), counts as dodging inside the strike window, and sends a runner pushed into it in state 3 step 2 over it (0x1E). Unlike No Mercy it does not range-check the pushed slot and skips a runner in state 4."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800E7498, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800E7498, method = "decompiled against it (games/vpw2/src/vp_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_1D_l_vs_runner(WrestlerCtx *ctx)"
 src_match = ["anim_frame_event_a", "likely", "call graph (score 1.36)"]
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_1D_anim_frame_event_a (2026-12-09): checked against this game's code."
 
@@ -430,7 +430,7 @@ desc = "States 0x2D / 0x2E / 0x2F, a strike from the floor at an opponent on the
 status = "likely"
 name_basis = ["code"]
 proto = "void state_2D_floor_strike_at_apron(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_2D (2026-12-09): checked against this game's code."
 
@@ -462,10 +462,10 @@ addr = 0x800F57EC
 name = "state_32_bleeding"
 desc = "State 0x32, staggering from a blow that cut the wrestler: sets the one-cut-a-match bits, applies the blood stamp and plays the stagger by the cut flags (+0x66), with a sound and end flags under flag 0x100. No guest-referee flag as No Mercy has."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800E7AD4, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800E7AD4, method = "decompiled against it (games/vpw2/src/vp_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_32_bleeding(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_32 (2026-12-09): checked against this game's code."
 
@@ -843,7 +843,7 @@ desc = "State 0x56, the attacker of a lock-up struggle (paired with 0x57) starte
 status = "likely"
 name_basis = ["code"]
 proto = "void state_56_lockup_struggle_attacker(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_56 (2026-12-09): checked against this game's code."
 
@@ -854,7 +854,7 @@ desc = "State 0x57, the defender of the lock-up struggle (paired with 0x56): sli
 status = "likely"
 name_basis = ["code"]
 proto = "void state_57_lockup_struggle_defender(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_57 (2026-12-09): checked against this game's code."
 
@@ -889,7 +889,7 @@ desc = "State 0x5A, the attacker of the standing strike exchange out of a grappl
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5A_grapple_strikes_attacker(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -899,7 +899,7 @@ desc = "State 0x5B, the defender of the grapple strike exchange: holds the guard
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5B_grapple_strikes_defender(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -909,7 +909,7 @@ desc = "State 0x5C, the attacker's tackle onto a downed opponent into the mount:
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5C_ground_strikes_start_attacker(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -919,7 +919,7 @@ desc = "State 0x5D, the partner of 0x5C: slides under the attacker over 6 frames
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5D_ground_strikes_start_defender(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -929,7 +929,7 @@ desc = "State 0x5E, the walk-up way into the ground strikes: walks to the downed
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5E_ground_strikes_approach_attacker(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -939,7 +939,7 @@ desc = "State 0x5F, the partner of 0x5E: lies there until the attacker's state_f
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5F_ground_strikes_approach_defender(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -949,7 +949,7 @@ desc = "State 0x60, the attacker in the mount striking a downed opponent: during
 status = "likely"
 name_basis = ["code"]
 proto = "void state_60_ground_strikes_attacker(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -959,7 +959,7 @@ desc = "State 0x61, the mounted partner of 0x60, following the attacker's animat
 status = "likely"
 name_basis = ["code"]
 proto = "void state_61_ground_strikes_defender(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1170,7 +1170,7 @@ pair = { game = "nomercy", addr = 0x801439C0, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 proto = "void state_75_grapple_deflect(WrestlerCtx *ctx)"
 src_match = ["state_90_hit_holding_weapon", "likely", "call graph (score 1.00)"]
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_counter.cpp"
 decompiled = "full"
 notes = "Renamed from state_75_hit_holding_weapon (2026-12-09): checked against this game's code."
 
@@ -1206,7 +1206,7 @@ desc = "State 0x78, climbing in: from the apron through the ropes into the ring 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_78_climb_onto(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 notes = "Renamed from state_78 (2026-12-09): checked against this game's code."
 
@@ -1273,7 +1273,7 @@ desc = "State 0x80, a grapple move from the apron (or the 0x40 place) at an oppo
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_80_apron_to_ring_move(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_aerial.cpp"
 decompiled = "full"
 notes = "Renamed from state_80 (2026-12-09): checked against this game's code."
 
@@ -1329,11 +1329,11 @@ addr = 0x8012D6F4
 name = "state_89_carried_escape"
 desc = "State 0x89, the one held from behind in the rear lift (paired with 0x88): slides into place (or 7936), gets an escape time from escape_time op 5 (half again in a strong hold) and mashes to break out while the holder stays in 0x88, then plays the end animation by how it ended. Adds the holder's +0x58 bits 0x08 / 0x10 (a lift across the 0x40 place) with their own bounds and end 8277."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x801433E8, method = "table line-up, the functions paired by call graph (score 0.94)", status = "guess" }, { game = "nomercy", addr = 0x8011A06C, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }]
+pair = [{ game = "nomercy", addr = 0x801433E8, method = "table line-up, the functions paired by call graph (score 0.94)", status = "guess" }, { game = "nomercy", addr = 0x8011A06C, method = "decompiled against it (games/vpw2/src/vp_grapple.cpp)", status = "likely" }]
 name_basis = ["code", "earlier_game"]
 proto = "void state_89_carried_escape(WrestlerCtx *ctx)"
 src_match = ["state_8C_lift_object", "guess", "call graph (score 0.94)"]
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_89_lift_object (2026-12-09): checked against this game's code."
 
@@ -1451,7 +1451,7 @@ status = "likely"
 pair = { game = "nomercy", addr = 0x8014310C, method = "named in the description", status = "likely" }
 name_basis = ["code"]
 proto = "void state_93_crowd_weapon_grab(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_object.cpp"
 decompiled = "full"
 notes = "Renamed from state_93 (2026-12-09): checked against this game's code."
 
@@ -1488,7 +1488,7 @@ pair = { game = "nomercy", addr = 0x800EFDB4, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 proto = "void state_96_tag_out(WrestlerCtx *ctx)"
 src_match = ["state_CD_cage_yank", "guess", "call graph (score 0.96)"]
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_walk.cpp"
 decompiled = "full"
 notes = "Renamed from state_96_cage_yank (2026-12-09): checked against this game's code."
 
@@ -1641,7 +1641,7 @@ desc = "State 0xA4, the attacker of a running grapple at an opponent slumped in 
 status = "likely"
 name_basis = ["code"]
 proto = "void state_A4_running_corner_grapple_attacker(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_A4 (2026-12-09): checked against this game's code."
 
@@ -1652,7 +1652,7 @@ desc = "State 0xA5, the defender of the running corner grapple (0xA4): the defen
 status = "likely"
 name_basis = ["code"]
 proto = "void state_A5_running_corner_grapple_defender(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_A5 (2026-12-09): checked against this game's code."
 
@@ -1663,7 +1663,7 @@ desc = "State 0xA6: an empty handler (jr ra)."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_A6_do_nothing(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_uncategorized.cpp"
 decompiled = "full"
 notes = "Renamed from state_A6 (2026-12-09): checked against this game's code."
 
@@ -1708,7 +1708,7 @@ desc = "State 0xAA, stepping from the flags5c 0x40 place out onto the apron: set
 status = "likely"
 name_basis = ["code"]
 proto = "void state_AA_place_40_to_apron(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_walk.cpp"
 decompiled = "full"
 notes = "Renamed from state_AA (2026-12-09): checked against this game's code."
 
@@ -1719,7 +1719,7 @@ desc = "State 0xAB, stepping from the apron onto the flags5c 0x40 place: sets th
 status = "likely"
 name_basis = ["code"]
 proto = "void state_AB_apron_to_place_40(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_walk.cpp"
 decompiled = "full"
 notes = "Renamed from state_AB (2026-12-09): checked against this game's code."
 
@@ -1753,7 +1753,7 @@ desc = "State 0xB0, the defender of the grapple between the ring and the flags5c
 status = "likely"
 name_basis = ["code"]
 proto = "void state_B0_place_40_grapple_defender(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_walk.cpp"
 decompiled = "full"
 notes = "Renamed from state_B0 (2026-12-09): checked against this game's code."
 
@@ -1764,7 +1764,7 @@ desc = "State 0xB1, entered in the flags5c 0x40 place (not the ring's 0x08) past
 status = "likely"
 name_basis = ["code"]
 proto = "void state_B1_against_side_ropes(WrestlerCtx *ctx)"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_B1 (2026-12-09): checked against this game's code."
 

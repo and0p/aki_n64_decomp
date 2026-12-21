@@ -1,6 +1,6 @@
 // The match HUD's per-frame tick (pin count and count-out animations, the result message, the falls panels), the
-// entrance title slide and the digit panels. Static decomp from the ASM, not yet run against a recording. Node words
-// hold a pointer to a display node whose first word's bit 0x80 hides it; hud_image_build (main segment) goes to host_hud.
+// entrance title slide and the digit panels. Node words hold a pointer to a display node whose first word's bit 0x80
+// hides it; hud_image_build (main segment) goes to host_hud.
 #include "nm_hud_layout.h"
 
 namespace nm {

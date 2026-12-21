@@ -1,6 +1,5 @@
 // Main segment 0x80002FA4-0x800044D8: the graphics thread and its frame handshake, the sound / music front end over
 // the music library (0x80026F60+), the archive file table, file_read with its LZSS unpacker, and the Flash save pages.
-// Static decomp from the disassembly; not yet run against a recording.
 #include "nm_funcs.h"
 #include "nm_main_gfx_audio.h"
 #include "nm_libultra.h"
@@ -14,11 +13,11 @@ namespace {
 enum : u32 {
     // Graphics thread handshake.
     A_GFX_START_Q = 0x80060B00,     // OSMesgQueue: a frame is ready (gfx_sync -> gfx thread)
-    A_GFX_DONE_Q = 0x80060B20,      // OSMesgQueue: the thread took it (gfx thread -> gfx_sync)
+    A_GFX_DONE_Q = 0x80060B20,      // OSMesgQueue: the caller may go on (gfx thread -> gfx_sync)
     A_GFX_FRAME = 0x80060B3C,       // u32: the frame record to draw, 0 for none
     A_SCHED_Q = 0x80060AA8,         // OSMesgQueue: scheduler messages (s16 type at +0)
-    A_GFX_PARTS = 0x800619B4,       // s16: number of parts (tasks) in a frame
-    A_GFX_PART_TBL = 0x80061D40,    // u32[]: per part, a pointer whose first word goes to gfx_task_submit
+    A_GFX_PARTS = 0x800619B4,       // s16: number of draw groups (nm_main_scene.cpp A_GROUP_COUNT)
+    A_GFX_PART_TBL = 0x80061D40,    // u32[]: per draw group, its first record (+0 the kind, for gfx_task_submit)
     A_PRE_NMI = 0x80043612,         // s16: set to 1 on the reset button (pre-NMI)
     A_FB_0 = 0x8038F800,            // framebuffer 0 (0x38400 bytes)
     A_FB_1 = 0x803C7C00,            // framebuffer 1 (0x38400 bytes, ends at 0x80400000)
@@ -90,9 +89,10 @@ void gfx_sched_msg(u32 &in_flight, u32 &retraces) {
 
 }  // namespace
 
-// N64 0x80002FA4: builds and sends part `part` of `frame` (framebuffer `fb`): dl = dl_frame_begin(frame, part == 0),
-// the part's word (*(u32 *)0x80061D40[part], read first), draw_group_emit(&dl, fb, part) for the next part number,
-// then gfx_task_submit(frame, dl, next >= the part count 0x800619B4, word). Returns the next part.
+// N64 0x80002FA4: builds and sends one task of `frame` (framebuffer `fb`) from draw group `part` on:
+// dl = dl_frame_begin(frame, part == 0), the group's kind (*(u32 *)0x80061D40[part], read first),
+// draw_group_emit(&dl, fb, part) for the first group not emitted, then gfx_task_submit(frame, dl, next >= the group
+// count 0x800619B4, kind). Returns that next group.
 s16 gfx_part_submit(u32 frame, s16 fb, s16 part) {
     u32 dl = dl_frame_begin(frame, part == 0);
     u32 word = mem_u32(mem_u32(A_GFX_PART_TBL + 4u * (u32)(s32)part));
@@ -109,7 +109,7 @@ void gfx_frame_clear(u32 a, u32 b) {
     mem_w32(A_GFX_FRAME, 0);
 }
 
-// N64 0x80003050: hands `frame` to the gfx thread (0x80060B3C) and waits until the thread has taken it.
+// N64 0x80003050: hands `frame` to the gfx thread (0x80060B3C) and waits until the thread has built its draw groups.
 void gfx_sync(u32 frame) {
     mem_w32(A_GFX_FRAME, frame);
     osSendMesg(A_GFX_START_Q, 0, 1);
@@ -136,8 +136,8 @@ void gfx_sync_reset() {
 // N64 0x80003138: the graphics thread (entry argument unused; never returns). Each round: wait for gfx_sync; with a
 // frame, set the DMA chunk size (dma_chunk_set(0)), point the frame's first word at the framebuffer to draw
 // (alternating 0x8038F800 / 0x803C7C00) and run draw_groups_build(fb); release gfx_sync; wait for two retraces since the
-// last frame (scheduler queue 0x80060AA8); with a frame, write back the D-cache, then send its parts
-// (gfx_task_submit), at most two in flight, until all are sent and done; flip fb. A pre-NMI message blacks the
+// last frame (scheduler queue 0x80060AA8); with a frame, write back the D-cache, then send its tasks
+// (gfx_part_submit), at most two in flight, until all are sent and done; flip fb. A pre-NMI message blacks the
 // screen and stops audio (gfx_pre_nmi).
 void gfx_thread_main(u32 arg) {
     (void)arg;
@@ -265,8 +265,8 @@ void audio_stop_all() {
     mem_w16(A_AUDIO_OFF, 1);
 }
 
-// N64 0x80003714: func_80029CC4(low 16 bits of a0 == 0), which stores that flag at 0x80052E70 (a library setting;
-// meaning unknown, perhaps mono / stereo).
+// N64 0x80003714: func_80029CC4(low 16 bits of a0 == 0), which stores that flag at 0x80052E70 (the library's
+// mono flag: while it is set every pan is sent as 64, the centre; so a0 0 = mono, nonzero = stereo).
 void main_80003714(s32 a0) { func_80029CC4(((u32)a0 << 16) == 0); }
 
 // N64 0x80003734: 1 while any channel plays `handle` (func_8002782C counts them), else 0.
@@ -444,7 +444,7 @@ u32 *file_read(u32 *info, u16 id, u32 dest) {
 
 // N64 0x80003D64: LZSS unpacker (4096-byte window, matches of 3-18 bytes). src: s32 output size, then the stream:
 // a flag byte per 8 items, bit set = a literal byte, clear = two bytes, a 12-bit window position (low byte, high
-// nibble of the second byte; stored 18 ahead) and length - 3 (low nibble). Window positions before the output start
+// nibble of the second byte; stored 18 behind) and length - 3 (low nibble). Window positions before the output start
 // give 0. The first min(size, 4096) output bytes are zeroed first.
 void lzss_decode(u32 src, u32 dst) {
     s32 size = mem_s32(src);

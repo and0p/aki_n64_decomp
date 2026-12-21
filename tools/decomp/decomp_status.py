@@ -10,6 +10,9 @@ NM_UNDECOMPILED guard (for a value the game does not produce or a case where the
 It also keeps `validated` in step: "none" for an entry whose notes start "Unvalidated" (no recording
 reaches it), else "recording" for a decompiled one. It never touches `status`, which is the confidence in
 the name and desc, not the decomp's state.
+
+The menu-side overlays' files (nm_ovla_*, nm_ovlc_*) are left out: they load at the match overlay's
+addresses, and the symbol files describe only the match overlay and the main segment.
 """
 import argparse
 import glob
@@ -20,6 +23,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SRC = os.path.join(REPO, "games", "nomercy", "src")
 SYMS = os.path.join(REPO, "games", "nomercy", "symbols")
 TAG = re.compile(r"^// N64 (0x[0-9A-Fa-f]{8})", re.M)
+OTHER_OVERLAY = re.compile(r"nm_ovl[a-d]_")
 PARTIAL = 'notes = "Decomp: has an NM_UNDECOMPILED guard'  # the old note this tool wrote; removed (now `decompiled`)
 
 
@@ -52,6 +56,8 @@ def scan():
     """{addr: (file, partial, proto)} from the source tags."""
     out = {}
     for path in sorted(glob.glob(os.path.join(SRC, "*.cpp"))):
+        if OTHER_OVERLAY.match(os.path.basename(path)):
+            continue
         text = open(path, encoding="utf-8").read()
         rel = os.path.relpath(path, REPO).replace("\\", "/")
         tags = list(TAG.finditer(text))

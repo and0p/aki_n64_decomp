@@ -1,7 +1,6 @@
 // Main segment 0x8000BC10-0x8000CEEC: the ref-counted file cache (file_load / palette_load / file_release), mesh
 // part loading (F3DEX2 vertices and triangle display lists), sprite texture and palette loading, the greyscale
-// colour pass gated by 0x80047EB0, and the CI4 layer stamp used for blood marks. Static decomp, not yet run against a
-// recording.
+// colour pass gated by 0x80047EB0, and the CI4 layer stamp (outfit, tattoo, hair, face and mark layers).
 #include "nm_main_textures.h"
 #include "nm_main_anim_setup.h"
 #include "nm_main_boot.h"
@@ -14,9 +13,6 @@ namespace {
 
 enum : u32 {
     A_FILE_CACHE = 0x80047EB4,  // u32: head of the file cache list (12-byte records, FC_* below)
-                                // vtx_greyscale). The HUD set-up zeroes it while it loads (nm_hud_bars.cpp), so the
-                                // HUD keeps its colours; what sets it to 1 is not known (a guess: a black-and-white
-                                // presentation mode).
     A_MESH_BUF = 0x800698F0,    // the fixed buffer every mesh part file is read into
 };
 
@@ -39,7 +35,7 @@ enum : u32 {
     MP_FLAG = 6,    // u8: mesh header byte 1 bit 7 (0x80 or 0)
     MP_BASE = 16,   // u32: mesh_part_alloc's single allocation
     MP_VTX = 20,    // u32: vertex buffer (16-byte Vtx)
-    MP_DL_VTX = 24, // u32: vertex-load command list (24 commands; material_dl_build_untextured)
+    MP_DL_VTX = 24, // u32: material command list, branching to +28 (room for 24; material_dl_build*)
     MP_DL_TRI = 28, // u32: triangle command list (mesh_tris_build)
     MP_POOL = 48,   // u32: vertex / command pool (0: heap)
 };
@@ -261,8 +257,8 @@ void mesh_verts_build(u32 vtx, u32 mesh) {
 }
 
 // N64 0x8000C314: one heap block for a mesh part: verts * 16 bytes of vertices, then (tris / 2 + cmds + 5) * 8
-// bytes of commands. +16 / +20 the block (the vertices), +24 = +20 + verts * 16 (the `cmds`-command vertex-load
-// list), +28 = +24 + cmds * 8 (the triangle list). The name is World Tour's; it allocates the whole part.
+// bytes of commands. +16 / +20 the block (the vertices), +24 = +20 + verts * 16 (the material
+// list, room for `cmds` commands), +28 = +24 + cmds * 8 (the triangle list).
 void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
     s32 vbytes = (s32)verts * 16;  // s1 (sll 16, sra 12)
     s32 n = (s32)cmds;             // s0
@@ -278,9 +274,9 @@ void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
 // N64 0x8000C398: reads mesh part file `file` into 0x800698F0 and sets the part record up from its header:
 // +6 = byte 1 & 0x80 (the byte is then cleared to its low 7 bits in the buffer), +0 = 1, +2 = vertices (byte 1),
 // +1 = triangles (byte 2), +4 / +5 = byte 3's nibbles. Buffers: with no pool (+48 = 0) and both counts above zero,
-// one heap block (mesh_part_alloc, 24 vertex-load commands); otherwise each from the pool (gfx_pool_take_vtx for the vertices,
-// gfx_pool_take_cmds for tris / 2 + 5 triangle and 24 vertex-load commands), which heap-allocates when the pool is 0.
-// Then the vertices (mesh_verts_build), the triangle list (mesh_tris_build) and the vertex-load list
+// one heap block (mesh_part_alloc, 24 material commands); otherwise each from the pool (gfx_pool_take_vtx for the
+// vertices, gfx_pool_take_cmds for tris / 2 + 5 triangle and 24 material commands), which heap-allocates when the pool
+// is 0. Then the vertices (mesh_verts_build), the triangle list (mesh_tris_build) and the material list
 // (material_dl_build_untextured), each when its count is above zero.
 void mesh_part_load(u32 part, u16 file) {
     u32 rd[4];
@@ -355,7 +351,7 @@ void node_sprite_init(u32 node, u32 sprite, s8 kind, f32 x, f32 y, f32 z) {
 
 // N64 0x8000C58C: loads mesh part `file` into `part` with pool `pool` (part +48; mesh_part_load) and hangs it on
 // `node`: node +26 = the part's flag byte, +12 = its vertices, node_attach_display(node, vertex count). The node's
-// display record (+20): +0 = 1, +48 vertices, +44 / +46 = part bytes 2 / 3 (s8), +52 = the vertex-load list (+24),
+// display record (+20): +0 = 1, +48 vertices, +44 / +46 = part bytes 2 / 3 (s8), +52 = the material list (+24),
 // or if that is 0 the triangle list (+28) when that is not 0. Then draw_list_add_unique(node) and node +0 / +4 / +8
 // = w0 / w1 / w2.
 void node_setup_part(u32 node, u32 part, u32 pool, s16 file, u32 w0, u32 w1, u32 w2) {
@@ -516,7 +512,8 @@ void texture_release_shared(u32 sprite) {
 }
 
 // N64 0x8000CAF8: stamps a CI4 layer (texture file `tex`, palette file `pal`, both read into temporary heap
-// buffers) onto a slot's CI8 texture and palette: the blood marks on a wrestler's textures (blood_stamp_apply).
+// buffers) onto a slot's CI8 texture and palette: a wrestler's outfit, tattoo, hair and face layers (layers_stamp,
+// model_build_textures ...) and the blood and object marks (blood_stamp_apply, texture_stamp_by_class).
 // Nothing happens when either id is 0, and nothing is written unless the layer's width (1 << header byte 6) equals
 // the slot's (+8) and the slot's height (+10) is at least `yoff`.
 //  - rows: `row` (clamped to 0 when negative) 0: min(layer height, slot height - |yoff|), the slot's pixels from row

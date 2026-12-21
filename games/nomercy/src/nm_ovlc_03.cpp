@@ -1,7 +1,7 @@
 // ovl_c 0x80108C54-0x8010A070 (menus, match set-up): the menu overlay's per-frame update and its exit into the game
 // thread's overlay flags, line-up / entrant resets, the wrestler-select roster-group carousel (screens 26 / 27), the
-// scrolling of screen 10, and the last fall's result record. Static decomp from the asm (ovl_c IDA build), not yet run
-// against a recording; nothing calls these yet.
+// scrolling of screen 10, and the last fall's result record. Static decomp from the asm (ovl_c IDA build); nothing
+// calls these yet.
 #include "nm_ovlc_03.h"
 #include "nm_libultra.h"
 #include "nm_ovla_05.h"
@@ -139,7 +139,7 @@ inline void snap14(u32 a) {
 //     below). Then ovlc_80117A84(&list, fade) and ovlc_8011A81C(&list, screen) draw into the list.
 //  7. No exit: res_cache_age (the resource cache's per-frame ageing), return 0. An exit sets game_thread's flags
 //     0x800A10B0 (jump table 0x80153F50, exit + 10): -10 -> 2, -9 -> 24, -8 / -4 -> 34, -7 -> 64, -6 -> 1 and
-//     g_match_type |= 0x2000000 (ending on the clock by falls), -5 -> 1 and g_match_type |= 0x8000000, -3 -> 6,
+//     g_match_type |= 0x2000000 (the attract demo), -5 -> 1 and g_match_type |= 0x8000000, -3 -> 6,
 //     -1 -> 3, anything else (-2, positive) -> 18. By game_thread's tests (nm_main_objects_draw.cpp) flag 0x2 clear
 //     means the match overlay loads next (24, 64, 1), 0x40 loads ovl_d first (64), 0x1 clear runs ovl_b (the
 //     story overlay) on the next pass and 0x8 clear runs these menus again; what 0x4 / 0x10 / 0x20 mean is not

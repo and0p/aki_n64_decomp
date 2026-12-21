@@ -74,8 +74,8 @@ void node_init(u32 node, s8 type, f32 x, f32 y, f32 z) {
     mtx_identity(node + 156);
 }
 
-// N64 0x80001808: gives the node a display record (+20; allocated if it has none), sets its layer (+27, byte), the
-// record's next (+8) = 0, node (+4) and +52 = node +16 (the display list), then recomputes the records' centres.
+// N64 0x80001808: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
+// the record's next (+8) = 0, node (+4) and +52 = node +16 (the display list), then recomputes the records' centres.
 // No Mercy: node_attach_display (0x80001684). No difference found.
 void node_attach_display(u32 node, s32 layer) {
     u32 rec = mem_u32(node + 20);

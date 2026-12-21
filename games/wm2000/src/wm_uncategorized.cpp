@@ -41,4 +41,11 @@ void nullsub_5(u32 cause) {
     (void)cause;
 }
 
+// N64 0x800ED454: an empty function (jr ra).
+void nullsub_9() {
+}
+
+// N64 0x800ED45C: an empty function (jr ra).
+void nullsub_10() {
+}
 }  // namespace wm2000

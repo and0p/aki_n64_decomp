@@ -989,13 +989,13 @@ addr = 0x800944F8
 name = "hud_timed_popup_animate"
 desc = "One frame of the timed pop-up message: a node and its shadow at (240, 194), scale 1.2, fading in, the shadow flashing white to red twice, then fading out; returns 1 when hidden or finished."
 status = "likely"
-pair = { game = "revenge", addr = 0x80091748, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x80091748, method = "decompiled against it (games/worldtour/src/wt_hud_bars.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 was = "hud_panel_4"
 was_file = "bulk.toml"
 was_status = "guess"
 proto = "s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, s16 step)"
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_hud_bars.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1017,13 +1017,13 @@ addr = 0x800A7AD0
 name = "wrestler_camera_bits"
 desc = "Camera event bits for one wrestler from its state: 0x10 in a running attack (0x07) with flags_hi 0x40, 0x02 in move pin (0x37), 0x01 in move attacker (0x42) with flags_lo 0x80000000, 0x04 in strike counter (0x51). camera_frame_all ORs it over slots 0 and 1 to choose and aim a shot."
 status = "likely"
-pair = { game = "revenge", addr = 0x800B8278, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800B8278, method = "decompiled against it (games/worldtour/src/wt_camera_frame.cpp)", status = "likely" }
 name_basis = ["code"]
 was = "camera_interest"
 was_file = "bulk.toml"
 was_status = "guess"
 proto = "u16 wrestler_camera_bits(s16 slot)"
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_camera_frame.cpp"
 decompiled = "full"
 notes = "Renamed from wrestlers_status_bits (2026-12-10): checked against this game's code."
 
@@ -1046,12 +1046,12 @@ addr = 0x800B9A94
 name = "input_c_up"
 desc = "C-up at the ropes: from the ring toward the ropes a tag or out through them (0x54); on the apron toward the ring a tag or back in, away from it down to the floor (0x54) unless rule 0x04; on the floor toward the ring up onto the apron (0x55). Returns 1 when it acted. No tag-match / illegal-man logic as in Revenge."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DEF84, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DEF84, method = "decompiled against it (games/worldtour/src/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 was = "input_cup_ropes"
 was_file = "input.toml"
 was_status = "guess"
 proto = "s32 input_c_up(Wrestler *w, u16 buttons, u16 pressed, u16 dpad)"
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_stand.cpp"
 decompiled = "full"
 

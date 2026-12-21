@@ -1,8 +1,7 @@
 // ovl_c (the menus) 0x8012AFB0-0x8012BBB0: menu item drawers for kind 0x6A (a player panel: "1P".."4P" or "Rest",
 // Player / Computer, a count and a 5-column grid of entrant names) and kind 0x68 (the edit record's six text fields
 // or an empty placeholder), and two Pay Per View card-entry drawers (the result line; the wrestlers' names laid out
-// by match kind). Nothing here writes a match-relevant global. Static decomp from the asm (ovl_c IDA build), not yet
-// run against a recording.
+// by match kind). Nothing here writes a match-relevant global. Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_32.h"
 #include "nm_main_text_objects.h"  // text_dl_tlut
 #include "nm_ovla_01.h"            // tab16_offsets_apply

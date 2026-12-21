@@ -9,15 +9,15 @@ Checked against the machine code only; nothing here has been run against the gam
 - ROM: Virtual Pro Wrestling 2 - Oudou Keishou (Japan), SHA1 `82dd25a044689eab57ab362fe10c0da6388c217a`.
 - Match overlay ovl_d: text `0x800E6AF0`-`0x801515F0`, bss to `0x80175B70`, the overlay holding
   `rng_match`. The layout comes from the ROM's own overlay table (jessetbh made no recomp of VPW2, so
-  there is no `func_bounds.json`; the IDA build finds function starts itself).
+  there is no `functions.toml`; the IDA build finds function starts itself).
 - 179 wrestler states (`0x80152130`), 136 CPU AI modes (`0x80152E20`), the main segment at
   `0x80000400`-`0x8004B4C0`, an archive of 13,090 files.
 
 ## Status
 
 [STATUS.md](STATUS.md) has the generated counts. The overlay and the main-segment pass were decompiled
-and audited in batches (`docs/decomp_plan.md` records them; `docs/decomp_log.md` and
-`docs/main_decomp_log.md` hold the per-function notes).
+and audited in batches (`provenance/decomp_plan.md` records them; `provenance/decomp_log.md` and
+`provenance/main_decomp_log.md` hold the per-function notes).
 
 ## Layout
 
@@ -28,10 +28,11 @@ and audited in batches (`docs/decomp_plan.md` records them; `docs/decomp_log.md`
 | `src/vp_host.h`, `vp_host.cpp` | the globals the code owns and the host hooks (sound, HUD) |
 | `src/vp_globals.h`, `vp_enums.h`, `vp_state_ids.h`, `vp_ai_mode_ids.h` | generated from `symbols/` (`gen_globals.py`, `gen_enums.py`, `gen_states.py --game vpw2`) |
 | `src/vp_funcs.h` | declarations of every decompiled function |
-| `src/vp_<system>.cpp` | the functions, in the file their No Mercy counterpart is in (`nm_run.cpp` -> `vp_run.cpp`); `vp_new.cpp` for what only this game has, `vp_unsorted.cpp` for functions not understood yet |
+| `src/vp_<system>.cpp` | the functions, in the file their No Mercy counterpart is in (`nm_run.cpp` -> `vp_run.cpp`). Functions without a counterpart were sorted into these files on 2026-12-20: most by an identical or similar name in an already-sorted file or by the files of their neighbours in address order (about 7 in 100 of the neighbour placements are expected to be wrong), the last 300 or so by their callers and what they do. `vp_new.cpp` and `vp_unsorted.cpp` (and their `main_` forms) exist only while a new batch is being integrated |
 | `src/vp_main_*.cpp` | the main segment, as No Mercy's |
 | `symbols/` | the symbol files (`symbols/README.md`) |
 | `docs/` | the notes (below) |
+| `provenance/` | records of how the decompilation was made: the batch plan, per-function logs, audits. Not needed to read the code |
 | `regions.toml` | the RAM regions a recording would hold |
 
 ## Conventions
@@ -48,10 +49,13 @@ Specific to this tree:
 
 ## Docs
 
-`docs/README.md` (first notes: ROM identity, the overlay table and memory layout, landmarks, the
+`docs/README.md` (ROM identity, the overlay table and memory layout, landmarks, the
 archive, tooling), `states_and_modes.md` (every state and AI mode beside the No Mercy entry it lines
-up with), `handlers_read.toml` (handlers read from the code), `anim_tags.json`, `decomp_plan.md`,
-`decomp_log.md`, `main_decomp_log.md`.
+up with), `anim_tags.json`.
+
+`provenance/` holds `decomp_plan.md` (the batches), `decomp_log.md` and `main_decomp_log.md`
+(per-function notes, including each function's differences from No Mercy), and `handlers_read.toml`
+(handlers read from the code; an input of `tools/sym/table_symbols.py`).
 
 ## Tools
 

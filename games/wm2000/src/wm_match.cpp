@@ -258,4 +258,262 @@ void match_load_wrestlers() {
     }
 }
 
+// N64 0x800E1BC0: one run of the match: set-up, the frame loop and the tear-down (match_main calls it again while
+// the restart flag 0x80153F10 is set). The job of No Mercy's match_run + match_frame, laid out as Revenge's
+// match_run: each frame reads the pads, runs the opening white fade-out, the closing white fade-in (match flags
+// 0x8016ED2A & 0x80) and match_tick while not paused, then the pause menu, the end timer, the pause button,
+// match_draw and the music.
+// - Set-up: rumble_reset(0), pads_read_mask_set(15) (the pad-read mask), match_load (Revenge's match_load),
+//   scene_setup(0), match_setup, pause_menu_init, audio_voices_set(3, 2), music_update(0, 0, 0) (music off),
+//   nullsub_1(byte 0x80097495), gfx_sync_reset. The match's track is the byte 0x800974C0.
+// - Not paused: the opening fade (fade_out_step) until it returns 0; once flag 0x80 is set, the fade to white
+//   (fade_in_step) ends the loop when it returns 0; match_tick unless the loop is ending.
+// - pause_menu_update(pause pad): 2 resumes; any result above 2 starts the 60-frame end timer (3 also sets the
+//   restart flag, 5 sets the quit flag); 2 and above clear the pause pad.
+// - The end timer counts down to 1 and then, every frame, clears the track, sets flag 0x80 and calls
+//   audio_voices_set(1, 60).
+// - With no end timer and no pause pad, once the opening fade is over, the match not ending and 0x80166E64 clear:
+//   under g_match_type 0x8000 any of 0xF03F pressed on pads 0-3 starts the end timer; otherwise the last of pads
+//   0-3 pressing Start (0x1000) pauses. A pause pad pressing B or Start (0x5000) unpauses.
+// - match_draw(pause result); then the music: the first frame with 0x80166E64 clear takes the match's track; from
+//   then on music_update(track, 8, -128) each frame, the track being the selected music (music_selected; the
+//   match's track when negative) until the result is shown, then after 90 frames the winner's theme
+//   (winner_theme_track). While the result is shown, A_ANIM_SOUND_ON is cleared once the HUD is hidden.
+// - Tear-down: the quit flag calls match_simulate_result; else an end timer still set clears the result cause. Then
+//   rumble_reset(1), pads_read(0), crowd_loop_stop(0), audio_voices_set(3, 2), music_update(0, 0, 0), gfx_sync_reset
+//   twice, pause_menu_free, match_free, hand_meshes_free.
+void match_run() {
+    s16 track = (s16)mem_u8(0x800974C0);  // u8: the match's music track
+    s16 opening_fade = 1;   // s5: the opening fade-out still runs
+    s16 music_track = 0;    // s2
+    s32 music_on = 0;       // fp: the track has been picked
+    s16 music_delay = 90;   // s6: frames before the winner's theme
+    s16 pause = 0;          // s3: pause_menu_update's result (0: running)
+    s16 pause_pad = 0;      // s0: 1-4, the pad that paused
+    s32 done = 0;           // s4: the closing fade is over: leave the loop
+    s16 end_timer = 0;      // s1
+    u16 quit = 0;           // sp+22: pause result 5
+    rumble_reset(0);
+    pads_read_mask_set(15);
+    match_load();
+    scene_setup(0);
+    match_setup();
+    pause_menu_init();
+    audio_voices_set(3, 2);
+    music_update(0, 0, 0);
+    nullsub_1(mem_s8(0x80097495));
+    gfx_sync_reset();
+    do {
+        pads_read(0);
+        if (pause == pause_result::Running) {
+            if (opening_fade != 0)
+                opening_fade = (s16)fade_out_step(255, 255, 255);
+            // 0x8016ED2A: the match flags byte (0x80: the match has ended)
+            if ((mem_u8((A_MATCH_FLAGS + 0x1)) & match_flags1::Ended) && fade_in_step(255, 255, 255) == 0)
+                done = 1;
+            if (done == 0)
+                match_tick();
+        }
+        pause = pause_menu_update(pause_pad);
+        if (pause >= pause_result::Resume) {
+            if (pause != pause_result::Resume) {
+                if (pause == pause_result::Restart) {
+                    mem_w32(A_MATCH_RESTART, 1);  // the restart flag (match_main runs the match again)
+                    end_timer = 60;
+                } else {
+                    end_timer = 60;  // set in a delay slot, before the 5 test
+                    if (pause == pause_result::Quit)
+                        quit = 1;
+                }
+            }
+            pause_pad = 0;
+        }
+        if (end_timer != 0) {
+            if (end_timer < 2) {
+                // The timer stops at 1: every frame from here no music, flag 0x80 and the voices.
+                track = 0;
+                music_track = 0;
+                mem_w8((A_MATCH_FLAGS + 0x1), (u8)(mem_u8((A_MATCH_FLAGS + 0x1)) | match_flags1::Ended));
+                audio_voices_set(1, 60);
+            } else {
+                end_timer = (s16)(end_timer - 1);
+            }
+        } else if (pause_pad == 0) {
+            // 0x80166E64: s16, set: no pausing (No Mercy's A_PLAY_LOCK)
+            if (opening_fade == 0 && !(mem_u8((A_MATCH_FLAGS + 0x1)) & match_flags1::Ended) && mem_s16(A_PLAY_LOCK) == 0) {
+                if (g_match_type & match_type::Demo) {
+                    for (u32 i = 0; i < 4; i++) {
+                        // 0x80095186: pad i's newly pressed buttons (12-byte pad records)
+                        if (mem_u16(A_PADS_PRESSED + 12 * i) &
+                            (btn::A | btn::B | btn::Z | btn::Start | btn::L | btn::R | btn::CButtons))
+                            end_timer = 60;
+                    }
+                } else {
+                    for (u32 i = 0; i < 4; i++) {
+                        if (mem_u16(A_PADS_PRESSED + 12 * i) & btn::Start)  // Start
+                            pause_pad = (s16)(i + 1);
+                    }
+                }
+            }
+        } else if (mem_u16(A_PADS_PRESSED + (u32)(12 * ((s32)pause_pad - 1))) & (btn::B | btn::Start)) {  // B or Start: unpause
+            pause_pad = 0;
+        }
+        match_draw(pause);
+        if (music_on != 0) {
+            if (mem_s16(A_RESULT_SHOWN) != 0) {
+                if (mem_s16(A_ANIM_SOUND_ON) != 0 && (u8)match_hud_hidden() != 0)
+                    mem_w16(A_ANIM_SOUND_ON, 0);
+                if (music_delay > 0)
+                    music_delay = (s16)(music_delay - 1);
+                else
+                    music_track = winner_theme_track();  // the winner's theme
+            } else {
+                music_track = music_selected();  // the selected music (A_MUSIC_SELECTED)
+                if (music_track < 0)
+                    music_track = track;
+            }
+            music_update(music_track, 8, -128);
+        } else if (mem_s16(A_PLAY_LOCK) == 0) {
+            music_on = 1;
+            music_track = track;
+        }
+    } while (done == 0);
+    if (quit != 0)
+        match_simulate_result();
+    else if (end_timer != 0)
+        mem_w32(A_RESULT_CAUSE, 0);
+    rumble_reset(1);
+    pads_read(0);
+    crowd_loop_stop(0);
+    audio_voices_set(3, 2);
+    music_update(0, 0, 0);
+    gfx_sync_reset();
+    gfx_sync_reset();
+    pause_menu_free();
+    match_free();
+    hand_meshes_free();
+}
+
+// Pause menu sprite helpers: inline at every use in pause_menu_sprites (no address of their own; No Mercy has them as
+// pause_menu_item / pause_menu_item_b). static: used only here. The pause files 1320-1360 are A_PAUSE_FILES;
+// 0x80152B78 + 4 x id is that array indexed by the file id itself. Per-id places: x u16 at 0x8014BBF0 + 2 x id, y
+// u16 at 0x8014BC3C + 2 x id (each converted lhu -> cvt.s.w).
+void pause_item_800E2320(u32 *dl, s16 image, s16 palette) {
+    f32 x = (f32)(s32)mem_u16(0x8014BBF0 + 2u * (u32)(s32)image);
+    f32 y = (f32)(s32)mem_u16(0x8014BC3C + 2u * (u32)(s32)image);
+    dl_sprite(dl, mem_u32(0x80152B78 + 4u * (u32)(s32)image), mem_u32(0x80152B78 + 4u * (u32)(s32)palette), x, y);
+}
+// The cursor (file 1331, palette 1320) 16 pixels left of item `at`'s place (the subtraction in integers).
+void pause_cursor_800E2320(u32 *dl, s16 at) {
+    s32 x = (s32)mem_u16(0x8014BBF0 + 2u * (u32)(s32)at) - 16;
+    f32 y = (f32)(s32)mem_u16(0x8014BC3C + 2u * (u32)(s32)at);
+    dl_sprite(dl, mem_u32(A_PAUSE_FILES + 4 * 11), mem_u32(A_PAUSE_FILES), (f32)x, y);
+}
+
+// N64 0x80122180: sets up a match.
+// - Seeds the match random numbers and clears some match globals.
+// - Settles the match type's 0x40000 bit (set only for type 0x400 with 0x8009029C non-zero).
+// - Type 0x20000: clears entrants 3 / 4 and the count-out option.
+// - Copies the four entrants (0x8009B0C0 words) to A_SLOT_ROSTER.
+// - Loads files 940, 942 and 944-949, then the wrestlers.
+// - Sets each slot's flags_e9 / flags_f1: for type 0x100 without 0x20000, slots 2 and 3 get 1 when the
+//   roster id matches the s16 at A_ATTRS + 0x2E + 60 x (slot & 1), else 2 / 2.
+// - Copies A_SLOT_PAD_IN to 0x8016F160 as halfwords.
+void match_load() {
+    u32 info[8][4];  // sp+16 .. sp+128: file_read's records
+    rng_seed_match(10);
+    u32 type = g_match_type;
+    mem_w16(0x8016F148, 0);
+    mem_w8((A_MATCH_FLAGS + 0x1), 0);
+    mem_w8(A_MATCH_FLAGS, 0);
+    mem_w8(A_MATCH_PHASE, 0);
+    u32 cleared = type & (u32)~match_type::LineUps;
+    g_match_type = cleared;
+    if ((type & match_type::Elimination) && mem_u8(A_LINEUP_SIZE) != 0)
+        g_match_type = cleared | match_type::LineUps;
+    if (g_match_type & match_type::Cage) {
+        u32 rules = g_match_rules;
+        mem_w32(0x8009B0C8, (u32)-1);      // entrant 3: none
+        mem_w32(0x8009B0CC, (u32)-1);      // entrant 4: none
+        mem_w8(A_COUNTOUT_OPTION, countout::Off);
+        g_match_rules = rules & (u32)~(match_rules::Tko | match_rules::RopeBreak | match_rules::Knockout | match_rules::Submission |
+                                       match_rules::Pin | match_rules::FallsCountAnywhere | match_rules::RunIns |
+                                       match_rules::OverTheTop);  // and -1852 (0xFFFFF8C4)
+    }
+    // The four entrants (s32 at 0x8009B0C0) into the roster (s16 each).
+    u32 entrant0 = mem_u32(A_SLOT_ROSTER_IN);
+    u32 entrant1 = mem_u32(0x8009B0C4);
+    u32 entrant2 = mem_u32(0x8009B0C8);
+    u32 entrant3 = mem_u32(0x8009B0CC);
+    mem_w16(A_SLOT_ROSTER, (u16)entrant0);
+    mem_w16(A_SLOT_ROSTER + 2, (u16)entrant1);
+    mem_w16(A_SLOT_ROSTER + 4, (u16)entrant2);
+    mem_w16(A_SLOT_ROSTER + 6, (u16)entrant3);
+    file_read(info[0], 940, A_GENERIC_MOVES);
+    file_read(info[1], 942, A_STYLE_ANIMS);
+    file_read(info[2], 944, A_BUILD_MOVE_VARIANTS);
+    file_read(info[3], 945, 0x80087600);
+    file_read(info[4], 946, 0x800878D0);
+    file_read(info[5], 947, 0x80087BA0);
+    file_read(info[6], 948, 0x80087E70);
+    file_read(info[7], 949, 0x80088140);
+    match_load_wrestlers();
+    for (s16 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        w->flags_e9 = 0;
+        w->flags_f1 = 0;
+        if ((g_match_type & (match_type::Singles | match_type::Cage)) != match_type::Singles)
+            continue;
+        if (i < 2)
+            continue;
+        // ? A_ATTRS + 0x2E with a 60-byte stride by (slot & 1): taken as the asm reads it.
+        if (mem_s16(A_ATTRS + 0x2E + 60 * (i & 1)) == mem_s16(A_SLOT_ROSTER + 2 * i)) {
+            w->flags_e9 = flags_e9::RingsideAlly;
+        } else {
+            w->flags_e9 = flags_e9::RunIn;
+            w->flags_f1 = flags_f1::FreshRunIn;
+        }
+    }
+    u32 pad0 = mem_u32(A_SLOT_PAD_IN);
+    u32 pad1 = mem_u32(A_SLOT_PAD_IN + 4);
+    u32 pad2 = mem_u32(A_SLOT_PAD_IN + 8);
+    u32 pad3 = mem_u32(A_SLOT_PAD_IN + 12);
+    mem_w16(A_SLOT_PAD, (u16)pad0);
+    mem_w16(0x8016F162, (u16)pad1);
+    mem_w16(0x8016F164, (u16)pad2);
+    mem_w16(0x8016F166, (u16)pad3);
+}
+
+// N64 0x800E3988: the music track for the match's winner. As VPW2's winner_theme_track.
+// - The winner: the highest slot whose bit is set in the result cause (bits 0-3).
+// - Its character (roster_name_id; 0 with no bit set); the track is 0 for a character id <= 0.
+// - Otherwise that character's value from string_get_b, kept plus 22 when it is below 69 (as u16) and 21 otherwise.
+s16 winner_theme_track() {
+    s16 slot = -1;
+    u32 cause = mem_u32(A_RESULT_CAUSE);
+    for (u32 i = 0; i < 4; i++) {
+        if (cause & (1u << i))
+            slot = (s16)i;
+    }
+    s16 character;
+    if (slot < 0)
+        character = 0;
+    else
+        character = roster_name_id(slot);
+    if (character <= 0)
+        return 0;
+    s32 value = string_get_b(character);
+    s32 track;
+    if ((u16)value < 69)
+        track = value + 22;
+    else
+        track = 21;
+    return (s16)track;
+}
+
+// N64 0x800EB278: returns the selected music track (A_MUSIC_SELECTED, s16).
+s16 music_selected() {
+    return mem_s16(A_MUSIC_SELECTED);
+}
+
 }  // namespace wm2000

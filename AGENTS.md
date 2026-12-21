@@ -28,7 +28,7 @@ The id is the folder name under `games/` and the `--game` value every tool takes
 ## Layout
 
 - `games/<id>/`: `README.md`, generated `STATUS.md`, `src/` (the decompilation), `symbols/` (the source
-  of truth: TOML + `types.h` + `func_bounds.json`), `docs/` (notes per system), `regions.toml`,
+  of truth: TOML + `types.h`), `docs/` (notes per system), `provenance/` (process records: plans, logs, audits), `regions.toml`,
   `replays/` (decomp-dj segments), `CMakeLists.txt`.
 - `docs/`: shared notes (`methodology/`, `file_formats/`, `concordance/`, `QUESTIONS.md`).
 - `tools/`: `decomp/` (generators, checks, batch tools), `sym/` (the symbol index, matchers,

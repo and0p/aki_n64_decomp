@@ -5,7 +5,7 @@
 namespace wt {
 
 // N64 0x8009A900: sets the pause menu up at match load (it returns nothing; the name is from an older guess).
-// - The screen node 0x800F01C0 (kind 5, attached to layer 0 and the draw list) gets mtx_mul of a look-at
+// - The screen node 0x800F01C0 (kind 5, with a display record, on the draw list) gets mtx_mul of a look-at
 //   (eye (0, 240, -1), at (0, 240, 0), up (0, -1, 0)) and an ortho 0-480 x 0-240, near -1, far 10, into +156;
 //   node +0x19 = 1; its display record is hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
 // - Three 4096-byte display lists (pointers at 0x800F02A0), each starting F3D G_ENDDL.
@@ -243,4 +243,108 @@ s16 pause_menu_update(s32 player) {
     return result;
 }
 
+// N64 0x8009A3D0: writes the pause menu's backdrop into the display list at *dl, then steps the backdrop.
+// - The backdrop: a translucent primitive colour and three filled rectangles whose size follows the open step,
+//   s8 0x800E672C, through the s8 table 0x800E6724.
+// - `opening` 1: opens it a step (capped at 6, returns 1 once fully open).
+// - Otherwise: closes a step (floored at 0, returns 1 once shut).
+// - Returns 0 while moving.
+s32 pause_menu_backdrop(u32 *dl, s16 opening) {
+    u32 cur = *dl;
+    s8 step = mem_s8(0x800E672C);  // backdrop open step
+    u32 size_at = 0x800E6724 + (s32)step;  // s8 table of rectangle sizes by step (index not checked)
+    mem_w32(cur + 4, 0x00008080);  // G_SETPRIMCOLOR 0, 0, 0x80, 0x80
+    mem_w32(cur + 0, 0xFA000000);
+    mem_w32(cur + 8, 0xB900031D);  // G_SETOTHERMODE_L (F3D) render mode
+    mem_w32(cur + 12, 0x00504240);
+    mem_w32(cur + 16, 0xFCFFFFFF);  // G_SETCOMBINE
+    mem_w32(cur + 20, 0xFFFDF6FB);
+    // G_FILLRECT: the band, height by the table value.
+    mem_w32(cur + 24, 0xF6550000u | ((u32)(mem_s8(size_at) + 120) & 0x3FF) << 2);
+    mem_w32(cur + 28, 0x00230000u | ((u32)(120 - mem_s8(size_at)) & 0x3FF) << 2);
+    // G_FILLRECT: x 240 -/+ 3 x the table value.
+    mem_w32(cur + 32, 0xF6000000u | ((u32)(mem_s8(size_at) * 3 + 240) & 0x3FF) << 14 | 0x320);
+    mem_w32(cur + 36, ((u32)(240 - mem_s8(size_at) * 3) & 0x3FF) << 14 | 0x2D8);
+    // G_FILLRECT: x 240 -/+ 2 x the table value.
+    mem_w32(cur + 40, 0xF6000000u | ((u32)(mem_s8(size_at) * 2 + 240) & 0x3FF) << 14 | 0xE8);
+    mem_w32(cur + 44, ((u32)(240 - mem_s8(size_at) * 2) & 0x3FF) << 14 | 0xA0);
+    mem_w32(cur + 48, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(cur + 52, 0);
+    *dl = cur + 56;
+    if (opening == 1) {
+        step = (s8)(step + 1);
+        mem_w8(0x800E672C, (u8)step);
+        if (step < 7)
+            return 0;
+        mem_w8(0x800E672C, 6);
+        return 1;
+    }
+    step = (s8)(step - 1);
+    mem_w8(0x800E672C, (u8)step);
+    if (step >= 0)
+        return 0;
+    mem_w8(0x800E672C, 0);
+    return 1;
+}
+
+// N64 0x8009A590: sets which pause-menu texts are shown and, for `mode` 1, writes them into the display list at *dl.
+// Always returns 1.
+// - Hides all 13 item texts (12-byte records at 0x800F02B0, first s16 = -1) and the 2 at 0x800F0350.
+// - Confirm box closed (s16 0x800F039A == 0): the row -> text list (s16 0x800F03A8) is 0, 1, 2 and 4 (byte
+//   0x80061FEE clear) or 5; each of rows 0-4 with a text shows it with palette 0 (row open, s8 0x800F03A0[row] >= 0)
+//   or 5 (closed) - row 4's text (s16 0x800F03B0) is not set here; the cursor row's text (s16 0x800F039C) gets
+//   palette 1, and the text 0x800F0350 + 12 x (s16 0x800F03B8[cursor]) is shown.
+// - Confirm box open: text 8 (cursor row 1) or 9 is shown; texts 11 / 12 get palettes 1 / 0 (confirm 1) or 0 / 1;
+//   the text 0x800F0350 + 12 x (s16 0x800F03B8[0]) is shown.
+// - mode 1: hud_text_dl for the 13 item texts, the 2 at 0x800F0350 and the 4 at 0x800F0368.
+s32 pause_menu_sprites(u32 *dl, s16 mode) {
+    for (u32 item = A_PAUSE_TEXTS; item < A_PAUSE_TEXTS_END; item += 12)
+        mem_w16(item, (u16)text_palette::Hidden);
+    for (u32 item = A_PAUSE_BUTTON_HELP; item < A_PAUSE_PLAYER_TEXTS; item += 12)
+        mem_w16(item, (u16)text_palette::Hidden);
+    s16 confirm = mem_s16(A_PAUSE_CONFIRM);  // confirm box
+    if (confirm == pause_confirm::Menu) {
+        mem_w16(A_PAUSE_ROW_TEXT, 0);  // row -> item text
+        mem_w16(0x800F03AA, 1);
+        mem_w16(0x800F03AC, 2);
+        if (mem_u8(A_OPT_HUD_OFF) == 0)  // ? an option byte (toggled by pause row 3)
+            mem_w16(0x800F03AE, 4);
+        else
+            mem_w16(0x800F03AE, 5);
+        for (s32 row = 0; row < 5; row++) {  // five rows (unrolled in the asm); row 4's text 0x800F03B0 is not written here
+            s16 text = mem_s16(A_PAUSE_ROW_TEXT + 2 * (u32)row);
+            if (text < 0)
+                continue;
+            if (mem_s8(A_PAUSE_ROW_OFF + (u32)row) >= 0)  // row open
+                mem_w16(A_PAUSE_TEXTS + 12 * (s32)text, text_palette::Normal);
+            else
+                mem_w16(A_PAUSE_TEXTS + 12 * (s32)text, text_palette::Greyed);
+        }
+        s16 cursor = mem_s16(A_PAUSE_CURSOR);  // cursor row
+        mem_w16(A_PAUSE_TEXTS + 12 * (s32)mem_s16(A_PAUSE_ROW_TEXT + 2 * (s32)cursor), text_palette::Highlight);
+        mem_w16(A_PAUSE_BUTTON_HELP + 12 * (s32)mem_s16(A_PAUSE_ROW_HINT + 2 * (s32)cursor), text_palette::Normal);
+    } else {
+        if (mem_s16(A_PAUSE_CURSOR) == pause_row::Restart)
+            mem_w16(0x800F0310, text_palette::Normal);  // item text 8
+        else
+            mem_w16(0x800F031C, text_palette::Normal);  // item text 9
+        if (confirm != pause_confirm::Accept) {
+            mem_w16(0x800F0334, text_palette::Normal);     // item text 11
+            mem_w16(0x800F0340, text_palette::Highlight);  // item text 12
+        } else {
+            mem_w16(0x800F0334, text_palette::Highlight);
+            mem_w16(0x800F0340, text_palette::Normal);
+        }
+        mem_w16(A_PAUSE_BUTTON_HELP + 12 * (s32)mem_s16(A_PAUSE_ROW_HINT), text_palette::Normal);
+    }
+    if (mode == 1) {
+        for (u32 item = A_PAUSE_TEXTS; item < A_PAUSE_TEXTS_END; item += 12)
+            hud_text_dl(dl, item);
+        for (u32 item = A_PAUSE_BUTTON_HELP; item < A_PAUSE_PLAYER_TEXTS; item += 12)
+            hud_text_dl(dl, item);
+        for (u32 item = A_PAUSE_PLAYER_TEXTS; item != A_PAUSE_WORD_398; item += 12)
+            hud_text_dl(dl, item);
+    }
+    return 1;
+}
 }  // namespace wt

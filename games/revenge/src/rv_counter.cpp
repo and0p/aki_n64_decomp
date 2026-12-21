@@ -322,4 +322,196 @@ void state_7C_catch_flyer_defender() {
     }
 }
 
+// N64 0x800A0FFC: state 0x18 (counter b by name): a scripted move (192) played with the wrestler's own
+// slot, slid along its step vector, then back to recovery.
+// - Every frame: flags_hi 0x10 set.
+// - Step 0: wrestler_start_move(slot, 192), flags_lo 0x200000 cleared, the move's animation 0 (mode 2),
+//   pair_scripted_place with no other, move_stat_count(self, 0), move_use_count, step 1; then step 1 at once.
+// - Step 1: pair_slide_step with no other (result unused), wrestler_to_recover.
+void state_18_corner_taunt() {
+    Wrestler *w = g_cur_wrestler;
+    w->flags_hi |= flags_hi::Busy;  // the 64-bit or of 0x10_00000000: flags_lo | 0
+    s16 step = w->state_step;
+    if (step == 0) {
+        wrestler_start_move(w, (s8)w->slot, 192);  // lb slot
+        g_cur_wrestler->flags_lo &= (u32)~flags_lo::FaceDown;
+        s16 anim = anim_style(g_cur_wrestler, 0);
+        wrestler_set_anim(g_cur_wrestler, anim, 2);
+        pair_scripted_place(g_cur_wrestler, nullptr);
+        move_stat_count(g_cur_wrestler, 0);
+        move_use_count(g_cur_wrestler);
+        g_cur_wrestler->state_step = (s16)((u16)g_cur_wrestler->state_step + 1);
+    } else if (step != 1) {
+        return;
+    }
+    pair_slide_step(g_cur_wrestler, nullptr);
+    wrestler_to_recover(g_cur_wrestler);
+}
+
+// N64 0x800A442C: state 0x5A, the counter that takes the opponent's weapon: follows the opponent while
+// playing an animation picked by counter_bits, takes the weapon when the first animation ends, then a
+// second animation; at its end stamps move 26, applies the hit to the opponent and settles (0x2B).
+// - step 0: play 4123 / 4104 / 4127 / 4112 by counter_bits (the last matching bit wins) in mode 2, place
+//   the pair, move_stat_count with 0x27 (counter_bits & 0x6000) or 0x26, count the move use, next step,
+//   and fall into step 1 this frame.
+// - step 1: slide step; when the animation ends, take the opponent's weapon and play 4125 / 4119 / 4129 /
+//   4121 by counter_bits in mode 0, next step.
+// - step 2: when the animation ends, wrestler_set_generic_move(26), apply the hit, apply the last frame, settle
+//   (0x2B), clear pair_slot to -1 and flags_lo 0x40000000 (grapple lead).
+void state_5A_weapon_take_away_attacker()
+{
+    pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
+    Wrestler *w = g_cur_wrestler;
+    u16 bits = w->counter_bits;  // read once here, used for both animation choices
+    // The original keeps the animation in s1 and leaves it as the caller had it when none of the bits
+    // below is set. The only caller chain (wrestler_tick 0x800BC41C -> wrestler_update -> g_state_handlers)
+    // enters with s1 = 0x10000000, which the sll/sra to s16 turns into 0, so 0 is exact.
+    s32 anim = 0;
+    switch (w->state_step) {
+    case 0:
+        if (bits & (counter_bits::WeaponSwing20 | counter_bits::WeaponStrike41)) anim = 4123;
+        if (bits & counter_bits::WeaponSwing21) anim = 4104;
+        if (bits & (counter_bits::WeaponSwing23 | counter_bits::WeaponStrike42)) anim = 4127;
+        if (bits & counter_bits::WeaponSwing24) anim = 4112;
+        wrestler_set_anim(w, (s16)anim, 2);
+        pair_scripted_place(g_cur_wrestler, g_cur_opponent);
+        move_stat_count(g_cur_wrestler, (g_cur_wrestler->counter_bits & counter_bits::RunningWeaponStrike) ? 0x27 : 0x26);
+        move_use_count(g_cur_wrestler);
+        g_cur_wrestler->state_step++;
+        w = g_cur_wrestler;
+        [[fallthrough]];  // the original continues into step 1 this frame
+    case 1:
+        pair_slide_step(w, nullptr);
+        w = g_cur_wrestler;
+        if (w->anim_frames_left > 0) break;
+        object_hand_over(w, g_cur_opponent);
+        if (bits & (counter_bits::WeaponSwing20 | counter_bits::WeaponStrike41)) anim = 4125;
+        if (bits & counter_bits::WeaponSwing21) anim = 4119;
+        if (bits & (counter_bits::WeaponSwing23 | counter_bits::WeaponStrike42)) anim = 4129;
+        if (bits & counter_bits::WeaponSwing24) anim = 4121;
+        wrestler_set_anim(g_cur_wrestler, (s16)anim, 0);
+        g_cur_wrestler->state_step++;
+        break;
+    case 2:
+        if (w->anim_frames_left > 0) break;
+        wrestler_set_generic_move(w, 26);
+        apply_damage(g_cur_wrestler, g_cur_wrestler, g_cur_opponent);
+        anim_end_apply(g_cur_wrestler);
+        wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);
+        w = g_cur_wrestler;
+        w->pair_slot = -1;
+        w->flags_hi &= 0xFFFFFFFF;  // as the original (a 64-bit mask split in two)
+        w->flags_lo &= (u32)~flags_lo::PairLeader;  // clear 0x40000000, grapple lead
+        break;
+    }
+}
+
+// N64 0x800A4660: state 0x5B, the struck side of state 0x5A's counter: follows the opponent while playing
+// an animation picked by the opponent's counter_bits, then a second one, then applies the last frame and
+// runs wrestler_settle_pose.
+// - step 0: pick 4122 / 4103 / 4126 / 4111 by the opponent's counter_bits (the last matching bit wins),
+//   move the position to the pelvis, play it in mode 2, next step.
+// - step 1: when the animation ends, play 4124 / 4118 / 4128 / 4120 the same way in mode 0, next step.
+// - step 2: when the animation ends, apply the last frame and run wrestler_settle_pose.
+void state_5B_weapon_take_away_defender()
+{
+    pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
+    Wrestler *w = g_cur_wrestler;
+    u16 bits = g_cur_opponent->counter_bits;
+    // The original keeps the animation in s0 and leaves it as the caller had it when none of the bits
+    // below is set. The only caller chain (wrestler_tick 0x800BC41C -> wrestler_update -> g_state_handlers)
+    // enters with s0 = 0, so 0 is exact.
+    s32 anim = 0;
+    switch (w->state_step) {
+    case 0:
+        if (bits & (counter_bits::WeaponSwing20 | counter_bits::WeaponStrike41)) anim = 4122;
+        if (bits & counter_bits::WeaponSwing21) anim = 4103;
+        if (bits & (counter_bits::WeaponSwing23 | counter_bits::WeaponStrike42)) anim = 4126;
+        if (bits & counter_bits::WeaponSwing24) anim = 4111;
+        wrestler_move_pos_to_pelvis(w);
+        wrestler_set_anim(g_cur_wrestler, (s16)anim, 2);
+        g_cur_wrestler->state_step++;
+        break;
+    case 1:
+        if (w->anim_frames_left > 0) break;
+        if (bits & (counter_bits::WeaponSwing20 | counter_bits::WeaponStrike41)) anim = 4124;
+        if (bits & counter_bits::WeaponSwing21) anim = 4118;
+        if (bits & (counter_bits::WeaponSwing23 | counter_bits::WeaponStrike42)) anim = 4128;
+        if (bits & counter_bits::WeaponSwing24) anim = 4120;
+        wrestler_set_anim(w, (s16)anim, 0);
+        g_cur_wrestler->state_step++;
+        break;
+    case 2:
+        if (w->anim_frames_left > 0) break;
+        anim_end_apply(w);
+        wrestler_settle_pose(g_cur_wrestler);
+        break;
+    }
+}
+
+// N64 0x800A5BA4: state 0x7B, the catcher of the caught-flying pair (0x7B / 0x7C): copies the opponent's side
+// (dir), picks move 120 when the opponent's facing is within 1024 of that side's angle, else move 121 with
+// flags78 0x40 (from behind); plays the move's animation 0 sliding into place; the hit lands on the last frame
+// but one, and at the end, unless move_chain_check carries on, it unlinks and settles.
+// - Step 0: dir from the opponent; angle_diff(opponent facing, s32 at 0x800E3CC0 + 4 x dir); wrestler_start_move,
+//   the move's animation 0 (mode 2), move_stat_count(self, 0), move_use_count, pair_scripted_place(self, null).
+// - Step 1: pair_slide_step(self, null); at anim_frames_left 1 apply_damage(self, self, opponent); at the end,
+//   move_chain_check(self, opponent); if 0: pair_slot -1, flags_lo 0x40000000 cleared, apply_anim_frame, 0x2B.
+void state_7B_catch_flyer_attacker() {
+    Wrestler *w = g_cur_wrestler;
+    switch (w->state_step) {
+    case 0: {
+        Wrestler *o = g_cur_opponent;
+        s16 dir = (s16)o->dir;
+        w->dir = dir;
+        // s32 per side at 0x800E3CC0 (No Mercy's A_CORNER_IN_ANGLES, rv_aerial.cpp); dir not checked by the original
+        s32 diff = angle_diff(o->facing, mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)(s32)dir));
+        s16 move;
+        if (abs_i(diff) < 1024) {
+            move = 120;
+        } else {
+            move = 121;
+            g_cur_wrestler->flags78 |= flags78::Rear;  // from behind
+        }
+        wrestler_start_move(g_cur_wrestler, (s8)g_cur_slot, move);
+        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_wrestler, 0), 2);
+        move_stat_count(g_cur_wrestler, 0);
+        move_use_count(g_cur_wrestler);
+        pair_scripted_place(g_cur_wrestler, nullptr);
+        g_cur_wrestler->state_step++;
+        [[fallthrough]];
+    }
+    case 1:
+        pair_slide_step(g_cur_wrestler, nullptr);
+        w = g_cur_wrestler;
+        if (w->anim_frames_left == 1) {
+            apply_damage(w, w, g_cur_opponent);
+            w = g_cur_wrestler;
+        }
+        if (w->anim_frames_left > 0)
+            return;
+        if ((u8)move_chain_check(w, g_cur_opponent) != 0)
+            return;
+        w = g_cur_wrestler;
+        w->pair_slot = -1;
+        w->flags_hi &= 0xFFFFFFFF;  // ? a 64-bit mask's high word: a no-op load/and/store
+        w->flags_lo &= (u32)~flags_lo::PairLeader;
+        anim_end_apply(g_cur_wrestler);
+        wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x800E2090: `taker` takes the weapon `from` holds (the weapon steal): the object index moves to
+// the taker's slot (0x800F99A0), the object's holder becomes the taker, and flags_hi 0x30000 moves
+// from `from` to `taker`.
+void object_hand_over(Wrestler *taker, Wrestler *from) {
+    u8 obj = mem_u8(A_HELD_OBJECT + (u32)(s32)(s8)from->slot);
+    mem_w8(A_HELD_OBJECT + (u32)(s32)(s8)taker->slot, obj);
+    mem_w8(A_OBJECTS + 48u * (u32)(s32)(s8)obj + 2, taker->slot);  // the holder
+    taker->flags_hi |= from->flags_hi & (flags_hi::HoldingWeapon | flags_hi::OneHandedWeapon);  // (the flags_lo half of the mask is 0)
+    from->flags_hi &= (u32)~(flags_hi::HoldingWeapon | flags_hi::OneHandedWeapon);
+}
 }  // namespace revenge

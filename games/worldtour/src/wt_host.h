@@ -58,6 +58,6 @@ extern Wrestler *g_ai_opp;        // N64 0x800F1864 (A_AI_OPP)
 // the original's stack buffers (which have no address here). Each address once, no two overlapping; add new
 // ones here (grep 0x807F games/worldtour/src).
 // - 0x807FE500, 44 bytes: text_create's (0x80028E90) number text buffer (wt_main_text_objects.cpp, its sp+44)
-// - 0x807FE540, 24 bytes: text_slot_find's key record (wt_main_unsorted.cpp, its sp+36)
+// - 0x807FE540, 24 bytes: text_slot_find's key record (wt_main_text_objects.cpp, its sp+36)
 
 }  // namespace wt

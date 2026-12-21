@@ -1,7 +1,6 @@
-// Main segment 0x80020B58-0x80021F38: loading a ring-type arena's scenery (arena_ring_load: the ring object, an
-// attached object, two prop sets and two groups of render nodes, all from per-ring tables at 0x80052280-0x80052800),
+// Main segment 0x80020B58-0x80021F38: loading a backstage area's scenery (arena_ring_load: the main object, an
+// attached object, two prop sets and two groups of render nodes, all from per-area tables at 0x80052280-0x80052800),
 // showing / hiding it, and the ropes: one side's vertices, their sag shape and the per-segment display list.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
 #include "nm_main_ring.h"
 #include "nm_libultra.h"
 #include "nm_main_gfx_audio.h"
@@ -15,14 +14,14 @@ namespace {
 
 enum : u32 {
     // The loaded ring and four values cleared with it.
-    A_RING_CUR = 0x80083FDE,       // s16: the ring arena_ring_load last built (it returns at once when asked again)
+    A_RING_CUR = 0x80083FDE,       // s16: the backstage area (arena - 10) last built (arena_ring_load returns at once when asked again)
     A_RING_FD8 = 0x80083FD8,       // u32: cleared on a load (use not seen here)
     A_RING_FDC = 0x80083FDC,       // s16: cleared on a load
     A_RING_FE0 = 0x80083FE0,       // s16: cleared on a load
     A_RING_FE2 = 0x80083FE2,       // s16: cleared on a load
 
     A_RENDER_2CYCLE = 0x80047EB2,  // u16: nonzero selects the two-cycle combiner (light tint; nm_main_cam_material.cpp)
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context (3 in a match); 1 gives the groups E / F draw mode 4
+    A_CONTEXT = 0x80097FD8,        // u8: the game's context (3 in story / entrances); 1, a match, gives the groups E / F draw mode 4
 
     // Object A, the ring itself: one node, its parts and display list.
     A_RING_NODE = 0x8007D7B0,      // 220-byte render node
@@ -115,8 +114,9 @@ inline s32 ring_cur() { return mem_s16(A_RING_CUR); }
 
 }  // namespace
 
-// N64 0x80020B58: builds ring `ring`'s scenery (the arena loader 0x8001B3E4 calls it for arenas under 10, scale
-// 1.0), unless that ring is already built. `pos` (the caller's stack copy, a host array here) holds f32 x, y, z and the y turn in degrees.
+// N64 0x80020B58: builds backstage area `ring`'s scenery (index = arena - 10; arena_select calls it for arenas 10 and
+// up, scale 1.0), unless that area is already built. "Ring" below means the area. `pos` (the caller's stack copy, a
+// host array here) holds f32 x, y, z and the y turn in degrees.
 //  - arena_ring_show(0) hides everything, gfx_sync_reset; rs = rotate_y(pos turn) x scale(scale) on the stack.
 //  - Object A (the ring): frees the old ring's (scenery_object_free with its part count), builds the new one
 //    (files 0x800522BC with match rule 0x200000, else 0x80052280), node local = rs x translate(pos),
@@ -307,10 +307,10 @@ void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
     mem_w16(A_RING_CUR, (u16)ring);
 }
 
-// N64 0x8002173C: shows (`show` nonzero) or hides the ring scenery through the draw-mode bit 0x80 (node +24).
-// Showing clears it on the ring node and, for the ring in 0x80083FDE, on object B, prop sets C / D when present
-// and on group E / F's built nodes (their counts). Hiding sets it on the ring, B, C and D nodes and on all 61
-// group E and 9 group F nodes regardless of what is built.
+// N64 0x8002173C: shows (`show` nonzero) or hides the backstage area's scenery through the draw-mode bit 0x80 (node
+// +24). Showing clears it on the main node and, for the area index (arena - 10) in 0x80083FDE, on object B, prop sets C
+// / D when present and on group E / F's built nodes (their counts). Hiding sets it on the main, B, C and D nodes and on
+// all 61 group E and 9 group F nodes regardless of what is built.
 void arena_ring_show(s16 show) {
     if (show != 0) {
         mem_w8(A_RING_NODE + NODE_MODE, (u8)(mem_u8(A_RING_NODE + NODE_MODE) & 0x7F));

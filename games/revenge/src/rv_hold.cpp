@@ -253,4 +253,88 @@ void state_3D_ground_hold_defender_body() {
     }
 }
 
+// N64 0x800CBE28: the ground hold (state 0x3C; World Tour's state_35_hold_attacker), its handler only calls
+// this.
+// - Step 0: flags_hi 0x2000; move 239 + move_params[27] of the move set, its animation 0 (mode 1), step 1.
+// - Step 1: flags_hi 0x2000; state_flags 0x100 follows the byte 0x800FAF78; stays in bounds unless the move
+//   has 0x00400000. No end flag (0x21F) and Z (pressed 0x10) or the match decided: state_flags 0x01. 0x08
+//   clears 0x10. Once the animation is over, or 0x10 is set without 0x08, and any of 0x21F: state_flags 0x20,
+//   offset 6 (0x10), 4 (0x208) or 2; the animation + offset (state 56) or the move animation `offset`
+//   (mode 0), step 2.
+// - Step 2: follows the opponent; at the end unpair, the frame, spirit + 3 when the effective health is below
+//   49, then wrestler_settle_pose (move 0x02) or state 0x2B.
+void state_3C_ground_hold_attacker_body() {
+    Wrestler *w = g_cur_wrestler;
+    switch (w->state_step) {
+    case 0:
+        w->flags_hi |= flags_hi::Holding;
+        w->flags_lo |= 0;
+        // The set is move_slot (+0x384, read with lb).
+        wrestler_start_move(w, w->move_slot, (s16)((s8)w->move_params[27] + 239));
+        wrestler_set_anim(g_cur_wrestler, anim_style(g_cur_wrestler, 0), 1);
+        g_cur_wrestler->state_step++;
+        return;
+    case 1: {
+        w->flags_hi |= flags_hi::Holding;
+        w->flags_lo |= 0;
+        // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte?)
+        if (mem_s8(A_CUR_IN_BYTE) != 0)
+            w->state_flags |= state_flags::StickPushed;
+        else
+            w->state_flags &= (u16)~state_flags::StickPushed;
+        if (!(w->move & 0x00400000))
+            keep_in_bounds_pair(w, g_cur_opponent, 4.0f, 0xFFFFE);
+        if (!(w->state_flags & state_flags::HoldOutcome)) {
+            if ((g_cur_pressed & btn::R) || match_play_stopped() != 0)
+                w->state_flags |= state_flags::LetGo;
+        }
+        u16 flags = w->state_flags;
+        if (flags & state_flags::Defeated)
+            w->state_flags = flags & (u16)~state_flags::BrokenUp;
+        if (w->anim_frames_left > 0) {
+            // The original reads the word at +0x360 (lw: state_flags and the pair_slot bytes) and masks it
+            // with 0x00180000, which keeps only state_flags 0x18.
+            if ((w->state_flags & (state_flags::Defeated | state_flags::BrokenUp)) != state_flags::BrokenUp)
+                return;
+        }
+        flags = w->state_flags;
+        if (!(flags & state_flags::HoldOutcome))
+            return;
+        flags |= state_flags::Ending;
+        w->state_flags = flags;
+        s32 offset;
+        if (flags & state_flags::BrokenUp)
+            offset = 6;
+        else if (flags & (state_flags::HeldPowersUp | state_flags::Defeated))
+            offset = 4;
+        else
+            offset = 2;
+        s32 anim;
+        if (w->state == state::PinAttacker)  // ? 0x38 pin_attacker: the "from the cover" test of state_38_pin_attacker_body
+            anim = offset + (u16)w->anim_id;
+        else
+            anim = anim_style(w, (s16)offset);
+        wrestler_set_anim(g_cur_wrestler, (s16)anim, 0);
+        g_cur_wrestler->state_step++;
+        return;
+    }
+    case 2:
+        pair_follow(w, g_cur_opponent, nullptr, 2.0f, 0, 0xFFFFE);
+        if (w->anim_frames_left > 0)
+            return;
+        w->pair_slot = -1;
+        w->flags_hi &= 0xFFFFFFFFu;
+        w->flags_lo &= ~flags_lo::PairLeader;
+        anim_end_apply(w);
+        if (wrestler_health_eff(w) < 49)
+            wrestler_add_spirit(w, 3);
+        if (w->move & 0x2)
+            wrestler_settle_pose(w);
+        else
+            wrestler_set_state_now(w, state::SettleAfterAnimation);  // 0x2B settle
+        return;
+    default:
+        return;
+    }
+}
 }  // namespace revenge

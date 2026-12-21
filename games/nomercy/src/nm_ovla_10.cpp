@@ -1,6 +1,6 @@
 // ovl_a 0x800E45A0-0x800E58E0: the game-data save buffer (heap, 0x9F40 bytes) and its defaults, the flash save reset,
 // and the Controller Pak driver: the 18 created wrestlers (roster words 0x0B01-0x0B12) as one 8960-byte note
-// ("NO MERCY", company "78", game code NW4E). Static decomp from the asm, not yet run against a recording.
+// ("NO MERCY", company "78", game code NW4E).
 #include "nm_ovla_10.h"
 #include "nm_ovla_08.h"
 #include "nm_ovla_09.h"

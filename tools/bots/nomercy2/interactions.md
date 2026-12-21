@@ -353,5 +353,5 @@ two-player interaction; they are deliberately omitted.
    several interactions rather than collapsing different states into one.
 
 The directional lock-up, whip and run input expansions are in this document. The setup-signature
-grouping and proposed tree are in [`setup_tree.md`](setup_tree.md); unique-move and trait coverage is
+grouping and the tree are in [`setup_tree_v2.md`](setup_tree_v2.md); unique-move and trait coverage is
 a separate follow-up.

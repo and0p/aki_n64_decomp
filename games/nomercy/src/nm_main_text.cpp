@@ -1,7 +1,7 @@
 // Main-segment text helpers (0x80007FB8-0x800090CC): walking strings of 1- and 2-byte chars, the 40-slot string buffer
 // pool, bit packing (7-bit text), glyph lookup / widths, the inline escapes ('#' gap, '$' big digit, '%' name token,
 // '@' colour) and drawing glyphs into the 4-bit text bitmaps text_create allocates.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 #include "nm_main_text.h"
 #include "nm_libultra.h"
 #include "nm_main_objects_draw.h"

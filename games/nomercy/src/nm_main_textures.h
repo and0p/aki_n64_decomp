@@ -1,6 +1,6 @@
 // Declarations for nm_main_textures.cpp (main segment 0x8000BC10-0x8000CEEC): the ref-counted file cache, mesh part
 // loading (vertices and triangle display lists), sprite texture / palette loading, the greyscale colour pass and the
-// CI4 layer stamp (blood marks). Static decomp, not yet run against a recording.
+// CI4 layer stamp (outfit, tattoo, hair, face and mark layers).
 #pragma once
 #include "nm_funcs.h"
 

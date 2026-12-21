@@ -184,7 +184,7 @@ values = "enum time_limit in enums.toml"
 addr = 0x8009FE78
 name = "A_ATTRS"
 type = "u8[4][64]"
-desc = "Per slot 64-byte wrestler attribute records (Wrestler.attrs points here), filled by moveset_unpack / wrestler_data_unpack; +1 build, +0x2E name id, +0x33 bank, +0x34 move bits."
+desc = "Per slot 64-byte wrestler attribute records (Wrestler.attrs points here), filled by moveset_unpack / wrestler_data_unpack; +1 build, +0x2E / +0x33 the regular partner's name id / bank, +0x34 trait bits, +0x38 / +0x3C has-move bits."
 status = "likely"
 name_basis = ["code"]
 
@@ -209,7 +209,7 @@ values = "Bitfield. Cause flags as fall_cause_code (0x80109xxx, nm_ovlc_03.cpp) 
 addr = 0x800A10F1
 name = "A_MATCH_ARENA"
 type = "u8"
-desc = "The match's arena id as chosen outside the match (menu / championship overlays write it); match_main copies it into the match's arena words and passes it on to match_setup."
+desc = "The match's arena id as chosen outside the match (menu / championship overlays write it); match_load copies it into the match's arena words and match_run passes it to match_setup."
 status = "likely"
 name_basis = ["code"]
 values = "enum arena_id in enums.toml"
@@ -234,7 +234,7 @@ name_basis = ["code"]
 addr = 0x800A4038
 name = "A_SLOT_ROSTER_IN"
 type = "s32[4]"
-desc = "Each slot's roster name id as set before the match (-1 empty), copied by match_main into A_SLOT_ROSTER_LOADED / A_SLOT_ROSTER, summed for the match rng seed, and tested (> 0) by hud_init for the slot markers. Was A_SLOT_NAME_IN in the decomp."
+desc = "Each slot's roster name id as set before the match (-1 empty), copied by match_load into A_SLOT_ROSTER_LOADED / A_SLOT_ROSTER, summed for the match rng seed, and tested (> 0) by hud_init for the slot markers. Was A_SLOT_NAME_IN in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -250,7 +250,7 @@ name_basis = ["code"]
 addr = 0x800A6028
 name = "A_SLOT_PAD_IN"
 type = "s32[4]"
-desc = "Per slot, the controller (1-4) driving it, 0 for the CPU, as set before the match; copied to A_SLOT_PAD by match_main, counted (nonzero) by the pause menu, used for the pad mask and to pick the player-marker sprite and palette in hud_init / the HUD panels. Was A_CONTROLLER, A_SLOT_PADS_IN, A_SLOT_WORDS in the decomp."
+desc = "Per slot, the controller (1-4) driving it, 0 for the CPU, as set before the match; copied to A_SLOT_PAD by match_load, counted (nonzero) by the pause menu, used for the pad mask and to pick the player-marker sprite and palette in hud_init / the HUD panels. Was A_CONTROLLER, A_SLOT_PADS_IN, A_SLOT_WORDS in the decomp."
 status = "likely"
 name_basis = ["code"]
 values = "enum slot_control in enums.toml"
@@ -259,7 +259,7 @@ values = "enum slot_control in enums.toml"
 addr = 0x800A6040
 name = "A_GENERIC_MOVES"
 type = "MoveRecord[]"
-desc = "The shared (non-moveset) move table, 36-byte MoveRecords loaded from file 494 by match_main; wrestler_set_generic_move points w->move into it (entries 107-111 shifted by 5 per held-object form), and two states pass its base as a leftover register value to weapon_anim_family."
+desc = "The shared (non-moveset) move table, 36-byte MoveRecords loaded from file 494 by match_load; wrestler_set_generic_move points w->move into it (entries 107-111 shifted by 5 per held-object form), and two states pass its base as a leftover register value to weapon_anim_family."
 status = "likely"
 name_basis = ["code"]
 
@@ -275,7 +275,7 @@ name_basis = ["code"]
 addr = 0x800A8958
 name = "A_SLOT_BANK_IN"
 type = "s32[4]"
-desc = "Each slot's name bank as set before the match (pairs with A_SLOT_ROSTER_IN); match_main copies it to A_SLOT_BANK, and the results / text code read it as the string bank for the slot's name. Was A_SLOT_NAME_BANK in the decomp."
+desc = "Each slot's name bank as set before the match (pairs with A_SLOT_ROSTER_IN); match_load copies it to A_SLOT_BANK, and the results / text code read it as the string bank for the slot's name. Was A_SLOT_NAME_BANK in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -317,7 +317,7 @@ name_basis = ["code"]
 addr = 0x800A98C0
 name = "A_HUD_HIDDEN"
 type = "s8"
-desc = "match_draw's per-frame copy of match_hud_hidden() (g_frame_bits bit 1, the frames where play is replaced by match_frame_extras); while set camera_update takes the close-up path with few slots, camera_preset skips its random zoom and object_bind_model keeps the debris model already picked; anim_system_init clears it. Was A_MODE_FLAG, A_800A98C0, A_DEBRIS_KEEP in the decomp."
+desc = "match_draw's per-frame copy of match_hud_hidden() (g_frame_bits bit 1, the frames where play is replaced by match_frame_extras); while set camera_update takes the close-up path with few slots, camera_preset skips its random roll goal and object_bind_model keeps the debris model already picked; anim_system_init clears it. Was A_MODE_FLAG, A_800A98C0, A_DEBRIS_KEEP in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -367,7 +367,7 @@ name_basis = ["code"]
 addr = 0x80144890
 name = "A_MSG_REFRESH_SCRIPT"
 type = "u8[44]"
-desc = "The HUD message script that hud_message_refresh (and ref_count_show) queues when A_MSG_REFRESH_VALUE (0x80154632) differs from A_MSG_REFRESH_SHOWN; hud_message_tick times it until the message slot stops pointing at it. Was A_MSG_TIMEUP in the decomp."
+desc = "The HUD message script that hud_message_refresh (and ref_count_reset through it) queues when A_MSG_REFRESH_VALUE (0x80154632) differs from A_MSG_REFRESH_SHOWN; hud_message_tick times it until the message slot stops pointing at it. Was A_MSG_TIMEUP in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -471,8 +471,8 @@ name_basis = ["code"]
 [[data]]
 addr = 0x8014638C
 name = "A_AREA_DOOR_SPOTS"
-type = "s16[26][3]"
-desc = "Per area index (derived from the arena, 0-25), the {x, z, facing} spot where wrestlers enter (match_init_wrestlers 0x80115000 moving between areas; a tag newcomer outside the ring arenas, 0x8011D848); entry 0 is (0, 770, 0x800)."
+type = "s16[30][3]"
+desc = "Per door index (0-29, derived from the arena and, on an area change, the area left), the {x, z, facing} spot where wrestlers enter (match_init_wrestlers 0x80115000 moving between areas; a tag newcomer outside the ring arenas, 0x8011D848); entry 0 is (0, 770, 0x800)."
 status = "guess"
 name_basis = ["code"]
 
@@ -528,7 +528,7 @@ name_basis = ["code"]
 addr = 0x80147660
 name = "A_APRON_WALL_POS_X"
 type = "u8[0x30]"
-desc = "The collision quad of the ring skirt on the +x side (x 280, z +-230, y 0-90, zone 0x21): the climb-back path of an illegal man on floor side 1 (state_92 zone_info, 0x8011F8D8), relinked when ringside table 0 is removed (arena_zones_swap 0x8012DCC0)."
+desc = "The collision quad of the ring skirt on the +x side (x 280, z +-230, y 0-90, zone 0x21): the climb-back path of an illegal man on floor side 1 (state_92 zone_info, 0x8011F8D8), relinked when the ring steps at the (+x, +z) corner are lifted (arena_zones_swap 0x8012DCC0)."
 status = "guess"
 name_basis = ["code"]
 
@@ -536,7 +536,7 @@ name_basis = ["code"]
 addr = 0x80147780
 name = "A_APRON_WALL_NEG_X"
 type = "u8[0x30]"
-desc = "The collision quad of the ring skirt on the -x side (x -280, z +-230, y 0-90, zone 0x27): the climb-back path for floor side 3 (0x8011F8D8), relinked when ringside table 1 is removed (0x8012DCC0)."
+desc = "The collision quad of the ring skirt on the -x side (x -280, z +-230, y 0-90, zone 0x27): the climb-back path for floor side 3 (0x8011F8D8), relinked when the ring steps at the (-x, -z) corner are lifted (0x8012DCC0)."
 status = "guess"
 name_basis = ["code"]
 
@@ -544,7 +544,7 @@ name_basis = ["code"]
 addr = 0x80147B7C
 name = "A_WALLSET_ZNEG690"
 type = "u32[2]"
-desc = "A per-state collision set (bounds_override): one group holding a single wall at z = -690 (x +-1000, y 0-1000), used up on the barrier / coming off a raised place (0x800EB334, 0x8011FDE8)."
+desc = "A per-state collision set (bounds_override): one group holding a single wall at z = -690 (x +-1000, y 0-1000), used falling or running off the announce table (0x800EB334, 0x8011FDE8)."
 status = "guess"
 name_basis = ["code"]
 
@@ -552,7 +552,7 @@ name_basis = ["code"]
 addr = 0x80147C40
 name = "A_WALLGROUP_APRON_LAST"
 type = "u32"
-desc = "The last-quad pointer of the ring-skirt wall group at 0x80147C3C ({first 0x80147600, last}): set to 0x80147A50 by collision_segments_init 0x8012DAF0 and to 0x80147780 when ringside table 1 is removed (0x8012DCC0)."
+desc = "The last-quad pointer of the ring-skirt wall group at 0x80147C3C ({first 0x80147600, last}): set to 0x80147A50 by collision_segments_init 0x8012DAF0 and to 0x80147780 when the ring steps at the (-x, -z) corner are lifted (0x8012DCC0)."
 status = "guess"
 name_basis = ["code"]
 
@@ -928,7 +928,7 @@ name_basis = ["code"]
 addr = 0x80151ED1
 name = "A_OPEN_DELAY"
 type = "s8"
-desc = "Frames to wait before the opening fade starts (counts down; set 1 at match start)."
+desc = "Frames to wait before the opening fade starts, less one (counts down to -1; set 1 at match start, so the fade waits 2 frames)."
 status = "likely"
 name_basis = ["code"]
 
@@ -1500,7 +1500,7 @@ part_of = "0x80154668 + 0x14"
 addr = 0x801549D8
 name = "A_PANEL_PAIRS"
 type = "u32[4][2]"
-desc = "Each slot's panel texture pointer pair (image, palette), loaded by hud_init (file 840 / palette 829, or the wrestler's portrait file 832 + n), overwritten by hud_panel_copy_template from a template and recoloured by panel_palette_set."
+desc = "Each slot's panel texture pointer pair (image, palette), loaded by hud_init (file 840 / palette 829, or file 832 + n by the slot's controller, 0 the CPU, and side), overwritten by hud_panel_copy_template from a template and recoloured by panel_palette_set."
 status = "likely"
 name_basis = ["code"]
 
@@ -1596,7 +1596,7 @@ name_basis = ["code"]
 addr = 0x80155178
 name = "A_HUD_ICON_PAIRS"
 type = "u32[4][2]"
-desc = "Four pointer pairs (image, palette) loaded by hud_init as file v + 1 / palette v from u16 table 0x80144B70 (ironman, g_match_type 0x2000000: 910, 908, 912, 914) or 0x80144B68 (910, 906, 912, 914): [0] the marker texture for slots with 0x800A4038[i] > 0, [1] (0x80155180) the texture of the blinking sprite 0x801556B8, [2] (0x80155188) the marker texture under cage / ladder (types 0x110000), [3] not bound in the code seen; freed by hud_free_nodes."
+desc = "Four pointer pairs (image, palette) loaded by hud_init as file v + 1 / palette v from u16 table 0x80144B70 (the attract demo, g_match_type 0x2000000: 910, 908, 912, 914) or 0x80144B68 (910, 906, 912, 914): [0] the marker texture for slots with 0x800A4038[i] > 0, [1] (0x80155180) the texture of the blinking sprite 0x801556B8, [2] (0x80155188) the marker texture under cage / ladder (types 0x110000), [3] not bound in the code seen; freed by hud_free_nodes."
 status = "guess"
 name_basis = ["code"]
 
@@ -1620,7 +1620,7 @@ name_basis = ["code"]
 addr = 0x801556B8
 name = "A_BLINK_SPRITE"
 type = "u8[52]"
-desc = "One HUD sprite record bound to A_HUD_ICON_PAIRS[1] (0x80155180) on node 0x801555D8, drawn once at (64, 24) scale 2 x 1 by hud_init; its node word A_BLINK_NODE_WORD (0x801555EC) is blinked by hud_draw_all while the panels are hidden (ironman / match_hud_hidden); freed by hud_free_nodes. Was kNameFont in the decomp."
+desc = "One HUD sprite record bound to A_HUD_ICON_PAIRS[1] (0x80155180) on node 0x801555D8, drawn once at (64, 24) scale 2 x 1 by hud_init; its node word A_BLINK_NODE_WORD (0x801555EC) is blinked by hud_draw_all while the panels are hidden (the attract demo / match_hud_hidden); freed by hud_free_nodes. Was kNameFont in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -1653,7 +1653,7 @@ name_basis = ["code"]
 addr = 0x80155B50
 name = "A_NAME_NODES"
 type = "ModelNode[4]"
-desc = "Per-slot HUD node for the second panel part (sprites A_NAME_SPRITES, scaled 0.95 x 0.6); display-object word at +0x14 (0x80155B64). Was A_FACE_NODE in the decomp."
+desc = "Per-slot HUD node for the wrestler's name (sprites A_NAME_SPRITES, scaled 0.95 x 0.6); display-object word at +0x14 (0x80155B64). Was A_FACE_NODE in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -1793,7 +1793,7 @@ name_basis = ["code"]
 addr = 0x80158E90
 name = "A_MSG_PTR"
 type = "u32"
-desc = "Pointer to the next u32 command word of the HUD message script playing (0 none); set by hud_message_show only when 0, advanced and cleared by hud_messages_play, cleared by hud_layout_init. Was A_HUD_MESSAGE in the decomp."
+desc = "Pointer to the next u32 command word of the HUD message script playing (0 none); set by hud_message_show only when 0, advanced and cleared by hud_messages_play, cleared by hud_msg_quads_free. Was A_HUD_MESSAGE in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -1801,7 +1801,7 @@ name_basis = ["code"]
 addr = 0x80158E94
 name = "A_MSG_FILE_BASE"
 type = "u16"
-desc = "Added to a message script texture command's file id when the command has bit 0x08000000; zeroed by hud_message_show and hud_layout_init. Was A_MSG_SPRITE_BASE, A_HUD_MESSAGE_T in the decomp."
+desc = "Added to a message script texture command's file id when the command has bit 0x08000000; zeroed by hud_message_show and hud_msg_quads_free. Was A_MSG_SPRITE_BASE, A_HUD_MESSAGE_T in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -1987,7 +1987,7 @@ name_basis = ["code"]
 addr = 0x8015920C
 name = "A_NO_RESULTS"
 type = "s32"
-desc = "Set to 1 by 0x80116328 so the end phase skips the results copy (0x80097FB8); cleared by the end phase."
+desc = "Set to 1 by 0x80116328 so the end phase skips the results copy (0x80097FB8); cleared by match_tick's set-up of a new match (phase 0)."
 status = "likely"
 name_basis = ["code"]
 
@@ -2068,7 +2068,7 @@ name_basis = ["code"]
 addr = 0x801594D8
 name = "A_AREA_RELOADING"
 type = "s32"
-desc = "1 only while match_frame reloads the match for an area change (match_load .. pause_menu_init), else 0; while set, blood stamping is skipped, model marks are off, the fade quad is black and the HUD starts with the panels on. Was A_MATCH_A_458, A_RELOADING, A_BLOOD_SETTING (nm_main_models.cpp), A_MATCH_NO_BLOOD (nm_main_model_tex.cpp) in the decomp."
+desc = "1 only while match_frame reloads the match for an area change (match_load .. pause_menu_init), else 0; while set, no new blood or object marks are stamped, marks already on the models are kept (through 0x800A8970), the fade quad is black and the HUD starts with the panels on. Was A_MATCH_A_458, A_RELOADING, A_BLOOD_SETTING (nm_main_models.cpp), A_MATCH_NO_BLOOD (nm_main_model_tex.cpp) in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -2244,7 +2244,7 @@ name_basis = ["code"]
 addr = 0x8016B248
 name = "A_OBJECT6"
 type = "struct Object"
-desc = "The seventh object record: the ladder (ladder match prize), read by the CPU for its holder (+0x08), flags (+0x20) and position (+0x44 / +0x4C). (object record 6 of g_objects)"
+desc = "The seventh object record: the ladder of a ladder match (the prize is object 3), read by the CPU for its holder (+0x08), flags (+0x20) and position (+0x44 / +0x4C). (object record 6 of g_objects)"
 status = "likely"
 name_basis = ["code"]
 part_of = "0x8016AE10 + 0x438"
@@ -2253,7 +2253,7 @@ part_of = "0x8016AE10 + 0x438"
 addr = 0x8016B300
 name = "A_AI_LIST_FLOOR_A"
 type = "struct AiListEntry[4][4]"
-desc = "Each slot's fifth CPU move list (floor moves 264-268, 264 the corner climb), 16 bytes a slot, built by ai_lists_init (0x800FB038) and picked from by ai_list_pick_floor_a (0x800FABB4); its count is 0x801594E8 + 12 x slot."
+desc = "Each slot's fifth CPU move list (floor moves 264, 265, 266 and 268, 264 the corner climb), 16 bytes a slot, built by ai_lists_init (0x800FB038) and picked from by ai_list_pick_floor_a (0x800FABB4); its count is 0x801594E8 + 12 x slot."
 status = "likely"
 name_basis = ["code"]
 
@@ -2285,7 +2285,7 @@ name_basis = ["code"]
 addr = 0x8016B350
 name = "A_AI_MOVE_REACH"
 type = "struct AiMoveReach[4][17]"
-desc = "Per slot (136 bytes), 17 kinds of move measured at the match start by move_metrics_measure (0x800ECA54): each kind's reach and animation timing, with a use count at +6 that ai_pick_grapple_move balances; the AI block's +0x8C points at the slot's block and the deciders compare distances with its reaches. Was A_AI_LIST_BLOCKS in the decomp."
+desc = "Per slot (136 bytes), 17 kinds of move, filled in at the match start and for a run-in by move_metrics_measure (0x800ECA54): the reach and animation timing of kinds 0-14 (0 for 15 and 16), with a use count at +6 that ai_pick_strike_move balances; the AI block's +0x8C points at the slot's block and the deciders compare distances with its reaches. Was A_AI_LIST_BLOCKS in the decomp."
 status = "guess"
 name_basis = ["code"]
 values = "the 17 kind indices (moves listed at 0x80145118) could become named constants once read; not done here"
@@ -2294,7 +2294,7 @@ values = "the 17 kind indices (moves listed at 0x80145118) could become named co
 addr = 0x8016B570
 name = "A_SLOT_ROSTER_LOADED"
 type = "s16[4]"
-desc = "Each slot's wrestler (roster) id as match_load set it from 0x800A4038 (-1 empty); never changed by tag swaps, so match_load_wrestlers and the area-reload wrestler_reset (0x80115000) use it. Was A_SLOT_NAME0 in the decomp."
+desc = "Each slot's wrestler (roster) id as match_load set it from 0x800A4038 (-1 empty); never changed by tag swaps, so match_load_wrestlers and match_init_wrestlers (0x80115000, wrestler_reset at a new match) use it. Was A_SLOT_NAME0 in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -2440,7 +2440,7 @@ name_basis = ["code"]
 addr = 0x8016B9CC
 name = "A_CPU_TOGGLE_UNLOCK"
 type = "u16"
-desc = "Cleared at match_load; wrestler_tick reads bit 0x01, which lifts the match-type limits (team 0x1000, 0x3A000, elimination 0x4000) on the Z + C player/CPU control toggle. No store of a non-zero value exists in the image (only the sh at 0x80113F24). Was A_B9CC in the decomp."
+desc = "Cleared at match_load; wrestler_tick reads bit 0x01, which lifts the match-type limits (singles 0x1000; tag / triple threat / cage / handicap 0x3A000; elimination 0x4000) on the Z + C player/CPU control toggle. No store of a non-zero value exists in the image (only the sh at 0x80113F24). Was A_B9CC in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -2456,7 +2456,7 @@ name_basis = ["code"]
 addr = 0x8016B9D0
 name = "A_SLOT_PAD"
 type = "s32[4]"
-desc = "The pad (1-4, 0 none) driving each slot, copied from 0x800A6028 at match_load."
+desc = "The pad driving each slot: copied from 0x800A6028 (1-4, 0 none) at match_load, then made a 0-based g_pads index by match_init_wrestlers (none: the next index after the highest in elimination / triple threat, else 0; slots 2 / 3 get 2 / 3 in singles without a guest referee or Championship)."
 status = "likely"
 name_basis = ["code"]
 

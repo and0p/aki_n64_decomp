@@ -1,5 +1,5 @@
 // Main segment 0x80005818-0x80006B3C: controller reading, the Rumble Pak driver, and the bit-packer that writes a
-// wrestler's moveset into its save buffer. Static decomp, not yet run against a recording.
+// wrestler's moveset into its save buffer.
 #pragma once
 #include "nm_funcs.h"
 

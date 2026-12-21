@@ -1,6 +1,6 @@
 // The match's screen-space text layer: the name banner a run-in ally shows (banner_text_set, nm_hud.cpp), a second text
 // record, and the 2 KB double-buffered display list they are drawn into each frame. The "results" names come from the
-// symbol file; the code itself is the banner layer. Static decomp from the ASM, not yet run against a recording.
+// symbol file; the code itself is the banner layer.
 #include "nm_results.h"
 #include "nm_strings.h"
 #include "nm_libultra.h"
@@ -26,7 +26,7 @@ enum : u32 {
     A_TEXT_B_X = 0x801531A8,      // s16: 240
     A_TEXT_B_Y = 0x801531AA,      // s16: 140
     A_TEXT_B_C = 0x801531B0,      // u8: 0
-    A_45978 = 0x80045978,         // u32 (main segment): cleared by results_page_draw (meaning unknown)
+    A_45978 = 0x80045978,         // u32 (main segment): text_create's bitmap byte count (A_TEXT_BYTES), reset each frame by results_page_draw
 };
 
 const u32 kGfxEndDl = 0xDF000000;  // G_ENDDL
@@ -147,7 +147,8 @@ u32 slot_name_copy(u32 buf, s16 slot) {
 }
 
 // N64 0x800DBB88: builds the layer.
-// - Palette 1; node 0x801520B0 (kind 5, at the origin) attached and in the draw list.
+// - texts_init(1): the glyph sets and text tables. Node 0x801520B0 (kind 5, at the origin) attached and in the
+//   draw list.
 // - Its matrix is a 480 x 240 screen (guOrthoF 0..480, 0..240, -1..10 under a view from (0, 240, -1) toward
 //   (0, 240, 0), up (0, -1, 0)).
 // - Its display record hidden, at depth -5000 / 100 (+0x24 / +0x20, guess).
@@ -191,7 +192,7 @@ void match_texts_free() {
 //   and the second record; hides the node when nothing was drawn (shows it otherwise); ends the list with G_ENDDL,
 //   publishes it in 0x801520C0 and flips buf.
 // - Marked drawn: only hides the node when the HUD is hidden (match_hud_hidden: g_frame_bits & 2).
-// - Then clears 0x80045978.
+// - Then resets text_create's bitmap byte count (0x80045978).
 s32 results_page_draw() {
     if (mem_u16(A_TEXT_LAYER_DRAWN) == 0) {
         u32 gfx = A_TEXT_LAYER_LISTS + ((u32)mem_u8(A_LIST_BUF) << 11);

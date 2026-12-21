@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_17.cpp: ovl_c (the menus) 0x801196E8-0x8011A81C, display-list drawers of three menu
 // screens' fixed parts: the Pay Per View card header and match strip (screen 15), the per-screen backdrop layers,
-// and the Survival results page (screen 24). Static decomp, not yet run against a recording.
+// and the Survival results page (screen 24).
 #pragma once
 #include "nm_funcs.h"
 

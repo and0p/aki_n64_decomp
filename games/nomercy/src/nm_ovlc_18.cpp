@@ -1,7 +1,7 @@
 // ovl_c (menus, match set-up, edit mode) 0x8011A81C-0x8011BD58: the per-screen layers the menu frame draws after the
 // screens' items, and the preview models' placement and animation sequencing on the move preview (screen id -13),
 // the match preview (-7) and the stick-turned views (-2, -15, -20 and below). Static decomp from the disassembly
-// (ovl_tool.py --overlay c), not yet run against a recording; nothing calls it.
+// (ovl_tool.py --overlay c); nothing calls it.
 #include "nm_funcs.h"
 #include "nm_ovlc_18.h"
 #include "nm_libultra.h"

@@ -1,6 +1,6 @@
 // Declarations for nm_main_appearance.cpp: the appearance -> model record builder (appearance_build) and the texture-layer
 // stampers model_build_textures uses (band recolouring, layer palette key scan, the layer / hair / tattoo stampers)
-// (0x80018A3C-0x80019D88). Static decomp, not yet run against a recording.
+// (0x80018A3C-0x80019D88).
 #pragma once
 #include "nm_funcs.h"
 

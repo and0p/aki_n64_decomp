@@ -1,5 +1,5 @@
 // Declarations for nm_camera_frame.cpp: the follow camera's two framing targets, the backstage one (camera_target_b)
-// and the two-wrestler one with its scripted angles (camera_frame_pair). Static decomp, not yet run against a recording.
+// and the two-wrestler one with its scripted angles (camera_frame_pair).
 #pragma once
 #include "nm_funcs.h"
 #include "nm_camera.h"

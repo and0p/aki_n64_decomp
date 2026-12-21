@@ -1,5 +1,5 @@
 // Declarations for nm_hud_layout.cpp: the HUD's per-frame tick (pin count, count-out, result message, falls panels),
-// the entrance title slide and the falls / score digit panels. Static decomp, not yet run against a recording.
+// the entrance title slide and the falls / score digit panels.
 #pragma once
 #include "nm_funcs.h"
 #include "nm_hud_bars.h"

@@ -1,7 +1,7 @@
 // ovl_c 0x8010A070-0x8010B49C (menus / match set-up): the menu overlay's entry (a fresh start, or the return from a
 // match: result codes, title changes, the next screen by game mode), the 50-entry selection table 0x800A95A0, a random
 // wrestler pick, the four slots' names / pads / match outcome, the title winner, and the preview-model loader.
-// Static decomp from the asm (ovl_c IDA build), not yet run against a recording; nothing calls these yet.
+// Static decomp from the asm (ovl_c IDA build); nothing calls these yet.
 #include "nm_ovlc_04.h"
 #include "nm_main_attires.h"
 #include "nm_main_objects_draw.h"
@@ -498,13 +498,13 @@ void entrant_disable(s32 i) {
         mem_w16(entrant(i) + ENT_ROSTER, (u16)-r);
 }
 
-// N64 0x8010AC98: entrant i's short text (string_get_a of its roster word and attire & 3).
+// N64 0x8010AC98: entrant i's full name (string_get_a of its roster word and attire & 3).
 u32 entrant_short_name(u32 i) {
     const s32 roster = entrant_roster(i);
     return string_get_a(roster, entrant_attire(i) & 3);
 }
 
-// N64 0x8010ACD4: entrant i's name (string_get of its roster word and attire & 3).
+// N64 0x8010ACD4: entrant i's short name (string_get of its roster word and attire & 3).
 u32 entrant_name(u32 i) {
     const s32 roster = entrant_roster(i);
     return string_get(roster, entrant_attire(i) & 3);
@@ -520,7 +520,7 @@ u8 side_byte3(s32 side) {
 }
 
 // N64 0x8010AD64: side `side`'s name text: in tag (category 0x02) the two entrants' names 2 side, 2 side + 1 joined
-// (ovlc_8011298C); else entrant `side`'s short text.
+// (ovlc_8011298C); else entrant `side`'s full name.
 u32 side_name(s32 side) {
     if (mem_u32(A_CATEGORY) & 0x2) {
         const s32 i = side << 1;
@@ -543,13 +543,13 @@ s32 slot_name_id(s32 slot) { return mem_s32(A_SLOT_ROSTER_IN + 4u * (u32)slot); 
 // N64 0x8010AE38: slot `slot`'s name bank / attire (0x800A8958).
 s32 slot_bank(s32 slot) { return mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot); }
 
-// N64 0x8010AE4C: slot `slot`'s short text (string_get_a).
+// N64 0x8010AE4C: slot `slot`'s full name (string_get_a).
 u32 slot_short_name(s32 slot) {
     const s32 name = slot_name_id(slot);
     return string_get_a(name, mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot));
 }
 
-// N64 0x8010AE88: slot `slot`'s name (string_get).
+// N64 0x8010AE88: slot `slot`'s short name (string_get).
 u32 slot_name(s32 slot) {
     const s32 name = slot_name_id(slot);
     return string_get(name, mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot));

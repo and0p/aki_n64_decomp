@@ -222,4 +222,169 @@ void object_model_update(s32 obj, s32 holder, s32 type, ObjectPose *io) {
     }
 }
 
+// N64 0x80150580: resets the four object records (0x8016BF10, 64 bytes each): +0x00 / +0x04 / +0x08
+// to -1, the flags (+0x10, s16) and +0x14..+0x2C and +0x0C to 0, in the original's store order.
+void objects_match_init() {
+    for (s32 i = 0; i < 4; i++) {
+        u32 obj = A_OBJECTS + 64u * (u32)i;
+        mem_w32(obj + 0x00, 0xFFFFFFFF);
+        mem_w32(obj + 0x04, 0xFFFFFFFF);
+        mem_w32(obj + 0x08, 0xFFFFFFFF);
+        mem_w16(obj + 0x10, 0);
+        mem_w32(obj + 0x14, 0);
+        mem_w32(obj + 0x1C, 0);
+        mem_w32(obj + 0x18, 0);
+        mem_w32(obj + 0x20, 0);
+        mem_w32(obj + 0x28, 0);
+        mem_w32(obj + 0x24, 0);
+        mem_w32(obj + 0x2C, 0);
+        mem_w32(obj + 0x0C, 0);
+    }
+}
+
+// N64 0x801505D8: gives w a weapon: takes a free object slot (object_free_slot; none -> 0) into
+// +0x2FC, sets flags_ef 0x01 (holding) and writes the object's kind (+0x00):
+// - with flags 0x04 from the table at 0x801547DF indexed by the profile's (attrs) s8 +8 (that must be
+//   non-zero, else 0 at once);
+// - else with the profile's s8 +9 non-zero and chance_check(800) from 0x801547F0 by it;
+// - else one of the seven at 0x801547E8 (rand_pool_next() % 7).
+// A kind under 5 also sets flags_ef 0x02. The holder (+0x08) is w's slot; with flags 0x02 +0x04 is set
+// to the kind too. Returns 1 when it gave one.
+s32 weapon_pick_type(Wrestler *w, s32 flags) {
+    if (flags & 4) {
+        if (mem_s8(w->attrs + 8) == 0)
+            return 0;
+    }
+    s32 slot = object_free_slot();
+    if (slot == -1)
+        return 0;
+    w->held_obj = slot;  // the object w holds
+    w->flags_ef |= flags_ef::HoldingWeapon;  // holding a weapon
+    s32 kind;
+    if (flags & 4) {
+        kind = mem_s8(0x801547DF + mem_s8(w->attrs + 8));  // ? table read one before 0x801547E0 (index from 1)
+    } else if (mem_s8(w->attrs + 9) != 0 && chance_check(800)) {
+        kind = mem_s8(0x801547F0 + mem_s8(w->attrs + 9));
+    } else {
+        s32 roll = rand_pool_next();
+        kind = mem_s8(0x801547E8 + roll % 7);
+    }
+    u32 obj = A_OBJECTS + ((u32)slot << 6);  // the object records
+    mem_w32(obj + 0x00, (u32)kind);
+    if (kind < 5)
+        w->flags_ef |= flags_ef::WeaponKindBelow5;
+    mem_w32(obj + 0x08, (u32)(s32)w->slot);  // the holder
+    if (flags & 2)
+        mem_w32(obj + 0x04, mem_u32(obj + 0x00));
+    return 1;
+}
+
+// N64 0x801509CC: w drops its weapon where it is: only while holding (flags_ef 0x01).
+// - Clears flags_ef 0x01 / 0x02 and sets the object's holder (+0x08) to -1.
+// - Poses it in place (object_model_update with holder -1 and its s16 at +0x06 on the pose at +0x14).
+// - Sets its flags (+0x10) 0x01 (0x09 with w's flags5c 0x48).
+// - Then the fall: +0x3C -1.75 (gravity), +0x38 rand % 7 + 16 (up), +0x34 a spin of rand % 40 - 20
+//   pushed 5 away from 0 (-25..-6 / 5..24) times 11.38 (degrees to angle units), +0x0C = 0.
+void weapon_release(Wrestler *w) {
+    u8 flags = w->flags_ef;
+    if (!(flags & flags_ef::HoldingWeapon))
+        return;
+    s32 slot = w->held_obj;  // the object w holds
+    w->flags_ef = flags & (u8)~(flags_ef::HoldingWeapon | flags_ef::WeaponKindBelow5);
+    u32 obj = A_OBJECTS + ((u32)slot << 6);
+    mem_w32(obj + 0x08, 0xFFFFFFFF);
+    {
+        // the original passes the object's own pose (+0x14: a point, then four angles); it is in the
+        // RDRAM image here, so it goes through a host record and back
+        ObjectPose pose;
+        pose.pos.x = mem_f32(obj + 0x14);
+        pose.pos.y = mem_f32(obj + 0x18);
+        pose.pos.z = mem_f32(obj + 0x1C);
+        for (s32 k = 0; k < 4; k++)
+            pose.angle[k] = mem_s32(obj + 0x20 + 4u * (u32)k);
+        object_model_update((s16)slot, -1, mem_s16(obj + 0x06), &pose);
+        mem_wf32(obj + 0x14, pose.pos.x);
+        mem_wf32(obj + 0x18, pose.pos.y);
+        mem_wf32(obj + 0x1C, pose.pos.z);
+        for (s32 k = 0; k < 4; k++)
+            mem_w32(obj + 0x20 + 4u * (u32)k, (u32)pose.angle[k]);
+    }
+    u16 obj_flags = mem_u16(obj + 0x10);
+    mem_w16(obj + 0x10, (u16)(obj_flags | 1));
+    if (w->flags5c & (flags5c::InRing | flags5c::RaisedPlace))
+        mem_w16(obj + 0x10, (u16)(obj_flags | 9));
+    s32 roll = rand_pool_next();
+    f64 up = (f64)(roll % 7) + 19.0;
+    mem_wf32(obj + 0x3C, -1.75f);
+    mem_wf32(obj + 0x38, (f32)(up - 3.0));
+    roll = rand_pool_next();
+    f32 spin = (f32)((f64)(roll % 40) - 20.0);
+    mem_wf32(obj + 0x34, spin);
+    f64 spin_wide = (f64)spin;
+    if (spin_wide < 0.0)
+        mem_wf32(obj + 0x34, (f32)(spin_wide + -5.0));
+    else
+        mem_wf32(obj + 0x34, (f32)(spin_wide + 5.0));
+    f64 spin_angle = (f64)mem_f32(obj + 0x34) * 11.377777777777778;
+    mem_w32(obj + 0x0C, 0);
+    mem_wf32(obj + 0x34, (f32)spin_angle);
+}
+
+// N64 0x8015134C: state 0x93.
+// - Step 0: sets flags5c bit 0, drops w's weapon, plays anim_pick(ctx, 1, 0) and slides into place.
+// - Step 1 (flags5c bit 0 every frame): waits for the slide, then plays 8251 (flags5c 0x40) or 7773,
+//   and with the attrs byte +6 set and chance_roll(w, 0, 11) gives w a weapon (weapon_pick_type(w, 1));
+//   step 2.
+// - Step 2 at the animation's end: holding a weapon (flags_ef bit 0), the held object's record word
+//   +0x04 takes its +0x00, and the animation is 8252 / 7776 (flags_ef bit 1) or 8253 / 7775; without
+//   one 8254 / 7774 (the first of each pair with flags5c 0x40); step 3.
+// - Step 3 at the animation's end: standing.
+void state_93_crowd_weapon_grab(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    switch (w->state_step) {
+    case 0:
+        w->flags5c |= flags5c::Busy;
+        weapon_release(w);  // drops the weapon
+        wrestler_set_anim(w, anim_pick(ctx, 1, 0), 2);
+        pair_scripted_place(w, nullptr, 0);
+        w->state_step++;
+        [[fallthrough]];
+    case 1:
+        w->flags5c |= flags5c::Busy;
+        if (!pair_slide_step(w, nullptr))
+            return;
+        wrestler_set_anim(w, (w->flags5c & flags5c::RaisedPlace) ? 8251 : 7773, 2);
+        if (mem_s8(w->attrs + 6) != 0 && chance_roll(w, nullptr, 11))
+            weapon_pick_type(w, 1);  // gives w a weapon
+        w->state_step++;
+        return;
+    case 2: {
+        if (w->anim_frames_left > 0)
+            return;
+        s32 anim;
+        if (w->flags_ef & flags_ef::HoldingWeapon) {  // holding a weapon
+            // the held object's record (64 bytes each at 0x8016BF10): +0x04 = +0x00 (its kind)
+            u32 object_rec = A_OBJECTS + ((u32)w->held_obj << 6);
+            mem_w32(object_rec + 4, mem_u32(object_rec));
+            if (w->flags_ef & flags_ef::WeaponKindBelow5)
+                anim = (w->flags5c & flags5c::RaisedPlace) ? 8252 : 7776;
+            else
+                anim = (w->flags5c & flags5c::RaisedPlace) ? 8253 : 7775;
+        } else {
+            anim = (w->flags5c & flags5c::RaisedPlace) ? 8254 : 7774;
+        }
+        wrestler_set_anim(w, anim, 1);
+        w->state_step++;
+        return;
+    }
+    case 3:
+        if (w->anim_frames_left > 0)
+            return;
+        anim_end_apply(w);
+        wrestler_set_state_now(w, state::Standing);  // standing
+        return;
+    default:
+        return;
+    }
+}
 }  // namespace vpw2

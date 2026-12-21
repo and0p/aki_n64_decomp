@@ -14,7 +14,7 @@ Labels, searchable in the page's filter:
 - `new: not in No Mercy`: no No Mercy animation file has the same bytes.
 - `No Mercy N`: the same bytes as No Mercy's animation N, with Andrew's tag for N when there is one.
 - `check: ...`: animations the state handlers read from this game's code start by constant
-  (CHECK_ANIMS; notes in games/vpw2/docs/handlers_read.toml).
+  (CHECK_ANIMS; notes in games/vpw2/provenance/handlers_read.toml).
 """
 import argparse
 import base64

@@ -1,7 +1,6 @@
 // ovl_c 0x8010DAF8-0x8010F0A4 (the menus): the item-action dispatcher, what choosing a menu item does, by the item's
 // action code 1024-1124 (entering the game modes and setting the game mode byte the match set-up reads, picking
-// wrestlers, rules, the Pay Per View card, edit and option pages). Static decomp from the asm (ovl_c IDA build), not
-// yet run against a recording.
+// wrestlers, rules, the Pay Per View card, edit and option pages). Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_07.h"
 #include "nm_libultra.h"        // mem_copy
 #include "nm_main_hands_sfx.h"  // sfx_play

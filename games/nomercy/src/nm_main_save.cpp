@@ -1,6 +1,6 @@
 // Main segment 0x800044D8-0x80005818: the flash save manager (the game data kept as 120-byte chunks in 128-byte flash
 // pages, written log-style with a header page), the Transfer Pak (Game Boy cartridge) read / write wrappers, int_abs
-// and pads_init. Static decomp from the disassembly and IDA drafts, not yet run against a recording; nothing calls it.
+// and pads_init. Static decomp from the disassembly and IDA drafts; nothing calls it.
 #include "nm_main_save.h"
 #include "nm_libultra.h"
 #include "nm_main_gfx_audio.h"

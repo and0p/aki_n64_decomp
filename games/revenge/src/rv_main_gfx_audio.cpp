@@ -54,7 +54,7 @@ s32 sfx_is_playing(u32 handle) { return (u32)func_80013D58(handle) != 0u ? 1 : 0
 
 // N64 0x800037F4: LZSS unpacker (4096-byte window, matches of 3-18 bytes). src: u32 output size, then the stream:
 // a flag byte per 8 items, bit set = a literal byte, clear = two bytes, a 12-bit window position (low byte, high
-// nibble of the second byte; stored 18 ahead) and length - 3 (low nibble). Window positions before the output start
+// nibble of the second byte; stored 18 behind) and length - 3 (low nibble). Window positions before the output start
 // give 0. The first min(size, 4096) output bytes are zeroed first.
 // No Mercy: lzss_decode (0x80003D64). The size and loop compares are unsigned here (sltiu / sltu) where No Mercy's
 // are signed; the match loop has no length < 0 pre-check.
@@ -155,4 +155,42 @@ u32 sfx_start(s16 n) {
     return func_80014064(mem_u32(0x800482D4), n);  // 0x800482D4: the effect bank
 }
 
+// N64 0x8000337C: when song is nonzero, stops the current song (music_stop(0)) and starts `song`
+// (func_8001381C), keeping its handle at 0x8002EED0. Returns the handle at 0x8002EED0 either way.
+u32 music_song_start(u32 song) {
+    if (song != 0) {
+        music_stop(0);
+        mem_w32(0x8002EED0, func_8001381C(song));  // u32: the current song's handle
+    }
+    return mem_u32(0x8002EED0);
+}
+
+// N64 0x800033C0: stops the current song (handle at 0x8002EED0) with `speed` (cut to s16) and clears the handle;
+// nothing when there is none.
+void music_stop(s32 speed) {
+    u32 handle = mem_u32(0x8002EED0);  // u32: the current song's handle
+    if (handle != 0) {
+        func_80013CA4(handle, (s16)speed);
+        mem_w32(0x8002EED0, 0);
+    }
+}
+
+// N64 0x800033F8: 1 while anything in channel group 2 (songs?) is still playing (func_80013C24(2) nonzero), else 0.
+s32 music_songs_playing() {
+    return func_80013C24(2) != 0 ? 1 : 0;
+}
+
+// N64 0x80003418: sets the music volume: a negative volume does nothing; otherwise the halfword at 0x800482D8 =
+// volume << 8, or (volume << 8) | 0xFF when that is nonzero, and the library's group 2 volume is set to it
+// (func_800137F0(2, ...), re-read as s16).
+void music_master_volume_set(s8 volume) {
+    s32 v = volume;
+    if (v < 0)
+        return;
+    s32 level = v << 8;
+    mem_w16(0x800482D8, (u16)level);  // u16: music volume (high byte read back by 0x80003464)
+    if (level != 0)
+        mem_w16(0x800482D8, (u16)(level | 0xFF));
+    func_800137F0(2, mem_s16(0x800482D8));
+}
 }  // namespace revenge

@@ -39,4 +39,24 @@ void stance_turn_anim(Wrestler *w, s32 angle) {
     w->turn_step = WT_DIV(turn, frames);
 }
 
+// N64 0x800992E0: stores a zero byte at the address it is given (empties a C string, or clears a byte
+// flag) and returns that address. The second argument is only spilled to its home slot, never read.
+// No callers found by the index (reached through a table, or dead).
+u32 str_clear(u32 dest, s32 unused) {
+    (void)unused;  // spilled to the caller's arg slot (sw a1, 4(sp)) and never read
+    mem_w8(dest, 0);
+    return dest;
+}
+
+// N64 0x8009F818: empty function (jr ra). No callers found by the index.
+void nullsub_14() {
+}
+
+// N64 0x800A4000: empty function (jr ra). No callers found by the index.
+void nullsub_15() {
+}
+
+// N64 0x800A4158: empty function (jr ra). No callers found by the index.
+void nullsub_16() {
+}
 }  // namespace wt

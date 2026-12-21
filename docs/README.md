@@ -17,8 +17,9 @@ What applies to more than one game lives here. Each game's own notes are in `gam
 ## Reference
 
 - [`QUESTIONS.md`](QUESTIONS.md): the tracker for open questions, grouped by how to settle them. Add new
-  ones there; when one is answered, record it in its doc and remove it. The older entries record how
-  questions were settled with the trace harness that was removed on 2026-12-14; the findings stand.
+  ones there; when one is answered, record it in its doc and remove it.
+- [`provenance/questions_history.md`](provenance/questions_history.md): the tracker as it stood on
+  2026-12-20, with how earlier questions were settled. A record, not maintained.
 - [`possible_bugfixes.md`](possible_bugfixes.md): behaviour in the original that looks like a bug, kept
   faithfully in the decomp and listed for a port to decide on.
 - [`concordance/CONCORDANCE.md`](concordance/CONCORDANCE.md) and `concordance.json`: the same function,
@@ -42,7 +43,7 @@ regenerate them after changing a symbol file, a `// N64 0x...` tag or comment in
 ```bash
 py tools/sym/concordance.py            # rewrite both files
 py tools/sym/concordance.py --check    # what CTest symbols_concordance runs: fails when they are stale
-py tools/sym/concordance.py --verify   # check the ROM offsets against the ROMs, IDA images and func_bounds.json
+py tools/sym/concordance.py --verify   # check the ROM offsets against the ROMs, IDA images and functions.toml
 ```
 
 - **Where the links come from.** Each `[[func]]` entry's `pair` field (`pair = { game = "nomercy", addr = 0x...,

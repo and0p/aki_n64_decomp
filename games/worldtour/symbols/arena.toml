@@ -7,9 +7,9 @@ name = "arena_build"
 proto = "void arena_build(s16 wrestler_count, s16 arena)"
 desc = "Builds the arena's scene nodes: the ring list, an extra floor piece when exactly 2 wrestlers are in the match, per side three ring pieces, a 2-part list node and a barrier, then the crowd (arena_crowd_build)."
 status = "likely"
-pair = { game = "revenge", addr = 0x8000E920, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x8000E920, method = "decompiled against it (games/worldtour/src/wt_main_model_tex.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -19,7 +19,7 @@ desc = "Builds the crowd: two display lists of the same parts with two palette s
 status = "likely"
 proto = "void arena_crowd_build()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_crowd.cpp"
 decompiled = "full"
 
 [[func]]

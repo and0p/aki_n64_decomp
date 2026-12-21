@@ -11,7 +11,7 @@ pair = { game = "nomercy", addr = 0x800F8F48, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["ai_decide_move_list", "guess", "call graph (score 0.91)"]
 proto = "void ai_mode_0_think()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_0_ai_decide_move_list (2026-12-10): checked against this game's code."
 
@@ -33,7 +33,7 @@ desc = "AI mode 2, a grapple attempt: holds A, then while the grapple attempt (0
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_2_grapple_approach()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_2 (2026-12-10): checked against this game's code."
 
@@ -67,7 +67,7 @@ desc = "AI mode 5: holds L (Revenge's pin button) for one frame, then back to mo
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_5_pin()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -77,7 +77,7 @@ desc = "AI mode 6: holds B through a strike (0x1E), adding the whole d-pad by th
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_6_strong_strike()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -98,7 +98,7 @@ desc = "AI mode 8, after the CPU whips the opponent: waits through the whip (0x0
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_8_whip_follow_up()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_8_whip (2026-12-10): checked against this game's code."
 
@@ -121,7 +121,7 @@ desc = "AI mode 10: holds R for one frame, waits while the CPU is picking the op
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_10_pickup()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_10_pick_up (2026-12-10): checked against this game's code."
 
@@ -134,7 +134,7 @@ pair = { game = "nomercy", addr = 0x8010A084, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["ai_stick_taunt", "likely", "the earlier Revenge -> No Mercy match (named in No Mercy's description)"]
 proto = "void ai_mode_11_counter_l()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_11_ai_stick_taunt (2026-12-10): checked against this game's code."
 
@@ -157,7 +157,7 @@ desc = "AI mode 13, the ground grapple at a downed opponent: holds A (A+B when t
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_13_grapple()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_13_ground_hold (2026-12-10): checked against this game's code."
 
@@ -179,7 +179,7 @@ desc = "AI mode 15: against an opponent slumped in the corner (0x14) holds C-dow
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_15_run_at_cornered()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_15 (2026-12-10): checked against this game's code."
 
@@ -212,7 +212,7 @@ desc = "AI mode 18, being held or pinned: while the CPU's class is 4, 8 or 14 pr
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_18_ground_hold()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_18_reflex_mash (2026-12-10): checked against this game's code."
 
@@ -234,7 +234,7 @@ desc = "AI mode 20: while standing, walks (d-pad toward) at the opponent for 0-1
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_20_walk_to_opponent_timed()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_20 (2026-12-10): checked against this game's code."
 
@@ -268,7 +268,7 @@ desc = "AI mode 23: in the ring (flags_lo 0x40) with the opponent on the floor (
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_23_dive_to_floor()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_23 (2026-12-10): checked against this game's code."
 
@@ -279,7 +279,7 @@ desc = "AI mode 24: pushes the analog stick to 80 (the taunt input) for one fram
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_24_taunt()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -289,7 +289,7 @@ desc = "AI mode 25: while standing, walks toward the opponent (d-pad) until with
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_25_walk_to_opponent()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_25 (2026-12-10): checked against this game's code."
 
@@ -300,7 +300,7 @@ desc = "AI mode 26: holds C-down to run; running (3) within 130 of the opponent 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_26_run()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_26 (2026-12-10): checked against this game's code."
 
@@ -323,7 +323,7 @@ desc = "AI mode 28, the timed grapple evade: waits the frames until the opponent
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_28_evade_grapple()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_28_counter_evade (2026-12-10): checked against this game's code."
 
@@ -334,7 +334,7 @@ desc = "AI mode 29: waits the evade-timer frames (inlined) until the opponent's 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_29_wait_then_grapple()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_29_counter_grapple (2026-12-10): checked against this game's code."
 
@@ -357,7 +357,7 @@ desc = "AI mode 31: holds R to block, and while blocking (0x40 / 0x41) keeps R w
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_31_hold_block()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_31_block (2026-12-10): checked against this game's code."
 
@@ -368,7 +368,7 @@ desc = "AI mode 32, the timed block of a strike or dive: waits ai_block_delay fr
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_32_block_dive()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_32_timed_block (2026-12-10): checked against this game's code."
 
@@ -379,7 +379,7 @@ desc = "AI mode 33: walks toward a downed opponent with a fixed d-pad until with
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_33_approach_downed()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_33 (2026-12-10): checked against this game's code."
 
@@ -390,7 +390,7 @@ desc = "AI mode 34: pushes the analog stick to 80 (taunt), then stays while the 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_34_taunt_hold()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -411,7 +411,7 @@ desc = "AI mode 36: presses C-left to flip a downed opponent over, waits while t
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_36_c_left()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_36 (2026-12-10): checked against this game's code."
 
@@ -445,7 +445,7 @@ desc = "AI mode 39: a long wait of up to 150 frames (block +0x0E); it goes back 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_39_wait_long()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_39_wander (2026-12-10): checked against this game's code."
 
@@ -456,7 +456,7 @@ desc = "AI mode 40: with the opponent on a turnbuckle, the CPU runs (C-down) dir
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_40_dodge_dive()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_40 (2026-12-10): checked against this game's code."
 
@@ -467,7 +467,7 @@ desc = "AI mode 41: the CPU walks toward the corner where the opponent is climbi
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_41_move_from_corner()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_41 (2026-12-10): checked against this game's code."
 
@@ -478,7 +478,7 @@ desc = "AI mode 42: the CPU runs (d-pad toward the opponent's corner plus C-down
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_42_move_from_corner_run()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_42 (2026-12-10): checked against this game's code."
 
@@ -512,7 +512,7 @@ desc = "AI mode 45 (tag matches): the CPU walks toward its partner (slot ^ 1) wh
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_45_tag()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -522,7 +522,7 @@ desc = "AI mode 46: with the opponent on the floor, the CPU runs (C-down) and ho
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_46_go_outside()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_46 (2026-12-10): checked against this game's code."
 
@@ -533,7 +533,7 @@ desc = "AI mode 47: the CPU runs to the corner of the opponent's ring quarter (d
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_47_run_to_corner_and_climb()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_47 (2026-12-10): checked against this game's code."
 
@@ -556,7 +556,7 @@ desc = "AI mode 49 (tag matches): the CPU starts a run (C-down). At run step 2, 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_49_running_strike()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_49 (2026-12-10): checked against this game's code."
 
@@ -567,9 +567,9 @@ desc = "AI mode 50: the CPU holds a caught kick (state 0x5D, entered for situati
 status = "likely"
 pair = { game = "nomercy", addr = 0x800FE7C8, method = "table line-up, the functions paired by call graph (score 1.14)", status = "likely" }
 name_basis = ["code"]
-src_match = ["ai_pick_grapple_move", "likely", "call graph (score 1.14)"]
+src_match = ["ai_pick_strike_move", "likely", "call graph (score 1.14)"]
 proto = "void ai_mode_50_kick_catch()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_50_ai_pick_grapple_move (2026-12-10): checked against this game's code."
 
@@ -580,7 +580,7 @@ desc = "AI mode 51: when the CPU's kick has been caught (state 0x5E, situation 2
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_51_leg_caught()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_51 (2026-12-10): checked against this game's code."
 
@@ -591,7 +591,7 @@ desc = "AI mode 52: on the floor past the far side (z of 528 or more, set by ai_
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_52_walk_down()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_52 (2026-12-10): checked against this game's code."
 
@@ -602,7 +602,7 @@ desc = "AI mode 53: on the floor, the CPU walks along its side of the ring with 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_53_walk_to_centre()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_53 (2026-12-10): checked against this game's code."
 
@@ -613,7 +613,7 @@ desc = "AI modes 54 and 55 (from the favourite moves 175 / 176): depending on th
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_54_c_left_then_strike()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_54 (2026-12-10): checked against this game's code."
 
@@ -636,7 +636,7 @@ desc = "AI modes 57-60 (from the favourite moves 196 / 198 / 200 / 202): dependi
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_57_c_left_or_ground_hold()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_57 (2026-12-10): checked against this game's code."
 

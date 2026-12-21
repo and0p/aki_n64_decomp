@@ -21,8 +21,8 @@ so its `docs/` hold the earliest and widest system notes.
 
 [STATUS.md](STATUS.md) has the generated counts. Set up 2026-12-10; all 585 overlay functions were
 decompiled and audited by 2026-12-11, then consolidated (names, enums, fields, shared addresses, flag
-bits, readability; `docs/decomp_plan.md`, Consolidation section) and the main segment followed.
-`docs/decomp_log.md` and `docs/main_decomp_log.md` hold the per-function notes.
+bits, readability; `provenance/decomp_plan.md`, Consolidation section) and the main segment followed.
+`provenance/decomp_log.md` and `provenance/main_decomp_log.md` hold the per-function notes.
 
 ## Layout
 
@@ -33,10 +33,11 @@ bits, readability; `docs/decomp_plan.md`, Consolidation section) and the main se
 | `src/wt_host.h`, `wt_host.cpp` | the globals the code owns (the records, the handler context globals, the AI pointers) and the host hooks (sound, HUD) |
 | `src/wt_globals.h`, `wt_enums.h` (39 namespaces, including `ap::`, the anim-player byte offsets), `wt_state_ids.h`, `wt_ai_mode_ids.h` | generated from `symbols/` (`gen_globals.py`, `gen_enums.py`, `gen_states.py --game worldtour`) |
 | `src/wt_funcs.h` | declarations of every decompiled function (kept by `tools/decomp/decomp_integrate.py --game worldtour`) |
-| `src/wt_<system>.cpp` | the functions, in the file their Revenge counterpart is in (`rv_run.cpp` -> `wt_run.cpp`); `wt_new.cpp` for what has no decompiled Revenge counterpart, `wt_unsorted.cpp` for functions not understood yet |
+| `src/wt_<system>.cpp` | the functions, in the file their Revenge counterpart is in (`rv_run.cpp` -> `wt_run.cpp`). Functions without a counterpart were sorted into these files on 2026-12-20: most by an identical or similar name in an already-sorted file or by the files of their neighbours in address order (about 7 in 100 of the neighbour placements are expected to be wrong), the last 300 or so by their callers and what they do. `wt_new.cpp` and `wt_unsorted.cpp` (and their `main_` forms) exist only while a new batch is being integrated |
 | `src/wt_main_*.cpp` | the main segment, as the others' |
 | `symbols/` | the symbol files (`symbols/README.md` describes the shared format in full) |
 | `docs/` | the system notes (below) |
+| `provenance/` | records of how the decompilation was made: the batch plan, per-function logs, audits. Not needed to read the code |
 | `regions.toml` | the RAM regions a recording would hold |
 
 ## Conventions
@@ -71,8 +72,10 @@ animation lookup, the archive loader), `animation_states.md`, `grapples.md`, `ma
 `movement.md`, `arena.md`, `frame_loop.md`, `strikes.md`, `knockdown.md`, `ai.md`, `tag_team.md`,
 `outside_ring.md`, `body_parts.md`, `match_end.md`, `ida_database.md` (building the IDA database),
 `states_and_modes.md` (every state and AI mode beside the Revenge entry it lines up with),
-`anim_tags.json` (Andrew's hand tags for the generic animations 2901-3027), `decomp_plan.md`,
-`decomp_log.md`, `main_decomp_log.md`.
+`anim_tags.json` (Andrew's hand tags for the generic animations 2901-3027).
+
+`provenance/` holds `decomp_plan.md` (the batches and the consolidation passes), `decomp_log.md` and
+`main_decomp_log.md` (per-function notes).
 
 ## Tools
 

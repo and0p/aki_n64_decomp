@@ -504,4 +504,98 @@ void moveset_load(s32 slot, s32 file, u32 attrs) {
     moveset_unpack(slot, stack_buf, attrs);
 }
 
+// N64 0x800F0054: draws a frame. `paused` is the pause state.
+// - The HUD-hidden byte (0x800A44A0), the camera, the draw call for this frame's camera record (0x8015D7A0 + 8 x
+//   index; the view angle in radians, eye and target from 0x8015D8E4), the barrier; ring_tick(-1.0) unless
+//   paused.
+// - Per slot with a model: its shadow, its model (lifted by the float at 0x8009D630 + 2480 x slot when the next
+//   float's magnitude is over 400), and the light on one of them, rotating with the frame count (frame % slots ==
+//   the slot's place among the present ones).
+// - Unless paused, and with the HUD hidden only when replay_new_frame says so: the ropes, the objects and the
+//   glare.
+// - Then voices, shadows, scene nodes, the HUD, the results page, scene_draw and the wrestlers; gfx_sync, then
+//   flips the camera record and counts the frame.
+// No Mercy: match_draw (0x800E1E60) (found by this decomp; the group gave no counterpart). Here:
+// - the model lift is the float at 0x8009D630 + 2480 x slot when |the float at +4| > 400 (No Mercy:
+//   arena_ramp_height when the model z is past 800);
+// - arena_tick is ring_tick(-1.0);
+// - the unpaused block calls ropes_tick and glare_update around objects_draw, with replay_new_frame in place of
+//   replay_new_frame;
+// - the light nodes are 5500 bytes a slot (No Mercy 6160).
+void match_draw(s32 paused) {
+    mem_w8(A_HUD_HIDDEN, (u8)match_hud_hidden());  // the HUD hidden this frame (No Mercy's A_HUD_HIDDEN)
+    s32 pause_state = (s16)paused;
+    camera_update(pause_state);
+    s32 cam_index = mem_s32(0x801520F4);  // the camera record index, 0 / 1 (No Mercy's A_CAM_INDEX)
+    f32 angle = (f32)((f64)mem_f32(A_CAM_ROLL) * 0.017453292519943295);  // the view angle, degrees to radians
+    camera_view_build_no_horizon(A_CAMS + ((u32)cam_index << 3), angle,
+              mem_f32(A_CAM_VIEW_BLOCK), mem_f32(0x8015D8E8), mem_f32(0x8015D8EC),
+              mem_f32(A_CAM_VIEW_TARGET), mem_f32(0x8015D8F4), mem_f32(0x8015D8F8));  // eye, then target (the camera block)
+    barrier_update();
+    if (pause_state == 0)
+        ring_tick(-1.0f);  // No Mercy calls arena_tick() here
+    u32 present = 0;
+    for (u32 i = 0; i < 4; i++) {
+        if (mem_s16(A_SLOT_ROSTER + 2 * i) < 0)  // no model in the slot (No Mercy's A_SLOT_NAME)
+            continue;
+        s32 slot = (s16)i;
+        wrestler_node_modes_pick(slot);  // No Mercy's wrestler_node_modes_pick
+        f32 lift = 0.0f;
+        if ((f64)absf_b(mem_f32(0x8009D634 + 2480 * i)) > 400.0)
+            lift = mem_f32(A_MODEL_TRANS_Y + 2480 * i);
+        wrestler_model_update(slot, 90.0f, lift);  // No Mercy's wrestler_model_update
+        // divu: the frame count (0x801520F8) and the slot count (s16 0x8015D800, sign-extended) divide unsigned.
+        // The original traps (break) when the count is 0.
+        u32 n = (u32)(s32)mem_s16(A_WRESTLER_COUNT);
+        if (VP_REMU(mem_u32(0x801520F8), n) == present)
+            light_set(A_MODEL_NODES + 5500 * i, A_MATCH_LIGHT_POS, mem_u8(0x801520F0), mem_u8(0x801520F1));
+        present++;
+    }
+    if ((paused & 0xFFFF) == 0) {
+        if (mem_s8(A_HUD_HIDDEN) == 0 || replay_new_frame() != 0) {
+            ropes_tick();
+            objects_draw();
+            glare_update();
+        }
+    }
+    rumble_patterns_update((s16)(paused | mem_u16(A_RESULT_SHOWN)));  // 0x8016C010: the HUD held (the result shown)
+    scene_depth_update();
+    scene_nodes_sort(1);
+    hud_draw_all((s16)paused);
+    results_page_draw();
+    scene_draw();  // No Mercy's scene_draw
+    wrestler_models_load_tick();
+    gfx_sync(A_CAMS + ((u32)mem_s32(0x801520F4) << 3));
+    mem_w32(0x801520F4, mem_u32(0x801520F4) ^ 1);
+    mem_w32(0x801520F8, mem_u32(0x801520F8) + 1);
+}
+
+// N64 0x800E8A08: the music track for the match's winner: the highest slot whose bit is set in the cause word
+// 0x8009D5DC (bits 0-3), its character (roster_name_id; 0 with no bit set) and that character's track
+// (string_get_b), kept when it is 22-31 and 18 otherwise (also 18 for a character id <= 0).
+s32 winner_theme_track() {
+    s16 slot = -1;
+    u32 cause = mem_u32(A_RESULT_CAUSE);
+    for (u32 i = 0; i < 4; i++) {
+        if (cause & (1u << i))
+            slot = (s16)i;
+    }
+    s16 character;
+    if (slot < 0)
+        character = 0;
+    else
+        character = roster_name_id(slot);
+    if (character <= 0)
+        return 18;
+    s32 track = string_get_b(character);
+    if ((u16)(track - 22) >= 10)
+        track = 18;
+    return (s16)track;
+}
+
+// N64 0x800F051C: the s16 at 0x8015D960 (set by music_select).
+s32 music_selected() {
+    return mem_s16(A_MUSIC_SELECTED);
+}
+
 }  // namespace vpw2

@@ -152,7 +152,7 @@ void tex_pair_load(u32 pair, s16 file, s16 palette) {
 // N64 0x8000EF44: builds the display list of a HUD image node: the paletted image `image` (a texture / palette
 // pair filled by tex_pair_load: texture byte 0 width - 1, byte 1 height - 1, byte 2 format 1 = 8-bit CI else
 // 4-bit CI, texels at +8) drawn at screen (x, y). The first time (node +16 zero) it allocates the list: 2560 bytes
-// for an image with x == 0.0 (compared as doubles), else (u32)x * 8 bytes, attaches the node to layer 0, adds it
+// for an image with x == 0.0 (compared as doubles), else (u32)x * 8 bytes, gives the node a display record, adds it
 // to the draw list and sets +25. With no image the list is just G_ENDDL. Else: render mode, combiner, 1-cycle,
 // point filtering, no perspective correction; the palette loaded to TMEM 0x100 (16 colours for 4-bit, 256 for
 // 8-bit); dl_textured_rect in 64 x 32 (4-bit) or 32 x 32 (8-bit) tiles; then pipe sync, perspective correction
@@ -202,7 +202,7 @@ void hud_image_build(u32 node, u32 image, f32 x, f32 y) {
 }
 
 // N64 0x8000F33C: builds the full-screen fade quad of `node` in colour (r, g, b, alpha) (each the low byte). The
-// first time (node +16 zero) it allocates 768 bytes, attaches the node to layer 0, adds it to the draw list, sets
+// first time (node +16 zero) it allocates 768 bytes, gives the node a display record, adds it to the draw list, sets
 // the display record's f32 +36 to -60000.0f (0xC76A6000) and sets +25. The list: pipe sync, G_SETPRIMCOLOR, render
 // mode, primitive-colour combiner, 1-cycle, then 60 G_FILLRECTs of 4 lines each covering (0, 0)-(479, 240), pipe
 // sync, G_ENDDL.

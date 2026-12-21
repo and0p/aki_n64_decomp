@@ -180,4 +180,96 @@ s32 results_page_draw() {
     return 0;
 }
 
+// N64 0x80097EF4: builds the result message once (the winner's name(s) and the result line) and makes it
+// a text object. Runs only while 0x800EB1BE is negative; stores the argument there first.
+// - Stores the argument in 0x800EB1BE and clears 0x800F9AFA.
+// - Scans the four slots of the cause word (A_RESULT_CAUSE): bit 1 << i marks the winner (last one kept);
+//   bit 0x10 << i a loser (last one kept), counting the losers with a pad in (A_SLOT_PAD_IN).
+// - Team matches (high half of g_match_type 0x0200): an optional prefix (cause 0x400), then the winning
+//   pair's names (slots winner & ~1 and winner | 1, joined by 0x800E40F8, with 0x800E4100 between under
+//   cause 0x400), or slot 2's name alone when the winner is slot 2 and 0x8007E8D0 is 2.
+// - Otherwise: the name shown is the winner's, or the loser's when the winner has no pad in and exactly
+//   one loser has; under cause 0x400 a prefix first (0x800E40E0 for the winner, 0x800E4120 otherwise).
+// - The result line: 0x800E411C under cause 0x400; else by winner / no winner / whose name is shown.
+// - text_create(the buffer at 0x800EB1B8, 0x8008) into 0x800EB1B4, and 0x800EB1AC = 0.
+void results_screen(s16 health_gap) {
+    if (mem_s16(A_TEXT_B_SHOW) >= 0)  // 0x800EB1BE: s16, the result message is made (negative: not yet)
+        return;
+    s32 winner = -1;   // s3
+    s32 loser = -1;    // t0
+    s32 human_losers = 0;  // a3
+    u32 cause = mem_u32(A_RESULT_CAUSE);
+    mem_w16(A_TEXT_B_SHOW, (u16)health_gap);
+    mem_w16(A_PANELS_ON, 0);
+    for (u32 i = 0; i < 4; i++) {
+        if (cause & (1u << i)) {
+            winner = (s32)i;
+        } else if (cause & (16u << i)) {
+            loser = (s32)i;
+            if (mem_u32(A_SLOT_PAD_IN + 4 * i) != 0)
+                human_losers++;
+        }
+    }
+    u32 cursor = mem_u32(A_TEXT_B_BUF);  // 0x800EB1B8: u32, the message buffer (write cursor)
+    s32 shown = 0;  // s2: the slot whose name is shown (singles); set only where read
+    u32 line;       // the result line's string
+    if (g_match_type & match_type::Tag) {  // teams (lhu: the high half of the match type)
+        if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision) {
+            cursor = str_copy(cursor, 0x800E40E0);
+            mem_w16(A_TEXT_B_Y, (u16)(mem_u16(A_TEXT_B_Y) - 30));  // 0x800EB1B2: s16, the message's x?
+        }
+        if ((s16)winner >= 0) {
+            if ((s16)winner == 2 && mem_u32(A_MATCH_KIND) == match_kind::Handicap) {
+                // Slot 2 wins alone: its name only.
+                s16 roster = roster_name_id(2);
+                u32 name = attire_short_name(roster, mem_u32(0x8007E938));  // 0x8007E930[2]: slot 2's attire
+                cursor = str_copy(cursor, name);
+            } else {
+                s16 first = (s16)(winner & -2);
+                s16 roster = roster_name_id(first);
+                // 0x8007E930: u32[4], each slot's attire
+                u32 name = attire_short_name(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)first));
+                cursor = str_copy(str_copy(cursor, name), 0x800E40F8);
+                if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision)
+                    cursor = str_copy(cursor, 0x800E4100);
+                s16 second = (s16)(winner | 1);
+                roster = roster_name_id(second);
+                name = attire_short_name(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)second));
+                cursor = str_copy(cursor, name);
+            }
+        }
+        if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision)
+            line = 0x800E411C;
+        else if ((s16)winner < 0)
+            line = 0x800E4114;
+        else if ((s16)winner == 2 && mem_u32(A_MATCH_KIND) == match_kind::Handicap)
+            line = 0x800E4104;
+        else
+            line = 0x800E410C;
+    } else {
+        s16 winner_slot = (s16)winner;
+        if (winner_slot >= 0) {
+            bool pad_in = mem_u32(A_SLOT_PAD_IN + 4 * (s32)winner_slot) != 0;
+            shown = (pad_in || (s16)human_losers != 1) ? winner : loser;
+            if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision)
+                cursor = str_copy(cursor, (s16)shown == winner_slot ? 0x800E40E0 : 0x800E4120);
+            s16 shown_slot = (s16)shown;
+            s16 roster = roster_name_id(shown_slot);
+            // 0x8007E930: u32[4], each slot's attire
+            u32 name = attire_short_name(roster, mem_u32(A_SLOT_BANK_IN + 4 * (s32)shown_slot));
+            cursor = str_copy(cursor, name);
+        }
+        if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision)
+            line = 0x800E411C;
+        else if ((s16)winner < 0)
+            line = 0x800E4148;
+        else if ((s16)shown == (s16)winner)
+            line = 0x800E4104;
+        else
+            line = 0x800E413C;
+    }
+    str_copy(cursor, line);
+    mem_w32(A_TEXT_B_TEXT, text_create(mem_u32(A_TEXT_B_BUF), 0x8008));  // 0x800EB1B4: the message's text handle
+    mem_w16(A_TEXT_B_REC, 0);  // 0x800EB1AC: s16, the message's age?
+}
 }  // namespace revenge

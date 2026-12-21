@@ -1,8 +1,8 @@
 // ovl_c 0x80126624-0x801278DC (the menu overlay): the tournament screens' charts (the King of the Ring bracket with
 // its name plates, and the two-team series chart: lines pairing side A's five members with side B's, the win / loss
 // / draw marks), the Pay Per View card header's field texts, a text-in-a-box item drawer, and two small lookups.
-// Nothing here writes a match-relevant global. Static decomp from the asm (ovl_c IDA build), not yet run against a
-// recording; nothing calls these yet.
+// Nothing here writes a match-relevant global. Static decomp from the asm (ovl_c IDA build); nothing calls these
+// yet.
 //
 // Tournament data read here (main segment, see nm_ovlc_08.cpp's header):
 //   0x800A84F8  matches, 8 bytes each: s8 +2 result (0 not played, 1 side A won, 2 side B won, 3 draw), s8 +6 / +7

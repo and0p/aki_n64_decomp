@@ -1,7 +1,6 @@
 // Main-segment text objects (0x800090CC-0x8000A4DC): a text is a 28-byte slot of the table at *0x80091C84 (128
 // slots) holding a string and its 4-bit-per-pixel bitmap; text_create renders it once and later calls with the same
 // string and flags get the same slot. Also number formatting, the text TLUT display list and the font loader.
-// Static decomp, not yet run against a recording.
 #include "nm_main_text_objects.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"

@@ -1,6 +1,6 @@
 // ovl_a 0x800E347C-0x800E459F (as loaded beside ovl_c): moving menu data between the game's RAM tables and the save
 // image (the buffer whose address ovl_a keeps at 0x800F6134; flash_save_write puts it on flash). Bit-packed with
-// bits_read_lsb / bits_write_lsb and per-field width tables in ovl_a's data. Static decomp, not yet run against a recording.
+// bits_read_lsb / bits_write_lsb and per-field width tables in ovl_a's data.
 //
 // Save image layout as these functions use it (offsets from *0x800F6134):
 //   0      83 x 276: per wrestler 1-83, 4 saved attires of 68 bytes (attire_unpack, 0x800E28C8)

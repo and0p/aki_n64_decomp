@@ -99,4 +99,46 @@ u32 roster_blocks_ptr(s32 id) {
     return table + (u32)idx * 188;
 }
 
+// N64 0x80009964: the 66-byte name record of (character, b) (attire_get), its first string (+0).
+u32 string_get_a(s32 character, s32 b) {  // both passed on in full (a0 / a1 untouched)
+    return attire_get(character, b);
+}
+
+// N64 0x80009980: the name record of (character, bank) (attire_get) + 29: its second string.
+u32 string_get(s32 character, u32 bank) {
+    return attire_get(character, (s32)bank) + 29;
+}
+
+// N64 0x800099A0: the name record of (name, bank) (attire_get) + 45: its third field (the packed appearance the
+// models code unpacks).
+u32 profile_appearance(s32 name, s32 bank) {
+    return attire_get(name, bank) + 45;
+}
+
+// N64 0x80009A34: a byte 0-255 for a name id (the models code passes it on with the appearance). With the word
+// 0x8004138C clear: the position i of id among the 40 u16 ids at A_ENTRANT_ALLY_IDS picks byte +3 of the i-th
+// 244-byte record at 0x8008DC30; 128 when absent. Otherwise the u16 +0 of the 188-byte record roster_blocks_ptr gives:
+// v below 36 as is, else (v - 36) x 12; returned as that x 255 / 35.
+s32 profile_byte1(s32 name) {
+    if (mem_u32(0x8004138C) == 0) {  // heap pointer: the 188-byte records (0 when not loaded)
+        u32 p = A_ENTRANT_ALLY_IDS;
+        for (s32 i = 0; i < 40; i++, p += 2) {
+            if ((s32)mem_u16(p) == name)
+                return mem_u8(0x8008DC33 + 244u * (u32)i);  // byte +3 of a 244-byte record at 0x8008DC30
+        }
+        return 128;
+    }
+    u32 rec = roster_blocks_ptr(name);
+    s32 v = mem_u16(rec + 0);
+    s32 x = v + 60;
+    if (!(x < 96))
+        x = (v - 36) * 12 + 60;  // ? 36 and over: (v - 36) x 12, as the asm computes it
+    x -= 60;
+    return (x * 255) / 35;
+}
+
+// N64 0x80013C8C: slot's roster name id (s16[4] at 0x80073800, No Mercy's A_NAME_ID / A_ROSTER_NAME).
+s16 roster_name_id(s16 slot) {
+    return mem_s16(0x80073800 + 2u * (u32)(s32)slot);
+}
 }  // namespace wm2000

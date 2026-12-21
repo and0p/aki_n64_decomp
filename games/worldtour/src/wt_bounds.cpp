@@ -238,4 +238,78 @@ s32 run_step_keep_off_corner(Wrestler *w) {
     return 1;
 }
 
+// N64 0x800A4170: pushes w out of every other wrestler that overlaps it, and returns the slot of the first one
+// that does (-1 if none). The others come from wrestler_dist_list around w's point_120 (only wrestlers with one
+// of w's own flags_lo bits 0x1C, if w has any), nearest first.
+// - mask 0 means 0xF00 (both axes); mask & 0x300 keeps the x push, mask & 0xC00 the z push.
+// - A lying wrestler (flags_lo 0x10000) overlaps when the distance is at most lying_body_dist (its body
+//   ellipse along its facing) + 50, by that much; any other when the distance is at most 66, by 66 - distance.
+//   An overlap of exactly -1 (the "none" marker) counts as no overlap.
+// - mode 2: pushed straight away from the other wrestler (the list angle + 0x800) by a quarter of the overlap;
+//   mode 1: straight back from w's own facing by half the overlap; other modes: not moved.
+s8 wrestler_push_apart(Wrestler *w, u16 mask, s8 exclude, s16 mode) {
+    struct Entry {  // wrestler_dist_list's 12-byte entry
+        s8 slot;
+        u8 pad[3];
+        f32 distance;
+        s32 angle;
+    };
+    Entry list[4];  // sp+48
+    Vec3 step;      // sp+96
+    f32 overlap;    // sp+116
+    f32 divisor = 0.0f;  // sp+120 (only read in modes 1 and 2, which set it)
+    s8 first_slot;  // sp+127
+    step.y = 0.0f;  // ? sp+100 is never written by the original (vec_from_angle sets x and z only;
+                    // wrestler_translate reads only x and z)
+    if (mask == 0)
+        mask = btn::DPad;  // both axes
+    // need_flags: w's flags (hi, lo) & (0, 0x1C), passed as a 64-bit value
+    wrestler_dist_list(w, &w->point_120, list, (u64)(w->flags_lo & flags_lo::AnyPlace));
+    first_slot = -1;
+    for (s16 i = 0; i < 4; i++) {
+        if (list[i].slot == -1)
+            continue;
+        if (list[i].slot == exclude)
+            continue;
+        overlap = -1.0f;
+        // the slot comes from wrestler_dist_list, always 0..3 here
+        Wrestler *other = &g_wrestlers[list[i].slot];
+        // lying (flags_lo 0x10000; the original also tests flags_hi & 0: never)
+        if ((other->flags_lo & flags_lo::Down) != 0) {
+            f32 body_dist = lying_body_dist(&other->pos, &w->point_120, other->facing);  // sp+112
+            if ((f64)list[i].distance <= (f64)body_dist + 50.0)
+                overlap = (f32)(((f64)body_dist + 50.0) - (f64)list[i].distance);
+        } else {
+            // 0x800E7F90 / 0x800E7F98: f64 66.0
+            if ((f64)list[i].distance <= 66.0)
+                overlap = (f32)(66.0 - (f64)list[i].distance);
+        }
+        if ((f64)overlap == -1.0)
+            continue;
+        if (mode == 2) {
+            s32 angle = angle_add(list[i].angle, 2048);
+            vec_from_angle(angle, overlap, &step);
+            divisor = 4.0f;
+        }
+        if (mode == 1) {
+            s32 angle = angle_add(w->facing, 2048);
+            vec_from_angle(angle, overlap, &step);
+            divisor = 2.0f;
+        }
+        if (mode == 2 || mode == 1) {
+            if ((mask & (btn::DLeft | btn::DRight)) != 0)  // d-pad left / right: the x axis
+                step.x = step.x / divisor;
+            else
+                step.x = 0.0f;
+            if ((mask & (btn::DUp | btn::DDown)) != 0)  // d-pad up / down: the z axis
+                step.z = step.z / divisor;
+            else
+                step.z = 0.0f;
+            wrestler_translate(w, &step);
+        }
+        if (first_slot == -1)
+            first_slot = list[i].slot;
+    }
+    return first_slot;
+}
 }  // namespace wt

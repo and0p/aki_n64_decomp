@@ -394,4 +394,171 @@ void wrestler_translate(Wrestler *w, const Vec3 *delta) {
     }
 }
 
+// N64 0x801400F8: the body of a lying wrestler for collision.
+// - An ellipse with half-width 36 (rx) and as half-length a quarter of the longest pair of xz joint
+//   segments (rz, at least 29.7), along the mean angle of that pair.
+// - Centred rz along that angle from the midpoint of two joints (8 and 15, or 9 and 17 when one of
+//   the later pairs wins).
+// - Joints are the 16-byte points at +0xB8 + 16 * n (x at +0, z at +8).
+// - The third argument is not read (the register is overwritten before any use).
+void lying_body_axis(Wrestler *w, Body *out, s32 unused) {
+    (void)unused;
+    // ? joint n's x / z at +0xB8 + 16 * n / +0xC0 + 16 * n (joint 1 is point_120)
+#define VP_JX(n) wf<f32>(w, 0xB8u + 16u * (u32)(n))
+#define VP_JZ(n) wf<f32>(w, 0xC0u + 16u * (u32)(n))
+    XzSeg segs[8];
+    xz_seg(VP_JX(5), VP_JZ(5), VP_JX(15), VP_JZ(15), &segs[0]);
+    xz_seg(VP_JX(5), VP_JZ(5), VP_JX(8), VP_JZ(8), &segs[1]);
+    xz_seg(VP_JX(1), VP_JZ(1), VP_JX(15), VP_JZ(15), &segs[2]);
+    xz_seg(VP_JX(1), VP_JZ(1), VP_JX(8), VP_JZ(8), &segs[3]);
+    xz_seg(VP_JX(15), VP_JZ(15), VP_JX(17), VP_JZ(17), &segs[4]);
+    xz_seg(VP_JX(8), VP_JZ(8), VP_JX(9), VP_JZ(9), &segs[5]);
+    xz_seg(VP_JX(5), VP_JZ(5), VP_JX(17), VP_JZ(17), &segs[6]);
+    xz_seg(VP_JX(5), VP_JZ(5), VP_JX(9), VP_JZ(9), &segs[7]);
+    XzSeg seg_far, seg_near;  // the chosen pair (sp+0x90 / sp+0xA0)
+    s32 j_far = 15;
+    s32 j_near = 8;
+    if (segs[2].dist + segs[3].dist < segs[0].dist + segs[1].dist) {
+        seg_far = segs[0];
+        seg_near = segs[1];
+    } else {
+        seg_far = segs[2];
+        seg_near = segs[3];
+    }
+    if (seg_far.dist + seg_near.dist < segs[4].dist + segs[5].dist) {
+        seg_far = segs[4];
+        seg_near = segs[5];
+        j_far = 17;
+        j_near = 9;
+    }
+    if (seg_far.dist + seg_near.dist < segs[6].dist + segs[7].dist) {
+        seg_far = segs[6];
+        seg_near = segs[7];
+        j_far = 17;
+        j_near = 9;
+    }
+    s32 diff = xz_angle_wrap(seg_far.angle - seg_near.angle);
+    out->angle = xz_angle_sext12(diff / 2 + seg_near.angle);
+    out->rx = 36.0f;
+    out->rz = (f32)((f64)(seg_far.dist + seg_near.dist) * 0.25);
+    out->ry = 0.0f;  // stored as the integer word 0
+    if ((f64)out->rz < 29.7)
+        out->rz = 29.7f;
+    f32 jn_x = VP_JX(j_near), jf_x = VP_JX(j_far);
+    f32 mid_x = (f32)((f64)(jn_x - jf_x) * 0.5 + (f64)jf_x);
+    f32 jn_z = VP_JZ(j_near), jf_z = VP_JZ(j_far);
+    f32 mid_z = (f32)((f64)(jn_z - jf_z) * 0.5 + (f64)jf_z);
+#undef VP_JX
+#undef VP_JZ
+    // The offset (0, 0, rz) turned by the angle (an inlined point-at-offset).
+    f32 off_x = 0.0f;  // stored as the integer word 0 and read back as f32
+    f32 off_z = out->rz;
+    f32 radians = (f32)((f64)out->angle * 0.0015339807878856412);
+    f32 cosine = cosf_n64(radians);
+    f32 sine = sinf_n64(radians);
+    out->center.x = mid_x + (off_x * cosine + off_z * sine);
+    out->center.y = 0.0f;  // stored as the integer word 0
+    out->center.z = mid_z + (off_z * cosine - off_x * sine);
+}
+
+// N64 0x80142C74: moves the wrestler by delta: the position, joints 1-19 (+0xB8 + 16 * n) and the 19
+// matching points of the array the word at +0x248 points to (x, then z, then y, each).
+void wrestler_translate_xyz(Wrestler *w, const Vec3 *delta) {
+    w->pos.x = w->pos.x + delta->x;
+    w->pos.z = w->pos.z + delta->z;
+    w->pos.y = w->pos.y + delta->y;
+    for (s32 i = 1; i < 20; i++) {
+        u32 joint = 0xB8u + 16u * (u32)i;
+        wf<f32>(w, joint) = wf<f32>(w, joint) + delta->x;
+        wf<f32>(w, joint + 8) = wf<f32>(w, joint + 8) + delta->z;
+        wf<f32>(w, joint + 4) = wf<f32>(w, joint + 4) + delta->y;
+        // the pointer at +0x248 is read again for each of the three
+        u32 point = w->joint_pts2 + 16u * (u32)i;
+        mem_wf32(point, mem_f32(point) + delta->x);
+        point = w->joint_pts2 + 16u * (u32)i;
+        mem_wf32(point + 8, mem_f32(point + 8) + delta->z);
+        point = w->joint_pts2 + 16u * (u32)i;
+        mem_wf32(point + 4, mem_f32(point + 4) + delta->y);
+    }
+}
+
+// N64 0x800F98C4: the contact list for the wrestler-against-wrestler push: up to four 44-byte
+// entries {slot, angle, dist, Body} for the other live wrestlers w can touch, nearest first (unused:
+// slot -1).
+// - w's own body goes into entry 3's body.
+// - A body is lying_body_axis's (lying) for a wrestler with flags5c 0x200 or flags8a 0x2000, else a 33 x 33
+//   ellipse turned by facing round point_120 (with the word at +0xD4).
+// - Another wrestler counts when it is not w (by slot), lacks flags8a 0x40, and the two share a flags5c place:
+//   w's bits within its 0x78, either has 0x100, w 0x10 with it 0x40, or w 0x40 with it 0x10.
+// - Angle and distance are line_xz from w's body centre to its body centre.
+void wrestler_contact_list(Wrestler *w, void *out) {
+    // One entry of the list (as vp_bounds.cpp's MoveContact; a stack record, no address of its own).
+    struct Contact {
+        s32 slot;   // +0x00: the other wrestler's slot, -1 unused
+        s32 angle;  // +0x04: the angle from w's body centre (line_xz)
+        f32 dist;   // +0x08: the distance from w's body centre (line_xz)
+        Body body;  // +0x0C: the other wrestler's body
+    };
+    static_assert(sizeof(Contact) == 44, "Contact size");
+    Contact *entries = (Contact *)out;
+    for (s32 k = 3; k >= 0; k--)
+        entries[k].slot = -1;
+    // w's own body, into entry 3.
+    if ((w->flags5c & flags5c::Down) || (w->flags8a & flags8a::InMove)) {
+        lying_body_axis(w, &entries[3].body, 0);
+    } else {
+        entries[3].body.ry = 0.0f;
+        entries[3].body.angle = w->facing;
+        entries[3].body.rx = 33.0f;
+        entries[3].body.rz = 33.0f;
+        entries[3].body.center = w->point_120;
+        entries[3].body.w1c = w->point_120_w;
+    }
+    s32 n = 0;
+    Contact *next = entries;
+    for (s32 i = 0; i < 4; i++) {
+        Wrestler *o = &g_wrestlers[i];
+        if (o->roster_id == -1)  // an empty slot
+            continue;
+        if (o->slot == w->slot)
+            continue;
+        u16 other_place = o->flags5c;
+        u16 own_place = w->flags5c;
+        bool share = (own_place & (other_place & flags5c::AnyPlace)) != 0 ||
+                     ((own_place | other_place) & flags5c::BetweenPlaces) != 0 ||
+                     ((own_place & flags5c::OnApron) && (other_place & flags5c::RaisedPlace)) ||
+                     ((own_place & flags5c::RaisedPlace) && (other_place & flags5c::OnApron));
+        if (!share)
+            continue;
+        if (o->flags8a & flags8a::Airborne)
+            continue;
+        if ((o->flags5c & flags5c::Down) || (o->flags8a & flags8a::InMove)) {
+            lying_body_axis(o, &next->body, 0);
+        } else {
+            next->body.rx = 33.0f;
+            next->body.rz = 33.0f;
+            next->body.ry = 0.0f;
+            next->body.angle = o->facing;
+            next->body.center = o->point_120;
+            next->body.w1c = o->point_120_w;
+        }
+        struct { f32 dx, dist, dz; s32 angle; } seg;
+        line_xz(&entries[3].body.center, &next->body.center, &seg);
+        next->slot = i;
+        next->angle = seg.angle;
+        next->dist = seg.dist;
+        n++;
+        next++;
+    }
+    // Selection sort, nearest first: swaps when a later entry is strictly nearer.
+    for (s32 i = 0; i < n - 1; i++) {
+        for (s32 j = i + 1; j < n; j++) {
+            if (entries[j].dist < entries[i].dist) {
+                Contact held = entries[i];
+                entries[i] = entries[j];
+                entries[j] = held;
+            }
+        }
+    }
+}
 }  // namespace vpw2

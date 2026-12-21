@@ -17,8 +17,8 @@ void audio_voices_set(s32 mask, s32 value);                             // 0x800
 s32 func_800276F8(s32 flags);                                           // 0x800276F8: music library: anything still playing
 void func_80027778(u32 handle, s16 speed);                              // 0x80027778: music library: stop a handle
 s32 func_8002782C(u32 handle);                                          // 0x8002782C: music library: channels playing a handle
-void func_80027884(u32 handle, s16 vol);                                // 0x80027884: music library: the volume of a handle
-s32 audio_sfx_start(s32 handle, s32 vol);                               // 0x80027A50: music library (bulk.toml name): writes vol (0-127) and 255 into each voice playing handle
+void func_80027884(u32 handle, s16 vol);                                // 0x80027884: music library: sets a handle's volume (128 the default); the original returns the number of channels
+s32 audio_sfx_start(s32 handle, s32 vol);                               // 0x80027A50: music library (bulk.toml name): sets the base reverb (vol: 0-127, not a volume) of each voice playing handle, returns how many
 void func_80027AD8(u32 pbank, u32 wbank_rom);                           // 0x80027AD8: music library: pointer bank init
 void func_80027CA0(u32 fxbank);                                         // 0x80027CA0: music library: effect bank init
 void func_80027D38(u32 fxbank);                                         // 0x80027D38: music library: effect bank select
@@ -47,7 +47,7 @@ void func_80034618(u32 pads);                                           // 0x800
 s32 osContInit(u32 mq, u32 bitpattern, u32 status);                     // 0x80034770
 s32 func_80034A80(u8 ch);                                               // 0x80034A80: likely osContSetCh (clamps to 4, last command 0xFE)
 u32 virt_to_phys(u32 addr);                                             // 0x80034AE0: osVirtualToPhysical (from_revenge.toml name)
-void func_80034B50(f32 *m, f32 angle, f32 x, f32 y, f32 z);             // 0x80034B50: likely guRotateF (calls 0x80038A60)
+void func_80034B50(f32 *m, f32 angle, f32 x, f32 y, f32 z);             // 0x80034B50: guAlignF by its code: turns the model's -z axis to (x, y, z), rolled by angle in degrees; identity when x = z = 0
 void mtx_look_at(f32 *m, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, f32 ux, f32 uy, f32 uz); // 0x80035040: guLookAtF-shaped: a view from eye (ex, ey, ez) toward (ax, ay, az) with up (ux, uy, uz)
 void mtx_mul4(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale); // 0x80035750: guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale
 void mtx_perspective(f32 *m, u16 *persp_norm, f32 fovy, f32 aspect, f32 znear, f32 zfar, f32 scale); // 0x800359D0: guPerspectiveF-shaped; *persp_norm = the RSP perspNorm

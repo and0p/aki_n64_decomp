@@ -173,7 +173,7 @@ s32 results_page_draw() {
         u32 display_rec = mem_u32(A_TEXT_LAYER_NODE_DISP);
         mem_w32(display_rec, mem_u32(display_rec) | 0x80);
     }
-    mem_w32(0x8003EFB0, 0);  // ? main segment word, meaning unknown (No Mercy's 0x80045978)
+    mem_w32(0x8003EFB0, 0);  // text_create's bitmap byte count (No Mercy's 0x80045978)
     return 0;
 }
 

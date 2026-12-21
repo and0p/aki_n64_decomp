@@ -1,6 +1,6 @@
 // Main segment 0x80000400-0x800017D0: boot (entry stub, boot thread, idle thread), ROM DMA and overlay loading, the
 // heap allocator, the scheduler (a modified libultra sched.c with VI, audio and graphics threads), the graphics set-up,
-// and the render-node / display-record helpers. Static decomp from the asm, not yet run against a recording.
+// and the render-node / display-record helpers.
 #include "nm_main_boot.h"
 #include "nm_libultra.h"
 #include "nm_main_objects_draw.h"
@@ -709,8 +709,8 @@ void draw_list_add_unique(u32 node) {
     mem_w16(A_DRAW_LIST_N, (u16)(n + 1));
 }
 
-// N64 0x80001684: gives the node a display record (+20; allocated if it has none), sets its layer (+27, byte), the
-// record's next (+8) = 0, node (+4) and +52 = node +16, then 0x800018A4 on the node.
+// N64 0x80001684: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
+// the record's next (+8) = 0, node (+4) and +52 = node +16, then 0x800018A4 on the node.
 void node_attach_display(u32 node, s32 layer) {
     u32 rec = mem_u32(node + 20);
     if (rec == 0) {

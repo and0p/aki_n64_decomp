@@ -1,0 +1,10 @@
+dj-segment 1
+id: 94c9030e-6a11-43f6-bed2-a85701dd4e3b
+parent: 6168d7a1-5a97-41ba-83de-00c8f3b7aa70
+frames: 30
+title: Tag
+tags: hub cfg-exhibition-tag-v1
+nm-situation: Tag match at the bell: P1 (The Rock) and P3 (The Undertaker) are legal; P2 (Steve Austin) and P4 (Kane) wait on their aprons
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && s32(RAM:0x15a3ac) == 1 && (u8(RAM:0x159a79) & 0x10) != 0 && (u8(RAM:0x15a129) & 0x10) != 0 && u16(RAM:0x159a12) == 1 && u16(RAM:0x15a0c2) == 1 && u16(RAM:0x159d6a) == 2 && u16(RAM:0x15a41a) == 2
+---
+0 [EVENT] Tag match ready

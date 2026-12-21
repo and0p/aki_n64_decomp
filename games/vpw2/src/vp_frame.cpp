@@ -782,7 +782,7 @@ void wrestler_reset(s32 slot, s32 roster, s32 mode) {
     w->flags_72 = 0;
     w->flags5c = 0;
     w->flags88 = 0;
-    w->idle_flags = 0;
+    w->tag_place_flags = 0;
     w->flags8a = 0;
     w->flags8c = 0;
     w->pos.y = 90.0f;
@@ -1525,7 +1525,7 @@ s32 match_end_start(s32 winner, s32 loser, u32 code) {
 
 // N64 0x8014261C: plays a recorded frame back (the 600-frame records: wrestlers at 0x8015DD50,
 // 7200 bytes a slot, 12 a frame; objects at 0x80164DD0, 48 bytes a frame, 12 an object), for a
-// pause's replay and the end replay. Rendering only.
+// move's instant replay and the end replay. Rendering only.
 // - Frame bits 0x08: the rope push and the saved word +0x20 of the end-replay block into 0x8016C012
 //   (else with 0x00C0 cleared).
 // - Per occupied slot: hidden when the recorded animation is -1, else shown, the animation loaded
@@ -1542,9 +1542,9 @@ s32 match_end_start(s32 winner, s32 loser, u32 code) {
 //   word is passed whole (No Mercy keeps its low 10 bits, signed, times 4).
 // - The recorded +2 / +4 go to the pose's z / y (No Mercy y / z).
 // - anim_load gets the frame (flags & 0x3FE) as a third argument.
-// - No crowd / lights / pyro (slot 0's bits 0x2000 / 0x1000 / 0x800, frame bits 0x100000) at all.
+// - No breakable tables (slot 0's bits 0x2000 / 0x1000 / 0x800, frame bits 0x100000) at all.
 // - Four objects (No Mercy seven), the holder byte passed signed whole (No Mercy keeps 3 bits, sign
-//   from bit 2), no ladder camera.
+//   from bit 2), no ladder hinge.
 // - The slow-motion bit is 0x20000 (No Mercy 0x40000).
 // - A running countdown only ORs 0xF8 (No Mercy also clears 0x1000F8 first); a finished one clears
 //   all frame bits (No Mercy keeps 0x80000).
@@ -1962,7 +1962,7 @@ void run_in_check() {
     }
 }
 
-// N64 0x80142BA0: 1 while frame bits 0x02 (play paused / HUD hidden) are set, unless the match flag
+// N64 0x80142BA0: 1 while frame bits 0x02 (a replay is playing, HUD hidden) are set, unless the match flag
 // byte 0x80175791 has 0x04 or 0x08 (then 0).
 // No Mercy: match_hud_hidden (0x80131BA0). Tests the match flag byte 0x80175791 & 0xC first and
 // returns 0 when either is set; No Mercy tests only the frame bits.
@@ -1972,4 +1972,358 @@ s32 match_hud_hidden() {
     return (mem_u32(A_FRAME_BITS) & frame_bits::Replaying) != 0 ? 1 : 0;  // the frame bits (No Mercy's g_frame_bits)
 }
 
+// N64 0x800EAA28: builds the match HUD (the role of No Mercy's hud_init, 0x800DDB10; called from the match set-up
+// with a count it never reads). With 0x8003FDB0 zeroed until the end:
+// - The panel count 0x8015D788 = the byte table 0x80152028 at the s32 0x800A3140; 0x8016C010 / 14 / 18 =
+//   0 / 1 / 0, 0x8015A444 and 0x8015AFE2 = 0; 0x8016C016 = 1 when fewer than 3 panels and 0x800A4053 is set,
+//   else 0.
+// - The 5 clock glyph nodes 0x80159CA0 (220 apart), each an empty box at x 32, hidden at depth -3000; the clock
+//   glyph textures 0x8015A0F0[11] (files 864-874, palette 863).
+// - Node 0x80159B10: an empty box at x 192, hidden at -3000; its +0x10 buffer freed, three 2560-byte buffers at
+//   0x80159BEC; 0x80159C8A = 128, 0x80159C8C.. cleared, 0x80159C90 = 111, 0x80159C88 = 0.
+// - 18 textures 0x80159BF8 (files 1193 + 2k + b, palettes 1192 + 2k + b, b from the byte table 0x8015202C at
+//   0x800A4053), greyed when 0x8003FDB0 is 1.
+// - Three pairs of tinted digit sprites 0x8015A308 (files 880-882, palette 879) and 0x8015A3A8 (876-878 / 875);
+//   screen nodes 0x8015A228 and 0x8015A148.
+// - Twice (520 bytes apart): ten tinted sprites 0x8015A7C0 (files 904 + 2k, palettes 903 + 2k) and 0x8015ABD0
+//   (884 + 2k / 883 + 2k); screen nodes 0x8015A600 and 0x8015A448 (+220).
+// - 0x8015AFE2 / E0 / EC = -1, 0x8015AFEE = 0; 15 sprite pairs 0x8015B1B0 / 0x8015B4C0, tinted from the s16
+//   table 0x80151C08 / u16 table 0x80151C28 (file v + 1, palette v) where the first entry is > 0; screen nodes
+//   0x8015B0D0, 0x8015AFF0; 0x8015B7CC / D0 / D2 / D4 = -1.
+// - Textures 0x8015D138[20] (files 923-942, palette 943); 4 sprites 0x8015D1D8 with screen nodes 0x8015CDC8,
+//   bytes 0x8015D2A8[4] = -1.
+// - 0x8015BB78[4] cleared; 0x8015BB98 / A0 (970 / 971, palette 960); 20 palettes 0x8015BBA8 (file 0, palettes
+//   from the s16 table 0x80151E78); 0x8015C090 / 98 / A0 (973 / 972, 975 / 974, 977 / 976); 2 at 0x8015C318
+//   from the u16 table 0x80151E5C, or 0x80151E60 with g_match_type 0x8000 (file v + 1, palette v); with
+//   g_match_rules 0x10000, 16 pairs 0x8015C768 / 0x8015C7E8 (files 1048 + k, palettes 1047 / 1046).
+// - Sprite 0x8015C950 bound to 0x8015C320, drawn once at (64, 24), scale 2 x 1, through screen node 0x8015C870.
+// - Per slot i:
+//   - sprite 0x8015BC48 + 52i bound to the texture 0x8015BB78 + 8i: file 970 / palette 961 unless
+//     0x800A0730[i] > 0, then 964 + the s8 tables 0x80151EA0 (slots 0-1, or slot 0) / 0x80151EA8 at
+//     0x800A24B0[i]: with g_match_type 0x100 slot 0 palette 944, the others 948; with 0x400 the palette from the
+//     s16 table 0x80151E78 at 4 x 0x800A24B0[i]; else 945 (slots 0-1) / 949;
+//   - screen nodes 0x8015B808, 0x8015C988, 0x8015BD20 (+220i) with sprite 0x8015CCF8 + 52i;
+//   - sprites 0x8015C0A8 / 0x8015C178 / 0x8015C248 (+52i) bound to 0x8015C090 / 98 / A0;
+//   - sprite 0x8015C698 + 52i with screen node 0x8015C328 + 220i, bound (when 0x800A0730[i] > 0) to 0x8015C318,
+//     or with g_match_rules 0x10000 to 0x8015C768.
+// - hud_slots_layout, hud_layout_init, then 0x8003FDB0 restored.
+void match_hud_init(s32 count) {
+    (void)count;  // the original never reads a0
+    // ? saved, zeroed and restored like No Mercy's 0x80047EB0 in hud_init
+    u16 saved_greyscale = mem_u16(A_TLUT_GREYSCALE);
+    mem_w16(A_TLUT_GREYSCALE, 0);
+    u8 panels = mem_u8(0x80152028 + (u32)mem_s32(A_MATCH_KIND));  // panel count by 0x800A3140 (the match kind)
+    mem_w16(A_RESULT_SHOWN, 0);
+    mem_w16(A_PLAY_LOCK, 1);
+    mem_w16(A_PANELS_ON, 0);
+    mem_w16(A_HUD_PIN_COUNT, 0);
+    mem_w16(A_CO_COUNT, 0);
+    mem_w16(A_HUD_PANEL_COUNT, panels);  // the HUD panel count (No Mercy's A_HUD_PANELS); hud_slots_layout reads it
+
+    // The 5 clock glyph nodes: empty boxes at x 32, hidden, depth -3000.
+    for (u32 i = 0; i < 5; i++) {
+        u32 node = A_HUD_CLOCK_NODES + 220 * i;
+        node_init(node, 5, 0.0f, 0.0f, 0.0f);
+        hud_image_build(node, 0, 32.0f, 0.0f);  // x: the f64 32.0 at 0x80154838, rounded to f32
+        node_tree_update(node);
+        u32 disp = mem_u32(node + 20);
+        mem_w32(disp, mem_u32(disp) | 0x80);
+        mem_wf32(mem_u32(node + 20) + 36, -3000.0f);  // 0xC53B8000
+    }
+    for (u32 i = 0; i < 11; i++)
+        tex_pair_load(A_DIGIT_GLYPHS + 8 * i, (s16)(864 + i), 863);  // the clock glyph textures
+    if (mem_u16(A_HUD_PANEL_COUNT) < 3 && mem_u8(A_OPT_4053) != 0)
+        mem_w16(A_HUD_CAPTIONS_ON, 1);
+    else
+        mem_w16(A_HUD_CAPTIONS_ON, 0);
+
+    mem_w8(A_HUD_CAPTION_TIMER, 0);
+    mem_w8(A_HUD_CAPTION_STEP, 0);
+    mem_w16(A_HUD_CAPTION_SLIDE, 0);
+    mem_w16(A_HUD_CAPTION_Y, 111);
+    mem_w8(A_HUD_CAPTION_KIND, hud_caption::None);
+    mem_w8(A_HUD_CAPTION_GLYPH, 0);
+    node_init(A_HUD_CAPTION_NODE, 5, 0.0f, 0.0f, 0.0f);
+    hud_image_build(A_HUD_CAPTION_NODE, 0, 192.0f, 0.0f);
+    node_tree_update(A_HUD_CAPTION_NODE);
+    {
+        u32 disp = mem_u32(A_HUD_CAPTION_NODE_DISP);  // node 0x80159B10 + 0x14
+        mem_w32(disp, mem_u32(disp) | 0x80);
+        mem_wf32(mem_u32(A_HUD_CAPTION_NODE_DISP) + 36, -3000.0f);  // 0xC53B8000
+    }
+    mem_w16(A_HUD_CAPTION_FLAGS, hud_caption_flags::Parked);
+    heap_free(mem_u32(A_HUD_CAPTION_NODE_DL));  // node 0x80159B10 + 0x10
+    mem_w32(A_HUD_CAPTION_NODE_DL, 0);
+    for (u32 i = 0; i < 3; i++)
+        mem_w32(A_HUD_CAPTION_BUFS + 4 * i, heap_alloc(2560));
+    mem_w16(A_HUD_CAPTION_BUF_INDEX, 0);
+
+    // 18 textures; the file and palette move with the byte table 0x8015202C at 0x800A4053 (re-read each time).
+    for (u32 i = 0; i < 18; i++) {
+        u8 file_offset = mem_u8(0x8015202C + mem_u8(A_OPT_4053));
+        tex_pair_load(A_HUD_CAPTION_GLYPHS + 8 * i, (s16)(file_offset + 2 * i + 1193),
+                         (s16)(file_offset + 1192 + 2 * i));
+        if (mem_u16(A_TLUT_GREYSCALE) == 1)  // ? zeroed above; only true if a callee sets it
+            tlut_greyscale(mem_u32(0x80159BFC + 8 * i), 16);
+    }
+
+    // Three pairs of tinted sprites.
+    for (u32 i = 0; i < 3; i++) {
+        u32 sprite = A_HUD_PIN_SPRITES + 52 * i;
+        hud_sprite_alloc(sprite, 2);
+        texture_load(sprite, (s16)(880 + i), 879);
+        hud_sprite_tint(sprite);
+        u32 shadow = A_HUD_PIN_SHADOW_SPRITES + 52 * i;
+        hud_sprite_alloc(shadow, 2);
+        texture_load(shadow, (s16)(876 + i), 875);
+        hud_sprite_tint(shadow);
+    }
+    hud_screen_node(A_HUD_PIN_SHADOW_NODE);
+    hud_screen_node(A_HUD_PIN_NODE);
+
+    // Twice (520 bytes apart): ten pairs of tinted sprites, then two screen nodes (220 apart).
+    for (u32 copy = 0; copy < 2; copy++) {
+        for (u32 k = 0; k < 10; k++) {
+            u32 sprite = A_CO_SPRITES + 520 * copy + 52 * k;
+            hud_sprite_alloc(sprite, 2);
+            texture_load(sprite, (s16)(904 + 2 * k), (s16)(903 + 2 * k));
+            hud_sprite_tint(sprite);
+            u32 shadow = A_CO_SHADOW_SPRITES + 520 * copy + 52 * k;
+            hud_sprite_alloc(shadow, 2);
+            texture_load(shadow, (s16)(884 + 2 * k), (s16)(883 + 2 * k));
+            hud_sprite_tint(shadow);
+        }
+        hud_screen_node(A_CO_SHADOW_NODES + 220 * copy);
+        hud_screen_node(A_CO_NODES + 220 * copy);
+    }
+    mem_w16(A_CO_COUNT, 0xFFFF);
+    mem_w16(A_CO_STEP, 0xFFFF);
+    mem_w16(A_RESULT_MSG_KIND, result_msg::None);
+    mem_w16(A_RESULT_MSG_DELAY, 0);
+
+    // 15 sprite pairs, loaded and tinted only where the s16 table 0x80151C08 has a file.
+    for (u32 k = 0; k < 15; k++) {
+        u32 sprite = A_CLOCK_EVENT_SPRITES + 52 * k;
+        u32 layer_sprite = A_CLOCK_EVENT_LAYER_SPRITES + 52 * k;
+        hud_sprite_alloc(sprite, 2);
+        hud_sprite_alloc(layer_sprite, 2);
+        s16 palette_id = mem_s16(0x80151C08 + 2 * k);
+        if (palette_id > 0) {
+            texture_load(sprite, (s16)(palette_id + 1), palette_id);
+            hud_sprite_tint(sprite);
+            u16 layer_palette = mem_u16(0x80151C28 + 2 * k);
+            texture_load(layer_sprite, (s16)(layer_palette + 1), (s16)layer_palette);
+            hud_sprite_tint(layer_sprite);
+        }
+    }
+    hud_screen_node(A_CLOCK_EVENT_LAYER_NODE);
+    hud_screen_node(A_CLOCK_EVENT_NODE);  // the original writes 0x8015B7CC.. below between this node's +0x24 and +0x20 stores
+    mem_w16(A_CLOCK_EVENT, 0xFFFF);
+    mem_w16(A_MSG_REFRESH_TIMER, 0xFFFF);
+    mem_w16(A_MSG_REFRESH_VALUE, 0xFFFF);
+    mem_w16(A_MSG_REFRESH_SHOWN, 0xFFFF);
+
+    for (u32 i = 0; i < 20; i++)
+        tex_pair_load(A_BLOWS_PAIRS + 8 * i, (s16)(923 + i), 943);
+    for (u32 i = 0; i < 4; i++) {
+        hud_sprite_alloc(A_BLOWS_SPRITES + 52 * i, 1);
+        hud_screen_node(A_BLOWS_NODES + 220 * i);
+        mem_w8(A_BLOWS_SHOWN + i, 0xFF);
+    }
+
+    for (u32 k = 0; k < 32; k += 8) {  // the per-slot texture records 0x8015BB78[4]
+        mem_w32(A_PANEL_PAIRS + k, 0);
+        mem_w32(0x8015BB7C + k, 0);
+    }
+    tex_pair_load(A_PANEL_TEMPLATES, 970, 960);
+    tex_pair_load(0x8015BBA0, 971, 960);
+    for (u32 k = 0; k < 20; k++) {
+        mem_w32(A_PALETTES + 8 * k, 0);
+        tex_pair_load(A_PALETTES + 8 * k, 0, mem_s16(0x80151E78 + 2 * k));
+    }
+    tex_pair_load(A_BADGE_SPECIAL_ALT_PAIR, 973, 972);
+    tex_pair_load(A_BADGE_SPECIAL_PAIR, 975, 974);
+    tex_pair_load(A_BADGE_EMPTY_PAIR, 977, 976);
+    const u32 icon_table = (g_match_type & match_type::Demo) ? 0x80151E60 : 0x80151E5C;
+    for (u32 k = 0; k < 2; k++) {
+        u16 icon_palette = mem_u16(icon_table + 2 * k);
+        tex_pair_load(A_HUD_ICON_PAIRS + 8 * k, (s16)(icon_palette + 1), (s16)icon_palette);
+    }
+    if (g_match_rules & match_rules::PointRule) {
+        for (u32 k = 0; k < 16; k++) {
+            s16 mark_file = (s16)(1048 + k);
+            tex_pair_load(A_MARK_PAIRS_SLOT0 + 8 * k, mark_file, 1047);
+            tex_pair_load(A_MARK_PAIRS_OTHERS + 8 * k, mark_file, 1046);
+        }
+    }
+
+    // Sprite 0x8015C950 bound to 0x8015C320, drawn once at (64, 24), scale 2 x 1.
+    hud_sprite_alloc(A_BLINK_SPRITE, 1);
+    hud_screen_node(0x8015C870);
+    mem_w32(0x8015C970, mem_u32(0x8015C320));
+    mem_w32(0x8015C974, mem_u32(0x8015C324));
+    texture_load(A_BLINK_SPRITE, 0, 0);
+    mem_w32(0x8015C970, 0);
+    mem_w32(0x8015C974, 0);
+    HudTextStyle text_style = {64, 24, 0.0f, 0.0f, 2.0f, 1.0f, 255, 255, 255, 255};
+    hud_text(0x8015C870, A_BLINK_SPRITE, &text_style);
+
+    for (u32 i = 0; i < 4; i++) {
+        hud_sprite_alloc(A_FRAME_SPRITES + 52 * i, 1);
+        s32 file, pal;
+        if (mem_s32(A_SLOT_ROSTER_IN + 4 * i) > 0) {
+            u32 type = g_match_type;
+            if (type & match_type::Singles) {
+                if (i == 0) {
+                    file = (s8)mem_u8(0x80151EA0 + (u32)mem_s32(A_SLOT_PAD_IN)) + 964;
+                    pal = 944;
+                } else {
+                    file = (s8)mem_u8(0x80151EA8 + (u32)mem_s32(A_SLOT_PAD_IN + 4 * i)) + 964;
+                    pal = 948;
+                }
+            } else if (type & match_type::Elimination) {
+                s32 pad_entry = mem_s32(A_SLOT_PAD_IN + 4 * i);
+                file = (s8)mem_u8((i < 2 ? 0x80151EA0 : 0x80151EA8) + (u32)pad_entry) + 964;
+                pal = mem_s16(0x80151E78 + ((u32)pad_entry << 2));
+            } else if (i < 2) {
+                file = (s8)mem_u8(0x80151EA0 + (u32)mem_s32(A_SLOT_PAD_IN + 4 * i)) + 964;
+                pal = 945;
+            } else {
+                file = (s8)mem_u8(0x80151EA8 + (u32)mem_s32(A_SLOT_PAD_IN + 4 * i)) + 964;
+                pal = 949;
+            }
+        } else {
+            file = 970;
+            pal = 961;
+        }
+        u32 texture = A_PANEL_PAIRS + 8 * i;
+        tex_pair_load(texture, (s16)file, (s16)pal);
+        hud_sprite_bind(A_FRAME_SPRITES + 52 * i, texture);
+        hud_screen_node(A_FRAME_NODES + 220 * i);
+        hud_sprite_alloc(A_BAR_SPRITES + 52 * i, 1);
+        hud_screen_node(A_BAR_NODES + 220 * i);
+        hud_screen_node(A_BADGE_NODES + 220 * i);
+        hud_sprite_alloc(A_BADGE_SPECIAL_ALT_SPRITES + 52 * i, 0);
+        hud_sprite_bind(A_BADGE_SPECIAL_ALT_SPRITES + 52 * i, A_BADGE_SPECIAL_ALT_PAIR);
+        hud_sprite_alloc(A_BADGE_SPECIAL_SPRITES + 52 * i, 0);
+        hud_sprite_bind(A_BADGE_SPECIAL_SPRITES + 52 * i, A_BADGE_SPECIAL_PAIR);
+        hud_sprite_alloc(A_BADGE_EMPTY_SPRITES + 52 * i, 0);
+        hud_sprite_bind(A_BADGE_EMPTY_SPRITES + 52 * i, A_BADGE_EMPTY_PAIR);
+        u32 mark_sprite = A_MARK_SPRITES + 52 * i;
+        if (!(g_match_rules & match_rules::PointRule)) {
+            hud_sprite_alloc(mark_sprite, 1);
+            hud_screen_node(A_MARK_NODES + 220 * i);
+            if (mem_s32(A_SLOT_ROSTER_IN + 4 * i) > 0)
+                hud_sprite_bind(mark_sprite, A_HUD_ICON_PAIRS);
+        } else {
+            hud_sprite_alloc(mark_sprite, 1);
+            hud_screen_node(A_MARK_NODES + 220 * i);
+            if (mem_s32(A_SLOT_ROSTER_IN + 4 * i) > 0)
+                hud_sprite_bind(mark_sprite, A_MARK_PAIRS_SLOT0);  // ? entry 0 of the 0x8015C768 table for every slot
+        }
+    }
+    hud_slots_layout();
+    hud_layout_init();
+    mem_w16(A_TLUT_GREYSCALE, saved_greyscale);
+}
+
+// N64 0x80128A8C: resets the count-out count: shows the count-out HUD, clears the count-out clock
+// (0x8015DBBC: minutes, seconds, frames) and sets g_countout_left (0x80175120) to the start value
+// for the count-out option (0x800A4050) from the table 0x80153780.
+void countout_restart() {
+    hud_countout_show();
+    s32 zero_clock[3];
+    clock_init(zero_clock, 0, 0);
+    for (s32 i = 0; i < 3; i++)
+        mem_w32(A_COUNTOUT_CLOCK + 4u * (u32)i, (u32)zero_clock[i]);
+    mem_w32(A_COUNTOUT_LEFT, (u32)(s32)mem_s8(A_COUNTOUT_COUNTS + (u32)(s32)mem_s8(A_COUNTOUT_OPTION)));  // g_countout_left
+}
+
+// N64 0x80128AD8: the count-out count, once a frame.
+// - Only with the count-out option on (0x800A4050), without g_match_rules 0x04 and with no pin under
+//   way (0x8015DBA8 == -1); returns 0 otherwise.
+// - With no legal man (flags_e9 0x08) of the match outside the ring (flags5c 0x20) the count is
+//   reset (as countout_restart).
+// - Otherwise, unless match_play_stopped, the count-out clock 0x8015DBBC ticks at 30 frames a
+//   second and each time its seconds reach the pace (2 while 6 or more counts are left, 3 for 3-5,
+//   4 below 3) one count goes off g_countout_left, the clock is cleared and the HUD shows the counts
+//   made.
+// - When no counts are left: match_result(0x10000), with the bell when it returns 1; returns its
+//   result.
+s32 countout_tick() {
+    if (mem_s8(A_COUNTOUT_OPTION) == countout::Off)  // the count-out option
+        return 0;
+    if (g_match_rules & match_rules::InRingOnly)
+        return 0;
+    if (mem_s32(A_PIN_SLOT) != -1)  // a pin under way (No Mercy's A_PIN_SLOT)
+        return 0;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        if (w->roster_id == -1)  // not in the match
+            continue;
+        if (!(w->flags5c & flags5c::OnFloor))  // in the ring
+            continue;
+        if (w->flags_e9 & flags_e9::Legal)  // a legal man outside
+            break;
+    }
+    if (i == 4) {
+        // Nobody to count: the count starts again (countout_restart inline).
+        hud_countout_show();
+        s32 zero_clock[3];
+        clock_init(zero_clock, 0, 0);
+        for (s32 k = 0; k < 3; k++)
+            mem_w32(A_COUNTOUT_CLOCK + 4u * (u32)k, (u32)zero_clock[k]);
+        mem_w32(A_COUNTOUT_LEFT, (u32)(s32)mem_s8(A_COUNTOUT_COUNTS + (u32)(s32)mem_s8(A_COUNTOUT_OPTION)));  // g_countout_left
+        return 0;
+    }
+    if (match_play_stopped())  // No Mercy's match_play_stopped
+        return 0;
+    if (mem_s32(A_COUNTOUT_LEFT) != 0) {  // g_countout_left
+        s32 count_clock[3];
+        for (s32 k = 0; k < 3; k++)
+            count_clock[k] = mem_s32(A_COUNTOUT_CLOCK + 4u * (u32)k);
+        clock_tick(count_clock, 30);
+        for (s32 k = 0; k < 3; k++)
+            mem_w32(A_COUNTOUT_CLOCK + 4u * (u32)k, (u32)count_clock[k]);
+        s32 left = mem_s32(A_COUNTOUT_LEFT);
+        s32 pace;
+        if (left < 3)
+            pace = 4;
+        else
+            pace = (left < 6) ? 3 : 2;  // (-(left < 6) & 3) | 2
+        if (mem_s32(0x8015DBC0) != pace)  // the clock's seconds
+            return 0;
+        mem_w32(A_COUNTOUT_LEFT, (u32)(mem_s32(A_COUNTOUT_LEFT) - 1));
+        s32 zero_clock[3];
+        clock_init(zero_clock, 0, 0);
+        for (s32 k = 0; k < 3; k++)
+            mem_w32(A_COUNTOUT_CLOCK + 4u * (u32)k, (u32)zero_clock[k]);
+        // The counts made: the start value less the counts left.
+        hud_countout_number((s16)((s32)(s8)mem_u8(A_COUNTOUT_COUNTS + (u32)(s32)mem_s8(A_COUNTOUT_OPTION)) -
+                                  mem_s32(A_COUNTOUT_LEFT)));
+        if (mem_s32(A_COUNTOUT_LEFT) != 0)
+            return 0;
+    }
+    s32 result = match_result(result_cause::CountOut);
+    if (result != 1)
+        return result;
+    host_sfx(1);  // the bell
+    return result;
+}
+
+// N64 0x8012C1CC: does nothing.
+void match_fall_recorded_nop() {
+}
+
+// N64 0x80141E2C: clears the words at 0x80174EF4 and 0x8016BE58.
+void match_buffers_reset() {
+    mem_w32(A_FRAME_BITS, 0);  // ? a flag word (replay_new_frame reads its bit 17)
+    mem_w32(0x8016BE58, 0);  // ?
+}
+
+// N64 0x80142BCC: bit 17 of the word at 0x80174EF4 (cleared by match_buffers_reset).
+s32 replay_new_frame() {
+    return (s32)((mem_u32(A_FRAME_BITS) >> 17) & 1);
+}
 }  // namespace vpw2

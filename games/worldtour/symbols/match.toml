@@ -18,9 +18,9 @@ name = "clock_set"
 proto = "void clock_set(u32 clock, s16 minutes, s16 seconds)"
 desc = "Sets a match clock (s16 minutes, seconds, ticks) to minutes:seconds with 0 ticks."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DA8B4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DA8B4, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -30,7 +30,7 @@ proto = "s32 match_clock_tick()"
 desc = "Per-frame match clock: ticks at 30/s and draws it; with no time limit it wraps to 0:00 at 60 minutes, with one it ends the match by time limit (match_end 0x4000) at the limit. Unlike Revenge there is no run clock and no run-in roll."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 notes = "Renamed from match_clock_update (2026-12-10): checked against this game's code."
 
@@ -52,9 +52,9 @@ name = "hud_clock_draw"
 proto = "void hud_clock_draw(s16 seconds, s16 minutes)"
 desc = "Draws the match clock (capped at 60:00) as five glyphs, rebuilding those that changed, and fires the clock's timed pop-up events; nothing while the result is shown. No HUD-hidden test, and a re-shown clock always restarts the banner."
 status = "likely"
-pair = { game = "revenge", addr = 0x80095CB0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x80095CB0, method = "decompiled against it (games/worldtour/src/wt_hud.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_hud.cpp"
 decompiled = "full"
 notes = "Renamed from hud_draw_clock (2026-12-10): checked against this game's code."
 
@@ -128,10 +128,10 @@ name = "match_run"
 proto = "void match_run()"
 desc = "Runs one match: set-up, the frame loop (pads, fades, match_tick, pause menu and pausing, end timer, match_draw, music) until the closing fade ends, then tear-down."
 status = "likely"
-pair = { game = "revenge", addr = 0x80090030, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x80090030, method = "decompiled against it (games/worldtour/src/wt_match.cpp)", status = "likely" }
 notes = "pause_menu_update returns >= 2 to leave the loop; 3 sets g_match_restart. Probably the pause menu."
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_match.cpp"
 decompiled = "full"
 
 [[func]]
@@ -153,7 +153,7 @@ proto = "s8 match_events()"
 desc = "After the deciding fall: lists winners and losers from g_match_result and returns the slot the end screen follows (a human loser over a CPU winner), -1 with no winner or more than two; in team matches marks the winner's partner flags_lo 0x80."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 notes = "Renamed from match_pick_winner (2026-12-10): checked against this game's code."
 
@@ -227,9 +227,9 @@ name = "countout_reset"
 proto = "void countout_reset()"
 desc = "Resets the ring-out count when none is under way: shows the count-out HUD, sets the count-out clock to 0:00 and the counts left to the ring-out setting's length."
 status = "likely"
-pair = { game = "revenge", addr = 0x800B9148, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800B9148, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 
 [[data]]
@@ -360,7 +360,7 @@ proto = "s32 match_check_finish_flags(u32 hi_mask, u32 lo_mask)"
 desc = "For each wrestler with the given finish flag (flags_lo 0x40 TKO -> 0x8000, 0x20 submission -> 0x1000): clears it, records the fall with its pair_other as winner (with 0x100000 when wrestler_eliminate says the match is over) and returns 1 if any ended the match."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -382,7 +382,7 @@ proto = "s32 wrestler_out_ends_match(s8 idx)"
 desc = "Marks a wrestler out (flags_lo 0x100) and returns whether that ends the match: singles yes; team match yes unless elimination tag with the partner still in (then tag_partner_takes_over and no); otherwise yes when fewer than two are left."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_eliminate (2026-12-10): checked against this game's code."
 
@@ -393,7 +393,7 @@ proto = "void tag_partner_takes_over(s8 idx)"
 desc = "Elimination tag: the partner (idx ^ 1) of an eliminated wrestler becomes legal, and if exactly one of the two is CPU-controlled both CPU flags flip so the human keeps playing with the partner."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -402,9 +402,9 @@ name = "escape_time"
 proto = "s16 escape_time(Wrestler *w, Wrestler *o, u16 kind)"
 desc = "Frames w needs to recover or escape, by kind (0 down, 1 pinned, 2, 3/5/6 holds against o, 4 ring-out), from health, spirit, last damage, down count and times pinned; never below 0, and 0 (60 for kind 3) while special. Unlike Revenge, kind 0 has no match-type or floor scaling (200 + 3 x last damage)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800B6DEC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800B6DEC, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from recover_difficulty (2026-12-10): checked against this game's code."
 
@@ -530,9 +530,9 @@ name = "results_screen"
 proto = "void results_screen(s16 margin)"
 desc = "Builds the end-of-match result message once (winner's or team's names, optional decision prefix, result line), resets each winner's and loser's HUD quad colours from g_match_result, and loads it as a text object; stores the margin in 0x800F01BA."
 status = "likely"
-pair = { game = "revenge", addr = 0x80097EF4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x80097EF4, method = "decompiled against it (games/worldtour/src/wt_results.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_results.cpp"
 decompiled = "full"
 
 [[func]]

@@ -364,4 +364,444 @@ void hud_clock_draw(s16 seconds, s16 minutes) {
     }
 }
 
+// N64 0x800EA7F4: draws one step of a timed HUD event: two text sprites, nodes[0] with sprite nodes[1] and
+// nodes[2] (its shadow / second layer) with sprite nodes[3], at (240, 194), anchors 0.5, scale 1.2, white.
+// - Returns 1 at once if the first node is hidden.
+// - By `step`:
+//   - 0-5: both fade in (alpha 95 + 32 x step);
+//   - 6-8: both full;
+//   - 9-17: the second's green and blue drop by 30 a step from 255;
+//   - 18-77: the second is red (green, blue 0);
+//   - 78-80: both white again;
+//   - 81-89: the second fades to red again;
+//   - 90-119: red;
+//   - 120-122: both fade out (alpha 255 - 90 x (step - 120)) with the second red;
+//   - from 123: both drawn at alpha 0 and hidden, and 1 is returned.
+// - Returns 0 otherwise.
+s32 hud_clock_event_draw(const u32 *nodes, s32 step) {
+    u32 node_a = nodes[0];
+    u32 sprite_a = nodes[1];
+    u32 node_b = nodes[2];
+    u32 sprite_b = nodes[3];
+    if (mem_u32(mem_u32(node_a + 20)) & 0x80)  // the first node's entry is hidden
+        return 1;
+    HudTextStyle text_style = {240, 194, 0.5f, 0.5f, 1.2f, 1.2f, 255, 255, 255, 255};  // 1.2f: 0x3F99999A
+    s32 step_index = (s16)step;
+    if (step_index < 6) {
+        text_style.a = (u8)(step_index * 32 + 95);
+        hud_text(node_a, sprite_a, &text_style);
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    if (step_index < 9) {
+        hud_text(node_a, sprite_a, &text_style);
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    if (step_index < 18) {
+        hud_text(node_a, sprite_a, &text_style);
+        u8 green_blue = (u8)~((step_index - 9) * 30);
+        text_style.g = green_blue;
+        text_style.b = green_blue;
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    if (step_index < 78) {
+        hud_text(node_a, sprite_a, &text_style);
+        text_style.g = 0;
+        text_style.b = 0;
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    if (step_index < 81) {
+        hud_text(node_a, sprite_a, &text_style);
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    if (step_index < 90) {
+        hud_text(node_a, sprite_a, &text_style);
+        u8 green_blue = (u8)~((step_index - 81) * 30);
+        text_style.g = green_blue;
+        text_style.b = green_blue;
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    if (step_index < 120) {
+        hud_text(node_a, sprite_a, &text_style);
+        text_style.g = 0;
+        text_style.b = 0;
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    if (step_index < 123) {
+        text_style.a = (u8)~((step_index - 120) * 90);
+        hud_text(node_a, sprite_a, &text_style);
+        text_style.g = 0;
+        text_style.b = 0;
+        hud_text(node_b, sprite_b, &text_style);
+        return 0;
+    }
+    text_style.a = 0;
+    hud_text(node_a, sprite_a, &text_style);
+    text_style.g = 0;
+    text_style.b = 0;
+    hud_text(node_b, sprite_b, &text_style);
+    u32 entry = mem_u32(node_a + 20);
+    mem_w32(entry, mem_u32(entry) | 0x80);
+    entry = mem_u32(node_b + 20);
+    mem_w32(entry, mem_u32(entry) | 0x80);
+    return 1;
+}
+
+// Inlined in match_hud_init (no N64 address of its own): after texture_load, picks the colour channel (0 red,
+// 1 green, 2 blue: shifts from the s8 table 0x80152018) holding the highest 5-bit value in the sprite's 16-entry
+// palette (+36; 0xFFFF entries skipped, ties keep the first), tints the palette by it (tlut_channel_to_ia16) and writes
+// the header of the sprite's per-frame list (+24): render mode 0x00504240, combiner 0xFC121824 / 0xFF33FFFF,
+// G_CYC_1CYCLE. (The same pick as hud_msg_quad_set_texture at 0x800E9418, without its brightest-colour store.)
+void hud_sprite_tint(u32 sprite) {
+    s32 best = 0;
+    u32 channel = 0;
+    u32 pal = mem_u32(sprite + 36);
+    for (u32 entry = 0; entry < 16; entry++) {
+        u16 color = mem_u16(pal);
+        pal += 2;
+        if (color == 0xFFFF)
+            continue;
+        for (u32 k = 0; k < 3; k++) {
+            s32 level = ((s32)color >> (mem_s8(A_RGB_SHIFTS + k) & 31)) & 0x1F;
+            if (best < level) {
+                best = level;
+                channel = k;
+            }
+        }
+    }
+    tlut_channel_to_ia16(mem_u32(sprite + 36), (u8)channel);
+    u32 dl = mem_u32(sprite + 24);
+    mem_w32(dl, 0xE200001C);  // G_SETOTHERMODE_L render mode 0x00504240
+    mem_w32(dl + 4, 0x00504240);
+    mem_w32(dl + 8, 0xFC121824);  // G_SETCOMBINE
+    mem_w32(dl + 12, 0xFF33FFFF);
+    mem_w32(dl + 16, 0xE3000A01);  // G_SETOTHERMODE_H G_CYC_1CYCLE
+    mem_w32(dl + 20, 0);
+}
+
+// Inlined in match_hud_init (no N64 address of its own; the same sequence as pause_menu_init / text_layer_build):
+// a screen node (kind 5, at the origin) with a display record, on the draw list, its matrix guLookAtF eye (0, 240, -1)
+// at (0, 240, 0) up (0, -1, 0) times guOrthoF 0..480 x 0..240, -1..10; byte +0x19 = 1, its display record (+0x14)
+// hidden (bit 0x80 of the first word) with +0x24 -5000 and +0x20 100.
+void hud_screen_node(u32 node) {
+    node_init(node, 5, 0.0f, 0.0f, 0.0f);
+    node_attach_display(node, 0);
+    draw_list_add_unique(node);
+    f32 proj[16], view[16], product[16];
+    mtx_mul4(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+    mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
+    mtx_mul(view, proj, product);  // the original writes the product straight into the node's matrix (node + 156)
+    for (u32 i = 0; i < 16; i++)
+        mem_wf32(node + 156 + 4 * i, product[i]);
+    u32 disp = mem_u32(node + 20);  // node + 0x14: the display record
+    mem_w8(node + 25, 1);           // node + 0x19
+    mem_w32(disp, mem_u32(disp) | 0x80);
+    mem_wf32(mem_u32(node + 20) + 36, -5000.0f);  // 0xC59C4000
+    mem_wf32(mem_u32(node + 20) + 32, 100.0f);
+}
+
+// Inlined in match_hud_init (no N64 address of its own): binds a loaded texture record {texture, palette} to a
+// sprite: copies the two words to sprite +32 / +36, texture_load(sprite, 0, 0), then clears them again.
+void hud_sprite_bind(u32 sprite, u32 rec) {
+    mem_w32(sprite + 32, mem_u32(rec));
+    mem_w32(sprite + 36, mem_u32(rec + 4));
+    texture_load(sprite, 0, 0);
+    mem_w32(sprite + 32, 0);
+    mem_w32(sprite + 36, 0);
+}
+
+// N64 0x800EF834: caption 8, then queues the message whose script pointer is the word at 0x80151BD4 (sprite base 0),
+// unless a message is playing (0x8015D780) or the match HUD is hidden.
+void hud_submission_message() {
+    ref_count_reset(hud_caption::RopeBreak, 0);
+    if (mem_u32(A_MSG_PTR) != 0)
+        return;
+    if (match_hud_hidden())
+        return;
+    if (mem_u32(A_MSG_PTR) == 0) {
+        mem_w32(A_MSG_PTR, mem_u32(0x80151BD4));
+        mem_w16(A_MSG_FILE_BASE, 0);
+    }
+}
+
+// N64 0x800EF898: caption 2, then queues the message whose script pointer is the word at 0x80151BD8 (sprite base 0),
+// unless a message is playing (0x8015D780) or the match HUD is hidden.
+void hud_near_fall_message() {
+    ref_count_reset(hud_caption::NearFall, 0);
+    if (mem_u32(A_MSG_PTR) != 0)
+        return;
+    if (match_hud_hidden())
+        return;
+    if (mem_u32(A_MSG_PTR) == 0) {
+        mem_w32(A_MSG_PTR, mem_u32(0x80151BD8));
+        mem_w16(A_MSG_FILE_BASE, 0);
+    }
+}
+
+// N64 0x80128660: a bit per wrestler slot (bit i for slot i): present (+0x18 not -1), without
+// flags_e9 0x04 and with flags_e9 0x08.
+u8 slots_human_legal_mask() {
+    u32 bits = 0;
+    for (s32 i = 3; i >= 0; i--) {
+        Wrestler *w = &g_wrestlers[i];
+        bits <<= 1;
+        if (w->roster_id == -1)
+            continue;
+        u8 flags = w->flags_e9;
+        if (flags & flags_e9::CpuControlled)
+            continue;
+        if (flags & flags_e9::Legal)
+            bits |= 1;
+    }
+    return (u8)(bits & 0xFF);
+}
+
+// N64 0x80130D00: whether the wrestler in `slot` has flags_ee bit 0x02 (the SPECIAL state, by the
+// HUD's use).
+s32 is_special(s32 slot) {
+    if ((u32)slot >= 4) VP_UNDECOMPILED("slot out of range");  // the original does not check
+    return (g_wrestlers[slot].flags_ee & flags_ee::Special) != 0;
+}
+
+// N64 0x800E8948: the caption for wrestler slot `slot` (text from the slot's character, roster_name_id, and `id`).
+// Called from the camera code with the halfword 0x800A44D0 + 2 x slot as `id`.
+// - Asked again for the slot already shown (0x801599E0): marks it as wanted (0x801599E2 = 1) when that slot is
+//   valid.
+// - For another slot: clears 0x801599D4 (-1) and 0x801599E2; then
+//   - a caption already made (0x801599DC) is freed first, with 0x801599E0 set to 4 (no slot), and this call does
+//     no more;
+//   - otherwise the slot is recorded and the caption made (text_create, flags 48).
+void hud_slot_name_text(s16 slot, s16 id) {
+    s16 shown_slot = mem_s16(A_BANNER_NAME);
+    if (shown_slot == slot) {
+        if (shown_slot >= 0)
+            mem_w16(A_BANNER_AGE, 1);
+        return;
+    }
+    u32 text = mem_u32(A_BANNER_TEXT);
+    mem_w16(A_BANNER_REC, 0xFFFF);
+    mem_w16(A_BANNER_AGE, 0);
+    if (text != 0) {
+        mem_w16(A_BANNER_NAME, banner_name::Released);
+        text_release(text);
+        mem_w32(A_BANNER_TEXT, 0);
+    } else {
+        mem_w16(A_BANNER_NAME, (u16)slot);
+        s16 character = roster_name_id(slot);
+        u32 name_text = string_get_a(character, id);
+        mem_w32(A_BANNER_TEXT, text_create(name_text, 48));
+    }
+}
+
+// N64 0x800EF8FC: caption 1 (the pin count's).
+void hud_caption_pin_count() {
+    ref_count_reset(hud_caption::PinCount, 0);
+}
+
+// N64 0x800EF91C: caption 6 (the count-out's).
+void hud_caption_count_out() {
+    ref_count_reset(hud_caption::CountOut, 0);
+}
+
+// N64 0x800EF93C: caption 6 (the count-out's), then, unless a message is playing (0x8015D780) or the match HUD is
+// hidden, queues a message: for n = 0 the script the word at 0x80151BDC points to (sprite base 0), otherwise the one
+// at 0x80151BE8 with sprite base (n - 1) * 4.
+void hud_points_message_kind1(s16 n) {
+    ref_count_reset(hud_caption::CountOut, 0);
+    if (n == 0) {
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        if (match_hud_hidden())
+            return;
+        if (mem_u32(A_MSG_PTR) == 0) {
+            mem_w32(A_MSG_PTR, mem_u32(0x80151BDC));
+            mem_w16(A_MSG_FILE_BASE, 0);
+        }
+    } else {
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        if (match_hud_hidden())
+            return;
+        u32 script = mem_u32(0x80151BE8);
+        if (mem_u32(A_MSG_PTR) == 0) {
+            mem_w32(A_MSG_PTR, script);
+            mem_w16(A_MSG_FILE_BASE, (u16)((s32)(s16)(n - 1) << 2));
+        }
+    }
+}
+
+// N64 0x800EFA0C: shows a HUD message. First ref_count_reset(8, 0); then, when no message is playing (0x8015D780 is
+// 0) and the HUD is not hidden, starts the message script from the pointer at 0x80151BE0 (n 0) or 0x80151BEC (n != 0),
+// with the script's texture offset 0x8015D784 at 0 (n 0) or (n - 1) x 4.
+void hud_points_message_kind2(s16 n) {
+    ref_count_reset(hud_caption::RopeBreak, 0);
+    if (n == 0) {
+        if (mem_u32(A_MSG_PTR) != 0)  // a message already playing (No Mercy's A_MSG_PTR): the first one wins
+            return;
+        if (match_hud_hidden() != 0)
+            return;
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        mem_w32(A_MSG_PTR, mem_u32(0x80151BE0));  // the script for n 0
+        mem_w16(A_MSG_FILE_BASE, 0);
+    } else {
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        if (match_hud_hidden() != 0)
+            return;
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        mem_w32(A_MSG_PTR, mem_u32(0x80151BEC));  // the script for n > 0
+        mem_w16(A_MSG_FILE_BASE, (u16)((u32)(s32)(s16)(n - 1) << 2));  // (n - 1) x 4: the texture id offset
+    }
+}
+
+// N64 0x800EFADC: as hud_points_message_kind2 with the other pair of scripts: ref_count_reset(8, 0), then, when no message is
+// playing and the HUD is not hidden, the script from the pointer at 0x80151BE4 (n 0) or 0x80151BF0 (n != 0), with
+// 0x8015D784 at 0 or (n - 1) x 4.
+void hud_points_message_kind0(s16 n) {
+    ref_count_reset(hud_caption::RopeBreak, 0);
+    if (n == 0) {
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        if (match_hud_hidden() != 0)
+            return;
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        mem_w32(A_MSG_PTR, mem_u32(0x80151BE4));  // the script for n 0
+        mem_w16(A_MSG_FILE_BASE, 0);
+    } else {
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        if (match_hud_hidden() != 0)
+            return;
+        if (mem_u32(A_MSG_PTR) != 0)
+            return;
+        mem_w32(A_MSG_PTR, mem_u32(0x80151BF0));  // the script for n > 0
+        mem_w16(A_MSG_FILE_BASE, (u16)((u32)(s32)(s16)(n - 1) << 2));  // (n - 1) x 4: the texture id offset
+    }
+}
+
+// N64 0x800EFBAC: clears the caption: when a caption is shown (the s8 at 0x80159C92 non-zero), sets it to 0 and the
+// byte at 0x80159C8C to 120.
+void hud_caption_clear() {
+    if (mem_s8(A_HUD_CAPTION_KIND) != hud_caption::None) {
+        mem_w8(A_HUD_CAPTION_KIND, hud_caption::None);
+        mem_w8(A_HUD_CAPTION_TIMER, 120);  // ? a caption timer or fade value
+    }
+}
+
+// N64 0x800EFBD4: unless `kind` is 2, shows message 9 (the round caption, as vp_frame.cpp calls it) with the s16 at
+// 0x8015B7D2.
+void point_rule_caption(s16 kind) {
+    if (kind != 2)
+        ref_count_reset(hud_caption::Start, mem_s16(A_MSG_REFRESH_VALUE));
+}
+
+// N64 0x800FBEF8: under rule 0x10000, unless the byte at 0x80175791 has 0x0C: a pending flags8c
+// 0x1800 request goes to point_rule_caption (0x1800: 0, 0x1000: 2, 0x800: 1) and is cleared.
+void point_rule_caption_check(Wrestler *w) {
+    if (!(g_match_rules & match_rules::PointRule))
+        return;
+    if (mem_u8(0x80175791) & (match_flags1::RoundTimeUp | match_flags1::NextRound))
+        return;
+    u16 request = w->flags8c & (flags8c::PointsCaption | flags8c::PointsLow);
+    if (request == 0)
+        return;
+    s32 kind;
+    if (request == (flags8c::PointsCaption | flags8c::PointsLow)) {
+        kind = 0;
+    } else {
+        // The original reads +0x60 as one 32-bit word (flags8a and flags8c) and masks the low half.
+        u32 word = (u32)w->flags8a << 16 | w->flags8c;
+        kind = ((word & (flags8c::PointsCaption | flags8c::PointsLow)) == flags8c::PointsLow) ? 2 : 1;
+    }
+    point_rule_caption(kind);
+    w->flags8c &= (u16)~(flags8c::PointsCaption | flags8c::PointsLow);
+}
+
+// N64 0x800EF3BC: the caption's per-frame update. Nothing once flag 0x80 is set and the slide is 0.
+// - While a caption kind (0x80159C92) is up its timer (0x80159C8C) runs down; at 0 the next entry of the kind's
+//   sequence (pointer table 0x80151F7C, s16 entries, -1 loops to the start, 0 ends the caption through
+//   hud_caption_clear) gives the glyph (low byte + 88, halved), its time (byte table by kind at 0x80151FE8) and
+//   its row (y 80 for glyphs below 5, else 111).
+// - The node (0x80159B24) is hidden with the match HUD.
+// - The slide (0x80159C8E) eases toward 128 while a caption is up and falls by 20 once it is gone, then the node
+//   is hidden and flag 0x80 (0x80159C8A) set.
+// - Every frame: a 3-frame cycle picks the image word for 0x80159B20 (table 0x80159BEC) and the box is built at
+//   x = 480 - slide, y = the row.
+void hud_caption_tick() {
+    if ((mem_u16(A_HUD_CAPTION_FLAGS) & hud_caption_flags::Parked) && mem_s16(A_HUD_CAPTION_SLIDE) <= 0)  // slid out and parked
+        return;
+    s32 timer = mem_s8(A_HUD_CAPTION_TIMER);  // the entry's frames left
+    if (timer > 0) {
+        mem_w8(A_HUD_CAPTION_TIMER, (u8)(timer - 1));
+        if ((s8)(timer - 1) == 0) {
+            u32 next_step = (u32)mem_u8(A_HUD_CAPTION_STEP) + 1;  // the entry index
+            // the kind's sequence pointer
+            u32 sequence_slot = A_HUD_CAPTION_SEQS + 4 * (s32)mem_s8(A_HUD_CAPTION_KIND);
+            s16 next_entry = mem_s16(mem_u32(sequence_slot) + 2 * (s32)(s8)next_step);
+            mem_w8(A_HUD_CAPTION_STEP, (u8)next_step);
+            if (next_entry == -1)  // end of the sequence: loop to the start
+                mem_w8(A_HUD_CAPTION_STEP, 0);
+            s32 caption_step = mem_s8(A_HUD_CAPTION_STEP);
+            s16 entry = mem_s16(mem_u32(sequence_slot) + 2 * caption_step);
+            if (entry != 0) {
+                s32 glyph = (s32)(s8)(entry + 88) / 2;  // truncating halve (sra after adding the sign bit)
+                // the kind's frame counts
+                u32 frame_table = mem_u32(A_HUD_CAPTION_FRAMES + 4 * (s32)mem_s8(A_HUD_CAPTION_KIND));
+                mem_w8(A_HUD_CAPTION_GLYPH, (u8)glyph);
+                mem_w8(A_HUD_CAPTION_TIMER, mem_u8(frame_table + caption_step));
+                if (glyph < 5)
+                    mem_w16(A_HUD_CAPTION_Y, 80);   // the row (y)
+                else
+                    mem_w16(A_HUD_CAPTION_Y, 111);
+            } else {
+                hud_caption_clear();  // entry 0: ends the caption
+            }
+        }
+    }
+    if (match_hud_hidden()) {
+        u32 display = mem_u32(A_HUD_CAPTION_NODE_DISP);  // the caption node's display record
+        mem_w32(display, mem_u32(display) | 0x80);
+    } else {
+        u32 display = mem_u32(A_HUD_CAPTION_NODE_DISP);
+        mem_w32(display, mem_u32(display) & ~0x80u);
+    }
+    if (mem_s8(A_HUD_CAPTION_KIND) != hud_caption::None) {
+        // slide in: half the distance left to 128 each frame
+        s32 slide = mem_s16(A_HUD_CAPTION_SLIDE);
+        s32 remaining = 128 - slide;
+        if (remaining < 2)
+            mem_w16(A_HUD_CAPTION_SLIDE, 128);
+        else
+            mem_w16(A_HUD_CAPTION_SLIDE, (u16)(slide + remaining / 2));
+    } else {
+        // slide out by 20 a frame; once below 20, park it hidden
+        s32 slide = mem_s16(A_HUD_CAPTION_SLIDE);
+        if (slide >= 20) {
+            mem_w16(A_HUD_CAPTION_SLIDE, (u16)(slide - 20));
+        } else {
+            u32 display = mem_u32(A_HUD_CAPTION_NODE_DISP);
+            mem_w16(A_HUD_CAPTION_SLIDE, 0);
+            mem_w16(A_HUD_CAPTION_FLAGS, hud_caption_flags::Parked);
+            mem_w32(display, mem_u32(display) | 0x80);
+        }
+    }
+    u16 buffer_index = mem_u16(A_HUD_CAPTION_BUF_INDEX);  // the 3-frame image cycle
+    s32 next_index = (s16)(buffer_index + 1);
+    mem_w16(A_HUD_CAPTION_BUF_INDEX, (u16)next_index);
+    // the image word for this frame
+    mem_w32(A_HUD_CAPTION_NODE_DL, mem_u32(A_HUD_CAPTION_BUFS + 4 * (s32)(s16)buffer_index));
+    mem_w16(A_HUD_CAPTION_BUF_INDEX, (u16)(next_index - next_index / 3 * 3));
+    s32 glyph = mem_s8(A_HUD_CAPTION_GLYPH);
+    hud_image_build(A_HUD_CAPTION_NODE, A_HUD_CAPTION_GLYPHS + 8 * glyph, (f32)(480 - mem_s16(A_HUD_CAPTION_SLIDE)), (f32)mem_s16(A_HUD_CAPTION_Y));
+}
+
 }  // namespace vpw2

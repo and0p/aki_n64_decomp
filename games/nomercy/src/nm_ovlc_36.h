@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_36.cpp: ovl_c 0x8012F518-0x80130887: screen 16 (the tournament's entrant / ranking
 // table: layout, challenger pick and its actions 1116 / 1117) and the setup of screen 10's tournament views (the King
 // of the Ring bracket and its fixed match schedules, the league table, the two-team series) and its next-match
-// prompt. Static decomp, not yet run against a recording.
+// prompt.
 #pragma once
 #include "nm_funcs.h"
 

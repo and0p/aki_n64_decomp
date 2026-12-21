@@ -103,7 +103,7 @@ desc = "State 0x08, B while running with a weapon: passes the context block to i
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_08_running_weapon_strike()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_08 (2026-12-12): checked against this game's code."
 
@@ -160,7 +160,7 @@ desc = "States 0x0D / 0x0F, the attacker's side of the shove: passes the context
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_0D_shove_at_wall_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_0D (2026-12-12): checked against this game's code."
 
@@ -313,7 +313,7 @@ desc = "State 0x1D, L at a runner: plays 5813 (5814 with a C button), marks stat
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_1D_ducking_runner()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_1D (2026-12-12): checked against this game's code."
 
@@ -324,7 +324,7 @@ desc = "State 0x1E, the runner going over someone ducking (0x1D): drops the weap
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_1E_runner_hop_over()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_1E (2026-12-12): checked against this game's code."
 
@@ -394,7 +394,7 @@ desc = "States 0x26 / 0x27, a light / hard swing of the held weapon: passes the 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_26_weapon_swing_light()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_26 (2026-12-12): checked against this game's code."
 
@@ -450,7 +450,7 @@ desc = "States 0x2D / 0x2E / 0x2F, a strike from the floor at an opponent on the
 status = "likely"
 name_basis = ["code"]
 proto = "void state_2D_floor_strike_at_apron_opponent()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_2D (2026-12-12): checked against this game's code."
 
@@ -485,7 +485,7 @@ desc = "State 0x32, staggering from a blow that made the wrestler bleed: marks t
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_32_bleeding_stagger()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_32 (2026-12-12): checked against this game's code."
 
@@ -910,7 +910,7 @@ desc = "State 0x56, the attacker's side of the lock-up mashing contest: passes t
 status = "likely"
 name_basis = ["code"]
 proto = "void state_56_lockup_struggle_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_56 (2026-12-12): checked against this game's code."
 
@@ -921,7 +921,7 @@ desc = "State 0x57, the defender's side of the lock-up mashing contest (paired w
 status = "likely"
 name_basis = ["code"]
 proto = "void state_57_lockup_struggle_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_57 (2026-12-12): checked against this game's code."
 
@@ -954,7 +954,7 @@ desc = "State 0x5A, the attacker of the standing strike exchange out of a grappl
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5A_strike_exchange_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_5A (2026-12-12): checked against this game's code."
 
@@ -965,7 +965,7 @@ desc = "State 0x5B, the defender of the standing strike exchange: passes the con
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5B_strike_exchange_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_5B (2026-12-12): checked against this game's code."
 
@@ -976,7 +976,7 @@ desc = "State 0x5C, the attacker's tackle: passes the context block to its body 
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5C_mount_tackle_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_5C (2026-12-12): checked against this game's code."
 
@@ -987,7 +987,7 @@ desc = "State 0x5D, the one being tackled (paired with 0x5C): passes the context
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5D_mount_tackle_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_5D (2026-12-12): checked against this game's code."
 
@@ -998,7 +998,7 @@ desc = "State 0x5E, the attacker's side of the exchange after a tackle (from 0x5
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5E_tackle_strike_exchange_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_5E (2026-12-12): checked against this game's code."
 
@@ -1009,7 +1009,7 @@ desc = "State 0x5F, the tackled wrestler's side of 0x5E's exchange: passes the c
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5F_tackle_strike_exchange_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_5F (2026-12-12): checked against this game's code."
 
@@ -1020,7 +1020,7 @@ desc = "State 0x60, walking to a downed opponent's side to start strikes on it: 
 status = "likely"
 name_basis = ["code"]
 proto = "void state_60_mount_from_side_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_60 (2026-12-12): checked against this game's code."
 
@@ -1031,7 +1031,7 @@ desc = "State 0x61, the downed wrestler being approached (paired with 0x60): pas
 status = "likely"
 name_basis = ["code"]
 proto = "void state_61_mount_from_side_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_61 (2026-12-12): checked against this game's code."
 
@@ -1042,7 +1042,7 @@ desc = "State 0x62, the attacker striking a downed opponent from on top: passes 
 status = "likely"
 name_basis = ["code"]
 proto = "void state_62_mount_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_62 (2026-12-12): checked against this game's code."
 
@@ -1053,7 +1053,7 @@ desc = "State 0x63, the downed wrestler under 0x62's strikes: passes the context
 status = "likely"
 name_basis = ["code"]
 proto = "void state_63_mount_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike_exchange.cpp"
 decompiled = "full"
 notes = "Renamed from state_63 (2026-12-12): checked against this game's code."
 
@@ -1145,7 +1145,7 @@ desc = "State 0x6B, the receiver of a move from 0x6A (the carry / counter move):
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_6B_carry_move_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_6B (2026-12-12): checked against this game's code."
 
@@ -1630,7 +1630,7 @@ desc = "States 0x9E / 0x9F, out of the ring through the ropes / into it from the
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_9E_through_ropes_out_of_ring()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_stand.cpp"
 decompiled = "full"
 notes = "Renamed from state_9E (2026-12-12): checked against this game's code."
 
@@ -1689,7 +1689,7 @@ desc = "State 0xA4, the attacker of a running grapple: passes the context block 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_A4_running_grapple_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_A4 (2026-12-12): checked against this game's code."
 
@@ -1712,7 +1712,7 @@ desc = "State 0xA6, the attacker of a running grapple at an opponent slumped in 
 status = "likely"
 name_basis = ["code"]
 proto = "void state_A6_running_corner_grapple_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_A6 (2026-12-12): checked against this game's code."
 
@@ -1723,7 +1723,7 @@ desc = "State 0xA7, the corner-slumped wrestler caught by 0xA6's running grapple
 status = "likely"
 name_basis = ["code"]
 proto = "void state_A7_running_corner_grapple_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_A7 (2026-12-12): checked against this game's code."
 
@@ -1734,7 +1734,7 @@ desc = "State 0xA8: passes the context block to its body (0x8014B274), a roll to
 status = "likely"
 name_basis = ["code"]
 proto = "void state_A8_side_roll()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_A8 (2026-12-12): checked against this game's code."
 
@@ -1806,7 +1806,7 @@ pair = { game = "nomercy", addr = 0x800EFDB4, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["state_CD_cage_yank", "likely", "call graph (score 1.07)"]
 proto = "void state_AE_cage_yank_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_walk.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1816,7 +1816,7 @@ desc = "State 0xAF, the climber being pulled off the cage (paired with 0xAE): pa
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_AF_cage_yank_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ladder.cpp"
 decompiled = "full"
 notes = "Renamed from state_AF (2026-12-12): checked against this game's code."
 
@@ -1851,7 +1851,7 @@ desc = "State 0xB2, a strike from the cage wall: passes the context block to its
 status = "likely"
 name_basis = ["code"]
 proto = "void state_B2_cage_wall_strike()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_B2 (2026-12-12): checked against this game's code."
 
@@ -1862,7 +1862,7 @@ desc = "State 0xB3, R on the cage wall: passes the context block to its body (0x
 status = "likely"
 name_basis = ["code"]
 proto = "void state_B3_cage_wall_turn_to_opponent()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ladder.cpp"
 decompiled = "full"
 notes = "Renamed from state_B3 (2026-12-12): checked against this game's code."
 
@@ -1873,7 +1873,7 @@ desc = "State 0xB4, over the top of the cage and down the outside: passes the co
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_B4_cage_escape()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ladder.cpp"
 decompiled = "full"
 notes = "Renamed from state_B4 (2026-12-12): checked against this game's code."
 
@@ -1886,7 +1886,7 @@ pair = { game = "nomercy", addr = 0x800EF258, method = "table line-up, the funct
 name_basis = ["code"]
 src_match = ["state_C4_cage_climb", "likely", "call graph (score 1.15)"]
 proto = "void state_B5_cage_top_climb_over()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_walk.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1898,7 +1898,7 @@ pair = { game = "nomercy", addr = 0x800EED7C, method = "table line-up, the funct
 name_basis = ["code"]
 src_match = ["state_C2_cage_whip", "likely", "call graph (score 1.08)"]
 proto = "void state_B6_cage_whip_attacker()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ladder.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1910,7 +1910,7 @@ pair = { game = "nomercy", addr = 0x800EF0AC, method = "table line-up, the funct
 name_basis = ["code"]
 src_match = ["state_C3_cage_whip_defender", "likely", "call graph (score 1.15)"]
 proto = "void state_B7_cage_whip_defender()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ladder.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1945,7 +1945,7 @@ pair = { game = "nomercy", addr = 0x8010FD74, method = "table line-up, the funct
 name_basis = ["code"]
 src_match = ["state_A5_run_to_side", "likely", "call graph (score 1.13)"]
 proto = "void state_BA_run_to_side_point()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_tag.cpp"
 decompiled = "full"
 
 [[func]]

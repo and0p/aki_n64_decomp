@@ -8,7 +8,7 @@ proto = "s32 pause_menu_sprites(u32 *dl, s16 draw)"
 desc = "When draw is 1, appends the pause menu's sprites to the display list: the rows (greyed by match type), the footer text, the cursor, the confirm box when open, and the pausing player's label. Returns 1. The item helpers are inlined here, where No Mercy has them as functions."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_pause.cpp"
 decompiled = "full"
 
 [[func]]
@@ -18,7 +18,7 @@ proto = "void hud_slot_name_text(s16 slot, s16 id)"
 desc = "Shows or toggles a text caption for a wrestler slot, built by string_get_a(the slot's character from roster_name_id, id) and text_create. Asking again for the slot already shown marks it as wanted. A request for another slot frees an existing caption (and stops there), or else creates the new one. Called by the camera for request 33, with the halfword at 0x800A44D0 + 2 x slot as id (what that halfword means is not known)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -28,7 +28,7 @@ proto = "s32 winner_theme_track()"
 desc = "Returns the music track for the match winner: the highest slot set in the cause word 0x8009D5DC, that slot's character, and the character's track (string_get_b). Tracks outside 22-31 fall back to 18. No Mercy finds the winner per match category instead."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_match.cpp"
 decompiled = "full"
 
 [[func]]
@@ -38,7 +38,7 @@ proto = "void hud_layout_init()"
 desc = "Sets up the four HUD message quads at 0x8015D6F0 (position 240,120, alpha 0, scale 2.4 x 1.8, white). Each gets a sprite (hud_sprite_alloc mode 2) and an orthographic screen node, built inline."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud_draw.cpp"
 decompiled = "full"
 
 [[func]]
@@ -48,7 +48,7 @@ proto = "s32 hud_clock_event_draw(const u32 *nodes, s32 step)"
 desc = "Draws one step of the timed clock event started by hud_clock_draw: two text sprites at (240, 194) that fade in, turn the second one red (twice), and fade out by step 122. Returns 1 at once if the first node is already hidden, and 1 from step 123 (both drawn at alpha 0); otherwise 0. The caller then hides both nodes and ends the event."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -58,7 +58,7 @@ proto = "void match_hud_init(s32 count)"
 desc = "Builds the match HUD: the panel count, the clock glyphs, the caption node and textures, the pin-count digits, the message and event sprites, and per-slot panels. It ends with hud_slots_layout and hud_layout_init. This is No Mercy's hud_init (0x800DDB10); the name differs only because VPW2's hud_init is taken by 0x8002122C."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -68,7 +68,7 @@ proto = "void nullsub_4()"
 desc = "Empty function (jr ra); nothing in the decomp calls it."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_uncategorized.cpp"
 decompiled = "full"
 
 [[func]]
@@ -78,7 +78,7 @@ proto = "void nullsub_5()"
 desc = "Empty function (jr ra); nothing in the decomp calls it."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_uncategorized.cpp"
 decompiled = "full"
 
 [[func]]
@@ -88,7 +88,7 @@ proto = "void opponent_changed_stub(s32 slot, s32 opponent)"
 desc = "Empty function (jr ra), called with the slot and its new opponent when a wrestler switches opponent; a stubbed-out notification hook."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -98,7 +98,7 @@ proto = "void hud_caption_tick()"
 desc = "Per-frame update of the HUD caption (kind 0x80159C92). It steps the kind's glyph sequence on its timer, slides the caption in toward 128 or out by 20 per frame, hides it with the match HUD, and rebuilds its box at x = 480 - slide. VPW2-only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -108,7 +108,7 @@ proto = "void ref_count_reset(s16 kind, s16 value)"
 desc = "Shows HUD caption kind, which starts its glyph sequence when 0x8016C016 is set and clears the caption otherwise. Kind 9 first does No Mercy's ref_count_reset work (records the count, queues the refresh message), then shows caption 11. Every caption call goes through it here: pin count 1, hold 4, count-out 6, results 3/5/7/10."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hold.cpp"
 decompiled = "full"
 
 [[func]]
@@ -118,7 +118,7 @@ proto = "void hud_submission_message()"
 desc = "Shows caption 8, then queues the hold/submission message (script at 0x80151BD4) unless a message is already playing or the HUD is hidden. No Mercy's version only queues the message."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -128,7 +128,7 @@ proto = "void hud_near_fall_message()"
 desc = "Shows caption 2, then queues the near-fall message (script at 0x80151BD8) unless a message is playing or the HUD is hidden."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -138,7 +138,7 @@ proto = "void hud_caption_pin_count()"
 desc = "Shows caption 1 (the pin count). Nothing in the decomp calls it; hud_count_show calls the caption function directly."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -148,7 +148,7 @@ proto = "void hud_caption_count_out()"
 desc = "Shows caption 6 (the count-out). Nothing in the decomp calls it."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -158,7 +158,7 @@ proto = "void hud_points_message_kind1(s16 n)"
 desc = "Point rule: shows caption 6, then queues the points-lost message for an apply_damage kind 1 deduction. n is the points lost: n 0 uses script 0x80151BDC, otherwise 0x80151BE8 with sprite base (n - 1) * 4."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -168,7 +168,7 @@ proto = "void hud_points_message_kind2(s16 n)"
 desc = "Point rule: shows caption 8, then queues the points-lost message for an apply_damage kind 2 deduction (a move with the attribute bit). It uses script 0x80151BE0 for n 0, or 0x80151BEC with sprite base (n - 1) * 4."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -178,7 +178,7 @@ proto = "void hud_points_message_kind0(s16 n)"
 desc = "Point rule: shows caption 8, then queues the points-lost message for an apply_damage kind 0 deduction (a rope break or submission). It uses script 0x80151BE4 for n 0, or 0x80151BF0 with sprite base (n - 1) * 4."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -188,7 +188,7 @@ proto = "void hud_caption_clear()"
 desc = "Clears the HUD caption: when one is shown (0x80159C92 non-zero), sets it to 0 and the timer byte to 120, so hud_caption_tick slides it out."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -198,7 +198,7 @@ proto = "void point_rule_caption(s16 kind)"
 desc = "Point rule: unless kind is 2, re-shows caption 9 (the points / round caption) with the value last recorded at 0x8015B7D2. Its only caller is point_rule_caption_check (0x800FBEF8)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -207,9 +207,9 @@ name = "match_draw"
 proto = "void match_draw(s32 paused)"
 desc = "Draws one match frame: camera, per-slot shadows / models / rotating light, ropes / objects / glare when not paused, then voices, shadows, HUD, results page, scene and wrestler models, and flips the camera record. Model lift is the float at 0x8009D630 + 2480 x slot when |+4| > 400 (No Mercy: arena ramp height)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800E1E60, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800E1E60, method = "decompiled against it (games/vpw2/src/vp_match.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_match.cpp"
 decompiled = "full"
 
 [[func]]
@@ -219,7 +219,7 @@ proto = "s32 music_select(s16 id)"
 desc = "Picks the theme track for a name id: stores the id at 0x8015D962, looks it up (string_get_b) and keeps result + 19 when under 32, else -1, in 0x8015D960; returns 1 when a track was picked. No Mercy keeps the raw result under 80."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strings.cpp"
 decompiled = "full"
 
 [[func]]
@@ -229,7 +229,7 @@ proto = "s32 music_selected()"
 desc = "Returns the theme track music_select picked (s16 at 0x8015D960, -1 for none); the match loop plays it."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_match.cpp"
 decompiled = "full"
 
 [[func]]
@@ -239,7 +239,7 @@ proto = "void nullsub_7()"
 desc = "Empty function (does nothing); no callers in the decomp."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_uncategorized.cpp"
 decompiled = "full"
 
 [[func]]
@@ -249,7 +249,7 @@ proto = "void nullsub_8()"
 desc = "Empty function (does nothing); no callers in the decomp."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_uncategorized.cpp"
 decompiled = "full"
 
 [[func]]
@@ -258,9 +258,9 @@ name = "wrestler_set_state_free"
 proto = "void wrestler_set_state_free(Wrestler *w, s32 state)"
 desc = "Puts a wrestler into a state from step 0 (wrestler_set_state's body inline) and frees it from any pair (wrestler_unpair). Used for knock-downs and the double-team start. No Mercy calls wrestler_set_state instead of inlining it."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800EB704, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800EB704, method = "decompiled against it (games/vpw2/src/vp_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -270,7 +270,7 @@ proto = "void wrestler_pair_set_state_move(Wrestler *w, s32 state_a, Wrestler *o
 desc = "Starts a paired move (wrestler_pair_set_state) and marks both wrestlers busy (flags5c 0x01) and updated (flags88 0x02). No Mercy's busy bit is flags80 0x01."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -280,7 +280,7 @@ proto = "void wrestler_pair_set_state_now(Wrestler *w, s32 state_a, Wrestler *ot
 desc = "Starts a paired state (wrestler_pair_set_state) and has both wrestlers run again this frame (flags88 0x01)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -290,7 +290,7 @@ proto = "void wrestler_pair_set_state(Wrestler *w, s32 state_a, Wrestler *other,
 desc = "Puts two wrestlers into a paired state: each set to its state and unpaired, cleared from others' pair links, then linked (w leads with pair_slot = other, they become each other's opponent). Unlike No Mercy, the set-state bodies are inline and w's pair_other is -1."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -300,7 +300,7 @@ proto = "void pair_link_clear_others(Wrestler *w)"
 desc = "Clears every loaded wrestler's pair links (pair_slot and +0x2C0) that point at w, dropping flags88 0x04 once both are -1."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -310,7 +310,7 @@ proto = "void wrestler_angle_dist_to(Wrestler *a, Wrestler *b, s32 *angle_out, f
 desc = "Angle and distance from wrestler a's point_120 to b's (line_xz), written to angle_out / dist_out when not null. wrestler_update and wrestlers_update_all use it for the opponent angle and distance (No Mercy calls angle_to / dist_to inline)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -320,7 +320,7 @@ proto = "void slide_vector_from_point(Wrestler *w, const Vec3 *to, s32 frames)"
 desc = "Sets the wrestler's step_vec to the per-frame slide from its point_120 to `to` over `frames` frames (x and z; 0 frames is the whole way). The fixed-origin form of No Mercy's slide_vector."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -330,7 +330,7 @@ proto = "void wrestlers_by_distance(Wrestler *w, const Vec3 *from, void *out, u1
 desc = "Lists the other live wrestlers (optionally only those with a flags88 bit in mask, never flags8a 0x40) by distance from a point, nearest first, as four {slot, angle, dist} entries (slot -1 unused). The opponent switch uses it; No Mercy inlines this list in opponent_switch_nearest."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -340,7 +340,7 @@ proto = "void wrestler_contact_list(Wrestler *w, void *out)"
 desc = "Builds the contact list for the wrestler-vs-wrestler push: w's own body in entry 3, and up to three other wrestlers sharing a place with it as {slot, angle, dist, Body}, nearest first. Used by wrestler_move_step."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_bounds.cpp"
 decompiled = "full"
 
 [[func]]
@@ -350,7 +350,7 @@ proto = "s32 dpad_side_for_facing(Wrestler *w, u16 dpad)"
 desc = "Ring side (0 up, 1 right, 2 down, 3 left) the d-pad points to; for a diagonal, the side whose angle is within -512..1536 of the wrestler's facing, else the next side round. Used for the apron moves' dir."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -360,7 +360,7 @@ proto = "void rope_rebound_slide(Wrestler *w)"
 desc = "Slides a wrestler off the ropes during the rope rebound animations (7105-7108) along its dir, by per-frame tables. No Mercy returns for other animations; here it still translates by an unset vector."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -370,7 +370,7 @@ proto = "s32 opponent_switch_nearest(Wrestler *w, u16 pressed)"
 desc = "On the switch button (bit 0 of pressed), makes the nearest other wrestler that is not the partner or current opponent the new opponent; 1 when it changed."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -380,17 +380,18 @@ proto = "s32 wrestler_snap_to_rope_line(Wrestler *w)"
 desc = "With flags8a 0x800 (set while taunting on the apron), puts the wrestler's pos on its point_120 and then onto the rope line of its ring zone (z or x = +/-264); 1 when it did. Called when the taunt state (state_1B) is cancelled or ends, before going back to standing."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x800FB8A8
-name = "match_can_interrupt"
-proto = "s32 match_can_interrupt(void)"
+name = "match_play_stopped"
+proto = "s32 match_play_stopped(void)"
 desc = "1 while play is stopped for everyone: the match flag byte 0x80175791 has 0x48, or the word 0x80175848 has 0x200 while any wrestler slot is used. Lets holds and pins go; fewer tests than No Mercy's."
 status = "likely"
+notes = "Renamed from match_can_interrupt (2026-12-21): it returns 1 while play is stopped. Checked in this game's C++ only."
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -400,7 +401,7 @@ proto = "s32 move_allowed(const Wrestler *w, const Wrestler *o, s32 move)"
 desc = "Whether the wrestler may do a special / springboard move: the move-set bit in attrs +0x38 plus its place in flags78, and for 102 / 103 / 257 / 262 / 275 flags_ee 0x04 and the other wrestler's position. Other moves 0."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -410,7 +411,7 @@ proto = "void point_rule_caption_check(Wrestler *w)"
 desc = "Point rule (rule 0x10000, not once 0x80175791 has 0x0C): a pending flags8c 0x1800 caption request left by apply_damage goes to point_rule_caption (both bits 0, 0x1000 2, 0x800 1) and is cleared. Run each frame from standing and down states."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -420,17 +421,17 @@ proto = "s32 func_800FBF90(void)"
 desc = "Returns 0; no callers."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_uncategorized.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x800FD3DC
 name = "ai_decide_in_ring"
 proto = "void ai_decide_in_ring()"
-desc = "The CPU's decider when it and its opponent are in the ring (where-class 0x01 / 0x02): tag-outs, distance and situation picks, the runner check, helping a held partner, then ai_decide_vs_down, ai_decide_change_area and ai_decide_standing. No cage time-down branch as in No Mercy."
+desc = "The CPU's decider when it and its opponent are in the ring (where-class 0x01 / 0x02): tag-outs, distance and situation picks, the runner check, helping a held partner, then ai_decide_at_distance, ai_decide_change_area and ai_decide_standing. No cage time-down branch as in No Mercy."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -440,7 +441,7 @@ proto = "void ai_decide_standing()"
 desc = "The CPU's standing decider: picks a mode by distance to the opponent (170), whether armed, the opponent lying, the situation and skill rolls, falling back to weighted mode lists."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -449,9 +450,9 @@ name = "ai_decide_change_area"
 proto = "s32 ai_decide_change_area()"
 desc = "Against a finisher-mode opponent, after a skill roll: on the floor on different sides beyond 200, a weapon (112) or change-area mode (36 / 37); else 25% 51 or 55. Returns 1 when it set a mode."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800F2428, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800F2428, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -483,7 +484,7 @@ proto = "void ai_decide_floor_vs_ring()"
 desc = "The CPU's choice on the floor with its opponent in the ring or on the apron (where-class 0x100 / 0x200): floor time-out and tag deciders, a line-up rush (37), going back in (36 / 37), grapples or strikes within 160, a weapon (112) or the weighted lists 0x801528A4 / 0x801528C4. Same structure as No Mercy's; this game's modes, tables and situation numbers."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -493,7 +494,7 @@ proto = "void ai_decide_apron_vs_apron()"
 desc = "The CPU on the apron with its opponent also on the apron (where-class 0x20): the over-the-top rule sends a legal man in (36); then the tag deciders; by ring zone and distance a strike (6), the apron walk (70), going round the floor (42), going in (36) or mode 66, with recent-mode checks. Same as No Mercy's with this game's mode numbers."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -503,7 +504,7 @@ proto = "void ai_decide_ring_vs_area40()"
 desc = "The CPU in the ring with its opponent on the flags5c 0x40 place (seen only in arena kind 4) (flags5c 0x40; where-class 0x08, only with byte 0x800B5D14 == 4): corner-climb moves (ai_try_corner_climb / 47) when the opponent's z is under 428, grapples or strikes within 160, a run (13) beyond 170, 59 or 44, else the list 0x8015257C. No No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -513,7 +514,7 @@ proto = "void ai_decide_floor_vs_area40()"
 desc = "The CPU on the floor with its opponent on the flags5c 0x40 place (seen only in arena kind 4) (where-class 0x800): floor time-out and tag deciders, a line-up rush (37), armed entries (40 / 41), a weapon (112) / 59 / 36 from another zone, and in the same zone grapples, strikes, a run (13) or 56 / 57 by situation, else the list 0x8015257C. No No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -523,7 +524,7 @@ proto = "void ai_decide_area40_vs_ring()"
 desc = "The CPU on the flags5c 0x40 place (seen only in arena kind 4) with its opponent in the ring (where-class 0x1000): finished 45; tag and apron-side deciders; a line-up rush or the legal man in (39); by situation strikes, grapples, a ground move, a run at a dazed opponent, a run (13) or 39; else a weapon (112) / 59 / the list 0x8015257C. No No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -533,7 +534,7 @@ proto = "void ai_decide_area40_vs_apron()"
 desc = "The CPU on the flags5c 0x40 place (seen only in arena kind 4) with its opponent on the apron (where-class 0x2000): finished 45; tag decider; with the walk flag a tag-slot CPU that may not act goes 134 (z beyond 270) or walks the apron (70); then 112 / 59 / 39 from another zone, or in the same zone strikes, grapples, a run (13) or the list 0x8015257C. No No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -543,7 +544,7 @@ proto = "void ai_decide_area40_vs_floor()"
 desc = "The CPU on the flags5c 0x40 place (seen only in arena kind 4) with its opponent on the floor (where-class 0x4000): finished 45; tag decider; outside rules 0x404 a trait +38 chance for 45; then 112 / 59 / 38 from another zone, or in the same zone 54 / 7 / 6 / 98 by situation and distance, else the list 0x8015257C. No No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -553,7 +554,7 @@ proto = "void ai_press_focus_switch()"
 desc = "Presses C-right for the CPU (AI block +0x0E = 1) to switch focus to another wrestler, only when it can act: standing (state 1), perched on the corner (10 with act_flags 0x02) or getting up (82 step 2)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -563,7 +564,7 @@ proto = "void ai_decide_far()"
 desc = "Standing decider for an opponent in situation 17 (also 19 / 23 / 24 when far): with SPECIAL the taunt (60); beyond 170 a skill roll to try a running attack, else walk up (58); 160-170 walk up; closer the trait +34 chance x10 picks list 0x80152AFC, else 0x80152B08."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -573,7 +574,7 @@ proto = "void ai_decide_far_b()"
 desc = "Standing decider for an opponent in situation 18: as ai_decide_far with a skill roll first (failing it: walk up, 58); the lists are 0x80152B20 / 0x80152B2C."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -583,17 +584,17 @@ proto = "void ai_decide_close_b()"
 desc = "Standing decider for an opponent in situation 25: with SPECIAL the taunt (60); else after a skill roll a weighted list by distance (0x80152B58 / 0x80152B64 beyond 160 by attrs +0x30 bit 0x04, 0x80152B78 within). New here: under rule 0x10000 a skill roll picks list 0x80152B44, and within 160 the attrs bit gives mode 55."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x80107CC4
 name = "ai_mode_104_pair_chance"
 proto = "s32 ai_mode_104_pair_chance()"
-desc = "Returns the chance (out of 1000) of mode 104 for this CPU against its opponent, by both wrestlers' unidentified s16 at +0x18 (perhaps a roster id): 1 vs 5 gives 250, 1 vs 6 gives 150, 1 vs 268 gives 100, 3 or 5 vs 1 gives 150, else 25. Used by ai_decide_special; no No Mercy counterpart."
+desc = "Returns the chance (out of 1000) of mode 104 for this CPU against its opponent, by both wrestlers' unidentified s16 at +0x18 (perhaps a roster id): 1 vs 5 gives 250, 1 vs 6 gives 150, 1 vs 268 gives 100, 3 or 5 vs 1 gives 150, else 25. Used by ai_decide_vs_opponent_down; no No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -602,9 +603,9 @@ name = "ai_decide_vs_lying"
 proto = "void ai_decide_vs_lying()"
 desc = "Standing decider against a lying or dazed opponent (situations 16, 19, 20, 23, 24): in the ring with the weak-opponent plan ai_decide_vs_lying_c first; SPECIAL the taunt (60); a long-down opponent the trait +39 chance to taunt (59, or 5% mode 126 in team play); lying beyond 130 walk up (58), else ai_decide_vs_lying_b. New here: a finisher-mode roll by roster ids for mode 104."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800F9E40, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800F9E40, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -613,9 +614,9 @@ name = "ai_decide_vs_down_far"
 proto = "s32 ai_decide_vs_down_far(s32 slot)"
 desc = "At a downed opponent, the far choice (1 when it set a mode, except mode 6): lying 65; beyond 200 a 60% roll and the trait +37 chance to run (13); else strike (6) or 12, hurt-and-in-ring favourites of moves 192-198 for 14-17; beyond 200 walk up (58)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FA5E0, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FA5E0, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -624,9 +625,9 @@ name = "ai_decide_vs_down_near"
 proto = "s32 ai_decide_vs_down_near(s32 slot)"
 desc = "At a downed opponent, the near choice (1 when it set a mode): lying 65; healthy 50/50 modes 1 / 2; hurt in the ring 25% a favourite move 104 / 105 for modes 4 / 5, else 90% 2; walk up (58) when too far for the chosen mode."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FA7C8, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FA7C8, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -636,7 +637,7 @@ proto = "void ground_strikes_attacker_buttons(WrestlerCtx *ctx)"
 desc = "For the mount attacker (state 0x60, state_60_ground_strikes_attacker): once per blow, A or B sets state_flags 0x04 and stores the d-pad side + 1 at +0x7B; A also sets 0x08 (the time-out blow). VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -646,7 +647,7 @@ proto = "s32 ground_strikes_check_push_off(WrestlerCtx *ctx)"
 desc = "The mount's push-off test for both sides (1 when it happened): marks +0x72; when the attacker's state_flags 0x10 is set the attacker (state 0x60) is thrown off (anim 7989, or 8004 at a face-down opponent; step 10) and the defender (0x61) plays the attacker's animation + 1 (step 2). VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -656,17 +657,17 @@ proto = "s32 ground_strikes_defender_guard(WrestlerCtx *ctx)"
 desc = "The mounted defender's guard test (state 0x61; 1 when it guards): against the time-out blow a roll of 1000 / (blows + 8 - guards); otherwise a human defender's d-pad must match the attacker's side (table 0x80152DF0), then face down or a chance by guards so far (0x80152E04) sets the attacker's state_flags 0x40. VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x8010CA04
 name = "grapple_strikes_attacker_next_blow"
 proto = "s32 grapple_strikes_attacker_next_blow(WrestlerCtx *ctx)"
-desc = "The standing strike exchange attacker's next-blow test (state 0x5A; 1 to queue it): never while match_can_interrupt holds; with the finishing-move conditions (flags78 0x01 / 0x02 with attrs +0x38 bits, ctx +0x14 set) sets flags78 0x400000; else 1 when A or B is pressed. VPW2 only."
+desc = "The standing strike exchange attacker's next-blow test (state 0x5A; 1 to queue it): never while match_play_stopped holds; with the finishing-move conditions (flags78 0x01 / 0x02 with attrs +0x38 bits, ctx +0x14 set) sets flags78 0x400000; else 1 when A or B is pressed. VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -676,7 +677,7 @@ proto = "s32 grapple_strikes_defender_block(WrestlerCtx *ctx)"
 desc = "The strike exchange defender's d-pad read (state 0x5B; 0 nothing, 1 block, 2 counter): on the frame before the attacker's hit frame, a matching d-pad counts a block (+0x8A) and either starts the block move (move_num + 1) or, by a chance from the block count or on the last blow, a counter move. VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -686,7 +687,7 @@ proto = "void grapple_strikes_defender_reverse(WrestlerCtx *ctx)"
 desc = "The strike exchange defender's last chance to reverse the attacker's finishing move (state 0x5B steps 7 / 8): clears flags_f0's low nibble; unless the move or finisher-mode rules forbid it, a chance_roll (attrs +0x30 0x1000) or a matching d-pad plus 50% sets flags_f0 0x02 and starts the reversal move. VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -696,7 +697,7 @@ proto = "s32 grapple_strikes_blows_left(s32 slot)"
 desc = "A wrestler's blows left in the standing strike exchange: its aux_timer (signed) while in state 90 (0x5A, the exchange attacker), else -1. Used by the HUD's exchange counter and the CPU's exchange mode."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -706,7 +707,7 @@ proto = "s32 strikes_defender_guard_count(s32 slot)"
 desc = "A wrestler's guarded-blow count (+0x8A) while it defends the standing strike exchange (state 0x5B) or is the mounted wrestler (0x61); else 0. Read by the CPU's exchange mode and an AI chance (capped at 3)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike_exchange.cpp"
 decompiled = "full"
 
 [[func]]
@@ -715,9 +716,9 @@ name = "ai_set_mode_now"
 proto = "void ai_set_mode_now(s32 mode)"
 desc = "Sets the CPU's mode (ai_set_mode inlined) and then the CPU's flags88 (+0x5E here) bit 0x01 so it runs again this frame."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FCF44, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FCF44, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -726,9 +727,9 @@ name = "ai_set_mode_if_new"
 proto = "void ai_set_mode_if_new(s32 mode)"
 desc = "Sets the CPU's AI mode (ai_set_mode, inlined) only when it differs from the current one (AI block +0x00)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FCF74, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FCF74, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -737,9 +738,9 @@ name = "ai_pick_mode_weighted"
 proto = "void ai_pick_mode_weighted(u32 table)"
 desc = "Picks an AI mode from a weighted table of 6-byte (threshold, mode, ?, flags) entries ended by -1 against a random 0-999, sets it and puts the entry's flags byte into the mode flags (AI block +0x88) bits 0x03."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FCFA4, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FCFA4, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -748,9 +749,9 @@ name = "ai_pick_mode_weighted_idle"
 proto = "void ai_pick_mode_weighted_idle(u32 table)"
 desc = "ai_pick_mode_weighted, but only while the CPU has no mode (mode 0, think); no random number is drawn otherwise."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FD040, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FD040, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -759,9 +760,9 @@ name = "ai_side_distance"
 proto = "f32 ai_side_distance(s32 side, const Vec3 *p)"
 desc = "How far a point is from ring side 0-3 (edges at +-230). Unlike No Mercy, a side outside 0-3 returns whatever $f0 held instead of 230."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FD5FC, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FD5FC, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -770,9 +771,9 @@ name = "ai_decide_ring_simple"
 proto = "void ai_decide_ring_simple()"
 desc = "Decision for a following wrestler (flags_e9 0x01, ringside ally) while standing: adopts its partner as opponent when the opponent is over 200 away; on the floor heads up the entrance way (mode 81) at z >= 528, else to the ring (82) by its ring zone and slot."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FD828, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800FD828, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -781,9 +782,9 @@ name = "ai_ground_move_needs_pickup"
 proto = "s32 ai_ground_move_needs_pickup()"
 desc = "For an opponent on the mat: whether the CPU's ground move from where it stands (by side, face-down and sitting flags through 0x80153188) must start from a pick-up instead (move-set flag 0x200 or the pick-up animation style)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80100850, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80100850, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -792,9 +793,9 @@ name = "ai_others_dirs"
 proto = "void ai_others_dirs(s32 *out)"
 desc = "Fills out[0..1] with the 8-way directions from the CPU to the first two other loaded wrestlers (not itself, not its opponent) sharing a place bit (flags5c 0x78); -1 for none."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80101EF0, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80101EF0, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -803,9 +804,9 @@ name = "ai_lockup_whip_check"
 proto = "s32 ai_lockup_whip_check()"
 desc = "Whether the CPU in a lock-up from behind whips the opponent (mode 124): in the ring, not in team play (type 0x100); in a tag match the partner must stand in the ring, in types 0x10400 a third standing wrestler in the ring; then ai_chance_by_advantage."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80101FE8, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80101FE8, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -815,7 +816,7 @@ proto = "s32 ai_lockup_tag_check()"
 desc = "Whether the CPU in a lock-up from behind drags the opponent to its partner (mode 125): not in team play or once out; the partner (or in types 0x10400 a third wrestler) must stand in the ring with the attrs +0x34 bit for the CPU's place (0x500000 ring, 0x200000 floor); then ai_chance_by_advantage. As in No Mercy the third-wrestler loop never advances."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -825,7 +826,7 @@ proto = "void ai_ground_hold_struggle_points(s32 n)"
 desc = "The held CPU's struggle under the point rule (from ai_mode_34_ground_hold, n = the rope-break cost setting 0x800A4048, 1-3): a skill x struggle-rate roll (certain in situations 5-6 against a CPU opponent 41+ ahead in perceived health) presses 0xC020; then, with a d-pad held and points (+0x30C) - n - 1 above 0, a second roll (certain under rule 0x08, else the traits table's chance once a region the opponent's move hurts is below its threshold + that margin) presses the C buttons (15), paying points to escape."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -835,7 +836,7 @@ proto = "s32 ai_ground_strikes_a_chance()"
 desc = "Per-mille chance that the mounted CPU presses A in ai_mode_116_ground_strikes: table 0x80153380 by the opponent's guarded-blow count (strikes_defender_guard_count, capped at 3), x1.5 when its move set's flag or the slot's finisher (254 face-down / 252 face-up) fits the opponent's position."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -845,7 +846,7 @@ proto = "s32 ai_ground_strikes_taunt_chance()"
 desc = "Per-mille chance that the mounted CPU taunts in ai_mode_116_ground_strikes: (250 - the opponent's perceived health) / 25 x a factor by the CPU's trait 0x80175B52, x 10; grows as the opponent weakens."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -855,7 +856,7 @@ proto = "s32 run_exit_check(WrestlerCtx *ctx, s32 angle)"
 desc = "While running at `angle`: leaving the ring or getting onto a raised place by where the runner is (ring / floor / entrance), C-up or C-down near an edge within 682 of its direction, setting dir and state 0x9C or 0x9D; returns 1 when it did."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -865,7 +866,7 @@ proto = "void damage_history_add(Wrestler *w, s32 damage, s32 mode)"
 desc = "Counts a hit and its damage in the wrestler's current damage-history entry (index +0x2F4); nothing for mode != 0 or no damage."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -875,7 +876,7 @@ proto = "s32 damage_history_ratio(const Wrestler *w, s32 *hits, s32 *ratio)"
 desc = "Sums the 30 damage-history (hits, damage) pairs: *hits and *ratio (damage per hit, 0 with no hits); returns the ratio."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -885,7 +886,7 @@ proto = "s32 apply_damage(Wrestler *src, Wrestler *att, Wrestler *d)"
 desc = "Applies `src`'s current move as damage from `att` to `d` (region condition, strength vs defence, spirit, x1.2 in finisher mode), into health, health_max, damage history, regions and weakest region, then both sides' spirit; returns the damage. Unlike No Mercy it reads the move from src directly (No Mercy's hit_move_copy + apply_damage + spirit_exchange in one)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -895,7 +896,7 @@ proto = "s32 escape_time(Wrestler *w, Wrestler *other, s32 op)"
 desc = "How long a wrestler stays down, pinned or held, by op 0-8 (down, pin, hold kinds ...), from health, spirit, finisher heat and down count; never below 0."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -905,7 +906,7 @@ proto = "u8 slots_human_legal_mask()"
 desc = "A bit per slot (bit i = slot i) for each wrestler in the match that is a legal man (flags_e9 0x08) and not CPU-controlled (flags_e9 0x04). The pause menu greys row 1 under match type 0x1000 when it is non-zero."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -915,7 +916,7 @@ proto = "s32 wrestler_points(s32 slot)"
 desc = "The point rule's points (s32 Wrestler +0x30C) of the wrestler in `slot`, or -1 when the slot is empty; read by the HUD's point marker under g_match_rules 0x10000 (match_result's time-limit decision compares the same field)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -925,7 +926,7 @@ proto = "void countout_restart()"
 desc = "Restarts the count-out: shows the count-out HUD, clears its clock (0x8015DBBC) and sets the counts left (0x80175120) from the count-out option's table entry. Called at match start."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -935,7 +936,7 @@ proto = "s32 countout_tick()"
 desc = "The per-frame count-out: with the option on and no pin under way, while a legal man is on the floor the clock runs and a count goes off every 2/3/4 seconds by counts left; at none left match_result(0x10000) with the bell. Nobody outside restarts the count. Unlike No Mercy it has no op argument and no fall-counting branch."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -945,7 +946,7 @@ proto = "void match_fall_recorded_nop()"
 desc = "Empty function, called once from the fall/result recording in vp_frame.cpp right after the cause word is stored (a0 holds the cause); a stripped hook."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -955,7 +956,7 @@ proto = "void match_simulate_result()"
 desc = "Decides a match without playing it (phase 9, or a quit from the pause menu): picks winners and losers, draws the result (over-the-top, count-out, submission or pin) among those allowed, picks the finishing move for a submission or pin, moves the clock on and records the fall."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -965,7 +966,7 @@ proto = "void match_simulate_pick_sides(s32 *winners, s32 *losers)"
 desc = "For a simulated match, fills winners[0..1] and losers[0..2]: in elimination (type 0x400) first brings in remaining entrants for out or drawn-from-bottom slots, then draws a winner from the top of the ranking and a loser from the bottom (tag: the winner's team over the other)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -975,7 +976,7 @@ proto = "void match_simulate_rank_slots(s32 *bins)"
 desc = "Ranks the legal, not-out slots into five bins by their rank word 0x8009B0C0, jittered by -5..4 on a 5% chance; with fewer than two, slots 0 and 1 go in bin 0."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -985,7 +986,7 @@ proto = "s32 match_simulate_draw_slot(s32 *bins, s32 from_top)"
 desc = "Draws and removes a random slot from the first non-empty bin of the simulation ranking, from the top bin down or the bottom bin up."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -995,7 +996,7 @@ proto = "void match_simulate_advance_clock(u32 *code)"
 desc = "Moves the match clock on by a random share of the time left (capped, rounds aware under the point rule) for a simulated match; may add 0x20000000 to the result code under rule 0x08."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1005,7 +1006,7 @@ proto = "s32 match_simulate_result_allowed(Wrestler *w, s32 code)"
 desc = "Whether result `code` (0x2000 pin, 0x1000 submission, 0x8000 count-out, 0x10000) may end a simulated match for winner `w` under the match rules and options."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1015,7 +1016,7 @@ proto = "s32 finish_moves_list(Wrestler *w, s32 *out, u32 mask)"
 desc = "For the simulated match result (match_simulate_result), lists the winner's moves whose move record has a bit of `mask` (128 submission, 512 pin), each tagged by category (0x80000000 finisher, 0x40000000 a set of ids, 0x20000000 record bit 0x8000, always 0x10000000); returns the count. VPW2 only: No Mercy has no such pass."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1025,7 +1026,7 @@ proto = "s32 finish_moves_pick(const s32 *list, s32 *out, u32 mask)"
 desc = "Picks one move at random among the entries of a finish_moves_list list that carry the category bit `mask` (tag bits stripped), or -1 when none do. Used by the simulated match result to choose the finishing move."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_simulate.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1035,7 +1036,7 @@ proto = "s32 whip_target(WrestlerCtx *ctx, s32 d)"
 desc = "For a strong whip (flags78 0x04): whether direction d leads to one of this game's special whip targets from where the whipper stands (a corner or rope side in the ring, the apron/floor/barricade cases outside) and, if so, sets it up: aim point, per-frame step over 15 frames, both wrestlers' dir, turn step and the opponent's state_flags (which pick the pair states 0x0D-0x10) and animation. Returns 1 when set up; 0 leaves the ordinary whip. No Mercy's has the corner head slam and wall / cage cases instead."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1045,7 +1046,7 @@ proto = "void region_add(Wrestler *w, s32 region, f32 amount)"
 desc = "Adds `amount` to one of w's body-region condition values (f32 array at +0x2A4, No Mercy +0x2C4), clamped at 0 from below."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1055,7 +1056,7 @@ proto = "s32 is_special(s32 slot)"
 desc = "1 when the wrestler in `slot` has flags_ee 0x02 (SPECIAL), for the HUD panels."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1065,7 +1066,7 @@ proto = "s32 is_special_alt_badge(s32 slot)"
 desc = "1 when the wrestler in `slot` has flags_ee 0x08; the HUD uses it to pick the alternate SPECIAL badge sprite set. VPW2 only (No Mercy has one badge set and no flags_ee 0x08)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1075,7 +1076,7 @@ proto = "void run_in_fresh_clear(Wrestler *w)"
 desc = "For a run-in slot (flags_e9 0x02) still marked fresh (flags_f1 0x02), clears the fresh mark once its s16 at +0x28 drops below 248 (it has been hurt). No Mercy reads health_max at +0xAC and also exempts a human in a championship match."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1085,7 +1086,7 @@ proto = "s32 knockdown_dir_from_zone(Wrestler *w, u16 dpad)"
 desc = "Whether a wrestler knocked into the ropes goes over: takes the ring side from the bounds/d-pad bits (diagonals move to the next side when facing 513-1535 off it), then with hit_flags 0x800000 requires facing within 226 of the side, without it at least 1821 off; sets w->dir to the side and returns 1 if so. No Mercy takes the side from the wall normal in zone_info."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1095,7 +1096,7 @@ proto = "s32 may_leave_ring(const Wrestler *w)"
 desc = "1 when w may leave the ring (to the apron or floor): always for a ringside ally / run-in (flags_e9 0x03) or a wrestler out of the fall (end_flags 0x01), otherwise only when the match rules have neither 0x400 nor 0x004 (No Mercy tests 0x400, over the top, only)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1105,7 +1106,7 @@ proto = "void hit_candidates(Wrestler *w, s32 kind, s32 *out)"
 desc = "Lists the wrestlers (up to 4, -1 ended) that strike or grapple kind `kind` could reach by their place bits, kind 0 leaving out the partner, with the current opponent moved to the front. Unlike No Mercy it has no object argument and no ladder candidates."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1115,7 +1116,7 @@ proto = "void wrestlers_knock_off_apron(Wrestler *w, s32 a, u32 bits)"
 desc = "Knocks off the apron (state 0x79) every other wrestler on the apron (flags5c 0x10, none of the flags5c bits in `a`) within 66 of w, with hit_flags = bits | 0x80000 and pair_other = w. Called by runners and dives passing the apron; the extra `a` mask replaces No Mercy's fixed in-ring/busy/corner-post exclusions."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1125,7 +1126,7 @@ proto = "void strike_keep_in_bounds(Wrestler *w)"
 desc = "Keeps a striker inside its place: keep_in_bounds_self at scale 2 or 4 on joint sets chosen by place and strike state (some only past anim_player[9])."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1135,7 +1136,7 @@ proto = "s32 grapple_attempt_slide(WrestlerCtx *ctx)"
 desc = "For a grapple attempt from the floor (flags5c 0x20) at an opponent in the ring or on the apron side: 1 when w faces it within 512 and stands within reach (x/z within 340, or x within 200), so the caller plays the slide-in reach 6986. Tests position boxes where No Mercy tests the wall ahead."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1145,7 +1146,7 @@ proto = "s32 grapple_attempt_plain_reach(WrestlerCtx *ctx)"
 desc = "For a wrestler with the attrs +0x30 0x04 trait, when the opponent is in front within 190 and across the apron line (floor vs apron in the same ring_zone, or both in the ring with the opponent's frame_flags 0x08), plays the plain reach 6974 instead of the trait's 6980 and returns 1. VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1155,7 +1156,7 @@ proto = "void grapple_start_pair(Wrestler *att, Wrestler *def)"
 desc = "Turns a caught grapple attempt into the attacker/defender state pair by where both stand and the attacker's flags78 (apron, floor-to-ring, running grapple, corner, lock-up), copying flags78 to the defender (less 0x04 for some pairs); with the attrs 0x04 trait a strong grapple (flags78 0x04, not 0x200000) goes to the ground-strike pair 0x5C / 0x5D instead of the lock-up 0x54 / 0x55."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1165,7 +1166,7 @@ proto = "s32 nearest_corner(Wrestler *w, const Vec3 *p, s32 kind)"
 desc = "The ring corner (0-3) within reach of point p (w's point_120 when p is null), with the reach by kind 0-3, or -1."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1175,7 +1176,7 @@ proto = "s32 wrestler_slide_with_mask(Wrestler *w, u16 mask, s32 exclude, f32 sc
 desc = "Slides w by its step at `scale`, limited to the push directions in `mask` and ignoring the wrestler in slot `exclude` (the one it holds): wrestler_move_step(w, scale, mask, exclude, 1)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1185,7 +1186,7 @@ proto = "void state_move_step_auto(WrestlerCtx *ctx)"
 desc = "Per-frame automatic movement of a state from the per-state table at 0x80153CC8: in the listed steps marks flags8a 0x2000 while paired with the opponent's matching state or lying, and applies the table's slide."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1195,7 +1196,7 @@ proto = "u16 keep_in_bounds_pair_mask(Wrestler *w, Wrestler *other, Wrestler *ot
 desc = "keep_in_bounds for w against `other` (and other2) with a direction mask and joints, no animation limit or points: keep_in_bounds_pair plus a mask. Used off the apron with mask 0x300."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1205,7 +1206,7 @@ proto = "s32 dir8_to(const Vec3 *from, const Vec3 *to)"
 desc = "The eight-way direction (0-7) from `from` toward `to` on the ground plane."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1215,7 +1216,7 @@ proto = "s32 angle_approach(s32 *angle, s32 target, s32 step)"
 desc = "Turns *angle toward target by at most step (12-bit angles, wrapped); 1 once it reaches the target."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1225,7 +1226,7 @@ proto = "s32 angle_diff(s32 a, s32 b)"
 desc = "a - b the short way round for 12-bit angles (one +-4096 correction)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1235,7 +1236,7 @@ proto = "void vec_xz_len_angle(f32 x, f32 z, f32 *len, s32 *angle)"
 desc = "Length and angle (12-bit units, not wrapped) of the ground-plane vector (x, z), written to *len and *angle. No caller in the overlay."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1245,7 +1246,7 @@ proto = "void step_xz_over_frames(const Vec3 *from, const Vec3 *to, s32 frames, 
 desc = "The per-frame ground-plane step to go from `from` to `to` in `frames` frames (x and z only; y untouched), e.g. the whip's step_vec."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1255,7 +1256,7 @@ proto = "f32 line_xz(const Vec3 *from, const Vec3 *to, void *out)"
 desc = "The ground-plane line from `from` to `to`: fills an optional {dx, dist, dz, angle} record and returns the distance. Used widely for distance and angle to a point."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1265,7 +1266,7 @@ proto = "s32 angle_to(const Vec3 *from, const Vec3 *to)"
 desc = "The ground-plane angle (12-bit units, not wrapped) from `from` toward `to`; also computes and discards the length."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1275,7 +1276,7 @@ proto = "f32 line_xy(const Vec3 *from, const Vec3 *to, void *out)"
 desc = "As line_xz in the vertical x-y plane: fills an optional {dx, dy, dist, angle} record and returns the distance. No caller in the overlay."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1285,7 +1286,7 @@ proto = "f32 line_yz(const Vec3 *from, const Vec3 *to, void *out)"
 desc = "As line_xz in the vertical y-z plane: fills an optional {dist, dy, dz, angle} record and returns the distance; used by the animation code (vp_anim.cpp)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1295,7 +1296,7 @@ proto = "s32 vec_xz_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out)"
 desc = "Whether point b is within radius of point a on the ground (x-z) plane; optionally writes {dx, dist, dz, angle} from a to b to out. Used for the grab, strike and AI reach tests where No Mercy calls dist_to and compares inline."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1305,7 +1306,7 @@ proto = "s32 vec_xy_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out)"
 desc = "As vec_xz_within but in the x-y (vertical) plane: whether b is within radius of a, optionally writing {dx, dy, dist, angle} to out. No caller in the decompiled code."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1315,17 +1316,17 @@ proto = "u32 relative_position(Wrestler *a, Wrestler *b)"
 desc = "How two wrestlers face each other as bits: 1 if a faces b (within a quarter turn), else 2; 4 if b faces a, else 8."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x801400F8
 name = "lying_body_axis"
 proto = "void lying_body_axis(Wrestler *w, Body *out, s32 a2)"
-desc = "Builds the collision body of a lying wrestler: an ellipse 36 wide, its length from the longest joint pair (at least 29.7), along their mean angle. Unlike No Mercy there is no cage-wall branch, and the third argument is unused."
+desc = "Builds the collision body of a lying wrestler: an ellipse with half-width 36 and its half-length from the longest joint pair (at least 29.7), along their mean angle. Unlike No Mercy there is no cage-wall branch, and the third argument is unused."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_bounds.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1335,7 +1336,7 @@ proto = "void wrestler_restart_anim(Wrestler *w, s32 anim, s32 mode)"
 desc = "Plays an animation from its start even if it is already the current one (anim_id = -1, then wrestler_set_anim)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_anim.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1345,7 +1346,7 @@ proto = "void lying_anim_settle(Wrestler *w)"
 desc = "Entry step of the lying-defender states: for an animation in the dazed-turn list sets flags88 0x01 (run again); otherwise applies the animation's end (pose, turn, height) and, if the end pose is lying, plays that pose's lying animation (table 0x801542D8)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1355,7 +1356,7 @@ proto = "s32 anim_pick_hurt_b(Wrestler *w, Wrestler *opp, s32 kind)"
 desc = "The standing idle animation for anim_pick kinds 1 and 7: a weapon stance, the weakest region's hurt idle when its condition is under 15, or the trait stance (6800 + v) / 6807 by distance to the opponent."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_walk.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1365,7 +1366,7 @@ proto = "void match_buffers_reset()"
 desc = "At match set-up and again at the start of each new round, clears the frame bits word (0x80174EF4) and the word 0x8016BE58. No Mercy's version also points the replay record halves at its buffer."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1375,7 +1376,7 @@ proto = "s32 replay_new_frame()"
 desc = "Returns bit 17 of the frame bits word (0x80174EF4); the match draw ticks ropes, objects and glare when the HUD-hidden byte 0x800A44A0 is 0 or this is set. By No Mercy's replay_new_frame (bit 18) it marks a replay frame showing a new recorded frame; the setter is not in the decompiled code."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1385,7 +1386,7 @@ proto = "void wrestler_translate_xyz(Wrestler *w, const Vec3 *d)"
 desc = "Moves a wrestler by a full xyz vector: position, joints 1-19 and the matching points of the +0x248 block. Used by keep-in-bounds pushes and grapple / hold placement where No Mercy calls wrestler_translate."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_bounds.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1395,7 +1396,7 @@ proto = "s32 angle_to_corner(Wrestler *w, s32 dir)"
 desc = "The xz angle from the wrestler's point_120 to corner `dir` of the ring-corner table at 0x80153BF0. Used by the corner-walk move steps where No Mercy calls angle_to on its corner table."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_walk.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1405,18 +1406,19 @@ proto = "s32 ground_grapple_start(Wrestler *w, Wrestler *o)"
 desc = "Starts the ground grapple move from table 0x801544F0 by side, the opponent sitting and lying face down, from the opponent's slot on a reversal; returns 1 after starting the opponent's answer (move + 1) when it reverses or escapes. No finisher branch, unlike No Mercy."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_down.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x801487D8
-name = "idle_timer"
-proto = "void idle_timer(Wrestler *w)"
-desc = "Counts frames while idle_flags 0x01 is set and sets idle_flags 0x02 past a limit picked by a setting byte; clears both when not idle."
+name = "out_of_place_timer"
+proto = "void out_of_place_timer(Wrestler *w)"
+desc = "Counts frames while tag_place_flags 0x01 is set and sets tag_place_flags 0x02 past a limit picked by a setting byte; clears 0x02 and the count while 0x01 is clear."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80137F24, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+notes = "Renamed from idle_timer (2026-12-21): it counts frames out of place, not idle ones; checked in this game's own C++."
+pair = { game = "nomercy", addr = 0x80137F24, method = "decompiled against it (games/vpw2/src/vp_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1425,9 +1427,9 @@ name = "dist_between"
 proto = "s32 dist_between(Wrestler *a, Wrestler *b)"
 desc = "Whether two wrestlers' point_120 are within 100 of each other (the tag's reach; No Mercy 130)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x801384A0, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x801384A0, method = "decompiled against it (games/vpw2/src/vp_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_tag.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1436,9 +1438,9 @@ name = "tag_exchange"
 proto = "void tag_exchange(Wrestler *w, Wrestler *p, s32 corner)"
 desc = "Performs the tag: the legal man goes to 0x96 (tagging out), the partner to 0x95 (taking the tag); from the corner both start at step 2."
 status = "likely"
-pair = { game = "nomercy", addr = 0x801384E4, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x801384E4, method = "decompiled against it (games/vpw2/src/vp_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_tag.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1447,9 +1449,9 @@ name = "partner_in_move"
 proto = "void partner_in_move(Wrestler *w)"
 desc = "While the partner is in a hold or carry, re-targets the legal man: the opponent's partner if the partner is the attacker, the partner's opponent if he is the defender."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80138D40, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80138D40, method = "decompiled against it (games/vpw2/src/vp_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_tag.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1458,9 +1460,9 @@ name = "moveset_unpack"
 proto = "void moveset_unpack(s32 slot, u32 data, u32 attrs)"
 desc = "Unpacks a wrestler's move set for a slot from packed edit data into the per-slot animation, record-index, move-record and follow-up tables, and sets the attrs' move bits. Reads the move records and index from files 631 / 633 into heap buffers (No Mercy has them in RAM)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8013CBAC, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8013CBAC, method = "decompiled against it (games/vpw2/src/vp_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_model.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1469,9 +1471,9 @@ name = "input_apron_dpad"
 proto = "s32 input_apron_dpad(WrestlerCtx *ctx, u32 dpad, s32 mode)"
 desc = "On the apron, holding the d-pad along it for 9 frames starts the walk to the next corner (state 0x02); mode 0 just clears the hold count. Takes the d-pad and a mode, unlike No Mercy."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8013D8BC, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8013D8BC, method = "decompiled against it (games/vpw2/src/vp_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1480,9 +1482,9 @@ name = "input_c_up"
 proto = "s32 input_c_up(WrestlerCtx *ctx, u32 dpad)"
 desc = "C-up with the d-pad to change place: out of the ring (or a tag), from the apron in (tag, illegal man back, re-target) or down, from the floor onto the apron, and in from the 0x40 place. Built on flags5c and zone tables rather than No Mercy's zone_info walls."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8013DA8C, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8013DA8C, method = "decompiled against it (games/vpw2/src/vp_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1492,7 +1494,7 @@ proto = "s32 input_apron_to_place40(WrestlerCtx *ctx)"
 desc = "On the apron at ring zone 0 in arena kind 4 (byte 0x800B5D14 == 4) with |x| < 160, starts state 0xAB, the walk from the apron onto the 0x40 place (flags8a 0x04 for x < 0); it reads no buttons, so standing there is enough. VPW2 only; it sits where No Mercy checks input_apron_dpad."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1502,7 +1504,7 @@ proto = "s32 input_place40_to_apron(WrestlerCtx *ctx, u32 mask)"
 desc = "In the 0x40 place with the d-pad (mask bit 0x04, side by 0x100), unless someone already stands on that side of the side-0 apron, starts state 0xAA (slide onto the apron) and drops the weapon. VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1512,7 +1514,7 @@ proto = "s32 input_floor_climb_side(WrestlerCtx *ctx, u32 mask)"
 desc = "On the floor, C-up with the held mask holding both bits of 0x108 or 0x202 climbs up at side 1 (mask 0x08) or 3: state 0x78 with state_counter 0x01 (from the floor 0x78 takes the wrestler onto the apron). VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1522,7 +1524,7 @@ proto = "s32 input_place40_dive(WrestlerCtx *ctx, u32 mask)"
 desc = "From the 0x40 place, A with the held 0x100 / 0x200 toward an opponent on the floor (by the opponent's x sign), self's z under 528 and may_leave_ring agreeing, starts state 0xAE, the dive handler shared with the apron dives 0x7E / 0x7F. VPW2 only."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1531,9 +1533,9 @@ name = "input_c_left_held"
 proto = "s32 input_c_left_held(WrestlerCtx *ctx)"
 desc = "C-left held at an opponent in the same place: drops the weapon and starts a paired move: flip a lying opponent over (0x39 / 0x3A), spin a dazed one (0x99 / 0x9A), or 0x3F / 0x40 at a slumped one. No guest-referee, weapon-use or taunt branches as in No Mercy."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8013EE00, method = "decompiled against it (games/vpw2/src/vp_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8013EE00, method = "decompiled against it (games/vpw2/src/vp_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1543,7 +1545,7 @@ proto = "void finisher_mode_end(Wrestler *w, u32 mask)"
 desc = "With bits 0x2000 and the meter in finisher mode (flags_ee 0x04), ends finisher mode and sets spirit back to 50. No caller found."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1553,7 +1555,7 @@ proto = "void objects_match_init()"
 desc = "At match set-up, resets the four object records (0x8016BF10, 64 bytes each): kind, type and holder to -1, the rest to 0. Unlike No Mercy it places no arena objects and takes no argument."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_object.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1563,7 +1565,7 @@ proto = "s32 weapon_pick_type(Wrestler *w, s32 flags)"
 desc = "Gives the wrestler a weapon: takes a free object slot, picks its kind (the place's by attrs +8 with flags 0x04, a special by attrs +9 on an 80% roll, else one of seven at random), sets the holder and flags_ef. Returns 1 when one was given."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_object.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1573,7 +1575,7 @@ proto = "void weapon_release(Wrestler *w)"
 desc = "The wrestler drops the weapon it holds: clears holding, frees the object from its holder, poses it in place and gives it a random fall and spin. Only No Mercy's how-0 drop; takes no how argument."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_object.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1583,7 +1585,7 @@ proto = "void replay_record_objects(u32 rec)"
 desc = "Instant-replay recorder helper: packs the four object records (0x8016BF10, 64 bytes each) into one replay frame's 12-byte entries (holder, +0x04, position x10 as s16, four angles / 16 as bytes). No Mercy records its seven objects inline in replay_record."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_replay_rec.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1594,5 +1596,5 @@ desc = "C-button check from standing (pressed) or running (held) outside (flags5
 status = "likely"
 pair = { game = "nomercy", addr = 0x80142E80, method = "named in the description", status = "likely" }
 name_basis = ["code"]
-decomp = "games/vpw2/src/vp_unsorted.cpp"
+decomp = "games/vpw2/src/vp_stand.cpp"
 decompiled = "full"

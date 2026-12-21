@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_02.cpp: ovl_c's menu-screen widget layer (0x801079B4-0x80108C54): per-item animation
 // (fade, slide, scroll, bounce) into a transform record, the 43 screen records' set-up, the 96-slot pool of item
 // render nodes, a screen's visibility / slide-in update, item highlight flags, and the menu overlay's init / teardown.
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

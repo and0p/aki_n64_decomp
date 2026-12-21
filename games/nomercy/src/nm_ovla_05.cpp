@@ -1,7 +1,7 @@
 // ovl_a 0x800DE4D4-0x800DF938 (shared menu / mode code): a fill-and-two-quads logo draw, quad vertex colours, a
 // texel-to-alpha-mask converter, the menu's three render nodes, a cubic spline (set-up and evaluation), a 12-bit
 // atan2, and the resource cache (archive files and texts, reference-aged per frame, loaded in a batch).
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 #include "nm_ovla_05.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -180,8 +180,8 @@ void menu_nodes_update() {
 }
 
 // N64 0x800DEAAC: builds the menu's render nodes: the root 0x801055C0 (kind 6) and three nodes at 0x80105B80
-// (kinds 0, 0, 6), each with the vertex buffer 0x800F3BC0 and display list 0x800F3DA0, a display record on layer 1
-// added to the draw list, record +36 = 32640.0 (node 1: -32640.0), parent = the root, and nodes 0 / 1 linked to
+// (kinds 0, 0, 6), each with the vertex buffer 0x800F3BC0 and display list 0x800F3DA0, a display record (vertex count
+// 1) added to the draw list, record +36 = 32640.0 (node 1: -32640.0), parent = the root, and nodes 0 / 1 linked to
 // the next as siblings. Then *0x801056CC = -1, *0x8010612C = 255, the four s16 at 0x801056D4 = 128,
 // *0x80106470 = *0x801056EC = 0 and the hook flag 0x8010648C = 0.
 void menu_nodes_init() {

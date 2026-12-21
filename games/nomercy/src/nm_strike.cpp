@@ -9,13 +9,13 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_JOINT_LISTS = 0x80146844,   // s8 * per strike test kind: the attacking joints
+    A_JOINT_LISTS = 0x80146844,   // s8 *[22]: lists of attacking joints, indexed by the move's bytes +0x0D-0x0F for the list kinds (5-16 / 28 / 31)
     A_TARGET_JOINTS = 0x8014689C, // s8[]: the target joints a strike must reach (5, 1, -1)
     A_HEIGHT_WINDOW = 0x8016B778, // f32 at +0x50 of each slot's 112-byte radius block: the height window above its lowest joint
     A_HEALTH_BANDS = 0x801468A0,  // s16[4]: 128 64 32 0, the health bands of the reaction tables
     A_SPIRIT_BONUS = 0x801465B4,  // s8[]: spirit bonus by attrs +5
     A_REGION_TABLE = 0x801461C0,  // f32[?][3]: extra region damage in state 73 by attrs +22 of both
-    A_REACT_TBL = 0x80146898,     // the reaction weight tables (s16 cumulative-of-1000 entries)
+    A_REACT_TBL = 0x80146898,     // + 16 * hits_taken (1-4) + 4 * health band: the weak strike's reaction weights, s16 pairs that add up to 1000 (first row 0x801468A8)
     A_ZONE_SOUNDS = 0x801451BC,   // s16[4]: zone_landing_sound's sound ids
     A_STATS_B = 0x8009FE18,
     A_STATS_C = 0x8009FE38,
@@ -64,8 +64,8 @@ s32 angle_to_side(s32 angle) {
     return (shifted >> 10) & 3;
 }
 
-// N64 0x80132AC0: clears the second entry of the slot's button histories (so a press is not read
-// twice by input_press_kind).
+// N64 0x80132AC0: clears the second entry (the frame before) of the slot's button histories, so
+// input_press_kind counts a hold only from the first frame of the state that calls this.
 void input_history_clear(s32 slot) {
     g_input[slot].held_hist[1] = 0;
     g_input[slot].pressed_hist[1] = 0;
@@ -73,7 +73,8 @@ void input_history_clear(s32 slot) {
 
 // N64 0x80132AE8: how A / B was pressed, from the slot's button history.
 // - *out = 0x01 when held through the last 8 entries (a hold; 0x10 with both A and B),
-// - or 0x02 when pressed recently (a tap),
+// - 0 when A or B is down now but not through those 8 entries,
+// - or 0x02 when neither is down now (a tap; set even when no recent press is found),
 // - with 0x04 for A, 0x08 for B and 0x20 when a d-pad direction was held with it.
 void input_press_kind(s32 slot, u8 *out) {
     const InputSlot *input = &g_input[slot];
@@ -147,8 +148,8 @@ void wrestler_set_generic_move(Wrestler *w, s32 move) {
     w->move = A_GENERIC_MOVES + 36u * (u32)table_index;
 }
 
-// N64 0x80130878: the animation of the current move in the wrestler's style: the table
-// 0x8015A700 (by move_anim) plus `variant` plus 13090.
+// N64 0x80130878: the animation file of the current move: the table 0x8015A700 (by move_anim) plus
+// 13090 plus `variant`, the part (for most paired moves 0 the attacker's, 1 the receiver's).
 s32 anim_style(const Wrestler *w, s32 variant) {
     return mem_s16(A_STYLE_ANIMS + (u32)(2 * (s32)w->move_anim)) + variant + 13090;
 }
@@ -174,7 +175,7 @@ void hit_move_copy(const Wrestler *src, Wrestler *dst) {
     dst->hit_move = move_record_load(src->move);
 }
 
-// N64 0x800EB8B0: clears every other loaded wrestler's pair links to w (pair_slot / pair_slot2
+// N64 0x800EB8B0: clears every loaded wrestler's pair links to w (w's own record included) (pair_slot / pair_slot2
 // to -1; flags88 0x04 off once both are clear).
 void pair_link_clear_others(const Wrestler *w) {
     for (s32 i = 0; i < 4; i++) {
@@ -219,7 +220,7 @@ s32 wrestler_health_eff(const Wrestler *w) { return (w->flags_ee & flags_ee::Fin
 
 // N64 0x8011D05C: adds to the attitude meter unless it is in a fixed mode (flags_ee 0x05, or
 // 0x07 off the cage).
-// - 100 and above gives SPECIAL (600 frames; 99 for a CPU-limited wrestler, flags_e9 0x01).
+// - 100 and above gives SPECIAL (600 frames; 99 for a ringside ally, flags_e9 0x01).
 // - 0 and below gives the empty meter (300 frames).
 void wrestler_add_spirit(Wrestler *w, s32 amount) {
     u8 fixed_mask = (w->location & location::CageWall) ? (flags_ee::SpiritEmpty | flags_ee::FinisherMode) : (flags_ee::SpiritEmpty | flags_ee::Special | flags_ee::FinisherMode);
@@ -263,7 +264,7 @@ void spirit_exchange(Wrestler *att, Wrestler *def, const Wrestler *rec) {
 }
 
 // N64 0x80111F90: counts a hit (and its damage) in the current damage history entry; nothing in
-// mode 2 (a hold) or for no damage.
+// mode 1 (a pin or ground hold) or 2 (record flag 0x8000000), or for no damage.
 void damage_history_add(Wrestler *w, s32 damage, s32 mode) {
     if (mode != 0 || damage == 0)
         return;
@@ -285,7 +286,7 @@ void region_add(Wrestler *w, s32 region, f32 delta) {
 // - The base (or the alternate when hit_move_anim2_prev matches move_check) scaled by the
 //   attacker's region condition + 50 %, plus (strength - defence) x base / 10 and the spirit
 //   difference / 20 (each part not below 0), x1.2 in finisher mode.
-// - Off health (and a quarter off health_max, not below 64, unless record flag 0x8000000).
+// - Off health, and a quarter off health_max (not below 64); with record flag 0x8000000, off neither.
 // - Into the damage history, the five regions (state 73 adds the table by both +22 traits), the
 //   weakest region, then the spirit exchange.
 s32 apply_damage(Wrestler *w, Wrestler *d) {
@@ -396,7 +397,7 @@ s32 chance_roll(Wrestler *w, Wrestler *opp, s32 kind) {
         break;
     }
     case 4: {
-        s32 divisor = 15 - attr(opp, 2) - mem_s8(w->move + 9) - (s16)(w->spirit / 15);
+        s32 divisor = 15 - attr(opp, 2) - mem_s8(w->move + 9) - (s16)(w->spirit / 30);
         chance = (s32)(1.0 / (f64)divisor * 1000.0);
         break;
     }
@@ -525,14 +526,15 @@ void strike_dq_check(Wrestler *w, const Wrestler *d) {
     host_sfx(1);
 }
 
-// N64 0x80132FFC: the timed-press tracker (A, B, R; per slot a press counter 0x80159450 and bits
+// N64 0x80132FFC: the timed-press tracker (R, L, A; per slot a press counter 0x80159450 and bits
 // 0x80159458).
 // - Op 0 clears bit 1 ("checked this frame").
-// - Op 1 records the frame's buttons: a new press of A / B / R restarts the counter with its bit
-//   (0x04 A, 0x10 R, 0x08 B), a held one counts it up, and the state adds a bit (0x100 in 51,
+// - Op 1 records the frame's buttons: a new press of A / L / R restarts the counter with its bit
+//   (0x04 A, 0x10 L, 0x08 R), a held one counts it up, and the state adds a bit (0x100 in 51,
 //   0x20 / 0x40 in 50 by step, 0x80 in 53).
-// - Ops 2-4 return 1 when A / B / R has been held less than 3 frames; then, unless the wrestler
-//   has flags_e9 0x01, a roll of kind 12-15 by the state bit decides.
+// - Ops 2 / 3 / 4 (R / L / A) return 1 when that is the recorded button, checked this frame and
+//   held less than 3 frames, the wrestler has no flags_e9 0x01, and a roll of kind 12-15 by the
+//   state bit succeeds.
 s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op) {
     u32 counter = A_PRESS_COUNT + 2u * (u32)w->slot;
     u32 bits = A_PRESS_BITS + 2u * (u32)w->slot;
@@ -784,8 +786,9 @@ s32 strike_counter_check(Wrestler *d, Wrestler *w) {
 //   chance_roll kind 4.
 // - Staggers toward a TKO: the move's TKO class, chance_roll kind 5; not on the apron nor in
 //   finisher mode.
-// - Sets tko_flags and the state 0x2E (46) or 0x2F (47) by `how` (0 from a strike, 1 / 2 from a
-//   move).
+// - Sets tko_flags and the state: 0x2F (47) when it bleeds, else 0x2E (46). `how` (0 from a strike
+//   or dive, 1 from a hit while down, 2 from a move) picks the pose bits: 0x04 slumped in the
+//   corner, 0x08 lying; 2 also sets end_pose, and FaceDown when lying.
 s32 move_aftermath_check(const Wrestler *w, Wrestler *att, Wrestler *d, s32 how) {
     d->move_link = (s16)mem_u16(A_MOVE_ANIMS + 1096u * (u32)(s32)(s8)w->move_slot + 2u * (u32)(s32)w->move_num);
     u32 tko_bits = 0;
@@ -848,7 +851,8 @@ s32 move_aftermath_check(const Wrestler *w, Wrestler *att, Wrestler *d, s32 how)
 // - By kind: an exclude mask over flags80 | location << 16, an include mask and one state always
 //   accepted.
 // - The loaded wrestlers other than itself (kind 0 skips the partner, 24 the object's last_hit).
-// - Then (except kinds 25 / 26) standing ladders near in height as 100 + index.
+// - Then (except kinds 25 / 26) standing ladders as 100 + index: within 150 in height, or at any
+//   height for kind 24.
 // - The current opponent is moved to the front.
 void hit_candidates(const Wrestler *w, s32 obj, s32 kind, s32 *out) {
     for (s32 i = 0; i < 11; i++)
@@ -984,8 +988,10 @@ void hit_candidates(const Wrestler *w, s32 obj, s32 kind, s32 *out) {
 // - Only inside the move's active window (anim_player +8 to +9; not for a thrown object, kind 24).
 // - For each candidate: kinds 2 / 4 take the current opponent in the same place, 20 / 23 any
 //   wrestler.
-// - The others need the two bodies within 460 and an attacking joint (the move's joint lists,
-//   kinds 5-16 / 28 / 31; the move's joint bytes 13-15 for the rest; the weapon tip for 3 / 24)
+// - The others need the two bodies (for kind 24 the object's tip and the target's body) within 460
+//   and an attacking joint (the move's joint lists,
+//   kinds 5-16 / 28 / 31; the move's joint bytes 13-15 for the rest; the held or thrown
+//   weapon's middle, with half its length as the reach, for 3 / 24)
 //   within the summed joint radii of the target's joints 5 and 1 (an object: 60) and inside the
 //   target's height window.
 s32 strike_hit_test(Wrestler *w, s32 obj, s32 kind) {
@@ -1108,15 +1114,16 @@ s32 strike_hit_test(Wrestler *w, s32 obj, s32 kind) {
 
 // N64 0x80121330: strike `flags` from w lands on `target` (a slot, or 100 + an object, which is
 // knocked away).
-// - A wrestler is hit unless in a hold without flags80 0x200 or staying down.
+// - A wrestler is hit unless in a hold without flags80 0x200, or a guest referee counting or at a hold (stay_flags 0x05).
 // - It takes the strike (opponent, strike_flags, weapon dropped, the side it was hit from, the
 //   move copied) and the reaction bit by the move's reaction kind.
 // - A blocking defender may counter (within 3 frames: strike_counter_check) or hold the block
 //   (0x4D) unless the strike is unblockable; states 50 / 51 / 53 may counter with the timed R press.
 // - Then the statistics and the DQ check.
-// - Then where it goes: a ladder (178), the cage wall, the apron (45 with a direction bit), or the
+// - Then where it goes: a ladder (178), the cage wall, the apron (45 with a hit bit: onto it or off it), or the
 //   ring: the aftermath (bleeding / TKO), hits_taken, the hit bits, and a weighted reaction
-//   (knocked down 45 or knocked back 53) from the tables by health band, place and strike flags.
+//   (knocked down 45 or knocked back 53) from the tables by strike flags, health band, the defender's
+//   state (running, off balance, dazed, else) and, for a weak strike in the last case, hits_taken.
 void strike_land(Wrestler *w, s32 target, u32 flags) {
     if (target >= 100) {
         s32 kind = (flags & (strike_flags::ShoulderBlock | strike_flags::RunningAtWhippedOrSlumped | strike_flags::RunningWeapon | strike_flags::RunningAtUpsideDown)) ? 4 : 5;
@@ -1433,9 +1440,9 @@ void strike_slide(Wrestler *w) {
     wrestler_push_apart(w, nullptr, scale, 0, exclude, 1);
 }
 
-// N64 0x800EB970: whether `opp` is in reach `reach` of w's step vector (point_120 + step_vec), for
-// a running / standing ground attack.
-// - The opponent's body: a lying body when it is down (or mode 1 with flags8a 0x2000), else a
+// N64 0x800EB970: whether `opp`'s body is within `reach` of w's point_120 (ground attacks, break-ups,
+// pick-ups, covers and the like).
+// - The opponent's body: a lying body when it is down, has flags8a 0x2000, or in mode 1; else a
 //   33-unit disc at its facing.
 // - *angle gets the direction to it.
 s32 running_ground_attack_check(Wrestler *w, Wrestler *opp, f32 reach, s32 *angle, s32 mode) {
@@ -1518,9 +1525,9 @@ void apron_strike_start(WrestlerCtx *ctx) {
 //   holding a weapon, else 0x61 BareHandedGroundAttack (both state_28_weapon_ground_attack; the
 //   one hit goes to 0x63). Seen in the emulator 2026-12-20: 0x61 with move 214 at one on all
 //   fours, 0x28 with generic move 110 holding a weapon.
-// - One pinning or holding (stay_flags 0x05, or flags80 0x40 without 0x200: a ground hold's
-//   attacker) within 120 and facing within 512 (an eighth of a turn either side) gives 0x29
-//   BreakUpPinOrHold.
+// - A guest referee counting or at a hold (stay_flags 0x05), or one holding (flags80 0x40 without 0x200: the
+//   attacker of a pin, ground hold or carry) within 120 and facing within 512 (an eighth of a turn either side) gives
+//   0x29 BreakUpPinOrHold.
 // - Else the strike 0x22 (flags8a 0x80 when coming from the taunt 0x1B).
 // - On the apron apron_strike_start; up on the cage wall 0xCC at an opponent in the ring.
 s32 input_b(WrestlerCtx *ctx) {
@@ -1614,7 +1621,7 @@ void apron_line_pos(const Wrestler *w, Vec3 *out) {
 
 // N64 0x801202F4: whether a knockdown against the wall goes along it.
 // - From the wall's normal (zone_info +0x18 / +0x20) the angle away from it.
-// - With hit_flags 0x2000000 (hit from the front) within 227 of the facing, or without it beyond
+// - With hit_flags 0x2000000 (hit from behind) within 227 of the facing, or without it beyond
 //   1821: dir gets the side of that angle; returns 1 then.
 s32 knockdown_dir_from_zone(Wrestler *w) {
     s32 away = angle_add(vec_xz_angle(mem_f32(w->zone_info + 24), mem_f32(w->zone_info + 32)), 2048);
@@ -1689,9 +1696,11 @@ void wrestler_settle_pose(Wrestler *w) {
 //   - A without B (press_kind & 0x0C == 0x04), held or tapped: the grapple attempt 0x50 (step 1).
 //   - Else held: the strong strike 0x23 (or 0x27 with a weapon; across the ropes on the apron).
 //   - A tap picks by place: across the ropes on the apron; 0xC9 at an opponent up on the cage
-//     (close, facing); 0x26 with a weapon; 0xBF from a raised place at one on the floor; 0x24 at a
-//     runner (flags80 0x20) coming back head-on (facings 1537+ apart); 0x2B / 0x2C at one slumped
-//     (frame_flags 0x01 / 0x08) in the ring.
+//     (within 100, the angle to it within 1024 of its ring side's outward angle);
+//     0x26 with a weapon; 0xBF from a raised place at one on the floor; 0x24 at a
+//     runner (flags80 0x20) coming back head-on (facings 1537+ apart); 0x2B at one slumped in
+//     the corner (frame_flags 0x01) and 0x2C at one held upside down (0x08), both in the ring
+//     within 180.
 //   - Else the weak strike (move 172 / 174 by distance, + 1 with a direction) with its style
 //     animation, mode 3 (step 2).
 // - Step 2: turns toward the opponent before the active window (22 a frame in its first half, then
@@ -1848,7 +1857,7 @@ void state_23_strong_strike(WrestlerCtx *ctx) {
 
 // N64 0x80124AE4: knocked down by a strike (state 0x2D).
 // - Step 0: the damage (unless hit_flags 0x80000), then the fall animation:
-//   - A weapon hit (strike_flags 0x800) by the attacker's move number: 12626 with the move's flag
+//   - A dive's landing (strike_flags 0x800) by the diver's move number: 12626 with the move's flag
 //     0x40 or for 265 / 266, else 12565 knocked hard onto the back, and hit bits; or 53 with bits
 //     0x190000, always for 261 / 262 / 264 / 269 / 274, else a 10 % chance in the ring.
 //   - Else by hit_flags: 0x40000 picks the hit reaction by the move's reaction (12531 standing and
@@ -1856,12 +1865,13 @@ void state_23_strong_strike(WrestlerCtx *ctx) {
 //     strike_reaction_anim fall; 0x8000 the fall by hit_move +0x17; 0x80 its 12628 variant; 0x20
 //     12064; 0x4 12064 (with 0x8 also bit 0x2000000 flipped); 0x10 the knockdown roll (kind 16:
 //     12062); 0x1 the roll of kind 17 (12079 / 12080); 0x2 12080; 0x100 12629; 0x8000000 the wall
-//     fall 12868 with the zone's sound; 0x200 the apron fall 12907 (facing along the side, placed
+//     fall 12868 with the zone's sound; 0x200 the apron fall 12907 (facing in toward the ring, placed
 //     on the line).
-//   - Mode 2 with the direction bits 0x13 or 0x201C3, else 3 with + 1 for a front hit.
+//   - Then + 1 on the animation for a hit from behind (0x2000000) unless a bit of 0x201C3 is set (a
+//     dive always adds it), and mode 2 with one of the corner / upside-down bits 0x13, else 3.
 // - Step 1: past 3/4 of the player's frames when lying, flags8a 0x2000; animations 12079 /
-//   12062-12063 set frame_flags 0x08 / 0x01, 12575-12576 and 12598-12599 flags8c 0x20; without
-//   direction bits the slide, the bounds (in the ring with hit bits 0x281C0 in the first 5 frames,
+//   12062-12063 set frame_flags 0x08 / 0x01, 12575-12576 and 12598-12599 flags8c 0x20; without the
+//   corner / upside-down bits 0x13 the slide, the bounds (in the ring with hit bits 0x281C0 in the first 5 frames,
 //   not in the cage, a wall knockdown goes to 112), then move_event with the end pose.
 void state_2D_knocked_down(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1872,7 +1882,7 @@ void state_2D_knocked_down(WrestlerCtx *ctx) {
         s32 anim = (s32)A_WRESTLER_CTX;  // never set by the asm on the fallthrough paths: the dispatcher's s0, &g_wrestler_ctx ((s16) -28544 in wrestler_set_anim)
         s32 mode = 3;
         if (w->strike_flags & strike_flags::Dive) {
-            // The attacker's (pair_other, rec_c) weapon move: 0 the fall by the record's flag
+            // The diver's (pair_other, rec_c) move: 0 the fall by the record's flag
             // 0x40, 1 the heavy fall, 3 the knockdown 53, 2 none (the asm keeps the dispatcher's s0, &g_wrestler_ctx).
             s32 move_num = ctx->rec_c->move_num;
             s32 kind = 2;
@@ -2001,7 +2011,8 @@ void state_2D_knocked_down(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800E866C: off balance after being countered (state 0x33).
+// N64 0x800E866C: off balance (state 0x33), after any animation that ends in end pose 3 (a counter, a
+// knock-back, a slam into a table ...).
 // - Every frame: the slide (4), bounds, the timed press.
 // - Step 0 plays 12562 (mode 1: dazed, shaking the head, half crouched).
 // - Step 1 waits for the countdown then plays 12563 (recovering up into the fighting stance).
@@ -2035,15 +2046,16 @@ void state_33_off_balance(WrestlerCtx *ctx) {
 // N64 0x800E873C: knocked back (state 0x35).
 // - Step 0: the damage (unless hit_flags 0x80000) and the stagger animation: 12060 for hit_flags
 //   0x20 (hit in a corner or against the ropes, stumbling forward out of it); else 12867 into a
-//   wall with its sound, 12541 for 0x1300000, 12543 for 0x400000, else 12545; + 1 for a front hit,
-//   mode 3.
+//   wall with its sound, 12541 for 0x1300000, 12543 for 0x400000, else 12545; + 1 when hit
+//   from behind, mode 3.
 // - Step 1: the timed press, the slide (4), and unless strike_flags 0x20000 the bounds (joints
 //   16514). Against a wall:
 //   - In the ring within 10 frames: an 80 % chance past 5 frames of draping over the ropes (0x17)
-//     when facing along the wall normal (dot > cos 20 deg), else the wall knockdown 112 (not in a
-//     cage), or at a free corner the slump 24 (flags8a bit 0 by the corner's side).
-//   - Or (segment flag 0x400) the cage wall 0xC1 (193) when facing within 45 deg of the wall
-//     normal either way (state_counter bit 0 when dot < 0).
+//     when facing along the wall normal (dot > cos 20 deg), else over the top rope (0x70) when
+//     knockdown_dir_from_zone allows it (not in a cage), or at a free corner, unless side-on to it,
+//     the slump 24 (flags8a bit 0 clear facing out of the corner, set facing into it).
+//   - Or (segment flag 0x400) the edge of a raised place, 0xC1 (193), when facing within 45 deg of
+//     the wall normal either way (state_counter bit 0 when dot < 0, facing the edge).
 //   - Then move_event with the end pose.
 void state_35_knocked_back(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -2130,13 +2142,14 @@ void state_35_knocked_back(WrestlerCtx *ctx) {
 // - Steps 0-4: flags8a 0x100, the slide (4) and bounds (scale 1, joints 2).
 // - Step 0 starts the block pose (anim_pick 2) and clears count_timer.
 // - Step 1 turns toward the opponent and counts it up (cap 100), holds 5 frames, then releasing R
-//   (or a pause) plays the release pose (anim_pick 1, step 2, count_timer 100).
+//   (or match_play_stopped) plays the release pose (anim_pick 1, step 2, count_timer 100).
 // - Step 2 turns and after 106 stands.
-// - Step 3 is the kick caught (12105, flags8a 0x100 off).
-// - Step 4 the hit taken through the block: move_event 71 (the damage of generic move 7).
+// - Step 3 is a dive stopped by the block (dive_counter; 12105, flags8a 0x100 off).
+// - Step 4 the end of it: move_event 71 (the blocker takes the damage of generic move 2, entry 7 of
+//   0x8014DB00).
 // - Steps 5-7 guard on the ladder's top (ladder_pose; 12990 one hand up blocking, held at least 5
-//   frames; releasing R, a pause or the ladder object's flag 0x4000 plays 12989, idle near the
-//   top, then after 106 back to 0xB1).
+//   frames; releasing R, match_play_stopped or the ladder object's flag 0x4000 plays 12989, idle
+//   near the top, then after 106 back to 0xB1).
 void state_4C_block(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->state_step < 5) {
@@ -2160,7 +2173,7 @@ void state_4C_block(WrestlerCtx *ctx) {
             return;
         if (!((s16)w->count_timer < 100))
             w->count_timer = 100;
-        if ((ctx->buttons & btn::R) && match_can_interrupt() == 0)
+        if ((ctx->buttons & btn::R) && match_play_stopped() == 0)
             return;
         wrestler_set_anim(w, anim_pick(ctx, 1, 0), 3);
         w->count_timer = 100;
@@ -2193,7 +2206,7 @@ void state_4C_block(WrestlerCtx *ctx) {
             return;
         if (!((s16)w->count_timer < 100))
             w->count_timer = 100;
-        if ((ctx->buttons & btn::R) && !match_can_interrupt() &&
+        if ((ctx->buttons & btn::R) && !match_play_stopped() &&
             !(mem_u16(A_OBJECTS + 180u * (u32)w->held_obj + 0x20) & 0x4000))
             return;
         wrestler_set_anim(w, 12989, 6);
@@ -2250,9 +2263,10 @@ void state_1F_apron_strike(WrestlerCtx *ctx) {
 }
 
 // N64 0x80122D24: state 0x07, the running strike (shoulder block and kin).
-// - Step 0 the move: both in the ring at an opponent draped (flags80 0x20 with flags86 0x28) or in
-//   state 24, 200; at one with frame_flags 0x08, 204; else 196 (192 with flags86 0x04); +2 with A
-//   in the input entry's +0x0A (not for 204); then step 2.
+// - Step 0 the move: both in the ring at an opponent running from a whip into a corner (flags80
+//   0x20 with flags86 0x28) or slumped in one (state 24), 200; at one with frame_flags 0x08, 204;
+//   else 196 (192 with flags86 0x04); +2 with A in the input entry's +0x0A (not for 204); then
+//   step 2.
 // - Step 1: the move's follow-up (record +4), facing the opponent.
 // - Step 2: its animation; when nobody has flags8c 0x10 yet, both legal, the opponent not down and
 //   within 200 in the same place (ring and ring or apron, or both on the floor) and faced within
@@ -2328,10 +2342,11 @@ void state_07_running_shoulder_block(WrestlerCtx *ctx) {
 //   state_counter 0x01), one entry on when it is face down (flags8a 0x01). So 209 / 210 at one
 //   lying flat face up / face down, 213 at one sitting, 214 at one on all fours. The opponent's
 //   escape grows by the player's hold frame.
-// - Step 1 the hit test (kind 4 with a weapon, else 2): the hit wrestler takes the move
-//   (hit_move_copy; a weapon's sound and the DQ check, stats kind 2), pairs with the attacker and
-//   goes to 0x63; the opponent's escape shrinks by 30 less the frames left (at least 0) and
-//   hits_taken clears.
+// - Step 1 the hit test (kind 4 in 0x28, else 2, also for 0x62 with a weapon): the hit wrestler
+//   takes the move (hit_move_copy; only in 0x28 the weapon's sound, the DQ check and stats kind 2),
+//   pairs with the attacker and goes to 0x63;
+//   the opponent's escape shrinks by 30 less the frames left (at least 0) and
+//   the attacker's own hits_taken clears.
 // - Steps 1-2 the slide: with nobody in reach 8.0 past the hold frame; at a lying wrestler 8.0 from
 //   the hold frame on, or 4.0 before it when state_counter 0x01; anything else 4.0 with flags8a
 //   0x6000. Then flags8a 0x6000, bounds and events.
@@ -2414,7 +2429,7 @@ void state_28_weapon_ground_attack(WrestlerCtx *ctx) {
 //   108. The hard swings: 12491 a large two-handed hit (stairs, half a table), 12496 a big
 //   two-handed hit (bat or smaller object), 12501 a big swing with a large object, 12506 a
 //   battering-ram smack.
-// - Step 1 the hit test (kind 3, the weapon tip): a hit lands with strike flags 0x200 (step 2).
+// - Step 1 the hit test (kind 3, the whole weapon: weapon_tip_point): a hit lands with strike flags 0x200 (step 2).
 // - Steps 1-2 bounds and the events.
 void state_26_weapon_swing(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -2729,8 +2744,10 @@ void wrestler_bbox(Wrestler *w) {
 
 // N64 0x801241E0: breaking up a pin or hold.
 // - Step 0: a weapon swing (move 104) or moves 0xDE / 0xDF.
-// - At a referee (flags_e9 0x04): a hit on someone staying down marks it.
-// - Else a hit frees the victim: a carrier's state_flags 0x04 and new carried, or 0x10; the hold's other half 0x10.
+// - With the guest referee as the opponent (flags_e9 0x04): a hit on one counting or at a hold
+//   (stay_flags 0x05) chases it off (state_counter 0x04).
+// - Else a hit frees the victim: a carrier gets state_flags 0x04 and the striker as its
+//   pair_other, another holder 0x10; the hold's other half 0x10.
 void state_29_break_up(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -2845,7 +2862,7 @@ void state_2E_tko_check(WrestlerCtx *ctx) {
             w->tko_flags |= tko_flags::StayedIn;
         w->count_timer = (u16)(w->count_timer - 1);
         if ((s16)w->count_timer < 0) {
-            if (match_can_interrupt())
+            if (match_play_stopped())
                 w->tko_flags |= tko_flags::NoFall;
             if (w->tko_flags & tko_flags::StayedIn) {
                 // stayed in: struggles to stand (12617 supine, ending in a crouch / 12618 prone, onto one knee)

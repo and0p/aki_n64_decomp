@@ -406,4 +406,21 @@ s32 finisher_full_spirit_roll(const Wrestler *w) {
     return 0;
 }
 
+// N64 0x800F7FA4: state 0x75: kept in bounds every frame; step 0 plays 6963, or, when the opponent
+// (rec_a) has attrs +0x30 bit 0x04 and flags78 0x04, 6967 (this wrestler's attrs +0x30 bit 0x04 too) or
+// 6965; step 1 the events.
+void state_75_grapple_deflect(WrestlerCtx *ctx) {
+    keep_in_bounds_self(ctx->self, 1.0f, 0, 2);
+    Wrestler *w = ctx->self;
+    if (w->state_step == 0) {
+        Wrestler *o = ctx->rec_a;
+        s32 anim = 6963;
+        if ((mem_u32(o->attrs + 0x30) & 4) && (o->flags78 & flags78::Strong))
+            anim = (mem_u32(w->attrs + 0x30) & 4) ? 6967 : 6965;
+        wrestler_set_anim(ctx->self, anim, 3);
+        ctx->self->state_step++;
+    } else if (w->state_step == 1) {
+        move_event(ctx, 0);
+    }
+}
 }  // namespace vpw2

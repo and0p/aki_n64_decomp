@@ -105,7 +105,7 @@ void pause_menu_cursor(u32 *dl, s16 at) {
 //   row 5 with 0x200, from the upper half of g_match_type).
 // - There is no camera setup.
 // What it does:
-// - The screen node 0x800EB1C0 (kind 5, attached to layer 0 and the draw list) gets view x ortho: look-at eye
+// - The screen node 0x800EB1C0 (kind 5, with a display record, on the draw list) gets view x ortho: look-at eye
 //   (0, 240, -1) at (0, 240, 0) up (0, -1, 0) times ortho 0-480 x 0-240, near -1, far 10; node +0x19 = 1; its
 //   display entry is hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
 // - Allocates the three 4096-byte display lists (0x800EB29C, each starts G_ENDDL) and loads files 714-748 into
@@ -298,4 +298,142 @@ s16 pause_menu_update(s32 player) {
     return (s16)result;
 }
 
+// N64 0x80098D54: appends the pause menu's sprites at *dl (mode 1 only; any other mode appends nothing). Each
+// sprite is dl_sprite with a file of A_PAUSE_FILES and its palette file, at the place from the u16 tables
+// 0x800E2EAC (x) and 0x800E2EF4 (y), entry j.
+// - List start: render mode 0x0F0A7008, combine 0xFCFFFFFF / 0xFFFCF279, G_TF_POINT, G_TP_NONE.
+// - Main menu (A_PAUSE_CONFIRM 0):
+//   - file 12 at entry 6; file 14 at 8 (palette file 1 with match type 0x1000 and a pad in play,
+//     0x800EB2B2 > 0); file 13 at 7;
+//   - HUD row: file 18 at 12 (HUD on) or 17 at 11;
+//   - row 4: with type 0x100, file 16 at 10 (0x800F9AA2 on) or 15 at 9, else 15 at 9 with palette file 1;
+//   - row 5: unless type 0x200, file 20 at 14 (replays on) or 19 at 13, else 19 at 13 with palette file 1;
+//   - the cursor row's item (u16 table 0x800E2F30 by cursor, as pause_menu_item) and the cursor (file 11, 16 left
+//     of the item from 0x800E2F3C).
+// - Confirm box: files 27 at 21 and 28 at 22; file 25 at 19 (cursor 1) or 26 at 20; the cursor (file 11) 16 left
+//   of entry 21 (confirm 1) or 22; file 23 at 17.
+// - Then files 32 / 30 / 34 with palettes 31 / 29 / 33 at entries 26 / 28 / 24; files 21 at 15 and 22 at 16;
+//   file 6 at entry 0 with palette file 716 + player (0x800EB2B6); the player's number (file 721 + player) at its
+//   place in 0x800E290C / 0x800E2954 with the same palette.
+// - List end: G_TP_PERSP, G_TF_BILERP.
+void pause_menu_sprites(u32 *dl, s16 mode) {
+    if (mode != 1)
+        return;
+    u32 cmd = *dl;
+    mem_w32(cmd + 0, 0xE200001C);  // G_SETOTHERMODE_L (render mode)
+    mem_w32(cmd + 4, 0x0F0A7008);
+    mem_w32(cmd + 8, 0xFCFFFFFF);  // G_SETCOMBINE
+    mem_w32(cmd + 12, 0xFFFCF279);
+    mem_w32(cmd + 16, 0xE3001201);  // G_SETOTHERMODE_H G_TF_POINT
+    mem_w32(cmd + 20, 0);
+    mem_w32(cmd + 24, 0xE3000C00);  // G_SETOTHERMODE_H G_TP_NONE
+    mem_w32(cmd + 28, 0);
+    *dl = cmd + 32;
+    // The item places: u16 x at 0x800E2EAC + 2 j, u16 y at 0x800E2EF4 + 2 j.
+    u16 type_hi = (u16)(g_match_type >> 16);  // lhu of g_match_type's upper half (re-read each time; it cannot change)
+    if (mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Menu) {
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x30), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EB8),
+                  (f32)(s32)mem_u16(0x800E2F00));
+        if ((type_hi & (match_type::Championship >> 16)) && mem_s16(A_PAUSE_PRESENT) > 0)  // pads in play
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x38), mem_u32(A_PAUSE_FILES + 0x4), (f32)(s32)mem_u16(0x800E2EBC),
+                      (f32)(s32)mem_u16(0x800E2F04));
+        else
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x38), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EBC),
+                      (f32)(s32)mem_u16(0x800E2F04));
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x34), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EBA),
+                  (f32)(s32)mem_u16(0x800E2F02));
+        if (mem_u8(A_OPT_HUD_OFF) == 0)
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x48), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EC4),
+                      (f32)(s32)mem_u16(0x800E2F0C));
+        else
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x44), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EC2),
+                      (f32)(s32)mem_u16(0x800E2F0A));
+        if (type_hi & (match_type::Singles >> 16)) {
+            if (mem_s16(A_HUD_CAPTIONS_ON) != 0)  // the count display option
+                dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x40), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EC0),
+                          (f32)(s32)mem_u16(0x800E2F08));
+            else
+                dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x3C), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EBE),
+                          (f32)(s32)mem_u16(0x800E2F06));
+        } else {
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x3C), mem_u32(A_PAUSE_FILES + 0x4), (f32)(s32)mem_u16(0x800E2EBE),
+                      (f32)(s32)mem_u16(0x800E2F06));
+        }
+        if (!(type_hi & (match_type::Tag >> 16))) {
+            if (mem_u8(A_OPT_REPLAY_OFF) == 0)
+                dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x50), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EC8),
+                          (f32)(s32)mem_u16(0x800E2F10));
+            else
+                dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x4C), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2EC6),
+                          (f32)(s32)mem_u16(0x800E2F0E));
+        } else {
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x4C), mem_u32(A_PAUSE_FILES + 0x4), (f32)(s32)mem_u16(0x800E2EC6),
+                      (f32)(s32)mem_u16(0x800E2F0E));
+        }
+        // The cursor row's item: s16 file id per row (0x800E2F30); places by file id (0x800E290C x / 0x800E2954 y)
+        // and files by id (0x800EA790 = A_PAUSE_FILES - 4 x 714), as pause_menu_item.
+        s32 item = mem_s16(0x800E2F30 + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR));
+        f32 item_y = (f32)(s32)mem_u16(A_PAUSE_ITEM_Y + 2u * (u32)item);
+        f32 item_x = (f32)(s32)mem_u16(A_PAUSE_ITEM_X + 2u * (u32)item);
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES_BY_ID + 4u * (u32)item), mem_u32(A_PAUSE_FILES), item_x, item_y);
+        // The cursor: 16 left of the place of the row's id in 0x800E2F3C.
+        s32 cursor_item = mem_s16(0x800E2F3C + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR));
+        s32 cursor_x = (s32)mem_u16(A_PAUSE_ITEM_X + 2u * (u32)cursor_item) - 16;
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x2C), mem_u32(A_PAUSE_FILES), (f32)cursor_x,
+                  (f32)(s32)mem_u16(A_PAUSE_ITEM_Y + 2u * (u32)cursor_item));
+    } else {
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x6C), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2ED6),
+                  (f32)(s32)mem_u16(0x800E2F1E));
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x70), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2ED8),
+                  (f32)(s32)mem_u16(0x800E2F20));
+        if (mem_s16(A_PAUSE_CURSOR) == mode)  // mode is 1 here (the asm compares with the argument's register)
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x64), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2ED2),
+                      (f32)(s32)mem_u16(0x800E2F1A));
+        else
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x68), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2ED4),
+                      (f32)(s32)mem_u16(0x800E2F1C));
+        if (mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Accept) {
+            s32 cursor_x = (s32)mem_u16(0x800E2ED6) - 16;
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x2C), mem_u32(A_PAUSE_FILES), (f32)cursor_x,
+                      (f32)(s32)mem_u16(0x800E2F1E));
+        } else {
+            s32 cursor_x = (s32)mem_u16(0x800E2ED8) - 16;
+            dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x2C), mem_u32(A_PAUSE_FILES), (f32)cursor_x,
+                      (f32)(s32)mem_u16(0x800E2F20));
+        }
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x5C), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2ECE),
+                  (f32)(s32)mem_u16(0x800E2F16));
+    }
+    dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x80), mem_u32(A_PAUSE_FILES + 0x7C), (f32)(s32)mem_u16(0x800E2EE0),
+              (f32)(s32)mem_u16(0x800E2F28));
+    dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x88), mem_u32(A_PAUSE_FILES + 0x84), (f32)(s32)mem_u16(0x800E2EE4),
+              (f32)(s32)mem_u16(0x800E2F2C));
+    dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x78), mem_u32(A_PAUSE_FILES + 0x74), (f32)(s32)mem_u16(0x800E2EDC),
+              (f32)(s32)mem_u16(0x800E2F24));
+    dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x54), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2ECA),
+              (f32)(s32)mem_u16(0x800E2F12));
+    dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x58), mem_u32(A_PAUSE_FILES), (f32)(s32)mem_u16(0x800E2ECC),
+              (f32)(s32)mem_u16(0x800E2F14));
+    // The pausing player (0x800EB2B6, 0-3): palette file 716 + player.
+    {
+        u16 player = mem_u16(A_PAUSE_PLAYER);
+        s32 palette = (s16)(player + 716);
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES + 0x18), mem_u32(A_PAUSE_FILES_BY_ID + 4u * (u32)palette),
+                  (f32)(s32)mem_u16(0x800E2EAC), (f32)(s32)mem_u16(0x800E2EF4));
+    }
+    {
+        u16 player = mem_u16(A_PAUSE_PLAYER);
+        s32 number_id = (s16)(player + 721);  // the player's number sprite
+        s32 palette = (s16)(player + 716);
+        f32 y = (f32)(s32)mem_u16(A_PAUSE_ITEM_Y + 2u * (u32)number_id);
+        f32 x = (f32)(s32)mem_u16(A_PAUSE_ITEM_X + 2u * (u32)number_id);
+        dl_sprite(dl, mem_u32(A_PAUSE_FILES_BY_ID + 4u * (u32)number_id), mem_u32(A_PAUSE_FILES_BY_ID + 4u * (u32)palette), x, y);
+    }
+    cmd = *dl;
+    mem_w32(cmd + 0, 0xE3000C00);  // G_SETOTHERMODE_H G_TP_PERSP
+    mem_w32(cmd + 4, 0x00080000);
+    mem_w32(cmd + 8, 0xE3001201);  // G_SETOTHERMODE_H G_TF_BILERP
+    mem_w32(cmd + 12, 0x00002000);
+    *dl = cmd + 16;
+}
 }  // namespace revenge

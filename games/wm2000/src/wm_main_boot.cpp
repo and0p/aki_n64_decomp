@@ -205,8 +205,8 @@ void draw_list_add_unique(u32 node) {
     mem_w16(0x80056582, (u16)(n + 1));
 }
 
-// N64 0x80001814: gives the node a display record (+20; allocated if it has none), sets its layer (+27, byte), the
-// record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
+// N64 0x80001814: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
+// the record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
 // No Mercy: node_attach_display (0x80001684). No difference found.
 void node_attach_display(u32 node, s32 layer) {
     u32 rec = mem_u32(node + 20);
@@ -324,4 +324,58 @@ void camera_horizon_set(u32 cam, u8 horizon, u8 row) {
     mem_w8(cam + 7, (u8)v);
 }
 
+// N64 0x800009A0: returns block `p` (the address heap_alloc handed out, 16 bytes past the block header) to the heap.
+// Nothing for p == 0. Clears header words +8 / +12 with no check of them, finds the free block it follows (K&R: from
+// the rover 0x8003BAB0, stopping where blk lies between q and q->next, or at the list's wrap point when blk lies past
+// either end), merges with the next free block if adjacent, then with the previous one if adjacent (else links in
+// after it). The rover becomes the previous block; the block count 0x8009E988 goes down.
+// - header words +8 / +12 cleared, blk = p - 16
+// - the walk from the rover
+// - merge with (or link to) the next block, then merge into (or link from) the previous one
+// - rover = previous block, count - 1
+void heap_free(u32 p) {
+    if (p == 0)
+        return;
+    u32 q = mem_u32(0x8003BAB0);  // heap rover (No Mercy's A_HEAP_ROVER)
+    mem_w32(p - 8, 0);
+    mem_w32(p - 4, 0);
+    u32 blk = p - 16;
+    for (;;) {
+        if (q < blk && blk < mem_u32(q))
+            break;
+        u32 next = mem_u32(q);
+        if (q < next) {
+            q = next;
+            continue;
+        }
+        if (q < blk || blk < next)
+            break;
+        q = next;
+    }
+    u32 units = mem_u32(blk + 4);
+    u32 next = mem_u32(q);
+    if (blk + (units << 4) == next) {
+        // the next free block is adjacent: absorb it
+        mem_w32(blk + 4, units + mem_u32(next + 4));
+        mem_w32(blk, mem_u32(mem_u32(q)));
+    } else {
+        mem_w32(blk, next);
+    }
+    u32 q_units = mem_u32(q + 4);
+    if (q + (q_units << 4) == blk) {
+        // adjacent to the previous free block: that one absorbs blk
+        mem_w32(q + 4, q_units + mem_u32(blk + 4));
+        mem_w32(q, mem_u32(blk));
+    } else {
+        mem_w32(q, blk);
+    }
+    s32 count = mem_s32(0x8009E988);  // heap block count (No Mercy's A_HEAP_COUNT)
+    mem_w32(0x8003BAB0, q);           // heap rover
+    mem_w32(0x8009E988, (u32)(count - 1));
+}
+
+// N64 0x80003CAC: does nothing.
+void nullsub_1(s32 value) {
+    (void)value;
+}
 }  // namespace wm2000

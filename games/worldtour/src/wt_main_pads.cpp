@@ -168,4 +168,14 @@ void pads_read_mask_set(s32 value) {
     mem_w8(0x80047B11, (u8)value);  // u8: requested pad mask (No Mercy PAD_MASK_REQ)
 }
 
+// N64 0x80005A58: resets all four ports' rumble: no request (0x80047B14[i] = 0), re-init flag = mode
+// (0x80047B18[i]), state -1 (0x80047B1C[i]) so pads_read sends stop commands. Unrolled in the original, decomp by
+// decomp, in this order.
+void rumble_reset(s32 mode) {
+    for (u32 i = 0; i < 4; i++) {
+        mem_w8(0x80047B14 + i, 0);        // s8[4]: rumble requested (No Mercy RUMBLE_REQ)
+        mem_w8(0x80047B18 + i, (u8)mode); // s8[4]: re-init flag (No Mercy RUMBLE_INIT); A_PAD_HELD_BY_ID's base
+        mem_w8(0x80047B1C + i, (u8)-1);   // s8[4]: rumble state (No Mercy RUMBLE_STATE)
+    }
+}
 }  // namespace wt

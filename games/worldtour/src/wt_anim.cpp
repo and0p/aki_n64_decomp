@@ -199,4 +199,57 @@ void anim_table_free() {
     mem_w32(A_ANIM_META, 0);
 }
 
+// N64 0x800A0E30: forgets the current animation (anim_id = -1), so the next wrestler_set_anim starts its
+// animation even when it is the same one.
+// Revenge: wrestler_anim_invalidate (0x800D4270). No difference found.
+void wrestler_anim_invalidate(Wrestler *w) {
+    w->anim_id = -1;
+}
+
+// N64 0x800A1070: poses all four wrestlers' models for this frame and advances their animations.
+// Revenge: wrestlers_animate (0x800D43DC). flags_lo 0x400000 is cleared first and set when the animation has
+// ended (not in Revenge); the head look target (0x800F0658) comes from head_look_update and is passed
+// when it returns non-zero (the whole word; Revenge tests the low byte); a looping animation restarts with
+// wrestler_restart_anim (Revenge: anim_id -1, then wrestler_set_anim).
+// - A slot whose roster_id is -1 (no wrestler in it) is skipped.
+// - Animation ended (anim_frames_left <= 0): flags_lo |= 0x400000; without anim_player byte +5 (+0x35D) the
+//   last frame is posed again and nothing advances; with it the animation restarts.
+// - model_animate with the slot, anim_id, anim_frame, the position, the look target and the slot's set_anim
+//   flags (low byte of the s32 at 0x800F0640).
+// - Then, while frames are left: anim_frame + 1, anim_frames_left - 1.
+void wrestlers_animate() {
+    for (s16 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        if (w->roster_id == -1)  // no wrestler in this slot
+            continue;
+        w->flags_lo &= ~(u32)flags_lo::AnimEnded;  // the animation ended (flags_hi rewritten unchanged)
+        u32 look_addr = 0x800F0658u + 12u * (u32)(s32)i;  // f32 x3 per slot: the head look target
+        // head_look_update takes a host Vec3: copy the target in and back out.
+        Vec3 look;
+        look.x = mem_f32(look_addr + 0);
+        look.y = mem_f32(look_addr + 4);
+        look.z = mem_f32(look_addr + 8);
+        s32 looked = head_look_update((s8)i, &look);
+        mem_wf32(look_addr + 0, look.x);
+        mem_wf32(look_addr + 4, look.y);
+        mem_wf32(look_addr + 8, look.z);
+        u32 look_arg = (looked != 0) ? look_addr : 0;  // sp+32
+        if (w->anim_frames_left <= 0) {
+            w->flags_lo |= flags_lo::AnimEnded;  // the animation ended
+            if (w->anim_player[5] == 0) {  // +0x35D: ? no loop / restart
+                // 0x800F0640: s32 per slot, the set_anim flags; model_animate reads its low byte (lb)
+                model_animate(w->slot, w->anim_id, w->anim_frame, &w->pos, look_arg,
+                              mem_s8(A_ANIM_MODE + 4u * (u32)(s32)i + 3));
+                continue;
+            }
+            wrestler_restart_anim(w, w->anim_id, 0);
+        }
+        model_animate(w->slot, w->anim_id, w->anim_frame, &w->pos, look_arg,
+                      mem_s8(A_ANIM_MODE + 4u * (u32)(s32)i + 3));
+        if (w->anim_frames_left > 0) {
+            w->anim_frame = (s16)(w->anim_frame + 1);
+            w->anim_frames_left = (s16)(w->anim_frames_left - 1);
+        }
+    }
+}
 }  // namespace wt

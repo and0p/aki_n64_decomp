@@ -189,7 +189,7 @@
 "0x02" = "Walking round the apron's corner (6844 / 6845)."
 "0x03" = "The run, with its turns and the L dodge out of it."
 "0x04" = "Rebounding off the ropes during a run (7105 / 7106)."
-"0x05" = "Bumped by a runner: a stagger, a fall or knocked back."
+"0x05" = "The runner's own bump (both when two runners meet): a stagger, a fall or knocked back."
 "0x06" = "R while running: the running move 208."
 "0x07" = "The running strike (moves 192-204)."
 "0x08" = "A running strike with a weapon (7821 / 7825)."

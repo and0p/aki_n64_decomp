@@ -1,6 +1,5 @@
 // Declarations for nm_ovla_07.cpp: ovl_a (0x800E0C84-0x800E20C4) texture / text-bitmap load display-list builders
 // for the menus, and the menu camera path player (six keyframed channels: eye xyz, target xyz).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

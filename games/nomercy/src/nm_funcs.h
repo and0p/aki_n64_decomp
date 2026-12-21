@@ -138,11 +138,11 @@ s32 pose_lying_set_flags(Wrestler *w);
 void anim_end_location(Wrestler *w);
 void input_remap(s32 pad, u16 *word);
 void input_history_push(s32 slot);
-s32 match_can_interrupt();
+s32 match_play_stopped();
 void airborne_fall_step(Wrestler *w);
 void hits_taken_decay(Wrestler *w, s32 op);
 s32 spirit_update(Wrestler *w, s32 op);
-void idle_timer(Wrestler *w);
+void out_of_place_timer(Wrestler *w);
 void tag_rules_check(Wrestler *w);
 void hit_flash(Wrestler *w, s32 op);
 void run_in_fresh_clear(Wrestler *w);
@@ -274,7 +274,7 @@ s32 dpad_to_side(u16 buttons);
 void tag_in(Wrestler *w);
 s32 may_stay_inside(const Wrestler *w);
 s32 walk_to_angle(WrestlerCtx *ctx, s32 angle);
-s32 idle_check(Wrestler *w);
+s32 tag_may_be_in_ring(Wrestler *w);
 s32 input_tag(WrestlerCtx *ctx);
 
 // ---- nm_hold.cpp ----
@@ -426,7 +426,7 @@ void objects_update();
 void objects_cleanup();
 void objects_wrestler_contact();
 
-// Functions shared across the match files; many are not yet validated (see "Unvalidated decomps" in QUESTIONS.md).
+// Functions shared across the match files; many are not yet validated (see STATUS.md and each symbol entry's `validated` key).
 s32 angle_dir8_back(s32 angle);
 s32 side_point(const Vec3 *p, s32 angle, Vec3 *out);
 s32 corner_place(Wrestler *w, s32 dir, s32 set_facing);

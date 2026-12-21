@@ -1,6 +1,6 @@
 // Main segment 0x80000400-0x800017D0: boot (entry stub, boot thread, idle thread), ROM DMA and overlay loading, the
 // heap, the scheduler (a modified libultra sched: VI / audio / graphics threads), the graphics set-up, and the
-// render-node / display-record helpers. Static decomp, not yet run against a recording.
+// render-node / display-record helpers.
 #pragma once
 #include "nm_funcs.h"
 

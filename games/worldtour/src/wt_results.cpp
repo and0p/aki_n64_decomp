@@ -124,4 +124,234 @@ void results_page_draw() {
     mem_w8(0x800E66AC, (u8)next_index);
 }
 
+// N64 0x80099734: sets up the results screen's text records and sprites.
+// - Record 0x800F0138: hidden, +2 1, at (240, 140), no text, 64-byte string buffer 0x800F0144 (emptied).
+// - Record 0x800F0148: hidden, +2 1, at (240, 45), no text, 64-byte string buffer 0x800F0154 (emptied).
+// - Six records 0x800F0158 + 12 i: hidden, +2 1, at the s16 tables 0x800E6670 / 0x800E667C, no text, each with
+//   a 64-byte string buffer in 0x800F01A0[i] (emptied).
+// - s16 0x800F01BA = -1, s16 0x800F01B8 = 1.
+// - Four quad sprites 0x800EFFB0 + 40 i (hud_sprite_alloc_b); four texture pairs 0x800EFF90 + 8 i loaded from
+//   the texture files in s16 0x800E6690[i] with palette file 1003; two more sprites 0x800F0050 and 0x800F0078.
+void results_text_init() {
+    mem_w16(A_TEXT_B_REC + 2, 1);
+    mem_w16(A_TEXT_B_REC + 4, 240);
+    mem_w16(A_TEXT_B_REC + 6, 140);
+    mem_w16(A_TEXT_B_REC + 0, (u16)text_palette::Hidden);
+    mem_w32(A_TEXT_B_REC + 8, 0);        // no text
+    u32 buffer = heap_alloc(64);
+    mem_w32(A_TEXT_B_BUF, buffer);
+    mem_w8(buffer, 0);
+    mem_w16(0x800F0148 + 2, 1);
+    mem_w16(0x800F0148 + 4, 240);
+    mem_w16(0x800F0148 + 6, 45);
+    mem_w16(0x800F0148 + 0, (u16)text_palette::Hidden);
+    mem_w32(0x800F0148 + 8, 0);
+    buffer = heap_alloc(64);
+    mem_w32(A_TEXT_C_BUF, buffer);
+    mem_w8(buffer, 0);
+    for (s32 i = 0; i < 6; i++) {
+        u32 rec = A_RESULT_LINES + 12 * i;
+        s16 x = mem_s16(0x800E6670 + 2 * i);  // s16[6] x
+        s16 y = mem_s16(0x800E667C + 2 * i);  // s16[6] y
+        mem_w16(rec + 2, 1);
+        mem_w16(rec + 0, (u16)text_palette::Hidden);
+        mem_w32(rec + 8, 0);
+        mem_w16(rec + 4, (u16)x);
+        mem_w16(rec + 6, (u16)y);
+        buffer = heap_alloc(64);
+        mem_w32(A_RESULT_LINE_BUFS + 4 * i, buffer);
+        mem_w8(buffer, 0);
+    }
+    mem_w16(A_TEXT_B_SHOW, (u16)-1);
+    mem_w16(0x800F01B8, 1);
+    for (u32 sprite = A_RESULT_SLOT_QUADS; sprite < A_RESULT_HEADER_QUAD_L; sprite += 40)
+        hud_sprite_alloc_b(sprite);
+    for (s32 i = 0; i < 4; i++)
+        tex_pal_load(A_RESULT_QUAD_TEXTURES + 8 * i, mem_s16(0x800E6690 + 2 * i), 1003);
+    hud_sprite_alloc_b(A_RESULT_HEADER_QUAD_L);
+    hud_sprite_alloc_b(A_RESULT_HEADER_QUAD_R);
+}
+
+// N64 0x800998EC: frees what results_text_init set up: each text record's text (when it has one) and string
+// buffer (0x800F0138 / 0x800F0144, 0x800F0148 / 0x800F0154, six records 0x800F0158 with buffers 0x800F01A0),
+// the four quad sprites 0x800EFFB0 (sprite_free), the four texture pairs 0x800EFF90 (ptr_pair_free) and the
+// sprites 0x800F0050 and 0x800F0078. No pointer is cleared.
+void hud_buffers_free() {
+    u32 text = mem_u32(A_TEXT_B_TEXT);
+    if (text != 0)
+        text_release(text);
+    heap_free(mem_u32(A_TEXT_B_BUF));
+    text = mem_u32(0x800F0150);
+    if (text != 0)
+        text_release(text);
+    heap_free(mem_u32(A_TEXT_C_BUF));
+    for (s32 i = 0; i < 6; i++) {
+        text = mem_u32(A_RESULT_LINES + 12 * i + 8);
+        if (text != 0)
+            text_release(text);
+        heap_free(mem_u32(A_RESULT_LINE_BUFS + 4 * i));
+    }
+    for (u32 sprite = A_RESULT_SLOT_QUADS; sprite < A_RESULT_HEADER_QUAD_L; sprite += 40)
+        sprite_free(sprite);
+    for (u32 pair = A_RESULT_QUAD_TEXTURES; pair != A_RESULT_SLOT_QUADS; pair += 8)
+        ptr_pair_free(pair);
+    sprite_free(A_RESULT_HEADER_QUAD_L);
+    sprite_free(A_RESULT_HEADER_QUAD_R);
+}
+
+// N64 0x80099A04: draws the results text record 0x800F0138 (hud_text_dl) into the display list at *dl while
+// the s16 at 0x800F01BA is >= 0.
+void results_text_draw(u32 *dl) {
+    if (mem_s16(A_TEXT_B_SHOW) < 0)
+        return;
+    u32 cur = *dl;
+    hud_text_dl(&cur, A_TEXT_B_REC);
+    *dl = cur;
+}
+
+// N64 0x80099A50: writes the name of the wrestler in `slot` at `cursor` in a results text buffer and returns the
+// new end of the text. The name is looked up from the slot's roster word (g_roster_slots) and the u32 beside it at
+// 0x80061838, and copied by str_copy_marked (which drops the <...> / {...} markup).
+u32 results_name_text(u32 cursor, s16 slot) {
+    // The slot is not checked (both tables are in RDRAM).
+    u32 name = roster_name_text_b(mem_u32(A_ROSTER_SLOTS + 4 * (s32)slot),
+                             mem_u32(A_SLOT_BANK_IN + 4 * (s32)slot));  // ? u32[4] after g_roster_slots
+    return str_copy_marked(cursor, name);
+}
+
+// N64 0x80099AA4: lays out the results screen: resets the two header quads (0x800F0050 / 0x800F0078) and places them
+// either side of the centre (x 240) by the wider of the two header texts, then places the quad of each of the four
+// result lines whose record (12 bytes at 0x800F0158) is in use, left or right of centre by its text's width.
+// - Header half-width: the larger s16 +0x10 (width) of the text records at 0x800F0190 / 0x800F019C, halved, + 5.
+// - Header quads at x 240 - half and 240 + half, y the s16 0x800F019A, scale 1 x 1.5.
+// - Per line i (record 0x800F0158 + 12 i, first s16 0 = shown): its x (+4) left of 240 becomes 240 - (half + 14)
+//   with +2 = 2, otherwise 240 + (half + 14) with +2 = 0; its quad (0x800EFFB0 + 40 i) is placed at x -/+ (text
+//   width + 12), y = text height / 2 + line y (+6) + 2, scale 1 x 0.7.
+void results_screen_layout() {
+    hud_quad_bind_texture(A_RESULT_HEADER_QUAD_L, 0x800EFFA0);
+    hud_quad_bind_texture(A_RESULT_HEADER_QUAD_R, 0x800EFFA8);
+    s16 half = mem_s16(mem_u32(0x800F0190) + 16);  // left header text's width
+    s16 right_width = mem_s16(mem_u32(0x800F019C) + 16);
+    if (half < right_width)
+        half = right_width;
+    half = (s16)(half / 2 + 5);
+    hud_sprite_place(A_RESULT_HEADER_QUAD_L, (s16)(240 - half), mem_s16(0x800F019A), 0.5f, 0.5f, 1.0f, 1.5f, 255, 255, 255, 255);
+    hud_sprite_place(A_RESULT_HEADER_QUAD_R, (s16)(half + 240), mem_s16(0x800F019A), 0.5f, 0.5f, 1.0f, 1.5f, 255, 255, 255, 255);
+    half = (s16)(half + 14);
+    for (s32 i = 0; i < 4; i++) {
+        u32 line = A_RESULT_LINES + 12 * (u32)i;
+        if (mem_s16(line) != text_palette::Normal)
+            continue;
+        u32 quad = A_RESULT_SLOT_QUADS + 40 * (u32)i;
+        if (mem_s16(line + 4) < 240) {
+            mem_w16(line + 4, (u16)(240 - half));
+            mem_w16(line + 2, 2);
+        } else {
+            mem_w16(line + 4, (u16)(half + 240));
+            mem_w16(line + 2, 0);
+        }
+        u32 text = mem_u32(line + 8);
+        s16 line_y = mem_s16(line + 6);
+        s16 x = mem_s16(line + 4);
+        s16 offset = (s16)(mem_s16(text + 16) + 12);  // text width + 12
+        s16 y = (s16)(mem_s16(text + 14) / 2 + line_y + 2);  // text height / 2 (signed, toward zero)
+        if (x < 240)
+            x = (s16)(x - offset);
+        else
+            x = (s16)(x + offset);
+        hud_sprite_place(quad, x, y, 0.5f, 0.5f, 1.0f, 0.7f /* f32 0x800E6A90 */, 255, 255, 255, 255);
+    }
+}
+
+// N64 0x80099D40: builds the result message once (the winner's name(s) and the result line) and loads it as a
+// text object. Runs only while 0x800F01BA is negative; stores the margin there first.
+// Revenge: results_screen (0x80097EF4). Same shape, with these differences: each winner's and loser's HUD
+// quad (0x800EFFB0 + 40 x slot) is reset with hud_quad_bind_texture (texture pair 0x800EFF90 for a winner, 0x800EFF98
+// for a loser); the human-loser count reads g_slot_pad; a team win shows both partners when the winner's
+// partner slot (winner | 1) holds a wrestler (g_roster_slots > 0), else the winner alone (Revenge: slot 2
+// alone in a handicap match); the names come from results_name_text; the decision prefix moves the message
+// up 30 only in team matches; the text is loaded with text_create(.., 264).
+// - Stores the margin in 0x800F01BA and clears 0x800EFE88.
+// - Scans the four slots of g_match_result: bit 1 << i marks the winner (last one kept); otherwise bit
+//   0x10 << i a loser (last one kept), counting the losers with a pad.
+// - Teams (g_match_type 0x200): an optional prefix (result 0x400), then the winning pair's names joined by
+//   0x800E6A18 (with 0x800E6A1C after it under result 0x400), or the winner's name alone; then the result line.
+// - Otherwise: the name shown is the winner's, or the loser's when the winner has no pad and exactly one loser
+//   has; under result 0x400 a prefix first (0x800E6A3C when the winner is shown, 0x800E6A54 otherwise); then
+//   the result line.
+// - text_create(the buffer at 0x800F0144, 264) into 0x800F0140, and 0x800F0138 = 0.
+void results_screen(s16 margin) {
+    if (mem_s16(A_TEXT_B_SHOW) >= 0)  // s16: the result message is made (negative: not yet)
+        return;
+    mem_w16(A_TEXT_B_SHOW, (u16)margin);
+    mem_w16(A_PANELS_ON, 0);  // ? s16 cleared (Revenge clears 0x800F9AFA here, its panels-on word)
+    s16 winner = -1;       // s2
+    s16 loser = -1;        // sp+48
+    s16 human_losers = 0;  // s1
+    u32 result = mem_u32(A_MATCH_RESULT);
+    for (s32 i = 0; i < 4; i++) {
+        if ((1u << i) & result) {
+            winner = (s16)i;
+            hud_quad_bind_texture(A_RESULT_SLOT_QUADS + 40 * i, A_RESULT_QUAD_TEXTURES);  // the winner's colours
+            result = mem_u32(A_MATCH_RESULT);
+        } else if ((16u << i) & result) {
+            loser = (s16)i;
+            if (mem_s32(A_SLOT_PAD + 4 * i) != 0)
+                human_losers = (s16)(human_losers + 1);
+            hud_quad_bind_texture(A_RESULT_SLOT_QUADS + 40 * i, 0x800EFF98);  // the loser's colours
+            result = mem_u32(A_MATCH_RESULT);
+        }
+    }
+    u32 cursor = mem_u32(A_TEXT_B_BUF);  // u32: the message buffer (write cursor)
+    if (mem_u16(A_MATCH_TYPE) & match_type::Tag) {  // two teams
+        if (result & result_cause::Decision) {  // decision
+            cursor = str_copy(cursor, 0x800E6A00);
+            mem_w16(0x800F013E, (u16)(mem_s16(0x800F013E) - 30));  // s16: the message's y?
+        }
+        if (winner >= 0) {
+            s16 partner = (s16)(winner | 1);
+            if (mem_s32(A_ROSTER_SLOTS + 4 * partner) > 0) {  // the partner slot holds a wrestler
+                cursor = results_name_text(cursor, (s16)(winner & 0xFFFE));
+                cursor = str_copy(cursor, 0x800E6A18);
+                if (mem_u32(A_MATCH_RESULT) & result_cause::Decision)
+                    cursor = str_copy(cursor, 0x800E6A1C);
+                cursor = results_name_text(cursor, partner);
+            } else {
+                cursor = results_name_text(cursor, winner);
+            }
+        }
+        if (mem_u32(A_MATCH_RESULT) & result_cause::Decision)
+            str_copy(cursor, 0x800E6A38);
+        else if (winner < 0)
+            str_copy(cursor, 0x800E6A30);
+        else if (mem_s32(A_ROSTER_SLOTS + 4 * (winner | 1)) > 0)
+            str_copy(cursor, 0x800E6A20);  // "Win"
+        else
+            str_copy(cursor, 0x800E6A28);
+    } else {
+        // sp+44: the slot whose name is shown; uninitialised in the original when there is no winner, and
+        // read only when there is one.
+        s16 shown = 0;
+        if (winner >= 0) {
+            if (mem_s32(A_SLOT_PAD + 4 * winner) != 0 || human_losers != 1)
+                shown = winner;
+            else
+                shown = loser;
+            if (result & result_cause::Decision)  // decision
+                cursor = str_copy(cursor, shown == winner ? 0x800E6A3C : 0x800E6A54);
+            cursor = results_name_text(cursor, shown);
+            result = mem_u32(A_MATCH_RESULT);
+        }
+        if (result & result_cause::Decision)
+            str_copy(cursor, 0x800E6A8C);
+        else if (winner < 0)
+            str_copy(cursor, 0x800E6A84);
+        else if (shown == winner)
+            str_copy(cursor, 0x800E6A70);  // "Wins"
+        else
+            str_copy(cursor, 0x800E6A78);
+    }
+    mem_w32(A_TEXT_B_TEXT, text_create(mem_u32(A_TEXT_B_BUF), 264));  // the message's text handle
+    mem_w16(A_TEXT_B_REC, 0);  // ? s16 cleared
+}
 }  // namespace wt

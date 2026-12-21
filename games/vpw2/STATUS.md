@@ -19,8 +19,8 @@ Virtual Pro Wrestling 2: Oudou Keishou (Japan). Match overlay ovl_d (text 0x800E
 | CPU AI modes named | 136 of 136 table entries |
 | Globals named (`[[data]]`) | 322 |
 | Enums (`[[enum]]`) | 56 |
-| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 63 / 1072 / 210 |
-| Pages in docs/ | 5 |
+| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 65 / 1072 / 210 |
+| Pages in docs/ | 2 |
 
 A function counts as decompiled when its symbol entry names the C++ file that holds it (`decomp_status.py`
 writes that from the `// N64` tags). "Run by a recording" is only ever set for No Mercy, the one game whose

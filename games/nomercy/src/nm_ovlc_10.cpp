@@ -1,7 +1,7 @@
 // ovl_c 0x80111158 (menus, match set-up, edit mode): the menu overlay's per-frame screen loop. It runs the transition
 // step machine while one is active, else moves the current screen's item values with the pad, runs the screen's own
 // handler, the confirm / cursor handling, enters a new screen (or the per-frame work of the current one) and plays
-// the menu sound. Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// the menu sound. Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_10.h"
 #include "nm_ovla_04.h"         // text_item_add, text_item_add_b, ovla_return_zero
 #include "nm_ovla_05.h"         // res_acquire

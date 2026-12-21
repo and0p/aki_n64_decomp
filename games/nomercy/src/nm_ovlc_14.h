@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_14.cpp: ovl_c 0x80115E0C-0x8011722F: the versus card drawn before a match (the backing
 // panel, the sides' names per match category, the VS sprite and the title belt) and one row of a match list / result
 // line (two sides' names, end caps, WIN / LOSE words, the finish time and how it ended, or the controller icons).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

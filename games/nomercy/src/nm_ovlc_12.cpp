@@ -1,7 +1,7 @@
 // ovl_c (the menus) 0x80113A30-0x80114798: the wrestler-select screen's info panels. The profile line under the
 // preview (name, two numbers from the attire / profile, the attire number), tinted 4-bit texture quads, a plain
 // textured quad, the preview's badge (two quads) and the match-layout panel that shows the selected style's slots.
-// Static decomp from the asm (ovl_c IDA build), not yet run against a recording; nothing calls these yet.
+// Static decomp from the asm (ovl_c IDA build); nothing calls these yet.
 #include "nm_ovlc_12.h"
 #include "nm_main_attires.h"   // attire_field74
 #include "nm_ovla_03.h"        // text_draw_fit

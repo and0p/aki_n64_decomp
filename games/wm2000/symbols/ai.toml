@@ -33,7 +33,7 @@ desc = "AI mode 2, a grapple with a detour: against a dazed opponent seen from b
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_2_grapple_approach()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_2 (2026-12-12): checked against this game's code."
 
@@ -66,7 +66,7 @@ desc = "AI modes 5 and 6: walk toward a lying opponent until within body_dist, t
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_5_go_pin()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_5 (2026-12-12): checked against this game's code."
 
@@ -122,7 +122,7 @@ desc = "AI mode 13: walk to a lying opponent, press R, and keep R held through t
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_13_pick_up()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_13 (2026-12-12): checked against this game's code."
 
@@ -144,7 +144,7 @@ desc = "AI mode 15, a strike on a lying opponent: press B, wait while in a groun
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_15_strike()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_15 (2026-12-12): checked against this game's code."
 
@@ -155,7 +155,7 @@ desc = "AI mode 16, the grapple: hands over to the pick-up (mode 13) when ai_gro
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_16_grapple()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_16 (2026-12-12): checked against this game's code."
 
@@ -189,7 +189,7 @@ desc = "AI mode 19, the CPU's reply in WrestleMania 2000's own lock-up states 0x
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_19_chain_lockup_reply()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_19 (2026-12-12): checked against this game's code."
 
@@ -200,7 +200,7 @@ desc = "AI mode 20, against an opponent slumped in the corner (0x18): run at it 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_20_run_at_corner_slump()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_20 (2026-12-12): checked against this game's code."
 
@@ -257,7 +257,7 @@ pair = { game = "nomercy", addr = 0x8012A888, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["state_AA_ladder_climb", "guess", "call graph (score 0.90)"]
 proto = "void ai_mode_25_apron()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ladder.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_25_state_AA_ladder_climb (2026-12-12): checked against this game's code."
 
@@ -268,7 +268,7 @@ desc = "AI mode 27, get down off the apron: C-up with its ring zone's d-pad whil
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_27_drop_off_apron()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_27 (2026-12-12): checked against this game's code."
 
@@ -301,7 +301,7 @@ desc = "AI mode 30: push the stick for a taunt (ai_stick_taunt) unless in specia
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_30_taunt()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_30 (2026-12-12): checked against this game's code."
 
@@ -312,7 +312,7 @@ desc = "AI mode 31: walk toward the opponent (or its ring zone's side when the z
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_31_walk_to_opponent()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_31 (2026-12-12): checked against this game's code."
 
@@ -323,7 +323,7 @@ desc = "AI mode 32, a run at the opponent: C-down (with the opponent zone's side
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_32_run()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_32 (2026-12-12): checked against this game's code."
 
@@ -345,7 +345,7 @@ desc = "AI mode 34, the grapple evade: wait the frames until an opponent's grapp
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_34_evade_grapple()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_34 (2026-12-12): checked against this game's code."
 
@@ -356,7 +356,7 @@ desc = "AI mode 35: wait the frames until an opponent's grapple attempt lands (t
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_35_wait_then_grapple()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_35 (2026-12-12): checked against this game's code."
 
@@ -389,7 +389,7 @@ desc = "AI mode 38: press R and keep holding it while blocking (0x4F / 0x50), as
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_38_hold_block()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_38 (2026-12-12): checked against this game's code."
 
@@ -400,7 +400,7 @@ desc = "AI mode 39, a timed block: wait the frames before the opponent's strike 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_39_block_dive()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_39 (2026-12-12): checked against this game's code."
 
@@ -422,7 +422,7 @@ desc = "AI modes 41 and 42, a taunt: 41 pushes the stick for a random taunt (unl
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_41_apron_wait_taunt()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_41 (2026-12-12): checked against this game's code."
 
@@ -444,7 +444,7 @@ desc = "AI mode 44: press C-left (turn a downed opponent over) and wait until ou
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_44_c_left()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_44 (2026-12-12): checked against this game's code."
 
@@ -477,7 +477,7 @@ desc = "AI mode 47, a long wait: up to 150 frames while standing, the opponent n
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_47_wait_long()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_47 (2026-12-12): checked against this game's code."
 
@@ -488,7 +488,7 @@ desc = "AI mode 48: walk away from the opponent while it is diving from a corner
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_48_dodge_dive()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_48 (2026-12-12): checked against this game's code."
 
@@ -499,7 +499,7 @@ desc = "AI modes 49 and 50, go for an opponent on the turnbuckle: hold the d-pad
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_49_move_from_corner()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_49 (2026-12-12): checked against this game's code."
 
@@ -533,7 +533,7 @@ desc = "AI mode 53, walk the apron to the tag partner: steer toward the partner 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_53_apron_walk()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_53 (2026-12-12): checked against this game's code."
 
@@ -544,7 +544,7 @@ desc = "AI mode 54, go out to an opponent on the floor: back off from the ropes 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_54_go_outside()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_54 (2026-12-12): checked against this game's code."
 
@@ -621,7 +621,7 @@ desc = "AI mode 63: hold d-pad down until its point's z is below 330, then mode 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_63_walk_down()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_63 (2026-12-12): checked against this game's code."
 
@@ -643,7 +643,7 @@ desc = "AI modes 65-68, at a downed opponent: turn it over with C-left when it l
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_65_c_left_at_downed_opponent()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_65 (2026-12-12): checked against this game's code."
 
@@ -698,7 +698,7 @@ desc = "CPU run attack: presses C-down to run, then while running within the slo
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_80_run_attack()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_80 (2026-12-12): checked against this game's code."
 
@@ -721,7 +721,7 @@ desc = "Runs to meet a running opponent: picks a ring side with ai_side_target, 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_82_run_to()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_82 (2026-12-12): checked against this game's code."
 
@@ -743,7 +743,7 @@ desc = "Against a downed opponent (situation 8) runs with C-down toward the corn
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_84_go_to_corner()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_84 (2026-12-12): checked against this game's code."
 
@@ -754,7 +754,7 @@ desc = "In finisher mode (flags_ee 0x04) pushes the stick up (stick_y 80) to tau
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_85_finisher_taunt()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_85 (2026-12-12): checked against this game's code."
 
@@ -765,7 +765,7 @@ desc = "AI mode 86: press R, wait while its own state is the pick-up (0x3B), the
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_86_pickup()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_86 (2026-12-12): checked against this game's code."
 
@@ -776,7 +776,7 @@ desc = "While the CPU is in states 0x5B / 0x5F (its situation 23), holds the but
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_87_held_random_buttons()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_87 (2026-12-12): checked against this game's code."
 
@@ -787,7 +787,7 @@ desc = "Presses L, waits through state 0x3F (place_up), then returns to the mode
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_88_corner_set_up()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_88 (2026-12-12): checked against this game's code."
 
@@ -820,7 +820,7 @@ desc = "Walks at the opponent (d-pad toward it) until within 90, presses L, wait
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_94_ropes_l_move()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_94 (2026-12-12): checked against this game's code."
 
@@ -901,7 +901,7 @@ desc = "Modes 101-104: a run with a move at its end. Looks the mode up in 0x8014
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_101_running()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_101 (2026-12-12): checked against this game's code."
 
@@ -912,7 +912,7 @@ desc = "Before a ground grapple chosen by ai_decide_finisher (return mode in +0x
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_105_c_left_turn()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_105 (2026-12-12): checked against this game's code."
 
@@ -923,7 +923,7 @@ desc = "While the CPU is the lock-up attacker (state 0x54) from behind (flags78 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_106_rear_lockup_l()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_106 (2026-12-12): checked against this game's code."
 
@@ -934,7 +934,7 @@ desc = "As mode 106 with C-up: while the CPU is the lock-up attacker (state 0x54
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_107_rear_lockup_c_up()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_107 (2026-12-12): checked against this game's code."
 
@@ -945,7 +945,7 @@ desc = "The running special: unless flags_ee 0x02 or trait 39 is 2, runs with C-
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_108_special_move()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_108 (2026-12-12): checked against this game's code."
 
@@ -956,7 +956,7 @@ desc = "An L sidestep at a runner: picks a side (70% the d-pad away under match 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_109_l_vs_runner()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_109 (2026-12-12): checked against this game's code."
 
@@ -967,7 +967,7 @@ desc = "Modes 110 / 111: runs with C-down toward the opponent's ring zone, then 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_110_cage_climb()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_110 (2026-12-12): checked against this game's code."
 
@@ -978,7 +978,7 @@ desc = "Standing, walks to within 180 of the middle along the opponent's ring si
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_112_walk_to_edge_then_c_right()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_112 (2026-12-12): checked against this game's code."
 
@@ -1011,7 +1011,7 @@ desc = "Standing, presses C-up and holds d-pad down; waits while climbing (state
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_119_c_up_down()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_119 (2026-12-12): checked against this game's code."
 
@@ -1022,7 +1022,7 @@ desc = "Holds R once the height difference to the opponent is under 40, then end
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_120_block_when_level()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_120 (2026-12-12): checked against this game's code."
 
@@ -1033,7 +1033,7 @@ desc = "Holds B, then keeps the mode while the CPU is in state 0xB2 (the strike 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_121_strike_from_cage_wall()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_121 (2026-12-12): checked against this game's code."
 
@@ -1044,7 +1044,7 @@ desc = "With the opponent going over the ropes (state 0x7B), walks at it while b
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_122_timed_follow_up_strike()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_122 (2026-12-12): checked against this game's code."
 
@@ -1055,7 +1055,7 @@ desc = "Runs off the ropes with C-down, counting rebounds; on the third run pres
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_123_run_ropes()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_123 (2026-12-12): checked against this game's code."
 
@@ -1066,7 +1066,7 @@ desc = "Runs around the apron to a point 265 out on its side by A_AI_REC_4's pos
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_124_apron_walk_to_tag()"
-decomp = "games/wm2000/src/wm_new.cpp"
+decomp = "games/wm2000/src/wm_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_124 (2026-12-12): checked against this game's code."
 

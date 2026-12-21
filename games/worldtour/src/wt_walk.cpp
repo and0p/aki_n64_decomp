@@ -203,4 +203,120 @@ s16 wrestler_region_condition(Wrestler *w, s16 region) {
     return w->region[region];  // read with lb
 }
 
+// N64 0x800A1EEC: the base animation id of kind `kind` for w: 0 walk, 1 idle, 2 block, 3..8 block-hit
+// variants, picked by the stance style (the wrestler header's traits bits 0x04..0x20), the weapon flags, the
+// injured body region and, for kinds 0 and 1, the distance `dist` (compared with 350 / 355 as f64).
+// Revenge: anim_pick (0x800D4D44).
+// - Four styles (traits bits 0x04..0x20 of the header at attrs +0x1C, not seven of attrs +0x3C); kinds 0..8
+//   only (no 9..12).
+// - No flags_lo 0x01 test before the injury check; the injury threshold is 26 (Revenge 25).
+// - The injured rows, block rows and walk/idle rows are all in one table (g_base_anims).
+// - Far walk/idle ids 2928 / 2929 and the anim_id kept is 0xB71; weapon ids 3254 / 3246 and 3253 / 3245 by
+//   flags_hi 0x2000 / 0x4000.
+// Here:
+// - The style (sp+30) is the highest of traits bits 0x04 / 0x08 / 0x10 / 0x20 that is set: 0 .. 3.
+// - Kinds 2..8: the style's entry of g_base_anims +0x20 .. +0x50 (8 bytes apart).
+// - Kind 0: flags_hi 0x2000 (weapon) gives 3254 (flags_hi 0x4000) or 3246; a condition below 26 of the slot's
+//   g_injury_region gives that region's entry of g_base_anims +0x10; dist below 350 gives the style's entry of
+//   g_base_anims; above 355, or anim_id 0xB71, gives 2928; else the style's entry of g_base_anims.
+// - Kind 1: the same with 3253 / 3245, g_base_anims +0x18, the style's entry of g_base_anims +0x08 and 2929.
+s16 anim_pick(Wrestler *w, s16 kind, f32 dist) {
+    // ? The original leaves the style (sp+30) uninitialised when none of the traits bits 0x04..0x20 is set
+    // (bit 0x04 sets it to 0); the decomp starts it at 0.
+    s16 style = 0;
+    // WrestlerHeader.traits (+0x1C of the header at attrs, an RDRAM address).
+    if (mem_u32(w->attrs + 0x1C) & 0x4)
+        style = 0;
+    if (mem_u32(w->attrs + 0x1C) & 0x8)
+        style = 1;
+    if (mem_u32(w->attrs + 0x1C) & 0x10)
+        style = 2;
+    if (mem_u32(w->attrs + 0x1C) & 0x20)
+        style = 3;
+
+    s16 region;     // sp+26
+    s16 condition;  // sp+28
+    // Jump table 0x800E7F18 on kind read with lhu (u16), unsigned below 9.
+    switch ((u16)kind) {
+    case 2:
+        return mem_s16(A_BASE_ANIMS + 0x20 + 2 * (s32)style);
+    case 3:
+        return mem_s16(A_BASE_ANIMS + 0x28 + 2 * (s32)style);
+    case 4:
+        return mem_s16(A_BASE_ANIMS + 0x30 + 2 * (s32)style);
+    case 5:
+        return mem_s16(A_BASE_ANIMS + 0x38 + 2 * (s32)style);
+    case 6:
+        return mem_s16(A_BASE_ANIMS + 0x40 + 2 * (s32)style);
+    case 7:
+        return mem_s16(A_BASE_ANIMS + 0x48 + 2 * (s32)style);
+    case 8:
+        return mem_s16(A_BASE_ANIMS + 0x50 + 2 * (s32)style);
+    case 0:
+        // flags_hi / flags_lo as one 64-bit word; the flags_lo masks are 0.
+        if (w->flags_hi & flags_hi::HoldingWeapon) {
+            if (w->flags_hi & flags_hi::OneHandedWeapon)
+                return 3254;
+            return 3246;
+            // (unreachable in the original: a branch on to kind 1's code)
+        }
+        region = (s16)mem_s8(A_WEAKEST_REGION + (s32)w->slot);
+        condition = wrestler_region_condition(w, region);
+        if (condition < 26)
+            return mem_s16(A_BASE_ANIMS + 0x10 + 2 * (s32)region);  // injured walk
+        if ((f64)dist < 350.0)
+            return mem_s16(A_BASE_ANIMS + 2 * (s32)style);
+        if (355.0 < (f64)dist)
+            return 2928;
+        if (w->anim_id == 0xB71)
+            return 2928;
+        return mem_s16(A_BASE_ANIMS + 2 * (s32)style);
+    case 1:
+        if (w->flags_hi & flags_hi::HoldingWeapon) {
+            if (w->flags_hi & flags_hi::OneHandedWeapon)
+                return 3253;
+            return 3245;
+            // (unreachable in the original: a branch on to the function's end)
+        }
+        region = (s16)mem_s8(A_WEAKEST_REGION + (s32)w->slot);
+        condition = wrestler_region_condition(w, region);
+        if (condition < 26)
+            return mem_s16(A_BASE_ANIMS + 0x18 + 2 * (s32)region);  // injured idle
+        if ((f64)dist < 350.0)
+            return mem_s16(A_BASE_ANIMS + 0x08 + 2 * (s32)style);
+        if (355.0 < (f64)dist)
+            return 2929;
+        if (w->anim_id == 0xB71)
+            return 2929;
+        return mem_s16(A_BASE_ANIMS + 0x08 + 2 * (s32)style);
+    default:
+        // ? Kinds 9 and up: the original returns without setting v0 (whatever was left there); the decomp
+        // returns 0.
+        return 0;
+    }
+}
+
+// N64 0x800A2830: classifies d-pad bits against the two u16 direction tables of w's ring zone (+0x32):
+// - 0 when `buttons` has none of either table's bits;
+// - 1 when it has a bit of the first table (0x800E6FD4);
+// - else 2 (a bit of the second table, 0x800E6FDC, only).
+s32 dpad_vs_zone(Wrestler *w, u16 buttons) {
+    s16 zone = w->ring_zone;  // lh +0x32
+    // 0x800E6FD4 / 0x800E6FDC: u16 tables indexed by the ring zone (not range-checked by the original)
+    if (((mem_u16(0x800E6FDC + 2u * (u32)(s32)zone) | mem_u16(0x800E6FD4 + 2u * (u32)(s32)zone)) & buttons) == 0)
+        return 0;
+    if ((mem_u16(0x800E6FD4 + 2u * (u32)(s32)zone) & buttons) != 0)
+        return 1;
+    return 2;
+}
+
+// N64 0x800A28D4: the angle from w's point_120 to the fixed point for ring side `side` (f32 x, z pairs at
+// 0x800E6FF0, 8 bytes an entry; the middle of that side's ropes), from vec_xz_angle.
+// Revenge: aim_at_side_point (0x800D6610). The table is 0x800E6FF0 with z at +4 of each entry (Revenge's
+// table at 0x800E3C50 is read through two names).
+s32 aim_at_side_point(Wrestler *w, s16 side) {
+    f32 dx = mem_f32(A_RING_CORNERS + 8 * (s32)side) - w->point_120.x;  // sp+28; side point x
+    f32 dz = mem_f32(A_RING_CORNERS_Z + 8 * (s32)side) - w->point_120.z;  // sp+24; side point z
+    return vec_xz_angle(dx, dz);
+}
 }  // namespace wt

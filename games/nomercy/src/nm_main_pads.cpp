@@ -1,6 +1,6 @@
 // Main segment 0x80005818-0x80006B3C: controller reading (pads_read and the SI lock), the Rumble Pak driver, a
 // Controller Pak link stub, and the bit-packer that writes a wrestler's moveset into its save buffer (the writer
-// half of bits_read in nm_model.cpp). Static decomp from the asm, not yet run against a recording.
+// half of bits_read in nm_model.cpp).
 #include "nm_main_pads.h"
 #include "nm_libultra.h"
 #include "nm_main_wrestler_data.h"
@@ -39,11 +39,11 @@ enum : u32 {
 // - a0 == 1 with rumble enabled: re-queries controller status instead of running rumble this frame.
 // - Otherwise (rumble disabled: rumble_reset(1) first) per port with a pak: a request starts the motor on state 0 and
 //   counts the state up each frame; state < 0 (stopping) re-inits if flagged and sends the stop command, counting down;
-//   past -3 the decomp goes idle (state 0, init 0). A decomp without a pak acts only while stopping with its init flag
+//   past -3 the port goes idle (state 0, init 0). A port without a pak acts only while stopping with its init flag
 //   set: re-init, stop command, count down; with the flag clear its state stays negative.
 //   Then PROBE_COUNT 0-3 probes that port (rumble_probe) and counts on; at 4 it re-queries status and resets to 0.
 // - Starts the next read (func_80034590) and fills g_pads (0x8009EDA0): held, pressed (down now, up before),
-//   released (up now, down before) and the stick; zeroed for a decomp with an error or not in PAD_MASK.
+//   released (up now, down before) and the stick; zeroed for a port with an error or not in PAD_MASK.
 void pads_read(s32 a0) {
     s16 mode = (s16)a0;
     if (mem_s8(PADS_LOCKED) == 1)

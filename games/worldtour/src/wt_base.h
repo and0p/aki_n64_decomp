@@ -2,7 +2,7 @@
 //
 // A faithful C-style translation of the match overlay (ovl_b), function by function, written by
 // difference from the Revenge decompilation in games/revenge/src (see
-// games/worldtour/docs/decomp_plan.md): same order of float operations, same
+// games/worldtour/provenance/decomp_plan.md): same order of float operations, same
 // integer widths, same data as the original. Each function carries its N64 address
 // (`// N64 0x800A7C80`) and, where it has one, its Revenge counterpart. Nothing here has been run
 // against the game: the code is checked against the machine code only.

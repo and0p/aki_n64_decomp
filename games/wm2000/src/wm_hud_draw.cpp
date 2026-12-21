@@ -215,4 +215,48 @@ void hud_msg_quad_set_texture(u32 sprite, u32 rec) {
     mem_w32(frame_list + 20, 0);
 }
 
+// N64 0x800E4A38: sets up the four HUD message quads (the 36-byte records at 0x80158628 that hud_messages_play
+// plays), as VPW2's hud_layout_init / No Mercy's hud_layout_init (with the node built inline), then allocates the
+// shared fifth sprite 0x801586B8.
+// - Each quad: no frames left, targets x 240 / y 120 / alpha 0, at x 240.0 / y 120.0 / alpha 0, scales 2.4 / 1.8,
+//   tint white.
+// - Its sprite: A_MSG_SPRITES + 52 n, hud_sprite_alloc mode 2.
+// - Its screen node: 0x801581E8 + 220 n, kind 5, on the draw list, with view x ortho: guLookAtF eye
+//   (0, 240, -1) at (0, 240, 0) up (0, -1, 0) times guOrthoF 0-480 x 0-240, near -1, far 10; node +0x19 = 1.
+// - The node's entry is hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
+void hud_layout_init() {
+    for (u32 i = 0; i < 4; i++) {
+        u32 quad = A_MSG_SLOTS + 36u * i;  // the quad record (No Mercy's A_MSG_SLOTS)
+        mem_w16(quad + 8, 240);       // target x
+        mem_w8(quad + 6, 0);          // frames left
+        mem_w16(quad + 4, 0);         // ? +4
+        mem_w32(quad + 12, 0);        // alpha 0.0f
+        mem_wf32(quad + 16, 240.0f);  // x
+        mem_w8(quad + 7, 0);          // target alpha
+        mem_w16(quad + 10, 120);      // target y
+        mem_w8(quad + 32, 255);       // tint r, g, b
+        mem_w8(quad + 33, 255);
+        mem_w8(quad + 34, 255);
+        mem_wf32(quad + 20, 120.0f);  // y
+        mem_wf32(quad + 24, 2.4f);    // x scale (0x4019999A)
+        mem_wf32(quad + 28, 1.8f);    // y scale (0x3FE66666)
+        hud_sprite_alloc(A_MSG_SPRITES + 52u * i, 2);
+        u32 node = A_MSG_NODES + 220u * i;  // the quad's node (No Mercy's A_MSG_NODES)
+        node_init(node, 5, 0.0f, 0.0f, 0.0f);
+        node_attach_display(node, 0);
+        draw_list_add_unique(node);
+        f32 ortho[16], view[16], product[16];
+        mtx_mul4(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+        mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
+        mtx_mul(view, ortho, product);  // the original writes the product straight into the node's matrix (node + 156)
+        for (u32 k = 0; k < 16; k++)
+            mem_wf32(node + 156 + 4u * k, product[k]);
+        u32 entry = mem_u32(node + 0x14);  // its draw-list entry; word +0 bit 0x80 hides it
+        mem_w8(node + 0x19, 1);
+        mem_w32(entry, mem_u32(entry) | 0x80);
+        mem_wf32(mem_u32(node + 0x14) + 0x24, -5000.0f);  // 0xC59C4000
+        mem_wf32(mem_u32(node + 0x14) + 0x20, 100.0f);
+    }
+    hud_sprite_alloc(A_MSG_SHARED_SPRITE, 2);  // the shared fifth sprite (hud_messages_play's red quads)
+}
 }  // namespace wm2000

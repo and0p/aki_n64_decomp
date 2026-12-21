@@ -6,8 +6,8 @@ namespace nm {
 
 // ---- tag rules and the like (no effect outside tag and survival matches) ----
 
-// N64 0x80137D90: whether a wrestler may act (in tag matches, a partner only while the legal
-// wrestlers are outside).
+// N64 0x80137D90: whether a wrestler may act (in tag matches, a partner only while a legal
+// wrestler is outside, or while its own partner is in a hold without flags80 0x400).
 s32 wrestler_may_act(const Wrestler *w) {
     if (!(g_match_type & match_type::Tag))
         return 1;
@@ -30,24 +30,24 @@ s32 wrestler_may_act(const Wrestler *w) {
     return 0;
 }
 
-// N64 0x80137E74: the idle flags of a wrestler who may not act; non-zero sends it to its corner.
+// N64 0x80137E74: the tag place flags of a wrestler who may not act; non-zero sends it to its corner.
 s32 stand_flags_update(Wrestler *w) {
     if (wrestler_may_act(w)) {
-        w->idle_flags &= (u8)~(idle_flags::OutOfPlace | idle_flags::TaggedOut);
+        w->tag_place_flags &= (u8)~(tag_place_flags::OutOfPlace | tag_place_flags::TaggedOut);
         return 0;
     }
     if (!(w->act_flags & (act_flags::Perched | act_flags::ClimbingDown | act_flags::Taunting)) && (w->location & location::OnApron)) {
         s32 team_offset = w->slot & 2;
         if (w->ring_zone == mem_s8(0x8014DCA0 + team_offset) || w->ring_zone == mem_s8(0x8014DCA1 + team_offset)) {
-            w->idle_flags &= (u8)~(idle_flags::OutOfPlace | idle_flags::TaggedOut);
+            w->tag_place_flags &= (u8)~(tag_place_flags::OutOfPlace | tag_place_flags::TaggedOut);
             return 0;
         }
     }
-    w->idle_flags |= idle_flags::OutOfPlace;
-    return (w->idle_flags & idle_flags::OutOfPlaceTooLong) != 0;
+    w->tag_place_flags |= tag_place_flags::OutOfPlace;
+    return (w->tag_place_flags & tag_place_flags::OutOfPlaceTooLong) != 0;
 }
 
-// N64 0x801203D0: whether a spare slot (flags_e9 & 3) is allowed in the ring now.
+// N64 0x801203D0: whether the wrestler is allowed in the ring now (1) or not (0).
 s32 illegal_check(Wrestler *w) {
     u32 type = g_match_type;
     if (type & (match_type::Elimination | match_type::TripleThreat))
@@ -80,10 +80,10 @@ s32 illegal_check(Wrestler *w) {
         return 1;
     if ((w->location & location::OnFloor) && w->state != state::Running)
         return 1;
-    return idle_check(w) ? 1 : 0;
+    return tag_may_be_in_ring(w) ? 1 : 0;
 }
 
-// N64 0x80137FD0: in tag matches, the illegal partner's idle bits by state.
+// N64 0x80137FD0: in tag matches, the illegal partner's readiness bits by state.
 void tag_reach_flags_update(Wrestler *w) {
     if (!(g_match_type & match_type::Tag) || (g_match_rules & match_rules::NoTag))
         return;
@@ -91,15 +91,15 @@ void tag_reach_flags_update(Wrestler *w) {
         return;
     u8 bits = 0;
     switch (w->state) {
-    case state::Standing: if (w->location & location::OnApron) bits = idle_flags::TagReachSide; break;
-    case state::Running: if ((w->location & location::OnApron) && w->state_step < 4) bits = idle_flags::TagReachSide; break;
-    case state::ApronDodge: bits = idle_flags::TagReachSide; break;
-    case state::TurnbucklePerch: if (w->act_flags & (act_flags::Perched | act_flags::Taunting)) bits = idle_flags::TagReachCorner; break;
-    case state::Taunt: if (w->state_step == 1 && (w->location & location::OnApron)) bits = idle_flags::TagReachSide; break;
-    case state::ApronPartnerWaiting: bits = w->state_step < 2 ? idle_flags::TagReachSide : idle_flags::TagReachCorner; break;
+    case state::Standing: if (w->location & location::OnApron) bits = tag_place_flags::TagReachSide; break;
+    case state::Running: if ((w->location & location::OnApron) && w->state_step < 4) bits = tag_place_flags::TagReachSide; break;
+    case state::ApronDodge: bits = tag_place_flags::TagReachSide; break;
+    case state::TurnbucklePerch: if (w->act_flags & (act_flags::Perched | act_flags::Taunting)) bits = tag_place_flags::TagReachCorner; break;
+    case state::Taunt: if (w->state_step == 1 && (w->location & location::OnApron)) bits = tag_place_flags::TagReachSide; break;
+    case state::ApronPartnerWaiting: bits = w->state_step < 2 ? tag_place_flags::TagReachSide : tag_place_flags::TagReachCorner; break;
     default: break;
     }
-    w->idle_flags = (w->idle_flags & (u8)~(idle_flags::TagReachSide | idle_flags::TagReachCorner)) | bits;
+    w->tag_place_flags = (w->tag_place_flags & (u8)~(tag_place_flags::TagReachSide | tag_place_flags::TagReachCorner)) | bits;
 }
 
 // N64 0x8011CD60: adds to health (capped by health_max); at 0 the run-in roll for its side. Mode 0
@@ -281,8 +281,8 @@ s32 input_apron_dpad(WrestlerCtx *ctx) {
 // N64 0x8013E280: climbing a turnbuckle, at a free corner the d-pad points at (0x8014D228 by corner).
 // - In the ring, C-down with a dive available (climb_check): climbs up for it (0x0A, move_num).
 // - In the ring, A with trait 0x4000 at a downed opponent in the ring: 0x74 (weapon dropped).
-// - In the ring, the stay-down input (in_byte): sits up on the corner (0x1C, or 0x1B with a weapon)
-//   unless flags_e9 0x01.
+// - In the ring, the control stick pushed (in_byte): the corner taunt 0x1C, or with a weapon the plain
+//   taunt 0x1B, unless flags_e9 0x01.
 // - On the apron, C-down with a dive available and the d-pad along it (0x8014DF6C by side): climbs the
 //   corner ahead when it is free.
 s32 input_climb_turnbuckle(WrestlerCtx *ctx) {
@@ -365,14 +365,15 @@ s32 apron_grapple_start(const Wrestler *w, const Wrestler *o) {
     return (mem_u32(w->attrs + 0x38) & trait_needed) ? move_id : 0;
 }
 
-// N64 0x8013D630: A on the apron.
+// N64 0x8013D630: A at the ropes (from in the ring), on the apron or at a raised place's edge.
 // - Unless over-the-top rules (0x400), at an opponent on the floor or a raised place (0x44):
 //   - From the ropes' side (+0x26 0x02): the weapon drops and the step up onto the ropes (0x72: 12104
 //     the taunt at the one outside, or with trait 0x1000 12103 on to the springboard aerial, move 268).
 //   - With trait 0x8000 from the apron's edge (0x04 with a way down) and the d-pad toward it: the
 //     jump down onto it (0x75).
 // - Unless over-the-top rules, at one on the floor from a raised place's edge (0x10E0 with a way down,
-//   the d-pad toward it, facing it within 80 degrees of the wall's normal): the dive from there (0xC0).
+//   the d-pad toward it, the opponent more than 100 degrees off the wall's normal, i.e. beyond the
+//   wall): the dive from there (0xC0).
 // - Then the springboard / apron grapple apron_grapple_start allows at an opponent in the ring, from
 //   the apron's way in with the d-pad toward it, when w may act (0x77, move_num).
 // - Last, with trait 0x2000, a straight d-pad at the ropes at a downed opponent in the ring: the
@@ -440,17 +441,18 @@ s32 input_apron_moves(WrestlerCtx *ctx) {
 // In order:
 // - A ring-side wall (0x02) with a way out: dir by the d-pad, the tag (tag_try_partner) or out (0x6E).
 // - An apron wall (0x04):
-//   - One who may leave, on ring side 0 / 1 beyond 175 (2 / 3 beyond -175) with that table standing
-//     and free (climb_place_free): the d-pad of 0x8014DF60 / 0x8014DF66 drops onto the table (0x6E,
-//     state_counter 0x04 / 0x08).
-//   - A way in: in a tag match tags or sends the illegal man back (illegal_man_leave; the legal man
-//     first re-targets, partner_in_move), and the illegal man (or anyone outside a tag match) climbs
-//     in (0x6F).
+//   - One who may leave, on ring side 0 / 1 beyond 175 (2 / 3 beyond -175) with that corner's ring
+//     steps in place and free (climb_place_free): the d-pad of 0x8014DF60 / 0x8014DF66 goes down the
+//     steps (0x6E, state_counter 0x04 / 0x08).
+//   - A way in: in a tag match tags, or a man illegal_check does not allow in the ring waits at his
+//     apron corner if he is there (illegal_man_leave), while an allowed one first re-targets
+//     (partner_in_move); then whoever illegal_check allows climbs in (0x6F).
 //   - A way out with the side's d-pad (0x8014D218): gets down (0x6E).
 // - Then a way up:
-//   - From the floor onto the apron (0x10, illegal man).
-//   - The steps / tables (0x08): id below 45 the apron, state_counter 0x01; 47 / 52 the tables 0x04 /
-//     0x08 when standing and free.
+//   - From the floor onto the apron (0x10, when illegal_check allows it).
+//   - The announce table / ring steps (0x08): id below 45 up onto the announce table (location 0x40),
+//     state_counter 0x01; 47 / 52 up the corner's ring steps to the apron, state_counter 0x04 / 0x08,
+//     when in place and free.
 //   - Out of a raised place (0x10E0 with a way down, 0x6E).
 //   - Onto the raised places (0x2000: id 166 0x02, 156-159 0x10, 196-199 0x20; 0x6F).
 // - On the cage wall: climbing on up (0x800 with a way up: state 196) or down (0x400 with a way down:
@@ -600,7 +602,8 @@ s32 input_weapon_grab(WrestlerCtx *ctx) {
     if ((u32)(id - 46) < 8 || (u32)(id - 188) < 8) {
         if (!grab)
             return 0;
-        // The ring steps (0x8C): the two halves are objects 4 and 5, by the wall's id.
+        // Something big to lift (0x8C), object 4 or 5 by the wall's id: the ring steps at two opposite corners
+        // (46-53), or two boxes in backstage area 24 (188-195).
         weapon_release(w, 0);
         wrestler_set_state_now(w, state::LiftObject);
         bool far = (u32)(id - 46) < 8 ? mem_s16(w->zone_info + 0x24) >= 51 : mem_s16(w->zone_info + 0x24) >= 192;
@@ -619,7 +622,8 @@ s32 input_weapon_grab(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x80143060: C-left at a wall with weapons (+0x28 0x40), the d-pad toward it.
+// N64 0x80143060: C-left at a wall with +0x28 0x40 (a ring side from the floor, or the
+// edge of a raised place), the d-pad toward it.
 // - Empty-handed: the pickup 0x91.
 // - Holding something: 0x8E, or a carried ladder away from a 0x10 wall, stood up (0x8D).
 s32 input_weapon_grab_zone(WrestlerCtx *ctx) {
@@ -792,7 +796,8 @@ s32 input_c_left(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x8013E870: the stir / pick-up of a downed opponent (A, or C-left with a direction).
+// N64 0x8013E870: the ground grapple on a downed opponent (0x46 / 0x47): A, or C-left with a
+// direction (the flip or drag).
 s32 input_stir(Wrestler *w, Wrestler *opp, u16 held) {
     if (!(held & btn::A)) {
         if (!(held & btn::CLeft) || !(held & btn::DPad) || !(w->location & (location::InRing | location::OnFloor | location::Place80)))
@@ -850,11 +855,11 @@ s32 input_a(WrestlerCtx *ctx) {
 //   and flags86 0x20 Whipped; a run the opponent started itself does not count), both in the ring,
 //   the runner's facing within 113 of the line between them (toward or away): the duck 0x1D.
 // - At a dazed opponent (0x32) in the same place within 85: the pair 0x97 / 0x98.
-// - A human at a downed opponent (flags80 0x08 without 0x01) in the same place in reach (100): the
-//   cover 0x42 / 0x43.
+// - Not a ringside ally or run-in (flags_e9 0x03), at a downed opponent (flags80 0x08 without 0x01)
+//   in the same place in reach (100): the cover 0x42 / 0x43.
 // - In the ring at a corner-slumped opponent (frame_flags 0x01, not 0x02) within 120: the pair
 //   0x3C / 0x3D, or one with frame_flags 0x08 the pair 0x40 / 0x41.
-// - Else the L evade 0x6B (not for a CPU-limited wrestler), or on the apron 0x09.
+// - Else the L evade 0x6B (not for a ringside ally, flags_e9 0x01), or on the apron 0x09.
 s32 input_l(WrestlerCtx *ctx) {
     if (!(ctx->buttons & btn::L))
         return 0;
@@ -943,17 +948,18 @@ s32 input_weapon_use(WrestlerCtx *ctx) {
 }
 
 // N64 0x8013EE00: C-left held.
-// - A guest referee (flags_e9 0x04) calls the bout when every other fighter is bleeding under its rule
-//   (flags8c 0x800: end_flags 0x200 on them all, 0xA9).
+// - A guest referee (flags_e9 0x04) calls the bout when every other fighter is beaten (flags8c
+//   0x800: end_flags 0x200 on them all, 0xA9).
 // - Then the weapon use.
-// - At an opponent in the same place the guest referee may end it on a bleeder (within 200) or use
+// - At an opponent in the same place the guest referee may end it on a beaten one (within 200) or use
 //   C-left's moves.
 // - Anyone at one lying down (within 100) starts 0x36 / 0x37, at one in 0x32 within 85 0x97 / 0x98,
 //   in the ring at one slumped (flags_ec 0x01 without 0x02) within 120 0x3C / 0x3D.
 // - A guest referee otherwise: a foul (flags8c 0x1000 on the one that did it, opponent or its target,
 //   0x2000 on the other) disqualifies (end_flags 0x400, the bell, 0xA9); a press with the count on and
 //   its fighter outside starts the count (0xA8).
-// - Everyone left, once a match (flags_f5 0x01), taunts (0x1B).
+// - Otherwise a guest referee in the ring, on the floor or at a raised place taunts (0x1B with
+//   call_flags 0x01), not again while that taunt runs. Anyone else gets 0.
 s32 input_c_left_held(WrestlerCtx *ctx) {
     if (!(ctx->buttons & btn::CLeft))
         return 0;
@@ -1040,8 +1046,8 @@ s32 input_c_left_held(WrestlerCtx *ctx) {
 // - Needs to be in the ring or on the floor (location 0x05), with the object last touched (contact,
 //   100 + the object; the record is read as such whatever contact holds) a standing ladder (type2 25,
 //   not flags 0x4000).
-// - The side it stands on, more than 140 degrees from the wrestler's direction from it (the free side,
-//   climber0 / climber1), starts the climb (0xAA): whatever it holds it drops.
+// - The side it stands on (its normal points at the wrestler, within 40 degrees), when free (climber0 /
+//   climber1), starts the climb (0xAA): whatever it holds it drops.
 s32 input_ladder_climb(WrestlerCtx *ctx) {
     if (!(ctx->pressed & btn::CUp))
         return 0;
@@ -1080,7 +1086,7 @@ s32 input_ladder_climb(WrestlerCtx *ctx) {
 
 // N64 0x8013F538: the control stick pushed (1 when it acted), not up on the cage wall.
 // - With move 94 allowed (move_allowed): the weapon is dropped and 0x50 starts at step 3 with flags78
-//   0x400000 (the taunt as a move).
+//   0x400000 (the finisher grab at a whipped runner).
 // - Otherwise the taunt state 0x1B.
 s32 input_stick(WrestlerCtx *ctx) {
     if (ctx->in_byte == 0)
@@ -1099,9 +1105,10 @@ s32 input_stick(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x8013D9FC: 1 when the wrestler may act (wrestler_may_act), or else when the d-pad it holds
-// (dpad_held) has no bit pointing toward its own team's side: ring zone 0 / 1 for slots 2 / 3 (0x200 /
-// 0x400), 2 / 3 for slots 0 / 1 (0x100 / 0x800); other zones count as clear.
+// N64 0x8013D9FC: 1 when the wrestler may act (wrestler_may_act), or else when dpad_held (the directions
+// of the walls it was kept off) has no bit leading off its own team's two sides: slots 2 / 3 (ring zones 0 and 1)
+// 0x200 in zone 0, 0x400 in zone 1; slots 0 / 1 (zones 2 and 3) 0x100 in zone 2, 0x800 in zone 3. Other zones
+// count as clear.
 s32 may_act_b(const Wrestler *w) {
     if (wrestler_may_act(w))
         return 1;
@@ -1127,7 +1134,8 @@ void state_01_stand(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags8a |= flags8a::HeadLook;
     if (g_match_flags[1] & match_flags1::MatchOver) {
-        // The match is over: off the apron, or face the opponent.
+        // The match is over: the fall's winner climbs in from the apron, else taunts; the others face the
+        // opponent, or go to 0xC7 when in none of the ring, apron, floor and raised places.
         w = ctx->self;
         if (w->end_flags & end_flags::WonFall) {
             if (w->location & location::OnApron) {
@@ -1271,8 +1279,8 @@ s32 apron_line_snap(Wrestler *w) {
 }
 
 // N64 0x800EC238: after a taunt, an opponent in the same place that is down (flags80 0x08), not in
-// a move (0x01) and not sitting (0x10) is sent with chance 300 into 0x31 step 4, the stay-down path
-// (lying_anim_settle, then 12162 / 12163 by side and move_event), not a get-up.
+// a move (0x01) and not sitting (0x10) is sent with chance 300 into 0x31 step 4, the dazed get-up
+// (lying_anim_settle, then 12162 / 12163 by side and move_event, into 0x32).
 void taunt_stir_check(Wrestler *w, Wrestler *o) {
     if (!(w->location & o->location & (location::InRing | location::OnFloor | location::RaisedPlaces)))
         return;
@@ -1291,18 +1299,18 @@ void taunt_stir_check(Wrestler *w, Wrestler *o) {
 //   - after the match (match flag 0x40): weapon_release and step 4 (flag 0x20);
 //   - with a weapon (flags_ef 0x01): the generic move 105 and 12510 + weapon_anim_family, step 1
 //     with state_counter 0x24;
-//   - in the ring with the stick down (side 2): step 7 (a crouch);
+//   - anywhere but the apron with the stick down (side 2): step 7 (a crouch);
 //   - else the taunt move: 234 on the apron (location 0x02), 230 (counter 0x10) with
 //     spirit_update 5 (counter 0x03, taunt_hold_opponent, the opponent's down_count 0) or
-//     flags_ee 0x04, else 229 / 228 / 227 by the side (up / left-right / none); a tag partner
+//     flags_ee 0x04, else 229 / 228 / 227 by the stick (right / left / up); a tag partner
 //     (rec_b) in this state on the same move within 10 frames makes it a double taunt from the
 //     partner.
 //   The move's animation (anim_style) at speed 3; counter 0x04 unless the move has +0x20
 //   0x1000000; aux_timer takes move_anim2.
 // - Step 1: on the apron flags8a 0x800; else pushing the stick 1537 or more off the start angle in
 //   the first 7 frames (not while 0x29, nor with call_flags 0x01 or an opponent with flags_e9
-//   0x01) switches to 230 or a random 227-229 / 231. Then the inputs (leapfrog, R, input_a, cup,
-//   L, the guest referee's call, the grapple attempt under call_flags 0x01), the slide and bounds
+//   0x01) switches to 230 or a random 227-229 / 231. Then the inputs (C-down, R, A, B,
+//   L, C-left, and under call_flags 0x01 the control stick), the slide and bounds
 //   (scale 1 on the apron), move_anim2 restored at 90% of the animation. At its end: without
 //   counter 0x04 the animation + 1 (speed 1) and counter 0x0C; else flags8c 0x80, hit_move_copy /
 //   spirit_exchange on itself (not across the ropes from the opponent, nor under call_flags 0x01),
@@ -1562,7 +1570,8 @@ void state_1B_taunt(WrestlerCtx *ctx) {
 }
 
 // N64 0x8011E748: state 0x6E, getting down: off the apron, out of the ring, or off a raised place
-// (location 0x1000, "between", while it runs, except on the cage wall).
+// (location 0x1000, "between", while it runs, except on the cage wall); in a cage match instead from
+// the ring up onto the cage wall (location 0x400).
 // - Step 0 on the apron: with state_counter 0x0C lets go of the ropes and runs down the corner
 //   steps (11827, 11828 running to the left for an even ring_zone; location 0x04, step 4), else
 //   the controlled drop off the apron from the rope hold (12128, step 3, dir the ring side).
@@ -1577,9 +1586,10 @@ void state_1B_taunt(WrestlerCtx *ctx) {
 //     12474 + its family (step 3), else the way through the ropes by build and health (12115,
 //     12129, 12112 or 12109; step 2).
 // - Step 2 (bounds 8.0) when it ends: + 2 when it may go on (end_flags 0x01, C-up held by one who
-//   may leave, or a legal tag partner not the illegal man), else + 1 (step 3).
+//   may leave, or a ringside ally / run-in illegal_check does not allow in the ring), else + 1
+//   (step 3).
 // - Step 3: the slide along the side (4.0 unless location 0x200), bounds and the events, 10 spirit
-//   off for one coming down the cage wall.
+//   off when the climb onto the cage wall ends.
 // - Step 4: the events.
 void state_6E_drop_down(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1711,17 +1721,19 @@ void state_6E_drop_down(WrestlerCtx *ctx) {
 // - Step 0 from the cage wall: climbs down and drops off it into the ring (12805, state_counter
 //   0x40), the side's bounds, step 3.
 // - Step 0 otherwise (the floor, up onto the apron or a raised place by state_counter): a ladder in
-//   hand is dropped, and onto the apron (location 0x02) any weapon unless the illegal man keeps it;
+//   hand is dropped, and onto the apron (location 0x02) any weapon, unless illegal_check allows him in
+//   the ring (never kept up the corner steps);
 //   the stand set's 1 and the slide into place (pair_scripted_place), step 1.
 // - Step 1 (flags80 0x01) when there:
-//   - onto the steps (0x01), the announce table (0x02), the raised places (0x10, 0x20): each
+//   - onto the announce table (0x01) or another raised place (0x02, 0x10, 0x20): each
 //     climbing onto it (13016), and their bounds (step 3; back to standing, location 0x04, when
 //     that place is gone);
 //   - up the corner steps (0x0C): step 4;
-//   - onto the apron: the ropes' bounds and the climb (12470 + the weapon's family for the illegal
-//     man with a weapon, location 0x01, step 3; else 12119 / 12132 by attrs 0x80000, step 2).
-// - Step 2: the slide (4.0) and bounds; when it ends + 1, or with C-up held by the illegal man in
-//   through the ropes (location 0x01; - 1 with attrs 0x10000, else + 2); step 3.
+//   - onto the apron: the ropes' bounds and the climb (12470 + the weapon's family for one with
+//     a weapon illegal_check allows in the ring, location 0x01, step 3;
+//     else 12119 / 12132 by attrs 0x80000, step 2).
+// - Step 2: the slide (4.0) and bounds; when it ends + 1, or with C-up held by one illegal_check
+//   allows, in through the ropes (location 0x01; - 1 with attrs 0x10000, else + 2); step 3.
 // - Step 3: the slide along the wall and bounds (8.0, 4.0 from the cage) while in the ring, on the
 //   apron or a raised place, and the events; when they end with flags8a 0x8000, location 0x04 and
 //   pos.y 0.
@@ -1939,8 +1951,8 @@ void state_1C_corner_taunt(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800E5DA0: before the bell: the entrance's pose (on the apron holding the ropes, 11745, else
-// anim_pick 7), then at flags 0x01 ready, or to 0x1B for a corner start (flags_e9 0x04).
+// N64 0x800E5DA0: before the bell: the idle (on the apron holding the ropes, 11745, else anim_pick 7),
+// then at flags 0x01 ready, or for the guest referee (flags_e9 0x04) to 0x1B with 12959.
 void state_00_pre_bell(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->state_step == 0) {

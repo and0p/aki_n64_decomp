@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_25.cpp: ovl_c (the menus) 0x80122FBC-0x8012412C: the pulsing cursor frame drawn around a
 // selected menu item, the cursor sparkles (item kind 0x87), the item drawer for kinds 0x85xx (the Championship
 // title screen: title icons, the chosen title's belt, progress bar and holders' portraits / names) and the lookup of
-// the focused title item. Static decomp, not yet run against a recording.
+// the focused title item.
 #pragma once
 #include "nm_funcs.h"
 

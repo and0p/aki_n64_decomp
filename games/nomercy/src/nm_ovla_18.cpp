@@ -1,7 +1,6 @@
 // ovl_a 0x800ECEF0-0x800EE1F0 (shared menu / mode code, first overlay slot, read in the ovl_c build): the Championship
 // mode's progress block at 0x80097ED0 (loaded from / stored to the save, set up when a title path starts), the set-up
 // of a scene's entrants, and the branch conditions that choose the next stage from the last match's result.
-// Static decomp from the asm, not yet run against a recording.
 #include "nm_ovla_18.h"
 #include "nm_libultra.h"
 #include "nm_main_attires.h"

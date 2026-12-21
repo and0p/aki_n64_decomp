@@ -1,7 +1,6 @@
 // Main segment 0x8002585C-0x80026BD4: the ladder's models and the ladder-match prop (build / free), the weapon-off
 // mask from the options, a per-wrestler attached model and a billboard quad, objects_draw (each draw: the objects'
 // matrices, probe points and draw flags), the little-endian bit stream, and the game thread with its overlay loop.
-// Static decomp from the asm, not yet run against a recording.
 #include "nm_main_objects_draw.h"
 #include "nm_libultra.h"
 #include "nm_main_anim_setup.h"
@@ -121,7 +120,8 @@ void ovl_enter(u32 d) {
 //    rotate(0, 0, 0) x itself (mtx_mul_obj), record hidden (flag 0x80) and record f32 +36 = 20.0; its next sibling
 //    (+8) = node 8, its parent = node 6;
 //  - node 8 (0x80084D10): the same with rotate(0, 0, 180) (the second half turned round), record hidden, +36 = 20.0;
-//  - the hinge stopped and unfolded (0x80089034 = 0, 0x80089037 = 0), node 8's next = 0 and parent = node 6;
+//  - the hinge stopped (0x80089037 = 0) with its direction set to open (0x80089034 = 0; the angle is not touched), node
+//    8's next = 0 and parent = node 6;
 //  - object 6's model record (0x800A9FB8): +0 = 0, +2 / +3 = -1, +0x10..+0x1C = 0, +4..+0xC = 0.0, +1 (probe count)
 //    = u8 0x80052909; its debris pick 0x8008826E = 0;
 //  - the ladder-match prop: scenery_object(0x80088FF8, files 0x80052CAC, palettes 0x80052CB0, 1 part; file 3,
@@ -208,8 +208,8 @@ void weapon_off_mask_build() {
 }
 
 // N64 0x80025C98: hangs q node `q` (0x80088278 + 220 q, model 22) from wrestler `slot`'s model node 3, with the
-// mesh for the slot's body class and the texture for `kind`; slot -1 (or kind 9 and up) hides it. What it shows is
-// not known: a per-body-class mesh with 9 texture variants on body node 3 fits a title belt (a guess).
+// mesh for the slot's body class and the texture for `kind`; slot -1 (or kind 9 and up) hides it. It is a
+// title belt: the callers pass the title number as `kind` (preview_model_set, preview_belt_update).
 //  - hide: record flag 0x80 set, node parent (+0) = 0, 0x8008826F[2q] = -1;
 //  - show: flag cleared, record f32 +36 = -12.0, parent = 0x80091F54 + 6160 slot (the slot's model node 3); then the
 //    q mesh / texture are rebuilt: mesh_free, tex_file_free, gfx_pool_reset, mesh_load(file 0x80052D00[body class]),
@@ -485,8 +485,8 @@ void game_thread_start(u32 arg) {
 //  - flags bit 0x40 set: context 2, load and enter 0x80052E30 (ROM 0xFD250 at 0x80106760);
 //  - flags bit 0x2 clear: context 1, audio_voices_set(3, 0), gfx_sync_reset, dma_chunk_set(1), load and enter
 //    0x80052E0C (ROM 0x144BE0 at 0x800D9960, over the base).
-// Which context is the match is not settled here (nm_main_object_models has 3; the match overlay's code, 0x80140694 etc., lies
-// in 0x80052DE8's text range 0x80106760-0x80147EE0).
+// Context 1 is the match: 0x80052E0C is ovl_e (ROM 0x144BE0-0x1BD150, text 0x800D9960-0x80144670). Context 3 is ovl_b
+// (the story mode and the match entrances), 0 the menu overlay ovl_c, 2 ovl_d.
 void game_thread(u32 arg) {
     (void)arg;
     gfx_thread_init();  // the original passes a0 = 480; gfx_thread_init does not read it

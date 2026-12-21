@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_07.cpp: ovl_c 0x8010DAF8-0x8010F0A4, the menus' item-action dispatcher (what choosing a
 // menu item does, by its action code 1024-1124: entering the game modes, picking wrestlers, rules, Pay Per View,
-// edit and option pages). Static decomp, not yet run against a recording.
+// edit and option pages).
 #pragma once
 #include "nm_funcs.h"
 

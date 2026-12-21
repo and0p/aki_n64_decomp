@@ -51,9 +51,9 @@ name = "gfx_frame_clear"
 proto = "void gfx_frame_clear(u32 cam_a, u32 cam_b)"
 desc = "Clears the graphics thread's frame record (0x800467FC) at match start. Unlike No Mercy it also clears the reset flag 0x80046800 and sets halfword +10 of both camera records passed in to 1."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80003044, method = "decompiled against it (games/revenge/src/rv_main_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80003044, method = "decompiled against it (games/revenge/src/rv_main_cam_material.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_cam_material.cpp"
 decompiled = "full"
 
 [[func]]
@@ -73,7 +73,7 @@ proto = "u32 music_song_start(u32 song)"
 desc = "Stops the current song and starts song record `song` through the music library, keeping its handle at 0x8002EED0; returns that handle (the current one when song is 0). No audio-off test and no volume reset, unlike No Mercy."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
 decompiled = "full"
 
 [[func]]
@@ -83,7 +83,7 @@ proto = "void music_stop(s32 speed)"
 desc = "Stops the current song (handle 0x8002EED0) at fade speed `speed` and clears the handle; does nothing when no song is playing. No Mercy keeps the handle."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
 decompiled = "full"
 
 [[func]]
@@ -93,7 +93,7 @@ proto = "s32 music_songs_playing()"
 desc = "1 while the music library reports anything still playing in channel group 2 (the songs), else 0. music_update uses it to wait for a fading song before starting the next."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
 decompiled = "full"
 
 [[func]]
@@ -103,7 +103,7 @@ proto = "void music_master_volume_set(s8 volume)"
 desc = "Sets the songs' master volume from a signed byte (negative ignored): stores v << 8 (| 0xFF when nonzero) at 0x800482D8 and passes it to the music library for group 2. Used by the pause menu's music volume option."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_gfx_audio.cpp"
 decompiled = "full"
 
 [[func]]
@@ -113,7 +113,7 @@ proto = "void nullsub_1(s32 value)"
 desc = "Does nothing (jr ra). match_run calls it at set-up with the option byte 0x8007E831 (next to the music-enabled byte), so it is probably a stubbed-out sound option setter."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_boot.cpp"
 decompiled = "full"
 
 [[func]]
@@ -122,9 +122,9 @@ name = "atan2f_n64"
 proto = "f32 atan2f_n64(f32 x, f32 z)"
 desc = "atan2 as the game uses it: the angle of (x, z) measured from +z, with the arctangent's 8-term continued fraction inlined (twice). Used for camera yaw, facing angles and limb shadows."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800055D8, method = "decompiled against it (games/revenge/src/rv_main_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800055D8, method = "decompiled against it (games/revenge/src/rv_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -166,7 +166,7 @@ proto = "void camera_view_build(u32 cam, f32 angle, f32 eye_x, f32 eye_y, f32 ey
 desc = "Builds camera `cam`'s projection (33 degrees, 4:3, near 100, far 4000) and look-at view with a roll of `angle` about the line of sight, remembers the eye, and hands both matrices and the perspNorm to the camera. match_draw's per-frame camera; no horizon row and no view count, unlike No Mercy."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_cam_material.cpp"
 decompiled = "full"
 
 [[func]]
@@ -239,9 +239,9 @@ name = "anim_events_ptr"
 proto = "u32 anim_events_ptr(s16 anim)"
 desc = "Address of animation `anim`'s frame-event list: bytes 20-35 of its 36-byte record in A_ANIM_RECORDS (first animation id 3641). Read by the hold code to fire animation events."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80011D30, method = "decompiled against it (games/revenge/src/rv_main_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80011D30, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
 decompiled = "full"
 
 [[func]]
@@ -250,9 +250,9 @@ name = "anim_system_free"
 proto = "void anim_system_free()"
 desc = "Match tear-down of the animation system: frees the animation records (A_ANIM_RECORDS) and the four per-slot stream data buffers at 0x800485A0, then zeroes 0x800485B0 (one past the four, as the asm does). No keyframe-DMA wait or morph buffers, unlike No Mercy."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80011EE0, method = "decompiled against it (games/revenge/src/rv_main_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80011EE0, method = "decompiled against it (games/revenge/src/rv_main_anim_setup.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
 decompiled = "full"
 
 [[func]]
@@ -262,7 +262,7 @@ proto = "void model_scale_apply(s16 slot)"
 desc = "Sets wrestler `slot`'s stream scale matrix (stream record 0x800706A8 + 252 x slot, +0x1C) to a uniform scale of model_size_scale(slot). Called after a wrestler model is built or reloaded."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
 decompiled = "full"
 
 [[func]]
@@ -302,7 +302,7 @@ proto = "void ropes_release_all(s16 slot)"
 desc = "Every limb (0-7) of wrestler `slot` that holds a rope lets go of it: rope_attach(slot, 0, side, rope) and the limb's rope byte back to -1. Called when a stream changes animation."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_model.cpp"
 decompiled = "full"
 
 [[func]]
@@ -312,7 +312,7 @@ proto = "f32 model_size_scale(s16 slot)"
 desc = "Wrestler `slot`'s model scale: the slot's roster word (0x8006A2A4) picks a u16 entry in the per-group table 0x80031998, whose bits 12-14 index the f32 scale table 0x800318C0. No Mercy computes it from a 0-255 size instead."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_anim_setup.cpp"
 decompiled = "full"
 
 [[func]]
@@ -322,7 +322,7 @@ proto = "s16 roster_name_id(s16 slot)"
 desc = "Wrestler `slot`'s roster name word (0x8006A2A4 + 2 x slot), as used for attire and name lookups."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_attires.cpp"
 decompiled = "full"
 
 [[func]]
@@ -332,7 +332,7 @@ proto = "s8 wrestler_alt_look(s16 slot)"
 desc = "Wrestler `slot`'s alternate-look byte (0x800706A4 + slot): nonzero when its costume has a saved alternate texture / palette pair."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -342,7 +342,7 @@ proto = "void wrestler_alt_look_apply(s16 slot)"
 desc = "When wrestler `slot` has an alternate look, copies its saved texture and palette (0x80070458 + 8 x slot) into its part record 5's texture and palette buffers, greying the palette when A_TLUT_GREYSCALE is set. Applied at the bell and when a hold succeeds on a worn-out region (possibly an unmasking)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -352,7 +352,7 @@ proto = "void part_palette_recolour(u32 tlut, s16 slot, s16 idx)"
 desc = "Recolours the 16-colour palette `tlut` of wrestler `slot`'s part `idx` from the colour ramps of file 2641 (and a per-part ramp file from 0x8003086C): masked colour indices of the part's source palette are replaced by ramp colours picked by the slot's ramps 0x80075440; greys the result when A_TLUT_GREYSCALE is 1."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_textures.cpp"
 decompiled = "full"
 
 [[func]]
@@ -362,7 +362,7 @@ proto = "void wrestler_masks_paint_colour(s16 slot, s16 colour_index)"
 desc = "Paints colour 0x80070B14[colour_index] into wrestler `slot`'s part records 5, 4 and 3 through the blood masks (tex_paint_mask, the part 3 mask chosen by body byte 0x80070450 bit 0x80). Used by move_texture_stamp to stain the victim with the held object's colour; blood_apply is the same with fixed red and the blood-off test."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -382,7 +382,7 @@ proto = "u32 wrestler_model_set_name(s16 slot, s16 roster)"
 desc = "Asks for wrestler `slot`'s model to be changed to roster `roster`: when the slot is loaded and the name differs, stores it at 0x800566E0, restarts the load (step 0) and hides the slot's nodes. Returns 1 while the slot is still loading. Used by the run-in to swap in the ally's model."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_models.cpp"
 decompiled = "full"
 
 [[func]]
@@ -402,7 +402,7 @@ proto = "void music_update(s32 track, s32 fade, s32 enabled)"
 desc = "Per-frame music request from match_run: tracks 22+ ignored, track 0 when music is disabled; when the track changes, waits (track 0) while a song is still playing, stopping it over max(fade, 2), otherwise sets the current track (0x80036748) and reads and starts its song file. Much simpler than No Mercy's (no voice sets or cross-fades)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_music.cpp"
 decompiled = "full"
 
 [[func]]
@@ -412,7 +412,7 @@ proto = "void arena_crowd_swap()"
 desc = "Rebinds the arena crowd's render nodes (0x80056950: node 4, nodes 1-3, nodes 5-7) to one of the two object list sets arena_crowd_build made, chosen by flag 0x80036D0A, then toggles the flag. Called through arena_objects_init."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_arena_fx.cpp"
 decompiled = "full"
 
 [[func]]
@@ -422,7 +422,7 @@ proto = "void arena_crowd_free()"
 desc = "Frees the six arena crowd object lists arena_crowd_build made (two per-arena-sized, two of 19 and two of 3 entries) through scenery_object_free and clears their pointers. Called at the end of crowd_fx_free."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_arena_fx.cpp"
 decompiled = "full"
 
 [[func]]
@@ -442,7 +442,7 @@ proto = "u16 object_fx_colour(s16 i)"
 desc = "RGBA5551 colour (alpha 1) of object `i`'s effect record (0x8005AAA0 + 16 x i): its colour index byte +13 (6 read as 5) picks red / green / blue bytes from 0x80036DFC / E04 / E0C, each halved and raised by 64 when nonzero. object_model_update stores it per object at 0x80070B14."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_object_fx.cpp"
 decompiled = "full"
 
 [[func]]
@@ -452,7 +452,7 @@ proto = "void object_models_free()"
 desc = "Match tear-down of the loose objects: frees the eleven scenery object lists and six one-part lists, the effect quad (0x8005B218), the 26 effect texture / palette pairs (0x8005B220) and the three buffers of each object effect record (0x8005AAA0), clearing every pointer. Undoes the object set-up at 0x80011BB4."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_object_fx.cpp"
 decompiled = "full"
 
 [[func]]
@@ -483,7 +483,7 @@ proto = "s32 glyph_draw(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags)"
 desc = "Draws the glyph of the character at `str` into a 4-bit text bitmap (`stride` pixels a row) at (x, y), ORing in the current colour where a glyph bit is clear; large font with flag 0x8000, right to left with 0x10. Returns the advance in pixels."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_text.cpp"
 decompiled = "full"
 
 [[func]]
@@ -493,7 +493,7 @@ proto = "void text_render(u32 rec, u32 flags)"
 desc = "Draws a text record's string into its zeroed 4-bit bitmap with glyph_draw, handling newlines, colour escapes ('@'), gaps ('#') and the show / hide markers; flags & 0x700 pick the start colour, 0x10 right to left, 0x20 lines upward. Called by text_create."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_text_objects.cpp"
 decompiled = "full"
 
 [[func]]
@@ -503,7 +503,7 @@ proto = "u8 text_outline_edge(u32 rec, s32 col, s32 row, s32 level, u8 pixel)"
 desc = "Neighbour test for one bitmap byte (two 4-bit pixels) of a text record: for each empty pixel, counts the neighbouring pixels at or above `level`, returned as high-nibble and low-nibble counts. Used by the outline and glow passes."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_text_objects.cpp"
 decompiled = "full"
 
 [[func]]
@@ -513,7 +513,7 @@ proto = "u32 number_format(u32 out, s32 value, u32 flags)"
 desc = "Writes `value` as decimal text at `out` and returns the address of the closing NUL: bit 0x200000 adds a '-', flags & 0x3000 add a suffix string, and mode 0x2000 is tenths (a decimal point before the last digit). text_create uses it for number texts."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_text_objects.cpp"
 decompiled = "full"
 
 [[func]]
@@ -523,7 +523,7 @@ proto = "void text_glow(u32 rec)"
 desc = "Text flag 2's six-level glow over a text bitmap, in place: for level 6 down to 1, every empty pixel next to ink of a higher level gets that level. No Mercy's nearest is text_shade's outline passes, which use a scratch copy."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_text_objects.cpp"
 decompiled = "full"
 
 [[func]]
@@ -543,5 +543,5 @@ proto = "u32 attire_record_get(s16 name, s16 bank)"
 desc = "The 42-byte attire record of roster word `name`, attire `bank` (0-3): looks the roster word up in the 11 roster groups for its wrestler index, then indexes the attire table *0x8003A594 (its base when out of range). The model loader and match_load read the model bytes 36-40 from it."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_unsorted.cpp"
+decomp = "games/revenge/src/rv_main_attires.cpp"
 decompiled = "full"

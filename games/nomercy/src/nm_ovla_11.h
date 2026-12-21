@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_11.cpp (ovl_a 0x800E58E0-0x800E6AB8): the Controller Pak save of the created wrestlers,
 // the Transfer Pak signature check, the menus' four preview models (animation, floor height, light, title belt) and
-// the title holders table. Static decomp, not yet run against a recording.
+// the title holders table.
 #pragma once
 #include "nm_funcs.h"
 

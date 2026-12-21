@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_11.cpp: ovl_c (the menus) 0x8011290C-0x80113A30: cached menu strings (the pool buffers of
 // text_buf_get keyed by value and a kind number: team names, "N(M)" counts, ordinals, title lineages, profile lines,
 // championship names, the time-limit tag), a right-aligned number formatter, the 6-line menu text pages and year grid
-// at 0x80156770, and the three menu backdrop nodes. Static decomp, not yet run against a recording.
+// at 0x80156770, and the three menu backdrop nodes.
 #pragma once
 #include "nm_funcs.h"
 

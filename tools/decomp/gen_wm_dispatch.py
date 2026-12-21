@@ -125,6 +125,9 @@ def main():
             print("mode %3d 0x%08X %s" % (i, a, "%s(%s)" % f if f else "-"))
         print("%d of %d AI mode entries have a decompiled function" % (found, MODES[1]))
         return 0
+    if "--check" in sys.argv and not os.path.exists(IMAGE):
+        print("%s is missing (the IDA build's image): check skipped" % IMAGE)
+        return 77
     text, missing, bad_sig = render()
     if "--check" in sys.argv:
         with open(OUT, encoding="utf-8") as f:

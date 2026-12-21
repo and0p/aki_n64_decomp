@@ -8,8 +8,8 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_ROPE_IN = 0x801469C0,       // u16[4]: the button toward the ring by side (grapple_walk across the ropes)
-    A_ROPE_OUT = 0x801469C8,      // u16[4]: the button away from it
+    A_ROPE_IN = 0x801469C0,       // u16[4]: the d-pad along the rope by side, clockwise on screen (grapple_walk)
+    A_ROPE_OUT = 0x801469C8,      // u16[4]: the d-pad along it the other way
     A_LOCKUP_MOVES = 0x801469D0,  // s16[2][2][4]: front lock-up moves by strong, B, direction
     A_LOCKUP_MOVES_REAR = 0x801469F0, // s16[2][2][2]: rear lock-up moves by strong, B, any direction
     A_CORNER_MOVES = 0x80146A00,  // s16[2][2][2]: moves on an opponent slumped in the corner by rear, strong, B
@@ -43,9 +43,10 @@ void reversal_check(Wrestler *d, Wrestler *att) {
 // the roll in grapple_defender_input) and the move reversible (record flag 0x01).
 // - In the lock-up from behind: 162 (trait 0x1000), 85 (strong; the defender's flags78 = 4) or 84.
 // - Across the ropes: 148 / 152.
-// - The front lock-up and an opponent slumped in the corner instead give the defender the move's
-//   own reversal animation (move_anim_offset) and no reversal.
-// - Returns 1 for a reversal.
+// - The front lock-up and an opponent slumped in the corner instead start the move's own
+//   reversal (a move number from move_anim_offset) as the defender's move and set its flags_f0 0x02:
+//   it takes over during the move, and 0 is returned.
+// - Returns 1 for a reversal at once.
 s32 grapple_reversal_start(Wrestler *att, Wrestler *def) {
     if (!(def->flags_f0 & flags_f0::LockupReversal))
         return 0;
@@ -106,13 +107,13 @@ s32 lockup_time_limit(const Wrestler *w, const Wrestler *other) {
     return (w->flags78 & flags78::Strong) ? 210 : 150;
 }
 
-// N64 0x8012C974: keep_in_bounds for a pair: w against `other` (and `other2`), scale, joints.
+// N64 0x8012C974: keep_in_bounds for a pair: w is kept off the walls and `other` (and `other2`) get the same push.
 u16 keep_in_bounds_pair(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u32 joints) {
     return keep_in_bounds(w, other, other2, scale, nullptr, nullptr, nullptr, 0, joints, 1);
 }
 
-// N64 0x8012C9B0: keep_in_bounds for a wrestler following its pair: `until` is w's animation
-// player.
+// N64 0x8012C9B0: keep_in_bounds for w with its pair, which gets the same push: `until` is w's animation
+// player (the others stop moving with w after the frame in its byte 0x11).
 u16 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints) {
     return keep_in_bounds(w, other, other2, scale, w->anim_player, nullptr, nullptr, mask, joints, 1);
 }
@@ -121,7 +122,7 @@ u16 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 m
 // - 0x800 the lock-up: 11905 the front hold / 11909 the squatting rear hold, at 73.5 / 53.5.
 // - 0x100 an opponent slumped in the corner (0x18): 11913 grappling it in the corner / 11917
 //   grappling low from behind, at 72.1 / 30 along its facing.
-// - 0x200 across the ropes: 11921 (looks like the normal hold) at 76 along the side.
+// - 0x200 across the ropes: 11921 (looks like the normal hold), 76 straight in from its apron line.
 // - 0x400 from the apron: 11925 (a high hold, left arm out wide).
 // - 0x200000 the clash: 11937 (pulling down to waist level).
 // Sets the facing to turn to, the slide into place over 6 frames (slide_vector toward the point
@@ -280,10 +281,10 @@ s32 lockup_slide_in_defender(Wrestler *w, const Wrestler *att) {
 // - The d-pad held 7 frames (aux_timer) switches walking on (state_counter 0x02).
 // - In a lock-up (flags78 0x800): a direction within 20 degrees of the facing (or past 160 from
 //   it) walks both 2 units along the facing (forward or back); another direction turns both 45
-//   units a frame, sliding the opponent round the pair angle. The attacker is placed at the pair
-//   distance from the opponent first.
-// - Across the ropes (0x600): the buttons toward / away from the ring move both 2 units across.
-// Both kept in bounds at scale 4; dpad_held keeps the result.
+//   units a frame away from it (until the attacker's back is to it), the attacker going round the
+//   opponent. The attacker is placed at the pair distance from the opponent first.
+// - Across the ropes (0x600): the d-pad along the rope moves both 2 units along it, either way.
+// Both kept in bounds at scale 4; in a lock-up dpad_held keeps the result.
 void grapple_walk(WrestlerCtx *ctx, u32 pair) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -356,7 +357,7 @@ void grapple_walk(WrestlerCtx *ctx, u32 pair) {
 }
 
 // N64 0x80128770: the lock-up's clock.
-// - A pause (match_can_interrupt) or R pressed without A, B or L (in_0c) ends it at once.
+// - A pause (match_play_stopped) or R pressed without A, B or L (in_0c) ends it at once.
 // - count_timer counts down; below 0 the lock-up breaks: the break animation by the kind (mode 1)
 //   and returns 2. Front 11907 letting go deliberately / rear 11911 struck and knocked away;
 //   corner 11915 / rear-low 11919 giving up; ropes 11923 broken with an impact; apron 11927 dazed
@@ -365,7 +366,7 @@ void grapple_walk(WrestlerCtx *ctx, u32 pair) {
 // - Else 1 when A, B, L, C-up, C-down or C-right was pressed (not C-left).
 s32 grapple_timer(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
-    if (match_can_interrupt())
+    if (match_play_stopped())
         w->count_timer = 0;
     if ((ctx->in_0c & (btn::A | btn::B | btn::L | btn::R)) == btn::R)
         w->count_timer = 0;
@@ -411,16 +412,18 @@ void grapple_defender_input(Wrestler *d, Wrestler *att, u16 pressed) {
     d->flags_f0 |= flags_f0::ReversalTried;
 }
 
-// N64 0x8011C5AC: C-down / C-up in the lock-up: aims the whip (whip_direction) and checks the arena
-// zone in front (zone_info) for a ring edge, the announce table, the steps or a table, starting the
+// N64 0x8011C5AC: C-down / C-up in the lock-up: aims the whip (whip_direction) and checks the wall
+// that way (into zone_info) for the ropes, a ring side, a table or a raised place's edge, starting the
 // matching place move (0x0D / 0x0E, 0x0F / 0x10) and returning 1 / 2 for the caller's choice.
 // - Not in the cage match.
-// - The whip's line (100 along the d-pad's angle) must hit a wall the wrestler faces (within 135
-//   degrees of its normal).
-// - A place wall (+0x28 0x80) picks the move and state_counter bit by id: the ring edge 1-4 (0x01,
-//   not in the ring under rule 0x400), the crowd 29-54 (0x02), 25-27 (0x04), +0x26 0x20 (0x10), the
-//   announce table 166 (0x08), 0x40 (0x20), the stage 156-159 (0x40), 0x80 (0x80), 196-199 the
-//   tables still standing (0x100), 0x1000 (0x200); 0x0D / 0x0E or 0x0F / 0x10 by kind.
+// - The whip's line (100 along the d-pad's angle) must hit a wall the wrestler does not face (its
+//   facing within 135 degrees of the wall's normal).
+// - A place wall (+0x28 0x80) picks the move and state_counter bit by id:
+//   - 0x0D / 0x0E, off to the floor: the ropes 1-4 (0x01, not in the ring under rule 0x400), or the edge of
+//     raised place 0x40 / 0x80 / 0x100 / 0x200 (+0x26 0x20 / 0x40 / 0x80 / 0x1000: 0x10 / 0x20 / 0x80 / 0x200).
+//   - 0x0F / 0x10, up onto it: the ring from the floor 29-54 (0x02), the announce table 25-27 (0x04), raised
+//     place 0x80 166 (0x08), the breakable tables 156-159 (0x40) and 196-199 (0x100; 197 / 199 only once
+//     g_tables_intact 0x20 / 0x40 is clear).
 s32 lockup_place_move(WrestlerCtx *ctx) {
     if (g_match_type & match_type::Cage)
         return 0;
@@ -471,8 +474,8 @@ s32 lockup_place_move(WrestlerCtx *ctx) {
             return 1;
         }
     }
-    // A cage door (+0x28 0x200) the opponent would be whipped through: the drag (2) for the legal
-    // man outside type 0x100000 and rule 0x200000.
+    // A doorway to another area (+0x28 0x200) the opponent would be whipped through: the drag (2) when the
+    // opponent is a legal man, outside type 0x100000 and rule 0x200000.
     vec_scale(&whip_line, 2.0f, &whip_line);
     if (move_hits_segment(o, &whip_line) && (mem_u16(o->zone_info + 0x28) & 0x200))
         w->zone_info = o->zone_info;
@@ -487,8 +490,8 @@ s32 lockup_place_move(WrestlerCtx *ctx) {
 // has.
 // - 94 / 95: bit 0x04, finisher mode, the opponent with flags80 0x20 and flags86 0x220 in the same
 //   place.
-// - 147 / 151 (across the ropes): flags78 0x200 / 0x400, bit 0x80 / 0x100, and a strong one-handed
-//   grapple (flags78 0x05 both). The opponent is not read here (lockup_input passes none).
+// - 147 / 151 (across the ropes): flags78 0x200 / 0x400, bit 0x80 / 0x100, and a strong grapple
+//   started in finisher mode (flags78 0x05 both). The opponent is not read here (lockup_input passes none).
 // - 257 / 275: bit 0x200 / 0x800, finisher mode, the opponent not down (flags80 0x08).
 // - 262: bit 0x400, finisher mode, the opponent down.
 // - Anything else: no.
@@ -538,8 +541,8 @@ static s32 corner_finisher(u32 flags) { return (flags & flags78::Rear) ? 138 : 1
 //   move_allowed; A / B: 145 / 146 (defender on the apron) or 149 / 150 by strong (0x04), 0x59 / 0x5A
 //   as above; C-down: the pair 0x11 / 0x12 (defender on the apron) or 0x13 / 0x14; else as below;
 // - an opponent slumped in the corner (0x100, its frame_flags 0x02 / 0x04 from state 0x18): the
-//   finisher 128 / 138 when ready (0x400000 and strong); A+B+L+R in a strong one-handed grapple
-//   (0x01) in a tag match on the partner (a double team); A+B with 0x01 strong at an opponent
+//   finisher 128 / 138 when ready (0x400000 and strong); A+B+L+R in a strong grapple started in finisher
+//   mode (0x01) in a tag match on the partner (a double team); A+B with 0x01 strong at an opponent
 //   without flags_e9 0x01 on the opponent's own slot; L from the front flips it into the corner
 //   (0x3E / 0x3F: hung upside down); A / B: 0x80146A00 [rear][strong][B] (108 / 113 / 118 / 123
 //   front, 130 / 132 / 134 / 136 rear);
@@ -552,7 +555,7 @@ static s32 corner_finisher(u32 flags) { return (flags & flags78::Rear) ? 138 : 1
 // - then the normal standing lock-up (0x800): the finisher 70 / 81 when ready, the double-team
 //   finisher, A / B with the d-pad from the tables by strong (0x04), B and direction (rear: any
 //   direction), the trait 0x1000 turning a non-0x2000 move into 159 / 161;
-// - finally, from behind, C-up / C-down the rear lift 0x81 / 0x82 or 0x7F / 0x80.
+// - finally, from behind, C-up the carry 0x81 / 0x82, C-down the standing hold from behind 0x7F / 0x80.
 // The running, rope, corner, place and cage paths are read from the code and not trace-checked.
 s32 lockup_input(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -755,7 +758,7 @@ s32 grapple_double_team_check(Wrestler *att, Wrestler *def) {
     return 0;
 }
 
-// N64 0x801260A4: the double-team grab of an opponent slumped (flags80 0x20, no weapon).
+// N64 0x801260A4: the double-team grab of a running opponent (flags80 0x20, no weapon).
 // - When w and another wrestler both target it from its place, in the attempt (0x50 step 2), facing
 //   it (1537+ apart) and within 180 of w, the one with the longer aux_timer leads.
 // - Both get flags78 0x1008 and a side (0x8000 / 0x10000 by their facings), are linked (slot_d),
@@ -810,7 +813,7 @@ s32 grapple_attempt_double(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x80125F5C: a grapple from the floor at someone up on the apron or a raised place: 1 when the
+// N64 0x80125F5C: a grapple from the floor at someone in the ring or on a raised place: 1 when the
 // wall 80 ahead (move_hits_segment) is the one between them (+0x26 0x10 for the ring; a table's zone ids).
 s32 grapple_attempt_slide(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -837,7 +840,8 @@ s32 grapple_attempt_slide(WrestlerCtx *ctx) {
 
 // N64 0x80126EEC: what the attempt that caught `def` becomes, by where both stand:
 // - on a ladder: 180 / 181;
-// - from the apron: 127 / 128 (a slumped defender on its side, or from behind);
+// - from the apron: 127 / 128 (a defender slumped in the corner with its back to the turnbuckle, or one not slumped,
+//   from behind);
 // - floor to apron: 156 / 157 (flags78 0x20000); floor to the ring: 134 / 135 (0x40000);
 // - the cage wall: 205 / 206;
 // - else the apron sides mark flags78 0x400 / 0x200, a defender slumped in the corner 0x100 (dir
@@ -907,18 +911,18 @@ void grapple_start_pair(Wrestler *att, Wrestler *def) {
     }
 }
 
-// N64 0x801269DC: what an attempt that reached `def` does. Returns 1 when the attempt is done with
-// (the pair set).
+// N64 0x801269DC: what an attempt that reached `def` does. Returns 1 when it started the
+// grapple; 0 when nothing came of it, but also after the deflections and the 64 / 65 pair.
 // - From behind (relative_position 0x08): flags78 0x80.
 // - A defender caught taunting (27) loses 10 spirit.
-// - No grapple on a lying wrestler, one held without flags80 0x200, or one staying down; it drops
-//   its weapon.
-// - A defender in the air is caught (pair 136 / 137) when the attacker is in the ring and not
-//   running.
+// - No grapple on a lying wrestler, one held without flags80 0x200, or a guest referee counting or at a
+//   hold (stay_flags 0x05); it drops its weapon.
+// - A defender on the turnbuckle, climbing to it (0x95 step 3) or diving (121-125, not Busy) is caught (pair 136 / 137)
+//   when the attacker is in the ring and not running.
 // - A grab (0x08): the move pair 91 / 92, or the three-way 131 / 132 / 133 with a second attacker
 //   (0x1000).
 // - Not from a grab: the L evade 107 within 4 frames deflects (108 / 109, or 91 / 92 with move 90
-//   against a running grapple), as does the timed R press (kind 3); two attempts meeting (def in
+//   against a running grapple), as does the timed L press (op 3; always 108 / 109); two attempts meeting (def in
 //   0x50 step 4 before frame 3) clash with 0x200000; the timed A press (kind 4) joins with
 //   0x200000; a defender in 52 with frame_flags 0x08 in the ring gets 64 / 65; 129 and a
 //   locked-up defender refuse; the double team may take over; else grapple_start_pair.
@@ -1041,10 +1045,13 @@ checks:
 // - A grab (flags78 0x08) takes any candidate within 90 and within 227 (about 20 degrees) of
 //   straight ahead.
 // - A running reach (0x40): the move's joints against the target's joint 1 by the summed radii.
-// - Else (skipping one up a ladder past rung 3): a point ahead of the body (its hand reach: the
-//   hands' distance halved, from the shoulders' distance) against the target's joints 3 and 1
-//   (radius x 0.8 for joint 1), both at a 35-unit hand reach (0x20) or the 45-unit floor reach at
-//   a raised target. In the ring a target up on the cage wall below 320 only.
+// - Else (skipping one up a ladder past rung 3): a point ahead of the body at the right
+//   hand's height (its distance the body to the right hand less half the distance between the hands),
+//   against the target's joints 3 and 1 by the joint's radius (x 0.8 for joint 1) plus that half. In the
+//   ring a target up on the cage wall below 320 only.
+// - Instead of that point, two joints of the left arm against the target's joint 1: within 35 from
+//   the apron (0x20), within 45 from the floor at one in the ring or on a raised place (never one
+//   on a ladder).
 s32 grapple_attempt_target(Wrestler *w) {
     if (w->anim_frame < w->anim_player[AP_HIT_FROM] || w->anim_player[AP_HOLD_FRAME] < w->anim_frame)
         return -1;
@@ -1135,8 +1142,8 @@ s32 grapple_attempt_target(Wrestler *w) {
 
 // N64 0x80125D44: what the attacker plays when the attempt starts:
 // - From the apron: flags78 0x20, on the apron line, 11902 / 11903 (strong).
-// - In the ring at a slumped opponent (flags80 0x20) in the same place:
-//   - draped (its flags86 0x220): the grab 94 (0x400000), 88 / 92 (strong), 86 / 90 (+ 4 with
+// - At a running opponent (flags80 0x20) in the same place:
+//   - whipped (its flags86 0x220): the grab 94 (0x400000), 88 / 92 (strong), 86 / 90 (+ 4 with
 //     flags86 0x40) with flags78 0x08;
 //   - facings at least 1821 (about 160 degrees) apart, no weapon: 86 / 88 with 0x08.
 // - Else 11901 (tag: a grab from over the crowd barrier) when the attacker is on the floor and the
@@ -1302,11 +1309,12 @@ void state_50_grapple_attempt(WrestlerCtx *ctx) {
 // - Step 2 keeps the pair record (distance 73.5 / 53.5, the pair angle), walks (grapple_walk) and
 //   runs the clock (grapple_timer: 1 a press, step 3; 2 the time-out, step 7 with state_flags 0x01).
 // - Steps 3-4 read the move (lockup_input): 2 back to step 2; 3 the reversal (state_flags 0x04,
-//   the opponent's style animation); 4 the walk round (step 10); else a move: a corner-slumped
-//   opponent hoisted onto the turnbuckle, seated, and climbed up after (12099; 12101 from the rear
-//   hold, flags78 0x80, looks like a heavier lift) first (step 5 waits), then step 6 starts the
+//   the opponent's style animation); 4 the walk round (step 10); 1 both states are
+//   already set; 0 a move: a corner-slumped opponent hoisted onto the turnbuckle, seated, and climbed
+//   up after (12099; 12101 from the rear hold, flags78 0x80, looks like a heavier lift) first (step 5
+//   waits), then step 6 starts the
 //   move's animation and state 0x55.
-// - Step 7 follows the pair until the break animation ends, then 12531 (standing, hit; step 9:
+// - Step 7 keeps the pair in bounds until the break animation ends, then 12531 (standing, hit; step 9:
 //   move_event 0x200) or the end pose.
 // - Step 8 the clash: damage from the generic move 0, 11910 (held in the squatting rear grapple;
 //   the defender takes the rear hold, 11909).
@@ -1459,7 +1467,7 @@ void state_51_grapple_attacker(WrestlerCtx *ctx) {
 // - Step 4 when the attacker has its move (its state_flags 0x02): a reversal (0x04) swaps the pair
 //   into 0x55 / 0x56 with the defender leading, else the pull-in 12100 / 12102 (step 5 waits) or
 //   step 6: the move's animation (the attacker's style + 1) and state 0x56.
-// - Step 7 follows the pair through the break and move_event.
+// - Step 7 keeps the pair in bounds through the break, and move_event.
 // - Step 8 the clash's end: the defender takes the squatting rear grapple (11909) as the new
 //   attacker, sides swapped, time limit 210 / 150.
 // - Steps 9-10 the walk round.
@@ -1594,7 +1602,7 @@ u16 state_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, u16 mask) {
     }
 }
 
-// N64 0x800ED5AC: the follow-up of a move with record flags 0x1800: on a raised place the
+// N64 0x800ED5AC: the follow-up of a move with record flags 0x1800: on the floor or a raised place the
 // attacker starts 287 and the defender its variant (move_anim_offset); elsewhere the
 // defender gets the variant and the pair goes to 0x59 / 0x5A. Returns 1 for the latter.
 s32 move_follow_up(WrestlerCtx *ctx) {
@@ -1615,9 +1623,9 @@ s32 move_follow_up(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x800EE1E4: a finisher landing on a breakable table at the player's frame 0x15 breaks it.
+// N64 0x800EE1E4: a move landing on a breakable table at the player's frame 0x15 breaks it.
 // - A table is breakable at location 0x40 / 0x100 / 0x200 with its g_tables_intact bit.
-// - Breaking: sound, flash, the zones swapped.
+// - Breaking: sound, the break animation, the zones swapped.
 // - Then anyone standing on a table (0x340) falls.
 void move_table_break(Wrestler *w) {
     if (w->anim_player[0x15] == 0 || w->anim_frame != w->anim_player[0x15])
@@ -1658,9 +1666,9 @@ void move_table_break(Wrestler *w) {
     }
 }
 
-// N64 0x8014291C: a move that throws an object (the player's byte 12: 1 type 32, else 31) spawns it
-// at the player's frame byte 13, 20 ahead of joint 2 at the two wrestlers' mean height, flying at
-// the other.
+// N64 0x8014291C: a move with a flying effect sprite (the player's byte 12: 1 object type 32, else 31)
+// spawns it at the player's frame byte 13, 20 ahead of joint 2 at the two wrestlers' mean height, flying at
+// the other. The original returns 1 when it spawned one, else 0; no caller reads it.
 void object_spawn_for_move(Wrestler *w, Wrestler *other, s32 mode) {
     if (mode != 0)
         return;
@@ -1696,8 +1704,9 @@ void object_spawn_for_move(Wrestler *w, Wrestler *other, s32 mode) {
 }
 
 // N64 0x80142AE4: the texture stamp of a move: 7 frames after the player's frame byte 13 of a move with
-// byte 12 set (the bytes object_spawn_for_move reads), stamps texture class (s16)held_obj (lh +0x3E) on the
-// opponent's model: texture_stamp_by_class (0x8001A7B0), rendering, so through the host.
+// byte 12 set (the bytes object_spawn_for_move reads), stamps the mark of the
+// object it spawned (its slot, (s16)held_obj, lh +0x3E) on the opponent's model: texture_stamp_by_class
+// (0x8001A7B0), rendering, so through the host.
 void move_texture_stamp(Wrestler *w, Wrestler *other) {
     if (w->anim_player[12] != 0 && w->anim_frame == w->anim_player[13] + 7)
         host_texture_stamp(other->slot, (s16)w->held_obj);
@@ -1745,7 +1754,8 @@ s32 move_chain_check(WrestlerCtx *ctx) {
     }
     if (follow == 0)
         return 0;
-    // The follow-up, move +4. 186 / 188 / 190 knock it back (0x23 step 1), 192-198 send it off (0x07 step 1).
+    // The follow-up, move +4. 186 / 188 / 190: the attacker lets go and strikes (0x23 step 1);
+    // 192 / 194 / 196 / 198: the same with the running strike (0x07 step 1). Step 1 of both plays the follow-up.
     s32 move_id = follow;
     if (move_id == 186 || move_id == 188 || move_id == 190 || move_id == 192 || move_id == 194 || move_id == 196 || move_id == 198) {
         w->pair_slot = -1;
@@ -1850,7 +1860,7 @@ void move_across_ropes_follow(WrestlerCtx *ctx, const Wrestler *dir_of) {
 // - Else the bounds (across the ropes by the move's places, else state_bounds).
 // - The defender's reversal (its flags_f0 0x02 at the player's frame 0x10) switches to the
 //   opponent's style animation (flags_f0 0x01).
-// - The finisher effects, flags8c 0x400 on the opponent at the last frame of a move with record
+// - move_table_break, flags8c 0x400 on the opponent at the last frame of a move with record
 //   flag 0x80000 (no aftermath), the thrown object, the texture stamp, then move_event 0x2480
 //   (the damage to the opponent, chains, the statistics, the end pose).
 void state_55_move_attacker(WrestlerCtx *ctx) {
@@ -1882,7 +1892,7 @@ void state_55_move_attacker(WrestlerCtx *ctx) {
 // - When the attacker took the reversal (its flags_f0 0x01) the defender becomes the attacker:
 //   its own style animation, the attacker's flags78, a statistic, and the pair 0x55 / 0x56 the
 //   other way round.
-// - Else the finisher effects and, when the animation ends, the time down (escape_time op 2), the
+// - Else move_table_break and, when the animation ends, the time down (escape_time op 2), the
 //   end pose, and the aftermath (bleeding / TKO) unless flags8c 0x400.
 void state_56_move_defender(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1971,14 +1981,16 @@ s32 whip_direction(WrestlerCtx *ctx) {
 
 // N64 0x8011B320: from the whip, the head slam at something behind the whipper instead (1 when it
 // found one; then the whipper's animation is set).
-// - In the ring, strong (flags78 0x04), toward a corner (odd whip_dir) faced within 768 and nearer
-//   than 100: the opponent gets state_flags 0x04, the whipper's dir the corner, 11999 (turning,
+// - In the ring, strong (flags78 0x04), toward a corner (odd whip_dir) that is behind the whipper (its
+//   facing within 768 of the corner's way into the ring) and nearer than 100: the opponent gets
+//   state_flags 0x04, the whipper's dir the corner, 11999 (turning,
 //   slamming the head into what is behind, ending facing it).
 // - Otherwise a move of 100 along whip_dir against the walls (move_hits_segment) at a wall whose normal
 //   is within 135 degrees of the facing:
 //   - in a cage match with flags78 0x10000000 the cage slam (the opponent's grab_zone_info,
 //     state_flags 0x10, 12823 slamming the head into the wall behind);
-//   - a wall with +0x28 0x100 (? which walls carry it): state_flags 0x08 and 11999.
+//   - a wall with +0x28 0x100 (the ringside barrier, the tables, the ring's sides from the floor, many
+//     backstage walls; not the ropes): state_flags 0x08 and 11999.
 s32 whip_target(WrestlerCtx *ctx, s32 whip_dir) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -2030,14 +2042,15 @@ void whip_place_runner(WrestlerCtx *ctx) {
 
 // N64 0x8011A580: state 0x0B, the Irish whip (the whipper; the opponent runs in 0x0C).
 // - Step 0: the whip set-up (flags78 0x1000000 / 0x2000000 when the whipper / the whipped lacks
-//   attrs +0x34 0x2000, the latter dropped for a weak hold on a non-finisher-mode opponent; the
-//   opponent's flags86 0x21, 0x40 for a strong hold; the distance kept in +0x2D8), animation 11981
+//   attrs +0x34 0x2000, the latter dropped when the whipper grabbed in finisher mode (flags78 0x01)
+//   and the opponent is not in it; the opponent's flags86 0x21, 0x40 for a strong hold; the distance
+//   kept in +0x2D8), animation 11981
 //   (starting the whip; 11991 on an opponent slumped in the corner, flags78 0x100), the direction
-//   (whip_direction) and target (whip_target: step 4, the whip into the corner or the ropes).
+//   (whip_direction) and target (whip_target: step 4, the head slam into something close beside or behind).
 //   - With 0x2000000 the opponent resists and the whipper gives up (11989; 11993 in the corner),
 //     step 7.
-//   - Else a corner from the ring sets the opponent's flags86 0x08 (to the corner); a hold with
-//     flags78 0x10000000 the paired move 194 / 195; else a turn toward the direction over the
+//   - Else a corner from the ring sets the opponent's flags86 0x08 (to the corner); the cage
+//     whip (flags78 0x10000000) the states 0xC2 / 0xC3; else a turn toward the direction over the
 //     animation; the opponent's dir the side.
 // - Step 1: turning together (the opponent kept at the stored distance), then the release: 11983
 //   the follow-through; 11987 for 0x1000000 (no turn in step 1: the whipper trips the runner, who
@@ -2182,8 +2195,9 @@ void state_0B_whip_attacker(WrestlerCtx *ctx) {
 
 
 // N64 0x8011AC94: state 0x0C, the whipped wrestler (the whipper is in 0x0B).
-// - Step 0: the whipper's animation + 1; into a corner, the ropes or a cage wall (state_flags 0x1C)
-//   step 4, a resisted whip (whipper's flags78 0x2000000) step 6, else 1.
+// - Step 0: the whipper's animation + 1; slammed into the corner (state_flags 0x04), a wall
+//   or object (0x08) or a cage wall (0x10) beside or behind the whipper (whip_target) step 4,
+//   a resisted whip (whipper's flags78 0x2000000) step 6, else 1.
 // - Step 1: with the whipper's hand released, either the reversed whip (flags_f0 0x04: animation
 //   11985, turning out of the run to whip the whipper, the roles swap into 0x0B / 0x0C at step 3,
 //   copying flags78 0x100, flags86 and dir to the new whipper) or the next animation (step 2).
@@ -2191,12 +2205,12 @@ void state_0B_whip_attacker(WrestlerCtx *ctx) {
 //   594) or, the animation over, the run (state 3 at step 2 with step_vec at walk speed along the
 //   facing, rebound_count 0).
 // - Step 3 the reversed whip's wait.
-// - Step 4: into the corner / ropes / wall: at the animation's impact frame (anim_player +16) with
+// - Step 4: the slam into the corner / wall: at the animation's reversal frame (anim_player +16) with
 //   flags_f0 0x04 the reversal there (the roles swap at steps 6 / 5; at a cage wall (state_flags
 //   0x10) the runner blocks with a foot and slams the whipper's head into the wall (12826) as the
 //   whipper is slammed into it (12825), else 12001 / 12002), else step 5.
-// - Step 5: the follow (pair_follow while state_flags 0x18), the impact sound on frame 29 (109 the
-//   second time, state_counter 0x01): 7 into the corner, else the wall's kind, and the events
+// - Step 5: the follow (pair_follow while state_flags 0x18), the impact sound on frame 29 (109 after
+//   a reversal, state_counter 0x01): 7 into the corner, else the wall's kind, and the events
 //   2657 / 2658 (cage) or 2645 / 2646 (strong / weak whip).
 // - Step 6: the resisted whip's follow (event 73).
 void state_0C_whip_runner(WrestlerCtx *ctx) {
@@ -2300,10 +2314,12 @@ void state_0C_whip_runner(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800E9680: state 0x5F, a move from a carry or pick-up, the attacker (paired with 0x60).
+// N64 0x800E9680: state 0x5F, the attacker (paired with 0x60) of a reversal out of a pick-up or carry
+// (by the one who was held: 0x39 / 0x82), or of a follow-up from move_chain_check: 73-80 or its reversal, or
+// any other when the opponent lacks attrs +0x34 0x1000.
 // Unless a follow-up move takes over (move_follow_up): kept in bounds against the opponent, on the
 // last frame a move with record flag 0x80000 gives the opponent flags8c 0x400, the move's objects and
-// texture stamp, the finisher's effects, and the animation's events (0x2480).
+// texture stamp, a breakable table under it broken (move_table_break), and the animation's events (0x2480).
 void state_5F_carry_move(WrestlerCtx *ctx) {
     if (move_follow_up(ctx))
         return;
@@ -2318,12 +2334,12 @@ void state_5F_carry_move(WrestlerCtx *ctx) {
     move_event(ctx, 0x2480);
 }
 
-// N64 0x8012C044: wrestler_push_apart(w, none, scale, 0, slot, 1): a slide that ignores the wrestler
-// in `slot` (the one being carried or held).
+// N64 0x8012C044: wrestler_push_apart(w, none, scale, 0, slot, 1): pushes w out of every wrestler or
+// body it overlaps, except the wrestler in `slot` (the one being carried or held).
 s32 wrestler_slide_with(Wrestler *w, s32 slot, f32 scale) { return wrestler_push_apart(w, nullptr, scale, 0, slot, 1); }
 
 // N64 0x8011A2E4: one frame of walking while holding the opponent (`held`, kept `dist` in front).
-// - The d-pad moves the holder at walk speed (class 0x20): on the apron (flags78 0x20) only along its
+// - The d-pad moves the holder 1.5 a frame (walk_speed flag 0x20): on the apron (flags78 0x20) only along its
 //   side (0x80146590 by ring_zone & 1: x for even sides, z for odd), else in the eight directions
 //   (diagonals x 0.707).
 // - The 4.0 slide ignoring the held one, which follows by the same x / z; the pair kept in bounds.
@@ -2420,7 +2436,7 @@ void state_7F_rear_lift(WrestlerCtx *ctx) {
             return;
         }
         hold_for_partner_walk(w, o, ctx->buttons, mem_f32(hold_at));
-        if ((ctx->pressed & btn::R) || match_can_interrupt())
+        if ((ctx->pressed & btn::R) || match_play_stopped())
             w->state_flags |= 1;
         if (w->state_flags & 3) {
             w->state_flags |= 4;
@@ -2448,9 +2464,9 @@ void state_7F_rear_lift(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800E9724: state 0x60, the receiver of a move from a carry or pick-up (paired with 0x5F):
+// N64 0x800E9724: state 0x60, the receiver of 0x5F's move (paired with it):
 // kept in bounds against the attacker; on the last frame the end pose, settled, and (unless the move
-// gave flags8c 0x400) the move's aftermath; then the finisher's effects.
+// gave flags8c 0x400) the move's aftermath; every frame move_table_break (a breakable table under it).
 void state_60_carry_move_defender(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     state_bounds(w, ctx->rec_a, nullptr, 0);
@@ -2470,8 +2486,9 @@ void state_60_carry_move_defender(WrestlerCtx *ctx) {
 // - Step 2: when that ends, the holder's animation + 1, the escape time (escape_time op 5, 1.5 times
 //   against a strong hold) and the mash count reset.
 // - Step 3: off the apron flags80 0x280; when the holder lets go (no longer 0x7F), on. While it holds:
-//   its state_flags 0x04 takes the next step at once, else mashing (recover_tick) breaks out (escape 0
-//   with the stick held, else the holder's state_flags 0x02); kept in bounds off the apron.
+//   its state_flags 0x04 takes the next step at once, else the escape time runs out (recover_tick, faster
+//   with mashing) and it breaks out (the holder's state_flags 0x02), or with the control stick pushed the
+//   time is put back to 0 and it stays held; kept in bounds off the apron.
 // - Step 4: the end: 12640 from the apron (a big dodge to the right); 12646 breaking out of the hold
 //   when the holder lets go (its state_flags 0x01, still 0x7F), else 12648 dodging out by rolling to
 //   the right; then the events with flags80 0x01.
@@ -2545,8 +2562,9 @@ void state_80_carried_escape(WrestlerCtx *ctx) {
 }
 
 
-// N64 0x800E93D8: state 0x5B, catching a whipped runner: step 0 the catch (the move after move_num,
-// its animation); step 1 the finisher effects and the events (0x2480); the pair's bounds every frame.
+// N64 0x800E93D8: state 0x5B, catching a runner (whipped, coming head-on, or in a running grapple met by
+// the L evade): step 0 the catch (the move after move_num, its animation); step 1 move_table_break and the
+// events (0x2480); the pair's bounds every frame.
 void state_5B_counter_runner(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -2566,7 +2584,7 @@ void state_5B_counter_runner(WrestlerCtx *ctx) {
 }
 
 // N64 0x800E9480: state 0x5C, the runner caught: step 0 the catcher's move as the defender (anim_style
-// 1) and the slide to it (pair_scripted_place); then the slide, the finisher effects and the events
+// 1) and the slide to it (pair_scripted_place); then the slide, move_table_break and the events
 // (0x1A00); the pair's bounds every frame.
 void state_5C_runner_countered(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -3019,7 +3037,8 @@ void floor_grapple_anim(WrestlerCtx *ctx) {
     w->aux_timer = 0;
 }
 
-// N64 0x8011C510: 1 when w, pushed, runs into a wrestler other than `o` within 1024 of straight ahead.
+// N64 0x8011C510: 1 when w, of a pair walking along the ropes, runs into a wrestler other than `o`
+// within 1024 of straight ahead, or into a standing ladder (contact 100 and up) at any angle.
 s32 whip_push_check(Wrestler *w, Wrestler *o) {
     s32 contact_slot = wrestler_probe_contact(w, nullptr, o->slot);
     if (contact_slot == -1)
@@ -3079,7 +3098,7 @@ static s32 whip_ctx_dpad(const Wrestler *w, const Wrestler *o, u16 dpad) {
 }
 
 // N64 0x8011BF68: the d-pad word at `at` limited to the side's two ways; none held: away from anyone there, else toward
-// the middle. It ends as the side's way for the state: 1 when that is the second way.
+// the nearer end of the ropes. It ends as the side's way for the state: 1 when that is the second way.
 static s32 whip_ctx_steer(const Wrestler *w, const Wrestler *o, u32 at) {
     u32 table_offset = 2u * (u32)(s32)w->dir;
     u16 a = mem_u16(0x801465A0 + table_offset), b = mem_u16(0x801465A8 + table_offset);
@@ -3113,7 +3132,8 @@ static s32 whip_ctx_steer(const Wrestler *w, const Wrestler *o, u32 at) {
 // - Step 0, the grab, pair-placed: 0x11, from the ring at someone on the apron: 12008, or 12016 the other way
 //   (state_flags 0x01), walking them by the head toward a turnbuckle; 0x13: 12024, or 12032 the other way, to the
 //   attacker's right.
-// - Then the walk (anim + 2, walk_speed 0x40) till the end of the ropes (anim + 4) or someone there (anim + 6);
+// - Then the walk (anim + 2, walk_speed 0x40) till the end of the ropes (anim + 4, or anim + 6 when the other's
+//   reversal roll passed, flags_f0 0x04) or someone there (anim + 6);
 //   state_flags 0x02 / 0x04 end it.
 void state_11_apron_lockup_c_down(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -3213,9 +3233,10 @@ static void carry_walk(Wrestler *w, Wrestler *carried, u16 buttons) {
 // N64 0x80125190: carrying the opponent on the shoulders.
 // - Step 0: lifting them from behind (12651), or on a failed roll too heavy and falling back (12665, step 6).
 // - Carrying (12653), with R to drop them off (12655).
-// - state_flags 0x10: they come off, escaped backwards and turned to face (12661) or hit off forward (12663,
-//   flags8a 0x02).
-// - 0x04: they escape landing behind (they play 12658; 12657 here, apply_damage to w at anim_frames_left 1).
+// - state_flags 0x10: a third wrestler hits the carried one off (dive_land_hit, state_29_break_up): off the back
+//   and turning to face them (12661), or forward (12663) with flags8a 0x02 (a dive from behind sets it).
+// - 0x04: a third wrestler hits the carrier, and the carried one lands behind (they play 12658; 12657 here,
+//   the hitter's apply_damage to w at anim_frames_left 1).
 // - 0x02: the reversal.
 void state_81_carry(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -3244,7 +3265,7 @@ void state_81_carry(WrestlerCtx *ctx) {
     case 2: {
         bool let_go = w->state_flags & 1;
         w->flags80 |= (flags80::Holding | flags80::BreakUpTarget);
-        if (let_go || (ctx->pressed & btn::R) || match_can_interrupt()) {
+        if (let_go || (ctx->pressed & btn::R) || match_play_stopped()) {
             w->state_flags |= 1;
             wrestler_set_anim(w, 12655, 1);
             w->state_step++;
@@ -3286,9 +3307,10 @@ void state_81_carry(WrestlerCtx *ctx) {
 
 // N64 0x801254C4: being lifted onto the shoulders from behind (12652) and carried (12654).
 // - Or the carrier fails (their state_flags 0x08) and drops them back down (12666).
-// - The carrier's endings: dropped off (12656), knocked off (12662) or flipped forward when hit hard (12664,
-//   flags8a 0x02), escaping to land behind (12658).
-// - The escape by recover_tick: asking the carrier to let go, or (no weapon flag) the reversal with move 168.
+// - The carrier's endings: dropped off (12656); hit by a third wrestler, knocked off (12662) or flipped forward
+//   (12664, flags8a 0x02: from behind, as last set); landing behind when the carrier is hit (12658).
+// - The escape by recover_tick: a ringside ally makes the carrier let go, anyone else reverses it with move 168;
+//   with the control stick pushed it stays up (escape back to 0).
 void state_82_carried(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;

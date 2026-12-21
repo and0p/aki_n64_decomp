@@ -7,9 +7,9 @@ name = "tag_try_partner"
 proto = "s32 tag_try_partner(Wrestler *w)"
 desc = "The tag (on C-up): in a team match without rule 0x40, tags between w and its partner when one is in the ring and legal and the other at its own corner (standing, reaching from the apron or on the turnbuckle) and in reach or facing; calls tag_exchange and returns 1. World Tour tests states, corners and facing instead of Revenge's button tables."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D9944, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D9944, method = "decompiled against it (games/worldtour/src/wt_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 notes = "Renamed from tag_try (2026-12-10): checked against this game's code."
 
@@ -20,7 +20,7 @@ proto = "s32 apron_enter_try(Wrestler *w)"
 desc = "C-up for the apron partner: climbs in (state 0x55) when wrestler_may_act allows, re-targeting the opponent tied up with its partner on a save; otherwise reaches for the tag (0x73) at its own corner. Returns 1 when it changed state."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 
 [[func]]
@@ -52,7 +52,7 @@ proto = "s32 on_own_corner(Wrestler *w)"
 desc = "Whether a wrestler on the apron (flags_lo 0x8) stands at its team's corner: pelvis x and z both above 20 for team B, both below -20 for team A."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 
 [[func]]
@@ -74,7 +74,7 @@ proto = "s16 dive_pick(Wrestler *w, Wrestler *target)"
 desc = "The top-rope dive move slot for diving at target: carried 181/182, in the ring standing 166 or lying 167 (168/169 across the body with header trait 0x2000000, 169 when SPECIAL), apron 170, floor 170 standing / 171 lying; otherwise v0 is left unset (0 in the decomp)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_aerial.cpp"
 decompiled = "full"
 
 [[func]]
@@ -83,9 +83,9 @@ name = "input_stir"
 proto = "s32 input_stir(Wrestler *w, Wrestler *o, f32 distance)"
 desc = "Grab of a lying opponent within reach (body + 90) when both share the ring or the floor, the opponent is not busy and header trait 0x2 is clear: clears flags_hi 0x01000000, links the pair and starts the ground grapple 0x33 / 0x34 (ground_side 0); returns 1 when it starts. Called for A and L in state 0x3B and from input_l (which adds ground_side 0x10, the drag). Unlike Revenge it takes no buttons (no noncombatant or A+B finisher branch)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800E0420, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800E0420, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from ground_grapple_try (2026-12-10): checked against this game's code."
 
@@ -120,7 +120,7 @@ proto = "void weapon_drop(Wrestler *w)"
 desc = "If w holds a weapon: clears its holding flags, frees the weapon from its holder, updates its model, copies its hand placement (0x800EBD40) into the object and marks it falling. Called before most non-strike actions; Revenge's weapon_release does the job."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_object.cpp"
 decompiled = "full"
 
 [[func]]
@@ -141,7 +141,7 @@ proto = "s8 weapon_alloc()"
 desc = "Returns the first free weapon slot, but only while more slots are free than 4 minus the wrestlers in the match; else -1. Used when a wrestler pulls a weapon from the crowd."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_object.cpp"
 decompiled = "full"
 
 [[func]]

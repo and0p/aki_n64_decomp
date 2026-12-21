@@ -1,8 +1,7 @@
 // ovl_c 0x8012412C-0x801252AF (the menu overlay): item-kind drawers called by menu_item_draw_kind (nm_ovlc_01.cpp):
 // an option row (kind 0x86: a label and a row of option boxes, the chosen one lit), icon items (kind 0x65), a
 // tournament bracket's entrant box (kind 0x13) and, for the league table (kind 0x10's drawer), the result cells of
-// one pairing; plus two empty stubs and an ovl_c copy of the wobble offsets. Static decomp from the asm, not yet run
-// against a recording.
+// one pairing; plus two empty stubs and an ovl_c copy of the wobble offsets.
 #include "nm_funcs.h"
 #include "nm_ovlc_26.h"
 #include "nm_libultra.h"

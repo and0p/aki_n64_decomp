@@ -1,6 +1,6 @@
 // Declarations for nm_main_model_nodes.cpp (main segment 0x80015388-0x80016928): the 20 limb-shadow nodes of a wrestler
 // (set-up, free, per-frame placement), the per-slot model loading steps, and the model's render nodes and part
-// textures (model_nodes_build, model_load_parts). Static decomp, not yet run against a recording.
+// textures (model_nodes_build, model_load_parts).
 #pragma once
 #include "nm_funcs.h"
 

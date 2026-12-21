@@ -28,7 +28,7 @@ void sfx_play_slot(s32 slot, s32 id) {
         u32 row = mem_u8(0x80041B7F + (u32)(s32)(s16)s0);  // rumble row per event (no bound check)
         if (row != 0) {
             s32 sl = (s16)slot;
-            if (mem_u8(0x80090298 + (u32)sl) != 0) {  // per-slot flag (No Mercy g_cpu_flags)
+            if (mem_u8(0x80090298 + (u32)sl) != 0) {  // per-slot flag (No Mercy g_human_flags)
                 s32 count = mem_s8(0x80041B78 + row);
                 s32 pad = mem_s32(A_SLOT_PAD_IN + 4u * (u32)sl);
                 s32 on = mem_s8(0x80041B68 + row);

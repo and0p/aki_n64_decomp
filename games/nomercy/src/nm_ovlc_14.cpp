@@ -1,7 +1,7 @@
 // ovl_c 0x80115E0C-0x8011722F (menus, match set-up): the versus card shown before a match (backing panel, the sides'
 // names laid out by match category, the VS sprite and the title belt) and one row of a match list / result line
 // (two sides' names, end caps, WIN / LOSE words, the finish time and how it ended, or the controller icons).
-// Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// Static decomp from the asm (ovl_c IDA build).
 //
 // Display lists: `dl` points at a display-list cursor (an N64 address); every function copies it to a local, appends
 // words with mem_w32 and stores it back. Segment-0 addresses (0x000F3780 ...) are physical: 0x800F3780 is ovl_a's

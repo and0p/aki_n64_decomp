@@ -223,4 +223,61 @@ s32 string_get_b(s16 ch) {
     return mem_s16(0x80105F78 + 6u * (u32)mem_u8(rec + 10));  // s16 per 6-byte entry: ? the theme table
 }
 
+// N64 0x8000ACB4: a 62-byte record for id `id`, variant `variant & 3` (4 records per index): the index is
+// id - 3214 for ids 0xD00-0xDFF, else the position (0-114) of id in a table of 115 pointers at 0x8003FAB0 whose
+// targets start with that id as a u16 (0 when not found). Indices 115-130 come from the extra block pointed to by
+// 0x8003FD94 (index - 115) when it is loaded; indices 1-114 from the block pointed to by 0x8003FD8C; anything else
+// (or a block not loaded) gets the default record at 0x8006FD10.
+u32 attire_get(s32 id, s32 variant) {
+    s32 index;
+    if ((id & 0xF00) == 0xD00) {
+        index = id - 3214;
+    } else {
+        index = 0;
+        for (s32 i = 0; i < 115; i++) {
+            // u32[115] at 0x8003FAB0: pointers to records led by their id (u16)
+            if ((u32)mem_u16(mem_u32(0x8003FAB0 + 4u * (u32)i)) == (u32)id) {
+                index = i;
+                break;
+            }
+        }
+    }
+    if ((u32)(index - 115) < 16) {
+        u32 extra = mem_u32(0x8003FD94);  // block for indices 115-130 (pointer, 0 = not loaded)
+        if (extra != 0)
+            return extra + (u32)(((index - 115) * 4 + (variant & 3)) * 62);
+    }
+    u32 table = mem_u32(0x8003FD8C);  // block for indices 1-114 (pointer, 0 = not loaded)
+    if (table == 0 || !((u32)(index - 1) < 114))
+        return 0x8006FD10;  // default 62-byte record
+    return table + (u32)((index * 4 + (variant & 3)) * 62);
+}
+
+// N64 0x8000ADEC: the 192-byte record for id `id`, indexed as attire_get does (id - 3214 for ids 0xD00-0xDFF,
+// else the position in the 115 pointers at 0x8003FAB0, 0 when not found): indices 115-130 from the block pointed to
+// by 0x8003FD98 when it is loaded, indices 1-114 from the block pointed to by 0x8003FD90, else the default record at
+// 0x8006FD50.
+u32 profile_record_get(s32 id) {
+    s32 index;
+    if ((id & 0xF00) == 0xD00) {
+        index = id - 3214;
+    } else {
+        index = 0;
+        for (s32 i = 0; i < 115; i++) {
+            if ((u32)mem_u16(mem_u32(0x8003FAB0 + 4u * (u32)i)) == (u32)id) {
+                index = i;
+                break;
+            }
+        }
+    }
+    if ((u32)(index - 115) < 16) {
+        u32 extra = mem_u32(0x8003FD98);  // block for indices 115-130 (pointer, 0 = not loaded)
+        if (extra != 0)
+            return extra + (u32)(index * 192 - 22080);  // (index - 115) x 192
+    }
+    u32 table = mem_u32(0x8003FD90);  // block for indices 1-114 (pointer, 0 = not loaded)
+    if (table == 0 || !((u32)(index - 1) < 114))
+        return 0x8006FD50;  // default 192-byte record
+    return table + (u32)(index * 192);
+}
 }  // namespace vpw2

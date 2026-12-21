@@ -76,7 +76,7 @@ struct Wrestler {
     u8 flags_f0;  // +0x57: No Mercy's flags_f0 (+0xF0 there); 59 of 63 votes (exact:0x57/25 loose:0x57/27 streams:0x57/7)
     u8 flags_58;
     u8 flags_f1;  // +0x59: No Mercy's flags_f1 (+0xF1 there); 15 of 17 votes (exact:0x59/5 loose:0x59/7 streams:0x59/3)
-    u8 idle_flags;  // +0x5A: No Mercy's idle_flags (+0xF2 there); 21 of 21 votes (exact:0x5A/7 loose:0x5A/7 streams:0x5A/7)
+    u8 tag_place_flags;  // +0x5A: No Mercy's tag_place_flags (+0xF2 there); 21 of 21 votes (exact:0x5A/7 loose:0x5A/7 streams:0x5A/7)
     u8 bonus_flags;
     u8 act_flags;  // +0x5C: No Mercy's act_flags (+0xF4 there); 12 of 12 votes (exact:0x5C/4 loose:0x5C/4 streams:0x5C/4)
     u8 end_pose;  // +0x5D: No Mercy's end_pose (+0xE2 there); 36 of 36 votes (exact:0x5D/12 loose:0x5D/13 streams:0x5D/11)
@@ -192,7 +192,7 @@ static_assert(offsetof(Wrestler, flags_ef) == 0x56, "Wrestler.flags_ef");
 static_assert(offsetof(Wrestler, flags_f0) == 0x57, "Wrestler.flags_f0");
 static_assert(offsetof(Wrestler, flags_58) == 0x58, "Wrestler.flags_58");
 static_assert(offsetof(Wrestler, flags_f1) == 0x59, "Wrestler.flags_f1");
-static_assert(offsetof(Wrestler, idle_flags) == 0x5A, "Wrestler.idle_flags");
+static_assert(offsetof(Wrestler, tag_place_flags) == 0x5A, "Wrestler.tag_place_flags");
 static_assert(offsetof(Wrestler, bonus_flags) == 0x5B, "Wrestler.bonus_flags");
 static_assert(offsetof(Wrestler, act_flags) == 0x5C, "Wrestler.act_flags");
 static_assert(offsetof(Wrestler, end_pose) == 0x5D, "Wrestler.end_pose");
@@ -408,7 +408,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x57, 1, 1},  // Wrestler.flags_f0
     {0x58, 1, 1},  // Wrestler.flags_58
     {0x59, 1, 1},  // Wrestler.flags_f1
-    {0x5A, 1, 1},  // Wrestler.idle_flags
+    {0x5A, 1, 1},  // Wrestler.tag_place_flags
     {0x5B, 1, 1},  // Wrestler.bonus_flags
     {0x5C, 1, 1},  // Wrestler.act_flags
     {0x5D, 1, 1},  // Wrestler.end_pose

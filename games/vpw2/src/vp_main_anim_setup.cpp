@@ -334,7 +334,7 @@ void anim_system_init() {
 
 // N64 0x80011AA8: tears down what anim_system_init set up: per slot waits for a keyframe DMA still pending (on the
 // queue of buf[cur_buf ^ 1]; dma_pending is left set) and frees both keyframe buffers; then frees file 843's
-// records buffer (0x800707C4). (Not HUD code: the name is from the call graph.)
+// records buffer (0x800707C4).
 // No Mercy: anim_system_free (0x80011EE0). The records free is inline (No Mercy calls anim_records_free), and there
 // is no morph_buffers_free call.
 void anim_system_free() {
@@ -576,4 +576,10 @@ s16 roster_name_id(s16 slot) {
     return mem_s16(0x8007F430 + 2u * (u32)(s32)slot);
 }
 
+// N64 0x800118C0: the event list of animation `anim` (36-byte animation records from the table pointed to by
+// 0x800707C4, indexed by anim - 6800): the record's +20.
+u32 anim_events_ptr(s32 anim) {
+    // animation records (No Mercy's A_ANIM_RECORDS); 0xFFFC43C0 = - 36 x 6800
+    return mem_u32(0x800707C4) + ((u32)((s32)(s16)anim * 36) + 0xFFFC43C0u) + 20;
+}
 }  // namespace vpw2

@@ -1,7 +1,7 @@
 // Main segment 0x8001692C-0x80017C64: the wrestlers' swappable hand meshes (loaded once per scene, swapped each
 // frame by the hand pose that animation events 176-195 set, given the wrestler's skin texture), the roster name
 // setter, the face event of animations, and the sound front end (sfx_play, sfx_play_slot, the crowd sounds and the
-// looping crowd / ambience sound, sfx_stop_all). Static decomp, not yet run against a recording.
+// looping crowd / ambience sound, sfx_stop_all).
 #include "nm_funcs.h"
 #include "nm_main_hands_sfx.h"
 #include "nm_libultra.h"
@@ -29,13 +29,14 @@ enum : u32 {
     A_HAND_ROW = 0x800484DC,       // s8[4]: per hand part, the mesh table row (1, 1, 0, 0)
     A_HAND_NODES = 0x800484E0,     // s8[4]: per hand part, the render node / part record index (17, 18, 9, 10)
     A_CROWD_HANDLE = 0x800484E4,   // u32: the looping sound 87's handle (0 none); also the base of A_AREA_FX
-    A_AREA_FX = 0x800484E4,        // s8 [arena]: read for arenas 20 and up (0x800484F8: 20, 15, 30, 25, 10, then 0)
+    A_AREA_FX = 0x800484E4,        // s8 [arena]: read for arenas 20 and up (0x800484F8: 20, 15, 30, 25, 10 for 20-24,
+                                   // 0 for 25-27; no upper limit, 30 would read a byte of MUSIC_STREAM 0x80048500)
     A_CROWD70_WAIT = 0x800484E8,   // s32: sound 70 plays only while this is negative; set to 20 when it plays
     A_CROWD_VOL = 0x800484F2,      // s16: the volume last given to the loop (initially -1)
     A_CROWD70_NEXT = 0x800484F4,   // s16: next entry 0-2 of A_CROWD70_HANDLES
     A_SFX_SAMPLE = 0x80048238,     // s16[127]: event sound id -> sample (mostly id - 1; -1 none)
     A_SFX_REMAP = 0x80047B8C,      // s16 at + 2 x id for ids 1025-1068 (to samples 127-170)
-    A_RUMBLE_KIND = 0x80048350,    // u8[57]: per voice event 0-56, 0 or a row 1-6 of the three tables below
+    A_RUMBLE_KIND = 0x80048350,    // u8[57]: per animation event sound 0-56, 0 or a row 1-6 of the three tables below
     A_RUMBLE_A = 0x80048348,       // s8[]: rumble_pattern_set's a1 per row
     A_RUMBLE_B = 0x80048338,       // s8[]: a2 per row
     A_RUMBLE_C = 0x80048340,       // s8[]: a3 per row
@@ -264,10 +265,10 @@ void sfx_stop_if_playing(u32 handle) {
 // N64 0x8001747C: audio_voices_set(1, 4).
 void sfx_voices_reset() { audio_voices_set(1, 4); }
 
-// N64 0x8001749C: keeps looping sound 87 going (a guess: the crowd / area ambience) at crowd_volume (128 in rings,
-// 112 / 80 backstage): with a handle, a changed volume goes to func_80027884 and A_CROWD_VOL; without one (or if the
-// handle reads 0 afterwards), starts 87 (volume, pan 128, restart 1, priority -1), keeps the handle and clears all
-// 181 A_SFX_HANDLES. A_CROWD_VOL is not updated on a start.
+// N64 0x8001749C: keeps looping sound 87 going (a guess: the crowd / area ambience) at crowd_volume (128 for arenas
+// under 20, the rings and the areas behind them; 112 for 20, 80 above): with a handle, a changed volume goes to
+// func_80027884 and A_CROWD_VOL; without one (or if the handle reads 0 afterwards), starts 87 (volume, pan 128,
+// restart 1, priority -1), keeps the handle and clears all 181 A_SFX_HANDLES. A_CROWD_VOL is not updated on a start.
 void crowd_loop_update() {
     s32 vol = crowd_volume();  // s0
     u32 h = mem_u32(A_CROWD_HANDLE);
@@ -337,7 +338,7 @@ void sfx_stop_all(s32 a0) {
 
 // N64 0x80017780: plays sound `id` on wrestler `slot`. Ids under 256 are samples as given. Ids from 256 are
 // animation event sounds (anim_frame_events: code | 0x100), e = id - 256:
-// - for a human-controlled slot (g_cpu_flags) and e < 57 with a row in A_RUMBLE_KIND: rumble_pattern_set on the slot's
+// - for a human-controlled slot (g_human_flags) and e < 57 with a row in A_RUMBLE_KIND: rumble_pattern_set on the slot's
 //   pad (a guess: a rumble).
 // - inside the ring (point_in_ring_area of the model root's x / z is 1): e 24-29 also ring_bounce_start(e - 24) (a
 //   guess: the ring bounce). Outside: e 6 and 13 become 0 (no sound), 24-27 become 8 and 28-29 become 9 (the floor
@@ -356,7 +357,7 @@ void sfx_play_slot(s32 slot, s32 id) {
     s32 s1;
     if ((s16)id >= 256) {
         s32 sl = (s16)slot;
-        u8 human = g_cpu_flags[sl];
+        u8 human = g_human_flags[sl];
         s0 = id - 256;
         if (human != 0 && (u16)s0 < 57) {
             u32 row = mem_u8(A_RUMBLE_KIND + (u32)(s32)(s16)s0);

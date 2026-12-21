@@ -1,6 +1,5 @@
 // Declarations for nm_hud_panels.cpp: the HUD's per-frame entry (hud_draw_all), the four wrestler panels (frame,
-// palette, spirit bar, badge, marker) and freeing the HUD's memory (0x800DE58C-0x800DFDCC). Static decomp, not yet run
-// against a recording.
+// palette, spirit bar, badge, marker) and freeing the HUD's memory (0x800DE58C-0x800DFDCC).
 #pragma once
 #include "nm_funcs.h"
 #include "nm_hud_draw.h"    // hud_msg_quads_free, sprite_free

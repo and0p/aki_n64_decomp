@@ -1,7 +1,7 @@
 // ovl_a 0x800EBB68-0x800ECEF0 (shared menu / mode code, first overlay slot): the Championship mode's path map (8
 // paths of up to 10 levels of nodes, the per-node bits, % complete, the map's scroll) and the set-up of a node's
 // entrants (roster records / match slots, attire bank, CPU level, pad, carried-over condition records). Static decomp
-// from the asm (ovl_c IDA build), not yet run against a recording.
+// from the asm (ovl_c IDA build).
 #include "nm_ovla_17.h"
 #include "nm_libultra.h"
 

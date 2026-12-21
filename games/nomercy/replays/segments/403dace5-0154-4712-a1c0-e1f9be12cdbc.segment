@@ -1,40 +1,10 @@
 dj-segment 1
 id: 403dace5-0154-4712-a1c0-e1f9be12cdbc
-parent: 23492a2f-8607-4fcb-b301-bdfacfa58109
+parent: b89be8c1-8325-40d8-ae62-524e58a55f4b
 title: Exhibition P1vsP2
-frames: 1233
+frames: 152
+tags: match-start
 nm-config: Exhibition; Single; default rules; The Rock (P1) vs Steve Austin (P2); ring arena default
 nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0
-tas-source: bk2 decomp-dj
-tas-file: nomercy-exhibition.bk2
-tas-rerecords: 0
 ---
-6 [EVENT] Multi Play
-6 P1 JOYPAD B 1
-10 P1 JOYPAD B 0
-77 [EVENT] Exhibition
-77 P1 JOYPAD START 1
-83 P1 JOYPAD START 0
-138 [EVENT] Single Match
-138 P1 JOYPAD B 1
-142 P1 JOYPAD B 0
-203 [EVENT] 1P vs 2P
-203 P1 JOYPAD START 1
-207 P1 JOYPAD START 0
-343 [EVENT] P1 selects The Rock
-343 P1 JOYPAD B 1
-347 P1 JOYPAD B 0
-413 P2 JOYPAD RIGHT 1
-417 P2 JOYPAD RIGHT 0
-445 P2 JOYPAD RIGHT 1
-449 P2 JOYPAD RIGHT 0
-485 [EVENT] P2 selects Steve Austin
-485 P2 JOYPAD B 1
-489 P2 JOYPAD B 0
-655 [EVENT] Match description exited with START
-655 P1 JOYPAD START 1
-659 P1 JOYPAD START 0
-1037 [EVENT] Skip the entrances with START
-1037 P1 JOYPAD START 1
-1041 P1 JOYPAD START 0
-1232 [EVENT] Every wrestler in control
+151 [EVENT] Every wrestler in control

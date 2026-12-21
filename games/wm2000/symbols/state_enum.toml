@@ -199,7 +199,7 @@
 "0x02" = "Sliding round the apron's outer corner (also an off-apron variant, 6490 / 6491)."
 "0x03" = "Running."
 "0x04" = "Rebounding off the ropes while running."
-"0x05" = "Hit by a running wrestler, or both in a run collision."
+"0x05" = "The runner's own bump: into another runner (both), a blocker, or, whipped, an opponent slumped in the corner."
 "0x06" = "R while running: the running move."
 "0x07" = "B while running: the running strike (shoulder block and kin)."
 "0x08" = "B while running with a weapon held (flags_ef 0x01): 6252 / 6256, generic move 41 / 42."

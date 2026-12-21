@@ -371,4 +371,83 @@ void rope_side_free(u32 node) {
     mem_w32(node + 16, 0);
 }
 
+// N64 0x80010F74: fills the u32 table 0x80058810 (4 words, one per diagonal quadrant; weapons_draw /
+// shadow_node_place read it) with 5 or 0: for each quadrant two apron corners (+-280, 0, +-280) are compared by
+// view_x_less (a projected-depth test against the camera terms at 0x80042C80); 5 when it returns nonzero.
+// - Quadrant 0: a = (280, 0, 280), b = (280, 0, -280); 1: a = (-280, 0, 280), b = (280, 0, 280);
+//   2: a = (280, 0, -280), b = (-280, 0, -280); 3: a = (-280, 0, -280), b = (-280, 0, 280).
+// - a is the stack vector sp+100, b sp+88; their y (0) is set once before the loop.
+void barrier_update() {
+    f32 a[3];  // sp+100
+    f32 b[3];  // sp+88
+    b[1] = 0.0f;
+    a[1] = 0.0f;
+    u32 table = 0x80058810;  // u32[4]: per-quadrant value for render node byte +0x18
+    for (s32 q = 0; q != 4; q++, table += 4) {
+        if (q == 0) {
+            b[0] = 280.0f;
+            b[2] = -280.0f;
+            a[0] = 280.0f;
+            a[2] = 280.0f;
+        } else if (q == 1) {
+            b[0] = 280.0f;
+            b[2] = 280.0f;
+            a[0] = -280.0f;
+            a[2] = 280.0f;
+        } else if (q == 2) {
+            b[0] = -280.0f;
+            b[2] = -280.0f;
+            a[0] = 280.0f;
+            a[2] = -280.0f;
+        } else {
+            b[0] = -280.0f;
+            b[2] = 280.0f;
+            a[0] = -280.0f;
+            a[2] = -280.0f;
+        }
+        if (view_x_less(a, b) != 0)
+            mem_w32(table, 5);
+        else
+            mem_w32(table, 0);
+    }
+}
+
+// N64 0x800020EC with the two points at host pointers (barrier_update's stack vectors). Same code as above.
+s32 view_x_less(const f32 *a, const f32 *b) {
+    const u32 m = 0x80042C80;  // f32[4][4]: the view matrix
+    f32 ax = a[0], ay = a[1], az = a[2];
+    f32 m00 = mem_f32(m + 0), m10 = mem_f32(m + 16), m20 = mem_f32(m + 32), m30 = mem_f32(m + 48);
+    f32 m02 = mem_f32(m + 8), m12 = mem_f32(m + 24), m22 = mem_f32(m + 40), m32 = mem_f32(m + 56);
+    f32 a_x = m30 + ((m00 * ax + m10 * ay) + m20 * az);
+    f32 a_z = m32 + ((m02 * ax + m12 * ay) + m22 * az);
+    f32 bx = b[0], by = b[1], bz = b[2];
+    f32 b_x = m30 + ((m00 * bx + m10 * by) + m20 * bz);
+    f32 b_z = m32 + ((m02 * bx + m12 * by) + m22 * bz);
+    a_z = a_z + 1000.0f;
+    b_z = b_z + 1000.0f;
+    f32 qa = a_x / a_z;
+    f32 qb = b_x / b_z;
+    return (qa < qb) ? 1 : 0;
+}
+
+// N64 0x800020EC: depth-order test of two points (f32[3] in RDRAM) through the view matrix at 0x80042C80
+// (f32[4][4], row-major): for each point takes x' = column 0 and z' = column 2 of the transform (row 3 the
+// translation) and returns 1 when a's x' / (z' + 1000) is less than b's, otherwise 0.
+s32 view_x_less(u32 a, u32 b) {
+    const u32 m = 0x80042C80;  // f32[4][4]: the view matrix (also used by scene_depth_sort)
+    f32 ax = mem_f32(a + 0), ay = mem_f32(a + 4), az = mem_f32(a + 8);
+    f32 m00 = mem_f32(m + 0), m10 = mem_f32(m + 16), m20 = mem_f32(m + 32), m30 = mem_f32(m + 48);
+    f32 m02 = mem_f32(m + 8), m12 = mem_f32(m + 24), m22 = mem_f32(m + 40), m32 = mem_f32(m + 56);
+    f32 a_x = m30 + ((m00 * ax + m10 * ay) + m20 * az);
+    f32 a_z = m32 + ((m02 * ax + m12 * ay) + m22 * az);
+    f32 bx = mem_f32(b + 0), by = mem_f32(b + 4), bz = mem_f32(b + 8);
+    f32 b_x = m30 + ((m00 * bx + m10 * by) + m20 * bz);
+    f32 b_z = m32 + ((m02 * bx + m12 * by) + m22 * bz);
+    a_z = a_z + 1000.0f;
+    b_z = b_z + 1000.0f;
+    f32 qa = a_x / a_z;
+    f32 qb = b_x / b_z;
+    return (qa < qb) ? 1 : 0;
+}
+
 }  // namespace wt

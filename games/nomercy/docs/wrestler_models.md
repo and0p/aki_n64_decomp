@@ -75,8 +75,9 @@ vertices follow the first slot listed, the next `header[3] & 15` the second.
 
 Unlike World Tour, the knee seam sits on the shin instead of the thigh, the neck has none, and
 the head and chest are joined directly. A one-sided seam (count 0 in one group) is normal here.
-`model_nodes_build` then nudges some joints (shoulders ±5, arms ±7, as in Revenge); the
-previewer does not yet.
+`model_nodes_build` then takes 5 off the display record's +16 of the upper arms (12, 19) and sets its
++36 (probably a depth offset): −5 on the face and thighs, 0 on the head, −15 on slot 21, −7 on the
+shins, +7 on the feet, −20 / −5 / −7 on the extra nodes 25 / 26 / 27. The previewer does neither yet.
 
 ## Base body and head
 
@@ -89,7 +90,7 @@ previewer does not yet.
 - `[byte 12][byte 18]` in `0x8004913C` (female `0x80049148`, styles from 22) gives the head mesh
   (slot 5) and the face mesh (slot 20). Byte 15 picks the face texture (`0x8004D254`, CI8).
 - Byte 1 is the **skin tone** (0–7). It picks the palette variant of skin-coloured layers
-  (tattoos, face details): palette file + 1 (tones 0–3), + 2 (4–5) or + 5 (6–7).
+  (tattoos, face details): palette file + 1 (tones 0–3), + 2 (4–5) or + 3 (6–7).
 
 ## Items
 
@@ -123,7 +124,7 @@ slots; items with layer lists add layers. All the tables are in main data. Slot 
 65 (72 and up). `[0x8004A07C[0x8004A040[index]]][head column][style row]` gives the meshes of
 slots 21, 5 and 20 (head columns `0x8004A04C[byte 12]` and rows `0x8004A058[byte 18]`, female
 `0x8004A045` / `0x8004A05A`), and `0x8004A0A0[index]` a layer list on slots 21, 5, 20 (band 32,
-drawn last, colours bytes 55 / 56).
+drawn last, colours bytes 55 / 56 when flag 0x40 is set, else the head wear's own, bytes 10 / 11).
 
 ## Texture layers and colours
 

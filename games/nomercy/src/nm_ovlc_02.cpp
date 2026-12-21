@@ -1,7 +1,7 @@
 // ovl_c 0x801079B4-0x80108C54 (menus / match set-up): the menu-screen widget layer. Each frame the menu loop
 // 0x80108C54 walks the 43 screen records, updates each screen's visibility and slide-in, and animates every item
 // (fade, slide-in, cursor scroll, bounce) into a transform record that 0x80107498 then draws. Also the pool of 96
-// item render nodes and the menu overlay's init / teardown. Static decomp from the asm, not yet run against a recording.
+// item render nodes and the menu overlay's init / teardown.
 #include "nm_ovlc_02.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -493,7 +493,7 @@ void menu_slot_set_bbox_quad(u32 item, u32 slot) {
 }
 
 // N64 0x801087B8: gives every item of the screen a render node from the pool: owner = the item, item +108 = the
-// slot, the bounding quad as its vertices (+12), display list 0x800F3930 (+16), display layer 4, node flag 0x80 in
+// slot, the bounding quad as its vertices (+12), display list 0x800F3930 (+16), vertex count 4, node flag 0x80 in
 // +24 (hidden until shown), the display record's depth (+36) = model +10 << 10 (3184 less with template flag
 // 0x400), parent = the screen header (+88), next sibling 0. Then the header's first child (+92) and +308 = the
 // first item's node, and the item nodes are chained as siblings in order. No check for running out of slots (the

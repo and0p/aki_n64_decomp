@@ -15,8 +15,8 @@ Checked against the machine code only; nothing here has been run against the gam
 ## Status
 
 [STATUS.md](STATUS.md) has the generated counts. All 653 overlay functions were decompiled, audited and
-cleaned up by 2026-12-10, and the main segment followed; `docs/decomp_plan.md` records the batches and
-the consolidation passes, `docs/decomp_log.md` and `docs/main_decomp_log.md` the per-function notes.
+cleaned up by 2026-12-10, and the main segment followed; `provenance/decomp_plan.md` records the batches and
+the consolidation passes, `provenance/decomp_log.md` and `provenance/main_decomp_log.md` the per-function notes.
 
 ## Layout
 
@@ -27,10 +27,11 @@ the consolidation passes, `docs/decomp_log.md` and `docs/main_decomp_log.md` the
 | `src/rv_host.h`, `rv_host.cpp` | the globals the code owns (the records, the handler context globals, the AI pointers) and the host hooks (sound, HUD) |
 | `src/rv_globals.h`, `rv_enums.h`, `rv_state_ids.h`, `rv_ai_mode_ids.h` | generated from `symbols/` (`gen_globals.py`, `gen_enums.py`, `gen_states.py --game revenge`) |
 | `src/rv_funcs.h` | declarations of every decompiled function (kept by `tools/decomp/decomp_integrate.py --game revenge`) |
-| `src/rv_<system>.cpp` | the functions, in the file their No Mercy counterpart is in (`nm_run.cpp` -> `rv_run.cpp`); `rv_new.cpp` for what has no decompiled No Mercy counterpart, `rv_unsorted.cpp` for functions not understood yet |
+| `src/rv_<system>.cpp` | the functions, in the file their No Mercy counterpart is in (`nm_run.cpp` -> `rv_run.cpp`). Functions without a counterpart were sorted into these files on 2026-12-20: most by an identical or similar name in an already-sorted file or by the files of their neighbours in address order (about 7 in 100 of the neighbour placements are expected to be wrong), the last 300 or so by their callers and what they do. `rv_new.cpp` and `rv_unsorted.cpp` (and their `main_` forms) exist only while a new batch is being integrated |
 | `src/rv_main_*.cpp` | the main segment, as No Mercy's |
 | `symbols/` | the symbol files (`symbols/README.md`: which came from World Tour, which from No Mercy) |
 | `docs/` | the system notes (below) |
+| `provenance/` | records of how the decompilation was made: the batch plan, per-function logs, audits. Not needed to read the code |
 | `regions.toml` | the RAM regions a recording would hold |
 
 ## Conventions
@@ -57,8 +58,11 @@ Specific to this tree:
 `states.md`, `wrestler.md`, `strikes.md`, `weapons.md`, `matches.md` (match types, falls, run-ins,
 battle royal), `ai.md`, `moves.md`, `controls.md`, `models.md` (attires, palette recolouring),
 `arena.md`, `states_and_modes.md` (every state and AI mode beside the No Mercy entry it lines up
-with), `handlers_wt.toml` (the World Tour line-up that named the handlers first), `decomp_plan.md`,
-`decomp_log.md`, `main_decomp_log.md`.
+with).
+
+`provenance/` holds `decomp_plan.md` (the batches and consolidation passes), `decomp_log.md` and
+`main_decomp_log.md` (per-function notes), and `handlers_wt.toml` (the World Tour line-up that
+named the handlers first).
 
 ## Tools
 

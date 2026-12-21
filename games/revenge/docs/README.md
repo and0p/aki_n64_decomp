@@ -1,7 +1,7 @@
 # WCW/nWo Revenge
 
-Started 2026-10-31. Written as differences from World Tour (`../../worldtour/docs/`); anything
-not mentioned in these pages is not checked yet, not known to be the same.
+Written as differences from World Tour (`../../worldtour/docs/`); anything
+not mentioned in these pages is not checked, not known to be the same.
 
 ## Pages
 
@@ -26,10 +26,10 @@ not mentioned in these pages is not checked yet, not known to be the same.
   from the Revenge recomp's `syms/dump.toml`; 1,336 functions, all decompile.
 - Symbols: `games/revenge/symbols/` (same format as World Tour's), queried with
   `py tools/sym/sym.py --game revenge ...`. `types.h` is Revenge's own since 2026-12-10 (Wrestler,
-  AiBlock; laid out against No Mercy, see `decomp_plan.md`); it replaced a copy of World Tour's.
-- Decompilation (2026-12-10): `decomp_plan.md`. The match overlay is paired with No Mercy
+  AiBlock; laid out against No Mercy, see `../provenance/decomp_plan.md`); it replaced a copy of World Tour's.
+- Decompilation (2026-12-10): `../provenance/decomp_plan.md`. The match overlay is paired with No Mercy
   (`symbols/revenge/from_nomercy.toml`; the handler tables in `states_and_modes.md`, with the World
-  Tour line-up that named them before kept in `handlers_wt.toml`); the C++ tree is `games/revenge/src/`.
+  Tour line-up that named them before kept in `../provenance/handlers_wt.toml`); the C++ tree is `games/revenge/src/`.
 - `tools/sym/match_games.py` matches functions with identical normalised machine code. Between
   World Tour and Revenge it finds only 12, because **Revenge is compiled with optimisation**
   (World Tour's functions spill every value to the stack; Revenge keeps them in registers,

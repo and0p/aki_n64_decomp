@@ -1,7 +1,6 @@
 // Main-segment display-list builders and buffer helpers (0x8000F3B0-0x800107FC): the tiled textured rectangle, the
 // cached texture / palette loader, the HUD glyph quad and the full-screen fade quad, the node / sprite / pair frees,
 // texture mirroring, scenery mesh objects, node model binding, one vertex setter and a palette ramp.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
 #include "nm_main_texdl.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -23,7 +22,7 @@ enum : u32 { NODE_VERTS = 12, NODE_DL = 16, NODE_REC = 20, NODE_BUILT = 25, NODE
 
 // Part / sprite record offsets (52 bytes): +0 u8 in use, +1 s8 triangle count, +2 s8 vertex count, +3 s8 vertex
 // base, +6 u8 flag (combiner choice), +16 the block holding +20..+28 when allocated together, +20 vertex buffer,
-// +24 / +28 display lists, +32 texture, +36 palette, +48 nonzero = +20..+28 are shared (not freed).
+// +24 / +28 display lists, +32 texture, +36 palette, +48 the pool +20..+28 came from (0 heap; not freed if set).
 enum : u32 {
     PART_SIZE = 52, PART_USED = 0, PART_TRIS = 1, PART_NVERTS = 2, PART_VBASE = 3, PART_FLAG = 6, PART_BLOCK = 16,
     PART_VERTS = 20, PART_DL_A = 24, PART_DL_B = 28, PART_TEX = 32, PART_PAL = 36, PART_SHARED = 48,
@@ -46,8 +45,8 @@ inline s32 clamp0(s32 v) { return v & (~v >> 31); }
 // other value emits no loads) into the list at *dl as a grid of block_w x block_h tiles covering texels
 // [s_start, s_end) x [t_start, t_end), drawn at screen (x, y). Per tile, when siz is 0-2, seven load commands
 // (56 bytes): G_SETTIMG (4-bit: width / 2 as 8-bit texels), G_SETTILE load tile 7 (8-bit for 4-bit textures),
-// G_RDPLOADSYNC, G_LOADTILE of the tile grown by one texel up / left (clamped at 0) and clipped to s_end - 1 /
-// t_end - 1, G_RDPPIPESYNC, G_SETTILE tile 0, G_SETTILESIZE. Then G_TEXRECT clipped to 480 x 240, G_RDPHALF_1 with
+// G_RDPLOADSYNC, G_LOADTILE of the tile grown by one texel on each side (from 0 at least, to s_end - 1 / t_end - 1
+// at most), G_RDPPIPESYNC, G_SETTILE tile 0, G_SETTILESIZE. Then G_TEXRECT clipped to 480 x 240, G_RDPHALF_1 with
 // the tile's s / t origin ((s - 0.5) * 32, (t - 0.5) * 32 in 10.5) and G_RDPHALF_2 (dsdx = dtdy = 1.0): 24 bytes.
 // `tex` has 0x80000000 subtracted (callers pass it with 0x80000000 added or subtracted, so the image address is
 // unchanged modulo 2^32). `height` (stack +132) is not read. The return value (a leftover compare) is unused.
@@ -182,7 +181,7 @@ void tex_pair_load(u32 dst, s16 file, s16 palette) {
 // pair filled by tex_pair_load: texture byte 0 width - 1, byte 1 height - 1, byte 2 format 1 = 8-bit CI else
 // 4-bit CI, texels at +8) drawn at screen (x, y). The first time (node +16 zero) it allocates the list: 2560 bytes
 // for a glyph with x == 0.0 (compared as doubles), else (u32)x * 8 bytes (so with no glyph, x is a size in
-// commands), attaches the node to layer 0, adds it to the draw list and sets +25. With no glyph the list is just
+// commands), gives the node a display record, adds it to the draw list and sets +25. With no glyph the list is just
 // G_ENDDL. Else: render mode, combiner, 1-cycle, point filtering, no perspective correction; the palette loaded to
 // TMEM 0x100 (16 colours for 4-bit, 256 for 8-bit); dl_textured_rect in 64 x 32 (4-bit) or 32 x 32 (8-bit)
 // tiles; then pipe sync, perspective correction and bilinear filtering back on, G_ENDDL.
@@ -230,10 +229,10 @@ void hud_image_build(u32 node, u32 glyph, f32 x, f32 y) {
 }
 
 // N64 0x8000FE4C: builds the full-screen fade quad of `node` in colour (r, g, b, alpha) (each the low byte). The
-// first time (node +16 zero) it allocates 768 bytes, attaches the node to layer 0, adds it to the draw list, sets
-// the display record's f32 +36 to -60000.0f (0xC76A6000) and sets +25. The list: pipe sync, G_SETPRIMCOLOR, render
-// mode, primitive-colour combiner, 1-cycle, then 60 G_FILLRECTs of 4 lines each covering (0, 0)-(479, 240), pipe
-// sync, G_ENDDL.
+// first time (node +16 zero) it allocates 768 bytes, gives the node a display record (no vertices), adds it to the
+// draw list, sets the display record's f32 +36 to -60000.0f (0xC76A6000) and sets +25. The list: pipe sync,
+// G_SETPRIMCOLOR, render mode, primitive-colour combiner, 1-cycle, then 60 G_FILLRECTs of 4 lines each covering
+// (0, 0)-(479, 240), pipe sync, G_ENDDL.
 void fade_quad_build(u32 node, s32 r, s32 g, s32 b, s32 alpha) {
     const u32 cr = (u32)r & 0xFF, cg = (u32)g & 0xFF, cb = (u32)b & 0xFF, ca = (u32)alpha & 0xFF;
     if (mem_u32(node + NODE_DL) == 0) {
@@ -272,8 +271,8 @@ void node_free_buffers(u32 node) {
 }
 
 // N64 0x80010034: frees a 52-byte sprite / part record in use (+0 nonzero; +0 cleared). When +16 (one block holding
-// the buffers) is set it is freed and +16..+28 cleared; else +20, +24 and +28 are each freed (unless +48 marks them
-// shared) and cleared. Then the texture (+32) and palette (+36) are freed and cleared.
+// the buffers) is set it is freed and +16..+28 cleared; else +20, +24 and +28 are each freed (unless they came from
+// a pool, +48) and cleared. Then the texture (+32) and palette (+36) are freed and cleared.
 void sprite_free(u32 sprite) {
     if (mem_u8(sprite + PART_USED) == 0) return;
     mem_w8(sprite + PART_USED, 0);
@@ -411,8 +410,7 @@ void scenery_object_free(u32 parts, u32 dl, s16 count) {
 
 // N64 0x8001062C: points `node` at part `index` of the 52-byte table `table`: display list `dl` at +16, the part's
 // vertex buffer (+20) at +12; node_attach_display(node, (s8) part +2), which stores that byte at node +27; display
-// record word +0 = 0. Part +2 is the byte scenery_object uses as the G_VTX vertex count, so node_attach_display's
-// second argument is probably not a layer (or this table is another record type); unresolved.
+// record word +0 = 0. Part +2 is the vertex count: draw_rec_centre averages that many vertices for the record's centre.
 void node_bind_model(u32 node, u32 table, u32 dl, s16 index) {
     const u32 part = table + PART_SIZE * (u32)(s32)index;
     const u32 verts = mem_u32(part + PART_VERTS);
@@ -440,7 +438,7 @@ void node_bind_model_ex(u32 node, u32 table, u32 dl, s16 index) {
 }
 
 // N64 0x8001072C: fills an N64 Vtx (16 bytes) on the z = 0 plane: s16 x, y, z = 0, flag = 0, texture s, t
-// (halfwords of the arguments), colour bytes r, g, b, a. Used for the turnbuckle pads (arena_props_build).
+// (halfwords of the arguments), colour bytes r, g, b, a. Used for the two billboard quads of arena_props_build.
 void vtx_set_xy(u32 vtx, s32 x, s32 y, s32 s, s32 t, u8 r, u8 g, u8 b, u8 a) {
     mem_w16(vtx + 0, (u16)x);
     mem_w16(vtx + 2, (u16)y);

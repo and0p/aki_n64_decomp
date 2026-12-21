@@ -1,7 +1,7 @@
 // Main segment 0x8001FFA8-0x80020B58: a backstage area's per-frame scenery animation (arena_tick runs it when the
 // arena id 0x800A8968 is 10 or more and not 30): flipbook display-list nodes, the two areas' animated set pieces
 // (arena 21: nine pieces, arena 24: six), the area's node tree updates; and the backstage area teardown.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 #include "nm_funcs.h"
 #include "nm_main_props.h"
 #include "nm_main_mesh_tex.h"
@@ -217,7 +217,7 @@ void props_area24() {
 }  // namespace
 
 // N64 0x8001FFA8: a backstage area's per-frame scenery animation (arena_tick calls it when the arena id 0x800A8968
-// is 10 or more and not 30, except in a match (0x80097FD8 == 3) while arena_scenery_shown says the ring is shown).
+// is 10 or more and not 30, except in context 3 (story, entrances) while arena_scenery_shown says the ring is shown).
 // The name is historical: it runs for backstage areas, not the rings; [arena] below is the backstage index.
 //  - Tick: when the wait counter 0x80083FE2 is nonzero it is decremented and the timer holds; otherwise the timer
 //    0x80083FD8 advances, and with 0x80083FE0 set the wait is reloaded with 2 (one tick every third frame).

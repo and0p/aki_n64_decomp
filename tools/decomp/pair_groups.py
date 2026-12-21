@@ -5,7 +5,7 @@
 
 --src defaults to the game the tree is decompiled from (tools/sym/games.py: No Mercy, Revenge for World Tour).
 
-For a game decompiled by difference from an earlier one (games/vpw2/docs/
+For a game decompiled by difference from an earlier one (games/vpw2/provenance/
 decomp_plan.md). Every overlay function of --game (its range and file prefix from tools/sym/games.py) is put in a phase:
 
   1  paired with a decompiled --src function, status `likely`

@@ -2,7 +2,7 @@
 //
 // A faithful C-style translation of the match overlay (ovl_d), function by function, written by
 // difference from the No Mercy decompilation in games/nomercy/src (see
-// games/wm2000/docs/decomp_plan.md): same order of float operations, same
+// games/wm2000/provenance/decomp_plan.md): same order of float operations, same
 // integer widths, same data as the original. Each function carries its N64 address
 // (`// N64 0x800EE5D0`) and, where it has one, its No Mercy counterpart. Nothing here has been run
 // against the game: the code is checked against the machine code only.

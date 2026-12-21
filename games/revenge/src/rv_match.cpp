@@ -210,4 +210,227 @@ void rng_seed_match(s32 skip) {
         mem_w16(A_RAND_POOL + 2 * i, (u16)rng_match());  // the pool, s16[32] (No Mercy's g_rand_pool)
 }
 
+// N64 0x80090030: one run of the match: set-up, the frame loop, and the tear-down. Each frame reads the pads,
+// runs the opening white fade-out, the closing white fade-in (match flag 0x800FADCF & 0x80) and match_tick while
+// not paused, then the pause menu, the end timer, the pause button, match_draw and the music.
+// - Set-up: rumble_reset(0), pads_read_mask_set(15), match_load (the match globals: rng seed, flags, roster),
+//   match_setup, pause_menu_init, nullsub_1(byte 0x8007E831), gfx_sync_reset.
+// - Not paused: the opening fade (fade_out_step) until it returns 0; once the match flag 0x80 is set, the fade to
+//   white (fade_in_step) ends the loop when it returns 0; match_tick unless the loop is ending.
+// - pause_menu_update(pause pad): 2 resumes; any result above 2 starts the 60-frame end timer (3 also sets the
+//   restart flag 0x800F99B0); 2 and above clear the pause pad.
+// - The end timer counts down to 1 and then, every frame, sets match flag 0x80 and audio_voices_set(1, 60).
+// - With no end timer: no pause pad, the opening fade over, the match not ending and 0x800F9A9C clear: the last of
+//   pads 0-3 with Start (0x1000) pressed pauses; a pause pad pressing B or Start (0x5000) unpauses.
+// - match_draw(pause result); then the music: the first frame with 0x800F9A9C clear takes the track from byte
+//   0x8007E84C; from then on music_update(track, fade, byte 0x8007E830) each frame. Once the result is shown,
+//   0x8006E440 is cleared while the HUD is hidden, the track becomes 0 (end timer running) or 15 / 0 (HUD hidden /
+//   shown) and the fade 8 (from 30).
+// - Tear-down: an end timer still set clears the result cause; rumble_reset(1), pads_read(0), crowd_loop_stop(0),
+//   audio_voices_set(1, 1), gfx_sync_reset twice, match_hud_free, match_free.
+void match_run() {
+    s16 opening_fade = 1;   // the opening fade-out still runs
+    s32 music_track = 0;
+    s32 music_on = 0;       // the track has been picked
+    s32 music_fade = 30;
+    s16 pause = 0;          // pause_menu_update's result (0: running)
+    s16 pause_pad = 0;      // 1-4: the pad that paused
+    s32 done = 0;           // the closing fade is over: leave the loop
+    s16 end_timer = 0;
+    rumble_reset(0);
+    pads_read_mask_set(15);
+    match_load();
+    match_setup();
+    pause_menu_init();
+    nullsub_1(mem_s8(0x8007E831));
+    gfx_sync_reset();
+    do {
+        pads_read(0);
+        if (pause == pause_result::Running) {
+            if (opening_fade != 0)
+                opening_fade = (s16)fade_out_step(255, 255, 255);
+            // 0x800FADCF: the match flags byte (0x80: the match is ending)
+            if ((mem_u8(0x800FADCF) & match_flags1::Ended) && fade_in_step(255, 255, 255) == 0)
+                done = 1;
+            if (done == 0)
+                match_tick();
+        }
+        pause = pause_menu_update(pause_pad);
+        if (pause >= pause_result::Resume) {
+            if (pause != pause_result::Resume) {
+                // Any result above 2 starts the end timer (set in a delay slot, before the 3 test).
+                end_timer = 60;
+                if (pause == pause_result::Restart)
+                    mem_w32(A_MATCH_RESTART, 1);  // the restart flag (match_main runs the match again)
+            }
+            pause_pad = 0;
+        }
+        if (end_timer != 0) {
+            if (end_timer < 2) {
+                // The timer stops at 1: every frame from here the match flag 0x80 and the voices.
+                mem_w8(0x800FADCF, (u8)(mem_u8(0x800FADCF) | match_flags1::Ended));
+                audio_voices_set(1, 60);
+            } else {
+                end_timer = (s16)(end_timer - 1);
+            }
+        } else if (pause_pad == 0) {
+            // 0x800F9A9C: s16, set: no pausing (No Mercy's A_PLAY_LOCK in this place)
+            if (opening_fade == 0 && !(mem_u8(0x800FADCF) & match_flags1::Ended) && mem_s16(A_PLAY_LOCK) == 0) {
+                for (u32 i = 0; i < 4; i++) {
+                    // 0x8006E17E: pad i's newly pressed buttons (12-byte pad records)
+                    if (mem_u16(A_PAD_PRESSED + 12 * i) & btn::Start)
+                        pause_pad = (s16)(i + 1);
+                }
+            }
+        } else if (mem_u16(A_PAD_PRESSED + 12u * (u32)(s32)(pause_pad - 1)) & (btn::B | btn::Start)) {  // B or Start: unpause
+            pause_pad = 0;
+        }
+        match_draw(pause);
+        if (music_on != 0) {
+            if (mem_s16(A_RESULT_SHOWN) != 0) {
+                // 0x8006E440: s16, cleared once the result is shown with the HUD hidden
+                if (mem_s16(0x8006E440) != 0 && (u8)match_hud_hidden() != 0)
+                    mem_w16(0x8006E440, 0);
+                if (end_timer != 0)
+                    music_track = 0;
+                else if ((u8)match_hud_hidden() != 0)
+                    music_track = 15;
+                else
+                    music_track = 0;
+                music_fade = 8;
+            }
+            // 0x8007E830: s8, music enabled (track 0 when clear)
+            music_update(music_track, music_fade, mem_s8(0x8007E830));
+        } else if (mem_s16(A_PLAY_LOCK) == 0) {
+            music_on = 1;
+            music_track = mem_u8(0x8007E84C);  // the match's music track
+        }
+    } while (done == 0);
+    if (end_timer != 0)
+        mem_w32(A_RESULT_CAUSE, 0);
+    rumble_reset(1);
+    pads_read(0);
+    crowd_loop_stop(0);
+    audio_voices_set(1, 1);
+    gfx_sync_reset();
+    gfx_sync_reset();
+    match_hud_free();
+    match_free();
+}
+
+// N64 0x800B7A30: match init.
+// - Seeds the match RNG (10), clears some match bytes, copies the roster words (0x8007E8B0) to A_SLOT_ROSTER.
+// - Reads the global moves (file 294 to 0x8007BD78) and the four reversal tables (295-298 to 0x80064AE0 + 400
+//   per slot), loads the move sets, clears every wrestler's flags_hi / flags_lo.
+// - In singles (0x100): fills the empty slots (match_fill_empty_slots) and loads the move sets again.
+// - Copies A_SLOT_PAD_IN to the u16s at 0x800FAF96.
+void match_load() {
+    u32 globals_info[4];  // sp+16 .. sp+80: file_read's info blocks
+    u32 reversal_info[4][4];
+    rng_seed_match(10);
+    u32 roster0 = mem_u32(A_SLOT_ROSTER_IN);  // the match roster words (moves.md)
+    u32 roster1 = mem_u32(0x8007E8B4u);
+    u32 roster2 = mem_u32(0x8007E8B8u);
+    u32 roster3 = mem_u32(0x8007E8BCu);
+    mem_w16(0x800FAF8Cu, 0);  // ? unnamed match globals
+    mem_w8(0x800FADCFu, 0);
+    mem_w8(A_MATCH_FLAGS, 0);
+    mem_w8(A_MATCH_PHASE, match_phase::Setup);
+    mem_w16(A_SLOT_ROSTER, (u16)roster0);
+    mem_w16(A_SLOT_ROSTER + 2, (u16)roster1);
+    mem_w16(A_SLOT_ROSTER + 4, (u16)roster2);
+    mem_w16(A_SLOT_ROSTER + 6, (u16)roster3);
+    file_read(globals_info, 294, A_GENERIC_MOVES);         // global moves
+    file_read(reversal_info[0], 295, A_BUILD_MOVE_VARIANTS);     // reversal table, slot 0
+    file_read(reversal_info[1], 296, 0x80064C70u);     // slot 1
+    file_read(reversal_info[2], 297, 0x80064E00u);     // slot 2
+    file_read(reversal_info[3], 298, 0x80064F90u);     // slot 3
+    match_load_movesets();
+    u16 type_bits = (u16)(g_match_type >> 16);  // lhu, read before the flag words are cleared
+    for (s32 i = 0; i < 4; i++) {
+        g_wrestlers[i].flags_hi = 0;
+        g_wrestlers[i].flags_lo = 0;
+    }
+    if (type_bits & (match_type::Singles >> 16)) {  // singles
+        match_fill_empty_slots();
+        match_load_movesets();
+    }
+    // the u32 per slot at A_SLOT_PAD_IN, kept as u16 at 0x800FAF96
+    u32 pad0 = mem_u32(A_SLOT_PAD_IN);
+    u32 pad1 = mem_u32(A_SLOT_PAD_IN + 4);
+    u32 pad2 = mem_u32(A_SLOT_PAD_IN + 8);
+    u32 pad3 = mem_u32(A_SLOT_PAD_IN + 12);
+    mem_w16(A_SLOT_PAD, (u16)pad0);
+    mem_w16(0x800FAF98u, (u16)pad1);
+    mem_w16(0x800FAF9Au, (u16)pad2);
+    mem_w16(0x800FAF9Cu, (u16)pad3);
+}
+
+// N64 0x800BFCF0: fills empty slots 2 and 3 (roster word -1 in A_SLOT_ROSTER) with a random pick from a five-entry
+// roster table (slot 2: s16[5] at 0x8007060E, slot 3: s16[5] at 0x800705CE).
+// - Skips slot 0's pick (and, for slot 3, slots 1's and 2's) and, when match type bit 0x1000 and the word at
+//   0x80038AA8 are set, the previous pick kept at 0x8007E240 / 0x8007E244.
+// - Sets flags_lo 0x22 on the filled wrestler and keeps the pick (0 becomes 1).
+// - The search starts at rand_pool_next() % 5 and steps (wrapping 5 -> 0) until a pick passes or it is back at the
+//   start, then takes the entry it is on.
+void match_fill_empty_slots() {
+    // ---- slot 2 ----
+    if (mem_s16(A_SLOT_ROSTER + 4) == -1) {
+        s16 roll = rand_pool_next();
+        s32 i = (s32)roll % 5;  // signed, truncating (mult by 0x66666667)
+        s16 start = (s16)i;
+        s16 roster0 = mem_s16(A_SLOT_ROSTER);
+        u16 type_bits = (u16)(g_match_type >> 16);  // lhu of the upper half
+        u32 no_repeat = mem_u32(A_ENTRANT_COUNT_IN);  // word at 0x80038AA8: the "no repeat" switch?
+        u32 table = 0x8007060Eu;  // s16[5]: slot 2's candidate roster words
+        for (;;) {
+            s16 pick = mem_s16(table + 2u * (u32)(s32)(s16)i);
+            if (pick != roster0) {
+                if (!(type_bits & (match_type::Championship >> 16)) || no_repeat == 0)
+                    break;
+                if ((s32)pick != mem_s32(0x8007E240u))  // 0x8007E240: s32, slot 2's previous pick
+                    break;
+            }
+            s32 next = i + 1;
+            i = next & -(s32)((s16)next < 5);
+            if ((s16)i == start)
+                break;
+        }
+        u16 roster = mem_u16(table + 2u * (u32)(s32)(s16)i);
+        g_wrestlers[2].flags_lo |= (flags_lo::RunIn | flags_lo::FreshRunIn);
+        mem_w16(A_SLOT_ROSTER + 4, roster);
+        if (roster == 0)
+            mem_w16(A_SLOT_ROSTER + 4, 1);
+        mem_w32(0x8007E240u, (u32)(s32)mem_s16(A_SLOT_ROSTER + 4));
+    }
+    // ---- slot 3 ----
+    if (mem_s16(A_SLOT_ROSTER + 6) == -1) {
+        s16 roll = rand_pool_next();
+        s32 i = (s32)roll % 5;
+        s16 start = (s16)i;
+        s16 roster1 = mem_s16(A_SLOT_ROSTER + 2);
+        u16 type_bits = (u16)(g_match_type >> 16);
+        u32 no_repeat = mem_u32(A_ENTRANT_COUNT_IN);
+        u32 table = 0x800705CEu;  // s16[5]: slot 3's candidate roster words
+        for (;;) {
+            s16 pick = mem_s16(table + 2u * (u32)(s32)(s16)i);
+            if (pick != roster1 && pick != mem_s16(A_SLOT_ROSTER + 4)) {
+                if (!(type_bits & (match_type::Championship >> 16)) || no_repeat == 0)
+                    break;
+                if ((s32)pick != mem_s32(0x8007E244u))  // 0x8007E244: s32, slot 3's previous pick
+                    break;
+            }
+            s32 next = i + 1;
+            i = next & -(s32)((s16)next < 5);
+            if ((s16)i == start)
+                break;
+        }
+        u16 roster = mem_u16(table + 2u * (u32)(s32)(s16)i);
+        g_wrestlers[3].flags_lo |= (flags_lo::RunIn | flags_lo::FreshRunIn);
+        mem_w16(A_SLOT_ROSTER + 6, roster);
+        if (roster == 0)
+            mem_w16(A_SLOT_ROSTER + 6, 1);
+        mem_w32(0x8007E244u, (u32)(s32)mem_s16(A_SLOT_ROSTER + 6));
+    }
+}
 }  // namespace revenge

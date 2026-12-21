@@ -1,9 +1,9 @@
 // Holds and submissions: the hold states 0x48 / 0x49, on the ground or standing in the corner (a
 // move whose record flags 0x400 / 0x800 / 0x1000 chain into it, move_chain_check), the held wrestler's crawl for the ropes, giving up and
-// the submission fall. Read from the code (2026-11-03) and not trace-checked yet: no trace reaches
-// a hold, so these are the annotated reading, not a replay-proven translation. Checked against the
-// emulator (the pad scripts nm_ground_hold / nm_submission of the trace harness removed 2026-12-14): the chain into 0x48 /
-// 0x49, escape_time op 3, the 31-frame damage clock, the mash-out and the end animations.
+// the submission fall. Read from the code (2026-11-03). Recorded calls cover holding, the crawl, the mash-out,
+// the rope break and the break-up; letting go, giving up and the submission fall have not been recorded. Checked
+// against the emulator (the pad scripts nm_ground_hold / nm_submission of the trace harness removed 2026-12-14): the
+// chain into 0x48 / 0x49, escape_time op 3, the 31-frame damage clock, the mash-out and the end animations.
 #include "nm_funcs.h"
 
 namespace nm {
@@ -53,9 +53,9 @@ void submission_fall(Wrestler *w, Wrestler *holder) {
 
 }  // namespace
 
-// N64 0x800E1454: a referee count display call. Only kind 9 does anything (the shown count 0x80154632
-// and, for a count of 0 or less, 0x80154634 = -1; else hud_message_refresh); the hold's kind 4 is a
-// no-op in No Mercy.
+// N64 0x800E1454: sets the value of the HUD message shown at the bell (0x80144890). Only kind 9 does
+// anything: the value 0x80154632 = count and, for 0 or less, the value last shown 0x80154634 = -1, else
+// hud_message_refresh; the hold's kind 4 is a no-op in No Mercy.
 void ref_count_reset(s32 kind, s32 count) {
     if (kind != 9)
         return;
@@ -63,7 +63,7 @@ void ref_count_reset(s32 kind, s32 count) {
     if ((s16)count <= 0)
         mem_w16(A_MSG_REFRESH_SHOWN, 0xFFFF);
     else if (mem_s16(A_MSG_REFRESH_VALUE) != mem_s16(A_MSG_REFRESH_SHOWN)) {
-        // hud_message_refresh (0x800DDA6C): only when the shown count changed.
+        // hud_message_refresh (0x800DDA6C): only when the value changed.
         mem_w16(A_MSG_REFRESH_SHOWN, mem_u16(A_MSG_REFRESH_VALUE));
         host_hud("hud_message_refresh", 0, 0);
         mem_w16(A_MSG_REFRESH_TIMER, 0);
@@ -136,12 +136,12 @@ void ground_hold_crawl(Wrestler *held, Wrestler *holder, u16 buttons) {
 //   - R pressed or a pause lets go (0x01 on both).
 //   - A give-up (0x08, set by the held side) is made the whole word, 0x408 for a counted submission,
 //     and copied to the held wrestler.
-//   - When the animation runs out or the held wrestler slipped the ground grapple or a third wrestler
-//     broke it up (0x10: 0x47, state_29_break_up), and anything ended it (bits 0x1F: 0x01 let go,
+//   - When the animation runs out or a third wrestler broke the hold up (0x10: state_29_break_up,
+//     a dive landing), and anything ended it (bits 0x1F: 0x01 let go,
 //     0x02 mashed out, 0x04 rope break, 0x08 gave up): the end animation, style + 6 for 0x10, + 4 gave
 //     up, + 2 the rest (state_flags 0x20, mode 0; the RAM shows + 2 for a mash-out).
-// - Step 2: the bounds (with record flag 0x400000 only past the player's frame 0x11), the finisher
-//   effects; at the end unpaired, 3 spirit below 49 health, then lying down (record flag 0x02 or
+// - Step 2: the bounds (with record flag 0x400000 only past the player's frame 0x11), the table
+//   breaking (move_table_break); at the end unpaired, 3 spirit below 49 health, then lying down (record flag 0x02 or
 //   escaped) or 0x30.
 void state_48_hold(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -168,7 +168,7 @@ void state_48_hold(WrestlerCtx *ctx) {
             w->state_flags &= 0xFEFF;
         if (!(move_flags(w) & MF_LATE_BOUNDS))
             w->dpad_held = state_bounds(w, d, nullptr, 0);
-        if (!(w->state_flags & state_flags::Outcome) && ((ctx->pressed & btn::R) || match_can_interrupt())) {
+        if (!(w->state_flags & state_flags::Outcome) && ((ctx->pressed & btn::R) || match_play_stopped())) {
             w->state_flags |= state_flags::LetGo;
             d->state_flags |= state_flags::LetGo;
         }
@@ -238,7 +238,7 @@ void state_48_hold(WrestlerCtx *ctx) {
 //   - After a counted give-up (0x408) the fall at the holder animation's event-2 frame (or at the end
 //     without one): submission_fall, state_counter 0x01.
 //   - At the end: under rule 0x80000 a counted give-up stands up through 0x30 (flags8a 0x10); else
-//     down (on a raised place, record flag 0x04, a lost fall or a give-up: flags8c 0x800 for a give-up
+//     down (on the floor or a raised place, record flag 0x04, a lost fall or a give-up: flags8c 0x800 for a give-up
 //     that was not a fall) or 0x30; then move_aftermath_check unless the fall is lost and not yet
 //     decided (end_flags & 3 == 1).
 void state_49_held(WrestlerCtx *ctx) {
@@ -315,8 +315,8 @@ void state_49_held(WrestlerCtx *ctx) {
         u16 holder_flags = a->state_flags;
         if (!(holder_flags & state_flags::Ending))
             return;
-        // nullsub_hud_c (0x800E1510) is called here for a submission that was neither broken nor
-        // given up, outside guest-referee matches, with both in play: empty in the release build.
+        // nullsub_hud_c (0x800E1510) is called here for a submission that ended neither by a rope break (0x04)
+        // nor by a give-up (0x08), outside guest-referee matches, with both in play: empty in the release build.
         s32 style_offset;
         if (holder_flags & state_flags::BrokenUp)
             style_offset = 7;

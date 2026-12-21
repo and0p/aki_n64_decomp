@@ -100,7 +100,7 @@
 94 = "RopesLButtonMove"
 95 = "WalkToArea"
 96 = "LockupDirectionMove"
-97 = "CircleInRing"
+97 = "LockupWalkToRing"
 98 = "CircleBriefly"
 99 = "MountAttack"
 100 = "MountDefend"

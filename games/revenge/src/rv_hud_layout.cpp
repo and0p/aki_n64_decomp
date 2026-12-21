@@ -137,4 +137,78 @@ void hud_counts_tick() {
     }
 }
 
+// N64 0x80090A38: animates a pop-up message (the pin count, the result message): a node and its shadow, drawn at
+// (240, y), anchors 0.5 / -0.2, by `step`. Returns 1 when both nodes are hidden (nothing drawn) or the pop-up is
+// over, else 0. With two HUD panels and `long_hold` clear it also sets the camera request.
+// - 0-5: both shrink from scale 3.0 by 0.33 a frame (in f64), alpha 95 + 32 x step; the node is hidden and the
+//   shadow shown.
+// - 6-8: both at scale 2.0 / 1.5, opaque white.
+// - 9-17: the node opaque white, the shadow fading (alpha ~(30 x (step - 9))).
+// - From 18 the hold: to 23 (long_hold clear) or 53 (long_hold set) the node opaque, the shadow at alpha 0; the
+//   next three frames the node fades (~(90 x (step - start))); later both at alpha 0, the node hidden, returns 1.
+// - 6 on: the node shown (hidden when over), the shadow hidden.
+// - Two panels, long_hold clear: the camera request 0 when over, else 282 (346 at step 0).
+s32 hud_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, f32 y, s16 step, s32 long_hold) {
+    s32 over = 1;
+    // +20: the node's display word pointer (0x80: hidden)
+    if ((mem_u32(mem_u32(node + 20)) & 0x80) && (mem_u32(mem_u32(shadow_node + 20)) & 0x80))
+        return over;
+    s32 frame = step;
+    over = 0;
+    if (frame < 6) {
+        s16 top = (s16)(s32)y;
+        f32 scale = (f32)(3.0 - (f64)frame * 0.33);  // double 0x800E4020 3.0, 0x800E4018 0.33
+        u8 alpha = (u8)(frame * 32 + 95);
+        hud_text(node, sprite, 240, top, 0.5f, -0.2f, scale, scale, 255, 255, 255, alpha);
+        hud_text(shadow_node, shadow_sprite, 240, top, 0.5f, -0.2f, scale, scale, 255, 255, 255, alpha);
+        u32 display = mem_u32(node + 20);
+        mem_w32(display, mem_u32(display) | 0x80);
+        u32 shadow_display = mem_u32(shadow_node + 20);
+        mem_w32(shadow_display, mem_u32(shadow_display) & ~0x80u);
+    } else {
+        if (frame < 9) {
+            s16 top = (s16)(s32)y;
+            hud_text(node, sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 255);
+            hud_text(shadow_node, shadow_sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 255);
+        } else if (frame < 18) {
+            s16 top = (s16)(s32)y;
+            hud_text(node, sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 255);
+            hud_text(shadow_node, shadow_sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255,
+                     (u8)~(30 * (frame - 9)));
+        } else {
+            // The hold ends at 24 (long_hold clear) or 54 (long_hold set); then three frames of fade.
+            s32 hold_end = (s16)long_hold == 0 ? 24 : 54;
+            s16 top = (s16)(s32)y;
+            if (frame < hold_end) {
+                hud_text(node, sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 255);
+                hud_text(shadow_node, shadow_sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 0);
+            } else if (frame < hold_end + 3) {
+                hud_text(node, sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255,
+                         (u8)~(90 * (frame - hold_end)));
+                hud_text(shadow_node, shadow_sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 0);
+            } else {
+                over = 1;
+                hud_text(node, sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 0);
+                hud_text(shadow_node, shadow_sprite, 240, top, 0.5f, -0.2f, 2.0f, 1.5f, 255, 255, 255, 0);
+            }
+        }
+        u32 display = mem_u32(node + 20);
+        if (over)
+            mem_w32(display, mem_u32(display) | 0x80);
+        else
+            mem_w32(display, mem_u32(display) & ~0x80u);
+        u32 shadow_display = mem_u32(shadow_node + 20);
+        mem_w32(shadow_display, mem_u32(shadow_display) | 0x80);
+    }
+    if (mem_u16(A_HUD_PANEL_COUNT) == 2 && (s16)long_hold == 0) {
+        if (over) {
+            mem_w16(A_CAM_REQUEST, 0);
+        } else {
+            mem_w16(A_CAM_REQUEST, 282);
+            if (step == 0)
+                mem_w16(A_CAM_REQUEST, 346);
+        }
+    }
+    return over;
+}
 }  // namespace revenge

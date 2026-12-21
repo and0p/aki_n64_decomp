@@ -106,7 +106,7 @@ enum Id : s32 {
     TauntUnlessMeterMode = 48,
     /// 49, ai_mode_49_walk_to_opponent. Walks toward the opponent for a random time (or its ring zone's d-pad), ending within 180, on an opponent state change or off its feet.
     HeadForOpponent = 49,
-    /// 50, ai_mode_50_run. C-down toward the opponent's zone; within 180 presses the d-pad and goes to KeepRunning (132).
+    /// 50, ai_mode_50_run. C-down toward the opponent's zone; within 180 presses the d-pad and goes to StopRun (132).
     Run = 50,
     /// 51, ai_mode_51_approach. Walks up to the opponent (straight or round), may try a grapple from range.
     WalkTowardOpponent = 51,
@@ -235,7 +235,7 @@ enum Id : s32 {
     /// 113, ai_mode_113_lockup_direction. In the lock-up, pushes toward its zone's d-pad, sidestepping, then C-down with that d-pad.
     LockupDirectionMove = 113,
     /// 114, ai_mode_114_walk_around. In the lock-up, walks toward the ring centre, then C-down with the zone's d-pad.
-    CircleInRing = 114,
+    LockupWalkToRing = 114,
     /// 115, ai_mode_115_circle. A short walk (0-12 frames) along or across by its ring zone while standing, then think.
     CircleBriefly = 115,
     /// 116, ai_mode_116_ground_strikes. The attacker's side of the strikes on a downed (mounted) opponent: A, a taunt, or B with a direction.
@@ -270,8 +270,8 @@ enum Id : s32 {
     LockupReact = 130,
     /// 131, ai_mode_131_apron_walk_to_tag. Runs around the apron toward the partner's opponent's side to tag.
     ApronWalkToTag = 131,
-    /// 132, ai_mode_132_keep_running. Holds the d-pad while running; a rebound keeps it.
-    KeepRunning = 132,
+    /// 132, ai_mode_132_stop_run. Presses the d-pad while running, which stops the run; waits through a rebound.
+    StopRun = 132,
     /// 133, ai_mode_133_go_to_place_40. From ring zone 0, quarter 0 / 3, walks along (d-pad 0x200 / 0x100) into situation 64, then L / R by skill at a nearby runner or striker.
     WalkToRaisedPlace = 133,
     /// 134, ai_mode_134_walk_down_from_place_40. With flags5c 0x40 (tag slot, z beyond 270), holds d-pad 0x400 until held; by skill reacts to a nearby opponent (mode 7 / 24).

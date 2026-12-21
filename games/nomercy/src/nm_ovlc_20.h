@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_20.cpp: ovl_c 0x8011CE80-0x8011E2B4, menu drawing helpers: a text bitmap drawn over a
 // screen rectangle (split into vertical strips when wider than TMEM allows), the aligned-text wrapper, a shaded
 // translucent box, a 4-bit mask texture drawn through an alpha-ramp palette, and the roster-portrait item (kind 0x30).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

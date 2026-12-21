@@ -14,7 +14,7 @@ namespace vpw2 {
 //   0x8007F698[i] -1, 0x8009D5D5[i] 0, the spirit copy 0x800A3178[i] 50, 25 words at 0x8007F438 + 100 i and 25
 //   halfwords at 0x8007F5C8 + 50 i cleared, the pool record's buffer words (+0, +8) 0, the costume 0.
 // - Records the name twice; inits the slot's 25 render nodes (node_sprite_init kind 4 at the origin with part record
-//   k, node_attach_display layer 0); allocates the pool (800, 1192); sets the costume.
+//   k, node_attach_display vertex count 0); allocates the pool (800, 1192); sets the costume.
 // - The appearance on the stack: profile_appearance + appearance_unpack for a roster name > 0, else appearance_fixed
 //   (zeroes it); byte 54 cleared either way.
 // - wrestler_model_build builds the model with profile_byte1(name); model_record_nop and model_load_parts (0, then 1) on the slot's
@@ -235,6 +235,11 @@ void wrestler_node_modes_pick(s32 slot) {
             mem_w8(n + 4864, mem_u8(src + 24));
         n += 220;
     }
+}
+
+// N64 0x8001A89C: does nothing (jr ra). wrestler_model_load calls it with the slot's 624-byte model record.
+void model_record_nop(u32 rec) {
+    (void)rec;
 }
 
 }  // namespace vpw2

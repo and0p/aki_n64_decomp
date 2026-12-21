@@ -2,7 +2,7 @@
 
     py tools/sym/concordance.py            # writes docs/concordance/concordance.json and CONCORDANCE.md
     py tools/sym/concordance.py --check    # exit 1 when the committed files are not what this would write
-    py tools/sym/concordance.py --verify   # also checks the ROM layout against the ROMs, IDA images and recomp dumps
+    py tools/sym/concordance.py --verify   # also checks the ROM layout against the ROMs, IDA images and functions.toml
 
 Functions: every [[func]] entry of every game's symbol files is a node. Its `pair` field (tools/sym/pairs.py;
 read from the prose when an entry has none) links it to another game's function; pairings with status
@@ -56,7 +56,7 @@ SHORT = {"worldtour": "WT", "revenge": "RV", "wm2000": "WM", "nomercy": "NM", "v
 # from the IDA build scripts (tools/ida/<game>_build_idb.py PIECES / SEGS, taken from the recomps' splat
 # configs or, for VPW2, the game's own overlay table), ROM = addr - vram + ROM start below vram + (end -
 # start); the bss after it has none. --verify checks these against the ROM headers, the IDA images and the
-# function-bound snapshots (games/<game>/symbols/func_bounds.json).
+# function lists (games/<game>/symbols/functions.toml).
 SEGMENTS = {
     #          main: (rom end)       overlay: (id, vram, rom start, rom end, bss end)
     "worldtour": dict(main_rom_end=0x0393F0, ovl=("ovl_b", 0x80090000, 0xA69570, 0xAC2970, 0x800F8AC0),
@@ -423,7 +423,7 @@ def write_md(doc):
           "Main: the ROM header's entry point (0x80000400) is where IPL3 copies main from ROM 0x1000, so ROM = addr - "
           "0x80000400 + 0x1000 up to the end of main's text and data. The match overlay: ROM = addr - vram + its ROM "
           "start, from the IDA build scripts' layout (the recomps' splat configs; VPW2's own overlay table). bss has no "
-          "ROM offset. `py tools/sym/concordance.py --verify` checks this against the ROMs and the function-bound snapshots (games/<game>/symbols/func_bounds.json).", "",
+          "ROM offset. `py tools/sym/concordance.py --verify` checks this against the ROMs and the function lists (games/<game>/symbols/functions.toml).", "",
           "| Game | ROM | Main ROM | Match overlay | vram | ROM |", "|---|---|---|---|---|---|"]
     for g in ORDER:
         x = doc["games"][g]
@@ -479,10 +479,10 @@ def verify(doc):
                 bad += wrong
         else:
             print("%s: ROM not present (%s)" % (g, s["rom"]))
-        bounds = os.path.join(REPO, "games", g, "symbols", "func_bounds.json")
-        if os.path.exists(bounds):  # function bounds snapshotted from the recomp's symbol dump
-            with open(bounds, encoding="utf-8") as f:
-                secs = json.load(f).get("section", [])
+        functions = os.path.join(REPO, "games", g, "symbols", "functions.toml")
+        if os.path.exists(functions):
+            with open(functions, "rb") as f:
+                secs = tomllib.load(f)["section"]
             n = wrong = 0
             for r in doc["functions"]:
                 for m in r["games"].get(g, []):
@@ -498,7 +498,7 @@ def verify(doc):
                             if sec["rom"] + a - sec["vram"] != int(m["rom"], 16):
                                 wrong += 1
                             break
-            print("%s: %d function ROM offsets checked against %s's dump, %d differ" % (g, n, s["recomp"], wrong))
+            print("%s: %d function ROM offsets checked against functions.toml, %d differ" % (g, n, wrong))
             bad += wrong
     return bad
 
@@ -506,7 +506,7 @@ def verify(doc):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="fail when the committed files are stale")
-    ap.add_argument("--verify", action="store_true", help="check the ROM layout against the ROMs and recomp dumps")
+    ap.add_argument("--verify", action="store_true", help="check the ROM layout against the ROMs and functions.toml")
     a = ap.parse_args()
     js, md, doc = render()
     if a.verify:

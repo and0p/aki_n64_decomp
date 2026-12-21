@@ -1,7 +1,7 @@
 // ovl_a 0x800DE4D4-0x800DF938 (shared menu / mode code): a fill-and-two-quads logo draw, quad vertex colours, a
 // texel-to-alpha-mask converter, the menu's three render nodes, a cubic spline (set-up and evaluation), a 12-bit
 // atan2, and the resource cache (archive files and texts, reference-aged per frame, loaded in a batch).
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 #pragma once
 #include "nm_funcs.h"
 

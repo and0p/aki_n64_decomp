@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_34.cpp: ovl_c 0x8012CEE8-0x8012E2F4, the match set-up menus' backdrop and the screens
 // that pick the match: the mode menu reset (screens 2-4), the arena list (screen 5), the match style list and the
 // category word it sets (screen 7), and the controller layout list (screen 6) that writes the entrants' controller
-// bytes. Static decomp, not yet run against a recording.
+// bytes.
 #pragma once
 #include "nm_funcs.h"
 

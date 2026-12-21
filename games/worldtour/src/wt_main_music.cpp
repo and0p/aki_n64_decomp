@@ -63,4 +63,71 @@ void rumble_patterns_update(s16 paused) {
     mem_w16(0x8004B8BCu, (u16)paused);
 }
 
+// N64 0x8000E218: per-frame music change to track `track` (0-19, 0 = silence), fading the current one out over
+// `fade` steps (at least 2).
+// - Nothing for a track >= 20 or the track already playing (s16 0x80032B74).
+// - On a new request (track != the pending one, s16 0x80032B78): the start volume (f32 0x8004B8B0) and current
+//   volume (f32 0x8004B8B4) become music_option_volume(), the step (f32 0x8004B8B8) (volume - 20) / fade, at
+//   least 1.0 (compared in f64); the track becomes the pending one.
+// - While the sequence player is playing (music_seq_state nonzero): steps the volume down, sets it
+//   (music_volume_set), and below 27.0 stops the sequence (music_stop).
+// - Once stopped: sets the start volume, records the track as playing and starts sequence track - 1
+//   (music_song_start) unless the track is 0.
+void music_update(s16 track, s16 fade) {
+    if (!(track < 20))
+        return;
+    if (fade < 2)
+        fade = 2;
+    if (track == mem_s16(0x80032B74))  // s16: track playing
+        return;
+    if (track != mem_s16(0x80032B78)) {  // s16: track pending
+        f32 vol = (f32)music_option_volume();
+        mem_wf32(0x8004B8B0, vol);  // f32: fade start volume
+        mem_wf32(0x8004B8B4, vol);  // f32: fade current volume
+        f32 step = (vol - 20.0f) / (f32)(s32)fade;
+        mem_wf32(0x8004B8B8, step);  // f32: fade step
+        if ((f64)step < 1.0) {
+            step = 1.0f;
+            mem_wf32(0x8004B8B8, step);
+        }
+        mem_w16(0x80032B78, (u16)track);
+    }
+    if (music_seq_state() != 0) {
+        f32 cur = mem_f32(0x8004B8B4) - mem_f32(0x8004B8B8);
+        mem_wf32(0x8004B8B4, cur);
+        music_volume_set((s8)(s32)cur);  // trunc.w.s, low byte sign-extended
+        if (mem_f32(0x8004B8B4) < 27.0f)
+            music_stop();
+        return;
+    }
+    music_volume_set((s8)(s32)mem_f32(0x8004B8B0));  // trunc.w.s, low byte sign-extended
+    mem_w16(0x80032B74, (u16)track);
+    if (track != 0)
+        music_song_start(track - 1);
+}
+
+// N64 0x8000E3BC: zeroes the 20 bytes 0x80057658-0x8005766B (four 4-byte records then four bytes; probably the rumble
+// pattern state rumble_patterns_stop / _update use, unconfirmed),
+// in the original's order: each record's four bytes, then that index's byte at 0x80057668.
+void rumble_patterns_clear() {
+    for (u32 k = 0; k < 4; k++) {
+        mem_w8(0x80057658u + 4 * k + 0, 0);  // u8[4][4]
+        mem_w8(0x80057658u + 4 * k + 1, 0);
+        mem_w8(0x80057658u + 4 * k + 2, 0);
+        mem_w8(0x80057658u + 4 * k + 3, 0);
+        mem_w8(0x80057668u + k, 0);          // u8[4]
+    }
+}
+
+// N64 0x8000E5A4: starts a rumble pattern on a controller: record pad (4 bytes at 0x80057658 + 4 * pad, which
+// rumble_patterns_update runs) = pulse count (& 0x7F), on time, off time, timer 0. The name is a misreading: it
+// is not a voice sample.
+void rumble_pattern_set(s8 pad, s8 count, s8 on_time, s8 off_time) {
+    // The original does not check pad; a CPU slot would give -1 (sfx_play_slot only calls it for player slots).
+    const u32 rec = 0x80057658u + 4u * (u32)(s32)pad;  // rumble pattern records, one per pad
+    mem_w8(rec + 0, (u8)(count & 0x7F));
+    mem_w8(rec + 1, (u8)on_time);
+    mem_w8(rec + 2, (u8)off_time);
+    mem_w8(rec + 3, 0);
+}
 }  // namespace wt

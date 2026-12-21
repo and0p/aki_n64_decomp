@@ -170,7 +170,7 @@ desc = "AI mode 22: walks (d-pad toward it) to an opponent that is down (situati
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_22_pick_up()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_22_walk_and_pick_up (2026-12-09): checked against this game's code."
 
@@ -181,7 +181,7 @@ desc = "AI mode 23: presses R to pick up a downed opponent, waits through the pi
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_23_pickup()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_23_pick_up (2026-12-09): checked against this game's code."
 
@@ -203,7 +203,7 @@ desc = "AI mode 25: holds B at an opponent that is down (situation 15), waits th
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_25_strike()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_25_strike_downed (2026-12-09): checked against this game's code."
 
@@ -214,7 +214,7 @@ desc = "AI modes 26 / 27, a grapple: mode 26 may first go to the pick-up (22); s
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_26_grapple()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -247,7 +247,7 @@ desc = "AI mode 30, the CPU attacking in the grapple strike exchange (situation 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_30_grapple_strikes()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -257,7 +257,7 @@ desc = "AI mode 31, the CPU defending in the grapple strike exchange (situation 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_31_grapple_strikes_defend()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -336,7 +336,7 @@ desc = "AI modes 43-45: leaves the ring toward the opponent's side, running (C-d
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_43_leave_ring()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_43_leave_ring_through_ropes (2026-12-09): checked against this game's code."
 
@@ -358,7 +358,7 @@ desc = "AI mode 48: a stick taunt (ai_stick_taunt) unless the CPU has flags_ee 0
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_48_taunt_unless_special()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_48 (2026-12-09): checked against this game's code."
 
@@ -369,7 +369,7 @@ desc = "AI mode 49: walks toward the opponent while standing for a random time (
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_49_walk_to_opponent()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_49 (2026-12-09): checked against this game's code."
 
@@ -380,7 +380,7 @@ desc = "AI mode 50, a run: C-down (toward the opponent's zone side when the zone
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_50_run()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_50 (2026-12-09): checked against this game's code."
 
@@ -414,7 +414,7 @@ desc = "AI mode 53: waits out an opponent's grapple attempt (state 83, after a s
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_53_wait_then_grapple()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_53 (2026-12-09): checked against this game's code."
 
@@ -447,7 +447,7 @@ desc = "AI mode 56: holds R (block) while blocking (situation 14) as long as the
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_56_hold_block()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_56 (2026-12-09): checked against this game's code."
 
@@ -488,7 +488,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80117A6C
 name = "ai_mode_61_grapple_move"
-desc = "AI mode 61: runs at the opponent with C-down and, picking a move (ai_pick_grapple_move, or B when armed) and its reach, presses the move's button once within reach on the run; a rebound goes to mode 132. Unlike No Mercy the armed button is always B and the reach is kept in the global 0x8015DA2C."
+desc = "AI mode 61: runs at the opponent with C-down and, picking a move (ai_pick_strike_move, or B when armed) and its reach, presses the move's button once within reach on the run; a rebound goes to mode 132. Unlike No Mercy the armed button is always B and the reach is kept in the global 0x8015DA2C."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80104E18, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -501,10 +501,10 @@ addr = 0x80117D84
 name = "ai_mode_62_c_left"
 desc = "AI mode 62: C-left (go for the pin) for one frame, then waits while in the cover approach (situation 58); anything else thinks. Pairs with No Mercy's mode 52."
 status = "likely"
-pair = { game = "nomercy", addr = 0x801050D0, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x801050D0, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_62_c_left()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_62 (2026-12-09): checked against this game's code."
 
@@ -536,10 +536,10 @@ addr = 0x801185F4
 name = "ai_mode_65_wait_long"
 desc = "AI mode 65: waits up to 150 frames while standing, ending early if the opponent is dazed or changes state. Pairs with No Mercy's mode 55."
 status = "likely"
-pair = { game = "nomercy", addr = 0x801057BC, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x801057BC, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_65_wait_long()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_65 (2026-12-09): checked against this game's code."
 
@@ -548,10 +548,10 @@ addr = 0x801186F4
 name = "ai_mode_66_dodge_dive"
 desc = "AI mode 66: holds the d-pad away from the opponent while standing and the opponent dives (situation 26) from a corner within 380 of the CPU; else thinks. Pairs with No Mercy's mode 56."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80105854, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80105854, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_66_dodge_dive()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_66 (2026-12-09): checked against this game's code."
 
@@ -560,10 +560,10 @@ addr = 0x80118824
 name = "ai_mode_67_move_from_corner"
 desc = "AI modes 67 / 68: moves (68 runs) toward the corner the opponent is perched on (situation 26) until within 160, then engages if standing or stops the run (mode 132); the opponent leaving the corner ends it the same way. Pairs with No Mercy's mode 57."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80105934, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80105934, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_67_move_from_corner()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_67 (2026-12-09): checked against this game's code."
 
@@ -684,10 +684,10 @@ addr = 0x8011AD50
 name = "ai_mode_81_walk_down"
 desc = "AI mode 81: holds d-pad down until the CPU's z is below 330, then thinks. Pairs with No Mercy's mode 71."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8010761C, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8010761C, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_81_walk_down()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_81 (2026-12-09): checked against this game's code."
 
@@ -707,10 +707,10 @@ addr = 0x8011AFBC
 name = "ai_mode_83_c_left_at_downed_opponent"
 desc = "AI modes 83-86 at a downed opponent: C-left (83 / 85 face up, 84 / 86 face down) and wait it out, then, the opponent still on the mat, B (85 / 86 first get it lying through the pick-up mode 23). Pairs with No Mercy's mode 73."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80107854, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80107854, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_83_c_left_at_downed_opponent()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_83_c_left_at_downed (2026-12-09): checked against this game's code."
 
@@ -719,10 +719,10 @@ addr = 0x8011B278
 name = "ai_mode_87_c_left_or_strike_at_downed_opponent"
 desc = "AI modes 87-91 at a downed opponent: 88-91 C-left by face up / down as modes 83-86; 87 instead walks away from it (a quarter turn off when near the ring edge), runs back (C-down) and presses B in reach, keeping running (132) on a rebound. Pairs with No Mercy's mode 77."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80107A64, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80107A64, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_87_c_left_or_strike_at_downed_opponent()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_87_c_left_or_strike_at_downed (2026-12-09): checked against this game's code."
 
@@ -754,11 +754,11 @@ addr = 0x8011BE14
 name = "ai_mode_97_walk_to_opponent_zone_axis"
 desc = "AI modes 97 / 98, the CPU and opponent in the same ring zone on the apron: walks along the side's axis (98: always z) to within 30 of the opponent, then presses A with the d-pad toward it and waits out the leap (situation 27); mode 98 first lines up by the opponent's quarter. Pairs with No Mercy's mode 87; mode 98 is new."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x80120D98, method = "table line-up, the functions paired by call graph (score 1.18)", status = "likely" }, { game = "nomercy", addr = 0x8010838C, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }]
+pair = [{ game = "nomercy", addr = 0x80120D98, method = "table line-up, the functions paired by call graph (score 1.18)", status = "likely" }, { game = "nomercy", addr = 0x8010838C, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }]
 name_basis = ["code", "earlier_game"]
 src_match = ["hit_candidates", "likely", "call graph (score 1.18)"]
 proto = "void ai_mode_97_walk_to_opponent_zone_axis()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_97_hit_candidates (2026-12-09): checked against this game's code."
 
@@ -767,10 +767,10 @@ addr = 0x8011C1F8
 name = "ai_mode_99_run_attack"
 desc = "AI mode 99, a running attack: holds C-down to run, and while running (situation 2) within the move list's reach presses A (the whole d-pad at an opponent climbing in, situation 53); ends when the running move (situation 27) is over. Unlike No Mercy, step 0 thinks instead when the arena byte 0x800B5D14 is 4 and the CPU is in ring zone 0."
 status = "likely"
-pair = { game = "nomercy", addr = 0x801085D8, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x801085D8, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_99_run_attack()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_99 (2026-12-09): checked against this game's code."
 
@@ -813,10 +813,10 @@ addr = 0x8011CD84
 name = "ai_mode_103_go_to_corner"
 desc = "AI mode 103, against a downed opponent (situation 15): runs to the corner of the opponent's ring quarter, stops within 60 of it, then holds the way to the corner and presses A once its d-pad shows it (the climb); a run rebound goes to keep running (132). New here: under rule 0x10000 an opponent in the TKO check (state 0x31) ends it."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80108E28, method = "decompiled against it (games/vpw2/src/vp_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80108E28, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_103_go_to_corner()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_103 (2026-12-09): checked against this game's code."
 
@@ -827,7 +827,7 @@ desc = "AI mode 104, set in finisher mode (flags_ee 0x04, not bonus_flags 0x04) 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_104_finisher_taunt_then_grapple()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_104 (2026-12-09): checked against this game's code."
 
@@ -838,7 +838,7 @@ desc = "AI mode 105: holds L (at an opponent slumped in the corner), waits throu
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_105_corner_set_up()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_105 (2026-12-09): checked against this game's code."
 
@@ -871,7 +871,7 @@ desc = "AI mode 111, a detour: walks at the opponent (thinking if its state chan
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_111_ropes_l_move()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_111 (2026-12-09): checked against this game's code."
 
@@ -927,7 +927,7 @@ desc = "AI mode 116, the attacker's side of the strikes on a downed opponent: af
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_116_ground_strikes()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -937,7 +937,7 @@ desc = "AI mode 117, the defender's side of the strikes on a downed opponent: wh
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_117_ground_strikes_defend()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -969,7 +969,7 @@ desc = "AI modes 124 / 125: in a lock-up from behind (situation 13 with flags78 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_124_lockup_whip()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_124_lockup_l_or_c_up (2026-12-09): checked against this game's code."
 
@@ -980,7 +980,7 @@ desc = "AI mode 126, the running special: only when the slot's move 232 animatio
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_126_special_move()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_126 (2026-12-09): checked against this game's code."
 
@@ -1002,7 +1002,7 @@ desc = "AI mode 128: with the opponent going over the top rope (situation 46), t
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_128_timed_follow_up_strike()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_128 (2026-12-09): checked against this game's code."
 
@@ -1041,14 +1041,14 @@ decompiled = "full"
 
 [[func]]
 addr = 0x801207D8
-name = "ai_mode_132_keep_running"
-desc = "AI mode 132, keep running: presses the whole d-pad each frame while running (situation 2), keeps the mode through a rebound (4), and thinks otherwise."
+name = "ai_mode_132_stop_run"
+desc = "AI mode 132, stopping a run: presses the whole d-pad each frame while running (situation 2), which sends the run to its stop step, waits through a rebound (4), and thinks otherwise."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-proto = "void ai_mode_132_keep_running()"
-decomp = "games/vpw2/src/vp_new.cpp"
+proto = "void ai_mode_132_stop_run()"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
-notes = "Renamed from ai_mode_132 (2026-12-09): checked against this game's code."
+notes = "Renamed from ai_mode_132 (2026-12-09): checked against this game's code. Renamed from ai_mode_132_keep_running (2026-12-21): the d-pad press ends the run. Checked in this game's C++ only."
 
 [[func]]
 addr = 0x80120848
@@ -1057,7 +1057,7 @@ desc = "AI mode 133, set on the apron level with the opponent in the same zone: 
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_133_go_to_place_40()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_133 (2026-12-09): checked against this game's code."
 
@@ -1068,7 +1068,7 @@ desc = "AI mode 134, for a tag partner (slot 2 / 3) at the flags5c 0x40 place be
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_134_walk_down_from_place_40()"
-decomp = "games/vpw2/src/vp_new.cpp"
+decomp = "games/vpw2/src/vp_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_mode_134 (2026-12-09): checked against this game's code."
 

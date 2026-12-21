@@ -11,13 +11,13 @@ enum : u32 {
     A_REPLAY_SLOT = 0x801593F0,       // s32: the wrestler the replay follows
     A_REPLAY_OPPONENT = 0x801593F4,   // s32
     A_REPLAY_POS = 0x801593F8,        // s32: the frame being recorded (0-599)
-    A_REPLAY_SPEED = 0x801593FC,      // s32
+    A_REPLAY_SPEED = 0x801593FC,      // s32: the playings left (9999: no limit), not a speed
     A_REPLAY_BACK = 0x80159400,       // s32: frames to go back
     A_REPLAY_START = 0x80159404,      // s32
-    A_REPLAY_FROM = 0x80159408,       // s32
-    A_REPLAY_MARK = 0x8015940C,       // s32
+    A_REPLAY_FROM = 0x80159408,       // s32: the record frame being played
+    A_REPLAY_MARK = 0x8015940C,       // s32: the record frame a playing ends at
     A_REPLAY_CAMERA = 0x80159410,     // s32
-    A_REPLAY_ON = 0x80159414,         // s32
+    A_REPLAY_ON = 0x80159414,         // s32: ticks per recorded frame (1, or 3 in the end replay: slow motion), not a flag
     A_REPLAY_TIME = 0x80159418,       // s32
 };
 
@@ -120,7 +120,7 @@ void replay_record() {
                 u32 bits = mem_u32(A_SLOT_BITS + 4 * i);
                 if (!(bits_now & bits))
                     continue;
-                // A replay of this move: from 15 frames back, at half speed.
+                // A replay of this move: from 15 frames back, played twice at normal speed.
                 mem_w32(A_REPLAY_SLOT, (u32)i);
                 g_frame_bits = bits | ((bits_now & frame_bits::RecordWrapped) | frame_bits::ReplayRequest);
                 mem_w32(A_REPLAY_SPEED, 2);

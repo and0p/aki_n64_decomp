@@ -1,6 +1,6 @@
 // Main segment 0x8001ED20-0x8001FFA8: backstage arena scenery. The camera glare billboards (glare_update / glare_free),
 // the effect-node resets of arenas 21 and 24 and the effect start (props_start), an effect group's show, and the build of
-// a backstage arena's scenery nodes (backstage_build). Static decomp, not yet run against a recording.
+// a backstage arena's scenery nodes (backstage_build).
 #include "nm_funcs.h"
 #include "nm_main_undecompiled.h"
 #include "nm_main_textures.h"
@@ -17,7 +17,7 @@ namespace nm {
 namespace {
 
 // Render nodes are 220 bytes in N64 RAM: +0 parent, +8 next sibling, +20 display record (its f32 +36 is set per
-// object below, meaning unknown: 1000 / 500 / 20 / 60 / 75 / 80 here, -2992 for the glare), +24 mode byte (0x80
+// object below, meaning unknown: 1000 / 500 / 20 / 60 / 75 / 80 here, -3000 for the glare), +24 mode byte (0x80
 // hidden), +28 local matrix. Part / sprite records are 52 bytes.
 enum : u32 {
     NODE = 220, PART = 52,
@@ -46,12 +46,12 @@ enum : u32 {
     A_OBJ4_PARTS = 0x80083C98,
     // Effect state (read elsewhere; names are guesses from props_start).
     A_FX_TIMER = 0x80083FD8,       // s32: cleared by the resets and props_start
-    A_FX_ON = 0x80083FDC,          // s16: 1 while a pyro effect runs (props_start), 0 after a reset
+    A_FX_ON = 0x80083FDC,          // s16: nonzero while the set-piece sequence runs (props_start), 0 after a reset
     A_BACKSTAGE = 0x80083FDE,      // s16: backstage index (arena - 10) for the tables below
     A_FX_ARG = 0x80083FE0,         // s16: props_start's argument
     A_FX_FE2 = 0x80083FE2,         // s16: 2 from props_start
     A_ORIGIN_X = 0x80083FE8,       // f32 x 3: the build's origin
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context (3 in a match)
+    A_CONTEXT = 0x80097FD8,        // u8: the game's context (1 in a match, 3 in story / entrances)
     // Per-backstage tables (15 entries, index A_BACKSTAGE).
     T_LIGHT_POS = 0x80051C7C,      // f32 x 3 per light (9): arena 21's light offsets
     T_SCENE_FILES = 0x80052280,    // u32: s16 part-file list of the main scenery
@@ -180,12 +180,13 @@ void backstage_variant_object(const f32 *mtx, const f32 *xform, u32 node, u32 t_
 
 }  // namespace
 
-// N64 0x8001ED20: the glare billboards (12 nodes at 0x800771D0, sprites built by 0x8001EB18), run outside a match
-// (context != 3; called from 0x8001BDDC). Only while the camera looks up (eye y < target y): the difference between
-// the view's heading (atan2 of eye - target in x / z) and the heading of the eye from the origin (atan2 of the eye),
-// d = |a - b|; with 0.2 - d >= 0 the alpha is ((0.2 - d) * 5)^2 * 128 (f64 / f32 steps as the original), 0-128.
-// Visible (alpha > 0): the glare display list's G_SETPRIMCOLOR (0x80050878) gets black with that alpha, and each
-// billboard is shown (mode 5), aligned (func_80034B50, guAlignF-shaped, angle 0) along (-eye x, its height - eye y,
+// N64 0x8001ED20: the glare billboards (12 nodes at 0x800771D0, sprites built by 0x8001EB18), run except in
+// context 3 (story, entrances), so in a match too (called from 0x8001BDDC). Only while the camera looks up (eye y <
+// target y): the difference between the view's heading (atan2 of eye - target in x / z) and the heading of the eye from
+// the origin (atan2 of the eye), d = |a - b|; with 0.2 - d >= 0 the alpha is ((0.2 - d) * 5)^2 * 128 (f64 / f32 steps
+// as the original), 0-128. Visible (alpha > 0): the glare display list's G_SETPRIMCOLOR (0x80050878) gets black with
+// that alpha, and each billboard is shown (mode 5), aligned (func_80034B50, guAlignF-shaped, angle 0) along (-eye x,
+// its height - eye y,
 // -eye z), placed at (0, height, 0) and its tree updated. Otherwise all 12 are hidden (mode 0x80).
 void glare_update() {
     f32 ex, ey, ez, tx, ty, tz;
@@ -229,7 +230,7 @@ void glare_update() {
 }
 
 // N64 0x8001EF40: frees the glare billboards' buffers (node_buffers_free on each of the 12 nodes with its sprite
-// record) when they were built (0x80077EC0 nonzero; not cleared here). Called from 0x8001C484 outside a match.
+// record) when they were built (0x80077EC0 nonzero; not cleared here). Called from 0x8001C484 except in context 3.
 void glare_free() {
     if (mem_u32(A_GLARE_BUILT) != 0) {
         for (u32 i = 0; i < 12; i++)

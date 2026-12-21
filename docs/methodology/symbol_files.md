@@ -25,9 +25,11 @@ Markdown notes should point at symbol names rather than repeat these tables.
 - `state_enum.toml`, `ai_mode_enum.toml`, `enums.toml`: the names the decompilation uses for states, AI
   modes, value sets and flag bits (generated into `<prefix>_state_ids.h`, `<prefix>_ai_mode_ids.h`,
   `<prefix>_enums.h`).
-- `func_bounds.json`: every function's start and size, snapshotted from jessetbh's recomp symbol dump
-  (facts about the ROM, no names). The IDA build seeds its function list from it. VPW2 has none; its
-  build finds the starts itself.
+- `functions.toml`: every function's start and size, one line each, in a `[[section]]` per part of the ROM
+  (overlays share addresses). No names: those stay in the `[[func]]` entries. Hand-maintained: correct a
+  wrong size here, from the machine code. The first version came from jessetbh's recomp disassembly and is
+  not re-imported. The IDA build and `gen_dj_symbols.py` read it. VPW2 has none; its IDA build finds the
+  starts itself.
 
 ## Entry format
 
@@ -82,7 +84,7 @@ until the function is read in this game's code.
 
 | Command | Does |
 |---|---|
-| `py tools/sym/build.py --game G --ida` | builds the IDA database from the ROM and `func_bounds.json`, exports it, rebuilds the index (about a minute; `sym.py` re-indexes by itself after a TOML edit) |
+| `py tools/sym/build.py --game G --ida` | builds the IDA database from the ROM and `functions.toml`, exports it, rebuilds the index (about a minute; `sym.py` re-indexes by itself after a TOML edit) |
 | `py tools/sym/sym.py --game G show NAME` / `code NAME` / `tree NAME` / `struct S` / `field S.f` / `enum` / `find TEXT` / `todo` / `stats` / `check` | queries over the index (see `tools/sym/README.md`) |
 | `py tools/decomp/gen_globals.py --game G` / `gen_enums.py` / `gen_states.py` | the generated headers (`--check` is the CTest case) |
 | `py tools/decomp/fields.py --game G header OUT` | `<prefix>_types.h` from `types.h` |

@@ -194,9 +194,9 @@ s32 apron_side_ok(const Wrestler *w) {
 // - Only in tag matches (g_match_type 0x200) without rule 0x40, with a partner.
 // - First part: the legal man (flags_e9 0x08) in the ring (flags5c 0x08) tags a partner who is where
 //   a tag can be made from (apron_side_ok) and within reach (dist_between):
-//   - when the partner holds its hand out (idle_flags 0x08) and the d-pad held has the bit for the
+//   - when the partner holds its hand out (tag_place_flags 0x08) and the d-pad held has the bit for the
 //     partner's ring zone (0x80153C50), tag_exchange mode 0;
-//   - or (idle_flags 0x10) the d-pad holds both bits toward the own corner (0x80153C60 by team),
+//   - or (tag_place_flags 0x10) the d-pad holds both bits toward the own corner (0x80153C60 by team),
 //     mode 1.
 // - Second part: otherwise a wrestler that is not the legal man, where a tag can be made from and
 //   within reach of a partner standing (state 1) in the ring, tags it: perched on the corner (state
@@ -218,12 +218,12 @@ s32 tag_try_partner(WrestlerCtx *ctx) {
             goto second;
         if (apron_side_ok(partner) && dist_between(ctx->self, partner)) {
             // the partner's hand out, with the d-pad toward its ring zone (0x80153C50)
-            if ((partner->idle_flags & idle_flags::TagReachSide) &&
+            if ((partner->tag_place_flags & tag_place_flags::TagReachSide) &&
                 (mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)partner->ring_zone) & ctx->buttons)) {
                 tag_exchange(ctx->self, partner, 0);  // tag_exchange
                 return 1;
             }
-            if (partner->idle_flags & idle_flags::TagReachCorner) {
+            if (partner->tag_place_flags & tag_place_flags::TagReachCorner) {
                 // both d-pad bits toward the own corner (0x80153C60: team 0x10 first, then the other)
                 u16 want = mem_u16(A_CORNER_DPAD + (((ctx->self->flags_e9 & flags_e9::TeamA) == 0) << 2));
                 if ((want & ctx->buttons) == want) {
@@ -306,7 +306,7 @@ void state_95_tag_received(WrestlerCtx *ctx) {
 // - The legal-man bit is flags_e9 0x08 (No Mercy 0x10) and the bit handed over is 0x04 (No Mercy
 //   0x08).
 // - The health copy is at +0x96 and the empty-slot word at +0x18 (No Mercy's tag_health / roster_id).
-// - flags_e9 0x08 moves to it from the partner (who gets idle_flags 0x04), tag_state (+0x94)
+// - flags_e9 0x08 moves to it from the partner (who gets tag_place_flags 0x04), tag_state (+0x94)
 //   restarts at 0 and +0x96 takes its health.
 // - When the two differ in flags_e9 0x04 it is cleared here and set on the partner.
 // - Then the opponent is re-picked (slot ^ 2, or slot ^ 3 when that one is empty, +0x18 == -1, or
@@ -318,7 +318,7 @@ void tag_in(Wrestler *w) {
         VP_UNDECOMPILED("tag_in: partner slot out of range");
     Wrestler *partner = &g_wrestlers[w->partner];
     partner->flags_e9 &= (u8)~flags_e9::Legal;
-    partner->idle_flags |= idle_flags::TaggedOut;
+    partner->tag_place_flags |= tag_place_flags::TaggedOut;
     u16 health = (u16)w->health;
     u8 e9_flags = w->flags_e9;
     w->tag_state = 0;
@@ -342,14 +342,13 @@ void tag_in(Wrestler *w) {
         g_wrestlers[other].opponent = w->slot;
 }
 
-// N64 0x8014951C: whether the wrestler may keep standing where it is (1) or must head back (0; the
-// caller, stand_flags_update, then walks it back).
-// No Mercy: idle_check (0x80138BE0). Same logic; legal-man bit is flags_e9 0x08 (No Mercy 0x10),
+// N64 0x8014951C: whether the tag rules let the wrestler be in the ring now (1) or not (0); illegal_check's tag case.
+// No Mercy: tag_may_be_in_ring (0x80138BE0). Same logic; legal-man bit is flags_e9 0x08 (No Mercy 0x10),
 // partner-in-hold bits are 0x03 and the refusing bit 0x20 of a byte (No Mercy 0xC0 / 0x400 of a u16).
 // - The legal man (flags_e9 0x08) may.
 // - With the partner in a hold (partner_flags80 0x03) it may unless that hold has partner_flags80 0x20.
 // - Else wrestler_may_act, then may_stay_inside.
-s32 idle_check(Wrestler *w) {
+s32 tag_may_be_in_ring(Wrestler *w) {
     if (w->flags_e9 & flags_e9::Legal)  // legal man
         return 1;
     if (w->partner_flags80 & flags_72::InHold)  // partner in a hold
@@ -366,7 +365,7 @@ s32 idle_check(Wrestler *w) {
 // - Always outside tag rules (match type 0x200 without rule 0x40), for the legal man (flags_e9
 //   0x08), or while its partner is in a hold (partner_flags80 0x03).
 // - Otherwise only while some wrestler still in play (slot +0x18 not -1, not end_flags 0x01, not
-//   legal, in the ring: flags5c 0x08) has idle_flags 0x04 and not 0x02.
+//   legal, in the ring: flags5c 0x08) has tag_place_flags 0x04 and not 0x02.
 s32 may_stay_inside(Wrestler *w) {
     if (!(g_match_type & match_type::Tag) || (g_match_rules & match_rules::NoTag))
         return 1;
@@ -384,7 +383,7 @@ s32 may_stay_inside(Wrestler *w) {
             continue;
         if (!(other->flags5c & flags5c::InRing))  // not in the ring
             continue;
-        if ((other->idle_flags & idle_flags::TaggedOut) && !(other->idle_flags & idle_flags::OutOfPlaceTooLong))
+        if ((other->tag_place_flags & tag_place_flags::TaggedOut) && !(other->tag_place_flags & tag_place_flags::OutOfPlaceTooLong))
             return 1;
     }
     return 0;
@@ -1374,4 +1373,68 @@ void state_97_apron_partner(WrestlerCtx *ctx) {
     }
 }
 
+// N64 0x80148DB8: the two wrestlers' point_120 within 100 of each other (the tag's reach): 1 when
+// line_xz's distance is below 100.0.
+// No Mercy: dist_between (0x801384A0). The reach is 100.0 (No Mercy 130.0); the distance comes from
+// line_xz with a null third argument (No Mercy's dist_to takes two).
+s32 dist_between(Wrestler *a, Wrestler *b) {
+    return (f64)line_xz(&a->point_120, &b->point_120, nullptr) < 100.0 ? 1 : 0;  // a2 = 0
+}
+
+// N64 0x80148E00: the tag: the legal man (w's flags_e9 0x08) goes to 0x96 (tagging out), the other
+// to 0x95 (taking the tag); both flags5c 0x01, partner's flags88 0x02; `corner` starts both at step 2.
+// No Mercy: tag_exchange (0x801384E4). No difference found beyond the numbers: legal man flags_e9
+// 0x08 (No Mercy 0x10), the 0x01 bit is in flags5c (No Mercy flags80), states 150 / 149.
+void tag_exchange(Wrestler *w, Wrestler *partner, s32 corner) {
+    wrestler_set_state(w, (w->flags_e9 & flags_e9::Legal) ? state::TagOut : state::TagReceived);  // 0x96 : 0x95
+    w->flags5c |= flags5c::Busy;
+    wrestler_set_state(partner, (w->flags_e9 & flags_e9::Legal) ? state::TagReceived : state::TagOut);  // tested on w again, as the original
+    partner->flags5c |= flags5c::Busy;
+    partner->flags88 |= flags88::Updated;
+    if (corner) {
+        w->state_step = 2;
+        partner->state_step = 2;
+    }
+}
+
+// N64 0x8014967C: the legal man re-targets while his partner is in a move: the partner's opponent's
+// partner when the partner is the attacker (states 71, 75, 77, 136, 138), the partner's opponent
+// when he is the defender (72, 76, 78, 137, 139). Nothing for a wrestler who is his own partner.
+// No Mercy: partner_in_move (0x80138D40). No difference found beyond the state numbers (No Mercy
+// 0x44 / 0x48 / 0x4A / 0x7F / 0x81 and 0x45 / 0x49 / 0x4B / 0x80 / 0x82).
+void partner_in_move(Wrestler *w) {
+    if ((s32)w->slot == w->partner)
+        return;
+    // the original does not check the partner slot
+    if ((u32)w->partner >= 4)
+        VP_UNDECOMPILED("partner_in_move: partner slot out of range");
+    const Wrestler *partner = &g_wrestlers[w->partner];
+    s16 offset = (s16)((u16)partner->state - state::PinAttacker);  // lhu, -71, sign-extended; then an unsigned < 69 (jump table 0x80157F00)
+    if ((u32)(s32)offset >= 69)
+        return;
+    switch (offset) {
+    case state::PinAttacker - 71:           // 71 0x47
+    case state::GroundHoldAttacker - 71:    // 75 0x4B
+    case state::PinFromMoveAttacker - 71:   // 77 0x4D
+    case state::RearLiftAttacker - 71:      // 136 0x88
+    case state::CarryAttacker - 71:         // 138 0x8A
+    {
+        s32 opp_slot = partner->opponent;
+        // the original does not check the partner's opponent slot
+        if ((u32)opp_slot >= 4)
+            VP_UNDECOMPILED("partner_in_move: partner's opponent slot out of range");
+        w->opponent = g_wrestlers[opp_slot].partner;
+        return;
+    }
+    case state::PinDefender - 71:           // 72 0x48
+    case state::GroundHoldDefender - 71:    // 76 0x4C
+    case state::PinFromMoveDefender - 71:   // 78 0x4E
+    case state::RearLiftDefender - 71:      // 137 0x89
+    case state::CarryDefender - 71:         // 139 0x8B
+        w->opponent = partner->opponent;
+        return;
+    default:
+        return;
+    }
+}
 }  // namespace vpw2

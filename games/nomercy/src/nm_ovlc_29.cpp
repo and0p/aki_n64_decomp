@@ -1,8 +1,7 @@
 // ovl_c (the menus) 0x801278DC-0x80128D2C: menu item drawers. Kind 0x51, a labelled value field (a wrestler's
 // name, a stored string, a number such as height / weight, or a choice from a text list) with its drop-down list
 // while it is open; kind 0x88, the Pay Per View card's header rows drawn as items; kind 0x55, an option row (label,
-// current value, side caps). Static decomp from the asm (ovl_c IDA build), not yet run against a recording; nothing
-// calls these yet.
+// current value, side caps). Static decomp from the asm (ovl_c IDA build); nothing calls these yet.
 #include "nm_ovlc_29.h"
 #include "nm_ovla_01.h"            // tab16_offsets_apply (0x800DAC40)
 #include "nm_ovla_04.h"            // text_id_resource (0x800DD6C4), text_id_string (0x800DD740)
@@ -216,7 +215,7 @@ void menu_field_list_draw(u32 *dl, u32 item, s32 open, s32 mode, s32 x_right, s3
 
 // N64 0x80127DCC: item kind 0x51, a labelled value field (bit 0x80 of the kind word fades it with the timer +72).
 // k = kind & 0xFF7F picks what it shows (the string s2, the list mode s4, text flags from 0x8030):
-//   0x5100 a wrestler's short name: string_get_a(+98 & 0xFFF, bank (+98 >> 12) & 3); label text kind
+//   0x5100 a wrestler's full name: string_get_a(+98 & 0xFFF, bank (+98 >> 12) & 3); label text kind
 //          0xF072 + bank;
 //   0x5101 the string *0x80106510; 0x5102 / 0x5103 the strings at 0x80105E18 / 0x80105E3A;
 //   0x5104 the number +116 (flags | 0x800; text 0xF316 when >= 96), list mode 0;

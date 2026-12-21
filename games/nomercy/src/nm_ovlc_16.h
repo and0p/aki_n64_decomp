@@ -1,6 +1,5 @@
 // Declarations for nm_ovlc_16.cpp: ovl_c (menus, match set-up) set-up screen header graphics, the three-card mode
 // picker and the set-up tab bar (MATCH / PLAYER / ARENA / RULES / BELT ...) display lists (0x8011851C-0x801196E8).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

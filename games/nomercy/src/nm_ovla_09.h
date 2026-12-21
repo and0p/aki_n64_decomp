@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_09.cpp: ovl_a 0x800E347C-0x800E459F, the menus' side of the game save (the save image
 // pointed to by 0x800F6134): wrestler edits, rule presets, the Pay Per View card, the saved tournament, the seven
-// 52-byte records at 0x800A3EB0, the 24 set-up presets (0x801582C8) and the money counter. Static decomp, not yet run against a recording.
+// 52-byte records at 0x800A3EB0, the 24 set-up presets (0x801582C8) and the money counter.
 #pragma once
 #include "nm_funcs.h"
 

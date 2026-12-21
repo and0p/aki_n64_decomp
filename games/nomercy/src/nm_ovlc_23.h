@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_23.cpp: ovl_c (the menus) 0x8012096C-0x80121BA0: menu item drawers for kinds 0x31,
 // 0x33, 0x34 (wrestler rows, the wrestler list, the Pay Per View card list), 0x7B (an icon panel), 0x7C (a six-line
-// text panel with a cursor box) and 0x83, plus their helpers. Static decomp, not yet run against a recording.
+// text panel with a cursor box) and 0x83, plus their helpers.
 #pragma once
 #include "nm_funcs.h"
 

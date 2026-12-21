@@ -1,6 +1,7 @@
 // rv_math.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_math.cpp; checked against the
 // machine code only.
 #include "rv_funcs.h"
+#include "rv_libultra.h"
 
 namespace revenge {
 
@@ -153,4 +154,214 @@ f32 sinf_n64(f32 x) {
     return 0.0f;  // f32 at 0x8003B630
 }
 
+// N64 0x80003A3C: atan2f(x, z) as the game uses it: the angle of (x, z) measured from +z. The arctangent (a
+// continued fraction of 8 terms) is inlined twice, once per sign of x.
+// No Mercy: atan2f_n64 (0x800055D8), which calls atanf_n64 (0x800054E0). Same arithmetic: the |t| > 1 tests are
+// f32 compares here (f64 in No Mercy), and each term's numerator is (f32)(n * n) * t * t with n an integer, the
+// denominator (f32)(2n + 1) + frac; all exact, so no numeric difference found.
+// - x == 0: 0 when z >= 0 (compared in double), else pi (0x40490FDB).
+// - t = z / x; |t| > 1: t = 1 / t and flip = sign; a = t / (frac + 1), then pi/2 - a or -pi/2 - a in double
+//   (rounded to f32) when flipped.
+// - x >= 0: (f32)(pi/2 - a); x < 0: (f32)-(a + pi/2), both in double.
+// Static helper: the inlined arctangent (no N64 address of its own; both copies are the same code).
+static f32 atan2f_n64(f32 t) {
+    s32 flip;
+    if (1.0f < t) {
+        flip = 1;
+        t = 1.0f / t;
+    } else if (t < -1.0f) {
+        flip = -1;
+        t = 1.0f / t;
+    } else {
+        flip = 0;
+    }
+    f32 frac = 0.0f;
+    s32 odd = 17;
+    for (s32 n = 8; n > 0; n--) {
+        f32 num = (f32)(n * n) * t;
+        num = num * t;
+        f32 den = (f32)odd + frac;
+        odd -= 2;
+        frac = num / den;
+    }
+    f32 result = t / (frac + 1.0f);
+    if (flip > 0)
+        return (f32)(1.5707963267948966 - (f64)result);   // 0x8003B0C0 / 0x8003B0D8
+    if (flip < 0)
+        return (f32)(-1.5707963267948966 - (f64)result);  // 0x8003B0C8 / 0x8003B0E0
+    return result;
+}
+
+f32 atan2f_n64(f32 x, f32 z) {
+    if ((f64)x == 0.0) {
+        if (0.0 <= (f64)z)
+            return 0.0f;
+        return 3.14159274f;  // 0x40490FDB
+    }
+    f32 t = z / x;
+    if (0.0 <= (f64)x)
+        return (f32)(1.5707963267948966 - (f64)atan2f_n64(t));  // 0x8003B0D0
+    return (f32)-((f64)atan2f_n64(t) + 1.5707963267948966);      // 0x8003B0E8
+}
+
+// N64 0x800D36B4: out = b - a, componentwise, written x, z, y.
+void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
+    out->x = b->x - a->x;
+    out->z = b->z - a->z;
+    out->y = b->y - a->y;
+}
+
+// N64 0x800D3744: the length and angle (4096 a turn, truncated) of the x / z vector (x, z).
+void vec_to_polar(f32 x, f32 z, f32 *length, s32 *angle) {
+    *length = sqrtf_n64(x * x + z * z);
+    *angle = (s32)((f64)atan2f_n64(x, z) * 651.8986469044033);  // 0x800E6B88: 4096 / 2pi
+}
+
+// N64 0x800D3838: out.x / out.z = (to - from) per frame: the x / z difference, divided by `frames` when it is
+// not 0; out.y is not written.
+void vec_xz_step(const Vec3 *from, const Vec3 *to, s16 frames, Vec3 *out) {
+    out->x = to->x - from->x;
+    out->z = to->z - from->z;
+    if (frames != 0) {
+        f32 n = (f32)(s32)frames;
+        f32 x = out->x / n;
+        f32 z = out->z / n;
+        out->x = x;
+        out->z = z;
+    }
+}
+
+// N64 0x800D3890: the x / z distance from `from` to `to`, returned; when `out` is not null it gets the record
+// {dx, distance, dz, angle (s32, 4096 a turn, truncated)}.
+f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
+    struct {
+        f32 dx;
+        f32 distance;
+        f32 dz;
+        s32 angle;
+    } record;  // sp+16
+    f32 dx = to->x - from->x;
+    record.dx = dx;
+    f32 dz = to->z - from->z;
+    record.dz = dz;
+    record.distance = sqrtf_n64(dx * dx + dz * dz);
+    record.angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);  // 0x800E6B98: 4096 / 2pi
+    if (out != nullptr)
+        std::memcpy(out, &record, 16);
+    return record.distance;
+}
+
+// N64 0x800D3940: the 12-bit x/z angle from `from` to `to`. The distance is computed too (sqrtf) but only
+// kept in a stack record that is never read; the angle is what is left in v0.
+// - dx = to.x - from.x, dz = to.z - from.z; distance = sqrt(dx*dx + dz*dz) (f32).
+// - angle = atan2(dx, dz) in radians, times 4096 / (2*pi) in f64, truncated toward zero.
+s32 angle_to(const Vec3 *from, const Vec3 *to) {
+    f32 dx = to->x - from->x;
+    f32 dz = to->z - from->z;
+    f32 dx_squared = dx * dx;
+    f32 distance = sqrtf_n64(dx_squared + dz * dz);
+    (void)distance;  // stored at sp+20 with dx / dz / angle; the record is not used
+    f32 radians = atan2f_n64(dx, dz);  // atan2 (No Mercy's atan2f_n64)
+    return (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BA0
+}
+
+// N64 0x800D39C4: distance and 12-bit angle in the x/y plane from `from` to `to`. Returns the distance;
+// when `out` is not null, writes the 16-byte record {dx, dy, distance, angle} there.
+// - dx = to.x - from.x, dy = to.y - from.y; distance = sqrt(dx*dx + dy*dy) (f32).
+// - angle = atan2(dx, dy) times 4096 / (2*pi) in f64, truncated.
+f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out) {
+    struct {
+        f32 dx;
+        f32 dy;
+        f32 distance;
+        s32 angle;
+    } rec;  // sp+16
+    f32 dx = to->x - from->x;
+    rec.dx = dx;
+    f32 dy = to->y - from->y;
+    f32 dx_squared = dx * dx;
+    rec.dy = dy;
+    rec.distance = sqrtf_n64(dx_squared + dy * dy);
+    f32 radians = atan2f_n64(dx, dy);  // atan2 (No Mercy's atan2f_n64)
+    rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BA8
+    if (out)
+        std::memcpy(out, &rec, 16);  // four word copies
+    return rec.distance;
+}
+
+// N64 0x800D3A74: distance and 12-bit angle in the y/z plane from `from` to `to`. Returns the distance;
+// when `out` is not null, writes the 16-byte record {distance, dy, dz, angle} there (all of `from` / `to`
+// is read before `out` is written, so `out` may be `to`).
+// - dz = to.z - from.z, dy = to.y - from.y; distance = sqrt(dy*dy + dz*dz) (f32).
+// - angle = atan2(dy, dz) times 4096 / (2*pi) in f64, truncated.
+f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
+    struct {
+        f32 distance;
+        f32 dy;
+        f32 dz;
+        s32 angle;
+    } rec;  // sp+16
+    f32 dz = to->z - from->z;
+    rec.dz = dz;
+    f32 dy = to->y - from->y;
+    f32 dz_squared = dz * dz;
+    rec.dy = dy;
+    f32 dy_squared = dy * dy;
+    rec.distance = sqrtf_n64(dy_squared + dz_squared);
+    f32 radians = atan2f_n64(dy, dz);  // atan2 (No Mercy's atan2f_n64)
+    rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BB0
+    if (out)
+        std::memcpy(out, &rec, 16);  // four word copies
+    return rec.distance;
+}
+
+// N64 0x800D3B24: whether `to` is within `reach` of `from` in the x/z plane (distance <= reach; 0 for a
+// NaN distance). When `out` is not null, writes the 16-byte record {dx, distance, dz, angle} there (the
+// same record as vec_xz_dist_angle's).
+// - dx = to.x - from.x, dz = to.z - from.z; distance = sqrt(dx*dx + dz*dz) (f32).
+// - angle = atan2(dx, dz) times 4096 / (2*pi) in f64, truncated.
+u8 point_in_reach(const Vec3 *from, const Vec3 *to, f32 reach, void *out) {
+    struct {
+        f32 dx;
+        f32 distance;
+        f32 dz;
+        s32 angle;
+    } rec;  // sp+16
+    f32 dx = to->x - from->x;
+    rec.dx = dx;
+    f32 dz = to->z - from->z;
+    f32 dx_squared = dx * dx;
+    rec.dz = dz;
+    rec.distance = sqrtf_n64(dx_squared + dz * dz);
+    f32 radians = atan2f_n64(dx, dz);  // atan2 (No Mercy's atan2f_n64)
+    rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BB8
+    if (out)
+        std::memcpy(out, &rec, 16);  // four word copies
+    return rec.distance <= reach ? 1 : 0;  // c.le.s
+}
+
+// N64 0x800D3BF8: whether `to` is within `reach` of `from` in the x/y plane (distance <= reach; 0 for a
+// NaN distance). When `out` is not null, writes the 16-byte record {dx, dy, distance, angle} there (the
+// same record as vec_xy_dist_angle's).
+// - dx = to.x - from.x, dy = to.y - from.y; distance = sqrt(dx*dx + dy*dy) (f32).
+// - angle = atan2(dx, dy) times 4096 / (2*pi) in f64, truncated.
+u8 point_in_reach_xy(const Vec3 *from, const Vec3 *to, f32 reach, void *out) {
+    struct {
+        f32 dx;
+        f32 dy;
+        f32 distance;
+        s32 angle;
+    } rec;  // sp+16
+    f32 dx = to->x - from->x;
+    rec.dx = dx;
+    f32 dy = to->y - from->y;
+    f32 dx_squared = dx * dx;
+    rec.dy = dy;
+    rec.distance = sqrtf_n64(dx_squared + dy * dy);
+    f32 radians = atan2f_n64(dx, dy);  // atan2 (No Mercy's atan2f_n64)
+    rec.angle = (s32)((f64)radians * 651.8986469044033);  // f64 at 0x800E6BC0
+    if (out)
+        std::memcpy(out, &rec, 16);  // four word copies
+    return rec.distance <= reach ? 1 : 0;  // c.le.s
+}
 }  // namespace revenge

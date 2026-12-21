@@ -19,8 +19,8 @@ WWF WrestleMania 2000 (USA, V1.2). Match overlay ovl_d (text 0x800E1B90-0x8014C6
 | CPU AI modes named | 125 of 125 table entries |
 | Globals named (`[[data]]`) | 318 |
 | Enums (`[[enum]]`) | 57 |
-| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 69 / 1169 / 216 |
-| Pages in docs/ | 4 |
+| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 68 / 1169 / 216 |
+| Pages in docs/ | 1 |
 
 A function counts as decompiled when its symbol entry names the C++ file that holds it (`decomp_status.py`
 writes that from the `// N64` tags). "Run by a recording" is only ever set for No Mercy, the one game whose

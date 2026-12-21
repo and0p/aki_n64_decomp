@@ -1,7 +1,6 @@
 // Declarations for nm_main_text_objects.cpp: main-segment text objects (0x800090CC-0x8000A4DC): rendering a string into a
 // 4-bit bitmap (colour codes, italics, outline / glow passes), number formatting, the 128-slot text table
-// (create, release, discard), the text TLUT display list and the font file loader. Static decomp, not yet run
-// against a recording.
+// (create, release, discard), the text TLUT display list and the font file loader.
 #pragma once
 #include "nm_funcs.h"
 #include "nm_strings.h"

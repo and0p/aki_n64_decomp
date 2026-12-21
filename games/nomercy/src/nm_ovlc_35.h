@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_35.cpp: ovl_c (the menus) 0x8012E2F4-0x8012F518: the Royal Rumble line-up screen
 // (screen 8), the entrant-count screen (screen 9), the options screen's enter / cancel and item labels (screen 18),
-// and game mode 15's ranking tournament (stages, places 0x800A97F8, the entrant map 0x800A9808). Static decomp, not
-// yet run against a recording.
+// and game mode 15's ranking tournament (stages, places 0x800A97F8, the entrant map 0x800A9808).
 #pragma once
 #include "nm_funcs.h"
 

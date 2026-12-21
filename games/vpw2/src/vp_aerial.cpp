@@ -27,7 +27,7 @@ namespace vpw2 {
 // - Then the turnbuckle dives re-pick the landing place past z 230 (flags5c 0x40 near the middle x,
 //   else the floor and down 90).
 // No Mercy: dive_aim (0x80138F54).
-// - No ladder (No Mercy's flags_ea 0x80 / location 0x08 paths and the dive_aim_target re-aim are gone;
+// - No ladder (No Mercy's flags_ea 0x80 / location 0x08 paths and the dive_aim_target table landing are gone;
 //   flags_ea is set to 0x40 outright, not keeping 0x08).
 // - State 0x80 (No Mercy 0x77) picks bit 0x40 or 0x08 by state_counter 0x02 and writes 7 / 1 to +0x2CE.
 // - The into-the-ring states take 60 with no step_vec.y, the onto-the-floor ones always 60 and
@@ -454,7 +454,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
         w->act_flags |= act_flags::Perched;
         w->flags5c |= (flags5c::Aerial | flags5c::AtCornerPost);
         w->flags8a |= flags8a::HeadLook;
-        if (match_can_interrupt())  // No Mercy's match_can_interrupt
+        if (match_play_stopped())  // No Mercy's match_play_stopped
             w->state_counter |= 2;
         if (ctx->pressed & btn::R)
             w->state_counter |= 2;
@@ -1214,4 +1214,72 @@ void state_7E_apron_dive(WrestlerCtx *ctx) {
     }
 }
 
+// N64 0x8014BB98: state 0x80, an aerial in the style of state_7B's.
+// - Step 0: starts w's move (move_num) from ctx->slot, plays anim_style(w, 0) and slides into place
+//   (pair_scripted_place).
+// - Step 1: waits for the slide.
+// - Step 2: clears w's slot bit in the frame bits and, on a hit (special_move_kind), counts it and goes
+//   to step 3.
+// - Steps 2-3: the height past the hold frame (wrestler_slide), the flight (aerial_step, aimed). At
+//   the end of the animation a landing without a hit (still step 2) gives the move's spirit, hurts w
+//   if it lands lying (generic move 35) and settles the pose; after a hit the settle state 0x33.
+void state_80_apron_to_ring_move(WrestlerCtx *ctx) {
+    Wrestler *w = ctx->self;
+    switch (w->state_step) {
+    case 0:
+        wrestler_start_move(w, ctx->slot, w->move_num);
+        wrestler_set_anim(w, anim_style(w, 0), 3);
+        pair_scripted_place(w, nullptr, 0);
+        w->state_step++;
+        [[fallthrough]];
+    case 1:
+        if (pair_slide_step(w, nullptr))
+            w->state_step++;
+        return;
+    case 2:
+        // 0x80174EF4: the frame bits (No Mercy's g_frame_bits); 0x801543BC: the per-slot bits
+        // (No Mercy's A_SLOT_BITS)
+        mem_w32(A_FRAME_BITS, mem_u32(A_FRAME_BITS) & ~mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot));
+        // ? the original never sets a2 (the kind) here: special_move_kind gets whatever the
+        // caller of the state handler left in a2
+        if (special_move_kind(w, ctx->rec_a, 0)) {
+            stats_count(w, 0);
+            w->state_step++;
+        }
+        [[fallthrough]];
+    case 3: {
+        // the height past the hold frame (No Mercy's aerial_height(w, 0), inlined)
+        s32 slide = 0;
+        f32 scale;
+        if ((s32)w->anim_player[9] < w->anim_frame) {
+            scale = (f32)((f64)((f32)w->anim_frames_left /
+                                (f32)((s32)w->anim_player[4] - (s32)w->anim_player[9])) * 8.0 + 6.0);
+            slide = 1;
+        }
+        if (slide) {
+            wrestler_slide(w, scale);
+            if (pose_lying(w))
+                w->flags8a |= (flags8a::InMove | flags8a::Sliding);
+        }
+        aerial_step(w, ctx->rec_a, 1);
+        if (w->anim_frames_left > 0)
+            return;
+        anim_end_apply(w);
+        if (w->state_step == 2) {
+            // no hit: the move's spirit (record +0x18), and a landing lying down hurts w itself
+            wrestler_add_spirit(w, mem_s8(w->move + 0x18));
+            if (pose_lying_set_flags(w)) {
+                wrestler_set_generic_move(w, 35);
+                apply_damage(w, w, w);
+            }
+            wrestler_settle_pose(w);
+        } else {
+            wrestler_set_state_now(w, state::SettleAfterAnimation);  // 0x33 settle
+        }
+        return;
+    }
+    default:
+        return;
+    }
+}
 }  // namespace vpw2

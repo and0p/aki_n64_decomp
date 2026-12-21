@@ -1,6 +1,5 @@
 // Main segment 0x80006B40-0x80007F94: converting a wrestler's packed data to and from the 55 edit-screen choices,
 // unpacking a packed move set into a 292-entry list, and small text helpers (font codes, Shift-JIS, hex digits).
-// A static decomp from the asm; not yet run against a recording.
 #include "nm_main_wrestler_data.h"
 #include "nm_main_pads.h"
 

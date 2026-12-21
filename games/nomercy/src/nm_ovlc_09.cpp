@@ -1,8 +1,7 @@
 // ovl_c (the menus) 0x801104E8-0x80111158: the match set-up screens. The hint line under a set-up screen, a numeric
 // spinner, the L / R page switch between set-up screens (Royal Rumble kind, title at stake, rules; it writes the game
 // mode, the category word and the Pay Per View card's rules), the screen's input handler, placing the title holders
-// in the selection slots, and entering a roster-select screen. Static decomp from the asm (ovl_c IDA build), not yet
-// run against a recording.
+// in the selection slots, and entering a roster-select screen. Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_09.h"
 #include "nm_libultra.h"        // mem_copy
 #include "nm_main_attires.h"    // wrestler_roster_word

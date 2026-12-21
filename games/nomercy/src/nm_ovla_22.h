@@ -1,7 +1,6 @@
 // Declarations for nm_ovla_22.cpp: ovl_a 0x800F1B90-0x800F2934 (shared menu / mode code, first overlay slot): the
 // sliding info panels the Championship screen (and a prompt of nm_ovla_16) shows: the page request, the 13 panel
 // records' fade / slide, each panel's contents, the branch-map panel, and the screen's overlay draw.
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

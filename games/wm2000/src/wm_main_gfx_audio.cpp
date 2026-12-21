@@ -89,7 +89,7 @@ s32 music_is_playing() {
 
 // N64 0x80004000: LZSS unpacker (4096-byte window, matches of 3-18 bytes). src: u32 output size, then the stream:
 // a flag byte per 8 items, bit set = a literal byte, clear = two bytes, a 12-bit window position (low byte, high
-// nibble of the second byte; stored 18 ahead) and length - 3 (low nibble). Window positions before the output
+// nibble of the second byte; stored 18 behind) and length - 3 (low nibble). Window positions before the output
 // start give 0.
 // No Mercy: lzss_decode (0x80003D64). The size and all loop compares are unsigned here (sltiu / sltu).
 // - zero the first min(size, 4096) output bytes
@@ -211,4 +211,36 @@ void music_effect_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
     mem_w32(0x8003BAE4, (u32)vol16);     // music volume (No Mercy: A_MUSIC_VOL), sign-extended, a 32-bit store
 }
 
+// N64 0x80003BD4: sets the songs' master volume: ignored when (s8)vol is negative; above 87 it is 87. Stores
+// vol << 8 (low byte | 0xFF when nonzero) at s16 0x800571F4 and hands it to func_80022B48(2, ...).
+void music_master_volume_set(s32 vol) {
+    s32 v = vol;
+    s32 b = (s8)vol;
+    if (b < 0)
+        return;
+    if (!(b < 88))
+        v = 87;
+    s32 w = (s32)((u32)v << 24) >> 16;  // (s8)v << 8
+    mem_w16(0x800571F4, (u16)w);  // songs master volume (No Mercy's A_MUSIC_MASTER)
+    if (w != 0)
+        mem_w16(0x800571F4, (u16)(w | 0xFF));
+    func_80022B48(2, mem_s16(0x800571F4));
+}
+
+// N64 0x80003C48: sets the music volume (word 0x8003BAE4) and the music handle's volume (func_800231E4) when it
+// changes. (s16)vol below 0 is 0, above 256 is 256.
+void music_volume_set(s32 vol) {
+    s32 v = vol;
+    s32 s = (s16)vol;
+    if (s < 0)
+        v = 0;
+    else if (!(s < 257))
+        v = 256;
+    v = (s16)v;
+    if (v == mem_s32(0x8003BAE4))  // music volume (No Mercy: A_MUSIC_VOL), a word here
+        return;
+    u32 handle = mem_u32(0x8003BAE0);  // music handle
+    mem_w32(0x8003BAE4, (u32)v);       // stored in the jal delay slot: before the call
+    func_800231E4(handle, (s16)v);
+}
 }  // namespace wm2000

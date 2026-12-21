@@ -293,4 +293,86 @@ void wrestler_model_reload(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s
     model_scale_apply(ss);
 }
 
+// N64 0x80008810: one-time setup of the model and animation system at boot. On the first call (u32 0x80030830
+// nonzero, cleared here) reads the first four bytes of each of the 4017 animation files 3641-7657 into the u16
+// pair table 0x800669CC + 4 x file (frame count at +2). Then loads the animation record file 527 (A_ANIM_RECORDS),
+// sets up the four slots' 252-byte animation stream records (0x800706A8) with a 25088-byte stream buffer each,
+// their three message queues and their rope bytes, builds 19 translation matrices from the byte pairs at
+// 0x800307C2, opens the cartridge's PI handle and turns animation sounds on.
+// - First call: a 4-byte buffer; for files 3641-7657: file_lookup, rom_dma 4 bytes from the file's ROM address,
+//   its two u16s to 0x8006A2B0 + 4 x i / +2, anim_frame_count(file) (result unused); the buffer is freed.
+// - File 527: heap_alloc(size) to A_ANIM_RECORDS, file_read into it.
+// - Slots 0-3: stream buffer heap_alloc(25088) to 0x800485A0 + 4 x slot; the stream record's +0 = 1, +2 = 0,
+//   +4 = -1, +0x18 = -1, +0x1A = -1; queues +0x5C (message +0x8C), +0x90 (message +0xF0), +0xA8 (message +0xF4),
+//   one message each; +0xF8 = +0xFA = 0; A_LIMB_ROPE[slot][1..7] = -1 and A_LIMB_ROPE_SIDE[slot][1..7] = 0.
+// - Matrices 0x80074EC0 + 64 x m (m 0-18): mtx_translate(-(f32)s8 [0x800307C2 + 2 m],
+//   -(f32)s8 [0x800307C3 + 2 m], 0) (the s8 pairs at 0x800307C0, pair 0 unused).
+// - osCartRomInit's handle to 0x8004859C; s16 0x8006E440 (No Mercy A_ANIM_SOUND_ON) = 1.
+void anim_system_init() {
+    if (mem_u32(0x80030830) != 0) {  // u32: the animation frame-count table still to be read
+        const u32 buf = heap_alloc(4);
+        for (u32 i = 0; i < 4017; i++) {
+            u32 info[4];  // sp+16: file_lookup's record (info[0] the ROM address)
+            file_lookup(info, (u16)(3641 + i));
+            rom_dma(info[0], buf, 4);
+            // 0x800669CC + 4 x file: per animation file, two u16 from its header (+2 the frame count)
+            mem_w16(0x8006A2B0 + 4 * i, mem_u16(buf + 0));
+            mem_w16(0x8006A2B2 + 4 * i, mem_u16(buf + 2));
+            anim_frame_count((s16)(3641 + i));  // reads the entry back; result unused
+        }
+        heap_free(buf);
+        mem_w32(0x80030830, 0);
+    }
+    u32 info[4];       // sp+32
+    u32 read_info[4];  // sp+48
+    file_lookup(info, 527);
+    const u32 records = heap_alloc(info[2]);
+    mem_w32(A_ANIM_RECORDS, records);
+    file_read(read_info, 527, records);
+    for (u32 slot = 0; slot < 4; slot++) {
+        const u32 stream = 0x800706A8 + 252 * slot;  // the slot's animation stream record
+        mem_w32(0x800485A0 + 4 * slot, heap_alloc(25088));  // the slot's stream data buffer
+        mem_w16(stream + 0x00, 1);
+        mem_w16(stream + 0x02, 0);
+        mem_w16(stream + 0x04, 0xFFFF);
+        mem_w16(stream + 0x18, 0xFFFF);
+        mem_w16(stream + 0x1A, 0xFFFF);
+        osCreateMesgQueue(stream + 0x5C, stream + 0x8C, 1);  // 0x80070704 / 0x80070734
+        osCreateMesgQueue(stream + 0x90, stream + 0xF0, 1);  // 0x80070738 / 0x80070798
+        osCreateMesgQueue(stream + 0xA8, stream + 0xF4, 1);  // 0x80070750 / 0x8007079C
+        mem_w16(stream + 0xF8, 0);  // 0x800707A0
+        mem_w16(stream + 0xFA, 0);  // 0x800707A2
+        for (u32 j = 1; j < 8; j++) {
+            mem_w8(A_LIMB_ROPE + 8 * slot + j, 0xFF);
+            mem_w8(A_LIMB_ROPE_SIDE + 8 * slot + j, 0);
+        }
+    }
+    for (u32 k = 1; k < 20; k++) {
+        // 0x800307C0: s8 (x, y) pairs, pair k used for matrix k - 1; 0x80074EC0: 64-byte matrices
+        const s32 px = mem_s8(0x800307C0 + 2 * k);
+        const s32 py = mem_s8(0x800307C0 + 2 * k + 1);
+        mtx_translate(0x80074EC0 + 64 * (k - 1), (f32)(-px), (f32)(-py), 0.0f);
+    }
+    mem_w32(0x8004859C, osCartRomInit());  // the cartridge's PI handle
+    mem_w16(0x8006E440, 1);                // animation sounds on (No Mercy A_ANIM_SOUND_ON)
+}
+
+// N64 0x8000DC50: asks for the slot's model to be changed to `roster`. When the slot's model is loaded (step byte
+// 0x800566E8[slot] < 0) and its model name id (0x800566E0[slot]) differs, stores the new id, restarts the load
+// (step 0) and hides the slot's nodes (mode byte of node 1 | 0x80). Returns 1 while the slot is still loading
+// (step >= 0), else 0.
+u32 wrestler_model_set_name(s16 slot, s16 roster) {
+    s32 s = slot;
+    u32 step = 0x800566E8u + (u32)s;  // s8[4]: each slot's model-load step, -1 when loaded
+    if (mem_s8(step) < 0) {
+        u32 name = 0x800566E0u + 2u * (u32)s;  // s16[4]: each slot's model name id
+        if ((s32)roster != (s32)mem_s16(name)) {
+            mem_w16(name, (u16)roster);
+            mem_w8(step, 0);
+            // node 1's draw mode byte (+24) of the slot's render nodes, with the hidden bit set
+            wrestler_nodes_mode_set(s, (u8)(mem_u8(A_MODEL_NODES + 5060u * (u32)s + 220u + 24u) | 0x80));
+        }
+    }
+    return (u32)(~(s32)mem_s8(0x800566E8u + (u32)s)) >> 31;
+}
 }  // namespace revenge

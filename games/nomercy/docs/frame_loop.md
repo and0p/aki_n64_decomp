@@ -25,31 +25,32 @@ differ; frame-exactness does not depend on it.
 A switch on the phase word `0x801591FC` (0-4):
 
 - **Phase 0, set-up:** buffers reset, `g_match_minutes` and the flag blocks cleared, the count-out
-  set up (`countout_tick(0)`), objects cleaned up, `match_init_wrestlers` (start positions; some
-  start-table entries walk a wrestler in through `state_BE_walk_in`, 20 frames). Then a 30-frame
-  wait (`0x801591E0`) and phase 1, where empty slots, slots with `flags_e9 0x02` and run-ins (state
-  0xA3) are hidden.
-- **Play, every frame** (unless `0x80162A7C` bit 1, the replay of a pause or a match's end, which runs `match_frame_extras` instead):
+  set up (`countout_tick(0)`), objects cleaned up, `match_init_wrestlers` (start positions; after
+  an area change, the new area's door, where the mover and a partner brought along come in through
+  `state_BE_walk_in`). Then phase 1, a
+  wait counted down from 30 (`0x801591E0`) at whose start empty run-in slots (roster_id -1 and `flags_e9 0x02`)
+  and run-ins (state 0xA3) are hidden.
+- **Play, every frame** (unless `0x80162A7C` bit 1, a move's instant replay or the end-of-match replay, which runs
+  `match_frame_extras` instead):
   1. `run_in_check`: interference rolls;
   2. `wrestlers_update_all(1)`: every wrestler's state handler (and the CPU, below);
   3. `referee_count_tick`: the pin count;
   4. `match_clock_tick`: the clock and the time limit (non-zero goes to phase 3);
   5. `countout_tick(2)`: the count-out (non-zero goes to phase 3);
-  6. `match_end` for **one** fall cause a frame, in this order: 0x08 pin, 0x40 TKO, 0x20
+  6. `match_end` for each fall cause in turn, in this order: 0x08 pin, 0x40 TKO, 0x20
      submission, 0x10 over the top, 0x100 last one standing, 0x200 guest referee call, 0x400 DQ,
-     0x800 ladder, 0x1000 cage escape (the first that acts goes to phase 3);
-  7. `match_events`.
+     0x800 ladder, 0x1000 cage escape (the first that returns non-zero goes to phase 3).
 - **Phase 3, after a decisive frame** (one frame): play moves on to it through a shared "phase + 1" exit
   whenever `match_clock_tick`, the count-out or `match_end` reports that it acted (the set-up phase 1 uses
   the same exit). It runs `match_events`, then sets the stop bit 0x8016B599 0x40 (standing wrestlers stop
   fighting and face their opponents, climbers drop down through 0xC7; `movement.md`); when 0x8016B599 0x10
-  is set (`match_end_start` under g_match_type 0x2000000) it skips the stop bit and starts the phase
+  is set (`match_clock_tick` at the time limit under g_match_type 0x2000000) it skips the stop bit and starts the phase
   timer 0x801591E4 at 150 instead.
   Then phase 4.
 - **Phase 4, after the bell:** the wrestlers keep updating (`wrestlers_update_all`) while the timer
   0x801591E4 counts up. After **180 frames** under g_match_type 0x2000000, otherwise after **270** (held
   there while 0x80162A7C bit 0x100 is set), the timer jumps to 30000, which sets
-  0x8016B599 0x80 and closes the match (per-slot results go to 0x80097FBE). So falls that do not end
+  0x8016B599 0x80 and closes the match (per-slot results go to 0x80097FB8). So falls that do not end
   the match never get here: `match_end` only reports the deciding one.
 
 The fall rules, count-out, clock and run-ins are in `match_rules.md`.
@@ -88,8 +89,9 @@ A+B held (the lunge).
 
 **Z: CPU / manual control** (read 2026-11-02, `wrestler_tick`): pressing Z while a C button is held
 toggles the slot's flags_e9 0x08 and clears its AI block (mode 0), switching it between the player and
-the CPU; team matches (type 0x1000), elimination (0x4000) and survival limit it through 0x8016B9CC bit 0x01
-and the slot's flags. The buttons go through `input_remap` (the button configuration) first.
+the CPU. Unless 0x8016B9CC bit 0x01 is set (nothing found sets it) it is refused in tag, triple threat, cage and
+handicap matches, in singles except for a ringside or run-in ally outside the Championship, and in elimination
+with a time-limit decision, the Championship or the survival rule. The buttons go through `input_remap` (the button configuration) first.
 
 **C-right: changing focus** (`opponent_switch_nearest`, from standing, getting up and the ladder): a newly pressed
 C-right sorts the other wrestlers by distance, skips the partner and the current opponent, and makes
@@ -122,25 +124,29 @@ it does nothing until `anim_frames_left` < 2, then by its bits: 0x40 applies gen
 0x8014DB00[bits & 0x3F] to the opponent; 0x2000 applies the current move's damage to the opponent (with
 0x4000 the opponent's to itself); 0x400 tries a chain (`move_chain_check`; a chain returns at once);
 0x80 counts a statistic (0x100: the opponent's); then always ends the animation and unpairs; 0x200
-settles by the end pose (with 0x800 also `move_aftermath_check`, bleeding / TKO; 0x1000 on itself);
-otherwise it goes to state 0x30. So a move called with 0x2000 lands its damage at the end of its animation; strikes apply theirs at
-the hit (`strike_land`), and some states and animation frame events apply it earlier themselves.
+settles by the end pose (with 0x800 also `move_aftermath_check`, bleeding / TKO, on itself, for its own move or with
+0x1000 the opponent's); otherwise it goes to state 0x30. So a move called with 0x2000 lands its damage at the end of its
+animation; strikes apply theirs at the hit (`strike_land`), and some states and animation frame events apply it earlier
+themselves.
 
 ## After a move: state 0x30 and end_pose
 
 Moves and many animations end by setting `end_pose` (+0xE2, the pose the animation ended in) and
 going to **0x30** (`state_30_settle`), which picks the next state from the pose: standing, getting
-up, lying (0x31), off balance (0x33) and so on; on a ladder (location 0x08) 0xAE / 0xB1.
-`wrestler_settle_pose` does the same directly. In RAM 0x30 lasts one frame.
+up (0x4E / 0x4F, also from a lying pose), off balance (0x33) and so on; on a ladder (location 0x08) 0xAE / 0xB1.
+`wrestler_settle_pose` sets the state directly for an
+off-balance, dazed or lying (0x31) pose, and goes to 0x30 for a standing or crouching one. In RAM 0x30 lasts one frame.
 
 `state_30_settle` (read 2026-11-02): on a ladder (location 0x08) it goes to 0xAE (or 0xB1). **Step 0**
 copies the animation's end pose (anim player +0x2EF) into end_pose and plays the pose's idle by a jump
 table (0x8014E5B8): standing 11745 on the apron (`apron_settle_on_side`), 12804 on the cage wall, 12745 / 12519
 standing, 12171 crouched, 12558 leaning on the ropes, 12092 the corner crouch; poses 20-47 are kneeling
 / lying poses (odd ones set flags8a 0x01, the face-down side) from 0x8014DA98. **Step 1** picks the state
-(0x8014E680): standing → 0x01; poses 20-47 → 0x4E, or 0x4F (count_timer 60) with flags8a 0x10; off
-balance → 0x33; on the ropes → 0x32; the turnbuckle perch → 0x0A (step 3); 0xA5; one case with flags8e 0x40 → 0x50
-at step 5 (12564, a grapple straight from the pose); default 0x01. It clears flags8a 0x10 on the way out.
+(0x8014E680): standing → 0x01; poses 20-47 → 0x4E, or 0x4F with flags8a 0x10; the crouch (pose 2) the same, at step 2
+and with count_timer 60 for 0x4F; off
+balance → 0x33; on the ropes → 0x32; the turnbuckle perch → 0x0A (step 3); 0xA5; a standing pose with flags8e 0x40 (its
+strike was dodged) → 0x50 at step 5 (12564, looking left and right; no grapple is tried); default 0x01. It clears
+flags8a 0x10 on the way out.
 
 ## Moves and animations
 
@@ -160,20 +166,20 @@ at step 5 (12564, a grapple straight from the pose); default 0x01. It clears fla
   0x80159350, increment 0x80159354), returning `(s & 0xFFFFF) / 1000` and rerolling 1000 and up.
 - `rng_main` (0x80036110, state 0x80053780): World Tour's generator, identical machine code. As in the earlier
   games the idle thread calls it in a busy loop (`jal` at 0x80000570), so its sequence depends on spare CPU
-  time; `akiemu --no-idle-rng` turns that call off for replayable traces.
+  time; the replay recordings include those calls.
 - `rng_seed_match(n)` (0x8012DF70, from `match_load`): as in World Tour: s = rng_main(), n more draws,
   inc = rng_main() | 1, then the 32-entry pool (0x80159358) filled with `rng_match`. World Tour passes a
   constant 10 (used as n & 15); No Mercy passes (the sum of the words at 0x800A4038-0x800A4044) & 31, not
   identified yet (code 2026-11-02).
 - `rand_pool_next` (0x8012DFF4): returns the pool entry at `rng_main() & 31` and refills it with
   `rng_match`, as in World Tour. `chance_check(n)` succeeds when that value is <= n, so (n + 1) / 1000.
-- `chance_check(n)`: true with probability n / 1000. `chance_roll(kind, ...)` first turns a stat into a
+- `chance_roll(kind, ...)` first turns a stat into a
   per-mille chance (tables in `damage_and_spirit.md`).
 
 ## The rest of the update pass (decompiled 2026-11-02, `games/nomercy/src/`)
 
 After the four update passes `wrestlers_update_all` turns wrestlers with flags8a 0x200 toward their
-opponents, runs `objects_cleanup` and `objects_wrestler_contact`, sets `g_cpu_flags` (0x8009ED20, 1 for
+opponents, runs `objects_cleanup` and `objects_wrestler_contact`, sets `g_human_flags` (0x8009ED20, 1 for
 each slot the CPU does not play), then:
 
 - `wrestlers_animate`: per wrestler `head_look_update` (the head-look lean toward the opponent,
@@ -190,7 +196,9 @@ each slot the CPU does not play), then:
   `types.h`. The posing modes seen: bit 0 anchor the root, bit 1 blend, bit 2 no re-centring of the
   old pose, bit 3 anchor y as well.
 - `replay_record` (0x8013092C, was wrestlers_collide): the instant-replay ring buffer and its trigger
-  (`symbols/nomercy/bulk.toml`).
+  (`symbols/bulk.toml`). The replay it starts goes back 15 record frames (`0x80159400` = -15) and plays
+  twice (`0x801593FC` = 2); `match_frame_extras` copies its camera word `0x80159410` to the camera
+  request `0x801594D2` each frame, without its 0xC0 bits after the first.
 - the state history (0x8016B5A0, 16 states a slot, not counting standing and 0x30).
 
 `wrestler_tick` ends each slot's update with the animation-end bookkeeping: once anim_frame reaches the

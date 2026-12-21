@@ -29,6 +29,8 @@ output.
 - `games/<game>/src/`: the decompilation. Conventions:
   [docs/methodology/decomp_conventions.md](docs/methodology/decomp_conventions.md).
 - `games/<game>/docs/`: notes per system. Point at symbol names rather than repeating tables.
+- `games/<game>/provenance/`: records of how the decompilation was made (batch plans, per-function
+  logs, audits). The notes in `docs/` describe the game as it is; history goes here or stays in git.
 - `docs/QUESTIONS.md`: open questions, grouped by how to settle them.
 - Nothing derived from a ROM: no dumps, no extracted assets, no RAM snapshots, no IDA databases.
   Those live in the git-ignored `_local/`.

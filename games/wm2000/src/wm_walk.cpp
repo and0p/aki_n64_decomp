@@ -794,4 +794,140 @@ s16 anim_style_variant(Wrestler *w, s32 fallback) {
     return (s16)style;
 }
 
+// N64 0x800F4C30: state 0xAE, yanking the opponent off the cage: the handler only passes the context block
+// (0x801588F0) to its worker (state_AE_cage_yank_attacker_body, 0x800F896C, in wm_walk.cpp). The body is in
+// the worker, which takes the context block's address.
+void state_AE_cage_yank_attacker() {
+    state_AE_cage_yank_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x800F4D10: state 0xB5, climbing the cage: the handler only passes the context block (0x801588F0) to
+// its worker, state_B5_cage_top_climb_over_body (0x800F8E94).
+void state_B5_cage_top_climb_over() {
+    state_B5_cage_top_climb_over_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x800F87E0: a move that throws the wrestler up and drops him (state_step 0-3).
+// - 0: anim 6542 (mode 9), step 1.
+// - 1: on the last animation frame: step_vec (0, -20, 0), anim 6543 (mode 9), flags40 0xB8 cleared and 0x08
+//   set (in the ring), wrestler_set_step(-1).
+// - 2: keep in bounds, translate by step_vec, step_vec.y -= 3 (f64); once point_120.y <= 100, pos.y = 90,
+//   anim 6544 (mode 1), step 3.
+// - 3: keep in bounds, move_event(ctx, 598).
+void state_AD_cage_fall_off_body(u32 ctx) {
+    Wrestler *w = g_cur_wrestler;  // ctx +0x08
+    switch (w->state_step) {
+    case 0:
+        wrestler_set_anim(w, 6542, 9);
+        g_cur_wrestler->state_step++;
+        break;
+    case 1:
+        if (w->anim_frames_left != 1)
+            break;
+        w->step_vec.x = 0.0f;
+        g_cur_wrestler->step_vec.z = 0.0f;
+        g_cur_wrestler->step_vec.y = -20.0f;
+        wrestler_set_anim(g_cur_wrestler, 6543, 9);
+        g_cur_wrestler->flags40 &= (u16)~flags40::AnyPlace;
+        g_cur_wrestler->flags40 |= flags40::InRing;
+        wrestler_set_step(g_cur_wrestler, -1);
+        break;
+    case 2:
+        keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
+        wrestler_translate(g_cur_wrestler, &g_cur_wrestler->step_vec);  // translate (No Mercy wrestler_translate)
+        w = g_cur_wrestler;
+        w->step_vec.y = (f32)((f64)w->step_vec.y + -3.0);
+        if (!((f64)w->point_120.y <= 100.0))
+            break;
+        w->pos.y = 90.0f;
+        wrestler_set_anim(g_cur_wrestler, 6544, 1);
+        g_cur_wrestler->state_step++;
+        break;
+    case 3:
+        keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
+        move_event(ctx, 598);
+        break;
+    }
+}
+
+// N64 0x8013C8E0: anim_pick's kinds 1 and 7: an animation id from the wrestler's style.
+// - The style variant: the attribute word at attrs +0x30, bits 0x10 / 0x20 / 0x40 / 0x80 / 0x100 / 0x200 ->
+//   1 .. 6 (the highest set wins); none of 0x3F8 (or only 0x08) -> 0.
+// - Kind 7: 5641 + variant.
+// - Kind 1: flags_ef 0x01: 6217 with flags_ef 0x02, else 6212. Otherwise, a region condition (byte +0x62)
+//   under 25: 5650 + that region (s8). Otherwise by the x-z distance to o (point_120): under 340
+//   5641 + variant; over 360 5648; between, 5648 when already playing 5648, else 5641 + variant.
+s32 anim_pick_hurt_b(Wrestler *w, const Wrestler *o, s32 kind) {
+    u32 style = mem_u32(w->attrs + 0x30);
+    s32 variant;
+    if (style & 0x3F8) {
+        // ? the original masks its fourth argument (a3) with "bit 0x08 clear": the caller (anim_pick) does not
+        // set a3, but whenever bit 0x08 is clear one of 0x10 .. 0x200 is set and overwrites it, so a3 never
+        // reaches the result; written as 0 here.
+        variant = 0;
+        if (style & 0x10)
+            variant = 1;
+        if (style & 0x20)
+            variant = 2;
+        if (style & 0x40)
+            variant = 3;
+        if (style & 0x80)
+            variant = 4;
+        if (style & 0x100)
+            variant = 5;
+        if (style & 0x200)
+            variant = 6;
+    } else {
+        variant = 0;
+    }
+    s32 anim;
+    s16 pick_kind = (s16)kind;
+    if (pick_kind == 1) {
+        u8 flags = w->flags_ef;
+        if (flags & flags_ef::HoldingWeapon) {
+            if (flags & flags_ef::WeaponKindBelow17)
+                anim = 6217;
+            else
+                anim = 6212;
+        } else if ((s16)wrestler_region_condition(w, (s8)w->weakest_region) < 25) {
+            anim = (s32)(s8)w->weakest_region + 5650;
+        } else {
+            f64 distance = (f64)vec_xz_offset(&w->point_120, &o->point_120, nullptr);
+            if (distance < 340.0) {
+                anim = variant + 5641;
+            } else if (360.0 < distance) {
+                anim = 5648;
+            } else if (w->anim_id != 5648) {
+                anim = variant + 5641;
+            } else {
+                anim = 5648;
+            }
+        }
+    } else if (pick_kind == 7) {
+        anim = variant + 5641;
+    } else {
+        // ? any other kind returns the caller's t0 (never set here); anim_pick passes only 1 and 7.
+        WM_UNDECOMPILED("kind other than 1 / 7: the original returns an unset register (t0)");
+    }
+    return (s16)anim;
+}
+
+// N64 0x8013DCCC: which way along the ring side the held d-pad / stick bits point, by the wrestler's
+// ring_zone: 1 when they meet the zone's first mask (u16 table 0x8014EE94), else 2 when they meet its
+// second (0x8014EE9C), else 0. (No Mercy's side_input_check, per its callers' notes.)
+s32 side_input_check(Wrestler *w, u16 held) {
+    s32 zone_offset = (s32)w->ring_zone * 2;
+    if (mem_u16((u32)(A_SIDE_LEFT_DPAD + zone_offset)) & held)
+        return 1;
+    return (mem_u16((u32)(A_SIDE_RIGHT_DPAD + zone_offset)) & held) ? 2 : 0;
+}
+
+// N64 0x8013DD0C: the angle from the wrestler's point_120 to a ring corner (the (x, z) f32 pairs at
+// 0x8014E5B0), by vec_xz_angle.
+s32 angle_to_corner(Wrestler *w, s32 corner) {
+    u32 row = (u32)((s32)(s16)corner * 8);
+    f32 x = mem_f32(A_RING_CORNERS + row) - w->point_120.x;  // the ring corners, (x, z) f32 pairs
+    f32 z = mem_f32(A_RING_CORNERS_Z + row) - w->point_120.z;
+    return vec_xz_angle(x, z);
+}
 }  // namespace wm2000

@@ -383,4 +383,36 @@ void camera_frame_pair(s16 request) {
                mem_f32(CUR + 0x10), mem_f32(CUR + 0x14));
 }
 
+// N64 0x800A7AD0: camera interest bits for one wrestler, from its state. camera_frame_pair calls it for slots 0
+// and 1 and ORs the results.
+// Revenge: wrestlers_status_bits (0x800B8278). Not the same code: Revenge loops over the four records and builds
+// per-slot fall / legal-man bits; World Tour takes one slot and tests its state.
+// - 0x10 in state 0x07 (running attack) with flags_hi 0x40.
+// - 0x02 in state 0x37.
+// - 0x01 in state 0x42 with flags_lo 0x80000000.
+// - 0x04 in state 0x51.
+// - Otherwise 0.
+u16 wrestler_camera_bits(s16 slot) {
+    u16 bits = 0;
+    if ((u32)slot >= 4) WT_UNDECOMPILED("wrestler_camera_bits: slot out of range");  // the original does not check
+    switch (g_wrestlers[slot].state) {
+    case state::RunningShoulderBlock:  // 0x07, running attack
+        // The original tests the 64-bit flag pair against 0x00000040'00000000.
+        if ((g_wrestlers[slot].flags_hi & flags_hi::RunStrikeCamera) || (g_wrestlers[slot].flags_lo & 0))
+            bits |= 0x10;
+        break;
+    case state::PinFromMoveAttacker:  // 0x37
+        bits |= 0x2;
+        break;
+    case state::MoveAttacker:  // 0x42
+        // The original tests the 64-bit flag pair against 0x00000000'80000000.
+        if ((g_wrestlers[slot].flags_hi & 0) || (g_wrestlers[slot].flags_lo & 0x80000000u))  // ? flags_lo top bit
+            bits |= 0x1;
+        break;
+    case state::StrikeCounterAttacker:  // 0x51
+        bits |= 0x4;
+        break;
+    }
+    return bits;
+}
 }  // namespace wt

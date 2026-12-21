@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_19.cpp: ovl_c 0x8011BD60-0x8011CE80, the menu overlay's small drawing helpers (vertex
 // builders for screen-space quads / points written into the vertex pool 0x80158328, primitive-colour commands, and
-// the quad emitters that pair them with G_VTX / G_QUAD). Static decomp, not yet run against a recording.
-// 0x8011BC40 is the tail of 0x8011B9E8 (group ovlc_18) and is not decompiled here.
+// the quad emitters that pair them with G_VTX / G_QUAD). 0x8011BC40 is the tail of 0x8011B9E8 (group ovlc_18) and
+// is not decompiled here.
 #pragma once
 #include "nm_funcs.h"
 

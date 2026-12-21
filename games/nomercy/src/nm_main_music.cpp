@@ -1,6 +1,6 @@
 // Main segment 0x80017C64-0x80018A3C: the music player (stream tracks and the 4-voice sequence sets with their
 // cross-fades), eight empty leftover stubs, the per-pad rumble patterns, the model-part code decoder and the
-// appearance helpers appearance_build calls. Static decomp from the asm, not yet run against a recording.
+// appearance helpers appearance_build calls.
 #include "nm_main_music.h"
 #include "nm_libultra.h"
 #include "nm_main_gfx_audio.h"
@@ -12,7 +12,8 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    MUSIC_TIMER = 0x800484E8,    // s32: counted down to -1 by every music_update (not read here)
+    MUSIC_TIMER = 0x800484E8,    // s32: the wait before crowd sample 70 may play again (A_CROWD70_WAIT, set to 20 by
+                                 // crowd_sfx_play); every music_update counts it down to -1
     MUSIC_STREAM = 0x80048500,   // u32: STREAM_BUF after a stream / effect track was picked, 0 after a voice set
     MUSIC_TRACK = 0x80048504,    // s16: the track playing (0 while a change is in progress, -1 after a stop)
     MUSIC_SET = 0x80048506,      // s16: the voice set playing (-1 none)
@@ -209,8 +210,7 @@ void music_update(s32 track, s32 fade, s32 level) {
     music_volume_set((s16)vol);
 }
 
-// N64 0x800181F4: the volume of the music volume option: MUSIC_OPT_VOLS[MUSIC_OPT] (96, 128, 144, 0). The name
-// is a misnomer.
+// N64 0x800181F4: the volume of the music volume option: MUSIC_OPT_VOLS[MUSIC_OPT] (96, 128, 144, 0).
 s16 music_option_volume() {
     return mem_s16(MUSIC_OPT_VOLS + (u32)mem_u8(MUSIC_OPT) * 2);
 }
@@ -251,15 +251,14 @@ s32 main_80018250() {
     return -1;
 }
 
-// N64 0x80018258: clears the four pads' rumble patterns (RUMBLE_PAT), g_cpu_flags and the LOW_HEALTH bytes.
-// Despite the name these are Rumble Pak patterns, not voices.
+// N64 0x80018258: clears the four pads' rumble patterns (RUMBLE_PAT), g_human_flags and the LOW_HEALTH bytes.
 void rumble_patterns_clear() {
     for (u32 i = 0; i < 4; i++) {
         mem_w8(RUMBLE_PAT + i * 4 + 0, 0);
         mem_w8(RUMBLE_PAT + i * 4 + 1, 0);
         mem_w8(RUMBLE_PAT + i * 4 + 2, 0);
         mem_w8(RUMBLE_PAT + i * 4 + 3, 0);
-        g_cpu_flags[i] = 0;
+        g_human_flags[i] = 0;
         mem_w8(LOW_HEALTH + i, 0);
     }
 }
@@ -312,9 +311,10 @@ void rumble_patterns_update(s32 paused) {
     mem_w16(RUMBLE_PAUSED, (u16)paused);
 }
 
-// N64 0x80018480: sets a pad's rumble pattern (sfx_play_slot's voice lines, from tables 0x80048348 / 0x80048338 /
-// 0x80048340): count (low 7 bits) pulses of `on` frames with `off` frames between. With LOW_HEALTH[pad] set, a
-// count under 2 gets 2 more pulses, else one more pulse and one more frame on and off. A negative pad does nothing.
+// N64 0x80018480: sets a pad's rumble pattern (sfx_play_slot's event sounds, ids from 256, from tables 0x80048348 /
+// 0x80048338 / 0x80048340): count (low 7 bits) pulses of `on` frames with `off` frames between. With LOW_HEALTH[pad]
+// set, a count under 2 gets 2 more pulses, else one more pulse and one more frame on and off. A negative pad does
+// nothing.
 void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off) {
     s8 p = (s8)pad;
     if (p < 0)
@@ -387,9 +387,9 @@ void appearance_item_parts(u32 rec, const u8 *colours, s32 variant, s32 item) {
     }
 }
 
-// N64 0x800186D4: the body parts (appearance_build: meshes 0x80048A78[variant], textures 0x80048AD4[...] by
-// appearance byte 0) for the 20 BODY_SLOTS: a non-zero mesh goes to the slot's +0; a non-zero texture file to +4,
-// file + 1 to +2 and appearance bytes 1 and 2 (the colours) to +6 / +7. Nothing without a record.
+// N64 0x800186D4: the body parts (appearance_build: meshes 0x80048A78[variant], palette files 0x80048AD4[...] by
+// appearance byte 0) for the 20 BODY_SLOTS: a non-zero mesh goes to the slot's +0; a non-zero palette file to +4,
+// its texture (file + 1) to +2 and appearance bytes 1 and 2 (the colours) to +6 / +7. Nothing without a record.
 void appearance_body(const u8 *app, u32 rec, u32 meshes, u32 textures) {
     if (rec == 0)
         return;

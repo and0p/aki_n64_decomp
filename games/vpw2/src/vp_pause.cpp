@@ -63,7 +63,7 @@ s32 pause_menu_backdrop(u32 *dl, s16 opening) {
 }
 
 // N64 0x800E7D20: sets the pause menu up.
-// - The screen node 0x80158750 (kind 5, attached to layer 0 and the draw list) gets view x ortho: guLookAtF
+// - The screen node 0x80158750 (kind 5, with a display record, on the draw list) gets view x ortho: guLookAtF
 //   eye (0, 240, -1) at (0, 240, 0) up (0, -1, 0) times guOrthoF 0-480 x 0-240, near -1, far 10; its entry is
 //   hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
 // - Allocates the three 4096-byte display lists (each starts G_ENDDL) and loads archive files 1300-1340 into
@@ -281,4 +281,106 @@ s16 pause_menu_update(s32 player) {
     return (s16)result;
 }
 
+// Pause menu sprite helpers. No address of their own: No Mercy has them as functions (pause_menu_item 0x800DA630,
+// pause_menu_item_b 0x800DA6B4); here pause_menu_sprites does the same thing inline at every use.
+// The pause menu's archive files 1300-1340 are loaded into 0x80158848 (u32 per file); 0x801573F8 + 4 x id is that
+// array indexed by the file id itself. Per-id places: x u16 at 0x80150BC8 + 2 x id, y u16 at 0x80150C14 + 2 x id
+// (0x801515F0 / 0x8015163C for id 1300).
+static void pause_item_inline(u32 *dl, s16 image, s16 palette) {
+    f32 y = (f32)(s32)mem_u16(0x80150C14 + 2u * (u32)(s32)image);
+    f32 x = (f32)(s32)mem_u16(0x80150BC8 + 2u * (u32)(s32)image);
+    dl_sprite(dl, mem_u32(0x801573F8 + 4u * (u32)(s32)image), mem_u32(0x801573F8 + 4u * (u32)(s32)palette), x, y);
+}
+// The cursor (file 1311 at 0x80158874, palette 1300) 16 pixels left of item `at`'s place.
+static void pause_cursor_inline(u32 *dl, s16 at) {
+    s32 x = (s32)mem_u16(0x80150BC8 + 2u * (u32)(s32)at) - 16;
+    f32 y = (f32)(s32)mem_u16(0x80150C14 + 2u * (u32)(s32)at);
+    dl_sprite(dl, mem_u32(0x80158874), mem_u32(A_PAUSE_FILES), (f32)x, y);
+}
+
+// N64 0x800E7374: appends the pause menu's sprites to the display list when `draw` is 1 (returns 1 either way); the
+// same job as No Mercy's pause_menu_sprites (0x800DA720). Palette 1300 is normal, 1301 grey.
+// - First sets the render mode / combiner (1-cycle, point filter, no perspective).
+// - Main menu (0x80158838 0): 1312; row 1 1314 under g_match_type 0x1000 (grey when slots_human_legal_mask gives
+//   a nonzero mask, else row 1 is reopened, 0x8015883D = 0) or 1315; 1313 (grey under 0x2000); 1319 / 1318 by
+//   byte 0x800A4052; 1317 / 1316 by 0x8016C016 when (g_match_type & 0x20100) is 0x100, else 1316 grey;
+//   1321 / 1320 by byte 0x800A4054 unless g_match_type 0x200 (1320 grey); the row's footer text (s16 table
+//   0x80151688) and the cursor by the row's item (s16 table 0x80151694).
+// - Confirm box (0x80158838 1 / 2): 1329, 1330, 1327 for row 1 (1326 under g_match_type 0x1000) or 1328
+//   otherwise, the cursor by 1329 or 1330, footer 1324.
+// - Then always 1334 / 1336 / 1332 (palettes 1333 / 1335 / 1331), 1322, 1323, and the pausing player's label
+//   1306 and 1307 + n in palette 1302 + n.
+// - Ends with perspective on and bilinear filtering.
+s32 pause_menu_sprites(u32 *dl, s16 draw) {
+    if (draw != 1)
+        return 1;
+    u32 command = *dl;
+    mem_w32(command + 0, 0xE200001C);  // G_SETOTHERMODE_L (render mode)
+    mem_w32(command + 4, 0x0F0A7008);
+    mem_w32(command + 8, 0xFCFFFFFF);  // G_SETCOMBINE (texture)
+    mem_w32(command + 12, 0xFFFCF279);
+    mem_w32(command + 16, 0xE3000A01);  // G_SETOTHERMODE_H cycle type: 1-cycle
+    mem_w32(command + 20, 0);
+    mem_w32(command + 24, 0xE3001201);  // G_SETOTHERMODE_H texture filter: point
+    mem_w32(command + 28, 0);
+    mem_w32(command + 32, 0xE3000C00);  // G_SETOTHERMODE_H texture perspective: off
+    mem_w32(command + 36, 0);
+    *dl = command + 40;
+    if (mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Menu) {  // the main menu (No Mercy's A_PAUSE_CONFIRM 0)
+        pause_item_inline(dl, 1312, 1300);
+        s16 row1;
+        s16 row1_pal = 1300;
+        if (g_match_type & match_type::Championship) {
+            row1 = 1314;
+            if ((u8)slots_human_legal_mask() != 0)
+                row1_pal = 1301;  // grey
+            else
+                mem_w8(A_PAUSE_ROW1_OFF, 0);  // ? row 1 opened again (the row-open table 0x8015883C, entry 1)
+        } else {
+            row1 = 1315;
+        }
+        pause_item_inline(dl, row1, row1_pal);
+        pause_item_inline(dl, 1313, (g_match_type & match_type::NoExit) ? 1301 : 1300);
+        pause_item_inline(dl, mem_u8(A_OPT_HUD_OFF) == 0 ? 1319 : 1318, 1300);  // row 3 by its option byte
+        if ((g_match_type & 0x20100) == 0x100)
+            pause_item_inline(dl, mem_s16(A_HUD_CAPTIONS_ON) != 0 ? 1317 : 1316, 1300);  // row 4 by its option halfword
+        else
+            pause_item_inline(dl, 1316, 1301);
+        if (g_match_type & match_type::Tag)
+            pause_item_inline(dl, 1320, 1301);
+        else
+            pause_item_inline(dl, mem_u8(A_OPT_REPLAY_OFF) == 0 ? 1321 : 1320, 1300);  // row 5 by its option byte
+        // The cursor row (No Mercy's A_PAUSE_CURSOR) picks the footer text and the item the cursor sits by.
+        pause_item_inline(dl, mem_s16(0x80151688 + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR)), 1300);
+        pause_cursor_inline(dl, mem_s16(0x80151694 + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR)));
+    } else {  // the confirm box
+        pause_item_inline(dl, 1329, 1300);
+        pause_item_inline(dl, 1330, 1300);
+        s16 confirm_item;
+        // The original compares the row with the `draw` register, which is 1 here.
+        if (mem_s16(A_PAUSE_CURSOR) != draw)
+            confirm_item = 1328;
+        else
+            confirm_item = (g_match_type & match_type::Championship) ? 1326 : 1327;
+        pause_item_inline(dl, confirm_item, 1300);
+        pause_cursor_inline(dl, mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Accept ? 1329 : 1330);
+        pause_item_inline(dl, 1324, 1300);
+    }
+    pause_item_inline(dl, 1334, 1333);
+    pause_item_inline(dl, 1336, 1335);
+    pause_item_inline(dl, 1332, 1331);
+    pause_item_inline(dl, 1322, 1300);
+    pause_item_inline(dl, 1323, 1300);
+    // The pausing pad (No Mercy's A_PAUSE_PLAYER) picks the label and its palette.
+    pause_item_inline(dl, 1306, (s16)(mem_u16(A_PAUSE_PLAYER) + 1302));
+    u16 player = mem_u16(A_PAUSE_PLAYER);
+    pause_item_inline(dl, (s16)(player + 1307), (s16)(player + 1302));
+    command = *dl;
+    mem_w32(command + 0, 0xE3000C00);  // G_SETOTHERMODE_H texture perspective: on
+    mem_w32(command + 4, 0x00080000);
+    mem_w32(command + 8, 0xE3001201);  // G_SETOTHERMODE_H texture filter: bilinear
+    mem_w32(command + 12, 0x00002000);
+    *dl = command + 16;
+    return 1;
+}
 }  // namespace vpw2

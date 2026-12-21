@@ -833,9 +833,9 @@ void state_97_tag_received_body(u32 ctx) {
 
 // N64 0x80143FE4: the tagged-in partner becomes the legal man.
 // No Mercy: tag_in (0x80138994). No difference found beyond the masks (legal flags_e9 0x08, the swapped bit
-// 0x04, idle_flags 0x04) and offsets; the slot is read unsigned (lbu) and the second opponent pick is
+// 0x04, tag_place_flags 0x04) and offsets; the slot is read unsigned (lbu) and the second opponent pick is
 // written as slot ^ 3.
-// - flags_e9 0x08 moves to it from the partner (who gets idle_flags 0x04); tag_state = 0, tag_health =
+// - flags_e9 0x08 moves to it from the partner (who gets tag_place_flags 0x04); tag_state = 0, tag_health =
 //   health.
 // - flags_e9 0x04 moves to the partner when the two differ.
 // - The opponent is re-picked (slot ^ 2, or slot ^ 3 when that one is empty or not legal) and that
@@ -846,7 +846,7 @@ void tag_in(Wrestler *w) {
     if ((u32)partner_slot >= 4) WM_UNDECOMPILED("tag_in: partner slot out of range");  // the original does not check
     Wrestler *partner = &g_wrestlers[partner_slot];
     partner->flags_e9 &= (u8)~flags_e9::Legal;
-    partner->idle_flags |= idle_flags::TaggedOut;  // tagged out
+    partner->tag_place_flags |= tag_place_flags::TaggedOut;  // tagged out
     w->tag_state = 0;
     w->tag_health = w->health;
     u8 flags = w->flags_e9;
@@ -870,13 +870,14 @@ void tag_in(Wrestler *w) {
         g_wrestlers[opp_partner].opponent = (s8)(u8)w->slot;
 }
 
-// N64 0x80144248: whether the wrestler may keep standing where it is (1) or must head back (0).
-// No Mercy: idle_check (0x80138BE0). No difference found beyond the masks (legal flags_e9 0x08, partner
+// N64 0x80144248: whether the tag rules let the wrestler be in the ring now (1) or not (0); illegal_check's
+// tag case, also read by ai_tag_help_check.
+// No Mercy: tag_may_be_in_ring (0x80138BE0). No difference found beyond the masks (legal flags_e9 0x08, partner
 // hold 0x03, its 0x20).
 // - The legal man may.
 // - With the partner in a hold (partner_flags80 0x03) it may unless that hold has 0x20.
 // - Else wrestler_may_act (low byte), then may_stay_inside (low byte).
-s32 idle_check(Wrestler *w) {
+s32 tag_may_be_in_ring(Wrestler *w) {
     if (w->flags_e9 & flags_e9::Legal)  // legal
         return 1;
     u8 partner_hold = w->partner_flags80;
@@ -891,9 +892,9 @@ s32 idle_check(Wrestler *w) {
 
 // N64 0x801442C4: whether an illegal man may stay in the ring.
 // No Mercy: may_stay_inside (0x80138C54). No difference found beyond the masks (match type 0x200, rule
-// 0x40, legal 0x08, partner hold 0x03, end_flags 0x01, in the ring 0x08, idle_flags 0x04 / 0x02).
+// 0x40, legal 0x08, partner hold 0x03, end_flags 0x01, in the ring 0x08, tag_place_flags 0x04 / 0x02).
 // - Always outside tag rules, for the legal man, or while its partner is in a hold (partner_flags80 0x03).
-// - Otherwise only while some wrestler in play (not out, not legal, in the ring) has idle_flags 0x04 and
+// - Otherwise only while some wrestler in play (not out, not legal, in the ring) has tag_place_flags 0x04 and
 //   not 0x02.
 s32 may_stay_inside(Wrestler *w) {
     if (!(g_match_type & match_type::Tag))  // not a tag match
@@ -914,8 +915,8 @@ s32 may_stay_inside(Wrestler *w) {
             continue;
         if (!(other->flags40 & flags40::InRing))  // not in the ring
             continue;
-        u8 idle = other->idle_flags;
-        if ((idle & idle_flags::TaggedOut) && !(idle & idle_flags::OutOfPlaceTooLong))
+        u8 idle = other->tag_place_flags;
+        if ((idle & tag_place_flags::TaggedOut) && !(idle & tag_place_flags::OutOfPlaceTooLong))
             return 1;
     }
     return 0;
@@ -1142,4 +1143,246 @@ void state_96_illegal_man_return_body(u32 ctx) {
     keep_in_bounds_self(w, 1.0f, 0, 2);
 }
 
+// N64 0x800F4DB0: state 0xBA, running to the side: the handler only passes the context block (0x801588F0) to
+// its worker, state_BA_run_to_side_point_body (0x8011DA18).
+void state_BA_run_to_side_point() {
+    state_BA_run_to_side_point_body(A_CUR_SLOT);  // the context block at 0x801588F0
+}
+
+// N64 0x8012C6A4: the worker of state 0x9A (leave after a fall), given the context block (0x801588F0).
+// - Always: flags40 0x01.
+// - Step 0: takes dir from ring_zone_of(point_120).
+// - Step 1: turns toward that side's angle (341 a frame) and walks with that side's d-pad bits, and drops down
+//   (state 0x79) once walk_step reports a move.
+void state_9A_leave_after_fall_body(u32 ctx) {
+    g_cur_wrestler->flags40 |= flags40::Busy;  // ctx +0x08
+    Wrestler *w = g_cur_wrestler;
+    switch (w->state_step) {
+    case 0:
+        g_cur_wrestler->dir = (s16)ring_zone_of(&w->point_120);
+        g_cur_wrestler->state_step++;
+        return;
+    case 1:
+        wrestler_turn_toward(w, mem_s32(A_SIDE_ANGLES + 4u * (u32)(s32)w->dir), 341, 0);
+        // 0x8014E630: the side d-pad bits by ring zone (u16). The asm also loads ctx +0x30 into a3; walk_step
+        // does not read it.
+        if ((u16)walk_step(ctx, mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)g_cur_wrestler->dir), 0))
+            wrestler_set_state_now(g_cur_wrestler, state::DropDown);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8012C774: the worker of state 0xAA (leave the ring for an illegal partner), given the context block
+// (0x801588F0).
+// - Step 0: takes the zone from ring_zone_of(point_120) and maps it by the slot into dir (slot 2: zone 0 -> 3,
+//   1 -> 2; other slots: 2 -> 1, 3 -> 0; anything else kept).
+// - Step 1: turns toward that side's angle (341 a frame), walks with that side's d-pad bits, and drops down
+//   (state 0x79) once the walk's result has them.
+void state_AA_illegal_man_leave_body(u32 ctx) {
+    Wrestler *w = g_cur_wrestler;  // ctx +0x08
+    switch (w->state_step) {
+    case 0: {
+        s32 zone = ring_zone_of(&w->point_120);
+        s32 side = zone;
+        if (g_cur_slot == 2) {  // ctx +0x00
+            if ((s16)zone == ring_side::Far)
+                side = ring_side::Left;
+            else if ((s16)zone == ring_side::Right)
+                side = ring_side::Near;
+        } else {
+            if ((s16)zone == ring_side::Near)
+                side = ring_side::Right;
+            else if ((s16)zone == ring_side::Left)
+                side = ring_side::Far;
+        }
+        g_cur_wrestler->dir = (s16)side;
+        g_cur_wrestler->state_step++;
+        return;
+    }
+    case 1: {
+        wrestler_turn_toward(w, mem_s32(A_SIDE_ANGLES + 4u * (u32)(s32)w->dir), 341, 0);
+        // 0x8014E630: the side d-pad bits by ring zone (u16). The asm also loads ctx +0x30 into a3; walk_step
+        // does not read it.
+        u32 moved = walk_step(ctx, mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)g_cur_wrestler->dir), 0);
+        w = g_cur_wrestler;
+        if (mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)w->dir) & moved)
+            wrestler_set_state_now(w, state::DropDown);
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x80143778: the tag (1 when made). Only in tag matches (g_match_type 0x200) without rule 0x40, with a
+// partner. `buttons` is the held word (the callers pass g_cur_buttons).
+// No Mercy: tag_try_partner (0x801382BC). Takes (w, buttons) instead of the context record; apron_side_ok is
+// inlined (twice) and dist_between is dist_between (reach 100, No Mercy 130); the legal bit is flags_e9 0x08
+// and the team bit 0x10 (No Mercy 0x10 / 0x20); the partner's in-ring standing test is state 1 with location
+// 0x08.
+// - The legal man in the ring tags a partner on its own apron quarter (or perched on its own corner) within
+//   reach: when the partner holds its hand out (tag_place_flags 0x08) and the d-pad held points at the partner's
+//   side (0x8014E630 by ring_zone), or (tag_place_flags 0x10) the d-pad holds both bits toward the own corner
+//   (0x8014E640, then from step 2).
+// - Otherwise (not the legal man) a wrestler on its own apron quarter within reach of the partner tags it when
+//   the partner stands (1) in the ring: from step 2 when perched on the corner (state 10), else from the apron.
+s32 tag_try_partner(Wrestler *w, u16 buttons) {
+    if (!(g_match_type & match_type::Tag))  // tag match
+        return 0;
+    if (g_match_rules & match_rules::NoTag)  // tags off
+        return 0;
+    if (w->partner == w->slot)
+        return 0;
+    if ((u32)w->partner >= 4) WM_UNDECOMPILED("tag_try_partner: partner slot");  // the original does not check
+    Wrestler *partner = &g_wrestlers[w->partner];
+    if ((w->flags40 & flags40::InRing) && (w->flags_e9 & flags_e9::Legal)) {  // in the ring, the legal man
+        // the partner where a tag can be made from (No Mercy apron_side_ok, inlined)
+        s32 side_ok;
+        if ((partner->flags40 & flags40::InRing) && partner->state == state::TurnbucklePerch &&
+            partner->dir == ((partner->flags_e9 & flags_e9::TeamA) ? ring_corner::FarRight : ring_corner::NearLeft)) {  // perched on its own corner
+            side_ok = 1;
+        } else if (!(partner->flags40 & flags40::OnApron)) {  // not on the apron
+            side_ok = 0;
+        } else if (partner->flags_e9 & flags_e9::TeamA) {
+            side_ok = (20.0 < (f64)partner->point_120.x) && (20.0 < (f64)partner->point_120.z);
+        } else {
+            side_ok = ((f64)partner->point_120.x < -20.0) && ((f64)partner->point_120.z < -20.0);
+        }
+        if (side_ok && (u8)dist_between(w, partner)) {
+            if ((partner->tag_place_flags & tag_place_flags::TagReachSide) &&
+                (mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)partner->ring_zone) & buttons)) {  // d-pad bits by side
+                tag_exchange(w, partner, 0);
+                return 1;
+            }
+            if (partner->tag_place_flags & tag_place_flags::TagReachCorner) {
+                // the corner's d-pad pair (0x8014E640: team 0x10 first, the other team at +4)
+                u16 corner_dpad = mem_u16(A_CORNER_DPAD + ((w->flags_e9 & flags_e9::TeamA) ? 0u : 4u));
+                if ((corner_dpad & buttons) == corner_dpad) {
+                    tag_exchange(w, partner, 1);
+                    return 1;
+                }
+            }
+        }
+    }
+    if (w->flags_e9 & flags_e9::Legal)  // the legal man never tags from outside
+        return 0;
+    // w where a tag can be made from (No Mercy apron_side_ok, inlined)
+    s32 side_ok;
+    if ((w->flags40 & flags40::InRing) && w->state == state::TurnbucklePerch &&
+        w->dir == ((w->flags_e9 & flags_e9::TeamA) ? ring_corner::FarRight : ring_corner::NearLeft)) {
+        side_ok = 1;
+    } else if (!(w->flags40 & flags40::OnApron)) {
+        side_ok = 0;
+    } else if (w->flags_e9 & flags_e9::TeamA) {
+        side_ok = (20.0 < (f64)w->point_120.x) && (20.0 < (f64)w->point_120.z);
+    } else {
+        side_ok = ((f64)w->point_120.x < -20.0) && ((f64)w->point_120.z < -20.0);
+    }
+    if (!side_ok)
+        return 0;
+    if (!(u8)dist_between(w, partner))
+        return 0;
+    if (partner->state != state::Standing)  // stand
+        return 0;
+    if (!(partner->flags40 & flags40::InRing))  // in the ring
+        return 0;
+    if (w->state == state::TurnbucklePerch) {  // turnbuckle perch
+        tag_exchange(w, partner, 1);
+        return 1;
+    }
+    if (!(w->flags40 & flags40::OnApron))  // on the apron
+        return 0;
+    tag_exchange(w, partner, 0);
+    return 1;
+}
+
+// N64 0x80143AE4: the two wrestlers' point_120 within 100 of each other (the tag's reach).
+// No Mercy: dist_between (0x801384A0). The reach is 100 (No Mercy 130); the distance comes from
+// vec_xz_offset with no record (No Mercy dist_to).
+s32 dist_between(Wrestler *a, Wrestler *b) {
+    return (f64)vec_xz_offset(&a->point_120, &b->point_120, nullptr) < 100.0 ? 1 : 0;
+}
+
+// N64 0x80143B2C: the tag: the legal man (flags_e9 0x08) goes to 152 (tagging out), the other to 151 (taking
+// the tag), both flags40 0x01, b's flags88 0x02; `at_step2` starts both at step 2.
+// No Mercy: tag_exchange (0x801384E4). States 152 / 151 (No Mercy 0x94 / 0x93), the legal bit 0x08 (No Mercy
+// 0x10), the busy bit in flags40 (+0x40) 0x01 (No Mercy flags80 0x01); a's flags_e9 is read again after
+// the first state change.
+void tag_exchange(Wrestler *a, Wrestler *b, s16 at_step2) {
+    wrestler_set_state(a, (a->flags_e9 & flags_e9::Legal) ? state::TagOut : state::TagReceived);  // tag out / tag received (No Mercy wrestler_set_state)
+    a->flags40 |= flags40::Busy;
+    wrestler_set_state(b, (a->flags_e9 & flags_e9::Legal) ? state::TagReceived : state::TagOut);
+    b->flags40 |= flags40::Busy;
+    b->flags88 |= flags88::Updated;
+    if (at_step2 != 0) {
+        a->state_step = 2;
+        b->state_step = 2;
+    }
+}
+
+// N64 0x80143F00: the worker of state 0x98 (state_98_tag_out passes the context block): tagging out.
+// No Mercy: state_94_tag_out (0x801388B0). Takes the context block's address; 6598 (No Mercy 12924);
+// pair_scripted_place takes a third argument (0); the weapon is dropped by weapon_release after the place.
+// - Step 0 or 2: 6598 (mode 2) placed against the partner (pair_scripted_place), the weapon dropped, the next
+//   step.
+// - Steps 1 and 3: the slide (pair_slide_step, its result dropped) and the events.
+void state_98_tag_out_body(u32 ctx) {
+    switch (g_cur_wrestler->state_step) {  // ctx +0x08
+    case 0:
+    case 2:
+        wrestler_set_anim(g_cur_wrestler, 6598, 2);
+        if ((u32)g_cur_wrestler->partner >= 4) WM_UNDECOMPILED("state_98_tag_out_body: partner slot");  // the original does not check
+        pair_scripted_place(g_cur_wrestler, &g_wrestlers[g_cur_wrestler->partner], 0);
+        weapon_release(g_cur_wrestler);  // No Mercy weapon_release(w, 0)
+        g_cur_wrestler->state_step++;
+        return;
+    case 1:
+    case 3:
+        pair_slide_step(g_cur_wrestler, nullptr);
+        move_event(ctx, 0);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x801443E4: re-picks w's opponent from its partner's pair: with the partner as the attacker of a pin,
+// hold or carry (states 71, 75, 77, 138, 140) the opponent is the partner's opponent's partner; as the
+// defender (72, 76, 78, 139, 141) the partner's opponent. Otherwise (or with no partner) nothing changes.
+void partner_in_move(Wrestler *w) {
+    if (w->slot == w->partner)
+        return;
+    if ((u32)w->partner >= 4) WM_UNDECOMPILED("partner_in_move: partner slot");  // the original does not check
+    Wrestler *partner = &g_wrestlers[w->partner];
+    switch ((s16)((u16)partner->state - state::PinAttacker)) {  // lhu of the state; the table covers 71-141
+    case state::PinAttacker - state::PinAttacker:          // 71: pin attacker
+    case state::GroundHoldAttacker - state::PinAttacker:   // 75: hold
+    case state::PinFromMoveAttacker - state::PinAttacker:  // 77: pin attacker
+    case state::RearLiftAttacker - state::PinAttacker:     // 138: rear lift
+    case state::CarryAttacker - state::PinAttacker:        // 140: carry
+        if ((u32)partner->opponent >= 4) WM_UNDECOMPILED("partner_in_move: opponent slot");  // the original does not check
+        w->opponent = g_wrestlers[partner->opponent].partner;
+        return;
+    case state::PinDefender - state::PinAttacker:          // 72: pin defender
+    case state::GroundHoldDefender - state::PinAttacker:   // 76: held
+    case state::PinFromMoveDefender - state::PinAttacker:  // 78: pin defender
+    case state::RearLiftDefender - state::PinAttacker:     // 139: carried escape
+    case state::CarryDefender - state::PinAttacker:        // 141: carried
+        w->opponent = partner->opponent;
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8014A858: C-up pressed: the tag (tag_try_partner with the buttons held); 1 when made.
+// Resembles No Mercy's input_tag (0x8013F5D4), which the group does not pair.
+s32 input_tag(u32 ctx) {
+    (void)ctx;  // the context block at 0x801588F0: self +0x08, buttons +0x1C, pressed +0x1E
+    if (!(g_cur_pressed & btn::CUp))  // C-up
+        return 0;
+    return (u8)tag_try_partner(g_cur_wrestler, g_cur_buttons) ? 1 : 0;
+}
 }  // namespace wm2000

@@ -94,7 +94,7 @@ status = "likely"
 addr = 0x8009CE50
 name = "A_GENERIC_MOVES"
 type = "u8[90][32]"
-desc = "The shared (non-moveset) move table, 32-byte move records loaded from file 940 at match load (wm_unsorted.cpp 7097); wrestler_set_generic_move (0x800F6744) points w->move at entry `move` (no weapon offset). Count 90 is only the room before A_MATCH_KIND (0x8009D990), not read from code."
+desc = "The shared (non-moveset) move table, 32-byte move records loaded from file 940 at match load (match_load in wm_match.cpp); wrestler_set_generic_move (0x800F6744) points w->move at entry `move` (no weapon offset). Count 90 is only the room before A_MATCH_KIND (0x8009D990), not read from code."
 status = "likely"
 
 [[data]]
@@ -138,7 +138,7 @@ status = "likely"
 addr = 0x8009F128
 name = "A_OBJ_MODELS"
 type = "u8[4][92]"
-desc = "The loose objects' 92-byte model records, one per object: +0 u8 pose flag (1 for a thrown object being posed; cleared when the object is released, wm_grapple.cpp 2793), +1 probe count, the probe points read by the held-weapon strike point (0x8014BD58)."
+desc = "The loose objects' 92-byte model records, one per object: +0 u8 pose flag (1 for a thrown object being posed; cleared when the object is released, wm_grapple.cpp), +1 probe count, the probe points read by the held-weapon strike point (0x8014BD58)."
 status = "likely"
 
 [[data]]
@@ -167,7 +167,7 @@ status = "guess"
 addr = 0x8009FDC0
 name = "A_MOVESETS"
 type = "u8[4][548][32]"
-desc = "The four wrestlers' move sets in RAM, 548 move records of 32 bytes a slot (17536 bytes), loaded before the match; w->move points into it (wm_unsorted.cpp 1381) and the model loader reads it."
+desc = "The four wrestlers' move sets in RAM, 548 move records of 32 bytes a slot (17536 bytes), loaded before the match; w->move points into it (wrestler_start_move in wm_strike.cpp) and the model loader reads it."
 status = "likely"
 
 [[data]]
@@ -243,7 +243,7 @@ status = "likely"
 addr = 0x8014D290
 name = "A_AI_STUCK_MODE"
 type = "s16[4]"
-desc = "Per CPU slot, the AI mode the stuck-mode watchdog in ai_update last saw (forced to Think after 300 frames in one mode); ai_update also leaves 0x8014D290 in s1 as the out-byte pointer of ai_pick_grapple_move (0x8010C4CC), so that call clobbers the high byte of slot 0's entry."
+desc = "Per CPU slot, the AI mode the stuck-mode watchdog in ai_update last saw (forced to Think after 300 frames in one mode); ai_update also leaves 0x8014D290 in s1 as the out-byte pointer of ai_pick_strike_move (0x8010C4CC), so that call clobbers the high byte of slot 0's entry."
 status = "likely"
 values = "values are ai_mode ids (enum ai_mode)"
 
@@ -251,7 +251,7 @@ values = "values are ai_mode ids (enum ai_mode)"
 addr = 0x8014D298
 name = "A_AI_STUCK_TIME"
 type = "s16[4]"
-desc = "Per CPU slot, frames the AI has stayed in the A_AI_STUCK_MODE mode; at 300 ai_update forces mode Think (except strike-exchange attack / mount attack). 0x80112C4C also passes 0x8014D298 as ai_pick_grapple_move's out-byte pointer and reads the list-slot byte back from it."
+desc = "Per CPU slot, frames the AI has stayed in the A_AI_STUCK_MODE mode; at 300 ai_update forces mode Think (except strike-exchange attack / mount attack). 0x80112C4C also passes 0x8014D298 as ai_pick_strike_move's out-byte pointer and reads the list-slot byte back from it."
 status = "likely"
 
 [[data]]

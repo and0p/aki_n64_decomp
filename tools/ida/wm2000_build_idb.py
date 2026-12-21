@@ -5,13 +5,13 @@ their N64 addresses in a flat image and runs idat headless with idb_setup.py
 (AKI_GAME=wm2000). The layout is read from the ROM's own overlay table (ROM 0x48A80, 9 words per
 overlay) and the entry stub's bss clear, and checked against the values below (they agree with the
 recomp's disasm/wm2k.yaml). Function starts are the ones found from the code
-(vpw2_build_idb.find_seeds) plus the main and ovl_d starts of the recomp's symbol dump
-(games/wm2000/symbols/func_bounds.json, the function starts and sizes snapshotted from the recomp's symbol dump, made from this ROM), whose sizes are the
+(vpw2_build_idb.find_seeds) plus the main and ovl_d starts of our own function list
+(games/wm2000/symbols/functions.toml), whose sizes are the
 fallback for add_func.
 
 Only V1.2 (SHA1 d7d1fad4...) is accepted: the recomp and games/wm2000/symbols are keyed by its
 addresses. (USA V1.0, SHA1 442d417a..., has the same overlay table and entry stub, and every jal
-in its ovl_d lands on a V1.2 dump start, but it is not used.) The database is ROM-derived, so it
+in its ovl_d lands on a V1.2 function start, but it is not used.) The database is ROM-derived, so it
 goes under _local/ (git-ignored). Usually run via `py tools/sym/build.py --game wm2000 --ida`.
 
     py tools/ida/wm2000_build_idb.py [--rom ROM] [--idat PATH] [--out DIR]
@@ -30,7 +30,7 @@ from vpw2_build_idb import find_seeds  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHA1_V12 = "d7d1fad473fef9b61fe5f8273c975ee7c603a51b"
-BOUNDS = os.path.join(REPO, "games", "wm2000", "symbols", "func_bounds.json")
+FUNCTIONS = os.path.join(REPO, "games", "wm2000", "symbols", "functions.toml")
 
 IMAGE_BASE = 0x80000000
 IMAGE_END = 0x80170000  # covers ovl_d bss (ends 0x8016F170)
@@ -68,12 +68,12 @@ def read_layout(rom):
     return got
 
 
-def dump_starts(path, sections=("entry", "main_1050", "main_3A1D8", "main_3C0D0", "ovl_d")):
-    """{vram: size} of the recomp dump's functions in main and ovl_d (V1.2 addresses)."""
+def listed_starts(path, sections=("entry", "main_1050", "main_3A1D8", "main_3C0D0", "ovl_d")):
+    """{vram: size} of functions.toml's functions in main and ovl_d (V1.2 addresses)."""
     with open(path, "rb") as f:
-        dump = json.load(f)
-    return {fn["vram"]: fn["size"] for sec in dump["section"] if sec["name"] in sections
-            for fn in sec.get("functions", [])}
+        secs = tomllib.load(f)["section"]
+    return {fn["addr"]: fn["size"] for sec in secs if sec["name"] in sections
+            for fn in sec["functions"]}
 
 
 def main():
@@ -105,16 +105,16 @@ def main():
         a, _, v, te, _, _ = lay[name]
         extra += [x for (x,) in struct.iter_unpack(">I", rom[a:a + te - v])]
     starts = find_seeds(img, (m_vram, MAIN_CODE_END), (o_vram, o_text), (o_text, o_data), extra)
-    dump = dump_starts(BOUNDS)
-    print("function starts from the code: %d (main %d, ovl_d %d); the recomp dump has %d, %d of them found by the code"
+    listed = listed_starts(FUNCTIONS)
+    print("function starts from the code: %d (main %d, ovl_d %d); functions.toml has %d, %d of them found by the code"
           % (len(starts), sum(a < o_vram for a in starts), sum(a >= o_vram for a in starts),
-             len(dump), len(set(dump) & set(starts))))
+             len(listed), len(set(listed) & set(starts))))
     seeds = os.path.join(args.out, "seed_funcs.json")
     with open(seeds, "w", encoding="utf-8") as f:
-        json.dump(sorted(set(starts) | set(dump)), f)
+        json.dump(sorted(set(starts) | set(listed)), f)
     sizes = os.path.join(args.out, "seed_sizes.json")
     with open(sizes, "w", encoding="utf-8") as f:
-        json.dump({str(a): n for a, n in sorted(dump.items())}, f)
+        json.dump({str(a): n for a, n in sorted(listed.items())}, f)
 
     idb = os.path.join(args.out, "wm2000_ovl_d.i64")
     for ext in (".i64", ".id0", ".id1", ".id2", ".nam", ".til"):

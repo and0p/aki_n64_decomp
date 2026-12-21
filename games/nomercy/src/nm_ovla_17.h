@@ -1,7 +1,7 @@
 // Declarations for nm_ovla_17.cpp: ovl_a 0x800EBB68-0x800ECEF0 (shared menu / mode code, first overlay slot): the
 // Championship mode's path map (8 paths of up to 10 levels of nodes, the node bits, % complete, the map scroll) and
 // the set-up of a node's entrants (roster records / slots, attire bank, CPU level, pad, carried-over condition
-// records). Static decomp, not yet run against a recording.
+// records).
 #pragma once
 #include "nm_funcs.h"
 

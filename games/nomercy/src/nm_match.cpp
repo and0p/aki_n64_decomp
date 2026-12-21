@@ -1,6 +1,6 @@
 // The match's outer layer: the loop around match_tick (start, the per-frame fades, pause, music, the area-change
-// reload, the end), loading and freeing a match, its set-up and its per-frame draw. Static decomp from the asm, not yet
-// run against a recording. Drawing, sound and file calls are main-segment functions declared in nm_match.h.
+// reload, the end), loading and freeing a match, its set-up and its per-frame draw. Drawing, sound and file calls are
+// main-segment functions declared in nm_match.h.
 #include "nm_match.h"
 #include "nm_libultra.h"
 #include "nm_main_anim_setup.h"
@@ -30,7 +30,7 @@ enum : u32 {
     A_PAUSE_MASK = 0x80151EE0,    // u16: bit per pad that may pause
     A_EE4 = 0x80151EE4,           // u16: cleared at start; not read here
     A_AREA_FADE = 0x80151EE6,     // s16: the black fade back in after an area change runs
-    A_ENTRANCE_WAIT = 0x80151EEC, // u16: frames of an entrance (area walk-in) before the screen fades in (18)
+    A_ENTRANCE_WAIT = 0x80151EEC, // u16: frames of match_entrance_running before the screen fades to black (18)
 
     A_MATCH_TRACK = 0x800A10F0,   // u8: the match's music track (set outside the match)
 
@@ -67,9 +67,9 @@ void match_main() {
 }
 
 // N64 0x800D9990: the start of a match.
-// - Sets the loop's globals (opening fade on after 1 frame, music fade 30, theme delay 90, no track picked).
+// - Sets the loop's globals (opening fade on after 2 frames, music fade 30, theme delay 90, no track picked).
 // - music_update(0, 2, 0), four rounds of audio_voices_set(3, 2) / gfx_sync_reset, the pads (rumble_reset(0),
-//   mode 15), match_load(0), scene_setup(0), match_setup with the match's arena, the pause menu.
+//   read mask 15: all four ports), match_load(0), scene_setup(0), match_setup with the match's arena, the pause menu.
 // - Then clears pause / quit / end and runs on into match_frame.
 // The two are one function in the original (match_frame has no prologue: it uses this one's frame, and returns for
 // it); IDA split it at 0x800D9AB0.
@@ -109,10 +109,12 @@ void match_run() {
 // - Who may pause: A_PAUSE_PAD_COUNT by match type (0x6000: 4, 0x1000: 2, 0x28000: 3, else 1; one more under
 //   0x80000 unless 0x6000), the mask of their pads from 0x800A6028 (15 when none); under 0x80000 the mask is
 //   shifted up with bit 0 set.
-// - Each frame until A_MATCH_LOOP_DONE: pads_read; then, while not paused (and not under match type 0x8000000):
-//   - the opening white fade (after A_OPEN_DELAY frames);
+// - Each frame until A_MATCH_LOOP_DONE: pads_read; then, while not paused (match type 0x8000000 skips the
+//   first two: there match flag 0x80 ends the loop without a fade):
+//   - the opening white fade (after A_OPEN_DELAY + 1 frames);
 //   - the fade to white at the end (match flag 0x80; done when fade_in_step returns 0);
-//   - entrances fade in from black after 18 frames;
+//   - while a wrestler drags another out or leaves for another area (match_entrance_running), after 18 frames a
+//     fade to black (32);
 //   - an area change (0x80151EF8) fades to black (48), frees and reloads the match in the new area (match_load(1),
 //     match_setup(0x80151EF4)) and fades back in (A_AREA_FADE);
 //   - then match_tick.
@@ -391,12 +393,12 @@ void match_tick_stub() {}
 //   0x80159020-0x80159050.
 // - The arena and its props.
 // - For all four slots: a model (wrestler_model_load with the name 0x8016B920 when > 0, else 1 with bank 0; the bank
-//   from 0x8015961C, 0 when negative), the camera's joint mirror cleared, the floor snap and node tree, the model
-//   pose; slots with name < 0 are then hidden.
-// - Then the fade quad (black during an area-change reload, else white; alpha 0x80158F13), voices, the HUD, the
-//   results screen.
-// - The camera mode: 1 (byte 0x800A946A = 1) unless a ring arena (< 10) in a 0x1000 match without 0x10000 /
-//   0x80000, which keeps the saved mode.
+//   from 0x8015961C, 0 when negative), the slot's placement point (A_SLOT_POINTS) cleared, the
+//   floor snap and node tree, the model pose; slots with name < 0 are then hidden.
+// - Then the fade quad (black during an area-change reload, else white; alpha 0x80158F13), the rumble patterns
+//   cleared, the HUD, the text layer.
+// - The camera mode and the replay option (0x800A946A, 1 = instant replays off): both 1, except in a ring arena (< 10)
+//   in a 0x1000 match without 0x10000 / 0x80000: there mode 0 and the option as saved (0x80159076) before any reload.
 void match_setup(s32 arena) {
     mem_w16(A_TLUT_GREYSCALE, 0);
     gfx_thread_init();  // the original passes a0 = 480; gfx_thread_init (0x80001340) never reads it
@@ -479,12 +481,14 @@ void match_setup(s32 arena) {
 }
 
 // N64 0x800E1E60: draws a frame. `paused` is the pause state (0x80151EDC).
-// - The HUD-hidden byte, the camera, the draw call for this frame's camera record (the view angle in radians, eye
-//   and target), the barrier; the arena ticks unless paused.
-// - Per slot with a name: its shadow, its model (lifted by arena_ramp_height when its model z is past 800), and the
-//   light on one of them, rotating with the frame count (frame % slots == the slot's place among the present ones).
-// - Objects unless paused (and, with the HUD hidden, only under match flag 0x100), voices, shadows, scene nodes, the
-//   HUD, the results page, the scene and the wrestlers.
+// - The HUD-hidden byte, the camera, the view and projection matrices of this frame's camera record (the
+//   roll in radians, eye and target), the barrier; the arena ticks unless paused.
+// - Per slot with a name: its nodes' draw modes, its limb shadows (at 90 over the ring or a raised floor, else at 0 or,
+//   when its model z is past 800, arena_ramp_height), and the light on one of them, rotating with the frame
+//   count (frame % slots == the slot's place among the present ones).
+// - Objects unless paused (and, with the HUD hidden, only on frames that show a new recorded frame:
+//   g_frame_bits 0x40000), the rumble patterns and crowd sound, the draw records' depth keys and their sort, the
+//   HUD, the results page, the hand meshes (scene_draw) and the wrestlers' model loading step.
 // - gfx_sync, then flips the camera record and counts the frame.
 void match_draw(s32 paused) {
     mem_w8(A_HUD_HIDDEN, (u8)match_hud_hidden());
@@ -530,7 +534,7 @@ void match_draw(s32 paused) {
 }
 
 // N64 0x800E2110: frees the match's scene: gfx_sync_end, the four wrestler models (and their 0x800A10CC bytes), the
-// props, the weapon models, the fade node's buffers, the voices, the arena, the HUD and the match texts.
+// props, the weapon models, the fade node's buffers, the rumble patterns, the arena, the HUD and the match texts.
 void match_free() {
     gfx_sync_end();
     for (u32 i = 0; i < 4; i++) {
@@ -558,9 +562,10 @@ void match_free() {
 //   - type bit 0x4000000 is recomputed: set for an elimination (0x4000) with a line-up count at 0x8009ED24;
 //   - per slot the name ids and banks, the record cleared; the files 494, 496, 498-503, 495 (the move records) and
 //     497; match_load_wrestlers;
-//   - per slot: flags_e9 / flags_f1 cleared, attrs, the size from the name; in a tag match (0x1000, not 0x10000 /
-//     0x80000) slots 2-3 get flags_e9 1 when the partner record (slot & 1) has the same name and bank and rule
-//     0x400000 is off, else e9 = f1 = 2; slot 3 of a 0x20000 match gets e9 = f1 = 2 unless 0x80000;
+//   - per slot: flags_e9 / flags_f1 cleared, attrs, the size from the name; in a singles match (0x1000, not 0x10000 /
+//     0x80000) slots 2-3 get flags_e9 1 (ringside ally) when the regular partner in slot & 1's attrs (+0x2E, bank
+//     +0x33) is this slot's name and bank and type 0x400000 is off, else e9 = f1 = 2 (run-in);
+//     slot 3 of a 0x20000 match gets e9 = f1 = 2 unless 0x80000;
 //   - then the pads, falls, fall times, tallies, elimination masks and result flags.
 void match_load(s32 reload) {
     g_match_phase = 0;
@@ -653,8 +658,9 @@ void match_load(s32 reload) {
     mem_w32(A_RESULT_FLAGS, 0);
 }
 
-// N64 0x80114348: per slot with a name (0x8016B570 != -1): its attribute data (slot_load_b) and move set
-// (moveset_unpack into the slot's 64-byte attribute record) from the roster records (276 bytes each).
+// N64 0x80114348: per slot with a name (0x8016B570 != -1): its attribute data (slot_load_b into the slot's
+// 64-byte attribute record) and move set (moveset_unpack, which also sets that record's has-move bits)
+// from the roster records (276 bytes each).
 // - In an elimination match (0x4000) the record is team_member's: with line-ups (0x4000000) team_member is the sum
 //   of the line-up counts of the pads before this one and team_size that plus this pad's; else team_member is the
 //   slot.
@@ -701,7 +707,8 @@ void match_abort_draw() {
 // N64 0x8012DAF0: links the collision quads and computes their planes.
 // - For each list in the table 0x8014D06C (each list's first entry is taken without a 0 check): each quad's normal
 //   (+0x18) through its first three s16 points (+0, +6, +12), and the previous quad's next pointer (+0x2C) set to it.
-// - Then the list heads (0x80147C40 and the others) and 0x80147120 = 4385 in a ladder match (0x100000), else 512.
+// - Then puts back the wall-group ends, floor-table groups and AI wall-set slot that arena_zones_swap changes
+//   (0x80147C40 and others), and sets 0x80147120 = 4385 in a ladder match (0x100000), else 512.
 void collision_segments_init() {
     if (mem_u32(A_SEG_LISTS) != 0) {
         u32 i = 0;

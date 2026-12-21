@@ -118,8 +118,8 @@ void mesh_verts_build(u32 vtx, u32 mesh) {
 }
 
 // N64 0x8000B658: one heap block for a mesh part: verts * 16 bytes of vertices, then (tris / 2 + cmds + 5) * 8
-// bytes of commands. +16 / +20 = the block (the vertices), +24 = +20 + verts * 16 (the `cmds`-command
-// vertex-load list), +28 = +24 + cmds * 8 (the triangle list). The three counts are taken as s16.
+// bytes of commands. +16 / +20 = the block (the vertices), +24 = +20 + verts * 16 (the material
+// list, room for `cmds` commands), +28 = +24 + cmds * 8 (the triangle list). The three counts are taken as s16.
 // No Mercy: mesh_part_alloc (0x8000C314). No difference found.
 void mesh_part_alloc(u32 sprite, s32 verts, s32 a2, s32 a3) {
     s32 vbytes = (s32)(s16)verts * 16;  // s1 (sll 16, sra 12)
@@ -129,7 +129,7 @@ void mesh_part_alloc(u32 sprite, s32 verts, s32 a2, s32 a3) {
     mem_w32(sprite + 16, p);  // the block
     mem_w32(sprite + 20, p);  // vertices
     p += (u32)vbytes;
-    mem_w32(sprite + 24, p);  // vertex-load list
+    mem_w32(sprite + 24, p);  // material list
     p += (u32)(cmds * 8);
     mem_w32(sprite + 28, p);  // triangle list
 }
@@ -160,7 +160,7 @@ void sprite_init(u32 sprite) {
 // N64 0x8000B94C: loads mesh part `file` into `part` with pool `pool` (part +48; mesh_part_load) and hangs it on
 // `node`: node +26 = the part's flag byte (+6), +12 = its vertices (+20), node_attach_display(node, vertex count).
 // The node's display record (+20): +0 = 1, +48 = vertices, +44 / +46 = part bytes 2 / 3 (s8), +52 = the
-// vertex-load list (+24), or if that is 0 the triangle list (+28) when that is not 0. Then
+// material list (+24), or if that is 0 the triangle list (+28) when that is not 0. Then
 // draw_list_add_unique(node) and node +0 / +4 / +8 = w0 / w1 / w2.
 // No Mercy: node_setup_part (0x8000C58C). No difference found.
 void node_setup_part(u32 node, u32 part, u32 pool, s16 file, u32 w0, u32 w1, u32 w2) {
@@ -452,8 +452,8 @@ void texture_stamp_layer(u32 slot, u16 tex, u16 pal, u8 band, u8 count, s8 yoff,
 // triangles (byte 2), +4 / +5 = byte 3's nibbles. Buffers: with no pool (+48 = 0) and both counts above zero, one
 // heap block of verts x 16 + (tris / 2 + 29) x 8 bytes: the vertices (+16 and +20), then 24 commands (+24), then the
 // triangle commands (+28); otherwise each from the pool (gfx_pool_take_vtx for the vertices, gfx_pool_take_cmds for
-// tris / 2 + 5 triangle and 24 vertex-load commands). Then the vertices (mesh_verts_build), the triangle list
-// (mesh_tris_build) and the vertex-load list (material_dl_build_untextured), each when its count is above zero.
+// tris / 2 + 5 triangle and 24 material commands). Then the vertices (mesh_verts_build), the triangle list
+// (mesh_tris_build) and the material list (material_dl_build_untextured), each when its count is above zero.
 // No Mercy: mesh_part_load (0x8000C398). The one-block allocation is inline here (No Mercy calls mesh_part_alloc
 // with 24 commands); the buffer is 0x8005AAE0.
 void mesh_part_load(u32 part, u16 file) {
@@ -592,4 +592,101 @@ void texture_release_shared(u32 part) {
     }
 }
 
+// N64 0x80013F3C: stamps a 32 x 64 one-bit mask (64 words, bit 31 first; a clear bit stamps) into a part
+// record's texture (+32: header +0 width byte, +1 height byte, +2 palette size, pixels from +8) as its last palette
+// entry, which is set to `colour` (5551). By the texture's format:
+// - palette size 256 (8-bit): palette entry 255; byte (row x 32 + bit) = 255;
+// - else (4-bit), palette entry 15:
+//   - width x height <= 2048: nibble (row x 32 + bit) |= 0xF (high nibble for even bits);
+//   - width <= 64: the mask is mirrored into two rows, (row ^ 1) and (127 - row), read backwards from their byte
+//     15: even bits set the high nibble of both, odd bits the low nibble of both;
+//   - wider: mask word 2 x r + h (r 0-31, h 0-1) goes forwards into row 4r + h (nibble high for even bits) and
+//     backwards from byte 15 of row 4r + 3 - h (the other nibble).
+// Then, under the greyscale HUD flag, the palette's last entry is greyed (tlut_greyscale on that one entry).
+void texture_mask_stamp(u32 part, u32 mask, u16 colour) {
+    const u32 tex = mem_u32(part + 32);  // s0: the texture header
+    const u32 pix = tex + 8;             // t2: the pixels
+    if (mem_u16(tex + 2) == 256) {
+        mem_w16(mem_u32(part + 36) + 510, colour);  // palette entry 255
+        for (u32 row = 0; row < 64; row++) {
+            u32 bit = 0x80000000u;
+            for (u32 x = 0; x < 32; x++) {
+                if ((mem_u32(mask) & bit) == 0)
+                    mem_w8(pix + row * 32 + x, 255);
+                bit >>= 1;
+            }
+            mask += 4;
+        }
+    } else {
+        mem_w16(mem_u32(part + 36) + 30, colour);  // palette entry 15
+        const s32 w = mem_u8(tex + 0);
+        const s32 h = mem_u8(tex + 1);
+        if (w * h < 2049) {
+            for (u32 row = 0; row < 64; row++) {
+                u32 bit = 0x80000000u;
+                for (u32 x = 0; x < 32; x++) {
+                    if ((mem_u32(mask) & bit) == 0) {
+                        const u32 a = pix + row * 16 + (x >> 1);
+                        if ((x & 1) == 0)
+                            mem_w8(a, (u8)(mem_u8(a) | 0xF0));
+                        else
+                            mem_w8(a, (u8)(mem_u8(a) | 0x0F));
+                    }
+                    bit >>= 1;
+                }
+                mask += 4;
+            }
+        } else if ((u32)w < 65) {
+            for (u32 row = 0; row < 64; row++) {
+                u32 bit = 0x80000000u;
+                const u32 end_a = ((row ^ 1) << 4) + 15;    // t3
+                const u32 end_b = ((127 - row) << 4) + 15;  // t0
+                for (u32 x = 0; x < 32; x++) {
+                    if ((mem_u32(mask) & bit) == 0) {
+                        const u32 half = x >> 1;
+                        const u32 a = pix + end_a - half;
+                        const u32 b = pix + end_b - half;
+                        if ((x & 1) == 0) {
+                            mem_w8(a, (u8)(mem_u8(a) | 0xF0));
+                            mem_w8(b, (u8)(mem_u8(b) | 0xF0));
+                        } else {
+                            mem_w8(a, (u8)(mem_u8(a) | 0x0F));
+                            mem_w8(b, (u8)(mem_u8(b) | 0x0F));
+                        }
+                    }
+                    bit >>= 1;
+                }
+                mask += 4;
+            }
+        } else {
+            u32 back_row = 3;  // t6: 4r + 3
+            for (u32 r = 0; r < 32; r++) {
+                for (u32 hh = 0; hh < 2; hh++) {
+                    u32 bit = 0x80000000u;
+                    const u32 word = mask + (r * 2 + hh) * 4;   // t5
+                    const u32 fwd = (r * 4 + hh) << 4;          // t4
+                    const u32 back = ((back_row - hh) << 4) + 15;  // t3
+                    for (u32 x = 0; x < 32; x++) {
+                        if ((mem_u32(word) & bit) == 0) {
+                            const u32 half = x >> 1;
+                            const u32 a = pix + fwd + half;
+                            const u32 b = pix + back - half;
+                            if ((x & 1) == 0) {
+                                mem_w8(a, (u8)(mem_u8(a) | 0xF0));
+                                mem_w8(b, (u8)(mem_u8(b) | 0x0F));
+                            } else {
+                                mem_w8(a, (u8)(mem_u8(a) | 0x0F));
+                                mem_w8(b, (u8)(mem_u8(b) | 0xF0));
+                            }
+                        }
+                        bit >>= 1;
+                    }
+                }
+                back_row += 4;
+            }
+        }
+    }
+    if (mem_u16(A_TLUT_GREYSCALE) == 1)
+        tlut_greyscale(mem_u32(part + 36) + 2u * mem_u16(tex + 2) - 2, 1);  // the last palette entry
+}
 }  // namespace wm2000

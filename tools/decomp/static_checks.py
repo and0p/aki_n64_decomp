@@ -528,6 +528,8 @@ def port_functions():
     """[(file, name, n64 addr or None, body)] for every function definition in games/nomercy/src/*.cpp."""
     out = []
     for path in sorted(glob.glob(os.path.join(SRC, "*.cpp"))):
+        if re.match(r"nm_ovl[a-d]_", os.path.basename(path)):
+            continue  # the menu-side overlays: other code at the match overlay's addresses
         text = open(path, encoding="utf-8").read()
         for m in DEF.finditer(text):
             # body by brace matching

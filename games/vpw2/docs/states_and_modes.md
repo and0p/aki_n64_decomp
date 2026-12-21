@@ -32,7 +32,7 @@ only, 34 line up with nothing (28 handlers have no name beyond their number).
   alignment only. This game is not known to have those, so read them as "some strike / yank
   handler", not as cage states.
 - States 0x00, 0x0D / 0x0F and 0x1E lined up with nothing but are No Mercy's states of the same
-  number: read from the code since (rows marked "read from code", from `handlers_read.toml`).
+  number: read from the code since (rows marked "read from code", from `../provenance/handlers_read.toml`).
 - States 0x5A and 0x5B are the standing strike exchange out of a grapple, and 0x5C to 0x61 are
   strikes on a downed opponent. No Mercy has neither.
 - Four handlers were paired as functions with a No Mercy handler that the table order does not
@@ -355,7 +355,7 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 111 | `ai_mode_111` |  |  |
 | 112 | `ai_mode_112_go_to_area` | 101 WalkToArea | alignment, 1.23 |
 | 113 | `ai_mode_113_lockup_direction` | 102 LockupDirectionMove | alignment, 0.93 |
-| 114 | `ai_mode_114_walk_around` | 103 CircleInRing | alignment, 0.96 |
+| 114 | `ai_mode_114_walk_around` | 103 LockupWalkToRing | alignment, 0.96 |
 | 115 | `ai_mode_115_circle` | 104 CircleBriefly | functions paired (guess) |
 | 116 | `ai_mode_116_ground_strikes` |  | read from code (likely) |
 | 117 | `ai_mode_117_ground_strikes_defend` |  | read from code (likely) |

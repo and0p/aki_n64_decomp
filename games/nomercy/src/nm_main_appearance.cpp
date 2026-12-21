@@ -1,7 +1,6 @@
 // Main-segment wrestler appearance code (0x80018A3C-0x80019D88): appearance_build expands a 63-byte appearance into
 // the 624-byte model record, and the texture-layer helpers model_build_textures uses (band recolouring from the
 // colour ramps, the layer palette key scan, and the layer / hair / tattoo stampers). See wrestler_models.md.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
 #include "nm_main_appearance.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -432,8 +431,8 @@ u8 layer_palette_scan(u32 pal, u32 band, u16 *colours, u16 *keys) {
 // nonzero layer file in `list` (4-byte entries, u16 file first), loads the layer's palette file into a heap buffer
 // and runs layer_palette_scan over it (keys and colours shared across the list), then copies `count` colour words
 // to `out` (model_build_textures: count 2 into 0x8007712C + 42 * slot + 4 * k for the lower / upper outfits, boots
-// and head wear, count 1 into +28..+40 for the single-colour items; li s4, 2 at 0x8001A208, li s4, 1 at
-// 0x8001A350). Returns the OR of the scans'
+// and head wear, count 1 into 0x8007713C-0x80077148 + 42 * slot for the single-colour items; li s4, 2 at
+// 0x8001A208, li s4, 1 at 0x8001A350). Returns the OR of the scans'
 // channel bits. `slot` is not read.
 u8 layer_palette_keys(s16 slot, u32 list, u32 parts, u32 out, u32 count) {
     (void)slot;

@@ -8,7 +8,7 @@ proto = "void heap_free(u32 p)"
 desc = "Returns a block heap_alloc handed out to the free list (K&R first-fit: walks from the rover 0x8003BAB0, merges with adjacent free blocks) and decrements the block count 0x8009E988. Unlike No Mercy it does not check the header words, only clears them."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_boot.cpp"
 decompiled = "full"
 
 [[func]]
@@ -68,7 +68,7 @@ proto = "void music_master_volume_set(s32 vol)"
 desc = "Sets the songs' master volume from the signed low byte (negative ignored, clamped to 87): stores v << 8 (| 0xFF when nonzero) at 0x800571F4 and passes it to func_80022B48(2, ...). Used by the pause menu to restore the saved volume; No Mercy has no clamp and an audio-off check."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_gfx_audio.cpp"
 decompiled = "full"
 
 [[func]]
@@ -78,7 +78,7 @@ proto = "void music_volume_set(s32 vol)"
 desc = "Clamps the volume to 0-256 and, when it differs from the stored music volume word 0x8003BAE4, stores it and sets the music handle's volume (func_800231E4). Used by music_update for streamed songs; no audio-off check, and no 256-then-0 store for vol <= 0 as in No Mercy."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_gfx_audio.cpp"
 decompiled = "full"
 
 [[func]]
@@ -88,7 +88,7 @@ proto = "void nullsub_1(s32 value)"
 desc = "Empty function; the match set-up calls it with the byte 0x80097495."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_boot.cpp"
 decompiled = "full"
 
 [[func]]
@@ -98,7 +98,7 @@ proto = "f32 atan2f_n64(f32 y, f32 x)"
 desc = "The game's atan2: angle of (x, z)-style pairs measured from the second axis (0 or pi when the first is 0), using an 8-term continued fraction for atan. Used by the camera, backstage and model-node code and by the angle helper in wm_math.cpp."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -138,7 +138,7 @@ proto = "void text_measure(u32 text, u32 flags)"
 desc = "Measures a text record's string (widest line, line count, honouring the # % $ @ { } codes) and sets its ink width, rows, pitch and bitmap size before text_create allocates the bitmap."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_text.cpp"
 decompiled = "full"
 
 [[func]]
@@ -147,9 +147,9 @@ name = "text_render"
 proto = "void text_render(u32 text, u32 flags)"
 desc = "Draws a text record's string into its bitmap with the start / outline colours from the flags, handling the colour, name-token, big-digit and pen codes. Adds '{' / '}' draw off/on, '<' '>' skipped and a bottom-up flag 1 over No Mercy, and the outline colour comes from flags & 0x7000."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800090CC, method = "decompiled against it (games/wm2000/src/wm_main_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800090CC, method = "decompiled against it (games/wm2000/src/wm_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_text_objects.cpp"
 decompiled = "full"
 
 [[func]]
@@ -180,9 +180,9 @@ name = "texts_free"
 proto = "void texts_free()"
 desc = "Frees every text's bitmap (discarded slots first), releases their string-pool entries, then frees the string pool and the 128-slot text table themselves. Called by the arena tear-down."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8000A5C4, method = "decompiled against it (games/wm2000/src/wm_main_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8000A5C4, method = "decompiled against it (games/wm2000/src/wm_main_attires.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_text_objects.cpp"
 decompiled = "full"
 
 [[func]]
@@ -192,7 +192,7 @@ proto = "u32 string_get_a(s32 character, s32 b)"
 desc = "Address of the first string (+0) of the 66-byte name record of (character id, bank); used for a slot's on-screen name text."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_attires.cpp"
 decompiled = "full"
 
 [[func]]
@@ -202,7 +202,7 @@ proto = "u32 string_get(s32 character, u32 bank)"
 desc = "Address of the wrestler's name string (+29 of the 66-byte name record of id, bank); used by name tokens in texts and the result / line-up names."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_attires.cpp"
 decompiled = "full"
 
 [[func]]
@@ -212,7 +212,7 @@ proto = "u32 profile_appearance(s32 name, s32 bank)"
 desc = "Address of the packed appearance (+45 of the 66-byte name record of name, bank) that the model loader unpacks with appearance_unpack."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_attires.cpp"
 decompiled = "full"
 
 [[func]]
@@ -222,7 +222,7 @@ proto = "s32 profile_byte1(s32 name)"
 desc = "A 0-255 byte for a name id passed to wrestler_model_build: byte +3 of the matching 244-byte record when the 188-byte records are not loaded (128 if absent), else the record's u16 +0 scaled by 255/35. Takes only the name (No Mercy also takes the bank)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_attires.cpp"
 decompiled = "full"
 
 [[func]]
@@ -317,7 +317,7 @@ proto = "u32 anim_record_events(s16 anim)"
 desc = "Address of an animation's event pairs (frame, kind): byte +20 of its 36-byte record in the animation record file (first animation 5641). The ground-hold handler scans it for the event that ends a submission."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_anim_setup.cpp"
 decompiled = "full"
 
 [[func]]
@@ -359,9 +359,9 @@ name = "ropes_release_all"
 proto = "void ropes_release_all(s16 slot)"
 desc = "Lets go of every rope the slot's eight limbs hold (rope_attach with 0 to free it) and marks each limb's rope -1."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80013EB0, method = "decompiled against it (games/wm2000/src/wm_main_unsorted.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80013EB0, method = "decompiled against it (games/wm2000/src/wm_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_model.cpp"
 decompiled = "full"
 
 [[func]]
@@ -371,7 +371,7 @@ proto = "s16 roster_name_id(s16 slot)"
 desc = "Returns the slot's roster name id (s16 at 0x80073800 + 2 x slot), used to look up names and themes for a slot."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_attires.cpp"
 decompiled = "full"
 
 [[func]]
@@ -381,7 +381,7 @@ proto = "void face_alt_apply(s16 slot)"
 desc = "Copies the slot's alternative face texture and palette (the pair 0x8006E2D0 loaded by model_load_parts from rec +170 / +172) into the face part (part 20), regreying the palette under the greyscale flag. Called when a held wrestler powers up and before the bell for wrestlers with bonus flag 0x01; blood is re-stamped after it."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -391,7 +391,7 @@ proto = "void part_texture_load_save_palette(u32 part, s32 tex, s32 pal, s32 slo
 desc = "Loads a part record's texture and palette (texture_load) and, for a nonzero palette, keeps a clean heap copy of the palette file (at least 32 bytes) for slot / entry in 0x80073808 with its size / 2 at 0x80073998, freeing any older copy. Used by model_load_parts where No Mercy calls texture_load_bind_s16."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_nodes.cpp"
 decompiled = "full"
 
 [[func]]
@@ -401,7 +401,7 @@ proto = "void texture_mask_stamp(u32 part, u32 mask, u16 colour)"
 desc = "Stamps a 32 x 64 one-bit mask into a part's CI8 or CI4 texture as its last palette entry, set to `colour` (handling three CI4 layouts), then greys that entry under the greyscale flag. Used for blood and object marks."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_textures.cpp"
 decompiled = "full"
 
 [[func]]
@@ -411,7 +411,7 @@ proto = "void blood_stamp_apply(s16 slot)"
 desc = "Puts blood on the slot's model: stamps the blood masks in red into the face (part 20), part 4 and part 3, unless the byte 0x8009E997 (blood off) is set. Called when a wrestler starts bleeding and when the face is re-applied for a wrestler who has bled."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -421,7 +421,7 @@ proto = "void texture_stamp_by_class(s32 slot, s32 index)"
 desc = "Stamps the blood masks into the face, part 4 and part 3 of a slot's model in the effect colour of object `index` (0x800974B8), with no blood-off test. Called when a held object hits the other wrestler."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -461,7 +461,7 @@ proto = "s32 wrestler_model_set_costume(s32 slot, s32 id, s32 costume)"
 desc = "Asks for the slot's model to become wrestler `id` in costume `costume`: when loaded and different, records both, restarts the load steps and hides the nodes. Returns 1 while the model is still loading (tag partner swap waits on it)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_model.cpp"
 decompiled = "full"
 
 [[func]]
@@ -481,7 +481,7 @@ proto = "void music_update(s32 track, s32 fade, s32 enabled)"
 desc = "The match music player, called each frame with the wanted track (0-68), fade and level: stops a playing song first, then starts the track's song (a streamed file from 1078 into one of two buffers with its volume, or a music effect). No cross-fade sets or timers as in No Mercy."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_music.cpp"
 decompiled = "full"
 
 [[func]]
@@ -491,7 +491,7 @@ proto = "void model_load_parts(u32 rec, s32 slot, s32 which)"
 desc = "Loads one half of a slot's part textures from its 600-byte model record: which 0 the body parts 1-19 (with the skin-tone palette row) and extra parts 22-24, then the appearance bands and hand skin; which 1 parts 4, 5, the alternative face pair and the face, then layers_stamp."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_nodes.cpp"
 decompiled = "full"
 
 [[func]]
@@ -512,7 +512,7 @@ proto = "s32 part_code_field(s32 field, s16 code)"
 desc = "Field 0-2 of an extra part's 16-bit code: the nibble at 4 x field mapped through the node table 0x80047144 (parent and seam nodes for model_nodes_build); 0 for field 3 and up."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_nodes.cpp"
 decompiled = "full"
 
 [[func]]
@@ -522,7 +522,7 @@ proto = "s32 part_code_depth(s16 code)"
 desc = "The depth of an extra part's code: its signed top nibble times 2, which model_nodes_build stores as the part's display depth."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_nodes.cpp"
 decompiled = "full"
 
 [[func]]
@@ -532,7 +532,7 @@ proto = "s32 part_code_field_copy(s32 field, s16 code)"
 desc = "A second copy of part_code_field (identical code at its own address); model_nodes_build uses it on the rec +592 code to find the node whose centre an extra part copies."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_nodes.cpp"
 decompiled = "full"
 
 [[func]]
@@ -542,7 +542,7 @@ proto = "void appearance_build(u32 app, u32 rec)"
 desc = "Expands the appearance bytes (item, colour, colour triplets) into the slot's 600-byte model record: meshes, textures, palettes, layer lists, extra parts and flags, checking items against the small count functions. Used for normal (non-preset) appearances."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -552,7 +552,7 @@ proto = "void appearance_build_preset(u32 src, u32 rec)"
 desc = "Fills the 600-byte model record from a preset kind (appearance byte 3, 0-11) instead of item triplets: fixed mesh / texture tables per kind, its layer list and extra parts, and colours from bytes 1-2 and 4-5. Used when appearance byte 9 is 5 or more."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -562,7 +562,7 @@ proto = "void appearance_record_fill(u32 src, u32 rec)"
 desc = "Clears the 600-byte model record and fills it from the appearance: appearance_build when byte 9 is below 5, else appearance_build_preset. Called by wrestler_model_build."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -572,7 +572,7 @@ proto = "void model_record_nullsub(u32 rec)"
 desc = "Empty function the model loader calls with the slot's 600-byte model record before loading its parts."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -582,7 +582,7 @@ proto = "void layers_stamp(s16 slot, u32 entries, u32 list, u8 band, s32 row)"
 desc = "N64-address form of the same function: stamps a layer list from the model record onto a slot's parts (kind-8 parts by texture_stamp_layer at `band`/`row`, other kinds by texture_load), then band_recolour per entry."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -592,7 +592,7 @@ proto = "void tattoo_layers_stamp(s16 slot, u32 entries, u32 list, s8 kind)"
 desc = "Stamps the skin-tone layer list (the record's +404 list, whose colour byte appearance_build sets from the skin tone) onto the slot's parts of one texture kind: CI8 parts at band 96 with the palette row for the entry's shade copied over the band, other kinds by sprite_tex_overlay with the shade. model_build_textures calls it for kind 8 first and kind 4 later. No Mercy picks the palette by file + tone step instead of copying a palette row."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -602,7 +602,7 @@ proto = "void model_build_textures(s16 slot, u32 rec)"
 desc = "Stamps all of a slot's appearance layers (attire lists, skin-tone layers, sprite overlays, extra-part recolour, flip for flag 0x40) into its part textures from the 600-byte model record, then records each list's recolour keys and colours (layer_palette_keys) into the per-slot table 0x800747D0 + 60 x slot. Called by model_load_parts for the first texture half. Order is fixed by record flags here, not by No Mercy's recipe table."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_model_tex.cpp"
 decompiled = "full"
 
 [[func]]
@@ -612,7 +612,7 @@ proto = "u32 layer_palette_scan(u32 pal, s32 band, u16 *out, u16 *best)"
 desc = "Scans 16 palette keys of a band for the two recolour channels (masks 0x80047154, shifts 0x80047158): sets a bit per channel seen, keeps the largest key below shifted value 16 (across calls) and its colour, else the colour of the smallest shifted value. Returns the channel bits. Used by layer_palette_keys."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -622,7 +622,7 @@ proto = "u32 layer_palette_keys(s16 slot, u32 entries, u32 list, s32 band, u32 d
 desc = "For each part of a 0-ended list whose entry file and texture kind are nonzero, runs layer_palette_scan over the part's loaded palette (+36; band `band` for kind-8 parts, else 0), with keys and colours shared across the list; writes the two colours to `dst` when `dst` is nonzero and returns the channel bits. No Mercy reads each layer's palette file into a heap buffer instead and writes `count` colours."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -632,7 +632,7 @@ proto = "s32 appearance_skin_tone_limit()"
 desc = "Returns 5, the number of skin tones: appearance_build clears the record's skin tone (+597, from app[1]) when it is not below this."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -642,7 +642,7 @@ proto = "s32 appearance_hair_colour_limit()"
 desc = "Returns 7, the number of hair colours: appearance_build clears the record's hair colour (+598, from app[10]) when it is not below this."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -652,7 +652,7 @@ proto = "s32 appearance_body_limit()"
 desc = "Returns 8, the number of body types: appearance_build uses body 0 when app[0] is not below this."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -662,7 +662,7 @@ proto = "s32 appearance_lower_limit()"
 desc = "Returns 87, the number of lower attire items (app[3]) appearance_build accepts."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -672,7 +672,7 @@ proto = "s32 appearance_upper_limit(s8 unused_a0, s8 idx)"
 desc = "Number of upper attire items allowed with lower item `idx`: 58 when the lower item's layer record (0x80044E60[idx]) has zero s16 words at +4, +2 and +34, else 0 (no upper item)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -682,7 +682,7 @@ proto = "s32 appearance_headwear_limit(s8 unused_a0, s8 idx)"
 desc = "Number of head wear items allowed with lower item `idx`: 21 when that lower item's layer record (0x80044E60[idx]) has zero s16 words at +4, +2 and +34, else 10."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -692,7 +692,7 @@ proto = "s32 appearance_item27_limit(s8 a0, s8 a1, s8 a2)"
 desc = "Returns 7, the number of choices for appearance item 27 (meshes and layers at +476); its arguments are unread."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -702,7 +702,7 @@ proto = "s32 appearance_item30_limit(s8 a0, s8 a1, s8 a2)"
 desc = "Returns 6, the number of choices for appearance items 30 and 33 (layers at +500 / +508 from the same table); arguments unread."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -712,7 +712,7 @@ proto = "s32 appearance_item39_limit(s8 a0, s8 a1, s8 a2)"
 desc = "Returns 7, the number of choices for appearance item 39 (layers at +472); arguments unread."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -722,7 +722,7 @@ proto = "s32 appearance_item42_limit(s8 a0, s8 a1, s8 a2)"
 desc = "Returns 19, the number of choices for appearance items 42 and 45 (layers at +516 / +524 from one table); arguments unread."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -732,7 +732,7 @@ proto = "s32 appearance_item48_limit(s8 a0, s8 a1, s8 a2)"
 desc = "Returns 32, the number of choices for appearance item 48 (meshes and layers at +532); arguments unread."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -742,7 +742,7 @@ proto = "s32 appearance_item36_limit()"
 desc = "Returns 27, the number of choices for appearance item 36 (the skin-tone-coloured layers at +404)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -752,7 +752,7 @@ proto = "s32 appearance_item9_limit()"
 desc = "Returns 5, the limit for appearance byte 9 (the head mesh column): appearance_build picks the head / neck / face meshes by it when below, and appearance_record_fill builds the record with appearance_build only when byte 9 is below it, else with appearance_build_preset."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -762,7 +762,7 @@ proto = "s32 appearance_item12_limit(s8 a0)"
 desc = "Returns 51, the limit for appearance byte 12 (offset added to head texture 4431); its argument is unread."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -772,7 +772,7 @@ proto = "s32 appearance_item15_limit(s8 a0, s8 a1)"
 desc = "Returns 16, the limit for appearance byte 15 (the face layer set +548..+558); arguments unread."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -782,7 +782,7 @@ proto = "s32 appearance_item18_limit(s8 unused_a0, s8 unused_a1, s8 idx)"
 desc = "Limit for appearance byte 18 given face layer set `idx` (app[15]): 51 when that set's record (0x80046750[idx]) has a zero s16 at +4, else 0."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -792,7 +792,7 @@ proto = "s32 appearance_item21_limit()"
 desc = "Returns 32, the limit for appearance byte 21 (face texture 4532 + n at +560)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -802,7 +802,7 @@ proto = "s32 appearance_face_detail_limit()"
 desc = "Returns 32, the number of face detail items (app[24]) appearance_build accepts."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_appearance.cpp"
 decompiled = "full"
 
 [[func]]
@@ -812,7 +812,7 @@ proto = "void ring_tick(f32 a)"
 desc = "The ring set's per-frame update (match frame, unless paused): steps the ring bounce and moves the ring node to its height; in a cage match (0x8007CE84 = 1) fades the cage object 0x80077EF8 (by `a`, or the camera's distance from centre when `a` is negative) and shakes it and the parts at 0x8007789C while the wobble countdown 0x8007CE86 runs, writing only when the level or wobble changed; then backdrop_animate. Unlike No Mercy it takes the fade argument and has no near-node or ladder prize step."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/wm2000/src/wm_main_unsorted.cpp"
+decomp = "games/wm2000/src/wm_main_arena.cpp"
 decompiled = "full"
 
 [[func]]

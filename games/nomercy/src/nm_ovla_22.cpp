@@ -1,7 +1,7 @@
 // ovl_a 0x800F1B90-0x800F2934 (shared menu / mode code, first overlay slot): the info panels. A page request
 // (0x8010660C, an index into the layout table 0x80102BDC) is set each frame by the screen's logic; info_panels_draw
 // fades / slides the 13 panel records toward the page's positions and draws each live one (Championship texts, the
-// branch map, prompts). Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// branch map, prompts). Nothing calls these yet.
 #include "nm_ovla_22.h"
 #include "nm_ovla_04.h"
 #include "nm_ovla_06.h"

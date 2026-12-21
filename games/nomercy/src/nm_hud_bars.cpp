@@ -1,6 +1,6 @@
 // The HUD message player (four animated message quads driven by a script of command words), the pin-count and
 // count-out number animations, the message timer and the match HUD's set-up (0x800DCC9C-0x800DE588).
-// Static decomp from the asm and IDA drafts, not yet run against a recording.
+// Static decomp from the asm and IDA drafts.
 #include "nm_hud_bars.h"
 #include "nm_hud_draw.h"
 #include "nm_hud_layout.h"
@@ -54,7 +54,7 @@ bool node_hidden(u32 node) { return (mem_u32(mem_u32(node + 20)) & 0x80) != 0; }
 
 }  // namespace
 
-// N64 0x800DCC9C: plays HUD messages (the name is World Tour's; it draws no bars). Two parts:
+// N64 0x800DCC9C: plays HUD messages. Two parts:
 //  1. Each of the four message quads with frames left (MQ_STEPS) moves 1/steps of the way to its targets: x, y and
 //     alpha in single precision, the scales in double toward 2.0 / 1.5 (doubles 0x8014E180 / 0x8014E188). Alpha 0
 //     hides its node; otherwise it is drawn (hud_text at x, y, anchors 0.5, its scales, tint and alpha) and shown.
@@ -63,11 +63,11 @@ bool node_hidden(u32 node) { return (mem_u32(mem_u32(node + 20)) & 0x80) != 0; }
 //     0x80047EB0 zeroed for the duration:
 //     - a move (any of bits 0x070000FF): frames from bits 26-24 (n: 0 jumps there now, else 4n - 3), alpha bits 7-0,
 //       x = bits 23-16 times 2, y bits 15-8; bit 28 restarts the x scale at 4.0, bit 29 the y scale at 3.0;
-//     - a sound (bits 29-27 all set): sfx_play(bits 21-8); bit 22 sets that voice's volume to 30;
+//     - a sound (bits 29-27 all set): sfx_play(bits 21-8); bit 22 sets that voice's reverb to 30;
 //     - otherwise a texture change: bits 23-8 the file id (+ 0x80158E94 with bit 27), loaded only once the quad's node
 //       is hidden: a shown node is hidden instead and the script waits for the next frame.
 //     With the script at its end and no quad active, the message is cleared.
-// Messages: 0x80144890 (hud_message_refresh), 0x801448BC (a hold), 0x801448E4 (near fall), ...
+// Messages: 0x80144890 (hud_message_refresh), 0x801448BC (rope break), 0x801448E4 (near fall), ...
 void hud_messages_play() {
     s32 active = 0;
     for (u32 i = 0; i < 4; i++) {
@@ -145,7 +145,7 @@ void hud_messages_play() {
         }
         if ((cmd & 0x38000000) == 0x38000000) {
             // A sound: sfx_play (0x800173C0) bits 21-8; bit 22 of the word at the message pointer then sets the
-            // returned voice's volume to 30 with audio_sfx_start (0x80027A50).
+            // returned voice's reverb to 30 with audio_sfx_start (0x80027A50).
             s32 voice = sfx_play((s32)((cmd << 10) >> 18));
             if (mem_u32(mem_u32(A_MSG_PTR)) & 0x00400000)
                 audio_sfx_start(voice, 30);
@@ -355,16 +355,16 @@ void hud_message_tick() {
 //  - 12 nodes from 0x80157F60 (4 x 3, 220 bytes apart) hidden, the bytes 0x801589B0[12] = -1; the 5 clock glyph
 //    nodes from 0x801532E0; the clock glyph textures 0x80153730[11] (files 732-742, palette 731);
 //  - pin count digits 1-3: sprites 0x80153948 (files 748-750, palette 747) and shadows 0x801539E8 (744-746 / 743),
-//    nodes 0x80153868 / 0x80153788;
+//    nodes 0x80153788 (shadow 0x80153868);
 //  - count-out digits 0-9, twice (tens and ones, 520 bytes apart): sprites 0x80153E00 (files 772 + 2k, palette
-//    771 + 2k) and shadows 0x80154210 (752 + 2k / 751 + 2k), nodes 0x80153C40 / 0x80153A88 (+220);
+//    771 + 2k) and shadows 0x80154210 (752 + 2k / 751 + 2k), nodes 0x80153A88 (shadows 0x80153C40; +220);
 //  - the HUD counters 0x80154620 / 22 / 2C / 30 / 32 / 34 = -1, 0x8015462E = 0;
 //  - the run-in titles: textures 0x80157CD0[12] (files 1090 + 2k, palette 1089 + 2k), sprites 0x80157F28 and
 //    0x80157E10 with nodes 0x80157E48 / 0x80157D30, title 0x80157F5C = -1, slide 0x80157F5D = 110, showing entries
 //    0 and 11;
 //  - per-slot textures 0x801549D8[4] cleared, 0x801549F8 / 0x80154A00 (files 840 / 841, palette 828), 20 palettes
 //    0x80154A08 (file 0, palettes from the s16 table 0x80144B98), 0x80154EF0 / F8 / F00 (843 / 842, 847 / 846,
-//    849 / 848), 4 more at 0x80155178 from the u16 table 0x80144B70 (g_match_type 0x2000000: ironman on the clock)
+//    849 / 848), 4 more at 0x80155178 from the u16 table 0x80144B70 (g_match_type 0x2000000: the attract demo)
 //    or 0x80144B68 (file v + 1, palette v);
 //  - sprite 0x801556B8 / node 0x801555D8 with entry 0x80155180, drawn once at (64, 24), scale 2 x 1;
 //  - per slot i: sprite 0x80154AA8 + 52i, its texture 0x801549D8 + 8i: files 840 / 829 unless 0x800A4038[i] > 0, then

@@ -1,6 +1,6 @@
 // Main segment 0x8000A4DC-0x8000BC08: the text table and its glyph files, the 12 roster groups (0x800A9990), and the
 // boot-time build of the attire tables from archive files 1 (packed attire records) and 2 (names): 78-byte attires,
-// 216-byte profile blocks, and the 276-byte profiles filled from them. Static decomp, not yet run against a recording.
+// 216-byte profile blocks, and the 276-byte profiles filled from them.
 #include "nm_main_attires.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -46,7 +46,7 @@ enum : u32 {
 
 }  // namespace
 
-// N64 0x8000A4DC: loads the glyph sets and sets up the text tables (despite the name, no palettes; see nm_main_text's
+// N64 0x8000A4DC: loads the glyph sets and sets up the text tables (see nm_main_text's
 // A_BIG_DIGITS / A_GLYPHS_*). which != 0: archive files 18835 (big digits, 0x80063560), 17528 (small glyphs,
 // 0x80064260), 17529 (second small set, 0x80065060) and 17527 (big glyphs, 0x80065E60), each through its own 16-byte
 // stack record; 3584 bytes for the 128 x 28-byte text records (0x80091C84, string +0 and bitmap +4 cleared); 3520

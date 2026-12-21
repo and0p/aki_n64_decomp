@@ -1,6 +1,6 @@
-// The match camera's close-up presets (camera_preset), the camera match_draw runs instead of the
+// The match camera's close-up presets (camera_preset), the camera camera_update runs instead of the
 // framing camera when an animation event asks for a close-up. Static decomp from the asm and the IDA
-// draft, not yet run against a recording; called from camera_update (nm_camera.cpp).
+// draft; called from camera_update (nm_camera.cpp).
 #include "nm_camera_preset.h"
 #include "nm_main_models.h"
 
@@ -9,7 +9,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-                                   // camera_slot_point_get'd by match_draw each frame
     A_CAM_ANGLE = 0x80158EA8,      // f32: the preset's target yaw (radians) of the eye round the look-at point
     A_PRESET_ASKED = 0x80144CDC,   // s16: the preset asked for last (code & 0x3F)
     A_PRESET = 0x80144CDE,         // s16: the preset in use (the one asked for, or a variant of it)
@@ -21,8 +20,6 @@ enum : u32 {
     A_ZOOMS = 0x80144CC8,          // f32[3]: -5, 0, 5
     A_PRESET_DIST = 0x80144C38,    // s16 by preset: horizontal distance from the look-at point to the eye
     A_PRESET_HEIGHT = 0x80144C5C,  // s16 by preset: the eye's height
-                                   // same test point_in_ring_area makes)
-                                   // debris model already picked"; the shared meaning is not settled)
 };
 
 constexpr f64 kDegToRad = 0.017453292519943295;  // 0x8014E470 / 0x8014E4C0 / 0x8014E4D0 / 0x8014E4D8 / 0x8014E4E0
@@ -55,7 +52,7 @@ inline f32 model_y(s32 slot) {
 
 }  // namespace
 
-// N64 0x800E4B60: the close-up camera. `code` is match_draw's word 0x801594D2: bits 0-5 the preset,
+// N64 0x800E4B60: the close-up camera. `word` is camera_update's request word 0x801594D2: bits 0-5 the preset,
 // 0x40 forces a new preset (a cut) even when it is the one asked for last, 0x80 snaps the camera
 // instead of easing it, bits 8-15 the slot + 1 the close-up is about (as a signed byte; 0 or out of
 // range = none). `slots` the two slots in play.
@@ -67,12 +64,12 @@ inline f32 model_y(s32 slot) {
 //     26 one time in five. 31 / 32 aim from the current yaw and set A_PRESET_CLOSE. Any other aims
 //     from the side 0x80144CD8[A_SIDE_INDEX] x 90 degrees less the slot's yaw, steps A_SIDE_INDEX
 //     (outside ring arenas: side 2, angle 0), and, unless 0x801594D0 / 0x800A98C0 is set, picks a
-//     random zoom -5 / 0 / 5 (0x80144CC8).
+//     random roll goal -5 / 0 / 5 degrees (0x80144CC8).
 //  4. Distance / height from the tables by preset (20-36: 250/350, 300/250, 300/100, 300/350,
 //     350/250, 350/100, 250/400, 400/250, 400/350, 450/250, 400/400, 400/400, 300/350, 300/160,
 //     220/160, 300/350, 600/100), then per preset: 22 / 25 lift the eye 50 when it is within 50 of
 //     the look-at height; 31 (with A_PRESET_CLOSE: 200 closer, height 100, look 50 higher) and 32 orbit
-//     one degree a frame, look 20 higher; 33 from the slot's back (its yaw), look 20 higher, eye raised
+//     one degree a frame, look 20 higher; 33 from in front of the slot (its yaw), look 20 higher, eye raised
 //     by the slot's model height; 34 the slot's yaw + 30 degrees, look 40 higher; 35 the slot's yaw;
 //     36 a fixed shot, look-at (0, 200, -1250 negated, so z 1250), angle 0.
 //  5. Without 0x80 the yaw moves half way to the target angle (the short way round), with it it jumps.

@@ -1,7 +1,7 @@
 // Declarations for nm_ovla_19.cpp: ovl_a 0x800EE1F0-0x800EF478 (as loaded beside ovl_c): the Championship mode's
 // progress logic: picking the branch taken after a stage's match, setting up a stage's match (category, line-up,
 // run-ins, title, arena, rules), the money count-up, the step machine of the Championship screen (menu screen 1036,
-// game mode 8) and two slot helpers. Static decomp, not yet run against a recording.
+// game mode 8) and two slot helpers.
 #pragma once
 #include "nm_funcs.h"
 

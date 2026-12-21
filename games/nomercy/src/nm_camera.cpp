@@ -1,6 +1,6 @@
 // The match camera (ovl_e 0x800E21B8-0x800E4B5C): the slots' points, the ring-arena framing target, the smoothing of
 // the six camera values and the parameter block they end in, the camera mode word, plus the full-screen fade steps and
-// the camera's state classes. Static decomp from the machine code, not yet run against a recording.
+// the camera's state classes.
 #include "nm_camera.h"
 #include "nm_camera_frame.h"
 #include "nm_camera_preset.h"
@@ -15,7 +15,7 @@ namespace {
 enum : u32 {
     A_CAM_LIVE = 0x80144CB0,     // s16: 1 while camera_update steers the camera, 0 after a -1 hold word
     A_CAM_SHOT = 0x80158EA0,     // s16: 1 while a close-up preset runs, 0 after a framing shot
-    A_PAD_KIND = 0x800A602C,     // s32[3]: compared with 1 in matches of type 0x01C00000 (meaning unknown)
+    A_PAD_KIND = 0x800A602C,     // s32[3]: A_SLOT_PAD_IN[1..3], the controller driving slots 1-3; 1 = controller 1
 };
 
 }  // namespace
@@ -90,8 +90,8 @@ u16 camera_collect(u16 *list, u32 bits) {
 //   0x800A98C0 set), in a cage (type 0x10000) or for a request preset >= 32, and not with a guest referee (0x80000):
 //   a close-up camera_preset for a request preset >= 20 with a slot (not in a cage; 0x40 added on its first frame),
 //   else camera_frame_pair.
-// - Step 2, then (still unless held): the zoom offset 0x8015901C eases a tenth of the way to its goal 0x80159018
-//   (0 here), snapping to 0 under 0.1.
+// - Step 2, then (still unless held): the camera roll 0x8015901C (degrees) eases a tenth of the way to its goal
+//   0x80159018 (0 unless camera_preset set it), snapping to 0 when the roll itself is under 0.1.
 void camera_update(s32 hold) {
     u16 list[4];  // the stack list (sp+16) handed to camera_frame_pair / camera_preset
     u16 n = 4;

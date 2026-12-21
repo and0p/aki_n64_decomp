@@ -123,4 +123,82 @@ f32 angle_diff_deg(f32 a, f32 b) {
     return angle_wrap_deg(b - a);
 }
 
+// N64 0x80009B14: frees the animation data: the metadata (anim_table_free), the four slots' stream buffers and
+// the animation header table, clearing the header pointer.
+void anim_system_free() {
+    anim_table_free();
+    u32 p = A_ANIM_STREAM_BUF;
+    do {
+        heap_free(mem_u32(p));
+        p += 4;
+    } while (p != A_ANIM_STREAM);
+    // ? The buffer pointers are not cleared; the one store after the loop lands one past the array, on
+    //   g_anim_stream[0] +0x00 (0x80047BE8). Looks like a `buf[i] = NULL;` outside the loop's braces in the
+    //   source. Kept literally.
+    mem_w32(p, 0);
+    heap_free(mem_u32(A_ANIM_HEADERS));
+    mem_w32(A_ANIM_HEADERS, 0);
+}
+
+// N64 0x80009CA4: sets model slot `slot`'s animation stream scale matrix (g_anim_stream[slot] +0x18) to a
+// uniform guScaleF by the slot's body scale (model_size_scale).
+void model_scale_apply(s16 slot) {
+    const f32 scale = model_size_scale(slot);
+    // The original builds the matrix straight into RDRAM; mtx_scale takes a host matrix, so it is built
+    // in a temporary and copied out (mtx_scale only stores: mtx_identity writes all 16 floats, then the
+    // diagonal is set).
+    f32 m[16];
+    mtx_scale(m, scale, scale, scale);
+    const u32 dst = A_ANIM_STREAM + 0x8Cu * (u32)(s32)slot + 0x18;
+    for (u32 k = 0; k < 16; k++)
+        mem_wf32(dst + 4 * k, m[k]);
+}
+
+// N64 0x8000B8B0: the body scale of the wrestler loaded in model slot `slot`: the roster entry
+// (g_model_roster, group << 8 | index + 1) and costume (g_model_costume) pick the costume record in
+// g_costume_tables; bits 12-14 of its first s16 index the f32 table at 0x8002E5B0 (1.0, 0.98, 1.02, 1.04, 1.03).
+f32 model_size_scale(s16 slot) {
+    const s32 roster = mem_s16(A_MODEL_ROSTER + 2u * (u32)(s32)slot);
+    const u32 group = (u32)(roster >> 8) & 0x1F;
+    const u32 index = (u32)(roster - 1) & 0x1F;
+    const u32 list = mem_u32(mem_u32(A_COSTUME_TABLES + 4 * group) + 4 * index);  // the wrestler's costume list
+    const s32 costume = mem_s16(A_MODEL_COSTUME + 2u * (u32)(s32)slot);
+    const u32 rec = mem_u32(list + 4u * (u32)costume);
+    const s32 bits = mem_s16(rec);
+    const u32 kind = (u32)(bits & 0x7000) >> 12;
+    return mem_f32(0x8002E5B0u + 4 * kind);  // f32[5]: body scale by kind (only 5 entries are floats)
+}
+
+// N64 0x8009290C: rewrites a 16-entry palette (u16 RGBA5551 at `tlut`) as IA16 entries 0xFF00 | v, v being one
+// channel of the colour as 8 bits (red for channel 0, green for 1, blue otherwise; (c & 0xF8) + 7, or 0).
+void tlut_channel_to_ia16(u32 tlut, u8 channel) {
+    for (s32 i = 0; i < 16; i++) {
+        u32 entry = tlut + 2 * i;
+        s32 value;
+        if (channel == 0)
+            value = (mem_u16(entry) >> 8) & 0xF8;  // red
+        else if (channel == 1)
+            value = (mem_u16(entry) >> 3) & 0xF8;  // green
+        else
+            value = (mem_u16(entry) << 2) & 0xF8;  // blue
+        u16 level = (u16)value;
+        if (value > 0)
+            level = (u16)(value + 7);
+        mem_w16(entry, (u16)(level | 0xFF00));
+    }
+}
+
+// N64 0x800095C0: reads the header word (first 4 bytes) of each of the 2598 animation files (file ids 2901-5498)
+// into the g_anim_headers array (A_ANIM_HEADERS, allocated by models_init), through a 4-byte heap buffer.
+void anim_headers_load() {
+    u32 buf = heap_alloc(4);
+    for (s32 i = 0; i < 2598; i++) {
+        u32 info[4];  // sp+64: the FileInfo (+0 ROM address)
+        file_lookup(info, (u16)(i + 2901));
+        rom_dma(info[0], buf, 4);
+        // Unaligned word copy (lwl / lwr, swl / swr); the array pointer is reloaded each time.
+        mem_w32(mem_u32(A_ANIM_HEADERS) + 4u * (u32)i, mem_u32(buf));
+    }
+    heap_free(buf);
+}
 }  // namespace wt

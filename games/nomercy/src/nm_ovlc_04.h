@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_04.cpp (ovl_c 0x8010A070-0x8010B49C): the menu overlay's entry (fresh start or return
 // from a match: results, title changes, the next screen by game mode), the 50-entry selection table 0x800A95A0
 // (roster word / attire per pick), the random wrestler pick, the four slots' names / pads / match outcome, the title
-// winner, and the preview-model loader. Static decomp, not yet run against a recording.
+// winner, and the preview-model loader.
 #pragma once
 #include "nm_funcs.h"
 

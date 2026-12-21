@@ -40,14 +40,14 @@ s32 roster_entry_index(s32 name, s32 bank) {
     return 0;
 }
 
-// N64 0x8000A888: a wrestler's name text.
+// N64 0x8000A888: a wrestler's short name ("ROCK"), at +21 of the name block.
 u32 string_get(s32 name, s32 bank) {
     if (mem_u32(0x80047E90))
         return attire_get(name, bank) + 21;
     return 0x800980D1 + 276u * (u32)roster_entry_index(name, bank);
 }
 
-// N64 0x8000A830: a wrestler's short text, the start of the same record.
+// N64 0x8000A830: a wrestler's full name, the start of the same name block.
 u32 string_get_a(s32 name, s32 bank) {
     if (mem_u32(0x80047E90))
         return attire_get(name, bank);

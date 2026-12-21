@@ -202,7 +202,7 @@ s32 ai_vs_runner_armed() {
 // - The legal-man bit is flags_e9 0x08 (No Mercy 0x10).
 // - The count-out test is the byte 0x800A4050 non-zero (No Mercy A_COUNTOUT & 1) outside match type
 //   0x400 (No Mercy 0x4000).
-// - The +150 rule is 0x100 (No Mercy 0x4000); the ropes situation is 43 (No Mercy 38).
+// - The +150 rule is 0x100 (No Mercy 0x4000); the carried-opponent situation is 43 (No Mercy 38).
 // - The switch groups situations 15 / 16+20 / 17+18 / others (No Mercy 15 / 16+19 / 17+18 / others;
 //   19 here takes the default).
 // - The climb trait word is attrs +0x34 (No Mercy +0x38).
@@ -213,7 +213,7 @@ s32 ai_vs_runner_armed() {
 // - Under rule 0x04: the trait +39 chance (0x80152818) for 59 unless SPECIAL, else the weighted list
 //   0x801527F4.
 // - With the walk flag (block +0x88 0x20) and a non-legal opponent, free to walk the apron: 42.
-// - The ropes (situation 43); the apron walk (70).
+// - A carried opponent (situation 43); the apron walk (70).
 // - The legal man late in a count-out (under 5 counts, outside type 0x400) goes in (36).
 // - Then a skill roll (failing: the tail below).
 // - On a different ring zone: the trait +38 chance (0x8015280C, +150 under rule 0x100) for 42 unless
@@ -251,7 +251,7 @@ void ai_decide_apron_vs_floor() {
         ai_set_mode(ai_mode::DropOffApron);  // (No Mercy DropOffApron, 35)
         return;
     }
-    if (mem_s32(block + 0x48) == 43 && ai_decide_ropes())
+    if (mem_s32(block + 0x48) == 43 && ai_decide_vs_carried())
         return;
     if ((mem_u8(block + 0x88) & 0x20) && ai_apron_walk()) {
         ai_set_mode(ai_mode::WalkRandomlyByZone);  // (No Mercy WalkRandomlyByZone, 60)
@@ -338,7 +338,7 @@ void ai_decide_apron_vs_floor() {
 
 // N64 0x800FF798: the CPU on the apron, its opponent in the ring.
 // No Mercy: ai_decide_apron_vs_ring (0x800F356C). The same tree with this game's numbers:
-// - Situations 15 / 16 / 20 (No Mercy 15 / 16 / 19), 26 / 27 (25 / 26) and the ropes 43 (38).
+// - Situations 15 / 16 / 20 (No Mercy 15 / 16 / 19), 26 / 27 (25 / 26) and a carried opponent 43 (38).
 // - Modes 36 / 37 / 42 / 59 / 77 (No Mercy 33 / 34 / 35 / 49 / 67).
 // - The legal-man bit is flags_e9 0x08 (0x10).
 // - The tag extra check is g_match_type 0x10000 (0x8000) and the team check 0x100 (0x1000).
@@ -348,7 +348,7 @@ void ai_decide_apron_vs_floor() {
 // - The armed trait is read unsigned (lbu) here.
 // Steps:
 // - Over-the-top rules (0x400) send a legal man (flags_e9 0x08) back in (36).
-// - The tag deciders, the ropes (situation 43) and the walk flag (AI block +0x88 0x20:
+// - The tag deciders, a carried opponent (situation 43) and the walk flag (AI block +0x88 0x20:
 //   ai_decide_apron_side) come first.
 // - Then by the opponent's situation:
 //   - targeted while it runs or attacks (2, 8, 11): a skill roll for 36 (45%) or 7;
@@ -370,11 +370,11 @@ void ai_decide_apron_vs_ring() {
         ai_set_mode(ai_mode::HeadForRing);  // back into the ring (No Mercy's HeadForRing)
         return;
     }
-    if (ai_tag_partner_check())
+    if (ai_focus_switch_check())
         return;
     if (ai_tag_help_check())
         return;
-    if (mem_s32(block + 0x48) == 43 && ai_decide_ropes())  // the opponent on the ropes
+    if (mem_s32(block + 0x48) == 43 && ai_decide_vs_carried())  // the opponent is being carried
         return;
     if (ai_tag_reach_check() && ai_tag_reach())
         return;
@@ -737,7 +737,7 @@ void ai_decide_floor() {
     }
     if (ai_decide_floor_timeout())
         return;
-    if (ai_tag_partner_check())
+    if (ai_focus_switch_check())
         return;
     if (ai_tag_help_check())
         return;
@@ -932,11 +932,11 @@ void ai_decide_area40_vs_area40() {
     ai_decide_standing();
 }
 
-// N64 0x8010355C: the tag deciders in order (1 when one acted): ai_tag_partner_check,
+// N64 0x8010355C: the tag deciders in order (1 when one acted): ai_focus_switch_check,
 // ai_tag_help_check, ai_tag_reach_check then ai_tag_reach, and with g_match_type 0x10000 ai_tag_extra.
 // No Mercy: ai_decide_tag (0x800F4B30). The ai_tag_extra mask is 0x10000 (No Mercy 0x8000).
 s32 ai_decide_tag() {
-    if (ai_tag_partner_check())
+    if (ai_focus_switch_check())
         return 1;
     if (ai_tag_help_check())
         return 1;
@@ -949,7 +949,7 @@ s32 ai_decide_tag() {
 
 // N64 0x801035DC: whether to switch focus to another wrestler (presses C-right through
 // ai_press_focus_switch, No Mercy's ai_press_focus_switch; 1 when it pressed).
-// No Mercy: ai_tag_partner_check (0x800F4BAC). What differs:
+// No Mercy: ai_focus_switch_check (0x800F4BAC). What differs:
 // - Type bits 0x100 / 0x10400 / 0x400 (No Mercy 0x1000 / 0xC000 / 0x4000).
 // - No type 0x20000 check before the finished-CPU test; no ai_one_fall_left test.
 // - The final chance loop runs only inside the 0x10400 block (No Mercy: types 0x8C000, after it); the
@@ -971,7 +971,7 @@ s32 ai_decide_tag() {
 //   - then a chance from the first other free wrestler within 160 (1000 unless it faces the CPU, 800
 //     when it targets the CPU, else 400; halved against a downed opponent), or 1000 for one on the
 //     apron within 200 with AI flags 0x40 and the CPU in the ring; rolled beyond 160 of the opponent.
-s32 ai_tag_partner_check() {
+s32 ai_focus_switch_check() {
     // The AI's Wrestler pointers are N64 addresses into the wrestler table (0x8016C450).
     auto ptr = [](u32 a) { return &g_wrestlers[(mem_u32(a) - A_WRESTLERS) / 788u]; };
     Wrestler *self = ptr(A_AI_SELF);  // the CPU being updated (No Mercy's g_ai_self)
@@ -2012,18 +2012,18 @@ void ai_decide_in_ring_main() {
         ai_pick_mode_weighted(0x80152BB0);
 }
 
-// N64 0x80106A04: against an opponent on the ropes, 1 when it acted.
+// N64 0x80106A04: against an opponent being carried (situation 43, state 0x8B), 1 when it acted.
 // - In the ring (where-class 0x01), outside the over-the-top rules (0x400), with the rope-move bit
 //   (attrs +0x34 0x400000): 50% mode 77.
 // - Else, the opponent within the list block's reach (+0x58) + 50 of the corner of its quarter
 //   (0x80153BF0, x / z pairs): mode 76 with the corner bit for the opponent's place (0x100000 with its
 //   flags5c 0x48; 0x200000 with flags5c 0x20, not in a match type 0x400 under rules 0x404).
-// No Mercy: ai_decide_ropes (0x800F7AAC). New here: the floor case gives up in a match type 0x400
+// No Mercy: ai_decide_vs_carried (0x800F7AAC). New here: the floor case gives up in a match type 0x400
 // with rules 0x404; the corner table holds x / z pairs (8 bytes, No Mercy 12-byte points through
 // A_RING_CORNERS) read by line_xz; the move bits are at attrs +0x34 (No Mercy +0x38); the
 // list block is at AI block +0x94 (No Mercy +0x8C); the places are flags5c 0x48 / 0x20 (No Mercy
 // location 1 / 4); modes 77 / 76 (No Mercy 67 / 66).
-s32 ai_decide_ropes() {
+s32 ai_decide_vs_carried() {
     u32 block = mem_u32(A_AI_BLOCK);  // the CPU's AI block
     if ((mem_u16(block + 0x8A) & 1) && !(g_match_rules & match_rules::OverTheTop) && (mem_u32(g_ai_self->attrs + 0x34) & 0x400000) &&
         chance_check(500)) {
@@ -2121,13 +2121,13 @@ void ai_decide_wait_or_engage() {
 //   ai_try_running_attack(1), else 50.
 // - Then ai_decide_vs_down_b; against a finisher-mode opponent 51; under rule 0x10000 the list
 //   0x80152C1C; beyond 250 in the ring the size chance / 5 for 50; else the list 0x80152C1C.
-// No Mercy: ai_decide_vs_down (0x800F7DB0). New here: the attrs +0x30 0x04 / in-ring / SPECIAL check
+// No Mercy: ai_decide_at_distance (0x800F7DB0). New here: the attrs +0x30 0x04 / in-ring / SPECIAL check
 // for mode 60 first, and rule 0x10000 skipping the far run roll straight to the list; the tag test
 // uses match type 0x200 (No Mercy 0x2000), flags_e9 0x08 (No Mercy 0x10), the opponent's partner
 // pointer at 0x801758D8 (No Mercy &g_wrestlers[opp->partner]) and its flags5c 0x10 (No Mercy
 // location 2); the lying situation is 20 (No Mercy 19); modes 60, 59, 50, 58, 51 for No Mercy's 50,
 // 49, 40, 48, 41.
-s32 ai_decide_vs_down() {
+s32 ai_decide_at_distance() {
     u32 block = mem_u32(A_AI_BLOCK);  // the CPU's AI block
     if (!(200.0 < (f64)mem_f32(block + 0x60)))  // perceived distance
         return 0;
@@ -2338,10 +2338,10 @@ s32 ai_decide_vs_down_b() {
 //   0x04, with attrs +0x38 0xC0000, a finish plan other than 0x47 / 0x52 and both perceived healths
 //   under 30, the chance ai_mode_104_pair_chance gives (by the two wrestlers' +0x18) for mode 104.
 // - Then with SPECIAL (flags_ee 0x02) the taunt (60); else the move list (ai_decide_move_list).
-// No Mercy: ai_decide_special (0x800F89D0). No Mercy skips the finisher check and the long-wait
+// No Mercy: ai_decide_vs_opponent_down (0x800F89D0). No Mercy skips the finisher check and the long-wait
 // roll under match type 0x100000; this game has no such check. The mode-104 block is new. The
 // team-play match bit is 0x100 here (No Mercy 0x1000).
-void ai_decide_special() {
+void ai_decide_vs_opponent_down() {
     if ((g_ai_self->flags8c & flags8c::GrappleFinisher) && ai_finisher_check())
         return;
     bool tko_roll = true;
@@ -3041,7 +3041,7 @@ void ai_style_lookup(s32 slot) {
 }
 
 // N64 0x8010AA38: whether the legal man w (in the ring by flags5c 0x08, flags_e9 0x08, tag rules)
-// wants to tag out, with its partner ready (idle_flags 0x18).
+// wants to tag out, with its partner ready (tag_place_flags 0x18).
 // - A 30% roll when the CPU has lost 51+ health since it came in (+0x96), or after 2,700 frames in
 //   (tag_state) with the partner loaded, on the apron (flags5c 0x50) and at point_120.z below 300.
 // - Only below 90 perceived spirit.
@@ -3062,7 +3062,7 @@ s32 ai_wants_tag_out(Wrestler *w) {
         return 0;
     if (g_match_rules & match_rules::NoTag)
         return 0;
-    if (!(g_ai_partner->idle_flags & (idle_flags::TagReachSide | idle_flags::TagReachCorner)))  // N64 0x80175AA8: the CPU's partner
+    if (!(g_ai_partner->tag_place_flags & (tag_place_flags::TagReachSide | tag_place_flags::TagReachCorner)))  // N64 0x80175AA8: the CPU's partner
         return 0;
     s32 want = 0;
     if (abs_i(g_ai_self->tag_health - w->health) >= 51) {  // health when it came in (No Mercy's tag_health)
@@ -3312,7 +3312,7 @@ void ai_mode_0_think() { ai_choose_mode(); }
 
 // N64 0x8010F0A8: mode 6, a strike.
 // - Step 0: B (0x4000) when the where-class has any of 0x7BFE or it holds a weapon (flags_ef
-//   0x01); else a move from the strike list (ai_pick_grapple_move kind 0; 4 / 5 against an
+//   0x01); else a move from the strike list (ai_pick_strike_move kind 0; 4 / 5 against an
 //   opponent in situation 21, 5 when its frame_flags has 0x08).
 // - Step 1: its own strike (situation 8) moves on to step 2, else mode 0; then (the same frame)
 //   step 2.
@@ -3341,7 +3341,7 @@ void ai_mode_6_strike() {
                 const Wrestler *opp = &g_wrestlers[(mem_u32(A_AI_OPP) - A_WRESTLERS) / 788];
                 kind = (opp->frame_flags & frame_flags::HeldUpsideDown) ? 5 : 4;
             }
-            mem_w16(ai_block + 0x0C, ai_pick_grapple_move(1, kind, nullptr));
+            mem_w16(ai_block + 0x0C, ai_pick_strike_move(1, kind, nullptr));
         }
         mem_w32(ai_block + 0x04, (u32)(mem_s32(ai_block + 0x04) + 1));
         return;
@@ -3394,13 +3394,13 @@ void ai_mode_6_strike() {
 // - Flags bit 0x02 instead takes the entry whose list slot has the lowest count (+4 of 8-byte
 //   entries at AI block +0x94; ties 50 / 50).
 // - `out_index` gets the entry's list slot.
-// No Mercy: ai_pick_grapple_move (0x800FE7C8).
+// No Mercy: ai_pick_strike_move (0x800FE7C8).
 // - A kind outside 0-7 leaves the list and its count unset (the No Mercy decomp uses list 0).
 // - With neither the weak flag nor flags bit 0x01 nor 0x02 the pick is unset (No Mercy decomp: 0).
 // - The move record is 32 bytes with the flag word at +0x1C, read inline (No Mercy ai_move_flags
 //   on 36-byte records); the record and count pointers are AI block +0x90 / +0x94 (No Mercy
 //   +0x88 / +0x8C).
-u16 ai_pick_grapple_move(s32 flags, s32 kind, s32 *out_index) {
+u16 ai_pick_strike_move(s32 flags, s32 kind, s32 *out_index) {
     u32 list;
     s32 n;
     switch ((u32)kind) {  // jump table 0x801563A8
@@ -3469,7 +3469,7 @@ u16 ai_pick_grapple_move(s32 flags, s32 kind, s32 *out_index) {
 // - Step 0: B.
 // - Step 1, while striking (situation 8): the next input into +0x10: B when the where-class has
 //   0x200 or (without the weak-opponent flag) it holds a weapon; else a move from the strike list
-//   (ai_pick_grapple_move kind 1; flags 1 with the weak-opponent flag, 2 with mode flag 0x02, else
+//   (ai_pick_strike_move kind 1; flags 1 with the weak-opponent flag, 2 with mode flag 0x02, else
 //   1); then held (+0x0C) and step 2. Not striking: mode 0.
 // - Step 2: while striking in state 0x22 it keeps holding; standing again, against an opponent in
 //   situation 17 / 18 more than 170 away a 50% roll to try a grapple (ai_try_running_attack(1));
@@ -3497,12 +3497,12 @@ void ai_mode_12_strike_follow() {
         } else {
             const Wrestler *self = &g_wrestlers[(mem_u32(A_AI_SELF) - A_WRESTLERS) / 788];  // the CPU
             if (mem_s8(A_AI_FINISH_PLAN + (u32)(s32)self->slot) != 0) {  // the weak-opponent flag
-                mem_w16(ai_block + 0x10, ai_pick_grapple_move(1, 1, nullptr));
+                mem_w16(ai_block + 0x10, ai_pick_strike_move(1, 1, nullptr));
             } else if (self->flags_ef & flags_ef::HoldingWeapon) {  // holding a weapon
                 mem_w16(ai_block + 0x10, btn::B);
             } else {
                 s32 pick_flags = (mem_u8(ai_block + 0x88) & 2) ? 2 : 1;
-                mem_w16(ai_block + 0x10, ai_pick_grapple_move(pick_flags, 1, nullptr));
+                mem_w16(ai_block + 0x10, ai_pick_strike_move(pick_flags, 1, nullptr));
             }
         }
         mem_w16(ai_block + 0x0C, mem_u16(ai_block + 0x10));
@@ -4053,7 +4053,7 @@ s32 ai_lockup_ropes() {
     else
         chance = mem_s16(0x80153270 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38));
     if (chance_check(chance) || mem_s8(A_AI_FINISH_PLAN + slot) != 0) {
-        ai_set_mode(ai_mode::CircleInRing);  // walk around (No Mercy 103 CircleInRing); inlined
+        ai_set_mode(ai_mode::LockupWalkToRing);  // No Mercy 103 LockupWalkToRing; inlined
         return 1;
     }
     return 0;
@@ -4519,7 +4519,7 @@ void ai_mode_77_vs_carried() {
     case 1: {
         s32 own_situation = mem_s32(block + 0x24);  // its own situation
         if (own_situation == 4) {
-            ai_set_mode(ai_mode::KeepRunning);  // where No Mercy goes to KeepRunning (inlined in the asm)
+            ai_set_mode(ai_mode::StopRun);  // where No Mercy goes to StopRun (inlined in the asm)
         } else if (own_situation < 5) {
             if (own_situation == 1) {
                 if (self->flags5c & (flags5c::OnApron | flags5c::RaisedPlace))
@@ -4866,7 +4866,7 @@ s32 angle_dir8_back(s32 angle) { return angle_dir8(angle + 2048); }
 // No Mercy: angle_dir8 (0x8012E1CC). No difference found.
 s32 angle_dir8(s32 angle) { return ((angle + 4352) / 512) & 7; }
 
-// N64 0x80149450: whether the wrestler in a slot may walk along the apron (1).
+// N64 0x80149450: whether the wrestler in a slot, as an illegal man, may be in the ring (1).
 // - Only in a tag match with tag rules, not flags_e9 0x08, with a partner.
 // - While partner_flags80 0x03 is set: only without 0x20.
 // - Else: when it may act (wrestler_may_act) or may stay inside.
@@ -5412,7 +5412,7 @@ void ai_choose_mode() {
 //   recent: 43.
 // - A go-out chance (trait +38 at 0x801527D8, +150 under rule 0x100) and a dive chance (0x801527CC),
 //   both x1.5 in finisher mode (flags_ee 0x04) and x0.5 against a finisher-mode opponent.
-// - The ropes (situation 43).
+// - A carried opponent (situation 43).
 // - After a skill roll, by the opponent's situation:
 //   - 11 targeting the CPU within 160 (perceived): the trait +36 chance (0x801527E4) for 54 (no
 //     go-out chance either way, no dive);
@@ -5428,7 +5428,7 @@ void ai_choose_mode() {
 // No Mercy: ai_decide_ring_vs_floor (0x800F2BBC). Rule 0x04 skips to the tail (not in No Mercy); the
 // legal test is flags_e9 0x08 (No Mercy 0x10); the partner test is partner_flags80 0x03 (No Mercy
 // 0xC0); the tag count reads flags5c 0x20 (No Mercy location 0x04) under type 0x200 (No Mercy
-// 0x2000); the go-out bonus is under rule 0x100 (No Mercy 0x4000); the ropes are situation 43 (No
+// 0x2000); the go-out bonus is under rule 0x100 (No Mercy 0x4000); a carried opponent is situation 43 (No
 // Mercy 38); the lying case is 20 (No Mercy 19, which falls to the default here); the
 // ai_history_count test is inlined as a plain count that is never negative (dead code, as No Mercy's
 // mode-1 call). Modes 43 / 51 / 35 / 54 / 59 and recent 36 / 37 (No Mercy 36 / 41 / 32 / 44 / 49 and
@@ -5473,7 +5473,7 @@ void ai_decide_ring_vs_floor() {
             go_out = (s32)((f64)go_out * 0.5);
             dive = (s32)((f64)dive * 0.5);
         }
-        if (mem_s32(blk(0x48)) == 43 && ai_decide_ropes())
+        if (mem_s32(blk(0x48)) == 43 && ai_decide_vs_carried())
             return;
         // The CPU's own state history (0x80175798 + 32 x slot): how often 13 is among the first 10.
         s32 n_shove = 0;
@@ -6275,10 +6275,10 @@ void ai_mode_1_engage() {
 
 // The running counter (no address of its own: inlined in modes 3, 4 / 5, 13 and 14 / 15, as No
 // Mercy's file-local ai_run_counter): a skill roll, then by rand_pool_next under 200 R (0x10), under
-// 600 L (0x20), else (or on a failed roll) mode 132 (No Mercy 119, keep running).
+// 600 L (0x20), else (or on a failed roll) mode 132 (No Mercy 119, stop the run).
 static void ai_run_counter() {
     if (!chance_check(mem_s32(blk(0x20)))) {  // skill
-        ai_set_mode(ai_mode::KeepRunning);
+        ai_set_mode(ai_mode::StopRun);
         return;
     }
     s32 roll = rand_pool_next();
@@ -6287,7 +6287,7 @@ static void ai_run_counter() {
     else if (roll < 600)
         mem_w16(blk(0x0C), btn::L);
     else
-        ai_set_mode(ai_mode::KeepRunning);
+        ai_set_mode(ai_mode::StopRun);
 }
 
 // N64 0x8010E4F0: mode 3, a run and a running attack.
@@ -6315,7 +6315,7 @@ void ai_mode_3_run_in_and_counter() {
         return;
     s32 own_situation = mem_s32(blk(0x24));
     if (own_situation == 4) {
-        ai_set_mode(ai_mode::KeepRunning);
+        ai_set_mode(ai_mode::StopRun);
         return;
     }
     if (own_situation == 5 || own_situation == 11)
@@ -6484,7 +6484,7 @@ void ai_mode_4_line_up_and_run_in() {
     case 7: {
         s32 own_situation = mem_s32(blk(0x24));
         if (own_situation == 4) {
-            ai_set_mode(ai_mode::KeepRunning);
+            ai_set_mode(ai_mode::StopRun);
             return;
         }
         if (own_situation == 5 || own_situation == 11)
@@ -6569,11 +6569,11 @@ void ai_mode_13_evade() {
         } else {
             s32 dir = ai_evade_direction();
             s32 list_flags = (mem_s8(A_AI_FINISH_PLAN + (u32)(s32)g_ai_self->slot) != 0 || (mem_u8(blk(0x88)) & 1)) ? 1 : 2;
-            s32 entry = 0;  // ai_pick_grapple_move always writes it (the original leaves the slot unset)
+            s32 entry = 0;  // ai_pick_strike_move always writes it (the original leaves the slot unset)
             if (dir == -1) {
-                mem_w16(blk(0x10), ai_pick_grapple_move(list_flags, 2, &entry));
+                mem_w16(blk(0x10), ai_pick_strike_move(list_flags, 2, &entry));
             } else {
-                mem_w16(blk(0x10), ai_pick_grapple_move(list_flags, 3, &entry));
+                mem_w16(blk(0x10), ai_pick_strike_move(list_flags, 3, &entry));
                 if ((u32)(entry - 5) < 2)
                     mem_w16(blk(0x0C), (u16)(mem_u16(blk(0x0C)) | mem_u16(A_DIR8_BUTTONS + 2u * (u32)dir)));
             }
@@ -6587,7 +6587,7 @@ void ai_mode_13_evade() {
         return;
     s32 own_situation = mem_s32(blk(0x24));
     if (own_situation == 4) {
-        ai_set_mode(ai_mode::KeepRunning);
+        ai_set_mode(ai_mode::StopRun);
         return;
     }
     if (own_situation == 5 || own_situation == 8)
@@ -6677,7 +6677,7 @@ void ai_mode_14_side_step_and_run() {
     case 2: {
         s32 own_situation = mem_s32(blk(0x24));
         if (own_situation == 4) {
-            ai_set_mode(ai_mode::KeepRunning);
+            ai_set_mode(ai_mode::StopRun);
             return;
         }
         if (own_situation == 5 || own_situation == 8)
@@ -6853,7 +6853,7 @@ void ai_mode_16_line_up_and_run_in_strike() {
     case 6: {
         s32 own_situation = mem_s32(blk(0x24));
         if (own_situation == 4) {
-            ai_set_mode(ai_mode::KeepRunning);  // inlined; No Mercy's KeepRunning sits here
+            ai_set_mode(ai_mode::StopRun);  // inlined; No Mercy's StopRun sits here
             return;
         }
         if (own_situation == 5 || own_situation == 8)
@@ -6888,7 +6888,7 @@ void ai_mode_16_line_up_and_run_in_strike() {
                 return;
             }
         }
-        ai_set_mode(ai_mode::KeepRunning);  // inlined
+        ai_set_mode(ai_mode::StopRun);  // inlined
         return;
     }
     default:
@@ -7561,7 +7561,7 @@ void ai_mode_36_apron() {
                 return;
             }
             if (situation == 4) {  // rebounding
-                ai_set_mode(ai_mode::KeepRunning);  // (No Mercy KeepRunning, 119)
+                ai_set_mode(ai_mode::StopRun);  // (No Mercy StopRun, 119)
                 return;
             }
             ai_set_mode(ai_mode::Think);
@@ -7821,7 +7821,7 @@ static s32 ai_avoid_outward(s32 *dir) {
 //   stores nothing).
 // - The walking states are 1 / 27 / 28 / 49 (No Mercy 1 / 27 / 28 / 46); the where mask 0x8401
 //   (0x101).
-// - ai_dir8_to_target, ai_grapple_try_chance and ai_set_mode are inlined.
+// - ai_dir8_to_target, ai_running_attack_chance and ai_set_mode are inlined.
 void ai_mode_51_approach() {
     s32 step = mem_s32(blk(0x04));
     if (step == 0) {
@@ -7899,9 +7899,9 @@ void ai_mode_52_evade_grapple() {
 // N64 0x80116DD0: mode 54, runs (C-down) from the opponent's side through itself.
 // - Step 0: the direction from the opponent, turned two steps away if that points outward from 100
 //   out (ai_avoid_outward).
-// - Step 1: after 8-15 frames of running (own situation 2) presses the d-pad (0xF00) and keeps
-//   running (mode 132); a rebound (4) keeps running at once; anything else thinks.
-// No Mercy: ai_mode_44_run_at (0x801044B8). No difference found beyond numbers: the keep-running mode
+// - Step 1: after 8-15 frames of running (own situation 2) presses the d-pad (0xF00) and stops
+//   the run (mode 132); a rebound (4) goes to mode 132 at once; anything else thinks.
+// No Mercy: ai_mode_44_run_at (0x801044B8). No difference found beyond numbers: the stop-run mode
 // is 132 (No Mercy 119); the direction angles are at 0x80153C70 and the d-pad table at 0x80153C90;
 // ai_set_mode is inlined.
 void ai_mode_54_run_at() {
@@ -7926,11 +7926,11 @@ void ai_mode_54_run_at() {
         if (timer >= 0)
             return;
         mem_w16(blk(0x0E), btn::DPad);  // press the d-pad
-        ai_set_mode(ai_mode::KeepRunning);  // keep running (No Mercy KeepRunning)
+        ai_set_mode(ai_mode::StopRun);  // stop the run (No Mercy StopRun)
         return;
     }
     if (situation == 4) {
-        ai_set_mode(ai_mode::KeepRunning);
+        ai_set_mode(ai_mode::StopRun);
         return;
     }
     ai_set_mode(ai_mode::Think);  // think
@@ -8115,7 +8115,7 @@ void ai_mode_59_apron_wait_taunt() {
 // - Step 0: within 220 (perceived) holds the d-pad for the opponent's zone (0x80153C68); beyond it
 //   step 1.
 // - Step 1: C-down held, and the move: unless the flag 0x801758D0 + slot is clear and the CPU is
-//   armed (flags_ef 0x01: B, reach from the list block +0x70), one from ai_pick_grapple_move (kind 7
+//   armed (flags_ef 0x01: B, reach from the list block +0x70), one from ai_pick_strike_move (kind 7
 //   against an opponent with frame_flags 0x08, else 6) and its reach (list block + 8 x index); the
 //   reach goes to 0x8015DA2C.
 // - Step 2, by own situation:
@@ -8148,7 +8148,7 @@ void ai_mode_61_grapple_move() {
             reach = mem_f32(mem_u32(blk(0x94)) + 0x70);
         } else {
             s32 move_index;
-            u16 buttons = ai_pick_grapple_move(1, (g_ai_opp->frame_flags & frame_flags::HeldUpsideDown) ? 7 : 6, &move_index);
+            u16 buttons = ai_pick_strike_move(1, (g_ai_opp->frame_flags & frame_flags::HeldUpsideDown) ? 7 : 6, &move_index);
             mem_w16(blk(0x10), buttons);
             reach = mem_f32(mem_u32(blk(0x94)) + 8u * (u32)move_index);
         }
@@ -8160,7 +8160,7 @@ void ai_mode_61_grapple_move() {
         return;
     s32 situation = mem_s32(blk(0x24));
     if (situation == 4) {
-        ai_set_mode(ai_mode::KeepRunning);  // keep running
+        ai_set_mode(ai_mode::StopRun);  // stop the run
         return;
     }
     if (situation == 5 || situation == 8)
@@ -8373,7 +8373,7 @@ void ai_mode_70_walk_zone() {
 }
 
 // N64 0x80118D60: mode 71, walks the apron to the partner.
-// - Over at once when the partner is flagged (flags_e9 0x08), not free to walk the apron
+// - Over at once when the partner is flagged (flags_e9 0x08), allowed into the ring
 //   (apron_walk_dpad), or not where expected: slot bit 0x02 needs flags5c 0x50 and, with 0x40, z not
 //   beyond 300; otherwise flags5c 0x10.
 // - Step 0 / 1: 32 frames on one heading (the direction from the CPU's point copy to the partner's
@@ -8788,7 +8788,7 @@ void ai_mode_73_walk_to_edge_and_dive() {
 //   when the opponent is at flags5c 0x40 beyond z 330; the tag test is partner_flags80 0x03 (No Mercy 0xC0); the
 //   corner table is 0x80153C60 (No Mercy 0x8014D228).
 // - Step 2 holds on states 3 / 160 / 161 and goes to mode 132 from state 4 (No Mercy Running / 158 / 159 and
-//   KeepRunning from the rebound).
+//   StopRun from the rebound).
 // - Step 4 checks perch situation 26 (No Mercy 25) and first the rule 0x10000 / state 49 case (not in No Mercy); the
 //   downed situations are 15 / 16 / 20 (No Mercy 15 / 16 / 19), 43 (No Mercy 38) tests the opponent's byte +0x72
 //   0x02 (No Mercy flags80 0x80), 53 / 54 (No Mercy 48 / 49).
@@ -8869,7 +8869,7 @@ void ai_mode_75_run_to_corner_and_climb() {
                  cur_state == state::RunningLeapOverDownedOpponent)  // running
             mem_w16(blk(0x0C), mem_u16(blk(0x10)));
         else if (cur_state == state::RunningRopeRebound)  // run rebound
-            ai_set_mode(ai_mode::KeepRunning);
+            ai_set_mode(ai_mode::StopRun);
         else
             ai_set_mode(ai_mode::Think);  // think
         return;
@@ -8934,7 +8934,7 @@ void ai_mode_75_run_to_corner_and_climb() {
 // N64 0x8011A758: mode 78, a run: C-down, then acts by its situation while running and when standing again.
 // No Mercy: ai_mode_68_run (0x8010711C).
 // - The history mode is 131 (No Mercy ApronWalkToTag, 118); the flags86 bit is 0x01 (No Mercy 0x02).
-// - The angles come from line_xz's fourth word (No Mercy angle_to); the run mode is 132 (No Mercy KeepRunning).
+// - The angles come from line_xz's fourth word (No Mercy angle_to); the run mode is 132 (No Mercy StopRun).
 // - ai_dir8_to_target is inlined (dir8_to and the table 0x80153C90); ai_set_mode is inlined.
 // Steps:
 // - C-down (with the pending direction too when the mode before this one in the slot's history, 0x8015252C
@@ -8969,7 +8969,7 @@ void ai_mode_78_run() {
             line_xz(&self_point, &g_ai_partner->point_120, to_partner);
             s32 angle_gap = abs_i(angle_diff(to_opp[3], to_partner[3]));
             if (2048 - angle_gap < 227)
-                ai_set_mode(ai_mode::KeepRunning);
+                ai_set_mode(ai_mode::StopRun);
             return;
         }
         if (sit == 1) {
@@ -8982,7 +8982,7 @@ void ai_mode_78_run() {
             return;
         }
         if (sit == 4)
-            ai_set_mode(ai_mode::KeepRunning);
+            ai_set_mode(ai_mode::StopRun);
         else if (sit != 8)
             ai_set_mode(ai_mode::Think);  // think
         return;
@@ -9241,7 +9241,7 @@ void ai_mode_92_approach_downed_opponent_and_act() {
 // - ai_line_up writes to the fixed words 0x8015DA30 / 0x8015DA34 and the mode reads them there each step (No Mercy
 //   copies them to the pending buttons and block +0x9C in step 0); the side's d-pad table is 0x80153C50.
 // - The lying situation is 20 (No Mercy 19); on the run's leap the situation is 27 (No Mercy 26); 4 goes to mode 132
-//   (No Mercy KeepRunning).
+//   (No Mercy StopRun).
 // - A side d-pad other than the four leaves the distance in an unset register (No Mercy takes z); ai_set_mode is
 //   inlined.
 // Steps:
@@ -9323,7 +9323,7 @@ void ai_mode_100_vs_lying() {
     case 3: {
         s32 sit = mem_s32(blk(0x24));  // its own situation
         if (sit == 4)
-            ai_set_mode(ai_mode::KeepRunning);
+            ai_set_mode(ai_mode::StopRun);
         else if (sit == 2)
             mem_w16(blk(0x0E), btn::A);  // pressed: A
         else if (sit != 27)
@@ -9340,7 +9340,7 @@ void ai_mode_100_vs_lying() {
 // - ai_side_target writes into the globals 0x8015DA38 / 0x8015DA3C (No Mercy a stack array).
 // - Step 0 stores no pending d-pad; step 1 holds the side's d-pad (0x80153C50 by the side global) | C-down
 //   straight into the held buttons (No Mercy the pending word | 4).
-// - Step 2 waits on situation 27 (No Mercy 26); a rebound sets mode 132 (No Mercy KeepRunning).
+// - Step 2 waits on situation 27 (No Mercy 26); a rebound sets mode 132 (No Mercy StopRun).
 // - ai_set_mode is inlined.
 // Steps:
 // - Step 0: a ring side to run to (ai_side_target, its side and walk frames into the globals 0x8015DA38 /
@@ -9382,7 +9382,7 @@ void ai_mode_101_run_to() {
     case 2: {
         s32 sit = mem_s32(blk(0x24));  // the CPU's situation
         if (sit == 4) {
-            ai_set_mode(ai_mode::KeepRunning);  // No Mercy's KeepRunning by the pairing (inlined in the asm)
+            ai_set_mode(ai_mode::StopRun);  // No Mercy's StopRun by the pairing (inlined in the asm)
         } else if (sit == 27) {
             return;
         } else if (sit != 2) {
@@ -9936,7 +9936,7 @@ void ai_mode_118_running() {
             return;
         }
         case 4:
-            ai_set_mode(ai_mode::KeepRunning);  // No Mercy's KeepRunning by the pairing (inlined in the asm)
+            ai_set_mode(ai_mode::StopRun);  // No Mercy's StopRun by the pairing (inlined in the asm)
             return;
         case 5: case 8: case 11:
             return;
@@ -10214,7 +10214,7 @@ void ai_mode_129_run_ropes() {
     case 4: {
         s32 situation = mem_s32(blk(0x24));
         if (situation == 4) {
-            ai_set_mode(ai_mode::KeepRunning);  // No Mercy's KeepRunning by the counterpart (inlined)
+            ai_set_mode(ai_mode::StopRun);  // No Mercy's StopRun by the counterpart (inlined)
         } else if (situation == 10) {
             mem_w32(blk(0x04), 5);
         } else if (situation != 2) {
@@ -10332,7 +10332,7 @@ void ai_mode_130_lockup_react() {
     case 5: {
         s32 situation = mem_s32(blk(0x24));
         if (situation == 4) {
-            ai_set_mode(ai_mode::KeepRunning);  // No Mercy's KeepRunning by the counterpart (inlined)
+            ai_set_mode(ai_mode::StopRun);  // No Mercy's StopRun by the counterpart (inlined)
             return;
         }
         if (situation == 5 || situation == 11)
@@ -10365,7 +10365,7 @@ void ai_mode_130_lockup_react() {
                 return;
             }
         }
-        ai_set_mode(ai_mode::KeepRunning);  // inlined
+        ai_set_mode(ai_mode::StopRun);  // inlined
         return;
     }
     default:
@@ -10756,4 +10756,3781 @@ void ai_mode_8_go_pin() {
     }
 }
 
+// N64 0x800FD3DC: the CPU's decider for where-classes 0x01 / 0x02 (ai_choose_mode).
+// - ai_decide_tag, then tag out (71).
+// - In the ring (block +0x8A 0x02): far from the opponent with block +0x88 0x40 (beyond 170) mode 13;
+//   outside rules 0x404 a 20% roll and the trait 0x80175B68 chance (0x801526A0) for 43 unless 36 or
+//   37 is among the slot's last ten modes; beyond 170 mode 13.
+// - By situation: 26 / 27 ai_decide_wait_or_engage, 21 / 31 ai_decide_in_ring_main, 43
+//   ai_decide_vs_carried, 45 by distance (beyond 170 ai_try_running_attack(1); under 130 the trait
+//   0x80175AB8 chance (0x80152694) for 12, else 1; otherwise 58).
+// - In the ring with flags_ee 0x04: 58 beyond 130, else 2.
+// - Then ai_vs_runner_armed.
+// - Then, unless the CPU has attrs +0x30 0x04: a friend (the partner, or slot ^ 2 under type 0x100)
+//   held in state 83 (flags78 0x04) by someone: the CPU's own opponent within 160: mode 1; another
+//   within 160 in a shared flags5c 0x78 place: ai_press_focus_switch on a skill roll.
+// - Then ai_decide_at_distance, against an opponent with flags_ee 0x04 ai_decide_change_area, else
+//   ai_decide_standing.
+void ai_decide_in_ring() {
+    if (ai_decide_tag())
+        return;
+    if (ai_wants_tag_out(g_ai_self)) {
+        ai_set_mode(ai_mode::ApronWalkTowardPartner);
+        return;
+    }
+    if (mem_u16(blk(0x8A)) & 2) {
+        if ((mem_u8(blk(0x88)) & 0x40) && 170.0 < (f64)mem_f32(blk(0x60))) {  // the opponent's distance
+            ai_set_mode(ai_mode::EvadeAndCounter);
+            return;
+        }
+        if (!(g_match_rules & (match_rules::InRingOnly | match_rules::OverTheTop)) && chance_check(200)) {
+            if (chance_check(mem_s16(0x801526A0 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38)))) {
+                u32 hist = A_AI_MODE_HISTORY + 20u * (u32)(s32)g_ai_self->slot;  // this slot's last ten modes
+                s32 found = 0;
+                for (s32 i = 0; i < 10; i++)
+                    if (mem_s16(hist + 2u * (u32)i) == ai_mode::HeadForRing) { found = 1; break; }
+                if (!found) {
+                    hist = A_AI_MODE_HISTORY + 20u * (u32)(s32)g_ai_self->slot;
+                    for (s32 i = 0; i < 10; i++)
+                        if (mem_s16(hist + 2u * (u32)i) == ai_mode::HeadForRingAlternate) { found = 1; break; }
+                    if (!found) {
+                        ai_set_mode(ai_mode::LeaveRingThroughRopes);
+                        return;
+                    }
+                }
+            }
+            if (170.0 < (f64)mem_f32(blk(0x60))) {
+                ai_set_mode(ai_mode::EvadeAndCounter);
+                return;
+            }
+        }
+    }
+    s32 situation = mem_s32(blk(0x48));
+    if ((u32)(situation - 26) < 2) {
+        ai_decide_wait_or_engage();
+        return;
+    }
+    if (situation == 21 || situation == 31) {
+        ai_decide_in_ring_main();
+        return;
+    }
+    if (situation == 43) {
+        if (ai_decide_vs_carried())
+            return;
+    }
+    if (mem_s32(blk(0x48)) == 45) {
+        f64 dist = (f64)mem_f32(blk(0x60));
+        if (170.0 < dist) {
+            ai_try_running_attack(1);
+            return;
+        }
+        if (dist < 130.0) {
+            if (chance_check(mem_s16(0x80152694 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37))))
+                ai_set_mode(ai_mode::StrikeThenFollowUp);
+            else
+                ai_set_mode(ai_mode::EngageNearbyOpponent);
+            return;
+        }
+        ai_set_mode(ai_mode::WalkToDownedOpponent);
+        return;
+    }
+    if ((mem_u16(blk(0x8A)) & 2) && (g_ai_self->flags_ee & flags_ee::FinisherMode)) {
+        if (130.0 < (f64)mem_f32(blk(0x60)))
+            ai_set_mode(ai_mode::WalkToDownedOpponent);
+        else
+            ai_set_mode(ai_mode::GrappleApproach);
+        return;
+    }
+    if (ai_vs_runner_armed())
+        return;
+    Wrestler *self = g_ai_self;
+    if (!(mem_u32(self->attrs + 0x30) & 4)) {
+        u32 type_bits = g_match_type;
+        if (type_bits & (match_type::Singles | match_type::Tag)) {
+            s32 ally_slot = 0;  // ? left unset by the original when neither bit is set (cannot happen here)
+            if (type_bits & match_type::Singles)
+                ally_slot = (s16)(self->slot ^ 2);
+            if (type_bits & match_type::Tag)
+                ally_slot = g_ai_partner->slot;
+            // The original indexes the records through the g_wrestlers pointer at 0x80175A74.
+            if ((u32)ally_slot >= 4)
+                VP_UNDECOMPILED("friend slot outside g_wrestlers");  // the original does not check
+            Wrestler *ally = &g_wrestlers[ally_slot];
+            if (!(mem_u32(ally->attrs + 0x30) & 4) && ally->roster_id != -1 && (ally->flags5c & flags5c::InRing) &&
+                ally->state == state::GrappleAttempt && (ally->flags78 & flags78::Strong) &&
+                !(ally->flags_ee & self->flags_ee & flags_ee::FinisherMode)) {
+                Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};  // the CPU's point copy
+                if (self->opponent == ally->opponent) {
+                    Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};  // the opponent's point copy
+                    f32 dist = line_xz(&self_point, &opp_point, nullptr);
+                    if ((f64)dist < 160.0) {
+                        ai_set_mode(ai_mode::EngageNearbyOpponent);
+                        return;
+                    }
+                } else {
+                    f32 dist = line_xz(&self_point, &ally->point_120, nullptr);
+                    if ((f64)dist < 160.0 && chance_check(fd3dc_help_chance())) {
+                        ai_press_focus_switch();
+                        return;
+                    }
+                }
+            }
+        } else {
+            // The original walks the records through the g_wrestlers pointer at 0x80175A74.
+            for (s32 i = 0; i < 4; i++) {
+                Wrestler *other = &g_wrestlers[i];
+                self = g_ai_self;
+                if (other->flags_ee & self->flags_ee & flags_ee::FinisherMode)
+                    continue;
+                if (mem_u32(other->attrs + 0x30) & 4)
+                    continue;
+                if (other->roster_id == -1)  // an empty slot
+                    continue;
+                if (other->slot == self->slot)
+                    continue;
+                if (other->end_flags & end_flags::Out)
+                    continue;
+                if (other->state != state::GrappleAttempt)
+                    continue;
+                if (!(other->flags78 & flags78::Strong))
+                    continue;
+                s32 their_opponent = other->opponent;
+                if (their_opponent == self->opponent) {
+                    if (!(self->flags5c & g_ai_opp->flags5c & flags5c::AnyPlace))
+                        continue;
+                    Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+                    Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};
+                    f32 dist = line_xz(&self_point, &opp_point, nullptr);
+                    if ((f64)dist < 160.0) {
+                        ai_set_mode(ai_mode::EngageNearbyOpponent);
+                        return;
+                    }
+                } else {
+                    if ((u32)their_opponent >= 4)
+                        VP_UNDECOMPILED("held wrestler's opponent outside g_wrestlers");  // the original does not check
+                    Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+                    f32 dist = line_xz(&self_point, &g_wrestlers[their_opponent].point_120, nullptr);
+                    if (!((f64)dist < 160.0))
+                        continue;
+                    if (!(g_ai_self->flags5c & g_wrestlers[their_opponent].flags5c & flags5c::AnyPlace))
+                        continue;
+                    if (chance_check(fd3dc_help_chance())) {
+                        ai_press_focus_switch();
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    if (ai_decide_at_distance())
+        return;
+    if ((g_ai_opp->flags_ee & flags_ee::FinisherMode) && ai_decide_change_area())
+        return;
+    ai_decide_standing();
+}
+
+// The skill (AI block +0x20) scaled for situation 11: x 1.2 when the opponent has flags78 0x44, else
+// x 0.8 (f64, truncated); other situations unscaled. Inlined twice in ai_decide_standing; it has no
+// address of its own.
+static s32 fdb50_close_chance() {
+    s32 chance = mem_s32(blk(0x20));
+    if (mem_s32(blk(0x48)) == 11) {
+        f64 scale = (g_ai_opp->flags78 & (flags78::Strong | flags78::Running)) ? 1.2 : 0.8;
+        chance = (s32)((f64)chance * scale);
+    }
+    return chance;
+}
+
+// N64 0x800FDB50: the CPU's standing decider (callers' comments: No Mercy's ai_decide_standing). The
+// function runs to 0x800FE1D8: the symbols 0x800FDC40 and 0x800FE188 are pieces of it.
+// - Within 170 of the opponent, armed (flags_ef 0x01) with trait 0x80175B68 3 (or 2 with block +0x8A
+//   0x400): against a lying opponent (flags5c 0x01) 35, else on a skill roll situation 15 picks
+//   58 / 25 by block +0x84 vs +0x68 and others 12 (70%) / 6, else 51 on a second roll, else 35.
+// - Otherwise within 170, by situation: 15 ai_decide_vs_opponent_down, 16 / 19 / 20 / 23 / 24
+//   ai_decide_vs_lying, 17 / 18 / 25 their deciders, 8 / 11 a scaled skill roll for ai_decide_close
+//   (11) / ai_decide_opponent_focused, else the list 0x801526AC on a roll, else 51; 2 nothing.
+// - The rest within 170: 60, the list 0x801526E8 in the ring, against a lying opponent 55 (rule
+//   0x10000) / 35, else ai_decide_engage_chance.
+// - Beyond 170: against a lying opponent 35 / 55 / 58; armed as above 58 (15) / 13 / the list
+//   0x801526D0; on a skill roll by situation (60, ai_decide_vs_down_b, 58, the deciders,
+//   ai_decide_close / _opponent_focused, the list 0x801526E8, 60, 7).
+// - Then three rolls (skill, the trait 0x80175AB8 chance 0x8015270C, 10%) for
+//   ai_try_running_attack(1), else the lists 0x80152700 (flags_ee 0x06) / 0x801526E8 (rule 0x10000) /
+//   0x801526D0.
+void ai_decide_standing() {
+    if ((f64)mem_f32(blk(0x60)) < 170.0) {  // the opponent's distance
+        if (g_ai_self->flags_ef & flags_ef::HoldingWeapon) {  // holding a weapon
+            s8 trait = mem_s8(A_AI_TRAIT_38);
+            if ((trait == 2 && (mem_u16(blk(0x8A)) & 0x400)) || trait == 3) {
+                if (g_ai_opp->flags5c & flags5c::Busy) {
+                    ai_set_mode(ai_mode::WaitAndWatch);
+                    return;
+                }
+                if (chance_check(mem_s32(blk(0x20)))) {
+                    if (mem_s32(blk(0x48)) == 15) {
+                        if (mem_f32(blk(0x84)) < mem_f32(blk(0x68))) {  // f32 compare
+                            ai_set_mode(ai_mode::WalkToDownedOpponent);
+                            return;
+                        }
+                        ai_set_mode(ai_mode::StrikeDownedOpponent);
+                        return;
+                    }
+                    if (chance_check(700)) {  // the piece the symbols call sub_800FDC40
+                        ai_set_mode(ai_mode::StrikeThenFollowUp);
+                        return;
+                    }
+                    ai_set_mode(ai_mode::Strike);
+                    return;
+                }
+                if (chance_check(mem_s32(blk(0x20)))) {
+                    ai_set_mode(ai_mode::WalkTowardOpponent);
+                    return;
+                }
+                ai_set_mode(ai_mode::WaitAndWatch);
+                return;
+            }
+        }
+        switch (mem_s32(blk(0x48))) {  // the situation (jump table 0x801550B0, situations 2..25)
+        case 2:
+            return;
+        case 15:
+            ai_decide_vs_opponent_down();
+            return;
+        case 16: case 19: case 20: case 23: case 24:
+            ai_decide_vs_lying();
+            return;
+        case 17:
+            ai_decide_far();
+            return;
+        case 18:
+            ai_decide_far_b();
+            return;
+        case 25:
+            ai_decide_close_b();
+            return;
+        case 8:
+        case 11:
+            if (chance_check(fdb50_close_chance())) {
+                if (mem_s32(blk(0x48)) == 11)
+                    ai_decide_close();
+                else
+                    ai_decide_opponent_focused();
+                return;
+            }
+            if (chance_check(mem_s32(blk(0x20)))) {
+                ai_pick_mode_weighted(0x801526AC);
+                return;
+            }
+            ai_set_mode(ai_mode::WalkTowardOpponent);
+            return;
+        default:
+            break;
+        }
+        Wrestler *self = g_ai_self;
+        if ((mem_u32(self->attrs + 0x30) & 4) && (mem_u16(blk(0x8A)) & 1) && (self->flags_ee & flags_ee::Special)) {
+            ai_set_mode(ai_mode::ApronWaitAndTaunt);
+            return;
+        }
+        if (mem_u16(blk(0x8A)) & 2) {
+            ai_pick_mode_weighted(0x801526E8);
+            return;
+        }
+        if (g_ai_opp->flags5c & flags5c::Busy) {
+            if (g_match_rules & match_rules::PointRule)
+                ai_set_mode(ai_mode::BackAway);
+            else
+                ai_set_mode(ai_mode::WaitAndWatch);
+            return;
+        }
+        ai_decide_engage_chance();
+        return;
+    }
+    // Beyond 170 (or not a number).
+    if (g_ai_opp->flags5c & flags5c::Busy) {
+        if (!chance_check(mem_s32(blk(0x20)))) {
+            ai_set_mode(ai_mode::WaitAndWatch);
+            return;
+        }
+        if (g_match_rules & match_rules::PointRule) {
+            ai_set_mode(ai_mode::BackAway);
+            return;
+        }
+        ai_set_mode(ai_mode::WalkToDownedOpponent);
+        return;
+    }
+    if (g_ai_self->flags_ef & flags_ef::HoldingWeapon) {
+        s8 trait = mem_s8(A_AI_TRAIT_38);
+        if ((trait == 2 && (mem_u16(blk(0x8A)) & 0x400)) || trait == 3) {
+            if (mem_s32(blk(0x48)) == 15) {
+                ai_set_mode(ai_mode::WalkToDownedOpponent);
+                return;
+            }
+            if (chance_check(mem_s32(blk(0x20)))) {
+                ai_set_mode(ai_mode::EvadeAndCounter);
+                return;
+            }
+            ai_pick_mode_weighted(0x801526D0);
+            return;
+        }
+    }
+    if (chance_check(mem_s32(blk(0x20)))) {
+        s32 fall = 0;  // the cases that go on to the closing rolls instead of returning
+        switch (mem_s32(blk(0x48))) {  // jump table 0x80155120, situations 2..25
+        case 2:
+            return;
+        case 15: case 16: case 20: {
+            Wrestler *self = g_ai_self;
+            if (self->flags_ee & flags_ee::Special) {
+                ai_set_mode(ai_mode::ApronWaitAndTaunt);
+                return;
+            }
+            if (self->flags5c & flags5c::InRing) {
+                if (ai_decide_vs_down_b())
+                    return;
+            }
+            ai_set_mode(ai_mode::WalkToDownedOpponent);
+            fall = 1;  // no return: on to the closing rolls
+            break;
+        }
+        case 17: case 19: case 23: case 24:
+            ai_decide_far();
+            return;
+        case 18:
+            ai_decide_far_b();
+            return;
+        case 25:
+            ai_decide_close_b();
+            return;
+        case 8:
+        case 11:
+            if (chance_check(fdb50_close_chance())) {
+                if (mem_s32(blk(0x48)) == 11)
+                    ai_decide_close();
+                else
+                    ai_decide_opponent_focused();
+                return;
+            }
+            break;
+        default:
+            break;
+        }
+        if (!fall) {
+            u16 where = mem_u16(blk(0x8A));
+            if (where & 2) {
+                ai_pick_mode_weighted(0x801526E8);
+                return;
+            }
+            Wrestler *self = g_ai_self;
+            if (mem_u32(self->attrs + 0x30) & 4) {
+                if ((where & 1) && (self->flags_ee & flags_ee::Special)) {
+                    ai_set_mode(ai_mode::ApronWaitAndTaunt);  // no return: on to the closing rolls
+                } else if (chance_check(450)) {
+                    ai_set_mode(ai_mode::ShortBlockHold);
+                    return;
+                }
+            }
+        }
+    }
+    if (chance_check(mem_s32(blk(0x20))) &&
+        chance_check(mem_s16(0x8015270C + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37))) && chance_check(100)) {
+        ai_try_running_attack(1);
+        return;
+    }
+    // The piece the symbols call sub_800FE188 starts in the test below.
+    if (g_ai_self->flags_ee & (flags_ee::Special | flags_ee::FinisherMode))
+        ai_pick_mode_weighted(0x80152700);
+    else if (g_match_rules & match_rules::PointRule)
+        ai_pick_mode_weighted(0x801526E8);
+    else
+        ai_pick_mode_weighted(0x801526D0);
+}
+
+// N64 0x800FDC40: not a function: the symbol table's sub_800FDC40 is the middle of ai_decide_standing
+// (0x800FDC40-0x800FDC50: "chance_check(700) passed: ai_set_mode(12)", then the shared epilogue at
+// 0x800FE1D0). Nothing to decomp on its own; it is in ai_decide_standing above.
+
+// N64 0x800FE188: not a function: the symbol table's sub_800FE188 is the tail of ai_decide_standing
+// (0x800FE188-0x800FE1D8: the flags_ee 0x06 / rule 0x10000 pick of the weighted list 0x80152700 /
+// 0x801526E8 / 0x801526D0 and the epilogue). Nothing to decomp on its own; it is in ai_decide_standing above.
+
+// N64 0x800FE1DC: against a finisher-mode opponent, after a skill roll (1 when it set a mode).
+// No Mercy: ai_decide_change_area (0x800F2428).
+// - One function from 0x800FE1DC to 0x800FE417, which the symbol table cuts into
+//   ai_decide_change_area / sub_800FE224 / sub_800FE2C4 / sub_800FE33C (and the unnamed
+//   0x800FE2CC-0x800FE33B).
+// - Where bit 0x400 (No Mercy 0x100).
+// - The "last 5 modes" tests are inline loops over the history 0x8015252C (No Mercy calls
+//   ai_mode_recent; written with it here, it reads the same entries).
+// - The modes are 112 / 36 / 37 / 51 / 55 and the excluded ones 42 / 43 (No Mercy 101 / 33 / 34 / 41 /
+//   45, excluded 35 / 36); the tables are this game's.
+// - With where-class 0x400 (block +0x8A), the two ring zones (block +0x42 / +0x54) different and the
+//   perceived distance (block +0x60) beyond 200: unarmed (flags_ef 0x01 clear) the weapon chance
+//   (0x80152724 by trait +38 times the f32 0x8015273C by attrs +6) for mode 112; else the trait +38
+//   chance (0x80152730), unless 42 or 43 is among the last 5 modes, for 50% 36 / 37.
+// - Then, with flags_e9 0x03 clear, the trait +37 chance (0x80152718) for 25% 51, else 55.
+s32 ai_decide_change_area() {
+    Wrestler *self = g_ai_self;
+    if (!chance_check(mem_s32(blk(0x20))))  // skill
+        return 0;
+    if ((mem_u16(blk(0x8A)) & 0x400) && mem_s16(blk(0x42)) != mem_s16(blk(0x54)) &&
+        200.0 < (f64)mem_f32(blk(0x60))) {  // the perceived distance to the opponent
+        if (!(self->flags_ef & flags_ef::HoldingWeapon) &&  // not holding a weapon
+            chance_check((s16)(s32)((f32)mem_s16(0x80152724 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38)) *
+                                    mem_f32(0x8015273C + 4u * (u32)(s32)mem_s8(self->attrs + 6))))) {
+            ai_set_mode(ai_mode::WalkToArea);
+            return 1;
+        }
+        // The original inlines both history tests (first 5 of 0x8015252C + 20 x slot).
+        if (chance_check(mem_s16(0x80152730 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38))) &&  // trait +38
+            !ai_mode_recent(ai_mode::DropOffApron, 5) && !ai_mode_recent(ai_mode::LeaveRingThroughRopes, 5)) {
+            ai_set_mode(chance_check(500) ? ai_mode::HeadForRing : ai_mode::HeadForRingAlternate);
+            return 1;
+        }
+    }
+    if (!(self->flags_e9 & (flags_e9::RingsideAlly | flags_e9::RunIn)) &&
+        chance_check(mem_s16(0x80152718 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37)))) {  // trait +37
+        ai_set_mode(chance_check(250) ? ai_mode::WalkTowardOpponent : ai_mode::BackAway);
+        return 1;
+    }
+    return 0;
+}
+
+// N64 0x800FE224: no code of its own: the middle of ai_decide_change_area (0x800FE224-0x800FE2C3, the
+// distance test and the weapon chance for mode 112). Decompiled there.
+
+// N64 0x800FE2C4: no code of its own: a branch stub inside ai_decide_change_area (mode 42 found in the
+// history: `j 0x800FE340` with v0 = 1). Decompiled there.
+
+// N64 0x800FE33C: no code of its own: the tail of ai_decide_change_area (0x800FE33C-0x800FE417: the mode 43
+// history test, the 36 / 37 roll, the flags_e9 / trait +37 roll for 51 / 55 and the epilogue).
+// Decompiled there.
+
+// N64 0x800FE424: no code of its own: 0x800FE424-0x800FE48F of ai_decide_engage_chance (the rule
+// 0x10000 rate pick 0x80152778 / 0x80152764 and skill x rate). Already decompiled in vp_ai.cpp.
+
+// N64 0x8010057C: a decider for where-class 0x100 / 0x200 (ai_choose_mode).
+// - The floor-timeout and tag deciders first.
+// - A marked CPU (flags_e9 0x01) at a line-up opponent (flags_e9 0x02, flags_f1 0x02): 37.
+// - Situation 26 / 27: ai_decide_wait_or_engage.
+// - (Dead history tests: state 15 in its last 10, 120 / 157 in the opponent's last 16 counted as
+//   negative, then a rand_pool_next 36 / 37 / on.)
+// - After a skill roll (else the list 0x801528A4): legal (flags_e9 0x08) armed with trait +38 at 3
+//   at an opponent with flags5c 0x08: 37; legal with SPECIAL (flags_ee 0x02): 50% 36 / 37.
+// - Within 160: not situation 15, the opponent's flags5c 0x03 clear and the +38 chance (0x801528E8):
+//   at an opponent with 0x08, or with 0x10 failing the trait +34 chance (0x80152900), mode 1 when
+//   unarmed; with 0x10 and that chance 12 in situation 16, else 6; with neither nothing.
+//   Otherwise the +38 chance (0x801528DC) doubled in situation 15 / 16 / 20 or halved elsewhere for
+//   50% 36 / 37, and in situation 8 against an opponent targeting it the +37 chance (0x801528F4) for
+//   56, else 57; otherwise the list 0x801528C4.
+// - Beyond 160: an opponent with flags5c 0x10 and not 0x05 in the same ring zone beyond 220 with the
+//   +37 chance: 13.
+// - Then unarmed the weapon chance (0x801528D0 x 0x80152914 by attrs +6, zero with end_flags 0x01
+//   or, under block +0x88 0x20, no apron_walk_dpad) for 112; the +38 chance (0x801528DC) for 50%
+//   36 / 37; unarmed the trait 0x80175B52 chance (0x8015290C) for 48; else the list 0x801528A4.
+void ai_decide_floor_vs_ring() {
+    s32 roll;
+    if (ai_decide_floor_timeout())
+        return;
+    if (ai_decide_tag())
+        return;
+    if ((g_ai_self->flags_e9 & flags_e9::RingsideAlly) && (g_ai_opp->flags_e9 & flags_e9::RunIn) &&
+        (g_ai_opp->flags_f1 & flags_f1::FreshRunIn))
+        goto set37;
+    if ((u32)(mem_s32(blk(0x48)) - 26) < 2) {  // the opponent's situation 26 / 27
+        ai_decide_wait_or_engage();
+        return;
+    }
+    // ? The original counts inline (as ai_history_count mode 0) and branches on a negative count,
+    // which never happens: the 36 / 37 roll here and the rand_pool_next below are never reached.
+    if (ai_history_count(g_ai_self->slot, 15, 10, 0) < 0)
+        goto roll36;
+    if (ai_history_count(g_ai_opp->slot, 120, 16, 0) < 0 || ai_history_count(g_ai_opp->slot, 157, 16, 0) < 0) {
+        roll = rand_pool_next();
+        if (roll < 400) {
+            if (roll < 200)
+                goto set36;
+            goto set37;
+        }
+    }
+    if (!chance_check(mem_s32(blk(0x20))))  // skill
+        goto fallback;
+    if (g_ai_self->flags_e9 & flags_e9::Legal) {  // the legal man
+        if ((g_ai_self->flags_ef & flags_ef::HoldingWeapon) && mem_s8(A_AI_TRAIT_38) == 3 &&
+            (g_ai_opp->flags5c & flags5c::InRing))
+            goto set37;
+        if (g_ai_self->flags_ee & flags_ee::Special)  // SPECIAL
+            goto roll36;
+    }
+    {
+        f64 dist = (f64)mem_f32(blk(0x60));  // the perceived distance to the opponent
+        if (dist < 160.0) {
+            s32 chance = mem_s16(0x801528E8 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38));  // trait +38
+            if (mem_s32(blk(0x48)) != 15 && !(g_ai_opp->flags5c & 3) && chance_check(chance)) {
+                u16 opp_flags = g_ai_opp->flags5c;
+                if (!(opp_flags & flags5c::InRing)) {
+                    if (!(opp_flags & flags5c::OnApron))
+                        return;
+                    if (chance_check(mem_s16(0x80152900 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34)))) {  // trait +34
+                        ai_set_mode(mem_s32(blk(0x48)) == 16 ? ai_mode::StrikeThenFollowUp : ai_mode::Strike);
+                        return;
+                    }
+                }
+                if (g_ai_self->flags_ef & flags_ef::HoldingWeapon)
+                    return;
+                ai_set_mode(ai_mode::EngageNearbyOpponent);
+                return;
+            }
+            s32 situation = mem_s32(blk(0x48));
+            chance = mem_s16(0x801528DC + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38));  // trait +38
+            if (situation == 15 || situation == 16 || situation == 20) {
+                if (chance_check(chance << 1))
+                    goto roll36;
+            } else if (situation == 8) {
+                if (g_ai_opp->opponent == g_ai_self->slot) {  // the opponent is after the CPU
+                    ai_set_mode(chance_check(mem_s16(0x801528F4 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37))) ? ai_mode::HoldBlock : ai_mode::BlockDive);
+                    return;
+                }
+            } else {
+                if (chance_check(chance / 2))  // the original: (chance + sign) >> 1
+                    goto roll36;
+            }
+            ai_pick_mode_weighted(0x801528C4);
+            return;
+        }
+        u16 opp_flags = g_ai_opp->flags5c;
+        if (!(opp_flags & (flags5c::Busy | flags5c::Aerial)) && (opp_flags & flags5c::OnApron) &&
+            mem_s16(blk(0x42)) == mem_s16(blk(0x54)) && 220.0 < dist &&
+            chance_check(mem_s16(0x801528F4 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37)))) {  // trait +37
+            ai_set_mode(ai_mode::EvadeAndCounter);
+            return;
+        }
+    }
+    if (!(g_ai_self->flags_ef & flags_ef::HoldingWeapon)) {  // not holding a weapon
+        s32 chance = (s16)(s32)((f32)mem_s16(0x801528D0 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38)) *
+                                mem_f32(0x80152914 + 4u * (u32)(s32)mem_s8(g_ai_self->attrs + 6)));
+        if (g_ai_self->end_flags & end_flags::Out)
+            chance = 0;
+        if ((mem_u8(blk(0x88)) & 0x20) && !apron_walk_dpad(g_ai_self->slot))
+            chance = 0;
+        if (chance_check(chance)) {
+            ai_set_mode(ai_mode::WalkToArea);
+            return;
+        }
+    }
+    if (chance_check(mem_s16(0x801528DC + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38))))  // trait +38
+        goto roll36;
+    if (!(g_ai_self->flags_ef & flags_ef::HoldingWeapon) &&
+        chance_check(mem_s16(0x8015290C + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_39)))) {
+        ai_set_mode(ai_mode::TauntUnlessMeterMode);
+        return;
+    }
+fallback:
+    ai_pick_mode_weighted(0x801528A4);
+    return;
+roll36:
+    if (!chance_check(500))
+        goto set37;
+set36:
+    ai_set_mode(ai_mode::HeadForRing);
+    return;
+set37:
+    ai_set_mode(ai_mode::HeadForRingAlternate);
+}
+
+// N64 0x80100BD0: a decider for where-class 0x20 (ai_choose_mode).
+// - Under rule 0x400 the legal man (flags_e9 0x08): 36.
+// - Then ai_decide_tag.
+// - In the opponent's ring zone (+0x82) within 170: 30% 6; on the apron side (flags5c 0x10) with
+//   block +0x88 0x20 and ai_apron_walk: 70; then on a 30% roll the trait +38 chance (0x80152924) for
+//   42 unless 36 / 37 is among the last 10 modes, else 36 unless 42 / 43 is; failing those 15% 66.
+// - In the opponent's ring zone, farther: the +38 chance for 42 (not after 36 / 37), 15% 66, else
+//   36 unless 42 / 43 was recent.
+// - In another ring zone: the +38 chance for 42 (not after 36 / 37), else the legal man 36.
+void ai_decide_apron_vs_apron() {
+    if ((g_match_rules & match_rules::OverTheTop) && (g_ai_self->flags_e9 & flags_e9::Legal)) {
+        ai_set_mode(ai_mode::HeadForRing);
+        return;
+    }
+    if (ai_decide_tag())
+        return;
+    // The original inlines every history test (first 10 of 0x8015252C + 20 x slot).
+    if (g_ai_self->ring_zone == g_ai_opp->ring_zone) {
+        if ((f64)mem_f32(blk(0x60)) < 170.0) {  // the perceived distance to the opponent
+            if (chance_check(300)) {
+                ai_set_mode(ai_mode::Strike);
+                return;
+            }
+            if ((g_ai_self->flags5c & flags5c::OnApron) && (mem_u8(blk(0x88)) & 0x20) && ai_apron_walk()) {
+                ai_set_mode(ai_mode::WalkRandomlyByZone);
+                return;
+            }
+            if (chance_check(300)) {
+                if (chance_check(mem_s16(0x80152924 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38))) &&
+                    !ai_mode_recent(ai_mode::HeadForRing, 10) && !ai_mode_recent(ai_mode::HeadForRingAlternate, 10)) {
+                    ai_set_mode(ai_mode::DropOffApron);
+                    return;
+                }
+                if (!ai_mode_recent(ai_mode::DropOffApron, 10) && !ai_mode_recent(ai_mode::LeaveRingThroughRopes, 10)) {
+                    ai_set_mode(ai_mode::HeadForRing);
+                    return;
+                }
+            }
+            if (chance_check(150))
+                ai_set_mode(ai_mode::DodgeDive);
+            return;
+        }
+        if (chance_check(mem_s16(0x80152924 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38))) &&
+            !ai_mode_recent(ai_mode::HeadForRing, 10) && !ai_mode_recent(ai_mode::HeadForRingAlternate, 10)) {
+            ai_set_mode(ai_mode::DropOffApron);
+            return;
+        }
+        if (chance_check(150)) {
+            ai_set_mode(ai_mode::DodgeDive);
+            return;
+        }
+        if (!ai_mode_recent(ai_mode::DropOffApron, 10) && !ai_mode_recent(ai_mode::LeaveRingThroughRopes, 10))
+            ai_set_mode(ai_mode::HeadForRing);
+        return;
+    }
+    if (chance_check(mem_s16(0x80152924 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38))) &&
+        !ai_mode_recent(ai_mode::HeadForRing, 10) && !ai_mode_recent(ai_mode::HeadForRingAlternate, 10)) {
+        ai_set_mode(ai_mode::DropOffApron);
+        return;
+    }
+    if (g_ai_self->flags_e9 & flags_e9::Legal)
+        ai_set_mode(ai_mode::HeadForRing);
+}
+
+// N64 0x80101334: a decider for where-class 0x08 (ai_choose_mode, with the byte 0x800B5D14 == 4).
+// - After ai_decide_tag: chance A (0x80152944) and B (0x80152950, +100 under rule 0x100) by trait
+//   +38, both x1.5 in finisher mode (flags_ee 0x04) and x0.5 against a finisher-mode opponent; B x0.5
+//   x the count of state 27 in the opponent's last 16 states when 3+.
+// - After a skill roll (else the list 0x8015257C), by the opponent's situation: 11 against an
+//   opponent targeting it within 160: 24; 2 / 8 the same: an armed opponent the list 0x80152930,
+//   else 7; 26 / 27 ai_decide_wait_or_engage; 15, 16, 20 (+200 on A with ai_trait_flag2) and the rest
+//   count the climb moves (attrs +0x34 / +0x38 bits, by finisher mode).
+// - Passing A with the opponent's point z (0x80175B48) under 428: one climb move
+//   ai_try_corner_climb; two 47; three 50% the climb, else 47.
+// - Then, not situation 15 and the opponent's flags5c 0x01 clear: within 160 the trait +37 chance
+//   (0x80152590) and the +34 chance (0x8015259C) for 12 / 6 (an 850 / 200 / 600 roll by situation;
+//   nothing at flags5c 0x04), failing +34 mode 1 (not at flags5c 0x02); beyond 170, not at 0x04,
+//   with dpad_held 0x400 30% 13.
+// - Then with its own point z (0x8016C198) under 200 unarmed the trait 0x80175B52 chance
+//   (0x801525B0) for 59; chance B for 44 unless 38 / 39 is among the last 10 modes; else the list
+//   0x8015257C.
+void ai_decide_ring_vs_area40() {
+    if (ai_decide_tag())
+        return;
+    s32 trait = mem_s8(A_AI_TRAIT_38);  // trait +38
+    s32 chance_a = mem_s16(0x80152944 + 2u * (u32)trait);
+    s32 chance_b = mem_s16(0x80152950 + 2u * (u32)trait);
+    if (g_match_rules & match_rules::FallsCountAnywhere)
+        chance_b += 100;
+    if (g_ai_self->flags_ee & flags_ee::FinisherMode) {  // finisher mode
+        chance_b = (s32)((f64)chance_b * 1.5);
+        chance_a = (s32)((f64)chance_a * 1.5);
+    }
+    if (g_ai_opp->flags_ee & flags_ee::FinisherMode) {
+        chance_b = (s32)((f64)chance_b * 0.5);
+        chance_a = (s32)((f64)chance_a * 0.5);
+    }
+    // The original counts inline (state 27 in the opponent's first 16 history entries, 0x80175798).
+    s32 count27 = ai_history_count(g_ai_opp->slot, 27, 16, 0);
+    if (count27 >= 3)
+        chance_b = (s32)((f64)chance_b * 0.5 * (f64)count27);
+    s32 climb = 0;  // the climb moves the CPU has: +1 / +2 by bit
+    s32 trait_flag = ai_trait_flag2();
+    if (!chance_check(mem_s32(blk(0x20))))  // skill
+        goto fallback;
+    switch (mem_s32(blk(0x48))) {  // the opponent's situation
+    case 11:
+        if (g_ai_opp->opponent == g_ai_self->slot && (f64)mem_f32(blk(0x60)) < 160.0) {
+            ai_set_mode(ai_mode::PressLButton);
+            return;
+        }
+        break;
+    case 2:
+    case 8:
+        if (g_ai_opp->opponent == g_ai_self->slot && (f64)mem_f32(blk(0x60)) < 160.0) {
+            if (g_ai_opp->flags_ef & flags_ef::HoldingWeapon)  // the opponent holds a weapon
+                ai_pick_mode_weighted(0x80152930);
+            else
+                ai_set_mode(ai_mode::ShortBlockHold);
+            return;
+        }
+        break;
+    case 26:
+    case 27:
+        ai_decide_wait_or_engage();
+        return;
+    case 15:
+        if (trait_flag)
+            chance_a += 200;
+        if (g_ai_self->flags_ee & flags_ee::FinisherMode) {
+            climb += (mem_u16(g_ai_self->attrs + 0x38) & 0x1000) != 0;
+        } else {
+            u32 move_set = mem_u32(g_ai_self->attrs + 0x34);
+            climb += (move_set & 0x40) != 0;
+            if (move_set & 0x40000)
+                climb += 2;
+        }
+        break;
+    default: {
+        s32 situation = mem_s32(blk(0x48));
+        if ((situation == 16 || situation == 20) && trait_flag)
+            chance_a += 200;
+        u32 second_move;
+        if (g_ai_self->flags_ee & flags_ee::FinisherMode) {
+            u16 move_set = mem_u16(g_ai_self->attrs + 0x38);
+            climb += (move_set & 0x800) != 0;
+            second_move = move_set & 0x2000;
+        } else {
+            u32 move_set = mem_u32(g_ai_self->attrs + 0x34);
+            climb += (move_set & 0x20) != 0;
+            second_move = move_set & 0x20000;
+        }
+        if (second_move)
+            climb += 2;
+        break;
+    }
+    }
+    if (chance_check(chance_a) && (f64)mem_f32(A_AI_OPP_POINT_Z) < 428.0) {  // z of the opponent's point copy
+        if (climb == 1) {
+            if (ai_try_corner_climb())
+                return;
+        } else if (climb == 2) {
+            ai_set_mode(ai_mode::WalkToOpponentOnRaisedPlace);
+            return;
+        } else if (climb == 3) {
+            if (!chance_check(500) || !ai_try_corner_climb())
+                ai_set_mode(ai_mode::WalkToOpponentOnRaisedPlace);
+            return;
+        }
+    }
+    if (mem_s32(blk(0x48)) != 15 && !(g_ai_opp->flags5c & flags5c::Busy)) {
+        u16 opp_flags = g_ai_opp->flags5c;
+        f64 dist = (f64)mem_f32(blk(0x60));  // the perceived distance to the opponent
+        if (dist < 160.0) {
+            if (chance_check(mem_s16(A_AI_AREA40_T37_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37)))) {  // trait +37
+                if (chance_check(mem_s16(A_AI_AREA40_T34_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34)))) {  // trait +34
+                    if (!(g_ai_opp->flags5c & flags5c::Aerial)) {
+                        s32 situation = mem_s32(blk(0x48));
+                        s32 chance;
+                        if (situation == 16)
+                            chance = 850;
+                        else if (situation < 16)
+                            chance = 200;
+                        else if (situation < 19)
+                            chance = 600;
+                        else
+                            chance = 200;
+                        ai_set_mode(chance_check(chance) ? ai_mode::StrikeThenFollowUp : ai_mode::Strike);
+                        return;
+                    }
+                } else if (!(g_ai_opp->flags5c & 2)) {
+                    ai_set_mode(ai_mode::EngageNearbyOpponent);
+                    return;
+                }
+            }
+        } else if (170.0 < dist && !(opp_flags & flags5c::Aerial) && (g_ai_opp->dpad_held & 0x400) &&
+                   chance_check(300)) {
+            // ? dpad_held bit 0x400 of the opponent: what it means here is not known
+            ai_set_mode(ai_mode::EvadeAndCounter);
+            return;
+        }
+    }
+    if ((f64)mem_f32(A_AI_SELF_POINT_Z) < 200.0 && !(g_ai_self->flags_ef & flags_ef::HoldingWeapon) &&  // z of the CPU's point copy
+        chance_check(mem_s16(A_AI_AREA40_T39_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_39)))) {
+        ai_set_mode(ai_mode::ApronWait);
+        return;
+    }
+    // The original inlines both history tests (first 10 of 0x8015252C + 20 x slot).
+    if (chance_check(chance_b) && !ai_mode_recent(ai_mode::HeadForRingFromRaisedPlace, 10) && !ai_mode_recent(ai_mode::HeadForRingFromRaisedPlaceAlternate, 10)) {
+        ai_set_mode(ai_mode::LeaveRingTowardRaisedPlace);
+        return;
+    }
+fallback:
+    ai_pick_mode_weighted(A_AI_AREA40_LIST);
+}
+
+// No address of its own: the state-history count the deciders below write out inline (the first n
+// entries of the slot's state history, 0x80175798 + 32 x slot, equal to `value`). The callers test
+// the count with < 0 / >= 0, so those tests always come out the same way (count >= 0).
+static s32 unsorted08_state_history_count(s32 slot, s32 value, s32 n) {
+    s32 count = 0;
+    u32 hist = A_STATE_HISTORY + 32u * (u32)slot;
+    for (s32 i = 0; i < n; i++)
+        count += mem_s16(hist + 2u * (u32)i) == value;
+    return count;
+}
+
+// N64 0x80101CAC: the CPU's choice for where-class 0x800 (ai_choose_mode, with the byte 0x800B5D14
+// == 4).
+// - The floor time-out and ai_decide_tag first.
+// - A following wrestler (flags_e9 0x01) at a line-up opponent with flags_f1 0x02: 37.
+// - Then (history counts that always pass) an armed CPU (flags_ef 0x01) with trait +38 == 3 at an
+//   opponent in the ring (flags5c 0x08): 41; with SPECIAL (flags_ee 0x02) 50% 40, else 41.
+// - In another ring zone than the opponent: an unarmed CPU the trait +38 chance
+//   (0x8015295C) x the attribute scale (0x801525B8 by attrs +6) for 112 (zero once finished,
+//   end_flags 0x01, and with the walk flag when apron_walk_dpad says no), the trait +39 chance
+//   (0x801525B0) for 59, else 36.
+// - Same zone: a skill roll (failing: the list 0x8015257C); unless the situation is 15 or the
+//   opponent has flags5c 0x01, the trait +37 chance (0x80152590): then the trait +34 chance
+//   (0x8015259C) within 160 a strike (6; 12 armed in situation 16), beyond 170 armed mode 13 when
+//   the opponent's d-pad word at +0xA4 holds 0x100 (quarter 0) / 0x200 (quarter 3); without the +34
+//   chance, within 160 unarmed at an opponent without flags5c 0x02: 1.
+// - Then by the situation: 8 within 160 at an unarmed opponent the trait +37 chance (0x80152590) for
+//   56, else 57; 15 / 16 / 20 a finished CPU within 160 at an opponent without flags5c 0x02: 1 (not
+//   finished: 50% 40, else 41); 27 ai_decide_wait_or_engage; others 20% then 50% 40 / 41, else the
+//   list.
+void ai_decide_floor_vs_area40() {
+    if (ai_decide_floor_timeout())
+        return;
+    if (ai_decide_tag())
+        return;
+    bool roll_40_41 = false;  // L80101D24: 50% mode 40, else 41
+    // State 0x0F among the CPU's last ten states: count < 0 never holds.
+    if (unsorted08_state_history_count(g_ai_self->slot, 0x0F, 10) < 0) {
+        roll_40_41 = true;
+    } else {
+        if ((g_ai_self->flags_e9 & flags_e9::RingsideAlly) && (g_ai_opp->flags_e9 & flags_e9::RunIn) &&
+            (g_ai_opp->flags_f1 & flags_f1::FreshRunIn)) {
+            ai_set_mode(ai_mode::HeadForRingAlternate);
+            return;
+        }
+        // States 0x78 / 0x9D among the opponent's last 16: count < 0 never holds.
+        bool rand_roll = unsorted08_state_history_count(g_ai_opp->slot, 0x78, 16) < 0 ||
+                         unsorted08_state_history_count(g_ai_opp->slot, 0x9D, 16) < 0;
+        if (rand_roll) {
+            s32 roll = rand_pool_next();
+            if (roll < 200) {
+                if (roll < 100)
+                    ai_set_mode(ai_mode::HeadForRaisedPlace);
+                else
+                    ai_set_mode(ai_mode::HeadForRaisedPlaceAlternate);
+                return;
+            }
+        }
+        // trait +38 at 0x80175B68
+        if ((g_ai_self->flags_ef & flags_ef::HoldingWeapon) && mem_s8(A_AI_TRAIT_38) == 3 &&
+            (g_ai_opp->flags5c & flags5c::InRing)) {
+            ai_set_mode(ai_mode::HeadForRaisedPlaceAlternate);
+            return;
+        }
+        if (g_ai_self->flags_ee & flags_ee::Special)  // SPECIAL
+            roll_40_41 = true;
+    }
+    if (roll_40_41) {
+        if (chance_check(500))
+            ai_set_mode(ai_mode::HeadForRaisedPlace);
+        else
+            ai_set_mode(ai_mode::HeadForRaisedPlaceAlternate);
+        return;
+    }
+    Wrestler *self = g_ai_self;
+    if (mem_s16(blk(0x42)) != mem_s16(blk(0x54))) {  // own ring zone vs the opponent's
+        if (self->flags_ef & flags_ef::HoldingWeapon) {  // armed
+            ai_set_mode(ai_mode::HeadForRing);
+            return;
+        }
+        // trait +38 chance x the attribute record's scale (0x801525B8 by its s8 at +6), in f32
+        f32 scale = mem_f32(A_AI_AREA40_ATTR_SCALE + 4u * (u32)(s32)mem_s8(self->attrs + 6));
+        s32 chance = (s16)(s32)((f32)mem_s16(0x8015295C + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38)) * scale);
+        chance &= -(s32)((self->end_flags & end_flags::Out) == 0);  // 0 once finished
+        if (mem_u8(blk(0x88)) & 0x20)  // AI flags: the walk flag
+            chance &= -(s32)(apron_walk_dpad(self->slot) != 0);
+        if (chance_check(chance)) {
+            ai_set_mode(ai_mode::WalkToArea);
+            return;
+        }
+        // trait +39 at 0x80175B52
+        if (chance_check(mem_s16(A_AI_AREA40_T39_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_39)))) {
+            ai_set_mode(ai_mode::ApronWait);  // No Mercy's ApronWait here
+            return;
+        }
+        ai_set_mode(ai_mode::HeadForRing);
+        return;
+    }
+    if (!chance_check(mem_s32(blk(0x20)))) {  // skill
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    // trait +37 at 0x80175AB8
+    s32 chance37 = mem_s16(A_AI_AREA40_T37_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37));
+    if (mem_s32(blk(0x48)) != 15 && !(g_ai_opp->flags5c & flags5c::Busy) && chance_check(chance37)) {
+        // trait +34 at 0x8016C440
+        if (chance_check(mem_s16(A_AI_AREA40_T34_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34)))) {
+            if (!(g_ai_opp->flags5c & flags5c::Aerial)) {
+                f64 dist = (f64)mem_f32(blk(0x60));  // perceived distance
+                if (dist < 160.0) {
+                    if ((g_ai_self->flags_ef & flags_ef::HoldingWeapon) && mem_s32(blk(0x48)) == 16)
+                        ai_set_mode(ai_mode::StrikeThenFollowUp);
+                    else
+                        ai_set_mode(ai_mode::Strike);  // Strike
+                    return;
+                }
+                if ((g_ai_self->flags_ef & flags_ef::HoldingWeapon) && 170.0 < dist) {
+                    s16 quarter = mem_s16(blk(0x40));  // the CPU's ring quarter
+                    // The asm reads the halfword at +0xA4: the upper half of the s32 dpad_held.
+                    u16 dpad_upper = (u16)((u32)g_ai_opp->dpad_held >> 16);
+                    bool known = true;
+                    u16 mask = 0;
+                    if (quarter == 0)
+                        mask = 256;
+                    else if (quarter == 3)
+                        mask = 512;
+                    else
+                        known = false;  // ? quarters 1 / 2: the original uses s1 unset (the caller's s1)
+                    if (!known && dpad_upper != 0)
+                        VP_UNDECOMPILED("mode 13 mask for quarter 1 / 2 is the caller's s1");
+                    if (dpad_upper & mask) {
+                        ai_set_mode(ai_mode::EvadeAndCounter);
+                        return;
+                    }
+                }
+            }
+        } else {
+            if ((f64)mem_f32(blk(0x60)) < 160.0 && !(g_ai_self->flags_ef & flags_ef::HoldingWeapon) && !(g_ai_opp->flags5c & 2)) {
+                ai_set_mode(ai_mode::EngageNearbyOpponent);  // EngageNearbyOpponent
+                return;
+            }
+        }
+    }
+    // jump table 0x80155400, by the opponent's situation - 8
+    switch (mem_s32(blk(0x48))) {
+    case 8:
+        if (!((f64)mem_f32(blk(0x60)) < 160.0) || (g_ai_opp->flags_ef & flags_ef::HoldingWeapon)) {
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        if (chance_check(mem_s16(A_AI_AREA40_T37_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37))))
+            ai_set_mode(ai_mode::HoldBlock);
+        else
+            ai_set_mode(ai_mode::BlockDive);
+        return;
+    case 15:
+    case 16:
+    case 20:
+        if (!(g_ai_self->end_flags & end_flags::Out)) {
+            if (chance_check(500))
+                ai_set_mode(ai_mode::HeadForRaisedPlace);
+            else
+                ai_set_mode(ai_mode::HeadForRaisedPlaceAlternate);
+            return;
+        }
+        if (!((f64)mem_f32(blk(0x60)) < 160.0))
+            return;
+        if (g_ai_opp->flags5c & 2)
+            return;
+        ai_set_mode(ai_mode::EngageNearbyOpponent);
+        return;
+    case 27:
+        ai_decide_wait_or_engage();
+        return;
+    default:
+        if (!chance_check(200)) {
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        if (chance_check(500))
+            ai_set_mode(ai_mode::HeadForRaisedPlace);
+        else
+            ai_set_mode(ai_mode::HeadForRaisedPlaceAlternate);
+        return;
+    }
+}
+
+// N64 0x8010232C: the CPU's choice for where-class 0x1000 (ai_choose_mode, with 0x800B5D14 == 4).
+// - A finished CPU (end_flags 0x01): 45.
+// - ai_decide_tag; with the walk flag ai_decide_apron_side.
+// - A following wrestler at a line-up opponent with flags_f1 0x02: 39; (history counts that always
+//   pass).
+// - Then a skill roll (failing: the list 0x8015257C).
+// - The legal man (flags_e9 0x08) armed with trait +38 == 3, or with SPECIAL: 39.
+// - By the situation:
+//   - 8 / 11: an opponent targeting the CPU within 160, the trait +35 / +36 chance (0x801525A8) for
+//     7 / 24, else the list;
+//   - 26 / 27: ai_decide_wait_or_engage;
+//   - 15: with the opponent's point z beyond 100 ai_try_ground_move(2), else 39.
+// - Others a 50% roll (100% in situations 16 / 20):
+//   - within 160 at an opponent without flags5c 0x01, the trait +37 then +34 chances for a strike
+//     (6; 12 in situation 16) unless flags5c 0x04, or mode 1 unless flags5c 0x02;
+//   - z beyond 100: ai_try_run_at_dazed_opponent;
+//   - beyond 170 with |x| under 140 at an opponent holding d-pad bit 0x800: mode 13;
+//   - else 39 unless 44 was among its last ten modes.
+// - A failed roll or a recent 44: unarmed, the trait +38 chance (0x80152968) for 112, the trait +39
+//   chance (0x801525B0) for 59, else the list.
+void ai_decide_area40_vs_ring() {
+    if (g_ai_self->end_flags & end_flags::Out) {
+        ai_set_mode(ai_mode::LeaveRaisedPlaceToFloor);
+        return;
+    }
+    if (ai_decide_tag())
+        return;
+    if (mem_u8(blk(0x88)) & 0x20) {  // AI flags: the walk flag
+        ai_decide_apron_side();
+        return;
+    }
+    bool mode_39 = false;  // L801028C8
+    if ((g_ai_self->flags_e9 & flags_e9::RingsideAlly) && (g_ai_opp->flags_e9 & flags_e9::RunIn) &&
+        (g_ai_opp->flags_f1 & flags_f1::FreshRunIn))
+        mode_39 = true;
+    // State 0x0F among the CPU's last ten states: count < 0 never holds.
+    else if (unsorted08_state_history_count(g_ai_self->slot, 0x0F, 10) < 0)
+        mode_39 = true;
+    else if ((unsorted08_state_history_count(g_ai_opp->slot, 0x78, 16) < 0 ||
+              unsorted08_state_history_count(g_ai_opp->slot, 0x9D, 16) < 0) &&
+             chance_check(400))
+        mode_39 = true;
+    if (mode_39) {
+        ai_set_mode(ai_mode::HeadForRingFromRaisedPlaceAlternate);
+        return;
+    }
+    if (!chance_check(mem_s32(blk(0x20)))) {  // skill
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    {
+        const Wrestler *self = g_ai_self;
+        if (self->flags_e9 & flags_e9::Legal) {  // the legal man
+            // trait +38 at 0x80175B68
+            if (((self->flags_ef & flags_ef::HoldingWeapon) && mem_s8(A_AI_TRAIT_38) == 3) ||
+                (g_ai_self->flags_ee & flags_ee::Special)) {
+                ai_set_mode(ai_mode::HeadForRingFromRaisedPlaceAlternate);
+                return;
+            }
+        }
+    }
+    s32 engage_chance = 500;
+    bool fallback = false;  // L801028D8
+    // jump table 0x80155460, by the opponent's situation - 8
+    switch (mem_s32(blk(0x48))) {
+    case 8:
+        if (g_ai_opp->opponent != g_ai_self->slot || !((f64)mem_f32(blk(0x60)) < 160.0)) {
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        // trait +35 at 0x80175140
+        if (!chance_check(mem_s16(A_AI_AREA40_T35_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_35)))) {
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        ai_set_mode(ai_mode::ShortBlockHold);
+        return;
+    case 11:
+        if (g_ai_opp->opponent != g_ai_self->slot || !((f64)mem_f32(blk(0x60)) < 160.0)) {
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        // trait +36 at 0x80175B69; the same table as case 8
+        if (!chance_check(mem_s16(A_AI_AREA40_T35_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_36)))) {
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        ai_set_mode(ai_mode::PressLButton);
+        return;
+    case 26:
+    case 27:
+        ai_decide_wait_or_engage();
+        return;
+    case 15:
+        // z of the opponent's point copy (0x80175B40)
+        if (100.0 < (f64)mem_f32(A_AI_OPP_POINT_Z) && ai_try_ground_move(2))
+            return;
+        ai_set_mode(ai_mode::HeadForRingFromRaisedPlaceAlternate);
+        return;
+    case 16:
+    case 20:
+        engage_chance = 1000;
+        break;
+    default:
+        break;
+    }
+    if (!chance_check(engage_chance)) {
+        fallback = true;
+    } else {
+        if ((f64)mem_f32(blk(0x60)) < 160.0 && !(g_ai_opp->flags5c & flags5c::Busy) &&
+            chance_check(mem_s16(A_AI_AREA40_T37_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37)))) {  // trait +37
+            // trait +34 at 0x8016C440
+            if (chance_check(mem_s16(A_AI_AREA40_T34_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34))) &&
+                !(g_ai_opp->flags5c & flags5c::Aerial)) {
+                if (mem_s32(blk(0x48)) == 16)
+                    ai_set_mode(ai_mode::StrikeThenFollowUp);
+                else
+                    ai_set_mode(ai_mode::Strike);  // Strike
+                return;
+            }
+            if (!(g_ai_opp->flags5c & 2)) {
+                ai_set_mode(ai_mode::EngageNearbyOpponent);  // EngageNearbyOpponent
+                return;
+            }
+        }
+        if (100.0 < (f64)mem_f32(A_AI_OPP_POINT_Z) && ai_try_run_at_dazed_opponent())
+            return;
+        if (170.0 < (f64)mem_f32(blk(0x60)) && (f64)absf(mem_f32(A_AI_OPP_POINT)) < 140.0 &&
+            (g_ai_opp->dpad_held & 0x800)) {
+            ai_set_mode(ai_mode::EvadeAndCounter);
+            return;
+        }
+        // Mode 44 among the CPU's last ten modes (0x8015252C + 20 x slot; ai_mode_recent written out).
+        s32 recent_44 = 0;
+        u32 history = A_AI_MODE_HISTORY + 20u * (u32)(s32)g_ai_self->slot;
+        for (s32 i = 0; i < 10; i++) {
+            if (mem_s16(history + 2u * (u32)i) == ai_mode::LeaveRingTowardRaisedPlace) {
+                recent_44 = 1;
+                break;
+            }
+        }
+        if (recent_44 == 0) {
+            ai_set_mode(ai_mode::HeadForRingFromRaisedPlaceAlternate);
+            return;
+        }
+        fallback = true;
+    }
+    if (fallback) {
+        if (g_ai_self->flags_ef & flags_ef::HoldingWeapon) {  // armed
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        // trait +38 at 0x80175B68
+        if (chance_check(mem_s16(0x80152968 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38)))) {
+            ai_set_mode(ai_mode::WalkToArea);
+            return;
+        }
+        // trait +39 at 0x80175B52
+        if (chance_check(mem_s16(A_AI_AREA40_T39_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_39)))) {
+            ai_set_mode(ai_mode::ApronWait);
+            return;
+        }
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+    }
+}
+
+// N64 0x80102970: the CPU's choice for where-class 0x2000 (ai_choose_mode, with 0x800B5D14 == 4).
+// - A finished CPU: 45.
+// - ai_decide_tag.
+// - With the walk flag, a CPU that may not act (wrestler_may_act 0) in slot 2 / 3: its point's z
+//   beyond 270 mode 134, else the apron walk (70).
+// - Then a skill roll (failing: the list 0x8015257C).
+// - The trait +38 chance (0x80152974) x the attribute scale and the trait +39 chance (0x801525B0):
+//   in another ring zone, unarmed, 112 / 59, else 39.
+// - Same zone: situation 8 within 160 the trait +35 chance (0x801525A8) for 7; 26
+//   ai_decide_wait_or_engage.
+// - Within 160 at an opponent without flags5c 0x01 the trait +37 / +34 chances: 50% 12 else 6 (not
+//   with flags5c 0x04), or 1 (not with 0x02).
+// - Beyond 170 the +37 / +34 chances for 13 (not with 0x04); then unarmed the halved 112 / 59
+//   chances; else the list.
+void ai_decide_area40_vs_apron() {
+    if (g_ai_self->end_flags & end_flags::Out) {
+        ai_set_mode(ai_mode::LeaveRaisedPlaceToFloor);
+        return;
+    }
+    if (ai_decide_tag())
+        return;
+    if ((mem_u8(blk(0x88)) & 0x20) && !wrestler_may_act(g_ai_self) && ((u16)g_ai_self->slot & 2)) {
+        if (270.0 < (f64)mem_f32(A_AI_SELF_POINT_Z)) {  // z of the CPU's point copy (0x8016C190)
+            ai_set_mode(ai_mode::WalkDownFromRaisedPlace);
+            return;
+        }
+        if (ai_apron_walk()) {
+            ai_set_mode(ai_mode::WalkRandomlyByZone);  // No Mercy's WalkRandomlyByZone here
+            return;
+        }
+    }
+    if (!chance_check(mem_s32(blk(0x20)))) {  // skill
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    Wrestler *self = g_ai_self;
+    // trait +38 chance x the attribute record's scale (0x801525B8 by its s8 at +6), in f32
+    f32 scale = mem_f32(A_AI_AREA40_ATTR_SCALE + 4u * (u32)(s32)mem_s8(self->attrs + 6));
+    s32 walk_chance = (s16)(s32)((f32)mem_s16(0x80152974 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38)) * scale);
+    s32 wait_chance = mem_s16(A_AI_AREA40_T39_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_39));  // trait +39
+    if (mem_s16(blk(0x42)) != mem_s16(blk(0x54))) {  // own ring zone vs the opponent's
+        if (!(self->flags_ef & flags_ef::HoldingWeapon)) {
+            if (chance_check(walk_chance)) {
+                ai_set_mode(ai_mode::WalkToArea);
+                return;
+            }
+            if (chance_check(wait_chance)) {
+                ai_set_mode(ai_mode::ApronWait);
+                return;
+            }
+        }
+        ai_set_mode(ai_mode::HeadForRingFromRaisedPlaceAlternate);
+        return;
+    }
+    s32 situation = mem_s32(blk(0x48));
+    if (situation == 8) {
+        // trait +35 at 0x80175140
+        if ((f64)mem_f32(blk(0x60)) < 160.0 && chance_check(mem_s16(A_AI_AREA40_T35_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_35)))) {
+            ai_set_mode(ai_mode::ShortBlockHold);
+            return;
+        }
+    } else if (situation == 26) {
+        ai_decide_wait_or_engage();
+        return;
+    }
+    if ((f64)mem_f32(blk(0x60)) < 160.0 && !(g_ai_opp->flags5c & flags5c::Busy) &&
+        chance_check(mem_s16(A_AI_AREA40_T37_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37)))) {  // trait +37
+        // trait +34 at 0x8016C440
+        if (chance_check(mem_s16(A_AI_AREA40_T34_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34))) &&
+            !(g_ai_opp->flags5c & flags5c::Aerial)) {
+            if (chance_check(500))
+                ai_set_mode(ai_mode::StrikeThenFollowUp);
+            else
+                ai_set_mode(ai_mode::Strike);  // Strike
+            return;
+        }
+        if (!(g_ai_opp->flags5c & 2)) {
+            ai_set_mode(ai_mode::EngageNearbyOpponent);  // EngageNearbyOpponent
+            return;
+        }
+    }
+    if (!(170.0 < (f64)mem_f32(blk(0x60)))) {
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    if (chance_check(mem_s16(A_AI_AREA40_T37_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37))) &&
+        chance_check(mem_s16(A_AI_AREA40_T34_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34))) &&
+        !(g_ai_opp->flags5c & flags5c::Aerial)) {
+        ai_set_mode(ai_mode::EvadeAndCounter);
+        return;
+    }
+    if (g_ai_self->flags_ef & flags_ef::HoldingWeapon) {  // armed
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    if (chance_check(walk_chance / 2)) {
+        ai_set_mode(ai_mode::WalkToArea);
+        return;
+    }
+    if (!chance_check(wait_chance / 2)) {
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    ai_set_mode(ai_mode::ApronWait);
+}
+
+// N64 0x80102DCC: the CPU's choice for where-class 0x4000 (ai_choose_mode, with 0x800B5D14 == 4).
+// - A finished CPU: 45.
+// - ai_decide_tag.
+// - Outside rules 0x404: (a history count that always passes) the trait +38 chance (0x8015298C,
+//   +150 under rule 0x100; x 1.5 in the CPU's finisher mode, flags_ee 0x04; x 0.5 in the opponent's;
+//   1000 armed) for 45.
+// - Then a skill roll (failing: the list 0x8015257C).
+// - The trait +38 chance (0x80152980) x the attribute scale and the trait +39 chance (0x801525B0):
+//   in another ring zone, unarmed, 112 / 59, else 38.
+// - Same zone: situation 8 the trait +35 chance (0x801525A8) within 160: 54 when armed with trait
+//   +38 == 3, else 7; situation 11 within 160: 54.
+// - Then within 170 at an opponent without flags5c 0x05, unarmed: within 160 the +37 / +34 chances
+//   for 6, else 98.
+// - Beyond, unarmed, the halved 112 / 59 chances; else the list.
+void ai_decide_area40_vs_floor() {
+    if (g_ai_self->end_flags & end_flags::Out) {
+        ai_set_mode(ai_mode::LeaveRaisedPlaceToFloor);
+        return;
+    }
+    if (ai_decide_tag())
+        return;
+    if (!(g_match_rules & (match_rules::InRingOnly | match_rules::OverTheTop))) {
+        bool to_45 = false;
+        bool do_roll = true;
+        // State 0x0D among the CPU's last ten states: count < 0 never holds.
+        if (unsorted08_state_history_count(g_ai_self->slot, 0x0D, 10) < 0) {
+            if (!(g_ai_opp->flags_ee & flags_ee::FinisherMode)) {
+                to_45 = true;
+                do_roll = false;
+            }
+        }
+        if (do_roll) {
+            // trait +38 at 0x80175B68
+            s32 leave_chance = mem_s16(0x8015298C + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38));
+            if (g_match_rules & match_rules::FallsCountAnywhere)
+                leave_chance += 150;
+            const Wrestler *self = g_ai_self;
+            if (self->flags_ee & flags_ee::FinisherMode)  // the CPU in finisher mode
+                leave_chance = (s32)((f64)leave_chance * 1.5);
+            if (g_ai_opp->flags_ee & flags_ee::FinisherMode)  // the opponent in finisher mode
+                leave_chance = (s32)((f64)leave_chance * 0.5);
+            if (self->flags_ef & flags_ef::HoldingWeapon)  // armed
+                leave_chance = 1000;
+            if (chance_check(leave_chance))
+                to_45 = true;
+        }
+        if (to_45) {
+            ai_set_mode(ai_mode::LeaveRaisedPlaceToFloor);
+            return;
+        }
+    }
+    if (!chance_check(mem_s32(blk(0x20)))) {  // skill
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    Wrestler *self = g_ai_self;
+    // trait +38 chance x the attribute record's scale (0x801525B8 by its s8 at +6), in f32
+    f32 scale = mem_f32(A_AI_AREA40_ATTR_SCALE + 4u * (u32)(s32)mem_s8(self->attrs + 6));
+    s32 walk_chance = (s16)(s32)((f32)mem_s16(0x80152980 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_38)) * scale);
+    s32 wait_chance = mem_s16(A_AI_AREA40_T39_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_39));  // trait +39
+    if (mem_s16(blk(0x42)) != mem_s16(blk(0x54))) {  // own ring zone vs the opponent's
+        if (!(self->flags_ef & flags_ef::HoldingWeapon)) {
+            if (chance_check(walk_chance)) {
+                ai_set_mode(ai_mode::WalkToArea);
+                return;
+            }
+            if (chance_check(wait_chance)) {
+                ai_set_mode(ai_mode::ApronWait);
+                return;
+            }
+        }
+        ai_set_mode(ai_mode::HeadForRingFromRaisedPlace);
+        return;
+    }
+    s32 situation = mem_s32(blk(0x48));
+    if (situation == 8) {
+        // trait +35 at 0x80175140
+        if (chance_check(mem_s16(A_AI_AREA40_T35_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_35))) &&
+            (f64)mem_f32(blk(0x60)) < 160.0) {
+            if ((g_ai_self->flags_ef & flags_ef::HoldingWeapon) && mem_s8(A_AI_TRAIT_38) == 3)
+                ai_set_mode(ai_mode::RunAtOpponent);
+            else
+                ai_set_mode(ai_mode::ShortBlockHold);
+            return;
+        }
+    } else if (situation == 11) {
+        if ((f64)mem_f32(blk(0x60)) < 160.0) {
+            ai_set_mode(ai_mode::RunAtOpponent);
+            return;
+        }
+    }
+    f64 dist = (f64)mem_f32(blk(0x60));  // perceived distance
+    if (dist < 170.0) {
+        if (g_ai_opp->flags5c & (flags5c::Busy | flags5c::Aerial)) {
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        if (g_ai_self->flags_ef & flags_ef::HoldingWeapon) {  // armed
+            ai_pick_mode_weighted(A_AI_AREA40_LIST);
+            return;
+        }
+        if (dist < 160.0 && chance_check(mem_s16(A_AI_AREA40_T37_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37))) &&
+            chance_check(mem_s16(A_AI_AREA40_T34_CHANCE + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34)))) {  // traits +37 / +34
+            ai_set_mode(ai_mode::Strike);  // Strike
+            return;
+        }
+        ai_set_mode(ai_mode::WalkToOpponentZAxis);
+        return;
+    }
+    if (g_ai_self->flags_ef & flags_ef::HoldingWeapon) {  // armed
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    if (chance_check(walk_chance / 2)) {
+        ai_set_mode(ai_mode::WalkToArea);
+        return;
+    }
+    if (!chance_check(wait_chance / 2)) {
+        ai_pick_mode_weighted(A_AI_AREA40_LIST);
+        return;
+    }
+    ai_set_mode(ai_mode::ApronWait);
+}
+
+// N64 0x801040D0: presses C-right (AI block +0x0E = 1) to switch focus, when the CPU can: in state 1,
+// in state 10 with act_flags 0x02, or in state 82 at step 2.
+void ai_press_focus_switch() {
+    const Wrestler *self = g_ai_self;
+    s16 state_id = self->state;
+    if (state_id == state::TurnbucklePerch) {
+        if (!(self->act_flags & act_flags::Perched))
+            return;
+    } else if (state_id < 11) {
+        if (state_id != state::Standing)
+            return;
+    } else {
+        if (state_id != state::GetUp)
+            return;
+        if (self->state_step != 2)
+            return;
+    }
+    mem_w16(blk(0x0E), btn::CRight);  // the AI's pressed buttons: C-right
+}
+
+// N64 0x8010619C: a mode decider.
+// - With SPECIAL (flags_ee 0x02): the taunt (60).
+// - Beyond 170: a skill roll for ai_try_running_attack(1) (the grapple try), else 58.
+// - Within 160: the trait +34 chance (0x80152B14, x 10) picks the list 0x80152AFC, else the list
+//   0x80152B08.
+// - Between 160 and 170: mode 58.
+void ai_decide_far() {
+    if (g_ai_self->flags_ee & flags_ee::Special) {
+        ai_set_mode(ai_mode::ApronWaitAndTaunt);  // No Mercy's ApronWaitAndTaunt here
+        return;
+    }
+    f64 dist = (f64)mem_f32(blk(0x60));  // perceived distance
+    if (170.0 < dist) {
+        if (!chance_check(mem_s32(blk(0x20)))) {  // skill
+            ai_set_mode(ai_mode::WalkToDownedOpponent);
+            return;
+        }
+        ai_try_running_attack(1);
+        return;
+    }
+    // trait +34 at 0x8016C440
+    s32 trait_chance = mem_s16(0x80152B14 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34));
+    if (!(dist < 160.0)) {
+        ai_set_mode(ai_mode::WalkToDownedOpponent);
+        return;
+    }
+    if (chance_check(trait_chance * 10))
+        ai_pick_mode_weighted(0x80152AFC);
+    else
+        ai_pick_mode_weighted(0x80152B08);
+}
+
+// N64 0x80106284: a mode decider.
+// - With SPECIAL: the taunt (60).
+// - A failed skill roll: 58.
+// - Beyond 170: a second skill roll for ai_try_running_attack(1), else 58.
+// - Beyond 160: 58.
+// - Within 160: the trait +34 chance (0x80152B38, x 10) picks the list 0x80152B20, else the list
+//   0x80152B2C.
+void ai_decide_far_b() {
+    if (g_ai_self->flags_ee & flags_ee::Special) {
+        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        return;
+    }
+    if (!chance_check(mem_s32(blk(0x20)))) {  // skill
+        ai_set_mode(ai_mode::WalkToDownedOpponent);
+        return;
+    }
+    f64 dist = (f64)mem_f32(blk(0x60));  // perceived distance
+    if (170.0 < dist) {
+        if (!chance_check(mem_s32(blk(0x20)))) {
+            ai_set_mode(ai_mode::WalkToDownedOpponent);
+            return;
+        }
+        ai_try_running_attack(1);
+        return;
+    }
+    if (160.0 < dist) {
+        ai_set_mode(ai_mode::WalkToDownedOpponent);
+        return;
+    }
+    // trait +34 at 0x8016C440
+    s32 trait_chance = mem_s16(0x80152B38 + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_34));
+    if (chance_check(trait_chance * 10))
+        ai_pick_mode_weighted(0x80152B20);
+    else
+        ai_pick_mode_weighted(0x80152B2C);
+}
+
+// N64 0x8010638C: a mode decider.
+// - With SPECIAL: the taunt (60).
+// - Under rule 0x10000: a skill roll picks the list 0x80152B44.
+// - Beyond 160: a skill roll (failing: nothing) picks the list 0x80152B58 with attrs +0x30 bit 0x04,
+//   else 0x80152B64.
+// - Within: a skill roll (failing: nothing) gives 55 with that bit, else the list 0x80152B78.
+void ai_decide_close_b() {
+    if (g_ai_self->flags_ee & flags_ee::Special) {
+        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        return;
+    }
+    if ((g_match_rules & match_rules::PointRule) && chance_check(mem_s32(blk(0x20)))) {  // skill
+        ai_pick_mode_weighted(0x80152B44);
+        return;
+    }
+    if (160.0 < (f64)mem_f32(blk(0x60))) {  // perceived distance
+        if (!chance_check(mem_s32(blk(0x20))))
+            return;
+        if (mem_u32(g_ai_self->attrs + 0x30) & 4)
+            ai_pick_mode_weighted(0x80152B58);
+        else
+            ai_pick_mode_weighted(0x80152B64);
+        return;
+    }
+    if (!chance_check(mem_s32(blk(0x20))))
+        return;
+    if (mem_u32(g_ai_self->attrs + 0x30) & 4) {
+        ai_set_mode(ai_mode::BackAway);  // No Mercy's BackAway here
+        return;
+    }
+    ai_pick_mode_weighted(0x80152B78);
+}
+
+// N64 0x80107CC4: a chance (out of 1000) from the CPU's and its opponent's s16 at +0x18: CPU 1 against
+// 5: 250, against 6: 150, against 268: 100; CPU 3 / 5 against 1: 150; otherwise 25.
+s32 ai_mode_104_pair_chance() {
+    s16 self_roster = g_ai_self->roster_id;
+    if (self_roster == 3 || self_roster == 5)
+        return g_ai_opp->roster_id == 1 ? 150 : 25;
+    if (self_roster != 1)
+        return 25;
+    s16 opp_roster = g_ai_opp->roster_id;
+    if (opp_roster == 6)
+        return 150;
+    if (opp_roster == 5)
+        return 250;
+    if (opp_roster == 268)
+        return 100;
+    return 25;
+}
+
+// N64 0x80109084: the CPU against a lying or dazed opponent (situations 16, 19, 20, 23, 24 of the
+// standing decider).
+// - In the ring (block +0x8A 0x01) with the weak-opponent plan (0x801758D0[slot]):
+//   ai_decide_vs_lying_c first.
+// - Then a pairing special: in the ring or block +0x8A 0x8400, in finisher mode (flags_ee 0x04)
+//   without bonus_flags 0x04, with attrs +0x38 bits 0xC0000, a finisher other than 0x47 / 0x52 and
+//   block +0x3C / +0x4C both under 30, a roll by the two wrestlers' +0x18 (roster id?) for mode 104.
+// - flags_ee 0x02: mode 60.
+// - Not in finisher mode with block +0x50 81+: the trait 0x80175B52 chance (0x80152CD4) for 59
+//   (match type 0x100 in the ring: 5% mode 126).
+// - Else lying (20) beyond 130 mode 58, otherwise ai_decide_vs_lying_b.
+// No Mercy: ai_decide_vs_lying (0x800F9E40), proposed (the group gives no counterpart). New here: the
+// mode-104 block by roster id; situation 20 (No Mercy 19); mode numbers differ.
+void ai_decide_vs_lying() {
+    Wrestler *self = g_ai_self;
+    // 0x801758D0[slot]: the weak-opponent plan byte (No Mercy's 0x8016B718), read signed
+    if ((mem_u16(blk(0x8A)) & 1) && mem_s8(A_AI_FINISH_PLAN + (u32)(s32)self->slot) != 0) {
+        if (ai_decide_vs_lying_c())
+            return;
+    }
+    if (mem_u16(blk(0x8A)) & 0x8401) {
+        self = g_ai_self;
+        if ((self->flags_ee & flags_ee::FinisherMode) && !(self->bonus_flags & bonus_flags::FinisherTauntUsed) &&
+            (mem_u32(self->attrs + 0x38) & 0xC0000)) {
+            s32 finisher = mem_s32(A_AI_FINISHER + 4u * (u32)(s32)self->slot);  // the slot's finisher
+            if (finisher != 0x47 && finisher != 0x52 && mem_s16(blk(0x3C)) < 30 && mem_s16(blk(0x4C)) < 30) {
+                // ? +0x18: the roster id (as the other AI code reads it); the chance depends on who
+                // the CPU and its opponent are
+                s32 self_roster = self->roster_id;
+                s32 pair_chance = 25;
+                if (self_roster == 3 || self_roster == 5) {
+                    if (g_ai_opp->roster_id == 1)
+                        pair_chance = 150;
+                } else if (self_roster == 1) {
+                    s32 opp_roster = g_ai_opp->roster_id;
+                    if (opp_roster == 6)
+                        pair_chance = 150;
+                    else if (opp_roster == 5)
+                        pair_chance = 250;
+                    else if (opp_roster == 268)
+                        pair_chance = 100;
+                }
+                if (chance_check(pair_chance)) {
+                    ai_set_mode(ai_mode::FinisherStickUpThenGrapple);
+                    return;
+                }
+            }
+        }
+    }
+    u8 self_ee = g_ai_self->flags_ee;
+    if (self_ee & flags_ee::Special) {
+        ai_set_mode(ai_mode::ApronWaitAndTaunt);  // No Mercy's ApronWaitAndTaunt here
+        return;
+    }
+    // block +0x50: how long the opponent has been down, perceived (No Mercy's AI_OPP_DOWN)
+    if (!(self_ee & flags_ee::FinisherMode) && mem_s16(blk(0x50)) >= 81 &&
+        chance_check(mem_s16(0x80152CD4u + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_39)))) {  // trait +39
+        if ((g_match_type & match_type::Singles) && (mem_u16(blk(0x8A)) & 1) && chance_check(50))
+            ai_set_mode(ai_mode::SpecialMove);  // No Mercy's SpecialMove here
+        else
+            ai_set_mode(ai_mode::ApronWait);  // taunt (No Mercy's ApronWait)
+        return;
+    }
+    if (mem_s32(blk(0x48)) == 20 && 130.0 < (f64)mem_f32(blk(0x68)))  // lying, beyond 130
+        ai_set_mode(ai_mode::WalkToDownedOpponent);  // approach_downed
+    else
+        ai_decide_vs_lying_b();
+}
+
+// N64 0x80109B08: at a downed opponent, the far choice (1 when it set a mode, except mode 6).
+// - Lying (situation 20): mode 65.
+// - Beyond 200 (block +0x60): a 60% roll and the trait 0x80175AB8 chance (0x80152CDC) for mode 13.
+// - Then 6 or 12: healthy (block +0x4C 100+) 50 / 50; hurt, in the ring (block +0x8A 0x01), 25% a
+//   favourite of moves 192 / 194 / 196 / 198 (move-set flag 0x8000) for modes 14 / 15 / 16 / 17,
+//   else 90% 12.
+// - 12: beyond 200 mode 58, else 12.
+// - 6: beyond 200 58, else mode 6, returning 0.
+// The slot argument is not read.
+// No Mercy: ai_decide_vs_down_far (0x800FA5E0), proposed (the group gives no counterpart). Mode numbers
+// and the lying situation (20, No Mercy 19) differ; the move records are 32 bytes with the flags at
+// +0x1C (No Mercy 36 / +0x20); the health is read again after the healthy roll.
+s32 ai_decide_vs_down_far(s32 slot) {
+    (void)slot;  // the original overwrites a0 at once
+    if (mem_s32(blk(0x48)) == 20) {  // the opponent's situation: lying
+        ai_set_mode(ai_mode::LongWait);
+        return 1;
+    }
+    if (200.0 < (f64)mem_f32(blk(0x60)) && chance_check(600) &&
+        chance_check(mem_s16(0x80152CDCu + 2u * (u32)(s32)mem_s8(A_AI_TRAIT_37)))) {  // trait +37
+        ai_set_mode(ai_mode::EvadeAndCounter);  // No Mercy's EvadeAndCounter here
+        return 1;
+    }
+    s32 planned_mode = 0;  // ? left unset by the original on no path that reads it
+    bool hurt = mem_s16(blk(0x4C)) < 100;  // the opponent's health, perceived
+    if (!hurt) {
+        planned_mode = chance_check(500) ? ai_mode::StrikeThenFollowUp : ai_mode::Strike;
+        hurt = mem_s16(blk(0x4C)) < 100;  // the original reads it again
+    }
+    if (hurt) {
+        if ((mem_u16(blk(0x8A)) & 1) && chance_check(250)) {
+            u32 move_set = mem_u32(blk(0x90));  // the slot's move set, 32-byte records
+            if (mem_u32(move_set + 0x181C) & 0x8000) {  // move 192 a favourite
+                ai_set_mode(ai_mode::SideStepAndRun);
+                return 1;
+            }
+            if (mem_u32(move_set + 0x185C) & 0x8000) {  // move 194
+                ai_set_mode(ai_mode::SideStepAndRunAlternate);
+                return 1;
+            }
+            if (mem_u32(move_set + 0x189C) & 0x8000) {  // move 196
+                ai_set_mode(ai_mode::LineUpAndRunInWithStrike);
+                return 1;
+            }
+            if (mem_u32(move_set + 0x18DC) & 0x8000) {  // move 198
+                ai_set_mode(ai_mode::LineUpAndRunInWithStrikeAlternate);
+                return 1;
+            }
+        }
+        planned_mode = chance_check(900) ? ai_mode::StrikeThenFollowUp : ai_mode::Strike;
+    }
+    if (planned_mode == ai_mode::Strike) {
+        if (200.0 < (f64)mem_f32(blk(0x60))) {
+            ai_set_mode(ai_mode::WalkToDownedOpponent);  // approach_downed
+            return 1;
+        }
+        ai_set_mode(ai_mode::Strike);  // strike
+        return 0;
+    }
+    if (planned_mode == ai_mode::StrikeThenFollowUp) {
+        ai_set_mode(200.0 < (f64)mem_f32(blk(0x60)) ? ai_mode::WalkToDownedOpponent : ai_mode::StrikeThenFollowUp);  // 12: No Mercy's StrikeThenFollowUp
+        return 1;
+    }
+    return 0;
+}
+
+// N64 0x80109CF0: at a downed opponent, the near choice (1 when it set a mode).
+// - Lying (situation 20): mode 65.
+// - Healthy (block +0x4C 100+): 50 / 50 modes 1 / 2.
+// - Hurt: in the ring 25% a favourite move 104 / 105 for modes 4 / 5, else 90% 2.
+// - Mode 1 beyond 160, mode 2 beyond 130 (block +0x60): mode 58.
+// The slot argument is not read.
+// No Mercy: ai_decide_vs_down_near (0x800FA7C8), proposed (the group gives no counterpart). Mode
+// numbers and the lying situation (20) differ; 32-byte move records, flags at +0x1C; the health is
+// read again after the healthy roll.
+s32 ai_decide_vs_down_near(s32 slot) {
+    (void)slot;  // the original overwrites a0 at once
+    if (mem_s32(blk(0x48)) == 20) {  // lying
+        ai_set_mode(ai_mode::LongWait);
+        return 1;
+    }
+    s32 planned_mode = 0;  // ? left unset by the original on no path that reads it
+    bool hurt = mem_s16(blk(0x4C)) < 100;
+    if (!hurt) {
+        planned_mode = chance_check(500) ? ai_mode::GrappleApproach : ai_mode::EngageNearbyOpponent;
+        hurt = mem_s16(blk(0x4C)) < 100;  // the original reads it again
+    }
+    if (hurt) {
+        if ((mem_u16(blk(0x8A)) & 1) && chance_check(250)) {
+            u32 move_set = mem_u32(blk(0x90));  // the slot's move set
+            if (mem_u32(move_set + 0xD1C) & 0x8000) {  // move 104 a favourite
+                ai_set_mode(ai_mode::LineUpAndRunIn);
+                return 1;
+            }
+            if (mem_u32(move_set + 0xD3C) & 0x8000) {  // move 105
+                ai_set_mode(ai_mode::LineUpAndRunInAlternate);
+                return 1;
+            }
+        }
+        planned_mode = chance_check(900) ? ai_mode::GrappleApproach : ai_mode::EngageNearbyOpponent;
+    }
+    if (planned_mode == ai_mode::EngageNearbyOpponent) {
+        ai_set_mode(160.0 < (f64)mem_f32(blk(0x60)) ? ai_mode::WalkToDownedOpponent : ai_mode::EngageNearbyOpponent);
+        return 1;
+    }
+    if (planned_mode == ai_mode::GrappleApproach) {
+        ai_set_mode(130.0 < (f64)mem_f32(blk(0x60)) ? ai_mode::WalkToDownedOpponent : ai_mode::GrappleApproach);
+        return 1;
+    }
+    return 0;
+}
+
+// N64 0x8010D404: sets the CPU's mode (ai_set_mode, inlined: AI block +0x00 = mode, step +0x04 and
+// timer +0x08 0, mode flags +0x88 0x03 cleared, +0x56 = the opponent's state, then flag 0x01), then
+// sets the CPU's flags88 (+0x5E) 0x01.
+// No Mercy: ai_set_mode_now (0x800FCF44). ai_set_mode is inlined; the flag word is +0x5E here
+// (No Mercy +0x88); otherwise no difference found.
+void ai_set_mode_now(s32 mode) {
+    ai_set_mode(mode);
+    Wrestler *w = g_ai_self;  // re-read from 0x80175A70 after the mode is set
+    w->flags88 = (u16)(w->flags88 | flags88::RunAgain);  // lhu / ori 1 / sh +0x5E
+}
+
+// N64 0x8010D460: ai_set_mode (inlined) when the mode differs from the current one (AI block +0x00,
+// compared as a full word).
+// No Mercy: ai_set_mode_if_new (0x800FCF74). ai_set_mode is inlined here; no difference found.
+void ai_set_mode_if_new(s32 mode) {
+    if (mem_s32(blk(0x00)) != mode)
+        ai_set_mode(mode);
+}
+
+// N64 0x8010D4B8: a weighted mode pick: `table` is a list of 6-byte (s16 threshold, s16 mode, u8 ?,
+// u8 flags) entries ended by a threshold of -1; the first entry whose threshold is not below a random
+// 0-999 (rand_pool_next), or the terminator, gives the mode (ai_set_mode, inlined), and its flags byte
+// (+5) goes into the mode flags (AI block +0x88) bits 0x03.
+// No Mercy: ai_pick_mode_weighted (0x800FCFA4). ai_set_mode is inlined; the flags byte is +0x88
+// (No Mercy +0x80); otherwise no difference found.
+void ai_pick_mode_weighted(u32 table) {
+    s32 roll = rand_pool_next();
+    while (mem_s16(table) != -1 && mem_s16(table) < roll)
+        table += 6;
+    ai_set_mode(mem_s16(table + 2));
+    mem_w8(blk(0x88), (u8)(mem_u8(blk(0x88)) & 0xFC));
+    mem_w8(blk(0x88), (u8)(mem_u8(blk(0x88)) | mem_u8(table + 5)));
+}
+
+// N64 0x8010D590: ai_pick_mode_weighted's weighted pick, only while the CPU has no mode (AI block +0x00 == 0,
+// mode 0: think). No random number is drawn otherwise.
+// No Mercy: ai_pick_mode_weighted_idle (0x800FD040). ai_set_mode is inlined; the flags byte is +0x88
+// (No Mercy +0x80); otherwise no difference found.
+void ai_pick_mode_weighted_idle(u32 table) {
+    if (mem_s32(blk(0x00)) != ai_mode::Think)  // mode 0: think
+        return;
+    s32 roll = rand_pool_next();
+    while (mem_s16(table) != -1 && mem_s16(table) < roll)
+        table += 6;
+    ai_set_mode(mem_s16(table + 2));
+    mem_w8(blk(0x88), (u8)(mem_u8(blk(0x88)) & 0xFC));
+    mem_w8(blk(0x88), (u8)(mem_u8(blk(0x88)) | mem_u8(table + 5)));
+}
+
+// N64 0x8010DB94: how far a point is from ring side 0-3 (the ring edges at +-230): 230 - z, 230 - x,
+// z + 230, x + 230 (in f64, rounded to f32).
+// No Mercy: ai_side_distance (0x800FD5FC). For a side outside 0-3 No Mercy returns 230; this game
+// returns $f0 untouched (whatever the caller left there).
+f32 ai_side_distance(s32 side, const Vec3 *point) {
+    switch (side) {
+    case ring_side::Far: return (f32)(230.0 - (f64)point->z);  // 0x801562E0
+    case ring_side::Right: return (f32)(230.0 - (f64)point->x);
+    case ring_side::Near: return (f32)((f64)point->z + 230.0);  // 0x801562E8
+    case ring_side::Left: return (f32)((f64)point->x + 230.0);
+    default:
+        // ? the original returns with $f0 unset: the caller's leftover value
+        VP_UNDECOMPILED("side outside 0-3: the original returns whatever $f0 held");
+    }
+}
+
+// N64 0x8010DDB8: the decision for a wrestler that follows another (flags_e9 0x01; a run-in ally),
+// standing (state 1) only.
+// - It takes its partner as its opponent when its own opponent is more than 200 away (perceived, AI
+//   block +0x68).
+// - On the floor (flags5c 0x20): it heads up the entrance way (mode 81) when its point (copy at
+//   0x8016C190) is 528 or more down the z axis, else to the ring (82) when its ring zone (AI block
+//   +0x42) is below 2 (slot 2) or 2 and above (other slots).
+// No Mercy: ai_decide_ring_simple (0x800FD828). The floor test is flags5c 0x20 (No Mercy location
+// 0x04); the entrance-way threshold is 528 (No Mercy 530); the modes are 81 / 82 (No Mercy 71 / 72);
+// ai_set_mode is inlined.
+void ai_decide_ring_simple() {
+    Wrestler *self = g_ai_self;
+    if (self->state != state::Standing)
+        return;
+    if ((self->flags_e9 & flags_e9::RingsideAlly) && self->opponent != self->partner &&
+        200.0 < (f64)mem_f32(blk(0x68))) {
+        self->opponent = self->partner;
+        return;
+    }
+    if (!(self->flags5c & flags5c::OnFloor))  // on the floor
+        return;
+    if (528.0 <= (f64)mem_f32(A_AI_SELF_POINT_Z)) {  // z of the CPU's point copy (No Mercy A_AI_SELF_POINT + 8)
+        ai_set_mode(ai_mode::WalkDownTheRing);  // walk up the entrance way
+        return;
+    }
+    s16 zone = mem_s16(blk(0x42));  // its own ring zone (No Mercy AI_ZONE_SELF)
+    if (self->slot == 2) {
+        if (zone < 2)
+            ai_set_mode(ai_mode::WalkToRingCentre);  // walk to the ring
+    } else {
+        if (zone >= 2)
+            ai_set_mode(ai_mode::WalkToRingCentre);
+    }
+}
+
+// N64 0x80111794: mode 22, walk to an opponent that is down and pick it up.
+// - Step 0: not down (15) mode 0; out of its body's reach the d-pad toward it, else step 1.
+// - Step 1: R.
+// - Step 2: while its own state is 0x3B (the pickup) R is held for the first four steps; any other
+//   state mode 0.
+void ai_mode_22_pick_up() {
+    s32 step = mem_s32(blk(0x04));
+    if (step == 0) {
+        if (mem_s32(blk(0x48)) != 15) {
+            ai_set_mode(ai_mode::Think);
+            return;
+        }
+        if (mem_f32(blk(0x84)) < mem_f32(blk(0x68))) {
+            Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};  // the CPU's point copy
+            Vec3 opponent_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};  // the opponent's point copy
+            s32 dir = dir8_to(&self_point, &opponent_point);  // dir8_to
+            mem_w16(blk(0x0C), mem_u16(A_DIR8_BUTTONS + 2u * (u32)dir));
+        } else {
+            mem_w32(blk(0x04), 1);
+        }
+        return;
+    }
+    if (step == 1) {
+        mem_w16(blk(0x0C), btn::R);  // R
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    if (step != 2)
+        return;
+    Wrestler *self = g_ai_self;
+    if (self->state != state::PickUpDownedOpponentAttacker) {  // 0x3B, the pickup
+        ai_set_mode(ai_mode::Think);
+        return;
+    }
+    if (self->state_step < 4)
+        mem_w16(blk(0x0C), btn::R);
+}
+
+// N64 0x801118C4: mode 23, pick up a downed opponent: step 0 R; step 1 its own situation 59 goes on,
+// else mode 0 (the saved mode +0x8E cleared); step 2 waits through 59, then the mode saved at +0x8E.
+void ai_mode_23_pickup() {
+    s32 step = mem_s32(blk(0x04));
+    if (step == 0) {
+        mem_w16(blk(0x0C), btn::R);  // R
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    if (step == 1) {
+        if (mem_s32(blk(0x24)) == 59) {
+            mem_w32(blk(0x04), 2);
+            return;
+        }
+        mem_w16(blk(0x8E), ai_mode::Think);
+        ai_set_mode(ai_mode::Think);
+        return;
+    }
+    if (step != 2)
+        return;
+    if (mem_s32(blk(0x24)) == 59)
+        return;
+    ai_set_mode(mem_s16(blk(0x8E)));  // back to the saved mode
+}
+
+// N64 0x80111B74: AI mode 25, a strike at a downed opponent.
+// - Step 0: against an opponent in situation 15 (down) B is pressed (held, +0x0C) and the step moves
+//   on; otherwise the return mode (+0x8E) is cleared and the CPU thinks again (mode 0).
+// - Step 1: its own strike (situation 9) moves on to step 2; otherwise as step 0's give-up.
+// - Step 2: once its strike (situation 9) is over, the mode saved at +0x8E (kept, not cleared).
+void ai_mode_25_strike() {
+    switch (mem_s32(blk(0x04))) {
+    case 0:
+        if (mem_s32(blk(0x48)) == 15) {  // the opponent's situation: down
+            mem_w16(blk(0x0C), btn::B);  // held: B
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        mem_w16(blk(0x8E), ai_mode::Think);  // the return mode
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    case 1:
+        if (mem_s32(blk(0x24)) == 9) {  // its own situation: striking
+            mem_w32(blk(0x04), 2);
+            return;
+        }
+        mem_w16(blk(0x8E), ai_mode::Think);  // the return mode
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    case 2:
+        if (mem_s32(blk(0x24)) == 9)  // still striking
+            return;
+        ai_set_mode(mem_s16(blk(0x8E)));  // the return mode (inlined in the original; +0x8E kept)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80111C80: AI modes 26 / 27, a grapple.
+// - Step 0: mode 26 first goes to mode 22 (walk to the opponent and pick it up) when
+//   ai_ground_move_needs_pickup says so; otherwise the step moves on.
+// - Step 1: standing (situation 1) holds A, or A + B in mode 26 with the opponent's perceived spirit
+//   (+0x4E) under 10 and the CPU's flags_ee 0x04; in the grapple (situation 62) step 2; anything else
+//   thinks (mode 0).
+// - Step 2: while in the grapple, on the floor (flags5c 0x20) with the rule 0x100 off, the count-out
+//   option (s8 0x800A4050) on and fewer than 3 counts left (0x80175120), R is pressed (+0x0E); out of
+//   the grapple, mode 0.
+void ai_mode_26_grapple() {
+    switch (mem_s32(blk(0x04))) {
+    case 0:
+        if (mem_s32(blk(0x00)) == ai_mode::GrappleUnlessPickUpMove && ai_ground_move_needs_pickup()) {
+            ai_set_mode(ai_mode::WalkToDownedOpponentAndPickUp);  // pick-up (inlined in the original)
+            return;
+        }
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 1: {
+        s32 own_situation = mem_s32(blk(0x24));  // its own situation
+        if (own_situation == 1) {  // standing
+            if (mem_s32(blk(0x00)) == ai_mode::GrappleUnlessPickUpMove && mem_s16(blk(0x4E)) < 10 && (g_ai_self->flags_ee & flags_ee::FinisherMode)) {
+                mem_w16(blk(0x0C), (btn::A | btn::B));  // held: A + B
+                return;
+            }
+            mem_w16(blk(0x0C), btn::A);  // held: A
+            return;
+        }
+        if (own_situation == 62) {  // in the grapple
+            mem_w32(blk(0x04), 2);
+            return;
+        }
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    case 2:
+        if (mem_s32(blk(0x24)) == 62) {
+            if ((g_ai_self->flags5c & flags5c::OnFloor) && !(g_match_rules & match_rules::FallsCountAnywhere) && mem_s8(A_COUNTOUT_OPTION) != countout::Off &&
+                mem_s32(A_COUNTOUT_LEFT) < 3)  // the count-out option, g_countout_left
+                mem_w16(blk(0x0E), btn::R);  // pressed: R
+            return;
+        }
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80111E88: for an opponent on the mat (flags5c 0x200): the CPU's ground move from where it
+// stands.
+// - Chosen by the side (|angle to the opponent (AI block +0x70) against its facing| under 1024), its
+//   flags8a 0x01 (face down) and flags5c 0x400 through the table at 0x80153188.
+// - 1 when the move set (AI block +0x90, 32-byte records) marks that move 0x200 (flags at +0x1C) or
+//   the slot's animation for it (0x800906B0 + 1096 x slot) is the style that gives 11600 after + 8278
+//   at 0x8016D0B0; such a move starts from a pick-up instead.
+// No Mercy: ai_ground_move_needs_pickup (0x80100850). The mat / sitting flags are flags5c 0x200 /
+// 0x400 (No Mercy flags80 0x08 / 0x10); the move-set records are 32 bytes with the flags at +0x1C
+// (No Mercy 36 / +0x20); the tables are 0x80153188 / 0x800906B0 / 0x8016D0B0 (No Mercy 0x80145D74 /
+// 0x8008FA70 / 0x8015A700) and the style test + 8278 == 11600 (No Mercy + 13090 == 15933).
+s32 ai_ground_move_needs_pickup() {
+    const Wrestler *o = g_ai_opp;
+    if (!(o->flags5c & flags5c::Down))
+        return 0;
+    bool near_side = abs_i(angle_diff(mem_s32(blk(0x70)), o->facing)) < 1024;  // No Mercy's angle_diff
+    o = g_ai_opp;  // re-read by the original
+    bool sitting = (o->flags5c & flags5c::Sitting) != 0;
+    s32 table_index;
+    if (o->flags8a & flags8a::FaceDown)
+        table_index = near_side ? (sitting ? 7 : 3) : (sitting ? 5 : 1);
+    else  // the near face-up case is (flags5c >> 8) & 4
+        table_index = near_side ? (sitting ? 4 : 0) : (sitting ? 6 : 2);
+    s32 move_id = mem_s16(0x80153188 + 2u * (u32)table_index);
+    if (mem_u32(mem_u32(blk(0x90)) + 32u * (u32)move_id + 28) & 0x200)  // the move set's flags (+0x1C)
+        return 1;
+    s16 anim = mem_s16(A_MOVE_ANIMS + 1096u * (u32)(s32)g_ai_self->slot + 2u * (u32)move_id);
+    // The asm adds 8278 to the table's s16 and compares with 11600.
+    return mem_s16(A_STYLE_ANIMS + 2u * (u32)(s32)anim) + 8278 == 11600 ? 1 : 0;
+}
+
+// N64 0x80113A58: the directions 0-7 (out[0], out[1]; -1 for none) from the CPU to the first two
+// other loaded wrestlers (not the CPU, not its opponent) sharing a place bit (flags5c 0x78) with it.
+// No Mercy: ai_others_dirs (0x80101EF0). The place test is flags5c & 0x78 (No Mercy location &
+// 0x7FF); the CPU's point is the copy at 0x8016C190, passed by address; the angle is the fourth word
+// of line_xz's out record (No Mercy angle_to). Otherwise no difference found.
+void ai_others_dirs(s32 *out) {
+    out[0] = -1;
+    out[1] = -1;
+    s32 n = 0;
+    // The original walks the records through the g_wrestlers pointer at 0x80175A74.
+    for (s32 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        if (w->roster_id == -1)  // an empty slot (No Mercy's roster_id)
+            continue;
+        const Wrestler *self = g_ai_self;
+        if (w->slot == self->slot)
+            continue;
+        if (w->slot == g_ai_opp->slot)
+            continue;
+        if (!(self->flags5c & w->flags5c & flags5c::AnyPlace))
+            continue;
+        // N64 0x8016C190: the copy of the CPU's point_120 (No Mercy's ai_self_point).
+        Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+        Vec4 line;  // x dx, y the distance, z dz, w the angle (an s32)
+        line_xz(&self_point, &w->point_120, &line);
+        s32 angle;
+        std::memcpy(&angle, &line.w, 4);
+        n++;
+        *out = (s8)angle_dir8(angle);
+        out++;
+        if (n >= 2)
+            return;
+    }
+}
+
+// N64 0x80113B5C: whether to whip the opponent from the ring (flags5c 0x08).
+// - Not under match type 0x100.
+// - With match type 0x200: only with the partner (0x80175AA8) in the ring and standing (state 1).
+// - With types 0x10400: only with a third wrestler (loaded, not the CPU or its opponent, not in state
+//   167, not flags_f1 0x01) standing in the ring.
+// - Then ai_chance_by_advantage (1 when it passed).
+// No Mercy: ai_lockup_whip_check (0x80101FE8). The ring test is flags5c 0x08 (No Mercy location
+// 0x01); the match types are 0x100 / 0x200 / 0x10400 (No Mercy 0x1000 / 0x2000 / 0xC000); the
+// partner is the g_ai_partner pointer (No Mercy g_wrestlers[s->partner]); the excluded state is 167
+// (No Mercy 163, RunIn); the result is normalised to 0 / 1.
+s32 ai_lockup_whip_check() {
+    const Wrestler *self = g_ai_self;
+    if (!(self->flags5c & flags5c::InRing))  // in the ring
+        return 0;
+    if (g_match_type & match_type::Singles)
+        return 0;
+    if (g_match_type & match_type::Tag) {
+        const Wrestler *partner = g_ai_partner;
+        if (!(partner->flags5c & flags5c::InRing))
+            return 0;
+        if (partner->state != state::Standing)
+            return 0;
+    }
+    if (g_match_type & (match_type::Elimination | match_type::TripleThreat)) {
+        s32 i;
+        // The original walks the records through the g_wrestlers pointer at 0x80175A74.
+        for (i = 0; i < 4; i++) {
+            Wrestler *w = &g_wrestlers[i];
+            if (w->roster_id == -1)  // an empty slot (No Mercy's roster_id)
+                continue;
+            if (w->slot == g_ai_self->slot)
+                continue;
+            if (w->slot == g_ai_opp->slot)
+                continue;
+            if (w->state == state::RunIn)
+                continue;
+            if (w->flags_f1 & flags_f1::NextEntrantPending)
+                continue;
+            if (w->state != state::Standing)
+                continue;
+            if (w->flags5c & flags5c::InRing)  // in the ring
+                break;
+        }
+        if (i == 4)
+            return 0;
+    }
+    return ai_chance_by_advantage() != 0 ? 1 : 0;  // the original passes a0 = 1, which it ignores
+}
+
+// N64 0x80113CA0: whether the CPU (being whipped from behind, AI situation for mode 125) may try its
+// tag / run-in answer.
+// - Never in match type 0x100 or with its end_flags 0x01.
+// - In a tag match (type 0x200): its partner must be standing (state 1) at flags5c 0x08 and have the
+//   attrs +0x34 bit 0x500000 when the CPU is at 0x08, 0x200000 when it is at 0x20.
+// - In match types 0x10400: the record at 0x80175A74 is checked the same way four times (see the
+//   loop).
+// - Then ai_chance_by_advantage.
+s32 ai_lockup_tag_check() {
+    u32 type_bits = g_match_type;
+    if (type_bits & match_type::Singles)
+        return 0;
+    Wrestler *cpu = g_ai_self;  // the CPU
+    if (cpu->end_flags & end_flags::Out)
+        return 0;
+    if (type_bits & match_type::Tag) {
+        Wrestler *partner = g_ai_partner;
+        if (!(partner->flags5c & flags5c::InRing))
+            return 0;
+        if (partner->state != state::Standing)
+            return 0;
+        if (cpu->flags5c & flags5c::InRing) {
+            if (!(mem_u32(partner->attrs + 0x34) & 0x500000))
+                return 0;
+        }
+        if (g_ai_self->flags5c & flags5c::OnFloor) {
+            if (!(mem_u32(g_ai_partner->attrs + 0x34) & 0x200000))
+                return 0;
+        }
+    }
+    if (g_match_type & (match_type::Elimination | match_type::TripleThreat)) {
+        Wrestler *self = g_ai_self;
+        Wrestler *opp = g_ai_opp;
+        // ? the N64 pointer at 0x80175A74 (the word after the CPU pointer), read once: a wrestler
+        // record by the fields read. The loop below never moves on from it, so all four passes test
+        // the same record (i ends 0 or 4).
+        Wrestler *rec = &g_wrestlers[(mem_u32(A_AI_WRESTLERS) - A_WRESTLERS) / 788u];
+        s16 rec_roster_id = rec->roster_id;  // read once, before the loop
+        s32 i = 0;
+        for (; i < 4; i++) {
+            if (rec_roster_id == -1)
+                continue;
+            if (rec->slot == self->slot)
+                continue;
+            if (rec->slot == opp->slot)
+                continue;
+            if (rec->state == state::RunIn)
+                continue;
+            if (rec->flags_f1 & flags_f1::NextEntrantPending)
+                continue;
+            if (rec->state != state::Standing)
+                continue;
+            if (!(rec->flags5c & flags5c::InRing))
+                continue;
+            u16 self_place = self->flags5c;
+            if ((self_place & flags5c::InRing) && (mem_u32(rec->attrs + 0x34) & 0x500000))
+                break;
+            if ((self_place & flags5c::OnFloor) &&(mem_u32(rec->attrs + 0x34) & 0x200000))
+                break;
+        }
+        if (i == 4)
+            return 0;
+    }
+    // (the original also loads 2 into a0; ai_chance_by_advantage takes no argument and sets its own)
+    if (ai_chance_by_advantage() != 0)
+        return 1;
+    return 0;
+}
+
+// N64 0x80113F50: AI mode 30, the CPU's side of the strike exchange inside a grapple (own situation
+// 37).
+// - Step 0: a timer (+0x18) of 3-6 (rand_pool_next & 3, + 3).
+// - Step 1: out of situation 37 it thinks (mode 0); else the timer counts down and, once below 0 (so
+//   every frame from then on), acts. n is the CPU's exchange count (grapple_strikes_blows_left:
+//   aux_timer in state 90, else -1).
+// - With flags78 0x01: a roll under the s16 at 0x801532C0 + 2 x (10 - n) either presses A + B (+0x0E)
+//   (weak-opponent flag with plan move 72, or without it the opponent's perceived spirit under 10 and
+//   a 10% roll), or pushes the stick up (+0x13 = 80) (plan move 70, or attrs +0x38 bit 0x01), or goes
+//   to mode 29 (lock-up move); a failed roll falls to the B path.
+// - Without flags78 0x01: a roll on the skill (+0x20; halved when the opponent's count,
+//   strikes_defender_guard_count, is 2; 0 when under 2) goes to mode 29.
+// - The B path: B pressed (+0x0E), then a held input (+0x0C) from the five 4-byte (s16 move, u16
+//   buttons) entries at 0x801532AC:
+//   - with the weak-opponent flag and a 15% roll the plan move's entry;
+//   - else with a 15% roll the first whose move record (32 bytes at AI block +0x90, flags at +0x1C)
+//     has 0x8000;
+//   - both only when the record has 0x80000 and n < 3 (a match that fails sets nothing);
+//   - else a random entry (roll % 5), set unless its record has 0x80000 and n >= 3.
+void ai_mode_30_grapple_strikes() {
+    s32 step = mem_s32(blk(0x04));
+    if (step == 0) {
+        s32 roll = rand_pool_next();
+        mem_w32(blk(0x18), (u32)((roll & 3) + 3));  // the timer
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    if (step != 1)
+        return;
+    if (mem_s32(blk(0x24)) != 37) {  // its own situation: the strike exchange
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    s32 timer = mem_s32(blk(0x18)) - 1;
+    mem_w32(blk(0x18), (u32)timer);
+    if (timer >= 0)
+        return;
+    s32 n = grapple_strikes_blows_left(g_ai_self->slot);  // the CPU's exchange count (-1 out of state 90)
+    if (g_ai_self->flags78 & flags78::FinisherMode) {
+        if (rand_pool_next() < mem_s16(0x801532C0 + 2u * (u32)(10 - n))) {
+            s32 slot = g_ai_self->slot;
+            if (mem_s8(A_AI_FINISH_PLAN + (u32)slot) != 0) {  // the weak-opponent flag
+                s32 plan = mem_s32(A_AI_FINISHER + 4u * (u32)slot);  // the planned move
+                if (plan == 72) {
+                    mem_w16(blk(0x0E), (btn::A | btn::B));  // pressed: A + B
+                    return;
+                }
+                if (plan == 70) {
+                    mem_w8(blk(0x13), 80);  // stick up
+                    return;
+                }
+            } else {
+                if (mem_s16(blk(0x4E)) < 10 && chance_check(100)) {  // the opponent's spirit, perceived
+                    mem_w16(blk(0x0E), (btn::A | btn::B));  // pressed: A + B
+                    return;
+                }
+                if (mem_u16(g_ai_self->attrs + 0x38) & 1) {
+                    mem_w8(blk(0x13), 80);  // stick up
+                    return;
+                }
+            }
+            ai_set_mode(ai_mode::LockupPressMove);  // the lock-up move (inlined in the original)
+            return;
+        }
+        // a failed roll: the B path below
+    } else {
+        s32 chance = 0;
+        s32 guard_count = strikes_defender_guard_count(g_ai_opp->slot);  // the opponent's exchange count (0 out of 0x5B / 0x61)
+        if (guard_count == 2)
+            chance = mem_s32(blk(0x20)) / 2;  // the skill, halved
+        if (!(guard_count < 3))
+            chance = mem_s32(blk(0x20));  // the skill
+        if (chance_check(chance)) {
+            ai_set_mode(ai_mode::LockupPressMove);  // the lock-up move (inlined in the original)
+            return;
+        }
+    }
+    mem_w16(blk(0x0E), btn::B);  // pressed: B
+    const u32 table = 0x801532AC;  // five (s16 move, u16 buttons) entries
+    if (mem_s8(A_AI_FINISH_PLAN + (u32)(s32)g_ai_self->slot) != 0 && chance_check(150)) {
+        for (s32 i = 0; i < 5; i++) {
+            u32 entry = table + 4u * (u32)i;
+            s32 plan = mem_s32(A_AI_FINISHER + 4u * (u32)(s32)g_ai_self->slot);  // the planned move
+            if (plan == mem_s16(entry)) {
+                if ((mem_u32(mem_u32(blk(0x90)) + 32u * (u32)plan + 0x1C) & 0x80000) && n < 3)
+                    mem_w16(blk(0x0C), mem_u16(entry + 2));  // held: the entry's buttons
+                return;
+            }
+        }
+    }
+    if (chance_check(150)) {
+        u32 move_records = mem_u32(blk(0x90));  // the move records (read once by the original)
+        for (s32 i = 0; i < 5; i++) {
+            u32 entry = table + 4u * (u32)i;
+            u32 move_flags = mem_u32(move_records + 32u * (u32)(s32)mem_s16(entry) + 0x1C);
+            if (move_flags & 0x8000) {  // a favourite
+                if ((move_flags & 0x80000) && n < 3)
+                    mem_w16(blk(0x0C), mem_u16(entry + 2));
+                return;
+            }
+        }
+    }
+    s32 roll = rand_pool_next();
+    u32 entry = table + 4u * (u32)(roll % 5);
+    if (!(mem_u32(mem_u32(blk(0x90)) + 32u * (u32)(s32)mem_s16(entry) + 0x1C) & 0x80000) || n < 3)
+        mem_w16(blk(0x0C), mem_u16(entry + 2));  // held: the entry's buttons
+}
+
+// N64 0x8011437C: AI mode 31, the defending side of the strike exchange inside a grapple (own
+// situation 38): each frame a held d-pad direction (+0x0C) from the weighted list at 0x80153040
+// (ai_pick_dpad's walk, inlined). Out of situation 38 it thinks (mode 0).
+void ai_mode_31_grapple_strikes_defend() {
+    if (mem_s32(blk(0x24)) != 38) {
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    mem_w16(blk(0x0C), ai_pick_dpad(A_AI_GUARD_DPAD_LIST));  // inlined in the original (same walk, r drawn first)
+}
+
+// N64 0x80114A44: the CPU's press in a struggle, with `n` (the caller's count).
+// - First roll: on skill (block +0x20) x the struggle rate, made certain (1000) at situations 5-6
+//   against an opponent with flags_e9 0x04 and a perceived health lead of 41 or more
+//   (block +0x4C - +0x3C); presses 0xC020 (block +0x0E).
+// - Second roll, holding a d-pad direction (dpad_held 0xF00) with the record's +0x30C over n: 1000
+//   under rule 0x08, else the table chance by both +22 traits once a region the opponent's move
+//   hurts is below the table threshold + the margin; presses 15.
+void ai_ground_hold_struggle_points(s32 n) {
+    f32 rate = ai_struggle_rate(g_ai_blk);
+    s32 press_chance = (s32)((f32)mem_s32(blk(0x20)) * rate);  // its skill x the rate
+    s32 situation = mem_s32(blk(0x1C));
+    if (situation < 7 && !(situation < 5) && (g_ai_opp->flags_e9 & flags_e9::CpuControlled)) {
+        if (!(mem_s16(blk(0x4C)) - mem_s16(blk(0x3C)) < 41))
+            press_chance = 1000;
+    }
+    if (chance_check(press_chance))
+        mem_w16(blk(0x0E), (btn::A | btn::B | btn::L));  // the press
+    Wrestler *self = g_ai_self;
+    s32 left = self->points - n - 1;
+    if (left < 0)
+        left = 0;
+    press_chance = 0;
+    if ((self->dpad_held & btn::DPad) && left > 0) {
+        if (g_match_rules & match_rules::Knockout) {
+            press_chance = 1000;
+        } else {
+            Wrestler *o = g_ai_opp;
+            u32 row = 8u * (u32)(3 * (s32)mem_s8(self->attrs + 22) + (s32)mem_s8(o->attrs + 22));
+            s32 threshold = mem_s32(0x801532F4 + row) + left;  // the threshold for the two traits, plus the margin
+            s32 chance = mem_s32(0x801532F8 + row);
+            u32 move_rec = o->move;
+            for (s32 i = 0; i < 5; i++) {
+                if (mem_s8(move_rec + 18 + i) > 0) {  // the opponent's move hurts region i
+                    if (mem_f32(blk(0x28 + 4u * (u32)i)) < (f32)threshold) {
+                        press_chance = chance;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (chance_check(press_chance))
+        mem_w16(blk(0x0E), btn::CButtons);
+}
+
+// N64 0x80115894: AI modes 43 / 44 / 45, leaving the ring through the ropes.
+// - Modes 43 and 45 give up (mode 0) under the rules 0x404, and in step 0 with the count-out option
+//   (s8 0x800A4050) on and fewer than 4 counts left (0x80175120).
+// - Step 0, mode 45: past z 498 (the CPU's point, 0x8016C198) holds d-pad down and stays; else the
+//   d-pad by the opponent's ring quarter (+0x52: 0-1 right, 2-3 left) into +0x10; beyond |x| 75 C-up
+//   pressed and that d-pad held (step 2), else it with C-down held (step 1).
+// - Step 0, modes 43 / 44: the CPU's distance to the ropes of the opponent's ring zone (+0x54; 0 for
+//   mode 43 when the opponent is in the ring, flags5c 0x08); under 180 C-up pressed and the d-pad
+//   toward the opponent held (step 2), else C-down held (step 1).
+// - Step 1: situation 4 goes to mode 132; situation 2 holds C-down; situation 54 (on the ropes) within
+//   160 of an opponent in situation 8 / 11 rolls the skill for step 4 (else step 5); others think.
+// - Step 2: C-up pressed with the d-pad (45: the one in +0x10; else toward the opponent) held;
+//   situation 54 steps on; standing (1) with the opponent in the ring, or any other situation, thinks.
+// - Step 3: on the ropes C-up held, and within 160 of an opponent in situation 8 / 11 the skill roll
+//   for step 4 / 5.
+// - Step 4: on the ropes L against situation 11, R against 8.
+// - Step 5: waits on the ropes.
+// - Off the ropes in steps 3-5: mode 0.
+void ai_mode_43_leave_ring() {
+    s32 mode = mem_s32(blk(0x00));
+    if ((mode == ai_mode::LeaveRingThroughRopes || mode == ai_mode::LeaveRaisedPlaceToFloor) && (g_match_rules & (match_rules::InRingOnly | match_rules::OverTheTop))) {
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    switch ((u32)mem_s32(blk(0x04))) {
+    case 0: {
+        mode = mem_s32(blk(0x00));
+        if ((mode == ai_mode::LeaveRingThroughRopes || mode == ai_mode::LeaveRaisedPlaceToFloor) && mem_s8(A_COUNTOUT_OPTION) != countout::Off && mem_s32(A_COUNTOUT_LEFT) < 4) {  // g_countout_left
+            ai_set_mode(ai_mode::Think);
+            return;
+        }
+        if (mem_s32(blk(0x00)) == ai_mode::LeaveRaisedPlaceToFloor) {
+            if (498.0 < (f64)mem_f32(A_AI_SELF_POINT_Z)) {  // the CPU's point z
+                mem_w16(blk(0x0C), btn::DDown);  // held: d-pad down
+                return;
+            }
+            s32 quarter = mem_s16(blk(0x52));  // the opponent's ring quarter
+            if (quarter >= 0) {
+                if (quarter < 2)
+                    mem_w16(blk(0x10), btn::DRight);  // d-pad right
+                else if (quarter < 4)
+                    mem_w16(blk(0x10), btn::DLeft);  // d-pad left
+            }
+            if (75.0 < (f64)absf(mem_f32(A_AI_SELF_POINT))) {  // the CPU's point x
+                u16 dpad = mem_u16(blk(0x10));
+                mem_w16(blk(0x0E), btn::CUp);  // pressed: C-up
+                mem_w32(blk(0x04), 2);
+                mem_w16(blk(0x0C), dpad);
+            } else {
+                mem_w32(blk(0x04), 1);
+                mem_w16(blk(0x0C), (u16)(mem_u16(blk(0x10)) | btn::CDown));  // held: the d-pad + C-down
+            }
+            return;
+        }
+        f32 dist = 0.0f;
+        bool dist_set = true;
+        switch (mem_s16(blk(0x54))) {  // the opponent's ring zone
+        case ring_side::Far: dist = (f32)(230.0 - (f64)mem_f32(A_AI_SELF_POINT_Z)); break;
+        case ring_side::Right: dist = (f32)(230.0 - (f64)mem_f32(A_AI_SELF_POINT)); break;
+        case ring_side::Near: dist = (f32)((f64)mem_f32(A_AI_SELF_POINT_Z) + 230.0); break;
+        case ring_side::Left: dist = (f32)((f64)mem_f32(A_AI_SELF_POINT) + 230.0); break;
+        default: dist_set = false; break;
+        }
+        if (mem_s32(blk(0x00)) == ai_mode::LeaveRingThroughRopes && (g_ai_opp->flags5c & flags5c::InRing)) {  // the opponent in the ring
+            dist = 0.0f;
+            dist_set = true;
+        }
+        // ? a zone outside 0-3 leaves f0 unset: the original compares whatever the register held.
+        if (!dist_set)
+            VP_UNDECOMPILED("ring zone outside 0-3: the original compares a stale f0");
+        if ((f64)dist < 180.0) {
+            mem_w16(blk(0x0E), btn::CUp);  // pressed: C-up
+            Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+            Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};
+            s32 dir = dir8_to(&self_point, &opp_point);  // dir8_to
+            mem_w16(blk(0x0C), mem_u16(A_DIR8_BUTTONS + 2u * (u32)dir));  // held: that direction's d-pad
+            mem_w32(blk(0x04), 2);
+        } else {
+            mem_w16(blk(0x0C), btn::CDown);  // held: C-down
+            mem_w32(blk(0x04), 1);
+        }
+        return;
+    }
+    case 1: {
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation == 4) {
+            ai_set_mode(ai_mode::StopRun);  // inlined in the original
+            return;
+        }
+        if (situation < 5) {
+            if (situation == 2) {
+                mem_w16(blk(0x0C), btn::CDown);  // held: C-down
+                return;
+            }
+            ai_set_mode(ai_mode::Think);
+            return;
+        }
+        if (situation != 54) {
+            ai_set_mode(ai_mode::Think);
+            return;
+        }
+        if ((f64)mem_f32(blk(0x60)) < 160.0) {  // the perceived distance
+            s32 opp_situation = mem_s32(blk(0x48));
+            if (opp_situation == 11 || opp_situation == 8) {
+                if (chance_check(mem_s32(blk(0x20))))
+                    mem_w32(blk(0x04), 4);
+                else
+                    mem_w32(blk(0x04), 5);
+            }
+        }
+        return;
+    }
+    case 2: {
+        mem_w16(blk(0x0E), btn::CUp);  // pressed: C-up
+        if (mem_s32(blk(0x00)) == ai_mode::LeaveRaisedPlaceToFloor) {
+            mem_w16(blk(0x0C), mem_u16(blk(0x10)));
+        } else {
+            Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+            Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};
+            s32 dir = dir8_to(&self_point, &opp_point);  // dir8_to
+            mem_w16(blk(0x0C), mem_u16(A_DIR8_BUTTONS + 2u * (u32)dir));
+        }
+        s32 situation = mem_s32(blk(0x24));
+        if (situation == 1) {
+            if (g_ai_opp->flags5c & flags5c::InRing)
+                ai_set_mode(ai_mode::Think);  // the original jumps into the inlined ai_set_mode past its opponent load
+            return;
+        }
+        if (situation == 54) {
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        ai_set_mode(ai_mode::Think);
+        return;
+    }
+    case 3: {
+        if (mem_s32(blk(0x24)) != 54) {
+            ai_set_mode(ai_mode::Think);
+            return;
+        }
+        bool within = (f64)mem_f32(blk(0x60)) < 160.0;
+        mem_w16(blk(0x0C), btn::CUp);  // held: C-up (the branch delay slot: set either way)
+        if (!within)
+            return;
+        s32 opp_situation = mem_s32(blk(0x48));
+        if (opp_situation == 11 || opp_situation == 8) {
+            if (chance_check(mem_s32(blk(0x20))))
+                mem_w32(blk(0x04), 4);
+            else
+                mem_w32(blk(0x04), 5);
+        }
+        return;
+    }
+    case 4:
+        if (mem_s32(blk(0x24)) != 54) {
+            ai_set_mode(ai_mode::Think);
+            return;
+        }
+        if (mem_s32(blk(0x48)) == 11)
+            mem_w16(blk(0x0C), btn::L);  // held: L
+        if (mem_s32(blk(0x48)) == 8)
+            mem_w16(blk(0x0C), btn::R);  // held: R
+        return;
+    case 5:
+        if (mem_s32(blk(0x24)) == 54)
+            return;
+        ai_set_mode(ai_mode::Think);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80116410: AI mode 48: a taunt with the stick (ai_stick_taunt) unless the CPU has flags_ee
+// 0x06 or the trait at 0x80175B52 is 2, then straight back to thinking (mode 0).
+void ai_mode_48_taunt_unless_special() {
+    if (!(g_ai_self->flags_ee & (flags_ee::Special | flags_ee::FinisherMode)) && mem_s8(A_AI_TRAIT_39) != 2)
+        ai_stick_taunt();
+    ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+}
+
+// N64 0x80116498: AI mode 49, a walk toward the opponent.
+// - Step 0, standing (situation 1): nothing held, the d-pad toward the opponent (dir8_to from the CPU's
+//   point to the opponent's, table 0x80153C90) kept in +0x10 and a timer (+0x18) of
+//   rand_pool_next & 0x16.
+// - Step 1, standing: the timer counts down (at 0 or below, mode 0). Within 180 (perceived) it resets
+//   to mode 0, and again when the opponent's state differs from the one noted (+0x56), but carries
+//   on; on the floor (flags5c 0x20) with a d-pad held it thinks and stops. Then the kept d-pad is
+//   held, replaced by the d-pad of the opponent's ring zone (+0x54, table 0x80153C50) when the
+//   where-class has 0x400 and the CPU's zone differs.
+// - Not standing: mode 0.
+void ai_mode_49_walk_to_opponent() {
+    s32 step = mem_s32(blk(0x04));
+    if (step == 0) {
+        if (mem_s32(blk(0x24)) != 1) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        mem_w16(blk(0x0C), 0);
+        Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+        Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};
+        s32 dir = dir8_to(&self_point, &opp_point);  // dir8_to
+        mem_w16(blk(0x10), mem_u16(A_DIR8_BUTTONS + 2u * (u32)dir));  // the d-pad toward the opponent
+        s32 roll = rand_pool_next();
+        mem_w32(blk(0x18), (u32)(roll & 0x16));  // the timer
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    if (step != 1)
+        return;
+    if (mem_s32(blk(0x24)) != 1) {
+        ai_set_mode(ai_mode::Think);
+        return;
+    }
+    s32 timer = mem_s32(blk(0x18)) - 1;
+    mem_w32(blk(0x18), (u32)timer);
+    if (timer <= 0) {
+        ai_set_mode(ai_mode::Think);
+        return;
+    }
+    // ? the two resets below do not return: the code goes on and sets the held input after them.
+    if ((f64)mem_f32(blk(0x60)) < 180.0)  // the perceived distance
+        ai_set_mode(ai_mode::Think);
+    if (mem_s16(blk(0x56)) != g_ai_opp->state)  // the opponent's state when the mode was set
+        ai_set_mode(ai_mode::Think);
+    if ((g_ai_self->flags5c & flags5c::OnFloor) && g_ai_self->dpad_held != 0) {
+        ai_set_mode(ai_mode::Think);
+        return;
+    }
+    mem_w16(blk(0x0C), mem_u16(blk(0x10)));  // held: the kept d-pad
+    if ((mem_u16(blk(0x8A)) & 0x400) && mem_s16(blk(0x42)) != mem_s16(blk(0x54)))
+        mem_w16(blk(0x0C), mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)mem_s16(blk(0x54))));  // the opponent zone's d-pad
+}
+
+// N64 0x801166E8: AI mode 50.
+// - Step 0: C-down held, with the d-pad of the opponent's ring zone (+0x54, table 0x80153C50) when the
+//   where-class has 0x400 and the CPU's zone (+0x42) differs; step 1.
+// - Step 1: standing (situation 1) within 180 (perceived) presses the whole d-pad (0xF00, +0x0E) and
+//   goes to mode 132; situation 4 goes to mode 132; standing further off waits; anything else thinks.
+void ai_mode_50_run() {
+    s32 step = mem_s32(blk(0x04));
+    if (step == 0) {
+        mem_w16(blk(0x0C), btn::CDown);  // held: C-down
+        if ((mem_u16(blk(0x8A)) & 0x400) && mem_s16(blk(0x42)) != mem_s16(blk(0x54)))
+            mem_w16(blk(0x0C), (u16)(mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)mem_s16(blk(0x54))) | btn::CDown));
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    if (step != 1)
+        return;
+    s32 situation = mem_s32(blk(0x24));
+    if (situation == 1) {
+        if ((f64)mem_f32(blk(0x60)) < 180.0) {
+            mem_w16(blk(0x0E), btn::DPad);  // pressed: the whole d-pad
+            ai_set_mode(ai_mode::StopRun);  // inlined in the original
+        }
+        return;
+    }
+    if (situation == 4) {
+        ai_set_mode(ai_mode::StopRun);  // inlined in the original
+        return;
+    }
+    ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+}
+
+// N64 0x80116CC4: AI mode 53, a timed A.
+// - Step 0: a wait (+0x18) of 0, or against an opponent in state 83 after a skill roll the frames left
+//   of its animation (anim_player[8] - anim_frame - 1, at least 0).
+// - Step 1: once the wait runs out, A held and mode 1 (engage) set, then its step forced to 1.
+void ai_mode_53_wait_then_grapple() {
+    s32 step = mem_s32(blk(0x04));
+    if (step == 0) {
+        s32 wait = 0;
+        if (g_ai_opp->state == state::GrappleAttempt && chance_check(mem_s32(blk(0x20)))) {
+            wait = (s32)g_ai_opp->anim_player[8] - g_ai_opp->anim_frame - 1;  // +0x2D0
+            wait &= ~wait >> 31;  // not below 0
+        }
+        mem_w32(blk(0x18), (u32)wait);
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    if (step != 1)
+        return;
+    s32 timer = mem_s32(blk(0x18)) - 1;
+    mem_w32(blk(0x18), (u32)timer);
+    if (timer > 0)
+        return;
+    mem_w16(blk(0x0C), btn::A);  // held: A
+    ai_set_mode(ai_mode::EngageNearbyOpponent);  // engage (inlined in the original; the mode is the step value, 1)
+    mem_w32(blk(0x04), 1);  // and its step 1 at once
+}
+
+// N64 0x8011718C: AI mode 56, R held.
+// - Step 0: R.
+// - Step 1: in situation 14, while the opponent stays in the state noted (+0x56) and its animation has
+//   more than 3 frames to go (anim_frame at most anim_player[4] - 3), R stays held; otherwise, or out
+//   of situation 14, mode 0.
+void ai_mode_56_hold_block() {
+    s32 step = mem_s32(blk(0x04));
+    if (step == 0) {
+        mem_w16(blk(0x0C), btn::R);  // held: R
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    if (step != 1)
+        return;
+    if (mem_s32(blk(0x24)) == 14 && mem_s16(blk(0x56)) == g_ai_opp->state) {
+        if (!((s32)g_ai_opp->anim_player[4] - 3 < g_ai_opp->anim_frame)) {  // +0x2CC
+            mem_w16(blk(0x0C), btn::R);  // held: R
+            return;
+        }
+    }
+    ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+}
+
+// N64 0x80117D84: mode 62: C-left (flip the downed opponent over) for one frame, then waits while the CPU
+// is turning it over (situation 58, state 0x39 FlipDownedOpponentAttacker); anything else ends the mode (Think).
+// No Mercy: ai_mode_52_c_left (0x801050D0). The wait is on situation 58 (No Mercy 53); otherwise no
+// difference found. (Not paired by the group file; lined up by the code.)
+void ai_mode_62_c_left() {
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0:
+        mem_w16(blk(0x0C), btn::CLeft);  // held: C-left
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 1:
+        if (mem_s32(blk(0x24)) != 58)  // its own situation: no longer turning the downed opponent over
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x801185F4: mode 65, a long wait: up to 150 frames (timer +0x18) while standing (situation 1),
+// the opponent not dazed (16) and still in the state it was in when the mode began (+0x56); then Think.
+// No Mercy: ai_mode_55_wait_long (0x801057BC). No difference found beyond the block offsets.
+// (Not paired by the group file; lined up by the code and by ai_decide_wait_or_engage.)
+void ai_mode_65_wait_long() {
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0:
+        mem_w32(blk(0x18), 150);  // the mode timer
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 1: {
+        if (mem_s32(blk(0x48)) == 16) {  // the opponent's situation: dazed
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if (mem_s32(blk(0x24)) != 1 || mem_s16(blk(0x56)) != g_ai_opp->state) {  // not standing, or the opponent changed state
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        s32 timer = mem_s32(blk(0x18)) - 1;
+        mem_w32(blk(0x18), (u32)timer);
+        if (timer >= 0)
+            return;
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x801186F4: mode 66, on the apron: holds the d-pad away from the opponent (the direction from
+// its point to the CPU's) while standing (situation 1) and the opponent dives (situation 26) from the
+// corner it is within 380 of; anything else ends the mode (Think).
+// No Mercy: ai_mode_56_dodge_dive (0x80105854). (Not paired by the group file.)
+// - The dive is situation 26 (No Mercy 25).
+// - The corner distances are at block +0x74 (No Mercy +0x6C).
+// - The direction is dir8_to and the d-pad table 0x80153C90 (No Mercy dir8_to / dir8_buttons).
+// - The distance test is `380 < d` ends (No Mercy `380 >= d` holds: differs only for a NaN).
+void ai_mode_66_dodge_dive() {
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0: {
+        Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};  // the opponent's point copy
+        Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};  // the CPU's point copy
+        s32 dir = dir8_to(&opp_point, &self_point);  // dir8 from the opponent to the CPU
+        u16 dpad = mem_u16(A_DIR8_BUTTONS + 2u * (u32)dir);  // the d-pad bits for that direction
+        mem_w16(blk(0x10), dpad);  // pending
+        mem_w16(blk(0x0C), dpad);  // held
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    case 1:
+        if (mem_s32(blk(0x24)) != 1) {  // its own situation: not standing
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if (380.0 < (f64)mem_f32(blk(0x74) + 4u * (u32)(s32)g_ai_opp->dir)) {  // distance to the opponent's corner
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if (mem_s32(blk(0x48)) == 26) {  // the opponent's situation: diving
+            mem_w16(blk(0x0C), mem_u16(blk(0x10)));  // held = pending
+            return;
+        }
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80118824: modes 67 / 68, out of the opponent's corner while it is perched / diving
+// (situation 26).
+// - The d-pad toward its corner (0x80153C60 by its dir; 68 also C-down once, then nothing pending),
+//   until within 160 of it: standing goes to mode 1, otherwise presses the whole d-pad (0x0F00) and
+//   goes to mode 132 (stop the run).
+// - The opponent leaving situation 26 ends it the same way, standing to Think.
+// - A run rebound (situation 4) goes to 132; mode 68 standing ends at once.
+// No Mercy: ai_mode_57_move_from_corner (0x80105934). No difference in the logic found. (Not paired
+// by the group file; lined up by ai_decide_wait_or_engage.)
+// - The corner situation is 26 (No Mercy 25).
+// - The d-pad table is 0x80153C60 (No Mercy 0x8014D228), the corner distances block +0x74 (No Mercy
+//   +0x6C).
+// - Keep running is mode 132 (No Mercy 119).
+void ai_mode_67_move_from_corner() {
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0:
+        if (mem_s32(blk(0x00)) == ai_mode::WalkOutOfCorner) {
+            u16 dpad = mem_u16(A_CORNER_DPAD + 2u * (u32)(s32)g_ai_opp->dir);  // the d-pad toward the opponent's corner
+            mem_w16(blk(0x10), dpad);  // pending
+            mem_w16(blk(0x0C), dpad);  // held
+        } else {
+            u16 dpad = mem_u16(A_CORNER_DPAD + 2u * (u32)(s32)g_ai_opp->dir);
+            mem_w16(blk(0x10), 0);  // pending: nothing
+            mem_w16(blk(0x0C), (u16)(dpad | btn::CDown));  // held: that way and C-down (run)
+        }
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 1: {
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation != 2) {  // not running
+            if (situation >= 3) {
+                if (situation == 4)  // run rebound
+                    ai_set_mode(ai_mode::StopRun);  // stop the run (inlined in the original)
+                else
+                    ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+                return;
+            }
+            if (situation != 1) {  // not standing
+                ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+                return;
+            }
+            if (mem_s32(blk(0x00)) == ai_mode::WalkOutOfCornerAlternate) {
+                ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+                return;
+            }
+            mem_w16(blk(0x0C), mem_u16(blk(0x10)));  // held = pending
+        }
+        if (mem_s32(blk(0x48)) != 26) {  // the opponent left the corner
+            if (g_ai_self->state == state::Standing) {  // standing
+                ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            } else {
+                mem_w16(blk(0x0E), btn::DPad);  // pressed: the whole d-pad
+                ai_set_mode(ai_mode::StopRun);  // stop the run (inlined in the original)
+            }
+            return;
+        }
+        if ((f64)mem_f32(blk(0x74) + 4u * (u32)(s32)g_ai_opp->dir) < 160.0) {  // distance to its corner
+            if (g_ai_self->state == state::Standing) {  // standing
+                ai_set_mode(ai_mode::EngageNearbyOpponent);  // engage (inlined in the original)
+            } else {
+                mem_w16(blk(0x0E), btn::DPad);  // pressed: the whole d-pad
+                ai_set_mode(ai_mode::StopRun);  // stop the run (inlined in the original)
+            }
+        }
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011AD50: mode 81: holds d-pad down while the CPU's z (its point copy) is 330 or more; the
+// mode ends (Think) once z is below 330, and d-pad down is still held that frame.
+// No Mercy: ai_mode_71_walk_down (0x8010761C). No difference found. (Not paired by the group file.)
+void ai_mode_81_walk_down() {
+    if ((f64)mem_f32(A_AI_SELF_POINT_Z) < 330.0)  // the CPU's point copy, z
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+    mem_w16(blk(0x0C), btn::DDown);  // held: d-pad down
+}
+
+// N64 0x8011AFBC: modes 83-86, at a downed opponent.
+// - 83 / 85 press C-left when the opponent is face up (flags8a 0x01), 84 / 86 when face down, then
+//   wait it out (situation 58, then 52 / 58 until standing).
+// - Otherwise (or after) the opponent still on the mat (flags5c 0x200): 83 / 84 go on, 85 / 86 first
+//   get it lying (flags5c 0x400) through mode 23 (the pick-up, coming back to this mode).
+// - Then B, waited out through situation 9.
+// No Mercy: ai_mode_73_c_left_at_downed_opponent (0x80107854). No difference in the logic found.
+// - The on-the-mat and lying tests are flags5c 0x200 / 0x400 (No Mercy flags80 0x08 / 0x10).
+// - The waits are situations 58, 52 (No Mercy 53, 47).
+// - The return mode is block +0x8E (No Mercy +0x86).
+void ai_mode_83_c_left_at_downed_opponent() {
+    switch (mem_s32(blk(0x04))) {  // the step (jump table 0x80156970, steps 0-5)
+    case 0: {
+        s32 mode = mem_s32(blk(0x00));
+        mem_w16(blk(0x8E), ai_mode::Think);  // the return mode
+        bool c_left;
+        if (mode == ai_mode::CLeftAtDownedOpponentVariant1 || mode == ai_mode::CLeftAtDownedOpponentVariant3)
+            c_left = (g_ai_opp->flags8a & flags8a::FaceDown) != 0;  // face up
+        else if (mode == ai_mode::CLeftAtDownedOpponentVariant2 || mode == ai_mode::CLeftAtDownedOpponentVariant4)
+            c_left = !(g_ai_opp->flags8a & flags8a::FaceDown);  // face down
+        else
+            return;
+        if (c_left) {
+            mem_w16(blk(0x0C), btn::CLeft);  // held: C-left
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        } else {
+            mem_w32(blk(0x04), 3);
+        }
+        return;
+    }
+    case 1:
+        if (mem_s32(blk(0x24)) == 58)  // its own situation: the cover approach
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        else
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    case 2: {
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation == 52 || situation == 58)
+            return;
+        if (situation == 1)  // standing
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        else
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    case 3: {
+        u16 opp_flags = g_ai_opp->flags5c;
+        if (!(opp_flags & flags5c::Down)) {  // the opponent no longer on the mat
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        s32 mode = mem_s32(blk(0x00));
+        if (mode < ai_mode::CLeftAtDownedOpponentVariant1)
+            return;
+        if (mode < ai_mode::CLeftAtDownedOpponentVariant3) {  // 83, 84
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        if (mode >= ai_mode::CLeftOrStrikeAtDownedOpponentVariant1)
+            return;
+        if (opp_flags & flags5c::Sitting) {  // 85, 86: lying
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        // ai_set_mode(23) inlined, with the return mode stored after the mode word.
+        mem_w16(blk(0x8E), (u16)mode);  // come back to this mode
+        ai_set_mode(ai_mode::PickUpDownedOpponent);  // the pick-up
+        return;
+    }
+    case 4:
+        if (!(g_ai_opp->flags5c & flags5c::Down)) {  // the opponent no longer on the mat
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        mem_w16(blk(0x0C), btn::B);  // held: B
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 5:
+        if (mem_s32(blk(0x24)) != 9)  // its own situation: the ground strike over
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8011B278: modes 87-91, at a downed opponent.
+// - 88 / 90 C-left when face up, 89 / 91 when face down (90 / 91 first get it lying through mode 23),
+//   as ai_mode_83_c_left_at_downed_opponent.
+// - 87 only the run: a direction away from the opponent (turned a quarter, at even odds either way,
+//   when the CPU is past 150 from the ring centre and that direction is within 768 of the centre's),
+//   walked while standing until past the body distance + 20 (a d-pad already held ends it), then
+//   C-down, and B in reach while running; a rebound (situation 4) goes to mode 132.
+// - The opponent must stay down (situation 15) through the walk.
+// No Mercy: ai_mode_77_c_left_or_strike_at_downed_opponent (0x80107A64). No other difference found.
+// - The distance from the centre is line_xz(centre, own point) and the centre's direction
+//   dir8_to(centre, own point) (No Mercy vec2_len and angle_dir8(vec_xz_angle)).
+// - The angle table is 0x80153C70 (No Mercy 0x8014D238), the d-pad table 0x80153C90.
+// - The walk test is `body + 20 < dist` goes on (No Mercy `dist <= body + 20` walks: differs only for
+//   a NaN).
+// - flags5c 0x200 / 0x400 (No Mercy flags80 0x08 / 0x10); situations 58, 52 (No Mercy 53, 47).
+// - Keep running is mode 132 (No Mercy 119).
+void ai_mode_87_c_left_or_strike_at_downed_opponent() {
+    switch (mem_s32(blk(0x04))) {  // the step (jump table 0x80156988, steps 0-7)
+    case 0: {
+        s32 mode = mem_s32(blk(0x00));
+        mem_w16(blk(0x8E), ai_mode::Think);  // the return mode
+        bool c_left;
+        switch (mode) {  // jump table 0x801569A8 on mode - 87
+        case ai_mode::CLeftOrStrikeAtDownedOpponentVariant1:
+            mem_w32(blk(0x04), 4);  // straight to the run
+            return;
+        case ai_mode::CLeftOrStrikeAtDownedOpponentVariant2: case ai_mode::CLeftOrStrikeAtDownedOpponentVariant4:
+            c_left = (g_ai_opp->flags8a & flags8a::FaceDown) != 0;  // face up
+            break;
+        case ai_mode::CLeftOrStrikeAtDownedOpponentVariant3: case ai_mode::CLeftOrStrikeAtDownedOpponentVariant5:
+            c_left = !(g_ai_opp->flags8a & flags8a::FaceDown);  // face down
+            break;
+        default:
+            return;
+        }
+        if (c_left) {
+            mem_w16(blk(0x0C), btn::CLeft);  // held: C-left
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        } else {
+            mem_w32(blk(0x04), 3);
+        }
+        return;
+    }
+    case 1:
+        if (mem_s32(blk(0x24)) == 58)  // its own situation: the cover approach
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        else
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    case 2: {
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation == 52 || situation == 58)
+            return;
+        if (situation == 1)  // standing
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        else
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    case 3: {
+        u16 opp_flags = g_ai_opp->flags5c;
+        if (!(opp_flags & flags5c::Down)) {  // the opponent no longer on the mat
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        s32 mode = mem_s32(blk(0x00));
+        if (mode < ai_mode::CLeftOrStrikeAtDownedOpponentVariant2)
+            return;
+        if (mode < ai_mode::CLeftOrStrikeAtDownedOpponentVariant4) {  // 88, 89
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        if (mode >= ai_mode::ApproachDownedOpponentAndActVariant1)
+            return;
+        if (opp_flags & flags5c::Sitting) {  // 90, 91: lying
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        // ai_set_mode(23) inlined, with the return mode stored after the mode word.
+        mem_w16(blk(0x8E), (u16)mode);  // come back to this mode
+        ai_set_mode(ai_mode::PickUpDownedOpponent);  // the pick-up
+        return;
+    }
+    case 4: {
+        Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};  // the opponent's point copy
+        Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};  // the CPU's point copy
+        // The ring centre: x and z are zeroed on the stack; y is an unset stack word, which neither
+        // callee reads.
+        Vec3 centre = {0.0f, 0.0f, 0.0f};
+        s32 dir = dir8_to(&opp_point, &self_point);  // dir8 from the opponent to the CPU
+        f32 centre_dist = line_xz(&centre, &self_point, nullptr);  // the CPU's distance from the centre
+        if (150.0 < (f64)centre_dist) {
+            s32 centre_dir = dir8_to(&centre, &self_point);  // dir8 from the centre to the CPU
+            if (abs_i(angle_diff(mem_s32(A_DIR8_ANGLES + 4u * (u32)centre_dir), mem_s32(A_DIR8_ANGLES + 4u * (u32)dir))) < 768)
+                dir = (dir + (chance_check(500) ? 2 : -2)) & 7;  // a quarter turn off the way out
+        }
+        mem_w16(blk(0x10), mem_u16(A_DIR8_BUTTONS + 2u * (u32)dir));  // pending: the d-pad for that direction
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    case 5:
+        if (g_ai_self->state != state::Standing) {  // not standing
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        } else if ((f64)mem_f32(blk(0x84)) + 20.0 < (f64)mem_f32(blk(0x68))) {  // past the body distance + 20
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        } else if (g_ai_self->dpad_held != 0) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        } else {
+            mem_w16(blk(0x0C), mem_u16(blk(0x10)));  // held = pending
+        }
+        if (mem_s32(blk(0x48)) != 15)  // the opponent's situation: no longer down
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    case 6:
+        mem_w16(blk(0x0C), btn::CDown);  // held: C-down (run)
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 7: {
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation == 4) {  // run rebound
+            ai_set_mode(ai_mode::StopRun);  // stop the run (inlined in the original)
+        } else if (situation < 5) {
+            if (situation == 2) {  // running
+                if (mem_f32(blk(0x68)) < mem_f32(blk(0x84))) {  // in reach of its body
+                    mem_w16(blk(0x0E), btn::B);  // pressed: B
+                    mem_w16(blk(0x0C), btn::B);  // held: B
+                }
+            } else {
+                ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            }
+        } else if (situation != 10) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        }
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011BE14: modes 97 / 98, the CPU and its opponent in the same ring zone, on the apron.
+// - Mode 98 first holds d-pad right / left (quarter 0 / 3; other quarters end the mode) until its
+//   d-pad shows it.
+// - Walks until within 30 of the opponent along the side's axis (97: x on zones 0 / 2, z on 1 / 3;
+//   98: always z).
+// - Then, the opponent not bouncing (flags5c 0x01), not in situation 53, and the CPU on the apron
+//   (flags5c 0x10), A with the d-pad toward the opponent's zone side (97) or d-pad right / left by the
+//   opponent's quarter 0 / 3 (98).
+// - Waits out situation 27.
+// No Mercy: ai_mode_87_walk_to_opponent_zone_axis (0x8010838C), not hit_candidates as the group's
+// call-graph pairing says.
+// - Mode 98 is new (its z axis, its step 0 and its d-pad in step 2).
+// - A zone outside 0-3 is not ended here (No Mercy ends it, see the // ? below).
+// - The tests are flags5c 0x01 / 0x10 (No Mercy flags80 0x01 / location 0x02), situations 53 / 27
+//   (No Mercy 48 / 26).
+// - The zone d-pad table is 0x80153C50 (No Mercy 0x8014D218).
+void ai_mode_97_walk_to_opponent_zone_axis() {
+    s32 zone = mem_s16(blk(0x42));  // its own ring zone
+    if (zone != mem_s16(blk(0x54))) {  // not the opponent's
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    s32 mode = mem_s32(blk(0x00));
+    f32 own_axis, opp_axis;  // the axis coordinate of the CPU's and the opponent's point copies (f22 / f20)
+    if (mode == ai_mode::WalkToOpponentZAxis || zone == ring_side::Right || zone == ring_side::Left) {
+        own_axis = mem_f32(A_AI_SELF_POINT_Z);
+        opp_axis = mem_f32(A_AI_OPP_POINT_Z);
+    } else if (zone == ring_side::Far || zone == ring_side::Near) {
+        own_axis = mem_f32(A_AI_SELF_POINT);
+        opp_axis = mem_f32(A_AI_OPP_POINT);
+    } else {
+        // ? the asm leaves f22 / f20 holding the caller's values; the zone comes from ring_zone_of
+        // (0-3), so this is not reached.
+        VP_UNDECOMPILED("zone out of 0-3: the axis values are the caller's f22 / f20");
+    }
+    f32 axis_dist = absf(own_axis - opp_axis);
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0: {
+        if (mode != ai_mode::WalkToOpponentZAxis) {
+            mem_w32(blk(0x04), 1);
+            return;
+        }
+        s32 quarter = mem_s16(blk(0x52));  // the opponent's ring quarter
+        u16 dpad;
+        if (quarter == 0) {
+            dpad = btn::DRight;  // d-pad right
+        } else if (quarter == 3) {
+            dpad = btn::DLeft;  // d-pad left
+        } else {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        mem_w16(blk(0x0C), dpad);  // held
+        // ? a u16 read at +0xA4: the upper half of the s32 dpad_held.
+        if ((u16)((u32)g_ai_self->dpad_held >> 16) & mem_u16(blk(0x0C)))
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    case 1:
+        if (g_ai_self->state != state::Standing) {  // not standing
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if ((f64)axis_dist < 30.0) {
+            mem_w32(blk(0x04), 2);
+            return;
+        }
+        if (mode == ai_mode::WalkToOpponentZAxis) {
+            mem_w16(blk(0x0C), opp_axis < own_axis ? btn::DDown : btn::DUp);  // held: d-pad down / up
+            return;
+        }
+        switch (zone) {
+        case ring_side::Right: case ring_side::Left:
+            mem_w16(blk(0x0C), opp_axis < own_axis ? btn::DDown : btn::DUp);  // held: d-pad down / up
+            return;
+        case ring_side::Far: case ring_side::Near:
+            mem_w16(blk(0x0C), opp_axis < own_axis ? btn::DLeft : btn::DRight);  // held: d-pad left / right
+            return;
+        default:
+            return;
+        }
+    case 2: {
+        if (g_ai_opp->flags5c & flags5c::Busy)
+            return;
+        if (mem_s32(blk(0x48)) == 53) {  // the opponent's situation
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if (!(g_ai_self->flags5c & flags5c::OnApron)) {  // not on the apron
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        mem_w16(blk(0x0E), btn::A);  // pressed: A
+        u16 dpad;
+        if (mode == ai_mode::WalkToOpponentZAxis) {
+            s32 quarter = mem_s16(blk(0x52));  // the opponent's ring quarter
+            if (quarter == 0) {
+                dpad = btn::DRight;  // d-pad right
+            } else if (quarter == 3) {
+                dpad = btn::DLeft;  // d-pad left
+            } else {
+                ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+                return;
+            }
+        } else {
+            dpad = mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)mem_s16(blk(0x54)));  // the d-pad toward the opponent's zone side
+        }
+        mem_w16(blk(0x0C), dpad);  // held
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    case 3:
+        if (mem_s32(blk(0x24)) != 27)  // its own situation: the leap over
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8011C1F8: mode 99, a running attack.
+// - C-down (not with 0x800B5D14 at 4 in zone 0).
+// - Running (situation 2), within the list block's reach (+0x60 of the block at AI +0x94) of the
+//   perceived distance, A (at an opponent in situation 53 the whole d-pad instead).
+// - Ends with situation 27 over.
+// No Mercy: ai_mode_88_run_attack (0x801085D8). (Not paired by the group file; lined up by
+// ai_decide_apron_jump.)
+// - New: step 0 ends the mode (Think) when the byte at 0x800B5D14 is 4 and the CPU's zone (+0x42) is 0.
+// - The situations are 53 / 27 (No Mercy 48 / 26).
+// - The list block pointer is AI +0x94 (No Mercy +0x8C).
+void ai_mode_99_run_attack() {
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0:
+        // ? 0x800B5D14: a byte global (also tested against 4 in the dive code), not known.
+        if (mem_u8(A_ARENA_KIND_B5D14) == arena_kind::RaisedPlaceAtFar && mem_s16(blk(0x42)) == ring_side::Far) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        mem_w16(blk(0x0C), btn::CDown);  // held: C-down (run)
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 1:
+        if (mem_s32(blk(0x24)) != 2) {  // its own situation: not running
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if (mem_f32(blk(0x60)) < mem_f32(mem_u32(blk(0x94)) + 0x60)) {  // perceived distance within the reach
+            if (mem_s32(blk(0x48)) == 53) {  // the opponent's situation
+                mem_w16(blk(0x0E), btn::DPad);  // pressed: the whole d-pad
+                return;
+            }
+            mem_w16(blk(0x0E), btn::A);  // pressed: A
+            mem_w16(blk(0x0C), btn::A);  // held: A
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        }
+        return;
+    case 2:
+        if (mem_s32(blk(0x24)) != 27)  // its own situation: the running move over
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8011CD84: mode 103, a downed opponent (situation 15): runs (C-down) toward the corner of its
+// quarter.
+// - Standing within 60 of that corner goes on.
+// - Then (standing, the opponent still down) holds the way there and presses A once its d-pad shows
+//   it. Situation 28 (the apron move) is the next step's landing.
+// - Under rule 0x10000 an opponent in state 49 (0x31, the TKO check) ends it.
+// No Mercy: ai_mode_92_go_to_corner (0x80108E28). Not paired by the group file; lined up by
+// ai_try_ground_move.
+// - New: the rule 0x10000 / opponent state 49 end in step 2.
+// - The corner is an x / z pair at 0x80153BF0 + 8 x quarter, y unset (No Mercy a Vec3 at 0x8014D1A8
+//   + 12 x quarter); the distance is line_xz (No Mercy dist_to).
+// - The d-pad table is 0x80153C60 (No Mercy 0x8014D228).
+// - The situations are 47 / 28 (No Mercy 42 / 27); stopping the run is mode 132 (No Mercy 119).
+// - Step 2 checks its own situation before the opponent's (same result).
+void ai_mode_103_go_to_corner() {
+    s32 quarter = mem_s16(blk(0x52));  // the opponent's ring quarter
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0: {
+        u16 dpad = (u16)(mem_u16(A_CORNER_DPAD + 2u * (u32)quarter) | btn::CDown);  // the d-pad toward its corner, C-down
+        mem_w16(blk(0x10), dpad);  // pending
+        mem_w16(blk(0x0C), dpad);  // held
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    case 1: {
+        if (mem_s32(blk(0x48)) != 15) {  // the opponent's situation: no longer down
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation == 2)  // running
+            return;
+        if (situation == 1) {  // standing
+            // The quarter's corner; y is an unset stack word, which line_xz does not read.
+            Vec3 corner = {mem_f32(A_RING_CORNERS + 8u * (u32)quarter), 0.0f, mem_f32(A_RING_CORNERS_Z + 8u * (u32)quarter)};
+            Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};  // the CPU's point copy
+            if ((f64)line_xz(&corner, &self_point, nullptr) < 60.0)
+                mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            else
+                mem_w16(blk(0x0C), mem_u16(blk(0x10)));  // held = pending
+            return;
+        }
+        if (situation == 4) {  // run rebound
+            ai_set_mode(ai_mode::StopRun);  // stop the run (inlined in the original)
+            return;
+        }
+        if (situation == 47) {  // leapfrog / run dodge
+            mem_w16(blk(0x0C), mem_u16(blk(0x10)));  // held = pending
+            return;
+        }
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    case 2: {
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation == 28) {  // the apron move
+            mem_w32(blk(0x04), 3);
+            return;
+        }
+        if (situation != 1) {  // not standing
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if (mem_s32(blk(0x48)) != 15) {  // the opponent no longer down
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        if ((g_match_rules & match_rules::PointRule) && g_ai_opp->state == state::TechnicalKnockoutStagger) {  // the opponent in the TKO check (0x31)
+            ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+            return;
+        }
+        mem_w16(blk(0x0C), mem_u16(A_CORNER_DPAD + 2u * (u32)quarter));  // held: the way to the corner
+        if ((u32)g_ai_self->dpad_held & (u32)mem_u16(A_CORNER_DPAD + 2u * (u32)quarter))
+            mem_w16(blk(0x0E), btn::A);  // pressed: A
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011D064: AI mode 104.
+// - Step 0: with flags_ee 0x04 pushes the stick up (AI block +0x13 = 80) and goes on to step 1, else
+//   thinks.
+// - Step 1: in its own situation 1 with flags_ee 0x08 and the opponent within 130 (perceived distance)
+//   goes to mode 2; situation 48 waits; anything else thinks.
+void ai_mode_104_finisher_taunt_then_grapple() {
+    switch (mem_s32(blk(0x04))) {  // the step
+    case 0:
+        if (g_ai_self->flags_ee & flags_ee::FinisherMode) {
+            mem_w8(blk(0x13), 80);  // stick y: up
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+        return;
+    case 1: {
+        s32 situation = mem_s32(blk(0x24));  // its own situation
+        if (situation == 1) {
+            if ((g_ai_self->flags_ee & flags_ee::FinisherTauntBoost) && (f64)mem_f32(blk(0x60)) < 130.0) {  // perceived distance
+                ai_set_mode(ai_mode::GrappleApproach);  // inlined in the asm
+                return;
+            }
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        if (situation == 48)
+            return;
+        ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011D1B8: AI mode 105, a detour that comes back to the mode noted in AI block +0x8E.
+// - Step 0: holds L (0x20).
+// - Step 1: its own situation 22 goes on to step 2, anything else clears the return mode and thinks.
+// - Step 2: waits through situation 22, then sets the return mode (step 1 of it when that mode is 2).
+void ai_mode_105_corner_set_up() {
+    s32 step = mem_s32(blk(0x04));
+    switch (step) {
+    case 0:
+        mem_w16(blk(0x0C), btn::L);  // held: L
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 1:
+        if (mem_s32(blk(0x24)) == 22) {  // its own situation
+            mem_w32(blk(0x04), 2);
+            return;
+        }
+        mem_w16(blk(0x8E), ai_mode::Think);  // the return mode
+        ai_set_mode(ai_mode::Think);         // think (inlined in the asm)
+        return;
+    case 2:
+        if (mem_s32(blk(0x24)) == 22)
+            return;
+        ai_set_mode(mem_s16(blk(0x8E)));  // the return mode (inlined in the asm)
+        if (mem_s16(blk(0x8E)) == ai_mode::GrappleApproach)      // return mode 2: resume it at step 1 (the asm compares with the step, 2)
+            mem_w32(blk(0x04), 1);
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8011D9B0: AI mode 111, a detour that comes back to the mode noted in AI block +0x8E (modes 4 /
+// 5 set it).
+// - Step 0: walks at the opponent (the d-pad toward its point from 0x80153C90) and moves on to step 1
+//   within 90; thinks when the opponent's state is no longer the one noted at +0x56 (the d-pad is
+//   written all the same).
+// - Step 1: holds L (0x20).
+// - Step 2: its own situation 56 goes on to step 3, anything else clears the return mode and thinks.
+// - Step 3: waits through situation 56, then sets the return mode, at step 1 for mode 2 and step 4 for
+//   modes 4 / 5.
+void ai_mode_111_ropes_l_move() {
+    switch (mem_s32(blk(0x04))) {
+    case 0: {
+        if ((f64)mem_f32(blk(0x68)) < 90.0)  // the distance to the opponent
+            mem_w32(blk(0x04), 1);
+        if (mem_s16(blk(0x56)) != g_ai_opp->state)  // the opponent's state when the mode was set
+            ai_set_mode(ai_mode::Think);                          // think (inlined in the asm)
+        // The CPU's and the opponent's point_120 copies (No Mercy A_AI_SELF_POINT / A_AI_OPP_POINT).
+        Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+        Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};
+        s32 direction = dir8_to(&self_point, &opp_point);  // dir8_to
+        mem_w16(blk(0x0C), mem_u16(A_DIR8_BUTTONS + 2u * (u32)direction));  // held: that direction's d-pad bits
+        return;
+    }
+    case 1:
+        mem_w16(blk(0x0C), btn::L);  // held: L
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    case 2:
+        if (mem_s32(blk(0x24)) == 56) {  // its own situation
+            mem_w32(blk(0x04), 3);
+            return;
+        }
+        mem_w16(blk(0x8E), ai_mode::Think);  // the return mode
+        ai_set_mode(ai_mode::Think);         // think (inlined in the asm)
+        return;
+    case 3: {
+        if (mem_s32(blk(0x24)) == 56)
+            return;
+        ai_set_mode(mem_s16(blk(0x8E)));  // the return mode (inlined in the asm)
+        s16 return_mode = mem_s16(blk(0x8E));
+        if (return_mode == ai_mode::GrappleApproach) {
+            mem_w32(blk(0x04), 1);
+            return;
+        }
+        // the asm tests return_mode >= 2, < 6, >= 4
+        if (return_mode == ai_mode::LineUpAndRunIn || return_mode == ai_mode::LineUpAndRunInAlternate)
+            mem_w32(blk(0x04), 4);
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011E540: AI mode 116, the attacker's side of the strikes on a downed opponent.
+// - Step 0: a timer (AI block +0x18) of 3-6 frames (rand_pool_next & 3, + 3).
+// - Step 1: waits through its own situation 39 (getting on); in situation 40 counts the timer down, and
+//   once it is below 0 (it is not reset, so from then on every frame) while its state waits at step 2:
+//   - A by the chance ai_ground_strikes_a_chance gives (from the opponent),
+//   - else by the chance ai_ground_strikes_taunt_chance gives (falls with the opponent's health, AI
+//     block +0x4C) the stick for a taunt while mounting (ai_stick_taunt),
+//   - else B with a d-pad direction picked from the table at 0x80153040.
+// - Any other situation: think.
+void ai_mode_116_ground_strikes() {
+    switch (mem_s32(blk(0x04))) {
+    case 0: {
+        s32 roll = rand_pool_next();
+        mem_w32(blk(0x18), (u32)((roll & 3) + 3));  // the mode's own timer
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    case 1: {
+        s32 own = mem_s32(blk(0x24));  // its own situation
+        if (own == 39)
+            return;
+        if (own != 40) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        s32 timer = mem_s32(blk(0x18)) - 1;
+        mem_w32(blk(0x18), (u32)timer);
+        if (timer >= 0)
+            return;
+        if (g_ai_self->state_step != 2)
+            return;
+        if (chance_check(ai_ground_strikes_a_chance())) {
+            mem_w16(blk(0x0E), btn::A);  // pressed: A
+            return;
+        }
+        if (chance_check(ai_ground_strikes_taunt_chance())) {
+            ai_stick_taunt();
+            return;
+        }
+        mem_w16(blk(0x0E), btn::B);                  // pressed: B
+        mem_w16(blk(0x0C), ai_pick_dpad(A_AI_GUARD_DPAD_LIST));  // held: a d-pad direction (inlined in the asm)
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011E6DC: a per-mille chance from the table 0x80153380 (s16) by the opponent's
+// strikes_defender_guard_count value (capped at 3), x 1.5 when the block's +0x90 record has bit 0x8000 in its word
+// +0x1FDC (opponent at flags8a 0x01) / +0x1F9C (otherwise) or the CPU's finisher (0x80175130) is 254
+// / 252.
+s32 ai_ground_strikes_a_chance() {
+    s32 guard_count = strikes_defender_guard_count(g_ai_opp->slot);
+    if (!(guard_count < 4))
+        guard_count = 3;
+    f32 factor = 1.0f;
+    if (g_ai_opp->flags8a & flags8a::FaceDown) {
+        if ((mem_u32(mem_u32(blk(0x90)) + 8156) & 0x8000) ||
+            mem_u32(A_AI_FINISHER + 4u * (u32)(s32)g_ai_self->slot) == 254)  // the slot's finisher
+            factor = 1.5f;
+    } else {
+        if ((mem_u32(mem_u32(blk(0x90)) + 8092) & 0x8000) ||
+            mem_u32(A_AI_FINISHER + 4u * (u32)(s32)g_ai_self->slot) == 252)  // the slot's finisher
+            factor = 1.5f;
+    }
+    return (s32)((f32)mem_s16(0x80153380 + 2u * (u32)guard_count) * factor);
+}
+
+// N64 0x8011E7E4: a per-mille chance from the perceived health of the opponent (block +0x4C, capped
+// at 250): (250 - it) / 25 x the factor of the CPU's trait 0x80175B52 (f32 table 0x80153388), x 10.
+s32 ai_ground_strikes_taunt_chance() {
+    s32 health = mem_s16(blk(0x4C));
+    if (!(health < 251))
+        health = 250;
+    s32 steps = (250 - health) / 25;
+    f32 factor = mem_f32(0x80153388 + 4u * (u32)(s32)mem_s8(A_AI_TRAIT_39));
+    s32 scaled = (s32)((f32)steps * factor);
+    return scaled * 10;
+}
+
+// N64 0x8011E9A8: AI mode 117, the defender's side of the strikes on a downed opponent.
+// - Waits through its own situation 41.
+// - In situation 42, while the attacker is at step 4 of its state:
+//   - against a blow with the attacker's state_flags 0x200 (the mounting taunt), by the skill chance
+//     (AI block +0x20) a 2-frame timer then the stick up (+0x13 = 80) every frame while that lasts
+//     (step 1), else step 2, which waits for it to end;
+//   - against any other blow a d-pad direction picked each frame from the table at 0x80153040 (the
+//     guard).
+// - Back at step 0 once the attacker leaves step 4 or the bit clears.
+// - Out of situation 42 (41 at step 0): think.
+void ai_mode_117_ground_strikes_defend() {
+    switch (mem_s32(blk(0x04))) {
+    case 0: {
+        s32 own = mem_s32(blk(0x24));  // its own situation
+        if (own == 41)
+            return;
+        if (own != 42) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        Wrestler *o = g_ai_opp;
+        if (o->state_step != 4)
+            return;
+        if (o->state_flags & 0x200) {
+            if (chance_check(mem_s32(blk(0x20)))) {  // skill
+                mem_w32(blk(0x18), 2);  // the mode's own timer
+                mem_w32(blk(0x04), 1);
+            } else {
+                mem_w32(blk(0x04), 2);
+            }
+            return;
+        }
+        mem_w16(blk(0x0C), ai_pick_dpad(A_AI_GUARD_DPAD_LIST));  // held: a d-pad direction (inlined in the asm)
+        return;
+    }
+    case 1: {
+        if (mem_s32(blk(0x24)) != 42) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        s32 timer = mem_s32(blk(0x18)) - 1;
+        mem_w32(blk(0x18), (u32)timer);
+        if (timer >= 0)
+            return;
+        Wrestler *o = g_ai_opp;
+        if (o->state_step == 4 && (o->state_flags & 0x200)) {
+            mem_w8(blk(0x13), 80);  // stick y: up
+            return;
+        }
+        mem_w32(blk(0x04), 0);
+        return;
+    }
+    case 2: {
+        if (mem_s32(blk(0x24)) != 42) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        Wrestler *o = g_ai_opp;
+        if (o->state_step != 4) {
+            mem_w32(blk(0x04), 0);
+            return;
+        }
+        if (!(o->state_flags & 0x200))
+            mem_w32(blk(0x04), 0);
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011F4A0: AI modes 124 / 125: in a lock-up (its own situation 13) with flags78 0x80, holds
+// and presses L (0x20, mode 124) or C-up (0x08, any other mode); otherwise thinks.
+void ai_mode_124_lockup_whip() {
+    if (mem_s32(blk(0x24)) == 13 && (g_ai_self->flags78 & flags78::Rear)) {
+        u16 button = mem_s32(blk(0x00)) == ai_mode::LockupWhip ? btn::L : btn::CUp;  // L / C-up
+        mem_w16(blk(0x0E), button);  // pressed
+        mem_w16(blk(0x0C), button);  // held
+        return;
+    }
+    ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+}
+
+// N64 0x8011F538: AI mode 126.
+// - Step 0: thinks with SPECIAL (flags_ee 0x02) or the trait byte 0x80175B52 == 2, or unless the slot's
+//   animation for move 232 (0x80090880 + 1096 x slot) is of one of twelve styles (the s16 table at
+//   0x8016D0B0, + 8278: 12776-12778, 12780, 12926, 12929, 12930, 12932, 12933, 13086-13088).
+//   Else presses C-down (4) and holds C-down with the d-pad from 0x80153C68 for the opponent's ring
+//   quarter (AI block +0x52) when the CPU is more than 100 from the corner opposite it (+0x74 by
+//   quarter ^ 2), else for quarter ^ 1; step 1.
+// - Step 1, by its own situation: 4 goes to mode 132, 2 pushes the stick up (+0x13 = 80), 48 waits,
+//   anything else thinks.
+void ai_mode_126_special_move() {
+    switch (mem_s32(blk(0x04))) {
+    case 0: {
+        Wrestler *cpu = g_ai_self;
+        if ((cpu->flags_ee & flags_ee::Special) || mem_s8(A_AI_TRAIT_39) == 2) {  // SPECIAL; a trait byte
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        // The slot's animation for move 232 (the per-slot table at 0x800906B0, entry 232), then its
+        // style in the s16 table at 0x8016D0B0; the asm adds 8278 before comparing.
+        s16 anim = mem_s16(0x80090880 + 1096u * (u32)(s32)cpu->slot);
+        s32 style = mem_s16(A_STYLE_ANIMS + 2u * (u32)(s32)anim) + 8278;
+        switch (style) {
+        case 12776: case 12777: case 12778: case 12780:
+        case 12926: case 12929: case 12930: case 12932: case 12933:
+        case 13086: case 13087: case 13088:
+            break;
+        default:
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        u16 quarter = mem_u16(blk(0x52));  // the opponent's ring quarter
+        mem_w16(blk(0x0E), btn::CDown);       // pressed: C-down
+        // the distance to the opposite corner
+        f32 corner_dist = mem_f32(blk(0x74) + 4u * (u32)(s32)(s16)(quarter ^ 2));
+        s32 dpad_quarter = (100.0 < (f64)corner_dist) ? (s32)(s16)quarter : (s32)(s16)(quarter ^ 1);
+        // held: that d-pad + C-down
+        mem_w16(blk(0x0C), (u16)(mem_u16(A_CORNER_IN_DPAD + 2u * (u32)dpad_quarter) | btn::CDown));
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        return;
+    }
+    case 1: {
+        s32 own = mem_s32(blk(0x24));  // its own situation
+        if (own == 4) {
+            ai_set_mode(ai_mode::StopRun);  // inlined in the asm
+            return;
+        }
+        if (own == 2) {
+            mem_w8(blk(0x13), 80);  // stick y: up
+            return;
+        }
+        if (own == 48)
+            return;
+        ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// N64 0x8011FB20: AI mode 128.
+// - Step 0: needs the opponent in situation 46 (AI block +0x48), else thinks; a timer (+0x18) of the
+//   opponent's anim_frames_left - 6 - the s16 at +4 of the slot's list block (+0x94).
+// - Step 1: until the timer runs out, beyond 130 the d-pad toward the opponent (0x80153C90); then holds
+//   B and goes on to step 2.
+// - Step 2: its own situation 8, holding B while in state 34; any other situation thinks.
+void ai_mode_128_timed_follow_up_strike() {
+    switch (mem_s32(blk(0x04))) {
+    case 0: {
+        if (mem_s32(blk(0x48)) != 46) {  // the opponent's situation
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        s32 frames_left = g_ai_opp->anim_frames_left;
+        mem_w32(blk(0x18), (u32)frames_left);  // the mode's own timer (written twice by the original)
+        mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+        mem_w32(blk(0x18), (u32)(frames_left - 6 - mem_s16(mem_u32(blk(0x94)) + 4)));  // +0x94: the slot's list block
+        return;
+    }
+    case 1: {
+        s32 timer = mem_s32(blk(0x18)) - 1;
+        mem_w32(blk(0x18), (u32)timer);
+        if (timer < 0) {
+            mem_w16(blk(0x0C), btn::B);  // held: B
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        if (130.0 < (f64)mem_f32(blk(0x68))) {  // the distance to the opponent
+            // The CPU's and the opponent's point_120 copies (No Mercy A_AI_SELF_POINT / A_AI_OPP_POINT).
+            Vec3 self_point = {mem_f32(A_AI_SELF_POINT), mem_f32(A_AI_SELF_POINT_Y), mem_f32(A_AI_SELF_POINT_Z)};
+            Vec3 opp_point = {mem_f32(A_AI_OPP_POINT), mem_f32(A_AI_OPP_POINT_Y), mem_f32(A_AI_OPP_POINT_Z)};
+            s32 direction = dir8_to(&self_point, &opp_point);  // dir8_to
+            mem_w16(blk(0x0C), mem_u16(A_DIR8_BUTTONS + 2u * (u32)direction));  // held: that direction's d-pad bits
+        }
+        return;
+    }
+    case 2:
+        if (mem_s32(blk(0x24)) != 8) {  // its own situation
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        if (g_ai_self->state == state::Strike)
+            mem_w16(blk(0x0C), btn::B);  // held: B
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x801207D8: AI mode 132: in its own situation 2 presses all four d-pad bits (0x0F00); waits
+// through situation 4; anything else thinks.
+void ai_mode_132_stop_run() {
+    s32 own = mem_s32(blk(0x24));  // its own situation
+    if (own == 2) {
+        mem_w16(blk(0x0E), btn::DPad);  // pressed: all four d-pad bits
+        return;
+    }
+    if (own == 4)
+        return;
+    ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+}
+
+// N64 0x80120848: AI mode 133.
+// - Step 0: in ring zone 0 and in ring quarter 0 / 3 (AI block +0x40), notes the d-pad 0x200 / 0x100
+//   as pending (+0x10) and goes on, else thinks.
+// - Step 1: in its own situation 1 holds the pending d-pad; situation 64 goes on to step 2; else thinks.
+// - Step 2 (in 64): within 160 (perceived) of an opponent in situation 11 or 8, by the skill chance
+//   step 3, else step 4.
+// - Step 3 (in 64): holds L (0x20) against situation 11, R (0x10) against 8.
+// - Step 4: waits through 64.
+// - Out of 64 at steps 2-4: think.
+void ai_mode_133_go_to_place_40() {
+    switch ((u32)mem_s32(blk(0x04))) {  // jump table 0x80156BB0, steps 0-4
+    case 0: {
+        if (g_ai_self->ring_zone == ring_side::Far) {
+            s16 quarter = mem_s16(blk(0x40));  // its ring quarter
+            u16 dpad;
+            if (quarter == 0)
+                dpad = btn::DLeft;
+            else if (quarter == 3)
+                dpad = btn::DRight;
+            else {
+                ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+                return;
+            }
+            mem_w16(blk(0x10), dpad);  // pending d-pad
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+        return;
+    }
+    case 1: {
+        s32 own = mem_s32(blk(0x24));  // its own situation
+        if (own == 1) {
+            mem_w16(blk(0x0C), mem_u16(blk(0x10)));  // held = pending
+            return;
+        }
+        if (own == 64) {
+            mem_w32(blk(0x04), (u32)(mem_s32(blk(0x04)) + 1));
+            return;
+        }
+        ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+        return;
+    }
+    case 2: {
+        if (mem_s32(blk(0x24)) != 64) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        if (!((f64)mem_f32(blk(0x60)) < 160.0))  // perceived distance
+            return;
+        s32 opp_situation = mem_s32(blk(0x48));  // the opponent's situation
+        if (!(opp_situation == 11 || opp_situation == 8))
+            return;
+        if (chance_check(mem_s32(blk(0x20))))  // skill
+            mem_w32(blk(0x04), 3);
+        else
+            mem_w32(blk(0x04), 4);
+        return;
+    }
+    case 3:
+        if (mem_s32(blk(0x24)) != 64) {
+            ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+            return;
+        }
+        if (mem_s32(blk(0x48)) == 11)
+            mem_w16(blk(0x0C), btn::L);  // held: L
+        if (mem_s32(blk(0x48)) == 8)
+            mem_w16(blk(0x0C), btn::R);  // held: R
+        return;
+    case 4:
+        if (mem_s32(blk(0x24)) == 64)
+            return;
+        ai_set_mode(ai_mode::Think);  // think (inlined in the asm)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x80120A88: AI mode 134: holds button 0x400 every frame (AI block +0x0C).
+// - Not standing (own situation 1) or without flags5c 0x40, or once the CPU's dpad_held has 0x400:
+//   mode 0 (think).
+// - Else, within 160 (perceived distance, +0x60), on a skill roll, and with the opponent targeting the
+//   CPU (its opponent is the CPU's slot): an opponent in situation 2, 3 or 8 gives mode 7, in 11 mode 24.
+// - Otherwise the mode carries on.
+void ai_mode_134_walk_down_from_place_40() {
+    mem_w16(blk(0x0C), btn::DDown);  // held
+    if (mem_s32(blk(0x24)) != 1 || !(g_ai_self->flags5c & flags5c::RaisedPlace)) {  // its own situation: standing
+        ai_set_mode(ai_mode::Think);  // think (inlined in the original)
+        return;
+    }
+    if (g_ai_self->dpad_held & 0x400) {
+        ai_set_mode(ai_mode::Think);  // think (inlined)
+        return;
+    }
+    if (!((f64)mem_f32(blk(0x60)) < 160.0))  // the perceived distance
+        return;
+    if (!chance_check(mem_s32(blk(0x20))))  // skill
+        return;
+    if (g_ai_opp->opponent != g_ai_self->slot)
+        return;
+    s32 opp_situation = mem_s32(blk(0x48));  // the opponent's situation
+    if (opp_situation == 8 || opp_situation == 2 || opp_situation == 3)
+        ai_set_mode(ai_mode::ShortBlockHold);  // inlined
+    else if (opp_situation == 11)
+        ai_set_mode(ai_mode::PressLButton);  // inlined
+}
+
+// N64 0x8013F5B0: the direction from `from` to `to` as one of eight (angle + 256 over 512, the
+// angle being line_xz's, 4096 to a turn).
+s32 dir8_to(const Vec3 *from, const Vec3 *to) {
+    struct { f32 dx, dist, dz; s32 angle; } seg;
+    line_xz(from, to, &seg);
+    s32 biased = seg.angle + 4352;
+    if (biased < 0)
+        biased = seg.angle + 4863;
+    return (biased >> 9) & 7;
+}
 }  // namespace vpw2

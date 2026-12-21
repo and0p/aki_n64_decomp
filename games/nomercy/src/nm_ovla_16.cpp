@@ -1,6 +1,6 @@
 // ovl_a 0x800EA774-0x800EBB68 (shared menu / mode code, first overlay slot): the menu transition-step machine (fades,
 // prompts and exits between menu screens, run by the ovl_c menu loop 0x80111158 while step 0x800A872C is non-zero) and
-// two in-place array shuffles. Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// two in-place array shuffles. Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovla_16.h"
 #include "nm_main_attires.h"
 #include "nm_main_hands_sfx.h"

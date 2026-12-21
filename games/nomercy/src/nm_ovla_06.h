@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_06.cpp: ovl_a (shared menu / mode code) colour-indexed texture display-list loaders
 // (0x800DF938-0x800E0C80): TLUT + CI texture block loads, tile set-ups without a texel load, the texture header
-// split and the texture-slot table. Static decomp, not yet run against a recording.
+// split and the texture-slot table.
 #pragma once
 #include "nm_funcs.h"
 

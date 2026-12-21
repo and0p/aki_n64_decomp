@@ -10,7 +10,7 @@ proto = "void state_00_pre_bell()"
 desc = "Handler of state 0x00, the match start before the bell: only calls state_00_body (entrance pose slot 146 until the bell, then stand or the apron for the illegal tag partner)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_stand.cpp"
 decompiled = "full"
 notes = "Renamed from state_00_intro (2026-12-10): checked against this game's code."
 
@@ -32,9 +32,9 @@ name = "state_02_apron_corner_walk"
 proto = "void state_02_apron_corner_walk()"
 desc = "State 0x02 handler: turning round the corner at the end of the apron: plays 3362 / 3363 by direction, then at its end apron_walk, faces the next side, plays 3335 and returns to standing (0x01). Revenge plays other animations and goes to settle (0x2B)."
 status = "likely"
-pair = { game = "revenge", addr = 0x8009E55C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x8009E55C, method = "decompiled against it (games/worldtour/src/wt_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 notes = "Renamed from state_02_apron_turn (2026-12-10): checked against this game's code."
 
@@ -92,9 +92,9 @@ name = "state_07_running_shoulder_block"
 proto = "void state_07_running_shoulder_block()"
 desc = "State 0x07 handler: calls its body, which starts the running attack (move slot 125 / 126, or 128 at a cornered or running opponent), tests the hit and ends in 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x8009F73C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x8009F73C, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_07_running_attack (2026-12-10): checked against this game's code."
 
@@ -116,9 +116,9 @@ name = "state_09_turnbuckle_perch"
 proto = "void state_09_turnbuckle_perch()"
 desc = "State 0x09 handler: calls its body for a wrestler perched on the turnbuckle (from C-down toward a corner), leading to the dive states."
 status = "likely"
-pair = { game = "revenge", addr = 0x8009F80C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x8009F80C, method = "decompiled against it (games/worldtour/src/wt_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_aerial.cpp"
 decompiled = "full"
 notes = "Renamed from state_09_turnbuckle (2026-12-10): checked against this game's code."
 
@@ -212,9 +212,9 @@ name = "state_12_run_knockout_fall"
 proto = "void state_12_run_knockout_fall()"
 desc = "State 0x12, a wrestler who ran into a ring post on the floor: plays 3314, then takes generic move 10's hit with the opponent as attacker, goes neutral by pose and checks the aftermath. No move statistics for the opponent, unlike Revenge."
 status = "likely"
-pair = { game = "revenge", addr = 0x8009FC0C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x8009FC0C, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_12_post_crash_floor (2026-12-10): checked against this game's code."
 
@@ -236,9 +236,9 @@ name = "state_14_turning_in_corner"
 proto = "void state_14_turning_in_corner()"
 desc = "State 0x14, a crash into the corner: the wrestler is put on its corner spot, plays 3008 while turning toward the side's angle, then generic move 12 hits it and it faces the side's second angle and settles (0x27)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A0044, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A0044, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
 notes = "Renamed from state_14 (2026-12-10): checked against this game's code."
 
@@ -248,9 +248,9 @@ name = "state_15_corner_rebound_strike"
 proto = "void state_15_corner_rebound_strike()"
 desc = "State 0x15 handler: calls its body, the counter strike out of the corner after a whip when A was pressed on the way."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A0194, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A0194, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_15 (2026-12-10): checked against this game's code."
 
@@ -272,7 +272,7 @@ proto = "void state_17_special_pose()"
 desc = "State 0x17, the SPECIAL activation pose: marks SPECIAL as shown (flags_lo 0x2000), drops a held weapon and plays 3421 (3422 on the apron); run, R, strike, grapple, L or C-up input cuts it short, else it settles (0x27) at the end."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_stand.cpp"
 decompiled = "full"
 
 [[func]]
@@ -281,9 +281,9 @@ name = "state_18_ducking_runner"
 proto = "void state_18_ducking_runner()"
 desc = "State 0x18, L against a runner: plays move 145; a running opponent passing within 90 inside the move's frame window is sent to state 0x19 (tripped) and the wrestler gains the move's spirit; settles (0x27) at the end of the animation."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A110C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A110C, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_18_trip_runner (2026-12-10): checked against this game's code."
 
@@ -327,9 +327,9 @@ name = "state_1E_strong_strike"
 proto = "void state_1E_strong_strike()"
 desc = "State 0x1E handler: calls its body, the strong (held) strike (slot 123 / 124)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A1588, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A1588, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -338,9 +338,9 @@ name = "state_1F_strike_at_runner"
 proto = "void state_1F_strike_at_runner()"
 desc = "State 0x1F handler: calls its body, a strike at a whipped opponent running back."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A15A4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A15A4, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_1F_strike_runner (2026-12-10): checked against this game's code. Renamed from state_1F_strike_at_returning_whipped_runner (2026-12-20): the setter needs only a running opponent, whipped or not."
 
@@ -350,9 +350,9 @@ name = "state_20_get_up_attack"
 proto = "void state_20_get_up_attack()"
 desc = "State 0x20 handler: calls its body, the get-up attack (slot 157) from a kneel."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A15C0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A15C0, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_20_getup_attack (2026-12-10): checked against this game's code."
 
@@ -362,9 +362,9 @@ name = "state_21_weapon_swing_light"
 proto = "void state_21_weapon_swing_light()"
 desc = "Handler of states 0x21 and 0x22: calls their shared body, a weapon swing (light or hard). Revenge's handler likewise serves both swing states under the light-swing name."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A15DC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A15DC, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_21_weapon_swing (2026-12-10): checked against this game's code."
 
@@ -374,9 +374,9 @@ name = "state_23_weapon_ground_attack"
 proto = "void state_23_weapon_ground_attack()"
 desc = "Handler of states 0x23, 0x4E and 0x4F (attacks on a downed opponent): only calls state_23_ground_attack_body."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3ED4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3ED4, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_23_ground_attack (2026-12-10): checked against this game's code."
 
@@ -386,9 +386,9 @@ name = "state_24_knocked_down"
 proto = "void state_24_knocked_down()"
 desc = "State 0x24 handler: calls its body, the reaction to a landed hit (flinch, stagger or knockdown by the hit bits), ending in a neutral pose or a rope / corner state."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A1630, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A1630, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_24_hit_reaction (2026-12-10): checked against this game's code."
 
@@ -410,9 +410,9 @@ name = "state_26_bleeding_stagger"
 proto = "void state_26_bleeding_stagger()"
 desc = "State 0x26: starts the wrestler bleeding (flags, blood_apply), plays a fall (3316 / 3317) or the end pose's lying animation then 3321 / 3322, and at the end hands off to wrestler_neutral_by_pose."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A1B94, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A1B94, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_26 (2026-12-10): checked against this game's code."
 
@@ -529,9 +529,9 @@ name = "state_30_pin_start_defender"
 proto = "void state_30_pin_start_defender()"
 desc = "Handler of state 0x30, the wrestler being covered; only calls its body (0x800CF584)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A2D6C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A2D6C, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_30_cover_defender (2026-12-10): checked against this game's code."
 
@@ -670,9 +670,9 @@ name = "state_3C_get_up"
 proto = "void state_3C_get_up()"
 desc = "State 0x3C handler: calls its body, getting up from the mat (with optional kneel, taunt, get-up attack, or straight into a grapple or strike)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3380, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3380, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -692,9 +692,9 @@ name = "state_3E_lockup_attacker"
 proto = "void state_3E_lockup_attacker()"
 desc = "State 0x3E handler: calls its body, the attacker's side of the grapple lock-up."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A33B8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A33B8, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_3E_grapple (2026-12-10): checked against this game's code."
 
@@ -704,9 +704,9 @@ name = "state_3F_lockup_defender"
 proto = "void state_3F_lockup_defender()"
 desc = "State 0x3F handler: calls its body, the defender's side of the grapple lock-up."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A33D4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A33D4, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_3F_grappled (2026-12-10): checked against this game's code."
 
@@ -716,9 +716,9 @@ name = "state_40_lockup_struggle_attacker"
 proto = "void state_40_lockup_struggle_attacker()"
 desc = "State 0x40 handler: calls its body, the attacker's side of the lock-up struggle (button-mash test of strength; the winner gets move slot 82)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A33F0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A33F0, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_40_strength_test (2026-12-10): checked against this game's code."
 
@@ -728,9 +728,9 @@ name = "state_41_lockup_struggle_defender"
 proto = "void state_41_lockup_struggle_defender()"
 desc = "State 0x41 handler: calls its body, the defender's side of the lock-up struggle."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A340C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A340C, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_41_strength_test_def (2026-12-10): checked against this game's code."
 
@@ -740,9 +740,9 @@ name = "state_44_strike_exchange_attacker"
 proto = "void state_44_strike_exchange_attacker()"
 desc = "State 0x44 handler: calls its body, the attacker's strike combo from a strong front grapple (slots 187-189, ending in a finishing move)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A37A8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A37A8, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_44_strike_combo (2026-12-10): checked against this game's code."
 
@@ -752,9 +752,9 @@ name = "state_45_strike_exchange_defender"
 proto = "void state_45_strike_exchange_defender()"
 desc = "State 0x45 handler: calls its body, the receiver of the strike combo, who may counter it."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A37C4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A37C4, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_45_strike_combo_received (2026-12-10): checked against this game's code."
 
@@ -788,9 +788,9 @@ name = "state_48_catch_whipped_runner_attacker"
 proto = "void state_48_catch_whipped_runner_attacker()"
 desc = "State 0x48 handler, the wrestler catching a whipped runner: starts the catch move (move_num - 4) and at the animation's end lands the hit, ends the move and, unless move_followup chains another, releases the pair and settles (0x27). Revenge starts move_num + 1 and counts the move instead of wrestler_end_move."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3818, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3818, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_48_catch_runner (2026-12-10): checked against this game's code."
 
@@ -800,9 +800,9 @@ name = "state_49_catch_whipped_runner_defender"
 proto = "void state_49_catch_whipped_runner_defender()"
 desc = "State 0x49 handler, the runner caught by state 0x48: plays the catcher's move animation 1 placed against him, then at the end settles its pose and runs move_aftermath_check."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3970, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3970, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_49_caught_runner (2026-12-10): checked against this game's code."
 
@@ -812,9 +812,9 @@ name = "state_4A_chain_move_attacker"
 proto = "void state_4A_chain_move_attacker()"
 desc = "State 0x4A, the attacker of the move that ends a strike combo: follows the opponent, plays the reversal when the opponent reverses at the reversal frame, lands the hit on the last frame, and at the end either follows up or settles (0x27) and drops the grapple lead."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3A74, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3A74, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_4A_combo_move (2026-12-10): checked against this game's code."
 
@@ -824,9 +824,9 @@ name = "state_4B_chain_move_defender"
 proto = "void state_4B_chain_move_defender()"
 desc = "State 0x4B, the receiver of the combo-ending move: follows the attacker and swaps roles to 0x4A when the attacker is reversed; at the end goes neutral by pose and checks the aftermath."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3BFC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3BFC, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_4B_combo_received (2026-12-10): checked against this game's code."
 
@@ -836,9 +836,9 @@ name = "state_4C_carry_move_attacker"
 proto = "void state_4C_carry_move_attacker()"
 desc = "State 0x4C handler, attacker of a follow-on move (a chained move from move_followup, or the test-of-strength winner's move): the pair follows the opponent, the hit lands with 1 frame left, and at the end, unless another move chains, it settles (0x27) and releases the pair."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3D74, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3D74, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_4C_chain_move (2026-12-10): checked against this game's code."
 
@@ -848,9 +848,9 @@ name = "state_4D_carry_move_defender"
 proto = "void state_4D_carry_move_defender()"
 desc = "State 0x4D, the receiver of a chained (carry) move: follows the opponent and at the end of the animation goes neutral by pose and checks the aftermath with the opponent as attacker."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3E54, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3E54, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_4D_chain_received (2026-12-10): checked against this game's code."
 
@@ -860,9 +860,9 @@ name = "state_50_hit_while_down"
 proto = "void state_50_hit_while_down()"
 desc = "State 0x50, the receiver knocked down by a dive: plays 3184 (3185 face down), takes rec_c's move hit, then goes down (0x28) with escape lowered by 15 and runs the aftermath. Two steps here, without Revenge's lying-settle step."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3EF0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3EF0, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_50_dive_knockdown (2026-12-10): checked against this game's code."
 
@@ -885,7 +885,7 @@ proto = "void state_52_strike_counter_defender()"
 desc = "State 0x52, the striker whose strike was caught: plays the receiving part of the blocker's counter move placed against it, then goes neutral by pose and checks the aftermath."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_counter.cpp"
 decompiled = "full"
 notes = "Renamed from state_52_strike_countered (2026-12-10): checked against this game's code."
 
@@ -907,9 +907,9 @@ name = "state_54_drop_down"
 proto = "void state_54_drop_down()"
 desc = "Handler of state 0x54 (through the ropes: from the ring out, from the apron down, and the end of a roll-out): only calls state_54_ropes_a_body."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A4E68, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A4E68, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_54_ropes_a (2026-12-10): checked against this game's code."
 
@@ -943,9 +943,9 @@ name = "state_57_running_move_off_the_side"
 proto = "void state_57_running_move_off_the_side()"
 desc = "Handler of state 0x57 (running dive to the floor): only calls state_57_dive_outside_body."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A4EBC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A4EBC, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_57_dive_outside (2026-12-10): checked against this game's code."
 
@@ -955,9 +955,9 @@ name = "state_58_rope_taunt"
 proto = "void state_58_rope_taunt()"
 desc = "Handler of state 0x58 (at the ropes from inside the ring): only calls state_58_body, which slides into place and then, with header trait 0x8000, does move slot 175 over the ropes to the floor with its hit test and flight, otherwise a pose and generic move 14 on itself."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A4ED8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A4ED8, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_58 (2026-12-10): checked against this game's code."
 
@@ -967,9 +967,9 @@ name = "state_59_apron_dive_move271"
 proto = "void state_59_apron_dive_move271()"
 desc = "Handler of state 0x59, an attack from the apron down to the floor (move slot 176); only calls its body (0x800BEFE0)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A4F10, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A4F10, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_59 (2026-12-10): checked against this game's code."
 
@@ -979,9 +979,9 @@ name = "state_5A_apron_dive_move272"
 proto = "void state_5A_apron_dive_move272()"
 desc = "Handler of state 0x5A, a dive from the apron aimed at the opponent (move slot 177, wrestlers with header trait 0x20000); only calls its body (0x800BF268)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A4F2C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A4F2C, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_5A (2026-12-10): checked against this game's code."
 
@@ -992,7 +992,7 @@ proto = "void state_5B_apron_to_ring_move()"
 desc = "Handler of state 0x5B, the dive from the apron into the ring (move slot 178, or 179 at a lying opponent); only calls state_5B_apron_to_ring_move_body."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_5B (2026-12-10): checked against this game's code."
 
@@ -1002,9 +1002,9 @@ name = "state_5C_running_flying_move"
 proto = "void state_5C_running_flying_move()"
 desc = "Handler of state 0x5C, a run at the corner that ends in a dive at the opponent (move slot 180, wrestlers with header trait 0x80000); only calls its body (0x800BF43C)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A4F64, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A4F64, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_5C (2026-12-10): checked against this game's code."
 
@@ -1037,9 +1037,9 @@ name = "state_63_roll_out_of_ring"
 proto = "void state_63_roll_out_of_ring()"
 desc = "State 0x63 handler, rolling out of the ring: waits 60 frames in one animation, plays the roll, then slides out along the ring side's vector until out of bounds and goes to 0x54. Same steps as Revenge with World Tour's animations and tables."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A4FB8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A4FB8, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_63_roll_out (2026-12-10): checked against this game's code."
 
@@ -1049,9 +1049,9 @@ name = "state_64_rear_lift_attacker"
 proto = "void state_64_rear_lift_attacker()"
 desc = "Handler of state 0x64 (holding the opponent from behind for the partner; entered by grapple_choose_move on a rear grapple + L, and by grapple_lock for a grab from behind on the apron): only calls state_64_rear_lift_attacker_body."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A525C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A525C, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_64_hold_for_partner (2026-12-10): checked against this game's code."
 
@@ -1084,9 +1084,9 @@ name = "state_67_carry_defender"
 proto = "void state_67_carry_defender()"
 desc = "Handler of state 0x67 (carried on the opponent's shoulders): only calls state_67_carry_carried_body."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A52B0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A52B0, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_67_carry_carried (2026-12-10): checked against this game's code."
 
@@ -1096,9 +1096,9 @@ name = "state_68_double_team_first_attacker"
 proto = "void state_68_double_team_first_attacker()"
 desc = "State 0x68, the leading attacker of a double-team move: placed by the victim, picks move 107-111 by the double-team kind, slides in, plays the move with both partners, then unpairs and settles (0x27)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A52CC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A52CC, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_68 (2026-12-10): checked against this game's code."
 
@@ -1108,9 +1108,9 @@ name = "state_69_double_team_partner"
 proto = "void state_69_double_team_partner()"
 desc = "State 0x69, the helping attacker of a double-team move: placed by the victim, it plays its part of the leader's (g_cur_rec_d) move, slides in, follows the pair and gains that move's spirit on the last frame, then settles (0x27). Unlike Revenge, the part comes from flags78 0x800 / 0x8 and no move stats are counted."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A553C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A553C, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_69 (2026-12-10): checked against this game's code."
 
@@ -1120,9 +1120,9 @@ name = "state_6A_double_team_victim"
 proto = "void state_6A_double_team_victim()"
 desc = "State 0x6A handler, the wrestler receiving a double-team move: plays part 2 of the leader's (rec_c's) move alongside both attackers, takes the hit with 1 frame left, and at the end runs move_aftermath_check or settles its pose."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A572C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A572C, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_6A (2026-12-10): checked against this game's code."
 
@@ -1132,9 +1132,9 @@ name = "state_6B_grapple_from_floor_attacker"
 proto = "void state_6B_grapple_from_floor_attacker()"
 desc = "State 0x6B, the wrestler on the floor grappling one on the apron or in the ring, also entered when it catches a strike from the floor (slot 131): apron_pull_setup placement, the 6-frame scripted slide, the move kept in bounds from frame 44, then unpaired into 0x27. Unlike Revenge no hit is applied at the end."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A58BC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A58BC, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_6B_apron_strike_caught (2026-12-10): checked against this game's code."
 
@@ -1144,9 +1144,9 @@ name = "state_6C_grapple_from_floor_defender"
 proto = "void state_6C_grapple_from_floor_defender()"
 desc = "State 0x6C handler, the defender of the grapple from the floor (grabbed by an opponent on the floor while on the apron or in the ring, via grapple_lock, or when that opponent counters an apron strike to the floor, slot 131): placed by apron_pull_setup, slides into place, and at the animation's end takes move 30 / 31 / 32 by animation (texture stamp and hit). Unlike Revenge it stamps and applies the hit even for an unmatched animation."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A5A40, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A5A40, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_6C_apron_striker_pulled (2026-12-10): checked against this game's code."
 
@@ -1168,7 +1168,7 @@ proto = "void state_6E_catch_flyer_defender()"
 desc = "State 0x6E, being pulled off the turnbuckle (the pair of 0x6D): plays animation 1 of the puller's move, then settles, goes neutral by pose and runs move_aftermath_check(puller, self, 2)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_counter.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1248,7 +1248,7 @@ proto = "void state_75_eliminated_leave_ring()"
 desc = "Handler of state 0x75: calls state_75_body, in which a wrestler eliminated in the ring walks out to its nearest ring side and then goes to 0x54."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1258,7 +1258,7 @@ proto = "void state_76_eliminated_collapse()"
 desc = "State 0x76, a wrestler eliminated in an elimination tag match: kept in bounds and marked lying, it staggers (3314), lies down, rises through 3319 / 3325 and lies down again for good."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1267,9 +1267,9 @@ name = "state_77_unused_test_pose"
 proto = "void state_77_unused_test_pose()"
 desc = "State 0x77: puts the wrestler at the ring centre facing 0 and plays pose 3226 (3227 with any d-pad held), then stands. Nothing in the overlay enters it; Revenge has one pose per d-pad direction."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A6B2C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A6B2C, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_77_wait (2026-12-10): checked against this game's code."
 
@@ -1280,7 +1280,7 @@ proto = "void state_00_pre_bell_body()"
 desc = "Body of state 0x00, the match intro: holds the entrance pose (move slot 146) until the bell, then standing (or state 0x70 to the apron for the illegal tag partner); before the bell may go to the intro pose state 0x74 when this slot's intro bit is due."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_stand.cpp"
 decompiled = "full"
 notes = "Renamed from state_00_body (2026-12-10): checked against this game's code."
 
@@ -1290,9 +1290,9 @@ name = "state_07_running_shoulder_block_body"
 proto = "void state_07_running_shoulder_block_body()"
 desc = "Body of state 0x07, the running strike: picks move 128 (at a running-to-corner or corner-slumped opponent), 125 or 126, may set the run-strike camera flag, tests the hit with strike_land, and settles in 0x27 at the animation's end."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C4C60, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C4C60, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_07_running_attack_body (2026-12-10): checked against this game's code."
 
@@ -1302,9 +1302,9 @@ name = "state_09_turnbuckle_perch_body"
 proto = "void state_09_turnbuckle_perch_body()"
 desc = "Body of the turnbuckle state 0x09: climbs the corner (a dive picked first for climbers, a pose for +5 spirit otherwise), waits on top while A / B / C-down are held, then the dive, the move from the top (slot 149) or the climb down on R."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DBB80, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DBB80, method = "decompiled against it (games/worldtour/src/wt_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_aerial.cpp"
 decompiled = "full"
 notes = "Renamed from state_09_turnbuckle_body (2026-12-10): checked against this game's code."
 
@@ -1314,9 +1314,9 @@ name = "state_0A_irish_whip_attacker_body"
 proto = "void state_0A_irish_whip_attacker_body()"
 desc = "Irish whip, the whipper (body of state 0x0A): grabs, picks one of eight directions (d-pad or facing; corners even, sides odd), turns and releases the runner, refuses heavyweights (header trait 0x80) and lets whip_target set up a throw; a reversal by the runner swaps the roles. Unlike Revenge, a reversal turns the attacker itself into the runner (state 0x0B step 3)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800BCA10, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800BCA10, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1325,9 +1325,9 @@ name = "state_0B_irish_whip_runner_body"
 proto = "void state_0B_irish_whip_runner_body()"
 desc = "Irish whip, the runner (body of state 0x0B): runs out, rebounds and returns (or is thrown into the ropes / corner / barrier by state_flags), and on a reversal becomes the whipper. The reversal changes only this record, where Revenge sets both."
 status = "likely"
-pair = { game = "revenge", addr = 0x800BD45C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800BD45C, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1348,9 +1348,9 @@ name = "state_0D_ropes_lockup_push_from_ring_defender_body"
 proto = "void state_0D_ropes_lockup_push_from_ring_defender_body()"
 desc = "Body of state 0x0D (and its twin): the defender of a lock-up push across the ropes. It plays the attacker's animation + 1 at each step, turned by the attacker's state_flags 0x1, marks the attacker's state_flags 0x4 when whip_push_check passes, then takes the hit (stamp 39 in 0x0D, else 40) or settles into 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800BE908, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800BE908, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_0D_whip_ctx_runner_body (2026-12-10): checked against this game's code."
 
@@ -1372,9 +1372,9 @@ name = "state_1A_apron_strike_into_ring_body"
 proto = "void state_1A_apron_strike_into_ring_body()"
 desc = "Body shared by states 0x1A-0x1C (strikes from the apron into the ring, down to the floor, along the apron): move 130/131/132-133 by state, hit test with kind 14/16/15, strike_land with 0x20/0x40/0x80, settle 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C5190, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C5190, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_1A_body (2026-12-10): checked against this game's code."
 
@@ -1395,9 +1395,9 @@ name = "state_1E_strong_strike_body"
 proto = "void state_1E_strong_strike_body()"
 desc = "Body of state 0x1E, the strong strike: move 5 or 123 (+1 with a d-pad direction), its animation, hit test and strike_land with 0x2, settling in 0x27 one frame before the animation's end."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C5A28, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C5A28, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_1E_body (2026-12-10): checked against this game's code."
 
@@ -1407,9 +1407,9 @@ name = "state_1F_strike_at_runner_body"
 proto = "void state_1F_strike_at_runner_body()"
 desc = "Body of state 0x1F, a strike at an oncoming whipped runner: move 4 or 122, its animation, hit test and strike_land with 0x4, settle 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C5D48, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C5D48, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_1F_body (2026-12-10): checked against this game's code. Renamed from state_1F_strike_at_returning_whipped_runner_body (2026-12-20): the setter needs only a running opponent, whipped or not."
 
@@ -1419,9 +1419,9 @@ name = "state_20_get_up_attack_body"
 proto = "void state_20_get_up_attack_body()"
 desc = "Body of state 0x20, the get-up attack: move 157, its animation, hit test and strike_land with 0x100, settle 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C61D8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C61D8, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_20_body (2026-12-10): checked against this game's code."
 
@@ -1431,9 +1431,9 @@ name = "state_21_weapon_swing_light_body"
 proto = "void state_21_weapon_swing_light_body()"
 desc = "Body of the weapon swings (states 0x21 light and 0x22 hard): animation 3247/3255 (+1 for hard) with its texture stamp, hit test kind 3 and strike_land with 0x200, settle 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C6868, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C6868, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_21_body (2026-12-10): checked against this game's code."
 
@@ -1443,9 +1443,9 @@ name = "state_23_weapon_ground_attack_body"
 proto = "void state_23_weapon_ground_attack_body()"
 desc = "Body of the ground attacks (state 0x23 with a weapon, and the bare-handed / running ground attacks 0x4E / 0x4F): the strike at a downed opponent, with AI reach learning for moves 154/155; a hit puts the target in 0x50 or flags the pin / hold it breaks up. Settles in 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C6418, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C6418, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_23_ground_attack_body (2026-12-10): checked against this game's code."
 
@@ -1456,7 +1456,7 @@ proto = "void state_24_knocked_down_body()"
 desc = "Body of state 0x24, the hit reaction: applies the attacker's hit (unless hit_flags 0x4000000), picks the reaction animation from hit_flags and the attacker's move (dives, knockdowns, rope and corner variants), goes to state 0x56 (KnockedOverTopRope / state_56_apron_recover) with hit_flags 0x300000 or when pushed into the ropes early, or to the corner slump 0x13 when pushed into a corner, else settles with wrestler_neutral_by_pose at the animation's end."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_24_body (2026-12-10): checked against this game's code."
 
@@ -1514,9 +1514,9 @@ name = "state_2F_cover_from_standing_body"
 proto = "void state_2F_cover_from_standing_body()"
 desc = "Body of state 0x2F, the cover from standing: picks one of four spots around the downed opponent (cover_side_pick), walks and turns there, plays the cover animation and signals the opponent via state_flags, then enters the pin (state 0x31)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C9B5C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C9B5C, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_2F_cover_attacker_body (2026-12-10): checked against this game's code."
 
@@ -1526,9 +1526,9 @@ name = "state_30_pin_start_defender_body"
 proto = "void state_30_pin_start_defender_body()"
 desc = "Body of state 0x30, the one being covered: follows the coverer's animations through the state_flags handshake (0x1, 0x2) and goes into the pinned state 0x32 on 0x4. One step fewer than Revenge (no lying_anim_settle)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800CA114, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800CA114, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_30_cover_defender_body (2026-12-10): checked against this game's code."
 
@@ -1538,9 +1538,9 @@ name = "state_31_pin_attacker_body"
 proto = "void state_31_pin_attacker_body()"
 desc = "Body of the pin (state 0x31 from the cover, and move pins via state 0x37): holds the opponent down until an outcome bit (let go with R, match decided, opponent out, debug Z), then the end animation, unpairs and settles in 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800CA2FC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800CA2FC, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1584,9 +1584,9 @@ name = "state_35_ground_hold_attacker_body"
 proto = "void state_35_ground_hold_attacker_body()"
 desc = "Body of state 0x35, the ground hold: starts move 190 + followup, holds the opponent (stick bit, bounds) until an outcome, plays the end animation, then unpairs, adds spirit when health is low, and settles by pose or in 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800CBE28, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800CBE28, method = "decompiled against it (games/worldtour/src/wt_hold.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_hold.cpp"
 decompiled = "full"
 notes = "Renamed from state_35_hold_attacker_body (2026-12-10): checked against this game's code."
 
@@ -1608,9 +1608,9 @@ name = "state_3B_crouch_after_get_up_body"
 proto = "void state_3B_crouch_after_get_up_body()"
 desc = "Body of state 0x3B: getting up from the ground; on the way up, unless the match is decided, A or L grabs the downed opponent into the ground grapple (0x800BAA0C, L adding the drag bit) and C-down covers him (running_ground_attack_check, states 0x2F / 0x30); otherwise a taunt (0x16) on g_cur_far, or a turn toward the opponent and settle (0x27)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800E09DC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800E09DC, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_3B_stance_body (2026-12-10): checked against this game's code."
 
@@ -1620,9 +1620,9 @@ name = "state_3C_get_up_body"
 proto = "void state_3C_get_up_body()"
 desc = "Body of state 0x3C: up from the ground with a getup attack, a grapple or a turn toward the opponent, counting how long A / B are held and gathering the directions held with them. No grapple-attempt branch as in Revenge."
 status = "likely"
-pair = { game = "revenge", addr = 0x800E0D60, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800E0D60, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1642,9 +1642,9 @@ name = "state_3E_lockup_attacker_body"
 proto = "void state_3E_lockup_attacker_body()"
 desc = "Body of state 0x3E, the attacker's side of the grapple lock-up: lock pose and turn, wait for the grapple input (grapple_timeout), choose the move (grapple_choose_move) and go to state 0x42, or a clash that turns the attacker into the defender (state 0x3F)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800CF3A0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800CF3A0, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_3E_grapple_attacker (2026-12-10): checked against this game's code."
 
@@ -1654,9 +1654,9 @@ name = "state_3F_lockup_defender_body"
 proto = "void state_3F_lockup_defender_body()"
 desc = "Body of state 0x3F, the defender's side of the lock-up: reversal input while locked, follows the attacker's state_flags into the move (0x43), a reversal (w to 0x42), the clash (settle 0x27), or taking the lead as the new attacker (state 0x3E)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800CFA50, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800CFA50, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_3F_grapple_defender (2026-12-10): checked against this game's code."
 
@@ -1666,9 +1666,9 @@ name = "state_40_lockup_struggle_attacker_body"
 proto = "void state_40_lockup_struggle_attacker_body()"
 desc = "Body of state 0x40, the attacker's side of the test of strength: lock, 30 frames of button mashing, a pushed-back phase for the lower-spirit wrestler unless its header trait bit 0 is set, then the higher press count wins and plays move slot 82 (state 0x4C); a loss hands the move to the defender."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D0804, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D0804, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_40_body (2026-12-10): checked against this game's code."
 
@@ -1678,9 +1678,9 @@ name = "state_41_lockup_struggle_defender_body"
 proto = "void state_41_lockup_struggle_defender_body()"
 desc = "Body of state 0x41, the defender's side of the test of strength: lock, mashing, follows the attacker's state_flags for the push animations (2961/2962), then takes the move itself (0x4C, attacker to 0x4D) if the attacker lost, else receives it (0x4D)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D0C68, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D0C68, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_41_body (2026-12-10): checked against this game's code."
 
@@ -1690,9 +1690,9 @@ name = "state_44_strike_exchange_attacker_body"
 proto = "void state_44_strike_exchange_attacker_body()"
 desc = "Strike exchange (combo), the attacker (body of state 0x44): plays moves 187-189 in turn with buffered input, 6 hits (9 with flags78 0x01), tells the defender each hit frame, plays his counter, and settles into 0x27 with the meter set. Moves 187-189 where Revenge uses 236-238."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AC3A0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800AC3A0, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_44_body (2026-12-10): checked against this game's code."
 
@@ -1702,9 +1702,9 @@ name = "state_45_strike_exchange_defender_body"
 proto = "void state_45_strike_exchange_defender_body()"
 desc = "Strike exchange (combo), the defender (body of state 0x45): plays the attacker's per-slot hit animations, tries strike_combo_counter / strike_combo_reversal, and on a counter on the last hit swaps into the carry-move pair 0x4C / 0x4D; otherwise ends with wrestler_neutral_by_pose."
 status = "likely"
-pair = { game = "revenge", addr = 0x800ACC48, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800ACC48, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_45_body (2026-12-10): checked against this game's code."
 
@@ -1726,9 +1726,9 @@ name = "state_47_move_follow_up_defender_body"
 proto = "void state_47_move_follow_up_defender_body()"
 desc = "Body of state 0x47, the defender's side of a walking/carrying move: follows the opponent's move animation and keeps the pair in bounds (flagging a corner/wall hit for the attacker), takes over the move on a reversal (state 0x42), and plays the hit and aftermath when the attacker's state_flags say it lands."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D1724, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D1724, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_47_move_walk_defender_body (2026-12-10): checked against this game's code."
 
@@ -1739,7 +1739,7 @@ proto = "void state_53_grapple_evade_body()"
 desc = "Body of state 0x53, the L evade: plays animation 2963 (or 2964 when entered at step 3) while kept in bounds, then settles (state 0x27) on the last frame."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_53_body (2026-12-10): checked against this game's code."
 
@@ -1761,9 +1761,9 @@ name = "state_55_climb_onto_body"
 proto = "void state_55_climb_onto_body()"
 desc = "Body of state 0x55: in through the ropes, from the floor onto the apron (3027) and on into the ring while C-up is held and the wrestler may act, or from the apron straight into the ring (3337/3338/3339/3343 by header trait 0x400-0x2000 when health_eff >= 128, else 3336). Six steps where Revenge has four."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C129C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C129C, method = "decompiled against it (games/worldtour/src/wt_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_stand.cpp"
 decompiled = "full"
 notes = "Renamed from state_55_ropes_b_body (2026-12-10): checked against this game's code."
 
@@ -1785,9 +1785,9 @@ name = "state_57_running_move_off_the_side_body"
 proto = "void state_57_running_move_off_the_side_body()"
 desc = "Body of state 0x57: a running dive over the ropes from the ring to the floor (move slot 172 when facing no side, else 173, or 174 with the stick pushed and header trait 0x08000000), with the knock-off check and in-flight bounds; a miss ends in dive_crash. The move is picked by facing against the side angles, not by Revenge's flags86 / attribute word."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DD6B4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DD6B4, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_57_dive_outside_body (2026-12-10): checked against this game's code."
 
@@ -1797,9 +1797,9 @@ name = "state_58_rope_taunt_body"
 proto = "void state_58_rope_taunt_body()"
 desc = "Body of state 0x58: slides the wrestler into place, then with header trait 0x8000 dives off the apron with move slot 175 (hit test, knock-off check, dive_crash on a miss); without it plays the taunt 2999 and generic move 14 on itself. Settles in 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DC798, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DC798, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_58_body (2026-12-10): checked against this game's code."
 
@@ -1809,9 +1809,9 @@ name = "state_59_apron_dive_move271_body"
 proto = "void state_59_apron_dive_move271_body()"
 desc = "Body of state 0x59: a dive from the apron to the floor with move slot 176, its hit test and in-flight bounds; a miss ends in dive_crash, a hit in state 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DCD64, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DCD64, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_59_body (2026-12-10): checked against this game's code."
 
@@ -1821,9 +1821,9 @@ name = "state_5A_apron_dive_move272_body"
 proto = "void state_5A_apron_dive_move272_body()"
 desc = "Body of state 0x5A: a dive from the apron at the opponent with move slot 177, facing set by dive_aim and steered by dive_aim_step; a miss ends in dive_crash, a hit in state 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DCFBC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DCFBC, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_5A_body (2026-12-10): checked against this game's code."
 
@@ -1834,7 +1834,7 @@ proto = "void state_5B_apron_to_ring_move_body()"
 desc = "Body of state 0x5B, the dive from the apron into the ring: move slot 178 (179 at a lying opponent) aimed at the opponent; a hit settles to 0x27, a miss ends in dive_crash."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1843,9 +1843,9 @@ name = "state_5C_running_flying_move_body"
 proto = "void state_5C_running_flying_move_body()"
 desc = "Body of state 0x5C: a run to the corner (corner_run_step) that ends in move slot 180, a dive at the opponent steered by dive_aim_step; a miss ends in dive_crash, a hit in state 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DD188, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DD188, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_5C_body (2026-12-10): checked against this game's code."
 
@@ -1867,9 +1867,9 @@ name = "state_62_walk_to_climb_body"
 proto = "void state_62_walk_to_climb_body()"
 desc = "Body of state 0x62: drops any weapon, turns and walks the wrestler toward the ropes, then sets dir to the ring zone of point_120 and enters state 0x55 to climb in."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C16BC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C16BC, method = "decompiled against it (games/worldtour/src/wt_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 notes = "Renamed from state_62_body (2026-12-10): checked against this game's code."
 
@@ -1879,9 +1879,9 @@ name = "state_64_rear_lift_attacker_body"
 proto = "void state_64_rear_lift_attacker_body()"
 desc = "Tag: holds the opponent from behind for the partner to hit (body of state 0x64): stores the hold distance, walks with hold_for_partner_walk, lets go on R, a decided match or a hit (state_flags), plays the release and settles into 0x27."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C86C8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C86C8, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1891,7 +1891,7 @@ proto = "void state_65_rear_lift_defender_body()"
 desc = "Body of state 0x65, the defender lifted from behind by the 0x64 attacker: slides in front (lifter flags78 0x2000) or plays 3395, then mashes to break out (recover_tick, 1.5x harder when STRONG) until the lifter acts or lets go, plays the end animation and settles (0x27)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1900,9 +1900,9 @@ name = "state_66_carry_attacker_body"
 proto = "void state_66_carry_attacker_body()"
 desc = "Carry, the carrier (body of state 0x66): lifts the opponent onto the shoulders on chance_roll(12) (else a failed lift), walks with carry_walk, puts it down on R or a decided match, and plays the endings the carried one signals (drop when struck, partner dive, reversal)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C9014, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C9014, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_66_carry_attacker_body (2026-12-10): checked against this game's code."
 
@@ -1912,9 +1912,9 @@ name = "state_67_carry_defender_body"
 proto = "void state_67_carry_defender_body()"
 desc = "Carry, the one carried (body of state 0x67): follows the carrier, mashes free (recover_difficulty kind 6), reverses into the carry-move pair 0x4C / 0x4D with move slot 114, and plays the endings the carrier signals."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C94CC, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C94CC, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_67_carry_carried_body (2026-12-10): checked against this game's code."
 
@@ -1960,9 +1960,9 @@ name = "state_72_tag_out_body"
 proto = "void state_72_tag_out_body()"
 desc = "Tag out (body of state 0x72): the leaving man plays animation 3347, is placed beside its partner and slides, then settles into 0x27. No weapon release, unlike Revenge."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DA2D8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DA2D8, method = "decompiled against it (games/worldtour/src/wt_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 notes = "Renamed from state_72_body (2026-12-10): checked against this game's code."
 
@@ -1985,7 +1985,7 @@ proto = "void state_74_intro_pose_body()"
 desc = "Body of state 0x74, the intro pose: camera on the wrestler, move slot 147 with its intro text page, then marks the slot's intro done and returns to state 0x00 step 1; Start skips all intros, A/B this one."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_74_body (2026-12-10): checked against this game's code."
 
@@ -1996,7 +1996,7 @@ proto = "void state_75_eliminated_leave_ring_body()"
 desc = "Body of state 0x75: a wrestler out of the match (flags_lo 0x100) still in the ring turns toward and walks out to its nearest side, then drops down (state 0x54)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_tag.cpp"
 decompiled = "full"
 notes = "Renamed from state_75_body (2026-12-10): checked against this game's code."
 

@@ -23,7 +23,7 @@ void match_texts_free() {
 // N64 0x80007B58: builds the display list of a HUD image node: the paletted image `image` (a texture / palette
 // pair: +0 the texture, whose byte 0 is width - 1, byte 1 height - 1, byte 2 the format (1 = 8-bit CI, else 4-bit
 // CI), texels at +8; +4 the palette) drawn at screen (x, y). The first time (node +16 zero) it allocates a
-// 2560-byte list, attaches the node to layer 0, adds it to the draw list and sets node +25. With no image the
+// 2560-byte list, gives the node a display record, adds it to the draw list and sets node +25. With no image the
 // list is just G_ENDDL (F3D: 0xB8).
 // No Mercy: hud_image_build (0x8000FA54). The list is always 2560 bytes (No Mercy sizes it from x when there is
 // no image); older F3D opcodes (0xB9 / 0xBA / 0xB8 for 0xE2 / 0xE3 / 0xDF); no G_SETOTHERMODE_H cycle-type
@@ -288,7 +288,7 @@ void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height,
 }
 
 // N64 0x800080EC: builds the full-screen fade rectangle display list of `node` in colour (r, g, b, a). The first time
-// (node +16 zero) it allocates 768 bytes, attaches the node to layer 0, adds it to the draw list, sets the display
+// (node +16 zero) it allocates 768 bytes, gives the node a display record, adds it to the draw list, sets the display
 // record's (node +20) f32 +36 to -15000.0f and sets node +25 to 1. The list: pipe sync, G_SETPRIMCOLOR, render mode
 // (Fast3D G_SETOTHERMODE_L 0xB9), primitive-colour combiner, then 8 G_FILLRECTs of 30 lines each covering
 // (0, 0)-(479, 240), pipe sync, G_ENDDL (0xB8).

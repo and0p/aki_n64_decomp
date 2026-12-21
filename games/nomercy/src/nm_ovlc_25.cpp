@@ -1,8 +1,8 @@
 // ovl_c (the menus) 0x80122FBC-0x8012412C: the pulsing cursor frame (texture 17795) drawn around a selected item, the
 // green cursor sparkles of the select screens (item kind 0x87), the drawer of item kinds 0x85xx (the Championship
 // title screen: title icons, the focused title's belt, its progress bar and percent, its holders' portraits and
-// names) and the lookup of the focused title item. Static decomp from the asm (ovl_c IDA build), not yet run against a
-// recording; nothing calls these yet.
+// names) and the lookup of the focused title item. Static decomp from the asm (ovl_c IDA build); nothing calls these
+// yet.
 #include "nm_ovlc_25.h"
 #include "nm_libultra.h"            // virt_to_phys
 #include "nm_main_attires.h"        // wrestler_roster_word, roster_block_lookup, attire_appearance_byte60

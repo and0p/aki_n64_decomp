@@ -1,13 +1,13 @@
 // Main segment 0x80021F38-0x8002324C: the ring ropes (four side nodes with their vertices and draw records, the
 // 12 bounce records, the pushes ring_rope_push applies, the ropes that follow a holding limb, show / hide) and the
-// barrier sides' camera test. Static decomp from the asm and IDA drafts, not yet run against a recording.
+// barrier sides' camera test. Static decomp from the asm and IDA drafts.
 //
 // A rope bounce record (40 bytes, 0x80084410 + 120 x group + 40 x rope; rope 0 the bottom, 2 the top, heights
 // 140 / 175 / 210 from 0x80052888): +0 s16 kind (the push that started it; 0 at rest, 7 the big outward bounce),
-// +2 s16 frames to the next half-swing, +4 f32 where along the rope it is pushed (-180..180), +8 f32 vertical
-// displacement, +12 f32 outward displacement (from the rope line at 230), +20 / +24 f32 the vertical / outward value
-// this half-swing heads for, +32 / +36 f32 the per-frame steps. +16 / +28 are not touched here.
-// A group is a render side (node 0x80084000 + 220 x group); the game's side 0-3 maps to group 0x80052884[side]
+// +2 s16 frames to the next half-swing, +4 f32 where along the rope it is pushed (-180..180; +-220 for the corner
+// push), +8 f32 vertical displacement, +12 f32 outward displacement (from the rope line at 230), +20 / +24 f32 the
+// vertical / outward value this half-swing heads for, +32 / +36 f32 the per-frame steps. +16 / +28 are not touched
+// here. A group is a render side (node 0x80084000 + 220 x group); the game's side 0-3 maps to group 0x80052884[side]
 // (0, 3, 2, 1).
 #include "nm_funcs.h"
 #include "nm_main_ring.h"
@@ -41,7 +41,7 @@ enum : u32 {
     A_ROPE_RECS = 0x80084370,     // u32[4][10]: each group's six draw records (6 used of 10)
     A_ROPES = 0x80084410,         // 4 groups x 3 bounce records of 40 bytes (see above)
     A_ROPE_HOLDERS = 0x800845F0,  // s16 (slot, limb) per [side][rope], 12 bytes a side: who holds it (rope_attach)
-    A_BARRIER = 0x80084620,       // u32[4]: 5 when the side's far end projects left of its near end, else 0
+    A_BARRIER = 0x80084620,       // u32[4]: 5 when the side's end A (A_BARRIER_A) projects left of its end B, else 0
 };
 enum { NODE_SIZE = 220, GROUP_SIZE = 120, REC_SIZE = 40 };
 

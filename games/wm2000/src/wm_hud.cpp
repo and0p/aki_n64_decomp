@@ -349,4 +349,295 @@ s32 wrestler_health_low(s32 slot) {
     return (s16)wrestler_health_eff(w) < 25 ? 1 : 0;
 }
 
+// N64 0x800E38C8: sets the name banner to wrestler slot `index`'s name (called from the camera code). As VPW2's
+// hud_slot_name_text / Revenge's banner_text_set.
+// - The same slot as the one up (s16 A_BANNER_NAME) again: the age (A_BANNER_AGE) is set to 1 when that slot is not
+//   negative.
+// - A different slot: A_BANNER_REC = -1 and the age 0; then
+//   - when a text is still made (A_BANNER_REC + 8) it is released (text_release) and the name set to 4, so the name
+//     is made on a later call;
+//   - otherwise the slot is kept and the text made: text_create(string_get_a(roster_name_id(slot), slot), 0x8030).
+// - `value` (a1) is moved to s0 and never read.
+void banner_text_set(s32 index, s32 value) {
+    (void)value;  // saved in s0, never used
+    s16 slot = (s16)index;
+    s16 shown = mem_s16(A_BANNER_NAME);  // the slot whose name is up
+    if (shown == slot) {
+        if (shown >= 0)
+            mem_w16(A_BANNER_AGE, 1);
+        return;
+    }
+    u32 text = mem_u32(A_BANNER_REC + 8);  // the banner's text handle
+    mem_w16(A_BANNER_REC, 0xFFFF);
+    mem_w16(A_BANNER_AGE, 0);
+    if (text != 0) {
+        mem_w16(A_BANNER_NAME, banner_name::Released);  // released: no slot
+        text_release(text);
+        mem_w32(A_BANNER_REC + 8, 0);
+    } else {
+        mem_w16(A_BANNER_NAME, (u16)index);
+        s16 character = roster_name_id(slot);
+        // ? The second argument is a1 after roster_name_id returns, sign-extended: a1 still holds the slot because
+        // roster_name_id (a leaf) does not write it. The compiler cannot normally rely on that; translated as the
+        // slot. VPW2 passes the second argument (`id`) here.
+        u32 name = string_get_a(character, slot);
+        mem_w32(A_BANNER_REC + 8, text_create(name, 0x8030));
+    }
+}
+
+// N64 0x800EA658: shows caption 8 (hud_caption_show's body inlined with kind 8), sets the message index 0x801567BC
+// to 0, and, when no message is queued (A_MSG_PTR 0) and the HUD is not hidden, queues the message whose script
+// pointer is the word at 0x8014C9E4 + 4 * index.
+void hud_submission_message() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
+        hud_caption_clear();  // clears the caption
+    } else {
+        u32 entry = mem_u32(0x8014CBB4);  // 0x8014CB94 + 4 * 8
+        mem_w8(A_HUD_CAPTION_KIND, hud_caption::RopeBreak);
+        mem_w8(A_HUD_CAPTION_STEP, 0);
+        u32 glyphs = mem_u32(0x8014CC18);  // 0x8014CBF8 + 4 * 8
+        s32 half = (s8)(mem_u8(entry + 1) - 2) / 2;
+        mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+        mem_w8(A_HUD_CAPTION_TIMER, mem_u8(glyphs));
+        mem_w16(A_HUD_CAPTION_Y, (half < 5) ? 80 : 111);
+        mem_w16(A_HUD_CAPTION_FLAGS, 0);
+    }
+    mem_w16(A_HUD_MSG_INDEX, hud_msg::RopeBreak);  // the message index (stored in a delay slot: on both paths below)
+    if (mem_u32(A_MSG_PTR) != 0)
+        return;
+    if ((s8)match_hud_hidden() != 0)  // the asm tests the low byte (sll 24)
+        return;
+    u32 script = mem_u32(A_HUD_MSG_SCRIPTS + 4 * mem_s16(A_HUD_MSG_INDEX));  // read before the second check
+    if (mem_u32(A_MSG_PTR) == 0)
+        mem_w32(A_MSG_PTR, script);
+}
+
+// N64 0x800EA74C: shows caption 2 (hud_caption_show's body inlined with kind 2), sets the message index 0x801567BC
+// to 1, and, when no message is queued (A_MSG_PTR 0) and the HUD is not hidden, queues the message whose script
+// pointer is the word at 0x8014C9E4 + 4 * index (the near-fall message).
+void hud_near_fall_message() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
+        hud_caption_clear();  // clears the caption
+    } else {
+        u32 entry = mem_u32(0x8014CB9C);  // 0x8014CB94 + 4 * 2
+        mem_w8(A_HUD_CAPTION_KIND, hud_caption::NearFall);
+        mem_w8(A_HUD_CAPTION_STEP, 0);
+        u32 glyphs = mem_u32(0x8014CC00);  // 0x8014CBF8 + 4 * 2
+        s32 half = (s8)(mem_u8(entry + 1) - 2) / 2;
+        mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+        mem_w8(A_HUD_CAPTION_TIMER, mem_u8(glyphs));
+        mem_w16(A_HUD_CAPTION_Y, (half < 5) ? 80 : 111);
+        mem_w16(A_HUD_CAPTION_FLAGS, 0);
+    }
+    mem_w16(A_HUD_MSG_INDEX, hud_msg::NearFall);  // the message index (stored in a delay slot: on both paths below)
+    if (mem_u32(A_MSG_PTR) != 0)
+        return;
+    if ((s8)match_hud_hidden() != 0)  // the asm tests the low byte (sll 24)
+        return;
+    u32 script = mem_u32(A_HUD_MSG_SCRIPTS + 4 * mem_s16(A_HUD_MSG_INDEX));  // read before the second check
+    if (mem_u32(A_MSG_PTR) == 0)
+        mem_w32(A_MSG_PTR, script);
+}
+
+// N64 0x800F9CCC: a bit per slot (bit i for slot i) of the loaded wrestlers (+0x02 not -1) in state 0xB5
+// (cage climb).
+u8 slots_in_state_b5() {
+    s32 bits = 0;
+    for (s16 i = 3; i >= 0; i--) {
+        bits = bits << 1;
+        Wrestler *wrestler = &g_wrestlers[i];
+        if (wrestler->roster_id != -1 && wrestler->state == state::CageTopClimbOver)  // 0xB5 cage climb
+            bits = bits | 1;
+    }
+    return (u8)bits;
+}
+
+// N64 0x8012AEF4: the spirit meter for hud_panels_draw: the s16 at `value` and the s16 at `timer` (N64 addresses,
+// the caller's HUD slot record +4 / +6). No Mercy's hud_spirit_value (0x8011D328) in shape; the group pairs none.
+// - Finisher mode (flags_ee 0x04): 100, and the finisher's timer from spirit_update mode 4.
+// - Otherwise the spirit, shown as 99 at 100 or more, as 1 at 0 or below unless flags_ee 0x01; the timer 0.
+// - Returns whether flags_ee 0x10 is set.
+s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
+    s32 slot_index = (s8)slot;
+    // The original does not check the slot.
+    if ((u32)slot_index >= 4) WM_UNDECOMPILED("hud_spirit_value: slot out of range");
+    Wrestler *w = &g_wrestlers[slot_index];
+    if (w->flags_ee & flags_ee::FinisherMode) {
+        mem_w16(value, 100);
+        mem_w16(timer, (u16)spirit_update(w, nullptr, 4));
+    } else {
+        mem_w16(value, (u16)w->spirit);
+        s32 spirit = (s16)w->spirit;  // lhu, then sll / sra 16
+        if (spirit >= 100) {
+            mem_w16(value, 99);
+            mem_w16(timer, 0);
+        } else if (spirit > 0) {
+            mem_w16(timer, 0);
+        } else if (w->flags_ee & flags_ee::SpiritEmpty) {
+            mem_w16(timer, 0);
+        } else {
+            mem_w16(value, 1);
+            mem_w16(timer, 0);
+        }
+    }
+    return (g_wrestlers[slot_index].flags_ee & flags_ee::DamageExchanged) != 0 ? 1 : 0;
+}
+
+// N64 0x8012B008: 1 when wrestler `slot` has a stored special (flags_ee 0x02), for hud_panels_draw. No Mercy's
+// is_special (0x8011D3C0) in shape; the group pairs none.
+s32 is_special(s32 slot) {
+    s32 slot_index = (s8)slot;
+    // The original does not check the slot.
+    if ((u32)slot_index >= 4) WM_UNDECOMPILED("is_special: slot out of range");
+    return (g_wrestlers[slot_index].flags_ee & flags_ee::Special) != 0 ? 1 : 0;
+}
+
+// N64 0x800EA5A8: shows caption `kind` (the s8 low byte of the argument). With the s16 at 0x80166E66 zero the
+// caption is cleared instead (hud_caption_clear).
+// - Otherwise: 0x8015546A = kind, 0x80155465 = 0; the kind's entry in the word table 0x8014CB94 gives a byte at
+//   +1, (s8)(byte - 2) / 2 (rounded toward zero) goes to 0x8015546B; the first byte of the kind's entry in the
+//   word table 0x8014CBF8 goes to 0x80155464; the s16 at 0x80155468 is 80 when the halved value is below 5, else
+//   111; the s16 at 0x80155462 is cleared.
+void hud_caption_show(s32 kind) {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {  // ? a caption-enable s16 (also moves the HUD digits in wm_hud_bars)
+        hud_caption_clear();  // clears the caption
+        return;
+    }
+    s32 index = (s8)kind;  // sll 24 / sra 22: the low byte, sign-extended, times 4
+    u32 entry = mem_u32(A_HUD_CAPTION_SEQS + 4 * index);  // per-kind record pointer
+    mem_w8(A_HUD_CAPTION_KIND, (u8)kind);  // the caption shown
+    mem_w8(A_HUD_CAPTION_STEP, 0);
+    u32 glyphs = mem_u32(A_HUD_CAPTION_FRAMES + 4 * index);  // per-kind byte sequence pointer
+    s32 half = (s8)(mem_u8(entry + 1) - 2) / 2;  // srl 31 / addu / sra 1: truncating halve
+    mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(glyphs));
+    mem_w16(A_HUD_CAPTION_Y, (half < 5) ? 80 : 111);
+    mem_w16(A_HUD_CAPTION_FLAGS, 0);
+}
+
+// N64 0x800EA844: shows caption 1 (hud_caption_show's body inlined with kind 1).
+void hud_caption_pin_count() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
+        hud_caption_clear();  // clears the caption
+        return;
+    }
+    u32 entry = mem_u32(0x8014CB98);  // 0x8014CB94 + 4 * 1
+    mem_w8(A_HUD_CAPTION_KIND, hud_caption::PinCount);
+    mem_w8(A_HUD_CAPTION_STEP, 0);
+    u32 glyphs = mem_u32(0x8014CBFC);  // 0x8014CBF8 + 4 * 1
+    s32 half = (s8)(mem_u8(entry + 1) - 2) / 2;
+    mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(glyphs));
+    mem_w16(A_HUD_CAPTION_Y, (half < 5) ? 80 : 111);
+    mem_w16(A_HUD_CAPTION_FLAGS, 0);
+}
+
+// N64 0x800EA8E4: shows caption 6 (hud_caption_show's body inlined with kind 6).
+void hud_caption_count_out() {
+    if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
+        hud_caption_clear();  // clears the caption
+        return;
+    }
+    u32 entry = mem_u32(0x8014CBAC);  // 0x8014CB94 + 4 * 6
+    mem_w8(A_HUD_CAPTION_KIND, hud_caption::CountOut);
+    mem_w8(A_HUD_CAPTION_STEP, 0);
+    u32 glyphs = mem_u32(0x8014CC10);  // 0x8014CBF8 + 4 * 6
+    s32 half = (s8)(mem_u8(entry + 1) - 2) / 2;
+    mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
+    mem_w8(A_HUD_CAPTION_TIMER, mem_u8(glyphs));
+    mem_w16(A_HUD_CAPTION_Y, (half < 5) ? 80 : 111);
+    mem_w16(A_HUD_CAPTION_FLAGS, 0);
+}
+
+// N64 0x800EA984: clears the caption: when one is shown (s8 0x8015546A non-zero), sets it to 0 and the byte at
+// 0x80155464 to 120.
+void hud_caption_clear() {
+    if (mem_s8(A_HUD_CAPTION_KIND) != hud_caption::None) {
+        mem_w8(A_HUD_CAPTION_KIND, hud_caption::None);
+        mem_w8(A_HUD_CAPTION_TIMER, 120);
+    }
+}
+
+// N64 0x800EA2C8: the caption's per-frame update. Nothing once flag 0x80 (u16 0x80155462) is set and the slide
+// (s16 0x80155466) is 0 or less.
+// No Mercy: hud_panel_positions (0x800E0A0C) is the wrong pairing: this is VPW2's hud_caption_tick (0x800EF3BC).
+// It takes no argument and draws no panel digits.
+// - While a caption kind (s8 0x8015546A) is up its timer (s8 0x80155464) runs down; at 0 the next entry of the
+//   kind's sequence (pointer table 0x8014CB94, s16 entries, -1 loops to the start, 0 ends the caption through
+//   hud_caption_clear) gives the glyph ((entry - 2) as a byte, halved), its time (byte table by kind at 0x8014CBF8) and
+//   its row (y 80 for glyphs below 5, else 111, s16 0x80155468).
+// - The node (0x801552E0) is hidden with the match HUD, shown otherwise.
+// - The slide eases toward 128 while a caption is up and falls by 20 once it is gone, then the node is hidden and
+//   the flags set to 0x80.
+// - Every frame: a 3-frame cycle (u16 0x80155460) picks the image word for node +0x10 (table 0x801553BC) and the
+//   node is built (hud_image_build) with glyph image 0x801553C8 + 8 x glyph at x = 480 - slide, y = the row.
+void hud_caption_tick() {
+    if ((mem_u16(A_HUD_CAPTION_FLAGS) & hud_caption_flags::Parked) && mem_s16(A_HUD_CAPTION_SLIDE) <= 0)  // slid out and parked
+        return;
+    s32 timer = mem_s8(A_HUD_CAPTION_TIMER);  // the entry's frames left
+    if (timer > 0) {
+        mem_w8(A_HUD_CAPTION_TIMER, (u8)(timer - 1));
+        if ((s8)(timer - 1) == 0) {
+            u32 next_step = (u32)mem_u8(A_HUD_CAPTION_STEP) + 1;  // the entry index
+            s32 kind = mem_s8(A_HUD_CAPTION_KIND);
+            u32 sequence_slot = A_HUD_CAPTION_SEQS + 4 * kind;  // the kind's sequence pointer
+            s16 next_entry = mem_s16(mem_u32(sequence_slot) + 2 * (s32)(s8)next_step);
+            mem_w8(A_HUD_CAPTION_STEP, (u8)next_step);
+            if (next_entry == -1)  // end of the sequence: loop to the start
+                mem_w8(A_HUD_CAPTION_STEP, 0);
+            s32 caption_step = mem_s8(A_HUD_CAPTION_STEP);
+            s16 entry = mem_s16(mem_u32(sequence_slot) + 2 * caption_step);
+            if (entry != 0) {
+                s32 glyph = (s32)(s8)(entry - 2) / 2;  // truncating halve (sra after adding the sign bit)
+                u32 frame_table = mem_u32(A_HUD_CAPTION_FRAMES + 4 * kind);  // the kind's frame counts
+                mem_w8(A_HUD_CAPTION_GLYPH, (u8)glyph);
+                mem_w8(A_HUD_CAPTION_TIMER, mem_u8(frame_table + caption_step));
+                if (glyph < 5)
+                    mem_w16(A_HUD_CAPTION_Y, 80);  // the row (y)
+                else
+                    mem_w16(A_HUD_CAPTION_Y, 111);
+            } else {
+                hud_caption_clear();  // ends the caption (VPW2's hud_caption_clear: kind 0, timer 120)
+            }
+        }
+    }
+    if ((u8)match_hud_hidden() != 0) {
+        u32 display = mem_u32(A_HUD_CAPTION_NODE_DISP);  // the caption node's display record (node +0x14)
+        mem_w32(display, mem_u32(display) | 0x80);
+    } else {
+        u32 display = mem_u32(A_HUD_CAPTION_NODE_DISP);
+        mem_w32(display, mem_u32(display) & 0xFFFFFF7Fu);
+    }
+    if (mem_s8(A_HUD_CAPTION_KIND) != hud_caption::None) {
+        // slide in: half the distance left to 128 each frame
+        s32 slide = mem_s16(A_HUD_CAPTION_SLIDE);
+        s32 remaining = 128 - slide;
+        if (remaining < 2)
+            mem_w16(A_HUD_CAPTION_SLIDE, 128);
+        else
+            mem_w16(A_HUD_CAPTION_SLIDE, (u16)(slide + remaining / 2));
+    } else {
+        // slide out by 20 a frame; once below 20, park it hidden
+        s32 slide = mem_s16(A_HUD_CAPTION_SLIDE);
+        if (slide >= 20) {
+            mem_w16(A_HUD_CAPTION_SLIDE, (u16)(slide - 20));
+        } else {
+            u32 display = mem_u32(A_HUD_CAPTION_NODE_DISP);
+            u32 display_flags = mem_u32(display);
+            mem_w16(A_HUD_CAPTION_SLIDE, 0);
+            mem_w16(A_HUD_CAPTION_FLAGS, hud_caption_flags::Parked);  // parked
+            mem_w32(display, display_flags | 0x80);
+        }
+    }
+    u16 buffer_index = mem_u16(A_HUD_CAPTION_BUF_INDEX);  // the 3-frame image cycle
+    s32 next_index = (s16)(buffer_index + 1);
+    u32 image_word = mem_u32(A_HUD_CAPTION_BUFS + 4 * (s32)(s16)buffer_index);
+    mem_w16(A_HUD_CAPTION_BUF_INDEX, (u16)next_index);
+    mem_w32(A_HUD_CAPTION_NODE_DL, image_word);  // node +0x10: the image word for this frame
+    mem_w16(A_HUD_CAPTION_BUF_INDEX, (u16)(next_index - next_index / 3 * 3));
+    s32 glyph = mem_s8(A_HUD_CAPTION_GLYPH);
+    hud_image_build(A_HUD_CAPTION_NODE, A_HUD_CAPTION_GLYPHS + 8 * glyph, (f32)(480 - mem_s16(A_HUD_CAPTION_SLIDE)),
+                    (f32)mem_s16(A_HUD_CAPTION_Y));
+}
+
 }  // namespace wm2000

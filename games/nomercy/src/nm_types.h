@@ -36,17 +36,17 @@ struct MoveRecord {
     u8 damage;  // +0x06: base damage D (apply_damage)
     s8 spirit_att;  // +0x07: spirit for the attacker (spirit_exchange)
     s8 spirit_def;  // +0x08: spirit for the defender
-    s8 bleed_class;  // +0x09: move_aftermath_check / chance_roll kind 5: bleeding (World Tour's f07)
+    s8 bleed_class;  // +0x09: move_aftermath_check / chance_roll kind 4: bleeding (World Tour's f07)
     s8 tko_class;  // +0x0A: move_aftermath_check: the TKO stagger (World Tour's f08)
-    s8 region;  // +0x0B: body region hit (4 = none)
-    s8 hit_kind;  // +0x0C: hit kind, indexes the defender's defence attrs +0x0F (apply_damage); state 0x49
-    s8 test_kind;  // +0x0D: strike_hit_test kind: picks the joint list (0x80146844) and the reach rules
-    u8 _unk0e[2];  // 1-21 (mostly 1) in file 495; no reader found in the match code (2026-11-02)
+    s8 region;  // +0x0B: the attacker's body region the move uses (0-4): its condition and strength (attrs +0x0A + it) go into the damage (apply_damage)
+    s8 hit_kind;
+    s8 test_kind;
+    u8 _unk0e[2];  // +0x0E: the second and third attacking-joint bytes, read with +0x0D by strike_hit_test, grapple_attempt_target and ai_mode_47_block_dive
     s8 aim;  // +0x10: dive_aim, state 0x5A
     s8 reaction;  // +0x11: reaction kind 0-6 (strike_land's switch, the TKO check's table, 0x2D, 0x90)
     u8 region_damage[5];  // +0x12: damage to each of the five regions
     s8 fall;  // +0x17: read by strike_land, state_2D_knocked_down and pair_scripted_place
-    s8 special_spirit;  // +0x18: spirit from a special move's landing (special_move_land)
+    s8 special_spirit;  // +0x18: spirit change when a special / aerial move misses its target, signed (special_move_land)
     u8 _unk19[2];  // 0 / 2 / 3 and 1 / 3 / 5 in file 495; no reader found in the match code
     u8 alt_damage;  // +0x1B: damage used instead when def +0x31E matches move_check
     s16 move_check;  // +0x1C
@@ -81,7 +81,7 @@ struct Wrestler {
     s32 pair_other;  // slot of the wrestler it is paired with in a move; set by wrestler_pair_set_state (0 at the start)
     s32 slot_d;  // ? a slot index, copied to WrestlerCtx.slot_d
     s32 opponent;  // slot it is working on (tag: the other team's legal man)
-    s32 partner;  // tag partner's slot; its own slot in singles
+    s32 partner;
     s32 runner_slot;
     s32 state;  // action state, index into g_state_handlers
     s32 state_step;  // step within the state
@@ -99,7 +99,7 @@ struct Wrestler {
     s32 ladder_rung;
     s32 apron_hold;
     s32 dive_hit;  // +0x50: what a dive landed on: a slot, 100 + an object, or -1 (state_79_dive)
-    s32 idle_count;
+    s32 out_of_place_count;
     s32 tko_count;  // +0x58: staggers so far (state 0x2E); chance_roll kind 6 falls with it
     s32 referee_anim;  // +0x5C: the guest referee's base animation at a hold (state 0xA7)
     s32 ring_zone;  // ring_zone_of(&pos), set by wrestler_update every frame
@@ -123,7 +123,7 @@ struct Wrestler {
     u16 end_flags;
     u16 partner_flags80;  // copy of the partner's flags80, made by wrestler_update
     u16 dpad_held;
-    u16 climb_target;  // +0x9A: ? the raised place / climb target, written and read by 0x6E, 0x6F, 0x9A, 0x71 and AI mode 47
+    u16 climb_target;
     u16 state_flags;  // zeroed by wrestler_set_state; per-state flag bits (0x02, 0x04, 0x10 in state_69)
     s16 slot;  // its own slot index (the pair setters copy it into the partner's pair_other / opponent); also indexes the last-animation table at 0x801593A0
     s16 roster_id;  // who is in this slot (-1 = empty); run_in_try copies a side's ally_id here (0x0601 for P2's ally, RAM)
@@ -141,25 +141,25 @@ struct Wrestler {
     s16 run_timer;  // +0xB8: ? the run's frame event uses it; standing and 0x31 clear it
     s16 pin_count;
     s16 run_counter;  // +0xBC: ? the run states (0x03, 0x04, 0xA5) count it; standing and 0x31 set -1
-    s16 finisher_heat;  // +0xBE: set to 180 when a finisher lands (escape_time case 0); escape_time looks it up in 0x801461E4
+    s16 finisher_heat;
     s16 hit_flash_timer;  // +0xC0: hit_flash counts it down (flags_ee 0x20 while it runs), set by wrestler_add_health
     u8 _unk0c2[2];
     u32 pickup_anims;  // +0xC4: state_38_pickup_attacker's place in its animation row, an N64 address (0x8014DC50 / 0x8014DC78; read as a timer until 2026-11-03)
     s16 regen_timer;  // +0xC8: health_regen's frame counter (90, or 60)
     s16 down_damage;  // +0xCA: damage taken while down, summed by state_63; was down_hit_count until 2026-12-20
     s16 dir;  // ? direction index into the angle table at 0x8014D1D8
-    s16 down_count;  // +0xCE: knockdowns so far: state_31_down adds one each time; each one takes 80 frames off the time down (escape_time op 0)
+    s16 down_count;
     u16 aux_timer;
     s16 slide_frames;
     u8 _unk0d4[2];
     s16 move_link;  // +0xD6: ? written by the pin states, move_chain_check and move_aftermath_check
     s16 ally_id;  // roster id of the wrestler who runs in for this one (run_in_try)
-    s16 run_target;  // +0xDA: the target set by run_inputs for state 0x71
-    s16 tag_state;  // +0xDC: tag_rules_check / tag_in / ai_wants_tag_out
+    s16 run_target;  // +0xDA: the ring side (0-3) ahead of the runner (side_point), set by run_inputs for state 0x71
+    s16 tag_state;  // +0xDC: frames the legal man has been in: tag_rules_check counts, tag_in and wrestler_reset clear; ai_wants_tag_out acts from 2701
     s16 tag_health;
     s16 climb_counter;  // +0xE0: C-up / cage climb counter (input_c_up, state_C4_cage_climb, walk_move)
     u8 end_pose;  // +0xE2: pose class the last move or animation ended in; state_30_settle switches on it to pick the next state
-    u8 hits_taken;  // +0xE3: hits taken recently (strike_land adds, hits_taken_decay lowers; reset when down); the CPU's focus switch reads it
+    u8 hits_taken;
     u8 fall_chance;  // +0xE4: knockdown chance level for chance_roll kinds 16-18 (100 x this); set by the rope / corner / held states
     u8 down_hits;  // +0xE5: hits taken while down (state_63 adds 1 a hit; stays sitting only under 5); was down_hit_kind until 2026-12-20
     u8 ai_e6;  // +0xE6: read by ai_decide_in_ring / ai_decide_backstage
@@ -174,14 +174,14 @@ struct Wrestler {
     u8 flags_ef;  // ? 0x01 holding a weapon (the strike states pick weapon swings 0x26 / 0x27 on it)
     u8 flags_f0;  // ? bits 1 / 2 tested on the opponent by grapple states 0x55 / 0x56 / 0x5D
     u8 flags_f1;  // ? 0x08 set when this wrestler's ally has run in
-    u8 idle_flags;  // +0xF2: idle_timer, stand_flags_update, tag checks
-    u8 bonus_flags;  // +0xF3: bit 0x04 faster regen (60 frames) and spirit bonuses (spirit_exchange); move_aftermath_check
+    u8 tag_place_flags;  // +0xF2: out_of_place_timer, stand_flags_update, tag checks
+    u8 bonus_flags;
     u8 act_flags;  // +0xF4: bits 0x0F in the air (grapple_attempt_resolve catches them); bit 0x02 (Perched) lets ai_press_focus_switch start from 0x0A
-    u8 call_flags;  // +0xF5: guest_referee_call / the apron wait; cleared by wrestler_set_state
-    u8 stay_flags;  // +0xF6: stay down / referee count (0xA7, 0xA6, strike_land, run_inputs); cleared by wrestler_set_state
+    u8 call_flags;  // +0xF5: 0x01 the taunt 0x1B was started by the guest referee's C-left (input_c_left_held); cleared by wrestler_set_state
+    u8 stay_flags;  // +0xF6: guest referee: 0x01 counting (0xA6), 0x0E at a hold (0xA7); 0x05 blocks strikes / grapples; cleared by wrestler_set_state
     u8 flags_f7;  // ? bits 0x0C cleared every frame, 0x01 cleared by wrestler_set_state
     u8 team_member;
-    u8 team_size;  // +0xF9: members in the slot's line-up, set at match set-up (0x8009ED24)
+    u8 team_size;  // +0xF9: end of the slot's line-up: one past its last team_member (the earlier slots' counts at 0x8009ED24 plus its own), set at match set-up
     u8 _unk0fa[2];
     Vec3 pos;  // position (x, y, z): ring_zone_of reads it; point_at_offset places a wrestler relative to the opponent's pos and facing
     s32 tilt_x;
@@ -191,7 +191,7 @@ struct Wrestler {
     Vec3 point_120;
     Vec3 joints[18];
     u8 _unk204[96];
-    Vec3 approach_pts[3];  // +0x264: the three control points of the walk beside a lying opponent (ground_approach_plan: start, mid, end), y = the walker's pos.y
+    Vec3 approach_pts[3];
     Vec3 step_vec;
     u8 _unk294[4];
     s32 turn_step;
@@ -227,7 +227,7 @@ struct Wrestler {
     MoveRecord hit_move;  // +0x320: copy of the move record that hit it (hit_move_copy)
     u32 damage_history;  // +0x344: pointer to 30 (a, b) byte pairs; damage_history_ratio returns sum b / sum a, used by escape_time
     u32 zone_info;
-    u32 zone_info2;  // +0x34C: the second wall keep_in_bounds touched this push (the same as zone_info when only one), code 2026-11-02
+    u32 zone_info2;
     u32 bounds_override;  // +0x350: per-state collision set for keep_in_bounds (0 = by location), zeroed by wrestler_set_state
     u32 grab_zone_info;  // +0x354: copy of zone_info taken when a weapon grab starts (input_weapon_grab); state_8A reads the zone id at +0x24
 };
@@ -253,7 +253,7 @@ static_assert(offsetof(Wrestler, contact) == 0x44, "Wrestler.contact");
 static_assert(offsetof(Wrestler, ladder_rung) == 0x48, "Wrestler.ladder_rung");
 static_assert(offsetof(Wrestler, apron_hold) == 0x4C, "Wrestler.apron_hold");
 static_assert(offsetof(Wrestler, dive_hit) == 0x50, "Wrestler.dive_hit");
-static_assert(offsetof(Wrestler, idle_count) == 0x54, "Wrestler.idle_count");
+static_assert(offsetof(Wrestler, out_of_place_count) == 0x54, "Wrestler.out_of_place_count");
 static_assert(offsetof(Wrestler, tko_count) == 0x58, "Wrestler.tko_count");
 static_assert(offsetof(Wrestler, referee_anim) == 0x5C, "Wrestler.referee_anim");
 static_assert(offsetof(Wrestler, ring_zone) == 0x60, "Wrestler.ring_zone");
@@ -328,7 +328,7 @@ static_assert(offsetof(Wrestler, flags_ee) == 0xEE, "Wrestler.flags_ee");
 static_assert(offsetof(Wrestler, flags_ef) == 0xEF, "Wrestler.flags_ef");
 static_assert(offsetof(Wrestler, flags_f0) == 0xF0, "Wrestler.flags_f0");
 static_assert(offsetof(Wrestler, flags_f1) == 0xF1, "Wrestler.flags_f1");
-static_assert(offsetof(Wrestler, idle_flags) == 0xF2, "Wrestler.idle_flags");
+static_assert(offsetof(Wrestler, tag_place_flags) == 0xF2, "Wrestler.tag_place_flags");
 static_assert(offsetof(Wrestler, bonus_flags) == 0xF3, "Wrestler.bonus_flags");
 static_assert(offsetof(Wrestler, act_flags) == 0xF4, "Wrestler.act_flags");
 static_assert(offsetof(Wrestler, call_flags) == 0xF5, "Wrestler.call_flags");
@@ -391,7 +391,7 @@ struct ModelJoint {
     Vec3 prev_rot;  // +0x18: rot of the frame posed before (model_build_skin)
     Vec3 prev_pos;  // +0x24: pos of the frame posed before
     u8 _unk30[24];
-    Vec3 pt_a;  // +0x48: a point in the node's space (the joint's pivot)
+    Vec3 pt_a;  // +0x48: the centre (mean) of the part's mesh vertices, in the node's space (model_part_bounds)
     Vec3 pt_a_world;
     Vec3 pt_b;  // +0x60: a second point in the node's space
     Vec3 pt_b_world;  // +0x6C: pt_b in world space, x mirrored
@@ -411,7 +411,7 @@ static_assert(offsetof(ModelJoint, yaw) == 0x78, "ModelJoint.yaw");
 
 struct ModelBlock {
     u8 _unk00[12];
-    Vec3 translation;  // +0x0C: where the model is drawn: (-pos.x, pos.y + the ladder-carry offset, pos.z)
+    Vec3 translation;  // +0x0C: where the model is drawn: (-pos.x, pos.y + the cage shake's offset for a wrestler on the cage wall, pos.z)
     u8 _unk18[96];
     f32 yaw;  // +0x78: the body's yaw in degrees, -(facing + 2048) * 360 / 4096
     ModelJoint joint[22];  // +0x7C: joint records 1-22 (joint[0] is record 1)
@@ -480,7 +480,7 @@ struct Object {
     u8 _unk22[34];
     Vec3 pos;  // +0x44 world position
     u8 _unk50[88];
-    Vec3 prev_pos;  // +0xA8
+    Vec3 prev_pos;
 };
 static_assert(sizeof(Object) == 0xB4, "Object size");
 static_assert(offsetof(Object, type) == 0x0, "Object.type");
@@ -515,7 +515,7 @@ static_assert(offsetof(Pad, stick_y) == 0xB, "Pad.stick_y");
 
 struct InputSlot {
     u16 held_hist[10];  // +0x00: held buttons, this frame first, then the 9 frames before
-    u16 pressed_hist[10];  // +0x14: newly pressed buttons, same order (input_press_kind reads both)
+    u16 pressed_hist[10];  // +0x14: newly pressed buttons, same order (input_press_kind does not read it)
     u16 held;  // +0x28: the entry: buttons held this frame (after input_remap)
     u16 pressed;  // +0x2A: newly pressed this frame
     s16 stick_x;  // +0x2C: control stick (from the pad's s8, or the AI block)
@@ -551,8 +551,8 @@ struct WrestlerCtx {
     u16 buttons;  // input entry +0x00: buttons held (N64 bit order, B = 0x4000)
     u16 pressed;  // input entry +0x02: buttons newly pressed; handlers test A|B|L|R (0xC030), A (0x8000), R (0x10)
     u16 in_0a;  // input entry +0x0A: ? set from the press and kept one frame after release
-    u16 in_0c;  // input entry +0x0C: same as in_0a so far; grapple code tests A+B (0xC000) in it
-    u16 in_0e;  // input entry +0x0E: ? released (set the frame the button goes up)
+    u16 in_0c;  // input entry +0x0C: newly pressed this frame or the frame before (InputSlot.pressed2); grapple code tests A+B (0xC000) in it
+    u16 in_0e;  // input entry +0x0E: buttons held the frame before (InputSlot.held_prev)
     u16 _pad2a;
     Wrestler *self;  // pointer to this slot's g_wrestlers record
     Wrestler *rec_a;  // records of slot_a .. slot_d, in the same order
@@ -574,7 +574,7 @@ static_assert(offsetof(AiListEntry, _pad03) == 0x3, "AiListEntry._pad03");
 struct AiMoveReach {
     f32 reach;  // +0x00: how far the move reaches
     s16 frames;  // +0x04: the animation's frames to the hit
-    s16 count;  // +0x06: times used, balanced by ai_pick_grapple_move
+    s16 count;  // +0x06: times used, balanced by ai_pick_strike_move
 };
 static_assert(sizeof(AiMoveReach) == 0x8, "AiMoveReach size");
 static_assert(offsetof(AiMoveReach, reach) == 0x0, "AiMoveReach.reach");
@@ -639,7 +639,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x48, 4, 1},  // Wrestler.ladder_rung
     {0x4C, 4, 1},  // Wrestler.apron_hold
     {0x50, 4, 1},  // Wrestler.dive_hit
-    {0x54, 4, 1},  // Wrestler.idle_count
+    {0x54, 4, 1},  // Wrestler.out_of_place_count
     {0x58, 4, 1},  // Wrestler.tko_count
     {0x5C, 4, 1},  // Wrestler.referee_anim
     {0x60, 4, 1},  // Wrestler.ring_zone
@@ -714,7 +714,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0xEF, 1, 1},  // Wrestler.flags_ef
     {0xF0, 1, 1},  // Wrestler.flags_f0
     {0xF1, 1, 1},  // Wrestler.flags_f1
-    {0xF2, 1, 1},  // Wrestler.idle_flags
+    {0xF2, 1, 1},  // Wrestler.tag_place_flags
     {0xF3, 1, 1},  // Wrestler.bonus_flags
     {0xF4, 1, 1},  // Wrestler.act_flags
     {0xF5, 1, 1},  // Wrestler.call_flags

@@ -2,7 +2,7 @@
 // game thread loads ovl_a at 0x800D9960 and the partner at 0x80106760, then enters 0x800D9960). Here: the entry and
 // session loop (set-up, the per-frame tick until the partner says done, teardown), the frame timer, the menu pad
 // reader with key repeat, a looped menu sound, the 175-bit save flag block 0x800BD910 and the 9 flag tables that
-// filter lists by it. Static decomp from the asm, not yet run against a recording.
+// filter lists by it.
 #include "nm_funcs.h"
 #include "nm_ovla_01.h"
 #include "nm_libultra.h"

@@ -1,7 +1,7 @@
 // ovl_c 0x8011E2B4-0x8011F60C (menus, match set-up, edit mode): menu item drawers. A vertical scroll bar (kind
 // 0x0C), the 9-slice panel box with its rect table, vertex grid and grow-in (kind 0x81), a two-digit counter drawn
 // on both faces of a card (kind 0x08), two text lines (kind 0x09) and a roster group's name. Nothing here writes a
-// match-relevant global. Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// match-relevant global. Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_21.h"
 #include "nm_libultra.h"           // virt_to_phys
 #include "nm_main_text_objects.h"  // text_dl_tlut

@@ -1,7 +1,6 @@
 // Declarations for nm_ovla_12.cpp (shared menu overlay ovl_a, 0x800E6AB8-0x800E7C18): the wrestler-select preview
 // models (per-slot 792-byte preview records), the move-list tables (files 104 / 105 / 495, the 176 move-set slots
 // and their category lists) and the bit packers of the move set (176 slots) and of a 54-field profile record.
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

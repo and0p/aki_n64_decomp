@@ -1,6 +1,5 @@
 // Declarations for nm_camera.cpp: the match camera (slot points, the ring-arena framing target, smoothing, the
-// parameter block camera_set fills), the camera mode word, and the full-screen fade steps. Static decomp, not yet run
-// against a recording.
+// parameter block camera_set fills), the camera mode word, and the full-screen fade steps.
 #pragma once
 #include "nm_funcs.h"
 

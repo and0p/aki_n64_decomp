@@ -1,6 +1,7 @@
 // wm_model.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_model.cpp; checked against the
 // machine code only.
 #include "wm_funcs.h"
+#include "wm_libultra.h"
 
 namespace wm2000 {
 
@@ -637,8 +638,9 @@ static s32 side_of_point(f32 x, f32 z) {
 // - 170-189: the hand shape code - 170 (anim_hand_pose_set).
 // - 190-199: nothing.
 // - 200-219: a rope push: kind from 0x80041420[code - 200] (10 is dropped when the block's translation y is 0);
-//   the side from joint 1's world x / z by diagonal halves, corrected to the side the body faces (quarter turns
-//   from the block's yaw; kind 9 takes that quarter + 3); ring_rope_push(kind, side % 4, the x or z along it).
+//   the side from joint 1's world x / z by diagonal halves, moved, when it is not on the axis the body faces along
+//   (quarter turns from the block's yaw), to that axis's side by the sign of joint 1's z or x (kind 9 takes that
+//   quarter + 3); ring_rope_push(kind, side % 4, the x or z along it).
 // - 220-255: the ropes: 240+ release the limb in 0x80041420[code - 220]; 220 / 230 release limbs 1-3 / 5-7;
 //   221-229 / 231-239 limb (k - 1) / 3 + 1 (hands) or (k - 11) / 3 + 5 (feet) takes rope 2 - (k - 1) % 3 on the
 //   side of its joint's world point (joint 0x80041438[limb]), recorded in A_LIMB_ROPE / A_LIMB_ROPE_SIDE.
@@ -1330,4 +1332,37 @@ void model_blend_prev(s16 slot, s16 frame, s8 mode) {
     }
 }
 
+// N64 0x80013B44: lets go of every rope the slot's limbs hold: for limbs 0-7 whose rope (A_LIMB_ROPE[slot][limb])
+// is set (>= 0), rope_attach(slot, 0, that limb's side, rope) marks the rope free, and the limb's rope becomes -1.
+// No Mercy: ropes_release_all (0x80013EB0). rope_release (No Mercy's per-limb helper) is inline.
+void ropes_release_all(s16 slot) {
+    const u32 ropes = A_LIMB_ROPE + 8u * (u32)(s32)slot;
+    const u32 sides = A_LIMB_ROPE_SIDE + 8u * (u32)(s32)slot;
+    for (u32 limb = 0; limb < 8; limb++) {
+        const s32 rope = mem_s8(ropes + limb);
+        if (rope < 0)
+            continue;
+        rope_attach(slot, 0, mem_s8(sides + limb), rope);
+        mem_w8(ropes + limb, 0xFF);
+    }
+}
+
+// N64 0x80015904: asks for the slot's model to become wrestler `id` in costume `costume` (0-3). While the slot's
+// load step (s8 0x80073A68 + slot) is negative (loaded) and the id (0x80073A60) or costume (0x8006E288) differs,
+// records both, sets the step to 0 (start loading) and hides the slot's nodes (node 1's mode | 0x80). Returns 1
+// while the step is not negative (loading), 0 once the model is the one asked for.
+s32 wrestler_model_set_costume(s32 slot, s32 id, s32 costume) {
+    const s32 s = (s16)slot;
+    if (mem_s8(0x80073A68 + (u32)s) < 0) {  // load step: loaded
+        const u32 bank = 0x8006E288 + 2u * (u32)s;  // s16[4]: the costume
+        const s32 c = costume & 3;
+        if (c != mem_s16(bank) || (s16)id != mem_s16(0x80073A60 + 2u * (u32)s)) {
+            mem_w16(bank, (u16)c);
+            mem_w16(0x80073A60 + 2u * (u32)s, (u16)id);  // s16[4]: the model's wrestler id
+            mem_w8(0x80073A68 + (u32)s, 0);               // load step 0
+            wrestler_nodes_mode_set(s, (u8)(mem_u8(A_MODEL_NODES + 5500u * (u32)s + 244) | 0x80));
+        }
+    }
+    return mem_s8(0x80073A68 + (u32)(s32)(s16)slot) >= 0 ? 1 : 0;  // nor + srl 31
+}
 }  // namespace wm2000

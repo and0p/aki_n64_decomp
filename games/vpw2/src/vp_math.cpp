@@ -1,6 +1,7 @@
 // vp_math.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_math.cpp; checked against the
 // machine code only.
 #include "vp_funcs.h"
+#include "vp_libultra.h"
 
 namespace vpw2 {
 
@@ -251,4 +252,252 @@ void mtx_mul_point(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz) {
     *oz = sum + mem_f32(m + 56);
 }
 
+// N64 0x8013F5E4: turns *angle toward target by at most step (12-bit angles, 4096 = a turn).
+// - If the short-way difference (angle_diff(target, *angle)) is smaller than step in size, *angle
+//   becomes target and the result is 1.
+// - Otherwise *angle moves by +-step (the sign of the difference), wrapped to -2048..2047
+//   (angle_add, inlined), and the result is 0.
+// Same as No Mercy's angle_approach (0x8012E208), which is not paired with it.
+s32 angle_approach(s32 *angle, s32 target, s32 step) {
+    s32 diff = angle_diff(target, *angle);
+    s32 magnitude = diff < 0 ? (s32)(0u - (u32)diff) : diff;  // abs, as the subu does
+    if (magnitude < step) {
+        *angle = target;
+        return 1;
+    }
+    s32 delta = diff >= 0 ? step : (s32)(0u - (u32)step);
+    s32 moved = (s32)((u32)*angle + (u32)delta);
+    s32 wrapped = moved & 0xFFF;
+    if (moved & 0x800)
+        wrapped |= -4096;
+    *angle = wrapped;
+    return 0;
+}
+
+// N64 0x8013F67C: a - b the short way round for 12-bit angles: if |a - b| is more than 2048, 4096 is
+// taken off (a positive difference) or added (a negative one). The result is not wrapped beyond
+// that one correction. Same as No Mercy's angle_diff (0x8012E294), which is not paired with it.
+s32 angle_diff(s32 a, s32 b) {
+    s32 diff = (s32)((u32)a - (u32)b);
+    s32 magnitude = diff >= 0 ? diff : (s32)(0u - (u32)diff);  // abs, as the subu does
+    if (magnitude < 2049)
+        return diff;
+    if (diff >= 0)
+        return (s32)((u32)diff - 4096u);
+    return (s32)((u32)diff + 4096u);
+}
+
+// N64 0x8013F73C: length and angle of the ground-plane vector (x, z): *len = sqrt(x*x + z*z) in f32
+// (stored before the arctangent is taken), *angle = atan2f_n64(x, z) (No Mercy's atan2f_n64)
+// converted to angle units in double and truncated toward zero (float_to_angle, inlined). Not
+// wrapped.
+void vec_xz_len_angle(f32 x, f32 z, f32 *len, s32 *angle) {
+    *len = sqrtf_n64(x * x + z * z);
+    f32 radians = atan2f_n64(x, z);
+    *angle = (s32)((f64)radians * 651.8986469044033);
+}
+
+// N64 0x8013F830: the per-frame ground-plane step from `from` to `to`: out->x = to->x - from->x,
+// out->z = to->z - from->z, then, if frames is not 0, both are divided by (f32)frames. out->y is not
+// written. The x difference is stored before to->z / from->z are read (matters only if out overlaps).
+void step_xz_over_frames(const Vec3 *from, const Vec3 *to, s32 frames, Vec3 *out) {
+    out->x = to->x - from->x;
+    out->z = to->z - from->z;
+    if (frames != 0) {
+        f32 n = (f32)frames;
+        f32 x = out->x / n;
+        f32 z = out->z / n;
+        out->x = x;
+        out->z = z;
+    }
+}
+
+// N64 0x8013F880: the ground-plane line from `from` to `to`. Builds the 16-byte record
+// {dx (f32), dist (f32), dz (f32), angle (s32)} with dx = to->x - from->x, dz = to->z - from->z,
+// dist = sqrt(dx*dx + dz*dz) and angle = atan2f_n64(dx, dz) in angle units (truncated, not
+// wrapped); copies it to out when out is not null, and returns dist. Every input is read before
+// out is written.
+f32 line_xz(const Vec3 *from, const Vec3 *to, void *out) {
+    struct { f32 dx, dist, dz; s32 angle; } rec;
+    f32 dx = to->x - from->x;
+    rec.dx = dx;
+    f32 dz = to->z - from->z;
+    rec.dz = dz;
+    rec.dist = sqrtf_n64(dx * dx + dz * dz);
+    f32 radians = atan2f_n64(dx, dz);
+    rec.angle = (s32)((f64)radians * 651.8986469044033);
+    if (out != nullptr)
+        memcpy(out, &rec, 16);
+    return rec.dist;
+}
+
+// N64 0x8013F930: the angle (12-bit units, truncated, not wrapped) of the ground-plane line from
+// `from` to `to`: atan2f_n64(to->x - from->x, to->z - from->z). The original also takes the
+// length (sqrtf) and throws it away; the call is kept.
+s32 angle_to(const Vec3 *from, const Vec3 *to) {
+    f32 dx = to->x - from->x;
+    f32 dz = to->z - from->z;
+    (void)sqrtf_n64(dx * dx + dz * dz);  // stored to the stack only; unused
+    f32 radians = atan2f_n64(dx, dz);
+    return (s32)((f64)radians * 651.8986469044033);
+}
+
+// N64 0x8013F9B4: as line_xz but in the x-y (vertical) plane. Builds
+// {dx (f32), dy (f32), dist (f32), angle (s32)} with dx = to->x - from->x, dy = to->y - from->y,
+// dist = sqrt(dx*dx + dy*dy), angle = atan2f_n64(dx, dy) in angle units; copies it to out when
+// out is not null, and returns dist. Note the record order differs from line_xz's (dist is
+// the third word here).
+f32 line_xy(const Vec3 *from, const Vec3 *to, void *out) {
+    struct { f32 dx, dy, dist; s32 angle; } rec;
+    f32 dx = to->x - from->x;
+    rec.dx = dx;
+    f32 dy = to->y - from->y;
+    rec.dy = dy;
+    rec.dist = sqrtf_n64(dx * dx + dy * dy);
+    f32 radians = atan2f_n64(dx, dy);
+    rec.angle = (s32)((f64)radians * 651.8986469044033);
+    if (out != nullptr)
+        memcpy(out, &rec, 16);
+    return rec.dist;
+}
+
+// N64 0x8013FA64: as line_xz but in the y-z (vertical) plane. Builds
+// {dist (f32), dy (f32), dz (f32), angle (s32)} with dz = to->z - from->z, dy = to->y - from->y,
+// dist = sqrt(dy*dy + dz*dz), angle = atan2f_n64(dy, dz) in angle units; copies it to out when
+// out is not null, and returns dist. Every input is read before out is written, so out may be
+// from or to.
+f32 line_yz(const Vec3 *from, const Vec3 *to, void *out) {
+    struct { f32 dist, dy, dz; s32 angle; } rec;
+    f32 dz = to->z - from->z;
+    rec.dz = dz;
+    f32 dy = to->y - from->y;
+    rec.dy = dy;
+    rec.dist = sqrtf_n64(dy * dy + dz * dz);  // the asm adds dy*dy + dz*dz in that order
+    f32 radians = atan2f_n64(dy, dz);
+    rec.angle = (s32)((f64)radians * 651.8986469044033);
+    if (out != nullptr)
+        memcpy(out, &rec, 16);
+    return rec.dist;
+}
+
+// N64 0x8013FB14: whether b is within radius of a on the ground plane. Builds the same record as
+// line_xz ({dx, dist, dz, angle (s32)}, from a to b), copies it to out when out is not null,
+// and returns 1 if dist <= radius, else 0 (0 for a NaN). radius arrives in a2 (an integer register,
+// as o32 passes a float after two pointers).
+s32 vec_xz_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out) {
+    struct { f32 dx, dist, dz; s32 angle; } rec;
+    f32 dx = b->x - a->x;
+    rec.dx = dx;
+    f32 dz = b->z - a->z;
+    rec.dz = dz;
+    rec.dist = sqrtf_n64(dx * dx + dz * dz);
+    f32 radians = atan2f_n64(dx, dz);
+    rec.angle = (s32)((f64)radians * 651.8986469044033);
+    if (out != nullptr)
+        memcpy(out, &rec, 16);  // out->w receives the angle's integer bits
+    return rec.dist <= radius ? 1 : 0;
+}
+
+// N64 0x8013FBE8: as vec_xz_within but in the x-y (vertical) plane: builds line_xy's record
+// ({dx, dy, dist, angle (s32)}, from a to b), copies it to out when out is not null, and returns 1
+// if dist <= radius, else 0 (0 for a NaN).
+s32 vec_xy_within(const Vec3 *a, const Vec3 *b, f32 radius, Vec4 *out) {
+    struct { f32 dx, dy, dist; s32 angle; } rec;
+    f32 dx = b->x - a->x;
+    rec.dx = dx;
+    f32 dy = b->y - a->y;
+    rec.dy = dy;
+    rec.dist = sqrtf_n64(dx * dx + dy * dy);
+    f32 radians = atan2f_n64(dx, dy);
+    rec.angle = (s32)((f64)radians * 651.8986469044033);
+    if (out != nullptr)
+        memcpy(out, &rec, 16);  // out->w receives the angle's integer bits
+    return rec.dist <= radius ? 1 : 0;
+}
+
+// No address of its own (inlined): from (bx, bz) to (ax, az): dx = ax - bx, dz = az - bz, the length
+// by sqrtf, the angle by atan2f_n64 (atan2-like, radians) times 4096 / 2pi, truncated.
+void xz_seg(f32 ax, f32 az, f32 bx, f32 bz, XzSeg *out) {
+    f32 dx = ax - bx;
+    f32 dz = az - bz;
+    out->dx = dx;
+    out->dz = dz;
+    out->dist = sqrtf_n64(dx * dx + dz * dz);
+    out->angle = (s32)((f64)atan2f_n64(dx, dz) * 651.8986469044033);
+}
+
+// No address of its own (inlined angle difference): a difference of two angles brought into
+// -2048..2048 (more than 2048 either way: 4096 off).
+s32 xz_angle_wrap(s32 d) {
+    s32 magnitude = d < 0 ? -d : d;
+    if (!(magnitude < 2049))
+        d = d >= 0 ? d - 4096 : d + 4096;
+    return d;
+}
+
+// No address of its own (inlined): an angle cut to 12 bits and sign-extended (bit 0x800).
+s32 xz_angle_sext12(s32 v) {
+    s32 wrapped = v & 0xFFF;
+    if (v & 0x800)
+        wrapped |= -4096;
+    return wrapped;
+}
+
+// N64 0x80004228: atan2-style angle of (x, z) in radians: 0 / pi on the z axis (x == 0), else atan(z / x) from an
+// 8-term continued fraction (with the reciprocal for |z / x| > 1), turned into pi/2 - a for x >= 0 and
+// -(a + pi/2) for x < 0 (or NaN).
+// - x == 0 (as a double): 0 when z >= 0, else pi (also for NaN z)
+// - t = z / x; |t| > 1: t = 1 / t, sign +1 / -1
+// - frac = 0; for k = 8 .. 1: frac = (k * k * t * t) / (2k + 1 + frac) (f32, k stepped down through a double)
+// - r = t / (frac + 1) is atan(t) (or atan(1 / t))
+f32 atan2f_n64(f32 x, f32 z) {
+    if ((f64)x == 0.0) {
+        if (0.0 <= (f64)z)
+            return 0.0f;
+        return 3.14159274f;  // 0x40490FDB
+    }
+    bool x_nonneg = 0.0 <= (f64)x;  // false for NaN: the x < 0 path
+    f32 t = z / x;                  // div.s in the branch delay slot: both paths
+    s32 sign = 0;
+    if (1.0 < (f64)t) {             // 0x8004A670 / 0x8004A698 (double 1.0)
+        sign = 1;
+        t = 1.0f / t;
+    }
+    if ((f64)t < -1.0) {            // 0x8004A678 / 0x8004A6A0 (double -1.0)
+        sign = -1;
+        t = 1.0f / t;
+    }
+    f32 k = 8.0f;
+    f32 frac = 0.0f;
+    for (s32 n = 8; n > 0; n--) {
+        f32 num = k * k;
+        f32 den = k + k;
+        num = num * t;
+        f64 kd = (f64)k - 1.0;
+        den = den + 1.0f;
+        num = num * t;
+        den = den + frac;
+        k = (f32)kd;
+        frac = num / den;
+    }
+    f32 r = t / (frac + 1.0f);
+    if (x_nonneg) {
+        f32 a;
+        if (sign > 0)
+            a = (f32)(1.5707963267948966 - (f64)r);   // 0x8004A680
+        else if (sign == 0)
+            a = r;
+        else
+            a = (f32)(-1.5707963267948966 - (f64)r);  // 0x8004A688
+        return (f32)(1.5707963267948966 - (f64)a);    // 0x8004A690
+    }
+    f32 a;
+    if (sign > 0)
+        a = (f32)(1.5707963267948966 - (f64)r);       // 0x8004A6A8
+    else if (sign == 0)
+        a = r;
+    else
+        a = (f32)(-1.5707963267948966 - (f64)r);      // 0x8004A6B0
+    return (f32)(-((f64)a + 1.5707963267948966));     // 0x8004A6B8
+}
 }  // namespace vpw2

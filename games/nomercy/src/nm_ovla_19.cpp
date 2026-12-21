@@ -1,7 +1,7 @@
 // ovl_a 0x800EE1F0-0x800EF478 (shared menu / mode code, first overlay slot; read in the ovl_c IDA build): the
 // Championship mode (game mode 8, menu screen 1036): choosing the branch after a stage's match, building a stage's
 // match (category word, line-up, run-ins, title holders, arena, rules preset), the prize-money count-up and the
-// Championship screen's step machine. Static decomp from the asm, not yet run against a recording.
+// Championship screen's step machine.
 //
 // The progress record (main segment, saved by ovla_800ECFFC from 0x80097ED4 on):
 //   0x80097ED0 u8   history index (1-based: record k is at 0x80097F0E + 10 k, so record 1 is 0x80097F18; index 0

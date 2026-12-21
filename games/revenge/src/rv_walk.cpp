@@ -215,4 +215,131 @@ s32 side_input_check(Wrestler *w, u16 bits) {
     return (mem_u16(A_APRON_DPAD_NEXT + index) & bits) ? 2 : 0;
 }
 
+// N64 0x800D4D44: the base (idle / walk / run ...) animation id of kind `kind` for w, picked by the
+// wrestler's attrs record flags (the body-type variant), the flag words and, for kinds 0 and 1, the
+// ring region and the value `value_bits` (an f32 passed in a2, compared with 350 / 355). Returns 0 for a kind
+// outside 0..12.
+// - The variant (s1) is the highest of the attrs record's flags (+0x3C) 0x04 .. 0x100 that is set: 0 .. 6.
+// - Kinds 2..8: the variant's entry of the s16 tables 0x800E3EA0 .. 0x800E3F00 (16 bytes apart).
+// - Kinds 0 / 1: flags_hi 0x10000 gives 4108 / 4107 (flags_hi 0x20000) or 4100 / 4099; else, without
+//   flags_lo 0x01, a region condition below 25 for the slot's byte at 0x800FADB9 gives that byte's entry
+//   of 0x800E3F10 / 0x800E3F18; value_bits of 350..355 (or anim_id 0xE73) gives 3698 / 3699; else the variant's
+//   entry of 0x800E3E70 / 0x800E3E80.
+// - Kind 12: the variant's entry of 0x800E3E80.
+// - Kinds 9 / 10 / 11: flags_lo 0x80 gives 4241 / 4239 / 4243 (flags_hi 0x80) or 4242 / 4240 / 4244;
+//   flags_hi 0x10000 gives 4134 / 4135 / 4136 (flags_hi 0x20000) or 4138 / 4139 / 4140; else kind 9 gives
+//   3714 for variant 6 or 3695; kind 10 gives 3694 with attrs 0x100 and flags86 0x20, else the variant's
+//   entry of 0x800E3E90; kind 11 gives 3715 (attrs 0x100), 3701 (attrs 0x200 or flags_lo 0x08) or 3696.
+s16 anim_pick(Wrestler *w, s32 kind, s32 value_bits) {
+    f32 value;
+    std::memcpy(&value, &value_bits, 4);  // a2 is moved to f20 with mtc1: an f32 passed in an integer register
+    // ? The asm leaves s1 holding the caller's value when none of the attrs bits 0x04..0x100 is set
+    // (bit 0x04 sets it to 0); the decomp starts it at 0.
+    s16 variant = 0;
+    // The attrs record's 64-bit flags at +0x38 / +0x3C: only the low word is tested (high masks are 0).
+    if (mem_u32(w->attrs + 0x3C) & 0x4)
+        variant = 0;
+    if (mem_u32(w->attrs + 0x3C) & 0x8)
+        variant = 1;
+    if (mem_u32(w->attrs + 0x3C) & 0x10)
+        variant = 2;
+    if (mem_u32(w->attrs + 0x3C) & 0x20)
+        variant = 3;
+    if (mem_u32(w->attrs + 0x3C) & 0x40)
+        variant = 4;
+    if (mem_u32(w->attrs + 0x3C) & 0x80)
+        variant = 5;
+    if (mem_u32(w->attrs + 0x3C) & 0x100)
+        variant = 6;
+
+    // Jump table 0x800E6CC8 on (s16)kind, unsigned below 13.
+    switch ((u32)(s32)(s16)kind) {
+    case 2:
+        return mem_s16(0x800E3EA0 + 2 * (s32)variant);
+    case 3:
+        return mem_s16(0x800E3EB0 + 2 * (s32)variant);
+    case 4:
+        return mem_s16(0x800E3EC0 + 2 * (s32)variant);
+    case 5:
+        return mem_s16(0x800E3ED0 + 2 * (s32)variant);
+    case 6:
+        return mem_s16(0x800E3EE0 + 2 * (s32)variant);
+    case 7:
+        return mem_s16(0x800E3EF0 + 2 * (s32)variant);
+    case 8:
+        return mem_s16(0x800E3F00 + 2 * (s32)variant);
+    case 0: {
+        if (w->flags_hi & flags_hi::HoldingWeapon)
+            return (w->flags_hi & flags_hi::OneHandedWeapon) ? 4108 : 4100;
+        if (!(w->flags_lo & flags_lo::RingsideAlly)) {
+            s8 region = mem_s8(A_WEAKEST_REGION + (u32)(s32)(s8)w->slot);  // ? a byte per slot at 0x800FADB9
+            if ((s16)wrestler_region_condition(w, region) < 25)
+                return mem_s16(0x800E3F10 + 2 * (s32)region);
+            f64 value_double = (f64)value;
+            if (!(value_double < 350.0)) {
+                if (355.0 < value_double)
+                    return 3698;
+                if (w->anim_id == 0xE73)
+                    return 3698;
+            }
+        }
+        return mem_s16(0x800E3E70 + 2 * (s32)variant);
+    }
+    case 1: {
+        if (w->flags_hi & flags_hi::HoldingWeapon)
+            return (w->flags_hi & flags_hi::OneHandedWeapon) ? 4107 : 4099;
+        if (!(w->flags_lo & flags_lo::RingsideAlly)) {
+            s8 region = mem_s8(A_WEAKEST_REGION + (u32)(s32)(s8)w->slot);  // ? a byte per slot at 0x800FADB9
+            if ((s16)wrestler_region_condition(w, region) < 25)
+                return mem_s16(0x800E3F18 + 2 * (s32)region);
+            f64 value_double = (f64)value;
+            if (!(value_double < 350.0)) {
+                if (355.0 < value_double)
+                    return 3699;
+                if (w->anim_id == 0xE73)
+                    return 3699;
+            }
+        }
+        return mem_s16(0x800E3E80 + 2 * (s32)variant);
+    }
+    case 12:
+        return mem_s16(0x800E3E80 + 2 * (s32)variant);
+    case 9:
+        if (w->flags_lo & flags_lo::OnApron)
+            return (w->flags_hi & flags_hi::CounterClockwise) ? 4241 : 4242;
+        if (w->flags_hi & flags_hi::HoldingWeapon)
+            return (w->flags_hi & flags_hi::OneHandedWeapon) ? 4134 : 4138;
+        return (variant == 6) ? 3714 : 3695;
+    case 10:
+        if (w->flags_lo & flags_lo::OnApron)
+            return (w->flags_hi & flags_hi::CounterClockwise) ? 4239 : 4240;
+        if (w->flags_hi & flags_hi::HoldingWeapon)
+            return (w->flags_hi & flags_hi::OneHandedWeapon) ? 4135 : 4139;
+        if ((mem_u32(w->attrs + 0x3C) & 0x100) && (w->flags86 & flags86::Whipped))
+            return 3694;
+        return mem_s16(0x800E3E90 + 2 * (s32)variant);
+    case 11:
+        if (w->flags_lo & flags_lo::OnApron)
+            return (w->flags_hi & flags_hi::CounterClockwise) ? 4243 : 4244;
+        if (w->flags_hi & flags_hi::HoldingWeapon)
+            return (w->flags_hi & flags_hi::OneHandedWeapon) ? 4136 : 4140;
+        if (mem_u32(w->attrs + 0x3C) & 0x100)
+            return 3715;
+        if (mem_u32(w->attrs + 0x3C) & 0x200)
+            return 3701;
+        if (w->flags_lo & flags_lo::NonWrestler)
+            return 3701;
+        return 3696;
+    default:
+        return 0;
+    }
+}
+
+// N64 0x800D6610: the angle from w's point_120 to side point `side` of the f32 (x, z) table at
+// 0x800E3C50 (8 bytes an entry), from vec_xz_angle.
+s32 aim_at_side_point(Wrestler *w, s16 side) {
+    f32 dx = mem_f32(A_RING_CORNERS + 8 * (s32)side) - w->point_120.x;
+    f32 dz = mem_f32(A_RING_CORNERS_Z + 8 * (s32)side) - w->point_120.z;
+    return vec_xz_angle(dx, dz);
+}
 }  // namespace revenge

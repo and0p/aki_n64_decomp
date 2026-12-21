@@ -1,7 +1,6 @@
 // ovl_a 0x800EA368-0x800EA774 (the copy loaded beside ovl_c, the menus): small helpers of the scene step machine
 // at 0x800EA774 (step word 0x800A872C, step timer 0x8009ED18): the results tie check, revealing a text's lines one
 // per timer tick, the two side names, the match card kind code and the per-scene music pick.
-// Static decomp from the asm, not yet run against a recording.
 #include "nm_ovla_15.h"
 #include "nm_main_music.h"
 #include "nm_main_text.h"

@@ -1,13 +1,13 @@
-# Virtual Pro Wrestling 2: first notes
+# Virtual Pro Wrestling 2: notes
 
-Started 2026-11-25. Virtual Pro Wrestling 2: Oudou Keishou (Japan, January 2000) came out between
+Virtual Pro Wrestling 2: Oudou Keishou (Japan, January 2000) came out between
 WrestleMania 2000 and No Mercy and uses their engine. Everything here is from a static read of the
-ROM; nothing has been run, and anything not mentioned is not checked yet. There is no recomp for
+ROM; nothing has been run, and anything not mentioned is not checked. There is no recomp for
 this game (jessetbh made none for VPW2), so the layout below comes from the ROM's own overlay table instead of a
 splat config, and there is no symbol dump to seed function starts from.
 
 The game has a feature the others lack: MMA-style fighting, with strikes thrown inside a grapple
-(Andrew, 2026-11-25). The code for it is found: see "Handlers read" below.
+(noted by Andrew). The code for it is found: see "Handlers read" below.
 
 ## ROM
 
@@ -188,8 +188,8 @@ instructions lined up). The result is in `symbols/vpw2/types.h`:
 
 ## Handlers read
 
-Started 2026-11-25. Handlers read from this game's own pseudocode are kept by hand in
-`handlers_read.toml` (next to this file); `table_symbols.py` applies it, and the table in
+Handlers read from this game's own pseudocode are kept by hand in
+`../provenance/handlers_read.toml`; `table_symbols.py` applies it, and the table in
 `states_and_modes.md` marks them "read from code". So far 11 state handlers (12 entries) and 14
 AI mode functions (28 entries):
 

@@ -345,4 +345,125 @@ void wrestler_models_load_tick() {
     }
 }
 
+// N64 0x80017C68: loads a slot's part textures from its 624-byte model record `rec` (0x800A35D0 + 624 x slot) into
+// the part records (0x800A0740 + 1300 x slot, 52 bytes each). Called with which 0 then 1 (as No Mercy's
+// model_load_parts, 0x80016464, whose code this resembles only loosely).
+// which 0:
+// - parts 1-19 with s8 0x8003FF0C[i] >= 0: part_texture_load(part, texture +8i+2, palette +8i+4, slot, i); then with
+//   rec +584 bit 0x800 the part's palette (+36) gets 16 halfwords of 1, else for parts other than 1 with a skin tone
+//   (s8 +591 > 0) the palette's first 32 bytes are replaced by the tone's (palette + 32 x tone).
+// - parts 22-24 with a texture (+178 + 8k): part_texture_load(part, +178 + 8k, +180 + 8k, slot, 22 + k).
+// - model_build_textures(slot, rec) and hand_skin_copy(slot).
+// which != 0:
+// - part 4: part_texture_load(part, +34, +36, slot, 4); part 5: texture_load(+42, +44).
+// - +582 set: tex_pair_load(0x80079F08 + 8 x slot, +580, +582), the file's unpacked size into u16
+//   0x80079F28[slot] and the byte 0x8009D5D5[slot] = 1; else that byte = 0.
+// - part 20 from +162 / +164 and part 21 from +170 / +172, each when its palette word is set (texture_load).
+// - model_build_head_textures(slot, rec).
+void model_load_parts(u32 rec, s16 slot, s16 which) {
+    s32 s = slot;                                // s1
+    u32 parts = 0x800A0740 + 1300u * (u32)s;     // s5: the slot's part records (No Mercy A_PARTS)
+    if (which == 0) {
+        u32 e = rec + 8;           // s2
+        u32 part = parts + 52;     // s0
+        for (s32 i = 1; i < 20; i++, e += 8, part += 52) {
+            if (mem_s8(0x8003FF0C + (u32)i) < 0)  // s8[20]: per part, < 0 = no texture of its own here
+                continue;
+            part_texture_load(part, mem_s16(e + 2), mem_s16(e + 4), slot, (s16)i);
+            if (mem_u32(rec + 584) & 0x800) {
+                u32 pal = mem_u32(part + 36);
+                for (u32 k = 0; k < 16; k++)
+                    mem_w16(pal + 2 * k, 1);
+                continue;
+            }
+            s32 tone = mem_s8(rec + 591);
+            if (tone > 0 && i != 1) {
+                u32 pal = mem_u32(part + 36);
+                mem_copy(pal + ((u32)tone << 5), pal, 32);
+            }
+        }
+        for (u32 k = 0; k < 3; k++) {
+            u32 x = rec + 8 * k;
+            s16 tex = mem_s16(x + 178);
+            if (tex != 0)
+                part_texture_load(parts + 1144 + 52 * k, tex, mem_s16(x + 180), slot, (s16)(22 + k));
+        }
+        model_build_textures(slot, rec);
+        hand_skin_copy(slot);
+        return;
+    }
+    part_texture_load(parts + 208, mem_s16(rec + 34), mem_s16(rec + 36), slot, 4);
+    texture_load(parts + 260, mem_s16(rec + 42), mem_s16(rec + 44));
+    s16 pal = mem_s16(rec + 582);
+    if (pal != 0) {
+        tex_pair_load(0x80079F08 + 8u * (u32)s, mem_s16(rec + 580), pal);
+        u32 info[4];  // sp+24
+        file_lookup(info, mem_u16(rec + 582));
+        mem_w8(0x8009D5D5 + (u32)s, 1);
+        mem_w16(0x80079F28 + 2u * (u32)s, (u16)info[2]);  // the file's unpacked size
+    } else {
+        mem_w8(0x8009D5D5 + (u32)s, 0);
+    }
+    s16 p20 = mem_s16(rec + 164);
+    if (p20 != 0)
+        texture_load(parts + 1040, mem_s16(rec + 162), p20);
+    s16 p21 = mem_s16(rec + 172);
+    if (p21 != 0)
+        texture_load(parts + 1092, mem_s16(rec + 170), p21);
+    model_build_head_textures(slot, rec);
+}
+
+// N64 0x80014168: loads texture `tex` with palette `pal` into the sprite record `sprite` (texture_load), then, for
+// a palette other than 0, keeps a private copy of the palette file in the per-node buffer of render node `node`
+// of slot `slot` (word 0x8007F438 + 100 x slot + 4 x node, freed first if set) and its colour count (the file size
+// / 2) in the halfword 0x8007F5C8 + 50 x slot + 2 x node.
+// - The buffer is heap_alloc'd at file_lookup's unpacked size, at least 32 bytes, and filled with file_read.
+// - `node` is the fifth argument (the caller's stack word +16).
+void part_texture_load(u32 sprite, s16 tex, s16 pal, s16 slot, s16 node) {
+    texture_load(sprite, tex, pal);
+    if (pal == 0)
+        return;
+    u32 info[4];  // file_lookup's record (sp+16; info[2] the unpacked size)
+    u32 rd[4];    // file_read's record (sp+32)
+    file_lookup(info, (u16)pal);
+    u32 buf_word = 0x8007F438 + 100 * slot + 4 * node;  // u32[4][25]: per render node, the palette copy
+    if (mem_u32(buf_word) != 0) {
+        heap_free(mem_u32(buf_word));
+        mem_w32(buf_word, 0);
+    }
+    u32 size = info[2];
+    if (size < 32)  // sltiu: unsigned
+        size = 32;
+    u32 buf = heap_alloc(size);
+    mem_w32(buf_word, buf);
+    file_read(rd, (u16)pal, buf);
+    mem_w16(0x8007F5C8 + 50 * slot + 2 * node, (u16)(size >> 1));  // u16[4][25]: the copy's colour count
+}
+
+// N64 0x800186D0: one field of a 16-bit part code: for field (low byte) 0-2, s8 0x80046BAC[(code >> 4 x field) & 15]
+// (an arithmetic shift of the s16 code); 0 for any other field.
+s32 part_code_field(s32 field, s16 code) {
+    u32 f = (u32)field & 0xFF;
+    if (f >= 3)
+        return 0;
+    s32 nib = ((s32)code >> (f * 4)) & 0xF;
+    return mem_s8(0x80046BAC + (u32)nib);  // s8[16]: part code nibble -> value
+}
+
+// N64 0x8001870C: the signed top nibble of a 16-bit part code, times 2.
+s32 part_code_top_x2(s16 code) {
+    return ((s32)code >> 12) << 1;
+}
+
+// N64 0x8001871C: reads nibble `field` (0-2) of the packed code `code` (a model record's +618) and maps it through
+// the s8 table at 0x80046BAC (16 entries) to a model node number; field 3 and up gives 0 (no node).
+s32 extra_part_offset_node(s32 field, s16 code) {
+    u32 k = (u32)field & 0xFF;
+    if (k >= 3)
+        return 0;
+    // srav: the s16 code sign-extended, shifted right arithmetically by 4 * field, low nibble kept
+    s32 nib = ((s32)code >> (k * 4)) & 0xF;
+    return (s32)mem_s8(0x80046BAC + (u32)nib);  // nibble -> node table (s8[16])
+}
+
 }  // namespace vpw2

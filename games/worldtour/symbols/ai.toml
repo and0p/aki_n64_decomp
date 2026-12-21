@@ -29,9 +29,9 @@ name = "ai_pick_mode_weighted"
 proto = "void ai_pick_mode_weighted(u32 table)"
 desc = "CPU: weighted pick of the next AI mode from a table of (threshold, mode, flags) entries ended by -1, against a rand_pool_next roll; sets the mode and ORs the entry's flags into the AI flags."
 status = "likely"
-pair = { game = "revenge", addr = 0x800ADA38, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800ADA38, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_pick_mode (2026-12-10): checked against this game's code."
 
@@ -64,7 +64,7 @@ proto = "void ai_state_init(s8 slot)"
 desc = "Sets up a slot's CPU AI block: level from g_cpu_level (reset to 1 outside 0-2), flags / mode cleared, skill = table by level +- 30, at least 0. Revenge rolls -20..19, clamps 10..990 and sets a re-pick countdown."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_init_slot (2026-12-10): checked against this game's code."
 
@@ -75,7 +75,7 @@ proto = "void ai_choose_mode()"
 desc = "AI mode 0's choice: standing CPUs run the decider for each where-class flag of the block (in ring, floor, apron combinations); getting up gives mode 38, grappling 14, whipped runner 46. Lacks Revenge's opponent-focus and run-in parts."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_decide (2026-12-10): checked against this game's code."
 
@@ -86,7 +86,7 @@ proto = "void ai_decide_in_ring()"
 desc = "CPU decision standing near its opponent in the same area: floor / switch-target / tag checks, tag-match cases, turnbuckle chase, approach when far, then mode tables or per-class handlers by the opponent's (mis)read class."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_decide_fight (2026-12-10): checked against this game's code."
 
@@ -144,10 +144,10 @@ addr = 0x800B6598
 name = "ai_maybe_climb_in"
 desc = "CPU AI on the floor (and not flags_lo 0x100): switches to mode 21 to climb back in and returns 1 when the ring-out count has under 6 left, or on a 100 chance with no count; else 0. Revenge rolls 200 x (6 - left) with a count and 20 without."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AB0E8, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800AB0E8, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "s32 ai_maybe_climb_in()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_check_floor (2026-12-10): checked against this game's code."
 
@@ -158,7 +158,7 @@ desc = "In everyone-for-themselves matches, presses C-right (switch target) and 
 status = "likely"
 proto = "s32 ai_try_switch_target()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_check_target_4way (2026-12-10): checked against this game's code."
 
@@ -167,10 +167,10 @@ addr = 0x800B67A0
 name = "ai_check_target_tag"
 desc = "CPU AI in a two-team match without rule 0x40: presses C-right (tag) and returns 1 when, as the illegal man on the apron, its target is also illegal on the apron, or, as the legal man in the ring, its target is illegal and out of the ring; else 0."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AB2B4, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800AB2B4, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "s32 ai_check_target_tag()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -191,7 +191,7 @@ desc = "The opponent's class as the CPU perceives it: when a skill roll fails a 
 status = "likely"
 proto = "s16 ai_read_opponent()"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -199,10 +199,10 @@ addr = 0x800B71A0
 name = "ai_vs_turnbuckle"
 desc = "CPU AI against an opponent on the turnbuckle: picks mode 39-42 (wait, go to the corner, grapple him off) from where the CPU stands, the distance to the opponent's corner, the opponent's turnbuckle step and skill chances."
 status = "likely"
-pair = { game = "revenge", addr = 0x800ABE20, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800ABE20, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_vs_turnbuckle()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -210,10 +210,10 @@ addr = 0x800B6010
 name = "ai_vs_floor"
 desc = "CPU AI in the ring with the opponent on the floor: the 4-way and tag target checks, a table when the ring-out count is late (under 5 left), a dive (mode 47) for wrestlers with traits 0x300 when the opponent is far enough, else table 0x800E7638."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AA9A0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800AA9A0, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_vs_floor()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -223,7 +223,7 @@ desc = "CPU against a striking opponent: farther than 190 a table pick, else blo
 status = "likely"
 proto = "void ai_vs_attacker()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_vs_striker (2026-12-10): checked against this game's code."
 
@@ -234,7 +234,7 @@ desc = "CPU against a downed opponent (class 8): taunt by the last damage dealt,
 status = "likely"
 proto = "void ai_decide_grapple_or_finish()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_vs_downed (2026-12-10): checked against this game's code."
 
@@ -243,10 +243,10 @@ addr = 0x800B6D9C
 name = "ai_vs_dazed"
 desc = "CPU AI against a dazed or rising opponent (classes 9 and 13): may taunt (34) when the opponent escapes well and its own health is low, walks over (33) beyond 130, waits and watches (19) a rising opponent, else picks from a table by skill."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AB96C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800AB96C, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_vs_dazed()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -254,10 +254,10 @@ addr = 0x800B6968
 name = "ai_vs_grappler"
 desc = "CPU AI against an opponent attempting a grapple: a mode table by distance (over 200, over 160); close in, table 0x800E7730 on a skill x 1.3 chance when the opponent is in a strong grapple attempt (0x3D, flags78 0x2), otherwise 0x800E7718."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AB560, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800AB560, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_vs_grappler()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -265,10 +265,10 @@ addr = 0x800B6EEC
 name = "ai_decide_mid"
 desc = "CPU AI decision against a staggered opponent (class 11): over 100 away with a skill chance a running attack (mode 7, AI flag 0x02), over 130 away mode 33, else a weighted pick from 0x800E7820 (skill < 100) or 0x800E7808. Revenge has one table and no flag 0x02."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AB64C, method = "decompiled against it (games/worldtour/src/wt_unsorted.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800AB64C, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_decide_mid()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_unsorted.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_vs_staggered (2026-12-10): checked against this game's code."
 
@@ -277,10 +277,10 @@ addr = 0x800B7090
 name = "ai_vs_cornered"
 desc = "CPU AI against a cornered opponent: a running corner attack (mode 35) on a skill chance when over 130 away, a taunt (mode 34) when the opponent seems trapped and weak, else a table by the opponent's perceived escape. Revenge checks the taunt first and uses a table for the run."
 status = "likely"
-pair = { game = "revenge", addr = 0x800ABD50, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800ABD50, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_vs_cornered()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -290,7 +290,7 @@ desc = "The d-pad bits pointing from the CPU to its opponent: vec_xz_dir8 betwee
 status = "likely"
 proto = "u16 ai_steer()"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -300,7 +300,7 @@ desc = "Floor variant of ai_steer: left/right when the x gap to the opponent is 
 status = "likely"
 proto = "u16 ai_steer_axis()"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -310,7 +310,7 @@ desc = "Counter wait for AI modes 28/29: when the opponent is in a grapple attem
 status = "likely"
 proto = "s16 ai_evade_timer()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_counter_delay (2026-12-10): checked against this game's code."
 
@@ -354,10 +354,10 @@ addr = 0x800E3608
 name = "ai_block_timer"
 desc = "The wait for AI mode 32: against a class-6 opponent, its anim player byte +0x360 minus its anim_frame, or 0 when a roll at 80% of the skill fails; 0 for other classes; never negative. Revenge also counts classes 23 and 17 and rolls the full skill."
 status = "likely"
-pair = { game = "revenge", addr = 0x800B1634, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800B1634, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "s16 ai_block_timer()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_block_delay (2026-12-10): checked against this game's code."
 
@@ -368,7 +368,7 @@ desc = "Resets a wrestler's 8 g_strike_learn entries (reach 150.0, hit frame 15,
 status = "likely"
 proto = "void ai_learn_reset(s8 slot)"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_ai.cpp"
 decompiled = "full"
 
 [[data]]

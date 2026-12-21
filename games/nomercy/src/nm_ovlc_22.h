@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_22.cpp: ovl_c 0x8011F60C-0x8012096C, menu item drawers (kinds 0x32 roster-group picker,
 // 0x21 category panel, 0x24 nothing, 0x73 / 0x74 the post-match results table, 0x75 texture band, 0x79 empty) and a
-// record-row drawer (name, date, rank, count). Static decomp, not yet run against a recording.
+// record-row drawer (name, date, rank, count).
 #pragma once
 #include "nm_funcs.h"
 

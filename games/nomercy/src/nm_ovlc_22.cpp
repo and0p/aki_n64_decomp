@@ -1,8 +1,7 @@
 // ovl_c 0x8011F60C-0x8012096C (menus, match set-up): menu item drawers called from menu_item_draw_kind (0x80106B14)
 // by the item's kind byte: 0x32 the roster-group picker, 0x21 the match-category panel, 0x24 nothing, 0x73 / 0x74 the
 // post-match results table (one slot's column / the row labels), 0x75 a texture band, 0x79 an empty list loop; plus
-// a record-row drawer (a name or team, a date, a rank and a count). Static decomp from the asm (ovl_c IDA build), not
-// yet run against a recording.
+// a record-row drawer (a name or team, a date, a rank and a count). Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_22.h"
 #include "nm_libultra.h"            // virt_to_phys
 #include "nm_main_attires.h"        // wrestler_roster_word, string_get, string_get_a

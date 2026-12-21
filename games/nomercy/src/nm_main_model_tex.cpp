@@ -1,7 +1,7 @@
 // Main segment 0x80019D88-0x8001B320: stamping a wrestler model's texture layers into its part textures
 // (model_build_textures, the blood / class marks of texture_stamp_by_class), the fixed and 23-byte packed appearances,
 // and small arena / crowd helpers (ring bounce, crowd nodes, the backstage-or-ring split of arena_build).
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 #include "nm_main_model_tex.h"
 #include "nm_libultra.h"
 #include "nm_main_appearance.h"
@@ -25,7 +25,7 @@ enum : u32 {
     A_PAL_KEYS = 0x80077120,       // 42 bytes a slot: +0..+10 layer_palette_keys result bytes, +12..+41 u16 keys
     A_PAL_KEYS_SINK = 0x800771C8,  // u16s: where the alternative-head keys go when the head wear's keys are taken
     A_RECIPES = 0x8004FDF8,        // 8-step layer recipes, 8 bytes each (record +599 & 0x7F)
-    A_MATCH_NO_BLOOD = 0x801594D8, // s32 match_a +0x458: nonzero = no marks (blood off)
+    A_MATCH_NO_BLOOD = 0x801594D8, // s32 A_AREA_RELOADING: 1 while the match is reloaded for an area change (no new marks)
     A_HAIR_LISTS = 0x8004918C,     // u32[hair style]: the hair layer lists
     A_LIGHT_TINTED = 0x80047EB2,   // u16: 1 once light0_color_set ran (two-cycle combiners)
     A_BOUNCE_TABLE = 0x80050890,   // f32[3]: -2, -4, -8 (ring bounce depth by sound id / 2)
@@ -36,7 +36,7 @@ enum : u32 {
     A_CROWD_B = 0x8007D78D,        // u8: announce_table_break sets 0
     A_CROWD_ARG = 0x8007D78E,      // u8: announce_table_break's argument
     A_CROWD_D = 0x8007D78F,        // u8: announce_table_break sets 2
-    A_WOBBLE_TIMER = 0x8007D794,   // s16: frames of a +-2 wobble (bit 1 of the count) that sub_8001BDDC counts down
+    A_WOBBLE_TIMER = 0x8007D794,   // s16: frames of cage shake left (A_CAGE_SHAKE in nm_main_arena.cpp)
     A_ARENA_RING = 0x8007D796,     // u8: 1 = a ring arena was built (ring_build, 0x8001B548)
     A_ARENA_BACKSTAGE = 0x8007D797,// u8: 1 = a backstage area was built
     A_BACKSTAGE_VEC = 0x80050690,  // f32[4] per backstage area (arena - 10), 16 bytes each
@@ -283,9 +283,10 @@ void palette_keys_copy(s16 slot, u32 dst) {
 }
 
 // N64 0x8001A7B0: stamps the mark of object class 0x8009FF78[obj] on a slot's model (the overlay's
-// move_texture_stamp, through host_texture_stamp), unless marks are off (match_a +0x458): texture 26 on the face and
-// 27 on the chest at band 192 with palettes (14, 15) .. (24, 25) for classes 0-5, (12, 13) otherwise (jump table
-// 0x80055CF0); then the record's flag 0x20 and the class into 0x800A9458[slot] so model_build_textures redoes it.
+// move_texture_stamp, through host_texture_stamp), unless the match is being reloaded for an area change (0x801594D8):
+// texture 26 on the face and 27 on the chest at band 192 with palettes (14, 15) .. (24, 25) for classes 0-5, (12, 13)
+// otherwise (jump table 0x80055CF0); then the record's flag 0x20 and the class into 0x800A9458[slot] so
+// model_build_textures redoes it.
 void texture_stamp_by_class(s16 slot, s16 obj) {
     if (mem_s32(A_MATCH_NO_BLOOD) != 0)
         return;
@@ -337,7 +338,7 @@ void appearance_pack(const u8 *appearance, u32 packed) {
 }
 
 // N64 0x8001AC44: unpacks 23 bytes into the 63-byte appearance (the 38 fields of appearance_pack, same widths and
-// order); the bytes not kept are left as they were (callers zero or fill the copy first).
+// order); the bytes not kept are left as they were (the main-segment callers pass an unzeroed stack copy).
 void appearance_unpack(u32 packed, u8 *appearance) {
     BitStream bs;
     bitstream_init(&bs, packed, 23);
@@ -399,13 +400,14 @@ void ring_bounce_start(u16 id) {
     mem_wf32(A_BOUNCE_VEL, (f32)((f64)d * 0.3333333333333333));
 }
 
-// N64 0x8001B080: sets the wobble timer 0x8007D794 (sfx_play_slot sets 20 for sounds 38 / 39); sub_8001BDDC counts
-// it down, wobbling some nodes by +-2 by bit 1 of the count (a guess: the turnbuckles / ring posts).
+// N64 0x8001B080: sets the cage-shake timer 0x8007D794 (sfx_play_slot sets 20 for sounds 38 / 39); with a cage
+// built, ring_tick (0x8001BDDC) counts it down, moving the 7 cage-wall nodes to y -2 / +2 by bit 1 of the count.
 void wobble_timer_set(s16 frames) {
     mem_w16(A_WOBBLE_TIMER, (u16)frames);
 }
 
-// N64 0x8001B08C: queues a crowd flash: 0x8007D78C = 1, +1 = 0, +2 = v, +3 = 2.
+// N64 0x8001B08C: starts the announce table's break animation: 0x8007D78C (state) = 1, +1 (frame) = 0, +2 (slow) = v,
+// +3 (wait) = 2.
 void announce_table_break(u8 v) {
     mem_w8(A_CROWD_MODE, 1);
     mem_w8(A_CROWD_B, 0);
@@ -413,8 +415,8 @@ void announce_table_break(u8 v) {
     mem_w8(A_CROWD_D, 2);
 }
 
-// N64 0x8001B0B8: places the 4 crowd nodes (0x8007AC40, 220 bytes each) at their positions (0x800500B8: (-120, 0,
-// -605), (0, 0, -545), (120, 0, -605), (0, 0, -605)), shows them (clears 0x80 of +24), then 0x8007D78C = 0.
+// N64 0x8001B0B8: places the announce table's 4 pieces (0x8007AC40, 220 bytes each) at their positions (0x800500B8:
+// (-120, 0, -605), (0, 0, -545), (120, 0, -605), (0, 0, -605)), shows them (clears 0x80 of +24), then 0x8007D78C = 0.
 void announce_table_reset() {
     for (u32 i = 0; i < 4; i++) {
         u32 p = A_CROWD_POS + 12 * i;
@@ -425,7 +427,7 @@ void announce_table_reset() {
     mem_w8(A_CROWD_MODE, 0);
 }
 
-// N64 0x8001B158: hides the 4 crowd nodes (sets 0x80 of +24) and sets 0x8007D78C = 2.
+// N64 0x8001B158: hides the announce table's 4 pieces (sets 0x80 of +24) and sets 0x8007D78C = 2.
 void crowd_nodes_hide() {
     for (u32 i = 0; i < 4; i++) {
         u32 f = A_CROWD_NODES + NODE_FLAGS + NODE_SIZE * i;
@@ -435,8 +437,8 @@ void crowd_nodes_hide() {
 }
 
 // N64 0x8001B190: clears the hidden bit (0x80) of group `group`'s 3 nodes (flag bytes 0x8007B098 + 660 * group, 220
-// apart): it shows them, despite the name. Its neighbour 0x8001B1D8 (crowd_group_show, nm_ladder.cpp) sets the bit,
-// so the two symbol names are swapped; a rename has to swap both at once across the repo (not done here).
+// apart): it shows that set of ring steps. Its neighbour 0x8001B1D8 (crowd_group_show, nm_ladder.cpp) sets the bit:
+// that one hides them, despite its name.
 void table_group_show(s32 group) {
     u32 f = A_CROWD_GROUPS + 660u * (u32)group;
     for (u32 i = 0; i < 3; i++) {

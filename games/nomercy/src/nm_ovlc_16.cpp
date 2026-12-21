@@ -1,7 +1,7 @@
 // ovl_c (menus, match set-up) set-up screen display lists (0x8011851C-0x801196E8): the screen header (a 128x32 title
 // graphic plus a 96 / 128 x 16 subtitle), the three-card mode picker with its two arrow icons, and the set-up tab bar
 // (MATCH / PLAYER / ARENA / RULES / BELT, ORDER / NUMBER in Royal Rumble ...) whose page depends on the game mode.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 //
 // All four build F3DEX2 display lists at *dl the same way: fetch a CI4 texture by resource id (tex_fetch_split), load
 // its 16-colour palette and texels, set tile 0 up, load the 4 vertices at 0x8014A2A0 (G_VTX) and then move them with

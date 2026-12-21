@@ -83,7 +83,7 @@ struct Wrestler {
     u8 flags_f0;  // +0x71: No Mercy's flags_f0 (+0xF0 there); 36 of 36 votes
     u8 flags_72;
     u8 flags_f1;  // +0x73: No Mercy's flags_f1 (+0xF1 there); 5 of 5 votes
-    u8 idle_flags;  // +0x74: No Mercy's idle_flags (+0xF2 there); 5 of 5 votes
+    u8 tag_place_flags;  // +0x74: No Mercy's tag_place_flags (+0xF2 there); 5 of 5 votes
     u8 bonus_flags;  // +0x75: No Mercy's bonus_flags (+0xF3 there); 2 of 2 votes
     u8 act_flags;  // +0x76: No Mercy's act_flags (+0xF4 there); 8 of 8 votes
     u8 end_pose;  // +0x77: No Mercy's end_pose (+0xE2 there); 10 of 10 votes
@@ -147,7 +147,7 @@ struct Wrestler {
     s32 held_obj;
     s32 apron_hold;
     s32 dive_hit;  // +0x304: No Mercy's dive_hit (+0x50 there); 6 of 6 votes
-    s32 idle_count;
+    s32 out_of_place_count;
     s32 points;
     s32 tko_count;
 };
@@ -205,7 +205,7 @@ static_assert(offsetof(Wrestler, flags_ef) == 0x70, "Wrestler.flags_ef");
 static_assert(offsetof(Wrestler, flags_f0) == 0x71, "Wrestler.flags_f0");
 static_assert(offsetof(Wrestler, flags_72) == 0x72, "Wrestler.flags_72");
 static_assert(offsetof(Wrestler, flags_f1) == 0x73, "Wrestler.flags_f1");
-static_assert(offsetof(Wrestler, idle_flags) == 0x74, "Wrestler.idle_flags");
+static_assert(offsetof(Wrestler, tag_place_flags) == 0x74, "Wrestler.tag_place_flags");
 static_assert(offsetof(Wrestler, bonus_flags) == 0x75, "Wrestler.bonus_flags");
 static_assert(offsetof(Wrestler, act_flags) == 0x76, "Wrestler.act_flags");
 static_assert(offsetof(Wrestler, end_pose) == 0x77, "Wrestler.end_pose");
@@ -269,7 +269,7 @@ static_assert(offsetof(Wrestler, damage_history) == 0x2F8, "Wrestler.damage_hist
 static_assert(offsetof(Wrestler, held_obj) == 0x2FC, "Wrestler.held_obj");
 static_assert(offsetof(Wrestler, apron_hold) == 0x300, "Wrestler.apron_hold");
 static_assert(offsetof(Wrestler, dive_hit) == 0x304, "Wrestler.dive_hit");
-static_assert(offsetof(Wrestler, idle_count) == 0x308, "Wrestler.idle_count");
+static_assert(offsetof(Wrestler, out_of_place_count) == 0x308, "Wrestler.out_of_place_count");
 static_assert(offsetof(Wrestler, points) == 0x30C, "Wrestler.points");
 static_assert(offsetof(Wrestler, tko_count) == 0x310, "Wrestler.tko_count");
 
@@ -360,7 +360,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x71, 1, 1},  // Wrestler.flags_f0
     {0x72, 1, 1},  // Wrestler.flags_72
     {0x73, 1, 1},  // Wrestler.flags_f1
-    {0x74, 1, 1},  // Wrestler.idle_flags
+    {0x74, 1, 1},  // Wrestler.tag_place_flags
     {0x75, 1, 1},  // Wrestler.bonus_flags
     {0x76, 1, 1},  // Wrestler.act_flags
     {0x77, 1, 1},  // Wrestler.end_pose
@@ -514,7 +514,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x2FC, 4, 1},  // Wrestler.held_obj
     {0x300, 4, 1},  // Wrestler.apron_hold
     {0x304, 4, 1},  // Wrestler.dive_hit
-    {0x308, 4, 1},  // Wrestler.idle_count
+    {0x308, 4, 1},  // Wrestler.out_of_place_count
     {0x30C, 4, 1},  // Wrestler.points
     {0x310, 4, 1},  // Wrestler.tko_count
 };

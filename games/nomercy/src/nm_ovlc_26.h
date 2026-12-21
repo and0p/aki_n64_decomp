@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_26.cpp: ovl_c 0x8012412C-0x801252AF (the menu overlay): menu item drawers for an option
 // row (kind 0x86), icons (kind 0x65), a tournament bracket's entrant box (kind 0x13) and the league table's result
-// cells, with their shared helpers. Static decomp, not yet run against a recording.
+// cells, with their shared helpers.
 #pragma once
 #include "nm_funcs.h"
 

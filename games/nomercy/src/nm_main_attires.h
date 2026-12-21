@@ -1,6 +1,6 @@
 // Declarations for nm_main_attires.cpp: main segment 0x8000A4DC-0x8000BC08: the text-table and glyph loads, the
 // roster groups (0x800A9990), the attire / profile-block tables built from archive files 1 and 2 (0x80047E90-
-// 0x80047EA4) and the 276-byte profiles filled from them. Static decomp, not yet run against a recording.
+// 0x80047EA4) and the 276-byte profiles filled from them.
 #pragma once
 #include "nm_funcs.h"
 #include "nm_strings.h"        // roster_wrestler_index, attire_ptr, attire_get, roster_entry_index, string_get_*, str_copy

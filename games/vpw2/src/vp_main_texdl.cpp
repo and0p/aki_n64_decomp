@@ -164,7 +164,7 @@ void tex_pair_load(u32 dst, s16 file, s16 palette) {
 // CI, texels at +8) drawn at screen (x, y).
 // No Mercy: hud_image_build (0x8000FA54). No difference found.
 // - First time (node +16 zero): allocate the list: 2560 bytes for a glyph with x == 0.0 (compared as doubles),
-//   else (u32)x * 8 bytes; attach the node to layer 0, add it to the draw list, set +25.
+//   else (u32)x * 8 bytes; give the node a display record, add it to the draw list, set +25.
 // - No glyph: the list is just G_ENDDL.
 // - Else: render mode, combiner, 1-cycle, point filtering, no perspective correction; the palette loaded to TMEM
 //   0x100 (16 colours for 4-bit, 256 for 8-bit); dl_textured_rect in 64 x 32 (4-bit) or 32 x 32 (8-bit) tiles;
@@ -220,7 +220,7 @@ void hud_image_build(u32 node, u32 glyph, f32 x, f32 y) {
 
 // N64 0x8000FCC8: builds the full-screen fade quad of `node` in colour (r, g, b, alpha) (each the low byte; alpha
 // is the stack argument, read as the byte at +59). The first time (node +16 zero) it allocates 768 bytes,
-// attaches the node to layer 0, adds it to the draw list, sets the display record's (node +20) f32 +36 to
+// gives the node a display record, adds it to the draw list, sets the display record's (node +20) f32 +36 to
 // -60000.0f (0xC76A6000) and sets +25. The list: pipe sync, G_SETPRIMCOLOR, render mode, primitive-colour
 // combiner, 1-cycle, then 60 G_FILLRECTs of 4 lines each covering (0, 0)-(479, 240), pipe sync, G_ENDDL.
 // No Mercy: fade_quad_build (0x8000FE4C). No difference found.

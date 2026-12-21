@@ -1,7 +1,7 @@
 // ovl_c (the menus) 0x80114CBC-0x80115E0C: the wrestler-select screen's match card panel (slot frames, portraits,
 // names, player labels, title-holder marks and match-style decorations, or the "n / total" pick counter), a fitted
-// string drawer, a 32 x 16 icon drawer and the match title line. Static decomp from the asm (ovl_c IDA build), not
-// yet run against a recording; nothing calls these yet.
+// string drawer, a 32 x 16 icon drawer and the match title line. Static decomp from the asm (ovl_c IDA build);
+// nothing calls these yet.
 #include "nm_ovlc_13.h"
 #include "nm_main_attires.h"  // attire_appearance_byte60, wrestler_roster_word, string_get
 #include "nm_ovla_02.h"       // img_blit_texrect, img_draw_scaled

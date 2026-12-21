@@ -193,4 +193,122 @@ f32 cosf_n64(f32 x) {
     return mem_f32(0x800347D0);      // f32 NaN
 }
 
+// N64 0x8009F6EC: empty function (jr ra). No callers found by the index.
+void nullsub_12() {
+}
+
+// N64 0x8009F770: empty function (jr ra). No callers found by the index.
+void nullsub_13() {
+}
+
+// N64 0x8009F780: radians to a 12-bit angle (4096 a turn): radians / pi x 2048 in f64, truncated toward zero
+// (the asm sets the FPU to round-to-zero for the cvt.w.d). pi is the f64 at 0x800E7E58; 2048.0 is built inline.
+// (Revenge's float_to_angle (0x800D35F4) is the same conversion with one multiply by 4096 / 2pi: a missed pairing,
+// but the rounding differs.)
+s32 float_to_angle(f32 radians) {
+    return (s32)((f64)radians / 3.141592653589793 * 2048.0);
+}
+
+// N64 0x8009F93C: out = b - a, componentwise, written x, z, y.
+// Revenge: vec_sub (0x800D36B4). No difference found.
+void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
+    out->x = b->x - a->x;
+    out->z = b->z - a->z;
+    out->y = b->y - a->y;
+}
+
+// N64 0x8009FA2C: the length (vec2_len) and 12-bit angle (vec_xz_angle) of the vector (x, z), into *distance and
+// *angle.
+// (Revenge's vec_to_polar (0x800D3744), which inlines both: a missed pairing.)
+void vec_to_polar(f32 x, f32 z, f32 *distance, s32 *angle) {
+    *distance = vec2_len(x, z);
+    *angle = vec_xz_angle(x, z);
+}
+
+// N64 0x8009FB1C: out.x / out.z = (to - from) per frame: the x / z difference, divided by `frames` when it is
+// not 0; out.y is not written.
+// Revenge: vec_xz_step (0x800D3838). No difference found.
+void vec_xz_step(const Vec3 *from, const Vec3 *to, s16 frames, Vec3 *out) {
+    out->x = to->x - from->x;
+    out->z = to->z - from->z;
+    if (frames != 0) {
+        out->x = out->x / (f32)(s32)frames;
+        out->z = out->z / (f32)(s32)frames;
+    }
+}
+
+// N64 0x8009FB94: the x / z distance from `from` to `to`, returned; when `out` is not null it gets the record
+// {dx, distance, dz, angle (s32, 4096 a turn)}.
+// Revenge: vec_xz_dist_angle (0x800D3890). The distance and angle come from vec_to_polar(dx, dz, &distance,
+// &angle) (vec2_len and vec_xz_angle) instead of an inline sqrt and atan2 x 4096 / 2pi.
+f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
+    struct {
+        f32 dx;
+        f32 distance;
+        f32 dz;
+        s32 angle;
+    } record;  // sp+24
+    record.dx = to->x - from->x;
+    record.dz = to->z - from->z;
+    vec_to_polar(record.dx, record.dz, &record.distance, &record.angle);
+    if (out != nullptr)
+        std::memcpy(out, &record, 16);  // copied word by word
+    return record.distance;
+}
+
+// N64 0x8009FC64: the distance in the x / y plane (not x / z, despite the name) from `from` to `to`, returned;
+// when `out` is not null it gets the record {dx, dy, distance, angle (s32, 4096 a turn)}. All of from / to is
+// read before `out` is written.
+// (Revenge's vec_xy_dist_angle (0x800D39C4), which inlines sqrt and atan2: a missed pairing.)
+f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out) {
+    struct {
+        f32 dx;
+        f32 dy;
+        f32 distance;
+        s32 angle;
+    } record;  // sp+24
+    record.dx = to->x - from->x;
+    record.dy = to->y - from->y;
+    vec_to_polar(record.dx, record.dy, &record.distance, &record.angle);
+    if (out != nullptr)
+        std::memcpy(out, &record, 16);  // copied word by word
+    return record.distance;
+}
+
+// N64 0x8009FD34: the distance in the y / z plane from `from` to `to`, returned; when `out` is not null it gets the
+// record {distance, dy, dz, angle (of (dy, dz), 4096 a turn)}. All of from / to is read before `out` is written,
+// so `out` may be `to`.
+// (Revenge's vec_yz_dist_angle (0x800D3A74): a missed pairing.)
+f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
+    struct {
+        f32 distance;
+        f32 dy;
+        f32 dz;
+        s32 angle;
+    } record;  // sp+24
+    record.dz = to->z - from->z;
+    record.dy = to->y - from->y;
+    vec_to_polar(record.dy, record.dz, &record.distance, &record.angle);
+    if (out != nullptr)
+        std::memcpy(out, &record, 16);  // copied word by word
+    return record.distance;
+}
+
+// N64 0x8009FE04: whether `to` is within `radius` of `from` in x / z (distance <= radius); `out` gets
+// vec_xz_dist_angle's record when not null.
+// Revenge: dist_between (0x800D9DD4) is not the same function (it takes two wrestlers, uses their point_120 and
+// a fixed 100 with a strict <); no generic counterpart found.
+s32 xz_within(Vec3 *from, Vec3 *to, f32 radius, void *out) {
+    if (vec_xz_dist_angle(from, to, out) <= radius)
+        return 1;
+    return 0;
+}
+
+// N64 0x8009FE78: whether `to` is within `radius` of `from` in the x / y plane (vec_xy_dist_angle <= radius);
+// `out` gets vec_xy_dist_angle's record when not null. The x / y twin of xz_within (0x8009FE04).
+s32 point_in_reach_xy(Vec3 *from, Vec3 *to, f32 radius, void *out) {
+    if (vec_xy_dist_angle(from, to, out) <= radius)
+        return 1;
+    return 0;
+}
 }  // namespace wt

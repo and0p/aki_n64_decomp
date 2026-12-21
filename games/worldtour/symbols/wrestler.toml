@@ -5,7 +5,7 @@
 addr = 0x800A7C80
 name = "wrestler_update"
 proto = "void wrestler_update()"
-desc = "One wrestler's state frame: sets the g_cur_* record pointers, copies the tag partner's flags, clears per-frame flag bits, stores distance/angle to the opponent and the ring zone, runs the per-frame timers (hits_taken_decay, spirit, lying_timer, tag timer), then calls the state's handler."
+desc = "One wrestler's state frame: sets the g_cur_* record pointers, copies the tag partner's flags, clears per-frame flag bits, stores distance/angle to the opponent and the ring zone, runs the per-frame timers (hits_taken_decay, spirit, out_of_place_timer, tag timer), then calls the state's handler."
 status = "likely"
 pair = { game = "revenge", addr = 0x8009D8D0, method = "decompiled against it (games/worldtour/src/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -62,10 +62,10 @@ name = "state_42_move_attacker"
 proto = "void state_42_move_attacker()"
 desc = "State 0x42: the attacker's side of a paired grapple move: follows the opponent, lands the hit on the last frame, ends the move and chains or settles (0x27); swaps to 0x43 when the receiver reverses at the reversal frame. No per-frame object spawn or texture stamp as in Revenge."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3428, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3428, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 notes = "Reversal path: if opponent flags_lo & 0x80000 and _unk006 == anim_player[14], takes part 1 of the opponent's move and switches to state 0x43. Renamed from state_42_attack_move (2026-12-10): checked against this game's code."
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -74,9 +74,9 @@ name = "state_43_move_defender"
 proto = "void state_43_move_defender()"
 desc = "State 0x43: the receiver's side of a paired grapple move: follows the attacker; when the attacker played the reversal it takes the lead and goes to 0x42; at the end a neutral pose and move_aftermath_check. Unlike Revenge, no flags78 copy or move_stat_count on the reversal and no animation exceptions for the aftermath check."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A3610, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A3610, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_43_receive_move (2026-12-10): checked against this game's code."
 
@@ -87,7 +87,7 @@ proto = "void move_use_count(Wrestler *w)"
 desc = "Counts one more use of w's current move: word 1 of w's stat category in its g_move_stats row goes up unless it is 0xFFFFFFFF; nothing when the category is 58 (none)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_end_move (2026-12-10): checked against this game's code."
 
@@ -259,9 +259,9 @@ name = "anim_end_apply"
 proto = "void anim_end_apply(Wrestler *w)"
 desc = "Applies the animation player's end-of-animation side effects to the wrestler: end_pose from its pose class, facing turned by its yaw delta, then the location change (anim_end_height). Called by nearly every state when its animation ends."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D4AD0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D4AD0, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_apply_anim_frame (2026-12-10): checked against this game's code."
 
@@ -271,9 +271,9 @@ name = "anim_end_height"
 proto = "void anim_end_height(Wrestler *w)"
 desc = "Sets the wrestler's location from the animation player's location byte: 1 in the ring (pos.y 90), 2 on the floor (pos.y 0), 3 on the apron (pos.y 90), clearing the other location bits (flags_lo 0x1C here, 0x1C0 in Revenge)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D4B10, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D4B10, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_apply_anim_location (2026-12-10): checked against this game's code."
 
@@ -347,9 +347,9 @@ name = "spirit_update"
 proto = "s16 spirit_update(Wrestler *w, s16 op)"
 desc = "Runs the spirit meter's per-slot timers by op: 0 resets them, 1 sets SPECIAL at 100 or SPIRIT_EMPTY at 0 and otherwise drifts spirit toward 50 every 120 frames, 2 counts down SPECIAL (900) and SPIRIT_EMPTY (300) and resets spirit to 50, 3 takes 60 off SPECIAL on a hit, 4 returns the SPECIAL timer. World Tour has three timers (Revenge four) and no opponent argument."
 status = "likely"
-pair = { game = "revenge", addr = 0x800BF700, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800BF700, method = "decompiled against it (games/worldtour/src/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_wrestler.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_spirit_tick (2026-12-10): checked against this game's code."
 
@@ -400,7 +400,7 @@ proto = "void blood_apply(s16 slot)"
 desc = "Makes a wrestler bleed: paints the blood masks into the head, neck and chest part textures in red (0xF801), the chest mask chosen by the slot's body flag; does nothing when the blood-off option is set."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
 
 [[func]]
@@ -410,6 +410,6 @@ proto = "void tex_paint_mask(u32 part, u32 mask, u16 color)"
 desc = "Paints a 1-bit mask into a loaded part texture: texels whose mask bit is clear take the palette's last index, and that palette entry becomes the given colour (CI8 or one of three CI4 layouts)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_main_new.cpp"
+decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
 

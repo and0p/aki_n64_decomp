@@ -1,7 +1,7 @@
 // ovl_a 2D drawing helpers (0x800DBE48-0x800DD298), shared by the menus and modes: a tiled image drawn with a
 // horizontal sine wave, CI sprite files, texts (numbers or strings, rendered by the main segment's text objects)
 // drawn plain / stretched, scaled, fitted to a box, partly revealed or with an appear effect picked by flags, and
-// the init of two ovl_a caches. Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// the init of two ovl_a caches. Nothing calls these yet.
 //
 // Common flag bits (the `flags` argument): 0x800 centre on x, 0x100 right-align (x is the right edge), 0x400 centre
 // on y, 0x200 bottom-align; 0x20 draw at the bitmap's own size; 0x10 double size (text_draw_scaled /

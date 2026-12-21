@@ -35,7 +35,7 @@ enum : u32 {
     A_FILE_SIZES = 0x80062C14,    // pointer to the archive's u32 unpacked sizes
     A_HAND_POSE = 0x80076588,     // u8[4]: each slot's hand shape 0-19
     A_ROPE_LIMBS = 0x800845F0,    // s16 (slot, limb) per [side][rope]: who holds each rope (rope_attach)
-    A_CARRY_SLOT = 0x8009FDE0,    // u16: 1 + the slot drawn with the height offset below, 0 none (set outside the match)
+    A_CARRY_SLOT = 0x8009FDE0,    // u16: 1 + the slot drawn with the height offset below, 0 none (ring_tick, for the cage shake)
     A_CARRY_Y = 0x800A9352,       // s16: that slot's height offset
     A_ROM_FILES = 0x1BD150,       // ROM address of the archive's data
 };
@@ -776,7 +776,7 @@ void anim_frame_events(s32 slot, s32 frame) {
 }
 
 // A tilt in 1/4096 turns (as the ladder states keep it) to whole degrees, the long way round
-// ((4096 - t) * 360 / 4096, truncated and wrapped into one turn).
+// ((4096 - t) * 360 / 4096, truncated; then taken mod 4096, not 360, so not wrapped into one turn).
 f32 tilt_to_degrees(s32 tilt) {
     if (tilt == 0)
         return 0.0f;
@@ -926,7 +926,7 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 facing, const V
 //   many as the record's +1) into the record's +0x2C.
 // - Its origin into +0x20.
 // object_fly and weapon_release read them on the next tick; the rest of the draw (the render tree,
-// lighting, the ladder camera) is left to the host. Types 31 and up (a move's effect sprite) run
+// lighting, the ladder's hinge) is left to the host. Types 31 and up (a move's effect sprite) run
 // object_fx_draw first (0x80026078), which counts the flipbook down and on its last frame ends the pose
 // (+0 = 1, +3 = -1), so that part is kept.
 void objects_probe_points() {
@@ -1045,7 +1045,8 @@ void slot_load_b(s32 slot, u32 data) {
 
 // N64 0x800159FC: shows or hides a wrestler's model; shown only once it has loaded (0x80076278 + slot, the top bit).
 void wrestler_model_visible(s32 slot, s32 visible) {
-    // The N64 sets or clears the top bit of 0x80091DB4 + 6160 x slot through sub_80014E44; the host draws here.
+    // The N64 passes node 1's draw-mode byte (0x80091DB4 + 6160 x slot) with its top bit cleared (show) or set
+    // (hide) to wrestler_nodes_mode_set (0x80014E44), which sets all the slot's nodes; the host draws here.
     if (visible != 1)
         host_model_visible(slot, 0);
     else if (mem_s8(A_MODEL_LOAD_STEP + (u32)slot) < 0)

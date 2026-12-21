@@ -22,7 +22,7 @@ The old order-based bot is gone. The pieces here are:
 ## Goals
 
 ```sh
-python3 run.py --from singles/neutral \
+python3 run.py --from exhibition-v2/neutral \
   "P1 go_to 8 -576 place=table allow=leave_ring,climb" \
   "P2 go_to 68 -436 allow=leave_ring"
 ```
@@ -103,45 +103,12 @@ checks a dj goal at the end. A saved case is a child of its start segment, tagge
 `gameplay`, with `nm-case`/`nm-goal` headers and `[EVENT]` markers from the tasks. It is
 saved only when the tasks and goal succeeded.
 
-## Old setup hubs
+## Setup tree
 
-The `Default Rules` root segment was removed after the replay backup; the 19 old hubs remain on
-disk.
-
-`hubs.py` rebuilds the singles hubs from the clean `Default Rules` match segment, using
-the same goal/mechanic API:
-
-```sh
-python3 hubs.py --list
-python3 hubs.py --dry
-python3 hubs.py --rebuild
-```
-
-Each hub is checked against its goal before it is saved; hubs that write RAM (the
-CPU-toggle unlock and the state pokes) are tagged `poked`.
-
-## New exhibition tree
-
-The `Exhibition (P1 vs P2)` root segment was removed after the replay backup; its child segments
-remain on disk.
-
-`newtree.py` builds the experimental P1-vs-P2 setup tree under the separate
-`Exhibition (P1 vs P2)` match segment:
-
-```sh
-python3 newtree.py --list
-python3 newtree.py --dry
-python3 newtree.py --only lockup-front-weak
-```
-
-The old `Default Rules` match root is gone; its 19 hubs remain on disk. The v1 root (now removed)
-was a full TAS root (from power-on through the old match selection), tagged `match cfg-exhibition`.
-
-## v2 exhibition tree
-
-`newtree_v2.py` builds the category-first tree under the separate
-`Exhibition v2 (P1 vs P2)` root. The old and v1 root segments were removed; their remaining
-children are still on disk:
+`newtree_v2.py` builds the category-first setup tree under the exhibition match segment
+(`403dace5`), which is the only match root in the replays. `newtree.py` is
+the earlier builder; its own root is gone, and it is kept for the setup helpers `newtree_v2.py`
+imports from it.
 
 ```sh
 python3 newtree_v2.py --list

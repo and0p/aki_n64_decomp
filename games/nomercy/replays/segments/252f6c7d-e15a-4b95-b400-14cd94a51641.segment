@@ -1,0 +1,10 @@
+dj-segment 1
+id: 252f6c7d-e15a-4b95-b400-14cd94a51641
+parent: 039fc571-44bd-4fab-84f4-6daa69ba7993
+frames: 38
+title: Tornado Tag (All Four In Ring)
+tags: gameplay tag tag-match tornado no-tag
+nm-case: tag-no-tag
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && s32(RAM:0x15a3ac) == 1 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1 && u16(RAM:0x15a0c2) == 1 && u16(RAM:0x15a41a) == 1 && (u32(RAM:0xa9950) & 0x40) != 0
+---
+0 [EVENT] Tornado Tag (All Four In Ring)

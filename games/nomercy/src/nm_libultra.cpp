@@ -58,12 +58,14 @@ s32 func_8002782C(u32 handle) {
     return 0;
 }
 
-// 0x80027884: music library: the volume of a handle.
+// 0x80027884: music library: sets a handle's volume (128 the default); the original returns the number of channels.
 void func_80027884(u32 handle, s16 vol) {
     NM_UNDECOMPILED("func_80027884: libultra 0x80027884");
 }
 
-// 0x80027A50: music library (bulk.toml name): writes vol (0-127) and 255 into each voice playing handle. Sound is the host's: does nothing and returns 0, as the old nm_main_undecompiled stub did.
+// 0x80027A50: music library (bulk.toml name): the original sets the base reverb (vol: 0-127, not a volume) of each
+// voice playing handle and returns how many. Sound is the host's: does nothing and returns 0, as the old
+// nm_main_undecompiled stub did.
 s32 audio_sfx_start(s32 handle, s32 vol) {
     return 0;
 }
@@ -215,7 +217,8 @@ u32 virt_to_phys(u32 addr) {
     return 0;
 }
 
-// 0x80034B50: likely guRotateF (calls 0x80038A60).
+// 0x80034B50: guAlignF by its code: turns the model's -z axis to (x, y, z), rolled by angle in degrees; identity when x
+// = z = 0.
 void func_80034B50(f32 *m, f32 angle, f32 x, f32 y, f32 z) {
     NM_UNDECOMPILED("func_80034B50: libultra 0x80034B50");
 }

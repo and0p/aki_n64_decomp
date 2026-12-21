@@ -108,7 +108,7 @@ desc = "Gives the factor for how hard the CPU mashes out of a struggle, by its p
 status = "likely"
 proto = "f32 ai_struggle_rate(AiBlock *b)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_reflex_mash_rate (2026-12-10): checked against this game's code."
 
@@ -141,7 +141,7 @@ desc = "Sets the CPU's AI mode like ai_set_mode (step 0, the opponent's state no
 status = "likely"
 proto = "void ai_set_mode_now(s16 mode)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_set_mode_attached (2026-12-10): checked against this game's code."
 
@@ -152,7 +152,7 @@ desc = "Returns the animation id of part n of the wrestler's current move: the m
 status = "likely"
 proto = "s16 anim_style(Wrestler *w, s32 n)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_move_anim (2026-12-10): checked against this game's code."
 
@@ -163,7 +163,7 @@ desc = "Applies an animation's end: end_pose from anim_player +7, facing turned 
 status = "likely"
 proto = "void anim_end_apply(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_apply_anim_frame (2026-12-10): checked against this game's code."
 
@@ -174,7 +174,7 @@ desc = "Length of the lock-up struggle window: 30 frames against an opponent wit
 status = "likely"
 proto = "s32 grapple_struggle_frames(Wrestler *w, Wrestler *o)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -184,7 +184,7 @@ desc = "Sets anim_id to -1 so the next wrestler_set_anim restarts the animation 
 status = "likely"
 proto = "void wrestler_anim_invalidate(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_anim.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_anim_clear (2026-12-10): checked against this game's code."
 
@@ -229,7 +229,7 @@ desc = "As recover_tick (escape -1, once more on a counted mash press), returnin
 status = "likely"
 proto = "u8 recover_tick_clamped(Wrestler *w, u16 pressed, s8 clamp)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -272,13 +272,13 @@ desc = "Sets a match clock (s16 minutes, seconds, ticks in RDRAM) to minutes:sec
 status = "likely"
 proto = "void clock_set(u32 clock, s32 minutes, s32 seconds)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x800D633C
 name = "match_hud_hidden"
-desc = "Returns 1 while frame bit 0x02 (play paused / HUD hidden) is set; the HUD and clock skip drawing then."
+desc = "Returns 1 while frame bit 0x02 (a replay is playing, HUD hidden) is set; the HUD and clock skip drawing then."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80131BA0, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
 proto = "s32 match_hud_hidden()"
@@ -382,7 +382,7 @@ desc = "Returns the angle from the wrestler's point_120 to point `side` of the f
 status = "likely"
 proto = "s32 aim_at_side_point(Wrestler *w, s16 side)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_walk.cpp"
 decompiled = "full"
 
 [[func]]
@@ -392,7 +392,7 @@ desc = "Writes the three quadratic B-spline weights for t: (1-t)^2/2, (1-t)t + 1
 status = "likely"
 proto = "void quadratic_bspline_weights(f32 t, f32 *out)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 notes = "Renamed from hermite_weights (2026-12-10): checked against this game's code."
 
@@ -403,7 +403,7 @@ desc = "One frame of a 6-frame scripted slide: moves by step_vec and turns by tu
 status = "likely"
 proto = "s32 scripted_slide_step(Wrestler *w, s32 facing)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -424,7 +424,7 @@ desc = "Counts one use of the wrestler's current move category: increments (satu
 status = "likely"
 proto = "void move_use_count(Wrestler *w)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -434,7 +434,7 @@ desc = "The defender's variant of the attacker's current move: the attacker's mo
 status = "likely"
 proto = "s16 move_anim_offset(Wrestler *w, Wrestler *other)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from reversal_slot (2026-12-10): checked against this game's code."
 
@@ -445,7 +445,7 @@ desc = "With button 0x2000 (Z) in `buttons` and SPECIAL on (flags_lo 0x80000), e
 status = "likely"
 proto = "void spirit_reset_special(Wrestler *w, u16 buttons)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -455,7 +455,7 @@ desc = "Each frame, counts down the wrestler's hit flash. It clears flags_hi 0x1
 status = "likely"
 proto = "void hit_flash_tick(Wrestler *w)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_attach_timer_tick (2026-12-10): checked against this game's code."
 
@@ -466,7 +466,7 @@ desc = "Resets the slot's eight learnt strike-reach records at 0x800FABE8 (64 by
 status = "likely"
 proto = "void ai_strike_reach_reset(s8 slot)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from damage_popups_init (2026-12-10): checked against this game's code."
 
@@ -510,7 +510,7 @@ desc = "Puts w in `state` and o in `state_o` as a linked pair for a move: both f
 status = "likely"
 proto = "void wrestler_pair_set_state_move(Wrestler *w, s32 state, Wrestler *o, s32 state_o)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from pair_set_state (2026-12-10): checked against this game's code."
 
@@ -521,7 +521,7 @@ desc = "Defender w countering attacker o's strike: refused for a partner; hit fr
 status = "likely"
 proto = "s32 strike_counter_check(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from strike_counter_start (2026-12-10): checked against this game's code."
 
@@ -552,10 +552,10 @@ addr = 0x800E0590
 name = "input_flip_opponent"
 desc = "C-left next to a downed opponent in the same place within reach of its body: drops the weapon and starts the turn-over pair (states 0x30 / 0x31). Returns 1 when it starts."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8013EE00, method = "decompiled against it (games/revenge/src/rv_new.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8013EE00, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 proto = "u8 input_flip_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 opp_rec)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -565,7 +565,7 @@ desc = "Called each frame from match_tick: with run-ins on in singles it rolls c
 status = "likely"
 proto = "void run_in_check()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
 notes = "Renamed from entrants_enter_check (2026-12-10): checked against this game's code."
 
@@ -587,7 +587,7 @@ desc = "Gives the wrestler a weapon object: with how 0x04 only when its traits a
 status = "likely"
 proto = "s32 weapon_pick_type(Wrestler *w, s32 flags)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_object.cpp"
 decompiled = "full"
 notes = "Renamed from weapon_give (2026-12-10): checked against this game's code."
 
@@ -598,7 +598,7 @@ desc = "Lets go of the held weapon (flags_hi 0x10000): clears the holding flags,
 status = "likely"
 proto = "void weapon_release(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_object.cpp"
 decompiled = "full"
 notes = "Renamed from weapon_flags_clear (2026-12-10): checked against this game's code."
 
@@ -609,7 +609,7 @@ desc = "Stops a wrestler's hit flash by clearing the slot's flash timer (s16 at 
 status = "likely"
 proto = "void hit_flash_clear(s8 slot)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from slot_counter_clear (2026-12-10): checked against this game's code."
 
@@ -620,7 +620,7 @@ desc = "Ends the HUD count display: when a sequence kind is showing, clears the 
 status = "likely"
 proto = "void hud_count_reset()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -630,7 +630,7 @@ desc = "During a taunt, an opponent that is down (0x2C) or dazed (0x2D) gets the
 status = "likely"
 proto = "void taunt_hold_opponent(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
 notes = "Renamed from turnbuckle_spirit_bonus (2026-12-10): checked against this game's code."
 
@@ -641,7 +641,7 @@ desc = "Returns the move number of the standard in-ring top-rope dive for turnbu
 status = "likely"
 proto = "s16 dive_move_standard(Wrestler *w)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_aerial.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_anim_210 (2026-12-10): checked against this game's code."
 
@@ -652,7 +652,7 @@ desc = "The eight-way direction (0-7) from one point to another: the x/z angle p
 status = "likely"
 proto = "s32 dir8_to(Vec3 *from, Vec3 *to)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_turn_toward_target (2026-12-10): checked against this game's code."
 
@@ -674,7 +674,7 @@ desc = "1 when the wrestler may leave the ring: a run-in or ringside ally (flags
 status = "likely"
 proto = "u8 may_leave_ring(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_may_leave_ring (2026-12-10): checked against this game's code."
 
@@ -696,7 +696,7 @@ desc = "On frame anim_player[13] + 7 of a move whose anim_player[12] is set, sta
 status = "likely"
 proto = "void move_texture_stamp(Wrestler *w, Wrestler *other)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from move_hit_sound (2026-12-10): checked against this game's code."
 
@@ -707,7 +707,7 @@ desc = "1 while the wrestler in `slot` has its special stored (flags_lo 0x40000,
 status = "likely"
 proto = "u8 is_special(s8 slot)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_is_special (2026-12-10): checked against this game's code."
 
@@ -718,7 +718,7 @@ desc = "For the A / B strike start (state_22_strike, body of state 0x1E): true w
 status = "likely"
 proto = "u8 strike_corner_slump_check(Wrestler *w, Wrestler *o, f32 distance)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from strike_special_hit_check (2026-12-10): checked against this game's code."
 
@@ -740,7 +740,7 @@ desc = "Whether the wrestler may climb the turnbuckle for a dive: 1 in SPECIAL (
 status = "likely"
 proto = "u8 can_climb_turnbuckle(Wrestler *w, Wrestler *o)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_aerial.cpp"
 decompiled = "full"
 
 [[func]]
@@ -760,7 +760,7 @@ desc = "Length and angle (4096 a turn, truncated) of an x / z vector."
 status = "likely"
 proto = "void vec_to_polar(f32 x, f32 z, f32 *length, s32 *angle)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -770,7 +770,7 @@ desc = "Returns the 12-bit x/z angle from `from` to `to` (atan2(dx, dz) * 4096/2
 status = "likely"
 proto = "s32 angle_to(const Vec3 *from, const Vec3 *to)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 notes = "Renamed from point_dist_angle (2026-12-10): checked against this game's code."
 
@@ -798,11 +798,12 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800DA6DC
-name = "idle_check"
-desc = "Whether a wrestler may keep standing where it is (1) rather than head back to the apron: the legal man, with the partner in a hold, when wrestler_may_act, or when may_stay_inside. Unlike No Mercy, a partner's hold always allows it."
+name = "tag_may_be_in_ring"
+desc = "Whether the tag rules let a wrestler be in the ring now (illegal_check's tag case): the legal man, with the partner in a hold, when wrestler_may_act, or when may_stay_inside. Unlike No Mercy, a partner's hold always allows it."
 status = "likely"
+notes = "Renamed from idle_check (2026-12-21): it is illegal_check's tag case, whether the tag rules let the wrestler be in the ring; checked in this game's own C++."
 pair = { game = "nomercy", addr = 0x80138BE0, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
-proto = "s32 idle_check(Wrestler *w)"
+proto = "s32 tag_may_be_in_ring(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_tag.cpp"
 decompiled = "full"
@@ -825,7 +826,7 @@ desc = "CPU decision against an opponent of class 11: over 100 away with a skill
 status = "likely"
 proto = "void ai_decide_mid()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -835,7 +836,7 @@ desc = "Frames to wait before countering a grapple: when the opponent is in the 
 status = "likely"
 proto = "s16 ai_evade_timer()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 notes = "Renamed from ai_counter_grapple_check (2026-12-10): checked against this game's code."
 
@@ -857,7 +858,7 @@ desc = "Returns the x/z distance from `from` to `to`; when `out` is non-null wri
 status = "likely"
 proto = "f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -867,7 +868,7 @@ desc = "Returns the x/y-plane distance from `from` to `to`; when `out` is non-nu
 status = "likely"
 proto = "f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -877,7 +878,7 @@ desc = "Returns the y/z-plane distance from `from` to `to`; when `out` is non-nu
 status = "likely"
 proto = "f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -887,7 +888,7 @@ desc = "Returns 1 when `to` is within `reach` of `from` in x/z (distance <= reac
 status = "likely"
 proto = "u8 point_in_reach(const Vec3 *from, const Vec3 *to, f32 reach, void *out)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -897,7 +898,7 @@ desc = "The x/y-plane variant of point_in_reach: 1 when the x/y distance is <= r
 status = "likely"
 proto = "u8 point_in_reach_xy(const Vec3 *from, const Vec3 *to, f32 reach, void *out)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_math.cpp"
 decompiled = "full"
 
 [[func]]
@@ -918,7 +919,7 @@ desc = "On the animation's last frame (anim_frames_left 1) applies that frame an
 status = "likely"
 proto = "s32 wrestler_to_recover(Wrestler *w)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -935,14 +936,14 @@ notes = "Renamed from hud_health_value (2026-12-10): checked against this game's
 
 [[func]]
 addr = 0x800A93C0
-name = "match_can_interrupt"
+name = "match_play_stopped"
 desc = "True while play is stopped for everyone: the match-over bit (0x800FADCF & 0x40), or any present wrestler in state 0x8F (run-in) or with flags_lo 0x10. Input and AI code use it to ignore input. No Mercy also tests the area-change and run-in-arrived flags and the drag / walk-in states."
 status = "likely"
-proto = "u8 match_can_interrupt()"
+proto = "u8 match_play_stopped()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_wrestler.cpp"
 decompiled = "full"
-notes = "Renamed from match_is_decided (2026-12-10): checked against this game's code."
+notes = "Renamed from match_is_decided (2026-12-10): checked against this game's code. Renamed from match_can_interrupt (2026-12-21): it returns 1 while play is stopped. Checked in this game's C++ only."
 
 [[func]]
 addr = 0x800AB0E8
@@ -951,7 +952,7 @@ desc = "CPU on the floor (flags_lo 0x100, not 0x8000): rolls 200 x (6 - count-ou
 status = "likely"
 proto = "u8 ai_maybe_climb_in()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -961,7 +962,7 @@ desc = "Battle royal (match type 0x04000000): gives the slot the next entrant fr
 status = "likely"
 proto = "u8 br_next_entrant(s8 slot)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
 
 [[func]]
@@ -971,7 +972,7 @@ desc = "Sets the location bits of flags_lo (mask 0x1C0) from the animation's end
 status = "likely"
 proto = "void anim_end_location(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_wrestler.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_location_update (2026-12-10): checked against this game's code."
 
@@ -993,7 +994,7 @@ desc = "Sets w's side flags toward o without turning: flags_lo 0x8000000 (from b
 status = "likely"
 proto = "void wrestler_from_behind_flags(Wrestler *w, Wrestler *o)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from turn_toward_flag (2026-12-10): checked against this game's code."
 
@@ -1004,7 +1005,7 @@ desc = "wrestler_push_apart(w, scale, mask, -1, 1): pushes w out of the wrestler
 status = "likely"
 proto = "s8 wrestler_move_step_b(Wrestler *w, u16 turn, f32 speed)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_bounds.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_slide_turn (2026-12-10): checked against this game's code."
 
@@ -1026,7 +1027,7 @@ desc = "`taker` takes the weapon `from` holds (the weapon steal on a counter): t
 status = "likely"
 proto = "void object_hand_over(Wrestler *taker, Wrestler *from)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_counter.cpp"
 decompiled = "full"
 notes = "Renamed from weapon_take (2026-12-10): checked against this game's code."
 
@@ -1037,7 +1038,7 @@ desc = "1 when the wrestler may act, or else when the held d-pad has no bit towa
 status = "likely"
 proto = "u8 may_act_b(Wrestler *w, u16 dpad)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
 notes = "Renamed from apron_walk_may_act (2026-12-10): checked against this game's code."
 
@@ -1059,7 +1060,7 @@ desc = "Starts HUD count display sequence `n` at entry 0 (kinds seen: 1 pin coun
 status = "likely"
 proto = "void hud_count_show_n(s32 n)"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1069,7 +1070,7 @@ desc = "Rope-break message: starts count display sequence 8 (hud_count_show_n(8)
 status = "likely"
 proto = "void hud_submission_message()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 notes = "Renamed from hud_count_show_pin (2026-12-10): checked against this game's code."
 
@@ -1080,7 +1081,7 @@ desc = "Near-fall message: starts count display sequence 2 (hud_count_show_n(2) 
 status = "likely"
 proto = "void hud_near_fall_message()"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 notes = "Renamed from hud_count_show_ref (2026-12-10): checked against this game's code."
 
@@ -1091,7 +1092,7 @@ desc = "hud_count_show_n(1) with the kind built in: starts the pin-count display
 status = "likely"
 proto = "void hud_count_show_1()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1101,7 +1102,7 @@ desc = "hud_count_show_n(6) with the kind built in: starts the count-out display
 status = "likely"
 proto = "void hud_count_show_6()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1111,7 +1112,7 @@ desc = "Loads the current entry of the HUD count display's image sequence: for k
 status = "likely"
 proto = "void hud_count_update()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1121,20 +1122,20 @@ desc = "When the partner is in a pin / hold pair, re-targets the wrestler: the p
 status = "likely"
 proto = "void partner_in_move(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_tag.cpp"
 decompiled = "full"
 notes = "Renamed from rope_break_target_state (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800D90E8
-name = "idle_timer"
+name = "out_of_place_timer"
 desc = "Per-frame out-of-place timer: while flags_hi 0x80000 (out of place) is set counts the slot's frames and sets 0x100000 past the limit for the mode byte 0x8007FC2C; otherwise clears 0x100000 and the count."
 status = "likely"
-proto = "void idle_timer(Wrestler *w)"
+proto = "void out_of_place_timer(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_wrestler.cpp"
 decompiled = "full"
-notes = "Renamed from special_timer_tick (2026-12-10): checked against this game's code."
+notes = "Renamed from special_timer_tick (2026-12-10): checked against this game's code. Renamed from idle_timer (2026-12-21): it counts frames out of place, not idle ones; checked in this game's own C++."
 
 [[func]]
 addr = 0x800A9128
@@ -1143,7 +1144,7 @@ desc = "A wrestler flagged as on the apron line (flags_hi 0x08000000) has pos se
 status = "likely"
 proto = "u8 apron_line_snap(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
 notes = "Renamed from taunt_apron_pos (2026-12-10): checked against this game's code."
 
@@ -1209,7 +1210,7 @@ desc = "When the perceived health (block +0x24) is under 40, rolls for AI mode 5
 status = "likely"
 proto = "u8 ai_decide_hurt()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1219,7 +1220,7 @@ desc = "With a skill chance and a 500 chance, takes one of the wrestler's two he
 status = "likely"
 proto = "u8 ai_pick_favourite()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1229,7 +1230,7 @@ desc = "CPU decision against an opponent of class 8 within 170: finisher mode 34
 status = "likely"
 proto = "void ai_decide_grapple_or_finish()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1261,7 +1262,7 @@ desc = "Starts the end-of-match replay: records winner / loser, endless countdow
 status = "likely"
 proto = "void match_end_start(s8 winner, s8 loser, s32 code)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
 notes = "Renamed from match_decide (2026-12-10): checked against this game's code."
 
@@ -1272,7 +1273,7 @@ desc = "The ring corner (0-3) whose post is within a reach (by kind 0-3: 43.8, 5
 status = "likely"
 proto = "s32 nearest_corner(Wrestler *w, const Vec3 *point, s16 size)"
 name_basis = ["code", "earlier_game"]
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
 notes = "Renamed from bounds_margin_for (2026-12-10): checked against this game's code."
 

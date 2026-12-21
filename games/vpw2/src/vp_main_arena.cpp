@@ -395,4 +395,9 @@ void backdrop_free() {
     mem_w32(0x80086890, 0);
 }
 
+// N64 0x8001E6FC: the per-ring-variant value s16 0x80047B54[variant] (variant s16 0x800869D2). The camera presets
+// compare it with 4.
+s16 arena_variant_kind() {
+    return mem_s16(0x80047B54 + 2 * (u32)(s32)mem_s16(0x800869D2));
+}
 }  // namespace vpw2

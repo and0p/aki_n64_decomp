@@ -163,7 +163,7 @@ s32 anim_pick_hurt(Wrestler *w, const Wrestler *opp, s32 angle) {
     return base + sector;
 }
 
-// N64 0x801307B8: the idle (kind 1, or 7 without the hurt set).
+// N64 0x801307B8: the idle (kind 1; kind 7 always the style's plain one, without the weapon and hurt sets).
 s32 anim_pick_hurt_b(Wrestler *w, const Wrestler *opp, s32 kind) {
     (void)opp;
     s32 style = anim_style_variant(w);
@@ -179,7 +179,7 @@ s32 anim_pick_hurt_b(Wrestler *w, const Wrestler *opp, s32 kind) {
 }
 
 // N64 0x80130364: picks one of the generic animations: 0 walking (at `angle`), 1 / 7 idle, 2 / 3
-// hurt idles, 4 / 5 / 6 the run's start, run and turn.
+// the block and the hit on it, 4 / 5 / 6 the run's start, run and stop.
 s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
     Wrestler *w = ctx->self;
     s32 style = anim_style_variant(w);
@@ -438,7 +438,8 @@ u16 walk_move(WrestlerCtx *ctx, u16 dpad) {
 // - In world axes: toward the opponent at the fast speed and away at the normal one.
 // - Diagonals by 0.7071, flag 4 by 0.125.
 // - On the apron: along the apron line.
-// - Flag 2 also pushes off the others and picks the walk animation.
+// - Flag 2: a walk anywhere but the apron also pushes off the others and picks the walk animation; with
+//   no direction it picks the idle. The push with no direction, and moving on the apron, need no flag.
 // - Returns the direction bits of the walls it was kept off (keep_in_bounds).
 u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
     Wrestler *w = ctx->self;
@@ -449,7 +450,7 @@ u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
         f32 fast = walk_speed(w, 2);
         f32 normal = walk_speed(w, 3);
         if (w->location & location::OnApron) {
-            // On the apron: walking along it holding the ropes (11794) with the d-pad toward or away
+            // On the apron: walking along it holding the ropes (11794) with the d-pad along it, either way
             // (side_input_check), else standing holding the ropes (11745).
             if (buttons & btn::DUp) step.z = fast;
             if (buttons & btn::DRight) step.x = fast;
@@ -476,7 +477,7 @@ u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
             step.z = (f32)((f64)step.z * 0.125);
         }
         if (w->flags8a & flags8a::PushingDazed) {
-            // Pushing an opponent on the ropes: both move, at half the step.
+            // Pushing a dazed opponent (0x32): both move, at half the step.
             if (abs_i(angle_diff(w->facing, mem_s32(A_DPAD_ANGLES + 4 * dir))) < 257 && ctx->rec_a->state == state::Dazed) {
                 step.x = (f32)((f64)step.x * 0.5);
                 step.z = (f32)((f64)step.z * 0.5);

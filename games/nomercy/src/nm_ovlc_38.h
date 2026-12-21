@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_38.cpp: ovl_c 0x801318E0-0x801326DF (menus): screen 10's input when it shows a two-team
 // series (the line-up order editor, each side on its own pad), the animated swap of two entrants on screen 10, the
-// entrants' controller bytes from the screen's items, and saving the remembered set-up into its preset. Static decomp,
-// not yet run against a recording.
+// entrants' controller bytes from the screen's items, and saving the remembered set-up into its preset.
 #pragma once
 #include "nm_funcs.h"
 

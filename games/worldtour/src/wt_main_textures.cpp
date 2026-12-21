@@ -250,4 +250,10 @@ void texture_load(u32 node, s16 tex, s16 pal) {
     }
 }
 
+// N64 0x80006584: loads the part's texture and palette files (texture_load), then builds its texture display list
+// with material_dl_build(part, 1) (texture_load_bind passes 0).
+void texture_load_bind_scenery(u32 part, s16 tex_file, s16 pal_file) {
+    texture_load(part, tex_file, pal_file);
+    material_dl_build(part, 1);
+}
 }  // namespace wt

@@ -271,4 +271,10 @@ u32 material_dl_build(u32 mat, s16 state_from_caller) {
     return cur;
 }
 
+// N64 0x80006934: stores the three floats x, y, z at `out` (+0, +4, +8): a vec3 set.
+void vec3_set(u32 out, f32 x, f32 y, f32 z) {
+    mem_wf32(out + 0, x);
+    mem_wf32(out + 4, y);
+    mem_wf32(out + 8, z);
+}
 }  // namespace wt

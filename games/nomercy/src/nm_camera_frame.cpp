@@ -1,6 +1,6 @@
 // The follow camera's framing targets: camera_target_b (the backstage arenas) and camera_frame_pair (the two-wrestler
 // framing with its scripted angles, chosen by animation events). Both set a target eye / look-at, ease the current one
-// toward it and hand it to camera_set. Static decomp from the asm, not yet run against a recording.
+// toward it and hand it to camera_set.
 #include "nm_camera_frame.h"
 #include "nm_main_anim_setup.h"
 #include "nm_main_models.h"
@@ -207,7 +207,8 @@ void camera_target_b() {
 //   range); when a wrestler on the ground (model translation y 0) is at z >= 280 and one is at z <= 400, raised 200,
 //   brought 200 closer and the look-at z (+ 50) x 1.3.
 // - A turn of more than 90 degrees between the current and new eye bearings around the look-at point swings the eye
-//   only halfway (same radius); a smaller nonzero bearing sets shot 19 when no shot runs.
+//   only halfway (same radius); after a smaller turn shot 19 is set when no shot runs and
+//   the current eye's bearing is not exactly 0.
 // - With shot word < 4 (no shot, or shots 1-3) the new target is taken only when it is 80 or more from the current
 //   eye (x / z) and look-at height; otherwise always. A look-at height of 250 or more is then stored x 1.15 (even when
 //   the target was not taken).

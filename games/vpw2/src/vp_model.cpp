@@ -1,6 +1,7 @@
 // vp_model.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_model.cpp; checked against the
 // machine code only.
 #include "vp_funcs.h"
+#include "vp_libultra.h"
 
 namespace vpw2 {
 
@@ -494,8 +495,9 @@ static s32 side_of_point(f32 x, f32 z) {
 // - 170-189: the hand shape code - 170.
 // - 190-199: when animation sounds are on, voice code - 190.
 // - 200-219: a rope push: kind from 0x8003FE20[code - 200] (6 dropped when joint 1's world z >= 280, 10 when
-//   the drawn y is 0; 6 becomes 12 when z >= 230), the side from joint 1's world x / z corrected to the side the
-//   body faces, ring_rope_push(kind, side, the x or z along it).
+//   the drawn y is 0; 6 becomes 12 when z >= 230), the side from joint 1's world x / z, moved, when it is not
+//   on the axis the body faces along, to that axis's side by the sign of joint 1's z or x,
+//   ring_rope_push(kind, side, the x or z along it).
 // - 220-243: limbs grab or release the ropes (240-243 release the limb in 0x8003FE20[code - 220]).
 void anim_frame_events(s16 slot, s16 frame) {
     const s16 anim = mem_s16(0x800704C4 + 192 * (u32)(s32)slot);  // the slot's animation stream: its animation
@@ -839,4 +841,188 @@ void rope_release(s16 slot, s16 limb) {
     mem_w8(limb_rope, 0xFF);
 }
 
+// N64 0x80015A78: asks for slot `slot`'s model to be (re)loaded as roster `roster`, costume `costume` & 3, when no
+// load is running (step byte 0x8007F698[slot] < 0) and either differs from the current costume (0x80079EBC) / name
+// (0x8007F690): stores them, sets the load step to 0, and hides the slot's nodes (wrestler_nodes_mode_set with node
+// 1's draw byte | 0x80). Returns 1 while a load is running (step >= 0), else 0.
+s32 wrestler_model_set_costume(s16 slot, s16 roster, s32 costume) {
+    u32 step = 0x8007F698 + slot;  // s8[4]: model load step, -1 loaded
+    if (mem_s8(step) < 0) {
+        u32 cost = 0x80079EBC + 2 * slot;  // s16[4]: the costume
+        u32 name = 0x8007F690 + 2 * slot;  // s16[4]: the model name
+        s32 c = costume & 3;
+        if (c != mem_s16(cost) || roster != mem_s16(name)) {
+            mem_w16(cost, (u16)c);
+            mem_w16(name, (u16)roster);
+            mem_w8(step, 0);
+            wrestler_nodes_mode_set(slot, (u8)(mem_u8(A_MODEL_NODES + 5500 * slot + 244) | 0x80));
+        }
+    }
+    return mem_s8(step) >= 0 ? 1 : 0;
+}
+
+// N64 0x8014D03C: unpacks a wrestler's move set for `slot` from the packed data at `data`.
+// No Mercy: moveset_unpack (0x8013CBAC).
+// - Records are 32 bytes with the flags at +28 (No Mercy 36, +32), cleared as +0..+26 and +28..+31
+//   (+27 left alone).
+// - The records and the animation -> record index are read from files 631 / 633 into heap buffers
+//   and freed at the end (No Mercy reads them in RAM, 0x8016B344 / 0x80162A90).
+// - Three move lists picked by attrs +48 bits 2 then 4 (No Mercy two by attrs +52 bit 2).
+// - The entry's flag bits 1 / 2 set record +10 / +9 to 3 when they are 0 and clear them otherwise
+//   (No Mercy has no such step).
+// - The fixed-move table is cut after 17 entries without attrs +48 bit 4 (No Mercy takes all).
+// - The moves 73-80 copy with attrs +48 bit 4 is new.
+// - The attrs' move bits go to +56 (u16) / +52 (No Mercy +60 / +56).
+// Steps:
+// - Clears the slot's 548 moves (animation 0x800906B0, record index 0x8009C4A0, 1096 bytes a slot;
+//   the 32-byte move records 0x800A4AC0, 17536 a slot; the follow-up index 0x800A1BA0, 548 a slot).
+// - Reads the move records (file 631) and the animation -> record index (file 633) into heap
+//   buffers.
+// - Each move-list entry's animation from the packed bits (list 0x8003D924 / 928 / 92C by attrs +48
+//   bits 2 / 4; widths 0x8003D930, id lists 0x8003EA8C), with the entry's three flag bits setting
+//   record +10 / +9 to 3 (or clearing them) and +28 bit 0x8000.
+// - The fixed moves (0x80154540; past the 17th entry only with attrs +48 bit 4).
+// - Moves that follow others (0x801545B8).
+// - With attrs +48 bit 4 moves 73-80 all take move 73's.
+// - For moves with record flags 0x1E00 a follow-up at 292 + n (at most 256).
+// - Then the attrs' move bits (+56 from 0x801546A8, +52 from 0x80154720 and moves 235 / 265 / 266).
+// - Frees the buffers.
+void moveset_unpack(s32 slot, u32 data, u32 attrs) {
+    const u32 anims = A_MOVE_ANIMS + 1096u * (u32)slot;    // s16 animation per move
+    const u32 record_ids = A_MOVE_RECORD_IDS + 1096u * (u32)slot;   // s16 record index per move
+    const u32 sets = A_MOVESETS + 17536u * (u32)slot;    // 32-byte move records
+    const u32 followups = A_MOVE_FOLLOWUP + 548u * (u32)slot;      // u8 follow-up index per move
+    for (s32 i = 0; i < 548; i++) {
+        u32 move = sets + 32u * (u32)i;
+        mem_w16(move + 0, 0);
+        mem_w16(move + 2, 0);
+        mem_w16(move + 4, 0);
+        for (u32 k = 6; k <= 26; k++)
+            mem_w8(move + k, 0);  // +27 is not cleared
+        mem_w32(move + 28, 0);
+        mem_w8(followups + (u32)i, 0);
+        mem_w16(anims + 2u * (u32)i, 0);
+        mem_w16(record_ids + 2u * (u32)i, 0);
+    }
+    u32 info_a[4];  // file_read's info record (sp+16)
+    u32 info_b[4];  // (sp+32)
+    const u32 records = heap_alloc(0x11FE0);  // 73696 bytes: the 32-byte move records
+    file_read(info_a, 631, records);
+    const u32 index = heap_alloc(32322);  // s16 record index by animation
+    file_read(info_b, 633, index);
+
+    // No address of its own: the store / look-up / 32-byte copy the original repeats inline.
+    auto assign = [&](s32 dest, s32 anim) {
+        mem_w16(anims + 2u * (u32)dest, (u16)anim);
+        s32 rec = mem_s16(index + 2u * (u32)anim);
+        mem_w16(record_ids + 2u * (u32)dest, (u16)rec);
+        u32 from = records + 32u * (u32)rec;
+        u32 to = sets + 32u * (u32)dest;
+        for (u32 k = 0; k < 32; k += 4)
+            mem_w32(to + k, mem_u32(from + k));
+    };
+
+    const u32 list_bits = mem_u32(attrs + 48);  // read once for both tests
+    u32 list_entry = mem_u32(A_MOVE_LISTS);
+    if (list_bits & 2)
+        list_entry = mem_u32(A_MOVE_LIST_ATTR2);
+    if (list_bits & 4)
+        list_entry = mem_u32(A_MOVE_LIST_ATTR4);
+    bits_read(0, 0, 0);
+    while (mem_s16(list_entry) != -1) {
+        s32 width = 0;
+        for (s32 k = 0; k < 4; k++) {
+            s32 list_width = mem_s16(0x8003D930 + 2u * (u32)(s32)mem_s16(list_entry + 2 + 2u * (u32)k));
+            if (width < list_width)
+                width = list_width;
+        }
+        unsigned long long packed = bits_read(data, width + 5, 1);
+        unsigned long long mask = 0;  // `width` ones, built a bit at a time
+        for (s32 k = 0; k < width; k++)
+            mask = (mask << 1) | 1;
+        u32 pick = (u32)(packed >> (width & 63)) & 3;
+        s32 list = mem_s16(list_entry + 2 + 2u * pick);
+        u32 flags = (u32)(packed >> ((width + 2) & 63)) & 7;  // the entry's three flag bits
+        s32 anim = mem_s16(mem_u32(0x8003EA8C + 4u * (u32)list) + 2u * ((u32)packed & (u32)mask));  // low words
+        assign(mem_s16(list_entry), anim);
+        u32 move = sets + 32u * (u32)(s32)mem_s16(list_entry);
+        if (flags & 1) {
+            if (mem_s8(move + 10) == 0)
+                mem_w8(move + 10, 3);
+        } else {
+            mem_w8(move + 10, 0);
+        }
+        if (flags & 2) {
+            if (mem_s8(move + 9) == 0)
+                mem_w8(move + 9, 3);
+        } else {
+            mem_w8(move + 9, 0);
+        }
+        if (flags & 4)
+            mem_w32(move + 28, mem_u32(move + 28) | 0x8000);
+        list_entry += 10;
+    }
+    // The fixed moves: {s16 move, s16 list, s16 index}; the first 17 always, the rest with attrs +48 bit 4
+    // (attrs +48 re-read per entry).
+    for (u32 entry = 0x80154540; mem_s16(entry) != -1; entry += 6) {
+        if (((mem_u32(attrs + 48) >> 2) & 1) | ((s32)entry < (s32)0x801545A6u))
+            assign(mem_s16(entry), mem_s16(mem_u32(0x8003EA8C + 4u * (u32)(s32)mem_s16(entry + 2)) +
+                                           2u * (u32)(s32)mem_s16(entry + 4)));
+    }
+    // Moves that follow others: {s16 from, s16 to, s16 step}; to > 0: one move; else -to + 1 moves after
+    // `from`, each `step` on (the asm tests after the body, so to == 0 still assigns one).
+    for (u32 entry = 0x801545B8; mem_s16(entry) != -1; entry += 6) {
+        s32 to = mem_s16(entry + 2);
+        if (to > 0) {
+            assign(to, mem_s16(anims + 2u * (u32)(s32)mem_s16(entry)) + mem_s16(entry + 4));
+        } else {
+            s32 i = to;
+            s32 move = mem_s16(entry);
+            s32 anim = mem_s16(anims + 2u * (u32)move);
+            do {
+                move++;
+                anim += mem_s16(entry + 4);  // kept as s32 between moves, as the original
+                assign(move, anim);
+            } while (++i < 0);
+        }
+    }
+    if (mem_u32(attrs + 48) & 4) {
+        // moves 73-80 all take move 73's animation and record (read once)
+        s32 anim = mem_s16(anims + 2u * 73);
+        s32 rec = mem_s16(index + 2u * (u32)anim);
+        for (s32 i = 73; i < 81; i++) {
+            mem_w16(anims + 2u * (u32)i, (u16)anim);
+            mem_w16(record_ids + 2u * (u32)i, (u16)rec);
+            u32 from = records + 32u * (u32)rec;
+            u32 to = sets + 32u * (u32)i;
+            for (u32 k = 0; k < 32; k += 4)
+                mem_w32(to + k, mem_u32(from + k));
+        }
+    }
+    s32 n = 0;
+    for (s32 i = 0; i < 292; i++) {
+        if (!(mem_u32(sets + 32u * (u32)i + 28) & 0x1E00))
+            continue;
+        mem_w8(followups + (u32)i, (u8)n);
+        assign(292 + n, mem_s16(anims + 2u * (u32)i) + 1);
+        n++;
+        if (n >= 256)
+            break;
+    }
+    // {s16 move, pad, u32 bits}: a move that has an animation sets the bits
+    for (u32 entry = 0x801546A8; mem_s16(entry) != -1; entry += 8)
+        if (mem_s16(anims + 2u * (u32)(s32)mem_s16(entry)) != 0)
+            mem_w16(attrs + 56, (u16)(mem_u16(attrs + 56) | mem_u32(entry + 4)));  // lhu / or / sh: the low 16 bits
+    for (u32 entry = 0x80154720; mem_s16(entry) != -1; entry += 8)
+        if (mem_s16(anims + 2u * (u32)(s32)mem_s16(entry)) != 0)
+            mem_w32(attrs + 52, mem_u32(attrs + 52) | mem_u32(entry + 4));
+    if (mem_u32(sets + 32u * 235 + 28) & 8)
+        mem_w32(attrs + 52, mem_u32(attrs + 52) | 1);
+    if (mem_u32(sets + 32u * 265 + 28) & 0x20)
+        mem_w32(attrs + 52, mem_u32(attrs + 52) | 4);
+    if (mem_u32(sets + 32u * 266 + 28) & 0x20)
+        mem_w32(attrs + 52, mem_u32(attrs + 52) | 8);
+    heap_free(index);
+    heap_free(records);
+}
 }  // namespace vpw2

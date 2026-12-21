@@ -63,7 +63,7 @@ proto = "s8 wrestler_push_apart(Wrestler *w, u16 mask, s8 exclude, s16 mode)"
 desc = "Pushes w out of every other wrestler it overlaps (nearest first; reach 66, or a lying wrestler's body ellipse + 50), limited to the mask's axes; mode 2 pushes away from the other by a quarter of the overlap, mode 1 back from w's facing by half. Returns the first overlapped slot or -1. Unlike Revenge the divisor is fixed by mode rather than a scale argument."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_bounds.cpp"
 decompiled = "full"
 notes = "Renamed from push_apart (2026-12-10): checked against this game's code."
 
@@ -84,9 +84,9 @@ name = "aim_at_side_point"
 proto = "s32 aim_at_side_point(Wrestler *w, s16 side)"
 desc = "Returns the xz angle from the wrestler's point_120 to the fixed point at the middle of ring side `side`'s ropes (table 0x800E6FF0); used to steer runs and throws toward a side."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D6610, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D6610, method = "decompiled against it (games/worldtour/src/wt_walk.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_walk.cpp"
 decompiled = "full"
 
 [[func]]

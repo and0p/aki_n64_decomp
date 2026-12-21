@@ -23,7 +23,7 @@ void sfx_play_slot(s32 slot, s32 id) {
     if ((s16)id >= 256) {
         eff = id - 256;
         u8 pat = mem_u8(0x80030E53 + (u32)(s32)(s16)eff);  // u8[]: rumble pattern per effect id
-        if (pat != 0 && mem_u8(0x8006A2A0 + (u32)(s32)(s16)slot) != 0) {  // 0x8006A2A0: No Mercy's g_cpu_flags
+        if (pat != 0 && mem_u8(0x8006A2A0 + (u32)(s32)(s16)slot) != 0) {  // 0x8006A2A0: No Mercy's g_human_flags
             // Pad = the slot's controller (1-4) - 1; a CPU slot (0) would give -1: the original does not check.
             rumble_pattern_set((s8)(mem_s32(A_SLOT_PAD_IN + 4u * (u32)(s32)(s16)slot) - 1),
                                mem_s8(0x80030E4C + pat),   // pulse count
@@ -129,4 +129,14 @@ void crowd_loop_stop(s32 unused) {
     }
 }
 
+// N64 0x8000E4FC: wrestler `slot`'s voice sound `n`: the roster name (0x8006A2A4[slot]) picks a row of s16
+// voice indices (0x80031060[bank], two per wrestler), whose entry n indexes the s16 sound table 0x80030DD4.
+s16 wrestler_voice_sound(s16 slot, s16 n) {
+    const u32 name = mem_u16(0x8006A2A4 + 2 * (u32)(s32)slot);
+    const u32 index = (name & 0x1F) - 1;
+    const u32 bank4 = (name >> 6) & 0x7C;
+    const u32 row = mem_u32(0x80031060 + bank4);
+    const s32 v = mem_s16(row + 2 * (2 * index + (u32)(s32)n));
+    return mem_s16(0x80030DD4 + 2 * (u32)v);
+}
 }  // namespace revenge

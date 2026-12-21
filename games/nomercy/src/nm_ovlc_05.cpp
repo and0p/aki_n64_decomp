@@ -1,7 +1,7 @@
 // ovl_c 0x8010B4A0-0x8010C8D4 (menus, match set-up): the entrant-table swap, the menu-screen history stack (push /
 // peek / back, with each screen's leave and re-enter hooks), d-pad cursor movement (a screen's navigation table and
 // the 3 x 3 wrestler-select grid with its page arrows), line-up lookups and the 7-slot cursor sparkle pool.
-// Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_05.h"
 #include "nm_libultra.h"
 #include "nm_main_attires.h"

@@ -1,6 +1,5 @@
 // Declarations for nm_main_save.cpp: the flash save manager (log-structured 120-byte chunks on 128-byte flash pages),
-// the Transfer Pak (Game Boy cartridge) read / write wrappers, int_abs and pads_init. Static decomp, not yet run
-// against a recording.
+// the Transfer Pak (Game Boy cartridge) read / write wrappers, int_abs and pads_init.
 #pragma once
 #include "nm_funcs.h"
 

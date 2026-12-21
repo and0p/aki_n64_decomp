@@ -8,6 +8,8 @@
 namespace revenge {
 
 // ---- helpers with no N64 address of their own, shared between files ----
+u32 text_pixel_colour(s32 px);  // defined in rv_main_object_fx.cpp
+Wrestler *wrestler_from_ptr(u32 ptr);  // defined in rv_grapple.cpp
 u32 hud_popup_f32_to_u32(f32 v);   // rv_hud_draw.cpp
 void layout_node_hide(u32 word);    // rv_hud_panels.cpp
 void layout_node_show(u32 word);    // rv_hud_panels.cpp
@@ -22,6 +24,13 @@ s32 dive_counter(Wrestler *d, Wrestler *w);
 void dive_land_hit(Wrestler *w, Wrestler *d);
 void state_6B_turnbuckle_dive_moves256_and257();
 void state_6B_turnbuckle_dive_moves256_and257_body();
+void state_0A_turnbuckle_perch();
+s16 dive_move_standard(Wrestler *w);
+void aerial_step(Wrestler *w, Wrestler *o);
+u8 special_move_kind(Wrestler *w, Wrestler *o);
+void state_0A_turnbuckle_perch_body();
+u8 can_climb_turnbuckle(Wrestler *w, Wrestler *o);
+s16 turnbuckle_dive_move(Wrestler *w, Wrestler *o);
 
 // ---- rv_ai.cpp ----
 void ai_update_perception();
@@ -62,12 +71,80 @@ void ai_mode_35_grapple_move();
 void ai_mode_37_react_dazed();
 void ai_mode_43_strike_facing();
 s8 grapple_attempt_target(Wrestler *w);
+void ai_vs_floor();
+void ai_vs_apron_to_floor();
+u8 ai_maybe_climb_in();
+u8 ai_check_target_tag();
+void ai_vs_grappler();
+void ai_decide_grapple_or_finish();
+void ai_decide_mid();
+void ai_vs_cornered();
+void ai_vs_turnbuckle();
+u8 ai_decide_hurt();
+u8 ai_pick_favourite();
+void ai_set_mode_now(s16 mode);
+void ai_pick_mode_weighted(u32 table);
+s32 ring_quadrant(const Wrestler *w);
+void ai_mode_0_think();
+void ai_mode_2_grapple_approach();
+void ai_mode_5_pin();
+void ai_mode_6_strong_strike();
+s16 ai_evade_direction();
+void ai_mode_8_whip_follow_up();
+void ai_mode_10_pickup();
+void ai_mode_11_counter_l();
+void ai_mode_13_grapple();
+void ai_mode_15_run_at_cornered();
+void ai_mode_18_ground_hold();
+void ai_mode_20_walk_to_opponent_timed();
+void ai_mode_23_dive_to_floor();
+void ai_mode_24_taunt();
+void ai_mode_25_walk_to_opponent();
+void ai_mode_26_run();
+void ai_mode_28_evade_grapple();
+s16 ai_evade_timer();
+void ai_mode_29_wait_then_grapple();
+void ai_mode_31_hold_block();
+void ai_mode_32_block_dive();
+s16 ai_block_timer();
+void ai_mode_33_approach_downed();
+void ai_mode_34_taunt_hold();
+void ai_mode_36_c_left();
+void ai_mode_39_wait_long();
+void ai_mode_40_dodge_dive();
+void ai_mode_41_move_from_corner();
+void ai_mode_42_move_from_corner_run();
+void ai_mode_45_tag();
+void ai_mode_46_go_outside();
+void ai_mode_47_run_to_corner_and_climb();
+void ai_mode_49_running_strike();
+void ai_mode_50_kick_catch();
+void ai_mode_51_leg_caught();
+f32 ai_struggle_rate(AiBlock *b);
+void ai_mode_52_walk_down();
+void ai_mode_53_walk_to_centre();
+void ai_mode_54_c_left_then_strike();
+void ai_mode_57_c_left_or_ground_hold();
+void ai_strike_reach_reset(s8 slot);
+void ai_learn_strike_reach(Wrestler *w);
+void ai_decide_in_ring();
+void ai_decide_apron_vs_ring();
+void ai_decide_floor_vs_ring();
+u8 ai_try_switch_target();
+u8 ai_try_corner_climb();
+void ai_vs_attacker();
+void ai_vs_dazed();
+u8 ai_try_approach();
+void ai_decide_ring_simple();
+s32 dir8_to(Vec3 *from, Vec3 *to);
 
 // ---- rv_anim.cpp ----
 void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode);
 s32 head_look_update(s8 slot, Vec3 *lean);
 void wrestler_restart_anim(Wrestler *w, s16 anim, s32 mode);
 void anim_player_set(u8 *player, s16 anim);
+void wrestler_anim_invalidate(Wrestler *w);
+void wrestlers_animate();
 
 // ---- rv_bounds.cpp ----
 u8 run_step_keep_off_corner(Wrestler *w, Wrestler *o);
@@ -77,6 +154,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
 s8 wrestler_slide(Wrestler *w, f32 amount);
 f32 lying_body_dist(const Vec3 *pos, const Vec3 *point, s32 facing);
 void wrestler_translate(Wrestler *w, Vec3 *step);
+s8 wrestler_move_step_b(Wrestler *w, u16 turn, f32 speed);
 
 // ---- rv_camera.cpp ----
 void camera_floor_snap(u32 node, u32 place);
@@ -85,6 +163,7 @@ void camera_target();
 s32 fade_in_step(s32 r, s32 g, s32 b);
 s32 fade_out_step(s32 r, s32 g, s32 b);
 s32 camera_state_class(s16 slot);
+void camera_set(f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z);
 
 // ---- rv_camera_frame.cpp ----
 void camera_frame_pair(s16 word, u16 *slots);
@@ -99,6 +178,11 @@ void state_5C_dive_dodge();
 void state_5D_caught_leg_holder();
 void state_5E_caught_leg_held();
 void state_7C_catch_flyer_defender();
+void state_18_corner_taunt();
+void state_5A_weapon_take_away_attacker();
+void state_5B_weapon_take_away_defender();
+void state_7B_catch_flyer_attacker();
+void object_hand_over(Wrestler *taker, Wrestler *from);
 
 // ---- rv_down.cpp ----
 void state_2C_lying_down();
@@ -140,6 +224,27 @@ void state_83_spin_dazed_opponent_attacker();
 s16 ground_approach_plan(Wrestler *o, Wrestler *w, Vec3 *target, u32 plan);
 u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 in_byte);
 s16 get_up_anim(Wrestler *w);
+void state_21_get_up_attack();
+void state_30_flip_downed_opponent_attacker();
+void state_37_pin_start_defender();
+void state_43_get_up();
+void state_91_unused_test_pose();
+s16 escape_time(Wrestler *w, Wrestler *o, s32 kind);
+void state_21_get_up_attack_body();
+void state_34_corner_pull_down_attacker_body();
+void state_35_corner_pull_down_defender_body();
+void state_36_cover_from_standing_body();
+void state_37_pin_start_defender_body();
+void state_38_pin_attacker_body();
+u8 ground_grapple_start(Wrestler *w, Wrestler *o);
+u8 ground_approach_step(Wrestler *w, u32 plan);
+u8 recover_tick_clamped(Wrestler *w, u16 pressed, s8 clamp);
+void state_42_crouch_after_get_up_body();
+void state_43_get_up_body();
+void state_57_hit_while_down();
+void state_8E_side_roll_get_up();
+void quadratic_bspline_weights(f32 t, f32 *out);
+void state_8E_side_roll_get_up_body();
 
 // ---- rv_frame.cpp ----
 void match_tick();
@@ -157,6 +262,17 @@ s32 replay_new_frame();
 void clock_tick(u32 clock, s16 frames_per_second);
 u8 countout_tick();
 s32 run_in_try(s8 slot);
+void match_hud_free();
+void state_15_turning_in_corner();
+void countout_reset();
+u8 match_end(s32 mask_hi, s32 mask_lo);
+u8 br_next_entrant(s8 slot);
+void run_in_check();
+void match_end_start(s8 winner, s8 loser, s32 code);
+void clock_set(u32 clock, s32 minutes, s32 seconds);
+void match_hud_init();
+u8 wrestler_out_ends_match(s8 slot);
+void wrestler_reset(s8 slot, s16 roster_id, s16 a2);
 
 // ---- rv_grapple.cpp ----
 void state_4D_move_follow_up_walk_attacker();
@@ -200,6 +316,60 @@ void state_73_rear_lift_defender_body();
 void grapple_start_pair(Wrestler *att, Wrestler *def);
 u8 double_team_slide(Wrestler *w, Wrestler *o, Wrestler *other2, u32 rec, u32 at);
 void state_44_grapple_attempt_body();
+void state_45_lockup_attacker();
+void state_46_lockup_defender();
+void state_47_lockup_struggle_attacker();
+void state_48_lockup_struggle_defender();
+void state_49_move_attacker();
+void state_4A_move_defender();
+void state_4B_strike_exchange_attacker();
+void state_4C_strike_exchange_defender();
+void state_4F_catch_whipped_runner_attacker();
+void state_50_catch_whipped_runner_defender();
+void state_51_chain_move_attacker();
+void state_52_chain_move_defender();
+void state_53_carry_move_attacker();
+void state_54_carry_move_defender();
+void state_72_rear_lift_attacker();
+void state_75_carry_defender();
+void state_76_double_team_first_attacker();
+void state_77_double_team_partner();
+void state_78_double_team_victim();
+void state_79_grapple_from_floor_attacker();
+void state_7A_grapple_from_floor_defender();
+void state_87_grapple_from_floor_to_apron_attacker();
+void state_88_grapple_from_floor_to_apron_defender();
+void move_record_unpack(u8 *params, u32 rec);
+void move_use_count(Wrestler *w);
+s16 move_anim_offset(Wrestler *w, Wrestler *other);
+void state_0B_irish_whip_attacker_body();
+void state_0C_irish_whip_runner_body();
+u8 whip_target(Wrestler *w, Wrestler *o, s16 dir);
+void state_0E_ropes_lockup_push_from_ring_defender_body();
+void state_72_rear_lift_attacker_body();
+void state_74_carry_attacker_body();
+void state_75_carry_defender_body();
+void grapple_anim_attacker(Wrestler *w, Wrestler *o);
+s32 grapple_struggle_frames(Wrestler *w, Wrestler *o);
+void state_45_lockup_attacker_body();
+void state_46_lockup_defender_body();
+void state_47_lockup_struggle_attacker_body();
+void state_48_lockup_struggle_defender_body();
+void state_4E_move_follow_up_defender_body();
+void move_texture_stamp(Wrestler *w, Wrestler *other);
+void move_stat_count(Wrestler *w, s32 move);
+u8 move_chain_check(Wrestler *w, Wrestler *o);
+u8 move_allowed(Wrestler *w, Wrestler *o, s16 kind);
+u8 grapple_hand_reach(Wrestler *w, Wrestler *t);
+s16 lockup_input(Wrestler *w, Wrestler *o, u16 dpad);
+u8 grapple_reversal_start(Wrestler *w, Wrestler *o);
+u8 floor_reach_into_ring(Wrestler *w, Wrestler *o, s32 angle);
+void wrestler_slide_to(Wrestler *w, Vec3 *target, s16 frames);
+void state_4B_strike_exchange_attacker_body();
+void state_4C_strike_exchange_defender_body();
+s32 scripted_slide_step(Wrestler *w, s32 facing);
+u8 strike_combo_input(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out);
+void strike_combo_meter(Wrestler *w);
 
 // ---- rv_hold.cpp ----
 void pin_counts_reset();
@@ -207,6 +377,7 @@ void ground_hold_crawl(Wrestler *held, Wrestler *holder, u16 buttons);
 void state_3C_ground_hold_attacker();
 void state_3D_ground_hold_defender();
 void state_3D_ground_hold_defender_body();
+void state_3C_ground_hold_attacker_body();
 
 // ---- rv_hud.cpp ----
 void node_set_xy(u32 node, u32 xy);
@@ -220,11 +391,25 @@ s32 hud_combo_hits_left(s16 slot);
 void hud_clock_draw(s16 seconds, s16 minutes);
 s32 wrestler_health_low(s16 slot);
 u8 hud_spirit_value(s8 slot, u32 value, u32 timer);
+void hud_message_show(s16 kind);
+void hud_count_update();
+void hud_count_show_n(s32 n);
+void hud_submission_message();
+void hud_near_fall_message();
+void hud_count_show_1();
+void hud_count_show_6();
+void hud_count_reset();
+u16 wrestlers_status_bits();
+u8 is_special(s8 slot);
+void hud_count_message_tick();
+void banner_text_set(s16 slot, s16 value);
 
 // ---- rv_hud_bars.cpp ----
 s32 hud_countout_digit_popup(u32 node, u32 sprite, u32 shadow, u32 shadow_sprite, f32 x, s16 step, s16 count);
 void hud_banner_play();
 void arena_props_build();
+s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, s16 step);
+void hud_intro_banner_start();
 
 // ---- rv_hud_draw.cpp ----
 void hud_node_build(u32 node);
@@ -238,12 +423,14 @@ void node_sprite_init(u32 node, u32 part, s8 kind, f32 x, f32 y, f32 z);
 // ---- rv_hud_layout.cpp ----
 void hud_panels_hide();
 void hud_counts_tick();
+s32 hud_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, f32 y, s16 step, s32 flag);
 
 // ---- rv_hud_panels.cpp ----
 void hud_draw_all(s32 skip);
 void hud_free_nodes();
 void hud_panel_copy_template(u8 slot);
 void hud_panels_draw();
+void hud_layout();
 
 // ---- rv_ladder.cpp ----
 s16 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out);
@@ -260,15 +447,25 @@ void gfx_pool_reset(u32 pool);
 u32 gfx_pool_take_vtx(u32 pool, u16 n);
 u32 gfx_pool_take_cmds(u32 pool, u16 n);
 s16 anim_frame_count(s16 anim);
+u32 anim_events_ptr(s16 anim);
+void anim_system_free();
+void model_scale_apply(s16 slot);
+f32 model_size_scale(s16 slot);
 
 // ---- rv_main_appearance.cpp ----
 void match_load_movesets();
 
 // ---- rv_main_arena_fx.cpp ----
 void ring_free();
+void arena_crowd_build();
+void arena_crowd_swap();
+void arena_crowd_free();
+void crowd_animate();
 
 // ---- rv_main_attires.cpp ----
 void texts_init();
+s16 roster_name_id(s16 slot);
+u32 attire_record_get(s16 name, s16 bank);
 
 // ---- rv_main_boot.cpp ----
 void sched_add_client(u32 client, u32 mq);
@@ -284,6 +481,7 @@ u32 node_display_append(u32 node);
 u32 draw_rec_alloc();
 u32 heap_alloc(u32 size);
 void heap_free(u32 ptr);
+void nullsub_1(s32 value);
 
 // ---- rv_main_cam_material.cpp ----
 void vec3_set(u32 out, f32 x, f32 y, f32 z);
@@ -291,6 +489,8 @@ void material_dl_build_prim(u32 mat);
 void material_dl_build_untextured(u32 mat);
 u32 material_dl_build(u32 part, s16 mode);
 void camera_eye_get(f32 *x, f32 *y, f32 *z);
+void gfx_frame_clear(u32 cam_a, u32 cam_b);
+void camera_view_build(u32 cam, f32 angle, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z);
 
 // ---- rv_main_gfx_audio.cpp ----
 void gfx_sync(u32 cam);
@@ -304,11 +504,16 @@ void lzss_decode(u32 src, u32 dst);
 // keeps it in its own stack frame (addiu a0, sp, N), so it is a host u32[4] here.
 u32 *file_read(u32 *info, u16 id, u32 dest);
 u32 sfx_start(s16 n);
+u32 music_song_start(u32 song);
+void music_stop(s32 speed);
+s32 music_songs_playing();
+void music_master_volume_set(s8 volume);
 
 // ---- rv_main_hands_sfx.cpp ----
 void sfx_play_slot(s32 slot, s32 id);
 s32 sfx_play(s32 id);
 void crowd_loop_stop(s32 unused);
+s16 wrestler_voice_sound(s16 slot, s16 n);
 
 // ---- rv_main_mesh_tex.cpp ----
 void sprite_flip_x(u32 sprite);
@@ -322,9 +527,16 @@ void limb_shadows_init(u32 nodes, u32 parts);
 void limb_shadows_free(u32 nodes, u32 parts);
 void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b);
 void wrestler_models_load_tick();
+void model_nodes_build(s16 slot);
 
 // ---- rv_main_model_tex.cpp ----
 void ring_build(s16 count, u8 arena);
+void tex_paint_mask(u32 sprite, u32 mask, u16 colour);
+void blood_apply(s16 slot);
+s8 wrestler_alt_look(s16 slot);
+void wrestler_alt_look_apply(s16 slot);
+void wrestler_masks_paint_colour(s16 slot, s16 colour_index);
+void model_load_parts(s16 slot, s16 which);
 
 // ---- rv_main_models.cpp ----
 void wrestler_model_load(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40);
@@ -335,6 +547,8 @@ void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z);
 void wrestler_model_update(s32 slot, f32 angle, f32 lift);
 void wrestler_node_modes_pick(s32 slot);
 void wrestler_model_reload(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 b40);
+u32 wrestler_model_set_name(s16 slot, s16 roster);
+void anim_system_init();
 
 // ---- rv_main_music.cpp ----
 s32 music_option_volume();
@@ -342,22 +556,14 @@ void rumble_patterns_clear();
 void rumble_patterns_stop();
 void rumble_patterns_update(s16 paused);
 void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off);
-
-// ---- rv_main_new.cpp ----
-void anim_system_init();
-void model_nodes_build(s16 slot);
-void model_load_parts(s16 slot, s16 which);
-void tex_paint_mask(u32 sprite, u32 mask, u16 colour);
-void blood_apply(s16 slot);
-s16 wrestler_voice_sound(s16 slot, s16 n);
-void crowd_animate();
-void arena_crowd_build();
-void objects_draw();
-void texts_free();
+void music_update(s32 track, s32 fade, s32 enabled);
 
 // ---- rv_main_object_fx.cpp ----
 u32 dl_load_ci4_texture(u32 tex, u32 dl, u16 kind);
 void object_fx_draw(s16 obj);
+u16 object_fx_colour(s16 i);
+void object_models_free();
+void objects_draw();
 
 // ---- rv_main_pads.cpp ----
 void pads_read(s32 mode);
@@ -411,11 +617,17 @@ void scenery_object_free(u32 nodes, u32 list, s16 count);
 // ---- rv_main_text.cpp ----
 void text_measure(u32 rec, u32 flags);
 s32 glyph_width(u32 str, u32 flags);
+s32 glyph_draw(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags);
+void texts_free();
 
 // ---- rv_main_text_objects.cpp ----
 void text_italic(u32 rec, u32 flags);
 u32 text_create(u32 str, u32 flags);
 void text_outline_in_place(u32 rec);
+void text_render(u32 rec, u32 flags);
+u8 text_outline_edge(u32 rec, s32 col, s32 row, s32 level, u8 pixel);
+u32 number_format(u32 out, s32 value, u32 flags);
+void text_glow(u32 rec);
 
 // ---- rv_main_textures.cpp ----
 void mesh_tris_build(u32 part, u32 mesh);
@@ -428,38 +640,7 @@ void texture_load(u32 sprite, s16 tex, s16 pal);
 void texture_load_bind(u32 node, s32 a1, s32 a2);
 void texture_load_bind_recolour(u32 node, s16 tex, s16 pal, s16 slot, s16 idx);
 void text_release(u32 sprite);
-
-// ---- rv_main_unsorted.cpp ----
-void gfx_frame_clear(u32 cam_a, u32 cam_b);
-u32 music_song_start(u32 song);
-void music_stop(s32 speed);
-s32 music_songs_playing();
-void music_master_volume_set(s8 volume);
-void nullsub_1(s32 value);
-f32 atan2f_n64(f32 x, f32 z);
-void camera_view_build(u32 cam, f32 angle, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z);
-u32 anim_events_ptr(s16 anim);
-void anim_system_free();
-void model_scale_apply(s16 slot);
-void ropes_release_all(s16 slot);
-f32 model_size_scale(s16 slot);
-s16 roster_name_id(s16 slot);
-s8 wrestler_alt_look(s16 slot);
-void wrestler_alt_look_apply(s16 slot);
 void part_palette_recolour(u32 tlut, s16 slot, s16 idx);
-void wrestler_masks_paint_colour(s16 slot, s16 colour_index);
-u32 wrestler_model_set_name(s16 slot, s16 roster);
-void music_update(s32 track, s32 fade, s32 enabled);
-void arena_crowd_swap();
-void arena_crowd_free();
-u16 object_fx_colour(s16 i);
-void object_models_free();
-s32 glyph_draw(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags);
-void text_render(u32 rec, u32 flags);
-u8 text_outline_edge(u32 rec, s32 col, s32 row, s32 level, u8 pixel);
-u32 number_format(u32 out, s32 value, u32 flags);
-void text_glow(u32 rec);
-u32 attire_record_get(s16 name, s16 bank);
 
 // ---- rv_match.cpp ----
 void match_main();
@@ -469,6 +650,9 @@ void match_free();
 void match_abort_draw();
 void match_tick_stub();
 void rng_seed_match(s32 skip);
+void match_run();
+void match_load();
+void match_fill_empty_slots();
 
 // ---- rv_math.cpp ----
 s32 abs_i(s32 v);
@@ -485,6 +669,16 @@ s32 vec_xz_angle(f32 x, f32 z);
 void vec_from_angle(s32 angle, f32 length, Vec3 *out);
 f32 cosf_n64(f32 x);
 f32 sinf_n64(f32 x);
+f32 atan2f_n64(f32 x, f32 z);
+void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out);
+void vec_to_polar(f32 x, f32 z, f32 *length, s32 *angle);
+void vec_xz_step(const Vec3 *from, const Vec3 *to, s16 frames, Vec3 *out);
+f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out);
+s32 angle_to(const Vec3 *from, const Vec3 *to);
+f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out);
+f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out);
+u8 point_in_reach(const Vec3 *from, const Vec3 *to, f32 reach, void *out);
+u8 point_in_reach_xy(const Vec3 *from, const Vec3 *to, f32 reach, void *out);
 
 // ---- rv_model.cpp ----
 f32 absf_b(f32 x);
@@ -508,279 +702,7 @@ void mtx_translate(u32 m, f32 x, f32 y, f32 z);
 void anim_load(s32 slot, s32 anim, s32 frame);
 void anim_stream_fetch(s16 slot);
 void model_decode_frame_interp(s16 slot, s16 a1);
-
-// ---- rv_new.cpp ----
-void match_run();
-s32 hud_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, f32 y, s16 step, s32 flag);
-s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, s16 step);
-void hud_intro_banner_start();
-void hud_layout();
-void hud_message_show(s16 kind);
-void hud_count_update();
-void hud_count_show_n(s32 n);
-void hud_submission_message();
-void hud_near_fall_message();
-void hud_count_show_1();
-void hud_count_show_6();
-void hud_count_reset();
-void results_screen(s16 health_gap);
-void match_hud_free();
-void state_00_pre_bell();
-void state_02_apron_corner_walk();
-void state_07_running_shoulder_block();
-void state_08_running_weapon_strike();
-void state_0A_turnbuckle_perch();
-void state_13_run_knockout_fall();
-void state_15_turning_in_corner();
-void state_16_corner_rebound_strike();
-void state_18_corner_taunt();
-void state_19_ducking_runner();
-void state_1A_runner_hop_over();
-void state_1F_strong_strike();
-void state_20_strike_at_runner();
-void state_21_get_up_attack();
-void state_22_weapon_swing_light();
-void state_25_break_up_pin_or_hold();
-void state_27_strike_at_opponent_slumped_in_corner();
-void state_28_knocked_down();
-void state_2A_bleeding_stagger();
-void state_30_flip_downed_opponent_attacker();
-void state_37_pin_start_defender();
-void state_43_get_up();
-void state_45_lockup_attacker();
-void state_46_lockup_defender();
-void state_47_lockup_struggle_attacker();
-void state_48_lockup_struggle_defender();
-void state_49_move_attacker();
-void state_4A_move_defender();
-void state_4B_strike_exchange_attacker();
-void state_4C_strike_exchange_defender();
-void state_4F_catch_whipped_runner_attacker();
-void state_50_catch_whipped_runner_defender();
-void state_51_chain_move_attacker();
-void state_52_chain_move_defender();
-void state_53_carry_move_attacker();
-void state_54_carry_move_defender();
-void state_24_weapon_ground_attack();
-void state_57_hit_while_down();
-void state_5A_weapon_take_away_attacker();
-void state_5B_weapon_take_away_defender();
-void state_60_drop_down();
-void state_63_running_move_off_the_side();
-void state_64_rope_taunt();
-void state_65_apron_move();
-void state_67_apron_dive_move271();
-void state_68_apron_dive_move272();
-void state_69_apron_to_ring_move();
-void state_6A_running_flying_move();
-void state_71_roll_out_of_ring();
-void state_72_rear_lift_attacker();
-void state_75_carry_defender();
-void state_76_double_team_first_attacker();
-void state_77_double_team_partner();
-void state_78_double_team_victim();
-void state_79_grapple_from_floor_attacker();
-void state_7A_grapple_from_floor_defender();
-void state_7B_catch_flyer_attacker();
-void state_87_grapple_from_floor_to_apron_attacker();
-void state_88_grapple_from_floor_to_apron_defender();
-void state_8B_running_grapple_attacker();
-void state_8C_running_grapple_defender();
-void state_8D_fetch_weapon_off_screen();
-void state_8E_side_roll_get_up();
-void state_91_unused_test_pose();
-void wrestler_pair_set_state_move(Wrestler *w, s32 state, Wrestler *o, s32 state_o);
-void wrestler_dist_angle(Wrestler *a, Wrestler *b, s32 *angle, f32 *distance);
-s32 wrestler_to_recover(Wrestler *w);
-void wrestler_slide_to(Wrestler *w, Vec3 *target, s16 frames);
-void wrestler_dist_list(Wrestler *w, const Vec3 *point, void *list, u64 need_flags);
-s16 dpad_to_side_any(Wrestler *w, u16 dpad);
-void wrestler_start_move(Wrestler *w, s8 slot, s16 move);
-void move_record_unpack(u8 *params, u32 rec);
-void move_use_count(Wrestler *w);
-s16 move_anim_offset(Wrestler *w, Wrestler *other);
-u8 apron_line_snap(Wrestler *w);
-u8 match_can_interrupt();
-void taunt_hold_opponent(Wrestler *w, Wrestler *o);
-void ai_vs_floor();
-void ai_vs_apron_to_floor();
-u8 ai_maybe_climb_in();
-u8 ai_check_target_tag();
-void ai_vs_grappler();
-void ai_decide_grapple_or_finish();
-void ai_decide_mid();
-void ai_vs_cornered();
-void ai_vs_turnbuckle();
-u8 ai_decide_hurt();
-u8 ai_pick_favourite();
-void state_4B_strike_exchange_attacker_body();
-void state_4C_strike_exchange_defender_body();
-u8 strike_combo_input(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out);
-void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left);
-void strike_combo_counter(Wrestler *att, Wrestler *def, u16 buttons, u16 pressed);
-void strike_combo_reversal(Wrestler *att, Wrestler *def, u16 pressed);
-void strike_combo_meter(Wrestler *w);
-void ai_set_mode_now(s16 mode);
-void ai_pick_mode_weighted(u32 table);
-s32 ring_quadrant(const Wrestler *w);
-void ai_mode_0_think();
-void ai_mode_2_grapple_approach();
-void ai_mode_5_pin();
-void ai_mode_6_strong_strike();
-s16 ai_evade_direction();
-void ai_mode_8_whip_follow_up();
-void ai_mode_10_pickup();
-void ai_mode_11_counter_l();
-void ai_mode_13_grapple();
-void ai_mode_15_run_at_cornered();
-void ai_mode_18_ground_hold();
-void ai_mode_20_walk_to_opponent_timed();
-void ai_mode_23_dive_to_floor();
-void ai_mode_24_taunt();
-void ai_mode_25_walk_to_opponent();
-void ai_mode_26_run();
-void ai_mode_28_evade_grapple();
-s16 ai_evade_timer();
-void ai_mode_29_wait_then_grapple();
-void ai_mode_31_hold_block();
-void ai_mode_32_block_dive();
-s16 ai_block_timer();
-void ai_mode_33_approach_downed();
-void ai_mode_34_taunt_hold();
-void ai_mode_36_c_left();
-void ai_mode_39_wait_long();
-void ai_mode_40_dodge_dive();
-void ai_mode_41_move_from_corner();
-void ai_mode_42_move_from_corner_run();
-void ai_mode_45_tag();
-void ai_mode_46_go_outside();
-void ai_mode_47_run_to_corner_and_climb();
-void ai_mode_49_running_strike();
-void ai_mode_50_kick_catch();
-void ai_mode_51_leg_caught();
-f32 ai_struggle_rate(AiBlock *b);
-void ai_mode_52_walk_down();
-void ai_mode_53_walk_to_centre();
-void ai_mode_54_c_left_then_strike();
-void ai_mode_57_c_left_or_ground_hold();
-s16 escape_time(Wrestler *w, Wrestler *o, s32 kind);
-u16 wrestlers_status_bits();
-void countout_reset();
-u8 match_end(s32 mask_hi, s32 mask_lo);
-u8 br_next_entrant(s8 slot);
-void state_0B_irish_whip_attacker_body();
-void state_0C_irish_whip_runner_body();
-u8 whip_target(Wrestler *w, Wrestler *o, s16 dir);
-void state_0E_ropes_lockup_push_from_ring_defender_body();
-void hit_flash_clear(s8 slot);
-void hit_flash_tick(Wrestler *w);
-s16 spirit_update(Wrestler *w, Wrestler *o, s16 n);
-u8 is_special(s8 slot);
-void run_in_check();
-void state_8F_run_in_body();
-void state_61_climb_onto_body();
-void state_70_walk_to_climb_body();
-void state_82_leave_after_fall_body();
-void state_90_illegal_man_leave_body();
-void state_86_run_off_or_onto_edge_body();
-u8 knockdown_dir_from_zone(Wrestler *w, u16 bits);
-u8 may_leave_ring(Wrestler *w);
-void ai_strike_reach_reset(s8 slot);
-void hit_candidates(Wrestler *w, s16 kind, s8 *out);
-void wrestlers_knock_off_apron(Wrestler *w, u64 skip_mask, u32 hit_bits);
-s32 strike_counter_check(Wrestler *w, Wrestler *o);
-void wrestler_from_behind_flags(Wrestler *w, Wrestler *o);
-void state_07_running_shoulder_block_body();
-void state_1B_apron_strike_into_ring_body();
-void state_1F_strong_strike_body();
-void state_20_strike_at_runner_body();
-void ai_learn_strike_reach(Wrestler *w);
-void state_21_get_up_attack_body();
-void state_24_weapon_ground_attack_body();
-void state_22_weapon_swing_light_body();
-void state_08_running_weapon_strike_body();
-void state_25_break_up_pin_or_hold_body();
-void state_27_strike_at_opponent_slumped_in_corner_body();
-void state_28_knocked_down_body();
-u8 strike_corner_slump_check(Wrestler *w, Wrestler *o, f32 distance);
-void state_72_rear_lift_attacker_body();
-void state_74_carry_attacker_body();
-void state_75_carry_defender_body();
-void state_34_corner_pull_down_attacker_body();
-void state_35_corner_pull_down_defender_body();
-void state_36_cover_from_standing_body();
-void state_37_pin_start_defender_body();
-void state_38_pin_attacker_body();
-u8 ground_grapple_start(Wrestler *w, Wrestler *o);
-void state_3C_ground_hold_attacker_body();
-void grapple_anim_attacker(Wrestler *w, Wrestler *o);
-s32 grapple_struggle_frames(Wrestler *w, Wrestler *o);
-s32 scripted_slide_step(Wrestler *w, s32 facing);
-void state_45_lockup_attacker_body();
-void state_46_lockup_defender_body();
-void state_47_lockup_struggle_attacker_body();
-void state_48_lockup_struggle_defender_body();
-void state_4E_move_follow_up_defender_body();
-void state_8B_running_grapple_attacker_body();
-void state_8C_running_grapple_defender_body();
-s8 wrestler_move_step_b(Wrestler *w, u16 turn, f32 speed);
-s32 nearest_corner(Wrestler *w, const Vec3 *point, s16 size);
-s32 dir8_to(Vec3 *from, Vec3 *to);
-void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out);
-void vec_to_polar(f32 x, f32 z, f32 *length, s32 *angle);
-void vec_xz_step(const Vec3 *from, const Vec3 *to, s16 frames, Vec3 *out);
-f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out);
-s32 angle_to(const Vec3 *from, const Vec3 *to);
-f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out);
-f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out);
-u8 point_in_reach(const Vec3 *from, const Vec3 *to, f32 reach, void *out);
-u8 point_in_reach_xy(const Vec3 *from, const Vec3 *to, f32 reach, void *out);
-void quadratic_bspline_weights(f32 t, f32 *out);
-void wrestler_anim_invalidate(Wrestler *w);
-void wrestlers_animate();
-void anim_end_apply(Wrestler *w);
-void anim_end_height(Wrestler *w);
-void anim_end_location(Wrestler *w);
-s16 anim_pick(Wrestler *w, s32 kind, s32 b);
-s16 anim_style(Wrestler *w, s32 n);
-void match_end_start(s8 winner, s8 loser, s32 code);
-s32 aim_at_side_point(Wrestler *w, s16 side);
-u8 ground_approach_step(Wrestler *w, u32 plan);
-u8 recover_tick_clamped(Wrestler *w, u16 pressed, s8 clamp);
-u8 stand_flags_update(Wrestler *w);
-void idle_timer(Wrestler *w);
-u8 tag_try_partner(Wrestler *w, u16 buttons);
-u8 dist_between(Wrestler *a, Wrestler *b);
-void state_80_tag_out_body();
-void partner_in_move(Wrestler *w);
-void clock_set(u32 clock, s32 minutes, s32 seconds);
-s16 dive_move_standard(Wrestler *w);
-void aerial_step(Wrestler *w, Wrestler *o);
-u8 special_move_kind(Wrestler *w, Wrestler *o);
-void state_0A_turnbuckle_perch_body();
-void state_64_rope_taunt_body();
-void state_65_apron_move_body();
-void state_67_apron_dive_move271_body();
-void state_68_apron_dive_move272_body();
-void state_6A_running_flying_move_body();
-void state_69_apron_to_ring_move_body();
-void state_63_running_move_off_the_side_body();
-s32 input_apron_dpad(Wrestler *w, s32 buttons, s32 dpad, s32 mode);
-u8 may_act_b(Wrestler *w, u16 dpad);
-u8 input_c_up(Wrestler *w, u16 buttons, u16 pressed, u16 dpad);
-u8 can_climb_turnbuckle(Wrestler *w, Wrestler *o);
-void apron_strike_start(Wrestler *w, Wrestler *o, u16 buttons, u32 rec);
-u8 cover_try(Wrestler *w, Wrestler *o, f32 distance);
-u8 input_flip_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 opp_rec);
-void spirit_reset_special(Wrestler *w, u16 buttons);
-void state_42_crouch_after_get_up_body();
-void state_43_get_up_body();
-void state_8E_side_roll_get_up_body();
-s32 weapon_pick_type(Wrestler *w, s32 flags);
-void objects_match_init();
-void object_hand_over(Wrestler *taker, Wrestler *from);
-void weapon_release(Wrestler *w);
-void move_texture_stamp(Wrestler *w, Wrestler *other);
+void ropes_release_all(s16 slot);
 
 // ---- rv_object.cpp ----
 void weapon_tip_point(Wrestler *w, Vec3 *out);
@@ -788,6 +710,12 @@ s8 object_free_slot();
 void state_7D_crowd_weapon_grab();
 void state_7D_crowd_weapon_grab_body();
 void object_model_update(s32 obj, s32 holder, s32 type, void *io);
+s32 weapon_pick_type(Wrestler *w, s32 flags);
+void objects_match_init();
+void weapon_release(Wrestler *w);
+void state_8D_fetch_weapon_off_screen();
+void objects_update();
+void objects_cleanup();
 
 // ---- rv_pause.cpp ----
 s32 pause_menu_backdrop(u32 *dl, s16 opening);
@@ -795,14 +723,17 @@ void pause_menu_item(u32 *dl, s16 image, s16 palette);
 void pause_menu_cursor(u32 *dl, s16 at);
 void pause_menu_init();
 s16 pause_menu_update(s32 player);
+void pause_menu_sprites(u32 *dl, s16 mode);
 
 // ---- rv_replay_rec.cpp ----
 void replay_record();
+void replay_record_objects(u32 rec);
 
 // ---- rv_results.cpp ----
 void text_layer_build();
 void results_page_text(u32 *dl);
 s32 results_page_draw();
+void results_screen(s16 health_gap);
 
 // ---- rv_rng.cpp ----
 s16 rand_pool_next();
@@ -840,6 +771,40 @@ void state_11_run_into_corner();
 void state_86_run_off_or_onto_edge();
 void state_89_leap_over_downed_opponent();
 s32 side_point(const Vec3 *from, s32 angle, Vec3 *out);
+void state_08_running_weapon_strike();
+void state_13_run_knockout_fall();
+void state_60_drop_down();
+void state_63_running_move_off_the_side();
+void state_64_rope_taunt();
+void state_65_apron_move();
+void state_67_apron_dive_move271();
+void state_68_apron_dive_move272();
+void state_69_apron_to_ring_move();
+void state_6A_running_flying_move();
+void state_71_roll_out_of_ring();
+void state_8B_running_grapple_attacker();
+void state_8C_running_grapple_defender();
+s16 dpad_to_side_any(Wrestler *w, u16 dpad);
+void state_86_run_off_or_onto_edge_body();
+u8 may_leave_ring(Wrestler *w);
+void wrestlers_knock_off_apron(Wrestler *w, u64 skip_mask, u32 hit_bits);
+void state_08_running_weapon_strike_body();
+void state_8B_running_grapple_attacker_body();
+void state_8C_running_grapple_defender_body();
+void anim_end_apply(Wrestler *w);
+void anim_end_height(Wrestler *w);
+void state_6A_running_flying_move_body();
+void state_69_apron_to_ring_move_body();
+void state_63_running_move_off_the_side_body();
+u8 run_corner_stop(Wrestler *w, s16 mode);
+u8 run_exit_check(Wrestler *w, Wrestler *o, u16 buttons, s32 angle);
+u16 relative_position(Wrestler *a, Wrestler *b);
+void state_19_ducking_runner();
+void state_1A_runner_hop_over();
+void state_64_rope_taunt_body();
+void state_65_apron_move_body();
+void state_67_apron_dive_move271_body();
+void state_68_apron_dive_move272_body();
 
 // ---- rv_stand.cpp ----
 void state_01_standing();
@@ -859,6 +824,21 @@ void state_61_climb_onto();
 void health_regen(Wrestler *w, s16 n);
 u8 input_stick(Wrestler *w, Wrestler *o, s8 in_byte);
 u8 input_crowd_weapon(Wrestler *w, u16 buttons, u16 pressed, u16 dpad);
+void state_00_pre_bell();
+u8 apron_line_snap(Wrestler *w);
+void taunt_hold_opponent(Wrestler *w, Wrestler *o);
+void state_61_climb_onto_body();
+s32 nearest_corner(Wrestler *w, const Vec3 *point, s16 size);
+u8 stand_flags_update(Wrestler *w);
+s32 input_apron_dpad(Wrestler *w, s32 buttons, s32 dpad, s32 mode);
+u8 may_act_b(Wrestler *w, u16 dpad);
+u8 input_c_up(Wrestler *w, u16 buttons, u16 pressed, u16 dpad);
+u8 opponent_switch_nearest(Wrestler *w, u16 pressed);
+u8 illegal_check(Wrestler *w);
+u8 input_a(Wrestler *w, Wrestler *o, u16 buttons, u32 rec);
+u8 input_stir(Wrestler *w, Wrestler *o, u16 buttons, f32 dist);
+void wrestler_dist_list(Wrestler *w, const Vec3 *point, void *list, u64 need_flags);
+void nullsub_3(s32 slot);
 
 // ---- rv_strike.cpp ----
 void state_1E_strike();
@@ -883,6 +863,45 @@ void state_41_block_hit();
 s16 apply_damage(Wrestler *rec, Wrestler *att, Wrestler *d);
 s16 wrestler_health_eff(Wrestler *w);
 void state_16_corner_rebound_strike_body();
+void state_07_running_shoulder_block();
+void state_16_corner_rebound_strike();
+void state_1F_strong_strike();
+void state_20_strike_at_runner();
+void state_27_strike_at_opponent_slumped_in_corner();
+void state_28_knocked_down();
+void wrestler_pair_set_state_move(Wrestler *w, s32 state, Wrestler *o, s32 state_o);
+void wrestler_start_move(Wrestler *w, s8 slot, s16 move);
+void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left);
+void strike_combo_counter(Wrestler *att, Wrestler *def, u16 buttons, u16 pressed);
+void strike_combo_reversal(Wrestler *att, Wrestler *def, u16 pressed);
+void hit_flash_clear(s8 slot);
+void hit_flash_tick(Wrestler *w);
+u8 knockdown_dir_from_zone(Wrestler *w, u16 bits);
+void hit_candidates(Wrestler *w, s16 kind, s8 *out);
+s32 strike_counter_check(Wrestler *w, Wrestler *o);
+void wrestler_from_behind_flags(Wrestler *w, Wrestler *o);
+void state_07_running_shoulder_block_body();
+void state_1B_apron_strike_into_ring_body();
+void state_1F_strong_strike_body();
+void state_20_strike_at_runner_body();
+void state_27_strike_at_opponent_slumped_in_corner_body();
+void state_28_knocked_down_body();
+u8 strike_corner_slump_check(Wrestler *w, Wrestler *o, f32 distance);
+s16 anim_style(Wrestler *w, s32 n);
+void apron_strike_start(Wrestler *w, Wrestler *o, u16 buttons, u32 rec);
+u8 cover_try(Wrestler *w, Wrestler *o, f32 distance);
+u8 input_flip_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 opp_rec);
+void pair_link_clear_others(Wrestler *w);
+void wrestler_settle_pose(Wrestler *w);
+void wrestler_bbox(Wrestler *w);
+void strike_land(Wrestler *w, Wrestler *target, u32 hit_bits);
+void state_22_weapon_swing_light();
+void state_25_break_up_pin_or_hold();
+void state_2A_bleeding_stagger();
+void state_24_weapon_ground_attack();
+void state_24_weapon_ground_attack_body();
+void state_22_weapon_swing_light_body();
+void state_25_break_up_pin_or_hold_body();
 
 // ---- rv_strings.cpp ----
 u32 str_copy(u32 to, u32 from);
@@ -907,61 +926,27 @@ void tag_exchange(Wrestler *a, Wrestler *b, s16 at_step2);
 void state_81_apron_partner_waiting_body();
 void state_7F_tag_received_body();
 void tag_in(Wrestler *w);
-s32 idle_check(Wrestler *w);
+s32 tag_may_be_in_ring(Wrestler *w);
 void state_70_walk_to_climb();
 void state_80_tag_out();
 void state_82_leave_after_fall();
 void state_8F_run_in();
 void state_90_illegal_man_leave();
 u8 input_tag(Wrestler *w, u16 buttons, u16 pressed);
+void state_02_apron_corner_walk();
+void state_8F_run_in_body();
+void state_70_walk_to_climb_body();
+void state_82_leave_after_fall_body();
+void state_90_illegal_man_leave_body();
+u8 tag_try_partner(Wrestler *w, u16 buttons);
+u8 dist_between(Wrestler *a, Wrestler *b);
+void state_80_tag_out_body();
+void partner_in_move(Wrestler *w);
+void tag_health_save(s8 slot);
 
 // ---- rv_uncategorized.cpp ----
 void nullsub_5();
 void stance_turn_anim(Wrestler *w, s32 angle, s32 fallback_anim);
-
-// ---- rv_unsorted.cpp ----
-void match_hud_init();
-void nullsub_3(s32 slot);
-void hud_count_message_tick();
-void banner_text_set(s16 slot, s16 value);
-void pause_menu_sprites(u32 *dl, s16 mode);
-void camera_set(f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z);
-void pair_link_clear_others(Wrestler *w);
-u8 opponent_switch_nearest(Wrestler *w, u16 pressed);
-void move_stat_count(Wrestler *w, s32 move);
-u8 move_chain_check(Wrestler *w, Wrestler *o);
-void wrestler_settle_pose(Wrestler *w);
-u8 move_allowed(Wrestler *w, Wrestler *o, s16 kind);
-void ai_decide_in_ring();
-void ai_decide_apron_vs_ring();
-void ai_decide_floor_vs_ring();
-u8 ai_try_switch_target();
-u8 ai_try_corner_climb();
-void ai_vs_attacker();
-void ai_vs_dazed();
-u8 ai_try_approach();
-void ai_decide_ring_simple();
-u8 run_corner_stop(Wrestler *w, s16 mode);
-u8 run_exit_check(Wrestler *w, Wrestler *o, u16 buttons, s32 angle);
-void match_load();
-u8 wrestler_out_ends_match(s8 slot);
-void wrestler_reset(s8 slot, s16 roster_id, s16 a2);
-void match_fill_empty_slots();
-u8 illegal_check(Wrestler *w);
-void wrestler_bbox(Wrestler *w);
-void strike_land(Wrestler *w, Wrestler *target, u32 hit_bits);
-u8 grapple_hand_reach(Wrestler *w, Wrestler *t);
-s16 lockup_input(Wrestler *w, Wrestler *o, u16 dpad);
-u8 grapple_reversal_start(Wrestler *w, Wrestler *o);
-u8 floor_reach_into_ring(Wrestler *w, Wrestler *o, s32 angle);
-u16 relative_position(Wrestler *a, Wrestler *b);
-void tag_health_save(s8 slot);
-s16 turnbuckle_dive_move(Wrestler *w, Wrestler *o);
-u8 input_a(Wrestler *w, Wrestler *o, u16 buttons, u32 rec);
-u8 input_stir(Wrestler *w, Wrestler *o, u16 buttons, f32 dist);
-void objects_update();
-void objects_cleanup();
-void replay_record_objects(u32 rec);
 
 // ---- rv_walk.cpp ----
 s32 wrestler_region_condition(Wrestler *w, s16 region);
@@ -969,6 +954,8 @@ f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind);
 u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, s32 base_b);
 s16 dpad_dir8(u16 buttons);
 s32 side_input_check(Wrestler *w, u16 bits);
+s16 anim_pick(Wrestler *w, s32 kind, s32 b);
+s32 aim_at_side_point(Wrestler *w, s16 side);
 
 // ---- rv_wrestler.cpp ----
 void wrestler_update();
@@ -985,6 +972,13 @@ void wrestler_set_state_now(Wrestler *w, s32 new_state);
 void wrestler_set_state_free(Wrestler *w, s32 new_state);
 void wrestler_set_state_free_now(Wrestler *w, s32 new_state);
 u8 pose_lying_set_flags(Wrestler *w);
+u8 match_play_stopped();
+s16 spirit_update(Wrestler *w, Wrestler *o, s16 n);
+void anim_end_location(Wrestler *w);
+void out_of_place_timer(Wrestler *w);
+void wrestler_dist_angle(Wrestler *a, Wrestler *b, s32 *angle, f32 *distance);
+s32 wrestler_to_recover(Wrestler *w);
+void spirit_reset_special(Wrestler *w, u16 buttons);
 
 // ---- not decompiled yet: declared as the decompiled code calls them ----
 void ai_mode_run(s16 mode);  // N64

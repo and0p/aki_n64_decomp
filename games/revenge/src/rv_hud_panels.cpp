@@ -443,4 +443,32 @@ void layout_node_show(u32 word) {
     mem_w32(n, mem_u32(n) & ~0x80u);
 }
 
+// N64 0x800948B4: lays out the HUD panels. Each panel has a 12-byte record at 0x800E9D40: byte +0 its place
+// (0-3), +1..+3 cleared, s16 +8 / +10 its x / y from the tables 0x800E2C4C / 0x800E2C54 by place & 3. Each
+// panel's badge-like node (0x800E9D70, 220 apart; sprites 0x800EA1B0, 44 apart) is drawn there at anchors 0,
+// scale 1, opaque white, and its A_PALETTE_NOW byte set to 20; then A_HUD_SLOTS_IN_PLAY is cleared.
+// - Under 3 panels the places are 1 (record 0) and 3 (record 1); else panel i takes place i.
+void hud_layout() {
+    u16 count = mem_u16(A_HUD_PANEL_COUNT);
+    if (count < 3) {
+        mem_w8(A_PANEL_SLOTS, 1);
+        mem_w8(0x800E9D4C, 3);
+    } else if (count != 0) {
+        for (u32 i = 0; i < mem_u16(A_HUD_PANEL_COUNT); i++)
+            mem_w8(A_PANEL_SLOTS + 12 * i, (u8)i);
+    }
+    for (u32 i = 0; i < mem_u16(A_HUD_PANEL_COUNT); i++) {
+        u32 rec = A_PANEL_SLOTS + 12 * i;
+        mem_w8(rec + 1, 0);
+        mem_w8(rec + 2, 0);
+        mem_w8(rec + 3, 0);
+        mem_w16(rec + 8, mem_u16(0x800E2C4C + 2 * (mem_u8(rec) & 3)));  // x by place
+        u16 top = mem_u16(0x800E2C54 + 2 * (mem_u8(rec) & 3));           // y by place
+        mem_w16(rec + 10, top);
+        hud_text(A_FRAME_NODES + 220 * i, A_FRAME_SPRITES + 44 * i, mem_s16(rec + 8), (s16)top, 0.0f, 0.0f, 1.0f, 1.0f, 255,
+                 255, 255, 255);
+        mem_w8(A_PALETTE_NOW + i, 20);
+    }
+    mem_w16(A_HUD_SLOTS_IN_PLAY, 0);
+}
 }  // namespace revenge

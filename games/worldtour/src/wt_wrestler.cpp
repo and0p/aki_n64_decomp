@@ -315,12 +315,12 @@ void wrestler_set_state_free_now(Wrestler *w, s16 new_state) {
 // zone, runs the per-frame timers, then the state's handler.
 // Revenge: wrestler_update (0x8009D8D0). Differences:
 // - No pointer to the tag partner's record: only its flag words are copied into partner_flags.
-// - No frame_flags / frame_flags2 / frame bits, no Z-held bit, no match_can_interrupt / input clearing
+// - No frame_flags / frame_flags2 / frame bits, no Z-held bit, no match_play_stopped / input clearing
 //   and no NextEntrantPending test: instead g_match_flags 0x40 (winner decided) sets flags_hi 0x04.
 // - Flag masks: flags_hi &= 0xFFBBF0E3, flags_lo &= 0xEEFCBFFF.
 // - The angle goes to 0x800F072C and the distance to 0x800F0724 (A_OPP_DIST).
-// - The timers are hits_taken_decay(w, 1), spirit_update(w, 2), lying_timer, tag_rules_check; no
-//   idle_timer, hit_flash_tick, run_in_fresh_clear or timed_press_check.
+// - The timers are hits_taken_decay(w, 1), spirit_update(w, 2), out_of_place_timer,
+//   tag_rules_check; no hit_flash_tick, run_in_fresh_clear or timed_press_check.
 // Steps:
 // - The context: self (g_cur_slot), opponent (g_cur_opp_slot), rec_c (+0x341), rec_d (+0x342).
 // - partner_flags = the tag partner's (+0x344) flags_hi / flags_lo.
@@ -361,7 +361,7 @@ void wrestler_update() {
     g_cur_wrestler->ring_zone = ring_zone_of(&g_cur_wrestler->pos);
     hits_taken_decay(g_cur_wrestler, 1);
     spirit_update(g_cur_wrestler, 2);  // result unused
-    lying_timer(g_cur_wrestler);
+    out_of_place_timer(g_cur_wrestler);
     tag_rules_check(g_cur_wrestler);
     // g_state_handlers (0x800E723C), indexed by state (lh) without a check.
     state_handler(g_cur_wrestler->state)();
@@ -410,4 +410,164 @@ void input_remap(s16 pad, u16 *word) {
     *word = remapped;
 }
 
+// N64 0x800A08D4: the spirit meter's timers, by op `op`, with three s16 per-slot timers: g_spirit_drift_timer
+// (the drift toward 50, 120 frames), g_special_timer (flags_lo 0x1000, SPECIAL, 900) and
+// g_spirit_empty_timer (flags_lo 0x800, SPIRIT_EMPTY, 300). Returns 0, or for op 4 the SPECIAL timer.
+// Revenge: spirit_update (0x800BF700).
+// - Three timers here (Revenge has four: its finisher mode has no match here) and no opponent argument.
+// - Op 0 sets the timers in another order (drift, special, empty).
+// - Op 1 sets SPECIAL at spirit 100 and SPIRIT_EMPTY at spirit 0 (Revenge does neither here), does not reset
+//   the other timers and has no "on the floor against a standing opponent" drain.
+// - Op 2: a timer running out sets spirit to 50 for both modes, reloads its own timer and the drift timer
+//   (Revenge reloads the other timers before counting and sets 70 for its special).
+// - Op 3 touches only SPECIAL.
+// Ops here:
+// - 0: drift 120, special 900, empty 300.
+// - 1 (not while flags_lo 0x1800, SPECIAL or SPIRIT_EMPTY): spirit 100 or more sets SPECIAL; spirit 0 or less
+//   sets SPIRIT_EMPTY; otherwise every 120 frames the spirit moves toward 50: down 1 from above 50, up 3 below
+//   31, up 2 from 31 to 49.
+// - 2: SPECIAL counts its timer down; at 0 the bit is cleared, spirit = 50, timers special 900 and drift 120.
+//   Then SPIRIT_EMPTY the same way (empty 300, drift 120).
+// - 3: a hit while SPECIAL takes 60 off its timer.
+// - 4: returns the SPECIAL timer.
+s16 spirit_update(Wrestler *w, s16 op) {
+    s8 slot = w->slot;  // sp+7
+    // Switch on (s16)op, unsigned below 5 (jump table 0x800E7E80).
+    switch ((u32)(s32)op) {
+    case 0:
+        mem_w16(A_SPIRIT_DRIFT_TIMER + 2 * (s32)slot, 120);
+        mem_w16(A_SPECIAL_TIMER + 2 * (s32)slot, 900);
+        mem_w16(A_SPIRIT_EMPTY_TIMER + 2 * (s32)slot, 300);
+        return 0;
+    case 1:
+        // flags_hi is tested with mask 0 (the flags are one 64-bit word): only flags_lo counts.
+        if (w->flags_lo & flags_lo::SpiritMode)  // SPECIAL | SPIRIT_EMPTY
+            return 0;
+        if (w->spirit >= 100) {
+            w->flags_lo |= flags_lo::Special;  // (flags_hi is rewritten unchanged)
+            return 0;
+        }
+        if (w->spirit <= 0) {
+            w->flags_lo |= flags_lo::SpiritEmpty;  // (flags_hi is rewritten unchanged)
+            return 0;
+        }
+        mem_w16(A_SPIRIT_DRIFT_TIMER + 2 * (s32)slot,
+                (u16)(mem_s16(A_SPIRIT_DRIFT_TIMER + 2 * (s32)slot) - 1));
+        if (mem_s16(A_SPIRIT_DRIFT_TIMER + 2 * (s32)slot) > 0)
+            return 0;
+        mem_w16(A_SPIRIT_DRIFT_TIMER + 2 * (s32)slot, 120);
+        if (w->spirit >= 51)
+            w->spirit = (s16)(w->spirit - 1);
+        else if (w->spirit == 50)
+            return 0;
+        else if (w->spirit < 31)
+            w->spirit = (s16)(w->spirit + 3);
+        else
+            w->spirit = (s16)(w->spirit + 2);  // ? 49 + 2 overshoots 50 (then drifts back down)
+        return 0;
+    case 2:
+        if (w->flags_lo & flags_lo::Special) {
+            mem_w16(A_SPECIAL_TIMER + 2 * (s32)slot, (u16)(mem_s16(A_SPECIAL_TIMER + 2 * (s32)slot) - 1));
+            if (mem_s16(A_SPECIAL_TIMER + 2 * (s32)slot) <= 0) {
+                w->flags_lo &= ~(u32)(flags_lo::Special | flags_lo::SpecialPosed);  // -12289 (flags_hi & -1: unchanged)
+                w->spirit = 50;
+                mem_w16(A_SPECIAL_TIMER + 2 * (s32)slot, 900);
+                mem_w16(A_SPIRIT_DRIFT_TIMER + 2 * (s32)slot, 120);
+            }
+        }
+        if (w->flags_lo & flags_lo::SpiritEmpty) {
+            mem_w16(A_SPIRIT_EMPTY_TIMER + 2 * (s32)slot,
+                    (u16)(mem_s16(A_SPIRIT_EMPTY_TIMER + 2 * (s32)slot) - 1));
+            if (mem_s16(A_SPIRIT_EMPTY_TIMER + 2 * (s32)slot) <= 0) {
+                w->flags_lo &= ~(u32)flags_lo::SpiritEmpty;  // -2049 (flags_hi & -1: unchanged)
+                w->spirit = 50;
+                mem_w16(A_SPIRIT_EMPTY_TIMER + 2 * (s32)slot, 300);
+                mem_w16(A_SPIRIT_DRIFT_TIMER + 2 * (s32)slot, 120);
+            }
+        }
+        return 0;
+    case 3:
+        if (w->flags_lo & flags_lo::Special)
+            mem_w16(A_SPECIAL_TIMER + 2 * (s32)slot, (u16)(mem_s16(A_SPECIAL_TIMER + 2 * (s32)slot) - 60));
+        return 0;
+    case 4:
+        return mem_s16(A_SPECIAL_TIMER + 2 * (s32)slot);
+    default:
+        // ? The original returns without setting v0 (whatever the caller left there); the decomp returns 0.
+        return 0;
+    }
+}
+
+// N64 0x800A1998: for each of the four wrestlers, copies joints 1-19 of its model block (A_MODEL_JOINTS, 2852 bytes
+// a slot, 124 a joint; two points per joint) into the record. Each point is written x, z, y.
+// - The first point (+0x54) goes to +0x4C + 16 * joint (joint 1 lands on point_120, 2-19 on joints[]).
+// - The second (+0x6C) goes to +0x1BC + 16 * joint (joints_b[joint - 1]).
+// (Revenge's wrestler_joints_update (0x800D49A0), with Revenge's record offsets: a missed pairing.)
+void wrestler_joints_update() {
+    for (s16 i = 0; i < 4; i++) {
+        for (s16 j = 1; j < 20; j++) {
+            u32 joint = A_MODEL_JOINTS + (u32)(2852 * (s32)i) + (u32)(124 * (s32)j);
+            Wrestler *w = &g_wrestlers[i];
+            wf<f32>(w, 0x4C + 16 * j) = mem_f32(joint + 0x54);   // x
+            wf<f32>(w, 0x54 + 16 * j) = mem_f32(joint + 0x5C);   // z
+            wf<f32>(w, 0x50 + 16 * j) = mem_f32(joint + 0x58);   // y
+            wf<f32>(w, 0x1BC + 16 * j) = mem_f32(joint + 0x6C);  // x
+            wf<f32>(w, 0x1C4 + 16 * j) = mem_f32(joint + 0x74);  // z
+            wf<f32>(w, 0x1C0 + 16 * j) = mem_f32(joint + 0x70);  // y
+        }
+    }
+}
+
+// N64 0x800A5658: the xz distance and angle from a's point_120 to b's point_120; stores the angle in *angle and
+// the distance in *distance, each only when its pointer is non-null.
+// Revenge: wrestler_dist_angle (0x800A712C). No difference found.
+void wrestler_dist_angle(Wrestler *a, Wrestler *b, s32 *angle, f32 *distance) {
+    struct {
+        f32 dx;
+        f32 distance;
+        f32 dz;
+        s32 angle;
+    } offset;  // sp+24: vec_xz_dist_angle's out record
+    vec_xz_dist_angle(&a->point_120, &b->point_120, &offset);
+    if (angle != nullptr)
+        *angle = offset.angle;  // sp+36
+    if (distance != nullptr)
+        *distance = offset.distance;  // sp+28
+}
+
+// N64 0x800C9680: fills g_joint_radii[slot][1..19] for w: half the larger of the joint's x and z extents in
+// g_model_joints (the differences of the f32s at +0x30 / +0x3C and +0x38 / +0x44 of its 0x7C-byte record),
+// halved in f64, then scaled by the per-joint f32 factor at 0x800E7958.
+void joint_radii_init(Wrestler *w) {
+    s8 slot = w->slot;  // sp+39
+    for (s16 i = 1; i < 20; i++) {
+        u32 joint = A_MODEL_JOINTS + (u32)((s32)slot * 2852) + (u32)((s32)i * 124);
+        f32 width = absf(mem_f32(joint + 0x30) - mem_f32(joint + 0x3C));  // sp+32
+        f32 depth = absf(mem_f32(joint + 0x38) - mem_f32(joint + 0x44));  // sp+28
+        u32 radius = A_JOINT_RADIUS + (u32)((s32)slot * 92) + (u32)((s32)i * 4);
+        if (depth < width)
+            mem_wf32(radius, (f32)((f64)width / 2.0));
+        else
+            mem_wf32(radius, (f32)((f64)depth / 2.0));
+        // f32 per joint at 0x800E7958 (indexed by the joint, 1-19)
+        mem_wf32(radius, mem_f32(radius) * mem_f32(0x800E7958u + (u32)((s32)i * 4)));
+    }
+}
+
+// N64 0x800DD5E8: the time spent out of place: while flags_hi 0x10000 (OutOfPlace, an illegal tag man out
+// of his zone; not lying), the slot's counter (0x800F1D40[slot]) goes up and from 211 sets flags_hi 0x20000;
+// otherwise flags_hi 0x20000 is cleared and the counter reset.
+void out_of_place_timer(Wrestler *w) {
+    // The flag pair is tested as one 64-bit mask; its flags_lo half is 0.
+    if (w->flags_hi & flags_hi::OutOfPlace) {
+        // 0x800F1D40: s16 per slot, frames out of place.
+        u32 counter_addr = 0x800F1D40u + (u32)((s32)w->slot * 2);
+        mem_w16(counter_addr, (u16)(mem_s16(counter_addr) + 1));
+        if (mem_s16(0x800F1D40u + (u32)((s32)w->slot * 2)) >= 211)
+            w->flags_hi |= flags_hi::OutOfPlaceTooLong;  // the original also ORs 0 into flags_lo
+        return;
+    }
+    w->flags_hi &= ~(u32)flags_hi::OutOfPlaceTooLong;  // flags_lo ANDed with -1 (unchanged)
+    mem_w16(0x800F1D40u + (u32)((s32)w->slot * 2), 0);
+}
 }  // namespace wt

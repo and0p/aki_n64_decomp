@@ -1,7 +1,6 @@
 // Main segment 0x80010800-0x80013FD4: a palette-to-IA16 converter, the display-list pools (Vtx + Gfx), the special
 // body's two-target vertex morph, small matrix helpers, model part bounds, the animation tables (file 703 records and
 // the per-animation index), the animation streams' set-up / tear-down / open at a frame, and the per-slot model size.
-// Static decomp from the asm, not yet run against a recording.
 #include "nm_main_anim_setup.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -17,7 +16,7 @@ enum : u32 {
     A_MORPH_BASE = 0x80069EF0,    // u32[4]: per slot, a 1024-byte heap buffer of decoded Vtx (morph target A)
     A_MORPH_TARGET = 0x80069F00,  // u32[4]: per slot, the same for morph target B (A_MORPH_BASE + 16)
     A_VTX_STAGING = 0x800698F0,   // 1536-byte staging buffer the packed vertex files are read into
-    A_BUILD_BY_TYPE = 0x80047FE8, // u8[8]: build (0-4) per body type: 0 1 1 2 3 2 4 4
+    A_BUILD_BY_TYPE = 0x80047FE8, // u8[11]: part-fit row (0-4) per build (0-10, 0x80048A48[body type]): 0 1 1 2 3 2 4 4 4 4 4
     A_BUILD = 0x8006A268,         // s8[4]: each slot's model build, indexes the part-fit tables (nm_model.cpp)
     A_ANIM_INDEX_STALE = 0x80047FF4,  // u32: 1 until anim_index_build has run (1 in the image)
     A_ANIM_INDEX = 0x8006A220,    // pointer to the 4-byte index per animation 11737-17523 (anim_index_build)
@@ -173,7 +172,7 @@ void mesh_morph_load(s16 slot, u32 mesh, u16 file_a, u16 file_b) {
 }
 
 // N64 0x80010BD8: frees the 4 x 2 morph buffers (A_MORPH_BASE, A_MORPH_TARGET) and sets A_MORPH_FREED; nothing when
-// already freed. (Not HUD code: the name is from the call graph.)
+// already freed.
 void morph_buffers_free() {
     if (mem_u32(A_MORPH_FREED) != 0)
         return;
@@ -298,8 +297,8 @@ void mtx_mul_point_xz(const f32 *m, f32 x, f32 y, f32 z, f32 *ox, f32 *oz) {
     *oz = a + m[14];
 }
 
-// N64 0x80011528: sets slot's model build (A_BUILD, the part-fit row) from body type `type` through A_BUILD_BY_TYPE
-// (wrestler_model_build passes the s8 at 0x80048A49 + 2 x body type).
+// N64 0x80011528: sets slot's model build (A_BUILD, the part-fit row) from the body's build `type` (0-10) through
+// A_BUILD_BY_TYPE (wrestler_model_build passes the low byte of 0x80048A48[body type]).
 void model_build_set(s16 slot, s8 type) {
     mem_w8(A_BUILD + (u32)(s32)slot, mem_u8(A_BUILD_BY_TYPE + (u32)(s32)type));
 }
@@ -453,7 +452,7 @@ void anim_system_init() {
 
 // N64 0x80011EE0: tears down what anim_system_init set up: per slot waits for a keyframe DMA still pending (on the
 // queue of buf[cur_buf ^ 1]; dma_pending is left set) and frees both keyframe buffers; then frees file 703's records
-// and the morph buffers (morph_buffers_free). (Not HUD code: the name is from the call graph.)
+// and the morph buffers (morph_buffers_free).
 void anim_system_free() {
     for (u32 i = 0; i < 4; i++) {
         AnimStream *st = &g_anim_streams[i];

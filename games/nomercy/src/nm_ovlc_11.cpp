@@ -2,7 +2,7 @@
 // whose byte 0 is still 0xFF is new and gets filled once), most of them left over from the Japanese release (their
 // literals are Shift-JIS and the text ids they copy are empty in the English table); a right-aligned number
 // formatter; the six 64-byte menu text lines at 0x80156770 (text pages and a grid of years); and the three menu
-// backdrop nodes. Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// backdrop nodes. Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_11.h"
 #include "nm_strings.h"             // str_copy, string_get
 #include "nm_main_text.h"           // text_buf_get, text_put_gap, text_measure
@@ -543,8 +543,8 @@ u32 menu_lines_for(u32 c, s32 n) {
 
 // N64 0x8011388C: makes the three menu backdrop nodes, siblings under `parent`: 0x80105A38 (kind 0) -> 0x80105820
 // (kind 3) -> 0x80106530 (kind 5) -> `next`. Each is node_init'ed at the origin, given parent (+0), next sibling
-// (+8), the ovl_a quad vertices 0x800F3688 (+12) and set-up display list 0x800F36C8 (+16), a display record at layer
-// 1 added to the draw list, and its record's +36 set to 16384.0 (the first two) or -16384.0 (the third; a depth or
+// (+8), the ovl_a quad vertices 0x800F3688 (+12) and set-up display list 0x800F36C8 (+16), a display record (count
+// 1) added to the draw list, and its record's +36 set to 16384.0 (the first two) or -16384.0 (the third; a depth or
 // sort key, guess). Returns the first node (menu_screens_init stores it as the root's first child).
 u32 menu_backdrop_nodes_create(u32 parent, u32 next) {
     node_init(A_NODE_A, 0, 0.0f, 0.0f, 0.0f);

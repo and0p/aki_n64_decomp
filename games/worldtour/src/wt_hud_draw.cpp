@@ -162,4 +162,144 @@ u32 hud_panel_f32_to_u32(f32 v) {
     return (u32)r;
 }
 
+// N64 0x800925E0: sets up a HUD image node: node_init (kind 5 at the origin), an empty image list
+// (hud_image_build with no image), node_tree_update, hidden (display record flag 0x80) at depth -3000 (display
+// record +36, f32 0x800E6860).
+void hud_node_init(u32 node) {
+    node_init(node, 5, 0.0f, 0.0f, 0.0f);
+    hud_image_build(node, 0, 0.0f, 0.0f);
+    node_tree_update(node);
+    u32 display = mem_u32(node + 20);
+    mem_w32(display, mem_u32(display) | node_display::Hidden);
+    mem_wf32(mem_u32(node + 20) + 36, -3000.0f);
+}
+
+// N64 0x80092660: writes a HUD sprite's per-frame list (+16): s16 +8 / +10 = 1, render mode, a shade-only combiner,
+// then a branch to the fixed quad list (+20) when there is one, else G_ENDDL.
+void hud_rect_dl(u32 sprite) {
+    u32 list = mem_u32(sprite + 16);
+    mem_w16(sprite + 8, 1);
+    mem_w16(sprite + 10, 1);
+    mem_w32(list + 0, 0xB900031D);  // G_SETOTHERMODE_L (F3D) render mode 0x0F0A4000
+    mem_w32(list + 4, 0x0F0A4000);
+    mem_w32(list + 8, 0xFCFFFFFF);  // G_SETCOMBINE (shade colour)
+    mem_w32(list + 12, 0xFFFE793C);
+    if (mem_u32(sprite + 20) != 0) {
+        mem_w32(list + 16, 0x06010000);  // G_DL, no push: branch to the fixed list
+        mem_w32(list + 20, mem_u32(sprite + 20) + 0x80000000u);
+    } else {
+        mem_w32(list + 16, 0xB8000000);  // G_ENDDL (F3D)
+        mem_w32(list + 20, 0);
+    }
+}
+
+// N64 0x80098E40: writes a translucent black filled rectangle into the display list at *dl and advances it:
+// G_SETPRIMCOLOR (0, 0, 0, 128), G_SETOTHERMODE_L render mode 0x00504240, G_SETCOMBINE primitive colour,
+// G_FILLRECT from (x0, y0) to (x1, y1) (each coordinate masked to 10 bits, x 4), G_RDPPIPESYNC.
+void hud_quad_dl(u32 *dl, s16 x0, s16 y0, s16 x1, s16 y1) {
+    u32 cur = *dl;
+    mem_w32(cur + 0, 0xFA000000);  // G_SETPRIMCOLOR
+    mem_w32(cur + 4, 128);         // r 0, g 0, b 0, a 128
+    cur += 8;
+    mem_w32(cur + 4, 0x00504240);  // render mode
+    mem_w32(cur + 0, 0xB900031D);  // G_SETOTHERMODE_L (F3D)
+    cur += 8;
+    mem_w32(cur + 0, 0xFCFFFFFF);  // G_SETCOMBINE: primitive colour
+    mem_w32(cur + 4, 0xFFFDF6FB);
+    cur += 8;
+    // G_FILLRECT: lower-right in the first word, upper-left in the second (10.2 fixed point)
+    u32 word0 = 0xF6000000 | ((u32)(x1 & 0x3FF) << 14) | ((u32)(y1 & 0x3FF) << 2);
+    u32 word1 = ((u32)(x0 & 0x3FF) << 14) | ((u32)(y0 & 0x3FF) << 2);
+    mem_w32(cur + 4, word1);
+    mem_w32(cur + 0, word0);
+    cur += 8;
+    mem_w32(cur + 0, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(cur + 4, 0);
+    *dl = cur + 8;
+}
+
+// N64 0x80098F04: allocates a HUD sprite node like hud_sprite_alloc, but leaves its per-frame list empty.
+// - Like hud_sprite_alloc: kind bytes 1 / 2 / 4, 64-byte vertex buffer +12, 64-byte fixed quad list +20,
+//   512-byte per-frame list +16.
+// - The fixed list differs only in its first TLUT mode, G_TT_IA16 instead of G_TT_RGBA16: G_TT_IA16 (0xC000),
+//   G_VTX 4 vertices from +12, G_TRI2 (0,1,2) (2,1,3), G_RDPPIPESYNC, G_TT_RGBA16, G_ENDDL.
+// - Instead of building the per-frame list with hud_rect_dl, it sets the s16 width and height at +8 / +10 to 1
+//   and leaves the per-frame list as a lone G_ENDDL.
+void hud_sprite_alloc_b(u32 sprite) {
+    sprite_init(sprite);
+    mem_w8(sprite + 0, 1);
+    mem_w8(sprite + 2, 4);
+    mem_w8(sprite + 1, 2);
+    mem_w32(sprite + 12, heap_alloc(64));   // vertices (4 x 16 bytes)
+    mem_w32(sprite + 20, heap_alloc(64));   // fixed quad list
+    mem_w32(sprite + 16, heap_alloc(512));  // per-frame list
+    u32 cmd = mem_u32(sprite + 20);
+    mem_w32(cmd + 4, 0xC000);      // G_SETOTHERMODE_H G_MDSFT_TEXTLUT: G_TT_IA16
+    mem_w32(cmd + 0, 0xBA000E02);
+    u32 vtx_cmd = cmd + 8;
+    mem_w32(vtx_cmd, 0x0400103F);  // G_VTX 4 vertices to slot 0
+    cmd = vtx_cmd + 8;
+    mem_w32(vtx_cmd + 4, virt_to_phys(mem_u32(sprite + 12)));
+    mem_w32(cmd + 0, 0xB1000204);  // G_TRI2 (0,1,2) (2,1,3)
+    mem_w32(cmd + 4, 0x00040206);
+    mem_w32(cmd + 8, 0xE7000000);  // G_RDPPIPESYNC
+    mem_w32(cmd + 12, 0);
+    mem_w32(cmd + 20, 0x8000);     // G_SETOTHERMODE_H G_TT_RGBA16
+    mem_w32(cmd + 16, 0xBA000E02);
+    mem_w32(cmd + 24, 0xB8000000);  // G_ENDDL
+    mem_w32(cmd + 28, 0);
+    u32 frame_list = mem_u32(sprite + 16);
+    mem_w16(sprite + 8, 1);   // width
+    mem_w16(sprite + 10, 1);  // height
+    mem_w32(frame_list + 4, 0);
+    mem_w32(frame_list + 0, 0xB8000000);  // G_ENDDL: the per-frame list is empty
+}
+
+// N64 0x80099018: binds a texture to a HUD quad node: copies the two words at `texture_pair` (texture and
+// palette buffers, as tex_pal_load fills them) to the node's +24 / +28, calls texture_load_bind(quad, 0, 0),
+// clears +24 / +28 again, then writes the start of its per-frame list (+16): G_SETOTHERMODE_L render mode
+// 0x00504240 and G_SETCOMBINE 0xFC121824 / 0xFF33FFFF.
+void hud_quad_bind_texture(u32 quad, u32 texture_pair) {
+    mem_w32(quad + 24, mem_u32(texture_pair + 0));
+    mem_w32(quad + 28, mem_u32(texture_pair + 4));
+    texture_load_bind(quad, 0, 0);
+    u32 cmd = mem_u32(quad + 16);
+    mem_w32(quad + 24, 0);
+    mem_w32(quad + 28, 0);
+    mem_w32(cmd + 0, 0xB900031D);  // G_SETOTHERMODE_L (F3D)
+    mem_w32(cmd + 4, 0x00504240);  // render mode
+    mem_w32(cmd + 8, 0xFC121824);  // G_SETCOMBINE
+    mem_w32(cmd + 12, 0xFF33FFFF);
+}
+
+// N64 0x80099094: writes a HUD sprite's four vertices (vtx_set_xy) for `sprite` (s16 width / height at +8 / +10,
+// its vertices at +12) placed at (x, y) by the anchors and scales, coloured r, g, b, a. The same computation as
+// hud_text (0x80092AE4) without its node argument.
+// - left / top: (f32)x - scaled width x anchor_x, (f32)y - scaled height x anchor_y, in f32;
+// - right / bottom: (f64)x + scaled width x (1.0 - anchor_x), the same for y, in f64;
+// - texture coordinates 32 and 32 x (size - 1) - 1;
+// - vertices: (left, top), (left, bottom), (right, top), (right, bottom).
+void hud_sprite_place(u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f32 scale_x, f32 scale_y, u8 r, u8 g, u8 b,
+                 u8 a) {
+    s16 width = mem_s16(sprite + 8);
+    f32 scaled_width = (f32)width * scale_x;
+    s16 height = mem_s16(sprite + 10);
+    s16 left = (s16)(s32)((f32)x - scaled_width * anchor_x);                       // sp+74
+    s16 right = (s16)(s32)((f64)x + (f64)scaled_width * (1.0 - (f64)anchor_x));    // sp+72
+    s16 s_far = (s16)((width - 1) << 5);                                             // sp+66
+    s16 t_far = (s16)((height - 1) << 5);                                            // sp+64
+    f32 scaled_height = (f32)height * scale_y;
+    s16 top = (s16)(s32)((f32)y - scaled_height * anchor_y);                        // sp+70
+    s16 bottom = (s16)(s32)((f64)y + (f64)scaled_height * (1.0 - (f64)anchor_y));  // sp+68
+    u32 verts = mem_u32(sprite + 12);
+    vtx_set_xy(verts, left, top, 32, 32, r, g, b, a);
+    verts += 16;
+    s32 t_last = (s16)(t_far - 1);  // sp+60
+    vtx_set_xy(verts, left, bottom, 32, t_last, r, g, b, a);
+    verts += 16;
+    s32 s_last = (s16)(s_far - 1);  // sp+56
+    vtx_set_xy(verts, right, top, s_last, 32, r, g, b, a);
+    verts += 16;
+    vtx_set_xy(verts, right, bottom, s_last, t_last, r, g, b, a);
+}
 }  // namespace wt

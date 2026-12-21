@@ -15,7 +15,7 @@ s32 music_option_volume() {
 }
 
 // N64 0x8000E644: clears the four pads' Rumble Pak patterns (0x80075458, 4 bytes per pad), the per-slot
-// 0x8006A2A0 bytes (No Mercy's g_cpu_flags) and the A_SLOT_LOW_HEALTH bytes; called at match start.
+// 0x8006A2A0 bytes (No Mercy's g_human_flags) and the A_SLOT_LOW_HEALTH bytes; called at match start.
 // No Mercy: rumble_patterns_clear (0x80018258). No difference found (the flags byte is in RDRAM here).
 void rumble_patterns_clear() {
     for (u32 i = 0; i < 4; i++) {
@@ -113,4 +113,29 @@ void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off) {
     mem_w8(r + 3, 0);
 }
 
+// N64 0x8000E55C: changes the music track. Tracks 22 and up are ignored; `enabled` false selects track 0. When the
+// track differs from the current one (0x80036748): if the music library reports channel 2 busy
+// (music_songs_playing), the current song is stopped with speed max(fade, 2) and the current track set to 0; otherwise
+// the current track is set and, when the track's file id (0x80030D0C[track]) is > 0, the song file is read to
+// 0x800487F0 and started.
+void music_update(s32 track, s32 fade, s32 enabled) {
+    if ((u32)(u16)track >= 22) return;
+    s32 mask = ((u32)enabled << 24) != 0 ? -1 : 0;  // the enabled byte
+    track &= mask;
+    s32 speed = fade;
+    if ((s32)(s16)fade < 2) speed = 2;
+    s32 t = (s16)track;
+    if (t == (s32)mem_s16(0x80036748)) return;  // s16: the current music track
+    if ((s16)music_songs_playing() != 0) {
+        mem_w16(0x80036748, 0);
+        music_stop((s16)speed);
+        return;
+    }
+    s16 file = mem_s16(0x80030D0Cu + 2u * (u32)t);  // s16[22]: each track's song file id
+    mem_w16(0x80036748, (u16)track);
+    if (file <= 0) return;
+    u32 info[4];  // sp+16
+    file_read(info, (u16)file, 0x800487F0u);  // 0x800487F0: the song file buffer
+    music_song_start(0x800487F0u);
+}
 }  // namespace revenge

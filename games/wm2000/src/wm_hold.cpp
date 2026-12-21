@@ -23,7 +23,7 @@ void state_4B_ground_hold_attacker() {
 // - Step 0: +0x58 0x05, the hold move 292 + the follow-up byte (0x8009C530, 548 by move_slot, by move_num),
 //   its style animation (mode 1), +0x58 0x20 for record flag 0x08.
 // - Step 1: +0x58 0x05 (0x25 with record flag 0x08); the stick (in_byte) sets state_flags 0x100, else
-//   clears it; the bounds (unless record flag 0x400000); with none of 0x21F, R or match_can_interrupt lets go
+//   clears it; the bounds (unless record flag 0x400000); with none of 0x21F, R or match_play_stopped lets go
 //   (0x01 on both); 0x08 clears 0x10; at the end with any of 0x21F: 0x20, the end animation style + 6 for
 //   0x10, + 4 for 0x208, + 2 otherwise (state 0x47 adds to anim_id instead: never here), mode 0.
 // - Step 2: the bounds (with record flag 0x400000 only past the player's byte +0x11); at the end
@@ -54,7 +54,7 @@ void state_4B_ground_hold_attacker_body(u32 ctx) {
         if (!(mem_u32(w->move + 0x1C) & 0x400000))
             w->dpad_held = (u32)((s32)state_bounds(w, g_cur_opponent, nullptr, 0));  // No Mercy's dpad_held
         if (!(w->state_flags & state_flags::HoldOutcome)) {
-            if ((g_cur_pressed & btn::R) || (u8)match_can_interrupt()) {
+            if ((g_cur_pressed & btn::R) || (u8)match_play_stopped()) {
                 w->state_flags |= state_flags::LetGo;  // let go
                 g_cur_opponent->state_flags |= state_flags::LetGo;
             }

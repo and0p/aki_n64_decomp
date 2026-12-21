@@ -310,4 +310,14 @@ s32 camera_state_class(s16 slot) {
     return framing_class;
 }
 
+// N64 0x8009A714: sets the camera block: eye 0x800EB37C (x, y, -z) and look-at A_CAM_VIEW_TARGET (x, y, -z), both
+// z negated (No Mercy's camera_set; Revenge's camera_update writes the same block inline).
+void camera_set(f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z) {
+    mem_wf32(A_CAM_VIEW_BLOCK, eye_x);
+    mem_wf32(0x800EB380, eye_y);
+    mem_wf32(A_CAM_VIEW_TARGET, target_x);  // sw of the raw bits from a3
+    mem_wf32(0x800EB384, -eye_z);
+    mem_wf32(A_CAM_VIEW_TARGET + 4, target_y);
+    mem_wf32(A_CAM_VIEW_TARGET + 8, -target_z);
+}
 }  // namespace revenge

@@ -264,4 +264,44 @@ void camera_eye_get(f32 *x, f32 *y, f32 *z) {
     *z = mem_f32(0x80048588);
 }
 
+// N64 0x80002BA0: clears the graphics thread's frame record (0x800467FC) and reset flag (0x80046800), then sets
+// halfword +10 of both camera records to 1.
+// No Mercy: gfx_frame_clear (0x80003044). Revenge also clears 0x80046800 and writes 1 to cam_a +10 and cam_b +10
+// (No Mercy reads no arguments).
+void gfx_frame_clear(u32 cam_a, u32 cam_b) {
+    mem_w32(0x800467FC, 0);  // u32: frame record to draw (No Mercy A_GFX_FRAME)
+    mem_w32(0x80046800, 0);  // u32: reset flag (set to 1 by gfx_sync_reset)
+    mem_w16(cam_a + 10, 1);  // ? camera record halfword +10, meaning not traced
+    mem_w16(cam_b + 10, 1);
+}
+
+// N64 0x80005428: sets camera `cam`'s view with a roll of `angle` about the line of sight: the yaw of the view is
+// atan2f_n64(eye_x - target_x, target_z - eye_z); up = (sin(angle) cos(yaw), cos(angle), sin(angle) sin(yaw)).
+// Remembers the eye at 0x80048580, builds the projection (33 degrees, 4:3, near 100, far 4000, scale 1) into
+// 0x80048500 and the view into 0x80048540, and hands both and the perspNorm to the camera.
+// No Mercy: camera_view_build (0x8000E1D8; match_draw calls its no-horizon form, 0x8000E4BC). No horizon row and
+// no view count here; the near / far planes are 100 / 4000 (No Mercy 16 / 8192); the target is not remembered.
+// - The host matrices are copied into RDRAM after each gu* stub (the asm builds them in place at 0x80048500 /
+//   0x80048540).
+void camera_view_build(u32 cam, f32 angle, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z) {
+    f32 yaw = atan2f_n64(eye_x - target_x, target_z - eye_z);  // f20
+    f32 sin_roll = sinf_n64(angle);                               // f30
+    f32 up_x = sin_roll * cosf_n64(yaw);                          // s2
+    f32 up_z = sin_roll * sinf_n64(yaw);                          // f20
+    f32 up_y = cosf_n64(angle);                                   // f30
+    mem_wf32(0x80048580, eye_x);  // camera eye (No Mercy A_CAM_EYE)
+    mem_wf32(0x80048584, eye_y);
+    mem_wf32(0x80048588, eye_z);
+    f32 proj[16];
+    u16 persp_norm = 0;  // sp+40
+    mtx_perspective(proj, &persp_norm, 33.0f, 1.33333337f, 100.0f, 4000.0f, 1.0f);
+    for (u32 k = 0; k < 16; k++)
+        mem_wf32(0x80048500 + 4 * k, proj[k]);  // projection matrix (No Mercy A_CAM_PROJ)
+    f32 view[16];
+    mtx_look_at(view, eye_x, eye_y, eye_z, target_x, target_y, target_z, up_x, up_y, up_z);
+    for (u32 k = 0; k < 16; k++)
+        mem_wf32(0x80048540 + 4 * k, view[k]);  // view matrix (No Mercy A_CAM_VIEW)
+    camera_viewproj_set(cam, 0x80048500, 0x80048540);
+    camera_persp_norm_set(cam, persp_norm);
+}
 }  // namespace revenge

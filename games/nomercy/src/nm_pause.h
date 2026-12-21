@@ -1,5 +1,4 @@
 // Declarations for nm_pause.cpp: the in-match pause menu (its node, triple-buffered display list, sprites and input).
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 #include "nm_hud_draw.h"

@@ -9,7 +9,7 @@ desc = "State 0x00, before the bell: plays the start pose (4225 on the apron, el
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_00_pre_bell()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
 notes = "Renamed from state_00 (2026-12-10): checked against this game's code."
 
@@ -32,7 +32,7 @@ desc = "State 0x02: walking round the apron's corner to the next side (4251 or 4
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_02_apron_corner_walk()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_tag.cpp"
 decompiled = "full"
 notes = "Renamed from state_02 (2026-12-10): checked against this game's code."
 
@@ -90,7 +90,7 @@ desc = "State 0x07 handler, the running strike: calls its body (0x800C4C60)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_07_running_shoulder_block()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_07_running_attack (2026-12-10): checked against this game's code."
 
@@ -101,7 +101,7 @@ desc = "State 0x08 handler, the running weapon strike: calls its body (0x800C6B1
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_08_running_weapon_strike()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_08_run_weapon_attack (2026-12-10): checked against this game's code."
 
@@ -124,7 +124,7 @@ desc = "State 0x0A handler, climbing onto and perching on the turnbuckle (dives,
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_0A_turnbuckle_perch()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_aerial.cpp"
 decompiled = "full"
 notes = "Renamed from state_0A_turnbuckle (2026-12-10): checked against this game's code."
 
@@ -212,7 +212,7 @@ desc = "State 0x13, whipped on the floor into one of the four corner points (ste
 status = "likely"
 name_basis = ["code"]
 proto = "void state_13_run_knockout_fall()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_13 (2026-12-10): checked against this game's code."
 
@@ -237,7 +237,7 @@ pair = { game = "nomercy", addr = 0x80136094, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["state_A8_referee_countout", "likely", "call graph (score 1.01)"]
 proto = "void state_15_turning_in_corner()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
 notes = "Renamed from state_15_referee_countout (2026-12-10): checked against this game's code."
 
@@ -248,7 +248,7 @@ desc = "State 0x16 handler, the A reversal when whipped into the corner: calls i
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_16_corner_rebound_strike()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_16 (2026-12-10): checked against this game's code."
 
@@ -273,7 +273,7 @@ pair = { game = "nomercy", addr = 0x800E9DA8, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["state_66_counter_b", "likely", "call graph (score 1.04)"]
 proto = "void state_18_corner_taunt()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_counter.cpp"
 decompiled = "full"
 notes = "Renamed from state_18_counter_b (2026-12-10): checked against this game's code."
 
@@ -284,7 +284,7 @@ desc = "State 0x19, tripping a runner: picks a trip animation (3660-3662 by a he
 status = "likely"
 name_basis = ["code"]
 proto = "void state_19_ducking_runner()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -294,7 +294,7 @@ desc = "State 0x1A, tripped while running (3697, or base animation 10 for the ki
 status = "likely"
 name_basis = ["code"]
 proto = "void state_1A_runner_hop_over()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -327,7 +327,7 @@ desc = "State 0x1F handler, the strong (held) strike: calls its body (0x800C5A28
 status = "likely"
 name_basis = ["code"]
 proto = "void state_1F_strong_strike()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -338,7 +338,7 @@ desc = "State 0x20 handler, a strike at a runner: calls its body (0x800C5D48: ow
 status = "likely"
 name_basis = ["code"]
 proto = "void state_20_strike_at_runner()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -348,7 +348,7 @@ desc = "State 0x21 handler, the attack while getting up: calls its body (0x800C6
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_21_get_up_attack()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -358,7 +358,7 @@ desc = "Handler of states 0x22 (light) and 0x23 (hard): a swing with the held we
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_22_weapon_swing_light()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_22 (2026-12-10): checked against this game's code."
 
@@ -369,7 +369,7 @@ desc = "Handler of states 0x24, 0x55 and 0x56: only calls state_24_ground_attack
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_24_weapon_ground_attack()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_24_ground_attack (2026-12-10): checked against this game's code."
 
@@ -380,7 +380,7 @@ desc = "Handler of states 0x25 and 0x26: only calls state_25_break_up_pin_or_hol
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_25_break_up_pin_or_hold()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -390,7 +390,7 @@ desc = "Handler of state 0x27: only calls state_27_body (0x800C707C), the strike
 status = "likely"
 name_basis = ["code"]
 proto = "void state_27_strike_at_opponent_slumped_in_corner()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_27 (2026-12-10): checked against this game's code."
 
@@ -401,7 +401,7 @@ desc = "Handler of state 0x28: only calls state_28_body (0x800C72DC), the reacti
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_28_knocked_down()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_28 (2026-12-10): checked against this game's code."
 
@@ -424,7 +424,7 @@ desc = "State 0x2A, the cut: move_aftermath_check picks it over 0x29 when its bl
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_2A_bleeding_stagger()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
 notes = "Renamed from state_2A (2026-12-10): checked against this game's code."
 
@@ -495,7 +495,7 @@ pair = { game = "nomercy", addr = 0x80112FE0, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["state_42_cover_from_standing", "likely", "the earlier Revenge -> No Mercy match (named in No Mercy's description)"]
 proto = "void state_30_flip_downed_opponent_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_30_cover_from_standing (2026-12-10): checked against this game's code."
 
@@ -576,7 +576,7 @@ desc = "Handler of state 0x37: only calls its body (0x800CA114), the lying wrest
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_37_pin_start_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_37_ground_grappled (2026-12-10): checked against this game's code."
 
@@ -713,7 +713,7 @@ desc = "Handler of state 0x43: only calls state_3C_get_up_body (0x800E0D60), get
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_43_get_up()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -734,7 +734,7 @@ desc = "Handler of state 0x45: only calls its body (0x800CF3A0), the lock-up's a
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_45_lockup_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_45_grapple (2026-12-10): checked against this game's code."
 
@@ -745,7 +745,7 @@ desc = "Handler of state 0x46: only calls its body (0x800CFA50), the lock-up's d
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_46_lockup_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_46_grappled (2026-12-10): checked against this game's code."
 
@@ -756,7 +756,7 @@ desc = "Handler of state 0x47: only calls its body (0x800D0804), the attacker's 
 status = "likely"
 name_basis = ["code"]
 proto = "void state_47_lockup_struggle_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_47 (2026-12-10): checked against this game's code."
 
@@ -767,7 +767,7 @@ desc = "Handler of state 0x48: only calls its body (0x800D0C68), the defender's 
 status = "likely"
 name_basis = ["code"]
 proto = "void state_48_lockup_struggle_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_48 (2026-12-10): checked against this game's code."
 
@@ -778,7 +778,7 @@ desc = "State 0x49, a grapple move's attacker: the pair follows the opponent, th
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_49_move_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_49_attack_move (2026-12-10): checked against this game's code."
 
@@ -789,7 +789,7 @@ desc = "State 0x4A, a grapple move's defender: follows the attacker; when the at
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_4A_move_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_4A_receive_move (2026-12-10): checked against this game's code."
 
@@ -800,7 +800,7 @@ desc = "Handler of state 0x4B: only calls state_4B_strike_exchange_attacker_body
 status = "likely"
 name_basis = ["code"]
 proto = "void state_4B_strike_exchange_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -810,7 +810,7 @@ desc = "Handler of state 0x4C: only calls state_4C_strike_exchange_defender_body
 status = "likely"
 name_basis = ["code"]
 proto = "void state_4C_strike_exchange_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -843,7 +843,7 @@ desc = "State 0x4F, catching a whipped runner: starts the move after move_num wi
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_4F_catch_whipped_runner_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_4F_catch_runner (2026-12-10): checked against this game's code."
 
@@ -854,7 +854,7 @@ desc = "State 0x50, the whipped runner caught by 0x4F: plays the catcher's move 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_50_catch_whipped_runner_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_50_caught_runner (2026-12-10): checked against this game's code."
 
@@ -865,7 +865,7 @@ desc = "State 0x51, a paired move's attacker as 0x49 but without the thrown obje
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_51_chain_move_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_51_combo_move (2026-12-10): checked against this game's code."
 
@@ -876,7 +876,7 @@ desc = "State 0x52, the defender of 0x51: follows the attacker; when the attacke
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_52_chain_move_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_52_combo_received (2026-12-10): checked against this game's code."
 
@@ -889,7 +889,7 @@ pair = { game = "nomercy", addr = 0x801332F0, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["state_86_floor_grapple_attacker", "guess", "call graph (score 0.93)"]
 proto = "void state_53_carry_move_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_53_floor_grapple_attacker (2026-12-10): checked against this game's code."
 
@@ -900,7 +900,7 @@ desc = "State 0x54, the receiver of 0x53: follows the attacker and at the animat
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_54_carry_move_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_54_chain_received (2026-12-10): checked against this game's code."
 
@@ -911,7 +911,7 @@ desc = "State 0x57, hit while lying (by a ground attack or a dive): settles, pla
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_57_hit_while_down()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_57_dive_knockdown (2026-12-10): checked against this game's code."
 
@@ -946,7 +946,7 @@ desc = "State 0x5A, the counter that takes the opponent's weapon off a swing: an
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_5A_weapon_take_away_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_counter.cpp"
 decompiled = "full"
 notes = "Renamed from state_5A (2026-12-10): checked against this game's code."
 
@@ -957,7 +957,7 @@ desc = "State 0x5B, the one whose weapon 0x5A takes: plays the partner of the co
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_5B_weapon_take_away_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_counter.cpp"
 decompiled = "full"
 notes = "Renamed from state_5B_strike_countered (2026-12-10): checked against this game's code."
 
@@ -1014,7 +1014,7 @@ pair = { game = "nomercy", addr = 0x8011FDE8, method = "table line-up, the funct
 name_basis = ["code", "earlier_game"]
 src_match = ["state_9A_climb", "likely", "the earlier Revenge -> No Mercy match (named in No Mercy's description)"]
 proto = "void state_60_drop_down()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_60_climb (2026-12-10): checked against this game's code."
 
@@ -1049,7 +1049,7 @@ desc = "Handler of state 0x63: only calls state_63_running_move_off_the_side_bod
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_63_running_move_off_the_side()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_63_dive_outside (2026-12-10): checked against this game's code."
 
@@ -1060,7 +1060,7 @@ desc = "Handler of state 0x64 (A in the ring at an opponent on the floor, from i
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_64_rope_taunt()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_64 (2026-12-10): checked against this game's code."
 
@@ -1071,7 +1071,7 @@ desc = "Handler of states 0x65 and 0x66: runs its body, an aerial (move 222 / 22
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_65_apron_move()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_65 (2026-12-10): checked against this game's code."
 
@@ -1082,7 +1082,7 @@ desc = "Handler of state 0x67 (A on the apron at an opponent on the floor with t
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_67_apron_dive_move271()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_67 (2026-12-10): checked against this game's code."
 
@@ -1093,7 +1093,7 @@ desc = "Handler of state 0x68 (running on the apron, A, at an opponent on the fl
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_68_apron_dive_move272()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_68_apron_run_attack (2026-12-10): checked against this game's code."
 
@@ -1104,7 +1104,7 @@ desc = "Handler of state 0x69 (A on the apron with the stick toward the ring at 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_69_apron_to_ring_move()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_69 (2026-12-10): checked against this game's code."
 
@@ -1115,7 +1115,7 @@ desc = "Handler of state 0x6A (running at a side in the ring, A, header trait 0x
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_6A_running_flying_move()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_6A_rv (2026-12-10): checked against this game's code."
 
@@ -1148,7 +1148,7 @@ desc = "State 0x71, rolling out of the ring: waits 60 frames, plays the roll, th
 status = "likely"
 name_basis = ["code"]
 proto = "void state_71_roll_out_of_ring()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1158,7 +1158,7 @@ desc = "Handler of state 0x72: runs its body, the hold from behind (including th
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_72_rear_lift_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_72_hold_for_partner (2026-12-10): checked against this game's code."
 
@@ -1192,7 +1192,7 @@ desc = "Handler of state 0x75: runs its body, the wrestler carried on the oppone
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_75_carry_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_75_carry_carried (2026-12-10): checked against this game's code."
 
@@ -1203,7 +1203,7 @@ desc = "State 0x76, the leading attacker of a double-team move: placed by the vi
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_76_double_team_first_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_76 (2026-12-10): checked against this game's code."
 
@@ -1214,7 +1214,7 @@ desc = "State 0x77, the helping attacker of a double-team move: plays its part o
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_77_double_team_partner()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_77 (2026-12-10): checked against this game's code."
 
@@ -1225,7 +1225,7 @@ desc = "State 0x78, the wrestler taking a double-team move: plays part 2 of the 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_78_double_team_victim()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_78 (2026-12-10): checked against this game's code."
 
@@ -1236,7 +1236,7 @@ desc = "State 0x79, the attacker on the floor grappling an opponent in the ring 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_79_grapple_from_floor_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_79_apron_strike_caught (2026-12-10): checked against this game's code."
 
@@ -1247,7 +1247,7 @@ desc = "State 0x7A, the wrestler in the ring grappled from the floor (pair 0x79 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_7A_grapple_from_floor_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_7A (2026-12-10): checked against this game's code."
 
@@ -1258,7 +1258,7 @@ desc = "State 0x7B, catching a flying opponent (pair 0x7B / 0x7C): move 120, or 
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_7B_catch_flyer_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_counter.cpp"
 decompiled = "full"
 notes = "Renamed from state_7B (2026-12-10): checked against this game's code."
 
@@ -1395,7 +1395,7 @@ desc = "State 0x87, the attacker on the floor grappling an opponent on the apron
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_87_grapple_from_floor_to_apron_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_87_eliminated_leave (2026-12-10): checked against this game's code."
 
@@ -1406,7 +1406,7 @@ desc = "State 0x88, the wrestler on the apron grappled from the floor (pair 0x87
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_88_grapple_from_floor_to_apron_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from state_88_eliminated_collapse (2026-12-10): checked against this game's code."
 
@@ -1442,7 +1442,7 @@ desc = "Handler of state 0x8B: runs its body, the attacker of the running grappl
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_8B_running_grapple_attacker()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_8B_apron_grapple (2026-12-10): checked against this game's code."
 
@@ -1453,7 +1453,7 @@ desc = "Handler of state 0x8C: runs its body, the defender of the running grappl
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_8C_running_grapple_defender()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
 notes = "Renamed from state_8C_apron_grappled (2026-12-10): checked against this game's code."
 
@@ -1464,7 +1464,7 @@ desc = "State 0x8D, running off to fetch a weapon: hidden, runs away for 30 fram
 status = "likely"
 name_basis = ["code"]
 proto = "void state_8D_fetch_weapon_off_screen()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_object.cpp"
 decompiled = "full"
 
 [[func]]
@@ -1474,7 +1474,7 @@ desc = "Handler of state 0x8E: runs its body, a roll along the mat to one side (
 status = "likely"
 name_basis = ["code"]
 proto = "void state_8E_side_roll_get_up()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_8E_stay_down_getup (2026-12-10): checked against this game's code."
 
@@ -1509,7 +1509,7 @@ pair = { game = "nomercy", addr = 0x8010E660, method = "table line-up, the funct
 name_basis = ["code"]
 src_match = ["state_3B_pair_receiver", "guess", "call graph (score 0.93)"]
 proto = "void state_91_unused_test_pose()"
-decomp = "games/revenge/src/rv_new.cpp"
+decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
 notes = "Renamed from state_91_pair_receiver (2026-12-10): checked against this game's code."
 

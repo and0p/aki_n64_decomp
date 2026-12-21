@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_15.cpp (ovl_c 0x80117230-0x8011851C): the menu overlay's 2D item drawers: the per-frame
 // pass over the fade-in table of item lists (0x80117A84) with its per-kind item drawer (0x80117714), a slot-name
 // phrase builder, an icon strip, a standings row, a pulsing banner, a tiled full-screen picture with a diagonal
-// wipe and the texture-17539 icon quads. Static decomp, not yet run against a recording.
+// wipe and the texture-17539 icon quads.
 #pragma once
 #include "nm_funcs.h"
 

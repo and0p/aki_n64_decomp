@@ -31,8 +31,8 @@ static void knock_object(Wrestler *w, s32 obj) {
 }
 
 // N64 0x80138F54: aims a dive at `o`.
-// - The flight lasts from the move record's +0x12 to +0x13 frame (aux_timer, at least 1), with 6 turn
-//   frames (slide_frames); flags_ea keeps 0x08 and gets 0x40 (0xC0 from a ladder, location 0x08).
+// - The flight lasts from the animation player's +0x12 to +0x13 frame (aux_timer, at least 1), with 6
+//   turn frames (slide_frames); flags_ea keeps 0x08 and gets 0x40 (0xC0 from a ladder, location 0x08).
 // - By state the minimum reach and where it ends:
 //   - 0x72 / 0x75: the floor (0x04, no turn 0x40).
 //   - 0x73 / 0x78: 100. 0x74: 60. 0x76: the floor, 100. 0x77: the ring, 100.
@@ -51,8 +51,9 @@ static void knock_object(Wrestler *w, s32 obj) {
 // - The reach is the distance, at most twice the record's +0x02 scaled by the build (0x8014DCC0;
 //   flags_ea 0x01 when cut short) and at least the minimum; dive_target = point_120 + the reach along
 //   the aim.
-// - From a ladder the states 0x79-0x7D re-aim at a target off the ring (dive_aim_target) and pick the
-//   ring or the floor by where that lands.
+// - From a ladder the states 0x79-0x7D go down onto the table when the opponent is at it (location 0x40)
+//   and the aim lies on it (dive_aim_target); else dive_target picks the ring or the floor (over the ring's edge,
+//   230-280, it is moved back 50 and w's own position decides).
 void dive_aim(Wrestler *w, Wrestler *o) {
     s32 frames = (s32)w->anim_player[0x13] - (s32)w->anim_player[0x12] + 1;
     w->aux_timer = (u16)(frames > 0 ? frames : 1);
@@ -231,15 +232,17 @@ void dive_aim(Wrestler *w, Wrestler *o) {
 }
 
 // N64 0x801399B0: one frame of a dive's flight.
-// - With `aim` the aim is taken at the take-off frame (record +0x12).
-// - From take-off to landing (+0x12 to +0x13): flags8a 0x40, location off 0x18, the ladder side it
-//   climbed freed; with flags_ea 0x40:
+// - With `aim` the aim is taken at the take-off frame (animation player +0x12).
+// - flags8a 0x40 on every call until the landing frame below.
+// - From take-off to landing (player +0x12 to +0x13): location off 0x18, the ladder side it climbed
+//   freed; with flags_ea 0x40:
 //   - first the turn (slide_frames: about the pelvis toward lockup_facing),
-//   - then the flight (aux_timer: toward dive_target, measured from the move's lead joint or the middle
-//     of joints 15 / 17 or 8 / 9, a frame's share of the distance; 0x79-0x7D also climb or drop by
+//   - then the flight (aux_timer: toward dive_target, measured from the move's lead joint, or for
+//     lead byte 20 the middle of joints 17 and 9, above 20 of 15 and 8,
+//     a frame's share of the distance; 0x79-0x7D also climb or drop by
 //     step_vec.y).
 // - flags_ea 0x10 stays only while the opponent lies (0x31, step 3) for a flags_ea 0x02 dive.
-// - From the record's +0x08 frame (0x7A) or +0x09 (others) on: off the apron (location 0x02) and the air
+// - From the animation player's +0x08 frame (0x7A) or +0x09 (others) on: off the apron (location 0x02) and the air
 //   (flags8a 0x40), and kept in bounds (4.0).
 void aerial_step(Wrestler *w, Wrestler *o, s32 aim) {
     if (aim && w->anim_frame == w->anim_player[0x12])
@@ -296,7 +299,8 @@ void aerial_step(Wrestler *w, Wrestler *o, s32 aim) {
     }
 }
 
-// N64 0x8013A63C: the height a dive carries by sliding (8 x a share of the frames left + 6).
+// N64 0x8013A63C: pushes a diver out of the wrestlers and objects it overlaps (wrestler_slide, horizontally),
+// the push divided by 8 x a share of the frames left + 6, so it grows as the animation runs out.
 // - With `always`: the share is the frames left of the player's frame count.
 // - Else only past the hold frame: the frames left of the rest.
 // - A lying pose sets flags8a 0x6000.
@@ -317,7 +321,7 @@ void aerial_height(Wrestler *w, s32 always) {
 
 // N64 0x8013A1A4: whether `d` counters w's dive.
 // - Not w's partner.
-// - One with w behind it (flags8a FromBehind) not mid-roll (0x82) with a timed press dodges (0x68).
+// - One with w behind it (flags8a FromBehind), not being carried (0x82), with a timed press dodges (0x68).
 // - One blocking (0x4C, under 3 frames in) or with a timed press, unless a ringside ally (flags_e9 0x01
 //   RingsideAlly), catches it (0x4C step 3, the two paired).
 // - The counter sound and statistics either way.
@@ -350,14 +354,15 @@ s32 dive_counter(Wrestler *d, Wrestler *w) {
 }
 
 // N64 0x8013A2F0: w's dive lands on d.
-// - On a grapple pair (0x44 / 0x48 / 0x4A the attacker, 0x45 / 0x49 / 0x4B the defender's attacker)
+// - On a pin or ground hold (0x44 / 0x48 / 0x4A the attacker, 0x45 / 0x49 / 0x4B the defender's attacker)
 //   state_flags 0x10 breaks it up.
 // - Otherwise d is paired with w (and targets w unless partners), drops its weapon and takes the move
 //   (hit_move_copy; x1.25 damage with flags_ea 0x80):
 //   - on a ladder it falls off (0xB2);
 //   - lying: the hit while down (0x63);
-//   - else strike flags 0x800 from the side it faces, 10 spirit off in a taunt; off the apron over the
-//     ropes (0x70); 0x81's catcher (0x82) passes it on; by the frame flags (0x01 knocked down 0x04,
+//   - else strike flags 0x800 (hit_flags 0x2000000 with w behind it), 10 spirit off in a taunt; on the
+//     apron 0x70; a carrier (0x81) gets state_flags 0x04; one being carried (0x82) passes it to its
+//     carrier (state_flags 0x10, the side); by the frame flags (0x01 knocked down 0x04,
 //     0x08 0x02, 0x10 over the ropes) or the aftermath; else the stagger (0x2D).
 void dive_land_hit(Wrestler *w, Wrestler *d) {
     w->hits_taken = 0;
@@ -486,7 +491,8 @@ s32 special_move_kind(Wrestler *w, Wrestler *o, s32 kind) {
     return 1;
 }
 
-// N64 0x80139E74: the end of a special / aerial move: the move's spirit (record +0x18), and a landing
+// N64 0x80139E74: the end of a special / aerial move that did not land on its target (missed, countered
+// or dodged): the move's spirit for that (record +0x18), and a landing
 // on the mat (lying) hurts w itself (generic move 25, x1.25 from a ladder); then the settle.
 void special_move_land(Wrestler *w) {
     wrestler_add_spirit(w, mem_s8(w->move + 0x18));
@@ -503,8 +509,8 @@ void special_move_land(Wrestler *w) {
 // N64 0x8013B538: states 0x75 / 0x76 / 0xC0, a dive from the apron or a raised place onto the floor.
 // - Step 0 (flags_ea cleared): 0xC0 generic move 75 (13069); 0x75 271, 0x76 272 (the move's animation).
 // - Step 1: the landing test (special_move_kind, a hit with flags_ea 0x08 counted; step 2 on a hit).
-// - Steps 1-2: without a hit the frame bits cleared, the height, the flight (aerial_step, aimed); at the
-//   end the stun (0x30) after a hit, else special_move_land.
+// - Steps 1-2: without a hit the frame bits cleared, the push-apart, the flight (aerial_step, aimed); at the
+//   end the settle by end pose (0x30) after a hit, else special_move_land.
 void state_75_apron_dive(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -620,23 +626,26 @@ void state_CF_cage_top_attack(WrestlerCtx *ctx) {
 //   - along the apron the climb onto the turnbuckle (12093, or 12094 to the left when flags8a 0x04 is
 //     clear; the more agile 12095 / 12096 with flags8a 0x1000, cleared either way; aux_timer 4 / 5),
 //     step 2;
-//   - from the ring the move's climb (12084 + climb_kind, climb_kind from record flag 0x08 and the
-//     build; a downed opponent gets the animation's length of escape time) with the slide
+//   - from the ring the move's climb (12084 + climb_kind, climb_kind from record flag 0x08 and trait
+//     attrs +0x34 0x1000000; a downed opponent gets the animation's length of escape time) with the slide
 //     (pair_scripted_place), step 1.
-// - Steps 1-2: R sets state_counter 0x02 (get down), the stay-down input 0x04 (taunt).
+// - Steps 1-2: R sets state_counter 0x02 (get down), the control stick pushed (in_byte) 0x04 (taunt).
 // - Step 1: the slide.
 // - Step 2: at its end the facing by climb_kind (0x8014D1F8, or 0x8014D208 from 2), the perch 12092
 //   (squatting on the corner, ready to pounce; flags80 0x01), step 3.
-// - Step 3 (act_flags 0x02, flags80 0x04, location 0x800, flags8a 0x100) waits for the dive:
-//   - 0x04 within 150 frames taunts (move 233, step 6);
-//   - A / B / C-down held runs the 150 frames out;
+// - Step 3 (act_flags 0x02, flags80 0x04, location 0x800, flags8a 0x100), the perch:
+//   - 0x04 while count_timer is below 150 taunts (move 233, step 6);
+//   - it waits only while A / B / C-down is held, count_timer counting those frames (and the taunt's) up
+//     to 150; with none held it goes on at once;
 //   - a tag or the illegal man's way back with C-up / L;
-//   - it gets down (0x02, by climb_kind 12090 / 12089 / 12098 / 12097, step 4) when told to, unable to
-//     act, on end_flags 0x01, or under over-the-top or cage rules with the opponent out of the ring;
+//   - it gets down (0x02, by climb_kind 12090 / 12089 / 12098 / 12097, step 4) when told to; unable to
+//     act or on end_flags 0x01, with the opponent in the ring; or, legal or the guest referee, under
+//     over-the-top or cage rules with the opponent out of the ring;
 //   - otherwise the dive by climb_check (states 0x79-0x7D), none also getting down.
 // - Step 4: the climb down and events.
 // - Step 5: the events (74).
-// - Step 6: the taunt (act_flags 0x08, object_spawn_for_move, R gets down), at its end the spirit,
+// - Step 6: the taunt (act_flags 0x08, R gets down; object_spawn_for_move in mode 1 does
+//   nothing), at its end the spirit,
 //   flags8c 0x80, back to the perch.
 void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -705,7 +714,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
         w->flags80 |= flags80::Aerial;
         w->location |= location::AtCornerPost;
         w->flags8a |= flags8a::HeadLook;
-        if (match_can_interrupt())
+        if (match_play_stopped())
             w->state_counter |= 2;
         if (ctx->pressed & btn::R)
             w->state_counter |= 2;
@@ -807,23 +816,26 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
 
 // N64 0x8013C164: states 0x79-0x7D, the dive off the turnbuckle (or a ladder, flags_ea 0x80), flags80
 // 0x04 throughout.
-// - Step 0: the leap (the move's animation, aimed by dive_aim, then 12091).
-// - Step 1: the turn to lockup_facing (136 a frame), then the move's animation.
+// - Step 0: the aim (the move's animation, set for dive_aim to read its flight frames and replaced at once
+//   by 12091, which plays through the turn).
+// - Step 1: the turn to lockup_facing (136 a frame), then the move's animation: the leap.
 // - Step 2: the landing test into dive_hit:
 //   - flags_ea 0x02 dives kind 14 (a held opponent marked lying for it): on a wrestler lying or in a
 //     grapple pair flags_ea 0x08 and either breaks the pair up (0x20) or adds 30 to its count_timer; on
 //     one standing 0x0C and dive_land_hit;
 //   - 0x7C / 0x7D kind 15 with dive_land_hit;
 //   - the others kind 13, with dive_counter first.
-// - Steps 2-3: the height (not flags_ea 0x02) and the flight (aerial_step). At its end pos.y 90 in the
-//   ring or on the apron, else 0.
-//   - flags_ea 0x02 dives: a miss 5 (style 3); a 0x04 hit, step 4 (style 4); a 0x10 hit sets the target
-//     down (0x31 step 7), step 6 (style 2) with record flag 0x10 when it faces up; record flag 0x200
+// - Steps 2-3: the push-apart (aerial_height, not flags_ea 0x02) and the flight
+//   (aerial_step). At its end pos.y 90 in the
+//   ring, on the apron or at raised place 0x40, else 0.
+//   - flags_ea 0x02 dives: a miss 5 (style 3); a 0x04 hit, step 4 (style 4); with 0x10 the target
+//     rolls clear (0x31 step 7) and the dive misses: step 6 (style 2) with record flag 0x10 when it
+//     faces up, else 5 (style 3); record flag 0x200
 //     moves that land from the side (683-1365 off the target's facing, not cut short, on the opponent,
 //     face up) go into the pin pair (0x44 / 0x45 step 3), else 0x63 on the target (x1.25 damage from a
 //     ladder), step 4.
-//   - Others at the end the stun (0x30, with a hit) or special_move_land.
-// - Steps 4-6: the height, bounds, finisher effects.
+//   - Others at the end the settle by end pose (0x30, with a hit) or special_move_land.
+// - Steps 4-6: the push-apart (aerial_height), bounds, a table breaking (move_table_break).
 //   - Step 4: the events (0x80).
 //   - Step 5: special_move_land at the end.
 //   - Step 6: at the end hurts w too (generic move 26 from the opponent), then the settle.

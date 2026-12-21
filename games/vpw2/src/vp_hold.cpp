@@ -9,7 +9,7 @@ namespace vpw2 {
 //   slot and move), its style animation (mode 1), +0x72 0x20 for move flag 0x08.
 // - Step 1 (held): +0x72 0x05 (0x25); the stick pushed (in_byte) sets state_flags 0x100; the bounds (unless
 //   move flag 0x400000).
-//   - With no end bit (0x21F) yet, R pressed or match_can_interrupt lets go (0x01, on the holder only).
+//   - With no end bit (0x21F) yet, R pressed or match_play_stopped lets go (0x01, on the holder only).
 //   - A give-up (0x08) clears 0x10.
 //   - Once the animation ran out, or with 0x10 set and 0x08 clear, and any end bit (0x21F): state_flags 0x20
 //     and the end animation: style + 6 for 0x10, + 4 for 0x208, + 2 the rest (mode 0).
@@ -47,8 +47,8 @@ void state_4B_hold(WrestlerCtx *ctx) {
             w->state_flags &= (u16)~state_flags::StickPushed;
         if (!(mem_u32(w->move + 0x1C) & 0x400000))
             w->dpad_held = state_bounds(w, ctx->rec_a, nullptr, 0);
-        if (!(w->state_flags & state_flags::HoldOutcome) && ((ctx->pressed & btn::R) || match_can_interrupt()))
-            w->state_flags |= state_flags::LetGo;  // let go (R or match_can_interrupt, No Mercy's match_can_interrupt)
+        if (!(w->state_flags & state_flags::HoldOutcome) && ((ctx->pressed & btn::R) || match_play_stopped()))
+            w->state_flags |= state_flags::LetGo;  // let go (R or match_play_stopped, No Mercy's match_play_stopped)
         u16 hold_flags = w->state_flags;
         if (hold_flags & state_flags::Defeated)
             w->state_flags = hold_flags & (u16)~state_flags::BrokenUp;
@@ -389,4 +389,60 @@ void ground_hold_crawl(Wrestler *held, Wrestler *holder, u16 buttons) {
     held->pos.z = step.z;
 }
 
+// N64 0x800EF698: shows caption `kind`.
+// - Kind 9 first records `value` (0x8015B7D2):
+//   - 0 or less forgets the value shown (0x8015B7D4 = -1);
+//   - otherwise the caption becomes kind 11, and a value not already shown is recorded and queues its message
+//     unless one is playing (0x8015D780): 0x801517F4 with sprite base (value - 1) * 4 while below the limit for
+//     option 0x8009FDC4 (table 0x8015201C), else 0x8015183C; 0x8015B7D0 is cleared.
+// - Then, with 0x8016C016 set, the caption is started at its sequence's first entry (glyph, time, row, flags
+//   0x80159C8A cleared); without it, the caption is cleared (hud_caption_clear).
+void ref_count_reset(s16 kind, s16 value) {
+    s32 caption_kind = kind;  // a3: the caption kind written below
+    if (kind == hud_caption::Start) {
+        // No Mercy's ref_count_reset (0x80117EB0) kind 9, with hud_message_refresh inline
+        mem_w16(A_MSG_REFRESH_VALUE, (u16)value);
+        if (value <= 0) {
+            mem_w16(A_MSG_REFRESH_SHOWN, 0xFFFF);
+        } else {
+            caption_kind = hud_caption::RoundStart;  // set in a branch delay slot: both ways past here use caption 11
+            if (value != mem_s16(A_MSG_REFRESH_SHOWN)) {
+                mem_w16(A_MSG_REFRESH_SHOWN, (u16)value);
+                if (value == 0) {
+                    // ? never reached (value > 0 here); kept as the asm has it
+                    if (mem_u32(A_MSG_PTR) == 0) {
+                        mem_w32(A_MSG_PTR, A_MSG_REFRESH_SCRIPT);
+                        mem_w16(A_MSG_FILE_BASE, 0);
+                    }
+                } else if (value < mem_s8(0x8015201C + (s32)mem_s8(A_ROUND_COUNT_OPTION))) {
+                    if (mem_u32(A_MSG_PTR) == 0) {  // the first message wins
+                        mem_w32(A_MSG_PTR, 0x801517F4);
+                        mem_w16(A_MSG_FILE_BASE, (u16)((s32)(s16)(value - 1) << 2));
+                    }
+                } else {
+                    if (mem_u32(A_MSG_PTR) == 0) {
+                        mem_w32(A_MSG_PTR, 0x8015183C);
+                        mem_w16(A_MSG_FILE_BASE, 0);
+                    }
+                }
+                mem_w16(A_MSG_REFRESH_TIMER, 0);
+            }
+        }
+    }
+    if (mem_s16(A_HUD_CAPTIONS_ON) != 0) {  // ? a HUD word next to the HUD hold (0x8016C010); what it means is not known
+        s32 kind_index = (s8)caption_kind;
+        u32 sequence = mem_u32(A_HUD_CAPTION_SEQS + 4 * kind_index);  // the kind's sequence
+        mem_w8(A_HUD_CAPTION_KIND, (u8)caption_kind);
+        mem_w8(A_HUD_CAPTION_STEP, 0);
+        u8 first = mem_u8(sequence + 1);  // the low byte of the first s16 entry
+        u32 frame_table = mem_u32(A_HUD_CAPTION_FRAMES + 4 * kind_index);
+        s32 glyph = (s32)(s8)(first + 88) / 2;
+        mem_w8(A_HUD_CAPTION_GLYPH, (u8)glyph);
+        mem_w8(A_HUD_CAPTION_TIMER, mem_u8(frame_table));
+        mem_w16(A_HUD_CAPTION_Y, glyph < 5 ? 80 : 111);
+        mem_w16(A_HUD_CAPTION_FLAGS, 0);
+    } else {
+        hud_caption_clear();
+    }
+}
 }  // namespace vpw2

@@ -1,7 +1,7 @@
 // ovl_a 0x800E58E0-0x800E6AB8 (the code shared by the menus and modes): the Controller Pak save of the 18 created
 // wrestlers, the Transfer Pak (Game Boy save) signature check, the menus' four preview models (the record block at
 // *0x80106128: animation, floor height, light, title belt) and the title holders table 0x800A3EB0. Static decomp from
-// the disassembly (ovl_tool.py --overlay c), not yet run against a recording; nothing calls it.
+// the disassembly (ovl_tool.py --overlay c); nothing calls it.
 #include "nm_ovla_11.h"
 #include "nm_libultra.h"
 #include "nm_main_attires.h"
@@ -40,7 +40,7 @@ enum : u32 {
     A_LIGHT_AMB = 0x80106680,     // u8: the ambient byte handed to light_set
     A_TITLE_DEFAULTS = 0x800F6370,  // u16[7][2]: the default holders' roster words per title
     // main segment
-    A_CONTEXT = 0x80097FD8,       // u8: the game's context; 3 in a match
+    A_CONTEXT = 0x80097FD8,       // u8: the game's context; 3 in ovl_b (story, entrances)
     A_SLOT_TITLE = 0x80091CB5,    // s8[4]: per slot, a title index or -1 (a guess from its use here)
     A_SLOT_ROSTER_9984 = 0x800A9984,   // u16[4]: per slot, a roster word
     A_SLOT_ATTIRE = 0x80097EB8,   // u8[4]: per slot, an attire
@@ -479,7 +479,7 @@ void title_holder_set(s32 title, u16 roster_a, u8 attire_a, u16 roster_b, u8 att
 
 // N64 0x800E66E4: reloads the title holders (ovla_800E3664) and gives each of the 7 titles its default holders
 // (0x800F6370[title]: (257, 0), (1028, 1029), (513, 0), (516, 0), (1286, 0), (514, 0), (1794, 0), attires 0) when:
-// vacant_only set, the title has no holder (+2 == 0); vacant_only clear, a holder's attire text (string_get_a of
+// vacant_only set, the title has no holder (+2 == 0); vacant_only clear, a holder's full name (string_get_a of
 // its roster word and attire) is empty: holder a, and for title 1 (the tag titles) holder b as well.
 void title_holders_check(s32 vacant_only) {
     ovla_800E3664();
@@ -510,8 +510,8 @@ void title_holders_check(s32 vacant_only) {
     }
 }
 
-// N64 0x800E6824: in a match (context 0x80097FD8 == 3) only: shows or hides the belt (body_prop_set q node `slot`
-// on wrestler `slot`) for preview record `slot`. The kind starts as 0x800AA084; the first of slots 0-3 with
+// N64 0x800E6824: in context 3 (0x80097FD8: story and entrances) only: shows or hides the belt (body_prop_set q node
+// `slot` on wrestler `slot`) for preview record `slot`. The kind starts as 0x800AA084; the first of slots 0-3 with
 // 0x80091CB5[k] != -1 whose roster word 0x800A9984[k] and attire 0x80097EB8[k] match the record's (+612 / +620)
 // gives 0x80091CB5[k] and shows it; a slot with a title byte that does not match makes it -1 (hidden). Otherwise
 // it shows when the record is a holder of title 0x800AA084 (0x800A3EB0 + 52 t: holder a, and for t == 1 holder b

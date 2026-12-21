@@ -1,7 +1,7 @@
-// Main segment 0x80023E9C-0x8002585C: the match's object models, built at match start and freed at its end (the 29
+// Main segment 0x80023E9C-0x8002585C: the object models, built and freed with the match's or the menus' scene (the 29
 // scenery meshes of the object model table, the objects' render nodes and model records, the effect sprite's 26
-// textures and its quad, and four vertex rings / meshes / textures / nodes of unknown use), and the ladder's hinge.
-// Static decomp from the asm, not yet run against a recording.
+// textures and its quad, the four title belts' rings / meshes / textures / nodes and the billboard
+// nodes), and the ladder's hinge.
 #include "nm_main_object_models.h"
 #include "nm_libultra.h"
 #include "nm_main_anim_setup.h"
@@ -15,7 +15,7 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_CONTEXT = 0x80097FD8,       // u8: the game's context; 3 in a match, 1 / 2 elsewhere (nm_main_models / nm_main_model_nodes)
+    A_CONTEXT = 0x80097FD8,       // u8: the game's context; 1 in a match, 3 in ovl_b (story, entrances), 0 / 2 with ovl_c / ovl_d
     A_OBJ_NODES = 0x80084630,     // the objects' render nodes, 220 bytes each (7 objects; nodes 7 and 8 follow)
     A_MODEL_DL = 0x80084DF0,      // u32[30]: object model k's display list (scenery_object); 0x80052D24[k] holds
                                   // model k's 52-byte part table (k 25, 0x80085510, is not built here)
@@ -24,7 +24,7 @@ enum : u32 {
     A_FX_STATE = 0x80085D20,      // u8 per object, 1544 apart: the effect's next buffer (nm_main_object_fx FX_BUF)
     A_OBJ_DEBRIS = 0x80088268,    // s8 per object: the debris model pick (nm_object.cpp)
     A_Q_NODES = 0x80088278,       // 4 render nodes (220 bytes) drawing model 22 (0x80085408)
-    A_Q_NODE_B = 0x8008826F,      // s8, 2 apart, one per A_Q_NODES node (set to -1; meaning unknown)
+    A_Q_NODE_B = 0x8008826F,      // s8, 2 apart, one per A_Q_NODES node: the slot wearing it, -1 none (body_prop_set)
     A_RINGS = 0x800885E8,         // 4 vertex rings (36 bytes, vtx_ring_init)
     A_MESHES = 0x80088678,        // 4 meshes (16 bytes, mesh_load of file 28)
     A_TEXES = 0x800886B8,         // 4 textures (20 bytes, tex_file_load of files 40 / 39)
@@ -33,7 +33,7 @@ enum : u32 {
     A_R_TEX = 0x80088AB8,         // 2 texture pairs (8 bytes): files 4329 / 4328 and 4331 / 4330
     A_R_DL = 0x80088AD0,          // 2 display lists (512 bytes each) drawing them on the quad
     A_R_VTX = 0x80088ED0,         // the small quad: 4 Vtx
-    A_R_NODE_B = 0x80088F11,      // s8, 2 apart, one per A_R_NODES node (set to -1; meaning unknown)
+    A_R_NODE_B = 0x80088F11,      // s8, 2 apart, one per A_R_NODES node: 0 shown, -1 hidden (anim_quad_show)
     A_HINGE_ANGLE = 0x80089030,   // f32: the ladder's hinge angle in degrees (0 folded - 9.5 open)
     A_HINGE_FOLD = 0x80089034,    // u16: nonzero folds the hinge (towards 0), else it opens (towards 9.5)
     A_HINGE_FRAMES = 0x80089036,  // u8: frames left of the move
@@ -82,7 +82,7 @@ const SceneryLoad k_models_common[13] = {
     {0x80085408, 0x80052C64, 0x80052C68, 1, dl_slot(22)}, {0x800854A8, 0x80052C74, 0x80052C78, 2, dl_slot(24)},
     {0x80085440, 0x80052C6C, 0x80052C70, 2, dl_slot(23)},
 };
-// Then in contexts 2 and 3 (the match).
+// Then in contexts 2 and 3 (not in a match, which is context 1).
 const SceneryLoad k_models_ctx23[4] = {
     {0x800855E0, 0x80052C8C, 0x80052C90, 1, dl_slot(26)}, {0x80085618, 0x80052C94, 0x80052C98, 2, dl_slot(27)},
     {0x80085680, 0x80052C9C, 0x80052CA0, 1, dl_slot(28)}, {0x800856B8, 0x80052CA4, 0x80052CA8, 2, dl_slot(29)},
@@ -129,7 +129,7 @@ inline void node_rec_flag80(u32 node) {
 
 }  // namespace
 
-// N64 0x80023E9C: builds the match's object models (called once at match start, nm_match.cpp). In order:
+// N64 0x80023E9C: builds the object models (called by match_setup and, outside the match, ovla_scene_build). In order:
 //  - the scenery meshes (scenery_object; display lists to 0x80084DF0[model]): models 0-10 and 21, from the
 //    alternative mesh files when player 2 holds Start (g_pads[1].held 0x1000) in context 1 (0x80097FD8); then
 //    models 11-20, 22-24; in contexts 2 / 3 also models 26-29;
@@ -149,7 +149,8 @@ inline void node_rec_flag80(u32 node) {
 //    (files 4329 / 4328, 4331 / 4330) and their display lists at 0x80088AD0 / 0x80088CD0 drawing it;
 //  - four nodes 0x80088748 drawing that quad with the first list (record flag 0x80, record f32 +36 = -2000.0),
 //    each with s8 0x80088F11 + 2 i = -1.
-// What the last three groups of four are is not known (four of something: one per wrestler is a guess).
+// The rings, pools, meshes, textures and model-22 nodes are body_prop_set's (title belts); the last four nodes are
+// anim_quad_show's billboards, one per slot (nm_main_objects_draw.cpp).
 void arena_props_build() {
     // 0x80023ED4: beq on held & 0x1000, then context == 1 (the li v0, 1 in the delay slot is the compare value).
     if ((g_pads[1].held & 0x1000) != 0 && mem_u8(A_CONTEXT) == 1)
@@ -241,7 +242,8 @@ void arena_props_build() {
     }
 }
 
-// N64 0x80024AE4: frees what arena_props_build built (called at match end, nm_match.cpp): the scenery models 0-24
+// N64 0x80024AE4: frees what arena_props_build built (called by match_free and ovla_scene_free): the scenery models
+// 0-24
 // (scenery_object_free, each display-list slot zeroed after; order 0-10, 13, 11, 12, 14-24), models 26-29 in
 // contexts 2 / 3 (0x80097FD8), the 26 effect textures 0x80088198 (ptr_pair_free), the four vertex rings
 // (vtx_ring_free), the four meshes with their pools (mesh_free, gfx_pool_free), the four textures (tex_file_free) and

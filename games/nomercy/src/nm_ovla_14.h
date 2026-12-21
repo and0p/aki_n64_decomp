@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_14.cpp: ovl_a 0x800E8F74-0x800EA368 (shared menu / mode code in the first overlay slot,
 // here as loaded beside ovl_c): the prompt-answer actions, the Controller Pak note screens, the move-preview set-up,
-// the match-preview model loads and the results ranking list. Static decomp, not yet run against a recording.
+// the match-preview model loads and the results ranking list.
 #pragma once
 #include "nm_funcs.h"
 

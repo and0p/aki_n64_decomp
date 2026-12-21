@@ -114,7 +114,7 @@ void pin_count_reset(s32 slot) {
 }
 
 // N64 0x801163C4: the referee's pin count, one count a second while the pinned wrestler has
-// flags8a 0x400; three counts give end_flags 0x08.
+// flags8a 0x400; three counts give end_flags 0x08. In guest-referee matches it does not count.
 void referee_count_tick() {
     s32 slot = mem_s32(A_PIN_SLOT);
     if (slot != -1) {
@@ -179,7 +179,7 @@ void damage_history_tick() {
     }
 }
 
-// N64 0x80116AC4: the clocks, the minute run-in roll, the time limit. Non-zero ends play.
+// N64 0x80116AC4: the clocks, the run-in roll (each second from minute 10), the time limit. Non-zero ends play.
 s32 match_clock_tick() {
     clock_tick(g_run_clock, 30);
     if (clock_tick(g_match_clock, 30)) {
@@ -208,7 +208,7 @@ s32 match_clock_tick() {
         host_hud("hud_clock_draw", (s16)g_run_clock[1], (s16)g_run_clock[0]);
         return 0;
     }
-    // A time limit (option 1-5: 5 / 10 / 15 / 30 / 60 minutes, 0x80146574): the HUD shows the match
+    // A time limit (option 1-7: 5 / 10 / 15 / 30 / 60 / 3 / 1 minutes, 0x80146574): the HUD shows the match
     // clock, counting down when falls are counted (rule 0x80000: ironman). At the limit a match type
     // 0x2000000 only flags the end (match flag 0x10); any other match is decided by match_result
     // (0x8000: a draw, a decision or the falls), whose result ends play. Read from the asm
@@ -262,7 +262,7 @@ void countout_clock_put(const s32 count_clock[3]) {
 //   was counted.
 // - Op 2 (every frame from match_tick): with count-outs on, in a ring arena (g_arena < 10), while a
 //   legal man (flags_e9 0x10) is off the ring and apron (location & 3 == 0) and play is not paused
-//   (match_can_interrupt):
+//   (match_play_stopped):
 //   - With counts left, outside guest-referee matches (the referee counts there) and while no pin is
 //     being counted: the clock runs and a count comes every 2 seconds (6 or more left), 3 (3-5 left)
 //     or 4 (fewer).
@@ -322,7 +322,7 @@ s32 countout_tick(s32 op) {
         countout_tick(1);
         return 0;
     }
-    if (match_can_interrupt())
+    if (match_play_stopped())
         return 0;
     if (mem_s32(A_COUNTOUT_LEFT) != 0) {
         if (g_match_type & match_type::GuestReferee)
@@ -391,7 +391,7 @@ s32 result_falls(s32 slot) { return slot_stat(slot); }
 //
 // Otherwise each legal man in play is counted:
 // - one-on-one / elimination (types 0xC000): inside the ring or apron to A, outside to B; an
-//   outside wrestler just out of the fall (flags_f1 0x01) or entering (0xA3) stops it (0) unless
+//   outside wrestler with another entrant to come (flags_f1 0x01) or entering (0xA3) stops it (0) unless
 //   `at_once` is 1. Under type 0x8000 also: with rule 0x80000 each slot's falls (A lists every slot);
 //   without, the healthiest slot (ties to the higher statistic) and the least healthy;
 // - type 0x1000: the first slot is side A, the second B, with health, statistic, falls and whether
@@ -663,7 +663,7 @@ enum : u32 {
     A_EVENT_SLOT = 0x801591E8,      // s32: match_events' slot
     A_DQ_COPY = 0x800AA068,         // u32[4]: their copy; 0x800A10E0 the entrant index; 0x8009FDF1.. arena, minutes, seconds, health x4
     A_BONUS_BITS = 0x80146580,      // u32[4]: result bits per slot with bonus_flags 0x02
-    A_END_REPLAY = 0x801593F0,      // s32 winner, +4 loser, +8 the record frame, +0xC 9999, +0x10 camera delay, +0x14 start frame, +0x1C start copy, +0x24 3
+    A_END_REPLAY = 0x801593F0,      // s32 winner, +4 loser, +8 the record frame, +0xC playings left (9999: no limit), +0x10 frames back to the start, +0x14 end frame (replay_record moves it to the start), +0x1C end frame, +0x24 ticks per recorded frame (3)
 };
 
 // N64 0x80119328: the per-wrestler tallies of a fall (0x800A3DC0, 28 bytes a slot, for the results
@@ -913,15 +913,16 @@ void match_record_fall(const s32 *winners, const s32 *losers, u32 code, s32 reco
     host_hud("hud_result_message", (s32)mem_u32(A_RESULT_CAUSE), 0);
 }
 
-// N64 0x8013111C: starts the end-of-match replay (not in ironman 0x2000000: 9999); returns the
-// start frame.
+// N64 0x8013111C: starts the end-of-match replay (not in the attract demo, type 0x2000000: 9999); returns the
+// end frame.
 // - The winner and loser (0x801593F0 / F4).
 // - frame_bits 0x100 plus 0x200 (TKO 0x10000), 0x400 (submission 0x2000), 0x800 (pin 0x4000),
 //   0x1000 (DQ 0x20000) or 0x2000 (ladder 0x40000).
-// - The camera delay (0x80159400: -135, -60, -150, -180).
-// - The replay's start frame (0x80159404: the record frame 0x801593F8 plus the winner's frames left
-//   + 3 / + 6, or minus 60 / 90), wrapped into 0..599 (a negative start wraps under frame_bits
-//   0x80000, else 0).
+// - How far back from its end the replay starts (0x80159400: -135, -60, -150, -180 record frames; replay_record
+//   adds it).
+// - The replay's end frame (0x80159404, copied to 0x8015940C: the record frame 0x801593F8 plus the winner's
+//   frames left + 3 / + 6, or plus 3, or minus 60 / 90), wrapped into 0..599 (a negative one wraps under
+//   frame_bits 0x80000, else 0).
 s32 match_end_start(s32 winner, s32 loser, u32 code) {
     if (g_match_type & match_type::Demo)
         return 9999;
@@ -980,7 +981,7 @@ s32 match_end_start(s32 winner, s32 loser, u32 code) {
 }
 
 // N64 0x80116CDC: acts on fall cause `cause` (an end_flags bit) when some wrestler has it; returns
-// 1 when it did.
+// 1 when that decides the match, 0 when play goes on.
 // - Cause to result code: 0x08 pin 0x4000, 0x40 TKO 0x10000, 0x20 submission 0x2000, 0x1000 cage
 //   0x2000000, 0x10 over the top 0x80000, 0x100 last standing 0x800, 0x200 the guest referee
 //   0x800000, 0x400 DQ 0x20000, 0x800 ladder 0x40000.
@@ -1019,9 +1020,9 @@ s32 match_end(u32 cause) {
     if (code == result_cause::CountOut) {
         // Over the top (cause 0x10; read from the asm 2026-11-03, not trace-checked). Waits until
         // every legal man still in the fall is settled: one in the ring or on the apron must not be
-        // on its way to the floor (its animation's end place 2), one outside must be just out
-        // (flags_f1 0x01), entering (0xA3) or flagged itself. Then each flagged wrestler's fall is
-        // tallied (result_stats_record) and recorded against its pair_other; under elimination with
+        // on its way to the floor (its animation's end place 2), one outside must have another
+        // entrant to come (flags_f1 0x01), be entering (0xA3) or be flagged itself. Then each flagged wrestler's fall
+        // is tallied (result_stats_record) and recorded against its pair_other; under elimination with
         // rule 0x100000, or match type 0x400000, slot 0 going out decides at once (match_result's
         // at_once 1); otherwise tag_partner_takes_over for the last one decides whether match_result
         // runs. The bell when it returns 1.
@@ -1166,7 +1167,8 @@ static u32 f32_to_u32(f32 f) {
     return (u32)(s32)f;
 }
 
-// N64 0x80114514: the match's frame, phase 2 (play).
+// N64 0x80114514: the match's frame, by phase: 0 set-up, 1 the wait before play, 2 play, 3 one frame that starts the
+// end, 4 the end.
 void match_tick() {
     // What the draw after the last tick left for the logic: the objects' probe points.
     objects_probe_points();
@@ -1198,7 +1200,7 @@ void match_tick() {
         return;
     case 4: {
         // The end: play goes on while the timer runs; from 91 a button (0xD00F) ends it (or starts the
-        // replay under frame_bits 0x100), 271 ends it without the replay (181 in ironman); at the end
+        // replay under frame_bits 0x100), 271 ends it without the replay (181 in the attract demo); at the end
         // match flag 0x80 and the results copy (0x80097FB8) unless 0x8015920C says not to.
         if (g_match_flags[1] & match_flags1::TimeUp) {
             wrestlers_update_all(1);
@@ -1353,7 +1355,7 @@ void state_A8_referee_countout(WrestlerCtx *ctx) {
 // N64 0x80135720: the referee counting a pin or a count-out.
 // - Gets into a crouch (12168, skipped when end_pose is 2), then slaps (12933-12939) with the count on the HUD.
 // - A kick-out (the pin's state_flags 0x1F) ends in 12935, or 12940 with the near-fall message.
-// - Attacker state_flags 0x100 calls the submission (12956).
+// - Attacker state_flags 0x100 calls the rope break (12956).
 // - C-left paces the count; state_counter 0x04 chases it off (12936).
 void state_A6_referee_count(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1487,7 +1489,7 @@ void state_A6_referee_count(WrestlerCtx *ctx) {
 // - C-left: step 3 a check (base+5, twice), then step 4 (base+6, sets the attacker's state_flags 0x408 on frame 1).
 // - Other input / attacker 0x20: step 5 (base+3).
 // - Attacker 0x200: step 6 the break (base+2 once past step 1, else 12943 / 12950 by end_pose: breaking the grab and
-//   ducking back, 12950 ducking less); clears 0x200, sets 0x04, the submission message.
+//   ducking back, 12950 ducking less); clears 0x200, sets 0x04, the rope-break message.
 // - state_counter 0x04 chases it off (step 8, base+4).
 void state_A7_referee_at_hold(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1639,7 +1641,8 @@ void wrestler_set_size(Wrestler *w, s32 name, s32 bank) {
     mem_w32(w->attrs + 0x34, attr_bits);
 }
 
-// N64 0x80114DBC: resets a wrestler for a match or a run-in: spirit 50, its ids, all timers; health 255 for a run-in, else
+// N64 0x80114DBC: resets a wrestler for a match or a run-in: spirit 50, its ids, its counters, links and flags (not
+// state_timer, count_timer or aux_timer); health 255 and regions 50 for a run-in, else
 // the results kept at 0x80097FB8; the AI, stats, damage history and regeneration.
 void wrestler_reset(s32 slot, s32 roster, s32 run_in) {
     Wrestler *w = &g_wrestlers[slot];
@@ -1671,7 +1674,7 @@ void wrestler_reset(s32 slot, s32 roster, s32 run_in) {
     w->end_flags = 0;
     w->flags80 = 0;
     w->flags88 = 0;
-    w->idle_flags = 0;
+    w->tag_place_flags = 0;
     w->bonus_flags = 0;
     w->flags8a = 0;
     w->flags8c = 0;
@@ -1707,8 +1710,9 @@ void wrestler_reset(s32 slot, s32 roster, s32 run_in) {
     hit_flash(w, 0);
 }
 
-// N64 0x80115E54: a wrestler's start spot: from tables by match type (0x80146384 on), on the floor in the backstage
-// areas, in the ring or apron by the team. Empty slots at the origin on the floor.
+// N64 0x80115E54: a wrestler's start spot: from tables by match type (0x80146474 on), on the floor in the shared
+// backstage areas (20 and up), else in the ring, or on the apron for the odd slots in tag / handicap without rule 0x40
+// (no tag). Empty slots at the origin on the floor.
 void wrestler_start_place(Wrestler *w) {
     if (w->roster_id == -1) {
         w->pos = {0.0f, 0.0f, 0.0f};
@@ -1758,8 +1762,10 @@ void wrestler_start_place(Wrestler *w) {
     w->pos.z = (f32)mem_s16(spot + 2);
 }
 
-// N64 0x800ECA54: at a match start, measures one of the slot's 17 kinds of move a call (the anims' reach to the list block
-// 0x8016B350 + 136 x slot) with the wrestler stood in the ring; the kinds in 0x80145118; 1 after the last.
+// N64 0x800ECA54: at a match start and for a run-in (state 0xA3), handles one of the slot's 17 kinds of move a call,
+// with the wrestler stood in the ring; the kinds in 0x80145118; 1 after the last. Kinds 0-14: the reach and frames go
+// to the list block 0x8016B350 + 136 x slot. Kinds 15 / 16 (moves 265 / 266) are not measured (both stay 0): the move
+// gets flag 0x2000000 unless its animation + 1 ends on the floor (player +6 == 2); ai_decide_ring_edge tests that flag.
 s32 move_metrics_measure(s32 slot) {
     Wrestler *w = &g_wrestlers[slot];
     u32 lists = A_AI_MOVE_REACH + 136u * (u32)slot;
@@ -1829,7 +1835,8 @@ s32 move_metrics_measure(s32 slot) {
     return 0;
 }
 
-// N64 0x801308FC: clears the frame record counters and points the record's two halves at its buffer.
+// N64 0x801308FC: clears the replay bits (g_frame_bits) and the replay record's position (0x801593F8), and points the
+// record's wrestler and object parts at its buffer (+0, +28800).
 void match_buffers_reset() {
     g_frame_bits = 0;
     mem_w32(0x801593F8, 0);
@@ -1838,8 +1845,9 @@ void match_buffers_reset() {
     mem_w32(A_REPLAY_OBJECTS, buffer + 28800);
 }
 
-// N64 0x8013140C: plays a recorded frame back (the 600-frame record at 0x80159408), for a pause's replay and the end
-// replay: the wrestlers' poses and sounds, the crowd and lights (host), the objects; the loop counts round. Rendering only.
+// N64 0x8013140C: plays a recorded frame back (frame 0x80159408 of the 600-frame records at *0x801593E8, wrestlers, and
+// *0x801593EC, objects), for a move's instant replay and the end replay: the wrestlers' poses and sounds, the breakable
+// tables (host), the objects; the loop counts round. Rendering only.
 void match_frame_extras() {
     u16 recorded_cam = (u16)mem_u32(0x80159410);
     if (g_frame_bits & frame_bits::ReplayFirstFrame) {
@@ -1959,7 +1967,8 @@ void match_frame_extras() {
 // - Moving between areas (match flag 0x02): each at the new area's door by the order 0x80159608 (0x100 running in,
 //   0x200 / 0x400 the pair walking in), a run-in going on.
 // - A new match: each reset and measured, its role from the match type (referee, manager, run-in, team), start spot,
-//   then the run-ins held back, tag / royal rumble set-up.
+//   then the run-ins held back, the elimination entrants or line-ups, random health and spirit in the demo, the slots'
+//   pads made 0-based, and the elimination tallies set up.
 void match_init_wrestlers() {
     s32 arena = mem_s32(A_ARENA);
     u32 order = A_AREA_CHANGE_ORDER;
@@ -2245,13 +2254,13 @@ s32 match_entrance_running() {
     return 0;
 }
 
-// N64 0x80131BA0: 1 while g_frame_bits 0x02 (play paused / HUD hidden) is set.
+// N64 0x80131BA0: 1 while g_frame_bits 0x02 (a replay is playing, HUD hidden) is set.
 s32 match_hud_hidden() {
     return (g_frame_bits & frame_bits::Replaying) != 0 ? 1 : 0;
 }
 
 // N64 0x80131BB4: g_frame_bits bit 18 (0x40000); nm_frame.cpp sets it on frames where the counter 0x80159418 is 0
-// (in the per-frame object replay loop) and clears it otherwise. For match_draw.
+// (match_frame_extras, once a frame after its object loop) and clears it otherwise. For match_draw.
 s32 replay_new_frame() {
     return (s32)((g_frame_bits >> 18) & 1);
 }

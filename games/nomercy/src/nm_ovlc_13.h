@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_13.cpp: ovl_c (the menus) 0x80114CBC-0x80115E0C: the wrestler-select screen's match card
 // panel (the slot frames with portraits, names, player labels, title-holder marks and the match-style decorations,
 // or the "n / total" pick counter), a fitted string drawer, a 32 x 16 icon drawer and the match title line.
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

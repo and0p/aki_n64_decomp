@@ -1,7 +1,7 @@
 // ovl_a (0x800E0C84-0x800E20C4): display-list builders that load a resource-cache image's palette, a text
 // bitmap (whole or a band of rows) or an arbitrary texture tile, a resource-cache counter, and the menu camera
 // path player: six keyframed channels (eye x/y/z, target x/y/z) moved between named camera positions.
-// Static decomp from the asm, not yet run against a recording; nothing calls these yet.
+// Nothing calls these yet.
 #include "nm_ovla_07.h"
 #include "nm_main_mesh_tex.h"
 #include "nm_main_text_objects.h"

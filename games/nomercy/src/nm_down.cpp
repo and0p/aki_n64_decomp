@@ -11,7 +11,7 @@ enum : u32 {
     A_MASH_RAW = 0x80159430,      // s32[4]: raw presses (ops 2 / 3)
     A_MASH_COOLDOWN = 0x80159440, // s32[4]: frames since the last counted press
     A_HEAT_BANDS = 0x801461E4,    // s16 pairs: finisher_heat bands for the pin's escape time (op 1)
-    A_PIN_HOLD_TICK = 0x801591D0, // s32[4]: frames in a submission hold since the last damage tick
+    A_PIN_HOLD_TICK = 0x801591D0, // s32[4]: frames in a pin from a move (0x4B) since its last damage tick
 };
 
 }  // namespace
@@ -28,7 +28,7 @@ enum : u32 {
 // - op 7: held upside down.
 // - op 8 (no caller): like ops 11+ returns the caller's leftover a3 (kept as stops).
 // - op 10: hanging on the cage.
-// Never below 0. The hold ops (3-7, 10) are read from the code and not trace-checked.
+// Never below 0. Ops 3, 5, 6 and 7 agree with recorded calls; 4 and 10 are read from the code only.
 s32 escape_time(Wrestler *w, Wrestler *other, s32 op) {
     s32 time = 0;
     switch (op) {
@@ -162,10 +162,11 @@ s32 damage_history_ratio(const Wrestler *w, s32 *hits, s32 *ratio) {
 // N64 0x80132C30: the mash counter (per slot: presses 0x80159420, raw presses 0x80159430, the
 // cooldown 0x80159440).
 // - op 0: resets.
-// - op 1: counts a press of A / B / L / R once the cooldown is 2 or more (so presses at least 2
-//   frames apart), toward a threshold by state (8 in 0x47; in the pin 0x45 / 0x4B by the referee's
-//   count: 2, 1, then every press, and once the count's clock is past 15 none), returning 2 below
-//   it, else 1 (3 at threshold 0, 4 at -1) with the count reset.
+// - op 1: counts a press of A / B / L / R once the cooldown is 2 or more (so presses at least 3
+//   frames apart: the two frames after a counted one are ignored), toward a threshold by state (8 in
+//   0x47; in the pin 0x45 / 0x4B by the referee's
+//   count: 2 at 0, 1 at 1, and at 2 every press: threshold 0, or -1 once the count's clock is past
+//   15), returning 2 below it, else 1 (3 at threshold 0, 4 at -1) with the count reset.
 // - op 2: counts raw presses (returns 2 on one).
 // - op 3: returns them.
 s32 mash_count(Wrestler *w, u16 pressed, s32 op) {
@@ -223,8 +224,8 @@ s32 mash_count(Wrestler *w, u16 pressed, s32 op) {
     return 1;
 }
 
-// N64 0x80132E24: the time down counts down one, and one more when the mash counter counts a
-// press. Returns 1 once it is below 0.
+// N64 0x80132E24: the time down counts down one, and one more when the mash counter reaches its
+// threshold (every 4 counted presses, 8 in 0x47). Returns 1 once it is below 0.
 s32 recover_tick(Wrestler *w, u16 pressed) {
     w->escape = (s16)(w->escape - 1);
     if (mash_count(w, pressed, 1) == 1)
@@ -232,8 +233,8 @@ s32 recover_tick(Wrestler *w, u16 pressed) {
     return w->escape < 0 ? 1 : 0;
 }
 
-// N64 0x800ED954: whether a downed wrestler's stay-down roll may run: not for an eliminated-rules
-// wrestler on the floor (type 0x4000, rule 0x400, flags_e9 0x10); with end_flags 0x41 only when
+// N64 0x800ED954: whether a downed wrestler may roll for the dazed get-up (kind 7): not for an
+// eliminated-rules wrestler on the floor (type 0x4000, rule 0x400, flags_e9 0x10); with end_flags 0x41 only when
 // 0x02 is set.
 s32 down_count_allowed(const Wrestler *w) {
     if ((g_match_type & match_type::Elimination) && (g_match_rules & match_rules::OverTheTop) && (w->flags_e9 & flags_e9::Legal) && (w->location & location::OnFloor))
@@ -267,7 +268,7 @@ s32 wait_for_diver(const Wrestler *w) {
 }
 
 // N64 0x8013026C: for a dazed-turn animation flags88 0x01 (run again); else the end bookkeeping
-// and, lying (end pose 20-47), that pose's lying animation at speed 1 (0x8014DA98: poses 20-43 ->
+// and, lying (end pose 20-47), that pose's lying animation in posing mode 1 (0x8014DA98: poses 20-43 ->
 // 12877-12900, 44 -> 12202, 45 -> 12227 (the slouched poses), 46 / 47 -> 12520 / 12521; untagged).
 void lying_anim_settle(Wrestler *w) {
     if (dazed_turn_target(w, nullptr)) {
@@ -340,12 +341,13 @@ void get_up_finish(WrestlerCtx *ctx) {
 // N64 0x800E7FC0: lying down (state 0x31).
 // - Step 0: counts the knockdown, sets the time down (escape_time op 0; 15 after a lost fall
 //   without 0x02), flags8c 0x200 turns into a stay-down (0x100, state_counter 0x02), resets the
-//   mash counter, and unless staying, interrupted, fresh (flags_f1 0x01), slouched, or flags8c
-//   0x800, with down_count_allowed and a roll of kind 7 toggles the stay-down choice (flags8c
-//   0x100, state_counter 0x01).
+//   mash counter, and unless staying, interrupted, eliminated with the
+//   next entrant still to come (flags_f1 0x01), slouched, or flags8c 0x800,
+//   with down_count_allowed a passed roll of kind 7 toggles flags8c 0x100; turned on
+//   (state_counter 0x01) the wrestler gets up dazed at once (steps 4-6).
 // - Step 1: flags80 0x09, the lying animation of the end pose (46 / 47 by the side when not
 //   lying), end_flags 0x02 after 0x01.
-// - Step 2: a stay-down (state_counter 0x01) goes to step 4; else the long lying animation
+// - Step 2: the dazed get-up (state_counter 0x01) goes to step 4; else the long lying animation
 //   (12877 / 12878, mode 6) and under rule 0x400 on the floor the elimination (end_flags 0x10,
 //   flags80 0x01).
 // - Step 3: bounds; with the match flag 0x40 (the end) end_flags 0x04 stands up at once, else the
@@ -357,8 +359,9 @@ void get_up_finish(WrestlerCtx *ctx) {
 //   0x02), which ends once the opponent is no longer running. There is no weapon test here: a
 //   weapon ground attack reaches it only through 0x63 (strike_hit_test), and nothing in this state
 //   reads a button to dodge or reverse one.
-// - Steps 4-6 (stay-down): the dazed-turn check, the slumped pose 12162 / 12163 (by flags8a
-//   0x01), bounds and move_event 512.
+// - Steps 4-6 (the dazed get-up, also from taunt_stir_check): lying_anim_settle, then 12162 / 12163
+//   (by flags8a 0x01; both end in pose 4), bounds and move_event 512, which settles into 0x32, where
+//   the time down counts on.
 // - Steps 7-8: the prone roll to dodge an aerial attack (12107; 12108 the roll to the left with
 //   flags8a 0x01; 12106 when the attacker's move record has 0x10), bounds and move_event 129.
 void state_31_down(WrestlerCtx *ctx) {
@@ -378,7 +381,7 @@ void state_31_down(WrestlerCtx *ctx) {
             w->state_counter |= 2;
         }
         mash_count(w, 0, 0);
-        if (!(w->state_counter & 2) && !match_can_interrupt() && !(w->flags_f1 & flags_f1::NextEntrantPending) && !(w->flags80 & flags80::Sitting) &&
+        if (!(w->state_counter & 2) && !match_play_stopped() && !(w->flags_f1 & flags_f1::NextEntrantPending) && !(w->flags80 & flags80::Sitting) &&
             !(w->flags8c & flags8c::Beaten) && down_count_allowed(w) && chance_roll(w, nullptr, 7)) {
             if (w->flags8c & flags8c::StayDown) {
                 w->flags8c &= (u16)~flags8c::StayDown;
@@ -495,7 +498,7 @@ void state_31_down(WrestlerCtx *ctx) {
 // - Step 1: slides (8) with flags8a 0x6000 until the animation ends, then R held (and no pause)
 //   goes into the ready crouch (12171, step 2) else step 3.
 // - Step 2 (the crouch): the opponent switch, turning toward the opponent (113 a frame), the stick
-//   goes to the weapon state 27 step 2, L (not flags_e9 0x01) the backward dodge roll out of the
+//   goes to the taunt state 27 (0x1B) step 2, L (not flags_e9 0x01) the backward dodge roll out of the
 //   crouch 12172 (step 5); while R is held the allowance counts down (past it, step 3), A starts
 //   the grapple attempt 0x50 at step 7, B the get-up strike 0x25; releasing R goes to step 3.
 // - Step 3: standing up from a crouch (12157) turning toward the opponent over the animation's
@@ -516,7 +519,7 @@ void state_4F_get_up(WrestlerCtx *ctx) {
         if (w->anim_frames_left > 0)
             break;
         anim_end_apply(w);
-        if (!match_can_interrupt() && (ctx->buttons & btn::R)) {
+        if (!match_play_stopped() && (ctx->buttons & btn::R)) {
             wrestler_set_anim(w, 12171, 1);
             w->state_step = w->state_step + 1;
             break;
@@ -603,14 +606,15 @@ void wrestler_pair_set_state_now(Wrestler *w, s32 state_a, Wrestler *other, s32 
 //   move) with its style animation (state 68: the animation + 2).
 // - Step 1: holds it (flags80 0x140): after the first frame (state_flags 0x80) a lost fall (the
 //   defender's end_flags 0x01 without 0x02) ends the count (state_flags 0x08, the defender's
-//   cleared), R pressed or a pause lets go (0x01; the defender gets 0x40); when the animation ends
-//   or the count is over (bits 0x13) the end animation: + 6 broken up (0x10 BrokenUp), + 4 the
+//   cleared), R pressed or match_play_stopped lets go (0x01; the defender gets 0x40). With an outcome set
+//   (bits 0x1F), at once when let go, kicked out or broken up (0x13), else (count done, rope break)
+//   when the animation ends, the end animation: + 6 broken up (0x10 BrokenUp), + 4 the
 //   count done (0x08 Defeated), + 2 otherwise (let go 0x01, kicked out 0x02, rope break 0x04),
 //   mode 6 (state_flags 0x20, step 2).
-// - Step 2: sfx 1 at the event-2 frame, the finisher effects, then unpaired into the end pose
+// - Step 2: sfx 1 at the event-2 frame, move_table_break, then unpaired into the end pose
 //   (broken up) or 0x30.
-// - Step 3 (the roll-up from 0x4A): follows the defender's joint 0 horizontally (y of the delta
-//   zeroed), then faces back for a move with record flag 0x100000, picks the side (dir 3 / 1) and
+// - Step 3 (0x44 after a dive that lands in a pin, state_79_dive): follows the defender's joint 0 horizontally (y of
+//   the delta zeroed), then faces back for a move with record flag 0x100000, picks the side (dir 3 / 1) and
 //   plays 12298 / 12268 (on all fours, dazed; 12298 the offset variant) into step 1.
 void state_44_pin_attacker(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -636,7 +640,7 @@ void state_44_pin_attacker(WrestlerCtx *ctx) {
                 w->state_flags = state_flags::Defeated;
                 d->state_flags = 0;
             }
-            if (!(w->state_flags & state_flags::Outcome) && ((ctx->pressed & btn::R) || match_can_interrupt())) {
+            if (!(w->state_flags & state_flags::Outcome) && ((ctx->pressed & btn::R) || match_play_stopped())) {
                 w->state_flags |= state_flags::LetGo;
                 d->state_flags |= state_flags::Released;
             }
@@ -689,22 +693,24 @@ void state_44_pin_attacker(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x80113860: being pinned or held (states 0x45 and 0x4B; 69 and 75 the hold forms).
+// N64 0x80113860: being pinned (states 0x45, 69, from a cover or a dive, and 0x4B, 75, from a move).
 // - Step 0: flags80 0x180, the attacker's style animation + 1 (in 69 its animation + 1 and
 //   move_link -1 unless state_counter 0x01), the hold's damage clock cleared, the escape time
 //   (escape_time op 1, at least 15), pin_count + 1, flags8a 0x400 under rule 0x20 for a legal pin,
 //   the mash counter reset.
 // - Step 1: mashing (mash_count: one, two or three frames off a press) and the count down; past it
 //   the kick-out (held at 0 while in_byte, the stick, is set): the attacker's state_flags 0x02, the
-//   generic move 19 copied in with its spirit exchange. In a hold (75) damage every 30 frames.
-//   When the pair's bounds hit a rope under rule 0x02 in the ring, the rope break (the attacker's
-//   state_flags 0x04, or 0x100 under match type 0x80000, with the HUD message). The attacker's end
-//   bits (0x20) start the end animation (+ 7 broken up, + 5 counted, + 3 otherwise: let go, kicked
+//   generic move 19 copied in with its spirit exchange. In 0x4B (75, the pin from a move) damage every 31 frames.
+//   When the pair's bounds hit a rope under rule 0x02 in the ring, the rope break: the attacker's
+//   state_flags 0x100 under match type 0x80000, else 0x04, with the HUD message when both are in play. The attacker's
+//   end bits (0x20) start the end animation (+ 7 broken up, + 5 counted, + 3 otherwise: let go, kicked
 //   out, rope break; mode 6).
-// - Step 2: the finisher effects, then under rule 0x80000 straight to 0x30 (end_flags 0x03
-//   cleared), else the end pose when counted, on a raised place, or after a move with record flag
-//   0x04 or let go (state_flags 0x40), else 0x30 with flags8a 0x10.
-// - Step 3 (the roll-up): 12901, damage from the roller (rec_c; x 1.25 with its flags_ea 0x80).
+// - Step 2: move_table_break, then under rule 0x80000 straight to 0x30 (end_flags 0x03
+//   cleared), else the end pose when out of the fall (end_flags 0x01) or, in 0x4B only, on the
+//   floor or a raised place, after a move with record flag 0x04 or let go (state_flags 0x40); else
+//   0x30 with flags8a 0x10.
+// - Step 3 (0x45, landed on by a dive that ends in a pin, state_79_dive): 12901, damage from the diver
+//   (rec_c; x 1.25 with its flags_ea 0x80, a dive off a ladder).
 // - Step 4: turns a quarter from the attacker's facing, then restarts at step 0 with
 //   state_counter 0x01.
 void state_45_pin_defender(WrestlerCtx *ctx) {
@@ -844,11 +850,14 @@ void state_45_pin_defender(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8013F9DC: the attacker's get-up after a grapple move (state 0x4E).
+// N64 0x8013F9DC: getting up after an animation that ends crouched or lying (state 0x4E, from
+// state_30_settle without flags8a 0x10): the attacker after a grapple move, a diver, one that dropped
+// down for a runner to hop over.
 // - Steps 0-1: the get-up animation (mode 6); at its last frame the ready crouch 12171 (idle
 //   crouch) and step 3.
-// - Step 3, a one-frame window: a pause stands at once; the stir / pick-up of the opponent
-//   (input_stir, flags8a 0x08); the stick goes to the taunt state 27 (0x1B) step 2; C-left the
+// - Step 3, a one-frame window: a pause stands at once; the ground grapple on the opponent
+//   (input_stir, 0x46 / 0x47, flags8a 0x08); the stick goes to the taunt state 27 (0x1B) step 2;
+//   C-left the
 //   referee's call (input_c_left); else standing up from the crouch (12157, turning toward the
 //   opponent over the animation) and step 4 (move_event).
 // - The slide (4) and bounds (2) every frame except when step 3 leaves early (stir, the stick,
@@ -871,7 +880,7 @@ void state_4E(WrestlerCtx *ctx) {
         w->state_step = w->state_step + 1;
         [[fallthrough]];
     case 3:
-        if (!match_can_interrupt()) {
+        if (!match_play_stopped()) {
             if (input_stir(w, ctx->rec_a, ctx->buttons)) {
                 w->flags8a |= flags8a::FromCrouch;
                 return;
@@ -926,8 +935,8 @@ enum : u32 {
 };
 
 // N64 0x800EBCA8: which side of a lying wrestler `angle` (the approacher's facing to it) comes
-// from: 0 head-on (within 512 of its facing), 2 from behind (1537 or more off), else 3 / 1 by the
-// sign; the sides swap by two for a wrestler lying face up (flags8a 0x01).
+// from: 0 from behind (within 512 of its facing), 2 from in front (1537 or more off), else 3 / 1 by
+// the sign; the sides swap by two for a wrestler lying face down (flags8a 0x01).
 s32 cover_side_pick(const Wrestler *lying, s32 angle) {
     s32 angle_off = angle_diff(lying->facing, angle);
     s32 side;
@@ -950,7 +959,8 @@ u16 keep_in_bounds_pair_c(Wrestler *w, Wrestler *other, f32 scale, Vec3 *pts3, u
     return keep_in_bounds(w, other, nullptr, scale, nullptr, pts3, nullptr, 0, joints, 1);
 }
 
-// N64 0x80132374: the walk to a spot beside a lying opponent as a quadratic curve.
+// N64 0x80132374: the walk to a spot, round the opponent (rec_a), as a quadratic curve: beside a lying
+// opponent (0x36, 0x38, 0x42, 0x46) or to the foot of the ladder (0xAA).
 // - Planning (`advance` 0): with the opponent at O, the walker at W and the spot at T, the middle
 //   control point B lies at the mean of |OW| and |OT| from O along the angle half-way between
 //   them; the first A at |BW| beyond W along the B -> W direction, the last C at |BT| beyond T
@@ -1007,18 +1017,18 @@ s32 ground_approach_plan(WrestlerCtx *ctx, const Vec3 *target, s32 advance) {
 }
 
 // N64 0x80112FE0: the cover from standing (L over a lying opponent; paired with 0x43).
-// - Step 0: the walk animation (anim_pick 0, or 12173 under flags8a 0x08) with flags80 0x01 and
-//   flags8a 0x100.
+// - Step 0: the walk animation (anim_pick 0) with flags80 0x01 and flags8a 0x100, or under flags8a
+//   0x08 only 12173.
 // - Step 1: picks the side (cover_side_pick -> dir), the spot beside the opponent (the (x, z) pair
-//   at 0x80146330 per side, negated for one lying face up, turned by its facing) and the facing to
-//   turn to (0x8014D1D8 per side plus the opponent's facing, + 2048 face up), and plans the walk
+//   at 0x80146330 per side, negated for one lying face down, turned by its facing) and the facing to
+//   turn to (0x8014D1D8 per side plus the opponent's facing, + 2048 face down), and plans the walk
 //   (ground_approach_plan).
 // - Step 2: walks the curve and turns (113 per frame); when both are done, crouching down beside
 //   the opponent (12168, speed 2) unless flags8a 0x08.
-// - Step 3: at the animation's end, a face-up opponent gets the cover 12358 + 2 * dir and
-//   state_flags 0x01, else step 5.
+// - Step 3: at the animation's end, a face-down opponent is first turned over (12358 + 2 * dir,
+//   state_flags 0x01), else step 5.
 // - Step 4: waits for the end, then wrestler_set_step -1.
-// - Step 5: state_flags 0x02 on the opponent, 12256 + 10 * dir (a turn-over).
+// - Step 5: state_flags 0x02 on the opponent, 12256 + 10 * dir (the cover).
 // - Step 6: bounds and move_table_break; on the animation's last frame state_flags 0x04 on the
 //   opponent (which then pairs both into 0x44 / 0x45).
 void state_42_cover_from_standing(WrestlerCtx *ctx) {
@@ -1101,11 +1111,11 @@ void state_42_cover_from_standing(WrestlerCtx *ctx) {
 // N64 0x80113308: the lying wrestler being covered from standing (paired with 0x42); flags80 0x09
 // every frame.
 // - Step 0: lying_anim_settle.
-// - Step 1: state_flags 0x02 (turned over) -> step 3; 0x01 (covered) plays the attacker's
-//   animation + 1 (speed 6).
+// - Step 1: state_flags 0x02 (the cover starts) -> step 3; 0x01 (being turned over, it lies face
+//   down) plays the attacker's animation + 1 (speed 6).
 // - Step 2: at its end pose_lying_set_flags, anim_end_apply and wrestler_set_step -1.
-// - Step 3: once turned over (0x02) plays the attacker's animation + 1 (speed 1 when also
-//   covered, else 6).
+// - Step 3: once the cover starts (0x02) plays the attacker's animation + 1 (speed 1 when it was
+//   turned over first, 0x01, else 6).
 // - Step 4: bounds, move_table_break; state_flags 0x04 pairs the attacker into 0x44 and itself
 //   into 0x45 (the pin).
 void state_43_pin_start(WrestlerCtx *ctx) {
@@ -1150,8 +1160,8 @@ void state_43_pin_start(WrestlerCtx *ctx) {
         return;
     }
 }
-// N64 0x800E97B8: state 0x63, hit while lying (a weapon ground attack, a dive): flags80 0x09 every
-// frame.
+// N64 0x800E97B8: state 0x63, hit while lying (a ground attack: 0x61 bare-handed, 0x28 with a weapon,
+// 0x62 running; or a dive): flags80 0x09 every frame.
 // - Step 0: the damage (apply_damage by rec_c) adds to down_damage, the damage total, and
 //   down_hits, the number of hits, goes up by one.
 // - Step 1: one sitting up or on all fours (flags80 0x10) hit by an attacker in 0x61 (the
@@ -1163,8 +1173,9 @@ void state_43_pin_start(WrestlerCtx *ctx) {
 //   +1 when facing away from the opponent (|angle_diff| >= 1025): 12205 slower fall back, 12230
 //   more violent, 12219 light reaction from behind, 12244 hit hard on all fours. Else by finisher
 //   heat (below 11, 11-30, above) 12901-12903 (12904-12906 with flags8a 0x01).
-// - Step 2: kept in bounds; when it ends, down again (0x31 at step 1): unless staying or the
-//   aftermath took over, the escape time anew with flags8c 0x4000, else 15 less.
+// - Step 2: kept in bounds; when it ends, down again (0x31 at step 1): unless the aftermath took
+//   over, the escape time anew with flags8c 0x4000, else 15 less. One that stayed sitting too: the
+//   state_counter 0x01 test here never holds, as wrestler_set_state_now has just cleared it.
 void state_63_hit_while_down(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->flags80 |= (flags80::Busy | flags80::Down);
@@ -1311,8 +1322,8 @@ void state_17_on_ropes(WrestlerCtx *ctx) {
 // - Step 1, when it ends on the apron: the damage as generic move 18 and the stun (0x30, count_timer
 //   the escape time, the mash count reset).
 // - Step 1, when it ends on the floor: generic move 23 / 24 / 17 (12908 / 12909 / else) and the
-//   damage, then lying (12162 / 12163 face down, step 2) on the floor below 25 health when a count may
-//   run, else wrestler_settle_pose.
+//   damage, then on the floor below 25 health, when down_count_allowed, the dazed get-up (12162 /
+//   12163 face down, step 2; into 0x32), else wrestler_settle_pose.
 // - Step 2: the slide (8.0), bounds, and at the end of the events (0x200) the escape time and mash
 //   count.
 void state_70_over_ropes(WrestlerCtx *ctx) {
@@ -1411,8 +1422,8 @@ void state_70_over_ropes(WrestlerCtx *ctx) {
 // N64 0x80133CC0: state 0x38, picking a downed opponent up (paired with 0x39; flags80 0x01, flags8a
 // 0x100).
 // - Step 0: anim_pick's walk over.
-// - Step 1, the plan: to the side of it the wrestler already is on (80 out; 9 along, 0 for one sitting,
-//   -9 when it lies face down and is not sitting), facing a quarter turn in from it; pickup_anims the
+// - Step 1, the plan: to the side of it the wrestler already is on (80 out; 9 along, 0 for one sitting
+//   not face down, -9 for one face down not sitting), facing a quarter turn in from it; pickup_anims the
 //   row (0x8014DC50: start 12248/12250/12254/12252, lift, finish, finish with state_flags 0x02, let-go;
 //   0x8014DC78 for one sitting: lift 12206/12208/12233/12231, finish, finish with 0x02; row = side + 2
 //   when face down). 0x39 plays each one + 1.
@@ -1543,13 +1554,14 @@ void state_38_pickup_attacker(WrestlerCtx *ctx) {
 // N64 0x80134114: state 0x39, being picked up.
 // - Step 0: lying_anim_settle.
 // - Step 1 (flags80 0x01): waits for 0x38's state_flags 0x01, then plays the animation one on from the
-//   attacker's. Unless in finisher mode on either side (flags_ee 0x04) or flags_e9 0x01, with health
-//   below 129, chance_roll kind 11 is the reversal (state_flags 0x02 on the attacker). One sitting (the
-//   attacker's 0x08) goes to step 3.
+//   attacker's. Unless only the attacker is in finisher mode (flags_ee 0x04), or it has flags_e9
+//   0x01 itself, with health below 129, chance_roll kind 11 is the reversal (state_flags 0x02 on the
+//   attacker). One sitting (the attacker's 0x08) goes to step 3.
 // - Step 2: at its end the attacker's next + 1 (step 6 on its let-go, 0x04).
 // - Step 3: at its end the same; on the attacker's 0x10 the move 0x54 or, 750 in 1000 not, 0x55.
 // - Step 4, at its end: on 0x10 held in the attacker's squatting rear grapple (11910, being grappled in
-//   a squat; takes the attacker's facing); reversed the stun 0x30; else settles.
+//   a squat; takes the attacker's facing); reversed 0x30 (SettleAfterAnimation); else settles by its
+//   end pose (wrestler_settle_pose).
 // - Step 5: own style 0, the pair goes to 0x5F / 0x60 (flags78 0x880, 0x884 for move 85).
 // - Step 6: at its end back to lying (0x31 step 1).
 void state_39_pickup_defender(WrestlerCtx *ctx) {
@@ -1621,9 +1633,9 @@ void state_39_pickup_defender(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8001A6AC (main segment): a wrestler starts to show blood, under rule 0x800, unless the match has
-// it off (match_a +0x458): the blood marks on its two textures (texture_stamp_layer: left to the host),
-// the model's flag 0x20 and a mark timer of 7.
+// N64 0x8001A6AC (main segment): a wrestler starts to show blood, under rule 0x800, except while the
+// match is reloaded for an area change (A_AREA_RELOADING): the blood marks on its two textures (texture_stamp_layer:
+// left to the host), the model's flag 0x20 and a mark timer of 7.
 void blood_stamp_apply(s32 slot) {
     if (mem_s32(A_AREA_RELOADING) != 0 || !(g_match_rules & match_rules::Bleeding))
         return;
@@ -1694,7 +1706,8 @@ void state_2F_bleeding(WrestlerCtx *ctx) {
 //   lying flat face down to the hold.
 // - In finisher mode at one lying flat: the attacker's finisher for that move when its attrs +60 bit
 //   allows (236 / 238 / 240 / 242 to 155-158).
-// - On a reversal (ground_side 0x10): the victim's bit decides and it is the victim's own move.
+// - With ground_side 0x10 (started with A+B held in finisher mode, input_stir): the attacker does the
+//   opponent's own move for that place, or the opponent's finisher when the opponent's bit allows.
 // - Returns 1 with the victim's answer (the move + 1) when it reversed or escapes (ground_side 0x08,
 //   state_flags 0x10): 0x47 goes to 0x46's counter.
 static s32 ground_grapple_start(Wrestler *w, Wrestler *o) {
@@ -1725,8 +1738,9 @@ static s32 ground_grapple_start(Wrestler *w, Wrestler *o) {
     return 0;
 }
 
-// N64 0x80136FBC: a press of A, B, L or R by one being taken (not in finisher mode against a normal
-// attacker, nor flags_e9 0x01) gets one try, ground_side 0x04: chance_roll kind 0 is a reversal, 0x08.
+// N64 0x80136FBC: a press of A, B, L or R by one being taken (not when only the attacker is in
+// finisher mode, nor for a ringside ally, flags_e9 0x01) gets one try, ground_side 0x04: chance_roll
+// kind 0 is a reversal, 0x08.
 static void ground_grapple_defend(Wrestler *w, Wrestler *o, u16 pressed) {
     if (!(w->flags_ee & flags_ee::FinisherMode) && (o->flags_ee & flags_ee::FinisherMode))
         return;
@@ -1754,9 +1768,9 @@ static s32 recover_tick_ground(Wrestler *w, u16 pressed, s32 stay) {
     return 1;
 }
 
-// N64 0x80136240: state 0x46, a ground grapple on a downed opponent (0x47), or with flags8a 0x08 already at
-// it.
-// - Step 0: the walk.
+// N64 0x80136240: state 0x46, a ground grapple on a downed opponent (0x47). With flags8a
+// 0x08 (FromCrouch: straight from the get-up crouch, 0x4E) it is crouched already.
+// - Step 0: the walk's animation (12173 with flags8a 0x08).
 // - Step 1, the place: ground_side 0x01 if at its head (upper body) side, 0x02 if it lies face down;
 //   80, 110, 130, 140 or 150 along it (flags80 0x10 sitting; ground_side 0x20 a drag). The head side
 //   is behind its facing face up and ahead of it face down; ground_grapple_start's table and the RAM
@@ -1938,7 +1952,8 @@ void state_46_ground_grapple_approach(WrestlerCtx *ctx) {
 // - Step 2: follows, events 6656.
 // - Step 3: the attacker's animation + 1.
 // - Step 4, being dragged: recover_tick_ground gets it free (state_flags 0x10).
-// - Step 5, at the end: state_flags 0x08 lying (0x31 step 1), else the stun 0x30.
+// - Step 5, at the end: state_flags 0x08 lying (0x31 step 1), else 0x30 (SettleAfterAnimation)
+//   with flags8a 0x10 (SettleGetUp: from a lying pose it gets up).
 void state_47_ground_grappled(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -2136,12 +2151,13 @@ void state_25_getup_attack(WrestlerCtx *ctx) {
     move_event(ctx, 0);
 }
 
-// N64 0x800E848C: state 0x32, dazed on its feet after a get-up, walkable and timed-pressable.
+// N64 0x800E848C: state 0x32, dazed on its feet after an animation that ends in pose 4 (the dazed get-up
+// of 0x31 steps 4-6, lifted off the mat, a lock-up let go on the apron), walkable and timed-pressable.
 // - On the apron (location 0x02): leaning forward on the ropes hurt (12558, facing in, no walking).
 // - Else: the dazed idle (12556, walk_step at 4).
-// - The time down (recover_tick; the stay-down input holds it at 0) or a lost match (end_flags 0x04)
-//   ends it: the comical head smack shaking the daze off (12557), or on the apron getting up off the
-//   ropes (12559).
+// - The time down (recover_tick; the stay-down input holds it at 0), or the match over with this
+//   wrestler the winner (end_flags 0x04), ends it: the comical head smack shaking the daze off (12557), or on the apron
+//   getting up off the ropes (12559).
 // Was state_32_ropes_lean, the apron case only.
 void state_32_dazed(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -2193,8 +2209,8 @@ void state_32_dazed(WrestlerCtx *ctx) {
 }
 
 // N64 0x800EAAE4: state 0x97, spinning a dazed opponent (input_c_left_held within 85, L: input_l): it is
-// given a facing to end on, to the attacker or away by which is nearer, and the way round picks 12560 / 12561. The
-// attacker turns to face it over 6 frames, then the events.
+// given a facing to end on, away from the attacker if it faces the attacker, else toward it (a turn of a quarter to
+// a half), and the way round picks 12560 / 12561. The attacker turns to face it over 6 frames, then the events.
 void state_97_spin_dazed(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -2219,9 +2235,9 @@ void state_97_spin_dazed(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EAC40: state 0x98, the dazed one spun: to the facing 0x97 set over 20 frames; if it was slapping
-// the daze off (12557) to its end, anim_pick 1. After 21 frames still dazed (0x32) if it was stumbling (12556),
-// else standing.
+// N64 0x800EAC40: state 0x98, the dazed one spun: 1/20 of the turn to the facing 0x97 set each frame, for
+// 21 frames, so it ends one step past it; if it was slapping the daze off (12557) to its end, anim_pick 1. After the
+// 21 frames still dazed (0x32) if it was stumbling (12556), else standing.
 void state_98_spun(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     state_bounds(w, ctx->rec_a, nullptr, 0);
@@ -2344,7 +2360,8 @@ void state_3F_corner_reversal(WrestlerCtx *ctx) {
 }
 
 // N64 0x8010ED30: hung upside down in the corner (12076, placed by dir, frame_flags 0x08 every frame) until
-// recover_tick or the match's end; then dropped off, landing awkwardly (12081).
+// recover_tick, or once the match is over if it won the fall (end_flags 0x04); then dropped off, landing
+// awkwardly (12081).
 void state_34_held_upside_down(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {

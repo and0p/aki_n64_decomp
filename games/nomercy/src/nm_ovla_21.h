@@ -1,7 +1,7 @@
 // ovl_a 0x800F0748-0x800F1B8F (shared menu / mode code, first overlay slot): the keyframed image layouts (seven
 // screens of animated / scaled / rotated images), the large font (file 474, 24-pixel glyphs) rendered into text slots,
 // the "Chapter N" string, a text squeezed to a width, a 4-pixel-wide line as a quad, an integer to decimal string, and
-// a value plate (texture 473 with numbers). Static decomp, not yet run against a recording; nothing calls these yet.
+// a value plate (texture 473 with numbers). Nothing calls these yet.
 #pragma once
 #include "nm_funcs.h"
 

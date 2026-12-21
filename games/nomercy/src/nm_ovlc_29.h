@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_29.cpp: ovl_c 0x801278DC-0x80128D2C, menu item drawers: the labelled value field
 // (kind 0x51: a name / number / list choice in a box, with its open drop-down list), the Pay Per View card header
-// rows as items (kind 0x88), and the option row (kind 0x55: label, value, side caps). Static decomp, not yet run
-// against a recording.
+// rows as items (kind 0x88), and the option row (kind 0x55: label, value, side caps).
 #pragma once
 #include "nm_funcs.h"
 

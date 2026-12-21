@@ -1,6 +1,7 @@
 // wm_main_arena.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_arena.cpp; checked against the
 // machine code only.
 #include "wm_funcs.h"
+#include "wm_libultra.h"
 
 namespace wm2000 {
 
@@ -578,4 +579,100 @@ void func_8001E7F0_rec_set(u32 rec, s16 kind, s16 frames, f32 along, f32 up, f32
     mem_w16(rec + 2, (u16)frames);
 }
 
+// N64 0x8001BB84: one frame of the ring's bounce and the arena's scenery. The ring bounce (target 0x8007CE88,
+// height 0x8007CE8C, step 0x8007CE90) moves the height by the step until it is within 0.1 of the target; then the
+// target flips to -0.3 x itself and the step becomes (target - height) / 6, or, once |target| < 0.1, all three are
+// cleared. The ring node (0x80075C90) is raised to the height and its tree updated. In arena kind 1 (0x8007CE84)
+// a fade level 0-192 (`a`, or from the camera's ground distance when `a` < 0) and a wobble (+-2 while the countdown
+// 0x8007CE86 runs) are written into two sets of scenery vertices when either changed. Then backdrop_animate.
+// - |target - height| > 0.1: height += step. Else target = -(target x 0.3) in double; |target| < 0.1 clears target,
+//   height and step, else step = (target - height) x (1/6) in double.
+// - mtx_set_translation(node +28, 0, height, 0); node_tree_update(node).
+// - kind 1: t = `a`, or (sqrt(x^2 + z^2) of the camera eye - 280) x 0.0019230769 (1/520) when `a` < 0; clamped to
+//   0..1; level = (u32)(t x 192). The countdown, when nonzero, gives wobble = ((countdown & 2) << 1) - 2 and counts
+//   down. If the level's low byte differs from 0x80047C10 or the wobble from 0x80047C11 (s8): the parts at 0x80077EF8
+//   get func_8001BB84_vtx_pass(prev wobble, jitter, level), where jitter = 3 x (rng_main() % 3 - 1) when the previous
+//   wobble is nonzero, else 0; if the wobble changed, the parts at 0x8007789C get the same pass (a new jitter) with
+//   alpha 255. Then the level and the wobble are stored.
+void ring_tick(f32 a) {
+    const u32 target = 0x8007CE88;  // f32: ring bounce target
+    const u32 height = 0x8007CE8C;  // f32: ring bounce height
+    const u32 step = 0x8007CE90;    // f32: ring bounce step per frame
+    if (0.1 < (f64)absf_b(mem_f32(target) - mem_f32(height))) {  // 0x8004AD90
+        mem_wf32(height, mem_f32(height) + mem_f32(step));
+    } else {
+        const f32 to = (f32)(-((f64)mem_f32(target) * 0.3));  // 0x8004AD98
+        mem_wf32(target, to);
+        if ((f64)absf_b(to) < 0.1) {
+            mem_w32(target, 0);
+            mem_w32(height, 0);
+            mem_w32(step, 0);
+        } else {
+            mem_wf32(step, (f32)((f64)(mem_f32(target) - mem_f32(height)) * 0.16666666666666666));  // 0x8004ADA0
+        }
+    }
+    {
+        // mtx_set_translation(0x80075CAC = ring node 0x80075C90 +28, 0, height, 0): the matrix lives in RDRAM, so
+        // it is copied through a host temporary (only elements 12-14 change). a2 is the raw word at the height.
+        const u32 m = 0x80075CAC;
+        f32 hm[16];
+        for (u32 k = 0; k < 16; k++)
+            hm[k] = mem_f32(m + 4 * k);
+        mtx_set_translation(hm, 0.0f, mem_f32(height), 0.0f);
+        for (u32 k = 0; k < 16; k++)
+            mem_wf32(m + 4 * k, hm[k]);
+    }
+    node_tree_update(0x80075C90);  // the ring's render nodes
+
+    if (mem_s16(0x8007CE84) == 1) {  // arena kind
+        f32 eye_x, t, eye_z;          // sp+16, sp+20, sp+24 (sp+20 receives the eye's y, then t)
+        if ((f64)a < 0.0) {
+            camera_eye_get(&eye_x, &t, &eye_z);
+            const f32 dist = sqrtf_n64(eye_x * eye_x + eye_z * eye_z);
+            const f32 off = (f32)((f64)dist - 280.0);                // 0x8004ADA8
+            t = (f32)((f64)off * 0.0019230769230769232);              // 0x8004ADB0
+        } else {
+            t = a;
+        }
+        if ((f64)t < 0.0)
+            t = 0.0f;  // sw zero
+        else if (1.0 < (f64)t)  // 0x8004ADB8
+            t = 1.0f;
+        // (u32)(t x 192.0) through the compiler's double -> unsigned sequence.
+        const f64 scaled = (f64)t * 192.0;  // 0x8004ADC0
+        u32 level;
+        if (2147483648.0 <= scaled)  // 0x8004ADC8
+            level = (u32)(s32)(scaled - 2147483648.0) | 0x80000000u;
+        else
+            level = (u32)(s32)scaled;
+
+        s32 wobble = 0;  // s3
+        const s16 countdown = mem_s16(0x8007CE86);
+        if (countdown != 0) {
+            wobble = (((s32)countdown & 2) << 1) - 2;
+            mem_w16(0x8007CE86, (u16)((s32)countdown - 1));
+        }
+
+        if ((level & 0xFF) != mem_u8(0x80047C10) || (s32)(s8)wobble != (s32)mem_s8(0x80047C11)) {
+            // First set: alpha = the level.
+            s32 prev = (s8)mem_u8(0x80047C11);  // s0: the previous wobble
+            s32 jitter = 0;                     // t1
+            if (prev != 0)
+                jitter = ((s32)rng_main() % 3 - 1) * 3;
+            func_8001BB84_vtx_pass(0x80077EF8, prev, jitter, (u8)level);
+
+            // Second set, only when the wobble changed: alpha 255.
+            prev = mem_s8(0x80047C11);
+            if ((s32)(s8)wobble != prev) {
+                jitter = 0;
+                if (prev != 0)
+                    jitter = ((s32)rng_main() % 3 - 1) * 3;
+                func_8001BB84_vtx_pass(0x8007789C, prev, jitter, 255);
+            }
+            mem_w8(0x80047C10, (u8)level);
+            mem_w8(0x80047C11, (u8)wobble);
+        }
+    }
+    backdrop_animate();
+}
 }  // namespace wm2000

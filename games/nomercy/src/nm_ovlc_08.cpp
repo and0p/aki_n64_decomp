@@ -2,7 +2,6 @@
 // play, the winner's theme track, and the result steps of the tournament screens (the King of the Ring bracket, a
 // ranking table, a two-team series and a league): the 256-step result animation, the bracket's line geometry,
 // moving a winner into the next match, the next match's line-up and saving the tournament between matches.
-// Static decomp from the asm, not yet run against a recording.
 //
 // Tournament data used here (main segment, kept with the save by ovl_a's save_tournament_store):
 //   0x800A95A0  entrants, 12 bytes each: s16 +0 roster word, u8 +2 name bank, u8 +3 controller, +4 8 result bytes

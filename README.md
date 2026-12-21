@@ -40,6 +40,7 @@ games/<game>/        one folder per game
   src/               the decompilation: C-style C++17, one function per original function
   symbols/           the source of truth: names, prototypes, descriptions, types.h, enums (TOML)
   docs/              reverse-engineering notes per system (states, strikes, grapples, AI, ...)
+  provenance/        how the decompilation was made: batch plans, per-function logs, audits
   regions.toml       the RAM regions a recording of a match holds
   replays/           decomp-dj input replays (No Mercy so far)
 docs/                shared notes: methodology, file formats, the five-game concordance, open questions

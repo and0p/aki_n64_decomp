@@ -2,7 +2,6 @@
 // buffer swap, camera fly-in between screens, all 43 screens' items, the fade, the exit into game_thread's overlay
 // flags), line-up / entrant resets, the wrestler-select roster-group carousel (screens 26 / 27), the scrolling of
 // screen 10 (a two-cursor grid and a paged strip), and the last fall's result for the results screens.
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

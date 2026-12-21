@@ -1,7 +1,6 @@
 // Declarations for nm_ovla_18.cpp: ovl_a 0x800ECEF0-0x800EE1F0 (as loaded beside ovl_c): the Championship mode's
 // progress block 0x80097ED0 (load / save to the save image, the start of a title path), a scene's line-up set-up,
-// and the branch conditions that pick the next stage from a match's result. Static decomp, not yet run against a
-// recording.
+// and the branch conditions that pick the next stage from a match's result.
 #pragma once
 #include "nm_funcs.h"
 

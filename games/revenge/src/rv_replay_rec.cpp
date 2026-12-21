@@ -139,4 +139,22 @@ void replay_record() {
     mem_w16(A_REPLAY_CAMERA, (u16)(mem_u16(kSlotCam + 2u * (u32)(s32)slot) | 0xDE));
 }
 
+// N64 0x800E1F1C: packs the four weapon objects into 12-byte replay records at rec (N64 address):
+// +0 the object's +2, +1 its +1, +2 / +4 / +6 x / y / z * 10 (s16), +8 .. +11 the four angles / 16 (s8).
+// The replay player (rv_frame.cpp) unpacks the same layout.
+void replay_record_objects(u32 rec) {
+    for (s16 i = 0; i < 4; i++) {
+        u32 obj = A_OBJECTS + 48u * (u32)(s32)i;
+        u32 out = rec + 12u * (u32)(s32)i;
+        mem_w8(out + 0, mem_u8(obj + 2));
+        mem_w8(out + 1, mem_u8(obj + 1));
+        mem_w16(out + 2, (u16)(s32)((f64)mem_f32(obj + 4) * 10.0));    // trunc.w.d
+        mem_w16(out + 4, (u16)(s32)((f64)mem_f32(obj + 8) * 10.0));
+        mem_w16(out + 6, (u16)(s32)((f64)mem_f32(obj + 0xC) * 10.0));
+        mem_w8(out + 8, (u8)(s32)((f64)mem_s32(obj + 0x10) * 0.0625));  // cvt.d.w, trunc.w.d
+        mem_w8(out + 9, (u8)(s32)((f64)mem_s32(obj + 0x14) * 0.0625));
+        mem_w8(out + 10, (u8)(s32)((f64)mem_s32(obj + 0x18) * 0.0625));
+        mem_w8(out + 11, (u8)(s32)((f64)mem_s32(obj + 0x1C) * 0.0625));
+    }
+}
 }  // namespace revenge

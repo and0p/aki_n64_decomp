@@ -5,7 +5,8 @@
 namespace revenge {
 
 // N64 0x800B6114: one running step that stops at the corner ahead.
-// No Mercy: run_step_corner (0x8012D404) is a sphere-against-wall test; this is a different function (pairing wrong).
+// No Mercy: run_step_corner (0x8012D404). Not the same function (pairing wrong): that one is a sphere-against-wall
+// test.
 // - Returns 0 when run_step (no buttons, running) says so.
 // - Otherwise, within 75.27 of the corner point for the wrestler's direction (table 0x800E3C50, f32 x / z pairs
 //   by w->dir): pushes the wrestler back along the corner-to-wrestler angle by the shortfall and returns 1.
@@ -41,7 +42,7 @@ u8 run_step_keep_off_corner(Wrestler *w, Wrestler *o) {
 // - Each push is applied at once (no total, no 15 / 7.5 cap); no cage-wall branch and no contact slots >= 100.
 // - Mode 2 pushes straight for a slot with flags_lo 0x200.
 // The pushes are limited to the mask's directions (0x300 x, 0xC00 z; 0 means 0xF00) and divided by `scale`;
-// returns the nearest overlapped slot or -1. Mode 0 only measures; 2 is the walk's rule.
+// returns the nearest overlapped slot or -1. Mode 0 only measures; 2 is for the illegal man's walk out (state 0x7E).
 // - The list: wrestler_dist_list from w's point_120, with w's own flags_lo & 0x1C0 as the flag filter (when nonzero,
 //   only slots sharing one of those bits); `exclude` is skipped here.
 // - The push angle: w's facing when within 512 of the slot's angle, else the slot's angle; in mode 2, the slot's angle
@@ -376,4 +377,9 @@ void wrestler_translate(Wrestler *w, Vec3 *step) {
     }
 }
 
+// N64 0x800D2638: wrestler_push_apart(w, speed, turn, -1, 1): pushes w out of the wrestlers it overlaps with
+// the given direction mask and divisor, mode 1; returns the nearest overlapped slot or -1.
+s8 wrestler_move_step_b(Wrestler *w, u16 turn, f32 speed) {
+    return (s8)wrestler_push_apart(w, speed, (s32)turn, -1, 1);
+}
 }  // namespace revenge

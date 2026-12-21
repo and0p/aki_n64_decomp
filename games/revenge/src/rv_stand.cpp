@@ -575,7 +575,7 @@ u8 wrestler_may_act(const Wrestler *w) {
 // tag-reach bits into frame_flags2 (+0x38) from its state: 0x01 on the apron side, 0x02 at the corner.
 // No Mercy: tag_reach_flags_update (0x80137FD0).
 // - The bits are only ORed in (wrestler_update clears frame_flags2 0x03 every frame; No Mercy clears and
-//   sets idle_flags here).
+//   sets tag_place_flags here).
 // - States:
 //   - stand (0x01) on the apron;
 //   - the run (0x03) on the apron before step 4;
@@ -1004,6 +1004,626 @@ u8 input_crowd_weapon(Wrestler *w, u16 buttons, u16 pressed, u16 dpad) {
     }
     wrestler_set_state_now(w, state::CrowdWeaponGrab);
     return 1;
+}
+
+// N64 0x8009DC18: handler of state 0x00 (the match-start pose).
+// - Step 0: clears the animation and plays 4225 (flags_lo 0x80, on the apron) or anim_pick kind 1, then
+//   applies wrestler_alt_look_apply (flags_hi 0x40000) and blood (flags_hi 0x4) to the wrestler's slot.
+// - Step 1: waits for the bell (0x800FADCE 0x01), then calls wrestler_bbox and goes to stand.
+void state_00_pre_bell() {
+    Wrestler *w = g_cur_wrestler;
+    switch (w->state_step) {
+    case 0: {
+        wrestler_anim_invalidate(w);
+        w = g_cur_wrestler;
+        // The original tests the 64-bit flag pair against 0x00000000'00000080.
+        s32 anim;
+        if ((w->flags_hi & 0) || (w->flags_lo & flags_lo::OnApron)) {
+            anim = 4225;
+        } else {
+            // ? anim_pick moves a2 into f20 (mtc1): its third argument is an f32. The asm passes
+            // f32 400.0 (0x43C80000) in a2; with the s32 declaration the raw bits are passed here.
+            anim = anim_pick(w, 1, (s32)0x43C80000);
+        }
+        wrestler_set_anim(g_cur_wrestler, anim, 0);
+        w = g_cur_wrestler;
+        // The original tests the 64-bit flag pair against 0x00040000'00000000.
+        if ((w->flags_hi & flags_hi::AltLook) || (w->flags_lo & 0)) {
+            wrestler_alt_look_apply((s16)(s8)w->slot);  // lb: the slot read as a signed byte
+            w = g_cur_wrestler;
+        }
+        // The original tests the 64-bit flag pair against 0x00000004'00000000.
+        if ((w->flags_hi & flags_hi::Bled) || (w->flags_lo & 0))
+            blood_apply((s16)(s8)w->slot);  // lb: the slot read as a signed byte
+        w = g_cur_wrestler;
+        w->state_step = (s16)(w->state_step + 1);
+        break;
+    }
+    case 1:
+        if (mem_u8(A_MATCH_FLAGS) & match_flags0::BellRung) {  // 0x800FADCE: match flags byte 0; 0x01 the bell
+            wrestler_bbox(w);
+            wrestler_set_state(g_cur_wrestler, state::Standing);
+        }
+        break;
+    }
+}
+
+// N64 0x800A7B38: switches w's target on button bit 0x0001: the nearest other wrestler (wrestler_dist_list from
+// point_120, no flag filter) that is neither w's partner (+0x355) nor its current opponent (+0x353) becomes the
+// opponent; returns 1 when it switched, else 0.
+u8 opponent_switch_nearest(Wrestler *w, u16 pressed) {
+    if (!(pressed & btn::CRight))
+        return 0;
+    struct {
+        s8 slot;
+        u8 pad[3];
+        f32 distance;
+        s32 angle;
+    } nearest[4];  // sp+24: wrestler_dist_list's entries, 12 bytes each
+    // The 64-bit filter (sp+16 / sp+20) is 0; a3 is skipped by the u64's alignment.
+    wrestler_dist_list(w, &w->point_120, nearest, 0);
+    for (s16 i = 0; i < 4; i++) {
+        if (nearest[i].slot == w->partner)
+            nearest[i].slot = -1;
+        if (nearest[i].slot == w->opponent)
+            nearest[i].slot = -1;
+    }
+    for (s16 i = 0; i < 4; i++) {
+        s8 slot = nearest[i].slot;
+        if (slot != -1) {
+            w->opponent = slot;
+            nullsub_3((s8)w->slot);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// N64 0x800A9128: for the taunt state: when flags_hi has 0x08000000, copies point_120's x and z into pos and puts
+// pos on the apron line of the ring side ring_zone names (0: z 265, 1: x 265, 2: z -265, 3: x -265), returning 1;
+// returns 0 otherwise.
+u8 apron_line_snap(Wrestler *w) {
+    if ((w->flags_hi & flags_hi::ApronLine) == 0 && (w->flags_lo & 0) == 0)
+        return 0;
+    f32 x = w->point_120.x;
+    f32 z = w->point_120.z;
+    w->pos.x = x;
+    w->pos.z = z;
+    switch (w->ring_zone) {
+    case ring_side::Far:
+        w->pos.z = 265.0f;  // 0x43848000
+        break;
+    case ring_side::Right:
+        w->pos.x = 265.0f;
+        break;
+    case ring_side::Near:
+        w->pos.z = -265.0f;  // 0xC3848000
+        break;
+    case ring_side::Left:
+        w->pos.x = -265.0f;
+        break;
+    default:
+        break;
+    }
+    return 1;
+}
+
+// N64 0x800A9488: while the opponent is in state 44 or 45, adds the wrestler's byte +0x36C to the
+// opponent's escape counter (+0x18).
+void taunt_hold_opponent(Wrestler *w, Wrestler *o) {
+    // lhu of the state, minus 44, unsigned compare below 2.
+    if ((u32)((u32)(u16)o->state - (u32)state::LyingDown) < 2u)
+        o->escape = (s16)((u16)o->escape + w->anim_player[4]);  // lhu / sh
+}
+
+// N64 0x800C129C: body of the rope state World Tour calls state_55_ropes_b (Revenge 0x61): bouncing off / leaning
+// on the ropes. Step 0 picks an animation, step 1 slides the pair into place, step 2 plays the rebound, step 3
+// recovers.
+// - Step 0 with flags_lo 0x80: flags_lo 0x80 -> 0x40, anim by the attribute record's flag pair at +0x38 (lo word
+//   0x4000: 4228; none of 0x1E000 or effective health < 128: 4226; else 4227 / 4229 / 4230 by 0x2000 / 0x8000 /
+//   0x10000, the last set winning), mode 2, step 3.
+// - Step 0 otherwise: flags_lo 0x100 -> 0x80, weapon_release unless illegal_check, anim base 1 (the bits of
+//   0x800F9B0C), pair_scripted_place, then on into step 1.
+// - Step 1: flags_hi |= 0x10; when pair_slide_step is done: flags_hi 0x10000 and illegal_check: anim 4132, step 3;
+//   else anim 3866 and the next step.
+// - Step 2: ropes_step_through 6.0; at the animation's end, anim_id + 1 (or, holding 0x8 and illegal_check,
+//   flags_lo 0x80 -> 0x40 and anim_id + 14 / + 2 by the attribute lo bit 0x4000), and the next step.
+// - Step 3: ropes_step_through 6.0, then wrestler_to_recover.
+void state_61_climb_onto_body() {
+    Wrestler *w = g_cur_wrestler;
+    switch (w->state_step) {
+    case 0: {
+        if ((w->flags_hi & 0) || (w->flags_lo & flags_lo::OnApron)) {
+            u32 attrs = w->attrs;  // N64 address of the wrestler's attribute record
+            w->flags_lo = (w->flags_lo & ~flags_lo::OnApron) | flags_lo::InRing;
+            s16 anim;
+            if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x4000)) {
+                anim = 4228;
+            } else if (!(mem_u32(attrs + 0x38) & 0) && !(mem_u32(attrs + 0x3C) & 0x1E000)) {
+                anim = 4226;
+            } else if (wrestler_health_eff(w) < 128) {
+                anim = 4226;
+            } else {
+                // ? s0 is not set before these tests; one of the three bits is always set here (0x1E000 without
+                // 0x4000), unless the record changed during wrestler_health_eff. The decomp starts at 0.
+                anim = 0;
+                attrs = g_cur_wrestler->attrs;
+                if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x2000))
+                    anim = 4227;
+                attrs = g_cur_wrestler->attrs;
+                if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x8000))
+                    anim = 4229;
+                attrs = g_cur_wrestler->attrs;
+                if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x10000))
+                    anim = 4230;
+            }
+            wrestler_set_anim(g_cur_wrestler, anim, 2);
+            g_cur_wrestler->state_step = 3;
+            return;
+        }
+        w->flags_lo = (w->flags_lo & ~flags_lo::OnFloor) | flags_lo::OnApron;
+        if (!illegal_check(w))
+            weapon_release(g_cur_wrestler);
+        // The word at 0x800F9B0C (an f32) is loaded with lw and passed in a2, as in rv_down.cpp.
+        wrestler_set_anim(g_cur_wrestler, anim_pick(g_cur_wrestler, 1, (s32)mem_u32(A_OPP_DISTANCE)), 0);
+        pair_scripted_place(g_cur_wrestler, nullptr);
+        g_cur_wrestler->state_step = (s16)(g_cur_wrestler->state_step + 1);
+    }
+        // fall through
+    case 1:
+        w = g_cur_wrestler;
+        w->flags_hi |= flags_hi::Busy;
+        if (!(u8)pair_slide_step(w, nullptr))
+            return;
+        w = g_cur_wrestler;
+        if (((w->flags_hi & flags_hi::HoldingWeapon) || (w->flags_lo & 0)) && illegal_check(w)) {
+            wrestler_set_anim(g_cur_wrestler, 4132, 2);
+            g_cur_wrestler->state_step = 3;
+            return;
+        }
+        wrestler_set_anim(g_cur_wrestler, 3866, 2);
+        break;
+    case 2: {
+        ropes_step_through(w, 6.0f);
+        w = g_cur_wrestler;
+        if (w->anim_frames_left > 0)
+            return;
+        s16 anim_step = 1;
+        if (g_cur_buttons & btn::CUp) {
+            if (illegal_check(w)) {
+                w = g_cur_wrestler;
+                u32 attrs = w->attrs;
+                w->flags_lo = (w->flags_lo & ~flags_lo::OnApron) | flags_lo::InRing;
+                anim_step = 14;
+                if (!(mem_u32(attrs + 0x38) & 0) && !(mem_u32(attrs + 0x3C) & 0x4000))
+                    anim_step = 2;
+            }
+            w = g_cur_wrestler;
+        }
+        wrestler_set_anim(w, (s16)(u16)((u16)w->anim_id + anim_step), 0);  // lhu anim_id + s0, sign-extended
+        break;
+    }
+    case 3:
+        ropes_step_through(w, 6.0f);
+        wrestler_to_recover(g_cur_wrestler);
+        return;
+    default:
+        return;
+    }
+    g_cur_wrestler->state_step = (s16)(g_cur_wrestler->state_step + 1);
+}
+
+// N64 0x800C2870: whether the wrestler counts as "in the match" for the current match type (1) or not (0).
+// - Match type bit 0x400: flags_lo 0x200.
+// - Bit 0x100: counts the present wrestlers (+0x02 != -1) with flags_lo 0x200 and 0x100, or 0x2 and 0x20. With
+//   flags_lo 0x1: 1 when partner_flags[0] & 0x6000 or the count is not 0. With flags_lo 0x2: 1 when flags_lo 0x20,
+//   or partner_flags[0] & 0x6000, or the count. Otherwise flags_lo 0x200.
+// - Bit 0x200: 1 with flags_lo 0x200, or 0x100 out of state 3 (run); else tag_may_be_in_ring.
+// - Otherwise 0.
+u8 illegal_check(Wrestler *w) {
+    u16 type_bits = (u16)(g_match_type >> 16);  // lhu of the upper half
+    if (type_bits & (match_type::Elimination >> 16))
+        return (w->flags_lo & flags_lo::Legal) ? 1 : 0;
+    if (type_bits & (match_type::Singles >> 16)) {
+        s32 count = 0;
+        for (s16 i = 0; i < 4; i++) {
+            Wrestler *other = &g_wrestlers[i];
+            if (other->roster_id == -1)  // empty slot
+                continue;
+            u32 other_flags = other->flags_lo;
+            if (other_flags & flags_lo::Legal) {
+                if (other_flags & flags_lo::OnFloor)
+                    count++;
+            } else if (other_flags & flags_lo::RunIn) {
+                if (other_flags & flags_lo::FreshRunIn)
+                    count++;
+            }
+        }
+        if (w->flags_lo & flags_lo::RingsideAlly) {
+            s32 partner_bit = (w->partner_flags[0] & flags_hi::InHold) ? 1 : 0;
+            if (partner_bit | ((u16)count != 0))
+                return 1;
+        }
+        if (!(w->flags_lo & flags_lo::RunIn))
+            return (w->flags_lo & flags_lo::Legal) ? 1 : 0;
+        if (w->flags_lo & flags_lo::FreshRunIn)
+            return 1;
+        s32 partner_bit = (w->partner_flags[0] & flags_hi::InHold) ? 1 : 0;
+        if (partner_bit | ((u16)count != 0))
+            return 1;
+        return (w->flags_lo & flags_lo::Legal) ? 1 : 0;
+    }
+    if (!(type_bits & (match_type::Tag >> 16)))
+        return 0;
+    if (w->flags_lo & flags_lo::Legal)
+        return 1;
+    if (w->flags_lo & flags_lo::OnFloor) {
+        if (w->state != state::Running)  // run
+            return 1;
+    }
+    if ((u8)tag_may_be_in_ring(w) != 0)
+        return 1;
+    return 0;
+}
+
+// N64 0x800D33C4: the ring corner (0-3) whose post is within a reach of a point, or -1.
+// - The reach is picked by `size`: 0 43.84, 1 56.57, 2 73.54, 3 98.99.
+// - The point is `point`, or the wrestler's point_120 when it is null.
+// - The corners are the (x, z) pairs at 0x800E3C50 (8 bytes each); the test is point_in_reach (x / z).
+s32 nearest_corner(Wrestler *w, const Vec3 *point, s16 size) {
+    f32 reach;  // f20
+    switch (size) {
+    case 0: reach = 43.84062194824219f; break;  // 0x422F5CCC
+    case 1: reach = 56.56854248046875f; break;  // 0x42624630
+    case 2: reach = 73.53910827636719f; break;  // 0x42931406
+    case 3: reach = 98.99494934082031f; break;  // 0x42C5FD6A
+    default:
+        // the original leaves f20 as the caller's value for any other size; unreachable: every caller
+        // (all nine jal sites in the overlay) passes a constant 0..3
+        RV_UNDECOMPILED("nearest_corner: size outside 0..3 uses the caller's f20 as the reach");
+    }
+    Vec3 at;  // sp+16 (the original copies 16 bytes: the Vec3 and the word after it, which point_in_reach does not read)
+    if (point == nullptr)
+        at = w->point_120;
+    else
+        at = *point;
+    for (s16 i = 0; i < 4; i++) {
+        Vec3 corner;  // sp+32
+        corner.x = mem_f32(A_RING_CORNERS + 8u * (u32)(s32)i);
+        corner.y = 0.0f;  // ? the original leaves y (sp+36) unwritten; point_in_reach reads only x and z
+        corner.z = mem_f32(A_RING_CORNERS_Z + 8u * (u32)(s32)i);
+        if ((u8)point_in_reach(&corner, &at, reach, nullptr) != 0)
+            return i;
+    }
+    return -1;
+}
+
+// N64 0x800D8F44: whether an illegal tag wrestler should be sent out of the ring. Returns 1 when
+// flags_hi 0x100000 (the special-timer overrun bit) is set after setting flags_hi 0x80000 (the timer
+// running).
+// - A wrestler that may act (wrestler_may_act): flags_hi 0x280000 cleared, returns 0.
+// - State 10 at step 4 or later: flags_hi |= 0x80000, returns flags_hi 0x100000.
+// - flags_lo 0x80 and ring_zone one of the two s16 at 0x800E3FA0 + (slot & 2) x 2: flags_hi 0x280000
+//   cleared, returns 0.
+// - Otherwise flags_hi |= 0x80000, returns flags_hi 0x100000.
+u8 stand_flags_update(Wrestler *w) {
+    if (wrestler_may_act(w)) {
+        w->flags_hi &= (u32)~(flags_hi::OutOfPlace | flags_hi::TaggedOut);
+        return 0;
+    }
+    if (w->state == state::TurnbucklePerch && w->state_step >= 4) {
+        w->flags_hi |= flags_hi::OutOfPlace;
+        return (w->flags_hi & flags_hi::OutOfPlaceTooLong) ? 1 : 0;
+    }
+    if (w->flags_lo & flags_lo::OnApron) {
+        u32 zones_addr = 0x800E3FA0 + (((u32)w->slot << 1) & 0x4);  // the team's two zones
+        if (w->ring_zone == mem_s16(zones_addr) || w->ring_zone == mem_s16(zones_addr + 2)) {
+            w->flags_hi &= (u32)~(flags_hi::OutOfPlace | flags_hi::TaggedOut);
+            return 0;
+        }
+    }
+    w->flags_hi |= flags_hi::OutOfPlace;
+    return (w->flags_hi & flags_hi::OutOfPlaceTooLong) ? 1 : 0;
+}
+
+// N64 0x800DECAC: walking along the apron.
+// - `mode` 0: zeroes this slot's hold counter (0x800F98D0) and returns 0.
+// - `mode` 1, on the apron (flags_lo 0x80), with the d-pad toward or away along the side (side_input_check)
+//   held in `buttons` and may_act_b: counts the hold; from the 13th frame on, when no other wrestler is in
+//   state 2 with the same dir, the dir (ring_zone, or ring_zone - 1 & 3 going toward) and flags_hi 0x80 (set
+//   going toward, cleared going away) are set and the wrestler goes to state 2; returns 1.
+// - No d-pad side or no button: the counter is zeroed.
+// - Otherwise 0.
+s32 input_apron_dpad(Wrestler *w, s32 buttons, s32 dpad, s32 mode) {
+    u8 slot = w->slot;  // lbu
+    // 0x800F98D0: s16 per slot, the frames the walk has been held.
+    u32 hold_counter = 0x800F98D0u + 2u * (u32)(s32)(s8)slot;
+    s16 call_mode = (s16)mode;
+    if (call_mode == 0) {
+        mem_w16(hold_counter, 0);
+        return 0;
+    }
+    if (call_mode != 1)
+        return 0;
+    // The original also tests flags_hi & 0 (never set).
+    if (!(w->flags_lo & flags_lo::OnApron))  // on the apron
+        return 0;
+    s32 side = side_input_check(w, (u16)dpad);
+    if ((s16)side == 0 || (u16)(buttons & dpad) == 0) {
+        mem_w16(hold_counter, 0);
+        return 0;
+    }
+    if (!may_act_b(w, (u16)dpad))
+        return 0;
+    u16 held = (u16)(mem_u16(hold_counter) + 1);
+    mem_w16(hold_counter, held);
+    if ((s16)held < 13)
+        return 0;
+    u16 dir = (u16)w->ring_zone;  // lhu
+    if ((s16)side == call_mode)  // 1: toward
+        dir = (u16)((dir - 1) & 3);
+    s16 i;
+    for (i = 0; i < 4; i = (s16)(i + 1)) {
+        Wrestler *other = &g_wrestlers[i];
+        if (other->roster_id == -1)  // no wrestler in this slot (the roster word)
+            continue;
+        if (other->state != state::ApronCornerWalk)
+            continue;
+        if (other->dir == (s16)dir)
+            break;
+    }
+    if (i != 4)  // someone is already walking that stretch
+        return 0;
+    w->flags_hi &= ~(u32)flags_hi::CounterClockwise;  // the original also ands flags_lo with -1
+    if ((s16)side == 1)
+        w->flags_hi |= flags_hi::CounterClockwise;  // the original also ors 0 into flags_lo
+    w->dir = (s16)dir;
+    wrestler_set_state_now(w, state::ApronCornerWalk);  // 0x02 (state_02_apron_corner_walk, the apron walk)
+    return 1;
+}
+
+// N64 0x800DEEE8: whether input_apron_dpad may start: 1 when wrestler_may_act; otherwise 1 unless `dpad` holds the
+// direction for the wrestler's side: slot bit 0x02 set, zone 0 -> 0x200, zone 1 -> 0x400; slot bit 0x02 clear,
+// zone 2 -> 0x100, zone 3 -> 0x800 (any other zone: 1).
+u8 may_act_b(Wrestler *w, u16 dpad) {
+    if (wrestler_may_act(w))
+        return 1;
+    u16 mask = 0;
+    if (w->slot & 0x2) {
+        if (w->ring_zone == ring_side::Far)
+            mask = btn::DLeft;
+        else if (w->ring_zone == ring_side::Right)
+            mask = btn::DDown;
+    } else {
+        if (w->ring_zone == ring_side::Near)
+            mask = btn::DRight;
+        else if (w->ring_zone == ring_side::Left)
+            mask = btn::DUp;
+    }
+    return (mask & dpad) == 0 ? 1 : 0;
+}
+
+// N64 0x800DEF84: C-up at the ropes. Returns 1 when it started a state (or a tag), 0 when not.
+// - In the ring (flags_lo 0x40) with pressed 0x08 and the 8-way d-pad direction's bit (table 0x800E3CEE)
+//   in buttons & dpad: dir = dpad_to_side; a tag (tag_try_partner) or state 96 (0x60 climb).
+// - On the apron (flags_lo 0x80): dir = ring_zone_of(point_120). With pressed 0x08 and the side's bit
+//   (table 0x800E3CD8) in buttons & dpad: in a tag match a tag (tag_try_partner), else partner_in_move when
+//   illegal_check, else illegal_man_leave (1 if it acts); then illegal_check -> state 97 (0x61 drop_down).
+//   Otherwise, with the side's other bit (table 0x800E3CD0) and may_leave_ring: dir =
+//   dpad_to_side_any, state 96.
+// - On the floor (flags_lo 0x100) with pressed 0x08: dir = ring_zone_of(point_120); with the side's bit
+//   (0x800E3CD8) in buttons & dpad and illegal_check: state 97.
+u8 input_c_up(Wrestler *w, u16 buttons, u16 pressed, u16 dpad) {
+    // The original also tests flags_hi & 0 (never set) with each flags_lo test.
+    if ((w->flags_lo & flags_lo::InRing) && (pressed & btn::CUp)) {
+        u16 toward = (u16)(buttons & dpad);
+        s16 direction = dpad_dir8(dpad);
+        // 0x800E3CEE: u16 per 8-way direction, the d-pad bits that count as C-up toward the ropes.
+        if (mem_u16(A_DPAD_BUTTONS + (u32)((s32)direction * 2)) & toward) {
+            w->dir = (s16)dpad_to_side(toward);
+            if (tag_try_partner(w, buttons))
+                return 1;
+            wrestler_set_state_now(w, state::DropDown);  // 0x60 climb
+            return 1;
+        }
+    }
+    if (w->flags_lo & flags_lo::OnApron) {  // on the apron
+        s32 zone = ring_zone_of(&w->point_120);
+        w->dir = (s16)zone;
+        if (pressed & btn::CUp) {
+            // 0x800E3CD8: u16 per side, the d-pad bit away from the ring.
+            if (mem_u16(A_SIDE_IN_DPAD + (u32)((s32)(s16)zone * 2)) & (u16)(buttons & dpad)) {
+                if ((u16)(g_match_type >> 16) & (u16)(match_type::Tag >> 16)) {  // tag match (lhu: the high half of the match type)
+                    if (tag_try_partner(w, buttons))
+                        return 1;
+                    if (illegal_check(w)) {
+                        partner_in_move(w);
+                    } else if ((u8)illegal_man_leave(w)) {
+                        return 1;
+                    }
+                }
+                if (illegal_check(w)) {
+                    wrestler_set_state_now(w, state::ClimbOnto);  // 0x61 drop_down
+                    return 1;
+                }
+            }
+            // 0x800E3CD0: u16 per side, the d-pad bit toward the ring.
+            if (mem_u16(A_SIDE_DPAD + (u32)((s32)w->dir * 2)) & (u16)(buttons & dpad)) {
+                if (may_leave_ring(w)) {
+                    w->dir = dpad_to_side_any(w, dpad);
+                    wrestler_set_state_now(w, state::DropDown);  // 0x60 climb
+                    return 1;
+                }
+            }
+        }
+    }
+    if (!(w->flags_lo & flags_lo::OnFloor))  // on the floor
+        return 0;
+    if (!(pressed & btn::CUp))
+        return 0;
+    s32 zone = ring_zone_of(&w->point_120);
+    w->dir = (s16)zone;
+    if (!(mem_u16(A_SIDE_IN_DPAD + (u32)((s32)(s16)zone * 2)) & (u16)(buttons & dpad)))
+        return 0;
+    if (illegal_check(w)) {
+        wrestler_set_state_now(w, state::ClimbOnto);  // 0x61 drop_down
+        return 1;
+    }
+    return 0;
+}
+
+// N64 0x800DFDD4: with button 0x8000 pressed, starts w's action against o from the hit record at rec
+// (N64 address: +4 f32 distance, +12 s32 angle). Returns 1 when it handled the press, 0 without the
+// button.
+// - Clears flags_hi 0x200; without buttons 0x8000 returns 0. Clears flags_hi 0x1000000.
+// - input_stir (pick o up) succeeds: weapon_release, 1.
+// - In state 23: flags_hi |= 0x200.
+// - Without flags_lo 0x9: state 68, 1.
+// - weapon_release; grapple_floor_reach: state 68 at step 4, 1.
+// - flags_hi |= 0x1000000. Not on the apron: state 30. On the apron: by ring_zone, the button tables
+//   at 0x800E3CD8 (state 27) / 0x800E3CD0 (state 28); else o in the ring 27, o on the floor 28; else o
+//   on the apron: flags_hi 0x80 set when w's facing is not past the record's angle, state 29;
+//   otherwise 1 with no new state.
+// No Mercy: input_a (0x8013E798). There:
+// - The cage-top dive (0xCF) and the weapon drop (0x8B) come first, and input_stir runs before the A
+//   test (it reads the buttons itself).
+// - No strike for a wrestler who cannot grapple, no reach from the floor and no apron strikes here.
+// (Until 2026-12-20 an old call-graph match paired No Mercy's input_a with taunt_stir_check, 0x800A7828.)
+u8 input_a(Wrestler *w, Wrestler *o, u16 buttons, u32 rec) {
+    w->flags_hi &= (u32)~flags_hi::FromTaunt;
+    if (!(buttons & btn::A))
+        return 0;
+    w->flags_hi &= (u32)~flags_hi::StrikeFromA;
+    if (input_stir(w, o, buttons, mem_f32(rec + 4))) {
+        weapon_release(w);
+        return 1;
+    }
+    if (w->state == state::Taunt)
+        w->flags_hi |= flags_hi::FromTaunt;
+    if (!(w->flags_lo & flags_lo::Noncombatant)) {  // (flags_hi & 0 is tested too)
+        wrestler_set_state_now(w, state::GrappleAttempt);
+        return 1;
+    }
+    weapon_release(w);
+    if (grapple_floor_reach(w, o, rec)) {
+        wrestler_set_state_now(w, state::GrappleAttempt);
+        w->state_step = 4;
+        return 1;
+    }
+    w->flags_hi |= flags_hi::StrikeFromA;
+    if (!(w->flags_lo & flags_lo::OnApron)) {  // not on the apron
+        wrestler_set_state_now(w, state::Strike);
+        return 1;
+    }
+    s32 new_state;
+    // u16 tables of button masks indexed by ring_zone (s16, not checked)
+    u32 zone_offset = 2u * (u32)(s32)w->ring_zone;
+    if (mem_u16(A_SIDE_IN_DPAD + zone_offset) & buttons) {
+        new_state = state::ApronStrikeIntoRing;
+    } else if (mem_u16(A_SIDE_DPAD + zone_offset) & buttons) {
+        new_state = state::ApronStrikeDownToFloor;
+    } else if (o->flags_lo & flags_lo::InRing) {  // o in the ring
+        new_state = state::ApronStrikeIntoRing;
+    } else if (o->flags_lo & flags_lo::OnFloor) {  // o on the floor
+        new_state = state::ApronStrikeDownToFloor;
+    } else if (!(o->flags_lo & flags_lo::OnApron)) {  // o not on the apron
+        return 1;
+    } else {
+        w->flags_hi &= (u32)~flags_hi::CounterClockwise;
+        if (angle_diff(w->facing, mem_s32(rec + 12)) <= 0)
+            w->flags_hi |= flags_hi::CounterClockwise;
+        new_state = state::ApronStrikeAlongApron;
+    }
+    wrestler_set_state_now(w, new_state);
+    return 1;
+}
+
+// N64 0x800E0088: w picks o up off the mat. Returns 1 when it did, otherwise 0.
+// - Needs: o not in flags_hi 0x10, o lying (flags_lo 0x400000), `dist` under lying_body_dist + 100,
+//   both in the ring or both on the floor (flags_lo 0x140 in common), and, when w has flags_lo 0x9,
+//   one of buttons 0xF00.
+// - Then wrestler_pair_set_state_move(w 58, o 59), ground_side 0 (16 with buttons 0xC000 both and w's
+//   flags_lo 0x80000), 1.
+u8 input_stir(Wrestler *w, Wrestler *o, u16 buttons, f32 dist) {
+    if (o->flags_hi & flags_hi::Busy)  // (flags_lo & 0 is tested too)
+        return 0;
+    if (!(o->flags_lo & flags_lo::Down))
+        return 0;
+    f32 body_reach = lying_body_dist(&o->pos, &w->point_120, o->facing);
+    if (!((f64)dist < (f64)body_reach + 100.0))
+        return 0;
+    if (!((w->flags_lo & o->flags_lo) & (flags_lo::InRing | flags_lo::OnFloor)))
+        return 0;
+    if ((w->flags_lo & flags_lo::Noncombatant) && !(buttons & btn::DPad))
+        return 0;
+    w->flags_hi &= (u32)~flags_hi::FromCrouch;
+    wrestler_pair_set_state_move(w, state::GroundGrappleAttacker, o, state::GroundGrappleDefender);
+    w->ground_side = 0;
+    if ((buttons & (btn::A | btn::B)) == (btn::A | btn::B) && (w->flags_lo & flags_lo::FinisherMode))
+        w->ground_side = 16;
+    return 1;
+}
+
+// N64 0x800A7418: lists the other wrestlers by xz distance from *point, nearest first. list holds four 12-byte
+// entries {s8 slot; f32 distance; s32 angle}; unused entries keep slot -1.
+// - All four slots set to -1.
+// - Each record i (0..3): skipped when its s16 +0x02 is -1, when i is w's slot, when need_flags is nonzero and
+//   the record has none of those flag bits, or when its flags_hi has 0x800; otherwise appended with the distance
+//   and angle from *point to its point_120.
+// - Then sorted by distance ascending (an exchange sort: entry j swaps with entry i when j's distance < i's).
+void wrestler_dist_list(Wrestler *w, const Vec3 *point, void *list, u64 need_flags) {
+    struct Entry {
+        s8 slot;
+        u8 pad[3];
+        f32 distance;
+        s32 angle;
+    };
+    Entry *entries = (Entry *)list;
+    u32 need_hi = (u32)(need_flags >> 32);  // sp+96
+    u32 need_lo = (u32)need_flags;          // sp+100
+    for (s16 i = 0; i < 4; i++)
+        entries[i].slot = -1;
+    s16 count = 0;
+    for (s16 i = 0; i < 4; i++) {
+        Wrestler *other = &g_wrestlers[i];
+        if (other->roster_id == -1)  // ? the record is not in the match
+            continue;
+        if (i == (s8)w->slot)  // lb: the slot read signed
+            continue;
+        if (need_hi != 0 || need_lo != 0) {
+            if ((other->flags_hi & need_hi) == 0 && (other->flags_lo & need_lo) == 0)
+                continue;
+        }
+        if ((other->flags_hi & flags_hi::Airborne) != 0 || (other->flags_lo & 0) != 0)
+            continue;
+        struct {
+            f32 dx;
+            f32 distance;
+            f32 dz;
+            s32 angle;
+        } offset;  // sp+16: vec_xz_dist_angle's out record
+        vec_xz_dist_angle((Vec3 *)point, &other->point_120, &offset);
+        Entry *entry = &entries[count];
+        entry->slot = (s8)i;
+        entry->distance = offset.distance;
+        entry->angle = offset.angle;
+        count++;
+    }
+    for (s16 i = 0; i < count - 1; i++) {
+        for (s16 j = i + 1; j < count; j++) {
+            if (entries[j].distance < entries[i].distance) {  // c.lt.s
+                Entry swap = entries[i];
+                entries[i] = entries[j];
+                entries[j] = swap;
+            }
+        }
+    }
+}
+
+// N64 0x80096E2C: does nothing (jr ra). opponent_switch_nearest calls it with the wrestler's slot in a0 after
+// switching targets; the argument is not read.
+void nullsub_3(s32 slot) {
+    (void)slot;
 }
 
 }  // namespace revenge

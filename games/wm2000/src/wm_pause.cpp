@@ -72,7 +72,7 @@ s32 pause_menu_backdrop(u32 *dl, s16 opening) {
 // - Row 1 closes with g_match_type 0x1000, row 4 is never closed (dead store), row 5 closes unless g_match_type
 //   has 0x100.
 // Steps:
-// - The screen node 0x80153F20 (kind 5, attached to layer 0 and the draw list) gets view x ortho: guLookAtF eye
+// - The screen node 0x80153F20 (kind 5, with a display record, on the draw list) gets view x ortho: guLookAtF eye
 //   (0, 240, -1) at (0, 240, 0) up (0, -1, 0) times guOrthoF 0-480 x 0-240, near -1, far 10; node +0x19 = 1; its
 //   display record is hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
 // - Allocates the three 4096-byte display lists (each starts G_ENDDL) and loads archive files 1320-1360 into
@@ -279,4 +279,105 @@ s16 pause_menu_update(s32 player) {
     return (s16)result;
 }
 
+// N64 0x800E2320: appends the pause menu's sprites at *dl when `draw` is 1 (returns 1 either way); the job of No
+// Mercy's pause_menu_sprites (0x800DA720), as VPW2's. Palette 1320 is normal, 1321 grey.
+// - First the render mode / combiner (1-cycle, point filter, no perspective).
+// - Main menu (A_PAUSE_CONFIRM 0): 1332; row 1 1334 under g_match_type 0x1000 (palette 1321 when cpu_slot_mask
+//   gives a nonzero mask, else row 1 is reopened, 0x8015400D = 0) or 1335; 1333; 1339 / 1338 by A_OPT_HUD_OFF;
+//   1337 / 1336 by 0x80166E66; 1341 / 1340 by A_OPT_REPLAY_OFF under g_match_type 0x100, else 1340 grey; the
+//   row's footer (s16 table 0x8014C6D8 by the cursor) and the cursor by the row's item (s16 table 0x8014C6E4).
+// - Confirm box: 1349, 1350, 1347 for row 1 (1346 under g_match_type 0x1000) or 1348 otherwise, the cursor by
+//   1349 (A_PAUSE_CONFIRM 1) or 1350, footer 1344.
+// - Then always 1354 / 1356 / 1352 (palettes 1353 / 1355 / 1351), 1342, 1343, and the pausing player's label 1326
+//   and 1327 + n in palette 1322 + n (n: the s16 0x80154016).
+// - Ends with perspective on and bilinear filtering.
+s32 pause_menu_sprites(u32 *dl, s16 draw) {
+    if (draw != 1)
+        return 1;
+    u32 command = *dl;
+    mem_w32(command + 0, 0xE200001C);  // G_SETOTHERMODE_L (render mode)
+    mem_w32(command + 4, 0x0F0A7008);
+    mem_w32(command + 8, 0xFCFFFFFF);  // G_SETCOMBINE (texture)
+    mem_w32(command + 12, 0xFFFCF279);
+    mem_w32(command + 16, 0xE3000A01);  // G_SETOTHERMODE_H cycle type: 1-cycle
+    mem_w32(command + 20, 0);
+    mem_w32(command + 24, 0xE3001201);  // G_SETOTHERMODE_H texture filter: point
+    mem_w32(command + 28, 0);
+    mem_w32(command + 32, 0xE3000C00);  // G_SETOTHERMODE_H texture perspective: off
+    mem_w32(command + 36, 0);
+    *dl = command + 40;
+    if (mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Menu) {  // the main menu
+        pause_item_800E2320(dl, 1332, 1320);
+        s16 row1;
+        s16 row1_palette = 1320;
+        if (g_match_type & match_type::Championship) {
+            row1 = 1334;
+            if ((u8)cpu_slot_mask() != 0)
+                row1_palette = 1321;  // grey
+            else
+                mem_w8(A_PAUSE_ROW1_OFF, 0);  // row 1 opened again (the rows' closed flags 0x8015400C, entry 1)
+        } else {
+            row1 = 1335;
+        }
+        pause_item_800E2320(dl, row1, row1_palette);
+        pause_item_800E2320(dl, 1333, 1320);
+        pause_item_800E2320(dl, mem_u8(A_OPT_HUD_OFF) == 0 ? 1339 : 1338, 1320);  // row 3 by its option byte
+        // ? The asm computes g_match_type & 0x20100 and then branches on the constant 256 (li v0, 256; blezl v0),
+        // so row 4 always takes this path; the grey 1336 (palette 1321) is never drawn. The mask is dead in the
+        // original too (as in pause_menu_init).
+        pause_item_800E2320(dl, mem_s16(A_HUD_CAPTIONS_ON) != 0 ? 1337 : 1336, 1320);  // row 4 by the s16 0x80166E66
+        if (g_match_type & match_type::Singles)
+            pause_item_800E2320(dl, mem_u8(A_OPT_REPLAY_OFF) == 0 ? 1341 : 1340, 1320);  // row 5 by its option byte
+        else
+            pause_item_800E2320(dl, 1340, 1321);
+        // The cursor row picks the footer (s16 table 0x8014C6D8) and the item the cursor sits by (0x8014C6E4).
+        pause_item_800E2320(dl, mem_s16(0x8014C6D8 + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR)), 1320);
+        pause_cursor_800E2320(dl, mem_s16(0x8014C6E4 + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR)));
+    } else {  // the confirm box
+        pause_item_800E2320(dl, 1349, 1320);
+        pause_item_800E2320(dl, 1350, 1320);
+        s16 confirm_item;
+        // The original compares the row with the `draw` register, which is 1 here.
+        if (mem_s16(A_PAUSE_CURSOR) != draw)
+            confirm_item = 1348;
+        else
+            confirm_item = (g_match_type & match_type::Championship) ? 1346 : 1347;
+        pause_item_800E2320(dl, confirm_item, 1320);
+        pause_cursor_800E2320(dl, mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Accept ? 1349 : 1350);
+        pause_item_800E2320(dl, 1344, 1320);
+    }
+    pause_item_800E2320(dl, 1354, 1353);
+    pause_item_800E2320(dl, 1356, 1355);
+    pause_item_800E2320(dl, 1352, 1351);
+    pause_item_800E2320(dl, 1342, 1320);
+    pause_item_800E2320(dl, 1343, 1320);
+    // The pausing pad (s16 0x80154016, No Mercy's A_PAUSE_PLAYER) picks the label and its palette.
+    pause_item_800E2320(dl, 1326, (s16)(mem_u16(A_PAUSE_PLAYER) + 1322));
+    u16 player = mem_u16(A_PAUSE_PLAYER);
+    pause_item_800E2320(dl, (s16)(player + 1327), (s16)(player + 1322));
+    command = *dl;
+    mem_w32(command + 0, 0xE3000C00);  // G_SETOTHERMODE_H texture perspective: on
+    mem_w32(command + 4, 0x00080000);
+    mem_w32(command + 8, 0xE3001201);  // G_SETOTHERMODE_H texture filter: bilinear
+    mem_w32(command + 12, 0x00002000);
+    *dl = command + 16;
+    return 1;
+}
+
+// N64 0x80122E34: a bit per loaded slot (+0x02 not -1) whose flags_e9 has 0x08 and not 0x04: bit i for slot i.
+u8 cpu_slot_mask() {
+    s32 bits = 0;  // a1
+    for (s16 i = 3; i >= 0; i--) {
+        bits <<= 1;
+        Wrestler *w = &g_wrestlers[i];
+        if (w->roster_id == -1)  // not loaded (No Mercy's roster_id)
+            continue;
+        u8 flags = w->flags_e9;
+        if (flags & flags_e9::CpuControlled)
+            continue;
+        if (flags & flags_e9::Legal)
+            bits |= 1;
+    }
+    return (u8)bits;
+}
 }  // namespace wm2000

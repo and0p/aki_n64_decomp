@@ -106,7 +106,7 @@ u32 dl_load_ci4_texture(u32 tex, u32 dl, u16 kind) {
 //   wait is set to 1 and the buffer index advanced mod 3.
 // No Mercy: object_fx_draw (0x8002365C). The effect state is a 16-byte record holding three buffer pointers (No
 // Mercy: fixed 512-byte buffers at 0x80085720 + 1544 x obj); the vertices come from the pointer at 0x8005B218 (No
-// Mercy: the fixed address 0x80088158); No Mercy's node_set_vtx_dl is inlined with layer 4; model records are 92
+// Mercy: the fixed address 0x80088158); No Mercy's node_set_vtx_dl is inlined with 4 vertices; model records are 92
 // bytes (No Mercy 140).
 void object_fx_draw(s16 obj) {
     const u32 A_FX = 0x8005AAA0;            // 16-byte effect records, one per object
@@ -183,4 +183,158 @@ void object_fx_draw(s16 obj) {
     mem_w8(s + 12, (u8)(next % 3));
 }
 
+// N64 0x80011B24: builds an RGBA5551 colour (alpha 1) for entry `i` of the 16-byte records at 0x8005AAA0: the
+// record's byte +13 (6 is read as 5) indexes three byte tables 0x80036DFC / 0x80036E04 / 0x80036E0C (red, green,
+// blue); each value is halved and, when nonzero, raised by 64.
+u16 object_fx_colour(s16 i) {
+    u32 k = mem_u8(0x8005AAADu + (u32)((s32)i << 4));
+    if (k == 6) k = 5;
+    u32 r = (u32)mem_u8(0x80036DFCu + k) >> 1;
+    if (r != 0) r += 64;
+    u32 g = (u32)mem_u8(0x80036E04u + k) >> 1;
+    if (g != 0) g += 64;
+    u32 bl = (u32)mem_u8(0x80036E0Cu + k) >> 1;
+    if (bl != 0) bl += 64;
+    return (u16)((((r & 0xF8) << 8) | 1) | ((g & 0xF8) << 3) | ((bl & 0xF8) >> 2));
+}
+
+// N64 0x8001211C: frees a block of node lists and buffers: eleven node lists through scenery_object_free (each
+// pointer cleared after its call), six one-entry lists 0x8005B110 + 44k from 0x8005B0F8[k], the buffer
+// 0x8005B218, the 26 pointer pairs at 0x8005B220, and the three heap pointers of each 16-byte record at
+// 0x8005AAA0 (4 records).
+void object_models_free() {
+    scenery_object_free(0x8005AAE8u, mem_u32(0x8005AAE0), 2);
+    mem_w32(0x8005AAE0, 0);
+    scenery_object_free(0x8005AB48u, mem_u32(0x8005AB40), 2);
+    mem_w32(0x8005AB40, 0);
+    scenery_object_free(0x8005ABA8u, mem_u32(0x8005ABA0), 3);
+    mem_w32(0x8005ABA0, 0);
+    scenery_object_free(0x8005AC30u, mem_u32(0x8005AC2C), 3);
+    mem_w32(0x8005AC2C, 0);
+    scenery_object_free(0x8005ACB8u, mem_u32(0x8005ACB4), 3);
+    mem_w32(0x8005ACB4, 0);
+    scenery_object_free(0x8005AD40u, mem_u32(0x8005AD3C), 3);
+    mem_w32(0x8005AD3C, 0);
+    scenery_object_free(0x8005ADC8u, mem_u32(0x8005ADC4), 3);
+    mem_w32(0x8005ADC4, 0);
+    scenery_object_free(0x8005AE50u, mem_u32(0x8005AE4C), 2);
+    mem_w32(0x8005AE4C, 0);
+    scenery_object_free(0x8005AEB0u, mem_u32(0x8005AEA8), 7);
+    mem_w32(0x8005AEA8, 0);
+    scenery_object_free(0x8005AFE8u, mem_u32(0x8005AFE4), 3);
+    mem_w32(0x8005AFE4, 0);
+    scenery_object_free(0x8005B070u, mem_u32(0x8005B06C), 3);
+    mem_w32(0x8005B06C, 0);
+    for (u32 k = 0; k < 6; k++) {
+        scenery_object_free(0x8005B110u + 44 * k, mem_u32(0x8005B0F8u + 4 * k), 1);
+        mem_w32(0x8005B0F8u + 4 * k, 0);
+    }
+    heap_free(mem_u32(0x8005B218));
+    mem_w32(0x8005B218, 0);
+    for (u32 k = 0; k < 26; k++)
+        ptr_pair_free(0x8005B220u + 8 * k);
+    for (u32 i = 0; i < 4; i++) {
+        for (u32 j = 0; j < 3; j++) {
+            u32 p = 0x8005AAA0u + 16 * i + 4 * j;
+            heap_free(mem_u32(p));
+            mem_w32(p, 0);
+        }
+    }
+}
+
+// The colour nibble a text pixel ORs into the 4-bit image: the colour letter 0x80064AD8 ('B', 'D', 'G', 'R',
+// 'Y', anything else white) picks the value, in the high nibble for an even x, the low nibble for an odd x.
+// Jump tables 0x8003B9F0 / 0x8003BA50 (24 entries, letter - 66): 0 'B' -> 0xE0/0x0E, 2 'D' -> 0x10/0x01,
+// 5 'G' -> 0xB0/0x0B, 16 'R' -> 0x70/0x07, 23 'Y' -> 0x80/0x08, the rest and out of range -> 0xF0/0x0F.
+// Static helper (no N64 address): both copies are inline in 0x800291C0.
+u32 text_pixel_colour(s32 px) {
+    bool odd = (px & 1) != 0;
+    switch ((u32)mem_u8(0x80064AD8) - 66) {  // u8: the current text colour letter
+    case 16: return odd ? 7 : 112;   // 'R'
+    case 5: return odd ? 11 : 176;   // 'G'
+    case 0: return odd ? 14 : 224;   // 'B'
+    case 23: return odd ? 8 : 128;   // 'Y'
+    case 2: return odd ? 1 : 16;     // 'D'
+    default: return odd ? 15 : 240;
+    }
+}
+
+// N64 0x80012CD0: per frame, places the four loose objects' render nodes (0x8005A3C0 + 220 x i) from their
+// model records (A_OBJ_MODELS + 92 x i) and the four held-object nodes (0x8005A730 + 220 x i).
+// - Record +3 (type) not -1: types below 11 get the rotation of the three s32 angles (+0x10 / +0x14 / +0x18,
+//   x 0.087890625 degrees) times a y turn (+0x1C) into node +28; types 11 and up are drawn by object_fx_draw
+//   and get func_8001A490(node +28, 0, pos - the camera point from camera_eye_get). Then the translation
+//   (+4 / +8 / +0xC), the tree update, the world point of the origin into +0x20 and, with a probe count (+1),
+//   the probe points (s8 tables 0x80036D30 / 0x80036D38 from index count) into +0x2C (12 bytes each); the
+//   node's mode byte is the holder's (+2) node 17 mode byte.
+// - Then, when s8 0x80070478[2 i] is not -1, node 0x8005A730 + 220 x i takes the mode byte of slot i's node
+//   0x80070479[2 i] and its tree is updated.
+void objects_draw() {
+    const f64 k_deg = 0.087890625;  // 0x8003B310: 360 / 4096
+    for (u32 i = 0; i < 4; i++) {
+        const u32 rec = A_OBJ_MODELS + 92 * i;
+        if (mem_s8(rec + 3) != -1) {
+            const s32 type = mem_s8(rec + 3);
+            const u32 node = 0x8005A3C0 + 220 * i;  // the object's render node
+            const u32 m = node + 28;                // its local matrix
+            f32 obj_m[16];
+            if (type < 11) {
+                f32 rot[16];  // sp+96
+                f32 yaw[16];  // sp+32
+                const f32 ax = (f32)((f64)mem_s32(rec + 0x10) * k_deg);
+                const f32 ay = (f32)((f64)mem_s32(rec + 0x14) * k_deg);
+                const f32 az = (f32)((f64)mem_s32(rec + 0x18) * k_deg);
+                mtx_rotate_joint(rot, ax, ay, az);
+                mtx_rotate_y(yaw, (f32)((f64)mem_s32(rec + 0x1C) * k_deg));
+                mtx_mul(rot, yaw, obj_m);  // into node +28 in the original
+            } else {
+                object_fx_draw((s16)i);
+                f32 cx, cy, cz;  // sp+160 / 164 / 168
+                camera_eye_get(&cx, &cy, &cz);
+                const f32 dx = mem_f32(rec + 0x4) - cx;
+                const f32 dy = mem_f32(rec + 0x8) - cy;
+                const f32 dz = mem_f32(rec + 0xC) - cz;
+                for (u32 j = 0; j < 16; j++)
+                    obj_m[j] = mem_f32(m + 4 * j);
+                func_8001A490(obj_m, 0.0f, dx, dy, dz);  // a1 = 0 (integer zero, 0.0f)
+            }
+            // mtx_set_translation on node +28 in the original: done on the host copy, written back once
+            mtx_set_translation(obj_m, mem_f32(rec + 0x4), mem_f32(rec + 0x8), mem_f32(rec + 0xC));
+            for (u32 j = 0; j < 16; j++)
+                mem_wf32(m + 4 * j, obj_m[j]);
+            node_tree_update(node);
+            {
+                f32 ox, oy, oz;
+                mtx_mul_point(node + 92, 0.0f, 0.0f, 0.0f, &ox, &oy, &oz);
+                mem_wf32(rec + 0x20, ox);
+                mem_wf32(rec + 0x24, oy);
+                mem_wf32(rec + 0x28, oz);
+            }
+            if (mem_s8(rec + 3) != -1 && mem_s8(rec + 1) != 0) {
+                u32 out = A_OBJ_MODELS + 0x2C + 92 * i;  // the probe points, 12 bytes each
+                u32 p = 0;
+                do {
+                    const u32 at = (u32)(mem_s8(rec + 1) + (s32)p);  // indexed from the count
+                    const f32 px = (f32)mem_s8(0x80036D30 + at);
+                    const f32 pz = (f32)mem_s8(0x80036D38 + at);
+                    f32 ox, oy, oz;
+                    mtx_mul_point(node + 92, px, 0.0f, pz, &ox, &oy, &oz);
+                    mem_wf32(out + 0, ox);
+                    mem_wf32(out + 4, oy);
+                    mem_wf32(out + 8, oz);
+                    p++;
+                    out += 12;
+                } while (p < (u32)(s32)mem_s8(rec + 1));
+            }
+            // the holder's (+2) node 17 mode byte (A_MODEL_NODES + 5060 x holder + 220 x 17 + 24)
+            mem_w8(node + 24, mem_u8(0x80066054 + 5060 * (u32)(s32)mem_s8(rec + 2)));
+        }
+        if (mem_s8(0x80070478 + 2 * i) != -1) {
+            const s32 k = mem_s8(0x80070479 + 2 * i);  // the slot's node index
+            const u32 node = 0x8005A730 + 220 * i;      // the held object's render node
+            mem_w8(node + 24, mem_u8(0x800651B8 + 220 * (u32)k + 5060 * i));  // slot i's node k mode byte
+            node_tree_update(node);
+        }
+    }
+}
 }  // namespace revenge

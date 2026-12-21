@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_08.cpp: ovl_a (the menus' shared overlay) 0x800E20C4-0x800E347C: the menu 3D camera
 // (position / rotation, look-at tracking, view build) and the save-buffer packers for rule presets, attires, options,
-// button configurations and the roster groups. Static decomp, not yet run against a recording.
+// button configurations and the roster groups.
 #pragma once
 #include "nm_funcs.h"
 

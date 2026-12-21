@@ -474,7 +474,7 @@ s32 referee_count_tick() {
 // - Ring-outs are off by rule 0x4 (u16 g_match_rules).
 // - "Outside" is a present slot on the floor (flags_lo 0x10) that is not out (flags_lo 0x100), and in a
 //   team match (g_match_type 0x200) also legal (flags_lo 0x2).
-// - Nobody outside calls countout_reset (Revenge inlines it); no match_can_interrupt test.
+// - Nobody outside calls countout_reset (Revenge inlines it); no match_play_stopped test.
 // - At 0 it returns match_result(0x10000)'s s32 answer as it is.
 // What it does:
 // - Off (setting 0), rule 0x4, or a referee count running (g_ref_count_slot != -1): 0.
@@ -759,4 +759,330 @@ void match_init_wrestlers() {
         mem_w8(0x80061FD0u + k, 0);
 }
 
+// N64 0x8009AD78: frees the match HUD: clears 0x800F01D0, frees and clears the three words at 0x800F02A0,
+// then releases the text objects of the 12-byte records at 0x800F02B0 (13 of them, then the first 2 again)
+// and at 0x800F0368 (4).
+// Revenge: match_hud_free (0x800998EC). The first two steps match; where Revenge frees 35 pause files, World
+// Tour releases text objects (text_release on each record's +8 word) in three runs, and the second run
+// releases the first two records of the first again.
+void match_hud_free() {
+    mem_w32(A_PAUSE_NODE_DL, 0);
+    for (u32 buffer_at = A_PAUSE_DLS; buffer_at < 0x800F02AC; buffer_at += 4) {  // u32[3]: HUD buffers
+        heap_free(mem_u32(buffer_at));
+        mem_w32(buffer_at, 0);
+    }
+    for (u32 rec = A_PAUSE_TEXTS; rec < A_PAUSE_TEXTS_END; rec += 12)  // 13 records: their text objects (+8)
+        text_release(mem_u32(rec + 8));
+    for (u32 rec = A_PAUSE_TEXTS; rec < 0x800F02C8; rec += 12)  // ? the first 2 records again
+        text_release(mem_u32(rec + 8));
+    for (u32 rec = A_PAUSE_PLAYER_TEXTS; rec != A_PAUSE_WORD_398; rec += 12)  // 4 records
+        text_release(mem_u32(rec + 8));
+}
+
+// N64 0x8009DEE8: sets a match clock (s16 minutes, s16 seconds, s16 ticks, in RDRAM) to minutes:seconds and
+// 0 ticks.
+// Revenge: clock_set (0x800DA8B4). No difference found.
+void clock_set(u32 clock, s16 minutes, s16 seconds) {
+    mem_w16(clock + 0, (u16)minutes);
+    mem_w16(clock + 2, (u16)seconds);
+    mem_w16(clock + 4, 0);
+}
+
+// N64 0x800AA3F8: state 0x14: a crash into the corner. The wrestler is put on the corner spot for its dir,
+// plays animation 3008 and turns toward the side's angle; at the end of the animation the generic move 12 hits
+// the wrestler itself, it faces the side's second angle and goes to 0x27 at once.
+// Revenge: state_15_turning_in_corner (0x800A0044). The tables are 0x800E7010 (f32 x, z per dir), 0x800E7050
+// and 0x800E7060 (s32 per dir); animation 3008 (3842 there); on arriving it counts statistics 37, ends the
+// move (move_use_count) and counts 38, where Revenge counts 77 and calls move_use_count.
+// - Every frame: keep_in_bounds_self(2.0, 0, 2).
+// - Step 0: pos.x / pos.z from the corner spot for dir, animation 3008 (mode 0), turn toward the s32 at
+//   0x800E7050 + 4 x dir by 341; when there: move_stat_count(w, NULL, 37), move_use_count,
+//   move_stat_count(w, NULL, 38), step 1.
+// - Step 1: at the end of the animation: generic move 12, apply_damage(w, w, w), facing from the s32 at
+//   0x800E7060 + 4 x dir, state 0x27 now.
+void state_14_turning_in_corner() {
+    keep_in_bounds_self(g_cur_wrestler, 2.0f, 0, 2);
+    s16 step = g_cur_wrestler->state_step;
+    if (step == 0) {
+        // 0x800E7010: corner positions (f32 x, z per dir, 8 bytes each); dir is not checked by the original.
+        g_cur_wrestler->pos.x = mem_f32(A_CORNER_SPOTS + 8u * (u32)(s32)g_cur_wrestler->dir);
+        g_cur_wrestler->pos.z = mem_f32(A_CORNER_SPOTS_Z + 8u * (u32)(s32)g_cur_wrestler->dir);
+        wrestler_set_anim(g_cur_wrestler, 3008, 0);
+        // s32 per dir at 0x800E7050 (Revenge's 0x800E3CB0 table)
+        if (wrestler_turn_toward(g_cur_wrestler, mem_s32(A_CORNER_OUT_ANGLES + 4u * (u32)(s32)g_cur_wrestler->dir), 341, 0)
+            != 0) {
+            move_stat_count(g_cur_wrestler, nullptr, 37);
+            move_use_count(g_cur_wrestler);
+            move_stat_count(g_cur_wrestler, nullptr, 38);
+            g_cur_wrestler->state_step = (s16)(g_cur_wrestler->state_step + 1);
+        }
+    } else if (step == 1) {
+        if (g_cur_wrestler->anim_frames_left > 0)
+            return;
+        wrestler_set_generic_move(g_cur_wrestler, 12);  // generic move 12
+        apply_damage(g_cur_wrestler, g_cur_wrestler, g_cur_wrestler);  // result unused
+        // s32 per dir at 0x800E7060 (Revenge's 0x800E3CC0 table)
+        g_cur_wrestler->facing = mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)(s32)g_cur_wrestler->dir);
+        wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);  // 0x27
+    }
+}
+
+// N64 0x800B118C: the bit mask of the wrestlers still in the match.
+// - Bit 1 << i for each slot with a roster entry (g_roster_slots[i] != -1), not out (flags_lo 0x100) and legal
+//   (flags_lo 0x2).
+// - 0x10 more when one of them has flags_hi 0x800.
+u16 match_alive_mask() {
+    u16 mask = 0;
+    u16 bit = 1;
+    for (s16 i = 0; i < 4; i++) {
+        if (mem_s32(A_ROSTER_SLOTS + 4u * (u32)(s32)i) != -1) {
+            Wrestler *w = &g_wrestlers[i];
+            // The flag tests are 64-bit ands over flags_hi:flags_lo with a zero high mask.
+            if (!(w->flags_lo & flags_lo::Out) && (w->flags_lo & flags_lo::Legal)) {  // not out, legal
+                mask = (u16)(mask | bit);
+                if (w->flags_hi & flags_hi::InHold)  // in a pin or hold (the low half of the 64-bit mask is 0)
+                    mask = (u16)(mask | 0x10);
+            }
+        }
+        bit = (u16)(bit << 1);
+    }
+    return mask;
+}
+
+// N64 0x800B1FFC: the tag partner (idx ^ 1) of an eliminated wrestler takes over: it becomes legal (flags_lo
+// 0x2), and when exactly one of the two is CPU-controlled (flags_lo 0x1) both CPU flags flip, so the human
+// controls the partner.
+void tag_partner_takes_over(s8 idx) {
+    s8 partner = (s8)(idx ^ 1);
+    if ((u32)(s32)idx >= 4)
+        WT_UNDECOMPILED("tag_partner_takes_over: slot out of range");  // the original does not check
+    g_wrestlers[partner].flags_lo |= flags_lo::Legal;  // 64-bit or, high word kept
+    // 64-bit xor of the two flag words, masked with 0:1.
+    if (((g_wrestlers[partner].flags_lo & flags_lo::CpuControlled) ^ (g_wrestlers[idx].flags_lo & flags_lo::CpuControlled)) != 0) {
+        g_wrestlers[idx].flags_lo ^= flags_lo::CpuControlled;
+        g_wrestlers[partner].flags_lo ^= flags_lo::CpuControlled;
+    }
+}
+
+// N64 0x800B2628: no count-out under way: shows the count-out HUD, sets the count-out clock to 0:00 and the
+// counts left to the ring-out setting's count length.
+// Revenge: countout_reset (0x800B9148). No difference found.
+void countout_reset() {
+    hud_countout_show();
+    clock_set(A_COUNTOUT_CLOCK, 0, 0);
+    // counts left = g_countout_lengths[g_countout_setting] (lb of both: signed)
+    mem_w8(A_COUNTOUT_LEFT, (u8)mem_s8(A_COUNTOUT_COUNTS + (u32)(s32)mem_s8(A_COUNTOUT_SETTING)));
+}
+
+// N64 0x800B28BC: the match clock, once per frame: ticks it at 30 per second and draws it.
+// - With no time limit (g_time_limit_setting 0) it goes back to 0:00 at 60 minutes.
+// - With one, reaching g_time_limit_minutes[setting] ends the match with reason 0x4000 (time limit) and returns
+//   match_result's result.
+// - Otherwise returns 0.
+s32 match_clock_tick() {
+    clock_tick(A_MATCH_CLOCK, 30);
+    if (mem_s8(A_TIME_LIMIT_SETTING) == time_limit::None) {
+        if (mem_s16(A_MATCH_CLOCK + 0) == 60)  // minutes
+            clock_set(A_MATCH_CLOCK, 0, 0);
+        hud_clock_draw(mem_s16(A_MATCH_CLOCK + 2), mem_s16(A_MATCH_CLOCK + 0));  // seconds, minutes
+        return 0;
+    }
+    hud_clock_draw(mem_s16(A_MATCH_CLOCK + 2), mem_s16(A_MATCH_CLOCK + 0));
+    // g_time_limit_minutes (s8, lb) indexed by the setting (lb, not checked).
+    if (mem_s8(A_TIME_LIMIT_MINUTES + (u32)(s32)mem_s8(A_TIME_LIMIT_SETTING)) == mem_s16(A_MATCH_CLOCK + 0))
+        return match_result(result_cause::TimeUp);  // v0 left from match_result
+    return 0;
+}
+
+// N64 0x800B29A0: ends the fall of every wrestler whose flags (flags_hi:flags_lo, a 64-bit mask passed as two
+// words) meet hi_mask:lo_mask: clears those bits, records the result with its pair_other as the winner, and
+// returns 1 when one of them ended the match (wrestler_out_ends_match), else 0.
+// - Result: 0x8000 for lo_mask 0x40 (TKO), 0x1000 for lo_mask 0x20 (submission), both only with hi_mask 0.
+// - Per wrestler i (0-3) with a bit set: winners {pair_other, -1}, losers {i, -1, -1}; wrestler_out_ends_match(i)
+//   true: match_record_fall(winners, losers, result | 0x100000) and the count goes up; else without 0x100000.
+s32 match_check_finish_flags(u32 hi_mask, u32 lo_mask) {
+    // ? the result word is left uninitialised in the original for other masks (callers pass only 0:0x40 and
+    // 0:0x20); 0 here.
+    u32 result = 0;
+    s16 ended = 0;
+    if (hi_mask == 0 && lo_mask == flags_lo::Tko)
+        result = result_cause::Tko;
+    if (hi_mask == 0 && lo_mask == flags_lo::Submitted)
+        result = result_cause::Submission;
+    for (s16 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        if ((w->flags_hi & hi_mask) == 0 && (w->flags_lo & lo_mask) == 0)
+            continue;
+        w->flags_lo &= ~lo_mask;
+        w->flags_hi &= ~hi_mask;
+        s8 winners[2];
+        s8 losers[3];
+        winners[0] = w->pair_other;  // lb +0x341
+        winners[1] = -1;
+        losers[0] = (s8)i;
+        losers[1] = -1;
+        losers[2] = -1;
+        if (wrestler_out_ends_match(losers[0]) != 0) {
+            match_record_fall(winners, losers, result | result_cause::MatchOver);
+            ended = (s16)(ended + 1);
+        } else {
+            match_record_fall(winners, losers, result);
+        }
+    }
+    if (ended != 0)
+        return 1;
+    return 0;
+}
+
+// N64 0x800B31F8: marks wrestler idx out (flags_lo 0x100) and returns whether the match is over:
+// - one-on-one (g_match_type 0x100): yes;
+// - two teams (0x200): with elimination tag (g_match_rules 0x80) yes when the partner (idx ^ 1) is absent
+//   (roster_id -1) or out too, else the partner takes over (tag_partner_takes_over) and no; without it yes;
+// - otherwise: yes when fewer than 2 wrestlers are present (roster_id != -1) and not out.
+s32 wrestler_out_ends_match(s8 idx) {
+    if ((u32)(s32)idx >= 4)
+        WT_UNDECOMPILED("wrestler_out_ends_match: slot out of range");  // the original does not check
+    g_wrestlers[idx].flags_lo |= flags_lo::Out;  // 64-bit or, high word kept
+    if (mem_u16(A_MATCH_TYPE) & match_type::Singles)
+        return 1;
+    if (mem_u16(A_MATCH_TYPE) & match_type::Tag) {
+        if (!(mem_u16(A_MATCH_RULES) & match_rules::EliminationTag))
+            return 1;
+        s8 partner = (s8)(idx ^ 1);
+        Wrestler *teammate = &g_wrestlers[partner];
+        if (teammate->roster_id == -1 || (teammate->flags_lo & flags_lo::Out))  // absent or out (64-bit test, high mask 0)
+            return 1;
+        tag_partner_takes_over(idx);
+        return 0;
+    }
+    s16 remaining = 0;
+    for (s16 i = 0; i < 4; i++) {
+        Wrestler *w = &g_wrestlers[i];
+        if (!(w->flags_lo & flags_lo::Out) && w->roster_id != -1)  // not out, present
+            remaining = (s16)(remaining + 1);
+    }
+    if (remaining < 2)
+        return 1;
+    return 0;
+}
+
+// N64 0x800B4DD8: an empty hook called by match_record_fall: tests g_match_result bits 0x1000, 0x2000, 0x4000,
+// 0x8000, 0x10000, 0x20000, 0x40000, 0x80000, 0x400, 0x800, 0x100, 0x200, 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40,
+// 0x80, 0x100000 in that order, each with an empty body (the code for each result was left out of the build).
+void result_hook_stub() {
+}
+
+// N64 0x800B4FE0: match start flags (u16 at 0x800F16C2): sets the per-slot intro turns and the bell.
+// - Bits 0x04 / 0x08 / 0x10 / 0x20 are set per slot (0-3) elsewhere as each wrestler's intro ends; this sets
+//   the per-slot bits 0x40 / 0x80 / 0x100 / 0x200 from them and bit 0x01 (the bell: fight) once every slot
+//   that takes part is through.
+// - One-on-one waits on slots 0 and 1.
+// - Two teams wait on all four (slot 3's 0x20 is set at once when g_roster_slots[3] is empty).
+// - Everyone for themselves waits on all four.
+// - The flag word is re-read before every test; each set is a read-modify-write of the u16.
+void match_phase_flags() {
+    using namespace match_start_flags;
+    if (mem_u16(A_MATCH_TYPE) & match_type::Singles) {
+        if (!(mem_u16(A_MATCH_START_FLAGS) & Slot1IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot1IntroTurn);
+        u16 flags = mem_u16(A_MATCH_START_FLAGS);
+        if (!(flags & Slot0IntroDone) && (flags & Slot1IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot0IntroTurn);
+        if ((mem_u16(A_MATCH_START_FLAGS) & (Slot0IntroDone | Slot1IntroDone)) == (Slot0IntroDone | Slot1IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | BellRung);  // both through: the bell
+    }
+    if (mem_u16(A_MATCH_TYPE) & match_type::Tag) {
+        if (mem_s32(A_ROSTER_SLOTS + 0xC) == -1)  // slot 3 empty: count it as through
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot3IntroDone);
+        if (!(mem_u16(A_MATCH_START_FLAGS) & Slot2IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot2IntroTurn);
+        u16 flags = mem_u16(A_MATCH_START_FLAGS);
+        if (!(flags & Slot3IntroDone) && (flags & Slot2IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot3IntroTurn);
+        flags = mem_u16(A_MATCH_START_FLAGS);
+        if (!(flags & Slot0IntroDone) && (flags & (Slot2IntroDone | Slot3IntroDone)) == (Slot2IntroDone | Slot3IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot0IntroTurn);
+        flags = mem_u16(A_MATCH_START_FLAGS);
+        if (!(flags & Slot1IntroDone) &&
+            (flags & (Slot0IntroDone | Slot2IntroDone | Slot3IntroDone)) == (Slot0IntroDone | Slot2IntroDone | Slot3IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot1IntroTurn);
+        if ((mem_u16(A_MATCH_START_FLAGS) & IntrosDone) == IntrosDone)
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | BellRung);  // all four through: the bell
+    }
+    if (mem_u16(A_MATCH_TYPE) & match_type::Elimination) {  // everyone for themselves
+        if (!(mem_u16(A_MATCH_START_FLAGS) & Slot3IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot3IntroTurn);
+        u16 flags = mem_u16(A_MATCH_START_FLAGS);
+        if (!(flags & Slot2IntroDone) && (flags & Slot3IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot2IntroTurn);
+        flags = mem_u16(A_MATCH_START_FLAGS);
+        if (!(flags & Slot1IntroDone) && (flags & (Slot2IntroDone | Slot3IntroDone)) == (Slot2IntroDone | Slot3IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot1IntroTurn);
+        flags = mem_u16(A_MATCH_START_FLAGS);
+        if (!(flags & Slot0IntroDone) &&
+            (flags & (Slot1IntroDone | Slot2IntroDone | Slot3IntroDone)) == (Slot1IntroDone | Slot2IntroDone | Slot3IntroDone))
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | Slot0IntroTurn);
+        if ((mem_u16(A_MATCH_START_FLAGS) & IntrosDone) == IntrosDone)
+            mem_w16(A_MATCH_START_FLAGS, mem_u16(A_MATCH_START_FLAGS) | BellRung);  // all four through: the bell
+    }
+}
+
+// N64 0x800B5304: called once the match is decided: lists the winners and losers and returns the wrestler to
+// follow.
+// - Winners: g_match_result & the u16 bits at 0x800E745C[slot]; losers: the bits at 0x800E7464[slot].
+// - With no winner or more than two: -1.
+// - Else the first winner, unless that winner is CPU-controlled (flags_lo 0x1) and the first loser is not,
+//   then the first loser.
+// - In a two-team match the first winner's partner (slot ^ 1) gets flags_lo 0x80.
+s8 match_events() {
+    s16 i;
+    s16 losers_count;
+    s16 winners_count;
+    // The original keeps winners as s8[2] at sp+20 and the result at sp+23, with no bound on the store: a
+    // third or fourth winner would land in sp+22 / sp+23 (the result, written before it is read). Sized 4
+    // here so the same stores stay in the array.
+    s8 losers[4];   // sp+16; the original initialises 3 entries
+    s8 winners[4];  // sp+20; the original initialises 2 entries
+    s8 result;      // sp+23
+
+    winners_count = 0;
+    winners[0] = -1;
+    winners[1] = -1;
+    for (i = 0; i < 4; i++) {
+        if (mem_u16(A_WIN_BITS + i * 2) & mem_u32(A_MATCH_RESULT))  // per-slot winner bit
+            winners[winners_count++] = (s8)i;
+    }
+    losers_count = 0;
+    losers[0] = -1;
+    losers[1] = -1;
+    losers[2] = -1;
+    for (i = 0; i < 4; i++) {
+        if (mem_u16(A_LOSE_BITS + i * 2) & mem_u32(A_MATCH_RESULT))  // per-slot loser bit
+            losers[losers_count++] = (s8)i;
+    }
+    (void)losers_count;
+
+    switch (winners_count) {
+    case 0:
+        return -1;
+    case 1:
+    case 2:
+        break;
+    default:
+        return -1;
+    }
+    result = winners[0];
+    // 64-bit flag test: the flags_hi half is masked with 0.
+    if (g_wrestlers[winners[0]].flags_lo & flags_lo::CpuControlled) {  // the winner is CPU-controlled
+        // The original does not check that there is a loser (losers[0] may be -1).
+        if ((u32)losers[0] >= 4) WT_UNDECOMPILED("losers[0] out of range (unchecked in the original)");
+        if (!(g_wrestlers[losers[0]].flags_lo & flags_lo::CpuControlled))  // the loser is human: follow the loser
+            result = losers[0];
+    }
+    if (mem_u16(A_MATCH_TYPE) & match_type::Tag) {  // two teams: mark the winner's partner
+        // 64-bit OR of 0x80 into flags_hi:flags_lo (flags_hi rewritten unchanged).
+        g_wrestlers[winners[0] ^ 1].flags_lo |= flags_lo::WonFall;
+    }
+    return result;
+}
 }  // namespace wt

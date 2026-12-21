@@ -313,4 +313,236 @@ void text_release(u32 text) {
     mem_w32(text + 0, 0);
 }
 
+// N64 0x80007D44: draws a text record's string into its (zeroed) bitmap (text_create).
+// No Mercy: text_render (0x800090CC), by function (the group file pairs none). Different: the outline colour
+// 0x8006FD02 is set from flags & 0x7000 (No Mercy resets it to 1); the big line height needs the big font loaded;
+// the "%abc" name token and the "$d" big digit are drawn inline (No Mercy text_token_draw / big_digit_draw); the
+// colour codes come from a jump table here (No Mercy text_color_code).
+// - Outline colour 0x8006FD02 from flags & 0x7000: 0 1, 0x1000 10, 0x2000 12, 0x3000 13, 0x4000 11, 0x5000 15,
+//   0x6000 6, 0x7000 7. Draw colour 0x8006FD01 from flags & 0x700: 0 15, 0x100 10, 0x200 12, 0x300 13, 0x400 11,
+//   0x500 1, 0x600 6, 0x700 7; copied to the home colour 0x8006FD00.
+// - Pen x: flag 2 (right to left) the drawn width +16 less the margin 0x8006FD04, else the margin; y the margin.
+// - '\n': flag 1 stops; else x back to the drawn width (flag 2) or 0, y down a line (24 / 14).
+// - "##" / "%%" / "$$" / "@@" a literal glyph; "#d" moves the pen by base-36 d; "%abc" draws the name the code stands
+//   for (text_token_name_id id, the slot's bank 0x800A35B8 for a "pN" code, string_get string), glyph by glyph;
+//   "$d" a 20 x 14 big digit (192 bytes each from 0x80057200); "@c" a colour code; any other char glyph_draw.
+// - The pen moves by each advance (subtracted for flag 2).
+void text_render(u32 text, u32 flags) {
+    u8 outline;
+    switch (flags & 0x7000) {
+    case 0x1000: outline = 10; break;
+    case 0x2000: outline = 12; break;
+    case 0x3000: outline = 13; break;
+    case 0x4000: outline = 11; break;
+    case 0x5000: outline = 15; break;
+    case 0x6000: outline = 6; break;
+    case 0x7000: outline = 7; break;
+    default: outline = 1; break;  // 0
+    }
+    mem_w8(0x8006FD02, outline);  // u8: the outline colour (No Mercy A_OUTLINE_COLOUR)
+    u8 colour;
+    switch (flags & 0x700) {
+    case 0x000: colour = 15; break;
+    case 0x100: colour = 10; break;
+    case 0x200: colour = 12; break;
+    case 0x300: colour = 13; break;
+    case 0x400: colour = 11; break;
+    case 0x600: colour = 6; break;
+    case 0x700: colour = 7; break;
+    default: colour = 1; break;  // 0x500
+    }
+    mem_w8(0x8006FD01, colour);                 // u8: the glyph draw colour (No Mercy A_COLOUR)
+    mem_w8(0x8006FD00, mem_u8(0x8006FD01));     // u8: the home colour (No Mercy A_COLOUR_HOME)
+    u32 p = mem_u32(text + 0);
+    s32 x;  // s5
+    if (flags & 2)
+        x = mem_s16(text + 16) - mem_s32(0x8006FD04);  // drawn width less the margin
+    else
+        x = mem_s32(0x8006FD04);
+    s32 y = mem_s32(0x8006FD04);  // s6
+    s32 line_h = 14;               // sp+28
+    if ((flags & 0x8000) && mem_u32(0x8003EFB8) != 0)  // the big font loaded
+        line_h = 24;
+    u32 c = mem_u8(p);
+    if (c == 0)
+        return;
+    s32 stop = 0;          // sp+36
+    u32 rtl = flags & 2;   // sp+44
+    do {
+        s32 adv = 0;  // a2
+        switch (c) {
+        case 10:  // '\n'
+            if (flags & 1) {
+                stop = 1;
+                break;
+            }
+            x = rtl ? mem_s16(text + 16) : 0;
+            p += 1;
+            y += line_h;
+            break;
+        case 35: {  // '#'
+            u32 n = mem_u8(p + 1);
+            if (n == c) {
+                adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+            } else if (n - 48 < 10) {
+                adv = (s32)n - 48;
+            } else if (n - 97 < 26) {
+                adv = (s32)n - 87;
+            } else if (n - 65 < 26) {
+                adv = (s32)n - 55;
+            }
+            p += 2;
+            break;
+        }
+        case 37:  // '%'
+            if (mem_u8(p + 1) == c) {
+                u32 at = p;
+                p += 2;
+                adv = glyph_draw(at, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+            } else {
+                // a name token: the name the 3-char code stands for, drawn glyph by glyph
+                u32 bitmap = mem_u32(text + 4);  // sp+52
+                s32 pitch = mem_s16(text + 12);  // fp
+                s32 id = text_token_name_id(p + 1);
+                u32 c1 = mem_u8(p + 1);
+                s32 total = 0;  // s3
+                s32 bank;
+                if (c1 == 0x70 || c1 == 0x50) {  // 'p' / 'P'
+                    u32 c3 = mem_u8(p + 3);
+                    u32 idx4;
+                    if (c3 == 48)  // '0': the slot in 0x8003EFB4
+                        idx4 = (u32)mem_s32(0x8003EFB4) << 2;  // s32: ? the text's current slot (not masked)
+                    else
+                        idx4 = ((c3 - 49) & 3) << 2;
+                    bank = mem_s32(0x800A35B8 + idx4);  // s32[4]: each slot's name bank (attire)
+                } else {
+                    bank = 0;
+                }
+                s32 nx = x;  // s1
+                u32 s = string_get(id, bank);
+                if (mem_u8(s) != 0) {
+                    do {
+                        s32 a = glyph_draw(s, bitmap, nx, y, pitch, flags);
+                        u32 lead = mem_u8(s) & 0xF0;
+                        u32 len;
+                        if (lead == 144)
+                            len = 2;
+                        else if (lead < 145)
+                            len = (lead == 128) ? 2 : 1;
+                        else
+                            len = (lead == 224 || lead == 240) ? 2 : 1;
+                        s += len;
+                        if (rtl != 0)
+                            nx -= a;
+                        else
+                            nx += a;
+                        total += a;
+                    } while (mem_u8(s) != 0);
+                }
+                adv = total;
+                p += 4;
+            }
+            break;
+        case 36: {  // '$'
+            u32 n = mem_u8(p + 1);
+            if (n == c) {
+                adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+                p += 2;
+                break;
+            }
+            u32 bitmap = mem_u32(text + 4);  // t3
+            s32 pitch = mem_s16(text + 12);  // t2
+            s32 d;
+            if (n - 48 < 10)
+                d = (s32)n - 48;
+            else if (n - 97 < 26)
+                d = (s32)n - 87;
+            else if (n - 65 < 26)
+                d = (s32)n - 55;
+            else
+                d = 0;
+            u32 src = (u32)(d * 192) + 0x80057200;  // the big digits (archive file 15, texts_init)
+            if (rtl != 0) {
+                // ? 0x80008260: with flag 2 the original steps both the destination (dx--) and the source column
+                // (sx--) down while sx < 20, so the loop only ends when sx wraps past 2^31, reading and writing far
+                // outside the glyph and bitmap. Not translated (as No Mercy's big_digit_draw).
+                VP_UNDECOMPILED("text_render big digit right to left (flag 2): source column counts down without bound");
+                adv = 20;
+                p += 2;
+                break;
+            }
+            for (s32 row = 0; row < 14; row++, src += 12) {
+                s32 off = pitch * (y + row);
+                u32 line = bitmap + (u32)(off / 2);
+                s32 sx = 0;
+                s32 dx = x;
+                do {
+                    u8 b;
+                    if (sx & 1) {
+                        b = mem_u8(src + (u32)(sx / 2)) & 0xF;  // odd source column: low nibble
+                        if (!(dx & 1))
+                            b = (u8)(b << 4);
+                    } else {
+                        b = mem_u8(src + (u32)(sx / 2)) & 0xF0;  // even source column: high nibble
+                        if (dx & 1)
+                            b = (u8)(b >> 4);
+                    }
+                    u32 a = line + (u32)(dx >> 1);
+                    mem_w8(a, (u8)(mem_u8(a) | b));
+                    dx++;
+                    sx++;
+                } while (sx < 20);
+            }
+            adv = 20;
+            p += 2;
+            break;
+        }
+        case 64: {  // '@'
+            u32 n = mem_u8(p + 1);
+            if (n == c) {
+                adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+                p += 2;
+                break;
+            }
+            // colour code: jump table 0x8004A8C8 on n - 'B' (0-55), the same for either case
+            u8 home = mem_u8(0x8006FD00);
+            u8 col;
+            switch (n) {
+            case 'B': case 'b': col = 13; break;
+            case 'C': case 'c': col = 7; break;
+            case 'G': case 'g': col = 12; break;
+            case 'H': case 'h': col = (home == 15) ? 11 : home; break;
+            case 'K': case 'k': col = 1; break;
+            case 'O': case 'o': col = 9; break;
+            case 'P': case 'p': col = 6; break;
+            case 'R': case 'r': col = 10; break;
+            case 'W': case 'w': col = 15; break;
+            case 'Y': case 'y': col = 11; break;
+            default: col = home; break;
+            }
+            mem_w8(0x8006FD01, col);
+            p += 2;
+            break;
+        }
+        default: {
+            adv = glyph_draw(p, mem_u32(text + 4), x, y, mem_s16(text + 12), flags);
+            u32 lead = mem_u8(p) & 0xF0;
+            u32 len;
+            if (lead == 144)
+                len = 2;
+            else if (lead < 145)
+                len = (lead == 128) ? 2 : 1;
+            else
+                len = (lead == 224 || lead == 240) ? 2 : 1;
+            p += len;
+            break;
+        }
+        }
+        if (rtl == 0)
+            x += adv;
+        else
+            x -= adv;
+        c = mem_u8(p);
+    } while (c != 0 && stop == 0);
+}
 }  // namespace vpw2

@@ -36,4 +36,37 @@ void state_B2_test_pose(WrestlerCtx *ctx) {
     }
 }
 
+// N64 0x800EEE6C: an empty function (jr ra).
+void nullsub_4() {
+}
+
+// N64 0x800EEE74: an empty function (jr ra).
+void nullsub_5() {
+}
+
+// N64 0x800F26FC: does nothing.
+void nullsub_7() {
+}
+
+// N64 0x800F2704: does nothing.
+void nullsub_8() {
+}
+
+// N64 0x800FBF90: returns 0 (no callers).
+s32 func_800FBF90(void) {
+    return 0;
+}
+
+// The test the two "friend in a hold" branches of ai_decide_in_ring share: within 15 / 16 / 20
+// situations the skill (AI block +0x20) is rolled whole, otherwise halved. Inlined twice in the
+// original; it has no address of its own.
+s32 fd3dc_help_chance() {
+    s32 situation = mem_s32(blk(0x48));
+    if (situation == 15 || situation == 16 || situation == 20)
+        return mem_s32(blk(0x20));
+    return mem_s32(blk(0x20)) / 2;
+}
+
+// N64 0x80150230: state 0xA6: does nothing.
+void state_A6_do_nothing(WrestlerCtx *ctx) { (void)ctx; }
 }  // namespace vpw2

@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_28.cpp: ovl_c 0x80126624-0x801278DC (menus): the King of the Ring bracket and the
 // two-team series pairing chart drawn by the tournament screens, the Pay Per View header's field texts, a text box
-// item drawer and two small lookups. Static decomp, not yet run against a recording.
+// item drawer and two small lookups.
 #pragma once
 #include "nm_funcs.h"
 

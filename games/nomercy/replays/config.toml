@@ -185,6 +185,13 @@ R = "R"
 "RIGHT Y-" = "C Up"
 Y = "B"
 
+# The functions of the always-loaded code and the match overlay, generated from symbols/ by
+# tools/decomp/gen_dj_symbols.py. The other overlays load at the match overlay's addresses, so code
+# run there in the menus is credited to the match overlay's names.
+[[symbols]]
+file = "symbols.csv"
+format = "csv"
+
 [hash]
 regions = [
     "RAM",

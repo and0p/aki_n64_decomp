@@ -1,6 +1,5 @@
 // The HUD's per-frame entry (hud_draw_all), the wrestler panels (frame, palette, spirit bar, badge, apron / climb marker)
-// and freeing the HUD's memory. Static decomp from the ASM, not yet run against a recording. Node words hold a pointer to
-// a display node whose first word's bit 0x80 hides it.
+// and freeing the HUD's memory. Node words hold a pointer to a display node whose first word's bit 0x80 hides it.
 #include "nm_hud_panels.h"
 #include "nm_main_texdl.h"
 
@@ -12,8 +11,8 @@ enum : u32 {
     // Panel slot records, 12 bytes a slot (one per wrestler slot, 0x80158E98 of them):
     //   u8 +0 the panel place in bits 0-1 (0 top left, 1 bottom left, 2 top right, 3 bottom right; bit 1 = right side)
     //         and the spirit marker in bits 6-7 (0x40 rose, 0x80 fell); +1 the badge blink counter; +2 the bounce
-    //         phase; +3 the marker's frames left (6); s16 +4 the spirit shown, +6 the SPECIAL frames left (both written
-    //         by hud_spirit_value); s16 +8 / +10 the panel frame's x / y (hud_slots_layout).
+    //         phase; +3 the marker's frames left (6); s16 +4 the spirit shown, +6 the finisher-mode frames left
+    //         (both written by hud_spirit_value); s16 +8 / +10 the panel frame's x / y (hud_slots_layout).
     A_SLOT = 0x80154638,
     SLOT_BLINK = 1, SLOT_PHASE = 2, SLOT_MARK = 3, SLOT_SPIRIT = 4, SLOT_TIMER = 6, SLOT_X = 8, SLOT_Y = 10,
     // Pointer pairs (8 bytes): +0 an image buffer, +4 a 16-colour palette (8 words).
@@ -29,7 +28,7 @@ enum : u32 {
     A_BAR_DX = 0x80144BF8,     // 29, 29, -26, -26 (the bar's x = badge x - this)
     A_BAR_ANCHOR = 0x80144C00, // f32 0.0, 0.0, 1.0, 1.0 (right-hand bars grow leftwards)
     A_BADGE_Y = 0x80144C10,    // 28, 211, 28, 211
-    A_BLINK_RATE = 0x80144C18, // u8 by SPECIAL frames left / 60: 1, 3, 3
+    A_BLINK_RATE = 0x80144C18, // u8 by finisher-mode frames left / 60: 1, 3, 3
     // Other globals.
     A_SPIRIT_COPY = 0x800A84F0, // u8 [slot]: the spirit shown, for other code
     A_HUD_FRAME = 0x801532C0,   // u16: hud_draw_all's frame counter
@@ -89,7 +88,7 @@ void panel_palette_set(u32 slot, s32 index) {
 
 // N64 0x800DE58C: the HUD's per-frame entry, nothing unless the low half of `skip` is 0. Runs hud_counts_tick and
 // hud_message_tick, hides the node at word 0x801555EC, then:
-//  - clock by falls (g_match_type 0x2000000, ironman): hides the panels and, if the first is showing, the five clock
+//  - the attract demo (g_match_type 0x2000000): hides the panels and, if the first is showing, the five clock
 //    glyphs (words 0x801532F4, 220 apart);
 //  - HUD hidden (match_hud_hidden): hides the panels;
 //  - otherwise draws the panels (hud_panels_draw) while byte 0x800A9469 is 0 and 0x801594DC is set, else hides them
@@ -135,7 +134,7 @@ tail:
 //   and their shadows (2 x 10: 0x80153E00, 0x80154210, 520 apart); 12 pairs at 0x80157CD0; the entrance title
 //   sprites (0x80157E10, 0x80157F28); the panel pairs (4 at 0x801549D8); the two panel templates (0x801549F8); the
 //   20 palettes (0x80154A08); three pairs at 0x80154EF0; 4 pairs at 0x80155178; the seven panel sprites of each of
-//   4 slots (frame, bar, three badges, marker, second part); the sprite at 0x801556B8.
+//   4 slots (frame, bar, three badges, marker, name); the sprite at 0x801556B8.
 // - Then hud_msg_quads_free.
 void hud_free_nodes() {
     for (u32 slot = 0; slot < 4; slot++)
@@ -201,10 +200,10 @@ void hud_panel_copy_template(u8 slot) {
 }
 
 // N64 0x800DEAB0: places the panels.
-// - The place of each slot (record byte +0): team play with fixed partners (g_match_type 0x1000) slots 0-3 -> 1, 3,
-//   2, 0; tag / handicap (0x28000) -> 0, 1, 3, 2; otherwise slot i -> i (0x80158E98 slots).
+// - The place of each slot (record byte +0): singles (g_match_type 0x1000; 2 and 3 are the ringside / run-in allies) slots 0-3 -> 1, 3,
+//   2, 0; triple threat / handicap (0x28000) -> 0, 1, 3, 2; otherwise slot i -> i (0x80158E98 slots).
 // - Then for each slot: clears bytes +1 to +3, sets x / y (+8 / +10) from 0x80144BD0 / 0x80144BD8, draws the panel
-//   frame there (scale 1), the second part at 0x80144BE0 / 0x80144BE8 scaled 0.95 x 0.6, marks the palette as none
+//   frame there (scale 1), the name at 0x80144BE0 / 0x80144BE8 scaled 0.95 x 0.6, marks the palette as none
 //   (20), and the marker at x 0x80144B78, the frame's y, scaled 2 x 1 (anchors 0, colour white).
 // - Last, clears the slots-in-play word 0x80158E96.
 void hud_slots_layout() {
@@ -238,7 +237,7 @@ void hud_slots_layout() {
         style.scale_y = 1.0f;
         style.r = style.g = style.b = style.a = 255;
         hud_text(A_FRAME_NODES + 220 * i, A_FRAME_SPRITES + 52 * i, &style);
-        // The second part keeps the first call's anchors and colour.
+        // The name keeps the first call's anchors and colour.
         style.x = (s16)mem_u16(A_FACE_X + 2 * (mem_u8(rec) & 3));
         style.y = (s16)mem_u16(A_FACE_Y + 2 * (mem_u8(rec) & 3));
         style.scale_x = 0.95f;  // 0x3F733333
@@ -264,7 +263,7 @@ void hud_slots_layout() {
 //   otherwise (place & 2) + in-play bit + 2, but 0 for controller word 1 in a guest-referee match. With 1-2
 //   panels: (place & 2) + 3. Either way +10 (or 0xD with the side bit, 1-2 panels) while SPECIAL (is_special) or
 //   the spirit is 100, on the bounce phases 0-1 only: the panel flashes. A changed palette is copied in (8 words).
-// - Step 2, per slot: the spirit (hud_spirit_value -> +4, the SPECIAL frames left -> +6). When it returns nonzero
+// - Step 2, per slot: the spirit (hud_spirit_value -> +4, the finisher-mode frames left -> +6). When it returns nonzero
 //   and the value moved, the marker bit is set (0x40 rose, 0x80 fell) for 6 frames. The value goes to
 //   0x800A84F0[slot].
 //   Bar colour: below 40, (0, sqrt(v / 40), sqrt((40 - v) / 40)) x 255 (blue to green); from 40,
@@ -275,17 +274,17 @@ void hud_slots_layout() {
 //   period and falls over the rest. The phase (+2) advances only while no marker runs, back to 0 past the period.
 // - Step 4, badge (node 0x80154B80):
 //   - flags8c 0x800 (slots_beaten) shows sprite 0x80154F08 scaled by the bounce, 5 up;
-//   - else spirit 100 (SPECIAL) shows 0x80154FD8 centred, 2 down, and under 150 SPECIAL frames left blinks off one
+//   - else spirit 100 (finisher mode) shows 0x80154FD8 centred, 2 down, and under 150 frames left blinks off one
 //     frame in every 2 / 4 (table 0x80144C18 by frames / 60: 1, 3, 3);
 //   - else spirit 0 shows 0x801550A8; else hidden.
-//   The SPECIAL badge makes the bar's bounce 10; the other two make it 0.
+//   The spirit-100 badge makes the bar's bounce 10; the other two make it 0.
 // - Step 5, spirit bar (node 0x801556F0, sprite 0x80155A60): length (spirit + bounce) * 0.5 + 5, height 4, in the
 //   colour.
-// - Step 6: the panel frame, second part and bar nodes are shown if the frame was hidden.
+// - Step 6: the panel frame, name and bar nodes are shown if the frame was hidden.
 // - Step 7, marker (node 0x80155198): hidden while a result is up (0x801594D0). Cage / ladder (g_match_type
-//   0x110000): shown 2 frames in 6 (counter 0x801532C4 % 6 >= 4) while the slot climbs (slots_in_state_c4 bit slot
-//   or slot + 4). Otherwise shown on 8 frames of 16 (counter & 8 clear) while apron_walk_dpad and s16 0x800A8968
-//   is below 10.
+//   0x110000): shown 2 frames in 6 (counter 0x801532C4 % 6 >= 4) while the slot reaches for the prize or climbs over
+//   the cage top (slots_in_state_c4 bit slot or slot + 4). Otherwise shown on 8 frames of 16 (counter & 8 clear)
+//   while apron_walk_dpad and s16 0x800A8968 is below 10.
 // - Last, the counter 0x801532C4 counts up.
 void hud_panels_draw(s32 unused) {
     (void)unused;
@@ -483,7 +482,7 @@ void hud_panels_draw(s32 unused) {
             node_show(A_BAR_NODES + 0x14 + node_off);
         }
 
-        // Apron-walk / climb marker.
+        // The marker: the illegal man may be in the ring, or (cage / ladder) the slot climbs.
         bool show = false;
         if (mem_s16(A_RESULT_SHOWN) == 0) {
             if (!(g_match_type & (match_type::Cage | match_type::Ladder))) {

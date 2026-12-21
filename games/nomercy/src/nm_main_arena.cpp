@@ -1,7 +1,7 @@
 // Main segment 0x8001B320-0x8001C62C: the arena dispatch (arena_tick / arena_free per frame and at teardown,
 // arena_select between the ring set and the backstage areas) and the ring set itself: building its render nodes
 // (ring_build), the per-frame ring bounce, part draw kinds and cage fade / shake (ring_tick), and freeing it
-// (ring_free). Static decomp, not yet run against a recording.
+// (ring_free).
 #include "nm_funcs.h"
 #include "nm_main_arena.h"
 #include "nm_libultra.h"
@@ -54,7 +54,7 @@ enum : u32 {
     A_RING_FRAMES = 0x8007D7A0,    // u32: ring_tick calls since ring_build
     A_CAGE_ALPHA = 0x8005089C,     // u8: the cage alpha last given to mesh_vtx_tiers
     A_CAGE_SHAKE_Y = 0x8005089D,   // s8: the shake last given to mesh_vtx_tiers
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context; 3 in a match
+    A_CONTEXT = 0x80097FD8,        // u8: the game's context; 1 in a match, 3 in ovl_b (story, entrances)
     A_CARRY_SLOT = 0x8009FDE0,     // u16: 1 + the slot drawn with the height offset A_CARRY_Y, 0 none
     A_CARRY_Y = 0x800A9352,        // s16: that slot's height offset (model_animate)
     A_AREA_VECS = 0x80050690,      // 16 bytes per backstage area (id - 10): four floats (x, y, z, w)
@@ -111,8 +111,9 @@ inline void node_rec_f36(u32 node, f32 v) { mem_wf32(mem_u32(node + NODE_REC) + 
 
 }  // namespace
 
-// N64 0x8001B320: the arena's per-frame update (match_frame when not paused). In a ring (arena id under 10, or 30):
-// ropes_tick then ring_tick. In a backstage area: arena_props_animate, except in a match (context 3) while ring node 0 is
+// N64 0x8001B320: the arena's per-frame update (match_draw when not paused; ovl_a's ovla_frame_draw).
+// In a ring (arena id under 10, or 30): ropes_tick then ring_tick.
+// In a backstage area: arena_props_animate, except in context 3 (story, entrances) while ring node 0 is
 // shown (arena_scenery_shown), when the ring path runs instead.
 void arena_tick() {
     const s32 id = mem_s16(A_ARENA_ID);
@@ -127,8 +128,9 @@ void arena_tick() {
     ring_tick();
 }
 
-// N64 0x8001B39C: frees the arena at the end of a match: the ring set (ring_free) when built (0x8007D796), the
-// backstage area (arena_scene_free) when built (0x8007D797), then ropes_free. The built flags are not cleared here.
+// N64 0x8001B39C: frees the arena (from match_free, at the match's end or an area change, and ovl_a's
+// ovla_scene_free): the ring set (ring_free) when built (0x8007D796), the backstage area (arena_scene_free) when built
+// (0x8007D797), then ropes_free. The built flags are not cleared here.
 void arena_free() {
     if (mem_s8(A_RING_BUILT) != 0)
         ring_free();
@@ -197,9 +199,9 @@ void arena_select(s16 id) {
 // node_tree_update over the chain. Ladder match (0x100000): the prize object on node 0x8007A290 (+36 = 0, shown),
 // else that node hidden. Not arena 30: the 7 cage-wall nodes (0x8007A3B0; kinds 5, 5, 5, 3, 3, 3, 3, files
 // 0x4EF-0x4F5, +36 = 200) when the cage is loaded, else 7 empty hidden kind-4 nodes; the cage node 0x8007AB28 bound
-// to the cage object (kind 4) or hidden; clears 0x8007D79C; backdrop_build, arena_prop_build, crowd_fx_build and, outside
-// a match (context != 3), flare_sprites_build. Finally zeroes the ring bounce, the node count 0x8007D790 = 25 (14 in arena
-// 30) and the frame counter 0x8007D7A0.
+// to the cage object (kind 4) or hidden; clears 0x8007D79C; backdrop_build, arena_prop_build, crowd_fx_build and,
+// except in context 3 (story, entrances), flare_sprites_build. Finally zeroes the ring bounce, the node count
+// 0x8007D790 = 25 (14 in arena 30) and the frame counter 0x8007D7A0.
 void ring_build(s16 arena) {
     u32 node = A_RING_NODES;  // s1
     u32 part = A_RING_PARTS;  // s2
@@ -402,19 +404,19 @@ void ring_build(s16 arena) {
 //    Ring node 0's translation = (0, y, 0) and node_tree_update over the ring chain.
 // 2. Not arena 30, and node 3 shown: each single-part node 3-12 whose display record +32 is more than 400 below
 //    node 0's (a guess: nearer the camera) gets kind 5, record +36 = 500 and record +0 = 0; the others kind 0,
-//    +36 = 25000 and +0 = 1. In a ladder match during a match (context 3) the prize node is hidden.
-// 3. With a cage built (0x8007AC04): the cage's fade. Outside context 1 (a match among others), the cage is drawn
-//    (alpha 255) unless the camera eye is within 600 (x / z) of the centre. In context 1: once cage_wall_climber_near returns 2 the latch 0x8007D79C is set;
-//    with the latch or a wrestler on the wall, the fade = (the highest joint-0 point y, at least 0, - 100) / 300
-//    clamped to 0..1, alpha = fade x 255 (255 with the latch), else hidden. Cage shake (0x8007D794 frames): the 7
-//    wall nodes are moved to y = -2 / +2 alternating (bit 1 of the counter), the counter drops, and the carry slot
-//    0x8009FDE0 = the wrestlers on the wall (slots_on_cage_wall; 1 or 2 when slot 0 / 1 is among them) with the
-//    same height offset in 0x800A9352. A fade of 0 hides the cage node and clears the last alpha; otherwise, when
-//    the alpha or shake changed, the node is shown and mesh_vtx_tiers(cage, alpha, previous shake), the alpha rising
-//    at most 8 per frame outside a match.
+//    +36 = 25000 and +0 = 1. In a ladder match in context 3 (story, entrances) the prize node is hidden.
+// 3. With a cage built (0x8007AC04): the cage's fade. Outside context 1 (outside a match), the cage is drawn
+//    (alpha 255) unless the camera eye is within 600 (x / z) of the centre. In context 1 (a match): once
+//    cage_wall_climber_near returns 2 the latch 0x8007D79C is set; with the latch or a wrestler on the wall, the fade =
+//    (the highest joint-0 point y, at least 0, - 100) / 300 clamped to 0..1, alpha = fade x 255 (255 with the latch),
+//    else hidden. Cage shake (0x8007D794 frames): the 7 wall nodes are moved to y = -2 / +2 alternating (bit 1 of the
+//    counter), the counter drops, and the carry slot 0x8009FDE0 = the wrestlers on the wall (slots_on_cage_wall; 1 or 2
+//    when slot 0 / 1 is among them) with the same height offset in 0x800A9352. A fade of 0 hides the cage node and
+//    clears the last alpha; otherwise, when the alpha or shake changed, the node is shown and mesh_vtx_tiers(cage,
+//    alpha, previous shake), the alpha rising at most 8 per frame outside context 3.
 // 4. Not arena 30: node_tree_update over the cage walls and node (cage match) and the prize (ladder match); then
-//    backdrop_animate, arena_prop_update, crowd_fx_tick, and outside a match glare_update. The frame counter 0x8007D7A0
-//    counts up.
+//    backdrop_animate, arena_prop_update, crowd_fx_tick, and outside context 3 glare_update. The frame counter
+//    0x8007D7A0 counts up.
 void ring_tick() {
     u32 alpha = 255;  // s4
     const f64 eps = mem_f64(A_EPS);
@@ -563,8 +565,8 @@ void ring_tick() {
 // N64 0x8001C484: frees the ring set: node_buffers_free on the 0x8007D790 ring nodes and their part records (the
 // count re-read each pass), the ring and 8-part objects (scenery_object_free, lists cleared), the prize object when
 // loaded. Not arena 30: the 2-part object; with a cage, the 7 cage-wall nodes and the cage object; then
-// backdrop_free, arena_prop_free, crowd_fx_free and, outside a match (context != 3), glare_free. Does not clear the
-// built flag 0x8007D796.
+// backdrop_free, arena_prop_free, crowd_fx_free and, except in context 3 (story, entrances), glare_free. Does not clear
+// the built flag 0x8007D796.
 void ring_free() {
     u32 node = A_RING_NODES;
     u32 part = A_RING_PARTS;

@@ -19,8 +19,8 @@ WCW vs. nWo: World Tour (USA). Match overlay ovl_b (text 0x80090000-0x800E5F70);
 | CPU AI modes named | 48 of 48 table entries |
 | Globals named (`[[data]]`) | 302 |
 | Enums (`[[enum]]`) | 45 |
-| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 56 / 791 / 164 |
-| Pages in docs/ | 20 |
+| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 58 / 791 / 164 |
+| Pages in docs/ | 17 |
 
 A function counts as decompiled when its symbol entry names the C++ file that holds it (`decomp_status.py`
 writes that from the `// N64` tags). "Run by a recording" is only ever set for No Mercy, the one game whose

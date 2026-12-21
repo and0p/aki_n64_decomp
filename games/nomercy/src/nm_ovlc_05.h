@@ -1,6 +1,6 @@
 // Declarations for nm_ovlc_05.cpp: ovl_c 0x8010B4A0-0x8010C8D4 (menus): the entrant-table swap, the menu-screen
 // history (push / peek / back), d-pad cursor movement on a screen's navigation table and on the 3 x 3 wrestler grid,
-// line-up lookups, and the cursor sparkle pool. Static decomp, not yet run against a recording.
+// line-up lookups, and the cursor sparkle pool.
 #pragma once
 #include "nm_funcs.h"
 

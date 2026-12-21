@@ -156,7 +156,7 @@ void input_history_push(s32 slot) {
 
 // N64 0x800ED9C4: 1 while play is stopped for everyone (the match is over, a cut-scene, a special
 // state 0xBE / 0xD0 / 0xD1 under way).
-s32 match_can_interrupt() {
+s32 match_play_stopped() {
     if (g_match_flags[1] & match_flags1::MatchOver)
         return 1;
     if (g_match_flags[0] & match_flags0::AreaChange)
@@ -175,7 +175,7 @@ s32 match_can_interrupt() {
     return 0;
 }
 
-// N64 0x800EE3B0: the fall while flags8a 0x8000 (through a table, off the turnbuckle ...).
+// N64 0x800EE3B0: the fall while flags8a 0x8000 (through a broken table).
 void airborne_fall_step(Wrestler *w) {
     if (!(w->flags8a & flags8a::FallingThroughTable))
         return;
@@ -298,16 +298,16 @@ s32 spirit_update(Wrestler *w, s32 op) {
     return 0;
 }
 
-// N64 0x80137F24: counts frames while idle_flags 0x01 is set; past the limit sets 0x02.
-void idle_timer(Wrestler *w) {
-    if (!(w->idle_flags & idle_flags::OutOfPlace)) {
-        w->idle_flags &= (u8)~idle_flags::OutOfPlaceTooLong;
-        w->idle_count = 0;
+// N64 0x80137F24: counts frames while tag_place_flags 0x01 is set; past the limit sets 0x02.
+void out_of_place_timer(Wrestler *w) {
+    if (!(w->tag_place_flags & tag_place_flags::OutOfPlace)) {
+        w->tag_place_flags &= (u8)~tag_place_flags::OutOfPlaceTooLong;
+        w->out_of_place_count = 0;
         return;
     }
-    w->idle_count++;
-    if (mem_s16(0x8014DCA4 + 2 * mem_s8(0x800BD929)) < w->idle_count)
-        w->idle_flags |= idle_flags::OutOfPlaceTooLong;
+    w->out_of_place_count++;
+    if (mem_s16(0x8014DCA4 + 2 * mem_s8(0x800BD929)) < w->out_of_place_count)
+        w->tag_place_flags |= tag_place_flags::OutOfPlaceTooLong;
 }
 
 // N64 0x80137F84
@@ -342,10 +342,11 @@ void run_in_fresh_clear(Wrestler *w) {
 
 // N64 0x8012C244: per-step automatic movement of a state (flags table 0x8014D3C0).
 // - Only when the bit of the state step is in `flags`.
-// - In the lock-up 0x51 / 0x52 (flags78 0x600 without 0x100): the mask 768 or 3072 by the zone bit of whoever
-//   leads.
-// - flags8a 0x2000 (no push) when the opponent is in state `step_from` and the animation is past the player's
-//   byte 0x11, or when lying (unless flags 0x4000000), or with flags 0x8000000.
+// - In the lock-up 0x51 / 0x52 (flags78 0x600 without 0x100): the mask 768 or 3072 by joint_zone bit 0 of
+//   whoever is on the apron (flags78 0x200 the defender, else the attacker).
+// - While the opponent is in state `step_from` and the animation is not past the player's byte 0x11: flags8a
+//   0x2000 and no push.
+// - Otherwise, unless flags 0x4000000: flags8a 0x2000 when lying or with flags 0x8000000; the push still runs.
 // - The push against the other bodies with the speed 0x8014D268[kind] (none for kind -1).
 void state_move_step(WrestlerCtx *ctx, s32 step_from, s32 kind, u32 flags) {
     Wrestler *w = ctx->self;
@@ -436,7 +437,7 @@ void wrestler_update(s32 slot) {
     ctx->in_byte = (s8)in->stick_pushed;
     self->partner_flags80 = g_wrestlers[self->partner].flags80;
     self->state_timer++;
-    self->idle_flags &= (u8)~(idle_flags::TagReachSide | idle_flags::TagReachCorner);
+    self->tag_place_flags &= (u8)~(tag_place_flags::TagReachSide | tag_place_flags::TagReachCorner);
     self->flags80 &= 0xF810;
     self->location &= (u16)~(location::AtCornerPost | location::BetweenPlaces);
     self->flags88 &= ~flags88::RunAgain;
@@ -454,7 +455,7 @@ void wrestler_update(s32 slot) {
     g_frame_bits |= mem_u32(A_SLOT_BITS + 4 * ctx->slot);
     if (ctx->buttons & btn::Z)
         self->flags8c |= flags8c::ZHeld;
-    if (match_can_interrupt()) {
+    if (match_play_stopped()) {
         self->flags80 |= flags80::Busy;
         ctx->buttons = 0;
         ctx->pressed = 0;
@@ -468,7 +469,7 @@ void wrestler_update(s32 slot) {
     self->joint_zone = ring_zone_of(&self->point_120);
     hits_taken_decay(self, 1);
     spirit_update(self, 2);
-    idle_timer(self);
+    out_of_place_timer(self);
     tag_rules_check(self);
     hit_flash(self, 1);
     run_in_fresh_clear(self);
@@ -629,7 +630,7 @@ void wrestlers_update_all(s32 op) {
     objects_cleanup();
     objects_wrestler_contact();
     for (s32 i = 0; i < 4; i++)
-        g_cpu_flags[i] = (g_wrestlers[i].flags_e9 & flags_e9::CpuControlled) ? 0 : 1;
+        g_human_flags[i] = (g_wrestlers[i].flags_e9 & flags_e9::CpuControlled) ? 0 : 1;
     wrestlers_animate();
     replay_record();
     // The state history: each wrestler's last 16 states other than standing and 0x30.
@@ -647,7 +648,7 @@ void wrestlers_update_all(s32 op) {
 }
 
 // N64 0x8012FEDC: copies each wrestler's posed joints from its model block into the record, and
-// point_120 from joint 0 plus the model's offset, halved.
+// point_120 as the midpoint of joint 1 and node 22.
 void wrestler_joints_update() {
     for (s32 i = 0; i < 4; i++) {
         Wrestler *w = &g_wrestlers[i];
@@ -661,7 +662,7 @@ void wrestler_joints_update() {
     }
 }
 
-// N64 0x8013F7F0: with `bits` 0x2000 and the meter in SPECIAL (flags_ee 0x04): SPECIAL ends (flags_ee 0x04 cleared)
+// N64 0x8013F7F0: with `bits` 0x2000 and the meter in finisher mode (flags_ee 0x04): the mode ends (0x04 cleared)
 // and spirit goes back to 50. No caller or reference found.
 void finisher_mode_end(Wrestler *w, u32 bits) {
     if (!(bits & 0x2000))

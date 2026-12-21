@@ -13,7 +13,7 @@ void hud_message_show(u32 message) {
     }
 }
 
-// N64 0x800E14A8: the message for a hold or submission.
+// N64 0x800E14A8: the rope-break message (a pin or a ground hold broken at the ropes).
 void hud_submission_message() { hud_message_show(0x801448BC); }
 
 // N64 0x800E14C8: the near-fall message (a pin broken at two).
@@ -31,8 +31,8 @@ void hud_message_refresh() {
     }
 }
 
-// N64 0x800DC85C: writes a HUD text quad's four vertices for `sprite` (size at +8 / +10, vertices at +20, its texture
-// at +24, copied to `node` +16 when given).
+// N64 0x800DC85C: writes the four vertices of a HUD sprite's quad (text, panel frame, badge, bar) for `sprite` (size at
+// +8 / +10, vertices at +20, its display list at +24, copied to `node` +16 when given).
 void hud_text(u32 node, u32 sprite, const HudTextStyle *style) {
     u32 verts = mem_u32(sprite + 20);
     s32 width = mem_s16(sprite + 8), height = mem_s16(sprite + 10);
@@ -160,7 +160,8 @@ void hud_countout_number(s32 n) {
 // N64 0x800E07EC: resets the entrance title.
 void hud_entrance_reset() { mem_w8(A_ENTRANCE_TITLE, (u8)entrance_title::None); }
 
-// N64 0x800DC818: sets a node's texture offset for one bind (texture_load_bind, main segment).
+// N64 0x800DC818: binds an already loaded texture to a sprite record: the pointer pair at `xy` (image, palette) goes
+// to +32 / +36 for one texture_load_bind(sprite, 0, 0), then both are zeroed.
 void node_set_xy(u32 node, u32 xy) {
     mem_w32(node + 32, mem_u32(xy));
     mem_w32(node + 36, mem_u32(xy + 4));
@@ -287,7 +288,7 @@ static u8 font_char_index(u8 character) {
     return 0;
 }
 
-// N64 0x800E1540: sets one 4-bit pixel of a CI4 texture (size bits at +6, +7; not on a 256-wide one).
+// N64 0x800E1540: sets one 4-bit pixel of a CI4 texture (size bits at +6, +7; not on a CI8 one, +2 == 256).
 static void font_glyph_draw(u32 tex, s32 x, s32 y, u8 colour) {
     s32 width = 1 << mem_u8(tex + 6), height = 1 << mem_u8(tex + 7);
     if (x < 0 || width < x || y < 0 || height < y || mem_u16(tex + 2) == 256)
@@ -335,7 +336,7 @@ s32 font_char_draw(u32 tex, s32 x, u8 character) {
     return x + low + high + 2;
 }
 
-// N64 0x800E1830: builds a wrestler's name text, centred in its bitmap (52 across).
+// N64 0x800E1830: draws a slot's name into its name bitmap (128 x 16, 4-bit), centred on column 52.
 void name_text_build(s32 slot) {
     if (roster_name_id(slot) <= 0)
         return;
@@ -369,7 +370,7 @@ enum : u32 {
 }  // namespace
 
 // N64 0x800ED8F8: the opponent slot (+0x08) of wrestler `slot`, for camera_update and camera_frame_pair. Revenge's
-// version read byte +0x363; here it is the opponent field (name kept from Revenge).
+// version reads its opponent field too (s8 +0x353).
 s32 wrestler_opponent_slot(s32 slot) {
     return g_wrestlers[slot].opponent;
 }
@@ -406,8 +407,8 @@ u16 slots_in_use() {
     return (u16)bits;
 }
 
-// N64 0x800EE5D8: bit `slot` set for each loaded wrestler with flags8c 0x800 (set at the end of a cut under a guest
-// referee, state_2F_bleeding). For hud_panels_draw.
+// N64 0x800EE5D8: bit `slot` set for each loaded wrestler with flags8c 0x800 (Beaten: a give-up that was not a
+// fall, a TKO stop, or the end of a cut under a guest referee). For hud_panels_draw.
 u16 slots_beaten() {
     u32 bits = 0;
     u32 bit = 1;
@@ -566,10 +567,10 @@ s32 falls_left(s32 slot) {
 
 // N64 0x8011D328: the spirit meter for hud_panels_draw: the s16 at `value` and the s16 at `timer` (N64 addresses: the
 // caller's HUD slot record, +4 and +6).
-// - SPECIAL (flags_ee 0x04): 100 and spirit_timer.
+// - Finisher mode (flags_ee 0x04): 100 and spirit_timer.
 // - Otherwise: spirit, shown as 99 at 100 or more, and as 1 at 0 or below unless the empty mode (flags_ee 0x01) is
 //   on; the timer 0.
-// - Returns whether flags_ee 0x10 is set (meaning not known).
+// - Returns whether flags_ee 0x10 is set (DamageExchanged: apply_damage ran with it on either side this frame).
 s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
     const Wrestler *w = &g_wrestlers[slot];
     if (w->flags_ee & flags_ee::FinisherMode) {
@@ -593,7 +594,7 @@ s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
     return (w->flags_ee & flags_ee::DamageExchanged) != 0 ? 1 : 0;
 }
 
-// N64 0x8011D3C0: 1 when wrestler `slot` has a stored special (flags_ee 0x02), for hud_panels_draw.
+// N64 0x8011D3C0: 1 when wrestler `slot` is in SPECIAL (flags_ee 0x02), for hud_panels_draw.
 s32 is_special(s32 slot) {
     return (g_wrestlers[slot].flags_ee & flags_ee::Special) != 0 ? 1 : 0;
 }

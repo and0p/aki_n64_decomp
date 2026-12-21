@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_09.cpp: ovl_c (the menus) 0x801104E8-0x80111158: the match set-up screens' hint line, a
 // numeric spinner, the L / R page switch between set-up screens (Royal Rumble kind, title at stake, rules), the
 // set-up screen's input handler, placing the title holders in the selection slots, and entering a roster-select
-// screen. Static decomp, not yet run against a recording.
+// screen.
 #pragma once
 #include "nm_funcs.h"
 

@@ -193,7 +193,7 @@ s32 text_token_name_id(u32 str) {
     return (d0 << 8) + (d1 << 4) + d2;
 }
 
-// Shared helper (no N64 address of its own; kept in wm_main_text.cpp, used by wm_main_unsorted.cpp too): the byte
+// Shared helper (no N64 address of its own; kept in wm_main_text.cpp, used by wm_main_text_objects.cpp too): the byte
 // length of the char at str, as the original computes it inline at every use: a lead byte with high nibble 0x80,
 // 0x90, 0xE0 or 0xF0 (Shift-JIS) is a two-byte char, anything else one byte.
 s32 text_char_len(u32 str) {
@@ -207,7 +207,7 @@ s32 text_char_len(u32 str) {
     return 1;
 }
 
-// Shared helper (no N64 address of its own; kept in wm_main_text.cpp, used by wm_main_unsorted.cpp too): the advance
+// Shared helper (no N64 address of its own; kept in wm_main_text.cpp): the advance
 // of the glyph of the char at str, as the original computes it inline at every use (the same rule glyph_draw
 // returns). Big (flags 0x8000): 24 with flag 4; else 6 without a glyph or when header byte 1 < byte 0, else byte 1 -
 // byte 0 + 1. Small: 14 with flag 4; else 4 without a glyph or when header byte 1's low nibble < its high nibble,
@@ -267,4 +267,123 @@ s32 text_token_width(u32 str, u32 flags) {
     return total;
 }
 
+// N64 0x80007810: measures a text's string (+0) for its bitmap: the widest line and the line count, then the text
+// record's +16 (s16 ink width), +14 (s16 rows), +12 (s16 pitch in pixels) and +8 (bitmap bytes). Line height 24 with
+// flags 0x8000, else 14. Codes: '{' stops measuring and '}' resumes it (the pointer still advances), '<' and '>'
+// are skipped, '\n' a new line, "#c" moves the pen by base-36 digit c, "%abc" a name token (text_token_width), "$c" a
+// 20-pixel big digit, "@c" a colour code (no width); a doubled code measures the character itself.
+// - the scan: the pen x per line, the widest x kept after every step
+// - ink width = widest + 1 + 2 x margin (0x8005A924), rows = lines x line height + 1 + 2 x margin; italics (flags
+//   8) widen by 16 (big) or 8
+// - pitch = (ink width + 17) & ~15, bytes = pitch x rows / 2
+void text_measure(u32 text, u32 flags) {
+    u32 p = mem_u32(text + 0);
+    s32 widest = 0;
+    s32 x = 0;
+    s32 line_h = (flags & 0x8000) ? 24 : 14;  // sp+20
+    s32 height = line_h;
+    if (mem_u8(p) != 0) {
+        s32 on = 1;  // measuring (cleared by '{', set by '}')
+        u32 c = mem_u8(p);
+        do {
+            switch (c) {
+            case '\n':
+                if (on) {
+                    x = 0;
+                    height += line_h;
+                }
+                p += 1;
+                break;
+            case '{':
+                on = 0;
+                p += 1;
+                break;
+            case '}':
+                on = 1;
+                p += 1;
+                break;
+            case '<':
+            case '>':
+                p += 1;
+                break;
+            case '#': {
+                if (!on) {
+                    p += 2;
+                    break;
+                }
+                u32 c1 = mem_u8(p + 1);
+                if (c1 == c) {
+                    x += text_glyph_width(p, flags);
+                } else {
+                    s32 d;  // base-36 digit
+                    if (c1 - 48 < 10)
+                        d = (s32)c1 - 48;
+                    else if (c1 - 97 < 26)
+                        d = (s32)c1 - 87;
+                    else if (c1 - 65 < 26)
+                        d = (s32)c1 - 55;
+                    else
+                        d = 0;
+                    x += d;
+                }
+                p += 2;
+                break;
+            }
+            case '%':
+                if (mem_u8(p + 1) == c) {
+                    if (on)
+                        x += text_glyph_width(p, flags);
+                    p += 2;
+                } else {
+                    if (on)
+                        x += text_token_width(p + 1, flags);
+                    p += 4;
+                }
+                break;
+            case '$':
+                if (!on) {
+                    p += 2;
+                    break;
+                }
+                if (mem_u8(p + 1) == c)
+                    x += text_glyph_width(p, flags);
+                else
+                    x += 20;  // a big digit
+                p += 2;
+                break;
+            case '@':
+                if (on && mem_u8(p + 1) == c)
+                    x += text_glyph_width(p, flags);
+                p += 2;
+                break;
+            default:
+                if (on)
+                    x += text_glyph_width(p, flags);
+                p += (u32)text_char_len(p);
+                break;
+            }
+            if (widest < x)
+                widest = x;
+            c = mem_u8(p);
+        } while (c != 0);
+    }
+    s32 margin = mem_s32(0x8005A924);  // s32: the border in pixels around the ink (No Mercy's A_MARGIN)
+    mem_w16(text + 14, (u16)(height + 1));
+    u32 rows = mem_u16(text + 14);
+    u32 ink = (u32)(widest + 1);
+    mem_w16(text + 16, (u16)ink);
+    ink += (u32)margin << 1;
+    rows += (u32)margin << 1;
+    mem_w16(text + 16, (u16)ink);
+    mem_w16(text + 14, (u16)rows);
+    if (flags & 8) {  // italics: room for the lean
+        s32 w = mem_s16(text + 16);
+        mem_w16(text + 16, (u16)(w + ((flags & 0x8000) ? 16 : 8)));
+    }
+    u32 pitch = ((u32)mem_u16(text + 16) + 17) & 0xFFFFFFF0u;
+    s32 rows16 = mem_s16(text + 14);
+    mem_w16(text + 12, (u16)pitch);
+    s32 bytes = (s32)((u32)(s32)(s16)pitch * (u32)rows16);
+    mem_w32(text + 8, (u32)(bytes >> 1));
+}
 }  // namespace wm2000

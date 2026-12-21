@@ -1,6 +1,6 @@
 // Main segment 0x80010800-0x80013FD4: a palette-to-IA16 converter, the display-list pools, the special body's vertex
 // morph, small matrix helpers, model bounds, the animation tables (file 703 and the per-animation index), the
-// animation streams' set-up / tear-down / open, and the per-slot model size. Static decomp, not yet run against a recording.
+// animation streams' set-up / tear-down / open, and the per-slot model size.
 #pragma once
 #include "nm_funcs.h"
 

@@ -1,6 +1,5 @@
 // Declarations for nm_hud_bars.cpp: the HUD message player and its four message quads, the pin-count and count-out
-// number animations, the message timer and the match HUD's set-up (0x800DCC9C-0x800DE588). Static decomp, not yet run
-// against a recording.
+// number animations, the message timer and the match HUD's set-up (0x800DCC9C-0x800DE588).
 #pragma once
 #include "nm_funcs.h"
 

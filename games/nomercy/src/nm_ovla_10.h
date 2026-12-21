@@ -1,6 +1,5 @@
 // Declarations for nm_ovla_10.cpp (ovl_a 0x800E45A0-0x800E58E0): the save buffer's set-up and defaults, the flash
 // save reset, and the Controller Pak driver that keeps the 18 created wrestlers in an 8960-byte "NO MERCY" note.
-// Static decomp, not yet run against a recording.
 #pragma once
 #include "nm_funcs.h"
 

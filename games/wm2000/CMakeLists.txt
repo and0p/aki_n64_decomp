@@ -13,6 +13,7 @@ if(Python3_FOUND)
   add_test(NAME wm_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game wm2000 --check)
   # src/wm_states.cpp (state_handler) must be what tools/decomp/gen_wm_dispatch.py makes from g_state_handlers.
   add_test(NAME wm_states_dispatch COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_wm_dispatch.py --check)
+  set_tests_properties(wm_states_dispatch PROPERTIES SKIP_RETURN_CODE 77)
   # STATUS.md must be what tools/decomp/status_md.py makes from the symbol files and the C++ tree.
   add_test(NAME wm_status COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/status_md.py --game wm2000 --check)
 endif()

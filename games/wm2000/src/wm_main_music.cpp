@@ -23,7 +23,7 @@ void rumble_patterns_clear() {
         mem_w8(0x80073CC8 + i * 4 + 1, 0);
         mem_w8(0x80073CC8 + i * 4 + 2, 0);
         mem_w8(0x80073CC8 + i * 4 + 3, 0);
-        mem_w8(0x80090298 + i, 0);  // per-slot flag (No Mercy g_cpu_flags)
+        mem_w8(0x80090298 + i, 0);  // per-slot flag (No Mercy g_human_flags)
         mem_w8(A_SLOT_LOW_HEALTH + i, 0);
     }
 }
@@ -113,4 +113,40 @@ void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off) {
     mem_w8(r + 3, 0);
 }
 
+// N64 0x80016248: switches the music to track `track` (0-68; 0 when `enabled`'s low byte is 0), unless it is the
+// current one (s16 0x80041ED0). While music still plays it only stops it (fade, at least 2) and marks the current
+// track -1, so a later call starts the new one. Otherwise the track becomes current and its song (s16 table
+// 0x800419B0) starts, unless negative: songs from 1078 are files read into one of two 38656-byte buffers
+// (0x8005B470, the halfword 0x80041ECE picks it and flips) and started with music_song_start and the track's volume
+// (s16 table 0x80041A3C, x 4) through music_volume_set; lower ones go to music_effect_start_ex with that volume, pan 128.
+void music_update(s32 track, s32 fade, s32 enabled) {
+    s32 speed = fade;  // s1
+    if (!((u16)track < 69))
+        return;
+    const s32 t = ((u8)enabled != 0) ? track : 0;  // a0 & -(low byte != 0)
+    if ((s16)fade < 2)
+        speed = 2;
+    const s32 ts = (s16)t;  // s0
+    if (ts == mem_s16(0x80041ED0))  // the current track
+        return;
+    if ((s16)music_is_playing() != 0) {
+        mem_w16(0x80041ED0, (u16)-1);
+        music_stop((s16)speed);
+        return;
+    }
+    const u32 i2 = 2u * (u32)ts;  // s1
+    const s32 song = mem_s16(0x800419B0 + i2);  // s16[69]: the track's song
+    mem_w16(0x80041ED0, (u16)t);
+    if (song < 0)
+        return;
+    if (!(song < 1078)) {
+        u32 info[4];  // sp+24: file_read's record
+        file_read(info, (u16)song, 0x8005B470 + 38656u * (u32)(s32)mem_s16(0x80041ECE));
+        music_song_start(0x8005B470 + 38656u * (u32)(s32)mem_s16(0x80041ECE));
+        music_volume_set((s16)(u16)((u32)(s32)mem_s16(0x80041A3C + i2) << 2));  // s16[69]: the track's volume, x 4
+        mem_w16(0x80041ECE, (u16)(mem_u16(0x80041ECE) ^ 1));  // the other buffer next time
+    } else {
+        music_effect_start_ex(song, (s16)(u16)((u32)(s32)mem_s16(0x80041A3C + i2) << 2), 128, 0, -1);
+    }
+}
 }  // namespace wm2000

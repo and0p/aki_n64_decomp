@@ -198,4 +198,49 @@ s16 anim_frame_count(s16 anim) {
     return mem_s16(0x800669CEu + (u32)((s32)anim * 4));  // anim frame counts (u16 pairs at 0x800669CC)
 }
 
+// N64 0x800087DC: animation `anim`'s frame-event list, bytes 20-35 of its 36-byte record (A_ANIM_RECORDS; the
+// first animation id is 3641 here).
+// No Mercy: anim_events_ptr (0x80011D30). First animation id 3641 (No Mercy 11737).
+u32 anim_events_ptr(s16 anim) {
+    return mem_u32(A_ANIM_RECORDS) + 36 * (u32)(s32)anim - 36 * 3641u + 20;
+}
+
+// N64 0x80008AF0: frees the animation records (A_ANIM_RECORDS, then 0) and the four stream data buffers at
+// 0x800485A0 (one u32 per slot), then stores 0 at 0x800485B0.
+// No Mercy: anim_system_free (0x80011EE0). No keyframe-DMA wait, no morph buffers; the four buffers are freed
+// without being cleared.
+void anim_system_free() {
+    heap_free(mem_u32(A_ANIM_RECORDS));
+    mem_w32(A_ANIM_RECORDS, 0);
+    u32 i = 0;
+    do {
+        heap_free(mem_u32(0x800485A0 + 4 * i));  // per-slot stream data (rv_model.cpp)
+        i++;
+    } while (i < 4);
+    // ? the store comes after the loop with i = 4, so it clears 0x800485B0 (one past the four slots), not each
+    // slot: looks like `buf[i] = 0` placed outside the loop in the source. Kept literally.
+    mem_w32(0x800485A0 + 4 * i, 0);
+}
+
+// N64 0x80008C94: sets wrestler `slot`'s stream matrix (the 252-byte animation stream record at
+// 0x800706A8 + 252 x slot, +0x1C) to a uniform scale by the roster entry's size (model_size_scale).
+void model_scale_apply(s16 slot) {
+    f32 scale = model_size_scale(slot);
+    f32 m[16];
+    // The original builds the matrix in place at 0x800706C4 + 252 x slot; guScaleF writes all 16 words, so the
+    // host temporary is copied out whole.
+    mtx_scale(m, scale, scale, scale);  // guScaleF (No Mercy's mtx_scale)
+    const u32 dst = 0x800706C4u + 252u * (u32)(s32)slot;  // the stream record's +0x1C matrix
+    for (u32 k = 0; k < 16; k++)
+        mem_wf32(dst + 4 * k, m[k]);
+}
+
+// N64 0x8000B370: wrestler `slot`'s model scale: the roster word 0x8006A2A4[slot] (bank in bits 8-12, index in
+// bits 0-4) picks the u16 0x80031998[bank][index - 1], whose bits 12-14 index the f32 table 0x800318C0.
+f32 model_size_scale(s16 slot) {
+    u32 name = mem_u16(0x8006A2A4u + 2u * (u32)(s32)slot);  // the slot's roster word
+    u32 kinds = mem_u32(0x80031998u + ((name >> 6) & 0x7C));
+    u32 entry = (u32)(s32)mem_s16(kinds + (((name & 0x1F) - 1) << 1));
+    return mem_f32(0x800318C0u + ((entry & 0x7000) >> 10));
+}
 }  // namespace revenge

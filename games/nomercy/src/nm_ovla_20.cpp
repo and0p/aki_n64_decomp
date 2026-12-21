@@ -1,7 +1,7 @@
 // ovl_a 0x800EF478-0x800F0748 (shared menu / mode code, first overlay slot): the attract-mode demo match set-up
 // (picked by the ovl_c menu loop after 900 idle frames), the message box the menus and story mode draw (text lookup,
 // speech-bubble frame, typewriter text, choice list with a cursor), a 6-byte keyframe stepper and a 60-frame image
-// loop. Static decomp from the asm (ovl_c IDA build), not yet run against a recording.
+// loop. Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovla_20.h"
 #include "nm_libultra.h"
 #include "nm_main_text.h"

@@ -172,4 +172,93 @@ void wrestler_models_load_tick() {
     }
 }
 
+// N64 0x8000BDD0: links wrestler `slot`'s 23 render nodes (A_MODEL_NODES + 5060 x slot) into its body tree and
+// gives each its part (0x80073EB0 + 1012 x slot, 44 bytes each) and model file.
+// - The roster name (0x8006A2A4[slot]) gives the kind (u16 table 0x80031998[bank][index]) and the costume
+//   record (list 0x80032B44[bank][index] at the selector 0x8007DFB0[slot]); the kind and the selector
+//   0x8007DFBC[slot] pick a body record (0x800360F0[kind & 0x7F][sel]) whose first u16 is stored as a byte at
+//   0x80070450[slot] and picks the s16 file table 0x800317F0[that & 0x7F].
+// - Node 0's +4 = node 1; nodes 1-19 in a sibling chain under node 0: when s8 0x80031088[k] >= 0 the file is
+//   the file table's entry at that index; else node 4 takes the costume's +0 file and node 5 its +2; any other
+//   node is skipped. Node 19's +8 = 0.
+// - Costume +4 nonzero: node 20 (mode byte from node 5) is set up under node 5 with that file and is node 5's
+//   +4; else node 20 is hidden (mode 0x80, +0 = 0), its display record cleared, node 5's +4 = 0.
+// - mesh_split_seam links seven groups of nodes, then nudges node 12's and 19's records (+16 -= 5), copies node
+//   4's record +20 to node 3's, and sets +36 of nodes 7 / 14 (-5), 6 / 13 (-7), 8 / 15 (7).
+void model_nodes_build(s16 slot) {
+    const s32 s = slot;
+    const u32 pool = 0x8007C3D0 + 16 * (u32)s;  // the slot's Vtx / Gfx pool
+    const u32 name = mem_u16(0x8006A2A4 + 2 * (u32)s);
+    const u32 bank4 = (name >> 6) & 0x7C;
+    const u32 index = (name & 0x1F) - 1;
+    const u32 kinds = mem_u32(0x80031998 + bank4);
+    const u32 lists = mem_u32(0x80032B44 + bank4);
+    const u32 kind = mem_u16(kinds + 2 * index) & 0x7F;
+    const u32 parts = 0x80073EB0 + 1012 * (u32)s;
+    const s32 sel37 = mem_s16(0x8007DFBC + 2 * (u32)s);
+    const u32 body = mem_u32(mem_u32(mem_u32(0x800360F0 + 4 * kind) + 4 * (u32)sel37));
+    const s32 sel36 = mem_s16(0x8007DFB0 + 2 * (u32)s);
+    const u32 list = mem_u32(lists + 4 * index);
+    const u32 body_kind = mem_u16(body + 0);
+    const u32 costume = mem_u32(list + 4 * (u32)sel36);
+    const u32 files = mem_u32(0x800317F0 + 4 * (body_kind & 0x7F));  // s16 file per node (sp+44)
+    const u32 nodes = A_MODEL_NODES + 5060 * (u32)s;
+    mem_w8(0x80070450 + (u32)s, (u8)body_kind);  // the whole u16's low byte (bit 0x80 read by blood_apply)
+    mem_w32(nodes + 4, nodes + 220);              // node 0's child: node 1
+    u32 node = nodes + 220;
+    u32 part = parts + 44;
+    for (u32 k = 1; k < 20; k++) {
+        const s32 f = mem_s8(0x80031088 + k);  // s8 per node: index into the file table, -1 none
+        if (f >= 0) {
+            node_setup_part(node, part, pool, mem_s16(files + 2 * (u32)f), nodes, 0, nodes + 220 * (k + 1));
+        } else if (k == 4) {
+            node_setup_part(nodes + 880, parts + 176, pool, mem_s16(costume + 0), nodes, 0, nodes + 1100);
+        } else if (k == 5) {
+            node_setup_part(nodes + 1100, parts + 220, pool, mem_s16(costume + 2), nodes, 0, nodes + 1320);
+        }
+        part += 44;
+        node += 220;
+    }
+    mem_w32(nodes + 4188, 0);  // node 19's +8: end of the sibling chain
+    if (mem_s16(costume + 4) != 0) {
+        const u32 n20 = nodes + 4400;
+        mem_w8(n20 + 24, mem_u8(nodes + 1124));  // node 5's mode byte
+        node_setup_part(n20, parts + 880, 0x8007C3D0 + 16 * (u32)(s32)slot, mem_s16(costume + 4), nodes + 1100,
+                        0, 0);
+        mem_w32(nodes + 1104, n20);  // node 5's child: node 20
+    } else {
+        const u32 rec = mem_u32(nodes + 4420);  // node 20 +20: its display record
+        mem_w8(nodes + 4424, 128);
+        mem_w32(nodes + 4400, 0);
+        if (rec != 0) {
+            mem_w32(rec + 48, 0);
+            mem_w16(mem_u32(nodes + 4420) + 44, 0);
+            mem_w16(mem_u32(nodes + 4420) + 46, 0);
+            mem_w32(mem_u32(nodes + 4420) + 52, 0);
+        }
+        mem_w32(nodes + 1104, 0);
+    }
+    mesh_split_seam(nodes + 440, parts + 88, nodes + 220, nodes + 660);
+    mesh_split_seam(nodes + 880, parts + 176, nodes + 660, nodes + 1100);
+    mesh_split_seam(nodes + 1540, parts + 308, nodes + 1320, nodes + 220);
+    mesh_split_seam(nodes + 3080, parts + 616, nodes + 2860, nodes + 220);
+    mesh_split_seam(nodes + 2420, parts + 484, nodes + 1980, nodes + 2640);
+    mesh_split_seam(nodes + 3520, parts + 704, nodes + 3740, nodes + 4180);
+    mesh_split_seam(nodes + 220, parts + 44, nodes + 1540, nodes + 3080);
+    u32 rec = mem_u32(nodes + 2660);  // node 12 +20
+    mem_wf32(rec + 16, mem_f32(rec + 16) - 5.0f);
+    rec = mem_u32(nodes + 4200);  // node 19 +20
+    mem_wf32(rec + 16, mem_f32(rec + 16) - 5.0f);
+    {
+        const u32 from = mem_u32(nodes + 900);  // node 4 +20
+        const u32 to = mem_u32(nodes + 680);    // node 3 +20
+        mem_wf32(to + 20, mem_f32(from + 20));
+    }
+    mem_wf32(mem_u32(nodes + 1560) + 36, -5.0f);  // node 7
+    mem_wf32(mem_u32(nodes + 3100) + 36, -5.0f);  // node 14
+    mem_wf32(mem_u32(nodes + 1340) + 36, -7.0f);  // node 6
+    mem_wf32(mem_u32(nodes + 2880) + 36, -7.0f);  // node 13
+    mem_wf32(mem_u32(nodes + 1780) + 36, 7.0f);   // node 8
+    mem_wf32(mem_u32(nodes + 3320) + 36, 7.0f);   // node 15
+}
 }  // namespace revenge

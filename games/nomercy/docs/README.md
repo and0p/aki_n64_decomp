@@ -1,13 +1,13 @@
-# WWF No Mercy: first notes
+# WWF No Mercy: notes
 
-Started 2026-11-01. Written as differences from Revenge (`../../revenge/docs/README.md`) and World
-Tour; anything not mentioned here is not checked yet. No Mercy is WrestleMania 2000's sequel
-and shares its engine, which differs much more from Revenge than Revenge did from World Tour.
-WrestleMania 2000 is not analysed yet.
+The overview, tooling and landmarks for No Mercy; the system pages below describe how the match plays.
+No Mercy is WrestleMania 2000's sequel and shares its engine, which differs much more from Revenge than
+Revenge did from World Tour. Parts of this page are written as differences from Revenge
+(`../../revenge/docs/README.md`) and World Tour; anything not mentioned is not checked.
 
 ## System docs
 
-Per-system notes (2026-11-02), laid out like World Tour's; this README keeps the overview, tooling and
+Per-system notes, laid out like World Tour's; this README keeps the overview, tooling and
 landmarks:
 
 | Doc | Covers |
@@ -152,7 +152,7 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   reversals kind 3, getting up kind 7, resisting a pick-up kind 11.
 - **Pins and holds.** The defender's escape counter +0xB4 starts at `escape_time` (at least 15)
   and counts down, faster with mashing (1-3 a press); below 0 it gets out. `escape_time` uses
-  finisher_heat (+0xBE, 180 after a finisher) and the damage history (+0x344); its last step is
+  finisher_heat (+0xBE, the last hit's damage; 180 when Beaten) and the damage history (+0x344); its last step is
   hidden by the decompiler.
 - **CPU.** `ai_update` per slot, 176-byte AI blocks (`g_ai_blocks`), 145 modes; see `ai.md`.
 - **Match types.** `g_match_type` (0x80097EC0) and `g_match_rules` (0x800A9950) are set in the
@@ -164,10 +164,11 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
 ## Grapples, pins and the clock (code, 2026-11-02)
 
 - **Moving while grappled** (new since World Tour): in the lock-up (0x51 step 2), holding the d-pad
-  for 7 frames switches on `grapple_walk` for normal standing grapples. Pushing toward the facing
+  for 7 frames switches on `grapple_walk` (across the ropes: moving along them). Pushing toward the facing
   (or straight back) walks both wrestlers that way at the pair distance (73.5 front, 53.5 rear,
-  `g_grapple_pairs`); other directions turn the pair about 4 degrees a frame, sliding the
-  opponent round. The lock-up has a time limit (`grapple_timer`, count_timer), and R lets go.
+  `g_grapple_pairs`); other directions turn the pair about 4 degrees a frame away from the one
+  pressed, the attacker going round the opponent. The lock-up has a time limit (`grapple_timer`, count_timer), and R
+  lets go.
 - **Pins.** The referee counts once a second (`referee_count_tick`, `g_pin_counts`, 30 frames a
   count); three counts set end_flags 0x08. The pinned wrestler's escape time is `escape_time` op 1
   (formula in its desc): 95 plus the pinner's spirit / 5 plus a finisher bonus (10-25) minus the
@@ -176,8 +177,8 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   at count 2 plays the near-fall.
 - **Falls.** Each wrestler's end_flags (+0x94) says how it lost (pin 0x08, submission 0x20, TKO 0x40,
   floor under a rule 0x10, five more not identified); `match_end` turns them into result codes.
-- **Clock.** `match_clock_tick`: time limits 5 / 10 / 15 / 30 / 60 minutes, then a draw (or, under
-  one match type, end by falls: ironman?); after 10 minutes a run-in roll each minute.
+- **Clock.** `match_clock_tick`: time limits 5 / 10 / 15 / 30 / 60 / 3 / 1 minutes, then a draw (in the
+  attract demo just the end); from minute 10 a run-in roll each second.
 - **CPU.** AI mode 0 runs `ai_choose_mode`, which picks the next mode from about 15 situation
   checks; `ai_press_focus_switch` gates starting one. Each mode plays the pad: it writes the buttons to its
   AI block (+0x0C), so a mode's code shows what it does. Profiled families: grapple (A), strike
@@ -195,8 +196,7 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   The choices themselves are data: deciders hand weighted tables (6-byte entries, cumulative chance
   out of 1000 and a mode) to `ai_pick_mode_weighted`, e.g. ring vs floor: 35% mode 41, 35% mode 45,
   30% mode 32. The tables live in `g_ai_mode_tables` (0x80145298, 26 found by a scan; listed in its
-  desc). The commonest picks: 41 approach, 45 back off, 32 wait and watch, 39 fetch a weapon
-  (the steps), 6 strike, 1 engage (block or counter what the opponent starts, else grapple), 2
+  desc). The commonest picks: 41 approach, 45 back off, 32 wait and watch, 39 walk to the opponent round walls, 6 strike, 1 engage (block or counter what the opponent starts, else grapple), 2
   grapple. Personality traits are levels that index small chance arrays inside the same data
   block (e.g. attrs +36 / +37 in `ai_decide_close`, +38 in `ai_decide_change_area`).
   Reading where each is used: +37 overall aggression, +38 weapons and fighting outside, +39
@@ -215,7 +215,8 @@ running (0x03 run, 0x04 rope rebound, 0x05 / 0x35 / 0xC1 collisions, 0x9E leapfr
 0xA5 run to a side, 0x78 running move); strikes (0x22 / 0x23 and the variants 0x24, 0x25 get-up
 attack, 0x2B, 0x2C, 0xBF, 0xC9); grapples (0x50-0x56, running 0xA0 / 0xA1, apron, floor, turnbuckle
 0xCD / 0xCE, double team 0x83-0x85, carry 0x80-0x82); pins (0x43 start, 0x44 / 0x4A holding, 0x45 /
-0x4B pinned; cover approaches 0x36 / 0x42); dives 0x79-0x7D; weapons (0x8A crowd grab, 0x8C steps,
+0x4B pinned; cover approach 0x42); turning a downed opponent over
+(0x36 / 0x37); dives 0x79-0x7D; weapons (0x8A crowd grab, 0x8C steps,
 0x91 pick up, 0x8B drop, 0x8D stand a ladder up, 0x26 / 0x27 / 0x28 attacks); ladders 0xAA-0xBD (climb, top,
 strikes and moves from it, knocked off, jumping off, grabbing the prize); the cage 0xC2-0xCF
 (climbing, hanging, attacks from the top, the escape; Andrew's viewer tags); tags
@@ -289,8 +290,6 @@ functions read in full) the whole database stands at 258 `confirmed`, 868 `likel
   was really `input_r`, R held, 2026-11-02). Numbers inside carried-over state names are the source game's.
 - **Misreads to avoid:** a constant near a setter call is not always the state argument (0x88's moves 141 / 142 were
   once read as states 0x8D / 0x8E); check that the number lands in a1 (or a3 for the pair setters).
-- **Emulator:** `py tools/n64emu/akiemu.py --game nomercy --headless --fast --decomp <decomp>` with
-  `tools/recomp_dbg/akidbg.py` (`AKIDBG_PORT`); use a decomp other than Andrew's own instance (5664).
 - **Viewer:** `py tools/rom/nomercy_models.py viewer` builds `_local/viewer/nomercy_viewer.html` (git-ignored); headless Edge
   (`--dump-dom`) is enough to check that it loads.
 - **Andrew's tags:** `anim_tags.json` holds his descriptions of animations; state names lean on them, so recheck a

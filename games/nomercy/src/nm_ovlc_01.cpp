@@ -1,7 +1,7 @@
 // ovl_c 0x80106760-0x801079B4: the start of the menu overlay (loaded at 0x80106760 beside ovl_a). The three entry
 // stubs ovl_a calls (set-up, teardown, per-frame tick), the build of the 43 menu screens' item records from the
 // screen definition table, and the per-item draw: placement matrix, depth key, render mode and the dispatch on the
-// item's kind word to the widget drawers. Static decomp from the asm, not yet run against a recording.
+// item's kind word to the widget drawers.
 #include "nm_funcs.h"
 #include "nm_ovlc_01.h"
 #include "nm_libultra.h"
@@ -101,7 +101,7 @@ s32 ovlc_frame() {
 
 // N64 0x801067B4 (IDA split it; 0x8010684C is the rest of this function): builds the menus' render state.
 // 1. The 96 pool nodes at *A_NODE_POOL (296 bytes each): +288 = 0, node_init kind 3 at the origin, +12 = A_NODE_BOUND,
-//    +16 = A_DL_HIDDEN, node_attach_display layer 1, draw_list_add_unique, then hidden (+24 |= 0x80).
+//    +16 = A_DL_HIDDEN, node_attach_display vertex count 1, draw_list_add_unique, then hidden (+24 |= 0x80).
 // 2. The 43 screens (A_SCREENS, 312 bytes; definitions A_SCREEN_DEFS): +0 = its definition entry, +4 / +12 / +16 = 0,
 //    +14 / +18 = 0 / 0 for screen 0 and 136 / 16 for the rest, +308 = 0, +20 = the next free item record
 //    (*A_ITEMS + *A_ITEM_COUNT * 136); its own node at +88 (node_init kind 3) gets guPositionF rotation (0, 0, 180),

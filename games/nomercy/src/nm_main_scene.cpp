@@ -1,7 +1,6 @@
 // The scene's draw records (main segment 0x800017D0-0x80002FA4): record centres, per-vertex lighting into the vertex
 // alpha, the tint tables (prim / env colours), the depth key and sort, the grouping of records into RSP tasks, the
-// display list of each task and its submission to the scheduler. Static decomp from the asm and IDA drafts, not yet run
-// against a recording.
+// display list of each task and its submission to the scheduler. Static decomp from the asm and IDA drafts.
 //
 // A scene node (node_init 0x800015B4, 220 bytes): +4 first child, +8 next sibling, +12 its vertices (16 bytes each:
 // s16 x, y, z at +0; s8 normal at +12-14; alpha at +15), +16 its display list, +20 its first draw record, +24 u8 kind
@@ -12,7 +11,7 @@
 // A draw record (sub_8000176C; one chain per node, +8 next): +0 s32 kind (0 / 1 / ...; picks the microcode), +4 its
 // node, +12 f32[3] centre (node space), +24 f32[3] centre through node +156, +36 f32 depth bias, +40 f32 sort key,
 // +44 s16 vertex count, +46 s16 first vertex index (G_VTX v0), +48 vertices, +52 display list, +56 Mtx[2] (one per
-// task buffer).
+// framebuffer).
 #include "nm_main_scene.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -240,8 +239,7 @@ s32 view_x_less(u32 a, u32 b) {
 
 // N64 0x800022D8: each draw record's sort key (+40). Its node's kind bit 0x80 or node +25 set: key = bias (+36) *
 // 1024. Otherwise node +156 = world x view-projection (0x80062BA8), the centre through it to +24/+28/+32, and key =
-// (f32)((projected z + bias) * 1024.0) + sqrt(x^2 + y^2) (screen distance from the axis breaks ties). The name is
-// the old guess: nothing here is about shadows.
+// (f32)((projected z + bias) * 1024.0) + sqrt(x^2 + y^2) (screen distance from the axis breaks ties).
 void scene_depth_update() {
     for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_COUNT); i++) {
         u32 rec = mem_u32(A_DRAW_RECS + 4 * i);
@@ -315,7 +313,7 @@ s32 draw_rec_in_view(u32 rec) {
 
 // N64 0x800025B0: collects the records of class `cls` (A_REC_CLASS) and kind `kind` (record +0, s8) as groups, in
 // sort order: each is marked taken (255), stored at A_GROUPS[group count], and its chain's matrices (node +156) are
-// converted into the record's Mtx for task buffer `buf` (+56 + 64 * buf, func_80038880). Kind 1 is culled first
+// converted into the record's Mtx for framebuffer `buf` (+56 + 64 * buf, func_80038880). Kind 1 is culled first
 // (draw_rec_in_view; out of view: stored but not counted, so overwritten). Other kinds also refresh each record's
 // display list (+52) from its node (+16) when that is set. Then the group count goes up.
 void draw_group_collect(s32 buf, u32 cls, s32 kind) {
@@ -347,9 +345,9 @@ void draw_group_collect(s32 buf, u32 cls, s32 kind) {
     }
 }
 
-// N64 0x80002730: builds the draw groups for task buffer `buf` (graphics thread sub_80003138). Clears the group count;
-// each record's class = its node's kind byte (+24); bit 0x80 set: class 255 (taken, never grouped) and its Mtx made
-// now; a kind-1 record: class = 0x80043618[node kind]. Then the groups in draw order, (class, kind): (0,0) (0,1)
+// N64 0x80002730: builds the draw groups for framebuffer `buf` (graphics thread gfx_thread_main). Clears the group
+// count; each record's class = its node's kind byte (+24); bit 0x80 set: class 255 (taken, never grouped) and its Mtx
+// made now; a kind-1 record: class = 0x80043618[node kind]. Then the groups in draw order, (class, kind): (0,0) (0,1)
 // (6,0) (3,0) (4,1) (4,0) (5,1) (5,0).
 void draw_groups_build(s32 buf) {
     mem_w16(A_GROUP_COUNT, 0);

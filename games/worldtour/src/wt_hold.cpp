@@ -208,4 +208,159 @@ void pin_counts_reset(s8 slot) {
     clock_set(A_PIN_COUNTS + 6u * (u32)(s32)slot, 0, 0);  // MatchClock (6 bytes) per slot; slot not checked
 }
 
+// N64 0x800D1DF0: the ground hold (state 0x35): holds the opponent until an outcome, then the end
+// animation; after it spirit, and the settle by pose or state 0x27.
+// Revenge: state_3C_ground_hold_attacker_body (0x800CBE28). What differs:
+// - flags_hi 0x800 (Revenge 0x2000).
+// - Move 190 + followup_190 with wrestler_start_move / anim_style (Revenge 239 +, wrestler_start_move /
+//   anim_style).
+// - state_flags 0x100 follows g_cur_far (0x800F16B1; Revenge's byte 0x800FAF78).
+// - The bounds are skipped by move 0x800000 (Revenge 0x400000).
+// - The opponent out (flags_lo 0x100 without 0x200) sets state_flags 0x08 and the debug Z sets 0x10 (Revenge
+//   has neither, and its 0x08 clears 0x10 instead).
+// - With no outcome (0x21E) the match decided or R pressed each set 0x01; the animation's end is skipped only
+//   by 0x10; the end animation offset 4 is for 0x208; "from the cover" is state 0x31.
+// - Step 2 clears flags_lo 0x4000000 before pair_slot and uses wrestler_settle_pose (Revenge
+//   wrestler_settle_pose).
+// - Step 0: flags_hi 0x800; move 190 + followup_190, its animation 0 (mode 1), step 1.
+// - Step 1: flags_hi 0x800; the stick bit, bounds, the outcome bits; once the animation is over (or 0x10)
+//   and any of 0x21F: state_flags 0x20, offset 6 (0x10), 4 (0x208) or 2; the animation + offset (state 0x31)
+//   or the move animation `offset` (mode 0), step 2.
+// - Step 2: follows the opponent; at the end unpair, the frame, spirit + 3 when the effective health is
+//   below 49, then wrestler_settle_pose (move 0x02) or state 0x27.
+void state_35_ground_hold_attacker_body() {
+    Wrestler *w = g_cur_wrestler;
+    switch (w->state_step) {
+    case 0: {
+        w->flags_hi |= flags_hi::InHold;  // (64-bit or: hi 0x800, lo 0)
+        // move_slot (+0x370) and followup_190 (move_params[0x1B], +0x393) are read with lb.
+        wrestler_start_move(g_cur_wrestler, g_cur_wrestler->move_slot,
+                          (s16)((s8)g_cur_wrestler->move_params[0x1B] + 190));
+        s16 anim = anim_style(g_cur_wrestler, 0);
+        wrestler_set_anim(g_cur_wrestler, anim, 1);
+        g_cur_wrestler->state_step = (s16)(g_cur_wrestler->state_step + 1);
+        return;
+    }
+    case 1: {
+        w->flags_hi |= flags_hi::InHold;  // (64-bit or: hi 0x800, lo 0)
+        if (g_cur_far != 0)  // the stick pushed
+            g_cur_wrestler->state_flags |= state_flags::StickPushed;
+        else
+            g_cur_wrestler->state_flags &= (u16)~state_flags::StickPushed;
+        if (!(g_cur_wrestler->move & move_flags::NoHoldBounds))
+            keep_in_bounds_pair(g_cur_wrestler, g_cur_opponent, 4.0f, 0xFFFFE);
+        // The flag pair is tested as 64-bit masks; their flags_hi halves are 0.
+        if ((g_cur_opponent->flags_lo & flags_lo::Out) && !(g_cur_opponent->flags_lo & flags_lo::OutSettled))  // the opponent out
+            g_cur_wrestler->state_flags |= state_flags::Defeated;
+        if ((mem_u16(A_DEBUG_FLAGS) & debug_flags::Shortcuts) && (g_cur_pressed & btn::Z))  // debug: Z ends the hold
+            g_cur_wrestler->state_flags |= state_flags::BrokenUp;
+        // no outcome yet
+        if (!(g_cur_wrestler->state_flags & (state_flags::Escaped | state_flags::RopeBreak | state_flags::Defeated |
+                                             state_flags::BrokenUp | state_flags::HeldPowersUp))) {
+            if (mem_u8(A_MATCH_FLAGS) & match_flags::MatchOver)  // winner decided
+                g_cur_wrestler->state_flags |= state_flags::LetGo;
+            if (g_cur_pressed & btn::R)  // let go
+                g_cur_wrestler->state_flags |= state_flags::LetGo;
+        }
+        if (g_cur_wrestler->anim_frames_left > 0 && !(g_cur_wrestler->state_flags & state_flags::BrokenUp))
+            return;
+        if (!(g_cur_wrestler->state_flags & state_flags::HoldOutcome))
+            return;
+        g_cur_wrestler->state_flags |= state_flags::Ending;
+        s16 anim;
+        if (g_cur_wrestler->state_flags & state_flags::BrokenUp)
+            anim = 6;
+        else if (g_cur_wrestler->state_flags & (state_flags::Defeated | state_flags::HeldPowersUp))
+            anim = 4;
+        else
+            anim = 2;
+        if (g_cur_wrestler->state == state::PinAttacker)  // 0x31 (as Revenge's test of its pin state)
+            anim = (s16)(g_cur_wrestler->anim_id + anim);
+        else
+            anim = anim_style(g_cur_wrestler, anim);
+        wrestler_set_anim(g_cur_wrestler, anim, 0);
+        g_cur_wrestler->state_step = (s16)(g_cur_wrestler->state_step + 1);
+        return;
+    }
+    case 2:
+        pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 2.0f, 0, 0xFFFFE);
+        if (g_cur_wrestler->anim_frames_left > 0)
+            return;
+        g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;  // (the asm also ands flags_hi with -1)
+        g_cur_wrestler->pair_slot = -1;
+        anim_end_apply(g_cur_wrestler);
+        if (wrestler_health_eff(g_cur_wrestler) < 49)
+            wrestler_add_spirit(g_cur_wrestler, 3);
+        if (g_cur_wrestler->move & move_flags::AttackerStaysDown)
+            wrestler_settle_pose(g_cur_wrestler);
+        else
+            wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);  // 0x27
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x800D31C0: one frame of a hold's turn: `w` and `o` (the two in the hold) are pushed together toward
+// the side w is nearest, and with d-pad right / left both turn about o. The speed is weighted by the two
+// wrestlers' header byte 0x0F (strength?): ratio = max(1, w's - o's + 1) / 2 + 1; the push is ratio * 0.8,
+// the turn ratio * 9 (1/4096 turns).
+// - Side by the larger of |pos.x| and |pos.z| (x wins ties): x < 0 side 3, else 1; z < 0 side 2, else 0.
+//   Side 0: +z, 1: +x, 2: -z, 3: -x.
+// - Both wrestlers translated by the push.
+// - Turn: + with d-pad right (0x100), - with d-pad left (0x200, wins). When turning: both facings + turn,
+//   w's x / z put at its offset from o turned by the angle.
+void ground_hold_crawl(Wrestler *w, Wrestler *o, u16 held) {
+    // The header byte +0x0F of each wrestler's attrs record (lb).
+    f32 ratio = (f32)((s32)mem_s8(w->attrs + 0x0F) - (s32)mem_s8(o->attrs + 0x0F) + 1);  // sp+52
+    if ((f64)ratio <= 1.0)
+        ratio = 1.0f;
+    ratio = (f32)((f64)ratio / 2.0 + 1.0);
+    f32 speed = (f32)((f64)ratio * 0.8);  // f64 0.8 at 0x800E8D38; sp+56
+    // cvt.w.s with the rounding mode set to toward zero, as a C cast.
+    s32 turn_full = (s32)(ratio * 9.0f);  // sp+60
+    s16 side;                             // sp+70
+    f32 abs_x = absf(w->pos.x);
+    if (absf(w->pos.z) <= abs_x) {
+        if (w->pos.x < 0.0f)
+            side = 3;
+        else
+            side = 1;
+    } else {
+        if (w->pos.z < 0.0f)
+            side = 2;
+        else
+            side = 0;
+    }
+    // sp+72: the push (x, y, z), then vec_xz_dist_angle's 16-byte record {dx, distance, dz, angle} and the
+    // turned point. ? y (sp+76) is never set before wrestler_translate, which reads only x and z.
+    struct {
+        Vec3 v;
+        s32 angle;  // sp+84
+    } step;
+    step.v.z = 0.0f;
+    step.v.x = 0.0f;
+    switch (side) {
+    case 0: step.v.z = speed; break;
+    case 1: step.v.x = speed; break;
+    case 2: step.v.z = -speed; break;
+    case 3: step.v.x = -speed; break;
+    }
+    wrestler_translate(w, &step.v);
+    wrestler_translate(o, &step.v);
+    s32 turn = 0;  // sp+64
+    if (held & btn::DRight)  // d-pad right
+        turn = turn_full;
+    if (held & btn::DLeft)  // d-pad left
+        turn = -turn_full;
+    if (turn != 0) {
+        w->facing = angle_add(w->facing, turn);
+        o->facing = angle_add(o->facing, turn);
+        // w's offset from o (radius 0: only the record is wanted; the result is not used).
+        xz_within(&o->pos, &w->pos, 0.0f, &step);
+        point_at_offset(&o->pos, &step.v, turn, &step.v);
+        w->pos.x = step.v.x;
+        w->pos.z = step.v.z;
+    }
+}
 }  // namespace wt

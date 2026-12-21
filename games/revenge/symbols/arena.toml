@@ -19,7 +19,7 @@ desc = "Builds the arena's crowd: six scenery objects (the arena's own stand pai
 status = "likely"
 proto = "void arena_crowd_build()"
 name_basis = ["code"]
-decomp = "games/revenge/src/rv_main_new.cpp"
+decomp = "games/revenge/src/rv_main_arena_fx.cpp"
 decompiled = "full"
 
 [[func]]

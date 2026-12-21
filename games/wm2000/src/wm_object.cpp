@@ -163,4 +163,243 @@ void objects_draw_mtx_store(u32 addr, const f32 *m) {
         mem_wf32(addr + 4 * k, m[k]);
 }
 
+// N64 0x8014B4D0: gives w a weapon (the crowd weapon grab, how 1): a free object slot (object_free_slot; 0
+// returned without one) becomes w's held object (the per-slot byte table 0x80166E50, flags_ef 0x01), its
+// 48-byte record (0x80166D90) taking a kind and w's slot (+2). Returns 1 when it gave one.
+// - how 0x04: the kind from the 2-byte table at 0x8014F25F by attrs +8 (0 returned when attrs +8 is 0).
+// - Else with a special (attrs +9) on an 80% roll (chance_check 800) the table at 0x8014F28D by attrs +9.
+// - Else one of 8 from the table at 0x8014F27D (rand_pool_next % 8).
+// - A kind below 17 also sets flags_ef 0x02; how 0x02 copies the kind to +1.
+s32 weapon_pick_type(Wrestler *w, s32 how) {
+    if ((how & 0x4) && mem_s8(w->attrs + 8) == 0)
+        return 0;
+    s8 slot = object_free_slot();
+    if (slot == -1)
+        return 0;
+    w->flags_ef |= flags_ef::HoldingWeapon;
+    mem_w8(A_HELD_OBJECT + (u32)(s32)w->slot, (u8)slot);  // the slot's held object
+    u8 kind;
+    if (how & 0x4) {
+        kind = mem_u8(0x8014F25F + (u32)(2 * (s32)mem_s8(w->attrs + 8)));  // the place's kind (No Mercy 0x8014E05B)
+    } else if (mem_s8(w->attrs + 9) != 0 && (s8)chance_check(800) != 0) {
+        kind = mem_u8(0x8014F28D + (u32)(2 * (s32)mem_s8(w->attrs + 9)));  // the wrestler's special
+    } else {
+        s16 roll = (s16)rand_pool_next();
+        s16 pick = (s16)(roll % 8);
+        kind = mem_u8(0x8014F27D + (u32)((s32)pick * 2));  // sll 16 / sra 15  // the crowd kinds (No Mercy g_crowd_weapon_types)
+    }
+    u32 obj = A_OBJECTS + 48u * (u32)(s32)slot;  // the object records (No Mercy's A_OBJECTS)
+    mem_w8(obj + 0, kind);
+    if ((s8)kind < 17)
+        w->flags_ef |= flags_ef::WeaponKindBelow17;
+    mem_w8(obj + 2, (u8)w->slot);  // the holder
+    if (how & 0x2)
+        mem_w8(obj + 1, mem_u8(obj + 0));
+    return 1;
+}
+
+// N64 0x8014BC98: w drops its held weapon (flags_ef 0x01; No Mercy's weapon_release): flags_ef 0x03 off, the
+// object loose (holder -1, posed in place by object_model_update), then falling (flags +3 0x01; 0x09 when w
+// is at flags40 0x08, to the ring's floor).
+void weapon_release(Wrestler *w) {
+    u8 weapon_flags = w->flags_ef;
+    if (!(weapon_flags & flags_ef::HoldingWeapon))
+        return;
+    w->flags_ef = weapon_flags & (u8)~(flags_ef::HoldingWeapon | flags_ef::WeaponKindBelow17);
+    s8 object = mem_s8(A_HELD_OBJECT + (u32)(s32)w->slot);  // the slot's held object
+    // ? the object index is not checked (-1 would reach record -1)
+    u32 obj = A_OBJECTS + (u32)(48 * (s32)object);
+    mem_w8(obj + 2, 0xFF);
+    object_model_update_at(object, -1, mem_s8(obj + 1), obj + 4);
+    u8 record_flags = mem_u8(obj + 3);
+    mem_w8(obj + 3, record_flags | object_flags::Falling);
+    if (w->flags40 & flags40::InRing)
+        mem_w8(obj + 3, record_flags | (object_flags::Falling | object_flags::InRing));
+}
+
+// N64 0x8014BD58: where w's held weapon strikes from: of the probe points of its model record (0x8009F128,
+// 92 bytes an object: the s8 count at +1, 12-byte points from +0x2C, x negated) the nearest to and farthest
+// from w's point_120 (vec_xz_offset's distance) give the midpoint in `out`. Returns half the distance
+// between those two (the reach).
+f32 weapon_tip_point(Wrestler *w, Vec3 *out) {
+    s32 object = mem_s8(A_HELD_OBJECT + (u32)(s32)w->slot);  // the slot's held object
+    u32 model = A_OBJ_MODELS + (u32)(92 * object);
+    f32 near_dist = 1000.0f;
+    f32 far_dist = 0.0f;
+    // ? the original leaves both points unset (stack) when no probe is nearer than 1000 / farther than 0
+    Vec3 near_point = {0.0f, 0.0f, 0.0f};  // sp+16
+    Vec3 far_point = {0.0f, 0.0f, 0.0f};   // sp+32
+    for (s16 k = 0; k < mem_s8(model + 1); k++) {
+        u32 probe = model + 0x2C + 12u * (u32)(s32)k;
+        Vec3 point;  // sp+48
+        point.x = -mem_f32(probe + 0);
+        point.z = mem_f32(probe + 8);
+        point.y = mem_f32(probe + 4);
+        f32 dist = vec_xz_offset(&w->point_120, &point, nullptr);
+        if (dist < near_dist) {
+            near_dist = dist;
+            near_point = point;
+        }
+        if (far_dist < dist) {
+            far_dist = dist;
+            far_point = point;
+        }
+    }
+    out->x = (f32)((f64)near_point.x + (f64)(far_point.x - near_point.x) * 0.5);
+    out->z = (f32)((f64)near_point.z + (f64)(far_point.z - near_point.z) * 0.5);
+    out->y = (f32)((f64)near_point.y + (f64)(far_point.y - near_point.y) * 0.5);
+    return (f32)((f64)vec_xz_offset(&near_point, &far_point, nullptr) * 0.5);
+}
+
+// N64 0x8014C36C: state 0x95's worker (takes the context block 0x801588F0): taking a weapon from the crowd.
+// - Step 0: flags40 0x01; any held weapon dropped (weapon_release); the stand set's 1 (anim_pick 1, mode 2)
+//   and the scripted slide (pair_scripted_place); step + 1, then on into step 1.
+// - Step 1: flags40 0x01; when the slide ends, the grab 6205 (mode 2) and, with a crowd weapon (attrs +6)
+//   and the chance (chance_roll 10), the weapon (weapon_pick_type 1); step + 1.
+// - Step 2: at the animation's end, with a weapon its kind +0 copied to +1 and 6207 (6208 with flags_ef
+//   0x02), else 6206 (mode 1); step + 1.
+// - Step 3: at the animation's end anim_end_apply and stand (0x01).
+void state_95_crowd_weapon_grab_body(u32 ctx) {
+    Wrestler *w = g_cur_wrestler;  // ctx +0x08
+    switch (w->state_step) {
+    case 0:
+        w->flags40 |= flags40::Busy;
+        weapon_release(g_cur_wrestler);  // drop the weapon (No Mercy weapon_release)
+        wrestler_set_anim(g_cur_wrestler, anim_pick(ctx, 1, 0), 2);
+        pair_scripted_place(g_cur_wrestler, nullptr, 0);
+        g_cur_wrestler->state_step++;
+        [[fallthrough]];
+    case 1:
+        g_cur_wrestler->flags40 |= flags40::Busy;
+        if ((s8)pair_slide_step(g_cur_wrestler, nullptr) == 0)
+            return;
+        wrestler_set_anim(g_cur_wrestler, 6205, 2);
+        if (mem_s8(g_cur_wrestler->attrs + 6) != 0 && (s8)chance_roll(g_cur_wrestler, nullptr, 10) != 0)
+            weapon_pick_type(g_cur_wrestler, 1);
+        g_cur_wrestler->state_step++;
+        return;
+    case 2: {
+        if (w->anim_frames_left > 0)
+            return;
+        s32 anim;
+        if (w->flags_ef & flags_ef::HoldingWeapon) {
+            s8 object = mem_s8(A_HELD_OBJECT + (u32)(s32)g_cur_slot);  // ctx +0: the slot's held object
+            u32 obj = A_OBJECTS + (u32)(48 * (s32)object);
+            mem_w8(obj + 1, mem_u8(obj + 0));
+            anim = (g_cur_wrestler->flags_ef & flags_ef::WeaponKindBelow17) ? 6208 : 6207;
+        } else {
+            anim = 6206;
+        }
+        wrestler_set_anim(g_cur_wrestler, anim, 1);
+        g_cur_wrestler->state_step++;
+        return;
+    }
+    case 3:
+        if (w->anim_frames_left > 0)
+            return;
+        anim_end_apply(w);
+        wrestler_set_state_now(g_cur_wrestler, state::Standing);  // stand (0x01)
+        return;
+    default:
+        return;
+    }
+}
+
+// N64 0x8014B678: empties the four 48-byte object records at 0x80166D90: kind bytes +0 / +1 and the
+// holder +2 -1, flags +3 0, the position (+4 / +8 / +0xC) and the four angle words (+0x10 .. +0x1C) 0.
+void objects_clear_all() {
+    for (s16 i = 0; i < 4; i++) {
+        u32 obj = A_OBJECTS + 48u * (u32)(s32)i;
+        mem_w8(obj + 0, 0xFF);
+        mem_w8(obj + 1, 0xFF);
+        mem_w8(obj + 2, 0xFF);
+        mem_w8(obj + 3, 0);
+        mem_w32(obj + 0x04, 0);
+        mem_w32(obj + 0x0C, 0);
+        mem_w32(obj + 0x08, 0);
+        mem_w32(obj + 0x10, 0);
+        mem_w32(obj + 0x18, 0);
+        mem_w32(obj + 0x14, 0);
+        mem_w32(obj + 0x1C, 0);
+    }
+}
+
+// N64 0x8014B73C: every object's frame (the four 48-byte records at 0x80166D90), by its flags byte +3:
+// - 0x01 (dropped): falls 10 a frame; below the floor (90 with 0x08, the ring; else 0) it is gone (kind,
+//   holder -1, flags 0).
+// - 0x02 / 0x04 (thrown): moves along the angle +0x1C by the speed +0x20 (vec_from_angle), up by +0x28;
+//   the speed changes by +0x24 and the rise by +0x2C, each kept above 1.0.
+void objects_update() {
+    for (s16 i = 0; i < 4; i++) {
+        u32 obj = A_OBJECTS + 48u * (u32)(s32)i;
+        if (mem_u8(obj + 3) == 0)
+            continue;
+        if (mem_u8(obj + 3) & object_flags::Falling) {
+            f32 y = (f32)((f64)mem_f32(obj + 8) - 10.0);
+            f32 floor = 0.0f;
+            mem_wf32(obj + 8, y);
+            if (mem_u8(obj + 3) & object_flags::InRing)
+                floor = 90.0f;
+            if (y < floor) {
+                mem_w8(obj + 0, 0xFF);
+                mem_w8(obj + 1, 0xFF);
+                mem_w8(obj + 2, 0xFF);
+                mem_w8(obj + 3, 0);
+            }
+        }
+        if (!(mem_u8(obj + 3) & object_flags::Thrown))
+            continue;
+        Vec3 step;  // sp+16
+        vec_from_angle(mem_s32(obj + 0x1C), mem_f32(obj + 0x20), &step);
+        mem_wf32(obj + 0x04, mem_f32(obj + 0x04) + step.x);
+        f32 z = mem_f32(obj + 0x0C) + step.z;
+        f32 speed = mem_f32(obj + 0x20) + mem_f32(obj + 0x24);
+        f32 y = mem_f32(obj + 0x08) + mem_f32(obj + 0x28);
+        mem_wf32(obj + 0x0C, z);
+        mem_wf32(obj + 0x20, speed);
+        mem_wf32(obj + 0x08, y);
+        if ((f64)speed <= 1.0)
+            mem_wf32(obj + 0x20, 1.0f);
+        f32 rise = mem_f32(obj + 0x28) + mem_f32(obj + 0x2C);
+        mem_wf32(obj + 0x28, rise);
+        if ((f64)rise <= 1.0)
+            mem_wf32(obj + 0x28, 1.0f);
+    }
+}
+
+// object_model_update's pose argument for an object record kept in RDRAM: the position (+4) and the four
+// angle words (+0x10 .. +0x1C) copied to a host temporary and back (the original passes the record's +4).
+// static: no N64 address of its own (the original passes the address).
+void object_model_update_at(s32 obj, s32 holder, s32 type, u32 io) {
+    struct { Vec3 pos; s32 angle[4]; } pose;
+    pose.pos.x = mem_f32(io + 0);
+    pose.pos.y = mem_f32(io + 4);
+    pose.pos.z = mem_f32(io + 8);
+    for (u32 k = 0; k < 4; k++)
+        pose.angle[k] = mem_s32(io + 12 + 4 * k);
+    object_model_update(obj, holder, type, &pose);
+    mem_wf32(io + 0, pose.pos.x);
+    mem_wf32(io + 4, pose.pos.y);
+    mem_wf32(io + 8, pose.pos.z);
+    for (u32 k = 0; k < 4; k++)
+        mem_w32(io + 12 + 4 * k, (u32)pose.angle[k]);
+}
+
+// N64 0x8014B9A8: poses the four objects.
+// - First a thrown one (kind +1 21 or 22) whose model byte (0x8009F128, 92 bytes an object) is 1 is gone
+//   (kind, holder -1, flags 0).
+// - Then each is posed for its holder (+2) as its kind +1 (object_model_update with the record's position
+//   and angles).
+void objects_cleanup() {
+    for (s16 i = 0; i < 4; i++) {
+        u32 obj = A_OBJECTS + 48u * (u32)(s32)i;
+        if ((u32)(mem_u8(obj + 1) - 21) < 2 && mem_u8(A_OBJ_MODELS + 92u * (u32)(s32)i) == 1) {
+            mem_w8(obj + 0, 0xFF);
+            mem_w8(obj + 1, 0xFF);
+            mem_w8(obj + 2, 0xFF);
+            mem_w8(obj + 3, 0);
+        }
+        object_model_update_at(i, mem_s8(obj + 2), mem_s8(obj + 1), obj + 4);
+    }
+}
 }  // namespace wm2000

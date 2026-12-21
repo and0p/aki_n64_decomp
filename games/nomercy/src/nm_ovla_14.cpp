@@ -2,7 +2,7 @@
 // menus): steps of the menu transition-step machine 0x800EA774 (step word 0x800A872C, step timer 0x8009ED18): acting
 // on a yes / no prompt's answer (steps 70-79), the Controller Pak note list / delete / save-reset screens (steps
 // 82-85), the move-preview scene (steps 90-92), the match-preview model loads (93-96) and the results ranking list
-// (steps 47-49). Static decomp from the asm, not yet run against a recording.
+// (steps 47-49).
 #include "nm_ovla_14.h"
 #include "nm_main_attires.h"   // attire_names_share
 

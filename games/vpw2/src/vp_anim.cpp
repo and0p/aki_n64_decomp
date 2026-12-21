@@ -190,4 +190,10 @@ void anim_player_set(u8 *p, s16 anim) {
     p[26] = mem_u8(rec + 15);
 }
 
+// N64 0x80140CF8: plays an animation from its start even when it is the current one: anim_id = -1,
+// then wrestler_set_anim.
+void wrestler_restart_anim(Wrestler *w, s32 anim, s32 mode) {
+    w->anim_id = -1;
+    wrestler_set_anim(w, anim, mode);
+}
 }  // namespace vpw2

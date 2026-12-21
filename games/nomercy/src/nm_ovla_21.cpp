@@ -2,7 +2,7 @@
 // some menu screens, the large font (file 474: 24 x 24 4-bit glyphs) rendered into main-segment text slots, the
 // "Chapter N" string, texts squeezed to a width, a 4-pixel-wide line drawn as a quad (and a link line between two
 // rows of 32-pixel cells), an integer to decimal string, and a value plate (texture 473 plus numbers).
-// Static decomp from the asm (ovl_c IDA build), not yet run against a recording; nothing calls these yet.
+// Static decomp from the asm (ovl_c IDA build); nothing calls these yet.
 //
 // The display-list pointer *dl is an N64 address; commands are written with mem_w32. Text slots are the main
 // segment's 28-byte records (nm_main_text_objects.cpp): +0 str, +4 bitmap, +8 bitmap bytes, +12 s16 pitch, +14 s16

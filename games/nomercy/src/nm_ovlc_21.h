@@ -1,7 +1,6 @@
 // Declarations for nm_ovlc_21.cpp: ovl_c 0x8011E2B4-0x8011F60C, menu item drawers: the scroll bar (kind 0x0C),
 // the 9-slice panel box (its rect table, vertex grid and the kind 0x81 grow-in), the two-digit flip counter
-// (kind 0x08), a pair of text lines (kind 0x09) and a roster group's name. Static decomp, not yet run against a
-// recording.
+// (kind 0x08), a pair of text lines (kind 0x09) and a roster group's name.
 #pragma once
 #include "nm_funcs.h"
 

@@ -1,7 +1,7 @@
 // Declarations for nm_ovlc_08.cpp: ovl_c 0x8010F0A8-0x801104FF: menu event codes, the pad and music the menus use,
 // the winner's theme, and the tournament screens' result steps (King of the Ring bracket, the ranking table, a
 // two-team series, a league): the result animation, bracket line geometry, advancing winners, the next match's
-// line-up and saving the tournament. Static decomp, not yet run against a recording.
+// line-up and saving the tournament.
 #pragma once
 #include "nm_funcs.h"
 

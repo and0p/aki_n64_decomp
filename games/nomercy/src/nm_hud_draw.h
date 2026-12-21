@@ -1,5 +1,5 @@
 // Declarations for nm_hud_draw.cpp: the HUD's sprite records, their display lists and the four layout slots
-// (0x800DB420-0x800DCC70). Static decomp, not yet run against a recording.
+// (0x800DB420-0x800DCC70).
 #pragma once
 #include "nm_funcs.h"
 

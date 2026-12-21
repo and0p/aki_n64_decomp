@@ -1,6 +1,6 @@
 // Declarations for nm_main_models.cpp: main-segment wrestler model set-up and teardown (wrestler_model_load, wrestler_model_build,
 // wrestler_model_free), the stock-body face morph, the per-node draw-mode bytes (hide / side picks against the camera)
-// and point_in_ring_area (0x80013FD4-0x80015384). Static decomp, not yet run against a recording.
+// and point_in_ring_area (0x80013FD4-0x80015384).
 #pragma once
 #include "nm_funcs.h"
 

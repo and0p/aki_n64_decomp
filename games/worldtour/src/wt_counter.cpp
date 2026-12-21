@@ -119,4 +119,51 @@ void state_6D_catch_flyer_attacker() {
     }
 }
 
+// N64 0x800AEB30: state 0x52, the striker whose strike was caught: plays the receiving part (animation 1)
+// of the blocker's counter move, placed against the blocker, following it; at the end of the animation the
+// neutral state by pose and the move's aftermath.
+// Revenge: state_5B_weapon_take_away_defender (0x800A4660) is not the same function (it hard-codes the
+// weapon take-away animations by counter_bits); this is Revenge's state_59_strike_counter_defender
+// (0x800A4274), from which it differs:
+// - no move number copied from the opponent and no flagged-move path (Revenge's step 2), so the aftermath
+//   is not gated on the move numbers matching;
+// - step 0 ends the frame (Revenge falls through into step 1);
+// - the end is anim_end_apply + wrestler_settle_pose.
+// - Step 0: the opponent's move animation 1 in mode 2, pair_scripted_place against the opponent, step 1.
+// - Step 1: pair_slide_step, pair_follow (4.0, 0, 0xFFFFE); at the end of the animation its last frame,
+//   the neutral state by pose and move_aftermath_check(opponent, self, 2).
+void state_52_strike_counter_defender() {
+    Wrestler *w = g_cur_wrestler;
+    switch (w->state_step) {
+    case 0: {
+        s16 anim = anim_style(g_cur_opponent, 1);
+        wrestler_set_anim(w, anim, 2);
+        pair_scripted_place(w, g_cur_opponent);
+        w->state_step = (s16)(w->state_step + 1);
+        break;
+    }
+    case 1:
+        pair_slide_step(w, nullptr);
+        pair_follow(w, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
+        if (w->anim_frames_left > 0)
+            break;
+        anim_end_apply(w);
+        wrestler_settle_pose(w);
+        move_aftermath_check(g_cur_opponent, w, 2);
+        break;
+    }
+}
+
+// N64 0x800B0168: state 0x6E, being pulled off the turnbuckle (the pair of 0x6D): plays animation 1 of the
+// puller's move (mode 3); at the end of it the pose settles, the wrestler goes neutral by its pose and
+// move_aftermath_check(puller, self, 2) runs.
+void state_6E_catch_flyer_defender() {
+    s16 anim = anim_style(g_cur_opponent, 1);
+    wrestler_set_anim(g_cur_wrestler, anim, 3);
+    if (g_cur_wrestler->anim_frames_left > 0)
+        return;
+    anim_end_apply(g_cur_wrestler);
+    wrestler_settle_pose(g_cur_wrestler);
+    move_aftermath_check(g_cur_opponent, g_cur_wrestler, 2);  // result not used
+}
 }  // namespace wt

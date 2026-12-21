@@ -26,7 +26,7 @@ u32 g_match_type;
 u32 g_match_rules;
 u32 g_frame_bits;
 s16 g_state_history[4][16];
-u8 g_cpu_flags[4];
+u8 g_human_flags[4];
 s16 g_last_anim[4];
 Vec3 g_head_look[4];
 s32 g_anim_mode[4];
@@ -87,7 +87,7 @@ const Var kVars[] = {
     {A_MATCH_RULES, &g_match_rules, 4, nullptr, 0, 4},
     {0x80162A7C, &g_frame_bits, 4, nullptr, 0, 4},
     {A_STATE_HISTORY, g_state_history, sizeof(g_state_history), nullptr, 0, 2},
-    {0x8009ED20, g_cpu_flags, 4, nullptr, 0, 1},
+    {0x8009ED20, g_human_flags, 4, nullptr, 0, 1},
     {0x801593A0, g_last_anim, sizeof(g_last_anim), nullptr, 0, 2},
     {0x801593A8, g_head_look, sizeof(g_head_look), nullptr, 0, 4},
     {0x801593D8, g_anim_mode, sizeof(g_anim_mode), nullptr, 0, 4},

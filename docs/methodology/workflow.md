@@ -10,7 +10,7 @@ counterpart's C++, and writes this game's function against its own asm.
 1. Add it to `tools/sym/games.py` (title, match overlay range, state and AI-mode tables, file prefix,
    namespace, the game it is derived from).
 2. Write `tools/ida/<game>_build_idb.py` (the ROM's segments laid out at their N64 addresses; function
-   starts from `games/<game>/symbols/func_bounds.json`) and run `py tools/sym/build.py --game <game> --ida`.
+   starts from `games/<game>/symbols/functions.toml`) and run `py tools/sym/build.py --game <game> --ida`.
 3. Name the landmarks by hand in `symbols/match.toml` (`rng_match`, the state and AI-mode tables, the
    functions calling through them).
 4. Carry names across: `match_games.py` (identical machine code), `match_consts.py` (constant sets),
@@ -35,7 +35,7 @@ counterpart's C++, and writes this game's function against its own asm.
 4. A second agent audits each unit (`py tools/decomp/audit_units.py OUT_DIR --game <game>` cuts the
    written files into packets with the asm) and a verifier checks the audit; `audit_apply.py` applies
    the agreed fixes.
-5. `py tools/decomp/decomp_report.py OUT_DIR games/<game>/docs/decomp_log.md --game <game>` writes the
+5. `py tools/decomp/decomp_report.py OUT_DIR games/<game>/provenance/decomp_log.md --game <game>` writes the
    per-function notes (differences, doubts, fields to name, questions) that stay with the game.
 
 Batches of 8 to 12 groups, each fully audited before the next, worked well. The main segment (boot,

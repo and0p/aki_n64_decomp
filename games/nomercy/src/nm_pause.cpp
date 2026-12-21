@@ -1,6 +1,6 @@
 // The in-match pause menu: its screen node and triple-buffered display list, the slide-in backdrop, the menu sprites
-// (archive files 1221-1261) and the D-pad / A handling. Static decomp from the ASM and IDA drafts, not yet run against a
-// recording; nothing calls it yet. The display-list words are written to the same N64 addresses the original uses.
+// (archive files 1221-1261) and the D-pad / A handling. Decompiled from the machine code; match_run and
+// match_frame (nm_match.cpp) call it. The display-list words are written to the same N64 addresses the original uses.
 #include "nm_pause.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -36,7 +36,7 @@ enum : u32 {
 // 1036 the pause sound, as the sites use them).
 void pause_sfx(s32 id) { audio_sfx_start(sfx_play(id), 0); }
 
-// Rows 4 (camera) and 5 are open in a two-side match (0x1000: singles or fixed-partner team play) without cage
+// Rows 4 (camera) and 5 are open in a singles match (type 0x1000) without cage
 // (0x10000) or guest referee (0x80000), while 0x800A8968 is below 10.
 bool pause_rows45_open() { return (g_match_type & (match_type::Singles | match_type::Cage | match_type::GuestReferee)) == match_type::Singles && mem_s16(A_ARENA_ID) < arena_id::FirstBackstage; }
 
@@ -180,7 +180,7 @@ s32 pause_menu_sprites(u32 *dl, s16 draw) {
 }
 
 // N64 0x800DAAE4: sets the menu up.
-// - The screen node 0x80151F00 (kind 5, attached to layer 0 and the draw list) gets view x ortho: guLookAtF eye
+// - The screen node 0x80151F00 (kind 5, with a display record, on the draw list) gets view x ortho: guLookAtF eye
 //   (0, 240, -1) at (0, 240, 0) up (0, -1, 0) times guOrthoF 0-480 x 0-240, near -1, far 10; its entry is hidden
 //   (bit 0x80) with +0x24 -5000 and +0x20 100.
 // - Allocates the three 4096-byte display lists (each starts G_ENDDL) and loads archive files 1221-1261 into

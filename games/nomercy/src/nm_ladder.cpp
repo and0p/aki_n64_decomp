@@ -220,7 +220,8 @@ void object_set_motion(s32 obj, s32 kind, const Vec3 *dir) {
     mem_wf32(object + 0x2C, 153.0 <= (f64)mem_f32(object + 0x2C) ? 90.0f : 0.0f);
 }
 
-// N64 0x80025674 (main segment): the camera's ladder shake: mode, kind, and its timer kept to 0-9.5.
+// N64 0x80025674 (main segment): starts the ladder's hinge moving (ladder_hinge_update): `mode` nonzero folds the
+// legs, 0 opens them, over `kind` frames; the angle 0x80089030 is clamped to 0-9.5 degrees.
 void ladder_camera(s32 mode, s32 kind) {
     mem_w8(0x80089037, 1);
     mem_w16(0x80089034, (u16)(mode & 0xFF));
@@ -234,11 +235,12 @@ void ladder_camera(s32 mode, s32 kind) {
 
 // N64 0x80142190: a ladder's frame (type2 25).
 // - Standing and set up: on frame 23 after it was set up it topples unless its owner is still setting
-//   it up (0x8D: the camera, flags 0x8000), either way along its yaw by chance.
-// - Shaking (flags 0x2000): its position jumps within 1.25 of the base every 4 frames.
+//   it up (0x8D: its legs open, flags 0x8000), either way along its yaw by chance.
+// - Shaking (flags 0x2000): in turns of 4 frames, a new random x / z within 1.25 of the base each
+//   frame, then the base itself.
 // - Toppling (0x4000): moves and spins, against the arena (object_fly), with the x tilt going to 0 or
-//   2048 and z to +-1024, pivoting on its base 126 below; once past the upright it flies loose
-//   (flags 0x18, up -5.25, gravity 1.75, from 90 above where it is).
+//   2048 and z to +-1024, pivoting on its base 126 below; once a quarter turn over (flat) it falls
+//   loose (flags 0x18, down at 5.25, gravity 1.75, prev_pos +0xA8 set 90 above where it is).
 void ladder_object_update(s32 obj) {
     u32 object = obj_addr(obj);
     if (mem_s32(object + 4) != 25)
@@ -1024,8 +1026,12 @@ void state_91_weapon_pickup(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8012DCC0: opens the arena's walls where a table or the steps stood, after they are picked up
-// (place 0-1 the ringside tables, 5-6 the arena's; each relinks a wall list past the removed ones).
+// N64 0x8012DCC0: opens the arena's walls where something stood.
+// - 0-1: the ring steps at the (+x, +z) and (-x, -z) corners, 5-6: two boxes in backstage area 24, when
+//   lifted (state_8C_lift_object).
+// - 2-4: the breakable tables at 0x40 / 0x100 / 0x200, when a move breaks one (move_table_break); also
+//   clears the table's floor-table entry.
+// - 0-2 relink a wall list past the removed walls, 3-6 point the wall group at a lone wall out of reach.
 void arena_zones_swap(s32 place) {
     switch (place) {
     case 0:
@@ -1065,7 +1071,7 @@ void arena_zones_swap(s32 place) {
     }
 }
 
-// N64 0x8001B1D8 (main segment): hides the three render nodes of a broken table.
+// N64 0x8001B1D8 (main segment): hides the three render nodes of one of the two ring steps.
 void crowd_group_show(s32 group) {
     u32 nodes = 0x8007B098 + 660u * (u32)group;
     for (u32 k = 0; k < 3; k++)
@@ -1079,7 +1085,7 @@ void effect_group_show(s32 group) {
         mem_w8(nodes + 220 * k, (u8)(mem_u8(nodes + 220 * k) | 0x80));
 }
 
-// N64 0x80143378: state 0x8B, letting a big weapon go (12390, held two-handed; at frame 3 weapon_release 1).
+// N64 0x80143378: state 0x8B, dropping the held weapon, of any kind (12390; at frame 3 weapon_release 1).
 void state_8B_weapon_drop(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
@@ -1096,7 +1102,7 @@ void state_8B_weapon_drop(WrestlerCtx *ctx) {
 //   ladder with anyone on it, or a table whose place is taken: then 12384 (a grab that fails, then a
 //   surprised look), or for the ladder 12964 (grabbing at it and missing), the miss (step 3).
 // - A table lifted becomes object type 19 or 11, leaving its intact bit and its walls
-//   (arena_zones_swap); a ladder shakes the camera (ladder_camera 1, 4).
+//   (arena_zones_swap); a ladder folds its legs (ladder_camera 1, 4).
 // - Step 2: 12380 + its kind, or 12963, the events.
 void state_8C_lift_object(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1177,10 +1183,12 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x801442F8: a wrestler's animation frame that touches the ground (anim_player byte 10): its feet
-// and joints (0x8014E0CC: 1 point_120, 2+ joints) against the faces of loose objects, 90 up to 45 down.
-// The object of highest priority (0x8014E0B0 by type2) gives a step sound (object_sfx kind 4), and that
-// sound marks flags8e: 47 0x04, 55 0x20, 40 0x08, none 0x10, others 0x02.
+// N64 0x801442F8: a wrestler's animation frame that touches the ground (anim_player byte 10): its centre,
+// waist to head, thighs and upper arms (0x8014E0CC: 1 point_120, 2+ joints) against the faces of loose
+// objects, 90 up to 45 down.
+// The object of highest priority (0x8014E0B0 by type2) gives the body-contact sound
+// (object_sfx kind 4; a step is 3), and that sound marks flags8e: 47 0x04, 55 0x20, 40 0x08, none 0x10,
+// others 0x02.
 void objects_wrestler_contact() {
     const u32 faces = A_QUAD_SCRATCH;
     for (s32 i = 0; i < 4; i++) {
@@ -1331,8 +1339,11 @@ void state_C3_cage_whip_defender(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EB334: into the cage wall: 0x32F4 / 0x32F5 and two following animations, the damage, then down
-// (13050-13053). Up on the barrier a fixed bounds table (0x80147B7C).
+// N64 0x800EB334: teetering at the edge of a raised place (wall flag +0x28 0x400).
+// - Steps 0-3: back to the edge (13044) or facing it (13045, state_counter 0x01), then two more
+//   animations that end upright (13046-13049).
+// - Steps 4-5, from strike_land when hit where there is a way down (+0x28 0x04): the damage and the
+//   fall to the floor (13050-13053), off the announce table with the bounds 0x80147B7C.
 void state_C1_hit_cage_wall(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     wrestler_slide(w, 4.0f);

@@ -312,7 +312,7 @@ the entry it lines up with (state names from No Mercy's `state_enum.toml`, mode 
 | 94 | `ai_mode_94` |  |  |
 | 95 | `ai_mode_95_go_to_area` | 101 WalkToArea | alignment, 1.01 |
 | 96 | `ai_mode_96_lockup_direction` | 102 LockupDirectionMove | alignment, 0.71 |
-| 97 | `ai_mode_97_walk_around` | 103 CircleInRing | alignment, 0.70 |
+| 97 | `ai_mode_97_walk_around` | 103 LockupWalkToRing | alignment, 0.70 |
 | 98 | `ai_mode_98_circle` | 104 CircleBriefly | functions paired (likely) |
 | 99 | `ai_mode_99_lockup_react` | 117 LockupReact | alignment, 0.79 |
 | 100 | `ai_mode_100_walk_dir` | 124 WalkInDirectionVariant1 | functions paired (guess) |

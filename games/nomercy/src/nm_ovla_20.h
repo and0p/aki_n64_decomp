@@ -1,6 +1,6 @@
 // Declarations for nm_ovla_20.cpp: ovl_a 0x800EF478-0x800F0748 (shared menu / mode code, first overlay slot): the
 // attract-mode demo match set-up, the message box (text lookup, speech-bubble frame, typewriter text, choice list
-// with a cursor), a 6-byte keyframe stepper and a 60-frame image loop. Static decomp, not yet run against a recording.
+// with a cursor), a 6-byte keyframe stepper and a 60-frame image loop.
 #pragma once
 #include "nm_funcs.h"
 

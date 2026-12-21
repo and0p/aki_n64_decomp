@@ -1,5 +1,5 @@
 // ovl_a 0x800EA774-0x800EBB68 (shared menu / mode code, first overlay slot): the menu transition-step machine that the
-// menu loop runs while 0x800A872C is non-zero, and two array shuffles. Static decomp, not yet run against a recording.
+// menu loop runs while 0x800A872C is non-zero, and two array shuffles.
 #pragma once
 #include "nm_funcs.h"
 

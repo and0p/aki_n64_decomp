@@ -3,8 +3,8 @@
 Same pipeline as worldtour_build_idb.py: lays the main segment and the match overlay (ovl_b) out at
 their N64 addresses in a flat image and runs idat headless with idb_setup.py
 (AKI_GAME=revenge), which splits segments, defines functions, applies games/revenge/symbols
-and exports for tools/sym. Function starts are seeded from the Revenge recomp's symbol dump
-(games/revenge/symbols/func_bounds.json, the function starts and sizes snapshotted from the recomp's symbol dump, the main and ovl_b sections). The database is
+and exports for tools/sym. Function starts are seeded from our own function list
+(games/revenge/symbols/functions.toml, the main and ovl_b sections). The database is
 ROM-derived, so it goes under _local/ (git-ignored). Usually run via
 `py tools/sym/build.py --game revenge --ida`.
 
@@ -16,10 +16,11 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHA1_US = "e1711a2511394b9357b5f1ac8ca5cc17bd674836"
-BOUNDS = os.path.join(REPO, "games", "revenge", "symbols", "func_bounds.json")
+FUNCTIONS = os.path.join(REPO, "games", "revenge", "symbols", "functions.toml")
 
 IMAGE_BASE = 0x80000000
 IMAGE_END = 0x80100000  # covers ovl_b bss (ends 0x800FAFA0)
@@ -42,9 +43,9 @@ def build_image(rom):
 def seed_functions(path):
     """Function starts of every section except ovl_a, which shares ovl_b's addresses."""
     with open(path, "rb") as f:
-        dump = json.load(f)
-    return sorted(fn["vram"] for sec in dump["section"] if sec["name"] != "ovl_a"
-                  for fn in sec.get("functions", []))
+        secs = tomllib.load(f)["section"]
+    return sorted(fn["addr"] for sec in secs if sec["name"] != "ovl_a"
+                  for fn in sec["functions"])
 
 
 def main():
@@ -64,7 +65,7 @@ def main():
         f.write(build_image(rom))
     seeds = os.path.join(args.out, "seed_funcs.json")
     with open(seeds, "w", encoding="utf-8") as f:
-        json.dump(seed_functions(BOUNDS), f)
+        json.dump(seed_functions(FUNCTIONS), f)
     idb = os.path.join(args.out, "revenge_ovl_b.i64")
     for ext in (".i64", ".id0", ".id1", ".id2", ".nam", ".til"):
         p = os.path.splitext(idb)[0] + ext

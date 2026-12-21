@@ -32,8 +32,8 @@ extern u32 g_match_type;             // 0x80097EC0 (set outside the match)
 extern u32 g_match_rules;            // 0x800A9950 (set outside the match)
 extern u32 g_frame_bits;             // 0x80162A7C: per-slot bits from wrestler_update; bit 1 pauses play
 extern s16 g_state_history[4][16];   // 0x8016B5A0
-extern u8 g_cpu_flags[4];            // 0x8009ED20: 1 for each slot the CPU does not control
-extern s16 g_last_anim[4];           // 0x801593A0: each slot's animation before the last wrestler_set_anim
+extern u8 g_human_flags[4];            // 0x8009ED20: 1 for each slot the CPU does not control
+extern s16 g_last_anim[4];           // 0x801593A0: the animation each slot's last wrestler_set_anim asked for
 extern Vec3 g_head_look[4];          // 0x801593A8: each slot's head-look lean (head_look_update)
 extern s32 g_anim_mode[4];           // 0x801593D8: each slot's posing mode (wrestler_set_anim)
 extern ModelBlock g_models[4];       // 0x800A1130: the model blocks model_animate poses (main segment)

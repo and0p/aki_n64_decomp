@@ -1,7 +1,6 @@
 // Main segment 0x8001C62C-0x8001DA6C: ring-arena scenery. Switching the ring arena (the ring's models, the cage and
 // the ladder by g_match_type), the backdrop node tree under 0x80077ED0 (built, palette-swapped on a frame counter,
-// freed, rebuilt for another arena) and the single prop node under 0x8007B6E0. Static decomp from the asm, not yet run
-// against a recording; nothing calls these yet.
+// freed, rebuilt for another arena) and the single prop node under 0x8007B6E0. Nothing calls these yet.
 #include "nm_funcs.h"
 #include "nm_main_scenery.h"
 #include "nm_main_arena_fx.h"
@@ -136,7 +135,7 @@ inline void rec_bias_set(u32 node, f32 bias) { mem_wf32(mem_u32(node + NODE_REC)
 // Ladder matches (0x100000): the ladder object (1368) is (re)loaded on node 0x8007A290 with depth bias 0, else that
 // node is hidden. The cage: its seven part nodes 0x8007A3B0 (1263-1269, bias 200) and the cage object 0x8007AB28
 // (1262, display list patched by scenery_modes_dl) are freed and, in a cage match, reloaded and shown; otherwise each
-// of the seven nodes gets node_attach_display(n, 0) (display record ensured, layer +27 = 0, record +8 = 0, record +52
+// of the seven nodes gets node_attach_display(n, 0) (display record ensured, count +27 = 0, record +8 = 0, record +52
 // = node +16, i.e. whatever list the node still holds; nothing is cleared), goes on the draw list, is hidden (+24 =
 // 0x80) and has next 0, and the cage node is hidden. Last: 0x8007D790 = 25, the
 // backdrop frame counter 0x8007D7A0 = 0, and the arena stored at 0x800A8968 and 0x8007D798.

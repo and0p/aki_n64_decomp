@@ -268,8 +268,8 @@ void draw_list_add_unique(u32 node) {
     mem_w16(0x80056362, (u16)(n + 1));
 }
 
-// N64 0x800018D4: gives the node a display record (+20; allocated if it has none), sets its layer (+27, byte), the
-// record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
+// N64 0x800018D4: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
+// the record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
 // No Mercy: node_attach_display (0x80001684). No difference found.
 void node_attach_display(u32 node, s32 layer) {
     u32 rec = mem_u32(node + 20);
@@ -397,4 +397,6 @@ void camera_horizon_set(u32 cam, u8 horizon, u8 row) {
     mem_w8(cam + 7, (u8)q);              // u8: horizon row / 4
 }
 
+// N64 0x80003C98: empty.
+void nullsub_1(s32 a0) { (void)a0; }
 }  // namespace vpw2

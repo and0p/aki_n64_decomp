@@ -1605,7 +1605,7 @@ status = "likely"
 addr = 0x8015D784
 name = "A_MSG_FILE_BASE"
 type = "u16"
-desc = "Added to a message script texture command's file id when the command has bit 0x08000000; zeroed by the message-show paths and hud teardown, set to (n - 1) x 4 by the count-message helpers in vp_unsorted."
+desc = "Added to a message script texture command's file id when the command has bit 0x08000000; zeroed by the message-show paths and hud teardown, set to (n - 1) x 4 by the count-message helpers in vp_hud."
 status = "likely"
 
 [[data]]
@@ -2136,7 +2136,7 @@ status = "likely"
 addr = 0x80175848
 name = "A_RUNIN_FLAGS"
 type = "u16"
-desc = "Run-in bits: who is running in, which side's run-in is armed, the one-time rolls made and the arrival; cleared at match start, set by the clock and zero-health rolls, the run-in state and tag code, read by the replay recorder and match_can_interrupt."
+desc = "Run-in bits: who is running in, which side's run-in is armed, the one-time rolls made and the arrival; cleared at match start, set by the clock and zero-health rolls, the run-in state and tag code, read by the replay recorder and match_play_stopped."
 status = "likely"
 values = "0x01-0x08 slot 0-3 running in (0x80153914[slot]; 0x0F any), 0x10 / 0x20 side 0 / 1 armed (0x80153910[side], also 0x80153900[slot] for slots 0-1), 0x40 / 0x80 slot 0 / 1 zero-health roll made under type 0x1000 (0x80153904[slot]; No Mercy 0x100 / 0x200), 0x100 clock roll made under type 0x1000 (No Mercy 0x400), 0x200 the run-in has arrived, step 5 on (No Mercy 0x800)."
 

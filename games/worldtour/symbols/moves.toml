@@ -7,9 +7,9 @@ name = "anim_style"
 proto = "s16 anim_style(Wrestler *w, s16 part)"
 desc = "Returns the animation id of part `part` (0 attacker, 1 receiver, ...) of the wrestler's current move: the move's first animation index plus part, looked up in its move set's animation list, plus 3458."
 status = "likely"
-pair = { game = "revenge", addr = 0x800D5438, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800D5438, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_move_anim (2026-12-10): checked against this game's code."
 
@@ -19,9 +19,9 @@ name = "wrestler_start_move"
 proto = "void wrestler_start_move(Wrestler *w, s8 slot, s16 move)"
 desc = "Sets the wrestler's current move (move_slot = the move set's slot, move_num = move) and unpacks that move's 24-byte record into move_params and move. Unlike Revenge it sets no favourite-move flag."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A7C40, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A7C40, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_set_move (2026-12-10): checked against this game's code."
 
@@ -43,9 +43,9 @@ name = "move_record_unpack"
 proto = "void move_record_unpack(u8 *params, u32 rec)"
 desc = "Unpacks a 24-byte bit-packed move record into the move parameter bytes (id, end value, power, spirit, joints, damage per region, follow-ups) and the move flags word, sign-extending the 6-bit signed fields. Three damage fields are 4 bits wide here (3 in Revenge)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A7D64, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A7D64, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -114,7 +114,7 @@ desc = "Turns the grapple input into a move or a pair state by att's grapple con
 status = "likely"
 notes = "Front: slot = g_grapple_slots[6*strong + 3*(B) + dir(0 none,1 up,2 down)]. Rear: g_grapple_slots[12 + 4*strong + 2*(B) + (any dir)]. Corner: 83 / 88 / 93 (up) / 98 (down). Special: 58 front, 69 rear. C-down = Irish whip (states 10/11; 12/13 or 14/15 in the DEF_ON_APRON/ATK_ON_APRON contexts, which also use slots 105/106 for A/B). Rear grapple + R = states 102/103 (FAQ: put the opponent on your shoulders), rear + L = 100/101. Strong front B with header.traits & 1 = states 68/69. If the move can't be done (move.flags & 0x3000), falls back to states 70/71 or slot+5."
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -124,7 +124,7 @@ proto = "s32 grapple_check_reversal(Wrestler *att, Wrestler *def)"
 desc = "After att picks a reversible grapple move on a def that can reverse: from behind def gets its own move 70/71, on the apron 185/186 (returns 1); from the front or in the corner def is marked REVERSING and gets reversal_variant from att's move set (returns 0)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -135,7 +135,7 @@ desc = "The defender's counter slot for the attacker's current move: att's move_
 status = "likely"
 notes = "This is why grapple moves (except weak A) occupy 5 consecutive slots: the move and its 4 reversal variants. Renamed from reversal_variant (2026-12-10): checked against this game's code."
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -144,9 +144,9 @@ name = "move_stat_count"
 proto = "void move_stat_count(Wrestler *w, Wrestler *other, s16 category)"
 desc = "Sets the statistic category of the move just used for w (and `other`, when given) and counts each in g_move_stats. Unlike Revenge it takes the other wrestler and an explicit category (58 picks by w's state, 0 maps move_num through tables)."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A7F6C, method = "decompiled against it (games/worldtour/src/wt_unsorted.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A7F6C, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_unsorted.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from move_count_stats (2026-12-10): checked against this game's code."
 
@@ -173,7 +173,7 @@ proto = "s32 grapple_lock_attacker(Wrestler *w, Wrestler *def)"
 desc = "One frame of the attacker's side of the lock-up: slides and turns until its lock frames pass, then sets the lock-up facing and the input window in count_timer (90 strong, 60 weak or apron, 30 against a SPECIAL defender; the mutual lock-up jumps to step 7). Returns 1 when done. Revenge inlines this in the state."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -183,7 +183,7 @@ proto = "s32 grapple_lock_defender(Wrestler *w, Wrestler *att)"
 desc = "One frame of the defender's side of the lock-up: turns (and slides only when the attacker is on the apron) until its turn frames pass, then takes its lock-up facing (step 7 in a mutual lock-up). Returns 1 when done."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -270,7 +270,7 @@ proto = "void grapple_lock(Wrestler *att, Wrestler *def)"
 desc = "Starts a grapple pair once the attacker's grab connects: sets the lock-up context in att->flags78 (corner, apron, HOLD; STRONG dropped on the apron), puts the pair in 0x3E/0x3F (0x64/0x65 from behind on the apron, 0x6B/0x6C floor to apron/ring, 0x40/0x41 test of strength) and links them."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -291,7 +291,7 @@ proto = "s32 double_team_check(Wrestler *att, Wrestler *def)"
 desc = "When def is already held in a plain lock-up (0x3F, HOLD, under 11 frames) and att joins from the same place (ring or floor, not the apron), starts a double team, the kind by who is behind (0x100 both front, 0x200 both behind, 0x400 mixed). Returns 1 when started."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -301,7 +301,7 @@ proto = "void double_team_start(Wrestler *a, Wrestler *b, Wrestler *victim, u16 
 desc = "Puts three wrestlers into a double team: leader 0x68, helper 0x69, victim 0x6A; marks each attacker's side by facing, lets a helper with header trait 0x1 lead instead, copies STRONG and the kind into the leader and links all three."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 
 [[func]]
@@ -334,9 +334,9 @@ name = "hit_candidates"
 proto = "void hit_candidates(Wrestler *w, s16 kind, s8 *out)"
 desc = "Fills out[0..3] with the slots a strike or grab of the given kind can reach (-1 for none) by per-kind state, exclude and require flag masks, kind 0 skipping the tag partner in team matches; the current opponent is moved to out[0]. Used by strike_hit_test and the AI."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C357C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C357C, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from strike_targets (2026-12-10): checked against this game's code."
 
@@ -346,9 +346,9 @@ name = "strike_land"
 proto = "void strike_land(Wrestler *att, Wrestler *def, u32 hit_bits)"
 desc = "Applies a landed strike from att to def: breaks up a pin or hold def is in, handles blocks and counters, deals damage, and picks def's reaction bits (rolls or weighted tables by health and hits in a row), ending in hit reaction 0x24."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C3A78, method = "decompiled against it (games/worldtour/src/wt_unsorted.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800C3A78, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_unsorted.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -358,7 +358,7 @@ proto = "s32 block_counter(Wrestler *blocker, Wrestler *att)"
 desc = "Catches a strike with a block in time: if the blocker's block began within its header's window (byte 0x18, 0x19 for far strikes 120/121; frame 3 is 50%), records which strike, plays sound 279, counts stats, pairs both and sends them to 0x51/0x52 (0x6B/0x6C for slot 131). Returns 1 when caught."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 
 [[func]]
@@ -368,7 +368,7 @@ proto = "void joint_radii_init(Wrestler *w)"
 desc = "Fills g_joint_radii for a wrestler's joints 1-19: half the larger of each joint mesh's x and z extents, times a per-joint factor (0x800E7958)."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_wrestler.cpp"
 decompiled = "full"
 
 [[func]]
@@ -378,7 +378,7 @@ proto = "s32 xz_within(Vec3 *from, Vec3 *to, f32 radius, void *out)"
 desc = "Whether `to` is within `radius` of `from` in x/z (distance <= radius), filling vec_xz_dist_angle's record into out when not null."
 status = "likely"
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_math.cpp"
 decompiled = "full"
 
 [[data]]
@@ -402,9 +402,9 @@ name = "apron_strike_start"
 proto = "void apron_strike_start(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
 desc = "Starts a strike from the apron at the opponent across the ropes: by the d-pad toward / away from the ring, else by where the opponent is: in the ring 0x1A, on the floor 0x1B, on the apron 0x1C with flags_hi 0x20 marking the turn side."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DFC8C, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DFC8C, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from strike_across_ropes (2026-12-10): checked against this game's code."
 
@@ -432,9 +432,9 @@ name = "wrestler_settle_pose"
 proto = "void wrestler_settle_pose(Wrestler *w)"
 desc = "After a move, puts the wrestler in the state its animation ends in: corner slump (0x13, step 2) for location 5, else by end pose: settle 0x27, off balance 0x2A, dazed 0x29, standing, or lying (0x28) face up / down."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A8D8C, method = "decompiled against it (games/worldtour/src/wt_unsorted.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A8D8C, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_unsorted.cpp"
+decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
 notes = "Renamed from wrestler_neutral_by_pose (2026-12-10): checked against this game's code."
 
@@ -444,9 +444,9 @@ name = "wait_for_diver"
 proto = "s32 wait_for_diver(Wrestler *w)"
 desc = "True when another wrestler whose opponent is w is mid top-rope dive at it (states 0x5D-0x5F, steps 2-3, airborne, not landed); marks that diver's flags_ea 0x10. The lying states use it to keep w down instead of getting up."
 status = "likely"
-pair = { game = "revenge", addr = 0x800DA8D0, method = "decompiled against it (games/worldtour/src/wt_new.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800DA8D0, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_down.cpp"
 decompiled = "full"
 
 [[func]]
@@ -478,7 +478,7 @@ proto = "s32 move_chain_check(Wrestler *w, Wrestler *o)"
 desc = "At the end of a grapple move, decides what the attacker and defender go into next: the rear lock-up pair 0x3E / 0x3F (end pose 5), a pin (0x37 / 0x38) or hold (0x35 / 0x36) by move flags 0x3C00, a strong strike, the strike-counter pair 0x51 / 0x52, or a chained move 0x4C / 0x4D. Returns 0 when nothing follows. Unlike Revenge there is no unlinked state-7 case and the slot ranges and flags differ."
 status = "likely"
 name_basis = ["code", "earlier_game"]
-decomp = "games/worldtour/src/wt_new.cpp"
+decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
 notes = "Renamed from move_followup (2026-12-10): checked against this game's code."
 

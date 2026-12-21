@@ -213,7 +213,7 @@ enum Id : s32 {
     /// 102, ai_mode_102_lockup_direction.
     LockupDirectionMove = 102,
     /// 103, ai_mode_103_walk_around. Not yet seen in a recording: named from the code.
-    CircleInRing = 103,
+    LockupWalkToRing = 103,
     /// 104, ai_mode_104_circle. Not yet seen in a recording: named from the code.
     CircleBriefly = 104,
     /// 105, ai_mode_105_running. A run with a move at its end, from a table entry (105-109 share a function). Not yet seen in a recording: named from the code.
@@ -244,8 +244,8 @@ enum Id : s32 {
     LockupReact = 117,
     /// 118, ai_mode_118_apron_walk_to_tag. Not yet seen in a recording: named from the code.
     ApronWalkToTag = 118,
-    /// 119, ai_mode_119_keep_running. Holds the d-pad while running; a rebound keeps it.
-    KeepRunning = 119,
+    /// 119, ai_mode_119_stop_run. Presses the d-pad while running, which stops the run; waits through a rebound.
+    StopRun = 119,
     /// 120, ai_mode_120_lockup. Not yet seen in a recording: named from the code.
     Lockup = 120,
     /// 121, ai_mode_121_cage_climb. Not yet seen in a recording: named from the code.

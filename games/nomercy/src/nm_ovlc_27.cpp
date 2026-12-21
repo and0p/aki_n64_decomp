@@ -1,7 +1,7 @@
 // ovl_c 0x801252B0-0x80126620 (menus): the league results screen's display lists (screen 10: the round-robin grid's
 // cells and result icons, the row headers with each entrant's points, the column header strip) and the King of the
-// Ring bracket's entrant tags and connector strips. Static decomp from the asm (ovl_c IDA build), not yet run against
-// a recording; nothing calls these yet.
+// Ring bracket's entrant tags and connector strips. Static decomp from the asm (ovl_c IDA build); nothing calls these
+// yet.
 //
 // All of them build F3DEX2 display lists at *dl. Vertices are taken from the menu vertex pool 0x80158328 (16 bytes
 // each, the pointer is bumped as they are written) and loaded with G_VTX, then retextured / recoloured in place with
