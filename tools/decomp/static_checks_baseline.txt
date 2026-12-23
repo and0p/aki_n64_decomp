@@ -15,9 +15,6 @@ a. :: nm_run.cpp 800EDCF4 area_change: 190
 a. :: nm_run.cpp 80110410 run_inputs: 113
 a. :: nm_stand.cpp 800E5DA0 state_00_pre_bell: 27
 g. :: 800E74B8 sub_800E74B8 is inside state_1D_l_vs_runner (no TOML entry)
-g. :: 800E76D0 anim_frame_event_run is inside state_1E_run_hop_over
-g. :: 800E7B54 anim_frame_event_b is inside state_2F_bleeding
-g. :: 800E7BF8 anim_frame_event_c is inside state_2F_bleeding
 h. :: match_frame: v0 read after 1 of 1 calls (bulk.toml)
 h. :: reversal_check: v0 read after 3 of 3 calls (bulk.toml)
 h. :: vec_from_s16: v0 read after 12 of 26 calls (bulk.toml)
@@ -35,7 +32,7 @@ i. :: 80122D8C in state_07_running_shoulder_block: load32 at Wrestler+0x84 reads
 i. :: 80123384 in state_22_strike: load32 at Wrestler+0xEC reads frame_flags + press_kind + flags_ee + flags_ef as one value
 i. :: 8012CBF4 in keep_in_bounds: load32 at Wrestler+0x80 reads flags80 + location as one value
 i. :: 80130008 in anim_end_apply: load32 at Wrestler+0x2E8 reads anim_player[0] + anim_player[1] + anim_player[2] + anim_player[3] as one value
-i. :: 80130250 in dazed_turn_target: load32 at Wrestler+0x2E8 reads anim_player[0] + anim_player[1] + anim_player[2] + anim_player[3] as one value
+i. :: 80130250 in lying_anim_check: load32 at Wrestler+0x2E8 reads anim_player[0] + anim_player[1] + anim_player[2] + anim_player[3] as one value
 i. :: 80137A68 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slot as one value
 i. :: 80137AD8 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slot as one value
 i. :: 80137B20 in state_49_held: load32 at Wrestler+0x94 reads end_flags + partner_flags80 as one value
@@ -46,9 +43,9 @@ i. :: 8013EFEC in input_c_left_held: load32 at Wrestler+0x80 reads flags80 + loc
 i. :: 8014141C in object_fly: load32 at Object+0x20 reads flags + _unk22[0] + _unk22[1] as one value
 j. :: 80000F98 sched_audio_thread (nm_main_boot.cpp): AUDIO_SP (0x8005B3D8), not an address the original touches
 j. :: 80000F98 sched_audio_thread (nm_main_boot.cpp): AUDIO_SP (0x8005B3DC), not an address the original touches
-j. :: 80016D2C scene_draw (nm_main_hands_sfx.cpp): A_HAND_MESH_A (0x80076920), not an address the original touches
-j. :: 80016D2C scene_draw (nm_main_hands_sfx.cpp): A_HAND_MESH_B (0x80076A60), not an address the original touches
-j. :: 8001EB18 flare_sprites_build (nm_main_arena_fx.cpp): A_FLARE_DL (0x80050878), not an address the original touches
+j. :: 80016D2C hand_meshes_update (nm_main_hands_sfx.cpp): A_HAND_MESH_A (0x80076920), not an address the original touches
+j. :: 80016D2C hand_meshes_update (nm_main_hands_sfx.cpp): A_HAND_MESH_B (0x80076A60), not an address the original touches
+j. :: 8001EB18 flare_sprites_build (nm_main_arena_fx.cpp): A_GLARE_DL (0x80050878), not an address the original touches
 i. :: 80128418 in grapple_walk: load32 at +0x0 of a u16 array element
 i. :: 8012E5D8 in lying_body_axis: load8s at +0x0 of a s16 array element
 i. :: 8013209C in walk_step: load32 at +0x0 of a u16 array element

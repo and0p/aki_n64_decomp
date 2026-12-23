@@ -46,7 +46,7 @@ C-up pressed and the d-pad toward the barrier (table `0x800E708E`), when not alr
 one.
 
 - The wrestler reaches out (3244). `chance_roll(w, 0, 10)` decides whether the crowd hands one
-  over; then a free weapon object is taken (`sub_800D8980`, objects of 32 bytes at
+  over; then a free weapon object is taken (`weapon_alloc`, objects of 32 bytes at
   `0x800F1C20`, the wrestler's in `0x800F1CA0[slot]`), its type is `rand / 250` (0–3), types
   0–1 set `WEAPON_ALT` (`flags_hi` 0x4000), and `HOLDING_WEAPON` (0x2000) is set.
 - 3261/3262 take it (by type), 3263 is the empty-handed version.
@@ -105,7 +105,7 @@ On top (step 4) it sets `flags_hi` 0x40410 and:
 
 ### The dive itself (`state_5D`, states 0x5D–0x61)
 
-1. On top: the heading is aimed at the target (`sub_800BC888`, using the move's `aim_joint` and
+1. On top: the heading is aimed at the target (`dive_aim`, using the move's `aim_joint` and
    `dive_pct`; turned round 180° for moves with `flags & 0x10`), the wrestler turns at 136 a
    frame (3019), then plays the dive.
 2. In the air the hit test depends on the dive: lying targets mode 12, carried targets (0x60 /
@@ -127,7 +127,7 @@ While someone dives at a downed wrestler, that wrestler does not get up (`wait_f
 
 ## Open questions
 
-- ~~`sub_800BC888` (dive aiming) and what `dive_value` does.~~ Read 2026-11-01:
+- ~~`dive_aim` (dive aiming) and what `dive_value` does.~~ Read 2026-11-01:
   - `dive_aim` stores the flight time per slot (`0x800F1980` = the animation window end − start
     + 1, at least 1) and takes the heading to the target's aim joint. For each dive slot the
     heading is clamped toward a table direction: slots 166 / 181 (and 167–169, which also set
@@ -140,7 +140,7 @@ While someone dives at a downed wrestler, that wrestler does not get up (`wait_f
   - `dive_value` is a signed 6-bit field (sign-extended by `move_record_unpack`), so 52–62 are
     **−12 to −2**: the spirit a diver loses when the dive misses and they land lying (state
     0x5D step 6, after hitting themselves with generic move 36).
-- What the 4 weapon types are. On a drop, `sub_80091DA8` rebuilds the dropped object from one of
+- What the 4 weapon types are. On a drop, `weapon_model_set` rebuilds the dropped object from one of
   three model lists filled at run time (`0x800EBBF0`, `0x800EBC48`, `0x800EBCC8`), so the
   models are only visible in RAM.
 - State 0x08 (R on the apron: animation 3364, then standing) is not identified (`QUESTIONS.md`).

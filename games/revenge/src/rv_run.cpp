@@ -161,7 +161,7 @@ void state_03_running() {
 // - step 4 applies move 11 to itself directly (wrestler_set_generic_move / apply_damage / state 0x2B)
 //   instead of move_event 0x44.
 // Steps:
-// - Every frame: +0x354 = -1 (No Mercy's runner_slot), flags_lo 0x100000 (running).
+// - Every frame: +0x354 = -1 (No Mercy's leap_over_slot), flags_lo 0x100000 (running).
 // - Step 0: into the ropes (3829) facing the side's angle (0x800E3C90), the rebound count + 1.
 // - Step 1: wrestlers_knock_off_apron, the slide; B / L / R / A pressed in the first 3 frames of the first
 //   rebound (whipped, flags86 0x20; not 0x480) and chance_roll(3): 3831 (step 3), or with A flags86
@@ -169,11 +169,11 @@ void state_03_running() {
 // - Step 2: at its end the relaunch: dir ^= 2, the run step; whipped past the second rebound standing,
 //   else back to running (0x03) step 2.
 // - Steps 3 / 4: the running rope rebound 3831, then 3834 ending in move 11 on itself, state 0x2B.
-// - Steps 5-7: the rebound turned round off a corner bounce (3711), on the bounds hit 3700, then
-//   running again (0x03 step 2).
+// - Steps 5-7: the rebound of a run started at the ropes, facing away from them (flags86 0x4000): 3711, on the
+//   bounds hit 3700, then running again (0x03 step 2).
 void state_04_running_rope_rebound() {
     Wrestler *w = g_cur_wrestler;
-    w->runner_slot = -1;  // No Mercy's runner_slot
+    w->runner_slot = -1;  // No Mercy's leap_over_slot
     w->flags_lo |= flags_lo::Running;  // running (64-bit or: hi 0, lo 0x100000)
     // The rebound count of this slot: s16 per slot at 0x800FADC6 (No Mercy's rebound_count field).
     u32 rebounds = A_REBOUND_COUNT + 2 * (s32)(s8)g_cur_slot;
@@ -294,7 +294,7 @@ void state_04_running_rope_rebound() {
 }
 
 // N64 0x8009F468: state 0x05, the runner's own bump: slid at 4.0 and kept in bounds every frame.
-// No Mercy: state_05_hit_by_runner (0x8010FB2C). The slide is every frame (No Mercy: steps 1 / 2);
+// No Mercy: state_05_runner_bump (0x8010FB2C). The slide is every frame (No Mercy: steps 1 / 2);
 // the chance test is the other way round (chance_check(300) true is the fall, with no second roll and
 // no knock-back to another state); the stagger is picked from the header (attrs +0x38/+0x3C lo 0x200);
 // mode 1 instead of 3; steps 1 / 2 end in standing / wrestler_settle_pose instead of move_event.
@@ -970,7 +970,7 @@ back_to_run:
 u8 run_collide(Wrestler *w, s16 running, u16 buttons) {
     s8 contact = wrestler_probe_contact(w, nullptr, -1);
     if (contact == -1) {
-        w->slot_d = -1;  // ? No Mercy's runner_slot here
+        w->slot_d = -1;  // ? No Mercy's leap_over_slot here
         return 0;
     }
     w->flags_lo &= (u32)~flags_lo::FromBehind;  // 64-bit and: hi all, lo ~0x08000000
@@ -1564,7 +1564,7 @@ void state_06_running_r_button_move() {
 // N64 0x8009F8D0: states 0x11 and 0x12, a run into the corner (3848), turning toward the side's inward
 // angle over 5 frames. Unless the wrestler is in flags86 0x80, or the opponent has flags_lo 0x80000 and
 // the wrestler does not, one press of A / B / L / R (0xC030) rolls chance_roll kind 3 to stay up.
-// No Mercy: state_15_run_into_corner (0x800E6424). What differs:
+// No Mercy: state_15_run_into_wall (0x800E6424). What differs:
 // - The wall angle is the table 0x800E3CA0 by dir & 3 (No Mercy: vec_xz_angle of the zone record).
 // - The turn is split over 5 frames (/5, while the count is under 6; No Mercy /6, under 7).
 // - The end animation depends on the state (0x11: 3850 / 3849, 0x12: 3847 / 3846).

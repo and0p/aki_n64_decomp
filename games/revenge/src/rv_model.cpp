@@ -590,8 +590,8 @@ void file_lookup(u32 *out, u16 id) {
 // - Record: +4 the anim, +6 cleared, +8 the frame data read pointer (the buffer), +0xC the ROM read address,
 //   +0x10 the buffer write address, +0x14 the bytes still in ROM, +0x5C the DMA reply queue, +0x74 the OSIoMesg.
 // - The whole data length (not just the 256 bytes) of the buffer is invalidated in the data cache first.
-// No Mercy: model_decode_frame_interp (0x800132D8): a pairing by name only and wrong. This is a stream open, nearest
-// No Mercy's anim_stream_open (0x80012A8C), which double-buffers 98-byte keyframes; this one does a single
+// No Mercy: model_decode_frame_interp (0x800132D8). Not the same function (paired by name only). This is a stream open,
+// nearest No Mercy's anim_stream_open (0x80012A8C), which double-buffers 98-byte keyframes; this one does a single
 // blocking DMA of up to 256 bytes into one per-slot buffer, and sets the read pointer and the anim itself.
 void anim_stream_open(s16 slot, s16 anim) {
     u32 info[4];

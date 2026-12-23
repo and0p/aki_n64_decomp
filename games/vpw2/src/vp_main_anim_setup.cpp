@@ -10,7 +10,7 @@ namespace vpw2 {
 // list head is 0x8003FDB4: 12-byte records, +0 next, +4 data, +8 id, +10 count), then material_dl_build(sprite, 0).
 // A cache miss appends a record (heap_alloc(12)), heap_allocs file_lookup's unpacked size and reads the file into it;
 // a newly read palette is turned grey (tlut_greyscale over size / 2 colours) when A_TLUT_GREYSCALE is 1.
-// No Mercy: mesh_morph_load (0x80010A50) is the wrong pairing: this is No Mercy's texture_load_bind_shared
+// No Mercy: mesh_morph_load (0x80010A50). Not the same function: this is No Mercy's texture_load_bind_shared
 // (0x8000CA58), with its file_load and palette_load (No Mercy's file_cache_get) written inline.
 // - Finds or adds `tex` in the cache, count + 1, data to +32 (no greyscale on this one).
 // - Finds or adds `pal` in the cache (greyscale pass on a new read), count + 1, data to +36.
@@ -392,10 +392,9 @@ f32 model_size_scale(s16 slot) {
 }
 
 // N64 0x80018568: the slot's hand shape (0-18) from animation events 170-188: stores `pose` in the byte table
-// 0x8007FA78[slot] when (u16)pose < 19, else does nothing. (Not an animation-record lookup: the name is from the
-// call graph.)
-// No Mercy: anim_record (0x80011D30). Wrong pairing: this does what No Mercy's anim_hand_pose_set (0x80017160) does
-// (No Mercy: < 20, from events 176-195).
+// 0x8007FA78[slot] when (u16)pose < 19, else does nothing.
+// No Mercy: anim_hand_pose_set (0x80017160). There < 20, from events 176-195.
+// No Mercy: anim_events_ptr (0x80011D30). Not the same function (the call graph paired it).
 void anim_hand_pose_set(s16 slot, u16 pose) {
     if (pose < 19)
         mem_w8(0x8007FA78 + (u32)(s32)slot, (u8)pose);  // hand pose per slot (No Mercy A_HAND_POSE)

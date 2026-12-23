@@ -28,7 +28,7 @@ same way.
 | +0x24 | opponent's state when the mode was chosen |
 | +0x28 | perceived x/z distance to the opponent (pelvis to pelvis) |
 | +0x2C | distance and angle to the opponent |
-| +0x3C | ring quarter the wrestler stands in (`sub_800DF4A8`, by the signs of x and z) |
+| +0x3C | ring quarter the wrestler stands in (`ring_quadrant`, by the signs of x and z) |
 | +0x40 | distances to 4 points (probably the corners) |
 | +0x50 | flags: bits 0–2 cleared on a mode change; bits 16–24 = where self and opponent are |
 
@@ -87,7 +87,7 @@ area pair; getting up → mode 38; grappling as attacker → 14 (choose a grappl
 
 ### Distances
 
-+0x28 is the perceived pelvis-to-pelvis x/z distance (`sub_8009FC64`), with up to 20 % error.
++0x28 is the perceived pelvis-to-pelvis x/z distance (`vec_xy_dist_angle`), with up to 20 % error.
 The thresholds are doubles in `0x800E8510`–`0x800E85A0` (the decompiler shows several of them
 as 0.0): **130** is "in reach" for most decisions, 250 and 230 are far, 190 is the block range
 against a striker, 380 / 180 are corner distances (+0x40, per quarter) for the turnbuckle
@@ -187,7 +187,7 @@ x and z separately).
 | 27 | **circle**: pick a direction (straight at the opponent 40 % of the time, otherwise 2–6 eighths of a turn off it; half a step off when a wall is in the way) for 5–36 frames; then 40 % running attack when far, 25 % keep circling |
 | 28, 29 | **timed counter**: wait until the frame before the opponent's grapple attempt becomes active (its `hit_start`), with chance skill × 0.8 (else act at once), then L (28, evade) or A (29, grapple first) |
 | 30 | run in a direction (toward the opponent, or 45° off near a wall) for 8–15 frames, then stop (any d-pad press while running sets the run's stop step, `run_inputs`) |
-| 33 | walk to a downed opponent (to a point beside it, `sub_800A0100`) until within 125 |
+| 33 | walk to a downed opponent (to a point beside it, `lying_body_dist`) until within 125 |
 | 38 | **getting up**: with a skill roll in reach, hold R (kneel) and then strike (B 45 %), evade (L 45 %) or rise; reads the opponent: R against a striker, A or L against a grappler |
 | 39 | walk in a random direction for 8–15 frames |
 | 40, 42 | run toward the opponent's corner and stop there (follow a climber) |
@@ -214,7 +214,7 @@ In the lock-up (state 0x3E) the CPU waits 5–20 frames (1 % of the time 30–45
 ### Learning (`g_strike_learn`, `0x800F1870`, 64 bytes per wrestler)
 
 Eight entries of {f32 reach, s16 hit frame, s16 count}, reset to reach 150 at match start
-(`sub_800C95E0`). `ai_learn_strike_reach` (`0x800CD894`) updates one at the hit frame of each
+(`ai_learn_reset`). `ai_learn_strike_reach` (`0x800CD894`) updates one at the hit frame of each
 strike the wrestler throws: the x/z distance from its position to the hitting joint, and the
 animation's hit frame, both as running averages ((old + new) / 2). Entries: 0 slot 123/5
 (hold B), 1 slot 124/6 (Up+hold B), 2 slot 125 (run+B), 3 slot 126 (run+L/R+B), 4 slot 128

@@ -9,8 +9,8 @@ namespace vpw2 {
 //   is cleared (+0, +4, +8 to -1, +0x10 to 0).
 // - Then every object's model is posed in place (object_model_update with the object, its +0xA and +6
 //   halves and its pose at +0x14).
-// No Mercy: object_pose_in_place (0x80140000) is the wrong pairing: this is No Mercy's
-// objects_cleanup (0x80142620) with objects_cleanup inlined. Against objects_cleanup:
+// No Mercy: object_pose_in_place (0x80140000). Not the same function: this is No Mercy's objects_cleanup (0x80142620)
+// with objects_cleanup inlined. Against objects_cleanup:
 // - 4 objects of 64 bytes (No Mercy 7 of 180); types 7 / 8 (No Mercy 31 / 32).
 // - Model records 92 bytes from 0x800A4910 (No Mercy 140 from 0x800A9C70).
 // - The clear writes +0 / +4 / +8 and the 16-bit +0x10 (No Mercy +0 / +4 / +8 / +0xC and +0x20).
@@ -69,7 +69,7 @@ s32 object_free_slot() {
 // (0x800A4910 + 92 x the object w holds (+0x2FC): count s8 +1, points from +0x2C, x negated) the
 // nearest to and farthest from w's point_120 (in xz) give the midpoint, all three coordinates.
 // Returns half the distance between those two (the reach).
-// No Mercy: weapon_tip_point (0x80142730).
+// No Mercy: weapon_mid_point (0x80142730).
 // - The object is w's +0x2FC (No Mercy a parameter); the records are 92 bytes at 0x800A4910.
 // - out->y is the midpoint's y (No Mercy the lowest probe's y).
 // - The midpoint is near + (far - near) x 0.5 in f64 (No Mercy (near + far) x 0.5).
@@ -115,7 +115,8 @@ f32 weapon_tip_point(Wrestler *w, Vec3 *out) {
 // - a release (holder -1): parent 0, the angles from the old holder's model block (yaw +0x78, +0x83C / +0x840 /
 //   +0x844, x 4096 / 360 truncated), the place from the hand point (+0x20); both handed back in `io` (x negated);
 //   record +2 = the holder;
-// - the same holder, loose and posed: the record takes the place and angles from `io` (x negated);
+// - the same holder, -1 (loose), with a real type (+3, even one just given) and `io`: the record takes the place
+//   and angles from `io` (x negated);
 // - with a holder and `changed`: the hand offset by type.
 void object_model_update(s32 obj, s32 holder, s32 type, ObjectPose *io) {
     const s32 o = (s16)obj;
@@ -244,8 +245,8 @@ void objects_match_init() {
 
 // N64 0x801505D8: gives w a weapon: takes a free object slot (object_free_slot; none -> 0) into
 // +0x2FC, sets flags_ef 0x01 (holding) and writes the object's kind (+0x00):
-// - with flags 0x04 from the table at 0x801547DF indexed by the profile's (attrs) s8 +8 (that must be
-//   non-zero, else 0 at once);
+// - with flags 0x04 (no caller passes it) from the table at 0x801547DF indexed by the profile's (attrs) s8 +8
+//   (that must be non-zero, else 0 at once);
 // - else with the profile's s8 +9 non-zero and chance_check(800) from 0x801547F0 by it;
 // - else one of the seven at 0x801547E8 (rand_pool_next() % 7).
 // A kind under 5 also sets flags_ef 0x02. The holder (+0x08) is w's slot; with flags 0x02 +0x04 is set

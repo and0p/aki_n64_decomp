@@ -10,7 +10,6 @@ desc = "Checked against No Mercy's code 2026-11-02: best-fit allocator (the smal
 status = "likely"
 pair = { game = "revenge", addr = 0x80000854, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_boot.cpp"
 decompiled = "full"
 validated = "none"
@@ -23,7 +22,6 @@ desc = "Checked against No Mercy's code 2026-11-02: returns a block to the free 
 status = "likely"
 pair = { game = "revenge", addr = 0x80000958, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_boot.cpp"
 decompiled = "full"
 validated = "none"
@@ -36,7 +34,6 @@ desc = "As Revenge node_init (0x800014D8), matched by constants (score 1.00). Re
 status = "likely"
 pair = { game = "revenge", addr = 0x800014D8, method = "constants (score 1.00)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_boot.cpp"
 decompiled = "full"
 validated = "none"
@@ -49,7 +46,6 @@ desc = "As Revenge draw_list_add_unique (0x80001544), matched by identical machi
 status = "likely"
 pair = { game = "revenge", addr = 0x80001544, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_boot.cpp"
 decompiled = "full"
 validated = "none"
@@ -57,12 +53,11 @@ validated = "none"
 [[func]]
 addr = 0x80001684
 name = "node_attach_display"
-proto = "void node_attach_display(u32 node, s32 layer)"
+proto = "void node_attach_display(u32 node, s32 vtx_count)"
 desc = "As Revenge node_attach_display (0x800015AC), matched by identical machine code. Revenge: Matches World Tour node_attach_display (0x80001808), call-graph score 2.07."
 status = "likely"
 pair = { game = "revenge", addr = 0x800015AC, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_boot.cpp"
 decompiled = "full"
 validated = "none"
@@ -75,7 +70,6 @@ desc = "As Revenge pads_read (0x80003E78), matched by call graph (score 1.43). R
 status = "likely"
 pair = { game = "revenge", addr = 0x80003E78, method = "call graph (score 1.43)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_pads.cpp"
 decompiled = "full"
 validated = "none"
@@ -87,8 +81,8 @@ proto = "void texts_init(s32 which)"
 desc = "Sets up text drawing: loads the glyph sets (files 18835, 17528, 17529, 17527) and allocates and clears the 128 text records (0x80091C84) and the 40-entry string pool (0x8009EDD8). which == 0 only reloads the big glyphs (17527). Counterpart of texts_free."
 status = "likely"
 pair = { game = "revenge", addr = 0x8002AA28, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
-name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from tex_pal_load (2026-12-09): the old name did not match the code."
+name_basis = ["code"]
+notes = "Renamed from tex_pal_load (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_attires.cpp"
 decompiled = "full"
 validated = "none"
@@ -101,7 +95,6 @@ desc = "As Revenge file_load (0x80004580), matched by identical machine code. Re
 status = "likely"
 pair = { game = "revenge", addr = 0x80004580, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_textures.cpp"
 decompiled = "full"
 validated = "none"
@@ -114,7 +107,6 @@ desc = "As Revenge texture_load_bind (0x80004F80), matched by identical machine 
 status = "likely"
 pair = { game = "revenge", addr = 0x80004F80, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_textures.cpp"
 decompiled = "full"
 validated = "none"
@@ -126,7 +118,7 @@ proto = "void vtx_ring_free(u32 ring)"
 desc = "Frees a vertex ring set up by vtx_ring_init when in use: its vertex buffer (+4) and display lists (+20), with their three slot pointers zeroed. Called by hand_meshes_free and arena_props_free."
 status = "likely"
 name_basis = ["code"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from node_free (2026-12-09): the old name did not match the code."
+notes = "Renamed from node_free (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_mesh_tex.cpp"
 decompiled = "full"
 validated = "none"
@@ -139,7 +131,6 @@ desc = "Sets a camera's view with no roll: 33-degree 4:3 perspective (near 16, f
 status = "likely"
 pair = { game = "revenge", addr = 0x80005304, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_mesh_tex.cpp"
 decompiled = "full"
 validated = "none"
@@ -151,8 +142,8 @@ proto = "void hud_image_build(u32 node, u32 glyph, f32 x, f32 y)"
 desc = "Builds a HUD node's display list drawing a CI4 / CI8 texture-palette pair at screen (x, y) as textured rectangles; the first call allocates the list (2560 bytes for an image with x 0.0, else x * 8 bytes: with no image x is only a size in commands), attaches the node and adds it to the draw list. With no image the list is just G_ENDDL."
 status = "likely"
 pair = { game = "revenge", addr = 0x80006814, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
-name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from hud_box_build (2026-12-09): the old name did not match the code."
+name_basis = ["code"]
+notes = "Renamed from hud_box_build (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_texdl.cpp"
 decompiled = "full"
 validated = "none"
@@ -165,7 +156,6 @@ desc = "Checked against No Mercy's code 2026-11-02: builds the full-screen fade 
 status = "likely"
 pair = { game = "revenge", addr = 0x80006B84, method = "constants (score 0.68)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_texdl.cpp"
 decompiled = "full"
 validated = "none"
@@ -178,7 +168,6 @@ desc = "As Revenge node_free_buffers (0x80006D14), matched by identical machine 
 status = "likely"
 pair = { game = "revenge", addr = 0x80006D14, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_texdl.cpp"
 decompiled = "full"
 validated = "none"
@@ -191,7 +180,6 @@ desc = "As Revenge ptr_pair_free (0x80006E2C), matched by identical machine code
 status = "likely"
 pair = { game = "revenge", addr = 0x80006E2C, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_texdl.cpp"
 decompiled = "full"
 validated = "none"
@@ -204,7 +192,6 @@ desc = "Loads count mesh parts (mesh ids, palette p / texture p + 1) into 52-byt
 status = "likely"
 pair = { game = "revenge", addr = 0x80007020, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_texdl.cpp"
 decompiled = "full"
 validated = "none"
@@ -217,7 +204,6 @@ desc = "As Revenge node_bind_model_ex (0x80007874), matched by call graph (score
 status = "likely"
 pair = { game = "revenge", addr = 0x80007874, method = "call graph (score 2.59)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_texdl.cpp"
 decompiled = "full"
 validated = "none"
@@ -228,8 +214,8 @@ name = "morph_buffers_free"
 proto = "void morph_buffers_free(void)"
 desc = "Frees the 4 x 2 model morph buffers (A_MORPH_BASE / A_MORPH_TARGET) and sets A_MORPH_FREED; nothing when already freed."
 status = "likely"
-name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from hud_buffers_free (2026-12-09): the old name did not match the code."
+name_basis = ["code"]
+notes = "Renamed from hud_buffers_free (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_anim_setup.cpp"
 decompiled = "full"
 validated = "none"
@@ -265,8 +251,8 @@ proto = "void anim_system_free(void)"
 desc = "Tears down anim_system_init: per slot waits for a pending keyframe DMA and frees both keyframe buffers, then frees file 703's animation records and the morph buffers."
 status = "likely"
 pair = { game = "revenge", addr = 0x80008AF0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
-name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from hud_free_all (2026-12-09): the old name did not match the code."
+name_basis = ["code"]
+notes = "Renamed from hud_free_all (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_anim_setup.cpp"
 decompiled = "full"
 validated = "none"
@@ -350,8 +336,8 @@ proto = "void wrestler_model_load(s32 slot, s32 name, s32 bank)"
 desc = "Sets up a wrestler slot's model for roster name / bank: records the name and costume, inits the 28 render nodes, allocates the pair buffers, builds the appearance (profile or fixed) and runs wrestler_model_build, loads the parts and inits the secondary nodes. The first call ever also resets all four slots."
 status = "likely"
 pair = { game = "revenge", addr = 0x8000C91C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
-name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from models_init (2026-12-09): the old name did not match the code."
+name_basis = ["code"]
+notes = "Renamed from models_init (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_models.cpp"
 decompiled = "full"
 validated = "none"
@@ -362,8 +348,8 @@ name = "node_draw_mode_pick"
 proto = "void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z)"
 desc = "Picks a node's draw mode byte (+24) from its point (x, y, z): 4 outside a ring arena or inside / just above the ring (|x|, |z| < 224, or < 230 at height >= 90); otherwise from the run-time quadrant table (barrier_side_get), forced to 1 / 2 at height >= 90 within point_in_ring_area."
 status = "likely"
-name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from shadow_node_place (2026-12-09): the old name did not match the code."
+name_basis = ["code"]
+notes = "Renamed from shadow_node_place (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_models.cpp"
 decompiled = "full"
 validated = "none"
@@ -375,7 +361,6 @@ proto = "void texture_stamp_by_class(s16 slot, s16 obj)"
 desc = "Not a move-record unpack (code 2026-11-02; the Revenge match was wrong): stamps a texture pair (12 + 2 x class, 13 + 2 x class, classes from byte_8009FF78[a2]) onto layers 26 / 27 of slot a1's model (texture_stamp_layer) unless 0x801594D8; the attire mark / paint. Called by move_texture_stamp (also a carried-over name)."
 status = "likely"
 name_basis = ["code"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_model_tex.cpp"
 decompiled = "full"
 validated = "none"
@@ -388,7 +373,6 @@ desc = "Checked against No Mercy's code 2026-11-02: lays out one rope side (7 st
 status = "likely"
 pair = { game = "revenge", addr = 0x8000F710, method = "constants (score 0.67)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ring.cpp"
 decompiled = "full"
 validated = "none"
@@ -413,7 +397,6 @@ desc = "Checked against No Mercy's code 2026-11-02: starts push `kind` (1-12; 11
 status = "likely"
 pair = { game = "revenge", addr = 0x80010200, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ropes.cpp"
 decompiled = "full"
 validated = "none"
@@ -426,7 +409,6 @@ desc = "As Revenge ropes_build (0x80010D2C), matched by constants (score 1.00). 
 status = "likely"
 pair = { game = "revenge", addr = 0x80010D2C, method = "constants (score 1.00)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ropes.cpp"
 decompiled = "full"
 validated = "none"
@@ -439,7 +421,6 @@ desc = "As Revenge ropes_tick (0x80010E6C), matched by call graph (score 1.36). 
 status = "likely"
 pair = { game = "revenge", addr = 0x80010E6C, method = "call graph (score 1.36)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ropes.cpp"
 decompiled = "full"
 validated = "none"
@@ -474,11 +455,12 @@ validated = "recording"
 
 [[func]]
 addr = 0x80035750
-name = "mtx_mul4"
-desc = "Writes to a0 an orthographic projection of l..r (a1, a2), b..t (a3, sp+16), n..f (sp+20, sp+24), every element times scale (sp+28): libultra's guOrthoF. As Revenge mtx_mul4 (0x8001B550), matched by identical machine code."
+name = "mtx_ortho"
+desc = "Writes to a0 an orthographic projection of l..r (a1, a2), b..t (a3, sp+16), n..f (sp+20, sp+24), every element times scale (sp+28): libultra's guOrthoF. As Revenge mtx_ortho (0x8001B550), matched by identical machine code."
 status = "likely"
 pair = { game = "revenge", addr = 0x8001B550, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from mtx_mul4 (2026-12-21): It builds an orthographic projection and multiplies nothing."
 
 [[func]]
 addr = 0x800359D0
@@ -551,12 +533,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DB6C0
-name = "results_page_text"
-proto = "void results_page_text(u32 *dl)"
-desc = "Checked against No Mercy's code 2026-11-02: the name banner of a wrestler running in: slides the panel in 24 pixels a frame to 239 (sfx 137 when it lands), draws the quad and the banner text, then counts it out (0x801531A2). As Revenge results_page_text (0x80097BE0), matched by constants, through paired neighbours. Revenge: Matches World Tour results_page_text (0x800994C0), call-graph score 1.03."
+name = "banner_text_draw"
+proto = "void banner_text_draw(u32 *dl)"
+desc = "Checked against No Mercy's code 2026-11-02: the name banner of a wrestler running in: slides the panel in 24 pixels a frame to 239 (sfx 137 when it lands), draws the quad and the banner text, then counts it out (0x801531A2). As Revenge banner_text_draw (0x80097BE0), matched by constants, through paired neighbours. Revenge: Matches World Tour banner_text_draw (0x800994C0), call-graph score 1.03."
 status = "likely"
 pair = { game = "revenge", addr = 0x80097BE0, method = "constants, through paired neighbours", status = "likely" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from results_page_text (2026-12-21): They draw the name banner and the text layer during the match, not a results page."
 decomp = "games/nomercy/src/nm_results.cpp"
 decompiled = "full"
 validated = "recording"
@@ -588,12 +571,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DBD40
-name = "results_page_draw"
-proto = "s32 results_page_draw(void)"
-desc = "Checked against No Mercy's code 2026-11-02: called by match_draw every frame: builds the match's text layer (the run-in name banner and the second text record) in the double-buffered list 0x80152190 (2 KB each) and hides it when nothing was drawn; once the layer is marked drawn (0x801532B0) it only hides it when the HUD is hidden. As Revenge results_page_draw (0x80098560), matched by constants (score 0.75). Revenge: the same layer, its second record the end-of-match result message."
+name = "text_layer_draw"
+proto = "s32 text_layer_draw(void)"
+desc = "Checked against No Mercy's code 2026-11-02: called by match_draw every frame: builds the match's text layer (the run-in name banner and the second text record) in the double-buffered list 0x80152190 (2 KB each) and hides it when nothing was drawn; once the layer is marked drawn (0x801532B0) it only hides it when the HUD is hidden. As Revenge text_layer_draw (0x80098560), matched by constants (score 0.75). Revenge: the same layer, its second record the end-of-match result message."
 status = "likely"
 pair = { game = "revenge", addr = 0x80098560, method = "constants (score 0.75)", status = "likely" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from results_page_draw (2026-12-21): They draw the name banner and the text layer during the match, not a results page."
 decomp = "games/nomercy/src/nm_results.cpp"
 decompiled = "full"
 validated = "recording"
@@ -624,13 +608,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x800DC818
-name = "node_set_xy"
-proto = "void node_set_xy(u32 node, u32 xy)"
+name = "sprite_pair_bind"
+proto = "void sprite_pair_bind(u32 node, u32 pair)"
 desc = "Binds an already loaded texture to a sprite record: the pointer pair at a1 (image, palette) goes to +32 / +36 for one texture_load_bind(sprite, 0, 0), then both are zeroed. Decompiled 2026-11-03 (games/nomercy/src/nm_hud.cpp, from the code and asm)."
 status = "likely"
 pair = { game = "revenge", addr = 0x8009075C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
+notes = "Renamed from node_set_xy (2026-12-21): It gives a sprite its image and palette pointers, not a position."
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
 validated = "none"
@@ -642,7 +626,7 @@ notes = "Renamed from hud_draw_bars (2026-12-09): the old name did not match the
 proto = "void hud_messages_play(void)"
 desc = "Plays HUD messages: moves / fades / scales the four message quads toward their targets and draws them (hud_text), and runs the message script at 0x80158E90 (moves, sounds, texture changes), clearing the message when it ends."
 status = "likely"
-name_basis = ["earlier_game"]
+name_basis = ["code"]
 decomp = "games/nomercy/src/nm_hud_bars.cpp"
 decompiled = "full"
 validated = "recording"
@@ -692,7 +676,6 @@ desc = "Hides the pin count, unless a count of 3 is up. Decompiled 2026-11-03 (g
 status = "likely"
 pair = { game = "revenge", addr = 0x80096018, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
 validated = "none"
@@ -705,7 +688,6 @@ desc = "Shows pin count 1-3: its sound, the number and its shadow. Decompiled 20
 status = "likely"
 pair = { game = "revenge", addr = 0x8009608C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
 validated = "none"
@@ -725,13 +707,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x800E0F14
-name = "hud_countout_show"
-proto = "void hud_countout_show(void)"
+name = "hud_countout_hide"
+proto = "void hud_countout_hide(void)"
 desc = "Hides the count-out digits, unless the count has reached its end (10, or 20 with rule value 2). Decompiled 2026-11-03 (games/nomercy/src/nm_hud.cpp, from the code and asm)."
 status = "likely"
 pair = { game = "revenge", addr = 0x8009678C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
+notes = "Renamed from hud_countout_show (2026-12-21): It only sets the hide bit."
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
 validated = "none"
@@ -744,19 +726,19 @@ desc = "Shows count-out 1-20: its sound, then one large digit under 10 or two. D
 status = "likely"
 pair = { game = "revenge", addr = 0x80096854, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
 validated = "none"
 
 [[func]]
 addr = 0x800E1454
-name = "ref_count_reset"
-proto = "void ref_count_reset(s32 kind, s32 count)"
-desc = "Code 2026-11-03: sets the value of the HUD message shown at the bell (0x80144890); only acts for kind 9 (the value at 0x80154632 = a1; a count of 0 or less sets 0x80154634 = -1, else hud_message_refresh). state_49_held's call with kind 4 at the start of a submission is a no-op in No Mercy. Decompiled 2026-11-03 (games/nomercy/src/nm_hold.cpp). As Revenge ref_count_reset (0x800B8D04), matched by call graph (score 1.67). Revenge: Matches World Tour ref_count_reset (0x800B21D0), call-graph score 0.92."
+name = "hud_bell_message_set"
+proto = "void hud_bell_message_set(s32 kind, s32 count)"
+desc = "Code 2026-11-03: sets the value of the HUD message shown at the bell (0x80144890); only acts for kind 9 (the value at 0x80154632 = a1; a count of 0 or less sets 0x80154634 = -1, else hud_message_refresh). state_49_held's call with kind 4 at the start of a submission is a no-op in No Mercy. Decompiled 2026-11-03 (games/nomercy/src/nm_hold.cpp). As Revenge hud_bell_message_set (0x800B8D04), matched by call graph (score 1.67). Revenge: Matches World Tour hud_bell_message_set (0x800B21D0), call-graph score 0.92."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800B8D04, method = "call graph (score 1.67)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from ref_count_reset (2026-12-21): No referee's count in either."
 decomp = "games/nomercy/src/nm_hold.cpp"
 decompiled = "full"
 validated = "recording"
@@ -799,12 +781,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x800E21B8
-name = "camera_floor_snap"
-proto = "void camera_floor_snap(u32 node, u32 place)"
-desc = "Places a model node (match_setup: each wrestler's root node) at place x, y, z, yaw: y is set to 90.0 when point_in_ring_area(x, z), else 0, and the node's local matrix becomes the turn about y with that translation. As Revenge camera_floor_snap (0x8009A69C), matched by identical machine code."
+name = "node_floor_place"
+proto = "void node_floor_place(u32 node, u32 place)"
+desc = "Places a model node (match_setup: each wrestler's root node) at place x, y, z, yaw: y is set to 90.0 when point_in_ring_area(x, z), else 0, and the node's local matrix becomes the turn about y with that translation. As Revenge node_floor_place (0x8009A69C), matched by identical machine code."
 status = "likely"
 pair = { game = "revenge", addr = 0x8009A69C, method = "identical machine code", status = "likely" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from camera_floor_snap (2026-12-21): It places a wrestler's model node on the floor."
 decomp = "games/nomercy/src/nm_camera.cpp"
 decompiled = "full"
 validated = "recording"
@@ -826,7 +809,7 @@ validated = "recording"
 addr = 0x800E5750
 name = "fade_in_step"
 proto = "s32 fade_in_step(s32 r, s32 g, s32 b, s32 step)"
-desc = "One step of the full-screen fade quad fading in to colour (r, g, b): raises its alpha (0x80158F12) by step up to 255, rebuilds and shows the quad; returns 1 while rising, 0 once opaque. Used for the end-of-match white / black fades in match_tick."
+desc = "One step of the full-screen fade quad fading in to colour (r, g, b): raises its alpha (0x80158F12) by step up to 255, rebuilds and shows the quad; returns 1 while rising, 0 once opaque. Used by match_frame: the fade to white at the end of the match and the fades to black when wrestlers leave for another area."
 status = "likely"
 pair = { game = "revenge", addr = 0x8009D7A0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -939,7 +922,6 @@ desc = "A slot's AI block: level from 0x8009ED10 (5 -> 3, 6 up -> 4), skill by l
 status = "likely"
 pair = { game = "revenge", addr = 0x800A97A0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
@@ -1028,7 +1010,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_run.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x03 Running", "0x04 RunningRopeRebound", "0x0A TurnbucklePerch", "0x15 RunIntoCorner", "0x16 RunKnockoutFall", "0x18 SlumpedInCorner", "0x19 TurningInCorner", "0x1A CornerReboundStrike", "0x1C CornerTaunt", "0x2D KnockedDown", "0x35 KnockedBack", "0x70 KnockedOverTopRope", "0xC1 HitCageWall"]
+gen_sets_states = ["0x03 Running", "0x04 RunningRopeRebound", "0x0A TurnbucklePerch", "0x15 RunIntoWall", "0x16 RunKnockoutFall", "0x18 SlumpedInCorner", "0x19 TurningInCorner", "0x1A CornerReboundStrike", "0x1C CornerTaunt", "0x2D KnockedDown", "0x35 KnockedBack", "0x70 KnockedOverTopRope", "0xC1 TeeteringAtEdge"]
 
 [[func]]
 addr = 0x801118D8
@@ -1038,7 +1020,6 @@ desc = "Run_step, and when it ends run_corner_stop (state 0x78). Decompiled 2026
 status = "likely"
 pair = { game = "revenge", addr = 0x800B60C8, method = "call graph (score 0.98)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_run.cpp"
 decompiled = "full"
 validated = "none"
@@ -1051,7 +1032,6 @@ desc = "Places the wrestlers when a match or area starts. Moving between areas (
 status = "likely"
 pair = { game = "revenge", addr = 0x800BAC30, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
 validated = "none"
@@ -1168,52 +1148,52 @@ validated = "recording"
 
 [[func]]
 addr = 0x8011BF68
-name = "whip_ctx_steer"
-proto = "s32 whip_ctx_steer(const struct Wrestler *w, const struct Wrestler *o, u32 at)"
+name = "rope_push_steer"
+proto = "s32 rope_push_steer(const struct Wrestler *w, const struct Wrestler *o, u32 at)"
 desc = "The d-pad word at `at` limited to the side's two ways; none held: away from anyone there, else toward the nearer end of the ropes. It ends as the side's way for the state: 1 when that is the second way. Decompiled 2026-11-03 (games/nomercy/src/nm_grapple.cpp, from the code and asm)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800BEB14, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
+notes = "Renamed from whip_ctx_steer (2026-12-21): They serve states 0x11-0x14, which are already named RopesLockupPush."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8011C1C8
-name = "whip_ctx_targets"
-proto = "u16 whip_ctx_targets(const struct Wrestler *w, const struct Wrestler *o)"
+name = "rope_push_targets"
+proto = "u16 rope_push_targets(const struct Wrestler *w, const struct Wrestler *o)"
 desc = "The d-pad bits along the ropes of side w->dir toward any other wrestler past 190 on that side. Decompiled 2026-11-03 (games/nomercy/src/nm_grapple.cpp, from the code and asm)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800BED3C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
+notes = "Renamed from whip_ctx_targets (2026-12-21): They serve states 0x11-0x14, which are already named RopesLockupPush."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8011C3E4
-name = "whip_ctx_dpad"
-proto = "s32 whip_ctx_dpad(const struct Wrestler *w, const struct Wrestler *o, u16 dpad)"
+name = "rope_push_end"
+proto = "s32 rope_push_end(const struct Wrestler *w, const struct Wrestler *o, u16 dpad)"
 desc = "Pushing along the ropes (past 125 from the middle): 0 not pushing out, 1 past the end, 2 with someone there. Decompiled 2026-11-03 (games/nomercy/src/nm_grapple.cpp, from the code and asm)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800BF018, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
+notes = "Renamed from whip_ctx_dpad (2026-12-21): They serve states 0x11-0x14, which are already named RopesLockupPush."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "none"
 
 [[func]]
 addr = 0x8011C510
-name = "whip_push_check"
-proto = "s32 whip_push_check(struct Wrestler *w, struct Wrestler *o)"
+name = "rope_push_blocked"
+proto = "s32 rope_push_blocked(struct Wrestler *w, struct Wrestler *o)"
 desc = "1 when w, of a pair walking along the ropes, runs into a wrestler other than `o` within 1024 of straight ahead, or into a standing ladder (contact 100 and up) at any angle. Decompiled 2026-11-03 (games/nomercy/src/nm_grapple.cpp, from the code and asm)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800BF150, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
+notes = "Renamed from whip_push_check (2026-12-21): They serve states 0x11-0x14, which are already named RopesLockupPush."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "none"
@@ -1235,7 +1215,7 @@ gen_sets_states = ["0x70 KnockedOverTopRope"]
 [[func]]
 addr = 0x8012265C
 name = "relative_facing"
-proto = "void relative_facing(const struct Wrestler *w, struct Wrestler *d, s32 from_behind)"
+proto = "void relative_facing(const struct Wrestler *w, struct Wrestler *d, s32 no_reversal)"
 desc = "Decides whether a strike hits the defender from behind: the attacker's facing (reversed for back-facing moves 219, 61, 269-271, 278, 207 with record flag 0x100000, or on the cage wall) halfway toward the direction to the defender; when the defender faces within a quarter turn of that, sets flags8a 0x02, strike_flags 0x10000 and hit_flags 0x2000000."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800C4610, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
@@ -1276,7 +1256,6 @@ desc = "Carrying: w walks by the d-pad (diagonals x 0.707), the carried keep wit
 status = "likely"
 pair = { game = "revenge", addr = 0x800D6E78, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "none"
@@ -1314,7 +1293,6 @@ desc = "Where a carrying walk heads, and its angle. Moves with 0x1000 walk to a 
 status = "likely"
 pair = { game = "revenge", addr = 0x800D1B5C, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "none"
@@ -1327,7 +1305,6 @@ desc = "One step of the carrying walk, both moved: at the corner or along the si
 status = "likely"
 pair = { game = "revenge", addr = 0x800D1EA8, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "none"
@@ -1397,7 +1374,7 @@ validated = "recording"
 addr = 0x8012C0A0
 name = "wrestler_slide_b"
 proto = "s32 wrestler_slide_b(struct Wrestler *w, f32 scale)"
-desc = "As Revenge wrestler_slide_b (0x800D2670), matched by call graph (score 1.61). Revenge: wrestler_push_apart(w, a2, 0, -1), used by state 0x70. Decompiled 2026-11-03 (games/nomercy/src/nm_tag.cpp; code, not trace-checked). wrestler_push_apart(w, none, scale, 0, -1, 2)."
+desc = "As Revenge wrestler_slide_b (0x800D2670), matched by call graph (score 1.61). Revenge: wrestler_push_apart(w, a2, 0, -1), used by state 0x7E. Decompiled 2026-11-03 (games/nomercy/src/nm_tag.cpp; code, not trace-checked). wrestler_push_apart(w, none, scale, 0, -1, 2)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800D2670, method = "call graph (score 1.61)", status = "confirmed" }
 name_basis = ["recording", "code", "earlier_game"]
@@ -1494,11 +1471,12 @@ validated = "recording"
 
 [[func]]
 addr = 0x8012D404
-name = "run_step_corner"
-proto = "s32 run_step_corner(u32 wall, const struct Vec3 *center, f32 radius, f32 *depth)"
+name = "sphere_touches_wall"
+proto = "s32 sphere_touches_wall(u32 wall, const struct Vec3 *center, f32 radius, f32 *depth)"
 desc = "Checked against No Mercy's code 2026-11-02: from keep_in_bounds: whether a sphere (center, radius) touches a wall quad: 1 when its plane is within the radius and the centre's projection is inside the quad (quad_contains_point) or within 0.98 of the radius of one of the first two corners, else 0; on 1 *depth gets the overlap. Not Revenge's 0x800B6114 (run_step_keep_off_corner), which is a different function."
 status = "confirmed"
 name_basis = ["code"]
+notes = "Renamed from run_step_corner (2026-12-21): A plain sphere against wall test."
 decomp = "games/nomercy/src/nm_bounds.cpp"
 decompiled = "full"
 validated = "recording"
@@ -1640,7 +1618,7 @@ validated = "recording"
 addr = 0x8012FBD0
 name = "head_look_update"
 proto = "s32 head_look_update(s32 slot, struct Vec3 *lean)"
-desc = "Full read for the decompilation 2026-11-02 (was wrestler_floor_height, from Revenge, which did not fit): the head-look lean of a standing wrestler (flags8a 0x100, set by state_01_stand every frame), kept per slot at 0x801593A8 (x, y, z degrees) and passed to model_animate by wrestlers_animate. From joint 4 (joints[3]) of itself and of its opponent (segment_distance): y follows the angle to the opponent against the facing (x 0.0879 degrees a unit, at most 8 a frame, +-67.5; held at 0 unless on the apron or a ladder (location 0x0A) or in animation 12092), x the pitch from the height difference (4 a frame, +-30). Returns 1; without flags8a 0x100 the lean is zeroed and it returns 0 (no lean passed). As Revenge wrestler_floor_height (0x800D4604), matched by call graph (score 0.96). Revenge: Matches World Tour wrestler_floor_height (0x800A13A4), call-graph score 1.46."
+desc = "Full read for the decompilation 2026-11-02 (was wrestler_floor_height, from Revenge, which did not fit): the head-look lean of a wrestler with flags8a 0x100 (HeadLook: set by state_01_stand every frame and by some steps of other states: the block, the corner perch, the approach to a downed opponent, the ladder), kept per slot at 0x801593A8 (x, y, z degrees) and passed to model_animate by wrestlers_animate. From joint 4 (joints[3]) of itself and of its opponent (segment_distance): y follows the angle to the opponent against the facing (x 0.0879 degrees a unit, at most 8 a frame, +-67.5; held at 0 unless on the apron or a ladder (location 0x0A) or in animation 12092), x the pitch from the height difference (4 a frame, +-30). Returns 1; without flags8a 0x100 the lean is zeroed and it returns 0 (no lean passed). As Revenge wrestler_floor_height (0x800D4604), matched by call graph (score 0.96). Revenge: Matches World Tour wrestler_floor_height (0x800A13A4), call-graph score 1.46."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800D4604, method = "call graph (score 0.96)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
@@ -1650,12 +1628,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x801301F4
-name = "dazed_turn_target"
-proto = "s32 dazed_turn_target(const struct Wrestler *w, s32 *angle)"
-desc = "Checked against No Mercy's code 2026-11-02: returns 1 when the animation is in the list of lying animations at 0x8014DAC0 (0-ended), else 0; with a non-null a1 stores there the facing plus the animation's turn (+0x2E8), or the plain facing when not in the list. Both callers pass null. As Revenge dazed_turn_target (0x800A9208), matched by call graph (score 0.99)."
+name = "lying_anim_check"
+proto = "s32 lying_anim_check(const struct Wrestler *w, s32 *angle)"
+desc = "Checked against No Mercy's code 2026-11-02: returns 1 when the animation is in the list of lying animations at 0x8014DAC0 (0-ended), else 0; with a non-null a1 stores there the facing plus the animation's turn (+0x2E8), or the plain facing when not in the list. Both callers pass null. As Revenge lying_anim_check (0x800A9208), matched by call graph (score 0.99)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800A9208, method = "call graph (score 0.99)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from dazed_turn_target (2026-12-21): It says whether the wrestler is in one of the listed lying animations."
 decomp = "games/nomercy/src/nm_strike.cpp"
 decompiled = "full"
 validated = "recording"
@@ -1665,7 +1644,7 @@ addr = 0x8013026C
 name = "lying_anim_settle"
 notes = "Renamed from anim_is_dazed_like (2026-12-09): the old name did not match the code."
 proto = "void lying_anim_settle(struct Wrestler *w)"
-desc = "Entry step of the lying-defender states (0x31 step 4, 0x39 ...): if the current animation is in the dazed-turn list (dazed_turn_target) it sets flags88 RunAgain; otherwise applies the animation's end (anim_end_apply) and, when the end pose is lying, plays that pose's lying animation (table 0x8014DA98) in posing mode 1."
+desc = "Entry step of the lying-defender states (0x31 step 4, 0x39 ...): if the current animation is in the dazed-turn list (lying_anim_check) it sets flags88 RunAgain; otherwise applies the animation's end (anim_end_apply) and, when the end pose is lying, plays that pose's lying animation (table 0x8014DA98) in posing mode 1."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800A9290, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
@@ -1866,7 +1845,6 @@ desc = "The illegal man of a tag match going back to his apron (0x95). Standing 
 status = "likely"
 pair = { game = "revenge", addr = 0x800D9568, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_tag.cpp"
 decompiled = "full"
 validated = "none"
@@ -1911,12 +1889,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x80138B14
-name = "apron_walk_dpad"
-proto = "s32 apron_walk_dpad(s32 slot)"
-desc = "As Revenge apron_walk_dpad (0x800DA5E8), matched by call graph (score 1.58). Revenge: Matches World Tour apron_walk_dpad (0x800B9954), call-graph score 0.93. No Mercy reading (code 2026-11-03): returns 1 when the slot's wrestler, as an illegal man, may be in the ring in a tag match with tag rules: not legal, with a partner, and, while its partner_flags80 has 0xC0, only without 0x400, else when it may act (wrestler_may_act) or may stay inside (may_stay_inside). Decompiled in games/nomercy/src/nm_ai.cpp."
+name = "illegal_man_may_be_in_ring"
+proto = "s32 illegal_man_may_be_in_ring(s32 slot)"
+desc = "As Revenge illegal_man_may_be_in_ring (0x800DA5E8), matched by call graph (score 1.58). Revenge: Matches World Tour illegal_man_may_be_in_ring (0x800B9954), call-graph score 0.93. No Mercy reading (code 2026-11-03): returns 1 when the slot's wrestler, as an illegal man, may be in the ring in a tag match with tag rules: not legal, with a partner, and, while its partner_flags80 has 0xC0, only without 0x400, else when it may act (wrestler_may_act) or may stay inside (may_stay_inside). Decompiled in games/nomercy/src/nm_ai.cpp."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800DA5E8, method = "call graph (score 1.58)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from apron_walk_dpad (2026-12-21): It decides whether the tag partner may be in the ring, and reads no buttons."
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
@@ -1927,8 +1906,8 @@ name = "tag_may_be_in_ring"
 proto = "s32 tag_may_be_in_ring(struct Wrestler *w)"
 desc = "Decompiled 2026-11-03 (games/nomercy/src/nm_tag.cpp; code, not trace-checked). Corrected from the asm: whether the tag rules let the wrestler be in the ring now (illegal_check's tag case): 1 for the legal man; with the partner in a hold (partner_flags80 0xC0) 1 unless that hold has flags80 0x400; else wrestler_may_act, then may_stay_inside. As Revenge tag_may_be_in_ring (0x800DA6DC), matched by call graph (score 0.91)."
 status = "confirmed"
-notes = "Renamed from idle_check (2026-12-21): it is illegal_check's tag case, whether the tag rules let the wrestler be in the ring; checked in this game's own C++."
 pair = { game = "revenge", addr = 0x800DA6DC, method = "call graph (score 0.91)", status = "confirmed" }
+notes = "Renamed from idle_check (2026-12-21): it is illegal_check's tag case, whether the tag rules let the wrestler be in the ring; checked in this game's own C++."
 name_basis = ["recording", "code", "earlier_game"]
 decomp = "games/nomercy/src/nm_tag.cpp"
 decompiled = "full"
@@ -2026,7 +2005,7 @@ addr = 0x8013E108
 name = "input_run"
 notes = "Renamed from input_leapfrog (2026-12-09): the old name did not match the code."
 proto = "s32 input_run(struct WrestlerCtx *ctx)"
-desc = "C-down held (not on the cage wall): sets the turn from the d-pad and starts the run (state Running); with a downed wrestler right ahead in the same place it leaps over him instead (state LeapOverDownedOpponent, runner_slot set)."
+desc = "C-down held (not on the cage wall): sets the turn from the d-pad and starts the run (state Running); with a downed wrestler right ahead in the same place it leaps over him instead (state LeapOverDownedOpponent, leap_over_slot set)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800DF214, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]
@@ -2087,20 +2066,20 @@ name_basis = ["code", "earlier_game"]
 decomp = "games/nomercy/src/nm_stand.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x50 GrappleAttempt", "0x8B BigWeaponDrop", "0xCF CageTopDive"]
+gen_sets_states = ["0x50 GrappleAttempt", "0x8B WeaponDrop", "0xCF CageTopDive"]
 
 [[func]]
 addr = 0x8013E9C4
 name = "input_r"
 proto = "s32 input_r(struct WrestlerCtx *ctx)"
-desc = "R held from standing (buttons 0x10; code 2026-11-02, renamed from input_strike: it never tests B). In order: location 0x400 does nothing; on the apron state 0x09; holding a weapon 0x8B; at a downed opponent in the same place running_ground_attack_check gives 0x38 / 0x39; both in the ring within 120: an opponent slumped in the corner (frame_flags 0x01, not 0x02) gives 0x3A / 0x3B (pulling it out), frame_flags 0x08 gives 0x40 / 0x41; otherwise the block 0x4C. As Revenge input_strike (0x800DF3E4), matched by call graph (score 1.01). Revenge: Matches World Tour input_strike (0x800BA448), call-graph score 1.29."
+desc = "R held from standing (buttons 0x10; code 2026-11-02, renamed from input_strike: it never tests B). In order: location 0x400 does nothing; on the apron state 0x09; holding a weapon 0x8B; at a downed opponent in the same place body_in_reach gives 0x38 / 0x39; both in the ring within 120: an opponent slumped in the corner (frame_flags 0x01, not 0x02) gives 0x3A / 0x3B (pulling it out), frame_flags 0x08 gives 0x40 / 0x41; otherwise the block 0x4C. As Revenge input_strike (0x800DF3E4), matched by call graph (score 1.01). Revenge: Matches World Tour input_strike (0x800BA448), call-graph score 1.29."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800DF3E4, method = "call graph (score 1.01)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/nomercy/src/nm_stand.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x09 ApronDodge", "0x38 PickUpDownedOpponentAttacker", "0x39 PickUpDownedOpponentDefender", "0x3A CornerPullDownAttacker", "0x3B CornerPullDownDefender", "0x40 YankDownAttacker", "0x41 YankDownDefender", "0x4C Blocking", "0x8B BigWeaponDrop"]
+gen_sets_states = ["0x09 ApronDodge", "0x38 PickUpDownedOpponentAttacker", "0x39 PickUpDownedOpponentDefender", "0x3A CornerPullDownAttacker", "0x3B CornerPullDownDefender", "0x40 YankDownAttacker", "0x41 YankDownDefender", "0x4C Blocking", "0x8B WeaponDrop"]
 
 [[func]]
 addr = 0x8013EB58
@@ -2113,7 +2092,7 @@ name_basis = ["earlier_game"]
 decomp = "games/nomercy/src/nm_stand.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x09 ApronDodge", "0x1D DuckingRunner", "0x3C CornerPlaceOnTopAttacker", "0x3D CornerPlaceOnTopDefender", "0x40 YankDownAttacker", "0x41 YankDownDefender", "0x42 CoverFromStanding", "0x43 PinStartDefender", "0x6B GrappleEvade", "0x8B BigWeaponDrop", "0x97 SpinDazedOpponentAttacker", "0x98 SpinDazedOpponentDefender"]
+gen_sets_states = ["0x09 ApronDodge", "0x1D DuckingRunner", "0x3C CornerPlaceOnTopAttacker", "0x3D CornerPlaceOnTopDefender", "0x40 YankDownAttacker", "0x41 YankDownDefender", "0x42 CoverFromStanding", "0x43 PinStartDefender", "0x6B GrappleEvade", "0x8B WeaponDrop", "0x97 SpinDazedOpponentAttacker", "0x98 SpinDazedOpponentDefender"]
 
 [[func]]
 addr = 0x8013F538
@@ -2142,12 +2121,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x80142730
-name = "weapon_tip_point"
-proto = "f32 weapon_tip_point(const struct Wrestler *w, s32 obj, struct Vec3 *out)"
+name = "weapon_mid_point"
+proto = "f32 weapon_mid_point(const struct Wrestler *w, s32 obj, struct Vec3 *out)"
 desc = "Where a held or thrown object strikes from: of its probe points (the model record's +0x2C, x negated) the nearest to and farthest from w's point_120 (in xz) give the middle (x, z) and the lowest probe the y. Returns half the distance between those two (the reach). Decompiled 2026-11-03 (games/nomercy/src/nm_object.cpp, from the code and asm)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800E2230, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
+notes = "Renamed from weapon_tip_point (2026-12-21): It gives the middle of the weapon and returns half its length as the reach."
 decomp = "games/nomercy/src/nm_object.cpp"
 decompiled = "full"
 validated = "recording"

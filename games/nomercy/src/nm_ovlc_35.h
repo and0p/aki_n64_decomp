@@ -31,7 +31,7 @@ s32 ovlc_801091F0();                                                    // 0x801
 void ovlc_80109264();                                                   // 0x80109264: empties the 50 selection slots (0x800A95A0, 12 bytes each)
 void ovlc_8010ABD8(s32 slot, s32 roster, s32 attire);                   // 0x8010ABD8: selection slot `slot`: u16 0x800A95A0 + 12 slot = roster, u8 +2 = attire
 void ovlc_8010AC34(s32 slot, s32 roster, s32 attire);                   // 0x8010AC34: a second copy of 0x8010ABD8
-s32 ovlc_8010AD10(s32 entrant);                                         // 0x8010AD10: entrant's u8 +3 (0x800A95A3 + 12 entrant): its controller (0 CPU, else decomp + 1)
+s32 ovlc_8010AD10(s32 entrant);                                         // 0x8010AD10: entrant's u8 +3 (0x800A95A3 + 12 entrant): its controller (0 CPU, else port + 1)
 s32 ovlc_80130718();                                                    // 0x80130718: returns a screen
 s32 ovlc_80130888();                                                    // 0x80130888: returns a screen
 void ovlc_80135EE8();                                                   // 0x80135EE8: match_rules_build (match_rules.md)

@@ -100,13 +100,13 @@ wrestler outside is not counted out lying there.
 
 All need the opponent lying (`flags_lo` 0x10000), not untouchable (`flags_hi` 4), both in the
 ring or both on the floor, and the wrestler within reach of a point beside the opponent
-(`sub_800A0100`, from its position and facing).
+(`lying_body_dist`, from its position and facing).
 
 | Input | Result |
 |-------|--------|
 | **R** (`input_r`) | **pick up**: states 0x2D / 0x2E. On the apron, R is state 0x08 instead; otherwise R blocks |
 | **C-up** (`input_cup_opponent`; Revenge's `input_flip_opponent`, on C-left there) | **flip over**: states 0x2B / 0x2C |
-| **L** (`input_l`, via `sub_800BAA0C`) | **ground grapple / drag**: states 0x33 / 0x34 (not for wrestlers with header trait bit 1) |
+| **L** (`input_l`, via `input_stir`) | **ground grapple / drag**: states 0x33 / 0x34 (not for wrestlers with header trait bit 1) |
 | C-down (running) | hurdle, or the running ground attack 0x4F (`movement.md`) |
 | B | ground attack 0x23 (`strikes.md`) |
 

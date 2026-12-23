@@ -1,8 +1,8 @@
 # WrestleMania 2000: state and AI-mode tables lined up with No Mercy's
 
 Generated 2026-12-11 by `py tools/sym/table_symbols.py --game wm2000 --md FILE` (floor 0.7), after the No
-Mercy pairing (`../../symbols/wm2000/from_nomercy.toml`). The handlers' names and descriptions are in
-`../../symbols/wm2000/states.toml` and `ai.toml`. Numbers are WrestleMania 2000's own; the No Mercy column is
+Mercy pairing (`games/wm2000/symbols/from_nomercy.toml`). The handlers' names and descriptions are in
+`games/wm2000/symbols/states.toml` and `ai.toml`. Numbers are WrestleMania 2000's own; the No Mercy column is
 the entry it lines up with (state names from No Mercy's `state_enum.toml`, mode names from `ai_mode_enum.toml`).
 
 - **States**: 189 entries (170 handlers). 148 have a No Mercy partner: 96 because the two handlers were

@@ -1,6 +1,7 @@
 // Main segment 0x800044D8-0x80005818: the flash save manager (the game data kept as 120-byte chunks in 128-byte flash
 // pages, written log-style with a header page), the Transfer Pak (Game Boy cartridge) read / write wrappers, int_abs
-// and pads_init. Static decomp from the disassembly and IDA drafts; nothing calls it.
+// and pads_init. Static decomp from the disassembly and IDA drafts.
+#include "nm_globals.h"
 #include "nm_main_save.h"
 #include "nm_libultra.h"
 #include "nm_main_gfx_audio.h"
@@ -16,8 +17,6 @@ namespace {
 enum : u32 {
     A_SAVE_DATA = 0x80062C20,      // u32: the caller's save buffer (N64 address); 0 when closed
     A_SAVE_SIZE = 0x80062C24,      // u32: its size in bytes
-    A_HDR = 0x80062CA8,            // 128-byte header page image
-    A_HDR_LINK = 0x80062CA8,       // s16 +0: the last chunk page written (head of the chain)
     A_HDR_KIND = 0x80062CAA,       // s16 +2: 0x4000 marks a header page
     A_HDR_SERIAL = 0x80062CB0,     // u32[2] +8: 64-bit save serial (hi, lo); 0:1 right after flash_format
     A_HDR_SERIAL_LO = 0x80062CB4,
@@ -27,18 +26,10 @@ enum : u32 {
     A_HDR_PAGE = 0x80062CC6,       // s16 +30: the page this header was written to
     A_HDR_TAG2 = 0x80062CC8,       // u8[8] +32: "NO MERCY" (copied from 0x80043638)
     A_HDR_CHUNKS = 0x80062CD0,     // s16 +40: chunk count ((size + 119) / 120); 0 after flash_format
-    A_RD = 0x80062DA8,             // 128-byte page read buffer (save_page_read)
     A_RD_PAYLOAD = 0x80062DB0,     // its payload
-    A_WR = 0x80062EA8,             // 128-byte page write buffer (save_page_write)
-    A_WR_LINK = 0x80062EA8,        // s16 +0
     A_WR_CHUNK = 0x80062EAA,       // s16 +2
     A_WR_PAYLOAD = 0x80062EB0,     // +8: 120 bytes
-    A_FLASH_MQ = 0x80062FC8,       // OSMesgQueue for flash DMA
     A_FLASH_MQ_MSGS = 0x80062FC0,  // its one message slot
-    A_HDR_SECTOR_REF = 0x80062FE4, // s16: the page the sector distance is measured from (the header's page?)
-    A_CHUNK_MAP = 0x80062FF0,      // s16[320]: chunk index -> its newest page (-1 none), rebuilt by save_index_build
-    A_TAG1_SRC = 0x80043630,       // "WWF2 AKI"
-    A_TAG2_SRC = 0x80043638,       // "NO MERCY"
     A_FLASH_FIRST_OPEN = 0x80043640,  // u8: 1 in the image; cleared once osFlashInit has run
 };
 
@@ -58,16 +49,7 @@ enum : u32 {
 
 // Controller state.
 enum : u32 {
-    A_CONT_PADS = 0x80063388,      // OSContStatus[4] (4 bytes each) that osContInit fills; g_pads[i] word +0 points at entry i
-    A_CONT_PFS = 0x80063398,       // OSPfs[4] (104 bytes each) for the Rumble Paks
-    A_SI_MQ = 0x80063368,          // the SI event queue
     A_SI_MQ_MSGS = 0x80063380,     // its one message slot
-    A_CONT_BITS = 0x80063538,      // u8: osContInit's bit pattern (controllers present)
-    A_SI_BUSY = 0x8006353A,        // u8: set while a function holds the SI queue (pads_lock)
-    A_RUMBLE_BITS = 0x8006353B,    // u8: bit n set when channel n has a Rumble Pak (rumble_probe)
-    A_RUMBLE_3C = 0x8006353C,      // s8[4]: per-channel rumble state (cleared here)
-    A_RUMBLE_40 = 0x80063540,      // u8[4]: per-channel rumble state (cleared here)
-    A_RUMBLE_44 = 0x80063544,      // u8[4]: per-channel rumble state (cleared here)
     // pads_init's own stack frame: an OSMesgQueue at sp+16 and its message at sp+40. It has no fixed N64
     // address; the host supplies one when it implements osCreateMesgQueue / osContInit.
     A_PADS_INIT_STACK_MQ = 0,
@@ -94,7 +76,7 @@ s32 flash_sector_erase_retry(s16 page) {
     return r;
 }
 
-// N64 0x80004534: writes the header image A_HDR to the next free page. Loop: take the next free page
+// N64 0x80004534: writes the header image A_SAVE_HEADER to the next free page. Loop: take the next free page
 // (save_page_next; -1 = none, return -1). A page that starts a sector (page & 0x7F == 0) is only used when that
 // sector is fewer than 4 sectors past sector_ref's (save_sector_distance) and erases cleanly; otherwise return -1. The
 // page goes in A_HDR_PAGE, the header is copied to the write buffer and written (save_page_write); a failed write
@@ -109,7 +91,7 @@ s16 flash_write_header(s16 sector_ref) {
             if (flash_sector_erase_retry(page) == -1) break;
         }
         mem_w16(A_HDR_PAGE, (u16)page);
-        mem_copy(A_HDR, A_WR, 128);
+        mem_copy(A_SAVE_HEADER, A_SAVE_WRITE_BUF, 128);
         result = save_page_write(page);
         if (result != -1) break;
     }
@@ -122,7 +104,7 @@ s16 flash_write_header(s16 sector_ref) {
 // Returns the page written, or -1.
 s16 flash_write_chunk(s16 chunk, s16 prev_page, s16 sector_ref) {
     mem_copy(chunk_addr(chunk), A_WR_PAYLOAD, CHUNK_BYTES);
-    mem_w16(A_WR_LINK, (u16)prev_page);
+    mem_w16(A_SAVE_WRITE_BUF, (u16)prev_page);
     mem_w16(A_WR_CHUNK, (u16)chunk);
     s16 page;
     for (;;) {
@@ -156,7 +138,7 @@ s16 flash_save_full(s16 sector_ref) {
         } while (i < (s16)count);
     }
     if (page == -1) return -1;
-    mem_w16(A_HDR_LINK, (u16)page);
+    mem_w16(A_SAVE_HEADER, (u16)page);
     mem_w16(A_HDR_KIND, 0x4000);
     return flash_write_header(sector_ref);
 }
@@ -164,12 +146,12 @@ s16 flash_save_full(s16 sector_ref) {
 // N64 0x80004858: incremental chunk write. If the chunk map has a page for `chunk`, that page is read
 // (save_page_read, result ignored) and its payload compared with the chunk's bytes (min(size - chunk * 120, 120),
 // signed); when equal nothing is written and the existing page is returned. Otherwise the chunk is written to a new
-// page linked to prev_page (the same loop as flash_write_chunk, measured from A_HDR_SECTOR_REF read each pass).
+// page linked to prev_page (the same loop as flash_write_chunk, measured from A_SAVE_FIRST_PAGE read each pass).
 // Returns the page holding the chunk, or -1.
 s16 flash_write_chunk_changed(s16 chunk, s16 prev_page) {
     s32 result = -1;  // s3
     u32 src = mem_u32(A_SAVE_DATA) + (u32)((s32)chunk * CHUNK_BYTES);  // s2
-    s16 old_page = mem_s16(A_CHUNK_MAP + (u32)((s32)chunk * 2));     // s1
+    s16 old_page = mem_s16(A_SAVE_PAGE_INDEX + (u32)((s32)chunk * 2));     // s1
     s32 page = old_page;
     if (old_page != -1) {
         s32 len = (s32)(mem_u32(A_SAVE_SIZE) - (u32)((s32)chunk * CHUNK_BYTES));
@@ -182,14 +164,14 @@ s16 flash_write_chunk_changed(s16 chunk, s16 prev_page) {
     }
     if (src != 0) {
         mem_copy(src, A_WR_PAYLOAD, CHUNK_BYTES);
-        mem_w16(A_WR_LINK, (u16)prev_page);
+        mem_w16(A_SAVE_WRITE_BUF, (u16)prev_page);
         mem_w16(A_WR_CHUNK, (u16)chunk);
         if (result != -1) return (s16)page;  // cannot happen: result is still -1 here
         for (;;) {
             page = save_page_next();
             if ((s16)page == -1) break;
             if ((page & 0x7F) == 0) {
-                if (save_sector_distance(mem_s16(A_HDR_SECTOR_REF), (s16)page) >= 4) { page = -1; break; }
+                if (save_sector_distance(mem_s16(A_SAVE_FIRST_PAGE), (s16)page) >= 4) { page = -1; break; }
                 if (flash_sector_erase_retry((s16)page) == -1) { page = -1; break; }
             }
             result = save_page_write((s16)page);
@@ -201,16 +183,16 @@ s16 flash_write_chunk_changed(s16 chunk, s16 prev_page) {
 }
 
 // N64 0x800049E8: incremental save. Chunk count into A_HDR_CHUNKS as in flash_save_full. Each chunk goes through
-// flash_write_chunk_changed, chained from the current head (A_HDR_LINK); a result that differs from the chunk map's
+// flash_write_chunk_changed, chained from the current head (A_SAVE_HEADER); a result that differs from the chunk map's
 // page counts as a change and becomes the new head. Stops on -1. No changes: returns 0 without writing a header.
 // Otherwise (and no failure) the header gets link = the new head, kind 0x4000, and is written. Returns 0 / -1.
 s16 flash_save_changed() {
-    s16 head = mem_s16(A_HDR_LINK);  // s1
+    s16 head = mem_s16(A_SAVE_HEADER);  // s1
     u32 count = (mem_u32(A_SAVE_SIZE) + 119) / 120;
     s32 changed = 0;  // s3
     mem_w16(A_HDR_CHUNKS, (u16)count);
     s16 page = flash_write_chunk_changed(0, head);
-    if (page != mem_s16(A_CHUNK_MAP)) {
+    if (page != mem_s16(A_SAVE_PAGE_INDEX)) {
         head = page;
         changed = 1;
     }
@@ -219,7 +201,7 @@ s16 flash_save_changed() {
         s16 i = 1;
         do {
             page = flash_write_chunk_changed(i, head);
-            if (page != mem_s16(A_CHUNK_MAP + (u32)((s32)i * 2))) {
+            if (page != mem_s16(A_SAVE_PAGE_INDEX + (u32)((s32)i * 2))) {
                 head = page;
                 changed++;
             }
@@ -229,8 +211,8 @@ s16 flash_save_changed() {
     }
     if ((s16)changed <= 0) return 0;
     if (page == -1) return -1;
-    s16 ref = mem_s16(A_HDR_SECTOR_REF);
-    mem_w16(A_HDR_LINK, (u16)head);
+    s16 ref = mem_s16(A_SAVE_FIRST_PAGE);
+    mem_w16(A_SAVE_HEADER, (u16)head);
     mem_w16(A_HDR_KIND, 0x4000);
     return flash_write_header(ref);
 }
@@ -286,8 +268,8 @@ s32 flash_format() {
     mem_w32(A_HDR_SERIAL_LO, 1);
     mem_w32(A_HDR_MAGIC, 0x00080721);
     for (u32 i = 0; i < 8; i++) {
-        mem_w8(A_HDR_TAG1 + i, mem_u8(A_TAG1_SRC + i));
-        mem_w8(A_HDR_TAG2 + i, mem_u8(A_TAG2_SRC + i));
+        mem_w8(A_HDR_TAG1 + i, mem_u8(A_SAVE_TAG1 + i));
+        mem_w8(A_HDR_TAG2 + i, mem_u8(A_SAVE_TAG2 + i));
     }
     mem_w16(A_HDR_CHUNKS, 0);
     mem_w16(A_HDR_KIND, 0x4000);
@@ -295,7 +277,7 @@ s32 flash_format() {
     do {
         mem_w16(A_HDR_FIRST, (u16)page);
         mem_w16(A_HDR_PAGE, (u16)page);
-        mem_copy(A_HDR, A_WR, 128);
+        mem_copy(A_SAVE_HEADER, A_SAVE_WRITE_BUF, 128);
         r = save_page_write((s16)page);
         if (r == 0) return 1;
         page++;
@@ -320,7 +302,7 @@ s32 flash_save_load() {
     do {
         left--;
         chunk = left;
-        r = flash_read_chunk(mem_s16(A_CHUNK_MAP + (u32)((s32)chunk * 2)), chunk, (s16)len);
+        r = flash_read_chunk(mem_s16(A_SAVE_PAGE_INDEX + (u32)((s32)chunk * 2)), chunk, (s16)len);
         if (r == -1) return r;
         len = 120;
     } while (chunk > 0);
@@ -328,7 +310,7 @@ s32 flash_save_load() {
 }
 
 // N64 0x80004EE8: saves the buffer. -1 if none is open. Bumps the 64-bit serial (A_HDR_SERIAL hi:lo), then a full
-// save (flash_save_full, from A_HDR_SECTOR_REF) when the header holds no chunks yet, else an incremental one
+// save (flash_save_full, from A_SAVE_FIRST_PAGE) when the header holds no chunks yet, else an incremental one
 // (flash_save_changed). On -1 it moves on a sector (save_cursor_next_sector) and retries a full save there, up to 4 times
 // until one returns 0; still -1: re-reads the newest header (save_root_find). Always rebuilds the chunk map
 // (save_index_build). Returns 0 / -1.
@@ -342,7 +324,7 @@ s32 flash_save_write() {
     mem_w32(A_HDR_SERIAL, hi);
     mem_w32(A_HDR_SERIAL_LO, lo);
     if (chunks == 0) {
-        r = flash_save_full(mem_s16(A_HDR_SECTOR_REF));
+        r = flash_save_full(mem_s16(A_SAVE_FIRST_PAGE));
     } else {
         r = flash_save_changed();
     }
@@ -519,7 +501,7 @@ s32 int_abs(s32 x) { return x < 0 ? (s32)(0u - (u32)x) : x; }
 // first controller read (func_80034590) and clears A_SI_BUSY. Returns osContInit's result.
 s32 pads_init() {
     for (u32 i = 0; i < 4; i++) {
-        u32 p = A_CONT_PADS + i * 4;
+        u32 p = A_CONT_STATUS + i * 4;
         // g_pads is a host mirror; the word is kept in N64 byte order like the RAM image.
         g_pads[i]._unk00[0] = (u8)(p >> 24);
         g_pads[i]._unk00[1] = (u8)(p >> 16);
@@ -528,17 +510,17 @@ s32 pads_init() {
     }
     osCreateMesgQueue(A_PADS_INIT_STACK_MQ, A_PADS_INIT_STACK_MSG, 1);
     osSetEventMesg(5, A_PADS_INIT_STACK_MQ, 1);
-    s32 r = osContInit(A_PADS_INIT_STACK_MQ, A_CONT_BITS, A_CONT_PADS);
+    s32 r = osContInit(A_PADS_INIT_STACK_MQ, A_PAD_MASK, A_CONT_STATUS);
     func_80034A80(4);
     osCreateMesgQueue(A_SI_MQ, A_SI_MQ_MSGS, 1);
     osSetEventMesg(5, A_SI_MQ, 0);
-    mem_w8(A_RUMBLE_BITS, 0);
+    mem_w8(A_RUMBLE_MASK, 0);
     for (u32 i = 0; i < 4; i++) {
         rumble_probe((s16)i);
-        if (((mem_u8(A_RUMBLE_BITS) >> i) & 1) != 0) func_80039890(A_CONT_PFS + i * 104, 0);
-        mem_w8(A_RUMBLE_44 + i, 0);
-        mem_w8(A_RUMBLE_3C + i, 0);
-        mem_w8(A_RUMBLE_40 + i, 0);
+        if (((mem_u8(A_RUMBLE_MASK) >> i) & 1) != 0) func_80039890(A_CONT_PFS + i * 104, 0);
+        mem_w8(A_RUMBLE_STATE + i, 0);
+        mem_w8(A_RUMBLE_REQ + i, 0);
+        mem_w8(A_RUMBLE_INIT + i, 0);
     }
     func_80034590(A_SI_MQ);
     mem_w8(A_SI_BUSY, 0);

@@ -1,7 +1,7 @@
 // ovl_a (code shared by the menus and modes) colour-indexed texture display-list loaders (0x800DF938-0x800E0C80):
 // a packed offset-table lookup, TLUT + CI texture block loads (gDPLoadTLUT + gDPLoadTextureBlock style), tile set-ups
 // that leave the texel load to the caller, the texture header split, the texture-slot table, and thin wrappers that
-// fetch a texture by resource id and emit one of the loaders. Nothing calls these yet.
+// fetch a texture by resource id and emit one of the loaders.
 //
 // Texture header these read (the data a resource id resolves to): +4 u16 width, +6 u16 height, +8 u8 bits per
 // texel (8 = CI8, anything else is treated as CI4), +10 u16 palette entry count, +16 the palette (RGBA16, count * 2

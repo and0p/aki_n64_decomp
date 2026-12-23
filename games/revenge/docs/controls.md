@@ -2,7 +2,7 @@
 
 Notes from Andrew (2026-11-01), from the GameFAQs guides (six unlockable wrestlers plus the
 THQ Man swap; one more is said to need a GameShark). Not yet checked against the code;
-`input_*` handlers are named in `symbols/revenge/` where matched to World Tour.
+`input_*` handlers are named in `games/revenge/symbols/` where matched to World Tour.
 
 ## Basic controls
 

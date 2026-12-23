@@ -67,7 +67,8 @@ decompiled = "full"
 [[func]]
 addr = 0x8001B550
 name = "mtx_mul4"
-desc = "Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40. [Paired with No Mercy mtx_mul4 (0x80035750) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+desc = "Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40. [Paired with No Mercy mtx_ortho (0x80035750) by identical machine code, and the earlier Revenge -> No Mercy match, likely]"
+notes = "The World Tour pairing is wrong: this writes an orthographic projection (guOrthoF, as No Mercy 0x80035750), whose World Tour counterpart is mtx_ortho (0x8001C7B0); World Tour mtx_mul4 is a matrix product."
 status = "likely"
 pair = [{ game = "worldtour", addr = 0x80002004, method = "call graph (score 1.40)", status = "likely" }, { game = "nomercy", addr = 0x80035750, method = "identical machine code, and the earlier Revenge -> No Mercy match", status = "likely" }]
 
@@ -256,7 +257,7 @@ addr = 0x80009784
 name = "anim_stream_open"
 desc = "Renamed from model_decode_frame_interp (2026-12-13): the code names this address anim_stream_open. Opens animation `anim` from its first frame on wrestler `slot`'s stream: looks up the file, DMAs its first 256 bytes (past the 4-byte header) into the slot's buffer and waits for them, and sets the anim, start frame 0 and read pointer. No Mercy's anim_stream_open double-buffers 98-byte keyframes instead."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x800132D8, method = "decompiled against it (games/revenge/src/rv_model.cpp)", status = "likely" }, { game = "worldtour", addr = 0x8000A42C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "worldtour", addr = 0x8000A42C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void model_decode_frame_interp(s16 slot, s16 anim)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_model.cpp"
@@ -525,9 +526,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800907A0
 name = "hud_text"
-desc = "Writes a HUD text sprite's quad vertices placed at (x, y) by anchors and scales with an r, g, b, a colour, and copies the sprite's texture to the node. The style comes as arguments instead of No Mercy's style record."
+desc = "Writes a HUD text sprite's quad vertices placed at (x, y) by anchors and scales with an r, g, b, a colour, and copies the sprite's display list (+16) to the node. The style comes as arguments instead of No Mercy's style record."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x800F0E78, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }, { game = "worldtour", addr = 0x80092AE4, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "worldtour", addr = 0x80092AE4, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void hud_text(u32 node, u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f32 scale_x, f32 scale_y, u8 r, u8 g, u8 b, u8 a)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ai.cpp"
@@ -574,7 +575,7 @@ addr = 0x80011BB4
 name = "hud_init"
 desc = "Builds the match's loose-object models at match start: eleven scenery objects and six one-part ones, the effect sprite quad (+-40) and its 26 texture frames (files 999-1024, palettes 986-997 then 998, each palette turned to IA16 from channel 1), four object render nodes (display record flagged 0x80) with their 92-byte model records cleared and three 512-byte buffers each, and a second set of four flagged nodes with byte pairs (-1, 2). Same job as No Mercy's arena_props_build with fewer models, four objects instead of seven and no ring/pool/small-quad groups."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x800DDB10, method = "decompiled against it (games/revenge/src/rv_hud_bars.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800952EC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "worldtour", addr = 0x800952EC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void hud_init()"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_hud_bars.cpp"
@@ -1379,9 +1380,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800B8D04
 name = "pin_counts_reset"
-desc = "Resets the referee's pin count at match start (match_tick phase 0): clears byte 0x800EB46E, sets the pinned slot (A_PIN_SLOT byte) to -1, hides the pin count display (hud_count_hide) and sets all four slots' pin clocks at 0x800FAF60 to 0:00. No Mercy's pin_count_reset does one slot; No Mercy's ref_count_reset is an unrelated count-display call for kind 9."
+desc = "Resets the referee's pin count at match start (match_tick phase 0): clears byte 0x800EB46E, sets the pinned slot (A_PIN_SLOT byte) to -1, hides the pin count display (hud_count_hide) and sets all four slots' pin clocks at 0x800FAF60 to 0:00. No Mercy's pin_count_reset does one slot; No Mercy's hud_bell_message_set is an unrelated count-display call for kind 9."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x800E1454, method = "decompiled against it (games/revenge/src/rv_hold.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800B21D0, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "worldtour", addr = 0x800B21D0, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void pin_counts_reset()"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_hold.cpp"
@@ -1832,7 +1833,7 @@ addr = 0x800CDF40
 name = "grapple_timer"
 desc = "The lock-up's clock and input for state_45_lockup_attacker_body: count_timer is cleared when the match is decided or on R pressed (0x10) and counts down; below 0 it plays the break animation by the flags78 kind (3724-3740, mode 1) and returns 2; a finisher input with in_byte sets flags78 0x200000 and returns 1; a move button (A / B / L / C-up under flags78 0x40, else A / B / C-down) writes the move bits plus the held d-pad to `out` and returns 1; L (pressed 0x20) under flags78 0x400 returns 3; else 0."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x8012A648, method = "decompiled against it (games/revenge/src/rv_ladder.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800C46EC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "worldtour", addr = 0x800C46EC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "s16 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ladder.cpp"
@@ -2195,7 +2196,7 @@ addr = 0x800E2400
 name = "input_crowd_weapon"
 desc = "Outside the ring (flags_lo 0x100), C-up (0x08) with the d-pad held toward the crowd faces the side the d-pad gives and starts the crowd-weapon grab (0x7D). Returns 1 when it acted."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x8013D8BC, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800D84A4, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "worldtour", addr = 0x800D84A4, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "u8 input_crowd_weapon(Wrestler *w, u16 buttons, u16 pressed, u16 dpad)"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_stand.cpp"

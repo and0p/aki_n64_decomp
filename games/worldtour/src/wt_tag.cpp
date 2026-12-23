@@ -991,7 +991,8 @@ s32 on_own_corner(Wrestler *w) {
 // N64 0x800DE418: is wrestler w close enough to its partner to tag? Takes the joint-1 (pelvis) distances
 // on the two ground axes, swapped by side (sides 0/2: x then z; sides 1/3: z then x), and is true when
 // the first is under 90 and the second under 80.
-// Revenge: wrestler_bbox (0x800C2B8C) is not this function (it refreshes joint radii); no counterpart decompiled from.
+// Revenge: wrestler_bbox (0x800C2B8C). Not the same function (that one refreshes joint radii); no counterpart
+// decompiled from.
 s32 tag_reach(s16 side, Wrestler *w, Wrestler *partner) {
     f32 first;   // sp+44
     f32 second;  // sp+40

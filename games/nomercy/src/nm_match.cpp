@@ -30,7 +30,7 @@ enum : u32 {
     A_PAUSE_MASK = 0x80151EE0,    // u16: bit per pad that may pause
     A_EE4 = 0x80151EE4,           // u16: cleared at start; not read here
     A_AREA_FADE = 0x80151EE6,     // s16: the black fade back in after an area change runs
-    A_ENTRANCE_WAIT = 0x80151EEC, // u16: frames of match_entrance_running before the screen fades to black (18)
+    A_AREA_EXIT_WAIT = 0x80151EEC, // u16: frames of match_area_exit_running before the screen fades to black (18)
 
     A_MATCH_TRACK = 0x800A10F0,   // u8: the match's music track (set outside the match)
 
@@ -45,7 +45,7 @@ enum : u32 {
     A_CAM_INDEX = 0x80144CA8,     // s32: 0 / 1
     A_FRAME_COUNT = 0x80144CAC,   // u32: drawn frames
     A_HUD_ARG = 0x80158F11,       // u8: hud_init's argument (the low byte of A_WRESTLER_COUNT: the slot count)
-    A_CAM_MODE_SAVED = 0x80159076, // u16
+    A_OPT_REPLAY_OFF_SAVED = 0x80159076, // u16
 
     // Collision segment lists.
     A_SEG_LISTS = 0x8014D06C,     // u32[]: lists of quad pointers, each 0-terminated; the table is 0-terminated
@@ -68,8 +68,8 @@ void match_main() {
 
 // N64 0x800D9990: the start of a match.
 // - Sets the loop's globals (opening fade on after 2 frames, music fade 30, theme delay 90, no track picked).
-// - music_update(0, 2, 0), four rounds of audio_voices_set(3, 2) / gfx_sync_reset, the pads (rumble_reset(0),
-//   read mask 15: all four ports), match_load(0), scene_setup(0), match_setup with the match's arena, the pause menu.
+// - music_update(0, 2, 0), four rounds of audio_voices_stop(3, 2) / gfx_sync_reset, the pads (rumble_reset(0),
+//   read mask 15: all four ports), match_load(0), hand_meshes_load(0), match_setup with the match's arena, the pause menu.
 // - Then clears pause / quit / end and runs on into match_frame.
 // The two are one function in the original (match_frame has no prologue: it uses this one's frame, and returns for
 // it); IDA split it at 0x800D9AB0.
@@ -86,13 +86,13 @@ void match_run() {
     mem_w16(A_MUSIC_TRACK_START, track);
     music_update(0, 2, 0);
     for (u32 i = 0; i < 4; i++) {
-        audio_voices_set(3, 2);
+        audio_voices_stop(3, 2);
         gfx_sync_reset();
     }
     rumble_reset(0);
     pads_read_mask_set(15);
     match_load(0);
-    scene_setup(0);
+    hand_meshes_load(0);
     match_setup(mem_u8(A_MATCH_ARENA));
     pause_menu_init();
     mem_w8(A_PAUSE_PAD_COUNT, 1);
@@ -113,7 +113,7 @@ void match_run() {
 //   first two: there match flag 0x80 ends the loop without a fade):
 //   - the opening white fade (after A_OPEN_DELAY + 1 frames);
 //   - the fade to white at the end (match flag 0x80; done when fade_in_step returns 0);
-//   - while a wrestler drags another out or leaves for another area (match_entrance_running), after 18 frames a
+//   - while a wrestler drags another out or leaves for another area (match_area_exit_running), after 18 frames a
 //     fade to black (32);
 //   - an area change (0x80151EF8) fades to black (48), frees and reloads the match in the new area (match_load(1),
 //     match_setup(0x80151EF4)) and fades back in (A_AREA_FADE);
@@ -122,7 +122,7 @@ void match_run() {
 // - The pause button (Start, 0x1000, on an allowed pad, not at the end or with a wrestler leaving: flags8c 0x8000;
 //   any of 0xF03F ends a 0x2000000 match in 5 frames) and unpause (B or Start, 0x5000, on the pausing pad).
 // - match_draw, then the music: the picked track (held 300 frames after music_selected drops to -1) while the match
-//   runs, the winner's theme (match_rule_slot) 90 frames after it is over.
+//   runs, the winner's theme (match_winner_theme_track) 90 frames after it is over.
 // - The end: unless 0x8000000, an end timer still set without A_MATCH_QUIT (a restart or other pause option) clears
 //   the result cause; sounds stop, music off below track 22. Then voices, rumble, three pad reads, match_unload,
 //   pause_menu_free, match_free, hand_meshes_free.
@@ -131,7 +131,7 @@ void match_frame() {
     mem_w16(A_AREA_REQUEST, 0);
     mem_w16(A_AREA_FADE, 0);
     mem_w32(A_AREA_RELOADING, 0);
-    mem_w16(A_ENTRANCE_WAIT, 18);
+    mem_w16(A_AREA_EXIT_WAIT, 18);
     u32 type = g_match_type;
     if (type & (match_type::Tag | match_type::Elimination)) {
         mem_w8(A_PAUSE_PAD_COUNT, 4);
@@ -178,16 +178,16 @@ void match_frame() {
                     mem_w8(A_MATCH_LOOP_DONE, 1);
                 }
                 bool area = false;
-                if (match_entrance_running()) {
+                if (match_area_exit_running()) {
                     if (mem_s16(A_AREA_REQUEST) != 0) {
                         area = true;
                     } else {
-                        u16 entrance_wait = mem_u16(A_ENTRANCE_WAIT);
+                        u16 entrance_wait = mem_u16(A_AREA_EXIT_WAIT);
                         if (entrance_wait == 0) {
                             rumble_reset(1);
                             fade_in_step(0, 0, 0, 32);
                         } else {
-                            mem_w16(A_ENTRANCE_WAIT, (u16)(entrance_wait - 1));
+                            mem_w16(A_AREA_EXIT_WAIT, (u16)(entrance_wait - 1));
                         }
                     }
                 }
@@ -201,11 +201,11 @@ void match_frame() {
                         hand_meshes_free();
                         mem_w32(A_AREA_RELOADING, 1);
                         match_load(1);
-                        scene_setup(0);
+                        hand_meshes_load(0);
                         match_setup(mem_s32(A_AREA_REQUEST_ARENA));
                         pause_menu_init();
                         mem_w32(A_AREA_RELOADING, 0);
-                        mem_w16(A_ENTRANCE_WAIT, 18);
+                        mem_w16(A_AREA_EXIT_WAIT, 18);
                         rumble_reset(1);
                     }
                 } else if (mem_s16(A_AREA_FADE) != 0) {
@@ -240,11 +240,11 @@ void match_frame() {
                     mem_w16(A_MATCH_END_TIMER, (u16)(end_timer - 1));
                 } else {
                     // The timer stops at 1 (never decremented to 0): every frame from here until the white fade ends
-                    // the loop: music off, match flag 0x80, audio_voices_set(1, 60).
+                    // the loop: music off, match flag 0x80, audio_voices_stop(1, 60).
                     mem_w16(A_MUSIC_TRACK_START, 0);
                     mem_w16(A_MUSIC_TRACK, 0);
                     g_match_flags[1] |= match_flags1::Ended;
-                    audio_voices_set(1, 60);
+                    audio_voices_stop(1, 60);
                 }
             } else if (g_match_type & match_type::Headless) {
                 stop_sfx = true;
@@ -296,7 +296,7 @@ void match_frame() {
                             if (theme_delay > 0)
                                 mem_w8(A_THEME_DELAY, (u8)(theme_delay - 1));
                             else
-                                mem_w16(A_MUSIC_TRACK, (u16)match_rule_slot());
+                                mem_w16(A_MUSIC_TRACK, (u16)match_winner_theme_track());
                         }
                         fade = 8;
                     } else {
@@ -336,11 +336,11 @@ void match_frame() {
         sfx_stop_all(0);
         if (mem_s16(A_MUSIC_TRACK) < 22) {
             music_update(0, 0, 0);
-            audio_voices_set(3, 2);
+            audio_voices_stop(3, 2);
         }
     }
     if (g_match_type & match_type::Demo) {
-        audio_voices_set(3, 4);
+        audio_voices_stop(3, 4);
         gfx_sync_reset();
     }
     rumble_reset(1);
@@ -359,7 +359,7 @@ void match_frame() {
 // - Else the last winning slot in the result cause's bits 0-3 (0x800A10EC); the slot's name (roster_name_id /
 //   roster_name_bank) gives its track (string_get_b).
 // - A name id of 0 or less, no winner, or a track outside 23-79 gives track 22.
-s32 match_rule_slot() {
+s32 match_winner_theme_track() {
     s32 slot = -1;
     if ((g_match_rules & match_rules::Survival) && !(mem_u32(A_RESULT_CAUSE) & result_cause::Slot0Won))
         return 10;
@@ -431,7 +431,7 @@ void match_setup(s32 arena) {
     mem_wf32(A_CAM_PULL, 16.0f);
     arena_build((s16)arena);
     arena_props_build();
-    weapon_models_build();  // 0x8002585C (the old stub called it sub_8002585C)
+    ladder_models_build();  // 0x8002585C (the old stub called it sub_8002585C)
     barrier_update();
     for (u32 i = 0; i < 4; i++) {
         s32 name;
@@ -450,7 +450,7 @@ void match_setup(s32 arena) {
             mem_w32(A_SLOT_POINTS + 20 * i + 4 * k, 0);
         wrestler_model_load(slot, (s16)name, mem_s16(A_MODEL_BANK + 2 * i));
         u32 nodes = A_MODEL_NODES + 6160 * i;
-        camera_floor_snap(nodes, A_SLOT_POINTS + 20 * i);
+        node_floor_place(nodes, A_SLOT_POINTS + 20 * i);
         node_tree_update(nodes);
         wrestler_model_update(slot, 90.0f, 0.0f);
         mem_w8(A_SLOT_LOW_HEALTH + i, 0);
@@ -468,13 +468,13 @@ void match_setup(s32 arena) {
     hud_init(mem_u8(A_HUD_ARG));
     text_layer_build();
     if (mem_u32(A_AREA_RELOADING) == 0)
-        mem_w16(A_CAM_MODE_SAVED, mem_u8(A_OPT_REPLAY_OFF));
+        mem_w16(A_OPT_REPLAY_OFF_SAVED, mem_u8(A_OPT_REPLAY_OFF));
     u8 replay_off;
     if (arena >= arena_id::FirstBackstage || (g_match_type & match_type::Cage) || (g_match_type & (match_type::Singles | match_type::GuestReferee)) != match_type::Singles) {
         camera_mode_set(1);
         replay_off = 1;
     } else {
-        replay_off = (u8)mem_u16(A_CAM_MODE_SAVED);
+        replay_off = (u8)mem_u16(A_OPT_REPLAY_OFF_SAVED);
         mem_w16(A_CAM_MODE, 0);
     }
     mem_w8(A_OPT_REPLAY_OFF, replay_off);
@@ -488,7 +488,7 @@ void match_setup(s32 arena) {
 //   count (frame % slots == the slot's place among the present ones).
 // - Objects unless paused (and, with the HUD hidden, only on frames that show a new recorded frame:
 //   g_frame_bits 0x40000), the rumble patterns and crowd sound, the draw records' depth keys and their sort, the
-//   HUD, the results page, the hand meshes (scene_draw) and the wrestlers' model loading step.
+//   HUD, the results page, the hand meshes (hand_meshes_update) and the wrestlers' model loading step.
 // - gfx_sync, then flips the camera record and counts the frame.
 void match_draw(s32 paused) {
     mem_w8(A_HUD_HIDDEN, (u8)match_hud_hidden());
@@ -525,8 +525,8 @@ void match_draw(s32 paused) {
     scene_depth_update();
     scene_nodes_sort(1);
     hud_draw_all(pause_state);
-    results_page_draw();
-    scene_draw();
+    text_layer_draw();
+    hand_meshes_update();
     wrestler_models_load_tick();
     gfx_sync(A_CAMS + ((u32)mem_s32(A_CAM_INDEX) << 3));
     mem_w32(A_CAM_INDEX, mem_u32(A_CAM_INDEX) ^ 1);
@@ -542,7 +542,7 @@ void match_free() {
         mem_w8(A_SLOT_LOW_HEALTH + i, 0);
     }
     arena_props_free();
-    weapon_models_free();
+    ladder_models_free();
     node_free_buffers(A_FADE_NODE);
     rumble_patterns_stop();
     arena_free();
@@ -610,7 +610,7 @@ void match_load(s32 reload) {
     }
     u32 info[10][4];  // file_read's info records (sp+16, +32, ... +160)
     file_read(info[0], 494, A_GENERIC_MOVES);
-    file_read(info[1], 496, A_STYLE_ANIMS);
+    file_read(info[1], 496, A_MOVE_ANIM_BASES);
     file_read(info[2], 498, A_BUILD_MOVE_VARIANTS);
     file_read(info[3], 499, 0x80090E70);
     file_read(info[4], 500, 0x80091140);
@@ -662,7 +662,7 @@ void match_load(s32 reload) {
 // 64-byte attribute record) and move set (moveset_unpack, which also sets that record's has-move bits)
 // from the roster records (276 bytes each).
 // - In an elimination match (0x4000) the record is team_member's: with line-ups (0x4000000) team_member is the sum
-//   of the line-up counts of the pads before this one and team_size that plus this pad's; else team_member is the
+//   of the line-up counts of the pads before this one and team_end that plus this pad's; else team_member is the
 //   slot.
 // - Otherwise the record is the slot's.
 void match_load_wrestlers() {
@@ -677,7 +677,7 @@ void match_load_wrestlers() {
                 for (s32 j = 0; j < i; j++)
                     sum += mem_u8(A_LINEUP_SIZE + (u32)j);
                 w->team_member = (u8)sum;
-                w->team_size = (u8)(mem_u8(A_LINEUP_SIZE + (u32)i) + sum);
+                w->team_end = (u8)(mem_u8(A_LINEUP_SIZE + (u32)i) + sum);
             } else {
                 w->team_member = (u8)i;
             }

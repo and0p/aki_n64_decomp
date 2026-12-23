@@ -273,7 +273,8 @@ void texture_load(u32 sprite, s16 tex, s16 pal) {
 }
 
 // N64 0x8000C96C: stamps a layer (texture file `tex`, palette file `pal`, both read into temporary heap buffers)
-// onto a slot's 8-bit texture (+32) and palette (+36): the blood marks on a wrestler's textures. Nothing happens
+// onto a slot's 8-bit texture (+32) and palette (+36): a wrestler's layers (layers_stamp, tone_layers_stamp,
+// model_build_head_textures). Nothing happens
 // unless the slot's texture header byte 2 is 1 (8-bit) and both ids are not 0; nothing is written unless the
 // layer's width (1 << header byte 6) equals the slot's (+8) and the slot's height (+10) is at least `yoff`.
 // No Mercy: texture_stamp_layer (0x8000CAF8). This one also requires the slot texture's header byte 2 == 1, and

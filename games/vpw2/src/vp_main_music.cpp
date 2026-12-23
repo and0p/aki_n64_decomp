@@ -6,7 +6,7 @@
 namespace vpw2 {
 
 // N64 0x80003C20: the music master volume music_master_volume_set last set: the signed high byte of the halfword 0x80056FD4
-// (music_master_volume_set stores vol << 8, ORed with 0xFF when non-zero). The name is a misnomer: it is not a track id.
+// (music_master_volume_set stores vol << 8, ORed with 0xFF when non-zero).
 // No Mercy: music_option_volume (0x800181F4). Different code: No Mercy reads its option-volume table by the
 // option byte; this reads back the volume halfword (lhu, then sll 16 / sra 24).
 s16 music_master_volume_get() {
@@ -14,7 +14,7 @@ s16 music_master_volume_get() {
 }
 
 // N64 0x800171DC: clears the four pads' rumble patterns (0x8007FA58, 4 bytes a pad), the bytes 0x8009B0CC[pad] and
-// A_SLOT_LOW_HEALTH. Despite the name these are Rumble Pak patterns, not voices.
+// A_SLOT_LOW_HEALTH.
 // No Mercy: rumble_patterns_clear (0x80018258). No difference found.
 void rumble_patterns_clear() {
     for (u32 i = 0; i < 4; i++) {

@@ -1,6 +1,7 @@
 // Main segment 0x80013FD4-0x80015384: setting up, building and freeing a wrestler's model (wrestler_model_load,
 // wrestler_model_build, wrestler_model_free), the stock bodies' face morph, the render nodes' draw-mode bytes (+24:
 // 0x80 hidden, else a side / camera pick per node) and point_in_ring_area.
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_models.h"
 #include "nm_main_anim_setup.h"
@@ -23,8 +24,6 @@ enum : u32 {
     A_MODELS_FIRST = 0x800484F0,   // u16: nonzero until the first wrestler_model_load clears the per-slot tables
     A_STOCK_BODY15 = 0x8004803C,   // u8[2]: appearance byte 15 of the two stock bodies (5, 8)
     A_STOCK_PARTS = 0x80048040,    // 6 bytes per stock body: u16 +0 (7811 / 7817), s16 +2 (5171 / 5177), u16 +4 (5172 / 5178)
-    A_SHADOW_COPY = 0x8004804C,    // u8[20]: nonzero for the secondary nodes 1-19 that copy the model node's mode byte
-    A_BODY_TYPES = 0x80048A48,     // 2 bytes per appearance byte 0: u16 (to 0x80070D0A), its low byte the build type
     A_LOD_FAR_GAME = 0x80055C40,   // f64 280.0: point_in_ring_area's limit in context 3
     A_LOD_FAR = 0x80055C48,        // f64 280.0: the same limit in other contexts
     A_CAGE_Y = 0x80055C50,         // f64 90.0
@@ -33,29 +32,16 @@ enum : u32 {
     A_CAGE_ZNEG = 0x80055C68,      // f64 -270.0
     A_NODE_Y1 = 0x80055C70,        // f64 90.0
     A_NODE_Y2 = 0x80055C78,        // f64 90.0
-    A_PAIRS = 0x80070D20,          // 16 bytes per slot: two heap buffers (gfx_pool_alloc / gfx_pool_free)
-    A_BODY_TYPE_WORD = 0x80070D0A, // u16 per slot: A_BODY_TYPES[byte 0]
-    A_COSTUME = 0x80070D12,        // s16 per slot: the costume (bank) wrestler_model_set_costume compares
     A_SECOND_PARTS = 0x80070D60,   // 1040 bytes per slot: 20 part records of 52 for the secondary nodes
     A_SECOND_NODES = 0x80071DA0,   // 4400 bytes per slot: 20 secondary render nodes of 220 (N64 RAM, not host)
-    A_DRAW_FLAG = 0x80076260,      // u8 per slot: 1 once wrestler_model_load has run (model_draw_flag_set / _clear)
-    A_NAME_ID = 0x80076264,        // s16 per slot: roster name id (roster_name_id)
-    A_NAME_BANK = 0x8007626C,      // u8 per slot: roster name bank (roster_name_bank)
-    A_NAME_ID2 = 0x80076270,       // s16 per slot: the name wrestler_model_set_costume compares
     A_MORPH_T = 0x80076CC0,        // f32 per slot: the face morph's position, 0-1
     A_MORPH_RATE = 0x80076CD0,     // f32 per slot: added to A_MORPH_T per step
     A_MORPH_FRAMES = 0x80076CE0,   // u16 per slot: frames between steps
     A_MORPH_WAIT = 0x80076CE8,     // u16 per slot: frames left to the next step
     A_FACE_SCALED = 0x80076CF0,    // u8 per slot: 1 while node 20 is scaled to 0.025 (a stock body)
     A_FACE_BUFS = 0x80076CF8,      // u32[2] per slot: heap buffers (model_load_parts' two 2056-byte copies)
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context (game_thread): 1 in a match (ovl_e), 3 in ovl_b (story, entrances), 0 / 2 ovl_c / ovl_d
-    A_APP_BYTE_FLAG = 0x80091CB4,  // u8: 0 while wrestler_model_load builds in context 2, else 1
-    A_PARTS = 0x800A4050,          // 1456 bytes per slot: 28 part records of 52 (part 20, the face, at +0x410)
     A_SLOT_10D9 = 0x800A10D9,      // u8 per slot: cleared by the first wrestler_model_load (unknown)
     A_SPIRIT_COPY = 0x800A84F0,    // u8 per slot: the spirit shown (nm_hud_panels.cpp), 50 at the start
-    A_BLOOD_OFF = 0x800A8970,      // u8: 1 while reloading for an area change: appearance_build then keeps the blood / mark flag 0x20
-    A_RECORDS = 0x800A8980,        // the 624-byte model records, one per slot
-    A_BLOOD_SETTING = 0x801594D8,  // s32: A_AREA_RELOADING, 1 only while the match is reloaded for an area change
 };
 enum : u32 {
     NODE_SIZE = 220, NODES_PER_SLOT = 28, SLOT_NODES = 6160, PART_SIZE = 52, SLOT_PARTS = 1456,
@@ -65,7 +51,7 @@ enum : u32 {
     REC_PART_A0 = 0xA0, REC_PART_A2 = 0xA2, REC_PART_A4 = 0xA4,  // u16: the face slot's mesh / texture ids
 };
 
-inline u32 rec_addr(s32 slot) { return A_RECORDS + REC_SIZE * (u32)slot; }
+inline u32 rec_addr(s32 slot) { return A_MODEL_RECORDS + REC_SIZE * (u32)slot; }
 inline u32 node_addr(s32 slot, s32 k) { return A_MODEL_NODES + SLOT_NODES * (u32)slot + NODE_SIZE * (u32)k; }
 // The host node for an N64 node address in 0x80091CC0 + 6160 x slot (slots 0-3).
 inline ModelNode *node_at(u32 addr) {
@@ -112,45 +98,45 @@ void model_morph_start(s32 slot, f32 rate, s32 frames) {
 //   record k, node_attach_display vertex count 0); allocates the pair buffers (900, 1300); sets the costume.
 // - The 63-byte appearance on the stack: profile_appearance + appearance_unpack for a roster name > 0, else
 //   appearance_fixed with kind 0 (all 63 bytes zero). In context 2 it forces bytes 54 = 1, 9 = 23, 6 = 12 and clears
-//   A_APP_BYTE_FLAG; otherwise byte 9 = 0 and A_APP_BYTE_FLAG = 1.
+//   A_FLAG80_ON; otherwise byte 9 = 0 and A_FLAG80_ON = 1.
 // - 0x800A8970 = 1 during an area-change reload (A_AREA_RELOADING), so appearance_build keeps the mark flag, else 0;
-//   wrestler_model_build with profile_byte1; A_APP_BYTE_FLAG = 1.
+//   wrestler_model_build with profile_byte1; A_FLAG80_ON = 1.
 // - Frees the slot's two A_FACE_BUFS buffers, loads the parts (model_load_parts 0 and 1), inits the 20 secondary
-//   nodes (limb_shadows_init) and sets A_DRAW_FLAG.
+//   nodes (limb_shadows_init) and sets A_MODEL_BUILT.
 void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     u8 app[64];  // sp+24: the 63-byte appearance (sp+24..sp+86)
     if (mem_u16(A_MODELS_FIRST) != 0) {
         mem_w16(A_MODELS_FIRST, 0);
         s32 t2 = (s16)slot;
         for (u32 i = 0; i < 4; i++) {
-            mem_w16(A_NAME_ID + 2u * i, 0xFFFF);
-            mem_w8(A_NAME_BANK + i, 255);
-            mem_w16(A_NAME_ID2 + 2u * i, 0xFFFF);
+            mem_w16(A_ROSTER_NAME_ID + 2u * i, 0xFFFF);
+            mem_w8(A_ROSTER_NAME_BANK + i, 255);
+            mem_w16(A_MODEL_NAME + 2u * i, 0xFFFF);
             mem_w8(A_MODEL_LOAD_STEP + i, (u8)model_load::Loaded);
             mem_w8(A_SLOT_10D9 + i, 0);
             mem_w8(A_SPIRIT_COPY + i, 50);
-            mem_w32(A_PAIRS + 16u * i, 0);
-            mem_w32(A_PAIRS + 8 + 16u * i, 0);
-            mem_w16(A_COSTUME + 2u * i, 0);
+            mem_w32(A_MODEL_POOLS + 16u * i, 0);
+            mem_w32(A_MODEL_POOLS + 8 + 16u * i, 0);
+            mem_w16(A_MODEL_COSTUME + 2u * i, 0);
             for (u32 j = 0; j < 2; j++)  // the same word both times (a1 is not advanced)
                 mem_w32(A_FACE_BUFS + 8u * (u32)t2 + 4u * i, 0);
             mem_w8(A_FACE_SCALED + (u32)t2, 0);
         }
     }
     s32 s = (s16)slot;
-    u32 part = A_PARTS + SLOT_PARTS * (u32)s;
+    u32 part = A_MODEL_PARTS + SLOT_PARTS * (u32)s;
     u32 node = A_MODEL_NODES + SLOT_NODES * (u32)s;
-    mem_w16(A_NAME_ID + 2u * (u32)s, (u16)name);
-    mem_w16(A_NAME_ID2 + 2u * (u32)s, (u16)name);
-    mem_w8(A_NAME_BANK + (u32)s, (u8)bank);
+    mem_w16(A_ROSTER_NAME_ID + 2u * (u32)s, (u16)name);
+    mem_w16(A_MODEL_NAME + 2u * (u32)s, (u16)name);
+    mem_w8(A_ROSTER_NAME_BANK + (u32)s, (u8)bank);
     for (u32 k = 0; k < NODES_PER_SLOT; k++) {
         node_sprite_init(node, part, 4, 0.0f, 0.0f, 0.0f);
         node_attach_display(node, 0);
         part += PART_SIZE;
         node += NODE_SIZE;
     }
-    gfx_pool_alloc(A_PAIRS + 16u * (u32)s, 900, 1300);
-    mem_w16(A_COSTUME + 2u * (u32)s, (u16)bank);
+    gfx_pool_alloc(A_MODEL_POOLS + 16u * (u32)s, 900, 1300);
+    mem_w16(A_MODEL_COSTUME + 2u * (u32)s, (u16)bank);
     if ((s16)name > 0)
         appearance_unpack(profile_appearance((s16)name, (s16)bank), app);
     else
@@ -159,18 +145,18 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
         app[54] = 1;
         app[9] = 23;
         app[6] = 12;
-        mem_w8(A_APP_BYTE_FLAG, 0);
+        mem_w8(A_FLAG80_ON, 0);
     } else {
         app[9] = 0;
-        mem_w8(A_APP_BYTE_FLAG, 1);
+        mem_w8(A_FLAG80_ON, 1);
     }
-    if (mem_u32(A_BLOOD_SETTING) != 0)
-        mem_w8(A_BLOOD_OFF, 1);
+    if (mem_u32(A_AREA_RELOADING) != 0)
+        mem_w8(A_KEEP_FLAG20, 1);
     else
-        mem_w8(A_BLOOD_OFF, 0);
+        mem_w8(A_KEEP_FLAG20, 0);
     s32 pb = profile_byte1((s16)name, (s16)bank);
     wrestler_model_build(s, app, (s16)pb);
-    mem_w8(A_APP_BYTE_FLAG, 1);
+    mem_w8(A_FLAG80_ON, 1);
     for (u32 i = 0; i < 2; i++) {
         u32 p = A_FACE_BUFS + 8u * (u32)s + 4u * i;
         if (mem_u32(p) != 0) {
@@ -182,7 +168,7 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     model_load_parts(rec, (s16)s, 0);
     model_load_parts(rec, (s16)s, 1);
     limb_shadows_init(A_SECOND_NODES + SECOND_NODES * (u32)s, A_SECOND_PARTS + SECOND_PARTS * (u32)s);
-    mem_w8(A_DRAW_FLAG + (u32)s, 1);
+    mem_w8(A_MODEL_BUILT + (u32)s, 1);
 }
 
 // N64 0x80014494: the per-frame update of a wrestler's 20 secondary nodes (limb_shadows_place with the two floats, then
@@ -227,7 +213,7 @@ void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
     u16 frames = mem_u16(A_MORPH_FRAMES + 2u * (u32)s2);
     mem_w16(A_MORPH_WAIT + 2u * (u32)s2, frames);
     // a3 = frames is also passed; mesh_morph_lerp does not read it.
-    mesh_morph_lerp(s2, A_PARTS + 20 * PART_SIZE + SLOT_PARTS * (u32)s2, tt);
+    mesh_morph_lerp(s2, A_MODEL_PARTS + 20 * PART_SIZE + SLOT_PARTS * (u32)s2, tt);
 }
 
 // N64 0x80014678: frees wrestler `slot`'s model: name id / name id 2 -1 and bank 255, each of the 28 render nodes
@@ -235,18 +221,18 @@ void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
 // and the two A_FACE_BUFS buffers.
 void wrestler_model_free(s32 slot) {
     s32 s = (s16)slot;
-    u32 part = A_PARTS + SLOT_PARTS * (u32)s;
+    u32 part = A_MODEL_PARTS + SLOT_PARTS * (u32)s;
     u32 node = A_MODEL_NODES + SLOT_NODES * (u32)s;
-    mem_w16(A_NAME_ID + 2u * (u32)s, 0xFFFF);
-    mem_w8(A_NAME_BANK + (u32)s, 255);
-    mem_w16(A_NAME_ID2 + 2u * (u32)s, 0xFFFF);
+    mem_w16(A_ROSTER_NAME_ID + 2u * (u32)s, 0xFFFF);
+    mem_w8(A_ROSTER_NAME_BANK + (u32)s, 255);
+    mem_w16(A_MODEL_NAME + 2u * (u32)s, 0xFFFF);
     for (u32 k = 0; k < NODES_PER_SLOT; k++) {
         node_buffers_free(node, part);
         part += PART_SIZE;
         node += NODE_SIZE;
     }
     limb_shadows_free(A_SECOND_NODES + SECOND_NODES * (u32)s, A_SECOND_PARTS + SECOND_PARTS * (u32)s);
-    gfx_pool_free(A_PAIRS + 16u * (u32)s);
+    gfx_pool_free(A_MODEL_POOLS + 16u * (u32)s);
     for (u32 i = 0; i < 2; i++) {
         u32 p = A_FACE_BUFS + 8u * (u32)s + 4u * i;
         if (mem_u32(p) != 0) {
@@ -292,7 +278,7 @@ s32 point_in_ring_area(f32 x, f32 z) {
 //   12, 21 = byte 18, 24 = 12, 27 = 54 = 55 = 0. A match sets record flag 0x02. With flag 0x02 (now or
 //   already) the face slot's ids +0xA0 / +0xA4 / +0xA2 come from A_STOCK_PARTS[i] (+4, +0, +0 + 1), i the last
 //   body whose byte 15 matched (0 if none).
-// - model_nodes_build, model_part_bounds, model_size_set (profile_byte), the build type from A_BODY_TYPES[byte 0]
+// - model_nodes_build, model_part_bounds, model_size_set (profile_byte), the build type from A_BODY_BUILD[byte 0]
 //   (model_build_set) and its word into A_BODY_TYPE_WORD.
 // - In context 3: a stock body loads its face morph sets (mesh_morph_load with A_STOCK_PARTS[i] +2 / +4), scales
 //   node 20 (the face) to 0.025, writes the face vertices at position 0 and sets A_FACE_SCALED; any other body
@@ -302,7 +288,7 @@ void wrestler_model_build(s32 slot, u8 *app, s32 profile_byte) {
     if (app == nullptr)
         return;
     s32 s = (s16)slot;
-    gfx_pool_reset(A_PAIRS + 16u * (u32)s);
+    gfx_pool_reset(A_MODEL_POOLS + 16u * (u32)s);
     u32 rec = rec_addr(s);
     appearance_build(app, rec);
     if (mem_u8(A_CONTEXT) == 3) {
@@ -336,14 +322,14 @@ void wrestler_model_build(s32 slot, u8 *app, s32 profile_byte) {
     model_nodes_build(rec, (s16)s);
     model_part_bounds((s16)s);
     model_size_set((s16)s, (s16)profile_byte);
-    model_build_set((s16)s, mem_s8(A_BODY_TYPES + 1 + 2u * (u32)(s32)(s8)app[0]));
-    mem_w16(A_BODY_TYPE_WORD + 2u * (u32)s, mem_u16(A_BODY_TYPES + 2u * (u32)(s32)(s8)app[0]));
+    model_build_set((s16)s, mem_s8(A_BODY_BUILD + 1 + 2u * (u32)(s32)(s8)app[0]));
+    mem_w16(A_BODY_TYPE_WORD + 2u * (u32)s, mem_u16(A_BODY_BUILD + 2u * (u32)(s32)(s8)app[0]));
     if (mem_u8(A_CONTEXT) != 3)
         return;
     f32 *face = node_at(node_addr(s, 20))->local;  // 0x80092E0C + 6160 x slot: node 20's local matrix
     if (mem_u8(rec + REC_FLAGS) & 0x02) {
         u32 t = A_STOCK_PARTS + 6u * (u32)s3;
-        u32 fpart = A_PARTS + 20 * PART_SIZE + SLOT_PARTS * (u32)s;  // 0x800A4460: part record 20 (the face)
+        u32 fpart = A_MODEL_PARTS + 20 * PART_SIZE + SLOT_PARTS * (u32)s;  // 0x800A4460: part record 20 (the face)
         mesh_morph_load((s16)s, fpart, mem_s16(t + 2), mem_s16(t + 4));
         mtx_scale(face, 0.025f, 0.025f, 0.025f);  // 0x3CCCCCCD
         // a3 is whatever mtx_scale left; mesh_morph_lerp does not read it.
@@ -375,7 +361,7 @@ void model_nodes_set_b26(s32 slot, s32 v) {
 // N64 0x80014E44: sets the draw mode byte (+24) of the slot's render nodes 1-27 to `mode` (wrestler_model_visible
 // passes node 1's own byte with bit 0x80 set to hide, cleared to show); node 20 (the face) is forced to 0x80 when it
 // has no parent, node 4 always. Then the secondary nodes 1-19 copy their model node's byte where
-// A_SHADOW_COPY[k] is nonzero, else get 0x80.
+// A_SHADOW_KIND[k] is nonzero, else get 0x80.
 void wrestler_nodes_mode_set(s32 slot, u8 mode) {
     s32 s = (s16)slot;
     for (s32 k = 1; k < 28; k++)
@@ -385,7 +371,7 @@ void wrestler_nodes_mode_set(s32 slot, u8 mode) {
     node_mode(node_addr(s, 4)) = 128;  // 0x80092048
     for (s32 k = 1; k < 20; k++) {
         u32 second = A_SECOND_NODES + SECOND_NODES * (u32)s + NODE_SIZE * (u32)k + 24;  // 0x80071DB8
-        if (mem_u8(A_SHADOW_COPY + (u32)k) != 0)
+        if (mem_u8(A_SHADOW_KIND + (u32)k) != 0)
             mem_w8(second, node_mode(node_addr(s, k)));
         else
             mem_w8(second, 128);
@@ -484,14 +470,14 @@ store:
     node_mode(node) = (u8)mode;
 }
 
-// N64 0x80015364: A_DRAW_FLAG[slot] = 1 (the slot is not narrowed).
+// N64 0x80015364: A_MODEL_BUILT[slot] = 1 (the slot is not narrowed).
 void model_draw_flag_set(s32 slot) {
-    mem_w8(A_DRAW_FLAG + (u32)slot, 1);
+    mem_w8(A_MODEL_BUILT + (u32)slot, 1);
 }
 
-// N64 0x80015378: A_DRAW_FLAG[slot] = 0.
+// N64 0x80015378: A_MODEL_BUILT[slot] = 0.
 void model_draw_flag_clear(s32 slot) {
-    mem_w8(A_DRAW_FLAG + (u32)slot, 0);
+    mem_w8(A_MODEL_BUILT + (u32)slot, 0);
 }
 
 }  // namespace nm

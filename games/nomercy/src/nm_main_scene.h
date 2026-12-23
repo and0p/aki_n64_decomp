@@ -12,7 +12,7 @@ void tint_byte_split(u32 prim, u32 env, u32 v);                 // 0x800018E0
 void tint_set(u32 buf, u32 idx, const u8 *rgba);                // 0x80001918
 void tints_reset();                                             // 0x80001A04
 void tint_set_current(u32 idx, const u8 *rgba);                 // 0x80001A78
-void light_set(u32 nodes, u32 dir, s32 a2, s32 a3);             // 0x80001AA4
+void light_set(u32 nodes, u32 pos, s32 a2, s32 a3);             // 0x80001AA4
 void node_tree_light(u32 node);                                 // 0x80001B10
 s32 view_x_less(u32 a, u32 b);                                  // 0x8000214C: 1 when a projects left of b
 void scene_depth_update();                                          // 0x800022D8

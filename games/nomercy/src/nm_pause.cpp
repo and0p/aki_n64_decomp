@@ -32,9 +32,9 @@ enum : u32 {
     A_OPT_CAMERA = 0x800A946B,      // u8: the camera mode the menu starts from
 };
 
-// The menu's sound: sfx_play, then audio_sfx_start on the handle it returns with 0 (ids 1029 confirm, 1030 move,
+// The menu's sound: sfx_play, then sfx_reverb_set on the handle it returns with 0 (ids 1029 confirm, 1030 move,
 // 1036 the pause sound, as the sites use them).
-void pause_sfx(s32 id) { audio_sfx_start(sfx_play(id), 0); }
+void pause_sfx(s32 id) { sfx_reverb_set(sfx_play(id), 0); }
 
 // Rows 4 (camera) and 5 are open in a singles match (type 0x1000) without cage
 // (0x10000) or guest referee (0x80000), while 0x800A8968 is below 10.
@@ -196,7 +196,7 @@ void pause_menu_init() {
     node_attach_display(A_PAUSE_NODE, 0);
     draw_list_add_unique(A_PAUSE_NODE);
     f32 ortho[16], view[16], view_ortho[16];
-    mtx_mul4(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+    mtx_ortho(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
     mtx_mul(view, ortho, view_ortho);  // the original writes the product straight into the node's matrix
     for (u32 i = 0; i < 16; i++)

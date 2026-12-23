@@ -3,6 +3,7 @@
 // session loop (set-up, the per-frame tick until the partner says done, teardown), the frame timer, the menu pad
 // reader with key repeat, a looped menu sound, the 175-bit save flag block 0x800BD910 and the 9 flag tables that
 // filter lists by it.
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_ovla_01.h"
 #include "nm_libultra.h"
@@ -29,8 +30,6 @@ namespace {
 
 enum : u32 {
     // Main segment.
-    A_CONTEXT = 0x80097FD8,       // u8: the game's context, set by game_thread per overlay pair (3 ovl_b, 0 ovl_c,
-                                  // 2 ovl_d, 1 the match ovl_e; nm_main_objects_draw.cpp game_thread)
     A_ITEM_FLAGS = 0x800BD910,    // u8[25]: 175 flag bits (bit n in byte n / 8, bit n % 8); a copy of the save's
                                   // block at save buffer + 27495 (ovla_800E2C7C / ovla_800E2C44)
     A_PADS = 0x8009EDA0,          // g_pads (Pad[4], 12 bytes each; host mirror)
@@ -53,7 +52,7 @@ enum : u32 {
     A_ITEM_TABLE = 0x80103870,    // the loaded flag table (at most 1024 bytes): records of three big-endian s16
                                   // (key, sub, flag); sub -1 = a record for the key itself; ends with all three < 0
     A_PAD_SEL_SEEN = 0x801059F4,  // s32: last A_PAD_SEL seen (-1 at set-up); a change clears the repeat timers
-    A_PAD_SEL = 0x80104CFC,       // s32: the pad the menus read: 0-3 that decomp, 4+ pads_merge (5 all four)
+    A_PAD_SEL = 0x80104CFC,       // s32: the pad the menus read: 0-3 that port, 4+ pads_merge (5 all four)
     A_FRAMES = 0x801059E0,        // the two 8-byte frame records drawn alternately (gfx_sync)
     A_SCENE_ROOT = 0x80105900,    // the scene's node tree root (node_tree_update)
     A_REPEAT_TIMERS = 0x80106328, // u8[4][16]: per pad and button, the key-repeat timer
@@ -74,7 +73,7 @@ enum : u32 {
 constexpr u32 NODE_SIZE = 220;
 constexpr u32 SLOT_NODES = 6160;
 
-// Pad word +0: the address of the decomp's OSContStatus (pads_init), kept in N64 byte order in the host mirror.
+// Pad word +0: the address of the port's OSContStatus (pads_init), kept in N64 byte order in the host mirror.
 u32 pad_status_addr(s32 i) {
     const u8 *b = g_pads[i]._unk00;
     return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | (u32)b[3];
@@ -100,7 +99,7 @@ u8 context() { return mem_u8(A_CONTEXT); }
 void ovla_entry() { ovla_run(); }
 
 // N64 0x800D997C: one session of a menu-side overlay pair. anim_index_build; music_update(-1, 0, 0) (stop);
-// gfx_sync_reset; ovla_setup; scene_setup(1) (the hand meshes); ovla_scene_build; gfx_sync_reset; then
+// gfx_sync_reset; ovla_setup; hand_meshes_load(1) (the hand meshes); ovla_scene_build; gfx_sync_reset; then
 // ovla_frame until it returns nonzero (the partner overlay is done; it has already run ovla_session_end);
 // gfx_sync_end, gfx_sync_reset, ovla_scene_free, gfx_sync_reset, hand_meshes_free.
 void ovla_run() {
@@ -108,7 +107,7 @@ void ovla_run() {
     music_update(-1, 0, 0);
     gfx_sync_reset();
     ovla_setup();
-    scene_setup(1);
+    hand_meshes_load(1);
     ovla_scene_build();
     gfx_sync_reset();
     while (ovla_frame() == 0) {
@@ -424,7 +423,7 @@ s32 frames_elapsed() {
 // A_FRAME_INDEX); node_tree_update(A_SCENE_ROOT); ovla_800DEA70 unless context 2; barrier_update; ovla_800E6274(slot,
 // A_FRAME_COUNT) for slots 0-3; objects_draw; arena_tick unless context 0; scene_depth_update; scene_nodes_sort(1);
 // unless context 2, ovla_800DEC8C(wrestlers_mean_depth(), A_DEPTH_ARG); A_FRAMES_ELAPSED = frames_elapsed() (waits
-// for the gfx thread); ovla_800E6EBC; ovla_800DF744; scene_draw; gfx_sync(the frame record); then A_LAST_FB = the
+// for the gfx thread); ovla_800E6EBC; ovla_800DF744; hand_meshes_update; gfx_sync(the frame record); then A_LAST_FB = the
 // record's word +0, A_FRAME_INDEX ^= 1, A_DRAWS += 1.
 void ovla_frame_draw() {
     if (context() != 2)
@@ -447,7 +446,7 @@ void ovla_frame_draw() {
     mem_w32(A_FRAMES_ELAPSED, (u32)frames_elapsed());
     ovla_800E6EBC();
     ovla_800DF744();
-    scene_draw();
+    hand_meshes_update();
     gfx_sync(A_FRAMES + 8u * mem_u32(A_FRAME_INDEX));
     u32 idx = mem_u32(A_FRAME_INDEX);
     u32 fb = mem_u32(A_FRAMES + 8u * idx);

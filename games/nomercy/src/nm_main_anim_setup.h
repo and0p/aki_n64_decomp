@@ -28,7 +28,7 @@ f32 anim_turn_deg(s16 anim);                                           // 0x8001
 u32 anim_slot_event(s16 slot);                                         // 0x80011AE8
 void anim_records_load();                                              // 0x80011B68
 void anim_records_free();                                              // 0x80011BAC
-u32 anim_events_ptr(s16 anim);                                         // 0x80011D30 (symbol anim_record)
+u32 anim_events_ptr(s16 anim);                                         // 0x80011D30
 void anim_system_init();                                               // 0x80011D64
 void anim_system_free();                                                   // 0x80011EE0
 void model_part_bounds(s16 slot);                                      // 0x80011FB8

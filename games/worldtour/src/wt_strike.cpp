@@ -8,10 +8,10 @@ namespace wt {
 // turn of the angle from a to b, inclusive), else 2; 4 when b faces a (b's facing within a quarter
 // turn of the angle from a to b turned half round, i.e. b faces a), else 8. The angle is between the two
 // pelvis points (point_120).
-// Revenge: relative_facing (0x800C4610). A different function: Revenge's clears and sets the defender's
-// from-behind bits (flags_lo / hit_flags) from the attacker's facing (reversed for some moves) half way
-// toward the defender; this one only measures and returns the bits (no flags written, no move test), with
-// both tests inclusive of 1024 (Revenge: < 1024).
+// Revenge: relative_facing (0x800C4610). Not the same function: Revenge's clears and sets the defender's from-behind
+// bits (flags_lo / hit_flags) from the attacker's facing (reversed for some moves) half way toward the defender; this
+// one only measures and returns the bits (no flags written, no move test), with both tests inclusive of 1024 (Revenge:
+// < 1024).
 // - vec_xz_dist_angle from a's point_120 to b's into a stack record {dx, dist, dz, angle}.
 // - |angle_diff(a->facing, angle)| <= 1024: bit 1, else bit 2.
 // - |angle_diff(b->facing, angle + 2048)| <= 1024: bit 4, else bit 8.
@@ -90,8 +90,8 @@ void state_2A_off_balance() {
 // N64 0x800ACD3C: state 0x2B, flipping a downed opponent over (the attacker's side; input_cup_opponent
 // starts it): a wrapper that calls the body (state_2B_flip_downed_opponent_attacker_body, 0x800DAF50) and
 // returns.
-// Revenge: state_2F_knocked_back (0x800A2A70). Wrong pairing: Revenge's is the knocked-back body; this
-// handler only calls state_2B_flip_downed_opponent_attacker_body, whose own pairing is Revenge's
+// Revenge: state_2F_knocked_back (0x800A2A70). Not the same function: Revenge's is the knocked-back body; this handler
+// only calls state_2B_flip_downed_opponent_attacker_body, whose own pairing is Revenge's
 // state_30_flip_downed_opponent_attacker_body (0x800C8188), so the counterpart is Revenge's state 0x30 wrapper.
 void state_2B_flip_downed_opponent_attacker() {
     state_2B_flip_downed_opponent_attacker_body();

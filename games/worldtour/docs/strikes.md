@@ -68,7 +68,7 @@ Run every frame of the strike; returns the wrestler hit, or -1.
 All distances go through `vec_xz_dist_angle`, so they are **horizontal (x/z) only**; height
 is ignored (a strike aimed high can hit a crouching opponent, as long as the limb reaches).
 
-The weapon swing (mode 3) tests the weapon's tip (`sub_800D8210`) against the same two points.
+The weapon swing (mode 3) tests the weapon's tip (`weapon_tip_point`) against the same two points.
 
 ### Joint radii (`joint_radii_init`, `0x800C9680`)
 
@@ -97,7 +97,7 @@ model loads: each joint's mesh extent in x or z (the larger) times a per-joint f
 
 Otherwise the hit lands. The receiver's `hit_info` (+0x028) gets the kind, BACK_HIT (0x800)
 and the **height** from the attacker's `hit_reaction`: 0–1 high (0x800000), 2 and 5 middle
-(0x1000000), 3–4 low (0x2000000). The damage is applied (`sub_800A7018`), then
+(0x1000000), 3–4 low (0x2000000). The damage is applied (`strike_stat_count`), then
 `move_aftermath_check` (bleeding / TKO, `match_end.md`).
 
 ### Choosing the reaction
@@ -162,7 +162,7 @@ the blocker catches it:
 - N is `0x800E7950[header byte 0x18]` (byte 0x19 against the far strikes 120/121 when the
   attacker lacks trait bit 1): **3 frames for values 0–2, none for 3–5**. On frame 3 it is a coin
   flip (`chance_check(500)`). So it is a just-frame block: press R right as the blow arrives.
-- On a catch: sound 279, `sub_800A7158`, both wrestlers are linked, and they go to **states
+- On a catch: sound 279, `move_use_count_strike_total`, both wrestlers are linked, and they go to **states
   0x51 / 0x52** (blocker / attacker), or 0x6B / 0x6C when the strike was slot 131. Which strike
   was caught is recorded in the blocker's `state51_flags` (+0x030: 5 → 0x100, 6 → 0x200,
   123 → 4, 124 → 8, 125 → 0x10, 126 → 0x20, 128 → 0x40, 131 → 0x80; 1 = a far tap strike
@@ -186,7 +186,7 @@ they are these counters. The damage is applied at the end of the move, and
 `move_aftermath_check` runs on the striker.
 
 Slot 131 (a strike from the apron at someone on the floor) caught from the floor goes to
-states 0x6B / 0x6C instead: a scripted pull (`sub_800C4CC8` / `sub_800C515C`, per-slot data
+states 0x6B / 0x6C instead: a scripted pull (`floor_grapple_anim` / `scripted_slide_step`, per-slot data
 at `0x800F06EC`) with animations 3383/3385/3391/3393 and damage from generic moves 30–32.
 
 ## Open questions

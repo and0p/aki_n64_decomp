@@ -82,7 +82,7 @@ tail:
 //   3 + 3 sprites there), 15 + 15 sprites (No Mercy 12 pairs), 20 pairs at 0x8015D138 and 4 sprites at 0x8015D1D8
 //   (No Mercy two entrance title sprites), the rules-0x10000 32 pairs, and the tail (clears, node hides, 4 sprites);
 // - 2 pairs at 0x8015C318 (No Mercy 4);
-// - the last per-slot sprite is one fixed address (No Mercy steps the face sprite by 52);
+// - the last per-slot sprite is one fixed address (No Mercy steps the name sprite by 52);
 // - no hud_msg_quads_free at the end.
 // In this order:
 // - the five clock glyph nodes (0x80159CA0, 220 apart) with node_free_buffers;
@@ -155,7 +155,7 @@ void hud_free_nodes() {
         sprite_free(A_BADGE_SPECIAL_SPRITES + 52 * i);
         sprite_free(A_BADGE_EMPTY_SPRITES + 52 * i);
         sprite_free(A_MARK_SPRITES + 52 * i);  // marker
-        // ? the same address every pass (the asm reloads the constant; No Mercy steps its face sprite by 52)
+        // ? the same address every pass (the asm reloads the constant; No Mercy steps its name sprite by 52)
         sprite_free(A_BLINK_SPRITE);
     }
     mem_w32(A_MSG_PTR, 0);  // compared with 0x801517A0 by hud_draw_all
@@ -189,7 +189,7 @@ void hud_panel_copy_template(u8 slot) {
 // N64 0x800ECD08: places the panels.
 // No Mercy: hud_slots_layout (0x800DEAB0).
 // - The place choice is by slot count (< 3: 1, 3 for slots 0 / 1 only), not by g_match_type 0x1000 / 0x28000.
-// - No second panel part (No Mercy's 0.95 x 0.6 "face" draw).
+// - No name draw (No Mercy draws the name at 0.95 x 0.6).
 // - The marker has a new g_match_rules 0x10000 variant (other x table, y 32, anchors 0.5, two byte writes, hidden).
 // - The place of each slot (record byte +0, records 0x8015B7D8, 12 bytes): with fewer than 3 slots in use
 //   (u16 0x8015D788) slot 0 -> 1 and slot 1 -> 3, otherwise slot i -> i.
@@ -296,13 +296,14 @@ static u32 panels_mark_blend(u32 channel, f32 progress, f32 target) {
 // No Mercy: hud_panels_draw (0x800DEDE0).
 // - Palette choice: the triple threat / elimination test is g_match_type 0x400 (not 0xC000) and there is no
 //   guest-referee (0x80000) adjustment in either branch.
-// - The badge has no flags8c 0x800 case and the SPECIAL badge picks between two sprites by flags_ee 8.
-// - Only the bar node is re-shown with the frame (No Mercy also shows the second panel part).
-// - The marker section is different: no result-up or 0x800A8968 tests, the cage / ladder climb blink (g_match_type
+// - The badge has no flags8c 0x800 case and the spirit-100 (finisher-mode)
+//   badge picks between two sprites by flags_ee 8.
+// - Only the bar node is re-shown with the frame (No Mercy also shows the name).
+// - The marker section is different: no result-up or 0x800A8968 tests, the cage-top / ladder-prize blink (g_match_type
 //   0x110000) is replaced by a g_match_rules 0x10000 texture pop-in, and a strike-exchange count indicator is new.
 // Panel slot records are 12 bytes at 0x8015B7D8 (u8 +0 the place in bits 0-1 and the spirit marker in bits 6-7,
-// +1 badge blink counter, +2 bounce phase, +3 marker frames left, s16 +4 the spirit shown, +6 the SPECIAL frames
-// left); 0x8015D788 (u16) panels in use.
+// +1 badge blink counter, +2 bounce phase, +3 marker frames left, s16 +4 the spirit shown, +6 the
+// finisher-mode frames left); 0x8015D788 (u16) panels in use.
 // - Step 1, palettes:
 //   - With 3 or more panels: the slots in play (wrestlers_status_bits & 0xF) are saved to 0x8015D786 on a change;
 //     each slot's palette is, with g_match_type 0x400, controller word (0x800A24B0) * 2 + in-play bit, else
@@ -312,12 +313,13 @@ static u32 panels_mark_blend(u32 channel, f32 progress, f32 target) {
 //   - A changed palette is copied in (8 words).
 // - Step 2, per slot: the spirit (hud_spirit_value), its rise / fall marker (6 frames), the copy at 0x800A3178, the
 //   bar colour (blue-green-red by sqrt, blended toward a flash colour while the marker runs, halved for a slot out
-//   of play with 3+ panels), the bounce, the badge (spirit 100: the SPECIAL badge, one of two sprites by flags_ee 8,
-//   blinking under 150 frames left; spirit 0: the empty badge; else hidden) and the spirit bar.
+//   of play with 3+ panels), the bounce, the badge (spirit 100, finisher mode: its badge, one of
+//   two sprites by flags_ee 8, blinking under 150 frames left; spirit 0: the empty badge; else hidden) and the
+//   spirit bar.
 // - Step 3: the frame node shown again (with the bar) if it was hidden.
 // - Step 4, marker (node 0x8015C328): with g_match_rules 0x10000, a 60-frame pop-in of a texture picked by the
-//   wrestler's word +0x30C (while s16 +0x18 is not -1) each time that value changes; otherwise the apron-walk marker
-//   on 8 frames of 16 (counter 0x80159B04 & 8 clear) while apron_walk_dpad.
+//   wrestler's word +0x30C (while s16 +0x18 is not -1) each time that value changes; otherwise the marker of an
+//   illegal man allowed into the ring (apron_walk_dpad), on 8 frames of 16 (counter 0x80159B04 & 8 clear).
 // - Step 5, strike-exchange count (node 0x8015CDC8): while the slot is in state 0x5A its aux_timer (blows left)
 //   picks the texture; drawn when it changes to a positive value and the node was hidden; hidden at 0 or below.
 // - Last, the counter 0x80159B04 counts up.
@@ -458,7 +460,7 @@ void hud_panels_draw(s32 unused) {
             style.r = style.g = style.b = style.a = 255;
             panels_node_show(A_BADGE_NODE_DISP + node_off);
             if (mem_s16(rec + 4) == 100) {
-                // SPECIAL badge, centred, 2 down; the sprite by flags_ee & 8.
+                // The finisher-mode badge, centred, 2 down; the sprite by flags_ee & 8.
                 u32 sprite = is_special_alt_badge((s32)slot) ? A_BADGE_SPECIAL_ALT_SPRITES + sprite_off : A_BADGE_SPECIAL_SPRITES + sprite_off;
                 f64 bounce_double = (f64)(s16)bounce;
                 style.y = (s16)(style.y + 2);
@@ -468,7 +470,7 @@ void hud_panels_draw(s32 unused) {
                 style.scale_y = (f32)(bounce_double * 0.02 + 0.8);
                 hud_text(A_BADGE_NODES + node_off, sprite, &style);
                 bounce = 10;
-                if (mem_s16(rec + 6) < 150) {  // under 150 SPECIAL frames left: blink
+                if (mem_s16(rec + 6) < 150) {  // under 150 finisher-mode frames left: blink
                     if (mem_u8(rec + 1) == 0)
                         panels_node_hide(A_BADGE_NODE_DISP + node_off);
                     s16 seconds_left = (s16)(mem_s16(rec + 6) / 60);
@@ -516,7 +518,7 @@ void hud_panels_draw(s32 unused) {
 
         // Marker (node 0x8015C328, hide word 0x8015C33C; sprite 0x8015C698).
         if (!(g_match_rules & match_rules::PointRule)) {
-            // Apron-walk marker: 8 frames of 16.
+            // Marker of an illegal man allowed into the ring: 8 frames of 16.
             if (!(mem_u32(0x80159B04) & 8) && apron_walk_dpad((s32)slot))
                 panels_node_show(A_MARK_NODE_DISP + node_off);
             else

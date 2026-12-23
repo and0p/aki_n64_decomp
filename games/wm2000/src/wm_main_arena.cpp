@@ -7,7 +7,7 @@ namespace wm2000 {
 
 // N64 0x800E3F04: at match end: drops the text layer's current list (0x801540D0 = 0), releases the banner's text
 // (0x801551AC) and the second record's text (0x801551BC) when there are any, then all texts (0x80009780).
-// No Mercy: arena_free (0x8001B39C) is the wrong pairing: this is No Mercy's match_texts_free (0x800DBD10), with
+// No Mercy: arena_free (0x8001B39C). Not the same function: this is No Mercy's match_texts_free (0x800DBD10), with
 // banner_text_free and text_layer_b_free written inline (as VPW2's match_texts_free). Nothing here frees the arena.
 void match_texts_free() {
     u32 text = mem_u32(A_BANNER_REC + 8);  // banner record +8: its text (No Mercy's A_BANNER_TEXT)

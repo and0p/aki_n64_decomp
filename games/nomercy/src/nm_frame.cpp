@@ -1,5 +1,6 @@
 // The match frame: match_tick and the per-frame match rules around the wrestler updates (run-ins,
 // the pin count, the clocks, the count-out, the fall causes).
+#include "nm_globals.h"
 #include "nm_strings.h"
 
 namespace nm {
@@ -286,7 +287,7 @@ s32 countout_tick(s32 op) {
         mem_w32(A_COUNTOUT_SHOWN, 0);
         mem_w8(A_COUNTOUT, mem_u8(A_COUNTOUT) & (u8)~countout_flags::Counting);
         mem_w32(A_COUNTOUT_LEFT, (u32)left);
-        host_hud("hud_countout_show", 0, 0);
+        host_hud("hud_countout_hide", 0, 0);
         return 0;
     }
     case 3: {
@@ -663,7 +664,6 @@ enum : u32 {
     A_EVENT_SLOT = 0x801591E8,      // s32: match_events' slot
     A_DQ_COPY = 0x800AA068,         // u32[4]: their copy; 0x800A10E0 the entrant index; 0x8009FDF1.. arena, minutes, seconds, health x4
     A_BONUS_BITS = 0x80146580,      // u32[4]: result bits per slot with bonus_flags 0x02
-    A_END_REPLAY = 0x801593F0,      // s32 winner, +4 loser, +8 the record frame, +0xC playings left (9999: no limit), +0x10 frames back to the start, +0x14 end frame (replay_record moves it to the start), +0x1C end frame, +0x24 ticks per recorded frame (3)
 };
 
 // N64 0x80119328: the per-wrestler tallies of a fall (0x800A3DC0, 28 bytes a slot, for the results
@@ -753,9 +753,9 @@ s32 elimination_record(s32 slot) {
         return 1;
     }
     s32 next = w->team_member + 1;
-    if (next >= w->team_size)
+    if (next >= w->team_end)
         return 0;
-    if (next == w->team_size - 1)
+    if (next == w->team_end - 1)
         w->flags_f1 |= flags_f1::LastEntrant;
     w->team_member = next;
     w->ally_id = mem_s16(0x800BD4D0 + 2u * (u32)next);
@@ -927,56 +927,56 @@ s32 match_end_start(s32 winner, s32 loser, u32 code) {
     if (g_match_type & match_type::Demo)
         return 9999;
     u32 old_frame_bits = g_frame_bits;
-    mem_w32(A_END_REPLAY + 0xC, 9999);
-    mem_w32(A_END_REPLAY, (u32)winner);
-    mem_w32(A_END_REPLAY + 4, (u32)loser);
-    mem_w32(A_END_REPLAY + 0x24, 3);
+    mem_w32(A_REPLAY_SLOT + 0xC, 9999);
+    mem_w32(A_REPLAY_SLOT, (u32)winner);
+    mem_w32(A_REPLAY_SLOT + 4, (u32)loser);
+    mem_w32(A_REPLAY_SLOT + 0x24, 3);
     g_frame_bits |= frame_bits::EndReplay;
-    s32 record_frame = mem_s32(A_END_REPLAY + 8);
+    s32 record_frame = mem_s32(A_REPLAY_SLOT + 8);
     switch (code) {
     case result_cause::Tko:
         g_frame_bits = old_frame_bits | frame_bits::EndReplay | frame_bits::EndTko;
-        mem_w32(A_END_REPLAY + 0x10, (u32)-135);
+        mem_w32(A_REPLAY_SLOT + 0x10, (u32)-135);
         if (g_wrestlers[loser].end_flags & end_flags::FirstBlood)
-            mem_w32(A_END_REPLAY + 0x14, (u32)(record_frame + 3));
+            mem_w32(A_REPLAY_SLOT + 0x14, (u32)(record_frame + 3));
         else
-            mem_w32(A_END_REPLAY + 0x14, (u32)(record_frame - 90));
+            mem_w32(A_REPLAY_SLOT + 0x14, (u32)(record_frame - 90));
         break;
     case result_cause::Dq:
         g_frame_bits = old_frame_bits | frame_bits::EndReplay | frame_bits::EndDq;
-        mem_w32(A_END_REPLAY + 0x10, (u32)-60);
-        mem_w32(A_END_REPLAY + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 3));
+        mem_w32(A_REPLAY_SLOT + 0x10, (u32)-60);
+        mem_w32(A_REPLAY_SLOT + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 3));
         break;
     case result_cause::Ladder:
         g_frame_bits = old_frame_bits | frame_bits::EndReplay | frame_bits::EndLadder;
-        mem_w32(A_END_REPLAY + 0x10, (u32)-150);
-        mem_w32(A_END_REPLAY + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 6));
+        mem_w32(A_REPLAY_SLOT + 0x10, (u32)-150);
+        mem_w32(A_REPLAY_SLOT + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 6));
         break;
     case result_cause::Submission:
         g_frame_bits = old_frame_bits | frame_bits::EndReplay | frame_bits::EndSubmission;
-        mem_w32(A_END_REPLAY + 0x10, (u32)-135);
-        mem_w32(A_END_REPLAY + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 3));
+        mem_w32(A_REPLAY_SLOT + 0x10, (u32)-135);
+        mem_w32(A_REPLAY_SLOT + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 3));
         break;
     case result_cause::Pinfall:
         g_frame_bits = old_frame_bits | frame_bits::EndReplay | frame_bits::EndPin;
         if (!(g_match_type & match_type::Tag)) {
-            mem_w32(A_END_REPLAY + 0x10, (u32)-150);
-            mem_w32(A_END_REPLAY + 0x14, (u32)(record_frame - 60));
+            mem_w32(A_REPLAY_SLOT + 0x10, (u32)-150);
+            mem_w32(A_REPLAY_SLOT + 0x14, (u32)(record_frame - 60));
         } else {
-            mem_w32(A_END_REPLAY + 0x10, (u32)-180);
-            mem_w32(A_END_REPLAY + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 3));
+            mem_w32(A_REPLAY_SLOT + 0x10, (u32)-180);
+            mem_w32(A_REPLAY_SLOT + 0x14, (u32)(record_frame + g_wrestlers[winner].anim_frames_left + 3));
         }
         break;
     default:
         break;
     }
-    s32 start = mem_s32(A_END_REPLAY + 0x14);
+    s32 start = mem_s32(A_REPLAY_SLOT + 0x14);
     if (start >= 600)
         start -= 600;
     if (start < 0)
         start = (g_frame_bits & frame_bits::RecordWrapped) ? start + 600 : 0;
-    mem_w32(A_END_REPLAY + 0x14, (u32)start);
-    mem_w32(A_END_REPLAY + 0x1C, (u32)start);
+    mem_w32(A_REPLAY_SLOT + 0x14, (u32)start);
+    mem_w32(A_REPLAY_SLOT + 0x1C, (u32)start);
     return start;
 }
 
@@ -1279,8 +1279,8 @@ void match_tick() {
         g_match_phase++;
         return;
     case 1: {
-        // The 30 frames before play, unvalidated: those not in yet hidden, then the bell (flag 0x01), or carrying on in a
-        // new area.
+        // The 31 frames before play (30 down to 0), unvalidated: those not in yet hidden, then the bell (flag 0x01), or
+        // carrying on in a new area.
         s32 wait = mem_s32(A_PHASE_WAIT);
         if (wait == 30) {
             for (s32 i = 0; i < 4; i++) {
@@ -1301,7 +1301,7 @@ void match_tick() {
                 g_match_flags[0] = (old_flags | match_flags0::PlayStarted) & 0xF9;
             } else {
                 g_match_flags[0] |= match_flags0::BellRung;
-                ref_count_reset(9, 0);
+                hud_bell_message_set(9, 0);
                 host_hud("hud_message_refresh", 0, 0);
             }
             g_match_phase++;
@@ -1465,7 +1465,7 @@ void state_A6_referee_count(WrestlerCtx *ctx) {
         wrestler_set_anim(w, 12956, 3);
         attacker->state_flags = (attacker->state_flags & 0xFEFB) | state_flags::RopeBreak;
         if (attacker->flags_e9 & defender->flags_e9 & flags_e9::Legal)
-            host_hud("hud_submission_message", 0, 0);
+            host_hud("hud_rope_break_message", 0, 0);
         w->state_step++;
         return;
     case 8:
@@ -1580,7 +1580,7 @@ void state_A7_referee_at_hold(WrestlerCtx *ctx) {
         wrestler_set_anim(w, anim, 3);
         attacker->state_flags = (attacker->state_flags & (u16)~(state_flags::RefRopeBreak | state_flags::RopeBreak)) | state_flags::RopeBreak;
         if (attacker->flags_e9 & defender->flags_e9 & flags_e9::Legal)
-            host_hud("hud_submission_message", 0, 0);
+            host_hud("hud_rope_break_message", 0, 0);
         w->state_step++;
         break;
     }
@@ -1660,12 +1660,12 @@ void wrestler_reset(s32 slot, s32 roster, s32 run_in) {
     w->slot_d = 0;
     w->pair_slot = -1;
     w->pair_slot2 = -1;
-    w->runner_slot = -1;
+    w->leap_over_slot = -1;
     w->dq_victim = 0;
     w->tag_state = 0;
     w->pin_count = 0;
     w->tko_count = 0;
-    w->finisher_heat = 0;
+    w->last_damage = 0;
     w->move_link = 0xFFFF;
     w->frame_flags = 0;
     w->flags_ee = 0;
@@ -1785,7 +1785,7 @@ s32 move_metrics_measure(s32 slot) {
         for (s32 move_id = 256; move_id < 265; move_id++) {
             wrestler_start_move(w, slot, move_id);
             if (w->move_anim) {
-                wrestler_set_anim(w, anim_style(w, 0), 0);
+                wrestler_set_anim(w, move_anim_id(w, 0), 0);
                 mem_w16(lists + 0x5C, (u16)(mem_u16(lists + 0x5C) + w->anim_player[8]));
                 n++;
                 f64 reach = (f64)mem_s16(w->move + 2);
@@ -1798,7 +1798,7 @@ s32 move_metrics_measure(s32 slot) {
         }
     } else if (kind == 12 || kind == 13) {
         wrestler_start_move(w, slot, move);
-        wrestler_set_anim(w, anim_style(w, 0), 0);
+        wrestler_set_anim(w, move_anim_id(w, 0), 0);
         mem_w16(entry + 4, w->anim_player[8]);
         f64 reach = (f64)mem_s16(w->move + 2);
         mem_wf32(entry, (f32)((reach + reach) * (f64)stride));
@@ -1806,7 +1806,7 @@ s32 move_metrics_measure(s32 slot) {
         s32 anim = move;
         if (kind < 14) {
             wrestler_start_move(w, slot, move);
-            anim = anim_style(w, 0);
+            anim = move_anim_id(w, 0);
         }
         wrestler_set_anim(w, anim, 0);
         for (s32 i = 0; i < w->anim_player[8]; i++)
@@ -1817,7 +1817,7 @@ s32 move_metrics_measure(s32 slot) {
         mem_w16(entry + 4, w->anim_player[8]);
     } else {
         wrestler_start_move(w, slot, move);
-        wrestler_set_anim(w, anim_style(w, 1), 0);
+        wrestler_set_anim(w, move_anim_id(w, 1), 0);
         if (w->anim_player[6] != 2) {
             u32 move_flags = A_MOVESETS + 19728u * (u32)slot + 36u * (u32)move + 32;
             mem_w32(move_flags, mem_u32(move_flags) | 0x2000000);
@@ -1916,8 +1916,8 @@ void match_frame_extras() {
                 host_hud(arena >= arena_id::FirstBackstage ? "props_start" : "announce_table_break", (g_match_flags[1] & match_flags1::MatchOver) ? 1 : 0, 0);
             }
             if (arena < arena_id::FirstBackstage) {
-                host_hud((anim_word & 0x1000) ? "table_group_show" : "crowd_group_show", 0, 0);
-                host_hud((anim_word & 0x800) ? "table_group_show" : "crowd_group_show", 1, 0);
+                host_hud((anim_word & 0x1000) ? "ring_steps_show" : "ring_steps_hide", 0, 0);
+                host_hud((anim_word & 0x800) ? "ring_steps_show" : "ring_steps_hide", 1, 0);
             } else if (arena == arena_id::Area24) {
                 host_hud((anim_word & 0x1000) ? "backstage_group_show" : "effect_group_show", 0, 0);
                 host_hud((anim_word & 0x800) ? "backstage_group_show" : "effect_group_show", 1, 0);
@@ -1936,7 +1936,7 @@ void match_frame_extras() {
             pose.angle[k] = (s32)((f64)mem_s8(rec + 8 + (u32)k) * 16.0);
         object_model_update(i, (s8)holder, mem_s8(rec + 1), &pose);
         if (i == 6)
-            ladder_camera((holder_bits & 0x80) == 0, 1);
+            ladder_hinge_start((holder_bits & 0x80) == 0, 1);
     }
     if (mem_s32(0x80159418))
         g_frame_bits &= ~frame_bits::ReplayNewFrame;
@@ -2241,7 +2241,7 @@ void match_init_wrestlers() {
 
 // N64 0x800EE0B8: 1 while any loaded wrestler (roster_id != -1) is in state 0xD0 (DragAttacker), or in 0xBE
 // (WalkInToStart) at step 0; else 0. Called by match_frame.
-s32 match_entrance_running() {
+s32 match_area_exit_running() {
     for (s32 i = 0; i < 4; i++) {
         const Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)

@@ -644,7 +644,7 @@ s32 elimination_record(s8 slot) {
     if (type & match_type::Elimination) {  // elimination
         if (type & match_type::LineUps) {  // teams: the next member
             s32 next = w->team_member + 1;  // team member (No Mercy's team_member)
-            s32 size = w->team_size;       // team size (No Mercy's team_size)
+            s32 size = w->team_size;       // team size (No Mercy's team_end)
             if (next < size) {
                 if (next == size - 1)
                     w->flags_f1 |= flags_f1::LastEntrant;  // the last member
@@ -706,7 +706,7 @@ void wrestler_reset(s8 slot, s16 roster, s16 run_in) {
     w->slot_d = 0;
     w->pair_slot = -1;
     w->pair_slot2 = -1;
-    w->runner_slot = -1;  // ? No Mercy's runner_slot
+    w->runner_slot = -1;  // ? No Mercy's leap_over_slot
     w->tag_state = 0;
     w->pin_count = 0;  // ? No Mercy's pin_count
     w->kickout_count = 0;

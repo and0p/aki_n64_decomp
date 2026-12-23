@@ -1,7 +1,7 @@
 // ovl_c 0x8010A070-0x8010B49C (menus / match set-up): the menu overlay's entry (a fresh start, or the return from a
 // match: result codes, title changes, the next screen by game mode), the 50-entry selection table 0x800A95A0, a random
 // wrestler pick, the four slots' names / pads / match outcome, the title winner, and the preview-model loader.
-// Static decomp from the asm (ovl_c IDA build); nothing calls these yet.
+// Static decomp from the asm (ovl_c IDA build).
 #include "nm_ovlc_04.h"
 #include "nm_main_attires.h"
 #include "nm_main_objects_draw.h"
@@ -499,7 +499,7 @@ void entrant_disable(s32 i) {
 }
 
 // N64 0x8010AC98: entrant i's full name (string_get_a of its roster word and attire & 3).
-u32 entrant_short_name(u32 i) {
+u32 entrant_full_name(u32 i) {
     const s32 roster = entrant_roster(i);
     return string_get_a(roster, entrant_attire(i) & 3);
 }
@@ -528,7 +528,7 @@ u32 side_name(s32 side) {
         const u32 b = entrant_name((u32)(i | 1));
         return ovlc_8011298C(a, b);
     }
-    return entrant_short_name((u32)side);
+    return entrant_full_name((u32)side);
 }
 
 // N64 0x8010ADC4: entrant i's roster word (s16), 0 for i >= 50 (unsigned).
@@ -544,7 +544,7 @@ s32 slot_name_id(s32 slot) { return mem_s32(A_SLOT_ROSTER_IN + 4u * (u32)slot); 
 s32 slot_bank(s32 slot) { return mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot); }
 
 // N64 0x8010AE4C: slot `slot`'s full name (string_get_a).
-u32 slot_short_name(s32 slot) {
+u32 slot_full_name(s32 slot) {
     const s32 name = slot_name_id(slot);
     return string_get_a(name, mem_s32(A_SLOT_BANK_IN + 4u * (u32)slot));
 }

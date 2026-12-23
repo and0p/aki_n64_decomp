@@ -47,7 +47,7 @@ void rope_shape(u32 vtx, s32 side) {
             h = (u32)(s32)(z - 2147483648.0f) | 0x80000000u;
         else
             h = (u32)(s32)z;
-        mem_w16(0x80086D78 + (u32)side * 40 + 2 * (u32)(s32)k, (u16)h);  // station heights (No Mercy's 0x80084388)
+        mem_w16(0x80086D78 + (u32)side * 40 + 2 * (u32)(s32)k, (u16)h);  // third rope's z (No Mercy's 0x80084388)
     }
     const u32 base = (u32)side * 40;
     for (u32 i = 0; i < 6; i++) {

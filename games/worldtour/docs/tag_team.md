@@ -23,7 +23,7 @@ Through `input_c_up` (C-up with the d-pad toward the ropes) and the turnbuckle s
 - **Each team has a corner:** `on_own_corner` (`0x800DDE78`) is true on the apron with x and z
   both negative for team A, both positive for team B. The tag needs the legal man in the ring,
   standing (or the partner in state 0x73 early), in the **same ring zone** as the partner on
-  the apron at that corner, and within reach (`sub_800DE418`).
+  the apron at that corner, and within reach (`tag_reach`).
 - Then `tag_exchange` (`0x800DE564`): the legal man goes to **0x72** (tags out: 3347, steps back)
   and the partner to **0x71** (tags in: 3346, then `tag_in` and in through the ropes). The
   variant from the top rope or from the partner's reach (state 0x73 / turnbuckle step 4) skips
@@ -60,7 +60,7 @@ or climbs in by the same rules (`ai.md`).
 
 ## Open questions
 
-- ~~The thresholds in `sub_800DE418`~~ Read from the disassembly (2026-11-01): within reach when the
+- ~~The thresholds in `tag_reach`~~ Read from the disassembly (2026-11-01): within reach when the
   distance across the ring side is **under 90** and along it **under 80** (pelvis positions;
   for sides 1 / 3 the axes swap). (Old note: the tag reach compares |dx| and |dz| between the two, swapped
   for ring sides 1 and 3; the constants are lost in the pseudocode).

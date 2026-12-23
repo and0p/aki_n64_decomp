@@ -1,6 +1,7 @@
 // Main segment 0x80000400-0x800017D0: boot (entry stub, boot thread, idle thread), ROM DMA and overlay loading, the
 // heap allocator, the scheduler (a modified libultra sched.c with VI, audio and graphics threads), the graphics set-up,
 // and the render-node / display-record helpers.
+#include "nm_globals.h"
 #include "nm_main_boot.h"
 #include "nm_libultra.h"
 #include "nm_main_objects_draw.h"
@@ -50,19 +51,11 @@ enum : u32 {
     A_PRENMI_WAIT = 0x8005D8D6,    // u16: retraces from pre-NMI to blanking (refresh / retrace - 3)
     A_VI_FIRST = 0x80043600,       // u32: 1 until the first buffer swap (initial value from the flat image)
     A_GFX_INIT = 0x80043614,       // u8: 1 until gfx_thread_init has run once
-    A_GFX_ROMDATA = 0x800BD94C,    // u32: heap copy of ROM 0x57270-0x57310 (160 bytes)
     A_GFX_THREAD_T = 0x8005E8F0,   // OSThread id 3, entry 0x80003138, stack top 0x80060AA0
     A_GFX_CLIENT = 0x80060AA0,     // the graphics thread's scheduler client (next, queue); also its stack top
-    A_GFX_MQ = 0x80060AA8,         // OSMesgQueue, 16 messages at 0x80060AC0
-    A_GFX_MQ2 = 0x80060B00,        // OSMesgQueue, 1 message at 0x80060B18
-    A_GFX_MQ3 = 0x80060B20,        // OSMesgQueue, 1 message at 0x80060B38
     A_VI_MODE = 0x80060B40,        // OSViMode copy the game edits and sets
-    A_GFX_TASKS = 0x8005D8E0,      // u32[2]: the two 12120-byte task buffers
     A_DRAW_POOL = 0x80060B90,      // u32: 165600-byte pool of 184-byte display records (900)
-    A_DRAW_LIST = 0x80060BA0,      // u32[]: display records to draw (draw_list_add_unique)
     A_DRAW_POOL_N = 0x800619B0,    // s16: records taken from the pool
-    A_DRAW_LIST_N = 0x800619B2,    // s16: entries in A_DRAW_LIST
-    A_DRAW_N3 = 0x800619B4,        // s16: cleared with the two counts (use not seen here)
     A_VIEWPROJ = 0x80062BA8,       // f32[16]: view x projection
 };
 
@@ -611,13 +604,13 @@ void gfx_thread_init() {
         u32 len = 0x57310 - 0x57270;
         mem_w8(A_GFX_INIT, 0);
         u32 p = heap_alloc(len);
-        mem_w32(A_GFX_ROMDATA, p);
+        mem_w32(A_GFX_SEG1, p);
         rom_dma(0x57270, p, (s32)len);
-        osCreateMesgQueue(A_GFX_MQ, 0x80060AC0, 16);
-        sched_add_client(A_GFX_CLIENT, A_GFX_MQ);
+        osCreateMesgQueue(A_GFX_SCHED_Q, 0x80060AC0, 16);
+        sched_add_client(A_GFX_CLIENT, A_GFX_SCHED_Q);
         osCreateThread(A_GFX_THREAD_T, 3, 0x80003138, 0, A_GFX_CLIENT, 70);
-        osCreateMesgQueue(A_GFX_MQ2, 0x80060B18, 1);
-        osCreateMesgQueue(A_GFX_MQ3, 0x80060B38, 1);
+        osCreateMesgQueue(A_GFX_START_Q, 0x80060B18, 1);
+        osCreateMesgQueue(A_GFX_DONE_Q, 0x80060B38, 1);
         osStartThread(A_GFX_THREAD_T);
         u32 tv = mem_u32(A_TV_TYPE);
         u32 src;
@@ -641,7 +634,7 @@ void gfx_thread_init() {
             u32 t = heap_alloc(12120);
             mem_w32(A_GFX_TASKS + 4 * i, t);
             mem_w16(t + 12088, 2);
-            mem_w32(t + 12080, A_GFX_MQ);
+            mem_w32(t + 12080, A_GFX_SCHED_Q);
             mem_w32(t + 12084, mem_u32(A_GFX_TASKS + 4 * i) + 12088);
         }
         u32 pool = heap_alloc(0x286E0);
@@ -650,8 +643,8 @@ void gfx_thread_init() {
         tints_reset();
     }
     mem_w16(A_DRAW_POOL_N, 0);
-    mem_w16(A_DRAW_LIST_N, 0);
-    mem_w16(A_DRAW_N3, 0);
+    mem_w16(A_DRAW_LIST_COUNT, 0);
+    mem_w16(A_GFX_GROUP_COUNT, 0);
 }
 
 // N64 0x80001580: 0x80062BA8 = view x proj (mtx_mul). `cam` is not read.
@@ -690,7 +683,7 @@ void node_init(u32 node, s32 kind, f32 x, f32 y, f32 z) {
 // N64 0x8000161C: appends node's display record (+20) to the draw list 0x80060BA0 (count 0x800619B2) unless it is
 // already there. No bound check.
 void draw_list_add_unique(u32 node) {
-    s32 n = mem_s16(A_DRAW_LIST_N);
+    s32 n = mem_s16(A_DRAW_LIST_COUNT);
     u32 rec = mem_u32(node + 20);
     if (n != 0) {
         u32 lim = (u32)n;
@@ -703,21 +696,21 @@ void draw_list_add_unique(u32 node) {
                 return;
             a += 4;
         } while (i < lim);
-        n = mem_s16(A_DRAW_LIST_N);
+        n = mem_s16(A_DRAW_LIST_COUNT);
     }
     mem_w32(A_DRAW_LIST + ((u32)n << 2), rec);
-    mem_w16(A_DRAW_LIST_N, (u16)(n + 1));
+    mem_w16(A_DRAW_LIST_COUNT, (u16)(n + 1));
 }
 
 // N64 0x80001684: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
 // the record's next (+8) = 0, node (+4) and +52 = node +16, then 0x800018A4 on the node.
-void node_attach_display(u32 node, s32 layer) {
+void node_attach_display(u32 node, s32 vtx_count) {
     u32 rec = mem_u32(node + 20);
     if (rec == 0) {
         rec = draw_rec_alloc();
         mem_w32(node + 20, rec);
     }
-    mem_w8(node + 27, (u8)layer);
+    mem_w8(node + 27, (u8)vtx_count);
     mem_w32(rec + 8, 0);
     mem_w32(rec + 4, node);
     mem_w32(rec + 52, mem_u32(node + 16));

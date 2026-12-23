@@ -4,7 +4,7 @@ Generated 2026-12-10 from `tools/sym/align_tables.py --src revenge --dst wcw --p
 line-up of the two handler tables, each World Tour handler named by the Revenge function it is paired with; files in
 `_local/wt_carry/align_*.tsv`). **Unchecked**: `paired` means the two handlers were already paired (by the earlier
 World Tour -> Revenge match, read back, or the matchers), `similarity` that only the alignment puts them together.
-The enum names (`symbols/wcw/state_enum.toml`, `ai_mode_enum.toml`) are Revenge's for every lined-up entry.
+The enum names (`games/worldtour/symbols/state_enum.toml`, `ai_mode_enum.toml`) are Revenge's for every lined-up entry.
 Blind check at floor 0.6 (shared names hidden): 99 of 109 paired states land on their partner (4 wrong, 6 not
 lined up), 34 of 46 modes (none wrong).
 

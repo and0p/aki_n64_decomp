@@ -11,8 +11,8 @@ void nullsub_5() {
 
 // N64 0x800E1560: plays w's turn animation for the stance animation of its slot (0x800F98D8) and sets
 // the turn step to cover the turn to `angle` over the animation.
-// No Mercy: state_D2_test_pose (0x800EB51C) is a different function (pairing wrong; World Tour's name
-// for this one is stance_turn_anim).
+// No Mercy: state_D2_test_pose (0x800EB51C). Not the same function (World Tour's name for this one is
+// stance_turn_anim).
 // - By the slot's s16 at 0x800F98D8: 3885 / 3891 / 3899-3902 play 3888, 3886 / 3892 play 3889,
 //   3887 / 3893 play 3890, anything else `fallback_anim` (the caller's a2), mode 1.
 // - turn_step = angle_diff(angle, facing) / anim_player +4.

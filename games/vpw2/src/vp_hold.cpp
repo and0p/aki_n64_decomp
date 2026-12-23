@@ -116,8 +116,9 @@ void state_4B_hold(WrestlerCtx *ctx) {
 //     for move flag 0x100: a rope break (holder's 0x04; under rule 0x10000 only with a C button pressed, and
 //     then point_rule_deduct(held, 0) and hud_submission_message when 0x800A4048 is 4; else
 //     hud_submission_message with both flags_e9 0x08).
-//   - Once the holder's 0x20 is set: hud_caption_clear for a submission not broken (0x0C) with both
-//     flags_e9 0x08; the holder's 0x02 with (rule 0x100 or flags5c 0x08) sets +0x72 0x08; the end
+//   - Once the holder's 0x20 is set: hud_caption_clear for a submission that ended neither by a rope break
+//     (0x04) nor by a give-up (0x08), with both flags_e9 0x08; the holder's 0x02 with (rule 0x100 or
+//     flags5c 0x08) sets +0x72 0x08; the end
 //     animation: the holder's style + 7 (0x10), + 5 (0x208), + 3 the rest (mode 0).
 // - Step 2: the bounds as 0x4B's.
 //   - After a give-up end_flags 0x20 at a frame of the holder's animation event list (anim_events_ptr) whose
@@ -163,7 +164,7 @@ void state_4C_held(WrestlerCtx *ctx) {
         mash_count(w, 0, 0);
         if ((mem_u32(holder->move + 0x1C) & 0x80) && ((g_match_rules & match_rules::FallsCountAnywhere) || (w->flags5c & flags5c::InRing)) &&
             (w->flags_e9 & holder->flags_e9 & flags_e9::Legal))
-            ref_count_reset(4, 0);  // No Mercy's ref_count_reset(4, 0)
+            ref_count_reset(4, 0);  // No Mercy's hud_bell_message_set(4, 0)
         w->state_step = (s16)(w->state_step + 1);
         return;
     }
@@ -400,7 +401,7 @@ void ground_hold_crawl(Wrestler *held, Wrestler *holder, u16 buttons) {
 void ref_count_reset(s16 kind, s16 value) {
     s32 caption_kind = kind;  // a3: the caption kind written below
     if (kind == hud_caption::Start) {
-        // No Mercy's ref_count_reset (0x80117EB0) kind 9, with hud_message_refresh inline
+        // No Mercy's hud_bell_message_set (0x80117EB0) kind 9, with hud_message_refresh inline
         mem_w16(A_MSG_REFRESH_VALUE, (u16)value);
         if (value <= 0) {
             mem_w16(A_MSG_REFRESH_SHOWN, 0xFFFF);

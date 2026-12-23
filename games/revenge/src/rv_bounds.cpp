@@ -5,7 +5,7 @@
 namespace revenge {
 
 // N64 0x800B6114: one running step that stops at the corner ahead.
-// No Mercy: run_step_corner (0x8012D404). Not the same function (pairing wrong): that one is a sphere-against-wall
+// No Mercy: sphere_touches_wall (0x8012D404). Not the same function (pairing wrong): that one is a sphere-against-wall
 // test.
 // - Returns 0 when run_step (no buttons, running) says so.
 // - Otherwise, within 75.27 of the corner point for the wrestler's direction (table 0x800E3C50, f32 x / z pairs
@@ -331,8 +331,8 @@ s8 wrestler_slide(Wrestler *w, f32 amount) {
 }
 
 // N64 0x800D3EEC: the distance from a lying body at `pos` (turned by `facing`) to its edge toward `point`: the body is
-// an ellipse of radii 30 (along its length) and 76 (5776 = 76 squared, 900 = 30 squared, in the constants).
-// No Mercy: lying_body_dist (0x8012E434). Takes the position, the point and the facing instead of a Body record; the
+// an ellipse of radii 30 (across it) and 76 (along its length; 5776 = 76 squared, 900 = 30 squared, in the constants).
+// No Mercy: body_radius_toward (0x8012E434). Takes the position, the point and the facing instead of a Body record; the
 // radii are fixed (no zero-radius fix-up, no early returns when the local x or z is 0); the turn is cos / sin of the
 // negated, wrapped facing (no point_at_offset); the sums are in f64 where the asm has them.
 f32 lying_body_dist(const Vec3 *pos, const Vec3 *point, s32 facing) {

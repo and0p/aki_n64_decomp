@@ -16,7 +16,7 @@ enum Id : s32 {
     Running = 0x03,
     /// 0x04, state_04_run_rebound. Rebounding off the ropes during a run (7105 / 7106).
     RunningRopeRebound = 0x04,
-    /// 0x05, state_05_run_collide_hit. Bumped by a runner: a stagger, a fall or knocked back.
+    /// 0x05, state_05_run_collide_hit. The runner's own bump (both when two runners meet): a stagger, a fall or knocked back.
     HitByRunner = 0x05,
     /// 0x06, state_06_run_r_move. R while running: the running move 208.
     RunningRButtonMove = 0x06,
@@ -60,7 +60,7 @@ enum Id : s32 {
     TurningInCorner = 0x19,
     /// 0x1A, state_1A_corner_rebound_strike. The strike off the corner's rebound (move 207).
     CornerReboundStrike = 0x1A,
-    /// 0x1B, state_1B_taunt. Taunts, also the apron wait and the post-match pose.
+    /// 0x1B, state_1B_taunt. Taunts (on the apron too) and the post-match pose.
     Taunt = 0x1B,
     /// 0x1C, state_1C_corner_taunt. A taunt on the corner (move 232).
     CornerTaunt = 0x1C,
@@ -140,9 +140,9 @@ enum Id : s32 {
     LockupCornerHangFlipAttacker = 0x41,
     /// 0x42, state_42_corner_reversal. The opponent's side of the corner hang flip, or its reversal.
     LockupCornerHangFlipDefender = 0x42,
-    /// 0x43, state_43_yank_down. Yanks an opponent down from the turnbuckle to the mat.
+    /// 0x43, state_43_yank_down. Yanks an opponent hung upside down in the corner (frame_flags 0x08) down to the mat.
     YankDownAttacker = 0x43,
-    /// 0x44, state_3E_pair_receiver. Yanked down from the turnbuckle (0x43's partner); shares the pair-receiver handler.
+    /// 0x44, state_3E_pair_receiver. Yanked down to the mat from hanging upside down in the corner (0x43's partner); shares the pair-receiver handler.
     YankDownDefender = 0x44,
     /// 0x45, state_45_cover_from_standing. Walks to a downed opponent and covers it; pairs with 0x46.
     CoverFromStanding = 0x45,
@@ -160,7 +160,7 @@ enum Id : s32 {
     GroundHoldAttacker = 0x4B,
     /// 0x4C, state_4C_held. Held in a ground hold (0x4B's partner, set together in vp_grapple.cpp).
     GroundHoldDefender = 0x4C,
-    /// 0x4D, state_47_pin_attacker. A pin a move ends in (roll-up, step 3); shares its handler with PinAttacker.
+    /// 0x4D, state_47_pin_attacker. A pin a move ends in (record flag 0x200); shares its handler with PinAttacker.
     PinFromMoveAttacker = 0x4D,
     /// 0x4E, state_48_pin_defender. Pinned by a move's ending; shares its handler with PinDefender.
     PinFromMoveDefender = 0x4E,
@@ -168,7 +168,7 @@ enum Id : s32 {
     Blocking = 0x4F,
     /// 0x50, state_50_block_hit. A hit taken through the block.
     BlockHit = 0x50,
-    /// 0x51, state_51_crouch_after_get_up. The attacker's get-up after a grapple move, with a one-frame window to stir or act before standing.
+    /// 0x51, state_51_crouch_after_get_up. The get-up after an animation that ends crouched or lying (as the attacker after a grapple move), with a one-frame window for the ground grapple or the stick before standing.
     CrouchAfterGetUp = 0x51,
     /// 0x52, state_52_get_up. Getting up from the mat, with the optional R crouch.
     GetUp = 0x52,
@@ -214,7 +214,7 @@ enum Id : s32 {
     ChainMoveAttacker = 0x66,
     /// 0x67, state_67_chain_move_defender. The receiver of a chain move; can turn it round.
     ChainMoveDefender = 0x67,
-    /// 0x68, state_68_carry_move. A move from a carry or pick-up, attacker.
+    /// 0x68, state_68_carry_move. The attacker of a reversal out of a pick-up or carry, of the lock-up struggle's move 153 or of a follow-up move (move_chain_check).
     CarryMoveAttacker = 0x68,
     /// 0x69, state_69_carry_move_defender. The receiver of a move from a carry or pick-up.
     CarryMoveDefender = 0x69,
@@ -244,7 +244,7 @@ enum Id : s32 {
     GrappleDeflectAttacker = 0x75,
     /// 0x76, state_76_grapple_deflected. Its grapple deflected; plays the deflector's animation + 1.
     GrappleDeflectDefender = 0x76,
-    /// 0x77, state_77_drop_down. Getting out of the ring through the ropes (onto the apron, the raised place or down to the floor); from the apron, back in through the ropes (7483).
+    /// 0x77, state_77_drop_down. Getting out of the ring through the ropes (onto the apron, the raised place or down to the floor); from the apron, down to the floor (7483).
     DropDown = 0x77,
     /// 0x78, state_78_climb_onto. Climbing into the ring from the apron, or up onto the apron / the raised place (flags5c 0x40) from the floor.
     ClimbOnto = 0x78,
@@ -318,9 +318,9 @@ enum Id : s32 {
     SpinDazedOpponentDefender = 0x9A,
     /// 0x9B, state_9B_roll. Rolling along the ring toward a ring side.
     RollToRingSide = 0x9B,
-    /// 0x9C, state_9C_climb. Running off an edge (shared handler with 0x9D; the way is read from the place bits).
+    /// 0x9C, state_9C_climb. Running from the ring (out, onto the apron or onto the raised place) or from the raised place (into the ring or down); shared handler with 0x9D, the way read from the place bits.
     RunOffEdge = 0x9C,
-    /// 0x9D, state_9C_climb. Running onto a raised place (flags5c 0x40) (shared handler with 0x9C).
+    /// 0x9D, state_9C_climb. Running from the floor onto the apron, into the ring or onto the raised place (flags5c 0x40) (shared handler with 0x9C).
     RunOntoRaisedPlace = 0x9D,
     /// 0x9E, state_9E_floor_to_apron_grapple. A grapple from the floor at an opponent on the apron, attacker.
     GrappleFromFloorToApronAttacker = 0x9E,

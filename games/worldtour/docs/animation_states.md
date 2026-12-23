@@ -3,7 +3,7 @@
 Andrew tagged 84 animations in the previewer by watching them (2026-10-30); the tags are
 saved in `anim_tags.json` next to this file (anim id → tag, his wording). This note checks
 each tag against the code that starts the animation, using the state handlers (names in
-`symbols/wcw/states.toml`) and the pickers documented in `symbols/wcw/models.toml`.
+`games/worldtour/symbols/states.toml`) and the pickers documented in `games/worldtour/symbols/models.toml`.
 
 How the code was searched: constant ids passed to `wrestler_set_anim` or assigned before it
 in the Hex-Rays output, `li` immediates in the raw MIPS, and s16 tables in the overlay
@@ -53,12 +53,12 @@ block, ropes, tag and run-related states. It reads a table at `0x800E6F40`:
 | 2927 | run jump over wrestler on ground | `state_19` (so state 0x19 is the hurdle over a downed opponent) |
 | 2930 | bounce off rope | no reference found yet |
 | 2995–2997, 3000 | 3000: whipped but caught the ropes | `state_04`. State 0x04 is therefore the rope rebound / rope-catch state |
-| 2915 | pushing | `sub_800A2964` (walking into the opponent) |
+| 2915 | pushing | `walk_step` (walking into the opponent) |
 | 2916, 2917 | push transition | no constant reference |
 
 ## Grapples: one set of four per situation
 
-`grapple_anim_attacker` (`0x800C3C6C`), `grapple_anim_defender` (`0x800C421C`) and
+`grapple_anim_attacker` (`0x800C3C6C`), `grapple_defender_anim` (`0x800C421C`) and
 `grapple_timeout` (`0x800C46EC`) pick by the `GrappleCtx` bits in `Wrestler +0x24`. The
 defender's animation is always the attacker's + 1, and when the grapple times out without a
 move, `state_3F_grapple_defender` gives the defender the attacker's break animation + 1.
@@ -82,7 +82,7 @@ Corrections and findings from this:
   strikes, which matches the tags. The `GrappleCtx` notes are updated.
 - The test of strength runs in states 0x40 and 0x41, which use 2959/2960 for the two sides
   and 2961/2962 for overpowering and being overpowered (all four tags match).
-- Grapple attempts: `sub_800C5C7C` starts 2932 (light), 2933 (strong, button held) and 2956
+- Grapple attempts: `grapple_attempt_start_anim` starts 2932 (light), 2933 (strong, button held) and 2956
   (untagged). `state_3D_grapple_attempt` plays 2965 when the grapple is parried, and
   `state_53` plays 2963 (dodge back) and 2964 (parry). So **state 0x53 is the grapple
   counter / dodge** and 0x3D the attempt.
@@ -92,7 +92,7 @@ Corrections and findings from this:
 - `state_39_block` uses the picker (block) and 2966 (untagged); `state_3A` uses the picker's
   hit-while-blocking rows. So **0x39 = blocking, 0x3A = hit while blocking**.
 
-## Irish whip (`state_0A_whip_attacker`, `state_0B_whip_runner`, `sub_800D4D4C`)
+## Irish whip (`state_0A_whip_attacker`, `state_0B_whip_runner`, `whip_target`)
 
 | Anim | Tag | Code |
 |------|-----|------|
@@ -103,7 +103,7 @@ Corrections and findings from this:
 | 2983 | whip failure | 0x0A attacker |
 | 2984 | resisting a whip | 0x0B runner |
 | 2988 | whipped up onto the ring from outside | 0x0B runner |
-| 2989 | whipping someone up onto the ring | `sub_800D4D4C` (with 2985, 2987) |
+| 2989 | whipping someone up onto the ring | `whip_target` (with 2985, 2987) |
 | 2990 | whipped into a solid object | 0x0B runner (with 2986, 2992, 2994) |
 | 2991, 2993 | – | 0x0A attacker |
 
@@ -120,7 +120,7 @@ wrestlers **before** the move, during the grapple lock-up. Move animations are t
 on both wrestlers without moving them again (`grapple_choose_move` → states 0x42/0x43 never
 call a placement helper; only the pelvis continuity below applies).
 
-### Lock-up placement (`grapple_anim_attacker`, `grapple_anim_defender`)
+### Lock-up placement (`grapple_anim_attacker`, `grapple_defender_anim`)
 
 1. `vec_xz_dist_angle(attacker pelvis, defender pelvis)` gives the angle from attacker to
    defender (`g_grapple_angle[slot]`, `0x800F19F0`).
@@ -171,7 +171,7 @@ is applied whatever the flag.
   or **+150 near the legs**, both negated when the opponent lies face down
   (`flags_lo & 0x8000`). Head or legs is chosen from the angle between the opponent's facing
   and the attacker (`+0x2E` bit 0), and it also picks the move slot (158/159 head, 162/163
-  legs). The walk runs at speed 4 (`sub_800A4924`) with the attacker turning toward the
+  legs). The walk runs at speed 4 (`keep_in_bounds_pair_c`) with the attacker turning toward the
   opponent; the move starts on arrival.
 - These ground offsets are from the opponent's **origin**, not its pelvis. A lying wrestler's
   origin is usually far from the body. For example, receive animation 3497 ends with the pelvis
@@ -217,7 +217,7 @@ A live check (setting `Wrestler.anim_id` while paused) would settle it.
 
 ## The remaining small states (2026-10-31)
 
-Read from the code; names in `symbols/wcw/states.toml`.
+Read from the code; names in `games/worldtour/symbols/states.toml`.
 
 | State | What it is |
 |-------|------------|

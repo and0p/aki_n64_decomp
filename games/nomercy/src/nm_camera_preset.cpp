@@ -17,7 +17,7 @@ enum : u32 {
     A_SIDE_INDEX = 0x80144CE2,     // u16 0-3: which side, stepped on each new preset other than 31 / 32
     A_SIDE_QUARTERS = 0x80144CD8,  // u8[4] {0, 2, 1, 3}: quarter turns by A_SIDE_INDEX
     A_FLOOR_ANGLES = 0x80144CB8,   // f32[4] by A_SIDE_INDEX: -30, +10, -10, +30 degrees (radians)
-    A_ZOOMS = 0x80144CC8,          // f32[3]: -5, 0, 5
+    A_ROLLS = 0x80144CC8,          // f32[3]: -5, 0, 5
     A_PRESET_DIST = 0x80144C38,    // s16 by preset: horizontal distance from the look-at point to the eye
     A_PRESET_HEIGHT = 0x80144C5C,  // s16 by preset: the eye's height
 };
@@ -160,8 +160,8 @@ void camera_preset(s16 word, u16 *slots) {
                 mem_w32(A_CAM_ANGLE, 0);
             }
             if (mem_s16(A_RESULT_SHOWN) == 0 && mem_s8(A_HUD_HIDDEN) == 0) {
-                s32 zoom_index = (s32)rng_main() % 3;
-                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(A_ZOOMS + 4u * (u32)zoom_index));
+                s32 roll_index = (s32)rng_main() % 3;
+                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(A_ROLLS + 4u * (u32)roll_index));
             }
         }
     }
@@ -196,9 +196,9 @@ void camera_preset(s16 word, u16 *slots) {
         }
         case 33: {
             // from the slot's facing, the eye raised by its model height
-            f32 back_angle = angle_wrap_f((f32)((f64)(-model_yaw(slot)) * kDegToRad));
+            f32 front_angle = angle_wrap_f((f32)((f64)(-model_yaw(slot)) * kDegToRad));
             look_y = look_y + 20.0f;
-            mem_wf32(A_CAM_ANGLE, back_angle);
+            mem_wf32(A_CAM_ANGLE, front_angle);
             height = height + model_y(slot);
             break;
         }

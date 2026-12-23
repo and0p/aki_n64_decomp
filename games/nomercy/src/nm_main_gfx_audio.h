@@ -6,7 +6,7 @@
 
 namespace nm {
 
-s16 gfx_part_submit(u32 frame, s16 fb, s16 part);                       // 0x80002FA4
+s16 gfx_group_submit(u32 frame, s16 fb, s16 part);                       // 0x80002FA4
 void gfx_frame_clear(u32 a, u32 b);                                      // 0x80003044: a, b unused
 void gfx_sync(u32 frame);                                               // 0x80003050
 void gfx_sync_none();                                                   // 0x80003094

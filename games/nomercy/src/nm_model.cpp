@@ -6,6 +6,7 @@
 // The joint records live in the slot's model block (g_models), the render tree in g_model_nodes,
 // the stream state in g_anim_streams; the keyframe buffers are heap memory in the RDRAM image,
 // filled from the ROM through the host (the original DMAs them).
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include <cstring>
 #include "nm_host.h"
@@ -31,12 +32,10 @@ enum : u32 {
     A_INTERP_WEIGHTS = 0x8004800C,// f32[3]: 0.5 1/3 0.5, the in-between frame's step
     A_LAST_ABS_POS = 0x80069F10,  // Vec3: the last absolute joint position decoded (deltas add to it)
     A_BUILD = 0x8006A268,         // s8[4]: each slot's model build (1 from anim_system_init), indexes the fit tables
-    A_FILE_STARTS = 0x80062C10,   // pointer to the archive's u32 file starts (bit 0: compressed)
     A_FILE_SIZES = 0x80062C14,    // pointer to the archive's u32 unpacked sizes
     A_HAND_POSE = 0x80076588,     // u8[4]: each slot's hand shape 0-19
-    A_ROPE_LIMBS = 0x800845F0,    // s16 (slot, limb) per [side][rope]: who holds each rope (rope_attach)
-    A_CARRY_SLOT = 0x8009FDE0,    // u16: 1 + the slot drawn with the height offset below, 0 none (ring_tick, for the cage shake)
-    A_CARRY_Y = 0x800A9352,       // s16: that slot's height offset
+    A_CLIMBER_SLOT = 0x8009FDE0,    // u16: 1 + the slot drawn with the height offset below, 0 none (ring_tick, for the cage shake)
+    A_CLIMBER_Y = 0x800A9352,       // s16: that slot's height offset
     A_ROM_FILES = 0x1BD150,       // ROM address of the archive's data
 };
 enum { NODE_SIZE = 220, NODES_PER_SLOT = 28 };
@@ -397,14 +396,14 @@ void file_lookup(u32 *out, u16 id) {
 }
 
 // N64 0x80011340: fetches the next keyframe (at most 98 bytes) into buf[cur_buf], waits for the
-// fetch before it, and makes the buffer that holds that one current. `wait` is the DMA priority.
-void anim_stream_fetch(s32 slot, s32 wait) {
+// fetch before it, and makes the buffer that holds that one current. `pri` is the DMA priority.
+void anim_stream_fetch(s32 slot, s32 pri) {
     AnimStream *stream = &g_anim_streams[slot];
     if (stream->bytes_left == 0)
         return;
     u8 cur_buf = stream->cur_buf;
     s32 n = stream->bytes_left < 98 ? stream->bytes_left : 98;
-    (void)wait;
+    (void)pri;
     // The original starts a PI DMA of n bytes from rom_next to buf[cur_buf] (OSIoMesg at +0x88 + 24 *
     // cur_buf, reply queue at +0x58 + 24 * cur_buf); the host copies them now.
     host_rom_read(stream->rom_next, g_ram + ram_off(stream->buf[cur_buf]), (u32)n);
@@ -651,7 +650,7 @@ void anim_hand_pose_set(s32 slot, s32 pose) {
 
 // N64 0x8002240C: records who holds rope `rope` (0-2) on ring side `side`: the slot and its limb.
 void rope_attach(s32 slot, s32 limb, s32 side, s32 rope) {
-    u32 holder = A_ROPE_LIMBS + 4 * (u32)rope + 12 * (u32)side;
+    u32 holder = A_ROPE_HOLDERS + 4 * (u32)rope + 12 * (u32)side;
     mem_w16(holder, (u16)slot);
     mem_w16(holder + 2, (u16)limb);
 }
@@ -828,8 +827,8 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 facing, const V
     AnimStream *stream = &g_anim_streams[slot];
     ModelBlock *model = &g_models[slot];
     s16 carry_y = 0;
-    if ((s16)slot == (s16)(mem_u16(A_CARRY_SLOT) - 1))
-        carry_y = mem_s16(A_CARRY_Y);
+    if ((s16)slot == (s16)(mem_u16(A_CLIMBER_SLOT) - 1))
+        carry_y = mem_s16(A_CLIMBER_Y);
     s32 anchor = 0;
     s16 posed = 0;
     f32 tilt_x = tilt_to_degrees(tilt_a);
@@ -1056,8 +1055,8 @@ void wrestler_model_visible(s32 slot, s32 visible) {
 // N64 0x80015AAC: changes a wrestler's costume when it differs (hides the model until loaded). 1 while it is loading.
 s32 wrestler_model_set_costume(s32 slot, s32 name, s32 costume) {
     if (mem_s8(A_MODEL_LOAD_STEP + (u32)slot) < 0) {
-        u32 costume_addr = 0x80070D12 + 2u * (u32)slot;
-        u32 name_addr = 0x80076270 + 2u * (u32)slot;
+        u32 costume_addr = A_MODEL_COSTUME + 2u * (u32)slot;
+        u32 name_addr = A_MODEL_NAME + 2u * (u32)slot;
         s32 new_costume = costume & 3;
         if (new_costume != mem_s16(costume_addr) || name != mem_s16(name_addr)) {
             mem_w16(costume_addr, (u16)new_costume);
@@ -1100,19 +1099,19 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
         for (u32 k = 0; k < 36; k += 4)
             mem_w32(to + k, mem_u32(from + k));
     };
-    u32 entry = mem_u32((mem_u32(attrs + 52) & 2) ? 0x800442E0 : 0x800442DC);
+    u32 entry = mem_u32((mem_u32(attrs + 52) & 2) ? A_MOVE_LISTS + 4 : A_MOVE_LISTS);
     bits_read(0, 0, 0);
     while (mem_s16(entry) != -1) {
         s32 width = 0;
         for (u32 k = 0; k < 4; k++) {
-            s32 list_width = mem_s16(0x800442E4 + 2u * (u32)(s32)mem_s16(entry + 2 + 2 * k));
+            s32 list_width = mem_s16(A_MOVE_LIST_WIDTHS + 2u * (u32)(s32)mem_s16(entry + 2 + 2 * k));
             if (width < list_width)
                 width = list_width;
         }
         unsigned long long packed = bits_read(data, width + 5, 1);
         u32 which = (u32)(packed >> width) & 3;
         s32 list = mem_s16(entry + 2 + 2 * which);
-        s32 anim = mem_s16(mem_u32(0x80045500 + 4u * (u32)list) + 2u * (u32)(packed & ((1ull << width) - 1)));
+        s32 anim = mem_s16(mem_u32(A_MOVE_LIST_IDS + 4u * (u32)list) + 2u * (u32)(packed & ((1ull << width) - 1)));
         s32 dest = mem_s16(entry);
         assign(dest, anim);
         if ((packed >> (width + 2)) & 4) {
@@ -1123,7 +1122,7 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
     }
     for (u32 row = 0x8014DCE0; mem_s16(row) != -1; row += 6)
         assign(mem_s16(row),
-               mem_s16(mem_u32(0x80045500 + 4u * (u32)(s32)mem_s16(row + 2)) + 2u * (u32)(s32)mem_s16(row + 4)));
+               mem_s16(mem_u32(A_MOVE_LIST_IDS + 4u * (u32)(s32)mem_s16(row + 2)) + 2u * (u32)(s32)mem_s16(row + 4)));
     for (u32 row = 0x8014DD34; mem_s16(row) != -1; row += 6) {
         s32 from = mem_s16(row), to = mem_s16(row + 2), step = mem_s16(row + 4);
         s32 anim = mem_s16(anims + 2u * (u32)from);

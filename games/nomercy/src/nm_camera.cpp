@@ -14,7 +14,7 @@ namespace {
 
 enum : u32 {
     A_CAM_LIVE = 0x80144CB0,     // s16: 1 while camera_update steers the camera, 0 after a -1 hold word
-    A_CAM_SHOT = 0x80158EA0,     // s16: 1 while a close-up preset runs, 0 after a framing shot
+    A_CAM_CLOSE_UP = 0x80158EA0,     // s16: 1 while a close-up preset runs, 0 after a framing shot
     A_PAD_KIND = 0x800A602C,     // s32[3]: A_SLOT_PAD_IN[1..3], the controller driving slots 1-3; 1 = controller 1
 };
 
@@ -23,7 +23,7 @@ enum : u32 {
 // N64 0x800E21B8: places a node on the floor: the height place[1] is 90 when point_in_ring_area(place x, place z) is
 // nonzero, else 0; then the node's local matrix (node + 0x1C) becomes a turn of place[3] degrees about y, translated to
 // place[0..2]. `place` is x, y, z, yaw (f32). The matrix is in RDRAM, so it is copied out and back.
-void camera_floor_snap(u32 node, u32 place) {
+void node_floor_place(u32 node, u32 place) {
     if ((s16)point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
     else
@@ -138,15 +138,15 @@ void camera_update(s32 hold) {
         if (close && !(g_match_type & match_type::GuestReferee)) {
             u16 request = mem_u16(A_CAM_REQUEST);
             if ((request & cam_request::Preset) >= 20 && (request & 0x700) && !(g_match_type & match_type::Cage)) {
-                if (mem_s16(A_CAM_SHOT) == 0)
+                if (mem_s16(A_CAM_CLOSE_UP) == 0)
                     mem_w16(A_CAM_REQUEST, (u16)(request | cam_request::Cut));
                 camera_preset(mem_s16(A_CAM_REQUEST), list);
                 mem_w16(A_CAM_REQUEST, 0);
-                mem_w16(A_CAM_SHOT, 1);
+                mem_w16(A_CAM_CLOSE_UP, 1);
             } else {
                 camera_frame_pair(mem_s16(A_CAM_REQUEST), list);
                 mem_w32(A_CAM_ROLL_GOAL, 0);
-                mem_w16(A_CAM_SHOT, 0);
+                mem_w16(A_CAM_CLOSE_UP, 0);
             }
         } else {
             s16 arena = mem_s16(A_ARENA_ID);
@@ -156,18 +156,18 @@ void camera_update(s32 hold) {
                 camera_target_b();
             mem_w16(A_CAM_REQUEST, 0);
             mem_w32(A_CAM_ROLL_GOAL, 0);
-            mem_w16(A_CAM_SHOT, 0);
+            mem_w16(A_CAM_CLOSE_UP, 0);
         }
     } else {
         mem_w32(A_CAM_ROLL_GOAL, 0);
     }
     f32 goal = mem_f32(A_CAM_ROLL_GOAL);
-    f32 zoom = mem_f32(A_CAM_ROLL);
-    if (goal == zoom)
+    f32 roll = mem_f32(A_CAM_ROLL);
+    if (goal == roll)
         return;
-    zoom = (f32)((f64)zoom + (f64)(goal - zoom) * 0.1);  // 0x8014E258
-    mem_wf32(A_CAM_ROLL, zoom);
-    if ((f64)absf_b(zoom) < 0.1)
+    roll = (f32)((f64)roll + (f64)(goal - roll) * 0.1);  // 0x8014E258
+    mem_wf32(A_CAM_ROLL, roll);
+    if ((f64)absf_b(roll) < 0.1)
         mem_w32(A_CAM_ROLL, 0);
 }
 

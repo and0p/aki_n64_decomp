@@ -62,6 +62,7 @@ Specific to this tree:
 
 ## Docs
 
+`docs/README.md` (the index by topic, shared with the other games, pointing at No Mercy's page for each),
 `states_and_modes.md` (every state and AI mode beside the No Mercy entry it lines up with). This game
 has no system notes of its own yet; No Mercy's describe the same engine.
 

@@ -7,15 +7,15 @@ straight from the disassembly). Names in `symbols/nomercy/`; World Tour's equiva
 ## Health
 
 - `health` (+0xAA) 0 to `health_max` (+0xAC), 255 at the start; `wrestler_add_health` caps and floors it.
-- Every hit takes a quarter of its damage off health_max too (not below 64; skipped for moves with flags
-  0x8000000), so a beaten wrestler cannot regain as much.
+- Every hit takes a quarter of its damage off health_max too (not below 64; a move with flags
+  0x8000000 lowers neither), so a beaten wrestler cannot regain as much.
 - `health_regen`: **every 60 frames adds attrs +3; with bonus_flags (+0xF3) 0x02, bleeding, every 90
   frames attrs +4** (corrected 2026-12-13 from the code, `nm_stand.cpp`; in RAM both wrestlers at 100
   health gained 4 every 60 ticks). It ticks only in standing (0x01, `state_01_stand`), which also clears
   down_count. (`run_in_fresh_clear`, once
   read as a regeneration gate, only clears a run-in's fresh flag flags_f1 0x02 when its health_max drops
   below 249; code 2026-11-02.)
-- Thresholds in the code: 0 rolls a run-in for that side (below); below 49 the receiver gains 3 more
+- Thresholds in the code: 0 rolls a run-in for that side (below); below 49 an attacker gains 3 more
   spirit per exchange; below 50 the referee's count plays a sound; a fall raises health to at least 60
   (`fall_count_add`); below 100 weaker hit reactions (+14: the slouched fall); the CPU checks 64 and 128.
 - **health_eff**: health, or health_max in finisher mode.
@@ -32,17 +32,17 @@ slows walking (`movement.md`).
 For the move in def->hit_move (copied from the attacker by `hit_move_copy`):
 
 - D = hit_move +0x06 (or the alternate +0x1B when def +0x31E equals the move's non-zero s16 +0x1C; then
-  flags8c 0x4000 AltDamage), r = +0x0B the region, k = +0x0C the hit kind.
+  flags8c 0x4000 AltDamage), r = +0x0B the attacker's region used, k = +0x0C the defender's region hit.
 - **Damage = max(0, trunc((condition(att, r) + 50) × D × 0.01))
   + max(0, (att.attrs[0x0A + r] − def.attrs[0x0F + k]) × D / 10)
   + max(0, (att.spirit − def.spirit) / 20)** (the last term only when D ≠ 0);
   **× 1.2 when the attacker is in finisher mode**.
 - Then health − damage (mode 1 in 0x45 / 0x49 / 0x4B, 2 with move flags 0x8000000), the damage
-  history, health_max − damage / 4 (at least 1 when D ≠ 0, not below 64), the region drops (bigger in
-  the ground hold 0x49 through the wrestlers' attrs +0x16 classes, table 0x801461C0), and
+  history, health_max − damage / 4 (at least 1 when D ≠ 0, not below 64), the region drops (changed by
+  −0.5 to +1.0 in the ground hold 0x49 through the wrestlers' attrs +0x16 classes, table 0x801461C0), and
   `spirit_exchange`.
 
-attrs +0x0A-+0x0E are strength by body region, +0x0F-+0x13 defence by hit kind.
+attrs +0x0A-+0x0E are strength by body region, +0x0F-+0x13 defence by region hit.
 
 ## The attitude meter (spirit, `spirit_update`)
 
@@ -113,7 +113,7 @@ and unpacking them gives the records at 0x8009FE78 exactly, except +0x15 (overwr
 | 0x08 | 5 | forced crowd weapon type |
 | 0x09 | 6 | crowd weapon (`weapon_pick_type`) |
 | 0x0A-0x0E | 4 each | strength by body region (`apply_damage`) |
-| 0x0F-0x13 | 4 each | defence by hit kind (`apply_damage`) |
+| 0x0F-0x13 | 4 each | defence by region hit (`apply_damage`) |
 | 0x14 | 3 | read by `dive_aim` and `move_metrics_measure` (probably a height class) |
 | 0x15 | 5 | size: the packed value is replaced at match load by `wrestler_set_size` (the size value / 42); / 3 compares wrestlers (lifting, the lock-up wait, the AI run chance) |
 | 0x16 | 3 | class (hold damage, table 0x801461C0) |

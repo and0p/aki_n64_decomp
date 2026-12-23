@@ -1,6 +1,7 @@
 // Main segment 0x8000E1D8-0x8000F3B0: the camera's view / projection matrices (and the per-frame draw counter),
 // eye / target getters, light colour setters, and the display-list builders for a model material (texture load,
 // render mode, combiner).
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_cam_material.h"
 #include "nm_libultra.h"
@@ -16,7 +17,6 @@ enum : u32 {
     A_CAM_VIEW = 0x80069890,     // f32[16]: look-at matrix (guLookAtF)
     A_CAM_EYE = 0x800698D0,      // f32[3]: last eye passed to the view builders
     A_VIEW_TARGET = 0x800698DC,   // f32[3]: last target
-    A_LIGHT_TINTED = 0x80047EB2, // u16: 1 once light0_color_set ran, 0 after lights_init; picks the combiners below
     A_VIEW_COUNT = 0x80047EBC,   // u16: +1 per camera_view_build
 };
 

@@ -296,7 +296,7 @@ void state_6B_turnbuckle_dive_moves256_and257() {
 // - Step 0 sets the move's animation (mode 1), dive_aim, turns the aim about for moves with record flag
 //   0x08, then 3858; step 1 the move's animation mode 3 and move_stat_count(w, 0) (No Mercy: no call).
 // - No ladders, objects or statistics; the slot bit is cleared once at step 2 (No Mercy every frame of
-//   step 3 while not landed); the flight is dive_aim_step (No Mercy aerial_height / aerial_step).
+//   step 3 while not landed); the flight is dive_aim_step (No Mercy aerial_push_apart / aerial_step).
 // - At the end of the flight pos.y is set only in 0x6C / 0x6F (90 in the ring or on the apron
 //   flags_lo 0xC0, else 0).
 // - flags_ea 0x02 dives: a lying target's pin or hold pair (states 0x38-0x3F) is broken up, else 30

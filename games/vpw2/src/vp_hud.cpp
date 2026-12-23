@@ -4,9 +4,10 @@
 
 namespace vpw2 {
 
-// N64 0x800E9544: writes a HUD text quad's four vertices for `sprite` (size at +8 / +10, vertices at +20, its texture
-// at +24, copied to `node` +16 when given), through the vertex writer vtx_set_xy: top-left, bottom-left, top-right,
-// bottom-right, texture coordinates 48 .. 32 * size - 16, all four in the style's colour.
+// N64 0x800E9544: writes the four vertices of a HUD sprite's quad (text, panel frame, badge, bar) for
+// `sprite` (size at +8 / +10, vertices at +20, display list at +24, copied to `node` +16 when given), through the
+// vertex writer vtx_set_xy: top-left, bottom-left, top-right, bottom-right, texture coordinates 48 .. 32 * size - 16,
+// all four in the style's colour.
 // No Mercy: hud_text (0x800DC85C). Each vertex is written by a call to vtx_set_xy (0x80010778) where No Mercy writes
 // the 16 bytes inline; the bytes written, the float operations and their order are the same.
 void hud_text(u32 node, u32 sprite, const HudTextStyle *style) {
@@ -72,7 +73,7 @@ void hud_count_show(s16 count) {
 // N64 0x800EEE7C: hides the count-out digits (both pairs of nodes, flag 0x80; the digits shown set to -1), unless the
 // count has reached its end (10, or 20 with rule byte 0x800A4050 = 2); clears the count shown; then, when the caption
 // on screen is the count-out one (6), clears it.
-// No Mercy: hud_countout_show (0x800E0F14). Adds the caption check and hud_caption_clear call at the end (after the
+// No Mercy: hud_countout_hide (0x800E0F14). Adds the caption check and hud_caption_clear call at the end (after the
 // count is cleared, on every path).
 void hud_countout_show() {
     s32 end = mem_s8(A_COUNTOUT_OPTION) == countout::Twenty ? 20 : 10;  // the count-out length rule (No Mercy 0x800A9462)
@@ -201,8 +202,8 @@ void hud_result_message(u32 cause) {
     }
 }
 
-// N64 0x800FB740: the opponent slot (+0x0C) of wrestler `slot`, for the camera. The name is Revenge's (it read
-// byte +0x363 there).
+// N64 0x800FB740: the opponent slot (+0x0C) of wrestler `slot`, for the camera. Revenge's version reads its
+// opponent field too (s8 +0x353).
 // No Mercy: wrestler_opponent_slot (0x800ED8F8). No difference found.
 s32 wrestler_opponent_slot(s32 slot) {
     return g_wrestlers[slot].opponent;
@@ -262,7 +263,7 @@ s32 wrestler_health_low(s32 slot) {
 
 // N64 0x80130C68: the spirit meter for the HUD panels: writes the s16 at `value` and the s16 at `timer` (N64
 // addresses).
-// - SPECIAL (flags_ee 0x04): 100 and spirit_timer.
+// - Finisher mode (flags_ee 0x04): 100 and spirit_timer.
 // - Otherwise spirit, shown as 99 at 100 or more, and as 1 at 0 or below unless flags_ee 0x01 is on; the timer 0.
 // - Returns whether flags_ee 0x10 is set.
 // No Mercy: hud_spirit_value (0x8011D328). No difference found.

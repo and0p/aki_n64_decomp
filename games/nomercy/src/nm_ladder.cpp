@@ -220,12 +220,12 @@ void object_set_motion(s32 obj, s32 kind, const Vec3 *dir) {
     mem_wf32(object + 0x2C, 153.0 <= (f64)mem_f32(object + 0x2C) ? 90.0f : 0.0f);
 }
 
-// N64 0x80025674 (main segment): starts the ladder's hinge moving (ladder_hinge_update): `mode` nonzero folds the
-// legs, 0 opens them, over `kind` frames; the angle 0x80089030 is clamped to 0-9.5 degrees.
-void ladder_camera(s32 mode, s32 kind) {
+// N64 0x80025674 (main segment): starts the ladder's hinge moving (ladder_hinge_update): `fold` nonzero folds the
+// legs, 0 opens them, over `frames` frames; the angle 0x80089030 is clamped to 0-9.5 degrees.
+void ladder_hinge_start(s32 fold, s32 frames) {
     mem_w8(0x80089037, 1);
-    mem_w16(0x80089034, (u16)(mode & 0xFF));
-    mem_w8(0x80089036, (u8)kind);
+    mem_w16(0x80089034, (u16)(fold & 0xFF));
+    mem_w8(0x80089036, (u8)frames);
     f32 timer = mem_f32(0x80089030);
     if (9.5f < timer)
         mem_wf32(0x80089030, 9.5f);
@@ -240,7 +240,7 @@ void ladder_camera(s32 mode, s32 kind) {
 //   frame, then the base itself.
 // - Toppling (0x4000): moves and spins, against the arena (object_fly), with the x tilt going to 0 or
 //   2048 and z to +-1024, pivoting on its base 126 below; once a quarter turn over (flat) it falls
-//   loose (flags 0x18, down at 5.25, gravity 1.75, prev_pos +0xA8 set 90 above where it is).
+//   loose (flags 0x18, down at 5.25, gravity 1.75, release_pos +0xA8 set 90 above where it is).
 void ladder_object_update(s32 obj) {
     u32 object = obj_addr(obj);
     if (mem_s32(object + 4) != 25)
@@ -251,7 +251,7 @@ void ladder_object_update(s32 obj) {
         mem_w32(object + 0x1C, (u32)set_up_frames);
         if (set_up_frames == 23) {
             if (g_wrestlers[mem_s32(object + 0xC)].state == state::LadderSetUp) {
-                ladder_camera(0, 4);
+                ladder_hinge_start(0, 4);
                 mem_w16(object + 0x20, (u16)(mem_u16(object + 0x20) | 0x8000));
             } else {
                 s32 topple_angle = -angle_add(mem_s32(object + 0x58), mem_s32(object + 0x5C));
@@ -989,8 +989,8 @@ void state_8E_object_pair_move(WrestlerCtx *ctx) {
 
 // N64 0x80143A34: state 0x91, picking a weapon up off the steps or a wall (11901, by its tag a grab from
 // over the crowd barrier; the slide to 55, the animation's strike window one frame wider each way).
-// - Step 2, within it, an object at the hand (joint 16, within 100) goes in the hand (weapon_pick_type 8,
-//   12466 by its kind), step 3.
+// - Step 2, within it, an object at the hand (joint 18, joints[16], within 100) goes in the hand
+//   (weapon_pick_type 8, 12466 by its kind), step 3.
 // - Steps 2-3 the events.
 void state_91_weapon_pickup(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1072,7 +1072,7 @@ void arena_zones_swap(s32 place) {
 }
 
 // N64 0x8001B1D8 (main segment): hides the three render nodes of one of the two ring steps.
-void crowd_group_show(s32 group) {
+void ring_steps_hide(s32 group) {
     u32 nodes = 0x8007B098 + 660u * (u32)group;
     for (u32 k = 0; k < 3; k++)
         mem_w8(nodes + 220 * k, (u8)(mem_u8(nodes + 220 * k) | 0x80));
@@ -1095,14 +1095,15 @@ void state_8B_weapon_drop(WrestlerCtx *ctx) {
     move_event(ctx, 0);
 }
 
-// N64 0x801433E8: state 0x8C, lifting something big off the ground: a table (state_counter 0x06, 0x18:
-// which one in aux_timer), or the object in held_obj, a set-up ladder being state_counter 0x01 (12962,
+// N64 0x801433E8: state 0x8C, lifting something big off the ground: one of the two ring steps (state_counter
+// 0x06) or of the two boxes in backstage area 24 (0x18; which one in aux_timer), or the object in
+// held_obj, a set-up ladder being state_counter 0x01 (12962,
 // starting to lift it from waist high, else 12379, the pick-up).
 // - Steps 0-1 turn to it (227 a frame); near the end it comes up unless someone has it or it falls, a
-//   ladder with anyone on it, or a table whose place is taken: then 12384 (a grab that fails, then a
+//   ladder with anyone on it, or ring steps whose place is taken: then 12384 (a grab that fails, then a
 //   surprised look), or for the ladder 12964 (grabbing at it and missing), the miss (step 3).
-// - A table lifted becomes object type 19 or 11, leaving its intact bit and its walls
-//   (arena_zones_swap); a ladder folds its legs (ladder_camera 1, 4).
+// - Ring steps lifted become object type 19, a box type 11, leaving its intact bit and its walls
+//   (arena_zones_swap); a ladder folds its legs (ladder_hinge_start 1, 4).
 // - Step 2: 12380 + its kind, or 12963, the events.
 void state_8C_lift_object(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1153,7 +1154,7 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
             mem_w8(A_TABLES_INTACT, (u8)(mem_u8(A_TABLES_INTACT) & ((counter & 2) ? 0xFE : 0xFD)));
             mem_w32(object, 19);
             mem_w32(object + 4, 19);
-            crowd_group_show(place);
+            ring_steps_hide(place);
             arena_zones_swap(place);
         } else if (counter & 0x18) {
             mem_w8(A_TABLES_INTACT, (u8)(mem_u8(A_TABLES_INTACT) & ((counter & 8) ? 0xDF : 0xBF)));
@@ -1164,7 +1165,7 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
         }
         weapon_pick_type(w, 8);
         if (mem_s32(object + 4) == 25) {
-            ladder_camera(1, 4);
+            ladder_hinge_start(1, 4);
             mem_w16(object + 0x20, (u16)(mem_u16(object + 0x20) & 0x7FFF));
         }
         wrestler_set_step(w, 2);
@@ -1344,7 +1345,7 @@ void state_C3_cage_whip_defender(WrestlerCtx *ctx) {
 //   animations that end upright (13046-13049).
 // - Steps 4-5, from strike_land when hit where there is a way down (+0x28 0x04): the damage and the
 //   fall to the floor (13050-13053), off the announce table with the bounds 0x80147B7C.
-void state_C1_hit_cage_wall(WrestlerCtx *ctx) {
+void state_C1_teeter_at_edge(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     wrestler_slide(w, 4.0f);
     if (w->state_step < 5)
@@ -1371,7 +1372,7 @@ void state_C1_hit_cage_wall(WrestlerCtx *ctx) {
         return;
     case 4:
         apply_damage(ctx->rec_a, w);
-        wrestler_set_anim(w, ((w->hit_flags & hit_flags::CageWallWeak) ? 13050 : 13052) + (w->state_counter & 1), 3);
+        wrestler_set_anim(w, ((w->hit_flags & hit_flags::EdgeFallWeak) ? 13050 : 13052) + (w->state_counter & 1), 3);
         if (w->location & location::Place40)
             w->bounds_override = A_WALLSET_ZNEG690;
         w->flags80 = flags80::Aerial;
@@ -1385,11 +1386,12 @@ void state_C1_hit_cage_wall(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EF950: starting the cage climb (12856 reaching up for the cage, then 12857), mashing to climb.
+// N64 0x800EF950: shaking the cage wall at a climber (12856 reaching up for the cage, then 12857), by mashing;
+// it never climbs.
 // - A 12857 cycle that ends with no press plays 12858 (pushing at head height with both hands) and step 4.
-// - More than aux_timer presses win the climb (flags_f7 0x01).
+// - More than aux_timer presses set flags_f7 0x01, which may shake the climber loose (turnbuckle_check).
 // - Each 6 presses a spirit from an opponent on this wall.
-void state_C8_cage_climb_start(WrestlerCtx *ctx) {
+void state_C8_cage_shake(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
     switch (w->state_step) {

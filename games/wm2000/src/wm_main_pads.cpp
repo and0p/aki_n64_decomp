@@ -13,10 +13,10 @@ namespace wm2000 {
 // - mode == 1 with rumble enabled (s16 0x8003BAD2 == 0): re-queries controller status instead of running rumble.
 // - Otherwise (rumble disabled: rumble_reset(1) first), per port: a request (0x800573FC) starts the motor on state 0
 //   and counts the state (0x80057404) up; state < 0 re-inits the pak if flagged (0x80057400) and sends the stop
-//   command, counting down; past -3 the decomp goes idle. Then the probe counter 0x8003BAF0 (0-3) probes that port
+//   command, counting down; past -3 the port goes idle. Then the probe counter 0x8003BAF0 (0-3) probes that port
 //   with rumble_probe, at 4 re-queries status and resets to 0.
 // - Starts the next read (func_8002F700) and fills the 12-byte pad records at 0x80095184 (+0 held, +2 pressed,
-//   +4 released, +6 / +7 stick x / y), zeroed for a decomp with an error or not in the read mask.
+//   +4 released, +6 / +7 stick x / y), zeroed for a port with an error or not in the read mask.
 void pads_read(s32 mode) {
     s16 m = (s16)mode;
     if (mem_s8(0x800573FA) == 1)  // s8: 1 while the SI queue is locked (No Mercy's PADS_LOCKED)
@@ -79,7 +79,7 @@ void pads_read(s32 mode) {
                 mem_w8(st, 0);
             }
         }
-        s8 n = mem_s8(0x8003BAF0);  // s8: the decomp probed this frame, 0-3; 4 re-queries (No Mercy's PROBE_COUNT)
+        s8 n = mem_s8(0x8003BAF0);  // s8: the port probed this frame, 0-3; 4 re-queries (No Mercy's PROBE_COUNT)
         if (n < 4) {
             mem_w8(0x8003BAF0, (u8)(n + 1));
             rumble_probe(n);

@@ -7,7 +7,7 @@
 // words with mem_w32 and stores it back. Segment-0 addresses (0x000F3780 ...) are physical: 0x800F3780 is ovl_a's
 // 2D set-up list, 0x800F3748 / 0x800F37B0 its companions (begin / end, as the other ovl_a decomps name them).
 #include "nm_ovlc_14.h"
-#include "nm_ovlc_04.h"             // slot_short_name, slot_name, entrant_name, side_byte3
+#include "nm_ovlc_04.h"             // slot_full_name, slot_name, entrant_name, side_byte3
 #include "nm_ovla_02.h"             // vtx_quad_emit
 #include "nm_ovla_03.h"             // sprite_file_draw
 #include "nm_ovla_04.h"             // text_id_string, text_id_copy, time_mmss_text
@@ -101,8 +101,8 @@ void vs_card_names_draw(u32 *dl, s32 x, s32 y) {
         ovlc_801158A8(&cur, head_b, x + mem_s8(t + 4), y + mem_s8(t + 5), 150, 33);
         u32 name_a, name_b;
         if (mem_u32(A_CATEGORY) & 0x1) {
-            name_a = slot_short_name(0);
-            name_b = slot_short_name(1);
+            name_a = slot_full_name(0);
+            name_b = slot_full_name(1);
         } else {
             const u32 n0 = slot_name(0);
             const u32 n1 = slot_name(1);
@@ -146,7 +146,7 @@ void vs_card_names_draw(u32 *dl, s32 x, s32 y) {
         if (referee && i == 0)
             text = text_id_string(0xF0EF);
         else
-            text = slot_short_name(ref_bit ? i - 1 : i);
+            text = slot_full_name(ref_bit ? i - 1 : i);
         ovlc_801158A8(&cur, text, x + mem_s8(e + 0), y + mem_s8(e + 1), 150, mem_u16(e + 2));
     }
     *dl = cur;
@@ -483,7 +483,7 @@ void match_row_draw(u32 *dl, s32 match, s32 y, s32 alpha, s32 stale_icon_a, s32 
 }
 
 // N64 0x801171AC: writes at `out`: text ids[0]'s string (when ids[0] != 0) followed by text_id_copy of 0x80154B38
-// (an address passed as a text id: copies "" - see the report), then ovlc_80112920(name, suffix), then text
+// (an address passed as a text id, so it copies ""), then ovlc_80112920(name, suffix), then text
 // ids[1]'s string when ids[1] != 0; terminates and returns the end. `ids` points at two u16 text ids.
 u32 name_with_texts_format(u32 out, u32 ids, u32 name, u32 suffix) {
     u32 p = out;  // v0

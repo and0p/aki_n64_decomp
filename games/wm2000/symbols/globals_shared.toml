@@ -910,7 +910,7 @@ status = "likely"
 addr = 0x801580B8
 name = "A_ENTRANCE_TITLE_SPRITE_IMAGE"
 type = "u32"
-desc = "A_ENTRANCE_TITLE_SPRITE + 0x20: the image pointer texture_load reads, set to a title pair's image just before texture_load and zeroed after (hud_init, hud_entrance_title; No Mercy's node_set_xy inlined)."
+desc = "A_ENTRANCE_TITLE_SPRITE + 0x20: the image pointer texture_load reads, set to a title pair's image just before texture_load and zeroed after (hud_init, hud_entrance_title; No Mercy's sprite_pair_bind inlined)."
 part_of = "0x80158098 + 0x20"
 status = "likely"
 

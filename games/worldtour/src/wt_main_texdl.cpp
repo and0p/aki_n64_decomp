@@ -162,10 +162,10 @@ void node_bind_model_ex(u32 node, u32 parts, u32 list, s16 index) {
 // N64 0x800073D0: writes a texture of `width` texels (format `fmt`, size `siz`: 0 4-bit, 1 8-bit, 2 16-bit; any
 // other value emits no loads) into the list at *dl as a grid of block_w x block_h tiles covering texels
 // [s_start, s_end) x [t_start, t_end), drawn at screen (x, y). Per tile, when siz is 0-2, seven load commands
-// (56 bytes): G_SETTIMG, G_SETTILE load tile 7, G_RDPLOADSYNC, G_LOADTILE of the tile grown by one texel up / left
-// (clamped at 0) and clipped to s_end - 1 / t_end - 1, G_RDPPIPESYNC, G_SETTILE tile 0, G_SETTILESIZE. Then G_TEXRECT
-// (0xE4) clipped to 480 x 240, the Fast3D G_RDPHALF_1 (0xB4) with the s / t origin ((s - 0.5) * 32, (t - 0.5) * 32)
-// and G_RDPHALF_2 (0xB3) with dsdx = dtdy = 1.0: 24 bytes. `height` is not read. Every range test is unsigned (sltu).
+// (56 bytes): G_SETTIMG, G_SETTILE load tile 7, G_RDPLOADSYNC, G_LOADTILE of the tile grown by one texel on each side
+// (from 0 at least, to s_end - 1 / t_end - 1 at most), G_RDPPIPESYNC, G_SETTILE tile 0, G_SETTILESIZE. Then G_TEXRECT
+// (0xE4) clipped to 480 x 240, the Fast3D G_RDPHALF_1 (0xB4) with the s / t origin ((s - 0.5) * 32, (t - 0.5) * 32) and
+// G_RDPHALF_2 (0xB3) with dsdx = dtdy = 1.0: 24 bytes. `height` is not read. Every range test is unsigned (sltu).
 // No Mercy: dl_textured_rect (0x8000F3B0). The two words after G_TEXRECT are the Fast3D 0xB4 / 0xB3 (No Mercy's
 // F3DEX2 0xE1 / 0xF1); the image is tex + 0x80000000 (No Mercy subtracts: same word); the row and column loop tests
 // compare unsigned (No Mercy's signed); the x clip is "< 480 else 480" (same result as No Mercy's "< 481").

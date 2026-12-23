@@ -1,5 +1,5 @@
 // Declarations for nm_match.cpp: the match's outer loop (start, frame loop, area-change reload, end), its set-up and
-// tear-down, and the per-frame draw. Static decomp; nothing calls these yet.
+// tear-down, and the per-frame draw. Static decomp.
 #pragma once
 #include "nm_strings.h"
 #include "nm_camera.h"
@@ -14,7 +14,7 @@ namespace nm {
 void match_main();
 void match_run();
 void match_frame();
-s32 match_rule_slot();
+s32 match_winner_theme_track();
 void match_tick_stub();
 void match_setup(s32 arena);
 void match_draw(s32 paused);

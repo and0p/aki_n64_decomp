@@ -58,7 +58,7 @@ enum : u32 {
     A_BD948 = 0x800BD948,         // s32: an entrant index (whose controller drives the menus)
     A_ROSTER_NAMES = 0x800BD4D0,  // u16[]: roster name ids
     // ovl_a.
-    A_PAD_SEL = 0x80104CFC,       // s32: the pad the menus read (0-3 a decomp, 5 all four; nm_ovla_01.cpp)
+    A_PAD_SEL = 0x80104CFC,       // s32: the pad the menus read (0-3 a port, 5 all four; nm_ovla_01.cpp)
     A_MENU_PRESSED = 0x8010663E,  // u16: the menu pad's buttons pressed this frame
     // ovl_c data / bss.
     A_MUSIC_FRAMES = 0x80147F40,  // s32: frames spent in step 112 (gfx_sync_reset on the first)

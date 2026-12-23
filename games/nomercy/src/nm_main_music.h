@@ -23,7 +23,7 @@ void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off);           // 0x800
 s32 part_code_field(u32 code, s32 field);                               // 0x80018510
 // rec: the 624-byte model record (N64 address); colours / app / item: host pointers into appearance_build's stack copy.
 void appearance_item_parts(u32 rec, const u8 *colours, s32 variant, s32 item);  // 0x8001858C
-void appearance_body(const u8 *app, u32 rec, u32 meshes, u32 textures); // 0x800186D4
+void appearance_body(const u8 *app, u32 rec, u32 meshes, u32 palettes); // 0x800186D4
 void appearance_meshes(u32 rec, u32 meshes, u32 slots);                 // 0x800187B0
 void appearance_layers(const u8 *item, u32 dst, u32 list, u32 slots);   // 0x80018808
 void appearance_tattoos(u32 rec, const u8 *app);                        // 0x80018888

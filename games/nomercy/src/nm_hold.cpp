@@ -28,7 +28,7 @@ enum : u32 {
 u32 move_flags(const Wrestler *w) { return mem_u32(w->move + 0x20); }
 
 // The region of the held wrestler that a submission works on: the holder's move record +0x0C
-// (MoveRecord.hit_kind) indexes region[]. The original has no range check (0x80137590 lb, sll 2, the
+// (MoveRecord.hit_region) indexes region[]. The original has no range check (0x80137590 lb, sll 2, the
 // f32 at Wrestler +0x2C4 + 4k; the same at 0x80137988 and 0x80137A0C for the fall's reset to 5), and
 // none is needed: the holder's move is always a g_movesets record (state_48_hold step 0 starts it
 // with wrestler_start_move), g_movesets is copied from file 495, nothing in the match writes a
@@ -56,7 +56,7 @@ void submission_fall(Wrestler *w, Wrestler *holder) {
 // N64 0x800E1454: sets the value of the HUD message shown at the bell (0x80144890). Only kind 9 does
 // anything: the value 0x80154632 = count and, for 0 or less, the value last shown 0x80154634 = -1, else
 // hud_message_refresh; the hold's kind 4 is a no-op in No Mercy.
-void ref_count_reset(s32 kind, s32 count) {
+void hud_bell_message_set(s32 kind, s32 count) {
     if (kind != 9)
         return;
     mem_w16(A_MSG_REFRESH_VALUE, (u16)count);
@@ -151,7 +151,7 @@ void state_48_hold(WrestlerCtx *ctx) {
         w->flags80 |= (flags80::Holding | flags80::BreakUpTarget);
         s32 slot = (s8)w->move_slot;
         wrestler_start_move(w, slot, mem_u8(A_MOVE_FOLLOWUP + 548u * (u32)slot + (u32)(s32)w->move_num) + 292);
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         if (move_flags(w) & MF_HOLD_FLAGS80)
             w->flags80 |= flags80::NoPartnerSave;
         w->state_step = w->state_step + 1;
@@ -188,7 +188,7 @@ void state_48_hold(WrestlerCtx *ctx) {
         else
             style_offset = (w->state_flags & state_flags::Defeated) ? 4 : 2;
         // The state 68 test is the pin handler's (0x44): never true in this one.
-        s32 anim = (w->state == state::PinAttacker) ? style_offset + w->anim_id : anim_style(w, style_offset);
+        s32 anim = (w->state == state::PinAttacker) ? style_offset + w->anim_id : move_anim_id(w, style_offset);
         wrestler_set_anim(w, anim, 0);
         w->state_step = w->state_step + 1;
         return;
@@ -217,7 +217,7 @@ void state_48_hold(WrestlerCtx *ctx) {
 // - Step 0: flags80 0x180 (0x580 for record flag 0x08), the holder's style animation + 1 (mode 1), the
 //   damage clock cleared, escape = escape_time op 3, the mash counter reset; for a submission (record
 //   flag 0x80) outside guest-referee matches, in the ring (or rule 0x4000) with both in play,
-//   ref_count_reset(4) (a no-op).
+//   hud_bell_message_set(4) (a no-op).
 // - Step 1:
 //   - escape counts down one a frame and one more per four counted presses (recover_tick); below 0
 //     (not while the stick is pushed: that keeps it at 0) the held wrestler escapes (the holder's
@@ -251,13 +251,13 @@ void state_49_held(WrestlerCtx *ctx) {
         w->flags80 = prev_flags80 | (flags80::Held | flags80::BreakUpTarget);
         if (move_flags(a) & MF_HOLD_FLAGS80)
             w->flags80 = prev_flags80 | (flags80::Held | flags80::BreakUpTarget | flags80::NoPartnerSave);
-        wrestler_set_anim(w, anim_style(a, 1), 1);
+        wrestler_set_anim(w, move_anim_id(a, 1), 1);
         mem_w32(tick, 0);
         w->escape = (s16)escape_time(w, a, 3);
         mash_count(w, 0, 0);
         if (!(g_match_type & match_type::GuestReferee) && (move_flags(a) & MF_SUBMISSION) &&
             ((g_match_rules & match_rules::FallsCountAnywhere) || (w->location & location::InRing)) && (w->flags_e9 & a->flags_e9 & flags_e9::Legal))
-            ref_count_reset(4, 0);
+            hud_bell_message_set(4, 0);
         w->state_step = w->state_step + 1;
         return;
     }
@@ -322,7 +322,7 @@ void state_49_held(WrestlerCtx *ctx) {
             style_offset = 7;
         else
             style_offset = (holder_flags & state_flags::Defeated) ? 5 : 3;
-        wrestler_set_anim(w, anim_style(a, style_offset), 0);
+        wrestler_set_anim(w, move_anim_id(a, style_offset), 0);
         w->state_step = w->state_step + 1;
         return;
     }

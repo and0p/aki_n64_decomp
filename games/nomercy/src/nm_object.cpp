@@ -154,13 +154,13 @@ void object_clear(s32 obj) {
 // N64 0x80141880: lets go of the held object (flags_ef 0x01).
 // - how 4 removes it (object_clear).
 // - Otherwise it comes loose (holder and last_hit -1) where the hand has it (object_pose_in_place), with
-//   point_120 (in the ring put at +-200 when 225 or more out) kept in prev_pos for object_fly's wall
+//   point_120 (in the ring put at +-200 when 225 or more out) kept in release_pos for object_fly's wall
 //   test, and starts flying (flags 0x08, velocity +0x60 and its change
 //   +0x7C cleared, +0x1C 0), then by how:
 // - how 0, dropped (0x10): up 16-22, fall 1.75 a frame, a spin of -5..4 x 11.38.
 // - how 1, tossed aside (0x20): 3.0 along facing + 910, up -5.25, fall 1.75.
-// - how 2, set down (0x440): down 10; flat (-1024, 0) with flags 0x100, else the x and z angles
-//   turned a quarter turn toward 0 or a half turn.
+// - how 2, set down (0x440): down 10; a standing ladder (flags 0x100) upright (-1024, 0), else the
+//   x and z angles turned a quarter turn toward 0 or a half turn.
 // - how 3, thrown (0x80): 30 along facing, up 5, fall 1.75, a spin of -10..9 x 11.38; from the floor
 //   at an opponent in the ring 65% as far and up 17-21; then a drag of 1/75 of the velocity.
 void weapon_release(Wrestler *w, s32 how) {
@@ -287,7 +287,7 @@ void state_8F_weapon_throw(WrestlerCtx *ctx) {
 // N64 0x80142730: where a held or thrown object strikes from: of its probe points (the model
 // record's +0x2C, x negated) the nearest to and farthest from w's point_120 (in xz) give the middle
 // (x, z) and the lowest probe the y. Returns half the distance between those two (the reach).
-f32 weapon_tip_point(const Wrestler *w, s32 obj, Vec3 *out) {
+f32 weapon_mid_point(const Wrestler *w, s32 obj, Vec3 *out) {
     u32 model = orec(obj);
     f32 near_dist = 1000.0f, far_dist = 0.0f, low = 1000.0f;
     Vec3 near_point = {0.0f, 0.0f, 0.0f}, far_point = {0.0f, 0.0f, 0.0f};
@@ -380,7 +380,7 @@ s32 object_hit_check(s32 obj) {
 // N64 0x80140FD4: one frame of an object's motion against the arena.
 // - Its probe points (the model record's +0x2C, x negated, the count at +1) and its position, each
 //   moved by the velocity (+0x60), are pushed out of the walls of the floor area under it
-//   (arena_area_lookup from prev_pos, where it came loose, when tossed or dropped, flags 0x30, else
+//   (arena_area_lookup from release_pos, where it came loose, when tossed or dropped, flags 0x30, else
 //   from pos).
 // - For each point up to three passes, each taking the first wall in the area's groups that the
 //   segment from there to the point crosses (segment_hit kind 1, 3 for a ladder, whose areas map
@@ -489,7 +489,7 @@ void object_fly(s32 obj, Vec3 *out) {
 //     toward flat (0 or a half turn), the one nearer 0 first unless it is flat, then 0x200 once both are
 //     within 11.
 //   - A landed object frees the ladder sides (a ladder that is not standing also folds its legs,
-//     ladder_camera).
+//     ladder_hinge_start).
 //   - Below -20 it is gone (object_clear).
 // - Thrown by a move (0x03, object_spawn_for_move): moved
 //   along +0x5C by +0x98 (up +0xA0), each then changed by +0x9C / +0xA4
@@ -586,7 +586,7 @@ void objects_update() {
                 mem_w32(object + 0x14, (u32)-1);
                 mem_w32(object + 0x18, (u32)-1);
                 if (mem_s32(object + 4) == 25 && !(mem_u16(object + 0x20) & 0x100)) {
-                    ladder_camera(1, 1);
+                    ladder_hinge_start(1, 1);
                     mem_w16(object + 0x20, (u16)(mem_u16(object + 0x20) & 0x7FFF));
                 }
             }
@@ -610,8 +610,8 @@ void objects_update() {
     }
 }
 
-// N64 0x801409B8: the first free object slot of 0-5 (type -1), or -1. Slots 4 and 5 hold the
-// ringside tables while they stand (g_tables_intact 0x01 / 0x02; in arena 24 0x20 / 0x40).
+// N64 0x801409B8: the first free object slot of 0-5 (type -1), or -1. Slots 4 and 5 are kept for
+// the two ring steps while they are in place (g_tables_intact 0x01 / 0x02; in arena 24 two boxes, 0x20 / 0x40).
 s32 object_free_slot() {
     s32 arena = mem_s32(A_ARENA);
     u8 tables = mem_u8(A_TABLES_INTACT);
@@ -664,10 +664,10 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
     }
     s32 type;
     if (how & 4) {
-        s8 place_kind = mem_s8(w->attrs + 8);
-        if (place_kind == 0)
+        s8 own_type = mem_s8(w->attrs + 8);
+        if (own_type == 0)
             return 0;
-        type = mem_s8(0x8014E05B + (u32)(s32)place_kind);
+        type = mem_s8(0x8014E05B + (u32)(s32)own_type);
     } else if (mem_s8(w->attrs + 9) != 0 && chance_check(800)) {
         type = mem_s8(w->attrs + 9) - 1;
     } else {
@@ -819,7 +819,7 @@ void objects_match_init(s32 pose) {
         mem_w32(ladder + 0x5C, 1024);
         mem_wf32(ladder + 0x48, 126.0f);
         mem_wf32(ladder + 0x4C, 450.0f);
-        ladder_camera(0, 1);
+        ladder_hinge_start(0, 1);
         return;
     }
     u32 area = (u32)(arena - 20);

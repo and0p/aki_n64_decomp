@@ -1,7 +1,6 @@
 // ovl_a 0x800DE4D4-0x800DF938 (shared menu / mode code): a fill-and-two-quads logo draw, quad vertex colours, a
 // texel-to-alpha-mask converter, the menu's three render nodes, a cubic spline (set-up and evaluation), a 12-bit
 // atan2, and the resource cache (archive files and texts, reference-aged per frame, loaded in a batch).
-// Nothing calls these yet.
 #pragma once
 #include "nm_funcs.h"
 
@@ -36,7 +35,7 @@ void res_cache_load();                                                 // 0x800D
 void ovla_800DDFA4(u32 *dl, s32 r, s32 g, s32 b, s32 a);                // 0x800DDFA4: full-screen G_FILLRECT-style quad in prim colour (r, g, b, a)
 u32 ovla_800E0890(u32 *dl, s32 file, s32 a2, s32 a3, s32 a4, s32 a5);   // 0x800E0890: loads texture `file` (res_acquire) into the list; 0 if not ready
 u32 ovla_800E06D8(u32 *dl, s32 file);                                  // 0x800E06D8: loads texture `file` (res_acquire) into the list; 0 if not ready
-void ovlb_8011BC40();                                                  // 0x8011BC40 (ovl_b: story mode's menu-node update)
+void ovlb_8011BC40();                                                  // 0x8011BC40 (ovl_b's menu-node update)
 void ovlb_8011E028(s32 frame_count);                                   // 0x8011E028 (ovl_b; uses a0)
 void ovlb_8011E404(s32 depth);                                         // 0x8011E404 (ovl_b; flags nodes by depth < a0)
 

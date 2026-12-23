@@ -9,6 +9,7 @@
 // vertical / outward value this half-swing heads for, +32 / +36 f32 the per-frame steps. +16 / +28 are not touched
 // here. A group is a render side (node 0x80084000 + 220 x group); the game's side 0-3 maps to group 0x80052884[side]
 // (0, 3, 2, 1).
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_ring.h"
 #include "nm_main_ropes.h"
@@ -23,7 +24,6 @@ namespace {
 enum : u32 {
     A_LIMB_JOINT = 0x80052840,    // s8[8]: the joint a limb's rope grip follows (-1, 18, 10, -1, -1, 15, 8, -1)
     A_SIDE_GROUP = 0x80052884,    // u8[4]: game side -> rope group (0, 3, 2, 1)
-    A_ROPE_HEIGHT = 0x80052888,   // u8[3]: rope heights 140, 175, 210 (bottom to top)
     A_BARRIER_B = 0x8005288C,     // f32[4][3]: one end of each barrier side ((280,0,-280), (280,0,280), (-280,0,-280), (-280,0,280))
     A_BARRIER_A = 0x800528BC,     // f32[4][3]: the other end ((280,0,280), (-280,0,280), (280,0,-280), (-280,0,-280))
     A_HALF_A = 0x80055DC0,        // f64 0.5 (rope_anim_set)
@@ -38,9 +38,7 @@ enum : u32 {
     A_REBOUND_BIG = 0x80055E38,   // f64 0.7: kind 7's outward rebound
     A_THIRTEENTH = 0x80055E40,    // f64 1/13: kind 7's outward half-swing takes 13 frames
     A_ROPE_NODES = 0x80084000,    // 4 render nodes of 220 bytes, one per rope group
-    A_ROPE_RECS = 0x80084370,     // u32[4][10]: each group's six draw records (6 used of 10)
     A_ROPES = 0x80084410,         // 4 groups x 3 bounce records of 40 bytes (see above)
-    A_ROPE_HOLDERS = 0x800845F0,  // s16 (slot, limb) per [side][rope], 12 bytes a side: who holds it (rope_attach)
     A_BARRIER = 0x80084620,       // u32[4]: 5 when the side's end A (A_BARRIER_A) projects left of its end B, else 0
 };
 enum { NODE_SIZE = 220, GROUP_SIZE = 120, REC_SIZE = 40 };
@@ -100,7 +98,7 @@ void rope_build_side(s32 side, s16 style) {
     u32 dl = heap_alloc(192);
     mem_w32(node + 16, dl);
     rope_dl(dl);
-    u32 slot_rec = A_ROPE_RECS + 40u * (u32)side;
+    u32 slot_rec = A_ROPE_SIDES + 40u * (u32)side;
     s32 x = -187;
     u32 off = 0;
     for (s32 i = 0; i < 6; i++) {
@@ -200,7 +198,7 @@ void ropes_follow_limbs() {
 // +2 = frames.
 void rope_pull_to(s16 side, s16 rope, s16 kind, s16 frames, f32 along, f32 out, f32 height) {
     u32 group = mem_u8(A_SIDE_GROUP + (u32)(s32)side);
-    f32 up = height - (f32)(s32)mem_u8(A_ROPE_HEIGHT + (u32)(s32)rope);
+    f32 up = height - (f32)(s32)mem_u8(A_ROPE_HEIGHTS + (u32)(s32)rope);
     out = out - 230.0f;
     if ((s32)group < 2)
         along = -along;

@@ -469,7 +469,6 @@ name = "state_2B_flip_downed_opponent_attacker"
 proto = "void state_2B_flip_downed_opponent_attacker()"
 desc = "State 0x2B, the attacker's side of flipping a downed opponent over (started by input_cup_opponent): a wrapper that runs state_2B_body."
 status = "likely"
-pair = { game = "revenge", addr = 0x800A2A70, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
@@ -1606,7 +1605,7 @@ notes = "Renamed from state_36_hold_defender_body (2026-12-10): checked against 
 addr = 0x800BB410
 name = "state_3B_crouch_after_get_up_body"
 proto = "void state_3B_crouch_after_get_up_body()"
-desc = "Body of state 0x3B: getting up from the ground; on the way up, unless the match is decided, A or L grabs the downed opponent into the ground grapple (0x800BAA0C, L adding the drag bit) and C-down covers him (running_ground_attack_check, states 0x2F / 0x30); otherwise a taunt (0x16) on g_cur_far, or a turn toward the opponent and settle (0x27)."
+desc = "Body of state 0x3B: getting up from the ground; on the way up, unless the match is decided, A or L grabs the downed opponent into the ground grapple (0x800BAA0C, L adding the drag bit) and C-down covers him (cover_try, states 0x2F / 0x30); otherwise a taunt (0x16) on g_cur_far, or a turn toward the opponent and settle (0x27)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800E09DC, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

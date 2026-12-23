@@ -180,7 +180,7 @@ name = "texts_free"
 proto = "void texts_free()"
 desc = "Frees every text's bitmap (discarded slots first), releases their string-pool entries, then frees the string pool and the 128-slot text table themselves. Called by the arena tear-down."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8000A5C4, method = "decompiled against it (games/wm2000/src/wm_main_attires.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8000A5C4, method = "decompiled against it (games/wm2000/src/wm_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/wm2000/src/wm_main_text_objects.cpp"
 decompiled = "full"

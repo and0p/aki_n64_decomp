@@ -19,7 +19,6 @@ addr = 0x8010B450
 name = "ai_mode_1_engage"
 desc = "AI mode 1, the grapple attempt: presses A, waits through its own grapple attempt (state 0x53), then standing within 160 a skill roll goes to mode 38 against a striker (situation 6) or, against a grappler (10), 75% mode 14 (L counter) else 35; otherwise mode 0."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FDCD8, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_1_engage()"
 decomp = "games/wm2000/src/wm_ai.cpp"
@@ -97,7 +96,6 @@ addr = 0x8010C9D0
 name = "ai_mode_9_partner_decide"
 desc = "AI mode 9, the decision after the CPU whips the opponent: waits through its own whip and the opponent's run, then against the runner picks mode 109 (room behind, 45%), mode 82 (a side target with move 278, 20/40/100%), or the reply ai_partner_mode gives for a running opponent. Lacks No Mercy's catch-runner branch."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800FF5CC, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_9_partner_decide()"
 decomp = "games/wm2000/src/wm_ai.cpp"
@@ -886,7 +884,7 @@ addr = 0x801198EC
 name = "ai_mode_100_ground_strikes_defend"
 desc = "AI mode 100: the defender's side of the mount (state 0x63): guards each blow with a d-pad from the table 0x8014DB54, and against the attacker's taunt (state_flags 0x200 at state_step 4) pushes the stick up after a 2-frame delay by a skill chance. VPW2's mode 117; nothing like No Mercy's wall walk."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8010BFC8, method = "table line-up, the functions paired by call graph (score 0.99)", status = "guess" }
+pair = { game = "nomercy", addr = 0x8010BFC8, method = "table line-up, the functions paired by call graph (score 0.99); the decomp says it is not the same function (games/wm2000/src/wm_ai.cpp)", status = "rejected" }
 name_basis = ["code"]
 src_match = ["ai_mode_124_walk_dir", "guess", "call graph (score 0.99)"]
 proto = "void ai_mode_100_ground_strikes_defend()"

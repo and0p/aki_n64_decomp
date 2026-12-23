@@ -19,8 +19,9 @@ namespace revenge {
 //   (+0 = 0, +4 = the next node, +8 = the one after, matrix = the turn); for sides 1-3 also a kind-5 node bound to
 //   the second object (+0 = the previous node, +4 = +8 = 0).
 // - the node count + 1 (21) -> 0x80059D80, node_tree_update over the tree from node 0, arena_crowd_build.
-// No Mercy: arena_build (0x8001B220) by name only; the code matches No Mercy's ring_build (0x8001B548) in shape
-// (scenery objects, node 0 kind 6, 4 sides x 3 kind-3 parts turned 90 degrees each), not ring_build.
+// No Mercy: arena_build (0x8001B220). Not the same function (paired by name only): the code matches No Mercy's
+// ring_build (0x8001B548) in shape (scenery objects, node 0 kind 6, 4 sides x 3 kind-3 parts turned 90 degrees each),
+// not ring_build.
 void ring_build(s16 count, u8 arena) {
     (void)count;  // a0 is never read
     const u32 kArena = 0x80059D82;   // s16: the ring arena being built

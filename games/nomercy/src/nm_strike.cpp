@@ -149,9 +149,9 @@ void wrestler_set_generic_move(Wrestler *w, s32 move) {
 }
 
 // N64 0x80130878: the animation file of the current move: the table 0x8015A700 (by move_anim) plus
-// 13090 plus `variant`, the part (for most paired moves 0 the attacker's, 1 the receiver's).
-s32 anim_style(const Wrestler *w, s32 variant) {
-    return mem_s16(A_STYLE_ANIMS + (u32)(2 * (s32)w->move_anim)) + variant + 13090;
+// 13090 plus `part`, the part (for most paired moves 0 the attacker's, 1 the receiver's).
+s32 move_anim_id(const Wrestler *w, s32 part) {
+    return mem_s16(A_MOVE_ANIM_BASES + (u32)(2 * (s32)w->move_anim)) + part + 13090;
 }
 
 // N64 0x800EB948: the state step (or the next one with -1) and flags88 bit 0.
@@ -299,11 +299,11 @@ s32 apply_damage(Wrestler *w, Wrestler *d) {
         base = (s8)d->hit_move.damage;
     }
     s32 region = d->hit_move.region;
-    s32 hit_kind = d->hit_move.hit_kind;
+    s32 hit_region = d->hit_move.hit_region;
     f32 condition = wrestler_region_condition(w, region);
     s32 parts[3];
     parts[0] = (s32)(((f64)condition + 50.0) * (f64)base * 0.01);
-    parts[1] = ((s32)attr(w, 10 + region) - (s32)attr(d, 15 + hit_kind)) * base / 10;
+    parts[1] = ((s32)attr(w, 10 + region) - (s32)attr(d, 15 + hit_region)) * base / 10;
     parts[2] = base != 0 ? (w->spirit - d->spirit) / 20 : 0;
     s32 sum = 0;
     for (s32 i = 0; i < 3; i++) {
@@ -333,13 +333,13 @@ s32 apply_damage(Wrestler *w, Wrestler *d) {
         region_damage = -region_damage;
         region_add(d, i, region_damage);
     }
-    if (hit_kind != 4) {
+    if (hit_region != 4) {
         f32 weakest = 50.0f;
         for (s32 i = 0; i < 4; i++)
             if (d->region[i] <= weakest)
                 weakest = d->region[i];
-        if (d->region[hit_kind] <= weakest)
-            d->weakest_region = (u8)hit_kind;
+        if (d->region[hit_region] <= weakest)
+            d->weakest_region = (u8)hit_region;
     }
     spirit_exchange(w, d, d);
     spirit_update(d, 3);
@@ -612,11 +612,11 @@ s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op) {
 //   record flag 0x100000, or up on the cage) halfway toward the direction to the defender.
 // - When the defender faces within a quarter turn of that (its back to the strike) it is hit from
 //   behind: flags8a 0x02, strike_flags 0x10000, hit_flags 0x2000000.
-// - `from_behind` (set for strike_flags 0x100000 hits) skips the reversal.
-void relative_facing(const Wrestler *w, Wrestler *d, s32 from_behind) {
+// - `no_reversal` (set for strike_flags 0x100000 hits) skips the reversal.
+void relative_facing(const Wrestler *w, Wrestler *d, s32 no_reversal) {
     d->flags8a &= (u16)~flags8a::FromBehind;
     s32 strike_facing;
-    if (from_behind) {
+    if (no_reversal) {
         strike_facing = w->facing;
     } else {
         s32 move_num = w->move_num;
@@ -857,7 +857,7 @@ s32 move_aftermath_check(const Wrestler *w, Wrestler *att, Wrestler *d, s32 how)
 void hit_candidates(const Wrestler *w, s32 obj, s32 kind, s32 *out) {
     for (s32 i = 0; i < 11; i++)
         out[i] = -1;
-    u32 ex_loc = 0, ex_f80 = 0;
+    u32 ex_f80 = 0, ex_loc = 0;
     u32 include_mask = 0xFFFFFFFFu;
     s32 accept_state = -1;
     s32 frame = w->anim_frame, hold_frame = w->anim_player[AP_HOLD_FRAME];
@@ -865,80 +865,80 @@ void hit_candidates(const Wrestler *w, s32 obj, s32 kind, s32 *out) {
     switch (kind) {
     case 0:
         if (w->flags78 & flags78::Grab) {
-            ex_loc = 195; ex_f80 = 26; include_mask = 32;
+            ex_f80 = 195; ex_loc = 26; include_mask = 32;
         } else {
-            ex_loc = 3;
+            ex_f80 = 3;
             if (w->flags78 & flags78::FromApron) {
-                ex_f80 = 6;
+                ex_loc = 6;
             } else {
                 accept_state = 82;
                 if (loc & location::InRing)
-                    ex_f80 = 4;
+                    ex_loc = 4;
                 else if (loc & location::RaisedPlaces)
-                    ex_f80 = 4;
+                    ex_loc = 4;
             }
         }
         break;
     case 1: case 3: case 21: case 22: case 25: case 28: case 29: case 30:
-        ex_loc = 13;
+        ex_f80 = 13;
         if (loc & location::InRing)
-            ex_f80 = 4;
+            ex_loc = 4;
         else if (loc & location::OnFloor)
-            ex_f80 = 961;
+            ex_loc = 961;
         accept_state = 9;
         break;
     case 2: case 4:
-        ex_loc = 5; include_mask = 8;
+        ex_f80 = 5; include_mask = 8;
         break;
     case 5: case 8: case 9: case 12: case 31:
-        ex_loc = 5;
+        ex_f80 = 5;
         if (frame < hold_frame || (mem_u32(w->move + 0x20) & 0x100))
-            ex_loc = 13;
+            ex_f80 = 13;
         else if (frame == hold_frame)
             include_mask = 8;
         if (loc & location::InRing)
-            ex_f80 = 1028;
+            ex_loc = 1028;
         else if (loc & location::OnFloor)
-            ex_f80 = 3;
+            ex_loc = 3;
         accept_state = 130;
         break;
     case 6: case 7: case 11: case 14:
-        ex_loc = 5;
+        ex_f80 = 5;
         if (frame < hold_frame)
             include_mask = 0x80000;
         else if (frame == hold_frame)
             include_mask = 8;
         if (loc & location::InRing)
-            ex_f80 = 4;
+            ex_loc = 4;
         else if (loc & location::OnFloor)
-            ex_f80 = 3;
+            ex_loc = 3;
         break;
     case 10: case 13:
-        ex_loc = 13;
+        ex_f80 = 13;
         if (loc & location::InRing)
-            ex_f80 = 4;
+            ex_loc = 4;
         else if (!(loc & location::OnApron))
-            ex_f80 = 3;
+            ex_loc = 3;
         break;
     case 15: case 16:
-        ex_loc = 5;
+        ex_f80 = 5;
         if (loc & location::InRing)
-            ex_f80 = 4;
+            ex_loc = 4;
         else if (loc & location::OnFloor)
-            ex_f80 = 3;
+            ex_loc = 3;
         accept_state = 130;
         break;
-    case 17: ex_loc = 13; ex_f80 = 6; break;
-    case 18: ex_loc = 5; ex_f80 = 5; break;
-    case 19: ex_loc = 13; ex_f80 = 3; break;
-    case 20: ex_loc = 517; include_mask = 256; break;
-    case 23: ex_loc = 13; break;
-    case 24: ex_loc = 13; accept_state = 9; break;
-    case 26: ex_loc = 13; include_mask = 0x80000; break;
-    case 27: ex_loc = 13; ex_f80 = 963; break;
+    case 17: ex_f80 = 13; ex_loc = 6; break;
+    case 18: ex_f80 = 5; ex_loc = 5; break;
+    case 19: ex_f80 = 13; ex_loc = 3; break;
+    case 20: ex_f80 = 517; include_mask = 256; break;
+    case 23: ex_f80 = 13; break;
+    case 24: ex_f80 = 13; accept_state = 9; break;
+    case 26: ex_f80 = 13; include_mask = 0x80000; break;
+    case 27: ex_f80 = 13; ex_loc = 963; break;
     default: break;
     }
-    u32 exclude_mask = ex_loc | (ex_f80 << 16);
+    u32 exclude_mask = ex_f80 | (ex_loc << 16);
     s32 n = 0;
     for (s32 slot = 0; slot < 4; slot++) {
         const Wrestler *other = &g_wrestlers[slot];
@@ -1004,7 +1004,7 @@ s32 strike_hit_test(Wrestler *w, s32 obj, s32 kind) {
     Vec3 origin;
     f32 tip_radius = 0.0f;
     if (kind == 24)
-        tip_radius = weapon_tip_point(w, obj, &origin);
+        tip_radius = weapon_mid_point(w, obj, &origin);
     else
         origin = w->point_120;
     for (s32 i = 0; candidates[i] != -1; i++) {
@@ -1083,7 +1083,7 @@ s32 strike_hit_test(Wrestler *w, s32 obj, s32 kind) {
                 Vec3 joint_pos;
                 f32 reach;
                 if (path == 3 && kind == 3) {
-                    reach = weapon_tip_point(w, w->held_obj, &joint_pos);
+                    reach = weapon_mid_point(w, w->held_obj, &joint_pos);
                 } else if (path == 3 && kind == 24) {
                     joint_pos = origin;
                     reach = tip_radius;
@@ -1138,7 +1138,7 @@ void strike_land(Wrestler *w, s32 target, u32 flags) {
         return;
     }
     Wrestler *d = &g_wrestlers[target];
-    if ((d->flags80 & flags80::InHold) && !(d->flags80 & flags80::RearLift))
+    if ((d->flags80 & flags80::InHold) && !(d->flags80 & flags80::RearHold))
         return;
     if (d->stay_flags & 5)
         return;
@@ -1194,8 +1194,8 @@ void strike_land(Wrestler *w, s32 target, u32 flags) {
         d->strike_flags |= strike_flags::DrapedOnRopes;
     } else if (defender_state == state::HeldUpsideDown) {
         d->strike_flags |= strike_flags::HeldUpsideDown;
-    } else if (defender_state == state::HitCageWall) {
-        d->strike_flags |= strike_flags::OnCageWall;
+    } else if (defender_state == state::TeeteringAtEdge) {
+        d->strike_flags |= strike_flags::AtDropEdge;
     } else if (defender_state == state::SlumpedInCorner) {
         if (d->frame_flags & frame_flags::CornerSlumped)
             d->strike_flags |= strike_flags::CornerSlumped;
@@ -1314,8 +1314,8 @@ void strike_land(Wrestler *w, s32 target, u32 flags) {
         d->hit_flags |= (strike_bits & strike_flags::ApronIntoRing) ? (hit_flags::CornerKnockdown | hit_flags::CornerFromApron) : hit_flags::CornerKnockdown;
     if ((strike_bits & strike_flags::HeldUpsideDown) && !(d->hit_flags & hit_flags::UpsideDownStrike))
         d->hit_flags |= hit_flags::UpsideDownFall;
-    if ((strike_bits & strike_flags::OnCageWall) && (mem_u16(d->grab_zone_info + 40) & 4)) {
-        d->hit_flags |= (strike_bits & strike_flags::Weak) ? hit_flags::CageWallWeak : hit_flags::CageWallOther;
+    if ((strike_bits & strike_flags::AtDropEdge) && (mem_u16(d->grab_zone_info + 40) & 4)) {
+        d->hit_flags |= (strike_bits & strike_flags::Weak) ? hit_flags::EdgeFallWeak : hit_flags::EdgeFallOther;
         d->state_step = 4;
         return;
     }
@@ -1445,7 +1445,7 @@ void strike_slide(Wrestler *w) {
 // - The opponent's body: a lying body when it is down, has flags8a 0x2000, or in mode 1; else a
 //   33-unit disc at its facing.
 // - *angle gets the direction to it.
-s32 running_ground_attack_check(Wrestler *w, Wrestler *opp, f32 reach, s32 *angle, s32 mode) {
+s32 body_in_reach(Wrestler *w, Wrestler *opp, f32 reach, s32 *angle, s32 mode) {
     Body body;
     if ((opp->flags80 & flags80::Down) || ((opp->flags8a >> 13) & 1) || mode == 1) {
         lying_body_axis(opp, &body);
@@ -1456,7 +1456,7 @@ s32 running_ground_attack_check(Wrestler *w, Wrestler *opp, f32 reach, s32 *angl
         body.angle = opp->facing;
         body.center = opp->point_120;
     }
-    f32 body_dist = lying_body_dist(&body, &w->point_120);
+    f32 body_dist = body_radius_toward(&body, &w->point_120);
     f32 segment[9];
     segment_distance(&w->point_120, &body.center, segment);
     if (angle)
@@ -1469,7 +1469,7 @@ s32 running_ground_attack_check(Wrestler *w, Wrestler *opp, f32 reach, s32 *angl
 //   12614 (12612's prone get-up, continued).
 // - When it is: *angle gets its facing plus the s32 at anim_player +0..3; returns 1.
 // - Else: *angle gets its facing; returns 0.
-s32 dazed_turn_target(const Wrestler *w, s32 *angle) {
+s32 lying_anim_check(const Wrestler *w, s32 *angle) {
     for (u32 entry_addr = 0x8014DAC0;; entry_addr += 2) {
         s16 entry_anim = mem_s16(entry_addr);
         if (entry_anim == 0) {
@@ -1542,8 +1542,8 @@ s32 input_b(WrestlerCtx *ctx) {
         if (loc & o->location & (location::InRing | location::OnFloor | location::RaisedPlaces)) {
             s32 angle;
             if (o->flags80 & flags80::Down) {
-                if (running_ground_attack_check(w, o, 120.0f, &angle, 0)) {
-                    dazed_turn_target(o, nullptr);
+                if (body_in_reach(w, o, 120.0f, &angle, 0)) {
+                    lying_anim_check(o, nullptr);
                     angle = abs_i(angle_diff(w->facing, angle));
                     if (angle < 341) {
                         new_state = (w->flags_ef & flags_ef::HoldingWeapon) ? state::WeaponGroundAttack : state::BareHandedGroundAttack;
@@ -1553,10 +1553,10 @@ s32 input_b(WrestlerCtx *ctx) {
                 }
             }
             if (w->location & o->location & (location::InRing | location::OnFloor | location::RaisedPlaces)) {
-                if (running_ground_attack_check(w, o, 120.0f, &angle, 1)) {
+                if (body_in_reach(w, o, 120.0f, &angle, 1)) {
                     angle = abs_i(angle_diff(angle, w->facing));
                     if (angle < 512) {
-                        if ((o->stay_flags & 5) || (o->flags80 & (flags80::Holding | flags80::RearLift)) == flags80::Holding) {
+                        if ((o->stay_flags & 5) || (o->flags80 & (flags80::Holding | flags80::RearHold)) == flags80::Holding) {
                             wrestler_set_state_now(w, state::BreakUpPinOrHold);
                             return 1;
                         }
@@ -1626,8 +1626,8 @@ void apron_line_pos(const Wrestler *w, Vec3 *out) {
 s32 knockdown_dir_from_zone(Wrestler *w) {
     s32 away = angle_add(vec_xz_angle(mem_f32(w->zone_info + 24), mem_f32(w->zone_info + 32)), 2048);
     s32 diff = abs_i(angle_diff(away, w->facing));
-    s32 front = (w->hit_flags >> 25) & 1;
-    if ((front && diff < 227) || (!front && !(diff < 1821))) {
+    s32 from_behind = (w->hit_flags >> 25) & 1;
+    if ((from_behind && diff < 227) || (!from_behind && !(diff < 1821))) {
         w->dir = (s16)angle_to_side(away);
         return 1;
     }
@@ -1773,7 +1773,7 @@ void state_22_strike(WrestlerCtx *ctx) {
         }
         s32 move = ((f64)w->opp_distance < 100.0) ? 172 : 174;
         wrestler_start_move(w, ctx->slot, move + ((w->press_kind & 0x20) ? 1 : 0));
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         w->state_step = w->state_step + 1;
         return;
     }
@@ -1828,7 +1828,7 @@ void state_23_strong_strike(WrestlerCtx *ctx) {
         w->state_step = w->state_step + 1;
         [[fallthrough]];
     case 2:
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         w->state_step = w->state_step + 1;
         [[fallthrough]];
     case 3: {
@@ -2124,7 +2124,7 @@ void state_35_knocked_back(WrestlerCtx *ctx) {
         }
         if (mem_u16(w->zone_info + 40) & 0x400) {
             if (0.707106781 < (f64)absf(dot)) {
-                wrestler_set_state_now(w, state::HitCageWall);
+                wrestler_set_state_now(w, state::TeeteringAtEdge);
                 if ((f64)dot < 0.0)
                     w->state_counter |= 1;
                 return;
@@ -2238,7 +2238,7 @@ void state_1F_apron_strike(WrestlerCtx *ctx) {
     case 0: {
         s32 move = this_state == state::ApronStrikeIntoRing ? 218 : this_state == state::ApronStrikeDownToFloor ? 219 : ((w->flags8a & flags8a::CounterClockwise) ? 221 : 220);
         wrestler_start_move(w, ctx->slot, move);
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->state_step++;
         [[fallthrough]];
     }
@@ -2298,7 +2298,7 @@ void state_07_running_shoulder_block(WrestlerCtx *ctx) {
         w->state_step++;
         [[fallthrough]];
     case 2: {
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         bool taken = false;
         for (s32 i = 0; i < 4; i++)
             if (g_wrestlers[i].roster_id != -1 && (g_wrestlers[i].flags8c & flags8c::RunStrikeCamera))
@@ -2370,7 +2370,7 @@ void state_28_weapon_ground_attack(WrestlerCtx *ctx) {
             if (ctx->rec_a->flags8a & flags8a::FaceDown)
                 entry += 2;
             wrestler_start_move(w, ctx->slot, mem_s16(entry));
-            wrestler_set_anim(w, anim_style(w, 0), 3);
+            wrestler_set_anim(w, move_anim_id(w, 0), 3);
         }
         ctx->rec_a->escape = (s16)(ctx->rec_a->escape + w->anim_player[AP_HOLD_FRAME]);
         w->state_step++;
@@ -2429,7 +2429,7 @@ void state_28_weapon_ground_attack(WrestlerCtx *ctx) {
 //   108. The hard swings: 12491 a large two-handed hit (stairs, half a table), 12496 a big
 //   two-handed hit (bat or smaller object), 12501 a big swing with a large object, 12506 a
 //   battering-ram smack.
-// - Step 1 the hit test (kind 3, the whole weapon: weapon_tip_point): a hit lands with strike flags 0x200 (step 2).
+// - Step 1 the hit test (kind 3, the whole weapon: weapon_mid_point): a hit lands with strike flags 0x200 (step 2).
 // - Steps 1-2 bounds and the events.
 void state_26_weapon_swing(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -2475,7 +2475,7 @@ void state_24(WrestlerCtx *ctx) {
     switch (w->state_step) {
     case 0:
         wrestler_start_move(w, w->slot, 205);
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         w->state_step++;
         [[fallthrough]];
     case 1: {
@@ -2595,7 +2595,7 @@ void state_2B(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->state_step == 0) {
         wrestler_start_move(w, ctx->slot, ((w->press_kind & 0x20) ? 1 : 0) | 0xB0);
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         w->state_step++;
     }
     if (w->state_step == 1) {
@@ -2642,7 +2642,7 @@ void state_2C_strike_held_upside_down(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->state_step == 0) {
         wrestler_start_move(w, ctx->slot, ((w->press_kind & 0x20) ? 1 : 0) | 0xB2);
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         w->state_step++;
     }
     if (w->state_step == 1) {
@@ -2695,7 +2695,7 @@ void state_1A_corner_rebound_strike(WrestlerCtx *ctx) {
     case 0:
         corner_place(w, w->dir, 0);
         wrestler_start_move(w, w->slot, 207);
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->state_step++;
         return;
     case 1: {
@@ -2757,7 +2757,7 @@ void state_29_break_up(WrestlerCtx *ctx) {
             wrestler_set_anim(w, 5 * weapon_anim_family(w, (s32)A_GENERIC_MOVES) + 12494, 3);  // v1 left by wrestler_set_generic_move
         } else {
             wrestler_start_move(w, ctx->slot, (w->state == state::RunningBreakUpPinOrHold ? 1 : 0) | 0xDE);
-            wrestler_set_anim(w, anim_style(w, 0), 3);
+            wrestler_set_anim(w, move_anim_id(w, 0), 3);
         }
         w->state_step++;
         return;

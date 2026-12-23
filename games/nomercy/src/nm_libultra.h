@@ -13,12 +13,12 @@ void func_800271E8(s32 flags, s32 vol);                                 // 0x800
 u32 func_80027214(u32 song);                                            // 0x80027214: music library: start a song, returns its handle
 u32 func_80027494(s16 n);                                               // 0x80027494: music library: start effect n, returns its handle
 u32 func_80027514(s16 n, s16 vol, s16 pan, s16 restart, s16 prio);      // 0x80027514: music library: start an effect (5 args), returns its handle
-void audio_voices_set(s32 mask, s32 value);                             // 0x8002762C: music library (bulk.toml name)
+void audio_voices_stop(s32 mask, s32 fade);                             // 0x8002762C: music library (bulk.toml name)
 s32 func_800276F8(s32 flags);                                           // 0x800276F8: music library: anything still playing
 void func_80027778(u32 handle, s16 speed);                              // 0x80027778: music library: stop a handle
 s32 func_8002782C(u32 handle);                                          // 0x8002782C: music library: channels playing a handle
 void func_80027884(u32 handle, s16 vol);                                // 0x80027884: music library: sets a handle's volume (128 the default); the original returns the number of channels
-s32 audio_sfx_start(s32 handle, s32 vol);                               // 0x80027A50: music library (bulk.toml name): sets the base reverb (vol: 0-127, not a volume) of each voice playing handle, returns how many
+s32 sfx_reverb_set(s32 handle, s32 reverb);                               // 0x80027A50: music library (bulk.toml name): sets the base reverb (0-127) of each voice playing handle, returns how many
 void func_80027AD8(u32 pbank, u32 wbank_rom);                           // 0x80027AD8: music library: pointer bank init
 void func_80027CA0(u32 fxbank);                                         // 0x80027CA0: music library: effect bank init
 void func_80027D38(u32 fxbank);                                         // 0x80027D38: music library: effect bank select
@@ -49,7 +49,7 @@ s32 func_80034A80(u8 ch);                                               // 0x800
 u32 virt_to_phys(u32 addr);                                             // 0x80034AE0: osVirtualToPhysical (from_revenge.toml name)
 void func_80034B50(f32 *m, f32 angle, f32 x, f32 y, f32 z);             // 0x80034B50: guAlignF by its code: turns the model's -z axis to (x, y, z), rolled by angle in degrees; identity when x = z = 0
 void mtx_look_at(f32 *m, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, f32 ux, f32 uy, f32 uz); // 0x80035040: guLookAtF-shaped: a view from eye (ex, ey, ez) toward (ax, ay, az) with up (ux, uy, uz)
-void mtx_mul4(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale); // 0x80035750: guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale
+void mtx_ortho(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale); // 0x80035750: guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale
 void mtx_perspective(f32 *m, u16 *persp_norm, f32 fovy, f32 aspect, f32 znear, f32 zfar, f32 scale); // 0x800359D0: guPerspectiveF-shaped; *persp_norm = the RSP perspNorm
 void mtx_rotate_xyz(f32 *m, f32 a, f32 b, f32 c, f32 s, f32 x, f32 y, f32 z); // 0x80035D50: from World Tour's name; seven floats (likely guPositionF: r, p, h, scale, x, y, z)
 s32 func_80036600(u32 a, u32 b, s32 len);                               // 0x80036600: bcmp: 0 when the two ranges are equal

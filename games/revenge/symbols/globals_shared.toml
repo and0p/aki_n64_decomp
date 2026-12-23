@@ -659,7 +659,7 @@ name = "A_HUD_MSG_KIND"
 type = "s16"
 desc = "The HUD message showing (0 or 1; hud_message_show ignores 2 and up), selecting the sprite in A_HUD_MSG_SPRITES / A_HUD_MSG_SHADOW_SPRITES; 0 at HUD init."
 status = "likely"
-values = "0 the pins-and-holds message (hud_submission_message), 1 the near-fall message (hud_near_fall_message)"
+values = "0 the rope-break message (hud_submission_message), 1 the near-fall message (hud_near_fall_message)"
 
 [[data]]
 addr = 0x800E8D9A
@@ -915,7 +915,7 @@ status = "likely"
 addr = 0x800EA758
 name = "A_MARK_NODES"
 type = "ModelNode[4]"
-desc = "Per-slot HUD render node (220 bytes each) of the apron-walk marker sprite A_MARK_SPRITES; built by hud_init and drawn by hud_panels_draw (step 6), display-record word at +0x14 (A_MARK_NODE_DISP)."
+desc = "Per-slot HUD render node (220 bytes each) of the marker sprite A_MARK_SPRITES (shown while the illegal man may be in the ring); built by hud_init and drawn by hud_panels_draw (step 6), display-record word at +0x14 (A_MARK_NODE_DISP)."
 status = "likely"
 
 [[data]]
@@ -938,7 +938,7 @@ status = "likely"
 addr = 0x800EAAC8
 name = "A_MARK_SPRITES"
 type = "u8[4][44]"
-desc = "Per-slot apron-walk marker sprite records (44 bytes each), allocated in hud_init and bound to the icon pair 0x800EA748 for slots whose 0x8007E8B0 word is > 0, drawn into A_MARK_NODES, freed by hud_free."
+desc = "Per-slot sprite records (44 bytes each) of the marker shown while the illegal man may be in the ring, allocated in hud_init and bound to the icon pair 0x800EA748 for slots whose 0x8007E8B0 word is > 0, drawn into A_MARK_NODES, freed by hud_free."
 status = "likely"
 
 [[data]]
@@ -1430,7 +1430,7 @@ name = "A_HUD_CAPTION_KIND"
 type = "s8"
 desc = "The HUD count display's kind (0 none), set by hud_count_show_n and its written-out copies, cleared by hud_count_reset; indexes the per-kind lists 0x800E2CF4 / 0x800E2D58."
 status = "likely"
-values = "0 none; 1 pin count (hud_count_show_1); 2 near fall (hud_near_fall_message); 6 count-out (hud_count_show_6); 8 pins and holds (hud_submission_message)"
+values = "0 none; 1 pin count (hud_count_show_1); 2 near fall (hud_near_fall_message); 6 count-out (hud_count_show_6); 8 rope break (hud_submission_message)"
 
 [[data]]
 addr = 0x800F99B5

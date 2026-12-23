@@ -38,7 +38,7 @@ first. How earlier questions were settled is in [`provenance/questions_history.m
   settings, and how the CPU level at `0x80062060` maps to the options screen.
   (`match_end.md`, `match_options.md`, `ai.md`)
 - The 4 crowd weapon types: their models come from lists filled at run time, so read the weapon
-  object (`sub_80091DA8`) in RAM while a crowd weapon is held. Revenge's 11 named types
+  object (`weapon_model_set`) in RAM while a crowd weapon is held. Revenge's 11 named types
   (`games/revenge/docs/weapons.md`) suggest what to look for. (`outside_ring.md`)
 
 ### Read more code
@@ -54,11 +54,10 @@ Graphics questions; they belong with the model and arena work.
 
 ### From pairing with Revenge
 
-- Three name clashes: Revenge's `match_end`, `ai_vs_dazed` and `input_r` pair with World Tour's
-  `match_check_finish_flags` (0x800B29A0), `ai_vs_downed` (0x800B6B78) and `input_strike` (0x800BA448),
-  while World Tour gives those names to 0x800B12FC, 0x800B6D9C and 0x800B9FE8. Which pairing is right?
 - Wrestler fields with one vote or none: `slot_d` (+0x342), `move_num` (+0x372), `counter_bits` (+0x30,
   by its use only). AiBlock words +0x00, +0x0A, +0x0E, +0x26, +0x3E: what are they?
+- 16 function pairs with Revenge are still `guess` (14 in `symbols/from_revenge.toml`, 2 in
+  `bulk.toml`): hand-check them.
 - The state and AI-mode enum names are Revenge's by the table line-up; seven states are lined up by
   similarity only (0x12, 0x30, 0x4D, 0x53, 0x5A, 0x5C, 0x77) and 0x00, 0x19, 0x5B, 0x6E and modes
   46 / 47 have no partner. (`states_and_modes.md`)
@@ -81,11 +80,8 @@ Graphics questions; they belong with the model and arena work.
 - Move slots marked `weak` in `moves.md` (guide fit): settle them from Revenge's own grapple slot
   table (World Tour's `g_grapple_slots`). Alternate entries, managers and THQ Man (reads as AKI Man)
   are not done. (`moves.md`)
-- The few new states still not identified (0x5C, 0x89, 0x13, 0x8E entry): code first, then the
-  emulator if needed. (`states.md`)
-- Hand-check the 73 `guess` pairs in `symbols/from_worldtour.toml` (call-graph matches with a score
-  below 1.0), and re-run `tools/sym/match_calls.py` as more World Tour functions get names.
-  (`README.md`, "Function matching")
+- State 0x8E (`SideRollGetUp`) has no setter in the match code, and 0x13 has two readings (a running
+  collision in `states.md`, a whip into a wall by the steps in the enum). (`states.md`)
 - RAM (paused CPU match): check the 16 new AI modes 46–61 and the AI block (`0x800F9B88` +
   96 × slot) against the first reading in the notes. (`ai.md`)
 - Where Revenge sets CPU difficulty (World Tour's 50 / 250 / 900 skill table is not there in that
@@ -187,6 +183,9 @@ would show whether each still stands.
 
 ### Read more code
 
+- World Tour and Revenge update order: `games/nomercy/docs/README.md` ("A different engine") and
+  `frame_loop.md` say those two games update wrestlers in a fixed order, but `wt_wrestler.cpp` and
+  `rv_wrestler.cpp` rotate the starting slot each frame like the other three. Correct the two pages.
 - `location` bits: 0x10 (ladder top, states 0xAF / 0xB0), and what 0x800 / 0x1000 do in the collision
   code (both are per-frame bits that the tag and the whip / shove / chain states set again each frame).
 - Flag words `flags80`-`flags8e`, `flags_e9`-`flags_f7`: the remaining bit meanings from the setters
@@ -221,18 +220,13 @@ would show whether each still stands.
 
 From `py tools/decomp/static_checks.py --detail` (binary against decomp against symbol files).
 
-- **IDA fragments with their own entries.** `anim_frame_event_run` (`0x800E76D0`) is the tail of
-  `state_1E_run_hop_over`; `anim_frame_event_b` (`0x800E7B54`) and `anim_frame_event_c` (`0x800E7BF8`)
-  are steps of `state_2F_bleeding`. The decomp has each handler whole. Should the pieces be removed
-  from the symbol files or kept as "part of" entries? (`states.toml`, `bulk.toml`)
 - **`reversal_check` (`0x800ED518`) returns a value.** All 3 callers branch on v0; the proto says void
   and the decomp tests `o->flags_f0 & 2` after it instead. Check the return is exactly that flag on
   every path. Also `vec_from_s16` (`0x8012EC5C`, v0 read after 12 of 26 calls) and `sfx_play`
   (`0x800173C0`, 6 of 30). (`bulk.toml`)
 - **Wrappers the decomp inlined.** `double_team_slide` calls `keep_in_bounds_masked` (`0x8012C9F4`) in
-  the binary and `keep_in_bounds` in the decomp; `carry_walk` calls `wrestler_slide_with`
-  (`0x8012C044`) against `wrestler_move_step`; `segment_hit` calls `quad_contains_point` and
-  `vec_from_s16` against `vec_cross`. Check the inlined arguments match the wrappers'.
+  the binary and `keep_in_bounds` in the decomp; `segment_hit` calls `quad_contains_point`
+  and `vec_from_s16` against `vec_cross`. Check the inlined arguments match the wrappers'.
 - **One side computes what the other has as constants** (59 functions): mostly a helper taking the
   animation as a parameter or a table, but each needs a look, e.g. `state_AE_ladder_control`,
   `run_exit_check`, `input_weapon_use`, `lockup_place_move`, `strike_across_ropes`.

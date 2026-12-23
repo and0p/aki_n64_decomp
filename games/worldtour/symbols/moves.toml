@@ -279,7 +279,6 @@ name = "relative_facing"
 proto = "u16 relative_facing(Wrestler *a, Wrestler *b)"
 desc = "Returns how two wrestlers face each other as bits, measured between their pelvis points: 1 a faces b / 2 not; 4 b faces a / 8 b faces away (a behind b). Unlike Revenge's relative_facing it only measures, writing no flags."
 status = "likely"
-pair = { game = "revenge", addr = 0x800C4610, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_strike.cpp"
 decompiled = "full"
@@ -485,7 +484,7 @@ notes = "Renamed from move_followup (2026-12-10): checked against this game's co
 [[func]]
 addr = 0x800A483C
 name = "pair_follow"
-desc = "keep_in_bounds for a wrestler following its pair, passing w's animation player and the given mask and joints. Used by move and hold states to keep a linked pair inside the ring."
+desc = "keep_in_bounds for the wrestler with its pair, which gets the same push, passing w's animation player and the given mask and joints. Used by move and hold states to keep a linked pair inside the ring."
 status = "likely"
 pair = { game = "revenge", addr = 0x800D2BEC, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 proto = "u32 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints)"

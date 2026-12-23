@@ -36,7 +36,7 @@ struct Wrestler {
     s32 slot_d;  // +0x08: No Mercy's slot_d (+0x4 there); 5 of 5 votes
     s32 opponent;  // +0x0C: No Mercy's opponent (+0x8 there); 17 of 17 votes
     s32 partner;  // +0x10: No Mercy's partner (+0xC there); 6 of 6 votes
-    s32 runner_slot;  // +0x14: No Mercy's runner_slot (+0x10 there); 6 of 6 votes
+    s32 runner_slot;  // +0x14: No Mercy's leap_over_slot (+0x10 there); 6 of 6 votes
     s16 roster_id;
     s16 anim_frames_left;  // +0x1A: No Mercy's anim_frames_left (+0xA2 there); 67 of 67 votes
     s16 anim_frame;  // +0x1C: No Mercy's anim_frame (+0xA4 there); 17 of 17 votes
@@ -54,7 +54,7 @@ struct Wrestler {
     s16 run_timer;  // +0x34: No Mercy's run_timer (+0xB8 there); 2 of 2 votes
     s16 pin_count;
     s16 run_counter;  // +0x38: No Mercy's run_counter (+0xBC there); 7 of 7 votes
-    s16 finisher_heat;  // +0x3A: No Mercy's finisher_heat (+0xBE there); 2 of 2 votes
+    s16 finisher_heat;  // +0x3A: No Mercy's last_damage (+0xBE there); 2 of 2 votes
     s16 hit_flash_timer;  // +0x3C: No Mercy's hit_flash_timer (+0xC0 there); 4 of 4 votes
     u8 _unk3E[2];
     u32 pickup_anims;  // +0x40: No Mercy's pickup_anims (+0xC4 there); 11 of 11 votes

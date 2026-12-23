@@ -6,8 +6,7 @@ namespace revenge {
 
 // N64 0x800B8D04: resets the referee's count: 0x800EB46E = 0, the byte at A_PIN_SLOT = -1, hides the count display,
 // and sets the four clocks at 0x800FAF60 (6 bytes each) to 0:00.
-// No Mercy: ref_count_reset (0x800E1454) is a count display call for kind 9; this is a different function (pairing
-// wrong).
+// No Mercy: hud_bell_message_set (0x800E1454). Not the same function: that one is a count display call for kind 9.
 void pin_counts_reset() {
     mem_w8(A_PIN_SHOWN, 0);   // ? a byte next to A_PIN_SLOT, cleared with it
     mem_w8(A_PIN_SLOT, 0xFF);  // sb -1 (rv_globals declares A_PIN_SLOT as s32; the asm writes a byte)

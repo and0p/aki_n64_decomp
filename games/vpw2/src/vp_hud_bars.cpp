@@ -4,7 +4,7 @@
 
 namespace vpw2 {
 
-// N64 0x800E9A18: plays HUD messages (the name is World Tour's; it draws no bars). Two parts:
+// N64 0x800E9A18: plays HUD messages. Two parts:
 //  1. Each of the four message quads (36-byte records at 0x8015D6F0) with frames left (+6) moves 1/steps of the way
 //     to its targets: x, y and alpha in single precision, the scales in double toward 2.0 / 1.5 (doubles 0x80154818 /
 //     0x80154820). Alpha 0 hides its node (0x8015D2B0 + 220 n); otherwise it is drawn (hud_text at x, y, anchors 0.5,
@@ -14,7 +14,7 @@ namespace vpw2 {
 //     0x8003FDB0 zeroed for the duration:
 //     - a move (any of bits 0x070000FF): frames from bits 26-24 (n: 0 jumps there now, else 4n - 3), alpha bits 7-0,
 //       x = bits 23-16 times 2, y bits 15-8; bit 28 restarts the x scale at 4.0, bit 29 the y scale at 3.0;
-//     - a sound (bits 29-27 all set): sfx_play(bits 21-8); bit 22 sets that voice's volume to 30;
+//     - a sound (bits 29-27 all set): sfx_play(bits 21-8); bit 22 sets that voice's reverb to 30;
 //     - otherwise a texture change: bits 23-8 the file id (+ 0x8015D784 with bit 27), loaded only once the quad's node
 //       is hidden: a shown node is hidden instead and the script waits for the next frame.
 //     With the script at its end and no quad active, the message is cleared.
@@ -104,7 +104,7 @@ void hud_messages_play() {
         }
         if ((cmd & 0x38000000) == 0x38000000) {
             // A sound: sfx_play bits 21-8; bit 22 of the word at the message pointer then sets the returned voice's
-            // volume to 30 with audio_sfx_start.
+            // base reverb to 30 with audio_sfx_start.
             s32 voice = sfx_play((s32)((cmd << 10) >> 18));
             if (mem_u32(mem_u32(A_MSG_PTR)) & 0x00400000)
                 audio_sfx_start(voice, 30);
@@ -335,7 +335,7 @@ s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
 // N64 0x8002122C: builds the match's object models, render nodes and model records (called from match_setup
 // between ring_build and barrier_update). Not a HUD builder: the name comes from an older pairing that the overlay
 // already calls it by.
-// No Mercy: hud_init (0x800DDB10) is a wrong pairing; the code is No Mercy's arena_props_build (0x80023E9C,
+// No Mercy: hud_init (0x800DDB10). Not the same function: the code is No Mercy's arena_props_build (0x80023E9C,
 // nm_main_object_models.cpp). Against that: 7 scenery models in fixed order with no context / Start-button
 // alternatives; the rings / pools / meshes / textures come before the effect quad; the effect frames go through
 // tex_pair_load and tlut_channel_to_ia16; 4 objects with 92-byte records and no +0x20..+0x28 clear, every object node
@@ -417,7 +417,7 @@ void arena_props_build() {
         draw_list_add_unique(node);
         const u32 rec = mem_u32(node + 20);
         mem_w32(rec, mem_u32(rec) | 0x80);
-        mem_w8(0x80088FD4 + 2 * i, 0xFF);  // s8, 2 apart (No Mercy A_Q_NODE_B; meaning unknown)
+        mem_w8(0x80088FD4 + 2 * i, 0xFF);  // s8, 2 apart: the slot the node hangs from, -1 none (objects_draw)
     }
 
     // The small quad (No Mercy A_R_VTX / A_R_TEX / A_R_DL).

@@ -5,7 +5,7 @@ Part of the WCW/nWo Revenge notes (index: `README.md`). Written as differences f
 
 ## Wrestler struct (first fields mapped)
 
-The full layout found so far, lined up with No Mercy's, is `../../symbols/revenge/types.h` (2026-12-10).
+The full layout found so far, lined up with No Mercy's, is `games/revenge/symbols/types.h` (2026-12-10).
 
 From `wrestler_update`, `wrestler_set_state` (`0x800A6C48`), `wrestler_set_move`
 (`0x800A7C40`), `move_texture_stamp` (`0x800A7D1C`), `move_count_stats` (`0x800A7F6C`)
@@ -61,17 +61,17 @@ masks only; bits read through a variable, such as the stance style, are not in t
 
 | Word | Bit | Read by | Meaning so far |
 |------|-----|---------|----------------|
-| +0x3C | 0x1 | `sub_800D00FC`, AI mode 14, `state_47_body` | strike combo from a strong grapple (`strikes.md`) |
+| +0x3C | 0x1 | `lockup_input`, AI mode 14, `state_47_body` | strike combo from a strong grapple (`strikes.md`) |
 | +0x3C | 0x200 | `state_05` | picks animation 4167 instead of 4166 in state 0x05 (a per-wrestler animation variant) |
 | +0x3C | 0x400 | `state_0A_whip_attacker_body` | a whip variant |
 | +0x3C | 0x800, 0x1800 | `ai_vs_floor` | AI choices outside the ring (probably dive styles) |
 | +0x3C | 0x2000, 0x8000, 0x10000 | `state_55_ropes_b_body` | ring-entry styles (World Tour used 0x400–0x2000) |
 | +0x3C | 0x4000, 0xE000 | `state_60_ropes_a_body` | ring-exit styles |
-| +0x3C | 0x20000 | `sub_800DF924`, `sub_800AB43C` | a turnbuckle / springboard ability (run and climb inputs) |
+| +0x3C | 0x20000 | `can_climb_turnbuckle`, `ai_try_corner_climb` | a turnbuckle / springboard ability (run and climb inputs) |
 | +0x3C | 0x40000 | `state_64_rope_taunt_body` | its own animation (3832) and an extra step in state 0x64 instead of the stance animation |
 | +0x3C | 0x80000, 0x100000, 0x2000000 | `input_apron_moves` | apron moves 0x65, 0x67, 0x69 |
 | +0x3C | 0x200000 | `run_inputs` | running attack on the apron 0x68 |
-| +0x3C | 0x1000000 | `run_inputs` | a running move in the ring, gated by `run_flags` (+0x28) bit 1 and not bit 8; leads to `sub_800B5CA0` (not identified) |
+| +0x3C | 0x1000000 | `run_inputs` | a running move in the ring, gated by `run_flags` (+0x28) bit 1 and not bit 8; leads to `run_attack_input` (not identified) |
 | +0x3C | 0x400000 | `input_climb_turnbuckle` | move on a downed opponent 0x66 |
 | +0x3C | 0x800000 | `get_up_anim` | get-up style |
 | +0x3C | 0x4000000, 0x8000000 | `state_2F_cover_attacker_body` | cover (pin) styles |
@@ -97,9 +97,9 @@ on, Revenge has one more climb byte, so the bytes after it sit one higher:
 | +0x18 | `chance_roll`, AI modes | **weight class** (lift chance by difference / 3) | +0x17 |
 | +0x1B | `dive_aim` | dive reach | +0x1A |
 | +0x1C | `chance_roll` kind 6 | TKO-save table index | |
-| +0x1E | `sub_800C778C` | strike animation style (from 4169) | |
+| +0x1E | `strike_reaction_anim` | strike animation style (from 4169) | |
 | +0x20 | `reversal_slot` | which 400-byte reversal table (`0x80064AE0` + 400 x n); World Tour had a per-wrestler file instead | |
-| +0x24 / +0x26 | `sub_800AC208` (AI) | two move slots + 1 that the CPU picks with 50 % each (one when its health is below 65): favourite moves | |
+| +0x24 / +0x26 | `ai_pick_favourite` (AI) | two move slots + 1 that the CPU picks with 50 % each (one when its health is below 65): favourite moves | |
 | +0x38 / +0x3C | many | trait words (table above) | +0x38? / +0x3C? |
 
 Bytes +0x05–0x0F, +0x19–0x1A, +0x1D, +0x1F, +0x21–0x23, +0x28–0x37 are not read by constant

@@ -1,7 +1,7 @@
 # World Tour: what happens during a grapple
 
 Read from the code of the grapple states (2026-10-30). Function names are in
-`symbols/wcw/moves.toml` and `states.toml`; the animation side (lock-up distances, which
+`games/worldtour/symbols/moves.toml` and `states.toml`; the animation side (lock-up distances, which
 animation each side plays) is in `animation_states.md`. Not yet checked frame by frame in a
 live match.
 
@@ -21,7 +21,7 @@ Attacker steps (`state_step`):
 | 2 | `grapple_timeout` every frame: count the window down and watch the attacker's buttons (below). Button → step 3; window runs out → step 7 (break) |
 | 3–4 | `grapple_choose_move` turns the stored input into a move or a state pair. A strong corner grapple with move flag `0x200000` first plays 2967 (lifting the defender onto the turnbuckle, step 5) |
 | 6 | start the move: attacker plays part 0 and goes to **0x42** (`state_42_attack_move`) |
-| 7 | break: play the break animation (2938/2942/2946/2950/2954). On the apron it continues with 3276; otherwise back to neutral (`sub_800A7944`) and the link is dropped |
+| 7 | break: play the break animation (2938/2942/2946/2950/2954). On the apron it continues with 3276; otherwise back to neutral (`wrestler_settle_pose`) and the link is dropped |
 | 8 | not entered from the steps above (set from elsewhere): the attacker takes a hit, becomes the defender (state 0x3F) and plays 2941, "grappled from behind" |
 
 The defender's steps mirror these: it slides into its spot (`grapple_lock_defender`), then
@@ -135,7 +135,7 @@ Pressing A in the neutral state enters **state 0x3D**:
 
    | Situation | Result |
    |-----------|--------|
-   | attacker behind the defender (`sub_8009FEEC`) | `REAR` |
+   | attacker behind the defender (`relative_facing`) | `REAR` |
    | defender taunting (state 0x16) | defender loses 10 spirit, grab continues |
    | defender lying down | nothing |
    | defender up on the turnbuckle and attacker in the ring | pull him down: states 0x6D / 0x6E |

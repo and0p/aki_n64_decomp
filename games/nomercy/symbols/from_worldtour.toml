@@ -57,7 +57,6 @@ desc = "As World Tour text_release (0x80028FCC), matched by call graph (score 1.
 status = "likely"
 pair = { game = "worldtour", addr = 0x80028FCC, method = "call graph (score 1.01)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_text_objects.cpp"
 decompiled = "full"
 validated = "none"
@@ -70,7 +69,6 @@ desc = "Checked against No Mercy's code 2026-11-02: loads the 18 x 4 attire text
 status = "likely"
 pair = { game = "worldtour", addr = 0x80028E90, method = "call graph (score 0.93)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_attires.cpp"
 decompiled = "full"
 validated = "none"
@@ -83,7 +81,6 @@ desc = "Clears the first 48 bytes of a 52-byte sprite / mesh part record (bytes 
 status = "likely"
 pair = { game = "worldtour", addr = 0x80005E44, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_textures.cpp"
 decompiled = "full"
 validated = "none"
@@ -96,7 +93,6 @@ desc = "Points a node at part index of a 52-byte part table: display list dl at 
 status = "likely"
 pair = { game = "worldtour", addr = 0x800089D4, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_texdl.cpp"
 decompiled = "full"
 validated = "none"
@@ -109,7 +105,7 @@ desc = "Converts a 16-entry RGBA5551 palette in place to IA16 from one channel (
 status = "likely"
 pair = { game = "worldtour", addr = 0x8009290C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it. Renamed from hud_tint_text (2026-12-09): the old name did not match the code."
+notes = "Renamed from hud_tint_text (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_anim_setup.cpp"
 decompiled = "full"
 validated = "none"
@@ -182,7 +178,6 @@ desc = "As World Tour rope_vertices_init (0x8000F790), matched by call graph (sc
 status = "likely"
 pair = { game = "worldtour", addr = 0x8000F790, method = "call graph (score 1.40)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ring.cpp"
 decompiled = "full"
 validated = "none"
@@ -195,7 +190,6 @@ desc = "Writes one rope segment's display list (culling off, render mode and a o
 status = "likely"
 pair = { game = "worldtour", addr = 0x8000FBF0, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ring.cpp"
 decompiled = "full"
 validated = "none"
@@ -208,7 +202,6 @@ desc = "As World Tour rope_build_side (0x8000FD88), matched by call graph (score
 status = "likely"
 pair = { game = "worldtour", addr = 0x8000FD88, method = "call graph (score 2.27)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ropes.cpp"
 decompiled = "full"
 validated = "none"
@@ -221,20 +214,19 @@ desc = "Starts a push on one rope bounce record: position along, up / out target
 status = "likely"
 pair = { game = "worldtour", addr = 0x8000FF08, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
 decomp = "games/nomercy/src/nm_main_ropes.cpp"
 decompiled = "full"
 validated = "none"
 
 [[func]]
 addr = 0x80025B4C
-name = "weapon_models_free"
-proto = "void weapon_models_free(void)"
-desc = "As World Tour weapon_models_free (0x80091D14), matched by call graph (score 1.07). World Tour: Frees the four weapon display lists (0x800EBB98 ... 0x800EBCC8)."
+name = "ladder_models_free"
+proto = "void ladder_models_free(void)"
+desc = "Frees what ladder_models_build loaded: the ladder (model 25, 4 parts) and the ladder-match prop. As World Tour ladder_models_free (0x80091D14), matched by call graph (score 1.07). World Tour: Frees the four weapon display lists (0x800EBB98 ... 0x800EBCC8)."
 status = "likely"
 pair = { game = "worldtour", addr = 0x80091D14, method = "call graph (score 1.07)", status = "likely" }
 name_basis = ["earlier_game"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
+notes = "Renamed from weapon_models_free (2026-12-21): They handle only the ladder and the ladder match's prize."
 decomp = "games/nomercy/src/nm_main_objects_draw.cpp"
 decompiled = "full"
 validated = "none"
@@ -282,7 +274,7 @@ validated = "recording"
 [[func]]
 addr = 0x800DC100
 name = "hud_node_init"
-proto = "void hud_node_init(u32 node, u32 x)"
+proto = "void hud_node_init(u32 node, u32 dl_commands)"
 desc = "Sets up a HUD node (kind 5) with an empty display list that has room for x commands (hud_image_build with no glyph takes its x as the size, 8 bytes a command), updates its tree and hides it at depth -3000. It places nothing; hud_init passes 32 each time."
 status = "likely"
 pair = { game = "worldtour", addr = 0x800925E0, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
@@ -348,7 +340,6 @@ desc = "Writes the four vertices of a HUD sprite's quad (text, panel frame, badg
 status = "likely"
 pair = { game = "worldtour", addr = 0x80092AE4, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
 validated = "none"
@@ -379,12 +370,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x800EB970
-name = "running_ground_attack_check"
-proto = "s32 running_ground_attack_check(struct Wrestler *w, struct Wrestler *opp, f32 reach, s32 *angle, s32 mode)"
+name = "body_in_reach"
+proto = "s32 body_in_reach(struct Wrestler *w, struct Wrestler *opp, f32 reach, s32 *angle, s32 mode)"
 desc = "Checked against No Mercy's code: whether w's point_120 is within reach of opp's body (lying_body_axis when opp is down, has flags8a 0x2000, or mode is 1; else a 33-unit disc at its point_120); returns 1 / 0, and the angle from w to it goes to *angle when that is not null. As World Tour cover_try (0x800B9E44), matched by call graph (score 0.94); that one makes its own reach test and starts the cover."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800B9E44, method = "call graph (score 0.94)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from running_ground_attack_check (2026-12-21): A general reach test: one of its 10 calls is the running ground attack."
 decomp = "games/nomercy/src/nm_strike.cpp"
 decompiled = "full"
 validated = "recording"
@@ -453,12 +445,13 @@ gen_sets_states = ["0x2E TechnicalKnockoutStagger", "0x2F BleedingStagger"]
 
 [[func]]
 addr = 0x80127DCC
-name = "grapple_anim_defender"
-proto = "void grapple_anim_defender(struct Wrestler *w, struct Wrestler *other)"
+name = "grapple_anim_attacker"
+proto = "void grapple_anim_attacker(struct Wrestler *w, struct Wrestler *other)"
 desc = "Checked against No Mercy's code 2026-11-02: the attacker's lock-up animation by its flags78: 11905 / 11909 (rear) normal, 11913 / 11917 at an opponent slumped in the corner, 11921 across the ropes, 11925 from the apron, 11937 the clash; places it with slide_vector over 6 frames. As World Tour grapple_anim_attacker (0x800C3C6C), matched by role (the lock-up attacker's pose, called from its state)."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800C3C6C, method = "role (the lock-up attacker's pose, called from its state)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from grapple_anim_defender (2026-12-21): it is the attacker's animation, called only from the attacker's state 0x51."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "recording"
@@ -478,12 +471,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x8012E434
-name = "lying_body_dist"
-proto = "f32 lying_body_dist(struct Body *b, const struct Vec3 *point)"
-desc = "Checked against No Mercy's code 2026-11-02: the radius of an elliptical body (half axes +0 / +8, angle +0x18; standing bodies are circles) toward a point, that is from its centre to its edge on the line to the point. As World Tour lying_body_dist (0x800A0100), matched by call graph (score 0.98)."
+name = "body_radius_toward"
+proto = "f32 body_radius_toward(struct Body *b, const struct Vec3 *point)"
+desc = "Checked against No Mercy's code 2026-11-02: the radius of an elliptical body (half axes +0 / +8, angle +0x18; standing bodies are circles) toward a point, that is from its centre to its edge on the line to the point. As World Tour body_radius_toward (0x800A0100), matched by call graph (score 0.98)."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800A0100, method = "call graph (score 0.98)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
+notes = "Renamed from lying_body_dist (2026-12-21): It returns the radius of a body's ellipse toward a point, for standing wrestlers too."
 decomp = "games/nomercy/src/nm_bounds.cpp"
 decompiled = "full"
 validated = "recording"
@@ -533,7 +527,6 @@ desc = "Recover_tick for one held down: 3 times in 4 the time down gets its fram
 status = "likely"
 pair = { game = "worldtour", addr = 0x800A3EFC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_down.cpp"
 decompiled = "full"
 validated = "none"
@@ -546,7 +539,6 @@ desc = "Clears the objects and places a match's own: the hanging prize (object 3
 status = "likely"
 pair = { game = "worldtour", addr = 0x800D7DC0, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_object.cpp"
 decompiled = "full"
 validated = "none"

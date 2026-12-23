@@ -13,7 +13,7 @@ last 8 entries, A+B held is its own kind):
 - **The A button alone** becomes the grapple attempt 0x50 (`grapples.md`).
 - **Held** (strong): 0x23 (`state_23_strong_strike`), or 0x27 with a weapon.
 - **Tapped**, it picks by place and target:
-  - 0xC9 at an opponent up on the cage wall (location 0x400) in front and close;
+  - 0xC9 at an opponent up on the cage wall (location 0x400) within 100 and lying toward its own side of the ring;
   - 0x26 with a weapon (`state_26_weapon_swing`);
   - 0xBF from a raised place (location 0x3C0) at an opponent on the floor below;
   - 0x24 (`StrikeAtRunner`; `StrikeAtReturningWhippedRunner` until 2026-12-20) at a **runner coming head-on** (its flags80 0x20 Running, whipped or running by itself, and
@@ -25,13 +25,14 @@ last 8 entries, A+B held is its own kind):
   - otherwise the **weak strike** itself: move 172 close / 174 far, +1 with a d-pad direction; the hit
     test runs at step 2.
 - **Strong strike** (0x23): move 186, 188 with a direction, **190 with A+B held** (the long-press
-  lunge); case 1 uses the wrestler's own move from its data. 0x23 is also the counter-strike after an
+  lunge); step 1 plays the follow-up of the move that chained into it (`move_chain_check`).
+  0x23 is also the counter-strike after an
   R counter (0x64).
 - Other strike states: 0x1A own move 207, 0x06 move 208, 0x25 the get-up attack (move 217), the
   ground attack at a downed opponent (0x28 with a weapon, generic move 110; 0x61 bare-handed and
   0x62 from the run, own moves 209-216, or generic move 104 for 0x62 with a weapon), 0xB7 across the top of a ladder.
 
-Strike moves come from the wrestler's own move set; their animations from `anim_style`
+Strike moves come from the wrestler's own move set; their animations from `move_anim_id`
 (`frame_loop.md`). Distance close / far comes from `opp_distance` (+0x2B8).
 
 ## Does it hit? (`strike_hit_test`, 0x8012069C)
@@ -101,7 +102,7 @@ In order: with a held weapon, state 0x8B; for a wrestler with the trait bits 0x7
 runner in the ring (flags80 0x20 and flags86 0x20: an opponent running by itself does not count) whose
 facing is within 113 of the line between them, **0x1D**;
 at a dazed opponent (0x32) within **85** in the same place, the pair **0x97 / 0x98**;
-at a downed opponent, `running_ground_attack_check` or the cover **0x42 / 0x43** (L pins); both in the
+at a downed opponent, `body_in_reach` or the cover **0x42 / 0x43** (L pins); both in the
 ring and within **120**: an opponent slumped in the corner (frame_flags 0x01, not 0x02) → **0x3C / 0x3D**,
 setting it up on the top turnbuckle, or one with frame_flags 0x08 (set while held upside down, 0x34, or knocked down, 0x2D) → **0x40 /
 0x41**, the yank down; otherwise the evade **0x6B** in the ring, or 0x09 elsewhere.
@@ -131,7 +132,7 @@ things, reached with R / L and L / C-left.
 
 `input_r` (0x8013E9C4, called `input_strike` before; it tests R held, buttons 0x10) runs in order: nothing at
 location 0x400; on the apron state 0x09; holding a weapon 0x8B; at a downed opponent in the same place,
-`running_ground_attack_check` → **0x38 / 0x39**; both in the ring and within **120**: an opponent slumped in
+`body_in_reach` → **0x38 / 0x39**; both in the ring and within **120**: an opponent slumped in
 the corner (frame_flags 0x01, not 0x02) → **0x3A / 0x3B**, pulling it out of the corner (12066 / 12068), or
 one with frame_flags 0x08 → **0x40 / 0x41**; otherwise the block **0x4C**.
 
@@ -145,13 +146,14 @@ the **ladder** version (12989 / 12990 / 12991, and it ends when the ladder falls
 
 ## The timed R counter (`strike_counter_check`, 0x8012201C)
 
-Called from `strike_land` for a defender that started blocking less than 3 frames before the hit:
+Called from `strike_land` for a defender that started blocking less than 3 frames before the hit, or one in
+0x32 / 0x33 / 0x35 with a timed R press:
 
 - Not against the defender's own partner, unless the strike's flags have 0x100000 (a thrown object); not on a ladder
   (location 0x08), except that a strike across the ladder top (attacker state 0xB7) gives the ladder
   counter pair **0xBA / 0xBB** (shove / yank).
-- The attacker must be in a strike state (7, 8, 0x20, 0x22, 0x23, 0x26, 0x27, 0xBF, 0xCC) in the same
-  place (location & 0x3C5).
+- The attacker must be in a strike state (7, 8, 0x20, 0x22, 0x23, 0x26, 0x27, 0xBF, 0xCC); all but 0x20,
+  0xBF and 0xCC must also be in the same place (location & 0x3C5).
 - The attacker's move number picks a counter bit (stored in the defender's +0x7C): 174 / 175 (the far
   weak strike, the **kick**) → 0x01; 186 → 0x02; 188 → 0x04; 190 (lunge) → 0x08; 192 → 0x10; 194 → 0x20;
   196 → 0x40; 198 → 0x80; 200 → 0x100; 202 → 0x200; 219 → 0x400; 107 → 0x800; 108 → 0x1000; 109 → 0x2000;
@@ -195,9 +197,9 @@ kick-catch follow-ups. With no input the caught wrestler reverses: the two swap 
 From the turnbuckle perch (0x0A) or the ladder (0xB8); the apron's aerial moves (0x73-0x77) have their own
 states and share the helpers:
 
-- `dive_aim` picks the landing point against the arena geometry (`dive_aim_target`, segment tests); the
-  diver turns toward it (136 units a frame) and plays the move's parts (`anim_style`; 12091 for some).
-- In flight `aerial_step` / `aerial_height` move it; `strike_hit_test` runs with the **dive kinds 13, 14
+- `dive_aim` picks the landing point against the arena geometry (segment tests; `dive_aim_target` is
+  only the test that a dive from a ladder comes down on the table); the diver turns toward it (136 units a frame) and plays the move's parts (`move_anim_id`; 12091 for some).
+- In flight `aerial_step` / `aerial_push_apart` move it; `strike_hit_test` runs with the **dive kinds 13, 14
   and 15**; a hit goes through `dive_land_hit`. The target can answer through `dive_counter` (the dodge
   roll 0x68, or the block 0x4C at step 3), or catch the flyer with a grapple attempt (0x88 / 0x89),
   and the CPU has modes 47 (block a
@@ -236,7 +238,8 @@ often, and a running or staggered wrestler almost always goes down to a heavy on
 
 ## Hit reactions (names from Andrew's viewer tags)
 
-0x17 knocked onto the ropes and dazed over them; 0x32 leaning on the ropes (12557-12559); 0x33 off
+0x17 knocked onto the ropes and dazed over them; 0x32 dazed on its feet (12557 slapping the daze off;
+on the apron 12558 / 12559, hanging on the ropes); 0x33 off
 balance, shaking the head (12562 / 12563); 0x2D knocked down (12565 flat, 12579 onto the butt,
 slouched); 0x35 knocked back; 0x18 slumped in the corner, then 12060 stumbling out; 0x16
 falling as if knocked out (from a run); 0x2E failing to get up (12611-12616, the TKO check).

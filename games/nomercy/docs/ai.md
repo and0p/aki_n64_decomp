@@ -86,7 +86,7 @@ only in the down / pinned / held states, 60 in some, 0 otherwise). The deciders 
 - **The CPU's finisher** (`ai_state_init`): 0x8016B580[slot] = attrs +0x1C, or attrs +0x20 when that is 0
   (the wrestler's finisher move numbers; Austin's +0x1C is 70, the front-grapple finisher; The Rock's
   +0x20 is 155), or move 236 for wrestlers whose move animation resolves to 15933.
-- **How the finisher is done: AI block +0x84** (`ai_style_class`, 0x800FB35C, run at set-up): the finisher
+- **How the finisher is done: AI block +0x84** (`ai_finisher_class`, 0x800FB35C, run at set-up): the finisher
   move number picks one of 26 classes and the class's bits from 0x80145924 go to +0x84. Classes by move:
   5-20 → 0x0105, 25-65 → 0x4105, 70 → 0x410D, 73-76 → 0x0115, 77-80 → 0x4115, 81 → 0x411D, 86 / 90 →
   0x1105, 88 / 92 → 0x5105, 94 → 0x110D, 104 → 0x1805, 105 → 0x0805, 108 / 113 → 0x2105, 118 / 123 →
@@ -223,7 +223,7 @@ The CPU on the floor, its opponent in the ring or on the apron (read 2026-11-02)
 6. Beyond **220**, chance → mode **10** (evade).
 7. Not holding a weapon (flags_ef 0x01) and not +0x94 bit 0: chance 0x801454F4[+38] (**0, 0, 0, 500, 0**)
    × the weapon attribute's factor (attrs +6: 0, 0.3, 0.6, 1.0), and with AI flag 0x20 only when
-   `apron_walk_dpad` allows it into the ring → mode **101** (go to another area).
+   `illegal_man_may_be_in_ring` allows it into the ring → mode **101** (go to another area).
 8. Chance 0x80145500[+38] (**600, 500, 350, 300, 400**) → back to the ring: 50 / 50 mode **33** or **34**.
 9. Not armed: chance 0x80145530[+39] (**100, 50, 0, 0, 0**) → mode **38**.
 10. Otherwise table 0x801454C8: **35% approach (41), 10% wait (32), 15% mode 33, 15% mode 34, 25% fetch
@@ -279,14 +279,14 @@ First pass 2026-11-02 (mostly tag logic, which is where an apron wrestler usuall
 Read 2026-11-02, in order:
 
 1. Over-the-top rule (g_match_rules 0x400) and in play → mode 33. Then `ai_decide_tag`.
-2. AI flag 0x20, a non-legal opponent and `apron_walk_dpad` allowing it into the ring → mode 35. An opponent in
+2. AI flag 0x20, a non-legal opponent and `illegal_man_may_be_in_ring` allowing it into the ring → mode 35. An opponent in
    situation 38 (carried) → `ai_decide_vs_carried`. AI flag 0x20 → `ai_apron_walk`, else mode 60 (a random walk).
 3. Count-outs on, not rules 0x4000, in play, **fewer than 5 counts left → mode 33** (back in).
 4. Chance = skill (AI block +0x20), else the 35 / 36 rotation (or 104). Two trait +38 chances: "attack"
    0x8014541C = **200, 200, 200, 200, 600** and "go down after it" 0x80145428 = **105, 200, 450, 700,
    150** (+150 under rules 0x4000).
 5. **Different zones:** the go-down chance → the 33 / 34 / 35 rotation; else 33 (in play), or with AI flag
-   0x20 when `apron_walk_dpad` allows it into the ring.
+   0x20 when `illegal_man_may_be_in_ring` allows it into the ring.
 6. **Same zone, opponent down** (situation 15-19): the attack chance, +200 with `ai_trait_flag2` (for a
    lying opponent, situation 19, first a +39 chance 0x80145434 = **400, 200, 0, 0, 200** for mode 49,
    waiting on the apron, unless in finisher mode, and +300 with the trait flag) → 50 / 50 `ai_decide_apron_jump` (a dive off the

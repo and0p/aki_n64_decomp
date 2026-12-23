@@ -7,8 +7,8 @@
 Scans games/nomercy/src/*.cpp for the `// N64 0x800E5890` tag in front of each function and sets that
 function's `decomp` (the file) and `decompiled`: "full", or "partial" while its body still has an
 NM_UNDECOMPILED guard (for a value the game does not produce or a case where the original misbehaves).
-It also keeps `validated` in step: "none" for an entry whose notes start "Unvalidated" (no recording
-reaches it), else "recording" for a decompiled one. It never touches `status`, which is the confidence in
+It also gives a newly decompiled function `validated = "none"` and keeps the value of one that has it:
+"recording" was set by the frame-by-frame harness removed on 2026-12-14. It never touches `status`, which is the confidence in
 the name and desc, not the decomp's state.
 
 The menu-side overlays' files (nm_ovla_*, nm_ovlc_*) are left out: they load at the match overlay's
@@ -107,10 +107,9 @@ def update(decomps, protos=False):
                     new = [b for b in new if not b.startswith("proto =")]
                     k = [i for i, b in enumerate(new) if b.startswith("name =")][0] + 1
                     new.insert(k, 'proto = "%s"' % proto)
-                unvalidated = any(b.startswith('notes = "Unvalidated') for b in new)
+                validated = next((b for b in block if b.startswith("validated =")), 'validated = "none"')
                 at = next((k for k, b in enumerate(new) if b.startswith("gen_")), len(new))  # before static_checks' keys
-                new[at:at] = ['decomp = "%s"' % file, 'decompiled = "%s"' % ("partial" if partial else "full"),
-                              'validated = "%s"' % ("none" if unvalidated else "recording")]
+                new[at:at] = ['decomp = "%s"' % file, 'decompiled = "%s"' % ("partial" if partial else "full"), validated]
                 if new != block:
                     changed = True
                 block = new

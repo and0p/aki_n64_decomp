@@ -215,7 +215,7 @@ _SIT8 = _ids("RunningShoulderBlock", "RunningWeaponStrike", "CornerReboundStrike
 _SIT14 = _ids("ApronDodge", "Blocking", "BlockHit", "GrappleEvade")
 _SIT32 = _ids("RopesLockupPushFromRingAttacker", "RopesLockupPushFromApronAttacker")
 _SIT33 = _ids("RopesLockupPushFromRingDefender", "RopesLockupPushFromApronDefender")
-_SIT46 = _ids("RunIntoCorner", "RunKnockoutFall", "KnockedDown")
+_SIT46 = _ids("RunIntoWall", "RunKnockoutFall", "KnockedDown")
 _SIT20 = _ids("SlumpedInCorner", "HeldUpsideDown")
 _SIT43 = _ids("Taunt", "CornerTaunt")
 _SIT9 = _ids("WeaponGroundAttack", "BareHandedGroundAttack")
@@ -226,7 +226,7 @@ _SIT56 = _ids("CoverFromStanding", "PinAttacker", "PinFromMoveAttacker")
 _SIT57 = _ids("GroundGrappleAttacker", "GroundHoldAttacker")
 _SIT44 = _ids("MoveAttacker", "ChainMoveAttacker", "CarryMoveAttacker")
 _SIT45 = _ids("MoveDefender", "ChainMoveDefender", "CarryMoveDefender")
-_SIT12 = _ids("MoveFollowUpDefender", "CatchWhippedRunnerDefender")
+_SIT12 = _ids("MoveFollowUpDefender", "CatchRunnerDefender")
 _SIT49 = _ids("DropDown", "RunOffEdge")
 _SIT48 = _ids("ClimbOnto", "RunOntoRaisedPlace")
 _SIT26 = _ids("RunningMoveOffTheSide", "RopeTaunt", "ApronDiveMove271", "ApronDiveMove272",
@@ -350,9 +350,9 @@ def situation(w, self_slot: int, prev: int = 0, ai_flags: int = 0) -> int:
         sit = 27
     elif st in _SIT25:
         sit = 25
-    elif st in _ids("RearLiftAttacker"):
+    elif st in _ids("RearHoldAttacker"):
         sit = 39
-    elif st in _ids("RearLiftDefender"):
+    elif st in _ids("RearHoldDefender"):
         sit = 40
     elif st in _ids("CarryDefender"):
         sit = 38
@@ -370,7 +370,7 @@ def situation(w, self_slot: int, prev: int = 0, ai_flags: int = 0) -> int:
         sit = 60
     elif st in _ids("CageHang"):
         sit = 59
-    elif st in _ids("CageClimbStart"):
+    elif st in _ids("CageShake"):
         sit = 61
     if w.flags8c & 0x20:
         sit = 22

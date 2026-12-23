@@ -206,8 +206,8 @@ enum Id : s32 {
     ApproachDownedOpponentByAngleVariant3 = 98,
     /// 99, ai_mode_96_approach_downed_opponent_by_angle. Not yet seen in a recording: named from the code.
     ApproachDownedOpponentByAngleVariant4 = 99,
-    /// 100, ai_mode_100_ropes_l_move. L at an opponent on the ropes (state 0x97). Not yet seen in a recording: named from the code.
-    RopesLButtonMove = 100,
+    /// 100, ai_mode_100_spin_dazed_opponent. L at a dazed opponent, spinning it round (state 0x97). Not yet seen in a recording: named from the code.
+    SpinDazedOpponent = 100,
     /// 101, ai_mode_101_go_to_area. Not yet seen in a recording: named from the code.
     WalkToArea = 101,
     /// 102, ai_mode_102_lockup_direction.

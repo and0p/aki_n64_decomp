@@ -14,7 +14,7 @@ void hud_message_show(u32 message) {
 }
 
 // N64 0x800E14A8: the rope-break message (a pin or a ground hold broken at the ropes).
-void hud_submission_message() { hud_message_show(0x801448BC); }
+void hud_rope_break_message() { hud_message_show(0x801448BC); }
 
 // N64 0x800E14C8: the near-fall message (a pin broken at two).
 void hud_near_fall_message() { hud_message_show(0x801448E4); }
@@ -94,7 +94,7 @@ void hud_count_show(s32 count) {
 }
 
 // N64 0x800E0F14: hides the count-out digits, unless the count has reached its end (10, or 20 with rule value 2).
-void hud_countout_show() {
+void hud_countout_hide() {
     s32 end = mem_s8(A_COUNTOUT_OPTION) == countout::Twenty ? 20 : 10;
     if (mem_s16(A_CO_COUNT) < end) {
         for (u32 i = 0; i < 2; i++) {
@@ -160,11 +160,11 @@ void hud_countout_number(s32 n) {
 // N64 0x800E07EC: resets the entrance title.
 void hud_entrance_reset() { mem_w8(A_ENTRANCE_TITLE, (u8)entrance_title::None); }
 
-// N64 0x800DC818: binds an already loaded texture to a sprite record: the pointer pair at `xy` (image, palette) goes
+// N64 0x800DC818: binds an already loaded texture to a sprite record: the pointer pair at `pair` (image, palette) goes
 // to +32 / +36 for one texture_load_bind(sprite, 0, 0), then both are zeroed.
-void node_set_xy(u32 node, u32 xy) {
-    mem_w32(node + 32, mem_u32(xy));
-    mem_w32(node + 36, mem_u32(xy + 4));
+void sprite_pair_bind(u32 node, u32 pair) {
+    mem_w32(node + 32, mem_u32(pair));
+    mem_w32(node + 36, mem_u32(pair + 4));
     host_hud("texture_load_bind", 0, 0);
     mem_w32(node + 32, 0);
     mem_w32(node + 36, 0);
@@ -181,7 +181,7 @@ void hud_entrance_title(s32 title) {
         if (title_id == 0)
             host_sfx(70);
     }
-    node_set_xy(A_ENTRANCE_TITLE_SPRITE, A_ENTRANCE_TITLE_PAIRS + 8u * (u32)(s32)mem_s8(A_ENTRANCE_TITLE));
+    sprite_pair_bind(A_ENTRANCE_TITLE_SPRITE, A_ENTRANCE_TITLE_PAIRS + 8u * (u32)(s32)mem_s8(A_ENTRANCE_TITLE));
     u32 title_disp = mem_u32(A_ENTRANCE_TITLE_NODE_DISP), fixed_disp = mem_u32(A_ENTRANCE_FIXED_NODE_DISP);
     mem_w32(title_disp, mem_u32(title_disp) & ~0x80u);
     mem_w32(fixed_disp, mem_u32(fixed_disp) & ~0x80u);
@@ -289,7 +289,7 @@ static u8 font_char_index(u8 character) {
 }
 
 // N64 0x800E1540: sets one 4-bit pixel of a CI4 texture (size bits at +6, +7; not on a CI8 one, +2 == 256).
-static void font_glyph_draw(u32 tex, s32 x, s32 y, u8 colour) {
+static void tex_ci4_pixel_set(u32 tex, s32 x, s32 y, u8 colour) {
     s32 width = 1 << mem_u8(tex + 6), height = 1 << mem_u8(tex + 7);
     if (x < 0 || width < x || y < 0 || height < y || mem_u16(tex + 2) == 256)
         return;
@@ -312,7 +312,7 @@ static s32 font_cell(u32 tex, s32 x, u8 character, s32 *first) {
         for (s32 col = 0; col < 10; col++) {
             if (font_bit(kNameFont, cell_x + col, cell_y + row)) {
                 if (tex)
-                    font_glyph_draw(tex, x + col, row, 15);
+                    tex_ci4_pixel_set(tex, x + col, row, 15);
                 if (col < low)
                     low = col;
                 if (last < col)
@@ -484,23 +484,23 @@ u16 wrestlers_status_bits() {
 
 // N64 0x801161E8: whether wrestler `slot`'s health reads low (1) or not (0), for camera_update.
 // - In a ground hold (state 0x49, GroundHoldDefender): the region the opponent's move works on (its MoveRecord
-//   hit_kind +0x0C as the index) below 10.0 (double compare, constant 0x80150A80).
+//   hit_region +0x0C as the index) below 10.0 (double compare, constant 0x80150A80).
 // - Otherwise: wrestler_health_eff below 25.
 s32 wrestler_health_low(s32 slot) {
     Wrestler *w = &g_wrestlers[slot];
     if (w->state == state::GroundHoldDefender) {
         const Wrestler *o = &g_wrestlers[w->opponent];
-        s32 hit_kind = mem_s8(o->move + 0x0C);  // lb: MoveRecord.hit_kind, no bounds check in the asm
+        s32 hit_region = mem_s8(o->move + 0x0C);  // lb: MoveRecord.hit_region, no bounds check in the asm
         f32 health;
-        if (hit_kind >= 0 && hit_kind <= 4) {
-            health = w->region[hit_kind];
+        if (hit_region >= 0 && hit_region <= 4) {
+            health = w->region[hit_region];
         } else {
             // Not reached: o->move only ever points into g_movesets (copied from file 495) or the generic table
-            // (file 494), and every record of both files has hit_kind 0..4. The asm (0x80116258-0x80116270) reads
-            // the word at the wrestler + 0x2C4 + 4 * hit_kind with no check: for -128..127 that is offset 0xC4..0x4C0,
+            // (file 494), and every record of both files has hit_region 0..4. The asm (0x80116258-0x80116270) reads
+            // the word at the wrestler + 0x2C4 + 4 * hit_region with no check: for -128..127 that is offset 0xC4..0x4C0,
             // inside g_wrestlers (this or the next record, read here in N64 byte order) or, past slot 3, plain RDRAM.
             const u32 base = A_WRESTLERS;
-            u32 addr = wrestler_n64_addr(w) + 0x2C4u + 4u * (u32)hit_kind;
+            u32 addr = wrestler_n64_addr(w) + 0x2C4u + 4u * (u32)hit_region;
             if (addr - base < 4u * 856u) {
                 u8 rec[856];
                 std::memcpy(rec, &g_wrestlers[(addr - base) / 856u], 856);
@@ -547,13 +547,13 @@ s32 falls_total() {
 }
 
 // N64 0x80119258: wrestlers left for hud_counts_tick.
-// - With teams (g_match_type 0x4000000): team_size - team_member, less one when `slot` is not the legal man
+// - With teams (g_match_type 0x4000000): team_end - team_member, less one when `slot` is not the legal man
 //   (flags_e9 0x10).
 // - Otherwise: the entrants not yet in (0x80159210 - 0x80159214) plus the loaded legal men.
 s32 falls_left(s32 slot) {
     if (g_match_type & match_type::LineUps) {
         const Wrestler *w = &g_wrestlers[slot];
-        return (s32)w->team_size - (s32)w->team_member - ((w->flags_e9 & flags_e9::Legal) == 0 ? 1 : 0);
+        return (s32)w->team_end - (s32)w->team_member - ((w->flags_e9 & flags_e9::Legal) == 0 ? 1 : 0);
     }
     s32 n = 0;
     for (s32 i = 0; i < 4; i++) {

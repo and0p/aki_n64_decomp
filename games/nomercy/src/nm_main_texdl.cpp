@@ -1,6 +1,7 @@
 // Main-segment display-list builders and buffer helpers (0x8000F3B0-0x800107FC): the tiled textured rectangle, the
 // cached texture / palette loader, the HUD glyph quad and the full-screen fade quad, the node / sprite / pair frees,
 // texture mirroring, scenery mesh objects, node model binding, one vertex setter and a palette ramp.
+#include "nm_globals.h"
 #include "nm_main_texdl.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -11,10 +12,6 @@
 namespace nm {
 
 namespace {
-
-enum : u32 {
-    A_RENDER_2CYCLE = 0x80047EB2,  // u16: nonzero selects the two-cycle combiner / render mode (also material_dl_build)
-};
 
 // Node offsets (220-byte render nodes): +12 its vertex buffer, +16 its display list (heap), +20 its display record,
 // +25 u8 set to 1 once built, +26 u8 copied from a part's +6.
@@ -361,7 +358,7 @@ u32 scenery_object(u32 parts, u32 files, u32 palettes, s16 count) {
     }
     dl_put(dl, 0xE200001C, 0x0F0A7008);  // G_SETOTHERMODE_L: render mode
     const bool flag = mem_u8(parts + PART_FLAG) != 0;
-    if (mem_u16(A_RENDER_2CYCLE) == 0) {
+    if (mem_u16(A_LIGHT_TINTED) == 0) {
         dl_put(dl + 8, flag ? 0xFC15FE2Bu : 0xFC127E24u, 0xFFFFF3F9u);  // G_SETCOMBINE (w1 -3079)
         dl_put(dl + 16, 0xE3000A01, 0);                                // G_SETOTHERMODE_H: G_CYC_1CYCLE
     } else {

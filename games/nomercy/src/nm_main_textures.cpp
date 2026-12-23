@@ -1,6 +1,7 @@
 // Main segment 0x8000BC10-0x8000CEEC: the ref-counted file cache (file_load / palette_load / file_release), mesh
 // part loading (F3DEX2 vertices and triangle display lists), sprite texture and palette loading, the greyscale
 // colour pass gated by 0x80047EB0, and the CI4 layer stamp (outfit, tattoo, hair, face and mark layers).
+#include "nm_globals.h"
 #include "nm_main_textures.h"
 #include "nm_main_anim_setup.h"
 #include "nm_main_boot.h"
@@ -13,7 +14,6 @@ namespace {
 
 enum : u32 {
     A_FILE_CACHE = 0x80047EB4,  // u32: head of the file cache list (12-byte records, FC_* below)
-    A_MESH_BUF = 0x800698F0,    // the fixed buffer every mesh part file is read into
 };
 
 // A file cache record (heap_alloc(12)), linked from A_FILE_CACHE.
@@ -35,7 +35,7 @@ enum : u32 {
     MP_FLAG = 6,    // u8: mesh header byte 1 bit 7 (0x80 or 0)
     MP_BASE = 16,   // u32: mesh_part_alloc's single allocation
     MP_VTX = 20,    // u32: vertex buffer (16-byte Vtx)
-    MP_DL_VTX = 24, // u32: material command list, branching to +28 (room for 24; material_dl_build*)
+    MP_DL_MAT = 24, // u32: material command list, branching to +28 (room for 24; material_dl_build*)
     MP_DL_TRI = 28, // u32: triangle command list (mesh_tris_build)
     MP_POOL = 48,   // u32: vertex / command pool (0: heap)
 };
@@ -266,7 +266,7 @@ void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
     mem_w32(part + MP_BASE, p);
     mem_w32(part + MP_VTX, p);
     p += (u32)vbytes;
-    mem_w32(part + MP_DL_VTX, p);
+    mem_w32(part + MP_DL_MAT, p);
     p += (u32)(n * 8);
     mem_w32(part + MP_DL_TRI, p);
 }
@@ -280,14 +280,14 @@ void mesh_part_alloc(u32 part, s16 verts, s16 tris, s16 cmds) {
 // (material_dl_build_untextured), each when its count is above zero.
 void mesh_part_load(u32 part, u16 file) {
     u32 rd[4];
-    file_read(rd, file, A_MESH_BUF);
-    mem_w8(part + MP_FLAG, (u8)(mem_u8(A_MESH_BUF + 1) & 0x80));
-    mem_w8(A_MESH_BUF + 1, (u8)(mem_u8(A_MESH_BUF + 1) & 0x7F));
+    file_read(rd, file, A_MESH_FILE_BUF);
+    mem_w8(part + MP_FLAG, (u8)(mem_u8(A_MESH_FILE_BUF + 1) & 0x80));
+    mem_w8(A_MESH_FILE_BUF + 1, (u8)(mem_u8(A_MESH_FILE_BUF + 1) & 0x7F));
     mem_w8(part + MP_LOADED, 1);
-    mem_w8(part + MP_VERTS, mem_u8(A_MESH_BUF + 1));
-    mem_w8(part + MP_TRIS, mem_u8(A_MESH_BUF + 2));
-    mem_w8(part + MP_4, (u8)(mem_u8(A_MESH_BUF + 3) >> 4));
-    mem_w8(part + MP_5, (u8)(mem_u8(A_MESH_BUF + 3) & 0xF));
+    mem_w8(part + MP_VERTS, mem_u8(A_MESH_FILE_BUF + 1));
+    mem_w8(part + MP_TRIS, mem_u8(A_MESH_FILE_BUF + 2));
+    mem_w8(part + MP_4, (u8)(mem_u8(A_MESH_FILE_BUF + 3) >> 4));
+    mem_w8(part + MP_5, (u8)(mem_u8(A_MESH_FILE_BUF + 3) & 0xF));
     bool tris_done = false;
     if (mem_u32(part + MP_POOL) == 0) {
         s32 verts = mem_s8(part + MP_VERTS);
@@ -309,13 +309,13 @@ void mesh_part_load(u32 part, u16 file) {
         s32 tris = mem_s8(part + MP_TRIS);
         if (tris > 0) {
             mem_w32(part + MP_DL_TRI, gfx_pool_take_cmds(mem_u32(part + MP_POOL), (u16)(tris / 2 + 5)));
-            mem_w32(part + MP_DL_VTX, gfx_pool_take_cmds(mem_u32(part + MP_POOL), 24));
+            mem_w32(part + MP_DL_MAT, gfx_pool_take_cmds(mem_u32(part + MP_POOL), 24));
         }
     }
     if (mem_s8(part + MP_VERTS) > 0)
-        mesh_verts_build(mem_u32(part + MP_VTX), A_MESH_BUF);
+        mesh_verts_build(mem_u32(part + MP_VTX), A_MESH_FILE_BUF);
     if (mem_s8(part + MP_TRIS) > 0) {
-        mesh_tris_build(part, A_MESH_BUF);
+        mesh_tris_build(part, A_MESH_FILE_BUF);
         material_dl_build_untextured(part);
     }
 }
@@ -365,7 +365,7 @@ void node_setup_part(u32 node, u32 part, u32 pool, s16 file, u32 w0, u32 w1, u32
     mem_w32(d + 48, mem_u32(part + MP_VTX));
     mem_w16(d + 44, (u16)(s16)mem_s8(part + MP_VERTS));
     mem_w16(d + 46, (u16)(s16)mem_s8(part + MP_3));
-    u32 l = mem_u32(part + MP_DL_VTX);
+    u32 l = mem_u32(part + MP_DL_MAT);
     if (l != 0) {
         mem_w32(d + 52, l);
     } else {

@@ -82,7 +82,7 @@ struct Wrestler {
     s8   strike_side;            /* +0x61: side (0-3) of the current grapple / mount / ground strike exchange: picks anim + 2 x side and move + side; the defender must hold the matching d-pad to block / reverse; hand 2026-12-12 */
     u8   weakest_region;         /* +0x62: No Mercy's weakest_region; the weakest body region: from the condition record byte 7 at reset, set by apply_damage; anim_pick_hurt adds it to 5650 / 5732; hand 2026-12-12 */
     u8   team_member;            /* +0x63: No Mercy's team_member; which member of the slot's line-up is in: set at load, moved on by elimination_record and the run-in; indexes the 244-byte roster records; hand 2026-12-12 */
-    u8   team_size;              /* +0x64: No Mercy's team_size; members in the slot's line-up (match_load_wrestlers); elimination_record compares team_member + 1 with it; hand 2026-12-12 */
+    u8   team_size;              /* +0x64: No Mercy's team_end; members in the slot's line-up (match_load_wrestlers); elimination_record compares team_member + 1 with it; hand 2026-12-12 */
     u8   _unk65[0x1];
     s16  down_damage;         /* +0x66: No Mercy's down_damage; damage taken while down: state_6E adds apply_damage's result and picks a stay chance band from it; cleared there, by wrestler_settle_pose and wrestler_reset; hand 2026-12-12; was down_hit_count until 2026-12-20 */
     s16  ring_zone;             /* +0x68: No Mercy's ring_zone (+0x60 there) (s32 there); 22 of 27 votes (exact:0x68/22 loose:0x98/1 streams:0x34/3) */
@@ -120,7 +120,7 @@ struct Wrestler {
     s8   pair_other;            /* +0x419: No Mercy's pair_other (+0x0 there) (s32 there); 4 of 4 votes (exact:0x419/4); hand: wrestler_update copies it to g_cur_slot_c (g_cur_rec_c) */
     s8   slot_d;                /* +0x41A: No Mercy's slot_d (+0x4 there) (s32 there); 4 of 5 votes (exact:0x41A/4 streams:0x34/1); hand: wrestler_update copies it to g_cur_slot_d (g_cur_rec_d) */
     s8   opponent;              /* +0x41B: No Mercy's opponent (+0x8 there) (s32 there); 16 of 16 votes (exact:0x41B/16); hand: wrestler_update copies it to g_cur_opp_slot and loads g_cur_opponent from it; ai_update the same into A_AI_OPP */
-    s8   runner_slot;            /* +0x41C: No Mercy's runner_slot; the runner / downed wrestler this one leapfrogs or dodges (states 0xA2 / 0xA3, run_target_downed); -1 from state_01 and wrestler_reset; hand 2026-12-12 */
+    s8   runner_slot;            /* +0x41C: No Mercy's leap_over_slot; the runner / downed wrestler this one leapfrogs or dodges (states 0xA2 / 0xA3, run_target_downed); -1 from state_01 and wrestler_reset; hand 2026-12-12 */
     s8   partner;               /* +0x41D: No Mercy's partner (+0xC there) (s32 there); 3 of 4 votes (exact:0x41D/3); hand: wrestler_update copies it to g_cur_partner_slot (g_cur_partner) */
     u8   partner_flags80;       /* +0x41E: No Mercy's partner_flags80 (+0x96 there) (u16 there); 6 of 8 votes (exact:0x41E/6 streams:0x4E/1); copy of the partner's flags_58 (wrestler_update) */
     u8   _unk41F[0x1];
@@ -142,7 +142,7 @@ struct Wrestler {
     u8   _unk491[0x3];
 };
 /* Not placed (overlap with a field with more votes, or below 2 votes / 75%): check by hand.
- *   +0x00 finisher_heat: No Mercy's finisher_heat (+0xBE there) (s16 there); 2 of 2 votes (exact:0x0/2)
+ *   +0x00 finisher_heat: No Mercy's last_damage (+0xBE there) (s16 there); 2 of 2 votes (exact:0x0/2)
  *   +0x00 hit_flash_timer: No Mercy's hit_flash_timer (+0xC0 there); 1 of 1 votes (loose:0x0/1)
  *   +0x00 regen_timer: No Mercy's regen_timer (+0xC8 there); 1 of 1 votes (loose:0x0/1)
  *   +0x08 team_member: No Mercy's team_member (+0xF8 there) (u8 there); 2 of 2 votes (exact:0x8/2)
@@ -162,7 +162,7 @@ struct Wrestler {
  *   +0x74 move_link: No Mercy's move_link (+0xD6 there); 1 of 2 votes (loose:0x74/1 streams:0x4A/1)
  *   +0x80 run_dir_copy: No Mercy's run_dir_copy (+0x28 there); 2 of 3 votes (exact:0x80/1 loose:0x80/1)
  *   +0x88 dpad_held: No Mercy's dpad_held (+0x98 there) (u16 there); 4 of 6 votes (exact:0x88/4 loose:0x68/1)
- *   +0x41C runner_slot: No Mercy's runner_slot (+0x10 there) (s32 there); 1 of 1 votes (exact:0x41C/1)
+ *   +0x41C runner_slot: No Mercy's leap_over_slot (+0x10 there) (s32 there); 1 of 1 votes (exact:0x41C/1)
  *   +0x428 anim_player: No Mercy's anim_player (+0x2E8 there) (u8 there); 11 of 11 votes (exact:0x428/4 loose:0x428/4 streams:0x428/3)
  *   +0x44A move_anim: No Mercy's move_anim (+0x30A there); 1 of 1 votes (exact:0x44A/1)
  *   +0x450 held_obj: No Mercy's held_obj (+0x3C there); 1 of 1 votes (streams:0x450/1)

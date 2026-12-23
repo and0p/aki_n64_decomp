@@ -121,7 +121,7 @@ void wrestler_set_step(Wrestler *w, s32 step) {
 // for a running / standing ground attack; *angle (when given) gets the direction to the body's centre.
 // - The body: wrestler_contact_list's lying body (0x8013AA20, mode 0) when o is down (flags40 0x200), has
 //   flags8a 0x2000 or mode is 1; else a 33-unit disc at o's facing and point_120.
-// No Mercy: running_ground_attack_check (0x800EB970). The disc's ry is not written (No Mercy: 0) and its
+// No Mercy: body_in_reach (0x800EB970). The disc's ry is not written (No Mercy: 0) and its
 // fourth centre word (+0xB8) is copied with the centre; the distance and angle come from vec_xz_offset's
 // record (words 1 and 3), the angle copied as a raw word.
 s32 running_ground_attack_check(Wrestler *w, Wrestler *o, f32 reach, s32 *angle, s32 mode) {
@@ -1178,10 +1178,10 @@ s32 angle_to_side(s32 angle) {
 
 // N64 0x8013CA68: the animation of the current move in the wrestler's style: the u16 table 0x80168440
 // (by the move animation code, +0x44A) plus `variant` plus 6619, cut to an s16.
-// No Mercy: anim_style (0x80130878). The table is read as u16 (lhu) and the base is 6619 (No Mercy
+// No Mercy: move_anim_id (0x80130878). The table is read as u16 (lhu) and the base is 6619 (No Mercy
 // 13090); the sum is truncated to s16 on return.
 s16 anim_style(Wrestler *w, s32 variant) {
-    // 0x80168440: the style animation table (No Mercy's A_STYLE_ANIMS), indexed by +0x44A (lh)
+    // 0x80168440: the style animation table (No Mercy's A_MOVE_ANIM_BASES), indexed by +0x44A (lh)
     u16 base = mem_u16(A_STYLE_ANIMS + (u32)(2 * (s32)w->move_anim));
     return (s16)(base + (variant + 6619));
 }
@@ -1889,7 +1889,7 @@ void state_B0_strike_at_opponent_on_cage_wall_body(u32 ctx) {
 }
 
 // N64 0x8013C15C: whether w's animation is in the turn list at 0x8014ED40 (s16, 0-ended).
-// No Mercy: dazed_turn_target (0x801301F4). The list is at 0x8014ED40 and the turn is the s32 at +0x428
+// No Mercy: lying_anim_check (0x801301F4). The list is at 0x8014ED40 and the turn is the s32 at +0x428
 // added with angle_add (No Mercy angle_add); no difference found.
 // - In the list: *out (when given) gets the facing plus the animation player's turn (+0x428); returns 1.
 // - Else *out (when given) gets the facing; returns 0.

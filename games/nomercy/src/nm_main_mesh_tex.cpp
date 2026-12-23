@@ -1,6 +1,7 @@
 // Main segment 0x8000CEEC-0x8000E1D8: a sprite's texture overlaid from a texture / palette file pair, model meshes
 // (load, free, the seam split of a part's vertices between three nodes), CI texture files and their load display
 // lists, the triple-buffered vertex ring, binding a mesh to a render node, and camera_set_view.
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_mesh_tex.h"
 #include "nm_libultra.h"
@@ -15,12 +16,10 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_LIGHT_TINTED = 0x80047EB2,  // u16: 1 once light0_color_set ran, 0 after lights_init (nm_main_cam_material.cpp)
     A_CAM_PROJ = 0x80069850,      // f32[16]: perspective matrix (guPerspectiveF)
     A_CAM_VIEW = 0x80069890,      // f32[16]: look-at matrix (guLookAtF)
     A_CAM_EYE = 0x800698D0,       // f32[3]: last eye passed to the view builders
     A_VIEW_TARGET = 0x800698DC,    // f32[3]: last target
-    A_MESH_HDR = 0x800698F0,      // mesh file buffer for mesh_load: +1 vertex count (bit 7 cleared), +2 triangles
 };
 
 // One 64-bit display-list command at `at`.
@@ -240,16 +239,16 @@ void node_buffers_free(u32 node, u32 rec) {
 // loaded, +1 s8 triangle count, +2 s8 vertex count, +4 vertex buffer, +8 display list, +12 the pool): the vertex
 // count is the file's byte 1 with bit 7 cleared (written back), the triangle count its byte 2. Vertices (count *
 // 16 bytes) and (triangles / 2 + 5) display-list commands come from `pool` (0 = the heap); mesh_verts_build fills
-// the vertices, mesh_tris_build_b the display list. Called by scene_setup, arena_props_build and body_prop_set.
+// the vertices, mesh_tris_build_b the display list. Called by hand_meshes_load, arena_props_build and body_prop_set.
 // Byte +3 is never written here (nor by mesh_tris_build_b) but vtx_ring_draw / mesh_node_bind read it as the
 // first-vertex index (display record +46); presumably 0 from static init (unverified).
 void mesh_load(u32 mesh, u32 pool, u16 file) {
     u32 info[4];
-    file_read(info, file, A_MESH_HDR);
-    mem_w8(A_MESH_HDR + 1, mem_u8(A_MESH_HDR + 1) & 0x7F);
+    file_read(info, file, A_MESH_FILE_BUF);
+    mem_w8(A_MESH_FILE_BUF + 1, mem_u8(A_MESH_FILE_BUF + 1) & 0x7F);
     mem_w8(mesh + 0, 1);
-    mem_w8(mesh + 2, mem_u8(A_MESH_HDR + 1));
-    u8 tris = mem_u8(A_MESH_HDR + 2);
+    mem_w8(mesh + 2, mem_u8(A_MESH_FILE_BUF + 1));
+    u8 tris = mem_u8(A_MESH_FILE_BUF + 2);
     s32 verts = mem_s8(mesh + 2);
     mem_w32(mesh + 12, pool);
     mem_w8(mesh + 1, tris);
@@ -262,9 +261,9 @@ void mesh_load(u32 mesh, u32 pool, u16 file) {
         mem_w32(mesh + 8, gfx_pool_take_cmds(mem_u32(mesh + 12), (u16)(half + 5)));
     }
     if (mem_s8(mesh + 2) > 0)
-        mesh_verts_build(mem_u32(mesh + 4), A_MESH_HDR);
+        mesh_verts_build(mem_u32(mesh + 4), A_MESH_FILE_BUF);
     if (mem_s8(mesh + 1) > 0)
-        mesh_tris_build_b(mesh, A_MESH_HDR);
+        mesh_tris_build_b(mesh, A_MESH_FILE_BUF);
 }
 
 // N64 0x8000D610: frees a mesh_load mesh when loaded (+0, cleared): its vertices (+4) and display list (+8) go
@@ -296,7 +295,7 @@ void mesh_free(u32 mesh) {
 // either file number is 0. With 0x80047EB0 == 1 the palette is greyed (tlut_greyscale, file size / 2 entries).
 // The list: render mode, combiner and cycle type (two-cycle with the 0x80047EB2 light tint), TLUT mode RGBA16,
 // the palette load (16 colours for CI4, 256 for CI8), the texture as a 16-bit block load on tile 7, the render
-// tile 0 and its size, G_ENDDL (gDPLoadTextureBlock(_4b) expanded by hand). Called by scene_setup (texture file
+// tile 0 and its size, G_ENDDL (gDPLoadTextureBlock(_4b) expanded by hand). Called by hand_meshes_load (texture file
 // n + 1 with palette file n), arena_props_build and body_prop_set.
 void tex_file_load(u32 tex, u16 tex_file, u16 pal_file) {
     if (!(tex_file != 0 && pal_file != 0))
@@ -422,7 +421,7 @@ void tex_file_free(u32 tex) {
 // N64 0x8000DDA4: sets up a vertex ring (36 bytes): +0 s16 1 (in use), +2 s16 0 (the current slot), +4 192
 // vertices from the heap with +8 / +12 / +16 pointing at its three 64-vertex (1024-byte) thirds, +20 12 display-
 // list commands from the heap with +24 / +28 / +32 pointing at its three 4-command (32-byte) slots.
-// Called by scene_setup (records at 0x800765A0) and arena_props_build.
+// Called by hand_meshes_load (records at 0x800765A0) and arena_props_build.
 void vtx_ring_init(u32 ring) {
     mem_w16(ring + 0, 1);
     mem_w16(ring + 2, 0);
@@ -457,7 +456,7 @@ void vtx_ring_free(u32 ring) {
 // the node: +12 = the copied vertices, node_attach_display(node, mesh +2 s8), and in its display record (+20) +48
 // the vertices, +44 / +46 the mesh's s8 +2 / +3 (vertex count / first), +52 the slot's display list; then queues
 // the node (draw_list_add_unique). Three slots so the RSP can still read the previous frames' copies (a guess).
-// Called by scene_draw (nodes at 0x80091CC0) and body_prop_set.
+// Called by hand_meshes_update (nodes at 0x80091CC0) and body_prop_set.
 void vtx_ring_draw(u32 ring, u32 node, u32 mesh, u32 tex) {
     s32 next = (s16)(u16)(mem_u16(ring + 2) + 1);
     next = next % 3;
@@ -480,7 +479,7 @@ void vtx_ring_draw(u32 ring, u32 node, u32 mesh, u32 tex) {
 
 // N64 0x8000E014: binds `mesh` (mesh_load) to `node` directly: node +12 = its vertices (+4),
 // node_attach_display(node, mesh +2 s8), and in the node's display record (+20) +48 the vertices, +44 / +46 the
-// mesh's s8 +2 / +3, +52 = rec +24 (a display list); then queues the node. scene_draw passes the node's part
+// mesh's s8 +2 / +3, +52 = rec +24 (a display list); then queues the node. hand_meshes_update passes the node's part
 // record (0x800A4050 + 1456 x slot + 52 x part), whose +24 is its material display list (material_dl_build).
 void mesh_node_bind(u32 node, u32 rec, u32 mesh) {
     mem_w32(node + 12, mem_u32(mesh + 4));

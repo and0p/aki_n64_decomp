@@ -52,6 +52,6 @@ s32 func_80017F90(u32 mq);                                                      
 void func_80018014(u32 status);                                                  // 0x80018014 (No Mercy func_80034570 0x80034570): identified by its callers and code; likely osContGetQuery (OSContStatus[4])
 void mtx_perspective(f32 *m, u16 *persp_norm, f32 fovy, f32 aspect, f32 znear, f32 zfar, f32 scale); // 0x8001BD90 (No Mercy mtx_perspective 0x800359D0): guPerspectiveF-shaped; *persp_norm = the RSP perspNorm
 void mtx_lookat(f32 *m, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, f32 ux, f32 uy, f32 uz); // 0x8001C020 (No Mercy mtx_look_at 0x80035040): guLookAtF-shaped: a view from eye (ex, ey, ez) toward (ax, ay, az) with up (ux, uy, uz)
-void mtx_ortho(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);     // 0x8001C7B0 (No Mercy mtx_mul4 0x80035750): guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale
+void mtx_ortho(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);     // 0x8001C7B0 (No Mercy mtx_ortho 0x80035750): guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale
 
 }  // namespace wt

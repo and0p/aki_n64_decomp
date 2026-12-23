@@ -202,7 +202,7 @@ s32 segment_hit(const Vec3 *from, const Vec3 *to, u32 wall, Vec3 *push, f32 *dis
 
 // N64 0x8012D404: a sphere at `center` against one wall: 1 with the overlap in *depth when it
 // touches the wall's quad (or one of its first two corners).
-s32 run_step_corner(u32 wall, const Vec3 *center, f32 radius, f32 *depth) {
+s32 sphere_touches_wall(u32 wall, const Vec3 *center, f32 radius, f32 *depth) {
     Vec3 corner;
     vec_from_s16_mem(wall, &corner);
     Vec3 normal = wall_normal(wall);
@@ -330,7 +330,7 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         u32 group = mem_u32(set_entry);
         for (u32 wall = mem_u32(group);; wall = mem_u32(wall + WALL_NEXT)) {
             f32 depth;
-            if (run_step_corner(wall, &center, radius, &depth) && depth < best) {
+            if (sphere_touches_wall(wall, &center, radius, &depth) && depth < best) {
                 best = depth;
                 first = wall;
             }
@@ -348,7 +348,7 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
             u32 group = mem_u32(set_entry);
             for (u32 wall = mem_u32(group);; wall = mem_u32(wall + WALL_NEXT)) {
                 f32 depth;
-                if (wall != first && run_step_corner(wall, &center, radius, &depth) && depth < best) {
+                if (wall != first && sphere_touches_wall(wall, &center, radius, &depth) && depth < best) {
                     best = depth;
                     second = wall;
                 }
@@ -451,7 +451,7 @@ f32 segment_distance(const Vec3 *a, const Vec3 *b, f32 out[9]) {
 
 // N64 0x8012E434: the radius of an elliptical body toward `point` (the body is rx by rz, turned by
 // its angle; a zero radius becomes 0.1, in the body itself).
-f32 lying_body_dist(Body *body, const Vec3 *point) {
+f32 body_radius_toward(Body *body, const Vec3 *point) {
     if ((f64)body->rx == 0.0)
         body->rx = 0.1f;
     if ((f64)body->rz == 0.0)
@@ -673,8 +673,8 @@ s32 wrestler_push_apart(Wrestler *w, Wrestler *other, f32 scale, u32 mask, s32 e
             continue;
         if (contacts[i].slot == exclude)
             continue;
-        f32 reach = lying_body_dist(&contacts[10].body, &contacts[i].body.center);
-        reach = reach + lying_body_dist(&contacts[i].body, &contacts[10].body.center);
+        f32 reach = body_radius_toward(&contacts[10].body, &contacts[i].body.center);
+        reach = reach + body_radius_toward(&contacts[i].body, &contacts[10].body.center);
         f32 overlap = -1.0f;
         if (contacts[i].slot < 4) {
             o = &g_wrestlers[contacts[i].slot];

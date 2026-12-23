@@ -51,7 +51,7 @@ void text_layer_build() {
 }
 
 // N64 0x800E3610: draws the name banner into *dl, once a frame.
-// No Mercy: results_page_text (0x800DB6C0). What differs:
+// No Mercy: banner_text_draw (0x800DB6C0). What differs:
 // - The text-only name is 5 (No Mercy 0x2000); the landing sound is 1040 (No Mercy 137).
 // - The panel's six commands are written inline where No Mercy calls hud_quad_dl (same commands), and the shown
 //   panel is y 178..206 (No Mercy 178..198), as the closing one.
@@ -145,7 +145,7 @@ void results_page_text(u32 *dl) {
 //   buffer_index.
 // - While marked drawn it only hides the node when the HUD is hidden (match_hud_hidden, low byte).
 // - Then clears 0x8003DFD0. Returns 0.
-// No Mercy: results_page_draw (0x800DBD40). text_layer_b_draw is written inline here (same behaviour).
+// No Mercy: text_layer_draw (0x800DBD40). text_layer_b_draw is written inline here (same behaviour).
 s32 results_page_draw() {
     if (mem_u16(A_TEXT_LAYER_DRAWN) == 0) {  // the layer is not marked drawn (No Mercy's A_TEXT_LAYER_DRAWN)
         u32 list_pos = A_TEXT_LAYER_LISTS + ((u32)mem_u8(0x8014C7EA) << 11);  // buffer_index (No Mercy's 0x8014481A)

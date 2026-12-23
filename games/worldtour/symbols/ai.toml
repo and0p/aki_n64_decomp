@@ -265,7 +265,6 @@ addr = 0x800B6EEC
 name = "ai_decide_mid"
 desc = "CPU AI decision against a staggered opponent (class 11): over 100 away with a skill chance a running attack (mode 7, AI flag 0x02), over 130 away mode 33, else a weighted pick from 0x800E7820 (skill < 100) or 0x800E7808. Revenge has one table and no flag 0x02."
 status = "likely"
-pair = { game = "revenge", addr = 0x800AB64C, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_decide_mid()"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_ai.cpp"

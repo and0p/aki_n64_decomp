@@ -60,7 +60,7 @@ void anim_player_set(u8 *player, s16 anim) {
 void wrestler_anim_invalidate(Wrestler *w) { w->anim_id = -1; }
 
 // N64 0x8012F848: starts animation `anim` (a no-op when it is already playing): the player from
-// file 703, frame 0, and the posing mode for model_animate.
+// its index word (0x8006A220) and its file 703 record, frame 0, and the posing mode for model_animate.
 void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode) {
     s16 *last = &g_last_anim[w->slot];
     *last = w->anim_id;
@@ -112,7 +112,7 @@ void model_pose_in_place(Wrestler *w, Vec3 *lean, s32 mode) {
     w->pos = pos;
 }
 
-// N64 0x8012FBD0: the head-look lean (`lean`, degrees) of a standing wrestler toward its opponent.
+// N64 0x8012FBD0: the head-look lean (`lean`, degrees) of a wrestler toward its opponent.
 // - y follows the angle to it (8 degrees a frame, at most 67.5), only on the apron (location 0x02), a
 //   ladder (0x08) or in 12092, squatting up on the corner ready to pounce.
 // - x follows its height (4 a frame, at most 30).

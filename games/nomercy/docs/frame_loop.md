@@ -48,8 +48,9 @@ A switch on the phase word `0x801591FC` (0-4):
   timer 0x801591E4 at 150 instead.
   Then phase 4.
 - **Phase 4, after the bell:** the wrestlers keep updating (`wrestlers_update_all`) while the timer
-  0x801591E4 counts up. After **180 frames** under g_match_type 0x2000000, otherwise after **270** (held
-  there while 0x80162A7C bit 0x100 is set), the timer jumps to 30000, which sets
+  0x801591E4 counts up. At **181** under g_match_type 0x2000000, otherwise at **271** (held there while
+  0x80162A7C bit 0x100 is set), the timer jumps to 30000; so does a button press from 91 on outside that type
+  (with bit 0x100 set and no replay running it starts the replay instead). 30000 sets
   0x8016B599 0x80 and closes the match (per-slot results go to 0x80097FB8). So falls that do not end
   the match never get here: `match_end` only reports the deciding one.
 
@@ -121,7 +122,7 @@ setter call, so a search for "the state number next to a setter call" misses the
 Each state counts its own steps in `state_step`; most steps end when `anim_frames_left` (+0xA2)
 reaches 0. **`move_event(ctx, bits)`** (0x8012F660, 145 callers) is the common "animation finished" step:
 it does nothing until `anim_frames_left` < 2, then by its bits: 0x40 applies generic move
-0x8014DB00[bits & 0x3F] to the opponent; 0x2000 applies the current move's damage to the opponent (with
+0x8014DB00[bits & 0x3F] to the wrestler itself; 0x2000 applies the current move's damage to the opponent (with
 0x4000 the opponent's to itself); 0x400 tries a chain (`move_chain_check`; a chain returns at once);
 0x80 counts a statistic (0x100: the opponent's); then always ends the animation and unpairs; 0x200
 settles by the end pose (with 0x800 also `move_aftermath_check`, bleeding / TKO, on itself, for its own move or with
@@ -154,7 +155,7 @@ flags8a 0x10 on the way out.
   set (`g_movesets` + 0x4D10 × slot + 36 × move) and copies `move_anim` / `move_anim2` from
   `g_move_anims` / `g_move_record_ids` (548 u16 per slot, 1,096 bytes apart). `wrestler_set_generic_move`
   uses the shared generic table at 0x800A6040 instead (weapon attacks add 5 × the object's type).
-- **`move_anim` is a code, not a file number.** `anim_style(w, part)` turns it into the animation
+- **`move_anim` is a code, not a file number.** `move_anim_id(w, part)` turns it into the animation
   file: s16 RAM table 0x8015A700[code] + 13090 + part (checked in RAM 2026-11-02: code 4790 → 13093,
   the strike playing). Part 0 is the attacker's animation, part 1 the receiver's, and so on.
 - `wrestler_set_anim(w, anim, mode)` stores the file in `anim_id` (+0xA6) and the per-slot table at

@@ -1,6 +1,7 @@
 // Main-segment text objects (0x800090CC-0x8000A4DC): a text is a 28-byte slot of the table at *0x80091C84 (128
 // slots) holding a string and its 4-bit-per-pixel bitmap; text_create renders it once and later calls with the same
 // string and flags get the same slot. Also number formatting, the text TLUT display list and the font loader.
+#include "nm_globals.h"
 #include "nm_main_text_objects.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -13,18 +14,10 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_COLOUR_HOME = 0x80069660,   // u8: the colour a text starts in (@H and unknown @ codes return to it; @H gives 11
-                                  // when it is 15)
-    A_COLOUR = 0x80069661,        // u8: current glyph colour (4-bit palette index)
     A_OUTLINE_COLOUR = 0x80069662,  // u8: outline colour of text_shade's passes; set to 1 by text_render
-    A_MARGIN = 0x80069664,        // s32: border in pixels around the ink (flags 0x30: 0x10 8, 0x20 2, 0x30 1, else 0)
-    A_DIGITS = 0x80045964,        // "0123456789ABCDEF"
     A_DECIMAL_POINT = 0x80045974, // '.'
-    A_TEXT_BYTES = 0x80045978,    // u32: bitmap bytes made by text_create (32767 cap)
     A_FONT_FILES = 0x80045980,    // u16[10]: font file ids 0x447A-0x4482, 0x447E
-    A_FONT = 0x80065E60,          // the font buffer (file_read destination; the glyph lookup reads it)
     A_TEXTS = 0x80091C84,         // u32: the text table, 128 slots of 28 bytes
-    A_STR_POOL = 0x8009EDD8,      // u32: the string buffer pool, 3520 bytes (40 x 88)
 
     // The unit suffixes of number_format.
     A_SFX_LBS = 0x80055B00,       // "lbs."
@@ -79,15 +72,15 @@ void text_render(u32 text, u32 flags) {
     case 0x700: colour = 7; break;
     default: colour = 1; break;   // 0x500
     }
-    mem_w8(A_COLOUR, colour);
-    mem_w8(A_COLOUR_HOME, mem_u8(A_COLOUR));
+    mem_w8(A_TEXT_COLOUR, colour);
+    mem_w8(A_TEXT_COLOUR_START, mem_u8(A_TEXT_COLOUR));
     u32 p = mem_u32(text + T_STR);
     s32 x;
     if (flags & 2)
-        x = mem_s16(text + T_INK) - mem_s32(A_MARGIN);
+        x = mem_s16(text + T_INK) - mem_s32(A_TEXT_MARGIN);
     else
-        x = mem_s32(A_MARGIN);
-    s32 y = mem_s32(A_MARGIN);
+        x = mem_s32(A_TEXT_MARGIN);
+    s32 y = mem_s32(A_TEXT_MARGIN);
     s32 line_h = (flags & 0x8000) ? 24 : 14;
     u8 c = mem_u8(p);
     if (c == 0)
@@ -138,7 +131,7 @@ void text_render(u32 text, u32 flags) {
             } else {
                 u8 code = mem_u8(p + 1);
                 p += 2;
-                mem_w8(A_COLOUR, (u8)text_color_code(code));
+                mem_w8(A_TEXT_COLOUR, (u8)text_color_code(code));
             }
             break;
         default:
@@ -224,16 +217,16 @@ u32 number_format(u32 out, s32 value, u32 flags) {
     if (mode == 0x800) {
         s32 feet = value / 12;
         s32 inches = value - feet * 12;
-        mem_w8(out, mem_u8(A_DIGITS + (u32)(feet - feet / 10 * 10)));
+        mem_w8(out, mem_u8(A_HEX_DIGITS + (u32)(feet - feet / 10 * 10)));
         out++;
         mem_w8(out, '\'');
         out++;
         s32 tens = inches / 10;
         if (tens != 0) {
-            mem_w8(out, mem_u8(A_DIGITS + (u32)tens));
+            mem_w8(out, mem_u8(A_HEX_DIGITS + (u32)tens));
             out++;
         }
-        mem_w8(out, mem_u8(A_DIGITS + (u32)(inches - tens * 10)));
+        mem_w8(out, mem_u8(A_HEX_DIGITS + (u32)(inches - tens * 10)));
         out++;
         mem_w8(out, 0);
     } else if (div != 0) {
@@ -244,7 +237,7 @@ u32 number_format(u32 out, s32 value, u32 flags) {
                 mem_w8(out, mem_u8(A_DECIMAL_POINT));
                 out++;
             }
-            mem_w8(out, mem_u8(A_DIGITS + (u32)d));
+            mem_w8(out, mem_u8(A_HEX_DIGITS + (u32)d));
             out++;
             div = div / 10;
             mem_w8(out, 0);
@@ -337,11 +330,11 @@ u32 text_layout(u32 str, u32 flags, u32 buf, s32 count) {
 // margin 0x80069664 to rows - margin (inclusive); line height 24 with flags & 0x8000, else 14.
 void text_italic(u32 text, u32 flags) {
     s32 line_h = (flags & 0x8000) ? 24 : 14;
-    s32 row = mem_s32(A_MARGIN);
+    s32 row = mem_s32(A_TEXT_MARGIN);
     s32 n = 0;   // rows done, for the row within the line
     s32 pitch = (s16)mem_u16(text + T_PITCH) / 2;
     s32 off = row * pitch;
-    while (row < mem_s16(text + T_ROWS) - mem_s32(A_MARGIN) + 1) {
+    while (row < mem_s16(text + T_ROWS) - mem_s32(A_TEXT_MARGIN) + 1) {
         s32 shift = (line_h - n % line_h - 1) / 4;   // pixels
         s32 bytes = shift / 2;
         s32 d = pitch - 1;
@@ -465,16 +458,16 @@ u32 text_create(u32 str, s32 flags_in) {
         mem_w32(t + T_STR, str);
     }
     switch (flags & 0x30) {
-    case 0x10: mem_w32(A_MARGIN, 8); break;
-    case 0x20: mem_w32(A_MARGIN, 2); break;
-    case 0x30: mem_w32(A_MARGIN, 1); break;
-    default: mem_w32(A_MARGIN, 0); break;
+    case 0x10: mem_w32(A_TEXT_MARGIN, 8); break;
+    case 0x20: mem_w32(A_TEXT_MARGIN, 2); break;
+    case 0x30: mem_w32(A_TEXT_MARGIN, 1); break;
+    default: mem_w32(A_TEXT_MARGIN, 0); break;
     }
     mem_w16(t + T_FLAGS, (u16)flags);
     text_measure(t, flags);
     s32 bytes = mem_s32(t + T_SIZE);
     if (flags & 0x30)
-        bytes += bytes * mem_s32(A_MARGIN) / 4;
+        bytes += bytes * mem_s32(A_TEXT_MARGIN) / 4;
     u32 total = mem_u32(A_TEXT_BYTES);
     if (total != 0 && 32767u < total + (u32)bytes) {
         mem_w32(t + T_STR, 0);
@@ -516,7 +509,7 @@ void text_release(u32 text) {
     u32 s = mem_u32(text + T_STR);
     if (s == 0)
         return;
-    u32 pool = mem_u32(A_STR_POOL);
+    u32 pool = mem_u32(A_TEXT_POOL);
     if (!(s < pool) && s < pool + 3520)
         text_buf_free(s);
     heap_free(mem_u32(text + T_BITMAP));
@@ -530,7 +523,7 @@ void text_discard(u32 text) {
     u32 s = mem_u32(text + T_STR);
     if (s == 0)
         return;
-    u32 pool = mem_u32(A_STR_POOL);
+    u32 pool = mem_u32(A_TEXT_POOL);
     if (!(s < pool) && s < pool + 3520)
         text_buf_free(s);
     mem_w32(text + T_STR, 0xFFFFFFFF);
@@ -604,7 +597,7 @@ void font_load(s32 n) {
     if (n < 0)
         n = 0;
     u32 info[4];   // the original's 16-byte record at sp+16
-    file_read(info, mem_u16(A_FONT_FILES + ((u32)(n % 10) << 1)), A_FONT);
+    file_read(info, mem_u16(A_FONT_FILES + ((u32)(n % 10) << 1)), A_FONT_GLYPHS);
 }
 
 }  // namespace nm

@@ -208,9 +208,9 @@ def model_parts(main, look):
         face = main.u16(FACE_TEXTURES + 2 * look[15])
         parts[20] = {"mesh": main.u16(hm + 2), "tex": face + 1, "pal": face, "layers": []}
 
-    # Skin tone (byte 1, 0-7) picks the palette variant of skin-coloured layers: file + 1 / 2 / 5.
+    # Skin tone (byte 1, 0-7) picks the palette variant of skin-coloured layers: file + 1 / 2 / 3.
     tone = look[1] if look[1] < 8 else 0
-    tone_pal = 1 if tone < 4 else (2 if tone < 6 else 5)
+    tone_pal = 1 if tone < 4 else (2 if tone < 6 else 3)
     hair_pal = main.u16(HAIR_PALETTES + 2 * look[19])
 
     def layers(byte, lst, write_slots, draw_slots, band, kind="std"):
@@ -500,7 +500,7 @@ CHECK_ANIMS = {
                0xBD: [12997, 12998, 12999, 13000, 13001]},
     "weapon": {0x8B: [12390], 0x8C: [12379, 12384, 12962, 12964], 0x90: [12458, 12459, 12460]},
     # States that start a fixed move number: their animation comes from the wrestler's move set
-    # (anim_style: RAM table 0x8015A700[g_move_anims code] + 13090 + part). Read in RAM 2026-11-02
+    # (move_anim_id: RAM table 0x8015A700[g_move_anims code] + 13090 + part). Read in RAM 2026-11-02
     # for The Rock, Triple H, Austin and Undertaker; other wrestlers may differ.
     "move-set (RAM)": {0x06: [15320, 15321, 15322], 0x1A: [15341, 15342, 15343],
                        0x1C: [17141, 17142, 17143, 17504, 17505, 17506, 17510, 17511, 17512],

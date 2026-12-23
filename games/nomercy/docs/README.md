@@ -43,7 +43,7 @@ symbol dump does not fit it. `akiemu --game nomercy` loads Rev 1.
   (`AKI_SEED_SIZES`).
   `py tools/ida/nomercy_build_idb.py --overlay c` builds the **menu overlay ovl_c** instead (output in
   `_local/ida_nomercy_c/`, 1,746 functions, main-segment names only) and `--overlay b` the **story overlay
-  ovl_b** (`_local/ida_nomercy_b/`, 1,248 functions); both are read through their `export.json` or the IDA
+  ovl_b** (`_local/ida_nomercy_b/`, 1,248 functions; it also runs the match entrances); both are read through their `export.json` or the IDA
   MCP, not through `sym.py` (2026-11-02; used for the game modes, the Pay Per View card and the type bits).
 - Symbols: `games/nomercy/symbols/`, same format; `types.h` maps the Wrestler record (most fields to +0x358),
   WrestlerCtx, MoveRecord and the AI block. After a field-layout change rebuild with `--ida`; the sym database also keeps
@@ -152,7 +152,7 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   reversals kind 3, getting up kind 7, resisting a pick-up kind 11.
 - **Pins and holds.** The defender's escape counter +0xB4 starts at `escape_time` (at least 15)
   and counts down, faster with mashing (1-3 a press); below 0 it gets out. `escape_time` uses
-  finisher_heat (+0xBE, the last hit's damage; 180 when Beaten) and the damage history (+0x344); its last step is
+  last_damage (+0xBE, the last hit's damage; 180 when Beaten) and the damage history (+0x344); its last step is
   hidden by the decompiler.
 - **CPU.** `ai_update` per slot, 176-byte AI blocks (`g_ai_blocks`), 145 modes; see `ai.md`.
 - **Match types.** `g_match_type` (0x80097EC0) and `g_match_rules` (0x800A9950) are set in the
@@ -220,7 +220,7 @@ attack, 0x2B, 0x2C, 0xBF, 0xC9); grapples (0x50-0x56, running 0xA0 / 0xA1, apron
 0x91 pick up, 0x8B drop, 0x8D stand a ladder up, 0x26 / 0x27 / 0x28 attacks); ladders 0xAA-0xBD (climb, top,
 strikes and moves from it, knocked off, jumping off, grabbing the prize); the cage 0xC2-0xCF
 (climbing, hanging, attacks from the top, the escape; Andrew's viewer tags); tags
-(0x93 tag received, 0x94 tag out, 0x95 apron partner, 0x1B apron wait, 0x02 apron corner walk, 0x6E dropping off the apron); end of match (0xA8 victory).
+(0x93 tag received, 0x94 tag out, 0x95 apron partner, 0x1B taunt, 0x02 apron corner walk, 0x6E dropping off the apron); end of match (0xA8 victory).
 
 ## Exact rules read from the disassembly (2026-11-02)
 
@@ -236,7 +236,7 @@ strikes and moves from it, knocked off, jumping off, grabbing the prize); the ca
 - How a fall ends (`match_end`): each end_flags cause maps to a result code (pin, submission, TKO,
   over the top, last one standing, guest referee call, DQ, ladder, cage escape) and then to a
   recorded fall, a fall count, the tag partner taking over, or the end of the match.
-- Cage: `cage_climb_check` (C-right, or A / B at an opponent up on the cage) starts the climb;
+- Cage: `cage_shake_check` (C-right, or A / B at an opponent up on the cage) starts shaking the wall (0xC8);
   `state_C4_cage_climb` needs 15-24 presses (finisher mode) or 45-54 per half, two halves, and
   costs spirit; `state_C5_cage_escape` drops to the floor and gives the opponent end_flags 0x1000.
 - Count-out (`countout_tick`, called results_screen before): 10 or 20 counts from the option, on

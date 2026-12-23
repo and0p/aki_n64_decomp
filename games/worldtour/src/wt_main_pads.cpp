@@ -18,12 +18,12 @@ namespace wt {
 // - Otherwise (rumble disabled: rumble_reset(1), No Mercy's rumble_reset, first) per port: with a pak (0x80047B13
 //   bit) a request (0x80047B14[i]) starts the motor on state 0 and counts the state (0x80047B1C[i]) up each frame;
 //   state < 0 re-inits the pak if its flag (0x80047B18[i]) is 1 and sends the stop command, counting down unless
-//   osMotorStop returned 4; past -3 the decomp goes idle (flag 0, state 0). A decomp without a pak acts only while
+//   osMotorStop returned 4; past -3 the port goes idle (flag 0, state 0). A port without a pak acts only while
 //   stopping with its flag set: re-init, stop command (result unused), count down.
 //   Then the probe counter (s8 0x8002D380) 0-3 probes that port (rumble_probe) and counts on; at 4 it re-queries
 //   status and resets to 0.
 // - Starts the next read (func_80017D30) and fills the pad records (A_PADS): held, pressed (down now, up before),
-//   released (up now, down before) and the stick; zeroed for a decomp with an error byte or not in the read mask.
+//   released (up now, down before) and the stick; zeroed for a port with an error byte or not in the read mask.
 void pads_read(s32 mode_arg) {
     s16 mode = (s16)mode_arg;
     if (mem_s8(0x80047B12) == 1)  // pads locked (No Mercy PADS_LOCKED)
@@ -169,8 +169,8 @@ void pads_read_mask_set(s32 value) {
 }
 
 // N64 0x80005A58: resets all four ports' rumble: no request (0x80047B14[i] = 0), re-init flag = mode
-// (0x80047B18[i]), state -1 (0x80047B1C[i]) so pads_read sends stop commands. Unrolled in the original, decomp by
-// decomp, in this order.
+// (0x80047B18[i]), state -1 (0x80047B1C[i]) so pads_read sends stop commands. Unrolled in the original, port by
+// port, in this order.
 void rumble_reset(s32 mode) {
     for (u32 i = 0; i < 4; i++) {
         mem_w8(0x80047B14 + i, 0);        // s8[4]: rumble requested (No Mercy RUMBLE_REQ)

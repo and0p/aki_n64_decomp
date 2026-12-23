@@ -10,22 +10,22 @@ All in frames; negative results become 0; every op except 1 and 3 is **0 in fini
 
 | Op | Used by | Value |
 |----|---------|-------|
-| 0 | time down after a knockdown (0x31, 0x63, 0x70) | 3 × finisher_heat + 180 − (health + spirit) / 2 − 80 × down_count |
+| 0 | time down after a knockdown (0x31, 0x63, 0x70) | 3 × last_damage + 180 − (health + spirit) / 2 − 80 × down_count |
 | 1 | the pin (0x45) | 95 + other.spirit / 5 + finisher bonus + 2 × w.pin_count − (w.spirit / 3 + w.health / 2) + max(0, damage_history_ratio − 15); 90+ with w.spirit 90+ becomes 87 |
 | 2, 9 | 0x56 / 0x3F / 0x18 (2), 0x17 (9) | 100 − (spirit / 2 + health / 4) |
 | 3 | the ground hold (0x49) | 60 in finisher mode, else op 6 |
 | 4 | 0x15 | 180 − (spirit / 2 + health / 4); with count-outs on, 0 once fewer than 6 counts are left |
-| 5 | escaping the rear lift (0x80) | (200 + other.spirit / 2 − (w.spirit / 4 + w.health)) / 2 |
+| 5 | escaping the hold from behind (0x80) | (200 + other.spirit / 2 − (w.spirit / 4 + w.health)) / 2 |
 | 6 | the carry (0x82) | (300 + other.spirit / 2 − (w.spirit / 4 + w.health)) / 2 |
 | 7 | held upside down (0x34) | (100 − (spirit / 2 + health / 4)) × 4, × 8 against a strong hold (flags78 0x04) |
 | 10 | hanging on the cage (0xC6, 0xCA) | (100 − (spirit / 2 + health / 4)) × 4 |
 
-- **finisher_heat** (+0xBE) also holds the size of the last health change from a hit (`wrestler_add_health`
+- **last_damage** (+0xBE) also holds the size of the last health change from a hit (`wrestler_add_health`
   modes 0 and 2 set it to |amount|; code 2026-12-13), so a big hit means a longer time down. It is set to 180 when the wrestler is beaten (flags8c 0x800 Beaten: a give-up that was not a fall, a TKO stop, or the end of a cut under a guest referee).
 - **down_count** (+0xCE) counts knockdowns since it last stood (state 0x31 adds one each time; two fewer after
   a finisher: the attacker's flags8c 0x04, moves 70 / 81). Standing clears it.
 - **pin_count** (+0xBA) counts pins taken this match.
-- The **finisher bonus** is 10 / 15 / 20 / 25 for finisher_heat up to 15 / 30 / 45 / more (0x801461E4).
+- The **finisher bonus** is 10 / 15 / 20 / 25 for last_damage up to 15 / 30 / 45 / more (0x801461E4).
 - `damage_history_ratio`: the damage history (+0x344) holds 30 one-second entries of (hits, damage), each
   hit adding 1 and its damage to the current second (`damage_history_add`, from `apply_damage`);
   the ratio is total damage / total hits.
@@ -185,9 +185,10 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   (mashed out). **The held wrestler's stick pushed keeps escape at 0**, so it never escapes (as in the pin).
 - **Damage:** every **31 frames** (per-slot clock 0x801594C0) `hit_move_copy` + `apply_damage`.
   `apply_damage` uses health mode 1 in states 0x45 / 0x49 / 0x4B, and in 0x49 the region damage is
-  raised by the two wrestlers' attrs +0x16 classes (float table 0x801461C0); `spirit_exchange` gives the
-  receiver no low-health bonus there. In RAM the leg hold took 3-7 health a tick, all the way to 0.
-- **Giving up:** after a damage tick, a submission (record flag 0x80) gives up when **region[hit_kind]
+  changed by −0.5 to +1.0 by the two wrestlers' attrs +0x16 classes (float table 0x801461C0); `spirit_exchange` gives a
+  holder below 49 health 3 more spirit, as it does any attacker not itself in 0x49.
+  In RAM the leg hold took 3-7 health a tick, all the way to 0.
+- **Giving up:** after a damage tick, a submission (record flag 0x80) gives up when **region[hit_region]
   (the hold's MoveRecord +0x0C) is 0 or below and spirit is 90 or less**, unless **the holder pushes its
   stick** (in 0x48 the stick sets state_flags 0x100, which blocks the give-up: the holder can keep a hold on
   for the damage). The holder gets 0x08, and with submissions on (g_match_rules 0x10), outside
@@ -214,7 +215,7 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   or + 2 (everything else; seen in RAM for a mash-out), the held wrestler + 7 / + 5 / + 3; then the holder
   goes to 0x30 (or lies down for record flag 0x02) and the held wrestler to 0x30 / down, with
   `move_aftermath_check`.
-- `ref_count_reset(4)` at the start of a submission is a no-op in No Mercy (only kind 9 does anything).
+- `hud_bell_message_set(4)` at the start of a submission is a no-op in No Mercy (only kind 9 does anything).
 - The CPU in the hold decides by chance each frame (AI mode 31).
 
 ## Open

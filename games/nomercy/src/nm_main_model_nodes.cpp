@@ -1,6 +1,7 @@
 // Main segment 0x80015388-0x80016928: a wrestler's 20 limb-shadow nodes (0x80071DA0 + 4400 x slot, part records
 // 0x80070D60 + 1040 x slot), the per-slot model loading steps, and the render nodes and part textures built from a
 // slot's 624-byte model record (0x800A8980 + 624 x slot; see wrestler_models.md).
+#include "nm_globals.h"
 #include "nm_main_model_nodes.h"
 #include <cstring>
 #include "nm_libultra.h"
@@ -23,24 +24,12 @@ namespace {
 
 enum : u32 {
     A_PART_TEX = 0x80048020,        // s8[25]: >= 0 for the part slots 1-24 whose texture model_load_parts loads (not 21)
-    A_SHADOW_KIND = 0x8004804C,     // u8[20]: how limb shadow i finds its far end: 0 none, 1-4 (limb_shadows_place)
     A_SHADOW_NEXT = 0x80048060,     // u8[20]: node i's next sibling is node i + this; [0] is the root's first child
     A_SHADOW_WIDTH = 0x80048074,    // u8[20]: the shadow's width and minimum length (x 1/64)
     A_SHADOW_LEN = 0x80048088,      // f32[20]: length factor per node (1.87, 2.1 on 6 and 13, 1.45 on 7 and 14, ...)
-    A_HAND_PARTS = 0x800484E0,      // s8[4]: 17, 18, 9, 10, the parts copied to 0x80076BC0
     A_RAD_TO_DEG = 0x80055C80,      // f64 57.29577951308232
     A_INV_64 = 0x80055C88,          // f64 0.015625
-    A_NODE_POOL = 0x80070D20,       // 16 bytes a slot, passed to node_setup_part as the part's +48
-    A_MODEL_COSTUME = 0x80070D12,   // s16[4]: each slot's costume (wrestler_model_set_costume)
-    A_SHADOWS_BUILT = 0x80076260,   // u8[4]: 1 once wrestler_model_load has built the slot's limb shadows
-    A_ROSTER_NAME = 0x80076264,     // s16[4]: roster_name_id
-    A_ROSTER_BANK = 0x8007626C,     // u8[4]: roster_name_bank
-    A_MODEL_NAME = 0x80076270,      // s16[4]: each slot's model name (wrestler_model_set_costume)
-    A_HAND_RECS = 0x80076BC0,       // 4 x 16 bytes a slot: copies of parts 17, 18, 9, 10 (+2, +3 bytes, +4 word)
     A_FACE_BUFS = 0x80076CF8,       // u32[4][2]: per slot two 2056-byte face textures (+0 stamped, +4 plain)
-    A_MODEL_CONTEXT = 0x80097FD8,   // u8: 1 in the match; 3 in story / entrances (the face buffers, part 20's override); 2 with ovl_d
-    A_PARTS = 0x800A4050,           // part records (52 bytes): 28 a slot, 1456 bytes
-    A_800A8970 = 0x800A8970,        // u8: zeroed in loading step 1, so appearance_build drops the mark flag 0x20
 };
 enum : u32 { NODE_SIZE = 220, PART_SIZE = 52, SLOT_NODES = 6160, SLOT_PARTS = 1456 };
 // Render-node offsets: +0 parent, +4 first child, +8 next sibling, +20 the display record, +24 flags (0x80 hidden),
@@ -182,7 +171,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
     f32 px = 0.0f, pz = 0.0f;
     for (u32 i = 1; i < 20; i++, mn += NODE_SIZE) {
         u8 kind = mem_u8(A_SHADOW_KIND + i);
-        if (kind == 0 || mem_u8(A_SHADOWS_BUILT + (u32)slot) == 0) {
+        if (kind == 0 || mem_u8(A_MODEL_BUILT + (u32)slot) == 0) {
             mem_w8(sh + ND_FLAGS, mem_u8(sh + ND_FLAGS) | 0x80);
             sh += NODE_SIZE;
             continue;
@@ -223,7 +212,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
             lenw = width;
 
         f32 y;
-        u8 ctx = mem_u8(A_MODEL_CONTEXT);
+        u8 ctx = mem_u8(A_CONTEXT);
         if (ctx == 1) {
             y = y_a;
             if ((point_in_ring_area(jf(slot, r, J_PTAW_X), jf(slot, r, J_PTAW_Z)) & 0xFFFF) == 0) {
@@ -273,8 +262,8 @@ void wrestler_models_load_tick() {
         u8 next;
         switch (mem_s8(step)) {
         case model_load::CopyName:
-            mem_w16(A_ROSTER_NAME + 2u * (u32)slot, mem_u16(A_MODEL_NAME + 2u * (u32)slot));
-            mem_w8(A_ROSTER_BANK + (u32)slot, (u8)mem_u16(A_MODEL_COSTUME + 2u * (u32)slot));
+            mem_w16(A_ROSTER_NAME_ID + 2u * (u32)slot, mem_u16(A_MODEL_NAME + 2u * (u32)slot));
+            mem_w8(A_ROSTER_NAME_BANK + (u32)slot, (u8)mem_u16(A_MODEL_COSTUME + 2u * (u32)slot));
             next = (u8)(mem_u8(step) + 1);
             break;
         case model_load::Build: {
@@ -285,7 +274,7 @@ void wrestler_models_load_tick() {
             else
                 appearance_fixed(name, mem_s16(A_MODEL_COSTUME + 2u * (u32)slot), app, 0);
             app[9] = 0;
-            mem_w8(A_800A8970, 0);
+            mem_w8(A_KEEP_FLAG20, 0);
             s32 b = profile_byte1(mem_s16(A_MODEL_NAME + 2u * (u32)slot), mem_s16(A_MODEL_COSTUME + 2u * (u32)slot));
             wrestler_model_build(slot, app, (s16)b);
             next = (u8)(mem_u8(step) + 1);
@@ -345,8 +334,8 @@ void node_part_clear(u32 node) {
 //  - for parts 17, 18, 9, 10 (0x800484E0): its +2 / +3 bytes and +20 word into 0x80076BC0 + 64 x slot + 16 x k.
 void model_nodes_build(u32 rec, s16 slot) {
     u32 nodes = A_MODEL_NODES + SLOT_NODES * (u32)(s32)slot;
-    u32 parts = A_PARTS + SLOT_PARTS * (u32)(s32)slot;
-    u32 pool = A_NODE_POOL + 16u * (u32)(s32)slot;
+    u32 parts = A_MODEL_PARTS + SLOT_PARTS * (u32)(s32)slot;
+    u32 pool = A_MODEL_POOLS + 16u * (u32)(s32)slot;
     auto N = [nodes](s32 k) { return nodes + NODE_SIZE * (u32)k; };
     auto P = [parts](s32 k) { return parts + PART_SIZE * (u32)k; };
 
@@ -432,9 +421,9 @@ void model_nodes_build(u32 rec, s16 slot) {
     mem_wf32(nd_r32(N(26), ND_REC) + 36, -5.0f);
     mem_wf32(nd_r32(N(27), ND_REC) + 36, -7.0f);
 
-    u32 dst = A_HAND_RECS + 64u * (u32)(s32)slot;
+    u32 dst = A_HAND_DEFAULT + 64u * (u32)(s32)slot;
     for (u32 k = 0; k < 4; k++, dst += 16) {
-        u32 src = P(mem_s8(A_HAND_PARTS + k));
+        u32 src = P(mem_s8(A_HAND_NODES + k));
         mem_w8(dst + 2, mem_u8(src + 2));
         mem_w8(dst + 3, mem_u8(src + 3));
         mem_w32(dst + 4, mem_u32(src + 20));
@@ -456,14 +445,14 @@ void model_nodes_build(u32 rec, s16 slot) {
 //    head wear's face layer (+396, band 224), +584 (band 32); the stamped texture is saved into +0 and the palette
 //    restored. Animation events 173 / 174 later copy these buffers back into the face (animation_data.md).
 void model_load_parts(u32 rec, s16 slot, s16 which) {
-    u32 parts = A_PARTS + SLOT_PARTS * (u32)(s32)slot;
+    u32 parts = A_MODEL_PARTS + SLOT_PARTS * (u32)(s32)slot;
     if (which == 0) {
         u32 part = parts + PART_SIZE;  // s2
         for (s32 i = 1; i < 25; i++, part += PART_SIZE) {
             if (mem_s8(A_PART_TEX + (u32)i) < 0)
                 continue;
             // The original also passes the slot (a3) and the part number i (16(sp)); texture_load_bind_s16 ignores them.
-            if (i == 20 && mem_u16(rec + 600) != 0 && mem_u8(A_MODEL_CONTEXT) == 3)
+            if (i == 20 && mem_u16(rec + 600) != 0 && mem_u8(A_CONTEXT) == 3)
                 texture_load_bind_s16(parts + 20 * PART_SIZE, mem_s16(rec + 600), mem_s16(rec + 164));
             else
                 texture_load_bind_s16(part, mem_s16(rec + 8u * (u32)i + 2), mem_s16(rec + 8u * (u32)i + 4));
@@ -521,7 +510,7 @@ void model_load_parts(u32 rec, s16 slot, s16 which) {
         texture_load_bind_s16(face, mem_s16(rec + 162), mem_s16(rec + 164));
         return;
     }
-    if (mem_u16(rec + 600) == 0 || mem_u8(A_MODEL_CONTEXT) != 3)
+    if (mem_u16(rec + 600) == 0 || mem_u8(A_CONTEXT) != 3)
         return;
     for (u32 k = 0; k < 2; k++)
         mem_w32(bufs + 4 * k, heap_alloc(2056));

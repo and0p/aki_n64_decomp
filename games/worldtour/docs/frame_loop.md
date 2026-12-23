@@ -1,6 +1,6 @@
 # World Tour: frame loop, input and random numbers
 
-The basics a frame-exact decomp needs (2026-10-30, read from the code).
+The basics a frame-exact port needs (2026-10-30, read from the code).
 
 ## Frame loop (`match_run`)
 
@@ -10,12 +10,12 @@ Each pass of the loop is one game frame:
    newly pressed, stick x / y).
 2. `match_tick` runs the match logic once (unless the pause menu holds it): the phase machine,
    the clock, the end-of-match checks, and `wrestlers_update_all`.
-3. The pause menu (`sub_8009AE40`, Start) and the fades.
+3. The pause menu (`pause_menu_update`, Start) and the fades.
 
 **The logic runs at 30 frames per second**: the match clock counts 30 ticks per second
 (`match_state.md`), there is one `match_tick` per loop pass, and the recomp's notes describe
 it as a 30 fps game (the TV still scans at 60 Hz, each frame shown twice). Higher display rates
-in the decomp come from interpolating poses, as `AGENTS.md` says.
+in a port would come from interpolating poses.
 
 Within a frame, wrestlers are updated by `wrestlers_update_all` starting from
 `g_update_first`, which rotates 0–3 every frame so no slot always acts first; grapple
@@ -64,11 +64,11 @@ return s
 ```
 
 **The idle thread calls `rng_main` in a busy loop** whenever the CPU has nothing else to do
-(`sub_800004AC`, the boot thread that becomes the idle loop; the recomp had to patch this loop
+(`idle_thread`, the boot thread that becomes the idle loop; the recomp had to patch this loop
 to yield). So its state advances by an amount that depends on how much spare CPU time each
 frame had (about 21,600 idle-loop draws per match frame in mupen64plus; the game's own draws are
 16 per frame in a CPU-vs-CPU match, measured with the idle call patched out, 2026-10-31). That makes the game's randomness depend on hardware timing; it cannot be replayed
-exactly, and a decomp does not need to (and cannot) reproduce particular rolls.
+exactly, and a port does not need to (and cannot) reproduce particular rolls.
 
 **`rng_match`** (`0x800A0468`, a linear congruential generator):
 
@@ -89,7 +89,7 @@ rng_main()`, then `rng_main` n & 15 more times, `inc = rng_main() | 1`, then fil
 chance of c means **(c + 1) / 1000**. `chance_roll` (the reversal, recovery, counter and AI
 chances) computes c from tables and calls this; 41 functions use it, half of them the AI.
 
-For the decomp: one seeded generator returning 0–999 with the same `<=` comparison reproduces
+For a port: one seeded generator returning 0–999 with the same `<=` comparison reproduces
 every probability in the game.
 
 ## The chance tables (`chance_roll`, `0x8009EBF0`)
@@ -100,8 +100,8 @@ every probability in the game.
 
 | Kind | Used for | Chance (‰) |
 |------|----------|------------|
-| 0 | grapple reversal (`sub_800D1CE8`) | by `w.spirit`: 100 → 500, 81+ → 333, 61+ → 250, 31+ → 125, 11+ → 62, else 31 |
-| 1 | the defender's reversal try in a grapple (`grapple_defender_input`, `sub_800DA118`) | same table as 0 |
+| 0 | grapple reversal (`ground_grapple_defend`) | by `w.spirit`: 100 → 500, 81+ → 333, 61+ → 250, 31+ → 125, 11+ → 62, else 31 |
+| 1 | the defender's reversal try in a grapple (`grapple_defender_input`, `strike_combo_reversal`) | same table as 0 |
 | 2 | (no caller) | by health_eff: ≥196 → 3.9 … <32 → 62.5; 0 while SPECIAL |
 | 3 | catching yourself running into the post / ropes (`state_10_crash`, `state_04`, `whip_run_inputs`) | by spirit: 100 → 1000, 81+ → 500, 61+ → 333, 31+ → 250, 11+ → 200, else 125 |
 | 4 | **bleeding** (`move_aftermath_check`) | 1000 / (15 − def.header[0] − move.f07 − att.spirit / 30) |

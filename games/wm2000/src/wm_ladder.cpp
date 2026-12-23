@@ -207,7 +207,7 @@ void state_B7_cage_whip_defender_body(u32 ctx) {
 
 // N64 0x800F4BD0: state 0xAB, into the cage wall: the handler only passes the context block (0x801588F0) to its
 // worker (0x800F842C, still state_AB_cage_climb_start_body).
-// No Mercy: state_C1_hit_cage_wall (0x800EB334). The body is not here: it is the worker 0x800F842C.
+// No Mercy: state_C1_teeter_at_edge (0x800EB334). The body is not here: it is the worker 0x800F842C.
 void state_AB_cage_climb_start() {
     state_AB_cage_climb_start_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }

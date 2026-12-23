@@ -1,6 +1,7 @@
 // Main segment 0x80023250-0x80023E9C: F3DEX2 display lists that load a CI4 texture with a 16-colour RGBA16 palette and
 // draw it on a 4-vertex quad, and the loose objects' effect sprite (object types 31 / 32): a flipbook of 12 or 14 frames
 // with a per-kind primitive colour, rebuilt every second draw into one of three display-list buffers per object.
+#include "nm_globals.h"
 #include "nm_main_object_fx.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -24,7 +25,6 @@ enum : u32 {
     A_FX_DL = 0x80085720,       // per object 1544 bytes: three 512-byte display-list buffers, then FX_* below
     A_FX_VTX = 0x80088158,      // the effect quad's 4 vertices (16 bytes each; filled elsewhere)
     A_FX_TEX = 0x80088198,      // 8-byte texture records {u32 image header, u32 palette}, 26 of them (filled at run time)
-    A_FX_KIND2 = 0x8009FF78,    // u8 per object: the kind again (texture_stamp_by_class reads the same array by slot)
 };
 
 // The effect state after an object's three buffers (A_FX_DL + 1544 * obj + 0x600 = 0x80085D20 + 1544 * obj).
@@ -132,7 +132,7 @@ void object_fx_start(s16 obj, u8 kind) {
     mem_w8(s + FX_KIND, kind);
     mem_w8(s + FX_FRAME, 0);
     mem_w8(s + FX_WAIT, 0);
-    mem_w8(A_FX_KIND2 + (u32)(s32)obj, kind);
+    mem_w8(A_OBJECT_MARK_KIND + (u32)(s32)obj, kind);
 }
 
 // N64 0x8002365C: draws object `obj`'s effect sprite (objects_draw, types 31+). The wait byte counts down; while it

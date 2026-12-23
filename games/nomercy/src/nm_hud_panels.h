@@ -14,7 +14,7 @@ void hud_panel_copy_template(u8 slot);  // 0x800DEA00
 void hud_slots_layout();          // 0x800DEAB0
 void hud_panels_draw(s32 unused); // 0x800DEDE0
 
-// Callees: the nm_main_*.h headers and nm_libultra.h (main segment; included by the .cpp); nm_funcs.h (file_lookup, nm_model.cpp; apron_walk_dpad, nm_ai.cpp;
+// Callees: the nm_main_*.h headers and nm_libultra.h (main segment; included by the .cpp); nm_funcs.h (file_lookup, nm_model.cpp; illegal_man_may_be_in_ring, nm_ai.cpp;
 // wrestlers_status_bits, is_special, hud_spirit_value, slots_beaten, slots_in_state_c4, nm_hud.cpp).
 
 }  // namespace nm

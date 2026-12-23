@@ -145,10 +145,10 @@ void hud_messages_play() {
         }
         if ((cmd & 0x38000000) == 0x38000000) {
             // A sound: sfx_play (0x800173C0) bits 21-8; bit 22 of the word at the message pointer then sets the
-            // returned voice's reverb to 30 with audio_sfx_start (0x80027A50).
+            // returned voice's reverb to 30 with sfx_reverb_set (0x80027A50).
             s32 voice = sfx_play((s32)((cmd << 10) >> 18));
             if (mem_u32(mem_u32(A_MSG_PTR)) & 0x00400000)
-                audio_sfx_start(voice, 30);
+                sfx_reverb_set(voice, 30);
         } else {
             // A texture change: hide the quad first, load it the frame it is hidden.
             u32 rec = mem_u32(A_MSG_NODES + 220 * quad_index + 20);
@@ -451,8 +451,8 @@ void hud_init(s32 panels) {
     hud_node_build(A_ENTRANCE_TITLE_NODE);
     mem_w8(A_ENTRANCE_TITLE, (u8)entrance_title::None);
     mem_w8(A_TITLE_SLIDE, 110);
-    node_set_xy(A_ENTRANCE_TITLE_SPRITE, A_ENTRANCE_TITLE_PAIRS);
-    node_set_xy(A_ENTRANCE_FIXED_SPRITE, 0x80157D28);
+    sprite_pair_bind(A_ENTRANCE_TITLE_SPRITE, A_ENTRANCE_TITLE_PAIRS);
+    sprite_pair_bind(A_ENTRANCE_FIXED_SPRITE, 0x80157D28);
     for (u32 k = 0; k < 32; k += 8) {
         mem_w32(A_PANEL_PAIRS + k, 0);
         mem_w32(0x801549DC + k, 0);
@@ -474,7 +474,7 @@ void hud_init(s32 panels) {
     }
     hud_sprite_alloc(A_BLINK_SPRITE, 1);
     hud_node_build(0x801555D8);
-    node_set_xy(A_BLINK_SPRITE, 0x80155180);
+    sprite_pair_bind(A_BLINK_SPRITE, 0x80155180);
     HudTextStyle style = {64, 24, 0.0f, 0.0f, 2.0f, 1.0f, 255, 255, 255, 255};
     hud_text(0x801555D8, A_BLINK_SPRITE, &style);
 
@@ -505,25 +505,25 @@ void hud_init(s32 panels) {
         }
         u32 pair = A_PANEL_PAIRS + 8 * i;
         tex_pair_load(pair, (s16)file, (s16)palette);
-        node_set_xy(A_FRAME_SPRITES + 52 * i, pair);
+        sprite_pair_bind(A_FRAME_SPRITES + 52 * i, pair);
         hud_node_build(A_FRAME_NODES + 220 * i);
         hud_sprite_alloc(A_BAR_SPRITES + 52 * i, 1);
         hud_node_build(A_BAR_NODES + 220 * i);
         hud_node_build(A_BADGE_NODES + 220 * i);
         hud_sprite_alloc(A_BADGE_8C_SPRITES + 52 * i, 0);
-        node_set_xy(A_BADGE_8C_SPRITES + 52 * i, A_BADGE_8C_PAIR);
+        sprite_pair_bind(A_BADGE_8C_SPRITES + 52 * i, A_BADGE_8C_PAIR);
         hud_sprite_alloc(A_BADGE_SPECIAL_SPRITES + 52 * i, 0);
-        node_set_xy(A_BADGE_SPECIAL_SPRITES + 52 * i, A_BADGE_SPECIAL_PAIR);
+        sprite_pair_bind(A_BADGE_SPECIAL_SPRITES + 52 * i, A_BADGE_SPECIAL_PAIR);
         hud_sprite_alloc(A_BADGE_EMPTY_SPRITES + 52 * i, 0);
-        node_set_xy(A_BADGE_EMPTY_SPRITES + 52 * i, A_BADGE_EMPTY_PAIR);
+        sprite_pair_bind(A_BADGE_EMPTY_SPRITES + 52 * i, A_BADGE_EMPTY_PAIR);
         hud_node_build(A_MARK_NODES + 220 * i);
         if (!(g_match_type & (match_type::Cage | match_type::Ladder))) {
             hud_sprite_alloc(A_MARK_SPRITES + 52 * i, 1);
             if (mem_s32(A_SLOT_ROSTER_IN + 4 * i) > 0)
-                node_set_xy(A_MARK_SPRITES + 52 * i, A_HUD_ICON_PAIRS);
+                sprite_pair_bind(A_MARK_SPRITES + 52 * i, A_HUD_ICON_PAIRS);
         } else {
             hud_sprite_alloc(A_MARK_SPRITES + 52 * i, 1);
-            node_set_xy(A_MARK_SPRITES + 52 * i, 0x80155188);
+            sprite_pair_bind(A_MARK_SPRITES + 52 * i, 0x80155188);
         }
     }
 
@@ -539,7 +539,7 @@ void hud_init(s32 panels) {
         mem_w32(0x80155B34 + 8 * i, 0x80156860);
         hud_node_build(A_NAME_NODES + 220 * i);
         hud_sprite_alloc(A_NAME_SPRITES + 52 * i, 1);
-        node_set_xy(A_NAME_SPRITES + 52 * i, 0x80155B30 + 8 * i);
+        sprite_pair_bind(A_NAME_SPRITES + 52 * i, 0x80155B30 + 8 * i);
     }
     hud_slots_layout();
     hud_layout_init();

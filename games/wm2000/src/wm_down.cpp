@@ -174,7 +174,8 @@ void state_34_lying_down() {
     }
 }
 
-// N64 0x800F1368: state 0x35, dazed on its feet after a get-up, walkable and timed-pressable.
+// N64 0x800F1368: state 0x35, dazed on its feet after a dazed get-up or an animation that ends in pose 4,
+// walkable and timed-pressable.
 // No Mercy: state_32_dazed (0x800E848C). Animations 6294-6297 (No Mercy's 12556-12559); walk_step gets
 // flags 1 (No Mercy 4) and a fourth argument, the word at 0x80158920, which walk_step does not read.
 // - Every frame: wrestler_slide (4.0), keep_in_bounds_self (2.0, 0, 2).
@@ -241,7 +242,7 @@ void state_37_held_upside_down() {
 
 // N64 0x800F18E4: state 0x39, stepping to the side of a downed opponent to flip it: the handler only
 // passes the context block (0x801588F0) to its worker (0x8011FBD0, named state_39_flip_downed_opponent_attacker_body).
-// No Mercy: state_36_cover_approach (0x80111AF0). The body is not here: it is the worker 0x8011FBD0.
+// No Mercy: state_36_flip_downed_opponent_attacker (0x80111AF0). The body is not here: it is the worker 0x8011FBD0.
 void state_39_flip_downed_opponent_attacker() {
     state_39_flip_downed_opponent_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
@@ -522,7 +523,7 @@ void state_9C_spin_dazed_opponent_defender() {
 }
 
 // N64 0x800F57D0: which side of a lying wrestler `angle` (the approacher's facing to it) comes from:
-// 0 head-on (within 512 of its facing), 2 from behind (1537 or more off), else 3 / 1 by the sign; the
+// 0 from behind (within 512 of its facing), 2 from in front (1537 or more off), else 3 / 1 by the sign; the
 // sides swap by two for a wrestler lying face down (flags8a 0x01).
 // No Mercy: cover_side_pick (0x800EBCA8). No difference found.
 s32 cover_side_pick(const Wrestler *lying, s32 angle) {
@@ -659,7 +660,7 @@ void state_37_held_upside_down_body(u32 ctx) {
 // N64 0x8011FBD0: stepping to the side of a downed opponent to flip it: the side by cover_side_pick
 // (the 12-byte (x, z, facing) table at 0x8014DF90, mirrored if it lies face down), the walk there, the
 // crouch (5999), then the flip (6189 / 6197 + 2 x side) and its events.
-// No Mercy: state_36_cover_approach (0x80111AF0). Takes the context block. The target's y is not set to
+// No Mercy: state_36_flip_downed_opponent_attacker (0x80111AF0). Takes the context block. The target's y is not set to
 // the wrestler's height before ground_approach_plan; step 3 does not pick the side again (it uses dir
 // from step 1); the facing to the opponent is the context block's +0x38; animations 5999 / 6189 / 6197
 // (No Mercy's 12168 / 12358 / 12366).
@@ -895,8 +896,8 @@ void state_46_pin_start_defender_body(u32 ctx) {
 //   end animation, + 6 broken up (0x10), + 4 counted (0x08), + 2 otherwise (the animation + n in 0x47,
 //   else the style), mode 6, step 2.
 // - Step 2: at its end anim_end_apply, unpair, then wrestler_settle_pose (broken up) or settle (0x33).
-// - Step 3 (the roll-up): follows the defender's joint 0 (vec_sub, wrestler_translate_xz); at its end
-//   anim_end_apply, faces back for a move with record flag 0x100000, picks the side (dir 3 / 1) and plays
+// - Step 3 (a dive landed on the pin): follows the defender's joint 0 (vec_sub, wrestler_translate_xz); at its
+//   end anim_end_apply, faces back for a move with record flag 0x100000, picks the side (dir 3 / 1) and plays
 //   6129 / 6099 into step 1.
 void state_47_pin_attacker_body(u32 ctx) {
     (void)ctx;  // the context block: self +0x08, opponent +0x0C, pressed +0x1E
@@ -1015,7 +1016,7 @@ hold:
 // - Step 2: at its end anim_end_apply; wrestler_settle_pose when the fall was lost (end_flags 0x01), or in 0x4E
 //   on the floor (0x20), after a move with record flag 0x04 or when let go (0x40); else flags8a 0x10 and
 //   settle (0x33).
-// - Step 3 (the roll-up): 6579 and the damage from the roller (rec_c), step 4.
+// - Step 3 (a dive landed on the pin): 6579 and the damage from the diver (rec_c), step 4.
 // - Step 4: turns a quarter from the attacker's facing (22 a frame), then back to step 0 unless the
 //   attacker is in its step 3.
 void state_48_pin_defender_body(u32 ctx) {
@@ -1095,7 +1096,7 @@ void state_48_pin_defender_body(u32 ctx) {
                 !(w->flags40 & flags40::OnFloor)) {  // rope break, not on the floor
                 o->state_flags = (u16)(attacker_flags | state_flags::RopeBreak);
                 if (w->flags_e9 & o->flags_e9 & flags_e9::Legal)
-                    hud_submission_message();  // the HUD message (No Mercy's hud_submission_message)
+                    hud_submission_message();  // the HUD message (No Mercy's hud_rope_break_message)
             }
         }
         if (o->state_flags & state_flags::Outcome)
@@ -1147,7 +1148,7 @@ void state_48_pin_defender_body(u32 ctx) {
     }
     case 3:
         wrestler_set_anim(w, 6579, 1);
-        apply_damage(g_cur_rec_c, g_cur_rec_c, w);  // ctx +0x14: the roller
+        apply_damage(g_cur_rec_c, g_cur_rec_c, w);  // ctx +0x14: the diver
         w->state_step = (s16)(w->state_step + 1);
         return;
     case 4: {
@@ -2186,7 +2187,7 @@ s32 get_up_anim(Wrestler *w) {
         if (!(w->flags40 & flags40::Sitting))
             base = (w->flags8a & flags8a::FaceDown) ? 5998 : 5997;
     } else if (w->state == state::GetUp) {
-        s32 heat = mem_s16(A_LAST_HIT_AMOUNT + 2u * (u32)(s32)w->slot);  // the slot's finisher heat (No Mercy finisher_heat)
+        s32 heat = mem_s16(A_LAST_HIT_AMOUNT + 2u * (u32)(s32)w->slot);  // the slot's finisher heat (No Mercy last_damage)
         s32 health = (s16)w->health;
         if (!(heat < 30)) {
             variant = ((w->flags40 & flags40::Sitting) == 0 ? 3 : 0) | 2;
@@ -2588,7 +2589,7 @@ s16 escape_time(Wrestler *w, Wrestler *other, s32 kind) {
     case 0: {
         if (w->flags_ee & flags_ee::FinisherMode)  // finisher mode
             return 0;
-        s16 heat = mem_s16(A_LAST_HIT_AMOUNT + 2 * (s32)w->slot);  // the slot's heat (No Mercy's finisher_heat)
+        s16 heat = mem_s16(A_LAST_HIT_AMOUNT + 2 * (s32)w->slot);  // the slot's heat (No Mercy's last_damage)
         u16 base = (u16)(heat * 3 + 180);
         u16 condition = (u16)((w->health + w->spirit) / 2);
         s32 downs = (other->flags8c & flags8c::GrappleFinisher) ? w->down_count - 2 : w->down_count;

@@ -33,9 +33,9 @@ s32 float_to_angle(f32 radians) { return (s32)((f64)radians * 651.8986469044033)
 
 // N64 0x80139F68: the direction 0-7 (dir8) from a toward b: the angle vec_xz_offset works out (b - a in x / z),
 // put in its octant the way angle_dir8 does ((angle + 4352) / 512, wrapped to 0-7).
-// No Mercy: angle_to (0x8012EA9C). Paired wrongly: this is No Mercy's dir8_to (0x8012E1E4) with angle_to and
-// angle_dir8 inlined. The angle comes from vec_xz_offset (x / z delta, distance and angle in one record)
-// instead of vec_sub + vec_xz_angle.
+// No Mercy: angle_to (0x8012EA9C). Not the same function: this is No Mercy's dir8_to (0x8012E1E4) with angle_to and
+// angle_dir8 inlined. The angle comes from vec_xz_offset (x / z delta, distance and angle in one record) instead of
+// vec_sub + vec_xz_angle.
 s32 dir8_to(const Vec3 *a, const Vec3 *b) {
     f32 delta[4];  // dx, xz distance, dz, angle (an s32 stored in the fourth word)
     vec_xz_offset(a, b, delta);

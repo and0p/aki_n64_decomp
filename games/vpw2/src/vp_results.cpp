@@ -5,7 +5,8 @@
 namespace vpw2 {
 
 // N64 0x800E8AAC: builds the results layer:
-// - Palette 1; node 0x801588F0 (kind 5, at the origin) attached and in the draw list.
+// - texts_init(1): the glyph sets and text tables. Node 0x801588F0 (kind 5, at the origin) attached and in the
+//   draw list.
 // - Its matrix a 480 x 240 screen (guOrthoF 0..480, 0..240, -1..10 under a view from (0, 240, -1) toward
 //   (0, 240, 0), up (0, -1, 0)); its display record hidden at depth -5000 / 100 (+0x24 / +0x20).
 // - Both 2048-byte lists at 0x801589D0 ended empty.
@@ -58,7 +59,7 @@ void text_layer_build() {
 // - Name 5: text at y 16, shown from age 1 on, no panel.
 // - Either way the age counts 0..3; at 3 the name is dropped (-1).
 // - Not shown (name < 0): while the panel is open, draws it (y 178..206) and narrows it 24 pixels a frame to 0.
-// No Mercy: results_page_text (0x800DB6C0).
+// No Mercy: banner_text_draw (0x800DB6C0).
 // - The text-only name is 5 (No Mercy 0x2000); the landing sound is 1037 (No Mercy 137).
 // - The panel's six commands are written inline where No Mercy calls hud_quad_dl (same commands).
 void results_page_text(u32 *dl) {
@@ -144,7 +145,7 @@ void results_page_text(u32 *dl) {
 //   shows it otherwise; ends the list with G_ENDDL, publishes it in 0x80158900 and flips buffer_index.
 // - While marked drawn it only hides the node when the HUD is hidden.
 // - Then clears 0x8003EFB0. Returns 0.
-// No Mercy: results_page_draw (0x800DBD40). text_layer_b_draw is written inline here (same behaviour).
+// No Mercy: text_layer_draw (0x800DBD40). text_layer_b_draw is written inline here (same behaviour).
 s32 results_page_draw() {
     if (mem_u16(A_TEXT_LAYER_DRAWN) == 0) {
         u32 list_pos = A_TEXT_LAYER_LISTS + ((u32)mem_u8(0x8015179A) << 11);

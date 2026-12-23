@@ -157,7 +157,7 @@ sign-extended (bit 5 set → `| 0xC0`).
 | 0x1D | s8 † | `(W1 >> 22) & 0x3F` |
 | 0x20 | u32 | `(W4 >> 8) & 0xFFFFFF` |
 
-Field names are now in `MoveParams` (`symbols/wcw/types.h`), worked out from the code that
+Field names are now in `MoveParams` (`games/worldtour/symbols/types.h`), worked out from the code that
 reads each field and checked against the value ranges across all 43 roster move sets
 (7569 non-empty slots). See the next section.
 
@@ -184,7 +184,7 @@ damage   = sum of the three, each clamped at 0
 
 Then:
 
-- the defender loses `damage` through `sub_800A05E0`, and `damage / 4` from `+0x00E`
+- the defender loses `damage` through `wrestler_add_health`, and `damage / 4` from `+0x00E`
   (floored at 128);
 - each body region `r` (0–4) of the defender loses `dmg_head`, `dmg_body`, `dmg_arms`,
   `dmg_legs`, `dmg_region4` (`Wrestler +0x33C[r]`, the condition that triggers the injured
@@ -210,14 +210,14 @@ The wrestler header (move-set file 0) therefore holds attack stats per body part
 | `power` | 0–40+ | damage multiplier above |
 | `spirit_atk` / `spirit_def` | 0..15 / −15..+5 | `move_apply_hit`, also `state_18`, `state_69` |
 | `hit_joint`, `hit_joint2`, `hit_joint3` | joint numbers, strikes only (e.g. slot 118: 16, 17, 18 = an arm) | `ai_learn_strike_reach` uses `hit_joint` |
-| `aim_joint` | 1–4 (pelvis to neck), slots 154–182 | dive / ground-attack aiming (`sub_800BC888`, states 0x5A–0x5D) |
+| `aim_joint` | 1–4 (pelvis to neck), slots 154–182 | dive / ground-attack aiming (`dive_aim`, states 0x5A–0x5D) |
 | `dive_pct` | 50/75/100/125, slots 166–182 | scales header byte 0x1A in the dive aiming |
-| `dive_value` | 52–62 stored, signed 6-bit = −12 to −2, slots 154–182 | spirit lost by a diver who misses and lands lying (`state_5D` step 6, `sub_800BD484`) |
-| `hit_reaction` | 1–5, strikes 118–130, 157 | receiver reaction switch in `state_24`, `sub_800CA9B0` |
+| `dive_value` | 52–62 stored, signed 6-bit = −12 to −2, slots 154–182 | spirit lost by a diver who misses and lands lying (`state_5D` step 6, `dive_crash`) |
+| `hit_reaction` | 1–5, strikes 118–130, 157 | receiver reaction switch in `state_24`, `strike_land` |
 | `reaction_variant` | 0–2, slots 122–126 | `state_24` plays animation 3309 + this |
-| `next_slot` | move slot | chained move: `state_1E` and `sub_800A7300` start it after this one |
+| `next_slot` | move slot | chained move: `state_1E` and `move_chain_check` start it after this one |
 | `followup_190` | 1–31 | pins, holds and failed moves continue with slot 190 + this |
-| `f07`, `f08` | 0–5, rare | `sub_8009EBF0` (timing from spirit tables), `sub_800CBC94` |
+| `f07`, `f08` | 0–5, rare | `chance_roll` (timing from spirit tables), `move_aftermath_check` |
 | `end_value` | rises with slot | copied to the receiver's `+0x03A` at the end of the move |
 | `f18` | always 0 | no reader |
 | `f19` | mostly 1 (strikes) or 3 (grapples) | no reader found |
@@ -226,18 +226,18 @@ The wrestler header (move-set file 0) therefore holds attack stats per body part
 
 | Bit | Moves with it | Read by | Meaning |
 |-----|---------------|---------|---------|
-| 0x1 | 1440 | `grapple_check_reversal`, `sub_800D9F68`, `sub_800DA118` | can be reversed (confirmed) |
+| 0x1 | 1440 | `grapple_check_reversal`, `strike_combo_counter`, `strike_combo_reversal` | can be reversed (confirmed) |
 | 0x2 | 49 | `state_35_hold_attacker` | hold behaviour (guess) |
 | 0x4 | 712 | `state_32_pin_defender`, `state_36_hold_defender` | pin / hold escape rule (guess) |
 | 0x8 | 7526 | not found | set on nearly everything |
 | 0x10, 0x20 | 43, 42 | `state_5D`, `state_28` | dive outcome variants (guess) |
 | 0x80 | 132 | `state_24` | strike reaction variant |
 | 0x100, 0x200, 0x8000, 0x400000, 0x800000 | 854, 1943, 16, 78, 862 | `state_35/36` holds | submission hold rules (guess) |
-| 0x1000, 0x2000 | 15, 6 | `grapple_choose_move`, `state_46/47`, `sub_800C9110` | move needs another place: in the ring the pair walks there first (0x2000 = to the ropes of that side, state 0x46), elsewhere slot + 5 is used |
+| 0x1000, 0x2000 | 15, 6 | `grapple_choose_move`, `state_46/47`, `move_walk_target` | move needs another place: in the ring the pair walks there first (0x2000 = to the ropes of that side, state 0x46), elsewhere slot + 5 is used |
 | 0x4000 | 4464 | not found | |
 | 0x20000, 0x80000 | 2, 4 | `state_46/47` | 0x20000: walk the receiver along at run speed; 0x80000: no arrival check at the ropes |
-| 0x40000 | 2 | `sub_800C9110` | |
-| 0x100000 | 2 | `sub_800D9CAC` | |
+| 0x40000 | 2 | `move_walk_target` | |
+| 0x100000 | 2 | `strike_combo_next_move` | |
 | 0x200000 | 96 | `state_3E/3F` with strong corner grapple | corner-only behaviour |
 
 ## Asset archive and file loader (main segment)
@@ -254,7 +254,7 @@ The wrestler header (move-set file 0) therefore holds attack stats per body part
 - Roster 0's files: 430 at ROM `0xC9174` (0x20 bytes, stored raw), 431 at `0xC9194`
   (compressed, 0x14D0 bytes unpacked), 432 at `0xC99A2` (compressed, 0x4C4), 433 at
   `0xC9CBC` (compressed, 0x60).
-- The compression is LZSS, decoded in `../../file_formats/asset_archive.md`.
+- The compression is LZSS, decoded in `docs/file_formats/asset_archive.md`.
   `tools/rom/aki_archive.py` extracts any file; its output for files 431–433 matches RAM.
 
 ## Next steps

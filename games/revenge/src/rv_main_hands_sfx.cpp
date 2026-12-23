@@ -100,7 +100,7 @@ void sfx_play_slot(s32 slot, s32 id) {
 }
 
 // N64 0x8000DEE4: plays sound `id` (ids 1025-1067 first mapped through the u16 table read at 0x800306A0 + 2 x id)
-// at volume and pan 128, restart 0, priority -1, if the sample is 0-150, then sets the handle's volume to 0 with
+// at volume and pan 128, restart 0, priority -1, if the sample is 0-150, then sets the handle's reverb to 0 with
 // audio_sfx_start. Returns the handle, 0 when nothing played.
 // No Mercy: sfx_play (0x800173C0). The remap range is 43 ids (No Mercy 44), the sample limit 151 (No Mercy 181),
 // restart is 0 (No Mercy 1), and the handle is passed to audio_sfx_start(handle, 0) before it is returned.

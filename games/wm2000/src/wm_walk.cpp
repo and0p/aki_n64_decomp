@@ -408,7 +408,7 @@ s32 walk_anim_starting(Wrestler *w) {
 }
 
 // N64 0x8013C3C0: picks one of the generic animations by kind: 0 walking (at `angle`), 1 / 7 standing
-// (0x8013C8E0), 2 / 3 hurt or styled idles, 4 / 5 / 6 the run's start, run and turn.
+// (0x8013C8E0), 2 / 3 the block and the hit on it, 4 / 5 / 6 the run's start, run and stop.
 // No Mercy: anim_pick (0x80130364).
 // - The context is the N64 block address (self +0x08, opponent +0x0C).
 // - Kinds 2 / 3 compare the weakest region's condition (an integer) with 25 instead of 15.0.
@@ -468,7 +468,7 @@ s16 anim_pick(u32 ctx, s32 kind, s32 angle) {
 }
 
 // N64 0x8013C714: the walk animation for moving at `angle`.
-// No Mercy: anim_pick_hurt (0x80130690). Four animations a set, not six, and the set is chosen differently:
+// No Mercy: walk_anim_pick (0x80130690). Four animations a set, not six, and the set is chosen differently:
 // - The style (anim_style_variant's bit chain, inlined) gives 5656 + 4 x style.
 // - Holding a weapon (flags_ef 0x01): 6218 / 6213 by flags_ef 0x02.
 // - Else the weakest region's set 5687 + 4 x region when its condition is under 25 (an integer).
@@ -777,9 +777,9 @@ void turnbuckle_check(u32 ctx, s32 moving) {
 }
 
 // N64 0x8013C694: the wrestler's animation style from trait bits attrs +0x30: 0x10-0x200 give 1-6 (the highest
-// wins); with none of them the caller's fallback, cleared when 0x08 is set; 0 without any of 0x3F8.
-// No Mercy: anim_style_variant (0x8013061C). Traits at attrs +0x30 (+0x34 there); takes the caller's fallback
-// (a1) and keeps it unless bit 0x08 is set; returns an s16 of it.
+// wins); 0 with only 0x08 or without any of 0x3F8.
+// No Mercy: anim_style_variant (0x8013061C). Traits at attrs +0x30 (+0x34 there); starts from the caller's
+// a1 unless bit 0x08 is set, but then one of 0x10-0x200 always overwrites it; returns an s16.
 s16 anim_style_variant(Wrestler *w, s32 fallback) {
     u32 traits = mem_u32(w->attrs + 0x30);
     if (!(traits & 0x3F8))

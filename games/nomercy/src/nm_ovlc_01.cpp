@@ -23,7 +23,7 @@ enum : u32 {
     A_NODE_BOUND = 0x800F38C0,   // ovl_a data put in each pool node's +12 (reads as seven 16-byte vertex-like
                                  // records in the image; guess: the node's bounding data)
     A_DL_HIDDEN = 0x800F3930,    // ovl_a data put in a node's +16 (its display list) while the item is hidden
-    A_PAD_SEL = 0x80104CFC,      // s32: the pad the menus read (0-3 that decomp; 4+ merged pads), ovl_a bss
+    A_PAD_SEL = 0x80104CFC,      // s32: the pad the menus read (0-3 that port; 4+ merged pads), ovl_a bss
     // ovl_c data / bss.
     A_TEX_OF_KIND = 0x80147F60,  // u16[]: texture file per full kind word (index = the u16 kind word itself)
     A_TEXT_OF_KIND = 0x80148494, // {u16 text key, u16 text flags}[206]: kind words 0xF000-0xF0CD (entry 0 is 0, 0)

@@ -1,6 +1,7 @@
 // Main segment 0x8001C62C-0x8001DA6C: ring-arena scenery. Switching the ring arena (the ring's models, the cage and
 // the ladder by g_match_type), the backdrop node tree under 0x80077ED0 (built, palette-swapped on a frame counter,
-// freed, rebuilt for another arena) and the single prop node under 0x8007B6E0. Nothing calls these yet.
+// freed, rebuilt for another arena) and the single prop node under 0x8007B6E0.
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_scenery.h"
 #include "nm_main_arena_fx.h"
@@ -24,48 +25,11 @@ enum : u32 {
     NODE_MODE = 24,
     REC_BIAS = 36,     // display record f32 depth bias (scene_depth_update's sort key, nm_main_scene.cpp)
 
-    // The ring's render nodes: 25 of them chained by +8 from 0x800785B0 (3 objects, 10 parts, 4 x 3 parts).
-    A_RING_NODES = 0x800785B0,
     A_SCENERY_PARTS = 0x80079BCC,   // 22 part records for the 10 + 12 single-part nodes (0x80079B30 + 3 records)
-    A_RING_A_DL = 0x8007A044,    // u32: display list of object A (1 part at 0x8007A048)
-    A_RING_A = 0x8007A048,
-    A_RING_B_DL = 0x8007A07C,    // u32: object B (8 parts at 0x8007A080)
-    A_RING_B = 0x8007A080,
-    A_RING_C_DL = 0x8007A220,    // u32: object C (2 parts at 0x8007A228)
-    A_RING_C = 0x8007A228,
-    A_LADDER_NODE = 0x8007A290,  // the ladder-match object's node (g_match_type 0x100000)
-    A_LADDER_DL = 0x8007A36C,    // u32
-    A_LADDER = 0x8007A370,       // 1 part
     A_CAGE_NODES = 0x8007A3B0,   // 7 cage part nodes (g_match_type 0x10000), chained by +8
     A_CAGE_PARTS = 0x8007A9B8,   // their 7 part records
-    A_CAGE_NODE = 0x8007AB28,    // the cage object's node
-    A_CAGE_DL = 0x8007AC04,      // u32
-    A_CAGE = 0x8007AC08,         // 1 part
-
-    // File / palette id tables (ROM data, u16 unless noted).
-    T_A_FILES = 0x80050040,      // {1373, 0}; cage 0x80050044 {1388, 0}; palettes 0x80050048 {2053, 0}
-    T_A_FILES_CAGE = 0x80050044,
-    T_A_PALS = 0x80050048,
-    T_C_FILES = 0x80050064,      // {1371, 1372}; cage 0x80050068 {1386, 1387}; palettes 0x8005006C {2049, 2051}
-    T_C_FILES_CAGE = 0x80050068,
-    T_C_PALS = 0x8005006C,
-    T_RING10_FILES = 0x80050070, // s16[10] 1358-1367
-    T_RING10_PALS = 0x80050084,  // u16[10] all 2045 (texture pal + 1, palette pal)
-    T_LADDER_FILES = 0x80050098, // {1368, 0}
-    T_LADDER_PALS = 0x8005009C,  // {2047, 0}
-    T_RING3_FILES = 0x800500A0,  // s16[3] {1355, 1356, 1357}; cage 0x800500A8 {1385, 1356, 1357}
-    T_RING3_FILES_CAGE = 0x800500A8,
-    T_RING3_PALS = 0x800500B0,   // u16[3] {2039, 2041, 2043}
-    T_CAGE7_FILES = 0x80050338,  // s16[7] 1263-1269
-    T_CAGE7_PALS = 0x8005034C,   // u16[7] all 2037
-    T_CAGE_FILES = 0x80050348,   // {1262, 0}
-    T_CAGE_PALS = 0x8005035C,    // {2037, 0}
-    T_B_FILES = 0x800507B4,      // u16[8] 1381-1384, 1379, 1380, 1377, 1378; cage 0x800507C4 1393-1396, 1391, 1392,
-    T_B_FILES_CAGE = 0x800507C4, //   1389, 1390
-    T_B_PALS = 0x800507D4,       // u32 per arena: its palette id table for object B
 
     // The backdrop: a root node and 7 children chained by +8 (parent +0 = root).
-    A_BD_ROOT = 0x80077ED0,
     A_BD_N1 = 0x80077FAC,        // common object (15 parts), bias 20000
     A_BD_N2 = 0x80078088,        // per-arena object, bias 40000
     A_BD_N3 = 0x80078164,        // per-arena 5-part object at y 330, bias 500
@@ -95,19 +59,6 @@ enum : u32 {
     T_BDF_PALS = 0x800502A4,     // u32[2]
     T_BDG_FILES = 0x800502AC,    // 22 files 1280-1330
     T_BDG_PALS = 0x80050330,     // u32[2]
-
-    // The prop: a root and one child at z 1500.
-    A_PROP_ROOT = 0x8007B6E0,
-    A_PROP_NODE = 0x8007B7BC,
-    A_PROP_DL = 0x8007B898,      // u32
-    A_PROP = 0x8007B8A0,         // parts (count per arena)
-    T_PROP_FILES = 0x800507FC,   // u32 per arena: file table
-    T_PROP_PALS = 0x80050824,    // u32 per arena: palette table
-    T_PROP_COUNT = 0x8005084C,   // s16 per arena: part count {13, 12, 13, 15, 15, 11, 12, 9, 14, 14}
-
-    A_ARENA_SCENERY = 0x8007D798,  // s16: the arena the scenery was built for
-    A_SCENERY_25 = 0x8007D790,   // s32: set to 25 by ring_arena_switch (unknown)
-    A_SCENERY_FRAME = 0x8007D7A0,  // u32: frame counter for backdrop_animate (cleared by ring_arena_switch)
 };
 
 // The original runs mtx_rotate_y on a matrix in N64 RAM; it writes all 16 elements, so build it on the host and
@@ -125,7 +76,7 @@ inline void rec_bias_set(u32 node, f32 bias) { mem_wf32(mem_u32(node + NODE_REC)
 
 // N64 0x8001C62C: switches the ring arena to `arena` (from 0x8001B3E4 for arenas under 10). gfx_sync_reset; the
 // ring nodes' first and third local matrices (0x800785CC, 0x80078784) get a zero y turn and the ring tree is updated;
-// crowd_fx_reset; the prop (arena_scenery_load) and the backdrop (backdrop_rebuild) are rebuilt for `arena`. Then the ring
+// ringside_props_reset; the prop (arena_scenery_load) and the backdrop (backdrop_rebuild) are rebuilt for `arena`. Then the ring
 // tree 0x800785B0 is rebuilt, each scenery object freed and reloaded, the cage (g_match_type 0x10000) choosing other
 // files:
 //   node 0: object A (1 part); node 1: object B (8 parts, palettes per arena from 0x800507D4); node 2: object C
@@ -144,7 +95,7 @@ void ring_arena_switch(s16 arena) {
     ram_mtx_rotate_y(A_RING_NODES + 28, 0.0f);
     ram_mtx_rotate_y(A_RING_NODES + 2 * NODE_SIZE + 28, 0.0f);
     node_tree_update(A_RING_NODES);
-    crowd_fx_reset();
+    ringside_props_reset();
     arena_scenery_load(arena);
     backdrop_rebuild(arena);
 
@@ -152,24 +103,24 @@ void ring_arena_switch(s16 arena) {
 
     // Node 0: object A.
     u32 node = A_RING_NODES;
-    scenery_object_free(A_RING_A, mem_u32(A_RING_A_DL), 1);
-    mem_w32(A_RING_A_DL, scenery_object(A_RING_A, (g_match_type & match_type::Cage) ? T_A_FILES_CAGE : T_A_FILES, T_A_PALS, 1));
-    node_bind_model(node, A_RING_A, mem_u32(A_RING_A_DL), 0);
+    scenery_object_free(A_RING_PART, mem_u32(A_RING_DL), 1);
+    mem_w32(A_RING_DL, scenery_object(A_RING_PART, (g_match_type & match_type::Cage) ? A_RING_FILES_CAGE : A_RING_FILES, A_RING_PALS, 1));
+    node_bind_model(node, A_RING_PART, mem_u32(A_RING_DL), 0);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
     node += NODE_SIZE;
 
     // Node 1: object B, palettes per arena.
-    scenery_object_free(A_RING_B, mem_u32(A_RING_B_DL), 8);
-    mem_w32(A_RING_B_DL, scenery_object(A_RING_B, (g_match_type & match_type::Cage) ? T_B_FILES_CAGE : T_B_FILES,
-                                        mem_u32(T_B_PALS + arena4), 8));
-    node_bind_model(node, A_RING_B, mem_u32(A_RING_B_DL), 0);
+    scenery_object_free(A_RING8_PARTS, mem_u32(A_RING8_DL), 8);
+    mem_w32(A_RING8_DL, scenery_object(A_RING8_PARTS, (g_match_type & match_type::Cage) ? A_RING8_FILES_CAGE : A_RING8_FILES,
+                                        mem_u32(A_RING8_PALS + arena4), 8));
+    node_bind_model(node, A_RING8_PARTS, mem_u32(A_RING8_DL), 0);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
     node += NODE_SIZE;
 
     // Node 2: object C.
-    scenery_object_free(A_RING_C, mem_u32(A_RING_C_DL), 2);
-    mem_w32(A_RING_C_DL, scenery_object(A_RING_C, (g_match_type & match_type::Cage) ? T_C_FILES_CAGE : T_C_FILES, T_C_PALS, 2));
-    node_bind_model(node, A_RING_C, mem_u32(A_RING_C_DL), 0);
+    scenery_object_free(A_RING2_PARTS, mem_u32(A_RING2_DL), 2);
+    mem_w32(A_RING2_DL, scenery_object(A_RING2_PARTS, (g_match_type & match_type::Cage) ? A_RING2_FILES_CAGE : A_RING2_FILES, A_RING2_PALS, 2));
+    node_bind_model(node, A_RING2_PARTS, mem_u32(A_RING2_DL), 0);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
     node += NODE_SIZE;
 
@@ -177,8 +128,8 @@ void ring_arena_switch(s16 arena) {
     u32 part = A_SCENERY_PARTS;
     for (u32 i = 0; i < 10; i++) {
         node_buffers_free(node, part);
-        node_setup_part(node, part, 0, mem_s16(T_RING10_FILES + 2 * i), 0, 0, node + NODE_SIZE);
-        const u16 pal = mem_u16(T_RING10_PALS + 2 * i);
+        node_setup_part(node, part, 0, mem_s16(A_RING_PART_FILES + 2 * i), 0, 0, node + NODE_SIZE);
+        const u16 pal = mem_u16(A_RING_PART_PALS + 2 * i);
         texture_load_bind(part, (s16)(pal + 1), (s16)pal);
         mem_w8(node + NODE_MODE, mem_u8(node + NODE_MODE) & 0x7F);
         part += PART_SIZE;
@@ -189,9 +140,9 @@ void ring_arena_switch(s16 arena) {
     for (u32 g = 0; g < 4; g++) {
         for (u32 j = 0; j < 3; j++) {
             node_buffers_free(node, part);
-            const s16 file = (g_match_type & match_type::Cage) ? mem_s16(T_RING3_FILES_CAGE + 2 * j) : mem_s16(T_RING3_FILES + 2 * j);
+            const s16 file = (g_match_type & match_type::Cage) ? mem_s16(A_RING_SIDE_FILES_CAGE + 2 * j) : mem_s16(A_RING_SIDE_FILES + 2 * j);
             node_setup_part(node, part, 0, file, 0, 0, node + NODE_SIZE);
-            const u16 pal = mem_u16(T_RING3_PALS + 2 * j);
+            const u16 pal = mem_u16(A_RING_SIDE_PALS + 2 * j);
             texture_load_bind(part, (s16)(pal + 1), (s16)pal);
             // lhu of g_match_type's upper half & 1: bit 0x10000 (the cage).
             if ((g_match_type & match_type::Cage) && j == 2)
@@ -203,31 +154,31 @@ void ring_arena_switch(s16 arena) {
         }
     }
     // The ladder dl is read first (8001CA1C), then the last ring node's next cleared (branch delay slot).
-    const u32 ladder_dl = mem_u32(A_LADDER_DL);
+    const u32 ladder_dl = mem_u32(A_PRIZE_DL);
     mem_w32(node - NODE_SIZE + NODE_NEXT, 0);
 
     // The ladder object.
     if (ladder_dl != 0) {
-        scenery_object_free(A_LADDER, ladder_dl, 1);
-        mem_w32(A_LADDER_DL, 0);
+        scenery_object_free(A_PRIZE_PART, ladder_dl, 1);
+        mem_w32(A_PRIZE_DL, 0);
     }
     if (g_match_type & match_type::Ladder) {
-        const u32 dl = scenery_object(A_LADDER, T_LADDER_FILES, T_LADDER_PALS, 1);
-        mem_w32(A_LADDER_DL, dl);
-        node_bind_model(A_LADDER_NODE, A_LADDER, dl, 0);
-        draw_list_add_unique(A_LADDER_NODE);
-        mem_w32(mem_u32(A_LADDER_NODE + NODE_REC) + REC_BIAS, 0);  // f32 0.0
-        mem_w32(A_LADDER_NODE + NODE_NEXT, 0);
+        const u32 dl = scenery_object(A_PRIZE_PART, A_PRIZE_FILES, A_PRIZE_PALS, 1);
+        mem_w32(A_PRIZE_DL, dl);
+        node_bind_model(A_PRIZE_NODE, A_PRIZE_PART, dl, 0);
+        draw_list_add_unique(A_PRIZE_NODE);
+        mem_w32(mem_u32(A_PRIZE_NODE + NODE_REC) + REC_BIAS, 0);  // f32 0.0
+        mem_w32(A_PRIZE_NODE + NODE_NEXT, 0);
     } else {
-        mem_w32(A_LADDER_NODE + NODE_NEXT, 0);
-        mem_w8(A_LADDER_NODE + NODE_MODE, 128);  // hidden
+        mem_w32(A_PRIZE_NODE + NODE_NEXT, 0);
+        mem_w8(A_PRIZE_NODE + NODE_MODE, 128);  // hidden
     }
 
     // The cage: free what is loaded.
     if (mem_u32(A_CAGE_DL) != 0) {
         for (u32 i = 0; i < 7; i++)
             node_buffers_free(A_CAGE_NODES + NODE_SIZE * i, A_CAGE_PARTS + PART_SIZE * i);
-        scenery_object_free(A_CAGE, mem_u32(A_CAGE_DL), 1);
+        scenery_object_free(A_CAGE_PART, mem_u32(A_CAGE_DL), 1);
         mem_w32(A_CAGE_DL, 0);
     }
 
@@ -235,8 +186,8 @@ void ring_arena_switch(s16 arena) {
         u32 n = A_CAGE_NODES;
         u32 p = A_CAGE_PARTS;
         for (u32 i = 0; i < 7; i++) {
-            node_setup_part(n, p, 0, mem_s16(T_CAGE7_FILES + 2 * i), 0, 0, n + NODE_SIZE);
-            const u16 pal = mem_u16(T_CAGE7_PALS + 2 * i);
+            node_setup_part(n, p, 0, mem_s16(A_CAGE_WALL_FILES + 2 * i), 0, 0, n + NODE_SIZE);
+            const u16 pal = mem_u16(A_CAGE_WALL_PALS + 2 * i);
             texture_load_bind(p, (s16)(pal + 1), (s16)pal);
             draw_list_add_unique(n);
             rec_bias_set(n, 200.0f);
@@ -244,10 +195,10 @@ void ring_arena_switch(s16 arena) {
             n += NODE_SIZE;
         }
         mem_w32(n - NODE_SIZE + NODE_NEXT, 0);
-        const u32 dl = scenery_object(A_CAGE, T_CAGE_FILES, T_CAGE_PALS, 1);
+        const u32 dl = scenery_object(A_CAGE_PART, A_CAGE_FILES, A_CAGE_PALS, 1);
         mem_w32(A_CAGE_DL, dl);
         scenery_modes_dl(dl);
-        node_bind_model(A_CAGE_NODE, A_CAGE, mem_u32(A_CAGE_DL), 0);
+        node_bind_model(A_CAGE_NODE, A_CAGE_PART, mem_u32(A_CAGE_DL), 0);
         draw_list_add_unique(A_CAGE_NODE);
         mem_w32(A_CAGE_NODE + NODE_NEXT, 0);
         mem_w8(A_CAGE_NODE + NODE_MODE, mem_u8(A_CAGE_NODE + NODE_MODE) & 0x7F);
@@ -266,10 +217,10 @@ void ring_arena_switch(s16 arena) {
         mem_w8(A_CAGE_NODE + NODE_MODE, mem_u8(A_CAGE_NODE + NODE_MODE) | 0x80);
     }
 
-    mem_w32(A_SCENERY_25, 25);
-    mem_w32(A_SCENERY_FRAME, 0);
+    mem_w32(A_RING_NODE_COUNT, 25);
+    mem_w32(A_RING_FRAMES, 0);
     mem_w16(A_ARENA_ID, (u16)arena);
-    mem_w16(A_ARENA_SCENERY, (u16)arena);
+    mem_w16(A_RING_ARENA, (u16)arena);
 }
 
 // N64 0x8001CD34: builds the backdrop for the arena in 0x8007D798 (from the ring-arena build 0x8001B548). Loads
@@ -281,10 +232,10 @@ void ring_arena_switch(s16 arena) {
 // depth bias (display record +36) and the root as parent: common 20000, per-arena 40000, the 5-part object (at y
 // 330) 500, D 2500, E 2000, F 1500, G 500. node_tree_update(root).
 void backdrop_build() {
-    s32 arena = mem_s16(A_ARENA_SCENERY);
+    s32 arena = mem_s16(A_RING_ARENA);
     mem_w32(A_BD5_DL, scenery_object(A_BD5, T_BD5_FILES, mem_u32(T_BD5_PALS + ((u32)arena << 2)), 5));
     mem_w32(A_BD15_DL, scenery_object(A_BD15, T_BD15_FILES, T_BD15_PALS, 15));
-    arena = mem_s16(A_ARENA_SCENERY);
+    arena = mem_s16(A_RING_ARENA);
     mem_w32(A_BDA_DL, scenery_object(A_BDA, mem_u32(T_BDA_FILES + ((u32)arena << 2)),
                                      mem_u32(T_BDA_PALS + ((u32)arena << 2)), (s16)mem_u8(T_BDA_COUNT + (u32)arena)));
     for (u32 k = 0; k < 2; k++) {
@@ -294,8 +245,8 @@ void backdrop_build() {
         mem_w32(A_BDG_DL + 4 * k, scenery_object(A_BDG + 1144 * k, T_BDG_FILES, mem_u32(T_BDG_PALS + 4 * k), 22));
     }
 
-    node_init(A_BD_ROOT, 0, 0.0f, 0.0f, 0.0f);
-    mem_w32(A_BD_ROOT + 4, A_BD_N1);  // root's child
+    node_init(A_BACKDROP_NODES, 0, 0.0f, 0.0f, 0.0f);
+    mem_w32(A_BACKDROP_NODES + 4, A_BD_N1);  // root's child
 
     // Each child: bound, drawn, biased, linked to the next (the last: 0) with the root as parent.
     node_init(A_BD_N1, 0, 0.0f, 0.0f, 0.0f);
@@ -303,51 +254,51 @@ void backdrop_build() {
     draw_list_add_unique(A_BD_N1);
     rec_bias_set(A_BD_N1, 20000.0f);  // 0x469C4000
     mem_w32(A_BD_N1 + NODE_NEXT, A_BD_N2);
-    mem_w32(A_BD_N1 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N1 + 0, A_BACKDROP_NODES);
 
     node_init(A_BD_N2, 0, 0.0f, 0.0f, 0.0f);
     node_bind_model(A_BD_N2, A_BDA, mem_u32(A_BDA_DL), 0);
     draw_list_add_unique(A_BD_N2);
     rec_bias_set(A_BD_N2, 40000.0f);  // 0x471C4000
     mem_w32(A_BD_N2 + NODE_NEXT, A_BD_N3);
-    mem_w32(A_BD_N2 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N2 + 0, A_BACKDROP_NODES);
 
     node_init(A_BD_N3, 0, 0.0f, 330.0f, 0.0f);
     node_bind_model(A_BD_N3, A_BD5, mem_u32(A_BD5_DL), 0);
     draw_list_add_unique(A_BD_N3);
     rec_bias_set(A_BD_N3, 500.0f);
     mem_w32(A_BD_N3 + NODE_NEXT, A_BD_N4);
-    mem_w32(A_BD_N3 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N3 + 0, A_BACKDROP_NODES);
 
     node_init(A_BD_N4, 0, 0.0f, 0.0f, 0.0f);
     node_bind_model(A_BD_N4, A_BDD, mem_u32(A_BDD_DL), 0);
     draw_list_add_unique(A_BD_N4);
     rec_bias_set(A_BD_N4, 2500.0f);  // 0x451C4000
     mem_w32(A_BD_N4 + NODE_NEXT, A_BD_N5);
-    mem_w32(A_BD_N4 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N4 + 0, A_BACKDROP_NODES);
 
     node_init(A_BD_N5, 0, 0.0f, 0.0f, 0.0f);
     node_bind_model(A_BD_N5, A_BDE, mem_u32(A_BDE_DL), 0);
     draw_list_add_unique(A_BD_N5);
     rec_bias_set(A_BD_N5, 2000.0f);
     mem_w32(A_BD_N5 + NODE_NEXT, A_BD_N6);
-    mem_w32(A_BD_N5 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N5 + 0, A_BACKDROP_NODES);
 
     node_init(A_BD_N6, 0, 0.0f, 0.0f, 0.0f);
     node_bind_model(A_BD_N6, A_BDF, mem_u32(A_BDF_DL), 0);
     draw_list_add_unique(A_BD_N6);
     rec_bias_set(A_BD_N6, 1500.0f);  // 0x44BB8000
     mem_w32(A_BD_N6 + NODE_NEXT, A_BD_N7);
-    mem_w32(A_BD_N6 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N6 + 0, A_BACKDROP_NODES);
 
     node_init(A_BD_N7, 0, 0.0f, 0.0f, 0.0f);
     node_bind_model(A_BD_N7, A_BDG, mem_u32(A_BDG_DL), 0);
     draw_list_add_unique(A_BD_N7);
     rec_bias_set(A_BD_N7, 500.0f);
     mem_w32(A_BD_N7 + NODE_NEXT, 0);
-    mem_w32(A_BD_N7 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N7 + 0, A_BACKDROP_NODES);
 
-    node_tree_update(A_BD_ROOT);
+    node_tree_update(A_BACKDROP_NODES);
 }
 
 // N64 0x8001D21C: the backdrop's two-frame palette animation (each frame from 0x8001BDDC). With the counter c
@@ -355,17 +306,17 @@ void backdrop_build() {
 // F to (c / 10) & 1 when c % 10 == 0, G to (c / 8) & 1 when c % 8 == 0 (node_buffer_set: node +16 = that frame's
 // display list). Then node_tree_update(root 0x80077ED0).
 void backdrop_animate() {
-    u32 c = mem_u32(A_SCENERY_FRAME);
+    u32 c = mem_u32(A_RING_FRAMES);
     if (c == (c / 15) * 15)
         node_buffer_set(A_BD_N4, mem_u32(A_BDD_DL + (((c / 15) & 1) << 2)));
-    c = mem_u32(A_SCENERY_FRAME);
+    c = mem_u32(A_RING_FRAMES);
     if (c == (c / 12) * 12) {
         node_buffer_set(A_BD_N5, mem_u32(A_BDE_DL + (((c / 12) & 1) << 2)));
-        c = mem_u32(A_SCENERY_FRAME);
+        c = mem_u32(A_RING_FRAMES);
     }
     if (c == (c / 10) * 10)
         node_buffer_set(A_BD_N6, mem_u32(A_BDF_DL + (((c / 10) & 1) << 2)));
-    c = mem_u32(A_SCENERY_FRAME);
+    c = mem_u32(A_RING_FRAMES);
     if ((c & 7) == 0)
         node_buffer_set(A_BD_N7, mem_u32(A_BDG_DL + ((c >> 1) & 4)));
     node_tree_update(A_BD_N7 - 1540);  // 0x80077ED0, the root
@@ -379,7 +330,7 @@ void backdrop_free() {
     mem_w32(A_BD5_DL, 0);
     scenery_object_free(A_BD15, mem_u32(A_BD15_DL), 15);
     mem_w32(A_BD15_DL, 0);
-    const s32 arena = mem_s16(A_ARENA_SCENERY);
+    const s32 arena = mem_s16(A_RING_ARENA);
     scenery_object_free(A_BDA, mem_u32(A_BDA_DL), (s16)mem_u8(T_BDA_COUNT + (u32)arena));
     mem_w32(A_BDA_DL, 0);
     for (u32 k = 0; k < 2; k++) {
@@ -404,9 +355,9 @@ void backdrop_rebuild(s16 arena) {
     dl = scenery_object(A_BD15, T_BD15_FILES, T_BD15_PALS, 15);
     mem_w32(A_BD15_DL, dl);
     node_bind_model(A_BD_N1, A_BD15, dl, 0);
-    const s32 old = mem_s16(A_ARENA_SCENERY);
+    const s32 old = mem_s16(A_RING_ARENA);
     mem_w32(A_BD_N1 + NODE_NEXT, A_BD_N2);
-    mem_w32(A_BD_N1 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N1 + 0, A_BACKDROP_NODES);
 
     scenery_object_free(A_BDA, mem_u32(A_BDA_DL), (s16)mem_u8(T_BDA_COUNT + (u32)old));
     const u32 a = (u32)(s32)arena;
@@ -415,14 +366,14 @@ void backdrop_rebuild(s16 arena) {
     mem_w32(A_BDA_DL, dl);
     node_bind_model(A_BD_N2, A_BDA, dl, 0);
     mem_w32(A_BD_N2 + NODE_NEXT, A_BD_N3);
-    mem_w32(A_BD_N2 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N2 + 0, A_BACKDROP_NODES);
 
     scenery_object_free(A_BD5, mem_u32(A_BD5_DL), 5);
     dl = scenery_object(A_BD5, T_BD5_FILES, mem_u32(T_BD5_PALS + (a << 2)), 5);
     mem_w32(A_BD5_DL, dl);
     node_bind_model(A_BD_N3, A_BD5, dl, 0);
     mem_w32(A_BD_N3 + NODE_NEXT, A_BD_N4);
-    mem_w32(A_BD_N3 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N3 + 0, A_BACKDROP_NODES);
 
     for (u32 k = 0; k < 2; k++) {
         scenery_object_free(A_BDD + 156 * k, mem_u32(A_BDD_DL + 4 * k), 3);
@@ -430,7 +381,7 @@ void backdrop_rebuild(s16 arena) {
     }
     node_bind_model(A_BD_N4, A_BDD, mem_u32(A_BDD_DL), 0);
     mem_w32(A_BD_N4 + NODE_NEXT, A_BD_N5);
-    mem_w32(A_BD_N4 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N4 + 0, A_BACKDROP_NODES);
 
     for (u32 k = 0; k < 2; k++) {
         scenery_object_free(A_BDE + 468 * k, mem_u32(A_BDE_DL + 4 * k), 9);
@@ -438,7 +389,7 @@ void backdrop_rebuild(s16 arena) {
     }
     node_bind_model(A_BD_N5, A_BDE, mem_u32(A_BDE_DL), 0);
     mem_w32(A_BD_N5 + NODE_NEXT, A_BD_N6);
-    mem_w32(A_BD_N5 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N5 + 0, A_BACKDROP_NODES);
 
     for (u32 k = 0; k < 2; k++) {
         scenery_object_free(A_BDF + 1144 * k, mem_u32(A_BDF_DL + 4 * k), 22);
@@ -446,7 +397,7 @@ void backdrop_rebuild(s16 arena) {
     }
     node_bind_model(A_BD_N6, A_BDF, mem_u32(A_BDF_DL), 0);
     mem_w32(A_BD_N6 + NODE_NEXT, A_BD_N7);
-    mem_w32(A_BD_N6 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N6 + 0, A_BACKDROP_NODES);
 
     for (u32 k = 0; k < 2; k++) {
         scenery_object_free(A_BDG + 1144 * k, mem_u32(A_BDG_DL + 4 * k), 22);
@@ -454,9 +405,9 @@ void backdrop_rebuild(s16 arena) {
     }
     node_bind_model(A_BD_N7, A_BDG, mem_u32(A_BDG_DL), 0);
     mem_w32(A_BD_N7 + NODE_NEXT, 0);
-    mem_w32(A_BD_N7 + 0, A_BD_ROOT);
+    mem_w32(A_BD_N7 + 0, A_BACKDROP_NODES);
 
-    node_tree_update(A_BD_ROOT);
+    node_tree_update(A_BACKDROP_NODES);
 }
 
 // N64 0x8001D8EC: builds the arena prop for the arena in 0x8007D798 (from 0x8001B548): its parts at 0x8007B8A0
@@ -464,30 +415,30 @@ void backdrop_rebuild(s16 arena) {
 // origin with one child 0x8007B7BC at z 1500, bound to it, drawn with depth bias 10000, next 0, parent the root.
 // node_tree_update(root).
 void arena_prop_build() {
-    const u32 a = (u32)(s32)mem_s16(A_ARENA_SCENERY);
-    mem_w32(A_PROP_DL, scenery_object(A_PROP, mem_u32(T_PROP_FILES + (a << 2)), mem_u32(T_PROP_PALS + (a << 2)),
-                                      mem_s16(T_PROP_COUNT + (a << 1))));
-    node_init(A_PROP_ROOT, 0, 0.0f, 0.0f, 0.0f);
-    mem_w32(A_PROP_ROOT + 4, A_PROP_NODE);
-    node_init(A_PROP_NODE, 0, 0.0f, 0.0f, 1500.0f);  // 0x44BB8000
-    node_bind_model(A_PROP_NODE, A_PROP, mem_u32(A_PROP_DL), 0);
-    draw_list_add_unique(A_PROP_NODE);
-    rec_bias_set(A_PROP_NODE, 10000.0f);  // 0x461C4000
-    mem_w32(A_PROP_NODE + NODE_NEXT, 0);
-    mem_w32(A_PROP_NODE + 0, A_PROP_ROOT);
-    node_tree_update(A_PROP_ROOT);
+    const u32 a = (u32)(s32)mem_s16(A_RING_ARENA);
+    mem_w32(A_ARENA_SCENERY_DL, scenery_object(A_ARENA_SCENERY_PARTS, mem_u32(A_ARENA_SCENERY_FILES + (a << 2)), mem_u32(A_ARENA_SCENERY_PALS + (a << 2)),
+                                      mem_s16(A_ARENA_SCENERY_COUNTS + (a << 1))));
+    node_init(A_ARENA_SCENERY_ROOT, 0, 0.0f, 0.0f, 0.0f);
+    mem_w32(A_ARENA_SCENERY_ROOT + 4, A_ARENA_SCENERY_NODE);
+    node_init(A_ARENA_SCENERY_NODE, 0, 0.0f, 0.0f, 1500.0f);  // 0x44BB8000
+    node_bind_model(A_ARENA_SCENERY_NODE, A_ARENA_SCENERY_PARTS, mem_u32(A_ARENA_SCENERY_DL), 0);
+    draw_list_add_unique(A_ARENA_SCENERY_NODE);
+    rec_bias_set(A_ARENA_SCENERY_NODE, 10000.0f);  // 0x461C4000
+    mem_w32(A_ARENA_SCENERY_NODE + NODE_NEXT, 0);
+    mem_w32(A_ARENA_SCENERY_NODE + 0, A_ARENA_SCENERY_ROOT);
+    node_tree_update(A_ARENA_SCENERY_ROOT);
 }
 
 // N64 0x8001DA04: node_tree_update on the prop's root 0x8007B6E0 (each frame from 0x8001BDDC).
 void arena_prop_update() {
-    node_tree_update(A_PROP_ROOT);
+    node_tree_update(A_ARENA_SCENERY_ROOT);
 }
 
 // N64 0x8001DA24: frees the arena prop (count by the arena in 0x8007D798) and clears its display-list word.
 void arena_prop_free() {
-    const u32 a = (u32)(s32)mem_s16(A_ARENA_SCENERY);
-    scenery_object_free(A_PROP, mem_u32(A_PROP_DL), mem_s16(T_PROP_COUNT + (a << 1)));
-    mem_w32(A_PROP_DL, 0);
+    const u32 a = (u32)(s32)mem_s16(A_RING_ARENA);
+    scenery_object_free(A_ARENA_SCENERY_PARTS, mem_u32(A_ARENA_SCENERY_DL), mem_s16(A_ARENA_SCENERY_COUNTS + (a << 1)));
+    mem_w32(A_ARENA_SCENERY_DL, 0);
 }
 
 }  // namespace nm

@@ -23,8 +23,8 @@ namespace vpw2 {
 //   - event 9: a random shot 15-18; 10 and up clear it.
 // - Shots 1-18 as No Mercy; the default framing is eye height 300 + 40 x pull, distance cz + 350 + 80 x pull (raised
 //   200, 200 closer and look-at z (+50) x 1.3 when a grounded wrestler is at z >= 280 and one is at z <= 400).
-// - A turn of more than 90 degrees between the current and new eye bearings swings the eye only halfway; a smaller
-//   nonzero bearing sets shot 19 when no shot runs. With shot < 4 the target is taken only when 80 or more from the
+// - A turn of more than 90 degrees between the current and new eye bearings swings the eye only halfway; after a
+//   smaller turn shot 19 is set when no shot runs and the current eye's bearing is not exactly 0. With shot < 4 the target is taken only when 80 or more from the
 //   current eye / look height; a look-at height of 250 or more is stored x 1.15. Then each current value moves a tenth
 //   of the way (or a straight copy with 0x80) and the block goes to the camera (both z negated).
 void camera_frame_pair(s16 word, u16 *slots) {

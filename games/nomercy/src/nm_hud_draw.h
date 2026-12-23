@@ -8,7 +8,7 @@ namespace nm {
 void dl_sprite(u32 *dl, u32 image, u32 tlut, f32 x, f32 y);
 void hud_quad_dl(u32 *dl, s32 ulx, s32 uly, s32 lrx, s32 lry);
 void hud_text_dl(u32 *dl, u32 item);
-void hud_node_init(u32 node, u32 x);
+void hud_node_init(u32 node, u32 dl_commands);
 void hud_rect_dl(u32 sprite);
 void hud_sprite_alloc(u32 sprite, u16 mode);
 void hud_node_build(u32 node);

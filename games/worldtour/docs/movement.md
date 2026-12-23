@@ -1,7 +1,7 @@
 # World Tour: walking, running and collisions
 
 Read from the code (2026-10-30), not yet checked against a live run. Function names are in
-`symbols/wcw/movement.toml`; tables are read from the US ROM.
+`games/worldtour/symbols/movement.toml`; tables are read from the US ROM.
 
 ## Directions
 
@@ -103,7 +103,7 @@ runs out of time the move switches to its follow-up slot (190 + `followup_190`).
 
 `state_27_recover` sends a wrestler whose last animation ended in pose class 3 to **state
 0x29, dazed on the feet**: animation 3087 in the ring, 3089 on the apron. It also follows
-some grapple breaks (`sub_800A7944`) and the C-up stun (`input_cup_opponent`). The wrestler
+some grapple breaks (`wrestler_settle_pose`) and the C-up stun (`input_cup_opponent`). The wrestler
 stays dazed while `recover_count` (+0x16) runs down: one per frame and one more per A, B, L or
 R press (`recover_tick`), so mashing gets you out sooner. Then 3088 (3090 on the apron) and
 back to neutral. While dazed it can still be pushed by a walking opponent.
@@ -152,7 +152,7 @@ the analog stick"). The state was previously named `state_16_walk`.
   ring (`aim_at_side_point`, table `0x800E6FF0`), the middle of the ropes.
 - When the bounds check reports a wall: with `run_flags & 4` and a heading 2°–178° off the
   wall, the run stops; near a corner with C-down held it becomes the turnbuckle climb
-  (state 0x09). The run inputs (running attacks, dives) are handled by `sub_800B87DC`.
+  (state 0x09). The run inputs (running attacks, dives) are handled by `run_inputs`.
 - Step 3 stops (2926, or 2931 for wrestlers with header trait bits `0x42`) and returns to
   neutral.
 
@@ -257,10 +257,10 @@ four floats per zone: z max, x max, z min, x min):
 
 ## Wrestler against wrestler (`push_apart`, `0x800A4170`)
 
-- For every other wrestler (from `sub_800A5860`'s distance list) closer than **66 units**,
+- For every other wrestler (from `wrestler_dist_list`'s distance list) closer than **66 units**,
   the wrestler is pushed away by the overlap: a quarter per frame along the line between
   them (mode 2), or half per frame straight back from its own facing (mode 1).
-- A lying wrestler (`flags_lo & 0x10000`) is not a circle: `sub_800A0100` measures the
+- A lying wrestler (`flags_lo & 0x10000`) is not a circle: `lying_body_dist` measures the
   distance against an ellipse stretched along its body (its facing), so you can stand next to
   a downed opponent's side but not on top of it.
 - It returns the index of the first wrestler it collided with; `walk_step` uses that for the
@@ -269,7 +269,7 @@ four floats per zone: z max, x max, z min, x min):
 ## Open questions
 
 - Slots 175, 177, 179 and 180 are matched by position only; watching them in the viewer would confirm them.
-- ~~`sub_800A5860`~~ Read 2026-11-01: `wrestler_dist_list` fills up to three 12-byte entries
+- ~~`wrestler_dist_list`~~ Read 2026-11-01: `wrestler_dist_list` fills up to three 12-byte entries
   (slot, distance, angle) for the other active wrestlers, filtered by a flags mask (any of the
   given `flags_hi` / `flags_lo` bits) and skipping those with `flags_hi` 0x200, sorted nearest
   first. In `keep_in_bounds` the joint mask is a stack argument: bit i selects joint i (2–19)

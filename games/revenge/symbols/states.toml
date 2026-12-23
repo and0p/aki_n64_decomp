@@ -410,7 +410,6 @@ addr = 0x800A164C
 name = "state_29_technical_knockout_stagger"
 desc = "State 0x29, the technical-knockout knockdown set by move_aftermath_check. The wrestler falls, lies in its end pose and starts to get up, then a 60-frame count runs where mashing (chance_roll 6) helps it stay in. It then struggles up (settle 0x2B) or fails to rise (wrestler_settle_pose)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80124AE4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_29_technical_knockout_stagger()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -489,7 +488,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2CA8
 name = "state_30_flip_downed_opponent_attacker"
-desc = "Handler of state 0x30: only calls the body at 0x800C8188, where the wrestler steps beside a downed opponent (cover_side_pick) and flips it over (3947 + 2 * side), the opponent going to 0x31 flipped. Same as No Mercy's state_36_cover_approach."
+desc = "Handler of state 0x30: only calls the body at 0x800C8188, where the wrestler steps beside a downed opponent (cover_side_pick) and flips it over (3947 + 2 * side), the opponent going to 0x31 flipped. Same as No Mercy's state_36_flip_downed_opponent_attacker."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80112FE0, method = "table line-up, the functions paired by the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }
 name_basis = ["code", "earlier_game"]

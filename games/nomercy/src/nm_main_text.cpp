@@ -1,7 +1,7 @@
 // Main-segment text helpers (0x80007FB8-0x800090CC): walking strings of 1- and 2-byte chars, the 40-slot string buffer
 // pool, bit packing (7-bit text), glyph lookup / widths, the inline escapes ('#' gap, '$' big digit, '%' name token,
 // '@' colour) and drawing glyphs into the 4-bit text bitmaps text_create allocates.
-// Nothing calls these yet.
+#include "nm_globals.h"
 #include "nm_main_text.h"
 #include "nm_libultra.h"
 #include "nm_main_objects_draw.h"
@@ -12,14 +12,8 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_TEXT_POOL = 0x8009EDD8,      // u32: base of the string buffer pool, 40 records of 88 bytes (set at run time)
-    A_CHAR2_TABLE = 0x80067C60,    // 2-byte chars, 0-terminated (filled at run time)
     A_CUR_SLOT = 0x8004597C,       // s32: the slot a "P0" / "p0" token names
     A_C_TOKEN_NAMES = 0x800BD900,  // u16[8]: a 'C' token's name word (low 12 bits the id, bits 12-13 the bank)
-    A_COLOR_DEFAULT = 0x80069660,  // u8: the default text colour (palette index)
-    A_COLOR_DRAW = 0x80069661,     // u8: the colour glyph_draw plots with (palette index, 4 bits)
-    A_TEXT_EXTRA = 0x80069664,     // s32: text_create's mode extra (0 / 1 / 2 / 8 from flags 0x30), added twice to w and h
-    A_GLYPHS_BIG = 0x80065E60,     // 69-byte big glyphs (flag 0x8000): 3-byte header, 22 rows of 24 bits
     A_GLYPHS_ALT = 0x80065060,     // 30-byte small glyphs, second set (flag 0x2000): 2-byte header, 14 rows of 16 bits
     A_GLYPHS_SMALL = 0x80064260,   // 30-byte small glyphs
     A_GLYPH_BIG_MISSING = 0x800458C0,    // big glyph used for a negative index
@@ -131,7 +125,7 @@ void text_buf_free(u32 buf) {
 // N64 0x80008228: the byte offset of the 2-byte char at s in the table 0x80067C60 (pairs, ended by a 0 first byte; the
 // first entry is compared even if it is the end), or -1. (0x80008274 passes a1 = 0; this function never reads a1.)
 s32 text_char_find(u32 s) {
-    u32 t = A_CHAR2_TABLE;
+    u32 t = A_FONT_CODES;
     s32 off = 0;
     u8 second = mem_u8(s + 1);
     do {
@@ -148,7 +142,7 @@ u32 text_char_lookup(u32 s) {
     s32 off = text_char_find(s);
     if (off < 0)
         return 0;
-    return (u32)off + A_CHAR2_TABLE;
+    return (u32)off + A_FONT_CODES;
 }
 
 // N64 0x800082A8: ORs the low n bits of value into buf at bit *pos (LSB first, little-endian bytes, up to 4 bytes
@@ -207,7 +201,7 @@ void text_unpack7(u32 dst, u32 src, s32 n) {
 u32 glyph_get(u32 str, u32 flags) {
     s32 i = charset_index(mem_u8(str));
     if (flags & 0x8000)
-        return i < 0 ? A_GLYPH_BIG_MISSING : 69u * (u32)i + A_GLYPHS_BIG;
+        return i < 0 ? A_GLYPH_BIG_MISSING : 69u * (u32)i + A_FONT_GLYPHS;
     if (flags & 0x2000)
         return i < 0 ? A_GLYPH_SMALL_MISSING : 30u * (u32)i + A_GLYPHS_ALT;
     return i < 0 ? A_GLYPH_SMALL_MISSING : 30u * (u32)i + A_GLYPHS_SMALL;
@@ -369,11 +363,11 @@ s32 text_color_code(u32 c) {
     case 'C': case 'c': return 7;
     case 'W': case 'w': return 15;
     case 'H': case 'h': {
-        u8 d = mem_u8(A_COLOR_DEFAULT);
+        u8 d = mem_u8(A_TEXT_COLOUR_START);
         return d != 15 ? d : 11;
     }
     case 'Y': case 'y': return 11;
-    default: return mem_u8(A_COLOR_DEFAULT);
+    default: return mem_u8(A_TEXT_COLOUR_START);
     }
 }
 
@@ -388,7 +382,7 @@ s32 glyph_draw(u32 str, u32 bitmap, s32 x, s32 y, s32 pitch, u32 flags) {
     if (!g)
         return 4;
     u8 nib[2];
-    u8 col = mem_u8(A_COLOR_DRAW);
+    u8 col = mem_u8(A_TEXT_COLOUR);
     nib[1] = col;              // odd x: low nibble
     nib[0] = (u8)(col << 4);   // even x: high nibble
     s32 step = (flags & 2) ? -1 : 1;
@@ -565,7 +559,7 @@ void text_measure(u32 rec, u32 flags) {
         if (max_w < line_w)
             max_w = line_w;
     }
-    s32 extra = mem_s32(A_TEXT_EXTRA) << 1;
+    s32 extra = mem_s32(A_TEXT_MARGIN) << 1;
     mem_w16(rec + TXT_H, (u16)(h + 1));
     u32 hh = mem_u16(rec + TXT_H);
     s32 w = max_w + 1;

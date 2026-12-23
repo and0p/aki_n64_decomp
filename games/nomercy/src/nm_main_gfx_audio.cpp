@@ -1,5 +1,6 @@
 // Main segment 0x80002FA4-0x800044D8: the graphics thread and its frame handshake, the sound / music front end over
 // the music library (0x80026F60+), the archive file table, file_read with its LZSS unpacker, and the Flash save pages.
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_gfx_audio.h"
 #include "nm_libultra.h"
@@ -12,13 +13,7 @@ namespace {
 
 enum : u32 {
     // Graphics thread handshake.
-    A_GFX_START_Q = 0x80060B00,     // OSMesgQueue: a frame is ready (gfx_sync -> gfx thread)
-    A_GFX_DONE_Q = 0x80060B20,      // OSMesgQueue: the caller may go on (gfx thread -> gfx_sync)
     A_GFX_FRAME = 0x80060B3C,       // u32: the frame record to draw, 0 for none
-    A_SCHED_Q = 0x80060AA8,         // OSMesgQueue: scheduler messages (s16 type at +0)
-    A_GFX_PARTS = 0x800619B4,       // s16: number of draw groups (nm_main_scene.cpp A_GROUP_COUNT)
-    A_GFX_PART_TBL = 0x80061D40,    // u32[]: per draw group, its first record (+0 the kind, for gfx_task_submit)
-    A_PRE_NMI = 0x80043612,         // s16: set to 1 on the reset button (pre-NMI)
     A_FB_0 = 0x8038F800,            // framebuffer 0 (0x38400 bytes)
     A_FB_1 = 0x803C7C00,            // framebuffer 1 (0x38400 bytes, ends at 0x80400000)
     // gfx_thread_main's frame: osCreateThread gives the thread stack top 0x80060AA0 (nm_main_boot.cpp), sp = top - 16,
@@ -39,25 +34,16 @@ enum : u32 {
     A_AUDIO_OFF = 0x80043626,       // s16: 1 once audio_stop_all ran (reset); every start / volume call is skipped
 
     // Archive.
-    A_FILE_TBL = 0x80062C10,        // u32: heap copy of the ROM offset table (19459 words, bit 0 = packed)
     A_FILE_SIZES = 0x80062C14,      // u32: heap table of 19458 unpacked sizes
     ROM_FILE_TBL = 0x016C31D8,      // ROM: the offset table
     ROM_FILE_BASE = 0x001BD150,     // ROM: offsets are relative to this
 
     // Flash save. A page is 128 bytes: +0 s16 link (next page), +2 s16 id (top nibble flags; 0x4000 the root),
     // +4 u32 checksum, +8 data.
-    A_SAVE_ROOT = 0x80062CA8,       // 128 bytes: the newest root page found (+8/+12 a 64-bit serial, +28/+30 pages)
-    A_SAVE_RD = 0x80062DA8,         // 128 bytes: page read buffer
-    A_SAVE_WR = 0x80062EA8,         // 128 bytes: page write buffer
     A_FLASH_MB = 0x80062FA8,        // OSIoMesg
-    A_FLASH_Q = 0x80062FC8,         // OSMesgQueue
     A_FLASH_MSG = 0x80062FE0,       // OSMesg the flash queue's message lands in
-    A_SAVE_FIRST = 0x80062FE4,      // s16: first (oldest) page in use
     A_SAVE_LAST = 0x80062FE6,       // s16: last (newest) page in use
     A_SAVE_CURSOR = 0x80062FE8,     // s16: next page to write
-    A_SAVE_INDEX = 0x80062FF0,      // s16[320]: per page id, the first page found holding it (-1 none)
-    A_SAVE_MAGIC_A = 0x80043630,    // "WWF2 AKI"
-    A_SAVE_MAGIC_B = 0x80043638,    // "NO MERCY"
 };
 
 // Scheduler message types (libultra sched.h).
@@ -76,7 +62,7 @@ void gfx_pre_nmi(u32 &in_flight) {
 // One scheduler message for the gfx thread: done -> one task fewer in flight, retrace -> one more retrace seen,
 // pre-NMI -> gfx_pre_nmi. Other types are ignored.
 void gfx_sched_msg(u32 &in_flight, u32 &retraces) {
-    osRecvMesg(A_SCHED_Q, A_GFX_MSG_SLOT, 1);
+    osRecvMesg(A_GFX_SCHED_Q, A_GFX_MSG_SLOT, 1);
     s16 type = mem_s16(mem_u32(A_GFX_MSG_SLOT));
     if (type == SC_DONE)
         in_flight--;
@@ -93,11 +79,11 @@ void gfx_sched_msg(u32 &in_flight, u32 &retraces) {
 // dl = dl_frame_begin(frame, part == 0), the group's kind (*(u32 *)0x80061D40[part], read first),
 // draw_group_emit(&dl, fb, part) for the first group not emitted, then gfx_task_submit(frame, dl, next >= the group
 // count 0x800619B4, kind). Returns that next group.
-s16 gfx_part_submit(u32 frame, s16 fb, s16 part) {
+s16 gfx_group_submit(u32 frame, s16 fb, s16 part) {
     u32 dl = dl_frame_begin(frame, part == 0);
-    u32 word = mem_u32(mem_u32(A_GFX_PART_TBL + 4u * (u32)(s32)part));
+    u32 word = mem_u32(mem_u32(A_GFX_GROUP_TBL + 4u * (u32)(s32)part));
     s16 next = draw_group_emit(&dl, fb, part);
-    gfx_task_submit(frame, dl, !(next < mem_s16(A_GFX_PARTS)), (s16)word);
+    gfx_task_submit(frame, dl, !(next < mem_s16(A_GFX_GROUP_COUNT)), (s16)word);
     return next;
 }
 
@@ -137,7 +123,7 @@ void gfx_sync_reset() {
 // frame, set the DMA chunk size (dma_chunk_set(0)), point the frame's first word at the framebuffer to draw
 // (alternating 0x8038F800 / 0x803C7C00) and run draw_groups_build(fb); release gfx_sync; wait for two retraces since the
 // last frame (scheduler queue 0x80060AA8); with a frame, write back the D-cache, then send its tasks
-// (gfx_part_submit), at most two in flight, until all are sent and done; flip fb. A pre-NMI message blacks the
+// (gfx_group_submit), at most two in flight, until all are sent and done; flip fb. A pre-NMI message blacks the
 // screen and stops audio (gfx_pre_nmi).
 void gfx_thread_main(u32 arg) {
     (void)arg;
@@ -167,12 +153,12 @@ void gfx_thread_main(u32 arg) {
         retraces = 0;
         s16 part = 0;   // s1
         do {
-            while (part < mem_s16(A_GFX_PARTS) && in_flight < 2) {
-                part = gfx_part_submit(frame, (s16)fb, part);
+            while (part < mem_s16(A_GFX_GROUP_COUNT) && in_flight < 2) {
+                part = gfx_group_submit(frame, (s16)fb, part);
                 in_flight++;
             }
             gfx_sched_msg(in_flight, retraces);
-        } while (part < mem_s16(A_GFX_PARTS) || in_flight != 0);
+        } while (part < mem_s16(A_GFX_GROUP_COUNT) || in_flight != 0);
         fb ^= 1;
     }
 }
@@ -256,10 +242,10 @@ u32 sfx_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
     return func_80027514((s16)n, (s16)vol, (s16)pan, (s16)restart, (s16)prio);
 }
 
-// N64 0x800036DC: stops every song and effect (audio_voices_set(3, 0)), waits until nothing plays
+// N64 0x800036DC: stops every song and effect (audio_voices_stop(3, 0)), waits until nothing plays
 // (func_800276F8(3)), and sets 0x80043626 so later starts and volume changes are skipped. Called on pre-NMI.
 void audio_stop_all() {
-    audio_voices_set(3, 0);
+    audio_voices_stop(3, 0);
     while (func_800276F8(3) != 0) {
     }
     mem_w16(A_AUDIO_OFF, 1);
@@ -389,11 +375,11 @@ s32 sfx_master_volume_get() { return (s32)mem_s16(A_SFX_MASTER) >> 8; }
 // its own. Offsets are relative to ROM 0x1BD150 with bit 0 cleared.
 void file_table_init() {
     u32 tbl = heap_alloc(0x1300C);
-    mem_w32(A_FILE_TBL, tbl);
+    mem_w32(A_FILE_STARTS, tbl);
     rom_dma(ROM_FILE_TBL, tbl, 0x1300C);
     mem_w32(A_FILE_SIZES, heap_alloc(0x13008));
     u32 tmp = heap_alloc(4);
-    u32 p = mem_u32(A_FILE_TBL);
+    u32 p = mem_u32(A_FILE_STARTS);
     u32 off = 0;
     for (u32 i = 0; i < 19458; i++, off += 4) {
         u32 a = mem_u32(p);
@@ -514,7 +500,7 @@ s16 save_sector_distance(s16 from, s16 to) {
 }
 
 // N64 0x80003F18: sets the first page in use (0x80062FE4).
-void save_page_first_set(s16 page) { mem_w16(A_SAVE_FIRST, (u16)page); }
+void save_page_first_set(s16 page) { mem_w16(A_SAVE_FIRST_PAGE, (u16)page); }
 
 // N64 0x80003F24: sets the last page in use (0x80062FE6).
 void save_page_last_set(s16 page) { mem_w16(A_SAVE_LAST, (u16)page); }
@@ -537,7 +523,7 @@ s16 save_page_next() {
     u16 c = mem_u16(A_SAVE_CURSOR);
     if ((c & 0x7F) == 0) {
         s32 a = save_page_sector((s16)c);
-        s32 b = save_page_sector(mem_s16(A_SAVE_FIRST));
+        s32 b = save_page_sector(mem_s16(A_SAVE_FIRST_PAGE));
         if ((s16)a == (s16)b)
             return -1;
     }
@@ -569,17 +555,17 @@ s32 save_page_write(s32 page) {
     s32 r = -1;
     if (!((u16)page < 1022))
         return r;
-    mem_w32(A_SAVE_WR + 4, save_page_checksum(A_SAVE_WR));
-    func_80034440(A_SAVE_WR, 128);
-    while (osFlashWriteBuffer(A_FLASH_MB, 0, A_SAVE_WR, A_FLASH_Q) != 0) {
+    mem_w32(A_SAVE_WRITE_BUF + 4, save_page_checksum(A_SAVE_WRITE_BUF));
+    func_80034440(A_SAVE_WRITE_BUF, 128);
+    while (osFlashWriteBuffer(A_FLASH_MB, 0, A_SAVE_WRITE_BUF, A_FLASH_MQ) != 0) {
     }
-    osRecvMesg(A_FLASH_Q, A_FLASH_MSG, 1);
+    osRecvMesg(A_FLASH_MQ, A_FLASH_MSG, 1);
     s16 pg = (s16)page;
     if (osFlashWriteArray((u32)(s32)pg) != 0)
         return r;
     if (save_page_read(pg) != 0)
         return r;
-    s32 diff = func_80036600(A_SAVE_WR, A_SAVE_RD, 128);
+    s32 diff = func_80036600(A_SAVE_WRITE_BUF, A_SAVE_READ_BUF, 128);
     r &= -(s32)(diff != 0);
     return r;
 }
@@ -593,11 +579,11 @@ s32 save_page_read(s32 page) {
         return r;
     s16 tries = 0;
     do {
-        func_80034310(A_SAVE_RD, 128);
-        while (osFlashReadArray(A_FLASH_MB, 0, (u32)(s32)(s16)page, A_SAVE_RD, 1, A_FLASH_Q) != 0) {
+        func_80034310(A_SAVE_READ_BUF, 128);
+        while (osFlashReadArray(A_FLASH_MB, 0, (u32)(s32)(s16)page, A_SAVE_READ_BUF, 1, A_FLASH_MQ) != 0) {
         }
-        osRecvMesg(A_FLASH_Q, A_FLASH_MSG, 1);
-        if (save_page_checksum(A_SAVE_RD) == mem_u32(A_SAVE_RD + 4))
+        osRecvMesg(A_FLASH_MQ, A_FLASH_MSG, 1);
+        if (save_page_checksum(A_SAVE_READ_BUF) == mem_u32(A_SAVE_READ_BUF + 4))
             return 0;
         tries++;
     } while (tries < 8);
@@ -610,28 +596,28 @@ s32 save_page_read(s32 page) {
 // linking to itself; records each page in index[id] if that is still free. Returns the last read's result (0 = the
 // chain ended at a self link or at a page whose id has any of bits 12-15 set), -1 with no serial.
 s32 save_index_build() {
-    save_page_first_set(mem_s16(A_SAVE_ROOT + 28));
-    save_page_last_set(mem_s16(A_SAVE_ROOT + 30));
+    save_page_first_set(mem_s16(A_SAVE_HEADER + 28));
+    save_page_last_set(mem_s16(A_SAVE_HEADER + 30));
     s32 r = -1;
-    save_page_cursor_set((s16)(mem_u16(A_SAVE_ROOT + 30) + 1));
+    save_page_cursor_set((s16)(mem_u16(A_SAVE_HEADER + 30) + 1));
     for (u32 i = 0; i < 320; i++)
-        mem_w16(A_SAVE_INDEX + 2 * i, 0xFFFF);
-    if (mem_u32(A_SAVE_ROOT + 8) == 0 && mem_u32(A_SAVE_ROOT + 12) < 2)
+        mem_w16(A_SAVE_PAGE_INDEX + 2 * i, 0xFFFF);
+    if (mem_u32(A_SAVE_HEADER + 8) == 0 && mem_u32(A_SAVE_HEADER + 12) < 2)
         return r;
-    u16 link = mem_u16(A_SAVE_ROOT);
+    u16 link = mem_u16(A_SAVE_HEADER);
     for (;;) {
         s16 pg = (s16)link;
         r = save_page_read(pg);
-        s16 id = mem_s16(A_SAVE_RD + 2);
+        s16 id = mem_s16(A_SAVE_READ_BUF + 2);
         if (id & 0xF000)
             return r;
-        if (mem_s16(A_SAVE_RD) == pg)
+        if (mem_s16(A_SAVE_READ_BUF) == pg)
             return r;
         // No bound check against the 320 entries beyond the 0xF000 test (ids up to 4095).
-        u32 slot = A_SAVE_INDEX + (u32)((s32)id << 1);
+        u32 slot = A_SAVE_PAGE_INDEX + (u32)((s32)id << 1);
         if (mem_s16(slot) < 0)
             mem_w16(slot, link);
-        link = mem_u16(A_SAVE_RD);
+        link = mem_u16(A_SAVE_READ_BUF);
         if (r != 0)
             return r;
     }
@@ -643,9 +629,9 @@ s32 save_header_check(u32 hdr) {
     if (mem_u32(hdr + 16) != 0x00080721)
         return -1;
     for (u32 i = 0; i < 8; i++) {
-        if (mem_u8(hdr + 8 + i) != mem_u8(A_SAVE_MAGIC_A + i))
+        if (mem_u8(hdr + 8 + i) != mem_u8(A_SAVE_TAG1 + i))
             return -1;
-        if (mem_u8(hdr + 24 + i) != mem_u8(A_SAVE_MAGIC_B + i))
+        if (mem_u8(hdr + 24 + i) != mem_u8(A_SAVE_TAG2 + i))
             return -1;
     }
     return 0;
@@ -656,23 +642,23 @@ s32 save_header_check(u32 hdr) {
 // 0 when one was found, -1 otherwise.
 s32 save_root_find() {
     s32 r = -1;
-    mem_zero(A_SAVE_ROOT, 128u);
+    mem_zero(A_SAVE_HEADER, 128u);
     for (s16 pg = 0; pg < 1022; pg++) {
         if (save_page_read(pg) != 0)
             continue;
-        if (save_header_check(A_SAVE_RD + 8) != 0)
+        if (save_header_check(A_SAVE_READ_BUF + 8) != 0)
             continue;
-        if (mem_s16(A_SAVE_RD + 2) != 0x4000)
+        if (mem_s16(A_SAVE_READ_BUF + 2) != 0x4000)
             continue;
-        u32 hi = mem_u32(A_SAVE_RD + 8);
-        u32 cur_hi = mem_u32(A_SAVE_ROOT + 8);
+        u32 hi = mem_u32(A_SAVE_READ_BUF + 8);
+        u32 cur_hi = mem_u32(A_SAVE_HEADER + 8);
         if (!(cur_hi < hi)) {
             if (hi != cur_hi)
                 continue;
-            if (!(mem_u32(A_SAVE_ROOT + 12) < mem_u32(A_SAVE_RD + 12)))
+            if (!(mem_u32(A_SAVE_HEADER + 12) < mem_u32(A_SAVE_READ_BUF + 12)))
                 continue;
         }
-        mem_copy(A_SAVE_RD, A_SAVE_ROOT, 128u);
+        mem_copy(A_SAVE_READ_BUF, A_SAVE_HEADER, 128u);
         r = 0;
     }
     return r;

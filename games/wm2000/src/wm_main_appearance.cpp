@@ -7,7 +7,7 @@ namespace wm2000 {
 
 // N64 0x8001A124: stamps an attire record's layers into slot `slot`'s part textures (part records 0x8009B0D0 +
 // 1300 slot, 52 bytes each). Nothing when the record's flag word (+580) has bit 0x01.
-// No Mercy: layers_stamp (0x800199CC). A different function: No Mercy walks a 0-ended part list with a 4-byte layer
+// No Mercy: layers_stamp (0x800199CC). Not the same function: No Mercy walks a 0-ended part list with a 4-byte layer
 // list; here the layers are fixed fields of the record `rec` (an N64 address, the caller's a0), each pair of s16 at
 // +548..+578 a (texture file, palette file) for texture_stamp_layer.
 // - flags +580 bit 0x20: the 4 bytes at rec +344 are copied to the stack, and band_recolour(slot, them, part 5,

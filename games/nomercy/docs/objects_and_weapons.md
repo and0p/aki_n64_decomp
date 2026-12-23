@@ -26,7 +26,7 @@ Per-object physics are 140-byte records at 0x800A9C70, filled at run time by cod
 - **Flying** (flags 0x08): `object_hit_check` while it can hit (0x80, not 0x400), then `object_fly`:
   position += velocity, velocity += the second vector (+0x7C, its change), yaw += spin, spin += its change; below a
   speed of **1.5** the horizontal velocity is zeroed (it comes to rest). Bounces keep a third of the speed.
-- **Landed** (0x400): frees its ladder sides; a ladder that is not standing folds its legs (`ladder_camera`).
+- **Landed** (0x400): frees its ladder sides; a ladder that is not standing folds its legs (`ladder_hinge_start`).
 - Below **y = −20** an object is cleared.
 - **Thrown by a move** (0x03, `object_spawn_for_move`): moves along its yaw by +0x98 and up by +0xA0; these change
   by +0x9C / +0xA4 a frame and are kept to at least 1.0.
@@ -109,7 +109,8 @@ flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`object
   and falling (12979 / 12984), 0xBC C-up on the ladder, **0xBD grabbing the prize** (12997-13001; the
   opponent gets end_flags 0x800).
 - `ladder_pose` builds the ladder's rotation and places the climber; blocking on a ladder uses the
-  ladder poses (0x4C steps 5-7, 0x4D step 4); any strike on a climber knocks it off (0xB2); a charged run tips a
+  ladder poses (0x4C steps 5-7, 0x4D step 4); a strike on a climber gives 0xB2, which
+  may knock it off (0xB3); a charged run tips a
   ladder.
 - **Knocking a ladder** (`object_set_motion`, read 2026-11-02): each cause (`how`) has a topple chance:
   0, 1 and 5 never; 2, 3, 4 and 11 always; 6 and 7 always when nobody is on it, else **25%**; 8, 9 and 10
@@ -141,4 +142,4 @@ flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`object
   `weapon_pick_type` reads the **wrestler's** attribute record: attrs +8 (nonzero) forces a type through the
   byte table at 0x8014E05B (values 1-9 -> type 0, 10-14 -> 1-5, 15-23 -> 7-15, ...), the wrestler's own
   weapon; attrs +9 allows the 80% special; otherwise a random allowed entry of `g_crowd_weapon_types`
-  (0x8014E064). The segment flag +0x28 0x40 only says a weapon can be taken there.
+  (0x8014E064). The segment flag +0x28 0x20 only says a weapon can be taken there.

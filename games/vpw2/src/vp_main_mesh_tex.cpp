@@ -202,7 +202,7 @@ void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a) {
 
 // N64 0x8000D36C: frees a node's buffers when `rec` is loaded (byte +0, cleared here): node +16 (heap_free, then
 // 0), node_attach_display(node, 0); then rec +16 (when set: freed, and +16 / +20 / +24 / +28 all zeroed), else
-// each of +20 / +24 / +28 freed unless rec +48 is set (shared buffers), and zeroed either way; then +32 and +36
+// each of +20 / +24 / +28 freed unless rec +48 (their pool) is set, and zeroed either way; then +32 and +36
 // freed when set and zeroed.
 // No Mercy: node_buffers_free (0x8000D3F8). No difference found.
 void node_buffers_free(u32 node, u32 rec) {
@@ -446,8 +446,7 @@ void vtx_ring_init(u32 ring) {
 }
 
 // N64 0x8000DDB4: frees a vertex ring (vtx_ring_init) when in use (+0, cleared before the first free): the
-// vertices (+4) and their three slot pointers, the display lists (+20) and theirs, all zeroed. Despite the name
-// (from Revenge by call graph) it frees a vertex ring, not a scene node.
+// vertices (+4) and their three slot pointers, the display lists (+20) and theirs, all zeroed.
 // No Mercy: vtx_ring_free (0x8000DE40). No difference found.
 void vtx_ring_free(u32 ring) {
     if (mem_u16(ring) == 0)

@@ -106,12 +106,12 @@ first count. `g_times_pinned` (`0x800F05A8`) and `g_ring_kickouts` were 1 afterw
   wrestler has `flags_lo & 0x400`.
 - Each wrestler has a pin clock (`g_pin_clocks`, `0x800F16C8`, a `MatchClock` per slot) ticked
   at 30 per second. **The count number is its seconds field**: one count per second, and on
-  each new number `g_ref_count` (`0x800F16F2`) is updated, shown (`sub_80097530`) and, when
+  each new number `g_ref_count` (`0x800F16F2`) is updated, shown (`hud_count_show`) and, when
   the pinned wrestler's health (+0x00C, the +0x7FC in the code) is under 50, a sound from
   `0x800E74F0` plays.
 - At **3** the pinned wrestler loses by pinfall (result 0x2000).
 - When the 0x400 flag goes away first (kick-out, rope break, release), the count stops. If it
-  had reached 2 and 20 ticks (2.67 s) it is a near fall: `sub_80098B04` plus sounds 40 and 41
+  had reached 2 and 20 ticks (2.67 s) it is a near fall: `hud_near_fall_message` plus sounds 40 and 41
   (for a pinned wrestler under 50 health). Then the clock and the number reset.
 
 ### Other ways the pin ends
@@ -128,7 +128,7 @@ Attacker `_unk350` bits during the pin:
 | 0x20 | the pin is over, play the end | |
 
 The defender plays part 3 (kick-out), 5 (lost) or 7 (debug). Afterwards it goes to state 0x27
-(recover) or, when the match is over, `sub_800A7944`; then `move_aftermath_check` can still
+(recover) or, when the match is over, `wrestler_settle_pose`; then `move_aftermath_check` can still
 start bleeding or a TKO.
 
 ## Submission
@@ -155,7 +155,7 @@ start bleeding or a TKO.
 - Rope breaks (rule 0x02) work as in pins for holds with `flags & 0x200`.
 - A wrestler with trait `0x1000000` in a hold with `flags & 0x8000` can **power out** (human:
   debug Z; CPU: `chance_roll(def, 0, 14)`, once per hold): spirit set to 100, `flags_hi |=
-  0x8000`, `sub_8000BA20`.
+  0x8000`, `model_alt_look_apply`.
 
 ## TKO
 
@@ -210,7 +210,7 @@ Not saved: 3325/3326 and `flags_lo |= 0x40`, a TKO loss (result 0x8000).
   0), scaled by a float (`0x800E84B4`).
 - `result_announce` (`0x80098194`) picks the result banner (`0x800ED628`: 0 pinfall,
   1 submission, 2 count-out, 3 TKO, 4 time limit, 5 double count-out, 6 draw) and rings the bell
-  (`sub_80098ACC` with 3, 5, 7 or 11).
+  (`hud_count_show_n` with 3, 5, 7 or 11).
 - 90 frames after the decision `results_screen` (`0x80099D40`) shows it, reading the per-slot
   winner bits (1 << slot, table `0x800E745C`) and loser bits (16 << slot, `0x800E7464`) and the
   margin.

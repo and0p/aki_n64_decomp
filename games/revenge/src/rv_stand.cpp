@@ -121,7 +121,7 @@ void state_01_standing() {
     wf<u16>(w, 0x40) = 0;  // the down count (No Mercy's down_count)
     // s16 per slot at 0x800F9D08 (No Mercy's run_timer); the slot is not checked.
     mem_w16(A_TRIP_COUNT + 2 * (s32)(s8)g_cur_slot, 0);
-    w->runner_slot = -1;  // No Mercy's runner_slot
+    w->runner_slot = -1;  // No Mercy's leap_over_slot
     health_regen(g_cur_wrestler, 1);
     spirit_update(g_cur_wrestler, g_cur_opponent, 1);
     tag_reach_flags_update(g_cur_wrestler);
@@ -502,7 +502,7 @@ void taunt_stir_check(Wrestler *w, Wrestler *o) {
 // No Mercy: wrestler_add_health (0x8011CD60).
 // - Mode 2 also changes health here (No Mercy's mode 2 skips it) and zeroes the per-slot amount instead
 //   of keeping it.
-// - The amount and flash timer are per-slot RDRAM tables (No Mercy: finisher_heat / hit_flash_timer in
+// - The amount and flash timer are per-slot RDRAM tables (No Mercy: last_damage / hit_flash_timer in
 //   the record).
 void wrestler_add_health(Wrestler *w, s16 amount, s16 mode) {
     w->health = (s16)((u16)w->health + (u16)amount);
@@ -525,7 +525,7 @@ void wrestler_add_health(Wrestler *w, s16 amount, s16 mode) {
         }
     }
     if (mode == 0) {
-        // s16 per slot at 0x800FAF50: the last health change (No Mercy's finisher_heat); the slot is not checked.
+        // s16 per slot at 0x800FAF50: the last health change (No Mercy's last_damage); the slot is not checked.
         mem_w16(A_LAST_HEALTH_CHANGE + 2 * (s32)(s8)w->slot, (u16)abs_i(amount));
         if (amount < 0) {
             w->flags_hi |= flags_hi::HitFlash;  // hit flash
@@ -700,7 +700,7 @@ u8 input_run(Wrestler *w, u16 buttons) {
     for (s16 i = 0; i < 4; i++) {
         if (i == (s8)w->slot)  // lb
             continue;
-        if (i == w->runner_slot)  // No Mercy's runner_slot
+        if (i == w->runner_slot)  // No Mercy's leap_over_slot
             continue;
         Wrestler *o = &g_wrestlers[i];
         // 64-bit tests: the flags_hi halves are masked with 0 except where noted.
@@ -738,7 +738,7 @@ u8 input_run(Wrestler *w, u16 buttons) {
 // No Mercy: input_r (0x8013E9C4).
 // - Takes (w, o, buttons, distance); no cage-wall or weapon (0x8B) case: every state but the apron dodge
 //   clears the weapon flags first.
-// - The pick-up reach is lying_body_dist + 100 (No Mercy: running_ground_attack_check at 100) and needs
+// - The pick-up reach is lying_body_dist + 100 (No Mercy: body_in_reach at 100) and needs
 //   the opponent without flags_hi 0x10.
 // - The corner case has no frame_flags 0x02 test and reaches 80 (No Mercy 120); no frame_flags 0x08 case.
 // - The block is the same outside the ring.
@@ -984,8 +984,8 @@ u8 input_stick(Wrestler *w, Wrestler *o, s8 in_byte) {
 // N64 0x800E2400: outside the ring (flags_lo 0x100), pressing 0x08 with the d-pad held toward the
 // crowd (the bit of 0x800E3CEE by dpad_dir8, also in buttons) starts the crowd-weapon grab 0x7D
 // facing the side the d-pad gives (dir; | 0x2000 on sides 1 / 3 with d-pad 0x2000). 1 when it acted.
-// No Mercy: input_apron_dpad (0x8013D8BC). A different function (pairing wrong): No Mercy's walks
-// along the apron; this one takes a weapon from the crowd (World Tour's input_crowd_weapon).
+// No Mercy: input_apron_dpad (0x8013D8BC). Not the same function: No Mercy's walks along the apron; this one takes a
+// weapon from the crowd (World Tour's input_crowd_weapon).
 u8 input_crowd_weapon(Wrestler *w, u16 buttons, u16 pressed, u16 dpad) {
     if (!(w->flags_lo & flags_lo::OnFloor))  // flags_hi & 0 is tested too (always 0)
         return 0;

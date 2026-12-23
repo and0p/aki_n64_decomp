@@ -114,7 +114,7 @@ enum Id : s32 {
     GrappleEvade = 52,
     /// 53, ai_mode_53_wait_then_grapple. Waits (the rest of the opponent's state-83 animation after a skill roll), then A and EngageNearbyOpponent.
     WaitThenGrapple = 53,
-    /// 54, ai_mode_54_run_at. Runs through the opponent's side, then presses the d-pad and keeps running (132).
+    /// 54, ai_mode_54_run_at. Runs through the opponent's side, then presses the d-pad, which stops the run (132).
     RunAtOpponent = 54,
     /// 55, ai_mode_55_back_off. Walks away from the opponent for 15-30 frames, then Think.
     BackAway = 55,
@@ -172,23 +172,23 @@ enum Id : s32 {
     WalkDownTheRing = 81,
     /// 82, ai_mode_82_walk_to_centre. Walks along its side toward its team's quarter.
     WalkToRingCentre = 82,
-    /// 83, ai_mode_83_c_left_at_downed_opponent. C-left at a face-up downed opponent, then on.
+    /// 83, ai_mode_83_c_left_at_downed_opponent. C-left at a face-down downed opponent, then on.
     CLeftAtDownedOpponentVariant1 = 83,
-    /// 84, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face down, then goes on (83-86 share a function).
+    /// 84, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face up, then goes on (83-86 share a function).
     CLeftAtDownedOpponentVariant2 = 84,
-    /// 85, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face up, first getting it lying through mode 23, then B (83-86 share a function).
+    /// 85, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face down, first getting it lying through mode 23, then B (83-86 share a function).
     CLeftAtDownedOpponentVariant3 = 85,
-    /// 86, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face down, first getting it lying through mode 23, then B (83-86 share a function).
+    /// 86, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face up, first getting it lying through mode 23, then B (83-86 share a function).
     CLeftAtDownedOpponentVariant4 = 86,
     /// 87, ai_mode_87_c_left_or_strike_at_downed_opponent. Runs away from the downed opponent, then C-down and B in reach (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant1 = 87,
-    /// 88, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when the downed opponent is face up (87-91 share a function).
+    /// 88, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when the downed opponent is face down (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant2 = 88,
-    /// 89, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when the downed opponent is face down (87-91 share a function).
+    /// 89, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when the downed opponent is face up (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant3 = 89,
-    /// 90, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face up, first getting the opponent lying through mode 23 (87-91 share a function).
+    /// 90, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face down, first getting the opponent lying through mode 23 (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant4 = 90,
-    /// 91, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face down, first getting the opponent lying through mode 23 (87-91 share a function).
+    /// 91, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face up, first getting the opponent lying through mode 23 (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant5 = 91,
     /// 92, ai_mode_92_approach_downed_opponent_and_act. Walks up to a downed opponent and acts: A near its feet side, a run from far (92-95 share a function).
     ApproachDownedOpponentAndActVariant1 = 92,

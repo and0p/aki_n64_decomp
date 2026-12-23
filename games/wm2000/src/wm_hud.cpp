@@ -5,7 +5,7 @@
 namespace wm2000 {
 
 // N64 0x800E47B0: writes a HUD text quad's four vertices for `sprite` (size at +8 / +10, vertex buffer at +20)
-// through vtx_set_xy, then copies the sprite's texture (+24) to `node` +16 when a node is given.
+// through vtx_set_xy, then copies the sprite's display list (+24) to `node` +16 when a node is given.
 // No Mercy: hud_text (0x800DC85C). Each vertex is written by a call to vtx_set_xy (0x8000FDE4, main segment) where
 // No Mercy writes the 16 bytes inline; the values, the float operations and their order are the same.
 void hud_text(u32 node, u32 sprite, const HudTextStyle *style) {
@@ -125,8 +125,8 @@ void hud_count_show(s16 count) {  // the asm uses the argument's low 16 bits (an
 void hud_entrance_reset() { mem_w8(A_ENTRANCE_TITLE, (u8)entrance_title::None); }
 
 // N64 0x800E9B70: shows a run-in title 0-11 (a new one only), with a sound for the first four: binds the title
-// node's texture at the title's offset pair and shows the title and fixed nodes.
-// No Mercy: hud_entrance_title (0x800E07FC). No extra sound 70 for title 0. No Mercy's node_set_xy is inline here
+// node's texture at the title's (image, palette) pointer pair and shows the title and fixed nodes.
+// No Mercy: hud_entrance_title (0x800E07FC). No extra sound 70 for title 0. No Mercy's sprite_pair_bind is inline here
 // (texture_load_bind, 0x8000BBAC, on node 0x80158098 with the pair from 0x80157F58).
 void hud_entrance_title(s32 title_id) {
     s32 title = (s16)title_id;
@@ -135,7 +135,7 @@ void hud_entrance_title(s32 title_id) {
     mem_w8(A_ENTRANCE_TITLE, (u8)title_id);
     if (title < 4)
         host_sfx(mem_s16(0x8014CC38 + 2 * (u32)title));  // s16 table 0x8014CC38: the first four titles' sounds
-    u32 pair = A_ENTRANCE_TITLE_PAIRS + 8 * (u32)(s32)mem_s8(A_ENTRANCE_TITLE);  // texture offset pairs, 8 bytes a title
+    u32 pair = A_ENTRANCE_TITLE_PAIRS + 8 * (u32)(s32)mem_s8(A_ENTRANCE_TITLE);  // (image, palette) pointer pairs
     mem_w32(A_ENTRANCE_TITLE_SPRITE_IMAGE, mem_u32(pair));      // the title node (0x80158098) +32 / +36
     mem_w32(A_ENTRANCE_TITLE_SPRITE_PALETTE, mem_u32(pair + 4));
     texture_load_bind(A_ENTRANCE_TITLE_SPRITE, 0, 0);
@@ -150,7 +150,7 @@ void hud_entrance_title(s32 title_id) {
 // N64 0x800E9D8C: hides the count-out digits (both pairs of nodes, flag 0x80; the digits shown set to -1), unless the
 // count has reached its end (10, or 20 with rule byte 0x8009F29B = 1); clears the count shown; then, when the caption
 // on screen is the count-out one (6), clears it.
-// No Mercy: hud_countout_show (0x800E0F14).
+// No Mercy: hud_countout_hide (0x800E0F14).
 // - The 20-count test reads the u8 at 0x8009F29B against 1 (No Mercy: its count-out option s8 against 2).
 // - Adds the caption check and hud_caption_clear call at the end (after the count is cleared, on every path).
 void hud_countout_show() {
@@ -560,8 +560,8 @@ void hud_caption_clear() {
 
 // N64 0x800EA2C8: the caption's per-frame update. Nothing once flag 0x80 (u16 0x80155462) is set and the slide
 // (s16 0x80155466) is 0 or less.
-// No Mercy: hud_panel_positions (0x800E0A0C) is the wrong pairing: this is VPW2's hud_caption_tick (0x800EF3BC).
-// It takes no argument and draws no panel digits.
+// No Mercy: hud_panel_positions (0x800E0A0C). Not the same function: this is VPW2's hud_caption_tick (0x800EF3BC). It
+// takes no argument and draws no panel digits.
 // - While a caption kind (s8 0x8015546A) is up its timer (s8 0x80155464) runs down; at 0 the next entry of the
 //   kind's sequence (pointer table 0x8014CB94, s16 entries, -1 loops to the start, 0 ends the caption through
 //   hud_caption_clear) gives the glyph ((entry - 2) as a byte, halved), its time (byte table by kind at 0x8014CBF8) and

@@ -197,8 +197,8 @@ void hud_sprite_alloc(u32 sprite, u16 mode) {
 // - Picks the colour channel (0 red, 1 green, 2 blue: shifts from the s8 table 0x80152018) holding the highest 5-bit
 //   value in its 16-entry palette (+36, skipping 0xFFFF entries, ties keep the first).
 // - Stores the palette's brightest colour in rec +32..34 (hud_palette_brightest_rgb).
-// - Tints the palette by that channel and writes the textured header over the start of the sprite's per-frame
-//   list (+24).
+// - Turns the palette into intensity / alpha from that channel (tlut_channel_to_ia16) and writes the textured
+//   header over the start of the sprite's per-frame list (+24).
 // No Mercy: hud_msg_quad_set_texture (0x800DC75C).
 // - Calls texture_load where No Mercy calls texture_load_bind (texture_load + material_dl_build).
 // - No Mercy's hud_palette_strongest_channel and tex_header are written inline here (same behaviour).

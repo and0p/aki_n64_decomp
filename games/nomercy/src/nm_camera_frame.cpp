@@ -34,7 +34,7 @@ void cam_publish() {
 
 // N64 0x800E30D8: the follow camera's target in the backstage arenas (arena 10-24; camera_update calls it for
 // arena >= 10 except 22, so the arena-22 case is not reached from there). Steps:
-// - Slots to frame: slots_in_use in the multi-player match types (g_match_type & 0x01C82000), else
+// - Slots to frame: slots_in_use when g_match_type & 0x01C82000, else
 //   wrestlers_status_bits; in match type 0x4000 or with rule 0x100000 the bits are (bits ^ 0x3C0) >> 6 (the slots not
 //   finished); none at all means all four.
 // - Bounding box in x / z of those slots' points (0x80158EC0, slots with a wrestler id >= 0) and their mean height.

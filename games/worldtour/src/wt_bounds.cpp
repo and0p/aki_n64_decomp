@@ -4,8 +4,8 @@
 
 namespace wt {
 
-// N64 0x800A0100: the distance from a lying body at `pos` (turned by `facing`) to its edge toward `point`: the body
-// is an ellipse of radii 30 (along its length) and 76 (5776 = 76 squared, 900 = 30 squared, in the constants).
+// N64 0x800A0100: the distance from a lying body at `pos` (turned by `facing`) to its edge toward `point`: the body is
+// an ellipse of radii 30 (across it) and 76 (along its length; 5776 = 76 squared, 900 = 30 squared, in the constants).
 // Revenge: lying_body_dist (0x800D3EEC). The difference is made with vec_sub and turned into the body's frame
 // with point_at_offset (from a zero origin, by angle_diff(0, facing)) instead of inline cos / sin of the wrapped
 // negated facing; x squared is divided by 900.0 (Revenge multiplies by 1 / 900).

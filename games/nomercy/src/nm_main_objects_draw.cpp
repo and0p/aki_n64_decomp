@@ -1,6 +1,7 @@
 // Main segment 0x8002585C-0x80026BD4: the ladder's models and the ladder-match prop (build / free), the weapon-off
 // mask from the options, a per-wrestler attached model and a billboard quad, objects_draw (each draw: the objects'
 // matrices, probe points and draw flags), the little-endian bit stream, and the game thread with its overlay loop.
+#include "nm_globals.h"
 #include "nm_main_objects_draw.h"
 #include "nm_libultra.h"
 #include "nm_main_anim_setup.h"
@@ -22,7 +23,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_CONTEXT = 0x80097FD8,       // u8: the game's context (3 / 0 / 2 / 1 by the overlay pair game_thread loads)
     A_GAME_FLAGS = 0x800A10B0,    // u32: game_thread's overlay-pick flags (bits 0x1, 0x8, 0x40, 0x2)
     A_OBJ_NODES = 0x80084630,     // the objects' render nodes, 220 bytes each (7 objects; nodes 7 and 8 follow)
     A_NODE6 = 0x80084B58,         // object 6's node (the ladder)
@@ -41,16 +41,10 @@ enum : u32 {
     A_PROBE_Y = 0x800529E4,
     A_PROBE_Z = 0x80052AB4,
     A_Q_NODES = 0x80088278,       // 4 render nodes (220 bytes) drawing model 22: body_prop_set
-    A_Q_SLOT = 0x8008826F,        // s8, 2 apart: the slot the q node hangs from, -1 none
     A_Q_NODEIX = 0x80088270,      // s8, 2 apart: which of that slot's model nodes (set to 3)
-    A_Q_RINGS = 0x800885E8,       // 4 vertex rings (36 bytes)
-    A_Q_MESHES = 0x80088678,      // 4 meshes (16 bytes)
-    A_Q_TEXES = 0x800886B8,       // 4 textures (20 bytes)
-    A_Q_POOLS = 0x80088708,       // 4 display-list pools (16 bytes)
     A_Q_MESH_FILE = 0x80052D00,   // u16 per body class: the q mesh file (35, 33, 32, 30, 31, 34, 29, 37, 38, 36, 28)
     A_Q_TEX_FILE = 0x80052CEC,    // u16 per kind 0-8: the palette file (39, 41, ... 55); the texture is the next file
     A_R_NODES = 0x80088748,       // 4 render nodes (220 bytes) drawing the billboard quad: anim_quad_show
-    A_R_SHOWN = 0x80088F11,       // s8, 2 apart: 0 while shown, -1 hidden
     A_R_COUNT = 0x80088F10,       // u8, 2 apart: frames drawn (bit 1 picks the display list)
     A_R_VTX = 0x80088ED0,         // the quad's 4 Vtx
     A_R_DL = 0x80088AD0,          // its 2 display lists (512 bytes apart: textures 4329 / 4328, 4331 / 4330)
@@ -111,8 +105,8 @@ void ovl_enter(u32 d) {
 
 }  // namespace
 
-// N64 0x8002585C: builds the ladder's models (called at match start, nm_match.cpp; arena_props_build skips object 6
-// for this). In order:
+// N64 0x8002585C: builds the ladder's models (called at match start, nm_match.cpp, and by ovl_b's set-up;
+// arena_props_build skips object 6 for this). In order:
 //  - model 25 (scenery_object of 0x80085510, files 0x80052C7C, palettes 0x80052C84, 4 parts; 11475-11478 with
 //    palettes 11563 / 11565) into 0x80084E54;
 //  - object 6's node 0x80084B58: node_init kind 3 at the origin, its child (+4) = node 7;
@@ -127,7 +121,7 @@ void ovl_enter(u32 d) {
 //  - the ladder-match prop: scenery_object(0x80088FF8, files 0x80052CAC, palettes 0x80052CB0, 1 part; file 3,
 //    palette 4) into 0x8008902C, node 0x80088F18 kind 3 at the origin with it bound, on the draw list, record f32
 //    +36 = 70.0 and hidden (objects_draw shows it in ladder matches).
-void weapon_models_build() {
+void ladder_models_build() {
     mem_w32(A_MODEL25_DL, scenery_object(A_MODEL25_PARTS, 0x80052C7C, 0x80052C84, 4));
     node_init(A_NODE6, 3, 0.0f, 0.0f, 0.0f);
     mem_w32(A_NODE6 + 4, A_NODE7);
@@ -182,9 +176,10 @@ void weapon_models_build() {
     rec_hide(A_LM_NODE);
 }
 
-// N64 0x80025B4C: frees what weapon_models_build loaded (match end, nm_match.cpp): model 25 (0x80085510, 4 parts,
-// slot 0x80084E54) and the ladder-match prop (0x80088FF8, 1 part, slot 0x8008902C), each slot zeroed after.
-void weapon_models_free() {
+// N64 0x80025B4C: frees what ladder_models_build loaded (match end, nm_match.cpp, and ovl_b's teardown): model 25
+// (0x80085510, 4 parts, slot 0x80084E54) and the ladder-match prop (0x80088FF8, 1 part, slot 0x8008902C), each slot
+// zeroed after.
+void ladder_models_free() {
     scenery_object_free(A_MODEL25_PARTS, mem_u32(A_MODEL25_DL), 4);
     mem_w32(A_MODEL25_DL, 0);
     scenery_object_free(A_LM_PARTS, mem_u32(A_LM_DL), 1);
@@ -247,7 +242,7 @@ void body_prop_set(s16 q, s16 slot, u16 kind) {
 // N64 0x80025EA4: shows (v != -1: record flag 0x80 cleared) or hides (v -1: flag set) billboard node `slot`
 // (0x80088748 + 220 slot) when v differs from 0x80088F11[2 slot], then stores v there.
 void anim_quad_show(s16 slot, s16 v) {
-    const u32 st = A_R_SHOWN + 2 * (u32)(s32)slot;
+    const u32 st = A_R_HIDDEN + 2 * (u32)(s32)slot;
     if (v == mem_s8(st))
         return;
     const u32 node = A_R_NODES + NODE_SIZE * (u32)(s32)slot;
@@ -387,7 +382,7 @@ void objects_draw() {
     for (u32 i = 0; i < 4; i++) {
         const s16 slot = (s16)i;
         anim_quad_show(slot, (anim_slot_anim(slot) == 17414) ? 0 : -1);
-        if (mem_s8(A_R_SHOWN + 2 * i) == -1)
+        if (mem_s8(A_R_HIDDEN + 2 * i) == -1)
             continue;
         const u32 node = A_R_NODES + NODE_SIZE * i;
         // 0x80091DB4 = model nodes + 220 + 24: the slot's model node 1 draw byte.
@@ -483,7 +478,7 @@ void game_thread_start(u32 arg) {
 //  - flags bit 0x1 clear: context 3, load and enter 0x80052DC4 (ROM 0x81210 at 0x80106760);
 //  - flags bit 0x8 clear: context 0, load and enter 0x80052DE8 (ROM 0xAE390 at 0x80106760);
 //  - flags bit 0x40 set: context 2, load and enter 0x80052E30 (ROM 0xFD250 at 0x80106760);
-//  - flags bit 0x2 clear: context 1, audio_voices_set(3, 0), gfx_sync_reset, dma_chunk_set(1), load and enter
+//  - flags bit 0x2 clear: context 1, audio_voices_stop(3, 0), gfx_sync_reset, dma_chunk_set(1), load and enter
 //    0x80052E0C (ROM 0x144BE0 at 0x800D9960, over the base).
 // Context 1 is the match: 0x80052E0C is ovl_e (ROM 0x144BE0-0x1BD150, text 0x800D9960-0x80144670). Context 3 is ovl_b
 // (the story mode and the match entrances), 0 the menu overlay ovl_c, 2 ovl_d.
@@ -515,7 +510,7 @@ void game_thread(u32 arg) {
         if ((mem_u32(A_GAME_FLAGS) & 0x2) != 0)
             continue;
         mem_w8(A_CONTEXT, 1);
-        audio_voices_set(3, 0);
+        audio_voices_stop(3, 0);
         gfx_sync_reset();
         dma_chunk_set(1);
         ovl_load(A_OVL_CTX1);

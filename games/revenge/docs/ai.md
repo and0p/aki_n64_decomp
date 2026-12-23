@@ -6,7 +6,7 @@ Part of the WCW/nWo Revenge notes (index: `README.md`). Written as differences f
 ## CPU AI
 
 Read from `ai_think` (`0x800A9924`) and the mode table (`0x800E3660`), compared with World
-Tour's `ai.md`. Names in `symbols/revenge/ai.toml`.
+Tour's `ai.md`. Names in `games/revenge/symbols/ai.toml`.
 
 - **Same design:** the AI still presses buttons into a per-slot block, picks a mode, and runs
   the mode's handler each frame. Mode changes reset the step, remember the opponent's state and

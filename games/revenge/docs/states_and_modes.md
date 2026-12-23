@@ -1,3 +1,9 @@
+# WCW/nWo Revenge: states and AI modes beside No Mercy's
+
+Every state and AI mode of Revenge beside the No Mercy entry it lines up with. Numbers are Revenge's
+own; the handlers' names and descriptions are in `../symbols/states.toml` and `ai.toml`. The earlier
+line-up with World Tour is in [`states.md`](states.md). `tools/sym/concordance.py` reads the two
+tables below.
 
 ## States
 

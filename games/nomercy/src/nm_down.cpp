@@ -10,21 +10,21 @@ enum : u32 {
     A_MASH_COUNT = 0x80159420,    // s32[4]: presses counted toward the threshold (mash_count op 1)
     A_MASH_RAW = 0x80159430,      // s32[4]: raw presses (ops 2 / 3)
     A_MASH_COOLDOWN = 0x80159440, // s32[4]: frames since the last counted press
-    A_HEAT_BANDS = 0x801461E4,    // s16 pairs: finisher_heat bands for the pin's escape time (op 1)
+    A_DAMAGE_BANDS = 0x801461E4,    // s16 pairs: last_damage bands for the pin's escape time (op 1)
     A_PIN_HOLD_TICK = 0x801591D0, // s32[4]: frames in a pin from a move (0x4B) since its last damage tick
 };
 
 }  // namespace
 
 // N64 0x8011241C: how long a wrestler stays down or pinned, by `op` (0 none in finisher mode):
-// - op 0 (down): 180 + 3 x finisher_heat (set to 180 when Beaten, flags8c 0x800) - (health + spirit) / 2,
+// - op 0 (down): 180 + 3 x last_damage (set to 180 when Beaten, flags8c 0x800) - (health + spirit) / 2,
 //   minus 80 x down_count (down_count minus 2 under the opponent's flags8c 0x04), x 1.5 on the floor in a tag match
 //   (type 0x2000), x 0.65 on the apron.
 // - op 1: the pin.
 // - op 2 / 9: 100 - spirit / 2 - health / 4.
 // - op 3: the ground hold (60 in finisher mode, else op 6).
 // - op 4: draped on the ropes.
-// - op 5 / 6: the rear lift and the carry: (200 or 300 + other.spirit / 2 - (spirit / 4 + health)) / 2.
+// - op 5 / 6: the hold from behind and the carry: (200 or 300 + other.spirit / 2 - (spirit / 4 + health)) / 2.
 // - op 7: held upside down.
 // - op 8 (no caller): like ops 11+ returns the caller's leftover a3 (kept as stops).
 // - op 10: hanging on the cage.
@@ -36,8 +36,8 @@ s32 escape_time(Wrestler *w, Wrestler *other, s32 op) {
         if (w->flags_ee & flags_ee::FinisherMode)
             return 0;
         if (w->flags8c & flags8c::Beaten)
-            w->finisher_heat = 180;
-        s32 base = 3 * w->finisher_heat + 180;
+            w->last_damage = 180;
+        s32 base = 3 * w->last_damage + 180;
         s32 condition = (w->health + w->spirit) / 2;
         s32 downs = (other->flags8c & flags8c::GrappleFinisher) ? w->down_count - 2 : w->down_count;
         downs = downs * 80;
@@ -49,20 +49,20 @@ s32 escape_time(Wrestler *w, Wrestler *other, s32 op) {
         break;
     }
     case 1: {
-        // The pin: 95 plus the band of finisher_heat (0x801461E4 pairs) plus the pinner's spirit / 5,
+        // The pin: 95 plus the band of last_damage (0x801461E4 pairs) plus the pinner's spirit / 5,
         // plus 2 x pin_count, minus spirit / 3 and health / 2, plus the damage history ratio over 15;
         // with 90+ spirit a time of 90 or more is cut to 87.
-        s32 heat = w->finisher_heat;
+        s32 damage = w->last_damage;
         s32 band = 0;
-        if (mem_s16(A_HEAT_BANDS) < heat) {
+        if (mem_s16(A_DAMAGE_BANDS) < damage) {
             band = 1;
             u32 i = 4;
-            while (mem_s16(A_HEAT_BANDS + i) < heat) {
+            while (mem_s16(A_DAMAGE_BANDS + i) < damage) {
                 i += 4;
                 band++;
             }
         }
-        s32 bonus = mem_s16(A_HEAT_BANDS + 2 + 4u * (u32)band) + 95;
+        s32 bonus = mem_s16(A_DAMAGE_BANDS + 2 + 4u * (u32)band) + 95;
         s32 pinner_part = (s16)(other->spirit / 5) + bonus;
         s32 pin_part = w->pin_count * 2;
         s32 resist = (s16)(w->spirit / 3) + (s16)(w->health / 2);
@@ -100,7 +100,7 @@ s32 escape_time(Wrestler *w, Wrestler *other, s32 op) {
             time = 0;
         break;
     case 5:
-        // Escaping the rear lift (0x80).
+        // Escaping the hold from behind (0x80).
         if (w->flags_ee & flags_ee::FinisherMode)
             return 0;
         time = (200 + other->spirit / 2 - (w->spirit / 4 + w->health)) / 2;
@@ -271,7 +271,7 @@ s32 wait_for_diver(const Wrestler *w) {
 // and, lying (end pose 20-47), that pose's lying animation in posing mode 1 (0x8014DA98: poses 20-43 ->
 // 12877-12900, 44 -> 12202, 45 -> 12227 (the slouched poses), 46 / 47 -> 12520 / 12521; untagged).
 void lying_anim_settle(Wrestler *w) {
-    if (dazed_turn_target(w, nullptr)) {
+    if (lying_anim_check(w, nullptr)) {
         w->flags88 |= flags88::RunAgain;
         return;
     }
@@ -284,8 +284,8 @@ void lying_anim_settle(Wrestler *w) {
 // - Base: 12153 face up / 12158 face down (flags8a 0x01); slouched (flags80 0x10, end pose 44 / 45)
 //   12220 / 12245.
 // - In finisher mode: 12166 / 12167 (not slouched).
-// - From state 0x4F (79): a variant by finisher_heat and health: + 2 (3 unslouched, so 12156 / 12161
-//   have no slouched twin) at heat 30 or more, + 2 at 22-29, below 22: + 1 with heat 15 or more and
+// - From state 0x4F (79): a variant by last_damage and health: + 2 (3 unslouched, so 12156 / 12161
+//   have no slouched twin) at damage 30 or more, + 2 at 22-29, below 22: + 1 with damage 15 or more and
 //   health 64 or more, else + 2 below 64 health, + 1 below 128, else + 0.
 // All these ids are untagged.
 s32 get_up_anim(const Wrestler *w) {
@@ -299,13 +299,13 @@ s32 get_up_anim(const Wrestler *w) {
         if (!(w->flags80 & flags80::Sitting))
             base = 0x2F86 | (w->flags8a & flags8a::FaceDown);
     } else if (w->state == state::GetUp) {
-        s32 heat = w->finisher_heat;
+        s32 damage = w->last_damage;
         s32 health = w->health;
-        if (!(heat < 30)) {
+        if (!(damage < 30)) {
             variant = ((w->flags80 & flags80::Sitting) == 0 ? 3 : 0) | 2;
-        } else if (!(heat < 22)) {
+        } else if (!(damage < 22)) {
             variant = 2;
-        } else if (!(heat < 15) && !(health < 64)) {
+        } else if (!(damage < 15) && !(health < 64)) {
             variant = 1;
         } else if (health < 128) {
             variant = (health < 64) ? 2 : 1;
@@ -627,7 +627,7 @@ void state_44_pin_attacker(WrestlerCtx *ctx) {
         } else {
             s32 slot = (s8)w->move_slot;
             wrestler_start_move(w, slot, mem_u8(A_MOVE_FOLLOWUP + 548u * (u32)slot + (u32)(s32)w->move_num) + 292);
-            wrestler_set_anim(w, anim_style(w, 0), 1);
+            wrestler_set_anim(w, move_anim_id(w, 0), 1);
         }
         w->state_step = w->state_step + 1;
         step = 1;
@@ -654,7 +654,7 @@ void state_44_pin_attacker(WrestlerCtx *ctx) {
                     end_offset = 6;
                 else
                     end_offset = (w->state_flags & state_flags::Defeated) ? 4 : 2;
-                s32 anim = (w->state == state::PinAttacker) ? end_offset + w->anim_id : anim_style(w, end_offset);
+                s32 anim = (w->state == state::PinAttacker) ? end_offset + w->anim_id : move_anim_id(w, end_offset);
                 wrestler_set_anim(w, anim, 6);
                 w->state_step = w->state_step + 1;
             }
@@ -726,7 +726,7 @@ void state_45_pin_defender(WrestlerCtx *ctx) {
             if (!(w->state_counter & 1))
                 w->move_link = -1;
         } else {
-            anim = anim_style(a, 1);
+            anim = move_anim_id(a, 1);
         }
         wrestler_set_anim(w, anim, 1);
         mem_w32(A_PIN_HOLD_TICK + 4u * (u32)ctx->slot, 0);
@@ -794,7 +794,7 @@ void state_45_pin_defender(WrestlerCtx *ctx) {
                     end_offset = 7;
                 else
                     end_offset = (attacker_flags & state_flags::Defeated) ? 5 : 3;
-                anim = anim_style(a, end_offset);
+                anim = move_anim_id(a, end_offset);
             }
             wrestler_set_anim(w, anim, 6);
             w->state_step = w->state_step + 1;
@@ -860,8 +860,8 @@ void state_45_pin_defender(WrestlerCtx *ctx) {
 //   C-left the
 //   referee's call (input_c_left); else standing up from the crouch (12157, turning toward the
 //   opponent over the animation) and step 4 (move_event).
-// - The slide (4) and bounds (2) every frame except when step 3 leaves early (stir, the stick,
-//   C-left).
+// - The slide (4) and bounds (2) every frame except when step 3 leaves early (the ground grapple, the
+//   stick, C-left).
 void state_4E(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1024,7 +1024,7 @@ s32 ground_approach_plan(WrestlerCtx *ctx, const Vec3 *target, s32 advance) {
 //   turn to (0x8014D1D8 per side plus the opponent's facing, + 2048 face down), and plans the walk
 //   (ground_approach_plan).
 // - Step 2: walks the curve and turns (113 per frame); when both are done, crouching down beside
-//   the opponent (12168, speed 2) unless flags8a 0x08.
+//   the opponent (12168, posing mode 2) unless flags8a 0x08.
 // - Step 3: at the animation's end, a face-down opponent is first turned over (12358 + 2 * dir,
 //   state_flags 0x01), else step 5.
 // - Step 4: waits for the end, then wrestler_set_step -1.
@@ -1112,10 +1112,10 @@ void state_42_cover_from_standing(WrestlerCtx *ctx) {
 // every frame.
 // - Step 0: lying_anim_settle.
 // - Step 1: state_flags 0x02 (the cover starts) -> step 3; 0x01 (being turned over, it lies face
-//   down) plays the attacker's animation + 1 (speed 6).
+//   down) plays the attacker's animation + 1 (posing mode 6).
 // - Step 2: at its end pose_lying_set_flags, anim_end_apply and wrestler_set_step -1.
-// - Step 3: once the cover starts (0x02) plays the attacker's animation + 1 (speed 1 when it was
-//   turned over first, 0x01, else 6).
+// - Step 3: once the cover starts (0x02) plays the attacker's animation + 1 (posing mode 1 when
+//   it was turned over first, 0x01, else 6).
 // - Step 4: bounds, move_table_break; state_flags 0x04 pairs the attacker into 0x44 and itself
 //   into 0x45 (the pin).
 void state_43_pin_start(WrestlerCtx *ctx) {
@@ -1172,7 +1172,7 @@ void state_43_pin_start(WrestlerCtx *ctx) {
 //   fours, flags8a 0x01) or, staying, only rocks it (12218 head snaps back; 12243 on all fours);
 //   +1 when facing away from the opponent (|angle_diff| >= 1025): 12205 slower fall back, 12230
 //   more violent, 12219 light reaction from behind, 12244 hit hard on all fours. Else by finisher
-//   heat (below 11, 11-30, above) 12901-12903 (12904-12906 with flags8a 0x01).
+//   damage (below 11, 11-30, above) 12901-12903 (12904-12906 with flags8a 0x01).
 // - Step 2: kept in bounds; when it ends, down again (0x31 at step 1): unless the aftermath took
 //   over, the escape time anew with flags8c 0x4000, else 15 less. One that stayed sitting too: the
 //   state_counter 0x01 test here never holds, as wrestler_set_state_now has just cleared it.
@@ -1208,9 +1208,9 @@ void state_63_hit_while_down(WrestlerCtx *ctx) {
                 anim = (w->flags8a & flags8a::FaceDown) ? 12229 : 12204;
             anim += abs_i(angle_diff(w->facing, w->facing_to_opponent)) >= 1025 ? 1 : 0;
         } else {
-            s32 heat = w->finisher_heat;
-            s32 heat_band = heat >= 31 ? 2 : (heat >= 11 ? 1 : 0);
-            anim = heat_band + ((w->flags8a & flags8a::FaceDown) ? 12904 : 12901);
+            s32 damage = w->last_damage;
+            s32 damage_band = damage >= 31 ? 2 : (damage >= 11 ? 1 : 0);
+            anim = damage_band + ((w->flags8a & flags8a::FaceDown) ? 12904 : 12901);
         }
         wrestler_set_anim(w, anim, 6);
         pose_lying_set_flags(w);
@@ -1319,7 +1319,7 @@ void state_17_on_ropes(WrestlerCtx *ctx) {
 // - Step 1: the fall off the apron (12908-12911) slides (8.0, flags8a 0x6000) from frame 22; the fall
 //   over the ropes (12143-12146) the slide with bounds by the side (768 / 3072, location 0x01 for that
 //   while).
-// - Step 1, when it ends on the apron: the damage as generic move 18 and the stun (0x30, count_timer
+// - Step 1, when it ends on the apron: the damage as generic move 18 and the settle (0x30, count_timer
 //   the escape time, the mash count reset).
 // - Step 1, when it ends on the floor: generic move 23 / 24 / 17 (12908 / 12909 / else) and the
 //   damage, then on the floor below 25 health, when down_count_allowed, the dazed get-up (12162 /
@@ -1540,7 +1540,7 @@ void state_38_pickup_attacker(WrestlerCtx *ctx) {
         wrestler_unpair(w);
         return;
     case 6:
-        wrestler_set_anim(w, anim_style(o, 1), 1);
+        wrestler_set_anim(w, move_anim_id(o, 1), 1);
         return;
     case 7:
         state_bounds(w, o, nullptr, 0);
@@ -1615,7 +1615,7 @@ void state_39_pickup_defender(WrestlerCtx *ctx) {
             wrestler_settle_pose(w);
         return;
     case 5:
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         wrestler_pair_set_state_move(w, state::CarryMoveAttacker, o, state::CarryMoveDefender);
         w->flags78 = (w->move_num == 85) ? (flags78::Strong | flags78::Rear | flags78::Lockup) : (flags78::Rear | flags78::Lockup);
         o->flags78 = w->flags78;
@@ -1872,11 +1872,11 @@ void state_46_ground_grapple_approach(WrestlerCtx *ctx) {
         pair_follow(w, o, nullptr, 4.0f, 0, 0xFFFFE);
         if (ground_grapple_start(w, o)) {
             w->state_flags |= 2;
-            wrestler_set_anim(w, anim_style(o, 1), 2);
+            wrestler_set_anim(w, move_anim_id(o, 1), 2);
             return;
         }
         w->state_flags |= 1;
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->state_step++;
         return;
     case 5:
@@ -1966,10 +1966,10 @@ void state_47_ground_grappled(WrestlerCtx *ctx) {
     case 1:
         ground_grapple_defend(w, o, ctx->pressed);
         if (o->state_flags & 1) {
-            wrestler_set_anim(w, anim_style(o, 1), 6);
+            wrestler_set_anim(w, move_anim_id(o, 1), 6);
             w->state_step++;
         } else if (o->state_flags & 2) {
-            wrestler_set_anim(w, anim_style(w, 0), 6);
+            wrestler_set_anim(w, move_anim_id(w, 0), 6);
             wrestler_pair_set_state_move(w, state::GroundGrappleAttacker, o, state::GroundGrappleDefender);
             w->state_step = 5;
             o->state_step = 2;
@@ -2028,7 +2028,7 @@ void state_47_ground_grappled(WrestlerCtx *ctx) {
 // - Step 2: walks there and crouches (12168).
 // - Step 3: the flip, 12366 + 2 x side (12358 face down), state_flags 0x01.
 // - Step 4: the events.
-void state_36_cover_approach(WrestlerCtx *ctx) {
+void state_36_flip_downed_opponent_attacker(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
     switch (w->state_step) {
@@ -2124,7 +2124,7 @@ void state_25_getup_attack(WrestlerCtx *ctx) {
     switch (w->state_step) {
     case 0:
         wrestler_start_move(w, ctx->slot, 217);
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         w->state_step++;
         [[fallthrough]];
     case 1: {

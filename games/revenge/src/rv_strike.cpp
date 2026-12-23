@@ -134,7 +134,7 @@ void apron_line_pos(Wrestler *w) {
 // N64 0x800A9208: whether w's animation is in the turn list at 0x800E3270 (s16, 0 ended).
 // - When it is: *angle (if given) gets its facing plus the s32 at anim_player +0..3; returns 1.
 // - Else: *angle (if given) gets its facing; returns 0.
-// No Mercy: dazed_turn_target (0x801301F4). No difference found beyond the list's address (the s32 at
+// No Mercy: lying_anim_check (0x801301F4). No difference found beyond the list's address (the s32 at
 // +0x368 is anim_player[0..3], read as one word) and the s16 list index.
 s32 dazed_turn_target(Wrestler *w, s32 *angle) {
     for (s16 i = 0;; i = (s16)(i + 1)) {
@@ -931,9 +931,9 @@ void state_1B_apron_strike_into_ring() {
 
 // N64 0x800A164C: state 0x29, knocked out on the mat: the fall, a lying count, and either getting up
 // (to the settle state 0x2B) or staying down.
-// No Mercy: state_2D_knocked_down (0x80124AE4). A different function: no damage, no hit_flags animation
-// choice, eight steps of fixed animations (4186-4204) with a 60-frame count and mashing to get up. World
-// Tour's match was state_25_tko_check, which fits this better.
+// No Mercy: state_2D_knocked_down (0x80124AE4). Not the same function: no damage, no hit_flags animation choice, eight
+// steps of fixed animations (4186-4204) with a 60-frame count and mashing to get up. World Tour's match was
+// state_25_tko_check, which fits this better.
 // - Every frame: bounds (2.0, joints 0xFFFFE).
 // - Step 0: spirit 0. With +0x35 bit 0x08 straight to step 2 (flags_lo 0x10000000); else the fall
 //   4190 (+0x35 bit 0x04), 4187 (flags_lo 0x8000000) or 4186, mode 3.

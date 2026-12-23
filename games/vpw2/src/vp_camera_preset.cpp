@@ -27,16 +27,17 @@ static f32 camera_preset_wrap(f32 a) {
     return a;
 }
 
-// N64 0x800F270C: the close-up camera. `word`: bits 0-5 the preset, 0x40 forces a new preset (a cut), 0x80 snaps
-// instead of easing, bits 8-15 the slot + 1 (signed byte); `slots` the two slots in play.
+// N64 0x800F270C: the close-up camera. `word`: bits 0-5 the preset, 0x40 forces a new preset even when it is
+// the one asked for last (the camera still eases), 0x80 snaps instead of easing, bits 8-15 the slot + 1 (signed
+// byte); `slots` the two slots in play.
 // - Step 1, the look-at point: the slot's joint-0 point (z negated) or the origin; presets below 32 (unless the
 //   HUD is held, 0x8016C010) pulled toward the two wrestlers' midpoint by their xz distance (capped at 200,
 //   x 0.005).
 // - Step 2: the eye's current bearing round the look-at point (atan2f_n64, wrapped).
 // - Step 3, a new preset: 26 / 30 become a random 20-25, 20 / 23 become 26 one time in five; 31 / 32 aim from
-//   the current bearing (A_PRESET_CLOSE when the two are over 100 apart in height and the slot is inside the
-//   LOD range); others a side by A_SIDE_INDEX (quarter turns less the slot's yaw), stepping it, and a random
-//   zoom.
+//   the current bearing (A_PRESET_CLOSE when the two are over 100 apart in height and the slot is in the ring
+//   area, point_in_ring_area); others a side by A_SIDE_INDEX (quarter turns less the slot's yaw), stepping it,
+//   and a random roll goal (A_CAM_ROLL_GOAL from A_ZOOMS).
 // - Step 4: distance / height by preset, then:
 //   - 22 / 25 lift the eye 50 near the look-at height;
 //   - 31 (close: 200 closer, height 100, look +50) and 32 orbit a degree a frame, look +20;
@@ -45,7 +46,7 @@ static f32 camera_preset_wrap(f32 a) {
 //   - 34 the facing + 30 degrees, look +40; 35 the facing;
 //   - 36 a fixed shot (0, 200, -1250, angle 0 when arena_variant_kind() is 4, else per-slot tables).
 // - Step 5: with arena_variant_kind() == 4 the bearing is 0. Else it eases halfway to the target (or jumps with
-//   0x80); presets below 32 lift the eye 250 (under 120) with a wrestler outside the LOD range and take a fixed
+//   0x80); presets below 32 lift the eye 250 (under 120) with a wrestler outside the ring area and take a fixed
 //   floor angle with one grounded at z >= 280; presets 32 and up (not 33 / 36) take angle 0 for a grounded
 //   slot at z >= 280 or in a g_match_type 0x20000 match.
 // - Step 6: the eye from bearing and distance; the six values eased a tenth a frame (or snapped) and handed to
@@ -253,7 +254,7 @@ void camera_preset(s16 word, u16 *slots) {
             bearing = mem_f32(A_CAM_ANGLE);
         }
 
-        // wrestlers outside the LOD range / on the floor
+        // wrestlers outside the ring area (point_in_ring_area) / on the floor
         if (preset < 32) {
             u32 a = A_SLOT_POINTS + 20u * slots[0];
             bool outside = (s16)point_in_ring_area(mem_f32(a), mem_f32(a + 8)) == 0;  // sll 16 / beq

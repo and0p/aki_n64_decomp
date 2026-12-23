@@ -749,7 +749,7 @@ void state_61_mount_from_side_defender_body(u32 ctx) {
 
 // N64 0x80109254: state 0x62's worker (state_62_mount_attacker passes it the context block 0x801588F0): one
 // side of a paired exchange against rec_a, under state_bounds each frame. The animations depend on whether
-// the opponent lies face up (its flags8a 0x01): 6386.. here, 6421.. then.
+// the opponent lies face down (its flags8a 0x01): 6386.. here, 6421.. then.
 // - Step 0: aux_timer, +0x72, +0x48 cleared; the opponent's slide_frames and +0x88 cleared.
 // - Step 1: +0x58 |= 0x01; the ready animation (6421 / 6386; mode 6 with state_flags 0x01 set, else 1);
 //   count_timer 90 (flags_ee 0x0C) or 60.
@@ -769,7 +769,7 @@ void state_61_mount_from_side_defender_body(u32 ctx) {
 //   - state_flags 0x200 -> back to step 1;
 //   - else the direction bit into +0x48: four directions, opponent +0x414 below 6, a 50% chance, rule 0x10,
 //     both flags_e9 0x08 and (rule 0x100 or in the ring) -> state_flags 0x400, 6437 / 6406, step 9;
-//     otherwise +0x72 counts, and from the tenth with the opponent not face up state_flags 0x80, 6404,
+//     otherwise +0x72 counts, and from the tenth with the opponent not face down state_flags 0x80, 6404,
 //     +0x48 cleared, step 6; else step 1.
 // - Step 5: unless state_flags 0x40, the break test; at the animation's end apply_damage (w, opponent, w);
 //   with 0x40 the events (512); else state_flags &= ~0x60 and step 1.
@@ -1171,7 +1171,7 @@ s32 ground_strikes_check_push_off(u32 ctx) {
 // - When the opponent pressed A (its state_flags 0x08): a chance of
 //   1000 / max(1, opponent aux_timer + 8 - own slide_frames) per mille, returned as is.
 // - Otherwise, only when the held d-pad matches the opponent's side (+0x61, the d-pad masks at 0x8014D930):
-//   face up (own flags8a 0x01) sets the opponent's state_flags 0x40 outright; then a chance of the table at
+//   face down (own flags8a 0x01) sets the opponent's state_flags 0x40 outright; then a chance of the table at
 //   0x8014D944 [min(slide_frames, 4)] scaled by own spirit / 40 over the opponent's (each at least 1) also
 //   sets it; returns 1 either way.
 // - Returns 0 on a d-pad mismatch.

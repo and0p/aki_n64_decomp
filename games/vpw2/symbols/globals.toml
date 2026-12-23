@@ -154,7 +154,7 @@ status = "likely"
 addr = 0x8009C3B0
 name = "A_ATTRS"
 type = "u8[4][60]"
-desc = "Per slot 60-byte wrestler attribute records (Wrestler.attrs points here), filled by moveset_unpack / wrestler_data_unpack; +1 build, +0x1C / +0x20 finishers, +0x2E name id, +0x30 move-list bits."
+desc = "Per slot 60-byte wrestler attribute records (Wrestler.attrs points here), filled by moveset_unpack / wrestler_data_unpack; +1 build, +0x1C / +0x20 finishers, +0x2E the regular partner's name id (match_load), +0x30 move-list bits."
 status = "likely"
 
 [[data]]
@@ -327,7 +327,7 @@ status = "likely"
 addr = 0x800A44A0
 name = "A_HUD_HIDDEN"
 type = "s8"
-desc = "match_draw's per-frame copy of match_hud_hidden(); while set camera_preset skips its random zoom and match_draw draws ropes / objects / glare only on a new replay frame."
+desc = "match_draw's per-frame copy of match_hud_hidden(); while set camera_preset skips its random roll goal and match_draw draws ropes / objects / glare only on a new replay frame."
 status = "likely"
 
 [[data]]
@@ -1462,7 +1462,7 @@ status = "likely"
 addr = 0x8015C328
 name = "A_MARK_NODES"
 type = "ModelNode[4]"
-desc = "Per-slot HUD node (220 bytes) of the marker sprite A_MARK_SPRITES (apron-walk marker, or the g_match_rules 0x10000 points pop-in), built by match_hud_init and drawn by hud_panels_draw (No Mercy's A_MARK_NODES)."
+desc = "Per-slot HUD node (220 bytes) of the marker sprite A_MARK_SPRITES (shown while the illegal man may be in the ring, or the g_match_rules 0x10000 points pop-in), built by match_hud_init and drawn by hud_panels_draw (No Mercy's A_MARK_NODES)."
 status = "likely"
 
 [[data]]
@@ -1698,7 +1698,7 @@ status = "likely"
 addr = 0x8015D90C
 name = "A_CAM_ROLL"
 type = "f32"
-desc = "Camera roll in degrees, eased a tenth per frame toward A_CAM_ROLL_GOAL (snapping to 0 under 0.1) by camera_update, 0 at match_setup, and passed by match_draw (x pi/180) as draw_call's angle."
+desc = "Camera roll in degrees, eased a tenth per frame toward A_CAM_ROLL_GOAL (snapping to 0 under 0.1) by camera_update, 0 at match_setup, and passed by match_draw (x pi/180) as camera_view_build_no_horizon's roll."
 status = "likely"
 
 [[data]]
@@ -1847,7 +1847,7 @@ status = "likely"
 addr = 0x8016BE50
 name = "A_REPLAY_BLOCK"
 type = "s32[11]"
-desc = "The replay control block: +0 slot / winner, +4 opponent / loser, +8 the frame being recorded (wraps at 600), +0xC speed / countdown (9999), +0x10 camera delay, +0x14 start, +0x18 playback frame, +0x1C mark, +0x20 camera word, +0x24 slow-motion step, +0x28 time; used by replay_record, match_end_start and the playback."
+desc = "The replay control block: +0 slot / winner, +4 opponent / loser, +8 the frame being recorded (wraps at 600), +0xC playings left (9999: no limit), +0x10 frames back to the start (replay_record adds it to +0x14), +0x14 end frame (then the start), +0x18 playback frame, +0x1C end frame, +0x20 camera word, +0x24 ticks per recorded frame (1, or 3 in the end replay), +0x28 tick count; used by replay_record, match_end_start and the playback."
 status = "guess"
 
 [[data]]
@@ -2086,7 +2086,7 @@ status = "likely"
 addr = 0x80174F40
 name = "A_AI_MOVE_REACH"
 type = "struct AiMoveReach[4][15]"
-desc = "Per slot (120 bytes) the reach (f32) and frame count (u16) of each kind of move measured at the match start by move_metrics_measure (0x800FA3BC, indexed 15 x slot + kind); the slot's block pointer is stored in the AI block +0x94 (0x800FC1D4)."
+desc = "Per slot (120 bytes) the reach (f32) and frame count (u16) of each kind of move 0-14, measured at the match start and for a run-in by move_metrics_measure (0x800FA3BC, indexed 15 x slot + kind); the slot's block pointer is stored in the AI block +0x94 (0x800FC1D4)."
 status = "guess"
 
 [[data]]
@@ -2260,7 +2260,7 @@ values = "trait level (index); 2 is special-cased (alternate taunt list / no tau
 addr = 0x80175B58
 name = "A_SLOT_PAD"
 type = "s32[4]"
-desc = "The pad (1-4, 0 none / CPU) driving each slot, copied from 0x800A24B0 at match set-up and read by the input reader (0x8012AC30-area wrestler input) per slot."
+desc = "The pad driving each slot: copied from 0x800A24B0 (1-4, 0 none) by match_load, then made a 0-based pad index by match_init_wrestlers (none: the next index after the highest in triple threat / elimination, else 0; slots 2 / 3 get 2 / 3 in singles); read by the input reader (0x8012AC30-area wrestler input) per slot."
 status = "likely"
 
 [[data]]

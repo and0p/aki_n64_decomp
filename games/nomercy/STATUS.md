@@ -7,17 +7,17 @@ WWF No Mercy (USA, Rev 1). Match overlay ovl_e (text 0x800D9960-0x80144670); the
 
 | | Match overlay | Main segment |
 |---|---|---|
-| Functions named in the symbol files | 898 | 589 |
+| Functions named in the symbol files | 895 | 589 |
 | Decompiled (a `decomp` file set) | 895 (100%) | 528 (90%) |
 | Of which complete / partial | 884 / 11 | 525 / 3 |
 | Run by a recording (`validated = "recording"`) | 674 | 41 |
-| Name confidence confirmed / likely / guess | 581 / 317 / 0 | 58 / 531 / 0 |
+| Name confidence confirmed / likely / guess | 580 / 315 / 0 | 58 / 531 / 0 |
 
 | | |
 |---|---|
 | Wrestler states named | 206 of 211 table entries |
 | CPU AI modes named | 145 of 145 table entries |
-| Globals named (`[[data]]`) | 323 |
+| Globals named (`[[data]]`) | 517 |
 | Enums (`[[enum]]`) | 58 |
 | C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 122 / 2143 / 107 |
 | Pages in docs/ | 14 |

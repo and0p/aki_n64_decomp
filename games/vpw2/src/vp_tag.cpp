@@ -4,8 +4,9 @@
 
 namespace vpw2 {
 
-// N64 0x80122A48: state 0xA9, running toward the side ahead (the next one round when the opponent
-// faces it), 6 frames turning onto the side's angle, then the run proper (state 3, step 2).
+// N64 0x80122A48: state 0xA9, running toward the side ahead, or the one before it (dir - 1) when the
+// opponent's facing minus the side's angle is below 682 (signed, so not only when it faces that side),
+// 6 frames turning onto the side's angle, then the run proper (state 3, step 2).
 // No Mercy: state_A5_run_to_side (0x8010FD74). Same steps;
 // - walk_speed is called (w, 0, 2) where No Mercy passes one class (8);
 // - the flag set each frame is flags5c 0x800 (No Mercy flags80 0x20);
@@ -17,8 +18,8 @@ void state_A9_run_to_side(WrestlerCtx *ctx) {
     if (w->state_step == 0) {
         w->flags86 = (flags86::Directed | flags86::ToSide);
         w->dir = (s16)side_point(&ctx->self->point_120, ctx->self->facing, nullptr);
-        // the side's angle (0x80153C10, No Mercy's 0x8014D1D8): when the opponent faces within 682
-        // of it, take the side before it
+        // the side's angle (0x80153C10, No Mercy's 0x8014D1D8): when the opponent's facing minus it is
+        // below 682 (signed), take the side before it
         if (angle_diff(ctx->rec_a->facing, mem_s32(A_SIDE_ANGLES + 4u * (u32)(s32)ctx->self->dir)) < 682)
             ctx->self->dir = (s16)((u16)(ctx->self->dir - 1) & 3);
         f32 speed = walk_speed(ctx->self, 0, 2);
@@ -836,8 +837,8 @@ void state_94_illegal_return(WrestlerCtx *ctx) {
 // N64 0x80145840: places a wrestler for a scripted paired animation against another, by its state.
 // No Mercy: pair_scripted_place (0x80134420).
 // - One switch on the state with a shared tail instead of the if chain.
-// - No Mercy's wall placements (place_from_zone / place_from_zone_pair), the ringside-table climb,
-//   the whip into a corner and the shove / object / pickup / crowd / cage-climb / drag cases are
+// - No Mercy's wall placements (place_from_zone / place_from_zone_pair), the corner-steps climb,
+//   the head slam at a corner and the shove / object / pickup / crowd / cage-climb / drag cases are
 //   gone, and the wall states here slide to fixed coordinates by dir.
 // - step_vec.y is left alone (No Mercy zeroes it).
 // - A state with no case runs the tail on the caller's registers (No Mercy returns).
@@ -894,8 +895,8 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
         break;
     }
     case state::CornerTaunt:
-        // 0x1C, the corner taunt: 8 frames to 73.54 out of corner dir, facing the corner (the move's
-        // +0x1C word has 0x18) or out of it.
+        // 0x1C, the corner taunt: 8 frames to 73.54 out of corner dir, facing the ring centre (the move's
+        // +0x1C word has 0x18) or the corner.
         off.x = 0.0f;
         off.z = 73.5391083f;
         base.x = mem_f32(A_RING_CORNERS + 8u * (u32)(s32)w->dir);

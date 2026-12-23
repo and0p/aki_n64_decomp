@@ -20,7 +20,7 @@ Written by hand:
 Written by tools (rewritten on every run, never edit by hand):
 
 - `decomp`, `decompiled` (`full` / `partial`: an NM_UNDECOMPILED guard is left), `validated` (`recording` /
-  `none`: `none` when the notes say Unvalidated): `py tools/decomp/decomp_status.py`.
+  `none`: whether the frame-by-frame recordings, removed on 2026-12-14, checked it): `py tools/decomp/decomp_status.py`.
 - `gen_sets_states`, `gen_sets_modes`, `gen_plays_anims`, `gen_computed`, `gen_entered_from`: what the
   machine code sets, starts and is entered from (state setters, ai_set_mode and its weighted pick
   tables, wrestler_set_anim), `gen_computed` naming the kinds it also sets through a value the analysis

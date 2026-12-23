@@ -2,6 +2,7 @@
 // per slot at *0x80106128, reloaded over a few frames when the selection changes), the move-list tables (files 104,
 // 105 and 495, the 176 move-set slots and their category lists) and the bit packers of the move set (176 slots,
 // 168 bytes) and of a 54-field profile record (20 bytes).
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_ovla_12.h"
 #include "nm_libultra.h"
@@ -21,8 +22,6 @@ namespace {
 
 enum : u32 {
     // Main segment.
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context (3 in story / entrances; 2 here gives shorter reloads)
-    A_KEEP_FLAG20 = 0x800A8970,    // u8: zeroed before wrestler_model_build (nm_main_appearance: keeps flag 0x20)
     A_SLOT2_KIND = 0x8009ED1C,     // u32 0-5: which screen / overlay of the 0x80106760 slot runs (see preview_frame)
     // ovl_a data / bss.
     A_PREVIEW_RECS = 0x80106128,   // u32: base of the four 792-byte preview records (one per slot)

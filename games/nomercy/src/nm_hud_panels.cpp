@@ -21,8 +21,8 @@ enum : u32 {
     // u16 / f32 tables by panel place (0-3), in the overlay's data.
     A_FRAME_X = 0x80144BD0,    // 48, 48, 335, 335
     A_FRAME_Y = 0x80144BD8,    // 20, 203, 20, 203
-    A_FACE_X = 0x80144BE0,     // 45, 45, 332, 332
-    A_FACE_Y = 0x80144BE8,     // 35, 194, 35, 194
+    A_NAME_X = 0x80144BE0,     // 45, 45, 332, 332
+    A_NAME_Y = 0x80144BE8,     // 35, 194, 35, 194
     A_MARK_X = 0x80144B78,     // 142, 142, 276, 276
     A_BADGE_X = 0x80144BF0,    // 106, 106, 373, 373
     A_BAR_DX = 0x80144BF8,     // 29, 29, -26, -26 (the bar's x = badge x - this)
@@ -238,8 +238,8 @@ void hud_slots_layout() {
         style.r = style.g = style.b = style.a = 255;
         hud_text(A_FRAME_NODES + 220 * i, A_FRAME_SPRITES + 52 * i, &style);
         // The name keeps the first call's anchors and colour.
-        style.x = (s16)mem_u16(A_FACE_X + 2 * (mem_u8(rec) & 3));
-        style.y = (s16)mem_u16(A_FACE_Y + 2 * (mem_u8(rec) & 3));
+        style.x = (s16)mem_u16(A_NAME_X + 2 * (mem_u8(rec) & 3));
+        style.y = (s16)mem_u16(A_NAME_Y + 2 * (mem_u8(rec) & 3));
         style.scale_x = 0.95f;  // 0x3F733333
         style.scale_y = 0.6f;   // 0x3F19999A
         hud_text(A_NAME_NODES + 220 * i, A_NAME_SPRITES + 52 * i, &style);
@@ -284,7 +284,7 @@ void hud_slots_layout() {
 // - Step 7, marker (node 0x80155198): hidden while a result is up (0x801594D0). Cage / ladder (g_match_type
 //   0x110000): shown 2 frames in 6 (counter 0x801532C4 % 6 >= 4) while the slot reaches for the prize or climbs over
 //   the cage top (slots_in_state_c4 bit slot or slot + 4). Otherwise shown on 8 frames of 16 (counter & 8 clear)
-//   while apron_walk_dpad and s16 0x800A8968 is below 10.
+//   while illegal_man_may_be_in_ring and s16 0x800A8968 is below 10.
 // - Last, the counter 0x801532C4 counts up.
 void hud_panels_draw(s32 unused) {
     (void)unused;
@@ -486,7 +486,7 @@ void hud_panels_draw(s32 unused) {
         bool show = false;
         if (mem_s16(A_RESULT_SHOWN) == 0) {
             if (!(g_match_type & (match_type::Cage | match_type::Ladder))) {
-                if (!(mem_u32(A_PANEL_FRAME) & 8) && apron_walk_dpad((s32)slot) &&
+                if (!(mem_u32(A_PANEL_FRAME) & 8) && illegal_man_may_be_in_ring((s32)slot) &&
                     mem_s16(A_ARENA_ID) < arena_id::FirstBackstage)
                     show = true;
             } else {

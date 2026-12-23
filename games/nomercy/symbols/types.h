@@ -27,9 +27,8 @@ struct MoveRecord {
     s8   bleed_class;         /* +0x09: move_aftermath_check / chance_roll kind 4: bleeding (World Tour's f07) */
     s8   tko_class;           /* +0x0A: move_aftermath_check: the TKO stagger (World Tour's f08) */
     s8   region;              /* +0x0B: the attacker's body region the move uses (0-4): its condition and strength (attrs +0x0A + it) go into the damage (apply_damage) */
-    s8   hit_kind;            /* +0x0C: the defender's body region hit (0-4): indexes its defence attrs +0x0F and region[] (weakest_region, not for 4; the submission test in state 0x49) */
-    s8   test_kind;           /* +0x0D: the first of the three attacking-joint bytes (+0x0D-0x0F): 1-based joint numbers, or for strike kinds 5-16 / 28 / 31 indices of the joint lists at 0x80146844 */
-    u8   _unk0e[2];           /* +0x0E: the second and third attacking-joint bytes, read with +0x0D by strike_hit_test, grapple_attempt_target and ai_mode_47_block_dive */
+    s8   hit_region;            /* +0x0C: the defender's body region hit (0-4): indexes its defence attrs +0x0F and region[] (weakest_region, not for 4; the submission test in state 0x49); was hit_kind until 2026-12-21 */
+    s8   attack_joints[3];    /* +0x0D: the three attacking joints: 1-based joint numbers, or for strike kinds 5-16 / 28 / 31 indices of the joint lists at 0x80146844. Read by strike_hit_test, grapple_attempt_target and ai_mode_47_block_dive; was test_kind and _unk0e until 2026-12-21 */
     s8   aim;                 /* +0x10: dive_aim, state 0x5A */
     s8   reaction;            /* +0x11: reaction kind 0-6 (strike_land's switch, the TKO check's table, 0x2D, 0x90) */
     u8   region_damage[5];    /* +0x12: damage to each of the five regions */
@@ -39,7 +38,7 @@ struct MoveRecord {
     u8   alt_damage;          /* +0x1B: damage used instead when def +0x31E matches move_check */
     s16  move_check;          /* +0x1C */
     u8   _unk1e[2];           /* always 0 (padding) */
-    u32  flags;               /* +0x20: 0x01 reversible, 0x2000 not reversible by 159 / 161, 0x8000 (flags8c 0x01; preferred by the CPU), 0x600 'partner busy', 0x8000000 damage does not lower health_max; 0x10, 0x80000, 0x1000000 tested by states */
+    u32  flags;               /* +0x20: 0x01 reversible, 0x2000 not reversible by 159 / 161, 0x8000 (flags8c 0x01; preferred by the CPU), 0x600 'partner busy', 0x8000000 damage lowers neither health nor health_max; 0x10, 0x80000, 0x1000000 tested by states */
 };
 
 struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
@@ -47,14 +46,14 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s32  slot_d;              /* ? a slot index, copied to WrestlerCtx.slot_d */
     s32  opponent;            /* slot it is working on (tag: the other team's legal man) */
     s32  partner;             /* partner's slot. Tag: the other of its team; type 0x1000: its ally's (slot | 2), and for an ally in slots 2-3 slot & 1; its own when it has none */
-    s32  runner_slot;         /* +0x10: the downed wrestler it leaps over (0x9E, set by input_run; 0x9F, set by run_target_downed): those states read that slot's record; state_01_stand resets it to -1 (code 2026-11-02) */
+    s32  leap_over_slot;         /* +0x10: the downed wrestler it leaps over (0x9E, set by input_run; 0x9F, set by run_target_downed): those states read that slot's record; state_01_stand resets it to -1 (code 2026-11-02); was runner_slot until 2026-12-21 */
     s32  state;               /* action state, index into g_state_handlers */
     s32  state_step;          /* step within the state */
     s32  prev_state;          /* the state before this one */
     s32  prev_step;           /* the step it left prev_state at */
     s32  facing_to_opponent;  /* ? set every frame from point_120 of itself and of the opponent */
     s32  run_dir_copy;        /* +0x28: the run's direction, copied by state_03_run when the run starts (code 2026-11-02) */
-    s32  lockup_facing;       /* +0x2C: the facing a lock-up turns to (grapple_anim_defender / grapple_defender_anim); lockup_slide_in sets facing to it when the slide ends */
+    s32  lockup_facing;       /* +0x2C: the facing a lock-up turns to (grapple_anim_attacker / grapple_defender_anim); lockup_slide_in sets facing to it when the slide ends */
     s32  pair_slot;           /* the paired wrestler's slot while a pair move runs; -1 after wrestler_unpair */
     s32  pair_slot2;          /* ? also set to -1 by wrestler_unpair */
     s32  damage_hist_pos;     /* +0x38: the current entry (0-29) of the damage history (+0x344): damage_history_tick moves it on once a second and clears that entry (code 2026-11-02) */
@@ -88,7 +87,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     u16  end_flags;           /* +0x94: why this wrestler lost a fall, read by match_end: 0x08 pinned (count of 3), 0x10 out over the top: set by state_01_stand when it stands on the floor under g_match_rules 0x400 (the battle royal / Rumble rule; also sets flags80 0x01 and drops the input), result 0x80000 in match_end, 0x20 submitted (ground hold 0x49), 0x40 TKO, 0x100 last one standing: set on itself by state_01_stand when it has flags_f1 0x10 (entered under elimination rules or by a run-in) and every other slot is on the floor with end_flags 0x01, without flags_f1 0x01 and not in state 0xA3 (code; the bell sounds), so the flags also mark a winner, 0x200 a fall called by the guest referee, 0x400 disqualified (strike_dq_check, guest_referee_call), 0x800 lost the ladder match (the opponent grabbed the prize, state 0xBD), 0x1000 the opponent escaped the cage (set by state_C5_cage_escape, code); 0x01 / 0x04 by match_record_fall */
     u16  partner_flags80;     /* copy of the partner's flags80, made by wrestler_update */
     u16  dpad_held;           /* +0x98: cleared every frame; state_01_stand stores walk_step's result here: the d-pad direction bits (0xF00) of the walls keep_in_bounds pushed the wrestler off (wall +0x26), so the place checks (climbing, apron moves, weapons, the cage) only run against a wall (code 2026-11-02); weapon grabs and AI modes read it */
-    u16  climb_target;        /* +0x9A: the directions a push may move it along the wall it is working at (wall_push_mask: 0x300 x, 0xC00 z, 0xF00 both), for wrestler_move_step_b and the choice of wall set; states 0x0D, 0x6E, 0x6F, 0x71, 0x72, 0x9A, 0x9B */
+    u16  wall_push_dirs;        /* +0x9A: the directions a push may move it along the wall it is working at (wall_push_mask: 0x300 x, 0xC00 z, 0xF00 both), for wrestler_move_step_b and the choice of wall set; states 0x0D, 0x6E, 0x6F, 0x71, 0x72, 0x9A, 0x9B; was climb_target until 2026-12-21 */
     u16  state_flags;         /* zeroed by wrestler_set_state; per-state flag bits (0x02, 0x04, 0x10 in state_69) */
     s16  slot;                /* its own slot index (the pair setters copy it into the partner's pair_other / opponent); also indexes the last-animation table at 0x801593A0 */
     s16  roster_id;           /* who is in this slot (-1 = empty); run_in_try copies a side's ally_id here (0x0601 for P2's ally, RAM) */
@@ -106,7 +105,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s16  run_timer;           /* +0xB8: ? the run's frame event uses it; standing and 0x31 clear it */
     s16  pin_count;           /* pins taken this match: state_45_pin_defender adds 1 after each escape_time op 1, wrestler_reset clears it; each one adds 2 frames to the next pin's escape time (code) */
     s16  run_counter;         /* +0xBC: ? the run states (0x03, 0x04, 0xA5) count it; standing and 0x31 set -1 */
-    s16  finisher_heat;       /* +0xBE: the last hit's damage: wrestler_add_health modes 0 and 2 store |amount|; escape_time op 0 sets 180 when flags8c 0x800 (Beaten); escape_time uses it (op 0 x 3, op 1 through the bands at 0x801461E4) */
+    s16  last_damage;       /* +0xBE: the last hit's damage: wrestler_add_health modes 0 and 2 store |amount|; escape_time op 0 sets 180 when flags8c 0x800 (Beaten); escape_time uses it (op 0 x 3, op 1 through the bands at 0x801461E4); was finisher_heat until 2026-12-21 */
     s16  hit_flash_timer;     /* +0xC0: hit_flash counts it down (flags_ee 0x20 while it runs), set by wrestler_add_health */
     u8   _unk0c2[2];
     u32  pickup_anims;        /* +0xC4: state_38_pickup_attacker's place in its animation row, an N64 address (0x8014DC50 / 0x8014DC78; read as a timer until 2026-11-03) */
@@ -115,7 +114,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s16  dir;                 /* ? direction index into the angle table at 0x8014D1D8 */
     s16  down_count;          /* +0xCE: knockdowns since it last stood: state_31_down adds one each time, standing (0x01) clears it; each one takes 80 frames off the time down (escape_time op 0) */
     u16  aux_timer;           /* +0xD0: a frame counter states use for their own purposes: d-pad held in a lock-up (grapple_walk switches to walking at 7), the walk-in countdown in 0xBE, the referee count in 0xA6 */
-    s16  slide_frames;        /* +0xD2: state_BD_ladder_grab_prize uses it as the mash count for the prize (40 - spirit / 5); else: frames of the slide into a lock-up (6; grapple_anim_defender / grapple_defender_anim), counted by count_timer in lockup_slide_in; the cage and ladder grabs too */
+    s16  slide_frames;        /* +0xD2: state_BD_ladder_grab_prize uses it as the mash count for the prize (40 - spirit / 5); else: frames of the slide into a lock-up (6; grapple_anim_attacker / grapple_defender_anim), counted by count_timer in lockup_slide_in; the cage and ladder grabs too */
     u8   _unk0d4[2];
     s16  move_link;           /* +0xD6: ? written by the pin states, move_chain_check and move_aftermath_check */
     s16  ally_id;             /* roster id of the wrestler who runs in for this one (run_in_try) */
@@ -128,7 +127,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     u8   fall_chance;         /* +0xE4: knockdown chance level for chance_roll kinds 16-18 (100 x this); set by the rope / corner / held states */
     u8   down_hits;       /* +0xE5: hits taken while down (state_63 adds 1 a hit; stays sitting only under 5); was down_hit_kind until 2026-12-20 */
     u8   ai_e6;               /* +0xE6: read by ai_decide_in_ring / ai_decide_backstage */
-    u8   weakest_region;      /* +0xE7: the weakest body region (apply_damage); picks hurt animations (anim_pick_hurt) */
+    u8   weakest_region;      /* +0xE7: the weakest body region (apply_damage); picks hurt animations (walk_anim_pick) */
     u8   run_in_e8;           /* +0xE8: read by state_A3_run_in */
     u8   flags_e9;            /* 0x08 CPU-controlled (Z + a C button toggles it, wrestler_tick); 0x02 slot may take a run-in (run_in_try); bits 1 / 2 / 4 tested by stand (0x03) and 0x00; RAM: 0x10 the two wrestlers, 0x0A the spare slots; in a guest-referee match 0x18 the wrestlers and 0x04 the guest referee's slot (2) */
     u8   flags_ea;            /* ? 0x80 tested on rec_c by the pin defender, 0x08 by 0x73 */
@@ -145,8 +144,8 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     u8   call_flags;          /* +0xF5: 0x01 the taunt 0x1B was started by the guest referee's C-left (input_c_left_held); cleared by wrestler_set_state */
     u8   stay_flags;          /* +0xF6: guest referee: 0x01 counting (0xA6), 0x0E at a hold (0xA7); 0x05 blocks strikes / grapples; cleared by wrestler_set_state */
     u8   flags_f7;            /* ? bits 0x0C cleared every frame, 0x01 cleared by wrestler_set_state */
-    u8   team_member;         /* +0xF8: which member of the slot's line-up is in now (code 2026-11-02): elimination_record moves it on after a fall (the next roster id from table 0x800BD4D0 by member; flags_f1 0x04 at the last one); falls_left shows team_size - team_member under g_match_type 0x4000000 */
-    u8   team_size;           /* +0xF9: end of the slot's line-up: one past its last team_member (the earlier slots' counts at 0x8009ED24 plus its own), set at match set-up */
+    u8   team_member;         /* +0xF8: which member of the slot's line-up is in now (code 2026-11-02): elimination_record moves it on after a fall (the next roster id from table 0x800BD4D0 by member; flags_f1 0x04 at the last one); falls_left shows team_end - team_member under g_match_type 0x4000000 */
+    u8   team_end;           /* +0xF9: end of the slot's line-up: one past its last team_member (the earlier slots' counts at 0x8009ED24 plus its own), set at match set-up; was team_size until 2026-12-21 */
     u8   _unk0fa[2];
     struct Vec3 pos;          /* position (x, y, z): ring_zone_of reads it; point_at_offset places a wrestler relative to the opponent's pos and facing */
     s32  tilt_x;              /* +0x108: with tilt_z the body's tilt in 1/4096 turns while on a ladder (location 0x08): model_pose_in_place passes both to model_animate, which turns them into the x and z angles of the model's rotation (code 2026-11-02) */
@@ -191,7 +190,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s16  hit_move_anim2_prev; /* +0x31E: the attacker's move_anim2_prev; apply_damage uses the alternate damage (+0x1B) when it equals hit_move.move_check */
     struct MoveRecord hit_move; /* +0x320: copy of the move record that hit it (hit_move_copy) */
     u32  damage_history;      /* +0x344: pointer to 30 (a, b) byte pairs; damage_history_ratio returns sum b / sum a, used by escape_time */
-    u32  zone_info;           /* +0x348: the arena collision segment the wrestler is against (code 2026-11-02): a quad of 4 s16 points, +0x18 the plane normal (floats), +0x24 the zone id (minus 1 becomes dir in 0xC8 / 0xCB), +0x26 / +0x28 flags (0x26: exit / direction bits, 0x28: 0x10 ring edge, 0x40 weapons here, 0x100 a whip can slam a head into it (barrier, tables, ring sides from the floor, many backstage walls; not the ropes)), +0x2C the next segment; dword_8014D3B0[ring_zone] from state_01_stand, or the segment hit by move_hits_segment (which also writes +0x34C) */
+    u32  zone_info;           /* +0x348: the arena collision segment the wrestler is against (code 2026-11-02): a quad of 4 s16 points, +0x18 the plane normal (floats), +0x24 the zone id (minus 1 becomes dir in 0xC8 / 0xCB), +0x26 / +0x28 flags (0x26: exit / direction bits, 0x28: 0x10 ring edge, 0x20 something to take with C-left (crowd weapons, the ring steps), 0x40 an edge a loose object can be picked up over, 0x100 a whip can slam a head into it (barrier, tables, ring sides from the floor, many backstage walls; not the ropes)), +0x2C the next segment; dword_8014D3B0[ring_zone] from state_01_stand, or the segment hit by move_hits_segment (which also writes +0x34C) */
     u32  zone_info2;          /* +0x34C: of the two walls keep_in_bounds touched, the one faced less squarely (the same as zone_info when only one, or when move_hits_segment set them), code 2026-11-02 */
     u32  bounds_override;     /* +0x350: per-state collision set for keep_in_bounds (0 = by location), zeroed by wrestler_set_state */
     u32  grab_zone_info;      /* +0x354: copy of zone_info taken when a weapon grab starts (input_weapon_grab); state_8A reads the zone id at +0x24 */
@@ -212,7 +211,7 @@ struct ModelJoint {
     struct Vec3 prev_pos;     /* +0x24: pos of the frame posed before */
     u8   _unk30[0x18];
     struct Vec3 pt_a;         /* +0x48: the centre (mean) of the part's mesh vertices, in the node's space (model_part_bounds) */
-    struct Vec3 pt_a_world;   /* +0x54: pt_a in world space with x mirrored: the joint positions wrestler_joints_update copies, joint 1 the root model_animate anchors on an animation switch */
+    struct Vec3 pt_a_world;   /* +0x54: pt_a in world space with x mirrored: the part centres wrestler_joints_update copies as the wrestler's joint points, joint 1 the root model_animate anchors on an animation switch */
     struct Vec3 pt_b;         /* +0x60: a second point in the node's space */
     struct Vec3 pt_b_world;   /* +0x6C: pt_b in world space, x mirrored */
     f32  yaw;                 /* +0x78: rot.y plus the body's yaw (degrees) */
@@ -272,11 +271,11 @@ struct Object {
     s32  climber0;            /* +0x14: slot climbing side 0 of a ladder (type2 25), -1 free */
     s32  climber1;            /* +0x18: slot climbing side 1, -1 free */
     s32  _unk1c;
-    u16  flags;               /* 0 once picked up; 0x01 / 0x02 the object a move throws (object_spawn_for_move), 0x04 lying loose (RAM), 0x08 flying, 0x80 can hit while flying, 0x100 a standing ladder, 0x400 landed, 0x800 landing, 0x4000 falling (tested by block and 0xB8), 0x10 dropped (weapon_release 0, a thrown one that hit another object, a toppled ladder flying loose), 0x20 tossed aside (weapon_release 1, a failed catch; also the hanging prize), 0x8000 */
+    u16  flags;               /* 0 once picked up; 0x01 / 0x02 the object a move throws (object_spawn_for_move), 0x04 lying loose (RAM), 0x08 flying, 0x80 can hit while flying, 0x100 a standing ladder, 0x400 landed, 0x800 landing, 0x4000 falling (tested by block and 0xB8), 0x10 dropped (weapon_release 0, a thrown one that hit another object, a toppled ladder flying loose), 0x20 tossed aside (weapon_release 1, a failed catch; also the hanging prize), 0x8000 the ladder's legs are open (ladder_object_update) */
     u8   _unk22[0x22];
     struct Vec3 pos;          /* +0x44 world position */
     u8   _unk50[0x58];        /* +0x50 / +0x54 tilt angles, +0x5C yaw, +0x60-+0x68 velocity, +0x78 spin, +0x7C-+0x84 the velocity's change a frame, +0x94 spin change, +0x98 / +0xA0 forward and up speed of the object a move throws, +0x9C / +0xA4 their change (objects_update) */
-    struct Vec3 prev_pos;     /* +0xA8: not last frame's position but where it came loose (weapon_release: the wrestler's point_120; a thrown one that hit an object: its pos; a toppled ladder: 90 above its pos); object_fly tests walls from here while flags 0x30 */
+    struct Vec3 release_pos;  /* +0xA8: where it came loose (weapon_release: the wrestler's point_120; a thrown one that hit an object: its pos; a toppled ladder: 90 above its pos); object_fly tests walls from here while flags 0x30; was prev_pos until 2026-12-21 */
 };
 
 /* Controller state as pads_read (0x80005818) leaves it, 0x8009EDA0 + 12 * controller port; the
@@ -323,7 +322,7 @@ struct WrestlerCtx {
     u16 buttons;              /* input entry +0x00: buttons held (N64 bit order, B = 0x4000) */
     u16 pressed;              /* input entry +0x02: buttons newly pressed; handlers test A|B|L|R (0xC030), A (0x8000), R (0x10) */
     u16 in_0a;                /* input entry +0x0A: ? set from the press and kept one frame after release */
-    u16 in_0c;                /* input entry +0x0C: newly pressed this frame or the frame before (InputSlot.pressed2); grapple code tests A+B (0xC000) in it */
+    u16 in_0c;                /* input entry +0x0C: newly pressed this frame or the frame before (InputSlot.pressed2); grapple code tests A / B (0xC000) in it: either for a move, both for a finisher */
     u16 in_0e;                /* input entry +0x0E: buttons held the frame before (InputSlot.held_prev) */
     u16 _pad2a;
     struct Wrestler *self;                 /* pointer to this slot's g_wrestlers record */

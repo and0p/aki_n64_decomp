@@ -67,7 +67,8 @@ Specific to this tree:
 
 ## Docs
 
-`docs/match_state.md` (the in-match RAM layout), `moves.md` (move sets, the 24-byte move record, the
+`docs/README.md` (the index by topic, shared with the other games, and what each page holds),
+`match_state.md` (the in-match RAM layout), `moves.md` (move sets, the 24-byte move record, the
 animation lookup, the archive loader), `animation_states.md`, `grapples.md`, `match_options.md`,
 `movement.md`, `arena.md`, `frame_loop.md`, `strikes.md`, `knockdown.md`, `ai.md`, `tag_team.md`,
 `outside_ring.md`, `body_parts.md`, `match_end.md`, `ida_database.md` (building the IDA database),

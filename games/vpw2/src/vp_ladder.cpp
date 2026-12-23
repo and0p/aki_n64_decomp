@@ -5,8 +5,8 @@
 namespace vpw2 {
 
 // N64 0x80150738: the frame of the four loose objects.
-// No Mercy: objects_wrestler_contact (0x801442F8), wrongly paired: this is the object physics
-// (No Mercy's objects_update, 0x80140A84, which it resembles in its fly / bounce / move parts only).
+// No Mercy: objects_wrestler_contact (0x801442F8). Not the same function: this is the object physics (No Mercy's
+// objects_update, 0x80140A84, which it resembles in its fly / bounce / move parts only).
 // 64-byte records at 0x8016BF10: +0x00 / +0x04 / +0x08 cleared to -1 on removal, +0x0C a settle count, +0x10 flags,
 // +0x14 / +0x18 / +0x1C pos, +0x20 / +0x28 two tilt angles, +0x2C heading, +0x30 / +0x34 speed and its change,
 // +0x38 / +0x3C vertical speed and its change.
@@ -15,8 +15,8 @@ namespace vpw2 {
 //   - when both tilts are flat (0 or 0x800) the settle count runs (below 15 the speed change decays by
 //     1 / (15 - count), at 21 the object is removed);
 //   - else the tilts turn toward flat by 113.
-// - Moving (0x02 / 0x04): pos moves by the heading at the speed and the vertical speed; both speeds grow by their
-//   changes, held at least 1.0.
+// - Moving (0x02 / 0x04): pos moves by the heading at the speed and the vertical speed; both speeds then change by
+//   their changes and are kept at 1.0 or more.
 void objects_update() {
     for (s32 i = 0; i < 4; i++) {
         u32 rec = A_OBJECTS + 64u * (u32)i;

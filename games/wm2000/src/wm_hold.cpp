@@ -224,7 +224,7 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
         mash_count(w, 0, 0);
         if ((mem_u32(a->move + 0x1C) & 0x80) && ((g_match_rules & match_rules::FallsCountAnywhere) || (w->flags40 & flags40::InRing)) &&
             (w->flags_e9 & a->flags_e9 & flags_e9::Legal))
-            hud_caption_show(hud_caption::SubmissionHold);  // No Mercy ref_count_reset(4)
+            hud_caption_show(hud_caption::SubmissionHold);  // No Mercy hud_bell_message_set(4)
         w->state_step = (s16)(w->state_step + 1);
         return;
     }

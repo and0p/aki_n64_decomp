@@ -252,7 +252,7 @@ void object_hand_over(Wrestler *w, Wrestler *from) {
 }
 
 // N64 0x800F746C: state 0x6D, countering a strike with a timed R. The move:
-// - by counter_bits 0x2..0x200, 187..203 from slot_a (the highest bit winning);
+// - by counter_bits 0x2..0x200, 187, 189 ... 203 from slot_a's move set (the highest bit winning);
 // - else from slot 0x01, 183 or 184 at random;
 // - else 180 or the strong 181 (finisher_full_spirit_roll).
 // Moves with record flag 0x1000000 (+0x1C) slide on the spot; the others run the paired move step. Events 0x2480.
@@ -306,7 +306,7 @@ void state_6D_counter_strike(WrestlerCtx *ctx) {
 // N64 0x800F77C0: state 0x6F, taking a weapon off a swing.
 // - Step 0: the animation by counter_bits (0x22000: 7793, 0x4000: 7797, 0x48000: 7801, 0x10000: 7805, the
 //   last match winning), the pair placed and the stat counted.
-// - At the slide's and animation's end the weapon changes hands (object_hand_over) and the follow-up (the
+// - It slides in, and at the animation's end the weapon changes hands (object_hand_over) and the follow-up (the
 //   same choice, + 2: 7795 / 7799 / 7803 / 7807, mode 0) plays.
 // - Then the events 0x48.
 // No Mercy: state_66_counter_b (0x800E9DA8).

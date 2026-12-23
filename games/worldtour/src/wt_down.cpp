@@ -514,8 +514,8 @@ void state_56_knocked_over_top_rope_body() {
 }
 
 // N64 0x800CEDD0: which side of a lying wrestler `angle` (the approacher's facing to it) comes from.
-// - 2 from behind (1537 or more off).
-// - 0 head-on (within 512 of its facing).
+// - 2 from in front (1537 or more off).
+// - 0 from behind (within 512 of its facing).
 // - Else 3 / 1 by the sign.
 // - The sides swap by two for one lying face down (flags_lo FaceDown, 0x8000).
 // Revenge: cover_side_pick (0x800C9AC0). The face-down bit is flags_lo 0x8000 (Revenge 0x200000); the
@@ -551,7 +551,7 @@ s16 cover_side_pick(Wrestler *lying, s32 angle) {
 //   0x800F1BB0 counts up.
 // - Step 2: follows the attacker; at the end wrestler_settle_pose (match decided and out) or state
 //   0x27 with flags_hi 0x80000; in 0x38 also move_aftermath_check.
-// - Step 3 (the roll-up): 3184, the roller's hit.
+// - Step 3 (a dive landed on the pin): 3184, the diver's hit.
 // - Step 4: turns a quarter from the attacker's facing, then step 0 again with the rerun bit.
 // Revenge: state_39_pin_defender_body (0x800CA758).
 // - Step 0 clears a second per-slot clock (0x800F1BB0), uses escape_time with no SPECIAL roll, the
@@ -565,7 +565,7 @@ s16 cover_side_pick(Wrestler *lying, s32 angle) {
 // - Step 2: in 0x32 the match-decided-and-out case (g_match_flags 0x40 and flags_lo 0x100) settles by
 //   pose, else 0x27; in 0x38 also the attacker's move flags 4 and the floor, then move_aftermath_check
 //   (attacker, self, 2).
-// - Step 3 is 3184 with the roller's hit (g_cur_rec_c).
+// - Step 3 is 3184 with the diver's hit (g_cur_rec_c).
 void state_32_pin_defender_body() {
     Wrestler *w = g_cur_wrestler;
     Wrestler *o = g_cur_opponent;
@@ -692,7 +692,7 @@ void state_32_pin_defender_body() {
         return;
     case 3:
         wrestler_set_anim(w, 3184, 1);
-        apply_damage(g_cur_rec_c, g_cur_rec_c, w);  // the roller's hit (World Tour's g_cur_partner)
+        apply_damage(g_cur_rec_c, g_cur_rec_c, w);  // the diver's hit (World Tour's g_cur_partner)
         w->state_step++;
         return;
     case 4: {

@@ -7,7 +7,7 @@ namespace vpw2 {
 
 // N64 0x80014730: sets up wrestler `slot`'s model for roster `name` / `bank` (the costume).
 // No Mercy: wrestler_model_load (0x800140B4). Much shorter: 25 render nodes (No Mercy 28); pool sizes 800 / 1192
-// (No Mercy 900 / 1300); no name-bank store, no context-2 appearance overrides, no blood-off copy, no face-buffer
+// (No Mercy 900 / 1300); no name-bank store, no context-2 appearance overrides, no area-reload copy, no face-buffer
 // frees and no draw flag; the first-call reset clears two 25-entry per-slot arrays No Mercy does not have, and
 // lacks No Mercy's slot-indexed face-buffer bug.
 // - The first call (u16 0x8004088C non-zero, cleared here) resets every slot i 0-3: the two name halfwords -1, byte
@@ -65,8 +65,9 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     limb_shadows_init(0x8007AF70 + 4400u * (u32)s, 0x80079F30 + 1040u * (u32)s);  // secondary nodes / parts
 }
 
-// N64 0x80014F24: sets the draw-mode byte (+24) of the slot's render nodes 1-24 to `mode` (0x80 hides); node 20 is
-// forced to 0x80 when its word +0 is 0. Then the secondary nodes 1-19 (0x8007AF70 + 4400 x slot) copy their model
+// N64 0x80014F24: sets the draw-mode byte (+24) of the slot's render nodes 1-24 to `mode` (bit 0x80 hides;
+// wrestler_model_visible passes node 1's byte with that bit set or cleared); node 20 is forced to 0x80 when its word
+// +0 is 0. Then the secondary nodes 1-19 (0x8007AF70 + 4400 x slot) copy their model
 // node's byte where 0x8003FF24[k] is non-zero, else get 0x80.
 // No Mercy: wrestler_nodes_mode_set (0x80014E44). 25 nodes a slot (No Mercy 28, nodes 1-27); node 4 is not forced
 // to 0x80; node 20's test reads its word +0.

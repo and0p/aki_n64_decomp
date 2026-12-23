@@ -5,7 +5,7 @@
 namespace revenge {
 
 // N64 0x800E2230: where w's held object strikes from, out of its probe points.
-// No Mercy: weapon_tip_point (0x80142730). The object is the slot's byte at 0x800F99A0 (No Mercy's
+// No Mercy: weapon_mid_point (0x80142730). The object is the slot's byte at 0x800F99A0 (No Mercy's
 // held_obj); y is not the lowest probe but half the near-far distance, which is not returned; the middle
 // is near + (far - near) * 0.5; no initial points.
 // - The probe points: the object model record at 0x8007E010 (92 bytes each, count at +1, probes at

@@ -9,7 +9,7 @@ of `games/worldtour/docs/match_state.md` (rear hold 4804, lying at the end of
 
 Tool: `tools/rom/worldtour_models.py ROM anim ID [--frames]` prints a decoded animation, and
 `viewer OUT.html` builds the previewer (see the end of this file). Function and table names
-below are in `symbols/wcw/models.toml`.
+below are in `games/worldtour/symbols/models.toml`.
 
 ## Skeleton (code: `models_init`, `model_build_skin`)
 
@@ -125,7 +125,7 @@ last) decodes keyframe `f/2 + 1` and moves every joint halfway toward it
 When a new animation is started with `wrestler_set_anim` flag bit 1 (value 2), its first 5
 frames blend from the previous pose with weights 0.75, 0.6, 0.45, 0.3, 0.15
 (`model_blend_prev`, table `0x8002D410`). Flag bit 0 keeps the pelvis in place across the
-switch; see `games/worldtour/docs/animation_states.md`. A host decomp needs this
+switch; see `games/worldtour/docs/animation_states.md`. A host port needs this
 for frame-exact poses.
 
 Whether one animation frame equals one 30 Hz match tick has not been checked against a live
@@ -135,7 +135,7 @@ run; the previewer assumes it does.
 
 32 bytes per animation (`g_anim_meta`, indexed by `id − 2901`). Bytes 0–15 feed
 `anim_player_set` (location class, reversal window, etc., see `AnimPlayer` in
-`symbols/wcw/types.h`). Bytes 16–31 are the animation's **frame events**, below.
+`games/worldtour/symbols/types.h`). Bytes 16–31 are the animation's **frame events**, below.
 
 ### Frame events (bytes 16–31)
 
@@ -201,6 +201,6 @@ frame 20.
   world joint positions and the root position, so the drawn model may be the mirror image of
   the raw data; the previewer has a toggle.
 - ~~The per-wrestler scale table and its units.~~ Read 2026-11-01: five floats at `0x8002E5B0`
-  (1.0, 0.98, 1.02, 1.04, 1.03), a plain uniform multiplier; `sub_8000B8B0` picks the entry from
-  bits 12–14 of the costume descriptor and `sub_80009CA4` applies it to the root node.
+  (1.0, 0.98, 1.02, 1.04, 1.03), a plain uniform multiplier; `model_size_scale` picks the entry from
+  bits 12–14 of the costume descriptor and `model_scale_apply` applies it to the root node.
 - What the sound ids in the frame events sound like (needs the audio bank).

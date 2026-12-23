@@ -516,7 +516,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F1368
 name = "state_35_dazed"
-desc = "State 0x35, dazed on its feet after a get-up: the dazed idle (or leaning on the ropes on the apron), walkable and timed-pressable, until recover_tick or the match's end wakes it (6295 / 6297)."
+desc = "State 0x35, dazed on its feet after a dazed get-up or an animation that ends in pose 4: the dazed idle (or leaning on the ropes on the apron), walkable and timed-pressable, until recover_tick or the match's end wakes it (6295 / 6297)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E848C, method = "table line-up, the functions paired by call graph (score 1.10)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1764,7 +1764,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4BD0
 name = "state_AB_cage_climb_start"
-desc = "Handler of state 0xAB, starting to climb the cage: passes the context block to its body 0x800F842C (still state_AB_cage_climb_start_body), which places the wrestler at the wall, plays 6534 / 6535 and counts presses to win the climb."
+desc = "Handler of state 0xAB, shaking the cage wall at a climber: passes the context block to its body 0x800F842C (still state_AB_cage_climb_start_body), which places the wrestler at the wall, plays 6534 / 6535 and counts presses to shake the climber."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EB334, method = "decompiled against it (games/wm2000/src/wm_ladder.cpp)", status = "likely" }
 name_basis = ["code"]

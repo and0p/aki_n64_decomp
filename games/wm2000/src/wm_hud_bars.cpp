@@ -80,8 +80,8 @@ s32 hud_name_plate(const u32 *nodes, f32 y, s32 step) {
 // slots each (220-byte nodes, the record pointer at +0x14): 0x80156A90 (+0x14 = 0x80156AA4, by the address shift
 // No Mercy's panel frame nodes A_FRAME_NODES) and 0x80157B18 (+0x14 = 0x80157B2C, No Mercy's spirit bar nodes
 // A_BAR_NODES).
-// No Mercy: hud_message_tick (0x800DDAB4) is the wrong pair: this is No Mercy's hud_panels_show (0x800DFDCC), whose
-// third node set (the name nodes, 0x80155B64) has no counterpart here; the next function, 0x800E9164, is already
+// No Mercy: hud_message_tick (0x800DDAB4). Not the same function: this is No Mercy's hud_panels_show (0x800DFDCC),
+// whose third node set (the name nodes, 0x80155B64) has no counterpart here; the next function, 0x800E9164, is already
 // named hud_panels_hide.
 void hud_panels_show() {
     for (u32 i = 0; i < 4; i++) {
@@ -108,7 +108,7 @@ void hud_panels_show() {
 //   a move (any of bits 0x070000FF): frames from bits 26-24 (n: 0 jumps there now, else 4n - 3), alpha bits 7-0,
 //   x = bits 23-16 times 2, y bits 15-8; bit 28 restarts the x scale at 4.0, bit 29 the y scale at 3.0; the word is
 //   kept in quad +0;
-//   a sound (bits 29-27 all set): sfx_play(bits 21-8); bit 22 sets that voice's volume to 30;
+//   a sound (bits 29-27 all set): sfx_play(bits 21-8); bit 22 sets that voice's reverb to 30;
 //   otherwise a texture change: bits 23-8 the file id, loaded only once the quad's node is hidden: a shown node is
 //   hidden instead and the script waits for the next frame.
 // - With the script at its end and no quad active, the message is cleared.
@@ -204,7 +204,7 @@ void hud_messages_play() {
         }
         if ((cmd & 0x38000000) == 0x38000000) {
             // A sound: sfx_play bits 21-8; bit 22 of the word at the message pointer then sets the returned voice's
-            // volume to 30 with audio_sfx_start.
+            // base reverb to 30 with audio_sfx_start.
             s32 voice = sfx_play((s32)((cmd << 10) >> 18));
             if (mem_u32(mem_u32(A_MSG_PTR)) & 0x00400000)
                 audio_sfx_start(voice, 30);

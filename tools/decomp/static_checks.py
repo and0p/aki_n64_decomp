@@ -24,7 +24,7 @@ and games/nomercy/src/*.cpp.
    (missing branch, or behind NM_UNDECOMPILED), or one the decomp sets that the binary never does (a
    wrong transition); (b) "Entered through the state setters from:" lists in desc vs the binary's
    callers; (c) states / modes nothing sets; (d) a handler named state_XX that is not the handler
-   of XX; (e) status "confirmed" next to hedging words or an Unvalidated note; (f) animations a
+   of XX; (e) status "confirmed" next to hedging words or validated = "none"; (f) animations a
    state plays with no viewer tag in anim_tags.json, and animation numbers a desc mentions that
    the handler never plays; (g) IDA fragments; (h) protos against how callers use v0 / f0 and how
    the callee reads float argument registers; (i) field widths (field_check.py): each load / store
@@ -180,6 +180,24 @@ def meet(a, b):
     return {r: join(v, b.get(r, DYN)) for r, v in a.items() if r in b}
 
 
+def zero_test(w):
+    """beq / bne (+likely) of a register against zero -> (register, whether taken means zero), else None."""
+    op, rs, rt = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+    if op not in (4, 5, 20, 21) or (rs == 0) == (rt == 0):
+        return None
+    return rs or rt, op in (4, 20)
+
+
+def after_zero_test(R, reg, is_zero):
+    """The register values on one side of a zero test of `reg`."""
+    v = R.get(reg, DYN)
+    if is_zero:
+        v = ZERO if v == DYN else v & ZERO
+    elif v != DYN:
+        v = v - ZERO
+    return {**R, reg: v}
+
+
 def scan_function(img, start, size):
     """[(pc, callee, {reg: value or DYN})] for each jal in the function."""
     end = start + size
@@ -259,10 +277,15 @@ def scan_function(img, start, size):
                 pend = (pc, d[1])
             elif d[0] == "callr":
                 pend = (pc, None)
+        test = zero_test(img.u32(tail)) if tail is not None else None
         for s in set(succ[lead]):
             out = R
             if before_delay is not None and s == blocks[lead][-1] + 4:
                 out = meet(before_delay, R) if s == insns[tail][1] else before_delay
+            if test and insns[tail][1] != blocks[lead][-1] + 4:  # each side knows how the test came out
+                delay = insns[blocks[lead][-1]]
+                if out is before_delay or delay[0] not in ("set", "clobber") or delay[1] != test[0]:
+                    out = after_zero_test(out, test[0], (s == insns[tail][1]) == test[1])
             new = meet(entry[s], out)
             if new != entry[s]:
                 entry[s] = new
@@ -804,8 +827,8 @@ def main():
     # (e) status vs hedges
     for addr, s in sorted(syms.items()):
         st, desc, notes = s.get("status", ""), s.get("desc", ""), s.get("notes", "")
-        if st == "confirmed" and notes.startswith("Unvalidated"):
-            report["e. confirmed but Unvalidated (no recording reaches it)"].append("%s %s" % (s["_file"], s["name"]))
+        if st == "confirmed" and s.get("validated") == "none":
+            report["e. confirmed but validated = none (not checked against a recording)"].append("%s %s" % (s["_file"], s["name"]))
         elif st == "confirmed" and HEDGES.search(desc):
             w = HEDGES.search(desc).group(0)
             report["e. confirmed but the desc hedges"].append("%s %s: '%s'" % (s["_file"], s["name"], w))

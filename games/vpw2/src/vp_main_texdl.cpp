@@ -22,7 +22,7 @@ static inline s32 clamp0(s32 v) { return v & (~v >> 31); }
 // other value emits no loads) into the list at *dl as a grid of block_w x block_h tiles covering texels
 // [s_start, s_end) x [t_start, t_end), drawn at screen (x, y). Per tile, when siz is 0-2, seven load commands
 // (56 bytes): G_SETTIMG (4-bit: width / 2 as 8-bit texels), G_SETTILE load tile 7, G_RDPLOADSYNC, G_LOADTILE of
-// the tile grown by one texel up / left (clamped at 0) and clipped (unsigned) to s_end - 1 / t_end - 1,
+// the tile grown by one texel on each side (from 0 at least, to s_end - 1 / t_end - 1 at most, unsigned),
 // G_RDPPIPESYNC, G_SETTILE tile 0, G_SETTILESIZE. Then G_TEXRECT clipped to 480 x 240, G_RDPHALF_1 with the tile's
 // s / t origin ((s - 0.5) * 32, (t - 0.5) * 32 in 10.5) and G_RDPHALF_2 (dsdx = dtdy = 1.0): 24 bytes.
 // No Mercy: dl_textured_rect (0x8000F3B0). No difference found (the 0.5 double is at 0x8004AA30 here).
@@ -265,7 +265,8 @@ void node_free_buffers(u32 node) {
 // N64 0x8000FEB0: frees a 52-byte sprite / part record in use (+0 nonzero; +0 cleared).
 // No Mercy: sprite_free (0x80010034). No difference found.
 // - +16 (one block holding the buffers) set: free it, clear +16, +20, +24, +28.
-// - Else +20, +24, +28 in turn: each set one is freed unless +48 marks them shared, then cleared.
+// - Else +20, +24, +28 in turn: each set one is freed unless they came from a pool
+//   (+48), then cleared.
 // - Then the texture (+32) and palette (+36) are freed and cleared when set.
 void sprite_free(u32 sprite) {
     if (mem_u8(sprite + 0) == 0) return;
@@ -428,7 +429,7 @@ void vtx_set_xy(u32 vtx, s16 x, s16 y, u16 s, u16 t, u8 r, u8 g, u8 b, u8 a) {
 // - Per part: the two cached files (+32, +36) are released (inline here: the same code as texture_release_shared, which is
 //   called for it).
 // - A part in use (+0 non-zero) is marked unused; with a buffer at +16 that is freed and +16..+28 cleared; else
-//   +20, +24 and +28 are freed when +48 is 0 (shared otherwise: only the pointer is cleared).
+//   +20, +24 and +28 are freed when +48 is 0 (otherwise they came from a pool: only the pointer is cleared).
 // - Then +32 and +36 are freed if still set (they are 0 by now) and cleared.
 // - count is tested for 0 first; the loop runs while the part address is below parts + 52 x count (unsigned).
 void scenery_object_free(u32 parts, u32 dl, s16 count) {

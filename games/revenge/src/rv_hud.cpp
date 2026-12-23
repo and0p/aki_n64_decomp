@@ -6,7 +6,7 @@ namespace revenge {
 
 // N64 0x8009075C: binds an already loaded texture to a sprite record: the (image, palette) pointer pair at `xy` is
 // put in it for one texture_load_bind call (main segment), then cleared again.
-// No Mercy: node_set_xy (0x800DC818). The pair is at sprite +24 / +28 (No Mercy +32 / +36); the bind is
+// No Mercy: sprite_pair_bind (0x800DC818). The pair is at sprite +24 / +28 (No Mercy +32 / +36); the bind is
 // a direct texture_load_bind(node, 0, 0) call.
 void node_set_xy(u32 node, u32 xy) {
     mem_w32(node + 24, mem_u32(xy));
@@ -62,7 +62,7 @@ void hud_count_show(s16 count) {
 // N64 0x8009678C: hides the count-out digits and their shadows, unless the count has reached its end (20
 // when the byte at 0x8007F0D1 is 1, else 10); clears the count; then ends the count display
 // (hud_count_reset) when it is showing kind 6 (the count-out).
-// No Mercy: hud_countout_show (0x800E0F14).
+// No Mercy: hud_countout_hide (0x800E0F14).
 // - The end test reads u8 0x8007F0D1 == 1 (No Mercy's A_COUNTOUT_OPTION == Twenty).
 // - Digit nodes 0x800E80C8 / shadows 0x800E8280, 220 apart.
 // - Adds the hud_count_reset call.
@@ -563,7 +563,7 @@ void hud_count_show_n(s32 requested_kind) {
     mem_w16(A_HUD_CAPTION_FLAGS, 0);
 }
 
-// N64 0x8009791C: the count display for pins and holds: hud_count_show_n(8) written out (kind 8 at entry 0 when
+// N64 0x8009791C: the count display for the rope break: hud_count_show_n(8) written out (kind 8 at entry 0 when
 // the option 0x800F9AA2 is on, else hud_count_reset); then message 0 (hud_message_show) and sound 78.
 void hud_submission_message() {
     if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {

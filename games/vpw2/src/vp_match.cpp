@@ -34,8 +34,8 @@ void match_main() {
 // - there is no 0x2000000 audio_voices_set(3, 4) and no match_unload;
 // - the start calls audio_voices_set(3, 2) once (No Mercy four times) and nullsub_1(0x8009D5D4).
 // The loop's state is in locals (registers), not globals.
-// - Start: music off (fade 2), audio_voices_set(3, 2), four gfx_sync_reset, the pads (rumble_reset(0), mode 15),
-//   match_load, scene_setup(0), match_setup, the pause menu.
+// - Start: music off (fade 2), audio_voices_set(3, 2), four gfx_sync_reset, the pads (rumble_reset(0),
+//   read mask 15: all four ports), match_load, scene_setup(0), match_setup, the pause menu.
 // - Each frame: pads_read; while not paused the opening white fade (unless 0x80000) and, once match flag 0x80 is
 //   set, the fade to white that ends the loop, then match_tick.
 //   - The pause menu (3 restart, 5 quit, any result > 2 starts the 60-frame end timer).
@@ -221,10 +221,10 @@ void match_tick_stub(s32) {}  // match_tick passes it the s16 at 0x8015DBAE
 //   (0, 400, 0), the view angle 0 and the camera floats at 0x8015D910-0x8015D940;
 // - the ropes, the ring (the wrestler count and the arena 0x800B5D14), the HUD, the barrier;
 // - for all four slots a model (wrestler_model_load with the name 0x80175124 when > 0, else 1 with bank 0; the bank from
-//   0x800A35B8, 0 when negative), the camera's joint mirror cleared, the floor snap and node tree, the model pose;
-//   slots with name < 0 are then hidden;
-// - then the white fade quad (alpha 0x8015D803), voices, 0x800EAA28 with the slot count, the results screen,
-//   0x80016B54 and 0x80016DC4.
+//   0x800A35B8, 0 when negative), the slot's placement point (A_SLOT_POINTS) cleared, the floor snap and node tree,
+//   the model pose; slots with name < 0 are then hidden;
+// - then the white fade quad (alpha 0x8015D803), the rumble patterns cleared, the HUD (match_hud_init 0x800EAA28,
+//   with the slot count), the text layer, the sound banks (sfx_bank1_load 0x80016B54, voice_banks_load 0x80016DC4).
 void match_setup() {
     if (mem_u8(0x800A4055) == 1)
         mem_w16(A_TLUT_GREYSCALE, 1);
@@ -278,7 +278,7 @@ void match_setup() {
         }
         s32 slot = (s16)i;
         for (u32 k = 0; k < 5; k++)
-            mem_w32(A_SLOT_POINTS + 20 * i + 4 * k, 0);  // the camera's joint mirror (No Mercy's A_JOINT_MIRROR)
+            mem_w32(A_SLOT_POINTS + 20 * i + 4 * k, 0);  // the slot's placement point (No Mercy's A_SLOT_POINTS)
         wrestler_model_load(slot, (s16)name, mem_s16(A_MODEL_BANK + 2 * i));
         u32 nodes = A_MODEL_NODES + 5500 * i;  // the slot's model nodes (No Mercy's A_MODEL_NODES)
         camera_floor_snap(nodes, A_SLOT_POINTS + 20 * i);
@@ -339,8 +339,8 @@ void match_free() {
 // - One name array (No Mercy two) and no banks, and the records are not cleared.
 // - Eight files (630, 632, 634-639) to fixed addresses (No Mercy ten, one into the move records).
 // - Per slot no attrs pointer and no wrestler_set_size.
-// - The tag rule is type 0x100 alone (No Mercy (0x11000) == 0x1000 without 0x80000) and compares only the name,
-//   without the bank or rule 0x400000.
+// - The ringside-ally test is type 0x100 (Singles) alone (No Mercy (0x11000) == 0x1000 without 0x80000) and compares
+//   only the name, without the bank or type 0x400000.
 // - No slot-3 0x20000 rule; no falls, fall times, tallies, elimination masks or result flags.
 // Steps:
 // - The match RNG seeded from rng_main, skipping (sum of the four name ids & 31) draws.
@@ -351,8 +351,8 @@ void match_free() {
 // - Under rule 0x10000: rules 0x720 cleared and 7 set, 0x8009C1C0 / 0x800A4050 cleared, rule 0x02 cleared when
 //   0x800A4048 is 0 and 0x01 when 0x800A2430 is 0.
 // - The name ids per slot (0x80175124), the files 630, 632 and 634-639, match_load_wrestlers.
-// - Per slot: flags_e9 / flags_f1 cleared; in a 0x100 match slots 2-3 get flags_e9 1 when the partner's attribute
-//   record (slot & 1) has the same name, else e9 = f1 = 2.
+// - Per slot: flags_e9 / flags_f1 cleared; in a 0x100 (singles) match slots 2-3 get flags_e9 1 (ringside ally) when
+//   the regular partner in slot & 1's attrs (+0x2E) is this slot's name, else e9 = f1 = 2 (run-in).
 // - Then the pads (0x800A24B0 to 0x80175B58).
 void match_load() {
     // The four name ids as selected (No Mercy's A_SLOT_NAME_IN).
@@ -409,7 +409,7 @@ void match_load() {
         w->flags_f1 = 0;
         if ((g_match_type & match_type::Singles) && i >= 2) {
             u32 partner_off = (u32)(i & 1) * 60;
-            // The partner's attribute record (0x8009C3B0 + 60 x slot) +0x2E: its name id.
+            // Slot & 1's attribute record (0x8009C3B0 + 60 x slot) +0x2E: its regular partner's name id.
             if (mem_s16(0x8009C3DE + partner_off) == mem_s16(A_SLOT_ROSTER + 2 * (u32)i)) {
                 w->flags_e9 = flags_e9::RingsideAlly;
             } else {
@@ -422,8 +422,9 @@ void match_load() {
         mem_w32(A_SLOT_PAD + 4 * i, mem_u32(A_SLOT_PAD_IN + 4 * i));  // the pad driving each slot (No Mercy's A_SLOT_PAD)
 }
 
-// N64 0x801278FC: per slot with a name (0x80175124 != -1): its attribute data (slot_load_b) and move set
-// (0x8014D03C into the slot's 60-byte attribute record at 0x8009C3B0) from the roster records (305 bytes each).
+// N64 0x801278FC: per slot with a name (0x80175124 != -1): its attribute data (slot_load_b into the slot's 60-byte
+// attribute record at 0x8009C3B0) and move set (moveset_unpack 0x8014D03C, which also sets that record's move bits)
+// from the roster records (305 bytes each).
 // No Mercy: match_load_wrestlers (0x80114348). No difference found beyond the numbers:
 // - the match bits are 0x400 / 0x40000 (No Mercy 0x4000 / 0x4000000);
 // - the roster records 305 bytes (No Mercy 276) with the attribute data at 0x8009819C and the move set at 0x800980D4
@@ -505,18 +506,18 @@ void moveset_load(s32 slot, s32 file, u32 attrs) {
 }
 
 // N64 0x800F0054: draws a frame. `paused` is the pause state.
-// - The HUD-hidden byte (0x800A44A0), the camera, the draw call for this frame's camera record (0x8015D7A0 + 8 x
-//   index; the view angle in radians, eye and target from 0x8015D8E4), the barrier; ring_tick(-1.0) unless
+// - The HUD-hidden byte (0x800A44A0), the camera, the view and projection matrices of this frame's camera record
+//   (0x8015D7A0 + 8 x index; the roll in radians, eye and target from 0x8015D8E4), the barrier; ring_tick(-1.0) unless
 //   paused.
-// - Per slot with a model: its shadow, its model (lifted by the float at 0x8009D630 + 2480 x slot when the next
-//   float's magnitude is over 400), and the light on one of them, rotating with the frame count (frame % slots ==
-//   the slot's place among the present ones).
+// - Per slot with a model: its nodes' draw modes, its limb shadows (at 90 over the ring, else at the float at
+//   0x8009D630 + 2480 x slot when the next float's magnitude is over 400, else 0), and the light on one of them,
+//   rotating with the frame count (frame % slots == the slot's place among the present ones).
 // - Unless paused, and with the HUD hidden only when replay_new_frame says so: the ropes, the objects and the
 //   glare.
-// - Then voices, shadows, scene nodes, the HUD, the results page, scene_draw and the wrestlers; gfx_sync, then
-//   flips the camera record and counts the frame.
+// - Then the rumble patterns, the scene nodes' depth keys and their sort, the HUD, the results page, scene_draw and
+//   the wrestler model loads; gfx_sync, then flips the camera record and counts the frame.
 // No Mercy: match_draw (0x800E1E60) (found by this decomp; the group gave no counterpart). Here:
-// - the model lift is the float at 0x8009D630 + 2480 x slot when |the float at +4| > 400 (No Mercy:
+// - the shadows' second height is the float at 0x8009D630 + 2480 x slot when |the float at +4| > 400 (No Mercy:
 //   arena_ramp_height when the model z is past 800);
 // - arena_tick is ring_tick(-1.0);
 // - the unpaused block calls ropes_tick and glare_update around objects_draw, with replay_new_frame in place of
@@ -527,7 +528,7 @@ void match_draw(s32 paused) {
     s32 pause_state = (s16)paused;
     camera_update(pause_state);
     s32 cam_index = mem_s32(0x801520F4);  // the camera record index, 0 / 1 (No Mercy's A_CAM_INDEX)
-    f32 angle = (f32)((f64)mem_f32(A_CAM_ROLL) * 0.017453292519943295);  // the view angle, degrees to radians
+    f32 angle = (f32)((f64)mem_f32(A_CAM_ROLL) * 0.017453292519943295);  // the camera roll, degrees to radians
     camera_view_build_no_horizon(A_CAMS + ((u32)cam_index << 3), angle,
               mem_f32(A_CAM_VIEW_BLOCK), mem_f32(0x8015D8E8), mem_f32(0x8015D8EC),
               mem_f32(A_CAM_VIEW_TARGET), mem_f32(0x8015D8F4), mem_f32(0x8015D8F8));  // eye, then target (the camera block)
@@ -563,7 +564,7 @@ void match_draw(s32 paused) {
     scene_nodes_sort(1);
     hud_draw_all((s16)paused);
     results_page_draw();
-    scene_draw();  // No Mercy's scene_draw
+    scene_draw();  // No Mercy's hand_meshes_update
     wrestler_models_load_tick();
     gfx_sync(A_CAMS + ((u32)mem_s32(0x801520F4) << 3));
     mem_w32(0x801520F4, mem_u32(0x801520F4) ^ 1);

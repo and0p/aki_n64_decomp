@@ -29,7 +29,7 @@ s32 rng_match() {
     return (s32)result;
 }
 
-// N64 0x801408D8: true with probability n / 1000: 0 for n 0, else whether n is not below the next
+// N64 0x801408D8: true with probability (n + 1) / 1000: 0 for n 0, else whether n is not below the next
 // pool value (the pool 0x8015DCB8 entry picked by rng_main, replaced by a new rng_match draw).
 // No Mercy: chance_check (0x8012E040). rand_pool_next is inlined here (same order: rng_main, the
 // read, rng_match, the write); same result.

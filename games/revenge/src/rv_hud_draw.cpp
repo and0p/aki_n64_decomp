@@ -204,9 +204,9 @@ void hud_sprite_set_texture(u32 sprite, s16 texture_file, s16 palette_file, u8 c
 // alpha comes from one channel: channel 0 red (entry >> 8), 1 green (entry >> 3), else blue (entry << 2), masked
 // to 0xF8 (c); the alpha is c + 7, or 0 for c = 0; the intensity byte is 0xFF. Despite its name it returns nothing
 // and picks no channel (the caller passes it).
-// No Mercy: hud_palette_strongest_channel (0x800DC52C). A different function: No Mercy's scans a sprite's palette
-// for the strongest channel and returns it; this one is a tlut_channel_to_ia16 variant (intensity 0xFF, alpha
-// c + 7) and matches neither No Mercy's name nor its body.
+// No Mercy: hud_palette_strongest_channel (0x800DC52C). Not the same function: No Mercy's scans a sprite's palette for
+// the strongest channel and returns it; this one is a tlut_channel_to_ia16 variant (intensity 0xFF, alpha c + 7) and
+// matches neither No Mercy's name nor its body.
 void tlut_channel_to_ia16_alpha(u32 tlut, u8 channel) {
     for (u32 i = 0; i < 16; i++, tlut += 2) {
         u32 e = mem_u16(tlut);

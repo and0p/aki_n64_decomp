@@ -198,7 +198,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800027A4
 name = "draw_groups_build"
-desc = "As Revenge draw_groups_build (0x80002324), matched by call graph (score 2.04). Revenge: As No Mercy draw_groups_build (0x80002730), matched by call graph (score 0.94). No Mercy: Graphics-thread pass that builds the draw groups for task buffer buf. Each record's class is its node's kind byte; bit 0x80 means taken, with its Mtx made now; kind-1 records map through 0x80043618. It then collects (class, kind) in order (0,0) (0,1) (6,0) (3,0) (4,1) (4,0) (5,1) (5,0). (Subsystem: scene draw.)"
+desc = "As Revenge draw_groups_build (0x80002324), matched by call graph (score 2.04). Revenge: As No Mercy draw_groups_build (0x80002730), matched by call graph (score 0.94). No Mercy: Graphics-thread pass that builds the draw groups for framebuffer index buf (which Mtx of each record to fill). Each record's class is its node's kind byte; bit 0x80 means taken, with its Mtx made now; kind-1 records map through 0x80043618. It then collects (class, kind) in order (0,0) (0,1) (6,0) (3,0) (4,1) (4,0) (5,1) (5,0). (Subsystem: scene draw.)"
 status = "likely"
 pair = { game = "revenge", addr = 0x80002324, method = "call graph (score 2.04)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -267,7 +267,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80003450
 name = "gfx_thread_main"
-desc = "As Revenge gfx_thread_main (0x80002CC4), matched by call graph (score 1.09). Revenge: As No Mercy gfx_thread_main (0x80003138), matched by call graph (score 0.97). No Mercy: The graphics thread body (never returns). For each gfx_sync it gives the frame record alternating framebuffers 0x8038F800 / 0x803C7C00, runs func_80002730(fb) and releases the caller. It then waits for 2 retraces from the scheduler queue 0x80060AA8, writes back the D-cache and submits the frame's parts with at most two in flight. Scheduler pre-NMI (type 4) sets 0x80043612 = 1 and calls osViSetYScale(1), osViBlack(1) and audio_stop_all. (Subsystem: graphics.)"
+desc = "As Revenge gfx_thread_main (0x80002CC4), matched by call graph (score 1.09). Revenge: As No Mercy gfx_thread_main (0x80003138), matched by call graph (score 0.97). No Mercy: The graphics thread body (never returns). For each gfx_sync it gives the frame record alternating framebuffers 0x8038F800 / 0x803C7C00, runs func_80002730(fb) and releases the caller. It then waits for 2 retraces from the scheduler queue 0x80060AA8, writes back the D-cache and submits the frame's tasks with at most two in flight. Scheduler pre-NMI (type 4) sets 0x80043612 = 1 and calls osViSetYScale(1), osViBlack(1) and audio_stop_all. (Subsystem: graphics.)"
 status = "likely"
 pair = { game = "revenge", addr = 0x80002CC4, method = "call graph (score 1.09)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -456,7 +456,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80008B0C
 name = "gu_link_dummy"
-desc = "As Revenge gu_link_dummy (0x80007BB8), matched by constants (score 0.60). Revenge: As No Mercy gu_link_dummy (0x80010D58), matched by constants (score 0.67). No Mercy: Calls a guRotateF-like routine, mtx_rotate_xyz_b, mtx_rotate_xyz (7 floats), mtx_scale, guOrthoF (-160,160,-120,120,100,4000,1), mtx_mul_obj and sprintf with an empty format, on stack scratch with zero arguments, and drops the results. It seems to exist only to link these in. (Subsystem: math.)"
+desc = "As Revenge gu_link_dummy (0x80007BB8), matched by constants (score 0.60). Revenge: As No Mercy gu_link_dummy (0x80010D58), matched by constants (score 0.67). No Mercy: Calls guAlignF (func_80034B50), mtx_rotate_xyz_b, mtx_rotate_xyz (7 floats), mtx_scale, guOrthoF (-160,160,-120,120,100,4000,1), mtx_mul_obj and sprintf with an empty format, on stack scratch with zero arguments, and drops the results. It seems to exist only to link these in. (Subsystem: math.)"
 status = "guess"
 pair = { game = "revenge", addr = 0x80007BB8, method = "constants (score 0.60)", status = "guess" }
 name_basis = ["earlier_game"]
@@ -616,7 +616,7 @@ notes = "Renamed from absf_b (2026-12-13): checked against this game's code."
 [[func]]
 addr = 0x800110D0
 name = "game_thread_start"
-desc = "As Revenge game_thread_start (0x800130A0), matched by call graph (score 1.59). Revenge: As No Mercy game_thread_start (0x80026830), matched by call graph (score 1.67). No Mercy: Creates and starts thread 6 (OSThread 0x80089040, entry game_thread 0x80026888, stack 0x8008D1F0, priority 8). nm_main_01.h declares it as func_80026830. (Subsystem: boot.)"
+desc = "As Revenge game_thread_start (0x800130A0), matched by call graph (score 1.59). Revenge: As No Mercy game_thread_start (0x80026830), matched by call graph (score 1.67). No Mercy: Creates and starts thread 6 (OSThread 0x80089040, entry game_thread 0x80026888, stack 0x8008D1F0, priority 8). (Subsystem: boot.)"
 status = "likely"
 pair = { game = "revenge", addr = 0x800130A0, method = "call graph (score 1.59)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -800,7 +800,7 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x80012CA0
 name = "mem_copy"
-desc = "As Revenge mem_copy (0x80021C40), matched by constants (score 1.00). Revenge: As No Mercy mem_copy (0x80036710), matched by identical machine code. No Mercy: memmove / memcpy."
+desc = "As Revenge mem_copy (0x80021C40), matched by constants (score 1.00). Revenge: As No Mercy mem_copy (0x80036710), matched by identical machine code. No Mercy: bcopy(src, dst, len): copies len bytes from a0 to a1 (source first, unlike memcpy), safe for overlapping ranges; returns dst."
 status = "likely"
 pair = { game = "revenge", addr = 0x80021C40, method = "constants (score 1.00)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -878,7 +878,7 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x8001C350
 name = "mtx_rotate_xyz_b"
-desc = "As Revenge mtx_rotate_xyz_b (0x8001BB50), matched by call graph (score 1.60). Revenge: As No Mercy mtx_rotate_xyz_b (0x80036140), matched by identical machine code. No Mercy: The body's rotation matrix from three angles in degrees, row vectors, the x turn applied first (m = Rx * Ry * Rz: row 0 (cy cz, cy sz, -sy), row 1 (sx sy cz - cx sz, sx sy sz + cx cz, sx cy), row 2 (cx sy cz + sx sz, cx sy sz - sx cz, cx cy)); a different convention from the joints' mtx_rotate_xyz (code 2026-11-02, decompiled in games/nomercy/src/nm_model.cpp). model_animate uses it for the ladder tilts (x, 0, z)."
+desc = "As Revenge mtx_rotate_xyz_b (0x8001BB50), matched by call graph (score 1.60). Revenge: As No Mercy mtx_rotate_xyz_b (0x80036140), matched by identical machine code. No Mercy: The body's rotation matrix from three angles in degrees, row vectors, the x turn applied first (m = Rx * Ry * Rz: row 0 (cy cz, cy sz, -sy), row 1 (sx sy cz - cx sz, sx sy sz + cx cz, sx cy), row 2 (cx sy cz + sx sz, cx sy sz - sx cz, cx cy)); a different convention from the joints' mtx_rotate_joint (code 2026-11-02, decompiled in games/nomercy/src/nm_model.cpp). model_animate uses it for the ladder tilts (x, 0, z)."
 status = "likely"
 pair = { game = "revenge", addr = 0x8001BB50, method = "call graph (score 1.60)", status = "likely" }
 name_basis = ["earlier_game"]

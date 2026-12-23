@@ -398,7 +398,7 @@ void hud_panels_draw() {
                      255, 255, 255, 255);
         }
 
-        // Step 7: the apron-walk marker, 8 frames in 16.
+        // Step 7: the marker of an illegal man allowed into the ring, 8 frames in 16.
         if (!(mem_u32(kPanelFrame) & 8) && (u8)apron_walk_dpad((s8)slot))
             panels_node_show(A_MARK_NODE_DISP + node_off);
         else

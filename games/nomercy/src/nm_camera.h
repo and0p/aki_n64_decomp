@@ -5,7 +5,7 @@
 
 namespace nm {
 
-void camera_floor_snap(u32 node, u32 place);   // 0x800E21B8
+void node_floor_place(u32 node, u32 place);   // 0x800E21B8
 void camera_slot_point_get(u32 out, s32 slot);          // 0x800E2230
 void camera_set(u32 src);                      // 0x800E2284
 s16 music_selected();                          // 0x800E2338

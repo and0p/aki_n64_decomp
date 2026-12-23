@@ -39,7 +39,7 @@ u32 func_80027514(s16 n, s16 vol, s16 pan, s16 restart, s16 prio) {
 }
 
 // 0x8002762C: music library (bulk.toml name). Sound is the host's: empty, as the old nm_main_undecompiled stub was.
-void audio_voices_set(s32 mask, s32 value) {}
+void audio_voices_stop(s32 mask, s32 fade) {}
 
 // 0x800276F8: music library: anything still playing.
 s32 func_800276F8(s32 flags) {
@@ -63,10 +63,10 @@ void func_80027884(u32 handle, s16 vol) {
     NM_UNDECOMPILED("func_80027884: libultra 0x80027884");
 }
 
-// 0x80027A50: music library (bulk.toml name): the original sets the base reverb (vol: 0-127, not a volume) of each
+// 0x80027A50: music library (bulk.toml name): the original sets the base reverb (reverb: 0-127, not a volume) of each
 // voice playing handle and returns how many. Sound is the host's: does nothing and returns 0, as the old
 // nm_main_undecompiled stub did.
-s32 audio_sfx_start(s32 handle, s32 vol) {
+s32 sfx_reverb_set(s32 handle, s32 reverb) {
     return 0;
 }
 
@@ -229,8 +229,8 @@ void mtx_look_at(f32 *m, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, f32 ux,
 }
 
 // 0x80035750: guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale.
-void mtx_mul4(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale) {
-    NM_UNDECOMPILED("mtx_mul4: libultra 0x80035750");
+void mtx_ortho(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale) {
+    NM_UNDECOMPILED("mtx_ortho: libultra 0x80035750");
 }
 
 // 0x800359D0: guPerspectiveF-shaped; *persp_norm = the RSP perspNorm.

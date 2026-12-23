@@ -1,7 +1,7 @@
 // ovl_a 0x800DE4D4-0x800DF938 (shared menu / mode code): a fill-and-two-quads logo draw, quad vertex colours, a
 // texel-to-alpha-mask converter, the menu's three render nodes, a cubic spline (set-up and evaluation), a 12-bit
 // atan2, and the resource cache (archive files and texts, reference-aged per frame, loaded in a batch).
-// Nothing calls these yet.
+#include "nm_globals.h"
 #include "nm_ovla_05.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -32,14 +32,13 @@ enum : u32 {
     A_56EC = 0x801056EC,            // u32: cleared by menu_nodes_init (meaning unknown)
     A_612C = 0x8010612C,            // s32: set to 255 by menu_nodes_init (an alpha, guess)
     A_6470 = 0x80106470,            // u32: cleared by menu_nodes_init (meaning unknown)
-    A_OVL_HOOKS = 0x8010648C,       // s16: nonzero = ovl_b (story mode) is loaded: call its hooks 0x8011BC40 / E028 / E404
+    A_OVL_HOOKS = 0x8010648C,       // s16: 1 = ovl_b is up (its 0x8011B190): call its hooks 0x8011BC40 / E028 / E404
     // The resource cache.
     A_RES = 0x80104D30,             // 128 entries of 16 bytes (see RES_* below): files by number, texts by string
     A_RES_B = 0x80105EA8,           // 40 slot entries of 16 bytes, data in the pool A_POOL_B
     A_RES_C = 0x801056F0,           // 18 slot entries of 16 bytes, data in the pool A_POOL_C
     A_POOL_B = 0x80106140,          // u32: heap block of 0x9620 bytes: slot 0 at +0, slot i at +32 + 960 * i
     A_POOL_C = 0x80105B70,          // u32: heap block of 0x9360 bytes: slot i at +2096 * i
-    A_TEXT_BYTES = 0x80045978,      // u32 (main segment): text_create's bitmap byte budget, reset every frame here
 };
 
 // Resource entry (16 bytes). key: an archive file number (1-19458), a text's string address (0x8xxxxxxx, so
@@ -171,7 +170,7 @@ u32 texels_to_ia_mask(u32 tex, s32 write, f32 scale) {
 }
 
 // N64 0x800DEA70: per-frame update of the menu nodes: node_tree_update from the root 0x801055C0 (the root has no
-// child link, so only the root's own matrix is refreshed), then ovl_b's hook 0x8011BC40 (story mode's menu-node
+// child link, so only the root's own matrix is refreshed), then ovl_b's hook 0x8011BC40 (its menu-node
 // update; only ovl_b has a function entry there) when *0x8010648C != 0.
 void menu_nodes_update() {
     node_tree_update(A_MENU_ROOT);

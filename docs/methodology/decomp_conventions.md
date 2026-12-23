@@ -81,9 +81,9 @@ that several files use are shared through `<prefix>_funcs.h`, not `static`.
 `<prefix>_<system>.cpp`, one per match system (`frame`, `wrestler`, `stand`, `walk`, `run`, `strike`,
 `grapple`, `hold`, `down`, `tag`, `ai`, `anim`, `model`, `bounds`, `camera*`, `hud*`, `match`, `pause`,
 `results`, `rng`, `math`, ...), `<prefix>_main_*.cpp` for the main segment (boot, scene, graphics and
-audio front ends, pads, models, arenas, ...), `<prefix>_new.cpp` for what the earlier game did not
-have, `<prefix>_unsorted.cpp` for functions not understood yet, `<prefix>_libultra.cpp` for the library
-boundary. A function written by difference goes in the file its counterpart is in (`nm_run.cpp` ->
+audio front ends, pads, models, arenas, ...), `<prefix>_libultra.cpp` for the library boundary. `<prefix>_new.cpp` (what the earlier game did not
+have) and `<prefix>_unsorted.cpp` (functions not understood yet) exist only while a batch is being
+integrated: their functions are sorted into the system files afterwards, and no tree has either now. A function written by difference goes in the file its counterpart is in (`nm_run.cpp` ->
 `rv_run.cpp`).
 
 ## Checks

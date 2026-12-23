@@ -15,8 +15,8 @@ static inline s32 clamp0(s32 v) { return v & (~v >> 31); }
 // N64 0x8000E8A8: writes a texture of `width` texels (format `fmt`, size `siz`: 0 4-bit, 1 8-bit, 2 16-bit; any
 // other value emits no loads) into the list at *dl as a grid of block_w x block_h tiles covering texels
 // [s_start, s_end) x [t_start, t_end), drawn at screen (x, y). Per tile, when siz is 0-2, seven load commands
-// (56 bytes): G_SETTIMG, G_SETTILE load tile 7, G_RDPLOADSYNC, G_LOADTILE of the tile grown by one texel up / left
-// (clamped at 0) and clipped to s_end - 1 / t_end - 1, G_RDPPIPESYNC, G_SETTILE tile 0, G_SETTILESIZE. Then
+// (56 bytes): G_SETTIMG, G_SETTILE load tile 7, G_RDPLOADSYNC, G_LOADTILE of the tile grown by one texel on each
+// side (from 0 at least, to s_end - 1 / t_end - 1 at most), G_RDPPIPESYNC, G_SETTILE tile 0, G_SETTILESIZE. Then
 // G_TEXRECT clipped to 480 x 240, G_RDPHALF_1 with the tile's s / t origin ((s - 0.5) * 32, (t - 0.5) * 32) and
 // G_RDPHALF_2 (dsdx = dtdy = 1.0): 24 bytes. `tex` has 0x80000000 subtracted. `height` (stack +132) is not read.
 // No Mercy: dl_textured_rect (0x8000F3B0). No difference found (identical machine code; the 0.5 double is at

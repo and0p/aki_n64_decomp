@@ -36,7 +36,7 @@ arena pieces, not wrestlers). Attires such as a long coat are built from their o
 meshes (body type 36 for the first wrestler).
 
 New in the loader: each wrestler gets two heap buffers (700 × 16 bytes and 1,200 × 8 bytes,
-`sub_80007A74`), which look like room for built vertices and display-list commands; small fixed
+`gfx_pool_alloc`), which look like room for built vertices and display-list commands; small fixed
 offsets are applied to a few joints after building (shoulders ±5, ±7). Neither is followed yet.
 
 ### Tables and the previewer
@@ -78,11 +78,11 @@ bytes 3 / 2 = **colour 1 / colour 2** + 1 (0 = keep the texture's own colours). 
 (0x201) 19, 19, 21, 20. At boot `sub_8002BAB8` copies these into a 42-byte-per-attire RAM table
 (`0x8003A594`, 80 profiles x 4 attires, with the names); the costume editor edits that copy and
 `match_setup` reads attire bytes +36 (head), +37 (costume), +39 / +40 (colours) from it
-(`sub_8002B7E0`) for `model_load`. Attires 1 and 3 of Kanyon (0x404) use the name "Mortis" and of
+(`attire_record_get`) for `model_load`. Attires 1 and 3 of Kanyon (0x404) use the name "Mortis" and of
 AKI Man (0x601) "THQ man", which is why THQ Man reads as roster 0x601.
 
 **Why skin (and other parts) are red.** The 32-entry palettes (format 0x0020) are 16 colours
-plus 16 **recolour keys**; this is the "second bank". `sub_8000B884` rewrites each colour whose key
+plus 16 **recolour keys**; this is the "second bank". `part_palette_recolour` rewrites each colour whose key
 is set:
 
 - key bits only in 0x07C1 (green field): colour 1 — shade `(key & 0x7C1) >> 6 >> 1` of row

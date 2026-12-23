@@ -1,7 +1,8 @@
 // ovl_a 0x800E58E0-0x800E6AB8 (the code shared by the menus and modes): the Controller Pak save of the 18 created
 // wrestlers, the Transfer Pak (Game Boy save) signature check, the menus' four preview models (the record block at
 // *0x80106128: animation, floor height, light, title belt) and the title holders table 0x800A3EB0. Static decomp from
-// the disassembly (ovl_tool.py --overlay c); nothing calls it.
+// the disassembly (ovl_tool.py --overlay c).
+#include "nm_globals.h"
 #include "nm_ovla_11.h"
 #include "nm_libultra.h"
 #include "nm_main_attires.h"
@@ -35,12 +36,11 @@ enum : u32 {
     A_ANIM_F200 = 0x800F62B0,
     A_POSE_IDLE = 0x800F62C0,     // u16[]: an idle animation per pose class (anim_pose_class)
     A_SCREEN = 0x801056E0,        // s32: picks the shadow height in preview_model_update (-3 / -4 / -6 / other)
-    A_LIGHT_DIR = 0x8010649C,     // f32[3]: the light position handed to light_set
+    A_MENU_LIGHT_POS = 0x8010649C,     // f32[3]: the light position handed to light_set
     A_LIGHT_SCALE = 0x801056E8,   // u8: the light scale byte handed to light_set
     A_LIGHT_AMB = 0x80106680,     // u8: the ambient byte handed to light_set
     A_TITLE_DEFAULTS = 0x800F6370,  // u16[7][2]: the default holders' roster words per title
     // main segment
-    A_CONTEXT = 0x80097FD8,       // u8: the game's context; 3 in ovl_b (story, entrances)
     A_SLOT_TITLE = 0x80091CB5,    // s8[4]: per slot, a title index or -1 (a guess from its use here)
     A_SLOT_ROSTER_9984 = 0x800A9984,   // u16[4]: per slot, a roster word
     A_SLOT_ATTIRE = 0x80097EB8,   // u8[4]: per slot, an attire
@@ -414,17 +414,17 @@ void preview_model_update(s32 slot, s32 angle) {
         f32 a = (f32)((f64)(s32)(angle & 0xFF) * 0.024543671875);  // 0x80103308 (double)
         (void)cosf_n64(a);
         (void)sinf_n64(a);
-        ovla_800E2784(A_LIGHT_DIR, 250.0f, 1000.0f, -1000.0f);
+        ovla_800E2784(A_MENU_LIGHT_POS, 250.0f, 1000.0f, -1000.0f);
         mem_w8(A_LIGHT_SCALE, 255);
         amb = 128;
     } else {
-        ovla_800E2784(A_LIGHT_DIR, (f32)mem_s16(e + E_LIGHT_X), (f32)mem_s16(e + E_LIGHT_Y),
+        ovla_800E2784(A_MENU_LIGHT_POS, (f32)mem_s16(e + E_LIGHT_X), (f32)mem_s16(e + E_LIGHT_Y),
                       (f32)mem_s16(e + E_LIGHT_Z));
         mem_w8(A_LIGHT_SCALE, mem_u8(e + E_LIGHT_SCALE));
         amb = mem_u8(e + E_LIGHT_AMB);
     }
     mem_w8(A_LIGHT_AMB, amb);
-    light_set(A_MODEL_NODES + 6160u * (u32)slot, A_LIGHT_DIR, mem_u8(A_LIGHT_SCALE), mem_u8(A_LIGHT_AMB));
+    light_set(A_MODEL_NODES + 6160u * (u32)slot, A_MENU_LIGHT_POS, mem_u8(A_LIGHT_SCALE), mem_u8(A_LIGHT_AMB));
     mem_w16(e + E_LIGHT_DIRTY, 0);
 }
 

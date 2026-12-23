@@ -13,7 +13,7 @@ namespace revenge {
 //   0x200000, returns 1.
 // - Under flags78 0x40 the pressed bits 0xC028, else 0xC004, with the held d-pad (0xF00) go to `out` (returns 1);
 //   else under flags78 0x400 pressed 0x20 returns 3.
-// No Mercy: state_AE_ladder_control (0x8012A648), paired by call graph; it is not this function (pairing wrong).
+// No Mercy: state_AE_ladder_control (0x8012A648). Not the same function (the call graph paired it).
 s16 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out) {
     if (match_play_stopped())
         w->count_timer = 0;

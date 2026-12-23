@@ -140,7 +140,7 @@ s32 weapon_anim_family(const Wrestler *w, s32 carry) {
 //   else the style's set 11752 + 6 x style.
 // - Plus the direction against the facing in six sectors: +0 ahead, +3 behind, +1 / +2 and +5 / +4
 //   to either side.
-s32 anim_pick_hurt(Wrestler *w, const Wrestler *opp, s32 angle) {
+s32 walk_anim_pick(Wrestler *w, const Wrestler *opp, s32 angle) {
     (void)opp;
     s32 base = anim_style_variant(w);
     if (w->flags_ef & flags_ef::HoldingWeapon) {
@@ -164,7 +164,7 @@ s32 anim_pick_hurt(Wrestler *w, const Wrestler *opp, s32 angle) {
 }
 
 // N64 0x801307B8: the idle (kind 1; kind 7 always the style's plain one, without the weapon and hurt sets).
-s32 anim_pick_hurt_b(Wrestler *w, const Wrestler *opp, s32 kind) {
+s32 idle_anim_pick(Wrestler *w, const Wrestler *opp, s32 kind) {
     (void)opp;
     s32 style = anim_style_variant(w);
     if (kind == 7)
@@ -186,10 +186,10 @@ s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
     u32 traits = mem_u32(w->attrs + 0x34);
     switch (kind) {
     case 0:
-        return anim_pick_hurt(w, ctx->rec_a, angle);
+        return walk_anim_pick(w, ctx->rec_a, angle);
     case 1:
     case 7:
-        return anim_pick_hurt_b(w, ctx->rec_a, kind);
+        return idle_anim_pick(w, ctx->rec_a, kind);
     case 2:
         if ((f64)wrestler_region_condition(w, (s8)w->weakest_region) < 15.0)
             return (s8)w->weakest_region + 11865;

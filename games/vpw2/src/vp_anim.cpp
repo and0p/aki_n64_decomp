@@ -75,15 +75,16 @@ void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode) {
     mem_w32(A_ANIM_MODE + 4u * (u32)(s32)w->slot, (u32)mode);  // No Mercy's g_anim_mode
 }
 
-// N64 0x80140ED8: the head-look lean (`lean`, the N64 address of x, y, z degrees) of a standing
-// wrestler (flags8a 0x100) toward its opponent, from the joint at +0x108 of each.
+// N64 0x80140ED8: the head-look lean (`lean`, the N64 address of x, y, z degrees) of a wrestler with
+// flags8a 0x100 (HeadLook) toward its opponent, from the joint at +0x108 of each.
 // No Mercy: head_look_update (0x8012FBD0).
 // - The y hold is inverted: held at 0 when flags5c has 0x68 (No Mercy: unless location 0x0A); the
 //   exception is 7387 (No Mercy 12092).
 // - x is aimed by line_yz's angle (the y-z line to (0, opponent's joint y, own joint z + distance)) and
 //   moves by the clamped difference with no |want| test (No Mercy: vec_xz_angle of (out[4] * 1.25,
 //   out[1]), angle_diff from 1024, negated, then the |want| < |x| snap).
-// - Without flags8a 0x100: the lean is zeroed and it returns 0.
+// - Without flags8a 0x100: the lean is zeroed and it returns 0. Standing sets it each frame, as do some steps of
+//   other states (the block, the turnbuckle perch, the approach to a downed opponent).
 // - y follows the angle to the opponent against the facing (0.0879 degrees a unit, at most 8 a frame,
 //   +-67.5); held at 0 with flags5c 0x08 / 0x20 / 0x40 unless in 7387.
 // - x moves toward the pitch to the opponent's joint height (line_yz over the distance; at most 4 a

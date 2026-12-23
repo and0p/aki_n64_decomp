@@ -83,10 +83,10 @@ void ring_bounce_start(u16 id) {
 }
 
 // N64 0x80014658: the same three stamps as blood_stamp_apply (parts 20, 4 and 3 of slot `slot`), unconditionally, in
-// the colour of texture class `tex_class` (u16 0x8009D5E0[tex_class]).
+// the colour of object `tex_class` (an object slot; u16 0x8009D5E0[slot], set by object_model_update).
 void texture_stamp_by_class(s16 slot, s16 tex_class) {
     u32 off = 1300 * slot;
-    u16 colour = mem_u16(0x8009D5E0 + 2 * tex_class);  // u16[]: ? a colour per class
+    u16 colour = mem_u16(0x8009D5E0 + 2 * tex_class);  // u16[]: each object's colour
     texture_stamp_mask(0x800A0B50 + off, 0x8003FFB0, colour);
     texture_stamp_mask(0x800A0810 + off, 0x800400B0, colour);
     if (mem_u8(mem_u32(0x800A07FC + off)) == 63)

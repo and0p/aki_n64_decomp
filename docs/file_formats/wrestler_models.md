@@ -4,7 +4,7 @@ A wrestler is 21–22 small mesh parts, one per bone of the shared skeleton plus
 Each part has one CI4 texture with a 16-colour palette. The parts are picked by three
 tables: a **body type** (which 19 body meshes), a **head variant** (head meshes and their
 textures) and a **costume record** (texture and palette per part). Skeleton and posing are in
-`animations.md`. Function and table names are in `symbols/wcw/models.toml`.
+`animations.md`. Function and table names are in `games/worldtour/symbols/models.toml`.
 
 Tool: `tools/rom/worldtour_models.py ROM roster` lists every wrestler's costumes and mesh files;
 `viewer` builds the previewer described in `animations.md`.

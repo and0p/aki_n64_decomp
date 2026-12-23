@@ -42,9 +42,9 @@ s32 walk_anim_starting(const Wrestler *w) {
 // N64 0x8014173C: picks one of the generic animations for the context's wrestler by kind:
 // - 0: walking (at `angle`, anim_pick_hurt).
 // - 1 / 7: idle (0x80141C90).
-// - 2 / 3: the hurt idles by the weakest region (condition under 15) or the style's from the tables at
-//   0x8015439C / 0x801543AC.
-// - 4 / 5 / 6: the run's start, run and turn: on the apron (flags5c 0x10) by flags8a 0x04, with a
+// - 2 / 3: the block and the hit on it: by the weakest region (condition under 15) or the style's from the
+//   tables at 0x8015439C / 0x801543AC.
+// - 4 / 5 / 6: the run's start, run and stop: on the apron (flags5c 0x10) by flags8a 0x04, with a
 //   weapon (+0x70 bit 0) by its bit 0x02, else by the trait bits 0x200 / 0x400 (the attrs word at
 //   +0x30). Kind 6 first drops the apron bit when the byte at 0x800B5D14 is 4, ring_zone is 0 and
 //   |pos.x| < 130.
@@ -63,15 +63,15 @@ s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
         return anim_pick_hurt(ctx->self, ctx->rec_a, angle);
     case 1:
     case 7:
-        return anim_pick_hurt_b(ctx->self, ctx->rec_a, kind);  // the idle (No Mercy's anim_pick_hurt_b)
+        return anim_pick_hurt_b(ctx->self, ctx->rec_a, kind);  // the idle (No Mercy's idle_anim_pick)
     case 2:
         if ((f64)wrestler_region_condition(ctx->self, (s8)ctx->self->weakest_region) < 15.0)
             return (s8)ctx->self->weakest_region + 6930;
-        return mem_s16(0x8015439C + 2 * style);  // the style's hurt idle (s16 table)
+        return mem_s16(0x8015439C + 2 * style);  // the style's block (s16 table)
     case 3:
         if ((f64)wrestler_region_condition(ctx->self, (s8)ctx->self->weakest_region) < 15.0)
             return (s8)ctx->self->weakest_region + 6940;
-        return mem_s16(0x801543AC + 2 * style);  // the style's second hurt idle (s16 table)
+        return mem_s16(0x801543AC + 2 * style);  // the style's hit on the block (s16 table)
     case 4: {
         Wrestler *w = ctx->self;
         if (w->flags5c & flags5c::OnApron)  // on the apron
@@ -125,7 +125,7 @@ s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
 // - else by the xz distance to the opponent (point_120 to point_120): under 340 the style's 6815 + 4 x
 //   style, over 360 6835, and between the two 6835 only while already playing 6835-6838, else the
 //   style's.
-// No Mercy: anim_pick_hurt (0x80130690).
+// No Mercy: walk_anim_pick (0x80130690).
 // - Four directions, not six (no 910 split, and the sides are +1 / +3 here).
 // - The sets are 4 wide (No Mercy 6 / 7) and the weapon set is a fixed pair by flags_ef 0x02 (No Mercy
 //   12397 + 7 x weapon_anim_family).
@@ -275,7 +275,7 @@ s32 anim_style_variant(const Wrestler *w) {
 // - Takes a mode compared by value (2 / 3 / 4 / 0 / 5) where No Mercy takes flag bits (0x08 / 0x10 /
 //   0x20 / 0x02 / 0x40).
 // - Writes both speeds to `out` (No Mercy has no out).
-// - Always returns the fast column (No Mercy returns the normal one unless flags & 1).
+// - Always returns the fast column (No Mercy returns the fast one too, the normal one with flags & 1).
 f32 walk_speed(Wrestler *w, Vec3 *out, s32 mode) {
     s32 speed_class = mem_s8(w->attrs);
     u32 thresholds;  // f32 list, walked down from the class
@@ -334,7 +334,7 @@ s32 side_input_check(const Wrestler *w, u16 dpad) {
 // - On the apron (flags5c 0x10): along it at 3.0 with 6843 (d-pad along the apron, side_input_check)
 //   or 6808, pushed off the others.
 // - Elsewhere: toward the opponent at the fast speed and away at the normal one, diagonals by 0.7071,
-//   mode 1 by 0.125; with flags8a 0x20 (pushing an opponent in state 53) both move at half the step,
+//   mode 1 by 0.125; with flags8a 0x20 (pushing a dazed opponent, 0x35) both move at half the step,
 //   else the walk animation (6862 while pushing) and, in mode 0, the push off the others and the check
 //   that starts the push.
 // - No direction: clears flags8a 0x20, input_apron_dpad(ctx, 0, 0), the push off the others and in
@@ -411,8 +411,8 @@ u32 walk_step(WrestlerCtx *ctx, u16 buttons, s32 mode, f32 class0_list) {
             step.z = (f32)((f64)step.z * 0.125);
         }
         if (ctx->self->flags8a & flags8a::PushingDazed) {
-            // Pushing an opponent: both move at half the step while the d-pad points within 257 of the
-            // facing (direction angles 0x80153C6C) and the opponent is still in state 53.
+            // Pushing a dazed opponent: both move at half the step while the d-pad points within 257 of the
+            // facing (direction angles 0x80153C6C) and the opponent is still dazed (0x35).
             if (abs_i(angle_diff(ctx->self->facing, mem_s32(A_DPAD_ANGLES + 4 * dir))) < 257 &&
                 ctx->rec_a->state == state::Dazed) {
                 step.x = (f32)((f64)step.x * 0.5);

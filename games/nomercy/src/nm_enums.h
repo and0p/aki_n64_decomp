@@ -21,19 +21,19 @@ enum Id : s32 {
 
 // Arena / area ids: A_ARENA (0x80159628, s32), A_ARENA_ID (0x800A8968, s16), A_MATCH_ARENA (0x800A10F1,
 // u8), A_NEXT_ARENA (0x80159670), A_PREV_ARENA (0x8016B348), A_AREA_REQUEST_ARENA (0x80151EF4),
-// A_RING_ARENA / A_ARENA_SCENERY (0x8007D798, s16), A_LAST_ARENA (0x8009FDF1, u8), the menu byte
-// 0x800BD5A0 and its match copy A_ARENA_BD5A0_COPY (0x8016B340). 0-9 the ring arenas, 10-19 the backstage
-// area behind ring n (n + 10), 20-24 the backstage areas shared by every ring, 30 the reduced ring set.
-// Only the range starts and the ids the code tests are named.
+// A_RING_ARENA / A_RING_ARENA (0x8007D798, s16), A_LAST_ARENA (0x8009FDF1, u8), the menu byte 0x800BD5A0
+// and its match copy A_ARENA_BD5A0_COPY (0x8016B340). 0-9 the ring arenas, 10-19 the backstage area behind
+// ring n (n + 10), 20-24 the backstage areas shared by every ring, 30 the reduced ring set. Only the range
+// starts and the ids the code tests are named.
 namespace arena_id {
 enum Id : s32 {
     FirstBackstage = 10,   // first non-ring id; 10-19 the backstage area behind ring arena n (id n + 10)
     FirstSharedArea = 20,  // first of the backstage areas 20-24 reached from any ring's own area; per-area tables indexed id - 20
     Area20 = 20,           // area 20: crowd volume 112 (others >= 20: 80); camera uses the x extent only, eye 150 and pulled back by extent x 50 + 350; entered from below 20 at door spot 25
-    Area21 = 21,           // area 21: 9 light nodes (T_LIGHT_POS), breakable table place 0x08 kept in the replay record, camera x clamp -340..240; first of 21-24 whose door spot is the id itself and whose AI push target is per-arena
+    Area21 = 21,           // area 21: 9 light nodes (A_ARENA21_PIECE_POS), breakable table place 0x08 kept in the replay record, camera x clamp -340..240; first of 21-24 whose door spot is the id itself and whose AI push target is per-arena
     Area22 = 22,           // area 22: framed by the ring camera_target instead of camera_target_b; camera x clamp -500..420
     Area23 = 23,           // area 23: own follow-camera case (x 1.25 extent, x clamp -220..475); a championship result condition 0x10000000 needs the last match's arena to be 23
-    Area24 = 24,           // area 24: six spinning set-piece nodes (props_area24_reset instead of props_area21_reset), effect groups 0/1 by record bits 0x1000 / 0x800, breakable tables in object slots 4/5 (g_tables_intact 0x20 / 0x40) and 0x10
+    Area24 = 24,           // area 24: six spinning set-piece nodes (props_area24_reset instead of props_area21_reset), effect groups 0/1 by record bits 0x1000 / 0x800, two boxes to lift in object slots 4/5 (g_tables_intact 0x20 / 0x40) and a breakable table (0x10)
     ReducedRing = 30,      // a ring arena built with the reduced ring set: 14 nodes instead of 25, palette entry 1, no 2-part object outside a cage; treated as a ring (not backstage) by arena_build / arena_tick / the model code
 };
 }  // namespace arena_id
@@ -385,11 +385,11 @@ enum Bits : u16 {
     Down = 0x8,             // On the mat: set when an animation passes its 'ended' frame (anim_player 0x14, wrestler_tick) and, with Busy (0x09), by the lying / pin / ground-grapple states; dives mark a held opponent Down for the landing and clear it after.
     Sitting = 0x10,         // Down sitting up (end pose 44 / 45; anim_tags 'knocked onto butt and sitting in daze'): set by pose_lying_set_flags / the settle for poses 44-45, cleared for other lying poses; survives the per-frame clear.
     Running = 0x20,         // Running: set every frame by state_03_run, state_04_run_rebound, state_9F_run_dodge and state_A5_run_to_side; cleared on the defender when a grapple catches it.
-    Holding = 0x40,         // The attacker side of a pin, ground hold, carry or rear lift (states 0x44 / 0x4A, 0x48, 0x81, 0x7F).
-    Held = 0x80,            // The defender side of a pin, ground hold, carry or rear lift (states 0x45 / 0x4B, 0x49, 0x82, 0x80).
-    InHold = 0xC0,          // Group: either side of a pin / hold / carry / rear lift. Tested whole far more often than either bit.
-    BreakUpTarget = 0x100,  // Set together with Holding / Held by pins (0x44/0x45/0x4A/0x4B), ground holds (0x48/0x49) and carries (0x81/0x82), not by the rear lift. Its only test: hit_candidates kind 20 (state_29_break_up / 0x2A, a third wrestler breaking up a pin or hold) requires it (include 0x100, exclude 0x205).
-    RearLift = 0x200,       // Set with Holding / Held off the apron by the rear-lift pair (state_7F_rear_lift 0x240, state_80_carried_escape 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it.
+    Holding = 0x40,         // The attacker side of a pin, ground hold, carry or hold from behind (states 0x44 / 0x4A, 0x48, 0x81, 0x7F).
+    Held = 0x80,            // The defender side of a pin, ground hold, carry or hold from behind (states 0x45 / 0x4B, 0x49, 0x82, 0x80).
+    InHold = 0xC0,          // Group: either side of a pin / hold / carry / hold from behind. Tested whole far more often than either bit.
+    BreakUpTarget = 0x100,  // Set together with Holding / Held by pins (0x44/0x45/0x4A/0x4B), ground holds (0x48/0x49) and carries (0x81/0x82), not by the hold from behind. Its only test: hit_candidates kind 20 (state_29_break_up / 0x2A, a third wrestler breaking up a pin or hold) requires it (include 0x100, exclude 0x205).
+    RearHold = 0x200,       // Set with Holding / Held off the apron by the hold-from-behind pair (state_7F_rear_hold 0x240, state_80_rear_held 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it.; was RearLift until 2026-12-21
     NoPartnerSave = 0x400,  // Set on both sides of a hold whose move record has flag 0x08 (nm_hold MF_HOLD_FLAGS80). Read through partner_flags80: while the partner is in such a hold the tag partner is not let in to break it up (wrestler_may_act, the tag entry check, state_95's C-up step back, the AI tag-in check).
 };
 }  // namespace flags80
@@ -430,7 +430,7 @@ enum Bits : u16 {
     StayDown = 0x100,        // Toggled at the start of 0x31 by a passed chance_roll kind 7 (turned on, the wrestler gets up dazed at once, into 0x32; turned off, it lies the time down out), and set by ForcedStayDown (which does keep it down, until the opponent stops running). Only state_31 reads it.
     ForcedStayDown = 0x200,  // Set on the opponent by the settle state (end pose 12): its next down (0x31) is a stay-down; while set state_move_step_auto does nothing.
     NoAftermath = 0x400,     // On a move's defender: the move (record flag 0x80000) skips the aftermath check at its end.
-    Beaten = 0x800,          // Done for: a give-up that was not a fall, a TKO stop (tko_flags 0x40), or the end of a cut under a guest referee. The next down is the longest (finisher_heat 180, no roll for the dazed get-up), the HUD shows its badge, the guest referee can call the bout on it. Kept only into the down state (0x31).
+    Beaten = 0x800,          // Done for: a give-up that was not a fall, a TKO stop (tko_flags 0x40), or the end of a cut under a guest referee. The next down is the longest (last_damage 180, no roll for the dazed get-up), the HUD shows its badge, the guest referee can call the bout on it. Kept only into the down state (0x31).
     Fouled = 0x1000,         // Committed an illegal strike under a guest referee (match type 0x80000); the referee's C-left disqualifies it.
     FoulVictim = 0x2000,     // The target of that illegal strike.
     AltDamage = 0x4000,      // The last hit used the move's alternate damage (hit_move.move_check matched hit_move_anim2_prev); a hit while down then resets the time down in full.
@@ -477,7 +477,7 @@ enum Bits : u8 {
 
 // Wrestler.strike_flags (+0x70): the kind of the incoming strike, stored by strike_land from the striker's
 // state (one bit per strike state), plus bits strike_land adds for the defender's situation
-// (CornerSlumped, HeldUpsideDown, DrapedOnRopes, OnCageWall) and relative_facing's FromBehind;
+// (CornerSlumped, HeldUpsideDown, DrapedOnRopes, AtDropEdge) and relative_facing's FromBehind;
 // dive_land_hit stores Dive
 namespace strike_flags {
 enum Bits : u32 {
@@ -503,7 +503,7 @@ enum Bits : u32 {
     DrapedOnRopes = 0x80000,           // added by strike_land: the defender was draped over the ropes (state 0x17); sends it over the top rope (0x70) or back onto the ropes
     ThrownObject = 0x100000,           // a thrown object's hit (object_hit_check); unblockable, relative_facing uses the thrower's facing as it is, no hits_taken
     FromRaised = 0x200000,             // a strike from a raised place at the floor (state 0xBF)
-    OnCageWall = 0x400000,             // added by strike_land: the defender was hit while teetering at the edge of a raised place (state 0xC1)
+    AtDropEdge = 0x400000,             // added by strike_land: the defender was hit while teetering at the edge of a raised place (state 0xC1); was OnCageWall until 2026-12-21
     AtCageClimber = 0x800000,          // the strike at an opponent up on the cage wall (state 0xC9)
     FromCage = 0x1000000,              // a strike from the cage wall (state 0xCC)
 };
@@ -526,8 +526,8 @@ enum Bits : u32 {
     ApronFall = 0x200,           // hit on the apron and falls on it: state_2D faces it in toward the ring, puts it on the apron line and plays 12907
     OffApron = 0x400,            // hit on the apron and knocked off it to the floor (state_2D -> 0x70, which plays 12908)
     OffApronByRunner = 0x800,    // knocked off the apron by a running strike (strike_flags 0x4418, attacker not on the floor) or a rope-rebounding runner (state_2D -> 0x70, 12909 / 12908 by position)
-    CageWallWeak = 0x2000,       // a Weak strike at a defender teetering at the edge of a raised place: state_C1 step 4 plays 13050, the fall onto the feet (else 13052)
-    CageWallOther = 0x4000,      // a non-Weak strike at a defender teetering at the edge of a raised place (state_C1 step 4 plays 13052, the fall ending down)
+    EdgeFallWeak = 0x2000,       // a Weak strike at a defender teetering at the edge of a raised place: state_C1 step 4 plays 13050, the fall onto the feet (else 13052); was CageWallWeak until 2026-12-21
+    EdgeFallOther = 0x4000,      // a non-Weak strike at a defender teetering at the edge of a raised place (state_C1 step 4 plays 13052, the fall ending down); was CageWallOther until 2026-12-21
     StrongStrikeFall = 0x8000,   // a strong strike whose move has a fall (hit_move.fall): state_2D plays 12596 + 2 x fall
     KnockedBack = 0x10000,       // the reaction outcome 'knocked back': state 0x35
     KnockedDown = 0x20000,       // the reaction outcome 2: knocked down with the strike_reaction_anim fall (12565 knocked hard onto back ...)
@@ -555,7 +555,7 @@ enum Bits : u16 {
     OnLadder = 0x8,          // On a ladder.
     LadderTop = 0x10,        // At the top of the ladder.
     OnTop = 0x20,            // Up on top of the current raised place (kept with its place bit).
-    Place40 = 0x40,          // Raised place 0x40: breakable (g_tables_intact 0x04); probably the announce table (types.h RAM read), but nm_run.cpp / nm_stand.cpp comments call it the steps
+    Place40 = 0x40,          // Raised place 0x40: the announce table, breakable (g_tables_intact 0x04)
     Place80 = 0x80,          // Raised place 0x80: the unbreakable one (no g_tables_intact bit; climbed from zone id 166).
     Place100 = 0x100,        // Raised place 0x100: breakable (g_tables_intact 0x08; zone ids 156-159).
     Place200 = 0x200,        // Raised place 0x200: breakable (g_tables_intact 0x10; zone ids 196-199).
@@ -585,7 +585,7 @@ enum Bits : u32 {
     FallsCountAnywhere = 0x4000,  // falls count anywhere: pins and submissions outside the ring
     FallsCounted = 0x80000,       // falls are counted (Ironman) instead of ending the match; the clock counts down
     Survival = 0x100000,          // Survival run: slot 0's (the player's) fall ends it
-    Backstage = 0x200000,         // no leaving for another area (story script matches, some Championship matches); the alternate scenery/ring file tables
+    NoAreaChange = 0x200000,      // no leaving for another area (story script matches, some Championship matches); the alternate scenery/ring file tables; was Backstage until 2026-12-21
 };
 }  // namespace match_rules
 
@@ -618,8 +618,8 @@ enum Bits : u32 {
     Championship = 0x400000,       // Championship (story) mode match
     TitleMatch = 0x1000000,        // a title is at stake (the ladder prize is the belt, object 22, instead of 14)
     Demo = 0x2000000,              // attract-mode demo: no pad input, random health / spirit, HUD panels hidden, any button ends it in 5 frames
-    LineUps = 0x4000000,           // elimination with line-ups (team_size / team_member from A_LINEUP_SIZE)
-    Headless = 0x8000000,          // the match runs without being shown: no fades, pause menu, match_draw or music (sounds stopped), the result screen fades from 0
+    LineUps = 0x4000000,           // elimination with line-ups (team_end / team_member from A_LINEUP_SIZE)
+    Headless = 0x8000000,          // the match runs without being shown: no opening or closing white fade, pause menu, match_draw or music (sounds stopped), the result screen fades from 0
 };
 }  // namespace match_type
 
@@ -906,7 +906,7 @@ enum Bits : u8 {
 // bytes, so each byte gets its own namespace (match_flags0 / match_flags1) instead of one `match_flags`.
 namespace match_flags0 {
 enum Bits : u8 {
-    BellRung = 0x1,     // the opening bell: set when the 30 frames before play end on a new match (not an area change); state_00_pre_bell waits for it
+    BellRung = 0x1,     // the opening bell: set when the 31 frames before play end on a new match (not an area change); state_00_pre_bell waits for it
     AreaChange = 0x2,   // the match is being reloaded into a new area (match_load(reload)); play is held (match_play_stopped) and match_tick / match_init_wrestlers take the area-change paths
     PlayStarted = 0x8,  // play has started (end of phase 1); objects_update runs only while set
     BoundsOn = 0x10,    // collision bounds are enforced: keep_in_bounds does nothing until it is set (2 frames into phase 1)

@@ -133,7 +133,7 @@ values = "enum cpu_level in enums.toml"
 addr = 0x8009ED24
 name = "A_LINEUP_SIZE"
 type = "u8[4]"
-desc = "Members in each pad's line-up for survival / elimination matches (summed into Wrestler.team_size at match load; a non-zero first entry sets type bit 0x4000000). Was A_LINEUP in the decomp."
+desc = "Members in each pad's line-up for survival / elimination matches (summed into Wrestler.team_end at match load; a non-zero first entry sets type bit 0x4000000). Was A_LINEUP in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -309,7 +309,7 @@ name_basis = ["code"]
 addr = 0x800A946A
 name = "A_OPT_REPLAY_OFF"
 type = "u8"
-desc = "Option byte toggled by pause row 5 (sprites 1241 / 1242); while zero the replay recorder may trigger a move's instant replay; match_setup forces it to 1 outside a plain ring match (arena >= 10, cage, guest referee, or not a 0x1000 match) and otherwise restores the value it saved in A_CAM_MODE_SAVED. Was A_CAM_OPTION, A_OPT_ROW5 in the decomp."
+desc = "Option byte toggled by pause row 5 (sprites 1241 / 1242); while zero the replay recorder may trigger a move's instant replay; match_setup forces it to 1 outside a plain ring match (arena >= 10, cage, guest referee, or not a 0x1000 match) and otherwise restores the value it saved in A_OPT_REPLAY_OFF_SAVED. Was A_CAM_OPTION, A_OPT_ROW5 in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -367,7 +367,7 @@ name_basis = ["code"]
 addr = 0x80144890
 name = "A_MSG_REFRESH_SCRIPT"
 type = "u8[44]"
-desc = "The HUD message script that hud_message_refresh (and ref_count_reset through it) queues when A_MSG_REFRESH_VALUE (0x80154632) differs from A_MSG_REFRESH_SHOWN; hud_message_tick times it until the message slot stops pointing at it. Was A_MSG_TIMEUP in the decomp."
+desc = "The HUD message script that hud_message_refresh (and hud_bell_message_set through it) queues when A_MSG_REFRESH_VALUE (0x80154632) differs from A_MSG_REFRESH_SHOWN; hud_message_tick times it until the message slot stops pointing at it. Was A_MSG_TIMEUP in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -496,7 +496,7 @@ name_basis = ["code"]
 addr = 0x80146C28
 name = "A_WALLSET_X230"
 type = "u32[2]"
-desc = "A per-state collision set (Wrestler.bounds_override): one group of two walls at x = +230 and -230 (z +-530, y 0-1000); used for even ring sides / climb_target 0x300 in cage, climbing and turnbuckle states."
+desc = "A per-state collision set (Wrestler.bounds_override): one group of two walls at x = +230 and -230 (z +-530, y 0-1000); used for even ring sides / wall_push_dirs 0x300 in cage, climbing and turnbuckle states."
 status = "guess"
 name_basis = ["code"]
 
@@ -504,7 +504,7 @@ name_basis = ["code"]
 addr = 0x80146C30
 name = "A_WALLSET_Z230"
 type = "u32[2]"
-desc = "A per-state collision set (bounds_override): one group of two walls at z = +230 and -230 (x +-530, y 0-1000); the odd-side / climb_target 0xC00 partner of A_WALLSET_X230."
+desc = "A per-state collision set (bounds_override): one group of two walls at z = +230 and -230 (x +-530, y 0-1000); the odd-side / wall_push_dirs 0xC00 partner of A_WALLSET_X230."
 status = "guess"
 name_basis = ["code"]
 
@@ -512,7 +512,7 @@ name_basis = ["code"]
 addr = 0x801470E8
 name = "A_WALLSET_X198"
 type = "u32[2]"
-desc = "A per-state collision set (bounds_override): one group of two walls at x = +198 and -198 (z +-530, y 0-220), the ropes' bounds for climb_target 0x300 when going through or over the ropes (0x8011E748, 0x8011EBC0, 0x8011FDE8)."
+desc = "A per-state collision set (bounds_override): one group of two walls at x = +198 and -198 (z +-530, y 0-220), the ropes' bounds for wall_push_dirs 0x300 when going through or over the ropes (0x8011E748, 0x8011EBC0, 0x8011FDE8)."
 status = "guess"
 name_basis = ["code"]
 
@@ -520,7 +520,7 @@ name_basis = ["code"]
 addr = 0x801470F0
 name = "A_WALLSET_Z198"
 type = "u32[2]"
-desc = "A per-state collision set (bounds_override): one group of two walls at z = +198 and -198 (x +-530, y 0-220); the climb_target 0xC00 partner of A_WALLSET_X198."
+desc = "A per-state collision set (bounds_override): one group of two walls at z = +198 and -198 (x +-530, y 0-220); the wall_push_dirs 0xC00 partner of A_WALLSET_X198."
 status = "guess"
 name_basis = ["code"]
 
@@ -992,7 +992,7 @@ name_basis = ["code"]
 addr = 0x80151EDA
 name = "A_MUSIC_TRACK"
 type = "s16"
-desc = "The music track passed to music_update each frame (base track, music_selected's pick, the winner's theme from match_rule_slot, or 0 for silence); below 22 at match end means music is stopped. Was A_TRACK in the decomp."
+desc = "The music track passed to music_update each frame (base track, music_selected's pick, the winner's theme from match_winner_theme_track, or 0 for silence); below 22 at match end means music is stopped. Was A_TRACK in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -1140,7 +1140,7 @@ name_basis = ["code"]
 addr = 0x801520C0
 name = "A_TEXT_LAYER_NODE_DL"
 type = "u32"
-desc = "Field +0x10 of the match text layer's screen node: the display list built last frame (published by results_page_draw, cleared by match_texts_free). Was A_LIST_CUR in the decomp."
+desc = "Field +0x10 of the match text layer's screen node: the display list built last frame (published by text_layer_draw, cleared by match_texts_free). Was A_LIST_CUR in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -1156,7 +1156,7 @@ name_basis = ["code"]
 addr = 0x80152190
 name = "A_TEXT_LAYER_LISTS"
 type = "u32[2][512]"
-desc = "The screen-space text layer's two 2048-byte display lists (Gfx), built alternately by results_page_draw (half A_LIST_BUF) and ended empty (G_ENDDL) by text_layer_build. Was A_LISTS in the decomp."
+desc = "The screen-space text layer's two 2048-byte display lists (Gfx), built alternately by text_layer_draw (half A_LIST_BUF) and ended empty (G_ENDDL) by text_layer_build. Was A_LISTS in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -1190,7 +1190,7 @@ part_of = "0x80153194 + 0x8"
 addr = 0x801531A0
 name = "A_BANNER_NAME"
 type = "s16"
-desc = "Banner record +0xC (past hud_text_dl's 12 bytes): the string id shown; results_page_text draws the panel for it and banner_text_set compares against it."
+desc = "Banner record +0xC (past hud_text_dl's 12 bytes): the string id shown; banner_text_draw draws the panel for it and banner_text_set compares against it."
 status = "guess"
 name_basis = ["code"]
 part_of = "0x80153194 + 0xC"
@@ -1200,7 +1200,7 @@ values = "enum banner_name in enums.toml"
 addr = 0x801531A2
 name = "A_BANNER_AGE"
 type = "s16"
-desc = "Banner record +0xE: frames since banner_text_set last asked for the name (0..3); at 3 results_page_text drops the name."
+desc = "Banner record +0xE: frames since banner_text_set last asked for the name (0..3); at 3 banner_text_draw drops the name."
 status = "likely"
 name_basis = ["code"]
 part_of = "0x80153194 + 0xE"
@@ -1226,7 +1226,7 @@ part_of = "0x801531A4 + 0x8"
 addr = 0x801532B0
 name = "A_TEXT_LAYER_DRAWN"
 type = "s16"
-desc = "Set to 1 by text_layer_b_draw when the second record is drawn and 0 by text_layer_b_init; while set results_page_draw stops rebuilding the layer's display list (it only hides the node when the HUD is hidden). Was A_LAYER_DRAWN in the decomp."
+desc = "Set to 1 by text_layer_b_draw when the second record is drawn and 0 by text_layer_b_init; while set text_layer_draw stops rebuilding the layer's display list (it only hides the node when the HUD is hidden). Was A_LAYER_DRAWN in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -1367,7 +1367,7 @@ name_basis = ["code"]
 addr = 0x80153C54
 name = "A_CO_SHADOW_NODE_DISP"
 type = "u32"
-desc = "The tens shadow node's hide-word pointer (A_CO_SHADOW_NODES +0x14; the ones node's is 0x80153D30, +220): hud_countout_show / hud_countout_number set or clear bit 0x80 of the word it points to. Type: stride 220."
+desc = "The tens shadow node's hide-word pointer (A_CO_SHADOW_NODES +0x14; the ones node's is 0x80153D30, +220): hud_countout_hide / hud_countout_number set or clear bit 0x80 of the word it points to. Type: stride 220."
 status = "likely"
 name_basis = ["code"]
 part_of = "0x80153C40 + 0x14"
@@ -1418,7 +1418,7 @@ name_basis = ["code"]
 addr = 0x80154622
 name = "A_CO_COUNT"
 type = "s16"
-desc = "The count-out number on screen (1-20), 0 when none (cleared by hud_countout_show and when the animation ends), -1 at init; a change plays the count's sound."
+desc = "The count-out number on screen (1-20), 0 when none (cleared by hud_countout_hide and when the animation ends), -1 at init; a change plays the count's sound."
 status = "likely"
 name_basis = ["code"]
 
@@ -1434,7 +1434,7 @@ name_basis = ["code"]
 addr = 0x80154628
 name = "A_CO_DIGIT"
 type = "s16[2]"
-desc = "The count-out digits last drawn (tens, ones at 0x8015462A), -1 to force a redraw (hud_countout_show); selects the sprite in A_CO_SPRITES."
+desc = "The count-out digits last drawn (tens, ones at 0x8015462A), -1 to force a redraw (hud_countout_hide); selects the sprite in A_CO_SPRITES."
 status = "likely"
 name_basis = ["code"]
 
@@ -1459,7 +1459,7 @@ name_basis = ["code"]
 addr = 0x80154630
 name = "A_MSG_REFRESH_TIMER"
 type = "s16"
-desc = "Frames since hud_message_refresh (or ref_count_reset) queued message 0x80144890, -1 idle; hud_message_tick counts it up and stops it once the message slot no longer points at that message, setting match_a +0x454 = 0, +0x45C = 1. Was A_MSG_TIMER in the decomp."
+desc = "Frames since hud_message_refresh (or hud_bell_message_set) queued message 0x80144890, -1 idle; hud_message_tick counts it up and stops it once the message slot no longer points at that message, setting match_a +0x454 = 0, +0x45C = 1. Was A_MSG_TIMER in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -1467,7 +1467,7 @@ name_basis = ["code"]
 addr = 0x80154632
 name = "A_MSG_REFRESH_VALUE"
 type = "s16"
-desc = "The count ref_count_reset kind 9 stores (match_tick passes 0 at the start); hud_message_refresh shows message 0x80144890 when it differs from A_MSG_REFRESH_SHOWN, and hud_clock_draw calls the refresh at 0:00 while it is 0; -1 at init."
+desc = "The count hud_bell_message_set kind 9 stores (match_tick passes 0 at the start); hud_message_refresh shows message 0x80144890 when it differs from A_MSG_REFRESH_SHOWN, and hud_clock_draw calls the refresh at 0:00 while it is 0; -1 at init."
 status = "guess"
 name_basis = ["code"]
 
@@ -1475,7 +1475,7 @@ name_basis = ["code"]
 addr = 0x80154634
 name = "A_MSG_REFRESH_SHOWN"
 type = "s16"
-desc = "The A_MSG_REFRESH_VALUE for which message 0x80144890 was last queued (copied by hud_message_refresh / ref_count_reset), -1 when reset (init, or a count of 0 or less)."
+desc = "The A_MSG_REFRESH_VALUE for which message 0x80144890 was last queued (copied by hud_message_refresh / hud_bell_message_set), -1 when reset (init, or a count of 0 or less)."
 status = "guess"
 name_basis = ["code"]
 
@@ -1548,7 +1548,7 @@ name_basis = ["code"]
 addr = 0x80154EF0
 name = "A_BADGE_8C_PAIR"
 type = "u32[2]"
-desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 843 / 842 and bound to the badge sprites A_BADGE_8C_SPRITES (shown while flags8c 0x800); freed by hud_free_nodes. The SPECIAL and empty pairs follow at 0x80154EF8 / 0x80154F00."
+desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 843 / 842 and bound to the badge sprites A_BADGE_8C_SPRITES (shown while flags8c 0x800); freed by hud_free_nodes. The finisher-mode and empty pairs follow at 0x80154EF8 / 0x80154F00."
 status = "likely"
 name_basis = ["code"]
 
@@ -1556,7 +1556,7 @@ name_basis = ["code"]
 addr = 0x80154EF8
 name = "A_BADGE_SPECIAL_PAIR"
 type = "u32[2]"
-desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 847 / 846 and bound to the SPECIAL badge sprites A_BADGE_SPECIAL_SPRITES; freed by hud_free_nodes. Second of three consecutive badge pairs starting at 0x80154EF0 (EF0 = flags8c badge, EF8 = SPECIAL, F00 = empty); could equally be written as element 1 of a u32[3][2] at 0x80154EF0."
+desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 847 / 846 and bound to the finisher-mode badge sprites A_BADGE_SPECIAL_SPRITES; freed by hud_free_nodes. Second of three consecutive badge pairs starting at 0x80154EF0 (EF0 = flags8c badge, EF8 = finisher mode, F00 = empty); could equally be written as element 1 of a u32[3][2] at 0x80154EF0."
 status = "likely"
 name_basis = ["code"]
 
@@ -1580,7 +1580,7 @@ name_basis = ["code"]
 addr = 0x80154FD8
 name = "A_BADGE_SPECIAL_SPRITES"
 type = "u8[4][52]"
-desc = "Per-slot HUD sprite records for the SPECIAL badge (spirit 100), bound to A_BADGE_SPECIAL_PAIR."
+desc = "Per-slot HUD sprite records for the finisher-mode badge (shown spirit 100), bound to A_BADGE_SPECIAL_PAIR."
 status = "likely"
 name_basis = ["code"]
 
@@ -1604,7 +1604,7 @@ name_basis = ["code"]
 addr = 0x80155198
 name = "A_MARK_NODES"
 type = "ModelNode[4]"
-desc = "Per-slot HUD node (220 bytes each) for the marker sprite A_MARK_SPRITES (apron-walk / climb marker per existing docs); its display-object word at +0x14 (0x801551AC) is hidden by hud_panels_hide. Was A_MARK_NODE in the decomp."
+desc = "Per-slot HUD node (220 bytes each) for the marker sprite A_MARK_SPRITES (shown while the illegal man may be in the ring, or in a cage / ladder match while the slot climbs or reaches); its display-object word at +0x14 (0x801551AC) is hidden by hud_panels_hide. Was A_MARK_NODE in the decomp."
 status = "guess"
 name_basis = ["code"]
 
@@ -1833,7 +1833,7 @@ name_basis = ["code"]
 addr = 0x80158EC0
 name = "A_SLOT_POINTS"
 type = "f32[4][5]"
-desc = "Per-slot placement point, 20 bytes a slot: x (un-mirrored), y, z of the model's joint 0 (camera_slot_point_get each frame in camera_update), +12 a yaw and +16 unused by the camera; match_setup zeroes it and passes it to camera_floor_snap; read by camera_target / camera_frame_pair / camera_preset for framing. Was A_CAM_POINTS, A_JOINT0, A_JOINT_MIRROR in the decomp."
+desc = "Per-slot placement point, 20 bytes a slot: x (un-mirrored), y, z of the model's joint 0 (camera_slot_point_get each frame in camera_update), +12 a yaw and +16 unused by the camera; match_setup zeroes it and passes it to node_floor_place; read by camera_target / camera_frame_pair / camera_preset for framing. Was A_CAM_POINTS, A_JOINT0, A_JOINT_MIRROR in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -2068,7 +2068,7 @@ name_basis = ["code"]
 addr = 0x801594D8
 name = "A_AREA_RELOADING"
 type = "s32"
-desc = "1 only while match_frame reloads the match for an area change (match_load .. pause_menu_init), else 0; while set, no new blood or object marks are stamped, marks already on the models are kept (through 0x800A8970), the fade quad is black and the HUD starts with the panels on. Was A_MATCH_A_458, A_RELOADING, A_BLOOD_SETTING (nm_main_models.cpp), A_MATCH_NO_BLOOD (nm_main_model_tex.cpp) in the decomp."
+desc = "1 only while match_frame reloads the match for an area change (match_load .. pause_menu_init), else 0; while set, no new blood or object marks are stamped, marks already on the models are kept (through 0x800A8970), the fade quad is black and the HUD starts with the panels on. Was A_MATCH_A_458, A_RELOADING, A_AREA_RELOADING (nm_main_models.cpp), A_AREA_RELOADING (nm_main_model_tex.cpp) in the decomp."
 status = "likely"
 name_basis = ["code"]
 
@@ -2209,9 +2209,9 @@ values = "enum down_list in enums.toml"
 
 [[data]]
 addr = 0x8015A700
-name = "A_STYLE_ANIMS"
+name = "A_MOVE_ANIM_BASES"
 type = "s16[]"
-desc = "File 496 as loaded by match_load: per move animation, the style animation base that anim_style (0x80130878) adds a variant and 13090 to; the CPU deciders test it (raw against 2843, or + 13090 against 15933 / 16764) to recognise particular moves. Type: by move animation."
+desc = "File 496 as loaded by match_load: per move animation, the style animation base that move_anim_id (0x80130878) adds a variant and 13090 to; the CPU deciders test it (raw against 2843, or + 13090 against 15933 / 16764) to recognise particular moves. Type: by move animation."
 status = "guess"
 name_basis = ["code"]
 
@@ -2310,7 +2310,7 @@ name_basis = ["code"]
 addr = 0x8016B580
 name = "A_AI_FINISHER"
 type = "s32[4]"
-desc = "Each CPU slot's planned finishing move id (ai_state_init: attrs +28, else +32, or 236 for a special animation; ai_style_lookup clears it when the attrs disallow it; 0 = none); the finish plan, the finish-plan flag 0x8016B718 and ai_style_class read it."
+desc = "Each CPU slot's planned finishing move id (ai_state_init: attrs +28, else +32, or 236 for a special animation; ai_finisher_validate clears it when the attrs disallow it; 0 = none); the finish plan, the finish-plan flag 0x8016B718 and ai_finisher_class read it."
 status = "likely"
 name_basis = ["code"]
 
@@ -2492,3 +2492,1749 @@ type = "u8[2][48]"
 desc = "Host-only scratch for the wall/quad records object_contact_faces writes (48 bytes each: four s16 points, the normal Vec3 at +0x18; up to two faces) and segment_hit reads from RDRAM; the N64 keeps it on the stack. Used by 0x8010D93C, 0x8012A888, 0x8013F60C, 0x80144098, 0x801442F8. Was faces (local const in objects_wrestler_contact) in the decomp."
 status = "likely"
 name_basis = ["code"]
+
+[[data]]
+addr = 0x80043612
+name = "A_PRE_NMI"
+type = "s16"
+desc = "1 once the reset button was pressed (pre-NMI); while set, rumble is disabled (pads_read resets every port)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it RUMBLE_OFF."
+
+[[data]]
+addr = 0x80043630
+name = "A_SAVE_TAG1"
+type = "char[8]"
+desc = "First half of the save tag, \"WWF2 AKI\"."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_SAVE_MAGIC_A, A_TAG1_SRC."
+
+[[data]]
+addr = 0x80043638
+name = "A_SAVE_TAG2"
+type = "char[8]"
+desc = "Second half of the save tag, \"NO MERCY\"."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_SAVE_MAGIC_B, A_TAG2_SRC."
+
+[[data]]
+addr = 0x800442DC
+name = "A_MOVE_LISTS"
+type = "u32[2]"
+desc = "Moveset field lists (0x80043670, 0x80043C9C): 10-byte entries, s16 record index then four s16 list numbers; -1 ends."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it PACK_LISTS."
+
+[[data]]
+addr = 0x800442E4
+name = "A_MOVE_LIST_WIDTHS"
+type = "s16[]"
+desc = "Per move list, the bits an index into it takes when a moveset is packed."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_LIST_WIDTHS, CAT_WIDTH."
+
+[[data]]
+addr = 0x80045500
+name = "A_MOVE_LIST_IDS"
+type = "u32[]"
+desc = "Per move list, its s16 move ids, ended by -1."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_LIST_PTRS, CAT_LISTS."
+
+[[data]]
+addr = 0x80045964
+name = "A_HEX_DIGITS"
+type = "char[]"
+desc = "The characters \"0123456789ABCDEF\" (then \".,\")."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_DIGITS."
+
+[[data]]
+addr = 0x80045978
+name = "A_TEXT_BYTES"
+type = "u32"
+desc = "Bitmap bytes text_create has made (32767 at most); reset every frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_45978."
+
+[[data]]
+addr = 0x80047EB2
+name = "A_LIGHT_TINTED"
+type = "u16"
+desc = "1 once light0_color_set ran, 0 after lights_init; nonzero selects the two-cycle combiners and render modes."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RENDER_2CYCLE."
+
+[[data]]
+addr = 0x8004804C
+name = "A_SHADOW_KIND"
+type = "u8[20]"
+desc = "How limb shadow i finds its far end: 0 none, 1-4 (limb_shadows_place). Nonzero also marks the nodes 1-19 that copy the model node's mode byte."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_SHADOW_COPY."
+
+[[data]]
+addr = 0x800484E0
+name = "A_HAND_NODES"
+type = "s8[4]"
+desc = "Per hand part, its render node and part record number (17, 18, 9, 10)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_HAND_PARTS."
+
+[[data]]
+addr = 0x800484E8
+name = "A_CROWD70_WAIT"
+type = "s32"
+desc = "The wait before crowd sound 70 may play again: set to 20 when it plays, counted down by music_update, and it plays only while this is negative."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it MUSIC_TIMER."
+
+[[data]]
+addr = 0x80048A48
+name = "A_BODY_BUILD"
+type = "s16[]"
+desc = "Per body type (appearance byte 0), its build: 0-5 male, 6 and up female."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_BODY_TYPES."
+
+[[data]]
+addr = 0x8004918C
+name = "A_HAIR_LISTS"
+type = "u32[]"
+desc = "Per hair style (appearance byte 18), its hair layer list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_HAIR_LAYERS."
+
+[[data]]
+addr = 0x8004FC48
+name = "A_TATTOO_LISTS"
+type = "u32[30]"
+desc = "Per tattoo choice (appearance byte 51), its s16 layer files (0 for choice 0)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TATTOO_FILES, TATTOO_LISTS."
+
+[[data]]
+addr = 0x8004FD28
+name = "A_SLOTS_BODY"
+type = "s8[20]"
+desc = "The 20 part slots of the base body: 1, 22, 2, 23, 3, 24, 6-19."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it BODY_SLOTS, L_BASE."
+
+[[data]]
+addr = 0x8004FD50
+name = "A_SLOTS_LOWER_L"
+type = "s8[]"
+desc = "Part slots of the lower outfit's texture layers, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_OUTFIT_LO."
+
+[[data]]
+addr = 0x8004FD70
+name = "A_SLOTS_UPPER_L"
+type = "s8[]"
+desc = "Part slots of the upper outfit's texture layers, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_OUTFIT_UP."
+
+[[data]]
+addr = 0x8004FD7C
+name = "A_SLOTS_HEAD"
+type = "s8[]"
+desc = "Part slots of the head wear, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_HEADWEAR."
+
+[[data]]
+addr = 0x8004FD90
+name = "A_SLOTS_ALT_HEAD"
+type = "s8[]"
+desc = "Part slots of the alternative head, 0-ended: 21, 5, 20."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it HEAD_SLOTS, L_ALT_HEAD."
+
+[[data]]
+addr = 0x8004FD94
+name = "A_SLOTS_TATTOO"
+type = "s8[]"
+desc = "Part slots of the tattoo, 0-ended: 1, 22, 2, 23, 3, 24, 6, 7, 11-14, 16, 19."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_TATTOO, TATTOO_SLOTS."
+
+[[data]]
+addr = 0x8004FDAC
+name = "A_SLOTS_ARM_L"
+type = "s8[]"
+desc = "Part slots of the arm wear's texture layers, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_ARMWEAR."
+
+[[data]]
+addr = 0x8004FDB4
+name = "A_SLOTS_UPARM_R"
+type = "s8[]"
+desc = "Part slots of the first upper-arm item, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_UPARM_A."
+
+[[data]]
+addr = 0x8004FDB8
+name = "A_SLOTS_UPARM_L"
+type = "s8[]"
+desc = "Part slots of the second upper-arm item, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_UPARM_B."
+
+[[data]]
+addr = 0x8004FDBC
+name = "A_SLOTS_FOREARM"
+type = "s8[]"
+desc = "Part slots of the forearm item, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_FOREARM_B."
+
+[[data]]
+addr = 0x8004FDC4
+name = "A_SLOTS_KNEE_R"
+type = "s8[]"
+desc = "Part slots of the first knee item, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_KNEE_A."
+
+[[data]]
+addr = 0x8004FDC8
+name = "A_SLOTS_KNEE_L"
+type = "s8[]"
+desc = "Part slots of the second knee item, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_KNEE_B."
+
+[[data]]
+addr = 0x8004FDD0
+name = "A_SLOTS_BOOT_L"
+type = "s8[]"
+desc = "Part slots of the boots' texture layers, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_BOOTS."
+
+[[data]]
+addr = 0x8004FDD8
+name = "A_SLOTS_HAIR"
+type = "s8[]"
+desc = "Part slots of the hair, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_HAIR."
+
+[[data]]
+addr = 0x8004FDE0
+name = "A_SLOTS_B27"
+type = "s8[]"
+desc = "Part slots of the item chosen by appearance byte 27, 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it L_B27."
+
+[[data]]
+addr = 0x80050040
+name = "A_RING_FILES"
+type = "s16[2]"
+desc = "The ring object's mesh file (1373), 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_A_FILES, T_RING_FILES."
+
+[[data]]
+addr = 0x80050044
+name = "A_RING_FILES_CAGE"
+type = "s16[2]"
+desc = "The ring object's mesh file in a cage match (1388), 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_A_FILES_CAGE, T_RING_FILES_CAGE."
+
+[[data]]
+addr = 0x80050048
+name = "A_RING_PALS"
+type = "s16[2]"
+desc = "The ring object's palette file (2053), 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_A_PALS, T_RING_PALS."
+
+[[data]]
+addr = 0x80050064
+name = "A_RING2_FILES"
+type = "s16[2]"
+desc = "The ring's 2-part object's mesh files (1371, 1372)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_C_FILES, T_RING2_FILES."
+
+[[data]]
+addr = 0x80050068
+name = "A_RING2_FILES_CAGE"
+type = "s16[2]"
+desc = "The ring's 2-part object's mesh files in a cage match (1386, 1387)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_C_FILES_CAGE, T_RING2_FILES_CAGE."
+
+[[data]]
+addr = 0x8005006C
+name = "A_RING2_PALS"
+type = "s16[2]"
+desc = "The ring's 2-part object's palette files (2049, 2051)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_C_PALS, T_RING2_PALS."
+
+[[data]]
+addr = 0x80050070
+name = "A_RING_PART_FILES"
+type = "s16[10]"
+desc = "Mesh files of ring nodes 3-12 (1358-1367)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_PART_FILES, T_RING10_FILES."
+
+[[data]]
+addr = 0x80050084
+name = "A_RING_PART_PALS"
+type = "u16[10]"
+desc = "Palette files of ring nodes 3-12 (all 2045; texture = palette + 1)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_PART_TEX, T_RING10_PALS."
+
+[[data]]
+addr = 0x80050098
+name = "A_PRIZE_FILES"
+type = "s16[2]"
+desc = "Mesh file 1368, 0-ended: the ladder-match object bound to A_PRIZE_NODE."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_LADDER_FILES, T_PRIZE_FILES."
+
+[[data]]
+addr = 0x8005009C
+name = "A_PRIZE_PALS"
+type = "s16[2]"
+desc = "Palette file 2047, 0-ended, for A_PRIZE_FILES."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_LADDER_PALS, T_PRIZE_PALS."
+
+[[data]]
+addr = 0x800500A0
+name = "A_RING_SIDE_FILES"
+type = "s16[3]"
+desc = "Mesh files repeated for each ring side (1355, 1356, 1357)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_RING3_FILES, T_SIDE_FILES."
+
+[[data]]
+addr = 0x800500A8
+name = "A_RING_SIDE_FILES_CAGE"
+type = "s16[3]"
+desc = "Mesh files repeated for each ring side in a cage match (1385, 1356, 1357)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_RING3_FILES_CAGE, T_SIDE_FILES_CAGE."
+
+[[data]]
+addr = 0x800500B0
+name = "A_RING_SIDE_PALS"
+type = "u16[3]"
+desc = "Palette files for the ring sides (2039, 2041, 2043; texture = palette + 1)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_RING3_PALS, T_SIDE_TEX."
+
+[[data]]
+addr = 0x800500B8
+name = "A_TABLE_POS"
+type = "f32[4][3]"
+desc = "The announce table's four pieces' places: (-120, 0, -605), (0, 0, -545), (120, 0, -605), (0, 0, -605)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CROWD_POS, A_PANEL_POS."
+
+[[data]]
+addr = 0x80050338
+name = "A_CAGE_WALL_FILES"
+type = "s16[7]"
+desc = "Mesh files of the seven cage wall nodes (1263-1269)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_CAGE7_FILES, T_CAGE_FILES."
+
+[[data]]
+addr = 0x80050348
+name = "A_CAGE_FILES"
+type = "s16[2]"
+desc = "The cage object's mesh file (1262), 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_CAGE_FILES, T_CAGE_OBJ_FILES."
+
+[[data]]
+addr = 0x8005034C
+name = "A_CAGE_WALL_PALS"
+type = "u16[7]"
+desc = "Palette files of the seven cage wall nodes (all 2037; texture = palette + 1)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_CAGE7_PALS, T_CAGE_TEX."
+
+[[data]]
+addr = 0x8005035C
+name = "A_CAGE_PALS"
+type = "s16[2]"
+desc = "The cage object's palette file (2037), 0-ended."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_CAGE_OBJ_PALS, T_CAGE_PALS."
+
+[[data]]
+addr = 0x80050690
+name = "A_BACKSTAGE_PLACES"
+type = "f32[][4]"
+desc = "Per backstage area (arena - 10), where its scenery is put: x, y, z and the y turn in degrees."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_AREA_VECS, A_BACKSTAGE_VEC."
+
+[[data]]
+addr = 0x800507B4
+name = "A_RING8_FILES"
+type = "s16[8]"
+desc = "The ring's 8-part object's mesh files (1381-1384, 1379, 1380, 1377, 1378)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_B_FILES, T_RING8_FILES."
+
+[[data]]
+addr = 0x800507C4
+name = "A_RING8_FILES_CAGE"
+type = "s16[8]"
+desc = "The ring's 8-part object's mesh files in a cage match (1393-1396, 1391, 1392, 1389, 1390)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_B_FILES_CAGE, T_RING8_FILES_CAGE."
+
+[[data]]
+addr = 0x800507D4
+name = "A_RING8_PALS"
+type = "u32[]"
+desc = "Per arena, the 8-part object's palette list (arena 30 reads entry 1)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_B_PALS, T_RING8_PALS."
+
+[[data]]
+addr = 0x800507FC
+name = "A_ARENA_SCENERY_FILES"
+type = "u32[10]"
+desc = "Per ring arena (0-9), its scenery's s16 mesh file list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FILE_TABLES, T_PROP_FILES."
+
+[[data]]
+addr = 0x80050824
+name = "A_ARENA_SCENERY_PALS"
+type = "u32[10]"
+desc = "Per ring arena, its scenery's u16 palette list (texture = palette + 1)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_PAL_TABLES, T_PROP_PALS."
+
+[[data]]
+addr = 0x8005084C
+name = "A_ARENA_SCENERY_COUNTS"
+type = "s16[10]"
+desc = "Per ring arena, its scenery's part count (13, 12, 13, 15, 15, 11, 12, 9, 14, 14)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_PART_COUNTS, T_PROP_COUNT."
+
+[[data]]
+addr = 0x80050878
+name = "A_GLARE_DL"
+type = "Gfx[]"
+desc = "The static display list the light glare sprites call: SETPRIMCOLOR (its colour word is changed at run time), SETCOMBINE, ENDDL."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLARE_DL, A_GLARE_PRIM."
+
+[[data]]
+addr = 0x80051C7C
+name = "A_ARENA21_PIECE_POS"
+type = "f32[9][3]"
+desc = "The offsets of arena 21's nine set-piece nodes (its lights)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_P11_POS, T_LIGHT_POS, T_RING11_OFS."
+
+[[data]]
+addr = 0x80052280
+name = "A_BACKSTAGE_FILES"
+type = "u32[15]"
+desc = "Per backstage area, the main object's s16 mesh file list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_RING_FILES, T_SCENE_FILES."
+
+[[data]]
+addr = 0x800522BC
+name = "A_BACKSTAGE_FILES_ALT"
+type = "u32[15]"
+desc = "A_BACKSTAGE_FILES under match rule 0x200000 (areas 10-14 differ)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_RING_FILES_ALT, T_SCENE_FILES_ALT."
+
+[[data]]
+addr = 0x800522F8
+name = "A_BACKSTAGE_PALS"
+type = "u32[15]"
+desc = "Per backstage area, the main object's palette list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_RING_PALS, T_SCENE_PALS."
+
+[[data]]
+addr = 0x80052334
+name = "A_BACKSTAGE_PART_COUNTS"
+type = "s16[15]"
+desc = "Per backstage area, the main object's part count."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_OBJ1_PARTS, T_RING_COUNT, T_SCENE_COUNT."
+
+[[data]]
+addr = 0x80052354
+name = "A_BACKSTAGE2_FILES"
+type = "u32[15]"
+desc = "Per backstage area, the second object's mesh file list; 0 for none (only areas 0, 1, 2 and 6 have one)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_OBJ2, T_OBJ2_FILES, T_OBJB_FILES."
+
+[[data]]
+addr = 0x80052390
+name = "A_BACKSTAGE2_PALS"
+type = "u32[15]"
+desc = "Per backstage area, the second object's palette list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_OBJ2_PALS, T_OBJB_PALS."
+
+[[data]]
+addr = 0x800523CC
+name = "A_BACKSTAGE2_PART_COUNTS"
+type = "s16[15]"
+desc = "Per backstage area, the second object's part count."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_OBJ2_PARTS, T_OBJ2_COUNT, T_OBJB_COUNT."
+
+[[data]]
+addr = 0x800523EC
+name = "A_BACKSTAGE2_POS"
+type = "f32[15][3]"
+desc = "Per backstage area, the second object's offset from the main one."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_OBJ2_POS, T_OBJB_POS."
+
+[[data]]
+addr = 0x800524A0
+name = "A_BACKSTAGE_FX_FILES"
+type = "u32[15]"
+desc = "Per backstage area, the s16 mesh file of each effect node."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_FX_FILES, T_GRPE_FILES."
+
+[[data]]
+addr = 0x800524DC
+name = "A_BACKSTAGE_FX_PALS"
+type = "u32[15]"
+desc = "Per backstage area, the u16 palette file of each effect node (texture = palette + 1)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_FX_TEX, T_GRPE_TEX."
+
+[[data]]
+addr = 0x80052518
+name = "A_BACKSTAGE_FX_COUNTS"
+type = "u16[15]"
+desc = "Per backstage area, how many of the 61 effect nodes it uses."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_FX_COUNT, T_GRPE_COUNT."
+
+[[data]]
+addr = 0x80052538
+name = "A_SET_PIECE_FILES"
+type = "u32[15]"
+desc = "Per backstage area, the s16 mesh file of each set-piece node."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_GRPF_FILES, T_LIGHT_FILES."
+
+[[data]]
+addr = 0x80052574
+name = "A_SET_PIECE_PALS"
+type = "u32[15]"
+desc = "Per backstage area, the u16 palette file of each set-piece node (texture = palette + 1)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_GRPF_TEX, T_LIGHT_TEX."
+
+[[data]]
+addr = 0x800525B0
+name = "A_SET_PIECE_COUNTS"
+type = "u16[15]"
+desc = "Per backstage area, how many set-piece nodes it uses (area 11: 9, area 14: 6, others 0)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_PROPS, T_GRPF_COUNT, T_LIGHT_COUNT."
+
+[[data]]
+addr = 0x800525D0
+name = "A_SET_PIECE_POS"
+type = "f32[15][3]"
+desc = "Per backstage area, the set piece's offset from A_BACKSTAGE_ORIGIN (used by area 14, arena 24)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_P14_OFS, T_GRPF_OFS, T_SPIN_POS."
+
+[[data]]
+addr = 0x80052684
+name = "A_SET_PIECE_YAW"
+type = "s32[15]"
+desc = "Per backstage area, the set piece's y turn in degrees (area 14: 135)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_P14_YAW, T_GRPF_TURN, T_SPIN_YAW."
+
+[[data]]
+addr = 0x800526C0
+name = "A_FLIPBOOK_A_FILES"
+type = "u32[15]"
+desc = "Per backstage area, the mesh file list every frame of flipbook A shares."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_OBJ3_FILES, T_PROPC_FILES."
+
+[[data]]
+addr = 0x800526FC
+name = "A_FLIPBOOK_A_PALS"
+type = "u32[15]"
+desc = "Per backstage area, flipbook A's palette list per frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_OBJ3_PALS, T_PROPC_PALS."
+
+[[data]]
+addr = 0x80052738
+name = "A_FLIPBOOK_A_COUNTS"
+type = "u16[15]"
+desc = "Per backstage area, flipbook A's frame count (0 for none)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_FLIP_A, T_OBJ3_COUNT, T_PROPC_COUNT."
+
+[[data]]
+addr = 0x80052758
+name = "A_FLIPBOOK_B_FILES"
+type = "u32[15]"
+desc = "Per backstage area, the mesh file list every frame of flipbook B shares."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_OBJ4_FILES, T_PROPD_FILES."
+
+[[data]]
+addr = 0x80052790
+name = "A_FLIPBOOK_B_PALS"
+type = "u32[15]"
+desc = "Per backstage area, flipbook B's palette list per frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_OBJ4_PALS, T_PROPD_PALS."
+
+[[data]]
+addr = 0x800527CC
+name = "A_FLIPBOOK_B_COUNTS"
+type = "u16[15]"
+desc = "Per backstage area, flipbook B's frame count (0 for none)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TBL_FLIP_B, T_OBJ4_COUNT, T_PROPD_COUNT."
+
+[[data]]
+addr = 0x800527EC
+name = "A_FLIPBOOK_BIAS"
+type = "u32[15]"
+desc = "Per backstage area, both flipbooks' depth bias (display record +36): 500, 1000 or 1500, area 7 0."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it T_OBJ_DIST, T_PROP_BIAS."
+
+[[data]]
+addr = 0x80052888
+name = "A_ROPE_HEIGHTS"
+type = "u8[3]"
+desc = "The ropes' heights, bottom to top: 140, 175, 210."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_ROPE_HEIGHT, T_ROPE_Y."
+
+[[data]]
+addr = 0x8005D8E0
+name = "A_GFX_TASKS"
+type = "u32[2]"
+desc = "The two 12120-byte graphics task buffers: the display list, then the OSScTask at +12000."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TASK_BUFS."
+
+[[data]]
+addr = 0x80060AA8
+name = "A_GFX_SCHED_Q"
+type = "OSMesgQueue"
+desc = "The graphics thread's scheduler messages (16 at 0x80060AC0; s16 type at +0)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_GFX_MQ, A_SCHED_Q."
+
+[[data]]
+addr = 0x80060B00
+name = "A_GFX_START_Q"
+type = "OSMesgQueue"
+desc = "A frame is ready to build (gfx_sync to the graphics thread; 1 message)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_GFX_MQ2."
+
+[[data]]
+addr = 0x80060B20
+name = "A_GFX_DONE_Q"
+type = "OSMesgQueue"
+desc = "The caller may go on (the graphics thread to gfx_sync; 1 message)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_GFX_MQ3."
+
+[[data]]
+addr = 0x80060BA0
+name = "A_DRAW_LIST"
+type = "u32[]"
+desc = "The display records to draw (draw_list_add_unique)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_DRAW_RECS."
+
+[[data]]
+addr = 0x800619B2
+name = "A_DRAW_LIST_COUNT"
+type = "s16"
+desc = "How many records A_DRAW_LIST holds."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_DRAW_COUNT, A_DRAW_LIST_N."
+
+[[data]]
+addr = 0x800619B4
+name = "A_GFX_GROUP_COUNT"
+type = "s16"
+desc = "How many draw groups A_GFX_GROUP_TBL holds."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_DRAW_N3, A_GFX_PARTS, A_GROUP_COUNT."
+
+[[data]]
+addr = 0x80061D40
+name = "A_GFX_GROUP_TBL"
+type = "u32[]"
+desc = "The first display record of each draw group, in draw order (its +0 is the group's kind)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_GFX_PART_TBL, A_GROUPS."
+
+[[data]]
+addr = 0x80062C10
+name = "A_FILE_STARTS"
+type = "u32"
+desc = "Pointer to the heap copy of the archive's ROM offsets, one u32 a file (bit 0: compressed; 19459 words)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FILE_TBL."
+
+[[data]]
+addr = 0x80062CA8
+name = "A_SAVE_HEADER"
+type = "u8[128]"
+desc = "The save's header page: s16 +0 the last chunk page written (head of the chain), +8/+12 a 64-bit serial number."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_HDR, A_HDR_LINK, A_SAVE_ROOT."
+
+[[data]]
+addr = 0x80062DA8
+name = "A_SAVE_READ_BUF"
+type = "u8[128]"
+desc = "Save page read buffer (save_page_read)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RD, A_SAVE_RD."
+
+[[data]]
+addr = 0x80062EA8
+name = "A_SAVE_WRITE_BUF"
+type = "u8[128]"
+desc = "Save page write buffer (save_page_write); its s16 +0 links to the previous page."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_SAVE_WR, A_WR, A_WR_LINK."
+
+[[data]]
+addr = 0x80062FC8
+name = "A_FLASH_MQ"
+type = "OSMesgQueue"
+desc = "Message queue of the flash DMA."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLASH_Q."
+
+[[data]]
+addr = 0x80062FE4
+name = "A_SAVE_FIRST_PAGE"
+type = "s16"
+desc = "The first (oldest) save page in use, which sector distances are measured from."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_HDR_SECTOR_REF, A_SAVE_FIRST."
+
+[[data]]
+addr = 0x80062FF0
+name = "A_SAVE_PAGE_INDEX"
+type = "s16[320]"
+desc = "Per save chunk, the newest page holding it (-1 none), rebuilt by save_index_build."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CHUNK_MAP, A_SAVE_INDEX."
+
+[[data]]
+addr = 0x80063368
+name = "A_SI_MQ"
+type = "OSMesgQueue"
+desc = "The controller (SI) event queue."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it SI_MQ."
+
+[[data]]
+addr = 0x80063388
+name = "A_CONT_STATUS"
+type = "OSContStatus[4]"
+desc = "What osContInit found on each port (4 bytes: u16 type, u8 status, u8 errno); word +0 of g_pads[i] points at entry i."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CONT_PADS, CONT_STATUS."
+
+[[data]]
+addr = 0x80063538
+name = "A_PAD_MASK"
+type = "u8"
+desc = "The pads read this frame, one bit a port: osContInit's bits at first, then pads_read_mask_set's mask."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CONT_BITS, PAD_MASK."
+
+[[data]]
+addr = 0x8006353A
+name = "A_SI_BUSY"
+type = "s8"
+desc = "1 while a function holds the SI queue (pads_lock); pads_read then does nothing."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it PADS_LOCKED."
+
+[[data]]
+addr = 0x8006353B
+name = "A_RUMBLE_MASK"
+type = "u8"
+desc = "The ports where rumble_probe found a Rumble Pak, one bit each."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RUMBLE_BITS, RUMBLE_MASK."
+
+[[data]]
+addr = 0x8006353C
+name = "A_RUMBLE_REQ"
+type = "s8[4]"
+desc = "Per port, 1 while rumble is wanted (rumble_start / rumble_stop)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RUMBLE_3C, RUMBLE_REQ."
+
+[[data]]
+addr = 0x80063540
+name = "A_RUMBLE_INIT"
+type = "s8[4]"
+desc = "Per port, 1 to set the pak up again before the stop command."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RUMBLE_40, RUMBLE_INIT."
+
+[[data]]
+addr = 0x80063544
+name = "A_RUMBLE_STATE"
+type = "s8[4]"
+desc = "Per port: above 0 the frames it has run, below 0 the stop commands sent (down to -4, then 0)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RUMBLE_44, RUMBLE_STATE."
+
+[[data]]
+addr = 0x80065E60
+name = "A_FONT_GLYPHS"
+type = "u8[][69]"
+desc = "The font file's 69-byte glyphs: a 3-byte header, then 22 rows of 24 bits."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FONT, A_GLYPHS_BIG."
+
+[[data]]
+addr = 0x80067C60
+name = "A_FONT_CODES"
+type = "u8[][2]"
+desc = "Per character, its 2-byte font code; 0-terminated, filled at run time."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CHAR2_TABLE."
+
+[[data]]
+addr = 0x80069660
+name = "A_TEXT_COLOUR_START"
+type = "u8"
+desc = "The palette index a text starts in; @H and unknown @ codes return to it."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_COLOR_DEFAULT, A_COLOUR_HOME."
+
+[[data]]
+addr = 0x80069661
+name = "A_TEXT_COLOUR"
+type = "u8"
+desc = "The palette index (4 bits) glyph_draw plots with."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_COLOR_DRAW, A_COLOUR."
+
+[[data]]
+addr = 0x80069664
+name = "A_TEXT_MARGIN"
+type = "s32"
+desc = "The border in pixels around a text's ink, from text_create's flags 0x30 (0, 1, 2 or 8)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_MARGIN, A_TEXT_EXTRA."
+
+[[data]]
+addr = 0x800698F0
+name = "A_MESH_FILE_BUF"
+type = "u8[1536]"
+desc = "The fixed buffer every mesh or packed vertex file is read into: +1 the vertex count (bit 7 cleared), +2 the triangle count."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_MESH_BUF, A_MESH_HDR, A_VTX_STAGING."
+
+[[data]]
+addr = 0x80070D0A
+name = "A_BODY_TYPE_WORD"
+type = "s16[4]"
+desc = "Per slot, the body type's word from A_BODY_BUILD (wrestler_model_build)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_BODY_CLASS."
+
+[[data]]
+addr = 0x80070D12
+name = "A_MODEL_COSTUME"
+type = "s16[4]"
+desc = "Per slot, the costume (name bank) wrestler_model_set_costume last set."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_COSTUME."
+
+[[data]]
+addr = 0x80070D20
+name = "A_MODEL_POOLS"
+type = "u8[4][16]"
+desc = "Per slot, the model's two heap buffers (gfx_pool_alloc / gfx_pool_free), handed to node_setup_part."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_NODE_POOL, A_PAIRS."
+
+[[data]]
+addr = 0x80076260
+name = "A_MODEL_BUILT"
+type = "u8[4]"
+desc = "Per slot, 1 once wrestler_model_load has run and built the limb shadows (model_draw_flag_set / _clear)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_DRAW_FLAG, A_SHADOWS_BUILT."
+
+[[data]]
+addr = 0x80076264
+name = "A_ROSTER_NAME_ID"
+type = "s16[4]"
+desc = "Per slot, roster_name_id's name."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_NAME_ID, A_ROSTER_NAME."
+
+[[data]]
+addr = 0x8007626C
+name = "A_ROSTER_NAME_BANK"
+type = "u8[4]"
+desc = "Per slot, roster_name_bank's bank."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_NAME_BANK, A_ROSTER_BANK."
+
+[[data]]
+addr = 0x80076270
+name = "A_MODEL_NAME"
+type = "s16[4]"
+desc = "Per slot, the name wrestler_model_set_costume last set."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_NAME_ID2."
+
+[[data]]
+addr = 0x80076BC0
+name = "A_HAND_DEFAULT"
+type = "u8[4][4][16]"
+desc = "Per slot and hand part, the model's own hand mesh record, copied from parts 17, 18, 9 and 10."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_HAND_RECS."
+
+[[data]]
+addr = 0x800771D0
+name = "A_GLARE_NODES"
+type = "ModelNode[12]"
+desc = "The 12 light glare sprites' render nodes."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLARE_SPRITES."
+
+[[data]]
+addr = 0x80077C20
+name = "A_GLARE_PARTS"
+type = "u8[12][52]"
+desc = "The 12 glare sprites' part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLARE_PARTS."
+
+[[data]]
+addr = 0x80077E90
+name = "A_GLARE_Y"
+type = "f32[12]"
+desc = "Each glare mesh's first vertex height, before it was flattened."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLARE_Y."
+
+[[data]]
+addr = 0x80077EC0
+name = "A_GLARE_BUILT"
+type = "s32"
+desc = "1 once flare_sprites_build has built the glare sprites; glare_free frees them when set."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLARE_BUILT."
+
+[[data]]
+addr = 0x80077ED0
+name = "A_BACKDROP_NODES"
+type = "ModelNode[8]"
+desc = "The arena backdrop's root node and 7 more."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_BD_ROOT, A_EXTRA_NODES."
+
+[[data]]
+addr = 0x800785B0
+name = "A_RING_NODES"
+type = "ModelNode[25]"
+desc = "The ring arena's nodes: 0 the ring object, 1 the 8-part one, 2 the 2-part one, 3-12 single parts, then three a side."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_SCENERY_NODES."
+
+[[data]]
+addr = 0x8007A044
+name = "A_RING_DL"
+type = "u32"
+desc = "The ring object's display list (scenery_object)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING_A_DL."
+
+[[data]]
+addr = 0x8007A048
+name = "A_RING_PART"
+type = "u8[52]"
+desc = "The ring object's part record."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING_A, A_RING_OBJ."
+
+[[data]]
+addr = 0x8007A07C
+name = "A_RING8_DL"
+type = "u32"
+desc = "The ring's 8-part object's display list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING_B_DL."
+
+[[data]]
+addr = 0x8007A080
+name = "A_RING8_PARTS"
+type = "u8[8][52]"
+desc = "The ring's 8-part object's part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING8_OBJ, A_RING_B."
+
+[[data]]
+addr = 0x8007A220
+name = "A_RING2_DL"
+type = "u32"
+desc = "The ring's 2-part object's display list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING_C_DL."
+
+[[data]]
+addr = 0x8007A228
+name = "A_RING2_PARTS"
+type = "u8[2][52]"
+desc = "The ring's 2-part object's part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING2_OBJ, A_RING_C."
+
+[[data]]
+addr = 0x8007A290
+name = "A_PRIZE_NODE"
+type = "ModelNode"
+desc = "The ladder match's extra ring object (mesh file 1368), shown only in that match type. Thought to be the prize; the ladder itself is object 6."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_LADDER_NODE, A_OPT_NODE."
+
+[[data]]
+addr = 0x8007A36C
+name = "A_PRIZE_DL"
+type = "u32"
+desc = "A_PRIZE_NODE's display list (0 when there is none)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_LADDER_DL, A_OPT_NODE_ON."
+
+[[data]]
+addr = 0x8007A370
+name = "A_PRIZE_PART"
+type = "u8[52]"
+desc = "A_PRIZE_NODE's part record."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_LADDER, A_PRIZE_OBJ."
+
+[[data]]
+addr = 0x8007AB28
+name = "A_CAGE_NODE"
+type = "ModelNode"
+desc = "The cage object's node."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CAGE_NODE8."
+
+[[data]]
+addr = 0x8007AC04
+name = "A_CAGE_DL"
+type = "u32"
+desc = "The cage object's display list; nonzero means a cage is built."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_SIDE_HIDE."
+
+[[data]]
+addr = 0x8007AC08
+name = "A_CAGE_PART"
+type = "u8[52]"
+desc = "The cage object's part record."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CAGE, A_CAGE_OBJ."
+
+[[data]]
+addr = 0x8007AC40
+name = "A_TABLE_NODES"
+type = "ModelNode[4]"
+desc = "The announce table's four pieces."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CROWD_NODES, A_PANELS."
+
+[[data]]
+addr = 0x8007B6E0
+name = "A_ARENA_SCENERY_ROOT"
+type = "ModelNode"
+desc = "The parent node of the arena scenery model."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_PROP_ROOT, A_SCENERY_PARENT."
+
+[[data]]
+addr = 0x8007B7BC
+name = "A_ARENA_SCENERY_NODE"
+type = "ModelNode"
+desc = "The node holding the arena scenery model."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_PROP_NODE, A_SCENERY_MODEL."
+
+[[data]]
+addr = 0x8007B898
+name = "A_ARENA_SCENERY_DL"
+type = "u32"
+desc = "The arena scenery's display list (scenery_object)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_PROP_DL, A_SCENERY_DL."
+
+[[data]]
+addr = 0x8007B8A0
+name = "A_ARENA_SCENERY_PARTS"
+type = "u8[][52]"
+desc = "The arena scenery's part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_PROP, A_SCENERY_PARTS."
+
+[[data]]
+addr = 0x8007D784
+name = "A_RING_BOUNCE_Y"
+type = "f32"
+desc = "The ring's current bounce offset: ring_tick moves ring node 0 by it."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_BOUNCE_CUR, A_BOUNCE_Y."
+
+[[data]]
+addr = 0x8007D788
+name = "A_RING_BOUNCE_STEP"
+type = "f32"
+desc = "Added to A_RING_BOUNCE_Y each frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_BOUNCE_STEP, A_BOUNCE_VEL."
+
+[[data]]
+addr = 0x8007D78C
+name = "A_TABLE_STATE"
+type = "u8"
+desc = "The announce table's state: 0 whole, 1 breaking, 2 blinking out, 3 hidden."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CROWD_MODE, A_PANEL_STATE."
+
+[[data]]
+addr = 0x8007D78D
+name = "A_TABLE_FRAME"
+type = "u8"
+desc = "The frame of the announce table's break or blink-out."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CROWD_B, A_CROWD_PANEL_FRAME."
+
+[[data]]
+addr = 0x8007D78E
+name = "A_TABLE_SLOW"
+type = "u8"
+desc = "Nonzero runs the announce table's break slowly, every third frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CROWD_ARG, A_PANEL_SLOW."
+
+[[data]]
+addr = 0x8007D78F
+name = "A_TABLE_WAIT"
+type = "u8"
+desc = "Frames to wait before the announce table's next step."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CROWD_D, A_PANEL_WAIT."
+
+[[data]]
+addr = 0x8007D790
+name = "A_RING_NODE_COUNT"
+type = "u32"
+desc = "How many of A_RING_NODES are in use (25, or 14 in arena 30)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING_NODE_N, A_SCENERY_25, A_SCENERY_COUNT."
+
+[[data]]
+addr = 0x8007D794
+name = "A_CAGE_SHAKE"
+type = "s16"
+desc = "Frames of cage shake left; ring_tick counts it down."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_WOBBLE_TIMER."
+
+[[data]]
+addr = 0x8007D796
+name = "A_RING_BUILT"
+type = "u8"
+desc = "1 while a ring arena is built."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_ARENA_RING."
+
+[[data]]
+addr = 0x8007D797
+name = "A_BACKSTAGE_BUILT"
+type = "u8"
+desc = "1 while a backstage area is built."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_AREA_BUILT, A_ARENA_BACKSTAGE."
+
+[[data]]
+addr = 0x8007D798
+name = "A_RING_ARENA"
+type = "s16"
+desc = "The arena the ring set and its scenery were built for (30: the reduced set)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_ARENA_IDX, A_ARENA_SCENERY."
+
+[[data]]
+addr = 0x8007D79C
+name = "A_CAGE_CLIMBER_SEEN"
+type = "u32"
+desc = "Set in a match once cage_wall_climber_near returns 2, cleared by ring_build; while set, hiding the scenery leaves the cage shown."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CAGE_BUILT, A_CAGE_LATCH."
+
+[[data]]
+addr = 0x8007D7A0
+name = "A_RING_FRAMES"
+type = "u32"
+desc = "Frames since the ring arena was built, for ring_tick and backdrop_animate."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_SCENERY_FRAME."
+
+[[data]]
+addr = 0x8007D7B0
+name = "A_BACKSTAGE_NODE"
+type = "ModelNode"
+desc = "The backstage area's main object, the root of its scenery."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RING_NODE, A_ROOT_NODE, A_SCENE_NODE."
+
+[[data]]
+addr = 0x8007D88C
+name = "A_BACKSTAGE_DL"
+type = "u32"
+desc = "The main backstage object's display list (scenery_object)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_LOAD_RING_DL, A_OBJ1_DL, A_SCENE_DL."
+
+[[data]]
+addr = 0x8007D890
+name = "A_BACKSTAGE_PARTS"
+type = "u8[][52]"
+desc = "The main backstage object's part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_LOAD_RING_PARTS, A_OBJ1_PARTS, A_SCENE_PARTS."
+
+[[data]]
+addr = 0x8007E868
+name = "A_BACKSTAGE2_NODE"
+type = "ModelNode"
+desc = "The backstage area's second object, a child of A_BACKSTAGE_NODE."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_OBJ2_NODE, A_OBJB_NODE, A_ROOT2_NODE."
+
+[[data]]
+addr = 0x8007E944
+name = "A_BACKSTAGE2_DL"
+type = "u32"
+desc = "The second backstage object's display list."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_OBJ2_DL, A_OBJB_DL."
+
+[[data]]
+addr = 0x8007E948
+name = "A_BACKSTAGE2_PARTS"
+type = "u8[][52]"
+desc = "The second backstage object's part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_OBJ2_PARTS, A_OBJB_PARTS."
+
+[[data]]
+addr = 0x8007EC60
+name = "A_BACKSTAGE_FX_NODES"
+type = "ModelNode[61]"
+desc = "The backstage area's effect nodes, in groups of five (backstage_group_show), chained as one tree."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FX_NODES, A_GRPE_NODES, A_SCENE_NODES."
+
+[[data]]
+addr = 0x800820D0
+name = "A_BACKSTAGE_FX_PARTS"
+type = "u8[61][52]"
+desc = "The 61 effect nodes' part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FX_PARTS, A_GRPE_PARTS, A_SCENE_RECS."
+
+[[data]]
+addr = 0x80082D40
+name = "A_SET_PIECE_NODES"
+type = "ModelNode[9]"
+desc = "The backstage set piece's nodes: arena 21's nine lights or arena 24's six spinners."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_GRPF_NODES, A_LIGHT_NODES, A_PROP_NODES."
+
+[[data]]
+addr = 0x80083500
+name = "A_SET_PIECE_PARTS"
+type = "u8[9][52]"
+desc = "The nine set-piece nodes' part records."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_GRPF_PARTS, A_LIGHT_PARTS, A_PROP_RECS."
+
+[[data]]
+addr = 0x800836D8
+name = "A_FLIPBOOK_A_NODE"
+type = "ModelNode"
+desc = "Backstage flipbook A: one node that shows a display list per frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLIP_A_NODE, A_OBJ3_NODE, A_PROPC_NODE."
+
+[[data]]
+addr = 0x800837B8
+name = "A_FLIPBOOK_A_DLS"
+type = "u32[]"
+desc = "Flipbook A's display list per frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLIP_A_DLS, A_OBJ3_DLS, A_PROPC_DLS."
+
+[[data]]
+addr = 0x80083800
+name = "A_FLIPBOOK_A_PARTS"
+type = "u8[][52]"
+desc = "Flipbook A's part record per frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLIP_A_OBJS, A_OBJ3_PARTS, A_PROPC_PARTS."
+
+[[data]]
+addr = 0x80083B78
+name = "A_FLIPBOOK_B_NODE"
+type = "ModelNode"
+desc = "Backstage flipbook B, laid out as flipbook A."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLIP_B_NODE, A_OBJ4_NODE, A_PROPD_NODE."
+
+[[data]]
+addr = 0x80083C58
+name = "A_FLIPBOOK_B_DLS"
+type = "u32[]"
+desc = "Flipbook B's display list per frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLIP_B_DLS, A_OBJ4_DLS, A_PROPD_DLS."
+
+[[data]]
+addr = 0x80083C98
+name = "A_FLIPBOOK_B_PARTS"
+type = "u8[][52]"
+desc = "Flipbook B's part record per frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FLIP_B_OBJS, A_OBJ4_PARTS, A_PROPD_PARTS."
+
+[[data]]
+addr = 0x80083FD8
+name = "A_SET_PIECE_TIMER"
+type = "u32"
+desc = "The backstage set piece's timer, + 1 a step; cleared when an area is loaded and by props_start."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FX_TIMER, A_PROP_TIMER, A_RING_FD8."
+
+[[data]]
+addr = 0x80083FDC
+name = "A_SET_PIECE_PHASE"
+type = "u16"
+desc = "The backstage set piece's phase: 0 idle, arena 21 1-4, arena 24 1-2 (props_start starts it)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FX_ON, A_PROP_PHASE, A_RING_FDC."
+
+[[data]]
+addr = 0x80083FDE
+name = "A_BACKSTAGE_AREA"
+type = "s16"
+desc = "The backstage area built (arena - 10); indexes every per-area table."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_AREA_CUR, A_BACKSTAGE, A_RING_CUR."
+
+[[data]]
+addr = 0x80083FE0
+name = "A_SET_PIECE_SLOW"
+type = "u16"
+desc = "props_start's argument: nonzero steps the set piece only every third frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FX_ARG, A_PROP_SLOW, A_RING_FE0."
+
+[[data]]
+addr = 0x80083FE2
+name = "A_SET_PIECE_WAIT"
+type = "s16"
+desc = "Frames left before the set piece's next step (reloaded with 2 when A_SET_PIECE_SLOW is set)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FX_FE2, A_PROP_WAIT, A_RING_FE2."
+
+[[data]]
+addr = 0x80083FE8
+name = "A_BACKSTAGE_ORIGIN"
+type = "f32[3]"
+desc = "Where the backstage area was built."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_ORIGIN_X, A_PROP_BASE."
+
+[[data]]
+addr = 0x80084370
+name = "A_ROPE_SIDES"
+type = "u8[4][40]"
+desc = "Per ring side: u32[6] its rope segments' draw records, then s16[7] at +24 the top rope's push at each station."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_ROPE_RECS."
+
+[[data]]
+addr = 0x800845F0
+name = "A_ROPE_HOLDERS"
+type = "s16[4][3][2]"
+desc = "Per ring side and rope, who holds it: slot and limb (rope_attach)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_ROPE_LIMBS."
+
+[[data]]
+addr = 0x8008826F
+name = "A_Q_SLOT"
+type = "s8[4], 2 apart"
+desc = "Per q node, the slot wearing it, -1 none (body_prop_set)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_Q_NODE_B."
+
+[[data]]
+addr = 0x800885E8
+name = "A_Q_RINGS"
+type = "u8[4][36]"
+desc = "The q nodes' four vertex rings (vtx_ring_init)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_RINGS."
+
+[[data]]
+addr = 0x80088678
+name = "A_Q_MESHES"
+type = "u8[4][16]"
+desc = "The q nodes' four meshes (mesh_load of file 28)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_MESHES."
+
+[[data]]
+addr = 0x800886B8
+name = "A_Q_TEXES"
+type = "u8[4][20]"
+desc = "The q nodes' four textures (tex_file_load of files 40 / 39)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_TEXES."
+
+[[data]]
+addr = 0x80088708
+name = "A_Q_POOLS"
+type = "u8[4][16]"
+desc = "The four display-list pools (36 vertices, 22 commands) A_Q_MESHES come from."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_POOLS."
+
+[[data]]
+addr = 0x80088F11
+name = "A_R_HIDDEN"
+type = "s8[], 2 apart"
+desc = "Per r node, 0 while shown and -1 while hidden (anim_quad_show)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_R_NODE_B, A_R_SHOWN."
+
+[[data]]
+addr = 0x80091CB4
+name = "A_FLAG80_ON"
+type = "u8"
+desc = "1 except while wrestler_model_load builds in context 2; allows the head wear table 0x8004FF90 to set record flag 0x80."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_APP_BYTE_FLAG."
+
+[[data]]
+addr = 0x80097FD8
+name = "A_CONTEXT"
+type = "u8"
+desc = "The game's context, set by game_thread for each overlay pair: 1 in a match (ovl_e), 3 in ovl_b (story, entrances), 0 / 2 with ovl_c / ovl_d."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_MATCH_MODE, A_MODEL_CONTEXT."
+
+[[data]]
+addr = 0x8009EDD8
+name = "A_TEXT_POOL"
+type = "u32"
+desc = "Pointer to the text string pool: 40 records of 88 bytes."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_STR_POOL."
+
+[[data]]
+addr = 0x8009FF78
+name = "A_OBJECT_MARK_KIND"
+type = "u8[]"
+desc = "Per object, the kind of mark it leaves (texture_stamp_by_class); filled at run time."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_FX_KIND2, A_OBJ_CLASS."
+
+[[data]]
+addr = 0x800A4050
+name = "A_MODEL_PARTS"
+type = "u8[4][28][52]"
+desc = "Per slot, the model's 28 part records (+32 texture, +36 palette; part 20 is the face)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_MODEL_BUF, A_PARTS."
+
+[[data]]
+addr = 0x800A8970
+name = "A_KEEP_FLAG20"
+type = "u8"
+desc = "1 while the match is reloaded for an area change: appearance_build then keeps the record's blood mark flag 0x20."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_800A8970, A_BLOOD_OFF."
+
+[[data]]
+addr = 0x800A8980
+name = "A_MODEL_RECORDS"
+type = "u8[4][624]"
+desc = "Per slot, the model record appearance_build fills."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_MODEL_REC, A_RECORDS."
+
+[[data]]
+addr = 0x800BD94C
+name = "A_GFX_SEG1"
+type = "u32"
+desc = "Pointer to the heap copy of ROM 0x57270-0x57310, which display list segment 1 maps to (+0x10 is the per-frame set-up list)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_GFX_ROMDATA, A_SEG1_BASE."
+
+[[data]]
+addr = 0x801593F0
+name = "A_REPLAY_SLOT"
+type = "s32"
+desc = "The wrestler the replay follows (the winner in the end replay); first word of the replay's state: +4 the opponent, +8 the frame being recorded, +0xC playings left (9999: no limit), +0x10 frames to go back, +0x14 the start, +0x1C the end frame, +0x24 ticks per recorded frame."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_END_REPLAY."
+
+[[data]]
+addr = 0x80063398
+name = "A_CONT_PFS"
+type = "OSPfs[4]"
+desc = "The Rumble Paks' OSPfs handles, one a port (104 bytes each)."
+status = "likely"
+name_basis = ["code"]
+notes = "Moved here 2026-12-21 from the source files' own constants, which named it A_CONT_PFS, PFS."

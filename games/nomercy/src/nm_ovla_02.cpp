@@ -2,7 +2,6 @@
 // (48 rows for 4-bit images, 24 for 8 / 16-bit), each loaded with ovla_800E1448 and drawn either as a G_TEXRECT or as
 // a screen-space quad (G_MODIFYVTX on four pre-loaded vertices, then G_QUAD), scaled and optionally rotated. Called
 // from the menu / story / edit overlays (ovl_b, ovl_c, ovl_d) and from ovl_a itself; nothing here touches match state.
-// Nothing calls these yet.
 #include "nm_ovla_02.h"
 
 namespace nm {
@@ -33,11 +32,11 @@ constexpr f64 kTenthDegToRad = 0x1.c986f6e7c9d81p-10;  // 0.0017453277777777778
 // N64 0x800DACD8: draws an image `cols` x `rows` texels (row stride `stride` texels, siz as ovla_800E1448) at screen
 // (x, y) as G_TEXRECTs, unscaled horizontally (dsdx 1.0) and stretched vertically to `draw_h` lines
 // (dtdy = (rows << 10) / draw_h in 5.10, the original traps on draw_h == 0). Tiles are 64 texels wide and 48 rows
-// (siz 0) or 24 rows (otherwise). A negative x / y skips the off-screen texels (s / t start at -x / -y) but the
-// row accumulator for the y position still starts at 0. Per tile: the load (56 bytes) of the tile grown by one
-// texel up / left (clamped at 0) and clipped to cols - 1 / rows - 1, then G_TEXRECT tile 0 from (sx, y + acc * scale)
-// to (min(sx + 64, x + cols - 1, 480), min(y + (acc + th) * scale, y + (rows - 1) * scale, 240)), G_RDPHALF_1 with
-// the s / t origin (s * 32, t * 32 in 10.5) and G_RDPHALF_2 (dsdx 1.0, dtdy): 24 bytes.
+// (siz 0) or 24 rows (otherwise). A negative x / y skips the off-screen texels (s / t start at -x / -y) but the row
+// accumulator for the y position still starts at 0. Per tile: the load (56 bytes) of the tile grown by one texel on
+// each side (from 0 at least, to cols - 1 / rows - 1 at most), then G_TEXRECT tile 0 from (sx, y + acc * scale) to
+// (min(sx + 64, x + cols - 1, 480), min(y + (acc + th) * scale, y + (rows - 1) * scale, 240)), G_RDPHALF_1 with the s /
+// t origin (s * 32, t * 32 in 10.5) and G_RDPHALF_2 (dsdx 1.0, dtdy): 24 bytes.
 void img_blit_texrect(u32 *dl, u32 img, s32 siz, s32 x, s32 y, s32 stride, s32 rows, s32 cols, s32 draw_h) {
     u32 cur = *dl;
     s32 th = 48;              // s3: tile rows
@@ -144,8 +143,8 @@ void vtx_quad_emit(u32 *dl, s32 v, s32 x0, s32 y0, s32 x1, s32 y1, s32 s0, s32 t
 // draw_w x draw_h pixels, centred on screen (cx, cy) and rotated by `angle` tenths of a degree (0: no rotation;
 // sinf / cosf are only called when nonzero). Emits G_DL A_QUAD_VTX_DL once, then per tile (64 x 48, or 64 x 24 when
 // siz != 0; the loops run s = 0..cols and t = 0..rows inclusive, so the last tile in each direction can be empty):
-// G_RDPPIPESYNC, the tile load (grown by one texel up / left, clipped to cols / rows, not cols - 1 / rows - 1), the
-// corners relative to the centre ((s * xs - w / 2, t * ys - h / 2) to (min(s_next * xs, w) - w / 2, ...)), then
+// G_RDPPIPESYNC, the tile load (grown by one texel on each side, to cols / rows at most, not cols - 1 / rows - 1),
+// the corners relative to the centre ((s * xs - w / 2, t * ys - h / 2) to (min(s_next * xs, w) - w / 2, ...)), then
 // the four vertices' XY (in 10.2) and ST (s .. min(s + 63, cols - 1), t .. min(t + th - 1, rows - 1)) and
 // G_QUAD (0, 1, 3) (0, 3, 2): 72 bytes. Rotated, X = cx + 1.5 * (x cos + y sin), Y = cy + (y cos - x sin): the
 // 1.5 widens x only in the rotated path (an aspect correction, a guess). No off-screen culling.
@@ -279,7 +278,7 @@ void img_draw_rotated(u32 *dl, u32 img, s32 siz, s32 cx, s32 cy, s32 cols, s32 r
 // A_QUAD_VTX_DL once, then per tile (64 x 48, or 64 x 24 when siz != 0; s = 0..cols and t = 0..rows inclusive):
 // screen corners (x + s * xs, y + t * ys) to (min(x + s_next * xs, x + draw_w), min(y + t_end * ys, y + draw_h));
 // a tile wholly left of / above 0, wholly at or right of 480 / below 240, or of zero width or height is skipped.
-// Otherwise G_RDPPIPESYNC, the tile load (grown by one texel up / left, clipped to cols - 1 / rows - 1) and
+// Otherwise G_RDPPIPESYNC, the tile load (grown by one texel on each side, to cols - 1 / rows - 1 at most) and
 // vtx_quad_emit on vertices 0-3 with ST s .. min(s + 63, cols - 1), t .. min(t + th - 1, rows - 1).
 void img_draw_scaled(u32 *dl, u32 img, s32 siz, s32 x, s32 y, s32 cols, s32 rows, s32 draw_w, s32 draw_h,
                      s32 stride) {

@@ -147,7 +147,7 @@ void state_A3_running_leap_over_downed_opponent() {
     if (w->state_step == 0) {
         wrestler_set_anim(g_cur_wrestler, 5818, 3);
         w = g_cur_wrestler;
-        s32 downed_slot = w->runner_slot;  // the downed wrestler being jumped (No Mercy runner_slot)
+        s32 downed_slot = w->runner_slot;  // the downed wrestler being jumped (No Mercy leap_over_slot)
         // The original does not check the slot.
         if ((u32)downed_slot >= 4) WM_UNDECOMPILED("state_A3_running_leap_over_downed_opponent: downed slot out of range");
         Wrestler *downed = &g_wrestlers[downed_slot];
@@ -784,7 +784,7 @@ s32 run_target_downed(Wrestler *w, Wrestler *o, u16 held) {
         return 0;
     if (!(o->flags40 & flags40::Down))  // down
         return 0;
-    if (w->runner_slot == o->slot)  // already the target (No Mercy's runner_slot)
+    if (w->runner_slot == o->slot)  // already the target (No Mercy's leap_over_slot)
         return 2;
     f32 offset[4];  // dx, distance, dz, then the angle as an s32
     vec_xz_offset(&w->point_120, &o->point_120, offset);
@@ -1144,7 +1144,7 @@ void state_04_running_rope_rebound() {
 
 // N64 0x800EF398: state 0x05, hit by a runner: the handler only passes the context block (0x801588F0) to its worker
 // (0x8011D7A8, still state_05_hit_by_runner_body in the symbols).
-// No Mercy: state_05_hit_by_runner (0x8010FB2C). The body is not here: it is in the worker, which takes the context
+// No Mercy: state_05_runner_bump (0x8010FB2C). The body is not here: it is in the worker, which takes the context
 // block's address.
 void state_05_hit_by_runner() {
     state_05_hit_by_runner_body(A_CUR_SLOT);  // the context block at 0x801588F0
@@ -1168,7 +1168,7 @@ void state_0E_shove_at_wall_defender() {
 
 // N64 0x800EF5E4: states 0x15 and 0x16 (both in this game's table), running into a corner: the handler only passes
 // the context block (0x801588F0) to its worker (0x8011C4E4, still state_15_run_into_corner_body in the symbols).
-// No Mercy: state_15_run_into_corner (0x800E6424). The body is not here: it is in the worker, which takes the
+// No Mercy: state_15_run_into_wall (0x800E6424). The body is not here: it is in the worker, which takes the
 // context block's address.
 void state_15_run_into_corner() {
     state_15_run_into_corner_body(A_CUR_SLOT);  // the context block at 0x801588F0
@@ -1234,7 +1234,7 @@ void state_A2_leap_over_downed_opponent() {
     if (step == 0) {
         wrestler_set_anim(g_cur_wrestler, 5817, 3);
         w = g_cur_wrestler;
-        s8 downed = w->runner_slot;  // No Mercy runner_slot
+        s8 downed = w->runner_slot;  // No Mercy leap_over_slot
         if ((u32)downed >= 4) WM_UNDECOMPILED("leapfrog: downed slot out of range");  // the original does not check
         if (!(g_wrestlers[downed].state_counter & 0x2))
             g_wrestlers[downed].escape = (s16)((u16)g_wrestlers[downed].escape + w->anim_player[4]);  // the jump's length
@@ -1289,7 +1289,7 @@ void state_A5_running_grapple_defender() {
 s32 run_collide(Wrestler *w, s32 mode, u16 buttons) {
     s8 contact = (s8)wrestler_probe_contact(w, nullptr, -1);
     if (contact == -1) {
-        w->runner_slot = -1;  // No Mercy runner_slot
+        w->runner_slot = -1;  // No Mercy leap_over_slot
         return 0;
     }
     w->flags8a &= (u16)~flags8a::FromBehind;
@@ -1451,7 +1451,7 @@ void state_A7_running_corner_grapple_defender() {
 // N64 0x8011C4E4: the worker of states 0x15 / 0x16 (running into a corner); takes the context block. The run
 // into the corner (5841) turning to the side's angle over 5 frames; a press (one try, not against an opponent
 // in flags_ee 0x04 unless itself in it) rolls chance_roll kind 3 to stay up.
-// No Mercy: state_15_run_into_corner (0x800E6424).
+// No Mercy: state_15_run_into_wall (0x800E6424).
 // - Step 0: 5841 (mode 3); turn_step = the angle from facing to the side's angle (s32 table 0x8014E600 by
 //   dir & 3) / 5; count_timer 0; step 1.
 // - Step 1: the first 5 frames facing += turn_step. Without flags86 0x80, with its own flags_ee 0x04 or the
@@ -2576,11 +2576,11 @@ const Vec3 *lying_part(Wrestler *w, s32 k) {
 // move (278) off the run to a corner.
 // Close to No Mercy's state_78_running_move (0x8013B9E0), which the group does not pair: no flags_ea clear,
 // stats_slot_count(w, 0) after the animation, the frame bit cleared in step 1 only before the test, no landed
-// stat, the height inline.
+// stat, the push-apart inline.
 // - Step 0: corner_run_step until it takes off; then starts move 278, its animation (mode 1), counts a stat
 //   (stats_slot_count), step 1.
 // - Step 1: the slot's frame bit off, the landing test (special_move_kind; step 2 on a hit), on into step 2.
-// - Steps 1-2 fly: the height (from the +0x431 frame on), aerial_step(w, o, 1).
+// - Steps 1-2 fly: the push-apart (from the +0x431 frame on), aerial_step(w, o, 1).
 // - At the end a miss (still step 1) costs the move's spirit and may hurt w itself; a hit settles (51).
 void state_83_running_flying_move_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
@@ -2603,7 +2603,7 @@ void state_83_running_flying_move_body(u32 ctx) {
         [[fallthrough]];
     case 2: {
         w = g_cur_wrestler;
-        // the height (No Mercy aerial_height(w, 0), inline): from the +0x431 frame on, slide by
+        // the push-apart (No Mercy aerial_push_apart(w, 0), inline): from the +0x431 frame on, slide by
         // frames_left / (+0x42C - +0x431) x 8 + 6 (its own copies of 8.0 / 6.0 at 0x80153C60 / 0x80153C68)
         if ((s32)w->anim_player[9] < w->anim_frame) {
             f32 scale = (f32)((f64)((f32)w->anim_frames_left /
@@ -2649,7 +2649,7 @@ void state_83_running_flying_move_body(u32 ctx) {
 // - Step 2: the frame bit off; from the +0x430 frame on flags40 0x08 -> 0x20; the landing test (step 3
 //   on a hit); unless the end place (+0x42E) is 2, flags40 0x20 -> 0x08. On into step 3.
 // - Steps 2-3: flags8a 0x40, wrestlers_knock_off_apron(w, 1, 0x400); from the +0x431 frame on flags8a 0x40 off and
-//   the height (end place 2) or the bounds by side; at the end the miss (step 2) or the settle (51).
+//   the push-apart (end place 2) or the bounds by side; at the end the miss (step 2) or the settle (51).
 // - Step 4: the bounds by side (unless end place 2), then the events (0x2000).
 void state_7C_running_move_off_the_side_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
@@ -2697,7 +2697,7 @@ void state_7C_running_move_off_the_side_body(u32 ctx) {
             w->flags8a &= (u16)~flags8a::Airborne;
             w = g_cur_wrestler;
             if (w->anim_player[6] == 2) {
-                // the height (No Mercy aerial_height(w, 0), inline): from the +0x431 frame on, slide by
+                // the push-apart (No Mercy aerial_push_apart(w, 0), inline): from the +0x431 frame on, slide by
                 // frames_left / (+0x42C - +0x431) x 8 + 6
                 if ((s32)w->anim_player[9] < w->anim_frame) {
                     f32 scale = (f32)((f64)((f32)w->anim_frames_left /

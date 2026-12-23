@@ -61,7 +61,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8010F0A8
 name = "ai_mode_6_strike"
-desc = "AI mode 6, a strike: presses B (or picks from the strike list), then once standing may try a grapple, strike again or press a follow-up by the opponent's situation. Armed it always presses B (No Mercy presses R under the DQ rule)."
+desc = "AI mode 6, a strike: presses B (or picks from the strike list), then once standing may start a running attack, strike again or press a follow-up by the opponent's situation. Armed it always presses B (No Mercy presses R under the DQ rule)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800FE508, method = "table line-up, the functions paired by call graph (score 1.04)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -298,7 +298,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80114BF4
 name = "ai_mode_35_wait"
-desc = "AI mode 35: waits and watches 8-35 frames, ending when the CPU cannot act or the opponent's state changes, with a 20% chance per frame to try a grapple from range. No Mercy's tag-team branch is gone."
+desc = "AI mode 35: waits and watches 8-35 frames, ending when the CPU cannot act or the opponent's state changes, with a 20% chance per frame to start a running attack from range. No Mercy's tag-team branch is gone."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801028F0, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -376,7 +376,7 @@ notes = "Renamed from ai_mode_49 (2026-12-09): checked against this game's code.
 [[func]]
 addr = 0x801166E8
 name = "ai_mode_50_run"
-desc = "AI mode 50, a run: C-down (toward the opponent's zone side when the zones differ on the floor); running within 180 presses the whole d-pad and goes to keep-running (132), a rebound goes to 132, anything else thinks. Pairs with No Mercy's mode 40."
+desc = "AI mode 50, a run: C-down (toward the opponent's zone side when the zones differ on the floor); running within 180 presses the whole d-pad, which stops the run, and goes to StopRun (132), a rebound goes to 132, anything else thinks. Pairs with No Mercy's mode 40."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_50_run()"
@@ -387,7 +387,7 @@ notes = "Renamed from ai_mode_50 (2026-12-09): checked against this game's code.
 [[func]]
 addr = 0x8011683C
 name = "ai_mode_51_approach"
-desc = "AI mode 51: walks toward the opponent (straight or circling, avoiding the outside) for a few frames, with a 40% chance per frame to try a grapple from range."
+desc = "AI mode 51: walks toward the opponent (straight or circling, avoiding the outside) for a few frames, with a 40% chance per frame to start a running attack from range."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80104024, method = "table line-up, the functions paired by call graph (score 0.96)", status = "guess" }
 name_basis = ["code", "earlier_game"]
@@ -421,7 +421,7 @@ notes = "Renamed from ai_mode_53 (2026-12-09): checked against this game's code.
 [[func]]
 addr = 0x80116DD0
 name = "ai_mode_54_run_at"
-desc = "AI mode 54: runs (C-down) at the opponent, turned aside if it points outward, then after 8-15 frames presses the d-pad and keeps running (mode 132)."
+desc = "AI mode 54: runs (C-down) at the opponent, turned aside if it points outward, then after 8-15 frames presses the d-pad, which stops the run (mode 132)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801044B8, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -705,7 +705,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8011AFBC
 name = "ai_mode_83_c_left_at_downed_opponent"
-desc = "AI modes 83-86 at a downed opponent: C-left (83 / 85 face up, 84 / 86 face down) and wait it out, then, the opponent still on the mat, B (85 / 86 first get it lying through the pick-up mode 23). Pairs with No Mercy's mode 73."
+desc = "AI modes 83-86 at a downed opponent: C-left (83 / 85 face down, 84 / 86 face up) and wait it out, then, the opponent still on the mat, B (85 / 86 first get it lying through the pick-up mode 23). Pairs with No Mercy's mode 73."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80107854, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -811,7 +811,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8011CD84
 name = "ai_mode_103_go_to_corner"
-desc = "AI mode 103, against a downed opponent (situation 15): runs to the corner of the opponent's ring quarter, stops within 60 of it, then holds the way to the corner and presses A once its d-pad shows it (the climb); a run rebound goes to keep running (132). New here: under rule 0x10000 an opponent in the TKO check (state 0x31) ends it."
+desc = "AI mode 103, against a downed opponent (situation 15): runs to the corner of the opponent's ring quarter, stops within 60 of it, then holds the way to the corner and presses A once its d-pad shows it (the climb); a run rebound goes to StopRun (132). New here: under rule 0x10000 an opponent in the TKO check (state 0x31) ends it."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80108E28, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -965,7 +965,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8011F4A0
 name = "ai_mode_124_lockup_whip"
-desc = "AI modes 124 / 125: in a lock-up from behind (situation 13 with flags78 0x80) presses and holds L (mode 124, which from behind starts the rear lift pair 0x88 / 0x89) or C-up (125, the carry 0x8A / 0x8B); otherwise thinks. No Mercy's modes 111 / 112 do the same with C-down / C-up, the buttons that game uses for its rear lift / carry."
+desc = "AI modes 124 / 125: in a lock-up from behind (situation 13 with flags78 0x80) presses and holds L (mode 124, which from behind starts the hold from behind, the pair 0x88 / 0x89) or C-up (125, the carry 0x8A / 0x8B); otherwise thinks. No Mercy's modes 111 / 112 do the same with C-down / C-up, the buttons that game uses for its hold from behind / carry."
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_124_lockup_whip()"
@@ -976,7 +976,7 @@ notes = "Renamed from ai_mode_124_lockup_l_or_c_up (2026-12-09): checked against
 [[func]]
 addr = 0x8011F538
 name = "ai_mode_126_special_move"
-desc = "AI mode 126, the running special: only when the slot's move 232 animation is one of twelve styles and not in SPECIAL or with trait byte 0x80175B52 at 2; presses C-down and runs toward the far corner (or the next one when within 100), then pushes the stick up while running; a rebound keeps running (132), a taunt (48) waits."
+desc = "AI mode 126, the running special: only when the slot's move 232 animation is one of twelve styles and not in SPECIAL or with trait byte 0x80175B52 at 2; presses C-down and runs toward the far corner (or the next one when within 100), then pushes the stick up while running; a rebound goes to StopRun (132), a taunt (48) waits."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_126_special_move()"

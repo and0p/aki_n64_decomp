@@ -1,5 +1,6 @@
 // Main segment 0x80006B40-0x80007F94: converting a wrestler's packed data to and from the 55 edit-screen choices,
 // unpacking a packed move set into a 292-entry list, and small text helpers (font codes, Shift-JIS, hex digits).
+#include "nm_globals.h"
 #include "nm_main_wrestler_data.h"
 #include "nm_main_pads.h"
 
@@ -21,15 +22,8 @@ enum : u32 {
     A_FLAG_T16 = 0x80045790,  // u32[2]: 0x2000000, 0x4000000                    (choice 16)
     A_FLAG_T39 = 0x80045798,  // u32[2]: 0x8000000, 0                            (choice 39)
 
-    // Move-set packing (shared with the overlay's moveset_unpack).
-    A_MOVE_LISTS = 0x800442DC,   // u32[2]: the slot lists (10-byte entries: s16 dest, s16 list[4]; -1 ends)
-    A_LIST_WIDTHS = 0x800442E4,  // s16[]: bits of an index into each list
-    A_LIST_PTRS = 0x80045500,    // u32[]: each list's s16 move ids
-
     // Text.
     A_FONT_CHARS = 0x800457C0,  // u8[]: the character set (" ,.:?! ... 0-9 A-Z ..."), 0-terminated
-    A_FONT_CODES = 0x80067C60,  // u8[2] per character: its 2-byte font code (filled at run time)
-    A_HEX_DIGITS = 0x80045964,  // "0123456789ABCDEF.,"
 
     // A stand-in for the N64 stack: wrestler_data_to_choices unpacks into a 64-byte record on its stack (sp+16), which
     // has no address here, and wrestler_data_unpack writes RAM. Not overlapping the other stand-ins (0x807FF000..+0x110
@@ -176,7 +170,7 @@ void moveset_unpack_entries(u32 data, u32 out, u32 which) {
     while (mem_s16(e) != -1) {
         s16 width = 0;
         for (s16 k = 0; k < 4; k++) {
-            s16 w = mem_s16(A_LIST_WIDTHS + 2u * (u32)(s32)mem_s16(e + 2 + 2u * (u32)k));
+            s16 w = mem_s16(A_MOVE_LIST_WIDTHS + 2u * (u32)(s32)mem_s16(e + 2 + 2u * (u32)k));
             if (width < w)
                 width = w;
         }
@@ -186,7 +180,7 @@ void moveset_unpack_entries(u32 data, u32 out, u32 which) {
             mask = (mask << 1) | 1;
         u32 pick = (u32)(v >> (width & 63)) & 3;
         s32 list = mem_s16(e + 2 + 2u * pick);
-        u32 ids = mem_u32(A_LIST_PTRS + 4u * (u32)list);
+        u32 ids = mem_u32(A_MOVE_LIST_IDS + 4u * (u32)list);
         s32 index = (s16)(u32)(v & mask);  // the low word, as s16
         u32 dest = out + 6u * (u32)(s32)mem_s16(e);
         mem_w16(dest, mem_u16(ids + 2u * (u32)index));

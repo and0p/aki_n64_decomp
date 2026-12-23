@@ -18,7 +18,7 @@ namespace revenge {
 //   0x800484F8[i], request 0x800484F4[i], pak mask 0x800484F3, OSPfs 0x80048350 + 104 * i), then probes one port
 //   (probe counter 0x80030560, 0-3) or at 4 re-queries status and resets the counter.
 // - Starts the next read (func_80022FD0) and fills the 12-byte pad records at 0x8006E178 (A_PADS): held +4,
-//   pressed +6, released +8, stick +10 / +11; zeroed for a decomp with an error or not in the pad mask.
+//   pressed +6, released +8, stick +10 / +11; zeroed for a port with an error or not in the pad mask.
 void pads_read(s32 mode) {
     if (mem_s8(0x800484F2) == 1)  // pads locked (No Mercy PADS_LOCKED)
         return;

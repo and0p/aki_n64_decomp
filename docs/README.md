@@ -4,6 +4,15 @@ What applies to more than one game lives here. Each game's own notes are in `gam
 (the system pages: states, strikes, grapples, pins, AI, models, ...), its symbol tables in
 `games/<game>/symbols/`, and its generated counts in `games/<game>/STATUS.md`.
 
+## Start here
+
+- [`engine_overview.md`](engine_overview.md): what the five games have in common: where the code lives,
+  one frame, wrestlers and states, input, moves and animation, health and spirit, how a match ends, the
+  CPU. Each game's notes describe what differs from this.
+- [`glossary.md`](glossary.md): the terms the notes and the decompiled code use with a fixed meaning.
+- Each game's `docs/README.md` opens with the same list of topics and the page that covers each (No
+  Mercy's lists its pages under "System docs").
+
 ## Methodology
 
 - [`methodology/decomp_conventions.md`](methodology/decomp_conventions.md): how the C++ is written: one

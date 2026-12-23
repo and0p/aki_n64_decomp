@@ -797,7 +797,7 @@ basis = "results_page_text in vp_results.cpp != 5 draws the panel (No Mercy bann
 [[enum]]
 namespace = "hud_caption"
 type = "s8"
-desc = "The caption kind shown, A_HUD_CAPTION_KIND (0x80159C92, s8): set by ref_count_reset (0x800EF698) when A_HUD_CAPTIONS_ON, cleared by hud_caption_clear; indexes the sequence table A_HUD_CAPTION_SEQS (0x80151F7C) and frame table A_HUD_CAPTION_FRAMES (0x80151FE8). No Mercy's ref_count_reset shows no caption (kind 4 is a no-op there). Names from the callers; the caption images are not decoded."
+desc = "The caption kind shown, A_HUD_CAPTION_KIND (0x80159C92, s8): set by ref_count_reset (0x800EF698) when A_HUD_CAPTIONS_ON, cleared by hud_caption_clear; indexes the sequence table A_HUD_CAPTION_SEQS (0x80151F7C) and frame table A_HUD_CAPTION_FRAMES (0x80151FE8). No Mercy's hud_bell_message_set shows no caption (kind 4 is a no-op there). Names from the callers; the caption images are not decoded."
 
 [[enum.value]]
 name = "None"
@@ -1094,7 +1094,7 @@ basis = "state_53 step 2 sets it on press_kind 0x01; 210 vs 150 lock-up time (st
 [[enum.value]]
 name = "Grab"
 value = 0x8
-desc = "a grab of a slumped / draped opponent (moves 86 / 90 / 94 / 98 / 102) rather than a reach"
+desc = "a grab of a running opponent whipped or reversed at the ropes (flags5c 0x800 with flags86 0x220; moves 86 / 90 / 94 / 98 / 102) rather than a reach"
 basis = "grapple_attempt_start_anim sets it with those moves; grapple_attempt_target's 90-unit grab window; grapple_attempt_resolve refusal !(def->flags78 & 8); No Mercy Grab"
 
 [[enum.value]]
@@ -1538,13 +1538,13 @@ basis = "run_start sets it with side-- on the apron (vp_run.cpp), clears at the 
 [[enum.value]]
 name = "FromCrouch"
 value = 0x8
-desc = "The ground grapple / cover was started straight from the post-get-up ready crouch (input_stir in the crouch state), so the approach skips the walk and the crouch-down."
+desc = "The ground grapple was started straight from the post-get-up ready crouch (input_stir in the crouch state 0x51), so the approach (0x49) plays 7572 instead of the usual walk animation and skips the crouch-down; it still walks to its place. The cover 0x45 tests it too, but input_l clears it first."
 basis = "Set only after input_stir in the crouch state (state_51_crouch_after_get_up in vp_down.cpp); cleared by input_stir / input_l (vp_stand.cpp); the cover (7572, state_45_cover_from_standing in vp_down.cpp) and ground approaches test it. No Mercy FromCrouch 0x08."
 
 [[enum.value]]
 name = "SettleGetUp"
 value = 0x10
-desc = "On SettleAfterAnimation a lying end pose goes to GetUp instead of CrouchAfterGetUp."
+desc = "On SettleAfterAnimation a crouching (2) or lying (20-47) end pose goes to GetUp (0x52) instead of CrouchAfterGetUp (0x51); from pose 2 at step 2, with count_timer 60 for GetUp."
 basis = "Set before settling in hold / pin / strike / down ends (state_4C_held in vp_hold.cpp, state_48_pin_defender and state_4A_ground_grappled in vp_down.cpp, wrestler_settle_pose in vp_strike.cpp, state_61_ground_strikes_defender in vp_strike_exchange.cpp); settle tests it (state_33_settle in vp_run.cpp) and clears it. No Mercy SettleGetUp 0x10."
 
 [[enum.value]]
@@ -1664,7 +1664,7 @@ basis = "state_1B_taunt and state_1C_corner_taunt in vp_stand.cpp; state_0A_turn
 [[enum.value]]
 name = "StayDown"
 value = 0x100
-desc = "The downed wrestler chose to stay down (chance_roll kind 9 toggle, or forced by ForcedStayDown)."
+desc = "Toggled at the start of 0x34 by a passed chance_roll kind 9 (turned on, the wrestler gets up at once, steps 4-6; turned off, it lies the time down out), and set by ForcedStayDown (which does keep it down, until the opponent stops running). Only state_34 reads it."
 basis = "state_31 step 0 toggles it (state_34_down in vp_down.cpp); 0x200 -> 0x100 (38). No Mercy StayDown 0x100 (roll kind 7 there)."
 
 [[enum.value]]
@@ -2084,7 +2084,7 @@ basis = "input_press_kind (vp_strike.cpp); the grapple attempt sets flags78 0x04
 [[enum.value]]
 name = "Tapped"
 value = 0x2
-desc = "A or B pressed recently (history entries 1-9): a tap"
+desc = "neither A nor B down now: a tap (set even when no history entry 1-9 has a press)"
 basis = "input_press_kind *out = 2 (vp_strike.cpp); callers act on pk & 3; No Mercy types.h '0x02 tapped'"
 
 [[enum.value]]
@@ -2132,7 +2132,7 @@ basis = "state_23_strong_strike in vp_strike.cpp strike_land(.., 2); `(sf & 0x20
 [[enum.value]]
 name = "AtRunner"
 value = 0x4
-desc = "the strike at a whipped opponent coming back (state 0x24, move 205)"
+desc = "the strike at a runner coming head-on (state 0x24, move 205)"
 basis = "state_24 in vp_strike.cpp strike_land(.., 4); its own reaction table row (`sf & 4`). No Mercy AtRunner 0x4"
 
 [[enum.value]]
@@ -2324,7 +2324,7 @@ basis = "strike_land `(sf & 0x70400) == 0x400`; state_30 `h & 0x100`. No Mercy R
 [[enum.value]]
 name = "ApronFall"
 value = 0x200
-desc = "hit on the apron and falls on it: state_30 faces it along its side, puts it on the apron line and plays 8165"
+desc = "hit on the apron and falls on it: state_30 faces it in toward the ring, puts it on the apron line and plays 8165"
 basis = "strike_land apron direction 512; run_collide 0x80200 for the runner from the apron; state_30 `h & 0x200`. No Mercy ApronFall"
 
 [[enum.value]]
@@ -2349,13 +2349,13 @@ basis = "strike_land `if (sf & 0x600000) dir = 4096`; state_30 `h & 0x1C00` -> 0
 name = "RaisedRopesWeak"
 value = 0x2000
 desc = "a Weak strike against a defender against the side ropes on the raised place (state 0xB1): step 4 plays 8240 / 8239 (else 8242 / 8241)"
-basis = "strike_land `(sf & 0x80000) && z < 528` `(sf & 1) ? 0x2000 : 0x4000`; state_B1 step 4 `hit_flags & 0x2000`. The code path of No Mercy's CageWallWeak (0x2000) on another place"
+basis = "strike_land `(sf & 0x80000) && z < 528` `(sf & 1) ? 0x2000 : 0x4000`; state_B1 step 4 `hit_flags & 0x2000`. The code path of No Mercy's EdgeFallWeak (0x2000) on another place"
 
 [[enum.value]]
 name = "RaisedRopesOther"
 value = 0x4000
 desc = "a non-Weak strike against a defender against the raised place's side ropes (state_B1 step 4 plays 8242 / 8241)"
-basis = "strike_land as above; only tested by absence of 0x2000. No Mercy CageWallOther's counterpart"
+basis = "strike_land as above; only tested by absence of 0x2000. No Mercy EdgeFallOther's counterpart"
 
 [[enum.value]]
 name = "StrongStrikeFall"
@@ -3272,7 +3272,7 @@ basis = "match_clock_tick `| 8`, bell, return 1 when A_ROUND has not reached the
 [[enum.value]]
 name = "TimeUp"
 value = 0x10
-desc = "in a g_match_type 0x8000 match the time limit was reached (the clock ends it instead of match_result(TimeUp)); phase 3 then waits 150 frames and phase 4 skips the camera / replay"
+desc = "in a g_match_type 0x8000 match the time limit was reached (the clock ends it instead of match_result(TimeUp)); phase 3 then starts the end timer at 150 and phase 4 skips the camera / replay until it reaches 181"
 basis = "match_clock_tick flag_end `| 0x10`; match_tick phase 3 `f & 0x10` (timer 150), phase 4 `!(f & 0x10)`; No Mercy TimeUp (type 0x2000000 there)"
 
 [[enum.value]]

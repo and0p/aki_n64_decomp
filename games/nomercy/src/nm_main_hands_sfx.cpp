@@ -2,6 +2,7 @@
 // frame by the hand pose that animation events 176-195 set, given the wrestler's skin texture), the roster name
 // setter, the face event of animations, and the sound front end (sfx_play, sfx_play_slot, the crowd sounds and the
 // looping crowd / ambience sound, sfx_stop_all).
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_hands_sfx.h"
 #include "nm_libultra.h"
@@ -19,7 +20,7 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_SCENE_READY = 0x800484EC,    // s32: 1 while the hand meshes are loaded (scene_setup .. hand_meshes_free)
+    A_HAND_MESHES_LOADED = 0x800484EC,    // s32: 1 while the hand meshes are loaded (hand_meshes_load .. hand_meshes_free)
     A_HAND_POOL = 0x80076578,      // 16-byte pair record: vertex / command pool of the hand meshes (1582 / 848)
     A_HAND_FILES_B = 0x80048418,   // u32[2]: s16[11] mesh file tables (0x800483E8: 5211.., 0x80048400: 5212..)
     A_HAND_FILES_A = 0x80048460,   // u32[2]: each u32[2] of s16[5] mesh file tables (5191-5208)
@@ -27,11 +28,9 @@ enum : u32 {
     A_SKIN_ROW = 0x80048470,       // s8[]: per body-type word, the variant 0-4 of the even hand meshes (a guess: skin)
     A_HAND_POSE_TABLES = 0x800484CC,  // u32[4]: per hand part, an s8[20] table: pose -> mesh (0 the model's own)
     A_HAND_ROW = 0x800484DC,       // s8[4]: per hand part, the mesh table row (1, 1, 0, 0)
-    A_HAND_NODES = 0x800484E0,     // s8[4]: per hand part, the render node / part record index (17, 18, 9, 10)
     A_CROWD_HANDLE = 0x800484E4,   // u32: the looping sound 87's handle (0 none); also the base of A_AREA_FX
     A_AREA_FX = 0x800484E4,        // s8 [arena]: read for arenas 20 and up (0x800484F8: 20, 15, 30, 25, 10 for 20-24,
                                    // 0 for 25-27; no upper limit, 30 would read a byte of MUSIC_STREAM 0x80048500)
-    A_CROWD70_WAIT = 0x800484E8,   // s32: sound 70 plays only while this is negative; set to 20 when it plays
     A_CROWD_VOL = 0x800484F2,      // s16: the volume last given to the loop (initially -1)
     A_CROWD70_NEXT = 0x800484F4,   // s16: next entry 0-2 of A_CROWD70_HANDLES
     A_SFX_SAMPLE = 0x80048238,     // s16[127]: event sound id -> sample (mostly id - 1; -1 none)
@@ -40,7 +39,6 @@ enum : u32 {
     A_RUMBLE_A = 0x80048348,       // s8[]: rumble_pattern_set's a1 per row
     A_RUMBLE_B = 0x80048338,       // s8[]: a2 per row
     A_RUMBLE_C = 0x80048340,       // s8[]: a3 per row
-    A_NAME_ID = 0x80076264,        // s16[4]: roster name id per slot (roster_name_id)
     A_SFX_HANDLES = 0x80076280,    // u32[181]: the last handle per sample
     A_CROWD70_HANDLES = 0x80076558,  // u32[3]: sound 70's last three handles (4 words stopped)
     A_HAND_POSE = 0x80076588,      // s8[4]: each slot's hand pose 0-19 (anim_hand_pose_set)
@@ -49,10 +47,7 @@ enum : u32 {
     A_HAND_TEX = 0x800767E0,       // 20-byte texture records: [slot][part] (80 a slot): +4 size, +12 pixels, +16 palette
     A_HAND_MESH_A = 0x80076920,    // 16-byte mesh records [row 2][mesh 2][variant 5] (even hand parts)
     A_HAND_MESH_B = 0x80076A60,    // 16-byte mesh records [row 2][mesh 11] (odd hand parts)
-    A_HAND_DEFAULT = 0x80076BC0,   // 16-byte mesh records [slot][part] (64 a slot): the model's own hand meshes
     A_FACE_BUFS = 0x80076CF8,      // u32[2] per slot: two 2056-byte face textures (model_load_parts)
-    A_BODY_TYPE_WORD = 0x80070D0A, // s16[4]: per slot, the body type's word (wrestler_model_build)
-    A_PARTS = 0x800A4050,          // part records: 28 of 52 bytes per slot (+32 texture, +36 palette)
     A_MODEL_FLAGS = 0x800A8BD4,    // u8 per slot (624-byte model records at 0x800A8980, +0x254): flags
     A_SPIRIT_COPY = 0x800A84F0,    // s8[4]: the spirit shown (nm_hud_panels.cpp)
 };
@@ -68,7 +63,7 @@ inline s32 crowd_volume() {
 
 }  // namespace
 
-// N64 0x8001692C: loads the hand meshes once per scene (A_SCENE_READY 0 -> 1); nothing if already loaded.
+// N64 0x8001692C: loads the hand meshes once per scene (A_HAND_MESHES_LOADED 0 -> 1); nothing if already loaded.
 // - Lights: light0_color_set(128, 128, 128, 255) when the low 16 bits of `a0` are set, else lights_init.
 // - The pool A_HAND_POOL (gfx_pool_alloc: 1582 vertices, 848 commands).
 // - 2 x 11 meshes A_HAND_MESH_B[i][j] from files (*A_HAND_FILES_B[i])[j] (5211-5234).
@@ -76,10 +71,10 @@ inline s32 crowd_volume() {
 // - 4 x 4 texture records A_HAND_TEX[slot][part]: tex_file_load(texture file + 1, palette file A_HAND_TEX_FILE[part]).
 // - 4 x 4 vertex rings A_HAND_RINGS[slot][part] (vtx_ring_init).
 // The symbol's older description (arena parts, crowd, ring posts, shadows) was a guess from the call graph.
-void scene_setup(s32 a0) {
-    if (mem_s32(A_SCENE_READY) != 0)
+void hand_meshes_load(s32 a0) {
+    if (mem_s32(A_HAND_MESHES_LOADED) != 0)
         return;
-    mem_w32(A_SCENE_READY, 1);
+    mem_w32(A_HAND_MESHES_LOADED, 1);
     if ((a0 & 0xFFFF) != 0)
         light0_color_set(128, 128, 128, 255);
     else
@@ -110,13 +105,13 @@ void scene_setup(s32 a0) {
             vtx_ring_init(A_HAND_RINGS + 144 * s + 36 * p);
 }
 
-// N64 0x80016B94: frees what scene_setup loaded (A_SCENE_READY 1 -> 0; nothing if not loaded): the 2 x 11 and
+// N64 0x80016B94: frees what hand_meshes_load loaded (A_HAND_MESHES_LOADED 1 -> 0; nothing if not loaded): the 2 x 11 and
 // 2 x 2 x 5 hand meshes (mesh_free), the 4 x 4 texture records (tex_file_free), the 4 x 4 vertex rings (vtx_ring_free),
 // then the pool (gfx_pool_free).
 void hand_meshes_free() {
-    if (mem_s32(A_SCENE_READY) == 0)
+    if (mem_s32(A_HAND_MESHES_LOADED) == 0)
         return;
-    mem_w32(A_SCENE_READY, 0);
+    mem_w32(A_HAND_MESHES_LOADED, 0);
     for (u32 i = 0; i < 2; i++)
         for (u32 j = 0; j < 11; j++)
             mesh_free(A_HAND_MESH_B + 176 * i + 16 * j);
@@ -144,8 +139,8 @@ void hand_meshes_free() {
 // Then with hand pose 19 and roster name 6 or 8 (who these are is not known here): stamps layers on part records
 // 16, 17 and 18 (texture_stamp_layer: files 7 / 6, 9 / 8, 9 / 8, band 192, 32 colours) and sets flag 0x08, which
 // stops all of this for the slot from then on.
-void scene_draw() {
-    if (mem_s32(A_SCENE_READY) == 0)
+void hand_meshes_update() {
+    if (mem_s32(A_HAND_MESHES_LOADED) == 0)
         return;
     s16 slot = 0;  // sp+38
     do {
@@ -176,14 +171,14 @@ void scene_draw() {
                 } else {
                     s32 n = mem_s8(A_HAND_NODES + i);
                     mesh_node_bind(A_MODEL_NODES + SLOT_NODES * (u32)s + NODE_SIZE * (u32)n,
-                                   A_PARTS + SLOT_PARTS * (u32)s + PART_SIZE * (u32)n,
+                                   A_MODEL_PARTS + SLOT_PARTS * (u32)s + PART_SIZE * (u32)n,
                                    A_HAND_DEFAULT + 64 * (u32)s + 16 * i);
                 }
             }
             if ((s8)pose == 19) {
-                s32 name = mem_s16(A_NAME_ID + 2 * (u32)s);
+                s32 name = mem_s16(A_ROSTER_NAME_ID + 2 * (u32)s);
                 if (name == 6 || name == 8) {
-                    u32 parts = A_PARTS + SLOT_PARTS * (u32)s;
+                    u32 parts = A_MODEL_PARTS + SLOT_PARTS * (u32)s;
                     texture_stamp_layer(parts + 16 * PART_SIZE, 7, 6, 192, 32, 0, 0);
                     texture_stamp_layer(parts + 17 * PART_SIZE, 9, 8, 192, 32, 0, 0);
                     texture_stamp_layer(parts + 18 * PART_SIZE, 9, 8, 192, 32, 0, 0);
@@ -196,24 +191,24 @@ void scene_draw() {
     } while (slot < 4);
 }
 
-// N64 0x80017148: the slot's roster name id (A_NAME_ID[slot] = id, a halfword).
+// N64 0x80017148: the slot's roster name id (A_ROSTER_NAME_ID[slot] = id, a halfword).
 void roster_name_id_set(s32 slot, s32 id) {
-    mem_w16(A_NAME_ID + 2 * (u32)(s32)(s16)slot, (u16)id);
+    mem_w16(A_ROSTER_NAME_ID + 2 * (u32)(s32)(s16)slot, (u16)id);
 }
 
 // N64 0x80017190: while the hand meshes are loaded, gives the slot's four hand texture records the wrestler's own
 // skin: for each hand part i (node / part record n = 17, 18, 9, 10), copies the part record's texture (+32, the
 // record's size +4 bytes) and its 512-byte palette (+36) into the record's buffers (+12, +16); then hand pose 0 and
-// A_HAND_CUR[slot][i] = -1, so scene_draw rebinds every part.
+// A_HAND_CUR[slot][i] = -1, so hand_meshes_update rebinds every part.
 void hand_skin_copy(s32 slot) {
-    if (mem_s32(A_SCENE_READY) == 0)
+    if (mem_s32(A_HAND_MESHES_LOADED) == 0)
         return;
     s32 s = (s16)slot;
     for (u32 i = 0; i < 4; i++) {
         u32 tex = A_HAND_TEX + 80 * (u32)s + 20 * i;
-        u32 part = A_PARTS + SLOT_PARTS * (u32)s + PART_SIZE * (u32)(s32)mem_s8(A_HAND_NODES + i);
+        u32 part = A_MODEL_PARTS + SLOT_PARTS * (u32)s + PART_SIZE * (u32)(s32)mem_s8(A_HAND_NODES + i);
         mem_copy(mem_u32(part + 32), mem_u32(tex + 12), mem_u32(tex + 4));
-        part = A_PARTS + SLOT_PARTS * (u32)s + PART_SIZE * (u32)(s32)mem_s8(A_HAND_NODES + i);
+        part = A_MODEL_PARTS + SLOT_PARTS * (u32)s + PART_SIZE * (u32)(s32)mem_s8(A_HAND_NODES + i);
         mem_copy(mem_u32(part + 36), mem_u32(tex + 16), 512);
         mem_w8(A_HAND_POSE + (u32)s, 0);
         mem_w8(A_HAND_CUR + 4 * (u32)s + i, 0xFF);
@@ -237,7 +232,7 @@ void anim_event_special(s32 slot, s32 kind) {
     u32 src = mem_u32(A_FACE_BUFS + 8 * (u32)s + (k == 3 ? 4 : 0));
     if (src == 0)
         return;
-    mem_copy(src, mem_u32(A_PARTS + SLOT_PARTS * (u32)s + 20 * PART_SIZE + 32), 2056);
+    mem_copy(src, mem_u32(A_MODEL_PARTS + SLOT_PARTS * (u32)s + 20 * PART_SIZE + 32), 2056);
 }
 
 // N64 0x800173B8: returns 0 (an empty stub in this build).
@@ -262,8 +257,8 @@ void sfx_stop_if_playing(u32 handle) {
         func_80027778(handle, 2);
 }
 
-// N64 0x8001747C: audio_voices_set(1, 4).
-void sfx_voices_reset() { audio_voices_set(1, 4); }
+// N64 0x8001747C: audio_voices_stop(1, 4).
+void sfx_voices_stop() { audio_voices_stop(1, 4); }
 
 // N64 0x8001749C: keeps looping sound 87 going (a guess: the crowd / area ambience) at crowd_volume (128 for arenas
 // under 20, the rings and the areas behind them; 112 for 20, 80 above): with a handle, a changed volume goes to
@@ -349,9 +344,9 @@ void sfx_stop_all(s32 a0) {
 // (model flag 0x10 clear). The volume is 128 for sample 21, else 96 + trunc((1 - (dist - 500) x 0.0004) x 32)
 // capped at 128, dist the x / z distance from the camera eye to the model root (the z term adds the eye's z and the
 // root's: as the asm). Samples under 181 start (volume, pan 128, restart 0, priority -1; 33 becomes 35 when
-// slot_is_female), the handle kept in A_SFX_HANDLES, then audio_sfx_start(handle, A_AREA_FX[arena]) for arenas 20 and
+// slot_is_female), the handle kept in A_SFX_HANDLES, then sfx_reverb_set(handle, A_AREA_FX[arena]) for arenas 20 and
 // up with a nonzero value. Sample 32 on a slot with spirit under 20 also plays 180 (179 when slot_is_female is 0).
-// Samples 38 / 39 end with wobble_timer_set(20).
+// Samples 38 / 39 end with cage_shake_set(20).
 void sfx_play_slot(s32 slot, s32 id) {
     s32 s0 = id;
     s32 s1;
@@ -429,7 +424,7 @@ void sfx_play_slot(s32 slot, s32 id) {
         mem_w32(A_SFX_HANDLES + 4 * (u32)n, h);
         s32 fxs = (s16)fx;  // s2
         if (fxs != 0)
-            audio_sfx_start((s32)h, fxs);
+            sfx_reverb_set((s32)h, fxs);
         if (n == 32 && mem_s8(A_SPIRIT_COPY + (u32)(s32)(s16)slot) < 20) {
             s1 = 180;  // set in the call's delay slot
             if (slot_is_female((s16)slot) == 0)
@@ -438,11 +433,11 @@ void sfx_play_slot(s32 slot, s32 id) {
             h = sfx_start_ex(n, v, 128, 0, -1);
             mem_w32(A_SFX_HANDLES + 4 * (u32)n, h);
             if (fxs != 0)
-                audio_sfx_start((s32)h, fxs);
+                sfx_reverb_set((s32)h, fxs);
         }
     }
     if ((u16)(s1 - 38) < 2)
-        wobble_timer_set(20);
+        cage_shake_set(20);
 }
 
 // N64 0x80017C5C: returns 0 (an empty stub in this build).

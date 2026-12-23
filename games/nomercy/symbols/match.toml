@@ -221,7 +221,7 @@ status = "likely"
 addr = 0x80142E80
 name = "input_weapon_grab"
 proto = "s32 input_weapon_grab(struct WrestlerCtx *ctx)"
-desc = "C-left at the steps, the crowd or a table edge (by the wall's zone id). Decompiled 2026-11-03 (games/nomercy/src/nm_stand.cpp, from the code and asm)."
+desc = "C-left at a wall with +0x28 0x20: the ring steps or two backstage boxes are lifted (0x8C), else a weapon comes from the crowd or a backstage wall (0x8A). Decompiled 2026-11-03 (games/nomercy/src/nm_stand.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_stand.cpp"
@@ -309,7 +309,6 @@ proto = "void fall_count_add(struct Wrestler *w, s32 slot)"
 desc = "A counted fall (code 2026-11-03): one more (99 at most) in the falls tally of `slot` (0x80159218, by the scorer's slot) and, for w (the wrestler who lost the fall), health raised to at least 60 and spirit_update op 7 (the attitude meter reset to 50). Called under g_match_rules 0x80000 (falls are counted: ironman) by state_2E_tko_check, countout_tick, match_end and state_49_held (a submission, which also resets the worked region to 5.0). Decompiled 2026-11-03 (games/nomercy/src/nm_hold.cpp)."
 status = "likely"
 name_basis = ["code"]
-notes = "Unvalidated: decompiled from the code and asm; no recording has reached it."
 decomp = "games/nomercy/src/nm_hold.cpp"
 decompiled = "full"
 validated = "none"
@@ -363,7 +362,7 @@ validated = "recording"
 addr = 0x8011241C
 name = "escape_time"
 proto = "s32 escape_time(struct Wrestler *w, struct Wrestler *other, s32 op)"
-desc = "Time values (frames) by op, read from the disassembly (the decompiler drops the result). Op 1, the pin escape time (w = the pinned wrestler, other = the pinner): 95 + other.spirit / 5 + finisher bonus (10 / 15 / 20 / 25 for finisher_heat up to 15 / 30 / 45 / more, table 0x801461E4) + 2 * w.pin_count (pins taken so far) - (w.spirit / 3 + w.health / 2) + max(0, damage_history_ratio - 15); if that is 90 or more and w.spirit is 90 or more it becomes 87. The referee counts once per 30 frames, so 90 frames is a three count: below 90 the wrestler kicks out (the pin state also takes 1-3 more off per mash and keeps at least 15). Op 0, the time down after a knockdown (state_31_down): 0 in finisher mode; else 3 * finisher_heat + 180 - (health + spirit) / 2 - 80 * down_count, where down_count already includes this knockdown and counts 2 fewer after a finisher (the attacker's flags8c 0x04, moves 70 / 81), and finisher_heat, the last hit's damage, is set to 180 when w is Beaten (its own flags8c 0x800); x 1.5 on the floor in a tag match (0x80150968), x 0.65 on the apron in any match (0x80150970); below 0 means up at once. Example: the first knockdown at 100 health / 20 spirit gives 180 - 60 - 80 = 40 frames; a finisher of 40 damage at the same health and spirit gives 120 + 180 - 60 + 80 = 320, and with Beaten (heat 180) 540 + 180 - 60 + 80 = 740. Ops 2 and 9: 100 - (spirit / 2 + health / 4). Op 3 (state_49_held): 60 in finisher mode, else the op 6 formula. Op 4: 180 - (spirit / 2 + health / 4) under a match condition (0x80162A80 & 1, 0x8016B594 >= 6). Op 5 (state_80_carried_escape) and op 6 (state_82_carried), w carried by other: (200 or 300 + other.spirit / 2 - (w.spirit / 4 + w.health)) / 2. Op 7 (state_34): (100 - (w.spirit / 2 + w.health / 4)) x 4, x 8 with w's flags78 0x04. Op 10 (state_C6, state_CA, the cage / turnbuckle family): (100 - (spirit / 2 + health / 4)) x 4. Callers: op 0 state_31_down, state_63_hit_while_down, state_70_over_ropes; 1 state_45_pin_defender; 2 state_56_move_defender, state_3F, state_18_corner_slump; 3 state_49_held; 4 state_15; 9 state_17. Every op except 1 and 3 is 0 in finisher mode (flags_ee 0x04). Negative results become 0. Correction 2026-11-03 (asm): op 4 is the full value with count-outs off (g_countout bit 0 clear); with them on it is 0 below 6 counts left (g_countout_left). Op 3 checked in RAM 2026-11-03: 85 and 77 at the start of two ground holds, as (300 + other.spirit / 2 - (w.spirit / 4 + w.health)) / 2 predicts (pad script nm_ground_hold.json (removed with the trace harness, 2026-12-14), nm_submission.json). Ops 0-10 decompiled 2026-11-03 (games/nomercy/src/nm_down.cpp); ops above 10 return an unset register."
+desc = "Time values (frames) by op, read from the disassembly (the decompiler drops the result). Op 1, the pin escape time (w = the pinned wrestler, other = the pinner): 95 + other.spirit / 5 + finisher bonus (10 / 15 / 20 / 25 for last_damage up to 15 / 30 / 45 / more, table 0x801461E4) + 2 * w.pin_count (pins taken so far) - (w.spirit / 3 + w.health / 2) + max(0, damage_history_ratio - 15); if that is 90 or more and w.spirit is 90 or more it becomes 87. The referee counts once per 30 frames, so 90 frames is a three count: below 90 the wrestler kicks out (the pin state also takes 1-3 more off per mash and keeps at least 15). Op 0, the time down after a knockdown (state_31_down): 0 in finisher mode; else 3 * last_damage + 180 - (health + spirit) / 2 - 80 * down_count, where down_count already includes this knockdown and counts 2 fewer after a finisher (the attacker's flags8c 0x04, moves 70 / 81), and last_damage, the last hit's damage, is set to 180 when w is Beaten (its own flags8c 0x800); x 1.5 on the floor in a tag match (0x80150968), x 0.65 on the apron in any match (0x80150970); below 0 means up at once. Example: the first knockdown at 100 health / 20 spirit gives 180 - 60 - 80 = 40 frames; a finisher of 40 damage at the same health and spirit gives 120 + 180 - 60 + 80 = 320, and with Beaten (heat 180) 540 + 180 - 60 + 80 = 740. Ops 2 and 9: 100 - (spirit / 2 + health / 4). Op 3 (state_49_held): 60 in finisher mode, else the op 6 formula. Op 4: 180 - (spirit / 2 + health / 4) under a match condition (0x80162A80 & 1, 0x8016B594 >= 6). Op 5 (state_80_rear_held) and op 6 (state_82_carried), w carried by other: (200 or 300 + other.spirit / 2 - (w.spirit / 4 + w.health)) / 2. Op 7 (state_34): (100 - (w.spirit / 2 + w.health / 4)) x 4, x 8 with w's flags78 0x04. Op 10 (state_C6, state_CA, the cage / turnbuckle family): (100 - (spirit / 2 + health / 4)) x 4. Callers: op 0 state_31_down, state_63_hit_while_down, state_70_over_ropes; 1 state_45_pin_defender; 2 state_56_move_defender, state_3F, state_18_corner_slump; 3 state_49_held; 4 state_15; 9 state_17. Every op except 1 and 3 is 0 in finisher mode (flags_ee 0x04). Negative results become 0. Correction 2026-11-03 (asm): op 4 is the full value with count-outs off (g_countout bit 0 clear); with them on it is 0 below 6 counts left (g_countout_left). Op 3 checked in RAM 2026-11-03: 85 and 77 at the start of two ground holds, as (300 + other.spirit / 2 - (w.spirit / 4 + w.health)) / 2 predicts (pad script nm_ground_hold.json (removed with the trace harness, 2026-12-14), nm_submission.json). Ops 0-10 decompiled 2026-11-03 (games/nomercy/src/nm_down.cpp); ops above 10 return an unset register."
 status = "likely"
 name_basis = ["recording", "code"]
 decomp = "games/nomercy/src/nm_down.cpp"
@@ -411,7 +410,7 @@ status = "likely"
 addr = 0x8008FA70
 name = "g_move_anims"
 type = "u16[4][548]"
-desc = "Animation code of each move for the wrestler doing it, per slot (548 u16, stride 1096 bytes; wrestler_start_move copies it to move_anim). The code is not a file number: anim_style turns it into one through the RAM table 0x8015A700 (+ 13090 + part)."
+desc = "Animation code of each move for the wrestler doing it, per slot (548 u16, stride 1096 bytes; wrestler_start_move copies it to move_anim). The code is not a file number: move_anim_id turns it into one through the RAM table 0x8015A700 (+ 13090 + part)."
 status = "likely"
 
 [[data]]
@@ -425,7 +424,7 @@ status = "likely"
 addr = 0x80097EC0
 name = "g_match_type"
 type = "u32"
-desc = "Match type and rule bits, set outside the match (tested in 109 match functions). Checked against the menu's rule builder match_rules_build and the emulator, 2026-11-02; the full table is in wwf_no_mercy/match_rules.md: 0x1000 run-ins on (run_in_check, wrestler_add_health); 0x2000 tag rules (tag_reach_flags_update, apron_walk_dpad, tag deciders); 0x4000 elimination (elimination_record, ai_mode_144_chase_last, one fall left); 0x8000 a tag variant (tag_partner_takes_over, ai_decide_tag); 0x10000 cage (cage_climb_check, run_exit_check, into the cage instead of over the ropes); 0x20000 handicap (the 2 vs 1 style: run_in_try(3, 2) slot-3 entrant); 0x80000 guest referee (confirmed in RAM: 0x00081403 in a guest-referee match); 0x100000 ladder match (the prize and ladder objects, area_change, crowd weapons without types 14 / 22); 0x40000 ironman; 0x400000 regen and elimination rules with the clock (run_in_fresh_clear, elimination_record, the second run-in roll; ? survival); 0x2000000 the attract demo (at the time limit match_clock_tick only flags the end; match_end_start skipped); 0x4000000 falls left on the HUD (survival / gauntlet: falls_left, elimination_record)."
+desc = "Match type and rule bits, set outside the match (tested in 109 match functions). Checked against the menu's rule builder match_rules_build and the emulator, 2026-11-02; the full table is in wwf_no_mercy/match_rules.md: 0x1000 run-ins on (run_in_check, wrestler_add_health); 0x2000 tag rules (tag_reach_flags_update, illegal_man_may_be_in_ring, tag deciders); 0x4000 elimination (elimination_record, ai_mode_144_chase_last, one fall left); 0x8000 a tag variant (tag_partner_takes_over, ai_decide_tag); 0x10000 cage (cage_shake_check, run_exit_check, into the cage instead of over the ropes); 0x20000 handicap (the 2 vs 1 style: run_in_try(3, 2) slot-3 entrant); 0x80000 guest referee (confirmed in RAM: 0x00081403 in a guest-referee match); 0x100000 ladder match (the prize and ladder objects, area_change, crowd weapons without types 14 / 22); 0x40000 ironman; 0x400000 regen and elimination rules with the clock (run_in_fresh_clear, elimination_record, the second run-in roll; ? survival); 0x2000000 the attract demo (at the time limit match_clock_tick only flags the end; match_end_start skipped); 0x4000000 falls left on the HUD (survival / gauntlet: falls_left, elimination_record)."
 status = "guess"
 
 [[data]]
@@ -568,13 +567,13 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x40 YankDownAttacker", "0x41 YankDownDefender", "0x5B CatchWhippedRunnerAttacker", "0x5C CatchWhippedRunnerDefender", "0x6C GrappleDeflectAttacker", "0x6D GrappleDeflectDefender", "0x83 DoubleTeamFirstAttacker", "0x84 DoubleTeamPartner", "0x85 DoubleTeamVictim", "0x88 CatchFlyerAttacker", "0x89 CatchFlyerDefender"]
+gen_sets_states = ["0x40 YankDownAttacker", "0x41 YankDownDefender", "0x5B CatchRunnerAttacker", "0x5C CatchRunnerDefender", "0x6C GrappleDeflectAttacker", "0x6D GrappleDeflectDefender", "0x83 DoubleTeamFirstAttacker", "0x84 DoubleTeamPartner", "0x85 DoubleTeamVictim", "0x88 CatchFlyerAttacker", "0x89 CatchFlyerDefender"]
 
 [[func]]
 addr = 0x8012CB8C
 name = "keep_in_bounds"
 proto = "u16 keep_in_bounds(struct Wrestler *w, struct Wrestler *other, struct Wrestler *other2, f32 scale, const u8 *until, struct Vec3 *pts3, struct Vec3 *pt, u16 mask, u32 joints, s32 apply)"
-desc = "Keeps a wrestler (or a pair) out of the arena's collision geometry (from code 2026-11-02). The wrestler's radius is half its joint spread, or 30 on the apron, on the cage wall, on raised places (location 0x340) and in state 0x49 step 1. The collision set is the state's override (Wrestler +0x350, cleared by wrestler_set_state) or by location: ring 0x80146BF0; apron by ring zone (table 0x8014D390); floor by ring zone and area (0x8014D290 + 16 * (g_arena - 9 for backstage, else 0)); 0x40 0x80147E20; 0x80 0x8014BC8C; 0x100 0x8014B704; cage wall (0x400) by zone (0x8014D3A0); otherwise 0x8014C500. Each set is a list of groups of wall quads tested with run_step_corner (a sphere against a quad); the touched wall with the least overlap pushes the wrestler back, then the same among the others. The walls touched go into zone_info / zone_info2, also when apply is 0. As Revenge keep_in_bounds (0x800D2CAC)."
+desc = "Keeps a wrestler (or a pair) out of the arena's collision geometry (from code 2026-11-02). The wrestler's radius is half its joint spread, or 30 on the apron, on the cage wall, on raised places (location 0x340) and in state 0x49 step 1. The collision set is the state's override (Wrestler +0x350, cleared by wrestler_set_state) or by location: ring 0x80146BF0; apron by ring zone (table 0x8014D390); floor by ring zone and area (0x8014D290 + 16 * (g_arena - 9 for backstage, else 0)); 0x40 0x80147E20; 0x80 0x8014BC8C; 0x100 0x8014B704; cage wall (0x400) by zone (0x8014D3A0); otherwise 0x8014C500. Each set is a list of groups of wall quads tested with sphere_touches_wall (a sphere against a quad); the touched wall with the least overlap pushes the wrestler back, then the same among the others. The walls touched go into zone_info / zone_info2, also when apply is 0. As Revenge keep_in_bounds (0x800D2CAC)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800D2CAC, method = "named in the description", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
@@ -604,7 +603,7 @@ name_basis = ["code", "earlier_game"]
 decomp = "games/nomercy/src/nm_run.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x03 Running", "0x05 HitByRunner", "0x2D KnockedDown", "0x35 KnockedBack", "0x4D BlockHit", "0x70 KnockedOverTopRope", "0x9F RunningLeapOverDownedOpponent", "0xB2 LadderHit"]
+gen_sets_states = ["0x03 Running", "0x05 RunnerBump", "0x2D KnockedDown", "0x35 KnockedBack", "0x4D BlockHit", "0x70 KnockedOverTopRope", "0x9F RunningLeapOverDownedOpponent", "0xB2 LadderHit"]
 
 [[func]]
 addr = 0x8011C5AC
@@ -616,7 +615,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x0D ShoveAtWallAttacker", "0x0E ShoveAtWallDefender", "0x0F PutOntoTableOrStepsAttacker", "0x10 PutOntoTableOrStepsDefender"]
+gen_sets_states = ["0x0D ShoveAtWallAttacker", "0x0E ShoveAtWallDefender", "0x0F PutOntoRingOrTableAttacker", "0x10 PutOntoRingOrTableDefender"]
 
 [[func]]
 addr = 0x80110880
@@ -656,7 +655,7 @@ validated = "recording"
 addr = 0x8016B928
 name = "g_tables_intact"
 type = "u8"
-desc = "Which breakable tables still stand: 0x04 the place at location 0x40, 0x08 at 0x100, 0x10 at 0x200 (code, 2026-11-02). Climbing on (state_6F) needs the bit; move_table_break clears it when a move lands there (sound 51, the break animation, arena_zones_swap 2 / 3 / 4) and sets 0x8009FE68 0x40 for the first one. Set at match_load."
+desc = "Which breakable tables and liftable objects are still in place: 0x01 / 0x02 the ring steps at the (+x, +z) / (-x, -z) corner and 0x20 / 0x40 the two boxes in backstage area 24 (cleared when lifted, state_8C_lift_object); 0x04 the table at location 0x40, 0x08 at 0x100, 0x10 at 0x200 (code, 2026-11-02). Climbing on (state_6F) needs the bit; move_table_break clears it when a move lands there (sound 51, the break animation, arena_zones_swap 2 / 3 / 4) and sets 0x8009FE68 0x40 for the first one. Set at match_load."
 status = "likely"
 
 [[func]]
@@ -674,7 +673,7 @@ validated = "recording"
 addr = 0x801166B8
 name = "countout_tick"
 proto = "s32 countout_tick(s32 op)"
-desc = "The count-out (code, 2026-11-02; was results_screen from the World Tour match, which did not fit). Op 0: count-outs on (g_countout bit 0) when the option byte 0x800A9462 is not 0. Op 1: restarts the count: counts left (0x8016B594) from the option (table 0x80146568: 0 / 10 / 20), number shown (0x8016B578) 0, clears g_countout bit 1, hud_countout_show. Op 2, every frame from match_tick: with count-outs on, in the ring arenas (g_arena < 10), if any wrestler in play (flags_e9 0x10) is off the ring and apron (location & 3 == 0) and match_play_stopped is 0: with no counts left it is a count-out (under g_match_rules 0x80000 the bell and falls as below, otherwise match_result(0x80000), with the bell when it returns 1); else, outside guest-referee matches and while no pin count runs (0x80159204 == -1), the clock 0x801591EC ticks in seconds and each count comes after 2 seconds (6 or more left), 3 (3-5 left) or 4 (fewer than 3), op 3. With everyone back in, op 1 restarts the count. Op 3: the next number (shown + 1, left - 1, hud_countout_number) and g_countout bit 1 once counting started. Decompiled 2026-11-03 from the asm (games/nomercy/src/nm_frame.cpp; not trace-checked). Correction: a count comes every 2 seconds with 6 or more left, 3 with 3-5, 4 with fewer than 3. Op 0 ends with op 1. Under rule 0x80000 the count-out gives a fall (fall_count_add(none, slot)) to every legal man still inside whose opposing pair (slots 0 / 1 against 2 / 3, in types 0x22000) has a legal man outside (in singles to each legal man inside), then op 1; slot 3 is checked for roster_id there, slot 1 is not. Op 2 returns match_result's value when it ends the match."
+desc = "The count-out (code, 2026-11-02; was results_screen from the World Tour match, which did not fit). Op 0: count-outs on (g_countout bit 0) when the option byte 0x800A9462 is not 0. Op 1: restarts the count: counts left (0x8016B594) from the option (table 0x80146568: 0 / 10 / 20), number shown (0x8016B578) 0, clears g_countout bit 1, hud_countout_hide. Op 2, every frame from match_tick: with count-outs on, in the ring arenas (g_arena < 10), if any wrestler in play (flags_e9 0x10) is off the ring and apron (location & 3 == 0) and match_play_stopped is 0: with no counts left it is a count-out (under g_match_rules 0x80000 the bell and falls as below, otherwise match_result(0x80000), with the bell when it returns 1); else, outside guest-referee matches and while no pin count runs (0x80159204 == -1), the clock 0x801591EC ticks in seconds and each count comes after 2 seconds (6 or more left), 3 (3-5 left) or 4 (fewer than 3), op 3. With everyone back in, op 1 restarts the count. Op 3: the next number (shown + 1, left - 1, hud_countout_number) and g_countout bit 1 once counting started. Decompiled 2026-11-03 from the asm (games/nomercy/src/nm_frame.cpp; not trace-checked). Correction: a count comes every 2 seconds with 6 or more left, 3 with 3-5, 4 with fewer than 3. Op 0 ends with op 1. Under rule 0x80000 the count-out gives a fall (fall_count_add(none, slot)) to every legal man still inside whose opposing pair (slots 0 / 1 against 2 / 3, in types 0x22000) has a legal man outside (in singles to each legal man inside), then op 1; slot 3 is checked for roster_id there, slot 1 is not. Op 2 returns match_result's value when it ends the match."
 status = "confirmed"
 name_basis = ["recording", "code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
@@ -697,12 +696,12 @@ status = "likely"
 
 [[func]]
 addr = 0x8001692C
-name = "scene_setup"
-proto = "void scene_setup(s32 a0)"
+name = "hand_meshes_load"
+proto = "void hand_meshes_load(s32 a0)"
 desc = "Loads the wrestlers' swappable hand meshes, once until hand_meshes_free (0x800484EC): the lights (light0_color_set when the low 16 bits of a0 are set, else lights_init), the pool 0x80076578 (1582 vertices, 848 commands), the 2 x 11 meshes 0x80076A60 and 2 x 2 x 5 meshes 0x80076920, the 4 x 4 hand texture records 0x800767E0 and the 4 x 4 vertex rings 0x800765A0. Called by match_run, match_frame (area change) and ovla_run."
 status = "confirmed"
 name_basis = ["code"]
-notes = "Unvalidated: decompiled in the 2026-11-20 static decomp of the main segment; no recording has reached it."
+notes = "Renamed from scene_setup (2026-12-21): They load and swap the hand models."
 decomp = "games/nomercy/src/nm_main_hands_sfx.cpp"
 decompiled = "full"
 validated = "none"

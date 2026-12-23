@@ -23,7 +23,7 @@ void entrant_set(s32 i, s32 roster, s32 attire);            // 0x8010ABD8
 void entrant_set_full(s32 i, s32 roster, s32 attire, s32 b3);  // 0x8010AC00
 void entrant_set_b(s32 i, s32 roster, s32 attire);          // 0x8010AC34
 void entrant_disable(s32 i);                                // 0x8010AC5C
-u32 entrant_short_name(u32 i);                              // 0x8010AC98
+u32 entrant_full_name(u32 i);                              // 0x8010AC98
 u32 entrant_name(u32 i);                                    // 0x8010ACD4
 u8 entrant_byte3(s32 i);                                    // 0x8010AD10
 u8 side_byte3(s32 side);                                    // 0x8010AD2C
@@ -32,7 +32,7 @@ s32 entrant_roster(u32 i);                                  // 0x8010ADC4
 s32 entrant_attire(u32 i);                                  // 0x8010ADF4
 s32 slot_name_id(s32 slot);                                 // 0x8010AE24
 s32 slot_bank(s32 slot);                                    // 0x8010AE38
-u32 slot_short_name(s32 slot);                              // 0x8010AE4C
+u32 slot_full_name(s32 slot);                              // 0x8010AE4C
 u32 slot_name(s32 slot);                                    // 0x8010AE88
 s32 slot_pad(s32 slot);                                     // 0x8010AEC4
 s32 slot_match_outcome(u32 slot);                           // 0x8010AED8

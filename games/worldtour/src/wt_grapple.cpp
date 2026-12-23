@@ -890,7 +890,7 @@ u32 keep_in_bounds_pair(Wrestler *w, Wrestler *other, f32 scale, u32 joints) {
     return keep_in_bounds(w, other, nullptr, scale, nullptr, 0, 0, 0, joints, 1);
 }
 
-// N64 0x800A483C: keep_in_bounds for a wrestler following its pair, stopping on w's animation player
+// N64 0x800A483C: keep_in_bounds for w with its pair, which gets the same push, stopping on w's animation player
 // (+0x358): all arguments passed through, no points, apply 1. Returns keep_in_bounds's result.
 // Revenge: pair_follow (0x800D2BEC). No difference found (the mask is read back from its argument slot as a
 // halfword, lhu).
@@ -3668,8 +3668,9 @@ s32 whip_target(Wrestler *w, Wrestler *o, s16 dir) {
     return 1;
 }
 
-// N64 0x800D60BC: the runner's side of a whip from a context move (g_cur_wrestler against g_cur_opponent): it
-// plays the animation after the attacker's (opponent anim_id + 1), steered by the attacker's state_flags, then
+// N64 0x800D60BC: states 0x0D / 0x0F, the defender pushed along the ropes from a lock-up across them
+// (g_cur_wrestler against g_cur_opponent): it plays the animation after the attacker's (opponent anim_id + 1),
+// steered by the attacker's state_flags, then
 // takes the hit and settles into state 0x27.
 // Revenge: state_0E_ropes_lockup_push_from_ring_defender_body (0x800BE908). No difference found beyond the
 // numbers: step 2's 0x4 branch sets step 4 outright (Revenge adds 2 to the step, the same value).

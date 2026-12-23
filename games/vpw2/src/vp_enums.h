@@ -273,7 +273,7 @@ enum Id : s16 {
 
 // The caption kind shown, A_HUD_CAPTION_KIND (0x80159C92, s8): set by ref_count_reset (0x800EF698) when
 // A_HUD_CAPTIONS_ON, cleared by hud_caption_clear; indexes the sequence table A_HUD_CAPTION_SEQS
-// (0x80151F7C) and frame table A_HUD_CAPTION_FRAMES (0x80151FE8). No Mercy's ref_count_reset shows no
+// (0x80151F7C) and frame table A_HUD_CAPTION_FRAMES (0x80151FE8). No Mercy's hud_bell_message_set shows no
 // caption (kind 4 is a no-op there). Names from the callers; the caption images are not decoded.
 namespace hud_caption {
 enum Id : s8 {
@@ -366,7 +366,7 @@ enum Bits : u32 {
     FinisherMode = 0x1,           // the grappler was in finisher mode (flags_ee 0x04) when the attempt began
     FinisherTauntBoost = 0x2,     // the grappler had flags_ee FinisherTauntBoost (0x08) when the attempt began (as FinisherMode 0x01 mirrors flags_ee 0x04)
     Strong = 0x4,                 // strong grapple (the attempt button was held)
-    Grab = 0x8,                   // a grab of a slumped / draped opponent (moves 86 / 90 / 94 / 98 / 102) rather than a reach
+    Grab = 0x8,                   // a grab of a running opponent whipped or reversed at the ropes (flags5c 0x800 with flags86 0x220; moves 86 / 90 / 94 / 98 / 102) rather than a reach
     FromCrouch = 0x10,            // the grapple out of the get-up crouch
     FromApron = 0x20,             // the attempt was started standing on the apron
     Running = 0x40,               // a running grapple
@@ -468,8 +468,8 @@ enum Bits : u16 {
     FaceDown = 0x1,          // Lying (or slumped in the corner) face down; clear = face up.
     FromBehind = 0x2,        // The other wrestler is behind this one (hit from behind, run collision from behind).
     CounterClockwise = 0x4,  // Direction along the apron / round the ring is toward side - 1; relative_side also sets it when the other wrestler is on the negative side of the facing.
-    FromCrouch = 0x8,        // The ground grapple / cover was started straight from the post-get-up ready crouch (input_stir in the crouch state), so the approach skips the walk and the crouch-down.
-    SettleGetUp = 0x10,      // On SettleAfterAnimation a lying end pose goes to GetUp instead of CrouchAfterGetUp.
+    FromCrouch = 0x8,        // The ground grapple was started straight from the post-get-up ready crouch (input_stir in the crouch state 0x51), so the approach (0x49) plays 7572 instead of the usual walk animation and skips the crouch-down; it still walks to its place. The cover 0x45 tests it too, but input_l clears it first.
+    SettleGetUp = 0x10,      // On SettleAfterAnimation a crouching (2) or lying (20-47) end pose goes to GetUp (0x52) instead of CrouchAfterGetUp (0x51); from pose 2 at step 2, with count_timer 60 for GetUp.
     PushingDazed = 0x20,     // Walking into a dazed (0x35) opponent: walk_step pushes both at half step.
     Airborne = 0x40,         // In the air during a dive or jump.
     FromTaunt = 0x80,        // The strike / grapple attempt was started from the Taunt state: it plays out the current animation before walking / turning.
@@ -497,7 +497,7 @@ enum Bits : u16 {
     KnockdownCue = 0x20,     // Per frame: in the knocked-down state's reaction-4 animation (7878 / 7879) or fall 7895 / 7896; the AI reads it as situation 23.
     CornerStumble = 0x40,    // Per frame: stumbling out of the corner after a strong-whip corner hit (7260, state_18 step 6); the AI reads it as situation 24.
     TauntDone = 0x80,        // Set when a taunt completes (the stand taunts, the corner taunt 0x1C, the perch taunt), cleared when one starts.
-    StayDown = 0x100,        // The downed wrestler chose to stay down (chance_roll kind 9 toggle, or forced by ForcedStayDown).
+    StayDown = 0x100,        // Toggled at the start of 0x34 by a passed chance_roll kind 9 (turned on, the wrestler gets up at once, steps 4-6; turned off, it lies the time down out), and set by ForcedStayDown (which does keep it down, until the opponent stops running). Only state_34 reads it.
     ForcedStayDown = 0x200,  // Set on the opponent by the settle state (end pose 12): its next down is a stay-down; while set state_move_step_auto does nothing.
     NoAftermath = 0x400,     // On a move's defender: the move (record flag 0x80000) skips the aftermath check at its end.
     PointsCaption = 0x800,   // Point rule: a rope break or down was charged under a non-zero option, so its caption is pending.
@@ -648,7 +648,7 @@ enum Bits : u8 {
 namespace press_kind {
 enum Bits : u8 {
     Held = 0x1,            // A or B held through the last 8 history entries (a strong press)
-    Tapped = 0x2,          // A or B pressed recently (history entries 1-9): a tap
+    Tapped = 0x2,          // neither A nor B down now: a tap (set even when no history entry 1-9 has a press)
     A = 0x4,               // the press was A
     B = 0x8,               // the press was B
     BothHeld = 0x10,       // A and B both held
@@ -666,7 +666,7 @@ namespace strike_flags {
 enum Bits : u32 {
     Weak = 0x1,                         // the weak strike (state 0x22); strike_land also turns AtCornerSlump / AtUpsideDown into Weak when the defender is not in that situation
     Strong = 0x2,                       // the strong strike (state 0x23)
-    AtRunner = 0x4,                     // the strike at a whipped opponent coming back (state 0x24, move 205)
+    AtRunner = 0x4,                     // the strike at a runner coming head-on (state 0x24, move 205)
     ShoulderBlock = 0x8,                // the running strike, moves 192-198 (state 0x07)
     RunningAtWhippedOrSlumped = 0x10,   // the running strike moves 200 / 202 (state 0x07), picked at a whipped runner (flags5c 0x800 with flags86 0x28) or one slumped in the corner
     ApronIntoRing = 0x20,               // a strike from the apron into the ring (state 0x1F)
@@ -708,7 +708,7 @@ enum Bits : u32 {
     CornerRebound = 0x40,            // hit by the corner rebound strike: state_30 the strike_reaction_anim fall
     RunningStrikeFront = 0x80,       // a running strike (ShoulderBlock or RunningFloorAtApron) from the front: state_30 plays 7923 + the move's fall
     RunningWeaponFront = 0x100,      // the running weapon strike from the front, defender not cornered or upside down: state_30 plays 7924
-    ApronFall = 0x200,               // hit on the apron and falls on it: state_30 faces it along its side, puts it on the apron line and plays 8165
+    ApronFall = 0x200,               // hit on the apron and falls on it: state_30 faces it in toward the ring, puts it on the apron line and plays 8165
     OffApron = 0x400,                // hit on the apron and knocked off it (state_30 -> 0x79, which plays 8166)
     OffApronByRunner = 0x800,        // knocked off the apron by a running strike (strike_flags 0x4418, attacker not on the floor), a running wrestler passing (wrestlers_knock_off_apron 2048) or a strong grapple attempt (flags78 0x04): state_79 plays 8167
     OffApronByFloorStrike = 0x1000,  // knocked off the apron by the strong or running strike from the floor (strike_flags 0x600000): state_79 plays 8169
@@ -963,7 +963,7 @@ namespace match_flags1 {
 enum Bits : u8 {
     RoundTimeUp = 0x4,     // under g_match_rules 0x10000 the round's clock has reached its length: the clocks stop, point deductions stop, the HUD is not reported hidden; cleared when the next round starts
     NextRound = 0x8,       // the round ended with rounds still to play: phase 3 skips the end (phase 4) and goes to the between-rounds phases; play is stopped and the TKO count number is not shown
-    TimeUp = 0x10,         // in a g_match_type 0x8000 match the time limit was reached (the clock ends it instead of match_result(TimeUp)); phase 3 then waits 150 frames and phase 4 skips the camera / replay
+    TimeUp = 0x10,         // in a g_match_type 0x8000 match the time limit was reached (the clock ends it instead of match_result(TimeUp)); phase 3 then starts the end timer at 150 and phase 4 skips the camera / replay until it reaches 181
     PostMatchPose = 0x20,  // the winner has gone into the post-match pose (state 0x1B step 4 after the match); phase 4 points the camera at the event slot while set
     MatchOver = 0x40,      // the match is over (set in phase 3 unless NextRound / TimeUp); play is stopped, run-ins stop, wrestlers go to the end poses
     Ended = 0x80,          // the end is done: the match loop fades to white and finishes (also set by phase 9 and the pause menu's end timer)

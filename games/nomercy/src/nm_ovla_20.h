@@ -18,7 +18,7 @@ void keyframe_step(u32 out, u32 track, u32 st);                                 
 u32 image_loop_frame(s32 n, u32 *pixels, u32 *palette);                                 // 0x800F068C
 
 // Not decompiled yet (main segment or another file):
-// ovl_b (second slot; only loaded in the story / Championship mode)
+// ovl_b (second slot; loaded for the story mode and the match entrances)
 u32 ovlb_8010CC38(s32 id);         // 0x8010CC38 (ovl_b): story text id -> string; searches the 8 six-byte ranges at
                                    // 0x80125CC4 for the bank 0x80106630; else returns 0x80125CF4
 // ovl_c (second slot, 0x80106760 and up; the same addresses hold other code when ovl_b / ovl_d are loaded)

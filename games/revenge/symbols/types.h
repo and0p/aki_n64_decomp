@@ -79,7 +79,7 @@ struct Wrestler {
     s8   pair_other;             /* +0x351: No Mercy's pair_other (+0x0 there, s32 there); 2 of 4 votes (exact:0x351/2); hand: wrestler_update loads this slot's record into 0x800EB414 / 0x800F9B64, where No Mercy fills rec_c from +0x00 (wrestler.md: partner_idx) */
     s8   slot_d;                 /* +0x352: No Mercy's slot_d (+0x4 there, s32 there); 4 of 6 votes (exact:0x352/4); hand: its record goes to 0x800EB418 / 0x800FAF7C, No Mercy's rec_d (wrestler.md: other_idx) */
     s8   opponent;               /* +0x353: No Mercy's opponent (+0x8 there, s32 there); 7 of 11 votes (exact:0x353/7) */
-    s8   runner_slot;            /* +0x354: No Mercy's runner_slot. slot of the downed wrestler a runner leapfrogs: input_run stores the target's slot (and skips that slot in its search), state_01_stand, the run states and wrestler_reset set -1 (named 2026-12-09) */
+    s8   runner_slot;            /* +0x354: No Mercy's leap_over_slot. slot of the downed wrestler a runner leapfrogs: input_run stores the target's slot (and skips that slot in its search), state_01_stand, the run states and wrestler_reset set -1 (named 2026-12-09) */
     s8   partner;                /* +0x355: No Mercy's partner (+0xC there, s32 there) by its place: hand: wrestler_update loads its record into 0x800EB410 / 0x800FABE0 (No Mercy's rec_b, from partner) and copies its two flag words to +0x358 (wrestler.md: teammate_idx) */
     u8   _unk356[0x2];
     u32  partner_flags[2];       /* +0x358: hand: the partner's flags_hi / flags_lo, copied by wrestler_update every frame (No Mercy's partner_flags80 is the same idea, one u16) */

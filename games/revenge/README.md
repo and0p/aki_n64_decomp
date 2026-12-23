@@ -54,7 +54,7 @@ Specific to this tree:
 
 ## Docs
 
-`docs/README.md` (Revenge compared with World Tour: index, tooling, memory layout, landmarks),
+`docs/README.md` (the index by topic, shared with the other games; Revenge compared with World Tour: tooling, memory layout, landmarks),
 `states.md`, `wrestler.md`, `strikes.md`, `weapons.md`, `matches.md` (match types, falls, run-ins,
 battle royal), `ai.md`, `moves.md`, `controls.md`, `models.md` (attires, palette recolouring),
 `arena.md`, `states_and_modes.md` (every state and AI mode beside the No Mercy entry it lines up

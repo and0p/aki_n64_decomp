@@ -36,7 +36,7 @@ enum Id : s32 {
     ShoveAtWallAttacker = 0x0D,
     /// 0x0E, state_0E_shove_at_wall_defender. Being shoved over the ropes by ShoveAtWallAttacker (event 2640); shares its handler with 0x10.
     ShoveAtWallDefender = 0x0E,
-    /// 0x0F, state_0D_shove_at_wall_attacker. On the floor by the ring, a whip turned into putting the opponent back into the ring (whip_target state_flags 0x02, anim 5835); shares 0x0D's handler, as No Mercy's PutOntoTableOrStepsAttacker shares ShoveAtWallAttacker's.
+    /// 0x0F, state_0D_shove_at_wall_attacker. On the floor by the ring, a whip turned into putting the opponent back into the ring (whip_target state_flags 0x02, anim 5835); shares 0x0D's handler, as No Mercy's PutOntoRingOrTableAttacker shares ShoveAtWallAttacker's.
     PutIntoRingAttacker = 0x0F,
     /// 0x10, state_0E_shove_at_wall_defender. Put into the ring from the floor by PutIntoRingAttacker (flags40 0x20 -> 0x08, event 2641); shares 0x0E's handler.
     PutIntoRingDefender = 0x10,

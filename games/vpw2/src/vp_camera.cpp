@@ -7,7 +7,7 @@ namespace vpw2 {
 // N64 0x800F03E4: places a node on the floor: the height place[1] is 90 when point_in_ring_area(place x, place z) is
 // nonzero, else 0; then the node's local matrix (node + 0x1C, in RDRAM) becomes a turn of place[3] degrees about y,
 // translated to place[0..2]. `place` is x, y, z, yaw (f32).
-// No Mercy: camera_floor_snap (0x800E21B8). No difference found (the matrix calls take the RDRAM address directly).
+// No Mercy: node_floor_place (0x800E21B8). No difference found (the matrix calls take the RDRAM address directly).
 void camera_floor_snap(u32 node, u32 place) {
     if ((s16)point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
@@ -41,12 +41,13 @@ void camera_set(u32 src) {
 //   - the slots in play are the loaded ones in wrestlers_status_bits (all four, unfiltered, in matches of type
 //     0x200);
 //   - for each listed slot whose opponent is also in the mask: its animation event asks for preset event + 19
-//     (events 1-7 and 12+) when no request is pending, and its health value goes to 0x8009D5C8 + slot.
+//     (events 1-7 and 12+) when no request is pending, and its low-health flag (wrestler_health_low) goes to
+//     A_SLOT_LOW_HEALTH (0x8009D5C8) + slot.
 // - Step 2, unless held, with the camera live: with 3 or more listed slots and a request preset under 32,
 //   camera_target (clears the request); otherwise a close-up camera_preset for a request preset >= 20 with a slot
 //   (0x40 added on its first frame), else camera_frame_pair.
-// - Always: the zoom offset 0x8015D90C eases a tenth of the way to its goal 0x8015D908 (0 here), snapping to 0
-//   under 0.1.
+// - Always: the camera roll 0x8015D90C (degrees) eases a tenth of the way to its goal 0x8015D908 (0 unless
+//   camera_preset set it), snapping to 0 when the roll itself is under 0.1.
 void camera_update(s32 hold) {
     u16 list[4];  // the stack list (sp+16) handed to camera_frame_pair / camera_preset
     u16 n = 4;
@@ -109,7 +110,7 @@ void camera_update(s32 hold) {
             if (!(n < 3) && (mem_u16(A_CAM_REQUEST) & cam_request::Preset) < 32) {
                 camera_target();
                 mem_w16(A_CAM_REQUEST, 0);
-                mem_w32(A_CAM_ROLL_GOAL, 0);  // zoom goal
+                mem_w32(A_CAM_ROLL_GOAL, 0);  // roll goal
                 mem_w16(0x8015D790, 0);  // close-up running (No Mercy's A_CAM_SHOT)
             } else {
                 u16 pending = mem_u16(A_CAM_REQUEST);

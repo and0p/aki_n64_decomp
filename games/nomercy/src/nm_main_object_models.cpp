@@ -2,6 +2,7 @@
 // scenery meshes of the object model table, the objects' render nodes and model records, the effect sprite's 26
 // textures and its quad, the four title belts' rings / meshes / textures / nodes and the billboard
 // nodes), and the ladder's hinge.
+#include "nm_globals.h"
 #include "nm_main_object_models.h"
 #include "nm_libultra.h"
 #include "nm_main_anim_setup.h"
@@ -15,7 +16,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_CONTEXT = 0x80097FD8,       // u8: the game's context; 1 in a match, 3 in ovl_b (story, entrances), 0 / 2 with ovl_c / ovl_d
     A_OBJ_NODES = 0x80084630,     // the objects' render nodes, 220 bytes each (7 objects; nodes 7 and 8 follow)
     A_MODEL_DL = 0x80084DF0,      // u32[30]: object model k's display list (scenery_object); 0x80052D24[k] holds
                                   // model k's 52-byte part table (k 25, 0x80085510, is not built here)
@@ -24,16 +24,10 @@ enum : u32 {
     A_FX_STATE = 0x80085D20,      // u8 per object, 1544 apart: the effect's next buffer (nm_main_object_fx FX_BUF)
     A_OBJ_DEBRIS = 0x80088268,    // s8 per object: the debris model pick (nm_object.cpp)
     A_Q_NODES = 0x80088278,       // 4 render nodes (220 bytes) drawing model 22 (0x80085408)
-    A_Q_NODE_B = 0x8008826F,      // s8, 2 apart, one per A_Q_NODES node: the slot wearing it, -1 none (body_prop_set)
-    A_RINGS = 0x800885E8,         // 4 vertex rings (36 bytes, vtx_ring_init)
-    A_MESHES = 0x80088678,        // 4 meshes (16 bytes, mesh_load of file 28)
-    A_TEXES = 0x800886B8,         // 4 textures (20 bytes, tex_file_load of files 40 / 39)
-    A_POOLS = 0x80088708,         // 4 display-list pools (16 bytes, 36 Vtx / 22 commands) the meshes come from
     A_R_NODES = 0x80088748,       // 4 render nodes (220 bytes) drawing the small quad below
     A_R_TEX = 0x80088AB8,         // 2 texture pairs (8 bytes): files 4329 / 4328 and 4331 / 4330
     A_R_DL = 0x80088AD0,          // 2 display lists (512 bytes each) drawing them on the quad
     A_R_VTX = 0x80088ED0,         // the small quad: 4 Vtx
-    A_R_NODE_B = 0x80088F11,      // s8, 2 apart, one per A_R_NODES node: 0 shown, -1 hidden (anim_quad_show)
     A_HINGE_ANGLE = 0x80089030,   // f32: the ladder's hinge angle in degrees (0 folded - 9.5 open)
     A_HINGE_FOLD = 0x80089034,    // u16: nonzero folds the hinge (towards 0), else it opens (towards 9.5)
     A_HINGE_FRAMES = 0x80089036,  // u8: frames left of the move
@@ -204,13 +198,13 @@ void arena_props_build() {
     }
 
     for (u32 i = 0; i < 4; i++)
-        vtx_ring_init(A_RINGS + 36 * i);
+        vtx_ring_init(A_Q_RINGS + 36 * i);
     for (u32 i = 0; i < 4; i++) {
-        gfx_pool_alloc(A_POOLS + 16 * i, 36, 22);
-        mesh_load(A_MESHES + 16 * i, A_POOLS + 16 * i, 28);
+        gfx_pool_alloc(A_Q_POOLS + 16 * i, 36, 22);
+        mesh_load(A_Q_MESHES + 16 * i, A_Q_POOLS + 16 * i, 28);
     }
     for (u32 i = 0; i < 4; i++)
-        tex_file_load(A_TEXES + 20 * i, 40, 39);
+        tex_file_load(A_Q_TEXES + 20 * i, 40, 39);
 
     for (u32 i = 0; i < 4; i++) {
         const u32 node = A_Q_NODES + 220 * i;
@@ -218,7 +212,7 @@ void arena_props_build() {
         node_bind_model_ex(node, 0x80085408, mem_u32(dl_slot(22)), 0);
         draw_list_add_unique(node);
         node_rec_flag80(node);
-        mem_w8(A_Q_NODE_B + 2 * i, 0xFF);
+        mem_w8(A_Q_SLOT + 2 * i, 0xFF);
     }
 
     // The small quad.
@@ -238,7 +232,7 @@ void arena_props_build() {
         draw_list_add_unique(node);
         node_rec_flag80(node);
         mem_wf32(mem_u32(node + 20) + 36, -2000.0f);  // 0xC4FA0000
-        mem_w8(A_R_NODE_B + 2 * i, 0xFF);
+        mem_w8(A_R_HIDDEN + 2 * i, 0xFF);
     }
 }
 
@@ -255,19 +249,19 @@ void arena_props_free() {
     for (u32 i = 0; i < 26; i++)
         ptr_pair_free(A_FX_TEX + 8 * i);
     for (u32 i = 0; i < 4; i++)
-        vtx_ring_free(A_RINGS + 36 * i);
+        vtx_ring_free(A_Q_RINGS + 36 * i);
     for (u32 i = 0; i < 4; i++) {
-        mesh_free(A_MESHES + 16 * i);
-        gfx_pool_free(A_POOLS + 16 * i);
+        mesh_free(A_Q_MESHES + 16 * i);
+        gfx_pool_free(A_Q_POOLS + 16 * i);
     }
     for (u32 i = 0; i < 4; i++)
-        tex_file_free(A_TEXES + 20 * i);
+        tex_file_free(A_Q_TEXES + 20 * i);
     ptr_pair_free(A_R_TEX);
     ptr_pair_free(A_R_TEX + 8);
 }
 
 // N64 0x800256D8: one frame of the ladder's hinge (objects_draw calls it for object 6 while 0x80089037 is set;
-// ladder_camera 0x80025674 starts it). The angle 0x80089030 moves by 1 / frames-left of the way to its target:
+// ladder_hinge_start 0x80025674 starts it). The angle 0x80089030 moves by 1 / frames-left of the way to its target:
 // folding (0x80089034 nonzero) angle -= angle / n, else angle += (9.5 - angle) / n (n = u8 0x80089036, as a float).
 // Nodes 7 and 8 (0x80084C34, 0x80084D10: right after the 7 object nodes) get their matrices (+28) as
 // rotate(angle, 0, 0) x translate(0, 0, 126) and rotate(-angle, 0, 180) x translate(0, 0, 126): two halves

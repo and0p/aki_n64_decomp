@@ -7,7 +7,7 @@ namespace wm2000 {
 // N64 0x800EB140: places a node on the floor: the height place[1] is 90 when point_in_ring_area(place x, place z) is
 // nonzero, else 0; then the node's local matrix (node + 0x1C) becomes a turn of place[3] degrees about y, translated to
 // place[0..2]. `place` is x, y, z, yaw (f32). The matrix is in RDRAM, so it is copied out and back.
-// No Mercy: camera_floor_snap (0x800E21B8). No difference found.
+// No Mercy: node_floor_place (0x800E21B8). No difference found.
 void camera_floor_snap(u32 node, u32 place) {
     if ((s16)point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);

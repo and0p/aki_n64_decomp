@@ -9,7 +9,7 @@ namespace revenge {
 // bytes) with its part at 0x800583F8 (44 bytes); when the arena's table word 0x80036C74[arena 0x80059D82] is
 // non-zero, scenery_object_free on the 6 entries at 0x800587F0 (list 0x800587EC); the 3 at 0x80058900 (0x800588F8) and
 // the 3 at 0x80058988 (0x80058984), each list word then cleared; then arena_crowd_free.
-// No Mercy: crowd_fx_free (0x8001E3A8). Different function: this is World Tour's arena_free (the earlier pairing);
+// No Mercy: ringside_props_free (0x8001E3A8). Not the same function: this is World Tour's arena_free (the earlier pairing);
 // No Mercy's frees four panels and six group nodes behind a built flag.
 void ring_free() {
     // 0x80059D80: s16, the arena node count (re-read each pass, compared unsigned)

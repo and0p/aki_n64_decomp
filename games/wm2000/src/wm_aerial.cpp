@@ -384,7 +384,7 @@ void state_84_turnbuckle_dive_moves256_and257() {
 // - Step 2 clears the slot's frame bit on entry (not in step 3 while not landed); the held-opponent test
 //   is +0x58 & 0x03 and the marker flags40 0x200; no object (>= 100) case; a countered dive
 //   (dive_counter) stays in step 2.
-// - The height is inline (the slide from +0x431 on), not aerial_height; pos.y is set at the end only for
+// - The push-apart is inline (from +0x431 on), not aerial_height; pos.y is set at the end only for
 //   states 0x85 / 0x88.
 // - The landed-standing hit is style 1 + stats_count_landed (No Mercy style 4).
 // - The hit-while-down is wrestler_set_state_now(d, 110) with no hit_move_copy / ladder x1.25.
@@ -400,7 +400,7 @@ void state_84_turnbuckle_dive_moves256_and257() {
 // - Step 2: clear the slot's frame bit; the landing test (kind 14 for flags_ea 0x02 dives, with a held
 //   opponent and its partner marked 0x200 for it; 15 for states 0x87 / 0x88; 13 for the others with
 //   dive_counter first).
-// - Steps 2-3: the height (not flags_ea 0x02), the flight (aerial_step), then at its end the landing.
+// - Steps 2-3: the push-apart (not flags_ea 0x02), the flight (aerial_step), then at its end the landing.
 // - Steps 4-6: the slide, bounds; step 4 the events, step 5 the miss, step 6 the crash (generic move 36).
 void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
@@ -492,7 +492,7 @@ void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
     case 3: {
     flight:
         if (!(w->flags_ea & flags_ea::DownedTargetDive)) {
-            // the height (No Mercy aerial_height(w, 0), inline): from the +0x431 frame on, slide by
+            // the push-apart (No Mercy aerial_push_apart(w, 0), inline): from the +0x431 frame on, slide by
             // frames_left / (+0x42C - +0x431) x 8 + 6
             if ((s32)w->anim_player[9] < w->anim_frame) {
                 f32 slide_speed = (f32)((f64)((f32)w->anim_frames_left /
@@ -833,8 +833,8 @@ void dive_aim(Wrestler *w, Wrestler *o) {
 // N64 0x801458C8: the worker of state 0x0A (state_0A_turnbuckle_perch passes the context block): up on the
 // turnbuckle.
 // No Mercy: state_0A_turnbuckle_perch (0x8013A9D4). Takes the context block's address; animations 5917+ /
-// 5922-5931 (No Mercy 12084+ / 12089-12098); the climb kind's build bit is attrs +0x30 0x800000 (No Mercy
-// +0x34 0x01) and the record flag +0x1C 0x08; the downed test is flags40 0x200 and the escape time the
+// 5922-5931 (No Mercy 12084+ / 12089-12098); the climb kind's trait bit is attrs +0x30 0x800000 (No Mercy
+// +0x34 0x1000000) and the record flag +0x1C 0x08; the downed test is flags40 0x200 and the escape time the
 // +0x42C byte; the tag is tag_try_partner(w, buttons) with L / C-up; no end_flags test; the rules test is
 // rules 0x404 or match type 0x20000 with the opponent's flags40 0xB0 and flags_e9 0x08; the taunt counts a
 // stat (stats_count(w, 0)) and moves flags_ee 0x02 to 0x04 (No Mercy spirit_update); step 4 marks location
@@ -1036,14 +1036,14 @@ void state_0A_turnbuckle_perch_body(u32 ctx) {
 // No Mercy: state_72_rope_taunt (0x8013B0B4). Takes the context block's address; attrs +0x34 0x1000 (No
 // Mercy +0x38); 5936 / 5937 (No Mercy 12103 / 12104); flags_ea is not cleared; the taunt has no bounds set
 // up (step 5 is only event 72, No Mercy 0x4B); step 2 counts a stat; step 3 clears the slot's frame bit
-// every frame before the landing test; the height is inline (the slide from +0x431 on, not aerial_height);
+// every frame before the landing test; the push-apart is inline (from +0x431 on, not aerial_height);
 // knock-off is wrestlers_knock_off_apron(w, 1, 1024); the end: still in step 3 (missed) the spirit, generic move 35
 // hurting w when it lies and the settle (No Mercy special_move_land), else state 51 (No Mercy 48 on a
 // landed flags_ea test).
 // - Step 0: 5936 with attrs +0x34 0x1000, else anim_pick(ctx, 0, 0); the slide into place.
 // - Step 1: the slide; then the springboard (step 2) or 5937 and step 5.
 // - Step 2: at its end move 268 and its animation, step 3.
-// - Steps 3-4: the landing test (step 3), the height, the flight (aerial_step), knock-off, and the end.
+// - Steps 3-4: the landing test (step 3), the push-apart, the flight (aerial_step), knock-off, and the end.
 // - Step 5: event 72.
 void state_7D_rope_taunt_body(u32 ctx) {
     switch (g_cur_wrestler->state_step) {  // ctx +0x08
@@ -1086,7 +1086,7 @@ void state_7D_rope_taunt_body(u32 ctx) {
         [[fallthrough]];
     case 4: {
         Wrestler *w = g_cur_wrestler;
-        // the height (inline): from the +0x431 frame on, a slide shrinking with the frames left
+        // the push-apart (inline): from the +0x431 frame on, a push shrinking with the frames left
         s32 sliding = 0;
         f32 scale = 0.0f;  // ? f20, left unset in the original when not sliding (not used then)
         if (w->anim_player[9] < w->anim_frame) {
@@ -1130,12 +1130,12 @@ void state_7D_rope_taunt_body(u32 ctx) {
 // No Mercy: state_73_apron_move (0x8013B34C). Takes the context block's address; flags_ea is not cleared;
 // step 0 counts a stat (stats_slot_count(w, 0)); the downed test is flags40 0x200 and the escape time is a third
 // of the +0x430 byte (No Mercy half of anim_player[8]); step 2 clears the slot's frame bit every frame
-// before the landing test and falls into step 3; apron_aerial_tail is inline: the height (the slide from
+// before the landing test and falls into step 3; apron_aerial_tail is inline: the push-apart (from
 // +0x431 on), aerial_step, no knock-off, and at the end (still step 2: missed) the spirit, generic move 35
 // when lying and the settle, else state 51.
 // - Step 0: the move (269 in state 126, else 270), its animation (mode 3), a stat, the slide into place.
 // - Step 1: the slide.
-// - Step 2: the landing test (on to step 3); steps 2-3 the height, the flight and the end.
+// - Step 2: the landing test (on to step 3); steps 2-3 the push-apart, the flight and the end.
 void state_7E_apron_move_body(u32 ctx) {
     switch (g_cur_wrestler->state_step) {  // ctx +0x08
     case 0: {
@@ -1164,7 +1164,7 @@ void state_7E_apron_move_body(u32 ctx) {
         [[fallthrough]];
     case 3: {
         Wrestler *w = g_cur_wrestler;
-        // the height (inline): from the +0x431 frame on, a slide shrinking with the frames left
+        // the push-apart (inline): from the +0x431 frame on, a push shrinking with the frames left
         s32 sliding = 0;
         f32 scale = 0.0f;  // ? f20, left unset in the original when not sliding (not used then)
         if (w->anim_player[9] < w->anim_frame) {
@@ -1206,7 +1206,7 @@ void state_7E_apron_move_body(u32 ctx) {
 // - Step 0: starts the move by state (0x80 move 271, 0x81 move 272, 0x82 the move in move_num), its
 //   animation (mode 3), counts a stat (stats_slot_count), step 1.
 // - Step 1: the slot's frame bit off, the landing test (special_move_kind; step 2 on a hit), on into step 2.
-// - Steps 1-2 fly: the inline height (from the +0x431 frame on), aerial_step(w, o, 1) aimed.
+// - Steps 1-2 fly: the inline push-apart (from the +0x431 frame on), aerial_step(w, o, 1) aimed.
 // - At the end a miss (still step 1) costs the move's spirit and may hurt w itself; a hit settles (51).
 void state_80_apron_dive_move271_body(u32 ctx) {
     (void)ctx;  // the context block at 0x801588F0: slot +0x00, self +0x08, opponent +0x0C
@@ -1237,7 +1237,7 @@ void state_80_apron_dive_move271_body(u32 ctx) {
         [[fallthrough]];
     case 2: {
         w = g_cur_wrestler;
-        // the height (No Mercy aerial_height(w, 0), inline): from the +0x431 frame on, slide by
+        // the push-apart (No Mercy aerial_push_apart(w, 0), inline): from the +0x431 frame on, slide by
         // frames_left / (+0x42C - +0x431) x 8 + 6
         if ((s32)w->anim_player[9] < w->anim_frame) {
             f32 scale = (f32)((f64)((f32)w->anim_frames_left /

@@ -227,7 +227,7 @@ corner is whipped to the opposite corner.
 | `run.grapple` | ring-run-p1 | A near the target | idle | Running grapple 0xA0/0xA1 | `run_inputs` |
 | `run.target-move` | ring-run-p1 | A at a target within the corner window | idle | 0x71 target-directed running move; 0x78 at the run's end | `run_inputs` |
 | `run.dodge` | ring-run-p1 | L | idle | Step 4 side-step; with a vulnerable target it spins behind P2 | `run_inputs` |
-| `run.into-corner` | ring-run-p1, whipped runner | run into a wall/steps | idle | 0x15 RunIntoCorner, or 0x16 RunKnockoutFall near a steps corner | `run_step`; a self-run into a corner turns, taunts or climbs instead |
+| `run.into-corner` | ring-run-p1, whipped runner | run into a wall/steps | idle | 0x15 RunIntoWall, or 0x16 RunKnockoutFall near a steps corner | `run_step`; a self-run into a corner turns, taunts or climbs instead |
 | `run.into-wall` | ring-run-p1 | run into a barricade/wall | idle | Generic move 92; 0x35 knocked back or 0x2D down (50/50) | `run_collide` / `run_step`; RNG |
 | `run.rope-rebound` | ring-run-p1 | run into the ropes | idle | State 0x04 rebound | `run_step` |
 | `run.rebound-input` | state 0x04 first 3 frames | A/B/L/R | idle | Success chance: A sets RopeReversal 0x200 and relaunches the normal run path; B/L/R do 11955/11956 and stop at the ropes; otherwise relaunch | `state_04_run_rebound`; RNG |
@@ -314,7 +314,7 @@ turnbuckle point, and a diagonal toward the wrestler's nearest corner does not s
 | `weapon.swing-heavy` | weapon-p1 | B hold | idle | 0x27 heavy swing | `state_27` |
 | `weapon.swing-down` | weapon-p1 + ring-down | B at the downed P2 | idle | 0x28 weapon at a downed opponent | `state_28` |
 | `weapon.throw` | weapon-p1 | C-left while holding | idle | 0x8F throw; release at frame 14 with `weapon_release(w,3)`; the flying object uses object hit checks | `state_8F_weapon_throw`, `nm_object.cpp` |
-| `weapon.drop` | weapon-p1 | R, L or A while holding | idle | BigWeaponDrop 0x8B; a hit while holding a two-handed weapon is a separate 0x90 reaction | `input_r`, `input_l`, `input_a` |
+| `weapon.drop` | weapon-p1 | R, L or A while holding | idle | WeaponDrop 0x8B; a hit while holding a two-handed weapon is a separate 0x90 reaction | `input_r`, `input_l`, `input_a` |
 | `weapon.running-strike` | weapon-p1 + ring-run-p1 | B while running | idle | 0x08 running weapon strike | `run_inputs` |
 | `weapon.attacker-drop` | weapon-p1 | A grapple attempt | idle | The attempting P1 drops its weapon at the start of the grapple attempt | `state_50_grapple_attempt` |
 | `weapon.defender-drop` | weapon-p2 | A grapple connects | P2 holding a weapon | P2 drops its weapon when the grapple resolves | `grapple_attempt_resolve` |

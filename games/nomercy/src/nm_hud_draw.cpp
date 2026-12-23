@@ -110,15 +110,15 @@ void hud_text_dl(u32 *dl, u32 item) {
     *dl = cur + 24;
 }
 
-// N64 0x800DC100: sets up a HUD node (kind 5 at the origin), gives it an empty display list with room for `x`
-// commands (hud_image_build in the main segment: with no glyph its x, here (f32)x taken unsigned, is the size to
+// N64 0x800DC100: sets up a HUD node (kind 5 at the origin), gives it an empty display list with room for `dl_commands`
+// commands (hud_image_build in the main segment: with no glyph its dl_commands, here (f32)dl_commands taken unsigned, is the size to
 // allocate, 8 bytes a command; y 0), updates its tree, then hides it (display record flag 0x80) at depth -3000.
-void hud_node_init(u32 node, u32 x) {
+void hud_node_init(u32 node, u32 dl_commands) {
     node_init(node, 5, 0.0f, 0.0f, 0.0f);
-    f64 x_double = (f64)(s32)x;
-    if ((s32)x < 0)
-        x_double = x_double + 4294967296.0;  // double constant 0x8014E170: the unsigned conversion
-    hud_image_build(node, 0, (f32)x_double, 0.0f);
+    f64 commands_f64 = (f64)(s32)dl_commands;
+    if ((s32)dl_commands < 0)
+        commands_f64 = commands_f64 + 4294967296.0;  // double constant 0x8014E170: the unsigned conversion
+    hud_image_build(node, 0, (f32)commands_f64, 0.0f);
     node_tree_update(node);
     u32 rec = mem_u32(node + 20);
     mem_w32(rec, mem_u32(rec) | 0x80);
@@ -192,7 +192,7 @@ void hud_node_build(u32 node) {
     node_attach_display(node, 0);
     draw_list_add_unique(node);
     f32 ortho[16], look[16], out[16];
-    mtx_mul4(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+    mtx_ortho(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(look, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
     mtx_mul(look, ortho, out);
     for (u32 i = 0; i < 16; i++)

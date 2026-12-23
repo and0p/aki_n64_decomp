@@ -13,7 +13,7 @@ s32 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale) { return wrestler_pus
 // N64 0x8013FEF0: the radius of an elliptical body toward `point` (the body is rx by rz, turned by
 // its angle; a zero radius becomes 0.1, in the body itself). The body record here is rx +0, ry +4,
 // rz +8, angle +0xC (s32), centre +0x10.
-// No Mercy: lying_body_dist (0x8012E434).
+// No Mercy: body_radius_toward (0x8012E434).
 // - The record's layout differs (No Mercy: centre +0xC, angle +0x18).
 // - The point - centre difference, the short-way angle (0 - angle) and the turn of the offset are
 //   inlined (No Mercy calls vec_sub, angle_diff and point_at_offset); same arithmetic.
@@ -78,13 +78,13 @@ static_assert(sizeof(MoveContact) == 44, "MoveContact size");
 // - Four contact entries, not eleven.
 // - Each push is applied by wrestler_translate_xyz as soon as it is found (No Mercy sums them and caps
 //   the sum at 7.5 over 15).
-// - No turnbuckle (location 0x400) branch.
+// - No cage wall (location 0x400) branch.
 // - The +20 tests are flags5c 0x200 or (flags8a 0x2000, not 0x4000, lying).
 // - Mode 2 tests flags_e9 0x08 without a slot < 4 check.
 // - No contact-slot (>= 100) record.
 // - The overlap is the two lying-body radii summed (20 more against someone with flags5c 0x200, or
 //   flags8a 0x2000 without 0x4000 and lying) less the distance.
-// - Mode 0 only measures; mode 2 pushes off to the side (a quarter turn, or straight back from someone
+// - Mode 0 only measures; mode 2 pushes off to the side (an eighth turn, or straight back from someone
 //   with flags_e9 0x08).
 // - Returns the slot of the nearest one it overlapped, or -1.
 s32 wrestler_push_apart(Wrestler *w, f32 scale, u16 mask, s32 exclude, s32 mode) {
@@ -152,8 +152,9 @@ u32 keep_in_bounds_self(Wrestler *w, f32 scale, u16 mask, u32 joints) {
 // N64 0x8013EDB4: keeps the wrestler inside an axis-aligned box picked by where it is, and pushes it
 // (and what moves with it) back in.
 // No Mercy: keep_in_bounds (0x8012CB8C). A different collision model:
-// - No Mercy tests the centre and a radius against the location's lists of wall triangles (nearest two
-//   walls, wall direction bits, zone_info / zone_info2 written, g_match_flags 0x10 gate, bounds override).
+// - No Mercy tests the centre and a radius against the location's lists of wall quads (the two touched
+//   walls with the least overlap, wall direction bits, zone_info / zone_info2 written, g_match_flags 0x10 gate,
+//   bounds override).
 // - This game clamps the point to a box (a half-size instead of a radius, no y in the box, no +10 on y,
 //   centre = lo + half, not (lo + hi) / 2) and has no gate, override or zone_info writes.
 // - It returns 32 bits with the sides shifted up for most boxes, moves pts3 / pt in x and z only, and

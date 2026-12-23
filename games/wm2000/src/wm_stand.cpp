@@ -28,7 +28,7 @@ void taunt_stir_check(Wrestler *w, Wrestler *o) {
 
 // N64 0x8012A740: adds `amount` to health (capped at health_max) and keeps the last hit for the hit flash.
 // No Mercy: wrestler_add_health (0x8011CD60).
-// - The remembered amount (No Mercy's finisher_heat +0xBE) and the hit-flash timer (+0xC0) are per-slot
+// - The remembered amount (No Mercy's last_damage +0xBE) and the hit-flash timer (+0xC0) are per-slot
 //   s16 arrays here, not record fields.
 // - The run-in bit tables are 0x8014E2E0 (armed bits) / 0x8014E2E4 (once-per-side bits under
 //   g_match_type 0x1000).
@@ -61,7 +61,7 @@ void wrestler_add_health(Wrestler *w, s32 amount, s32 mode) {
     s16 add_mode = (s16)mode;
     if (add_mode == 0 || add_mode == 2) {
         s16 amount16 = (s16)amount;
-        // the slot's last amount (No Mercy's finisher_heat)
+        // the slot's last amount (No Mercy's last_damage)
         mem_w16(A_LAST_HIT_AMOUNT + 2 * w->slot, (u16)abs_i(amount16));
         if (amount16 < 0) {
             w->flags_ee |= flags_ee::HitFlash;                       // hit flash
@@ -365,9 +365,9 @@ last:
     return 1;
 }
 
-// N64 0x80149364: 1 when the wrestler may act (wrestler_may_act), or else when `held` has no bit toward
-// its own team's side: ring zone 0 / 1 for slots 2 / 3 (0x200 / 0x400), 2 / 3 for slots 0 / 1 (0x100 /
-// 0x800); other zones count as clear.
+// N64 0x80149364: 1 when the wrestler may act (wrestler_may_act), or else when `held` has no bit leading
+// off its own team's two sides: ring zone 0 / 1 for slots 2 / 3 (0x200 / 0x400), 2 / 3 for slots 0 / 1
+// (0x100 / 0x800); other zones count as clear.
 // No Mercy: may_act_b (0x8013D9FC). The d-pad word is the second argument here, not a record field
 // (No Mercy's dpad_held).
 s32 may_act_b(Wrestler *w, u16 held) {
@@ -840,7 +840,7 @@ void state_01_standing() {
     }
     {
         u16 place = w->flags40;
-        w->runner_slot = -1;  // ? No Mercy's runner_slot
+        w->runner_slot = -1;  // ? No Mercy's leap_over_slot
         w->down_count = 0;
         w->run_timer = 0;
         w->run_counter = -1;
@@ -1231,7 +1231,7 @@ void state_7A_climb_onto() {
 
 // N64 0x80149F5C: A held from standing / the taunt. Returns 1 when it acted.
 // No Mercy: input_a (0x8013E798).
-// - No weapon branch (No Mercy's BigWeaponDrop with flags_ef 0x01).
+// - No weapon branch (No Mercy's WeaponDrop with flags_ef 0x01).
 // - A successful input_stir is followed by weapon_release(self) (No Mercy weapon_release).
 // - A new apron branch (flags40 0x10 with attribute +0x30 bit 0x04) calls apron_strike_start(ctx).
 // Steps:

@@ -12,7 +12,7 @@ Confidence tags: **confirmed** = backed by the code that reads or writes the fie
 ## Reading RDRAM out of the recomp
 
 - N64Recomp keeps RDRAM as one host allocation; in this session it was a 512 MB debugger
-  segment at host `0x1AD3F700000` (changes per run). `tools/ida/n64mem.py` finds it with
+  segment at host `0x1AD3F700000` (changes per run). a helper script (`n64mem.py`, no longer in the repo) found it with
   `find_rdram()` by matching the entry-point code at N64 `0x80000400`.
 - Memory is stored as 32-bit words in host (little-endian) order, so a big-endian N64 byte at
   address `A` lives at host `RB + ((A & 0x7FFFFFFF) ^ 3)`. Halfwords use `^ 2`. Words and floats
@@ -247,7 +247,7 @@ Diffing the overlay bss against snapshot 7 (exactly 90 ticks earlier) and readin
   `g_countout_lengths` = {off, 10, 20}. This match uses the 20 count.
 - The count speeds down near the end: a number every 2 s while 6+ are left, every 3 s for
   5–3, every 4 s for the last two. At 0 the match ends with result `0x10000`.
-- It is paused while another count runs (`0x800F16F3`, the wrestler `sub_800B2238` is
+- It is paused while another count runs (`0x800F16F3`, the wrestler `referee_count_tick` is
   counting, is −1 here).
 - `g_update_first` (`0x800F16E3`) went 1 → 3 over the 90 ticks, as expected for a value
   that cycles 0–3 every frame.
@@ -307,5 +307,5 @@ attacker/receiver set; one more snapshot during a different move would settle it
 ## Open questions / next steps
 
 All answered in later docs (roster id: `roster_entry` +0x02; per-region condition +0x33C;
-moves: `moves.md`; 30 Hz and update order: `frame_loop.md`; states: `symbols/wcw/states.toml`).
-Open questions now live in `../../QUESTIONS.md`.
+moves: `moves.md`; 30 Hz and update order: `frame_loop.md`; states: `games/worldtour/symbols/states.toml`).
+Open questions now live in `docs/QUESTIONS.md`.

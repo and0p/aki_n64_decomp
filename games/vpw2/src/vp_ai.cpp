@@ -212,12 +212,12 @@ s32 ai_vs_runner_armed() {
 // - Over-the-top rules (0x400) send a legal man (flags_e9 0x08) in (36); then ai_decide_tag.
 // - Under rule 0x04: the trait +39 chance (0x80152818) for 59 unless SPECIAL, else the weighted list
 //   0x801527F4.
-// - With the walk flag (block +0x88 0x20) and a non-legal opponent, free to walk the apron: 42.
+// - With the walk flag (block +0x88 0x20) and a non-legal opponent, allowed into the ring: 42.
 // - A carried opponent (situation 43); the apron walk (70).
 // - The legal man late in a count-out (under 5 counts, outside type 0x400) goes in (36).
 // - Then a skill roll (failing: the tail below).
 // - On a different ring zone: the trait +38 chance (0x8015280C, +150 under rule 0x100) for 42 unless
-//   36 / 37 were recent, else a legal man (or one free to walk) 36.
+//   36 / 37 were recent, else a legal man (or one allowed into the ring) 36.
 // - In the same zone a dive chance (0x80152800 by +38; +200 / +300 with ai_trait_flag2; halved
 //   unless the opponent's situation is 15, 16 or 20, and the 42 chance too for 17 / 18): 50% the
 //   apron dive (ai_decide_apron_jump), else the climb (ai_try_corner_climb) with attrs +0x34 bit
@@ -584,7 +584,7 @@ void ai_decide_apron_vs_ring() {
 // - The angle compared with the runner's facing is the s32 word at +12 of line_xz's output (No Mercy
 //   (s32)out[7]).
 // Steps:
-// - Free to walk the apron (apron_walk_dpad): by the opponent's place (its partner's, 0x801758D8,
+// - Allowed into the ring (apron_walk_dpad): by the opponent's place (its partner's, 0x801758D8,
 //   while the opponent is legal): in the ring (flags5c 0x08) 36 when the CPU is on the apron (0x10)
 //   and 39 when it has 0x40 (both can be set); on the floor (0x20) 42 in the same ring zone, else 36.
 // - Otherwise, slot 2 / 3 with flags5c 0x40 and its point's z beyond 270: mode 134.
@@ -957,14 +957,15 @@ s32 ai_decide_tag() {
 // - The downed situations are 15 / 16 / 20 (No Mercy 15 / 16 / 19).
 // - The partner comes from a global pointer (No Mercy indexes g_wrestlers by self->partner).
 // Steps:
-// - Team play (type 0x100):
+// - One-on-one with allies (type 0x100):
 //   - the legal man (flags_e9 0x08) at an opponent neither legal nor in the ring (flags5c 0x08);
 //   - with flags_e9 0x01 and the slot ^ 1 wrestler loaded with flags_e9 / flags_f1 0x02, not the
 //     opponent, and no partner hold (partner_flags80 0x03);
 //   - with flags_e9 0x02 at a non-legal opponent whose situation is 15, 16 or 20.
 // - Otherwise: a finished CPU (end_flags 0x01) switches to anyone else finished or within 160.
 // - At a finished opponent: off the floor (flags5c 0x20) or beyond 160.
-// - Someone else carrying (states 0x89 / 0x8B) who is not the partner.
+// - Someone else being lifted or carried (states 0x89 / 0x8B); 0 when that is the CPU, its opponent or
+//   its partner.
 // - Then only in types 0x10400:
 //   - in 0x400 an opponent in state 167 or with flags_f1 0x01;
 //   - with AI flags 0x40 (not with where-class 0x02) an opponent on the floor;
@@ -983,7 +984,7 @@ s32 ai_focus_switch_check() {
         ai_press_focus_switch();  // presses C-right (No Mercy's ai_press_focus_switch)
         return 1;
     };
-    if (g_match_type & match_type::Singles) {  // team play
+    if (g_match_type & match_type::Singles) {  // one-on-one with allies
         if ((self->flags_e9 & flags_e9::Legal) && !(o->flags_e9 & flags_e9::Legal) && !(o->flags5c & flags5c::InRing))
             return press();
         if (self->flags_e9 & flags_e9::RingsideAlly) {
@@ -1209,7 +1210,7 @@ s32 ai_tag_help_check() {
 // N64 0x80104148: whether the tag deciders should run (1).
 // - In a tag match (type 0x200): always under the free-for-all rule (0x40) or for a man not legal
 //   (flags_e9 0x08).
-// - Then in team play (type 0x100): with flags_e9 0x01 when anyone else loaded has flags_e9 and
+// - Then in a one-on-one match (type 0x100): with flags_e9 0x01 when anyone else loaded has flags_e9 and
 //   flags_f1 0x02; with flags_e9 0x02 when the CPU has flags_f1 0x02 or anyone else has both.
 // No Mercy: ai_tag_reach_check (0x800F5614). Type bits 0x200 / 0x100 (No Mercy 0x2000 / 0x1000) and
 // legal flags_e9 0x08 (No Mercy 0x10); otherwise no difference found.
@@ -1240,10 +1241,10 @@ s32 ai_tag_reach_check() {
 
 // N64 0x801042A4: the tag-team helper (1 when it acted), by ai_tag_position against the partner.
 // - 1 (apart): only while the partner or the partner's opponent is below 64 health.
-//   - With AI flag 0x20, not free to walk the apron and the partner busy (0x80104A84): on its own
+//   - With AI flag 0x20, not allowed into the ring and the partner busy (0x80104A84): on its own
 //     team's half (flags5c 0x50, z < 300), at an opponent (its partner while legal) on that one's own
 //     team's half, mode 131.
-//   - Then with the partner hold (partner_flags80 0x03; with AI flag 0x20 only when free to walk):
+//   - Then with the partner hold (partner_flags80 0x03; with AI flag 0x20 only when allowed into the ring):
 //     with 0x01 at an opponent not held (+0x72 0x03) a grapple under where-class 0x8001 (beyond 170,
 //     else 50% 6 / 1); a held one with the CPU and the opponent's partner sharing 0x48, or an unheld
 //     one, C-right.
@@ -1258,8 +1259,8 @@ s32 ai_tag_reach_check() {
 //       opponent), else 50% 6 / 1, elsewhere 65% 49 else 51.
 //     - 4: 50 in another zone, else as 3.
 //     - 3: with where-class 0x400 a grapple beyond 170, else 6 / 1, elsewhere 49 / 51.
-//   - Without 0x01: at an opponent held 0x01 50 for 4, beyond 170 78 unless the opponent's partner is
-//     within 130 and 512 of the angle (6), else 6; not held, C-right.
+//   - Without 0x01 (the partner is held): at an opponent holding (0x01) 50 for 4, beyond 170 78 unless
+//     the opponent's partner is within 130 and 512 of the angle (6), else 6; not holding, C-right.
 // No Mercy: ai_tag_reach (0x800F5770). Modes 131 / 50 / 49 / 51 / 78 / 36 / 37 / 42 / 43 (No Mercy
 // 118 / 40 / 39 / 41 / 68 / 33 / 34 / 35 / 36). The apron-walk test also needs flags5c 0x50 and z <
 // 300 on both the CPU (its point copy) and the target (No Mercy: location 2 on both). The grapple
@@ -1374,7 +1375,7 @@ s32 ai_tag_reach() {
                 ai_try_running_attack(1);
                 return 1;
             }
-            return set_mode(chance_check(650) ? ai_mode::HeadForOpponent : ai_mode::WalkTowardOpponent);  // 49: No Mercy's FetchWeapon (39) here
+            return set_mode(chance_check(650) ? ai_mode::HeadForOpponent : ai_mode::WalkTowardOpponent);  // 49: No Mercy's 39 here
         }
         if (relation == 4 && mem_s16(block + 0x42) != partner_zone)
             return set_mode(ai_mode::Run);
@@ -1400,10 +1401,10 @@ s32 ai_tag_reach() {
 // N64 0x80104A84: whether the partner is busy: in the ring (flags5c 0x08) and in state 69, in state 73
 // at step 5, or in 88 / 102 / 104, with its move's flags 0x600 (the word at 0x800A4ADC in the
 // partner's 32-byte move record, 17536 bytes per slot); state 69 always.
-// No Mercy: ai_press_focus_switch (0x800F559C) is the wrong pairing: this is No Mercy's
-// ai_partner_busy (0x800F5D9C), which it matches with this game's numbers (states 69 / 73 / 88 /
-// 102 / 104 for No Mercy's 66 / 70 / 85 / 93 / 95; move records of 32 bytes at 0x800A4ADC, 17536 per slot, No
-// Mercy 36 bytes at +0x20, 19728 per slot). This game's ai_partner_busy is ai_press_focus_switch.
+// No Mercy: ai_press_focus_switch (0x800F559C). Not the same function: this is No Mercy's ai_partner_busy (0x800F5D9C),
+// which it matches with this game's numbers (states 69 / 73 / 88 / 102 / 104 for No Mercy's 66 / 70 / 85 / 93 / 95;
+// move records of 32 bytes at 0x800A4ADC, 17536 per slot, No Mercy 36 bytes at +0x20, 19728 per slot). This game's
+// ai_partner_busy is ai_press_focus_switch.
 s32 ai_partner_busy() {
     Wrestler *partner = &g_wrestlers[(mem_u32(A_AI_PARTNER) - A_WRESTLERS) / 788u];  // the partner
     if (!(partner->flags5c & flags5c::InRing))
@@ -2113,7 +2114,7 @@ void ai_decide_wait_or_engage() {
 // N64 0x80106D68: the far decision (1 when it chose, only beyond 200 perceived).
 // - With attrs +0x30 0x04, in the ring and SPECIAL (flags_ee 0x02): mode 60.
 // - Beyond 250: the trait +39 chance (0x80152C38) for 59.
-// - An opponent down (15, 16, 20), or the CPU in a meter mode (flags_ee 0x06): the size-class chance
+// - An opponent down (15, 16, 20), or the CPU in SPECIAL or finisher mode (flags_ee 0x06): the size-class chance
 //   (0x80152C30 by attrs +0x15 / 3) for 50, else 58.
 // - In a tag match (type 0x200, not rule 0x40) after the first minute, in the ring, the opponent's
 //   partner on the apron (flags5c 0x10), both legal (flags_e9 0x08) and the opponent in its own
@@ -2328,7 +2329,7 @@ s32 ai_decide_vs_down_b() {
 }
 
 // N64 0x801079EC: against a downed opponent.
-// - With the finish plan's flag (flags8c 0x04): ai_finisher_check first.
+// - With a grapple finisher (70-72 / 81-83) as the current move (flags8c 0x04): ai_finisher_check first.
 // - Not in finisher mode: an opponent staying down (perceived time down 61+) or in state 49 (the TKO
 //   stagger): the trait +39 chance (0x80152C9C; halved with the weak-opponent byte) to taunt (59;
 //   under match type 0x100 with both in the ring 5% mode 126).
@@ -2340,7 +2341,7 @@ s32 ai_decide_vs_down_b() {
 // - Then with SPECIAL (flags_ee 0x02) the taunt (60); else the move list (ai_decide_move_list).
 // No Mercy: ai_decide_vs_opponent_down (0x800F89D0). No Mercy skips the finisher check and the long-wait
 // roll under match type 0x100000; this game has no such check. The mode-104 block is new. The
-// team-play match bit is 0x100 here (No Mercy 0x1000).
+// one-on-one (Singles) match bit is 0x100 here (No Mercy 0x1000).
 void ai_decide_vs_opponent_down() {
     if ((g_ai_self->flags8c & flags8c::GrappleFinisher) && ai_finisher_check())
         return;
@@ -2506,8 +2507,8 @@ s32 ai_decide_finisher() {
 //   - against an opponent below 10 spirit with list 1 and under 90 frames of the mode left: 10%
 //     mode 26, 30% ai_list_pick_b;
 //   - under 150 frames ai_finisher_check;
-//   - with 301+ frames, list 2 and the ground special (attrs +0x38 0x1000) a 20% roll (45% with
-//     move 262's flag 0x8000) for mode 75;
+//   - with 301+ frames, list 2 and the turnbuckle dive 262 (its has-move bit, attrs +0x38 0x1000) a 20%
+//     roll (45% with move 262's flag 0x8000) for mode 75;
 //   - a pick-up.
 // - Then unless ai_finisher_check: list 0-3 = ai_list_pick_a / _b / _c / ai_try_pick_up.
 // No Mercy: ai_decide_move_list (0x800F8F48). The flags_ee 0x08 pick-up in finisher mode is new.
@@ -2718,7 +2719,8 @@ s32 ai_try_pick_up() {
 }
 
 // N64 0x80108EDC: 1 when another loaded wrestler (not the CPU nor its opponent) going after the same
-// opponent is in state 10, 106-107, 122-128 or 130-132 (a run-in, a tag or interference).
+// opponent is in state 10, 106-107, 122-128 or 130-132 (on the turnbuckle, in a ground attack, or in
+// a move on or off the ropes, apron or turnbuckle).
 // No Mercy: ai_third_party_active (0x800F9C9C). The state set is this game's own (No Mercy 10,
 // 97-98, 113-119, 121-123); the loaded check is the s16 at +0x18 (No Mercy's roster_id).
 s32 ai_third_party_active() {
@@ -2918,7 +2920,7 @@ s32 ai_decide_vs_lying_c() {
     u16 target_bits = mem_u16(ai_block + 0x8C);  // the plan's target bits
     s32 mode;
     if (target_bits & 0x1000) {
-        if (mem_u8(ai_block + 0x88) & 0x10) {  // AI flags: both have the trait
+        if (mem_u8(ai_block + 0x88) & 0x10) {  // AI flags 0x10: both have the trait (or it, in finisher mode)
             if (!ai_faced_by(g_ai_self, g_ai_opp))
                 mode = ai_mode::RopesLButtonMove;
             else
@@ -2995,7 +2997,7 @@ void ai_lists_init(s32 slot) {
 // N64 0x8010A6A8: a CPU move list from (bit, move) pairs.
 // - Keeps entries with bit 0, or set in the attrs +0x34, as (u16 move, u8 favourite = the move
 //   record's flags 0x8000). All `n` pairs are read.
-// - Returns the count, or -1 in the first entry when none.
+// - Returns the count; when it is 0 the first entry's move is set to -1.
 // No Mercy: ai_list_build (0x800FB184).
 // - The attrs word is +0x34 (No Mercy +0x38); the move sets are 0x800A4AC0 + 17536 x slot,
 //   32-byte records with the flags at +0x1C (No Mercy 0x800AA090, 19728, 36 bytes, +0x20).
@@ -3020,10 +3022,10 @@ s32 ai_list_build(s32 slot, s32 n, u32 out, u32 pairs) {
     return kept;
 }
 
-// N64 0x8010A7B0: the slot's plan move (0x80175130) must be allowed by the attrs (the u16 at +0x38
-// with kind 1, else the word at +0x34; table 0x80152CE8, 17 entries of (move, mask, kind)), or it
-// clears.
-// No Mercy: ai_style_lookup (0x800FB2A4). The table has 17 entries here (No Mercy's loop 15); the
+// N64 0x8010A7B0: the slot's plan move (0x80175130), when it is one of the 17 moves of the table
+// 0x80152CE8 ((move, mask, kind) entries), must have its bit in the attrs (the u16 at +0x38 with kind 1,
+// else the word at +0x34), or it clears. A plan move not in the table is kept.
+// No Mercy: ai_finisher_validate (0x800FB2A4). The table has 17 entries here (No Mercy's loop 15); the
 // attrs are +0x38 (u16) / +0x34 (No Mercy +0x3C / +0x38).
 void ai_style_lookup(s32 slot) {
     u32 plan_word = A_AI_FINISHER + 4u * (u32)slot;
@@ -3089,7 +3091,7 @@ s32 ai_wants_tag_out(Wrestler *w) {
     return want ? 1 : 0;
 }
 
-// N64 0x8010ABE4: 1 when the CPU, not free to walk the apron (apron_walk_dpad), stands on the wrong
+// N64 0x8010ABE4: 1 when the CPU, not allowed into the ring (apron_walk_dpad), stands on the wrong
 // team's ring sides (ring_zone 0-1 for slots 2 / 3, 2-3 for slots 0 / 1) away from its own corner
 // (perceived quadrant, AI block +0x40, not 0 / not 2): it walks back along the apron.
 // No Mercy: ai_apron_walk (0x800FBEB4). No difference found.
@@ -3318,7 +3320,7 @@ void ai_mode_0_think() { ai_choose_mode(); }
 //   step 2.
 // - Step 2, once standing (situation 1):
 //   - an opponent in situation 17 / 18, where-class 0x8403, more than 170 away and a skill roll:
-//     ai_try_running_attack(1) (the grapple try);
+//     ai_try_running_attack(1) (a running attack);
 //   - within 160 a skill roll and 25% strike again (step 0);
 //   - unarmed a skill roll against situation 8 presses R, 11 A or L (50%), and against 1 / 14
 //     goes to mode 1;
@@ -3359,7 +3361,7 @@ void ai_mode_6_strike() {
     s32 opponent_situation = mem_s32(ai_block + 0x48);
     if (opponent_situation < 19 && opponent_situation >= 17 && (mem_u16(ai_block + 0x8A) & 0x8403) &&
         170.0 < (f64)mem_f32(ai_block + 0x60) && chance_check(mem_s32(ai_block + 0x20))) {
-        ai_try_running_attack(1);  // the grapple try (No Mercy's ai_try_running_attack)
+        ai_try_running_attack(1);  // a running attack (No Mercy's ai_try_running_attack)
         return;
     }
     if ((f64)mem_f32(ai_block + 0x60) < 160.0) {
@@ -4870,7 +4872,7 @@ s32 angle_dir8(s32 angle) { return ((angle + 4352) / 512) & 7; }
 // - Only in a tag match with tag rules, not flags_e9 0x08, with a partner.
 // - While partner_flags80 0x03 is set: only without 0x20.
 // - Else: when it may act (wrestler_may_act) or may stay inside.
-// No Mercy: apron_walk_dpad (0x80138B14). Match type bit 0x200 (No Mercy 0x2000); flags_e9 0x08 (No
+// No Mercy: illegal_man_may_be_in_ring (0x80138B14). Match type bit 0x200 (No Mercy 0x2000); flags_e9 0x08 (No
 // Mercy 0x10); partner_flags80 is a byte here, tested 0x03 then 0x20 (No Mercy's u16 0xC0 then 0x400).
 s32 apron_walk_dpad(s32 slot) {
     if ((u32)slot >= 4)
@@ -5051,7 +5053,7 @@ static u32 ai_wrestler_n64(s32 n) {
 //   its health 51+ and not 100 under the opponent's, the opponent's 31+ with spirit under 90, and
 //   the opponent's last 16 states holding fewer than three 27 and three 28: a weighted pick when
 //   idle (trait +39 == 2: 0x80152658, else 0x8015266C);
-// - an opponent in state 49 (not for a following CPU, flags_e9 0x01): under rule 0x10000 the same
+// - an opponent in state 49 (not when the CPU is a ringside ally, flags_e9 0x01): under rule 0x10000 the same
 //   weighted pick; otherwise, with its flags5c 0x200, its situation reads 15;
 // - running (state 3 without flags86 0x28, or 4) for 151 frames: mode 0;
 // - by its own situation: 3 -> 33, 6 -> 32, 38 -> 31 (always set); 7 / 15 / 21 / 43 / 45 -> 34,
@@ -5251,8 +5253,8 @@ void ai_update(s32 slot) {
     ai_mode_run(mem_s32(blk(0x00)));  // g_ai_modes[mode] (0x80152E20), called through the table
 }
 
-// Whether no other loaded line-up wrestler is marked: 0 when a wrestler other than the CPU, with
-// +0x18 not -1 and flags_e9 0x02, has flags_f1 0x02. No address of its own: inlined twice in
+// Whether no other loaded run-in is fresh: 0 when a wrestler other than the CPU, with
+// +0x18 not -1 and flags_e9 0x02 (RunIn), has flags_f1 0x02 (FreshRunIn). No address of its own: inlined twice in
 // ai_choose_mode (the loop walks the records from the pointer at 0x80175A74, g_wrestlers).
 static s32 ai_no_other_marked() {
     s16 self_slot = g_ai_self->slot;
@@ -5267,14 +5269,14 @@ static s32 ai_no_other_marked() {
 }
 
 // N64 0x800FCD10: the CPU's choice (mode 0). In order:
-// 1. For a following wrestler (flags_e9 0x01) when no other line-up wrestler is marked: in a hurt
+// 1. For a ringside ally (flags_e9 0x01) when no other run-in is fresh: in a hurt
 //    state (21-23, 48, 74, 76, 78, 89, 91, 99, 101, 103, 105, 108) each new one counts block +0x5E
 //    down; below 0 it sets focus flag 0x04 and re-rolls 0-7. With focus 0x08 it keeps on while its
 //    opponent is within 300 and shares a place (flags5c 0x78) with it, else both focus bits clear and
-//    it stops; with 0x04 it looks for a wrestler working on it (slot ^ 1's opposite, then | 2) within
+//    it stops; with 0x04 it looks for a wrestler working on it ((slot & 1) ^ 1, then that | 2) within
 //    120: already its opponent -> focus 0x08; else C-right (ai_press_focus_switch). Otherwise
 //    ai_decide_ring_simple and stop.
-// 2. A line-up wrestler (flags_e9 0x02, not itself flags_f1 0x02) with no other marked:
+// 2. A run-in (flags_e9 0x02) no longer fresh (flags_f1 0x02 clear), with no other run-in fresh:
 //    ai_decide_ring_simple.
 // 3. Not standing (situation 1 / 48): running (state 3 / 4) 151+ frames without a target presses
 //    all four d-pad bits (+0x0E 0x0F00).
@@ -5291,7 +5293,7 @@ static s32 ai_no_other_marked() {
 //    - Then where-class 0x400: ai_decide_floor.
 // No Mercy: ai_choose_mode (0x800F0EF0). The marked-wrestler loop reads +0x18 (No Mercy roster_id);
 // the hurt states differ; the shared-place mask is 0x78 (No Mercy location 0x7FF). There is no arena
-// test: the follower and line-up paths always end in ai_decide_ring_simple (No Mercy ai_decide_ring_simple
+// test: the ringside-ally and run-in paths always end in ai_decide_ring_simple (No Mercy ai_decide_ring_simple
 // only with g_arena < 10, else C-right when its opponent is its partner). Standing is situation 48
 // (No Mercy 43); not standing has no ladder modes; the hold test is partner_flags80 0x02 and state
 // 138 (No Mercy 0x80 and 0x81). The where-class bits and their deciders are this game's (see 4),
@@ -5899,7 +5901,7 @@ s32 ai_list_pick_floor_b(s32 slot) {
 // N64 0x8010A868: at AI set-up, the slot's finisher (0x80175130 + 4 x slot) to one of 27 classes
 // (0-26; some by the attribute record's +0x30 bit 0x04), and the class's u16 (0x80152DB4 + 2 x class)
 // to the slot's AI block +0x8C; 0 for a move with no class.
-// No Mercy: ai_style_class (0x800FB35C).
+// No Mercy: ai_finisher_class (0x800FB35C).
 // - The class table differs: 25-65 is class 1, or 0 when attrs +0x30 has bit 0x04 (No Mercy always
 //   1); 70-72 is class 2, or 3 with that bit (No Mercy 70 -> 2 only); 73-76 -> 4, 77-80 -> 5, 81-83
 //   -> 6, 86 / 94 -> 7, 90 / 98 -> 8, 102 -> 9, 104 -> 18, 105 -> 19, 108 / 113 -> 10, 118 / 123 ->
@@ -6714,7 +6716,7 @@ void ai_mode_14_side_step_and_run() {
 //   0x8015DA14), not AI block +0x9C / AI_REACH.
 // - No Mercy's helpers (ai_line_up_side, ai_line_up_walk_clear, ai_line_up_choose, ai_line_up_offset,
 //   ai_side_distance) are inlined.
-// - The target test is flags5c 0x05 (No Mercy flags80 0x05); the keep-running mode is 132; the mode
+// - The target test is flags5c 0x05 (No Mercy flags80 0x05); the stop-run mode is 132; the mode
 //   changes are ai_set_mode inlined.
 // - Step 0: the ring side beyond the opponent (angle_to_side of the angle from the opponent's point
 //   copy to the CPU's, kept at 0x8015DA10); within 170 of that side the CPU first walks clear for 15
@@ -6948,12 +6950,13 @@ void ai_mode_24_counter_l() {
 // - Step 0: clears the pending stick (+0x14) and buttons and waits base +- spread frames (by size
 //   class attrs +0x15 / 3: 0x80153198 / 0x801531A4; 15 +- 7 against a finisher-mode opponent; 10%
 //   15 +- 5).
-// - Step 1 (still locked up, 13) when the wait is over (or the weak-opponent plan's special,
-//   ai_lockup_special):
+// - Step 1 (still locked up, 13) when the wait is over (with the weak-opponent plan ai_lockup_special
+//   comes first, and nothing below runs if it acts):
 //   - A strong grapple (flags78 0x10000004 and 0x01): with flags78 0x02 and attrs +0x38 0xC0000 bits
 //     0x80000 L (step 3; flags78 0x780 clear), 0xC0000 a 20% L, else the special (stick 80) when
 //     flags78 0x700 is clear; with attrs +0x38 0x30000 == 0x20000 (flags78 0x780 clear) A + B by a
-//     50% roll on move 72's favourite flag, else L; then 20% L unless the attrs rule it out; corner
+//     50% roll on move 72's favourite flag, else L; then 20% L with both or neither special (attrs
+//     +0x38 0x01 / 0x02); corner
 //     (flags78 0x100) A + B by move 139 / 129's favourite flag (50%) or 10% at an opponent under 10
 //     spirit, else the special by attrs +0x38 bit 0x100 / 0x80 (rear / front) or mode 29; apron
 //     0x200 / 0x400 the special by bit 0x200 / 0x400 or A; in the open with attrs +0x30 0x02 70% B;
@@ -7024,7 +7027,7 @@ void ai_mode_28_lockup_choose() {
             return;
         u32 flags = self->flags78;
         if ((flags & (flags78::Strong | flags78::StrongTrait)) && (flags & flags78::FinisherMode)) {
-            // A strong one-handed grapple.
+            // A strong grapple (or the attrs trait) started in finisher mode.
             if (flags & flags78::FinisherTauntBoost) {
                 if ((mem_u32(self->attrs + 0x38) & 0xC0000) == 0x80000 &&
                     !(flags & (flags78::Rear | flags78::CornerSlumped | flags78::AcrossRopes))) {
@@ -7348,8 +7351,8 @@ void ai_mode_32_grappled_struggle() {
 //   not act (wrestler_may_act), or the opponent's state has changed since the mode began.
 // - While the opponent is in state 1, 27, 28 or 49 it just waits.
 // - Otherwise, more than 170 away (perceived) with where-class 0x8401: a 20% roll (0 for a weapon
-//   holder with trait +38 (0x80175B68) == 3 when the opponent is in situation 15) to try a grapple
-//   (ai_try_running_attack(1)).
+//   holder with trait +38 (0x80175B68) == 3 when the opponent is in situation 15) to start a running
+//   attack (ai_try_running_attack(1)).
 // No Mercy: ai_mode_32_wait (0x801028F0).
 // - Step 0 also stores the opponent's situation at 0x8015DA18.
 // - The waiting states are 1 / 27 / 28 / 49 (No Mercy 0x01 / 0x1B / 0x1C / 0x2E).
@@ -7393,7 +7396,7 @@ void ai_mode_35_wait() {
 //   C-down (up the corner) and run (step 2). 36-39 aim the d-pad at the ring centre (angle_dir8_back
 //   of the CPU's position), 40 / 41 take a fixed d-pad from AI block +0x40 (0: 0x200, 3: 0x100, else
 //   mode 0).
-// - First, an illegal man in tag (mode flag 0x20) whose apron side is not open (apron_walk_dpad)
+// - First, an illegal man in tag (mode flag 0x20) not allowed into the ring (apron_walk_dpad)
 //   stops (mode 0) on the apron (flags5c 0x10), turns 37 into 36 and 38 / 39 into mode 0.
 // - Step 0: standing (blocking 14 waits; else mode 0).
 //   - With 0x800B5D14 == 4: in zone 0 (block +0x42) mode 37 becomes 41, in another zone nearer than
@@ -7815,7 +7818,7 @@ static s32 ai_avoid_outward(s32 *dir) {
 // - Step 1: holds that d-pad; mode 0 when the time is up or the opponent's state changed; while it
 //   is in state 1, 27, 28 or 49 it just walks; otherwise more than 170 away with where-class 0x8401,
 //   a 40% roll (none for a holder of a weapon with trait 0x80175B68 at 3 when the opponent's
-//   situation is 15) to try a grapple.
+//   situation is 15) to start a running attack.
 // No Mercy: ai_mode_41_approach (0x80104024).
 // - The straight path also stores the opponent's situation (AI block +0x48) at 0x8015DA1C (No Mercy
 //   stores nothing).
@@ -8934,7 +8937,7 @@ void ai_mode_75_run_to_corner_and_climb() {
 // N64 0x8011A758: mode 78, a run: C-down, then acts by its situation while running and when standing again.
 // No Mercy: ai_mode_68_run (0x8010711C).
 // - The history mode is 131 (No Mercy ApronWalkToTag, 118); the flags86 bit is 0x01 (No Mercy 0x02).
-// - The angles come from line_xz's fourth word (No Mercy angle_to); the run mode is 132 (No Mercy StopRun).
+// - The angles come from line_xz's fourth word (No Mercy angle_to); the stop-run mode is 132 (No Mercy StopRun).
 // - ai_dir8_to_target is inlined (dir8_to and the table 0x80153C90); ai_set_mode is inlined.
 // Steps:
 // - C-down (with the pending direction too when the mode before this one in the slot's history, 0x8015252C
@@ -10766,9 +10769,12 @@ void ai_mode_8_go_pin() {
 //   0x80175AB8 chance (0x80152694) for 12, else 1; otherwise 58).
 // - In the ring with flags_ee 0x04: 58 beyond 130, else 2.
 // - Then ai_vs_runner_armed.
-// - Then, unless the CPU has attrs +0x30 0x04: a friend (the partner, or slot ^ 2 under type 0x100)
-//   held in state 83 (flags78 0x04) by someone: the CPU's own opponent within 160: mode 1; another
-//   within 160 in a shared flags5c 0x78 place: ai_press_focus_switch on a skill roll.
+// - Then, unless the CPU has attrs +0x30 0x04, helping a strong grapple attempt (state 83, flags78
+//   0x04; not both in finisher mode) by a wrestler without attrs +0x30 0x04:
+//   - in types 0x100 (slot ^ 2) and 0x200 (the partner) the friend's, in the ring: on the same opponent
+//     within 160 mode 1; on another, the friend within 160, ai_press_focus_switch on a skill roll;
+//   - in others that of any loaded wrestler not out: the same, but with the one it is on within 160
+//     and sharing a flags5c 0x78 place with the CPU.
 // - Then ai_decide_at_distance, against an opponent with flags_ee 0x04 ai_decide_change_area, else
 //   ai_decide_standing.
 void ai_decide_in_ring() {
@@ -10944,14 +10950,14 @@ static s32 fdb50_close_chance() {
 // N64 0x800FDB50: the CPU's standing decider (callers' comments: No Mercy's ai_decide_standing). The
 // function runs to 0x800FE1D8: the symbols 0x800FDC40 and 0x800FE188 are pieces of it.
 // - Within 170 of the opponent, armed (flags_ef 0x01) with trait 0x80175B68 3 (or 2 with block +0x8A
-//   0x400): against a lying opponent (flags5c 0x01) 35, else on a skill roll situation 15 picks
+//   0x400): against a busy opponent (flags5c 0x01) 35, else on a skill roll situation 15 picks
 //   58 / 25 by block +0x84 vs +0x68 and others 12 (70%) / 6, else 51 on a second roll, else 35.
 // - Otherwise within 170, by situation: 15 ai_decide_vs_opponent_down, 16 / 19 / 20 / 23 / 24
 //   ai_decide_vs_lying, 17 / 18 / 25 their deciders, 8 / 11 a scaled skill roll for ai_decide_close
 //   (11) / ai_decide_opponent_focused, else the list 0x801526AC on a roll, else 51; 2 nothing.
-// - The rest within 170: 60, the list 0x801526E8 in the ring, against a lying opponent 55 (rule
+// - The rest within 170: 60, the list 0x801526E8 in the ring, against a busy opponent 55 (rule
 //   0x10000) / 35, else ai_decide_engage_chance.
-// - Beyond 170: against a lying opponent 35 / 55 / 58; armed as above 58 (15) / 13 / the list
+// - Beyond 170: against a busy opponent 35 / 55 / 58; armed as above 58 (15) / 13 / the list
 //   0x801526D0; on a skill roll by situation (60, ai_decide_vs_down_b, 58, the deciders,
 //   ai_decide_close / _opponent_focused, the list 0x801526E8, 60, 7).
 // - Then three rolls (skill, the trait 0x80175AB8 chance 0x8015270C, 10%) for
@@ -13468,7 +13474,7 @@ void ai_mode_66_dodge_dive() {
 // - The corner situation is 26 (No Mercy 25).
 // - The d-pad table is 0x80153C60 (No Mercy 0x8014D228), the corner distances block +0x74 (No Mercy
 //   +0x6C).
-// - Keep running is mode 132 (No Mercy 119).
+// - Stopping a run is mode 132 (No Mercy 119).
 void ai_mode_67_move_from_corner() {
     switch (mem_s32(blk(0x04))) {  // the step
     case 0:
@@ -13537,7 +13543,7 @@ void ai_mode_81_walk_down() {
 }
 
 // N64 0x8011AFBC: modes 83-86, at a downed opponent.
-// - 83 / 85 press C-left when the opponent is face up (flags8a 0x01), 84 / 86 when face down, then
+// - 83 / 85 press C-left when the opponent is face down (flags8a 0x01), 84 / 86 when face up, then
 //   wait it out (situation 58, then 52 / 58 until standing).
 // - Otherwise (or after) the opponent still on the mat (flags5c 0x200): 83 / 84 go on, 85 / 86 first
 //   get it lying (flags5c 0x400) through mode 23 (the pick-up, coming back to this mode).
@@ -13553,9 +13559,9 @@ void ai_mode_83_c_left_at_downed_opponent() {
         mem_w16(blk(0x8E), ai_mode::Think);  // the return mode
         bool c_left;
         if (mode == ai_mode::CLeftAtDownedOpponentVariant1 || mode == ai_mode::CLeftAtDownedOpponentVariant3)
-            c_left = (g_ai_opp->flags8a & flags8a::FaceDown) != 0;  // face up
+            c_left = (g_ai_opp->flags8a & flags8a::FaceDown) != 0;  // face down
         else if (mode == ai_mode::CLeftAtDownedOpponentVariant2 || mode == ai_mode::CLeftAtDownedOpponentVariant4)
-            c_left = !(g_ai_opp->flags8a & flags8a::FaceDown);  // face down
+            c_left = !(g_ai_opp->flags8a & flags8a::FaceDown);  // face up
         else
             return;
         if (c_left) {
@@ -13624,7 +13630,7 @@ void ai_mode_83_c_left_at_downed_opponent() {
 }
 
 // N64 0x8011B278: modes 87-91, at a downed opponent.
-// - 88 / 90 C-left when face up, 89 / 91 when face down (90 / 91 first get it lying through mode 23),
+// - 88 / 90 C-left when face down, 89 / 91 when face up (90 / 91 first get it lying through mode 23),
 //   as ai_mode_83_c_left_at_downed_opponent.
 // - 87 only the run: a direction away from the opponent (turned a quarter, at even odds either way,
 //   when the CPU is past 150 from the ring centre and that direction is within 768 of the centre's),
@@ -13638,7 +13644,7 @@ void ai_mode_83_c_left_at_downed_opponent() {
 // - The walk test is `body + 20 < dist` goes on (No Mercy `dist <= body + 20` walks: differs only for
 //   a NaN).
 // - flags5c 0x200 / 0x400 (No Mercy flags80 0x08 / 0x10); situations 58, 52 (No Mercy 53, 47).
-// - Keep running is mode 132 (No Mercy 119).
+// - Stopping a run is mode 132 (No Mercy 119).
 void ai_mode_87_c_left_or_strike_at_downed_opponent() {
     switch (mem_s32(blk(0x04))) {  // the step (jump table 0x80156988, steps 0-7)
     case 0: {
@@ -13650,10 +13656,10 @@ void ai_mode_87_c_left_or_strike_at_downed_opponent() {
             mem_w32(blk(0x04), 4);  // straight to the run
             return;
         case ai_mode::CLeftOrStrikeAtDownedOpponentVariant2: case ai_mode::CLeftOrStrikeAtDownedOpponentVariant4:
-            c_left = (g_ai_opp->flags8a & flags8a::FaceDown) != 0;  // face up
+            c_left = (g_ai_opp->flags8a & flags8a::FaceDown) != 0;  // face down
             break;
         case ai_mode::CLeftOrStrikeAtDownedOpponentVariant3: case ai_mode::CLeftOrStrikeAtDownedOpponentVariant5:
-            c_left = !(g_ai_opp->flags8a & flags8a::FaceDown);  // face down
+            c_left = !(g_ai_opp->flags8a & flags8a::FaceDown);  // face up
             break;
         default:
             return;

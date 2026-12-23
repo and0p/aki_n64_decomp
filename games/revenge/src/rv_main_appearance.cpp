@@ -10,7 +10,7 @@ namespace revenge {
 //   bits 8-11.
 // - file_read loads base (to 0x800705A0 + 64 x slot), base + 1 (to 0x80075478 + 6704 x slot) and base + 2 (to
 //   0x8007C5B8 + 1536 x slot), each with its own 16-byte request record on the stack.
-// No Mercy: band_recolour (0x80019550) is a palette recolour; this is a different function (pairing wrong).
+// No Mercy: band_recolour (0x80019550). Not the same function: that one is a palette recolour.
 void match_load_movesets() {
     for (s16 i = 0; i < 4; i++) {
         s16 roster = mem_s16(A_SLOT_ROSTER + 2 * (u32)(s32)i);

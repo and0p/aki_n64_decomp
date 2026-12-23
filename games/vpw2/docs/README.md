@@ -9,6 +9,27 @@ splat config, and there is no symbol dump to seed function starts from.
 The game has a feature the others lack: MMA-style fighting, with strikes thrown inside a grapple
 (noted by Andrew). The code for it is found: see "Handlers read" below.
 
+## Topics
+
+The same list of topics heads every game's notes, so a subject is found the same way in each. [`engine_overview.md`](../../../docs/engine_overview.md) describes what the five games share and [`glossary.md`](../../../docs/glossary.md) defines the terms. This game's notes are this page and the line-up; for the rest, No Mercy's pages describe the same engine and are not checked against this game.
+
+| Topic | Pages here | Same topic in No Mercy | Same topic in World Tour |
+|---|---|---|---|
+| The frame, input and random numbers | none yet | [`frame_loop.md`](../../nomercy/docs/frame_loop.md) | [`frame_loop.md`](../../worldtour/docs/frame_loop.md) |
+| The wrestler record | [this page, "Record layouts"](#record-layouts) | [`README.md`](../../nomercy/docs/README.md) | [`match_state.md`](../../worldtour/docs/match_state.md) |
+| States and AI modes, by number | [`states_and_modes.md`](states_and_modes.md) | [`state_graph.md`](../../nomercy/docs/state_graph.md) | [`states_and_modes.md`](../../worldtour/docs/states_and_modes.md), [`animation_states.md`](../../worldtour/docs/animation_states.md) |
+| Standing, walking, running, in and out of the ring | none yet | [`movement.md`](../../nomercy/docs/movement.md) | [`movement.md`](../../worldtour/docs/movement.md), [`outside_ring.md`](../../worldtour/docs/outside_ring.md) |
+| Strikes, blocks and counters | [this page, "Handlers read"](#handlers-read) | [`strikes.md`](../../nomercy/docs/strikes.md) | [`strikes.md`](../../worldtour/docs/strikes.md) |
+| Grapples and grapple moves | [this page, "Handlers read"](#handlers-read) | [`grapples.md`](../../nomercy/docs/grapples.md) | [`grapples.md`](../../worldtour/docs/grapples.md) |
+| Knockdowns, getting up, pins and holds | none yet | [`pins_and_holds.md`](../../nomercy/docs/pins_and_holds.md) | [`knockdown.md`](../../worldtour/docs/knockdown.md), [`match_end.md`](../../worldtour/docs/match_end.md) |
+| Health, damage, spirit and the odds | none yet | [`damage_and_spirit.md`](../../nomercy/docs/damage_and_spirit.md) | [`body_parts.md`](../../worldtour/docs/body_parts.md), [`frame_loop.md`](../../worldtour/docs/frame_loop.md) |
+| Match types, falls and how a match ends | none yet | [`match_rules.md`](../../nomercy/docs/match_rules.md) | [`match_end.md`](../../worldtour/docs/match_end.md), [`match_options.md`](../../worldtour/docs/match_options.md), [`tag_team.md`](../../worldtour/docs/tag_team.md) |
+| Weapons and objects | none yet | [`objects_and_weapons.md`](../../nomercy/docs/objects_and_weapons.md) | [`outside_ring.md`](../../worldtour/docs/outside_ring.md) |
+| The CPU opponent | [this page, "Handlers read"](#handlers-read) | [`ai.md`](../../nomercy/docs/ai.md) | [`ai.md`](../../worldtour/docs/ai.md) |
+| Move sets and animation data | none yet | [`animation_data.md`](../../nomercy/docs/animation_data.md) | [`moves.md`](../../worldtour/docs/moves.md), [`animation_states.md`](../../worldtour/docs/animation_states.md) |
+| Wrestler models | none yet | [`wrestler_models.md`](../../nomercy/docs/wrestler_models.md) | [`wrestler_models.md`](../../../docs/file_formats/wrestler_models.md) (the shared format) |
+| Arenas | none yet |  | [`arena.md`](../../worldtour/docs/arena.md) |
+
 ## ROM
 
 `_roms/Virtual Pro Wrestling 2 - Oudou Keishou (Japan).z64`, 32 MB, big-endian.
@@ -122,7 +143,7 @@ offset table after the data, and the last offset landing exactly on the table.
 ## Names carried over from No Mercy
 
 Done 2026-11-25 with the matching tools (`--src nomercy --dst vpw2`), merged by
-`tools/sym/merge_carry.py` into `symbols/vpw2/from_nomercy.toml`. **782 of the 1,632 functions**
+`tools/sym/merge_carry.py` into `games/vpw2/symbols/from_nomercy.toml`. **782 of the 1,632 functions**
 have a No Mercy name: 306 in main, 476 of the 789 in the match overlay. None is checked by reading
 the code. (The table handlers among them have since moved to `states.toml` / `ai.toml` under this
 game's numbers, see below; the counts in this section are from before that.)
@@ -154,7 +175,7 @@ game's numbers, see below; the counts in this section are from before that.)
 ## States and AI modes
 
 `states_and_modes.md` lists every state and AI mode of this game beside the No Mercy entry it
-lines up with, and `symbols/vpw2/states.toml` / `ai.toml` name the 153 + 96 handlers under this
+lines up with, and `games/vpw2/symbols/states.toml` / `ai.toml` name the 153 + 96 handlers under this
 game's own numbers (`py tools/sym/table_symbols.py --game vpw2`). 145 of the 179 states and 80 of
 the 136 modes have a No Mercy partner; 105 and 23 of those rest on a function match, the others on
 table order and similarity only. The 66 No Mercy states with no entry here are mostly whole
@@ -168,7 +189,7 @@ handlers with only a number.
 Done 2026-11-27 with `tools/sym/map_fields.py --src nomercy --dst vpw2`, which lines up each
 function paired with a No Mercy function instruction by instruction and lets every field access
 No Mercy's `types.h` names vote for the offset and width used here (661 pairs, 52,633
-instructions lined up). The result is in `symbols/vpw2/types.h`:
+instructions lined up). The result is in `games/vpw2/symbols/types.h`:
 
 - **The wrestler record is 788 (0x314) bytes** (No Mercy: 0x358), `g_wrestlers[4]` at
   `0x8016C450`. 103 fields have a No Mercy name; 509 bytes are still unknown. The order is not

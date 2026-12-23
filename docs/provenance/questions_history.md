@@ -819,3 +819,14 @@ code, so these are the cheapest confidence gain. The per-state list is in the "f
   pyrotechnics and instant replays. World Tour's camera functions are partly named
   (`camera_frame_all`, `camera_closeup`, `anim_meta_class` gives a framing class) but not
   documented.
+
+## Settled on 2026-12-23 (removed from the tracker)
+
+- **World Tour / Revenge name clashes** (`match_end`, `ai_vs_dazed`, `input_r`): settled when World Tour
+  was decompiled against Revenge. World Tour's 0x800B12FC is `match_result`, 0x800B6D9C `ai_vs_dazed` and
+  0x800B9FE8 `input_r`, each paired with the Revenge function of the same name; 0x800B6B78 was renamed
+  `ai_decide_grapple_or_finish` and 0x800BA448 (`input_strike`) pairs with Revenge's `input_b`.
+- **Revenge's 73 `guess` pairs with World Tour**: none is left in Revenge's symbol files. 16 remain on the
+  World Tour side and stay in the tracker.
+- **Revenge states 0x5C, 0x89 and 0x8A** are named in `games/revenge/symbols/state_enum.toml` (`DiveDodge`,
+  `LeapOverDownedOpponent`, `RunningLeapOverDownedOpponent`); 0x13 and 0x8E stay open.

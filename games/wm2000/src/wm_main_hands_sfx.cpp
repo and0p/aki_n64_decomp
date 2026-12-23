@@ -108,10 +108,10 @@ void sfx_play_slot(s32 slot, s32 id) {
 // - 4 x 4 texture records 0x80073F40 + 80 s + 20 p: tex_file_load(file + 1, palette file 0x80041CB4[p]).
 // - 4 more 0x80074080 + 20 p: tex_file_load(file + 1, palette file 0x80041CBC[p]).
 // - 4 x 4 vertex rings 0x80073D00 + 144 s + 36 p (vtx_ring_init).
-// No Mercy: scene_setup (0x8001692C). Pool 1912 / 928 (No Mercy 1582 / 848); the second mesh set is 2 x 3 x 4 (No
+// No Mercy: hand_meshes_load (0x8001692C). Pool 1912 / 928 (No Mercy 1582 / 848); the second mesh set is 2 x 3 x 4 (No
 // Mercy 2 x 2 x 5); an extra row of four texture records from a second palette table.
 void scene_setup(s32 mode) {
-    if (mem_s32(0x80041EC8) != 0)  // scene loaded (No Mercy A_SCENE_READY)
+    if (mem_s32(0x80041EC8) != 0)  // scene loaded (No Mercy A_HAND_MESHES_LOADED)
         return;
     mem_w32(0x80041EC8, 1);
     if ((mode & 0xFFFF) != 0)
@@ -153,7 +153,7 @@ void scene_setup(s32 mode) {
 // N64 0x800173AC: per frame, while the hand meshes are loaded (0x80041EC8), for each slot whose model word
 // (u32 at 0x8009E1D4 + 600 x slot) has bit 0x04 clear: the four hand parts follow the slot's hand pose
 // (0x80073CE8[slot]). Then, with hand pose 19, stamps one layer on the slot's part record 16.
-// No Mercy: scene_draw (0x80016D2C). Differs in more than addresses:
+// No Mercy: hand_meshes_update (0x80016D2C). Differs in more than addresses:
 // - the slot test is bit 0x04 of a u32 (No Mercy: bit 0x08 of a byte), and the bit is never set here;
 // - a part is skipped when its current mesh equals the per-part byte 0x80041D38[i] (no such test in No Mercy);
 // - there is no mesh_node_bind branch: mesh 0 is drawn with vtx_ring_draw like any other (mesh base + 0);
@@ -166,7 +166,7 @@ void scene_setup(s32 mode) {
 //   with mesh = 0x80074250 + 176 row + 16 want for odd parts, 0x800740D0 + 192 row + 64 var + 16 want for even
 //   parts (row = (s8)0x80041D30[i], var = (s8)0x80041CC4[(s16)0x8006E280[slot]]).
 void scene_draw() {
-    if (mem_u32(0x80041EC8) == 0)  // hand meshes loaded (No Mercy A_SCENE_READY)
+    if (mem_u32(0x80041EC8) == 0)  // hand meshes loaded (No Mercy A_HAND_MESHES_LOADED)
         return;
     s16 slot = 0;  // fp
     do {
@@ -217,7 +217,7 @@ void scene_draw() {
 // into the texture record's buffers (+12, +16); then hand pose 0 and the current hand mesh [slot][i] = -1.
 // No Mercy: hand_skin_copy (0x80017190). No difference found beyond addresses and record sizes.
 void hand_skin_copy(s32 slot) {
-    if (mem_u32(0x80041EC8) == 0)  // hand meshes loaded (No Mercy A_SCENE_READY)
+    if (mem_u32(0x80041EC8) == 0)  // hand meshes loaded (No Mercy A_HAND_MESHES_LOADED)
         return;
     const s32 s = (s16)slot;
     for (u32 i = 0; i < 4; i++) {
@@ -258,7 +258,7 @@ s32 sfx_play(s32 id) {
 // No Mercy: hand_meshes_free (0x80016B94). The second mesh block is 2 x 3 x 4 (strides 192 / 64 / 16; No Mercy
 // 2 x 2 x 5), and four extra texture records (0x80074080, stride 20) are freed after the 4 x 4.
 void hand_meshes_free() {
-    if (mem_u32(0x80041EC8) == 0)  // u32: hand meshes loaded (No Mercy's A_SCENE_READY)
+    if (mem_u32(0x80041EC8) == 0)  // u32: hand meshes loaded (No Mercy's A_HAND_MESHES_LOADED)
         return;
     mem_w32(0x80041EC8, 0);
     for (u32 i = 0; i < 2; i++)

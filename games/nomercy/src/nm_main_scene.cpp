@@ -12,6 +12,7 @@
 // node, +12 f32[3] centre (node space), +24 f32[3] centre through node +156, +36 f32 depth bias, +40 f32 sort key,
 // +44 s16 vertex count, +46 s16 first vertex index (G_VTX v0), +48 vertices, +52 display list, +56 Mtx[2] (one per
 // framebuffer).
+#include "nm_globals.h"
 #include "nm_main_scene.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -24,21 +25,15 @@ enum : u32 {
     A_GFX_BUF = 0x80043610,      // s16: the task buffer being built (0 / 1, flipped by gfx_task_submit)
     A_GFX_BUF_LO = 0x80043611,   // its low byte (tint_set_current passes it as the buffer)
     A_KIND_CLASS = 0x80043618,   // u8[8]: a kind-1 record's class by its node's kind (0,4,4,4,4,5,4,0)
-    A_TASK_BUFS = 0x8005D8E0,    // u32[2]: the two 12120-byte task buffers (display list, then the OSScTask at +12000)
     A_DRAM_STACK = 0x8005D8F0,   // the RSP's DRAM stack (1024 bytes)
     A_YIELD_BUF = 0x8005DCF0,    // the RSP's yield buffer (3072 bytes)
-    A_DRAW_RECS = 0x80060BA0,    // u32[]: the draw records in the scene (draw_list_add_unique 0x8000161C)
-    A_DRAW_COUNT = 0x800619B2,   // s16: how many
-    A_GROUP_COUNT = 0x800619B4,  // s16: groups collected (A_GROUPS)
     A_REC_CLASS = 0x800619B8,    // u8[]: each record's class while grouping (255: taken)
-    A_GROUPS = 0x80061D40,       // u32[]: the first record of each group, in draw order
     A_LIGHT_SCALE = 0x80062B50,  // f32: diffuse scale (light_set's a2)
     A_LIGHT_AMB = 0x80062B54,    // f32: ambient (light_set's a3)
     A_LIGHT_POS = 0x80062B58,    // f32[3]: the light's position
     A_TINT_PRIM = 0x80062B68,    // u8[2][4][4]: prim colour per task buffer and tint index
     A_TINT_ENV = 0x80062B88,     // u8[2][4][4]: env colour, same layout
     A_VIEWPROJ = 0x80062BA8,     // f32[16]: the view-projection matrix (row vectors, translation in row 3)
-    A_SEG1_BASE = 0x800BD94C,    // u32: the address segment 1 maps to (its +0x10 is the per-frame set-up list)
     A_UCODE_BOOT = 0x80040380,   // rspboot, 0xD0 bytes (to 0x80040450)
     A_UCODE_BOOT_END = 0x80040450,
     A_UCODE_0 = 0x800410B0,      // microcode text for kind-0 groups
@@ -143,12 +138,12 @@ void tint_set_current(u32 idx, const u8 *rgba) {
 }
 
 // N64 0x80001AA4: sets the light (scale = (f32)a2 low byte at 0x80062B50, ambient = (f32)a3 low byte at 0x80062B54,
-// position = dir[0..2] at 0x80062B58) and relights the node tree `nodes` (node_tree_light). match_draw calls it for one
+// position = pos[0..2] at 0x80062B58) and relights the node tree `nodes` (node_tree_light). match_draw calls it for one
 // wrestler's nodes a frame, with 0x8015900C and the bytes 0x80144CA6 / 0x80144CA7.
-void light_set(u32 nodes, u32 dir, s32 a2, s32 a3) {
-    f32 x = mem_f32(dir);
-    f32 y = mem_f32(dir + 4);
-    f32 z = mem_f32(dir + 8);
+void light_set(u32 nodes, u32 pos, s32 a2, s32 a3) {
+    f32 x = mem_f32(pos);
+    f32 y = mem_f32(pos + 4);
+    f32 z = mem_f32(pos + 8);
     mem_wf32(A_LIGHT_SCALE, (f32)(a2 & 0xFF));
     mem_wf32(A_LIGHT_AMB, (f32)(a3 & 0xFF));
     mem_wf32(A_LIGHT_POS, x);
@@ -241,8 +236,8 @@ s32 view_x_less(u32 a, u32 b) {
 // 1024. Otherwise node +156 = world x view-projection (0x80062BA8), the centre through it to +24/+28/+32, and key =
 // (f32)((projected z + bias) * 1024.0) + sqrt(x^2 + y^2) (screen distance from the axis breaks ties).
 void scene_depth_update() {
-    for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_COUNT); i++) {
-        u32 rec = mem_u32(A_DRAW_RECS + 4 * i);
+    for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_LIST_COUNT); i++) {
+        u32 rec = mem_u32(A_DRAW_LIST + 4 * i);
         u32 node = mem_u32(rec + 4);
         if ((mem_u32(node + 24) & 0x80FF0000u) == 0) {  // byte +24 bit 0x80, byte +25
             mtx_mul(node + 92, A_VIEWPROJ, node + 156);
@@ -269,30 +264,30 @@ void scene_depth_update() {
 
 // N64 0x80002400: sorts the draw records (0x80060BA0) by key (+40), largest first (far to near). a0's low 16 bits
 // nonzero: a full insertion sort; zero: one bubble pass (adjacent swaps), so the order settles over frames. A key
-// compare that fails (equal or NaN) leaves the pair. match_draw calls it with 1. Not a selection.
+// compare that fails (equal or NaN) leaves the pair. match_draw calls it with 1.
 void scene_nodes_sort(s32 a0) {
     if ((a0 & 0xFFFF) != 0) {
-        u32 n = (u32)(s32)mem_s16(A_DRAW_COUNT);
+        u32 n = (u32)(s32)mem_s16(A_DRAW_LIST_COUNT);
         for (u32 i = 1; i < n; i++) {
-            u32 cur = mem_u32(A_DRAW_RECS + 4 * i);
+            u32 cur = mem_u32(A_DRAW_LIST + 4 * i);
             u32 j = i;
             while (j != 0) {
-                u32 prev = mem_u32(A_DRAW_RECS + 4 * (j - 1));
+                u32 prev = mem_u32(A_DRAW_LIST + 4 * (j - 1));
                 if (!(mem_f32(prev + 40) < mem_f32(cur + 40)))
                     break;
-                mem_w32(A_DRAW_RECS + 4 * j, prev);
+                mem_w32(A_DRAW_LIST + 4 * j, prev);
                 j--;
             }
-            mem_w32(A_DRAW_RECS + 4 * j, cur);
+            mem_w32(A_DRAW_LIST + 4 * j, cur);
         }
     } else {
-        u32 n = (u32)(s32)mem_s16(A_DRAW_COUNT);
+        u32 n = (u32)(s32)mem_s16(A_DRAW_LIST_COUNT);
         for (u32 i = 1; i < n; i++) {
-            u32 prev = mem_u32(A_DRAW_RECS + 4 * (i - 1));
-            u32 cur = mem_u32(A_DRAW_RECS + 4 * i);
+            u32 prev = mem_u32(A_DRAW_LIST + 4 * (i - 1));
+            u32 cur = mem_u32(A_DRAW_LIST + 4 * i);
             if (mem_f32(prev + 40) < mem_f32(cur + 40)) {
-                mem_w32(A_DRAW_RECS + 4 * i, prev);
-                mem_w32(A_DRAW_RECS + 4 * (i - 1), cur);
+                mem_w32(A_DRAW_LIST + 4 * i, prev);
+                mem_w32(A_DRAW_LIST + 4 * (i - 1), cur);
             }
         }
     }
@@ -312,22 +307,22 @@ s32 draw_rec_in_view(u32 rec) {
 }
 
 // N64 0x800025B0: collects the records of class `cls` (A_REC_CLASS) and kind `kind` (record +0, s8) as groups, in
-// sort order: each is marked taken (255), stored at A_GROUPS[group count], and its chain's matrices (node +156) are
+// sort order: each is marked taken (255), stored at A_GFX_GROUP_TBL[group count], and its chain's matrices (node +156) are
 // converted into the record's Mtx for framebuffer `buf` (+56 + 64 * buf, func_80038880). Kind 1 is culled first
 // (draw_rec_in_view; out of view: stored but not counted, so overwritten). Other kinds also refresh each record's
 // display list (+52) from its node (+16) when that is set. Then the group count goes up.
 void draw_group_collect(s32 buf, u32 cls, s32 kind) {
     s32 k = (s8)kind;
     u32 off = ((u32)(s32)(s16)buf << 6) + 56;
-    for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_COUNT); i++) {
+    for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_LIST_COUNT); i++) {
         if (mem_u8(A_REC_CLASS + i) != (cls & 0xFF))
             continue;
-        u32 rec = mem_u32(A_DRAW_RECS + 4 * i);
+        u32 rec = mem_u32(A_DRAW_LIST + 4 * i);
         s32 rk = mem_s32(rec);
         if (rk != k)
             continue;
         mem_w8(A_REC_CLASS + i, 255);
-        mem_w32(A_GROUPS + ((u32)(s32)mem_s16(A_GROUP_COUNT) << 2), rec);
+        mem_w32(A_GFX_GROUP_TBL + ((u32)(s32)mem_s16(A_GFX_GROUP_COUNT) << 2), rec);
         if (rk == 1) {
             if ((draw_rec_in_view(rec) & 0xFFFF) == 0)
                 continue;
@@ -341,7 +336,7 @@ void draw_group_collect(s32 buf, u32 cls, s32 kind) {
                 func_80038880(mem_u32(r + 4) + 156, r + off);
             }
         }
-        mem_w16(A_GROUP_COUNT, (u16)(mem_u16(A_GROUP_COUNT) + 1));
+        mem_w16(A_GFX_GROUP_COUNT, (u16)(mem_u16(A_GFX_GROUP_COUNT) + 1));
     }
 }
 
@@ -350,10 +345,10 @@ void draw_group_collect(s32 buf, u32 cls, s32 kind) {
 // made now; a kind-1 record: class = 0x80043618[node kind]. Then the groups in draw order, (class, kind): (0,0) (0,1)
 // (6,0) (3,0) (4,1) (4,0) (5,1) (5,0).
 void draw_groups_build(s32 buf) {
-    mem_w16(A_GROUP_COUNT, 0);
+    mem_w16(A_GFX_GROUP_COUNT, 0);
     u32 off = ((u32)(s32)(s16)buf << 6) + 56;
-    for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_COUNT); i++) {
-        u32 rec = mem_u32(A_DRAW_RECS + 4 * i);
+    for (u32 i = 0; i < (u32)(s32)mem_s16(A_DRAW_LIST_COUNT); i++) {
+        u32 rec = mem_u32(A_DRAW_LIST + 4 * i);
         u8 b = mem_u8(mem_u32(rec + 4) + 24);
         mem_w8(A_REC_CLASS + i, b);
         if (b & 0x80) {
@@ -382,9 +377,9 @@ void draw_groups_build(s32 buf) {
 // (node +26 low nibble), then G_DL to it. The group's first record kind is read before the null test (as the asm).
 s16 draw_group_emit(u32 *dl, s32 buf, s32 start) {
     s32 g = (s16)start;
-    u32 slot = A_GROUPS + ((u32)g << 2);
+    u32 slot = A_GFX_GROUP_TBL + ((u32)g << 2);
     s32 kind = mem_s32(mem_u32(slot));
-    if ((u32)g < (u32)(s32)mem_s16(A_GROUP_COUNT)) {
+    if ((u32)g < (u32)(s32)mem_s16(A_GFX_GROUP_COUNT)) {
         u32 off = ((u32)(s32)(s16)buf << 6) + 56;
         for (;;) {
             u32 rec = mem_u32(slot);
@@ -430,7 +425,7 @@ s16 draw_group_emit(u32 *dl, s32 buf, s32 start) {
             }
             g = g + 1;
             slot += 4;
-            if (!((u32)g < (u32)(s32)mem_s16(A_GROUP_COUNT)))
+            if (!((u32)g < (u32)(s32)mem_s16(A_GFX_GROUP_COUNT)))
                 break;
         }
     }
@@ -444,11 +439,11 @@ s16 draw_group_emit(u32 *dl, s32 buf, s32 start) {
 // rectangles of 3 lines (x 0-479, y 0-239), pipe sync. Then texture on, all geometry modes cleared, shade + cull back
 // + smooth shading, 1-cycle, texture LUT RGBA16.
 u32 dl_frame_begin(u32 frame, s32 clear) {
-    u32 p = mem_u32(A_TASK_BUFS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2));
+    u32 p = mem_u32(A_GFX_TASKS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2));
     mem_w32(p, 0xDB060000);  // G_MOVEWORD G_MW_SEGMENT 0
     mem_w32(p + 4, 0);
     mem_w32(p + 8, 0xDB060004);  // G_MOVEWORD G_MW_SEGMENT 1
-    mem_w32(p + 12, virt_to_phys(mem_u32(A_SEG1_BASE)));
+    mem_w32(p + 12, virt_to_phys(mem_u32(A_GFX_SEG1)));
     mem_w32(p + 16, 0xDB0E0000);  // G_MOVEWORD G_MW_PERSPNORM
     mem_w32(p + 20, mem_u16(frame + 4));
     mem_w32(p + 24, 0xDE000000);  // G_DL
@@ -496,7 +491,7 @@ u32 dl_frame_begin(u32 frame, s32 clear) {
 void gfx_task_submit(u32 frame, u32 dl, s32 last, s32 ucode) {
     u32 end = dl + 16;
     u32 fb = mem_u32(frame);
-    u32 buf = mem_u32(A_TASK_BUFS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2));
+    u32 buf = mem_u32(A_GFX_TASKS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2));
     mem_w32(dl, 0xE9000000);  // G_FULLSYNC
     mem_w32(dl + 4, 0);
     mem_w32(dl + 8, 0xDF000000);  // G_ENDDL
@@ -518,7 +513,7 @@ void gfx_task_submit(u32 frame, u32 dl, s32 last, s32 ucode) {
         mem_w32(t + 16, A_UCODE_1);
         mem_w32(t + 24, A_UCODE_1_DATA);
     }
-    u32 entry = A_TASK_BUFS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2);
+    u32 entry = A_GFX_TASKS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2);
     mem_w32(t + 20, 4096);          // ucode_size
     mem_w32(t + 28, 2048);          // ucode_data_size
     mem_w32(t + 32, A_DRAM_STACK);  // dram_stack
@@ -529,7 +524,7 @@ void gfx_task_submit(u32 frame, u32 dl, s32 last, s32 ucode) {
     mem_w32(sc + 0, 0);               // next
     mem_w32(sc + 8, (last & 0xFFFF) != 0 ? 99 : 3);
     mem_w32(sc + 12, fb);             // framebuffer
-    func_80034440(A_TASK_BUFS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2), 12120);
+    func_80034440(A_GFX_TASKS + ((u32)(s32)mem_s16(A_GFX_BUF) << 2), 12120);
     sched_gfx_task_send(sc);
     s32 x = (s16)(mem_u16(A_GFX_BUF) + 1);
     mem_w16(A_GFX_BUF, (u16)(x % 2));

@@ -1,7 +1,8 @@
 // Main segment 0x80019D88-0x8001B320: stamping a wrestler model's texture layers into its part textures
 // (model_build_textures, the blood / class marks of texture_stamp_by_class), the fixed and 23-byte packed appearances,
-// and small arena / crowd helpers (ring bounce, crowd nodes, the backstage-or-ring split of arena_build).
-// Nothing calls these yet.
+// and small arena helpers (ring bounce, the announce table's pieces, the ring steps, the backstage-or-ring split of
+// arena_build).
+#include "nm_globals.h"
 #include "nm_main_model_tex.h"
 #include "nm_libultra.h"
 #include "nm_main_appearance.h"
@@ -17,32 +18,14 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_MODEL_BUF = 0x800A4050,      // per-slot model buffer, 1456 bytes a slot; 52-byte texture slots (+52 * part)
-    A_MODEL_REC = 0x800A8980,      // 624-byte model records (appearance_build), one a slot
     A_MARK_CLASS = 0x800A9458,     // u8[slot]: the mark class model_build_textures re-stamps under record flag 0x20
                                    // (blood_stamp_apply writes 7, texture_stamp_by_class 0x8009FF78[obj])
-    A_OBJ_CLASS = 0x8009FF78,      // u8[obj]: an object's mark class (zero in the ROM image: filled at run time)
     A_PAL_KEYS = 0x80077120,       // 42 bytes a slot: +0..+10 layer_palette_keys result bytes, +12..+41 u16 keys
     A_PAL_KEYS_SINK = 0x800771C8,  // u16s: where the alternative-head keys go when the head wear's keys are taken
     A_RECIPES = 0x8004FDF8,        // 8-step layer recipes, 8 bytes each (record +599 & 0x7F)
-    A_MATCH_NO_BLOOD = 0x801594D8, // s32 A_AREA_RELOADING: 1 while the match is reloaded for an area change (no new marks)
-    A_HAIR_LISTS = 0x8004918C,     // u32[hair style]: the hair layer lists
-    A_LIGHT_TINTED = 0x80047EB2,   // u16: 1 once light0_color_set ran (two-cycle combiners)
     A_BOUNCE_TABLE = 0x80050890,   // f32[3]: -2, -4, -8 (ring bounce depth by sound id / 2)
     A_BOUNCE_TARGET = 0x8007D780,  // f32: the ring bounce's target offset
-    A_BOUNCE_CUR = 0x8007D784,     // f32: its current offset (sub_8001BDDC translates by it)
-    A_BOUNCE_VEL = 0x8007D788,     // f32: its step
-    A_CROWD_MODE = 0x8007D78C,     // u8: 1 = announce_table_break pending, 0 after announce_table_reset, 2 = crowd_nodes_hide
-    A_CROWD_B = 0x8007D78D,        // u8: announce_table_break sets 0
-    A_CROWD_ARG = 0x8007D78E,      // u8: announce_table_break's argument
-    A_CROWD_D = 0x8007D78F,        // u8: announce_table_break sets 2
-    A_WOBBLE_TIMER = 0x8007D794,   // s16: frames of cage shake left (A_CAGE_SHAKE in nm_main_arena.cpp)
-    A_ARENA_RING = 0x8007D796,     // u8: 1 = a ring arena was built (ring_build, 0x8001B548)
-    A_ARENA_BACKSTAGE = 0x8007D797,// u8: 1 = a backstage area was built
-    A_BACKSTAGE_VEC = 0x80050690,  // f32[4] per backstage area (arena - 10), 16 bytes each
-    A_CROWD_NODES = 0x8007AC40,    // 4 render nodes of 220 bytes (announce_table_reset / crowd_nodes_hide)
-    A_CROWD_POS = 0x800500B8,      // f32[4][3]: their positions
-    A_CROWD_GROUPS = 0x8007B098,   // node flag bytes (+24 of a 220-byte node), 3 a group, 660 bytes a group
+    A_STEPS_FLAGS = 0x8007B098,   // the two ring steps: node flag bytes (+24 of a 220-byte node), 3 each, 660 apart
 };
 
 // Render node: +24 flags (0x80 hidden), +28 the translation matrix.
@@ -78,22 +61,7 @@ enum : u32 {
 
 // Slot lists (0-ended bytes of part slots) in main data.
 enum : u32 {
-    L_BASE = 0x8004FD28,      // the 20 base-body slots
-    L_OUTFIT_LO = 0x8004FD50,
-    L_OUTFIT_UP = 0x8004FD70,
-    L_HEADWEAR = 0x8004FD7C,
-    L_ALT_HEAD = 0x8004FD90,
-    L_TATTOO = 0x8004FD94,
-    L_ARMWEAR = 0x8004FDAC,
-    L_UPARM_A = 0x8004FDB4,
-    L_UPARM_B = 0x8004FDB8,
-    L_FOREARM_B = 0x8004FDBC,
     L_FOREARM_A = 0x8004FDC0,
-    L_KNEE_A = 0x8004FDC4,
-    L_KNEE_B = 0x8004FDC8,
-    L_BOOTS = 0x8004FDD0,
-    L_HAIR = 0x8004FDD8,
-    L_B27 = 0x8004FDE0,
 };
 
 // Texture slots within the 1456-byte model buffer (52 bytes each): part 3 the chest, part 20 the face.
@@ -144,40 +112,40 @@ inline void mark_palettes(u32 cls, u16 &pal_face, u16 &pal_chest, bool seven_is_
 //     first key word is set); n = 1 for arm wear, knee pads, forearm, upper arms and, with flag 0x40, the alternative
 //     head.
 void model_build_textures(s16 slot, u32 rec) {
-    u32 buf = A_MODEL_BUF + 1456u * (u32)(s32)slot;  // s6
+    u32 buf = A_MODEL_PARTS + 1456u * (u32)(s32)slot;  // s6
     if (mem_s16(rec + R_DETAIL_TEX) > 0)
         texture_stamp_layer(buf + TEX_FACE, (u16)mem_s16(rec + R_DETAIL_TEX), (u16)mem_s16(rec + R_DETAIL_PAL), 96, 32,
                             mem_s8(rec + R_DETAIL_ROW), 0);
-    tattoo_layers_stamp(slot, rec + R_TATTOO, L_TATTOO, mem_u8(rec + R_TONE));
+    tattoo_layers_stamp(slot, rec + R_TATTOO, A_SLOTS_TATTOO, mem_u8(rec + R_TONE));
     for (u32 i = 0; i < 8; i++) {
         u32 step = mem_u8(A_RECIPES + ((u32)(mem_u8(rec + R_RECIPE) & 0x7F) << 3) + i);
         switch (step) {
         case 0:
-            layers_stamp(slot, rec + R_OUTFIT_LO, L_OUTFIT_LO, 64, 0);
+            layers_stamp(slot, rec + R_OUTFIT_LO, A_SLOTS_LOWER_L, 64, 0);
             break;
         case 1:
-            layers_stamp(slot, rec + R_OUTFIT_UP, L_OUTFIT_UP, 96, 0);
+            layers_stamp(slot, rec + R_OUTFIT_UP, A_SLOTS_UPPER_L, 96, 0);
             break;
         case 2:  // the forearm item's one list drawn on both forearms
             layers_stamp(slot, rec + R_FOREARM, L_FOREARM_A, 128, 0);
-            layers_stamp(slot, rec + R_FOREARM, L_FOREARM_B, 128, 0);
+            layers_stamp(slot, rec + R_FOREARM, A_SLOTS_FOREARM, 128, 0);
             break;
         case 3:
-            layers_stamp(slot, rec + R_BOOTS, L_BOOTS, 128, 0);
+            layers_stamp(slot, rec + R_BOOTS, A_SLOTS_BOOT_L, 128, 0);
             break;
         case 4:
-            layers_stamp(slot, rec + R_B27, L_B27, 160, mem_s8(rec + R_B27_ROW));
+            layers_stamp(slot, rec + R_B27, A_SLOTS_B27, 160, mem_s8(rec + R_B27_ROW));
             break;
         case 5:
-            layers_stamp(slot, rec + R_UPARM_A, L_UPARM_A, 160, 0);
-            layers_stamp(slot, rec + R_UPARM_B, L_UPARM_B, 160, 0);
+            layers_stamp(slot, rec + R_UPARM_A, A_SLOTS_UPARM_R, 160, 0);
+            layers_stamp(slot, rec + R_UPARM_B, A_SLOTS_UPARM_L, 160, 0);
             break;
         case 6:
-            layers_stamp(slot, rec + R_KNEE_A, L_KNEE_A, 160, 0);
-            layers_stamp(slot, rec + R_KNEE_B, L_KNEE_B, 160, 0);
+            layers_stamp(slot, rec + R_KNEE_A, A_SLOTS_KNEE_R, 160, 0);
+            layers_stamp(slot, rec + R_KNEE_B, A_SLOTS_KNEE_L, 160, 0);
             break;
         case 7:
-            layers_stamp(slot, rec + R_ARMWEAR, L_ARMWEAR, 192, 0);
+            layers_stamp(slot, rec + R_ARMWEAR, A_SLOTS_ARM_L, 192, 0);
             break;
         default:
             break;
@@ -187,43 +155,43 @@ void model_build_textures(s16 slot, u32 rec) {
         u16 pf, pc;
         mark_palettes(mem_u8(A_MARK_CLASS + (u32)(s32)slot), pf, pc, true);
         u32 off = 1456u * (u32)(s32)slot;
-        texture_stamp_layer(off + A_MODEL_BUF + TEX_FACE, 26, pf, 192, 32, 0, 0);   // 0x800A4460
-        texture_stamp_layer(off + A_MODEL_BUF + TEX_CHEST, 27, pc, 192, 32, 0, 0);  // 0x800A40EC
+        texture_stamp_layer(off + A_MODEL_PARTS + TEX_FACE, 26, pf, 192, 32, 0, 0);   // 0x800A4460
+        texture_stamp_layer(off + A_MODEL_PARTS + TEX_CHEST, 27, pc, 192, 32, 0, 0);  // 0x800A40EC
     }
     if (mem_u8(rec + R_RECIPE) & 0x80) {
-        layers_stamp(slot, rec + R_HEADWEAR, L_HEADWEAR, 224, 0);
+        layers_stamp(slot, rec + R_HEADWEAR, A_SLOTS_HEAD, 224, 0);
         if (mem_s16(rec + R_BEARD_TEX) > 0)
             texture_stamp_layer(buf + TEX_FACE, (u16)mem_s16(rec + R_BEARD_TEX), (u16)mem_s16(rec + R_BEARD_PAL), 128,
                                 32, 0, 0);
-        hair_layers_stamp(slot, rec + R_HAIR, L_HAIR, mem_s8(rec + R_HAIR_COLOUR));
+        hair_layers_stamp(slot, rec + R_HAIR, A_SLOTS_HAIR, mem_s8(rec + R_HAIR_COLOUR));
     } else {
         if (mem_s16(rec + R_BEARD_TEX) > 0)
             texture_stamp_layer(buf + TEX_FACE, (u16)mem_s16(rec + R_BEARD_TEX), (u16)mem_s16(rec + R_BEARD_PAL), 128,
                                 32, 0, 0);
-        hair_layers_stamp(slot, rec + R_HAIR, L_HAIR, mem_s8(rec + R_HAIR_COLOUR));
-        layers_stamp(slot, rec + R_HEADWEAR, L_HEADWEAR, 224, 0);
+        hair_layers_stamp(slot, rec + R_HAIR, A_SLOTS_HAIR, mem_s8(rec + R_HAIR_COLOUR));
+        layers_stamp(slot, rec + R_HEADWEAR, A_SLOTS_HEAD, 224, 0);
     }
     if (mem_u8(rec + R_FLAGS) & 0x40)
-        layers_stamp(slot, rec + R_ALT_HEAD, L_ALT_HEAD, 32, 0);
+        layers_stamp(slot, rec + R_ALT_HEAD, A_SLOTS_ALT_HEAD, 32, 0);
 
     u32 k = A_PAL_KEYS + 42u * (u32)(s32)slot;
-    mem_w8(k + 0, layer_palette_keys(slot, rec + R_OUTFIT_LO, L_OUTFIT_LO, k + 12, 2));  // keys 0x8007712C
-    mem_w8(k + 1, layer_palette_keys(slot, rec + R_OUTFIT_UP, L_OUTFIT_UP, k + 16, 2));  // 0x80077130
-    mem_w8(k + 3, layer_palette_keys(slot, rec + R_BOOTS, L_BOOTS, k + 24, 2));          // 0x80077138
-    mem_w8(k + 2, layer_palette_keys(slot, rec + R_HEADWEAR, L_BASE, k + 20, 2));        // 0x80077134
+    mem_w8(k + 0, layer_palette_keys(slot, rec + R_OUTFIT_LO, A_SLOTS_LOWER_L, k + 12, 2));  // keys 0x8007712C
+    mem_w8(k + 1, layer_palette_keys(slot, rec + R_OUTFIT_UP, A_SLOTS_UPPER_L, k + 16, 2));  // 0x80077130
+    mem_w8(k + 3, layer_palette_keys(slot, rec + R_BOOTS, A_SLOTS_BOOT_L, k + 24, 2));          // 0x80077138
+    mem_w8(k + 2, layer_palette_keys(slot, rec + R_HEADWEAR, A_SLOTS_BODY, k + 20, 2));        // 0x80077134
     if (!(mem_u8(rec + R_FLAGS) & 0x40)) {
         u32 keys = mem_u16(k + 20) != 0 ? A_PAL_KEYS_SINK : k + 20;
-        u8 r = layer_palette_keys(slot, rec + R_ALT_HEAD, L_ALT_HEAD, keys, 2);
+        u8 r = layer_palette_keys(slot, rec + R_ALT_HEAD, A_SLOTS_ALT_HEAD, keys, 2);
         mem_w8(k + 2, (u8)(mem_u8(k + 2) | r));
     }
-    mem_w8(k + 4, layer_palette_keys(slot, rec + R_ARMWEAR, L_ARMWEAR, k + 28, 1));    // 0x8007713C
-    mem_w8(k + 8, layer_palette_keys(slot, rec + R_KNEE_A, L_KNEE_A, k + 36, 1));      // 0x80077144
-    mem_w8(k + 9, layer_palette_keys(slot, rec + R_KNEE_B, L_KNEE_B, k + 38, 1));      // 0x80077146
-    mem_w8(k + 7, layer_palette_keys(slot, rec + R_FOREARM, L_FOREARM_B, k + 34, 1));  // 0x80077142
-    mem_w8(k + 5, layer_palette_keys(slot, rec + R_UPARM_A, L_UPARM_A, k + 30, 1));    // 0x8007713E
-    mem_w8(k + 6, layer_palette_keys(slot, rec + R_UPARM_B, L_UPARM_B, k + 32, 1));    // 0x80077140
+    mem_w8(k + 4, layer_palette_keys(slot, rec + R_ARMWEAR, A_SLOTS_ARM_L, k + 28, 1));    // 0x8007713C
+    mem_w8(k + 8, layer_palette_keys(slot, rec + R_KNEE_A, A_SLOTS_KNEE_R, k + 36, 1));      // 0x80077144
+    mem_w8(k + 9, layer_palette_keys(slot, rec + R_KNEE_B, A_SLOTS_KNEE_L, k + 38, 1));      // 0x80077146
+    mem_w8(k + 7, layer_palette_keys(slot, rec + R_FOREARM, A_SLOTS_FOREARM, k + 34, 1));  // 0x80077142
+    mem_w8(k + 5, layer_palette_keys(slot, rec + R_UPARM_A, A_SLOTS_UPARM_R, k + 30, 1));    // 0x8007713E
+    mem_w8(k + 6, layer_palette_keys(slot, rec + R_UPARM_B, A_SLOTS_UPARM_L, k + 32, 1));    // 0x80077140
     if (mem_u8(rec + R_FLAGS) & 0x40)
-        mem_w8(k + 10, layer_palette_keys(slot, rec + R_ALT_HEAD, L_ALT_HEAD, k + 40, 1));  // 0x80077148
+        mem_w8(k + 10, layer_palette_keys(slot, rec + R_ALT_HEAD, A_SLOTS_ALT_HEAD, k + 40, 1));  // 0x80077148
 }
 
 // N64 0x8001A4A4: a fixed 63-byte appearance for a non-wrestler kind `a3` (name and bank unused): zeroed (mem_zero,
@@ -288,22 +256,22 @@ void palette_keys_copy(s16 slot, u32 dst) {
 // otherwise (jump table 0x80055CF0); then the record's flag 0x20 and the class into 0x800A9458[slot] so
 // model_build_textures redoes it.
 void texture_stamp_by_class(s16 slot, s16 obj) {
-    if (mem_s32(A_MATCH_NO_BLOOD) != 0)
+    if (mem_s32(A_AREA_RELOADING) != 0)
         return;
     u16 pf, pc;
-    mark_palettes(mem_u8(A_OBJ_CLASS + (u32)(s32)obj), pf, pc, false);
+    mark_palettes(mem_u8(A_OBJECT_MARK_KIND + (u32)(s32)obj), pf, pc, false);
     u32 off = 1456u * (u32)(s32)slot;
-    texture_stamp_layer(off + A_MODEL_BUF + TEX_FACE, 26, pf, 192, 32, 0, 0);
-    texture_stamp_layer(off + A_MODEL_BUF + TEX_CHEST, 27, pc, 192, 32, 0, 0);
-    u32 f = A_MODEL_REC + R_FLAGS + 624u * (u32)(s32)slot;  // 0x800A8BD4
+    texture_stamp_layer(off + A_MODEL_PARTS + TEX_FACE, 26, pf, 192, 32, 0, 0);
+    texture_stamp_layer(off + A_MODEL_PARTS + TEX_CHEST, 27, pc, 192, 32, 0, 0);
+    u32 f = A_MODEL_RECORDS + R_FLAGS + 624u * (u32)(s32)slot;  // 0x800A8BD4
     mem_w8(f, (u8)(mem_u8(f) | 0x20));
-    mem_w8(A_MARK_CLASS + (u32)(s32)slot, mem_u8(A_OBJ_CLASS + (u32)(s32)obj));
+    mem_w8(A_MARK_CLASS + (u32)(s32)slot, mem_u8(A_OBJECT_MARK_KIND + (u32)(s32)obj));
 }
 
 // N64 0x8001A948: 1 when the slot's model record has no male flag (0x10 of +596), else 0 (sfx_play_slot: voice
 // picks).
 s32 slot_is_female(s16 slot) {
-    return (mem_u8(A_MODEL_REC + R_FLAGS + 624u * (u32)(s32)slot) & 0x10) == 0 ? 1 : 0;
+    return (mem_u8(A_MODEL_RECORDS + R_FLAGS + 624u * (u32)(s32)slot) & 0x10) == 0 ? 1 : 0;
 }
 
 // N64 0x8001A97C: 64 when hair style `hair`'s layer list (0x8004918C[hair]) has 0 in its s16 at +8, else 0;
@@ -389,58 +357,57 @@ void mesh_vtx_tiers(u32 mesh, u8 alpha, s32 base) {
 }
 
 // N64 0x8001B018: starts the ring bounce for impact sound `id` (0-5, sfx_play_slot): target = 0x80050890[id >> 1]
-// (-2, -4, -8), current = target * 0.5, step = (target - current) / 3 (sub_8001BDDC moves it).
+// (-2, -4, -8), current = target * 0.5, step = (target - current) / 3 (ring_tick moves it).
 void ring_bounce_start(u16 id) {
     u32 e = A_BOUNCE_TABLE + ((u32)(id >> 1) << 2);
     f32 t = mem_f32(e);
     mem_wf32(A_BOUNCE_TARGET, t);
     f32 cur = (f32)((f64)mem_f32(e) * 0.5);
     f32 d = t - cur;
-    mem_wf32(A_BOUNCE_CUR, cur);
-    mem_wf32(A_BOUNCE_VEL, (f32)((f64)d * 0.3333333333333333));
+    mem_wf32(A_RING_BOUNCE_Y, cur);
+    mem_wf32(A_RING_BOUNCE_STEP, (f32)((f64)d * 0.3333333333333333));
 }
 
 // N64 0x8001B080: sets the cage-shake timer 0x8007D794 (sfx_play_slot sets 20 for sounds 38 / 39); with a cage
 // built, ring_tick (0x8001BDDC) counts it down, moving the 7 cage-wall nodes to y -2 / +2 by bit 1 of the count.
-void wobble_timer_set(s16 frames) {
-    mem_w16(A_WOBBLE_TIMER, (u16)frames);
+void cage_shake_set(s16 frames) {
+    mem_w16(A_CAGE_SHAKE, (u16)frames);
 }
 
 // N64 0x8001B08C: starts the announce table's break animation: 0x8007D78C (state) = 1, +1 (frame) = 0, +2 (slow) = v,
 // +3 (wait) = 2.
 void announce_table_break(u8 v) {
-    mem_w8(A_CROWD_MODE, 1);
-    mem_w8(A_CROWD_B, 0);
-    mem_w8(A_CROWD_ARG, v);
-    mem_w8(A_CROWD_D, 2);
+    mem_w8(A_TABLE_STATE, 1);
+    mem_w8(A_TABLE_FRAME, 0);
+    mem_w8(A_TABLE_SLOW, v);
+    mem_w8(A_TABLE_WAIT, 2);
 }
 
 // N64 0x8001B0B8: places the announce table's 4 pieces (0x8007AC40, 220 bytes each) at their positions (0x800500B8:
 // (-120, 0, -605), (0, 0, -545), (120, 0, -605), (0, 0, -605)), shows them (clears 0x80 of +24), then 0x8007D78C = 0.
 void announce_table_reset() {
     for (u32 i = 0; i < 4; i++) {
-        u32 p = A_CROWD_POS + 12 * i;
-        u32 node = A_CROWD_NODES + NODE_SIZE * i;
+        u32 p = A_TABLE_POS + 12 * i;
+        u32 node = A_TABLE_NODES + NODE_SIZE * i;
         mtx_translate(node + NODE_MTX, mem_f32(p), mem_f32(p + 4), mem_f32(p + 8));
         mem_w8(node + NODE_FLAGS, (u8)(mem_u8(node + NODE_FLAGS) & 0x7F));
     }
-    mem_w8(A_CROWD_MODE, 0);
+    mem_w8(A_TABLE_STATE, 0);
 }
 
 // N64 0x8001B158: hides the announce table's 4 pieces (sets 0x80 of +24) and sets 0x8007D78C = 2.
-void crowd_nodes_hide() {
+void announce_table_blink_out() {
     for (u32 i = 0; i < 4; i++) {
-        u32 f = A_CROWD_NODES + NODE_FLAGS + NODE_SIZE * i;
+        u32 f = A_TABLE_NODES + NODE_FLAGS + NODE_SIZE * i;
         mem_w8(f, (u8)(mem_u8(f) | 0x80));
     }
-    mem_w8(A_CROWD_MODE, 2);
+    mem_w8(A_TABLE_STATE, 2);
 }
 
 // N64 0x8001B190: clears the hidden bit (0x80) of group `group`'s 3 nodes (flag bytes 0x8007B098 + 660 * group, 220
-// apart): it shows that set of ring steps. Its neighbour 0x8001B1D8 (crowd_group_show, nm_ladder.cpp) sets the bit:
-// that one hides them, despite its name.
-void table_group_show(s32 group) {
-    u32 f = A_CROWD_GROUPS + 660u * (u32)group;
+// apart): it shows that set of ring steps. Its neighbour 0x8001B1D8 (ring_steps_hide, nm_ladder.cpp) sets the bit.
+void ring_steps_show(s32 group) {
+    u32 f = A_STEPS_FLAGS + 660u * (u32)group;
     for (u32 i = 0; i < 3; i++) {
         mem_w8(f, (u8)(mem_u8(f) & 0x7F));
         f += NODE_SIZE;
@@ -453,14 +420,14 @@ void table_group_show(s32 group) {
 // else 0x8007D796 = 1 and ring_build(arena) (0x8001B548; the ring arenas, 30 included).
 void arena_build(s32 arena) {
     s16 a = (s16)arena;
-    mem_w8(A_ARENA_RING, 0);
-    mem_w8(A_ARENA_BACKSTAGE, 0);
+    mem_w8(A_RING_BUILT, 0);
+    mem_w8(A_BACKSTAGE_BUILT, 0);
     ropes_build(a);
     if (a >= arena_id::FirstBackstage && a != arena_id::ReducedRing) {
-        mem_w8(A_ARENA_BACKSTAGE, 1);
+        mem_w8(A_BACKSTAGE_BUILT, 1);
         arena_scenery_show(0);
         s16 idx = (s16)(arena - 10);
-        u32 e = A_BACKSTAGE_VEC + (u32)((s32)idx << 4);
+        u32 e = A_BACKSTAGE_PLACES + (u32)((s32)idx << 4);
         f32 v[4];
         v[0] = mem_f32(e);
         v[1] = mem_f32(e + 4);
@@ -469,7 +436,7 @@ void arena_build(s32 arena) {
         mem_w16(A_ARENA_ID, (u16)arena);
         backstage_build(idx, 1.0f, v);
     } else {
-        mem_w8(A_ARENA_RING, 1);
+        mem_w8(A_RING_BUILT, 1);
         ring_build(a);
     }
 }

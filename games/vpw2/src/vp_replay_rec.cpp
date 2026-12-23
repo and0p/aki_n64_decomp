@@ -9,10 +9,11 @@ namespace vpw2 {
 //   bytes a slot, 12 a frame: pos x / z / y x10, the facing word, the animation and its frame - 1 with the
 //   slot's mode bit), the objects' through replay_record_objects (0x80164DD0, 48 bytes a frame), and the
 //   frame index (+8 of the replay block 0x8016BE50) wraps at 600.
-// - Then, unless a run-in is armed (0x80175848 & 0xF), a replay is under way (frame bits 0x100) or the
-//   option byte 0x800A4054 is set: in match type 0x100 (or 0x10400 with fewer than 3 in play) a wrestler in
+// - Then, unless someone is running in (0x80175848 & 0xF), the end-of-match replay is set up (frame bits
+//   0x100) or the replay option is off (A_OPT_REPLAY_OFF, 0x800A4054, set): in match type 0x100 (or 0x10400
+//   with fewer than 3 in play) a wrestler in
 //   play whose opponent is in play and whose animation frame is its anim player's replay frame (+0x1A) + 15
-//   while its slot bit is in the frame bits starts a replay (frame bits = slot bit | 1, speed 2, back -15).
+//   while its slot bit is in the frame bits starts a replay (frame bits = slot bit | 1, 2 playings, back -15).
 // - A started replay (bit 0x01) sets frame bits 0xFA, moves the start back 15 frames (wrapping) and, with
 //   0x100, back to where the animation began; camera word = 0x801543CC[slot] | 0xDE.
 // No Mercy: replay_record (0x8013092C).

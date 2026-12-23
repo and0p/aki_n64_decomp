@@ -22,7 +22,7 @@ The same mechanic as World Tour's state 0x44 (`ai.md`, `grapples.md`), now state
 - **Who:** wrestlers with header trait bit 0 (`*(w + 0x364) + 0x3C & 1`): Goldberg, Glacier,
   Yugi Nagata, Ultimo Dragon, AKI Man, Shogun, Kim Chee, Han Zo Mon and the hidden Kanyon. The
   guide lists a "Combo Meter" move list for the same eight (Kanyon is not in it).
-- **Start:** B from a strong front grapple (grapple context 0x42 == STRONG), `sub_800D00FC`.
+- **Start:** B from a strong front grapple (grapple context 0x42 == STRONG), `lockup_input`.
 - **Length:** 6 hits, or **10** with SPECIAL ready (World Tour 6 / 9). The combo's own animations
   come from slots 236–238 (World Tour 187–189).
 - **Each hit** is picked by `strike_combo_finish` (`0x800AD2C4`) from the strong-grapple slots:

@@ -169,8 +169,8 @@ void hud_layout() {
 // 12 bytes: +0 flags (bits 0-1 the place, 0x40 rising, 0x80 falling), +1 blink counter, +2 bounce phase, +3 marker
 // frames left, +4 s16 spirit shown, +6 s16 SPECIAL frames left, +8 / +10 s16 x / y).
 // Revenge: hud_panels_draw (0x80094A9C) (a missed pairing). What differs:
-// - No palette step, no spirit copy (0x80075468), no half colour for a slot out of play, no apron-walk marker and
-//   no frame counter.
+// - No palette step, no spirit copy (0x80075468), no half colour for a slot out of play, no marker of an
+//   illegal man allowed into the ring and no frame counter.
 // - The bar colour divides by 40.0 / 60.0 (Revenge multiplies by 0.025 / 0.0166...).
 // - Only spirit 100 shows the badge (the SPECIAL badge, at the record's x + 42, y + 7); any other spirit hides
 //   it. The empty-badge branch of Revenge is still in the code but unreachable (see below).

@@ -256,7 +256,7 @@ rope rebound because the self-run continues alongside the ropes.
 Still missing from this pass:
 
 - `run.into-corner`, `run.stop-turn` and `run.rebound-input` need a **whipped** runner
-  (`flags86 0x800`); a self-run arrives in `Running`/`RunIntoCorner` differently. The self-run
+  (`flags86 0x800`); a self-run arrives in `Running`/`RunIntoWall` differently. The self-run
   `Rope Rebound` is covered, but the A/B/L/R rebound response in `state_04` also requires the
   whipped-runner flag and the `attrs +0x34` bit, so it is not.
 - `run.into-wall` needs the floor/barricade area rather than `Neutral`.

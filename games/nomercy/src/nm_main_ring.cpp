@@ -1,6 +1,7 @@
-// Main segment 0x80020B58-0x80021F38: loading a backstage area's scenery (arena_ring_load: the main object, an
+// Main segment 0x80020B58-0x80021F38: loading a backstage area's scenery (backstage_switch: the main object, an
 // attached object, two prop sets and two groups of render nodes, all from per-area tables at 0x80052280-0x80052800),
 // showing / hiding it, and the ropes: one side's vertices, their sag shape and the per-segment display list.
+#include "nm_globals.h"
 #include "nm_main_ring.h"
 #include "nm_libultra.h"
 #include "nm_main_gfx_audio.h"
@@ -13,65 +14,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    // The loaded ring and four values cleared with it.
-    A_RING_CUR = 0x80083FDE,       // s16: the backstage area (arena - 10) last built (arena_ring_load returns at once when asked again)
-    A_RING_FD8 = 0x80083FD8,       // u32: cleared on a load (use not seen here)
-    A_RING_FDC = 0x80083FDC,       // s16: cleared on a load
-    A_RING_FE0 = 0x80083FE0,       // s16: cleared on a load
-    A_RING_FE2 = 0x80083FE2,       // s16: cleared on a load
-
-    A_RENDER_2CYCLE = 0x80047EB2,  // u16: nonzero selects the two-cycle combiner (light tint; nm_main_cam_material.cpp)
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context (3 in story / entrances); 1, a match, gives the groups E / F draw mode 4
-
-    // Object A, the ring itself: one node, its parts and display list.
-    A_RING_NODE = 0x8007D7B0,      // 220-byte render node
-    A_LOAD_RING_DL = 0x8007D88C,        // u32: scenery_object's display list
-    A_LOAD_RING_PARTS = 0x8007D890,     // 52-byte part records
-    // Object B, attached to the ring node (rings 0, 1, 2 and 6 have one).
-    A_OBJB_NODE = 0x8007E868,
-    A_OBJB_DL = 0x8007E944,
-    A_OBJB_PARTS = 0x8007E948,
-    // Prop set C: one node, a scenery object (one part) per prop.
-    A_PROPC_NODE = 0x800836D8,
-    A_PROPC_DLS = 0x800837B8,      // u32 per prop: its display list
-    A_PROPC_PARTS = 0x80083800,
-    // Prop set D, as C.
-    A_PROPD_NODE = 0x80083B78,
-    A_PROPD_DLS = 0x80083C58,
-    A_PROPD_PARTS = 0x80083C98,
-    // Group E: up to 61 render nodes (220 bytes) chained as siblings, with their part records.
-    A_GRPE_NODES = 0x8007EC60,
-    A_GRPE_PARTS = 0x800820D0,
-    // Group F: up to 9 nodes (rings 11 and 14).
-    A_GRPF_NODES = 0x80082D40,
-    A_GRPF_PARTS = 0x80083500,
-
-    // Per-ring tables (15 rings, index = the ring).
-    T_RING_FILES = 0x80052280,     // u32: object A's mesh file id list
-    T_RING_FILES_ALT = 0x800522BC, // u32: the same with match rule 0x200000 (rings 10-14 differ)
-    T_RING_PALS = 0x800522F8,      // u32: object A's palette list
-    T_RING_COUNT = 0x80052334,     // s16: object A's part count
-    T_OBJB_FILES = 0x80052354,     // u32: object B's files (0 = no object B)
-    T_OBJB_PALS = 0x80052390,      // u32
-    T_OBJB_COUNT = 0x800523CC,     // s16
-    T_OBJB_POS = 0x800523EC,       // f32[3]: object B's offset from the ring node (ring 2: (-1575, 0, -490), ring 6: (0, 480, 300))
-    T_GRPE_FILES = 0x800524A0,     // u32: -> s16 file per node
-    T_GRPE_TEX = 0x800524DC,       // u32: -> u16 palette file per node (texture = palette + 1)
-    T_GRPE_COUNT = 0x80052518,     // u16
-    T_GRPF_FILES = 0x80052538,     // u32
-    T_GRPF_TEX = 0x80052574,       // u32
-    T_GRPF_COUNT = 0x800525B0,     // u16 (ring 11: 9, ring 14: 6)
-    T_GRPF_OFS = 0x800525D0,       // f32[3]: group F's offset for ring 14 (ring 14: (78, 90, 0))
-    T_GRPF_TURN = 0x80052684,      // s32: group F's y turn in degrees (ring 14: 135)
-    T_PROPC_FILES = 0x800526C0,    // u32: the file list (the same for every prop)
-    T_PROPC_PALS = 0x800526FC,     // u32: -> u32 palette list per prop
-    T_PROPC_COUNT = 0x80052738,    // u16
-    T_PROPD_FILES = 0x80052758,
-    T_PROPD_PALS = 0x80052790,
-    T_PROPD_COUNT = 0x800527CC,
-    T_PROP_BIAS = 0x800527EC,      // u32: sets C and D's depth bias (500, 1000 or 1500; ring 7: 0)
-    T_RING11_OFS = 0x80051C7C,     // f32[3] per node: group F's offsets for ring 11
-
     // Ropes.
     T_ROPE_DY = 0x80052848,        // s8[4]: cross-section y offsets (2, -2, 0, 0)
     T_ROPE_DZ = 0x8005284C,        // s8[4]: cross-section z offsets (0, 0, 2, -2)
@@ -80,8 +22,6 @@ enum : u32 {
     T_ROPE_R = 0x80052860,         // u8[4] per colour set: red of the 4 cross-section vertices
     T_ROPE_G = 0x8005286C,         // u8[4] per colour set: green
     T_ROPE_B = 0x80052878,         // u8[4] per colour set: blue
-    T_ROPE_Y = 0x80052888,         // u8[3]: the ropes' heights (140, 175, 210)
-    A_ROPE_SIDES = 0x80084370,     // 40 bytes per side: u32[6] the segment records, s16[7] +24 the top rope's z push per station
     A_ROPE_TOP_DZ = 0x80084388,    // = A_ROPE_SIDES + 24 (rope_shape: (s16) dz * ratio of rope 2 at station k)
     A_ROPE_SAG = 0x80084414,       // 120 bytes per side, 40 per rope: f32 +0 the push point x, +4 its y, +8 its z
 };
@@ -110,14 +50,14 @@ inline void ram_mtx_premul(const f32 *a, u32 m) {
     mtx_store(m, t);
 }
 
-inline s32 ring_cur() { return mem_s16(A_RING_CUR); }
+inline s32 ring_cur() { return mem_s16(A_BACKSTAGE_AREA); }
 
 }  // namespace
 
 // N64 0x80020B58: builds backstage area `ring`'s scenery (index = arena - 10; arena_select calls it for arenas 10 and
 // up, scale 1.0), unless that area is already built. "Ring" below means the area. `pos` (the caller's stack copy, a
 // host array here) holds f32 x, y, z and the y turn in degrees.
-//  - arena_ring_show(0) hides everything, gfx_sync_reset; rs = rotate_y(pos turn) x scale(scale) on the stack.
+//  - backstage_show(0) hides everything, gfx_sync_reset; rs = rotate_y(pos turn) x scale(scale) on the stack.
 //  - Object A (the ring): frees the old ring's (scenery_object_free with its part count), builds the new one
 //    (files 0x800522BC with match rule 0x200000, else 0x80052280), node local = rs x translate(pos),
 //    bound with node_bind_model; next = 0, depth bias 1000.
@@ -134,10 +74,10 @@ inline s32 ring_cur() { return mem_s16(A_RING_CUR); }
 //    80 the rest), others neither (bias untouched).
 //  - node_tree_update for every built tree (E always); the ring is recorded in 0x80083FDE and 0x80083FD8 /
 //    0x80083FDC / 0x80083FE0 / 0x80083FE2 cleared. The ring is left hidden (the caller shows it).
-void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
+void backstage_switch(s16 ring, f32 scale, const f32 *pos) {
     if ((s32)ring == ring_cur())
         return;
-    arena_ring_show(0);
+    backstage_show(0);
     gfx_sync_reset();
     f32 rot[16], scl[16], rs[16];  // sp+32, sp+96, sp+160
     mtx_rotate_y(rot, pos[3]);
@@ -148,33 +88,33 @@ void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
     const u32 r2 = 2 * (u32)(s32)ring;
 
     // Object A: the ring.
-    scenery_object_free(A_LOAD_RING_PARTS, mem_u32(A_LOAD_RING_DL), mem_s16(T_RING_COUNT + 2 * (u32)ring_cur()));
-    u32 files = (g_match_rules & match_rules::Backstage) ? mem_u32(T_RING_FILES_ALT + r4) : mem_u32(T_RING_FILES + r4);
-    mem_w32(A_LOAD_RING_DL, scenery_object(A_LOAD_RING_PARTS, files, mem_u32(T_RING_PALS + r4), mem_s16(T_RING_COUNT + r2)));
-    mtx_translate(A_RING_NODE + NODE_LOCAL, pos[0], pos[1], pos[2]);
-    ram_mtx_premul(rs, A_RING_NODE + NODE_LOCAL);
-    node_bind_model(A_RING_NODE, A_LOAD_RING_PARTS, mem_u32(A_LOAD_RING_DL), 0);
+    scenery_object_free(A_BACKSTAGE_PARTS, mem_u32(A_BACKSTAGE_DL), mem_s16(A_BACKSTAGE_PART_COUNTS + 2 * (u32)ring_cur()));
+    u32 files = (g_match_rules & match_rules::NoAreaChange) ? mem_u32(A_BACKSTAGE_FILES_ALT + r4) : mem_u32(A_BACKSTAGE_FILES + r4);
+    mem_w32(A_BACKSTAGE_DL, scenery_object(A_BACKSTAGE_PARTS, files, mem_u32(A_BACKSTAGE_PALS + r4), mem_s16(A_BACKSTAGE_PART_COUNTS + r2)));
+    mtx_translate(A_BACKSTAGE_NODE + NODE_LOCAL, pos[0], pos[1], pos[2]);
+    ram_mtx_premul(rs, A_BACKSTAGE_NODE + NODE_LOCAL);
+    node_bind_model(A_BACKSTAGE_NODE, A_BACKSTAGE_PARTS, mem_u32(A_BACKSTAGE_DL), 0);
     {
-        const u32 rec = mem_u32(A_RING_NODE + NODE_REC);
-        mem_w32(A_RING_NODE + NODE_NEXT, 0);
+        const u32 rec = mem_u32(A_BACKSTAGE_NODE + NODE_REC);
+        mem_w32(A_BACKSTAGE_NODE + NODE_NEXT, 0);
         mem_wf32(rec + REC_BIAS, 1000.0f);
     }
 
     // Object B.
-    if (mem_u32(T_OBJB_FILES + 4 * (u32)ring_cur()) != 0)
-        scenery_object_free(A_OBJB_PARTS, mem_u32(A_OBJB_DL), mem_s16(T_OBJB_COUNT + 2 * (u32)ring_cur()));
-    if (mem_u32(T_OBJB_FILES + r4) != 0) {
-        mem_w32(A_OBJB_DL, scenery_object(A_OBJB_PARTS, mem_u32(T_OBJB_FILES + r4), mem_u32(T_OBJB_PALS + r4),
-                                          mem_s16(T_OBJB_COUNT + r2)));
-        const u32 p = T_OBJB_POS + 12 * (u32)(s32)ring;
-        mtx_translate(A_OBJB_NODE + NODE_LOCAL, mem_f32(p), mem_f32(p + 4), mem_f32(p + 8));
-        node_bind_model(A_OBJB_NODE, A_OBJB_PARTS, mem_u32(A_OBJB_DL), 0);
-        mem_w32(A_OBJB_NODE, A_RING_NODE);  // parent: the ring
-        const u32 rec = mem_u32(A_OBJB_NODE + NODE_REC);
-        mem_w32(A_OBJB_NODE + NODE_NEXT, 0);
+    if (mem_u32(A_BACKSTAGE2_FILES + 4 * (u32)ring_cur()) != 0)
+        scenery_object_free(A_BACKSTAGE2_PARTS, mem_u32(A_BACKSTAGE2_DL), mem_s16(A_BACKSTAGE2_PART_COUNTS + 2 * (u32)ring_cur()));
+    if (mem_u32(A_BACKSTAGE2_FILES + r4) != 0) {
+        mem_w32(A_BACKSTAGE2_DL, scenery_object(A_BACKSTAGE2_PARTS, mem_u32(A_BACKSTAGE2_FILES + r4), mem_u32(A_BACKSTAGE2_PALS + r4),
+                                          mem_s16(A_BACKSTAGE2_PART_COUNTS + r2)));
+        const u32 p = A_BACKSTAGE2_POS + 12 * (u32)(s32)ring;
+        mtx_translate(A_BACKSTAGE2_NODE + NODE_LOCAL, mem_f32(p), mem_f32(p + 4), mem_f32(p + 8));
+        node_bind_model(A_BACKSTAGE2_NODE, A_BACKSTAGE2_PARTS, mem_u32(A_BACKSTAGE2_DL), 0);
+        mem_w32(A_BACKSTAGE2_NODE, A_BACKSTAGE_NODE);  // parent: the ring
+        const u32 rec = mem_u32(A_BACKSTAGE2_NODE + NODE_REC);
+        mem_w32(A_BACKSTAGE2_NODE + NODE_NEXT, 0);
         mem_wf32(rec + REC_BIAS, 1000.0f);
     } else {
-        mem_w8(A_OBJB_NODE + NODE_MODE, (u8)(mem_u8(A_OBJB_NODE + NODE_MODE) | 0x80));
+        mem_w8(A_BACKSTAGE2_NODE + NODE_MODE, (u8)(mem_u8(A_BACKSTAGE2_NODE + NODE_MODE) | 0x80));
     }
 
     // Prop sets C and D: the same code on two sets of tables (the double constants 0x80055DB0 / 0x80055DB8 are both
@@ -183,8 +123,8 @@ void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
         u32 node, dls, parts, files, pals, count;
     };
     const PropSet sets[2] = {
-        {A_PROPC_NODE, A_PROPC_DLS, A_PROPC_PARTS, T_PROPC_FILES, T_PROPC_PALS, T_PROPC_COUNT},
-        {A_PROPD_NODE, A_PROPD_DLS, A_PROPD_PARTS, T_PROPD_FILES, T_PROPD_PALS, T_PROPD_COUNT},
+        {A_FLIPBOOK_A_NODE, A_FLIPBOOK_A_DLS, A_FLIPBOOK_A_PARTS, A_FLIPBOOK_A_FILES, A_FLIPBOOK_A_PALS, A_FLIPBOOK_A_COUNTS},
+        {A_FLIPBOOK_B_NODE, A_FLIPBOOK_B_DLS, A_FLIPBOOK_B_PARTS, A_FLIPBOOK_B_FILES, A_FLIPBOOK_B_PALS, A_FLIPBOOK_B_COUNTS},
     };
     for (const PropSet &s : sets) {
         if (mem_u16(s.count + 2 * (u32)ring_cur()) != 0) {
@@ -206,7 +146,7 @@ void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
             ram_mtx_premul(rs, s.node + NODE_LOCAL);
             node_bind_model(s.node, s.parts, mem_u32(s.dls), 0);
             // cvt.d.w, + 2^32 (f64 0x80055DB0 / 0x80055DB8) when negative, cvt.s.d: the u32 as a float.
-            const u32 bias = mem_u32(T_PROP_BIAS + r4);
+            const u32 bias = mem_u32(A_FLIPBOOK_BIAS + r4);
             const u32 rec = mem_u32(s.node + NODE_REC);
             mem_wf32(rec + REC_BIAS, (f32)(f64)bias);
             mem_w32(s.node + NODE_NEXT, 0);
@@ -217,59 +157,59 @@ void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
 
     // Group E.
     const u8 mode = (mem_u8(A_CONTEXT) == 1) ? 4 : 0;  // sp+239
-    if (mem_u16(T_GRPE_COUNT + 2 * (u32)ring_cur()) != 0) {
+    if (mem_u16(A_BACKSTAGE_FX_COUNTS + 2 * (u32)ring_cur()) != 0) {
         u32 i = 0;
         do {
-            node_buffers_free(A_GRPE_NODES + NODE_SIZE * i, A_GRPE_PARTS + PART_SIZE * i);
+            node_buffers_free(A_BACKSTAGE_FX_NODES + NODE_SIZE * i, A_BACKSTAGE_FX_PARTS + PART_SIZE * i);
             i++;
-        } while (i < mem_u16(T_GRPE_COUNT + 2 * (u32)ring_cur()));
+        } while (i < mem_u16(A_BACKSTAGE_FX_COUNTS + 2 * (u32)ring_cur()));
     }
-    u32 node = A_GRPE_NODES;
-    if (mem_u16(T_GRPE_COUNT + r2) != 0) {
-        u32 part = A_GRPE_PARTS;
+    u32 node = A_BACKSTAGE_FX_NODES;
+    if (mem_u16(A_BACKSTAGE_FX_COUNTS + r2) != 0) {
+        u32 part = A_BACKSTAGE_FX_PARTS;
         u32 i = 0;
         do {
             const u32 next = node + NODE_SIZE;
-            node_setup_part(node, part, 0, mem_s16(mem_u32(T_GRPE_FILES + r4) + 2 * i), 0, 0, next);
+            node_setup_part(node, part, 0, mem_s16(mem_u32(A_BACKSTAGE_FX_FILES + r4) + 2 * i), 0, 0, next);
             mtx_translate(node + NODE_LOCAL, pos[0], pos[1], pos[2]);
             ram_mtx_premul(rs, node + NODE_LOCAL);
-            const u16 pal = mem_u16(mem_u32(T_GRPE_TEX + r4) + 2 * i);
+            const u16 pal = mem_u16(mem_u32(A_BACKSTAGE_FX_PALS + r4) + 2 * i);
             texture_load_bind(part, (s16)(pal + 1), (s16)pal);
             i++;
             mem_w8(node + NODE_MODE, mode);
             part += PART_SIZE;
             node = next;
-        } while (i < mem_u16(T_GRPE_COUNT + r2));
+        } while (i < mem_u16(A_BACKSTAGE_FX_COUNTS + r2));
     }
     mem_w32(node - NODE_SIZE + NODE_NEXT, 0);  // sw zero, -212(s6): 0x8007EB8C when the group is empty
 
     // Group F.
-    if (mem_u16(T_GRPF_COUNT + 2 * (u32)ring_cur()) != 0) {
+    if (mem_u16(A_SET_PIECE_COUNTS + 2 * (u32)ring_cur()) != 0) {
         u32 i = 0;
         do {
-            node_buffers_free(A_GRPF_NODES + NODE_SIZE * i, A_GRPF_PARTS + PART_SIZE * i);
+            node_buffers_free(A_SET_PIECE_NODES + NODE_SIZE * i, A_SET_PIECE_PARTS + PART_SIZE * i);
             i++;
-        } while (i < mem_u16(T_GRPF_COUNT + 2 * (u32)ring_cur()));
+        } while (i < mem_u16(A_SET_PIECE_COUNTS + 2 * (u32)ring_cur()));
     }
-    if (mem_u16(T_GRPF_COUNT + r2) != 0) {
-        mtx_rotate_y(rot, (f32)mem_s32(T_GRPF_TURN + r4));  // lwc1 + cvt.s.w: an integer turn
+    if (mem_u16(A_SET_PIECE_COUNTS + r2) != 0) {
+        mtx_rotate_y(rot, (f32)mem_s32(A_SET_PIECE_YAW + r4));  // lwc1 + cvt.s.w: an integer turn
         mtx_mul_obj(rot, scl, rs);
-        node = A_GRPF_NODES;
-        u32 part = A_GRPF_PARTS;
-        if (mem_u16(T_GRPF_COUNT + r2) != 0) {  // re-read; always taken here
+        node = A_SET_PIECE_NODES;
+        u32 part = A_SET_PIECE_PARTS;
+        if (mem_u16(A_SET_PIECE_COUNTS + r2) != 0) {  // re-read; always taken here
             const s32 key = (s32)ring + 10;     // compared with 21 (ring 11) and 24 (ring 14)
             u32 i = 0;
             do {
-                node_setup_part(node, part, 0, mem_s16(mem_u32(T_GRPF_FILES + r4) + 2 * i), 0, 0, node + NODE_SIZE);
+                node_setup_part(node, part, 0, mem_s16(mem_u32(A_SET_PIECE_FILES + r4) + 2 * i), 0, 0, node + NODE_SIZE);
                 if (key == 21) {
-                    const u32 o = T_RING11_OFS + 12 * i;
+                    const u32 o = A_ARENA21_PIECE_POS + 12 * i;
                     f32 x = pos[0] + mem_f32(o);
                     f32 y = pos[1] + mem_f32(o + 4);
                     f32 z = pos[2] + mem_f32(o + 8);
                     mtx_translate(node + NODE_LOCAL, x, y, z);
                     mem_wf32(mem_u32(node + NODE_REC) + REC_BIAS, 75.0f);
                 } else if (key == 24) {
-                    const u32 o = T_GRPF_OFS + 12 * (u32)(s32)ring;  // the ring's entry, the same for every node
+                    const u32 o = A_SET_PIECE_POS + 12 * (u32)(s32)ring;  // the ring's entry, the same for every node
                     f32 x = pos[0] + mem_f32(o);
                     f32 y = pos[1] + mem_f32(o + 4);
                     f32 z = pos[2] + mem_f32(o + 8);
@@ -279,77 +219,77 @@ void arena_ring_load(s16 ring, f32 scale, const f32 *pos) {
                     mtx_translate(node + NODE_LOCAL, pos[0], pos[1], pos[2]);
                 }
                 ram_mtx_premul(rs, node + NODE_LOCAL);
-                const u16 pal = mem_u16(mem_u32(T_GRPF_TEX + r4) + 2 * i);
+                const u16 pal = mem_u16(mem_u32(A_SET_PIECE_PALS + r4) + 2 * i);
                 texture_load_bind(part, (s16)(pal + 1), (s16)pal);
                 i++;
                 mem_w8(node + NODE_MODE, mode);
                 node += NODE_SIZE;
                 part += PART_SIZE;
-            } while (i < mem_u16(T_GRPF_COUNT + r2));
+            } while (i < mem_u16(A_SET_PIECE_COUNTS + r2));
         }
         mem_w32(node - NODE_SIZE + NODE_NEXT, 0);  // sw zero, -212(s6)
     }
 
-    node_tree_update(A_RING_NODE);
-    if (mem_u32(T_OBJB_FILES + r4) != 0)
-        node_tree_update(A_OBJB_NODE);
-    if (mem_u16(T_PROPC_COUNT + r2) != 0)
-        node_tree_update(A_PROPC_NODE);
-    if (mem_u16(T_PROPD_COUNT + r2) != 0)
-        node_tree_update(A_PROPD_NODE);
-    node_tree_update(A_GRPE_NODES);
-    if (mem_u16(T_GRPF_COUNT + r2) != 0)
-        node_tree_update(A_GRPF_NODES);
-    mem_w32(A_RING_FD8, 0);
-    mem_w16(A_RING_FDC, 0);
-    mem_w16(A_RING_FE0, 0);
-    mem_w16(A_RING_FE2, 0);
-    mem_w16(A_RING_CUR, (u16)ring);
+    node_tree_update(A_BACKSTAGE_NODE);
+    if (mem_u32(A_BACKSTAGE2_FILES + r4) != 0)
+        node_tree_update(A_BACKSTAGE2_NODE);
+    if (mem_u16(A_FLIPBOOK_A_COUNTS + r2) != 0)
+        node_tree_update(A_FLIPBOOK_A_NODE);
+    if (mem_u16(A_FLIPBOOK_B_COUNTS + r2) != 0)
+        node_tree_update(A_FLIPBOOK_B_NODE);
+    node_tree_update(A_BACKSTAGE_FX_NODES);
+    if (mem_u16(A_SET_PIECE_COUNTS + r2) != 0)
+        node_tree_update(A_SET_PIECE_NODES);
+    mem_w32(A_SET_PIECE_TIMER, 0);
+    mem_w16(A_SET_PIECE_PHASE, 0);
+    mem_w16(A_SET_PIECE_SLOW, 0);
+    mem_w16(A_SET_PIECE_WAIT, 0);
+    mem_w16(A_BACKSTAGE_AREA, (u16)ring);
 }
 
 // N64 0x8002173C: shows (`show` nonzero) or hides the backstage area's scenery through the draw-mode bit 0x80 (node
 // +24). Showing clears it on the main node and, for the area index (arena - 10) in 0x80083FDE, on object B, prop sets C
 // / D when present and on group E / F's built nodes (their counts). Hiding sets it on the main, B, C and D nodes and on
 // all 61 group E and 9 group F nodes regardless of what is built.
-void arena_ring_show(s16 show) {
+void backstage_show(s16 show) {
     if (show != 0) {
-        mem_w8(A_RING_NODE + NODE_MODE, (u8)(mem_u8(A_RING_NODE + NODE_MODE) & 0x7F));
-        if (mem_u32(T_OBJB_FILES + 4 * (u32)ring_cur()) != 0)
-            mem_w8(A_OBJB_NODE + NODE_MODE, (u8)(mem_u8(A_OBJB_NODE + NODE_MODE) & 0x7F));
-        if (mem_u16(T_PROPC_COUNT + 2 * (u32)ring_cur()) != 0)
-            mem_w8(A_PROPC_NODE + NODE_MODE, (u8)(mem_u8(A_PROPC_NODE + NODE_MODE) & 0x7F));
-        if (mem_u16(T_PROPD_COUNT + 2 * (u32)ring_cur()) != 0)
-            mem_w8(A_PROPD_NODE + NODE_MODE, (u8)(mem_u8(A_PROPD_NODE + NODE_MODE) & 0x7F));
-        if (mem_u16(T_GRPE_COUNT + 2 * (u32)ring_cur()) != 0) {
+        mem_w8(A_BACKSTAGE_NODE + NODE_MODE, (u8)(mem_u8(A_BACKSTAGE_NODE + NODE_MODE) & 0x7F));
+        if (mem_u32(A_BACKSTAGE2_FILES + 4 * (u32)ring_cur()) != 0)
+            mem_w8(A_BACKSTAGE2_NODE + NODE_MODE, (u8)(mem_u8(A_BACKSTAGE2_NODE + NODE_MODE) & 0x7F));
+        if (mem_u16(A_FLIPBOOK_A_COUNTS + 2 * (u32)ring_cur()) != 0)
+            mem_w8(A_FLIPBOOK_A_NODE + NODE_MODE, (u8)(mem_u8(A_FLIPBOOK_A_NODE + NODE_MODE) & 0x7F));
+        if (mem_u16(A_FLIPBOOK_B_COUNTS + 2 * (u32)ring_cur()) != 0)
+            mem_w8(A_FLIPBOOK_B_NODE + NODE_MODE, (u8)(mem_u8(A_FLIPBOOK_B_NODE + NODE_MODE) & 0x7F));
+        if (mem_u16(A_BACKSTAGE_FX_COUNTS + 2 * (u32)ring_cur()) != 0) {
             u32 i = 0;
-            u32 m = A_GRPE_NODES + NODE_MODE;
+            u32 m = A_BACKSTAGE_FX_NODES + NODE_MODE;
             do {
                 mem_w8(m, (u8)(mem_u8(m) & 0x7F));
                 i++;
                 m += NODE_SIZE;
-            } while (i < mem_u16(T_GRPE_COUNT + 2 * (u32)ring_cur()));
+            } while (i < mem_u16(A_BACKSTAGE_FX_COUNTS + 2 * (u32)ring_cur()));
         }
-        if (mem_u16(T_GRPF_COUNT + 2 * (u32)ring_cur()) != 0) {
+        if (mem_u16(A_SET_PIECE_COUNTS + 2 * (u32)ring_cur()) != 0) {
             u32 i = 0;
-            u32 m = A_GRPF_NODES + NODE_MODE;
+            u32 m = A_SET_PIECE_NODES + NODE_MODE;
             do {
                 mem_w8(m, (u8)(mem_u8(m) & 0x7F));
                 i++;
                 m += NODE_SIZE;
-            } while (i < mem_u16(T_GRPF_COUNT + 2 * (u32)ring_cur()));
+            } while (i < mem_u16(A_SET_PIECE_COUNTS + 2 * (u32)ring_cur()));
         }
         return;
     }
-    mem_w8(A_RING_NODE + NODE_MODE, (u8)(mem_u8(A_RING_NODE + NODE_MODE) | 0x80));
-    mem_w8(A_OBJB_NODE + NODE_MODE, (u8)(mem_u8(A_OBJB_NODE + NODE_MODE) | 0x80));
-    mem_w8(A_PROPC_NODE + NODE_MODE, (u8)(mem_u8(A_PROPC_NODE + NODE_MODE) | 0x80));
-    mem_w8(A_PROPD_NODE + NODE_MODE, (u8)(mem_u8(A_PROPD_NODE + NODE_MODE) | 0x80));
+    mem_w8(A_BACKSTAGE_NODE + NODE_MODE, (u8)(mem_u8(A_BACKSTAGE_NODE + NODE_MODE) | 0x80));
+    mem_w8(A_BACKSTAGE2_NODE + NODE_MODE, (u8)(mem_u8(A_BACKSTAGE2_NODE + NODE_MODE) | 0x80));
+    mem_w8(A_FLIPBOOK_A_NODE + NODE_MODE, (u8)(mem_u8(A_FLIPBOOK_A_NODE + NODE_MODE) | 0x80));
+    mem_w8(A_FLIPBOOK_B_NODE + NODE_MODE, (u8)(mem_u8(A_FLIPBOOK_B_NODE + NODE_MODE) | 0x80));
     for (u32 i = 0; i < 61; i++) {
-        const u32 m = A_GRPE_NODES + NODE_SIZE * i + NODE_MODE;
+        const u32 m = A_BACKSTAGE_FX_NODES + NODE_SIZE * i + NODE_MODE;
         mem_w8(m, (u8)(mem_u8(m) | 0x80));
     }
     for (u32 i = 0; i < 9; i++) {
-        const u32 m = A_GRPF_NODES + NODE_SIZE * i + NODE_MODE;
+        const u32 m = A_SET_PIECE_NODES + NODE_SIZE * i + NODE_MODE;
         mem_w8(m, (u8)(mem_u8(m) | 0x80));
     }
 }
@@ -407,7 +347,7 @@ void rope_shape(u32 vtx, s32 side) {
             f32 ratio = num / den;
             f32 y = mem_f32(p + 4) * ratio;
             z = mem_f32(p + 8) * ratio;
-            y = y + (f32)(s32)mem_u8(T_ROPE_Y + r);
+            y = y + (f32)(s32)mem_u8(A_ROPE_HEIGHTS + r);
             u32 a = v + 4;
             for (u32 j = 0; j < 4; j++) {
                 mem_w16(a - 2, (u16)(s32)(y + (f32)(s32)mem_s8(T_ROPE_DY + j)));
@@ -446,7 +386,7 @@ u32 rope_dl(u32 dl) {
     mem_w32(p + 8, 0xE200001C);  // G_SETOTHERMODE_L: render mode
     mem_w32(p + 12, 0x0F0A4000);
     p += 16;
-    if (mem_u16(A_RENDER_2CYCLE) == 0) {
+    if (mem_u16(A_LIGHT_TINTED) == 0) {
         mem_w32(p, 0xFC45FE8B);  // G_SETCOMBINE
         mem_w32(p + 4, 0xFFFFF9FC);
         mem_w32(p + 8, 0xE3000A01);  // G_SETOTHERMODE_H: G_CYC_1CYCLE

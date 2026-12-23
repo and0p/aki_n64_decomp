@@ -20,10 +20,10 @@ from 0x22 (A alone) starts 0x50.
   units a frame) until the animation's active window ends (anim_frame vs anim_player +9); every frame
   `grapple_attempt_target` looks for a wrestler in reach (`hit_candidates`), and a hit goes to
   `grapple_attempt_resolve`. From the floor at someone in the ring or on a raised place, the test
-  `grapple_attempt_slide` picks the reach 11901 in step 3.
+  `grapple_attempt_from_floor` picks the reach 11901 in step 3.
 - **Whiff:** the animation of step 4 (or 5, a running attempt past the hold frame) ends, then 0x30 and standing.
 - The moves 86 / 88 / 90 / 92 / 94 are the grabs of a running opponent and 96 the two-man grab
-  (attempt animations through `anim_style`).
+  (attempt animations through `move_anim_id`).
 
 ## What a connecting attempt does (`grapple_attempt_resolve`, 0x801269DC)
 
@@ -74,13 +74,13 @@ The attacker's steps (`state_51_grapple_attacker`, read 2026-11-02; flags8a 0x20
 
 | Step | What happens |
 |------|--------------|
-| 0 | clears flags_f0's low bits, `grapple_anim_defender` sets the attacker's lock-up animation and slide |
+| 0 | clears flags_f0's low bits, `grapple_anim_attacker` sets the attacker's lock-up animation and slide |
 | 1 | `lockup_slide_in` until both are in place; then two simultaneous attempts (flags78 0x200000) → step 8, a running grapple (flags78 0x240 or 0x140) → step 4, otherwise step 2 |
 | 2 | first frame: the pair record (`g_grapple_pairs`): distance 53.5 rear (flags78 0x80) / 73.5 front, angle = facing + 180°, the d-pad counter cleared. Every frame `grapple_walk` and `grapple_timer`: 1 → step 3, 2 (time out or R) → step 7 with state_flags 0x01 |
 | 3 / 4 | state_flags 0x02 and `lockup_input`: 2 = nothing usable yet, back to step 2 (state_flags 0x02 off); 3 = the defender reversed: state_flags 0x04 and the attacker plays the defender's part 1; 4 = L, switching front <-> rear: step 10, state_flags 0x08; 1 = both states already set (whip, shove, table); 0 = a move started: step 5 or 6 |
 | 4 (a move started) | a defender slumped in the corner (flags78 0x100) with move flags 0x100000: 12099 front / 12101 rear first, then step 5; otherwise step 6 |
 | 5 | waits for the animation |
-| 6 | starts the move: the move's part 0 (`anim_style`), state **0x55** |
+| 6 | starts the move: the move's part 0 (`move_anim_id`), state **0x55** |
 | 7 (release) | `pair_follow` keeps the pair in bounds (unless flags78 0x700); at the end both unpair; on the apron (flags78 0x200) 12531 and step 9, otherwise `wrestler_settle_pose` |
 
 The defender (0x52) follows the attacker's state_flags (0x01 released, 0x02 move chosen, 0x04 reversed,
@@ -139,7 +139,7 @@ rear), 102 (place by direction), 117, 120; see `ai.md`.
 ## Grapple moves: 0x55 / 0x56 and what follows
 
 A chosen move puts the attacker in **0x55** and the defender in **0x56** (paired, ~180 VIs for the
-table slam), both playing the move's two parts through `anim_style`. The attacker's frame (read
+table slam), both playing the move's two parts through `move_anim_id`. The attacker's frame (read
 2026-11-02):
 
 1. `move_follow_up` first (a move with a follow-up hands over to 0x59 / 0x5A).
@@ -314,11 +314,12 @@ attacker's animation + 1 and settles by the end pose (`move_event` 0x200).
 - Decompiled and trace-checked 2026-11-02 (`games/nomercy/src/nm_grapple.cpp`): 0x50-0x52, the pair records,
   0x55 / 0x56, the move chains (the pose-6 lock-up chain, the 0x1E00 pin / hold chain into 0x4A / 0x4B
   or 0x48 / 0x49) and move_across_ropes_follow. `lockup_input` is now written out for every lock-up kind
-  (2026-11-03, from the asm; the running, rope, corner and cage paths read but not trace-checked; two
+  (2026-11-03, from the asm; no recording runs the running, called-finisher, C-up place, drag and cage
+  paths; two
   bugs fixed in the normal path that no trace reached: the finisher test is flags78 0x400000, not 0x40,
   and the tag double-team finisher starts on the partner's slot). `lockup_place_move` (the arena-zone
   place moves), the double-team
-  checks (`grapple_double_team_check`, `grapple_attempt_double`, `grapple_attempt_slide`),
+  checks (`grapple_double_team_check`, `grapple_attempt_double`, `grapple_attempt_from_floor`),
   `object_spawn_for_move` and `move_follow_up` are decompiled since.
-- `move_texture_stamp` (0x80142AE4) is the texture stamp for a move (blood / sweat on the model),
-  not a move setter: the oracle keeps it a no-op. Renamed from wrestler_set_move_from 2026-11-03.
+- `move_texture_stamp` (0x80142AE4) stamps the mark of the object a move spawned on the opponent's model
+  (`texture_stamp_by_class`); it is not a move setter: the oracle keeps it a no-op. Renamed from wrestler_set_move_from 2026-11-03.

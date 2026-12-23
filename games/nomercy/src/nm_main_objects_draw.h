@@ -7,8 +7,8 @@
 
 namespace nm {
 
-void weapon_models_build();                                            // 0x8002585C (stub name sub_8002585C)
-void weapon_models_free();                                             // 0x80025B4C
+void ladder_models_build();                                            // 0x8002585C (stub name sub_8002585C)
+void ladder_models_free();                                             // 0x80025B4C
 void weapon_off_mask_build();                                          // 0x80025BA8
 void body_prop_set(s16 q, s16 slot, u16 kind);                         // 0x80025C98
 void anim_quad_show(s16 slot, s16 v);                                  // 0x80025EA4

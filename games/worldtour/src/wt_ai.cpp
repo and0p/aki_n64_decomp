@@ -1140,7 +1140,7 @@ void ai_mode_44_walk_to_corner() {
 
 // N64 0x80092AE4: writes a HUD text quad's four vertices (vtx_set_xy) for `sprite` (s16 width / height at
 // +8 / +10, its vertices at +12) placed at (x, y) by the anchors and scales, coloured r, g, b, a; copies the
-// sprite's texture (+16) to `node` +16 when a node is given.
+// sprite's display list (+16) to `node` +16 when a node is given.
 // Revenge: hud_text (0x800907A0). Texture coordinates 32 and 32 x (size - 1) - 1 (Revenge 31 and 32 x size - 1).
 // - left / top: (f32)x - scaled width x anchor_x, (f32)y - scaled height x anchor_y, in f32;
 // - right / bottom: (f64)x + scaled width x (1.0 - anchor_x), the same for y, in f64;
@@ -1285,7 +1285,7 @@ void ai_update() {
 
 // N64 0x800B9954: whether the wrestler walking on the apron may go on (1) given the d-pad; called by
 // input_apron_dpad.
-// Revenge: apron_walk_dpad (0x800DA5E8). Wrong pairing: Revenge's is a tag-match test by slot (legal man,
+// Revenge: apron_walk_dpad (0x800DA5E8). Not the same function: Revenge's is a tag-match test by slot (legal man,
 // partner, partner flags, may stay inside); this one only shares the wrestler_may_act call.
 // - Returns 1 when it may act (wrestler_may_act).
 // - Otherwise returns 0 when `buttons` holds the d-pad direction for its team and ring_zone (team B, slot & 2:
@@ -2048,8 +2048,8 @@ void ai_vs_dazed() {
 // - Over 100 away (f32 compare) and a skill chance: mode 7 (a running attack, ai.md), AI flag 0x02.
 // - Else over 130 away (f64 compare): mode 33.
 // - Else a weighted pick: table 0x800E7820 with skill under 100, else 0x800E7808.
-// Revenge: ai_vs_attacker (0x800AB64C) is a different function (pairing wrong). The same function in Revenge
-// is ai_decide_mid (0x800ABC40):
+// Revenge: ai_vs_attacker (0x800AB64C). Not the same function. The same function in Revenge is ai_decide_mid
+// (0x800ABC40):
 // - it has no AI flag 0x02;
 // - it has one table (0x800E35E0) for both skills;
 // - it tests "under 130" before choosing mode 33.

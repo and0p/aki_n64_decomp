@@ -66,7 +66,7 @@ void text_layer_build() {
 }
 
 // N64 0x80097BE0: draws the name banner into *dl, once a frame.
-// No Mercy: results_page_text (0x800DB6C0). What differs:
+// No Mercy: banner_text_draw (0x800DB6C0). What differs:
 // - Revenge has no text-only banner (0x2000) and no text y store.
 // - The age is counted (and the name dropped at 3) before drawing, without the banner_text_set re-arm.
 // - The sfx is 1040; the panel is written inline (no hud_quad_dl) and is y 178..206 both opening and
@@ -137,7 +137,7 @@ void results_page_text(u32 *dl) {
 }
 
 // N64 0x80098560: each frame, draws the text layer's list. Returns 0.
-// No Mercy: results_page_draw (0x800DBD40). What differs:
+// No Mercy: text_layer_draw (0x800DBD40). What differs:
 // - Revenge cycles three lists whose addresses come from the table 0x800EB18C (No Mercy: two halves of
 //   one buffer).
 // - The second record (0x800EB1AC) is drawn only while 0x800EB1BE >= 0, and drawing it sets the drawn flag

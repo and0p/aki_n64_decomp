@@ -155,7 +155,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
         place_from_zone(w, 6, (s32)((w->hit_flags >> 14) & 0x800), 55.0f);
         return;
     }
-    if (w->state == state::CatchWhippedRunnerDefender) {
+    if (w->state == state::CatchRunnerDefender) {
         // Caught out of the run: 6 frames to 80 in front of the catcher, facing it.
         Vec3 base = other->point_120;
         Vec3 off = {0.0f, 0.0f, 80.0f};
@@ -233,7 +233,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
         w->turn_step = NM_DIV(angle_diff(face, w->facing), frames);
         return;
     }
-    if (w->state == state::ShoveAtWallAttacker || w->state == state::PutOntoTableOrStepsAttacker) {
+    if (w->state == state::ShoveAtWallAttacker || w->state == state::PutOntoRingOrTableAttacker) {
         // A shove at a wall: 15 frames to 40 from it, his back to it.
         place_from_zone(w, 15, 0, 40.0f);
         return;
@@ -303,7 +303,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
         slide_to_offset(w, base, {0.0f, 0.0f, 73.5391083f}, mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)w->dir), mem_s32(A_CORNER_OUT_ANGLES + 4u * (u32)w->dir), 7);
         return;
     }
-    case state::RearLiftAttacker:
+    case state::RearHoldAttacker:
         // state_counter 0x10 / 0x08: by the ropes at z 230: to z 266.5 (the apron side) facing in
         // by its own ring side, or z 193.5 (the ring side) facing out by the other's. Else 53.5 behind the other,
         // facing as it does.
@@ -315,7 +315,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
             slide_to_offset(w, {other->point_120.x, 0.0f, other->point_120.z}, {0.0f, 0.0f, 53.5f}, angle_add(other->facing, 2048), other->facing, 6);
         }
         return;
-    case state::RearLiftDefender:
+    case state::RearHoldDefender:
         if (other->state_counter & 0x10) {
             slide_to_target(w, {other->pos.x, 0.0f, 193.5f}, mem_s32(A_SIDE_IN_ANGLES + 4u * (u32)other->ring_zone), 6);
         } else if (other->state_counter & 8) {
@@ -364,7 +364,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
         slide_to_offset(w, {other->pos.x, 0.0f, other->pos.z}, off, other->facing, face, 6);
         return;
     }
-    case state::CageClimbStart:
+    case state::CageShake:
         place_from_zone(w, 8, 2048, 60.0f);
         return;
     case state::DragAttacker:
@@ -805,8 +805,8 @@ void state_02_apron_corner_walk(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EDC84: whether nobody is getting onto or off the table of side `side` (0 / 1): no wrestler
-// in 0x6E / 0x6F with state_counter 0x04 / 0x08.
+// N64 0x800EDC84: whether nobody is going up or down the ring steps of corner `side` (0: +x, +z; 1: -x, -z): no
+// wrestler in 0x6E / 0x6F with state_counter 0x04 / 0x08.
 s32 climb_place_free(s32 side) {
     for (s32 i = 0; i < 4; i++) {
         const Wrestler *other = &g_wrestlers[i];
@@ -848,10 +848,10 @@ void partner_in_move(Wrestler *w) {
         return;
     const Wrestler *partner = &g_wrestlers[partner_slot];
     switch (partner->state) {
-    case state::PinAttacker: case state::GroundHoldAttacker: case state::PinFromMoveAttacker: case state::RearLiftAttacker: case state::CarryAttacker:
+    case state::PinAttacker: case state::GroundHoldAttacker: case state::PinFromMoveAttacker: case state::RearHoldAttacker: case state::CarryAttacker:
         w->opponent = g_wrestlers[partner->opponent].partner;
         return;
-    case state::PinDefender: case state::GroundHoldDefender: case state::PinFromMoveDefender: case state::RearLiftDefender: case state::CarryDefender:
+    case state::PinDefender: case state::GroundHoldDefender: case state::PinFromMoveDefender: case state::RearHoldDefender: case state::CarryDefender:
         w->opponent = partner->opponent;
         return;
     default:
@@ -945,11 +945,11 @@ void state_A5_run_to_side(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EB0DC: walking in to a new area.
-// - Step 0 (match_init_wrestlers): walks its step_vec, hidden once aux_timer runs out; on odd
+// N64 0x800EB0DC: walking out of an area (step 0) and in to the next (steps 1-6).
+// - Step 0 (set by area_change): walks its step_vec, hidden once aux_timer runs out; on odd
 //   state_counter frames in arenas < 10 also turns toward angle 0 and re-aims the walk, on bounds
 //   0x80147408.
-// - Through a door (nm_frame door table):
+// - In through a door (match_init_wrestlers, nm_frame door table):
 //   - Steps 1-2 (entry 0x100): walk in with anim_pick 5 for aux_timer frames, then anim_pick 6.
 //   - Steps 3-4 (0x200): the leader walks backwards pulling the other along (12042), then throws
 //     him by the back of the head (12048).

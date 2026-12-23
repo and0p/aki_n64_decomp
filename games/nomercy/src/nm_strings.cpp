@@ -1,6 +1,7 @@
 // Wrestler names, sizes and theme tracks, from the main segment. The tables themselves are game data read from memory at
 // runtime, not kept in the source. Two sources: the loaded attires (0x80047E90, 78 bytes each) when present, otherwise the
 // roster records (276 bytes each from 0x80097FE0), found by name id and bank. Unvalidated.
+#include "nm_globals.h"
 #include "nm_strings.h"
 
 namespace nm {
@@ -71,10 +72,10 @@ s32 string_get_b(s32 name, s32 bank) {
 }
 
 // N64 0x80013F8C: the string id of a slot's name.
-s32 roster_name_id(s32 slot) { return mem_s16(0x80076264 + 2u * (u32)slot); }
+s32 roster_name_id(s32 slot) { return mem_s16(A_ROSTER_NAME_ID + 2u * (u32)slot); }
 
 // N64 0x80013FA4: the string bank of a slot's name.
-s32 roster_name_bank(s32 slot) { return mem_u8(0x8007626C + (u32)slot); }
+s32 roster_name_bank(s32 slot) { return mem_u8(A_ROSTER_NAME_BANK + (u32)slot); }
 
 // N64 0x80007F94: strcpy; the address of the terminator written.
 u32 str_copy(u32 to, u32 from) {

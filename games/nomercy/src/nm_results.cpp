@@ -1,6 +1,7 @@
 // The match's screen-space text layer: the name banner a run-in ally shows (banner_text_set, nm_hud.cpp), a second text
 // record, and the 2 KB double-buffered display list they are drawn into each frame. The "results" names come from the
 // symbol file; the code itself is the banner layer.
+#include "nm_globals.h"
 #include "nm_results.h"
 #include "nm_strings.h"
 #include "nm_libultra.h"
@@ -26,7 +27,6 @@ enum : u32 {
     A_TEXT_B_X = 0x801531A8,      // s16: 240
     A_TEXT_B_Y = 0x801531AA,      // s16: 140
     A_TEXT_B_C = 0x801531B0,      // u8: 0
-    A_45978 = 0x80045978,         // u32 (main segment): text_create's bitmap byte count (A_TEXT_BYTES), reset each frame by results_page_draw
 };
 
 const u32 kGfxEndDl = 0xDF000000;  // G_ENDDL
@@ -57,7 +57,7 @@ void banner_text_free() {
 // Name 0x2000: text at y 16, shown from age 1 on, no panel.
 // Either way the age counts 0..3; at 3 the name is dropped (-1) unless banner_text_set asked again (it sets age 1).
 // Not shown (name < 0): while the panel is open, draws it (y 178..206) and narrows it 24 pixels a frame to 0.
-void results_page_text(u32 *dl) {
+void banner_text_draw(u32 *dl) {
     u32 gfx;
     if (mem_s16(A_BANNER_NAME) < 0) {
         s32 slide = mem_s16(A_BANNER_SLIDE);
@@ -159,7 +159,7 @@ void text_layer_build() {
     node_attach_display(A_LIST_NODE, 0);
     draw_list_add_unique(A_LIST_NODE);
     f32 proj[16], view[16], view_proj[16];
-    mtx_mul4(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+    mtx_ortho(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
     mtx_mul(view, proj, view_proj);
     for (u32 i = 0; i < 16; i++)
@@ -193,10 +193,10 @@ void match_texts_free() {
 //   publishes it in 0x801520C0 and flips buf.
 // - Marked drawn: only hides the node when the HUD is hidden (match_hud_hidden: g_frame_bits & 2).
 // - Then resets text_create's bitmap byte count (0x80045978).
-s32 results_page_draw() {
+s32 text_layer_draw() {
     if (mem_u16(A_TEXT_LAYER_DRAWN) == 0) {
         u32 gfx = A_TEXT_LAYER_LISTS + ((u32)mem_u8(A_LIST_BUF) << 11);
-        results_page_text(&gfx);
+        banner_text_draw(&gfx);
         text_layer_b_draw(&gfx);
         if (gfx == A_TEXT_LAYER_LISTS + ((u32)mem_u8(A_LIST_BUF) << 11)) {
             u32 disp = mem_u32(A_TEXT_LAYER_NODE_DISP);
@@ -216,7 +216,7 @@ s32 results_page_draw() {
         u32 disp = mem_u32(A_TEXT_LAYER_NODE_DISP);
         mem_w32(disp, mem_u32(disp) | 0x80);
     }
-    mem_w32(A_45978, 0);
+    mem_w32(A_TEXT_BYTES, 0);
     return 0;
 }
 

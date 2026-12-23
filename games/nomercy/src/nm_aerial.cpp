@@ -304,7 +304,7 @@ void aerial_step(Wrestler *w, Wrestler *o, s32 aim) {
 // - With `always`: the share is the frames left of the player's frame count.
 // - Else only past the hold frame: the frames left of the rest.
 // - A lying pose sets flags8a 0x6000.
-void aerial_height(Wrestler *w, s32 always) {
+void aerial_push_apart(Wrestler *w, s32 always) {
     f32 scale;
     if (always) {
         scale = (f32)((f64)((f32)w->anim_frames_left / (f32)w->anim_player[AP_FRAMES]) * 8.0 + 6.0);
@@ -521,7 +521,7 @@ void state_75_apron_dive(WrestlerCtx *ctx) {
             wrestler_set_anim(w, 13069, 3);
         } else {
             wrestler_start_move(w, ctx->slot, w->state == state::ApronDiveMove271 ? 271 : 272);
-            wrestler_set_anim(w, anim_style(w, 0), 3);
+            wrestler_set_anim(w, move_anim_id(w, 0), 3);
         }
         w->state_step++;
         return;
@@ -536,7 +536,7 @@ void state_75_apron_dive(WrestlerCtx *ctx) {
     case 2:
         if (!(w->flags_ea & flags_ea::Landed))
             g_frame_bits &= ~mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot);
-        aerial_height(w, 0);
+        aerial_push_apart(w, 0);
         aerial_step(w, ctx->rec_a, 1);
         if (w->anim_frames_left > 0)
             return;
@@ -724,7 +724,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
             if ((w->state_counter & 4) && (s16)w->count_timer < 150) {
                 w->state_counter &= 0xFFFB;
                 wrestler_start_move(w, ctx->slot, 233);
-                wrestler_set_anim(w, anim_style(w, 0), 1);
+                wrestler_set_anim(w, move_anim_id(w, 0), 1);
                 spirit_update(w, 5);
                 w->flags8c &= (u16)~flags8c::TauntDone;
                 taunt_hold_opponent(ctx);
@@ -825,7 +825,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
 //     one standing 0x0C and dive_land_hit;
 //   - 0x7C / 0x7D kind 15 with dive_land_hit;
 //   - the others kind 13, with dive_counter first.
-// - Steps 2-3: the push-apart (aerial_height, not flags_ea 0x02) and the flight
+// - Steps 2-3: the push-apart (aerial_push_apart, not flags_ea 0x02) and the flight
 //   (aerial_step). At its end pos.y 90 in the
 //   ring, on the apron or at raised place 0x40, else 0.
 //   - flags_ea 0x02 dives: a miss 5 (style 3); a 0x04 hit, step 4 (style 4); with 0x10 the target
@@ -835,7 +835,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
 //     face up) go into the pin pair (0x44 / 0x45 step 3), else 0x63 on the target (x1.25 damage from a
 //     ladder), step 4.
 //   - Others at the end the settle by end pose (0x30, with a hit) or special_move_land.
-// - Steps 4-6: the push-apart (aerial_height), bounds, a table breaking (move_table_break).
+// - Steps 4-6: the push-apart (aerial_push_apart), bounds, a table breaking (move_table_break).
 //   - Step 4: the events (0x80).
 //   - Step 5: special_move_land at the end.
 //   - Step 6: at the end hurts w too (generic move 26 from the opponent), then the settle.
@@ -852,7 +852,7 @@ void state_79_dive(WrestlerCtx *ctx) {
     case 0: {
         s32 mode = (w->location & location::OnLadder) ? 0 : 1;
         w->flags_ea = 0;
-        wrestler_set_anim(w, anim_style(w, 0), mode);
+        wrestler_set_anim(w, move_anim_id(w, 0), mode);
         dive_aim(w, o);
         wrestler_set_anim(w, 12091, mode ? 1 : 9);
         w->state_step++;
@@ -861,7 +861,7 @@ void state_79_dive(WrestlerCtx *ctx) {
     case 1:
         if (!wrestler_turn_toward(w, w->lockup_facing, 136, 0))
             return;
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         w->state_step++;
         return;
     case 2: {
@@ -923,7 +923,7 @@ void state_79_dive(WrestlerCtx *ctx) {
         if (!(w->flags_ea & flags_ea::Landed))
             g_frame_bits &= ~mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot);
         if (!(w->flags_ea & flags_ea::DownedTargetDive))
-            aerial_height(w, 0);
+            aerial_push_apart(w, 0);
         aerial_step(w, o, 0);
         if (w->anim_frames_left > 0)
             return;
@@ -940,13 +940,13 @@ void state_79_dive(WrestlerCtx *ctx) {
             return;
         }
         if (!(ea_flags & flags_ea::Landed)) {
-            wrestler_set_anim(w, anim_style(w, 3), 1);
+            wrestler_set_anim(w, move_anim_id(w, 3), 1);
             w->state_step = 5;
             return;
         }
         Wrestler *d = &g_wrestlers[w->dive_hit];
         if (ea_flags & flags_ea::HitStanding) {
-            wrestler_set_anim(w, anim_style(w, 4), 1);
+            wrestler_set_anim(w, move_anim_id(w, 4), 1);
             w->state_step = 4;
             return;
         }
@@ -955,11 +955,11 @@ void state_79_dive(WrestlerCtx *ctx) {
             d->state_step = 7;
             d->opponent = ctx->slot;
             if (!(d->flags8a & flags8a::FaceDown) && (mem_u32(w->move + 0x20) & 0x10)) {
-                wrestler_set_anim(w, anim_style(w, 2), 1);
+                wrestler_set_anim(w, move_anim_id(w, 2), 1);
                 w->state_step = 6;
                 return;
             }
-            wrestler_set_anim(w, anim_style(w, 3), 1);
+            wrestler_set_anim(w, move_anim_id(w, 3), 1);
             w->state_step = 5;
             return;
         }
@@ -970,7 +970,7 @@ void state_79_dive(WrestlerCtx *ctx) {
                 d->pair_other = ctx->slot;
                 u32 facing_diff = (u32)abs_i(angle_diff(w->lockup_facing, o->facing));
                 if (!(w->flags_ea & flags_ea::ReachCut) && w->dive_hit == ctx->slot_a && !(d->flags8a & flags8a::FaceDown) && facing_diff - 683 < 683) {
-                    wrestler_set_anim(w, anim_style(w, 1), 1);
+                    wrestler_set_anim(w, move_anim_id(w, 1), 1);
                     w->flags80 |= flags80::Busy;
                     w->flags88 |= (flags88::Updated | flags88::PairLeader);
                     o->flags80 |= flags80::Busy;
@@ -986,11 +986,11 @@ void state_79_dive(WrestlerCtx *ctx) {
                 hit_copy(d);
                 wrestler_set_state_now(d, state::HitWhileDown);
             }
-            wrestler_set_anim(w, anim_style(w, 4), 1);
+            wrestler_set_anim(w, move_anim_id(w, 4), 1);
             w->state_step = 4;
             return;
         }
-        wrestler_set_anim(w, anim_style(w, 1), 1);
+        wrestler_set_anim(w, move_anim_id(w, 1), 1);
         if (!(w->flags_ea & flags_ea::BrokeUpPair)) {
             hit_copy(d);
             wrestler_set_state_now(d, state::HitWhileDown);
@@ -1002,13 +1002,13 @@ void state_79_dive(WrestlerCtx *ctx) {
         return;
     }
     case 4:
-        aerial_height(w, 1);
+        aerial_push_apart(w, 1);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
         move_table_break(w);
         move_event(ctx, 128);
         return;
     case 5:
-        aerial_height(w, 1);
+        aerial_push_apart(w, 1);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
         move_table_break(w);
         if (w->anim_frames_left > 0)
@@ -1017,7 +1017,7 @@ void state_79_dive(WrestlerCtx *ctx) {
         special_move_land(w);
         return;
     case 6:
-        aerial_height(w, 1);
+        aerial_push_apart(w, 1);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
         move_table_break(w);
         if (w->anim_frames_left > 0)
@@ -1041,7 +1041,7 @@ static void apron_aerial_tail(WrestlerCtx *ctx) {
     Wrestler *o = ctx->rec_a;
     if (!(w->flags_ea & flags_ea::Landed))
         g_frame_bits &= ~mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot);
-    aerial_height(w, 0);
+    aerial_push_apart(w, 0);
     aerial_step(w, o, 1);
     if (w->anim_frames_left <= 0) {
         anim_end_apply(w);
@@ -1059,7 +1059,7 @@ void state_77_apron_to_ring_move(WrestlerCtx *ctx) {
     if (w->state_step == 0) {
         w->flags_ea = 0;
         wrestler_start_move(w, ctx->slot, w->move_num);
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         w->state_step++;
         return;
     }
@@ -1084,7 +1084,7 @@ void state_73_apron_move(WrestlerCtx *ctx) {
     case 0:
         w->flags_ea = 0;
         wrestler_start_move(w, ctx->slot, w->state == state::ApronMove ? 269 : 270);
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         if (o->flags80 & flags80::Down)
             o->escape += w->anim_player[8] >> 1;
         pair_scripted_place(w, nullptr);
@@ -1134,10 +1134,10 @@ void state_72_rope_taunt(WrestlerCtx *ctx) {
         wrestler_set_anim(w, 12104, 2);
         u32 zone = w->zone_info;
         Vec3 normal = {mem_f32(zone + 24), mem_f32(zone + 28), mem_f32(zone + 32)};
-        w->climb_target = wall_push_mask(&normal);
-        if (w->climb_target & 0x300)
+        w->wall_push_dirs = wall_push_mask(&normal);
+        if (w->wall_push_dirs & 0x300)
             w->bounds_override = A_WALLSET_X230;
-        if (w->climb_target & 0xC00)
+        if (w->wall_push_dirs & 0xC00)
             w->bounds_override = A_WALLSET_Z230;
         w->state_step = 5;
         return;
@@ -1146,7 +1146,7 @@ void state_72_rope_taunt(WrestlerCtx *ctx) {
         if (w->anim_frames_left > 0)
             return;
         wrestler_start_move(w, ctx->slot, 268);
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         w->state_step++;
         return;
     case 3:
@@ -1159,7 +1159,7 @@ void state_72_rope_taunt(WrestlerCtx *ctx) {
     case 4:
         if (!(w->flags_ea & flags_ea::Landed))
             g_frame_bits &= ~mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot);
-        aerial_height(w, 0);
+        aerial_push_apart(w, 0);
         aerial_step(w, o, 1);
         wrestlers_knock_off_apron(w, hit_flags::OffApron);
         if (w->anim_frames_left <= 0) {
@@ -1171,7 +1171,7 @@ void state_72_rope_taunt(WrestlerCtx *ctx) {
         }
         return;
     case 5:
-        wrestler_move_step_b(w, w->climb_target, 4.0f);
+        wrestler_move_step_b(w, w->wall_push_dirs, 4.0f);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
         move_event(ctx, 0x4B);
         return;

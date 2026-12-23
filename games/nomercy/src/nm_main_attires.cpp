@@ -1,6 +1,7 @@
 // Main segment 0x8000A4DC-0x8000BC08: the text table and its glyph files, the 12 roster groups (0x800A9990), and the
 // boot-time build of the attire tables from archive files 1 (packed attire records) and 2 (names): 78-byte attires,
 // 216-byte profile blocks, and the 276-byte profiles filled from them.
+#include "nm_globals.h"
 #include "nm_main_attires.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -16,8 +17,7 @@ namespace {
 
 enum : u32 {
     kTexts        = 0x80091C84,  // heap pointer: 128 text records x 28 bytes (+0, +4 words)
-    kSlots88      = 0x8009EDD8,  // heap pointer: string buffer pool, 40 x 88 bytes (keys +80, +84; nm_main_text_objects A_STR_POOL); IDA's "pads+0xB8"
-    kSlots88Count = 0x8009EDD0,  // word cleared with kSlots88; IDA's "pads+0xB0"
+    kSlots88Count = 0x8009EDD0,  // word cleared with A_TEXT_POOL; IDA's "pads+0xB0"
     kGroups       = 0x800A9990,  // 12 roster groups x 56 bytes: 9 x (u16 roster word, u16 +2), +36 u16 count, +38 name
     kGroupDefault = 0x800459A0,  // the entry returned for an out-of-range group / slot (ROM: zero words)
     kGroupDefs    = 0x80047784,  // 12 x {u32 list of wrestler indices (0-terminated), u32 name string index}
@@ -55,13 +55,13 @@ enum : u32 {
 void texts_init(s32 which) {
     u32 info[4][4];
     if (which == 0) {
-        file_read(info[0], 17527, 0x80065E60);
+        file_read(info[0], 17527, A_FONT_GLYPHS);
         return;
     }
     file_read(info[0], 18835, 0x80063560);
     file_read(info[1], 17528, 0x80064260);
     file_read(info[2], 17529, 0x80065060);
-    file_read(info[3], 17527, 0x80065E60);
+    file_read(info[3], 17527, A_FONT_GLYPHS);
     u32 texts = heap_alloc(3584);
     mem_w32(kTexts, texts);
     for (s32 i = 0; i < 128; i++) {
@@ -69,7 +69,7 @@ void texts_init(s32 which) {
         mem_w32(texts + 28u * (u32)i + 4, 0);
     }
     u32 slots = heap_alloc(3520);
-    mem_w32(kSlots88, slots);
+    mem_w32(A_TEXT_POOL, slots);
     for (s32 i = 0; i < 40; i++) {
         mem_w32(slots + 88u * (u32)i + 80, 0);
         mem_w32(slots + 88u * (u32)i + 84, 0);
@@ -87,7 +87,7 @@ void texts_free() {
         if (mem_u32(text + 0) != 0)
             text_release(text);  // 0x8000A1BC (nm_main_text_objects); clears +0 / +4, reloaded *0x80091C84 each pass
     }
-    heap_free(mem_u32(kSlots88));
+    heap_free(mem_u32(A_TEXT_POOL));
     heap_free(mem_u32(kTexts));
 }
 

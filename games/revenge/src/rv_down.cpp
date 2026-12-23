@@ -232,7 +232,7 @@ void state_84_spin_dazed_opponent_defender() {
 
 // N64 0x800A9290: entry step of the lying-defender states.
 // No Mercy: lying_anim_settle (0x8013026C).
-// - The list test is written inline (No Mercy calls dazed_turn_target).
+// - The list test is written inline (No Mercy calls lying_anim_check).
 // - The run-again bit is flags_lo 0x10000000 (No Mercy flags88 RunAgain).
 // - The pose's animation comes from 0x800E3262 + 2 * end pose (No Mercy 0x8014DA98). 0x800E3262 + 2 * 7
 //   is 0x800E3270, so the list tested first is this same table from pose 7 (the first lying pose) on.
@@ -641,23 +641,21 @@ void state_33_pick_up_downed_opponent_defender_body() {
     }
 }
 
-// N64 0x800C8188: the cover from standing (paired with the opponent's state_flags).
-// No Mercy: state_42_cover_from_standing (0x80112FE0). Four steps, not seven:
+// N64 0x800C8188: flipping a downed opponent over (paired with 0x31, by state_flags); no pin follows.
+// No Mercy: state_36_flip_downed_opponent_attacker (0x80111AF0). Four steps, not five:
 // - the walk is 4025;
-// - the spot and the turn per side are written in the code (no tables: (0, -130) / 0,
+// - the spot and the turn per side are written in the code (no table: (0, -130) / 0,
 //   (-100, -25) / 1024, (0, 150) / 2048, (100, -25) / -1024);
-// - bounds with 2.0 and mask 2 (No Mercy 4.0, 0xFFFFE);
 // - after the walk it waits for the animation's end and plays 3947 + 2 * dir (3939 + 2 * dir face down)
-//   with state_flags 0x01;
+//   with state_flags 0x01 (No Mercy crouches first, 12168, and picks the side again);
 // - step 3 on the second-to-last frame unpairs (pair_slot -1, flags_lo 0x40000000) and goes to state
-//   0x2B;
-// - no turn-over, no move_table_break.
+//   0x2B (No Mercy runs the move's events).
 // Steps:
 // - Step 0: 4025 (mode 3).
 // - Step 1: the side (cover_side_pick -> dir), the spot beside the opponent turned by its facing, the
 //   facing to turn to (per-slot 0x800EB530); face down: the spot negated and the facing + 2048; the
 //   walk plan (per-slot 0x800FACF8).
-// - Step 2: walks and turns (113 a frame); both done and the animation over: the cover animation (mode
+// - Step 2: walks and turns (113 a frame); both done and the animation over: the flip's animation (mode
 //   2), state_flags 0x01.
 // - Step 3: bounds; with one frame left unpairs, anim_end_apply and state 0x2B.
 void state_30_flip_downed_opponent_attacker_body() {
@@ -787,7 +785,7 @@ void state_31_flip_downed_opponent_defender_body() {
 }
 
 // N64 0x800C9AC0: which side of a lying wrestler `angle` (the approacher's facing to it) comes from: 0
-// head-on (within 512 of its facing), 2 from behind (1537 or more off), else 3 / 1 by the sign; the
+// from behind (within 512 of its facing), 2 from in front (1537 or more off), else 3 / 1 by the sign; the
 // sides swap by two for one lying face down (flags_lo 0x200000).
 // No Mercy: cover_side_pick (0x800EBCA8). The face-down bit is flags_lo 0x200000 (No Mercy flags8a
 // 0x01); otherwise no difference found.
@@ -817,11 +815,11 @@ s32 cover_side_pick(Wrestler *lying, s32 angle) {
 //   into step 1.
 // - Step 1: mash results 1 / 3 take 1 / 2 more, the stick holds the time at 1 (not 0), the kick-out
 //   stamps move 19 and calls apply_damage (no spirit exchange), the hold damage comes at 31 frames, the
-//   rope break has no guest-referee branch and shows the pin count (hud_submission_message), a kick-out
+//   rope break has no guest-referee branch and shows the rope break (hud_submission_message), a kick-out
 //   under rule 0x20 is counted per slot.
 // - Step 2 follows the attacker (pair_follow), has no falls-counted branch and ends in 0x2B with
 //   flags_hi 0x800000 or in wrestler_settle_pose.
-// - Step 3 is 4038 with the roller's hit, no 1.25 factor and no flags.
+// - Step 3 is 4038 with the diver's hit, no 1.25 factor and no flags.
 // - Step 4 restarts at step 0 with the rerun bit, not state_counter 0x01.
 // Steps:
 // - Step 0: flags_hi 0x4000; the attacker's animation + 1 in 0x39, else its move animation 1; the hold
@@ -831,7 +829,7 @@ s32 cover_side_pick(Wrestler *lying, s32 angle) {
 //   0x02); the hold's damage every 31 frames in 0x3F; the rope break (state_flags 0x04) under rule 0x02
 //   off the floor; the attacker's end bits (0x20) start the end animation (mode 6).
 // - Step 2: follows the attacker; at the end the settle (0x2B) or wrestler_settle_pose.
-// - Step 3 (the roll-up): 4038, the roller's hit.
+// - Step 3 (a dive landed on the pin): 4038, the diver's hit.
 // - Step 4: turns a quarter from the attacker's facing, then step 0 again.
 void state_39_pin_defender_body() {
     Wrestler *w = g_cur_wrestler;
@@ -1720,7 +1718,7 @@ s16 get_up_anim(Wrestler *w) {
             anim -= 2;
     } else {
         s32 variant;
-        // s16 per slot at 0x800FAF50 (No Mercy's finisher_heat); the slot is not checked
+        // s16 per slot at 0x800FAF50 (No Mercy's last_damage); the slot is not checked
         s16 heat = 0;
         if (w->state != state::CrouchAfterGetUp)  // 0x42 (No Mercy's 0x4F GetUp)
             heat = mem_s16(A_LAST_HEALTH_CHANGE + (u32)((s32)(s8)w->slot * 2));
@@ -1825,7 +1823,7 @@ s16 escape_time(Wrestler *w, Wrestler *o, s32 kind) {
     case 0: {
         if (w->flags_lo & flags_lo::FinisherMode)
             return 0;
-        // s16 per slot at 0x800FAF50 (No Mercy's finisher_heat); the slot (lb) is not checked
+        // s16 per slot at 0x800FAF50 (No Mercy's last_damage); the slot (lb) is not checked
         s32 base = mem_s16(A_LAST_HEALTH_CHANGE + 2u * (u32)(s32)(s8)w->slot) * 3 + 180;
         s32 vitality = ((s32)w->health + (s32)w->spirit) / 2;
         s32 down_penalty = (s32)w->down_count * 80;

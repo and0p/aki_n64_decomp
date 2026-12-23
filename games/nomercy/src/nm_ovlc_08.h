@@ -28,7 +28,7 @@ s32 prompt_text_buttons(s32 text, s32 unused, s32 right); // 0x801104A0 (+ fragm
 // ovl_c (0x80106760 on)
 s32 ovlc_801091F0();                                    // 0x801091F0: the game mode byte 0x800A9578 (s8)
 s32 ovlc_8010DAF8(u32 item, s32 code, s32 arg);         // 0x8010DAF8: handles menu event code 1024-1124 (enters a screen, sets the game mode); returns the next code
-s32 ovlc_8010AD10(s32 entrant);                         // 0x8010AD10: entrant's u8 +3 (0x800A95A3 + 12 * entrant): its controller (0 = CPU, else decomp + 1, as read here)
+s32 ovlc_8010AD10(s32 entrant);                         // 0x8010AD10: entrant's u8 +3 (0x800A95A3 + 12 * entrant): its controller (0 = CPU, else port + 1, as read here)
 s32 ovlc_8010ADC4(u32 entrant);                         // 0x8010ADC4: entrant's s16 +0 (roster word), 0 for entrant >= 50
 s32 ovlc_8010ADF4(u32 entrant);                         // 0x8010ADF4: entrant's u8 +2 (name bank), 0 for entrant >= 50
 u32 ovlc_8010BDF0(s32 n);                               // 0x8010BDF0: walks the 4 counts at 0x8009ED24: (bucket & 3) << 8 | start of n's bucket

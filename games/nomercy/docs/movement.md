@@ -35,7 +35,7 @@ Every frame, in this order (the first that acts ends the frame):
 11. `input_apron_dpad` (at the end of the apron, the d-pad held along it for 9 frames: the walk round the corner, 0x02).
 12. **Only with a d-pad direction held**: `input_climb_turnbuckle`, `input_apron_moves`, `input_c_up`
     (climb / exit / table / tag by zone flags), `input_weapon_grab` (C-left at the steps or crowd),
-    `input_weapon_grab_zone`, `cage_climb_check`.
+    `input_weapon_grab_zone`, `cage_shake_check`.
 13. Always: `input_run` (C-down: the run, or the hop 0x9E `LeapOverDownedOpponent` over a downed wrestler right ahead; the state was `LeapfrogRunner` until 2026-12-20), `input_r` (R held: the block and its special cases, `strikes.md`; this was `input_strike`, but it tests R, not B), `input_a`,
     `input_b` (B: the strike, the ground attack, the break-up; `input_cup_opponent` until 2026-12-20), `input_l` (L: evade, counters), `input_c_left_held`
     (C-left: the weapon use, moves at a downed, dazed or corner-slumped opponent, the guest referee's calls),
@@ -74,7 +74,7 @@ the button checks run in a fixed priority: C-down, R, A, B, L, C-left, tag (C-up
 - With flags8a 0x20 (set on walking, without a weapon, into a dazed opponent, state 0x32, within 22 angle
   units of straight ahead), the d-pad within 256 of the facing and the opponent still dazed, the step is
   halved and both wrestlers move together.
-- When the wrestler stands on the turnbuckle / cage (location 0x400) `walk_move` runs instead
+- When the wrestler is up on the cage wall (location 0x400) `walk_move` runs instead
   (code 2026-11-02): its speeds come from `walk_vector` (pairs at 0x801451D0, {normal, finisher mode}),
   forward lowered by (4 - spirit / 20) steps outside finisher mode and the whole vector scaled by the
   legs' condition; animations 12807 + kind (12814 + in finisher mode) or 12818 + spirit level forward;
@@ -180,8 +180,8 @@ What the run can turn into:
 | A at a run's end, `run_corner_stop` | 0x78 (`state_78_running_move`, move 278) |
 | A running along the apron at an opponent on the floor (trait attrs +0x38 0x10000) | 0x76 (a dive off the apron) |
 | B at a downed opponent in the same place | `run_attack_input`: a running attack on the downed opponent |
-| whipped on the floor into the barricade, the announce table, the steps, the ring's side or some backstage walls | 0x15 (`state_15_run_into_corner`, 12003 / 12005) |
-| a quick stop and turn | 0x19 (12055) |
+| whipped on the floor into the barricade, the announce table, the steps, the ring's side or some backstage walls | 0x15 (`state_15_run_into_wall`, 12003 / 12005) |
+| whipped into a ring corner after the B / L / R reversal (flags86 0x400): a quick turn to a stop | 0x19 (12055) |
 | over a wrestler dodging it with L (0x1D) | 0x1E (a hop over, 11978) |
 | whipped on the floor into the ring's side near one of its corners | 0x16 (falling as if knocked out, 12625) |
 | shoulder first | 0x07 (`state_07_running_shoulder_block`, 15256; RAM) |
@@ -223,9 +223,12 @@ scanning its users): +0x00 / +0x04 / +0x06 / +0x0A positions the CPU walks to fo
 **+0x24** an s16 used as a direction or place id (`area_change`, `input_c_up`, `lockup_place_move`, the
 shove, the climbs); **+0x26** the d-pad directions that do something here (the d-pad bits 0x0100-0x0800,
 plus 0x02-0x20 and 0x1000 / 0x2000: tested by `input_c_up`, `input_apron_moves`, the weapon grabs, the
-cage checks and `lockup_place_move`); **+0x28** what the zone offers (bits 0x01-0x400: tested by the same
-input functions and `run_start`: the ring steps, the tables, the crowd, the cage, the apron sides). The
-exact name of each bit needs the per-zone data dumped against the arena (low priority).
+cage checks and `lockup_place_move`); **+0x28** what the zone offers (named from the code
+that tests each bit and the ROM's walls, 2026-12-21): 0x01 a whipped runner into it goes to 0x15 / 0x16 (ringside and
+some backstage walls); 0x02 a full-height wall (0x35 / 0x2D); 0x04 a way down or out; 0x08 a way up or in; 0x20
+something to take with C-left (the crowd's weapons, the ring steps, two boxes in area 24); 0x40 an edge a loose object
+can be picked up over (0x91); 0x80 an edge for the lock-up's place moves; 0x100 a whip can slam a head into it; 0x200 a
+way to another area; 0x400 the edge of a raised place or a backstage ledge (0xC1).
 
 ## Staying inside (`keep_in_bounds`, 0x8012CB8C)
 
@@ -234,7 +237,7 @@ The wrestler's radius is half its joint spread, or 30 on the apron, on the cage 
 change) or by location: ring 0x80146BF0; apron by ring zone (0x8014D390); floor by zone and area (0x8014D290 + 16 ×
 area, backstage areas from g_arena 10); 0x40 0x80147E20; 0x80 0x8014BC8C; 0x100 0x8014B704; the cage
 wall (0x400) by zone (0x8014D3A0); otherwise 0x8014C500. Each set is a list of groups of wall quads;
-the wrestler is tested against each as a sphere (`run_step_corner`). The touched wall with the least overlap
+the wrestler is tested against each as a sphere (`sphere_touches_wall`). The touched wall with the least overlap
 pushes it back, then the same among the others.
 `keep_in_bounds_pair` does the same for two wrestlers in a paired move.
 
@@ -242,7 +245,7 @@ pushes it back, then the same among the others.
 from the ROM). A set is a 0-ended list of pointers to **groups**; a group is a (first, last) pair of
 consecutive **walls**; walls are 48 bytes: four s16 corner points (x, y, z; 24 bytes), a normal (3 floats,
 zero in the ROM, filled in at run time), +0x24 a u16 wall id, +0x26 two type bytes, +0x28 flags (0x0094
-on the ropes), and +0x2C the next-wall link (filled at run time). `run_step_corner` tests the wrestler as
+on the ropes), and +0x2C the next-wall link (filled at run time). `sphere_touches_wall` tests the wrestler as
 a sphere: the plane distance minus the radius, then whether the pushed point lies inside the quad
 (`quad_contains_point`, radius × 0.98) or near its first two corners; the hit with the least overlap pushes it back by
 that overlap.

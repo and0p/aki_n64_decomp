@@ -237,7 +237,8 @@ void hit_flash(Wrestler *w, s32 op) {
 // - 1: every 120 frames drift toward 50 (+3 below 31, +2 below 50, -1 above 50), or -8 (to at
 //   least 1) while flags5c 0x20 is set on w and clear on its opponent.
 // - 2: the meter modes' countdown (expiry: empty -> 40, SPECIAL -> 70, finisher -> 60).
-// - 3: a mode loses 60 frames.
+// - 3 (from the move damage, on the defender): SPECIAL or finisher mode (flags_ee 0x0E) loses 60 frames, not
+//   the empty mode.
 // - 4: empty for 300 frames.
 // - 5: the taunt (SPECIAL -> finisher mode for 600 frames, returns 1).
 // - 6: adds flags_ee 0x08 for 300 frames under conditions.

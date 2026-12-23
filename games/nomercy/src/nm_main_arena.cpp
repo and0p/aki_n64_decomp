@@ -2,6 +2,7 @@
 // arena_select between the ring set and the backstage areas) and the ring set itself: building its render nodes
 // (ring_build), the per-frame ring bounce, part draw kinds and cage fade / shake (ring_tick), and freeing it
 // (ring_free).
+#include "nm_globals.h"
 #include "nm_funcs.h"
 #include "nm_main_arena.h"
 #include "nm_libultra.h"
@@ -23,62 +24,15 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    // Ring set: 25 render nodes of 220 bytes (14 in arena 30) and their 52-byte part records.
-    A_RING_NODES = 0x800785B0,     // node 0 the ring (bound to A_RING_OBJ), 1 (A_RING8_OBJ), 2 (A_RING2_OBJ), 3-12
-                                   // the ten single parts, then 4 sides x 3 parts (14 nodes in arena 30: 0, 1, 12)
     A_RING_PARTS = 0x80079B30,     // the matching part records (stride 52)
-    A_RING_DL = 0x8007A044,        // u32: scenery_object display list of A_RING_OBJ
-    A_RING_OBJ = 0x8007A048,       // 1 part (file 0x56C in a cage match, else 0x55D; palette 0x805)
-    A_RING8_DL = 0x8007A07C,       // u32: display list of A_RING8_OBJ
-    A_RING8_OBJ = 0x8007A080,      // 8 parts (files 0x800507C4 cage / 0x800507B4 not), palettes 0x800507D4[arena]
-    A_RING2_DL = 0x8007A220,       // u32: display list of A_RING2_OBJ
-    A_RING2_OBJ = 0x8007A228,      // 2 parts (files 0x56A 0x56B in a cage match, else 0x55B 0x55C; palettes 0x801 0x803)
-    A_PRIZE_NODE = 0x8007A290,     // the ladder match's prize node (g_match_type 0x100000)
-    A_PRIZE_DL = 0x8007A36C,       // u32: its display list (0 when there is none)
-    A_PRIZE_OBJ = 0x8007A370,      // 1 part: file 0x558, palette 0x7FF
     A_CAGE_NODES = 0x8007A3B0,     // 7 cage-wall nodes of 220
     A_CAGE_PARTS = 0x8007A9B8,     // their 7 part records
-    A_CAGE_NODE = 0x8007AB28,      // the node bound to the cage object
-    A_CAGE_DL = 0x8007AC04,        // u32: the cage object's display list; nonzero = a cage is built
-    A_CAGE_OBJ = 0x8007AC08,       // 1 part: file 0x4EE, palette 0x7F5
     // Ring bounce: the ring node's y translation springs toward a target that flips and decays.
     A_BOUNCE_TARGET = 0x8007D780,  // f32
-    A_BOUNCE_Y = 0x8007D784,       // f32: ring node 0's y translation
-    A_BOUNCE_STEP = 0x8007D788,    // f32: added to A_BOUNCE_Y per frame
-    A_RING_NODE_N = 0x8007D790,    // u32: ring nodes built (25, or 14 in arena 30); ring_free frees this many
-    A_CAGE_SHAKE = 0x8007D794,     // s16: frames of cage shake left
-    A_RING_BUILT = 0x8007D796,     // s8: the ring set is built
-    A_AREA_BUILT = 0x8007D797,     // s8: a backstage area is built
-    A_RING_ARENA = 0x8007D798,     // s16: the arena the ring set was built for (30: the reduced set)
-    A_CAGE_LATCH = 0x8007D79C,     // u32: set in context 1 once cage_wall_climber_near returns 2 (cleared by ring_build)
-    A_RING_FRAMES = 0x8007D7A0,    // u32: ring_tick calls since ring_build
     A_CAGE_ALPHA = 0x8005089C,     // u8: the cage alpha last given to mesh_vtx_tiers
     A_CAGE_SHAKE_Y = 0x8005089D,   // s8: the shake last given to mesh_vtx_tiers
-    A_CONTEXT = 0x80097FD8,        // u8: the game's context; 1 in a match, 3 in ovl_b (story, entrances)
-    A_CARRY_SLOT = 0x8009FDE0,     // u16: 1 + the slot drawn with the height offset A_CARRY_Y, 0 none
-    A_CARRY_Y = 0x800A9352,        // s16: that slot's height offset (model_animate)
-    A_AREA_VECS = 0x80050690,      // 16 bytes per backstage area (id - 10): four floats (x, y, z, w)
-    // ring_build's tables (s16 file ids / u16 palette or texture ids), read from ROM data.
-    T_RING_FILES_CAGE = 0x80050044,   // 0x56C
-    T_RING_FILES = 0x80050040,        // 0x55D
-    T_RING_PALS = 0x80050048,         // 0x805
-    T_RING2_FILES_CAGE = 0x80050068,  // 0x56A 0x56B
-    T_RING2_FILES = 0x80050064,       // 0x55B 0x55C
-    T_RING2_PALS = 0x8005006C,        // 0x801 0x803
-    T_PART_FILES = 0x80050070,        // 10 x s16: 0x54E-0x557
-    T_PART_TEX = 0x80050084,          // 10 x u16: all 0x7FD
-    T_PRIZE_FILES = 0x80050098,       // 0x558
-    T_PRIZE_PALS = 0x8005009C,        // 0x7FF
-    T_SIDE_FILES = 0x800500A0,        // 3 x s16: 0x54B 0x54C 0x54D
-    T_SIDE_FILES_CAGE = 0x800500A8,   // 3 x s16: 0x569 0x54C 0x54D
-    T_SIDE_TEX = 0x800500B0,          // 3 x u16: 0x7F7 0x7F9 0x7FB
-    T_CAGE_FILES = 0x80050338,        // 7 x s16: 0x4EF-0x4F5
-    T_CAGE_TEX = 0x8005034C,          // 7 x u16: all 0x7F5
-    T_CAGE_OBJ_FILES = 0x80050348,    // 0x4EE
-    T_CAGE_OBJ_PALS = 0x8005035C,     // 0x7F5
-    T_RING8_FILES_CAGE = 0x800507C4,  // 8 x s16: 0x571-0x574, 0x56F 0x570, 0x56D 0x56E
-    T_RING8_FILES = 0x800507B4,       // 8 x s16: 0x565-0x568, 0x563 0x564, 0x561 0x562
-    T_RING8_PALS = 0x800507D4,        // u32 per arena (arena 30 reads entry 1): 0x80050360, 0x800503B4, ...
+    A_CLIMBER_SLOT = 0x8009FDE0,     // u16: 1 + the slot drawn with the height offset A_CLIMBER_Y, 0 none
+    A_CLIMBER_Y = 0x800A9352,        // s16: that slot's height offset (model_animate)
     A_U32_TO_F64 = 0x80055D20,        // f64 4294967296.0
     A_DEG90 = 0x80055D28,             // f64 90.0
     A_EPS = 0x80055D30,               // f64 0.1
@@ -134,40 +88,40 @@ void arena_tick() {
 void arena_free() {
     if (mem_s8(A_RING_BUILT) != 0)
         ring_free();
-    if (mem_s8(A_AREA_BUILT) != 0)
+    if (mem_s8(A_BACKSTAGE_BUILT) != 0)
         arena_scene_free();
     ropes_free();
 }
 
 // N64 0x8001B3E4: switches the arena to `id`.
 // - id 10 and up (a backstage area; also 30): arena_scenery_show(0), a stack copy of the area's four floats
-//   (0x80050690 + 16 x (id - 10)), the arena id = id; then arena_ring_load(id - 10, 1.0, copy), or, coming from a ring
+//   (0x80050690 + 16 x (id - 10)), the arena id = id; then backstage_switch(id - 10, 1.0, copy), or, coming from a ring
 //   with no area built yet, sets the area-built flag and builds it with backstage_build(id - 10, 1.0, copy).
 // - id under 10 (a ring): ropes_set_visible(1); from a ring, ring_arena_switch(id). From a backstage area,
-//   arena_ring_show(0), then ring_arena_switch(id) when the ring set is already built, else sets the flag and
+//   backstage_show(0), then ring_arena_switch(id) when the ring set is already built, else sets the flag and
 //   ring_build(id).
 void arena_select(s16 id) {
     if (id >= arena_id::FirstBackstage) {
         arena_scenery_show(0);
         const s16 area = (s16)(id - 10);
-        const u32 src = A_AREA_VECS + ((u32)(s32)area << 4);
+        const u32 src = A_BACKSTAGE_PLACES + ((u32)(s32)area << 4);
         f32 v[4];
         v[0] = mem_f32(src + 0);
         v[1] = mem_f32(src + 4);
         v[2] = mem_f32(src + 8);
         v[3] = mem_f32(src + 12);
         if (mem_s16(A_ARENA_ID) < arena_id::FirstBackstage) {
-            const s8 built = mem_s8(A_AREA_BUILT);
+            const s8 built = mem_s8(A_BACKSTAGE_BUILT);
             mem_w16(A_ARENA_ID, (u16)id);
             if (built != 0) {
-                arena_ring_load(area, 1.0f, v);
+                backstage_switch(area, 1.0f, v);
             } else {
-                mem_w8(A_AREA_BUILT, 1);
+                mem_w8(A_BACKSTAGE_BUILT, 1);
                 backstage_build(area, 1.0f, v);
             }
         } else {
             mem_w16(A_ARENA_ID, (u16)id);
-            arena_ring_load(area, 1.0f, v);
+            backstage_switch(area, 1.0f, v);
         }
         return;
     }
@@ -176,7 +130,7 @@ void arena_select(s16 id) {
         ring_arena_switch(id);
         return;
     }
-    arena_ring_show(0);
+    backstage_show(0);
     if (mem_s8(A_RING_BUILT) != 0) {
         ring_arena_switch(id);
         return;
@@ -199,7 +153,7 @@ void arena_select(s16 id) {
 // node_tree_update over the chain. Ladder match (0x100000): the prize object on node 0x8007A290 (+36 = 0, shown),
 // else that node hidden. Not arena 30: the 7 cage-wall nodes (0x8007A3B0; kinds 5, 5, 5, 3, 3, 3, 3, files
 // 0x4EF-0x4F5, +36 = 200) when the cage is loaded, else 7 empty hidden kind-4 nodes; the cage node 0x8007AB28 bound
-// to the cage object (kind 4) or hidden; clears 0x8007D79C; backdrop_build, arena_prop_build, crowd_fx_build and,
+// to the cage object (kind 4) or hidden; clears 0x8007D79C; backdrop_build, arena_prop_build, ringside_props_build and,
 // except in context 3 (story, entrances), flare_sprites_build. Finally zeroes the ring bounce, the node count
 // 0x8007D790 = 25 (14 in arena 30) and the frame counter 0x8007D7A0.
 void ring_build(s16 arena) {
@@ -208,33 +162,33 @@ void ring_build(s16 arena) {
     s16 tab = arena;          // s0: the palette-table index
     mem_w16(A_ARENA_ID, (u16)arena);
     mem_w16(A_RING_ARENA, (u16)arena);
-    mem_w16(A_CARRY_SLOT, 0);
-    mem_w16(A_CARRY_Y, 0);
+    mem_w16(A_CLIMBER_SLOT, 0);
+    mem_w16(A_CLIMBER_Y, 0);
     mem_w16(A_CAGE_SHAKE, 0);
     if (arena == arena_id::ReducedRing)
         tab = 1;
-    const u32 pal_slot = T_RING8_PALS + ((u32)(s32)tab << 2);
+    const u32 pal_slot = A_RING8_PALS + ((u32)(s32)tab << 2);
 
     if (g_match_type & match_type::Cage) {  // cage match
-        mem_w32(A_RING_DL, scenery_object(A_RING_OBJ, T_RING_FILES_CAGE, T_RING_PALS, 1));
-        mem_w32(A_RING8_DL, scenery_object(A_RING8_OBJ, T_RING8_FILES_CAGE, mem_u32(pal_slot), 8));
-        mem_w32(A_RING2_DL, scenery_object(A_RING2_OBJ, T_RING2_FILES_CAGE, T_RING2_PALS, 2));
-        const u32 cage = scenery_object(A_CAGE_OBJ, T_CAGE_OBJ_FILES, T_CAGE_OBJ_PALS, 1);
+        mem_w32(A_RING_DL, scenery_object(A_RING_PART, A_RING_FILES_CAGE, A_RING_PALS, 1));
+        mem_w32(A_RING8_DL, scenery_object(A_RING8_PARTS, A_RING8_FILES_CAGE, mem_u32(pal_slot), 8));
+        mem_w32(A_RING2_DL, scenery_object(A_RING2_PARTS, A_RING2_FILES_CAGE, A_RING2_PALS, 2));
+        const u32 cage = scenery_object(A_CAGE_PART, A_CAGE_FILES, A_CAGE_PALS, 1);
         mem_w32(A_CAGE_DL, cage);
         scenery_modes_dl(cage);
-        mesh_vtx_tiers(A_CAGE_OBJ, 255, 0);
+        mesh_vtx_tiers(A_CAGE_PART, 255, 0);
     } else {
-        mem_w32(A_RING_DL, scenery_object(A_RING_OBJ, T_RING_FILES, T_RING_PALS, 1));
-        mem_w32(A_RING8_DL, scenery_object(A_RING8_OBJ, T_RING8_FILES, mem_u32(pal_slot), 8));
+        mem_w32(A_RING_DL, scenery_object(A_RING_PART, A_RING_FILES, A_RING_PALS, 1));
+        mem_w32(A_RING8_DL, scenery_object(A_RING8_PARTS, A_RING8_FILES, mem_u32(pal_slot), 8));
         if (mem_s16(A_RING_ARENA) != arena_id::ReducedRing)
-            mem_w32(A_RING2_DL, scenery_object(A_RING2_OBJ, T_RING2_FILES, T_RING2_PALS, 2));
+            mem_w32(A_RING2_DL, scenery_object(A_RING2_PARTS, A_RING2_FILES, A_RING2_PALS, 2));
         mem_w32(A_CAGE_DL, 0);
     }
 
     // Node 0: the ring object.
     node_sprite_init(node, part, 6, 0.0f, 0.0f, 0.0f);
     part += PART_SIZE;
-    node_bind_model(node, A_RING_OBJ, mem_u32(A_RING_DL), 0);
+    node_bind_model(node, A_RING_PART, mem_u32(A_RING_DL), 0);
     draw_list_add_unique(node);
     node_rec_f36(node, 0.0f);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
@@ -242,7 +196,7 @@ void ring_build(s16 arena) {
 
     // Node 1: the 8-part object.
     node_sprite_init(node, part, 6, 0.0f, 0.0f, 0.0f);
-    node_bind_model(node, A_RING8_OBJ, mem_u32(A_RING8_DL), 0);
+    node_bind_model(node, A_RING8_PARTS, mem_u32(A_RING8_DL), 0);
     draw_list_add_unique(node);
     node_rec_f36(node, 150.0f);
     mem_w32(node + NODE_NEXT, node + NODE_SIZE);
@@ -253,14 +207,14 @@ void ring_build(s16 arena) {
         // Node 2: the 2-part object.
         node_sprite_init(node, part, 0, 0.0f, 0.0f, 0.0f);
         part += PART_SIZE;
-        node_bind_model(node, A_RING2_OBJ, mem_u32(A_RING2_DL), 0);
+        node_bind_model(node, A_RING2_PARTS, mem_u32(A_RING2_DL), 0);
         draw_list_add_unique(node);
         node_rec_f36(node, 400.0f);
         mem_w32(node + NODE_NEXT, node + NODE_SIZE);
         node += NODE_SIZE;
         // Nodes 3-12: single parts, each chained to the next by node_setup_part's w2.
-        u32 files = T_PART_FILES;  // s4
-        u32 tex = T_PART_TEX;      // s5
+        u32 files = A_RING_PART_FILES;  // s4
+        u32 tex = A_RING_PART_PALS;      // s5
         for (u32 i = 0; i < 10; i++) {
             node_sprite_init(node, part, 0, 0.0f, 0.0f, 0.0f);
             const u32 next = node + NODE_SIZE;
@@ -283,9 +237,9 @@ void ring_build(s16 arena) {
         if ((s32)side < 0)
             d = d + mem_f64(A_U32_TO_F64);
         mtx_rotate_y(rot, (f32)(d * mem_f64(A_DEG90)));
-        u32 tex = T_SIDE_TEX;              // fp
-        u32 files = T_SIDE_FILES;          // s7
-        u32 files_cage = T_SIDE_FILES_CAGE;  // s6
+        u32 tex = A_RING_SIDE_PALS;              // fp
+        u32 files = A_RING_SIDE_FILES;          // s7
+        u32 files_cage = A_RING_SIDE_FILES_CAGE;  // s6
         for (u32 k = 0; k < 3; k++) {
             const u32 next = node + NODE_SIZE;
             node_sprite_init(node, part, 3, 0.0f, 0.0f, 0.0f);
@@ -315,9 +269,9 @@ void ring_build(s16 arena) {
     node_init(A_PRIZE_NODE, 0, 0.0f, 0.0f, 0.0f);
     u8 prize_kind;
     if (g_match_type & match_type::Ladder) {
-        const u32 dl = scenery_object(A_PRIZE_OBJ, T_PRIZE_FILES, T_PRIZE_PALS, 1);
+        const u32 dl = scenery_object(A_PRIZE_PART, A_PRIZE_FILES, A_PRIZE_PALS, 1);
         mem_w32(A_PRIZE_DL, dl);
-        node_bind_model(A_PRIZE_NODE, A_PRIZE_OBJ, dl, 0);
+        node_bind_model(A_PRIZE_NODE, A_PRIZE_PART, dl, 0);
         draw_list_add_unique(A_PRIZE_NODE);
         node_rec_f36(A_PRIZE_NODE, 0.0f);
         mem_w32(A_PRIZE_NODE + NODE_NEXT, 0);
@@ -335,8 +289,8 @@ void ring_build(s16 arena) {
         node = A_CAGE_NODES;
         part = A_CAGE_PARTS;
         if (mem_u32(A_CAGE_DL) != 0) {
-            u32 files = T_CAGE_FILES;  // s4
-            u32 tex = T_CAGE_TEX;      // s5
+            u32 files = A_CAGE_WALL_FILES;  // s4
+            u32 tex = A_CAGE_WALL_PALS;      // s5
             for (u32 i = 0; i < 7; i++) {
                 const s8 kind = i < 3 ? 5 : 3;
                 node_sprite_init(node, part, kind, 0.0f, 0.0f, 0.0f);
@@ -369,7 +323,7 @@ void ring_build(s16 arena) {
         node_init(A_CAGE_NODE, 0, 0.0f, 0.0f, 0.0f);
         const u32 cage = mem_u32(A_CAGE_DL);
         if (cage != 0) {
-            node_bind_model(A_CAGE_NODE, A_CAGE_OBJ, cage, 0);
+            node_bind_model(A_CAGE_NODE, A_CAGE_PART, cage, 0);
             const u32 rec = mem_u32(A_CAGE_NODE + NODE_REC);
             mem_w8(A_CAGE_NODE + NODE_KIND, 4);
             mem_wf32(rec + 36, 0.0f);
@@ -379,22 +333,22 @@ void ring_build(s16 arena) {
             mem_w8(A_CAGE_NODE + NODE_KIND, mem_u8(A_CAGE_NODE + NODE_KIND) | 0x80);
         }
         node_tree_update(A_CAGE_NODE);
-        mem_w32(A_CAGE_LATCH, 0);
+        mem_w32(A_CAGE_CLIMBER_SEEN, 0);
     }
 
     mem_w32(A_BOUNCE_TARGET, 0);
-    mem_w32(A_BOUNCE_Y, 0);
-    mem_w32(A_BOUNCE_STEP, 0);
+    mem_w32(A_RING_BOUNCE_Y, 0);
+    mem_w32(A_RING_BOUNCE_STEP, 0);
     u32 count = 14;
     if (mem_s16(A_RING_ARENA) != arena_id::ReducedRing) {
         backdrop_build();
         arena_prop_build();
-        crowd_fx_build();
+        ringside_props_build();
         if (mem_u8(A_CONTEXT) != 3)
             flare_sprites_build();
         count = 25;
     }
-    mem_w32(A_RING_NODE_N, count);
+    mem_w32(A_RING_NODE_COUNT, count);
     mem_w32(A_RING_FRAMES, 0);
 }
 
@@ -415,26 +369,26 @@ void ring_build(s16 arena) {
 //    clears the last alpha; otherwise, when the alpha or shake changed, the node is shown and mesh_vtx_tiers(cage,
 //    alpha, previous shake), the alpha rising at most 8 per frame outside context 3.
 // 4. Not arena 30: node_tree_update over the cage walls and node (cage match) and the prize (ladder match); then
-//    backdrop_animate, arena_prop_update, crowd_fx_tick, and outside context 3 glare_update. The frame counter
+//    backdrop_animate, arena_prop_update, ringside_props_tick, and outside context 3 glare_update. The frame counter
 //    0x8007D7A0 counts up.
 void ring_tick() {
     u32 alpha = 255;  // s4
     const f64 eps = mem_f64(A_EPS);
     {
         const f32 target = mem_f32(A_BOUNCE_TARGET);
-        const f32 y = mem_f32(A_BOUNCE_Y);
+        const f32 y = mem_f32(A_RING_BOUNCE_Y);
         if (eps < (f64)absf_b(target - y)) {
-            mem_wf32(A_BOUNCE_Y, mem_f32(A_BOUNCE_Y) + mem_f32(A_BOUNCE_STEP));
+            mem_wf32(A_RING_BOUNCE_Y, mem_f32(A_RING_BOUNCE_Y) + mem_f32(A_RING_BOUNCE_STEP));
         } else {
             const f32 t = (f32)(-((f64)mem_f32(A_BOUNCE_TARGET) * mem_f64(A_BOUNCE_DECAY)));
             mem_wf32(A_BOUNCE_TARGET, t);
             if ((f64)absf_b(t) < eps) {
                 mem_w32(A_BOUNCE_TARGET, 0);
-                mem_w32(A_BOUNCE_Y, 0);
-                mem_w32(A_BOUNCE_STEP, 0);
+                mem_w32(A_RING_BOUNCE_Y, 0);
+                mem_w32(A_RING_BOUNCE_STEP, 0);
             } else {
-                const f32 diff = mem_f32(A_BOUNCE_TARGET) - mem_f32(A_BOUNCE_Y);
-                mem_wf32(A_BOUNCE_STEP, (f32)((f64)diff * mem_f64(A_ARENA_SIXTH)));
+                const f32 diff = mem_f32(A_BOUNCE_TARGET) - mem_f32(A_RING_BOUNCE_Y);
+                mem_wf32(A_RING_BOUNCE_STEP, (f32)((f64)diff * mem_f64(A_ARENA_SIXTH)));
             }
         }
     }
@@ -460,7 +414,7 @@ void ring_tick() {
             mem_w8(A_PRIZE_NODE + NODE_KIND, mem_u8(A_PRIZE_NODE + NODE_KIND) | 0x80);
     }
 
-    mtx_set_translation(ring_node(0) + NODE_MTX, 0.0f, mem_f32(A_BOUNCE_Y), 0.0f);
+    mtx_set_translation(ring_node(0) + NODE_MTX, 0.0f, mem_f32(A_RING_BOUNCE_Y), 0.0f);
     node_tree_update(A_RING_NODES);
 
     if (mem_u32(A_CAGE_DL) != 0) {
@@ -472,8 +426,8 @@ void ring_tick() {
         if (ctx == 1) {
             const s32 pos = cage_wall_climber_near();
             if (pos == 2)
-                mem_w32(A_CAGE_LATCH, ctx);  // 1
-            if (mem_u32(A_CAGE_LATCH) != 0 || pos != 0) {
+                mem_w32(A_CAGE_CLIMBER_SEEN, ctx);  // 1
+            if (mem_u32(A_CAGE_CLIMBER_SEEN) != 0 || pos != 0) {
                 sp16 = 0.0f;
                 for (u32 i = 0; (i & 0xFFFF) < 4; i++) {
                     const f32 h = g_models[i & 0xFFFF].joint[0].pt_a_world.y;  // 0x800A1204 + 2852 x i
@@ -489,7 +443,7 @@ void ring_tick() {
                     sp20 = 0.0f;
                 else if (mem_f64(A_ONE) < (f64)fade)
                     sp20 = 1.0f;
-                if (mem_u32(A_CAGE_LATCH) == 0) {
+                if (mem_u32(A_CAGE_CLIMBER_SEEN) == 0) {
                     // trunc.w.s with the unsigned fix-up at 2^31.
                     const f32 a = sp20 * 255.0f;
                     if (2147483648.0f <= a)
@@ -506,7 +460,7 @@ void ring_tick() {
 
         // Cage shake: the wall nodes at y -2 / +2 by bit 1 of the remaining frames.
         s32 shake = 0;  // s3
-        mem_w16(A_CARRY_Y, 0);
+        mem_w16(A_CLIMBER_Y, 0);
         const s16 frames = mem_s16(A_CAGE_SHAKE);
         if (frames != 0) {
             shake = ((frames & 2) << 1) - 2;
@@ -518,14 +472,14 @@ void ring_tick() {
             }
             mem_w16(A_CAGE_SHAKE, (u16)(mem_u16(A_CAGE_SHAKE) - 1));
             const u16 on = slots_on_cage_wall();  // the slots on the cage wall
-            mem_w16(A_CARRY_SLOT, on);
+            mem_w16(A_CLIMBER_SLOT, on);
             if (on & 1)
-                mem_w16(A_CARRY_SLOT, 1);
+                mem_w16(A_CLIMBER_SLOT, 1);
             else if (on & 2)
-                mem_w16(A_CARRY_SLOT, 2);
+                mem_w16(A_CLIMBER_SLOT, 2);
             // Slots 2 / 3 alone leave the raw mask (4, 8, 12) in 0x8009FDE0.
-            if (mem_u16(A_CARRY_SLOT) != 0)
-                mem_w16(A_CARRY_Y, (u16)(s16)(s8)shake);
+            if (mem_u16(A_CLIMBER_SLOT) != 0)
+                mem_w16(A_CLIMBER_Y, (u16)(s16)(s8)shake);
         }
 
         const u8 a8 = (u8)alpha;
@@ -539,7 +493,7 @@ void ring_tick() {
                 if (mem_u8(A_CONTEXT) != 3 && (s32)(last + 8) < (s32)a8)
                     alpha = (u32)last + 8;
                 // The shake passed is the previous frame's (read before the store below).
-                mesh_vtx_tiers(A_CAGE_OBJ, (u8)alpha, mem_s8(A_CAGE_SHAKE_Y));
+                mesh_vtx_tiers(A_CAGE_PART, (u8)alpha, mem_s8(A_CAGE_SHAKE_Y));
                 mem_w8(A_CAGE_ALPHA, (u8)alpha);
                 mem_w8(A_CAGE_SHAKE_Y, (u8)shake);
             }
@@ -555,7 +509,7 @@ void ring_tick() {
             node_tree_update(A_PRIZE_NODE);
         backdrop_animate();
         arena_prop_update();
-        crowd_fx_tick();
+        ringside_props_tick();
         if (mem_u8(A_CONTEXT) != 3)
             glare_update();
     }
@@ -565,27 +519,27 @@ void ring_tick() {
 // N64 0x8001C484: frees the ring set: node_buffers_free on the 0x8007D790 ring nodes and their part records (the
 // count re-read each pass), the ring and 8-part objects (scenery_object_free, lists cleared), the prize object when
 // loaded. Not arena 30: the 2-part object; with a cage, the 7 cage-wall nodes and the cage object; then
-// backdrop_free, arena_prop_free, crowd_fx_free and, except in context 3 (story, entrances), glare_free. Does not clear
+// backdrop_free, arena_prop_free, ringside_props_free and, except in context 3 (story, entrances), glare_free. Does not clear
 // the built flag 0x8007D796.
 void ring_free() {
     u32 node = A_RING_NODES;
     u32 part = A_RING_PARTS;
-    for (u32 i = 0; i < mem_u32(A_RING_NODE_N); i++) {
+    for (u32 i = 0; i < mem_u32(A_RING_NODE_COUNT); i++) {
         node_buffers_free(node, part);
         part += PART_SIZE;
         node += NODE_SIZE;
     }
-    scenery_object_free(A_RING_OBJ, mem_u32(A_RING_DL), 1);
+    scenery_object_free(A_RING_PART, mem_u32(A_RING_DL), 1);
     mem_w32(A_RING_DL, 0);
-    scenery_object_free(A_RING8_OBJ, mem_u32(A_RING8_DL), 8);
+    scenery_object_free(A_RING8_PARTS, mem_u32(A_RING8_DL), 8);
     mem_w32(A_RING8_DL, 0);
     if (mem_u32(A_PRIZE_DL) != 0) {
-        scenery_object_free(A_PRIZE_OBJ, mem_u32(A_PRIZE_DL), 1);
+        scenery_object_free(A_PRIZE_PART, mem_u32(A_PRIZE_DL), 1);
         mem_w32(A_PRIZE_DL, 0);
     }
     if (mem_s16(A_RING_ARENA) == arena_id::ReducedRing)
         return;
-    scenery_object_free(A_RING2_OBJ, mem_u32(A_RING2_DL), 2);
+    scenery_object_free(A_RING2_PARTS, mem_u32(A_RING2_DL), 2);
     mem_w32(A_RING2_DL, 0);
     if (mem_u32(A_CAGE_DL) != 0) {
         node = A_CAGE_NODES;
@@ -595,12 +549,12 @@ void ring_free() {
             part += PART_SIZE;
             node += NODE_SIZE;
         }
-        scenery_object_free(A_CAGE_OBJ, mem_u32(A_CAGE_DL), 1);
+        scenery_object_free(A_CAGE_PART, mem_u32(A_CAGE_DL), 1);
         mem_w32(A_CAGE_DL, 0);
     }
     backdrop_free();
     arena_prop_free();
-    crowd_fx_free();
+    ringside_props_free();
     if (mem_u8(A_CONTEXT) != 3)
         glare_free();
 }

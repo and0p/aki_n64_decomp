@@ -54,7 +54,7 @@ void state_64_counter_strike(WrestlerCtx *ctx) {
         }
         wrestler_start_move(w, slot, move_id);
         wrestler_move_pos_to_pelvis(w);
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->state_step++;
         return;
     }
@@ -86,7 +86,7 @@ void state_65_strike_countered(WrestlerCtx *ctx) {
             wrestler_set_step(w, 2);
             return;
         }
-        wrestler_set_anim(w, anim_style(o, 1), 2);
+        wrestler_set_anim(w, move_anim_id(o, 1), 2);
         pair_scripted_place(w, o);
         w->state_step++;
         [[fallthrough]];
@@ -216,7 +216,7 @@ void state_69_catch_holder(WrestlerCtx *ctx) {
             w->state_flags |= 4;
         return;
     case 3:
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->state_step++;
         return;
     case 4:
@@ -270,7 +270,7 @@ void state_6A_catch_held(WrestlerCtx *ctx) {
         return;
     }
     case 3:
-        wrestler_set_anim(w, anim_style(o, 1), 2);
+        wrestler_set_anim(w, move_anim_id(o, 1), 2);
         w->state_step++;
         return;
     case 4:
@@ -319,7 +319,7 @@ void state_88_catch_flyer(WrestlerCtx *ctx) {
             w->flags78 |= flags78::Rear;
         }
         wrestler_start_move(w, ctx->slot, move_id);
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         stats_count(w, o, hit_stat::Landed);
         pair_scripted_place(w, nullptr);
         w->state_step++;
@@ -337,9 +337,9 @@ void state_89_caught_flying(WrestlerCtx *ctx) {
     Wrestler *o = ctx->rec_a;
     if (w->state_step == 0) {
         if (o->flags78 & flags78::CatchInPlace) {
-            wrestler_set_anim(w, anim_style(o, 1), 3);
+            wrestler_set_anim(w, move_anim_id(o, 1), 3);
         } else {
-            wrestler_set_anim(w, anim_style(o, 1), 2);
+            wrestler_set_anim(w, move_anim_id(o, 1), 2);
             pair_scripted_place(w, o);
         }
         w->state_step++;

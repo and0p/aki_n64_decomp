@@ -1,6 +1,7 @@
 // Main-segment wrestler appearance code (0x80018A3C-0x80019D88): appearance_build expands a 63-byte appearance into
 // the 624-byte model record, and the texture-layer helpers model_build_textures uses (band recolouring from the
 // colour ramps, the layer palette key scan, and the layer / hair / tattoo stampers). See wrestler_models.md.
+#include "nm_globals.h"
 #include "nm_main_appearance.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -14,17 +15,12 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    A_KEEP_FLAG20 = 0x800A8970,  // u8: nonzero keeps the record's flag 0x20 across appearance_build
-    A_FLAG80_ON = 0x80091CB4,    // u8: with 0x8004FF90[head wear], sets record flag 0x80
-    A_MATCH_MODE = 0x80097FD8,   // u8: == 3 sets the face override (+600) from 0x8004FE8C
-    A_BODY_BUILD = 0x80048A48,        // s16[body type]: build (0-5 male, 6+ female)
     A_BASE_MESHES = 0x80048A78,  // u32[build]: 20 base meshes
     A_BASE_TEXIDX = 0x80048AA4,  // s16[body type]: index into A_BASE_TEXTURES
     A_BASE_TEXTURES = 0x80048AD4,  // u32[]: 20 base palette files (texture = palette + 1)
     A_HAIR_PALETTE = 0x8004912C,   // u16[hair colour]: hair / facial hair palette file
     A_HEADS_MALE = 0x8004913C,     // u32[byte 12] -> u32[byte 18] -> {u16 head mesh, u16 face mesh}
     A_HEADS_FEMALE = 0x80049148,   // as above, rows start at style 22 (the -88 byte offset)
-    A_HAIR_LAYERS = 0x8004918C,    // u32[byte 18]: hair layer list
     A_FACIAL_HAIR = 0x800490AC,    // u16[byte 21]: facial hair texture
     A_LOWER_MESHES = 0x8004CF64,   // u32[lower kind] -> u32[build]: lower-outfit meshes
     A_LOWER_KIND = 0x8004CF98,     // u8[byte 3]: lower-outfit kind
@@ -51,25 +47,12 @@ enum : u32 {
     A_HEAD_MESHES = 0x8004F824,    // u32[head wear kind] -> u32[build]
     A_HEAD_KIND = 0x8004F85C,      // s16[byte 9]: head wear mesh kind
     A_HEAD_LAYERS = 0x8004F89C,    // u32[byte 9]: head wear layer list (+34 s16 alt head + 65, +35 u8 colours kind)
-    A_TATTOO_FILES = 0x8004FC48,   // u32[byte 51]: tattoo list (nonzero -> appearance_tattoos)
     A_FOREARM_LAYERS = 0x8004FCDC,  // u32[byte 39]: forearm item layer list
     A_SLOT_DEPTH = 0x8004FCFC,      // s8[part slot]: the slot texture's depth (8 = CI8; 0 none, 4 for slot 21)
     A_SLOTS_LOWER = 0x8004FD40,     // slot lists (0-ended bytes) ...
-    A_SLOTS_LOWER_L = 0x8004FD50,
     A_SLOTS_UPPER = 0x8004FD64,
-    A_SLOTS_UPPER_L = 0x8004FD70,
-    A_SLOTS_HEAD = 0x8004FD7C,
     A_SLOTS_ARM = 0x8004FDA4,
-    A_SLOTS_ARM_L = 0x8004FDAC,
-    A_SLOTS_UPARM_R = 0x8004FDB4,
-    A_SLOTS_UPARM_L = 0x8004FDB8,
-    A_SLOTS_FOREARM = 0x8004FDBC,
-    A_SLOTS_KNEE_R = 0x8004FDC4,
-    A_SLOTS_KNEE_L = 0x8004FDC8,
     A_SLOTS_BOOT = 0x8004FDCC,
-    A_SLOTS_BOOT_L = 0x8004FDD0,
-    A_SLOTS_HAIR = 0x8004FDD8,
-    A_SLOTS_B27 = 0x8004FDE0,
     A_RECIPE_UPPER = 0x8004FE58,  // u8[upper kind]: recipe row
     A_RECIPE_LOWER = 0x8004FE68,  // u8[lower kind]: recipe column
     A_RECIPE = 0x8004FE78,        // u8[6 * row + column]: layer recipe -> +599
@@ -82,7 +65,6 @@ enum : u32 {
     A_RAMP_SHIFT = 0x80050030,      // u8[2]: their shifts (6, 1)
     A_RAMP_PENDING = 0x80050034,    // u32: nonzero until the ramps (file 4341) are loaded (1 in the image)
     A_RAMPS = 0x80076D20,           // u16[32 colours][16 shades] RGBA5551: archive file 4341
-    A_MODEL_BUF = 0x800A4050,       // per-slot model buffer, 1456 bytes a slot: 28 texture slots of 52 bytes
 };
 
 // Model record offsets (624 bytes; part slot k at +8k: u16 mesh, u16 texture, u16 palette, colour bytes).
@@ -117,7 +99,8 @@ inline s32 sb(const u8 *app, int i) { return (s8)app[i]; }
 //    pads, boots;
 //  - face detail (byte 24 1-31: +592 file, +594 file + skin-tone step 1 / 2 / 3, +620 row shift), byte 27's layers
 //    and row shift (+621), facial hair (byte 21 below facial_hair_limit(byte 18): +588 / +590);
-//  - flag 0x10 for a male build, +600 face override in mode 3 (0x80097FD8), +599 the layer recipe (| 0x80 when
+//  - flag 0x10 for a male build, +600 face override in context 3 (0x80097FD8: story, entrances), +599 the layer recipe
+//    (| 0x80 when
 //    0x8004FFB0[head wear]: head wear before hair).
 void appearance_build(const u8 *appearance, u32 rec) {
     // 0x80018A3C: flag 0x20 survives only when 0x800A8970 is set.
@@ -162,7 +145,7 @@ void appearance_build(const u8 *appearance, u32 rec) {
 
     // 0x80018C00: hair layers on head, face, chest, back.
     if (app[18] < 32)
-        appearance_layers(app + 18, rec + 536, mem_u32(A_HAIR_LAYERS + 4 * sb(app, 18)), A_SLOTS_HAIR);
+        appearance_layers(app + 18, rec + 536, mem_u32(A_HAIR_LISTS + 4 * sb(app, 18)), A_SLOTS_HAIR);
 
     // 0x80018C34: base body meshes and textures.
     appearance_body(app, rec, mem_u32(A_BASE_MESHES + 4 * build),
@@ -255,7 +238,7 @@ void appearance_build(const u8 *appearance, u32 rec) {
     if ((u32)(app[36] - 1) < 7)
         appearance_layers(app + 36, rec + 436, mem_u32(A_UPARM_LAYERS + 4 * sb(app, 36)), A_SLOTS_UPARM_L);
     // 0x80019178: tattoos / body paint (byte 51, 1-29) when the item has a list.
-    if ((u32)(app[51] - 1) < 29 && mem_u32(A_TATTOO_FILES + 4 * sb(app, 51)) != 0) appearance_tattoos(rec, app);
+    if ((u32)(app[51] - 1) < 29 && mem_u32(A_TATTOO_LISTS + 4 * sb(app, 51)) != 0) appearance_tattoos(rec, app);
     // 0x800191AC: forearm item (byte 39, 1-7), knee pads (bytes 42 / 45, 1-15).
     if ((u32)(app[39] - 1) < 7)
         appearance_layers(app + 39, rec + 476, mem_u32(A_FOREARM_LAYERS + 4 * sb(app, 39)), A_SLOTS_FOREARM);
@@ -323,7 +306,7 @@ void appearance_build(const u8 *appearance, u32 rec) {
         mem_w8(rec + REC_FLAGS, mem_u8(rec + REC_FLAGS) | 0x10);
     else
         mem_w8(rec + REC_FLAGS, mem_u8(rec + REC_FLAGS) & 0xEF);
-    if (mem_u8(A_MATCH_MODE) == 3)
+    if (mem_u8(A_CONTEXT) == 3)
         mem_w16(rec + REC_FACE_MODE3, mem_u16(A_FACE_MODE3 + 2 * sb(app, 15)));
     else
         mem_w16(rec + REC_FACE_MODE3, 0);
@@ -349,7 +332,7 @@ s8 band_colour(u32 layer, const u8 *host, u32 i) {
 }
 
 void band_recolour_core(s16 slot, u32 layer, const u8 *host, s16 part, u8 band) {
-    const u32 pal = mem_u32(A_MODEL_BUF + TEX_SLOT_PAL + MODEL_BUF_SIZE * (s32)slot + TEX_SLOT_SIZE * (s32)part);
+    const u32 pal = mem_u32(A_MODEL_PARTS + TEX_SLOT_PAL + MODEL_BUF_SIZE * (s32)slot + TEX_SLOT_SIZE * (s32)part);
     if (mem_u32(A_RAMP_PENDING) != 0) {
         u32 info[4];
         file_read(info, 4341, A_RAMPS);
@@ -475,7 +458,7 @@ void layers_stamp(s16 slot, u32 list, u32 parts, u8 band, s8 face_yoff) {
         if (file != 0) {
             const s32 part = mem_s8(p);
             if (mem_s8(A_SLOT_DEPTH + part) == 8) {
-                const u32 tex = A_MODEL_BUF + base + TEX_SLOT_SIZE * part;
+                const u32 tex = A_MODEL_PARTS + base + TEX_SLOT_SIZE * part;
                 if (part == 20)
                     texture_stamp_layer(tex, (u16)(s16)(file + 1), (u16)file, band, 32, face_yoff, 0);
                 else
@@ -500,7 +483,7 @@ void hair_layers_stamp(s16 slot, u32 list, u32 parts, s32 colour) {
         if (file != 0) {
             const s32 part = mem_s8(p);
             if (mem_s8(A_SLOT_DEPTH + part) == 8) {
-                texture_stamp_layer(A_MODEL_BUF + base + TEX_SLOT_SIZE * part, (u16)file, (u16)mem_s16(pal_at), 128,
+                texture_stamp_layer(A_MODEL_PARTS + base + TEX_SLOT_SIZE * part, (u16)file, (u16)mem_s16(pal_at), 128,
                                     32, 0, 0);
                 band_recolour(slot, e, (s16)mem_s8(p), 128);
             }
@@ -524,7 +507,7 @@ void tattoo_layers_stamp(s16 slot, u32 list, u32 parts, u8 tone) {
         if (file != 0) {
             const s32 part = mem_s8(p);
             if (mem_s8(A_SLOT_DEPTH + part) == 8) {
-                texture_stamp_layer(A_MODEL_BUF + base + TEX_SLOT_SIZE * part, (u16)file, (u16)(s16)(file + step),
+                texture_stamp_layer(A_MODEL_PARTS + base + TEX_SLOT_SIZE * part, (u16)file, (u16)(s16)(file + step),
                                     32, 32, 0, 0);
                 band_recolour(slot, e, (s16)mem_s8(p), 32);
             }

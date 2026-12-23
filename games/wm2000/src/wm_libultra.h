@@ -13,11 +13,11 @@ void func_80022B48(s32 flags, s32 vol);                                         
 u32 func_80022B74(u32 song);                                                     // 0x80022B74 (No Mercy func_80027214 0x80027214): same code as No Mercy's; music library: start a song, returns its handle
 u32 func_80022DF4(s16 n);                                                        // 0x80022DF4 (No Mercy func_80027494 0x80027494): same code as No Mercy's; music library: start effect n, returns its handle
 u32 func_80022E74(s16 n, s16 vol, s16 pan, s16 restart, s16 prio);               // 0x80022E74 (No Mercy func_80027514 0x80027514): same code as No Mercy's; music library: start an effect (5 args), returns its handle
-void audio_voices_set(s32 mask, s32 value);                                      // 0x80022F8C (No Mercy audio_voices_set 0x8002762C): music library (bulk.toml name)
+void audio_voices_set(s32 mask, s32 value);                                      // 0x80022F8C (No Mercy audio_voices_stop 0x8002762C): music library (bulk.toml name)
 void func_800230D8(u32 handle, s16 speed);                                       // 0x800230D8 (No Mercy func_80027778 0x80027778): same code as No Mercy's; music library: stop a handle
 s32 func_8002318C(u32 handle);                                                   // 0x8002318C (No Mercy func_8002782C 0x8002782C): same code as No Mercy's; music library: channels playing a handle
 void func_800231E4(u32 handle, s16 vol);                                         // 0x800231E4 (No Mercy func_80027884 0x80027884): same code as No Mercy's; music library: the volume of a handle
-s32 audio_sfx_start(s32 handle, s32 vol);                                        // 0x800233B0 (No Mercy audio_sfx_start 0x80027A50): music library (bulk.toml name): writes vol (0-127) and 255 into each voice playing handle
+s32 audio_sfx_start(s32 handle, s32 vol);                                        // 0x800233B0 (No Mercy sfx_reverb_set 0x80027A50): music library (bulk.toml name): sets the base reverb (vol: 0-127, not a volume) of each voice playing handle
 void func_80023698(u32 fxbank);                                                  // 0x80023698 (No Mercy func_80027D38 0x80027D38): music library: effect bank select (by position and caller, as VPW2 0x80024468; the masked code also matches No Mercy 0x80029CC4 and other 12-byte stores)
 u32 osSetIntMask(u32 mask);                                                      // 0x8002A2E0 (No Mercy osSetIntMask 0x8002E980)
 s32 osEPiStartDma(u32 handle, u32 io_mesg, s32 direction);                       // 0x8002A700 (No Mercy osEPiStartDma 0x8002EDA0)
@@ -31,7 +31,7 @@ u32 virt_to_phys(u32 addr);                                                     
 inline f32 sqrtf_n64(f32 x) { return std::sqrt(x); }  // 0x8002FCB0: sqrt.s
 void func_8002FCC0(f32 *m, f32 angle, f32 x, f32 y, f32 z);                      // 0x8002FCC0 (No Mercy func_80034B50 0x80034B50): same code as No Mercy's; likely guRotateF (calls 0x80038A60)
 void mtx_look_at(f32 *m, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, f32 ux, f32 uy, f32 uz); // 0x800301B0 (No Mercy mtx_look_at 0x80035040): guLookAtF-shaped: a view from eye (ex, ey, ez) toward (ax, ay, az) with up (ux, uy, uz)
-void mtx_mul4(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);      // 0x800308C0 (No Mercy mtx_mul4 0x80035750): guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale
+void mtx_mul4(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);      // 0x800308C0 (No Mercy mtx_ortho 0x80035750): guOrthoF-shaped: an orthographic projection of l..r, b..t, n..f, times scale
 void mtx_perspective(f32 *m, u16 *persp_norm, f32 fovy, f32 aspect, f32 znear, f32 zfar, f32 scale); // 0x80030B40 (No Mercy mtx_perspective 0x800359D0): guPerspectiveF-shaped; *persp_norm = the RSP perspNorm
 void mem_copy(u32 src, u32 dst, u32 len);                                        // 0x80031450 (No Mercy mem_copy 0x80036710): bcopy (src, dst order)
 void mem_zero(u32 dst, u32 len);                                                 // 0x80031770 (No Mercy mem_zero 0x80036A30): bzero

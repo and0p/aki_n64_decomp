@@ -1,6 +1,7 @@
 // Main segment 0x80010800-0x80013FD4: a palette-to-IA16 converter, the display-list pools (Vtx + Gfx), the special
 // body's two-target vertex morph, small matrix helpers, model part bounds, the animation tables (file 703 records and
 // the per-animation index), the animation streams' set-up / tear-down / open at a frame, and the per-slot model size.
+#include "nm_globals.h"
 #include "nm_main_anim_setup.h"
 #include "nm_libultra.h"
 #include "nm_main_boot.h"
@@ -15,14 +16,12 @@ enum : u32 {
     A_MORPH_FREED = 0x80047EB8,   // u32: 1 while the morph buffers below are free (initially 1 in the image)
     A_MORPH_BASE = 0x80069EF0,    // u32[4]: per slot, a 1024-byte heap buffer of decoded Vtx (morph target A)
     A_MORPH_TARGET = 0x80069F00,  // u32[4]: per slot, the same for morph target B (A_MORPH_BASE + 16)
-    A_VTX_STAGING = 0x800698F0,   // 1536-byte staging buffer the packed vertex files are read into
     A_BUILD_BY_TYPE = 0x80047FE8, // u8[11]: part-fit row (0-4) per build (0-10, 0x80048A48[body type]): 0 1 1 2 3 2 4 4 4 4 4
     A_BUILD = 0x8006A268,         // s8[4]: each slot's model build, indexes the part-fit tables (nm_model.cpp)
     A_ANIM_INDEX_STALE = 0x80047FF4,  // u32: 1 until anim_index_build has run (1 in the image)
     A_ANIM_INDEX = 0x8006A220,    // pointer to the 4-byte index per animation 11737-17523 (anim_index_build)
     A_STREAMS = 0x80069F20,       // AnimStream[4] (g_anim_streams), 192 bytes each
     A_MODEL_SIZE = 0x80070D02,    // s16[4]: per slot, the body size 0-255 (model_size_set; 128 when out of range)
-    A_BODY_CLASS = 0x80070D0A,    // s16[4]: per slot, the body type's word from 0x80048A48 (wrestler_model_build)
     A_SIZE_K = 0x80055C30,        // f64 0.12 / 255 (0.000470588...)
     A_SIZE_BASE = 0x80055C38,     // f64 0.97
     A_EMPTY_FMT = 0x80055B88,     // "" (an empty format string)
@@ -139,7 +138,7 @@ u32 gfx_pool_take_cmds(u32 pool, u16 n) {
 // N64 0x80010A50: loads slot `slot`'s two morph targets for `mesh` (wrestler_model_build, for a body with appearance
 // flag 0x02, files from the 6-byte table 0x80048042). A first call after morph_buffers_free clears the 4 x 2 buffer
 // pointers. Negative slot: nothing. Each non-zero file: a 1024-byte buffer (allocated once), the packed vertex file
-// read into A_VTX_STAGING, and if its count (byte 1 & 0x7F) equals the mesh's s8 count (+2) it is decoded into the
+// read into A_MESH_FILE_BUF, and if its count (byte 1 & 0x7F) equals the mesh's s8 count (+2) it is decoded into the
 // buffer (mesh_verts_build); a count mismatch on file_a returns before file_b.
 void mesh_morph_load(s16 slot, u32 mesh, u16 file_a, u16 file_b) {
     if (mem_u32(A_MORPH_FREED) != 0) {
@@ -155,19 +154,19 @@ void mesh_morph_load(s16 slot, u32 mesh, u16 file_a, u16 file_b) {
         u32 b = A_MORPH_BASE + 4 * (u32)(s32)slot;
         if (mem_u32(b) == 0)
             mem_w32(b, heap_alloc(1024));
-        file_read(info, file_a, A_VTX_STAGING);
-        if ((s32)(mem_u8(A_VTX_STAGING + 1) & 0x7F) != (s32)mem_s8(mesh + 2))
+        file_read(info, file_a, A_MESH_FILE_BUF);
+        if ((s32)(mem_u8(A_MESH_FILE_BUF + 1) & 0x7F) != (s32)mem_s8(mesh + 2))
             return;
-        mesh_verts_build(mem_u32(b), A_VTX_STAGING);
+        mesh_verts_build(mem_u32(b), A_MESH_FILE_BUF);
     }
     if (file_b != 0) {
         u32 b = A_MORPH_TARGET + 4 * (u32)(s32)slot;
         if (mem_u32(b) == 0)
             mem_w32(b, heap_alloc(1024));
-        file_read(info, file_b, A_VTX_STAGING);
-        if ((s32)(mem_u8(A_VTX_STAGING + 1) & 0x7F) != (s32)mem_s8(mesh + 2))
+        file_read(info, file_b, A_MESH_FILE_BUF);
+        if ((s32)(mem_u8(A_MESH_FILE_BUF + 1) & 0x7F) != (s32)mem_s8(mesh + 2))
             return;
-        mesh_verts_build(mem_u32(b), A_VTX_STAGING);
+        mesh_verts_build(mem_u32(b), A_MESH_FILE_BUF);
     }
 }
 
@@ -216,7 +215,7 @@ void mesh_morph_lerp(s16 slot, u32 mesh, f32 t) {
 }
 
 // N64 0x80010D58: calls a set of matrix routines and sprintf with zero / dummy arguments on stack scratch and drops
-// every result; apparently only there to link them in (no effect beyond the callees' own). guOrthoF (mtx_mul4) gets
+// every result; apparently only there to link them in (no effect beyond the callees' own). guOrthoF (mtx_ortho) gets
 // -160, 160, -120, 120, 100, 4000, 1; mtx_mul_obj multiplies by an uninitialised stack matrix (zero here); sprintf
 // formats the empty string 0x80055B88 (its leftover a2 / a3 are not read).
 void gu_link_dummy() {
@@ -227,7 +226,7 @@ void gu_link_dummy() {
     mtx_rotate_xyz_b(m, 0.0f, 0.0f, 0.0f);
     mtx_rotate_xyz(m, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     mtx_scale(m, 0.0f, 0.0f, 0.0f);
-    mtx_mul4(m, -160.0f, 160.0f, -120.0f, 120.0f, 100.0f, 4000.0f, 1.0f);
+    mtx_ortho(m, -160.0f, 160.0f, -120.0f, 120.0f, 100.0f, 4000.0f, 1.0f);
     mtx_mul_obj(m, prod, prod);
     func_80036AD0(buf, A_EMPTY_FMT);
 }
@@ -415,8 +414,7 @@ void anim_records_free() {
     mem_w32(A_ANIM_RECORDS, 0);
 }
 
-// N64 0x80011D30 (symbol anim_record; renamed here because nm_anim.cpp has a file-local anim_record returning the
-// record itself): animation `anim`'s frame-event list, bytes 20-35 of its file 703 record.
+// N64 0x80011D30: animation `anim`'s frame-event list, bytes 20-35 of its file 703 record.
 u32 anim_events_ptr(s16 anim) {
     return mem_u32(A_ANIM_RECORDS) + 36 * (u32)(s32)anim - 36 * ANIM_FIRST + 20;
 }
@@ -539,7 +537,7 @@ void model_size_set(s16 slot, u16 size) {
     model_scale_apply(slot);
 }
 
-// N64 0x80013FBC: slot's body class word (A_BODY_CLASS, set by wrestler_model_build from 0x80048A48 by body type).
-s16 model_body_class(s16 slot) { return mem_s16(A_BODY_CLASS + 2 * (u32)(s32)slot); }
+// N64 0x80013FBC: slot's body class word (A_BODY_TYPE_WORD, set by wrestler_model_build from 0x80048A48 by body type).
+s16 model_body_class(s16 slot) { return mem_s16(A_BODY_TYPE_WORD + 2 * (u32)(s32)slot); }
 
 }  // namespace nm

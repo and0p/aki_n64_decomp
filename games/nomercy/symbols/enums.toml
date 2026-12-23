@@ -34,7 +34,7 @@ basis = "switch case 3 calls ai_try_pick_up"
 [[enum]]
 namespace = "arena_id"
 type = "s32"
-desc = "Arena / area ids: A_ARENA (0x80159628, s32), A_ARENA_ID (0x800A8968, s16), A_MATCH_ARENA (0x800A10F1, u8), A_NEXT_ARENA (0x80159670), A_PREV_ARENA (0x8016B348), A_AREA_REQUEST_ARENA (0x80151EF4), A_RING_ARENA / A_ARENA_SCENERY (0x8007D798, s16), A_LAST_ARENA (0x8009FDF1, u8), the menu byte 0x800BD5A0 and its match copy A_ARENA_BD5A0_COPY (0x8016B340). 0-9 the ring arenas, 10-19 the backstage area behind ring n (n + 10), 20-24 the backstage areas shared by every ring, 30 the reduced ring set. Only the range starts and the ids the code tests are named."
+desc = "Arena / area ids: A_ARENA (0x80159628, s32), A_ARENA_ID (0x800A8968, s16), A_MATCH_ARENA (0x800A10F1, u8), A_NEXT_ARENA (0x80159670), A_PREV_ARENA (0x8016B348), A_AREA_REQUEST_ARENA (0x80151EF4), A_RING_ARENA / A_RING_ARENA (0x8007D798, s16), A_LAST_ARENA (0x8009FDF1, u8), the menu byte 0x800BD5A0 and its match copy A_ARENA_BD5A0_COPY (0x8016B340). 0-9 the ring arenas, 10-19 the backstage area behind ring n (n + 10), 20-24 the backstage areas shared by every ring, 30 the reduced ring set. Only the range starts and the ids the code tests are named."
 
 [[enum.value]]
 name = "FirstBackstage"
@@ -57,7 +57,7 @@ basis = "crowd_volume (nm_main_hands_sfx), camera_target_b / camera_frame case 2
 [[enum.value]]
 name = "Area21"
 value = 21
-desc = "area 21: 9 light nodes (T_LIGHT_POS), breakable table place 0x08 kept in the replay record, camera x clamp -340..240; first of 21-24 whose door spot is the id itself and whose AI push target is per-arena"
+desc = "area 21: 9 light nodes (A_ARENA21_PIECE_POS), breakable table place 0x08 kept in the replay record, camera x clamp -340..240; first of 21-24 whose door spot is the id itself and whose AI push target is per-arena"
 basis = "backstage_build light nodes, replay_rec tables 0x08, camera cases, ai_arena_target (arena < 21), tag newcomer k = arena for >= 21. Identity not established"
 
 [[enum.value]]
@@ -75,7 +75,7 @@ basis = "nm_camera_frame case 23; nm_ovla_18 A_LAST_ARENA != 23. Identity not es
 [[enum.value]]
 name = "Area24"
 value = 24
-desc = "area 24: six spinning set-piece nodes (props_area24_reset instead of props_area21_reset), effect groups 0/1 by record bits 0x1000 / 0x800, breakable tables in object slots 4/5 (g_tables_intact 0x20 / 0x40) and 0x10"
+desc = "area 24: six spinning set-piece nodes (props_area24_reset instead of props_area21_reset), effect groups 0/1 by record bits 0x1000 / 0x800, two boxes to lift in object slots 4/5 (g_tables_intact 0x20 / 0x40) and a breakable table (0x10)"
 basis = "backstage_build / nm_main_props, match_frame_extras, object_free_slot, replay_rec. Identity not established"
 
 [[enum.value]]
@@ -206,7 +206,7 @@ basis = "A_COUNTOUT_COUNTS[1] = 10; AI uses A_AI_COUNTOUT_MARGIN_10; HUD end 10,
 name = "Twenty"
 value = 2
 desc = "a 20 count"
-basis = "A_COUNTOUT_COUNTS[2] = 20; AI uses A_AI_COUNTOUT_MARGIN_20; hud_countout_show end 20; hud_countout_digit_popup red from 19"
+basis = "A_COUNTOUT_COUNTS[2] = 20; AI uses A_AI_COUNTOUT_MARGIN_20; hud_countout_hide end 20; hud_countout_digit_popup red from 19"
 
 [[enum]]
 namespace = "cpu_level"
@@ -649,7 +649,7 @@ desc = "Sentinels of the banner string id A_BANNER_NAME (0x801531A0, s16); other
 name = "None"
 value = -1
 desc = "no banner shown; panel narrows shut"
-basis = "banner_text_init and results_page_text (age 3) store 0xFFFF; results_page_text treats < 0 as not shown"
+basis = "banner_text_init and banner_text_draw (age 3) store 0xFFFF; banner_text_draw treats < 0 as not shown"
 
 [[enum.value]]
 name = "Released"
@@ -661,7 +661,7 @@ basis = "banner_text_set stores 0x1000 in the branch that calls host_text_releas
 name = "TextOnly"
 value = 0x2000
 desc = "text drawn at y 16 with no panel"
-basis = "results_page_text: != 0x2000 draws the panel at y 180, == 0x2000 uses y 16 and skips hud_quad_dl"
+basis = "banner_text_draw: != 0x2000 draws the panel at y 180, == 0x2000 uses y 16 and skips hud_quad_dl"
 
 [[enum]]
 namespace = "entrance_title"
@@ -1027,7 +1027,7 @@ basis = "grapple_double_team_check kind when exactly one has Rear; double_team_p
 name = "DoubleTeamSide1"
 value = 0x8000
 desc = "double-team attacker on the side that plays animation style 1"
-basis = "set by facing order in double_team_grapple_start / grapple_attempt_double; anim_style(side 1) for the Front / BothRear kinds (state_83 / 84); double_team_place x -50 (Front) / +50 (BothRear)"
+basis = "set by facing order in double_team_grapple_start / grapple_attempt_double; move_anim_id(side 1) for the Front / BothRear kinds (state_83 / 84); double_team_place x -50 (Front) / +50 (BothRear)"
 
 [[enum.value]]
 name = "DoubleTeamSide0"
@@ -1128,31 +1128,31 @@ basis = "nm_run.cpp 816/1012/2098, nm_tag.cpp 905 (asm ori 0x20 x4, the only set
 [[enum.value]]
 name = "Holding"
 value = 0x40
-desc = "The attacker side of a pin, ground hold, carry or rear lift (states 0x44 / 0x4A, 0x48, 0x81, 0x7F)."
+desc = "The attacker side of a pin, ground hold, carry or hold from behind (states 0x44 / 0x4A, 0x48, 0x81, 0x7F)."
 basis = "nm_down.cpp 605, nm_hold.cpp 145/156, nm_grapple.cpp 2352/3172; state_29_break_up tells attacker from defender by it; types.h '0x40 ground hold attacker'."
 
 [[enum.value]]
 name = "Held"
 value = 0x80
-desc = "The defender side of a pin, ground hold, carry or rear lift (states 0x45 / 0x4B, 0x49, 0x82, 0x80)."
+desc = "The defender side of a pin, ground hold, carry or hold from behind (states 0x45 / 0x4B, 0x49, 0x82, 0x80)."
 basis = "nm_down.cpp 686/709, nm_hold.cpp 239/254, nm_grapple.cpp 2445/3239; types.h '0x80 held'."
 
 [[enum.value]]
 name = "InHold"
 value = 0xC0
-desc = "Group: either side of a pin / hold / carry / rear lift. Tested whole far more often than either bit."
+desc = "Group: either side of a pin / hold / carry / hold from behind. Tested whole far more often than either bit."
 basis = "andi 0xC0 at 14 sites on flags80 and 15 on partner_flags80."
 
 [[enum.value]]
 name = "BreakUpTarget"
 value = 0x100
-desc = "Set together with Holding / Held by pins (0x44/0x45/0x4A/0x4B), ground holds (0x48/0x49) and carries (0x81/0x82), not by the rear lift. Its only test: hit_candidates kind 20 (state_29_break_up / 0x2A, a third wrestler breaking up a pin or hold) requires it (include 0x100, exclude 0x205)."
+desc = "Set together with Holding / Held by pins (0x44/0x45/0x4A/0x4B), ground holds (0x48/0x49) and carries (0x81/0x82), not by the hold from behind. Its only test: hit_candidates kind 20 (state_29_break_up / 0x2A, a third wrestler breaking up a pin or hold) requires it (include 0x100, exclude 0x205)."
 basis = "asm ori 0x140 / 0x180 / 0x540 / 0x580 sites; nm_strike.cpp 908 (inc = 256) and state_29's strike_hit_test(w, 0, 20)."
 
 [[enum.value]]
-name = "RearLift"
+name = "RearHold"
 value = 0x200
-desc = "Set with Holding / Held off the apron by the rear-lift pair (state_7F_rear_lift 0x240, state_80_carried_escape 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it."
+desc = "Set with Holding / Held off the apron by the hold-from-behind pair (state_7F_rear_hold 0x240, state_80_rear_held 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it.; was RearLift until 2026-12-21"
 basis = "nm_grapple.cpp 2352/2445 and 905; nm_strike.cpp 1108/1514; nm_run.cpp 505; nm_stand.cpp 744."
 
 [[enum.value]]
@@ -1320,7 +1320,7 @@ basis = "state_55 / state_5F set it on the last frame; state_56 / state_60 skip 
 [[enum.value]]
 name = "Beaten"
 value = 0x800
-desc = "Done for: a give-up that was not a fall, a TKO stop (tko_flags 0x40), or the end of a cut under a guest referee. The next down is the longest (finisher_heat 180, no roll for the dazed get-up), the HUD shows its badge, the guest referee can call the bout on it. Kept only into the down state (0x31)."
+desc = "Done for: a give-up that was not a fall, a TKO stop (tko_flags 0x40), or the end of a cut under a guest referee. The next down is the longest (last_damage 180, no roll for the dazed get-up), the HUD shows its badge, the guest referee can call the bout on it. Kept only into the down state (0x31)."
 basis = "Sets nm_hold.cpp 350, nm_strike.cpp 2778, nm_down.cpp 1613; reads escape_time, state_31, slots_beaten (badge), input_c_left_held; wrestler_set_state clears it unless the state is 0x31."
 
 [[enum.value]]
@@ -1441,7 +1441,7 @@ basis = "Set by grapple, double-team and move-step states (contact window, anima
 name = "Sliding"
 value = 0x4000
 desc = "Sliding along the ground into / in a lying pose (always set together with InMove as 0x6000)."
-basis = "Every set is 0x6000 next to wrestler_slide on a lying end pose (knockdown slides, aerial_height, counter); its only lone test (move_contact) drops the +20 lying reach. Name from what the code does; RAM note called 0x6000 'getting up'."
+basis = "Every set is 0x6000 next to wrestler_slide on a lying end pose (knockdown slides, aerial_push_apart, counter); its only lone test (move_contact) drops the +20 lying reach. Name from what the code does; RAM note called 0x6000 'getting up'."
 
 [[enum.value]]
 name = "FallingThroughTable"
@@ -1495,7 +1495,7 @@ basis = "match_init_wrestlers sets it from g_match_type & A_TEAM_A_TYPE_BITS[slo
 namespace = "strike_flags"
 kind = "bits"
 type = "u32"
-desc = "Wrestler.strike_flags (+0x70): the kind of the incoming strike, stored by strike_land from the striker's state (one bit per strike state), plus bits strike_land adds for the defender's situation (CornerSlumped, HeldUpsideDown, DrapedOnRopes, OnCageWall) and relative_facing's FromBehind; dive_land_hit stores Dive"
+desc = "Wrestler.strike_flags (+0x70): the kind of the incoming strike, stored by strike_land from the striker's state (one bit per strike state), plus bits strike_land adds for the defender's situation (CornerSlumped, HeldUpsideDown, DrapedOnRopes, AtDropEdge) and relative_facing's FromBehind; dive_land_hit stores Dive"
 
 [[enum.value]]
 name = "Weak"
@@ -1525,13 +1525,13 @@ basis = "state_07_running_shoulder_block passes 0x08 for moves other than 200/20
 name = "RunningAtWhippedOrSlumped"
 value = 0x10
 desc = "the running strike moves 200 / 202 (state 0x07), picked at a whipped runner (flags80 0x20 with flags86 0x28) or an opponent slumped in the corner"
-basis = "state_07 passes 0x10 for 200 / 202; with InCorner gives hit_flags CornerStrike | CornerRunHit | KnockedBack"
+basis = "state_07 passes 0x10 for 200 / 202; with CornerSlumped gives hit_flags CornerStrike | CornerRunHit | KnockedBack"
 
 [[enum.value]]
 name = "ApronIntoRing"
 value = 0x20
 desc = "a strike from the apron into the ring (state 0x1F)"
-basis = "state_1F_apron_strike passes 0x20 for ApronStrikeIntoRing; with InCorner hit_flags gets CornerFromApron"
+basis = "state_1F_apron_strike passes 0x20 for ApronStrikeIntoRing; with CornerSlumped hit_flags gets CornerFromApron"
 
 [[enum.value]]
 name = "ApronToFloor"
@@ -1573,7 +1573,7 @@ basis = "nm_aerial.cpp dive_land_hit `d->strike_flags = 0x800`; state_2D_knocked
 name = "AtCornerSlump"
 value = 0x1000
 desc = "the strike at an opponent slumped in the corner (state 0x2B, moves 176 / 177)"
-basis = "state_2B passes 0x1000; with InCorner hit_flags CornerStrike, else turned into Weak"
+basis = "state_2B passes 0x1000; with CornerSlumped hit_flags CornerStrike, else turned into Weak"
 
 [[enum.value]]
 name = "AtUpsideDown"
@@ -1630,10 +1630,10 @@ desc = "a strike from a raised place at the floor (state 0xBF)"
 basis = "state_BF_strike_raised_at_floor passes 0x200000"
 
 [[enum.value]]
-name = "OnCageWall"
+name = "AtDropEdge"
 value = 0x400000
-desc = "added by strike_land: the defender was hit while teetering at the edge of a raised place (state 0xC1)"
-basis = "strike_land HitCageWall branch; with grab_zone_info flag 4 gives hit_flags CageWallWeak / CageWallOther"
+desc = "added by strike_land: the defender was hit while teetering at the edge of a raised place (state 0xC1); was OnCageWall until 2026-12-21"
+basis = "strike_land TeeteringAtEdge branch; with grab_zone_info flag 4 gives hit_flags EdgeFallWeak / EdgeFallOther"
 
 [[enum.value]]
 name = "AtCageClimber"
@@ -1669,7 +1669,7 @@ basis = "strike_land: RunningAtUpsideDown | HeldUpsideDown, or HeldUpsideDown wi
 name = "CornerKnockdown"
 value = 0x4
 desc = "knocked down out of the corner slump: state_2D plays 12064"
-basis = "strike_land with strike InCorner; run_collide (a whipped runner into a slumped opponent); dive_land_hit with frame_flags 0x01"
+basis = "strike_land with strike CornerSlumped; run_collide (a whipped runner into a slumped opponent); dive_land_hit with frame_flags 0x01"
 
 [[enum.value]]
 name = "CornerFromApron"
@@ -1681,7 +1681,7 @@ basis = "strike_land `(sf & 0x20) ? 0xC : 4`; state_2D_knocked_down"
 name = "CornerStrike"
 value = 0x10
 desc = "struck in the corner slump: state_2D rolls chance_roll kind 16 for 12064 or 12062 (12062 slumps again, frame_flags 0x01); no slide"
-basis = "strike_land: AtCornerSlump or RunningAtWhippedOrSlumped with InCorner"
+basis = "strike_land: AtCornerSlump or RunningAtWhippedOrSlumped with CornerSlumped"
 
 [[enum.value]]
 name = "CornerRunHit"
@@ -1726,16 +1726,16 @@ desc = "knocked off the apron by a running strike (strike_flags 0x4418, attacker
 basis = "strike_land apron direction (2048); wrestlers_knock_off_apron(w, 0x800 / 2048) from the rope rebound (state 0x04)"
 
 [[enum.value]]
-name = "CageWallWeak"
+name = "EdgeFallWeak"
 value = 0x2000
-desc = "a Weak strike at a defender teetering at the edge of a raised place: state_C1 step 4 plays 13050, the fall onto the feet (else 13052)"
-basis = "strike_land `(sf & 1) ? 0x2000 : 0x4000`; state_C1_hit_cage_wall"
+desc = "a Weak strike at a defender teetering at the edge of a raised place: state_C1 step 4 plays 13050, the fall onto the feet (else 13052); was CageWallWeak until 2026-12-21"
+basis = "strike_land `(sf & 1) ? 0x2000 : 0x4000`; state_C1_teeter_at_edge"
 
 [[enum.value]]
-name = "CageWallOther"
+name = "EdgeFallOther"
 value = 0x4000
-desc = "a non-Weak strike at a defender teetering at the edge of a raised place (state_C1 step 4 plays 13052, the fall ending down)"
-basis = "strike_land; set but only tested by absence of CageWallWeak"
+desc = "a non-Weak strike at a defender teetering at the edge of a raised place (state_C1 step 4 plays 13052, the fall ending down); was CageWallOther until 2026-12-21"
+basis = "strike_land; set but only tested by absence of EdgeFallWeak"
 
 [[enum.value]]
 name = "StrongStrikeFall"
@@ -1860,8 +1860,8 @@ basis = "anim_end_location place 7 keeps the place bits (mask 0xFBE0) and adds 0
 [[enum.value]]
 name = "Place40"
 value = 0x40
-desc = "Raised place 0x40: breakable (g_tables_intact 0x04); probably the announce table (types.h RAM read), but nm_run.cpp / nm_stand.cpp comments call it the steps"
-basis = "state_6F sets it for state_counter 0x01 and needs g_tables_intact 0x04; move_table_break breaks it; its wall set 0x80147E20 spans x +-113, z -690..-530 (movement.md); types.h RAM note: 0x40 beside the announce table, 0x60 on it. Note: comments in nm_run.cpp / nm_stand.cpp call 0x40 'the steps' and id 166 (0x80) 'the announce table'; the geometry and RAM read favour this name"
+desc = "Raised place 0x40: the announce table, breakable (g_tables_intact 0x04)"
+basis = "state_6F sets it for state_counter 0x01 and needs g_tables_intact 0x04; move_table_break breaks it; its wall set 0x80147E20 spans x +-113, z -690..-530 (movement.md); types.h RAM note: 0x40 beside the announce table, 0x60 on it. In the ROM's walls 25-27 lead up to it and 78-81 are the edges of its top (y 90); the ring steps are walls 46-48 and 51-53; move_table_break runs announce_table_break there"
 
 [[enum.value]]
 name = "Place80"
@@ -1993,12 +1993,12 @@ basis = "Ironman category sets it; fall_count_add path in nm_frame 963-1068 / nm
 name = "Survival"
 value = 0x100000
 desc = "Survival run: slot 0's (the player's) fall ends it"
-basis = "only the Survival category (0x20) sets it; tag_partner_takes_over / elimination_record end on slot 0's fall, nm_hud 239 and match_rule_slot (nm_match 355) the loss text/music, camera mask, crowd fx (nm_main_arena_fx, which misnamed it RULE_LADDER)"
+basis = "only the Survival category (0x20) sets it; tag_partner_takes_over / elimination_record end on slot 0's fall, nm_hud 239 and match_winner_theme_track (nm_match 355) the loss text/music, camera mask, crowd fx (nm_main_arena_fx, which misnamed it RULE_LADDER)"
 
 [[enum.value]]
-name = "Backstage"
+name = "NoAreaChange"
 value = 0x200000
-desc = "no leaving for another area (story script matches, some Championship matches); the alternate scenery/ring file tables"
+desc = "no leaving for another area (story script matches, some Championship matches); the alternate scenery/ring file tables; was Backstage until 2026-12-21"
 basis = "set by the story script's start-match opcode and game mode 8 (match_rules.md); area_change (nm_run 2260) / nm_grapple 471 gate it with type 0x100000; nm_main_backstage / nm_main_ring pick the *_ALT file tables"
 
 [[enum]]
@@ -2107,7 +2107,7 @@ basis = "match_rules_build style 0x04 -> 0x8000; match_frame / pause_menu_init: 
 name = "Cage"
 value = 0x10000
 desc = "steel cage match"
-basis = "match_rules_build style 0x10 -> 0x11000; cage objects / ring files in nm_main_scenery / arena_fx, cage_climb_check, C-right whip into the cage."
+basis = "match_rules_build style 0x10 -> 0x11000; cage objects / ring files in nm_main_scenery / arena_fx, cage_shake_check, C-right whip into the cage."
 
 [[enum.value]]
 name = "Handicap"
@@ -2154,13 +2154,13 @@ basis = "set by menu_frame's exit -6 (nm_ovlc_03); wrestler_tick skips pad reads
 [[enum.value]]
 name = "LineUps"
 value = 0x4000000
-desc = "elimination with line-ups (team_size / team_member from A_LINEUP_SIZE)"
+desc = "elimination with line-ups (team_end / team_member from A_LINEUP_SIZE)"
 basis = "match_load: cleared, then set when Elimination and A_LINEUP_SIZE[0] != 0; falls_left, elimination_record, tag_partner_takes_over."
 
 [[enum.value]]
 name = "Headless"
 value = 0x8000000
-desc = "the match runs without being shown: no fades, pause menu, match_draw or music (sounds stopped), the result screen fades from 0"
+desc = "the match runs without being shown: no opening or closing white fade, pause menu, match_draw or music (sounds stopped), the result screen fades from 0"
 basis = "set by menu_frame exit -5 (nm_ovlc_03) and menu item 1844 (nm_ovlc_07, step 105); match_frame skips the fade, pause and match_draw and calls sfx_stop_all every frame."
 
 [[enum]]
@@ -3108,8 +3108,8 @@ desc = "g_match_flags[0] (0x8016B598, u8): the match's set-up / start bits. g_ma
 [[enum.value]]
 name = "BellRung"
 value = 0x1
-desc = "the opening bell: set when the 30 frames before play end on a new match (not an area change); state_00_pre_bell waits for it"
-basis = "match_tick phase 1 (`|= 1` with ref_count_reset and the HUD refresh); state_00_pre_bell step 1"
+desc = "the opening bell: set when the 31 frames before play end on a new match (not an area change); state_00_pre_bell waits for it"
+basis = "match_tick phase 1 (`|= 1` with hud_bell_message_set and the HUD refresh); state_00_pre_bell step 1"
 
 [[enum.value]]
 name = "AreaChange"

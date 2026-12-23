@@ -44,7 +44,7 @@ notes  = "Optional longer notes, edge cases, open questions."
 name_basis = ["code"]          # what the name rests on (below)
 decomp     = "games/worldtour/src/wt_wrestler.cpp"   # written by decomp_status.py from the // N64 tags
 decompiled = "full"            # full | partial (an *_UNDECOMPILED guard is left); written by decomp_status.py
-validated  = "recording"       # recording | none: a recording ran it (No Mercy only); written by decomp_status.py
+validated  = "recording"       # recording | none: checked by the old recordings (No Mercy only); kept by decomp_status.py
 pair   = { game = "revenge", addr = 0x80000854, method = "call graph (score 1.42)", status = "likely" }
                                # written by tools/sym/pairs.py from the desc's pairing prose (or a list); do not edit
 

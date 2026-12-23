@@ -16,7 +16,7 @@ contacts. World Tour's equivalent is file 618 (`../../file_formats/animations.md
 
 Related move files loaded by `match_load` (0x80114030 on): **494** the generic moves (0x800A6040),
 **495** the shared move records, **496** the move-animation code table (0x8015A700, used by
-`anim_style`), **497** code → move record, **498-503** the six follow-up variant sets (534 bytes each, at
+`move_anim_id`), **497** code → move record, **498-503** the six follow-up variant sets (534 bytes each, at
 0x80090BA0 + 720 × set; below).
 
 ## Move sets: from the roster to an animation
@@ -43,7 +43,7 @@ Undertaker and Triple H match, codes, move numbers and records).
 - The code goes to `g_move_anims[slot][move]`; **file 497** maps it to `g_move_record_ids` (the move's index
   in the shared move table) and **file 495** holds that table: **2,136 move records of 36 bytes**
   (`struct MoveRecord`), copied into `g_movesets`.
-- The animation: **file 496** = `anim_style`'s table (0x8015A700): animation file = file496[code] +
+- The animation: **file 496** = `move_anim_id`'s table (0x8015A700): animation file = file496[code] +
   13090 + part.
 
 So everything a match needs about a wrestler's moves comes from the ROM: `nomercy_models.py moves` prints
@@ -112,12 +112,12 @@ target by the state (a jump table over states 0x0A-0xD0) and slides there:
 | 0x6F (climbing onto) | with flags84 0x0C: a fixed spot 370.7 out in both x and z (facing −1536 / 512); else a zone spot, kind 6, 55 (65 with flags84 0x33) | 6 |
 | 0x70 (over the ropes) | a zone spot, kind 6, 55, facing by hit_flags bit 0x2000000 | — |
 | 0x72 / 0x73 | a zone spot, kind 7, 47 / 50 | — |
-| 0x7F / 0x80 (rear lift / its receiver) | with flags84 0x10 / 0x08 z 266.5 or 193.5 (always the +z side), the facing by ring side; else 53.5 / 73 from the other | 6 |
+| 0x7F / 0x80 (hold from behind / its receiver) | with flags84 0x10 / 0x08 z 266.5 or 193.5 (always the +z side), the facing by ring side; else 53.5 / 73 from the other | 6 |
 | 0x8A, 0x8E, 0x91 | a zone spot, kind 8 (0x8A) or 6, 55 | — |
 | 0x94 | 80 from the other's pelvis, toward the ring by its side (ring_zone), or from step 2 by its corner (dir) | 12 |
 | 0x9A / 0x9B | a zone spot, kind 3, 80 / 55 | — |
 | 0xA1 (running grapple, defender) | from the other's position, by the move's byte +0x17: 0 is 70 straight ahead (100 for move 104), 1 / 2 are 52 ahead and 33 to one side or the other; facing by flags78 0x80 | 6 |
-| 0xC8 (cage climb start) | a zone spot, kind 8, 60, turned half round | — |
+| 0xC8 (shaking the cage wall) | a zone spot, kind 8, 60, turned half round | — |
 | 0xCD (yanking the opponent off the cage) | 50 behind the other's pelvis, with the same facing | 12 |
 
   The zone spots come from `place_from_zone(w, frames, angle, dist)`: the point `dist` in front of the

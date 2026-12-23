@@ -245,4 +245,5 @@ Wrong because of another game's text, corrected at the same time:
   - The helper names in the VPW2 comments still call `ai_try_running_attack` "the grapple try".
 - **The same wording in WM2000 and VPW2** ("team play", "ground special", "on the ropes", "try a grapple"), in
   `wm_ai.cpp`, `vp_ai.cpp` and their symbol files. Not checked.
-- The other 36 batches (864 functions) have not been reviewed.
+- The other 36 batches have been reviewed since, and their corrections applied (2026-12-21). The 638 decompiled functions no
+  replay runs were never in a batch and have not been reviewed; see the end of `proposed_renames.md`.

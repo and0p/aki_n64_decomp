@@ -204,7 +204,6 @@ addr = 0x800A7D1C
 name = "wrestler_set_generic_move"
 desc = "Selects generic move `move` for w: move_num = move, the move-set byte (high byte of moveset) set to w's own slot, and the move's 24-byte record unpacked from the generic table at 0x8007BD78 into move_params. Same job as No Mercy's wrestler_set_generic_move (0x800EC880), which points w->move into a 36-byte table and has object-form variants for moves 107-111; callers use it before move_apply_hit for kick-outs, misses and self-hits."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80142AE4, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 proto = "void wrestler_set_generic_move(Wrestler *w, s32 move)"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -333,7 +332,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800D2BEC
 name = "pair_follow"
-desc = "keep_in_bounds for a wrestler following its pair, using w's animation player; all arguments passed through."
+desc = "keep_in_bounds for the wrestler with its pair, which gets the same push, using w's animation player; all arguments passed through."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8012C9B0, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 proto = "u16 pair_follow(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, u16 mask, u32 joints)"
@@ -801,8 +800,8 @@ addr = 0x800DA6DC
 name = "tag_may_be_in_ring"
 desc = "Whether the tag rules let a wrestler be in the ring now (illegal_check's tag case): the legal man, with the partner in a hold, when wrestler_may_act, or when may_stay_inside. Unlike No Mercy, a partner's hold always allows it."
 status = "likely"
-notes = "Renamed from idle_check (2026-12-21): it is illegal_check's tag case, whether the tag rules let the wrestler be in the ring; checked in this game's own C++."
 pair = { game = "nomercy", addr = 0x80138BE0, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
+notes = "Renamed from idle_check (2026-12-21): it is illegal_check's tag case, whether the tag rules let the wrestler be in the ring; checked in this game's own C++."
 proto = "s32 tag_may_be_in_ring(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_tag.cpp"
@@ -1034,7 +1033,7 @@ notes = "Renamed from weapon_take (2026-12-10): checked against this game's code
 [[func]]
 addr = 0x800DEEE8
 name = "may_act_b"
-desc = "1 when the wrestler may act, or else when the held d-pad has no bit toward its own team's side (slot bit 2: zone 0 0x200, zone 1 0x400; else zone 2 0x100, zone 3 0x800). Gates the apron walk."
+desc = "1 when the wrestler may act, or else when the held d-pad has no bit leading off its own team's two sides (slots 2 / 3: zone 0 0x200, zone 1 0x400; slots 0 / 1: zone 2 0x100, zone 3 0x800). Gates the apron walk."
 status = "likely"
 proto = "u8 may_act_b(Wrestler *w, u16 dpad)"
 name_basis = ["code", "earlier_game"]
@@ -1238,7 +1237,6 @@ addr = 0x800B7BC4
 name = "match_load_movesets"
 desc = "For each slot with a roster entry, looks up its base file id (by roster bits 8-11 and the low byte) and loads three files: the move-set header (base), the 279 move records (base + 1) and the animation lists (base + 2) into per-slot buffers."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80019550, method = "decompiled against it (games/revenge/src/rv_main_appearance.cpp)", status = "likely" }
 proto = "void match_load_movesets()"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_main_appearance.cpp"
@@ -1326,7 +1324,6 @@ addr = 0x800A97A0
 name = "ai_state_init"
 desc = "Sets up a slot's AI block once: clears flags and mode, keeps the CPU level, rolls the skill from the level's table (+-20, held to 10..990) and the re-pick countdown (-7..7)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8010BFC8, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 proto = "void ai_state_init(s8 slot)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ai.cpp"

@@ -70,7 +70,7 @@ static void panel_palette_set(u32 slot, s32 index) {
 // - hud_panel_positions is called here (with fewer than 5 panels).
 // - No Mercy's hud_message_tick is inline (timer 0x80156A5C, message 0x8014C7F0, then 0x80166E64 = 0 and the
 //   panels-on word 0x80166E68 = 1).
-// - No clock-by-falls (ironman) branch.
+// - No attract-demo branch (No Mercy hides the panels and the clock under match_type::Demo).
 // - With the panels on but `skip` set it calls 0x800E9110 (named hud_panels_show, which shows the frame and bar
 //   nodes) instead of hud_panels_draw.
 // Steps:

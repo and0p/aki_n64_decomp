@@ -196,7 +196,7 @@
 "0x2A" = "A blow made the wrestler bleed: starts its blood, falls and lies, then settles."
 "0x2B" = "Picks what follows a move or animation from its end pose."
 "0x2C" = "The time spent down, counted by escape; step 1 re-enters after a hit or flip."
-"0x2D" = "Dazed on its feet after a get-up; on the apron, leaning on the ropes."
+"0x2D" = "Dazed on its feet after a dazed get-up or an animation that ends in pose 3; on the apron, leaning on the ropes."
 "0x2E" = "Pushed off balance after being countered (3937, 3938)."
 "0x2F" = "Staggered back by a strike; may go over the ropes or slump in a corner."
 "0x30" = "C-Left at a downed opponent: steps to its side and turns it over (pairs with 0x31)."

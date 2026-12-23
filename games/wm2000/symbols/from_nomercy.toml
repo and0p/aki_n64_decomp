@@ -374,7 +374,7 @@ name_basis = ["earlier_game"]
 addr = 0x80002A00
 name = "draw_groups_build"
 proto = "void draw_groups_build(s32 buf)"
-desc = "As No Mercy draw_groups_build (0x80002730), matched by identical machine code. No Mercy: Graphics-thread pass that builds the draw groups for task buffer buf. Each record's class is its node's kind byte; bit 0x80 means taken, with its Mtx made now; kind-1 records map through 0x80043618. It then collects (class, kind) in order (0,0) (0,1) (6,0) (3,0) (4,1) (4,0) (5,1) (5,0). (Subsystem: scene draw.)"
+desc = "As No Mercy draw_groups_build (0x80002730), matched by identical machine code. No Mercy: Graphics-thread pass that builds the draw groups for framebuffer index buf (which Mtx of each record to fill). Each record's class is its node's kind byte; bit 0x80 means taken, with its Mtx made now; kind-1 records map through 0x80043618. It then collects (class, kind) in order (0,0) (0,1) (6,0) (3,0) (4,1) (4,0) (5,1) (5,0). (Subsystem: scene draw.)"
 status = "likely"
 pair = { game = "nomercy", addr = 0x80002730, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -461,7 +461,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800033D4
 name = "gfx_thread_main"
-desc = "As No Mercy gfx_thread_main (0x80003138), matched by call graph (score 1.40). No Mercy: The graphics thread body (never returns). For each gfx_sync it gives the frame record alternating framebuffers 0x8038F800 / 0x803C7C00, runs func_80002730(fb) and releases the caller. It then waits for 2 retraces from the scheduler queue 0x80060AA8, writes back the D-cache and submits the frame's parts with at most two in flight. Scheduler pre-NMI (type 4) sets 0x80043612 = 1 and calls osViSetYScale(1), osViBlack(1) and audio_stop_all. (Subsystem: graphics.)"
+desc = "As No Mercy gfx_thread_main (0x80003138), matched by call graph (score 1.40). No Mercy: The graphics thread body (never returns). For each gfx_sync it gives the frame record alternating framebuffers 0x8038F800 / 0x803C7C00, runs func_80002730(fb) and releases the caller. It then waits for 2 retraces from the scheduler queue 0x80060AA8, writes back the D-cache and submits the frame's tasks with at most two in flight. Scheduler pre-NMI (type 4) sets 0x80043612 = 1 and calls osViSetYScale(1), osViBlack(1) and audio_stop_all. (Subsystem: graphics.)"
 status = "likely"
 pair = { game = "nomercy", addr = 0x80003138, method = "call graph (score 1.40)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -1577,7 +1577,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80010488
 name = "gu_link_dummy"
-desc = "As No Mercy gu_link_dummy (0x80010D58), matched by constants (score 0.67). No Mercy: Calls a guRotateF-like routine, mtx_rotate_xyz_b, mtx_rotate_xyz (7 floats), mtx_scale, guOrthoF (-160,160,-120,120,100,4000,1), mtx_mul_obj and sprintf with an empty format, on stack scratch with zero arguments, and drops the results. It seems to exist only to link these in. (Subsystem: math.)"
+desc = "As No Mercy gu_link_dummy (0x80010D58), matched by constants (score 0.67). No Mercy: Calls guAlignF (func_80034B50), mtx_rotate_xyz_b, mtx_rotate_xyz (7 floats), mtx_scale, guOrthoF (-160,160,-120,120,100,4000,1), mtx_mul_obj and sprintf with an empty format, on stack scratch with zero arguments, and drops the results. It seems to exist only to link these in. (Subsystem: math.)"
 status = "guess"
 pair = { game = "nomercy", addr = 0x80010D58, method = "constants (score 0.67)", status = "guess" }
 name_basis = ["earlier_game"]
@@ -1680,7 +1680,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80010DDC
 name = "anim_index_build"
-desc = "As No Mercy anim_index_build (0x800119A4), matched by call graph (score 1.18). No Mercy: Once (flag 0x80047FF4): allocates the 23148-byte animation index (pointer 0x8006A220) and fills it with the first 4 bytes of each animation file 11737-17523 (turn/pose-class u16, frame-count s16), read from the ROM 4 bytes at a time through a 4-byte heap buffer. The 4-byte reads go through rom_dma (0x8000062C, nm_main_01.cpp). (Subsystem: animation.)"
+desc = "As No Mercy anim_index_build (0x800119A4), matched by call graph (score 1.18). No Mercy: Once (flag 0x80047FF4): allocates the 23148-byte animation index (pointer 0x8006A220) and fills it with the first 4 bytes of each animation file 11737-17523 (turn/pose-class u16, frame-count s16), read from the ROM 4 bytes at a time through a 4-byte heap buffer. The 4-byte reads go through rom_dma (0x8000062C). (Subsystem: animation.)"
 status = "likely"
 pair = { game = "nomercy", addr = 0x800119A4, method = "call graph (score 1.18)", status = "likely" }
 name_basis = ["earlier_game"]
@@ -1981,7 +1981,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80015C24
 name = "sfx_play"
-desc = "Plays sound `id` (1025-1067 remapped through a table) at volume and pan 128 if the sample is 0-149, starts it with audio_sfx_start(handle, 0) and returns the handle (0 when nothing played)."
+desc = "Plays sound `id` (1025-1067 remapped through a table) at volume and pan 128 if the sample is 0-149, sets its base reverb to 0 with audio_sfx_start(handle, 0) and returns the handle (0 when nothing played)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800173C0, method = "decompiled against it (games/wm2000/src/wm_main_hands_sfx.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -2002,7 +2002,7 @@ name_basis = ["earlier_game"]
 addr = 0x80015CF0
 name = "sfx_voices_reset"
 proto = "void sfx_voices_reset(void)"
-desc = "As No Mercy sfx_voices_reset (0x8001747C), matched by identical machine code. No Mercy: audio_voices_set(1, 4). The name is a guess at intent. (Subsystem: sound.)"
+desc = "As No Mercy sfx_voices_stop (0x8001747C), matched by identical machine code. No Mercy: audio_voices_stop(1, 4). The name is a guess at intent. (Subsystem: sound.)"
 status = "likely"
 pair = { game = "nomercy", addr = 0x8001747C, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -2139,7 +2139,6 @@ addr = 0x8001A124
 name = "appearance_layers_stamp"
 desc = "Renamed from layers_stamp (2026-12-13): the code names this address appearance_layers_stamp. Stamps the fixed layer fields of a wrestler's 600-byte appearance record into the slot's part textures: optional band recolour of parts 5 and 4 from rec +344 (flag 0x20), then the (texture, palette) pairs at +548..+578 onto parts 5, 4 and 20 (the face) with fixed bands, colour counts and y offsets (+594..+596); nothing when flag word +580 has bit 0x01. Not No Mercy's layers_stamp, which walks a 0-ended part list of 4-byte layers."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800199CC, method = "decompiled against it (games/wm2000/src/wm_main_appearance.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void layers_stamp(s16 slot, u32 rec)"
 decomp = "games/wm2000/src/wm_main_appearance.cpp"
@@ -2514,7 +2513,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80022134
 name = "bitstream_write"
-desc = "As No Mercy bitstream_write (0x800266E4), matched by identical machine code. No Mercy: ORs the low n bits of value in LSB first and advances; -1 if the bytes touched pass size; else returns (size - byte) * 8 + 8 - bit. nm_main_07.h declares it as func_800266E4. (Subsystem: bit stream.)"
+desc = "As No Mercy bitstream_write (0x800266E4), matched by identical machine code. No Mercy: ORs the low n bits of value in LSB first and advances; -1 if the bytes touched pass size; else returns (size - byte) * 8 + 8 - bit. (Subsystem: bit stream.)"
 status = "likely"
 pair = { game = "nomercy", addr = 0x800266E4, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -2534,7 +2533,7 @@ decompiled = "full"
 addr = 0x80022280
 name = "game_thread_start"
 proto = "void game_thread_start(u32 arg)"
-desc = "As No Mercy game_thread_start (0x80026830), matched by identical machine code. No Mercy: Creates and starts thread 6 (OSThread 0x80089040, entry game_thread 0x80026888, stack 0x8008D1F0, priority 8). nm_main_01.h declares it as func_80026830. (Subsystem: boot.)"
+desc = "As No Mercy game_thread_start (0x80026830), matched by identical machine code. No Mercy: Creates and starts thread 6 (OSThread 0x80089040, entry game_thread 0x80026888, stack 0x8008D1F0, priority 8). (Subsystem: boot.)"
 status = "likely"
 pair = { game = "nomercy", addr = 0x80026830, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -2550,7 +2549,7 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x80022F8C
 name = "audio_voices_set"
-desc = "As No Mercy audio_voices_set (0x8002762C), matched by identical machine code. No Mercy: stops the playing voices picked by the mask (0x01 effects, 0x02 songs), fading them out over a1 steps."
+desc = "As No Mercy audio_voices_stop (0x8002762C), matched by identical machine code. No Mercy: stops the playing voices picked by the mask (0x01 effects, 0x02 songs), fading them out over a1 steps."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8002762C, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -2558,7 +2557,7 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x800233B0
 name = "audio_sfx_start"
-desc = "As No Mercy audio_sfx_start (0x80027A50), matched by identical machine code. No Mercy: Audio: starts a sound with volume (0-127)."
+desc = "As No Mercy sfx_reverb_set (0x80027A50), matched by identical machine code. No Mercy: Music library: sets the base reverb amount (0-127) of every channel playing the handle; it starts nothing and does not change the volume."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80027A50, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -2690,7 +2689,7 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x800308C0
 name = "mtx_mul4"
-desc = "As No Mercy mtx_mul4 (0x80035750), matched by identical machine code. No Mercy: As Revenge mtx_mul4 (0x8001B550), matched by identical machine code. Revenge: Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40."
+desc = "As No Mercy mtx_ortho (0x80035750), matched by identical machine code. No Mercy: As Revenge mtx_mul4 (0x8001B550), matched by identical machine code. Revenge: Matches World Tour mtx_mul4 (0x80002004), call-graph score 1.40."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80035750, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -2745,7 +2744,7 @@ notes = "Renamed from sinf (2026-12-13): checked against this game's code."
 [[func]]
 addr = 0x80031450
 name = "mem_copy"
-desc = "As No Mercy mem_copy (0x80036710), matched by identical machine code. No Mercy: memmove / memcpy."
+desc = "As No Mercy mem_copy (0x80036710), matched by identical machine code. No Mercy: bcopy(src, dst, len): copies len bytes from a0 to a1 (source first, unlike memcpy), safe for overlapping ranges; returns dst."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80036710, method = "identical machine code", status = "likely" }
 name_basis = ["earlier_game"]
@@ -3111,7 +3110,7 @@ addr = 0x800E3F04
 name = "match_texts_free"
 desc = "At match end: clears the text layer's current list (0x801540D0), releases the banner text (0x801551AC) and the second record's text (0x801551BC) when present, then frees all texts (0x80009780). It frees no arena."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x8001B39C, method = "decompiled against it (games/wm2000/src/wm_main_arena.cpp)", status = "likely" }, { game = "nomercy", addr = 0x800DBD10, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "nomercy", addr = 0x800DBD10, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void match_texts_free()"
 decomp = "games/wm2000/src/wm_main_arena.cpp"
@@ -3176,7 +3175,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800E47B0
 name = "hud_text"
-desc = "Writes a HUD text quad's four vertices for a sprite (size at +8 / +10) through vtx_set_xy, then copies the sprite's texture (+24) to the node when one is given. No Mercy writes the vertices inline."
+desc = "Writes a HUD text quad's four vertices for a sprite (size at +8 / +10) through vtx_set_xy, then copies the sprite's display list (+24) to the node when one is given. No Mercy writes the vertices inline."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800DC85C, method = "decompiled against it (games/wm2000/src/wm_hud.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -3277,7 +3276,7 @@ addr = 0x800E9110
 name = "hud_panels_show"
 desc = "Shows the HUD panels: clears the hide bit 0x80 in the display records of the four panel frame nodes and four spirit bar nodes. No Mercy's version also un-hides a third (name) node set."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x800DDAB4, method = "decompiled against it (games/wm2000/src/wm_hud_bars.cpp)", status = "likely" }, { game = "nomercy", addr = 0x800DFDCC, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "nomercy", addr = 0x800DFDCC, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code"]
 proto = "void hud_panels_show()"
 decomp = "games/wm2000/src/wm_hud_bars.cpp"
@@ -3410,7 +3409,6 @@ addr = 0x800EA2C8
 name = "hud_caption_tick"
 desc = "Per-frame update of the HUD caption image: steps a per-kind glyph sequence on a timer, slides the caption in from the right toward 128 and out by 20 a frame, cycles three image words and builds the node; hidden with the match HUD. No Mercy's hud_panel_positions (panel digit boxes) is not this."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800E0A0C, method = "decompiled against it (games/wm2000/src/wm_hud_layout.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void hud_caption_tick()"
 decomp = "games/wm2000/src/wm_hud.cpp"
@@ -3618,7 +3616,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F57D0
 name = "cover_side_pick"
-desc = "Which side of a lying wrestler an approacher comes from, given its facing to it: 0 head-on, 2 behind, 1 / 3 the sides, swapped by two when lying face down. Used by the cover approach and the cover from standing."
+desc = "Which side of a lying wrestler an approacher comes from, given its facing to it: 0 from behind, 2 from in front, 1 / 3 the sides, swapped by two when lying face down. Used by the cover approach and the cover from standing."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EBCA8, method = "decompiled against it (games/wm2000/src/wm_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -3978,7 +3976,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800FE57C
 name = "ai_decide_apron_side"
-desc = "Decides what a CPU on the apron does there (from ai_decide_apron_vs_ring in tag type 0x200 for a CPU without flags_e9 0x08); 1 when it is done for the frame. Free to walk the apron it enters the ring (25) when its target is in the ring (else 0); otherwise it reacts to runners nearby (4), walks the apron (52) or picks by chance (41, a weighted list, 4, 3 / 1). Unlike No Mercy it returns a value and has no floor-target case."
+desc = "Decides what a CPU on the apron does there (from ai_decide_apron_vs_ring in tag type 0x200 for a CPU without flags_e9 0x08); 1 when it is done for the frame. Allowed into the ring (apron_walk_dpad) it goes in (25) when its target is in the ring (else 0); otherwise it reacts to runners nearby (4), walks the apron (52) or picks by chance (41, a weighted list, 4, 3 / 1). Unlike No Mercy it returns a value and has no floor-target case."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800F3D70, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -4048,8 +4046,8 @@ addr = 0x801014C0
 name = "ai_focus_switch_check"
 desc = "Decides after a skill roll whether the CPU switches focus to another wrestler (ai_press_focus_switch; 1 when it pressed): team-play, finished, carrier and multi-man cases, then a nearby-wrestler chance."
 status = "likely"
-notes = "Renamed from ai_tag_partner_check (2026-12-21): it decides whether to switch focus, in every match type. Checked in this game's C++ only."
 pair = { game = "nomercy", addr = 0x800F4BAC, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
+notes = "Renamed from ai_tag_partner_check (2026-12-21): it decides whether to switch focus, in every match type. Checked in this game's C++ only."
 name_basis = ["code", "earlier_game"]
 proto = "s32 ai_focus_switch_check()"
 decomp = "games/wm2000/src/wm_ai.cpp"
@@ -4126,8 +4124,8 @@ addr = 0x801037DC
 name = "ai_decide_at_distance"
 desc = "The CPU's far decision (beyond 200; 1 when it chose): run at or walk up to a down opponent, a tag case, a list choice, then ai_decide_vs_down_b. No beyond-250 taunt roll first."
 status = "likely"
-notes = "Renamed from ai_decide_vs_down (2026-12-21): it is the decision beyond 200, whether or not the opponent is down. Checked in this game's C++ only."
 pair = { game = "nomercy", addr = 0x800F7DB0, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
+notes = "Renamed from ai_decide_vs_down (2026-12-21): it is the decision beyond 200, whether or not the opponent is down. Checked in this game's C++ only."
 name_basis = ["code", "earlier_game"]
 proto = "s32 ai_decide_at_distance()"
 decomp = "games/wm2000/src/wm_ai.cpp"
@@ -4160,8 +4158,8 @@ addr = 0x8010440C
 name = "ai_decide_vs_opponent_down"
 desc = "Decision against a downed opponent: the finisher check, a taunt chance (108 / 41) on an opponent staying down, a trait chance for mode 47 at an opponent in state 49, the finish plan, then SPECIAL (mode 42) or the move list. New in WM2000: a 2.5% finisher-mode roll for mode 85 when both healths are under 30."
 status = "likely"
-notes = "Renamed from ai_decide_special (2026-12-21): it is the decision against a downed opponent, with or without SPECIAL. Checked in this game's C++ only."
 pair = { game = "nomercy", addr = 0x800F89D0, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
+notes = "Renamed from ai_decide_special (2026-12-21): it is the decision against a downed opponent, with or without SPECIAL. Checked in this game's C++ only."
 name_basis = ["code", "earlier_game"]
 proto = "void ai_decide_vs_opponent_down()"
 decomp = "games/wm2000/src/wm_ai.cpp"
@@ -4413,7 +4411,7 @@ decompiled = "full"
 [[func]]
 addr = 0x801078A4
 name = "ai_apron_walk"
-desc = "Returns 1 when the CPU, not free to walk the apron (apron_walk_dpad), stands on the other team's ring sides away from its own corner, so it walks back along the apron."
+desc = "Returns 1 when the CPU, not allowed into the ring (apron_walk_dpad), stands on the other team's ring sides away from its own corner, so it walks back along the apron."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800FBEB4, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -4536,8 +4534,8 @@ addr = 0x8010BD0C
 name = "ai_pick_strike_move"
 desc = "Picks a strike entry for the CPU from the lists by kind (the planned move, a move flagged 0x8000, or the least-used list slot) and returns its buttons, writing the list slot out."
 status = "likely"
-notes = "Renamed from ai_pick_grapple_move (2026-12-21): its lists hold strikes. Checked in this game's C++ only."
 pair = { game = "nomercy", addr = 0x800FE7C8, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
+notes = "Renamed from ai_pick_grapple_move (2026-12-21): its lists hold strikes. Checked in this game's C++ only."
 name_basis = ["code", "earlier_game"]
 proto = "u16 ai_pick_strike_move(s32 flags, s8 kind, u32 out_addr)"
 decomp = "games/wm2000/src/wm_ai.cpp"
@@ -4684,7 +4682,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8011E644
 name = "whip_run_inputs"
-desc = "The whipped runner's reversal try (always returns 0): in the ring with the trait, on the way back and not tried yet, a press of A / B / L / R 75-175 from the side point rolls the chance and sets flags86 0x400 (tried) plus 0x1000 (A) or 0x800 (others). The tried mark is flags86 0x400 instead of No Mercy's state_counter 0x01."
+desc = "The whipped runner's reversal try (always returns 0): in the ring with the trait, running into a corner and not tried yet, a press of A / B / L / R 75-175 from the ring corner rolls the chance and sets flags86 0x400 (tried) plus 0x1000 (A) or 0x800 (others). The tried mark is flags86 0x400 instead of No Mercy's state_counter 0x01."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80110880, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -4808,7 +4806,7 @@ notes = "Renamed from state_43_pin_start (2026-12-12): checked against this game
 [[func]]
 addr = 0x80121880
 name = "state_47_pin_attacker_body"
-desc = "Body shared by states 0x47 and 0x4D: the wrestler holding a pin starts the pin move (292 + the move's pin variant), lets go on R or an interruption, marks the count done on a lost fall, and plays the end animation (+2 / +4 / +6), ending in the settle (0x33) or, when broken up, wrestler_settle_pose. The hold bits are the byte +0x58 (No Mercy flags80 0x140); the roll-up step plays 6099 / 6129."
+desc = "Body shared by states 0x47 and 0x4D: the wrestler holding a pin starts the pin move (292 + the move's pin variant), lets go on R or an interruption, marks the count done on a lost fall, and plays the end animation (+2 / +4 / +6), ending in the settle (0x33) or, when broken up, wrestler_settle_pose. The hold bits are the byte +0x58 (No Mercy flags80 0x140); the step after a dive lands on the pin plays 6099 / 6129."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80113474, method = "decompiled against it (games/wm2000/src/wm_down.cpp)", status = "likely" }
 name_basis = ["code"]
@@ -5828,7 +5826,7 @@ decompiled = "full"
 [[func]]
 addr = 0x801392D0
 name = "pair_follow"
-desc = "keep_in_bounds for a wrestler following its pair, with its animation player as the window, a mask and joints; applied."
+desc = "keep_in_bounds for the wrestler with its pair, which gets the same push, with its animation player as the window, a mask and joints; applied."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8012C9B0, method = "decompiled against it (games/wm2000/src/wm_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -5973,7 +5971,7 @@ addr = 0x80139F68
 name = "dir8_to"
 desc = "The 8-way direction (0-7) from point a toward point b: the xz angle from vec_xz_offset's delta record, put into its octant ((angle + 4352) / 512 & 7). Used by the AI for stick directions."
 status = "likely"
-pair = [{ game = "nomercy", addr = 0x8012EA9C, method = "decompiled against it (games/wm2000/src/wm_math.cpp)", status = "likely" }, { game = "nomercy", addr = 0x8012E1E4, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }]
+pair = { game = "nomercy", addr = 0x8012E1E4, method = "same name, in from_nomercy.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "s32 dir8_to(const Vec3 *a, const Vec3 *b)"
 decomp = "games/wm2000/src/wm_math.cpp"
@@ -6214,7 +6212,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8013C3C0
 name = "anim_pick"
-desc = "Picks a generic animation by kind for the current wrestler: 0 walking at an angle (anim_pick_hurt), 1/7 standing, 2/3 hurt or styled idles by the weakest region, 4-6 the run's start, run and turn (apron, weapon, traits). Armed runs use fixed animations, not weapon_anim_family."
+desc = "Picks a generic animation by kind for the current wrestler: 0 walking at an angle (anim_pick_hurt), 1/7 standing, 2 the block and 3 the hit on it (the weakest region's hurt one when its condition is under 25, else the style's), 4-6 the run's start, run and stop (apron, weapon, traits). Armed runs use fixed animations, not weapon_anim_family."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80130364, method = "decompiled against it (games/wm2000/src/wm_walk.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -6225,7 +6223,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8013C694
 name = "anim_style_variant"
-desc = "The wrestler's animation style from trait bits attrs +0x30: 0x10-0x200 give 1-6 (highest wins), else the caller's fallback (cleared by bit 0x08), 0 without any of 0x3F8."
+desc = "The wrestler's animation style from trait bits attrs +0x30: 0x10-0x200 give 1-6 (highest wins), 0 with only 0x08 or without any of 0x3F8. The second argument never reaches the result."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013061C, method = "decompiled against it (games/wm2000/src/wm_walk.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -6401,7 +6399,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8013EE44
 name = "mash_count"
-desc = "Per-slot button-mash counter: op 0 resets, op 1 counts A/B/L/R presses at least 2 frames apart toward a threshold by state (8 in 0x4A, by the referee's count in the pin 0x48 / 0x4E, else 4), op 2 / 3 count and return raw presses. Arrays are s16 and the referee count comes from a per-slot record at 0x8016F090."
+desc = "Per-slot button-mash counter: op 0 resets, op 1 counts A/B/L/R presses at least 3 frames apart toward a threshold by state (8 in 0x4A, by the referee's count in the pin 0x48 / 0x4E, else 4), op 2 / 3 count and return raw presses. Arrays are s16 and the referee count comes from a per-slot record at 0x8016F090."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80132C30, method = "decompiled against it (games/wm2000/src/wm_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -6754,8 +6752,8 @@ addr = 0x80144248
 name = "tag_may_be_in_ring"
 desc = "Whether the tag rules let a wrestler be in the ring now: yes for the legal man, with its partner in a hold unless that hold has 0x20, else wrestler_may_act then may_stay_inside. Used by illegal_check (its tag case) and ai_tag_help_check."
 status = "likely"
-notes = "Renamed from idle_check (2026-12-21): it is illegal_check's tag case, whether the tag rules let the wrestler be in the ring; checked in this game's own C++."
 pair = { game = "nomercy", addr = 0x80138BE0, method = "decompiled against it (games/wm2000/src/wm_tag.cpp)", status = "likely" }
+notes = "Renamed from idle_check (2026-12-21): it is illegal_check's tag case, whether the tag rules let the wrestler be in the ring; checked in this game's own C++."
 name_basis = ["code", "earlier_game"]
 proto = "s32 tag_may_be_in_ring(Wrestler *w)"
 decomp = "games/wm2000/src/wm_tag.cpp"
@@ -6942,7 +6940,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80149364
 name = "may_act_b"
-desc = "1 when the wrestler may act, or else when the held d-pad has no bit pointing toward his own team's side of the ring."
+desc = "1 when the wrestler may act, or else when the held d-pad has no bit leading off his own team's two sides of the ring."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013D9FC, method = "decompiled against it (games/wm2000/src/wm_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -7133,7 +7131,7 @@ notes = "Renamed from input_apron_dpad (2026-12-12): checked against this game's
 [[func]]
 addr = 0x8014C0B8
 name = "object_spawn_for_move"
-desc = "For a move whose animation throws an object, spawns it at the set frame: a free 48-byte object slot, kind 22 / 21, placed at the hand and flying at the opponent. Returns 1 when spawned; the object record differs from No Mercy's."
+desc = "For a move whose animation throws an object, spawns it at the set frame: a free 48-byte object slot, kind 22 / 21, placed 20 ahead of joint 4 and flying at the opponent. Returns 1 when spawned; the object record differs from No Mercy's."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8014291C, method = "decompiled against it (games/wm2000/src/wm_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

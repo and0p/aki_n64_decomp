@@ -488,7 +488,7 @@ static s32 side_of_point(f32 x, f32 z) {
 // N64 0x800138FC: fires the animation's (frame, event) byte pairs (eight pairs from byte 20 of the animation's
 // 36-byte record, the table at 0x800707C4 from animation 6800) whose frame equals `frame`.
 // No Mercy: anim_frame_events (0x80013860). The code ranges differ: 1-169 a sound through sfx_play_slot (the
-// sound front end), 170-189 anim_record (No Mercy's anim_hand_pose_set, 176-195 there), 190-199 a voice through
+// sound front end), 170-189 anim_hand_pose_set (176-195 in No Mercy), 190-199 a voice through
 // wrestler_voice_id / voice_play (new; No Mercy has 170-175 anim_event_special instead). The rope codes 200-243
 // are as No Mercy's.
 // - 1-169: when animation sounds are on, sound code + 0x100 for the slot.

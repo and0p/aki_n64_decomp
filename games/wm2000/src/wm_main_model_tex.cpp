@@ -38,7 +38,7 @@ void ring_bounce_start(u16 id) {
 }
 
 // N64 0x8001BB78: sets the wobble timer (s16 0x8007CE86).
-// No Mercy: wobble_timer_set (0x8001B080). No difference found.
+// No Mercy: cage_shake_set (0x8001B080). No difference found.
 void wobble_timer_set(s16 frames) {
     mem_w16(0x8007CE86, (u16)frames);  // wobble timer (No Mercy A_WOBBLE_TIMER)
 }

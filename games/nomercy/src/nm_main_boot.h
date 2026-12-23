@@ -36,7 +36,7 @@ void camera_persp_norm_set(u32 cam, u16 persp_norm);                   // 0x8000
 void camera_horizon_nop(u32 cam, u8 horizon, u8 screen_y);             // 0x800015AC: empty in this build
 void node_init(u32 node, s32 kind, f32 x, f32 y, f32 z);               // 0x800015B4
 void draw_list_add_unique(u32 node);                                   // 0x8000161C
-void node_attach_display(u32 node, s32 layer);                         // 0x80001684
+void node_attach_display(u32 node, s32 vtx_count);                         // 0x80001684
 u32 node_display_append(u32 node);                                     // 0x800016E4
 u32 node_display_prepend(u32 node);                                    // 0x80001738
 u32 draw_rec_alloc();                                                  // 0x8000176C

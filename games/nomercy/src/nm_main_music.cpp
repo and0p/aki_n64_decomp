@@ -1,6 +1,7 @@
 // Main segment 0x80017C64-0x80018A3C: the music player (stream tracks and the 4-voice sequence sets with their
 // cross-fades), eight empty leftover stubs, the per-pad rumble patterns, the model-part code decoder and the
 // appearance helpers appearance_build calls.
+#include "nm_globals.h"
 #include "nm_main_music.h"
 #include "nm_libultra.h"
 #include "nm_main_gfx_audio.h"
@@ -12,8 +13,6 @@ namespace nm {
 namespace {
 
 enum : u32 {
-    MUSIC_TIMER = 0x800484E8,    // s32: the wait before crowd sample 70 may play again (A_CROWD70_WAIT, set to 20 by
-                                 // crowd_sfx_play); every music_update counts it down to -1
     MUSIC_STREAM = 0x80048500,   // u32: STREAM_BUF after a stream / effect track was picked, 0 after a voice set
     MUSIC_TRACK = 0x80048504,    // s16: the track playing (0 while a change is in progress, -1 after a stop)
     MUSIC_SET = 0x80048506,      // s16: the voice set playing (-1 none)
@@ -34,14 +33,11 @@ enum : u32 {
     LOW_HEALTH = A_SLOT_LOW_HEALTH,     // u8[4]: per slot (camera / hud low-health byte); read here with a pad number
     PART_FIELD0 = 0x8004FDE8,    // s8[16]: part code field 0 (low nibble)
     PART_FIELD12 = 0x8004FD18,   // u8[16]: part code fields 1 and 2 (nibbles 1 and 2)
-    COLOUR_GROUP = 0x80049804,   // u8[72]: item -> colour group
+    ITEM_GROUP = 0x80049804,   // u8[72]: item -> colour group
     GROUP_CODES = 0x80049598,    // u32[]: per group, u16 part codes (top nibble = part slot - 25)
     GROUP_FILES = 0x8004955C,    // u32[]: per group, u32[variant] -> u16 mesh per part
     GROUP_COUNT = 0x8004958C,    // s8[]: per group, number of parts
     ITEM_PALS = 0x800496E4,      // u32[72]: per item, u16 palette file per part (texture = file + 1)
-    BODY_SLOTS = 0x8004FD28,     // s8[20]: part slots 1, 22, 2, 23, 3, 24, 6-19
-    TATTOO_LISTS = 0x8004FC48,   // u32[30]: per byte-51 value, s16 layer files (0 for value 0)
-    TATTOO_SLOTS = 0x8004FD94,   // s8[]: 0-ended slot list 1, 22, 2, 23, 3, 24, 6, 7, 11-14, 16, 19
     HEAD_GROUP = 0x8004A040,     // u8[]: alt head index -> mesh table
     HEAD_COL_LO = 0x8004A04C,    // u8[]: by appearance byte 12, variant < 6
     HEAD_COL_HI = 0x8004A045,    // u8[]: by appearance byte 12, variant 6+
@@ -49,7 +45,6 @@ enum : u32 {
     HEAD_ROW_HI = 0x8004A05A,    // u8[]: by appearance byte 18, variant 6+
     HEAD_MESHES = 0x8004A07C,    // u32[9]: per group, u32[col] -> u32[row] -> u16[3] meshes of slots 21, 5, 20
     HEAD_LAYERS = 0x8004A0A0,    // u32[10]: per alt head index, s16 layer files
-    HEAD_SLOTS = 0x8004FD90,     // s8[]: 0-ended slot list 21, 5, 20
 };
 
 // Both voice-handle loops of music_update: a handle still playing is stopped over `fade` frames, a finished one is
@@ -72,7 +67,7 @@ void music_handles_stop(s16 fade, bool clear_track) {
 } // namespace
 
 // N64 0x80017C64: the music player, called with the wanted track (0-79; level's low byte 0 means silence = track 0)
-// and the fade-out frames (at least 2). Counts MUSIC_TIMER and MUSIC_FADE down to -1 first; tracks 80+ and the track
+// and the fade-out frames (at least 2). Counts A_CROWD70_WAIT and MUSIC_FADE down to -1 first; tracks 80+ and the track
 // already playing (MUSIC_TRACK) do nothing more. Then by the track's MUSIC_BANK entry:
 // - 0x4000 | set << 8 | voice (tracks 14-21): MUSIC_TRACK = 0. When MUSIC_STREAM is 0 and the set is MUSIC_SET
 //   already, cross-fades to `voice`: the first call arms MUSIC_XFADE = 15; later calls add the voice's bit to
@@ -87,9 +82,9 @@ void music_handles_stop(s16 fade, bool clear_track) {
 //   the file to STREAM_BUF, starts it as a song and sets the volume (MUSIC_VOLS, -1 = the volume option).
 // The callers re-send the wanted track every frame, so the waits above resume on later calls.
 void music_update(s32 track, s32 fade, s32 level) {
-    s32 timer = mem_s32(MUSIC_TIMER);
+    s32 timer = mem_s32(A_CROWD70_WAIT);
     if (timer >= 0)
-        mem_w32(MUSIC_TIMER, (u32)(timer - 1));
+        mem_w32(A_CROWD70_WAIT, (u32)(timer - 1));
     s16 fading = mem_s16(MUSIC_FADE);
     if (fading >= 0)
         mem_w16(MUSIC_FADE, (u16)(fading - 1));
@@ -357,7 +352,7 @@ s32 part_code_field(u32 code, s32 field) {
     return -1;
 }
 
-// N64 0x8001858C: an item's parts (item 1-71; others do nothing): group = COLOUR_GROUP[item]; for each of the
+// N64 0x8001858C: an item's parts (item 1-71; others do nothing): group = ITEM_GROUP[item]; for each of the
 // group's GROUP_COUNT parts, the part code goes to rec +602 + 2 x nibble (nibble = code's signed top 4 bits); unless
 // record +596 bit 0x80 is set and the nibble is 0, part slot nibble + 25 (8 bytes at rec + 8 x slot) gets the mesh
 // from GROUP_FILES[group][variant], the palette file ITEM_PALS[item] (+4), texture = file + 1 (+2) and the two
@@ -366,7 +361,7 @@ void appearance_item_parts(u32 rec, const u8 *colours, s32 variant, s32 item) {
     u32 it = (u8)item;
     if (it == 0 || it >= 72)
         return;
-    u8 group = mem_u8(COLOUR_GROUP + it);
+    u8 group = mem_u8(ITEM_GROUP + it);
     u32 codes = mem_u32(GROUP_CODES + (u32)group * 4);
     u32 meshes = mem_u32(mem_u32(GROUP_FILES + (u32)group * 4) + (u32)(u8)variant * 4);
     s8 n = mem_s8(GROUP_COUNT + group);
@@ -388,26 +383,26 @@ void appearance_item_parts(u32 rec, const u8 *colours, s32 variant, s32 item) {
 }
 
 // N64 0x800186D4: the body parts (appearance_build: meshes 0x80048A78[variant], palette files 0x80048AD4[...] by
-// appearance byte 0) for the 20 BODY_SLOTS: a non-zero mesh goes to the slot's +0; a non-zero palette file to +4,
+// appearance byte 0) for the 20 A_SLOTS_BODY: a non-zero mesh goes to the slot's +0; a non-zero palette file to +4,
 // its texture (file + 1) to +2 and appearance bytes 1 and 2 (the colours) to +6 / +7. Nothing without a record.
-void appearance_body(const u8 *app, u32 rec, u32 meshes, u32 textures) {
+void appearance_body(const u8 *app, u32 rec, u32 meshes, u32 palettes) {
     if (rec == 0)
         return;
     if (meshes != 0) {
         for (u32 i = 0; i < 20; i++, meshes += 2) {
             s16 m = mem_s16(meshes);
             if (m != 0)
-                mem_w16(rec + (u32)(mem_s8(BODY_SLOTS + i) * 8), (u16)m);
+                mem_w16(rec + (u32)(mem_s8(A_SLOTS_BODY + i) * 8), (u16)m);
         }
     }
-    if (textures == 0)
+    if (palettes == 0)
         return;
-    for (u32 s = BODY_SLOTS; s < BODY_SLOTS + 20; s++, textures += 2) {
-        s16 t = mem_s16(textures);
+    for (u32 s = A_SLOTS_BODY; s < A_SLOTS_BODY + 20; s++, palettes += 2) {
+        s16 t = mem_s16(palettes);
         if (t == 0)
             continue;
         mem_w16(rec + (u32)(mem_s8(s) * 8) + 4, (u16)t);
-        mem_w16(rec + (u32)(mem_s8(s) * 8) + 2, (u16)(mem_u16(textures) + 1));
+        mem_w16(rec + (u32)(mem_s8(s) * 8) + 2, (u16)(mem_u16(palettes) + 1));
         for (u32 j = 0; j < 2; j++)
             mem_w8(rec + (u32)(mem_s8(s) * 8) + j + 6, app[1 + j]);
     }
@@ -455,13 +450,13 @@ void appearance_layers(const u8 *item, u32 dst, u32 list, u32 slots) {
 }
 
 // N64 0x80018888: the tattoo / body-paint layers (appearance byte 51, 1-29; appearance_build checks the list): the
-// list TATTOO_LISTS[byte 51] goes to rec +480, files only (4 bytes per TATTOO_SLOTS entry, colours untouched);
+// list A_TATTOO_LISTS[byte 51] goes to rec +480, files only (4 bytes per A_SLOTS_TATTOO entry, colours untouched);
 // model_build_textures stamps them in band 32 (tattoo_layers_stamp).
 void appearance_tattoos(u32 rec, const u8 *app) {
     s8 t = (s8)app[51];
-    u32 slots = TATTOO_SLOTS;
+    u32 slots = A_SLOTS_TATTOO;
     u32 dst = rec + 480;
-    u32 list = mem_u32(TATTOO_LISTS + (u32)((s32)t * 4));
+    u32 list = mem_u32(A_TATTOO_LISTS + (u32)((s32)t * 4));
     if (dst == 0 || list == 0)
         return;
     if (mem_s8(slots) == 0)
@@ -479,7 +474,7 @@ void appearance_tattoos(u32 rec, const u8 *app) {
 // wear sets record +596 bit 0x40, or head wear list +34 - 65): the meshes of slots 21, 5, 20 (record +168, +40,
 // +160) come from HEAD_MESHES[HEAD_GROUP[index]][col][row], col by appearance byte 12 and row by byte 18 through the
 // _LO tables for variant < 6, the _HI ones otherwise; then the layer list HEAD_LAYERS[index] goes to record +576
-// (HEAD_SLOTS) with the colours of appearance bytes 55, 56 (bit 0x40 set) or 10, 11.
+// (A_SLOTS_ALT_HEAD) with the colours of appearance bytes 55, 56 (bit 0x40 set) or 10, 11.
 void appearance_alt_head(u32 rec, const u8 *app, s32 variant, s32 index) {
     s16 idx = (s16)index;
     u8 group = mem_u8(HEAD_GROUP + (u32)(s32)idx);
@@ -500,7 +495,7 @@ void appearance_alt_head(u32 rec, const u8 *app, s32 variant, s32 index) {
     mem_w16(rec + 40, mem_u16(entry() + 2));
     mem_w16(rec + 160, mem_u16(entry() + 4));
     const u8 *item = (mem_u8(rec + 596) & 0x40) ? app + 54 : app + 9;
-    appearance_layers(item, rec + 576, mem_u32(HEAD_LAYERS + (u32)((s32)idx * 4)), HEAD_SLOTS);
+    appearance_layers(item, rec + 576, mem_u32(HEAD_LAYERS + (u32)((s32)idx * 4)), A_SLOTS_ALT_HEAD);
 }
 
 }  // namespace nm

@@ -358,7 +358,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
 
 // N64 0x8013A818: the radius of an elliptical body toward `point` (the body is rx by rz, turned by its
 // angle; a zero radius becomes 0.1, in the body itself).
-// No Mercy: lying_body_dist (0x8012E434). The body's angle is at +0x0C and its centre at +0x10; the turn is
+// No Mercy: body_radius_toward (0x8012E434). The body's angle is at +0x0C and its centre at +0x10; the turn is
 // inlined (cos / sin of the negated angle wrapped to +-2048, on point - centre, added to a zero origin)
 // instead of point_at_offset.
 f32 lying_body_dist(Body *body, const Vec3 *point) {

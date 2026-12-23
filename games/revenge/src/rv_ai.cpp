@@ -91,8 +91,8 @@ f32 ai_perceive(f32 value, f32 cap) {
 // N64 0x800ADF40: not an AI mode: a weighted pick. Walks a table of (s16 threshold, s16 value) pairs
 // ended by threshold -1 and returns the value of the first entry whose threshold is not below a random-pool
 // roll; 0 when the table ends (or is empty). `table` is the table's N64 address.
-// No Mercy: ai_mode_7_hold_r (0x800FEA94). Wrong pairing: nothing in common (the symbol file's earlier
-// name, ai_weighted_pick, is what the code does).
+// No Mercy: ai_mode_7_hold_r (0x800FEA94). Not the same function: nothing in common (the symbol file's earlier name,
+// ai_weighted_pick, is what the code does).
 s16 ai_weighted_pick(u32 table) {
     s16 roll = rand_pool_next();
     u32 entry = table;
@@ -788,7 +788,7 @@ s32 ai_wants_tag_out(const Wrestler *w) {
 // N64 0x800DA5E8: whether the wrestler in a slot, as an illegal man, may be in the ring (1) in a tag match with tag
 // rules: not the legal man and with a partner; then always while its partner_flags 0x6000 are set,
 // else when it may act (wrestler_may_act) or may stay inside (may_stay_inside).
-// No Mercy: apron_walk_dpad (0x80138B14). The partner-flag case returns 1 outright (No Mercy returns
+// No Mercy: illegal_man_may_be_in_ring (0x80138B14). The partner-flag case returns 1 outright (No Mercy returns
 // 0 there when a second flag, NoPartnerSave, is also set).
 s32 apron_walk_dpad(s8 slot) {
     if ((u32)(s32)slot >= 4) RV_UNDECOMPILED("apron_walk_dpad: slot out of range");  // the original does not check
@@ -814,10 +814,10 @@ s32 apron_walk_dpad(s8 slot) {
 
 // N64 0x800907A0: writes a HUD text quad's four vertices (vtx_set_xy) for `sprite` (s16 width / height at
 // +8 / +10, its vertices at +12) placed at (x, y) by the anchors and scales, coloured r, g, b, a; copies the
-// sprite's texture (+16) to `node` +16 when a node is given.
-// No Mercy: ai_history_count (0x800F0E78). Wrong pairing: nothing in common. The code is No Mercy's hud_text
+// sprite's display list (+16) to `node` +16 when a node is given.
+// No Mercy: ai_history_count (0x800F0E78). Not the same function: nothing in common. The code is No Mercy's hud_text
 // (0x800DC85C) with the style as arguments instead of a record, the vertices at sprite +12 (not +20), the
-// texture at +16 (not +24), texture coordinates 31 / 32 x size - 1 (not 48 / 32 x size - 16), and each
+// display list at +16 (not +24), texture coordinates 31 / 32 x size - 1 (not 48 / 32 x size - 16), and each
 // vertex written by vtx_set_xy.
 // - left / top: (f32)x - scaled width x anchor_x, (f32)y - scaled height x anchor_y, in f32;
 // - right / bottom: (f64)x + scaled width x (1.0 - anchor_x), the same for y, in f64;
@@ -846,7 +846,7 @@ void hud_text(u32 node, u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f3
 }
 
 // N64 0x800A97A0: sets up a slot's AI block from its CPU level (u16 per slot at 0x8007E2A8, 3+ reset to 1).
-// No Mercy: ai_mode_124_walk_dir (0x8010BFC8). Wrong pairing: nothing in common (an AI mode there; here the
+// No Mercy: ai_mode_124_walk_dir (0x8010BFC8). Not the same function: nothing in common (an AI mode there; here the
 // block's set-up, called once per slot).
 // - Flags, mode and +0x00 cleared; the level kept at +0x10.
 // - The skill from the level's table entry (0x800E3370), moved by a roll of -20..19 and held to 10..990.
@@ -895,7 +895,7 @@ void ai_mode_run(s16 mode) {
 
 // N64 0x800A9924: the CPU's frame: sets the AI pointers, clears the pad it writes, classifies both
 // wrestlers, perceives, measures, then the overrides by situation, then runs the mode (g_ai_modes).
-// No Mercy: ai_think (0x800FC810). Wrong pairing (the ladder match's decision there); the code is No Mercy's
+// No Mercy: ai_think (0x800FC810). Not the same function (the ladder match's decision there); the code is No Mercy's
 // ai_update (0x800F03F0). Against that:
 // - the slot comes from g_cur_slot / g_cur_opp_slot (not an argument and the record's opponent);
 // - no move set, list, height difference, personality bytes or point copies;
@@ -998,7 +998,7 @@ void ai_update() {
 }
 
 // N64 0x800A9D5C: the CPU's mode-0 choice (the opponent to work on, then the deciders by where-class).
-// No Mercy: ai_decide_move_list (0x800F8F48). Wrong pairing (a move list pick there); the code is the start of
+// No Mercy: ai_decide_move_list (0x800F8F48). Not the same function (a move list pick there); the code is the start of
 // No Mercy's ai_choose_mode (0x800F0EF0) for a following wrestler. Against that:
 // - the gate is flags_lo 0x01 (No Mercy flags_e9 0x01, with no "no other marked" check);
 // - the focus bits are block flags 0x08 (looking) / 0x10 (locked on) (No Mercy 0x04 / 0x08), the last state
@@ -2340,7 +2340,7 @@ void ai_mode_43_strike_facing() {
 }
 
 // N64 0x800CE748: not an AI mode: the grapple contact test.
-// No Mercy: ai_mode_91_walk_to (0x80108B38). Wrong pairing: nothing in common (World Tour's name for it,
+// No Mercy: ai_mode_91_walk_to (0x80108B38). Not the same function: nothing in common (World Tour's name for it,
 // grapple_contact, is what the code does). Called by state_44_grapple_attempt_body.
 // - Inside the move's active window (anim_player +8 to +9), returns the first candidate of
 //   hit_candidates(w, 0) the grappler reaches, as its slot, or -1.
@@ -2969,7 +2969,7 @@ void ai_decide_grapple_or_finish() {
         return;
     }
     if (g_ai_cur_block->a28 >= 81) {  // perceived opponent escape
-        // s16 per slot at 0x800FAF50 (No Mercy's finisher_heat), read lhu, by the opponent's slot (lb).
+        // s16 per slot at 0x800FAF50 (No Mercy's last_damage), read lhu, by the opponent's slot (lb).
         s16 heat = (s16)mem_u16(A_LAST_HEALTH_CHANGE + (u32)((s32)(s8)g_ai_opp->slot * 2));
         s16 third = (s16)(heat / 3);
         if (chance_check((s16)((third + 1) * 40))) {
@@ -3207,7 +3207,7 @@ u8 ai_decide_hurt() {
     if (block->a28 < 91) {
         s16 minutes = mem_s16(A_MATCH_MINUTES);  // lh of the match clock's minutes
         if (chance_check((s16)(minutes * 100)) == 0) {
-            // s16 per slot at 0x800FAF50 (No Mercy's finisher_heat); the slot is read with lb and not checked.
+            // s16 per slot at 0x800FAF50 (No Mercy's last_damage); the slot is read with lb and not checked.
             if (mem_s16(A_LAST_HEALTH_CHANGE + (u32)((s32)(s8)g_ai_opp->slot * 2)) < 15)
                 return 0;
         }

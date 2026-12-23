@@ -49,8 +49,8 @@ Specific to this tree:
 
 ## Docs
 
-`docs/README.md` (ROM identity, the overlay table and memory layout, landmarks, the
-archive, tooling), `states_and_modes.md` (every state and AI mode beside the No Mercy entry it lines
+`docs/README.md` (the index by topic, shared with the other games; ROM identity, the overlay table and
+memory layout, landmarks, the archive, tooling), `states_and_modes.md` (every state and AI mode beside the No Mercy entry it lines
 up with), `anim_tags.json`.
 
 `provenance/` holds `decomp_plan.md` (the batches), `decomp_log.md` and `main_decomp_log.md`

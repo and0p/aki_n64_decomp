@@ -12,6 +12,6 @@ void hud_message_tick();                                        // 0x800DDAB4
 void hud_init(s32 panels);                                      // 0x800DDB10
 
 // Callees: the nm_main_*.h headers and nm_libultra.h (main segment; included by the .cpp), nm_hud_panels.h (hud_slots_layout), nm_funcs.h (nm_hud.cpp's
-// node_set_xy, name_text_build).
+// sprite_pair_bind, name_text_build).
 
 }  // namespace nm
