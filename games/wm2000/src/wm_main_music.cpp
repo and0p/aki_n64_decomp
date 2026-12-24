@@ -5,12 +5,11 @@
 
 namespace wm2000 {
 
-// N64 0x80003C34: the music volume for the music-volume option: the signed high byte of the halfword at
-// 0x800571F4 (lhu, then sll 16 / sra 24), sign-extended to s16.
-// No Mercy: music_option_volume (0x800181F4). No table lookup here: No Mercy reads MUSIC_OPT_VOLS[MUSIC_OPT] (96,
-// 128, 144, 0); this game returns the byte at 0x800571F4 (the high byte of the halfword) as a signed value.
-s16 music_option_volume() {
-    // ? 0x800571F4: what holds the volume byte (No Mercy's MUSIC_OPT is an index; here the value itself)
+// N64 0x80003C34: the songs' master volume now set (0-87): the signed high byte of the halfword at 0x800571F4
+// (lhu, then sll 16 / sra 24), which music_master_volume_set stores. The pause menu saves it to restore later.
+// No Mercy: music_master_volume_get (0x8000399C). No difference found.
+s16 music_master_volume_get() {
+    // 0x800571F4: the songs' master volume << 8 (| 0xFF when nonzero), from music_master_volume_set
     return (s16)((s32)((u32)mem_u16(0x800571F4) << 16) >> 24);
 }
 
@@ -45,10 +44,10 @@ void rumble_patterns_stop() {
 // (rumble_reset(1)). Otherwise runs each pad's pattern (0x80073CC8: count | 0x80 on-flag, on frames, off frames,
 // timer): with a count left and the timer run out, an on phase ends (flag cleared, timer = off frames, rumble_stop,
 // count - 1) or an off phase ends (flag set, timer = on frames, rumble_start); a running timer counts down. Then,
-// once (0x80041EC4 still 0), starts effect 51 (sfx_start), keeps its handle in 0x80041EC4 and clears the 150
-// sample handles 0x80073A70. Keeps the argument in 0x8006E270.
-// No Mercy: rumble_patterns_update (0x80018338). The crowd step is inline here (start effect 51 once, clear the
-// handle table) where No Mercy calls crowd_loop_update.
+// if 0x80041EC4 is 0 (also after crowd_loop_stop, as on a pause), starts effect 51 (sfx_start), keeps its handle
+// there and clears the 150 sample handles 0x80073A70. Keeps the argument in 0x8006E270.
+// No Mercy: rumble_patterns_update (0x80018338). The crowd step is inline here (start effect 51 when it has no handle,
+// clear the handle table) where No Mercy calls crowd_loop_update.
 void rumble_patterns_update(s32 paused) {
     s16 p = (s16)paused;
     if (p != 0) {
@@ -119,6 +118,7 @@ void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off) {
 // 0x800419B0) starts, unless negative: songs from 1078 are files read into one of two 38656-byte buffers
 // (0x8005B470, the halfword 0x80041ECE picks it and flips) and started with music_song_start and the track's volume
 // (s16 table 0x80041A3C, x 4) through music_volume_set; lower ones go to music_effect_start_ex with that volume, pan 128.
+// No Mercy: music_update (0x80017C64).
 void music_update(s32 track, s32 fade, s32 enabled) {
     s32 speed = fade;  // s1
     if (!((u16)track < 69))

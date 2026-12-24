@@ -83,10 +83,10 @@ void ring_bounce_start(u16 id) {
 }
 
 // N64 0x80014658: the same three stamps as blood_stamp_apply (parts 20, 4 and 3 of slot `slot`), unconditionally, in
-// the colour of object `tex_class` (an object slot; u16 0x8009D5E0[slot], set by object_model_update).
-void texture_stamp_by_class(s16 slot, s16 tex_class) {
+// the colour of object `obj` (an object slot; u16 0x8009D5E0[slot], set by object_model_update).
+void texture_stamp_by_class(s16 slot, s16 obj) {
     u32 off = 1300 * slot;
-    u16 colour = mem_u16(0x8009D5E0 + 2 * tex_class);  // u16[]: each object's colour
+    u16 colour = mem_u16(0x8009D5E0 + 2 * obj);  // u16[]: each object's colour
     texture_stamp_mask(0x800A0B50 + off, 0x8003FFB0, colour);
     texture_stamp_mask(0x800A0810 + off, 0x800400B0, colour);
     if (mem_u8(mem_u32(0x800A07FC + off)) == 63)
@@ -278,12 +278,14 @@ void appearance_fixed(s16 name, s16 bank, u8 *appearance) {
         appearance[i] = mem_u8(A_STACK + 16 + i);
 }
 
-// N64 0x800140FC: restores the texture of slot `slot`'s render part 20 (the part record's image word +32, at
-// 0x800A0B70 + 1300 x slot) from the slot's saved copy (word 0x80079F08 + 8 x slot): 2056 bytes (the 8-byte header
-// and 2048 bytes of texels), when the slot's flag byte 0x8009D5D5[slot] is set.
-void face_texture_restore(s16 slot) {
-    if (mem_s8(0x8009D5D5 + slot) != 0)  // s8[4]: ? set when the slot has a saved texture (No Mercy A_SLOT_10D9)
-        mem_copy(mem_u32(0x80079F08 + 8 * slot),        // u32 (stride 8): the slot's saved texture copy
+// N64 0x800140FC: replaces the texture of slot `slot`'s render part 20 (the part record's image word +32, at
+// 0x800A0B70 + 1300 x slot) from the slot's second face texture (word 0x80079F08 + 8 x slot): 2056 bytes (the
+// 8-byte header and 2048 bytes of texels), when the slot's flag byte 0x8009D5D5[slot] is set. model_load_parts loads
+// it from record files +580 / +582, set only for a masked head: files 6628-6649 by mask shape, the same masks torn
+// open, where the normal face (+162) is 6606-6627.
+void torn_mask_apply(s16 slot) {
+    if (mem_s8(0x8009D5D5 + slot) != 0)  // s8[4]: set when the slot has a second face texture
+        mem_copy(mem_u32(0x80079F08 + 8 * slot),        // u32 (stride 8): the slot's second face texture
                  mem_u32(0x800A0B70 + 1300 * slot),     // part record 20's image pointer (+32)
                  2056);
 }
@@ -331,7 +333,7 @@ void tone_layers_stamp(s16 slot, u32 layers, u32 parts, s8 type) {
 //   0-ended s8 list 0x80046B98 are greyed (tlut_greyscale, 256 colours). Done.
 // - otherwise: flag 0x200 recolours parts 5 and 4 with the entry at rec + 344; then texture_stamp_layer passes on
 //   parts 5, 4 and 20 from the record's file pairs (+548, +568, +572, +552, +560, +564, +576, +556), the +564 /
-//   +576 layers before +556 unless their file's flag byte (0x80046118[file - 6378]) has bit 2, then after it.
+//   +576 layers before +556 unless their file's flag byte (0x80046118[file - 6378]) has 0x2, then after it.
 void model_build_head_textures(s16 slot, u32 rec) {
     const s32 s = slot;
     const u32 slot_parts = 0x800A0740 + 1300u * (u32)s;  // s4
@@ -370,7 +372,7 @@ void model_build_head_textures(s16 slot, u32 rec) {
     texture_stamp_layer(part4, (u16)mem_s16(rec + 552), (u16)mem_s16(rec + 554), 32, 15, 0, 0);
     texture_stamp_layer(part20, (u16)mem_s16(rec + 560), (u16)mem_s16(rec + 562), 64, 32,
                         (s8)(mem_u8(rec + 588) + 32), 0);
-    // u8 0x80046118[file - 6378]: per-file flags; bit 2 puts the layer after the +556 one.
+    // u8 0x80046118[file - 6378]: per-file flags; 0x2 puts the layer after the +556 one.
     const u16 file_a = mem_u16(rec + 564);
     const s32 ia = (s16)(file_a - 6378);  // s3
     if (!(mem_u8(0x80046118 + (u32)ia) & 0x2))

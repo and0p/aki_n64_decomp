@@ -8,15 +8,15 @@ First pass (2026-10-30), read from the code: `state_1D_strike`, the hit test
 ## Starting a strike (`state_1D_strike`)
 
 B (`input_strike`; Revenge's `input_b`, and A's `input_grapple` is Revenge's `input_a`, paired 2026-12-20) enters state 0x1D. For the first frames the wrestler can still walk and turn
-toward the opponent, and the d-pad is collected into `g_grapple_input`. Then:
+toward the opponent, and the d-pad is collected into `A_DPAD_WORD`. Then:
 
-- **B held for 8 frames** → state 0x1E (strong strike, slot 123 or 124 with Up), or 0x22 with a
+- **B held for 8 frames** → state 0x1E (strong strike, slot 123, or 124 with any d-pad direction), or 0x22 with a
   weapon.
 - Released earlier: with a weapon state 0x21 (weapon swing); against a **running** opponent
   state 0x1F (strike that stops a runner); otherwise the tap strike: **slot 118**, **+2** when the
-  opponent is **more than 95 units away** (`g_opp_dist`, pelvis to pelvis in x/z, against the
+  opponent is **more than 95 units away** (`A_OPP_DISTANCE`, pelvis to pelvis in x/z, against the
   double at `0x800E8C10`; the far version, 120), **+1** when any d-pad direction was held during
-  the start-up (`g_grapple_input[slot]`, which the strike ORs the held d-pad into; 119 / 121).
+  the start-up (`A_DPAD_WORD[slot]`, which the strike ORs the held d-pad into; 119 / 121).
   So the tap strikes are 118–121, which corrects the 195 / 148 guess in `moves.md`.
 - `flags_hi & 0x200000` swaps the button to A and the slot base to 0; not identified.
 
@@ -36,7 +36,7 @@ ground attack 0x23, dives 0x5D. Each passes a **hit kind** to `strike_land`:
 | 0x100 | 0x20 | get-up attack: R held while getting up, then A or B (slot 157) |
 | 0x200 | 0x21 | weapon swing |
 
-States 0x1A–0x1C come from `strike_across_ropes` (`0x800BA694`, called by `input_strike` and
+States 0x1A–0x1C come from `apron_strike_start` (`0x800BA694`, called by `input_strike` and
 `input_grapple`): it picks one by where the opponent is (ring, floor, apron) and the
 d-pad direction against the wrestler's ring zone. Per ring side 0–3 the d-pad bit "toward the
 ring" is `0x800E7078` = {Down, Left, Up, Right} and "away from the ring" is `0x800E7070` = {Up,
@@ -51,7 +51,7 @@ Run every frame of the strike; returns the wrestler hit, or -1.
 1. **Active frames:** only while `anim_frame` is between the animation's `hit_start` and
    `hit_end` (`AnimPlayer` +8 / +9). The `flags_hi & 4` (busy) window is a different one:
    `busy_start` / `busy_end` (`AnimPlayer` +0xC / +0xD, set by `wrestler_tick`; settled 2026-12-11).
-2. **Candidates** (`strike_targets`, `0x800CA318`): every other wrestler without `flags_hi &
+2. **Candidates** (`hit_candidates`, `0x800CA318`): every other wrestler without `flags_hi &
    0x14` or `flags_lo & 0x10000`, the current opponent first. In this mode a tag partner **can**
    be hit. (`flags_hi & 4` excludes a wrestler whose own attack is active, so it looks as if a
    wrestler mid-strike cannot be hit; not confirmed.)
@@ -68,11 +68,11 @@ Run every frame of the strike; returns the wrestler hit, or -1.
 All distances go through `vec_xz_dist_angle`, so they are **horizontal (x/z) only**; height
 is ignored (a strike aimed high can hit a crouching opponent, as long as the limb reaches).
 
-The weapon swing (mode 3) tests the weapon's tip (`weapon_tip_point`) against the same two points.
+The weapon swing (mode 3) tests the weapon's tip (`weapon_mid_point`) against the same two points.
 
 ### Joint radii (`joint_radii_init`, `0x800C9680`)
 
-`g_joint_radii` (`0x800F1A20`, 23 floats per wrestler, joints 1–19 used) is computed when the
+`A_JOINT_RADIUS` (`0x800F1A20`, 23 floats per wrestler, joints 1–19 used) is computed when the
 model loads: each joint's mesh extent in x or z (the larger) times a per-joint factor
 (`0x800E7958`). So radii follow the body type. In the tag snapshot they read:
 
@@ -92,13 +92,14 @@ model loads: each joint's mesh extent in x or z (the larger) times a per-joint f
   if it does not and the strike is from the front, the receiver goes to **0x3A** (the block
   takes it). From behind (`BACK_HIT`) the block does nothing and the hit lands normally.
 - **Already absorbing a block (0x3A):** from the front, the hit is ignored.
-- **On the apron (0x29):** a 15-table `chance_roll` lets the wrestler counter as if blocking.
+- **Dazed (0x29):** with `state_flags & 2`, and not against a weapon swing, a `chance_roll` of kind 15 lets the
+  wrestler counter as if blocking.
 - Taunting (0x16): −10 spirit, then the normal hit. Carrying someone (0x66): drops them.
 
-Otherwise the hit lands. The receiver's `hit_info` (+0x028) gets the kind, BACK_HIT (0x800)
+Otherwise the hit lands. The receiver's `hit_flags` (+0x028) gets the kind, BACK_HIT (0x800)
 and the **height** from the attacker's `hit_reaction`: 0–1 high (0x800000), 2 and 5 middle
-(0x1000000), 3–4 low (0x2000000). The damage is applied (`strike_stat_count`), then
-`move_aftermath_check` (bleeding / TKO, `match_end.md`).
+(0x1000000), 3–4 low (0x2000000). The statistics are counted (`strike_stat_count`; the damage itself
+comes at step 0 of state 0x24, `apply_damage`), then `move_aftermath_check` (bleeding / TKO, `match_end.md`).
 
 ### Choosing the reaction
 
@@ -129,10 +130,10 @@ attacks and kind 0x100 always do. Knocked off → state 0x56; otherwise it reels
 
 ### Reaction animations (`state_24`)
 
-| `hit_info` | Reaction | Animation (+1 when hit from behind) |
+| `hit_flags` | Reaction | Animation (+1 when hit from behind) |
 |------------|----------|-------------------------------------|
 | 0x2000 | flinch | by the strike's `hit_reaction` 0–5: 3276, 3278, 3280, 3282, 3323, 3284 |
-| 0x4000 | stagger | high 3286, middle 3288, low 3290; can stumble into the ropes (state 0x13) when facing them |
+| 0x4000 | stagger | high 3286, middle 3288, low 3290; can stumble backwards into a corner (state 0x13) when its back is to it |
 | 0x8000 | knockdown | high 3297, middle 3299, low 3301; +6 when `health_eff` < 192 |
 | 0x10000 | running attack from the front | 3309 + `reaction_variant` |
 | 0x20000 / 0x40000 | special cases | 3006 / 3004 |
@@ -164,11 +165,11 @@ the blocker catches it:
   flip (`chance_check(500)`). So it is a just-frame block: press R right as the blow arrives.
 - On a catch: sound 279, `move_use_count_strike_total`, both wrestlers are linked, and they go to **states
   0x51 / 0x52** (blocker / attacker), or 0x6B / 0x6C when the strike was slot 131. Which strike
-  was caught is recorded in the blocker's `state51_flags` (+0x030: 5 → 0x100, 6 → 0x200,
+  was caught is recorded in the blocker's `counter_bits` (+0x030: 5 → 0x100, 6 → 0x200,
   123 → 4, 124 → 8, 125 → 0x10, 126 → 0x20, 128 → 0x40, 131 → 0x80; 1 = a far tap strike
   caught with the other header byte). `chance_roll(blocker, 0, 11)` sets bit 2.
 
-### What a caught strike becomes (`state_51` / `state_52`)
+### What a caught strike becomes (`state_51_strike_counter_attacker` / `state_52_strike_counter_defender`)
 
 The blocker (0x51) plays a move and the striker (0x52) plays its receiving part:
 

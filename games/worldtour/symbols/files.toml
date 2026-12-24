@@ -7,6 +7,7 @@ name = "file_lookup"
 proto = "void file_lookup(u32 *out, u16 id)"
 desc = "Fills a record with archive file id's ROM start/end, unpacked size and packed length (0 when stored raw). File numbers run 1-5498 here."
 status = "likely"
+pair = { game = "revenge", addr = 0x800035B4, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 notes = "Hangs (infinite loop) on file 0 or >= 5499. Offsets are relative to ROM 0x39490; bit 0 of the offset entry marks LZSS."
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_model.cpp"
@@ -14,10 +15,11 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80004DDC
-name = "file_load"
-proto = "u32 *file_load(u32 *info, u16 id, u32 dest)"
+name = "file_read"
+proto = "u32 *file_read(u32 *info, u16 id, u32 dest)"
 desc = "Reads archive file `id` into `dest`: file_lookup, then a packed file is DMA'd to a temporary heap block, decompressed to `dest` and the block freed, a raw one DMA'd straight to `dest`; the FileInfo is copied to `info` and returned. No Mercy's has an allocation-failure check."
 status = "likely"
+pair = { game = "revenge", addr = 0x80003684, method = "decompiled against it (games/worldtour/src/wt_main_textures.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_textures.cpp"
 decompiled = "full"
@@ -25,10 +27,11 @@ notes = "Renamed from file_load (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80004E8C
-name = "lzss_decompress"
-proto = "void lzss_decompress(u32 src, u32 dst)"
+name = "lzss_decode"
+proto = "void lzss_decode(u32 src, u32 dst)"
 desc = "Okumura-style LZSS decoder used by the file loader for packed files: u32 size header, LSB-first flag bytes, 4 KB window from 0xFEE. The size is treated as unsigned (No Mercy compares signed)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800037F4, method = "decompiled against it (games/worldtour/src/wt_main_gfx_audio.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_gfx_audio.cpp"
 decompiled = "full"
@@ -38,8 +41,9 @@ notes = "Renamed from lzss_decompress (2026-12-13): checked against this game's 
 addr = 0x80007AC0
 name = "tex_pal_load"
 proto = "void tex_pal_load(u32 obj, s16 tex_file, s16 pal_file)"
-desc = "Loads a texture file and a palette file (each skipped when its id is 0) into fresh heap buffers sized from file_lookup, storing the texture buffer at obj+0 and the palette buffer at obj+4. Used by the HUD init (digit glyphs, hit/badge marks), result screen and wrestler face setup; it has no No Mercy pair (texts_init loads glyph sets and text tables)."
+desc = "Loads a texture file and a palette file (each skipped when its id is 0) into fresh heap buffers sized from file_lookup, storing the texture buffer at obj+0 and the palette buffer at obj+4. Used by the HUD init (digit glyphs, hit/badge marks), result screen and wrestler face setup; No Mercy's tex_pair_load (0x8000F944) does the same but reuses a buffer that is already there when the file fits, and allocates at least 2056 / 32 bytes."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000670C, method = "decompiled against it (games/worldtour/src/wt_main_attires.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_attires.cpp"
 decompiled = "full"
@@ -88,5 +92,6 @@ status = "confirmed"
 [[data]]
 addr = 0x80047E1C
 name = "g_anim_meta"
+type = "u8 *"
 desc = "Pointer to file 618 contents: 32 bytes per animation, indexed by anim_id - 2901."
 status = "confirmed"

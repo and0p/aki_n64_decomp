@@ -9,7 +9,7 @@ namespace vpw2 {
 // meshes 0x800893E0 with their pools 0x80089470 (mesh_free, gfx_pool_free), the four textures 0x80089420
 // (tex_file_free), the 26 effect frames 0x80088F00 and the two texture pairs 0x80089820 / 0x80089828
 // (ptr_pair_free). The render nodes are left alone. Like No Mercy's arena_props_free (0x80024AE4), with no
-// context-2/3 models and the effect frames freed last.
+// context-2/3 models and the effect frames freed after the textures (No Mercy: before the vertex rings).
 void arena_props_free() {
     scenery_object_free(0x80087638, mem_u32(0x800873A0), 2);
     mem_w32(0x800873A0, 0);

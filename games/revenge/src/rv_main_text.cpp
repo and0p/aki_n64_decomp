@@ -1,5 +1,5 @@
-// rv_main_text.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_text.cpp; checked against the
-// machine code only.
+// rv_main_text.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_text.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -8,11 +8,12 @@ namespace revenge {
 // N64 0x80028F3C: measures a text record's string (+0): line height 24 (flags 0x8000) or 14; walks the chars:
 // '\n' a new line, '#d' a gap of base-36 d pixels, '@X' a colour code (no width), others the glyph width
 // (glyph_width). With flags 0x40, only text between '{' and '}' (or after '<') counts; '>' stops counting.
+// Without 0x40 the text between '{' and '}' does not count, and '<' '>' do nothing.
 // Then height +14 = lines * line height + 1 and width +16 = widest line + 1 (+2 with flags 4), +1 with flags 8,
 // +16 / +8 (big / small) with flags 1, both +16 with flags 2; pitch +12 = (width + 17) & ~15 and the bitmap
 // bytes +8 = pitch * height / 2.
 // No Mercy: text_measure (0x80008E9C). Different code: no '$' big digits, '%' name tokens or "##"-style literals,
-// no margin 0x80069664, no stop at '\n' for flags 1; '{' '}' '<' '>' counting switches (flags 0x40) are new; a
+// no margin 0x80069664, no stop at '\n' for flags 1; No Mercy lacks the '{' '}' '<' '>' counting switches; a
 // '#' or glyph is only measured while counting; one byte per glyph (no SJIS length); the width flags are 4, 8, 1
 // and 2 as above.
 void text_measure(u32 rec, u32 flags) {
@@ -112,6 +113,7 @@ void text_measure(u32 rec, u32 flags) {
 // each from the pointer 0x80064AD4; small: 30 bytes each from 0x80064AD0). Large: last column - first column + 1
 // (bytes 1 and 0); small: byte 1 holds first (high nibble) and last (low nibble) column, 4 when last < first.
 // A null glyph pointer gives 4.
+// No Mercy: glyph_width (0x80008594).
 s32 glyph_width(u32 str, u32 flags) {
     if ((flags & 0x80) != 0)
         return (flags & 0x8000) != 0 ? 24 : 14;
@@ -155,6 +157,7 @@ s32 glyph_width(u32 str, u32 flags) {
 //   24-bit masks (bit 0x800000 >> column), drawn at rows y+1 .. y+23
 // - small font: byte 1 holds first / last column (flag 0x80 forces 1..15), then 14 rows of 16-bit masks
 //   (bit 0x8000 >> column), drawn at rows y .. y+13
+// No Mercy: glyph_draw (0x80008AEC).
 s32 glyph_draw(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags) {
     u32 list = 0x80038AC0u;  // u8[]: the small font's characters, 0-terminated
     u8 c = mem_u8(str);
@@ -243,6 +246,7 @@ s32 glyph_draw(u32 str, u32 dest, s32 x, s32 y, s32 stride, s32 flags) {
 // 24 bytes each) whose string word is -1; then every record still in use: a string inside the 2880-byte
 // string area (*0x8007FC3C) has its +64 / +68 words and first byte cleared, the bitmap (+4) is freed and the
 // record emptied; then the two buffers 0x80064AD0 / 0x80064AD4, the string area and the table.
+// No Mercy: texts_free (0x8000A5C4).
 void texts_free() {
     u32 rec = mem_u32(0x8007FC34);  // the 128 text records
     for (s32 i = 0; i < 128; i++) {

@@ -203,7 +203,7 @@ type = "u32"
 desc = "The last fall's cause word written by match_record_fall: the cause code bits, 0x100 / 0x200 for the first winner's team in tag / handicap, the winning slots' bits (0-3, from 0x8014637C) and the losing slots' bits (4-7, from 0x80146384); cleared by the pause menu's abort and by the menu overlays."
 status = "likely"
 name_basis = ["code"]
-values = "Bitfield. Cause flags as fall_cause_code (0x80109xxx, nm_ovlc_03.cpp) decodes them: 0x800 -> 0, 0x2000 -> 2, 0x4000 -> 3, 0x8000 -> 4, 0x10000 -> 5 (count-out), 0x20000 -> 13, 0x40000 -> 12, 0x80000 -> 6 (over the top), 0x100000 -> 7, 0x200000 -> 8, 0x400000 -> 9, 0x1000000 -> 14, 0x2000000 -> 15, 0xE0000000 tag variants; 0x100 / 0x200 team; bits 0-3 winner slots, 4-7 loser slots. Which of 0x2000 / 0x4000 is pin vs submission is not settled here (result_stats_record's column comments say 0x4000 pins, 0x2000 submissions; match_record_fall takes move_link for both)."
+values = "Bitfield. Cause flags as fall_cause_code (0x80109xxx, nm_ovlc_03.cpp) decodes them: 0x800 -> 0, 0x2000 -> 2, 0x4000 -> 3, 0x8000 -> 4, 0x10000 -> 5 (TKO), 0x20000 -> 13, 0x40000 -> 12, 0x80000 -> 6 (count-out or over the top), 0x100000 -> 7, 0x200000 -> 8, 0x400000 -> 9, 0x1000000 -> 14, 0x2000000 -> 15, 0xE0000000 tag variants; 0x100 / 0x200 team; bits 0-3 winner slots, 4-7 loser slots. 0x4000 is a pin, 0x2000 a submission."
 
 [[data]]
 addr = 0x800A10F1
@@ -226,7 +226,7 @@ name_basis = ["code"]
 addr = 0x800A3DC0
 name = "A_FALL_TALLIES"
 type = "u8[4][28]"
-desc = "Per-slot elimination (match type 0x4000) fall tallies for the results screen, 28 bytes a slot: +0 / +1 played by a human / by the CPU (set at start and when Z+C toggles CPU control), wins +0x02 / +0x16, losses +0x03 / +0x17, beaten-per-opponent +0x04.. / +0x08.., pins / submissions / count-outs / over-the-top +0x0C-0x0F and +0x10-0x13 (human / CPU columns), +0x14 / +0x15 eliminated-together counts, +0x18 s32 the entrant (slot) number. Was A_TALLIES in the decomp."
+desc = "Per-slot elimination (match type 0x4000) fall tallies for the results screen, 28 bytes a slot: +0 / +1 played by a human / by the CPU (set at start and when Z+C toggles CPU control), wins +0x02 / +0x16, losses +0x03 / +0x17, beaten-per-opponent +0x04.. / +0x08.., pins / submissions / TKOs / count-outs and over the top +0x0C-0x0F and +0x10-0x13 (human / CPU columns), +0x14 / +0x15 eliminated-together counts, +0x18 s32 the entrant (slot) number. Was A_TALLIES in the decomp."
 status = "guess"
 name_basis = ["code"]
 

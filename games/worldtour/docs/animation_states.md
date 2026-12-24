@@ -32,7 +32,7 @@ block, ropes, tag and run-related states. It reads a table at `0x800E6F40`:
 - **Stance style** is 2 bits of the wrestler header (`WrestlerHeader.traits` bits 2–5, one
   set per wrestler). Style 0 has its own block (2969/2970), which is the Lex Luger block.
   2904 is style 3's idle, so "slightly injured" is probably just how that style stands.
-- **Body region** is `g_injury_region[slot]` (`0x800F05A0`, guess). The injured versions
+- **Body region** is `A_WEAKEST_REGION[slot]` (`0x800F05A0`, guess). The injured versions
   play when that region's condition (`Wrestler +0x33C + region`) is below 26. Region 3
   pairs 2923 (tagged left leg) with 2910 (tagged right arm), so one of those two tags is
   probably off; region 3 is most likely a leg.
@@ -42,7 +42,7 @@ block, ropes, tag and run-related states. It reads a table at `0x800E6F40`:
   is also set) instead. When the third (float) argument is above 355 it returns 2928
   (walk) or 2929 (idle); both are untagged. What that argument measures is not traced yet.
 
-## Running (`state_03_run`, `state_19`, `state_04`)
+## Running (`state_03_run`, `state_19_runner_hop_over`, `state_04_running_rope_rebound`)
 
 | Anim | Tag | Code |
 |------|-----|------|
@@ -50,18 +50,18 @@ block, ropes, tag and run-related states. It reads a table at `0x800E6F40`:
 | 2925 | run transition | `state_03_run` |
 | 2926 | run stop | `state_03_run` |
 | 2931 | – | `state_03_run` (untagged) |
-| 2927 | run jump over wrestler on ground | `state_19` (so state 0x19 is the hurdle over a downed opponent) |
+| 2927 | run jump over wrestler on ground | `state_19_runner_hop_over` (but only the duck, state 0x18, sends a runner to 0x19: it hops over a ducking wrestler) |
 | 2930 | bounce off rope | no reference found yet |
-| 2995–2997, 3000 | 3000: whipped but caught the ropes | `state_04`. State 0x04 is therefore the rope rebound / rope-catch state |
+| 2995–2997, 3000 | 3000: whipped but caught the ropes | `state_04_running_rope_rebound`. State 0x04 is therefore the rope rebound / rope-catch state |
 | 2915 | pushing | `walk_step` (walking into the opponent) |
 | 2916, 2917 | push transition | no constant reference |
 
 ## Grapples: one set of four per situation
 
 `grapple_anim_attacker` (`0x800C3C6C`), `grapple_defender_anim` (`0x800C421C`) and
-`grapple_timeout` (`0x800C46EC`) pick by the `GrappleCtx` bits in `Wrestler +0x24`. The
+`grapple_timer` (`0x800C46EC`) pick by the `GrappleCtx` bits in `Wrestler +0x24`. The
 defender's animation is always the attacker's + 1, and when the grapple times out without a
-move, `state_3F_grapple_defender` gives the defender the attacker's break animation + 1.
+move, `state_3F_lockup_defender_body` gives the defender the attacker's break animation + 1.
 
 | GrappleCtx bit | Attacker | Defender | Attacker break | Defender break | Andrew's tags |
 |----------------|----------|----------|----------------|----------------|---------------|
@@ -84,15 +84,15 @@ Corrections and findings from this:
   and 2961/2962 for overpowering and being overpowered (all four tags match).
 - Grapple attempts: `grapple_attempt_start_anim` starts 2932 (light), 2933 (strong, button held) and 2956
   (untagged). `state_3D_grapple_attempt` plays 2965 when the grapple is parried, and
-  `state_53` plays 2963 (dodge back) and 2964 (parry). So **state 0x53 is the grapple
+  `state_53_grapple_evade` plays 2963 (dodge back) and 2964 (parry). So **state 0x53 is the grapple
   counter / dodge** and 0x3D the attempt.
 - 2967/2968 (placing on / being placed on the turnbuckle) come from
-  `state_3E_grapple_attacker` and `state_3F_grapple_defender`, so moving to the corner is
+  `state_3E_lockup_attacker_body` and `state_3F_lockup_defender_body`, so moving to the corner is
   part of the grapple states, not a move.
-- `state_39_block` uses the picker (block) and 2966 (untagged); `state_3A` uses the picker's
+- `state_39_blocking` uses the picker (block) and 2966 (untagged); `state_3A_block_hit` uses the picker's
   hit-while-blocking rows. So **0x39 = blocking, 0x3A = hit while blocking**.
 
-## Irish whip (`state_0A_whip_attacker`, `state_0B_whip_runner`, `whip_target`)
+## Irish whip (`state_0A_irish_whip_attacker`, `state_0B_irish_whip_runner`, `whip_target`)
 
 | Anim | Tag | Code |
 |------|-----|------|
@@ -149,8 +149,8 @@ The previewer's partner presets use these numbers.
 
 When `wrestler_set_anim` is called with flag bit 0 set, `model_animate` shifts `pos` so
 that the new animation's pelvis lands where the old one's was (x and z only). The flag is
-kept per slot at `0x800F0640`. Both halves of a move start this way: `state_42_attack_move`
-and `state_43_receive_move` call `wrestler_set_anim(w, anim, 1)`. The lock-up animations end
+kept per slot at `0x800F0640`. Both halves of a move start this way: `state_42_move_attacker`
+and `state_43_move_defender` call `wrestler_set_anim(w, anim, 1)`. The lock-up animations end
 with the pelvis over the origin (2936 at (0, 88, 0), 2937 at (0, 82, 0)), so at the start of
 a front grapple move the two **pelvises** are 73.5 apart and each animation is shifted by
 its own frame-0 pelvis offset (a few units). The previewer does the same when the partner is
@@ -161,12 +161,12 @@ is applied whatever the flag.
 
 ### Ground moves
 
-- **Strikes on a downed opponent** (`state_23_ground_attack`, slots 154 face-up B and 155
+- **Strikes on a downed opponent** (`state_23_weapon_ground_attack`, slots 154 face-up B and 155
   face-down B) do **no placement at all**. The attacker hits from where it stands. At the hit
   frame `ai_learn_strike_reach` records the distance from the attacker's `pos` to the joint
   that hits, averaged per strike type in a per-wrestler table at `0x800F1870`. That looks
   like the CPU learning how close it has to be for each strike (guess).
-- **Grappling a downed opponent** (`state_33`) walks the attacker to a fixed spot:
+- **Grappling a downed opponent** (`state_33_ground_grapple_attacker`) walks the attacker to a fixed spot:
   `point_at_offset(opponent.pos, (0, d), opponent.facing)` with **d = −130 near the head**
   or **+150 near the legs**, both negated when the opponent lies face down
   (`flags_lo & 0x8000`). Head or legs is chosen from the angle between the opponent's facing
@@ -186,16 +186,16 @@ Not checked live: the sign conventions above follow the code (angle 0 = +Z, posi
 
 | Anim | Tag | Code |
 |------|-----|------|
-| 3001, 3002 | 3002: just got whipped into corner | `state_13`, `state_15` |
-| 3003, 3005 | 3003: settled into corner | `state_13` |
+| 3001, 3002 | 3002: just got whipped into corner | `state_13_slumped_in_corner`, `state_15_corner_rebound_strike` |
+| 3003, 3005 | 3003: settled into corner | `state_13_slumped_in_corner` |
 | 3004, 3006 | falling out of / removed from corner | `state_24` |
-| 3008 | – | `state_14` |
-| 3009–3011 | – | `state_10` |
+| 3008 | – | `state_14_turning_in_corner` |
+| 3009–3011 | – | `state_10_run_into_wall` |
 | 3013–3015 | onto ropes / onto corner / acrobatic onto corner | `state_09_turnbuckle` plays **3012 + `g_climb_kind[slot]`**, set from the wrestler header bytes 17–22 or constants, so the climb animation depends on the wrestler and situation |
 | 3016, 3017, 3018 | taunt on corner, leave corner, jump back off | `state_09_turnbuckle` |
-| 3019, 3020 | waiting on corner (+ alt) | `state_5D`, `state_09`, `state_71`, `state_73` |
-| 3021 | stepping through ropes | `state_54_ropes_a` (with 3024; these states then add an offset to the current id) |
-| 3027 | – | `state_55_ropes_b` |
+| 3019, 3020 | waiting on corner (+ alt) | `state_5D_turnbuckle_dive_moves256_and257`, `state_09_turnbuckle_perch`, `state_71_tag_received`, `state_73_apron_partner_waiting` |
+| 3021 | stepping through ropes | `state_54_drop_down` (with 3024; these states then add an offset to the current id) |
+| 3027 | – | `state_55_climb_onto` |
 
 So states 0x13/0x15 are being sent into the corner and 0x24 is coming out of it. 0x09 is the
 turnbuckle climb and perch.
@@ -208,7 +208,7 @@ A live check (setting `Wrestler.anim_id` while paused) would settle it.
 
 ## Next steps
 
-- Name the states this pins down in `states.toml` (0x04 rope rebound, 0x19 hurdle, 0x39/0x3A
+- Name the states this pins down in `states.toml` (0x04 rope rebound, 0x19 hop over, 0x39/0x3A
   block, 0x53 grapple counter, 0x13/0x15/0x24 corner) after checking each handler.
 - Trace the float argument of `wrestler_base_anim` (the 350/355 thresholds) and the
   `flags_hi` 0x2000/0x4000 overrides (3245/3246/3253/3254).
@@ -226,14 +226,14 @@ Read from the code; names in `games/worldtour/symbols/states.toml`.
 | 0x0E / 0x0F | second entries of the whip-context states 0x0C / 0x0D |
 | 0x12 | running into a ring post on the floor (3314, generic move 10) |
 | 0x17 | **SPECIAL activation pose** (3421, 3422 on the apron), played once when SPECIAL comes on (`flags_lo` 0x2000); cancellable by any action |
-| 0x18 / 0x19 | L against a runner: slot 145; a runner passing close is tripped (0x19) |
+| 0x18 / 0x19 | L against a runner: slot 145; a runner passing close hops over the ducking wrestler (0x19) |
 | 0x34 | ground grapple, defender side of 0x33 |
 | 0x37 / 0x38 | pin straight out of a move (`grapples.md`, move flags 0x400) |
 | 0x50 | knocked down by a dive (3184 / 3185) |
 | 0x53 | L evade, sidestep (2963 / 2964) |
 | 0x62 | walking back to the ring from the floor (after the decision, or rule 0x04) |
 | 0x63 | rolling out of the ring |
-| 0x6D / 0x6E | pulling an opponent off the turnbuckle (slots 103 / 104) |
+| 0x6D / 0x6E | pulling down an opponent on the turnbuckle, an apron partner at its corner or a diver (slots 103 / 104) |
 | 0x70 | illegal tag partner going back to the apron |
 | 0x75 | an eliminated wrestler leaving the ring |
 | 0x76 | eliminated in an elimination tag match: collapses (3314, 3319, 3325) |

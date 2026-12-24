@@ -1,26 +1,27 @@
-// rv_main_gfx_audio.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_gfx_audio.cpp; checked against the
-// machine code only.
+// rv_main_gfx_audio.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_gfx_audio.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
 namespace revenge {
 
-// N64 0x80002BC0: hands the frame record `cam` to the graphics thread (0x800467FC), clears the thread's reset flag
-// (0x80046800), then sends on the start queue and waits on the done queue until the thread has taken it.
+// N64 0x80002BC0: hands the frame record `cam` to the graphics thread (0x800467FC), clears the wait flag
+// (0x80046800: read only with no frame record, 1 = the thread waits for a retrace before it answers), then sends on
+// the start queue and waits on the done queue until the thread has built the draw groups (draw_groups_build).
 // No Mercy: gfx_sync (0x80003050). Revenge also clears a second word, 0x80046800 (the flag gfx_sync_reset sets to 1).
 void gfx_sync(u32 cam) {
     mem_w32(0x800467FCu, cam);     // u32: frame record to draw (No Mercy A_GFX_FRAME)
-    mem_w32(0x80046800u, 0);       // u32: reset flag, 0 = draw normally (set to 1 by gfx_sync_reset)
+    mem_w32(0x80046800u, 0);       // u32: wait flag (gfx_sync_reset sets 1), not read with a frame
     osSendMesg(0x800467C0u, 0, 1); // OSMesgQueue: a frame is ready (No Mercy A_GFX_START_Q)
     osRecvMesg(0x800467E0u, 0, 1); // OSMesgQueue: the thread took it (No Mercy A_GFX_DONE_Q)
 }
 
-// N64 0x80002C0C: gfx_sync with no frame record and the reset flag clear: the thread only runs its handshake.
+// N64 0x80002C0C: gfx_sync with no frame record and the wait flag clear: the thread answers at once.
 // No Mercy: gfx_sync_none (0x80003094). Also clears 0x80046800; unlike No Mercy it is not the same code as
 // gfx_sync_reset (that one sets 0x80046800 to 1).
 void gfx_sync_none() {
     mem_w32(0x800467FCu, 0);       // u32: frame record (none)
-    mem_w32(0x80046800u, 0);       // u32: reset flag
+    mem_w32(0x80046800u, 0);       // u32: wait flag: do not wait for a retrace
     osSendMesg(0x800467C0u, 0, 1); // OSMesgQueue: start
     osRecvMesg(0x800467E0u, 0, 1); // OSMesgQueue: done
 }
@@ -29,12 +30,12 @@ void gfx_sync_none() {
 // No Mercy: gfx_sync_end (0x800030D8). No difference found.
 void gfx_sync_end() { gfx_sync_reset(); }
 
-// N64 0x80002C74: gfx_sync with no frame record and the reset flag (0x80046800) set to 1; waits until the graphics
-// thread has run its handshake.
+// N64 0x80002C74: gfx_sync with no frame record and the wait flag (0x80046800) set to 1: the graphics thread waits
+// for a retrace message (type 1 on its queue 0x80046768) before it answers.
 // No Mercy: gfx_sync_reset (0x800030F4). Revenge also sets 0x80046800 = 1 (No Mercy writes only the frame word).
 void gfx_sync_reset() {
     mem_w32(0x800467FCu, 0);       // u32: frame record (none)
-    mem_w32(0x80046800u, 1);       // u32: reset flag set
+    mem_w32(0x80046800u, 1);       // u32: wait flag set: answer after a retrace
     osSendMesg(0x800467C0u, 0, 1); // OSMesgQueue: start
     osRecvMesg(0x800467E0u, 0, 1); // OSMesgQueue: done
 }
@@ -151,12 +152,14 @@ u32 *file_read(u32 *info, u16 id, u32 dest) {
 
 // N64 0x8000327C: starts sound effect n from the effect bank at 0x800482D4 (music library func_80014064); returns
 // its handle.
+// No Mercy: sfx_start (0x80003644).
 u32 sfx_start(s16 n) {
     return func_80014064(mem_u32(0x800482D4), n);  // 0x800482D4: the effect bank
 }
 
 // N64 0x8000337C: when song is nonzero, stops the current song (music_stop(0)) and starts `song`
 // (func_8001381C), keeping its handle at 0x8002EED0. Returns the handle at 0x8002EED0 either way.
+// No Mercy: music_song_start (0x80003754).
 u32 music_song_start(u32 song) {
     if (song != 0) {
         music_stop(0);
@@ -167,6 +170,7 @@ u32 music_song_start(u32 song) {
 
 // N64 0x800033C0: stops the current song (handle at 0x8002EED0) with `speed` (cut to s16) and clears the handle;
 // nothing when there is none.
+// No Mercy: music_stop (0x800037BC).
 void music_stop(s32 speed) {
     u32 handle = mem_u32(0x8002EED0);  // u32: the current song's handle
     if (handle != 0) {
@@ -175,7 +179,7 @@ void music_stop(s32 speed) {
     }
 }
 
-// N64 0x800033F8: 1 while anything in channel group 2 (songs?) is still playing (func_80013C24(2) nonzero), else 0.
+// N64 0x800033F8: 1 while any song channel (mask bit 2; 1 = effects) is in use (func_80013C24(2) nonzero), else 0.
 s32 music_songs_playing() {
     return func_80013C24(2) != 0 ? 1 : 0;
 }
@@ -183,6 +187,7 @@ s32 music_songs_playing() {
 // N64 0x80003418: sets the music volume: a negative volume does nothing; otherwise the halfword at 0x800482D8 =
 // volume << 8, or (volume << 8) | 0xFF when that is nonzero, and the library's group 2 volume is set to it
 // (func_800137F0(2, ...), re-read as s16).
+// No Mercy: music_master_volume_set (0x80003944).
 void music_master_volume_set(s8 volume) {
     s32 v = volume;
     if (v < 0)

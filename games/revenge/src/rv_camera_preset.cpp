@@ -1,5 +1,5 @@
-// rv_camera_preset.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_camera_preset.cpp; checked against the
-// machine code only.
+// rv_camera_preset.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_camera_preset.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 
 namespace revenge {
@@ -22,7 +22,7 @@ static f32 camera_wrap_2pi(f32 angle) {
 // - The tables and globals move (presets 0x800E2FDC / 0x800E2FDE, close flag 0x800E2FE0, side index 0x800E2FE2,
 //   target angle 0x800EB358).
 // - The side shot has no arena test.
-// - The random zoom is skipped when the HUD is hidden (match_hud_hidden) instead of 0x800A98C0.
+// - The random roll's HUD-hidden test calls match_hud_hidden; No Mercy reads match_draw's copy of it (0x800A98C0).
 // - Preset 33 does not add the model height.
 // - Presets 32 and up have no cage-match test.
 // - The easing is inline (a tenth of the gap a frame, snapping under 0.1) and the result is written to 0x800EB37C
@@ -34,10 +34,10 @@ static f32 camera_wrap_2pi(f32 angle) {
 // - A new preset (a different one asked for, or 0x40): 26 / 30 become a random 20-25, 20 / 23 become 26 one time in
 //   five; 31 / 32 aim from the current yaw and set the close flag when the two are over 100 apart in height and the
 //   slot is in the ring area; any other aims from the side 0x800E2FD8[index] x 90 degrees less the slot's model yaw,
-//   steps the index, and (no result shown, HUD shown) picks a random zoom from 0x800E2FC8.
+//   steps the index, and (no result shown, HUD shown) picks a random roll goal from 0x800E2FC8.
 // - Distance / height from 0x800E2F38 / 0x800E2F5C by preset, then per preset: 22 / 25 lift the eye 50 when within 50
 //   of the look-at height; 31 (close) 200 nearer, height 100, look 50 higher; 31 / 32 orbit one degree a frame, look
-//   20 higher; 33 the slot's back, look 20 higher; 34 the slot's yaw + 30 degrees, look 40 higher; 35 the slot's yaw;
+//   20 higher; 33 the slot's front, look 20 higher; 34 the slot's yaw + 30 degrees, look 40 higher; 35 the slot's yaw;
 //   36 a fixed shot from look-at (0, 200, -1250), angle 0.
 // - Without 0x80 the yaw moves half way to the target angle the short way round; with it it jumps.
 // - Presets below 32: the eye 250 higher (when under 120) if either wrestler is outside the ring area; the fixed
@@ -127,8 +127,8 @@ void camera_preset(s16 word, u16 *slots) {
             mem_wf32(0x800EB358, camera_wrap_2pi((f32)((f64)side_angle * 0.017453292519943295)));  // 0x800E4370
             mem_w16(0x800E2FE2, (u16)((mem_u16(0x800E2FE2) + 1) & 3));
             if (mem_s16(A_RESULT_SHOWN) == 0 && (u8)match_hud_hidden() == 0) {
-                s32 zoom_index = (s32)rng_main() % 3;
-                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(0x800E2FC8u + 4u * (u32)zoom_index));  // f32[3]: -5, ...
+                s32 roll_index = (s32)rng_main() % 3;
+                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(0x800E2FC8u + 4u * (u32)roll_index));  // f32[3]: -5, 0, 5 degrees
             }
         }
     }
@@ -159,7 +159,7 @@ void camera_preset(s16 word, u16 *slots) {
             break;
         }
         case 33: {
-            // from the slot's back
+            // from in front of the slot (x is mirrored here)
             f32 model_yaw = mem_f32(A_MODELS + 0x78 + 2852u * (u32)(s32)(s16)slot);
             f32 angle = (f32)((f64)(-model_yaw) * 0.017453292519943295);  // 0x800E4408
             look_y = look_y + 20.0f;

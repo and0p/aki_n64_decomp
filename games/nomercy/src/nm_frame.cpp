@@ -671,7 +671,7 @@ enum : u32 {
 // - Each tally has two columns, by flags_e9 0x08 (A) or not (B).
 // - A winner still in the fall gets a win (+0x02 / +0x16).
 // - Then, by the result, the number of losers is added to its pins (+0x10 / +0x0C), submissions
-//   (+0x11 / +0x0D), count-outs (+0x12 / +0x0E) or over-the-top eliminations (+0x13 / +0x0F; and
+//   (+0x11 / +0x0D), TKOs (+0x12 / +0x0E) or count-outs and over-the-top eliminations (+0x13 / +0x0F; and
 //   when the winner is out of the fall too, +0x15 / +0x14).
 // - A winner still in also counts each loser by slot (+0x08.. / +0x04.. + slot).
 // - Each loser gets a loss (+0x03 / +0x17).
@@ -771,7 +771,7 @@ s32 elimination_record(s32 slot) {
 // - With type 0x4000000 (teams): 0 unless three slots have flags_f1 0x04 and this one too, then 1
 //   when fewer than two slots are still in (out but fresh or run-ins count as in).
 // - Otherwise 0 while entrants are left, else 1 when fewer than two are in.
-s32 tag_partner_takes_over(s32 slot) {
+s32 wrestler_out_ends_match(s32 slot) {
     g_wrestlers[slot].end_flags |= end_flags::Out;
     if (g_match_type & (match_type::Singles | match_type::Tag | match_type::TripleThreat | match_type::Cage | match_type::Handicap))
         return 1;
@@ -989,7 +989,7 @@ s32 match_end_start(s32 winner, s32 loser, u32 code) {
 // - 0x80000 (over the top) and 0x800000 (the guest referee) go to match_result (below).
 // - The rest: each flagged loser keeps the flags in saved_end_flags, loses the bit, and falls to its
 //   pair_other (the dq_victim for a DQ); under rules 0x80000 the fall is only counted
-//   (fall_count_add); else tag_partner_takes_over decides: the match ends (the fall is recorded
+//   (fall_count_add); else wrestler_out_ends_match decides: the match ends (the fall is recorded
 //   with 0x400, match_end_start outside the cage, 1) or only the fall is recorded.
 s32 match_end(u32 cause) {
     u32 code = 0;
@@ -1024,7 +1024,7 @@ s32 match_end(u32 cause) {
         // entrant to come (flags_f1 0x01), be entering (0xA3) or be flagged itself. Then each flagged wrestler's fall
         // is tallied (result_stats_record) and recorded against its pair_other; under elimination with
         // rule 0x100000, or match type 0x400000, slot 0 going out decides at once (match_result's
-        // at_once 1); otherwise tag_partner_takes_over for the last one decides whether match_result
+        // at_once 1); otherwise wrestler_out_ends_match for the last one decides whether match_result
         // runs. The bell when it returns 1.
         bool any = false;
         for (s32 i = 0; i < 4; i++)
@@ -1067,7 +1067,7 @@ s32 match_end(u32 cause) {
         }
         if (last == -1)
             return 0;
-        if (at_once != 1 && !tag_partner_takes_over(last))
+        if (at_once != 1 && !wrestler_out_ends_match(last))
             return 0;
         s32 result = match_result(result_cause::CountOut, at_once);
         if (result == 1)
@@ -1106,7 +1106,7 @@ s32 match_end(u32 cause) {
             continue;
         }
         s32 fall[5] = {victim, -1, i, -1, -1};
-        if (tag_partner_takes_over(i)) {
+        if (wrestler_out_ends_match(i)) {
             match_record_fall(fall, fall + 2, code | result_cause::MatchOver, 1);
             if (code != result_cause::CageEscape)
                 match_end_start(fall[0], fall[2], code);

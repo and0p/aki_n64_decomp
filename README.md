@@ -8,7 +8,7 @@ checked description of how these games play, that anyone can build a modern port
 |---|---|---|---|
 | WCW vs. nWo: World Tour (USA) | 1997 | ovl_b | [games/worldtour](games/worldtour/) |
 | WCW/nWo Revenge (USA) | 1998 | ovl_b | [games/revenge](games/revenge/) |
-| WWF WrestleMania 2000 (USA, V1.2) | 1999 | ovl_d | [games/wm2000](games/wm2000/) |
+| WWF WrestleMania 2000 (USA, V1.0) | 1999 | ovl_d | [games/wm2000](games/wm2000/) |
 | WWF No Mercy (USA, Rev 1) | 2000 | ovl_e | [games/nomercy](games/nomercy/) |
 | Virtual Pro Wrestling 2: Oudou Keishou (Japan) | 2000 | ovl_d | [games/vpw2](games/vpw2/) |
 
@@ -23,7 +23,7 @@ on (models, animation, pads, arenas). Menus, create-a-wrestler and the story mod
 |---|---|---|---|---|---|
 | [World Tour](games/worldtour/) | WCW vs. nWo: World Tour (USA) | 585 of 585 named (100%) | 203 of 265 named | 120 of 120 / 48 of 48 | machine code |
 | [Revenge](games/revenge/) | WCW/nWo Revenge (USA) | 653 of 653 named (100%) | 196 of 289 named | 146 of 146 / 62 of 62 | machine code |
-| [WrestleMania 2000](games/wm2000/) | WWF WrestleMania 2000 (USA, V1.2) | 900 of 900 named (100%) | 268 of 390 named | 189 of 189 / 125 of 125 | machine code |
+| [WrestleMania 2000](games/wm2000/) | WWF WrestleMania 2000 (USA, V1.0) | 893 of 893 named (100%) | 268 of 389 named | 189 of 189 / 125 of 125 | machine code |
 | [No Mercy](games/nomercy/) | WWF No Mercy (USA, Rev 1) | 895 of 895 named (100%) | 528 of 589 named | 206 of 211 / 145 of 145 | machine code and emulator recordings |
 | [Virtual Pro Wrestling 2](games/vpw2/) | Virtual Pro Wrestling 2: Oudou Keishou (Japan) | 781 of 783 named (100%) | 285 of 411 named | 179 of 179 / 136 of 136 | machine code |
 

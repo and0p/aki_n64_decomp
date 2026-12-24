@@ -257,18 +257,18 @@ void mtx_rotate_y(u32 m, f32 deg) {
 
 // N64 0x80010F80: fetches the next keyframe of the slot's animation stream (0x800704C0 + 192 * slot): nothing
 // when bytes_left is 0; else starts a PI DMA of min(98, bytes_left) bytes from rom_next into buf[cur_buf] with
-// priority `wait`, waits for the fetch before it when one is pending, then cur_buf ^= 1, dma_pending = 1, rom_next
+// priority `pri`, waits for the fetch before it when one is pending, then cur_buf ^= 1, dma_pending = 1, rom_next
 // += n, bytes_left -= n. So afterwards buf[cur_buf] holds the keyframe fetched the time before.
 // No Mercy: anim_stream_fetch (0x80011340). The PI handle is the one anim_system_init keeps at 0x800704BC, read
 // on every try (No Mercy calls osCartRomInit on every try).
 // - The slot is used as an s16.
 // - func_80030250 (osInvalDCache) over the target buffer, n bytes.
 // - The OSIoMesg at stream + 0x88 + 24 * cur_buf: retQueue (+4) = the queue at stream + 0x58 + 24 * cur_buf, pri
-//   (+2) = wait, devAddr (+0xC) = rom_next, size (+0x10) = n, dramAddr (+8) = buf[cur_buf].
+//   (+2) = pri, devAddr (+0xC) = rom_next, size (+0x10) = n, dramAddr (+8) = buf[cur_buf].
 // - osEPiStartDma(handle, io_mesg, OS_READ) until it returns 0.
 // - When dma_pending: osRecvMesg on the other buffer's queue (blocking, message dropped).
 // - cur_buf, dma_pending = 1, rom_next and bytes_left (both re-read) stored.
-void anim_stream_fetch(s32 slot, s32 wait) {
+void anim_stream_fetch(s32 slot, s32 pri) {
     u32 stream = 0x800704C0 + 192 * (u32)(s32)(s16)slot;  // animation stream (No Mercy's g_anim_streams[slot])
     s32 bytes_left = mem_s32(stream + 0x14);
     if (bytes_left == 0)
@@ -281,7 +281,7 @@ void anim_stream_fetch(s32 slot, s32 wait) {
     func_80030250(mem_u32(buf_slot), n);  // osInvalDCache over the target
     u32 io_mesg = stream + 0x88 + 24 * (u32)cur_buf;
     mem_w32(io_mesg + 4, stream + 0x58 + 24 * (u32)cur_buf);  // hdr.retQueue
-    mem_w8(io_mesg + 2, (u8)wait);                            // hdr.pri
+    mem_w8(io_mesg + 2, (u8)pri);                            // hdr.pri
     mem_w32(io_mesg + 12, mem_u32(stream + 0x10));            // devAddr = rom_next
     mem_w32(io_mesg + 16, (u32)n);                            // size
     mem_w32(io_mesg + 8, mem_u32(buf_slot));                  // dramAddr = buf[cur_buf]
@@ -868,8 +868,8 @@ s32 wrestler_model_set_costume(s16 slot, s16 roster, s32 costume) {
 // - The records and the animation -> record index are read from files 631 / 633 into heap buffers
 //   and freed at the end (No Mercy reads them in RAM, 0x8016B344 / 0x80162A90).
 // - Three move lists picked by attrs +48 bits 2 then 4 (No Mercy two by attrs +52 bit 2).
-// - The entry's flag bits 1 / 2 set record +10 / +9 to 3 when they are 0 and clear them otherwise
-//   (No Mercy has no such step).
+// - The entry's flag bits 1 / 2 are for record +10 / +9: bit set, a 0 there becomes 3 (another value is
+//   kept); bit clear, the byte is cleared (No Mercy has no such step).
 // - The fixed-move table is cut after 17 entries without attrs +48 bit 4 (No Mercy takes all).
 // - The moves 73-80 copy with attrs +48 bit 4 is new.
 // - The attrs' move bits go to +56 (u16) / +52 (No Mercy +60 / +56).
@@ -969,7 +969,7 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
             assign(mem_s16(entry), mem_s16(mem_u32(0x8003EA8C + 4u * (u32)(s32)mem_s16(entry + 2)) +
                                            2u * (u32)(s32)mem_s16(entry + 4)));
     }
-    // Moves that follow others: {s16 from, s16 to, s16 step}; to > 0: one move; else -to + 1 moves after
+    // Moves that follow others: {s16 from, s16 to, s16 step}; to > 0: one move; else the -to moves after
     // `from`, each `step` on (the asm tests after the body, so to == 0 still assigns one).
     for (u32 entry = 0x801545B8; mem_s16(entry) != -1; entry += 6) {
         s32 to = mem_s16(entry + 2);

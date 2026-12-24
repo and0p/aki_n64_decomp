@@ -36,7 +36,7 @@ void flare_sprites_build() {
         mem_w32(dl + 16, 0xDE000000);  // G_DL (push)
         mem_w32(dl + 20, 0x00047B18);  // the physical address of the display list 0x80047B18 (No Mercy 0x80050878)
         mem_w32(mem_u32(node + 20) + 0, 0);
-        mem_wf32(mem_u32(node + 20) + 36, -3000.0f);  // 0xC53B8000 (the asm note's -2992.0 is wrong)
+        mem_wf32(mem_u32(node + 20) + 36, -3000.0f);  // 0xC53B8000
         u32 v = mem_u32(part + 20);
         mem_wf32(0x800812B0 + 4 * i, (f32)(s32)mem_s16(v + 2));  // first vertex y (No Mercy 0x80077E90)
         if (mem_s8(part + 2) != 0) {

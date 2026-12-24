@@ -65,7 +65,7 @@ out of scope.
 
 ## First thing it showed
 
-`state_42_attack_move` (the attacker's state while a move plays) contains what looks like a
+`state_42_move_attacker` (the attacker's state while a move plays) contains what looks like a
 **reversal**. If the opponent has flag `0x80000` in `flags_lo` and the attacker's `+0x006`
 equals byte 14 of its animation player, the attacker takes the receiver's animation from the
 *opponent's* move set and switches to state 0x43. In other words the roles swap. Not

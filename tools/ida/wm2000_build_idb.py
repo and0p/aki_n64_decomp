@@ -1,4 +1,4 @@
-"""Build a MIPS IDA database for WWF WrestleMania 2000 (USA, V1.2) from the ROM.
+"""Build a MIPS IDA database for WWF WrestleMania 2000 (USA, V1.0) from the ROM.
 
 Same pipeline as vpw2_build_idb.py: lays the main segment and the match overlay (ovl_d) out at
 their N64 addresses in a flat image and runs idat headless with idb_setup.py
@@ -9,9 +9,9 @@ recomp's disasm/wm2k.yaml). Function starts are the ones found from the code
 (games/wm2000/symbols/functions.toml), whose sizes are the
 fallback for add_func.
 
-Only V1.2 (SHA1 d7d1fad4...) is accepted: the recomp and games/wm2000/symbols are keyed by its
-addresses. (USA V1.0, SHA1 442d417a..., has the same overlay table and entry stub, and every jal
-in its ovl_d lands on a V1.2 function start, but it is not used.) The database is ROM-derived, so it
+Only V1.0 (SHA1 442d417a...) is accepted. The ROM going round as "V1.2" (SHA1 d7d1fad4..., the one
+the recomp targets) is an unofficial patch of it: same layout and addresses, a few functions changed
+(games/wm2000/README.md). The database is ROM-derived, so it
 goes under _local/ (git-ignored). Usually run via `py tools/sym/build.py --game wm2000 --ida`.
 
     py tools/ida/wm2000_build_idb.py [--rom ROM] [--idat PATH] [--out DIR]
@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vpw2_build_idb import find_seeds  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SHA1_V12 = "d7d1fad473fef9b61fe5f8273c975ee7c603a51b"
+SHA1_V10 = "442d417a52ed672ca1a47e7261a5414debb1e27a"
 FUNCTIONS = os.path.join(REPO, "games", "wm2000", "symbols", "functions.toml")
 
 IMAGE_BASE = 0x80000000
@@ -45,7 +45,7 @@ EXPECTED = {
     "ovl_d": (0x0D2720, 0x144AA0, 0x800E1B90, 0x8014C640, 0x80153F10, 0x8016F170),  # text end, data end, bss end
 }
 MATCH = "ovl_d"          # holds rng_match (LCG x0x5D588B65); it spans both overlay slots, so a-c are left out
-MAIN_CODE_END = 0x8003BA28  # main's last code (the recomp's late code pocket ends at ROM 0x3C628); tables follow
+MAIN_CODE_END = 0x8003BA28  # main's last code (the late code pocket ends at ROM 0x3C628); tables follow
 
 
 def read_layout(rom):
@@ -68,8 +68,8 @@ def read_layout(rom):
     return got
 
 
-def listed_starts(path, sections=("entry", "main_1050", "main_3A1D8", "main_3C0D0", "ovl_d")):
-    """{vram: size} of functions.toml's functions in main and ovl_d (V1.2 addresses)."""
+def listed_starts(path, sections=("entry", "main_1050", "main_3C0D0", "ovl_d")):
+    """{vram: size} of functions.toml's functions in main and ovl_d."""
     with open(path, "rb") as f:
         secs = tomllib.load(f)["section"]
     return {fn["addr"]: fn["size"] for sec in secs if sec["name"] in sections
@@ -78,14 +78,14 @@ def listed_starts(path, sections=("entry", "main_1050", "main_3A1D8", "main_3C0D
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--rom", default=os.path.join(REPO, "_roms", "WWF WrestleMania 2000 (U) (V1.2).z64"))
+    ap.add_argument("--rom", default=os.path.join(REPO, "_roms", "WWF WrestleMania 2000 (USA).z64"))
     ap.add_argument("--idat", default=r"C:\Program Files\IDA Professional 9.2\idat.exe")
     ap.add_argument("--out", default=os.path.join(REPO, "_local", "ida_wm2000"))
     args = ap.parse_args()
 
     rom = open(args.rom, "rb").read()
-    if hashlib.sha1(rom).hexdigest() != SHA1_V12:
-        sys.exit("ROM is not WWF WrestleMania 2000 (USA) V1.2 .z64 (SHA1 %s; V1.0 is not supported)" % SHA1_V12)
+    if hashlib.sha1(rom).hexdigest() != SHA1_V10:
+        sys.exit("ROM is not WWF WrestleMania 2000 (USA) V1.0 .z64 (SHA1 %s; the V1.2 patch is not supported)" % SHA1_V10)
     lay = read_layout(rom)
 
     m_rom, m_end, m_vram, m_bss, _ = lay["main"]

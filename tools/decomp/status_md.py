@@ -24,7 +24,7 @@ ORDER = ("worldtour", "revenge", "wm2000", "nomercy", "vpw2")  # release order
 ROMS = {
     "worldtour": "WCW vs. nWo: World Tour (USA)",
     "revenge": "WCW/nWo Revenge (USA)",
-    "wm2000": "WWF WrestleMania 2000 (USA, V1.2)",
+    "wm2000": "WWF WrestleMania 2000 (USA, V1.0)",
     "nomercy": "WWF No Mercy (USA, Rev 1)",
     "vpw2": "Virtual Pro Wrestling 2: Oudou Keishou (Japan)",
 }

@@ -28,8 +28,8 @@ void slot_load_b(s32 slot, u32 data) {
 // - Clears the slot's 548 moves.
 // - Reads the move records (file 941) and the animation -> record index (file 943) into heap buffers.
 // - Each move-list entry's animation from the packed bits (list 0x8003CB94 / 98 / 9C by attrs +48 bits
-//   2 / 4; widths 0x8003CBA0, id lists 0x8003DA70), the entry's three flag bits setting record +10 / +9
-//   to 3 (or clearing them) and +28 bit 0x8000.
+//   2 / 4; widths 0x8003CBA0, id lists 0x8003DA70), the entry's three flag bits for record +10 / +9
+//   (bit set: a 0 there becomes 3, another value is kept; bit clear: 0) and +28 bit 0x8000.
 // - The fixed moves (0x8014EFA0), and with attrs +48 bit 4 more fixed moves (0x8014EFF4).
 // - Moves that follow others (0x8014F018).
 // - With attrs +48 bit 4 moves 73-80 all take move 73's.
@@ -349,8 +349,8 @@ void mtx_rotate_y(f32 *m, f32 deg) {
 // N64 0x80011488: poses wrestler `slot`'s model for `frame` of `anim`. `pos` is followed in memory by the facing
 // (s32, 1/4096 turns, read at pos + 0xC); `lean` is the N64 address of the head-look lean (f32 x, y) or 0.
 // No Mercy: model_animate (0x80012130). Much simpler here: no tilts (the body matrix is the yaw alone, no
-// mtx_rotate_xyz_b), no carry height offset on the translation y, the lean is an RDRAM address, the frame count
-// is read inline from the table at 0x8005B420, and joints 1-19 get their world points (No Mercy 1-22 minus
+// mtx_rotate_xyz_b), no cage-shake height offset on the translation y, the lean is an RDRAM address, the frame
+// count is read inline from the table at 0x8005B420, and joints 1-19 get their world points (No Mercy 1-22 minus
 // 20 / 21). The streams, model blocks and render nodes all live in RDRAM here.
 // - On a new animation: the stream's frame (+6) becomes -1, the hand shape is cleared (anim_hand_pose_set(slot, 0))
 //   and frame is taken as 0.
@@ -505,8 +505,8 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 lean, s8 mode) 
 // the build's scale (0x80041454 / 64 / 74 by the build byte 0x8005B468[slot]) and offsets (x from the row
 // 0x800414C4[fit] by build, y 0x800414A4, z 0x800414B4, minus the bind x / y). rot and pos are then kept as
 // prev_rot (+24) / prev_pos (+36).
-// No Mercy: model_build_skin (0x80012BE0). No difference found beyond the addresses (the joint records and nodes
-// are RDRAM here).
+// No Mercy: model_build_skin (0x80012BE0). Same steps; the build tables hold 4 builds (No Mercy 5), and the joint
+// records and nodes are RDRAM here.
 void model_build_skin(s32 slot) {
     const s16 sl = (s16)slot;
     f32 joint_mtx[20][16];  // sp+32, one per joint number
@@ -642,8 +642,9 @@ static s32 side_of_point(f32 x, f32 z) {
 //   (quarter turns from the block's yaw), to that axis's side by the sign of joint 1's z or x (kind 9 takes that
 //   quarter + 3); ring_rope_push(kind, side % 4, the x or z along it).
 // - 220-255: the ropes: 240+ release the limb in 0x80041420[code - 220]; 220 / 230 release limbs 1-3 / 5-7;
-//   221-229 / 231-239 limb (k - 1) / 3 + 1 (hands) or (k - 11) / 3 + 5 (feet) takes rope 2 - (k - 1) % 3 on the
-//   side of its joint's world point (joint 0x80041438[limb]), recorded in A_LIMB_ROPE / A_LIMB_ROPE_SIDE.
+//   221-229 (k = code - 220) limb (k - 1) / 3 + 1 (hands) takes rope 2 - (k - 1) % 3, 231-239 limb
+//   (k - 11) / 3 + 5 (feet) rope 2 - (k - 11) % 3, on the side of its joint's world point
+//   (joint 0x80041438[limb]), recorded in A_LIMB_ROPE / A_LIMB_ROPE_SIDE.
 // No Mercy: anim_frame_events (0x80013860). Here 170-189 are all hand shapes (No Mercy 170-175 specials, 176-195
 // hand shapes), the record is file 1077's (first animation 5641), and the rope push has no kind 6 tests (No Mercy
 // drops 6 when z >= 280 and makes it 12 when z >= 230). The sound goes through sfx_play_slot.
@@ -1090,8 +1091,8 @@ static f32 interp_wrap_deg(f32 x) {
 // - For k = 1..19, j = joint order[k]: a parentless joint moves its pos by (target - pos) x weight.
 // - Every joint: the rot differences (target - rot) wrapped to (-180, 180]; when |x| or |z| is over 120.0
 //   both x and z get 180 added and are wrapped again; then rot += difference x weight.
-// No Mercy: model_decode_frame_interp (0x800132D8). Calls anim_stream_fetch (No Mercy anim_stream_advance,
-// which this game's anim_stream_advance includes) and has the angle wrap inline; the tables and model blocks
+// No Mercy: model_decode_frame_interp (0x800132D8). Calls anim_stream_advance (No Mercy's
+// anim_stream_fetch and anim_stream_advance in one function) and has the angle wrap inline; the tables and model blocks
 // are at this game's addresses. No other difference found.
 void model_decode_frame_interp(s32 slot, s32 phase) {
     const s32 s = (s16)slot;
@@ -1155,8 +1156,9 @@ void model_decode_frame_interp(s32 slot, s32 phase) {
 // - frame (+6) = -1, anim (+4) = anim, rom_next / bytes_left moved on; cur_buf flipped; with a fetch pending
 //   (+3) waits for it (osRecvMesg on the flipped buffer's queue), else marks one pending; cur_buf stored.
 // - anim_stream_advance(slot): the next keyframe.
-// No Mercy: anim_load (0x80012994). The keyframe fetch (No Mercy anim_stream_fetch(slot, 1)) is inline, as a real PI
-// DMA with priority 1 and a cache invalidate first; the advance is this game's anim_stream_advance.
+// No Mercy: anim_load (0x80012994). The keyframe fetch (No Mercy anim_stream_fetch(slot, 1)) is inline, and its cache
+// invalidate covers all bytes_left bytes (No Mercy: only the bytes fetched); the advance is this game's
+// anim_stream_advance.
 void anim_load(s32 slot, s32 anim, s32 frame) {
     const s16 sl = (s16)slot;
     const u32 st = 0x8005B120 + 192u * (u32)(s32)sl;  // AnimStream (No Mercy g_anim_streams[slot])
@@ -1207,8 +1209,9 @@ void anim_load(s32 slot, s32 anim, s32 frame) {
 //   1, size min(98, bytes_left)); osEPiStartDma until accepted.
 // - anim (+4) = anim, rom_next / bytes_left moved on, cur_buf flipped, the pending fetch waited for (or marked).
 // - anim_stream_advance(slot): the next keyframe.
-// No Mercy: anim_stream_open (0x80012A8C). The first fetch (No Mercy anim_stream_fetch(slot, 1)) is inline, as a real
-// PI DMA with priority 1 and a cache invalidate first; the advance is this game's anim_stream_advance.
+// No Mercy: anim_stream_open (0x80012A8C). The first fetch (No Mercy anim_stream_fetch(slot, 1)) is inline, and its
+// cache invalidate covers all bytes_left bytes (No Mercy: only the bytes fetched); the advance is this game's
+// anim_stream_advance.
 void anim_stream_open(s16 slot, s16 anim) {
     const u32 st = 0x8005B120 + 192u * (u32)(s32)slot;  // AnimStream (No Mercy g_anim_streams[slot])
     u8 cur_buf = mem_u8(st + 0x2);
@@ -1351,6 +1354,7 @@ void ropes_release_all(s16 slot) {
 // load step (s8 0x80073A68 + slot) is negative (loaded) and the id (0x80073A60) or costume (0x8006E288) differs,
 // records both, sets the step to 0 (start loading) and hides the slot's nodes (node 1's mode | 0x80). Returns 1
 // while the step is not negative (loading), 0 once the model is the one asked for.
+// No Mercy: wrestler_model_set_costume (0x80015AAC).
 s32 wrestler_model_set_costume(s32 slot, s32 id, s32 costume) {
     const s32 s = (s16)slot;
     if (mem_s8(0x80073A68 + (u32)s) < 0) {  // load step: loaded

@@ -9,12 +9,11 @@ namespace wt {
 // Revenge: match_setup (0x80099F70). What differs:
 // - The model is loaded straight from the roster word and the costume word 0x80061838 (no func_8002B7E0 profile
 //   record, no bank tables, no low-health byte, no hiding of empty slots: empty slots are skipped instead).
-// - The light is set by 0x80006934 (Revenge's gfx_frame_clear).
 // - The camera block writes start with the pull (no view angle write).
 // - weapon_models_build follows arena_build.
 // - The fade alpha is passed as its s16 (the callee reads the low byte).
 // In order:
-// - The graphics thread (480), the frame records (0x80003388, Revenge's func_80002BA0), the model system.
+// - The graphics thread (480), the frame records (0x80003388, Revenge's gfx_frame_clear), the model system.
 // - The wrestler count 0x800F0438: slots whose roster word is not negative.
 // - The camera block (eye 0, 400, 500; target 0, 150, 0), the two camera records 0x800F03D0 / 0x800F03DC, the
 //   light position 0x800F0540 (0, 400, 0), the camera flags 0x800F054C = 0, the pull 16, the current and goal
@@ -25,7 +24,7 @@ namespace wt {
 // - The fade node (alpha 255, white), rumble patterns, the HUD (with the low byte of the count), the text layer.
 void match_setup() {
     gfx_thread_init(480);
-    gfx_frame_clear(A_CAMS, 0x800F03DC);  // misnamed: clears the two camera/frame records (+10 = 1), Revenge's func_80002BA0
+    gfx_frame_clear(A_CAMS, 0x800F03DC);  // clears the frame word 0x80040FFC, sets +10 of both camera records to 1
     models_init();
     mem_w16(A_WRESTLER_COUNT, 0);  // the wrestler count (s16)
     for (s32 i = 0; i < 4; i++) {
@@ -38,7 +37,7 @@ void match_setup() {
                     mem_f32((A_CAM_VIEW_TARGET + 0x4)), mem_f32((A_CAM_VIEW_TARGET + 0x8)));
     camera_set_view(0x800F03DC, mem_f32(A_CAM_VIEW_BLOCK), mem_f32((A_CAM_VIEW_BLOCK + 0x4)), mem_f32((A_CAM_VIEW_BLOCK + 0x8)), mem_f32(A_CAM_VIEW_TARGET),
                     mem_f32((A_CAM_VIEW_TARGET + 0x4)), mem_f32((A_CAM_VIEW_TARGET + 0x8)));
-    vec3_set(A_MATCH_LIGHT_POS, 0.0f, 400.0f, 0.0f);  // the match light position (Revenge's gfx_frame_clear)
+    vec3_set(A_MATCH_LIGHT_POS, 0.0f, 400.0f, 0.0f);  // the match light position
     mem_w16(A_CAM_REQUEST, 0);       // camera flags / request (s16), read by camera_update
     mem_wf32(A_CAM_PULL, 16.0f);  // the camera pull (Revenge's A_CAM_PULL)
     // The current camera (Revenge's A_CAM_CUR).
@@ -56,7 +55,8 @@ void match_setup() {
     mem_wf32((A_CAM_GOAL + 0x10), 0.0f);
     mem_wf32((A_CAM_GOAL + 0x14), 0.0f);
     ropes_build();
-    arena_build(mem_s16(A_WRESTLER_COUNT), mem_u8(0x80062018));  // the count; 0x80062018: the arena chosen for the match (u8)
+    // the count; 0x80062018: the arena chosen for the match (u8)
+    arena_build(mem_s16(A_WRESTLER_COUNT), mem_u8(0x80062018));
     weapon_models_build();
     barrier_update();  // Revenge's func_80011334 (No Mercy's barrier_update) in this place
     for (s32 i = 0; i < 4; i++) {
@@ -74,7 +74,7 @@ void match_setup() {
         u32 nodes = A_MODEL_NODES + 5060 * (u32)i;
         // The costume: the low half of the s32 at 0x80061838 + 4 * slot (read as s16).
         wrestler_model_load(slot, (s16)roster_word, mem_s16(A_SLOT_BANK_IN + 4 * i + 2), 0, 0, 0, 0);
-        camera_floor_snap(nodes, focus_point);
+        node_floor_place(nodes, focus_point);
         node_tree_update(nodes);
         wrestler_model_update(slot, 90.0f, 0.0f);
     }
@@ -125,15 +125,17 @@ void match_draw(s16 paused) {
     camera_set_view(A_CAMS + (u32)cam_index * 12, mem_f32(A_CAM_VIEW_BLOCK), mem_f32((A_CAM_VIEW_BLOCK + 0x4)), mem_f32((A_CAM_VIEW_BLOCK + 0x8)),
                     mem_f32(A_CAM_VIEW_TARGET), mem_f32((A_CAM_VIEW_TARGET + 0x4)), mem_f32((A_CAM_VIEW_TARGET + 0x8)));
     barrier_update();  // Revenge's func_80011334 (No Mercy's barrier_update) in this place
-    s16 objects_due = crowd_reaction_tick();  // counts 0x80032B68 down (clearing 0x80032B64 at 0) and returns 0x80032B64
-    if (objects_due != 0 && paused == pause_result::Running && (mem_u32(0x800E678C) & 7) == 0)  // 0x800E678C: drawn frames
+    // counts 0x80032B68 down (clearing 0x80032B64 at 0) and returns 0x80032B64
+    s16 objects_due = crowd_reaction_tick();
+    // 0x800E678C: drawn frames
+    if (objects_due != 0 && paused == pause_result::Running && (mem_u32(0x800E678C) & 7) == 0)
         crowd_anim_step();
     s32 present = 0;
     for (s32 i = 0; i < 4; i++) {
         if (mem_s32(A_ROSTER_SLOTS + 4 * i) < 0)
             continue;
         u32 nodes = A_MODEL_NODES + 5060 * (u32)i;
-        shadow_nodes_update(nodes, i);
+        wrestler_node_modes_pick(nodes, i);
         wrestler_model_update((s16)i, 90.0f, 0.0f);
         // div (signed): the frame count as s32 by the wrestler count (s16).
         // ? the original traps (break) on a count of 0; match_setup counts this slot, so it is not 0 here.
@@ -145,10 +147,11 @@ void match_draw(s16 paused) {
     if (paused == pause_result::Running)
         ropes_tick();
     weapons_draw();
-    rumble_patterns_update((s16)(paused | mem_s16(A_RESULT_SHOWN)));  // 0x800EFE84: s16 HUD word cleared by hud_init (Revenge's A_RESULT_SHOWN)
+    // 0x800EFE84: s16 HUD word cleared by hud_init (Revenge's A_RESULT_SHOWN)
+    rumble_patterns_update((s16)(paused | mem_s16(A_RESULT_SHOWN)));
     scene_depth_sort(1);  // Revenge's func_80001EA8(1) (No Mercy's scene_nodes_sort)
     hud_draw_all(paused);
-    results_page_draw();
+    text_layer_draw();
     gfx_sync(A_CAMS + (u32)mem_s32(0x800E6788) * 12);
     mem_w32(0x800E6788, mem_u32(0x800E6788) ^ 1);
     mem_w32(0x800E678C, mem_u32(0x800E678C) + 1);
@@ -158,7 +161,7 @@ void match_draw(s16 paused) {
 // the fade node's buffers, rumble, the arena, the ropes, the animation system and the HUD.
 // Revenge: match_free (0x8009A5F4). What differs:
 // - Only slots whose roster word is not negative are freed, and no per-slot byte is cleared.
-// - arena_free stands where Revenge's crowd_fx_free is.
+// - arena_free stands where Revenge's ring_free is.
 // - No A_TLUT_GREYSCALE clear.
 void match_free() {
     gfx_sync_end();
@@ -169,7 +172,7 @@ void match_free() {
     weapon_models_free();  // Revenge's func_8001211C in this place
     node_free_buffers(A_FADE_NODE);  // the fade node
     rumble_patterns_stop();
-    arena_free();      // Revenge's crowd_fx_free in this place
+    arena_free();      // Revenge's ring_free in this place
     ropes_free();  // a0 is not set; World Tour's 0x80010F2C frees the 220-byte rope records at 0x800581F0 itself
     anim_system_free();   // Revenge's func_80008AF0 (No Mercy's anim_system_free): frees the animation stream buffers
     hud_free_nodes();
@@ -248,7 +251,7 @@ void match_main() {
 //   1; with a pause pad, that pad pressing Start unpauses.
 // - match_draw(pause result); then the music; sched_frame_count.
 // - Tear-down: an end timer still set clears g_match_result; rumble_reset(1), pads_read(0),
-//   crowd_sound_stop_last(0) x3, match_hud_free, match_free.
+//   crowd_sound_stop_last(0) x3, pause_menu_free, match_free.
 void match_run() {
     s16 opening_fade = 1;  // sp+74: the opening fade-out still runs
     s16 music_track = 0;   // s5
@@ -282,7 +285,7 @@ void match_run() {
             if (pause != pause_result::Resume) {
                 end_timer = 60;  // set (in a delay slot) before the 3 test
                 if (pause == pause_result::Restart)
-                    mem_w16(A_MATCH_RESTART, 1);  // g_match_restart (s16): match_main runs the match again
+                    mem_w16(A_MATCH_RESTART, 1);  // A_MATCH_RESTART (s16): match_main runs the match again
             }
         }
         if (end_timer != 0) {
@@ -332,23 +335,24 @@ void match_run() {
     crowd_sound_stop_last(0);
     crowd_sound_stop_last(0);
     crowd_sound_stop_last(0);
-    match_hud_free();
+    pause_menu_free();
     match_free();
 }
 
 // N64 0x800903D8: a scripted two-model cut-scene (the attract / intro sequence on the match engine, not the match
 // loop).
-// - Overview: it loads the match with wrestlers 259 and 1 in slots 0 and 1, then plays nine scenes of two models
+// - Overview: it loads the match with wrestlers 259 and 1 in slots 0 and 1, then plays eight scenes of two models
 //   running fixed animations at fixed places, with camera presets, a white fade-out at the start, a black fade
 //   between scenes 2 and 4 and a fade to white at the end or when any pad holds a button. Then frees the match.
 // - Set-up: pads_read_mask_set(15); slots 0/1 get roster 259 / 1 (costumes 0 / 1), slots 2/3 empty; match_setup; camera
 //   preset 19 (0x800F054C); 0x8004B89C and 0x80032B60 cleared; crowd sounds 187 and 189.
 // - Each frame: pads_read(1); any pad holding a button (see the `?` below) marks the skip; a skip while no black fade
-//   runs and the scene is not ending starts the ending (crowd_sound_stop_last(0) twice, sounds 188 / 190 before scene 4).
+//   runs and the scene is not ending starts the ending (crowd_sound_stop_last(0) twice, sounds 188 / 190 before scene
+//   4).
 // - The opening fade from white (fade_out_step(255, 255, 255)) until it returns 0 or the ending starts; the fade from
 //   black (fade_out_step(0, 0, 0)) started by scene 4; the ending fade to white (fade_in_step(255, 255, 255)) ends the
 //   loop when it returns 0.
-// - The scene (jump table 0x800E67E0): 0 and 1 loop two animations for 151 / 121 frames; 2 drops model 1 from y 590
+// - The scene (jump table 0x800E67E0): 0 and 1 loop two animations for 151 / 120 frames; 2 drops model 1 from y 590
 //   to the mat and fades to black, then jumps to scene 4 (3 is never reached: it and 9 and above start the ending);
 //   4-8 load two other wrestlers and play one animation each; scene 8 starts the ending 32 frames before its end.
 // - music_update(0, 1), match_draw(0); after the loop 0x80032B60 = 1 and match_free.
@@ -384,8 +388,8 @@ void scripted_cutscene_run() {
     mem_w32(A_ROSTER_SLOTS + 12, (u32)-1);  // slot 3 empty
     match_setup();
     mem_w16(A_CAM_REQUEST, 19);  // camera request (s16; camera_update): preset 19
-    mem_w16(0x8004B89C, 0);   // ? s16, set to 1 when scene 2 ends
-    mem_w16(0x80032B60, 0);   // ? s16, set to 1 when the cut-scene is over
+    mem_w16(0x8004B89C, 0);   // s16: animation sounds off (on again when scene 2 ends)
+    mem_w16(0x80032B60, 0);   // s16: crowd reactions off (on again when the cut-scene is over)
     host_sfx(187);  // crowd_sfx_play
     host_sfx(189);  // crowd_sfx_play
     do {
@@ -489,7 +493,7 @@ void scripted_cutscene_run() {
                     scene = 4;
                     frame = 0;
                     weapon_model_set(0, -1, -1, 0);  // weapon object 0 put away
-                    mem_w16(0x8004B89C, 1);  // ? s16
+                    mem_w16(0x8004B89C, 1);  // s16: animation sounds on
                 }
             }
             break;
@@ -662,7 +666,7 @@ void scripted_cutscene_run() {
         music_update(0, 1);
         match_draw(0);
     } while (done == 0);
-    mem_w16(0x80032B60, 1);  // ? s16: the cut-scene is over
+    mem_w16(0x80032B60, 1);  // s16: crowd reactions on
     match_free();
 }
 }  // namespace wt

@@ -6,14 +6,15 @@
 namespace wm2000 {
 
 // N64 0x80122F2C: decides a match's result without it being played (a simulated match) and records it.
-// - Types 0x20300: type 0x200 plays slot 0 against 1 and 2 against 3 by their s16 scores at 0x80090290 (a
-//   tie goes to chance_check(500)), then the two winners; else slot 0 against 1.
-// - Else type 0x10000: groups the loaded slots by team (match_simulate_rank_slots), picks a winner from the last
-//   non-empty group (match_simulate_draw_top) and a loser from the first (match_simulate_draw_bottom), drawn again until they differ.
+// - Types 0x20300: type 0x200 plays slot 0 against 1 and 2 against 3 by their CPU levels (s16 at 0x80090290, the
+//   higher wins; a tie goes to chance_check(500)), then the two winners; else slot 0 against 1.
+// - Else type 0x10000: groups the loaded slots by CPU level (match_simulate_rank_slots), picks a winner from the
+//   highest non-empty group (match_simulate_draw_top) and a loser from the lowest (match_simulate_draw_bottom),
+//   the loser drawn again until they differ.
 // - Else type 0x400: each slot with end_flags 0x01 clears it and takes the next entry of the list (index
-//   0x801589E6, length 0x801589E4): +0x76 from the u16 table 0x800B0FC0, its team from the byte table
-//   0x8009EDE8, the index into 0x80099BC8 + 28 x slot; then the list's remaining entries go to random slots
-//   (a team byte of 3 or more becomes a random 0-2), then winner and loser as for 0x10000.
+//   0x801589E6, length 0x801589E4): +0x76 from the u16 table 0x800B0FC0, its CPU level from the byte table
+//   0x8009EDE8, the index into 0x80099BC8 + 28 x slot; then each remaining entry goes to a random slot of the lowest
+//   group (a level byte of 3 or more becomes a random 0-2), then winner and loser as for 0x10000.
 // - The result code: 0x200000 for type 0x20000; for types 0x10300 0x10000 by chance_check(50) with
 //   count-outs on, else 0x2000 by chance_check(600), else 0x1000; for type 0x400 0x10000. With a code, adds a
 //   random 0-29 to the s16 at 0x8016F0AC and a random 0-59 to the s16 at 0x8016F0AE (each mod 60) and calls
@@ -26,7 +27,7 @@ void match_simulate_result() {
     u32 type = g_match_type;
     if (type & (match_type::Singles | match_type::Tag | match_type::Cage)) {
         if (type & match_type::Tag) {
-            // Slots 0 / 1: s4 the higher score, s5 the other.
+            // Slots 0 / 1: s4 the higher CPU level, s5 the other.
             s32 top_a, low_a;  // s4, s5
             if (mem_s16(A_CPU_LEVEL) == mem_s16(0x80090292)) {
                 // ? a tie gives 0 / 0 or 1 / 1: the asm sets both to the same slot.
@@ -44,7 +45,7 @@ void match_simulate_result() {
                 top_a = 1;
                 low_a = 0;
             }
-            // Slots 2 / 3: s0 the higher score, s1 the other.
+            // Slots 2 / 3: s0 the higher CPU level, s1 the other.
             s32 top_b, low_b;  // s0, s1
             if (mem_s16(0x80090294) == mem_s16(0x80090296)) {
                 // ? the same tie quirk: 2 / 2 or 3 / 3.
@@ -104,9 +105,9 @@ void match_simulate_result() {
                 continue;
             w->end_flags = end_bits & (u16)~end_flags::Out;
             w->ally_id = (s16)(mem_u16(A_ENTRANT_ALLY_IDS + 2 * next));
-            u8 team = mem_u8(A_ENTRANT_CPU_LEVEL + next);
+            u8 level = mem_u8(A_ENTRANT_CPU_LEVEL + next);
             mem_w16(A_ENTRANT_NEXT, (u16)(next + 1));
-            mem_w16(A_CPU_LEVEL + 2 * i, team);
+            mem_w16(A_CPU_LEVEL + 2 * i, level);
             mem_w32(A_FALL_TALLY_ENTRANT + 28 * i, (u32)(s32)next);
         }
         if (mem_s16(A_ENTRANT_NEXT) < mem_s16(A_ENTRANT_COUNT)) {
@@ -118,15 +119,15 @@ void match_simulate_result() {
                 if ((u32)slot >= 4)
                     WM_UNDECOMPILED("match_simulate_result: slot from match_simulate_draw_bottom out of range");  // the original does not check
                 g_wrestlers[slot].ally_id = (s16)(mem_u16(A_ENTRANT_ALLY_IDS + 2 * entry));
-                u8 team_byte = mem_u8(A_ENTRANT_CPU_LEVEL + entry);
-                s8 team;
-                if (team_byte < 3) {
-                    team = (s8)team_byte;
+                u8 level_byte = mem_u8(A_ENTRANT_CPU_LEVEL + entry);
+                s8 level;
+                if (level_byte < 3) {
+                    level = (s8)level_byte;
                 } else {
                     s16 roll = (s16)rand_pool_next();
-                    team = (s8)(roll - (roll / 3) * 3);  // a random 0-2
+                    level = (s8)(roll - (roll / 3) * 3);  // a random 0-2
                 }
-                mem_w16(A_CPU_LEVEL + 2 * slot, (u16)(s16)team);
+                mem_w16(A_CPU_LEVEL + 2 * slot, (u16)(s16)level);
                 s16 current_entry = mem_s16(A_ENTRANT_NEXT);
                 mem_w32(A_FALL_TALLY_ENTRANT + 28 * slot, (u32)(s32)current_entry);
                 next = (s16)(current_entry + 1);
@@ -165,8 +166,8 @@ void match_simulate_result() {
     match_record_fall(winners, losers, code | result_cause::MatchOver, 1);
 }
 
-// N64 0x8012353C: groups the loaded slots (+0x02 not -1) without end_flags 0x01 by their team (the s16 at
-// 0x80090290 + 2 x slot): three groups of 5 bytes, four slots and a count at +4.
+// N64 0x8012353C: groups the loaded slots (+0x02 not -1) without end_flags 0x01 by their CPU level (0-2, the s16
+// at 0x80090290 + 2 x slot): three groups of 5 bytes, four slots and a count at +4.
 void match_simulate_rank_slots(s8 *groups) {
     for (s16 group_index = 0; group_index < 3; group_index++) {
         for (s16 j = 0; j < 4; j++)
@@ -179,10 +180,10 @@ void match_simulate_rank_slots(s8 *groups) {
             continue;
         if (w->end_flags & end_flags::Out)
             continue;
-        s16 team = mem_s16(A_CPU_LEVEL + 2 * i);
-        if ((u32)team >= 3)
-            WM_UNDECOMPILED("match_simulate_rank_slots: team out of range");  // the original does not check
-        s8 *group = groups + team * 5;
+        s16 level = mem_s16(A_CPU_LEVEL + 2 * i);
+        if ((u32)level >= 3)
+            WM_UNDECOMPILED("match_simulate_rank_slots: level out of range");  // the original does not check
+        s8 *group = groups + level * 5;
         group[group[4]] = (s8)i;
         group = groups + mem_s16(A_CPU_LEVEL + 2 * i) * 5;
         group[4] = (s8)((u8)group[4] + 1);

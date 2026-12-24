@@ -154,17 +154,8 @@ f32 sinf_n64(f32 x) {
     return 0.0f;  // f32 at 0x8003B630
 }
 
-// N64 0x80003A3C: atan2f(x, z) as the game uses it: the angle of (x, z) measured from +z. The arctangent (a
-// continued fraction of 8 terms) is inlined twice, once per sign of x.
-// No Mercy: atan2f_n64 (0x800055D8), which calls atanf_n64 (0x800054E0). Same arithmetic: the |t| > 1 tests are
-// f32 compares here (f64 in No Mercy), and each term's numerator is (f32)(n * n) * t * t with n an integer, the
-// denominator (f32)(2n + 1) + frac; all exact, so no numeric difference found.
-// - x == 0: 0 when z >= 0 (compared in double), else pi (0x40490FDB).
-// - t = z / x; |t| > 1: t = 1 / t and flip = sign; a = t / (frac + 1), then pi/2 - a or -pi/2 - a in double
-//   (rounded to f32) when flipped.
-// - x >= 0: (f32)(pi/2 - a); x < 0: (f32)-(a + pi/2), both in double.
 // Static helper: the inlined arctangent (no N64 address of its own; both copies are the same code).
-static f32 atan2f_n64(f32 t) {
+static f32 atanf_n64(f32 t) {
     s32 flip;
     if (1.0f < t) {
         flip = 1;
@@ -192,6 +183,15 @@ static f32 atan2f_n64(f32 t) {
     return result;
 }
 
+// N64 0x80003A3C: atan2f(x, z) as the game uses it: the angle of (x, z) measured from +z. The arctangent (a
+// continued fraction of 8 terms) is inlined twice, once per sign of x.
+// No Mercy: atan2f_n64 (0x800055D8), which calls atanf_n64 (0x800054E0). Same arithmetic: the |t| > 1 tests are
+// f32 compares here (f64 in No Mercy), and each term's numerator is (f32)(n * n) * t * t with n an integer, the
+// denominator (f32)(2n + 1) + frac; all exact, so no numeric difference found.
+// - x == 0: 0 when z >= 0 (compared in double), else pi (0x40490FDB).
+// - t = z / x; |t| > 1: t = 1 / t and flip = sign; a = t / (frac + 1), then pi/2 - a or -pi/2 - a in double
+//   (rounded to f32) when flipped.
+// - x >= 0: (f32)(pi/2 - a); x < 0: (f32)-(a + pi/2), both in double.
 f32 atan2f_n64(f32 x, f32 z) {
     if ((f64)x == 0.0) {
         if (0.0 <= (f64)z)
@@ -200,11 +200,12 @@ f32 atan2f_n64(f32 x, f32 z) {
     }
     f32 t = z / x;
     if (0.0 <= (f64)x)
-        return (f32)(1.5707963267948966 - (f64)atan2f_n64(t));  // 0x8003B0D0
-    return (f32)-((f64)atan2f_n64(t) + 1.5707963267948966);      // 0x8003B0E8
+        return (f32)(1.5707963267948966 - (f64)atanf_n64(t));  // 0x8003B0D0
+    return (f32)-((f64)atanf_n64(t) + 1.5707963267948966);      // 0x8003B0E8
 }
 
 // N64 0x800D36B4: out = b - a, componentwise, written x, z, y.
+// No Mercy: vec_sub (0x8012ECA0).
 void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
     out->x = b->x - a->x;
     out->z = b->z - a->z;
@@ -255,6 +256,7 @@ f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
 // kept in a stack record that is never read; the angle is what is left in v0.
 // - dx = to.x - from.x, dz = to.z - from.z; distance = sqrt(dx*dx + dz*dz) (f32).
 // - angle = atan2(dx, dz) in radians, times 4096 / (2*pi) in f64, truncated toward zero.
+// No Mercy: angle_to (0x8012EA9C).
 s32 angle_to(const Vec3 *from, const Vec3 *to) {
     f32 dx = to->x - from->x;
     f32 dz = to->z - from->z;

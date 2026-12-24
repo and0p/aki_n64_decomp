@@ -15,8 +15,8 @@ void appearance_unpack(u32 packed, u8 *out) {
     static const u8 kFields[38][2] = {
         {0, 3},  {1, 3},  {2, 1},  {3, 7},  {4, 5},  {5, 5},  {6, 6},  {7, 5},  {8, 5},  {27, 3},
         {28, 5}, {29, 5}, {30, 3}, {31, 5}, {33, 3}, {34, 5}, {36, 5}, {37, 0}, {39, 3}, {40, 5},
-        {42, 5}, {43, 5}, {45, 5}, {46, 5}, {48, 5}, {49, 5}, {50, 5}, {51, 5}, {52, 5}, {53, 3},
-        {10, 0}, {11, 3}, {9, 4},  {15, 7}, {12, 7}, {18, 5}, {21, 5}, {24, 5},
+        {42, 5}, {43, 5}, {45, 5}, {46, 5}, {48, 5}, {49, 5}, {50, 5}, {51, 5}, {52, 5}, {53, 5},
+        {10, 3}, {11, 0}, {9, 3},  {15, 4}, {12, 7}, {18, 7}, {21, 5}, {24, 5},
     };
     BitStream bs;  // sp+16
     bitstream_init(&bs, packed, 21);
@@ -45,6 +45,7 @@ void wobble_timer_set(s16 frames) {
 
 // N64 0x8001430C: as blood_stamp_apply without the 0x8009E997 test, in the colour of object `index` (u16 at
 // 0x800974B8 + 2 x index, the object's effect colour) instead of blood red.
+// No Mercy: texture_stamp_by_class (0x8001A7B0).
 void texture_stamp_by_class(s32 slot, s32 index) {
     const u32 off = 1300u * (u32)(s32)(s16)slot;                         // s0
     const u16 colour = mem_u16(0x800974B8 + 2u * (u32)(s32)(s16)index);  // s1: the object's effect colour
@@ -73,6 +74,7 @@ void texture_stamp_by_class(s32 slot, s32 index) {
 // - rec+580 bit 0x40: sprite_flip_x on parts 7 and 14
 // - a second stack list (first halves zeroed, kind-8 parts from rec+336) through layers_stamp(band 224)
 // - ten layer_palette_keys results into the bytes 0x800747D0.. + 60 slot (one cleared), their colours to 0x800747DC..
+// No Mercy: model_build_textures (0x80019D88).
 void model_build_textures(s16 slot, u32 rec) {
     const u32 parts = 1300 * (u32)(s32)slot;
     tattoo_layers_stamp(slot, rec + 404, 0x80047104, 8);
@@ -173,8 +175,8 @@ void model_build_textures(s16 slot, u32 rec) {
     mem_w8(0x800747D9 + blk, r);
 }
 
-// N64 0x80013CBC: restores the slot's face part (part record 20, 0x8009B0D0 + 1300 x slot + 1040) from the clean
-// copies the pointer pair 0x8006E2D0 + 8 x slot holds, when the slot has them (byte 0x80097496 + slot): the palette
+// N64 0x80013CBC: restores the slot's face part (part record 20, 0x8009B0D0 + 1300 x slot + 1040) from the second
+// face the pointer pair 0x8006E2D0 + 8 x slot holds, when the slot has them (byte 0x80097496 + slot): the palette
 // (pair +4) into the part's palette (+36), in 8-byte steps counted by the halfword 0x8006E2F0 + 2 x slot, then 257
 // 8-byte steps (2056 bytes) of the texture (pair +0) into the part's texture (+32). Under the greyscale HUD flag the
 // restored palette is greyed again (tlut_greyscale with that count).
@@ -182,7 +184,7 @@ void model_build_textures(s16 slot, u32 rec) {
 //   (model_load_parts stores file_lookup's +8 there).
 void face_alt_apply(s16 slot) {
     const s32 s = slot;
-    if (mem_s8(0x80097496 + (u32)s) == 0)  // s8[4]: the slot has a clean face pair (set by model_load_parts)
+    if (mem_s8(0x80097496 + (u32)s) == 0)  // s8[4]: the slot has a second face (never in this game)
         return;
     u32 src = mem_u32(0x8006E2D4 + 8u * (u32)s);         // the pair's palette copy (pair +4)
     u32 dst = mem_u32(0x8009B504 + 1300u * (u32)s);      // part 20's palette (+36)
@@ -214,6 +216,7 @@ void face_alt_apply(s16 slot) {
 // entry (4 bytes at `entries` + 4 i: s16 file, s8 shade at +2) has a nonzero file: kind 8 stamps file + 1 / file
 // at band 96 (32 rows) and copies the 32 palette bytes at +192 + 32 shade over +192 (the part's palette, +36);
 // other kinds overlay the sprite with sprite_tex_overlay(file + 1, file, 11, 4, shade << 4, palette +14 != 0).
+// No Mercy: tattoo_layers_stamp (0x80019C54). Medium confidence.
 void tattoo_layers_stamp(s16 slot, u32 entries, u32 list, s8 kind) {
     const u32 parts = 0x8009B0D0 + 1300 * (u32)(s32)slot;  // s4: the slot's part records
     u32 shade = entries + 2;                              // s1: the entry's byte +2

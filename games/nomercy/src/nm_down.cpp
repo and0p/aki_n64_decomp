@@ -267,7 +267,7 @@ s32 wait_for_diver(const Wrestler *w) {
     return 0;
 }
 
-// N64 0x8013026C: for a dazed-turn animation flags88 0x01 (run again); else the end bookkeeping
+// N64 0x8013026C: for a listed lying animation (lying_anim_check) flags88 0x01 (run again); else the end bookkeeping
 // and, lying (end pose 20-47), that pose's lying animation in posing mode 1 (0x8014DA98: poses 20-43 ->
 // 12877-12900, 44 -> 12202, 45 -> 12227 (the slouched poses), 46 / 47 -> 12520 / 12521; untagged).
 void lying_anim_settle(Wrestler *w) {
@@ -1933,7 +1933,7 @@ void state_46_ground_grapple_approach(WrestlerCtx *ctx) {
                 wrestler_restart_anim(w, w->anim_id, 1);
             }
         }
-        w->dpad_held = keep_in_bounds_pair(w, o, nullptr, 1.0f, 0xFFFFE);
+        w->wall_dirs = keep_in_bounds_pair(w, o, nullptr, 1.0f, 0xFFFFE);
         return;
     case 8:
         state_bounds(w, o, nullptr, 0);

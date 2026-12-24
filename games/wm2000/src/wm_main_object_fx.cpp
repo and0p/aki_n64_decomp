@@ -158,7 +158,8 @@ void object_fx_draw(s16 obj) {
 }
 
 // N64 0x8001FFE4: object `obj`'s effect colour as RGBA5551 with the alpha bit set: each of r, g, b from the kind
-// tables (kind 6 reads kind 5's) halved and, when not 0, raised by 64, then cut to 5 bits. No caller found.
+// tables (kind 6 reads kind 5's) halved and, when not 0, raised by 64, then cut to 5 bits.
+// object_model_update calls it for types 21 and 22 and keeps the result at 0x800974B8 + 2 x obj.
 // No Mercy: object_fx_colour5551 (0x80023A20). No difference found.
 u16 object_fx_colour5551(s16 obj) {
     u32 kind = mem_u8(fx_state(obj) + 1);
@@ -202,7 +203,7 @@ u32 dl_textured_quad(u32 tex, u32 dl, u32 vtx) {
 }
 
 extern const PropModel k_prop_models[21] = {  // shared with wm_main_object_models.cpp
-    {0x8007D8A0, 0x80047CD8, 0x80047CDC, 2, 0x8007D880},  // the objects' model (bound by the object nodes below)
+    {0x8007D8A0, 0x80047CD8, 0x80047CDC, 2, 0x8007D880},  // type 16's; every object node starts bound to it
     {0x8007D908, 0x80047CE4, 0x80047CEC, 3, 0x8007D884},
     {0x8007D9A8, 0x80047CF4, 0x80047CFC, 3, 0x8007D888},
     {0x8007DA48, 0x80047D14, 0x80047D1C, 3, 0x8007D890},

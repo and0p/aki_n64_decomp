@@ -103,7 +103,7 @@ void ring_free() {
 //   0x800781DC).
 // - Render nodes from 0x80075C90 (220 bytes), part records from 0x80077210 (52): nodes 0 / 1 kind 6, bound to the
 //   two first objects (node 0's record +36 = -10.0) when that word is nonzero, else
-//   node 0 chains straight to node 2. Node 2 kind 0 with object 0x80077B48 (+36 = 2992.0), matrix turned 180.
+//   node 0 chains straight to node 2. Node 2 kind 0 with object 0x80077B48 (+36 = 3000.0), matrix turned 180.
 // - 4 sides: a y rotation of 90 x side; 3 kind-3 parts (files / textures / palettes 0x8004790C / 0x80047914 /
 //   0x8004791C, or 0x80047924 / 0x8004792C / 0x80047934 in a cage), each matrix multiplied by the rotation; a
 //   kind-0 node (0x80078140 on side 0, else 0x80078000) and a kind-5 node (0x800781E0 on side 0, else 0x800780A0)
@@ -112,7 +112,7 @@ void ring_free() {
 //   0x8007CE80 = the node count; node_tree_update; clears 0x8007CE88 / 0x8007CE8C / 0x8007CE90; backdrop_build,
 //   flare_sprites_build, and ring4_props_build for ring index 4.
 // No Mercy: ring_build (0x8001B548). Largely different: the argument is a ring index (mod 8), not an arena id; the
-// object tables, the cage object's display-list patch and vertex reshaping, the 2+20+1 node layout (no single
+// object tables, the cage object's display-list patch and vertex reshaping, the 3+20+1 node layout (no single
 // parts, ladder prize or cage-wall nodes), and the closing calls all differ.
 void ring_build(s32 a0, s16 a1) {
     (void)a0;  // overwritten before use
@@ -123,7 +123,7 @@ void ring_build(s32 a0, s16 a1) {
     s16 cage = 0;
     if (g_match_type & match_type::Cage) {
         cage = 1;
-        mem_w16(0x8007CE86, 0);  // s16: ?
+        mem_w16(0x8007CE86, 0);  // s16: the cage wobble countdown (ring_tick, wobble_timer_set)
     }
     mem_w16(0x8007CE84, (u16)cage);  // s16: 1 in a cage match
 
@@ -230,7 +230,7 @@ void ring_build(s32 a0, s16 a1) {
     u32 part = parts + 156;  // fp: part n
     node_bind_model(node2, 0x80077B48, mem_u32(0x80077B40), 0);
     draw_list_add_unique(node2);
-    mem_wf32(mem_u32(node2 + 20) + 36, 2992.0f);  // 0x453B8000
+    mem_wf32(mem_u32(node2 + 20) + 36, 3000.0f);  // 0x453B8000
     mem_w32(node2 + 0, 0);
     mem_w32(node2 + 8, node);
     mem_w32(node2 + 4, 0);
@@ -358,6 +358,7 @@ void ring_build(s32 a0, s16 a1) {
 // - Nodes 5-7: node_init(kind 5), bound to the 0x8007B6A8 model, added to the draw list, parent node 0, next node
 //   i+1 (node 7's cleared after), matrix a turn of 90 x (i & 3) + 180 degrees about y.
 // - node_tree_update(node 0).
+// No Mercy: backdrop_build (0x8001CD34). Medium confidence.
 void backdrop_build() {
     const u32 nodes = 0x800755B0;  // s6: the scenery render nodes, 220 bytes
     u32 parts_a = 0x80078290;      // s1: set A part records, 1664 bytes per model
@@ -467,6 +468,7 @@ void backdrop_build() {
 // display list 0x8007B850[0x80047BF8[counter % 9]] (node_buffer_set). Then scenery nodes 1-4 (0x800755B0 + 220 i) get
 // set A's or, when 0x80047C14 is set, set B's models (0x80078280 / 0x80079C90), and nodes 5-7 the model at
 // 0x8007B6A0 / 0x8007B778. Every 8th frame (counter & 7 == 0) 0x80047C14 flips; the counter counts up.
+// No Mercy: backdrop_animate (0x8001D21C). Medium confidence.
 void backdrop_animate() {
     const u32 nodes = 0x800755B0;  // s3: the scenery render nodes
     if (mem_s16(0x8007CE82) == 4) {  // the arena
@@ -527,6 +529,7 @@ void backdrop_animate() {
 //   0x80079C98, count s8 0x80047B54[r]; the others set A (parts 0x80078290 + 1664 i, model 0x80078280[i]) and set B
 //   (0x80079CA0 + 1664 i, 0x80079C90[i]) with count ((s8 *)0x80047AD4[r])[i].
 // - Then 0x8007B6A8 / 0x8007B6A0 and 0x8007B780 / 0x8007B778, count 3 (whatever the arena).
+// No Mercy: backdrop_free (0x8001D354). Medium confidence.
 void backdrop_free() {
     u32 parts_a = 0x80078290;  // s3
     u32 model_a = 0x80078280;  // s1
@@ -582,18 +585,19 @@ void func_8001E7F0_rec_set(u32 rec, s16 kind, s16 frames, f32 along, f32 up, f32
 // N64 0x8001BB84: one frame of the ring's bounce and the arena's scenery. The ring bounce (target 0x8007CE88,
 // height 0x8007CE8C, step 0x8007CE90) moves the height by the step until it is within 0.1 of the target; then the
 // target flips to -0.3 x itself and the step becomes (target - height) / 6, or, once |target| < 0.1, all three are
-// cleared. The ring node (0x80075C90) is raised to the height and its tree updated. In arena kind 1 (0x8007CE84)
+// cleared. The ring node (0x80075C90) is raised to the height and its tree updated. In a cage match (0x8007CE84 = 1)
 // a fade level 0-192 (`a`, or from the camera's ground distance when `a` < 0) and a wobble (+-2 while the countdown
 // 0x8007CE86 runs) are written into two sets of scenery vertices when either changed. Then backdrop_animate.
 // - |target - height| > 0.1: height += step. Else target = -(target x 0.3) in double; |target| < 0.1 clears target,
 //   height and step, else step = (target - height) x (1/6) in double.
 // - mtx_set_translation(node +28, 0, height, 0); node_tree_update(node).
-// - kind 1: t = `a`, or (sqrt(x^2 + z^2) of the camera eye - 280) x 0.0019230769 (1/520) when `a` < 0; clamped to
+// - Cage: t = `a`, or (sqrt(x^2 + z^2) of the camera eye - 280) x 0.0019230769 (1/520) when `a` < 0; clamped to
 //   0..1; level = (u32)(t x 192). The countdown, when nonzero, gives wobble = ((countdown & 2) << 1) - 2 and counts
 //   down. If the level's low byte differs from 0x80047C10 or the wobble from 0x80047C11 (s8): the parts at 0x80077EF8
 //   get func_8001BB84_vtx_pass(prev wobble, jitter, level), where jitter = 3 x (rng_main() % 3 - 1) when the previous
 //   wobble is nonzero, else 0; if the wobble changed, the parts at 0x8007789C get the same pass (a new jitter) with
 //   alpha 255. Then the level and the wobble are stored.
+// No Mercy: ring_tick (0x8001BDDC).
 void ring_tick(f32 a) {
     const u32 target = 0x8007CE88;  // f32: ring bounce target
     const u32 height = 0x8007CE8C;  // f32: ring bounce height
@@ -624,7 +628,7 @@ void ring_tick(f32 a) {
     }
     node_tree_update(0x80075C90);  // the ring's render nodes
 
-    if (mem_s16(0x8007CE84) == 1) {  // arena kind
+    if (mem_s16(0x8007CE84) == 1) {  // a cage match
         f32 eye_x, t, eye_z;          // sp+16, sp+20, sp+24 (sp+20 receives the eye's y, then t)
         if ((f64)a < 0.0) {
             camera_eye_get(&eye_x, &t, &eye_z);

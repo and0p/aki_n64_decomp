@@ -25,7 +25,7 @@ decompiled = "full"
 addr = 0x80001C00
 name = "tint_set_current"
 proto = "void tint_set_current(u8 idx, const u8 *rgba)"
-desc = "Sets tint idx (0-3) of the current buffer row (0x8003C8B0) from an rgba array, splitting each channel into a prim / env byte pair (255 and v << 1 when v >= 128, else 0 and ~(v << 1)). Called by light0_color_set and lights_init."
+desc = "Sets tint idx (0-3) of the current buffer row (0x8003C8B0) from an rgba array, splitting each channel into an env byte (0x80056F58) and a prim byte (0x80056F38): 255 and v << 1 when v >= 128, else 0 and ~(v << 1). Called by light0_color_set and lights_init."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_scene.cpp"
@@ -94,12 +94,13 @@ decompiled = "full"
 [[func]]
 addr = 0x800049E8
 name = "pads_read_mask_set"
-proto = "void pads_read_mask_set(s32 mode)"
+proto = "void pads_read_mask_set(s32 mask)"
 desc = "Sets the requested pad mask byte 0x800571D9 (which ports to read), which pads_read copies into the active mask."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_pads.cpp"
 decompiled = "full"
+notes = "Parameter mask renamed from mode (2026-12-23): it is stored as the pad read mask 0x800571D9."
 
 [[func]]
 addr = 0x80007390
@@ -125,7 +126,7 @@ decompiled = "full"
 addr = 0x800078DC
 name = "text_measure"
 proto = "void text_measure(u32 text, u32 flags)"
-desc = "Measures a text record's string (for text_create): walks the chars and tokens keeping the widest line, and sets the record's height, drawn width, pitch and bitmap size. Differs from No Mercy in the big line height (24) and the big-font conditions, with glyph and name-token widths inline."
+desc = "Measures a text record's string (for text_create): walks the chars and tokens keeping the widest line, and sets the record's height, drawn width, pitch and bitmap size. Differs from No Mercy in that the big sizes also need the big font loaded (0x8003EFB8), with glyph and name-token widths inline."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80008E9C, method = "decompiled against it (games/vpw2/src/vp_main_text.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -191,7 +192,7 @@ decompiled = "full"
 addr = 0x80009A7C
 name = "string_get_a"
 proto = "u32 string_get_a(s16 ch, s16 id)"
-desc = "A wrestler's short name string (the HUD name banner's text): the start of its 62-byte record (attire_get) when the records are loaded (0x8003FD8C), else 0x800981C4 + 305 x its line-up index (A_ROSTER_RECORD_DATA + 0x28), the index found by name id."
+desc = "A wrestler's full name (the HUD name banner's text; string_get gives the short name): the start of its 62-byte record (attire_get) when the records are loaded (0x8003FD8C), else 0x800981C4 + 305 x its line-up index (A_ROSTER_RECORD_DATA + 0x28), the index found by name id."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_attires.cpp"
@@ -201,7 +202,7 @@ decompiled = "full"
 addr = 0x80009B10
 name = "string_get"
 proto = "u32 string_get(s32 id, s32 bank)"
-desc = "A wrestler's name string, the one the text code's name tokens (p0-p3) measure and draw: +25 of its 62-byte record (attire_get) when the records are loaded, else 0x800981DD + 305 x its line-up index (A_ROSTER_RECORD_DATA + 0x41), 25 bytes after string_get_a's."
+desc = "A wrestler's short name, the one the text code's name tokens (a 'p' code for a slot, or a three-digit name id) measure and draw: +25 of its 62-byte record (attire_get) when the records are loaded, else 0x800981DD + 305 x its line-up index (A_ROSTER_RECORD_DATA + 0x41), 25 bytes after string_get_a's."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_attires.cpp"
@@ -222,7 +223,7 @@ decompiled = "full"
 addr = 0x80009D50
 name = "profile_byte1"
 proto = "s16 profile_byte1(s16 name)"
-desc = "The model size byte of a name id, passed to wrestler_model_build: the byte at 0x800980D3 + 305 x its line-up index when 0x8003FD90 is clear, else from the u16 +0 of its 192-byte record (profile_record_get): v = u16 + 150 clamped to 170..210 (v >= 251 instead maps to 40 x (u16 - 101) / 3 + 170), returned as (v - 170) x 255 / 40, above 255 for u16 > 101. No Mercy's source is the attire's field74 scale instead."
+desc = "The model size byte of a name id, passed to wrestler_model_build: the byte at 0x800980D3 + 305 x its line-up index when 0x8003FD90 is clear, else from the u16 +0 of its 192-byte record (profile_record_get): v = u16 + 150 clamped to 170..210 (v >= 251 instead maps to 40 x (u16 - 101) / 3 + 170), returned as (v - 170) x 255 / 40, above 255 for u16 > 104. The u16 is the height in cm less 150. No Mercy's source is the attire's field74 scale instead."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_attires.cpp"
@@ -240,19 +241,20 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80009F44
-name = "string_get_b"
-proto = "s32 string_get_b(s16 ch)"
+name = "roster_theme_track"
+proto = "s32 roster_theme_track(s16 ch)"
 desc = "A name id's theme music track: the signed byte at line-up record +0 (0x800980D0), or the s16 of the theme table 0x80105F78 entry indexed by its 192-byte record's byte +10. Takes no costume, unlike No Mercy."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_attires.cpp"
 decompiled = "full"
+notes = "Renamed from string_get_b (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x8000ACB4
 name = "attire_get"
 proto = "u32 attire_get(s32 id, s32 variant)"
-desc = "The 62-byte attire record of a roster name id and costume (variant & 3, four per wrestler): the index is id - 3214 for 0xD00 ids, else the id's position in the 115-entry table at 0x8003FAB0; records come from the extra block (indices 115-130) or the main block, else a default record. Its callers read the name string (+0), second name (+25) and packed appearance (+41) from it."
+desc = "The 62-byte attire record of a roster name id and costume (variant & 3, four per wrestler): the index is id - 3214 for 0xD00 ids, else the id's position in the 115-entry table at 0x8003FAB0; records come from the extra block (indices 115-130) or the main block, else a default record. Its callers read the full name (+0), short name (+25) and packed appearance (+41) from it."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/vpw2/src/vp_main_attires.cpp"
@@ -262,7 +264,7 @@ decompiled = "full"
 addr = 0x8000ADEC
 name = "profile_record_get"
 proto = "u32 profile_record_get(s32 id)"
-desc = "The 192-byte per-wrestler profile record of a roster name id (one per wrestler, indexed as attire_get does), from the extra block for indices 115-130 or the main block, else a default record. Callers read a rating from u16 +0, the voice bytes +4 / +5 and other per-wrestler values from it."
+desc = "The 192-byte per-wrestler profile record of a roster name id (one per wrestler, indexed as attire_get does), from the extra block for indices 115-130 or the main block, else a default record. Callers read the height (u16 +0, cm less 150), the weight (u16 +2, kg less 70), the voice bytes +4 / +5 and other per-wrestler values from it."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/vpw2/src/vp_main_attires.cpp"
@@ -312,7 +314,7 @@ decompiled = "full"
 addr = 0x800106CC
 name = "node_bind_model_ex"
 proto = "void node_bind_model_ex(u32 node, u32 table, u32 dl, s16 index)"
-desc = "As node_bind_model for a part drawn through the node's display record: copies the part's flag (+6) and vertex buffer to the node, attaches its display, and sets the record's vertex load (count, first, vertices) with display list `dl` at +52. Used by the HUD bars and match objects."
+desc = "As node_bind_model for a part drawn through the node's display record: copies the part's flag (+6) and vertex buffer to the node, attaches its display, and sets the record's vertex load (count, first, vertices) with display list `dl` at +52. Used to bind the object models (arena_props_build, object_model_update)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_texdl.cpp"
@@ -332,7 +334,7 @@ decompiled = "full"
 addr = 0x80011CFC
 name = "model_animate"
 proto = "void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, s32 a4, s32 a5)"
-desc = "Poses a wrestler slot's model for a frame of an animation: opens / advances the stream, decodes the key or in-between frame (blending the first frames of a new animation), applies the head look, root anchoring and yaw, computes world points for joints 1-19 and fires the frame's events. Unlike No Mercy there is no carried-wrestler height and no tilt."
+desc = "Poses a wrestler slot's model for a frame of an animation: opens / advances the stream, decodes the key or in-between frame (blending the first frames of a new animation), applies the head look, root anchoring and yaw, computes world points for joints 1-19 and fires the frame's events. Unlike No Mercy there is no cage-shake height offset and no tilt."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80012130, method = "decompiled against it (games/vpw2/src/vp_main_anim_setup.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -354,7 +356,7 @@ decompiled = "full"
 addr = 0x80013F20
 name = "rope_release"
 proto = "void rope_release(s16 slot, s16 limb)"
-desc = "Makes one limb of the slot let go of the rope it holds, if any: rewrites that rope's holder as (slot, limb 0) via rope_attach (No Mercy rope_attach) and sets the limb's rope byte to -1. anim_frame_events calls it for rope-release codes and before a limb grabs a rope."
+desc = "Makes one limb of the slot let go of the rope it holds, if any: rewrites that rope's holder as (slot, limb 0) via rope_attach (No Mercy rope_attach) and sets the limb's rope byte to -1. anim_frame_events calls it for rope-release codes and, when a limb grabs a rope, after rope_attach has recorded the new hold, to drop the rope the limb held before."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80013E40, method = "decompiled against it (games/vpw2/src/vp_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -365,7 +367,7 @@ decompiled = "full"
 addr = 0x800140CC
 name = "roster_name_id"
 proto = "s16 roster_name_id(s16 slot)"
-desc = "The slot's roster name id (s16 at 0x8007F430 + 2 x slot), read by the wrestler caption and the per-character lookups in vp_main_anim_setup.cpp."
+desc = "The slot's roster name id (s16 at 0x8007F430 + 2 x slot), read by the wrestler caption (hud_slot_name_text) and the winner's music (winner_theme_track)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_anim_setup.cpp"
@@ -373,13 +375,14 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800140FC
-name = "face_texture_restore"
-proto = "void face_texture_restore(s16 slot)"
-desc = "Restores slot `slot`'s face texture (part 20) from its saved clean copy (2056 bytes at the pointer 0x80079F08 + 8 x slot), when the slot has one (0x8009D5D5[slot]); erases stamped marks, after which callers re-stamp blood if the wrestler bled."
+name = "torn_mask_apply"
+proto = "void torn_mask_apply(s16 slot)"
+desc = "Replaces slot `slot`'s face texture (part 20) with the slot's torn-mask face, when it has one (0x8009D5D5[slot]): copies 2056 bytes from the buffer at the pointer 0x80079F08 + 8 x slot. model_load_parts loads that buffer from record files +580 / +582, which only a masked head has (one file per mask shape, 6628-6649; the whole mask +162 is 6606-6627). The copy also covers stamped marks, so callers re-stamp blood if the wrestler bled."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/vpw2/src/vp_main_model_tex.cpp"
 decompiled = "full"
+notes = "Renamed from face_texture_restore (2026-12-23): checked against this game's code in the batch review."
 
 [[func]]
 addr = 0x80014168
@@ -414,12 +417,13 @@ decompiled = "full"
 [[func]]
 addr = 0x80014658
 name = "texture_stamp_by_class"
-proto = "void texture_stamp_by_class(s16 slot, s16 tex_class)"
-desc = "Stamps the mark of the object a move spawned (object slot `tex_class`) on slot `slot`'s model: the same three mask stamps as blood_stamp_apply (face, part 4, chest) in the object's colour (u16 0x8009D5E0[object]), unconditionally."
+proto = "void texture_stamp_by_class(s16 slot, s16 obj)"
+desc = "Stamps the mark of the object a move spawned (object slot `obj`) on slot `slot`'s model: the same three mask stamps as blood_stamp_apply (face, part 4, chest) in the object's colour (u16 0x8009D5E0[object]), unconditionally."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_model_tex.cpp"
 decompiled = "full"
+notes = "Parameter obj renamed from tex_class (2026-12-23): it is an object slot indexing the object colours 0x8009D5E0."
 
 [[func]]
 addr = 0x80014A40
@@ -565,7 +569,7 @@ decompiled = "full"
 addr = 0x8001743C
 name = "rumble_pattern_set"
 proto = "void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off)"
-desc = "Sets a pad's rumble pattern: count (low 7 bits) pulses of `on` frames with `off` frames between, timer 0; with the pad's low-health byte set the pattern is lengthened. Unlike No Mercy there is no check for a negative pad."
+desc = "Sets a pad's rumble pattern: count (low 7 bits) pulses of `on` frames with `off` frames between, timer 0; with A_SLOT_LOW_HEALTH[pad] set (a per-slot table, read here by pad number) the pattern is lengthened. Unlike No Mercy there is no check for a negative pad."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_music.cpp"
@@ -575,7 +579,7 @@ decompiled = "full"
 addr = 0x80017C68
 name = "model_load_parts"
 proto = "void model_load_parts(u32 rec, s16 slot, s16 which)"
-desc = "Loads a slot's part textures from its 624-byte model record into the part records, in two passes: which 0 the body parts (skin tone / greying palettes), the extra parts, the body texture build and hand skin; which != 0 parts 4 / 5, the saved face copy, parts 20 / 21 and the head build. Same role as No Mercy's model_load_parts, with a different part split."
+desc = "Loads a slot's part textures from its 624-byte model record into the part records, in two passes: which 0 the body parts (skin tone palettes, or their first 16 entries set to opaque black with rec +584 bit 0x800), the extra parts, the body texture build and hand skin; which != 0 parts 4 / 5, the saved face copy, parts 20 / 21 and the head build. Same role as No Mercy's model_load_parts, with a different part split."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_model_nodes.cpp"
@@ -583,14 +587,15 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800182F0
-name = "scene_draw"
-proto = "void scene_draw()"
+name = "hand_meshes_update"
+proto = "void hand_meshes_update()"
 desc = "Per frame, while the hand meshes are loaded, for each slot whose model record flags lack 0x4 and 0x400: rebinds each of the four hand parts to the mesh for the slot's current hand pose (vtx_ring_draw) when it changed. Unlike No Mercy, mesh 0 is a mesh like any other (no rebind of the model's own hand) and there is no pose-19 layer stamp."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80016D2C, method = "decompiled against it (games/vpw2/src/vp_main_hands_sfx.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_hands_sfx.cpp"
 decompiled = "full"
+notes = "Renamed from scene_draw (2026-12-23): No Mercy has the new name, and this game's code agrees."
 
 [[func]]
 addr = 0x800186D0
@@ -646,7 +651,7 @@ decompiled = "full"
 addr = 0x8001A858
 name = "model_record_build"
 proto = "void model_record_build(u8 *app, u32 rec)"
-desc = "Zeroes the slot's 624-byte model record and fills it from the 62-byte appearance (appearance_build). Called by wrestler_model_build (No Mercy wrestler_model_build); in No Mercy the zeroing is inside appearance_build itself."
+desc = "Zeroes the slot's 624-byte model record and fills it from the 62-byte appearance (appearance_build). Called by wrestler_model_build and by 0x80018878 (which unpacks a packed appearance first); in No Mercy the zeroing is inside appearance_build itself."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/vpw2/src/vp_main_appearance.cpp"
@@ -656,7 +661,7 @@ decompiled = "full"
 addr = 0x8001A89C
 name = "model_record_nop"
 proto = "void model_record_nop(u32 rec)"
-desc = "Does nothing (jr ra). models_init calls it with the slot's 624-byte model record, between building the model and loading its parts."
+desc = "Does nothing (jr ra). wrestler_model_load calls it with the slot's 624-byte model record, between building the model and loading its parts."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/vpw2/src/vp_main_models.cpp"
@@ -914,13 +919,14 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8001C33C
-name = "appearance_hair_limit"
-proto = "s32 appearance_hair_limit(s32 style, s32 shape)"
-desc = "Option count (32) for the appearance's hair byte 21: the model-record expansion (appearance_build) uses hair file 6347 + byte 21 only when 0 < byte 21 < this. The arguments (bytes 9, 12) are passed but not read."
+name = "appearance_facial_hair_limit"
+proto = "s32 appearance_facial_hair_limit(s32 style, s32 shape)"
+desc = "Option count (32) for the appearance's byte 21, probably facial hair (one layer, on the face part only; No Mercy's byte 21 is facial hair): the model-record expansion (appearance_build) uses file 6347 + byte 21 only when 0 < byte 21 < this. The arguments (bytes 9, 12) are passed but not read."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/vpw2/src/vp_main_appearance.cpp"
 decompiled = "full"
+notes = "Renamed from appearance_hair_limit (2026-12-23): checked against this game's code in the batch review."
 
 [[func]]
 addr = 0x8001C344
@@ -1057,7 +1063,7 @@ decompiled = "full"
 addr = 0x800218AC
 name = "arena_props_free"
 proto = "void arena_props_free()"
-desc = "Frees the arena props built at match start: seven scenery objects (display-list slots zeroed), four vertex rings, four meshes with their pools, four textures, 26 effect frames and two texture pairs. Like No Mercy's arena_props_free without the context-2/3 models, effect frames freed last."
+desc = "Frees the arena props built at match start: seven scenery objects (display-list slots zeroed), four vertex rings, four meshes with their pools, four textures, 26 effect frames and two texture pairs. Like No Mercy's arena_props_free without the context-2/3 models, and with the effect frames freed after the textures, not before the vertex rings."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_object_models.cpp"

@@ -1,4 +1,5 @@
-// wt_uncategorized.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_uncategorized.cpp; checked against the
+// wt_uncategorized.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_uncategorized.cpp; checked
+// against the
 // machine code only.
 #include "wt_funcs.h"
 

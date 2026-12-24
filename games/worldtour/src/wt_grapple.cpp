@@ -12,7 +12,7 @@ namespace wt {
 // - d-pad held (0xF00): step = walk_speed(w, 0, 3) on the held directions; not a pure axis: both x
 //   0.707106781 (f64); w moved by the step
 // - w pushed off the others except the carried, kept in bounds (1.0, 0, 2)
-// - the carried moved by what w actually moved, kept in bounds against w (1.0, 2)
+// - the carried moved by what w actually moved, then kept in bounds (1.0, 2), w getting the same push
 // - A (0x8000) turns +34, B (0x4000) turns -34, both wrestlers
 void carry_walk(Wrestler *w, Wrestler *carried, u16 buttons) {
     Vec3 start = w->pos;
@@ -102,11 +102,11 @@ void state_47_move_follow_up_defender() {
     state_47_move_follow_up_defender_body();
 }
 
-// N64 0x800AF258: Handler of state 0x65 (held / carried, defender): a wrapper that runs the body,
-// state_65_rear_lift_defender_body (0x800DBA6C).
-// Revenge: state_73_rear_lift_defender (0x800A5278). No difference found.
-void state_65_rear_lift_defender() {
-    state_65_rear_lift_defender_body();
+// N64 0x800AF258: Handler of state 0x65 (held from behind, defender): a wrapper that runs the body,
+// state_65_rear_hold_defender_body (0x800DBA6C).
+// Revenge: state_73_rear_hold_defender (0x800A5278). No difference found.
+void state_65_rear_hold_defender() {
+    state_65_rear_hold_defender_body();
 }
 
 // N64 0x800AF280: Handler of state 0x66 (carry, attacker): a wrapper that runs the body,
@@ -118,7 +118,7 @@ void state_66_carry_attacker() {
 
 // N64 0x800C2A00: what a grab that reached `def` becomes. Returns 1 when the pair is set, 0 when not.
 // Revenge: grapple_attempt_resolve (0x800CCE50). What differs:
-// - No defender test on a hold (Revenge's flags_hi InHold / RearLift): only "lying" (flags_lo 0x10000).
+// - No defender test on a hold (Revenge's flags_hi InHold / RearHold): only "lying" (flags_lo 0x10000).
 // - The turnbuckle / apron-partner / dive-state catch is not gated by a noncombatant attacker test and
 //   its states are set by two wrestler_set_state calls and linked here (pair_slot, opponent, pair_other,
 //   flags_hi 4, flags_lo 0x02000000 / 0x06000000); the attacker must be in the ring (flags_lo 4); the
@@ -126,8 +126,9 @@ void state_66_carry_attacker() {
 // - The runner catch (flags78 4) links the pair the same way (0x48 / 0x49).
 // - The evade is state 0x53 at step 1 (count_timer < 3: attacker step 5, defender step 3), and a dazed
 //   defender (0x29) with state_flags 4 who wins chance_roll(def, -, 15) with count_timer < 3 dodges
-//   into 0x53 step 3 instead of Revenge's timed R press (both tests are skipped when either one is on
-//   the apron, flags_lo 8).
+//   into 0x53 step 3 instead of Revenge's timed R press (the dodge is skipped when either one is on
+//   the apron, flags_lo 8; a defender in 0x53 step 1 always ends a grab from the front, parried only when both
+//   are in the ring or both on the floor).
 // - The mutual grab (flags78 0x40000) is a defender in 0x3D step 2 with A held under 3 frames
 //   (0x800F06C0[slot]), or a dazed defender (0x29) with state_flags 1 who wins chance_roll 15 with
 //   count_timer < 3, instead of the timed A press; it goes through grapple_lock.
@@ -159,7 +160,8 @@ s32 grapple_attempt_resolve(Wrestler *att, Wrestler *def) {
     }
     if (!caught && def->state == state::ApronPartnerWaiting && def->state_step == 3)  // 0x73 apron partner
         caught = true;
-    if (!caught && !(def->flags_hi & flags_hi::Busy) && def->state >= 93 && def->state < 98)  // 0x5D-0x61 turnbuckle dives
+    // 0x5D-0x61 turnbuckle dives
+    if (!caught && !(def->flags_hi & flags_hi::Busy) && def->state >= 93 && def->state < 98)
         caught = true;
     if (caught) {
         if (!(att->flags_lo & flags_lo::InRing))  // attacker not in the ring
@@ -244,7 +246,8 @@ s32 grapple_attempt_resolve(Wrestler *att, Wrestler *def) {
         return 1;
     }
     // Test of strength: the defender reaching too (0x3D step 4), neither a runner catch nor from behind,
-    // both in the ring, inside the defender's active window (anim_player[ap::HitStart] - 2 .. anim_player[ap::HitEnd]), both
+    // both in the ring, inside the defender's active window (anim_player[ap::HitStart] - 2 .. anim_player[ap::HitEnd]),
+    // both
     // with health 151 or more.
     if (def->state == state::GrappleAttempt && def->state_step == 4 && !(att->flags78 & (flags78::Grab | flags78::Rear)) &&
         !(def->flags78 & flags78::Grab) && (att->flags_lo & def->flags_lo & flags_lo::InRing) &&
@@ -303,7 +306,8 @@ void grapple_defender_anim(Wrestler *w, Wrestler *att) {
         anim = 2953;
         mem_w32(facing_at, (u32)angle_add(mem_s32(att_facing_at), 2048));
         Vec3 offset = {0.0f, 0.0f, 82.5f};  // y (sp+76) left unset by the original; point_at_offset reads x and z
-        Vec3 target = {0.0f, 0.0f, 0.0f};   // x and z written by point_at_offset; y unset in the original, unread (vec_xz_step)
+        // x and z written by point_at_offset; y unset in the original, unread (vec_xz_step)
+        Vec3 target = {0.0f, 0.0f, 0.0f};
         point_at_offset(&att->pos, &offset, angle_add(mem_s32(facing_at), 2048), &target);
         wrestler_slide_to(w, &target, mem_s16(frames_at));
     }
@@ -372,7 +376,8 @@ void double_team_place(Wrestler *w, Wrestler *o, u32 place) {
     mem_w32(place + 12, (u32)angle_add(o->facing, facing_offset));
     // The record's offset, read by point_at_offset (x and z; its y +4 is not written here).
     Vec3 offset = {mem_f32(place), mem_f32(place + 4), mem_f32(place + 8)};
-    Vec3 target = {0.0f, 0.0f, 0.0f};  // sp+28: x and z written by point_at_offset; y unread by wrestler_slide_to (vec_xz_step)
+    // sp+28: x and z written by point_at_offset; y unread by wrestler_slide_to (vec_xz_step)
+    Vec3 target = {0.0f, 0.0f, 0.0f};
     point_at_offset(&o->point_120, &offset, o->facing, &target);
     wrestler_slide_to(w, &target, 10);
     vec_sub(&w->pos, &w->point_120, &target);  // reused: the snap onto point_120
@@ -383,10 +388,10 @@ void double_team_place(Wrestler *w, Wrestler *o, u32 place) {
 
 // N64 0x800C56DC: the grapple attempt (body of state_3D_grapple_attempt), by step.
 // Revenge: state_44_grapple_attempt_body (0x800CEC10). What differs:
-// - Steps 0-1: the cleared history is 0x800F06C0 (the A-hold count) and g_grapple_input; flags78 is 1
+// - Steps 0-1: the cleared history is 0x800F06C0 (the A-hold count) and A_DPAD_WORD; flags78 is 1
 //   (SPECIAL_READY) from flags_lo 0x1000; on the apron (flags_lo 8) straight to step 3 (no strong grab).
 // - Step 2: no taunt slide: flags_hi 0x80 is only cleared when the animation has ended; without it the
-//   wrestler walks (walk_step, g_opp_dist) and turns (341, flags_lo 0x10000000 on arrival); then the held
+//   wrestler walks (walk_step, A_OPP_DISTANCE) and turns (341, flags_lo 0x10000000 on arrival); then the held
 //   d-pad, and A held counts up to 8 (then flags78 2, strong); the step moves on without flags_lo bits.
 // - Step 3: no weapon release; grapple_attempt_start_anim; falls through into step 4.
 // - Step 4: turn 22 unless flags78 0x2004 or past anim_player[ap::HitEnd]; grapple_attempt_target /
@@ -442,7 +447,8 @@ void state_3D_grapple_attempt_body() {
         [[fallthrough]];
     case 4: {
         // anim_player[ap::HitEnd] (+0x361, lbu): the last frame of the active window.
-        if (!(g_cur_wrestler->flags78 & (flags78::Grab | flags78::FromApron)) &&  // not from the apron, not a runner catch
+        // not from the apron, not a runner catch
+        if (!(g_cur_wrestler->flags78 & (flags78::Grab | flags78::FromApron)) &&
             !((s32)g_cur_wrestler->anim_player[ap::HitEnd] < g_cur_wrestler->anim_frame))
             wrestler_turn_toward(g_cur_wrestler, mem_s32(A_FACING_TO_OPPONENT), 22, 0);
         s8 target_slot = grapple_attempt_target(g_cur_wrestler);
@@ -481,12 +487,12 @@ void state_3D_grapple_attempt_body() {
 }
 
 // N64 0x800C5C7C: what the attacker plays when a grapple attempt starts. `input` is the slot's
-// g_grapple_input word (d-pad bits), `angle` the angle toward the opponent (the s32 at 0x800F072C).
+// A_DPAD_WORD word (d-pad bits), `angle` the angle toward the opponent (the s32 at 0x800F072C).
 // Revenge: grapple_attempt_start_anim (0x800CF1B8). What differs:
 // - The apron (flags_lo 8) sets flags78 0x2000 and plays 3365 (mode 2), no apron_line_pos, no strong.
 // - The runner catch tests flags_lo 0x4000 and flags86 0x120, both in the ring or both on the floor
 //   (flags_lo 0x14); flags78 4; move 78, +1 with a d-pad direction held, +2 strong (flags78 2);
-//   anim_style(w, 0) in mode 3, then move_stat_count(w, -, 0).
+//   move_anim_id(w, 0) in mode 3, then move_stat_count(w, -, 0).
 // - The reach in from the floor is inline: attacker on the floor (0x10), opponent in the ring (4),
 //   |angle_diff(angle, facing)| < 1024 and the pelvis within -320 < x, z < 320 (f64): 2956.
 // - Else 2933 strong / 2932 weak (no SPECIAL variants).
@@ -496,8 +502,8 @@ void grapple_attempt_start_anim(Wrestler *w, Wrestler *o, u16 input, s32 angle) 
         wrestler_set_anim(w, 3365, 2);
         return;
     }
-    // At a running opponent (flags_lo 0x4000) off the ropes or whipped (flags86 0x120), both in the
-    // ring (4) or both on the floor (0x10): catch the runner.
+    // At a running opponent (flags_lo 0x4000), whipped or having reversed a whip at the ropes (flags86 0x120),
+    // both in the ring (4) or both on the floor (0x10): catch the runner.
     if ((o->flags_lo & flags_lo::Running) && (o->flags86 & (flags86::Whipped | flags86::RopeReversal)) &&
         (w->flags_lo & o->flags_lo & (flags_lo::InRing | flags_lo::OnFloor))) {
         w->flags78 |= flags78::Grab;  // catch the runner
@@ -507,7 +513,7 @@ void grapple_attempt_start_anim(Wrestler *w, Wrestler *o, u16 input, s32 angle) 
         if (w->flags78 & flags78::Strong)
             move += 2;
         wrestler_start_move(w, w->slot, move);
-        s16 anim = anim_style(w, 0);
+        s16 anim = move_anim_id(w, 0);
         wrestler_set_anim(w, anim, 3);
         move_stat_count(w, nullptr, 0);
         return;
@@ -555,22 +561,23 @@ void grapple_defender_input(Wrestler *d, Wrestler *att, u16 pressed) {
     d->flags_lo |= flags_lo::ReversalTried;
 }
 
-// N64 0x800D5AF0: the whip-context attacker (states 0x0C / 0x0D): the grab, a walk along the ropes
-// pushing the opponent, then the throw or the stop.
+// N64 0x800D5AF0: the across-the-ropes push attacker (states 0x0C / 0x0E): the grab, a walk along the ropes
+// pushing the opponent, then the hit at their end (the FAQ: the head rammed into the turnbuckle) or the stop.
 // Revenge: state_0D_ropes_lockup_push_from_ring_attacker_body (0x800BE4E0). What differs:
 // - The anims are 3423 (state 0x0C) / 3439, + 8 with state_flags 0x01.
 // - Step 0 also calls move_stat_count(w, NULL, 58) after pair_scripted_place.
 // - Step 2 has no reversal test: state_flags 0x02 always plays anim + 2 (mode 3) and goes to step 3;
 //   0x04 plays anim + 4 and sets the step to 4.
-// - Step 3 calls move_use_count (no generic move 83 / use count) and goes to 0x27 now.
+// - Step 3 only counts the use (move_use_count; the category was set at step 0, Revenge sets 83 here) and goes
+//   to 0x27 now.
 // - Both end steps clear flags_lo 0x4000000 (64-bit flag pair) and then pair_slot.
 // Steps:
-// - Step 0: dir = the opponent's ring_zone (state 0x0C) or w's own; whip_ctx_steer sets state_flags 0x01;
+// - Step 0: dir = the opponent's ring_zone (state 0x0C) or w's own; rope_push_steer sets state_flags 0x01;
 //   the grab animation (mode 2), pair_scripted_place with no other, move_stat_count 58; next step.
 // - Step 1: pair_slide_step with the opponent; at the animation's end: a quarter turn (+1024 with
 //   state_flags 0x01, else -1024), anim + 2 (mode 1), step_vec along the side of the d-pad word; next.
-// - Step 2: both moved by step_vec; whip_ctx_dpad 1 sets state_flags 0x02, any other nonzero 0x04;
-//   whip_push_check sets 0x04; 0x02: anim + 2 (mode 3) and step 3; else 0x04: anim + 4 (mode 3), step 4.
+// - Step 2: both moved by step_vec; rope_push_end 1 sets state_flags 0x02, any other nonzero 0x04;
+//   rope_push_blocked sets 0x04; 0x02: anim + 2 (mode 3) and step 3; else 0x04: anim + 4 (mode 3), step 4.
 // - Step 3 at the animation's end: end the move, apply the frame, 0x27 now; step 4: apply the frame and
 //   the neutral state by pose; both then clear flags_lo 0x4000000 and pair_slot.
 void state_0C_ropes_lockup_push_from_ring_attacker_body() {
@@ -580,9 +587,9 @@ void state_0C_ropes_lockup_push_from_ring_attacker_body() {
             g_cur_wrestler->dir = g_cur_opponent->ring_zone;
         else
             g_cur_wrestler->dir = g_cur_wrestler->ring_zone;
-        // g_grapple_input (0x800F06D0): u16 per slot, the d-pad word (Revenge's A_DPAD_WORD); slot read with lb.
+        // A_DPAD_WORD (0x800F06D0): u16 per slot, the d-pad word (Revenge's A_DPAD_WORD); slot read with lb.
         u32 dpad_word_at = A_DPAD_WORD + 2u * (u32)(s32)g_cur_slot;
-        if (whip_ctx_steer(g_cur_wrestler, g_cur_opponent, dpad_word_at) != 0)
+        if (rope_push_steer(g_cur_wrestler, g_cur_opponent, dpad_word_at) != 0)
             g_cur_wrestler->state_flags |= 1;
         s16 anim;
         if (g_cur_wrestler->state == state::RopesLockupPushFromRingAttacker)  // 0x0C
@@ -593,7 +600,7 @@ void state_0C_ropes_lockup_push_from_ring_attacker_body() {
             anim = (s16)(anim + 8);
         wrestler_set_anim(g_cur_wrestler, anim, 2);
         pair_scripted_place(g_cur_wrestler, nullptr);
-        move_stat_count(g_cur_wrestler, nullptr, 58);  // 58 = no statistics category
+        move_stat_count(g_cur_wrestler, nullptr, 58);  // 58: category by state, 9 for 0x0C / 0x0E
         g_cur_wrestler->state_step++;
         break;
     }
@@ -620,14 +627,14 @@ void state_0C_ropes_lockup_push_from_ring_attacker_body() {
         wrestler_translate(g_cur_wrestler, &g_cur_wrestler->step_vec);
         wrestler_translate(g_cur_opponent, &g_cur_wrestler->step_vec);
         u32 dpad_word_at = A_DPAD_WORD + 2u * (u32)(s32)g_cur_slot;  // the d-pad word
-        s16 push_end = (s16)whip_ctx_dpad(g_cur_wrestler, g_cur_opponent, mem_u16(dpad_word_at));
+        s16 push_end = (s16)rope_push_end(g_cur_wrestler, g_cur_opponent, mem_u16(dpad_word_at));
         if (push_end != 0) {
             if (push_end == 1)
                 g_cur_wrestler->state_flags |= 2;
             else
                 g_cur_wrestler->state_flags |= 4;
         }
-        if (whip_push_check(g_cur_wrestler, g_cur_opponent) != 0)
+        if (rope_push_blocked(g_cur_wrestler, g_cur_opponent) != 0)
             g_cur_wrestler->state_flags |= 4;
         if (g_cur_wrestler->state_flags & 2) {
             wrestler_set_anim(g_cur_wrestler, (s16)(g_cur_wrestler->anim_id + 2), 3);
@@ -665,21 +672,21 @@ void state_0C_ropes_lockup_push_from_ring_attacker_body() {
     }
 }
 
-// N64 0x800D6418: limits the d-pad word at `dpad_at` (an N64 address: u16 per slot in g_grapple_input) to
+// N64 0x800D6418: limits the d-pad word at `dpad_at` (an N64 address: u16 per slot in A_DPAD_WORD) to
 // the two ways along side w->dir; with none of those held: away from anyone else on that side, else toward
 // the nearer end of the ropes. Returns 1 when the word does not hold the side's way for the state (the first table in
 // state 0x0C, the second otherwise), else 0.
-// Revenge: whip_ctx_steer (0x800BEB14). No difference found (tables at 0x800E7AB0 / 0x800E7AB8; the mask
+// Revenge: rope_push_steer (0x800BEB14). No difference found (tables at 0x800E7AB0 / 0x800E7AB8; the mask
 // is a u16 local here).
 // - Mask the word with the side's two ways (tables 0x800E7AB0 / 0x800E7AB8 by w->dir).
-// - None held: whip_ctx_targets; none or both: by w's x / z on the side, else the way without anyone.
+// - None held: rope_push_targets; none or both: by w's x / z on the side, else the way without anyone.
 // - Return: state 0x0C tests the 0x800E7AB0 way, any other state the 0x800E7AB8 way.
-s32 whip_ctx_steer(Wrestler *w, Wrestler *o, u32 dpad_at) {
+s32 rope_push_steer(Wrestler *w, Wrestler *o, u32 dpad_at) {
     // 0x800E7AB0 / 0x800E7AB8: u16 per side, the d-pad bit of the first / second way along it.
     u16 mask = (u16)(mem_u16(0x800E7AB0 + 2u * (u32)(s32)w->dir) | mem_u16(0x800E7AB8 + 2u * (u32)(s32)w->dir));
     mem_w16(dpad_at, (u16)(mem_u16(dpad_at) & mask));
     if (!(mem_u16(dpad_at) & btn::DPad)) {
-        u16 targets = whip_ctx_targets(w, o);
+        u16 targets = rope_push_targets(w, o);
         if (targets == 0 || targets == mask) {
             switch (w->dir) {
             case ring_side::Far:
@@ -715,8 +722,8 @@ s32 whip_ctx_steer(Wrestler *w, Wrestler *o, u32 dpad_at) {
 
 // N64 0x800D6760: the d-pad bits along the ropes of side w->dir toward each other wrestler (not w, not
 // `o`, in play, flags_lo 0x4 or 0x8) past 190 out on that side.
-// Revenge: whip_ctx_targets (0x800BED3C). No difference found but the flag mask (0xC here).
-u16 whip_ctx_targets(Wrestler *w, Wrestler *o) {
+// Revenge: rope_push_targets (0x800BED3C). No difference found but the flag mask (0xC here).
+u16 rope_push_targets(Wrestler *w, Wrestler *o) {
     u16 bits = 0;
     for (s16 i = 0; i < 4; i++) {
         s16 past = 0;
@@ -771,9 +778,9 @@ u16 whip_ctx_targets(Wrestler *w, Wrestler *o) {
 }
 
 // N64 0x800D6BD8: pushing along the ropes past 125 from the middle: 0 not pushing out, 1 past the end,
-// 2 with someone (whip_ctx_targets) there.
-// Revenge: whip_ctx_dpad (0x800BF018). No difference found.
-s32 whip_ctx_dpad(Wrestler *w, Wrestler *o, u16 dpad) {
+// 2 with someone (rope_push_targets) there.
+// Revenge: rope_push_end (0x800BF018). No difference found.
+s32 rope_push_end(Wrestler *w, Wrestler *o, u16 dpad) {
     s16 past_end = 0;
     switch (w->dir) {
     case ring_side::Far:
@@ -795,7 +802,7 @@ s32 whip_ctx_dpad(Wrestler *w, Wrestler *o, u16 dpad) {
     }
     if (past_end == 0)
         return 0;
-    u16 targets = whip_ctx_targets(w, o);
+    u16 targets = rope_push_targets(w, o);
     if (targets & dpad)
         return 2;
     return 1;
@@ -860,8 +867,8 @@ void hold_for_partner_walk(Wrestler *w, Wrestler *held, u16 buttons, f32 dist) {
         if (buttons & btn::DLeft)
             step.x = -speed;
         if (!(dpad_dir8(buttons) & 1)) {  // a diagonal
-            step.x = (f32)((f64)step.x * 0.7071067811865476);  // 0x800E9070
-            step.z = (f32)((f64)step.z * 0.7071067811865476);  // 0x800E9078
+            step.x = (f32)((f64)step.x * 0.707106781);  // 0x800E9070
+            step.z = (f32)((f64)step.z * 0.707106781);  // 0x800E9078
         }
         wrestler_translate(w, &step);
     }
@@ -882,8 +889,8 @@ void hold_for_partner_walk(Wrestler *w, Wrestler *held, u16 buttons, f32 dist) {
     point_at_offset(&g_cur_opponent->pos, &offset, angle, &g_cur_wrestler->pos);
 }
 
-// N64 0x800A4760: keep_in_bounds for w against `other` alone: no second wrestler, no animation player, no
-// points, mask 0, the given joints, apply 1. Returns keep_in_bounds's result.
+// N64 0x800A4760: keep_in_bounds for w with `other`, which gets the same push: no second wrestler, no animation
+// player, no points, mask 0, the given joints, apply 1. Returns keep_in_bounds's result.
 // Revenge: keep_in_bounds_pair (0x800D2BAC). No difference found (the scale comes in a2 and goes to keep_in_bounds
 // in a3; the joints word is the fourth argument).
 u32 keep_in_bounds_pair(Wrestler *w, Wrestler *other, f32 scale, u32 joints) {
@@ -907,9 +914,9 @@ u32 keep_in_bounds_with_point(Wrestler *w, Wrestler *other, Wrestler *other2, f3
 }
 
 // N64 0x800A649C: selects generic move `move` for w: move_slot = w's own slot byte, move_num = move, and unpacks
-// the move's 24-byte record from the generic move file (A_GLOBAL_MOVES + 8) into move_params (+0x378).
-// Revenge: wrestler_set_generic_move (0x800A7D1C). The table is file 221 loaded at 0x800F8600 with its records
-// from +8 (Revenge 0x8007BD78); move_slot is stored before move_num. Otherwise no difference found.
+// the move's 24-byte record from the generic move file (A_GENERIC_MOVES + 8) into move_params (+0x378).
+// Revenge: wrestler_set_generic_move (0x800A7D1C). The table is file 221, loaded at 0x800F8608, records from its
+// first byte (Revenge 0x8007BD78); move_slot is stored before move_num. Otherwise no difference found.
 void wrestler_set_generic_move(Wrestler *w, s16 move) {
     w->move_slot = w->slot;  // lb +0x00, sb +0x370
     w->move_num = move;
@@ -931,12 +938,13 @@ void state_0D_ropes_lockup_push_from_ring_defender() {
     state_0D_ropes_lockup_push_from_ring_defender_body();
 }
 
-// N64 0x800AAFC0: Handler of state 0x19: a run with animation 2927 (the hurdle over a downed wrestler, by the
-// docs); flags86 0xE0 while it plays, then back to running (state 3) at step 2.
+// N64 0x800AAFC0: Handler of state 0x19: a run with animation 2927, the runner going over the wrestler
+// ducking in state 0x18 (its only setter); flags86 0xE0 while it plays, then back to running (state 3) at step 2.
 // - Step 0: animation 2927 (mode 1), flags86 |= 0xE0, the slot's rebound count (0x800F06D8) and count_timer
 //   zeroed; on to step 1.
 // - Step 1 (and step 0's frame): count_timer + 1, a run step with the held buttons; at the animation's end
 //   flags86 0x80 cleared, state 3 (running) at once with state_step 2, flags_lo 0x80000 cleared.
+// Revenge: state_1A_runner_hop_over (0x800A13DC).
 void state_19_runner_hop_over() {
     switch (g_cur_wrestler->state_step) {
     case 0:
@@ -1000,7 +1008,7 @@ s32 double_team_slide(Wrestler *w, Wrestler *o, Wrestler *other2, u32 rec, u32 v
 //   anim_player[14], anim mode 6, state 0x43; the follow-up is wrestler_start_move(move_slot, followup_190 + 190)
 //   with 1 frame left, and the animation is not changed there.
 // - The walk does not turn w: both are moved by the same step (walk_speed, kind 2 with move 0x20000, else 0) along
-//   aim_at_side_point's angle (move 0x2000) or the side's angle (0x800E7030 by dir).
+//   aim_at_corner's angle (move 0x2000) or the side's angle (0x800E7030 by dir).
 // - Arrival: with 0x2000 nearest_corner(w, 0, 1) == dir (unless move 0x80000); else a wall of 0x800E7070[dir]
 //   in keep_in_bounds_pair's result (scale 8.0 with move 0x80000, no wall test then); the end calls
 //   move_use_count.
@@ -1022,7 +1030,7 @@ void state_46_move_follow_up_walk_attacker_body() {
     case 0: {
         Wrestler *w = g_cur_wrestler;
         Wrestler *o = g_cur_opponent;
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         mem_wf32(rec, 0.0f);
         mem_wf32(rec + 8, vec_xz_dist_angle(&w->pos, &o->pos, nullptr));
         mem_w32(rec + 12, (u32)move_walk_target(w, o));
@@ -1043,8 +1051,9 @@ void state_46_move_follow_up_walk_attacker_body() {
         point_at_offset(&w->pos, &offset, w->facing, &o->pos);
         o->facing = angle_add(w->facing, 2048);
         // A 64-bit test of o's flags_hi:flags_lo with 0:0x80000.
-        if (w->anim_frame == (s16)w->anim_player[14] && (o->flags_lo & flags_lo::MoveReversal)) {  // reversed, at the reversal frame
-            wrestler_set_anim(w, anim_style(o, 1), 6);
+        // reversed, at the reversal frame
+        if (w->anim_frame == (s16)w->anim_player[14] && (o->flags_lo & flags_lo::MoveReversal)) {
+            wrestler_set_anim(w, move_anim_id(o, 1), 6);
             wrestler_set_state(w, state::MoveDefender);  // 0x43 receive move
             w->state_flags |= 8;
             w->pair_other = g_cur_opp_slot;
@@ -1061,7 +1070,7 @@ void state_46_move_follow_up_walk_attacker_body() {
         Wrestler *w = g_cur_wrestler;
         Wrestler *o = g_cur_opponent;
         if (w->anim_frames_left <= 0)
-            wrestler_restart_anim(w, anim_style(w, 0), 1);
+            wrestler_restart_anim(w, move_anim_id(w, 0), 1);
         s16 speed_kind;  // sp+78
         if (w->move & move_flags::WalkAtRunSpeed)
             speed_kind = 2;
@@ -1070,7 +1079,7 @@ void state_46_move_follow_up_walk_attacker_body() {
         Vec3 step;  // sp+48: walk_speed's out, then the step
         f32 speed = walk_speed(w, &step, speed_kind);  // sp+68
         if (w->move & move_flags::WalkToCorner) {  // to a corner
-            s32 angle = aim_at_side_point(w, w->dir);
+            s32 angle = aim_at_corner(w, w->dir);
             vec_from_angle(angle, speed, &step);
         } else {
             // s32 per side at 0x800E7030: the side's angle (Revenge's A_SIDE_ANGLES)
@@ -1099,7 +1108,7 @@ void state_46_move_follow_up_walk_attacker_body() {
         }
         if (w->state_flags & 1) {
             w->state_flags |= 2;
-            wrestler_set_anim(w, anim_style(w, 2), 3);
+            wrestler_set_anim(w, move_anim_id(w, 2), 3);
             move_use_count(w);
             w->state_step++;
         }
@@ -1133,7 +1142,7 @@ void state_46_move_follow_up_walk_attacker_body() {
 // - Without 0x2000: the side ahead (side_point's result), turned round with 0x40000 for w's dir only; returns the
 //   side's angle, unturned.
 // - With 0x2000 a corner: the one whose angle is nearest the facing, turned round with 0x40000, past corners
-//   another wrestler blocks; both dirs set; returns aim_at_side_point's angle, turned round with 0x40000.
+//   another wrestler blocks; both dirs set; returns aim_at_corner's angle, turned round with 0x40000.
 s32 move_walk_target(Wrestler *w, Wrestler *o) {
     if (!(g_cur_wrestler->move & move_flags::WalkToCorner)) {
         Vec3 point;  // sp+40: side_point's out point (not read here)
@@ -1189,7 +1198,7 @@ s32 move_walk_target(Wrestler *w, Wrestler *o) {
     }
     w->dir = corner;
     o->dir = corner;
-    s32 angle = aim_at_side_point(w, corner);  // sp+60
+    s32 angle = aim_at_corner(w, corner);  // sp+60
     if (w->move & move_flags::WalkTurnedRound)
         angle = angle_add(angle, 2048);
     return angle;
@@ -1206,16 +1215,16 @@ void whip_place_runner(Wrestler *w, Wrestler *o) {
     point_at_offset(&o->pos, &whipper_off, o->facing, &w->pos);
 }
 
-// N64 0x800D6DC4: 1 when w, pushed apart from the others (not `o`), touches a wrestler within 1024 of
-// straight ahead; otherwise 0.
-// Revenge: whip_push_check (0x800BF150). Calls wrestler_push_apart (Revenge's wrestler_probe_contact) with mask 0 and
-// mode 0; otherwise no difference found.
-s32 whip_push_check(Wrestler *w, Wrestler *o) {
+// N64 0x800D6DC4: 1 when w touches a wrestler other than `o` within 1024 of straight ahead; otherwise 0. Nobody is
+// moved: wrestler_push_apart in mode 0 only reports the first wrestler touched.
+// Revenge: rope_push_blocked (0x800BF150). Calls wrestler_push_apart itself (mask 0, mode 0), where Revenge goes
+// through wrestler_probe_contact with no step; otherwise no difference found.
+s32 rope_push_blocked(Wrestler *w, Wrestler *o) {
     s8 contact_slot = wrestler_push_apart(w, 0, o->slot, 0);
     if (contact_slot == -1)
         return 0;
     // The original does not check the slot.
-    if ((u32)contact_slot >= 4) WT_UNDECOMPILED("whip_push_check: contact slot out of range");
+    if ((u32)contact_slot >= 4) WT_UNDECOMPILED("rope_push_blocked: contact slot out of range");
     s32 dist_angle[4];  // dx, distance, dz (f32 bits), the angle (s32)
     vec_xz_dist_angle(&w->point_120, &g_wrestlers[contact_slot].point_120, dist_angle);
     s32 off_ahead = abs_i(angle_diff(w->facing, dist_angle[3]));
@@ -1242,6 +1251,7 @@ u32 keep_in_bounds_pair_mask(Wrestler *w, Wrestler *other, f32 scale, u16 mask, 
 //   4, 8, 16, 32, 64), 0x51 / 0x52.
 // - Else any other next_slot: both take their animation's frame, att sets that move and both play its
 //   animations (parts 0 and 1), 0x4C / 0x4D.
+// Revenge: move_chain_check (0x800A83DC).
 s32 move_chain_check(Wrestler *w, Wrestler *o) {
     // flags (hi, lo) &= (0xFFFFFFFF, 0xFFE3FFFF): flags_lo 0x1C0000 cleared (flags_hi written back unchanged)
     w->flags_lo &= (u32)~(flags_lo::ReversalPlayed | flags_lo::MoveReversal | flags_lo::LockupReversal);
@@ -1309,9 +1319,9 @@ s32 move_chain_check(Wrestler *w, Wrestler *o) {
         return 1;
     }
     wrestler_start_move(w, w->slot, (s16)next_slot);
-    s16 anim = anim_style(w, 0);
+    s16 anim = move_anim_id(w, 0);
     wrestler_set_anim(w, anim, 1);
-    anim = anim_style(w, 1);
+    anim = move_anim_id(w, 1);
     wrestler_set_anim(o, anim, 1);
     wrestler_set_state_now(w, state::CarryMoveAttacker);  // 0x4C (state_4C_carry_move_attacker)
     wrestler_set_state_now(o, state::CarryMoveDefender);  // 0x4D (state_4D_carry_move_defender)
@@ -1319,16 +1329,18 @@ s32 move_chain_check(Wrestler *w, Wrestler *o) {
 }
 
 // N64 0x800A7750: the counter move for att's current move, in def's move set: att's move_num + 1..4, the variant
-// being 2 bits per global move id (att's move_params move_id) in def's move-set file 3 (g_moveset_x60). With
+// being 2 bits per global move id (att's move_params move_id) in def's move-set file 3 (A_SLOT_MOVE_VARIANTS). With
 // g_debug_flags bit 0 and Z held on def's controller, the d-pad picks it (up 1, right 2, down 3, left 4).
-// - variant = ((g_moveset_x60[def->slot][move_id / 4] >> 2 * (move_id & 3)) & 3) + 1 (the byte read with lbu).
+// - variant = ((A_SLOT_MOVE_VARIANTS[def->slot][move_id / 4] >> 2 * (move_id & 3)) & 3) + 1 (the byte read with lbu).
 // - Debug: the held word of def's controller (g_slot_pad holds pad index + 1, so 0x80047B18 + 12 x it is
 //   g_pads[pad].held); the d-pad tests run in the order up, right, down, left, each overriding the last.
 // - Returns att->move_num + variant.
+// Revenge: move_anim_offset (0x800A8D14).
 s16 move_anim_offset(Wrestler *att, Wrestler *def) {
     // move_params +0 (+0x378): move_id, s16 read with lh (the record is in N64 byte order).
     s16 move_id = (s16)(att->move_params[0] << 8 | att->move_params[1]);
-    u8 variant_bits = mem_u8(A_SLOT_MOVE_VARIANTS + (u32)((s32)def->slot * 0x60 + (s32)move_id / 4));  // signed divide (rounds to 0)
+    // signed divide (rounds to 0)
+    u8 variant_bits = mem_u8(A_SLOT_MOVE_VARIANTS + (u32)((s32)def->slot * 0x60 + (s32)move_id / 4));
     s16 move_id_reloaded = (s16)(att->move_params[0] << 8 | att->move_params[1]);  // reloaded
     s8 variant = (s8)((((s32)variant_bits >> (((s32)move_id_reloaded & 3) << 1)) & 3) + 1);
     if (mem_u16(A_DEBUG_FLAGS) & debug_flags::Shortcuts) {
@@ -1399,7 +1411,7 @@ void state_42_move_attacker() {
         w->anim_frame == (s32)w->anim_player[14] &&                    // +0x366 reversal_frame (lbu)
         (o->flags_lo & flags_lo::MoveReversal)) {                      // the receiver is reversing
         w->flags_lo |= flags_lo::ReversalPlayed;
-        s16 anim = anim_style(g_cur_opponent, 1);
+        s16 anim = move_anim_id(g_cur_opponent, 1);
         wrestler_set_anim(w, anim, 1);
         wrestler_set_state(w, state::MoveDefender);  // 0x43
         w->pair_other = g_cur_opp_slot;
@@ -1421,7 +1433,7 @@ void state_42_move_attacker() {
 // N64 0x800ADA38: handler of state 0x43 (receive move): the defender's side of a paired move.
 // Revenge: state_4A_move_defender (0x800A3610). On the reversal it does not copy the opponent's flags78
 // nor call move_stat_count; at the end move_aftermath_check runs for every animation (no 0x16B7 / 0x16B9
-// exception). An extra test at the top (anim_frame < 10, frames differ, opponent state != 0x42) has an
+// exception). An extra test at the top (anim_frame < 10, frames differ, opponent state 0x42) has an
 // empty body.
 // - Unless the opponent's flags78 has a 0x70 bit, the pair follows the opponent (scale 4.0).
 // - Reversal: when the opponent's flags_lo has 0x40000, it clears the opponent's grapple lead
@@ -1432,7 +1444,7 @@ void state_42_move_attacker() {
 void state_43_move_defender() {
     Wrestler *w = g_cur_wrestler;
     Wrestler *o = g_cur_opponent;
-    // (The original first tests w->anim_frame < 10 && w->anim_frame != o->anim_frame && o->state != 0x42,
+    // (The original first tests w->anim_frame < 10 && w->anim_frame != o->anim_frame && o->state == 0x42,
     // through g_cur_wrestler2 / g_cur_opponent2, but every branch goes to the same next statement: an
     // empty if body, nothing to translate.)
     if ((o->flags78 & (flags78::CornerSlumped | flags78::AcrossRopes)) == 0)
@@ -1445,7 +1457,7 @@ void state_43_move_defender() {
         w->flags_lo |= flags_lo::PairLeader;        // take the lead (flags_hi half of the mask is 0)
         o->pair_slot = -1;
         w->pair_slot = g_cur_opp_slot;
-        s16 anim = anim_style(w, 0);
+        s16 anim = move_anim_id(w, 0);
         wrestler_set_anim(w, anim, 1);
         wrestler_set_state(w, state::MoveAttacker);  // 0x42
         return;
@@ -1476,9 +1488,8 @@ void state_45_strike_exchange_defender() {
 // slot (move_num - 4), and at the animation's end lands the hit and, unless move_chain_check chains another
 // move, settles (state 0x27 now).
 // Revenge: state_4F_catch_whipped_runner_attacker (0x800A3818). The move started is move_num - 4 (Revenge
-// move_num + 1); after the hit World Tour calls move_use_count where Revenge counts the move
-// (move_use_count); at the end the frame is applied and the lead flag cleared and pair_slot dropped before
-// wrestler_set_state_now (Revenge sets the state first).
+// move_num + 1); at the end the frame is applied, the lead flag cleared and pair_slot dropped, then
+// wrestler_set_state_now (Revenge: pair_slot, state, frame, flag).
 // - Step 0: wrestler_start_move(slot, move_num - 4), its animation 0 (mode 3), next step.
 // - Step 1: the pair follows the opponent (scale 2.0); once anim_frames_left <= 0: apply_damage,
 //   move_use_count, and unless move_chain_check goes on: apply the frame, clear flags_lo 0x4000000,
@@ -1488,7 +1499,7 @@ void state_48_catch_whipped_runner_attacker() {
     switch (w->state_step) {
     case 0: {
         wrestler_start_move(w, g_cur_slot, (s16)(w->move_num - 4));
-        s16 anim = anim_style(w, 0);
+        s16 anim = move_anim_id(w, 0);
         wrestler_set_anim(w, anim, 3);
         w->state_step = (s16)(w->state_step + 1);
         return;
@@ -1522,7 +1533,7 @@ void state_49_catch_whipped_runner_defender() {
     Wrestler *w = g_cur_wrestler;
     switch (w->state_step) {
     case 0: {
-        s16 anim = anim_style(g_cur_opponent, 1);
+        s16 anim = move_anim_id(g_cur_opponent, 1);
         wrestler_set_anim(w, anim, 2);
         pair_scripted_place(w, g_cur_opponent);
         w->state_step = (s16)(w->state_step + 1);
@@ -1550,8 +1561,7 @@ void state_49_catch_whipped_runner_defender() {
 // - At the animation's end: move_use_count; unless move_chain_check goes on, the last frame is applied, state
 //   0x27 now, then flags_lo 0x4000000 (the grapple lead) is cleared and pair_slot = -1.
 // Revenge: state_51_chain_move_attacker (0x800A3A74). The reversal frame is anim_player[14] (Revenge [16]); the
-// bits are 0x40000 / 0x80000 / 0x4000000 here; the move animation comes from anim_style; the end calls
-// move_use_count (Revenge move_use_count), and the lead bit and pair_slot are cleared after the state change
+// bits are 0x40000 / 0x80000 / 0x4000000 here; the lead bit and pair_slot are cleared after the state change
 // (before it in Revenge).
 void state_4A_chain_move_attacker() {
     pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
@@ -1560,7 +1570,7 @@ void state_4A_chain_move_attacker() {
         g_cur_wrestler->anim_frame == (s32)g_cur_wrestler->anim_player[14] &&  // +0x366, lbu
         (g_cur_opponent->flags_lo & flags_lo::MoveReversal)) {
         g_cur_wrestler->flags_lo |= flags_lo::ReversalPlayed;  // flags_hi | 0: the reversal is played
-        s16 anim = anim_style(g_cur_opponent, 1);
+        s16 anim = move_anim_id(g_cur_opponent, 1);
         wrestler_set_anim(g_cur_wrestler, anim, 1);
     }
     if (g_cur_wrestler->anim_frames_left == 1)
@@ -1578,22 +1588,21 @@ void state_4A_chain_move_attacker() {
 
 // N64 0x800AE1FC: state 0x4B: the receiver of the combo-ending move; swaps to 0x4A when the attacker is reversed.
 // - (unreachable in effect: a test of g_cur_wrestler2's anim_frame < 10, != g_cur_opponent2's anim_frame and
-//   g_cur_opponent2's state != 0x4A guards nothing; both ways go on to the code below.)
+//   g_cur_opponent2's state == 0x4A guards nothing; both ways go on to the code below.)
 // - The pair follows the opponent (scale 4.0, joints 0xFFFFE) every frame.
 // - When the opponent's flags_lo has 0x40000 (reversed), the two swap: this wrestler takes its move animation 0
 //   (mode 1), goes to 0x4A, the opponent to 0x4B; own flags_lo |= 0x4000000 (the lead), the opponent's cleared;
 //   pair_slot = g_cur_opp_slot, the opponent's pair_slot -1 and pair_other = this slot.
 // - At the animation's end: last frame applied, neutral by pose, move_aftermath_check(opponent, w, 2).
-// Revenge: state_52_chain_move_defender (0x800A3BFC). The bits are 0x40000 / 0x4000000 here; the animation comes
-// from anim_style; the end runs wrestler_settle_pose (Revenge wrestler_settle_pose); the empty test
-// at the start is not in Revenge.
+// Revenge: state_52_chain_move_defender (0x800A3BFC). The bits are 0x40000 / 0x4000000 here; the empty
+// test at the start is not in Revenge.
 void state_4B_chain_move_defender() {
     // The original reads g_cur_wrestler2 (0x800F1670) / g_cur_opponent2 (0x800F1674) here and branches on
-    // anim_frame < 10, the two anim_frames differing and the opponent's state != 74, to the same place either way.
+    // anim_frame < 10, the two anim_frames differing and the opponent's state == 74, to the same place either way.
     pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
     // The 64-bit test of 0x40000 (flags_hi & 0): the attacker was reversed
     if (g_cur_opponent->flags_lo & flags_lo::ReversalPlayed) {
-        s16 anim = anim_style(g_cur_wrestler, 0);
+        s16 anim = move_anim_id(g_cur_wrestler, 0);
         wrestler_set_anim(g_cur_wrestler, anim, 1);
         wrestler_set_state(g_cur_wrestler, state::ChainMoveAttacker);  // 0x4A
         wrestler_set_state(g_cur_opponent, state::ChainMoveDefender);  // 0x4B
@@ -1634,11 +1643,11 @@ void state_4C_carry_move_attacker() {
 
 // N64 0x800AE524: state 0x4D: the receiver of a chained move: follows the opponent and, when the animation ends,
 // applies the last frame, goes neutral by pose and checks the move's aftermath with the opponent as attacker.
-// Revenge: state_54_carry_move_defender (0x800A3E54). The end runs wrestler_settle_pose (Revenge
-// wrestler_settle_pose); an empty test at the start is not in Revenge.
+// Revenge: state_54_carry_move_defender (0x800A3E54). The empty test at the start is not in Revenge;
+// otherwise no difference found.
 void state_4D_carry_move_defender() {
     // The original reads g_cur_wrestler2 (0x800F1670) / g_cur_opponent2 (0x800F1674) here and branches on
-    // anim_frame < 10, the two anim_frames differing and the opponent's state != 76, to the same place either way.
+    // anim_frame < 10, the two anim_frames differing and the opponent's state == 76, to the same place either way.
     pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
     if (g_cur_wrestler->anim_frames_left > 0)
         return;
@@ -1648,10 +1657,10 @@ void state_4D_carry_move_defender() {
 }
 
 // N64 0x800AF230: handler of state 0x64 (holding the opponent for the partner): only calls its body,
-// state_64_rear_lift_attacker_body (0x800DB5B0).
-// Revenge: state_72_rear_lift_attacker (0x800A525C). No difference found.
-void state_64_rear_lift_attacker() {
-    state_64_rear_lift_attacker_body();
+// state_64_rear_hold_attacker_body (0x800DB5B0).
+// Revenge: state_72_rear_hold_attacker (0x800A525C). No difference found.
+void state_64_rear_hold_attacker() {
+    state_64_rear_hold_attacker_body();
 }
 
 // N64 0x800AF2A8: handler of state 0x67 (carried on the opponent's shoulders): only calls its body,
@@ -1727,7 +1736,7 @@ void state_68_double_team_first_attacker() {
         // ? With neither 0x300 nor 0x400 (flags78 re-read after wrestler_start_move) the original passes its
         // uninitialised stack local (sp+52).
         if (!part_set) WT_UNDECOMPILED("state_68_double_team_first_attacker: animation part from an uninitialised local (no flags78 0x300/0x400)");
-        s16 anim = anim_style(w, part);
+        s16 anim = move_anim_id(w, part);
         wrestler_set_anim(w, anim, 2);
         w->state_step = (s16)(w->state_step + 1);
     }
@@ -1761,7 +1770,7 @@ void state_68_double_team_first_attacker() {
 // rec_d's move's spirit gain on the last frame, then the settle state 0x27.
 // Revenge: state_77_double_team_partner (0x800A553C). What differs:
 // - the animation part is flags78 0x800 for kinds 0x300 and flags78 0x8 for kind 0x400 (Revenge 0x4000 /
-//   0x40), read from rec_d's move with anim_style;
+//   0x40), read from rec_d's move with move_anim_id;
 // - no move_stat_count / move_use_count;
 // - the slot place table is 0x800F06E0 (16 bytes per slot).
 // - Step 0: double_team_place into this slot's record; the animation part from rec_d's move, mode 2; on
@@ -1794,7 +1803,7 @@ void state_69_double_team_partner() {
         }
         // ? With neither 0x300 nor 0x400 the original passes its uninitialised stack local (sp+54).
         if (!part_set) WT_UNDECOMPILED("state_69_double_team_partner: animation part from an uninitialised local (no flags78 0x300/0x400)");
-        s16 anim = anim_style(g_cur_rec_d, part);
+        s16 anim = move_anim_id(g_cur_rec_d, part);
         wrestler_set_anim(w, anim, 2);
         w->state_step = (s16)(w->state_step + 1);
     }
@@ -1823,7 +1832,7 @@ void state_69_double_team_partner() {
 // wrestler_settle_pose when it says no.
 // Revenge: state_78_double_team_victim (0x800A572C). No difference found beyond offsets and addresses (the
 // slot record table is at 0x800F06E0 here); move_aftermath_check's result is tested as a full word.
-// - Step 0: anim_style(rec_c, 2), mode 0; the position snapped onto point_120 (vec_sub +
+// - Step 0: move_anim_id(rec_c, 2), mode 0; the position snapped onto point_120 (vec_sub +
 //   wrestler_translate); position and facing copied into the slot's 16-byte record at 0x800F06E0; step 1.
 // - Step 1: pair_follow(rec_c, rec_d, 4.0, 0, 0xFFFFE); with 1 frame left apply_damage(rec_c, rec_c, self);
 //   when the animation is over, anim_end_apply, then move_aftermath_check(rec_c, self, 2) and
@@ -1831,7 +1840,7 @@ void state_69_double_team_partner() {
 void state_6A_double_team_victim() {
     s16 step = g_cur_wrestler->state_step;
     if (step == 0) {
-        s16 anim = anim_style(g_cur_rec_c, 2);
+        s16 anim = move_anim_id(g_cur_rec_c, 2);
         wrestler_set_anim(g_cur_wrestler, anim, 0);
         Vec3 delta;
         vec_sub(&g_cur_wrestler->pos, &g_cur_wrestler->point_120, &delta);
@@ -1858,9 +1867,10 @@ void state_6A_double_team_victim() {
     }
 }
 
-// N64 0x800AFB54: state 0x6B, the blocker side of a strike caught from the floor (slot 131): the scripted
-// pull's placement and animation, the slide to the record's facing, then the move kept in bounds from frame
-// 44, unpaired into the settle state 0x27 at its end.
+// N64 0x800AFB54: state 0x6B, the wrestler on the floor grappling one on the apron or in the ring
+// (grapple_lock), or catching an apron strike (slot 131, block_counter): the scripted pull's placement and
+// animation, the slide to the record's facing, then the move kept in bounds from frame 44, unpaired into the
+// settle state 0x27 at its end.
 // Revenge: state_79_grapple_from_floor_attacker (0x800A58BC). What differs:
 // - the placement is floor_grapple_anim with the facing word of this slot's 0x800F06E0 record (+12);
 // - no move_stat_count / move_use_count, and no hit applied at the end;
@@ -1894,9 +1904,9 @@ void state_6B_grapple_from_floor_attacker() {
     }
 }
 
-// N64 0x800AFD10: state 0x6C, the striker pulled down from the apron to the floor (pair set up by
-// floor_grapple_anim): placed and animated there, slides into place, and at the end of the animation takes the
-// generic move that goes with the animation, then the move's end.
+// N64 0x800AFD10: state 0x6C, the one grabbed from the floor while on the apron or in the ring (pair set up by
+// grapple_lock, or by block_counter for a caught apron strike): placed and animated by floor_grapple_anim, slides
+// into place, and at the end of the animation takes the generic move that goes with it, then the move's end.
 // Revenge: state_7A_grapple_from_floor_defender (0x800A5A40). Animations 3383 / 3393 -> move 30, 3385 -> 31,
 // 3391 -> 32 (Revenge: 4278 / 4270 / 4276); and here wrestler_set_generic_move and apply_damage run for any
 // animation (Revenge skips both when no animation matches), with the move number then left uninitialised.
@@ -1959,11 +1969,12 @@ void state_6C_grapple_from_floor_defender() {
 // - Attacker on the apron: flags78 0x40 and STRONG cleared; defender on the apron: 0x20 and STRONG cleared.
 // - None of 0x10074: flags78 0x80 (HOLD, the plain lock-up).
 // - 0x3E / 0x3F; the defender gets att->flags78 without STRONG.
+// Revenge: grapple_start_pair (0x800CD3F8).
 void grapple_lock(Wrestler *att, Wrestler *def) {
     // Each flags_lo test below is the original's 64-bit test with a flags_hi mask of 0.
     if ((att->flags_lo & flags_lo::OnApron) && (att->flags78 & flags78::Rear)) {  // on the apron, from behind
-        wrestler_set_state_free(att, state::RearLiftAttacker);  // 0x64
-        wrestler_set_state_free(def, state::RearLiftDefender);  // 0x65
+        wrestler_set_state_free(att, state::RearHoldAttacker);  // 0x64
+        wrestler_set_state_free(def, state::RearHoldDefender);  // 0x65
         att->flags_hi |= flags_hi::Busy;
         att->flags_lo |= (flags_lo::Updated | flags_lo::PairLeader);  // pair leader | updated this frame
         def->flags_hi |= flags_hi::Busy;
@@ -1977,7 +1988,8 @@ void grapple_lock(Wrestler *att, Wrestler *def) {
     }
     if ((att->flags_lo & flags_lo::OnFloor) && (def->flags_lo & flags_lo::OnApron))  // floor attacker, apron defender
         att->flags78 |= flags78::FloorToApron;
-    if ((att->flags_lo & flags_lo::OnFloor) && (def->flags_lo & flags_lo::InRing))  // floor attacker, defender in the ring
+    // floor attacker, defender in the ring
+    if ((att->flags_lo & flags_lo::OnFloor) && (def->flags_lo & flags_lo::InRing))
         att->flags78 |= flags78::FloorToRing;
     if (att->flags78 & (flags78::FloorToApron | flags78::FloorToRing)) {
         wrestler_set_state_free(att, state::GrappleFromFloorAttacker);  // 0x6B
@@ -2019,7 +2031,8 @@ void grapple_lock(Wrestler *att, Wrestler *def) {
         att->flags78 &= ~(u32)flags78::Strong;    // not STRONG
     }
     if (!(att->flags78 & (flags78::LockupStruggle | flags78::AttackerOnApron | flags78::DefenderOnApron |
-                          flags78::CornerSlumped | flags78::Grab)))  // none of test of strength, corner, across the ropes, runner grab
+                          // none of test of strength, corner, across the ropes, runner grab
+                          flags78::CornerSlumped | flags78::Grab)))
         att->flags78 |= flags78::Lockup;  // the plain lock-up
     wrestler_set_state_free(att, state::LockupAttacker);  // 0x3E
     wrestler_set_state_free(def, state::LockupDefender);  // 0x3F
@@ -2041,6 +2054,7 @@ void grapple_lock(Wrestler *att, Wrestler *def) {
 //   under 11.
 // - The kind by who is behind (flags78 8): leader and att both 0x200, one of them 0x400, neither 0x100;
 //   double_team_start(leader, att, def, kind).
+// Revenge: grapple_double_team_check (0x800CD6C4).
 s32 double_team_check(Wrestler *att, Wrestler *def) {
     s8 lead_slot = def->opponent;
     // the original does not check the slot
@@ -2082,6 +2096,7 @@ s32 double_team_check(Wrestler *att, Wrestler *def) {
 // - a->flags78 |= (b->flags78 & 2 STRONG) | kind; a->pair_slot = b, pair_slot2 = victim, opponent =
 //   victim, slot_d = b; b->opponent = victim, slot_d = a; b->flags78 keeps 0x1808 (sides and rear) and
 //   takes a's 0x700 (kind); victim->opponent = a, pair_other = a, slot_d = b.
+// Revenge: double_team_grapple_start (0x800CD80C).
 void double_team_start(Wrestler *a, Wrestler *b, Wrestler *victim, u16 kind) {
     s32 facing_diff = angle_diff(a->facing, b->facing);
     if (facing_diff < 0) {
@@ -2135,7 +2150,7 @@ void double_team_start(Wrestler *a, Wrestler *b, Wrestler *victim, u16 kind) {
 //   apron (the side angle at 0x800E7030 by o's ring_zone); 0x40 the attacker on the apron (own facing,
 //   step_vec x / z cleared, no slide); 0x10000 the test of strength; 0x40000 mutual (animation only).
 // - Without 0x40: slides to the offset from the anchor at the facing turned half round, then moves the
-//   position by pos - point_120.
+//   position by point_120 - pos (onto point_120).
 void grapple_anim_attacker(Wrestler *w, Wrestler *o) {
     s8 slot = w->slot;
     struct {
@@ -2163,7 +2178,8 @@ void grapple_anim_attacker(Wrestler *w, Wrestler *o) {
         mem_w32(facing_at, (u32)angle_add(o->facing, 2048));
         rec.off.z = 72.1f;  // 0x800E8920
     }
-    if (w->flags78 & flags78::DefenderOnApron) {  // the defender on the apron: the side's angle (0x800E7030) by its ring_zone
+    // the defender on the apron: the side's angle (0x800E7030) by its ring_zone
+    if (w->flags78 & flags78::DefenderOnApron) {
         anim = 2948;
         mem_w32(facing_at, mem_u32(A_SIDE_ANGLES + 4u * (u32)(s32)o->ring_zone));
         rec.off.z = 76.0f;
@@ -2186,7 +2202,7 @@ void grapple_anim_attacker(Wrestler *w, Wrestler *o) {
         Vec3 target;  // sp+44
         point_at_offset(anchor, &rec.off, angle_add(mem_s32(facing_at), 2048), &target);
         wrestler_slide_to(w, &target, mem_s16(frames_at));
-        // The position moved by pos - point_120 (into the same stack record).
+        // The position moved by point_120 - pos (vec_sub is b - a; into the same stack record).
         vec_sub(&w->pos, &w->point_120, &rec.off);
         wrestler_translate(w, &rec.off);
     }
@@ -2198,11 +2214,11 @@ void grapple_anim_attacker(Wrestler *w, Wrestler *o) {
 
 // N64 0x800C4054: the attacker's side of the lock-up, one frame. Returns 1 when the lock is done, else 0.
 // - While count_timer is under the lock frames (s16 per slot at 0x800F1A10): slide by step_vec, turn by
-//   turn_step, with HOLD (flags78 0x80) kept in bounds against the defender (4.0, joints 0xFFFFE);
+//   turn_step, in a plain lock-up (flags78 0x80) kept in bounds against the defender (4.0, joints 0xFFFFE);
 //   count_timer + 1; 0.
 // - Then: facing = the lock-up facing (s32 per slot at 0x800F19F0). The mutual lock-up (flags78 0x40000)
 //   jumps to step 7; else the input window goes into count_timer: 30 if the defender has flags_lo 0x1000
-//   (? SPECIAL), else 90 STRONG / 60, and 60 with flags78 0x60 (an apron lock-up); 1.
+//   (SPECIAL), else 90 STRONG / 60, and 60 with flags78 0x60 (an apron lock-up); 1.
 s32 grapple_lock_attacker(Wrestler *w, Wrestler *def) {
     // s16 per slot at 0x800F1A10: the attacker's lock frames
     if (!(w->count_timer < mem_s16(A_LOCKUP_ATT_TURN_FRAMES + 2u * (u32)(s32)w->slot))) {
@@ -2256,7 +2272,7 @@ s32 grapple_lock_defender(Wrestler *w, Wrestler *att) {
 // 16-byte per-slot record at 0x800F06E0), then a 6-frame slide (mode 3), or for the one taken from the
 // apron no slide (mode 2); the turn per frame over 6; count_timer cleared.
 // - In 0x6B (the attacker on the floor), with flags78 0x4000 (defender on the apron): the facing is the
-//   inward angle of the opponent's ring_zone (g_facing_quadrant_angles), the target -77 along it from the
+//   inward angle of the opponent's ring_zone (A_SIDE_IN_ANGLES), the target -77 along it from the
 //   opponent's pos; 3392 with flags78 0x800000, else 3382.
 // - In 0x6B, else (defender in the ring, 0x8000): the target is the opponent's point_120 moved to the
 //   ring's edge on w's side (345); the facing the inward angle of w's ring_zone; 3390 from behind
@@ -2267,6 +2283,7 @@ s32 grapple_lock_defender(Wrestler *w, Wrestler *att) {
 // - Else (0x6C): its own point_120 moved to the edge on the attacker's side (190); from behind (the
 //   attacker's flags78 8) the inward angle of the attacker's ring_zone and 3391, else that turned half
 //   round and 3385.
+// Revenge: floor_grapple_anim (0x800CE388).
 void floor_grapple_anim(Wrestler *w, Wrestler *o, u32 facing_out) {
     // sp+36: the slide target; its y (sp+40) is never set by the original (wrestler_slide_to uses x and z).
     Vec3 target = {0.0f, 0.0f, 0.0f};
@@ -2336,7 +2353,7 @@ void floor_grapple_anim(Wrestler *w, Wrestler *o, u32 facing_out) {
 // Revenge: state_45_lockup_attacker_body (0x800CF3A0). Ten steps, not twelve:
 // - Step 1 is grapple_lock_attacker (Revenge inlines the turn / slide).
 // - Step 2's grapple_timer has no result 3 (no step 10/11).
-// - Step 4 calls grapple_choose_move, and with no move needs flags78 0x10 and 0x2 and move 0x200000 for 2967.
+// - Step 4 calls grapple_choose_move, and once a move is set needs flags78 0x10 and 0x2 and move 0x200000 for 2967.
 // - Step 7 follows the pair unless flags78 0x70, plays 3276 with 0x20, and clears flags_lo 0x04000000 and
 //   pair_slot only on the settle path (after wrestler_settle_pose).
 // - Step 8 (the clash) turns the attacker into the defender (state 0x3F step 2, count_timer 0,
@@ -2344,9 +2361,9 @@ void floor_grapple_anim(Wrestler *w, Wrestler *o, u32 facing_out) {
 // By step:
 // - 0: clears flags_lo 0x003C0000, grapple_anim_attacker, on into 1.
 // - 1: grapple_lock_attacker; done: the next step.
-// - 2: grapple_timer with the slot's g_grapple_input address: 1 sets state_flags 0x2 and the next step;
+// - 2: grapple_timer with the slot's A_DPAD_WORD address: 1 sets state_flags 0x2 and the next step;
 //   2 sets 0x1 and step 7.
-// - 3 / 4: grapple_choose_move with the slot's g_grapple_input: 2 back to 2 clearing state_flags 0x2; 3 sets
+// - 3 / 4: grapple_choose_move with the slot's A_DPAD_WORD: 2 back to 2 clearing state_flags 0x2; 3 sets
 //   0x4 and plays the opponent's move animation 1; 0: with flags78 0x10 and 0x2 and move 0x200000, 2967 and
 //   step 5; else step 6 with flags_lo 0x1000000 (rerun).
 // - 5: on to 6 at the animation's last frame.
@@ -2371,7 +2388,7 @@ void state_3E_lockup_attacker_body() {
             w->state_step++;
         return;
     case 2: {
-        // 0x800F06D0 (g_grapple_input): u16 per slot, passed by address.
+        // 0x800F06D0 (A_DPAD_WORD): u16 per slot, passed by address.
         s16 result = (s16)grapple_timer(w, g_cur_buttons, g_cur_pressed, g_cur_far,
                                           A_DPAD_WORD + 2u * (u32)(s32)g_cur_slot);
         if (result == 0)
@@ -2397,7 +2414,7 @@ void state_3E_lockup_attacker_body() {
             }
             if (result == 3) {
                 w->state_flags |= 0x4;
-                wrestler_set_anim(w, anim_style(g_cur_opponent, 1), 1);
+                wrestler_set_anim(w, move_anim_id(g_cur_opponent, 1), 1);
             }
             return;
         }
@@ -2418,9 +2435,9 @@ void state_3E_lockup_attacker_body() {
         return;
     case 6:
         if (w->flags78 & (flags78::Rear | flags78::CornerSlumped))
-            wrestler_set_anim(w, anim_style(w, 0), 1);
+            wrestler_set_anim(w, move_anim_id(w, 0), 1);
         else
-            wrestler_set_anim(w, anim_style(w, 0), 3);
+            wrestler_set_anim(w, move_anim_id(w, 0), 3);
         wrestler_set_state(w, state::MoveAttacker);  // 0x42
         return;
     case 7:
@@ -2501,7 +2518,7 @@ void state_3F_lockup_defender_body() {
     case 2:
         grapple_defender_input(g_cur_wrestler, g_cur_opponent, g_cur_pressed);
         g_cur_wrestler->count_timer++;
-        if (g_cur_opponent->state_flags & 0x1) {  // the attacker's clash
+        if (g_cur_opponent->state_flags & 0x1) {  // the attacker's input window ran out: the break
             wrestler_set_anim(g_cur_wrestler, (s16)(g_cur_opponent->anim_id + 1), 1);
             g_cur_wrestler->state_step = 7;
         }
@@ -2519,7 +2536,7 @@ void state_3F_lockup_defender_body() {
             break;
         }
         if (g_cur_opponent->state_flags & 0x4) {
-            s16 anim = anim_style(g_cur_wrestler, 0);
+            s16 anim = move_anim_id(g_cur_wrestler, 0);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
             wrestler_set_state(g_cur_wrestler, state::MoveAttacker);  // 0x42
             wrestler_set_state(g_cur_opponent, state::MoveDefender);  // 0x43
@@ -2547,10 +2564,10 @@ void state_3F_lockup_defender_body() {
         break;
     case 6:
         if (g_cur_opponent->flags78 & (flags78::Rear | flags78::CornerSlumped)) {
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
         } else {
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_set_anim(g_cur_wrestler, anim, 3);
         }
         wrestler_set_state(g_cur_wrestler, state::MoveDefender);  // 0x43
@@ -2589,7 +2606,7 @@ void state_3F_lockup_defender_body() {
     }
 }
 
-// N64 0x800C6DFC: turns the grapple input `buttons` (g_grapple_input: A/B/C-down/L/R ORed with the held d-pad)
+// N64 0x800C6DFC: turns the grapple input `buttons` (A_DPAD_WORD: A/B/C-down/L/R ORed with the held d-pad)
 // into a move or a pair state for `att` against `def`, by att's grapple context (flags78). Returns 1 when a pair
 // state was set, 3 when grapple_check_reversal gave def the move, 0 when a move was set, 2 when no input applied.
 // - Rear (flags78 0x8) with R: pair states 0x66 / 0x67; with L: 0x64 / 0x65.
@@ -2604,6 +2621,7 @@ void state_3F_lockup_defender_body() {
 // - Otherwise A or B picks the slot from g_grapple_slots (rear: [strong][no A][any d-pad] from +0x18; front:
 //   [strong][no A][d-up 1 / d-down 2 / 0]); the stats, the reversal check; a move with flags 0x3000 goes to the
 //   pair states 0x46 / 0x47 in the ring (flags_lo 0x4), else becomes that slot + 5.
+// Revenge: lockup_input (0x800D00FC).
 s32 grapple_choose_move(Wrestler *att, Wrestler *def, u16 buttons) {
     s16 move;  // sp+30
     if ((att->flags78 & flags78::Rear) && (buttons & btn::R)) {  // rear (GrappleCtx REAR), R
@@ -2615,8 +2633,8 @@ s32 grapple_choose_move(Wrestler *att, Wrestler *def, u16 buttons) {
     }
     if ((att->flags78 & flags78::Rear) && (buttons & btn::L)) {  // rear, L
         def->flags_lo |= flags_lo::Updated;  // UPDATED
-        wrestler_set_state(att, state::RearLiftAttacker);  // 0x64 (World Tour handler state_64_rear_lift_attacker)
-        wrestler_set_state(def, state::RearLiftDefender);  // 0x65 (state_65_rear_lift_defender)
+        wrestler_set_state(att, state::RearHoldAttacker);  // 0x64 (World Tour handler state_64_rear_hold_attacker)
+        wrestler_set_state(def, state::RearHoldDefender);  // 0x65 (state_65_rear_hold_defender)
         return 1;
     }
     if (att->flags78 & flags78::AcrossRopes) {  // DEF_ON_APRON | ATK_ON_APRON
@@ -2680,7 +2698,8 @@ s32 grapple_choose_move(Wrestler *att, Wrestler *def, u16 buttons) {
         move_stat_count(att, nullptr, 0);
         return 0;
     }
-    if ((att->flags78 & flags78::FinisherMode) && (buttons & (btn::A | btn::B)) == (btn::A | btn::B)) {  // SPECIAL_READY, A + B
+    // SPECIAL_READY, A + B
+    if ((att->flags78 & flags78::FinisherMode) && (buttons & (btn::A | btn::B)) == (btn::A | btn::B)) {
         if (att->flags78 & flags78::Rear)  // rear
             move = 184;
         else
@@ -2691,9 +2710,11 @@ s32 grapple_choose_move(Wrestler *att, Wrestler *def, u16 buttons) {
     }
     if (mem_u32(att->attrs + 0x1C) & 0x1) {  // header traits bit 0
         u32 hold_flags = att->flags78;  // one load for both tests
-        if ((hold_flags & flags78::Strong) && !(hold_flags & flags78::Rear) && (buttons & btn::B)) {  // strong, front, B
+        // strong, front, B
+        if ((hold_flags & flags78::Strong) && !(hold_flags & flags78::Rear) && (buttons & btn::B)) {
             def->flags_lo |= flags_lo::Updated;  // UPDATED
-            wrestler_set_state(att, state::StrikeExchangeAttacker);  // 0x44 (World Tour handler state_44_strike_exchange_attacker)
+            // 0x44 (World Tour handler state_44_strike_exchange_attacker)
+            wrestler_set_state(att, state::StrikeExchangeAttacker);
             wrestler_set_state(def, state::StrikeExchangeDefender);  // 0x45 (state_45_strike_exchange_defender)
             return 1;
         }
@@ -2742,6 +2763,7 @@ s32 grapple_choose_move(Wrestler *att, Wrestler *def, u16 buttons) {
 // - Hold, front; or corner (0x10): def gets flags_lo 0x80000 (REVERSING) and the move move_anim_offset(att, def)
 //   from att's move set; returns 0.
 // - Otherwise def's move 185 (flags78 0x20) or 186 (0x40); returns 1.
+// Revenge: grapple_reversal_start (0x800D05E4).
 s32 grapple_check_reversal(Wrestler *att, Wrestler *def) {
     // ? Left unset in the original when neither flags78 0x20 nor 0x40 is set on the last path (it then reads
     // the stack slot move_stat_count last used for its category, i.e. att->stat_category); the only caller,
@@ -2761,7 +2783,8 @@ s32 grapple_check_reversal(Wrestler *att, Wrestler *def) {
                 move = 70;
             }
         } else {
-            def->flags_lo |= flags_lo::MoveReversal;  // REVERSING (the original ORs the 64-bit pair; flags_hi unchanged)
+            // REVERSING (the original ORs the 64-bit pair; flags_hi unchanged)
+            def->flags_lo |= flags_lo::MoveReversal;
             s16 variant = move_anim_offset(att, def);
             wrestler_start_move(def, att->slot, variant);  // from att's move set
             return 0;
@@ -2806,7 +2829,7 @@ void state_40_lockup_struggle_attacker_body() {
     switch (g_cur_wrestler->state_step) {  // (lhu: a negative step takes the default)
     case 0:
         grapple_anim_attacker(g_cur_wrestler, g_cur_opponent);
-        move_stat_count(g_cur_wrestler, g_cur_opponent, 58);  // 58 = no category
+        move_stat_count(g_cur_wrestler, g_cur_opponent, 58);  // 58 = by state: category 18 for both
         g_cur_wrestler->state_step++;
         // fall through
     case 1:
@@ -2866,14 +2889,14 @@ void state_40_lockup_struggle_attacker_body() {
         if (own_count >= mash_count(g_cur_opponent, 0, 3)) {  // (the opponent's count compared as the full s32)
             move_use_count(g_cur_wrestler);
             wrestler_start_move(g_cur_wrestler, g_cur_slot, 82);
-            s16 anim = anim_style(g_cur_wrestler, 0);
+            s16 anim = move_anim_id(g_cur_wrestler, 0);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
             wrestler_set_state_now(g_cur_wrestler, state::CarryMoveAttacker);  // 0x4C
         } else {
             g_cur_wrestler->state_flags |= 0x10;  // lost: the defender (state 0x41) takes the move
             move_use_count(g_cur_opponent);
             wrestler_start_move(g_cur_opponent, g_cur_opp_slot, 82);
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
         }
         break;
@@ -2922,7 +2945,7 @@ void state_41_lockup_struggle_defender_body() {
         if (g_cur_opponent->state_flags & 0x2) {
             if (g_cur_opponent->state_flags & 0x4) {
                 s16 anim;
-                if (g_cur_opponent->state_flags & 0x8)  // w is the weaker one
+                if (g_cur_opponent->state_flags & 0x8)  // the attacker is the weaker one
                     anim = 2961;
                 else
                     anim = 2962;
@@ -2943,7 +2966,7 @@ void state_41_lockup_struggle_defender_body() {
         break;
     case 5:
         if (g_cur_opponent->state_flags & 0x10) {  // the attacker lost the push: w takes the move
-            s16 anim = anim_style(g_cur_wrestler, 0);
+            s16 anim = move_anim_id(g_cur_wrestler, 0);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
             wrestler_set_state(g_cur_wrestler, state::CarryMoveAttacker);  // 0x4C
             wrestler_set_state(g_cur_opponent, state::CarryMoveDefender);  // 0x4D
@@ -2954,7 +2977,7 @@ void state_41_lockup_struggle_defender_body() {
             g_cur_opponent->pair_slot = -1;
             g_cur_opponent->pair_other = g_cur_slot;
         } else {
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
             wrestler_set_state_now(g_cur_wrestler, state::CarryMoveDefender);  // 0x4D
         }
@@ -2971,19 +2994,19 @@ void state_41_lockup_struggle_defender_body() {
 // - No move_link_param save / restore.
 // - The bounds call is (4.0, 0xFFFFE) and is unconditional in step 1; step 1 moves on at the animation's last
 //   frame (Revenge restarts the animation at the end).
-// - The reversal takes animation mode 6 and does not set the pair_other.
+// - The reversal takes animation mode 6 (Revenge 1).
 // - Step 2's restart is mode 1 and its corner test is nearest_corner(w, null, 1) under move 0x2000 / 0x80000,
 //   with a scale 4.0 / 8.0 for the walls.
 // - Step 3 follows always (joints 0xFFFFE) and ends with wrestler_settle_pose.
 // In order:
-// - Step 0: animation anim_style(opponent, 1) (mode 2), on to 1.
+// - Step 0: animation move_anim_id(opponent, 1) (mode 2), on to 1.
 // - Step 1: keep_in_bounds_pair(4.0); opponent state_flags 0x8: the opponent's flags_lo loses 0x4000000, this
 //   wrestler's gains it, the pair link moves to this wrestler, its own move animation (mode 6), state 0x42.
 //   Otherwise on to 2 at the animation's last frame.
 // - Step 2: restart the opponent's move animation (mode 1) at its end; opponent move 0x2000: with 0x80000, the
 //   opponent's state_flags 0x1 when nearest_corner gives this wrestler's dir, then the bounds; otherwise the
 //   walls keep_in_bounds_pair hits (4.0 with move 0x80000, else 8.0), against the opponent's dir mask (u16 per
-//   dir at 0x800E7070) under 0x80000. Opponent state_flags 0x2: animation anim_style(opponent, 3)
+//   dir at 0x800E7070) under 0x80000. Opponent state_flags 0x2: animation move_anim_id(opponent, 3)
 //   (mode 3), step 3.
 // - Step 3: pair_follow (4.0); apply_damage on the last frame; at the end anim_end_apply,
 //   wrestler_settle_pose and move_aftermath_check(opponent, self, 2).
@@ -2992,7 +3015,7 @@ void state_47_move_follow_up_defender_body() {
     g_cur_wrestler->flags_hi |= flags_hi::Busy;
     switch (g_cur_wrestler->state_step) {
     case 0: {
-        s16 anim = anim_style(g_cur_opponent, 1);
+        s16 anim = move_anim_id(g_cur_opponent, 1);
         wrestler_set_anim(g_cur_wrestler, anim, 2);
         g_cur_wrestler->state_step++;
     }
@@ -3006,7 +3029,7 @@ void state_47_move_follow_up_defender_body() {
             g_cur_wrestler->flags_lo |= flags_lo::PairLeader;
             g_cur_opponent->pair_slot = -1;
             g_cur_wrestler->pair_slot = g_cur_opp_slot;
-            s16 anim = anim_style(g_cur_wrestler, 0);
+            s16 anim = move_anim_id(g_cur_wrestler, 0);
             wrestler_set_anim(g_cur_wrestler, anim, 6);
             wrestler_set_state(g_cur_wrestler, state::MoveAttacker);  // 0x42
             break;
@@ -3016,7 +3039,7 @@ void state_47_move_follow_up_defender_body() {
         break;
     case 2:
         if (g_cur_wrestler->anim_frames_left <= 0) {
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_restart_anim(g_cur_wrestler, anim, 1);
         }
         if (g_cur_opponent->move & move_flags::WalkToCorner) {
@@ -3038,7 +3061,7 @@ void state_47_move_follow_up_defender_body() {
                 g_cur_opponent->state_flags |= 0x1;
         }
         if (g_cur_opponent->state_flags & 0x2) {
-            s16 anim = anim_style(g_cur_opponent, 3);
+            s16 anim = move_anim_id(g_cur_opponent, 3);
             wrestler_set_anim(g_cur_wrestler, anim, 3);
             g_cur_wrestler->state_step++;
         }
@@ -3059,24 +3082,24 @@ void state_47_move_follow_up_defender_body() {
 }
 
 // N64 0x800D3560: the Irish whip, attacker (body of state 0x0A's handler): the grab and the choice of the
-// one of eight directions to send the runner (corners even, sides odd), the turn and release, the reversal
+// one of eight directions to send the runner (sides even, corners odd), the turn and release, the reversal
 // by the runner, the heavyweight (trait 0x80) refusal, then the settle into state 0x27.
 // Revenge: state_0B_irish_whip_attacker_body (0x800BCA10). Same steps; here the traits are the header's +0x1C
 // bit 0x80 (into flags78 0x200000 / 0x400000), there is no strong-whip flags86 variant, the count is
-// move_stat_count(w, 0, 58), the direction table is read one entry on (g_dir8_angles[dir + 1]); a reversal
+// move_stat_count(w, 0, 58), the direction table is A_DIR8_ANGLES[dir], as there; a reversal
 // at step 1 turns the attacker into the runner (state 0x0B step 3, taking the runner's flags86 / dir) instead
 // of playing an animation in the step; step 1 has no move_use_count; the settles of steps 2 and 5 call
 // move_use_count first (step 2 only without flags_lo 0x100000), and clear flags_lo before pair_slot.
 // - Step 0: clears flags_lo 0x100000 (the reversal bit); flags78 0x200000 / 0x400000 from w's / the
 //   opponent's header trait 0x80, both cleared when w has flags78 0x01 and the opponent lacks flags_lo
 //   0x1000; the opponent's flags86 = 34; the distance (f32 per slot at 0x800F1C10); anim 2975 (2991 with
-//   flags78 0x10), mode 2. The direction: with flags78 0x10 the opponent's side + 2 (odd); else the d-pad's
+//   flags78 0x10), mode 2. The direction: with flags78 0x10 the opponent's corner + 2 (odd); else the d-pad's
 //   eight-way direction - 1, or with none the even direction nearest the facing turned 180; within 768 of
-//   the facing it becomes the nearest even (or, when odd, side) direction. move_stat_count; whip_target
+//   the facing it becomes the nearest side (even) or, when odd, corner to its back. move_stat_count; whip_target
 //   can take over. With flags78 0x400000 anim 2983 (2993 with 0x10) and step 6; else an odd direction with
 //   flags_lo 0x04 sets the opponent's flags86 0x08 (clears 0x02), or turn_step = the turn to the direction /
 //   the animation's frame count; the opponent's dir = direction / 2; next step.
-// - Step 1: unless flags78 0x200000: with the opponent's flags86 0x08, turn_step toward its side over the
+// - Step 1: unless flags78 0x200000: with the opponent's flags86 0x08, turn_step toward its corner over the
 //   frames left; both turn by turn_step; w is put at the distance in front of the opponent. At the
 //   animation's end: flags78 0x10 places the runner; the opponent's flags_lo 0x100000 (the runner reversed)
 //   → anim 2980 and w becomes the runner (state 0x0B, step 3); else anim 2977 (2981 with flags78 0x200000),
@@ -3119,7 +3142,7 @@ void state_0A_irish_whip_attacker_body() {
             dir = (s16)(((((s32)g_cur_opponent->dir + 2) & 3) << 1) + 1);
         } else {
             s32 best_gap = 2048;  // sp+80
-            // A_DIR8_ANGLES: s32 per d-pad direction 1-8 (entry 0 unused), so direction i is entry i + 1.
+            // A_DIR8_ANGLES: s32 per direction 0-7 (dpad_dir8 - 1).
             for (s16 i = 0; i < 8; i = (s16)(i + 2)) {
                 s32 back_angle = angle_add(g_cur_wrestler->facing, 2048);
                 s32 gap = abs_i(angle_diff(back_angle, mem_s32(A_DIR8_ANGLES + 4u * (u32)(s32)i)));
@@ -3131,7 +3154,7 @@ void state_0A_irish_whip_attacker_body() {
             best_gap = 2048;
             for (s16 i = 1; i < 8; i = (s16)(i + 2)) {
                 s32 back_angle = angle_add(g_cur_wrestler->facing, 2048);
-                s32 side_angle = aim_at_side_point(g_cur_wrestler, (s16)(i / 2));
+                s32 side_angle = aim_at_corner(g_cur_wrestler, (s16)(i / 2));
                 s32 gap = abs_i(angle_diff(back_angle, side_angle));
                 if (gap < best_gap) {
                     best_gap = gap;
@@ -3181,7 +3204,7 @@ void state_0A_irish_whip_attacker_body() {
     case 1: {
         if (!(g_cur_wrestler->flags78 & flags78::WhipTrip)) {
             if (g_cur_opponent->flags86 & flags86::ToCorner) {
-                s32 side_angle = aim_at_side_point(g_cur_opponent, g_cur_opponent->dir);  // sp+76
+                s32 side_angle = aim_at_corner(g_cur_opponent, g_cur_opponent->dir);  // sp+76
                 s32 turn = angle_diff(side_angle, g_cur_opponent->facing);                // sp+84
                 s16 frames = g_cur_wrestler->anim_frames_left;                            // sp+94
                 if (frames == 0)
@@ -3228,7 +3251,8 @@ void state_0A_irish_whip_attacker_body() {
                 move_use_count(g_cur_wrestler);
             anim_end_apply(g_cur_wrestler);
             wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);  // 0x27
-            g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;  // 64-bit AND in the original; flags_hi rewritten unchanged
+            // 64-bit AND in the original; flags_hi rewritten unchanged
+            g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;
             g_cur_wrestler->pair_slot = -1;
         }
         return;
@@ -3280,7 +3304,8 @@ void state_0A_irish_whip_attacker_body() {
             move_use_count(g_cur_wrestler);
             anim_end_apply(g_cur_wrestler);
             wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);  // 0x27
-            g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;  // 64-bit AND in the original; flags_hi rewritten unchanged
+            // 64-bit AND in the original; flags_hi rewritten unchanged
+            g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;
             g_cur_wrestler->pair_slot = -1;
         }
         return;
@@ -3292,7 +3317,8 @@ void state_0A_irish_whip_attacker_body() {
             apply_damage(g_cur_wrestler, g_cur_wrestler, g_cur_wrestler);
             anim_end_apply(g_cur_wrestler);
             wrestler_set_state_now(g_cur_wrestler, state::SettleAfterAnimation);  // 0x27
-            g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;  // 64-bit AND in the original; flags_hi rewritten unchanged
+            // 64-bit AND in the original; flags_hi rewritten unchanged
+            g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;
             g_cur_wrestler->pair_slot = -1;
         }
         return;
@@ -3301,8 +3327,8 @@ void state_0A_irish_whip_attacker_body() {
     }
 }
 
-// N64 0x800D4514: the Irish whip, runner (body of state 0x0B's handler): the run out, the rebound and the
-// return (into the run state, or the hit), the reversal that turns the runner into the attacker, and the
+// N64 0x800D4514: the Irish whip, runner (body of state 0x0B's handler): the swing and the
+// release into the run state, the reversal that turns the runner into the attacker, and the
 // hit at the ropes or in the corner by state_flags.
 // Revenge: state_0C_irish_whip_runner_body (0x800BD45C). Same steps; the reversal at step 1 changes only the
 // runner (wrestler_set_state(w, 0x0A), step 3, the pair_slot links moved and flags_lo 0x4000000 handed over)
@@ -3314,9 +3340,9 @@ void state_0A_irish_whip_attacker_body() {
 // - Step 1: keep_in_bounds_pair unless the opponent has flags78 0x10. At the animation's end: flags_lo
 //   0x100000 reverses (anim 2979, w takes flags_lo 0x4000000 and the opponent's pair link, flags78 = the
 //   opponent's & 0x10, state 0x0A at step 3); else anim 2978 / 2982 (opponent flags78 0x200000), step 2.
-// - Step 2: keep_in_bounds_pair as in step 1; at the end clears flags_lo 0x80000 and, after anim 2982, takes
-//   the hit (stamp 5); otherwise zeroes the slot's u16 at 0x800F06D8, sets the run vector and changes to state
-//   3 at step 2.
+// - Step 2: keep_in_bounds_pair as in step 1; at the end clears flags_lo 0x80000 and, after anim 2982,
+//   settles, with move 5 landed on the opponent (the whipper, passed as both attacker and defender); otherwise
+//   zeroes the slot's u16 at 0x800F06D8, sets the run vector and changes to state 3 at step 2.
 // - Step 3: keep_in_bounds_pair unless w has flags78 0x10; at the end anim 2978 / 2982 (w's flags78
 //   0x200000), back to step 2.
 // - Step 4: pair_follow (unless state_flags 0x4); at the end the hit: stamp 7 / 8 / 9 / 9 by state_flags bit
@@ -3360,8 +3386,10 @@ void state_0B_irish_whip_runner_body() {
         if (g_cur_wrestler->flags_lo & flags_lo::LockupReversal) {
             // The runner reverses the whip and becomes the attacker.
             wrestler_set_anim(g_cur_wrestler, 2979, 0);
-            g_cur_opponent->flags_lo &= (u32)~flags_lo::PairLeader;  // 64-bit AND in the original; flags_hi rewritten unchanged
-            g_cur_wrestler->flags_lo |= flags_lo::PairLeader;     // 64-bit OR in the original; flags_hi rewritten unchanged
+            // 64-bit AND in the original; flags_hi rewritten unchanged
+            g_cur_opponent->flags_lo &= (u32)~flags_lo::PairLeader;
+            // 64-bit OR in the original; flags_hi rewritten unchanged
+            g_cur_wrestler->flags_lo |= flags_lo::PairLeader;
             g_cur_opponent->pair_slot = -1;
             g_cur_wrestler->pair_slot = g_cur_opp_slot;
             g_cur_wrestler->flags78 = g_cur_opponent->flags78 & flags78::CornerSlumped;
@@ -3380,7 +3408,8 @@ void state_0B_irish_whip_runner_body() {
             keep_in_bounds_pair(g_cur_wrestler, g_cur_opponent, 1.0f, 2);
         if (g_cur_wrestler->anim_frames_left > 0)
             return;
-        g_cur_wrestler->flags_lo &= ~(u32)flags_lo::MoveReversal;  // 64-bit AND in the original; flags_hi rewritten unchanged
+        // 64-bit AND in the original; flags_hi rewritten unchanged
+        g_cur_wrestler->flags_lo &= ~(u32)flags_lo::MoveReversal;
         if (g_cur_wrestler->anim_id == 2982) {
             wrestler_set_generic_move(g_cur_wrestler, 5);
             apply_damage(g_cur_wrestler, g_cur_opponent, g_cur_opponent);
@@ -3446,7 +3475,7 @@ void state_0B_irish_whip_runner_body() {
 }
 
 // N64 0x800D4D4C: the whipper's choice of where to send the runner, for side / corner `dir` (the runner's
-// direction; dir / 2 indexes the corner angles at 0x800E7060 or g_facing_quadrant_angles). Needs flags78 0x2.
+// direction; dir / 2 indexes the corner angles at 0x800E7060 or A_SIDE_IN_ANGLES). Needs flags78 0x2.
 // Revenge: whip_target (0x800BD980). What differs:
 // - No match-rule check on the rope path, no move_stat_count / move_use_count.
 // - Animations 2989 / 2985 / 2987 / 2989.
@@ -3458,8 +3487,9 @@ void state_0B_irish_whip_runner_body() {
 //   +-150 on both axes in that corner; target +-190 on both axes, anim 2989, o->state_flags |= 4.
 // - flags_lo 0x4, even dir (off the ropes): facing within 1536 of the side angle and point_120 past 130 toward
 //   that side; target 190 on that axis, anim 2985, o->state_flags |= 1.
-// - flags_lo 0x10 (on the floor), even dir: facing within 1536 of the side angle; point_120 280-380 out on that
-//   side and within 230 along it: target 320 out, anim 2987, o->state_flags |= 2. Otherwise past 397 on that side
+// - flags_lo 0x10 (on the floor), even dir: facing within 1536 of the side angle; point_120 280-380 out on the
+//   opposite side of the ring, within 230 along it (his back to the ring edge): target 320 out there, anim 2987,
+//   o->state_flags |= 2. Otherwise (his back to the barrier) past 397 on dir's own side
 //   (-380 on side 3): target 457 out, anim 2989, o->state_flags |= 8.
 // - Returns 1 when a throw is set up: the animation (mode 2), a 15-frame step from the position to a target,
 //   both dir fields set to dir / 2, the turn per frame toward the side / corner angle, count_timer 15, step 4.
@@ -3671,14 +3701,14 @@ s32 whip_target(Wrestler *w, Wrestler *o, s16 dir) {
 // N64 0x800D60BC: states 0x0D / 0x0F, the defender pushed along the ropes from a lock-up across them
 // (g_cur_wrestler against g_cur_opponent): it plays the animation after the attacker's (opponent anim_id + 1),
 // steered by the attacker's state_flags, then
-// takes the hit and settles into state 0x27.
+// takes the hit (step 3) or, without a hit, settles into state 0x27 (step 4).
 // Revenge: state_0E_ropes_lockup_push_from_ring_defender_body (0x800BE908). No difference found beyond the
 // numbers: step 2's 0x4 branch sets step 4 outright (Revenge adds 2 to the step, the same value).
 // - Step 0: anim o->anim_id + 1, mode 3, step 1.
 // - Step 1, at the animation's end: facing turned by 0x400 (-0x400 with the opponent's state_flags 0x1), anim
 //   o->anim_id + 1, mode 1, step 2.
 // - Step 2: opponent state_flags 0x2: anim o->anim_id + 1 (mode 3), step 3; 0x4: the same, step 4; otherwise
-//   whip_push_check sets the opponent's state_flags 0x4 when it passes.
+//   rope_push_blocked sets the opponent's state_flags 0x4 when it passes.
 // - Step 3, at the end: wrestler_set_generic_move 39 (state 0x0D) / 40, apply_damage, anim_end_apply,
 //   wrestler_settle_pose, move_aftermath_check.
 // - Step 4, at the end: anim_end_apply, state 0x27.
@@ -3710,7 +3740,7 @@ void state_0D_ropes_lockup_push_from_ring_defender_body() {
         } else if (g_cur_opponent->state_flags & 0x4) {
             wrestler_set_anim(g_cur_wrestler, (s16)(g_cur_opponent->anim_id + 1), 3);
             g_cur_wrestler->state_step = 4;
-        } else if (whip_push_check(g_cur_wrestler, g_cur_opponent) != 0) {
+        } else if (rope_push_blocked(g_cur_wrestler, g_cur_opponent) != 0) {
             g_cur_opponent->state_flags |= 0x4;
         }
         break;
@@ -3751,13 +3781,13 @@ void state_0D_ropes_lockup_push_from_ring_defender_body() {
 //   mode 0, next step; step 3 runs in the same frame.
 // - Step 3: flags_hi 0x04, keeps in the ring; at the animation's end the last frame, state 0x27 at once,
 //   drops flags_lo 0x4000000 and pair_slot -1.
-// Revenge: state_72_rear_lift_attacker_body (0x800C86C8). What differs:
+// Revenge: state_72_rear_hold_attacker_body (0x800C86C8). What differs:
 // - Revenge's steps 0 and 1 are one step here (the first animation is set again every frame of step 0,
 //   mode 0 not 2).
 // - flags_hi 0x800 is set in step 1 whatever flags78.
 // - The decided-match test reads g_match_flags 0x40 directly.
 // - At the end the state is set before the unpairing, and the settle state is 0x27.
-void state_64_rear_lift_attacker_body() {
+void state_64_rear_hold_attacker_body() {
     // lh state_step, compared with 0-3.
     switch (g_cur_wrestler->state_step) {
     case 0: {
@@ -3776,7 +3806,7 @@ void state_64_rear_lift_attacker_body() {
     }
     case 1:
         g_cur_wrestler->flags_hi |= flags_hi::InHold;  // 64-bit or, flags_lo | 0
-        if (g_cur_opponent->state != state::RearLiftDefender) {  // 0x65
+        if (g_cur_opponent->state != state::RearHoldDefender) {  // 0x65
             // 64-bit clear: the flags_hi half of the mask is all ones.
             g_cur_wrestler->flags_lo &= (u32)~flags_lo::PairLeader;  // drop pair leader
             g_cur_wrestler->pair_slot = -1;
@@ -3798,7 +3828,7 @@ void state_64_rear_lift_attacker_body() {
         s16 anim;
         if (g_cur_wrestler->flags78 & flags78::FromApron)
             anim = 3378;
-        else if (g_cur_opponent->state == state::RearLiftDefender)  // 0x65
+        else if (g_cur_opponent->state == state::RearHoldDefender)  // 0x65
             anim = (g_cur_wrestler->state_flags & 0x1) ? 3398 : 3400;
         else
             anim = 3400;
@@ -3821,24 +3851,25 @@ void state_64_rear_lift_attacker_body() {
     }
 }
 
-// N64 0x800DBA6C: body of state 0x65, lifted from behind (the defender of the 0x64 / 0x65 pair; the lifter
+// N64 0x800DBA6C: body of state 0x65, held from behind (the defender of the 0x64 / 0x65 pair; the holder
 // 0x64 is g_cur_opponent).
-// - Step 0: with the lifter's flags78 0x2000: 3375 (mode 2), slide over 4 frames to 73 in front of the
-//   lifter (turned by its facing), turn_step = a quarter of the facing difference, the pose moved onto
+// - Step 0: with the holder's flags78 0x2000: 3375 (mode 2), slide over 4 frames to 73 in front of the
+//   holder (turned by its facing), turn_step = a quarter of the facing difference, the pose moved onto
 //   point_120, count_timer 0, next step and on into it. Without it: 3395 (mode 0), step 2.
 // - Step 1: flags_hi 0x4; 4 frames: step_vec and turn_step applied, count_timer + 1; then next step.
-// - Step 2: flags_hi 0x4; at the animation's end 3377 (lifter flags78 0x2000) or 3397 (mode 0), escape =
-//   escape_time kind 5 (1.5 times with the lifter's flags78 0x2), mash_count reset, next step.
-// - Step 3: flags_hi 0x800; lifter no longer in 0x64: next step. Else its state_flags 0x4: flags_lo
-//   0x1000000 and next step; else recover_tick breaks out (escape 0 with g_cur_far, else the lifter's
-//   state_flags 0x2). Without the lifter's flags78 0x2000 kept in bounds against it.
-// - Step 4: 3379 (lifter flags78 0x2000), else 3399 (lifter in 0x64 with state_flags 0x1) / 3401, mode 0,
+// - Step 2: flags_hi 0x4; at the animation's end 3377 (holder flags78 0x2000) or 3397 (mode 0), escape =
+//   escape_time kind 5 (1.5 times with the holder's flags78 0x2), mash_count reset, next step.
+// - Step 3: flags_hi 0x800; holder no longer in 0x64: next step. Else its state_flags 0x4: flags_lo
+//   0x1000000 and next step; else recover_tick breaks out (escape 0 with g_cur_far, else the holder's
+//   state_flags 0x2). Without the holder's flags78 0x2000 kept in bounds against it.
+// - Step 4: 3379 (holder flags78 0x2000), else 3399 (holder in 0x64 with state_flags 0x1) / 3401, mode 0,
 //   next step and on into step 5.
 // - Step 5: flags_hi 0x4, kept in bounds; at the animation's end its last frame and state 0x27.
-void state_65_rear_lift_defender_body() {
+// Revenge: state_73_rear_hold_defender_body (0x800C8A10).
+void state_65_rear_hold_defender_body() {
     switch ((u16)g_cur_wrestler->state_step) {  // lhu, below 6 (jump table 0x800E9058)
     case 0:
-        if (g_cur_opponent->flags78 & flags78::FromApron) {  // the lift started from the apron
+        if (g_cur_opponent->flags78 & flags78::FromApron) {  // the hold started from the apron
             wrestler_set_anim(g_cur_wrestler, 3375, 2);
             // ? The offset's y (sp+48) and the target's y (sp+32) are never set: point_at_offset and
             // wrestler_slide_to read only x and z.
@@ -3890,7 +3921,7 @@ void state_65_rear_lift_defender_body() {
     }
     case 3:
         g_cur_wrestler->flags_hi |= flags_hi::InHold;  // the original also ORs 0 into flags_lo
-        if (g_cur_opponent->state != state::RearLiftAttacker) {  // 0x64: the lifter let go
+        if (g_cur_opponent->state != state::RearHoldAttacker) {  // 0x64: the holder let go
             g_cur_wrestler->state_step = (s16)(g_cur_wrestler->state_step + 1);
             return;
         }
@@ -3910,7 +3941,7 @@ void state_65_rear_lift_defender_body() {
         s16 anim;  // sp+62
         if (g_cur_opponent->flags78 & flags78::FromApron)
             anim = 3379;
-        else if (g_cur_opponent->state != state::RearLiftAttacker)  // 0x64
+        else if (g_cur_opponent->state != state::RearHoldAttacker)  // 0x64
             anim = 3401;
         else if (g_cur_opponent->state_flags & 0x1)  // lhu
             anim = 3399;
@@ -3934,8 +3965,9 @@ void state_65_rear_lift_defender_body() {
 }
 
 // N64 0x800DC4E0: the carrier of the carry pair (state 0x66): picks the opponent up, walks with it
-// (carry_walk) and puts it down, drops it, or ends in one of the endings the carried wrestler signals
-// through the carrier's state_flags.
+// (carry_walk) and puts it down, drops it, or ends in one of the endings signalled in its state_flags:
+// 0x02 by the carried one (reversal), 0x04 by a strike or dive that hits the carrier, 0x10 by a dive
+// on the carried one.
 // - Step 0: the carried slot (0x800F1D20[slot]) = the opponent's slot; chance_roll(12) passes: 3404, next
 //   step; fails: state_flags 0x08, 3418, step 6 (mode 3).
 // - Step 1: follows the opponent; at the end 3406 (mode 1), next step.
@@ -4000,7 +4032,7 @@ void state_66_carry_attacker_body() {
             return;
         }
         if (g_cur_wrestler->state_flags & 0x2) {
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
             return;
         }
@@ -4056,12 +4088,12 @@ void state_66_carry_attacker_body() {
 // N64 0x800DCB80: the body of state 0x67, the one being carried: follows the carrier, mashes to get
 // free, and reacts to what the carrier signals through its state_flags.
 // Revenge: state_75_carry_defender_body (0x800C94CC). What differs:
-// - Animations 3405-3419 (Revenge's 4289-4305); the escape time comes from escape_time(kind 6).
-// - Step 2 sets flags_hi 0x800 (not Revenge's Held bit) and nothing in flags_lo; the carrier's 0x10 picks
-//   3417 by own flags_lo 0x800000; the 0x02 swap to states 0x4C / 0x4D counts no move statistics.
-// - When the mashing succeeds, g_cur_far (not Revenge's 0x800FAF78 byte) only clears escape, and there is
-//   no Noncombatant branch: always the carrier's state_flags 0x02 and the move in slot 114 (Revenge: 143).
-// - Step 4 ends with wrestler_settle_pose; steps 3 / 5 / 6 end in state 0x27.
+// - Animations 3405-3419 (Revenge's 4289-4305).
+// - Step 2 sets flags_hi 0x800 (Revenge 0x4000, its Held bit); the 0x02 swap to states 0x4C / 0x4D counts no
+//   move statistics.
+// - When the mashing succeeds without g_cur_far (Revenge's stick byte 0x800FAF78) there is no Noncombatant
+//   branch: always the carrier's state_flags 0x02 and the move in slot 114 (Revenge: 143).
+// - Steps 3 / 5 / 6 end in state 0x27 (Revenge 0x2B).
 // - Step 0: the carrier's state_flags 0x08 (escaped at the pick-up): 3419, step 6; else 3405, step 1 (mode 3).
 // - Step 1: at the end 3407 (mode 1), escape = escape_time(6), mash_count(self, 0, 0), step 2.
 // - Step 2: flags_hi 0x800, follows the carrier. By the carrier's state_flags: 0x01: 3409, step 3; 0x10:
@@ -4120,7 +4152,7 @@ void state_67_carry_defender_body() {
             return;
         }
         if (o->state_flags & 0x2) {
-            s16 anim = anim_style(w, 0);
+            s16 anim = move_anim_id(w, 0);
             wrestler_set_anim(w, anim, 1);
             wrestler_set_state(w, state::CarryMoveAttacker);  // 0x4C
             wrestler_set_state(g_cur_opponent, state::CarryMoveDefender);  // 0x4D
@@ -4135,7 +4167,7 @@ void state_67_carry_defender_body() {
         }
         if (recover_tick(w, g_cur_pressed) == 0)
             return;
-        if (g_cur_far != 0) {  // ? g_input_far (0x800F16B1) where Revenge reads its 0x800FAF78 byte
+        if (g_cur_far != 0) {  // g_input_far (0x800F16B1), Revenge's stick byte 0x800FAF78
             w->escape = 0;
             return;
         }
@@ -4204,8 +4236,8 @@ void move_record_unpack(u8 *params, u32 rec) {
     params[4] = (u8)((mem_u32(rec + 0) >> 11) & 0x3F);   // power
     params[5] = (u8)((mem_u32(rec + 0) >> 17) & 0x3F);   // spirit_atk
     params[6] = (u8)((mem_u32(rec + 0) >> 23) & 0x3F);   // spirit_def
-    params[7] = (u8)(mem_u32(rec + 4) & 0x7);            // f07
-    params[8] = (u8)((mem_u32(rec + 4) >> 3) & 0x7);     // f08
+    params[7] = (u8)(mem_u32(rec + 4) & 0x7);            // bleed_class
+    params[8] = (u8)((mem_u32(rec + 4) >> 3) & 0x7);     // tko_class
     params[9] = (u8)((mem_u32(rec + 4) >> 6) & 0x7);     // atk_part
     params[10] = (u8)((mem_u32(rec + 4) >> 9) & 0x7);    // target_region
     params[11] = (u8)(mem_u32(rec + 8) & 0x1F);          // hit_joint
@@ -4247,7 +4279,7 @@ void move_record_unpack(u8 *params, u32 rec) {
 // when `other` is given, other->stat_category; 58 = none) and counts each one in g_move_stats (u32 per
 // slot x 58 categories x 2 words, word 0; not counted at 0xFFFFFFFF, the "not tracked" value).
 // Revenge: move_stat_count (0x800A7F6C). World Tour's:
-// - takes the other wrestler and a category, and keeps two categories (self, other);
+// - also takes the other wrestler, and keeps two categories (self, other);
 // - category 58 picks one by w's state (10 / 12 / 14: 9; 64: 18 for both), any other nonzero category is
 //   taken as w's, and only 0 maps move_num through the tables below;
 // - has other values and numbers throughout, and header traits bits 0x1 / 0x2 in place of Revenge's attrs
@@ -4463,6 +4495,7 @@ void move_stat_count(Wrestler *w, Wrestler *other, s16 category) {
 
 // N64 0x800A6F54: when w's move statistics category (+0x374) is tracked (not 58), counts one more in word 1 of
 // that category in g_move_stats[w's slot], unless that word is -1 (not tracked).
+// Revenge: move_use_count (0x800A837C).
 void move_use_count(Wrestler *w) {
     if (w->stat_category == 58)  // none
         return;
@@ -4509,13 +4542,13 @@ s32 scripted_slide_step(Wrestler *w, s32 facing) {
 //   pair_slot clear.
 // - Step 4 first faces the opponent (0x800F072C), has no placement (pair_scripted_place /
 //   move_pos_to_pelvis) and plays with mode 3.
-// - Step 5 has no slide, ends the move (move_use_count) when not countered, and on a counter plays the
+// - Step 5 has no slide, and on a counter of the last hit plays the
 //   opponent's animation 1 with mode 3 or 2 by its move_params[0x17]; at the end of a hit with more to come
 //   it goes to step 4 with a buffered input, else 2, and clears state_flags 0x1.
 // - Step 6 has no pair_slide_step.
 // Kept in bounds with the opponent (2.0, joints 0xFFFFE) every frame. Per-slot s16 tables in RDRAM:
 // 0x800F1CB0 the meter, 0x800F1CB8 the hits left, 0x800F1CC0 / 0x800F1CC8, 0x800F1CD0 / 0x800F1CD8,
-// 0x800F1CE0 / 0x800F1CE8 the two animations of moves 187 / 188 / 189; g_grapple_input[slot] is the combo
+// 0x800F1CE0 / 0x800F1CE8 the two animations of moves 187 / 188 / 189; A_DPAD_WORD[slot] is the combo
 // input word.
 // - Step 0: set moves 187, 188, 189 in turn and keep each one's animations 0 and 1; play 187's first (mode 3);
 //   the hits left are 9 with flags78 0x01, else 6 (the meter / 10 is stored first and overwritten); clear the
@@ -4528,8 +4561,9 @@ s32 scripted_slide_step(Wrestler *w, s32 facing) {
 //   189's first animation, one hit less, step 6 and the opponent step 7; else the move's animation 0 restarted,
 //   one hit less, input cleared, step 5 and the opponent to step 4 with state_flags 0x02 cleared.
 // - Step 5: at the hit frame (anim_player[ap::HitEnd]) tell the opponent (state_flags 0x04); if he countered (0x02) and
-//   this was the last hit without flags78 0x100000, his countering animation; else end the move. From 4 frames
-//   before the end read the input (state_flags 0x01). At the end, with hits left, the opponent still in state
+//   this was the last hit without flags78 0x100000, his countering animation; not countered: move_use_count.
+//   From 4 frames before the end read the input (state_flags 0x01). At the end,
+//   with hits left, the opponent still in state
 //   0x45 and no flags78 0x100000, step 4 (input buffered) or 2, run again this frame; else the meter, the last
 //   frame, settle (0x27), clear flags_lo 0x4000000 and pair_slot.
 // - Step 6: at the end the meter, the move's animation 0 (mode 1) and state 0x4A.
@@ -4540,19 +4574,19 @@ void state_44_strike_exchange_attacker_body() {
     switch ((u16)w->state_step) {
     case 0: {
         wrestler_start_move(g_cur_wrestler, g_cur_slot, 187);
-        s16 anim = anim_style(g_cur_wrestler, 0);
+        s16 anim = move_anim_id(g_cur_wrestler, 0);
         mem_w16(0x800F1CC0u + (u32)((s32)g_cur_slot * 2), (u16)anim);  // move 187, animation 0
-        anim = anim_style(g_cur_wrestler, 1);
+        anim = move_anim_id(g_cur_wrestler, 1);
         mem_w16(A_COMBO_OPEN_DEF_ANIM + (u32)((s32)g_cur_slot * 2), (u16)anim);  // move 187, animation 1
         wrestler_start_move(g_cur_wrestler, g_cur_slot, 188);
-        anim = anim_style(g_cur_wrestler, 0);
+        anim = move_anim_id(g_cur_wrestler, 0);
         mem_w16(0x800F1CD0u + (u32)((s32)g_cur_slot * 2), (u16)anim);  // move 188, animation 0
-        anim = anim_style(g_cur_wrestler, 1);
+        anim = move_anim_id(g_cur_wrestler, 1);
         mem_w16(A_COMBO_STRIKE_DEF_ANIM + (u32)((s32)g_cur_slot * 2), (u16)anim);  // move 188, animation 1
         wrestler_start_move(g_cur_wrestler, g_cur_slot, 189);
-        anim = anim_style(g_cur_wrestler, 0);
+        anim = move_anim_id(g_cur_wrestler, 0);
         mem_w16(0x800F1CE0u + (u32)((s32)g_cur_slot * 2), (u16)anim);  // move 189, animation 0
-        anim = anim_style(g_cur_wrestler, 1);
+        anim = move_anim_id(g_cur_wrestler, 1);
         mem_w16(A_COMBO_FINISH_DEF_ANIM + (u32)((s32)g_cur_slot * 2), (u16)anim);  // move 189, animation 1
         wrestler_set_anim(g_cur_wrestler, mem_s16(0x800F1CC0u + (u32)((s32)g_cur_slot * 2)), 3);
         // The hits left (0x800F1CB8): first the meter (0x800F1CB0) / 10, then overwritten by 9 or 6.
@@ -4602,7 +4636,7 @@ void state_44_strike_exchange_attacker_body() {
             return;
         }
         {
-            s16 anim = anim_style(g_cur_wrestler, 0);
+            s16 anim = move_anim_id(g_cur_wrestler, 0);
             wrestler_restart_anim(g_cur_wrestler, anim, 3);
         }
         {
@@ -4627,7 +4661,7 @@ void state_44_strike_exchange_attacker_body() {
                         anim_mode = 2;
                     else
                         anim_mode = 3;
-                    s16 anim = anim_style(g_cur_opponent, 1);
+                    s16 anim = move_anim_id(g_cur_opponent, 1);
                     wrestler_set_anim(g_cur_wrestler, anim, anim_mode);
                 }
             } else {
@@ -4666,7 +4700,7 @@ void state_44_strike_exchange_attacker_body() {
             return;
         strike_combo_meter(g_cur_wrestler);
         {
-            s16 anim = anim_style(g_cur_wrestler, 0);
+            s16 anim = move_anim_id(g_cur_wrestler, 0);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
         }
         wrestler_set_state(g_cur_wrestler, state::ChainMoveAttacker);  // 0x4A
@@ -4738,12 +4772,12 @@ void state_45_strike_exchange_defender_body() {
             // 0x800F1CB8: s16 per slot, the combo hits left (Revenge 0x800EB420).
             if (mem_s16(A_COMBO_HITS_LEFT + 2u * (u32)(s32)g_cur_opp_slot) != 0 ||
                 (g_cur_opponent->flags78 & flags78::ExchangeLastBlow)) {
-                s16 anim = anim_style(g_cur_wrestler, 0);
+                s16 anim = move_anim_id(g_cur_wrestler, 0);
                 wrestler_restart_anim(g_cur_wrestler, anim, 0);
                 apply_damage(g_cur_wrestler, g_cur_wrestler, g_cur_opponent);
             } else {
                 g_cur_wrestler->state_flags |= 0x8;  // countered the last hit: carry move after the slide
-                s16 anim = anim_style(g_cur_wrestler, 0);
+                s16 anim = move_anim_id(g_cur_wrestler, 0);
                 wrestler_restart_anim(g_cur_wrestler, anim, 2);
             }
             g_cur_wrestler->state_step++;
@@ -4754,7 +4788,7 @@ void state_45_strike_exchange_defender_body() {
                 g_cur_wrestler->flags_lo &= (u32)~flags_lo::FromBehind;
                 return;
             }
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_restart_anim(g_cur_wrestler, anim, 0);
             g_cur_wrestler->state_step++;
         }
@@ -4811,7 +4845,7 @@ void state_45_strike_exchange_defender_body() {
         if (g_cur_wrestler->anim_frames_left > 0)
             break;
         {
-            s16 anim = anim_style(g_cur_opponent, 1);
+            s16 anim = move_anim_id(g_cur_opponent, 1);
             wrestler_set_anim(g_cur_wrestler, anim, 1);
         }
         wrestler_set_state(g_cur_wrestler, state::ChainMoveDefender);  // 0x4B
@@ -4854,6 +4888,7 @@ void strike_combo_meter(Wrestler *w) {
 
 // N64 0x800DA380: for the HUD: the strike combo hits left (0x800F1CB8[slot]) of the wrestler in `slot` when
 // its header traits (attrs +0x1C) have bit 0 and it is in state 0x44 (the strike combo); else -1.
+// Revenge: hud_combo_hits_left (0x800AD730).
 s32 strike_combo_hits_left(s16 slot) {
     if ((u32)slot >= 4) WT_UNDECOMPILED("slot out of range");  // the original does not check
     if (!(mem_u32(g_wrestlers[slot].attrs + 0x1C) & 0x1))  // header traits bit 0

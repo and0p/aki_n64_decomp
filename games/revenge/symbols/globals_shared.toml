@@ -84,21 +84,21 @@ status = "likely"
 addr = 0x8007E010
 name = "A_OBJ_MODELS"
 type = "u8[4][92]"
-desc = "The four loose objects' 92-byte model records: +0 u8 pose flag (1 = remove), +1 probe count, +0x2C probe points 12 bytes each; read by weapon_tip_point and objects_cleanup, byte 0 cleared by 800E2500."
+desc = "The four loose objects' 92-byte model records: +0 u8 pose flag (1 = remove), +1 probe count, +0x2C probe points 12 bytes each; read by weapon_mid_point and objects_cleanup, byte 0 cleared by 800E2500."
 status = "likely"
 
 [[data]]
 addr = 0x8007E288
 name = "A_SLOT_CONDITION"
 type = "u8[4][8]"
-desc = "Per slot condition record carried between matches (health, body parts, ...), read into the wrestler at match init (800B7CF4) and written back at match end (800BA770)."
+desc = "Per slot condition record carried between matches (health, body parts, ...), read into the wrestler by wrestler_reset (0x800BA770; byte +6 by match_init_wrestlers) and written back by the end phase of match_tick (0x800B7CF4)."
 status = "likely"
 
 [[data]]
 addr = 0x8007E850
 name = "A_FALL_TALLIES"
 type = "u8[4][24]"
-desc = "Per-slot battle-royal fall tallies for the results, 24 bytes a slot: +0 human / +1 CPU set at start, counters bumped at +0x03 / +0x17 by result kind."
+desc = "Per-slot battle-royal fall tallies for the results, 24 bytes a slot: +0 human / +1 CPU set at start, wins +0x16 / +0x02 (human / CPU), losses +0x17 / +0x03, falls won by kind (pin, submission, TKO, count-out) +0x0C-0x0F / +0x10-0x13, beaten slots +0x04-0x07 / +0x08-0x0B, count-outs by a winner already out +0x14 / +0x15."
 status = "likely"
 
 [[data]]
@@ -142,7 +142,7 @@ status = "likely"
 addr = 0x8007F0D1
 name = "A_CO_TWENTY_FLAG"
 type = "u8"
-desc = "Byte the count-out HUD reads as 'the 20 count' when == 1 (hud_countout_show's end count 20 else 10; hud_countout_digit_popup's warning colours), where No Mercy reads A_COUNTOUT_OPTION == Twenty; not the same byte as Revenge's own count-out option 0x8007EF2C (which uses 2 for twenty), so its writer and true meaning are unknown."
+desc = "Byte the count-out HUD reads as 'the 20 count' when == 1 (hud_countout_hide's end count 20 else 10; hud_countout_digit_popup's warning colours), where No Mercy reads A_COUNTOUT_OPTION == Twenty; not the same byte as Revenge's own count-out option 0x8007EF2C (which uses 2 for twenty), so its writer and true meaning are unknown."
 status = "guess"
 values = "1 = treat as a 20 count; anything else a 10 count"
 
@@ -158,9 +158,9 @@ values = "Wrestler.stat_category (+0x388) 0-86 indexes it, 87 = none; the catego
 addr = 0x8007FC10
 name = "A_MATCH_ARENA"
 type = "u8"
-desc = "The match's arena id chosen outside the match: match_setup passes it to arena_build; the floor-whip code lets a runner through an open side into state 0x8D within |x| < 114 in arena 2 or |x| < 44 in arena 0 (aisle widths)."
+desc = "The match's arena id chosen outside the match: match_setup passes it to ring_build; the floor-whip code lets a runner through an open side into state 0x8D within |x| < 114 in arena 2 or |x| < 44 in arena 0 (aisle widths)."
 status = "guess"
-values = "arena 0 Nitro, 1 Souled Out, 2 SuperBrawl, 3 Bash at the Beach, 4 Halloween Havoc, 5 Starrcade (arena_build's doc)"
+values = "arena 0 Nitro, 1 Souled Out, 2 SuperBrawl, 3 Bash at the Beach, 4 Halloween Havoc, 5 Starrcade (ring_build's doc)"
 
 [[data]]
 addr = 0x800E290C
@@ -194,7 +194,7 @@ status = "guess"
 addr = 0x800E2CF4
 name = "A_HUD_CAPTION_SEQS"
 type = "u32[11]"
-desc = "Per HUD count display kind (0x800F99B4, 1-10; entry 0 is not a pointer), a pointer to its list of 2-byte entries (byte +1 + 92, halved, is the image; 0 ends the display, -1 loops) read by hud_count_show_n / hud_count_update / hud_count_tick."
+desc = "Per HUD count display kind (0x800F99B4, 1-10; entry 0 is not a pointer), a pointer to its list of 2-byte entries (byte +1 + 92, halved, is the image; 0 ends the display, -1 loops) read by hud_count_show_n / hud_count_update / hud_count_message_tick."
 status = "guess"
 values = "kind: 1 pin count, 4 hold, 6 count-out, 9 the bell (others unnamed)"
 
@@ -217,7 +217,7 @@ status = "likely"
 addr = 0x800E3270
 name = "A_LYING_ANIM_LIST"
 type = "s16"
-desc = "A_LYING_ANIMS from pose 7 on, walked as a zero-ended list of the lying animations by dazed_turn_target and lying_anim_settle. (type: s16[])"
+desc = "A_LYING_ANIMS from pose 7 on, walked as a zero-ended list of the lying animations by lying_anim_check and lying_anim_settle. (type: s16[])"
 part_of = "0x800E3262 + 0xE"
 status = "likely"
 
@@ -461,7 +461,7 @@ values = "index: digit 0-9, 10 colon"
 addr = 0x800E7DF8
 name = "A_HUD_PIN_NODE"
 type = "ModelNode"
-desc = "Render node (220 bytes) of the pin count number (1-3), built in hud_init, drawn by hud_count_show (hud_text) and animated by the HUD counts tick (hud_popup_animate); as No Mercy A_HUD_PIN_NODE."
+desc = "Render node (220 bytes) of the pin count number (1-3), built in match_hud_init, drawn by hud_count_show (hud_text) and animated by the HUD counts tick (hud_popup_animate); as No Mercy A_HUD_PIN_NODE."
 status = "likely"
 
 [[data]]
@@ -491,7 +491,7 @@ status = "likely"
 addr = 0x800E7FB8
 name = "A_HUD_PIN_SPRITES"
 type = "u8[3][44]"
-desc = "Pin count number sprite records (44 bytes each) for counts 1, 2, 3 (files 568-570, palette 567), allocated in hud_init and freed in hud_free_nodes."
+desc = "Pin count number sprite records (44 bytes each) for counts 1, 2, 3 (files 568-570, palette 567), allocated in match_hud_init and freed in hud_free_nodes."
 status = "likely"
 
 [[data]]
@@ -506,14 +506,14 @@ status = "likely"
 addr = 0x800E8040
 name = "A_HUD_PIN_SHADOW_SPRITES"
 type = "u8[3][44]"
-desc = "Pin count shadow sprite records (44 bytes each) for counts 1, 2, 3 (files 564-566, palette 563), allocated in hud_init and freed in hud_free_nodes."
+desc = "Pin count shadow sprite records (44 bytes each) for counts 1, 2, 3 (files 564-566, palette 563), allocated in match_hud_init and freed in hud_free_nodes."
 status = "likely"
 
 [[data]]
 addr = 0x800E80C8
 name = "A_CO_NODES"
 type = "ModelNode[2]"
-desc = "The count-out digit render nodes, tens then ones (220 bytes apart, ones at 0x800E81A4), built in hud_init and drawn by hud_countout_number / the counts tick."
+desc = "The count-out digit render nodes, tens then ones (220 bytes apart, ones at 0x800E81A4), built in match_hud_init and drawn by hud_countout_number / the counts tick."
 status = "likely"
 
 [[data]]
@@ -544,7 +544,7 @@ status = "likely"
 addr = 0x800E8280
 name = "A_CO_SHADOW_NODES"
 type = "ModelNode[2]"
-desc = "The count-out digit shadow render nodes, tens then ones (220 apart, ones at 0x800E835C), built in hud_init."
+desc = "The count-out digit shadow render nodes, tens then ones (220 apart, ones at 0x800E835C), built in match_hud_init."
 status = "likely"
 
 [[data]]
@@ -575,7 +575,7 @@ status = "likely"
 addr = 0x800E8438
 name = "A_CO_SPRITES"
 type = "u8[2][10][44]"
-desc = "Count-out digit sprite records (44 bytes each), digits 0-9 for the tens then (at +440, 0x800E85F0) the ones, both from files 581-590 with palette 567; allocated in hud_init, freed in hud_free_nodes."
+desc = "Count-out digit sprite records (44 bytes each), digits 0-9 for the tens then (at +440, 0x800E85F0) the ones, both from files 581-590 with palette 567; allocated in match_hud_init, freed in hud_free_nodes."
 status = "likely"
 
 [[data]]
@@ -590,7 +590,7 @@ status = "likely"
 addr = 0x800E87A8
 name = "A_CO_SHADOW_SPRITES"
 type = "u8[2][10][44]"
-desc = "Count-out digit shadow sprite records (44 bytes each), tens then (at +440, 0x800E8960) ones, files 571-580 with palette 563; allocated in hud_init, freed in hud_free_nodes."
+desc = "Count-out digit shadow sprite records (44 bytes each), tens then (at +440, 0x800E8960) ones, files 571-580 with palette 563; allocated in match_hud_init, freed in hud_free_nodes."
 status = "likely"
 
 [[data]]
@@ -621,7 +621,7 @@ values = "0 tens x, 1 ones x (two digits), 2 lone-digit x"
 addr = 0x800E8B28
 name = "A_HUD_MSG_NODE"
 type = "ModelNode"
-desc = "Render node of the slide-in HUD message started by hud_message_show (kind 0 from hud_submission_message, 1 from hud_near_fall_message), drawn white with A_HUD_MSG_SPRITES and animated by hud_count_message_tick; built in match_hud_init."
+desc = "Render node of the slide-in HUD message started by hud_message_show (kind 0 from hud_rope_break_message, 1 from hud_near_fall_message), drawn white with A_HUD_MSG_SPRITES and animated by hud_count_message_tick; built in match_hud_init."
 status = "likely"
 
 [[data]]
@@ -636,7 +636,7 @@ status = "likely"
 addr = 0x800E8C08
 name = "A_HUD_MSG_SHADOW_NODE"
 type = "ModelNode"
-desc = "Second (shadow) render node of the HUD message, drawn with A_HUD_MSG_SHADOW_SPRITES in white or (0, 87, 255) during the slide; its display pointer is at +0x14 (0x800E8C1C). Not contiguous with A_HUD_MSG_NODE (224 bytes after it)."
+desc = "Second (shadow) render node of the HUD message, drawn with A_HUD_MSG_SHADOW_SPRITES in white during the slide and its fade (steps 0-23), then (0, 87, 255) at alpha 0; its display pointer is at +0x14 (0x800E8C1C). Not contiguous with A_HUD_MSG_NODE (224 bytes after it)."
 status = "likely"
 
 [[data]]
@@ -659,7 +659,7 @@ name = "A_HUD_MSG_KIND"
 type = "s16"
 desc = "The HUD message showing (0 or 1; hud_message_show ignores 2 and up), selecting the sprite in A_HUD_MSG_SPRITES / A_HUD_MSG_SHADOW_SPRITES; 0 at HUD init."
 status = "likely"
-values = "0 the rope-break message (hud_submission_message), 1 the near-fall message (hud_near_fall_message)"
+values = "0 the rope-break message (hud_rope_break_message), 1 the near-fall message (hud_near_fall_message)"
 
 [[data]]
 addr = 0x800E8D9A
@@ -820,7 +820,7 @@ status = "likely"
 addr = 0x800E9D40
 name = "A_PANEL_SLOTS"
 type = "u8[4][12]"
-desc = "Each HUD panel's 12-byte record (No Mercy's function-local A_SLOT 0x80154638): +0 place in bits 0-1 and the spirit rise / fall marker in bits 6-7, +1 badge blink counter, +2 bounce phase, +3 marker frames left, s16 +4 spirit shown, s16 +6 SPECIAL frames left, s16 +8 / +10 x / y; set up by hud_layout, used by hud_panels_draw and hud_panel_copy_template."
+desc = "Each HUD panel's 12-byte record (No Mercy's function-local A_SLOT 0x80154638): +0 place in bits 0-1 and the spirit rise / fall marker in bits 6-7, +1 badge blink counter, +2 bounce phase, +3 marker frames left, s16 +4 spirit shown, s16 +6 finisher-mode frames left, s16 +8 / +10 x / y; set up by hud_layout, used by hud_panels_draw and hud_panel_copy_template."
 status = "likely"
 values = "+0 bits 0-1 panel place: 0 top left, 1 bottom left, 2 top right, 3 bottom right (bit 1 = right side); +0 bits 6-7 marker: 0x40 spirit rose, 0x80 fell"
 
@@ -843,7 +843,7 @@ status = "likely"
 addr = 0x800EA0E0
 name = "A_PANEL_PAIRS"
 type = "u32[4][2]"
-desc = "Each slot's panel texture pointer pair (image, palette): cleared then loaded by match_hud_init (file 638 / palette 629 for an empty slot, else portrait 632 + n), the template copied into its image by hud_panel_copy_template, its palette overwritten by hud_panels_draw; as No Mercy's A_PANEL_PAIRS."
+desc = "Each slot's panel texture pointer pair (image, palette): cleared then loaded by match_hud_init (file 638 / palette 629 for an empty slot, else panel image 632 + a byte picked by the slot's A_SLOT_PAD_IN from the table 0x800E2C3C (slots 0-1, only slot 0 in singles) or 0x800E2C44 (the other slots)), the template copied into its image by hud_panel_copy_template, its palette overwritten by hud_panels_draw; as No Mercy's A_PANEL_PAIRS."
 status = "likely"
 
 [[data]]
@@ -915,14 +915,14 @@ status = "likely"
 addr = 0x800EA758
 name = "A_MARK_NODES"
 type = "ModelNode[4]"
-desc = "Per-slot HUD render node (220 bytes each) of the marker sprite A_MARK_SPRITES (shown while the illegal man may be in the ring); built by hud_init and drawn by hud_panels_draw (step 6), display-record word at +0x14 (A_MARK_NODE_DISP)."
+desc = "Per-slot HUD render node (220 bytes each) of the marker sprite A_MARK_SPRITES (shown while the illegal man may be in the ring); built by match_hud_init and drawn by hud_panels_draw (step 6), display-record word at +0x14 (A_MARK_NODE_DISP)."
 status = "likely"
 
 [[data]]
 addr = 0x800EA76C
 name = "A_MARK_NODE_DISP"
 type = "u32"
-desc = "A_MARK_NODES + 0x14: slot 0's marker node display-record pointer (+220 per slot), shown 8 frames in 16 while apron_walk_dpad holds and hidden otherwise, and hidden by hud_layout."
+desc = "A_MARK_NODES + 0x14: slot 0's marker node display-record pointer (+220 per slot), shown 8 frames in 16 while illegal_man_may_be_in_ring holds and hidden otherwise, and hidden by hud_panels_hide."
 part_of = "0x800EA758 + 0x14"
 status = "likely"
 
@@ -938,28 +938,28 @@ status = "likely"
 addr = 0x800EAAC8
 name = "A_MARK_SPRITES"
 type = "u8[4][44]"
-desc = "Per-slot sprite records (44 bytes each) of the marker shown while the illegal man may be in the ring, allocated in hud_init and bound to the icon pair 0x800EA748 for slots whose 0x8007E8B0 word is > 0, drawn into A_MARK_NODES, freed by hud_free."
+desc = "Per-slot sprite records (44 bytes each) of the marker shown while the illegal man may be in the ring, allocated in match_hud_init and bound to the icon pair 0x800EA748 for slots whose 0x8007E8B0 word is > 0, drawn into A_MARK_NODES, freed by hud_free_nodes."
 status = "likely"
 
 [[data]]
 addr = 0x800EAC58
 name = "A_BLINK_SPRITE"
 type = "u8[44]"
-desc = "One HUD sprite record bound by hud_init to the icon pair 0x800EA750 on node 0x800EAB78 and drawn once at (64, 24) scale 2 x 1; that node's display record (word 0x800EAB8C) is blinked by hud_draw_all; freed (once per slot pass) by hud_free."
+desc = "One HUD sprite record bound by match_hud_init to the icon pair 0x800EA750 on node 0x800EAB78 and drawn once at (64, 24) scale 2 x 1; that node's display record (word 0x800EAB8C) is blinked by hud_draw_all; freed (once per slot pass) by hud_free_nodes."
 status = "likely"
 
 [[data]]
 addr = 0x800EAC88
 name = "A_BAR_NODES"
 type = "ModelNode[4]"
-desc = "Per-slot HUD render node (220 bytes) of the spirit bar sprite A_BAR_SPRITES; built by hud_init, drawn by hud_panels_draw step 5 with length spirit * 0.5 + bounce; display word at +0x14 (A_BAR_NODE_DISP)."
+desc = "Per-slot HUD render node (220 bytes) of the spirit bar sprite A_BAR_SPRITES; built by match_hud_init, drawn by hud_panels_draw step 5 with length spirit * 0.5 + bounce; display word at +0x14 (A_BAR_NODE_DISP)."
 status = "likely"
 
 [[data]]
 addr = 0x800EAC9C
 name = "A_BAR_NODE_DISP"
 type = "u32"
-desc = "A_BAR_NODES + 0x14: slot 0's spirit-bar node display-record pointer (+220 per slot), shown by hud_panels_draw with the panel frame and hidden by hud_layout."
+desc = "A_BAR_NODES + 0x14: slot 0's spirit-bar node display-record pointer (+220 per slot), shown by hud_panels_draw with the panel frame and hidden by hud_panels_hide."
 part_of = "0x800EAC88 + 0x14"
 status = "likely"
 
@@ -967,21 +967,21 @@ status = "likely"
 addr = 0x800EAFF8
 name = "A_BAR_SPRITES"
 type = "u8[4][44]"
-desc = "Per-slot spirit bar sprite records (44 bytes), allocated in hud_init, drawn into A_BAR_NODES by hud_panels_draw, freed by hud_free."
+desc = "Per-slot spirit bar sprite records (44 bytes), allocated in match_hud_init, drawn into A_BAR_NODES by hud_panels_draw, freed by hud_free_nodes."
 status = "likely"
 
 [[data]]
 addr = 0x800EB0C0
 name = "A_TEXT_LAYER_NODE_DL"
 type = "u32"
-desc = "Field +0x10 of the text layer's screen node (0x800EB0B0): the display list it draws, published each frame by results_page_draw from A_TEXT_LAYER_DLS and cleared by match_texts_free."
+desc = "Field +0x10 of the text layer's screen node (0x800EB0B0): the display list it draws, published each frame by text_layer_draw from A_TEXT_LAYER_DLS and cleared by match_texts_free."
 status = "likely"
 
 [[data]]
 addr = 0x800EB18C
 name = "A_TEXT_LAYER_DLS"
 type = "u32[3]"
-desc = "The text layer's three 8192-byte display-list buffers (heap pointers) allocated by text_layer_build, cycled by the list index 0x800E2E9A in results_page_draw and freed by match_texts_free."
+desc = "The text layer's three 8192-byte display-list buffers (heap pointers) allocated by text_layer_build, cycled by the list index 0x800E2E9A in text_layer_draw and freed by match_texts_free."
 status = "likely"
 
 [[data]]
@@ -1004,7 +1004,7 @@ status = "likely"
 addr = 0x800EB1A8
 name = "A_BANNER_NAME"
 type = "s16"
-desc = "A_BANNER_REC + 0xC: the slot whose name the banner shows (results_page_text opens the panel while >= 0 and drops it to -1 after 3 frames' age); banner_text_set compares against it."
+desc = "A_BANNER_REC + 0xC: the slot whose name the banner shows (banner_text_draw opens the panel while >= 0 and drops it to -1 after 3 frames' age); banner_text_set compares against it."
 part_of = "0x800EB19C + 0xC"
 status = "likely"
 values = "-1 none; 0-3 the slot shown; 4 the previous text was just released, the name is made on a later call (No Mercy's banner_name::Released is 0x1000)"
@@ -1013,7 +1013,7 @@ values = "-1 none; 0-3 the slot shown; 4 the previous text was just released, th
 addr = 0x800EB1AC
 name = "A_TEXT_B_REC"
 type = "u8[16]"
-desc = "The text layer's second text record, the end-of-match result message: +0 palette (-1 hidden, 0 once results_screen made it), +2 align 1, +4 x 240, +6 y 140, +8 text handle, +0xC the string buffer pointer; drawn by results_page_draw while A_TEXT_B_SHOW >= 0."
+desc = "The text layer's second text record, the end-of-match result message: +0 palette (-1 hidden, 0 once results_screen made it), +2 align 1, +4 x 240, +6 y 140, +8 text handle, +0xC the string buffer pointer; drawn by text_layer_draw while A_TEXT_B_SHOW >= 0."
 status = "likely"
 values = "+0: -1 hidden, 0 shown"
 
@@ -1045,21 +1045,21 @@ status = "likely"
 addr = 0x800EB1BC
 name = "A_TEXT_LAYER_DRAWN"
 type = "s16"
-desc = "Set to 1 by results_page_draw when it draws the second record and 0 by text_layer_build; while set results_page_draw stops rebuilding the layer's list."
+desc = "Set to 1 by text_layer_draw when it draws the second record and 0 by text_layer_build; while set text_layer_draw stops rebuilding the layer's list."
 status = "likely"
 
 [[data]]
 addr = 0x800EB1BE
 name = "A_TEXT_B_SHOW"
 type = "s16"
-desc = "Second text record switch: -1 off (text_layer_build); results_screen stores its health_gap argument here (>= 0) once, which both stops it rebuilding the message and makes results_page_draw draw it each frame."
+desc = "Second text record switch: -1 off (text_layer_build); results_screen stores its health_gap argument here (>= 0) once, which both stops it rebuilding the message and makes text_layer_draw draw it each frame."
 status = "likely"
 
 [[data]]
 addr = 0x800EB1D0
 name = "A_PAUSE_NODE_DL"
 type = "u32"
-desc = "Field +0x10 of the pause menu's screen node (0x800EB1C0): the display list it draws (this frame's buffer from 0x800EB29C, set by pause_menu_update), cleared by match_hud_free."
+desc = "Field +0x10 of the pause menu's screen node (0x800EB1C0): the display list it draws (this frame's buffer from 0x800EB29C, set by pause_menu_update), cleared by pause_menu_free."
 status = "likely"
 
 [[data]]
@@ -1109,7 +1109,7 @@ status = "likely"
 addr = 0x800EB420
 name = "A_COMBO_HITS_LEFT"
 type = "s16[4]"
-desc = "Per slot: strike-combo hits left, set to 10 (flags78 SPECIAL) or 6 at the combo start in state 0x4B and counted down per strike; read by the defender's state, the counter check, the meter (x 10) and the HUD. First of seven s16[4] per-slot combo tables (0x800EB420-0x800EB457)."
+desc = "Per slot: strike-combo hits left, set to 10 (flags78 FinisherMode) or 6 at the combo start in state 0x4B and counted down per strike; read by the defender's state, the counter check, the meter (x 10) and the HUD. First of seven s16[4] per-slot combo tables (0x800EB420-0x800EB457)."
 status = "likely"
 
 [[data]]
@@ -1173,7 +1173,7 @@ status = "likely"
 addr = 0x800EB472
 name = "A_NO_RESULTS"
 type = "s16"
-desc = "Set to 1 by match_abandon (0x800B8C94) so the end phase skips copying the results bytes; cleared by match_tick phase 0."
+desc = "Set to 1 by match_abort_draw (0x800B8C94) so the end phase skips copying the results bytes; cleared by match_tick phase 0."
 status = "likely"
 
 [[data]]
@@ -1208,14 +1208,14 @@ status = "likely"
 addr = 0x800EB600
 name = "A_LOCKUP_ATT_FACING"
 type = "s32[4]"
-desc = "Per slot, the attacker's lock-up facing, set by grapple_anim_attacker, given to the attacker at the end of the lock-up turn (states 0x45 / 0x47 / apron grapple) and read by grapple_defender_anim to derive the defender's facing."
+desc = "Per slot, the attacker's lock-up facing, set by grapple_anim_attacker, given to the attacker at the end of the lock-up turn (states 0x45 / 0x47 / 0x8B) and read by grapple_defender_anim to derive the defender's facing."
 status = "likely"
 
 [[data]]
 addr = 0x800EB610
 name = "A_LOCKUP_DEF_FACING"
 type = "s32[4]"
-desc = "Per slot, the defender's lock-up facing to reach (the attacker's turned half round, or the same for a rear hold), set by grapple_defender_anim and given to the defender at the end of the turn (states 0x46 / 0x48 / apron grapple)."
+desc = "Per slot, the defender's lock-up facing to reach (the attacker's turned half round, or the same for a rear hold), set by grapple_defender_anim and given to the defender at the end of the turn (states 0x46 / 0x48 / 0x8C)."
 status = "likely"
 
 [[data]]
@@ -1236,14 +1236,14 @@ status = "likely"
 addr = 0x800EB630
 name = "g_rng_match_state"
 type = "u32"
-desc = "The match RNG state (s = s * 0x5D588B65 + inc), seeded from rng_main by rng_match_seed."
+desc = "The match RNG state (s = s * 0x5D588B65 + inc), seeded from rng_main by rng_seed_match."
 status = "likely"
 
 [[data]]
 addr = 0x800EB634
 name = "g_rng_match_inc"
 type = "u32"
-desc = "The match RNG increment (odd: rng_main | 1), seeded by rng_match_seed and read by rng_match."
+desc = "The match RNG increment (odd: rng_main | 1), seeded by rng_seed_match and read by rng_match."
 status = "likely"
 
 [[data]]
@@ -1430,7 +1430,7 @@ name = "A_HUD_CAPTION_KIND"
 type = "s8"
 desc = "The HUD count display's kind (0 none), set by hud_count_show_n and its written-out copies, cleared by hud_count_reset; indexes the per-kind lists 0x800E2CF4 / 0x800E2D58."
 status = "likely"
-values = "0 none; 1 pin count (hud_count_show_1); 2 near fall (hud_near_fall_message); 6 count-out (hud_count_show_6); 8 rope break (hud_submission_message)"
+values = "0 none; 1 pin count (hud_count_show_1); 2 near fall (hud_near_fall_message); 6 count-out (hud_count_show_6); 8 rope break (hud_rope_break_message)"
 
 [[data]]
 addr = 0x800F99B5
@@ -1450,7 +1450,7 @@ status = "likely"
 addr = 0x800F9A9C
 name = "A_PLAY_LOCK"
 type = "s16"
-desc = "Set to 1 by match_hud_init and with A_RESULT_SHOWN by the result message, cleared at frame 24 of the opening banner (rv_hud_bars.cpp); while set match_frame takes no pause and picks no music (No Mercy's A_PLAY_LOCK in the same places)."
+desc = "Set to 1 by match_hud_init and with A_RESULT_SHOWN by the result message, cleared at frame 24 of the opening banner (rv_hud_bars.cpp); while set match_run takes no pause and picks no music (No Mercy's A_PLAY_LOCK in the same places)."
 status = "likely"
 
 [[data]]
@@ -1471,7 +1471,7 @@ status = "likely"
 addr = 0x800F9AA2
 name = "A_HUD_CAPTIONS_ON"
 type = "s16"
-desc = "The HUD count display option: 1 at match_hud_init with fewer than 3 panels and byte 0x8007EF2E clear, else 0; pause-menu row 4 toggles it (^ 1) with 0x8007EF2E; hud_count_show_* start a sequence only while set (else hud_count_reset), and hud_count_draw (rv_hud_bars.cpp) places the count at (x, 52) when set, else (x - 160, 16)."
+desc = "The HUD count display option: 1 at match_hud_init with fewer than 3 panels and byte 0x8007EF2E clear, else 0; pause-menu row 4 toggles it (^ 1) with 0x8007EF2E; hud_count_show_* start a sequence only while set (else hud_count_reset), and hud_countout_digit_popup (rv_hud_bars.cpp) places the count-out digits at (x, 52) when set, else (x - 160, 16)."
 status = "guess"
 
 [[data]]
@@ -1492,7 +1492,7 @@ status = "likely"
 addr = 0x800F9AFA
 name = "A_PANELS_ON"
 type = "s16"
-desc = "Nonzero when the wrestler panels may be drawn: cleared by match_hud_init and hud_message_set (0x800942F0), set at frame 24 of the opening banner; hud_panels_tick shows the panels only while it is set and A_OPT_HUD_OFF is 0 (No Mercy's A_PANELS_ON)."
+desc = "Nonzero when the wrestler panels may be drawn: cleared by match_hud_init and results_screen (0x80097EF4), set at frame 24 of the opening banner; hud_draw_all (0x800942F0) shows the panels only while it is set and A_OPT_HUD_OFF is 0 (No Mercy's A_PANELS_ON)."
 status = "likely"
 
 [[data]]
@@ -1558,7 +1558,7 @@ status = "likely"
 addr = 0x800F9B78
 name = "A_COMBO_METER"
 type = "s16[4]"
-desc = "Per slot strike-combo meter, kept in 30..200: apply_damage moves it by the move's bytes 28 (attacker) / 29 (defender), wrestler_reset sets 30, the combo (state 0x4B) takes meter / 10 as its hits and strike_combo_meter sets it to 10 x the hits left."
+desc = "Per slot strike-combo meter, kept in 30..200: apply_damage moves it by the move's bytes 28 (attacker) / 29 (defender), wrestler_reset sets 30, the combo (state 0x4B) stores meter / 10 as its hits but overwrites that at once with 10 or 6, and strike_combo_meter sets the meter to 10 x the hits left."
 status = "likely"
 
 [[data]]
@@ -1570,10 +1570,11 @@ status = "guess"
 
 [[data]]
 addr = 0x800F9D08
-name = "A_TRIP_COUNT"
+name = "A_HOP_COUNT"
 type = "s16[4]"
-desc = "Per slot, trips (state 0x1A) since the wrestler last stood or went down: state_1A_runner_hop_over adds one on going back to the run (with it above 0 a different flags86 mask), state_01_standing and state_2C_lying_down clear it."
+desc = "Per slot, hops over a ducking wrestler (state 0x1A) since the wrestler last stood or went down: state_1A_runner_hop_over adds one on going back to the run (with it above 0 a different flags86 mask), state_01_standing and state_2C_lying_down clear it."
 status = "guess"
+notes = "Renamed from A_TRIP_COUNT (2026-12-24): state 0x1A hops over a ducking wrestler; nobody trips."
 
 [[data]]
 addr = 0x800FABD4
@@ -1638,7 +1639,7 @@ status = "likely"
 addr = 0x800FADC6
 name = "A_REBOUND_COUNT"
 type = "s16[4]"
-desc = "Per slot, the rope rebounds in the current run: +1 at each rope rebound (state 0x04, 0x8009EDBC), first rebound only allows the rebound reversal, cleared by the tripped state, the run's other ends and the slot reset."
+desc = "Per slot, the rope rebounds in the current run: +1 at each rope rebound (state 0x04, 0x8009EDBC), first rebound only allows the rebound reversal, cleared by the first hop over a ducking wrestler (state 0x1A), when a whipped runner starts to run (state 0x0C) and by the slot reset."
 status = "likely"
 
 [[data]]

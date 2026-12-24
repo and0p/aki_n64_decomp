@@ -259,7 +259,15 @@ def function(img, namer, key):
             if k == "fmem" and m.startswith("l") and 0x80000000 <= full < 0x80000000 + len(img.data) - 8:
                 note += " = %r" % (img.f64(full) if info["dbl"] else img.f32(full))
         if k == "lui" and (0x3F00 <= info["imm"] < 0x4800 or 0xBF00 <= info["imm"] < 0xC800):
-            note = "(f32 %r)" % struct.unpack(">f", struct.pack(">I", info["imm"] << 16))[0]
+            bits = info["imm"] << 16
+            for q in range(pc + 4, min(pc + 40, addr + size), 4):  # an ori below may add the low half
+                x = img.u32(q)
+                if x >> 26 == 0xD and (x >> 21) & 31 == info["rt"]:
+                    bits |= x & 0xFFFF
+                    break
+                if x >> 26 == 0xF and (x >> 16) & 31 == info["rt"]:
+                    break
+            note = "(f32 %r)" % struct.unpack(">f", struct.pack(">I", bits))[0]
         # Track constant registers: lui sets one, addiu / ori from a known one sets its target,
         # anything else that writes a register forgets it; calls forget the caller-saved ones.
         op = w >> 26

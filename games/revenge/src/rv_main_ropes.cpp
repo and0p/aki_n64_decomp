@@ -1,5 +1,5 @@
-// rv_main_ropes.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_ropes.cpp; checked against the
-// machine code only.
+// rv_main_ropes.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_ropes.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -57,7 +57,8 @@ void ropes_follow_limbs() {
 // record (40 bytes, 0x8005A1A0 + 120 x group + 40 x rope; rope 0 bottom, 2 top): +0 s16 kind, +2 s16 frames,
 // +4 f32 along, +8 / +12 f32 vertical / outward displacement, +20 / +24 their targets, +32 / +36 their steps.
 // The displacement starts at half the target (the asm stores the halved constant), and the step is
-// (target - displacement) / frames with a single-precision divide (div.s), not No Mercy's multiply by (f32)(1 / frames).
+// (target - displacement) / frames with a single-precision divide (div.s), not No Mercy's multiply by (f32)(1 /
+// frames).
 static void rope_push_set(u32 rec, s32 kind, s16 frames, f32 along, f32 out, f32 up) {
     f32 fr = (f32)frames;
     mem_wf32(rec + 20, up);                 // vertical target
@@ -174,9 +175,11 @@ void ring_rope_push(s32 kind, s32 side, f32 along) {
     }
 }
 
-// N64 0x80010D2C: builds the ring's ropes. For each side 0-3: ring_rope_push(11, side, 0) resets its group's
-// records; node_init(node, 4, 0, 0, 230) on node 0x80059D90 + 220 x side; the node's local matrix (+28) = itself x
-// a turn of 90 x side degrees about y; rope_build_side(side); node_tree_update(node) (No Mercy's node_tree_update);
+// N64 0x80010D2C: builds the ring's ropes. For each side 0-3: ring_rope_push(11, side, 0) resets the
+// records of rope group 0x80036D28[side] (0, 3, 2, 1, so for 1 and 3 not the group built in the same pass; all four
+// are reset by the end); node_init(node, 4, 0, 0, 230) on group `side`'s node 0x80059D90 + 220 x side; the node's local
+// matrix (+28) = itself x a turn of 90 x side degrees about y; rope_build_side(side); node_tree_update(node) (No
+// Mercy's node_tree_update);
 // and the side's three holders (0x8005A380, s16 slot / s16 limb per rope, 12 bytes a side) are cleared to -1, 0.
 // No Mercy: ropes_build (0x80022B98). No arena argument and no rope style: rope_build_side takes the side only.
 void ropes_build() {
@@ -284,7 +287,8 @@ u32 barrier_side_get(s32 q) {
     return mem_u32(0x8005A3B0 + 4u * ((u32)q & 3));  // u32[4]: barrier side words (No Mercy's A_BARRIER)
 }
 
-// N64 0x8000FAF8: builds rope side `side`'s render node (0x80059D90 + 220 x side): 1344 bytes of vertices (+12, 84
+// N64 0x8000FAF8: builds the render node (0x80059D90 + 220 x side) of rope group `side` (not a ring side: the group
+// of ring side s is 0x80036D28[s], which is 0, 3, 2, 1): 1344 bytes of vertices (+12, 84
 // of 16 bytes) and a 512-byte display list (+16, rope_dl). Six draw records, one per segment between the seven
 // stations: node +20 is cleared and node_attach_display(node, 0) makes a new record, which goes on the draw list;
 // record +0 = 1, +44 = 24 vertices, +46 = 0, centre x (+12) = -187 + 74 i, y (+16) = 180, +48 = vertices + 192 i.
@@ -385,8 +389,8 @@ void rope_pull_to(s16 side, s16 rope, s32 kind, s32 frames, f32 along, f32 out, 
 
 // N64 0x80011264: frees the four rope nodes' vertices (+12) and display lists (+16) (nodes 0x80059D90 + 220 i)
 // and clears both words.
-// No Mercy: rope_side_free (0x80022098). Takes no node: it loops over all four rope nodes itself (No Mercy frees
-// the one node it is given).
+// No Mercy: ropes_free (0x800230E4). Same loop over the four nodes; No Mercy calls rope_side_free (0x80022098) on
+// each, here its body is inlined.
 void ropes_free() {
     u32 node = 0x80059D90;  // the rope nodes, 220 bytes each
     for (u32 i = 0; i < 4; i++) {
@@ -398,12 +402,14 @@ void ropes_free() {
     }
 }
 
-// N64 0x80011334: for each of the four ring sides, compares two corner points (+-280, 0, +-280) with
-// view_x_less and stores 5 in 0x8005A3B0[side] when it returns nonzero, else 0.
+// N64 0x80011334: for each edge of the 280 square, compares its two corner points (+-280, 0, +-280) with
+// view_x_less and stores 5 in 0x8005A3B0[side] when it returns nonzero, else 0. `side` is the diagonal quadrant of
+// node_draw_mode_pick (0 +x, 1 +z, 2 -z, 3 -x, in drawn coordinates: world x negated), not a ring_side number.
 // - side 0: a = (280, 0, 280),   b = (280, 0, -280)
 // - side 1: a = (-280, 0, 280),  b = (280, 0, 280)
 // - side 2: a = (280, 0, -280),  b = (-280, 0, -280)
 // - side 3: a = (-280, 0, -280), b = (-280, 0, 280)
+// No Mercy: barrier_update (0x800231A4).
 void barrier_update() {
     // view_x_less takes N64 addresses of two f32[3]; the original passes its stack frame (a = sp+16,
     // b = sp+32). The decomp uses host-only RDRAM scratch above the 4 MB the game uses (16 bytes apart, as on the
@@ -413,7 +419,7 @@ void barrier_update() {
     mem_wf32(b + 4, 0.0f);
     mem_wf32(a + 4, 0.0f);
     for (u32 side = 0; side < 4; side++) {
-        u32 out = 0x8005A3B0u + 4 * side;  // s32[4]: per ring side
+        u32 out = 0x8005A3B0u + 4 * side;  // s32[4]: per quadrant
         if (side == 1) {
             mem_wf32(b + 0, 280.0f); mem_wf32(b + 8, 280.0f); mem_wf32(a + 0, -280.0f); mem_wf32(a + 8, 280.0f);
         } else if (side == 0) {

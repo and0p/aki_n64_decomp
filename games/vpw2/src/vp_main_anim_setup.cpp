@@ -193,7 +193,7 @@ void mtx_mul_point_xz(u32 m, f32 x, f32 y, f32 z, u32 ox, u32 oz) {
     mem_wf32(oz, a + mem_f32(m + 56));
 }
 
-// mtx_mul_point_xz (0x80010F04) with the outputs on the host (stack locals in the original: model_shadows_place):
+// mtx_mul_point_xz (0x80010F04) with the outputs on the host (stack locals in the original: limb_shadows_place):
 // the same operations. Not a separate original function (no N64 tag).
 void mtx_mul_point_xz(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oz) {
     f32 a = mem_f32(m + 0) * x;
@@ -425,9 +425,9 @@ void model_part_bounds(s16 slot) {
 // N64 0x80011CFC: poses wrestler `slot`'s model for `frame` of `anim`. `pos` is the position, with the facing
 // (s32, 4096ths of a turn) in the word right after it; `look` is the N64 address of the head look (0 none); the
 // low byte of `a5` is the mode.
-// No Mercy: model_animate (0x80012130) (not given as this function's pair; same steps). No carried-wrestler height
-// and no tilts here: the body matrix is the yaw and translation only; facing + 2048 is added as f32; the head look
-// writes joint 5; the world points are for joints 1-19 (No Mercy 1-22 without 20 and 21).
+// No Mercy: model_animate (0x80012130), same steps. No cage-shake height offset (No Mercy's 0x800A9352, for the slot
+// on the cage wall) and no tilts here: the body matrix is the yaw and translation only; facing + 2048 is added as
+// f32; the head look writes joint 5; the world points are for joints 1-19 (No Mercy 1-22 without 20 and 21).
 // - yaw = -((f32)facing + 2048) x 0.087890625 (in f64, rounded to f32).
 // - Another animation than the stream's: stream frame = -1, anim_hand_pose_set(slot, 0), frame = 0.
 // - Frame 0 with the stream's frame not 0: same_anim (+1), anim_stream_open, ropes_release_all, stream anim = anim;

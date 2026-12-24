@@ -389,7 +389,7 @@ enum Bits : u16 {
     Held = 0x80,            // The defender side of a pin, ground hold, carry or hold from behind (states 0x45 / 0x4B, 0x49, 0x82, 0x80).
     InHold = 0xC0,          // Group: either side of a pin / hold / carry / hold from behind. Tested whole far more often than either bit.
     BreakUpTarget = 0x100,  // Set together with Holding / Held by pins (0x44/0x45/0x4A/0x4B), ground holds (0x48/0x49) and carries (0x81/0x82), not by the hold from behind. Its only test: hit_candidates kind 20 (state_29_break_up / 0x2A, a third wrestler breaking up a pin or hold) requires it (include 0x100, exclude 0x205).
-    RearHold = 0x200,       // Set with Holding / Held off the apron by the hold-from-behind pair (state_7F_rear_hold 0x240, state_80_rear_held 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it.; was RearLift until 2026-12-21
+    RearHold = 0x200,       // Set with Holding / Held off the apron by the hold-from-behind pair (state_7F_rear_hold 0x240, state_80_rear_held 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it.; was RearHold until 2026-12-21
     NoPartnerSave = 0x400,  // Set on both sides of a hold whose move record has flag 0x08 (nm_hold MF_HOLD_FLAGS80). Read through partner_flags80: while the partner is in such a hold the tag partner is not let in to break it up (wrestler_may_act, the tag entry check, state_95's C-up step back, the AI tag-in check).
 };
 }  // namespace flags80
@@ -433,7 +433,7 @@ enum Bits : u16 {
     Beaten = 0x800,          // Done for: a give-up that was not a fall, a TKO stop (tko_flags 0x40), or the end of a cut under a guest referee. The next down is the longest (last_damage 180, no roll for the dazed get-up), the HUD shows its badge, the guest referee can call the bout on it. Kept only into the down state (0x31).
     Fouled = 0x1000,         // Committed an illegal strike under a guest referee (match type 0x80000); the referee's C-left disqualifies it.
     FoulVictim = 0x2000,     // The target of that illegal strike.
-    AltDamage = 0x4000,      // The last hit used the move's alternate damage (hit_move.move_check matched hit_move_anim2_prev); a hit while down then resets the time down in full.
+    AltDamage = 0x4000,      // The last hit used the move's alternate damage (hit_move.move_check matched hit_move_record_id_prev); a hit while down then resets the time down in full.
     LeavingArea = 0x8000,    // Going through a door to another area (area_change); the pause and other checks wait while any wrestler has it; cleared on arrival.
 };
 }  // namespace flags8c

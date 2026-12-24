@@ -64,7 +64,7 @@ SEGMENTS = {
     "revenge": dict(main_rom_end=0x03C770, ovl=("ovl_b", 0x80090000, 0x0834A0, 0x0DAC50, 0x800FAFA0),
                     rom="WCW-nWo Revenge (USA).z64", sha1="e1711a2511394b9357b5f1ac8ca5cc17bd674836"),
     "wm2000": dict(main_rom_end=0x04C0C0, ovl=("ovl_d", 0x800E1B90, 0x0D2720, 0x144AA0, 0x8016F170),
-                   rom="WWF WrestleMania 2000 (U) (V1.2).z64", sha1="d7d1fad473fef9b61fe5f8273c975ee7c603a51b"),
+                   rom="WWF WrestleMania 2000 (USA).z64", sha1="442d417a52ed672ca1a47e7261a5414debb1e27a"),
     "nomercy": dict(main_rom_end=0x057270, ovl=("ovl_e", 0x800D9960, 0x144BE0, 0x1BD150, 0x8016B9F0),
                     rom="WWF No Mercy (USA) (Rev A).z64", sha1="91cee3d096f4a76644d8b35b9aead6448909abd1"),
     "vpw2": dict(main_rom_end=0x04BEA0, ovl=("ovl_d", 0x800E6AF0, 0x0E11A0, 0x152DF0, 0x80175B70),

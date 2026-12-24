@@ -61,20 +61,20 @@ static void panel_palette_set(u32 slot, s32 index) {
     mem_w8(A_PALETTE_NOW + slot, (u8)index);
 }
 
-// N64 0x800E7844: the HUD's per-frame entry. Unless the low half of `skip` is set: places the panel digits
-// (hud_caption_tick, with 4 or fewer panels), runs hud_counts_tick and the opening-message timer; then hides the
+// N64 0x800E7844: the HUD's per-frame entry. Unless the low half of `skip` is set: steps the caption image
+// (hud_caption_tick, with fewer than 3 panels), runs hud_counts_tick and the opening-message timer; then hides the
 // node at word 0x80157A14 and draws or hides the panels; last hud_entrance_tick, hud_messages_play and the frame
 // counter 0x801552D0.
 // No Mercy: hud_draw_all (0x800DE58C). Differences:
 // - The skip test now covers only the first part (No Mercy returns at once).
-// - hud_panel_positions is called here (with fewer than 5 panels).
+// - hud_caption_tick is called here (with fewer than 3 panels); No Mercy has no such call.
 // - No Mercy's hud_message_tick is inline (timer 0x80156A5C, message 0x8014C7F0, then 0x80166E64 = 0 and the
 //   panels-on word 0x80166E68 = 1).
 // - No attract-demo branch (No Mercy hides the panels and the clock under match_type::Demo).
 // - With the panels on but `skip` set it calls 0x800E9110 (named hud_panels_show, which shows the frame and bar
 //   nodes) instead of hud_panels_draw.
 // Steps:
-// - Skip clear: hud_caption_tick when 0x801586F2 < 5; hud_counts_tick; while the s16 timer 0x80156A5C is not
+// - Skip clear: hud_caption_tick when 0x801586F2 < 3; hud_counts_tick; while the s16 timer 0x80156A5C is not
 //   negative it counts up, and once A_MSG_PTR is no longer 0x8014C7F0 it goes to -1, 0x80166E64 = 0 and
 //   0x80166E68 = 1.
 // - Hides the node at word 0x80157A14.
@@ -83,7 +83,7 @@ static void panel_palette_set(u32 slot, s32 index) {
 //   0x800E9110 (skip set); else hides the panels.
 void hud_draw_all(s32 skip) {
     if ((u16)skip == 0) {
-        if (mem_u16(A_HUD_PANEL_COUNT) < 5)
+        if (mem_u16(A_HUD_PANEL_COUNT) < 3)
             hud_caption_tick();
         hud_counts_tick();
         s16 timer = mem_s16(A_MSG_REFRESH_TIMER);  // No Mercy A_MSG_REFRESH_TIMER
@@ -193,7 +193,7 @@ void hud_free_nodes() {
         panel_node_hide(0x801581FCu + 220 * i);  // message node hide words (No Mercy A_MSG_NODES + 0x14)
         sprite_free(A_MSG_SPRITES + 52 * i);
     }
-    sprite_free(A_MSG_SHARED_SPRITE);  // No Mercy A_BLINK_SPRITE
+    sprite_free(A_MSG_SHARED_SPRITE);  // the message quads' shared fifth sprite (not in No Mercy's list)
 }
 
 // N64 0x800E7D54: copies the panel image for the slot's side into the slot's own image buffer.
@@ -480,7 +480,7 @@ void hud_panels_draw(s32 unused) {
             panel_node_show(A_BAR_NODE_DISP + node_off);  // bar node hide word
         }
         if (!cage) {
-            if (!(mem_u16(0x801552D2) & 8) && (u8)apron_walk_dpad((s8)slot))
+            if (!(mem_u16(0x801552D2) & 8) && (u8)illegal_man_may_be_in_ring((s8)slot))
                 panel_node_show(A_MARK_NODE_DISP + node_off);  // marker node hide word
             else
                 panel_node_hide(A_MARK_NODE_DISP + node_off);

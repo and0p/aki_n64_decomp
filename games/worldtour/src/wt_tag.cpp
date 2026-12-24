@@ -53,8 +53,7 @@ void state_73_apron_partner_waiting() {
 // Revenge: pair_scripted_place (0x800D7E80). Same shape (one switch on the state setting a target directly
 // or as base + offset turned by `along`, a facing and a frame count, then the same tail), with fewer states:
 // - States here: 0x09, 0x0C / 0x0E, 0x45, 0x49, 0x52, 0x54, 0x55, 0x56, 0x58, 0x6D, 0x6F, 0x72. Nothing for
-//   Revenge's 0x18, 0x34, 0x4B, 0x59 (its own), 0x5D, 0x5E, 0x60-0x62 (as such), 0x65, 0x66, 0x73, 0x7C,
-//   0x86.
+//   Revenge's 0x18, 0x34, 0x4B, 0x5A, 0x5D, 0x5E, 0x65, 0x66, 0x73, 0x7C, 0x86.
 // - 0x45 (strike exchange): 130 by default; the move's next_slot picks 100 / 73.5 / 53.5 (136-144, 1-58,
 //   61-71) only with state_flags 0x8, and the base is the other's point_120 only at step 7 or with
 //   state_flags 0x8 and a next_slot; otherwise the other's pos.
@@ -232,7 +231,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other) {
         break;
     case state::RopesLockupPushFromRingAttacker:     // 0x0C
     case state::RopesLockupPushFromApronAttacker: {  // 0x0E
-        // Across the ropes: stays put but for the d-pad (g_grapple_input, u16 per slot) along side dir, kept
+        // Across the ropes: stays put but for the d-pad (A_DPAD_WORD, u16 per slot) along side dir, kept
         // within 125 of the middle; facing unchanged; frames = anim_player[4] (frame_count).
         use_offset = 0;
         frames = w->anim_player[4];
@@ -242,16 +241,20 @@ void pair_scripted_place(Wrestler *w, Wrestler *other) {
         switch (w->dir) {
         case ring_side::Far:
         case ring_side::Near:
-            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DLeft) && (f64)w->point_120.x < -125.0)  // f64 at 0x800E8FE0
+            // f64 at 0x800E8FE0
+            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DLeft) && (f64)w->point_120.x < -125.0)
                 target.x = -125.0f;
-            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DRight) && 125.0 < (f64)w->point_120.x)  // f64 at 0x800E8FE8
+            // f64 at 0x800E8FE8
+            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DRight) && 125.0 < (f64)w->point_120.x)
                 target.x = 125.0f;
             break;
         case ring_side::Right:
         case ring_side::Left:
-            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DDown) && (f64)w->point_120.z < -125.0)  // f64 at 0x800E8FF0
+            // f64 at 0x800E8FF0
+            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DDown) && (f64)w->point_120.z < -125.0)
                 target.z = -125.0f;
-            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DUp) && 125.0 < (f64)w->point_120.z)  // f64 at 0x800E8FF8
+            // f64 at 0x800E8FF8
+            if ((mem_u16(A_DPAD_WORD + 2 * (s32)w->slot) & btn::DUp) && 125.0 < (f64)w->point_120.z)
                 target.z = 125.0f;
             break;
         default:
@@ -308,7 +311,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other) {
 // - Step 1: at the end of the animation, the last frame applied and state 0x27.
 // - Step 2: 3368, or 3369 when facing 90 degrees or more off the corner's inward angle, mode 1.
 // - Step 3: flags_hi 0x40000, count_timer counts up, R (pressed 0x10) sets flags_lo 0x80000 (cancel), and
-//   at the end it climbs the turnbuckle (3020, state 0x09 at step 4).
+//   at the end it is back on its turnbuckle perch (3020, state 0x09 at step 4). Steps 2 / 3 start from there.
 void state_73_apron_partner_waiting_body() {
     Wrestler *w = g_cur_wrestler;
     switch (w->state_step) {
@@ -359,8 +362,9 @@ void state_73_apron_partner_waiting_body() {
     }
 }
 
-// N64 0x800DE938: taking the tag (state 0x71): the reach, then tag_in and in through the ropes, or from
-// the corner off the top (tag_team.md).
+// N64 0x800DE938: taking the tag (state 0x71): the reach, then tag_in and settling (0x27), or from the corner
+// tag_in and back on the perch (tag_team.md). No code here brings him into the ring; only the animation's own end
+// location (anim_end_apply) could.
 // Revenge: state_7F_tag_received_body (0x800DA158). Step 0 does no placement (no apron_line_pos, no facing
 // from the side table) and drops no weapon; step 2 uses mode 1 and drops no weapon; step 3's 3020 uses mode
 // 1. Animation ids are this game's.
@@ -411,8 +415,8 @@ void state_71_tag_received_body() {
 }
 
 // N64 0x800DEC6C: the tagged-in partner becomes the legal man.
-// - flags_lo 0x02 (legal) moves to it from the partner; the per-slot tables g_tag_in_health
-//   (A_TAG_IN_HEALTH) and g_tag_time_in (A_TAG_TIME_IN) take its health and 0.
+// - flags_lo 0x02 (legal) moves to it from the partner; the per-slot tables A_TAG_HEALTH
+//   (A_TAG_IN_HEALTH) and A_TAG_TIMER (A_TAG_TIME_IN) take its health and 0.
 // - flags_lo 0x01 (CPU-controlled) moves to the partner when the two differ in it.
 // - Then the opponent is re-picked (slot ^ 2, or its partner when that slot is empty or not legal) and
 //   both opponents (when present) now work on this wrestler.
@@ -451,19 +455,20 @@ void tag_in(Wrestler *w) {
 // N64 0x800C23D0: state 0x70's body: a tag partner who may not act walks back to its side; as soon as it may
 // act, standing (0x01). down_count is cleared and health / spirit tick each frame.
 // Revenge: state_7E_illegal_man_return_body (0x800C1DCC). Differences:
-// - Clears down_count (+0x36); spirit_update(w, 1) takes no opponent; the team bit is flags_lo
+// - spirit_update(w, 1) takes no opponent; the team bit is flags_lo
 //   0x20000000; ring / apron / floor are flags_lo 0x4 / 0x8 / 0x10.
-// - In the ring: the side is 0 (team) or 2 with no 170 offset; the turn comes before the step, no slide,
-//   wrestler_push_apart(w, 0, -1, 2) when the match start flags have 0x02 (fight); the stop is nearest_corner(w,
+// - In the ring: the side is 0 (team) or 2 with no 170 offset; the turn comes before the step; the push
+//   (Revenge's wrestler_slide_b) only when the match start flags have 0x02 (fight); the stop is nearest_corner(w,
 //   null, 1) == side, dir = the side (not the zone), then 0x54 and weapon_drop.
 // - On the floor: the far targets are 497 (Revenge 528); arrival (not flags_lo 0x100, within 10) also drops the
-//   weapon; the walk is turn, step, wrestler_push_apart, keep in bounds (no slide).
+//   weapon; the walk is the same (Revenge's wrestler_slide_b is this wrestler_push_apart call).
 // Steps:
 // - May act: 0x01.
 // - down_count = 0; health_regen(w, 1); spirit_update(w, 1).
 // - In the ring (flags_lo 0x4): base animation (mode 3); side 0 (flags_lo 0x20000000) or 2; turn toward
-//   aim_at_side_point (341), step_vec from walk_speed, translate, push apart (fight on), keep in bounds; at
-//   the side: dir = side, 0x54, weapon_drop.
+//   that tag corner (aim_at_corner: A_RING_CORNERS, 341),
+//   step_vec from walk_speed, translate, push apart (fight on), keep in bounds; within
+//   56.57 of the corner: dir = side, 0x54, weapon_drop.
 // - On the apron (flags_lo 0x8): dir = ring_zone, 0x54.
 // - On the floor (flags_lo 0x10): base animation (mode 3); zone = ring zone of pos; a target by team and zone;
 //   within 10 (and not flags_lo 0x100): dir = zone, 0x55, weapon_drop; else turn toward it, step, push apart,
@@ -485,7 +490,7 @@ void state_70_illegal_man_return_body() {
         else
             side = ring_side::Near;
         f32 speed = walk_speed(g_cur_wrestler, nullptr, 0);
-        s32 angle = aim_at_side_point(g_cur_wrestler, side);
+        s32 angle = aim_at_corner(g_cur_wrestler, side);
         wrestler_turn_toward(g_cur_wrestler, angle, 341, 0ull);
         vec_from_angle(angle, speed, &g_cur_wrestler->step_vec);
         wrestler_translate(g_cur_wrestler, &g_cur_wrestler->step_vec);
@@ -570,8 +575,8 @@ s32 pair_slide_step(Wrestler *w, Wrestler *other) {
     return 1;
 }
 
-// N64 0x800DE564: the tag: the legal man (flags_lo Legal 0x2) goes to 0x72 (tagging out), `partner` to 0x71
-// (taking the tag).
+// N64 0x800DE564: the tag: the legal man (flags_lo Legal 0x2) goes to 0x72 (tagging out), the other to 0x71
+// (taking the tag); w may be either one.
 // Revenge: tag_exchange (0x800D9E1C). Flag bits differ (legal flags_lo 0x2, flags_hi 0x4, the partner's
 // flags_lo 0x2000000 here); otherwise no difference found.
 // - Both get flags_hi 0x4; the partner gets flags_lo 0x2000000.
@@ -599,7 +604,7 @@ void tag_exchange(Wrestler *w, Wrestler *partner, s16 from_top) {
 
 // N64 0x800A86FC: handler of state 0x02: turning round at the end of the apron.
 // Revenge: state_02_apron_corner_walk (0x8009E55C). Same two-step shape, but other animations (3362 / 3363 by
-// flags_hi 0x20), input_apron_dpad instead of input_apron_dpad, no anim_end_apply, and it sets facing from the next
+// flags_hi 0x20), no anim_end_apply, and it sets facing from the next
 // quadrant, plays 3335 and goes to state 0x01 by wrestler_set_state (not 0x2B now).
 // - Step 0: plays 3362 (flags_hi 0x20) or 3363, then falls into step 1.
 // - Step 1: waits for the animation to end; then input_apron_dpad, faces dir (flags_hi 0x20) or dir + 1 (mod 4),
@@ -610,7 +615,8 @@ void state_02_apron_corner_walk() {
     switch (g_cur_wrestler->state_step) {
     case 0:
         // The original tests the 64-bit flag pair against 0x00000020'00000000.
-        if ((g_cur_wrestler->flags_hi & flags_hi::CounterClockwise) || (g_cur_wrestler->flags_lo & 0))  // turn direction
+        // turn direction
+        if ((g_cur_wrestler->flags_hi & flags_hi::CounterClockwise) || (g_cur_wrestler->flags_lo & 0))
             anim = 3362;
         else
             anim = 3363;
@@ -632,8 +638,9 @@ void state_02_apron_corner_walk() {
 }
 
 // N64 0x800C20E8: body of state 0x62 (walking to the ropes to climb through): flags_hi |= 0x4 each frame.
-// Revenge: state_70_walk_to_climb_body (0x800C16BC). The dir is angle_dir8_back of the position angle (Revenge
-// angle_dir8_back); weapon_drop; walk_step takes g_opp_dist; the end state is 0x55. No other difference found.
+// Revenge: state_70_walk_to_climb_body (0x800C16BC). The dir is angle_dir8_back of the position angle, as
+// in Revenge; weapon_drop (Revenge weapon_release); walk_step takes A_OPP_DISTANCE; the end state is 0x55.
+// No other difference found.
 // - Step 0: dir = angle_dir8_back(vec_xz_angle(x, z)), weapon_drop, the next step.
 // - Step 1: turns toward the angle at 0x800F072C (341 a frame, flags_lo 0x10000000 on arrival) and walks the
 //   dir8's d-pad (0x800E7090); when walk_step reports done, dir = the ring zone of point_120 and state 0x55.
@@ -671,7 +678,8 @@ void state_62_walk_to_climb_body() {
 //   back unchanged).
 // - Step 0: dir = ring_zone_of(&point_120); step 1.
 // - Step 1: wrestler_turn_toward(the s32 angle at 0x800E7030[dir], 341); walk_step with the u16 d-pad at
-//   0x800E7070[dir], flag 0, g_opp_dist; non-zero (low 16 bits): state 0x54.
+//   0x800E7070[dir], flag 0, A_OPP_DISTANCE; non-zero (low 16 bits): state 0x54.
+// Revenge: state_82_leave_after_fall_body (0x800C17D8).
 void state_75_eliminated_leave_ring_body() {
     g_cur_wrestler->flags_hi |= flags_hi::Busy;  // busy
     switch (g_cur_wrestler->state_step) {  // lh, compared with 0, 1
@@ -693,7 +701,8 @@ void state_75_eliminated_leave_ring_body() {
     }
 }
 
-// N64 0x800DD74C: at the match start, g_tag_in_health[i] = each wrestler's health.
+// N64 0x800DD74C: at the match start, A_TAG_HEALTH[i] = each wrestler's health.
+// Revenge: tag_health_save (0x800D9234). Medium confidence.
 void tag_in_health_init() {
     for (s16 i = 0; i < 4; i++)
         mem_w16(A_TAG_HEALTH + (u32)((s32)i * 2), (u16)g_wrestlers[i].health);
@@ -704,7 +713,7 @@ void tag_in_health_init() {
 // the partner is another slot.
 // Revenge: tag_try_partner (0x800D9944). Another structure:
 // - World Tour tests the partner's state (1, or 0x73 reaching early / late, or the turnbuckle at step 4),
-//   on_own_corner, the facing quarter (0 for team B, 2 for team A) and nearest_corner instead of
+//   on_own_corner, the corner in dir (0 for team A, 2 for team B) and nearest_corner instead of
 //   Revenge's frame_flags2 bits and button tables.
 // - It takes no buttons; the reach test is tag_reach(zone, w, partner).
 // - There is a third path for w itself on the turnbuckle.
@@ -819,6 +828,7 @@ void state_72_tag_out_body() {
 
 // N64 0x800B0328: handler of state 0x75 (an eliminated wrestler in the ring leaves through the ropes): only
 // calls its body, state_75_eliminated_leave_ring_body (0x800C227C).
+// Revenge: state_82_leave_after_fall (0x800A5F18).
 void state_75_eliminated_leave_ring() {
     state_75_eliminated_leave_ring_body();
 }
@@ -878,7 +888,8 @@ void state_76_eliminated_collapse() {
 
 // N64 0x800DD970: C-up on the apron (or from the turnbuckle): the partner climbs in (state 0x55) when
 // wrestler_may_act lets it, and on a save (tag match, tagging required, not legal, its partner's flags_hi
-// 0x800) re-targets the opponent tied up with its partner; otherwise, standing at its own corner, it reaches
+// 0x800) re-targets: the illegal opponent when the partner holds, the legal one when it is held; otherwise,
+// standing at its own corner, it reaches
 // for the tag (0x73); from any other state, facing its own corner (dir 0 for team A, 2 for team B), straight
 // to 0x73 step 2. Returns 1 when it changed state, 0 when not.
 // - Standing (0x01) and wrestler_may_act: state 0x55 now; then, tag match (match type 0x200) without rule 0x40,
@@ -887,6 +898,7 @@ void state_76_eliminated_collapse() {
 //   and not LEGAL; partner in 0x32 / 0x36 / 0x38 / 0x65 / 0x67: the same with LEGAL. Returns 1.
 // - Standing and not allowed: on_own_corner -> state 0x73 now, 1; else 0.
 // - Not standing: tag match, not LEGAL, facing its corner -> state 0x73 now with state_step 2, 1; else 0.
+// Revenge: apron_partner_start (0x800D9568). Medium confidence.
 s32 apron_enter_try(Wrestler *w) {
     s8 other;  // sp+39
     if (w->state == state::Standing) {  // 0x01
@@ -895,7 +907,8 @@ s32 apron_enter_try(Wrestler *w) {
             // flags_hi & 0 / flags_lo & 2: the 64-bit flag pair tested as two words; flags_lo 2 = LEGAL.
             // partner_flags[0] & 0x800 / partner_flags[1] & 0: the partner's flags pair; flags_hi 0x800 = pinning /
             // holding (the save, tag_team.md).
-            if ((mem_u16(A_MATCH_TYPE) & match_type::Tag) && !(mem_u16(A_MATCH_RULES) & match_rules::NoTag) &&  // two teams; tagging needed
+            // two teams; tagging needed
+            if ((mem_u16(A_MATCH_TYPE) & match_type::Tag) && !(mem_u16(A_MATCH_RULES) & match_rules::NoTag) &&
                 !((w->flags_hi & 0u) != 0 || (w->flags_lo & flags_lo::Legal) != 0) &&
                 ((w->partner_flags[0] & flags_hi::InHold) != 0 || (w->partner_flags[1] & 0u) != 0)) {
                 other = (s8)(w->slot ^ 1);  // the tag partner
@@ -905,18 +918,20 @@ s32 apron_enter_try(Wrestler *w) {
                     case 49:   // 0x31 pin, attacker
                     case 53:   // 0x35 ground hold, attacker
                     case 55:   // 0x37 pin from a move, attacker
-                    case 100:  // 0x64 rear lift, attacker
+                    case 100:  // 0x64 rear hold, attacker
                     case 102:  // 0x66 carry, attacker
                         // the partner is on top: an opponent present and not LEGAL
                         other = (s8)(w->slot ^ 2);
-                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");  // not checked
+                        // not checked
+                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");
                         if (g_wrestlers[other].roster_id != -1 &&
                             !((g_wrestlers[other].flags_hi & 0u) != 0 || (g_wrestlers[other].flags_lo & flags_lo::Legal) != 0)) {
                             w->opponent = other;
                             break;
                         }
                         other = (s8)(other ^ 1);
-                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");  // not checked
+                        // not checked
+                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");
                         if (g_wrestlers[other].roster_id != -1 &&
                             !((g_wrestlers[other].flags_hi & 0u) != 0 || (g_wrestlers[other].flags_lo & flags_lo::Legal) != 0)) {
                             w->opponent = other;
@@ -926,18 +941,20 @@ s32 apron_enter_try(Wrestler *w) {
                     case 50:   // 0x32 pin, defender
                     case 54:   // 0x36 ground hold, defender
                     case 56:   // 0x38 pin from a move, defender
-                    case 101:  // 0x65 rear lift, defender
+                    case 101:  // 0x65 rear hold, defender
                     case 103:  // 0x67 carry, defender
                         // the partner is underneath: an opponent present and LEGAL
                         other = (s8)(w->slot ^ 2);
-                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");  // not checked
+                        // not checked
+                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");
                         if (g_wrestlers[other].roster_id != -1 &&
                             ((g_wrestlers[other].flags_hi & 0u) != 0 || (g_wrestlers[other].flags_lo & flags_lo::Legal) != 0)) {
                             w->opponent = other;
                             break;
                         }
                         other = (s8)(other ^ 1);
-                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");  // not checked
+                        // not checked
+                        if ((u32)(s32)other >= 4) WT_UNDECOMPILED("apron_enter_try: opponent slot out of range");
                         if (g_wrestlers[other].roster_id != -1 &&
                             ((g_wrestlers[other].flags_hi & 0u) != 0 || (g_wrestlers[other].flags_lo & flags_lo::Legal) != 0)) {
                             w->opponent = other;
@@ -972,6 +989,7 @@ s32 apron_enter_try(Wrestler *w) {
 
 // N64 0x800DDE78: whether the wrestler (flags_lo 0x8, on the apron) stands at its team's corner: joint 1 (pelvis)
 // x and z both above 20 for team A (flags_lo 0x20000000), both below -20 for team B. Returns 1 or 0.
+// Revenge: apron_side_ok (0x800D9814).
 s32 on_own_corner(Wrestler *w) {
     // flags_hi & 0 / flags_lo & OnApron: the 64-bit flag pair tested as two words.
     if (!((w->flags_hi & 0u) != 0 || (w->flags_lo & flags_lo::OnApron) != 0))

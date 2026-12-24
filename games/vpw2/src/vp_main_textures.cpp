@@ -562,14 +562,14 @@ void texture_release_shared(u32 part) {
 }
 
 // N64 0x80014284: stamps a mark into a render part's texture: `part` is the part record (+32 the texture: byte 0
-// width, byte 1 height, u16 +2 the format word, texels from +8; +36 the palette), `mask` 64 words of 32 bits (a
-// clear bit marks a texel), `colour` the colour the marked texels get.
+// width - 1, byte 1 height - 1, u16 +2 the format word, texels from +8; +36 the palette), `mask` 64 words of 32 bits
+// (a clear bit marks a texel), `colour` the colour the marked texels get.
 // - Format word 256 (8-bit texels): palette entry 255 = colour; each clear mask bit (row r 0-63, bit b 0-31 from
 //   the top) writes texel byte 255 at r x 32 + b.
 // - Otherwise (4-bit texels): palette entry 15 = colour; marked texels get nibble 15:
-//   - width x height < 2049: row r 0-63 at r x 16, bit b in byte b / 2 (even b the high nibble);
-//   - width < 65: the mask's rows 0-63 go to texture rows (r ^ 1) and 127 - r, each mirrored (byte 15 - b / 2 of
-//     the row), always the high nibble for even b and the low nibble for odd b in both;
+//   - byte 0 x byte 1 < 2049: row r 0-63 at r x 16, bit b in byte b / 2 (even b the high nibble);
+//   - byte 0 < 65: the mask's rows 0-63 go to the 16-byte runs (r ^ 1) and 127 - r (two runs make a 64-texel row),
+//     each mirrored (byte 15 - b / 2 of the run), the high nibble for even b and the low nibble for odd b in both;
 //   - else: mask rows in pairs (row 2 t + h, t 0-31, h 0-1): bytes (4 t + h) x 16 + b / 2 and its mirror
 //     (3 + 4 t - h) x 16 + 15 - b / 2, opposite nibbles (even b: high in the first, low in the mirror).
 // - Then, while palettes are turned grey (A_TLUT_GREYSCALE == 1), the one palette entry written is greyed.
@@ -591,8 +591,8 @@ void texture_stamp_mask(u32 part, u32 mask, u16 colour) {
         }
     } else {
         mem_w16(mem_u32(part + 36) + 30, colour);
-        u32 width = mem_u8(tex + 0);
-        u32 height = mem_u8(tex + 1);
+        u32 width = mem_u8(tex + 0);   // width - 1
+        u32 height = mem_u8(tex + 1);  // height - 1
         entry = 15;
         if ((s32)(width * height) >= 2049) {
             if (width >= 65) {

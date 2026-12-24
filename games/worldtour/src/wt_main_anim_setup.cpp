@@ -1,4 +1,5 @@
-// wt_main_anim_setup.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_anim_setup.cpp; checked against the
+// wt_main_anim_setup.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_anim_setup.cpp;
+// checked against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -125,6 +126,7 @@ f32 angle_diff_deg(f32 a, f32 b) {
 
 // N64 0x80009B14: frees the animation data: the metadata (anim_table_free), the four slots' stream buffers and
 // the animation header table, clearing the header pointer.
+// Revenge: anim_system_free (0x80008AF0).
 void anim_system_free() {
     anim_table_free();
     u32 p = A_ANIM_STREAM_BUF;
@@ -142,6 +144,7 @@ void anim_system_free() {
 
 // N64 0x80009CA4: sets model slot `slot`'s animation stream scale matrix (g_anim_stream[slot] +0x18) to a
 // uniform guScaleF by the slot's body scale (model_size_scale).
+// Revenge: model_scale_apply (0x80008C94).
 void model_scale_apply(s16 slot) {
     const f32 scale = model_size_scale(slot);
     // The original builds the matrix straight into RDRAM; mtx_scale takes a host matrix, so it is built
@@ -157,6 +160,7 @@ void model_scale_apply(s16 slot) {
 // N64 0x8000B8B0: the body scale of the wrestler loaded in model slot `slot`: the roster entry
 // (g_model_roster, group << 8 | index + 1) and costume (g_model_costume) pick the costume record in
 // g_costume_tables; bits 12-14 of its first s16 index the f32 table at 0x8002E5B0 (1.0, 0.98, 1.02, 1.04, 1.03).
+// Revenge: model_size_scale (0x8000B370).
 f32 model_size_scale(s16 slot) {
     const s32 roster = mem_s16(A_MODEL_ROSTER + 2u * (u32)(s32)slot);
     const u32 group = (u32)(roster >> 8) & 0x1F;
@@ -171,7 +175,8 @@ f32 model_size_scale(s16 slot) {
 
 // N64 0x8009290C: rewrites a 16-entry palette (u16 RGBA5551 at `tlut`) as IA16 entries 0xFF00 | v, v being one
 // channel of the colour as 8 bits (red for channel 0, green for 1, blue otherwise; (c & 0xF8) + 7, or 0).
-void tlut_channel_to_ia16(u32 tlut, u8 channel) {
+// Revenge: tlut_channel_to_ia16_alpha (0x80007960).
+void tlut_channel_to_ia16_alpha(u32 tlut, u8 channel) {
     for (s32 i = 0; i < 16; i++) {
         u32 entry = tlut + 2 * i;
         s32 value;

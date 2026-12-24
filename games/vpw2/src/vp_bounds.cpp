@@ -17,7 +17,7 @@ s32 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale) { return wrestler_pus
 // - The record's layout differs (No Mercy: centre +0xC, angle +0x18).
 // - The point - centre difference, the short-way angle (0 - angle) and the turn of the offset are
 //   inlined (No Mercy calls vec_sub, angle_diff and point_at_offset); same arithmetic.
-f32 lying_body_dist(Body *body, const Vec3 *point) {
+f32 body_radius_toward(Body *body, const Vec3 *point) {
     if ((f64)body->rx == 0.0)
         body->rx = 0.1f;
     if ((f64)body->rz == 0.0)
@@ -101,8 +101,8 @@ s32 wrestler_push_apart(Wrestler *w, f32 scale, u16 mask, s32 exclude, s32 mode)
         if (contacts[i].slot == exclude)
             continue;
         // Own body (entry 3's) toward the other's centre, plus the other's body toward the own centre.
-        f32 reach = lying_body_dist(&contacts[3].body, &contacts[i].body.center);
-        reach = reach + lying_body_dist(&contacts[i].body, &contacts[3].body.center);
+        f32 reach = body_radius_toward(&contacts[3].body, &contacts[i].body.center);
+        reach = reach + body_radius_toward(&contacts[i].body, &contacts[3].body.center);
         // The original does not check the slot (wrestler_contact_list only stores 0-3).
         if ((u32)contacts[i].slot >= 4)
             VP_UNDECOMPILED("contact slot outside g_wrestlers");
@@ -160,7 +160,7 @@ u32 keep_in_bounds_self(Wrestler *w, f32 scale, u16 mask, u32 joints) {
 // - It returns 32 bits with the sides shifted up for most boxes, moves pts3 / pt in x and z only, and
 //   pts3 is 16 bytes a point.
 // - The point tested: with flags5c 0x10 and not 0x08, the position (with flags8a 0x800 the point_120
-//   across the ring side and the position along it, by ring_zone); otherwise the middle of the box round
+//   along the ring side and the position across it, by ring_zone); otherwise the middle of the box round
 //   point_120 and the joints `joints` names (bit 1: point_120 +-30; bit k, k 2-19: joint k), whose
 //   half-size widens the limits.
 // - The box is one of the table at 0x80154200 (16 bytes each: max z, max x, min z, min x): 0 with

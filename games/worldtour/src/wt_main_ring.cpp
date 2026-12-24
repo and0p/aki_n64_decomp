@@ -1,4 +1,5 @@
-// wt_main_ring.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_ring.cpp; checked against the
+// wt_main_ring.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_ring.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -6,8 +7,8 @@
 namespace wt {
 
 // N64 0x8000F790: fills one rope side's 84 vertices (Vtx array at node +12): 7 stations at x = -224 + 74 k, 3
-// ropes each, 4 cross-section vertices per rope. Per vertex: x, s = (x + rng_main() % 8 + 224) * 32 (a 0-7 jitter,
-// C remainder, so -7..7 for a negative draw), t = (s8)0x80032B90[j] * 32, r = g = b = (s8)0x80032B94[j] (grey),
+// ropes each, 4 cross-section vertices per rope. Per vertex: x, s = (x + rng_main() % 8 + 224) * 32 (a 0-7 jitter;
+// rng_main is never negative), t = (s8)0x80032B90[j] * 32, r = g = b = (s8)0x80032B94[j] (grey),
 // alpha 255. y / z are left to rope_shape. 84 rng_main draws.
 // No Mercy: rope_vertices_init (0x80021980). No colour style argument: the colour is one grey byte per cross-
 // section vertex (No Mercy picks r, g, b from a colour set by style).
@@ -19,7 +20,7 @@ void rope_vertices_init(u32 node) {
             for (u32 j = 0; j != 4; j++) {
                 mem_w16(v + 0, (u16)xs);
                 const s32 rnd = (s32)rng_main();
-                const s32 jit = rnd % 8;  // andi 7, minus 8 for a negative draw with a remainder
+                const s32 jit = rnd % 8;  // andi 7; the minus 8 for a negative draw is never reached
                 mem_w16(v + 8, (u16)((u32)(jit + xs + 224) << 5));
                 mem_w16(v + 10, (u16)((u32)(s32)mem_s8(0x80032B90u + j) << 5));  // t per cross-section vertex
                 const u32 shade = 0x80032B94u + j;  // grey per cross-section vertex
@@ -107,6 +108,7 @@ void rope_shape(u32 vtx, s32 side) {
 // No Mercy: rope_dl (0x80021D64). Older microcode opcodes (0xB6 / 0xB9 / 0xB1 / 0xB7 / 0xB8 against F3DEX2's 0xD9 /
 // 0xE2 / 0x06 / 0xDF), one fixed combiner with no one- / two-cycle choice and no G_SETOTHERMODE_H; returns nothing
 // used (v0 is left at the pipe sync's address).
+// Revenge: rope_dl (0x8000F964).
 void rope_dl(u32 dl) {
     u32 p = dl;
     mem_w32(p + 4, 0x00003000);  // G_CLEARGEOMETRYMODE: G_CULL_BOTH

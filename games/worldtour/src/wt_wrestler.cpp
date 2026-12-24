@@ -15,7 +15,8 @@ s32 pose_lying_set_flags(Wrestler *w) {
     if ((u32)(pose - 7) < 22) {
         // jump table 0x800E7EC0: even (pose - 7) -> clear, odd -> set
         if (((pose - 7) & 1) == 0)
-            w->flags_lo &= ~(u32)flags_lo::FaceDown;  // face up (FACE_DOWN off); the original also ANDs flags_hi with -1
+            // face up (FACE_DOWN off); the original also ANDs flags_hi with -1
+            w->flags_lo &= ~(u32)flags_lo::FaceDown;
         else
             w->flags_lo |= flags_lo::FaceDown;        // face down (FACE_DOWN)
     }
@@ -84,15 +85,15 @@ static s8 wrestler_rec_s8(s32 slot, u32 off) {
 //   - Pass 2: everyone not done.
 //   - Pass 3: those whose state asked to run again.
 // - Then the face-opponent turns, the start slot moves on, the weapons, the player-control bytes and the
-//   ground contact.
+//   animations (wrestlers_animate).
 // Revenge: wrestlers_update_all (0x800BBA00). Differences:
 // - No dead loop first; wrestler_joints_update (Revenge's wrestler_joints_update) is called before the done
 //   bits are cleared, and they are cleared by four unrolled statements.
 // - Done is flags_lo 0x2000000, leader flags_lo 0x4000000, run-again flags_lo 0x1000000, face-opponent
 //   flags_lo 0x10000000 (Revenge flags_hi 0x01).
 // - After the turns: weapons_tick / weapons_update_models instead of objects_update / objects_cleanup;
-//   the player-control bytes are at 0x80057668; then wrestlers_animate instead of
-//   wrestlers_animate / replay_record.
+//   the player-control bytes are at 0x80057668; then wrestlers_animate, as in
+//   Revenge, but no replay_record.
 // - Partners: as in Revenge, a partner's done bit is read (and g_cur_slot set) before its -1 test.
 void wrestlers_update_all() {
     wrestler_joints_update();
@@ -244,12 +245,11 @@ void hits_taken_decay(Wrestler *w, s16 mode) {
     }
 }
 
-// N64 0x800D7EEC: per frame, for weapon objects 0-3 (32 bytes each at g_weapons): one whose byte +3 is
+// N64 0x800D7EEC: per frame, for weapon objects 0-3 (32 bytes each at A_OBJECTS): one whose byte +3 is
 // nonzero with bit 0 set (falling) drops 10 a frame in +8 (y); once y is below 0 its slot is freed (+0,
 // +1, +2 set to -1, +3 to 0).
-// Revenge: wrestler_joints_update (0x800D49A0), but this is not that function: Revenge's copies the joint
-// positions from the model blocks, which World Tour does in wrestler_joints_update (0x800A1998, called first
-// by wrestlers_update_all). This is a weapon-object step (Revenge's objects_update side).
+// Revenge: objects_update (0x800E1B9C). Only its falling part is here: no flying objects (bits 0x06) and no
+// higher floor of 90 (bit 0x08); records are 32 bytes (Revenge 48).
 void weapons_tick() {
     for (s16 i = 0; i < 4; i++) {
         u32 weapon = A_OBJECTS + 32 * (s32)i;
@@ -268,8 +268,8 @@ void weapons_tick() {
 }
 
 // N64 0x800DD6C4: in team matches (g_match_type 0x200) without match rule 0x40, a wrestler with
-// flags_lo 0x02 (the legal man) counts his s16 in g_tag_time_in[slot] up by one.
-// Revenge: tag_rules_check (0x800D91C0). The counter is g_tag_time_in (s16, Revenge's u16 timer); the
+// flags_lo 0x02 (the legal man) counts his s16 in A_TAG_TIMER[slot] up by one.
+// Revenge: tag_rules_check (0x800D91C0). The counter is A_TAG_TIMER (s16, Revenge's u16 timer); the
 // match type / rules are read as u16 halves at their own addresses; the legal bit is flags_lo 0x02. No
 // other difference found.
 void tag_rules_check(Wrestler *w) {
@@ -318,7 +318,7 @@ void wrestler_set_state_free_now(Wrestler *w, s16 new_state) {
 // - No frame_flags / frame_flags2 / frame bits, no Z-held bit, no match_play_stopped / input clearing
 //   and no NextEntrantPending test: instead g_match_flags 0x40 (winner decided) sets flags_hi 0x04.
 // - Flag masks: flags_hi &= 0xFFBBF0E3, flags_lo &= 0xEEFCBFFF.
-// - The angle goes to 0x800F072C and the distance to 0x800F0724 (A_OPP_DIST).
+// - The angle goes to 0x800F072C and the distance to 0x800F0724 (A_OPP_DISTANCE).
 // - The timers are hits_taken_decay(w, 1), spirit_update(w, 2), out_of_place_timer,
 //   tag_rules_check; no hit_flash_tick, run_in_fresh_clear or timed_press_check.
 // Steps:
@@ -348,8 +348,8 @@ void wrestler_update() {
     g_cur_wrestler->flags_hi &= 0xFFBBF0E3u;
     if (mem_u8(A_MATCH_FLAGS) & match_flags::MatchOver)  // winner decided
         g_cur_wrestler->flags_hi |= flags_hi::Busy;  // (the original also ORs flags_lo with 0)
-    // The angle (s32 at 0x800F072C, symbol "b"; Revenge's A_FACING_TO_OPPONENT) and the distance (f32 at
-    // A_OPP_DIST) to the opponent, read by the handlers. wrestler_dist_angle reads the opponent's
+    // The angle (s32 at 0x800F072C, A_FACING_TO_OPPONENT) and the distance (f32 at
+    // A_OPP_DISTANCE) to the opponent, read by the handlers. wrestler_dist_angle reads the opponent's
     // point_120: the original does not check its slot.
     if ((u32)(s32)g_cur_opp_slot >= 4)
         WT_UNDECOMPILED("g_cur_opp_slot outside 0-3");
@@ -502,7 +502,7 @@ s16 spirit_update(Wrestler *w, s16 op) {
 // a slot, 124 a joint; two points per joint) into the record. Each point is written x, z, y.
 // - The first point (+0x54) goes to +0x4C + 16 * joint (joint 1 lands on point_120, 2-19 on joints[]).
 // - The second (+0x6C) goes to +0x1BC + 16 * joint (joints_b[joint - 1]).
-// (Revenge's wrestler_joints_update (0x800D49A0), with Revenge's record offsets: a missed pairing.)
+// Revenge: wrestler_joints_update (0x800D49A0). The record offsets are 0x10 lower (Revenge +0x5C / +0x1CC).
 void wrestler_joints_update() {
     for (s16 i = 0; i < 4; i++) {
         for (s16 j = 1; j < 20; j++) {
@@ -535,9 +535,10 @@ void wrestler_dist_angle(Wrestler *a, Wrestler *b, s32 *angle, f32 *distance) {
         *distance = offset.distance;  // sp+28
 }
 
-// N64 0x800C9680: fills g_joint_radii[slot][1..19] for w: half the larger of the joint's x and z extents in
+// N64 0x800C9680: fills A_JOINT_RADIUS[slot][1..19] for w: half the larger of the joint's x and z extents in
 // g_model_joints (the differences of the f32s at +0x30 / +0x3C and +0x38 / +0x44 of its 0x7C-byte record),
 // halved in f64, then scaled by the per-joint f32 factor at 0x800E7958.
+// Revenge: wrestler_bbox (0x800C2B8C).
 void joint_radii_init(Wrestler *w) {
     s8 slot = w->slot;  // sp+39
     for (s16 i = 1; i < 20; i++) {
@@ -557,6 +558,7 @@ void joint_radii_init(Wrestler *w) {
 // N64 0x800DD5E8: the time spent out of place: while flags_hi 0x10000 (OutOfPlace, an illegal tag man out
 // of his zone; not lying), the slot's counter (0x800F1D40[slot]) goes up and from 211 sets flags_hi 0x20000;
 // otherwise flags_hi 0x20000 is cleared and the counter reset.
+// Revenge: out_of_place_timer (0x800D90E8).
 void out_of_place_timer(Wrestler *w) {
     // The flag pair is tested as one 64-bit mask; its flags_lo half is 0.
     if (w->flags_hi & flags_hi::OutOfPlace) {

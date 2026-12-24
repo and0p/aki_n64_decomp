@@ -12,7 +12,7 @@ namespace revenge {
 //   +0x2C, 12 bytes each, x negated).
 // - The nearest to and farthest from w's point_120 (in xz) give the middle x / z, and half the distance
 //   between them goes in out->y.
-void weapon_tip_point(Wrestler *w, Vec3 *out) {
+void weapon_mid_point(Wrestler *w, Vec3 *out) {
     // s8 per slot at 0x800F99A0: the object the wrestler holds
     s32 object_id = (s32)(s8)mem_u8(A_HELD_OBJECT + (u32)(s32)(s8)w->slot);
     u32 model = A_OBJ_MODELS + 92u * (u32)object_id;  // the object's model record
@@ -44,8 +44,8 @@ void weapon_tip_point(Wrestler *w, Vec3 *out) {
 }
 
 // N64 0x800E2A18: the first free object slot of 0-3 (type byte -1 at 0x800F98E0, 48 bytes each), or -1
-// when there are no more free slots than wrestlers without a held object.
-// No Mercy: object_free_slot (0x801409B8). Four slots, not six; no table slots; a free slot is given
+// when there are no more free slots than empty wrestler slots.
+// No Mercy: object_free_slot (0x801409B8). Four slots, not six; none kept for ring steps; a free slot is given
 // only while the free slots outnumber the wrestlers whose +0x02 is -1 (4 minus those with another value).
 s8 object_free_slot() {
     s16 with_roster = 0;  // wrestlers whose +0x02 is not -1
@@ -70,14 +70,14 @@ s8 object_free_slot() {
 
 // N64 0x800A5E8C: handler of state 0x7D (crowd weapon grab): calls its body.
 // No Mercy: state_8A_crowd_weapon_grab (0x8014310C). Revenge's handler is only a call to
-// state_6F_crowd_weapon_body (0x800E27B4), which holds the code No Mercy's handler pairs with.
+// state_7D_crowd_weapon_grab_body (0x800E27B4), which holds the code No Mercy's handler pairs with.
 void state_7D_crowd_weapon_grab() {
     state_7D_crowd_weapon_grab_body();
 }
 
-// N64 0x800E27B4: state 0x7D, taking a weapon from the crowd; flags_hi 0x10 while in it.
+// N64 0x800E27B4: state 0x7D, taking a weapon from the crowd; flags_hi 0x10 while sliding in (steps 0-1).
 // No Mercy: state_8A_crowd_weapon_grab (0x8014310C). What differs:
-// - Step 0 clears the weapon flags (No Mercy drops a ladder only); the stand animation is
+// - Step 0 drops any held weapon (No Mercy drops a ladder only); the stand animation is
 //   anim_pick(w, 1, word 0x800F9B0C).
 // - Step 1: after the slide the grab 4098 and, with the chance (kind 10), weapon_pick_type(w, 1) at once (No
 //   Mercy: zone-dependent grab animations at step 2 and the weapon at its end, by crowd type).
@@ -310,6 +310,7 @@ void object_model_update(s32 obj, s32 holder, s32 type, void *io) {
 //   Types below 6 set flags_hi 0x20000.
 // - The object's holder is the wrestler's slot; with `flags` bit 0x02 its second type byte copies the first.
 // - Returns 1.
+// No Mercy: weapon_pick_type (0x80140694).
 s32 weapon_pick_type(Wrestler *w, s32 flags) {
     // w->attrs holds the N64 address of the wrestler's attribute record.
     if ((flags & 0x4) && !(mem_u32(w->attrs + 0x38) & 0xC0))  // (the low word's mask is 0)
@@ -342,6 +343,7 @@ s32 weapon_pick_type(Wrestler *w, s32 flags) {
 
 // N64 0x800E1AD8: resets the four weapon objects (48 bytes each at 0x800F98E0): the type bytes and the
 // holder to -1, the flags byte to 0, the seven words from +4 (position and angles) to 0.
+// No Mercy: objects_match_init (0x8014012C).
 void objects_match_init() {
     for (s16 i = 0; i < 4; i++) {
         u32 rec = A_OBJECTS + 48u * (u32)(s32)i;
@@ -363,6 +365,7 @@ void objects_match_init() {
 // - flags_hi 0x30000 off, the object's holder to -1.
 // - object_model_update with no holder.
 // - The object's flags byte gets 0x01 (0x09 with flags_lo 0x40, in the ring).
+// No Mercy: weapon_release (0x80141880).
 void weapon_release(Wrestler *w) {
     if (!(w->flags_hi & flags_hi::HoldingWeapon))  // (the flags_lo half of the mask is 0)
         return;
@@ -437,7 +440,7 @@ void state_8D_fetch_weapon_off_screen() {
         w = g_cur_wrestler;
         w->dir = ring_side::Near;
         w->pos.x = 0.0f;  // stored as the word 0
-        w->facing = mem_s32(0x800E3C98);  // ? s32 angle constant at 0x800E3C98 (8 bytes before the side angles at 0x800E3CA0)
+        w->facing = mem_s32(0x800E3C98);  // A_SIDE_ANGLES[2] (2048), the side in dir
         {
             f32 speed = walk_speed(w, nullptr, 2);
             vec_from_angle(g_cur_wrestler->facing, speed, &g_cur_wrestler->step_vec);
@@ -472,6 +475,7 @@ void state_8D_fetch_weapon_off_screen() {
 // - Bit 1: falls 10 (y, +8); below 0 (90 with bit 8) the object is removed (+0 / +1 / +2 = -1, +3 = 0).
 // - Bits 6 (re-read): flies: vec_from_angle(+0x1C angle, +0x20 speed) added to x / z; speed += +0x24
 //   (floored at 1.0); y += +0x28; +0x28 += +0x2C (floored at 1.0).
+// No Mercy: objects_update (0x80140A84).
 void objects_update() {
     for (s16 i = 0; i < 4; i++) {
         u32 obj = A_OBJECTS + 48u * (u32)(s32)i;

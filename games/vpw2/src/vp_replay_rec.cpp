@@ -14,7 +14,8 @@ namespace vpw2 {
 //   with fewer than 3 in play) a wrestler in
 //   play whose opponent is in play and whose animation frame is its anim player's replay frame (+0x1A) + 15
 //   while its slot bit is in the frame bits starts a replay (frame bits = slot bit | 1, 2 playings, back -15).
-// - A started replay (bit 0x01) sets frame bits 0xFA, moves the start back 15 frames (wrapping) and, with
+// - A started replay (bit 0x01) sets frame bits 0xFA, moves the start by +0x10 of the block (back 15 frames for a
+//   move replay, 120 to 270 for the end replay as match_end_start sets it; wrapping) and, with
 //   0x100, back to where the animation began; camera word = 0x801543CC[slot] | 0xDE.
 // No Mercy: replay_record (0x8013092C).
 // - The records are fixed arrays (No Mercy reads pointers at 0x801593E8 / 0x801593EC).

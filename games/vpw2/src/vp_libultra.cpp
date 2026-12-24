@@ -28,8 +28,8 @@ u32 func_80023C44(s16 n, s16 vol, s16 pan, s16 restart, s16 prio) {
 }
 
 // 0x80023D5C.
-void audio_voices_set(s32 mask, s32 value) {
-    VP_UNDECOMPILED("audio_voices_set: library 0x80023D5C");
+void audio_voices_stop(s32 mask, s32 value) {
+    VP_UNDECOMPILED("audio_voices_stop: library 0x80023D5C");
 }
 
 // 0x80023EA8.
@@ -49,8 +49,8 @@ void func_80023FB4(u32 handle, s16 vol) {
 }
 
 // 0x80024180.
-s32 audio_sfx_start(s32 handle, s32 vol) {
-    VP_UNDECOMPILED("audio_sfx_start: library 0x80024180");
+s32 sfx_reverb_set(s32 handle, s32 vol) {
+    VP_UNDECOMPILED("sfx_reverb_set: library 0x80024180");
     return 0;
 }
 
@@ -136,8 +136,8 @@ void mtx_look_at(f32 *m, f32 ex, f32 ey, f32 ez, f32 ax, f32 ay, f32 az, f32 ux,
 }
 
 // 0x80031690.
-void mtx_mul4(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale) {
-    VP_UNDECOMPILED("mtx_mul4: library 0x80031690");
+void mtx_ortho(f32 *m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale) {
+    VP_UNDECOMPILED("mtx_ortho: library 0x80031690");
 }
 
 // 0x80031910.

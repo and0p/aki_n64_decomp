@@ -18,16 +18,16 @@ u32 str_copy(u32 to, u32 from) {
 
 // N64 0x8002AD04: the 42-byte attire record (its name at +0) of a roster word:
 // attire_ptr(roster_wrestler_index(roster), attire).
-// No Mercy: attire_get (0x8000B530). The two callees swap roles: here 0x8002B5AC (named attire_ptr) maps the
-// roster word to a wrestler index and 0x8002B790 (named attire_ptr) returns the attire record.
+// No Mercy: attire_get (0x8000B530). The same two steps: roster_wrestler_index (0x8002B5AC) maps the roster
+// word to a wrestler index and attire_ptr (0x8002B790) returns the attire record.
 u32 attire_get(s32 roster, s32 attire) {
     return attire_ptr((s32)roster_wrestler_index(roster), attire);
 }
 
 // N64 0x8002AD34: the address of byte +25 of the attire record of a roster word (a second string: the callers
 // make a text of it).
-// No Mercy: attire_field74 (0x8000A958). Different: returns the record address + 25, not a byte read and clamped;
-// the callees swap roles as in attire_get.
+// No Mercy: no counterpart found. attire_field74 (0x8000A958) makes the same two calls but reads and clamps a byte that
+// is no name; the short name is at +21 of No Mercy's record.
 // The roster word is passed whole (a0 goes to roster_wrestler_index untouched), so it is s32 here.
 u32 attire_short_name(s32 roster, u32 attire) {
     return attire_ptr((s32)roster_wrestler_index(roster), (s32)attire) + 25;

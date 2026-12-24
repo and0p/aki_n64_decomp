@@ -1,4 +1,4 @@
-# WWF WrestleMania 2000 (USA, V1.2): match overlay (ovl_d, 0x800E1B90) first landmarks, from a static read of
+# WWF WrestleMania 2000 (USA, V1.0): match overlay (ovl_d, 0x800E1B90) first landmarks, from a static read of
 # the ROM (2026-12-11). Found from this game's code (the recomp names nothing in the overlay).
 
 [[func]]
@@ -15,7 +15,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800EE5D0
 name = "wrestler_update"
-desc = "One slot's frame update: fills the handler context block (0x801588F0) from the record and input entry, clears per-frame bits, runs the per-frame helpers (hit count, spirit, idle, tag rules, hit flash, timed presses, move step) and calls the state handler."
+desc = "One slot's frame update: fills the handler context block (0x801588F0) from the record and input entry, clears per-frame bits, runs the per-frame helpers (hit count, spirit, out-of-place clock, tag rules, hit flash, timed presses, move step) and calls the state handler."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E5890, method = "decompiled against it (games/wm2000/src/wm_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -26,7 +26,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800FA644
 name = "ai_update"
-desc = "The CPU's per-frame AI step for a slot (from wrestler_tick before the state handler): sets the AI pointers, clears the pad, reads both situations, distance / angle, height, corner and zone data, then runs the AI mode. Unlike No Mercy it has no move-set / list pointers or opponent's-partner pointer, and can measure the distance between rope side points."
+desc = "The CPU's per-frame AI step for a slot (from wrestler_tick before the state handler): sets the AI pointers, clears the pad, reads both situations, distance / angle, height, corner and zone data, then runs the AI mode. Unlike No Mercy it has no move-set / list pointers or opponent's-partner pointer, and with both wrestlers up on the cage wall (flags40 0x80) it measures the distance on the walls laid flat."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800F03F0, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

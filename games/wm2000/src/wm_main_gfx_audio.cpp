@@ -14,7 +14,8 @@ void gfx_frame_clear(u32 a, u32 b) {
     mem_w32(0x800559DC, 0);  // frame for the gfx thread (No Mercy: A_GFX_FRAME)
 }
 
-// N64 0x800032EC: hands `frame` to the graphics thread (0x800559DC) and waits until the thread has taken it.
+// N64 0x800032EC: hands `frame` to the graphics thread (0x800559DC) and waits until the thread has built the frame's
+// draw groups (draw_groups_build).
 // No Mercy: gfx_sync (0x80003050). No difference found.
 void gfx_sync(u32 frame) {
     mem_w32(0x800559DC, frame);    // frame for the gfx thread (No Mercy: A_GFX_FRAME)
@@ -192,6 +193,7 @@ u32 *file_read(u32 *info, u16 id, u32 dest) {
 }
 
 // N64 0x80003944: starts sound effect n (func_80022DF4, the music library) and returns its handle.
+// No Mercy: sfx_start (0x80003644).
 u32 sfx_start(s16 n) {
     return func_80022DF4((s16)n);
 }
@@ -200,6 +202,7 @@ u32 sfx_start(s16 n) {
 // 0 when there is one, passes the word at 0x800571EC to func_80023698, starts effect (n, vol, pan, restart, prio)
 // through func_80022E74 (each argument cut to s16), and keeps the handle in 0x8003BAE0 and (s16)vol as a word in
 // 0x8003BAE4 (the music volume).
+// No Mercy: music_effect_start_ex (0x80003848).
 void music_effect_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
     u32 handle = mem_u32(0x8003BAE0);  // music handle (No Mercy: A_MUSIC_HANDLE)
     if (handle != 0)
@@ -213,6 +216,7 @@ void music_effect_start_ex(s32 n, s32 vol, s32 pan, s32 restart, s32 prio) {
 
 // N64 0x80003BD4: sets the songs' master volume: ignored when (s8)vol is negative; above 87 it is 87. Stores
 // vol << 8 (low byte | 0xFF when nonzero) at s16 0x800571F4 and hands it to func_80022B48(2, ...).
+// No Mercy: music_master_volume_set (0x80003944).
 void music_master_volume_set(s32 vol) {
     s32 v = vol;
     s32 b = (s8)vol;
@@ -229,6 +233,7 @@ void music_master_volume_set(s32 vol) {
 
 // N64 0x80003C48: sets the music volume (word 0x8003BAE4) and the music handle's volume (func_800231E4) when it
 // changes. (s16)vol below 0 is 0, above 256 is 256.
+// No Mercy: music_volume_set (0x800039BC).
 void music_volume_set(s32 vol) {
     s32 v = vol;
     s32 s = (s16)vol;

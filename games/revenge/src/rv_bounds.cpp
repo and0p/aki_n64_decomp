@@ -38,9 +38,9 @@ u8 run_step_keep_off_corner(Wrestler *w, Wrestler *o) {
 // N64 0x800D2758: pushes w out of every wrestler it overlaps (up to four from wrestler_dist_list, nearest first).
 // No Mercy: wrestler_push_apart (0x8012C474). What differs:
 // - No `other` record to move with it; the list has four entries.
-// - The reach is 66 (or, for a slot with flags_lo 0x400000, lying_body_dist + 50).
+// - The reach is 66 (or, for a slot with flags_lo 0x400000, body_radius_toward + 50).
 // - Each push is applied at once (no total, no 15 / 7.5 cap); no cage-wall branch and no contact slots >= 100.
-// - Mode 2 pushes straight for a slot with flags_lo 0x200.
+// Mode 2 is the same (straight away from a legal man, flags_lo 0x200 here).
 // The pushes are limited to the mask's directions (0x300 x, 0xC00 z; 0 means 0xF00) and divided by `scale`;
 // returns the nearest overlapped slot or -1. Mode 0 only measures; 2 is for the illegal man's walk out (state 0x7E).
 // - The list: wrestler_dist_list from w's point_120, with w's own flags_lo & 0x1C0 as the flag filter (when nonzero,
@@ -73,7 +73,7 @@ s8 wrestler_push_apart(Wrestler *w, f32 scale, s32 mask, s8 exclude, s16 mode) {
         Wrestler *o = &g_wrestlers[slot];
         f32 overlap = -1.0f;
         if (o->flags_lo & flags_lo::Down) {  // (flags_hi & 0) || (flags_lo & 0x400000)
-            f64 reach = (f64)lying_body_dist(&o->pos, &w->point_120, o->facing) + 50.0;  // 0x800E6B28
+            f64 reach = (f64)body_radius_toward(&o->pos, &w->point_120, o->facing) + 50.0;  // 0x800E6B28
             f64 distance = (f64)list[i].distance;
             if (distance <= reach)
                 overlap = (f32)(reach - distance);
@@ -125,17 +125,17 @@ u32 keep_in_bounds_self(Wrestler *w, f32 scale, s32 mask, s32 joints) {
 
 // N64 0x800D2CAC: pushes the wrestler (and what moves with it) back inside the box of the area it is
 // in. Returns the direction bits of the sides it was pushed off (0x100 / 0x200 x, 0x400 / 0x800 z) in the
-// low half; sides it crossed that the area leaves open go to the high half (bits << 16).
-// No Mercy: keep_in_bounds (0x8012CB8C). A different algorithm: no wall sets, run_step_corner or wall
+// low half; on the floor the ring's side goes there and the barrier's sides to the high half (bits << 16).
+// No Mercy: keep_in_bounds (0x8012CB8C). A different algorithm: no wall sets, sphere_touches_wall or wall
 // normals, and no zone_info writes. The area is an axis-aligned box from the 16-byte table 0x800E3D30
 // (per zone: max z, max x, min z, min x), shrunk by the wrestler's half-size; the result is 32 bits.
 // - On the apron (flags_lo 0x80, not 0x40): the position, no half-size; with flags_hi 0x08000000 (the
-//   apron line) point_120 on the axis across the side (ring_zone 1 / 3: x from pos, 0 / 2: z from pos).
+//   apron line) point_120 on the axis along the side (ring_zone 1 / 3: x from pos, 0 / 2: z from pos).
 // - Otherwise: the xz box of point_120 (+-30 with joints bit 1) and the joints asked for (bits 2-19).
 // - The zone: 0 in the ring (flags_lo 0x40), 7 + ring_zone_of on the apron, 3 + ring_zone_of on the
 //   floor; floor zone 3 becomes 11 (z past 528 and within 512 of the direction from the point at
 //   0x800E3E10) or 12 (|x| under 174).
-// - The push off each side; on floor zones 3-6, sides in the zone's open mask (0x800E3D14) let the
+// - The push off each side; on floor zones 3-6, the ring's side (mask at 0x800E3D14 + 4 x zone) lets the
 //   wrestler through to the next zone (checked twice); zone 11 and 12 move the bits to the high half.
 // - apply: the push (divided by scale, only on the sides in mask, default 0xF00) to w, to other /
 //   other2 (unless until's byte 0x11 is set and under the frame), and to the N64 points three_points_at
@@ -259,7 +259,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
             dirs |= 0x400;
         }
         if ((u16)(zone - 3) < 4) {
-            // Floor zones 3-6: the sides this zone leaves open (u32 per zone at 0x800E3D14).
+            // Floor zones 3-6: the ring's side of this zone (u32 at 0x800E3D14 + 4 x zone).
             u32 open_sides = mem_u32(0x800E3D14 + 4 * zone);
             if (!(dirs & open_sides)) {
                 dirs <<= 16;
@@ -335,7 +335,7 @@ s8 wrestler_slide(Wrestler *w, f32 amount) {
 // No Mercy: body_radius_toward (0x8012E434). Takes the position, the point and the facing instead of a Body record; the
 // radii are fixed (no zero-radius fix-up, no early returns when the local x or z is 0); the turn is cos / sin of the
 // negated, wrapped facing (no point_at_offset); the sums are in f64 where the asm has them.
-f32 lying_body_dist(const Vec3 *pos, const Vec3 *point, s32 facing) {
+f32 body_radius_toward(const Vec3 *pos, const Vec3 *point, s32 facing) {
     Vec3 diff;  // sp+32
     diff.x = point->x - pos->x;
     diff.z = point->z - pos->z;
@@ -377,9 +377,10 @@ void wrestler_translate(Wrestler *w, Vec3 *step) {
     }
 }
 
-// N64 0x800D2638: wrestler_push_apart(w, speed, turn, -1, 1): pushes w out of the wrestlers it overlaps with
+// N64 0x800D2638: wrestler_push_apart(w, scale, mask, -1, 1): pushes w out of the wrestlers it overlaps with
 // the given direction mask and divisor, mode 1; returns the nearest overlapped slot or -1.
-s8 wrestler_move_step_b(Wrestler *w, u16 turn, f32 speed) {
-    return (s8)wrestler_push_apart(w, speed, (s32)turn, -1, 1);
+// No Mercy: wrestler_move_step_b (0x8012C070).
+s8 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale) {
+    return (s8)wrestler_push_apart(w, scale, (s32)mask, -1, 1);
 }
 }  // namespace revenge

@@ -167,7 +167,7 @@ void menu_pad_select() {
     }
 }
 
-// N64 0x8010F2E4: the theme track of the match's winner (string_get_b(roster word, 0), negative read as 0; 0 when
+// N64 0x8010F2E4: the theme track of the match's winner (roster_theme_track(roster word, 0), negative read as 0; 0 when
 // there is no winner). The winner is A_WINNER 0x8015B810 read per category: Royal Rumble (0x200): 1-4 picks the
 // roster name 0x800BD4D0[0x800A3DD8[w - 1].+0]; triple threat (0x04): slot (w & 3) - 1; single (0x01): 1 slot 0,
 // 2 slot 1; otherwise 1 slot 0, 2 slot 2 (the other team's first slot).
@@ -197,7 +197,7 @@ s32 winner_theme_track() {
     }
     s32 track = 0;
     if (name >= 0) {
-        s32 r = string_get_b(name, 0);
+        s32 r = roster_theme_track(name, 0);
         track = r & ((~r) >> 31);   // max(r, 0)
     }
     return track;

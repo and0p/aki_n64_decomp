@@ -1,4 +1,5 @@
-// wt_main_texdl.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_texdl.cpp; checked against the
+// wt_main_texdl.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_texdl.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 
@@ -104,6 +105,7 @@ void node_free_buffers(u32 node) {
 // +16, +20, +24, +28 that is set is freed and cleared.
 // No Mercy: sprite_free (0x80010034). World Tour's record has no single-block buffer (+16 there) and no shared
 // flag (+48): the five words are freed one by one, unconditionally on any flag.
+// Revenge: sprite_free (0x80006D64).
 void sprite_free(u32 sprite) {
     if (mem_u8(sprite + 0) == 0) return;
     mem_w8(sprite + 0, 0);
@@ -201,7 +203,8 @@ void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height,
                         const u32 line = (u32)((((((lr_s - ul_s) + 1) >> 1) + 7) >> 3) & 0x1FF) << 9;
                         const u32 ul_t2 = (u32)(ul_t << 2) & 0xFFF;
                         const u32 lr_t2 = (u32)(lr_t << 2) & 0xFFF;
-                        mem_w32(cur, 0xFD000000u | fmt_bits | 0x80000u | ((((u32)width >> 1) - 1) & 0xFFF));  // G_SETTIMG 8b
+                        // G_SETTIMG 8b
+                        mem_w32(cur, 0xFD000000u | fmt_bits | 0x80000u | ((((u32)width >> 1) - 1) & 0xFFF));
                         mem_w32(cur + 4, img);
                         mem_w32(cur + 8, 0xF5000000u | fmt_bits | 0x80000u | line);  // G_SETTILE tile 7 8b
                         mem_w32(cur + 12, 0x07080200);
@@ -267,7 +270,8 @@ void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height,
                     s32 lry = (u32)sy_next < (u32)sy_lim ? sy_next : sy_lim;
                     if (!(lry < 240))
                         lry = 240;
-                    mem_w32(cur, 0xE4000000u | (((u32)(lrx << 2) & 0xFFF) << 12) | ((u32)(lry << 2) & 0xFFF));  // G_TEXRECT
+                    // G_TEXRECT
+                    mem_w32(cur, 0xE4000000u | (((u32)(lrx << 2) & 0xFFF) << 12) | ((u32)(lry << 2) & 0xFFF));
                     mem_w32(cur + 4, (((u32)(sx << 2) & 0xFFF) << 12) | ((u32)(sy << 2) & 0xFFF));
                     const f32 s_org = (f32)(s_f - 0.5);
                     const s32 s_fix = (s32)(s_org * 32.0f);  // mul.s, trunc.w.s
@@ -326,15 +330,18 @@ void fade_quad_build(u32 node, u8 r, u8 g, u8 b, u8 a) {
 }
 
 // N64 0x80008774: loads `count` mesh parts into the 40-byte records at `parts` (mesh_part_load_s16 with the s16 ids at
-// `meshes`; for a nonzero u16 p at `palettes`, texture_load_bind_scenery(part, p + 1, p): texture file p + 1, palette file p, and
+// `meshes`; for a nonzero u16 p at `palettes`, texture_load_bind_scenery(part, p + 1, p): texture file p + 1, palette
+// file p, and
 // material_dl_build(part, 1)) and returns one display list (heap, count * 32 + 64 bytes) drawing them: render mode
 // (G_SETOTHERMODE_L 0x0F0A7008), combiner FCFFFFFF : FFFCF279; then per part with a positive s8 +1: an F3DEX 1 G_VTX
 // (0x04) of its vertex buffer (+12) when set (count +2, base +3), and G_DL (0x06, push: a call) to +16, or to +20 when
 // +16 is zero; G_ENDDL (0xB8).
 // No Mercy: scenery_object (0x80010314). 40-byte records with other offsets (vertices +12, lists +16 / +20); the list
-// is allocated at count * 32 + 64; material_dl_build is called inside texture_load_bind_scenery, not here; one fixed combiner
+// is allocated at count * 32 + 64; material_dl_build is called inside texture_load_bind_scenery, not here; one fixed
+// combiner
 // and no cycle-type command (No Mercy picks by the first part's +6 and the two-cycle flag); the draw loop does not
 // skip parts without a palette; the G_VTX is F3DEX 1's encoding (0x04) and the G_DL is Fast3D's 0x06 (still a push).
+// Revenge: scenery_object (0x80007020).
 u32 scenery_object(u32 parts, u32 meshes, u32 palettes, s16 count) {
     u32 dl = heap_alloc(((u32)(s32)count << 5) + 64);
     for (s32 i = 0; i < count; i++) {
@@ -405,7 +412,8 @@ s64 vtx_bounds_ll_div(s64 a, s64 b) {
 }
 
 // N64 0x8000896C: frees `count` 40-byte part records starting at `parts` (sprite_free on each), then frees the
-// array `list` (heap_free).
+// object's display list `list` (heap_free).
+// Revenge: scenery_object_free (0x800072E8).
 void scenery_object_free(u32 parts, u32 list, s16 count) {
     u32 part = parts;
     for (s32 i = 0; i < count; i++) {
@@ -423,6 +431,7 @@ void scenery_object_free(u32 parts, u32 list, s16 count) {
 // - format 1: per row, buffer[width - 1 - i] = row[i], then row[i] = buffer[i]
 // - else: per row of width / 2 bytes, the same with each byte nibble-swapped on the way into the buffer
 // - heap_free(buffer)
+// Revenge: tex_mirror_x (0x80006E7C).
 void tex_mirror_x(u32 tex) {
     const u32 width = (u16)(1u << mem_u8(tex + 6));    // texels per row
     const u32 height = (u16)(1u << mem_u8(tex + 7));   // rows (kept as a u16 on the stack)

@@ -1,4 +1,5 @@
-// wt_main_appearance.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_appearance.cpp; checked against the
+// wt_main_appearance.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_appearance.cpp;
+// checked against the
 // machine code only.
 #include "wt_funcs.h"
 
@@ -6,10 +7,10 @@ namespace wt {
 
 // N64 0x800B07C0: loads the generic moves and each occupied slot's move-set files.
 // - Clears the debug, match and phase flags.
-// - Loads file 221 (the generic moves, to g_global_moves + 8).
-// - For each occupied slot, the wrestler's four move-set files: base (header, to g_moveset_hdr[slot]), base + 1
-//   (moves, g_moveset_moves[slot] + 8), base + 2 (animation lists, g_moveset_anims[slot] + 8) and base + 3
-//   (the 0x60 block, g_moveset_x60[slot]).
+// - Loads file 221 (the generic moves, to A_GENERIC_MOVES + 8).
+// - For each occupied slot, the wrestler's four move-set files: base (header, to A_ATTRS[slot]), base + 1
+//   (moves, A_MOVESETS[slot] + 8), base + 2 (animation lists, A_MOVE_ANIMS[slot] + 8) and base + 3
+//   (the 0x60 block, A_SLOT_MOVE_VARIANTS[slot]).
 // Revenge: match_load_movesets (0x800B7BC4). Differences:
 // - World Tour also clears g_debug_flags, g_match_flags and g_match_phase and loads file 221 first.
 // - The slot word is the u32 g_roster_slots (Revenge reads an s16).

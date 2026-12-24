@@ -30,7 +30,7 @@ static u8 wrestler_rec_u8(s32 slot, u32 off) {
 // - No state timer, airborne step, joint zone or state_move_step_auto.
 // - The opponent distance and angle go to the globals 0x800F9B0C / 0x800F9B14 through
 //   wrestler_dist_angle.
-// - The Z button sets flags_hi 0x20000000; a decided match sets flags_hi 0x10 and zeroes the input.
+// - The Z button sets flags_hi 0x20000000; stopped play (match_play_stopped) sets flags_hi 0x10 and zeroes the input.
 // - The callees after hits_taken_decay are spirit_update, out_of_place_timer, tag_rules_check,
 //   hit_flash_tick and run_in_fresh_clear (no op argument).
 // Steps:
@@ -38,7 +38,7 @@ static u8 wrestler_rec_u8(s32 slot, u32 off) {
 // - frame_flags 0x01 cleared; the partner's flag words copied to partner_flags; flags_hi &=
 //   0xD3BF838E, flags_lo &= 0xEFAFFFFF; frame_flags2 0x03 cleared; the slot's frame bit into
 //   0x800FABD8.
-// - Z held: flags_hi 0x20000000. Match decided: no input, flags_hi 0x10. flags_lo 0x10: flags_hi 0x10.
+// - Z held: flags_hi 0x20000000. Play stopped: no input, flags_hi 0x10. flags_lo 0x10: flags_hi 0x10.
 // - Distance / angle to the opponent, ring zone, the per-frame timers, then g_state_handlers[state].
 void wrestler_update() {
     s8 slot = (s8)g_cur_slot;
@@ -113,7 +113,7 @@ u8 wrestler_turn_toward(Wrestler *w, s32 angle, s32 step, u64 flags_on_arrive) {
 // N64 0x800BBA00: the frame's wrestler passes. Ticks the wrestlers in an order that starts at the
 // rotating slot 0x800EB466: paired-move leaders with their partners first, then everyone not done,
 // then those whose state asked to run again; then the face-opponent turns, the start slot moves on,
-// the per-frame object / CPU / ground / replay steps.
+// the per-frame object / CPU / animation / replay steps.
 // No Mercy: wrestlers_update_all (0x80117F28). Differences:
 // - No op argument and no reset branch (no state history); a dead loop first.
 // - The "done" bit is flags_lo 0x20000000, the leader bit flags_lo 0x40000000, run-again flags_lo
@@ -122,8 +122,8 @@ u8 wrestler_turn_toward(Wrestler *w, s32 angle, s32 step, u64 flags_on_arrive) {
 //   g_cur_slot set) before its -1 check.
 // - One run-again pass (no objects_update, no second pass); the start slot is the old start + 1.
 // - The face turn takes its angle from wrestler_dist_angle.
-// - objects_update / objects_cleanup instead of objects_cleanup / objects_wrestler_contact;
-//   wrestlers_animate instead of wrestlers_animate; no state history.
+// - objects_update runs after the face turns, just before objects_cleanup (No Mercy: between its two
+//   run-again passes); no objects_wrestler_contact; no state history.
 // Steps:
 // - A loop over the four that does nothing (see below).
 // - wrestler_joints_update; clear flags_lo 0x20000000 on all four.
@@ -372,8 +372,8 @@ u32 input_remap(s16 pad, u16 *word, u32 button) {
 
 // N64 0x800C02E4: clears flags_lo 0x20 when flags_lo 0x02 and 0x20 are set and health_max (+0x12)
 // is below 248.
-// No Mercy: hit_flash (0x8011CCF0). Not the same function: no op argument and no timer; this one
-// only clears flags_lo 0x20 under the condition above (the earlier name was wrestler_special_tick).
+// No Mercy: run_in_fresh_clear (0x8011D7EC). There the limit is 249, and in a championship match the
+// mark is kept for a human (the earlier name here, hit_flash, was wrong).
 void run_in_fresh_clear(Wrestler *w) {
     if ((w->flags_lo & flags_lo::RunIn) && (w->flags_lo & flags_lo::FreshRunIn) && w->health_max < 248)
         w->flags_lo &= ~flags_lo::FreshRunIn;
@@ -523,9 +523,10 @@ u8 pose_lying_set_flags(Wrestler *w) {
     return (u8)(w->anim_player[7] >= 7);
 }
 
-// N64 0x800A93C0: true when the match is over: the byte 0x800FADCF has bit 0x40, or any wrestler present
-// (s16 +0x02 not -1) is in state 143 or has flags_lo 0x10.
+// N64 0x800A93C0: true while play is stopped: the match is over (byte 0x800FADCF bit 0x40), or any wrestler
+// present (s16 +0x02 not -1) is in state 143 (run-in) or has flags_lo 0x10 (next entrant pending).
 // - The four records are walked in slot order; the first that matches returns 1.
+// No Mercy: match_play_stopped (0x800ED9C4).
 u8 match_play_stopped() {
     if (mem_u8(0x800FADCF) & match_flags1::MatchOver)  // ? match-end bit (the byte before A_RUNIN_FLAGS)
         return 1;
@@ -552,6 +553,7 @@ u8 match_play_stopped() {
 // - 2: each of flags_lo 0x40000 / 0x80000 / 0x20000 resets the other two timers and counts its own down; at 0
 //   the spirit is set to 70 / 50 / 50 and the bit cleared.
 // - 3: flags_lo 0x40000 / 0x80000 take 60 off their own timer.
+// No Mercy: spirit_update (0x8011D100).
 s16 spirit_update(Wrestler *w, Wrestler *o, s16 op) {
     u32 slot_offset = 2u * (u32)(s32)(s8)w->slot;  // the timers are s16 per slot
     u32 drift_timer = 0x800EB498u + slot_offset;
@@ -642,6 +644,7 @@ s16 spirit_update(Wrestler *w, Wrestler *o, s16 op) {
 
 // N64 0x800D4BFC: sets the location bits of flags_lo (mask 0x1C0) from the byte at +0x36E: 1 gives
 // 0x40, 2 gives 0x100, 3 gives 0x80; any other value leaves the flags alone.
+// No Mercy: anim_end_location (0x801300F0).
 void anim_end_location(Wrestler *w) {
     switch (w->anim_player[6]) {  // ? byte +0x36E (inside anim_player), read as a u8
     case 1:
@@ -662,6 +665,7 @@ void anim_end_location(Wrestler *w) {
 // N64 0x800D90E8: while flags_hi 0x80000 is set, counts the slot's frames (u16 at 0x800F9840 + 2 x
 // slot) and sets flags_hi 0x100000 once the count passes the limit for the mode byte 0x8007FC2C (s16
 // table 0x800E3FA8); otherwise clears flags_hi 0x100000 and the count.
+// No Mercy: out_of_place_timer (0x80137F24).
 void out_of_place_timer(Wrestler *w) {
     const u32 kCount = 0x800F9840;  // s16[4]: frames counted per slot
     if (w->flags_hi & flags_hi::OutOfPlace) {
@@ -713,9 +717,10 @@ s32 wrestler_to_recover(Wrestler *w) {
     return 1;
 }
 
-// N64 0x800E0780: with button bit 0x2000 in `buttons` and SPECIAL on (flags_lo 0x80000), ends SPECIAL
-// and sets the spirit back to 50.
-void spirit_reset_special(Wrestler *w, u16 buttons) {
+// N64 0x800E0780: with button bit 0x2000 in `buttons` and finisher mode on (flags_lo 0x80000), ends
+// finisher mode and sets the spirit back to 50. No Mercy: finisher_mode_end (0x8013F7F0).
+// No Mercy: finisher_mode_end (0x8013F7F0).
+void finisher_mode_end(Wrestler *w, u16 buttons) {
     if (!(buttons & btn::Z))
         return;
     if (!(w->flags_lo & flags_lo::FinisherMode))  // (the flags_hi half is 0)

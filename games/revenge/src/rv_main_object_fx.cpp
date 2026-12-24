@@ -1,5 +1,5 @@
-// rv_main_object_fx.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_object_fx.cpp; checked against the
-// machine code only.
+// rv_main_object_fx.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_object_fx.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -186,6 +186,7 @@ void object_fx_draw(s16 obj) {
 // N64 0x80011B24: builds an RGBA5551 colour (alpha 1) for entry `i` of the 16-byte records at 0x8005AAA0: the
 // record's byte +13 (6 is read as 5) indexes three byte tables 0x80036DFC / 0x80036E04 / 0x80036E0C (red, green,
 // blue); each value is halved and, when nonzero, raised by 64.
+// No Mercy: object_fx_colour5551 (0x80023A20).
 u16 object_fx_colour(s16 i) {
     u32 k = mem_u8(0x8005AAADu + (u32)((s32)i << 4));
     if (k == 6) k = 5;
@@ -202,6 +203,7 @@ u16 object_fx_colour(s16 i) {
 // pointer cleared after its call), six one-entry lists 0x8005B110 + 44k from 0x8005B0F8[k], the buffer
 // 0x8005B218, the 26 pointer pairs at 0x8005B220, and the three heap pointers of each 16-byte record at
 // 0x8005AAA0 (4 records).
+// No Mercy: arena_props_free (0x80024AE4).
 void object_models_free() {
     scenery_object_free(0x8005AAE8u, mem_u32(0x8005AAE0), 2);
     mem_w32(0x8005AAE0, 0);
@@ -260,15 +262,18 @@ u32 text_pixel_colour(s32 px) {
 }
 
 // N64 0x80012CD0: per frame, places the four loose objects' render nodes (0x8005A3C0 + 220 x i) from their
-// model records (A_OBJ_MODELS + 92 x i) and the four held-object nodes (0x8005A730 + 220 x i).
+// model records (A_OBJ_MODELS + 92 x i) and the four body-prop nodes (0x8005A730 + 220 x i),
+// one per slot (func_80012B38 hangs a one-part model on the slot's node; no match code calls it).
 // - Record +3 (type) not -1: types below 11 get the rotation of the three s32 angles (+0x10 / +0x14 / +0x18,
 //   x 0.087890625 degrees) times a y turn (+0x1C) into node +28; types 11 and up are drawn by object_fx_draw
 //   and get func_8001A490(node +28, 0, pos - the camera point from camera_eye_get). Then the translation
 //   (+4 / +8 / +0xC), the tree update, the world point of the origin into +0x20 and, with a probe count (+1),
 //   the probe points (s8 tables 0x80036D30 / 0x80036D38 from index count) into +0x2C (12 bytes each); the
-//   node's mode byte is the holder's (+2) node 17 mode byte.
+//   node's mode byte is the holder's (+2) node 17 mode byte. The holder is not tested: a loose object (-1) gets the
+//   byte 0x80064C90, inside A_BUILD_MOVE_VARIANTS.
 // - Then, when s8 0x80070478[2 i] is not -1, node 0x8005A730 + 220 x i takes the mode byte of slot i's node
 //   0x80070479[2 i] and its tree is updated.
+// No Mercy: objects_draw (0x80025F40).
 void objects_draw() {
     const f64 k_deg = 0.087890625;  // 0x8003B310: 360 / 4096
     for (u32 i = 0; i < 4; i++) {
@@ -331,7 +336,7 @@ void objects_draw() {
         }
         if (mem_s8(0x80070478 + 2 * i) != -1) {
             const s32 k = mem_s8(0x80070479 + 2 * i);  // the slot's node index
-            const u32 node = 0x8005A730 + 220 * i;      // the held object's render node
+            const u32 node = 0x8005A730 + 220 * i;      // slot i's body-prop node
             mem_w8(node + 24, mem_u8(0x800651B8 + 220 * (u32)k + 5060 * i));  // slot i's node k mode byte
             node_tree_update(node);
         }

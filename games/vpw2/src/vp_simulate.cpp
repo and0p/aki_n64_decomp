@@ -7,9 +7,9 @@ namespace vpw2 {
 
 // N64 0x8012C36C: decides a match without playing it.
 // - match_simulate_pick_sides picks the winner(s) and loser(s).
-// - The result is drawn for the first winner: over-the-top/0x10000 when
+// - The result is drawn for the first winner: count-out / over the top 0x10000 when
 //   match_simulate_result_allowed allows it (and, if any other result is allowed, on a 50/1000
-//   chance), else count-out 0x8000 (on a 500 / 400 / 100 chance when pin or submission is allowed
+//   chance), else TKO 0x8000 (on a 500 / 400 / 100 chance when pin or submission is allowed
 //   too), else submission 0x1000 or pin 0x2000 (submission on a 500 / 400 chance when pin is allowed
 //   too).
 // - For a submission or pin the finishing move (the first loser's move_link) is drawn from the
@@ -98,7 +98,7 @@ void match_simulate_result() {
 // - winners[0..1] and losers[0..2] start at -1.
 // - In match type 0x400 (elimination, entrants), every slot that is out (end_flags 0x01) takes the
 //   next entrant while entrants are left (0x8015DBB8 below the entrant count 0x8015DBB4): the bit
-//   is cleared, +0x90 comes from 0x800B5CC0, the slot's word 0x8009B0C0 from 0x800A44A8, the record
+//   is cleared, +0x90 comes from 0x800B5CC0, the slot's CPU level 0x8009B0C0 from 0x800A44A8, the record
 //   0x8009FCF8 + 28 x slot gets the entrant index.
 // - Then, while entrants are left, a slot drawn from the bottom of the ranking
 //   (match_simulate_draw_slot(..., 0)) is replaced by the next entrant the same way.
@@ -125,7 +125,7 @@ void match_simulate_pick_sides(s32 *winners, s32 *losers) {
             wf<u16>(w, 0x90) = mem_u16(A_ENTRANT_ALLY_IDS + 2u * (u32)entrant);  // No Mercy's ally_id
             u8 level = mem_u8(A_ENTRANT_CPU_LEVEL + (u32)entrant);
             mem_w32(A_ENTRANT_NEXT, (u32)(entrant + 1));
-            mem_w16(A_CPU_LEVEL + 2u * (u32)i, level);  // the slot's word (elimination_record's name word)
+            mem_w16(A_CPU_LEVEL + 2u * (u32)i, level);  // the slot's CPU level (as elimination_record)
             mem_w32(A_FALL_TALLY_ENTRANT + 28u * (u32)i, (u32)entrant);
         }
         if (mem_s32(A_ENTRANT_NEXT) < mem_s32(A_ENTRANT_COUNT)) {
@@ -160,7 +160,7 @@ void match_simulate_pick_sides(s32 *winners, s32 *losers) {
 // N64 0x8012C9AC: ranks the slots for a match decided without playing it, into five bins of
 // {slot[4] (-1 empty), count} (20 bytes a bin).
 // - Every legal man (flags_e9 0x08) in the match that is not out (end_flags 0x01) goes in the bin
-//   of its word 0x8009B0C0[slot], on a 50/1000 chance moved by -5..4 and clamped to 0..4.
+//   of its CPU level 0x8009B0C0[slot], on a 50/1000 chance moved by -5..4 and clamped to 0..4.
 // - With fewer than two such slots the ranking is slots 0 and 1 in bin 0 and every other bin empty.
 void match_simulate_rank_slots(s32 *bins) {
     for (s32 bin_index = 0; bin_index < 5; bin_index++) {
@@ -234,7 +234,7 @@ s32 match_simulate_draw_slot(s32 *bins, s32 from_top) {
 }
 
 // N64 0x8012CC2C: moves the match clock on for a match decided without playing it.
-// - With a pin, submission or count-out (code 0xB000) under g_match_rules 0x08 the code gets
+// - With a pin, submission or TKO (code 0xB000) under g_match_rules 0x08 the code gets
 //   0x20000000.
 // - The time left to the limit, in seconds: under rule 0x10000 with the round length option
 //   0x800A1B91, the round's (table 0x80153784) left, plus whole rounds left of option 0x8009FDC4
@@ -314,8 +314,9 @@ void match_simulate_advance_clock(u32 *code) {
 // winner `w`.
 // - 0x2000 (pin): g_match_rules 0x20 without rule 0x10000, and not attrs +0x30 bit 0x4000.
 // - 0x1000 (submission): rule 0x10.
-// - 0x8000 (count-out): without rule 0x10000 rule 0x1001; with it, rule 0x1001 or the byte 0x800B5D15.
-// - 0x10000: rule 0x400 or the count-out option 0x800A4050.
+// - 0x8000 (TKO): without rule 0x10000 rule 0x1001 (TKO / first blood); with it, rule 0x1001 or a point-rule setting
+//   (0x800B5D15) that is not 0.
+// - 0x10000 (count-out / over the top): rule 0x400 or the count-out option 0x800A4050.
 // - Anything else 0.
 s32 match_simulate_result_allowed(Wrestler *w, s32 code) {
     if (code == result_cause::Pinfall) {
@@ -348,14 +349,14 @@ s32 match_simulate_result_allowed(Wrestler *w, s32 code) {
     return 0;
 }
 
-// N64 0x8012D118: fills `out` with w's follow-up candidates.
+// N64 0x8012D118: fills `out` with w's moves that can end the match (a flag of `mask` in the record).
 // - out[0..291] are first set to -1.
 // - The entry list is the pointer at 0x8003D924 (0x8003D92C with attrs +0x30 bit 0x04, 0x8003D928
 //   with bit 0x02, the latter winning), 10-byte entries ended by id -1.
 // - Ids 72, 83, 129, 139, 153, 168, 253, 255 and 287 are skipped; otherwise the slot's move for the
 //   id (s16 table 0x800906B0, 0x448 bytes a slot) is taken when it is not 0 and the move record's
 //   word +0x1C (0x800A4AC0, 0x4480 bytes a slot, 32 a record) has a bit of `mask`.
-// - Each kept word is the move number (sign-extended) with bit 0x80000000 when the id is one of the
+// - Each kept word is the move's animation number (sign-extended) with bit 0x80000000 when the id is one of the
 //   attribute record's +0x1C / +0x20 (No Mercy's finisher fields), 0x40000000 for ids 70, 71, 81,
 //   82, 103, 128, 138, 147, 151, 257, 262, 275, 0x20000000 when the record word has 0x8000, and
 //   always 0x10000000.

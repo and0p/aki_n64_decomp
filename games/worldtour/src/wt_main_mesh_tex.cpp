@@ -1,4 +1,5 @@
-// wt_main_mesh_tex.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_mesh_tex.cpp; checked against the
+// wt_main_mesh_tex.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_mesh_tex.cpp; checked
+// against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -68,7 +69,8 @@ void camera_set_view(u32 cam, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32
 // N64 0x80006630: seam skinning of a model part (`part`: +2 s8 vertex count, +4 s8 count A, +5 s8 count B, +12 its
 // vertex buffer, +32 / +36 two extra display records). Only when both A and B are positive:
 // - the node's own display record (node +20) loads count - (A + B) vertices from index A + B (own matrix);
-// - record +36 (allocated with node_display_append(node), which appends it to the node's chain, when zero; when it already
+// - record +36 (allocated with node_display_append(node), which appends it to the node's chain, when zero; when it
+//   already
 //   exists it is linked after the node's own record) loads B vertices from index A, with node_b's matrix (+4);
 // - record +32 (likewise, linked after record +36) loads A vertices from index 0, with node_a's matrix (+4).
 // Otherwise the existing extra records get a zero-vertex load and the node's own record is left alone.
@@ -76,6 +78,7 @@ void camera_set_view(u32 cam, f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32
 // both counts are positive (No Mercy handles each count on its own and always reloads the node's record); a
 // record allocated here is not linked by this function (node_display_append appends it), and no +8 chain ends are
 // written.
+// Revenge: mesh_split_seam (0x80005014).
 void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a) {
     if (mem_s8(part + 5) > 0 && mem_s8(part + 4) > 0) {
         u32 own = mem_u32(node + 20);  // sp+36
@@ -103,7 +106,8 @@ void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a) {
         disp_rec_set_verts(mem_u32(part + 32), mem_u32(part + 12), 0, 0);
 }
 
-// N64 0x80006780: sets a render node's model / display pointer (node +16).
+// N64 0x80006780: sets a render node's display list pointer (node +16).
+// Revenge: node_buffer_set (0x80005204).
 void node_set_model(u32 node, u32 model) {
     mem_w32(node + 16, model);
 }

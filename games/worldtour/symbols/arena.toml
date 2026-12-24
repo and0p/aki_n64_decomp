@@ -5,7 +5,7 @@
 addr = 0x80091100
 name = "arena_build"
 proto = "void arena_build(s16 wrestler_count, s16 arena)"
-desc = "Builds the arena's scene nodes: the ring list, an extra floor piece when exactly 2 wrestlers are in the match, per side three ring pieces, a 2-part list node and a barrier, then the crowd (arena_crowd_build)."
+desc = "Builds the arena's scene nodes: the ring list, an extra flat piece high above the ring (mesh 991 at y 500) when exactly 2 wrestlers are in the match, per side three ring pieces, a 2-part list node and a barrier, then the crowd (arena_crowd_build)."
 status = "likely"
 pair = { game = "revenge", addr = 0x8000E920, method = "decompiled against it (games/worldtour/src/wt_main_model_tex.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -17,6 +17,7 @@ addr = 0x800917B0
 name = "arena_crowd_build"
 desc = "Builds the crowd: two display lists of the same parts with two palette sets (the two animation frames), a 3-part set when not exactly 2 wrestlers, and a crowd root with 4 child nodes turned 90 degrees apart."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000EF90, method = "decompiled against it (games/worldtour/src/wt_crowd.cpp)", status = "likely" }
 proto = "void arena_crowd_build()"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_crowd.cpp"
@@ -28,6 +29,7 @@ name = "scenery_object"
 proto = "u32 scenery_object(u32 parts, u32 meshes, u32 palettes, s16 count)"
 desc = "Loads `count` mesh parts (with textures / palettes when given) into 40-byte part records and returns one display list that draws them all (G_VTX plus each part's list). Unlike No Mercy, parts without a palette are still drawn."
 status = "likely"
+pair = { game = "revenge", addr = 0x80007020, method = "decompiled against it (games/worldtour/src/wt_main_texdl.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_texdl.cpp"
 decompiled = "full"
@@ -48,6 +50,7 @@ name = "rope_build_side"
 proto = "void rope_build_side(s32 side)"
 desc = "Builds one rope side's render node: vertex buffer, display list and six segment draw records, then the vertices and shape."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000FAF8, method = "decompiled against it (games/worldtour/src/wt_main_ropes.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_ropes.cpp"
 decompiled = "full"
@@ -84,6 +87,7 @@ addr = 0x8000FBF0
 name = "rope_dl"
 desc = "Builds the rope display list: 4 triangles per rope between two stations (two crossed ribbons), with the older Fast3D opcodes."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000F964, method = "decompiled against it (games/worldtour/src/wt_main_ring.cpp)", status = "likely" }
 proto = "void rope_dl(u32 dl)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_ring.cpp"

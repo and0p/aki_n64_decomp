@@ -1,5 +1,5 @@
-// rv_main_model_nodes.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_model_nodes.cpp; checked against the
-// machine code only.
+// rv_main_model_nodes.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_model_nodes.cpp;
+// checked against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -8,7 +8,7 @@ namespace revenge {
 // N64 0x8000D5F8: sets up a slot's 20 limb-shadow nodes (`nodes`, 220 bytes each) and their part records (`parts`,
 // 44 bytes each). Every node 1-19 gets the same flat quad (mesh 1114, texture 1115 / palette 1116); the limbs whose
 // kind (0x80030894) is 0 are hidden.
-// No Mercy: limb_shadows_init (0x80015388). Nodes are set up with hud_node_init (node_init plus clearing the part),
+// No Mercy: limb_shadows_init (0x80015388). Nodes are set up with node_sprite_init (node_init plus clearing the part),
 // all 19 children are built whatever their kind (No Mercy skips kind-0 limbs), each one's parent is the root and its
 // next sibling the following node (no 0x80048060 sibling table), the files are 1114 / 1115 / 1116, the material is
 // material_dl_build_prim(part) with no alpha argument, the display record's +36 is 100.0, and kind-0 nodes are
@@ -172,8 +172,8 @@ void wrestler_models_load_tick() {
     }
 }
 
-// N64 0x8000BDD0: links wrestler `slot`'s 23 render nodes (A_MODEL_NODES + 5060 x slot) into its body tree and
-// gives each its part (0x80073EB0 + 1012 x slot, 44 bytes each) and model file.
+// N64 0x8000BDD0: links wrestler `slot`'s render nodes 1-20 (A_MODEL_NODES + 5060 x slot) into its body tree and
+// gives each its part (0x80073EB0 + 1012 x slot, 44 bytes each) and model file. Nodes 21 and 22 are not touched.
 // - The roster name (0x8006A2A4[slot]) gives the kind (u16 table 0x80031998[bank][index]) and the costume
 //   record (list 0x80032B44[bank][index] at the selector 0x8007DFB0[slot]); the kind and the selector
 //   0x8007DFBC[slot] pick a body record (0x800360F0[kind & 0x7F][sel]) whose first u16 is stored as a byte at
@@ -185,6 +185,7 @@ void wrestler_models_load_tick() {
 //   +4; else node 20 is hidden (mode 0x80, +0 = 0), its display record cleared, node 5's +4 = 0.
 // - mesh_split_seam links seven groups of nodes, then nudges node 12's and 19's records (+16 -= 5), copies node
 //   4's record +20 to node 3's, and sets +36 of nodes 7 / 14 (-5), 6 / 13 (-7), 8 / 15 (7).
+// No Mercy: model_nodes_build (0x80015D8C).
 void model_nodes_build(s16 slot) {
     const s32 s = slot;
     const u32 pool = 0x8007C3D0 + 16 * (u32)s;  // the slot's Vtx / Gfx pool

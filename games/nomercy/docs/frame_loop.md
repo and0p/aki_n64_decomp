@@ -152,7 +152,7 @@ flags8a 0x10 on the way out.
 ## Moves and animations
 
 - `wrestler_start_move(w, slot, move)` points `w->move` at record `move` (0-547) of the slot's move
-  set (`g_movesets` + 0x4D10 × slot + 36 × move) and copies `move_anim` / `move_anim2` from
+  set (`g_movesets` + 0x4D10 × slot + 36 × move) and copies `move_anim` / `move_record_id` from
   `g_move_anims` / `g_move_record_ids` (548 u16 per slot, 1,096 bytes apart). `wrestler_set_generic_move`
   uses the shared generic table at 0x800A6040 instead (weapon attacks add 5 × the object's type).
 - **`move_anim` is a code, not a file number.** `move_anim_id(w, part)` turns it into the animation

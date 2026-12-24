@@ -5,13 +5,13 @@
 namespace wt {
 
 // N64 0x8009BA34: places a node on the floor; `place` is x, y, z, yaw (f32).
-// Revenge: camera_floor_snap (0x8009A69C). No difference found (the in-ring test is called point_in_ring_area here,
+// Revenge: node_floor_place (0x8009A69C). No difference found (the in-ring test is called point_in_ring_area here,
 // point_in_ring_area there; its result is tested as a full word, not s16).
 // - place[1] becomes 90 (the mat) when point_in_ring_area(place x, place z) (|x| < 280 and |z| < 280: over the
 //   ring) is nonzero, else 0.
 // - Then the node's local matrix (node + 0x1C) becomes a turn of place[3] degrees about y, translated to
 //   place[0..2]. The matrix is in RDRAM, so it is copied out and back.
-void camera_floor_snap(u32 node, u32 place) {
+void node_floor_place(u32 node, u32 place) {
     if (point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
     else
@@ -35,7 +35,8 @@ s32 fade_in_step(s32 r, s32 g, s32 b) {
     mem_w16(A_FADE_ALPHA, (u16)(mem_s16(A_FADE_ALPHA) + 8));
     if (!(mem_s16(A_FADE_ALPHA) < 256))
         mem_w16(A_FADE_ALPHA, 255);
-    fade_quad_build(A_FADE_NODE, r & 0xFF, g & 0xFF, b & 0xFF, mem_s16(A_FADE_ALPHA));  // the fade node (Revenge A_FADE_NODE)
+    // the fade node (Revenge A_FADE_NODE)
+    fade_quad_build(A_FADE_NODE, r & 0xFF, g & 0xFF, b & 0xFF, mem_s16(A_FADE_ALPHA));
     u32 display_at = mem_u32(A_FADE_NODE_DISP);  // the node's +0x14 display record (Revenge A_FADE_NODE_DISP)
     mem_w32(display_at, mem_u32(display_at) & ~(u32)node_display::Hidden);
     return 1;
@@ -59,10 +60,11 @@ s32 fade_out_step(s32 r, s32 g, s32 b) {
 // low 6 bits a preset, bits 8-10 a slot) and the close-up flag (s16 0x800F0584).
 // Revenge: camera_update (0x8009A75C). What differs:
 // - `paused` is not read: the manual camera (camera_manual) runs instead whenever s16 0x800E6794 is 0.
-// - No banner request, slot points, wrestler list, animation-event requests, low-health bytes or zoom easing.
+// - No banner request, wrestler list, low-health bytes or roll easing. The slot points and the close-up requests from
+//   the animation class (class + 19) are done by its caller match_draw here, not dropped.
 // - The 3-or-more test reads the wrestler count (s16 0x800F0438), and the routines take only the request word.
 // - camera_preset clears the request after it runs, as Revenge's camera_preset path; camera_frame_pair and
-//   camera_target clear the close-up flag; no zoom goal is cleared.
+//   camera_target clear the close-up flag; no roll goal is cleared.
 // - 0x800E6794 == 0: camera_manual.
 // - 3+ wrestlers and request preset < 32: camera_target, flag = 0.
 // - Request preset < 20 or no slot: camera_frame_pair(request), flag = 0.
@@ -74,7 +76,8 @@ void camera_update(s16 paused) {
         camera_manual();
         return;
     }
-    if (mem_s16(A_WRESTLER_COUNT) >= 3 && (mem_s16(A_CAM_REQUEST) & cam_request::Preset) < 32) {  // wrestler_count; request preset
+    // wrestler_count; request preset
+    if (mem_s16(A_WRESTLER_COUNT) >= 3 && (mem_s16(A_CAM_REQUEST) & cam_request::Preset) < 32) {
         camera_target();
         mem_w16(0x800F0584, 0);
         return;
@@ -103,7 +106,7 @@ void camera_slot_point_get(u32 out, s32 slot) {
     mem_wf32(out + 8, mem_f32(joint + 92));
 }
 
-// shadow_node_place's and camera_smooth's abs.s (sign bit cleared). Static helper with no N64 address of its own
+// node_draw_mode_pick's and camera_smooth's abs.s (sign bit cleared). Static helper with no N64 address of its own
 // (the same as wt_camera_frame.cpp's abs_s, which is static there).
 f32 fabs_s(f32 value) {
     u32 bits;
@@ -156,6 +159,7 @@ f32 angle_wrap_f(f32 angle) {
 //   100 pull; taken (with the look-at x and z) only when it is 80 or more from the current eye in x / z. Look-at
 //   y goal: mean y - 10 pull, taken when 40 or more from the current one.
 // - The six values (0x800F0554..) ease toward their goals (0x800F056C..) and go to camera_set.
+// Revenge: camera_target (0x8009AAC8).
 void camera_target() {
     // ? The original keeps the bounds in registers loaded from never-written stack slots (sp+48..60); they are
     // set by the first present slot, so they are only read uninitialised when no slot is present. 0 here.
@@ -247,8 +251,8 @@ void camera_target() {
 // - Eye offset = (sin yaw, cos yaw) x radius, stored to 0x800E67A4 / 0x800E67AC; camera_set(eye = centre +
 //   offset at the eye height, look-at = centre + look offset at the look height).
 void camera_manual() {
-    constexpr u32 STEP_LR = A_MATCH_LIGHT_SCALE;   // u8: ? stepped by d-pad right (+1) / left (-1); not read here
-    constexpr u32 STEP_UD = A_MATCH_LIGHT_AMBIENT;   // u8: ? stepped by d-pad up (+1) / down (-1); not read here
+    constexpr u32 STEP_LR = A_MATCH_LIGHT_SCALE;   // u8: the match light's scale, d-pad right (+1) / left (-1)
+    constexpr u32 STEP_UD = A_MATCH_LIGHT_AMBIENT;   // u8: the match light's ambient level, d-pad up (+1) / down (-1)
     constexpr u32 EYE_OFF_X = 0x800E67A4; // f32: eye x offset from the centre (sin yaw x radius)
     constexpr u32 EYE_Y = 0x800E67A8;     // f32: eye height (300 at start)
     constexpr u32 EYE_OFF_Z = 0x800E67AC; // f32: eye z offset from the centre (cos yaw x radius)

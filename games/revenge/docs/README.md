@@ -80,7 +80,7 @@ overlays" is out of date; its segment list has both). The IDA build loads only m
 | `rng_match` (LCG ×0x5D588B65) | 0x800D4204 | 0x800A0468 | same algorithm |
 | `wrestler_update` | 0x8009D8D0 | 0x800A7C80 | |
 | `g_state_handlers` | 0x800E2FF0, **146 states** | 0x800E723C, 120 | 26 more action states |
-| `ai_think` | 0x800A9924 | 0x800B5780 | |
+| `ai_update` | 0x800A9924 | 0x800B5780 | |
 | AI mode table | 0x800E3660, **62 modes** | 0x800E7AE0, 48 | 14 more AI modes |
 | `g_wrestlers` | 0x800F9D10, **944 bytes each** | 0x800F07F0, 928 | 16 bytes more per wrestler |
 | model joints per wrestler | 2,852 bytes | 2,852 | same |
@@ -114,7 +114,7 @@ Results in `games/revenge/symbols/from_worldtour.toml` (272 names; score >= 1.0 
 - **Accuracy.** A first, looser version (constant-free functions scored as similar, size ratio
   down to 0.4) got about 1 in 25 wrong on small functions, mainly where the optimised build
   inlined a helper (`angle_diff` landed on a function that inlines it; `recover_tick`, which
-  Revenge has twice, was taken for `move_texture_stamp`). The current scoring fixes those;
+  Revenge has twice, was taken for `wrestler_set_generic_move`). The current scoring fixes those;
   the few wrong ones found by hand since (`wrestler_add_health`, `chance_check`) are corrected
   in `bulk.toml`. Treat `guess` entries as unchecked.
 - **Independent agreement.** 36 state bodies paired by the call graph land exactly on the
@@ -127,10 +127,10 @@ Totals: 537 of 1336 functions documented, **473 of the 653 in the match overlay*
 
 ## Next steps
 
-1. Finish the wrestler struct and write a Revenge `types.h`.
+1. Finish the wrestler struct (`symbols/types.h`).
 2. Confirm the weak parts of the state alignment and name the remaining matched handlers;
    look at what the new states do.
 3. Map the other ~1,940 Revenge animations to World Tour's (many are probably re-exported
    versions of the same motion: compare decoded poses, not bytes).
-4. The AI: confirm the new modes in RAM, find the difficulty table, read the decision tables.
+4. The AI: confirm the new modes in RAM, read the decision tables.
 5. Decode the model tables and render Revenge wrestlers in the viewer; then the move-set files.

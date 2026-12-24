@@ -1,5 +1,5 @@
-// rv_main_textures.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_textures.cpp; checked against the
-// machine code only.
+// rv_main_textures.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_textures.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -99,8 +99,8 @@ void mesh_verts_build(u32 vtx, u32 mesh) {
 //   (byte 2), +4 / +5 = byte 3's high / low nibble.
 // - Vertices above zero: +12 = gfx_pool_take_vtx(pool, count) (pool's vertex block) or heap_alloc(count * 16) with no
 //   pool; mesh_verts_build.
-// - Triangles above zero: +20 = gfx_pool_take_cmds(pool, tris / 2 + 5), +16 = gfx_pool_take_cmds(pool, 24) (pool's command
-//   blocks), or heap_alloc((tris / 2 + 5) * 8) and heap_alloc(256) with no pool; mesh_tris_build;
+// - Triangles above zero: +20 = gfx_pool_take_cmds(pool, tris / 2 + 5), +16 = gfx_pool_take_cmds(pool, 24) (pool's
+//   command blocks), or heap_alloc((tris / 2 + 5) * 8) and heap_alloc(256) with no pool; mesh_tris_build;
 //   material_dl_build_untextured.
 // - heap_free the buffer.
 void mesh_part_load(u32 part, u16 file) {
@@ -286,7 +286,8 @@ void texture_load_bind(u32 node, s32 a1, s32 a2) {
 // N64 0x8000BC78: texture_load_bind(node, tex, pal), then, when `pal` is not 0, loads palette file `pal` a second
 // time into the per-slot palette table entry [slot][idx] (u32 pointers at 0x8007C438, 23 per slot; the old buffer
 // is freed and a new one of max(size, 32) bytes allocated; its colour count, size / 2, goes in the u16 table at
-// 0x8007C318, 23 per slot), and finally calls part_palette_recolour(node's palette buffer +28, slot, idx). No greying here.
+// 0x8007C318, 23 per slot), and finally calls part_palette_recolour(node's palette buffer +28, slot, idx). No greying
+// here.
 // The group pairs it with No Mercy's palette_load (0x8000BC10), a file-cache lookup it does not resemble: no
 // counterpart difference is listed.
 void texture_load_bind_recolour(u32 node, s16 tex, s16 pal, s16 slot, s16 idx) {
@@ -347,7 +348,8 @@ void part_palette_recolour(u32 tlut, s16 slot, s16 idx) {
     const s32 s = slot;
     u32 info[4];  // sp+16
     file_read(info, 2641, 0x800485F0u);  // the colour ramps
-    if (mem_u16(0x8007C318u + (u32)(s * 46) + (u32)((s32)idx * 2)) >= 17) {  // A_GENERIC_MOVES+0x5A0: part palette lengths
+    // A_GENERIC_MOVES+0x5A0: part palette lengths
+    if (mem_u16(0x8007C318u + (u32)(s * 46) + (u32)((s32)idx * 2)) >= 17) {
         const u32 src_word = 0x8007C438u + (u32)(s * 92) + (u32)((s32)idx * 4);  // A_GENERIC_MOVES+0x6C0: part palettes
         for (u32 t = 1; t < 3; t++) {
             const u32 maskp = 0x80030860u + 2u * t;

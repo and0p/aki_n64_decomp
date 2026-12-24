@@ -145,8 +145,9 @@ u8 layer_palette_keys(s16 slot, u32 list, u32 parts, u32 out) {
 //   0x80045864): flags 0x8000 / 0x20000 / 0x40000 / 0x10000 and +600 - +603.
 // - Face detail = byte 24 (1 - 31, s16 on the stack), byte 27's index = byte 27 + 31 (byte 27 1 - 31).
 // - Base body meshes and palettes (0x80042CD0 / 0x80042D18 [body]); lower meshes (0x80043F7C [lower][body], or row 0
-//   when head wear's mesh table is one of three special ones), appearance_item_parts for the lower item's extra parts, lower
-//   layers at +200; flag 0x10 from the lower row's entry 0.
+//   and no extra parts when head wear is 29 or more or its mesh table is one of three special ones),
+//   appearance_item_parts for the lower item's extra parts, lower layers at +200; flag 0x10 from the lower row's
+//   entry 0.
 // - Head wear (byte 54): meshes, layers at +336 (copied to +200 when the first is set), appearance_item_parts, face detail
 //   override 0x80045240, flag 0x40 for head wear 14, 15, 25.
 // - Upper (byte 6) when head wear has no meshes: meshes, layers at +268, appearance_item_parts, flag 0x10.
@@ -157,7 +158,8 @@ u8 layer_palette_keys(s16 slot, u32 list, u32 parts, u32 out) {
 //   48 (+524), 51 (meshes + layers +532; +536 / +544 files >= 5219 step by 2 x tone; 0x80043F7C tests).
 // - Head: build = 0x80042CC4[body]; head meshes (+160, +32, +40) from 0x80045D70 [0x80046048[byte 15]][build][byte
 //   9]. Then either the masked-head path (flag 0x1, see below) or: palettes, face (+162), face files (+548 - +558),
-//   hair (+560 - +562, +588), detail (+564 - +574, +589), byte 27 (+576 - +578, +590), head wear 31 / 29 overrides.
+//   byte 21, probably facial hair (+560 - +562, +588), detail (+564 - +574, +589), byte 27 (+576 - +578, +590), head
+//   wear 31 / 29 overrides.
 // - Masked-head path: bytes 9, 12, 15, 18, 21 re-read and checked, meshes from 0x80046764, extra head piece from
 //   0x80046AC8, palettes 6441, 0x80046828 / 0x80046880, the four mask colours +593 - +596 (default 0x80046AD4),
 //   +604, flag 0x100 for byte 18 == 3.
@@ -288,7 +290,8 @@ void appearance_build(const u8 *appearance, u32 rec) {
     appearance_base_inl(rec, mem_u32(0x80042CD0 + 4u * (u32)(s16)body),  // u32[body]: 17 base meshes
                         mem_u32(0x80042D18 + 4u * (u32)(s16)body), app);  // u32[body]: 17 base palettes
 
-    // Lower item meshes: row 0 of 0x80043F7C when head wear's mesh table is one of three special tables.
+    // Lower item meshes: row 0 of 0x80043F7C (and no extra parts) for head wear 29 and up, or when head wear's mesh
+    // table is one of three special tables.
     bool lower_full = false;
     if ((u32)(u16)head < 29) {
         u32 hm = mem_u32(0x80045140 + 4u * (u32)(s16)head);  // u32[head wear]: head wear mesh table
@@ -542,13 +545,13 @@ void appearance_build(const u8 *appearance, u32 rec) {
             mem_w16(rec + 556, 0);
         }
 
-        // +562 from tone and hair colour; byte 21 (1 - appearance_hair_limit (32)): +560 = 6347 + byte 21 and the row shift
-        // +588 = 0x80045DB8[byte 12] - 0x80046058[byte 21] (byte 12 < 110, byte 21 < 32).
+        // +562 from tone and hair colour; byte 21 (1 - appearance_facial_hair_limit (32)): +560 = 6347 + byte 21
+        // and the row shift +588 = 0x80045DB8[byte 12] - 0x80046058[byte 21] (byte 12 < 110, byte 21 < 32).
         u16 v562 = mem_u16(mem_u32(0x80045F78 + 4u * (u32)(s32)mem_s8(rec + 591)) + 2u * (u32)(s32)mem_s8(rec + 592));
         mem_w16(rec + 560, 0);
         mem_w16(rec + 562, v562);
         if ((s8)app[21] > 0) {
-            s8 lim = (s8)appearance_hair_limit((s8)app[9], (s8)app[12]);
+            s8 lim = (s8)appearance_facial_hair_limit((s8)app[9], (s8)app[12]);
             s32 b21 = (s8)app[21];
             if (b21 < lim) {
                 mem_w16(rec + 560, (u16)(b21 + 6347));
@@ -767,7 +770,8 @@ void appearance_build(const u8 *appearance, u32 rec) {
 }
 
 // N64 0x8001A858: clears the slot's 624-byte model record `rec` (0x800A35D0 + 624 x slot) and fills it from the
-// 62-byte appearance `app` (appearance_build). Called by wrestler_model_build.
+// 62-byte appearance `app` (appearance_build). Called by wrestler_model_build and by 0x80018878, which first unpacks
+// a packed appearance (appearance_unpack) into a stack copy.
 void model_record_build(u8 *app, u32 rec) {
     mem_zero(rec, 624);  // bzero (boundary)
     appearance_build(app, rec);
@@ -809,8 +813,8 @@ s32 appearance_tone_limit() {
     return 4;
 }
 
-// N64 0x8001C238: returns the constant 8. Takes no arguments the code reads; probably one entry of a table of
-// per-case value getters (its neighbours 0x8001C240..0x8001C2F8 are the same shape).
+// N64 0x8001C238: returns the constant 8: appearance_build's upper bound for the hair colour (byte 10, record +592).
+// Takes no arguments.
 s32 appearance_hair_colour_limit() {
     return 8;
 }
@@ -912,7 +916,7 @@ s32 appearance_byte18_limit(s32 a0, s32 a1, s32 part) {
 }
 
 // N64 0x8001C33C: the option count 32 for one appearance field (appearance_build at 0x8001A128).
-s32 appearance_hair_limit(s32 /*style*/, s32 /*shape*/) {
+s32 appearance_facial_hair_limit(s32 /*style*/, s32 /*shape*/) {
     return 32;
 }
 
@@ -946,7 +950,7 @@ s32 appearance_mask_kind_limit() {
     return 5;
 }
 
-// N64 0x8001C374: the option count 12 for one appearance field (no jal to it found in appearance_build's listing).
+// N64 0x8001C374: the option count 12 for one appearance field (appearance_build at 0x8001A5C0).
 s32 appearance_mask_piece_limit() {
     return 12;
 }

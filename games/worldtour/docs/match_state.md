@@ -138,7 +138,7 @@ Andrew paused during a standing move after a grapple, P1 attacking.
 
 | | P1 | P2 |
 |---|---|---|
-| state | 0x3B `state_3B_stance`, step 4 | 0x3C `state_3C_get_up`, step 1 |
+| state | 0x3B `state_3B_crouch_after_get_up`, step 4 | 0x3C `state_3C_get_up`, step 1 |
 | anim / anim_frame | 3048 / 10 | 3045 / 28 |
 | pose (+0x038) | 1 | 7 |
 | spirit | 92 | 85 |
@@ -148,15 +148,15 @@ Andrew paused during a standing move after a grapple, P1 attacking.
 The screenshot shows one wrestler crouched halfway up and the other standing in a fighting
 stance behind him. That matches the head heights and pins down state 0x3C (get up, lying
 pose class 7) and state 0x3B (back into stance, pose class 1). Pose classes are dispatched by
-`state_27_recover`.
+`state_27_settle_after_animation`.
 
 ### Snapshot 4 (clock 05:41 tick 7): one wrestler lying flat
 
 P2 lies on the mat (head joint y 105, the mat is at 90) but is still in **state 0x43
-`state_43_receive_move`**, at frame 75 of receive animation 3497, with `move_frames_left` 0.
+`state_43_move_defender`**, at frame 75 of receive animation 3497, with `anim_frames_left` 0.
 The animation's pose class (`anim.pose_class`) is 0x1B, a lying class. So lying flat after a
 move is the tail of the receive animation, not a state of its own. When it ends,
-`state_27_recover` sends the wrestler to 0x3C get-up or 0x3B stance. Meanwhile P1 is back in
+`state_27_settle_after_animation` sends the wrestler to 0x3C get-up or 0x3B stance. Meanwhile P1 is back in
 `state_01_stand` (animation 2919).
 
 States 0x29 and 0x2A (pose classes 3 and 2) were identified later from the code: 0x29 is dazed on the feet (3087, or 3089 on the apron) and 0x2A a short stagger (3093, 3094); see `movement.md`.
@@ -182,7 +182,7 @@ States 0x29 and 0x2A (pose classes 3 and 2) were identified later from the code:
 
 | | P1 (running in the ring) | P2 (on the outer apron) |
 |---|---|---|
-| state | 0x07 `state_07_running_attack`, step 1 | 0x56 `state_56_apron_recover`, step 1 |
+| state | 0x07 `state_07_running_shoulder_block`, step 1 | 0x56 `state_56_knocked_over_top_rope`, step 1 |
 | move slot | 125 (FAQ: Run+B) | 120 |
 | anim / frame / left | 4528 / 5 / 22 | 3042 / 64 / 14 |
 | animation location / pose class | 0 / 0 | 3 / 3 |
@@ -191,7 +191,7 @@ States 0x29 and 0x2A (pose classes 3 and 2) were identified later from the code:
 
 - Confirms state 0x07 as the running attack and FAQ slot 125 as Run+B.
 - The apron animation has location class 3 (y stays 90) and pose class 3. Pose class 3 sends
-  `state_27_recover` to 0x29. (Later corrected: 0x29 is the dazed state, which has an apron version; see `movement.md`.)
+  `state_27_settle_after_animation` to 0x29. (Later corrected: 0x29 is the dazed state, which has an apron version; see `movement.md`.)
 - Both wrestlers have ring_zone 3 near the same side of the ring, so zone 3 is probably the edge
   of the ring (in the ring next to the ropes, or on the apron).
 
@@ -202,14 +202,14 @@ Read with `n64mem.rblk` and compared field by field with snapshot 5 (the pinfall
 
 | | P1 (lying on the floor outside) | P2 (on the apron) |
 |---|---|---|
-| state / step | 0x28 down, step 3 | 0x55 `state_55_ropes_b`, step 5 |
+| state / step | 0x28 down, step 3 | 0x55 `state_55_climb_onto`, step 5 |
 | anim / frame / left | 3228 / 27 / 3 | 3336 / 2 / 36 |
 | pose class | 17 (lying) | 0 |
 | pos | (−395, **0**, 60): the floor is y = 0 | (−265, **90**, 114): apron at mat height |
 | health / health_max | 58 / 189 | 0 / 177 |
 | spirit | 46 | 96 |
 | region_condition | 31, 4, 50, 48, 49 | 23, 0, 50, 50, 50 |
-| grapple_ctx | 0x20 | 0x20 |
+| flags78 | 0x20 | 0x20 |
 | down_count (+0x036) | 1 | 0 |
 | last move slot | 105 (move set 0) | 185 (move set 1) |
 
@@ -227,7 +227,7 @@ What the two snapshots settle:
 - Health 0 does not end anything: P2 has been at 0 since the pinfall and is still fighting.
 - `GrappleCtx` 0x20 is set on both wrestlers while one stands on the apron and the other
   is outside, which supports reading 0x20 (now DEF_ON_APRON) as an apron context.
-- `run_flags` (0x6 / 0xC here, 0x9 / 0xC at the pin), `+0x028–02B` and `state51_flags` change
+- `run_flags` (0x6 / 0xC here, 0x9 / 0xC at the pin), `+0x028–02B` and `counter_bits` change
   between snapshots but two samples are not enough to decode them.
 
 ### Snapshot 8 (clock 07:06 tick 16, 3 s after snapshot 7): count-out running
@@ -238,13 +238,13 @@ Diffing the overlay bss against snapshot 7 (exactly 90 ticks earlier) and readin
 | | Snapshot 7 | Snapshot 8 |
 |---|---|---|
 | `g_countout_left` (`0x800F16C4`) | 20 | 19 (screen shows 20 − 19 = 1) |
-| `g_countout_clock` (`0x800F16E4`, min/sec/tick) | 0:00 / 27 | 0:01 / 27 |
+| `A_COUNTOUT_CLOCK` (`0x800F16E4`, min/sec/tick) | 0:00 / 27 | 0:01 / 27 |
 
 - **It is global**: one clock and one counter for the whole match. It runs while *any*
   active wrestler is on the floor (`flags_lo & LOC_FLOOR`, ignoring wrestlers with `& 0x100`),
   and resets only when *nobody* is outside. A second wrestler leaving does not restart it.
 - Length comes from the match option `g_countout_setting` (`0x8006205D`, 2 here) through
-  `g_countout_lengths` = {off, 10, 20}. This match uses the 20 count.
+  `A_COUNTOUT_COUNTS` = {off, 10, 20}. This match uses the 20 count.
 - The count speeds down near the end: a number every 2 s while 6+ are left, every 3 s for
   5–3, every 4 s for the last two. At 0 the match ends with result `0x10000`.
 - It is paused while another count runs (`0x800F16F3`, the wrestler `referee_count_tick` is
@@ -273,7 +273,7 @@ What it settles:
 - **`flags_lo & 0x1` = CPU**: clear on the two human players, set on both CPU partners.
 - **`flags_lo & 0x2` = LEGAL**: set on Benoit and Hall, the two men legally in the match, clear
   on both partners. Both wrestlers have it in singles.
-- **`flags_lo & 0x20000000` = TEAM_B**: set on Hall and Nash only. In the Luger matches only
+- **`flags_lo & 0x20000000` = TEAM_A**: set on Hall and Nash only. In the Luger matches only
   P2 had it.
 - **`flags_lo & 0x1000` = SPECIAL** on Nash (spirit 100), matching the SPECIAL! on screen.
 - **`flags_hi & 0x2000` = holding a weapon**, with `0x4000` as well for this one (a bat):

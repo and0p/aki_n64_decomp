@@ -30,8 +30,9 @@ In release order:
 - WrestleMania 2000, VPW2 and No Mercy are the second generation. The wrestler record was laid out
   anew, so field offsets and flag bits do not carry over from the first generation, and they differ
   among these three as well. A mask or an offset is always read from the game's own code.
-- World Tour was compiled without optimisation and Revenge with it, so their machine code does not
-  line up instruction by instruction even where the source was the same.
+- World Tour's gameplay code (the match overlay from `0x8009DE70` on) was compiled without optimisation and
+  Revenge's with it, so their machine code does not line up instruction by instruction even where the
+  source was the same.
 
 The per-game facts (ROM hash, overlay addresses, table addresses) are in each game's `README.md`.
 

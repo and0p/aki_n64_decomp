@@ -1,5 +1,5 @@
-// rv_uncategorized.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_uncategorized.cpp; checked against the
-// machine code only.
+// rv_uncategorized.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_uncategorized.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 
 namespace revenge {

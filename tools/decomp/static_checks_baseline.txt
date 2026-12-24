@@ -1,7 +1,7 @@
 # Accepted hard findings of static_checks.py --gate (one per line). Regenerate with --write-baseline
 # after checking each new one; delete a line when its finding is fixed.
 a. :: nm_aerial.cpp 8013B0B4 state_72_rope_taunt: 48
-a. :: nm_aerial.cpp 8013B34C state_73_apron_move: 48
+a. :: nm_aerial.cpp 8013B34C state_73_ropes_aerial: 48
 a. :: nm_aerial.cpp 8013B704 state_77_apron_to_ring_move: 48
 a. :: nm_ai.cpp 80105F14 ai_apron_react: 21
 a. :: nm_ai.cpp 80105F14 ai_apron_react: 42

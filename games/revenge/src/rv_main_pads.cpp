@@ -1,5 +1,5 @@
-// rv_main_pads.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_pads.cpp; checked against the
-// machine code only.
+// rv_main_pads.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_pads.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -8,13 +8,14 @@ namespace revenge {
 // N64 0x80003E78: reads the controllers and runs the Rumble Pak. Does nothing while the byte 0x800484F2 (No Mercy
 // PADS_LOCKED) is 1.
 // No Mercy: pads_read (0x80005818). Same flow; the previous OSContPad[4] copy is kept in RDRAM at 0x80048338 (No
-// Mercy: on the stack), and the rumble-disabled flag 0x8002EEC0 is a word (No Mercy: s16).
+// Mercy: on the stack), and the pre-NMI flag 0x8002EEC0 (1 once the reset
+// button is pressed, set by the graphics thread) is a word (No Mercy: s16).
 // - Waits for last frame's read (osRecvMesg on the SI queue 0x800482F0, block), copies OSContPad[4] (0x80048320,
 //   6 bytes each) to 0x80048338, fetches the new data (func_80023058), and copies the wanted pad mask 0x800484F1
 //   into the pad mask 0x800484F0 when they differ.
-// - mode 1 with rumble enabled: re-queries controller status (func_80021190, osRecvMesg, func_80021210 into
+// - mode 1 before a reset: re-queries controller status (func_80021190, osRecvMesg, func_80021210 into
 //   OSContStatus[4] at 0x80048310) instead of running rumble this frame.
-// - Otherwise (rumble disabled: rumble_reset(1) first) runs each port's rumble state (0x800484FC[i], init flag
+// - Otherwise (reset pressed: rumble_reset(1) first) runs each port's rumble state (0x800484FC[i], init flag
 //   0x800484F8[i], request 0x800484F4[i], pak mask 0x800484F3, OSPfs 0x80048350 + 104 * i), then probes one port
 //   (probe counter 0x80030560, 0-3) or at 4 re-queries status and resets the counter.
 // - Starts the next read (func_80022FD0) and fills the 12-byte pad records at 0x8006E178 (A_PADS): held +4,
@@ -35,7 +36,7 @@ void pads_read(s32 mode) {
 
     bool rumble_run = true;
     if ((s16)mode == 1) {
-        if (mem_u32(0x8002EEC0) == 0) {  // rumble disabled flag (word)
+        if (mem_u32(0x8002EEC0) == 0) {  // pre-NMI flag (word): 1 = reset pressed
             func_80021190(0x800482F0);  // osContStartQuery
             osRecvMesg(0x800482F0, 0, 1);
             func_80021210(0x80048310);  // osContGetQuery into OSContStatus[4]
@@ -180,7 +181,8 @@ void rumble_reset(s32 mode) {
     }
 }
 
-// N64 0x80004240: sets the wanted pad mask (byte 0x800484F1) that the pad read copies to the Controller driver.
+// N64 0x80004240: sets the wanted pad mask (byte 0x800484F1) that pads_read copies to the active mask 0x800484F0.
+// No Mercy: pads_read_mask_set (0x80005BD8).
 void pads_read_mask_set(s32 value) {
     mem_w8(0x800484F1, (u8)value);  // wanted pad mask (No Mercy PAD_MASK_REQ)
 }

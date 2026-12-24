@@ -27,8 +27,9 @@ decompiled = "full"
 addr = 0x800B28BC
 name = "match_clock_tick"
 proto = "s32 match_clock_tick()"
-desc = "Per-frame match clock: ticks at 30/s and draws it; with no time limit it wraps to 0:00 at 60 minutes, with one it ends the match by time limit (match_end 0x4000) at the limit. Unlike Revenge there is no run clock and no run-in roll."
+desc = "Per-frame match clock: ticks at 30/s and draws it; with no time limit it wraps to 0:00 at 60 minutes, with one it ends the match by time limit (match_result 0x4000) at the limit. Unlike Revenge there is no run clock and no run-in roll."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B93B0, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
@@ -115,7 +116,7 @@ status = "confirmed"
 addr = 0x80090000
 name = "match_main"
 proto = "void match_main()"
-desc = "Entry of the match overlay: runs match_run repeatedly while the restart flag is set; when all four roster slots are empty it runs match_run_loop once instead (a World Tour addition)."
+desc = "Entry of the match overlay: runs match_run repeatedly while the restart flag is set; when all four roster slots are empty it runs scripted_cutscene_run once instead (a World Tour addition)."
 status = "likely"
 pair = { game = "revenge", addr = 0x80090000, method = "decompiled against it (games/worldtour/src/wt_match.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -129,7 +130,7 @@ proto = "void match_run()"
 desc = "Runs one match: set-up, the frame loop (pads, fades, match_tick, pause menu and pausing, end timer, match_draw, music) until the closing fade ends, then tear-down."
 status = "likely"
 pair = { game = "revenge", addr = 0x80090030, method = "decompiled against it (games/worldtour/src/wt_match.cpp)", status = "likely" }
-notes = "pause_menu_update returns >= 2 to leave the loop; 3 sets g_match_restart. Probably the pause menu."
+notes = "pause_menu_update returns 2 to resume and above 2 to end the match (60-frame end timer); 3 also sets A_MATCH_RESTART."
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_match.cpp"
 decompiled = "full"
@@ -138,10 +139,10 @@ decompiled = "full"
 addr = 0x800B099C
 name = "match_tick"
 proto = "void match_tick()"
-desc = "The match's per-frame logic: steps the match phase (set-up, intros, tag apron wait, fight, decided, end), runs the wrestlers and, during the fight, the clock and the end-of-match checks. Same as Revenge's match_tick."
+desc = "The match's per-frame logic: steps the match phase (set-up, intros, tag apron wait, fight, decided, end), runs the wrestlers and, during the fight, the clock and the end-of-match checks. Eight phases, where Revenge's match_tick has five (no intro, apron-wait and fight-wait phases there)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B7CF4, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
-notes = "FIGHT checks, each advancing the phase when true: referee_count_tick(), match_clock_update, countout_tick(), match_check_finish_flags(0,64), match_check_finish_flags(0,32) - probably pinfall/submission/KO/count-out (unverified). POST_MATCH waits 90 frames, announces (results_screen), then ends after 900 frames or A/B/Start on any pad and writes g_match_results."
+notes = "FIGHT checks, each advancing the phase when true: referee_count_tick(), match_clock_tick, countout_tick(), match_check_finish_flags(0,64), match_check_finish_flags(0,32): pinfall, time limit, count-out, TKO, submission. POST_MATCH waits 90 frames, announces (results_screen), then ends after 900 frames or A/B/Start on any pad and writes g_match_results."
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
@@ -152,6 +153,7 @@ name = "match_events"
 proto = "s8 match_events()"
 desc = "After the deciding fall: lists winners and losers from g_match_result and returns the slot the end screen follows (a human loser over a CPU winner), -1 with no winner or more than two; in team matches marks the winner's partner flags_lo 0x80."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BC7D8, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
@@ -169,7 +171,7 @@ notes = "Renamed from g_match_restart (2026-12-10)."
 addr = 0x800F16C0
 name = "g_match_flags"
 type = "u8"
-desc = "The match's end flags: 0x40 winner decided (set by match_tick phase 6), 0x20 changes the result banner / end camera, 0x80 leave the match loop (phase 7); cleared at match init."
+desc = "The match's end flags: 0x40 winner decided (set by match_tick phase 6), 0x20 a winner has gone into the post-match pose (state 0x16; match_tick phase 7 then changes the end camera request from slot | 0x23 to slot | 0x20), 0x80 leave the match loop (phase 7); cleared at match init."
 status = "likely"
 
 [[data]]
@@ -184,7 +186,7 @@ notes = "Renamed from g_update_first (2026-12-10)."
 addr = 0x800F16F8
 name = "g_phase_timer"
 type = "s16"
-desc = "Frame counter for the INTRO_WAIT (31 frames) and PRE_BELL (16 frames) phases."
+desc = "Frame counter for the INTRO_WAIT (31 frames) and FIGHT_WAIT (16 frames) phases."
 status = "confirmed"
 
 [[data]]
@@ -198,14 +200,14 @@ status = "confirmed"
 addr = 0x80061868
 name = "g_match_results"
 type = "u8[4][8]"
-desc = "Per-wrestler condition record kept between matches: health, head, arms, legs, body, whole-body condition, flags (1 bleeding, 2 power-out), injury region; written after the decision, read at match start."
+desc = "Per-wrestler condition record kept between matches: health, head, arms, legs, body, whole-body condition, flags (1 bleeding, 2 mask torn), injury region; written after the decision, read at match start."
 status = "likely"
 
 [[enum]]
 name = "MatchPhase"
 desc = "Values of g_match_phase, stepped by match_tick."
-values = { INIT = 0, INTRO_WAIT = 1, ENTRANCE = 2, PRE_BELL_WAIT_P2 = 3, PRE_BELL = 4, FIGHT = 5, DECIDED = 6, POST_MATCH = 7 }
-notes = "Names for 2-4 are guesses; 3 waits for g_wrestlers[1].flags_lo & 8, 4 counts 16 frames, both then ring the bell (hud_count_show_n?)."
+values = { INIT = 0, INTRO_WAIT = 1, ENTRANCE = 2, TAG_APRON_WAIT = 3, FIGHT_WAIT = 4, FIGHT = 5, DECIDED = 6, POST_MATCH = 7 }
+notes = "2 runs the intros until the bell flag (g_match_start_flags 0x01); then 3 (tag) waits for g_wrestlers[1].flags_lo & 8 (on the apron) or 4 counts 16 frames, and both set the fight flag 0x02 and call hud_count_show_n(9)."
 
 # --- count-out (found from a live pause with one wrestler outside, 2026-10-30) ---
 
@@ -225,7 +227,7 @@ decompiled = "full"
 addr = 0x800B2628
 name = "countout_reset"
 proto = "void countout_reset()"
-desc = "Resets the ring-out count when none is under way: shows the count-out HUD, sets the count-out clock to 0:00 and the counts left to the ring-out setting's length."
+desc = "Resets the ring-out count when none is under way: hides the count-out digits, sets the count-out clock to 0:00 and the counts left to the ring-out setting's length."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B9148, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -244,7 +246,7 @@ notes = "Renamed from g_countout_clock (2026-12-10)."
 addr = 0x800F16C4
 name = "A_COUNTOUT_LEFT"
 type = "s8"
-desc = "Count-out numbers left before the match ends: set from the count-out setting, one off per referee count; the screen shows g_countout_lengths[setting] - this."
+desc = "Count-out numbers left before the match ends: set from the count-out setting, one off per referee count; the screen shows A_COUNTOUT_COUNTS[setting] - this."
 status = "confirmed"
 notes = "Renamed from g_countout_left (2026-12-10)."
 
@@ -252,7 +254,7 @@ notes = "Renamed from g_countout_left (2026-12-10)."
 addr = 0x8006205D
 name = "g_countout_setting"
 type = "s8"
-desc = "Ring-out count option from the match settings, indexing the count lengths (0 off, 1 ten count, 2 twenty count, 3 probably lumberjack); Revenge A_COUNTOUT_OPTION."
+desc = "Ring-out count option from the match settings, indexing the count lengths (0 off, 1 ten count, 2 twenty count); Revenge A_COUNTOUT_OPTION."
 status = "likely"
 
 [[data]]
@@ -346,7 +348,7 @@ notes = "Renamed from g_rand_pool (2026-12-10)."
 addr = 0x800B2238
 name = "referee_count_tick"
 proto = "s32 referee_count_tick()"
-desc = "The referee's pin count: picks the slot being counted (flags_lo 0x400), runs its pin clock at 30 a second and shows each count; the third eliminates the pinned man (pinfall), a kick-out after 2 counts is a near fall. Unlike Revenge it eliminates via wrestler_eliminate and returns at once at three."
+desc = "The referee's pin count: picks the slot being counted (flags_lo 0x400), runs its pin clock at 30 a second and shows each count; the third eliminates the pinned man (pinfall), a kick-out after 2 counts is a near fall. As in Revenge wrestler_out_ends_match marks him out; unlike Revenge it returns at once at three, with no match_end_start and no reset of the clock and count."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B8D8C, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -357,8 +359,9 @@ decompiled = "full"
 addr = 0x800B29A0
 name = "match_check_finish_flags"
 proto = "s32 match_check_finish_flags(u32 hi_mask, u32 lo_mask)"
-desc = "For each wrestler with the given finish flag (flags_lo 0x40 TKO -> 0x8000, 0x20 submission -> 0x1000): clears it, records the fall with its pair_other as winner (with 0x100000 when wrestler_eliminate says the match is over) and returns 1 if any ended the match."
+desc = "For each wrestler with the given finish flag (flags_lo 0x40 TKO -> 0x8000, 0x20 submission -> 0x1000): clears it, records the fall with its pair_other as winner (with 0x100000 when wrestler_out_ends_match says the match is over) and returns 1 if any ended the match."
 status = "likely"
+pair = { game = "revenge", addr = 0x800B955C, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
@@ -381,6 +384,7 @@ name = "wrestler_out_ends_match"
 proto = "s32 wrestler_out_ends_match(s8 idx)"
 desc = "Marks a wrestler out (flags_lo 0x100) and returns whether that ends the match: singles yes; team match yes unless elimination tag with the partner still in (then tag_partner_takes_over and no); otherwise yes when fewer than two are left."
 status = "likely"
+pair = { game = "revenge", addr = 0x800BA578, method = "decompiled against it (games/worldtour/src/wt_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_frame.cpp"
 decompiled = "full"
@@ -400,7 +404,7 @@ decompiled = "full"
 addr = 0x8009E6C4
 name = "escape_time"
 proto = "s16 escape_time(Wrestler *w, Wrestler *o, u16 kind)"
-desc = "Frames w needs to recover or escape, by kind (0 down, 1 pinned, 2, 3/5/6 holds against o, 4 ring-out), from health, spirit, last damage, down count and times pinned; never below 0, and 0 (60 for kind 3) while special. Unlike Revenge, kind 0 has no match-type or floor scaling (200 + 3 x last damage)."
+desc = "Frames w needs to recover or escape, by kind (0 down, 1 pinned, 2 slumped in the corner, 3/5/6 holds against o, 4 crashed into the ring side or barrier), from health, spirit, last damage, down count and times pinned; never below 0, and 0 (60 for kind 3) while special, except kind 1, which does not test it. Unlike Revenge, kind 0 has no match-type or floor scaling (200 + 3 x last damage)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B6DEC, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -434,14 +438,14 @@ decompiled = "full"
 addr = 0x80062058
 name = "g_match_type"
 type = "u16"
-desc = "Match type bits set outside the match (0x100 one-on-one, 0x200 two teams, 0x400 everyone for themselves, 0x800 decide on health + spirit, 0x1000 tested by the pause menu), low byte a slot mask."
+desc = "Match type bits set outside the match (0x100 one-on-one, 0x200 two teams, 0x400 everyone for themselves, 0x800 decide on health + spirit, 0x1000 tested by the pause menu), 0x01-0x08 slot 0-3 CPU-controlled, 0x10-0x80 slot 0-3 on team A."
 status = "likely"
 
 [[data]]
 addr = 0x8006205A
 name = "g_match_rules"
 type = "u16"
-desc = "Rule bits: 0x01 TKO, 0x02 rope breaks, 0x04 ring-out count off, 0x08 random give-up, 0x10 submissions, 0x20 pins, 0x40 tag format, 0x80 elimination tag."
+desc = "Rule bits: 0x01 TKO, 0x02 rope breaks, 0x04 ring-out count off, 0x08 random give-up, 0x10 submissions, 0x20 pins, 0x40 no tag rules in a two-team match (everyone may act), 0x80 elimination tag."
 status = "likely"
 
 [[data]]
@@ -455,7 +459,7 @@ status = "confirmed"
 addr = 0x80062020
 name = "g_fall_history"
 type = "u16[4][6]"
-desc = "12 bytes per fall: minutes, seconds, finishing move (loser's last_move_value), result word."
+desc = "12 bytes per fall: minutes, seconds, finishing move (the first loser's move_link; -1 without a loser or after a plain pin), result word."
 status = "likely"
 
 [[data]]
@@ -528,7 +532,7 @@ notes = "Renamed from result_announce (2026-12-10): checked against this game's 
 addr = 0x80099D40
 name = "results_screen"
 proto = "void results_screen(s16 margin)"
-desc = "Builds the end-of-match result message once (winner's or team's names, optional decision prefix, result line), resets each winner's and loser's HUD quad colours from g_match_result, and loads it as a text object; stores the margin in 0x800F01BA."
+desc = "Builds the end-of-match result message once (winner's or team's names, optional decision prefix, result line), binds the winner or loser texture to each such slot's result quad (A_RESULT_SLOT_QUADS) by g_match_result, and loads the message as a text object; stores the margin in 0x800F01BA."
 status = "likely"
 pair = { game = "revenge", addr = 0x80097EF4, method = "decompiled against it (games/worldtour/src/wt_results.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

@@ -10,7 +10,7 @@ namespace wm2000 {
 // subu wraps, so INT_MIN comes back as INT_MIN.
 s32 abs_i(s32 value) { return value < 0 ? (s32)(0u - (u32)value) : value; }
 
-// N64 0x80139E64: |x|, compared as a double against 0.0 (so -0.0 and NaN come back unchanged).
+// N64 0x80139E64: |x|, compared as a double against 0.0 (so -0.0 comes back unchanged and a NaN takes the negate path).
 // No Mercy: absf (0x8012E0F0). No difference found.
 f32 absf(f32 value) { return 0.0 <= (f64)value ? value : -value; }
 
@@ -151,6 +151,7 @@ f32 sinf_n64(f32 x) {
 }
 
 // N64 0x80139EB0: angle add: (a + b) wrapped to a signed 12-bit angle (-2048 .. 2047).
+// No Mercy: angle_add (0x8012E13C).
 s32 angle_add(s32 a, s32 b) {
     s32 sum = a + b;
     s32 angle = sum & 0xFFF;
@@ -160,6 +161,7 @@ s32 angle_add(s32 a, s32 b) {
 }
 
 // N64 0x80139F9C: angle difference: a - b, brought back by 4096 toward zero when its size is over 2048.
+// No Mercy: angle_diff (0x8012E294).
 s32 angle_diff(s32 a, s32 b) {
     s32 diff = a - b;
     s32 size = diff >= 0 ? diff : -diff;
@@ -173,6 +175,7 @@ s32 angle_diff(s32 a, s32 b) {
 }
 
 // N64 0x80139FCC: out = b - a, written x, z, then y.
+// No Mercy: vec_sub (0x8012ECA0).
 void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
     out->x = b->x - a->x;
     out->z = b->z - a->z;
@@ -219,6 +222,7 @@ f32 vec_xz_offset(const Vec3 *from, const Vec3 *to, f32 *out) {
 
 // N64 0x8013A258: the 12-bit angle from one point to another in the xz plane (vec_xz_offset's angle without
 // the record; the distance is still worked out and dropped).
+// No Mercy: angle_to (0x8012EA9C).
 s32 angle_to(const Vec3 *from, const Vec3 *to) {
     f32 dx = to->x - from->x;
     f32 dz = to->z - from->z;
@@ -300,6 +304,7 @@ s32 vec_xy_within(const Vec3 *from, const Vec3 *to, f32 reach, f32 *out) {
 // - y == 0: 0 or pi by the sign of x
 // - t = x / y and the fold (the asm repeats this block for each sign of y, with its own copies of the constants)
 // - the continued fraction, the unfold, the quadrant
+// No Mercy: atan2f (0x800055D8).
 f32 atan2f_n64(f32 y, f32 x) {
     if ((f64)y == 0.0) {
         if (0.0 <= (f64)x)

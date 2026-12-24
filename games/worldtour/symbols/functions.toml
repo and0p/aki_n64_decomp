@@ -685,11 +685,7 @@ functions = [
     { addr = 0x80029A34, size = 0x84 },
     { addr = 0x80029AB8, size = 0x30 },
     { addr = 0x80029AE8, size = 0x94 },
-    { addr = 0x80029B80, size = 0x8 },
-    { addr = 0x80029B88, size = 0xC4 },
-    { addr = 0x80029C50, size = 0x130 },
-    { addr = 0x80029D80, size = 0x2C },
-    { addr = 0x80029DAC, size = 0x4 },
+    # 0x80029B80-0x80029DAF is the RSP boot code (rspboot): not CPU code, so it has no entries here.
 ]
 
 [[section]]

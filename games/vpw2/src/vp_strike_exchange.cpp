@@ -35,14 +35,14 @@ void state_5A_grapple_strikes_attacker(WrestlerCtx *ctx) {
     case 0: {
         // per slot, two s16 animation styles of each of the three moves
         wrestler_start_move(w, slot, 284);
-        mem_w16(0x8015D9D0 + 2 * slot, (u16)anim_style(w, 0));
-        mem_w16(A_GRAPPLE_STRIKES_OPEN_DEF_ANIM + 2 * slot, (u16)anim_style(w, 1));
+        mem_w16(0x8015D9D0 + 2 * slot, (u16)move_anim_id(w, 0));
+        mem_w16(A_GRAPPLE_STRIKES_OPEN_DEF_ANIM + 2 * slot, (u16)move_anim_id(w, 1));
         wrestler_start_move(w, slot, 285);
-        mem_w16(0x8015D9E0 + 2 * slot, (u16)anim_style(w, 0));
-        mem_w16(A_GRAPPLE_STRIKES_GUARD_DEF_ANIM + 2 * slot, (u16)anim_style(w, 1));
+        mem_w16(0x8015D9E0 + 2 * slot, (u16)move_anim_id(w, 0));
+        mem_w16(A_GRAPPLE_STRIKES_GUARD_DEF_ANIM + 2 * slot, (u16)move_anim_id(w, 1));
         wrestler_start_move(w, slot, 286);
-        mem_w16(0x8015D9F0 + 2 * slot, (u16)anim_style(w, 0));
-        mem_w16(A_GRAPPLE_STRIKES_FINISH_DEF_ANIM + 2 * slot, (u16)anim_style(w, 1));
+        mem_w16(0x8015D9F0 + 2 * slot, (u16)move_anim_id(w, 0));
+        mem_w16(A_GRAPPLE_STRIKES_FINISH_DEF_ANIM + 2 * slot, (u16)move_anim_id(w, 1));
         wrestler_set_anim(w, mem_s16(0x8015D9D0 + 2 * slot), 3);
         w->aux_timer = (w->flags78 & flags78::FinisherMode) ? 10 : 6;  // the blows in the exchange
         w->state_step++;
@@ -78,7 +78,7 @@ void state_5A_grapple_strikes_attacker(WrestlerCtx *ctx) {
             o->state_step = 7;
         } else {
             wrestler_move_pos_to_pelvis(w);
-            wrestler_restart_anim(w, anim_style(w, 0), 2);
+            wrestler_restart_anim(w, move_anim_id(w, 0), 2);
             w->aux_timer = (u16)(w->aux_timer - 1);
             w->state_step++;
             o->state_step = 4;
@@ -108,9 +108,9 @@ void state_5A_grapple_strikes_attacker(WrestlerCtx *ctx) {
                 if ((w->aux_timer == 0 || (defender_flags & 8)) && !(w->flags78 & flags78::ExchangeLastBlow)) {
                     if (mem_s16(o->move + 4) != 0) {
                         wrestler_move_pos_to_pelvis(w);
-                        wrestler_set_anim(w, anim_style(o, 1), 2);
+                        wrestler_set_anim(w, move_anim_id(o, 1), 2);
                     } else {
-                        wrestler_set_anim(w, anim_style(o, 1), 1);
+                        wrestler_set_anim(w, move_anim_id(o, 1), 1);
                     }
                 }
             } else {
@@ -136,7 +136,7 @@ void state_5A_grapple_strikes_attacker(WrestlerCtx *ctx) {
         pair_slide_step(w, nullptr);
         if (w->anim_frames_left > 0)
             return;
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         wrestler_set_state(w, state::ChainMoveAttacker);  // 0x66
         return;
     default:
@@ -209,7 +209,7 @@ void state_5B_grapple_strikes_defender(WrestlerCtx *ctx) {
                 s16 counter_move = mem_s16(w->move + 4);
                 bool chain;
                 if (counter_move == 0) {
-                    wrestler_restart_anim(w, anim_style(w, 0), 1);
+                    wrestler_restart_anim(w, move_anim_id(w, 0), 1);
                     chain = false;
                     w->state_step = 6;
                 } else {
@@ -228,14 +228,14 @@ void state_5B_grapple_strikes_defender(WrestlerCtx *ctx) {
                         move_chain_check(ctx);
                         return;
                     }
-                    wrestler_restart_anim(w, anim_style(w, 0), 2);
+                    wrestler_restart_anim(w, move_anim_id(w, 0), 2);
                     // ? ctx +0x30 (opp_distance) copied to +0x290 (dive_target.y)
                     w->dive_target.y = ctx->opp_distance;
                     pair_scripted_place(w, ctx->rec_a, 0);
                     w->state_step = 6;
                 }
             } else {
-                wrestler_restart_anim(w, anim_style(w, 0), 1);
+                wrestler_restart_anim(w, move_anim_id(w, 0), 1);
                 apply_damage(w, w, o);
                 w->state_step++;
             }
@@ -245,7 +245,7 @@ void state_5B_grapple_strikes_defender(WrestlerCtx *ctx) {
                 w->flags8a &= (u16)~flags8a::FromBehind;
                 return;
             }
-            wrestler_restart_anim(w, anim_style(o, 1), 1);
+            wrestler_restart_anim(w, move_anim_id(o, 1), 1);
             w->state_step++;
         }
         w->state_flags &= 0xFFFD;
@@ -287,7 +287,7 @@ void state_5B_grapple_strikes_defender(WrestlerCtx *ctx) {
         grapple_strikes_defender_reverse(ctx);
         if (w->anim_frames_left > 0)
             return;
-        wrestler_set_anim(w, anim_style(ctx->rec_a, 1), 1);
+        wrestler_set_anim(w, move_anim_id(ctx->rec_a, 1), 1);
         wrestler_set_state(w, state::ChainMoveDefender);  // 0x67
         return;
     default:
@@ -295,9 +295,9 @@ void state_5B_grapple_strikes_defender(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8010B698: state 0x5C, the attacker getting onto a downed opponent to strike it there (the
-// tackle into the mount). Step 0 snaps the position to the pelvis and plays 7965, or 8000 (going for a
-// tackle from a low position) with its own flags78 0x80; counts frames at count_timer, keeps the pair
+// N64 0x8010B698: state 0x5C, the attacker tackling a standing opponent into the mount (a strong
+// grapple attempt by a wrestler with attrs +0x30 0x04, grapple_start_pair). Step 0 snaps the position to
+// the pelvis and plays 7965, or 8000 from behind (its own flags78 0x80); counts frames at count_timer, keeps the pair
 // in bounds (6.0, joints 0x8F1FE) and hands on through move_event(1024) from step 0 on.
 void state_5C_ground_strikes_start_attacker(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -461,21 +461,21 @@ void state_5F_ground_strikes_approach_defender(WrestlerCtx *ctx) {
 // - Every frame: state_bounds.
 // - Animations 7967 and up with the opponent face up, 8002 (in top mount, struggling for control) and up
 //   face down (the opponent's flags8a 0x01).
-// - Step 0 clears the counters (aux_timer: blows, +0x8C: blows on a face-up opponent, +0x64: the sides
+// - Step 0 clears the counters (aux_timer: blows, +0x8C: blows since the last reversal, +0x64: the sides
 //   hit, the opponent's slide_frames).
 // - Step 1 plays the mount idle (mode 6 once state_flags 0x01 is set, else 1) and sets the wait, 60
 //   frames (90 with flags_ee 0x0C).
-// - Step 2, the wait (state_flags 0x01): ground_strikes_check_push_off first.
-//   - Time out: step 7 with state_flags 0x2C.
+// - Step 2, the wait (state_flags 0x01): ground_strikes_check_broken_up first.
+//   - Time out: step 7 with state_flags 0x2C, whose 0x20 makes it the defender's reversal (move 253 / 255).
 //   - A rope break (state_flags 0x1000, set by 0x61) under rule 0x02 in the ring (flags5c 0x08) costs
 //     the opponent a point under rule 0x10000 (point_rule_deduct 0, and the HUD message when
 //     0x800A4048 is 4) or shows the message with both flags_e9 0x08, and gets off as R does (7969 /
 //     8004, state_flags 0x02).
 //   - Else ground_strikes_attacker_buttons reads the strike buttons: B a blow on the side the d-pad
-//     gives (7971 / 8006 + 2 x side, generic move 45 / 54 + side, stats), A the time-out move (step 7);
+//     gives (7971 / 8006 + 2 x side, generic move 45 / 54 + side, stats), A the attacker's move 252 / 254 (step 7);
 //     the stick alone a taunt from on top (7991 / 8022 + side, generic move 53, state_flags 0x200; 7993
 //     cut-throat, 7994 pointing at the cheek, 8022 / 8023 taunts).
-// - Step 4, the blow: at the hit frame (anim_player[8]) state_flags 0x100; past anim_player[9]
+// - Step 4, the blow: at frame anim_player[8] state_flags 0x100; past anim_player[9]
 //   ground_strikes_attacker_buttons again; at the last frame apply_damage lands it:
 //   - the defender's 0x20 / 0x40 turn it into a reversal (7981 / 8014, +2 and generic move + 1 with
 //     0x40, which is passed to the defender);
@@ -496,7 +496,7 @@ void state_60_ground_strikes_attacker(WrestlerCtx *ctx) {
         // ? aux_timer (+0x88) and the opponent's slide_frames (+0x8A) are counters here (blows,
         // guards), not their No Mercy meanings
         w->aux_timer = 0;
-        w->ground_blow_count = 0;   // blows on a face-up opponent
+        w->ground_blow_count = 0;   // blows since the last reversal
         w->saved_end_flags = 0;   // the sides hit, as bits
         o->slide_frames = 0;
         w->state_step = (s16)(w->state_step + 1);
@@ -509,10 +509,10 @@ void state_60_ground_strikes_attacker(WrestlerCtx *ctx) {
         break;
     case 2: {
         w->state_flags |= 1;
-        if (ground_strikes_check_push_off(ctx))
+        if (ground_strikes_check_broken_up(ctx))
             break;
         w->count_timer = (u16)(w->count_timer - 1);
-        if ((s16)w->count_timer < 0) {  // the time ran out: the move (step 7)
+        if ((s16)w->count_timer < 0) {  // the time ran out: the defender's reversal (step 7 with 0x20)
             w->state_step = 7;
             w->state_flags |= 0x2C;
             break;
@@ -523,11 +523,11 @@ void state_60_ground_strikes_attacker(WrestlerCtx *ctx) {
                 w->state_flags = flags | 2;
                 point_rule_deduct(o, 0);  // the point rule's rope-break deduction
                 if (mem_s8(A_ROPE_BREAK_OPTION) == rope_break_rule::FreeWithMessage)
-                    hud_submission_message();  // the HUD message
+                    hud_rope_break_message();  // the HUD message
             } else {
                 w->state_flags = flags | 2;
                 if (w->flags_e9 & o->flags_e9 & flags_e9::Legal)
-                    hud_submission_message();
+                    hud_rope_break_message();
             }
         }
         if ((ctx->pressed & btn::R) || (w->state_flags & 2)) {  // R (or the rope break): get off
@@ -572,9 +572,9 @@ void state_60_ground_strikes_attacker(WrestlerCtx *ctx) {
         move_event(ctx, 0);
         break;
     case 4: {
-        if (ground_strikes_check_push_off(ctx))
+        if (ground_strikes_check_broken_up(ctx))
             break;
-        if (w->anim_frame == w->anim_player[8])  // the hit frame
+        if (w->anim_frame == w->anim_player[8])  // the blow is marked; the damage comes at the last frame
             w->state_flags |= 0x100;
         else
             w->state_flags &= 0xFEFF;
@@ -645,7 +645,7 @@ void state_60_ground_strikes_attacker(WrestlerCtx *ctx) {
         break;
     }
     case 5:
-        if (!(w->state_flags & 0x40) && ground_strikes_check_push_off(ctx))
+        if (!(w->state_flags & 0x40) && ground_strikes_check_broken_up(ctx))
             break;
         if (w->anim_frames_left != 1)
             break;
@@ -671,10 +671,10 @@ void state_60_ground_strikes_attacker(WrestlerCtx *ctx) {
     case 7: {
         s32 anim;
         if (w->state_flags & 0x20) {
-            anim = anim_style(o, 1);
+            anim = move_anim_id(o, 1);
         } else {
             wrestler_start_move(w, ctx->slot, (o->flags8a & flags8a::FaceDown) ? 254 : 252);
-            anim = anim_style(w, 0);
+            anim = move_anim_id(w, 0);
         }
         wrestler_set_anim(w, anim, 6);
         w->state_step = (s16)(w->state_step + 1);
@@ -696,18 +696,19 @@ void state_60_ground_strikes_attacker(WrestlerCtx *ctx) {
 
 // N64 0x8010C2DC: state 0x61, the partner of 0x60 (mounted, struggling), following the attacker's
 // animation + 1.
-// - Every frame: any of A / B / C / L / R pressed: ground_hold_crawl with the stick. state_bounds into
-//   dpad_held; on the ropes, unless rule 0x10000 wants a C button pressed, sets the attacker's
+// - Every frame: any of A / B / C / L / R pressed: ground_hold_crawl with the held buttons. state_bounds into
+//   wall_dirs; on the ropes, unless rule 0x10000 wants a C button pressed, sets the attacker's
 //   state_flags 0x1000 (the rope break).
-// - Step 1 at the attacker's flags: ground_strikes_check_push_off first.
+// - Step 1 at the attacker's flags: ground_strikes_check_broken_up first.
 //   - Getting off (0x02) follows.
 //   - A blow (0x04, cleared) follows into step 3, or for the A move (0x08) the guard test
 //     ground_strikes_defender_guard (or 0x20 already set) sets 0x20 and starts move 253 / 255 (face
 //     down) into step 6.
-//   - A taunt (0x200) plays 7995 / 8026 (mounted, struggling), clears the attacker's 0x800 and keeps the
-//     stick (+0x64) for step 3.
+//   - A taunt (0x200) plays 7995 / 8026 (mounted, struggling), clears the attacker's 0x800 and keeps
+//     whether the stick is pushed (+0x64) for step 3.
 // - Step 2: once let go, flags8a 0x10 and state 0x33.
-// - Step 3: a change of stick sets the attacker's 0x800; at the hit frame (0x100) during a taunt with a
+// - Step 3: pushing or letting go of the stick sets the attacker's 0x800;
+//   at the hit frame (0x100) during a taunt with a
 //   change both stats and 0x60 (turned), else the guard test both stats, 0x20 and slide_frames + 1; at
 //   the last frame with 0x4E0 the attacker's animation + 1 into step 5 (0x80), 8 (0x400) or 4, else
 //   step 0.
@@ -719,8 +720,8 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
     Wrestler *attacker = ctx->rec_a;
     if (ctx->pressed & (btn::A | btn::B | btn::L | btn::R | btn::CButtons))
         ground_hold_crawl(w, attacker, ctx->buttons);
-    u16 rope_dirs = state_bounds(w, attacker, nullptr, 0);
-    w->dpad_held = rope_dirs;
+    u32 rope_dirs = state_bounds(w, attacker, nullptr, 0);
+    w->wall_dirs = rope_dirs;
     if (rope_dirs != 0) {
         if (!(g_match_rules & match_rules::PointRule) || (ctx->pressed & btn::CButtons))
             attacker->state_flags |= 0x1000;  // the rope break
@@ -732,7 +733,7 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
         w->state_step = (s16)(w->state_step + 1);
         break;
     case 1: {
-        if (ground_strikes_check_push_off(ctx))
+        if (ground_strikes_check_broken_up(ctx))
             break;
         u16 attacker_flags = attacker->state_flags;
         if (attacker_flags & 2) {  // the attacker gets off
@@ -760,7 +761,7 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
         wrestler_set_anim(w, (w->flags8a & flags8a::FaceDown) ? 8026 : 7995, 6);
         attacker->state_flags &= 0xF7FF;
         w->state_step = 3;
-        w->saved_end_flags = (u16)ctx->in_byte;  // the stick when the taunt started
+        w->saved_end_flags = (u16)ctx->in_byte;  // stick pushed (0 / 1) when the taunt started
         break;
     }
     case 2:
@@ -770,11 +771,11 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
         wrestler_set_state_now(w, state::SettleAfterAnimation);  // 0x33 settle
         break;
     case 3: {
-        if (ground_strikes_check_push_off(ctx))
+        if (ground_strikes_check_broken_up(ctx))
             break;
         // ? the asm reads ctx +0x16 as a u16: the low half of in_byte
         if (w->saved_end_flags != (u16)ctx->in_byte)
-            attacker->state_flags |= 0x800;  // the stick changed
+            attacker->state_flags |= 0x800;  // the stick was pushed or let go
         w->saved_end_flags = (u16)ctx->in_byte;
         u16 attacker_flags = attacker->state_flags;
         if (attacker_flags & 0x100) {  // the attacker's hit frame
@@ -812,7 +813,7 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
             move_event(ctx, 0);
             break;
         }
-        if (ground_strikes_check_push_off(ctx))
+        if (ground_strikes_check_broken_up(ctx))
             break;
         if (w->anim_frames_left != 1)
             break;
@@ -829,7 +830,7 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
     case 6:
         if (attacker->state_flags & 0x20) {
             w->state_flags |= 0x20;
-            wrestler_set_anim(w, anim_style(w, 0), 6);
+            wrestler_set_anim(w, move_anim_id(w, 0), 6);
         } else {
             wrestler_set_anim(w, attacker->anim_id + 1, 6);
         }
@@ -861,7 +862,7 @@ void state_61_ground_strikes_defender(WrestlerCtx *ctx) {
 
 // N64 0x8010C78C: the mount attacker's strike buttons (state 0x60). Once per blow (state_flags 0x04
 // not yet set): A or B pressed sets state_flags 0x04 and keeps the d-pad's side + 1 at +0x7B; A also
-// sets 0x08 (the time-out move).
+// sets 0x08 (the attacker's move 252 / 254).
 void ground_strikes_attacker_buttons(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     u16 flags = w->state_flags;
@@ -876,12 +877,13 @@ void ground_strikes_attacker_buttons(WrestlerCtx *ctx) {
         ctx->self->state_flags |= 8;
 }
 
-// N64 0x8010C808: the mount's push-off (1 when it happened).
-// - The attacker (state 96, 0x60): +0x72 |= 0x05; with its state_flags 0x10 (set by the defender) it
-//   is thrown off, 7989 (8004 with the opponent face down, flags8a 0x01), step 10.
+// N64 0x8010C808: whether a third wrestler broke the mount up (1 when it happened).
+// - The attacker (state 96, 0x60): +0x72 |= 0x05; with its state_flags 0x10 (BrokenUp, set by
+//   state_29_break_up, dive_land_hit or state_82_dive) it comes off,
+//   7989 (8004 with the opponent face down, flags8a 0x01), step 10.
 // - The defender (0x61): +0x72 |= 0x06; with the attacker's state_flags 0x10 it plays the attacker's
 //   animation + 1, step 2.
-s32 ground_strikes_check_push_off(WrestlerCtx *ctx) {
+s32 ground_strikes_check_broken_up(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (w->state == state::MountAttacker) {  // 0x60: the mount attacker
         w->flags_72 |= flags_72::Holding | flags_72::BreakUpTarget;
@@ -901,9 +903,9 @@ s32 ground_strikes_check_push_off(WrestlerCtx *ctx) {
 }
 
 // N64 0x8010C8D8: the mount defender's guard test (state 0x61; 1 when it guards).
-// - Against the attacker's time-out move (its state_flags 0x08): a roll of 1000 / (attacker's blows
+// - Against the attacker's A move (its state_flags 0x08): a roll of 1000 / (attacker's blows
 //   (aux_timer) + 8 - own guards (+0x8A), at least 1).
-// - Otherwise, not CPU-blocked (flags_e9 0x01), the d-pad must match the table 0x80152DF0 entry for
+// - Otherwise, not for a ringside ally (flags_e9 0x01), the d-pad must match the table 0x80152DF0 entry for
 //   the attacker's side (+0x7B): face down (flags8a 0x01) it sets the attacker's state_flags 0x40 at
 //   once; then by the guards so far (0-2) the chance 0x80152E04 sets it too.
 // - Returns 1 whenever the d-pad matched.
@@ -969,7 +971,7 @@ s32 grapple_strikes_attacker_next_blow(WrestlerCtx *ctx) {
     return (ctx->pressed & (btn::A | btn::B)) ? 1 : 0;  // A / B
 }
 
-// N64 0x8010CAAC: the lock-up's move pick, by the buttons.
+// N64 0x8010CAAC: the strike exchange attacker's move pick (state 0x5A step 4), by the buttons.
 // - flags78 0x400000: move 0x47 with flags78 0x02, else 0x46, on itself (sets flags78 0x100000).
 // - flags78 0x01 with A+B (in_0c 0xC000): move 72 on slot_a (flags78 0x100000).
 // - A (in_0c 0x8000): flags78 0x100000 and by the d-pad held 35 (up) / 40 (down) / 30 (left or right)
@@ -1051,8 +1053,9 @@ void grapple_strikes_move_pick(WrestlerCtx *ctx) {
 
 // N64 0x8010CCC0: the standing strike exchange defender's d-pad (state 0x5B; 0 nothing, 1 block, 2
 // counter).
-// - Only on the frame before the attacker's hit frame (anim_frame == anim_player[8] - 1), when the
-//   attacker's move record +0x1C bit 0x01 allows it, not CPU-blocked (flags_e9 0x01), and the d-pad
+// - Only on the frame before the hit window opens (anim_frame == anim_player[8] - 1; the blow itself lands
+//   at anim_player[9], state 0x5A step 5), when the
+//   attacker's move record +0x1C bit 0x01 allows it, not for a ringside ally (flags_e9 0x01), and the d-pad
 //   matching the table 0x80152DF0 entry for the attacker's side (+0x7B): counts a block (+0x8A).
 // - With blows left (attacker's aux_timer) and no flags78 0x800000, and either no flags78 0x01 or own
 //   flags_ee 0x0C: the chance 0x80152E0C by the blocks (up to 5) counters with the attacker's move's
@@ -1061,7 +1064,7 @@ void grapple_strikes_move_pick(WrestlerCtx *ctx) {
 // - The last blow: the counter of move_num - 2, 2.
 s32 grapple_strikes_defender_block(WrestlerCtx *ctx) {
     Wrestler *attacker = ctx->rec_a;
-    s32 hit_frame = attacker->anim_player[8];  // the hit frame (u8)
+    s32 hit_frame = attacker->anim_player[8];  // the hit window's first frame (u8)
     s32 frame = attacker->anim_frame;
     if (frame < hit_frame - 1)
         return 0;
@@ -1110,7 +1113,7 @@ s32 grapple_strikes_defender_block(WrestlerCtx *ctx) {
 // - Not for moves 0x46 / 0x48, only when the move record +0x1C bit 0x01 allows it, and not when only
 //   the attacker is in finisher mode (flags_ee 0x04).
 // - With attrs +0x30 bit 0x1000: a chance_roll kind 10.
-// - Else, not CPU-blocked (flags_e9 0x01), the d-pad (left read as right) must match the table
+// - Else, not for a ringside ally (flags_e9 0x01), the d-pad (left read as right) must match the table
 //   0x80152DF0 entry for the attacker's side (+0x7B), then 50%.
 // - On success flags_f0 0x02 and the move at offset 0 of the attacker's, from ctx slot_a.
 void grapple_strikes_defender_reverse(WrestlerCtx *ctx) {

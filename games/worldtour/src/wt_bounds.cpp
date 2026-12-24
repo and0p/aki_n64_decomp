@@ -4,12 +4,12 @@
 
 namespace wt {
 
-// N64 0x800A0100: the distance from a lying body at `pos` (turned by `facing`) to its edge toward `point`: the body is
+// N64 0x800A0100: the radius of a lying body at `pos` (turned by `facing`) toward `point`, centre to edge: the body is
 // an ellipse of radii 30 (across it) and 76 (along its length; 5776 = 76 squared, 900 = 30 squared, in the constants).
-// Revenge: lying_body_dist (0x800D3EEC). The difference is made with vec_sub and turned into the body's frame
+// Revenge: body_radius_toward (0x800D3EEC). The difference is made with vec_sub and turned into the body's frame
 // with point_at_offset (from a zero origin, by angle_diff(0, facing)) instead of inline cos / sin of the wrapped
 // negated facing; x squared is divided by 900.0 (Revenge multiplies by 1 / 900).
-f32 lying_body_dist(const Vec3 *pos, const Vec3 *point, s32 facing) {
+f32 body_radius_toward(const Vec3 *pos, const Vec3 *point, s32 facing) {
     Vec3 diff;  // sp+44: point - pos (x, z and y)
     vec_sub(pos, point, &diff);
     facing = angle_diff(0, facing);  // stored back into the argument slot
@@ -157,7 +157,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         if (!(zone >= 3 && zone < 7))
             break;
         // Floor zones 3-6: the sides this zone leaves open (u32 per zone at 0x800E70B4 + 4 * zone, i.e.
-        // 0x800E70C0 for zone 3, right after g_dir8_angles).
+        // 0x800E70C0 for zone 3, right after A_DPAD_ANGLES).
         u32 open_at = 0x800E70B4 + 4 * (u32)(s32)zone;
         if (!(mem_u32(open_at) & dirs)) {
             dirs <<= 16;
@@ -242,11 +242,12 @@ s32 run_step_keep_off_corner(Wrestler *w) {
 // that does (-1 if none). The others come from wrestler_dist_list around w's point_120 (only wrestlers with one
 // of w's own flags_lo bits 0x1C, if w has any), nearest first.
 // - mask 0 means 0xF00 (both axes); mask & 0x300 keeps the x push, mask & 0xC00 the z push.
-// - A lying wrestler (flags_lo 0x10000) overlaps when the distance is at most lying_body_dist (its body
+// - A lying wrestler (flags_lo 0x10000) overlaps when the distance is at most body_radius_toward (its body
 //   ellipse along its facing) + 50, by that much; any other when the distance is at most 66, by 66 - distance.
 //   An overlap of exactly -1 (the "none" marker) counts as no overlap.
 // - mode 2: pushed straight away from the other wrestler (the list angle + 0x800) by a quarter of the overlap;
 //   mode 1: straight back from w's own facing by half the overlap; other modes: not moved.
+// Revenge: wrestler_push_apart (0x800D2758).
 s8 wrestler_push_apart(Wrestler *w, u16 mask, s8 exclude, s16 mode) {
     struct Entry {  // wrestler_dist_list's 12-byte entry
         s8 slot;
@@ -276,7 +277,7 @@ s8 wrestler_push_apart(Wrestler *w, u16 mask, s8 exclude, s16 mode) {
         Wrestler *other = &g_wrestlers[list[i].slot];
         // lying (flags_lo 0x10000; the original also tests flags_hi & 0: never)
         if ((other->flags_lo & flags_lo::Down) != 0) {
-            f32 body_dist = lying_body_dist(&other->pos, &w->point_120, other->facing);  // sp+112
+            f32 body_dist = body_radius_toward(&other->pos, &w->point_120, other->facing);  // sp+112
             if ((f64)list[i].distance <= (f64)body_dist + 50.0)
                 overlap = (f32)(((f64)body_dist + 50.0) - (f64)list[i].distance);
         } else {

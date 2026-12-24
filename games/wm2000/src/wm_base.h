@@ -1,4 +1,4 @@
-// WWF WrestleMania 2000 (US, V1.2) decompilation: basic types and N64 memory access.
+// WWF WrestleMania 2000 (US, V1.0) decompilation: basic types and N64 memory access.
 //
 // A faithful C-style translation of the match overlay (ovl_d), function by function, written by
 // difference from the No Mercy decompilation in games/nomercy/src (see

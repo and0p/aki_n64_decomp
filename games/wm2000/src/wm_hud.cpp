@@ -54,8 +54,8 @@ void hud_clock_draw(s16 seconds, s16 minutes) {
             mem_w32(disp, mem_u32(disp) & ~0x80u);
         }
         if ((u16)minute == 0 && (u16)second == 0) {
-            // ? an inline message show without its "first one wins" guard on the clear: 0x80156A5C is cleared
-            //   whether or not the message was taken (No Mercy's hud_message_show clears its file base only then)
+            // No Mercy's hud_message_refresh inline, without its value check: queues the message when none is playing;
+            // the refresh timer 0x80156A5C starts at 0 whether or not the message was taken (as No Mercy's)
             if (!mem_u32(A_MSG_PTR))
                 mem_w32(A_MSG_PTR, A_MSG_REFRESH_SCRIPT);  // the message record shown at 0:00
             mem_w16(A_MSG_REFRESH_TIMER, 0);
@@ -125,9 +125,9 @@ void hud_count_show(s16 count) {  // the asm uses the argument's low 16 bits (an
 void hud_entrance_reset() { mem_w8(A_ENTRANCE_TITLE, (u8)entrance_title::None); }
 
 // N64 0x800E9B70: shows a run-in title 0-11 (a new one only), with a sound for the first four: binds the title
-// node's texture at the title's (image, palette) pointer pair and shows the title and fixed nodes.
+// sprite's texture to the title's (image, palette) pointer pair and shows the title and fixed nodes.
 // No Mercy: hud_entrance_title (0x800E07FC). No extra sound 70 for title 0. No Mercy's sprite_pair_bind is inline here
-// (texture_load_bind, 0x8000BBAC, on node 0x80158098 with the pair from 0x80157F58).
+// (texture_load_bind, 0x8000BBAC, on sprite 0x80158098 with the pair from 0x80157F58).
 void hud_entrance_title(s32 title_id) {
     s32 title = (s16)title_id;
     if (title == mem_s8(A_ENTRANCE_TITLE) || title >= 12)
@@ -136,7 +136,7 @@ void hud_entrance_title(s32 title_id) {
     if (title < 4)
         host_sfx(mem_s16(0x8014CC38 + 2 * (u32)title));  // s16 table 0x8014CC38: the first four titles' sounds
     u32 pair = A_ENTRANCE_TITLE_PAIRS + 8 * (u32)(s32)mem_s8(A_ENTRANCE_TITLE);  // (image, palette) pointer pairs
-    mem_w32(A_ENTRANCE_TITLE_SPRITE_IMAGE, mem_u32(pair));      // the title node (0x80158098) +32 / +36
+    mem_w32(A_ENTRANCE_TITLE_SPRITE_IMAGE, mem_u32(pair));      // the title sprite (0x80158098) +32 / +36
     mem_w32(A_ENTRANCE_TITLE_SPRITE_PALETTE, mem_u32(pair + 4));
     texture_load_bind(A_ENTRANCE_TITLE_SPRITE, 0, 0);
     u32 title_disp = mem_u32(A_ENTRANCE_TITLE_NODE_DISP);  // the title node's display flags (No Mercy A_ENTRANCE_TITLE_NODE_DISP)
@@ -153,7 +153,7 @@ void hud_entrance_title(s32 title_id) {
 // No Mercy: hud_countout_hide (0x800E0F14).
 // - The 20-count test reads the u8 at 0x8009F29B against 1 (No Mercy: its count-out option s8 against 2).
 // - Adds the caption check and hud_caption_clear call at the end (after the count is cleared, on every path).
-void hud_countout_show() {
+void hud_countout_hide() {
     s32 count_end = 10;
     if (mem_u8(A_HUD_CO_TWENTY) == 1)  // ? the count-out rule byte (not A_COUNTOUT_OPTION 0x8009E98C); 1: count to 20
         count_end = 20;
@@ -321,8 +321,8 @@ u16 wrestlers_status_bits() {
 
 // N64 0x80122D68: whether wrestler `slot`'s health reads low (1) or not (0), for camera_update.
 // No Mercy: wrestler_health_low (0x801161E8). The held state is 0x4C here; the region health read is an s8 byte
-// at +0x414 + hit_kind compared as an integer below 10 (No Mercy: an f32 at +0x2C4 + 4 * hit_kind, as f64 < 10.0).
-// - Held (state 0x4C): the opponent's move record hit_kind (+0x0C, s8) indexes the s8 bytes at +0x414; below 10.
+// at +0x414 + hit_region compared as an integer below 10 (No Mercy: an f32 at +0x2C4 + 4 * hit_region, as f64 < 10.0).
+// - Held (state 0x4C): the opponent's move record hit_region (+0x0C, s8) indexes the s8 bytes at +0x414; below 10.
 // - Otherwise: wrestler_health_eff below 25.
 s32 wrestler_health_low(s32 slot) {
     if ((u32)(s16)slot >= 4) WM_UNDECOMPILED("wrestler_health_low: slot out of range");  // the original does not check
@@ -331,13 +331,13 @@ s32 wrestler_health_low(s32 slot) {
         s32 opp_slot = w->opponent;
         if ((u32)opp_slot >= 4) WM_UNDECOMPILED("wrestler_health_low: opponent out of range");  // the original does not check
         const Wrestler *o = &g_wrestlers[opp_slot];
-        s32 hit_kind = mem_s8(o->move + 0x0C);  // lb: MoveRecord.hit_kind, no bounds check in the asm
+        s32 hit_region = mem_s8(o->move + 0x0C);  // lb: MoveRecord.hit_region, no bounds check in the asm
         s32 region;
-        u32 region_offset = 0x414u + (u32)hit_kind;
-        if (hit_kind >= 0 && hit_kind <= 4) {
+        u32 region_offset = 0x414u + (u32)hit_region;
+        if (hit_region >= 0 && hit_region <= 4) {
             region = (s8)((const u8 *)w)[region_offset];  // per-region health bytes (+0x414 .. +0x418), single bytes
         } else {
-            // ? The asm reads the byte at w + 0x414 + hit_kind with no check (offset 0x394..0x493, always inside
+            // ? The asm reads the byte at w + 0x414 + hit_region with no check (offset 0x394..0x493, always inside
             // this record); read it in N64 byte order from a swapped copy.
             u8 swapped[sizeof(Wrestler)];
             std::memcpy(swapped, w, sizeof(Wrestler));
@@ -356,10 +356,10 @@ s32 wrestler_health_low(s32 slot) {
 // - A different slot: A_BANNER_REC = -1 and the age 0; then
 //   - when a text is still made (A_BANNER_REC + 8) it is released (text_release) and the name set to 4, so the name
 //     is made on a later call;
-//   - otherwise the slot is kept and the text made: text_create(string_get_a(roster_name_id(slot), slot), 0x8030).
-// - `value` (a1) is moved to s0 and never read.
+//   - otherwise the slot is kept and the text made: text_create(string_get_a(roster_name_id(slot), value), 0x8030).
+// - `value` is the slot's attire bank (the caller passes A_MODEL_BANK[slot]), as VPW2's `id`.
+// No Mercy: banner_text_set (0x800DB8AC).
 void banner_text_set(s32 index, s32 value) {
-    (void)value;  // saved in s0, never used
     s16 slot = (s16)index;
     s16 shown = mem_s16(A_BANNER_NAME);  // the slot whose name is up
     if (shown == slot) {
@@ -377,10 +377,7 @@ void banner_text_set(s32 index, s32 value) {
     } else {
         mem_w16(A_BANNER_NAME, (u16)index);
         s16 character = roster_name_id(slot);
-        // ? The second argument is a1 after roster_name_id returns, sign-extended: a1 still holds the slot because
-        // roster_name_id (a leaf) does not write it. The compiler cannot normally rely on that; translated as the
-        // slot. VPW2 passes the second argument (`id`) here.
-        u32 name = string_get_a(character, slot);
+        u32 name = string_get_a(character, (s16)value);
         mem_w32(A_BANNER_REC + 8, text_create(name, 0x8030));
     }
 }
@@ -388,7 +385,8 @@ void banner_text_set(s32 index, s32 value) {
 // N64 0x800EA658: shows caption 8 (hud_caption_show's body inlined with kind 8), sets the message index 0x801567BC
 // to 0, and, when no message is queued (A_MSG_PTR 0) and the HUD is not hidden, queues the message whose script
 // pointer is the word at 0x8014C9E4 + 4 * index.
-void hud_submission_message() {
+// No Mercy: hud_rope_break_message (0x800E14A8).
+void hud_rope_break_message() {
     if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
         hud_caption_clear();  // clears the caption
     } else {
@@ -415,6 +413,7 @@ void hud_submission_message() {
 // N64 0x800EA74C: shows caption 2 (hud_caption_show's body inlined with kind 2), sets the message index 0x801567BC
 // to 1, and, when no message is queued (A_MSG_PTR 0) and the HUD is not hidden, queues the message whose script
 // pointer is the word at 0x8014C9E4 + 4 * index (the near-fall message).
+// No Mercy: hud_near_fall_message (0x800E14C8).
 void hud_near_fall_message() {
     if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
         hud_caption_clear();  // clears the caption
@@ -441,6 +440,7 @@ void hud_near_fall_message() {
 
 // N64 0x800F9CCC: a bit per slot (bit i for slot i) of the loaded wrestlers (+0x02 not -1) in state 0xB5
 // (cage climb).
+// No Mercy: slots_in_state_c4 (0x800EE130). Medium confidence.
 u8 slots_in_state_b5() {
     s32 bits = 0;
     for (s16 i = 3; i >= 0; i--) {
@@ -457,6 +457,7 @@ u8 slots_in_state_b5() {
 // - Finisher mode (flags_ee 0x04): 100, and the finisher's timer from spirit_update mode 4.
 // - Otherwise the spirit, shown as 99 at 100 or more, as 1 at 0 or below unless flags_ee 0x01; the timer 0.
 // - Returns whether flags_ee 0x10 is set.
+// No Mercy: hud_spirit_value (0x8011D328).
 s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
     s32 slot_index = (s8)slot;
     // The original does not check the slot.
@@ -485,6 +486,7 @@ s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
 
 // N64 0x8012B008: 1 when wrestler `slot` has a stored special (flags_ee 0x02), for hud_panels_draw. No Mercy's
 // is_special (0x8011D3C0) in shape; the group pairs none.
+// No Mercy: is_special (0x8011D3C0).
 s32 is_special(s32 slot) {
     s32 slot_index = (s8)slot;
     // The original does not check the slot.

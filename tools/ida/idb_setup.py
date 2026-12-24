@@ -140,7 +140,7 @@ elif GAME == "vpw2":
     ]
     TEXT = []  # functions come only from the build script's own list (vpw2_build_idb.find_seeds)
 elif GAME == "wm2000":
-    # From the recomp's splat config (disasm/wm2k.yaml, V1.2): main is two runs of code each
+    # From the recomp's splat config (disasm/wm2k.yaml; the layout is the same in V1.0): main is two runs of code each
     # followed by data, then the match overlay ovl_d, which spans both overlay slots.
     SEGMENTS = [
         (0x80000000, 0x80000400, "lowmem", "BSS"),

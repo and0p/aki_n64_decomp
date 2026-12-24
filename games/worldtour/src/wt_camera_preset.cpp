@@ -17,6 +17,7 @@ namespace wt {
 //   Snap: the yaw is the angle.
 // - Goal eye = look point + (sin, cos) x distance at the table height; goal look-at = the point (+ lift); the
 //   current camera eases toward the goal (camera_smooth) or, with snap, takes it; camera_set.
+// Revenge: camera_preset (0x8009C774).
 void camera_preset(s16 request) {
     constexpr u32 POINTS = A_SLOT_POINTS;        // f32 x, y, z: each slot's camera point, 20 bytes a slot
     constexpr u32 CUR = A_CAM_CUR;           // f32[6]: current eye x, y, z, look-at x, y, z
@@ -24,15 +25,16 @@ void camera_preset(s16 request) {
     constexpr u32 ANGLE = 0x800F0594;         // f32: the close-up's orbit angle (radians)
     constexpr u32 LAST_PRESET = 0x800E67D0;   // s32: the last requested shot (request & 0x3F)
     constexpr u32 SHOT = 0x800E67D4;          // s32: the shot in use
-    constexpr u32 DISTANCES = 0x800E6718;     // s16 per shot: eye distance from the point
-    constexpr u32 HEIGHTS = A_PAUSE_SAVED_VOLUME;       // s16 per shot: eye height
+    constexpr u32 DISTANCES = 0x800E6718;     // s16 per shot: eye distance (first entry read: shot 20 at 0x800E6740)
+    constexpr u32 HEIGHTS = 0x800E6738;       // s16 per shot: eye height (first entry read: shot 20 at 0x800E6760)
 
     s16 slot = (s16)((request >> 8) - 1);  // sp+32 (stored as a word)
     u32 point = POINTS + (u32)(20 * (s32)slot);
     f32 look_x = mem_f32(point);        // sp+68
     f32 look_y = mem_f32(point + 4);    // sp+64
     f32 look_z = -mem_f32(point + 8);   // sp+60
-    f32 yaw = angle_wrap_f(atan2f_n64(mem_f32(CUR) - mem_f32(CUR + 12), mem_f32(CUR + 8) - mem_f32(CUR + 20)));  // sp+88
+    // sp+88
+    f32 yaw = angle_wrap_f(atan2f_n64(mem_f32(CUR) - mem_f32(CUR + 12), mem_f32(CUR + 8) - mem_f32(CUR + 20)));
     // The model's yaw in degrees: joint 0's f32 +0x78 of the slot's model block (2852 bytes a slot).
     u32 model_yaw = A_MODEL_JOINTS + (u32)(2852 * (s32)slot) + 0x78;
 

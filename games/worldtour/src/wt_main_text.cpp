@@ -49,6 +49,7 @@ u32 glyph_get(u32 ch, u32 kind) {
 // N64 0x80027630: the advance of the char at ch in pixels. Fixed width (kind 0x80): 24 big (0x100) / 14. Else 4 with
 // no glyph; big: header bytes 1 - 0 + 1; small: header byte 1's nibbles (left high, right low), right - left + 1,
 // 4 when right < left.
+// Revenge: glyph_width (0x80028E28).
 s32 glyph_width(u32 ch, u32 kind) {
     if (kind & 0x80) {
         if (kind & 0x100)
@@ -113,6 +114,7 @@ void text_key_hash(u32 text) {
 //   set, else 1.
 // - +14 = height + 1, +16 = widest line + 1, +12 = widest + 2 (+16 big / +8 with kind 1); then +12 = (+12 + 16) &
 //   0xFFF0 (the pitch) and +8 = pitch x height / 2 (the bitmap's bytes).
+// Revenge: text_measure (0x80028F3C).
 void text_measure(u32 text, u32 kind) {
     u32 s = mem_u32(text + 0);
     s32 line_w = 0;
@@ -238,6 +240,7 @@ u8 text_color_nibble(s32 x) {
 //   glyph + 3.
 // - Small: columns from header byte 1's nibbles (1..15 fixed-width) of rows 0-13, 16-bit rows from glyph + 2.
 // - Returns right - left + 1.
+// Revenge: glyph_draw (0x800291C0).
 s32 glyph_draw(u32 ch, u32 bitmap, s32 x, s32 y, s32 pitch, u32 kind) {
     u32 g = glyph_get(ch, kind);
     if (g == 0)

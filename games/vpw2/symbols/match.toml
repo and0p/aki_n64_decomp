@@ -79,7 +79,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F3A00
 name = "wrestler_update"
-desc = "One slot's update: fills the state context with the slot, opponent, partner and this frame's input, counts the state timer, clears per-frame flags, then runs the state handler (g_state_handlers[state]) and re-runs it while flags88 0x01."
+desc = "One slot's update: fills the state context with the slot, opponent, partner and this frame's input, counts the state timer, clears per-frame flags, then runs the state handler (g_state_handlers[state]) once; wrestler_tick calls this again while flags88 0x01."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E5890, method = "decompiled against it (games/vpw2/src/vp_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

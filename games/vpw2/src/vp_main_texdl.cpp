@@ -475,7 +475,7 @@ void scenery_object_free(u32 parts, u32 dl, s16 count) {
 
 // N64 0x800106CC: sets render node `node` up from part `index` of the 52-byte parts at `parts`: node +26 = the part's
 // +6 (u8), node +12 = the part's +20; node_attach_display(node, part +2 as s8); then the node's draw record (node
-// +20): +0 = 1, +44 = part +2 (s8), +46 = part +3 (s8), +48 = part +20, +52 = `user`.
+// +20): +0 = 1, +44 = part +2 (s8), +46 = part +3 (s8), +48 = part +20 (vertices), +52 = `user` (a display list).
 void node_bind_model_ex(u32 node, u32 parts, u32 user, s16 index) {
     u32 part = parts + 52u * (u32)(s32)index;
     mem_w8(node + 26, mem_u8(part + 6));
@@ -485,9 +485,9 @@ void node_bind_model_ex(u32 node, u32 parts, u32 user, s16 index) {
     mem_w32(draw + 0, 1);
     mem_w16(draw + 44, (u16)(s16)mem_s8(part + 2));
     mem_w16(draw + 46, (u16)(s16)mem_s8(part + 3));
-    u32 part_dl = mem_u32(part + 20);
+    u32 verts = mem_u32(part + 20);
     mem_w32(draw + 52, user);
-    mem_w32(draw + 48, part_dl);
+    mem_w32(draw + 48, verts);
 }
 
 }  // namespace vpw2

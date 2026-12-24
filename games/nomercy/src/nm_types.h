@@ -36,8 +36,8 @@ struct MoveRecord {
     u8 damage;  // +0x06: base damage D (apply_damage)
     s8 spirit_att;  // +0x07: spirit for the attacker (spirit_exchange)
     s8 spirit_def;  // +0x08: spirit for the defender
-    s8 bleed_class;  // +0x09: move_aftermath_check / chance_roll kind 4: bleeding (World Tour's f07)
-    s8 tko_class;  // +0x0A: move_aftermath_check: the TKO stagger (World Tour's f08)
+    s8 bleed_class;  // +0x09: move_aftermath_check / chance_roll kind 4: bleeding (World Tour's bleed_class)
+    s8 tko_class;  // +0x0A: move_aftermath_check: the TKO stagger (World Tour's tko_class)
     s8 region;  // +0x0B: the attacker's body region the move uses (0-4): its condition and strength (attrs +0x0A + it) go into the damage (apply_damage)
     s8 hit_region;
     s8 attack_joints[3];
@@ -120,7 +120,7 @@ struct Wrestler {
     u16 tko_flags;  // +0x92: set by move_aftermath_check, read by state_2E_tko_check and animation frame events
     u16 end_flags;
     u16 partner_flags80;  // copy of the partner's flags80, made by wrestler_update
-    u16 dpad_held;
+    u16 wall_dirs;
     u16 wall_push_dirs;
     u16 state_flags;  // zeroed by wrestler_set_state; per-state flag bits (0x02, 0x04, 0x10 in state_69)
     s16 slot;  // its own slot index (the pair setters copy it into the partner's pair_other / opponent); also indexes the last-animation table at 0x801593A0
@@ -212,16 +212,16 @@ struct Wrestler {
     s16 move_repeat;  // +0x306: 1, or +1 when the same move starts again
     s16 move_num;  // +0x308: current move number (0-547)
     s16 move_anim;  // +0x30A: its animation, from g_move_anims
-    s16 move_anim2;  // +0x30C: the partner's animation, from g_move_record_ids
-    s16 move_anim2_prev;  // +0x30E
+    s16 move_record_id;  // +0x30C: its move-record index (not an animation), from g_move_record_ids; move_anim_offset looks it up
+    s16 move_record_id_prev;  // +0x30E
     u32 move;
     u8 hit_by;  // +0x314: slot (or object owner) of the last hit (object_hit_check)
     u8 _unk315;
     s16 hit_move_repeat;  // +0x316: the attacker's move_repeat, copied by hit_move_copy with the rest
     s16 hit_move_num;  // +0x318: move number of the last hit taken (5 * type + 111 for a thrown object)
     s16 hit_move_anim;  // +0x31A: the attacker's move_anim
-    s16 hit_move_anim2;  // +0x31C: the attacker's move_anim2
-    s16 hit_move_anim2_prev;  // +0x31E: the attacker's move_anim2_prev; apply_damage uses the alternate damage (+0x1B) when it equals hit_move.move_check
+    s16 hit_move_record_id;  // +0x31C: the attacker's move_record_id
+    s16 hit_move_record_id_prev;  // +0x31E: the attacker's move_record_id_prev; apply_damage uses the alternate damage (+0x1B) when it equals hit_move.move_check
     MoveRecord hit_move;  // +0x320: copy of the move record that hit it (hit_move_copy)
     u32 damage_history;  // +0x344: pointer to 30 (a, b) byte pairs; damage_history_ratio returns sum b / sum a, used by escape_time
     u32 zone_info;
@@ -274,7 +274,7 @@ static_assert(offsetof(Wrestler, saved_end_flags) == 0x90, "Wrestler.saved_end_f
 static_assert(offsetof(Wrestler, tko_flags) == 0x92, "Wrestler.tko_flags");
 static_assert(offsetof(Wrestler, end_flags) == 0x94, "Wrestler.end_flags");
 static_assert(offsetof(Wrestler, partner_flags80) == 0x96, "Wrestler.partner_flags80");
-static_assert(offsetof(Wrestler, dpad_held) == 0x98, "Wrestler.dpad_held");
+static_assert(offsetof(Wrestler, wall_dirs) == 0x98, "Wrestler.wall_dirs");
 static_assert(offsetof(Wrestler, wall_push_dirs) == 0x9A, "Wrestler.wall_push_dirs");
 static_assert(offsetof(Wrestler, state_flags) == 0x9C, "Wrestler.state_flags");
 static_assert(offsetof(Wrestler, slot) == 0x9E, "Wrestler.slot");
@@ -366,16 +366,16 @@ static_assert(offsetof(Wrestler, _unk305) == 0x305, "Wrestler._unk305");
 static_assert(offsetof(Wrestler, move_repeat) == 0x306, "Wrestler.move_repeat");
 static_assert(offsetof(Wrestler, move_num) == 0x308, "Wrestler.move_num");
 static_assert(offsetof(Wrestler, move_anim) == 0x30A, "Wrestler.move_anim");
-static_assert(offsetof(Wrestler, move_anim2) == 0x30C, "Wrestler.move_anim2");
-static_assert(offsetof(Wrestler, move_anim2_prev) == 0x30E, "Wrestler.move_anim2_prev");
+static_assert(offsetof(Wrestler, move_record_id) == 0x30C, "Wrestler.move_record_id");
+static_assert(offsetof(Wrestler, move_record_id_prev) == 0x30E, "Wrestler.move_record_id_prev");
 static_assert(offsetof(Wrestler, move) == 0x310, "Wrestler.move");
 static_assert(offsetof(Wrestler, hit_by) == 0x314, "Wrestler.hit_by");
 static_assert(offsetof(Wrestler, _unk315) == 0x315, "Wrestler._unk315");
 static_assert(offsetof(Wrestler, hit_move_repeat) == 0x316, "Wrestler.hit_move_repeat");
 static_assert(offsetof(Wrestler, hit_move_num) == 0x318, "Wrestler.hit_move_num");
 static_assert(offsetof(Wrestler, hit_move_anim) == 0x31A, "Wrestler.hit_move_anim");
-static_assert(offsetof(Wrestler, hit_move_anim2) == 0x31C, "Wrestler.hit_move_anim2");
-static_assert(offsetof(Wrestler, hit_move_anim2_prev) == 0x31E, "Wrestler.hit_move_anim2_prev");
+static_assert(offsetof(Wrestler, hit_move_record_id) == 0x31C, "Wrestler.hit_move_record_id");
+static_assert(offsetof(Wrestler, hit_move_record_id_prev) == 0x31E, "Wrestler.hit_move_record_id_prev");
 static_assert(offsetof(Wrestler, hit_move) == 0x320, "Wrestler.hit_move");
 static_assert(offsetof(Wrestler, damage_history) == 0x344, "Wrestler.damage_history");
 static_assert(offsetof(Wrestler, zone_info) == 0x348, "Wrestler.zone_info");
@@ -659,7 +659,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x92, 2, 1},  // Wrestler.tko_flags
     {0x94, 2, 1},  // Wrestler.end_flags
     {0x96, 2, 1},  // Wrestler.partner_flags80
-    {0x98, 2, 1},  // Wrestler.dpad_held
+    {0x98, 2, 1},  // Wrestler.wall_dirs
     {0x9A, 2, 1},  // Wrestler.wall_push_dirs
     {0x9C, 2, 1},  // Wrestler.state_flags
     {0x9E, 2, 1},  // Wrestler.slot
@@ -820,16 +820,16 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x306, 2, 1},  // Wrestler.move_repeat
     {0x308, 2, 1},  // Wrestler.move_num
     {0x30A, 2, 1},  // Wrestler.move_anim
-    {0x30C, 2, 1},  // Wrestler.move_anim2
-    {0x30E, 2, 1},  // Wrestler.move_anim2_prev
+    {0x30C, 2, 1},  // Wrestler.move_record_id
+    {0x30E, 2, 1},  // Wrestler.move_record_id_prev
     {0x310, 4, 1},  // Wrestler.move
     {0x314, 1, 1},  // Wrestler.hit_by
     {0x315, 1, 1},  // Wrestler._unk315
     {0x316, 2, 1},  // Wrestler.hit_move_repeat
     {0x318, 2, 1},  // Wrestler.hit_move_num
     {0x31A, 2, 1},  // Wrestler.hit_move_anim
-    {0x31C, 2, 1},  // Wrestler.hit_move_anim2
-    {0x31E, 2, 1},  // Wrestler.hit_move_anim2_prev
+    {0x31C, 2, 1},  // Wrestler.hit_move_record_id
+    {0x31E, 2, 1},  // Wrestler.hit_move_record_id_prev
     {0x320, 2, 1},  // Wrestler.hit_move._unk00
     {0x322, 2, 1},  // Wrestler.hit_move.place
     {0x324, 2, 1},  // Wrestler.hit_move.follow_up

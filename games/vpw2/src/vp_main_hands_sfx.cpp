@@ -54,7 +54,7 @@ void crowd_sfx_play(s32 id) {
 // - 2 x 4 x 3 meshes 0x8007FE10 + 192 i + 48 j + 16 k from files (*(*0x8004066C[i])[j])[k].
 // - 4 x 4 texture records 0x8007FCD0 + 80 slot + 20 part: tex_file_load(file + 1, file) with file u16 0x80040674[part].
 // - 4 x 4 vertex rings 0x8007FA90 + 144 slot + 36 part (vtx_ring_init).
-void scene_setup(s32 a0) {
+void hand_meshes_load(s32 a0) {
     if (mem_s32(0x80040888) != 0)  // hand meshes loaded (No Mercy A_HAND_MESHES_LOADED)
         return;
     mem_w32(0x80040888, 1);
@@ -111,9 +111,9 @@ void hand_skin_copy(s32 slot) {
 
 // N64 0x80015DC0: plays sound `id` (ids 1025-1052 first mapped through the u16 table at 0x8003FD98 + 2 x id) at
 // volume and pan 128, restart 0, priority -1, if the sample is 0-226, then sets the started voices' reverb to 0
-// (audio_sfx_start(handle, 0)). Returns the handle, 0 when nothing played.
+// (sfx_reverb_set(handle, 0)). Returns the handle, 0 when nothing played.
 // No Mercy: sfx_play (0x800173C0). The remapped range is 28 ids (No Mercy 44), the sample limit 227 (No Mercy 181),
-// restart is 0 (No Mercy 1), and audio_sfx_start(handle, 0) follows the start (not in No Mercy).
+// restart is 0 (No Mercy 1), and sfx_reverb_set(handle, 0) follows the start (not in No Mercy).
 s32 sfx_play(s32 id) {
     s32 handle = 0;
     s32 n;
@@ -123,12 +123,12 @@ s32 sfx_play(s32 id) {
         n = (s16)id;
     if (n >= 0 && n < 227) {
         handle = (s32)sfx_start_ex(n, 128, 128, 0, -1);
-        audio_sfx_start(handle, 0);
+        sfx_reverb_set(handle, 0);
     }
     return handle;
 }
 
-// N64 0x80018158: frees the hand meshes hands_load loaded (0x80040888 1 -> 0; nothing if not loaded): the 2 x 11
+// N64 0x80018158: frees the hand meshes hand_meshes_load loaded (0x80040888 1 -> 0; nothing if not loaded): the 2 x 11
 // meshes 0x8007FF90 and the 2 x 4 x 3 meshes 0x8007FE10 (mesh_free), the 4 x 4 texture records 0x8007FCD0
 // (tex_file_free), the 4 x 4 vertex rings 0x8007FA90 (vtx_ring_free), then the pool 0x8007FA68 (gfx_pool_free).
 // No Mercy: hand_meshes_free (0x80016B94). The second mesh set is 2 x 4 x 3 at strides 192 / 48 / 16 (No Mercy
@@ -165,7 +165,7 @@ void hand_meshes_free() {
 // No Mercy: hand_meshes_update (0x80016D2C) does this (not paired by the group). Here the skip flags are 0x4 / 0x400 of the
 // record's +584 word, mesh 0 is drawn like any other (index m, not m - 1; No Mercy rebinds the model's own hand for
 // 0), and there is no pose-19 layer stamping.
-void scene_draw() {
+void hand_meshes_update() {
     if (mem_s32(0x80040888) == 0)  // hand meshes loaded (No Mercy A_HAND_MESHES_LOADED)
         return;
     s16 slot = 0;  // fp
@@ -231,7 +231,7 @@ void sfx_play_slot(s16 slot, s16 id) {
     } else {
         ev = id - 256;
         u8 rumble = mem_u8(0x8004054B + (s16)ev);  // u8[]: rumble kind per event (0 none)
-        if (rumble != 0 && mem_u8(0x8009B0CC + slot) != 0) {  // u8[4]: ? rumble enabled for the slot
+        if (rumble != 0 && mem_u8(0x8009B0CC + slot) != 0) {  // u8[4]: 1 while the slot is player controlled
             rumble_pattern_set((s8)(mem_s32(A_SLOT_PAD_IN + 4 * slot) - 1),
                           mem_s8(0x80040544 + rumble), mem_s8(0x80040534 + rumble), mem_s8(0x8004053C + rumble));
         }

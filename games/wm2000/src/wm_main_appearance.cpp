@@ -119,16 +119,17 @@ void band_recolour(s16 slot, const u8 *cols, s16 part, s32 band) {
 // - upper item (only without head wear meshes): meshes (0x80045004[upper][body]), layers at +268, extra parts and
 //   +584 = app[7..8] when the lower list's +34 == 0, flag 0x10 for three upper mesh tables;
 // - the first nonzero layer of +344 / +276 / +208: its file (+1) is read into a heap buffer; when the file starts
-//   with byte 63, the body meshes are replaced by 0x80044040[body] if the slot-2 mesh is still the base one, and
+//   with byte 63, the body meshes are replaced by 0x80044040[body] if part 3's mesh is still the base one, and
 //   the "file ok" byte is set; the buffer is freed;
 // - layers for items 27 (+ meshes), 30, 33, 36 (colour 1 from the skin tone, +412 when "file ok"), 39, 42, 45, 48
-//   (+ meshes; for some lower mesh tables flag 0x08, else meshes +532 / +540 cleared by the lower mesh table);
+//   (+ meshes; for some lower mesh tables flag 0x08, else layer files +532 / +540 cleared by the lower mesh table);
 // - head / neck / face meshes from 0x80046510 (by 0x80044014[body], the face row of app[15], app[9]);
 // - flag 0x01 clear: skin palettes by tone, head textures 4431 (+ app[12]), 4400, 4399; face layers +548..+558 by
 //   app[15]; +560 / +562 (app[21]: file 4532 + n, +594 row shift); face detail +564..+578 / +595; head wear 12
 //   puts meshes 5450 / 5451 and textures 5335-5338 and sets flag 0x20;
 // - flag 0x01 set: flag 0x02, and fixed meshes / textures (head wear 12: 4732, 5450, 5451, 4723, 4724, 5335-5338
 //   and flag 0x20; otherwise 4727-4729, 4717-4722).
+// No Mercy: appearance_build (0x80018A3C). Medium confidence.
 void appearance_build(u32 app, u32 rec) {
     u8 file_ok = 0;  // sp+55: set when the layer file read below starts with byte 63
 
@@ -327,7 +328,7 @@ void appearance_build(u32 app, u32 rec) {
         if (mem_u8(buf) == 63) {
             u32 base = mem_u32(0x80044020 + (u32)(4 * body));
             if (mem_s16(rec + (u32)(8 * (s32)mem_s8(0x80047106))) == mem_s16(base + 4)) {
-                // the slot-2 mesh is still the base body's: the alternative body meshes
+                // part 3's mesh (list entry 2) is still the base body's: the alternative body meshes
                 u32 alt = mem_u32(0x80044040 + (u32)(4 * body));  // u32[body]: s16[17] meshes
                 if (rec != 0) {
                     if (alt != 0) {
@@ -399,8 +400,8 @@ void appearance_build(u32 app, u32 rec) {
         if (item < (s8)appearance_item42_limit(body, lower, upper))
             put_layers(rec + 524, mem_u32(0x80045D8C + (u32)(4 * item)), 0x80047134, app + 45);
     }
-    // 0x80018B1C: item 48: meshes and layers (+532); then by the lower item's mesh table: flag 0x08, or meshes
-    // +532 / +540 cleared where the lower item has meshes in list entries 3 / 10.
+    // 0x80018B1C: item 48: meshes and layers (+532); then by the lower item's mesh table: flag 0x08, or the
+    // layer files +532 / +540 (parts 6 / 13) cleared where the lower item has a mesh for that part (entries 3 / 10).
     {
         s32 item = mem_s8(app + 48);
         if (item < (s8)appearance_item48_limit(body, lower, upper)) {
@@ -747,6 +748,7 @@ static void func_80019674_core(s16 slot, u32 entries, const u8 *host, u32 list, 
 }
 
 // N64 0x80019674 with the entries at an N64 address (the appearance record's lists). Same code as above.
+// No Mercy: layers_stamp (0x800199CC). Medium confidence.
 void layers_stamp(s16 slot, u32 entries, u32 list, u8 band, s32 row) {
     func_80019674_core(slot, entries, nullptr, list, band, row);
 }
@@ -762,6 +764,7 @@ void layers_stamp(s16 slot, const u8 *entries, u32 list, u8 band, s32 row) {
 // across calls) wins and its colour goes to out[f]. Field value >= 16: the smallest value is kept locally, and its
 // colour goes to out[f] only when best[f] is still 0 after the band. Returns the field bits.
 // `out` / `best`: the caller's stack arrays of two u16 (host).
+// No Mercy: layer_palette_scan (0x800196F0).
 u32 layer_palette_scan(u32 pal, s32 band, u16 *out, u16 *best) {
     u32 result = 0;      // a0
     u16 low_val[2];      // sp+0: the smallest field value >= 16 (starts 255)
@@ -805,6 +808,7 @@ u32 layer_palette_scan(u32 pal, s32 band, u16 *out, u16 *best) {
 // `list` whose entry (s16 at `entries` + 4 i) is nonzero and whose kind (0x800470D4[part]) is nonzero: band
 // `band` & 0xFF for kind 8, else 0. best / out start at 0 and are shared by all parts. Stores the two out colours
 // at `dst` (N64 address) when nonzero; returns the OR of the field bits.
+// No Mercy: layer_palette_keys (0x80019890).
 u32 layer_palette_keys(s16 slot, u32 entries, u32 list, s32 band, u32 dst) {
     u16 best[2];  // sp+16
     u16 out[2];   // sp+24
@@ -844,9 +848,9 @@ s32 appearance_body_limit() { return 8; }
 // N64 0x8001A7E0: returns 87.
 s32 appearance_lower_limit() { return 87; }
 
-// N64 0x8001A7E8: option count for one appearance slot of the wrestler-appearance builder (appearance_build, its only
-// caller). Reads the record that the pointer table 0x80044E60 holds for index `idx`: 0x3A (58) when the record's
-// s16 words +4, +2 and +34 are all zero, else 0. The caller clamps its byte to this count.
+// N64 0x8001A7E8: option count for one appearance slot of the wrestler-appearance builder (called by appearance_build
+// and the menu overlay). Reads the record that the pointer table 0x80044E60 holds for index `idx`: 0x3A (58) when the
+// record's s16 words +4, +2 and +34 are all zero, else 0. appearance_build uses item 0 when its byte is not below this.
 s32 appearance_upper_limit(s8 unused_a0, s8 idx) {
     (void)unused_a0;  // a0 is set up by the caller but never read
     u32 rec = mem_u32(0x80044E60 + (u32)((s32)idx * 4));  // pointer table 0x80044E60 (s8 index, not checked)

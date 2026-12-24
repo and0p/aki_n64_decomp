@@ -114,7 +114,7 @@ void sprite_tex_overlay(u32 sprite, u16 tex_file, u16 pal_file, u8 base, u8 coun
     heap_free(tex);  // heap free
 }
 
-// N64 0x8000C7D4: mirrors the sprite's texture (+32) left to right (tex_mirror_x). No callers known.
+// N64 0x8000C7D4: mirrors the sprite's texture (+32) left to right (tex_mirror_x). model_build_textures calls it twice.
 // No Mercy: sprite_flip_x (0x8000D230). No difference found.
 void sprite_flip_x(u32 sprite) { tex_mirror_x(mem_u32(sprite + 32)); }
 
@@ -206,7 +206,7 @@ void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a) {
 
 // N64 0x8000C9E8: frees a node's buffers when `rec` is loaded (byte +0, cleared here): node +16 (heap free, then
 // 0), node_attach_display(node, 0); then rec +16 (when set: freed, and +16 / +20 / +24 / +28 all zeroed), else
-// each of +20 / +24 / +28 freed unless rec +48 is set (shared buffers), and zeroed either way; then +32 and +36
+// each of +20 / +24 / +28 freed unless rec +48 (their pool) is set, and zeroed either way; then +32 and +36
 // freed when set and zeroed.
 // No Mercy: node_buffers_free (0x8000D3F8). No difference found.
 void node_buffers_free(u32 node, u32 rec) {
@@ -518,6 +518,7 @@ void camera_set_view(u32 cam, f32 ex, f32 ey, f32 ez, f32 tx, f32 ty, f32 tz) {
 }
 
 // N64 0x8000C9E0: stores `value` in word +16 of `node` (a node's display list word, No Mercy's NODE_DL).
+// No Mercy: node_buffer_set (0x8000D3F0).
 void node_buffer_set(u32 node, u32 value) {
     mem_w32(node + 16, value);
 }

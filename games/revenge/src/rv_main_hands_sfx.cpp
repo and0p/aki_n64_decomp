@@ -1,5 +1,5 @@
-// rv_main_hands_sfx.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_hands_sfx.cpp; checked against the
-// machine code only.
+// rv_main_hands_sfx.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_hands_sfx.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -11,12 +11,12 @@ namespace revenge {
 // already playing, and the result goes through the sample table 0x80030D38 (33 / 34: skipped while their sample is
 // still playing). Ids under 256 are samples already. The sample (under 151) is started with a volume from the
 // distance between the camera point (camera_eye_get) and the wrestler (48 + 80 x (1 - (d - 500) x 0.0004), at most
-// 128), its handle kept in 0x800566F0[sample]; with the slot's 0x8006A2A4 under 2304, sample 34 adds 150 (when
-// 0x80075468[slot] < 20) and 36 adds 148.
-// No Mercy: sfx_play_slot (0x80017780). Much simpler: no voice lines (ids from 256 are effects through a table, with
-// a rumble pattern), no camera-range pan, no stick checks; the remap depends on the wrestler's height, not the
-// camera; the volume is linear in the distance and nothing is passed to audio_sfx_start (sfx_start_ex with fixed
-// pan 128). All tables and addresses are Revenge's.
+// 128), its handle kept in 0x800566F0[sample]; with the roster word 0x8006A2A4[slot] under 2304, sample 34 adds
+// 150 (when the spirit shown, 0x80075468[slot], is under 20) and 36 adds 148.
+// No Mercy: sfx_play_slot (0x80017780). Same plan, simpler: the remap tests the wrestler's height (No Mercy: inside the
+// ring or not, with a ring bounce), the crowd ids are 45-63 (No Mercy 69-88), the volume is 48 + 80 x (No Mercy
+// 96 + 32 x), and there are no female samples, arena reverb or cage shake. Pan 128 in both. All tables and
+// addresses are Revenge's.
 void sfx_play_slot(s32 slot, s32 id) {
     s32 eff = id;  // s0
     s32 sample;    // s3
@@ -24,7 +24,8 @@ void sfx_play_slot(s32 slot, s32 id) {
         eff = id - 256;
         u8 pat = mem_u8(0x80030E53 + (u32)(s32)(s16)eff);  // u8[]: rumble pattern per effect id
         if (pat != 0 && mem_u8(0x8006A2A0 + (u32)(s32)(s16)slot) != 0) {  // 0x8006A2A0: No Mercy's g_human_flags
-            // Pad = the slot's controller (1-4) - 1; a CPU slot (0) would give -1: the original does not check.
+            // Pad = the slot's controller (1-4) - 1; a slot set up for the CPU (0) gives -1 only
+            // after a player took it over: 0x8006A2A0 is 0 while the CPU controls it. Not checked.
             rumble_pattern_set((s8)(mem_s32(A_SLOT_PAD_IN + 4u * (u32)(s32)(s16)slot) - 1),
                                mem_s8(0x80030E4C + pat),   // pulse count
                                mem_s8(0x80030E3C + pat),   // on frames
@@ -87,10 +88,10 @@ void sfx_play_slot(s32 slot, s32 id) {
         return;
     s16 v16 = (s16)vol;
     mem_w32(0x800566F0 + 4u * (u32)s, sfx_start_ex((s16)s, v16, 128, 0, -1));
-    if (mem_s16(0x8006A2A4 + 2u * (u32)sl) >= 2304)  // ? s16 per slot, unknown
+    if (mem_s16(0x8006A2A4 + 2u * (u32)sl) >= 2304)  // s16 per slot: the roster word; groups 9 and up stop here
         return;
     if (s == 34) {
-        if (mem_s8(0x80075468 + (u32)sl) < 20) {  // ? s8 per slot, unknown
+        if (mem_s8(0x80075468 + (u32)sl) < 20) {  // s8 per slot: the spirit shown (hud_panels_draw)
             sample = 150;
             mem_w32(0x80056948, sfx_start_ex(150, v16, 128, 0, -1));  // handle slot of sample 150
         }
@@ -101,9 +102,9 @@ void sfx_play_slot(s32 slot, s32 id) {
 
 // N64 0x8000DEE4: plays sound `id` (ids 1025-1067 first mapped through the u16 table read at 0x800306A0 + 2 x id)
 // at volume and pan 128, restart 0, priority -1, if the sample is 0-150, then sets the handle's reverb to 0 with
-// audio_sfx_start. Returns the handle, 0 when nothing played.
+// sfx_reverb_set. Returns the handle, 0 when nothing played.
 // No Mercy: sfx_play (0x800173C0). The remap range is 43 ids (No Mercy 44), the sample limit 151 (No Mercy 181),
-// restart is 0 (No Mercy 1), and the handle is passed to audio_sfx_start(handle, 0) before it is returned.
+// restart is 0 (No Mercy 1), and the handle is passed to sfx_reverb_set(handle, 0) before it is returned.
 s32 sfx_play(s32 id) {
     s32 handle = 0;
     s16 n;
@@ -113,13 +114,14 @@ s32 sfx_play(s32 id) {
         n = (s16)id;
     if (n >= 0 && n < 151) {
         handle = (s32)sfx_start_ex(n, 128, 128, 0, -1);
-        audio_sfx_start(handle, 0);
+        sfx_reverb_set(handle, 0);
     }
     return handle;
 }
 
 // N64 0x8000E09C: stops the sound handle kept at 0x80036738 (started by the hands / sfx code with
 // sfx_start(52)) with speed 30 and clears it. The argument is not read.
+// No Mercy: sfx_stop_all (0x800176E8). Medium confidence.
 void crowd_loop_stop(s32 unused) {
     (void)unused;
     u32 handle = mem_u32(0x80036738);  // the running sound handle, 0 when none

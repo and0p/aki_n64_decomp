@@ -128,8 +128,9 @@ void gfx_thread_init() {
         u32 pool = heap_alloc(0x1AF40);
         mem_w32(0x80055C10, pool);  // u32: pool of 184-byte display records (No Mercy A_DRAW_POOL)
         mem_zero(pool, 0x1AF40);
-        // ? two 60-word tables (0x800559E0 and 0x80055AD0) filled with a halfword repeated in both halves
-        // (0x1BFE and 0x19E8: they look like RGBA5551 fill colours); the asm stores, reloads and ORs, as here
+        // two 60-word tables (0x800559E0 and 0x80055AD0) filled with a halfword repeated in both halves (0x1BFE and
+        // 0x19E8, RGBA5551): with cam+6 set, dl_frame_begin reads them as one table of 120 fill colours, one per
+        // 4-line band of the screen, from entry cam+7 (camera_horizon_set); the asm stores, reloads and ORs, as here
         for (u32 i = 0; i < 60; i++) {
             u32 a = 0x800559E0 + 4 * i;
             u32 b = 0x80055AD0 + 4 * i;
@@ -208,13 +209,13 @@ void draw_list_add_unique(u32 node) {
 // N64 0x80001814: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
 // the record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
 // No Mercy: node_attach_display (0x80001684). No difference found.
-void node_attach_display(u32 node, s32 layer) {
+void node_attach_display(u32 node, s32 vtx_count) {
     u32 rec = mem_u32(node + 20);
     if (rec == 0) {
         rec = draw_rec_alloc();
         mem_w32(node + 20, rec);
     }
-    mem_w8(node + 27, (u8)layer);
+    mem_w8(node + 27, (u8)vtx_count);
     mem_w32(rec + 8, 0);
     mem_w32(rec + 4, node);
     mem_w32(rec + 52, mem_u32(node + 16));
@@ -304,7 +305,7 @@ u32 heap_alloc(u32 size) {
 }
 
 // N64 0x800016CC: stores perspNorm in the camera record (+4, u16) and clears the two bytes after it (+6, +7).
-// No Mercy: camera_persp_norm_set (0x800015A4). The two byte clears (+6, +7) are this game's only.
+// No Mercy: camera_persp_norm_set (0x800015A4). No Mercy does not clear the two bytes (+6, +7); VPW2 does.
 void camera_persp_norm_set(u32 cam, u16 persp_norm) {
     mem_w16(cam + 4, persp_norm);
     mem_w8(cam + 6, 0);
@@ -313,6 +314,7 @@ void camera_persp_norm_set(u32 cam, u16 persp_norm) {
 
 // N64 0x800016DC: stores the horizon byte at cam+6 and row / 4 at cam+7 (camera_view_build's horizon row).
 // The quarter is taken in f64 ((f64)(row & 0xFF) * 0.25) and converted the compiler's double-to-unsigned way.
+// No Mercy: camera_horizon_nop (0x800015AC).
 void camera_horizon_set(u32 cam, u8 horizon, u8 row) {
     f64 quarter = (f64)(s32)(row & 0xFF) * 0.25;  // 0x8004A7D0 (f64 0.25)
     mem_w8(cam + 6, horizon);  // stored in the bc1t delay slot: before the row on both paths
@@ -333,6 +335,7 @@ void camera_horizon_set(u32 cam, u8 horizon, u8 row) {
 // - the walk from the rover
 // - merge with (or link to) the next block, then merge into (or link from) the previous one
 // - rover = previous block, count - 1
+// No Mercy: heap_free (0x8000093C).
 void heap_free(u32 p) {
     if (p == 0)
         return;

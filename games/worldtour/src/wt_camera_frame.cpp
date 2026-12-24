@@ -1,4 +1,5 @@
-// wt_camera_frame.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_camera_frame.cpp; checked against the
+// wt_camera_frame.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_camera_frame.cpp; checked
+// against the
 // machine code only.
 #include "wt_funcs.h"
 
@@ -385,8 +386,8 @@ void camera_frame_pair(s16 request) {
 
 // N64 0x800A7AD0: camera interest bits for one wrestler, from its state. camera_frame_pair calls it for slots 0
 // and 1 and ORs the results.
-// Revenge: wrestlers_status_bits (0x800B8278). Not the same code: Revenge loops over the four records and builds
-// per-slot fall / legal-man bits; World Tour takes one slot and tests its state.
+// Revenge: camera_state_class (0x800A9028). Same shape and values; the states and flag bits are this game's, and the
+// MoveAttacker test is on flags_lo 0x80000000 (Revenge: flags78 0x2).
 // - 0x10 in state 0x07 (running attack) with flags_hi 0x40.
 // - 0x02 in state 0x37.
 // - 0x01 in state 0x42 with flags_lo 0x80000000.

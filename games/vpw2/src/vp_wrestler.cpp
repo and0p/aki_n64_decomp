@@ -26,15 +26,14 @@ s32 wrestler_turn_toward(Wrestler *w, s32 angle, s32 step, u16 flag) {
 // - Then updates the four wrestlers in passes starting at the start slot: paired-move wrestlers
 //   with their partners, everyone not done, those asking to run again.
 // - Advances the start slot, turns the wrestlers with flags8a 0x200 toward their opponents.
-// - Runs the object passes, fills the per-slot "player controlled" bytes, ground contact, the
-//   replay record, and pushes each wrestler's state into its history.
+// - Runs objects_update and objects_cleanup, fills the per-slot "player controlled" bytes, then
+//   wrestlers_animate and the replay record, and pushes each wrestler's state into its history.
 // No Mercy: wrestlers_update_all (0x80117F28).
-// - Only three update passes: no objects_update (No Mercy's g_match_flags 0x08 check) and no fourth
-//   "run again" pass after it.
+// - Only three update passes: no fourth "run again" pass.
 // - The turn toward the opponent goes through wrestler_angle_dist_to (angle out of a pointer)
 //   rather than angle_to on point_120.
-// - The object calls are objects_wrestler_contact then object_pose_in_place (No Mercy
-//   objects_cleanup then objects_wrestler_contact).
+// - After the turns: objects_update, always, then objects_cleanup (No Mercy: objects_update between passes 3 and 4
+//   under g_match_flags 0x08, and here objects_cleanup then objects_wrestler_contact).
 // - The CPU bit is flags_e9 0x04 (No Mercy 0x08).
 // - The states left out of the history are 0x33 (settle) and 1 (standing). Addresses are this game's.
 void wrestlers_update_all(s32 op) {
@@ -314,7 +313,7 @@ s32 spirit_update(Wrestler *w, s32 op) {
     case 6: {
         // ? Not in No Mercy: in finisher mode (flags_ee 4) without 0x08 yet, bonus_flags 0x04 clear,
         // the attrs record's halfword +0x38 & 0x0C set and flags5c & 0x68 set: add flags_ee 0x08,
-        // 300 frames, and set bonus_flags 0x04 (once per match?). Meaning unknown.
+        // 300 frames, and set bonus_flags 0x04 (once until wrestler_reset). Only the taunt (state 0x1B) asks for it.
         u8 meter_flags = w->flags_ee;
         if (meter_flags & flags_ee::FinisherTauntBoost)
             return 0;
@@ -354,13 +353,13 @@ void hits_taken_decay(Wrestler *w, s32 op) {
 }
 
 // N64 0x80141248: for each of the four wrestlers, copies joints 1-19 of its model block
-// (0x8009D674 + 2480 x slot, 124-byte joint records) into the record.
-// - The point at joint +0x00 goes into the 16-byte entries from +0xC8 (joint 1 lands in point_120).
-// - The point at joint +0x18 goes into the array the record's +0x248 points to (entries 1-19, 16
+// (0x8009D620 + 2480 x slot, joint record j at + 124 x j) into the record.
+// - The point at joint +0x54 (0x8009D674) goes into the 16-byte entries from +0xC8 (joint 1 lands in point_120).
+// - The point at joint +0x6C goes into the array the record's +0x248 points to (entries 1-19, 16
 //   bytes apart).
 // No Mercy: wrestler_joints_update (0x8012FEDC).
 // - Model blocks are 2480 bytes (No Mercy 2852) and joints are counted from 1 at block +124.
-// - Each joint's second point (+0x18) is also copied, through the pointer at +0x248.
+// - Each joint's second point (+0x6C) is also copied, through the pointer at +0x248.
 // - point_120 is joint 1's point as copied, not averaged with node 22 and halved (no f64 math here).
 // - Each point is stored x, z, y.
 void wrestler_joints_update() {
@@ -503,7 +502,7 @@ void wrestler_update(s32 slot) {
     w->partner_flags80 = g_wrestlers[w->partner].flags_72;
     w->state_timer++;  // No Mercy's state_timer
     w->tag_place_flags &= (u8)~(tag_place_flags::TagReachSide | tag_place_flags::TagReachCorner);
-    w->flags_72 &= (u8)~(flags_72::Holding | flags_72::Held | flags_72::BreakUpTarget | flags_72::RearLift | flags_72::NoPartnerSave);
+    w->flags_72 &= (u8)~(flags_72::Holding | flags_72::Held | flags_72::BreakUpTarget | flags_72::RearHold | flags_72::NoPartnerSave);
     w->flags5c &= 0xF478;
     w->flags88 &= (u16)~flags88::RunAgain;
     w->flags_ee &= (u8)~flags_ee::DamageExchanged;
@@ -511,7 +510,7 @@ void wrestler_update(s32 slot) {
     w->flags8a &= (u16)~(flags8a::Airborne | flags8a::HeadLook | flags8a::FaceOpponent | flags8a::ApronLine | flags8a::InMove | flags8a::Sliding);
     w->flags8c &= (u16)~(flags8c::ZHeld | flags8c::KnockdownCue | flags8c::CornerStumble);
     w->frame_flags = 0;
-    w->dpad_held = 0;
+    w->wall_dirs = 0;
     w->act_flags = 0;
     // 0x80174EF4: the frame bits (No Mercy's g_frame_bits); 0x801543BC: the per-slot bits.
     mem_w32(A_FRAME_BITS, mem_u32(A_FRAME_BITS) | mem_u32(A_SLOT_BITS + 4u * (u32)ctx->slot));

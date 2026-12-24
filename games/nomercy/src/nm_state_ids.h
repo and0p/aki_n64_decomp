@@ -228,9 +228,9 @@ enum Id : s32 {
     RunningMoveOffTheSide = 0x71,
     /// 0x72, state_72_rope_taunt.
     RopeTaunt = 0x72,
-    /// 0x73, state_73_apron_move. Move 269 from the apron.
-    ApronMove = 0x73,
-    /// 0x74, state_73_apron_move. Move 270, from the apron or turnbuckle at a downed opponent.
+    /// 0x73, state_73_ropes_aerial. Move 269, the aerial off the ropes at an opponent down in the ring.
+    RopesAerial = 0x73,
+    /// 0x74, state_73_ropes_aerial. Move 270, the aerial off the corner at an opponent down in the ring.
     AerialAttackAtDownedOpponent = 0x74,
     /// 0x75, state_75_apron_dive. A dive from the apron or a raised place onto the floor.
     ApronDiveMove271 = 0x75,
@@ -238,7 +238,7 @@ enum Id : s32 {
     ApronDiveMove272 = 0x76,
     /// 0x77, state_77_apron_to_ring_move. A with the d-pad toward an opponent in the ring.
     ApronToRingMove = 0x77,
-    /// 0x78, state_78_running_move. Move 278, off the run to a corner.
+    /// 0x78, state_78_running_move. Move 278, off a run at a side (not to a corner).
     RunningFlyingMove = 0x78,
     /// 0x79, state_79_dive. A dive off the turnbuckle or a ladder (0x79-0x7D share a handler).
     TurnbuckleDiveMoves256And257 = 0x79,

@@ -6,7 +6,7 @@
 namespace wm2000 {
 
 // N64 0x80020460: builds the match's object models (called once at match start). In order:
-//  - 21 scenery models (scenery_object, display lists to the slots 0x8007D840-0x8007D890), unconditionally;
+//  - 21 object models, one per object type 0-20 (scenery_object, display lists to the slots 0x8007D840-0x8007D890), unconditionally;
 //  - one display-list pool 0x8007F9B0 (628 Vtx / 356 commands); four vertex rings 0x8007FD30 (36 bytes);
 //    18 meshes 0x8007FDC0 (16 bytes) of files 5595-5612 from that pool; 16 textures 0x8007FEE0 (20 bytes) of files
 //    5614 + 2i with palettes 5613 + 2i;
@@ -87,7 +87,7 @@ void arena_props_build() {
         draw_list_add_unique(node);
         const u32 rec = mem_u32(node + 20);
         mem_w32(rec, mem_u32(rec) | 0x80);
-        mem_w8(0x8007F9A4 + 2 * i, 0xFF);                    // s8, 2 apart, one per node (meaning unknown)
+        mem_w8(0x8007F9A4 + 2 * i, 0xFF);                    // s8, 2 apart: the slot wearing node i's prop, -1 none
     }
 
     // The small quad.
@@ -116,7 +116,7 @@ void arena_props_build() {
         const u32 rec = mem_u32(node + 20);
         mem_w32(rec, mem_u32(rec) | 0x80);
         mem_wf32(mem_u32(node + 20) + 36, -2000.0f);         // 0xC4FA0000
-        mem_w8(0x800807E1 + 2 * i, 0xFF);                    // s8, 2 apart, one per node (meaning unknown)
+        mem_w8(0x800807E1 + 2 * i, 0xFF);                    // s8, 2 apart: 0 billboard i shown, -1 hidden
     }
 }
 

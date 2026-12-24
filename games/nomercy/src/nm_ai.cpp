@@ -14,7 +14,7 @@ namespace {
 enum : u32 {
     AI_MODE = 0x00,        // s32: the mode (index into g_ai_modes)
     AI_STEP = 0x04,        // s32: the mode's step
-    AI_TIMER = 0x08,       // s32: the mode's timer
+    AI_SUB_STEP = 0x08,       // s32: the step within a step (ai_go_outside_steps); zeroed with AI_STEP (was AI_TIMER)
     AI_HELD = 0x0C,        // u16: buttons held this frame (copied into the slot's input)
     AI_PRESSED = 0x0E,     // u16: buttons pressed this frame
     AI_STICK_X = 0x12,     // s8: the control stick
@@ -162,8 +162,8 @@ s32 ai_decide_vs_down_near(s32 slot);
 s32 ai_tag_position(u16 loc, s32 quad, s32 zone);
 s32 ai_partner_busy();
 s32 ai_partner_distance();
-s32 ai_partner_mode(s32 kind);
-s32 ai_evade_direction();
+s32 ai_meet_runner_mode(s32 kind);
+s32 ai_run_strike_dir();
 s32 ai_block_timer();
 s32 nearest_segment_along(const Wrestler *w, const Vec3 *move, f32 *dist, s32 *seg);
 s32 ai_arena_target();
@@ -174,8 +174,8 @@ s32 ai_lockup_free_dir();
 s32 ai_lockup_dir_move();
 s32 ai_lockup_ropes();
 s32 ai_lockup_finisher();
-s32 ai_lockup_whip_check();
-s32 ai_lockup_tag_check();
+s32 ai_lockup_rear_hold_check();
+s32 ai_lockup_carry_check();
 s32 ai_lockup_special();
 void ai_mode_22_strike();
 s32 ai_evade_timer();
@@ -218,7 +218,7 @@ s32 ring_quadrant(const Wrestler *w) {
 void ai_set_mode(s32 mode) {
     mem_w32(blk(AI_MODE), (u32)mode);
     mem_w32(blk(AI_STEP), 0);
-    mem_w32(blk(AI_TIMER), 0);
+    mem_w32(blk(AI_SUB_STEP), 0);
     mem_w8(blk(AI_FLAGS), mem_u8(blk(AI_FLAGS)) & 0xFC);
     mem_w16(blk(AI_OPP_STATE), (u16)g_ai_opp->state);
     mem_w8(blk(AI_FLAGS), mem_u8(blk(AI_FLAGS)) | 1);
@@ -468,7 +468,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self, s32 prev) {
             sit = 41;
         break;
     case state::RunningMoveOffTheSide: case state::RopeTaunt: case state::ApronDiveMove271: case state::ApronDiveMove272: case state::ApronToRingMove: case state::RunningFlyingMove: sit = 26; break;
-    case state::ApronMove: case state::AerialAttackAtDownedOpponent: sit = 27; break;
+    case state::RopesAerial: case state::AerialAttackAtDownedOpponent: sit = 27; break;
     case state::TurnbuckleDiveMoves256And257: case state::TurnbuckleDiveMoves263And264: case state::TurnbuckleDiveMoves261And262: case state::TurnbuckleDiveMove279: case state::TurnbuckleDiveMove280: sit = 25; break;
     case state::RearHoldAttacker: sit = 39; break;
     case state::RearHoldDefender: sit = 40; break;
@@ -651,7 +651,7 @@ void ai_decide_standing() {
             return;
         }
         if (chance_check(mem_s32(blk(AI_SKILL))))
-            ai_set_mode(ai_mode::EvadeAndCounter);
+            ai_set_mode(ai_mode::RunAndStrike);
         else
             ai_pick_mode_weighted(0x80145318);
         return;
@@ -671,7 +671,7 @@ void ai_decide_standing() {
             break;
         case 15: case 16: case 19:
             if (g_ai_self->flags_ee & flags_ee::Special) {
-                ai_set_mode(ai_mode::ApronWaitAndTaunt);
+                ai_set_mode(ai_mode::TauntForFinisherMode);
                 return;
             }
             if ((g_ai_self->location & location::InRing) && ai_decide_vs_down_b())
@@ -737,13 +737,13 @@ void ai_decide_in_ring() {
     if (ai_decide_tag())
         return;
     if (ai_wants_tag_out(self)) {
-        ai_set_mode(ai_mode::ApronWalkTowardPartner);
+        ai_set_mode(ai_mode::WalkToPartnerAndTag);
         return;
     }
     f64 dist = (f64)mem_f32(blk(AI_DIST_P));
     if (mem_u16(blk(AI_WHERE)) & 2) {
         if ((mem_u8(blk(AI_FLAGS)) & 0x40) && dist > 170.0) {
-            ai_set_mode(ai_mode::EvadeAndCounter);
+            ai_set_mode(ai_mode::RunAndStrike);
             return;
         }
         if (!(g_match_rules & match_rules::OverTheTop) && chance_check(200)) {
@@ -753,7 +753,7 @@ void ai_decide_in_ring() {
                 return;
             }
             if (dist > 170.0) {
-                ai_set_mode(ai_mode::EvadeAndCounter);
+                ai_set_mode(ai_mode::RunAndStrike);
                 return;
             }
         }
@@ -926,8 +926,8 @@ void ai_pick_mode_weighted(u32 table) {
 
 // N64 0x800FD828: the decision for a wrestler that follows another (flags_e9 0x01; a run-in ally):
 // standing, it takes its partner as its opponent when its own opponent is more than 200 away; on the
-// floor (location 0x04) it heads up the entrance way (mode 71) when its point is 530 or more down
-// the z axis, else to the ring (72) when its ring zone is below 2 (slot 2) or 2 and above (others).
+// floor (location 0x04) it walks down to the ring (mode 71) when its point is 530 or more down
+// the z axis, else to its team corner (72) when its ring zone is below 2 (slot 2) or 2 and above (others).
 void ai_decide_ring_simple() {
     Wrestler *self = g_ai_self;
     if (self->state != state::Standing)
@@ -944,7 +944,7 @@ void ai_decide_ring_simple() {
     }
     s16 zone = mem_s16(blk(AI_ZONE_SELF));
     if (self->slot == 2 ? zone < 2 : zone >= 2)
-        ai_set_mode(ai_mode::WalkToRingCentre);
+        ai_set_mode(ai_mode::WalkToTeamCorner);
 }
 
 // N64 0x800F0EF0: the CPU's choice (mode 0). In order:
@@ -1483,7 +1483,7 @@ void ai_mode_6_strike() {
     ai_set_mode(next);
 }
 
-// N64 0x80104CDC: modes 49 / 50 on the apron or standing.
+// N64 0x80104CDC: modes 49 / 50, a taunt.
 // - Step 0: the timer cleared.
 //   - Mode 49 (not in a meter mode, flags_ee 0x06, nor with trait +39 == 2) pushes the stick for a
 //     taunt (ai_stick_taunt).
@@ -1491,16 +1491,16 @@ void ai_mode_6_strike() {
 //     finisher mode.
 // - Step 1: mode 50 gives up after 60 frames; back to mode 0 when the opponent's state changed or the
 //   CPU is no longer taunting (situation 43).
-void ai_mode_49_apron_wait_taunt() {
+void ai_mode_49_taunt() {
     s32 step = mem_s32(blk(AI_STEP));
     s32 mode = mem_s32(blk(AI_MODE));
     if (step == 0) {
         mem_w32(blk(AI_MODE_TIMER), 0);
-        if (mode == ai_mode::ApronWait && ((g_ai_self->flags_ee & (flags_ee::Special | flags_ee::FinisherMode)) || mem_s8(kTraits[9].global) == 2)) {
+        if (mode == ai_mode::Taunt && ((g_ai_self->flags_ee & (flags_ee::Special | flags_ee::FinisherMode)) || mem_s8(kTraits[9].global) == 2)) {
             ai_set_mode(ai_mode::Think);
             return;
         }
-        if (mem_s32(blk(AI_MODE)) == ai_mode::ApronWaitAndTaunt) {
+        if (mem_s32(blk(AI_MODE)) == ai_mode::TauntForFinisherMode) {
             if (!(g_ai_self->flags_ee & flags_ee::Special)) {
                 ai_set_mode(ai_mode::Think);
                 return;
@@ -1514,7 +1514,7 @@ void ai_mode_49_apron_wait_taunt() {
     }
     if (step != 1)
         return;
-    if (mode == ai_mode::ApronWaitAndTaunt) {
+    if (mode == ai_mode::TauntForFinisherMode) {
         s32 timer = mem_s32(blk(AI_MODE_TIMER)) + 1;
         mem_w32(blk(AI_MODE_TIMER), (u32)timer);
         if (timer >= 61)
@@ -1526,7 +1526,7 @@ void ai_mode_49_apron_wait_taunt() {
         ai_set_mode(ai_mode::Think);
 }
 
-// N64 0x800FFB98: mode 15, a partner's decision after a whip or run.
+// N64 0x800FFB98: mode 15, the CPU's decision after it whips the opponent (or after mode 114).
 // - Step 0: standing, against an opponent rebounding (3) step 1, running (29) wait; whipping (own 28)
 //   wait; else mode 0.
 // - Step 1: on the floor mode 0. Both in the ring:
@@ -1536,9 +1536,9 @@ void ai_mode_49_apron_wait_taunt() {
 //     or 45% with attrs +0x18 == 2) mode 114;
 //   - with attrs +0x38 0x80000 and a side target: mode 90 at 20% (40% with move 278 a favourite, 100%
 //     when it is the planned move).
-// - Then a running opponent (flags86 0x20): in the ring the partner mode (ai_partner_mode, by flags86
+// - Then a running opponent (flags86 0x20): in the ring the mode for meeting it (ai_meet_runner_mode, by flags86
 //   0x40), else 0.
-void ai_mode_15_partner_decide() {
+void ai_mode_15_after_whip() {
     s32 step = mem_s32(blk(AI_STEP));
     if (step == 0) {
         s32 own_situation = mem_s32(blk(AI_SIT_SELF));
@@ -1597,7 +1597,7 @@ void ai_mode_15_partner_decide() {
     }
     u16 opp_flags86 = g_ai_opp->flags86;
     if (opp_flags86 & flags86::Whipped)
-        ai_set_mode((mem_u16(blk(AI_WHERE)) & 1) ? ai_partner_mode((opp_flags86 & flags86::StrongWhip) ? 1 : 0) : ai_mode::Think);
+        ai_set_mode((mem_u16(blk(AI_WHERE)) & 1) ? ai_meet_runner_mode((opp_flags86 & flags86::StrongWhip) ? 1 : 0) : ai_mode::Think);
 }
 
 // N64 0x80105354: mode 54, getting up (own situation 24).
@@ -1715,7 +1715,7 @@ void ai_mode_54_get_up() {
     ai_set_mode(opp_situation == 11 ? (chance_check(500) ? ai_mode::WaitThenGrapple : ai_mode::GrappleEvade) : ai_mode::Think);
 }
 
-// N64 0x80105AD0: mode 59, a strike from behind or the side: standing, when the facings differ by
+// N64 0x80105AD0: mode 59, a strike at a runner coming at the CPU: standing, when the facings differ by
 // more than 90 degrees and the opponent is within the reach of the CPU's list block (+0x50 plus
 // +0x54 x 10) presses B (step 1); the opponent no longer running or rebounding (situations 2 / 3)
 // ends it; step 1 lasts while its strike (8) does.
@@ -1773,7 +1773,7 @@ void ai_mode_1_engage() {
 // N64 0x800FEC98: mode 9, a strike and a follow-up.
 // - Step 0: B.
 // - Step 1, while striking (8), the next input:
-//   - B on a raised place (where 0x80);
+//   - B from the floor at an opponent on the apron (where 0x80);
 //   - else armed: B (R under the DQ rule) into +0x0C, at once overwritten by the stale +0x10 (the
 //     original's slip: the armed input is lost);
 //   - else a move from the strike list (ai_pick_strike_move kind 1; flags 1 with the weak-opponent
@@ -1913,7 +1913,7 @@ void ai_mode_29_grappled_struggle() {
 //   zone's axis (zones 0 / 2: right if the holder is to the left, else left; 1 / 3: up / down).
 // - Step 1 while held (situations 7, 15, 20, 38, 40, 59, 60; 61 hanging on the cage while the holder
 //   is on the wall: against a holder in 0xC6 only below 51 spirit, never against 0xC7):
-//   - in 0x49 it crawls when the holder's bounds (dpad_held) allow that side (0x8014D218 by zone);
+//   - in 0x49 it crawls while the holder is against the ropes of the CPU's side (0x8014D218 by zone);
 //   - and mashes A+B+L+R on skill x the struggle rate (1000 for a losing CPU, see ai_mash_roll).
 // - Anything else: mode 0.
 void ai_mode_31_ground_hold() {
@@ -1955,7 +1955,7 @@ void ai_mode_31_ground_hold() {
         ai_set_mode(ai_mode::Think);
         return;
     }
-    if (self->state == state::GroundHoldDefender && (mem_u16(A_SIDE_DPAD + 2u * (u32)mem_s16(blk(AI_ZONE_SELF))) & g_ai_opp->dpad_held))
+    if (self->state == state::GroundHoldDefender && (mem_u16(A_SIDE_DPAD + 2u * (u32)mem_s16(blk(AI_ZONE_SELF))) & g_ai_opp->wall_dirs))
         mem_w16(blk(AI_HELD), mem_u16(blk(AI_PENDING)));
     if (ai_mash_roll(ai_struggle_rate(g_ai_blk)))
         mem_w16(blk(AI_PRESSED), btn::A | btn::B | btn::L | btn::R);
@@ -2012,9 +2012,9 @@ void ai_mode_3_run_in_and_counter() {
 
 // N64 0x800FEE64: mode 10, a run with a planned attack.
 // - Step 0: C-down, and the follow-up in +0x10 with its reach in +0xA0:
-//   - on a raised place B (175);
+//   - from the floor at an opponent on the apron (where 0x80) B (175);
 //   - armed (no weak-opponent plan) B, or R under the DQ rule (the list block's +0x70);
-//   - else the evade direction (ai_evade_direction) picks a running move (list 3, the d-pad added for
+//   - else the evade direction (ai_run_strike_dir) picks a running move (list 3, the d-pad added for
 //     its entries 5 / 6) or, with none, list 2 (flags 1 with the plan or mode flag 0x01, else 2), the
 //     reach from the list block entry.
 // - Step 1: rebounding (4) mode 119; 5 / 8 stay; anything else but running (2) mode 0. Running, at
@@ -2023,7 +2023,7 @@ void ai_mode_3_run_in_and_counter() {
 //     (0x0F00), else L;
 //   - within the reach + 20 of an opponent in a move (flags80 0x05) the running counter, else the
 //     prepared input.
-void ai_mode_10_evade() {
+void ai_mode_10_run_and_strike() {
     s32 step = mem_s32(blk(AI_STEP));
     Wrestler *self = g_ai_self;
     if (step == 0) {
@@ -2037,7 +2037,7 @@ void ai_mode_10_evade() {
             mem_w16(blk(AI_PENDING), (g_match_rules & match_rules::Dq) ? btn::R : btn::B);
             mem_w32(blk(AI_REACH), mem_u32(mem_u32(blk(AI_LISTS)) + 0x70));
         } else {
-            s32 dir = ai_evade_direction();
+            s32 dir = ai_run_strike_dir();
             s32 pick_flags = (weak || (mem_u8(blk(AI_FLAGS)) & 1)) ? 1 : 2;
             s32 entry = 0;
             if (dir == -1) {
@@ -2563,7 +2563,7 @@ enum : u32 {
 //       the ropes (ai_lockup_ropes), the corner finisher direction (ai_lockup_finisher: mode 117),
 //       7.5% a free direction, in a cage 50% C-right, 25% a direction move;
 //     - then (front) strong with attrs +0x34 0x02 70% B, else mode 26;
-//     - from behind the whip check (mode 111), the tag check (112), else 26.
+//     - from behind the rear hold check (mode 111), the carry check (112), else 26.
 //   - A strong grapple started in finisher mode:
 //     - with both or neither of the front / rear specials (attrs +0x3C 0x01 / 0x02) 20% L (step 3);
 //     - else by kind the special (stick pending 80) when its bit is set (corner front 0x20 / rear
@@ -2693,10 +2693,10 @@ void ai_mode_25_lockup_choose() {
                     return;
                 }
             }
-            if (ai_lockup_whip_check())
-                ai_set_mode(ai_mode::LockupWhip);
+            if (ai_lockup_rear_hold_check())
+                ai_set_mode(ai_mode::LockupRearHold);
             else
-                ai_set_mode(ai_lockup_tag_check() ? ai_mode::LockupWhipAlternate : ai_mode::LockupPressMove);
+                ai_set_mode(ai_lockup_carry_check() ? ai_mode::LockupCarry : ai_mode::LockupPressMove);
             return;
         }
         bool ruled_out = ((!(specials & 1) || !(specials & 2)) && (mem_u32(self->attrs + 0x3C) & 0x30000));
@@ -2856,7 +2856,7 @@ void ai_mode_39_walk_to_opponent() {
         ai_set_mode(ai_mode::Think);
     if (mem_s16(blk(AI_OPP_STATE)) != g_ai_opp->state)
         ai_set_mode(ai_mode::Think);
-    if ((self->location & location::OnFloor) && !mem_s32(blk(AI_DETOUR)) && self->dpad_held) {
+    if ((self->location & location::OnFloor) && !mem_s32(blk(AI_DETOUR)) && self->wall_dirs) {
         ai_set_mode(ai_mode::Think);
         return;
     }
@@ -2890,7 +2890,7 @@ namespace {
 void ai_set_mode_b(s32 mode) {
     mem_w32(blk(AI_MODE), (u32)mode);
     mem_w32(blk(AI_STEP), 0);
-    mem_w32(blk(AI_TIMER), 0);
+    mem_w32(blk(AI_SUB_STEP), 0);
     mem_w8(blk(AI_FLAGS), mem_u8(blk(AI_FLAGS)) & 0xFC);
     mem_w16(blk(AI_OPP_STATE), (u16)g_ai_opp->state);
     mem_w8(blk(AI_FLAGS), mem_u8(blk(AI_FLAGS)) | 2);
@@ -2904,7 +2904,7 @@ void ai_set_mode_b(s32 mode) {
 // - Armed, outside, or without the trait: mode 10.
 void ai_try_running_attack(s32 kind) {
     if (!(mem_u16(blk(AI_WHERE)) & 0x101) || (g_ai_self->flags_ef & flags_ef::HoldingWeapon) || !(mem_u32(g_ai_self->attrs + 0x38) & 0x1800000)) {
-        ai_set_mode(ai_mode::EvadeAndCounter);
+        ai_set_mode(ai_mode::RunAndStrike);
         return;
     }
     s32 favourites = 0;
@@ -2924,9 +2924,9 @@ void ai_try_running_attack(s32 kind) {
         return;
     }
     if (kind & 2)
-        ai_set_mode_b(ai_mode::EvadeAndCounter);
+        ai_set_mode_b(ai_mode::RunAndStrike);
     else
-        ai_set_mode(ai_mode::EvadeAndCounter);
+        ai_set_mode(ai_mode::RunAndStrike);
 }
 
 // N64 0x800FD934: the d-pad bits toward the opponent (the CPU's point copies).
@@ -3106,7 +3106,7 @@ void ai_decide_opponent_focused() {
 // up (48); 160-170 walk up; closer the trait +34 chance (x 10, +1068) picks list +1044, else +1056.
 void ai_decide_far() {
     if (g_ai_self->flags_ee & flags_ee::Special) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return;
     }
     f64 dist = (f64)mem_f32(blk(AI_DIST_P));
@@ -3133,7 +3133,7 @@ namespace {
 // chance (x 10, +1104) picks list +1080, else +1092.
 void ai_decide_far_b() {
     if (g_ai_self->flags_ee & flags_ee::Special) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return;
     }
     if (!chance_check(mem_s32(blk(AI_SKILL)))) {
@@ -3159,7 +3159,7 @@ void ai_decide_far_b() {
 // beyond (nothing when it fails).
 void ai_decide_close_b() {
     if (g_ai_self->flags_ee & flags_ee::Special) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return;
     }
     u32 list = ((f64)mem_f32(blk(AI_DIST_P)) <= 160.0) ? 1136u : 1116u;
@@ -3168,7 +3168,7 @@ void ai_decide_close_b() {
 }
 
 // N64 0x800F7DB0: the far decision (1 when it chose, only beyond 200).
-// - Beyond 250 the trait +39 chance (0x801457B0) to wait / taunt (49).
+// - Beyond 250 the trait +39 chance (0x801457B0) to taunt (49).
 // - An opponent down (15, 16, 19), or the CPU in SPECIAL or finisher mode: the size-class chance (0x801457A8 by
 //   attrs +0x15 / 3) to run at it (40), else walk up (48).
 // - In a tag match after the first minute, both legal and in the ring, the opponent's partner on the
@@ -3181,7 +3181,7 @@ s32 ai_decide_at_distance() {
     if (!(dist > 200.0))
         return 0;
     if (dist > 250.0 && chance_check(mem_s16(0x801457B0 + 2u * (u32)(s32)mem_s8(kTraits[9].global)))) {
-        ai_set_mode(ai_mode::ApronWait);
+        ai_set_mode(ai_mode::Taunt);
         return 1;
     }
     s32 size = mem_s16(0x801457A8 + 2u * (u32)(mem_s8(g_ai_self->attrs + 0x15) / 3));
@@ -3274,7 +3274,7 @@ void ai_decide_vs_opponent_down() {
             if ((g_match_type & match_type::Singles) && (mem_u16(blk(AI_WHERE)) & 1) && chance_check(50))
                 ai_set_mode(ai_mode::SpecialMove);
             else
-                ai_set_mode(ai_mode::ApronWait);
+                ai_set_mode(ai_mode::Taunt);
             return;
         }
         tko_roll = true;
@@ -3287,7 +3287,7 @@ void ai_decide_vs_opponent_down() {
     if ((mem_u16(blk(AI_WHERE)) & 1) && mem_u8(A_AI_FINISH_PLAN + (u32)self->slot) && ai_decide_finisher())
         return;
     if (self->flags_ee & flags_ee::Special)
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
     else
         ai_decide_move_list();
 }
@@ -3308,7 +3308,7 @@ void ai_decide_vs_lying() {
     if ((mem_u16(blk(AI_WHERE)) & 1) && mem_u8(A_AI_FINISH_PLAN + (u32)self->slot) && ai_decide_vs_lying_c())
         return;
     if (self->flags_ee & flags_ee::Special) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return;
     }
     if (!(self->flags_ee & flags_ee::FinisherMode) && mem_s16(blk(AI_OPP_DOWN)) >= 81 &&
@@ -3316,7 +3316,7 @@ void ai_decide_vs_lying() {
         if ((g_match_type & match_type::Singles) && (mem_u16(blk(AI_WHERE)) & 1) && chance_check(50))
             ai_set_mode(ai_mode::SpecialMove);
         else
-            ai_set_mode(ai_mode::ApronWait);
+            ai_set_mode(ai_mode::Taunt);
         return;
     }
     if (mem_s32(blk(AI_SIT_OPP)) == 19 && (f64)mem_f32(blk(AI_DIST)) > 130.0)
@@ -3486,7 +3486,7 @@ void ai_decide_wait_or_engage() {
     s32 mode = ai_mode::LongWait;
     if (chance_check(mem_s32(blk(AI_SKILL)))) {
         if ((f64)mem_f32(blk(AI_DIST_P)) > 380.0) {
-            mode = chance_check(mem_s16(0x80145784 + 2u * (u32)(s32)mem_s8(kTraits[9].global))) ? ai_mode::ApronWait : ai_mode::LongWait;
+            mode = chance_check(mem_s16(0x80145784 + 2u * (u32)(s32)mem_s8(kTraits[9].global))) ? ai_mode::Taunt : ai_mode::LongWait;
         } else {
             bool in_air = true;
             if (o->state == state::TurnbucklePerch)
@@ -3499,10 +3499,10 @@ void ai_decide_wait_or_engage() {
                 bool done = false;
                 if (o->state == state::TurnbucklePerch && (self->location & location::InRing)) {
                     if ((f64)mem_f32(blk(AI_CORNERS) + 4u * (u32)o->dir) < 200.0) {
-                        mode = ai_mode::WalkOutOfCorner;
+                        mode = ai_mode::WalkToPerchedOpponent;
                         done = true;
                     } else if (o->state_step == 3) {
-                        mode = ai_mode::WalkOutOfCornerAlternate;
+                        mode = ai_mode::RunToPerchedOpponent;
                         done = true;
                     }
                 }
@@ -3540,7 +3540,7 @@ void ai_decide_in_ring_main() {
     Wrestler *self = g_ai_self;
     const Wrestler *o = g_ai_opp;
     if (mem_s32(blk(AI_SIT_OPP)) == 20 && (self->flags_ee & flags_ee::Special)) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return;
     }
     f64 dist = (f64)mem_f32(blk(AI_DIST));
@@ -3601,7 +3601,7 @@ void ai_decide_in_ring_main() {
     if (!(self->flags_ee & flags_ee::FinisherMode) || (o->frame_flags & frame_flags::HeldUpsideDown)) {
         if (mem_s16(blk(AI_OPP_DOWN)) >= 91 && mem_s16(blk(AI_OPP_HEALTH)) < 40 &&
             chance_check(mem_s16(0x8014577C + 2u * (u32)(s32)mem_s8(kTraits[9].global)))) {
-            ai_set_mode(ai_mode::ApronWait);
+            ai_set_mode(ai_mode::Taunt);
             return;
         }
         dist = (f64)mem_f32(blk(AI_DIST));
@@ -3786,7 +3786,7 @@ void ai_decide_apron_side() {
         // ai_history_count with mode 1 is always 0, so a passed roll always taunts.
         if (chance_check(mem_s16(0x80145498 + 2u * (u32)(s32)mem_s8(kTraits[9].global))) &&
             !ai_history_count(o->slot, 27, 16, 1))
-            ai_set_mode(ai_mode::ApronWait);
+            ai_set_mode(ai_mode::Taunt);
         else
             ai_pick_mode_weighted(0x80145484);
         return;
@@ -3864,7 +3864,7 @@ void ai_decide_apron_vs_ring() {
         keen = trait_flag2 ? 800 : 300;
         if (chance_check(mem_s32(blk(AI_SKILL))) && mem_s16(blk(AI_OPP_DOWN)) >= 61 && chance_check(taunt_chance) &&
             !(self->flags_ee & flags_ee::FinisherMode)) {
-            ai_set_mode(ai_mode::ApronWait);
+            ai_set_mode(ai_mode::Taunt);
             return;
         }
         break;
@@ -3885,8 +3885,8 @@ void ai_decide_apron_vs_ring() {
         if ((f64)mem_f32(blk(AI_DIST_P)) <= 200.0) {
             keen = trait_flag2 ? 400 : 200;
         } else {
-            if (chance_check(taunt_chance) && !ai_mode_recent(ai_mode::ApronWait, 5)) {
-                ai_set_mode(ai_mode::ApronWait);
+            if (chance_check(taunt_chance) && !ai_mode_recent(ai_mode::Taunt, 5)) {
+                ai_set_mode(ai_mode::Taunt);
                 return;
             }
             keen = trait_flag2 ? 600 : 300;
@@ -4126,7 +4126,7 @@ s32 ai_decide_apron_jump() {
 // - On the same side a dive chance (0x8014541C by +38; +200 / +300 with ai_trait_flag2; halved
 //   against a standing opponent, and the 35 chance too for 17 / 18): 50% the apron dive
 //   (ai_decide_apron_jump), else the climb (ai_try_corner_climb) with move bit 0x100 (0x80 against
-//   an opponent not down). A lying opponent (19) may first draw the trait +39 apron wait
+//   an opponent not down). A lying opponent (19) may first draw the trait +39 taunt
 //   (0x80145434, 49, not in finisher mode). Failing those the 35 chance.
 // - LABEL_52: mode 104 after a recent 35 / 36, else a legal man 33.
 void ai_decide_apron_vs_floor() {
@@ -4181,7 +4181,7 @@ void ai_decide_apron_vs_floor() {
             case 16: case 19:
                 if (opp_situation == 19 && chance_check(mem_s16(0x80145434 + 2u * (u32)(s32)mem_s8(kTraits[9].global))) &&
                     !(self->flags_ee & flags_ee::FinisherMode)) {
-                    ai_set_mode(ai_mode::ApronWait);
+                    ai_set_mode(ai_mode::Taunt);
                     return;
                 }
                 if (trait_flag2)
@@ -4294,7 +4294,7 @@ s32 ai_decide_floor_b() {
             return 0;
         if (!(self->flags_ef & flags_ef::HoldingWeapon)) {
             if (chance_check(weapon_chance() / 2)) {
-                ai_set_mode(ai_mode::WalkToArea);
+                ai_set_mode(ai_mode::FetchCrowdWeapon);
                 return 1;
             }
             if (!(self->flags_ef & flags_ef::HoldingWeapon) && chance_check(mem_s16(0x801457F0 + 2u * (u32)trait_39) / 2)) {
@@ -4317,7 +4317,7 @@ s32 ai_decide_floor_b() {
         }
         if (!(self->flags_ef & flags_ef::HoldingWeapon)) {
             if (chance_check(weapon_chance())) {
-                ai_set_mode(ai_mode::WalkToArea);
+                ai_set_mode(ai_mode::FetchCrowdWeapon);
                 return 1;
             }
             if (!(self->flags_ef & flags_ef::HoldingWeapon) && chance_check(mem_s16(0x801457F0 + 2u * (u32)trait_39))) {
@@ -4374,8 +4374,8 @@ void ai_decide_floor() {
 
 namespace {
 
-// N64 0x800FAFDC: splits a slot's move list (count entries of (s16 move, s16 flags)) into the
-// favourites (flags 0x01, into fav) and the rest (into rest); returns how many are favourites.
+// N64 0x800FAFDC: splits a slot's move list (count entries of (s16 move, u8 favourite)) into the
+// favourites (that byte 0x01, into fav) and the rest (into rest); returns how many are favourites.
 s32 ai_list_filter(s32 count, s32 *fav, s32 *rest, u32 list) {
     s32 n = 0;
     for (s32 i = 0; i < count; i++, list += 4) {
@@ -4540,7 +4540,7 @@ void ai_decide_ring_vs_floor() {
             go_out_chance = 0;
             if (o->opponent == self->slot && (f64)mem_f32(blk(AI_DIST_P)) < 160.0 &&
                 chance_check(mem_s16(0x8014540C + 2u * (u32)(s32)mem_s8(kTraits[6].global)))) {
-                ai_set_mode(ai_mode::RunAtOpponent);
+                ai_set_mode(ai_mode::RunAwayFromOpponent);
                 return;
             }
             break;
@@ -4582,7 +4582,7 @@ void ai_decide_ring_vs_floor() {
         }
     }
     if (chance_check(mem_s16(0x80145414 + 2u * (u32)(s32)mem_s8(kTraits[9].global))) && !(self->flags_ee & flags_ee::Special))
-        ai_set_mode(ai_mode::ApronWait);
+        ai_set_mode(ai_mode::Taunt);
     else
         ai_pick_mode_weighted(0x801453E0);
 }
@@ -4683,7 +4683,7 @@ void ai_decide_floor_vs_ring() {
     }
     if (!(o->flags80 & (flags80::Busy | flags80::Aerial)) && (o->location & location::OnApron) && mem_s16(blk(AI_ZONE_SELF)) == mem_s16(blk(AI_ZONE_OPP)) &&
         dist > 220.0 && chance_check(mem_s16(0x80145518 + 2u * (u32)(s32)mem_s8(kTraits[7].global)))) {
-        ai_set_mode(ai_mode::EvadeAndCounter);
+        ai_set_mode(ai_mode::RunAndStrike);
         return;
     }
     if (!(self->flags_ef & flags_ef::HoldingWeapon)) {
@@ -4694,7 +4694,7 @@ void ai_decide_floor_vs_ring() {
         if ((mem_u8(blk(AI_FLAGS)) & 0x20) && !illegal_man_may_be_in_ring(self->slot))
             weapon_chance = 0;
         if (chance_check(weapon_chance)) {
-            ai_set_mode(ai_mode::WalkToArea);
+            ai_set_mode(ai_mode::FetchCrowdWeapon);
             return;
         }
     }
@@ -4729,7 +4729,7 @@ s32 ai_decide_change_area() {
         if (!(self->flags_ef & flags_ef::HoldingWeapon) &&
             chance_check((s16)(s32)((f32)mem_s16(0x8014536C + 2u * (u32)trait_38) *
                                     mem_f32(0x80145384 + 4u * (u32)(s32)mem_s8(self->attrs + 6))))) {
-            ai_set_mode(ai_mode::WalkToArea);
+            ai_set_mode(ai_mode::FetchCrowdWeapon);
             return 1;
         }
         if (chance_check(mem_s16(0x80145378 + 2u * (u32)trait_38)) && !ai_mode_recent(ai_mode::DropOffApron, 5) && !ai_mode_recent(ai_mode::LeaveRingThroughRopes, 5)) {
@@ -4781,7 +4781,7 @@ void ai_decide_vs_cage_wall() {
     const Wrestler *self = g_ai_self;
     const Wrestler *o = g_ai_opp;
     if ((self->flags_ee & flags_ee::Special) && o->state == state::CageHang) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return;
     }
     if ((f64)mem_f32(blk(AI_DIST_P)) > 200.0) {
@@ -4790,7 +4790,7 @@ void ai_decide_vs_cage_wall() {
             if ((self->flags_ee & flags_ee::FinisherMode) && o->state != state::CageTopClimbOver)
                 mode = ai_mode::CageClimbFromRun;
             else
-                mode = chance_check(500) ? ai_mode::EvadeAndCounter : ai_mode::CageClimbFromRunAlternate;
+                mode = chance_check(500) ? ai_mode::RunAndStrike : ai_mode::CageClimbFromRunAlternate;
         }
         ai_set_mode(mode);
         return;
@@ -4953,7 +4953,7 @@ void ai_decide_both_raised() {
 // approach in finisher mode.
 void ai_decide_self_raised() {
     if (g_ai_self->flags_ee & flags_ee::FinisherMode) {
-        ai_set_mode((f64)mem_f32(blk(AI_DIST_P)) <= 130.0 ? ai_mode::GrappleApproach : ai_mode::WalkOutOfCornerAlternate);
+        ai_set_mode((f64)mem_f32(blk(AI_DIST_P)) <= 130.0 ? ai_mode::GrappleApproach : ai_mode::RunToPerchedOpponent);
         return;
     }
     if (ai_vs_runner_armed())
@@ -4966,7 +4966,7 @@ void ai_decide_self_raised() {
 // N64 0x800FC75C: only the opponent on a raised place. The same as ai_decide_self_raised.
 void ai_decide_opponent_raised() {
     if (g_ai_self->flags_ee & flags_ee::FinisherMode) {
-        ai_set_mode((f64)mem_f32(blk(AI_DIST_P)) <= 130.0 ? ai_mode::GrappleApproach : ai_mode::WalkOutOfCornerAlternate);
+        ai_set_mode((f64)mem_f32(blk(AI_DIST_P)) <= 130.0 ? ai_mode::GrappleApproach : ai_mode::RunToPerchedOpponent);
         return;
     }
     if (ai_vs_runner_armed())
@@ -5072,12 +5072,12 @@ void ai_decide_backstage() {
     if (ai_decide_tag())
         return;
     if (ai_wants_tag_out(self)) {
-        ai_set_mode(ai_mode::ApronWalkTowardPartner);
+        ai_set_mode(ai_mode::WalkToPartnerAndTag);
         return;
     }
     if (mem_u16(blk(AI_WHERE)) & 2) {
         if ((mem_u8(blk(AI_FLAGS)) & 0x40) && (f64)mem_f32(blk(AI_DIST_P)) > 170.0) {
-            ai_set_mode(ai_mode::EvadeAndCounter);
+            ai_set_mode(ai_mode::RunAndStrike);
             return;
         }
         if (!(g_match_rules & match_rules::OverTheTop) && chance_check(200)) {
@@ -5087,7 +5087,7 @@ void ai_decide_backstage() {
                 return;
             }
             if ((f64)mem_f32(blk(AI_DIST_P)) > 170.0) {
-                ai_set_mode(ai_mode::EvadeAndCounter);
+                ai_set_mode(ai_mode::RunAndStrike);
                 return;
             }
         }
@@ -5181,7 +5181,7 @@ void ai_set_mode_arg(s32 mode, s16 arg) {
     mem_w32(blk(AI_MODE), (u32)mode);
     mem_w16(blk(AI_RETURN_MODE), (u16)arg);
     mem_w32(blk(AI_STEP), 0);
-    mem_w32(blk(AI_TIMER), 0);
+    mem_w32(blk(AI_SUB_STEP), 0);
     mem_w16(blk(AI_OPP_STATE), (u16)g_ai_opp->state);
     mem_w8(blk(AI_FLAGS), mem_u8(blk(AI_FLAGS)) & 0xFC);
 }
@@ -5290,7 +5290,7 @@ f32 ai_side_distance(s32 side, const Vec3 *point) {
     }
 }
 
-// N64 0x800F847C: 1 when the ring side beyond the opponent (the CPU's direction to it / 2, ^ 2) is
+// N64 0x800F847C: 1 when the ring side behind the CPU (its direction to the opponent / 2, ^ 2) is
 // more than 60 + 7 x walk_speed and under 250 from the CPU: out (when given) gets the side and the
 // frames to walk there ((distance - 60) / speed, as s8).
 s32 ai_side_target(s32 *out) {
@@ -5309,7 +5309,7 @@ s32 ai_side_target(s32 *out) {
 }
 
 // N64 0x800F8594: 1 when the CPU can line up with the opponent against a ring side (mode 89).
-// - The side beyond the opponent is more than 60 + 7 x walk_speed away.
+// - The side behind the CPU, away from the opponent, is more than 60 + 7 x walk_speed away.
 // - From the CPU's spot on that side's edge (x or z at +-230, y 0) the opponent lies within 227 of the
 //   side's direction (0x8014D1E8) and within the list block's reach (+0x68) + 50.
 // - out (when given) gets the side and the frames to walk there.
@@ -5348,7 +5348,7 @@ s32 ai_try_ground_move(s32 kind) {
     s32 min_down, mode;
     u32 bit;
     switch (kind) {
-    case 1: min_down = 45; bit = 0x2000; mode = ai_mode::WalkToOpponentAndGrappleAcrossRopes; break;
+    case 1: min_down = 45; bit = 0x2000; mode = ai_mode::RopesAerialAtDownedOpponent; break;
     case 2: min_down = 30; bit = 0x40000; mode = ai_mode::RunAtCarriedOpponent; break;
     case 0: min_down = 60; bit = 0x4000; mode = ai_mode::GoToCorner; break;
     default: return 0;
@@ -5533,7 +5533,7 @@ s32 ai_decide_vs_down_far(s32 slot) {
     }
     if ((f64)mem_f32(blk(AI_DIST_P)) > 200.0 && chance_check(600) &&
         chance_check(mem_s16(0x80145864 + 2u * (u32)(s32)mem_s8(kTraits[7].global)))) {
-        ai_set_mode(ai_mode::EvadeAndCounter);
+        ai_set_mode(ai_mode::RunAndStrike);
         return 1;
     }
     s32 choice;
@@ -5666,7 +5666,7 @@ s32 ai_decide_vs_lying_c() {
         return 1;
     }
     if (self->flags_ee & flags_ee::Special) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return 1;
     }
     s32 plan = mem_s32(A_AI_FINISHER + 4u * (u32)self->slot);
@@ -5748,7 +5748,7 @@ s32 ai_decide_finisher() {
     if (self->flags_ef & flags_ef::HoldingWeapon)
         mem_w16(blk(AI_HELD), btn::R);
     if (self->flags_ee & flags_ee::Special) {
-        ai_set_mode(ai_mode::ApronWaitAndTaunt);
+        ai_set_mode(ai_mode::TauntForFinisherMode);
         return 1;
     }
     if (!((self->flags_ee & flags_ee::FinisherMode) && self->spirit_timer >= 150) && ai_finisher_check())
@@ -6262,12 +6262,12 @@ s32 ai_partner_distance() {
 // - In finisher mode: 18 with the finish plan's move 94, or without a plan with the move-set bit
 //   attrs +0x3C 0x40000.
 // - The list (kind 1: 0x80145D54, else 0x80145D34: s16 move, s16 mode pairs) has 3 entries usable;
-//   in the ring with the side beyond the opponent within 210: 8 with the rope bits (attrs +0x38
+//   in the ring with the side behind the CPU within 210: 8 with the rope bits (attrs +0x38
 //   0x1800000), else 7.
 // - With the plan: its move's mode.
 // - With 8 entries and AI flags 0x40: 85% a 50 / 50 of 105 and 106.
 // - Else 40% a random favourite (move-set flag 0x8000), else a random entry.
-s32 ai_partner_mode(s32 kind) {
+s32 ai_meet_runner_mode(s32 kind) {
     const Wrestler *self = g_ai_self;
     bool has_plan = mem_u8(A_AI_FINISH_PLAN + (u32)self->slot) != 0;
     u32 plan_move = A_AI_FINISHER + 4u * (u32)self->slot;
@@ -6310,7 +6310,7 @@ s32 ai_partner_mode(s32 kind) {
 // N64 0x800FF1B4: a direction for evading: 0 / 2 / 4 / 6 for the first of the four side angles
 // (0x8014D1D8) within 170 of the CPU's angle to the opponent, else 1 / 3 / 5 / 7 for the first ring
 // corner whose direction from the CPU is within 170 of it; -1 for none.
-s32 ai_evade_direction() {
+s32 ai_run_strike_dir() {
     s32 angle = mem_s32(blk(AI_ANGLE));
     for (s32 i = 0; i < 4; i++)
         if (abs_i(angle_diff(mem_s32(A_SIDE_ANGLES + 4u * (u32)i), angle)) < 170)
@@ -6571,10 +6571,10 @@ s32 ai_lockup_finisher() {
     return -1;
 }
 
-// N64 0x80101FE8: whether to whip the opponent (mode 111), from the ring, not in singles: in a tag
+// N64 0x80101FE8: whether to take the rear hold (mode 111), from the ring, not in singles: in a tag
 // match only with the partner in the ring and standing (state 1); in types 0xC000 only with a third
 // wrestler (not finished, not in state 163) standing in the ring; then ai_chance_by_advantage.
-s32 ai_lockup_whip_check() {
+s32 ai_lockup_rear_hold_check() {
     const Wrestler *self = g_ai_self;
     if (!(self->location & location::InRing) || (g_match_type & match_type::Singles))
         return 0;
@@ -6598,14 +6598,14 @@ s32 ai_lockup_whip_check() {
     return ai_chance_by_advantage();
 }
 
-// N64 0x80102120: whether to drag the opponent to the partner (mode 112): not in singles nor once
+// N64 0x80102120: whether to carry the opponent, from behind (mode 112): not in singles nor once
 // finished.
 // - In a tag match the partner must stand (state 1) in the ring with the rope bits for the CPU's place
 //   (attrs +0x38 0x500000 from the ring, 0x200000 from the floor).
 // - In types 0xC000 the same test on a third wrestler, but the original loop never advances: it only
 //   ever looks at slot 0.
 // - Then ai_chance_by_advantage.
-s32 ai_lockup_tag_check() {
+s32 ai_lockup_carry_check() {
     const Wrestler *self = g_ai_self;
     if ((g_match_type & match_type::Singles) || (self->end_flags & end_flags::Out))
         return 0;
@@ -6826,7 +6826,7 @@ void ai_mode_55_wait_long() {
 // N64 0x8010A1D0: modes 105-109, a run with a move at its end.
 // - Step 0: the move: 109 A with reach 160, the others the entry for the mode in 0x80145F20 (s16
 //   mode, s16 list index, u16 buttons; the reach from the list block's entry); 105 / 106 press
-//   C-down (step 3), 107-109 press C-down with the d-pad side toward the opponent (0x8014D220 by
+//   C-down (step 3), 107-109 press C-down with the d-pad side away from the opponent (0x8014D220 by
 //   dir8 / 2; step 1), or step 3 when already running.
 // - Step 1: waits for the run (situation 2 stays, 4 step 2, else 0).
 // - Step 2: waits for the run's start (situation 2: step 3, 4 stays, else 0).
@@ -6931,7 +6931,7 @@ inline s32 ai_sit_opp() { return mem_s32(blk(AI_SIT_OPP)); }
 
 // N64 0x801023CC: mode 27 goes straight back to thinking. Modes 28, 93, 137, 140 and 142 are separate copies of it
 // (ai_mode_28_do_nothing and the rest, below).
-void ai_mode_do_nothing() {
+void ai_mode_27_do_nothing() {
     ai_set_mode(ai_mode::Think);
 }
 
@@ -6970,10 +6970,10 @@ void ai_mode_52_c_left() {
     }
 }
 
-// N64 0x8010A9F4: Modes 111 / 112: in a rear lock-up (situation 13), C-down (111) or C-up (112).
-void ai_mode_111_lockup_whip() {
+// N64 0x8010A9F4: Modes 111 / 112: in a rear lock-up (13), C-down (111, rear hold) or C-up (112, carry).
+void ai_mode_111_lockup_rear_hold() {
     if (ai_sit_self() == 13 && (g_ai_self->flags78 & flags78::Rear)) {
-        u16 button = mem_s32(blk(AI_MODE)) == ai_mode::LockupWhip ? btn::CDown : btn::CUp;
+        u16 button = mem_s32(blk(AI_MODE)) == ai_mode::LockupRearHold ? btn::CDown : btn::CUp;
         ai_press(button);
         ai_hold(button);
     } else {
@@ -7590,7 +7590,7 @@ void ai_mode_23_grapple() {
 }
 
 // N64 0x801090D4: Mode 95: the reply to a running opponent.
-// - Running within 250: strike (6) at 30%, a chance by trait and spirit to wait, else run at it (44).
+// - Running within 250: strike (6) at 30%, a chance by trait and spirit to wait, else run away (44).
 // - In a running weapon strike (state 8): a chance by trait to wait; R as its strike window opens.
 // - Over when it does neither.
 void ai_mode_95_vs_runner_reply() {
@@ -7606,7 +7606,7 @@ void ai_mode_95_vs_runner_reply() {
             }
             f64 spirit = (f64)mem_s16(blk(AI_SPIRIT));
             if (!chance_check(mem_s16(0x80145F08 + 2u * (u32)trait) + (s32)(spirit + spirit))) {
-                ai_set_mode(ai_mode::RunAtOpponent);
+                ai_set_mode(ai_mode::RunAwayFromOpponent);
                 return;
             }
         } else {
@@ -7759,11 +7759,10 @@ void ai_mode_143_tag_assist() {
     }
 }
 
-// N64 0x801044B8: Mode 44: runs (C-down) from the opponent's side through itself. Named RunAtOpponent from older
-// notes.
+// N64 0x801044B8: Mode 44: runs (C-down) away from the opponent.
 // - Turned a quarter away if that points out toward the ropes (within one direction of outward) from 100 out.
 // - After 8-15 frames presses the d-pad (0xF00) and stops the run (mode 119).
-void ai_mode_44_run_at() {
+void ai_mode_44_run_away() {
     if (ai_step() == 0) {
         Vec3 self_point = ai_self_point(), opp_point = ai_opp_point();
         s32 from_opp = dir8_to(&opp_point, &self_point), run_dir = from_opp;
@@ -7846,12 +7845,12 @@ void ai_mode_35_drop_off_apron() {
     }
 }
 
-// N64 0x80104E18: mode 51, the running grapple move.
-// - Step 0: walks in (table 0x8014D228 by the opponent's zone) to 220.
+// N64 0x80104E18: mode 51, a running strike, as at an opponent in the corner (20) or whipped to it (30).
+// - Step 0: nearer than 220 makes room: the d-pad away from the opponent's zone (0x8014D230), until 220 off.
 // - Step 1: C-down with a move from ai_pick_strike_move (or, armed, B / R by rules 0x2000) and its reach.
 // - Running (step 2): within reach + 20 the move's button; beyond it, past 160 and a skill roll against an opponent
 //   not in 20 or 30, the d-pad (0xF00 pressed) or R (weapon style 3 always the d-pad). A rebound runs on (119).
-void ai_mode_51_grapple_move() {
+void ai_mode_51_running_strike() {
     const Wrestler *self = g_ai_self;
     switch (ai_step()) {
     case 0:
@@ -7926,13 +7925,13 @@ s32 ai_apron_react() {
     return 1;
 }
 
-// N64 0x80105D14: mode 61, walks the apron to the partner.
+// N64 0x80105D14: mode 61, the legal man walks to its partner on the apron to tag.
 // - 32 frames on one heading, then fresh.
 // - A skill roll at an opponent striking (8) or grappling (11) within 160 hands to ai_apron_react.
 // - C-up (the tag) within 80 of a partner standing or in 0x95.
 // - Over when the partner is legal, allowed into the ring (illegal_man_may_be_in_ring) or off the apron, when it is within 80 but
 //   not standing or waiting, or when the CPU is not standing.
-void ai_mode_61_apron_walk() {
+void ai_mode_61_walk_to_partner() {
     const Wrestler *partner = &g_wrestlers[(mem_u32(A_AI_PARTNER) - A_WRESTLERS) / 856u];
     if ((partner->flags_e9 & flags_e9::Legal) || illegal_man_may_be_in_ring(partner->slot) ||
         !(partner->location & location::OnApron)) {
@@ -7971,7 +7970,8 @@ void ai_mode_61_apron_walk() {
 }
 
 // N64 0x80109980: mode 102, the lock-up (situation 13).
-// - Pushes toward its zone until it reaches the opponent's d-pad, sidestepping by which side of it the CPU is on.
+// - Pushes toward its zone until it is against that side's ropes. While the opponent is against them it
+//   sidesteps, by which side of it the CPU is on.
 // - Then the zone's direction and C-up (or C-right under g_match_type 0x10000).
 // - Over when the whip (28) ends.
 void ai_mode_102_lockup_direction() {
@@ -7988,11 +7988,11 @@ void ai_mode_102_lockup_direction() {
             return;
         }
         u16 pending = mem_u16(blk(AI_PENDING));
-        if (pending & self->dpad_held) {
+        if (pending & self->wall_dirs) {
             mem_w32(blk(AI_STEP), 2);
             return;
         }
-        if (!(pending & g_ai_opp->dpad_held)) {
+        if (!(pending & g_ai_opp->wall_dirs)) {
             ai_hold(pending);
             return;
         }
@@ -8019,14 +8019,14 @@ void ai_mode_102_lockup_direction() {
     }
 }
 
-// N64 0x80105934: modes 57 / 58, out of the opponent's corner (situation 25).
+// N64 0x80105934: modes 57 / 58, to the corner the opponent is perched on (situation 25).
 // - The d-pad toward its corner (58 also C-down, then only that), until within 160 of it: standing to mode 1,
 //   running presses the whole d-pad (0x0F00) and goes to 119.
 // - The opponent leaving the corner ends it the same way, standing to Think.
-void ai_mode_57_move_from_corner() {
+void ai_mode_57_move_to_corner() {
     if (ai_step() == 0) {
         u16 corner_dpad = mem_u16(A_CORNER_DPAD + 2u * (u32)(s32)g_ai_opp->dir);
-        if (mem_s32(blk(AI_MODE)) == ai_mode::WalkOutOfCorner) {
+        if (mem_s32(blk(AI_MODE)) == ai_mode::WalkToPerchedOpponent) {
             mem_w16(blk(AI_PENDING), corner_dpad);
         } else {
             mem_w16(blk(AI_PENDING), 0);
@@ -8044,7 +8044,7 @@ void ai_mode_57_move_from_corner() {
             ai_set_mode(sit == 4 ? ai_mode::StopRun : ai_mode::Think);
             return;
         }
-        if (sit != 1 || mem_s32(blk(AI_MODE)) == ai_mode::WalkOutOfCornerAlternate) {
+        if (sit != 1 || mem_s32(blk(AI_MODE)) == ai_mode::RunToPerchedOpponent) {
             ai_set_mode(ai_mode::Think);
             return;
         }
@@ -8159,7 +8159,7 @@ void ai_mode_124_walk_dir() {
 }
 
 // N64 0x80108E28: mode 92, a downed opponent (situation 15): runs (C-down) to the corner of its quarter; within 60 of
-// it standing, then A when it holds the way there. 27 is the next step's landing.
+// it standing, then A once it is against the ropes there: the aerial (27, move 270).
 void ai_mode_92_go_to_corner() {
     s32 quarter = mem_s16(blk(AI_QUAD_OPP));
     u16 toward = mem_u16(A_CORNER_DPAD + 2u * (u32)quarter);
@@ -8201,7 +8201,7 @@ void ai_mode_92_go_to_corner() {
             return;
         }
         ai_hold(toward);
-        if (toward & g_ai_self->dpad_held)
+        if (toward & g_ai_self->wall_dirs)
             ai_press(btn::A);
         return;
     }
@@ -8246,11 +8246,11 @@ void ai_mode_123_walk_to_edge_then_c_right() {
     }
 }
 
-// N64 0x801097A8: mode 101, heads to an arena area by C-left along its own side (never under rules 0x2000).
-// - Gives up at an opponent in the corner (25, 26) or on the floor within 200.
+// N64 0x801097A8: mode 101, goes to the barrier on its side for a crowd weapon, C-left (never under rules 0x2000).
+// - Gives up at an opponent on the turnbuckle or diving (25, 26), or on the floor within 200.
 // - Beyond z 560 turns along the barrier.
-// - A chance by the attrs' +6 to try again once there (situation 50).
-void ai_mode_101_go_to_area() {
+// - After the grab (situation 50), with no weapon in hand, a chance by the attrs' +6 to try again.
+void ai_mode_101_fetch_crowd_weapon() {
     if (g_match_rules & match_rules::Dq) {
         ai_set_mode(ai_mode::Think);
         return;
@@ -8337,7 +8337,7 @@ void ai_mode_113_special_move() {
 
 // N64 0x80107668: mode 72, along its side toward the corner of its team (slot 2's other way): the side's d-pad, past
 // 330 the other; over at the team's own quarter.
-void ai_mode_72_walk_to_centre() {
+void ai_mode_72_walk_to_team_corner() {
     Vec3 sp = ai_self_point();
     s32 zone = mem_s16(blk(AI_ZONE_SELF));
     s32 quad = mem_s16(blk(AI_QUAD_SELF));
@@ -8373,9 +8373,9 @@ void ai_mode_72_walk_to_centre() {
 }
 
 // N64 0x80107854: modes 73-76, at a downed opponent.
-// - L-side grapple: 73 and 75 when face down, 74 and 76 when face up C-left, then wait for it to resolve (53, 47,
+// - 73 and 75 when face down, 74 and 76 when face up C-left, turning it over, then wait for it to resolve (53, 47,
 //   then standing).
-// - Otherwise, the opponent still on the mat (flags80 0x08): 75 and 76 first get it lying by flags80 0x10 (mode 20,
+// - Otherwise, the opponent still on the mat (flags80 0x08): 75 and 76 first get it sitting, flags80 0x10 (mode 20,
 //   coming back), then B.
 void ai_mode_73_c_left_at_downed_opponent() {
     const Wrestler *o = g_ai_opp;
@@ -8596,7 +8596,7 @@ void ai_mode_134_drag_or_flip() {
 // N64 0x8010711C: mode 68, the run.
 // - C-down (with the pending direction too when the mode before this one in the slot's history, A_AI_MODE_HISTORY
 //   entry 1, was 118 apron walk to tag).
-// - Running: B within 150 at step 2; with flags86 0x02, turned back away from the partner, 119.
+// - Running: B within 150 at step 2; with flags86 0x02, once between the opponent and the partner, 119.
 // - Standing again: 20 frames a quarter round the opponent.
 void ai_mode_68_run() {
     const Wrestler *w = g_ai_self;
@@ -8730,13 +8730,14 @@ void ai_mode_89_vs_lying() {
 
 s32 side_point(const Vec3 *p, s32 angle, Vec3 *out);
 
-// N64 0x80106210: mode 62's way through the ropes (AI_TIMER the step; attrs +0x38 0x04).
-// - C-down held with a diagonal d-pad (0x8014D228) along the side whose corner is farther from the opponent's line.
+// N64 0x80106210: mode 62's way through the ropes (AI_SUB_STEP the step; attrs +0x38 0x04).
+// - C-down held with the d-pad (0x8014D228) toward one of the two corners across from the opponent's side: the one
+//   whose line toward the opponent is longer up to the ropes.
 // - Then in step 3 at situation 2 all four d-pad bits (0xF00) pressed.
 // - Returns 0 when the CPU is doing something else.
 s32 ai_go_outside_steps() {
     s32 sit = ai_sit_self();
-    switch (mem_s32(blk(AI_TIMER))) {
+    switch (mem_s32(blk(AI_SUB_STEP))) {
     case 0: {
         Vec3 op = ai_opp_point();
         Vec3 on_line;
@@ -8751,16 +8752,16 @@ s32 ai_go_outside_steps() {
         side_point(&corner, angle_to(&corner, &op), &on_line);
         f32 second_dist = dist_to(&corner, &on_line);
         ai_hold(mem_u16(A_CORNER_DPAD + 2u * (u32)(second_dist < first_dist ? first : second)) | btn::CDown);
-        mem_w32(blk(AI_TIMER), 1);
+        mem_w32(blk(AI_SUB_STEP), 1);
         return 1;
     }
     case 1:
         if (sit == 2) {
-            mem_w32(blk(AI_TIMER), 2);
+            mem_w32(blk(AI_SUB_STEP), 2);
             return 1;
         }
         if (sit == 4) {
-            mem_w32(blk(AI_TIMER), 3);
+            mem_w32(blk(AI_SUB_STEP), 3);
             return 1;
         }
         return 0;
@@ -8772,7 +8773,7 @@ s32 ai_go_outside_steps() {
             return 1;
         }
         if (sit == 4) {
-            mem_w32(blk(AI_TIMER), 3);
+            mem_w32(blk(AI_SUB_STEP), 3);
             return 1;
         }
         return 0;
@@ -8849,10 +8850,10 @@ void ai_mode_62_go_outside() {
     }
 }
 
-// N64 0x8010AC3C: mode 114, an L sidestep at a runner.
-// - Picks a side (with AI_FLAGS 0x40 and that side near, 70% the d-pad away from it).
+// N64 0x8010AC3C: mode 114, an L duck at a runner.
+// - Picks the ring side away from it (with AI_FLAGS 0x40 and that side under 200 off, 70% holds its d-pad).
 // - Standing, once the runner has turned in within 260: L, with the side by attrs +0x34.
-// - A hold-off (58, 47) ends in mode 15.
+// - Waits out the duck (58, 47), then mode 15.
 void ai_mode_114_l_vs_runner() {
     const Wrestler *w = g_ai_self;
     switch (ai_step()) {
@@ -8883,7 +8884,7 @@ void ai_mode_114_l_vs_runner() {
             return;
         }
         if ((u32)(ai_sit_opp() - 2) < 2) {
-            if (!(mem_u16(blk(AI_PENDING)) & w->dpad_held))
+            if (!(mem_u16(blk(AI_PENDING)) & w->wall_dirs))
                 ai_hold(mem_u16(blk(AI_PENDING)));
             return;
         }
@@ -8898,7 +8899,7 @@ void ai_mode_114_l_vs_runner() {
     case 3: {
         s32 sit = ai_sit_self();
         if (sit != 47 && sit != 58)
-            ai_set_mode(ai_mode::PartnerDecision);
+            ai_set_mode(ai_mode::AfterWhipDecision);
         return;
     }
     default:
@@ -8960,7 +8961,7 @@ void ai_mode_87_walk_to_opponent_zone_axis() {
 // N64 0x8010C188: modes 127-129, standing.
 // - Walks to within 180 of the middle along its own side (127) or the opponent's (128).
 // - Then C-up with the d-pad out of the ring (129 straight to it, d-pad up).
-// - Special mode goes to the apron wait.
+// - With SPECIAL 127 and 128 go to the taunt into finisher mode (50).
 void ai_mode_127_walk_to_edge_and_climb_out() {
     const Wrestler *w = g_ai_self;
     s32 mode = mem_s32(blk(AI_MODE));
@@ -8968,7 +8969,7 @@ void ai_mode_127_walk_to_edge_and_climb_out() {
     case 0:
         if (mode == ai_mode::WalkToEdgeAndClimbOutVariant1 || mode == ai_mode::WalkToEdgeAndClimbOutVariant2) {
             if (w->flags_ee & flags_ee::Special) {
-                ai_set_mode(ai_mode::ApronWaitAndTaunt);
+                ai_set_mode(ai_mode::TauntForFinisherMode);
                 return;
             }
             s32 zone = mode == ai_mode::WalkToEdgeAndClimbOutVariant2 ? g_ai_opp->joint_zone : mem_s16(blk(AI_ZONE_SELF));
@@ -9024,10 +9025,10 @@ void ai_mode_127_walk_to_edge_and_climb_out() {
     }
 }
 
-// N64 0x80108B38: mode 91, a downed opponent (15) past the ropes.
-// - Walks to its zone's side, C-down once in reach and lined up.
-// - On the ropes (step 2): A with the side's d-pad within 341 of straight across, else along the ropes to it, for at
-//   most 16 frames of holding.
+// N64 0x80108B38: mode 91, the aerial off the ropes (move 269) at a downed opponent (15).
+// - Walks to the ropes on its side; C-down once in reach of its body and lined up, the leap over it (42).
+// - On the ropes (step 2): A with the side's d-pad within 341 of straight across, else along the ropes to it; A anyway
+//   after 16 frames of that against a wall.
 void ai_mode_91_walk_to() {
     const Wrestler *w = g_ai_self;
     switch (ai_step()) {
@@ -9047,8 +9048,8 @@ void ai_mode_91_walk_to() {
             ai_hold(mem_u16(blk(AI_PENDING)));
         } else if (sit != 1) {
             ai_set_mode(ai_mode::Think);
-        } else if (w->dpad_held) {
-            if (mem_u16(blk(AI_PENDING)) & w->dpad_held)
+        } else if (w->wall_dirs) {
+            if (mem_u16(blk(AI_PENDING)) & w->wall_dirs)
                 mem_w32(blk(AI_STEP), 2);
             else
                 ai_set_mode(ai_mode::Think);
@@ -9078,7 +9079,7 @@ void ai_mode_91_walk_to() {
             ai_hold(side_dpad);
             return;
         }
-        if (w->dpad_held) {
+        if (w->wall_dirs) {
             s32 held_frames = mem_s32(blk(AI_MODE_TIMER)) + 1;
             mem_w32(blk(AI_MODE_TIMER), (u32)held_frames);
             if (held_frames >= 16) {
@@ -9362,8 +9363,9 @@ void ai_mode_36_leave_ring() {
 
 // N64 0x8010B1C4: mode 117, the lock-up (13).
 // - The pending buttons until the whip (28).
-// - Then an opponent thrown (20, 23) has a timed run: corner distance x 0.2945 less its walk to that side and back.
-// - C-down that way, off the ropes, A or a roll of R / L / run on.
+// - Then with the opponent slumped in or stumbling out of the corner (20, 23) a timed run: its corner distance x
+//   0.2945 less the CPU's walk to that side and back.
+// - C-down that way, off the ropes, L at a near striker or grappler (185), else A or a roll of R / L / run on.
 void ai_mode_117_lockup_react() {
     switch (ai_step()) {
     case 0: {
@@ -9471,7 +9473,8 @@ void ai_mode_117_lockup_react() {
 // by that opponent's position).
 // - Step 0: holds its zone's d-pad (0x80145F58) with C-down.
 // - Within 50 of the target: presses all four d-pad bits (0xF00).
-// - On the apron: C-up with its side's d-pad (100 frames at most).
+// - On the apron: C-up with the inward d-pad of its side, climbing in when illegal_man_may_be_in_ring allows (100
+//   frames at most).
 // - Once there (situation 48 then 1): when its opponent is a legal man (flags_e9 0x10) ai_press_focus_switch,
 //   otherwise it walks on (68) unless its opponent is within 170.
 void ai_mode_118_apron_walk_to_tag() {
@@ -9556,8 +9559,8 @@ void ai_mode_118_apron_walk_to_tag() {
     }
 }
 
-// N64 0x80109BCC: mode 103, ring arenas only: in the lock-up (13) walks toward the middle, sidestepping an opponent
-// holding the d-pad; once within 230 of it, C-up at its side through the whip.
+// N64 0x80109BCC: mode 103, ring arenas only: in the lock-up (13) walks toward the middle until against a wall,
+// sidestepping while the opponent is against one; once within 230 along the side, C-up at its side through the whip.
 void ai_mode_103_walk_around() {
     if (mem_s32(A_ARENA) >= arena_id::FirstBackstage) {
         ai_set_mode(ai_mode::Think);
@@ -9576,11 +9579,11 @@ void ai_mode_103_walk_around() {
             ai_set_mode(ai_mode::Think);
             return;
         }
-        if (w->dpad_held) {
+        if (w->wall_dirs) {
             mem_w32(blk(AI_STEP), 2);
             return;
         }
-        if (g_ai_opp->dpad_held) {
+        if (g_ai_opp->wall_dirs) {
             Vec3 opp_pos = ai_opp_point();
             u16 side_dpad = mem_u16(A_SIDE_IN_DPAD + 2u * (u32)zone);
             if (zone == ring_side::Far || zone == ring_side::Near)
@@ -9654,8 +9657,8 @@ void ai_mode_37_walk() {
             return;
         }
         ai_hold(ai_dir8_to_target());
-        if (w->dpad_held & btn::DPad) {
-            if (mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)mem_s16(blk(AI_ZONE_OPP))) & w->dpad_held)
+        if (w->wall_dirs & btn::DPad) {
+            if (mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)mem_s16(blk(AI_ZONE_OPP))) & w->wall_dirs)
                 ai_next_step();
             else
                 ai_set_mode(ai_mode::Think);
@@ -9702,9 +9705,9 @@ void ai_mode_37_walk() {
 }
 
 // N64 0x8010B8F8: mode 120, in the lock-up (0x51).
-// - Past 75 out: turns it toward the centre of the ring (the d-pad a half turn by the table 0x80145F60 / 0x80145F70,
-//   alternating).
-// - Then pushes (d-pad its way for 31+ frames, out to 130).
+// - Past 75 out: turns to face away from the centre of the ring; from facing the centre by the table 0x80145F60 /
+//   0x80145F70.
+// - Then pushes outward (the d-pad its way) while the count timer is 31 or more and it is within 130 of the centre.
 // - Then ai_lockup_dir_move's way with C-down, those buttons until it resolves.
 void ai_mode_120_lockup() {
     const Wrestler *w = g_ai_self;
@@ -9789,12 +9792,12 @@ void ai_mode_120_lockup() {
     }
 }
 
-// N64 0x80106C7C: 1 when no other wrestler on ring side `dir` blocks a run there. A blocker is one:
+// N64 0x80106C7C: 1 when no other wrestler at ring corner `dir` blocks a run there. A blocker is one:
 // - in the corner slump's early steps (state 0x18, before step 5);
-// - on the corner perch (0x0A) or held on the ropes (0x1C);
+// - on the corner perch (0x0A) or in the corner taunt (0x1C);
 // - flagged (frame_flags 0x08);
 // - running with flags86 0x08.
-s32 ai_runner_target(s32 dir) {
+s32 ai_corner_is_free(s32 dir) {
     for (s32 i = 0; i < 4; i++) {
         const Wrestler *other = &g_wrestlers[i];
         if (other->roster_id == -1 || other->slot == g_ai_self->slot || other->dir != dir)
@@ -9815,12 +9818,13 @@ s32 ai_runner_target(s32 dir) {
 // - Steps 0-2: C-down to its quarter's corner (a clear side; on the apron not with partner flags 0xC0), held until on
 //   the turnbuckle (10).
 // - Step 3: C-down until act_flags 2.
-// - On the perch (25; C-down while act_flags 8), by the opponent's situation:
-//   - at a downed opponent (15, 16; 19 also C-down): a taunt by chance;
-//   - 38: C-down unless its flags80 0x80;
-//   - 48 / 49: C-down and R;
-//   - else its flags80 0x01: C-down;
-//   - else a running opponent or a distance outside 130 to list +0x60 + 50: C-down and R; inside that window it waits.
+// - On the perch (25; C-down while act_flags 8). C-down held waits up there, R gets down, nothing held dives
+//   (state_0A_turnbuckle_perch). By the opponent's situation:
+//   - 15, 16: dives, or by chance taunts; 19 waits, or by chance taunts;
+//   - 38: waits unless its flags80 0x80;
+//   - 48 / 49: gets down;
+//   - else its flags80 0x01: waits;
+//   - else running or a distance outside 130 to list +0x60 + 50: gets down; inside that window it dives.
 void ai_mode_65_run_to_corner_and_climb() {
     const Wrestler *w = g_ai_self;
     switch (ai_step()) {
@@ -9831,7 +9835,7 @@ void ai_mode_65_run_to_corner_and_climb() {
             return;
         }
         if (w->location & location::InRing) {
-            if (!ai_runner_target(mem_s16(blk(AI_QUAD_OPP)))) {
+            if (!ai_corner_is_free(mem_s16(blk(AI_QUAD_OPP)))) {
                 ai_set_mode(ai_mode::Think);
                 return;
             }
@@ -9928,8 +9932,8 @@ void ai_mode_65_run_to_corner_and_climb() {
     }
 }
 
-// N64 0x80106D44: mode 67, at an opponent in the ring from the apron (over-the-top never).
-// - On the floor: up on to the apron (C-down and C-up toward it).
+// N64 0x80106D44: mode 67, at an opponent in the ring from the apron (over-the-top or from the floor never).
+// - From in the ring: out on to the apron on the opponent's side (C-down and C-up).
 // - On the apron: walks the apron until straight across, then, once it is clear, A. With AI_FLAGS 0x20 only while the
 //   partner is held, the CPU is allowed into the ring (illegal_man_may_be_in_ring), and the partner or the partner's opponent is
 //   under 128 health, at 20% a frame.
@@ -9980,7 +9984,7 @@ void ai_mode_67_vs_carried() {
             ai_set_mode(ai_mode::Think);
             return;
         }
-        if (w->dpad_held & btn::DDown)
+        if (w->wall_dirs & btn::DDown)
             mem_w32(blk(AI_STEP), 3);
         else
             ai_hold(btn::DDown);
@@ -10103,7 +10107,7 @@ void ai_mode_77_c_left_or_strike_at_downed_opponent() {
         if (g_ai_self->state != state::Standing) {
             ai_set_mode(ai_mode::Think);
         } else if ((f64)mem_f32(blk(AI_DIST)) <= (f64)mem_f32(blk(AI_BODY_DIST)) + 20.0) {
-            if (g_ai_self->dpad_held)
+            if (g_ai_self->wall_dirs)
                 ai_set_mode(ai_mode::Think);
             else
                 ai_hold(mem_u16(blk(AI_PENDING)));
@@ -10164,11 +10168,11 @@ static void ai_ground_approach_tail() {
 }
 
 // N64 0x80107E4C: modes 82-85, approach a downed opponent (15).
-// - Flagged 0x10: set up by mode 22.
-// - Otherwise C-left by the mode and face up or down, then by the angle to its facing:
-//   - 82, 85: A within 796, a run past 1764, else around to its feet;
-//   - 83, 84: A past 1252, a run under 284, else around to its head.
-// - 16 frames of d-pad force the A.
+// - Sitting (flags80 0x10): struck first by mode 22.
+// - Otherwise C-left turns it face up for 82 / 84, face down for 83 / 85, then by the angle to its facing:
+//   - 82, 85: A within 796, a run past 1764, else around behind its facing;
+//   - 83, 84: A past 1252, a run under 284, else around ahead of it.
+// - So 82 and 83 go to its head, 84 and 85 to its legs. 16 frames against a wall force the A.
 void ai_mode_82_approach_downed_opponent_and_act() {
     const Wrestler *o = g_ai_opp;
     s32 mode = mem_s32(blk(AI_MODE));
@@ -10210,7 +10214,7 @@ void ai_mode_82_approach_downed_opponent_and_act() {
             ai_set_mode(ai_mode::Think);
             return;
         }
-        if (g_ai_self->dpad_held) {
+        if (g_ai_self->wall_dirs) {
             s32 timer = mem_s32(blk(AI_MODE_TIMER)) + 1;
             mem_w32(blk(AI_MODE_TIMER), (u32)timer);
             if (timer >= 16) {
@@ -10295,7 +10299,7 @@ void ai_mode_96_approach_downed_opponent_by_angle() {
             ai_set_mode(ai_mode::Think);
             return;
         }
-        if (g_ai_self->dpad_held) {
+        if (g_ai_self->wall_dirs) {
             s32 timer = mem_s32(blk(AI_MODE_TIMER)) + 1;
             mem_w32(blk(AI_MODE_TIMER), (u32)timer);
             if (timer >= 16) {
@@ -10336,9 +10340,9 @@ void ai_mode_96_approach_downed_opponent_by_angle() {
 
 // N64 0x80106438: modes 63 / 64, an opponent on the floor (not 48).
 // - Step 0: lines up with it along its side to within 50.
-// - Step 1: back from the ropes' ends to within 100 of the middle.
+// - Step 1: more than 100 past the middle, away from the opponent's side, walks toward that side.
 // - Then C-down across and A (63) or the stick up (64) on the rebound.
-// - At a leap (26): stick up.
+// - Steps 5 / 6 (stick up at the dive, 26) are never set.
 void ai_mode_63_walk_to_edge_and_dive() {
     const Wrestler *o = g_ai_opp;
     Vec3 self_pos = ai_self_point(), opp_pos = ai_opp_point();
@@ -10430,9 +10434,10 @@ void ai_mode_63_walk_to_edge_and_dive() {
     }
 }
 
-// Step 0 of modes 4 / 5 and 13 / 14: the ring side beyond the opponent. Under 170 from it: 15 frames walking clear, along
-// the side (table `words`) or, under 170 from the next side (table `sides`) too, the other way; 45 frames the opposite
-// way when already held that way. Otherwise on to the line-up, step 2.
+// Step 0 of modes 4 / 5 and 13 / 14: the ring side the CPU is on, seen from the opponent. With the opponent
+// under 170 from it: 15 frames walking clear by the table `words`, or by its second half when the opponent is under 170
+// from the next side (table `sides`) too; 45 frames by the facing side's entry when a wall already stops the CPU that
+// way (+0x98). Otherwise on to the line-up, step 2.
 static void ai_line_up_side(u32 words, u32 sides) {
     Vec3 self_pos = ai_self_point(), opp_pos = ai_opp_point();
     s32 side = angle_to_side(angle_to(&opp_pos, &self_pos));
@@ -10444,7 +10449,7 @@ static void ai_line_up_side(u32 words, u32 sides) {
             entry_addr += 8;
         u16 dpad = mem_u16(entry_addr);
         mem_w16(blk(AI_PENDING), dpad);
-        if (dpad & g_ai_self->dpad_held) {
+        if (dpad & g_ai_self->wall_dirs) {
             mem_w32(blk(AI_MODE_TIMER), 45);
             mem_w16(blk(AI_PENDING), mem_u16(words + 2u * (u32)(side ^ 2)));
         }
@@ -11215,7 +11220,7 @@ void ai_mode_run(s32 mode) {
     case ai_mode::WalkToEdgeAndClimbOutVariant1: ai_mode_127_walk_to_edge_and_climb_out(); return;
     case ai_mode::WalkToEdgeAndClimbOutVariant2: ai_mode_127_walk_to_edge_and_climb_out(); return;
     case ai_mode::WalkToEdgeAndClimbOutVariant3: ai_mode_127_walk_to_edge_and_climb_out(); return;
-    case ai_mode::WalkToOpponentAndGrappleAcrossRopes: ai_mode_91_walk_to(); return;
+    case ai_mode::RopesAerialAtDownedOpponent: ai_mode_91_walk_to(); return;
     case ai_mode::SideStepAndRun: ai_mode_11_side_step_and_run(); return;
     case ai_mode::SideStepAndRunAlternate: ai_mode_11_side_step_and_run(); return;
     case ai_mode::AfterCrowdWeapon: ai_mode_141_after_crowd_weapon(); return;
@@ -11237,20 +11242,20 @@ void ai_mode_run(s32 mode) {
     case ai_mode::GoOutsideToOpponent: ai_mode_62_go_outside(); return;
     case ai_mode::LButtonAgainstRunner: ai_mode_114_l_vs_runner(); return;
     case ai_mode::WalkToOpponentZoneAxis: ai_mode_87_walk_to_opponent_zone_axis(); return;
-    case ai_mode::WalkOutOfCorner: ai_mode_57_move_from_corner(); return;
-    case ai_mode::WalkOutOfCornerAlternate: ai_mode_57_move_from_corner(); return;
+    case ai_mode::WalkToPerchedOpponent: ai_mode_57_move_to_corner(); return;
+    case ai_mode::RunToPerchedOpponent: ai_mode_57_move_to_corner(); return;
     case ai_mode::RunOffRopes: ai_mode_116_run_ropes(); return;
     case ai_mode::WalkInDirectionVariant1: ai_mode_124_walk_dir(); return;
     case ai_mode::WalkInDirectionVariant2: ai_mode_124_walk_dir(); return;
     case ai_mode::WalkInDirectionVariant3: ai_mode_124_walk_dir(); return;
     case ai_mode::GoToCorner: ai_mode_92_go_to_corner(); return;
     case ai_mode::WalkToEdgeThenCRight: ai_mode_123_walk_to_edge_then_c_right(); return;
-    case ai_mode::WalkToArea: ai_mode_101_go_to_area(); return;
+    case ai_mode::FetchCrowdWeapon: ai_mode_101_fetch_crowd_weapon(); return;
     case ai_mode::SpecialMove: ai_mode_113_special_move(); return;
-    case ai_mode::WalkToRingCentre: ai_mode_72_walk_to_centre(); return;
+    case ai_mode::WalkToTeamCorner: ai_mode_72_walk_to_team_corner(); return;
     case ai_mode::DropOffApron: ai_mode_35_drop_off_apron(); return;
-    case ai_mode::RunThenMove: ai_mode_51_grapple_move(); return;
-    case ai_mode::ApronWalkTowardPartner: ai_mode_61_apron_walk(); return;
+    case ai_mode::RunThenMove: ai_mode_51_running_strike(); return;
+    case ai_mode::WalkToPartnerAndTag: ai_mode_61_walk_to_partner(); return;
     case ai_mode::LockupDirectionMove: ai_mode_102_lockup_direction(); return;
     case ai_mode::CageClimbFromRun: ai_mode_121_cage_climb(); return;
     case ai_mode::CageClimbFromRunAlternate: ai_mode_121_cage_climb(); return;
@@ -11265,8 +11270,8 @@ void ai_mode_run(s32 mode) {
     case ai_mode::GoPinDownedOpponent: ai_mode_8_go_pin(); return;
     case ai_mode::HoldCaughtKick: ai_mode_69_kick_catch(); return;
     case ai_mode::TagAssist: ai_mode_143_tag_assist(); return;
-    case ai_mode::RunAtOpponent: ai_mode_44_run_at(); return;
-    case ai_mode::DoNothing27: ai_mode_do_nothing(); return;
+    case ai_mode::RunAwayFromOpponent: ai_mode_44_run_away(); return;
+    case ai_mode::DoNothing27: ai_mode_27_do_nothing(); return;
     case ai_mode::DoNothing28: ai_mode_28_do_nothing(); return;
     case ai_mode::DoNothing93: ai_mode_93_do_nothing(); return;
     case ai_mode::DoNothing137: ai_mode_137_do_nothing(); return;
@@ -11276,8 +11281,8 @@ void ai_mode_run(s32 mode) {
     case ai_mode::WalkDownTheRing: ai_mode_71_walk_down(); return;
     case ai_mode::CUpWithDpadDown: ai_mode_130_c_up_down(); return;
     case ai_mode::FlipDownedOpponent: ai_mode_52_c_left(); return;
-    case ai_mode::LockupWhip: ai_mode_111_lockup_whip(); return;
-    case ai_mode::LockupWhipAlternate: ai_mode_111_lockup_whip(); return;
+    case ai_mode::LockupRearHold: ai_mode_111_lockup_rear_hold(); return;
+    case ai_mode::LockupCarry: ai_mode_111_lockup_rear_hold(); return;
     case ai_mode::StrikeFromCageWall: ai_mode_132_strike_from_cage_wall(); return;
     case ai_mode::ShortBlockHold: ai_mode_7_hold_r(); return;
     case ai_mode::WaitThenGrapple: ai_mode_43_wait_then_grapple(); return;
@@ -11299,8 +11304,8 @@ void ai_mode_run(s32 mode) {
     case ai_mode::RunInAndCounter: ai_mode_3_run_in_and_counter(); return;
     case ai_mode::Strike: ai_mode_6_strike(); return;
     case ai_mode::StrikeThenFollowUp: ai_mode_9_strike_follow(); return;
-    case ai_mode::EvadeAndCounter: ai_mode_10_evade(); return;
-    case ai_mode::PartnerDecision: ai_mode_15_partner_decide(); return;
+    case ai_mode::RunAndStrike: ai_mode_10_run_and_strike(); return;
+    case ai_mode::AfterWhipDecision: ai_mode_15_after_whip(); return;
     case ai_mode::StrikeDownedOpponent: ai_mode_22_strike(); return;
     case ai_mode::LockupChooseAction: ai_mode_25_lockup_choose(); return;
     case ai_mode::LockupPressMove: ai_mode_26_lockup_press_move(); return;
@@ -11316,11 +11321,11 @@ void ai_mode_run(s32 mode) {
     case ai_mode::BackAway: ai_mode_45_back_off(); return;
     case ai_mode::BlockDive: ai_mode_47_block_dive(); return;
     case ai_mode::WalkToDownedOpponent: ai_mode_48_approach_downed(); return;
-    case ai_mode::ApronWait: case ai_mode::ApronWaitAndTaunt: ai_mode_49_apron_wait_taunt(); return;
-    case ai_mode::ReactToDazedOpponent: ai_mode_53_react_dazed(); return;
+    case ai_mode::Taunt: case ai_mode::TauntForFinisherMode: ai_mode_49_taunt(); return;
+    case ai_mode::StruggleWhileDazed: ai_mode_53_react_dazed(); return;
     case ai_mode::GetUp: ai_mode_54_get_up(); return;
     case ai_mode::LongWait: ai_mode_55_wait_long(); return;
-    case ai_mode::StrikeWhenOpponentFacesAway: ai_mode_59_strike_facing(); return;
+    case ai_mode::StrikeOncomingRunner: ai_mode_59_strike_facing(); return;
     case ai_mode::RunWithMoveVariant1: case ai_mode::RunWithMoveVariant2: case ai_mode::RunWithMoveVariant3: case ai_mode::RunWithMoveVariant4: case ai_mode::RunWithAButtonMove: ai_mode_105_running(); return;
     case ai_mode::StopRun: ai_mode_119_stop_run(); return;
     default: break;
@@ -11430,12 +11435,12 @@ void ai_update(s8 slot) {
         if (mode >= ai_mode::SpecialMove) {
             if (mode != ai_mode::LockupReact && mode != ai_mode::Lockup)
                 ai_set_mode_if_new(ai_mode::LockupChooseAction);
-        } else if (mode < ai_mode::LockupWhip && mode != ai_mode::LockupPressMove) {
+        } else if (mode < ai_mode::LockupRearHold && mode != ai_mode::LockupPressMove) {
             if (mode < ai_mode::LockupPressMove || mode >= ai_mode::CircleBriefly || mode < ai_mode::LockupDirectionMove)
                 ai_set_mode_if_new(ai_mode::LockupChooseAction);
         }
         break;
-    case 16: case 17: case 18: ai_set_mode_if_new(ai_mode::ReactToDazedOpponent); break;
+    case 16: case 17: case 18: ai_set_mode_if_new(ai_mode::StruggleWhileDazed); break;
     case 24:
         if (!(g_match_type & match_type::Ladder))
             ai_set_mode_if_new(ai_mode::GetUp);
@@ -11448,7 +11453,7 @@ void ai_update(s8 slot) {
         break;
     case 28:
         if (mode != ai_mode::LockupReact)
-            ai_set_mode_if_new(ai_mode::PartnerDecision);
+            ai_set_mode_if_new(ai_mode::AfterWhipDecision);
         break;
     case 34: ai_set_mode_if_new(ai_mode::HoldCaughtKick); break;
     case 35: ai_set_mode_if_new(ai_mode::BreakOutOfCaughtKick); break;
@@ -11652,27 +11657,27 @@ u16 ai_pick_dpad(u32 table) {
     return mem_u16(table + 4);
 }
 
-// N64 0x801023E8: mode 28: straight back to Think. A copy of ai_mode_do_nothing (0x801023CC).
+// N64 0x801023E8: mode 28: straight back to Think. A copy of ai_mode_27_do_nothing (0x801023CC).
 void ai_mode_28_do_nothing() {
     ai_set_mode(ai_mode::Think);
 }
 
-// N64 0x80108FEC: mode 93: straight back to Think. A copy of ai_mode_do_nothing (0x801023CC).
+// N64 0x80108FEC: mode 93: straight back to Think. A copy of ai_mode_27_do_nothing (0x801023CC).
 void ai_mode_93_do_nothing() {
     ai_set_mode(ai_mode::Think);
 }
 
-// N64 0x8010D6F0: mode 137: straight back to Think. A copy of ai_mode_do_nothing (0x801023CC).
+// N64 0x8010D6F0: mode 137: straight back to Think. A copy of ai_mode_27_do_nothing (0x801023CC).
 void ai_mode_137_do_nothing() {
     ai_set_mode(ai_mode::Think);
 }
 
-// N64 0x8010DED4: mode 140: straight back to Think. A copy of ai_mode_do_nothing (0x801023CC).
+// N64 0x8010DED4: mode 140: straight back to Think. A copy of ai_mode_27_do_nothing (0x801023CC).
 void ai_mode_140_do_nothing() {
     ai_set_mode(ai_mode::Think);
 }
 
-// N64 0x8010E250: mode 142: straight back to Think. A copy of ai_mode_do_nothing (0x801023CC).
+// N64 0x8010E250: mode 142: straight back to Think. A copy of ai_mode_27_do_nothing (0x801023CC).
 void ai_mode_142_do_nothing() {
     ai_set_mode(ai_mode::Think);
 }

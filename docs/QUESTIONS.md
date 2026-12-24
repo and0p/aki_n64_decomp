@@ -80,38 +80,27 @@ Graphics questions; they belong with the model and arena work.
 - Move slots marked `weak` in `moves.md` (guide fit): settle them from Revenge's own grapple slot
   table (World Tour's `g_grapple_slots`). Alternate entries, managers and THQ Man (reads as AKI Man)
   are not done. (`moves.md`)
-- State 0x8E (`SideRollGetUp`) has no setter in the match code, and 0x13 has two readings (a running
-  collision in `states.md`, a whip into a wall by the steps in the enum). (`states.md`)
-- RAM (paused CPU match): check the 16 new AI modes 46–61 and the AI block (`0x800F9B88` +
-  96 × slot) against the first reading in the notes. (`ai.md`)
-- Where Revenge sets CPU difficulty (World Tour's 50 / 250 / 900 skill table is not there in that
-  form). Lead: `ai_state_init` (`0x800A97A0`) copies a per-slot level from `0x8007E2A8` (values 0-2,
-  3+ becomes 1) into the AI block +0x10. (`ai.md`)
+- States 0x71, 0x8E (`SideRollGetUp`) and 0x91 have no setter in the match code. (`states.md`)
+- What `flags_hi` 0x20 means, and whether the names of arenas 1, 3, 4 and 5 are right.
+  (`provenance/batch_review.md`)
+- What writes the per-slot CPU level (0-2, `0x8007E2A8`) that `ai_state_init` copies into the AI block and that indexes
+  the skill table {150, 450, 800} at `0x800E3370`: a menu, probably. (`ai.md`)
 - From pairing with No Mercy: whether +0x16 is one counter for No Mercy's
   `count_timer` and `aux_timer`; how No Mercy's `flags80`, `location`, `flags88`, `flags8a` and
-  `end_flags` bits map into `flags_hi` / `flags_lo`; the joint array's start; the handlers with no
-  No Mercy partner that look like one by name and place (0x0A, 0x45 / 0x46, 0x49 / 0x4A, 0x4F / 0x50).
+  `end_flags` bits map into `flags_hi` / `flags_lo`; the joint array's start.
 - Arenas: how the untextured turnbuckle pads (mesh 755) are coloured, the objects loaded by
   `0x80011BB4` from `0x80036D18`, and the transforms of the shared stands at `0x80036750`. (`arena.md`)
 
 ## WrestleMania 2000
 
-From pairing with No Mercy:
-
-- Wrestler +0x40: No Mercy's `location` (313 votes) and `flags80` (180) both land there. One u16 doing
-  both jobs, or a 32-bit read of two halves?
-- Wrestler +0x0E has no votes; `state_counter` votes for +0x3C here (Revenge has it at +0x0E). What
-  is +0x0E?
-- `joints[18]` at +0xBC rests on 3 votes and No Mercy's count.
-- The fourth wrestler pointer `ai_update` stores (0x8016EEEC, `A_AI_REC_4`): which record is it?
-- The table lengths (189 states, 125 AI modes) come from the pointer runs, not a limit check; 41 state
-  entries and 59 AI modes line up with nothing in No Mercy's tables.
+- The batch review of 2026-12-24 (`games/wm2000/provenance/batch_review.md`) answered what stood here before.
 
 ## Virtual Pro Wrestling 2
 
-- `chance_roll` kind 4 (bleeding), `vp_strike.cpp`: the C++ divides the attacker's spirit by 15. No Mercy's had
-  the same and its machine code divides by 30 (corrected 2026-12-21); WrestleMania 2000's C++ has 30. Check
-  VPW2's own code.
+- The batch review of 2026-12-23 (`games/vpw2/provenance/batch_review.md`) answered what stood here.
+- `match_tick` (`vp_frame.cpp`) adds 1 to the phase for each end check that fires, as the machine code does, so two
+  causes in one frame would skip phase 3 (`match_events` and the end timer). Whether that can happen in a match
+  needs a recording.
 
 ## No Mercy
 
@@ -160,8 +149,8 @@ symbol entry's `validated` key.
 - `ai_decide_apron_jump` measures the gap along an odd-numbered ring side with the points' second
   component, which is the height, so on those sides only the near dive (mode 87) is tried. It looks
   like a slip for z in the original; an apron dive on an odd side would confirm it. (`ai.md`)
-- Whether mode 67 (picked by the springboard / apron move bits) is a run to the corner like 65 / 66.
-  (`ai.md`)
+- Mode 67 (`RunAtCarriedOpponent`, picked by the springboard / apron move bits) goes out on to the apron and then
+  presses A (0x80106D44), so the name looks wrong. Which move it is for would settle a better one. (`ai.md`)
 - The count-out's 2 / 3 / 4-second rhythm has not been checked field by field. (`match_rules.md`)
 - Read but not exercised: the 0x79 grapple-pair branch (0x44 / 0x48 / 0x4A), the pin pair at the end
   of a dive (0x44 / 0x45 step 3), a 0x79 dive onto an object (`object_set_motion`), 0x39's reversal

@@ -40,7 +40,7 @@ s32 walk_anim_starting(const Wrestler *w) {
 }
 
 // N64 0x8014173C: picks one of the generic animations for the context's wrestler by kind:
-// - 0: walking (at `angle`, anim_pick_hurt).
+// - 0: walking (at `angle`, walk_anim_pick).
 // - 1 / 7: idle (0x80141C90).
 // - 2 / 3: the block and the hit on it: by the weakest region (condition under 15) or the style's from the
 //   tables at 0x8015439C / 0x801543AC.
@@ -60,10 +60,10 @@ s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
     s32 style = anim_style_variant(ctx->self);
     switch ((u32)kind < 8 ? kind : -1) {
     case 0:
-        return anim_pick_hurt(ctx->self, ctx->rec_a, angle);
+        return walk_anim_pick(ctx->self, ctx->rec_a, angle);
     case 1:
     case 7:
-        return anim_pick_hurt_b(ctx->self, ctx->rec_a, kind);  // the idle (No Mercy's idle_anim_pick)
+        return idle_anim_pick(ctx->self, ctx->rec_a, kind);  // the idle (No Mercy's idle_anim_pick)
     case 2:
         if ((f64)wrestler_region_condition(ctx->self, (s8)ctx->self->weakest_region) < 15.0)
             return (s8)ctx->self->weakest_region + 6930;
@@ -93,8 +93,8 @@ s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
     case 6: {
         Wrestler *w = ctx->self;
         if (w->flags5c & flags5c::OnApron) {
-            // ? the byte at 0x800B5D14 (4 here) is not identified; with ring_zone 0 and |pos.x| under
-            // 130 the apron bits 0x08-0x40 are cleared and 0x40 set, so the apron test below fails.
+            // In the arena with the raised place beside ring side 0, stopping within 130 of that side's middle puts
+            // it on the place: bits 0x08-0x40 are cleared and 0x40 set, so the apron test below fails.
             if (mem_u8(A_ARENA_KIND_B5D14) == arena_kind::RaisedPlaceAtFar && w->ring_zone == ring_side::Far && (f64)absf(w->pos.x) < 130.0) {
                 ctx->self->flags5c &= (u16)~flags5c::AnyPlace;
                 ctx->self->flags5c |= flags5c::RaisedPlace;
@@ -132,7 +132,7 @@ s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
 // - The distance to the opponent (No Mercy ignores the opponent) picks 6835 far away, with hysteresis
 //   between 340 and 360.
 // - The style is computed inline from attrs + 0x30 (No Mercy calls anim_style_variant, attrs + 0x34).
-s32 anim_pick_hurt(Wrestler *w, Wrestler *opp, s32 angle) {
+s32 walk_anim_pick(Wrestler *w, Wrestler *opp, s32 angle) {
     u32 traits = mem_u32(w->attrs + 0x30);
     s32 style;
     if (traits & 0x3F8) {
@@ -190,8 +190,9 @@ s32 dpad_dir8(u16 buttons) {
     return (dpad == (btn::DUp | btn::DLeft)) << 3;
 }
 
-// N64 0x8013DE6C: state 0xAF, yanking the opponent (on the cage).
-// - Step 0: the slide behind it (pair_scripted_place) with 6989.
+// N64 0x8013DE6C: state 0xAF, grappling the opponent across the ropes, one in the ring and one on the raised place
+// (flags5c 0x40).
+// - Step 0: the slide to its side of the ropes (pair_scripted_place) with 6989.
 // - Step 1: the slide, then 8264 / move 88 (flags5c 0x08) or 8268 / move 90.
 // - Step 2: following it (pair_follow 4.0, mask 0x300), restarting at anim + 3 when the opponent's
 //   flags_f0 has 0x06 but not 0x01 on the frame anim_player[0x10] names, and the events 0x2480.
@@ -345,16 +346,15 @@ s32 side_input_check(const Wrestler *w, u16 dpad) {
 // - The mode is a value (0 animates, 1 slows by 0.125, anything else neither) where No Mercy has flag
 //   bits 2 / 4.
 // - The speeds are walk_speed(w, &speeds, 0) inlined (fast / normal, 3.0 on the apron) where No Mercy
-//   calls walk_speed 2 / 3; the apron speed is 3.0 in every axis.
-// - The push check (state 53, weapon flags_ef 0x01) now runs only in mode 0, the slide's result is not
-//   stored (No Mercy +0x68) and there is no object_underfoot / flags8e step.
+//   calls walk_speed 2 / 3.
+// - The slide's result is not stored (No Mercy +0x68) and there is no object_underfoot / flags8e step.
 // - The pushing animation is 6862 (No Mercy 11821), the apron ones 6843 / 6808 (No Mercy 11794 /
 //   11745).
 // - The no-direction path calls input_apron_dpad and always slides (No Mercy skips the slide for its
 //   location 1 / 0x400 case).
-// - The fourth argument (a3) is only the class-0 speed list pointer (see below).
-u32 walk_step(WrestlerCtx *ctx, u16 buttons, s32 mode, f32 class0_list) {
-    (void)class0_list;
+// - The fourth argument, the distance to the opponent (ctx +0x30) from every caller, is not used (but see below).
+u32 walk_step(WrestlerCtx *ctx, u16 buttons, s32 mode, f32 opp_distance) {
+    (void)opp_distance;
     if (buttons & btn::DPad) {
         Vec3 step = {0.0f, 0.0f, 0.0f};
         Wrestler *w = ctx->self;
@@ -366,7 +366,7 @@ u32 walk_step(WrestlerCtx *ctx, u16 buttons, s32 mode, f32 class0_list) {
         case 2: thresholds = A_WALK_THRESHOLDS_2; break;
         case 3: thresholds = A_WALK_THRESHOLDS_3; break;
         default:
-            // ? the list pointer is then this function's class0_list argument (a3, the caller's f32 bits)
+            // the list pointer is then whatever is in a3: the bits of the opp_distance argument
             VP_UNDECOMPILED("walk_step: speed class outside 1-3 (list pointer from a3)");
         }
         speed_class = mem_s8(w->attrs);
@@ -433,7 +433,7 @@ u32 walk_step(WrestlerCtx *ctx, u16 buttons, s32 mode, f32 class0_list) {
         Wrestler *self = ctx->self;
         if (self->opponent == wrestler_slide(self, 4.0f) && ctx->rec_a->state == state::Dazed &&
             !(ctx->self->flags_ef & flags_ef::HoldingWeapon)) {
-            // Walked into the opponent (state 53) facing it within 23 and with the d-pad within 257 of
+            // Walked into the opponent (Dazed 0x35) facing it within 23 and with the d-pad within 257 of
             // the facing, no weapon: start pushing.
             Vec4 rel;  // the fourth word is the angle from the wrestler to the opponent (an s32)
             line_xz(&ctx->self->point_120, &ctx->rec_a->point_120, &rel);
@@ -472,7 +472,7 @@ u32 walk_step(WrestlerCtx *ctx, u16 buttons, s32 mode, f32 class0_list) {
 //   - else the weakest region's idle (6809 + region) when its condition is under 15;
 //   - else by the xz distance to the opponent: under 340 6800 + stance, over 360 6807, between the
 //     two 6807 only if it is already playing.
-s32 anim_pick_hurt_b(Wrestler *w, Wrestler *opp, s32 kind) {
+s32 idle_anim_pick(Wrestler *w, Wrestler *opp, s32 kind) {
     u32 traits = mem_u32(w->attrs + 0x30);
     s32 stance = 0;
     if (traits & 0x3F8) {

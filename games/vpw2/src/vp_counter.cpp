@@ -20,7 +20,7 @@ void state_6E_strike_countered(WrestlerCtx *ctx) {
             wrestler_set_step(w, 2);
             return;
         }
-        wrestler_set_anim(w, anim_style(o, 1), 2);
+        wrestler_set_anim(w, move_anim_id(o, 1), 2);
         pair_scripted_place(w, o, 0);
         w->state_step++;
         [[fallthrough]];
@@ -99,7 +99,7 @@ void state_72_catch_holder(WrestlerCtx *ctx) {
             w->state_flags |= 4;
         return;
     case 3:
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->state_step++;
         return;
     case 4:
@@ -155,7 +155,7 @@ void state_73_catch_held(WrestlerCtx *ctx) {
         return;
     }
     case 3:
-        wrestler_set_anim(w, anim_style(o, 1), 2);
+        wrestler_set_anim(w, move_anim_id(o, 1), 2);
         w->state_step++;
         return;
     case 4:
@@ -198,7 +198,7 @@ void state_91_catch_flyer(WrestlerCtx *ctx) {
             w->flags78 |= flags78::Rear;
         }
         wrestler_start_move(w, ctx->slot, move_id);
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         stats_count(w, 0);
         pair_scripted_place(w, nullptr, 0);
         w->state_step++;
@@ -220,9 +220,9 @@ void state_92_caught_flying(WrestlerCtx *ctx) {
     Wrestler *o = ctx->rec_a;
     if (w->state_step == 0) {
         if (o->flags78 & flags78::CatchInPlace) {
-            wrestler_set_anim(w, anim_style(o, 1), 3);
+            wrestler_set_anim(w, move_anim_id(o, 1), 3);
         } else {
-            wrestler_set_anim(w, anim_style(o, 1), 2);
+            wrestler_set_anim(w, move_anim_id(o, 1), 2);
             pair_scripted_place(w, o, 0);
         }
         w->state_step++;
@@ -245,7 +245,7 @@ void object_hand_over(Wrestler *w, Wrestler *from) {
     s32 obj = from->held_obj;  // the held object (No Mercy's held_obj)
     s16 slot = w->slot;
     w->held_obj = obj;
-    // ? the object's holder, by No Mercy's code: which record base and field 0x8016BF18 is is unknown
+    // the object's holder: g_objects (0x8016BF10, 64 bytes each) +0x08
     mem_w32(0x8016BF18 + ((u32)obj << 6), (u32)(s32)slot);
     w->flags_ef = (u8)(w->flags_ef | (from->flags_ef & (flags_ef::HoldingWeapon | flags_ef::WeaponKindBelow5)));
     from->flags_ef = (u8)(from->flags_ef & (u8)~(flags_ef::HoldingWeapon | flags_ef::WeaponKindBelow5));
@@ -253,8 +253,8 @@ void object_hand_over(Wrestler *w, Wrestler *from) {
 
 // N64 0x800F746C: state 0x6D, countering a strike with a timed R. The move:
 // - by counter_bits 0x2..0x200, 187, 189 ... 203 from slot_a's move set (the highest bit winning);
-// - else from slot 0x01, 183 or 184 at random;
-// - else 180 or the strong 181 (finisher_full_spirit_roll).
+// - else from its own slot: 183 or 184 at random with counter_bits 0x01, else 180 or the strong 181
+//   (finisher_full_spirit_roll).
 // Moves with record flag 0x1000000 (+0x1C) slide on the spot; the others run the paired move step. Events 0x2480.
 // No Mercy: state_64_counter_strike (0x800E9A54). The move record's flag word is at +0x1C (No Mercy +0x20);
 // state_move_step's second argument is 110 (No Mercy 101).
@@ -284,7 +284,7 @@ void state_6D_counter_strike(WrestlerCtx *ctx) {
         }
         wrestler_start_move(w, slot, move_id);
         wrestler_move_pos_to_pelvis(w);
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->state_step++;
         return;
     }

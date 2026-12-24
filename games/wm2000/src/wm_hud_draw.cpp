@@ -174,15 +174,15 @@ void hud_sprite_alloc(u32 sprite, u16 mode) {
 
 // N64 0x800E4684: sets a message quad's texture.
 // No Mercy: hud_msg_quad_set_texture (0x800DC75C).
-// - Calls texture_load where No Mercy calls texture_load_bind (texture_load + material_dl_build).
+// - Calls texture_load_bind, as No Mercy does (this game has no separate texture_load).
 // - No Mercy's hud_palette_strongest_channel and tex_header are written inline here (same behaviour).
 // Steps:
 // - Loads texture (u16 rec +4 + 1, rec +4) into the sprite.
 // - Picks the colour channel (0 red, 1 green, 2 blue: shifts from the s8 table 0x8014CC24) holding the highest 5-bit
 //   value in its 16-entry palette (+36, skipping 0xFFFF entries, ties keep the first).
 // - Stores the palette's brightest colour in rec +32..34 (hud_palette_brightest_rgb).
-// - Tints the palette by that channel and writes the textured header over the start of the sprite's per-frame
-//   list (+24).
+// - Turns the palette into intensity / alpha from that channel (tlut_channel_to_ia16) and writes the textured
+//   header over the start of the sprite's per-frame list (+24).
 void hud_msg_quad_set_texture(u32 sprite, u32 rec) {
     u16 file = mem_u16(rec + 4);
     texture_load_bind(sprite, (s16)(file + 1), (s16)file);
@@ -224,12 +224,13 @@ void hud_msg_quad_set_texture(u32 sprite, u32 rec) {
 // - Its screen node: 0x801581E8 + 220 n, kind 5, on the draw list, with view x ortho: guLookAtF eye
 //   (0, 240, -1) at (0, 240, 0) up (0, -1, 0) times guOrthoF 0-480 x 0-240, near -1, far 10; node +0x19 = 1.
 // - The node's entry is hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
+// No Mercy: hud_layout_init (0x800DCA68).
 void hud_layout_init() {
     for (u32 i = 0; i < 4; i++) {
         u32 quad = A_MSG_SLOTS + 36u * i;  // the quad record (No Mercy's A_MSG_SLOTS)
         mem_w16(quad + 8, 240);       // target x
         mem_w8(quad + 6, 0);          // frames left
-        mem_w16(quad + 4, 0);         // ? +4
+        mem_w16(quad + 4, 0);         // palette file id (its texture is the next file)
         mem_w32(quad + 12, 0);        // alpha 0.0f
         mem_wf32(quad + 16, 240.0f);  // x
         mem_w8(quad + 7, 0);          // target alpha

@@ -1972,8 +1972,8 @@ void state_71_running_target_move(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x8013B9E0: the running flying move (278) off the run to a corner: run_step until it takes off, then the flight
-// (aerial_step, special_move_kind 1). At the end the settle 0x30 with a hit, else special_move_land.
+// N64 0x8013B9E0: the running flying move (278) off a run at a side (not to a corner): run_step until it takes off,
+// then the flight (aerial_step, special_move_kind 1). At the end the settle 0x30 with a hit, else special_move_land.
 void state_78_running_move(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;

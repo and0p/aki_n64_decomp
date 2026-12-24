@@ -1,4 +1,5 @@
-// wt_main_model_nodes.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_model_nodes.cpp; checked against the
+// wt_main_model_nodes.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_model_nodes.cpp;
+// checked against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -54,8 +55,7 @@ void limb_shadows_free(u32 nodes, u32 parts) {
 //   (angle), translated to (-pt_a_world.x, height, pt_a_world.z).
 // No Mercy: limb_shadows_place (0x80015540). Here: a kind-0 node is skipped, not hidden, and there is no
 // shadows-built check (0x80076260); the height is not chosen by a model context, point_in_ring_area or the arena
-// floor but by point_in_ring_area (|x|, |z| < 280) and the y test; kind 1's point is (+48, +76, +80) and kind 3's
-// (+72, +76, +56); degrees by dividing by pi/180.
+// floor but by point_in_ring_area (|x|, |z| < 280) and the y test; degrees by dividing by pi/180.
 void limb_shadows_place(u32 nodes, s16 slot, f32 height_a, f32 height_b) {
     // sp180 / sp176: the far end (x, z), overwritten with dx / dz each placed node. A kind outside 1-4 reuses those
     // leftovers (the last placed node's dx / dz; uninitialised stack on the first, modelled as 0).

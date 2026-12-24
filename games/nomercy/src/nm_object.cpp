@@ -356,7 +356,7 @@ s32 object_hit_check(s32 obj) {
     d->hit_by = (u8)mem_s32(object + 0xC);
     d->hit_move_num = (s16)(5 * mem_s32(object + 4) + 111);
     d->hit_move_anim = 0;
-    d->hit_move_anim2 = 0;
+    d->hit_move_record_id = 0;
     d->hit_move = move_record_at(A_GENERIC_MOVES + 36u * (u32)(s32)d->hit_move_num);
     f64 dy = (f64)(mem_f32(object + 0x48) - d->pos.y);
     d->hit_move.reaction = (u8)(140.0 < dy ? 0 : (70.0 < dy ? 2 : 3));

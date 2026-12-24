@@ -7,7 +7,7 @@ Part of the WCW/nWo Revenge notes (index: `README.md`). Written as differences f
 
 From the archive (both games scanned with World Tour's mesh rule) and Revenge's `model_load`
 (`0x8000C91C`) and node builder (`0x8000BDD0`) next to World Tour's `model_load` /
-`model_build_nodes`.
+`model_nodes_build`.
 
 **Same formats and the same model structure:**
 

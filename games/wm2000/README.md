@@ -1,14 +1,14 @@
 # WWF WrestleMania 2000
 
-The decompilation of the match overlay (ovl_d, 900 functions), written by difference from the No Mercy
+The decompilation of the match overlay (ovl_d, 893 functions), written by difference from the No Mercy
 tree: every function was paired with its No Mercy counterpart, then written against WrestleMania 2000's
 own machine code. Checked against the machine code only; nothing here has been run against the game yet.
 
 ## The game
 
-- ROM: WWF WrestleMania 2000 (U) V1.2, SHA1 `d7d1fad473fef9b61fe5f8273c975ee7c603a51b`. V1.0 is not
-  used: of the 17,024 bytes that differ between the two, 14 are in ovl_d (1,462 in main, 1,048 in
-  ovl_a, 2,280 in ovl_c, the rest in the asset archive).
+- ROM: WWF WrestleMania 2000 (USA), V1.0, SHA1 `442d417a52ed672ca1a47e7261a5414debb1e27a`. The file going round as "V1.2"
+  (SHA1 `d7d1fad4…`) is not used: it is almost certainly an unofficial patch of V1.0. Its addresses are the
+  same, but it changes eight decompiled functions and breaks a line of one (`provenance/batch_review.md`, The ROM).
 - Match overlay ovl_d: text `0x800E1B90`-`0x8014C640`, data to `0x80153F10`, bss to `0x8016F170`, the
   overlay holding `rng_match`. ovl_a shares its address range.
 - 189 wrestler states (`0x8014CD00`, 170 handlers), 125 CPU AI modes (`0x8014D960`, 96 handlers), a
@@ -16,8 +16,9 @@ own machine code. Checked against the machine code only; nothing here has been r
 
 ## Status
 
-[STATUS.md](STATUS.md) has the generated counts. Set up 2026-12-11; all 900 overlay functions were
-decompiled and audited by 2026-12-12, then the main segment (`provenance/decomp_plan.md` records the batches
+[STATUS.md](STATUS.md) has the generated counts. Set up 2026-12-11; all overlay functions were
+decompiled and audited by 2026-12-12, then the main segment. Every function was reviewed again against its machine
+code on 2026-12-24 (`provenance/batch_review.md`: 566 findings, two behaviour fixes) (`provenance/decomp_plan.md` records the batches
 and open points; `provenance/decomp_log.md` and `provenance/main_decomp_log.md` the per-function notes).
 
 ## Layout
@@ -66,7 +67,7 @@ Specific to this tree:
 `states_and_modes.md` (every state and AI mode beside the No Mercy entry it lines up with). This game
 has no system notes of its own yet; No Mercy's describe the same engine.
 
-`provenance/` holds `decomp_plan.md` (the plan, batches and open points), `decomp_log.md` and
+`provenance/` holds `batch_review.md` (the review of 2026-12-24), `decomp_plan.md` (the plan, batches and open points), `decomp_log.md` and
 `main_decomp_log.md` (per-function notes, including each function's differences from No Mercy).
 
 ## Tools

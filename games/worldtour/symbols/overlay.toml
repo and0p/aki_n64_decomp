@@ -67,6 +67,7 @@ name = "wrestler_opponent_slot"
 proto = "s32 wrestler_opponent_slot(s16 slot)"
 desc = "Returns the opponent slot (Wrestler.opponent, s8 at +0x343) of wrestler `slot`."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A90FC, method = "decompiled against it (games/worldtour/src/wt_hud.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_hud.cpp"
 decompiled = "full"

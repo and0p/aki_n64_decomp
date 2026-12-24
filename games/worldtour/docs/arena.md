@@ -36,7 +36,7 @@ four arenas, and the ropes at rest; the 5 crowd copies are not placed yet.
 | 1014 | (257–278, 257–278), y 0–150 (+90) | the **ring post**, from the mat to 240 |
 | 985 | x ±500 at z = −500, y 0–90 | the **barrier** wall, one side |
 | 1000 | x ±500, z 280…500, y 0 | the **floor** between ring and barrier, one side |
-| 991 | x, z ±240, y 0 | an extra floor piece, only in the 2-wrestler build |
+| 991 | x, z ±240, y 0 (+500) | a flat piece high above the ring, only in the 2-wrestler build |
 
 The textures come from per-arena tables: ring set at `0x800E62C4 + 132` (5 palette numbers per
 arena), side pieces at `0x800E629C` / `0x800E62A4`, side palettes at `0x800E62AC` (different

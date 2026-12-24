@@ -4,7 +4,7 @@
 
 namespace wt {
 
-// N64 0x8009A900: sets the pause menu up at match load (it returns nothing; the name is from an older guess).
+// N64 0x8009A900: sets the pause menu up at match load.
 // - The screen node 0x800F01C0 (kind 5, with a display record, on the draw list) gets mtx_mul of a look-at
 //   (eye (0, 240, -1), at (0, 240, 0), up (0, -1, 0)) and an ortho 0-480 x 0-240, near -1, far 10, into +156;
 //   node +0x19 = 1; its display record is hidden (bit 0x80) with +0x24 -5000 and +0x20 100.
@@ -109,12 +109,12 @@ void pause_menu_init() {
 //   (0x800F01C0, +0x10).
 // Revenge: pause_menu_update (0x80099968). What differs:
 // - No pausing-player global is written; the index byte 0x800E6730 is stored back unchanged on entry.
-// - While the backdrop is still opening (pause_menu_backdrop returns 0) the confirm and cursor are cleared, the five
+// - While the backdrop is still opening (pause_menu_backdrop returns 0) the confirm and cursor are cleared, the four
 //   12-byte text records' first s16 at 0x800F0368 / 0374 / 0380 / 038C are set to -1 and the one of `player`
 //   (0x800F035C + 12 * player) to 0, and the menu is not built that frame.
-// - Five rows (0-4), not six; the selecting button is per row (u16 table 0x800E6710 indexed by the s16 at
-//   0x800F03B8 + 2 * row), not A alone. Row 0 returns 2, row 3 toggles the byte 0x80061FEE, row 4 the s16
-//   0x800EFE82, rows 1 / 2 open the confirm box on 2.
+// - Five rows (0-4), not six; the selecting button is looked up per row (u16 table 0x800E6710 indexed by the s16
+//   at 0x800F03B8 + 2 * row), but both its entries are A. Row 0 returns 2, row 3 toggles the byte 0x80061FEE,
+//   row 4 the s16 0x800EFE82, rows 1 / 2 open the confirm box on 2.
 // - Confirm accept: cursor + 2, match_abort_draw, g_match_result = 0, music volume from the saved byte 0x800E6738.
 // - Sounds 1040 (move) / 1026 (select) / 1041 (first frame shown), by sfx_play alone.
 // - Closed (player 0): the backdrop slides shut only when the byte 0x800E6734 is set; pause_menu_sprites's result is
@@ -150,7 +150,8 @@ s16 pause_menu_update(s32 player) {
                         mem_w16(A_PAUSE_CURSOR, (u16)(mem_s16(A_PAUSE_CURSOR) - 1));
                         if (mem_s16(A_PAUSE_CURSOR) < 0)
                             mem_w16(A_PAUSE_CURSOR, 4);
-                    } while (mem_s8(A_PAUSE_ROW_OFF + (s32)mem_s16(A_PAUSE_CURSOR)) < 0);  // row closed (Revenge A_PAUSE_ROW_OFF)
+                        // again while the row is closed (Revenge A_PAUSE_ROW_OFF)
+                    } while (mem_s8(A_PAUSE_ROW_OFF + (s32)mem_s16(A_PAUSE_CURSOR)) < 0);
                     host_sfx(1040);
                 }
                 if (mem_u16(pressed_at) & btn::DDown) {
@@ -162,7 +163,7 @@ s16 pause_menu_update(s32 player) {
                     host_sfx(1040);
                 }
                 s16 row = mem_s16(A_PAUSE_CURSOR);
-                // The row's select button: u16 table 0x800E6710 (0x8000 = A in its first entries) by the s16 at
+                // The row's select button: u16 table 0x800E6710 (two entries, both 0x8000 = A) by the s16 at
                 // 0x800F03B8[row].
                 u16 select_button = mem_u16(0x800E6710 + 2 * (s32)mem_s16(A_PAUSE_ROW_HINT + 2 * (s32)row));
                 if (mem_u16(pressed_at) & select_button) {
@@ -231,7 +232,7 @@ s16 pause_menu_update(s32 player) {
     u32 display = mem_u32(0x800F01D4);
     if (mem_u32(display) & node_display::Hidden) {
         // First frame shown: save the music volume, play at half of it, pause sound.
-        s32 volume = music_option_volume();
+        s32 volume = music_volume_get();
         mem_w8(A_PAUSE_SAVED_VOLUME, (u8)volume);
         music_volume_set((s8)(volume / 2));
         host_sfx(1041);
@@ -249,6 +250,7 @@ s16 pause_menu_update(s32 player) {
 // - `opening` 1: opens it a step (capped at 6, returns 1 once fully open).
 // - Otherwise: closes a step (floored at 0, returns 1 once shut).
 // - Returns 0 while moving.
+// Revenge: pause_menu_backdrop (0x80098960).
 s32 pause_menu_backdrop(u32 *dl, s16 opening) {
     u32 cur = *dl;
     s8 step = mem_s8(0x800E672C);  // backdrop open step
@@ -297,6 +299,7 @@ s32 pause_menu_backdrop(u32 *dl, s16 opening) {
 // - Confirm box open: text 8 (cursor row 1) or 9 is shown; texts 11 / 12 get palettes 1 / 0 (confirm 1) or 0 / 1;
 //   the text 0x800F0350 + 12 x (s16 0x800F03B8[0]) is shown.
 // - mode 1: hud_text_dl for the 13 item texts, the 2 at 0x800F0350 and the 4 at 0x800F0368.
+// Revenge: pause_menu_sprites (0x80098D54). Medium confidence.
 s32 pause_menu_sprites(u32 *dl, s16 mode) {
     for (u32 item = A_PAUSE_TEXTS; item < A_PAUSE_TEXTS_END; item += 12)
         mem_w16(item, (u16)text_palette::Hidden);
@@ -311,7 +314,8 @@ s32 pause_menu_sprites(u32 *dl, s16 mode) {
             mem_w16(0x800F03AE, 4);
         else
             mem_w16(0x800F03AE, 5);
-        for (s32 row = 0; row < 5; row++) {  // five rows (unrolled in the asm); row 4's text 0x800F03B0 is not written here
+        // five rows (unrolled in the asm); row 4's text 0x800F03B0 is not written here
+        for (s32 row = 0; row < 5; row++) {
             s16 text = mem_s16(A_PAUSE_ROW_TEXT + 2 * (u32)row);
             if (text < 0)
                 continue;

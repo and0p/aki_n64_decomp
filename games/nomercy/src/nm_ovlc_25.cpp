@@ -5,7 +5,7 @@
 // yet.
 #include "nm_ovlc_25.h"
 #include "nm_libultra.h"            // virt_to_phys
-#include "nm_main_attires.h"        // wrestler_roster_word, roster_block_lookup, attire_appearance_byte60
+#include "nm_main_attires.h"        // wrestler_roster_word, roster_block_lookup, attire_portrait_index
 #include "nm_main_text_objects.h"   // text_dl_tlut
 #include "nm_strings.h"             // string_get_a
 #include "nm_ovla_01.h"             // tab16_offsets_get, tab16_offsets_apply
@@ -66,7 +66,7 @@ enum : s32 {
     TEX_CURSOR_FRAME = 17795,  // the cursor frame (4-bit, drawn by ovlc_8011D894)
     TEX_TITLE_PANEL  = 17805,  // the three panels behind the focused title (kinds 0x8518 / 0x8519)
     TEX_PORTRAIT_FRAME = 17818,  // the frame around a holder's portrait
-    TEX_PORTRAIT_BASE = 17843,   // + attire_appearance_byte60: a wrestler's portrait
+    TEX_PORTRAIT_BASE = 17843,   // + attire_portrait_index: a wrestler's portrait
     TEX_BELT_ALT_B   = 17958,  // title 0's belt when the holder's roster block field 41 is set (guess: a variant)
     TEX_BELT_ALT_A   = 17959,  // title 0's belt when the holder's roster word is 2
     TEX_BELT_LABEL   = 17961,  // drawn under the belt (kind 0x8518)
@@ -250,7 +250,7 @@ void menu_sparkle_draw(u32 *dl, u32 item, s32 slot) {
 //      fill (255, 0, 0) of `percent` units from vertex 8's x, texture 17962 over vertices 10 / 11 and the number
 //      percent * 10 (text flags 176, centred, width 48) over vertices 12 / 13.
 //  0x851A: the holders' portraits (two for title 1, the tag title; one otherwise): per holder, frame texture 17818
-//    (TLUT 3, alpha / 2, mode 2) over its rectangle grown by 6, then the portrait 17843 + attire_appearance_byte60
+//    (TLUT 3, alpha / 2, mode 2) over its rectangle grown by 6, then the portrait 17843 + attire_portrait_index
 //    over the rectangle. Rectangle = vertices (0, 1) for one holder; (2, 3) and (4, 5) for two.
 //  0x851B: the holders' names (string_get_a of the holder's roster word and attire; text flags 48), centred in the
 //    same rectangles (span_fit_center to vertex b's +4 width), drawn by ovlc_8011CE80.
@@ -293,7 +293,7 @@ void champ_title_item_draw(u32 *dl, u32 item, s32 param) {
                 const s32 attire = h == 0 ? mem_u8(rec + 4) : mem_u8(rec + 5);
                 s32 va, vb;  // the rectangle's corner vertices
                 if (kind == 0x851A) {
-                    const s32 tex = (s8)attire_appearance_byte60(roster & 0xFFFF, attire) + TEX_PORTRAIT_BASE;  // s7
+                    const s32 tex = (s8)attire_portrait_index(roster & 0xFFFF, attire) + TEX_PORTRAIT_BASE;  // s7
                     if (holders == 1) {
                         va = 0;
                         vb = 1;

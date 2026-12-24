@@ -20,7 +20,7 @@ inline u32 pair_rec(s32 slot) { return A_GRAPPLE_PAIRS + 24u * (u32)slot; }
 // N64 0x800EC7D8: the variant of a move for this defender: move_num + 1-4, the 2-bit entry for the move's
 // animation number in the table of the defender's build (0x80090BA0, 720 bytes each, attrs +1).
 s32 move_anim_offset(const Wrestler *w, const Wrestler *d, s32 move) {
-    s32 anim_num = move ? mem_s16(A_MOVE_RECORD_IDS + 1096u * (u32)w->slot + 2u * (u32)move) : w->move_anim2;
+    s32 anim_num = move ? mem_s16(A_MOVE_RECORD_IDS + 1096u * (u32)w->slot + 2u * (u32)move) : w->move_record_id;
     if (!move)
         move = w->move_num;
     s32 build = mem_s8(d->attrs + 1);
@@ -284,7 +284,7 @@ s32 lockup_slide_in_defender(Wrestler *w, const Wrestler *att) {
 //   units a frame away from it (until the attacker's back is to it), the attacker going round the
 //   opponent. The attacker is placed at the pair distance from the opponent first.
 // - Across the ropes (0x600): the d-pad along the rope moves both 2 units along it, either way.
-// Both kept in bounds at scale 4; in a lock-up dpad_held keeps the result.
+// Both kept in bounds at scale 4; in a lock-up wall_dirs keeps the result.
 void grapple_walk(WrestlerCtx *ctx, u32 pair) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -323,7 +323,7 @@ void grapple_walk(WrestlerCtx *ctx, u32 pair) {
         vec_from_angle(w->facing, along, &step);
         wrestler_translate(w, &step);
         wrestler_translate(o, &step);
-        w->dpad_held = keep_in_bounds_pair(w, o, nullptr, 4.0f, 0xFFFFE);
+        w->wall_dirs = keep_in_bounds_pair(w, o, nullptr, 4.0f, 0xFFFFE);
         return;
     }
     if (!(flags & (flags78::DefenderOnApron | flags78::AttackerOnApron)))
@@ -1494,7 +1494,7 @@ void state_52_grapple_defender(WrestlerCtx *ctx) {
         return;
     case 2: {
         if (a->flags78 & flags78::Lockup)
-            w->dpad_held = keep_in_bounds_pair(w, a, nullptr, 4.0f, 0xFFFFE);
+            w->wall_dirs = keep_in_bounds_pair(w, a, nullptr, 4.0f, 0xFFFFE);
         grapple_defender_input(w, a, ctx->pressed);
         w->count_timer = (u16)(w->count_timer + 1);
         if (a->state_flags & 1) {

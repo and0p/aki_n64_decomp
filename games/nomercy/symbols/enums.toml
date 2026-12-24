@@ -739,7 +739,7 @@ desc = "Wrestler.end_flags (+0x94): how this wrestler lost a fall (or, for LastS
 name = "Out"
 value = 0x1
 desc = "out of the fall: has lost a fall (leaves the ring; the AI and others skip it)"
-basis = "match_record_fall / tag_partner_takes_over set it on losers; match_end's rule-0x80000 branch sets it; run_in_check clears it; many skip-if-out tests"
+basis = "match_record_fall / wrestler_out_ends_match set it on losers; match_end's rule-0x80000 branch sets it; run_in_check clears it; many skip-if-out tests"
 
 [[enum.value]]
 name = "OutSettled"
@@ -1152,7 +1152,7 @@ basis = "asm ori 0x140 / 0x180 / 0x540 / 0x580 sites; nm_strike.cpp 908 (inc = 2
 [[enum.value]]
 name = "RearHold"
 value = 0x200
-desc = "Set with Holding / Held off the apron by the hold-from-behind pair (state_7F_rear_hold 0x240, state_80_rear_held 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it.; was RearLift until 2026-12-21"
+desc = "Set with Holding / Held off the apron by the hold-from-behind pair (state_7F_rear_hold 0x240, state_80_rear_held 0x280). A wrestler in a hold is not struck or grabbed unless this bit is set; hit_candidates kind 20 excludes it; the referee-slot C-left ignores holds with it.; was RearHold until 2026-12-21"
 basis = "nm_grapple.cpp 2352/2445 and 905; nm_strike.cpp 1108/1514; nm_run.cpp 505; nm_stand.cpp 744."
 
 [[enum.value]]
@@ -1338,7 +1338,7 @@ basis = "strike_dq_check sets it on the struck wrestler (dq_victim); tested with
 [[enum.value]]
 name = "AltDamage"
 value = 0x4000
-desc = "The last hit used the move's alternate damage (hit_move.move_check matched hit_move_anim2_prev); a hit while down then resets the time down in full."
+desc = "The last hit used the move's alternate damage (hit_move.move_check matched hit_move_record_id_prev); a hit while down then resets the time down in full."
 basis = "apply_damage clears / sets it; state_63_hit_while_down: escape_time anew with it, else escape - 15."
 
 [[enum.value]]
@@ -1993,7 +1993,7 @@ basis = "Ironman category sets it; fall_count_add path in nm_frame 963-1068 / nm
 name = "Survival"
 value = 0x100000
 desc = "Survival run: slot 0's (the player's) fall ends it"
-basis = "only the Survival category (0x20) sets it; tag_partner_takes_over / elimination_record end on slot 0's fall, nm_hud 239 and match_winner_theme_track (nm_match 355) the loss text/music, camera mask, crowd fx (nm_main_arena_fx, which misnamed it RULE_LADDER)"
+basis = "only the Survival category (0x20) sets it; wrestler_out_ends_match / elimination_record end on slot 0's fall, nm_hud 239 and match_winner_theme_track (nm_match 355) the loss text/music, camera mask, crowd fx (nm_main_arena_fx, which misnamed it RULE_LADDER)"
 
 [[enum.value]]
 name = "NoAreaChange"
@@ -2155,7 +2155,7 @@ basis = "set by menu_frame's exit -6 (nm_ovlc_03); wrestler_tick skips pad reads
 name = "LineUps"
 value = 0x4000000
 desc = "elimination with line-ups (team_end / team_member from A_LINEUP_SIZE)"
-basis = "match_load: cleared, then set when Elimination and A_LINEUP_SIZE[0] != 0; falls_left, elimination_record, tag_partner_takes_over."
+basis = "match_load: cleared, then set when Elimination and A_LINEUP_SIZE[0] != 0; falls_left, elimination_record, wrestler_out_ends_match."
 
 [[enum.value]]
 name = "Headless"
@@ -2293,7 +2293,7 @@ desc = "Wrestler.flags_f1 (+0xF1): run-in / elimination entrant state; zeroed at
 name = "NextEntrantPending"
 value = 0x1
 desc = "eliminated with another entrant still to come in from this slot"
-basis = "set when elimination_record is true after a fall; run_in_check re-enters the slot (RunIn) and clears it; counted as still in by tag_partner_takes_over; AI and input ignore such a wrestler"
+basis = "set when elimination_record is true after a fall; run_in_check re-enters the slot (RunIn) and clears it; counted as still in by wrestler_out_ends_match; AI and input ignore such a wrestler"
 
 [[enum.value]]
 name = "FreshRunIn"
@@ -2305,7 +2305,7 @@ basis = "match load sets flags_f1 = 2 with flags_e9 = 2; the run-in step sets it
 name = "LastEntrant"
 value = 0x4
 desc = "the team's last entrant is in"
-basis = "elimination_record sets it for the last team member; tag_partner_takes_over counts it; set at match start for one-member lineups"
+basis = "elimination_record sets it for the last team member; wrestler_out_ends_match counts it; set at match start for one-member lineups"
 
 [[enum.value]]
 name = "AllyRanIn"
@@ -2785,7 +2785,7 @@ basis = "match_record_fall; slot_match_outcome / title_winner_find"
 name = "MatchOver"
 value = 0x400
 desc = "this fall decides the match: hud_result_message then shows the final result and sets A_RESULT_SHOWN / A_PLAY_LOCK, match_record_fall copies the DQ / elimination record and the bleeding bits"
-basis = "added by match_end when tag_partner_takes_over ends it, by match_result's decisive results (0x80400, 0x1400 ...), match_abort_draw 0x1400; read in match_record_fall and hud_result_message"
+basis = "added by match_end when wrestler_out_ends_match ends it, by match_result's decisive results (0x80400, 0x1400 ...), match_abort_draw 0x1400; read in match_record_fall and hud_result_message"
 
 [[enum.value]]
 name = "LastStanding"

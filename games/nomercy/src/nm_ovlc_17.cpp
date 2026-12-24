@@ -3,7 +3,7 @@
 // backdrop layers every screen draws (by layer kind), and the Survival results page (screen 24). Static decomp from the
 // asm (ovl_c IDA build); nothing calls these yet.
 #include "nm_ovlc_17.h"
-#include "nm_main_attires.h"  // extra_name_ptr, attire_appearance_byte60
+#include "nm_main_attires.h"  // extra_name_ptr, attire_portrait_index
 #include "nm_strings.h"       // string_get_a
 #include "nm_ovla_03.h"       // text_draw_fit
 #include "nm_ovla_06.h"       // tex_fetch_split
@@ -244,7 +244,7 @@ void menu_backdrop_draw(u32 *dl, s32 kind, s32 screen) {
 // N64 0x8011A250: the Survival results page (screen 24, after menu_backdrop_draw kinds 2 and 3). Render mode
 // 0x00504240, combiner 0xFC5196A3 / 0x112CFE7F, prim 0xFF; "RESULT" centred on (130, 75) (at most 90 x 18) and the
 // wrestler's name string_get_a(u16 0x800A403A, s8 0x800A895B) on (140, 110) (140 x 18), both text flags 0x8030; the
-// portrait image 17843 + (s8)attire_appearance_byte60(roster, attire) over (105, 140)-(165, 180). Then, flags 48:
+// portrait image 17843 + (s8)attire_portrait_index(roster, attire) over (105, 140)-(165, 180). Then, flags 48:
 // "Time" at (250, 80) and H:MM:SS from fall 0's s16 minutes 0x800A84C0 (/ 60 and % 60, two digits each, at 320 / 350)
 // and seconds 0x800A84C2 (at 380), with ":" at 335 / 365; "Marks" (250, 95) and the number s32 0x8015829C at 350;
 // "Pin Fall", "Submit", "TKO", "LOSE" at y 110 / 125 / 140 / 155 with the u8 counts 0x800A3DCC-CF at x 350; image
@@ -270,7 +270,7 @@ void survival_results_draw(u32 *dl) {
     const s32 losses = mem_u8(A_A3DCC + 3);     // sp+68
 
     text_draw_fit(&p, (s32)string_get_a(roster, attire), 140, 110, 255, 0x8030, 140, 18);
-    ovlc_80114294(&p, (u16)((s8)attire_appearance_byte60(roster, attire) + 17843), 105, 140, 165, 180, 255);
+    ovlc_80114294(&p, (u16)((s8)attire_portrait_index(roster, attire) + 17843), 105, 140, 165, 180, 255);
     text_draw_fit(&p, (s32)S_TIME, 250, 80, 255, 48, 60, 15);
     text_draw_fit(&p, two_digits(hh), 320, 80, 255, 48, 30, 15);
     text_draw_fit(&p, (s32)S_COLON, 335, 80, 255, 48, 20, 15);

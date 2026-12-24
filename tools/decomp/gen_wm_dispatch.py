@@ -1,16 +1,16 @@
-"""Write games/wm2000/src/wm_states.cpp: state_handler(), the dispatch through g_state_handlers (0x8014CD00, 189 entries).
+"""Write games/<id>/src/<prefix>_states.cpp: state_handler(), the dispatch through g_state_handlers.
 
-    py tools/decomp/gen_wm_dispatch.py [--check] [--modes]
+    py tools/decomp/gen_wm_dispatch.py [--game wm2000|revenge|vpw2|worldtour] [--check] [--modes]
 
-WrestleMania 2000's wrestler_update calls the state handler through the table g_state_handlers with no argument
-(wm_wrestler.cpp). No Mercy's games/nomercy/src/nm_states.cpp is the same switch, written by hand; here it is generated:
-the table is read from the IDA build's flat image (_local/ida_wm2000/wm2000_ovl_d.bin, based at 0x80000000) and each
-entry is matched to the decompiled function whose `// N64 0x........` line gives that address (games/wm2000/src/*.cpp). An
-entry with no decompiled function stops at WM_UNDECOMPILED, naming the state and the address. Rerun after decompiling or
-renaming a handler; --check exits 1 when the file is not what it would write (for CTest).
+The default game is wm2000. wrestler_update calls the state handler through the table g_state_handlers (VPW2 passes the
+WrestlerCtx, the others nothing). No Mercy's games/nomercy/src/nm_states.cpp is the same switch, written by hand; here it
+is generated: the table is read from the IDA build's flat image (_local/ida_<id>/, based at 0x80000000) and each entry is
+matched to the decompiled function whose `// N64 0x........` line gives that address (games/<id>/src/*.cpp). An entry with
+no decompiled function stops at XX_UNDECOMPILED, naming the state and the address. Rerun after decompiling or renaming a
+handler; --check exits 1 when the file is not what it would write (for CTest).
 
---modes prints the same match for the AI mode table g_ai_modes (0x8014D960, 125 entries) without writing anything:
-wm_ai.cpp's ai_mode_run is still the empty switch.
+--modes prints the same match for the AI mode table g_ai_modes without writing anything; ai_mode_run in <prefix>_ai.cpp is
+that switch, written by hand.
 """
 import glob
 import os
@@ -19,21 +19,29 @@ import struct
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-IMAGE = os.path.join(REPO, "_local", "ida_wm2000", "wm2000_ovl_d.bin")
-SRC = os.path.join(REPO, "games", "wm2000", "src")
-OUT = os.path.join(SRC, "wm_states.cpp")
-STATES = (0x8014CD00, 189)
-MODES = (0x8014D960, 125)
+# prefix, image, g_state_handlers, g_ai_modes (address, entries), the handlers' parameter
+GAMES = {
+    "wm2000": ("wm", "wm2000_ovl_d.bin", (0x8014CD00, 189), (0x8014D960, 125), ""),
+    "revenge": ("rv", "revenge_ovl_b.bin", (0x800E2FF0, 146), (0x800E3660, 62), ""),
+    "worldtour": ("wt", "worldtour_ovl_b.bin", (0x800E723C, 120), None, ""),
+    "vpw2": ("vp", "vpw2_ovl_d.bin", (0x80152130, 179), (0x80152E20, 136), "WrestlerCtx *"),
+}
+GAME = sys.argv[sys.argv.index("--game") + 1] if "--game" in sys.argv else "wm2000"
+PREFIX, IMAGE_NAME, STATES, MODES, PARAM = GAMES[GAME]
+NAMESPACE = "wt" if GAME == "worldtour" else GAME
+IMAGE = os.path.join(REPO, "_local", "ida_" + GAME, IMAGE_NAME)
+SRC = os.path.join(REPO, "games", GAME, "src")
+OUT = os.path.join(SRC, PREFIX + "_states.cpp")
 
 N64_LINE = re.compile(r"^// N64 0x([0-9A-Fa-f]{8})\b")
-DEF_LINE = re.compile(r"^(?:static\s+)?[A-Za-z_][\w:<>\s\*&]*?\b([A-Za-z_]\w*)\s*\(([^;]*)$")
+DEF_LINE = re.compile(r"^(?:static\s+)?[A-Za-z_][\w:<>\s\*&]*?\b([A-Za-z_]\w*)\s*\(([^()]*)\)\s*(?:\{|$)")
 
 
 def ported_functions():
     """N64 address -> (name, parameter text) of each decompiled function (the definition after its `// N64` line)."""
     out = {}
     for path in sorted(glob.glob(os.path.join(SRC, "*.cpp"))):
-        if os.path.basename(path) == "wm_states.cpp":
+        if os.path.basename(path) == PREFIX + "_states.cpp":
             continue
         with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines()
@@ -46,17 +54,16 @@ def ported_functions():
             if pending is None or line.startswith("//") or not line.strip():
                 continue
             d = DEF_LINE.match(line)
-            if d and line.rstrip().endswith("{"):
-                params = d.group(2).rsplit(")", 1)[0].strip()
-                out.setdefault(pending, (d.group(1), params))
+            if d:
+                out.setdefault(pending, (d.group(1), d.group(2).strip()))
             pending = None
     return out
 
 
 def state_names():
-    """State number -> state:: name from wm_state_ids.h."""
+    """State number -> state:: name from <prefix>_state_ids.h."""
     names = {}
-    with open(os.path.join(SRC, "wm_state_ids.h"), encoding="utf-8") as f:
+    with open(os.path.join(SRC, PREFIX + "_state_ids.h"), encoding="utf-8") as f:
         for name, value in re.findall(r"^\s*([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]+|\d+)\s*,", f.read(), re.M):
             names.setdefault(int(value, 0), name)
     return names
@@ -72,23 +79,27 @@ def render():
     funcs = ported_functions()
     names = state_names()
     entries = table(*STATES)
+    up = PREFIX.upper()
     lines = [
-        "// Generated by tools/decomp/gen_wm_dispatch.py from g_state_handlers (0x8014CD00, 189 entries) and the `// N64`",
-        "// lines of games/wm2000/src: do not edit. state_handler() is the table wrestler_update calls through (no argument,",
-        "// wm_wrestler.cpp); No Mercy's nm_states.cpp is the same switch. A state whose handler is not decompiled stops at",
-        "// WM_UNDECOMPILED, naming it.",
-        '#include "wm_funcs.h"',
+        "// Generated by tools/decomp/gen_wm_dispatch.py from g_state_handlers (0x%08X, %d entries) and the `// N64`" % STATES,
+        "// lines of games/%s/src: do not edit. state_handler() is the table wrestler_update calls through (%s," % (
+            GAME, "with the context" if PARAM else "no argument"),
+        "// %s_wrestler.cpp); No Mercy's nm_states.cpp is the same switch. A state whose handler is not decompiled stops at"
+        % PREFIX,
+        "// %s_UNDECOMPILED, naming it." % up,
+        '#include "%s_funcs.h"' % PREFIX,
         "",
-        "namespace wm2000 {",
+        "namespace %s {" % NAMESPACE,
         "",
         "namespace {",
         "",
-        "void state_unported() { WM_UNDECOMPILED(\"a state handler not decompiled (g_state_handlers, A_STATE_HANDLERS)\"); }",
+        "void state_unported(%s) { %s_UNDECOMPILED(\"a state handler not decompiled (g_state_handlers, A_STATE_HANDLERS)\"); }"
+        % (PARAM, up),
         "",
         "}  // namespace",
         "",
         "// No N64 address: g_state_handlers[state] (A_STATE_HANDLERS).",
-        "void (*state_handler(s32 state))() {",
+        "void (*state_handler(s32 state))(%s) {" % PARAM,
         "    switch (state) {",
     ]
     missing, bad_sig = [], []
@@ -98,7 +109,7 @@ def render():
         if f is None:
             missing.append((i, a))
             lines.append("    case %s: return state_unported;  // 0x%08X: not decompiled" % (label, a))
-        elif f[1] not in ("", "void"):
+        elif not (re.match(r"(const )?WrestlerCtx \*", f[1]) and "," not in f[1] if PARAM else f[1] in ("", "void")):
             bad_sig.append((i, a, f))
             lines.append("    case %s: return state_unported;  // 0x%08X: %s(%s) takes arguments" % (label, a, f[0], f[1]))
         else:
@@ -109,7 +120,7 @@ def render():
         "    return state_unported;  // past the table: the original jumps through whatever word follows it",
         "}",
         "",
-        "}  // namespace wm2000",
+        "}  // namespace %s" % NAMESPACE,
         "",
     ]
     return "\n".join(lines), missing, bad_sig

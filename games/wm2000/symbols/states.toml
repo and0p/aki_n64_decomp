@@ -28,7 +28,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800EF228
 name = "state_02_apron_corner_walk"
-desc = "State 0x02: going round the corner: on the apron 5685 / 5686 by direction, off it 6490 / 6491 (mode 14, 3 spirit); then the animation's events, keeping ring_zone = dir and facing the side's angle at the ropes. No Mercy has only the apron path."
+desc = "State 0x02: going round the corner: on the apron 5685 / 5686 by direction, off it 6490 / 6491 (mode 14, 3 spirit); then the animation's events, on the cage wall (flags40 0x80) keeping ring_zone = dir and facing the side's angle. No Mercy has only the apron path."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010E550, method = "decompiled against it (games/wm2000/src/wm_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -62,15 +62,16 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800EF398
-name = "state_05_hit_by_runner"
-desc = "State 0x05 handler, hit by a runner: only passes the context block to its worker 0x8011D7A8."
+name = "state_05_runner_bump"
+desc = "State 0x05 handler, the runner's own bump: only passes the context block to its worker 0x8011D7A8."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8010FB2C, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8010FB2C, method = "table line-up, the functions paired by call graph (score 1.21)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_05_hit_by_runner", "likely", "call graph (score 1.21)"]
-proto = "void state_05_hit_by_runner()"
+src_match = ["state_05_runner_bump", "likely", "call graph (score 1.21)"]
+proto = "void state_05_runner_bump()"
 decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
+notes = "Renamed from state_05_hit_by_runner (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800EF3B8
@@ -87,7 +88,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800EF3D8
 name = "state_07_running_shoulder_block"
-desc = "State 0x07 handler (the running strike): only passes the context block to its body at 0x8013005C (moves 200 / 204, as No Mercy's handler)."
+desc = "State 0x07 handler (the running strike): only passes the context block to its body at 0x8013005C (moves 192 / 196, or 200 / 204 at an opponent in or whipped towards a corner, as No Mercy's handler)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80122D24, method = "table line-up, the functions paired by call graph (score 1.01)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -99,8 +100,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800EF3F8
 name = "state_08_running_weapon_strike"
-desc = "State 0x08, B while running with a weapon: passes the context block to its body (0x80131A54), which plays 6252 / 6256 with generic move 41 / 42, tests the weapon-tip hit (kind 3) and lands it with strike flags 0x400. Unlike No Mercy the animation does not depend on a weapon family."
+desc = "State 0x08, B while running with a weapon: passes the context block to its body (0x80131A54), which plays 6252 / 6256 with generic move 41 / 42, tests the held weapon's hit (kind 3) and lands it with strike flags 0x400. Unlike No Mercy the animation does not depend on a weapon family."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801240F4, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_08_running_weapon_strike()"
 decomp = "games/wm2000/src/wm_run.cpp"
@@ -158,6 +160,7 @@ addr = 0x800EF524
 name = "state_0D_shove_at_wall_attacker"
 desc = "States 0x0D / 0x0F, the attacker's side of the shove: passes the context block to its body (0x801297B0), which carries the opponent along a 15-frame step at the distance it had at the start. WrestleMania 2000 has none of No Mercy's place / table logic."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8011B5B0, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_0D_shove_at_wall_attacker()"
 decomp = "games/wm2000/src/wm_run.cpp"
@@ -226,19 +229,20 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800EF5E4
-name = "state_15_run_into_corner"
-desc = "Handler of states 0x15 and 0x16, a whipped runner hitting a side or corner on the floor: only passes the context block to its worker 0x8011C4E4."
+name = "state_15_run_into_wall"
+desc = "Handler of states 0x15 and 0x16, a whipped runner on the floor hitting a ring side (0x15) or the barrier (0x16): only passes the context block to its worker 0x8011C4E4."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E6424, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_15_run_into_corner()"
+proto = "void state_15_run_into_wall()"
 decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
+notes = "Renamed from state_15_run_into_corner (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800EF604
 name = "state_17_run_knockout_fall"
-desc = "State 0x17 handler, a whipped runner falling over the ring steps on the floor: only passes the context block to its worker 0x8011C714 (animation 6344, events 3018)."
+desc = "State 0x17 handler, a whipped runner on the floor knocked out by hitting the ring near one of its outer corners: only passes the context block to its worker 0x8011C714 (animation 6344, events 3018)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010E9AC, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -285,7 +289,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800EF684
 name = "state_1B_taunt"
-desc = "State 0x1B: taunts, the apron wait and the winner's post-match pose; at a taunt's end it may keep a downed opponent down (taunt_stir_check) and returns to standing."
+desc = "State 0x1B: taunts, on the apron too (move 234), and the winner's post-match pose; at a taunt's end it may make a downed opponent get up at once (taunt_stir_check) and returns to standing."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E67F0, method = "table line-up, the functions paired by call graph (score 1.31)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -309,8 +313,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800F0268
 name = "state_1D_ducking_runner"
-desc = "State 0x1D, L at a runner: plays 5813 (5814 with a C button), marks state_counter bit 0 inside the record's window and sends a runner it touches (state 3 step 2) into 0x1E; past the window it slides at 4.0."
+desc = "State 0x1D, L at a runner: plays 5813 (5814 with the d-pad held), marks state_counter bit 0 inside the record's window and sends a runner it touches (state 3 step 2) into 0x1E; past the window it slides at 4.0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E7498, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_1D_ducking_runner()"
 decomp = "games/wm2000/src/wm_run.cpp"
@@ -322,6 +327,7 @@ addr = 0x800F0414
 name = "state_1E_runner_hop_over"
 desc = "State 0x1E, the runner going over someone ducking (0x1D): drops the weapon, plays 5816 with flags86 0x1A0 and generic move 43, takes the hit, then at the end goes back to the run (state 3 step 2)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E7658, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_1E_runner_hop_over()"
 decomp = "games/wm2000/src/wm_run.cpp"
@@ -368,7 +374,7 @@ decompiled = "full"
 addr = 0x800F05BC
 name = "state_24_strike_at_runner"
 notes = "Renamed from state_24_strike_at_returning_whipped_runner (2026-12-20): the setter needs only a running opponent, whipped or not."
-desc = "Handler of state 0x24, the strike at a whipped opponent coming back: a wrapper passing the context block to its body at 0x80130FE8 (move 205, strike_land with 4, as No Mercy's)."
+desc = "Handler of state 0x24, the strike at a runner coming head-on, whipped or not: a wrapper passing the context block to its body at 0x80130FE8 (move 205, strike_land with 4, as No Mercy's)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8012394C, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -390,8 +396,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800F05FC
 name = "state_26_weapon_swing_light"
-desc = "States 0x26 / 0x27, a light / hard swing of the held weapon: passes the context block to its body (0x801317EC), which plays 6249 / 6253 (+1 for 0x27), tests the weapon-tip hit (kind 3) and lands it with strike flags 0x200. The animation does not depend on a weapon family as in No Mercy."
+desc = "States 0x26 / 0x27, a light / hard swing of the held weapon: passes the context block to its body (0x801317EC), which plays 6249 / 6253 (+1 for 0x27), tests the weapon hit (kind 3, its centre and half length) and lands it with strike flags 0x200. The animation does not depend on a weapon family as in No Mercy."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123FDC, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_26_weapon_swing_light()"
 decomp = "games/wm2000/src/wm_strike.cpp"
@@ -483,6 +490,7 @@ addr = 0x800F0A28
 name = "state_32_bleeding_stagger"
 desc = "State 0x32, staggering from a blow that made the wrestler bleed: marks the bled bit and the blood stamp, plays the reaction (or the lying pose's anim, then the get-up), and with first blood sounds the bell and sets end_flags 0xC0 on the last frame."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E7AD4, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_32_bleeding_stagger()"
 decomp = "games/wm2000/src/wm_strike.cpp"
@@ -492,7 +500,7 @@ notes = "Renamed from state_32 (2026-12-12): checked against this game's code."
 [[func]]
 addr = 0x800F0BEC
 name = "state_33_settle_after_animation"
-desc = "State 0x33 handler, the settle after an animation: step 0 takes the anim player's end pose and plays its idle (apron, weapon, cage and lying variants), step 1 picks the next state from that pose (stand, crouch 0x51, get-up 0x52, off-balance, dazed, turnbuckle perch, ...). Unlike No Mercy there is no ladder check and only poses 0-12 have cases, with no get-up choice or count_timer."
+desc = "State 0x33 handler, the settle after an animation: step 0 takes the anim player's end pose and plays its idle (apron, weapon, cage and lying variants), step 1 picks the next state from that pose (stand, crouch 0x51, get-up 0x52, off-balance, dazed, turnbuckle perch, ...). Unlike No Mercy there is no ladder check and only poses 0-12 have cases of their own, and pose 2 always goes to the crouch, with no get-up choice or count_timer; the lying poses (20-47) choose get-up or crouch by flags8a 0x10, as there."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E7CA0, method = "table line-up, the functions paired by call graph (score 1.13)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -504,7 +512,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F0E90
 name = "state_34_lying_down"
-desc = "State 0x34, lying down after a knockdown: sets the time down, may roll a stay-down, plays the lying animation for the end pose, then gets up (0x52) or rolls out (0x9D) when the time runs out. Unlike No Mercy, no pause for the opponent's taunt and no Beaten test in the stay-down roll."
+desc = "State 0x34, lying down after a knockdown: sets the time down, may roll to get up at once, plays the lying animation for the end pose, then gets up (0x52) or rolls out (0x9D) when the time runs out. Unlike No Mercy, no pause for the opponent's taunt and no Beaten test in that roll."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E7FC0, method = "table line-up, the functions paired by call graph (score 1.35)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -516,7 +524,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F1368
 name = "state_35_dazed"
-desc = "State 0x35, dazed on its feet after a dazed get-up or an animation that ends in pose 4: the dazed idle (or leaning on the ropes on the apron), walkable and timed-pressable, until recover_tick or the match's end wakes it (6295 / 6297)."
+desc = "State 0x35, dazed on its feet after a dazed get-up or an animation that ends in pose 4: the dazed idle (or leaning on the ropes on the apron), walkable and timed-pressable, until recover_tick, or the match's end when it won the fall (end_flags 0x04), wakes it (6295 / 6297)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E848C, method = "table line-up, the functions paired by call graph (score 1.10)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -528,7 +536,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F156C
 name = "state_36_off_balance"
-desc = "State 0x36 handler: a wrestler thrown off balance after being countered slides, stays in bounds and tracks timed presses while playing 6300 then 6301, then stands. Same as No Mercy's 0x33 apart from the animation numbers."
+desc = "State 0x36 handler: a wrestler left off balance by an animation that ends in end pose 3 slides, stays in bounds and tracks timed presses while playing 6300 then 6301, then stands. Same as No Mercy's 0x33 apart from the animation numbers."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E866C, method = "table line-up, the functions paired by call graph (score 1.15)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -552,7 +560,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F1684
 name = "state_38_knocked_back"
-desc = "Handler of state 0x38, knocked back by a strike: takes the damage (unless hit_flags 0x20000), plays the stagger by hit_flags, slides, and against a ring wall goes over the ropes (0x7B) or slumps into a free corner (0x18). No wall animation, rope drape or cage-wall branch as in No Mercy."
+desc = "Handler of state 0x38, knocked back by a strike: takes the damage (unless hit_flags 0x20000), plays the stagger by hit_flags, slides, and against a ring wall goes over the ropes (0x7B) or slumps into a free corner (0x18). 6545 is the animation into the cage wall (hit_flags 0x400000). No wall sound, rope drape or raised-place edge branch as in No Mercy."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E873C, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -565,9 +573,9 @@ addr = 0x800F18E4
 name = "state_39_flip_downed_opponent_attacker"
 desc = "State 0x39 handler, stepping beside a downed opponent to flip it over: passes the context block to its body (0x8011FBD0)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80111AF0, method = "table line-up, the functions paired by call graph (score 1.30)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80111AF0, method = "decompiled against it (games/wm2000/src/wm_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_36_cover_approach", "likely", "call graph (score 1.30)"]
+src_match = ["state_36_off_balance", "likely", "call graph (score 1.30)"]
 proto = "void state_39_flip_downed_opponent_attacker()"
 decomp = "games/wm2000/src/wm_down.cpp"
 decompiled = "full"
@@ -679,7 +687,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F1A24
 name = "state_43_yank_down_attacker"
-desc = "Handler of state 0x43, yanking an opponent down from the turnbuckle: passes the context block to its body 0x8011C460."
+desc = "Handler of state 0x43, yanking down an opponent hung upside down in the corner: passes the context block to its body 0x8011C460."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010E928, method = "decompiled against it (games/wm2000/src/wm_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -822,7 +830,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F1BA4
 name = "state_4F_blocking"
-desc = "State 0x4F handler: holding R to block, turning toward the opponent until R is released, with the caught kick (5938) and a hit through the block (move_event 68) as steps 3 and 4. Unlike No Mercy the slide and bounds run every step and there are no ladder steps."
+desc = "State 0x4F handler: holding R to block, turning toward the opponent until R is released, with a dive stopped by the block (set by dive_counter; 5938) and its end (move_event 68: the blocker takes the damage of generic move 2) as steps 3 and 4. Unlike No Mercy the slide and bounds run every step and there are no ladder steps."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E8A70, method = "table line-up, the functions paired by call graph (score 1.29)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -845,7 +853,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F1F90
 name = "state_51_crouch_after_get_up"
-desc = "Handler of state 0x51, the attacker's get-up after a grapple move (into a ready crouch with a one-frame window to start a ground grapple on a downed opponent or taunt, else standing turned to the opponent): passes the context block to its body 0x8014AAE8."
+desc = "Handler of state 0x51, getting up after an animation that ended crouched or lying, such as an attacker's after a grapple move (into a ready crouch with a one-frame window to start a ground grapple on a downed opponent or taunt, else standing turned to the opponent): passes the context block to its body 0x8014AAE8."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013F9DC, method = "table line-up, the functions paired by call graph (score 0.91)", status = "guess" }
 name_basis = ["code"]
@@ -950,7 +958,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F230C
 name = "state_5A_strike_exchange_attacker"
-desc = "State 0x5A, the attacker of the standing strike exchange out of a grapple: passes the context block to its body (state_5A_strike_exchange_attacker_body), which chains moves 284-286 for a set number of blows (6 or 10) and can end with a finishing move."
+desc = "State 0x5A, the attacker of the standing strike exchange out of a grapple: passes the context block to its body (state_5A_strike_exchange_attacker_body), which strikes a set number of blows (6 or 10; moves 45-67, with 284-286 for the poses around them) and can end with a finishing move."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5A_strike_exchange_attacker()"
@@ -1005,7 +1013,7 @@ notes = "Renamed from state_5E (2026-12-12): checked against this game's code."
 [[func]]
 addr = 0x800F23AC
 name = "state_5F_tackle_strike_exchange_defender"
-desc = "State 0x5F, the tackled wrestler's side of 0x5E's exchange: passes the context block to its body (state_5F_tackle_strike_exchange_defender_body), which follows the attacker's state_flags, can reverse (reversal_check) or counter blows by the d-pad, and takes the ones that land."
+desc = "State 0x5F, the tackled wrestler's side of 0x5E's exchange: passes the context block to its body (state_5F_tackle_strike_exchange_defender_body), which follows the attacker's state_flags, can reverse (struggle_reversal_press) or counter blows by the d-pad, and takes the ones that land."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5F_tackle_strike_exchange_defender()"
@@ -1038,7 +1046,7 @@ notes = "Renamed from state_61 (2026-12-12): checked against this game's code."
 [[func]]
 addr = 0x800F240C
 name = "state_62_mount_attacker"
-desc = "State 0x62, the attacker striking a downed opponent from on top: passes the context block to its body (state_62_mount_attacker_body), which reads A / B and the d-pad for blows and taunts, counts blows (ten on a face-up opponent) and can start the finish."
+desc = "State 0x62, the attacker striking a downed opponent from on top: passes the context block to its body (state_62_mount_attacker_body), which reads A / B with the d-pad for blows and the stick for taunts, counts blows (ten on a face-up opponent) and can start the finish."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_62_mount_attacker()"
@@ -1095,7 +1103,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F2568
 name = "state_67_catch_whipped_runner_defender"
-desc = "State 0x67, a runner caught by a counter: keeps the pair in bounds, takes the catcher's move as the defender (anim_style 1, mode 2), slides into place, then runs the move events. Unlike No Mercy the bounds come first and there is no move_table_break."
+desc = "State 0x67, a runner caught by a counter: keeps the pair in bounds, takes the catcher's move as the defender (move_anim_id 1, mode 2), slides into place, then runs the move events. Unlike No Mercy the bounds come first and there is no move_table_break."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E9480, method = "table line-up, the functions paired by call graph (score 1.94)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1143,6 +1151,7 @@ addr = 0x800F2804
 name = "state_6B_carry_move_defender"
 desc = "State 0x6B, the receiver of a move from 0x6A (the carry / counter move): kept in bounds against the attacker and runs the move's events (0x1A00). Unlike No Mercy's handler it does no end-of-animation settle or aftermath itself."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E9724, method = "decompiled against it (games/wm2000/src/wm_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_6B_carry_move_defender()"
 decomp = "games/wm2000/src/wm_grapple.cpp"
@@ -1152,7 +1161,7 @@ notes = "Renamed from state_6B (2026-12-12): checked against this game's code."
 [[func]]
 addr = 0x800F286C
 name = "state_6E_hit_while_down"
-desc = "State 0x6E, hit while lying (ground attack, dive): applies the damage, picks a seated or lying hit animation (a seated wrestler may stay rocked under a weapon ground attack), then returns to down (0x34) and loses 15 escape. No finisher-heat band and the escape loss has no flags8c / escape_time branch, unlike No Mercy."
+desc = "State 0x6E, hit while lying (ground attack, dive): applies the damage, picks a seated or lying hit animation (a seated wrestler may stay seated under a bare-handed ground attack, 0x6C), then returns to down (0x34) and loses 15 escape. One lying animation pair, not a choice of three by last_damage, and the escape loss has no flags8c / escape_time branch, unlike No Mercy."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E97B8, method = "table line-up, the functions paired by call graph (score 1.04)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1279,7 +1288,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F3A08
 name = "state_79_drop_down"
-desc = "Handler of state 0x79: passes the context block to its worker 0x8012BEF4, dropping down off the apron to the floor (or from the ring to the apron)."
+desc = "Handler of state 0x79: passes the context block to its worker 0x8012BEF4, dropping down off the apron to the floor, going out of the ring through the ropes, or in a cage match climbing from the ring onto the cage wall."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011E748, method = "decompiled against it (games/wm2000/src/wm_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1324,7 +1333,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F3A88
 name = "state_7D_rope_taunt"
-desc = "Handler of state 0x7D, the taunt on the ropes: passes the context block to its worker 0x80145FA0."
+desc = "Handler of state 0x7D, the taunt on the ropes (move 268 with attrs +0x34 0x1000): passes the context block to its worker 0x80145FA0."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B0B4, method = "decompiled against it (games/wm2000/src/wm_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1334,14 +1343,15 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800F3AA8
-name = "state_7E_apron_move"
-desc = "Handler of states 0x7E / 0x7F, the move from the apron: passes the context block to its worker 0x801462B0."
+name = "state_7E_ropes_aerial"
+desc = "Handler of states 0x7E / 0x7F, the aerial off the ropes (0x7E) or the corner (0x7F) at a downed opponent: passes the context block to its worker 0x801462B0."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B34C, method = "decompiled against it (games/wm2000/src/wm_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_7E_apron_move()"
+proto = "void state_7E_ropes_aerial()"
 decomp = "games/wm2000/src/wm_aerial.cpp"
 decompiled = "full"
+notes = "Renamed from state_7E_apron_move (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800F3AC8
@@ -1357,7 +1367,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F3AE8
 name = "state_83_running_flying_move"
-desc = "Handler of state 0x83: passes the context block to its body 0x801467F4, the running flying move (278) off a run to the corner: corner_run_step until take-off, then the flight, a miss costing spirit and a hit settling."
+desc = "Handler of state 0x83: passes the context block to its body 0x801467F4, the running flying move (278) off a run at a side: corner_run_step until take-off, then the flight, a miss costing spirit and a hit settling."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B9E0, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1391,26 +1401,28 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800F3B48
-name = "state_8A_rear_lift_attacker"
-desc = "State 0x8A handler, the lift from behind (attacker): passes the context block 0x801588F0 to its worker 0x80127580, which does No Mercy's rear-lift steps (hold_for_partner_walk, wrestler_unpair)."
+name = "state_8A_rear_hold_attacker"
+desc = "State 0x8A handler, the hold from behind (attacker): passes the context block 0x801588F0 to its worker 0x80127580, which does the steps of No Mercy's hold from behind (hold_for_partner_walk, wrestler_unpair)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80119E00, method = "decompiled against it (games/wm2000/src/wm_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_8A_rear_lift_attacker()"
+proto = "void state_8A_rear_hold_attacker()"
 decomp = "games/wm2000/src/wm_grapple.cpp"
 decompiled = "full"
+notes = "Renamed from state_8A_rear_lift_attacker (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800F3B68
-name = "state_8B_rear_lift_defender"
-desc = "Handler of state 0x8B, the wrestler lifted from behind; passes the context block to its body 0x8012779C."
+name = "state_8B_rear_hold_defender"
+desc = "Handler of state 0x8B, the wrestler held from behind; passes the context block to its body 0x8012779C."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8011A06C, method = "table line-up, the functions paired by call graph (score 1.10)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8011A06C, method = "decompiled against it (games/wm2000/src/wm_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_80_carried_escape", "likely", "call graph (score 1.10)"]
-proto = "void state_8B_rear_lift_defender()"
+src_match = ["state_80_apron_dive_move271", "likely", "call graph (score 1.10)"]
+proto = "void state_8B_rear_hold_defender()"
 decomp = "games/wm2000/src/wm_grapple.cpp"
 decompiled = "full"
+notes = "Renamed from state_8B_rear_lift_defender (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800F3B88
@@ -1521,7 +1533,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F42B0
 name = "state_95_crowd_weapon_grab"
-desc = "Handler of state 0x95, taking a weapon from the crowd: passes the context block 0x801588F0 to its worker 0x8014C36C, which slides the wrestler into place, plays the grab (6205) and, with a crowd weapon and a 10 chance roll, hands over a weapon, then returns to standing."
+desc = "Handler of state 0x95, taking a weapon from the crowd: passes the context block 0x801588F0 to its worker 0x8014C36C, which slides the wrestler into place, plays the grab (6205) and, with attrs +6 (weapon luck) not 0 and chance_roll kind 10 passed, hands over a weapon, then returns to standing."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8014310C, method = "decompiled against it (games/wm2000/src/wm_object.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1556,7 +1568,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4310
 name = "state_98_tag_out"
-desc = "Handler of state 0x98, the legal man tagging out: passes the context block to its body 0x80143F00 (not decompiled yet; it sets 6598 and pair_scripted_place with the partner as No Mercy's tag out does)."
+desc = "Handler of state 0x98, the legal man tagging out: passes the context block to its body 0x80143F00 (it sets 6598 and pair_scripted_place with the partner as No Mercy's tag out does)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801388B0, method = "decompiled against it (games/wm2000/src/wm_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1579,7 +1591,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4350
 name = "state_9A_leave_after_fall"
-desc = "Handler of state 0x9A, leaving the ring after a lost fall: passes the context block to its body 0x8012C6A4 (not decompiled yet; dir from ring_zone_of, then turns and walks toward the side as No Mercy's)."
+desc = "Handler of state 0x9A, leaving the ring after a lost fall: passes the context block to its body 0x8012C6A4 (dir from ring_zone_of, then turns and walks toward the side as No Mercy's)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F3A4, method = "decompiled against it (games/wm2000/src/wm_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1602,7 +1614,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4504
 name = "state_9C_spin_dazed_opponent_defender"
-desc = "State 0x9C, the dazed wrestler being spun: turns to the facing state 0x9B set over 20 frames, then goes back to dazed (0x35) if it was stumbling (6294), else to standing (0x01)."
+desc = "State 0x9C, the dazed wrestler being spun: turns 1/20 of the way to the facing state 0x9B set each frame for 21 frames (ending one step past it), then goes back to dazed (0x35) if it was stumbling (6294), else to standing (0x01)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAC40, method = "table line-up, the functions paired by call graph (score 1.17)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1614,7 +1626,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4678
 name = "state_9D_roll_to_ring_side"
-desc = "State 0x9D handler, rolling out of the ring or back in: only passes the context block 0x801588F0 to its body state_9D_roll_to_ring_side_body (0x8012C8A4). No Mercy's state_99_roll holds the body itself."
+desc = "State 0x9D handler, rolling to the nearest ring side after losing a fall while down: only passes the context block 0x801588F0 to its body state_9D_roll_to_ring_side_body (0x8012C8A4). No Mercy's state_99_roll holds the body itself."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F590, method = "table line-up, the functions paired by call graph (score 1.16)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1626,8 +1638,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4698
 name = "state_9E_through_ropes_out_of_ring"
-desc = "States 0x9E / 0x9F, out of the ring through the ropes / into it from the floor: passes the context block to its body (0x8012D0D0), which either steps through onto the apron (when running, flags86 0x4000) or turns and slides under the ropes (5723-5726). No raised places as in No Mercy."
+desc = "States 0x9E / 0x9F, out of the ring through the ropes / into it from the floor: passes the context block to its body (0x8012D0D0), which either steps through onto the apron (the C-up exit of a run, flags86 0x4000) or (the C-down exit) turns and slides under the ropes (5723-5726). No raised places as in No Mercy."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8011FDE8, method = "decompiled against it (games/wm2000/src/wm_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_9E_through_ropes_out_of_ring()"
 decomp = "games/wm2000/src/wm_stand.cpp"
@@ -1687,6 +1700,7 @@ addr = 0x800F4AEC
 name = "state_A4_running_grapple_attacker"
 desc = "State 0xA4, the attacker of a running grapple: passes the context block to its body (0x801380E4), which takes the grapple pose, starts move 0x68 / 0x69, slides in and runs the move's events."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80129F04, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_A4_running_grapple_attacker()"
 decomp = "games/wm2000/src/wm_run.cpp"
@@ -1696,9 +1710,9 @@ notes = "Renamed from state_A4 (2026-12-12): checked against this game's code."
 [[func]]
 addr = 0x800F4B10
 name = "state_A5_running_grapple_defender"
-desc = "Handler of state 0xA5, the defender's side of a running grapple: passes the context block to 0x80138280, which takes the defender pose and the attacker's style-1 animation, slides in, then runs the move's events (0x1A00). The attacker side is state 0xA4."
+desc = "Handler of state 0xA5, the defender's side of a running grapple: passes the context block to 0x80138280, which takes the defender pose and the attacker's style-1 animation, turns into place while the attacker slides in, then runs the move's events (0x1A00). The attacker side is state 0xA4."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80129F04, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8012A034, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_A5_running_grapple_defender()"
 decomp = "games/wm2000/src/wm_run.cpp"
@@ -1753,7 +1767,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4BB0
 name = "state_AA_illegal_man_leave"
-desc = "Handler of state 0xAA, the illegal man leaving the ring: passes the context block to its body 0x8012C774 (not decompiled yet; side from ring_zone_of and the slot as No Mercy's)."
+desc = "Handler of state 0xAA, a ringside ally or run-in who may not stay in the ring walking out: passes the context block to its body 0x8012C774 (side from ring_zone_of and the slot as No Mercy's)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F470, method = "decompiled against it (games/wm2000/src/wm_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1763,15 +1777,15 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800F4BD0
-name = "state_AB_cage_climb_start"
-desc = "Handler of state 0xAB, shaking the cage wall at a climber: passes the context block to its body 0x800F842C (still state_AB_cage_climb_start_body), which places the wrestler at the wall, plays 6534 / 6535 and counts presses to shake the climber."
+name = "state_AB_cage_shake"
+desc = "Handler of state 0xAB, shaking the cage wall at a climber: passes the context block to its body 0x800F842C, which places the wrestler at the wall, plays 6534 / 6535 and counts presses to shake the climber."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800EB334, method = "decompiled against it (games/wm2000/src/wm_ladder.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800EF950, method = "decompiled against it (games/wm2000/src/wm_ladder.cpp)", status = "likely" }
 name_basis = ["code"]
-proto = "void state_AB_cage_climb_start()"
+proto = "void state_AB_cage_shake()"
 decomp = "games/wm2000/src/wm_ladder.cpp"
 decompiled = "full"
-notes = "Renamed from state_AB_hit_cage_wall (2026-12-12): checked against this game's code."
+notes = "Renamed from state_AB_hit_cage_wall (2026-12-12): checked against this game's code. Renamed from state_AB_cage_climb_start (2026-12-24): it shakes the wall at a climber, as No Mercy state_C8_cage_shake."
 
 [[func]]
 addr = 0x800F4BF0
@@ -1800,7 +1814,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4C30
 name = "state_AE_cage_yank_attacker"
-desc = "State 0xAE, pulling a climber off the cage: passes the context block to its body (state_CD_cage_yank, 0x800F896C), which slides behind it with 6528 and follows it down."
+desc = "State 0xAE, pulling a climber off the cage: passes the context block to its body (state_AE_cage_yank_attacker_body, 0x800F896C), which slides behind it with 6528 and follows it down."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EFDB4, method = "table line-up, the functions paired by call graph (score 1.07)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1814,6 +1828,7 @@ addr = 0x800F4C50
 name = "state_AF_cage_yank_defender"
 desc = "State 0xAF, the climber being pulled off the cage (paired with 0xAE): passes the context block to its body (0x800F8A4C), which plays 6529 and eases up to height 308 over 12 frames, then back into the ring at the pair frame."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EFE90, method = "decompiled against it (games/wm2000/src/wm_ladder.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_AF_cage_yank_defender()"
 decomp = "games/wm2000/src/wm_ladder.cpp"
@@ -1849,6 +1864,7 @@ addr = 0x800F4CB0
 name = "state_B2_cage_wall_strike"
 desc = "State 0xB2, a strike from the cage wall: passes the context block to its body (0x801326A4), which picks 6513-6520 or 6530-6532 by where the opponent is, lands with strike flags 0x100000 / 0x200000, and goes back to the cage idle (6482, state 1)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80124974, method = "decompiled against it (games/wm2000/src/wm_strike.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_B2_cage_wall_strike()"
 decomp = "games/wm2000/src/wm_strike.cpp"
@@ -1871,6 +1887,7 @@ addr = 0x800F4CF0
 name = "state_B4_cage_escape"
 desc = "State 0xB4, over the top of the cage and down the outside: passes the context block to its body (0x800F8D00), which marks the opponent (end_flags 0x100), drops at 2.61 a frame, and lands on the floor (state 51)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EF4E0, method = "decompiled against it (games/wm2000/src/wm_ladder.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_B4_cage_escape()"
 decomp = "games/wm2000/src/wm_ladder.cpp"
@@ -1953,7 +1970,6 @@ addr = 0x800F4DD0
 name = "state_BB_cage_wall_taunt"
 desc = "State 0xBB handler, a taunt while on the cage wall: passes the context block to its worker 0x800F9B0C, which plays animation 6526, turns a stored special (flags_ee 0x02) into finisher mode (0x04) as state_1B_taunt does, and keeps checking the opponent's attacks from below (turnbuckle_check) while the events (92) run. No Mercy has no such state (its input_stick does nothing on the cage wall)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8011CC08, method = "decompiled against it (games/wm2000/src/wm_grapple.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_BB_cage_wall_taunt()"
 decomp = "games/wm2000/src/wm_grapple.cpp"

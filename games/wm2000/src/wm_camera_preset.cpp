@@ -41,7 +41,7 @@ static f32 cam_angle_wrap(f32 angle) {
 // - A new preset (a different one, or 0x40): 26 / 30 become a random 20-25, 20 / 23 become 26 one time in five;
 //   31 / 32 aim from the current yaw and set the close flag 0x8014CCF0; any other aims from the side
 //   0x8014CCE8[side index] x 90 degrees less the slot's yaw, steps the side index and, with no result shown and the
-//   HUD shown, picks a random zoom -5 / 0 / 5 (0x8014CCD8) for the roll goal.
+//   HUD shown, picks a random roll goal -5 / 0 / 5 (0x8014CCD8).
 // - Distance / height from the tables 0x8014CC48 / 0x8014CC6C by preset, then per preset (22-36) as No Mercy's.
 // - The yaw eases half way to the target angle (the short way round), or jumps with 0x80.
 // - Presets below 32: the eye 250 higher (when under 120) if either wrestler is outside the ring; the fixed angle
@@ -126,8 +126,8 @@ void camera_preset(s16 word, u16 *slots) {
             mem_wf32(0x80158708, cam_angle_wrap((f32)((f64)side_angle * 0.017453292519943295)));  // 0x8014F5D0
             mem_w16(0x8014CCF2, (u16)((mem_u16(0x8014CCF2) + 1) & 3));
             if (mem_s16(A_RESULT_SHOWN) == 0 && mem_s8(A_HUD_HIDDEN) == 0) {
-                s32 zoom_index = (s32)rng_main() % 3;
-                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(0x8014CCD8 + 4u * (u32)zoom_index));  // -5, 0, 5
+                s32 roll_index = (s32)rng_main() % 3;
+                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(0x8014CCD8 + 4u * (u32)roll_index));  // -5, 0, 5
             }
         }
     }

@@ -8,20 +8,20 @@ A row is one function (state, AI mode, global) linked across games; `*` after a 
 
 | | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 |
 |---|---|---|---|---|---|
-| functions in the symbol files | 851 | 945 | 1290 | 1484 | 1194 |
-| linked to another game | 621 | 781 | 911 | 1025 | 921 |
+| functions in the symbol files | 851 | 950 | 1282 | 1484 | 1194 |
+| linked to another game | 764 | 931 | 1147 | 1117 | 925 |
 
-Rows linking 2 / 3 / 4 / 5 games: 380 / 320 / 167 / 347 (2719 rows in all, 1505 of them single-game). Weakest link in a row: confirmed 2, guess 64, likely 1148. Rows with several entries of one game: 78.
+Rows linking 2 / 3 / 4 / 5 games: 219 / 236 / 183 / 547 (2062 rows in all, 877 of them single-game). Weakest link in a row: confirmed 1, guess 58, likely 1126. Rows with several entries of one game: 116.
 
-Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, [aerial](#aerial) 15, [ai](#ai) 229, [anim](#anim) 8, [bounds](#bounds) 10, [camera](#camera) 8, [camera_frame](#camera_frame) 1, [camera_preset](#camera_preset) 1, [counter](#counter) 14, [down](#down) 54, [frame](#frame) 30, [grapple](#grapple) 110, [hold](#hold) 5, [hud](#hud) 22, [hud_bars](#hud_bars) 7, [hud_draw](#hud_draw) 9, [hud_layout](#hud_layout) 5, [hud_panels](#hud_panels) 6, [ladder](#ladder) 7, [main_anim_setup](#main_anim_setup) 28, [main_appearance](#main_appearance) 4, [main_arena](#main_arena) 4, [main_arena_fx](#main_arena_fx) 3, [main_attires](#main_attires) 16, [main_backstage](#main_backstage) 2, [main_boot](#main_boot) 29, [main_cam_material](#main_cam_material) 13, [main_gfx_audio](#main_gfx_audio) 17, [main_hands_sfx](#main_hands_sfx) 11, [main_mesh_tex](#main_mesh_tex) 14, [main_model_nodes](#main_model_nodes) 6, [main_model_tex](#main_model_tex) 8, [main_models](#main_models) 10, [main_music](#main_music) 5, [main_object_fx](#main_object_fx) 5, [main_object_models](#main_object_models) 2, [main_objects_draw](#main_objects_draw) 8, [main_pads](#main_pads) 12, [main_ring](#main_ring) 3, [main_ropes](#main_ropes) 12, [main_save](#main_save) 1, [main_scene](#main_scene) 13, [main_scenery](#main_scenery) 1, [main_texdl](#main_texdl) 14, [main_text](#main_text) 10, [main_text_objects](#main_text_objects) 9, [main_textures](#main_textures) 16, [main_wrestler_data](#main_wrestler_data) 5, [match](#match) 13, [math](#math) 20, [model](#model) 32, [object](#object) 6, [pause](#pause) 6, [replay_rec](#replay_rec) 1, [results](#results) 5, [rng](#rng) 4, [run](#run) 61, [stand](#stand) 39, [strike](#strike) 75, [strings](#strings) 7, [tag](#tag) 29, [todo](#todo) 1, [uncategorized](#uncategorized) 3, [walk](#walk) 19, [wrestler](#wrestler) 24
+Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, [aerial](#aerial) 12, [ai](#ai) 222, [anim](#anim) 8, [bounds](#bounds) 9, [camera](#camera) 9, [camera_frame](#camera_frame) 1, [camera_preset](#camera_preset) 1, [counter](#counter) 14, [down](#down) 48, [frame](#frame) 27, [grapple](#grapple) 85, [hold](#hold) 4, [hud](#hud) 26, [hud_bars](#hud_bars) 7, [hud_draw](#hud_draw) 13, [hud_layout](#hud_layout) 5, [hud_panels](#hud_panels) 5, [ladder](#ladder) 6, [main_anim_setup](#main_anim_setup) 28, [main_appearance](#main_appearance) 6, [main_arena](#main_arena) 5, [main_arena_fx](#main_arena_fx) 5, [main_attires](#main_attires) 15, [main_backstage](#main_backstage) 2, [main_boot](#main_boot) 31, [main_cam_material](#main_cam_material) 13, [main_gfx_audio](#main_gfx_audio) 23, [main_hands_sfx](#main_hands_sfx) 12, [main_mesh_tex](#main_mesh_tex) 14, [main_model_nodes](#main_model_nodes) 6, [main_model_tex](#main_model_tex) 9, [main_models](#main_models) 14, [main_music](#main_music) 6, [main_object_fx](#main_object_fx) 4, [main_object_models](#main_object_models) 2, [main_objects_draw](#main_objects_draw) 7, [main_pads](#main_pads) 13, [main_ring](#main_ring) 3, [main_ropes](#main_ropes) 12, [main_save](#main_save) 1, [main_scene](#main_scene) 14, [main_scenery](#main_scenery) 3, [main_texdl](#main_texdl) 14, [main_text](#main_text) 12, [main_text_objects](#main_text_objects) 11, [main_textures](#main_textures) 16, [main_wrestler_data](#main_wrestler_data) 5, [match](#match) 14, [math](#math) 25, [model](#model) 32, [object](#object) 8, [pause](#pause) 7, [replay_rec](#replay_rec) 1, [results](#results) 5, [rng](#rng) 4, [run](#run) 50, [stand](#stand) 37, [strike](#strike) 59, [strings](#strings) 11, [tag](#tag) 26, [todo](#todo) 1, [uncategorized](#uncategorized) 3, [walk](#walk) 21, [wrestler](#wrestler) 26
 
 ### (not decompiled: main)
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 |  |  | `osDriveRomInit` 0x80022540 | `osDriveRomInit` 0x80026BE0 | `osDriveRomInit` 0x80023310 | likely |
-|  | `audio_voices_set` 0x80013B58 | `audio_voices_set` 0x80022F8C | `audio_voices_stop` 0x8002762C | `audio_voices_set` 0x80023D5C | likely |
-|  | `audio_sfx_start` 0x80013F7C | `audio_sfx_start` 0x800233B0 | `sfx_reverb_set` 0x80027A50 | `audio_sfx_start` 0x80024180 | likely |
+|  | `audio_voices_set` 0x80013B58 | `audio_voices_set` 0x80022F8C | `audio_voices_stop` 0x8002762C | `audio_voices_stop` 0x80023D5C | likely |
+|  | `sfx_reverb_set` 0x80013F7C | `sfx_reverb_set` 0x800233B0 | `sfx_reverb_set` 0x80027A50 | `sfx_reverb_set` 0x80024180 | likely |
 |  |  | `__osDisableInt` 0x8002A250 | `__osDisableInt` 0x8002E8F0 | `__osDisableInt` 0x8002B020 | likely |
 | `__osRestoreInt` 0x80012180 | `__osRestoreInt` 0x80026B30 | `__osRestoreInt` 0x8002A2C0 | `__osRestoreInt` 0x8002E960 | `__osRestoreInt` 0x8002B090 | likely |
 | `osSetIntMask` 0x800126C0 | `osSetIntMask` 0x8001C740 | `osSetIntMask` 0x8002A2E0 | `osSetIntMask` 0x8002E980 | `osSetIntMask` 0x8002B0B0 | likely |
@@ -72,81 +72,82 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `dive_aim` 0x800BC888 | `dive_aim` 0x800DACE4 | `dive_aim` 0x80144658 | `dive_aim` 0x80138F54 | `dive_aim` 0x80149894 | likely |
-|  |  | `aerial_step` 0x80144C7C | `aerial_step` 0x801399B0 | `aerial_step` 0x8014A0B0 | likely |
-|  |  | `special_move_kind` 0x80144FA8 | `special_move_kind` 0x80139F10 | `special_move_kind` 0x8014A3DC | likely |
+| `aerial_step` 0x800BD244 | `aerial_step` 0x800DB348 | `aerial_step` 0x80144C7C | `aerial_step` 0x801399B0 | `aerial_step` 0x8014A0B0 | likely |
+| `special_move_kind` 0x800BD508 | `special_move_kind` 0x800DB4FC | `special_move_kind` 0x80144FA8 | `special_move_kind` 0x80139F10 | `special_move_kind` 0x8014A3DC | likely |
 | `dive_counter` 0x800BD684 | `dive_counter` 0x800DB72C | `dive_counter` 0x801451D8 | `dive_counter` 0x8013A1A4 | `dive_counter` 0x8014A600 | likely |
 | `dive_land_hit` 0x800BD810 | `dive_land_hit` 0x800DB874 | `dive_land_hit` 0x80145308 | `dive_land_hit` 0x8013A2F0 | `dive_land_hit` 0x8014A740 | likely |
-|  |  | `state_0A_turnbuckle_perch` 0x800EF4C4<br>`state_0A_turnbuckle_perch_body` 0x801458C8 | `state_0A_turnbuckle_perch` 0x8013A9D4 | `state_0A_turnbuckle_perch` 0x8014ACEC | likely* |
-|  |  | `state_7D_rope_taunt` 0x800F3A88<br>`state_7D_rope_taunt_body` 0x80145FA0 | `state_72_rope_taunt` 0x8013B0B4 | `state_7B_rope_taunt` 0x8014B37C | likely* |
-|  |  | `state_7E_apron_move` 0x800F3AA8<br>`state_7E_apron_move_body` 0x801462B0 | `state_73_apron_move` 0x8013B34C | `state_7C_apron_move` 0x8014B670 | likely* |
-|  |  | `state_80_apron_dive_move271` 0x800F3AC8 | `state_75_apron_dive` 0x8013B538 | `state_7E_apron_dive` 0x8014B928 | likely |
+| `state_09_turnbuckle_perch` 0x800A9940<br>`state_09_turnbuckle_perch_body` 0x800BDC60 | `state_0A_turnbuckle_perch` 0x8009F80C<br>`state_0A_turnbuckle_perch_body` 0x800DBB80 | `state_0A_turnbuckle_perch` 0x800EF4C4<br>`state_0A_turnbuckle_perch_body` 0x801458C8 | `state_0A_turnbuckle_perch` 0x8013A9D4 | `state_0A_turnbuckle_perch` 0x8014ACEC | likely* |
+| `state_58_rope_taunt` 0x800AED58<br>`state_58_rope_taunt_body` 0x800BEB8C | `state_64_rope_taunt` 0x800A4ED8<br>`state_64_rope_taunt_body` 0x800DC798 | `state_7D_rope_taunt` 0x800F3A88<br>`state_7D_rope_taunt_body` 0x80145FA0 | `state_72_rope_taunt` 0x8013B0B4 | `state_7B_rope_taunt` 0x8014B37C | likely* |
+|  | `state_65_ropes_aerial` 0x800A4EF4<br>`state_65_ropes_aerial_body` 0x800DCB54 | `state_7E_ropes_aerial` 0x800F3AA8<br>`state_7E_ropes_aerial_body` 0x801462B0 | `state_73_ropes_aerial` 0x8013B34C | `state_7C_ropes_aerial` 0x8014B670 | likely* |
+| `state_59_apron_dive_move271` 0x800AED80<br>`state_5A_apron_dive_move272` 0x800AEDA8<br>`state_59_apron_dive_move271_body` 0x800BEFE0<br>`state_5A_apron_dive_move272_body` 0x800BF268 | `state_67_apron_dive_move271` 0x800A4F10<br>`state_68_apron_dive_move272` 0x800A4F2C<br>`state_67_apron_dive_move271_body` 0x800DCD64<br>`state_68_apron_dive_move272_body` 0x800DCFBC | `state_80_apron_dive_move271` 0x800F3AC8<br>`state_80_apron_dive_move271_body` 0x8014656C | `state_75_apron_dive` 0x8013B538 | `state_7E_apron_dive` 0x8014B928 | likely* |
+| `state_5B_apron_to_ring_move` 0x800AEDD0<br>`state_5B_apron_to_ring_move_body` 0x800BF618 | `state_69_apron_to_ring_move` 0x800A4F48<br>`state_69_apron_to_ring_move_body` 0x800DD370 |  | `state_77_apron_to_ring_move` 0x8013B704 |  | likely* |
 |  |  | `state_B9_cage_top_dive` 0x800F4D90<br>`state_B9_cage_top_dive_body` 0x800F9808 | `state_CF_cage_top_attack` 0x8013BE70 |  | likely* |
 | `state_5D_turnbuckle_dive_moves256_and257` 0x800AEE20<br>`state_5D_turnbuckle_dive_moves256_and257_body` 0x800BFD00 | `state_6B_turnbuckle_dive_moves256_and257` 0x800A4F80<br>`state_6B_turnbuckle_dive_moves256_and257_body` 0x800DDAC8 | `state_84_turnbuckle_dive_moves256_and257` 0x800F3B08<br>`state_84_turnbuckle_dive_moves256_and257_body` 0x80146F78 | `state_79_dive` 0x8013C164 | `state_82_dive` 0x8014C54C | guess* |
-| `state_09_turnbuckle_perch` 0x800A9940 | `state_0A_turnbuckle_perch` 0x8009F80C |  |  |  | likely |
-| `aerial_step` 0x800BD244 | `aerial_step` 0x800DB348 |  |  |  | likely |
-| `special_move_kind` 0x800BD508 | `special_move_kind` 0x800DB4FC |  |  |  | likely |
-| `state_09_turnbuckle_perch_body` 0x800BDC60 | `state_0A_turnbuckle_perch_body` 0x800DBB80 |  |  |  | likely |
 
 ### ai
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `ai_state_init` 0x800A97A0 | `ai_state_init` 0x800FA350 | `ai_state_init` 0x800F01E0 | `ai_state_init` 0x800FBFA0 | likely |
+| `ai_state_init` 0x800B5590 | `ai_state_init` 0x800A97A0 | `ai_state_init` 0x800FA350 | `ai_state_init` 0x800F01E0 | `ai_state_init` 0x800FBFA0 | likely |
 |  |  | `ai_update` 0x800FA644 | `ai_update` 0x800F03F0 | `ai_update` 0x800FC1D4 | likely |
 |  |  | `ai_floor_timer` 0x800FAF84 | `ai_floor_timer` 0x800F0D04 | `ai_floor_timer` 0x800FCB24 | likely |
 |  |  | `ai_mode_history_push` 0x800FB08C | `ai_mode_history_push` 0x800F0DA4 | `ai_mode_history_push` 0x800FCBC4 | likely |
-|  |  |  | `ai_mode_recent` 0x800F0E0C | `ai_mode_recent` 0x800FCC2C | likely |
+|  |  | `ai_mode_recent` 0x800FB11C | `ai_mode_recent` 0x800F0E0C | `ai_mode_recent` 0x800FCC2C | likely |
 |  |  | `ai_history_count` 0x800FB1A0 | `ai_history_count` 0x800F0E78 | `ai_history_count` 0x800FCC98 | likely |
-|  | `ai_choose_mode` 0x800A9D5C | `ai_choose_mode` 0x800FB240 | `ai_choose_mode` 0x800F0EF0 | `ai_choose_mode` 0x800FCD10 | likely |
-|  |  |  | `ai_decide_change_area` 0x800F2428 | `ai_decide_change_area` 0x800FE1DC | likely |
+| `ai_choose_mode` 0x800B5A8C | `ai_choose_mode` 0x800A9D5C | `ai_choose_mode` 0x800FB240 | `ai_choose_mode` 0x800F0EF0 | `ai_choose_mode` 0x800FCD10 | likely |
+| `ai_decide_in_ring` 0x800B5C48 | `ai_decide_in_ring` 0x800AA290 | `ai_decide_in_ring` 0x800FB918 | `ai_decide_in_ring` 0x800F1740 |  | likely |
+|  |  | `ai_decide_change_area` 0x800FC7A8 | `ai_decide_change_area` 0x800F2428 | `ai_decide_change_area` 0x800FE1DC | likely |
 |  |  | `ai_decide_engage_chance` 0x800FC9C8 | `ai_decide_engage_chance` 0x800F25D4 | `ai_decide_engage_chance` 0x800FE418<br>`ai_decide_engage_chance_frag_800FE490` 0x800FE490 | likely* |
 |  |  | `ai_chance_by_opp_health` 0x800FCD48 | `ai_chance_by_opp_health` 0x800F28E0 | `ai_chance_by_opp_health` 0x800FE798 | likely |
 |  |  |  | `ai_try_running_attack` 0x800F2968 | `ai_try_running_attack` 0x800FE854<br>`ai_try_running_attack_frag_800FE884` 0x800FE884 | likely* |
 |  |  |  | `ai_vs_runner_armed` 0x800F2B04 | `ai_vs_runner_armed` 0x800FE9E4 | likely |
-|  |  | `ai_decide_ring_vs_floor` 0x800FCDF0 | `ai_decide_ring_vs_floor` 0x800F2BBC | `ai_decide_ring_vs_floor` 0x800FEAA0 | likely |
-|  |  | `ai_decide_apron_vs_floor` 0x800FD4CC | `ai_decide_apron_vs_floor` 0x800F312C | `ai_decide_apron_vs_floor` 0x800FF168 | likely |
-|  |  | `ai_decide_apron_vs_ring` 0x800FDB34 | `ai_decide_apron_vs_ring` 0x800F356C | `ai_decide_apron_vs_ring` 0x800FF798 | likely |
+| `ai_vs_floor` 0x800B6010 | `ai_vs_floor` 0x800AA9A0 | `ai_decide_ring_vs_floor` 0x800FCDF0 | `ai_decide_ring_vs_floor` 0x800F2BBC | `ai_decide_ring_vs_floor` 0x800FEAA0 | likely |
+| `ai_vs_apron_to_floor` 0x800B6238 | `ai_vs_apron_to_floor` 0x800AABA0 | `ai_decide_apron_vs_floor` 0x800FD4CC | `ai_decide_apron_vs_floor` 0x800F312C | `ai_decide_apron_vs_floor` 0x800FF168 | likely |
+| `ai_decide_apron_vs_ring` 0x800B6290 | `ai_decide_apron_vs_ring` 0x800AABF8 | `ai_decide_apron_vs_ring` 0x800FDB34 | `ai_decide_apron_vs_ring` 0x800F356C | `ai_decide_apron_vs_ring` 0x800FF798 | likely |
 |  |  | `ai_decide_apron_side` 0x800FE57C | `ai_decide_apron_side` 0x800F3D70 | `ai_decide_apron_side` 0x801000FC | likely |
-|  |  | `ai_decide_floor_vs_ring` 0x800FE9A8 | `ai_decide_floor_vs_ring` 0x800F4164 |  | likely |
-|  |  |  | `ai_decide_apron_vs_apron` 0x800F473C | `ai_decide_apron_vs_area40` 0x80101A68 | likely |
-|  |  |  | `ai_decide_floor` 0x800F49C8 | `ai_decide_floor` 0x80101110 | likely |
+| `ai_decide_floor_vs_ring` 0x800B6388 | `ai_decide_floor_vs_ring` 0x800AAFF4 | `ai_decide_floor_vs_ring` 0x800FE9A8 | `ai_decide_floor_vs_ring` 0x800F4164 |  | likely |
+|  |  | `ai_decide_apron_vs_apron` 0x800FF014 | `ai_decide_apron_vs_apron` 0x800F473C | `ai_decide_apron_vs_apron` 0x80100BD0 | likely |
+|  |  | `ai_decide_floor` 0x800FF50C | `ai_decide_floor` 0x800F49C8 | `ai_decide_floor` 0x80101110 | likely |
 |  |  |  | `ai_decide_tag` 0x800F4B30 | `ai_decide_tag` 0x8010355C | likely |
-|  |  | `ai_focus_switch_check` 0x801014C0 | `ai_focus_switch_check` 0x800F4BAC | `ai_focus_switch_check` 0x801035DC | likely |
-|  |  | `ai_tag_help_check` 0x80101BEC | `ai_tag_help_check` 0x800F51E4 | `ai_tag_help_check` 0x80103B98 | likely |
+| `ai_try_switch_target` 0x800B665C | `ai_try_switch_target` 0x800AB1B0 | `ai_focus_switch_check` 0x801014C0 | `ai_focus_switch_check` 0x800F4BAC | `ai_focus_switch_check` 0x801035DC | likely |
+| `ai_check_target_tag` 0x800B67A0 | `ai_check_target_tag` 0x800AB2B4 | `ai_tag_help_check` 0x80101BEC | `ai_tag_help_check` 0x800F51E4 | `ai_tag_help_check` 0x80103B98 | likely |
 |  |  | `ai_press_focus_switch` 0x80102148 | `ai_press_focus_switch` 0x800F559C |  | likely |
-|  |  |  | `ai_tag_reach_check` 0x800F5614 | `ai_tag_reach_check` 0x80104148 | likely |
+|  |  | `ai_tag_reach_check` 0x80100848 | `ai_tag_reach_check` 0x800F5614 | `ai_tag_reach_check` 0x80104148 | likely |
 |  |  | `ai_tag_reach` 0x80100A14 | `ai_tag_reach` 0x800F5770 | `ai_tag_reach` 0x801042A4 | likely |
-|  |  |  | `ai_partner_busy` 0x800F5D9C | `ai_partner_busy` 0x80104A84 | likely |
+|  |  | `ai_partner_busy` 0x80100E54 | `ai_partner_busy` 0x800F5D9C | `ai_partner_busy` 0x80104A84 | likely |
 |  |  | `ai_tag_extra` 0x80100EFC | `ai_tag_extra` 0x800F5E5C | `ai_tag_extra` 0x80104B3C | likely |
 |  |  |  | `ai_tag_position` 0x800F609C | `ai_tag_position` 0x80104E74 | likely |
-|  |  | `ai_decide_floor_timeout` 0x80101118 | `ai_decide_floor_timeout` 0x800F6154 | `ai_decide_floor_timeout` 0x80104F7C | likely |
+| `ai_maybe_climb_in` 0x800B6598 | `ai_maybe_climb_in` 0x800AB0E8 | `ai_decide_floor_timeout` 0x80101118 | `ai_decide_floor_timeout` 0x800F6154 | `ai_decide_floor_timeout` 0x80104F7C | likely |
 |  |  |  | `ai_trait_flag2` 0x800F64AC | `ai_trait_flag2` 0x801052C0 | likely |
-|  |  | `ai_try_corner_climb` 0x80105B08 | `ai_try_corner_climb` 0x800F6524 | `ai_try_corner_climb` 0x80105338 | likely |
+|  | `ai_try_corner_climb` 0x800AB43C | `ai_try_corner_climb` 0x80105B08 | `ai_try_corner_climb` 0x800F6524 | `ai_try_corner_climb` 0x80105338 | likely |
 |  |  | `ai_try_line_up_on_lying_opponent` 0x801021B8 | `ai_try_line_up_on_lying_opponent` 0x800F66B8 | `ai_try_line_up_on_lying_opponent` 0x801054EC | likely |
 |  |  | `ai_decide_apron_jump` 0x8010229C | `ai_decide_apron_jump` 0x800F6798 | `ai_decide_apron_jump` 0x801055CC | likely |
 |  |  | `ai_decide_ring_edge` 0x80102604 | `ai_decide_ring_edge` 0x800F6B20 | `ai_decide_ring_edge` 0x80105950 | likely |
-|  | `ai_decide_close` 0x800ABCD8 |  | `ai_decide_close` 0x800F6D30 | `ai_decide_close` 0x80105B5C | likely |
-|  |  |  | `ai_decide_opponent_focused` 0x800F6FA4 | `ai_decide_opponent_focused` 0x80105DD0 | likely |
-|  |  |  | `ai_decide_in_ring_main` 0x800F75A8 | `ai_decide_in_ring_main` 0x801064B0 | likely |
-|  |  |  | `ai_decide_vs_carried` 0x800F7AAC | `ai_decide_vs_carried` 0x80106A04 | likely |
-|  |  | `ai_decide_wait_or_engage` 0x8010361C | `ai_decide_wait_or_engage` 0x800F7BFC | `ai_decide_wait_or_engage` 0x80106B9C | likely |
-|  |  | `ai_decide_at_distance` 0x801037DC | `ai_decide_at_distance` 0x800F7DB0 | `ai_decide_at_distance` 0x80106D68 | likely |
-|  |  |  | `ai_decide_floor_b` 0x800F812C | `ai_decide_floor_b` 0x80107148 | likely |
-|  |  |  | `ai_side_target` 0x800F847C | `ai_side_target` 0x80107498 | likely |
+| `ai_vs_grappler` 0x800B6968 | `ai_vs_grappler` 0x800AB560 | `ai_decide_close` 0x80102838 | `ai_decide_close` 0x800F6D30 | `ai_decide_close` 0x80105B5C | likely |
+| `ai_vs_attacker` 0x800B6AD0 | `ai_vs_attacker` 0x800AB64C | `ai_decide_opponent_focused` 0x801029DC | `ai_decide_opponent_focused` 0x800F6FA4 | `ai_decide_opponent_focused` 0x80105DD0 | likely |
+| `ai_decide_mid` 0x800B6EEC | `ai_decide_mid` 0x800ABC40 | `ai_decide_far` 0x80102D78 | `ai_decide_far` 0x800F7318 |  | likely |
+|  |  | `ai_decide_far_b` 0x80102E54 | `ai_decide_far_b` 0x800F7400 |  | likely |
+|  |  | `ai_decide_close_b` 0x80102F50 | `ai_decide_close_b` 0x800F7508 |  | likely |
+| `ai_vs_cornered` 0x800B7090 | `ai_vs_cornered` 0x800ABD50 | `ai_decide_in_ring_main` 0x8010301C | `ai_decide_in_ring_main` 0x800F75A8 | `ai_decide_in_ring_main` 0x801064B0 | likely |
+|  |  | `ai_decide_vs_carried` 0x80103568 | `ai_decide_vs_carried` 0x800F7AAC | `ai_decide_vs_carried` 0x80106A04 | likely |
+| `ai_vs_turnbuckle` 0x800B71A0 | `ai_vs_turnbuckle` 0x800ABE20 | `ai_decide_wait_or_engage` 0x8010361C | `ai_decide_wait_or_engage` 0x800F7BFC | `ai_decide_wait_or_engage` 0x80106B9C | likely |
+|  | `ai_try_approach` 0x800ABFF8 | `ai_decide_at_distance` 0x801037DC | `ai_decide_at_distance` 0x800F7DB0 | `ai_decide_at_distance` 0x80106D68 | likely |
+|  |  | `ai_decide_floor_b` 0x80103B50 | `ai_decide_floor_b` 0x800F812C | `ai_decide_floor_b` 0x80107148 | likely |
+|  |  | `ai_side_target` 0x80103E5C | `ai_side_target` 0x800F847C | `ai_side_target` 0x80107498 | likely |
 |  |  | `ai_line_up` 0x80103F80 | `ai_line_up` 0x800F8594 | `ai_line_up` 0x801075B4 | likely |
 |  |  | `ai_decide_vs_down_b` 0x801041D0 | `ai_decide_vs_down_b` 0x800F87A8 | `ai_decide_vs_down_b` 0x801077C4 | likely |
-|  |  | `ai_decide_vs_opponent_down` 0x8010440C | `ai_decide_vs_opponent_down` 0x800F89D0 | `ai_decide_vs_opponent_down` 0x801079EC | likely |
+| `ai_vs_downed` 0x800B6B78 | `ai_vs_downed` 0x800AB780 | `ai_decide_vs_opponent_down` 0x8010440C | `ai_decide_vs_opponent_down` 0x800F89D0 | `ai_decide_vs_opponent_down` 0x801079EC | likely |
 |  |  | `ai_decide_finisher` 0x801046FC | `ai_decide_finisher` 0x800F8C04 | `ai_decide_finisher` 0x80107D70 | likely |
-| `ai_mode_0_think` 0x800DF9E8 | `ai_mode_0_think` 0x800AE1B8 | `ai_decide_move_list` 0x80104ADC | `ai_decide_move_list` 0x800F8F48 | `ai_decide_move_list` 0x80108118 | guess |
+|  |  | `ai_decide_move_list` 0x80104ADC | `ai_decide_move_list` 0x800F8F48 | `ai_decide_move_list` 0x80108118 | likely |
 |  |  | `ai_finisher_check` 0x80104EF0 | `ai_finisher_check` 0x800F9288 | `ai_finisher_check` 0x80108478 | likely |
 |  |  |  | `ai_finisher_kind` 0x800F95A0 | `ai_finisher_kind` 0x801087D4 | likely |
 |  |  | `ai_list_pick_a` 0x801054DC | `ai_list_pick_a` 0x800F96CC | `ai_list_pick_a` 0x801088F8 | likely |
 |  |  |  | `ai_list_pick_b` 0x800F9894 | `ai_list_pick_b` 0x80108AC0 | likely |
 |  |  | `ai_list_pick_c` 0x8010573C | `ai_list_pick_c` 0x800F9A70 | `ai_list_pick_c` 0x80108CB0 | likely |
 |  |  | `ai_try_pick_up` 0x8010599C | `ai_try_pick_up` 0x800F9C6C | `ai_try_pick_up` 0x80108EAC | likely |
-|  |  |  | `ai_third_party_active` 0x800F9C9C | `ai_third_party_active` 0x80108EDC | likely |
+|  |  | `ai_third_party_active` 0x801059F0 | `ai_third_party_active` 0x800F9C9C | `ai_third_party_active` 0x80108EDC | likely |
 |  |  |  | `ai_try_ground_move` 0x800F9D70 | `ai_try_ground_move` 0x80108FB4 | likely |
-|  |  | `ai_decide_vs_lying` 0x80105D78 | `ai_decide_vs_lying` 0x800F9E40 | `ai_decide_vs_lying` 0x80109084 | likely |
+| `ai_vs_dazed` 0x800B6D9C | `ai_vs_dazed` 0x800AB96C | `ai_decide_vs_lying` 0x80105D78 | `ai_decide_vs_lying` 0x800F9E40 | `ai_decide_vs_lying` 0x80109084 | likely |
 |  |  | `ai_decide_vs_lying_b` 0x80105FC4 | `ai_decide_vs_lying_b` 0x800F9FB4 | `ai_decide_vs_lying_b` 0x80109354 | likely |
 |  |  | `ai_decide_vs_lying_c` 0x8010637C | `ai_decide_vs_lying_c` 0x800FA26C | `ai_decide_vs_lying_c` 0x801096C0 | likely |
 |  |  | `ai_decide_vs_down_far` 0x801066C0 | `ai_decide_vs_down_far` 0x800FA5E0 | `ai_decide_vs_down_far` 0x80109B08 | likely |
@@ -157,180 +158,169 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  | `ai_list_pick_floor_b` 0x80106EA4 | `ai_list_pick_floor_b` 0x800FADC8 | `ai_list_pick_floor_b` 0x8010A2F0 | likely |
 |  |  | `ai_list_filter` 0x801070F0 | `ai_list_filter` 0x800FAFDC | `ai_list_filter` 0x8010A504 | likely |
 |  |  | `ai_lists_init` 0x80107168 | `ai_lists_init` 0x800FB038 | `ai_lists_init` 0x8010A560 | likely |
-|  |  |  | `ai_list_build` 0x800FB184 | `ai_list_build` 0x8010A6A8 | likely |
-|  |  |  | `ai_finisher_validate` 0x800FB2A4 | `ai_style_lookup` 0x8010A7B0 | likely |
-|  |  | `ai_style_class` 0x80107558 | `ai_finisher_class` 0x800FB35C | `ai_style_class` 0x8010A868 | likely |
+|  |  | `ai_list_build` 0x80107338 | `ai_list_build` 0x800FB184 | `ai_list_build` 0x8010A6A8 | likely |
+|  |  |  | `ai_finisher_validate` 0x800FB2A4 | `ai_finisher_validate` 0x8010A7B0 | likely |
+|  |  | `ai_finisher_class` 0x80107558 | `ai_finisher_class` 0x800FB35C | `ai_finisher_class` 0x8010A868 | likely |
 | `ai_wants_tag_out` 0x800DD7B8 | `ai_wants_tag_out` 0x800D9270 | `ai_wants_tag_out` 0x801076D4 | `ai_wants_tag_out` 0x800FB4C0 | `ai_wants_tag_out` 0x8010AA38 | likely |
 |  |  | `ai_decide_vs_cage_wall` 0x800FFBE4 | `ai_decide_vs_cage_wall` 0x800FB64C |  | likely |
+|  |  | `ai_decide_cage_wall_vs_ring` 0x80100048 | `ai_decide_cage_wall_vs_ring` 0x800FBA08 |  | likely |
+|  |  | `ai_decide_both_cage_wall` 0x80100364 | `ai_decide_both_cage_wall` 0x800FBBC0 |  | likely |
 |  |  | `ai_apron_walk` 0x801078A4 | `ai_apron_walk` 0x800FBEB4 | `ai_apron_walk` 0x8010ABE4 | likely |
 | `ai_situation` 0x800DEEF0 | `ai_situation` 0x800AD7B0 | `ai_situation` 0x8010A890 | `ai_situation` 0x800FCBB0 | `ai_situation` 0x8010D030 | likely |
 | `ai_set_mode` 0x800DF1D4 | `ai_set_mode` 0x800AD958 | `ai_set_mode` 0x8010AB14 | `ai_set_mode` 0x800FCEB4 | `ai_set_mode` 0x8010D374 | likely |
 |  |  |  | `ai_set_mode_b` 0x800FCEFC | `ai_set_mode_b` 0x8010D3BC | likely |
-|  |  |  | `ai_set_mode_now` 0x800FCF44 | `ai_set_mode_now` 0x8010D404 | likely |
-|  | `ai_set_mode_if_new` 0x800AD9E8 |  | `ai_set_mode_if_new` 0x800FCF74 | `ai_set_mode_if_new` 0x8010D460 | likely |
-|  |  | `ai_pick_mode_weighted` 0x8010ABE0 | `ai_pick_mode_weighted` 0x800FCFA4 | `ai_pick_mode_weighted` 0x8010D4B8 | likely |
+| `ai_set_mode_now` 0x800DF244 | `ai_set_mode_now` 0x800AD98C | `ai_set_mode_now` 0x8010AB48 | `ai_set_mode_now` 0x800FCF44 | `ai_set_mode_now` 0x8010D404 | likely |
+|  | `ai_set_mode_if_new` 0x800AD9E8 | `ai_set_mode_if_new` 0x8010AB90 | `ai_set_mode_if_new` 0x800FCF74 | `ai_set_mode_if_new` 0x8010D460 | likely |
+| `ai_pick_mode_weighted` 0x800DF298 | `ai_pick_mode_weighted` 0x800ADA38 | `ai_pick_mode_weighted` 0x8010ABE0 | `ai_pick_mode_weighted` 0x800FCFA4 | `ai_pick_mode_weighted` 0x8010D4B8 | likely |
 |  |  |  | `ai_pick_mode_weighted_idle` 0x800FD040 | `ai_pick_mode_weighted_idle` 0x8010D590 | likely |
 |  |  | `ai_set_mode_arg` 0x8010AC8C | `ai_set_mode_arg` 0x800FD0F0 | `ai_set_mode_arg` 0x8010D67C | likely |
-|  |  | `ring_quadrant` 0x8010ACC4 | `ring_quadrant` 0x800FD128 | `ring_quadrant` 0x8010D6B4 | likely |
+| `ring_quadrant` 0x800DF4A8 | `ring_quadrant` 0x800ADAE4 | `ring_quadrant` 0x8010ACC4 | `ring_quadrant` 0x800FD128 | `ring_quadrant` 0x8010D6B4 | likely |
 | `ai_update_perception` 0x800DF548 | `ai_update_perception` 0x800ADB44 | `ai_update_perception` 0x8010AD24 | `ai_update_perception` 0x800FD188 | `ai_update_perception` 0x8010D714 | likely |
 |  |  | `ai_side_distance` 0x8010B034 | `ai_side_distance` 0x800FD5FC | `ai_side_distance` 0x8010DB94 | likely |
 |  |  | `ai_faced_by` 0x8010B0C8 | `ai_faced_by` 0x800FD694 | `ai_faced_by` 0x8010DC20 | likely |
 | `ai_perceive` 0x800DF360 | `ai_perceive` 0x800ADE4C | `ai_perceive` 0x8010B114 | `ai_perceive` 0x800FD6DC | `ai_perceive` 0x8010DC6C | likely |
-| `ai_weighted_pick` 0x800DF948 | `ai_weighted_pick` 0x800ADF40 |  | `ai_pick_dpad` 0x800FD7C0 | `ai_pick_dpad` 0x8010DD50 | likely |
-|  |  |  | `ai_decide_ring_simple` 0x800FD828 | `ai_decide_ring_simple` 0x8010DDB8 | likely |
-|  |  | `ai_mode_0_think` 0x8010B434 | `ai_mode_0_think` 0x800FD970 | `ai_mode_0_think` 0x8010DF38 | likely |
-| `ai_mode_1_engage` 0x800DFA10 | `ai_mode_1_engage` 0x800AE1D4 |  | `ai_mode_1_engage` 0x800FD98C | `ai_mode_1_engage` 0x8010DF54 | likely |
-|  |  |  | `ai_mode_2_grapple_approach` 0x800FDA7C | `ai_mode_2_grapple_approach` 0x8010E108 | likely |
-| `ai_mode_3_strike` 0x800DFCD4 | `ai_mode_3_strike` 0x800AE46C |  | `ai_mode_3_run_in_and_counter` 0x800FDCD8 | `ai_mode_3_run_in_and_counter` 0x8010E4F0 | likely |
+| `ai_weighted_pick` 0x800DF948 | `ai_weighted_pick` 0x800ADF40 | `ai_pick_dpad` 0x8010B208 | `ai_pick_dpad` 0x800FD7C0 | `ai_pick_dpad` 0x8010DD50 | likely |
+|  | `ai_decide_ring_simple` 0x800ADFB8 | `ai_decide_ring_simple` 0x8010B280 | `ai_decide_ring_simple` 0x800FD828 | `ai_decide_ring_simple` 0x8010DDB8 | likely |
+| `ai_mode_0_think` 0x800DF9E8 | `ai_mode_0_think` 0x800AE1B8 | `ai_mode_0_think` 0x8010B434 | `ai_mode_0_think` 0x800FD970 | `ai_mode_0_think` 0x8010DF38 | likely |
+| `ai_mode_1_engage` 0x800DFA10 | `ai_mode_1_engage` 0x800AE1D4 | `ai_mode_1_engage` 0x8010B450 | `ai_mode_1_engage` 0x800FD98C | `ai_mode_1_engage` 0x8010DF54 | likely |
+| `ai_mode_2_grapple_approach` 0x800DFBC0 | `ai_mode_2_grapple_approach` 0x800AE37C | `ai_mode_2_grapple_approach` 0x8010B610 | `ai_mode_2_grapple_approach` 0x800FDA7C | `ai_mode_2_grapple_approach` 0x8010E108 | likely |
+|  |  |  | `ai_mode_3_run_in_and_counter` 0x800FDCD8 | `ai_mode_3_run_in_and_counter` 0x8010E4F0 | likely |
 |  |  |  | `ai_mode_4_line_up_and_run_in` 0x800FDEB8 | `ai_mode_4_line_up_and_run_in` 0x8010E7A8 | likely |
-|  |  | `ai_mode_3_strike` 0x8010B9AC | `ai_mode_6_strike` 0x800FE508 | `ai_mode_6_strike` 0x8010F0A8 | likely |
-|  | `ai_mode_50_kick_catch` 0x800B37F8 | `ai_pick_strike_move` 0x8010BD0C | `ai_pick_strike_move` 0x800FE7C8 | `ai_pick_strike_move` 0x8010F3CC | likely |
+| `ai_mode_3_strike` 0x800DFCD4 | `ai_mode_3_strike` 0x800AE46C | `ai_mode_3_strike` 0x8010B9AC | `ai_mode_6_strike` 0x800FE508 | `ai_mode_6_strike` 0x8010F0A8 | likely |
+|  |  | `ai_pick_strike_move` 0x8010BD0C | `ai_pick_strike_move` 0x800FE7C8 | `ai_pick_strike_move` 0x8010F3CC | likely |
 | `ai_mode_4_hold_r` 0x800DFF84 | `ai_mode_4_hold_r` 0x800AE6B4 | `ai_mode_4_hold_r` 0x8010C0E8 | `ai_mode_7_hold_r` 0x800FEA94 | `ai_mode_7_hold_r` 0x8010F68C | likely |
-|  |  |  | `ai_mode_8_go_pin` 0x800FEB14 | `ai_mode_8_go_pin` 0x8010F740 | likely |
+| `ai_mode_5_pin` 0x800E007C | `ai_mode_5_pin` 0x800AE75C | `ai_mode_5_go_pin` 0x8010C190 | `ai_mode_8_go_pin` 0x800FEB14 | `ai_mode_8_go_pin` 0x8010F740 | likely |
 |  |  | `ai_mode_7_strike_follow` 0x8010C28C | `ai_mode_9_strike_follow` 0x800FEC98 | `ai_mode_12_strike_follow` 0x8010F9D8 | likely |
-| `ai_mode_7_evade` 0x800E02D4 | `ai_mode_7_evade` 0x800AE8E8 | `ai_mode_8_evade` 0x8010C4CC | `ai_mode_10_evade` 0x800FEE64 | `ai_mode_13_evade` 0x8010FBF8 | guess |
-|  |  | `ai_evade_direction` 0x8010C8A0 | `ai_evade_direction` 0x800FF1B4 | `ai_evade_direction` 0x8010FFE0 | likely |
+| `ai_mode_7_run_and_strike` 0x800E02D4 | `ai_mode_7_run_and_strike` 0x800AE8E8 | `ai_mode_8_run_and_strike` 0x8010C4CC | `ai_mode_10_run_and_strike` 0x800FEE64 | `ai_mode_13_run_and_strike` 0x8010FBF8 | guess |
+| `ai_run_strike_dir` 0x800E0710 | `ai_run_strike_dir` 0x800AEBF0 | `ai_run_strike_dir` 0x8010C8A0 | `ai_run_strike_dir` 0x800FF1B4 | `ai_run_strike_dir` 0x8010FFE0 | likely |
 |  |  |  | `ai_mode_11_side_step_and_run` 0x800FF288 | `ai_mode_14_side_step_and_run` 0x801100D8 | guess |
 |  |  |  | `ai_mode_13_line_up_and_run_in_strike` 0x800FF5CC | `ai_mode_16_line_up_and_run_in_strike` 0x801104E4 | likely |
-|  |  |  | `ai_mode_15_partner_decide` 0x800FFB98 | `ai_mode_18_partner_decide` 0x80110CF4 | likely |
-|  |  |  | `ai_partner_mode` 0x800FFE6C | `ai_partner_mode` 0x8011113C | likely |
+| `ai_mode_8_whip_follow_up` 0x800E08A8 | `ai_mode_8_whip_follow_up` 0x800AED24 | `ai_mode_9_after_whip` 0x8010C9D0 | `ai_mode_15_after_whip` 0x800FFB98 | `ai_mode_18_after_whip` 0x80110CF4 | likely |
+|  |  | `ai_meet_runner_mode` 0x8010CDD4 | `ai_meet_runner_mode` 0x800FFE6C | `ai_meet_runner_mode` 0x8011113C | likely |
 | `ai_mode_9_meet_runner` 0x800E0AA4 | `ai_mode_9_meet_runner` 0x800AEEC8 | `ai_mode_10_meet_runner` 0x8010D118 | `ai_mode_16_meet_runner` 0x80100174 | `ai_mode_19_meet_runner` 0x801114F4 | likely |
-| `ai_mode_12_strike_downed` 0x800E10A4 | `ai_mode_12_strike_downed` 0x800AF3DC | `ai_mode_14_counter_l` 0x8010D5EC | `ai_mode_21_counter_l` 0x8010051C | `ai_mode_24_counter_l` 0x801119A4 | likely |
-|  |  |  | `ai_ground_move_needs_pickup` 0x80100850 | `ai_ground_move_needs_pickup` 0x80111E88 | likely |
+|  |  | `ai_mode_13_pick_up` 0x8010D3C8 | `ai_mode_19_pick_up` 0x80100398 |  | likely |
+| `ai_mode_10_pickup` 0x800E0E28 | `ai_mode_10_pickup` 0x800AF1B8 | `ai_mode_86_pickup` 0x8010D4F4 | `ai_mode_20_pickup` 0x80100478 |  | likely |
+| `ai_mode_11_counter_l` 0x800E0EDC | `ai_mode_11_counter_l` 0x800AF23C | `ai_mode_14_counter_l` 0x8010D5EC<br>`ai_stick_taunt` 0x80119804 | `ai_mode_21_counter_l` 0x8010051C<br>`ai_stick_taunt` 0x8010A084 | `ai_mode_24_counter_l` 0x801119A4<br>`ai_stick_taunt` 0x8011E864 | likely* |
+| `ai_mode_12_strike_downed` 0x800E10A4 | `ai_mode_12_strike_downed` 0x800AF3DC | `ai_mode_15_strike` 0x8010D7B0 | `ai_mode_22_strike` 0x80100624 |  | likely |
+| `ai_mode_13_grapple` 0x800E122C | `ai_mode_13_grapple` 0x800AF52C | `ai_mode_16_grapple` 0x8010D8C8 | `ai_mode_23_grapple` 0x801006E0 |  | likely |
+|  |  | `ai_ground_move_needs_pickup` 0x8010DAB8 | `ai_ground_move_needs_pickup` 0x80100850 | `ai_ground_move_needs_pickup` 0x80111E88 | likely |
 | `ai_mode_14_lockup_choose` 0x800E1350 | `ai_mode_14_lockup_choose` 0x800AF670 | `ai_mode_17_lockup_choose` 0x8010DC10 | `ai_mode_25_lockup_choose` 0x801009B0 | `ai_mode_28_lockup_choose` 0x80111FE0 | guess |
-|  |  |  | `ai_lockup_special` 0x801011E4 | `ai_lockup_special` 0x80112AD8 | likely |
+|  |  | `ai_lockup_special` 0x8010E6F0 | `ai_lockup_special` 0x801011E4 | `ai_lockup_special` 0x80112AD8 | likely |
 |  |  | `ai_mode_18_lockup_press_move` 0x8010EB94 | `ai_mode_26_lockup_press_move` 0x80101590 | `ai_mode_29_lockup_press_move` 0x80112FF0 | likely |
 |  |  | `ai_lockup_move_list` 0x8010EE4C | `ai_lockup_move_list` 0x80101774 | `ai_lockup_move_list` 0x80113284 | likely |
-|  |  |  | `ai_lockup_ropes` 0x8010183C | `ai_lockup_ropes` 0x80113380 | likely |
+|  |  | `ai_lockup_ropes` 0x8010FE1C | `ai_lockup_ropes` 0x8010183C | `ai_lockup_ropes` 0x80113380 | likely |
 |  |  |  | `ai_lockup_finisher` 0x80101A94 | `ai_lockup_finisher` 0x8011361C | likely |
-|  |  |  | `ai_lockup_dir_move` 0x80101BDC | `ai_lockup_dir_move` 0x80113764 | likely |
+|  |  | `ai_lockup_dir_move` 0x8010EF1C | `ai_lockup_dir_move` 0x80101BDC | `ai_lockup_dir_move` 0x80113764 | likely |
 |  |  | `ai_lockup_free_dir` 0x8010F2E0 | `ai_lockup_free_dir` 0x80101E44 | `ai_lockup_free_dir` 0x801139AC | likely |
 |  |  |  | `ai_others_dirs` 0x80101EF0 | `ai_others_dirs` 0x80113A58 | likely |
-|  |  |  | `ai_lockup_whip_check` 0x80101FE8 | `ai_lockup_whip_check` 0x80113B5C | likely |
-|  |  | `ai_lockup_ropes` 0x8010FE1C | `ai_lockup_tag_check` 0x80102120 |  | likely |
+|  |  | `ai_lockup_rear_hold_check` 0x8010F4D4 | `ai_lockup_rear_hold_check` 0x80101FE8 | `ai_lockup_rear_hold_check` 0x80113B5C | likely |
+|  |  | `ai_lockup_carry_check` 0x8010F6B4 | `ai_lockup_carry_check` 0x80102120 |  | likely |
 |  |  |  | `ai_chance_by_advantage` 0x801022F0 | `ai_chance_by_advantage` 0x80113E78 | likely |
-|  |  |  | `ai_advantage` 0x80102360 | `ai_advantage` 0x80113EE8 | likely |
+|  |  | `ai_advantage` 0x8010F930 | `ai_advantage` 0x80102360 | `ai_advantage` 0x80113EE8 | likely |
 | `ai_mode_16_grappled_struggle` 0x800E1B48 | `ai_mode_16_grappled_struggle` 0x800AFEC8 | `ai_mode_21_grappled_struggle` 0x801101D0 | `ai_mode_29_grappled_struggle` 0x80102404 | `ai_mode_32_grappled_struggle` 0x8011444C | likely |
 | `ai_mode_17_whip_reverse` 0x800E1C8C | `ai_mode_17_whip_reverse` 0x800AFFE0 | `ai_mode_22_whip_reverse` 0x801102FC | `ai_mode_30_whip_reverse` 0x8010257C | `ai_mode_33_whip_reverse` 0x801145F8 | likely |
-|  |  | `ai_mode_23_ground_hold` 0x80110484 | `ai_mode_31_ground_hold` 0x80102660 | `ai_mode_34_ground_hold` 0x80114758 | likely |
+| `ai_mode_18_ground_hold` 0x800E1DF4 | `ai_mode_18_ground_hold` 0x800B0090 | `ai_mode_23_ground_hold` 0x80110484 | `ai_mode_31_ground_hold` 0x80102660 | `ai_mode_34_ground_hold` 0x80114758 | likely |
 | `ai_mode_19_wait` 0x800E1F64 | `ai_mode_19_wait` 0x800B015C | `ai_mode_24_wait` 0x8011075C | `ai_mode_32_wait` 0x801028F0 | `ai_mode_35_wait` 0x80114BF4 | likely |
-| `ai_mode_21_apron` 0x800E2324 | `ai_mode_21_apron` 0x800B0518 |  | `ai_mode_33_apron` 0x80102C4C | `ai_mode_36_apron` 0x80114E30 | guess |
-| `ai_mode_22_leave_ring` 0x800E2498 | `ai_mode_22_leave_ring` 0x800B06F0 |  | `ai_mode_35_drop_off_apron` 0x80103120 | `ai_mode_42_drop_off_apron` 0x801155DC | likely |
+| `ai_mode_21_apron` 0x800E2324 | `ai_mode_21_apron` 0x800B0518 | `ai_mode_25_apron` 0x80110ABC | `ai_mode_33_apron` 0x80102C4C | `ai_mode_36_apron` 0x80114E30 | guess |
+| `ai_mode_22_leave_ring` 0x800E2498 | `ai_mode_22_leave_ring` 0x800B06F0 | `ai_mode_27_drop_off_apron` 0x80110E3C | `ai_mode_35_drop_off_apron` 0x80103120 | `ai_mode_42_drop_off_apron` 0x801155DC | likely |
 |  |  | `ai_mode_28_leave_ring` 0x80110F6C | `ai_mode_36_leave_ring` 0x80103310 |  | likely |
-|  |  | `ai_mode_29_walk` 0x801112E8 | `ai_mode_37_walk` 0x80103690 | `ai_mode_46_walk` 0x80115E6C | likely |
+| `ai_mode_23_dive_to_floor` 0x800E25D4 | `ai_mode_23_dive_to_floor` 0x800B0830 | `ai_mode_29_walk` 0x801112E8 | `ai_mode_37_walk` 0x80103690 | `ai_mode_46_walk` 0x80115E6C | likely |
+| `ai_mode_24_taunt` 0x800E2674 | `ai_mode_24_taunt` 0x800B09A4 | `ai_mode_30_taunt` 0x8011179C | `ai_mode_38_evade_unless_special` 0x80103A5C |  | likely |
+| `ai_mode_25_walk_to_opponent` 0x800E26AC | `ai_mode_25_walk_to_opponent` 0x800B09E8 | `ai_mode_31_walk_to_opponent` 0x80111810 | `ai_mode_39_walk_to_opponent` 0x80103AA8 |  | likely |
+| `ai_mode_26_run` 0x800E2790 | `ai_mode_26_run` 0x800B0B74 | `ai_mode_32_run` 0x80111A24 | `ai_mode_40_run` 0x80103F4C |  | likely |
 | `ai_mode_27_approach` 0x800E2950 | `ai_mode_27_approach` 0x800B0C90 | `ai_mode_33_approach` 0x80111BB0 | `ai_mode_41_approach` 0x80104024 | `ai_mode_51_approach` 0x8011683C | guess |
-|  |  |  | `ai_mode_42_evade_grapple` 0x801042F4 | `ai_mode_52_evade_grapple` 0x80116B5C | likely |
-|  |  |  | `ai_evade_timer` 0x801043B4 | `ai_evade_timer` 0x80116C50 | likely |
-|  |  | `ai_mode_36_run_at` 0x80112200 | `ai_mode_44_run_at` 0x801044B8 | `ai_mode_54_run_at` 0x80116DD0 | likely |
-| `ai_mode_30_run_at` 0x800E3060 | `ai_mode_30_run_at` 0x800B1240 | `ai_mode_37_back_off` 0x80112458 | `ai_mode_45_back_off` 0x80104648 | `ai_mode_55_back_off` 0x80116FE0 | likely |
-|  |  |  | `ai_mode_47_block_dive` 0x80104860 | `ai_mode_57_block_dive` 0x80117288 | likely |
-|  |  |  | `ai_block_timer` 0x80104B2C | `ai_block_timer` 0x80117634 | likely |
+| `ai_mode_28_evade_grapple` 0x800E2D4C | `ai_mode_28_evade_grapple` 0x800B0FD4 | `ai_mode_34_evade_grapple` 0x80111F94 | `ai_mode_42_evade_grapple` 0x801042F4 | `ai_mode_52_evade_grapple` 0x80116B5C | likely |
+| `ai_evade_timer` 0x800E2E80 | `ai_evade_timer` 0x800B10B8 | `ai_evade_timer` 0x80112078 | `ai_evade_timer` 0x801043B4 | `ai_evade_timer` 0x80116C50 | likely |
+| `ai_mode_29_wait_then_grapple` 0x800E2F68 | `ai_mode_29_wait_then_grapple` 0x800B113C | `ai_mode_35_wait_then_grapple` 0x801120FC | `ai_mode_43_wait_then_grapple` 0x80104428 |  | likely |
+|  |  | `ai_mode_36_run_away` 0x80112200 | `ai_mode_44_run_away` 0x801044B8 | `ai_mode_54_run_away` 0x80116DD0 | likely |
+| `ai_mode_30_run_away` 0x800E3060 | `ai_mode_30_run_away` 0x800B1240 | `ai_mode_37_back_off` 0x80112458 | `ai_mode_45_back_off` 0x80104648 | `ai_mode_55_back_off` 0x80116FE0 | likely |
+| `ai_mode_31_hold_block` 0x800E3310 | `ai_mode_31_hold_block` 0x800B1440 | `ai_mode_38_hold_block` 0x8011260C | `ai_mode_46_hold_block` 0x801047C4 |  | likely |
+| `ai_mode_32_timed_block` 0x800E34A8 | `ai_mode_32_block_dive` 0x800B1530 | `ai_mode_39_block_dive` 0x801126FC | `ai_mode_47_block_dive` 0x80104860 | `ai_mode_57_block_dive` 0x80117288 | likely |
+| `ai_block_timer` 0x800E3608 | `ai_block_timer` 0x800B1634 | `ai_block_timer` 0x80112814 | `ai_block_timer` 0x80104B2C | `ai_block_timer` 0x80117634 | likely |
 | `ai_mode_33_approach_downed` 0x800E36EC | `ai_mode_33_approach_downed` 0x800B16D0 | `ai_mode_40_approach_downed` 0x801128C0 | `ai_mode_48_approach_downed` 0x80104BB8 | `ai_mode_58_approach_downed` 0x801176C0 | likely |
-|  |  |  | `ai_mode_49_apron_wait_taunt` 0x80104CDC | `ai_mode_59_apron_wait_taunt` 0x8011789C | likely |
-| `ai_mode_35_grapple_move` 0x800E3998 | `ai_mode_35_grapple_move` 0x800B19AC | `ai_mode_43_grapple_move` 0x80112C4C | `ai_mode_51_grapple_move` 0x80104E18 | `ai_mode_61_grapple_move` 0x80117A6C | likely |
-|  |  |  | `ai_mode_52_c_left` 0x801050D0 | `ai_mode_62_c_left` 0x80117D84 | likely |
+| `ai_mode_34_taunt_hold` 0x800E38C0 | `ai_mode_34_taunt_hold` 0x800B18E0 | `ai_mode_41_taunt` 0x80112A64 | `ai_mode_49_taunt` 0x80104CDC | `ai_mode_59_taunt` 0x8011789C | likely |
+| `ai_mode_35_running_strike` 0x800E3998 | `ai_mode_35_running_corner_strike` 0x800B19AC | `ai_mode_43_running_strike` 0x80112C4C | `ai_mode_51_running_strike` 0x80104E18 | `ai_mode_61_running_strike` 0x80117A6C | likely |
+| `ai_mode_36_flip_over` 0x800E3C64 | `ai_mode_36_c_left` 0x800B1BB8 | `ai_mode_44_c_left` 0x80112FAC | `ai_mode_52_c_left` 0x801050D0 | `ai_mode_62_c_left` 0x80117D84 | likely |
 | `ai_mode_37_react_dazed` 0x800E3D18 | `ai_mode_37_react_dazed` 0x800B1C3C | `ai_mode_45_react_dazed` 0x80113030 | `ai_mode_53_react_dazed` 0x80105134 | `ai_mode_63_react_dazed` 0x80117E10 | likely |
 | `ai_mode_38_get_up` 0x800E3F94 | `ai_mode_38_get_up` 0x800B1E04 | `ai_mode_46_get_up` 0x80113258 | `ai_mode_54_get_up` 0x80105354 | `ai_mode_64_get_up` 0x8011806C | likely |
-|  |  |  | `ai_mode_55_wait_long` 0x801057BC | `ai_mode_65_wait_long` 0x801185F4 | likely |
-|  |  |  | `ai_mode_56_dodge_dive` 0x80105854 | `ai_mode_66_dodge_dive` 0x801186F4 | likely |
-|  |  |  | `ai_mode_57_move_from_corner` 0x80105934 | `ai_mode_67_move_from_corner` 0x80118824 | likely |
+| `ai_mode_39_wander` 0x800E45B4 | `ai_mode_39_wait_long` 0x800B2354 | `ai_mode_47_wait_long` 0x8011385C | `ai_mode_55_wait_long` 0x801057BC | `ai_mode_65_wait_long` 0x801185F4 | likely |
+| `ai_mode_40_dodge_dive` 0x800E4758 | `ai_mode_40_dodge_dive` 0x800B242C | `ai_mode_48_dodge_dive` 0x80113934 | `ai_mode_56_dodge_dive` 0x80105854 | `ai_mode_66_dodge_dive` 0x801186F4 | likely |
+| `ai_mode_41_move_to_corner` 0x800E4938<br>`ai_mode_42_move_to_corner_run` 0x800E4B3C | `ai_mode_41_move_to_corner` 0x800B25B4<br>`ai_mode_42_move_to_corner_run` 0x800B2740 | `ai_mode_49_move_to_corner` 0x80113A64 | `ai_mode_57_move_to_corner` 0x80105934 | `ai_mode_67_move_to_corner` 0x80118824 | likely* |
 | `ai_mode_43_strike_facing` 0x800E4DE0 | `ai_mode_43_strike_facing` 0x800B2934 | `ai_mode_51_strike_facing` 0x80113CEC | `ai_mode_59_strike_facing` 0x80105AD0 | `ai_mode_69_strike_facing` 0x80118A88 | likely |
 | `ai_mode_44_walk_to_corner` 0x800E4F8C | `ai_mode_44_walk_zone` 0x800B2A78 | `ai_mode_52_walk_zone` 0x80113E54 | `ai_mode_60_walk_zone` 0x80105BDC | `ai_mode_70_walk_zone` 0x80118BC8 | likely |
-|  |  |  | `ai_mode_61_apron_walk` 0x80105D14 | `ai_mode_71_apron_walk` 0x80118D60 | likely |
+| `ai_mode_45_tag` 0x800E5154 | `ai_mode_45_tag` 0x800B2BDC | `ai_mode_53_walk_to_partner` 0x80113FB8 | `ai_mode_61_walk_to_partner` 0x80105D14 | `ai_mode_71_walk_to_partner` 0x80118D60 | likely |
 |  |  |  | `ai_apron_react` 0x80105F14 | `ai_apron_react` 0x80118FC8 | likely |
-|  |  |  | `ai_mode_62_go_outside` 0x80105FC8 | `ai_mode_72_go_outside` 0x801190F4 | likely |
-|  |  |  | `ai_go_outside_steps` 0x80106210 | `ai_go_outside_steps` 0x80119480 | likely |
-|  | `ai_mode_48_walk_to_edge_and_dive` 0x800B31F0 | `ai_mode_55_walk_to_edge_and_dive` 0x801146FC | `ai_mode_63_walk_to_edge_and_dive` 0x80106438 | `ai_mode_73_walk_to_edge_and_dive` 0x801196D0 | likely |
-|  |  | `ai_mode_57_run_to_corner_and_climb` 0x80114BA4 | `ai_mode_65_run_to_corner_and_climb` 0x801068AC | `ai_mode_75_run_to_corner_and_climb` 0x80119C78 | likely |
-|  |  |  | `ai_runner_target` 0x80106C7C | `ai_runner_target` 0x8011A170 | likely |
-|  |  | `ai_mode_59_vs_carried` 0x801151B8 | `ai_mode_67_vs_carried` 0x80106D44 | `ai_mode_77_vs_carried` 0x8011A23C | likely |
-|  | `ai_mode_56_run` 0x800B3F24 | `ai_mode_60_run` 0x801155CC | `ai_mode_68_run` 0x8010711C | `ai_mode_78_run` 0x8011A758 | likely |
-|  |  | `ai_mode_61_kick_catch` 0x801158C0 | `ai_mode_69_kick_catch` 0x8010735C | `ai_mode_79_kick_catch` 0x8011AA28 | likely |
-|  |  | `ai_mode_62_leg_caught` 0x80115ABC | `ai_mode_70_leg_caught` 0x801074E4 | `ai_mode_80_leg_caught` 0x8011ABE4 | likely |
-|  |  | `ai_struggle_rate` 0x80115B8C | `ai_struggle_rate` 0x80107584 | `ai_struggle_rate` 0x8011ACB8 | likely |
-|  |  |  | `ai_mode_71_walk_down` 0x8010761C | `ai_mode_81_walk_down` 0x8011AD50 | likely |
-|  |  | `ai_mode_64_walk_to_centre` 0x80115C94 | `ai_mode_72_walk_to_centre` 0x80107668 | `ai_mode_82_walk_to_centre` 0x8011ADCC | likely |
-|  |  |  | `ai_mode_73_c_left_at_downed_opponent` 0x80107854 | `ai_mode_83_c_left_at_downed_opponent` 0x8011AFBC | likely |
-|  |  | `ai_mode_69_c_left_or_strike_at_downed_opponent` 0x80116138 | `ai_mode_77_c_left_or_strike_at_downed_opponent` 0x80107A64 | `ai_mode_87_c_left_or_strike_at_downed_opponent` 0x8011B278 | likely |
+| `ai_mode_47_go_outside` 0x800E53BC | `ai_mode_46_go_outside` 0x800B2D9C | `ai_mode_54_go_outside` 0x8011413C | `ai_mode_62_go_outside` 0x80105FC8 | `ai_mode_72_go_outside` 0x801190F4 | likely |
+|  |  | `ai_go_outside_steps` 0x80114470 | `ai_go_outside_steps` 0x80106210 | `ai_go_outside_steps` 0x80119480 | likely |
+|  |  | `ai_mode_55_walk_to_edge_and_dive` 0x801146FC | `ai_mode_63_walk_to_edge_and_dive` 0x80106438 | `ai_mode_73_walk_to_edge_and_dive` 0x801196D0 | likely |
+|  | `ai_mode_47_run_to_corner_and_climb` 0x800B2F40 | `ai_mode_57_run_to_corner_and_climb` 0x80114BA4 | `ai_mode_65_run_to_corner_and_climb` 0x801068AC | `ai_mode_75_run_to_corner_and_climb` 0x80119C78 | likely |
+|  |  | `ai_corner_is_free` 0x8011505C | `ai_corner_is_free` 0x80106C7C | `ai_corner_is_free` 0x8011A170 | likely |
+|  | `ai_mode_48_walk_to_edge_and_dive` 0x800B31F0 | `ai_mode_59_apron_to_ring_move` 0x801151B8 | `ai_mode_67_vs_carried` 0x80106D44 | `ai_mode_77_vs_carried` 0x8011A23C | likely |
+|  | `ai_mode_49_running_strike` 0x800B36A8 | `ai_mode_60_run` 0x801155CC | `ai_mode_68_run` 0x8010711C | `ai_mode_78_run` 0x8011A758 | likely |
+|  | `ai_mode_50_kick_catch` 0x800B37F8 | `ai_mode_61_kick_catch` 0x801158C0 | `ai_mode_69_kick_catch` 0x8010735C | `ai_mode_79_kick_catch` 0x8011AA28 | likely |
+|  | `ai_mode_51_leg_caught` 0x800B3A08 | `ai_mode_62_leg_caught` 0x80115ABC | `ai_mode_70_leg_caught` 0x801074E4 | `ai_mode_80_leg_caught` 0x8011ABE4 | likely |
+|  | `ai_struggle_rate` 0x800B3AD8 | `ai_struggle_rate` 0x80115B8C | `ai_struggle_rate` 0x80107584 | `ai_struggle_rate` 0x8011ACB8 | likely |
+|  | `ai_mode_52_walk_down` 0x800B3B24 | `ai_mode_63_walk_down` 0x80115C2C | `ai_mode_71_walk_down` 0x8010761C | `ai_mode_81_walk_down` 0x8011AD50 | likely |
+|  | `ai_mode_53_walk_to_team_corner` 0x800B3B90 | `ai_mode_64_walk_to_team_corner` 0x80115C94 | `ai_mode_72_walk_to_team_corner` 0x80107668 | `ai_mode_82_walk_to_team_corner` 0x8011ADCC | likely |
+|  | `ai_mode_54_c_left_then_strike` 0x800B3D5C | `ai_mode_65_c_left_at_downed_opponent` 0x80115E70 | `ai_mode_73_c_left_at_downed_opponent` 0x80107854 | `ai_mode_83_c_left_at_downed_opponent` 0x8011AFBC | likely |
+|  | `ai_mode_56_run` 0x800B3F24 | `ai_mode_69_c_left_or_strike_at_downed_opponent` 0x80116138 | `ai_mode_77_c_left_or_strike_at_downed_opponent` 0x80107A64 | `ai_mode_87_c_left_or_strike_at_downed_opponent` 0x8011B278 | likely |
 |  |  | `ai_mode_74_approach_downed_opponent_and_act` 0x80116688 | `ai_mode_82_approach_downed_opponent_and_act` 0x80107E4C | `ai_mode_92_approach_downed_opponent_and_act` 0x8011B79C | likely |
 |  | `ai_mode_61_circle_then_block` 0x800B44B8 | `ai_mode_78_circle_then_block` 0x80116B28 | `ai_mode_86_circle_then_block` 0x80108238 | `ai_mode_96_circle_then_block` 0x8011BC18 | likely |
 |  |  | `ai_mode_79_walk_to_opponent_zone_axis` 0x80116D04 | `ai_mode_87_walk_to_opponent_zone_axis` 0x8010838C | `ai_mode_97_walk_to_opponent_zone_axis` 0x8011BE14 | likely |
-|  |  |  | `ai_mode_88_run_attack` 0x801085D8 | `ai_mode_99_run_attack` 0x8011C1F8 | likely |
+|  |  | `ai_mode_80_run_attack` 0x80116F8C | `ai_mode_88_run_attack` 0x801085D8 | `ai_mode_99_run_attack` 0x8011C1F8 | likely |
 |  |  | `ai_mode_81_vs_lying` 0x801170AC | `ai_mode_89_vs_lying` 0x801086AC | `ai_mode_100_vs_lying` 0x8011C324 | guess |
-|  |  |  | `ai_mode_90_run_to` 0x801088EC | `ai_mode_101_run_to` 0x8011C64C | likely |
-|  |  |  | `ai_run_time` 0x80108A34 | `ai_run_time` 0x8011C824 | likely |
+|  |  | `ai_mode_82_run_to` 0x801173C8 | `ai_mode_90_run_to` 0x801088EC | `ai_mode_101_run_to` 0x8011C64C | likely |
+|  |  | `ai_counter_run_wait_frames` 0x801175D4 | `ai_run_time` 0x80108A34 | `ai_run_time` 0x8011C824 | likely |
 |  |  | `ai_mode_83_walk_to` 0x801177A0 | `ai_mode_91_walk_to` 0x80108B38 | `ai_mode_102_walk_to` 0x8011C9A4 | likely |
-|  |  |  | `ai_mode_92_go_to_corner` 0x80108E28 | `ai_mode_103_go_to_corner` 0x8011CD84 | likely |
+|  |  | `ai_mode_84_go_to_corner` 0x80117B44 | `ai_mode_92_go_to_corner` 0x80108E28 | `ai_mode_103_go_to_corner` 0x8011CD84 | likely |
+|  |  | `ai_mode_88_corner_set_up` 0x80118020 | `ai_mode_94_corner_set_up` 0x80109008 |  | likely |
 |  |  | `ai_mode_89_vs_runner_reply` 0x8011811C | `ai_mode_95_vs_runner_reply` 0x801090D4 | `ai_mode_106_vs_runner_reply` 0x8011D2D0 | likely |
 |  |  | `ai_mode_90_approach_downed_opponent_by_angle` 0x80118338 | `ai_mode_96_approach_downed_opponent_by_angle` 0x80109244 | `ai_mode_107_approach_downed_opponent_by_angle` 0x8011D4E4 | likely |
-|  |  | `ai_mode_95_go_to_area` 0x801189FC | `ai_mode_101_go_to_area` 0x801097A8 | `ai_mode_112_go_to_area` 0x8011DBB0 | likely |
+|  |  | `ai_mode_94_spin_dazed_opponent` 0x8011884C | `ai_mode_100_spin_dazed_opponent` 0x80109650 |  | likely |
+|  |  | `ai_mode_95_fetch_crowd_weapon` 0x801189FC | `ai_mode_101_fetch_crowd_weapon` 0x801097A8 | `ai_mode_112_fetch_crowd_weapon` 0x8011DBB0 | likely |
 |  |  | `ai_mode_96_lockup_direction` 0x80118CB4 | `ai_mode_102_lockup_direction` 0x80109980 | `ai_mode_113_lockup_direction` 0x8011DDF4 | likely |
 |  |  | `ai_mode_97_walk_around` 0x80118F4C | `ai_mode_103_walk_around` 0x80109BCC | `ai_mode_114_walk_around` 0x8011E044 | likely |
 |  |  | `ai_mode_98_circle` 0x80119330 | `ai_mode_104_circle` 0x80109F50 | `ai_mode_115_circle` 0x8011E3D8 | guess |
-| `ai_mode_11_counter_l` 0x800E0EDC | `ai_mode_11_counter_l` 0x800AF23C | `ai_stick_taunt` 0x80119804 | `ai_stick_taunt` 0x8010A084 | `ai_stick_taunt` 0x8011E864 | likely |
-|  |  |  | `ai_mode_105_running` 0x8010A1D0 | `ai_mode_118_running` 0x8011EBA4 | likely |
-|  |  |  | `ai_mode_110_c_left_turn` 0x8010A474 | `ai_mode_123_c_left_turn` 0x8011EEE4 | likely |
-|  |  |  | `ai_tag_side_check` 0x8010A94C | `ai_tag_side_check` 0x8011F3F8 | likely |
-|  |  |  | `ai_mode_114_l_vs_runner` 0x8010AC3C | `ai_mode_127_l_vs_runner` 0x8011F78C | likely |
-|  |  |  | `ai_mode_116_run_ropes` 0x8010B004 | `ai_mode_129_run_ropes` 0x8011FC98 | likely |
-|  |  | `ai_mode_99_ground_strikes` 0x8011949C | `ai_mode_117_lockup_react` 0x8010B1C4 | `ai_mode_130_lockup_react` 0x8011FEDC | likely |
-|  |  |  | `ai_mode_118_apron_walk_to_tag` 0x8010B544 | `ai_mode_131_apron_walk_to_tag` 0x801203C4 | likely |
+|  |  | `ai_mode_101_running` 0x80119AA8 | `ai_mode_105_running` 0x8010A1D0 | `ai_mode_118_running` 0x8011EBA4 | likely |
+|  |  | `ai_mode_105_c_left_turn` 0x80119E3C | `ai_mode_110_c_left_turn` 0x8010A474 | `ai_mode_123_c_left_turn` 0x8011EEE4 | likely |
+|  |  | `ai_tag_corner_check` 0x8011A5E4 | `ai_tag_side_check` 0x8010A94C | `ai_tag_side_check` 0x8011F3F8 | likely |
+|  |  | `ai_mode_106_rear_lockup_l` 0x8011A6C8<br>`ai_mode_107_rear_lockup_c_up` 0x8011A73C | `ai_mode_111_lockup_rear_hold` 0x8010A9F4 |  | likely* |
+|  |  | `ai_mode_108_special_move` 0x8011A7B0 | `ai_mode_113_special_move` 0x8010AA5C |  | likely |
+|  |  | `ai_mode_109_l_vs_runner` 0x8011A984 | `ai_mode_114_l_vs_runner` 0x8010AC3C | `ai_mode_127_l_vs_runner` 0x8011F78C | likely |
+|  |  | `ai_mode_122_timed_follow_up_strike` 0x8011B854 | `ai_mode_115_timed_follow_up_strike` 0x8010AEDC |  | likely |
+|  |  | `ai_mode_123_run_ropes` 0x8011BA28 | `ai_mode_116_run_ropes` 0x8010B004 | `ai_mode_129_run_ropes` 0x8011FC98 | likely |
+|  |  |  | `ai_mode_117_lockup_react` 0x8010B1C4 | `ai_mode_130_lockup_react` 0x8011FEDC | likely |
+|  |  | `ai_mode_124_apron_run_and_climb_in` 0x8011BC94 | `ai_mode_118_apron_walk_to_tag` 0x8010B544 | `ai_mode_131_apron_walk_to_tag` 0x801203C4 | likely |
 |  |  |  | `ai_mode_120_lockup` 0x8010B8F8 | `ai_mode_135_lockup` 0x80120C38 | likely |
+|  |  | `ai_mode_110_cage_climb` 0x8011AD74 | `ai_mode_121_cage_climb` 0x8010BCC4 |  | likely |
+|  |  | `ai_mode_112_walk_to_edge_then_c_right` 0x8011AF0C | `ai_mode_123_walk_to_edge_then_c_right` 0x8010BE00 |  | likely |
 |  |  | `ai_mode_113_walk_dir` 0x8011B0E8 | `ai_mode_124_walk_dir` 0x8010BFC8 |  | likely |
 |  |  | `ai_mode_116_walk_to_edge_and_climb_out` 0x8011B414 | `ai_mode_127_walk_to_edge_and_climb_out` 0x8010C188 |  | likely |
-|  | `angle_dir8_back` 0x800D3614 | `angle_dir8_back` 0x80139F14 | `angle_dir8_back` 0x8012E198 | `angle_dir8_back` 0x8013F564 | likely |
+|  |  | `ai_mode_119_c_up_down` 0x8011B6B8 | `ai_mode_130_c_up_down` 0x8010C434 |  | likely |
+|  |  | `ai_mode_120_block_when_level` 0x8011B72C | `ai_mode_131_block_when_level` 0x8010C48C |  | likely |
+|  |  | `ai_mode_121_strike_from_cage_wall` 0x8011B7D0 | `ai_mode_132_strike_from_cage_wall` 0x8010C51C |  | likely |
+| `angle_dir8_back` 0x8009F7E8 | `angle_dir8_back` 0x800D3614 | `angle_dir8_back` 0x80139F14 | `angle_dir8_back` 0x8012E198 | `angle_dir8_back` 0x8013F564 | likely |
 |  | `angle_dir8` 0x800D3638 | `angle_dir8` 0x80139F50 | `angle_dir8` 0x8012E1CC | `angle_dir8` 0x8013F598 | likely |
-|  |  | `dir8_to` 0x80139F68 | `dir8_to` 0x8012E1E4 |  | likely |
-|  | `apron_walk_dpad` 0x800DA5E8 | `apron_walk_dpad` 0x8014416C | `illegal_man_may_be_in_ring` 0x80138B14 | `apron_walk_dpad` 0x80149450 | likely |
+| `dir8_to` 0x8009F828 | `dir8_to` 0x800D3650 | `dir8_to` 0x80139F68 | `dir8_to` 0x8012E1E4 |  | likely |
+|  | `illegal_man_may_be_in_ring` 0x800DA5E8 | `illegal_man_may_be_in_ring` 0x8014416C | `illegal_man_may_be_in_ring` 0x80138B14 | `illegal_man_may_be_in_ring` 0x80149450 | likely |
 | `ai_update` 0x800B5780 | `ai_update` 0x800A9924 |  |  |  | likely |
-| `ai_vs_floor` 0x800B6010 | `ai_vs_floor` 0x800AA9A0 |  |  |  | likely |
-| `ai_vs_apron_to_floor` 0x800B6238 | `ai_vs_apron_to_floor` 0x800AABA0 |  |  |  | likely |
-| `ai_maybe_climb_in` 0x800B6598 | `ai_maybe_climb_in` 0x800AB0E8 |  |  |  | likely |
-| `ai_check_target_tag` 0x800B67A0 | `ai_check_target_tag` 0x800AB2B4 |  |  |  | likely |
-| `ai_vs_grappler` 0x800B6968 | `ai_vs_grappler` 0x800AB560 |  |  |  | likely |
-| `ai_vs_dazed` 0x800B6D9C | `ai_vs_dazed` 0x800AB96C |  |  |  | likely |
-| `ai_vs_cornered` 0x800B7090 | `ai_vs_cornered` 0x800ABD50 |  |  |  | likely |
-| `ai_vs_turnbuckle` 0x800B71A0 | `ai_vs_turnbuckle` 0x800ABE20 |  |  |  | likely |
-| `ai_pick_mode_weighted` 0x800DF298 | `ai_pick_mode_weighted` 0x800ADA38 |  |  |  | likely |
-| `ring_quadrant` 0x800DF4A8 | `ring_quadrant` 0x800ADAE4 |  |  |  | likely |
-| `ai_mode_2_grapple_approach` 0x800DFBC0 | `ai_mode_2_grapple_approach` 0x800AE37C |  |  |  | likely |
-| `ai_mode_5_pin` 0x800E007C | `ai_mode_5_pin` 0x800AE75C |  |  |  | likely |
+| `ai_decide_close` 0x800B6FFC | `ai_decide_close` 0x800ABCD8 |  |  |  | likely |
 | `ai_mode_6_strong_strike` 0x800E00E0 | `ai_mode_6_strong_strike` 0x800AE7C8 |  |  |  | likely |
-| `ai_evade_direction` 0x800E0710 | `ai_evade_direction` 0x800AEBF0 |  |  |  | likely |
-| `ai_mode_8_whip_follow_up` 0x800E08A8 | `ai_mode_8_whip_follow_up` 0x800AED24 |  |  |  | likely |
-| `ai_mode_10_pickup` 0x800E0E28 | `ai_mode_10_pickup` 0x800AF1B8 |  |  |  | likely |
-| `ai_mode_13_grapple` 0x800E122C | `ai_mode_13_grapple` 0x800AF52C |  |  |  | likely |
 | `ai_mode_15_run_at_cornered` 0x800E19F4 | `ai_mode_15_run_at_cornered` 0x800AFDAC |  |  |  | likely |
-| `ai_mode_18_ground_hold` 0x800E1DF4 | `ai_mode_18_ground_hold` 0x800B0090 |  |  |  | likely |
 | `ai_mode_20_walk_to_opponent_timed` 0x800E213C | `ai_mode_20_walk_to_opponent_timed` 0x800B0360 |  |  |  | likely |
-| `ai_mode_23_dive_to_floor` 0x800E25D4 | `ai_mode_23_dive_to_floor` 0x800B0830 |  |  |  | likely |
-| `ai_mode_24_taunt` 0x800E2674 | `ai_mode_24_taunt` 0x800B09A4 |  |  |  | likely |
-| `ai_mode_25_walk_to_opponent` 0x800E26AC | `ai_mode_25_walk_to_opponent` 0x800B09E8 |  |  |  | likely |
-| `ai_mode_26_run` 0x800E2790 | `ai_mode_26_run` 0x800B0B74 |  |  |  | likely |
-| `ai_mode_28_evade_grapple` 0x800E2D4C | `ai_mode_28_evade_grapple` 0x800B0FD4 |  |  |  | likely |
-| `ai_mode_29_wait_then_grapple` 0x800E2F68 | `ai_mode_29_wait_then_grapple` 0x800B113C |  |  |  | likely |
-| `ai_mode_31_hold_block` 0x800E3310 | `ai_mode_31_hold_block` 0x800B1440 |  |  |  | likely |
-| `ai_mode_32_block_dive` 0x800E34A8 | `ai_mode_32_block_dive` 0x800B1530 |  |  |  | likely |
-| `ai_block_timer` 0x800E3608 | `ai_block_timer` 0x800B1634 |  |  |  | likely |
-| `ai_mode_34_taunt_hold` 0x800E38C0 | `ai_mode_34_taunt_hold` 0x800B18E0 |  |  |  | likely |
-| `ai_mode_36_flip_over` 0x800E3C64 | `ai_mode_36_c_left` 0x800B1BB8 |  |  |  | likely |
-| `ai_mode_39_wander` 0x800E45B4 | `ai_mode_39_wait_long` 0x800B2354 |  |  |  | likely |
-| `ai_mode_40_dodge_dive` 0x800E4758 | `ai_mode_40_dodge_dive` 0x800B242C |  |  |  | likely |
-| `ai_mode_41_move_from_corner` 0x800E4938 | `ai_mode_41_move_from_corner` 0x800B25B4 |  |  |  | likely |
-| `ai_mode_42_move_from_corner_run` 0x800E4B3C | `ai_mode_42_move_from_corner_run` 0x800B2740 |  |  |  | likely |
-| `ai_mode_45_tag` 0x800E5154 | `ai_mode_45_tag` 0x800B2BDC |  |  |  | likely |
+| `ai_learn_reset` 0x800C95E0 | `ai_strike_reach_reset` 0x800C2B20 |  |  |  | likely |
 | `ai_learn_strike_reach` 0x800CD894 | `ai_learn_strike_reach` 0x800C5FBC |  |  |  | likely |
 
 ### anim
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `anim_frame_count` 0x80009678 |  |  | `anim_frame_count` 0x80011A54 |  | confirmed |
+| `anim_frame_count` 0x80009678 | `anim_frame_count` 0x80008574 |  | `anim_frame_count` 0x80011A54 |  | likely |
 | `anim_pose_class` 0x800096F4 |  |  | `anim_pose_class` 0x80011AC0 |  | confirmed |
 | `anim_player_set` 0x800097EC | `anim_player_set` 0x800086A4 | `anim_player_set` 0x80010F58 | `anim_player_set` 0x80011BD8 | `anim_player_set` 0x8001178C | likely |
 | `wrestler_anim_invalidate` 0x800A0E30 | `wrestler_anim_invalidate` 0x800D4270 | `wrestler_anim_invalidate` 0x8013B738 | `wrestler_anim_invalidate` 0x8012F83C | `wrestler_anim_invalidate` 0x80140BB4 | likely |
 | `wrestler_set_anim` 0x800A0E48 | `wrestler_set_anim` 0x800D427C | `wrestler_set_anim` 0x8013B744 | `wrestler_set_anim` 0x8012F848 | `wrestler_set_anim` 0x80140BC0 | likely |
-| `wrestler_restart_anim` 0x800A1024 | `wrestler_restart_anim` 0x800D43B4 |  | `wrestler_restart_anim` 0x8012F980 |  | likely |
+| `wrestler_restart_anim` 0x800A1024 | `wrestler_restart_anim` 0x800D43B4 | `wrestler_restart_anim` 0x8013B87C | `wrestler_restart_anim` 0x8012F980 |  | likely |
 | `wrestlers_animate` 0x800A1070 | `wrestlers_animate` 0x800D43DC | `wrestlers_animate` 0x8013B8A4 | `wrestlers_animate` 0x8012FA78 | `wrestlers_animate` 0x80140D18 | likely |
 | `head_look_update` 0x800A13A4 | `head_look_update` 0x800D4604 | `head_look_update` 0x8013BADC | `head_look_update` 0x8012FBD0 | `head_look_update` 0x80140ED8 | likely |
 
@@ -339,14 +329,13 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 |  | `wrestler_slide` 0x800D25D0 | `wrestler_slide` 0x801389B8 | `wrestler_slide` 0x8012C00C | `wrestler_slide` 0x8013E40C | likely |
-|  |  |  | `wrestler_move_step_b` 0x8012C070 | `wrestler_move_step_b` 0x8013E460 | likely |
-|  |  | `wrestler_move_step_b` 0x80138A20 | `wrestler_push_apart_window` 0x8012C420 |  | likely |
-|  | `wrestler_push_apart` 0x800D2758 | `wrestler_push_apart` 0x80138D98 | `wrestler_push_apart` 0x8012C474 | `wrestler_push_apart` 0x8013E7AC | likely |
+|  | `wrestler_move_step_b` 0x800D2638 | `wrestler_move_step_b` 0x80138A20 | `wrestler_move_step_b` 0x8012C070 | `wrestler_move_step_b` 0x8013E460 | likely |
+| `wrestler_push_apart` 0x800A4170 | `wrestler_push_apart` 0x800D2758 | `wrestler_push_apart` 0x80138D98 | `wrestler_push_apart` 0x8012C474 | `wrestler_push_apart` 0x8013E7AC | likely |
 | `keep_in_bounds_self` 0x800A46F0 | `keep_in_bounds_self` 0x800D2B64 | `keep_in_bounds_self` 0x80139250 | `keep_in_bounds_self` 0x8012C928 | `keep_in_bounds_self` 0x8013EAF8 | likely |
 | `keep_in_bounds` 0x800A4994 | `keep_in_bounds` 0x800D2CAC | `keep_in_bounds` 0x80139508 | `keep_in_bounds` 0x8012CB8C | `keep_in_bounds` 0x8013EDB4 | likely |
-| `lying_body_dist` 0x800A0100 | `lying_body_dist` 0x800D3EEC | `lying_body_dist` 0x8013A818 | `body_radius_toward` 0x8012E434 | `lying_body_dist` 0x8013FEF0 | likely |
+| `body_radius_toward` 0x800A0100 | `body_radius_toward` 0x800D3EEC | `body_radius_toward` 0x8013A818 | `body_radius_toward` 0x8012E434 | `body_radius_toward` 0x8013FEF0 | likely |
 |  |  | `lying_body_axis` 0x8013AA20 | `lying_body_axis` 0x8012E578 |  | likely |
-| `wrestler_translate` 0x800A2490 | `wrestler_translate` 0x800D6360 |  | `wrestler_translate` 0x80131BD0 | `wrestler_translate` 0x80142BE0 | likely |
+| `wrestler_translate` 0x800A2490 | `wrestler_translate` 0x800D6360 | `wrestler_translate_xz` 0x8013D9B0<br>`wrestler_translate` 0x8013DA40 | `wrestler_translate` 0x80131BD0 | `wrestler_translate` 0x80142BE0 | likely* |
 | `run_step_keep_off_corner` 0x800B92D4 | `run_step_keep_off_corner` 0x800B6114 |  |  |  | likely |
 
 ### camera
@@ -354,13 +343,14 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `camera_manual` 0x8009D474 | `camera_manual` 0x8001C398 | `camera_manual` 0x80031098 | `camera_manual` 0x80035F28 | `camera_manual` 0x80031E68 | likely |
-| `camera_floor_snap` 0x8009BA34 | `camera_floor_snap` 0x8009A69C | `camera_floor_snap` 0x800EB140 | `node_floor_place` 0x800E21B8 | `camera_floor_snap` 0x800F03E4 | likely |
+| `node_floor_place` 0x8009BA34 | `node_floor_place` 0x8009A69C | `node_floor_place` 0x800EB140 | `node_floor_place` 0x800E21B8 | `node_floor_place` 0x800F03E4 | likely |
 | `camera_set` 0x8009BD88 | `camera_set` 0x8009A714 | `camera_set` 0x800EB1B8 | `camera_set` 0x800E2284 | `camera_set` 0x800F045C | likely |
+|  |  | `music_selected` 0x800EB278 | `music_selected` 0x800E2338 |  | likely |
 | `camera_update` 0x8009BDD4 | `camera_update` 0x8009A75C | `camera_update` 0x800EB284 | `camera_update` 0x800E2344 | `camera_update` 0x800F0528 | likely |
-|  | `camera_target` 0x8009AAC8 | `camera_target` 0x800EB640 | `camera_target` 0x800E28C0 | `camera_target` 0x800F08E8 | likely |
+| `camera_target` 0x8009BF80 | `camera_target` 0x8009AAC8 | `camera_target` 0x800EB640 | `camera_target` 0x800E28C0 | `camera_target` 0x800F08E8 | likely |
 | `fade_in_step` 0x8009DD58 | `fade_in_step` 0x8009D7A0 | `fade_in_step` 0x800EE4AC | `fade_in_step` 0x800E5750 | `fade_in_step` 0x800F38D4 | likely |
 | `fade_out_step` 0x8009DDF0 | `fade_out_step` 0x8009D844 | `fade_out_step` 0x800EE550 | `fade_out_step` 0x800E57F8 | `fade_out_step` 0x800F3978 | likely |
-|  | `camera_state_class` 0x800A9028 | `camera_state_class` 0x800F799C | `camera_state_class` 0x800ED844 | `camera_state_class` 0x800FB68C | likely |
+| `wrestler_camera_bits` 0x800A7AD0 | `camera_state_class` 0x800A9028 | `camera_state_class` 0x800F799C | `camera_state_class` 0x800ED844 | `camera_state_class` 0x800FB68C | likely |
 
 ### camera_frame
 
@@ -372,55 +362,58 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `camera_preset` 0x8009C774 | `camera_preset` 0x800ED464 | `camera_preset` 0x800E4B60 | `camera_preset` 0x800F270C | likely |
+| `camera_preset` 0x8009D750 | `camera_preset` 0x8009C774 | `camera_preset` 0x800ED464 | `camera_preset` 0x800E4B60 | `camera_preset` 0x800F270C | likely |
 
 ### counter
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `state_51_strike_counter_attacker` 0x800AE7E8 | `state_58_strike_counter_attacker` 0x800A4028 | `state_6F_strike_counter_attacker` 0x800F2B4C | `state_64_counter_strike` 0x800E9A54 | `state_6D_counter_strike` 0x800F746C | guess |
-|  | `state_59_strike_counter_defender` 0x800A4274 | `state_70_strike_counter_defender` 0x800F2D9C | `state_65_strike_countered` 0x800E9C44 | `state_6E_strike_countered` 0x800F765C | likely |
-|  | `state_18_corner_taunt` 0x800A0FFC | `state_71_weapon_take_away_attacker` 0x800F2F44 | `state_66_counter_b` 0x800E9DA8 | `state_6F_counter_b` 0x800F77C0 | likely |
-|  |  | `state_72_weapon_take_away_defender` 0x800F3130 | `state_67_counter_b_taken` 0x800E9EC8 | `state_70_counter_b_taken` 0x800F7950 | likely |
+| `state_52_strike_counter_defender` 0x800AEB30 | `state_59_strike_counter_defender` 0x800A4274 | `state_70_strike_counter_defender` 0x800F2D9C | `state_65_strike_countered` 0x800E9C44 | `state_6E_strike_countered` 0x800F765C | likely |
+|  | `state_5A_weapon_take_away_attacker` 0x800A442C | `state_71_weapon_take_away_attacker` 0x800F2F44 | `state_66_counter_b` 0x800E9DA8 | `state_6F_counter_b` 0x800F77C0 | likely |
+|  | `state_5B_weapon_take_away_defender` 0x800A4660 | `state_72_weapon_take_away_defender` 0x800F3130 | `state_67_counter_b_taken` 0x800E9EC8 | `state_70_counter_b_taken` 0x800F7950 | likely |
 |  | `state_5C_dive_dodge` 0x800A47C4 | `state_73_dive_dodge` 0x800F32A4 | `state_68_dive_dodge` 0x800E9F90 | `state_71_dive_dodge` 0x800F7AA0 | likely |
 |  | `state_5D_caught_leg_holder` 0x800A4864 | `state_74_caught_leg_holder` 0x800F334C | `state_69_catch_holder` 0x800EA01C | `state_72_catch_holder` 0x800F7B2C | likely |
 |  | `state_5E_caught_leg_held` 0x800A4AD8 | `state_75_caught_leg_held` 0x800F3598 | `state_6A_catch_held` 0x800EA1E4 | `state_73_catch_held` 0x800F7CF4 | likely |
 |  |  | `state_77_grapple_deflect_attacker` 0x800F38B0 | `state_6C_grapple_deflect` 0x800EA474 |  | likely |
 |  |  | `state_78_grapple_deflect_defender` 0x800F3968 | `state_6D_grapple_deflected` 0x800EA4F0 | `state_76_grapple_deflected` 0x800F8064 | likely |
-|  |  | `state_93_catch_flyer_attacker` 0x800F4054 | `state_88_catch_flyer` 0x800EA8FC | `state_91_catch_flyer` 0x800F8458 | likely |
-|  | `state_7C_catch_flyer_defender` 0x800A5D64 | `state_94_catch_flyer_defender` 0x800F4194 | `state_89_caught_flying` 0x800EAA08 | `state_92_caught_flying` 0x800F8560 | likely |
+| `state_6D_catch_flyer_attacker` 0x800AFEFC | `state_7B_catch_flyer_attacker` 0x800A5BA4 | `state_93_catch_flyer_attacker` 0x800F4054 | `state_88_catch_flyer` 0x800EA8FC | `state_91_catch_flyer` 0x800F8458 | likely |
+| `state_6E_catch_flyer_defender` 0x800B0168 | `state_7C_catch_flyer_defender` 0x800A5D64 | `state_94_catch_flyer_defender` 0x800F4194 | `state_89_caught_flying` 0x800EAA08 | `state_92_caught_flying` 0x800F8560 | likely |
 |  |  | `finisher_full_spirit_roll` 0x8012F87C | `finisher_full_spirit_roll` 0x8012253C | `finisher_full_spirit_roll` 0x8013591C | likely |
-|  |  | `object_hand_over` 0x8014BC30 | `object_hand_over` 0x801426CC | `object_hand_over` 0x80150D3C | likely |
+|  | `object_hand_over` 0x800E2090 | `object_hand_over` 0x8014BC30 | `object_hand_over` 0x801426CC | `object_hand_over` 0x80150D3C | likely |
 |  |  |  | `state_90_hit_holding_weapon` 0x801439C0 | `state_75_grapple_deflect` 0x800F7FA4 | likely |
 
 ### down
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  |  | `state_2F_bleeding` 0x800E7AD4 | `state_32_bleeding` 0x800F57EC | likely |
+| `blood_apply` 0x8000C6A0 | `blood_apply` 0x8000C784 | `blood_stamp_apply` 0x8001424C | `blood_stamp_apply` 0x8001A6AC |  | likely |
+| `state_26_bleeding_stagger` 0x800AB7EC | `state_2A_bleeding_stagger` 0x800A1B94 | `state_32_bleeding_stagger` 0x800F0A28 | `state_2F_bleeding` 0x800E7AD4 | `state_32_bleeding` 0x800F57EC | likely |
 | `state_28_lying_down` 0x800ABEB4 | `state_2C_lying_down` 0x800A2050 | `state_34_lying_down` 0x800F0E90 | `state_31_down` 0x800E7FC0 | `state_34_down` 0x800F5C34 | likely |
 | `state_29_dazed` 0x800AC57C | `state_2D_dazed` 0x800A26AC | `state_35_dazed` 0x800F1368 | `state_32_dazed` 0x800E848C | `state_35_dazed` 0x800F60D8 | likely |
-|  |  | `state_6E_hit_while_down` 0x800F286C | `state_63_hit_while_down` 0x800E97B8 | `state_6C_hit_while_down` 0x800F71E4 | likely |
+| `state_50_hit_while_down` 0x800AE640 | `state_57_hit_while_down` 0x800A3EF0 | `state_6E_hit_while_down` 0x800F286C | `state_63_hit_while_down` 0x800E97B8 | `state_6C_hit_while_down` 0x800F71E4 | likely |
 | `state_53_grapple_evade` 0x800AEC90 | `state_5F_grapple_evade` 0x800A4D74 | `state_76_grapple_evade` 0x800F380C | `state_6B_grapple_evade` 0x800EA3CC | `state_74_grapple_evade` 0x800F7EDC | likely |
 |  | `state_83_spin_dazed_opponent_attacker` 0x800A5F34 | `state_9B_spin_dazed_opponent_attacker` 0x800F4370 | `state_97_spin_dazed` 0x800EAAE4 | `state_99_spin_dazed` 0x800F863C | likely |
 |  | `state_84_spin_dazed_opponent_defender` 0x800A6108 | `state_9C_spin_dazed_opponent_defender` 0x800F4504 | `state_98_spun` 0x800EAC40 | `state_9A_spun` 0x800F878C | likely |
 |  |  | `wrestler_pair_set_state_now` 0x800F51A8 | `wrestler_pair_set_state_now` 0x800EB7DC |  | likely |
 | `cover_side_pick` 0x800CEDD0 | `cover_side_pick` 0x800C9AC0 | `cover_side_pick` 0x800F57D0 | `cover_side_pick` 0x800EBCA8 | `cover_side_pick` 0x800F964C | likely |
 |  | `down_count_allowed` 0x800A9348 | `down_count_allowed` 0x800F7B8C | `down_count_allowed` 0x800ED954 | `down_count_allowed` 0x800FB838 | likely |
-|  | `state_34_corner_pull_down_attacker` 0x800A2D18 | `state_3D_corner_pull_down_attacker` 0x800F1964<br>`state_3D_corner_pull_down_attacker_body` 0x8011C0F0 | `state_3A_pull_down` 0x8010E5C8 | `state_3D_pull_down` 0x80121100 | likely* |
-| `state_77_unused_test_pose` 0x800B06A0 | `state_91_unused_test_pose` 0x800A6B2C | `state_3E_corner_pull_down_defender` 0x800F1984<br>`state_40_corner_place_on_top_defender` 0x800F19C4<br>`state_44_yank_down_defender` 0x800F1A44<br>`state_3E_corner_pull_down_defender_body` 0x8011C188 | `state_3B_pair_receiver` 0x8010E660 | `state_3E_pair_receiver` 0x80121198 | guess* |
+|  | `state_34_corner_pull_down_attacker` 0x800A2D18<br>`state_34_corner_pull_down_attacker_body` 0x800C9970 | `state_3D_corner_pull_down_attacker` 0x800F1964<br>`state_3D_corner_pull_down_attacker_body` 0x8011C0F0 | `state_3A_pull_down` 0x8010E5C8 | `state_3D_pull_down` 0x80121100 | likely* |
+|  | `state_35_corner_pull_down_defender` 0x800A2D34<br>`state_35_corner_pull_down_defender_body` 0x800C9A34 | `state_3E_corner_pull_down_defender` 0x800F1984<br>`state_40_corner_place_on_top_defender` 0x800F19C4<br>`state_44_yank_down_defender` 0x800F1A44<br>`state_3E_corner_pull_down_defender_body` 0x8011C188 | `state_3B_pair_receiver` 0x8010E660 | `state_3E_pair_receiver` 0x80121198 | likely* |
 |  |  | `state_3F_corner_place_on_top_attacker` 0x800F19A4<br>`state_3F_corner_place_on_top_attacker_body` 0x8011C200 | `state_3C_place_up` 0x8010E6D0 | `state_3F_place_up` 0x80121208 | likely* |
-|  | `state_35_corner_pull_down_defender` 0x800A2D34 | `state_41_lockup_corner_hang_flip_attacker` 0x800F19E4<br>`state_41_lockup_corner_hang_flip_attacker_body` 0x8011C298 | `state_3E_corner_hang_flip` 0x8010E768 | `state_41_corner_hang_flip` 0x801212A0 | likely* |
+|  |  | `state_41_lockup_corner_hang_flip_attacker` 0x800F19E4<br>`state_41_lockup_corner_hang_flip_attacker_body` 0x8011C298 | `state_3E_corner_hang_flip` 0x8010E768 | `state_41_corner_hang_flip` 0x801212A0 | likely* |
 |  |  | `state_42_lockup_corner_hang_flip_defender` 0x800F1A04<br>`state_42_lockup_corner_hang_flip_defender_body` 0x8011C324 | `state_3F_corner_reversal` 0x8010E7F4 | `state_42_corner_reversal` 0x8012132C | likely* |
 |  |  | `state_43_yank_down_attacker` 0x800F1A24<br>`state_43_yank_down_attacker_body` 0x8011C460 | `state_40_yank_down` 0x8010E928 | `state_43_yank_down` 0x8012145C | likely* |
 |  |  | `state_37_held_upside_down` 0x800F1664<br>`state_37_held_upside_down_body` 0x8011CBDC | `state_34_held_upside_down` 0x8010ED30 | `state_37_held_upside_down` 0x80121AA4 | likely* |
-| `state_2F_cover_from_standing` 0x800ACDDC<br>`state_2B_flip_downed_opponent_attacker_body` 0x800DAF50 | `state_30_flip_downed_opponent_attacker` 0x800A2CA8<br>`state_36_cover_from_standing` 0x800A2D50<br>`state_30_flip_downed_opponent_attacker_body` 0x800C8188 | `state_39_flip_downed_opponent_attacker` 0x800F18E4<br>`state_45_cover_from_standing` 0x800F1A64<br>`state_39_flip_downed_opponent_attacker_body` 0x8011FBD0<br>`state_45_cover_from_standing_body` 0x801213E0 | `state_36_flip_downed_opponent_attacker` 0x80111AF0<br>`state_42_cover_from_standing` 0x80112FE0 | `state_39_cover_approach` 0x80125160<br>`state_45_cover_from_standing` 0x80126820 | likely* |
-| `state_2C_flip_downed_opponent_defender` 0x800ACD64<br>`state_2C_flip_downed_opponent_defender_body` 0x800DB46C | `state_31_flip_downed_opponent_defender` 0x800A2CC4<br>`state_31_flip_downed_opponent_defender_body` 0x800C858C | `state_3A_flip_downed_opponent_defender` 0x800F1904 | `state_37_flipped` 0x80111DA8 | `state_3A_flipped` 0x80125404 | likely* |
-|  |  | `state_46_pin_start_defender` 0x800F1A84<br>`state_46_pin_start_defender_body` 0x80121714 | `state_43_pin_start` 0x80113308 | `state_46_pin_start` 0x80126B30 | likely* |
-| `state_31_pin_attacker` 0x800ACE2C<br>`state_37_pin_from_move_attacker` 0x800ACF1C | `state_38_pin_attacker` 0x800A2D88<br>`state_3E_pin_from_move_attacker` 0x800A2E30 | `state_47_pin_attacker` 0x800F1AA4<br>`state_4D_pin_from_move_attacker` 0x800F1B64<br>`state_47_pin_attacker_body` 0x80121880 | `state_44_pin_attacker` 0x80113474 | `state_47_pin_attacker` 0x80126C90 | likely* |
+| `state_2B_flip_downed_opponent_attacker` 0x800ACD3C<br>`state_2F_cover_from_standing` 0x800ACDDC<br>`state_2F_cover_from_standing_body` 0x800CEEB8<br>`state_2B_flip_downed_opponent_attacker_body` 0x800DAF50 | `state_30_flip_downed_opponent_attacker` 0x800A2CA8<br>`state_36_cover_from_standing` 0x800A2D50<br>`state_30_flip_downed_opponent_attacker_body` 0x800C8188<br>`state_36_cover_from_standing_body` 0x800C9B5C | `state_39_flip_downed_opponent_attacker` 0x800F18E4<br>`state_45_cover_from_standing` 0x800F1A64<br>`state_39_flip_downed_opponent_attacker_body` 0x8011FBD0<br>`state_45_cover_from_standing_body` 0x801213E0 | `state_36_flip_downed_opponent_attacker` 0x80111AF0<br>`state_42_cover_from_standing` 0x80112FE0 | `state_39_flip_downed_opponent_attacker` 0x80125160<br>`state_45_cover_from_standing` 0x80126820 | likely* |
+| `state_2C_flip_downed_opponent_defender` 0x800ACD64<br>`state_2C_flip_downed_opponent_defender_body` 0x800DB46C | `state_31_flip_downed_opponent_defender` 0x800A2CC4<br>`state_31_flip_downed_opponent_defender_body` 0x800C858C | `state_3A_flip_downed_opponent_defender` 0x800F1904<br>`state_3A_flip_downed_opponent_defender_body` 0x8011FE78 | `state_37_flipped` 0x80111DA8 | `state_3A_flipped` 0x80125404 | likely* |
+|  |  | `damage_history_ratio` 0x801200E8 | `damage_history_ratio` 0x80111FE0 |  | likely |
+| `escape_time` 0x8009E6C4 | `escape_time` 0x800B6DEC | `escape_time` 0x8012062C | `escape_time` 0x8011241C | `escape_time` 0x80125B08 | likely |
+| `state_30_pin_start_defender` 0x800ACE04<br>`state_30_pin_start_defender_body` 0x800CF584 | `state_37_pin_start_defender` 0x800A2D6C<br>`state_37_pin_start_defender_body` 0x800CA114 | `state_46_pin_start_defender` 0x800F1A84<br>`state_46_pin_start_defender_body` 0x80121714 | `state_43_pin_start` 0x80113308 | `state_46_pin_start` 0x80126B30 | likely* |
+| `state_31_pin_attacker` 0x800ACE2C<br>`state_37_pin_from_move_attacker` 0x800ACF1C<br>`state_31_pin_attacker_body` 0x800CF860 | `state_38_pin_attacker` 0x800A2D88<br>`state_3E_pin_from_move_attacker` 0x800A2E30<br>`state_38_pin_attacker_body` 0x800CA2FC | `state_47_pin_attacker` 0x800F1AA4<br>`state_4D_pin_from_move_attacker` 0x800F1B64<br>`state_47_pin_attacker_body` 0x80121880 | `state_44_pin_attacker` 0x80113474 | `state_47_pin_attacker` 0x80126C90 | likely* |
 | `state_32_pin_defender` 0x800ACE54<br>`state_38_pin_from_move_defender` 0x800ACF44<br>`state_32_pin_defender_body` 0x800CFE44 | `state_39_pin_defender` 0x800A2DA4<br>`state_3F_pin_from_move_defender` 0x800A2E4C<br>`state_39_pin_defender_body` 0x800CA758 | `state_48_pin_defender` 0x800F1AC4<br>`state_4E_pin_from_move_defender` 0x800F1B84<br>`state_48_pin_defender_body` 0x80121C28 | `state_45_pin_defender` 0x80113860 | `state_48_pin_defender` 0x8012705C | likely* |
 | `state_56_knocked_over_top_rope` 0x800AED08<br>`state_56_knocked_over_top_rope_body` 0x800C1030 | `state_62_knocked_over_top_rope` 0x800A4EA0<br>`state_62_knocked_over_top_rope_body` 0x800C09C0 | `state_7B_knocked_over_top_rope` 0x800F3A48<br>`state_7B_knocked_over_top_rope_body` 0x8012BAD0 | `state_70_over_ropes` 0x8011E2F0 | `state_79_over_ropes` 0x80131840 | likely* |
-|  |  | `state_25_get_up_attack` 0x800F05DC<br>`state_25_get_up_attack_body` 0x801311E8 | `state_25_getup_attack` 0x80123A78 | `state_25_getup_attack` 0x80136FDC | likely* |
+| `state_20_get_up_attack` 0x800AB1E8<br>`state_20_get_up_attack_body` 0x800CDBB0 | `state_21_get_up_attack` 0x800A15C0<br>`state_21_get_up_attack_body` 0x800C61D8 | `state_25_get_up_attack` 0x800F05DC<br>`state_25_get_up_attack_body` 0x801311E8 | `state_25_getup_attack` 0x80123A78 | `state_25_getup_attack` 0x80136FDC | likely* |
 | `keep_in_bounds_pair_c` 0x800A4924 | `keep_in_bounds_pair_c` 0x800D2C68 | `keep_in_bounds_pair_c` 0x8013934C | `keep_in_bounds_pair_c` 0x8012CA34 | `keep_in_bounds_pair_c` 0x8013EC30 | likely |
 |  | `lying_anim_settle` 0x800A9290 | `lying_anim_settle` 0x8013C1E4 | `lying_anim_settle` 0x8013026C |  | likely |
 | `ground_approach_plan` 0x800A3390 | `ground_approach_plan` 0x800D7128 | `ground_approach_plan` 0x8013E570 | `ground_approach_plan` 0x80132374 | `ground_approach_plan` 0x801437E0 | likely |
@@ -431,118 +424,109 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `state_2E_pick_up_downed_opponent_defender` 0x800ACDB4<br>`state_2E_pick_up_downed_opponent_defender_body` 0x800DAAF0 | `state_33_pick_up_downed_opponent_defender` 0x800A2CFC<br>`state_33_pick_up_downed_opponent_defender_body` 0x800C7E6C | `state_3C_pick_up_downed_opponent_defender` 0x800F1944<br>`state_3C_pick_up_downed_opponent_defender_body` 0x8014025C | `state_39_pickup_defender` 0x80134114 | `state_3C_pickup_defender` 0x80145558 | likely* |
 | `state_33_ground_grapple_attacker` 0x800ACE7C<br>`state_33_ground_grapple_attacker_body` 0x800D09BC | `state_3A_ground_grapple_attacker` 0x800A2DC0<br>`state_3A_ground_grapple_attacker_body` 0x800CB054 | `state_49_ground_grapple_attacker` 0x800F1AE4<br>`state_49_ground_grapple_attacker_body` 0x801418C0 | `state_46_ground_grapple_approach` 0x80136240 | `state_49_ground_grapple_approach` 0x80146CB0 | likely* |
 | `state_34_ground_grapple_defender` 0x800ACEA4<br>`state_34_ground_grapple_defender_body` 0x800D1588 | `state_3B_ground_grapple_defender` 0x800A2DDC<br>`state_3B_ground_grapple_defender_body` 0x800CB878 | `state_4A_ground_grapple_defender` 0x800F1B04<br>`state_4A_ground_grapple_defender_body` 0x80142088 | `state_47_ground_grappled` 0x80136AA8 | `state_4A_ground_grappled` 0x80147414 | likely* |
+| `ground_grapple_start` 0x800D1B80 | `ground_grapple_start` 0x800CBC4C | `ground_grapple_start` 0x80142390 | `ground_grapple_start` 0x80136D90 |  | likely |
 | `ground_grapple_defend` 0x800D1CE8 | `ground_grapple_defend` 0x800CBD5C | `ground_grapple_defend` 0x80142468 | `ground_grapple_defend` 0x80136FBC | `ground_grapple_defend` 0x801477A8 | likely |
 | `wait_for_diver` 0x800BC460 | `wait_for_diver` 0x800DA8D0 | `wait_for_diver` 0x80144560 | `wait_for_diver` 0x80138E90 | `wait_for_diver` 0x801497D0 | likely |
-|  |  | `state_51_crouch_after_get_up` 0x800F1F90<br>`state_51_crouch_after_get_up_body` 0x8014AAE8 | `state_4E` 0x8013F9DC | `state_51_crouch_after_get_up` 0x8014FAD4 | guess* |
-| `state_3B_crouch_after_get_up` 0x800AD6D4 | `state_42_crouch_after_get_up` 0x800A3364 | `state_52_get_up` 0x800F1FB0<br>`state_52_get_up_body` 0x8014ADD0 | `state_4F_get_up` 0x8013FBB8 | `state_52_get_up` 0x8014FDB0 | likely* |
+| `state_3B_crouch_after_get_up` 0x800AD6D4<br>`state_3B_crouch_after_get_up_body` 0x800BB410 | `state_42_crouch_after_get_up` 0x800A3364<br>`state_42_crouch_after_get_up_body` 0x800E09DC | `state_51_crouch_after_get_up` 0x800F1F90<br>`state_51_crouch_after_get_up_body` 0x8014AAE8 | `state_4E` 0x8013F9DC | `state_51_crouch_after_get_up` 0x8014FAD4 | guess* |
+| `state_3C_get_up` 0x800AD6FC<br>`state_3C_get_up_body` 0x800BB7D8 | `state_43_get_up` 0x800A3380<br>`state_43_get_up_body` 0x800E0D60 | `state_52_get_up` 0x800F1FB0<br>`state_52_get_up_body` 0x8014ADD0 | `state_4F_get_up` 0x8013FBB8 | `state_52_get_up` 0x8014FDB0 | likely* |
 |  |  | `get_up_finish` 0x8014B0AC | `get_up_finish` 0x8013FE48 | `get_up_finish` 0x80150084 | likely |
 | `get_up_anim` 0x800BBFC4 | `get_up_anim` 0x800E13F8 | `get_up_anim` 0x8014B15C | `get_up_anim` 0x8013FEF4 | `get_up_anim` 0x80150130 | likely |
-| `state_20_get_up_attack` 0x800AB1E8 | `state_21_get_up_attack` 0x800A15C0 |  |  |  | likely |
-| `state_30_pin_start_defender` 0x800ACE04 | `state_37_pin_start_defender` 0x800A2D6C |  |  |  | likely |
-| `state_3C_get_up` 0x800AD6FC | `state_43_get_up` 0x800A3380 |  |  |  | likely |
-| `state_50_hit_while_down` 0x800AE640 | `state_57_hit_while_down` 0x800A3EF0 |  |  |  | likely |
-| `escape_time` 0x8009E6C4 | `escape_time` 0x800B6DEC |  |  |  | likely |
-| `state_20_get_up_attack_body` 0x800CDBB0 | `state_21_get_up_attack_body` 0x800C61D8 |  |  |  | likely |
-| `state_2F_cover_from_standing_body` 0x800CEEB8 | `state_36_cover_from_standing_body` 0x800C9B5C |  |  |  | likely |
-| `state_30_pin_start_defender_body` 0x800CF584 | `state_37_pin_start_defender_body` 0x800CA114 |  |  |  | likely |
-| `state_31_pin_attacker_body` 0x800CF860 | `state_38_pin_attacker_body` 0x800CA2FC |  |  |  | likely |
-| `ground_grapple_start` 0x800D1B80 | `ground_grapple_start` 0x800CBC4C |  |  |  | likely |
+| `state_77_unused_test_pose` 0x800B06A0 | `state_91_unused_test_pose` 0x800A6B2C |  |  |  | likely |
 | `quadratic_bspline_weights` 0x800A0220 | `quadratic_bspline_weights` 0x800D4028 |  |  |  | likely |
 | `ground_approach_step` 0x800A365C | `ground_approach_step` 0x800D732C |  |  |  | likely |
-| `state_3B_crouch_after_get_up_body` 0x800BB410 | `state_42_crouch_after_get_up_body` 0x800E09DC |  |  |  | likely |
-| `state_3C_get_up_body` 0x800BB7D8 | `state_43_get_up_body` 0x800E0D60 |  |  |  | likely |
+| `recover_tick_zero` 0x800A3E8C | `recover_tick_clamped` 0x800D78F4 |  |  |  | likely |
 
 ### frame
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  |  | `stats_clear` 0x800EC940 | `stats_clear` 0x800FA2FC | likely |
-|  |  |  | `move_metrics_measure` 0x800ECA54 | `move_metrics_measure` 0x800FA3BC | likely |
-|  |  |  | `damage_history_init` 0x80111EC0 | `damage_history_init` 0x80125510 | likely |
-|  |  |  | `damage_history_tick` 0x80111F18 | `damage_history_tick` 0x80125568 | likely |
+|  |  | `stats_clear` 0x800F676C | `stats_clear` 0x800EC940 | `stats_clear` 0x800FA2FC | likely |
+|  |  | `move_metrics_measure` 0x800F6A48 | `move_metrics_measure` 0x800ECA54 | `move_metrics_measure` 0x800FA3BC | likely |
+|  |  | `damage_history_init` 0x8011FF90 | `damage_history_init` 0x80111EC0 | `damage_history_init` 0x80125510 | likely |
+|  |  | `damage_history_tick` 0x8011FFCC | `damage_history_tick` 0x80111F18 | `damage_history_tick` 0x80125568 | likely |
 | `match_tick` 0x800B099C | `match_tick` 0x800B7CF4 | `match_tick` 0x801226A0 | `match_tick` 0x80114514 | `match_tick` 0x80127AA0 | likely |
-|  |  | `wrestler_reset` 0x80125B14 | `wrestler_reset` 0x80114DBC | `wrestler_reset` 0x80129C74 | likely |
+|  | `wrestler_reset` 0x800BA770 | `wrestler_reset` 0x80125B14 | `wrestler_reset` 0x80114DBC | `wrestler_reset` 0x80129C74 | likely |
 | `match_init_wrestlers` 0x800B3400 | `match_init_wrestlers` 0x800BAC30 | `match_init_wrestlers` 0x80125D34 | `match_init_wrestlers` 0x80115000 | `match_init_wrestlers` 0x80129F5C | likely |
 | `referee_count_tick` 0x800B2238 | `referee_count_tick` 0x800B8D8C | `referee_count_tick` 0x801237C8 | `referee_count_tick` 0x801163C4 | `referee_count_tick` 0x8012875C | likely |
-| `countout_tick` 0x800B2680 | `countout_tick` 0x800B9194 |  | `countout_tick` 0x801166B8 |  | likely |
-|  | `match_clock_tick` 0x800B93B0 | `match_clock_tick` 0x80123D64 | `match_clock_tick` 0x80116AC4 | `match_clock_tick` 0x80128CD4 | likely |
-|  |  | `match_end` 0x80123F34 | `match_end` 0x80116CDC | `match_end` 0x8012901C | likely |
-| `tag_partner_takes_over` 0x800B1FFC |  | `tag_partner_takes_over` 0x8012444C | `tag_partner_takes_over` 0x8011723C | `tag_partner_takes_over` 0x80129428 | likely |
+| `countout_tick` 0x800B2680 | `countout_tick` 0x800B9194 | `countout_tick` 0x80123B48 | `countout_tick` 0x801166B8 |  | likely |
+| `match_clock_tick` 0x800B28BC | `match_clock_tick` 0x800B93B0 | `match_clock_tick` 0x80123D64 | `match_clock_tick` 0x80116AC4 | `match_clock_tick` 0x80128CD4 | likely |
+| `match_check_finish_flags` 0x800B29A0 | `match_end` 0x800B955C | `match_end` 0x80123F34 | `match_end` 0x80116CDC | `match_end` 0x8012901C | likely |
+| `wrestler_out_ends_match` 0x800B31F8 | `wrestler_out_ends_match` 0x800BA578 | `wrestler_out_ends_match` 0x8012444C | `wrestler_out_ends_match` 0x8011723C | `wrestler_out_ends_match` 0x80129428 | likely |
 | `match_result` 0x800B12FC | `match_result` 0x800B8484 | `match_result` 0x80124668 | `match_result` 0x80117438 | `match_result` 0x801295E0 | likely |
 | `match_record_fall` 0x800B2BAC | `match_record_fall` 0x800B9730 | `match_record_fall` 0x80124B60 | `match_record_fall` 0x80118A20 | `match_record_fall` 0x8012B1F8 | likely |
 |  | `result_stats_record` 0x800B9D60 | `result_stats_record` 0x801251AC | `result_stats_record` 0x80119328 | `result_stats_record` 0x8012B8C8 | likely |
-|  |  | `elimination_record` 0x80125900 | `elimination_record` 0x801199F0 | `elimination_record` 0x8012C008 | likely |
-|  | `match_events` 0x800BC7D8 | `match_events` 0x80127388 | `match_events` 0x80119C28 | `match_events` 0x8012C1D4 | likely |
-|  |  | `run_in_check` 0x8012B080 | `run_in_check` 0x8011D400 | `run_in_check` 0x80130D70 | likely |
-|  | `run_in_try` 0x800C01A8 |  | `run_in_try` 0x8011D5D0 | `run_in_try` 0x80130EC8 | likely |
-|  | `match_buffers_reset` 0x800D548C |  | `match_buffers_reset` 0x801308FC |  | likely |
-|  |  | `match_end_start` 0x8013D144 | `match_end_start` 0x8013111C | `match_end_start` 0x80142340 | likely |
+|  | `br_next_entrant` 0x800BA6A8 | `elimination_record` 0x80125900 | `elimination_record` 0x801199F0 | `elimination_record` 0x8012C008 | likely |
+| `match_events` 0x800B5304 | `match_events` 0x800BC7D8 | `match_events` 0x80127388 | `match_events` 0x80119C28 | `match_events` 0x8012C1D4 | likely |
+|  | `run_in_check` 0x800C0004 | `run_in_check` 0x8012B080 | `run_in_check` 0x8011D400 | `run_in_check` 0x80130D70 | likely |
+|  | `run_in_try` 0x800C01A8 | `run_in_try` 0x8012B23C | `run_in_try` 0x8011D5D0 | `run_in_try` 0x80130EC8 | likely |
+|  | `match_buffers_reset` 0x800D548C | `frame_bits_clear` 0x8013CA90 | `match_buffers_reset` 0x801308FC |  | likely |
+|  | `match_end_start` 0x800D5B74 | `match_end_start` 0x8013D144 | `match_end_start` 0x8013111C | `match_end_start` 0x80142340 | likely |
 |  | `match_frame_extras` 0x800D5D1C | `match_frame_extras` 0x8013D35C | `match_frame_extras` 0x8013140C | `match_frame_extras` 0x8014261C | likely |
 |  | `match_hud_hidden` 0x800D633C | `match_hud_hidden` 0x8013D980 | `match_hud_hidden` 0x80131BA0 | `match_hud_hidden` 0x80142BA0 | likely |
 |  | `replay_new_frame` 0x800D6350 | `replay_new_frame` 0x8013D994 | `replay_new_frame` 0x80131BB4 |  | likely |
-| `state_14_turning_in_corner` 0x800AA3F8 | `state_15_turning_in_corner` 0x800A0044 |  | `state_A8_referee_countout` 0x80136094 |  | likely |
 | `clock_tick` 0x8009DE70 | `clock_tick` 0x800DA850 | `clock_tick` 0x801444E0 | `clock_tick` 0x80138E30 | `clock_tick` 0x80149770 | likely |
-|  |  | `clock_init` 0x80144548 | `clock_init` 0x80138E80 | `clock_init` 0x801497C0 | likely |
-| `match_hud_free` 0x8009AD78 | `match_hud_free` 0x800998EC |  |  |  | likely |
+| `clock_set` 0x8009DEE8 | `clock_set` 0x800DA8B4 | `clock_init` 0x80144548 | `clock_init` 0x80138E80 | `clock_init` 0x801497C0 | likely |
 | `countout_reset` 0x800B2628 | `countout_reset` 0x800B9148 |  |  |  | likely |
-| `clock_set` 0x8009DEE8 | `clock_set` 0x800DA8B4 |  |  |  | likely |
 
 ### grapple
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `state_58_move_attacker` 0x800F2070 | `state_55_move_attacker` 0x800E8F1C | `state_58_move_attacker` 0x800F69AC | likely |
-|  |  | `state_59_move_defender` 0x800F21B4 | `state_56_move_defender` 0x800E9174 | `state_59_move_defender` 0x800F6BF4 | likely |
-|  |  | `state_66_catch_whipped_runner_attacker` 0x800F248C | `state_5B_counter_runner` 0x800E93D8 | `state_64_counter_runner` 0x800F6E48 | likely |
-|  |  | `state_67_catch_whipped_runner_defender` 0x800F2568 | `state_5C_runner_countered` 0x800E9480 | `state_65_runner_countered` 0x800F6EE4 | likely |
-|  |  | `state_68_chain_move_attacker` 0x800F2628 | `state_5D_chain_move` 0x800E9534 | `state_66_chain_move` 0x800F6F8C | likely |
-|  |  | `state_69_chain_move_defender` 0x800F2700 | `state_5E_chain_move_defender` 0x800E95E0 | `state_67_chain_move_defender` 0x800F7030 | guess |
-|  |  | `state_6A_carry_move_attacker` 0x800F2798 | `state_5F_carry_move` 0x800E9680 | `state_68_carry_move` 0x800F70C0 | likely |
-|  |  |  | `state_60_carry_move_defender` 0x800E9724 | `state_69_carry_move_defender` 0x800F715C | likely |
-|  |  | `state_8E_double_team_first_attacker` 0x800F3BC8 | `state_83_double_team_a` 0x800EA574 | `state_8C_double_team_a` 0x800F80E8 | guess |
-|  |  | `state_8F_double_team_partner` 0x800F3D78 | `state_84_double_team_b` 0x800EA6E4 | `state_8D_double_team_b` 0x800F8240 | likely |
-|  |  | `state_90_double_team_victim` 0x800F3F00 | `state_85_double_team_victim` 0x800EA814 | `state_8E_double_team_victim` 0x800F8378 | likely |
-|  |  | `move_anim_offset` 0x800F6684 | `move_anim_offset` 0x800EC7D8 | `move_anim_offset` 0x800FA230 | likely |
-|  |  | `move_chain_check` 0x800F6FC0 | `move_chain_check` 0x800ECEEC | `move_chain_check` 0x800FA8B8 | likely |
+| `state_42_move_attacker` 0x800AD7EC | `state_49_move_attacker` 0x800A3428 | `state_58_move_attacker` 0x800F2070 | `state_55_move_attacker` 0x800E8F1C | `state_58_move_attacker` 0x800F69AC | likely |
+| `state_43_move_defender` 0x800ADA38 | `state_4A_move_defender` 0x800A3610 | `state_59_move_defender` 0x800F21B4 | `state_56_move_defender` 0x800E9174 | `state_59_move_defender` 0x800F6BF4 | likely |
+| `state_48_catch_whipped_runner_attacker` 0x800ADCD8 | `state_4F_catch_whipped_runner_attacker` 0x800A3818 | `state_66_catch_whipped_runner_attacker` 0x800F248C | `state_5B_counter_runner` 0x800E93D8 | `state_64_counter_runner` 0x800F6E48 | likely |
+| `state_49_catch_whipped_runner_defender` 0x800ADEA8 | `state_50_catch_whipped_runner_defender` 0x800A3970 | `state_67_catch_whipped_runner_defender` 0x800F2568 | `state_5C_runner_countered` 0x800E9480 | `state_65_runner_countered` 0x800F6EE4 | likely |
+| `state_4A_chain_move_attacker` 0x800AE000 | `state_51_chain_move_attacker` 0x800A3A74 | `state_68_chain_move_attacker` 0x800F2628 | `state_5D_chain_move` 0x800E9534 | `state_66_chain_move` 0x800F6F8C | likely |
+| `state_4B_chain_move_defender` 0x800AE1FC | `state_52_chain_move_defender` 0x800A3BFC | `state_69_chain_move_defender` 0x800F2700 | `state_5E_chain_move_defender` 0x800E95E0 | `state_67_chain_move_defender` 0x800F7030 | guess |
+| `state_4C_carry_move_attacker` 0x800AE400 | `state_53_carry_move_attacker` 0x800A3D74 | `state_6A_carry_move_attacker` 0x800F2798 | `state_5F_carry_move` 0x800E9680 | `state_68_carry_move` 0x800F70C0 | likely |
+| `state_4D_carry_move_defender` 0x800AE524 | `state_54_carry_move_defender` 0x800A3E54 | `state_6B_carry_move_defender` 0x800F2804 | `state_60_carry_move_defender` 0x800E9724 | `state_69_carry_move_defender` 0x800F715C | likely |
+| `state_68_double_team_first_attacker` 0x800AF2D0 | `state_76_double_team_first_attacker` 0x800A52CC | `state_8E_double_team_first_attacker` 0x800F3BC8 | `state_83_double_team_a` 0x800EA574 | `state_8C_double_team_a` 0x800F80E8 | guess |
+| `state_69_double_team_partner` 0x800AF6B0 | `state_77_double_team_partner` 0x800A553C | `state_8F_double_team_partner` 0x800F3D78 | `state_84_double_team_b` 0x800EA6E4 | `state_8D_double_team_b` 0x800F8240 | likely |
+| `state_6A_double_team_victim` 0x800AF95C | `state_78_double_team_victim` 0x800A572C | `state_90_double_team_victim` 0x800F3F00 | `state_85_double_team_victim` 0x800EA814 | `state_8E_double_team_victim` 0x800F8378 | likely |
+| `wrestler_slide_to` 0x800A57D8 | `wrestler_slide_to` 0x800A72FC | `slide_vector_from_point` 0x800F56B4 | `slide_vector` 0x800EBB28 |  | likely |
+| `move_anim_offset` 0x800A7750 | `move_anim_offset` 0x800A8D14 | `move_anim_offset` 0x800F6684 | `move_anim_offset` 0x800EC7D8 | `move_anim_offset` 0x800FA230 | likely |
+| `move_chain_check` 0x800A7300 | `move_chain_check` 0x800A83DC | `move_chain_check` 0x800F6FC0 | `move_chain_check` 0x800ECEEC | `move_chain_check` 0x800FA8B8 | likely |
 |  |  |  | `reversal_check` 0x800ED518 | `reversal_check` 0x800FB160 | likely |
 |  |  |  | `move_follow_up` 0x800ED5AC | `move_follow_up` 0x800FB1F4 | likely |
-|  |  | `state_8A_rear_lift_attacker` 0x800F3B48<br>`state_8A_rear_lift_attacker_body` 0x80127580 | `state_7F_rear_hold` 0x80119E00 | `state_88_rear_lift` 0x8012D470 | likely* |
-| `state_65_rear_lift_defender` 0x800AF258 | `state_73_rear_lift_defender` 0x800A5278<br>`state_73_rear_lift_defender_body` 0x800C8A10 | `state_8B_rear_lift_defender` 0x800F3B68<br>`state_8B_rear_lift_defender_body` 0x8012779C | `state_80_rear_held` 0x8011A06C | `state_89_carried_escape` 0x8012D6F4 | guess* |
+|  | `move_allowed` 0x800A94B4 | `move_allowed` 0x800F7C9C | `move_allowed` 0x800EDACC |  | likely |
+| `state_64_rear_hold_attacker` 0x800AF230<br>`state_64_rear_hold_attacker_body` 0x800DB5B0 | `state_72_rear_hold_attacker` 0x800A525C<br>`state_72_rear_hold_attacker_body` 0x800C86C8 | `state_8A_rear_hold_attacker` 0x800F3B48<br>`state_8A_rear_hold_attacker_body` 0x80127580 | `state_7F_rear_hold` 0x80119E00 | `state_88_rear_hold` 0x8012D470 | likely* |
+| `state_65_rear_hold_defender` 0x800AF258<br>`state_65_rear_hold_defender_body` 0x800DBA6C | `state_73_rear_hold_defender` 0x800A5278<br>`state_73_rear_hold_defender_body` 0x800C8A10 | `state_8B_rear_hold_defender` 0x800F3B68<br>`state_8B_rear_hold_defender_body` 0x8012779C | `state_80_rear_held` 0x8011A06C | `state_89_carried_escape` 0x8012D6F4 | likely* |
 | `hold_for_partner_walk` 0x800DC0B4 | `hold_for_partner_walk` 0x800C8D84 | `hold_for_partner_walk` 0x80127A28 | `hold_for_partner_walk` 0x8011A2E4 | `hold_for_partner_walk` 0x8012D9E0 | likely |
-| `state_0A_irish_whip_attacker` 0x800A9968 | `state_0B_irish_whip_attacker` 0x8009F828 | `state_0B_irish_whip_attacker` 0x800EF4E4<br>`state_0B_irish_whip_attacker_body` 0x80127CA0 | `state_0B_whip_attacker` 0x8011A580 | `state_0B_whip_attacker` 0x8012DDA0 | likely* |
-| `state_0B_irish_whip_runner` 0x800A9990 | `state_0C_irish_whip_runner` 0x8009F844 | `state_0C_irish_whip_runner` 0x800EF504<br>`state_0C_irish_whip_runner_body` 0x801286FC | `state_0C_whip_runner` 0x8011AC94 | `state_0C_whip_runner` 0x8012E694 | likely* |
+| `state_0A_irish_whip_attacker` 0x800A9968<br>`state_0A_irish_whip_attacker_body` 0x800D3560 | `state_0B_irish_whip_attacker` 0x8009F828<br>`state_0B_irish_whip_attacker_body` 0x800BCA10 | `state_0B_irish_whip_attacker` 0x800EF4E4<br>`state_0B_irish_whip_attacker_body` 0x80127CA0 | `state_0B_whip_attacker` 0x8011A580 | `state_0B_whip_attacker` 0x8012DDA0 | likely* |
+| `state_0B_irish_whip_runner` 0x800A9990<br>`state_0B_irish_whip_runner_body` 0x800D4514 | `state_0C_irish_whip_runner` 0x8009F844<br>`state_0C_irish_whip_runner_body` 0x800BD45C | `state_0C_irish_whip_runner` 0x800EF504<br>`state_0C_irish_whip_runner_body` 0x801286FC | `state_0C_whip_runner` 0x8011AC94 | `state_0C_whip_runner` 0x8012E694 | likely* |
+| `whip_target` 0x800D4D4C | `whip_target` 0x800BD980 | `whip_target` 0x80128AFC | `whip_target` 0x8011B320 |  | likely |
 | `whip_place_runner` 0x800D5A58 | `whip_place_runner` 0x800BE450 | `whip_place_runner` 0x80129720 | `whip_place_runner` 0x8011B524 | `whip_place_runner` 0x8012F734 | likely |
-| `state_0C_ropes_lockup_push_from_ring_attacker` 0x800A99B8<br>`state_0E_ropes_lockup_push_from_apron_attacker` 0x800A9A08<br>`state_0C_ropes_lockup_push_from_ring_attacker_body` 0x800D5AF0 | `state_0D_ropes_lockup_push_from_ring_attacker` 0x8009F860<br>`state_0F_ropes_lockup_push_from_apron_attacker` 0x8009F898<br>`state_0D_ropes_lockup_push_from_ring_attacker_body` 0x800BE4E0 | `state_11_ropes_lockup_push_from_ring_attacker` 0x800EF564<br>`state_13_ropes_lockup_push_from_apron_attacker` 0x800EF5A4 | `state_11_apron_lockup_c_down` 0x8011BAC4 | `state_11_apron_lockup_c_down` 0x8012FB44 | likely* |
-| `state_0D_ropes_lockup_push_from_ring_defender` 0x800A99E0<br>`state_0F_ropes_lockup_push_from_apron_defender` 0x800A9A30 | `state_0E_ropes_lockup_push_from_ring_defender` 0x8009F87C<br>`state_10_ropes_lockup_push_from_apron_defender` 0x8009F8B4 | `state_12_ropes_lockup_push_from_ring_defender` 0x800EF584<br>`state_14_ropes_lockup_push_from_apron_defender` 0x800EF5C4 | `state_12_apron_lockup_pushed` 0x8011BDD8 | `state_12_apron_lockup_pushed` 0x8012FE74 | likely* |
-| `whip_ctx_steer` 0x800D6418 | `whip_ctx_steer` 0x800BEB14 | `whip_ctx_steer` 0x80129F40 | `rope_push_steer` 0x8011BF68 | `whip_ctx_steer` 0x8013000C | likely |
-| `whip_ctx_targets` 0x800D6760 | `whip_ctx_targets` 0x800BED3C | `whip_ctx_targets` 0x8012A1A0 | `rope_push_targets` 0x8011C1C8 | `whip_ctx_targets` 0x8013026C | likely |
-| `whip_ctx_dpad` 0x800D6BD8 | `whip_ctx_dpad` 0x800BF018 | `whip_ctx_dpad` 0x8012A480 | `rope_push_end` 0x8011C3E4 | `whip_ctx_dpad` 0x80130488 | likely |
-| `whip_push_check` 0x800D6DC4 | `whip_push_check` 0x800BF150 | `whip_push_check` 0x8012A5B8 | `rope_push_blocked` 0x8011C510 | `whip_push_check` 0x801305B4 | likely |
-|  |  | `state_BB_cage_wall_taunt` 0x800F4DD0 | `state_D1_dragged` 0x8011CC08 |  | likely |
-| `state_66_carry_attacker` 0x800AF280 | `state_74_carry_attacker` 0x800A5294 | `state_8C_carry_attacker` 0x800F3B88<br>`state_8C_carry_attacker_body` 0x80133020 | `state_81_carry` 0x80125190 | `state_8A_carry` 0x801385A0 | likely* |
-|  |  | `state_8D_carry_defender` 0x800F3BA8<br>`state_8D_carry_defender_body` 0x80133358 | `state_82_carried` 0x801254C4 | `state_8B_carried` 0x801388D8 | guess* |
+| `state_0C_ropes_lockup_push_from_ring_attacker` 0x800A99B8<br>`state_0E_ropes_lockup_push_from_apron_attacker` 0x800A9A08<br>`state_0C_ropes_lockup_push_from_ring_attacker_body` 0x800D5AF0 | `state_0D_ropes_lockup_push_from_ring_attacker` 0x8009F860<br>`state_0F_ropes_lockup_push_from_apron_attacker` 0x8009F898<br>`state_0D_ropes_lockup_push_from_ring_attacker_body` 0x800BE4E0 | `state_11_ropes_lockup_push_from_ring_attacker` 0x800EF564<br>`state_13_ropes_lockup_push_from_apron_attacker` 0x800EF5A4<br>`state_11_ropes_lockup_push_from_ring_attacker_body` 0x80129A30 | `state_11_apron_lockup_c_down` 0x8011BAC4 | `state_11_apron_lockup_c_down` 0x8012FB44 | likely* |
+| `state_0D_ropes_lockup_push_from_ring_defender` 0x800A99E0<br>`state_0F_ropes_lockup_push_from_apron_defender` 0x800A9A30<br>`state_0D_ropes_lockup_push_from_ring_defender_body` 0x800D60BC | `state_0E_ropes_lockup_push_from_ring_defender` 0x8009F87C<br>`state_10_ropes_lockup_push_from_apron_defender` 0x8009F8B4<br>`state_0E_ropes_lockup_push_from_ring_defender_body` 0x800BE908 | `state_12_ropes_lockup_push_from_ring_defender` 0x800EF584<br>`state_14_ropes_lockup_push_from_apron_defender` 0x800EF5C4<br>`state_12_ropes_lockup_push_from_ring_defender_body` 0x80129D9C | `state_12_apron_lockup_pushed` 0x8011BDD8 | `state_12_apron_lockup_pushed` 0x8012FE74 | likely* |
+| `rope_push_steer` 0x800D6418 | `rope_push_steer` 0x800BEB14 | `rope_push_steer` 0x80129F40 | `rope_push_steer` 0x8011BF68 | `rope_push_steer` 0x8013000C | likely |
+| `rope_push_targets` 0x800D6760 | `rope_push_targets` 0x800BED3C | `rope_push_targets` 0x8012A1A0 | `rope_push_targets` 0x8011C1C8 | `rope_push_targets` 0x8013026C | likely |
+| `rope_push_end` 0x800D6BD8 | `rope_push_end` 0x800BF018 | `rope_push_end` 0x8012A480 | `rope_push_end` 0x8011C3E4 | `rope_push_end` 0x80130488 | likely |
+| `rope_push_blocked` 0x800D6DC4 | `rope_push_blocked` 0x800BF150 | `rope_push_blocked` 0x8012A5B8 | `rope_push_blocked` 0x8011C510 | `rope_push_blocked` 0x801305B4 | likely |
+| `state_66_carry_attacker` 0x800AF280<br>`state_66_carry_attacker_body` 0x800DC4E0 | `state_74_carry_attacker` 0x800A5294<br>`state_74_carry_attacker_body` 0x800C9014 | `state_8C_carry_attacker` 0x800F3B88<br>`state_8C_carry_attacker_body` 0x80133020 | `state_81_carry` 0x80125190 | `state_8A_carry` 0x801385A0 | likely* |
+| `state_67_carry_defender` 0x800AF2A8<br>`state_67_carry_defender_body` 0x800DCB80 | `state_75_carry_defender` 0x800A52B0<br>`state_75_carry_defender_body` 0x800C94CC | `state_8D_carry_defender` 0x800F3BA8<br>`state_8D_carry_defender_body` 0x80133358 | `state_82_carried` 0x801254C4 | `state_8B_carried` 0x801388D8 | guess* |
 | `carry_walk` 0x800A30F8 | `carry_walk` 0x800D6E78 | `carry_walk` 0x801335F8 | `carry_walk` 0x80125748 | `carry_walk` 0x80138B5C | likely |
 | `state_3D_grapple_attempt` 0x800AD724<br>`state_3D_grapple_attempt_body` 0x800C56DC | `state_44_grapple_attempt` 0x800A339C<br>`state_44_grapple_attempt_body` 0x800CEC10 | `state_53_grapple_attempt` 0x800F1FD0<br>`state_53_grapple_attempt_body` 0x801337D0 | `state_50_grapple_attempt` 0x80125900 | `state_53_grapple_attempt` 0x80138D30 | likely* |
 | `grapple_attempt_start_anim` 0x800C5C7C | `grapple_attempt_start_anim` 0x800CF1B8 | `grapple_attempt_start_anim` 0x80133BD0 | `grapple_attempt_start_anim` 0x80125D44 | `grapple_attempt_start_anim` 0x801391B0 | likely |
+|  | `floor_reach_into_ring` 0x800D24C8 | `grapple_attempt_from_floor` 0x80133E1C | `grapple_attempt_from_floor` 0x80125F5C |  | likely |
 | `grapple_attempt_target` 0x800C5210 | `grapple_attempt_target` 0x800CE748 | `grapple_attempt_target` 0x8013401C | `grapple_attempt_target` 0x80126384 | `grapple_attempt_target` 0x801395BC | likely |
 | `grapple_attempt_resolve` 0x800C2A00 | `grapple_attempt_resolve` 0x800CCE50 | `grapple_attempt_resolve` 0x8013457C | `grapple_attempt_resolve` 0x801269DC | `grapple_attempt_resolve` 0x80139AD4 | likely |
-|  | `grapple_start_pair` 0x800CD3F8 | `grapple_start_pair` 0x80134B34 | `grapple_start_pair` 0x80126EEC |  | likely |
-|  | `grapple_double_team_check` 0x800CD6C4 | `grapple_double_team_check` 0x80134E34 | `grapple_double_team_check` 0x8012712C | `grapple_double_team_check` 0x8013A584 | likely |
-|  | `double_team_grapple_start` 0x800CD80C | `double_team_grapple_start` 0x80134F24 | `double_team_grapple_start` 0x80127214 | `double_team_grapple_start` 0x8013A690 | likely |
-|  |  | `state_54_lockup_attacker` 0x800F1FF0<br>`state_54_lockup_attacker_body` 0x801350A0 | `state_51_grapple_attacker` 0x80127390 | `state_54_grapple_attacker` 0x8013A80C | likely* |
-|  |  | `state_55_lockup_defender` 0x800F2010<br>`state_55_lockup_defender_body` 0x801355D0 | `state_52_grapple_defender` 0x801278C4 | `state_55_grapple_defender` 0x8013AD34 | likely* |
-| `grapple_anim_attacker` 0x800C3C6C | `grapple_anim_attacker` 0x800CD990 | `grapple_anim_defender` 0x80135AEC | `grapple_anim_attacker` 0x80127DCC | `grapple_anim_defender` 0x8013B238 | likely |
+| `grapple_lock` 0x800C3228 | `grapple_start_pair` 0x800CD3F8 | `grapple_start_pair` 0x80134B34 | `grapple_start_pair` 0x80126EEC |  | likely |
+| `double_team_check` 0x800C3798 | `grapple_double_team_check` 0x800CD6C4 | `grapple_double_team_check` 0x80134E34 | `grapple_double_team_check` 0x8012712C | `grapple_double_team_check` 0x8013A584 | likely |
+| `double_team_start` 0x800C399C | `double_team_grapple_start` 0x800CD80C | `double_team_grapple_start` 0x80134F24 | `double_team_grapple_start` 0x80127214 | `double_team_grapple_start` 0x8013A690 | likely |
+| `state_3E_lockup_attacker` 0x800AD74C<br>`state_3E_lockup_attacker_body` 0x800C5F84 | `state_45_lockup_attacker` 0x800A33B8<br>`state_45_lockup_attacker_body` 0x800CF3A0 | `state_54_lockup_attacker` 0x800F1FF0<br>`state_54_lockup_attacker_body` 0x801350A0 | `state_51_grapple_attacker` 0x80127390 | `state_54_grapple_attacker` 0x8013A80C | likely* |
+| `state_3F_lockup_defender` 0x800AD774<br>`state_3F_lockup_defender_body` 0x800C6668 | `state_46_lockup_defender` 0x800A33D4<br>`state_46_lockup_defender_body` 0x800CFA50 | `state_55_lockup_defender` 0x800F2010<br>`state_55_lockup_defender_body` 0x801355D0 | `state_52_grapple_defender` 0x801278C4 | `state_55_grapple_defender` 0x8013AD34 | likely* |
+| `grapple_anim_attacker` 0x800C3C6C | `grapple_anim_attacker` 0x800CD990 | `grapple_anim_attacker` 0x80135AEC | `grapple_anim_attacker` 0x80127DCC | `grapple_anim_attacker` 0x8013B238 | likely |
 | `grapple_defender_anim` 0x800C421C | `grapple_defender_anim` 0x800CDC04 | `grapple_defender_anim` 0x80135D48 | `grapple_defender_anim` 0x80128014 | `grapple_defender_anim` 0x8013B4F4 | likely |
 |  |  | `lockup_slide_in` 0x80135F58 | `lockup_slide_in` 0x801281FC | `lockup_slide_in` 0x8013B6FC | likely |
 |  |  | `lockup_slide_in_defender` 0x80136454 | `lockup_slide_in_defender` 0x801282BC | `lockup_slide_in_defender` 0x8013BBFC | likely |
-|  |  | `lockup_time_limit` 0x80136018 | `lockup_time_limit` 0x80128328 | `lockup_time_limit` 0x8013B7BC | likely |
+|  | `grapple_struggle_frames` 0x800CDEE4 | `lockup_time_limit` 0x80136018 | `lockup_time_limit` 0x80128328 | `lockup_time_limit` 0x8013B7BC | likely |
 |  |  | `grapple_walk` 0x8013604C | `grapple_walk` 0x8012835C | `grapple_walk` 0x8013B7F0 | likely |
 |  |  | `grapple_timer` 0x801364C0 | `grapple_timer` 0x80128770 | `grapple_timer` 0x8013BC68 | likely |
-|  |  | `lockup_input` 0x801365E8 | `lockup_input` 0x8012888C | `lockup_input` 0x8013BD88 | likely |
-|  |  | `grapple_reversal_start` 0x80136C58 | `grapple_reversal_start` 0x80128F5C | `grapple_reversal_start` 0x8013C360 | likely |
+| `grapple_choose_move` 0x800C6DFC | `lockup_input` 0x800D00FC | `lockup_input` 0x801365E8 | `lockup_input` 0x8012888C | `lockup_input` 0x8013BD88 | likely |
+| `grapple_check_reversal` 0x800C7680 | `grapple_reversal_start` 0x800D05E4 | `grapple_reversal_start` 0x80136C58 | `grapple_reversal_start` 0x80128F5C | `grapple_reversal_start` 0x8013C360 | likely |
 | `grapple_defender_input` 0x800C78B0 | `grapple_defender_input` 0x800D0700 | `grapple_defender_input` 0x80136D5C | `grapple_defender_input` 0x8012906C | `grapple_defender_input` 0x8013C46C | likely |
 | `state_46_move_follow_up_walk_attacker` 0x800ADC88<br>`state_46_move_follow_up_walk_attacker_body` 0x800C83F4 | `state_4D_move_follow_up_walk_attacker` 0x800A37E0<br>`state_4D_move_follow_up_walk_attacker_body` 0x800D1014 | `state_64_move_follow_up_walk_attacker` 0x800F244C<br>`state_64_move_follow_up_walk_attacker_body` 0x801373BC | `state_59_move_walk_attacker` 0x80129128 | `state_62_move_walk_attacker` 0x8013CA9C | likely* |
-| `state_47_move_follow_up_defender` 0x800ADCB0 | `state_4E_move_follow_up_defender` 0x800A37FC | `state_65_move_follow_up_defender` 0x800F246C<br>`state_65_move_follow_up_defender_body` 0x801379D4 | `state_5A_move_follow_up_defender` 0x801297E0 | `state_63_move_follow_up_defender` 0x8013D09C | likely* |
+| `state_47_move_follow_up_defender` 0x800ADCB0<br>`state_47_move_follow_up_defender_body` 0x800C8BC4 | `state_4E_move_follow_up_defender` 0x800A37FC<br>`state_4E_move_follow_up_defender_body` 0x800D1724 | `state_65_move_follow_up_defender` 0x800F246C<br>`state_65_move_follow_up_defender_body` 0x801379D4 | `state_5A_move_follow_up_defender` 0x801297E0 | `state_63_move_follow_up_defender` 0x8013D09C | likely* |
 | `move_walk_target` 0x800C9110 | `move_walk_target` 0x800D1B5C | `move_walk_target` 0x80137D00 | `move_walk_target` 0x80129B10 | `move_walk_target` 0x8013D3C4 | likely |
 |  | `move_walk_step` 0x800D1EA8 | `move_walk_step` 0x80138034 | `move_walk_step` 0x80129E30 | `move_walk_step` 0x8013D6B4 | likely |
 | `double_team_place` 0x800C4964 | `double_team_place` 0x800CE124 | `double_team_place` 0x8013867C | `double_team_place` 0x8012A114 | `double_team_place` 0x8013DBE8 | likely |
@@ -552,101 +536,76 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `pair_follow` 0x800A483C | `pair_follow` 0x800D2BEC | `pair_follow` 0x801392D0 | `pair_follow` 0x8012C9B0 | `pair_follow` 0x8013EBB4 | likely |
 | `keep_in_bounds_with_point` 0x800A48B4 | `keep_in_bounds_with_point` 0x800D2C2C | `keep_in_bounds_with_point` 0x80139310 | `keep_in_bounds_with_point` 0x8012C9F4 | `keep_in_bounds_with_point` 0x8013EBF4 | likely |
 |  |  | `state_bounds` 0x80139390 | `state_bounds` 0x8012CA7C | `state_bounds` 0x8013EC74 | likely |
-| `state_4C_carry_move_attacker` 0x800AE400 | `state_53_carry_move_attacker` 0x800A3D74 | `state_91_grapple_from_floor_attacker` 0x800F4014 | `state_86_floor_grapple_attacker` 0x801332F0 | `state_8F_floor_grapple_attacker` 0x80144710 | guess |
-|  |  | `state_92_grapple_from_floor_defender` 0x800F4034<br>`state_92_grapple_from_floor_defender_body` 0x8013F6EC | `state_87_pulled_from_above` 0x801333E4 | `state_90_pulled_from_above` 0x801447F4 | likely* |
-|  |  | `state_A0_grapple_from_floor_to_apron_attacker` 0x800F46B8 | `state_9C_floor_to_apron_grapple` 0x80133584 | `state_9E_floor_to_apron_grapple` 0x80144A10 | likely |
-|  |  | `state_A1_grapple_from_floor_to_apron_defender` 0x800F46D8<br>`state_A1_grapple_from_floor_to_apron_defender_body` 0x8013F8E4 | `state_9D_floor_to_apron_grappled` 0x80133624 | `state_9F_floor_to_apron_grappled` 0x80144AB0 | likely* |
-|  | `floor_grapple_anim` 0x800CE388 | `floor_grapple_anim` 0x8013F998 | `floor_grapple_anim` 0x801336D4 | `floor_grapple_anim` 0x80144B60 | likely |
-|  |  | `floor_grapple_slide` 0x8013FD7C | `floor_grapple_slide` 0x80133C58 | `floor_grapple_slide` 0x80145098 | likely |
+| `state_6B_grapple_from_floor_attacker` 0x800AFB54 | `state_79_grapple_from_floor_attacker` 0x800A58BC | `state_91_grapple_from_floor_attacker` 0x800F4014<br>`state_91_grapple_from_floor_attacker_body` 0x8013F620 | `state_86_floor_grapple_attacker` 0x801332F0 | `state_8F_floor_grapple_attacker` 0x80144710 | likely* |
+| `state_6C_grapple_from_floor_defender` 0x800AFD10 | `state_7A_grapple_from_floor_defender` 0x800A5A40 | `state_92_grapple_from_floor_defender` 0x800F4034<br>`state_92_grapple_from_floor_defender_body` 0x8013F6EC | `state_87_pulled_from_above` 0x801333E4 | `state_90_pulled_from_above` 0x801447F4 | likely* |
+|  | `state_87_grapple_from_floor_to_apron_attacker` 0x800A627C | `state_A0_grapple_from_floor_to_apron_attacker` 0x800F46B8<br>`state_A0_grapple_from_floor_to_apron_attacker_body` 0x8013F828 | `state_9C_floor_to_apron_grapple` 0x80133584 | `state_9E_floor_to_apron_grapple` 0x80144A10 | likely* |
+|  | `state_88_grapple_from_floor_to_apron_defender` 0x800A63D8 | `state_A1_grapple_from_floor_to_apron_defender` 0x800F46D8<br>`state_A1_grapple_from_floor_to_apron_defender_body` 0x8013F8E4 | `state_9D_floor_to_apron_grappled` 0x80133624 | `state_9F_floor_to_apron_grappled` 0x80144AB0 | likely* |
+| `floor_grapple_anim` 0x800C4CC8 | `floor_grapple_anim` 0x800CE388 | `floor_grapple_anim` 0x8013F998 | `floor_grapple_anim` 0x801336D4 | `floor_grapple_anim` 0x80144B60 | likely |
+| `scripted_slide_step` 0x800C515C | `scripted_slide_step` 0x800CE6E4 | `floor_grapple_slide` 0x8013FD7C | `floor_grapple_slide` 0x80133C58 | `floor_grapple_slide` 0x80145098 | likely |
 |  | `object_spawn_for_move` 0x800E2500 | `object_spawn_for_move` 0x8014C0B8 | `object_spawn_for_move` 0x8014291C | `object_spawn_for_move` 0x80151148 | likely |
-|  | `move_texture_stamp` 0x800E2768 |  | `move_texture_stamp` 0x80142AE4 | `move_texture_stamp` 0x80151308 | likely |
-| `state_3E_lockup_attacker` 0x800AD74C | `state_45_lockup_attacker` 0x800A33B8 |  |  |  | likely |
-| `state_3F_lockup_defender` 0x800AD774 | `state_46_lockup_defender` 0x800A33D4 |  |  |  | likely |
+|  | `move_texture_stamp` 0x800E2768 | `move_texture_stamp` 0x8014C320 | `move_texture_stamp` 0x80142AE4 | `move_texture_stamp` 0x80151308 | likely |
 | `state_40_lockup_struggle_attacker` 0x800AD79C | `state_47_lockup_struggle_attacker` 0x800A33F0 |  |  |  | likely |
 | `state_41_lockup_struggle_defender` 0x800AD7C4 | `state_48_lockup_struggle_defender` 0x800A340C |  |  |  | likely |
-| `state_42_move_attacker` 0x800AD7EC | `state_49_move_attacker` 0x800A3428 |  |  |  | likely |
-| `state_43_move_defender` 0x800ADA38 | `state_4A_move_defender` 0x800A3610 |  |  |  | likely |
 | `state_44_strike_exchange_attacker` 0x800ADC38 | `state_4B_strike_exchange_attacker` 0x800A37A8 |  |  |  | likely |
 | `state_45_strike_exchange_defender` 0x800ADC60 | `state_4C_strike_exchange_defender` 0x800A37C4 |  |  |  | likely |
-| `state_48_catch_whipped_runner_attacker` 0x800ADCD8 | `state_4F_catch_whipped_runner_attacker` 0x800A3818 |  |  |  | likely |
-| `state_49_catch_whipped_runner_defender` 0x800ADEA8 | `state_50_catch_whipped_runner_defender` 0x800A3970 |  |  |  | likely |
-| `state_4A_chain_move_attacker` 0x800AE000 | `state_51_chain_move_attacker` 0x800A3A74 |  |  |  | likely |
-| `state_4B_chain_move_defender` 0x800AE1FC | `state_52_chain_move_defender` 0x800A3BFC |  |  |  | likely |
-| `state_4D_carry_move_defender` 0x800AE524 | `state_54_carry_move_defender` 0x800A3E54 |  |  |  | likely |
-| `state_64_rear_lift_attacker` 0x800AF230 | `state_72_rear_lift_attacker` 0x800A525C |  |  |  | likely |
-| `state_67_carry_defender` 0x800AF2A8 | `state_75_carry_defender` 0x800A52B0 |  |  |  | likely |
-| `state_68_double_team_first_attacker` 0x800AF2D0 | `state_76_double_team_first_attacker` 0x800A52CC |  |  |  | likely |
-| `state_69_double_team_partner` 0x800AF6B0 | `state_77_double_team_partner` 0x800A553C |  |  |  | likely |
-| `state_6A_double_team_victim` 0x800AF95C | `state_78_double_team_victim` 0x800A572C |  |  |  | likely |
-| `state_6B_grapple_from_floor_attacker` 0x800AFB54 | `state_79_grapple_from_floor_attacker` 0x800A58BC |  |  |  | likely |
-| `state_6C_grapple_from_floor_defender` 0x800AFD10 | `state_7A_grapple_from_floor_defender` 0x800A5A40 |  |  |  | likely |
-| `wrestler_slide_to` 0x800A57D8 | `wrestler_slide_to` 0x800A72FC |  |  |  | likely |
-| `wrestler_set_generic_move` 0x800A649C | `wrestler_set_generic_move` 0x800A7D1C |  |  |  | likely |
 | `move_record_unpack` 0x800A6514 | `move_record_unpack` 0x800A7D64 |  |  |  | likely |
 | `move_stat_count` 0x800A6808 | `move_stat_count` 0x800A7F6C |  |  |  | likely |
+| `move_use_count` 0x800A6F54 | `move_use_count` 0x800A837C |  |  |  | likely |
 | `state_44_strike_exchange_attacker_body` 0x800D8AB0 | `state_4B_strike_exchange_attacker_body` 0x800AC3A0 |  |  |  | likely |
 | `state_45_strike_exchange_defender_body` 0x800D941C | `state_4C_strike_exchange_defender_body` 0x800ACC48 |  |  |  | likely |
 | `strike_combo_input` 0x800D9C10 | `strike_combo_input` 0x800AD218 |  |  |  | likely |
 | `strike_combo_meter` 0x800DA300 | `strike_combo_meter` 0x800AD6D0 |  |  |  | likely |
-| `state_0A_irish_whip_attacker_body` 0x800D3560 | `state_0B_irish_whip_attacker_body` 0x800BCA10 |  |  |  | likely |
-| `state_0B_irish_whip_runner_body` 0x800D4514 | `state_0C_irish_whip_runner_body` 0x800BD45C |  |  |  | likely |
-| `whip_target` 0x800D4D4C | `whip_target` 0x800BD980 |  |  |  | likely |
-| `state_0D_ropes_lockup_push_from_ring_defender_body` 0x800D60BC | `state_0E_ropes_lockup_push_from_ring_defender_body` 0x800BE908 |  |  |  | likely |
-| `state_64_rear_lift_attacker_body` 0x800DB5B0 | `state_72_rear_lift_attacker_body` 0x800C86C8 |  |  |  | likely |
-| `state_66_carry_attacker_body` 0x800DC4E0 | `state_74_carry_attacker_body` 0x800C9014 |  |  |  | likely |
-| `state_67_carry_defender_body` 0x800DCB80 | `state_75_carry_defender_body` 0x800C94CC |  |  |  | likely |
-| `scripted_slide_step` 0x800C515C | `scripted_slide_step` 0x800CE6E4 |  |  |  | likely |
-| `state_3E_lockup_attacker_body` 0x800C5F84 | `state_45_lockup_attacker_body` 0x800CF3A0 |  |  |  | likely |
-| `state_3F_lockup_defender_body` 0x800C6668 | `state_46_lockup_defender_body` 0x800CFA50 |  |  |  | likely |
 | `state_40_lockup_struggle_attacker_body` 0x800C7A18 | `state_47_lockup_struggle_attacker_body` 0x800D0804 |  |  |  | likely |
 | `state_41_lockup_struggle_defender_body` 0x800C7F8C | `state_48_lockup_struggle_defender_body` 0x800D0C68 |  |  |  | likely |
-| `state_47_move_follow_up_defender_body` 0x800C8BC4 | `state_4E_move_follow_up_defender_body` 0x800D1724 |  |  |  | likely |
 
 ### hold
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `pin_counts_reset` 0x800B21D0 | `pin_counts_reset` 0x800B8D04 |  | `hud_bell_message_set` 0x800E1454 |  | likely |
-| `state_35_ground_hold_attacker` 0x800ACECC | `state_3C_ground_hold_attacker` 0x800A2DF8 | `state_4B_ground_hold_attacker` 0x800F1B24<br>`state_4B_ground_hold_attacker_body` 0x801424F4 | `state_48_hold` 0x80137044 | `state_4B_hold` 0x80147830 | likely* |
+| `state_35_ground_hold_attacker` 0x800ACECC<br>`state_35_ground_hold_attacker_body` 0x800D1DF0 | `state_3C_ground_hold_attacker` 0x800A2DF8<br>`state_3C_ground_hold_attacker_body` 0x800CBE28 | `state_4B_ground_hold_attacker` 0x800F1B24<br>`state_4B_ground_hold_attacker_body` 0x801424F4 | `state_48_hold` 0x80137044 | `state_4B_hold` 0x80147830 | likely* |
 | `state_36_ground_hold_defender` 0x800ACEF4<br>`state_36_ground_hold_defender_body` 0x800D2338 | `state_3D_ground_hold_defender` 0x800A2E14<br>`state_3D_ground_hold_defender_body` 0x800CC158 | `state_4C_ground_hold_defender` 0x800F1B44<br>`state_4C_ground_hold_defender_body` 0x80142814 | `state_49_held` 0x80137364 | `state_4C_held` 0x80147B20 | guess* |
-|  | `ground_hold_crawl` 0x800CCC64 | `ground_hold_crawl` 0x80143000 | `ground_hold_crawl` 0x80137B6C | `ground_hold_crawl` 0x80148360 | likely |
-| `state_35_ground_hold_attacker_body` 0x800D1DF0 | `state_3C_ground_hold_attacker_body` 0x800CBE28 |  |  |  | likely |
+| `ground_hold_crawl` 0x800D31C0 | `ground_hold_crawl` 0x800CCC64 | `ground_hold_crawl` 0x80143000 | `ground_hold_crawl` 0x80137B6C | `ground_hold_crawl` 0x80148360 | likely |
 
 ### hud
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `node_set_xy` 0x80092AA0 | `node_set_xy` 0x8009075C |  | `sprite_pair_bind` 0x800DC818 |  | likely |
+| `hud_names_show` 0x800996CC | `banner_text_set` 0x80097E34 | `banner_text_set` 0x800E38C8 | `banner_text_set` 0x800DB8AC |  | likely |
+| `sprite_pair_bind` 0x80092AA0 | `sprite_pair_bind` 0x8009075C |  | `sprite_pair_bind` 0x800DC818 |  | likely |
 | `hud_text` 0x80092AE4 | `hud_text` 0x800907A0 | `hud_text` 0x800E47B0 | `hud_text` 0x800DC85C | `hud_text` 0x800E9544 | likely |
+| `hud_message_show` 0x80098360 | `hud_message_show` 0x80096E34 |  | `hud_message_show` 0x800DCC74 |  | likely |
 | `hud_clock_draw` 0x800970FC | `hud_clock_draw` 0x80095CB0 | `hud_clock_draw` 0x800E91E4 | `hud_clock_draw` 0x800DFED0 | `hud_clock_draw` 0x800EE37C | likely |
 | `hud_count_hide` 0x800974C8 | `hud_count_hide` 0x80096018 | `hud_count_hide` 0x800E9490 | `hud_count_hide` 0x800E0158 | `hud_count_hide` 0x800EE774 | likely |
 | `hud_count_show` 0x80097530 | `hud_count_show` 0x8009608C | `hud_count_show` 0x800E9504 | `hud_count_show` 0x800E01A4 | `hud_count_show` 0x800EE7E8 | likely |
 |  |  | `hud_entrance_reset` 0x800E9B60 | `hud_entrance_reset` 0x800E07EC |  | likely |
 |  |  | `hud_entrance_title` 0x800E9B70 | `hud_entrance_title` 0x800E07FC |  | likely |
-| `hud_countout_show` 0x80097BF4 | `hud_countout_show` 0x8009678C | `hud_countout_show` 0x800E9D8C | `hud_countout_hide` 0x800E0F14 | `hud_countout_show` 0x800EEE7C | likely |
+| `hud_countout_hide` 0x80097BF4 | `hud_countout_hide` 0x8009678C | `hud_countout_hide` 0x800E9D8C | `hud_countout_hide` 0x800E0F14 | `hud_countout_hide` 0x800EEE7C | likely |
 | `hud_countout_number` 0x80097CB0 | `hud_countout_number` 0x80096854 | `hud_countout_number` 0x800E9E54 | `hud_countout_number` 0x800E0FB4 | `hud_countout_number` 0x800EEF44 | likely |
 | `hud_result_message` 0x80098194 | `hud_result_message` 0x80096CC0 | `hud_result_message` 0x800EA1A0 | `hud_result_message` 0x800E12F8 | `hud_result_message` 0x800EF294 | likely |
-|  | `wrestler_opponent_slot` 0x800A90FC | `wrestler_opponent_slot` 0x800F7A58 | `wrestler_opponent_slot` 0x800ED8F8 | `wrestler_opponent_slot` 0x800FB740 | likely |
-|  |  | `wrestlers_status_bits` 0x80122C88 | `wrestlers_status_bits` 0x80116130 | `wrestlers_status_bits` 0x801284C8 | likely |
+| `hud_rope_break_message` 0x80098AD4 | `hud_rope_break_message` 0x8009791C | `hud_rope_break_message` 0x800EA658 | `hud_rope_break_message` 0x800E14A8 |  | likely |
+| `hud_near_fall_message` 0x80098B04 | `hud_near_fall_message` 0x800979CC | `hud_near_fall_message` 0x800EA74C | `hud_near_fall_message` 0x800E14C8 |  | likely |
+| `wrestler_opponent_slot` 0x800A7C38 | `wrestler_opponent_slot` 0x800A90FC | `wrestler_opponent_slot` 0x800F7A58 | `wrestler_opponent_slot` 0x800ED8F8 | `wrestler_opponent_slot` 0x800FB740 | likely |
+|  |  | `slots_in_state_b5` 0x800F9CCC | `slots_in_state_c4` 0x800EE130 |  | likely |
+| `match_alive_mask` 0x800B118C | `wrestlers_status_bits` 0x800B8278 | `wrestlers_status_bits` 0x80122C88 | `wrestlers_status_bits` 0x80116130 | `wrestlers_status_bits` 0x801284C8 | likely |
 |  | `wrestler_health_low` 0x800B83CC | `wrestler_health_low` 0x80122D68 | `wrestler_health_low` 0x801161E8 | `wrestler_health_low` 0x80128580 | likely |
-| `hud_spirit_value` 0x800A0C9C | `hud_spirit_value` 0x800BFB20 |  | `hud_spirit_value` 0x8011D328 | `hud_spirit_value` 0x80130C68 | likely |
-| `hud_message_show` 0x80098360 | `hud_message_show` 0x80096E34 |  |  |  | likely |
+| `hud_spirit_value` 0x800A0C9C | `hud_spirit_value` 0x800BFB20 | `hud_spirit_value` 0x8012AEF4 | `hud_spirit_value` 0x8011D328 | `hud_spirit_value` 0x80130C68 | likely |
+|  | `is_special` 0x800BFC90 | `is_special` 0x8012B008 | `is_special` 0x8011D3C0 |  | likely |
+| `hud_message_banner_tick` 0x800984C4 | `hud_count_message_tick` 0x80096FE8 |  |  |  | likely |
 | `hud_count_show_n` 0x80098ACC | `hud_count_show_n` 0x8009786C |  |  |  | likely |
-| `hud_submission_message` 0x80098AD4 | `hud_submission_message` 0x8009791C |  |  |  | likely |
-| `hud_near_fall_message` 0x80098B04 | `hud_near_fall_message` 0x800979CC |  |  |  | likely |
 | `hud_count_show_1` 0x80098B34 | `hud_count_show_1` 0x80097A74 |  |  |  | likely |
 | `hud_count_show_6` 0x80098B54 | `hud_count_show_6` 0x80097B14 |  |  |  | likely |
 | `hud_cue_stub` 0x80098B74 | `hud_count_reset` 0x80097BB4 |  |  |  | likely |
-| `wrestler_camera_bits` 0x800A7AD0 | `wrestlers_status_bits` 0x800B8278 |  |  |  | likely |
+| `strike_combo_hits_left` 0x800DA380 | `hud_combo_hits_left` 0x800AD730 |  |  |  | likely |
 
 ### hud_bars
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 |  |  | `hud_messages_play` 0x800E4C94 | `hud_messages_play` 0x800DCC9C | `hud_messages_play` 0x800E9A18 | likely |
-|  |  | `hud_name_plate` 0x800E53C4 | `hud_name_plate` 0x800DD340 | `hud_name_plate` 0x800EA0BC | likely |
+| `hud_popup_animate` 0x80092D4C | `hud_popup_animate` 0x80090A38 | `hud_name_plate` 0x800E53C4 | `hud_name_plate` 0x800DD340 | `hud_name_plate` 0x800EA0BC | likely |
 | `hud_countout_digit_popup` 0x800935E8 | `hud_countout_digit_popup` 0x80091108 | `hud_countout_digit_popup` 0x800E5678 | `hud_countout_digit_popup` 0x800DD5F4 | `hud_countout_digit_popup` 0x800EA370 | likely |
-| `hud_init` 0x800952EC | `hud_init` 0x80011BB4 |  | `hud_init` 0x800DDB10 |  | likely |
+| `hud_init` 0x800952EC | `match_hud_init` 0x800922C0 | `hud_init` 0x800E5D30 | `hud_init` 0x800DDB10 | `match_hud_init` 0x800EAA28 | likely |
 | `hud_timed_popup_animate` 0x800944F8 | `hud_timed_popup_animate` 0x80091748 |  |  |  | likely |
 | `hud_intro_banner_start` 0x80094B78 | `hud_intro_banner_start` 0x80091CB4 |  |  |  | likely |
 | `hud_banner_play` 0x80094CAC | `hud_banner_play` 0x80091DF4 |  |  |  | likely |
@@ -658,12 +617,16 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  | `dl_sprite` 0x80099E2C | `dl_sprite` 0x800E34C4 | `dl_sprite` 0x800DB420 | `dl_sprite` 0x800E8544 | likely |
 | `hud_quad_dl` 0x80098E40 |  |  | `hud_quad_dl` 0x800DB560 |  | likely |
 | `hud_text_dl` 0x80098B84 | `hud_text_dl` 0x800986DC | `hud_text_dl` 0x800E40A8 | `hud_text_dl` 0x800DBE60 | `hud_text_dl` 0x800E8E4C | likely |
-| `hud_node_init` 0x800925E0 | `hud_node_init` 0x80004B34 |  | `hud_node_init` 0x800DC100 |  | likely |
+| `hud_node_init` 0x800925E0 |  |  | `hud_node_init` 0x800DC100 |  | likely |
 | `hud_rect_dl` 0x80092660 |  |  | `hud_rect_dl` 0x800DC1B4 |  | likely |
 | `hud_sprite_alloc` 0x800926E8 | `hud_sprite_alloc` 0x80090380 | `hud_sprite_alloc` 0x800E4350 | `hud_sprite_alloc` 0x800DC260 | `hud_sprite_alloc` 0x800E90F0 | likely |
 | `hud_node_build` 0x800927EC | `hud_node_build` 0x800905A4 |  | `hud_node_build` 0x800DC3F8 |  | likely |
 |  |  | `hud_palette_brightest_rgb` 0x800E457C | `hud_palette_brightest_rgb` 0x800DC5A8 | `hud_palette_brightest_rgb` 0x800E931C | likely |
-| `hud_sprite_set_texture` 0x80092A00 | `hud_sprite_set_texture` 0x800906D8 | `hud_msg_quad_set_texture` 0x800E4684 | `hud_sprite_set_texture` 0x800DC6A4<br>`hud_msg_quad_set_texture` 0x800DC75C | `hud_msg_quad_set_texture` 0x800E9418 | likely* |
+| `hud_sprite_set_texture` 0x80092A00 | `hud_sprite_set_texture` 0x800906D8 |  | `hud_sprite_set_texture` 0x800DC6A4 |  | likely |
+|  |  | `hud_msg_quad_set_texture` 0x800E4684 | `hud_msg_quad_set_texture` 0x800DC75C | `hud_msg_quad_set_texture` 0x800E9418 | likely |
+|  |  | `hud_layout_init` 0x800E4A38 | `hud_layout_init` 0x800DCA68 |  | likely |
+| `node_sprite_init` 0x80005F5C | `node_sprite_init` 0x80004B34 |  |  |  | likely |
+| `tlut_channel_to_ia16_alpha` 0x8009290C | `tlut_channel_to_ia16_alpha` 0x80007960 |  |  |  | likely |
 
 ### hud_layout
 
@@ -673,36 +636,34 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `hud_panels_hide` 0x80097040 | `hud_panels_hide` 0x80095BF0 | `hud_panels_hide` 0x800E9164 | `hud_panels_hide` 0x800DFE38 | `hud_panels_hide` 0x800EE2D8 | likely |
 | `hud_counts_tick` 0x800976E8 | `hud_counts_tick` 0x80096210 | `hud_counts_tick` 0x800E966C | `hud_counts_tick` 0x800E0304 | `hud_counts_tick` 0x800EE954 | likely |
 |  |  | `hud_entrance_tick` 0x800E9C50 | `hud_entrance_tick` 0x800E08C4 |  | likely |
-| `hud_popup_animate` 0x80092D4C | `hud_popup_animate` 0x80090A38 |  |  |  | likely |
+| `opponent_switch_hook` 0x80098354 | `nullsub_3` 0x80096E2C | `nullsub_hud_a` 0x800EA2C0 | `nullsub_hud_a` 0x800E144C |  | likely |
 
 ### hud_panels
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `hud_draw_all` 0x800942F0 | `hud_draw_all` 0x800E7844 | `hud_draw_all` 0x800DE58C | `hud_draw_all` 0x800EC684 | likely |
+| `hud_draw_all` 0x80095AF4 | `hud_draw_all` 0x800942F0 | `hud_draw_all` 0x800E7844 | `hud_draw_all` 0x800DE58C | `hud_draw_all` 0x800EC684 | likely |
 | `hud_free_nodes` 0x80095B80 | `hud_free_nodes` 0x80094424 | `hud_free_nodes` 0x800E79AC | `hud_free_nodes` 0x800DE6EC | `hud_free_nodes` 0x800EC85C | likely |
 |  | `hud_panel_copy_template` 0x80094804 | `hud_panel_copy_template` 0x800E7D54 | `hud_panel_copy_template` 0x800DEA00 | `hud_panel_copy_template` 0x800ECC58 | likely |
-|  |  | `hud_slots_layout` 0x800E7E04 | `hud_slots_layout` 0x800DEAB0 | `hud_slots_layout` 0x800ECD08 | likely |
+| `hud_layout` 0x80095F20 | `hud_layout` 0x800948B4 | `hud_slots_layout` 0x800E7E04 | `hud_slots_layout` 0x800DEAB0 | `hud_slots_layout` 0x800ECD08 | likely |
 | `hud_panels_draw` 0x800960A0 | `hud_panels_draw` 0x80094A9C | `hud_panels_draw` 0x800E8140 | `hud_panels_draw` 0x800DEDE0 | `hud_panels_draw` 0x800ED020 | likely |
-| `hud_layout` 0x80095F20 | `hud_layout` 0x800948B4 |  |  |  | likely |
 
 ### ladder
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `state_AB_cage_climb_start` 0x800F4BD0 | `state_C1_teeter_at_edge` 0x800EB334 |  | likely |
 |  |  | `state_B6_cage_whip_attacker` 0x800F4D30<br>`state_B6_cage_whip_attacker_body` 0x800F9138 | `state_C2_cage_whip` 0x800EED7C |  | likely* |
 |  |  | `state_B7_cage_whip_defender` 0x800F4D50<br>`state_B7_cage_whip_defender_body` 0x800F94DC | `state_C3_cage_whip_defender` 0x800EF0AC |  | likely* |
+|  |  | `state_AB_cage_shake` 0x800F4BD0<br>`state_AB_cage_shake_body` 0x800F842C | `state_C8_cage_shake` 0x800EF950 |  | likely* |
 |  |  | `state_B1_cage_hang_hit` 0x800F4C90<br>`state_B1_cage_hang_hit_body` 0x800F8B58 | `state_CA_cage_hang_hit` 0x800EFB70 |  | likely* |
-|  |  | `state_B8_run_at_cage_climber` 0x800F4D70 | `state_CB_run_at_cage_climber` 0x800EFC6C |  | likely |
-|  |  | `ai_mode_25_apron` 0x80110ABC | `state_AA_ladder_climb` 0x8012A888 |  | guess |
+|  |  | `state_B8_run_at_cage_climber` 0x800F4D70<br>`state_B8_run_at_cage_climber_body` 0x800F9690 | `state_CB_run_at_cage_climber` 0x800EFC6C |  | likely* |
 | `grapple_timer` 0x800C46EC | `grapple_timer` 0x800CDF40 |  |  |  | likely |
 
 ### main_anim_setup
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `tlut_channel_to_ia16` 0x8009290C | `tlut_channel_to_ia16` 0x800079D8 | `tlut_channel_to_ia16` 0x8000FEAC | `tlut_channel_to_ia16` 0x80010800 | `hud_tint_text` 0x8001084C | likely |
+|  | `tlut_channel_to_ia16` 0x800079D8 | `tlut_channel_to_ia16` 0x8000FEAC | `tlut_channel_to_ia16` 0x80010800 | `tlut_channel_to_ia16` 0x8001084C | likely |
 |  | `gfx_pool_alloc` 0x80007A74 | `gfx_pool_alloc` 0x8000FF48 | `gfx_pool_alloc` 0x8001089C | `gfx_pool_alloc` 0x800108E8 | likely |
 |  | `gfx_pool_reset` 0x80007AFC | `gfx_pool_reset` 0x8000FFD0 | `gfx_pool_reset` 0x8001092C | `gfx_pool_reset` 0x80010978 | likely |
 |  | `gfx_pool_free` 0x80007B08 | `gfx_pool_free` 0x8000FFDC | `gfx_pool_free` 0x80010938 | `gfx_pool_free` 0x80010984 | likely |
@@ -719,15 +680,15 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `vtx_bounds` 0x80009224 | `vtx_bounds` 0x800080A0 | `vtx_bounds` 0x8001098C | `vtx_bounds` 0x80011554 | `vtx_bounds` 0x80011190 | likely |
 |  |  | `anim_slot_anim` 0x80010D94 | `anim_slot_anim` 0x8001195C | `anim_slot_anim` 0x80011598 | likely |
 |  | `anim_index_build` 0x800084AC | `anim_index_build` 0x80010DDC | `anim_index_build` 0x800119A4 | `anim_index_build` 0x800115E0 | guess |
-|  | `anim_slot_event` 0x800085E4 | `anim_slot_event` 0x80010F08 | `anim_slot_event` 0x80011AE8 | `anim_slot_event` 0x8001170C | likely |
+| `anim_meta_class` 0x80009728 | `anim_slot_event` 0x800085E4 | `anim_slot_event` 0x80010F08 | `anim_slot_event` 0x80011AE8 | `anim_slot_event` 0x8001170C | likely |
 |  | `anim_records_free` 0x80008678 | `anim_records_free` 0x8000A494 | `anim_records_free` 0x80011BAC |  | likely |
-|  | `anim_events_ptr` 0x800087DC |  | `anim_events_ptr` 0x80011D30 |  | likely |
-|  |  | `anim_system_init` 0x800110C0 | `anim_system_init` 0x80011D64 | `anim_system_init` 0x800118F4 | likely |
-|  | `anim_system_free` 0x80008AF0 | `anim_system_free` 0x8001128C | `anim_system_free` 0x80011EE0 | `hud_free_all` 0x80011AA8 | likely |
+|  | `anim_events_ptr` 0x800087DC | `anim_record_events` 0x8001108C | `anim_events_ptr` 0x80011D30 |  | likely |
+| `models_init` 0x8000992C | `anim_system_init` 0x80008810 | `anim_system_init` 0x800110C0 | `anim_system_init` 0x80011D64 | `anim_system_init` 0x800118F4 | likely |
+| `anim_system_free` 0x80009B14 | `anim_system_free` 0x80008AF0 | `anim_system_free` 0x8001128C | `anim_system_free` 0x80011EE0 | `anim_system_free` 0x80011AA8 | likely |
 | `model_part_bounds` 0x80009B78 | `model_part_bounds` 0x80008B5C | `model_part_bounds` 0x80011310 | `model_part_bounds` 0x80011FB8 | `model_part_bounds` 0x80011B84 | likely |
-|  |  | `model_scale_apply` 0x80011434 | `model_scale_apply` 0x800120DC | `model_scale_apply` 0x80011CA8 | likely |
-|  |  | `anim_load` 0x80011B88 | `anim_load` 0x80012994 | `anim_load` 0x800123FC | likely |
-|  |  | `model_size_scale` 0x80013C00 | `model_size_scale` 0x80013F00 | `model_size_scale` 0x80014040 | likely |
+| `model_scale_apply` 0x80009CA4 | `model_scale_apply` 0x80008C94 | `model_scale_apply` 0x80011434 | `model_scale_apply` 0x800120DC | `model_scale_apply` 0x80011CA8 | likely |
+|  | `anim_load` 0x8000946C | `anim_load` 0x80011B88 | `anim_load` 0x80012994 | `anim_load` 0x800123FC | likely |
+| `model_size_scale` 0x8000B8B0 | `model_size_scale` 0x8000B370 | `model_size_scale` 0x80013C00 | `model_size_scale` 0x80013F00 | `model_size_scale` 0x80014040 | likely |
 |  |  | `model_size_set` 0x80013C48 | `model_size_set` 0x80013F48 | `model_size_set` 0x80014088 | likely |
 |  |  |  | `model_body_class` 0x80013FBC | `model_body_class` 0x800140E4 | likely |
 
@@ -735,10 +696,12 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
+|  |  | `appearance_build` 0x800178FC | `appearance_build` 0x80018A3C |  | likely |
 |  |  | `band_recolour` 0x8001A364 | `band_recolour` 0x80019550 | `band_recolour` 0x8001BC88 | likely |
-|  |  |  | `layer_palette_scan` 0x800196F0 | `layer_palette_scan` 0x8001BE10 | likely |
-|  |  |  | `layer_palette_keys` 0x80019890 | `layer_palette_keys` 0x8001BFA0 | likely |
-| `match_load_movesets` 0x800B07C0 | `match_load_movesets` 0x800B7BC4 |  |  |  | likely |
+|  |  | `layer_palette_scan` 0x8001A4CC | `layer_palette_scan` 0x800196F0 | `layer_palette_scan` 0x8001BE10 | likely |
+|  |  | `layer_palette_keys` 0x8001A65C | `layer_palette_keys` 0x80019890 | `layer_palette_keys` 0x8001BFA0 | likely |
+|  |  | `layers_stamp` 0x80019674 | `layers_stamp` 0x800199CC |  | likely |
+|  |  | `tattoo_layers_stamp` 0x800197DC | `tattoo_layers_stamp` 0x80019C54 |  | likely |
 
 ### main_arena
 
@@ -747,25 +710,27 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  |  | `arena_tick` 0x8001B320 | `ring_tick` 0x8001D2F0 | likely |
 |  |  | `arena_select` 0x8001D7AC | `arena_select` 0x8001B3E4 | `arena_select` 0x8001E5E4 | guess |
 |  |  | `ring_build` 0x8001B06C | `ring_build` 0x8001B548 | `ring_build` 0x8001CAD0 | likely |
-|  |  | `ring_free` 0x8001C078 | `ring_free` 0x8001C484 | `ring_free` 0x8001D408 | likely |
+|  |  | `ring_tick` 0x8001BB84 | `ring_tick` 0x8001BDDC |  | likely |
+| `arena_free` 0x800916D4 | `ring_free` 0x8000EDE0 | `ring_free` 0x8001C078 | `ring_free` 0x8001C484 | `ring_free` 0x8001D408 | likely |
 
 ### main_arena_fx
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 |  |  | `flare_sprites_build` 0x8001D8D0 | `flare_sprites_build` 0x8001EB18 | `flare_sprites_build` 0x8001E718 | likely |
-| `crowd_anim_step` 0x800916B4 | `arena_objects_init` 0x8000EDC4 |  |  |  | likely |
-| `arena_free` 0x800916D4 | `crowd_fx_free` 0x8000EDE0 |  |  |  | likely |
+| `crowd_anim_step` 0x800916B4 | `crowd_animate` 0x8000EDC4 |  |  |  | likely |
+| `arena_crowd_build` 0x800917B0 | `arena_crowd_build` 0x8000EF90 |  |  |  | likely |
+| `crowd_frame_swap` 0x80091A34 | `arena_crowd_swap` 0x8000F314 |  |  |  | likely |
+| `crowd_lists_free` 0x80091ABC | `arena_crowd_free` 0x8000F408 |  |  |  | likely |
 
 ### main_attires
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `texts_init` 0x8002AA28 | `texts_init` 0x800096D0 | `texts_init` 0x8000A4DC | `tex_pal_load` 0x800096E0 | likely |
-|  |  | `texts_free` 0x80009780 | `texts_free` 0x8000A5C4 | `texts_free` 0x800097F4 | likely |
-|  |  |  | `profile_appearance` 0x8000A900 | `profile_appearance` 0x80009BA8 | likely |
-|  | `attire_field74` 0x8002AD34 |  | `attire_field74` 0x8000A958 |  | likely |
-|  |  | `attire_appearance_byte60` 0x800178C8 | `attire_appearance_byte60` 0x8000AB9C | `attire_appearance_byte60` 0x80018878 | likely |
+| `texts_init` 0x8002910C | `texts_init` 0x8002AA28 | `texts_init` 0x800096D0 | `texts_init` 0x8000A4DC | `texts_init` 0x800096E0 | likely |
+| `texts_free` 0x8002924C | `texts_free` 0x8002AAFC | `texts_free` 0x80009780 | `texts_free` 0x8000A5C4 | `texts_free` 0x800097F4 | likely |
+|  |  | `profile_appearance` 0x800099A0 | `profile_appearance` 0x8000A900 | `profile_appearance` 0x80009BA8 | likely |
+|  |  | `profile_byte1` 0x80009A34 | `profile_byte1` 0x8000AA24 |  | likely |
 |  |  |  | `names_string_copy` 0x8000AFD4 | `names_string_copy` 0x8000A534 | likely |
 |  |  |  | `roster_groups_build` 0x8000B004 | `roster_groups_build` 0x8000A564 | guess |
 |  |  |  | `attire_files_load` 0x8000B168 | `attire_files_load` 0x8000A858 | likely |
@@ -773,8 +738,8 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  |  | `names_file_load` 0x8000B1FC | `names_file_load` 0x8000A8EC | likely |
 |  |  |  | `names_file_free` 0x8000B250 | `names_file_free` 0x8000A940 | likely |
 |  |  |  | `attires_free` 0x8000B314 | `attires_free` 0x8000AA6C | likely |
-| `text_load` 0x80028E90 |  |  | `text_load` 0x8000B354 |  | likely |
 |  |  | `created_attires_free` 0x8000A584 | `created_attires_free` 0x8000B468 | `created_attires_free` 0x8000ABFC | likely |
+|  |  | `roster_blocks_ptr` 0x8000A784 | `roster_blocks_ptr` 0x8000B5E8 |  | likely |
 |  | `attire_record_unpack` 0x80029C7C |  | `attire_record_unpack` 0x8000B60C |  | guess |
 |  |  | `attire_load` 0x8000A9E0 | `attire_load` 0x8000B834 |  | likely |
 
@@ -798,7 +763,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `rom_dma` 0x80000650 | `rom_dma` 0x8000061C | `rom_dma` 0x80000660 | `rom_dma` 0x8000062C | `rom_dma` 0x80000660 | likely |
 | `overlay_entry` 0x800007C8 | `overlay_entry` 0x8000082C | `overlay_entry` 0x80000870 | `overlay_entry` 0x800007AC | `overlay_entry` 0x80000870 | guess |
 | `heap_alloc` 0x800007F4 | `heap_alloc` 0x80000854 | `heap_alloc` 0x80000898 | `heap_alloc` 0x800007D4 | `heap_alloc` 0x80000898 | likely |
-| `heap_free` 0x800008FC | `heap_free` 0x80000958 |  | `heap_free` 0x8000093C | `heap_free` 0x80000A00 | likely |
+| `heap_free` 0x800008FC | `heap_free` 0x80000958 | `heap_free` 0x800009A0 | `heap_free` 0x8000093C | `heap_free` 0x80000A00 | likely |
 |  | `sched_create` 0x80000AF0 | `sched_create` 0x80000B30 | `sched_create` 0x80000A90 | `sched_create` 0x80000BF0 | likely |
 | `sched_client_add` 0x80000BDC | `sched_client_add` 0x80000D28 | `sched_client_add` 0x80000DD8 | `sched_client_add` 0x80000D38 | `sched_client_add` 0x80000E98 | likely |
 | `sched_client_remove` 0x80000C2C | `sched_client_remove` 0x80000D80 | `sched_client_remove` 0x80000E50 | `sched_client_remove` 0x80000DB0 | `sched_client_remove` 0x80000F10 | likely |
@@ -811,25 +776,27 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `gfx_thread_init` 0x800014B0 | `gfx_thread_init` 0x80001260 | `gfx_thread_init` 0x80001410 | `gfx_thread_init` 0x80001340 | `gfx_thread_init` 0x800014D0 | likely |
 | `camera_viewproj_set` 0x800016F8 | `camera_viewproj_set` 0x800014AC | `camera_viewproj_set` 0x800016A8 | `camera_viewproj_set` 0x80001580 | `camera_viewproj_set` 0x80001768 | likely |
 | `camera_persp_norm_set` 0x80001724 | `camera_persp_norm_set` 0x800014D0 | `camera_persp_norm_set` 0x800016CC | `camera_persp_norm_set` 0x800015A4 | `camera_persp_norm_set` 0x8000178C | likely |
+|  |  | `camera_horizon_set` 0x800016DC | `camera_horizon_nop` 0x800015AC |  | likely |
 | `node_init` 0x80001730 | `node_init` 0x800014D8 | `node_init` 0x80001740 | `node_init` 0x800015B4 | `node_init` 0x80001800 | likely |
 | `draw_list_add_unique` 0x800017AC | `draw_list_add_unique` 0x80001544 | `draw_list_add_unique` 0x800017AC | `draw_list_add_unique` 0x8000161C | `draw_list_add_unique` 0x8000186C | likely |
 | `node_attach_display` 0x80001808 | `node_attach_display` 0x800015AC | `node_attach_display` 0x80001814 | `node_attach_display` 0x80001684 | `node_attach_display` 0x800018D4 | likely |
-|  | `node_display_append` 0x8000160C | `node_display_append` 0x80001874 | `node_display_append` 0x800016E4 | `node_display_append` 0x80001934 | likely |
+| `node_display_append` 0x80001860 | `node_display_append` 0x8000160C | `node_display_append` 0x80001874 | `node_display_append` 0x800016E4 | `node_display_append` 0x80001934 | likely |
 |  | `node_display_prepend` 0x80001660 | `node_display_prepend` 0x800018C8 | `node_display_prepend` 0x80001738 | `node_display_prepend` 0x80001988 | likely |
 | `draw_rec_alloc` 0x800018E8 | `draw_rec_alloc` 0x80001694 | `draw_rec_alloc` 0x800018FC | `draw_rec_alloc` 0x8000176C | `draw_rec_alloc` 0x800019BC | likely |
-| `nullsub_1` 0x80000644 | `nullsub_1` 0x80003478 |  |  |  | likely |
+| `sched_frame_count` 0x80000644 | `sub_80000604` 0x80000604 |  |  |  | likely |
+| `sfx_master_volume_set` 0x8000441C | `nullsub_1` 0x80003478 |  |  |  | likely |
 
 ### main_cam_material
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `camera_view_build` 0x8000D744 | `camera_view_build` 0x8000E1D8 | `camera_view_build` 0x8000E0C8 | likely |
-|  |  | `camera_view_build_no_horizon` 0x8000DA28 | `camera_view_build_no_horizon` 0x8000E4BC | `draw_call` 0x8000E3AC | likely |
+|  | `camera_view_build` 0x80005428 | `camera_view_build` 0x8000D744 | `camera_view_build` 0x8000E1D8 | `camera_view_build` 0x8000E0C8 | likely |
+|  |  | `camera_view_build_no_horizon` 0x8000DA28 | `camera_view_build_no_horizon` 0x8000E4BC | `camera_view_build_no_horizon` 0x8000E3AC | likely |
 |  |  | `draw_call_horizon` 0x8000DA64 | `draw_call_horizon` 0x8000E4F8 | `draw_call_horizon` 0x8000E3E8 | likely |
 |  | `camera_view_build_persp` 0x800055AC | `camera_view_build_persp` 0x8000DAA4 | `camera_view_build_persp` 0x8000E538 | `camera_view_build_persp` 0x8000E428 | likely |
 |  | `camera_eye_get` 0x800056CC | `camera_eye_get` 0x8000DBDC | `camera_eye_get` 0x8000E670 | `camera_eye_get` 0x8000E560 | likely |
 |  |  | `camera_target_get` 0x8000DC04 | `camera_target_get` 0x8000E698 | `camera_target_get` 0x8000E588 | likely |
-|  | `vec3_set` 0x800056F4 | `vec3_set` 0x8000DC2C | `vec3_set` 0x8000E6C0 | `vec3_set` 0x8000E5B0 | likely |
+| `vec3_set` 0x80006934 | `vec3_set` 0x800056F4 | `vec3_set` 0x8000DC2C | `vec3_set` 0x8000E6C0 | `vec3_set` 0x8000E5B0 | likely |
 |  |  | `light0_color_set` 0x8000DC3C | `light0_color_set` 0x8000E6D0 | `light0_color_set` 0x8000E5C0 | likely |
 |  |  | `lights_init` 0x8000DC78 | `lights_init` 0x8000E70C | `lights_init` 0x8000E5FC | likely |
 |  |  | `node_light_set` 0x8000DCD4 | `node_light_set` 0x8000E768 | `node_light_set` 0x8000E658 | likely |
@@ -841,7 +808,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `gfx_frame_clear` 0x80003388 | `gfx_frame_clear` 0x80002BA0 | `gfx_frame_clear` 0x800032E0 | `gfx_frame_clear` 0x80003044 | `gfx_flag_clear` 0x800032E0 | likely |
+| `gfx_frame_clear` 0x80003388 | `gfx_frame_clear` 0x80002BA0 | `gfx_frame_clear` 0x800032E0 | `gfx_frame_clear` 0x80003044 | `gfx_frame_clear` 0x800032E0 | likely |
 | `gfx_sync` 0x800033A0 | `gfx_sync` 0x80002BC0 | `gfx_sync` 0x800032EC | `gfx_sync` 0x80003050 | `gfx_sync` 0x800032EC | likely |
 |  | `gfx_sync_none` 0x80002C0C | `gfx_sync_none` 0x80003330 | `gfx_sync_none` 0x80003094 | `gfx_sync_none` 0x80003330 | likely |
 | `gfx_sync_end` 0x80003430 | `gfx_sync_end` 0x80002C58 | `gfx_sync_end` 0x80003374 | `gfx_sync_end` 0x800030D8 | `gfx_sync_end` 0x80003374 | likely |
@@ -849,30 +816,37 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `gfx_thread_main` 0x80003450 | `gfx_thread_main` 0x80002CC4 | `gfx_thread_main` 0x800033D4 | `gfx_thread_main` 0x80003138 | `gfx_thread_main` 0x800033D4 | guess |
 |  |  | `framebuffers_clear` 0x800036B4 | `framebuffers_clear` 0x800033B8 | `framebuffers_clear` 0x800036B4 | likely |
 |  |  | `audio_init` 0x80003720 | `audio_init` 0x80003420 | `audio_init` 0x80003720 | likely |
+|  | `sfx_start` 0x8000327C | `sfx_start` 0x80003944 | `sfx_start` 0x80003644 |  | likely |
 |  | `sfx_start_ex` 0x800032A4 | `sfx_start_ex` 0x80003964 | `sfx_start_ex` 0x8000367C | `sfx_start_ex` 0x80003964 | likely |
 |  | `audio_stop_all` 0x800032FC | `audio_stop_all` 0x800039A4 | `audio_stop_all` 0x800036DC | `audio_stop_all` 0x800039A4 | likely |
 |  | `sfx_is_playing` 0x8000335C | `sfx_is_playing` 0x800039F4 | `sfx_is_playing` 0x80003734 | `sfx_is_playing` 0x800039F4 | likely |
-|  |  | `music_song_start` 0x80003A14 | `music_song_start` 0x80003754 | `music_song_start` 0x80003A14 | likely |
-|  |  | `music_stop` 0x80003A64 | `music_stop` 0x800037BC | `music_stop` 0x80003A64 | likely |
+| `music_song_start` 0x80003D00 | `music_song_start` 0x8000337C | `music_song_start` 0x80003A14 | `music_song_start` 0x80003754 | `music_song_start` 0x80003A14 | likely |
+| `music_stop` 0x80003DD0 | `music_stop` 0x800033C0 | `music_stop` 0x80003A64 | `music_stop` 0x800037BC | `music_stop` 0x80003A64 | likely |
+|  |  | `music_effect_start_ex` 0x80003AE8 | `music_effect_start_ex` 0x80003848 |  | likely |
 |  |  | `music_is_playing` 0x80003B9C | `music_is_playing` 0x8000390C | `music_is_playing` 0x80003B9C | likely |
+| `music_volume_set` 0x80003E2C | `music_master_volume_set` 0x80003418 | `music_master_volume_set` 0x80003BD4 | `music_master_volume_set` 0x80003944 |  | likely |
+| `music_volume_get` 0x80003E60 | `music_master_volume_get` 0x80003464 | `music_master_volume_get` 0x80003C34 | `music_master_volume_get` 0x8000399C | `music_master_volume_get` 0x80003C20 | likely |
+|  |  | `music_volume_set` 0x80003C48 | `music_volume_set` 0x800039BC |  | likely |
 | `file_table_init` 0x80004C10 | `file_table_init` 0x800034A0 | `file_table_init` 0x80003CC0 | `file_table_init` 0x80003AB0 | `file_table_init` 0x80003CB0 | likely |
-|  | `file_read` 0x80003684 | `file_read` 0x80003E98 | `file_read` 0x80003C94 | `file_read` 0x80003E88 | likely |
-|  | `lzss_decode` 0x800037F4 | `lzss_decode` 0x80004000 | `lzss_decode` 0x80003D64 | `lzss_decode` 0x80004008 | likely |
+| `file_read` 0x80004DDC | `file_read` 0x80003684 | `file_read` 0x80003E98 | `file_read` 0x80003C94 | `file_read` 0x80003E88 | likely |
+| `lzss_decode` 0x80004E8C | `lzss_decode` 0x800037F4 | `lzss_decode` 0x80004000 | `lzss_decode` 0x80003D64 | `lzss_decode` 0x80004008 | likely |
+| `music_seq_state` 0x80003E08 | `music_songs_playing` 0x800033F8 |  |  |  | likely |
 
 ### main_hands_sfx
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `scene_setup` 0x80016F3C | `hand_meshes_load` 0x8001692C | `scene_setup` 0x80017EF4 | likely |
-|  |  | `hand_meshes_free` 0x800171F0 | `hand_meshes_free` 0x80016B94 | `models_reset` 0x80018158 | likely |
-|  |  | `scene_draw` 0x800173AC | `hand_meshes_update` 0x80016D2C | `scene_draw` 0x800182F0 | likely |
+|  |  | `hand_meshes_load` 0x80016F3C | `hand_meshes_load` 0x8001692C | `hand_meshes_load` 0x80017EF4 | likely |
+|  |  | `hand_meshes_free` 0x800171F0 | `hand_meshes_free` 0x80016B94 | `hand_meshes_free` 0x80018158 | likely |
+|  |  | `hand_meshes_update` 0x800173AC | `hand_meshes_update` 0x80016D2C | `hand_meshes_update` 0x800182F0 | likely |
 |  |  | `roster_name_id_set` 0x80017694 | `roster_name_id_set` 0x80017148 | `roster_name_id_set` 0x80018550 | likely |
 |  |  | `hand_skin_copy` 0x8001770C | `hand_skin_copy` 0x80017190 | `hand_skin_copy` 0x80018590 | likely |
-|  | `sfx_play` 0x8000DEE4 | `sfx_play` 0x80015C24 | `sfx_play` 0x800173C0 | `sfx_play` 0x80015DC0 | likely |
+| `sfx_play` 0x8000D978 | `sfx_play` 0x8000DEE4 | `sfx_play` 0x80015C24 | `sfx_play` 0x800173C0 | `sfx_play` 0x80015DC0 | likely |
 |  | `sfx_stop_if_playing` 0x8000DF78 | `sfx_stop_if_playing` 0x80015CB8 | `sfx_stop_if_playing` 0x80017444 | `sfx_stop_if_playing` 0x80015E54 | likely |
 |  | `sfx_voices_reset` 0x8000DFB0 | `sfx_voices_reset` 0x80015CF0 | `sfx_voices_stop` 0x8001747C | `sfx_voices_reset` 0x80015E8C | likely |
 |  |  |  | `crowd_sfx_play` 0x80017568 | `crowd_sfx_play` 0x80015EAC | likely |
-|  | `sfx_play_slot` 0x8000E0CC | `sfx_play_slot` 0x80015E3C | `sfx_play_slot` 0x80017780 |  | likely |
+| `crowd_sound_stop_last` 0x8000DCBC | `crowd_loop_stop` 0x8000E09C | `crowd_loop_stop` 0x80015DDC | `sfx_stop_all` 0x800176E8 |  | likely |
+| `sfx_play_slot` 0x8000DE1C | `sfx_play_slot` 0x8000E0CC | `sfx_play_slot` 0x80015E3C | `sfx_play_slot` 0x80017780 |  | likely |
 | `wrestler_voice_sound` 0x8000E1B8 | `wrestler_voice_sound` 0x8000E4FC |  |  |  | likely |
 
 ### main_mesh_tex
@@ -882,15 +856,15 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  | `sprite_tex_overlay` 0x8000C490 | `sprite_tex_overlay` 0x8000CEEC | `sprite_tex_overlay` 0x8000CE14 | likely |
 | `sprite_flip_x` 0x800065C8 | `sprite_flip_x` 0x80004FC0 | `sprite_flip_x` 0x8000C7D4 | `sprite_flip_x` 0x8000D230 | `sprite_flip_x` 0x8000D158 | likely |
 | `disp_rec_set_verts` 0x800065E8 | `disp_rec_set_verts` 0x80004FDC |  | `disp_rec_set_verts` 0x8000D24C |  | likely |
-|  | `mesh_split_seam` 0x80005014 | `mesh_split_seam` 0x8000C7F0 | `mesh_split_seam` 0x8000D284 | `mesh_split_seam` 0x8000D174 | likely |
-|  | `node_buffer_set` 0x80005204 |  | `node_buffer_set` 0x8000D3F0 |  | likely |
+| `mesh_split_seam` 0x80006630 | `mesh_split_seam` 0x80005014 | `mesh_split_seam` 0x8000C7F0 | `mesh_split_seam` 0x8000D284 | `mesh_split_seam` 0x8000D174 | likely |
+| `node_set_model` 0x80006780 | `node_buffer_set` 0x80005204 | `node_buffer_set` 0x8000C9E0 | `node_buffer_set` 0x8000D3F0 |  | likely |
 | `node_buffers_free` 0x80006788 | `node_buffers_free` 0x8000520C | `node_buffers_free` 0x8000C9E8 | `node_buffers_free` 0x8000D3F8 | `node_buffers_free` 0x8000D36C | likely |
 |  |  | `mesh_load` 0x8000CB04 | `mesh_load` 0x8000D514 | `mesh_load` 0x8000D488 | likely |
 |  |  | `mesh_free` 0x8000CC00 | `mesh_free` 0x8000D610 | `mesh_free` 0x8000D584 | likely |
 |  |  | `tex_file_load` 0x8000CC78 | `tex_file_load` 0x8000D688 | `tex_file_load` 0x8000D5FC | likely |
 |  |  | `tex_file_free` 0x8000D320 | `tex_file_free` 0x8000DD30 | `tex_file_free` 0x8000DCA4 | likely |
 |  |  | `vtx_ring_init` 0x8000D394 | `vtx_ring_init` 0x8000DDA4 | `vtx_ring_init` 0x8000DD18 | likely |
-|  |  | `vtx_ring_free` 0x8000D430 | `vtx_ring_free` 0x8000DE40 | `node_free` 0x8000DDB4 | likely |
+|  |  | `vtx_ring_free` 0x8000D430 | `vtx_ring_free` 0x8000DE40 | `vtx_ring_free` 0x8000DDB4 | likely |
 |  |  | `vtx_ring_draw` 0x8000D4B4 | `vtx_ring_draw` 0x8000DEC4 | `vtx_ring_draw` 0x8000DE38 | likely |
 | `camera_set_view` 0x80006860 | `camera_set_view` 0x80005304 | `camera_set_view` 0x8000D604 | `camera_set_view` 0x8000E098 | `camera_set_view` 0x8000DF88 | likely |
 
@@ -901,47 +875,53 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `limb_shadows_init` 0x8000D0B0 | `limb_shadows_init` 0x8000D5F8 | `limb_shadows_init` 0x80015250 | `limb_shadows_init` 0x80015388 | `limb_shadows_init` 0x8001533C | likely |
 | `limb_shadows_free` 0x8000D1DC | `limb_shadows_free` 0x8000D718 | `limb_shadows_free` 0x800153A4 | `limb_shadows_free` 0x800154E0 | `limb_shadows_free` 0x80015490 | likely |
 | `limb_shadows_place` 0x8000D23C | `limb_shadows_place` 0x8000D770 | `limb_shadows_place` 0x80015404 | `limb_shadows_place` 0x80015540 | `limb_shadows_place` 0x800154F0 | likely |
-|  | `wrestler_models_load_tick` 0x8000DD0C | `wrestler_models_load_tick` 0x800159EC | `wrestler_models_load_tick` 0x80015B68 | `wrestler_models_draw` 0x80015B60 | likely |
-|  |  | `model_nodes_build` 0x800166B4 | `model_nodes_build` 0x80015D8C | `model_nodes_build` 0x800174B8 | likely |
-| `model_build_nodes` 0x8000BB8C | `model_build_nodes` 0x8000BDD0 |  |  |  | likely |
+|  | `wrestler_models_load_tick` 0x8000DD0C | `wrestler_models_load_tick` 0x800159EC | `wrestler_models_load_tick` 0x80015B68 | `wrestler_models_load_tick` 0x80015B60 | likely |
+| `model_build_nodes` 0x8000BB8C | `model_nodes_build` 0x8000BDD0 | `model_nodes_build` 0x800166B4 | `model_nodes_build` 0x80015D8C | `model_nodes_build` 0x800174B8 | likely |
+| `model_load_textures` 0x8000BF70 | `model_load_parts` 0x8000C1B8 | `model_load_parts` 0x80016D0C | `model_load_parts` 0x80016464 |  | likely |
 
 ### main_model_tex
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
+|  |  | `model_build_textures` 0x80019954 | `model_build_textures` 0x80019D88 |  | likely |
+|  | `wrestler_masks_paint_colour` 0x8000C848 | `texture_stamp_by_class` 0x8001430C | `texture_stamp_by_class` 0x8001A7B0 |  | likely |
 |  |  | `appearance_pack` 0x8001A9D4 | `appearance_pack` 0x8001A9A0 | `appearance_pack` 0x8001C42C | likely |
 |  |  | `appearance_unpack` 0x8001AC78 | `appearance_unpack` 0x8001AC44 | `appearance_unpack` 0x8001C770 | likely |
 |  |  | `ring_bounce_start` 0x8001BB10 | `ring_bounce_start` 0x8001B018 | `ring_bounce_start` 0x8001D280 | likely |
 |  |  | `wobble_timer_set` 0x8001BB78 | `cage_shake_set` 0x8001B080 |  | likely |
-| `model_load_textures` 0x8000BF70 | `model_load_textures` 0x8000C1B8 |  |  |  | likely |
+| `torn_mask_apply` 0x8000BA20 | `torn_mask_apply` 0x8000B728 |  |  |  | likely |
 | `tex_paint_mask` 0x8000C260 | `tex_paint_mask` 0x8000C474 |  |  |  | likely |
-| `blood_apply` 0x8000C6A0 | `blood_apply` 0x8000C784 |  |  |  | likely |
-| `arena_build` 0x80091100 | `arena_build` 0x8000E920 |  |  |  | likely |
+| `arena_build` 0x80091100 | `ring_build` 0x8000E920 |  |  |  | likely |
 
 ### main_models
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `wrestler_model_load` 0x8000C91C | `wrestler_model_load` 0x800144C0 | `wrestler_model_load` 0x800140B4 | `models_init` 0x80014730 | likely |
+|  |  | `part_texture_load_save_palette` 0x80013E20 | `texture_load_bind_s16` 0x80013FD4 |  | likely |
+| `wrestler_model_load` 0x8000C854 | `wrestler_model_load` 0x8000C91C | `wrestler_model_load` 0x800144C0 | `wrestler_model_load` 0x800140B4 | `wrestler_model_load` 0x80014730 | likely |
+| `wrestler_model_update` 0x8000CB24 | `wrestler_model_update` 0x8000CD18 | `wrestler_model_update` 0x800147C4 | `wrestler_model_update` 0x80014494 |  | likely |
 | `wrestler_model_free` 0x8000CB8C | `wrestler_model_free` 0x8000CD84 | `wrestler_model_free` 0x800148A0 | `wrestler_model_free` 0x80014678 | `wrestler_model_free` 0x80014AAC | likely |
-|  | `point_in_ring_area` 0x8000CF64 | `point_in_ring_area` 0x80014A64 | `point_in_ring_area` 0x800147DC | `camera_distance_lod` 0x80014C70 | likely |
+| `point_in_ring_area` 0x8000CCBC | `point_in_ring_area` 0x8000CF64 | `point_in_ring_area` 0x80014A64 | `point_in_ring_area` 0x800147DC | `point_in_ring_area` 0x80014C70 | likely |
+|  |  | `wrestler_model_build` 0x80014AD4 | `wrestler_model_build` 0x800148F0 |  | likely |
 |  |  |  | `model_load_parts_slot` 0x80014D7C | `model_load_parts_slot` 0x80014E4C | likely |
 |  |  | `model_nodes_set_b26` 0x80014DAC | `model_nodes_set_b26` 0x80014DC8 | `model_nodes_set_b26` 0x80014E98 | likely |
 |  | `wrestler_nodes_mode_set` 0x8000D238 | `wrestler_nodes_mode_set` 0x80014E38 | `wrestler_nodes_mode_set` 0x80014E44 | `wrestler_nodes_mode_set` 0x80014F24 | likely |
-| `shadow_node_place` 0x8009BBC8 | `shadow_node_place` 0x8000D424 | `node_draw_mode_pick` 0x8001507C | `node_draw_mode_pick` 0x800151A0 | `shadow_node_place` 0x80015168 | likely |
-| `models_init` 0x8000992C | `models_init` 0x80008810 |  |  |  | likely |
-| `wrestler_render_update` 0x8000CB24 | `wrestler_render_update` 0x8000CD18 |  |  |  | likely |
-| `shadow_nodes_update` 0x8009BB00 | `shadow_nodes_update` 0x8000D324 |  |  |  | likely |
+| `wrestler_node_modes_pick` 0x8009BB00 | `wrestler_node_modes_pick` 0x8000D324 | `wrestler_node_modes_pick` 0x80014F60 | `wrestler_node_modes_pick` 0x80014F5C |  | likely |
+| `node_draw_mode_pick` 0x8009BBC8 | `node_draw_mode_pick` 0x8000D424 | `node_draw_mode_pick` 0x8001507C | `node_draw_mode_pick` 0x800151A0 | `node_draw_mode_pick` 0x80015168 | likely |
+| `costume_count` 0x8000B950 | `sub_8000B41C` 0x8000B41C |  |  |  | likely |
+| `model_reload` 0x8000CD08 | `wrestler_model_reload` 0x8000CFD4 |  |  |  | likely |
+| `model_reload_textures` 0x8000CE84 | `sub_8000D210` 0x8000D210 |  |  |  | likely |
 
 ### main_music
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `music_option_volume` 0x80003E60 | `music_option_volume` 0x80003464 | `music_option_volume` 0x80003C34 | `music_option_volume` 0x800181F4 | `music_track_current` 0x80003C20 | likely |
-|  | `rumble_patterns_clear` 0x8000E644 | `rumble_patterns_clear` 0x800163DC | `rumble_patterns_clear` 0x80018258 | `voices_reset` 0x800171DC | likely |
-| `rumble_patterns_stop` 0x8000E430 | `rumble_patterns_stop` 0x8000E6AC | `rumble_patterns_stop` 0x80016444 | `rumble_patterns_stop` 0x800182C0 | `voices_stop` 0x80017244 | likely |
-| `rumble_patterns_update` 0x8000E498 | `rumble_patterns_update` 0x8000E724 | `rumble_patterns_update` 0x800164BC | `rumble_patterns_update` 0x80018338 | `voices_update` 0x800172BC | likely |
-|  | `rumble_pattern_set` 0x8000E8A0 | `rumble_pattern_set` 0x80016638 | `rumble_pattern_set` 0x80018480 |  | likely |
+| `music_update` 0x8000E218 | `music_update` 0x8000E55C | `music_update` 0x80016248 | `music_update` 0x80017C64 |  | likely |
+| `rumble_patterns_clear` 0x8000E3BC | `rumble_patterns_clear` 0x8000E644 | `rumble_patterns_clear` 0x800163DC | `rumble_patterns_clear` 0x80018258 | `rumble_patterns_clear` 0x800171DC | likely |
+| `rumble_patterns_stop` 0x8000E430 | `rumble_patterns_stop` 0x8000E6AC | `rumble_patterns_stop` 0x80016444 | `rumble_patterns_stop` 0x800182C0 | `rumble_patterns_stop` 0x80017244 | likely |
+| `rumble_patterns_update` 0x8000E498 | `rumble_patterns_update` 0x8000E724 | `rumble_patterns_update` 0x800164BC | `rumble_patterns_update` 0x80018338 | `rumble_patterns_update` 0x800172BC | likely |
+| `rumble_pattern_set` 0x8000E5A4 | `rumble_pattern_set` 0x8000E8A0 | `rumble_pattern_set` 0x80016638 | `rumble_pattern_set` 0x80018480 |  | likely |
+|  |  | `part_code_field` 0x80017840 | `part_code_field` 0x80018510 |  | likely |
 
 ### main_object_fx
 
@@ -949,25 +929,23 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |---|---|---|---|---|---|
 |  | `dl_load_ci4_texture` 0x80011460 | `dl_load_ci4_texture` 0x8001F8D0 | `dl_load_ci4_texture` 0x80023250 | `dl_load_ci4_texture` 0x80020680 | likely |
 |  | `object_fx_draw` 0x80011764 | `object_fx_draw` 0x8001FBFC | `object_fx_draw` 0x8002365C | `object_fx_draw` 0x800209C8 | likely |
-|  |  | `object_fx_colour5551` 0x8001FFE4 | `object_fx_colour5551` 0x80023A20 | `object_fx_colour5551` 0x80020DB0 | likely |
+|  | `object_fx_colour` 0x80011B24 | `object_fx_colour5551` 0x8001FFE4 | `object_fx_colour5551` 0x80023A20 | `object_fx_colour5551` 0x80020DB0 | likely |
 |  |  | `dl_textured_quad` 0x80020088 | `dl_textured_quad` 0x80023AC4 | `dl_textured_quad` 0x80020E54 | likely |
-| `weapons_draw` 0x800921D0 | `weapons_draw` 0x80012CD0 |  |  |  | likely |
 
 ### main_object_models
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `arena_props_build` 0x80020460 | `arena_props_build` 0x80023E9C |  | likely |
-|  |  | `arena_props_free` 0x80020D2C | `arena_props_free` 0x80024AE4 |  | likely |
+| `weapon_models_build` 0x80091B80 | `arena_props_build` 0x80011BB4 | `arena_props_build` 0x80020460 | `arena_props_build` 0x80023E9C | `arena_props_build` 0x8002122C | likely |
+| `weapon_models_free` 0x80091D14 | `object_models_free` 0x8001211C | `arena_props_free` 0x80020D2C | `arena_props_free` 0x80024AE4<br>`ladder_models_free` 0x80025B4C |  | likely* |
 
 ### main_objects_draw
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `weapon_models_free` 0x80091D14 |  |  | `ladder_models_free` 0x80025B4C |  | likely |
 |  |  |  | `body_prop_set` 0x80025C98 | `body_prop_set` 0x80022450 | likely |
 |  |  | `anim_quad_show` 0x800218DC | `anim_quad_show` 0x80025EA4 | `anim_quad_show` 0x800226B8 | likely |
-|  |  | `objects_draw` 0x80021978 | `objects_draw` 0x80025F40 | `objects_draw` 0x80022754 | likely |
+| `weapons_draw` 0x800921D0 | `objects_draw` 0x80012CD0 | `objects_draw` 0x80021978 | `objects_draw` 0x80025F40 | `objects_draw` 0x80022754 | likely |
 |  |  | `bitstream_init` 0x80022120 | `bitstream_init` 0x800266D0 | `bitstream_init` 0x80022EF0 | likely |
 |  |  | `bitstream_write` 0x80022134 | `bitstream_write` 0x800266E4 | `bitstream_write` 0x80022F04 | likely |
 |  |  | `bitstream_read` 0x800221E8 | `bitstream_read` 0x80026798 | `bitstream_read` 0x80022FB8 | likely |
@@ -978,12 +956,13 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `pads_read` 0x8000544C | `pads_read` 0x80003E78 | `pads_read` 0x80004628 | `pads_read` 0x80005818 | `pads_read` 0x80004628 | likely |
+| `pads_read_mask_set` 0x80005874 | `pads_read_mask_set` 0x80004240 | `pads_read_mask_set` 0x800049E8 | `pads_read_mask_set` 0x80005BD8 |  | likely |
 | `pads_lock` 0x80005884 | `pads_lock` 0x8000424C | `pads_lock` 0x800049F4 | `pads_lock` 0x80005BE4 | `pads_lock` 0x800049F4 | likely |
 |  | `pads_unlock` 0x80004290 | `pads_unlock` 0x80004A38 | `pads_unlock` 0x80005C28 | `pads_unlock` 0x80004A38 | likely |
 | `rumble_probe` 0x800058E8 | `rumble_probe` 0x800042BC | `rumble_probe` 0x80004A64 | `rumble_probe` 0x80005C54 | `rumble_probe` 0x80004A64 | likely |
 | `rumble_start` 0x800059E4 | `rumble_start` 0x8000439C | `rumble_start` 0x80004B44 | `rumble_start` 0x80005D34 | `rumble_start` 0x80004B44 | likely |
 | `rumble_stop` 0x80005A18 | `rumble_stop` 0x800043CC | `rumble_stop` 0x80004B74 | `rumble_stop` 0x80005D64 | `rumble_stop` 0x80004B74 | likely |
-|  | `rumble_reset` 0x8000440C | `rumble_reset` 0x80004BB4 | `rumble_reset` 0x80005DA4 | `rumble_reset` 0x80004BB4 | likely |
+| `rumble_reset` 0x80005A58 | `rumble_reset` 0x8000440C | `rumble_reset` 0x80004BB4 | `rumble_reset` 0x80005DA4 | `rumble_reset` 0x80004BB4 | likely |
 |  |  | `pfs_link_stub` 0x80004BF8 | `pfs_link_stub` 0x80005DE8 | `pfs_link_stub` 0x80004BF8 | likely |
 |  |  | `wrestler_pack` 0x80004CD0 | `wrestler_pack` 0x80005EC0 | `wrestler_pack` 0x80004CD0 | likely |
 |  |  | `wrestler_unpack` 0x80004D0C | `wrestler_unpack` 0x80005EFC | `wrestler_unpack` 0x80004D0C | likely |
@@ -1003,17 +982,17 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `rope_build_side` 0x8000FD88 | `rope_build_side` 0x8000FAF8 | `rope_build_side` 0x8001E178 | `rope_build_side` 0x80021F38 | `rope_build_side` 0x8001F038 | likely |
-|  | `rope_side_free` 0x80011264 | `rope_side_free` 0x8001F74C | `rope_side_free` 0x80022098 |  | likely |
+|  |  | `rope_side_free` 0x8001F74C | `rope_side_free` 0x80022098 |  | likely |
 | `rope_anim_set` 0x8000FF08 | `rope_anim_set` 0x8000FD34 |  | `rope_anim_set` 0x800220D0 |  | likely |
 | `ropes_follow_limbs` 0x8000FFA8 | `ropes_follow_limbs` 0x8000FDCC | `ropes_follow_limbs` 0x8001E3B8 | `ropes_follow_limbs` 0x80022178 | `ropes_follow_limbs` 0x8001F274 | likely |
 | `rope_pull_to` 0x80010244 | `rope_pull_to` 0x8001009C | `rope_pull_to` 0x8001E67C | `rope_pull_to` 0x80022448 | `rope_pull_to` 0x8001F538 | likely |
-| `ring_rope_push` 0x800103B0 | `ring_rope_push` 0x80010200 |  | `ring_rope_push` 0x800225BC | `ring_rope_push` 0x8001F6AC | likely |
+| `ring_rope_push` 0x800103B0 | `ring_rope_push` 0x80010200 | `ring_rope_push` 0x8001E7F0 | `ring_rope_push` 0x800225BC | `ring_rope_push` 0x8001F6AC | likely |
 | `ropes_build` 0x80010B18 | `ropes_build` 0x80010D2C | `ropes_build` 0x8001F21C | `ropes_build` 0x80022B98 | `ropes_build` 0x8001FFCC | likely |
 | `ropes_tick` 0x80010C6C | `ropes_tick` 0x80010E6C | `ropes_tick` 0x8001F354 | `ropes_tick` 0x80022CEC | `ropes_tick` 0x80020104 | likely |
-|  |  |  | `ropes_free` 0x800230E4 | `rope_side_free` 0x800204FC | likely |
+| `ropes_free` 0x80010F2C | `ropes_free` 0x80011264 |  | `ropes_free` 0x800230E4 | `ropes_free` 0x800204FC | likely |
 |  | `ropes_set_visible` 0x800112BC | `ropes_set_visible` 0x8001F7A4 | `ropes_set_visible` 0x8002312C | `ropes_set_visible` 0x80020554 | likely |
-|  |  | `barrier_update` 0x8001F81C | `barrier_update` 0x800231A4 | `barrier_update` 0x800205CC | likely |
-|  | `barrier_side_get` 0x8001143C | `barrier_side_get` 0x8001F8AC | `barrier_side_get` 0x80023234 | `barrier_side_get` 0x8002065C | likely |
+| `barrier_update` 0x80010F74 | `barrier_update` 0x80011334 | `barrier_update` 0x8001F81C | `barrier_update` 0x800231A4 | `barrier_update` 0x800205CC | likely |
+| `ring_side_draw_mode` 0x800110A0 | `barrier_side_get` 0x8001143C | `barrier_side_get` 0x8001F8AC | `barrier_side_get` 0x80023234 | `barrier_side_get` 0x8002065C | likely |
 
 ### main_save
 
@@ -1025,40 +1004,43 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `draw_rec_centre` 0x80001948 | `draw_rec_centre` 0x800016F4 | `draw_rec_centre` 0x8000195C | `draw_rec_centre` 0x800017D0 |  | likely |
-| `node_recs_centre` 0x80001C94 | `node_recs_centre` 0x80001888 |  | `node_recs_centre` 0x800018A4 | `draw_rec_centre` 0x80001A1C | likely |
+| `draw_rec_centre` 0x80001948 | `draw_rec_centre` 0x800016F4 |  | `draw_rec_centre` 0x800017D0 |  | likely |
+| `node_recs_centre` 0x80001C94 | `node_recs_centre` 0x80001888 | `node_recs_centre` 0x8000195C | `node_recs_centre` 0x800018A4 | `node_recs_centre` 0x80001A1C | likely |
+|  |  | `tints_reset` 0x80001A4C | `tints_reset` 0x80001A04 |  | likely |
+|  |  | `tint_set_current` 0x80001B40 | `tint_set_current` 0x80001A78 |  | likely |
 | `light_set` 0x80001CD4 | `light_set` 0x800018C4 | `light_set` 0x80001CE4 | `light_set` 0x80001AA4 | `light_set` 0x80001DA4 | likely |
 | `node_tree_light` 0x80001D2C | `node_tree_light` 0x80001930 | `node_tree_light` 0x80001D50 | `node_tree_light` 0x80001B10 | `node_tree_light` 0x80001E10 | likely |
-|  | `view_x_less` 0x80001CA0 | `view_x_less` 0x8000244C | `view_x_less` 0x8000214C | `view_x_less` 0x8000244C | likely |
-|  | `scene_depth_sort` 0x80001EA8 | `scene_depth_update` 0x800025D8 | `scene_depth_update` 0x800022D8 | `shadows_update` 0x800025D8 | likely |
-|  |  | `scene_nodes_sort` 0x80002700 | `scene_nodes_sort` 0x80002400 | `scene_nodes_select` 0x80002700 | likely |
+| `view_x_less` 0x800020EC | `view_x_less` 0x80001CA0 | `view_x_less` 0x8000244C | `view_x_less` 0x8000214C | `view_x_less` 0x8000244C | likely |
+| `scene_depth_sort` 0x800022EC | `scene_depth_sort` 0x80001EA8 | `scene_depth_update` 0x800025D8 | `scene_depth_update` 0x800022D8 | `scene_depth_update` 0x800025D8 | likely |
+|  |  | `scene_nodes_sort` 0x80002700 | `scene_nodes_sort` 0x80002400 | `scene_nodes_sort` 0x80002700 | likely |
 |  | `draw_group_collect` 0x80002110 | `draw_group_collect` 0x800027F8 | `draw_group_collect` 0x800025B0 | `draw_group_collect` 0x800027F8 | guess |
 | `draw_groups_build` 0x800027A4 | `draw_groups_build` 0x80002324 | `draw_groups_build` 0x80002A00 | `draw_groups_build` 0x80002730 | `draw_groups_build` 0x80002A00 | guess |
 | `draw_group_emit` 0x80002904 | `draw_group_emit` 0x80002454 | `draw_group_emit` 0x80002B84 | `draw_group_emit` 0x800028B4 | `draw_group_emit` 0x80002B84 | guess |
 | `dl_frame_begin` 0x80002B98 | `dl_frame_begin` 0x80002664 | `dl_frame_begin` 0x80002E40 | `dl_frame_begin` 0x80002BB4 | `dl_frame_begin` 0x80002E40 | guess |
 |  |  | `gfx_task_submit` 0x80003120 | `gfx_task_submit` 0x80002DE4 | `gfx_task_submit` 0x80003120 | likely |
-| `mtx_mul4` 0x80002004 | `mtx_mul4` 0x8001B550 | `mtx_mul4` 0x800308C0 | `mtx_ortho` 0x80035750 | `mtx_mul4` 0x80031690 | likely |
 
 ### main_scenery
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `arena_prop_build` 0x8001AF10 | `arena_prop_build` 0x8001D8EC |  | likely |
+|  |  | `backdrop_build` 0x8001CB30 | `backdrop_build` 0x8001CD34 |  | likely |
+|  |  | `backdrop_animate` 0x8001CFA8 | `backdrop_animate` 0x8001D21C |  | likely |
+|  |  | `backdrop_free` 0x8001D1A0 | `backdrop_free` 0x8001D354 |  | likely |
 
 ### main_texdl
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `dl_textured_rect` 0x800073D0 | `dl_textured_rect` 0x80006178 | `dl_textured_rect` 0x8000E8A8 | `dl_textured_rect` 0x8000F3B0 | `dl_textured_rect` 0x8000F22C | likely |
-|  | `tex_pair_load` 0x8000670C | `tex_pair_load` 0x8000EE3C | `tex_pair_load` 0x8000F944 | `file_read_cached` 0x8000F7C0 | likely |
-| `hud_image_build` 0x80007B58 | `hud_image_build` 0x80006814 | `hud_image_build` 0x8000EF44 | `hud_image_build` 0x8000FA54 | `hud_box_build` 0x8000F8D0 | likely |
+| `tex_pal_load` 0x80007AC0 | `tex_pair_load` 0x8000670C | `tex_pair_load` 0x8000EE3C | `tex_pair_load` 0x8000F944 | `tex_pair_load` 0x8000F7C0 | likely |
+| `hud_image_build` 0x80007B58 | `hud_image_build` 0x80006814 | `hud_image_build` 0x8000EF44 | `hud_image_build` 0x8000FA54 | `hud_image_build` 0x8000F8D0 | likely |
 | `fade_quad_build` 0x800080EC | `fade_quad_build` 0x80006B84 | `fade_quad_build` 0x8000F33C | `fade_quad_build` 0x8000FE4C | `fade_quad_build` 0x8000FCC8 | likely |
 | `node_free_buffers` 0x800082D0 | `node_free_buffers` 0x80006D14 | `node_free_buffers` 0x8000F4D4 | `node_free_buffers` 0x8000FFE4 | `node_free_buffers` 0x8000FE60 | likely |
-|  | `sprite_free` 0x80006D64 | `sprite_free` 0x8000F524 | `sprite_free` 0x80010034 | `sprite_free` 0x8000FEB0 | likely |
+| `sprite_free` 0x80008324 | `sprite_free` 0x80006D64 | `sprite_free` 0x8000F524 | `sprite_free` 0x80010034 | `sprite_free` 0x8000FEB0 | likely |
 | `ptr_pair_free` 0x800083D0 | `ptr_pair_free` 0x80006E2C | `ptr_pair_free` 0x8000F610 | `ptr_pair_free` 0x80010120 | `ptr_pair_free` 0x8000FF9C | likely |
-|  | `tex_mirror_x` 0x80006E7C | `tex_mirror_x` 0x8000F660 | `tex_mirror_x` 0x80010170 | `tex_mirror_x` 0x8000FFEC | likely |
-|  | `scenery_object` 0x80007020 | `scenery_object` 0x8000F804 | `scenery_object` 0x80010314 | `scenery_object` 0x80010190 | likely |
-|  |  | `scenery_object_free` 0x8000FA6C | `scenery_object_free` 0x800105B4 |  | likely |
+| `tex_mirror_x` 0x80008424 | `tex_mirror_x` 0x80006E7C | `tex_mirror_x` 0x8000F660 | `tex_mirror_x` 0x80010170 | `tex_mirror_x` 0x8000FFEC | likely |
+| `scenery_object` 0x80008774 | `scenery_object` 0x80007020 | `scenery_object` 0x8000F804 | `scenery_object` 0x80010314 | `scenery_object` 0x80010190 | likely |
+| `scenery_object_free` 0x8000896C | `scenery_object_free` 0x800072E8 | `scenery_object_free` 0x8000FA6C | `scenery_object_free` 0x800105B4 |  | likely |
 | `node_bind_model` 0x800089D4 | `node_bind_model` 0x80007818 | `node_bind_model` 0x8000FCDC | `node_bind_model` 0x8001062C | `node_bind_model` 0x80010670 | likely |
 | `node_bind_model_ex` 0x80008A30 | `node_bind_model_ex` 0x80007874 | `node_bind_model_ex` 0x8000FD38 | `node_bind_model_ex` 0x80010688 |  | likely |
 | `vtx_set_xy` 0x80008AC0 | `vtx_set_xy` 0x80007920 | `vtx_set_xy` 0x8000FDE4 | `vtx_set_xy` 0x8001072C | `vtx_set_xy` 0x80010778 | likely |
@@ -1074,45 +1056,49 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  | `bits_write_lsb` 0x80007060 | `bits_write_lsb` 0x800082A8 | `bits_write_lsb` 0x80006F5C | likely |
 |  |  |  | `bits_read_lsb` 0x80008350 | `bits_read_lsb` 0x80007004 | likely |
 |  |  | `glyph_get` 0x800071B0 | `glyph_get` 0x800084E0 | `glyph_get` 0x80007254 | likely |
-|  |  | `glyph_draw` 0x800075A4 | `glyph_draw` 0x80008AEC | `glyph_draw` 0x80007660 | likely |
+| `glyph_width` 0x80027630 | `glyph_width` 0x80028E28 |  | `glyph_width` 0x80008594 |  | likely |
+|  |  | `text_token_name_id` 0x800072E4 | `text_token_name_id` 0x80008720 |  | likely |
+|  |  | `text_token_width` 0x8000740C | `text_token_width` 0x800088D4 |  | likely |
+| `glyph_draw` 0x80027AF4 | `glyph_draw` 0x800291C0 | `glyph_draw` 0x800075A4 | `glyph_draw` 0x80008AEC | `glyph_draw` 0x80007660 | likely |
 |  |  | `big_digit_glyph` 0x800077F4 | `big_digit_glyph` 0x80008D50 | `big_digit_glyph` 0x800078C0 | likely |
-|  | `text_measure` 0x80028F3C |  | `text_measure` 0x80008E9C | `text_measure` 0x800078DC | likely |
-| `hud_buffers_free` 0x800998EC | `hud_buffers_free` 0x8002AAFC |  |  |  | likely |
+| `text_measure` 0x8002779C | `text_measure` 0x80028F3C | `text_measure` 0x80007810 | `text_measure` 0x80008E9C | `text_measure` 0x800078DC | likely |
 
 ### main_text_objects
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `text_render` 0x80007C78 | `text_render` 0x800090CC | `text_render` 0x80007D44 | likely |
-|  |  | `number_format` 0x800083B4 | `number_format` 0x800096D0 | `number_format` 0x80008424 | likely |
+| `text_render` 0x80027F00 | `text_render` 0x800295B4 | `text_render` 0x80007C78 | `text_render` 0x800090CC | `text_render` 0x80007D44 | likely |
+| `text_outline_edge` 0x80028194 | `text_outline_edge` 0x80029868 |  | `text_outline_edge` 0x80009444 |  | likely |
+| `number_format` 0x8002849C | `number_format` 0x80029A24 | `number_format` 0x800083B4 | `number_format` 0x800096D0 | `number_format` 0x80008424 | likely |
 |  |  |  | `text_extent` 0x80009934 | `text_extent` 0x800086D0 | likely |
 |  | `text_layout` 0x8002B8E4 |  | `text_layout` 0x80009958 |  | likely |
-|  | `text_italic` 0x80029FFC | `text_italic` 0x80008A40 | `text_italic` 0x80009B30 | `text_italic` 0x80008A08 | likely |
-|  |  | `text_outline_pass` 0x80008CB4 | `text_outline_pass` 0x80009C94 | `text_outline_pass` 0x80008C88 | likely |
-|  | `text_create` 0x8002A2FC | `text_create` 0x80008EE8 | `text_create` 0x80009F6C | `text_create` 0x80008EBC | likely |
-| `text_release` 0x80028FCC |  | `text_release` 0x80009290 | `text_release` 0x8000A1BC | `text_release` 0x80009278 | likely |
+| `text_italic` 0x8002891C | `text_italic` 0x80029FFC | `text_italic` 0x80008A40 | `text_italic` 0x80009B30 | `text_italic` 0x80008A08 | likely |
+| `text_outline_pass` 0x80028BF8 | `text_outline_in_place` 0x8002A1C4 | `text_outline_pass` 0x80008CB4 | `text_outline_pass` 0x80009C94 | `text_outline_pass` 0x80008C88 | likely |
+| `text_create` 0x80028E90 | `text_create` 0x8002A2FC | `text_create` 0x80008EE8 | `text_create` 0x80009F6C<br>`text_load` 0x8000B354 | `text_create` 0x80008EBC | likely* |
+| `text_release` 0x80028FCC | `text_release` 0x8002A5F4 | `text_release` 0x80009290<br>`texture_release_shared` 0x8000BEA8 | `text_release` 0x8000A1BC<br>`texture_release_shared` 0x8000CAA8 | `text_release` 0x80009278 | likely* |
 | `text_dl_tlut` 0x80029070 | `text_dl_tlut` 0x8002A970 | `text_dl_tlut` 0x80009618 | `text_dl_tlut` 0x8000A3B8 | `text_dl_tlut` 0x80009628 | guess |
+| `text_thicken` 0x800287EC | `text_glow` 0x80029E94 |  |  |  | likely |
 
 ### main_textures
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `palette_load` 0x8000BC78 | `palette_load` 0x8000BCFC | `palette_load` 0x8000BC10 |  | likely |
-| `file_load` 0x80004DDC | `file_load` 0x80004580 |  | `file_load` 0x8000BD18 |  | likely |
+|  | `file_load` 0x80004580 |  | `file_load` 0x8000BD18 |  | likely |
 |  |  | `file_cache_count` 0x8000B1D0 | `file_cache_count` 0x8000BE8C | `file_cache_count` 0x8000BA30 | likely |
 |  |  | `mesh_tris_build` 0x8000B1F4 | `mesh_tris_build` 0x8000BEB0 | `mesh_tris_build` 0x8000BA54 | likely |
-|  | `mesh_tris_build_b` 0x800046F0 | `mesh_tris_build_b` 0x8000B370 | `mesh_tris_build_b` 0x8000C02C | `mesh_tris_build_b` 0x8000BBD0 | likely |
-|  | `mesh_verts_build` 0x8000486C | `mesh_verts_build` 0x8000B4EC | `mesh_verts_build` 0x8000C1A8 | `mesh_verts_build` 0x8000BD4C | likely |
-|  |  | `mesh_part_alloc` 0x8000B658 | `mesh_part_alloc` 0x8000C314 | `dl_alloc` 0x8000BEB8 | likely |
-|  | `mesh_part_load` 0x8000498C | `mesh_part_load` 0x8000B6DC | `mesh_part_load` 0x8000C398 | `mesh_part_load` 0x8000BF3C | likely |
+| `mesh_tris_build` 0x80005AE0 | `mesh_tris_build` 0x800046F0 | `mesh_tris_build_b` 0x8000B370 | `mesh_tris_build_b` 0x8000C02C | `mesh_tris_build_b` 0x8000BBD0 | likely |
+| `mesh_verts_build` 0x80005C14 | `mesh_verts_build` 0x8000486C | `mesh_verts_build` 0x8000B4EC | `mesh_verts_build` 0x8000C1A8 | `mesh_verts_build` 0x8000BD4C | likely |
+|  |  | `mesh_part_alloc` 0x8000B658 | `mesh_part_alloc` 0x8000C314 | `mesh_part_alloc` 0x8000BEB8 | likely |
+| `mesh_part_load` 0x80005D20 | `mesh_part_load` 0x8000498C | `mesh_part_load` 0x8000B6DC | `mesh_part_load` 0x8000C398 | `mesh_part_load` 0x8000BF3C | likely |
 | `sprite_init` 0x80005E44 | `sprite_init` 0x80004AFC | `sprite_init` 0x8000B878 | `sprite_init` 0x8000C4FC | `sprite_init` 0x8000C0D8 | likely |
 |  |  | `node_sprite_init` 0x8000B8C4 | `node_sprite_init` 0x8000C548 | `node_sprite_init` 0x8000C124 | likely |
-|  | `node_setup_part` 0x80004BA8 | `node_setup_part` 0x8000B94C | `node_setup_part` 0x8000C58C | `node_setup_part` 0x8000C1AC | likely |
+| `node_setup_part` 0x80005FA0 | `node_setup_part` 0x80004BA8 | `node_setup_part` 0x8000B94C | `node_setup_part` 0x8000C58C | `node_setup_part` 0x8000C1AC | likely |
 |  | `tlut_greyscale` 0x80004C90 | `tlut_greyscale` 0x8000BA34 | `tlut_greyscale` 0x8000C674 | `tlut_greyscale` 0x8000C294 | likely |
-|  | `texture_load` 0x80004E08 | `texture_load` 0x8000BBAC | `texture_load` 0x8000C8CC | `texture_load` 0x8000C4F0 | likely |
+| `texture_load` 0x80006478 | `texture_load` 0x80004E08 | `texture_load_bind` 0x8000BBAC | `texture_load` 0x8000C8CC | `texture_load` 0x8000C4F0 | likely |
 | `texture_load_bind` 0x80006540 | `texture_load_bind` 0x80004F80 |  | `texture_load_bind` 0x8000CA18 |  | likely |
-|  | `texture_release_shared` 0x8002A5F4 | `texture_release_shared` 0x8000BEA8 | `texture_release_shared` 0x8000CAA8 |  | likely |
+|  |  | `texture_load_bind_shared` 0x8000BCFC | `texture_load_bind_shared` 0x8000CA58 | `texture_load_bind_shared` 0x8000C648 | likely |
 |  |  | `texture_stamp_layer` 0x8000BFE8 | `texture_stamp_layer` 0x8000CAF8 | `texture_stamp_layer` 0x8000C96C | likely |
+| `texture_load_bind_s16` 0x8000BB54 | `texture_load_bind_recolour` 0x8000BC78 |  |  |  | likely |
 
 ### main_wrestler_data
 
@@ -1129,78 +1115,84 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `match_main` 0x80090000 | `match_main` 0x80090000 | `match_main` 0x800E1B90 | `match_main` 0x800D9960 | `match_main` 0x800E6AF0 | likely |
+| `match_run` 0x8009007C | `match_run` 0x80090030 | `match_run` 0x800E1BC0 | `match_run` 0x800D9990 |  | likely |
 |  |  |  | `match_frame` 0x800D9AB0 | `match_frame` 0x800E6B20 | likely |
+|  |  | `winner_theme_track` 0x800E3988 | `match_winner_theme_track` 0x800DBA88 |  | likely |
 | `match_tick_stub` 0x800B4DC8 | `match_tick_stub` 0x800BC7C8 |  | `match_tick_stub` 0x800DBB80 | `match_tick_stub` 0x800E8AA4 | likely |
 | `match_setup` 0x8009B310 | `match_setup` 0x80099F70 | `match_setup` 0x800EA9B0 | `match_setup` 0x800E1980 | `match_setup` 0x800EFC10 | likely |
 | `match_draw` 0x8009B6A8 | `match_draw` 0x8009A374 | `match_draw` 0x800EADBC | `match_draw` 0x800E1E60 | `match_draw` 0x800F0054 | likely |
 | `match_free` 0x8009B988 | `match_free` 0x8009A5F4 | `match_free` 0x800EB098 | `match_free` 0x800E2110 | `match_free` 0x800F032C | likely |
-|  |  |  | `match_load` 0x80113E30 | `match_load` 0x801275C0 | likely |
-|  |  | `match_load_wrestlers` 0x80122458 | `match_load_wrestlers` 0x80114348 | `match_load_wrestlers` 0x801278FC | likely |
+|  | `match_load` 0x800B7A30 | `match_load` 0x80122180 | `match_load` 0x80113E30 | `match_load` 0x801275C0 | likely |
+| `match_load_movesets` 0x800B07C0 | `match_load_movesets` 0x800B7BC4 | `match_load_wrestlers` 0x80122458 | `match_load_wrestlers` 0x80114348 | `match_load_wrestlers` 0x801278FC | likely |
 | `match_abort_draw` 0x800B2158 | `match_abort_draw` 0x800B8C94 | `match_abort_draw` 0x80122EBC | `match_abort_draw` 0x80116328 | `match_abort_draw` 0x80128708 | likely |
 | `rng_seed_match` 0x800A02D4 | `rng_seed_match` 0x800D4088 | `rng_seed_match` 0x8013B3C8 | `rng_seed_match` 0x8012DF70 | `rng_seed_match` 0x80140808 | likely |
 |  |  | `slot_load_a` 0x80147E10 | `slot_load_a` 0x8013CAF0 | `slot_load_a` 0x8014CF70 | likely |
 |  |  | `moveset_load` 0x80147EA0 | `moveset_load` 0x8013CB60 | `moveset_load` 0x8014CFF0 | likely |
-| `match_run` 0x8009007C | `match_run` 0x80090030 |  |  |  | likely |
 
 ### math
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `atanf` 0x80005080 |  | `atanf` 0x80004130 | `atanf` 0x800054E0 | `atanf` 0x80004130 | likely |
-| `atan2f` 0x80005208 | `atan2f_n64` 0x80003A3C |  | `atan2f` 0x800055D8 |  | likely |
+| `atanf` 0x80005080 | `sub_80003920` 0x80003920 | `atanf` 0x80004130 | `atanf` 0x800054E0 | `atanf` 0x80004130 | likely |
+| `atan2f` 0x80005208 | `atan2f_n64` 0x80003A3C | `atan2f_n64` 0x80004228 | `atan2f` 0x800055D8 |  | likely |
 | `cosf` 0x8001CB30 | `cosf` 0x8001A830 | `cosf` 0x80030060 | `cosf` 0x80034EF0 | `cosf` 0x80030E30 | likely |
 | `sinf` 0x8001C970 | `sinf` 0x8001BF50 | `sinf` 0x800312B0 | `sinf` 0x80036460 | `sinf` 0x80032080 | likely |
 | `abs_i` 0x8009F650 | `abs_i` 0x800D3550 | `abs_i` 0x80139E50 | `abs_i` 0x8012E0DC | `abs_i` 0x8013F4A0 | likely |
 | `absf` 0x8009F680 | `absf` 0x800D3564 | `absf` 0x80139E64 | `absf` 0x8012E0F0 | `absf` 0x8013F4B4 | likely |
 | `angle_wrap` 0x8009F6C4 | `angle_wrap` 0x800D3590 | `angle_wrap` 0x80139E90 | `angle_wrap` 0x8012E11C | `angle_wrap` 0x8013F4E0 | likely |
-| `angle_add` 0x8009F6FC | `angle_add` 0x800D35B0 |  | `angle_add` 0x8012E13C | `angle_add` 0x8013F500 | likely |
+| `angle_add` 0x8009F6FC | `angle_add` 0x800D35B0 | `angle_add` 0x80139EB0 | `angle_add` 0x8012E13C | `angle_add` 0x8013F500 | likely |
 | `angle_to_float` 0x8009F73C | `angle_to_float` 0x800D35D4 | `angle_to_float` 0x80139ED4 | `angle_to_float` 0x8012E158 | `angle_to_float` 0x8013F524 | likely |
-|  | `float_to_angle` 0x800D35F4 | `float_to_angle` 0x80139EF4 | `float_to_angle` 0x8012E178 | `float_to_angle` 0x8013F544 | likely |
-| `angle_diff` 0x8009F8A8 | `angle_diff` 0x800D3684 |  | `angle_diff` 0x8012E294 |  | likely |
+| `float_to_angle` 0x8009F780 | `float_to_angle` 0x800D35F4 | `float_to_angle` 0x80139EF4 | `float_to_angle` 0x8012E178 | `float_to_angle` 0x8013F544 | likely |
+| `angle_diff` 0x8009F8A8 | `angle_diff` 0x800D3684 | `angle_diff` 0x80139F9C | `angle_diff` 0x8012E294 |  | likely |
 | `point_at_offset` 0x800A000C | `point_at_offset` 0x800D3E40 | `point_at_offset` 0x8013A758 | `point_at_offset` 0x8012E374 | `point_at_offset` 0x8013FE30 | likely |
+|  | `angle_to` 0x800D3940 | `angle_to` 0x8013A258 | `angle_to` 0x8012EA9C |  | likely |
 | `vec_from_angle` 0x8009FA94 | `vec_from_angle` 0x800D37C0 | `vec_from_angle` 0x8013A0D8 | `vec_from_angle` 0x8012EAC4 | `vec_from_angle` 0x8013F7B8 | likely |
 | `ring_zone_of` 0x800A5D70 | `ring_zone_of` 0x800A77F0 | `ring_zone_of` 0x800F60EC | `ring_zone_of` 0x8012EC28 | `ring_zone_of` 0x800F9D88 | likely |
-|  |  |  | `vec_sub` 0x8012ECA0 | `vec_sub` 0x8013F6AC | likely |
+| `vec_sub` 0x8009F93C | `vec_sub` 0x800D36B4 | `vec_sub` 0x80139FCC | `vec_sub` 0x8012ECA0 | `vec_sub` 0x8013F6AC | likely |
 | `vec2_len` 0x8009F9E0 | `vec2_len` 0x800D371C | `vec2_len` 0x8013A034 | `vec2_len` 0x8012ED0C | `vec2_len` 0x8013F714 | likely |
 | `vec_xz_angle` 0x8009F988 | `vec_xz_angle` 0x800D36E8 | `vec_xz_angle` 0x8013A000 | `vec_xz_angle` 0x8012ED34 | `vec_xz_angle` 0x8013F6E0 | likely |
-| `vec_sub` 0x8009F93C | `vec_sub` 0x800D36B4 |  |  |  | likely |
+| `vec_to_polar` 0x8009FA2C | `vec_to_polar` 0x800D3744 |  |  |  | likely |
 | `vec_xz_step` 0x8009FB1C | `vec_xz_step` 0x800D3838 |  |  |  | likely |
 | `vec_xz_dist_angle` 0x8009FB94 | `vec_xz_dist_angle` 0x800D3890 |  |  |  | likely |
+| `vec_xy_dist_angle` 0x8009FC64 | `vec_xy_dist_angle` 0x800D39C4 |  |  |  | likely |
+| `vec_yz_dist_angle` 0x8009FD34 | `vec_yz_dist_angle` 0x800D3A74 |  |  |  | likely |
+| `xz_within` 0x8009FE04 | `point_in_reach` 0x800D3B24 |  |  |  | likely |
+| `point_in_reach_xy` 0x8009FE78 | `point_in_reach_xy` 0x800D3BF8 |  |  |  | likely |
 
 ### model
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `mtx_mul` 0x80001C28 | `mtx_mul` 0x80002048 | `mtx_mul` 0x80001E08 | `mtx_mul` 0x80002108 | likely |
+| `mtx_mul` 0x80002004 | `mtx_mul` 0x80001C28<br>`mtx_mul4` 0x8001B550 | `mtx_mul` 0x80002048<br>`mtx_mul4` 0x800308C0 | `mtx_mul` 0x80001E08<br>`mtx_ortho` 0x80035750 | `mtx_mul` 0x80002108<br>`mtx_ortho` 0x80031690 | likely* |
 | `sub_80001E2C` 0x80001E2C<br>`node_tree_update` 0x80002274 | `node_tree_update` 0x80001DC4<br>`func_8002BBCC` 0x8002BBCC | `node_tree_update` 0x80002568 | `node_tree_update` 0x80002268 | `node_tree_update` 0x80002568 | guess* |
 | `file_lookup` 0x80004D24 | `file_lookup` 0x800035B4 | `file_lookup` 0x80003DD4 | `file_lookup` 0x80003BD0 | `file_lookup` 0x80003DC4 | likely |
-| `absf_b` 0x800110A0 | `absf_b` 0x80003CF0 | `absf_b` 0x80004494 | `absf_b` 0x8000567C | `absf_b` 0x80004494 | likely |
+|  | `absf_b` 0x80003CF0 | `absf_b` 0x80004494 | `absf_b` 0x8000567C | `absf_b` 0x80004494 | likely |
 |  |  | `bits_read` 0x80004FA8 | `bits_read` 0x80006154 | `bits_read` 0x80004F64 | likely |
 |  |  | `wrestler_data_unpack` 0x80005228 | `wrestler_data_unpack` 0x800063BC | `wrestler_data_unpack` 0x800051CC | likely |
-|  | `mtx_rotate_joint` 0x80007C90 | `mtx_rotate_joint` 0x80010540 | `mtx_rotate_joint` 0x80010E50 | `mtx_rotate_joint` 0x80010B60 | likely |
-|  | `mtx_set_translation` 0x80007E04 | `mtx_set_translation` 0x800106B4 | `mtx_set_translation` 0x80010FC4 | `mtx_set_translation` 0x80010CD4 | likely |
+| `mtx_rotate_joint` 0x80008BD0 | `mtx_rotate_joint` 0x80007C90<br>`mtx_rotate_xyz` 0x8001C1C0 | `mtx_rotate_joint` 0x80010540<br>`mtx_rotate_xyz` 0x80030EC0 | `mtx_rotate_joint` 0x80010E50<br>`mtx_rotate_xyz` 0x80035D50 | `mtx_rotate_joint` 0x80010B60<br>`mtx_rotate_xyz` 0x80031C90 | likely* |
+| `mtx_set_translation` 0x80008D34 | `mtx_set_translation` 0x80007E04 | `mtx_set_translation` 0x800106B4 | `mtx_set_translation` 0x80010FC4 | `mtx_set_translation` 0x80010CD4 | likely |
 | `mtx_rotate_y` 0x80008D54 | `mtx_rotate_y` 0x80007E14 | `mtx_rotate_y` 0x800106C4 | `mtx_rotate_y` 0x80010FD4 | `mtx_rotate_y` 0x80010CE4 | likely |
-|  |  | `anim_stream_fetch` 0x80012064 | `anim_stream_fetch` 0x80011340 | `anim_stream_fetch` 0x80010F80 | likely |
+| `anim_stream_next` 0x8000A500 | `anim_stream_fetch` 0x80009990 | `anim_stream_advance` 0x80012064 | `anim_stream_fetch` 0x80011340 | `anim_stream_fetch` 0x80010F80 | likely |
 | `model_animate` 0x80009D00 | `model_animate` 0x80008CE8 | `model_animate` 0x80011488 | `model_animate` 0x80012130 | `model_animate` 0x80011CFC | likely |
 | `anim_stream_open` 0x8000A42C | `anim_stream_open` 0x80009784 | `anim_stream_open` 0x80011E20 | `anim_stream_open` 0x80012A8C | `anim_stream_open` 0x800124F4 | likely |
 |  |  |  | `anim_stream_advance` 0x80012B24 | `anim_stream_advance` 0x8001258C | likely |
 | `model_build_skin` 0x8000A5C4 | `model_build_skin` 0x80009B84<br>`sub_8000A020` 0x8000A020 | `model_build_skin` 0x800122A8 | `model_build_skin` 0x80012BE0 | `model_build_skin` 0x80012648 | likely* |
 | `model_blend_prev` 0x8000A7F0 | `model_blend_prev` 0x80009D98 | `model_blend_prev` 0x80012624 | `model_blend_prev` 0x80012F48 | `model_blend_prev` 0x800129C4 | likely |
 | `model_decode_frame` 0x8000ABA0 | `model_decode_frame` 0x8000A310 | `model_decode_frame` 0x80012BF0 | `model_decode_frame` 0x80013234 | `model_decode_frame` 0x80012F90 | likely |
-| `model_decode_frame_interp` 0x8000AC80 |  | `model_decode_frame_interp` 0x80012C94 | `model_decode_frame_interp` 0x800132D8 | `model_decode_frame_interp` 0x80013034 | likely |
+| `model_decode_frame_interp` 0x8000AC80 | `model_decode_frame_interp` 0x8000A3DC | `model_decode_frame_interp` 0x80012C94 | `model_decode_frame_interp` 0x800132D8 | `model_decode_frame_interp` 0x80013034 | likely |
 | `anim_decode_joint` 0x8000AF78 | `sub_8000A6C0` 0x8000A6C0<br>`anim_decode_joint` 0x8000AA70 | `anim_decode_joint` 0x800132CC | `anim_decode_joint` 0x800135D0 | `anim_decode_joint` 0x8001366C | likely* |
 | `anim_frame_events` 0x8000B1B0 | `sub_8000ACE4` 0x8000ACE4<br>`anim_frame_events` 0x8000AD00 | `anim_frame_events` 0x8001355C | `anim_frame_events` 0x80013860 | `anim_frame_events` 0x800138FC | likely* |
 | `rope_release` 0x8000B7CC | `rope_release` 0x8000B248 | `rope_release` 0x80013AD4 | `rope_release` 0x80013E40 | `rope_release` 0x80013F20 | likely |
-|  |  | `ropes_release_all` 0x80013B44 | `ropes_release_all` 0x80013EB0 | `ropes_release_all` 0x80013F90 | likely |
+| `ropes_release_all` 0x8000B844 | `ropes_release_all` 0x8000B2B8 | `ropes_release_all` 0x80013B44 | `ropes_release_all` 0x80013EB0 | `ropes_release_all` 0x80013F90 | likely |
 |  | `wrestler_model_visible` 0x8000DB90 | `wrestler_model_visible` 0x80015834 | `wrestler_model_visible` 0x800159FC | `wrestler_model_visible` 0x800159A8 | likely |
-|  |  | `anim_hand_pose_set` 0x800176AC | `anim_hand_pose_set` 0x80017160 | `anim_record` 0x80018568 | likely |
+|  | `wrestler_model_set_name` 0x8000DC50 | `wrestler_model_set_costume` 0x80015904 | `wrestler_model_set_costume` 0x80015AAC |  | likely |
+|  |  | `anim_hand_pose_set` 0x800176AC | `anim_hand_pose_set` 0x80017160 | `anim_hand_pose_set` 0x80018568 | likely |
 | `rope_attach` 0x800101F0 | `rope_attach` 0x80010060 | `rope_attach` 0x8001E640 | `rope_attach` 0x8002240C |  | likely |
-| `mtx_rotate_xyz` 0x80008BD0 | `mtx_rotate_xyz` 0x8001C1C0 | `mtx_rotate_xyz` 0x80030EC0 | `mtx_rotate_xyz` 0x80035D50 | `mtx_rotate_xyz` 0x80031C90 | likely |
 | `mtx_rotate_xyz_b` 0x8001C350 | `mtx_rotate_xyz_b` 0x8001BB50 |  | `mtx_rotate_xyz_b` 0x80036140 |  | likely |
 | `mtx_identity` 0x80013310 | `mtx_identity` 0x8001B1D0 | `mtx_identity` 0x80033500 | `mtx_identity` 0x80038820 | `mtx_identity` 0x800342E0 | likely |
-|  | `mtx_scale` 0x8001BE70 | `mtx_scale` 0x800336E0 | `mtx_scale` 0x80038A00 | `mtx_scale` 0x800344C0 | likely |
+| `mtx_scale` 0x8001C710 | `mtx_scale` 0x8001BE70 | `mtx_scale` 0x800336E0 | `mtx_scale` 0x80038A00 | `mtx_scale` 0x800344C0 | likely |
 | `mtx_translate` 0x80013170 | `mtx_translate` 0x8001C0F0 | `mtx_translate` 0x800337A0 | `mtx_translate` 0x80038AC0 | `mtx_translate` 0x80034580 | likely |
-|  | `mtx_mul_point` 0x8001B3EC | `mtx_mul_point` 0x80033800 | `mtx_mul_point` 0x80038B20 | `mtx_mul_point` 0x800345E0 | likely |
+| `mtx_mul_point` 0x80013950 | `mtx_mul_point` 0x8001B3EC | `mtx_mul_point` 0x80033800 | `mtx_mul_point` 0x80038B20 | `mtx_mul_point` 0x800345E0 | likely |
 |  |  | `slot_load_b` 0x80147E68 | `slot_load_b` 0x8013CB38 | `slot_load_b` 0x8014CFC0 | likely |
 |  |  | `moveset_unpack` 0x80147EF0 | `moveset_unpack` 0x8013CBAC | `moveset_unpack` 0x8014D03C | likely |
 
@@ -1208,22 +1200,25 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `object_model_update` 0x80012364 | `object_model_update` 0x800210A0 | `object_model_update` 0x80024F84 | `object_model_update` 0x80021D94 | likely |
-| `objects_match_init` 0x800D7DC0 | `objects_match_init` 0x800E1AD8 |  | `objects_match_init` 0x8014012C |  | likely |
-|  | `object_free_slot` 0x800E2A18 | `object_free_slot` 0x8014C540 | `object_free_slot` 0x801409B8 | `object_free_slot` 0x80151554 | likely |
-|  |  |  | `objects_update` 0x80140A84 | `objects_update` 0x80150738 | likely |
-| `weapon_tip_point` 0x800D8210 | `weapon_tip_point` 0x800E2230 |  | `weapon_mid_point` 0x80142730 | `weapon_tip_point` 0x80150D7C | likely |
-| `state_6F_crowd_weapon_grab` 0x800B0210<br>`state_6F_crowd_weapon_grab_body` 0x800D85A8 | `state_7D_crowd_weapon_grab` 0x800A5E8C<br>`state_7D_crowd_weapon_grab_body` 0x800E27B4 | `state_95_crowd_weapon_grab` 0x800F42B0 | `state_8A_crowd_weapon_grab` 0x8014310C | `state_93_crowd_weapon_grab` 0x8015134C | likely* |
+| `weapon_model_set` 0x80091DA8 | `object_model_update` 0x80012364 | `object_model_update` 0x800210A0 | `object_model_update` 0x80024F84 | `object_model_update` 0x80021D94 | likely |
+| `objects_match_init` 0x800D7DC0 | `objects_match_init` 0x800E1AD8 | `objects_clear_all` 0x8014B678 | `objects_match_init` 0x8014012C |  | likely |
+|  | `weapon_pick_type` 0x800E1920 | `weapon_pick_type` 0x8014B4D0 | `weapon_pick_type` 0x80140694 |  | likely |
+| `weapon_alloc` 0x800D8980 | `object_free_slot` 0x800E2A18 | `object_free_slot` 0x8014C540 | `object_free_slot` 0x801409B8 | `object_free_slot` 0x80151554 | likely |
+| `weapons_tick` 0x800D7EEC | `objects_update` 0x800E1B9C | `objects_update` 0x8014B73C | `objects_update` 0x80140A84 | `objects_update` 0x80150738 | likely |
+| `weapon_drop` 0x800D8094 | `weapon_release` 0x800E212C | `weapon_release` 0x8014BC98 | `weapon_release` 0x80141880 |  | likely |
+| `weapon_mid_point` 0x800D8210 | `weapon_mid_point` 0x800E2230 | `weapon_mid_point` 0x8014BD58 | `weapon_mid_point` 0x80142730 | `weapon_mid_point` 0x80150D7C | likely |
+| `state_6F_crowd_weapon_grab` 0x800B0210<br>`state_6F_crowd_weapon_grab_body` 0x800D85A8 | `state_7D_crowd_weapon_grab` 0x800A5E8C<br>`state_7D_crowd_weapon_grab_body` 0x800E27B4 | `state_95_crowd_weapon_grab` 0x800F42B0<br>`state_95_crowd_weapon_grab_body` 0x8014C36C | `state_8A_crowd_weapon_grab` 0x8014310C | `state_93_crowd_weapon_grab` 0x8015134C | likely* |
 
 ### pause
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `pause_menu_backdrop` 0x80098960 | `pause_menu_backdrop` 0x800E2000 | `pause_menu_backdrop` 0x800DA310 | `pause_menu_backdrop` 0x800E7050 | likely |
+| `pause_menu_backdrop` 0x8009A3D0 | `pause_menu_backdrop` 0x80098960 | `pause_menu_backdrop` 0x800E2000 | `pause_menu_backdrop` 0x800DA310 | `pause_menu_backdrop` 0x800E7050 | likely |
 |  | `pause_menu_item` 0x80098C64 |  | `pause_menu_item` 0x800DA630 |  | likely |
 |  | `pause_menu_cursor` 0x80098CE8 |  | `pause_menu_cursor` 0x800DA6B4 |  | likely |
+| `pause_menu_sprites` 0x8009A590 | `pause_menu_sprites` 0x80098D54 | `pause_menu_sprites` 0x800E2320 | `pause_menu_sprites` 0x800DA720 |  | likely |
 | `pause_menu_init` 0x8009A900 | `pause_menu_init` 0x80099628 | `pause_menu_init` 0x800E2CA8 | `pause_menu_init` 0x800DAAE4 | `pause_menu_init` 0x800E7D20 | likely |
-|  |  | `pause_menu_free` 0x800E2F68 | `pause_menu_free` 0x800DAE9C | `pause_menu_free` 0x800E7FFC | likely |
+| `pause_menu_free` 0x8009AD78 | `pause_menu_free` 0x800998EC | `pause_menu_free` 0x800E2F68 | `pause_menu_free` 0x800DAE9C | `pause_menu_free` 0x800E7FFC | likely |
 | `pause_menu_update` 0x8009AE40 | `pause_menu_update` 0x80099968 | `pause_menu_update` 0x800E2FE4 | `pause_menu_update` 0x800DAF18 | `pause_menu_update` 0x800E8078 | likely |
 
 ### replay_rec
@@ -1236,10 +1231,10 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `results_page_text` 0x800994C0 | `results_page_text` 0x80097BE0 | `results_page_text` 0x800E3610 | `banner_text_draw` 0x800DB6C0 | `results_page_text` 0x800E8690 | likely |
+| `banner_text_draw` 0x800994C0 | `banner_text_draw` 0x80097BE0 | `banner_text_draw` 0x800E3610 | `banner_text_draw` 0x800DB6C0 | `banner_text_draw` 0x800E8690 | likely |
 | `text_layer_build` 0x8009A108 | `text_layer_build` 0x800982AC | `text_layer_build` 0x800E3D04 | `text_layer_build` 0x800DBB88 | `text_layer_build` 0x800E8AAC | likely |
 | `match_texts_free` 0x8009A290 | `match_texts_free` 0x800984C8 | `match_texts_free` 0x800E3F04 | `match_texts_free` 0x800DBD10 | `match_texts_free` 0x800E8CAC | likely |
-| `results_page_draw` 0x8009A2F0 | `results_page_draw` 0x80098560 | `results_page_draw` 0x800E3F54 | `text_layer_draw` 0x800DBD40 | `results_page_draw` 0x800E8CFC | likely |
+| `text_layer_draw` 0x8009A2F0 | `text_layer_draw` 0x80098560 | `text_layer_draw` 0x800E3F54 | `text_layer_draw` 0x800DBD40 | `text_layer_draw` 0x800E8CFC | likely |
 | `results_screen` 0x80099D40 | `results_screen` 0x80097EF4 |  |  |  | likely |
 
 ### rng
@@ -1255,250 +1250,222 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-| `state_10_run_into_corner` 0x800A9A58 | `state_11_run_into_corner` 0x8009F8D0 | `state_15_run_into_corner` 0x800EF5E4<br>`state_15_run_into_corner_body` 0x8011C4E4 | `state_15_run_into_wall` 0x800E6424 | `state_15_run_into_corner` 0x801214E0 | likely* |
-|  |  |  | `state_1D_l_vs_runner` 0x800E7498 | `state_1D_l_vs_runner` 0x800F4F2C | likely |
-|  |  |  | `state_1E_run_hop_over` 0x800E7658 | `state_1E_run_hop_over` 0x800F50E0 | likely |
+| `state_10_run_into_wall` 0x800A9A58 | `state_11_run_into_wall` 0x8009F8D0 | `state_15_run_into_wall` 0x800EF5E4<br>`state_15_run_into_wall_body` 0x8011C4E4 | `state_15_run_into_wall` 0x800E6424 | `state_15_run_into_wall` 0x801214E0 | likely* |
+| `state_18_ducking_runner` 0x800AAD54 | `state_19_ducking_runner` 0x800A110C | `state_1D_ducking_runner` 0x800F0268 | `state_1D_l_vs_runner` 0x800E7498 | `state_1D_l_vs_runner` 0x800F4F2C | likely |
+| `state_19_runner_hop_over` 0x800AAFC0 | `state_1A_runner_hop_over` 0x800A13DC | `state_1E_runner_hop_over` 0x800F0414 | `state_1E_run_hop_over` 0x800E7658 | `state_1E_run_hop_over` 0x800F50E0 | likely |
 | `state_27_settle_after_animation` 0x800ABA58 | `state_2B_settle_after_animation` 0x800A1D34 | `state_33_settle_after_animation` 0x800F0BEC | `state_30_settle` 0x800E7CA0 | `state_33_settle` 0x800F597C | likely |
 |  | `state_89_leap_over_downed_opponent` 0x800A64CC | `state_A2_leap_over_downed_opponent` 0x800F46F8 | `state_9E_leapfrog` 0x800EAD70 | `state_A0_leapfrog` 0x800F88BC | likely |
 |  | `state_8A_running_leap_over_downed_opponent` 0x800A65E8 | `state_A3_running_leap_over_downed_opponent` 0x800F4888 | `state_9F_run_dodge` 0x800EAEDC | `state_A1_run_dodge` 0x800F8A20 | likely |
 | `rope_rebound_slide` 0x800A5F00 | `rope_rebound_slide` 0x800A7968 | `rope_rebound_slide` 0x800F6270 | `rope_rebound_slide` 0x800EC2B0 |  | likely |
-|  |  | `state_17_run_knockout_fall` 0x800EF604<br>`state_17_run_knockout_fall_body` 0x8011C714 | `state_16_run_knockout_fall` 0x8010E9AC | `state_17_run_knockout_fall` 0x801216FC | likely* |
+| `state_12_run_knockout_fall` 0x800A9ED0 | `state_13_run_knockout_fall` 0x8009FC0C | `state_17_run_knockout_fall` 0x800EF604<br>`state_17_run_knockout_fall_body` 0x8011C714 | `state_16_run_knockout_fall` 0x8010E9AC | `state_17_run_knockout_fall` 0x801216FC | likely* |
 | `state_13_slumped_in_corner` 0x800A9F84 | `state_14_slumped_in_corner` 0x8009FCBC | `state_18_slumped_in_corner` 0x800EF624<br>`state_18_slumped_in_corner_body` 0x8011C77C | `state_18_corner_slump` 0x8010E9E8 | `state_18_corner_slump` 0x80121764 | likely* |
-|  |  | `state_19_turning_in_corner` 0x800EF644<br>`state_19_turning_in_corner_body` 0x8011CB24 | `state_19_run_stop_turn` 0x8010EC90 | `state_19_run_stop_turn` 0x80121A04 | likely* |
+| `state_14_turning_in_corner` 0x800AA3F8 | `state_15_turning_in_corner` 0x800A0044 | `state_19_turning_in_corner` 0x800EF644<br>`state_19_turning_in_corner_body` 0x8011CB24 | `state_19_run_stop_turn` 0x8010EC90 | `state_19_run_stop_turn` 0x80121A04 | likely* |
 |  |  |  | `corner_place` 0x8010EEE8 | `corner_place` 0x80121C50 | likely |
-| `state_03_running` 0x800A888C | `state_03_running` 0x8009E624 | `state_03_running` 0x800EF358 | `state_03_run` 0x8010EFB0 | `state_03_run` 0x80121CE0 | likely |
-| `state_04_running_rope_rebound` 0x800A8F94 | `state_04_running_rope_rebound` 0x8009EDBC | `state_04_running_rope_rebound` 0x800EF378 | `state_04_run_rebound` 0x8010F624 | `state_04_run_rebound` 0x80122328 | likely |
-| `state_05_hit_by_runner` 0x800A9580 | `state_05_hit_by_runner` 0x8009F468 | `state_05_hit_by_runner` 0x800EF398 | `state_05_runner_bump` 0x8010FB2C | `state_05_run_collide_hit` 0x80122800 | likely |
-| `state_06_running_r_button_move` 0x800A9730 | `state_06_running_r_button_move` 0x8009F654 | `state_06_running_r_button_move` 0x800EF3B8 | `state_06_run_r_move` 0x8010FCDC | `state_06_run_r_move` 0x801229B0 | likely |
+| `state_03_running` 0x800A888C | `state_03_running` 0x8009E624 | `state_03_running` 0x800EF358<br>`state_03_running_body` 0x8011CD90 | `state_03_run` 0x8010EFB0 | `state_03_run` 0x80121CE0 | likely* |
+| `state_04_running_rope_rebound` 0x800A8F94 | `state_04_running_rope_rebound` 0x8009EDBC | `state_04_running_rope_rebound` 0x800EF378<br>`state_04_running_rope_rebound_body` 0x8011D2BC | `state_04_run_rebound` 0x8010F624 | `state_04_run_rebound` 0x80122328 | likely* |
+| `state_05_runner_bump` 0x800A9580 | `state_05_runner_bump` 0x8009F468 | `state_05_runner_bump` 0x800EF398<br>`state_05_runner_bump_body` 0x8011D7A8 | `state_05_runner_bump` 0x8010FB2C | `state_05_runner_bump` 0x80122800 | likely* |
+| `state_06_running_r_button_move` 0x800A9730 | `state_06_running_r_button_move` 0x8009F654 | `state_06_running_r_button_move` 0x800EF3B8<br>`state_06_running_r_button_move_body` 0x8011D964 | `state_06_run_r_move` 0x8010FCDC | `state_06_run_r_move` 0x801229B0 | likely* |
 | `run_start` 0x800B7430 | `run_start` 0x800B4690 | `run_start` 0x8011DC20 | `run_start` 0x8010FF78 | `run_start` 0x80122C50 | likely |
 |  | `run_toward_ropes_check` 0x800B4B3C | `run_toward_ropes_check` 0x8011DFE4 | `run_toward_ropes_check` 0x80110308 | `run_toward_ropes_check` 0x80123004 | likely |
 | `run_inputs` 0x800B87DC | `run_inputs` 0x800B5730 | `run_inputs` 0x8011E0F0 | `run_inputs` 0x80110410 | `run_inputs` 0x80123174 | likely |
 | `whip_run_inputs` 0x800B9058 | `whip_run_inputs` 0x800B5F24 | `whip_run_inputs` 0x8011E644 | `whip_run_inputs` 0x80110880 | `whip_run_inputs` 0x80123744 | likely |
 |  | `run_attack_input` 0x800B5CA0 | `run_attack_input` 0x8011E7AC | `run_attack_input` 0x801109D8 | `run_attack_input` 0x801238A8 | likely |
+|  | `run_exit_check` 0x800B61EC | `run_exit_check` 0x8011E864 | `run_exit_check` 0x80110A90 |  | likely |
 | `run_step` 0x800B7A60 | `run_step` 0x800B4C60 | `run_step` 0x8011EFC0 | `run_step` 0x80110D7C | `run_step` 0x801242A4 | likely |
 | `run_collide` 0x800B8214 | `run_collide` 0x800B5340 | `run_collide` 0x8011F5D4 | `run_collide` 0x801112F0 | `run_collide` 0x80124AA8 | likely |
 |  | `run_target_downed` 0x800B678C | `run_target_downed` 0x8011F938 | `run_target_downed` 0x801117E4 | `run_target_downed` 0x80124E2C | likely |
 | `corner_run_step` 0x800B926C | `corner_run_step` 0x800B60C8 | `corner_run_step` 0x8011FA20 | `corner_run_step` 0x801118D8 | `corner_run_step` 0x80124F14 | likely |
-|  |  |  | `run_corner_stop` 0x80111918 | `run_corner_stop` 0x80124F54 | likely |
-|  |  |  | `state_0D_shove` 0x8011B5B0 | `state_0D_shove` 0x8012F7C4 | likely |
-|  |  | `state_0E_shove_at_wall_defender` 0x800EF544 | `state_0E_shoved` 0x8011B934 | `state_0E_shoved` 0x8012F980 | likely |
+| `run_corner_stop` 0x800B8DD0 | `run_corner_stop` 0x800B5DC4 | `run_corner_stop` 0x8011FA68 | `run_corner_stop` 0x80111918 | `run_corner_stop` 0x80124F54 | likely |
+|  |  | `state_0D_shove_at_wall_attacker` 0x800EF524<br>`state_0D_shove_at_wall_attacker_body` 0x801297B0 | `state_0D_shove` 0x8011B5B0 | `state_0D_shove` 0x8012F7C4 | likely* |
+|  |  | `state_0E_shove_at_wall_defender` 0x800EF544<br>`state_0E_shove_at_wall_defender_body` 0x80129924 | `state_0E_shoved` 0x8011B934 | `state_0E_shoved` 0x8012F980 | likely* |
 |  | `state_85_roll_to_ring_side` 0x800A6244<br>`state_85_roll_to_ring_side_body` 0x800C1A24 | `state_9D_roll_to_ring_side` 0x800F4678<br>`state_9D_roll_to_ring_side_body` 0x8012C8A4 | `state_99_roll` 0x8011F590 | `state_9B_roll` 0x80132AA0 | likely* |
-| `state_54_drop_down` 0x800AECB8<br>`state_74_intro_pose` 0x800B0300<br>`state_54_drop_down_body` 0x800C14FC | `state_60_drop_down` 0x800A4E68<br>`state_86_run_off_or_onto_edge` 0x800A6260<br>`state_60_drop_down_body` 0x800C0E44 |  | `state_9A_climb` 0x8011FDE8 | `state_9C_climb` 0x801333C4 | likely* |
-| `wrestlers_knock_off_apron` 0x800CA83C | `wrestlers_knock_off_apron` 0x800C38FC |  | `wrestlers_knock_off_apron` 0x801211F8 |  | likely |
-|  |  |  | `state_08_run_weapon_strike` 0x801240F4 | `state_08_run_weapon_strike` 0x801375E4 | likely |
-|  |  | `state_A5_running_grapple_defender` 0x800F4B10 | `state_A0_running_grapple_attacker` 0x80129F04 | `state_A2_running_grapple_attacker` 0x8013D764 | likely |
-|  |  |  | `state_A1_running_grapple_defender` 0x8012A034 | `state_A3_running_grapple_defender` 0x8013D880 | likely |
+|  | `state_86_run_off_or_onto_edge` 0x800A6260<br>`state_86_run_off_or_onto_edge_body` 0x800C2368 | `state_9E_through_ropes_out_of_ring` 0x800F4698<br>`state_9E_through_ropes_out_of_ring_body` 0x8012D0D0 | `state_9A_climb` 0x8011FDE8 | `state_9C_climb` 0x801333C4 | likely* |
+|  | `may_leave_ring` 0x800C2830 | `may_leave_ring` 0x8012D588 | `may_leave_ring` 0x80120398 |  | likely |
+| `wrestlers_knock_off_apron` 0x800CA83C | `wrestlers_knock_off_apron` 0x800C38FC | `wrestlers_knock_off_apron` 0x8012E9DC | `wrestlers_knock_off_apron` 0x801211F8 |  | likely |
+|  | `state_08_running_weapon_strike` 0x8009F758<br>`state_08_running_weapon_strike_body` 0x800C6B1C | `state_08_running_weapon_strike` 0x800EF3F8<br>`state_08_running_weapon_strike_body` 0x80131A54 | `state_08_run_weapon_strike` 0x801240F4 | `state_08_run_weapon_strike` 0x801375E4 | likely* |
+|  | `state_8B_running_grapple_attacker` 0x800A67B0<br>`state_8B_running_grapple_attacker_body` 0x800D1F50 | `state_A4_running_grapple_attacker` 0x800F4AEC<br>`state_A4_running_grapple_attacker_body` 0x801380E4 | `state_A0_running_grapple_attacker` 0x80129F04 | `state_A2_running_grapple_attacker` 0x8013D764 | likely* |
+|  | `state_8C_running_grapple_defender` 0x800A67CC<br>`state_8C_running_grapple_defender_body` 0x800D21E0 | `state_A5_running_grapple_defender` 0x800F4B10<br>`state_A5_running_grapple_defender_body` 0x80138280 | `state_A1_running_grapple_defender` 0x8012A034 | `state_A3_running_grapple_defender` 0x8013D880 | likely* |
 | `wrestler_probe_contact` 0x800A45A0 | `wrestler_probe_contact` 0x800D26A0 | `wrestler_probe_contact` 0x80138900 | `wrestler_probe_contact` 0x8012BF50 | `wrestler_probe_contact` 0x8013E35C | likely |
 | `wrestler_probe_walls` 0x800A4638 | `wrestler_probe_walls` 0x800D2ACC | `wrestler_probe_walls` 0x801391B8 | `wrestler_probe_walls` 0x8012C884 | `wrestler_probe_walls` 0x8013EA60 | likely |
+| `relative_facing` 0x8009FEEC | `relative_position` 0x800D3CCC | `relative_position` 0x8013A5E4 | `relative_position` 0x8012E2D8 |  | likely |
 |  |  | `move_event` 0x8013B5B0 | `move_event` 0x8012F660 | `move_event` 0x801409B0 | likely |
-|  |  | `anim_end_apply` 0x8013BF8C | `anim_end_apply` 0x8012FFF0 | `anim_end_apply` 0x8014133C | likely |
-|  |  | `anim_end_height` 0x8013BFD4 | `anim_end_height` 0x80130038 | `anim_end_height` 0x80141384 | likely |
+| `anim_end_apply` 0x800A1C98 | `anim_end_apply` 0x800D4AD0 | `anim_end_apply` 0x8013BF8C | `anim_end_apply` 0x8012FFF0 | `anim_end_apply` 0x8014133C | likely |
+| `anim_end_height` 0x800A1D00 | `anim_end_height` 0x800D4B10 | `anim_end_height` 0x8013BFD4 | `anim_end_height` 0x80130038 | `anim_end_height` 0x80141384 | likely |
 | `side_point` 0x800A37F8 | `side_point` 0x800D746C | `side_point` 0x8013E898 | `side_point` 0x80132700 | `side_point` 0x80143B00 | likely |
 | `dpad_to_side` 0x800A3FA4 | `dpad_to_side` 0x800D7A2C | `dpad_to_side` 0x8013F204 | `dpad_to_side` 0x80132EEC | `dpad_to_side` 0x80144304 | likely |
 | `dpad_diagonal_quadrant` 0x800A40EC | `dpad_diagonal_quadrant` 0x800D7B08 | `dpad_diagonal_quadrant` 0x8013F2C8 | `dpad_diagonal_quadrant` 0x80132F90 | `dpad_diagonal_quadrant` 0x801443C8 | likely |
-|  |  | `climb_check` 0x80145624 | `climb_check` 0x8013A738 | `climb_check` 0x8014A9FC | likely |
-|  |  | `state_83_running_flying_move` 0x800F3AE8 | `state_78_running_move` 0x8013B9E0 | `state_81_running_move` 0x8014BDFC | likely |
-|  |  | `state_7C_running_move_off_the_side` 0x800F3A68 | `state_71_running_target_move` 0x8013BB78 | `state_7A_running_target_move` 0x8014C1B4 | likely |
+| `dive_pick` 0x800BC63C | `turnbuckle_dive_move` 0x800DA9C0 | `climb_check` 0x80145624 | `climb_check` 0x8013A738 | `climb_check` 0x8014A9FC | likely |
+| `state_5C_running_flying_move` 0x800AEDF8<br>`state_5C_running_flying_move_body` 0x800BF43C | `state_6A_running_flying_move` 0x800A4F64<br>`state_6A_running_flying_move_body` 0x800DD188 | `state_83_running_flying_move` 0x800F3AE8<br>`state_83_running_flying_move_body` 0x801467F4 | `state_78_running_move` 0x8013B9E0 | `state_81_running_move` 0x8014BDFC | likely* |
+| `state_57_running_move_off_the_side` 0x800AED30<br>`state_57_running_move_off_the_side_body` 0x800BF81C | `state_63_running_move_off_the_side` 0x800A4EBC<br>`state_63_running_move_off_the_side_body` 0x800DD6B4 | `state_7C_running_move_off_the_side` 0x800F3A68<br>`state_7C_running_move_off_the_side_body` 0x80146BB0 | `state_71_running_target_move` 0x8013BB78 | `state_7A_running_target_move` 0x8014C1B4 | likely* |
 | `apron_settle_on_side` 0x800BB2A8 | `apron_settle_on_side` 0x800E08C8 | `apron_settle_on_side` 0x8014A9EC | `apron_settle_on_side` 0x8013F8E4 | `apron_settle_on_side` 0x8014F9D8 | likely |
-| `state_12_run_knockout_fall` 0x800A9ED0 | `state_13_run_knockout_fall` 0x8009FC0C |  |  |  | likely |
-| `state_18_ducking_runner` 0x800AAD54 | `state_19_ducking_runner` 0x800A110C |  |  |  | likely |
-| `state_57_running_move_off_the_side` 0x800AED30 | `state_63_running_move_off_the_side` 0x800A4EBC |  |  |  | likely |
-| `state_58_rope_taunt` 0x800AED58 | `state_64_rope_taunt` 0x800A4ED8 |  |  |  | likely |
-| `state_59_apron_dive_move271` 0x800AED80 | `state_67_apron_dive_move271` 0x800A4F10 |  |  |  | likely |
-| `state_5A_apron_dive_move272` 0x800AEDA8 | `state_68_apron_dive_move272` 0x800A4F2C |  |  |  | likely |
-| `state_5C_running_flying_move` 0x800AEDF8 | `state_6A_running_flying_move` 0x800A4F64 |  |  |  | likely |
 | `state_63_roll_out_of_ring` 0x800AEE70 | `state_71_roll_out_of_ring` 0x800A4FB8 |  |  |  | likely |
 | `dpad_to_side_any` 0x800A5C08 | `dpad_to_side_any` 0x800A76FC |  |  |  | likely |
-| `anim_end_apply` 0x800A1C98 | `anim_end_apply` 0x800D4AD0 |  |  |  | likely |
-| `anim_end_height` 0x800A1D00 | `anim_end_height` 0x800D4B10 |  |  |  | likely |
-| `state_58_rope_taunt_body` 0x800BEB8C | `state_64_rope_taunt_body` 0x800DC798 |  |  |  | likely |
-| `state_59_apron_dive_move271_body` 0x800BEFE0 | `state_67_apron_dive_move271_body` 0x800DCD64 |  |  |  | likely |
-| `state_5A_apron_dive_move272_body` 0x800BF268 | `state_68_apron_dive_move272_body` 0x800DCFBC |  |  |  | likely |
-| `state_5C_running_flying_move_body` 0x800BF43C | `state_6A_running_flying_move_body` 0x800DD188 |  |  |  | likely |
-| `state_57_running_move_off_the_side_body` 0x800BF81C | `state_63_running_move_off_the_side_body` 0x800DD6B4 |  |  |  | likely |
 
 ### stand
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `state_00_pre_bell` 0x800EEA8C | `state_00_pre_bell` 0x800E5DA0 | `state_00_pre_bell` 0x800F3E88 | likely |
+| `state_00_pre_bell_body` 0x800E57A0 | `state_00_pre_bell` 0x8009DC18 | `state_00_pre_bell` 0x800EEA8C | `state_00_pre_bell` 0x800E5DA0 | `state_00_pre_bell` 0x800F3E88 | likely |
 | `state_01_standing` 0x800A7EE4 | `state_01_standing` 0x8009DD60 | `state_01_standing` 0x800EEB98 | `state_01_stand` 0x800E5EB8 | `state_01_stand` 0x800F3F64 | likely |
 | `state_08_apron_dodge` 0x800A9880 | `state_09_apron_dodge` 0x8009F774 | `state_09_apron_dodge` 0x800EF418 | `state_09_apron_dodge` 0x800E638C | `state_09_apron_dodge` 0x800F4508 | likely |
 | `state_16_taunt` 0x800AA614 | `state_17_taunt` 0x800A01B0 | `state_1B_taunt` 0x800EF684 | `state_1B_taunt` 0x800E67F0 | `state_1B_taunt` 0x800F45A0 | likely |
-|  |  | `state_1C_corner_taunt` 0x800F0138 | `state_1C_corner_taunt` 0x800E7380 | `state_1C_corner_taunt` 0x800F4E44 | likely |
+|  | `state_18_corner_taunt` 0x800A0FFC | `state_1C_corner_taunt` 0x800F0138 | `state_1C_corner_taunt` 0x800E7380 | `state_1C_corner_taunt` 0x800F4E44 | likely |
 | `taunt_stir_check` 0x800A5DEC | `taunt_stir_check` 0x800A7828 | `taunt_stir_check` 0x800F6124 | `taunt_stir_check` 0x800EC238 | `taunt_stir_check` 0x800F9DC0 | likely |
-|  |  | `opponent_switch_nearest` 0x800F6440 | `opponent_switch_nearest` 0x800EC484 |  | likely |
-|  |  | `taunt_hold_opponent` 0x800F7C68 | `taunt_hold_opponent` 0x800EDA98 | `taunt_hold_opponent` 0x800FB90C | likely |
+| `opponent_switch_nearest` 0x800A61E0 | `opponent_switch_nearest` 0x800A7B38 | `opponent_switch_nearest` 0x800F6440 | `opponent_switch_nearest` 0x800EC484 |  | likely |
+|  | `apron_line_snap` 0x800A9128 | `apron_line_snap` 0x800F7AC0 | `apron_line_snap` 0x800ED924 |  | likely |
+|  | `taunt_hold_opponent` 0x800A9488 | `taunt_hold_opponent` 0x800F7C68 | `taunt_hold_opponent` 0x800EDA98 | `taunt_hold_opponent` 0x800FB90C | likely |
+|  |  | `cage_shake_check` 0x800F8310 | `cage_shake_check` 0x800EEC9C |  | likely |
 | `wrestler_add_health` 0x800A05E0 | `wrestler_add_health` 0x800BF338 | `wrestler_add_health` 0x8012A740 | `wrestler_add_health` 0x8011CD60 | `wrestler_add_health` 0x80130730 | likely |
 | `health_regen` 0x800A06F8 | `health_regen` 0x800BF548 | `health_regen` 0x8012A92C | `health_regen` 0x8011CF14 | `health_regen` 0x801308E0 | likely |
-| `state_55_climb_onto` 0x800AECE0 | `state_61_climb_onto` 0x800A4E84 | `state_79_drop_down` 0x800F3A08 | `state_6E_drop_down` 0x8011E748 |  | likely |
-|  |  | `state_7A_climb_onto` 0x800F3A28 | `state_6F_climb_onto` 0x8011EBC0 | `state_77_drop_down` 0x80131E54 | guess |
-|  |  | `illegal_check` 0x8012D5B0 | `illegal_check` 0x801203D0 | `illegal_check` 0x80133A6C | likely |
+| `state_54_drop_down` 0x800AECB8<br>`state_54_drop_down_body` 0x800C14FC | `state_60_drop_down` 0x800A4E68<br>`state_60_drop_down_body` 0x800C0E44 | `state_79_drop_down` 0x800F3A08<br>`state_79_drop_down_body` 0x8012BEF4 | `state_6E_drop_down` 0x8011E748 | `state_77_drop_down` 0x80131E54 | likely* |
+| `state_55_climb_onto` 0x800AECE0<br>`state_55_climb_onto_body` 0x800C1A68 | `state_61_climb_onto` 0x800A4E84<br>`state_61_climb_onto_body` 0x800C129C | `state_7A_climb_onto` 0x800F3A28<br>`state_7A_climb_onto_body` 0x8012C270 | `state_6F_climb_onto` 0x8011EBC0 | `state_78_climb_onto` 0x80132428 | likely* |
+|  | `illegal_check` 0x800C2870 | `illegal_check` 0x8012D5B0 | `illegal_check` 0x801203D0 | `illegal_check` 0x80133A6C | likely |
+| `nearest_corner` 0x800A52D8 | `nearest_corner` 0x800D33C4 | `nearest_corner` 0x80139CCC | `nearest_corner` 0x8012BE50 |  | likely |
 | `wrestler_may_act` 0x800DD200 | `wrestler_may_act` 0x800D8DF0 | `wrestler_may_act` 0x801431F0 | `wrestler_may_act` 0x80137D90 | `wrestler_may_act` 0x80148610 | likely |
-|  |  | `stand_flags_update` 0x801432F4 | `stand_flags_update` 0x80137E74 | `stand_flags_update` 0x801486E0 | likely |
+| `stand_flags_update` 0x800DD368 | `stand_flags_update` 0x800D8F44 | `stand_flags_update` 0x801432F4 | `stand_flags_update` 0x80137E74 | `stand_flags_update` 0x801486E0 | likely |
 |  | `tag_reach_flags_update` 0x800D93DC | `tag_reach_flags_update` 0x80143488 | `tag_reach_flags_update` 0x80137FD0 | `tag_reach_flags_update` 0x80148884 | likely |
 |  |  | `apron_grapple_start` 0x80146A48 | `apron_grapple_start` 0x8013B884 | `apron_grapple_start` 0x8014C050 | likely |
 | `input_apron_moves` 0x800B93F0 | `input_apron_moves` 0x800DE9C0 | `input_apron_moves` 0x80148E20 | `input_apron_moves` 0x8013D630 | `input_apron_moves` 0x8014DC30 | likely |
-|  |  |  | `input_apron_dpad` 0x8013D8BC | `input_apron_dpad` 0x8014DF78 | likely |
-|  |  | `may_act_b` 0x80149364 | `may_act_b` 0x8013D9FC | `may_act_b` 0x8014E100 | likely |
-|  |  |  | `input_c_up` 0x8013DA8C | `input_c_up` 0x8014E198 | likely |
+| `input_apron_dpad` 0x800B9664 | `input_apron_dpad` 0x800DECAC | `input_apron_dpad` 0x8014904C | `input_apron_dpad` 0x8013D8BC | `input_apron_dpad` 0x8014DF78 | likely |
+| `apron_walk_allowed` 0x800B9954 | `may_act_b` 0x800DEEE8 | `may_act_b` 0x80149364 | `may_act_b` 0x8013D9FC | `may_act_b` 0x8014E100 | likely |
+| `input_c_up` 0x800B9A94 | `input_c_up` 0x800DEF84 | `input_c_up` 0x801494FC | `input_c_up` 0x8013DA8C | `input_c_up` 0x8014E198 | likely |
 | `input_run` 0x800B9DA0 | `input_run` 0x800DF214 | `input_run` 0x80149844 | `input_run` 0x8013E108 | `input_run` 0x8014E948 | likely |
 | `input_climb_turnbuckle` 0x800BA1E8 | `input_climb_turnbuckle` 0x800DF5C4 | `input_climb_turnbuckle` 0x801499F8 | `input_climb_turnbuckle` 0x8013E280 | `input_climb_turnbuckle` 0x8014EABC | likely |
 | `input_grapple` 0x800BA850 | `input_a` 0x800DFDD4 | `input_a` 0x80149F5C | `input_a` 0x8013E798 | `input_a` 0x8014EFE4 | likely |
-|  |  | `input_stir` 0x8014A058 | `input_stir` 0x8013E870 | `input_stir` 0x8014F0B8 | likely |
-| `input_r` 0x800B9FE8 | `input_r` 0x800DF3E4 |  | `input_r` 0x8013E9C4 | `input_r` 0x8014F1F0 | likely |
+| `input_stir` 0x800BAA0C | `input_stir` 0x800E0088 | `input_stir` 0x8014A058 | `input_stir` 0x8013E870 | `input_stir` 0x8014F0B8 | likely |
+| `input_r` 0x800B9FE8 | `input_r` 0x800DF3E4 | `input_r` 0x8014A194 | `input_r` 0x8013E9C4 | `input_r` 0x8014F1F0 | likely |
 | `input_l` 0x800BAC04 | `input_l` 0x800E022C | `input_l` 0x8014A364 | `input_l` 0x8013EB58 | `input_l` 0x8014F3AC | likely |
 | `input_cup_opponent` 0x800BADA4 | `input_flip_opponent` 0x800E0590 | `input_c_left_held` 0x8014A65C | `input_c_left_held` 0x8013EE00 | `input_c_left_held` 0x8014F6C8 | likely |
-| `input_stick` 0x800BB134 | `input_stick` 0x800E06C0 |  | `input_stick` 0x8013F538 | `input_stick` 0x8014F820 | likely |
+| `input_stick` 0x800BB134 | `input_stick` 0x800E06C0 | `input_stick` 0x8014A7B8 | `input_stick` 0x8013F538 | `input_stick` 0x8014F820 | likely |
 | `corner_free` 0x800BB194 | `corner_free` 0x800E07DC | `corner_free` 0x8014A8CC | `corner_free` 0x8013F820 | `corner_free` 0x8014F914 | likely |
 |  |  | `input_weapon_grab` 0x8014BF70 | `input_weapon_grab` 0x80142E80 | `input_weapon_grab` 0x80150F8C | likely |
 |  |  |  | `input_weapon_grab_zone` 0x80143060 | `input_c_up_drop_down` 0x8014E6C8 | likely |
-| `opponent_switch_hook` 0x80098354 | `nullsub_3` 0x80096E2C |  |  |  | likely |
 | `wrestler_dist_list` 0x800A5860 | `wrestler_dist_list` 0x800A7418 |  |  |  | likely |
-| `state_55_climb_onto_body` 0x800C1A68 | `state_61_climb_onto_body` 0x800C129C |  |  |  | likely |
-| `stand_flags_update` 0x800DD368 | `stand_flags_update` 0x800D8F44 |  |  |  | likely |
-| `input_apron_dpad` 0x800B9664 | `input_apron_dpad` 0x800DECAC |  |  |  | likely |
-| `input_c_up` 0x800B9A94 | `input_c_up` 0x800DEF84 |  |  |  | likely |
 | `input_crowd_weapon` 0x800D84A4 | `input_crowd_weapon` 0x800E2400 |  |  |  | likely |
 
 ### strike
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  |  | `state_31_technical_knockout_stagger` 0x800F06BC | `state_2E_tko_check` 0x800E7778 | `state_31_tko_check` 0x800F51F8 | guess |
+| `state_25_technical_knockout_stagger` 0x800AB260 | `state_29_technical_knockout_stagger` 0x800A164C | `state_31_technical_knockout_stagger` 0x800F06BC | `state_2E_tko_check` 0x800E7778 | `state_31_tko_check` 0x800F51F8 | guess |
 | `state_2A_off_balance` 0x800ACBD8 | `state_2E_off_balance` 0x800A297C | `state_36_off_balance` 0x800F156C | `state_33_off_balance` 0x800E866C | `state_36_off_balance` 0x800F62B4 | likely |
 |  | `state_2F_knocked_back` 0x800A2A70 | `state_38_knocked_back` 0x800F1684 | `state_35_knocked_back` 0x800E873C | `state_38_knocked_back` 0x800F6384 | likely |
 | `state_39_blocking` 0x800ACF6C | `state_40_blocking` 0x800A2E68 | `state_4F_blocking` 0x800F1BA4 | `state_4C_block` 0x800E8A70 | `state_4F_block` 0x800F6674 | likely |
 | `state_3A_block_hit` 0x800AD2EC | `state_41_block_hit` 0x800A30FC | `state_50_block_hit` 0x800F1DE4 | `state_4D_block_hit` 0x800E8D28 | `state_50_block_hit` 0x800F6850 | likely |
-|  |  | `wrestler_pair_set_state_move` 0x800F5138 | `wrestler_pair_set_state_move` 0x800EB77C |  | likely |
+|  | `wrestler_pair_set_state_move` 0x800A6E44 | `wrestler_pair_set_state_move` 0x800F5138 | `wrestler_pair_set_state_move` 0x800EB77C |  | likely |
 |  |  | `wrestler_pair_set_state` 0x800F5200 | `wrestler_pair_set_state` 0x800EB824 |  | likely |
-|  |  | `pair_link_clear_others` 0x800F5370 | `pair_link_clear_others` 0x800EB8B0 |  | likely |
+|  | `pair_link_clear_others` 0x800A700C | `pair_link_clear_others` 0x800F5370 | `pair_link_clear_others` 0x800EB8B0 |  | likely |
 |  |  | `wrestler_set_step` 0x800F5460 | `wrestler_set_step` 0x800EB948 | `wrestler_set_step` 0x800F92F8 | likely |
-| `cover_try` 0x800B9E44<br>`input_stir` 0x800BAA0C | `cover_try` 0x800E0420 | `running_ground_attack_check` 0x800F54F0 | `body_in_reach` 0x800EB970 | `running_ground_attack_check` 0x800F937C | likely* |
+| `cover_try` 0x800B9E44 | `cover_try` 0x800E0420 | `body_in_reach` 0x800F54F0 | `body_in_reach` 0x800EB970 | `body_in_reach` 0x800F937C | likely |
 |  | `apron_line_pos` 0x800A7364 | `apron_line_pos` 0x800F571C | `apron_line_pos` 0x800EBBF4 | `apron_line_pos` 0x800F9598 | likely |
-|  |  | `wrestler_start_move` 0x800F653C | `wrestler_start_move` 0x800EC698 | `wrestler_start_move` 0x800FA104 | likely |
-|  |  |  | `wrestler_set_generic_move` 0x800EC880 | `wrestler_set_generic_move` 0x800FA2D8 | likely |
+| `wrestler_start_move` 0x800A63F8 | `wrestler_start_move` 0x800A7C40 | `wrestler_start_move` 0x800F653C | `wrestler_start_move` 0x800EC698 | `wrestler_start_move` 0x800FA104 | likely |
+| `wrestler_set_generic_move` 0x800A649C | `wrestler_set_generic_move` 0x800A7D1C | `wrestler_set_generic_move` 0x800F6744 | `wrestler_set_generic_move` 0x800EC880 | `wrestler_set_generic_move` 0x800FA2D8 | likely |
 |  |  | `hit_move_copy` 0x8000A3DC | `hit_move_copy` 0x800EC8EC |  | likely |
 |  |  |  | `stats_count` 0x800EC990 | `stats_count` 0x800FA338 | likely |
-|  |  |  | `wrestler_settle_pose` 0x800ED6E8 | `wrestler_settle_pose` 0x800FB3D4 | likely |
+| `wrestler_settle_pose` 0x800A7944 | `wrestler_settle_pose` 0x800A8D8C | `wrestler_settle_pose` 0x800F76E8 | `wrestler_settle_pose` 0x800ED6E8 | `wrestler_settle_pose` 0x800FB3D4 | likely |
+|  |  | `damage_history_add` 0x80120098 | `damage_history_add` 0x80111F90 |  | likely |
 | `apply_damage` 0x8009DF20 | `apply_damage` 0x800B68A0 | `apply_damage` 0x8012018C | `apply_damage` 0x80112074 |  | likely |
 | `chance_roll` 0x8009EBF0 | `chance_roll` 0x800B71F8 | `chance_roll` 0x80120BA0 | `chance_roll` 0x801128C8 | `chance_roll` 0x80126050 | likely |
 | `region_add` 0x800A0544 | `region_add` 0x800BF228 | `region_add` 0x8012A678 | `region_add` 0x8011CCAC |  | likely |
 | `wrestler_health_eff` 0x800A0594 | `wrestler_health_eff` 0x800BF2FC | `wrestler_health_eff` 0x8012A71C | `wrestler_health_eff` 0x8011CD3C | `wrestler_health_eff` 0x8013070C | likely |
 | `wrestler_add_spirit` 0x800A0860 | `wrestler_add_spirit` 0x800BF62C | `wrestler_add_spirit` 0x8012A9F4 | `wrestler_add_spirit` 0x8011D05C | `wrestler_add_spirit` 0x80130968 | likely |
-|  |  | `wrestler_bbox` 0x8012D780 | `wrestler_bbox` 0x80120560 | `wrestler_bbox` 0x80133C00 | likely |
-| `strike_hit_test` 0x800C98B8 | `strike_hit_test` 0x800C2CDC |  | `strike_hit_test` 0x8012069C | `strike_hit_test` 0x80133D2C | likely |
+| `knockdown_dir_from_zone` 0x800C0E10 | `knockdown_dir_from_zone` 0x800C2634 | `knockdown_dir_from_zone` 0x8012D340 | `knockdown_dir_from_zone` 0x801202F4 |  | likely |
+| `joint_radii_init` 0x800C9680 | `wrestler_bbox` 0x800C2B8C | `wrestler_bbox` 0x8012D780 | `wrestler_bbox` 0x80120560 | `wrestler_bbox` 0x80133C00 | likely |
+| `strike_hit_test` 0x800C98B8 | `strike_hit_test` 0x800C2CDC | `strike_hit_test` 0x8012D8E0 | `strike_hit_test` 0x8012069C | `strike_hit_test` 0x80133D2C | likely |
+| `hit_candidates` 0x800CA318 | `hit_candidates` 0x800C357C | `hit_candidates` 0x8012E710 | `hit_candidates` 0x80120D98 |  | likely |
 | `strike_land` 0x800CA9B0 | `strike_land` 0x800C3A78 | `strike_land` 0x8012EB24 | `strike_land` 0x80121330 | `strike_land` 0x80134BB0 | likely |
-|  |  | `strike_counter_check` 0x8012F4CC | `strike_counter_check` 0x8012201C | `strike_counter_check` 0x80135504 | likely |
-|  |  | `relative_side` 0x8012F930 | `relative_side` 0x801225CC | `relative_side` 0x801359AC | likely |
-| `relative_facing` 0x8009FEEC | `relative_facing` 0x800C4610 | `relative_facing` 0x8012F9B8 | `relative_facing` 0x8012265C | `relative_facing` 0x80135A34 | likely |
+| `block_counter` 0x800CB694 | `strike_counter_check` 0x800C41F0 | `strike_counter_check` 0x8012F4CC | `strike_counter_check` 0x8012201C | `strike_counter_check` 0x80135504 | likely |
+| `hit_side_check` 0x800CBB88 | `wrestler_from_behind_flags` 0x800C4548 | `relative_side` 0x8012F930 | `relative_side` 0x801225CC | `relative_side` 0x801359AC | likely |
+|  | `relative_facing` 0x800C4610 | `relative_facing` 0x8012F9B8 | `relative_facing` 0x8012265C | `relative_facing` 0x80135A34 | likely |
 | `move_aftermath_check` 0x800CBC94 | `move_aftermath_check` 0x800C472C | `move_aftermath_check` 0x8012FB00 | `move_aftermath_check` 0x801227A4 | `move_aftermath_check` 0x80135B60 | likely |
-| `state_15_corner_rebound_strike_body` 0x800CC3A4 | `state_16_corner_rebound_strike_body` 0x800C4A2C | `state_1A_corner_rebound_strike` 0x800EF664 | `state_1A_corner_rebound_strike` 0x80122B6C | `state_1A_corner_rebound_strike` 0x80135F70 | likely |
-|  |  | `state_07_running_shoulder_block` 0x800EF3D8 | `state_07_running_shoulder_block` 0x80122D24 | `state_07_running_shoulder_block` 0x8013614C | likely |
-| `state_1A_apron_strike_into_ring` 0x800AB148 | `state_1B_apron_strike_into_ring` 0x800A1550 | `state_1F_apron_strike_into_ring` 0x800F055C | `state_1F_apron_strike` 0x80123058 | `state_1F_apron_strike` 0x8013649C | likely |
+| `state_15_corner_rebound_strike` 0x800AA5EC<br>`state_15_corner_rebound_strike_body` 0x800CC3A4 | `state_16_corner_rebound_strike` 0x800A0194<br>`state_16_corner_rebound_strike_body` 0x800C4A2C | `state_1A_corner_rebound_strike` 0x800EF664<br>`state_1A_corner_rebound_strike_body` 0x8012FE34 | `state_1A_corner_rebound_strike` 0x80122B6C | `state_1A_corner_rebound_strike` 0x80135F70 | likely* |
+| `state_07_running_shoulder_block` 0x800A9858<br>`state_07_running_shoulder_block_body` 0x800CC6D8 | `state_07_running_shoulder_block` 0x8009F73C<br>`state_07_running_shoulder_block_body` 0x800C4C60 | `state_07_running_shoulder_block` 0x800EF3D8<br>`state_07_running_shoulder_block_body` 0x8013005C | `state_07_running_shoulder_block` 0x80122D24 | `state_07_running_shoulder_block` 0x8013614C | likely* |
+| `state_1A_apron_strike_into_ring` 0x800AB148<br>`state_1A_apron_strike_into_ring_body` 0x800CCB44 | `state_1B_apron_strike_into_ring` 0x800A1550<br>`state_1B_apron_strike_into_ring_body` 0x800C5190 | `state_1F_apron_strike_into_ring` 0x800F055C<br>`state_1F_apron_strike_into_ring_body` 0x801304B0 | `state_1F_apron_strike` 0x80123058 | `state_1F_apron_strike` 0x8013649C | likely* |
 | `state_1D_strike` 0x800AB170<br>`state_1D_strike_body` 0x800CCE78 | `state_1E_strike` 0x800A156C<br>`state_1E_strike_body` 0x800C5440 | `state_22_strike` 0x800F057C<br>`state_22_strike_body` 0x80130730 | `state_22_strike` 0x80123288 | `state_22_strike` 0x801366F0 | likely* |
-|  |  | `state_23_strong_strike` 0x800F059C<br>`state_23_strong_strike_body` 0x80130DAC | `state_23_strong_strike` 0x801237A4 | `state_23_strong_strike` 0x80136D04 | guess* |
-|  |  | `state_24_strike_at_runner` 0x800F05BC<br>`state_24_strike_at_runner_body` 0x80130FE8 | `state_24` 0x8012394C | `state_24` 0x80136E8C | likely* |
-|  |  | `state_28_weapon_ground_attack` 0x800F284C<br>`state_28_weapon_ground_attack_body` 0x801313EC | `state_28_weapon_ground_attack` 0x80123BD4 | `state_28_weapon_ground_attack` 0x8013711C | likely* |
-|  |  | `state_26_weapon_swing_light_body` 0x801317EC | `state_26_weapon_swing` 0x80123FDC | `state_26_weapon_swing` 0x80137464 | likely |
-|  |  | `state_29_break_up_pin_or_hold` 0x800F061C<br>`state_29_break_up_pin_or_hold_body` 0x80131C40 | `state_29_break_up` 0x801241E0 | `state_29_break_up` 0x80137710 | guess* |
-|  |  | `state_2B_strike_at_opponent_slumped_in_corner` 0x800F063C<br>`state_2B_strike_at_opponent_slumped_in_corner_body` 0x80131F10 | `state_2B` 0x801244C0 | `state_2B` 0x80137930 | likely* |
-|  |  | `state_2C_strike_at_opponent_held_upside_down` 0x800F065C | `state_2C_strike_held_upside_down` 0x801245F0 | `state_2C_strike_held_upside_down` 0x80137A84 | likely |
+| `state_1E_strong_strike` 0x800AB198<br>`state_1E_strong_strike_body` 0x800CD3D4 | `state_1F_strong_strike` 0x800A1588<br>`state_1F_strong_strike_body` 0x800C5A28 | `state_23_strong_strike` 0x800F059C<br>`state_23_strong_strike_body` 0x80130DAC | `state_23_strong_strike` 0x801237A4 | `state_23_strong_strike` 0x80136D04 | guess* |
+| `state_1F_strike_at_runner` 0x800AB1C0<br>`state_1F_strike_at_runner_body` 0x800CD688 | `state_20_strike_at_runner` 0x800A15A4<br>`state_20_strike_at_runner_body` 0x800C5D48 | `state_24_strike_at_runner` 0x800F05BC<br>`state_24_strike_at_runner_body` 0x80130FE8 | `state_24` 0x8012394C | `state_24` 0x80136E8C | likely* |
+| `state_23_weapon_ground_attack` 0x800AE618<br>`state_23_weapon_ground_attack_body` 0x800CDD70 | `state_24_weapon_ground_attack` 0x800A3ED4<br>`state_24_weapon_ground_attack_body` 0x800C6418 | `state_28_weapon_ground_attack` 0x800F284C<br>`state_28_weapon_ground_attack_body` 0x801313EC | `state_28_weapon_ground_attack` 0x80123BD4 | `state_28_weapon_ground_attack` 0x8013711C | likely* |
+| `state_21_weapon_swing_light` 0x800AB210<br>`state_21_weapon_swing_light_body` 0x800CE280 | `state_22_weapon_swing_light` 0x800A15DC<br>`state_22_weapon_swing_light_body` 0x800C6868 | `state_26_weapon_swing_light` 0x800F05FC<br>`state_26_weapon_swing_light_body` 0x801317EC | `state_26_weapon_swing` 0x80123FDC | `state_26_weapon_swing` 0x80137464 | likely* |
+|  | `state_25_break_up_pin_or_hold` 0x800A15F8<br>`state_25_break_up_pin_or_hold_body` 0x800C6D54 | `state_29_break_up_pin_or_hold` 0x800F061C<br>`state_29_break_up_pin_or_hold_body` 0x80131C40 | `state_29_break_up` 0x801241E0 | `state_29_break_up` 0x80137710 | guess* |
+|  | `state_27_strike_at_opponent_slumped_in_corner` 0x800A1614<br>`state_27_strike_at_opponent_slumped_in_corner_body` 0x800C707C | `state_2B_strike_at_opponent_slumped_in_corner` 0x800F063C<br>`state_2B_strike_at_opponent_slumped_in_corner_body` 0x80131F10 | `state_2B` 0x801244C0 | `state_2B` 0x80137930 | likely* |
+|  |  | `state_2C_strike_at_opponent_held_upside_down` 0x800F065C<br>`state_2C_strike_at_opponent_held_upside_down_body` 0x80132128 | `state_2C_strike_held_upside_down` 0x801245F0 | `state_2C_strike_held_upside_down` 0x80137A84 | likely* |
 |  |  |  | `state_BF_strike_raised_at_floor` 0x80124720 | `state_AC_strike_raised_at_floor` 0x80137DD4 | likely |
 |  |  | `state_B0_strike_at_opponent_on_cage_wall` 0x800F4C70<br>`state_B0_strike_at_opponent_on_cage_wall_body` 0x80132558 | `state_C9_strike_at_cage_wall` 0x80124850 |  | guess* |
-|  |  | `state_30_knocked_down` 0x800F069C<br>`state_30_knocked_down_body` 0x80132974 | `state_2D_knocked_down` 0x80124AE4 | `state_30_knocked_down` 0x80137F50 | likely* |
+|  |  | `state_B2_cage_wall_strike` 0x800F4CB0<br>`state_B2_cage_wall_strike_body` 0x801326A4 | `state_CC_cage_climb_idle` 0x80124974 |  | likely* |
+| `state_24_knocked_down` 0x800AB238<br>`state_24_knocked_down_body` 0x800CE4FC | `state_28_knocked_down` 0x800A1630<br>`state_28_knocked_down_body` 0x800C72DC | `state_30_knocked_down` 0x800F069C<br>`state_30_knocked_down_body` 0x80132974 | `state_2D_knocked_down` 0x80124AE4 | `state_30_knocked_down` 0x80137F50 | likely* |
 |  | `strike_reaction_anim` 0x800C778C | `strike_reaction_anim` 0x80132F80 | `strike_reaction_anim` 0x801250C4 | `strike_reaction_anim` 0x80138504 | likely |
 |  |  | `strike_slide` 0x80138A88 | `strike_slide` 0x8012C0D8 | `strike_slide` 0x8013E4E8 | likely |
 |  |  | `angle_to_side` 0x80139F38 | `angle_to_side` 0x8012E1B4 | `angle_to_side` 0x8013F580 | likely |
-|  | `dazed_turn_target` 0x800A9208 | `dazed_turn_target` 0x8013C15C | `lying_anim_check` 0x801301F4 | `dazed_turn_target` 0x80141514 | likely |
-|  |  | `anim_style` 0x8013CA68 | `move_anim_id` 0x80130878 | `anim_style` 0x80141E0C | likely |
+|  | `lying_anim_check` 0x800A9208 | `lying_anim_check` 0x8013C15C | `lying_anim_check` 0x801301F4 | `lying_anim_check` 0x80141514 | likely |
+| `move_anim_id` 0x800A2400 | `move_anim_id` 0x800D5438 | `move_anim_id` 0x8013CA68 | `move_anim_id` 0x80130878 | `move_anim_id` 0x80141E0C | likely |
 |  |  | `input_history_clear` 0x8013EC88 | `input_history_clear` 0x80132AC0 | `input_history_clear` 0x80143EB0 | likely |
 |  |  | `input_press_kind` 0x8013ECC0 | `input_press_kind` 0x80132AE8 | `input_press_kind` 0x80143ED8 | likely |
 |  | `timed_press_check` 0x800D7B54 | `timed_press_check` 0x8013F314 | `timed_press_check` 0x80132FFC | `timed_press_check` 0x80144414 | likely |
 | `input_strike` 0x800BA448 | `input_b` 0x800DF99C | `input_b` 0x80149CB0 | `input_b` 0x8013E4C4 | `input_b` 0x8014ED54 | likely |
 | `apron_strike_start` 0x800BA694 | `apron_strike_start` 0x800DFC8C | `apron_strike_start` 0x80149E84 | `apron_strike_start` 0x8013E6C0 | `apron_strike_start` 0x8014EF0C | likely |
-| `state_07_running_shoulder_block` 0x800A9858 | `state_07_running_shoulder_block` 0x8009F73C |  |  |  | likely |
-| `state_15_corner_rebound_strike` 0x800AA5EC | `state_16_corner_rebound_strike` 0x800A0194 |  |  |  | likely |
-| `state_1E_strong_strike` 0x800AB198 | `state_1F_strong_strike` 0x800A1588 |  |  |  | likely |
-| `state_1F_strike_at_runner` 0x800AB1C0 | `state_20_strike_at_runner` 0x800A15A4 |  |  |  | likely |
-| `state_21_weapon_swing_light` 0x800AB210 | `state_22_weapon_swing_light` 0x800A15DC |  |  |  | likely |
-| `state_24_knocked_down` 0x800AB238 | `state_28_knocked_down` 0x800A1630 |  |  |  | likely |
-| `state_25_technical_knockout_stagger` 0x800AB260 | `state_29_technical_knockout_stagger` 0x800A164C |  |  |  | likely |
-| `state_26_bleeding_stagger` 0x800AB7EC | `state_2A_bleeding_stagger` 0x800A1B94 |  |  |  | likely |
-| `state_23_weapon_ground_attack` 0x800AE618 | `state_24_weapon_ground_attack` 0x800A3ED4 |  |  |  | likely |
-| `wrestler_start_move` 0x800A63F8 | `wrestler_start_move` 0x800A7C40 |  |  |  | likely |
-| `wrestler_settle_pose` 0x800A7944 | `wrestler_settle_pose` 0x800A8D8C |  |  |  | likely |
 | `strike_combo_next_move` 0x800D9CAC | `strike_combo_next_move` 0x800AD2C4 |  |  |  | likely |
 | `strike_combo_counter` 0x800D9F68 | `strike_combo_counter` 0x800AD454 |  |  |  | likely |
 | `strike_combo_reversal` 0x800DA118 | `strike_combo_reversal` 0x800AD574 |  |  |  | likely |
-| `knockdown_dir_from_zone` 0x800C0E10 | `knockdown_dir_from_zone` 0x800C2634 |  |  |  | likely |
-| `hit_candidates` 0x800CA318 | `hit_candidates` 0x800C357C |  |  |  | likely |
-| `state_07_running_shoulder_block_body` 0x800CC6D8 | `state_07_running_shoulder_block_body` 0x800C4C60 |  |  |  | likely |
-| `state_1A_apron_strike_into_ring_body` 0x800CCB44 | `state_1B_apron_strike_into_ring_body` 0x800C5190 |  |  |  | likely |
-| `state_1E_strong_strike_body` 0x800CD3D4 | `state_1F_strong_strike_body` 0x800C5A28 |  |  |  | likely |
-| `state_1F_strike_at_runner_body` 0x800CD688 | `state_20_strike_at_runner_body` 0x800C5D48 |  |  |  | likely |
-| `state_23_weapon_ground_attack_body` 0x800CDD70 | `state_24_weapon_ground_attack_body` 0x800C6418 |  |  |  | likely |
-| `state_21_weapon_swing_light_body` 0x800CE280 | `state_22_weapon_swing_light_body` 0x800C6868 |  |  |  | likely |
-| `anim_style` 0x800A2400 | `anim_style` 0x800D5438 |  |  |  | likely |
 
 ### strings
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `str_copy` 0x8002718C | `str_copy` 0x80028B5C | `str_copy` 0x80006CB8 | `str_copy` 0x80007F94 | `str_copy` 0x80006C78 | likely |
-|  |  | `roster_entry_index` 0x8003B4D0 | `roster_entry_index` 0x8000A690 |  | likely |
-|  |  | `string_get_b` 0x80009B7C | `string_get_b` 0x8000AAF4 |  | likely |
-| `attire_ptr` 0x800271EC | `attire_ptr` 0x8002B5AC |  | `roster_wrestler_index` 0x8000AE78 |  | likely |
-|  | `roster_wrestler_index` 0x8002B790 |  | `attire_ptr` 0x8000B4B8 |  | likely |
-|  | `attire_get` 0x8002AD04 |  | `attire_get` 0x8000B530 |  | likely |
+|  |  | `string_get_a` 0x80009964 | `string_get_a` 0x8000A830 |  | likely |
+|  |  | `string_get` 0x80009980 | `string_get` 0x8000A888 |  | likely |
+|  |  | `roster_theme_track` 0x80009B7C | `roster_theme_track` 0x8000AAF4 |  | likely |
+| `roster_record` 0x800293AC | `roster_wrestler_index` 0x8002B5AC |  | `roster_wrestler_index` 0x8000AE78 |  | likely |
+|  | `attire_ptr` 0x8002B790 |  | `attire_ptr` 0x8000B4B8 |  | likely |
+| `roster_name_text` 0x80029544 | `attire_get` 0x8002AD04 | `attire_get` 0x8000A63C | `attire_get` 0x8000B530 |  | likely |
+|  | `roster_name_id` 0x8000B3C4 | `roster_name_id` 0x80013C8C | `roster_name_id` 0x80013F8C |  | likely |
 |  |  | `music_select` 0x800EB20C | `music_select` 0x800E22D8 |  | likely |
+| `str_copy_marked` 0x800271EC | `sub_80028BB8` 0x80028BB8 |  |  |  | likely |
+| `roster_name_text_b` 0x80029568 | `attire_short_name` 0x8002AD34 |  |  |  | likely |
 
 ### tag
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `wrestler_move_pos_to_pelvis` 0x800A581C | `wrestler_move_pos_to_pelvis` 0x800A7328 | `wrestler_move_pos_to_pelvis` 0x800F56E0 | `wrestler_move_pos_to_pelvis` 0x800EBBB4 | `wrestler_move_pos_to_pelvis` 0x800F955C | likely |
-|  |  | `state_02_apron_corner_walk` 0x800EF228 | `state_02_apron_corner_walk` 0x8010E550 | `state_02_apron_corner_walk` 0x80121070 | likely |
+| `state_02_apron_corner_walk` 0x800A86FC | `state_02_apron_corner_walk` 0x8009E55C | `state_02_apron_corner_walk` 0x800EF228 | `state_02_apron_corner_walk` 0x8010E550 | `state_02_apron_corner_walk` 0x80121070 | likely |
 |  |  | `state_BA_run_to_side_point` 0x800F4DB0<br>`state_BA_run_to_side_point_body` 0x8011DA18 | `state_A5_run_to_side` 0x8010FD74 | `state_A9_run_to_side` 0x80122A48 | likely* |
-|  | `state_8F_run_in` 0x800A6AF4 | `state_A9_run_in` 0x800F4B90<br>`state_A9_run_in_body` 0x8012B3CC | `state_A3_run_in` 0x8011D848 | `state_A7_run_in` 0x80131048 | likely* |
-| `state_62_walk_to_climb` 0x800AEE48 | `state_70_walk_to_climb` 0x800A4F9C | `state_89_walk_to_climb` 0x800F3B28<br>`state_89_walk_to_climb_body` 0x8012C5B8 | `state_7E_walk_to_climb` 0x8011F2D0 | `state_87_walk_to_climb` 0x801327C0 | guess* |
-|  | `state_82_leave_after_fall` 0x800A5F18 | `state_9A_leave_after_fall` 0x800F4350 | `state_96_leave_after_fall` 0x8011F3A4 | `state_98_leave_after_fall` 0x801328AC | likely |
-|  | `state_90_illegal_man_leave` 0x800A6B10 | `state_AA_illegal_man_leave` 0x800F4BB0 | `state_A4_illegal_leave` 0x8011F470 | `state_A8_illegal_leave` 0x8013297C | likely |
+|  | `state_8F_run_in` 0x800A6AF4<br>`state_8F_run_in_body` 0x800C0354 | `state_A9_run_in` 0x800F4B90<br>`state_A9_run_in_body` 0x8012B3CC | `state_A3_run_in` 0x8011D848 | `state_A7_run_in` 0x80131048 | likely* |
+| `state_62_walk_to_climb` 0x800AEE48<br>`state_62_walk_to_climb_body` 0x800C20E8 | `state_70_walk_to_climb` 0x800A4F9C<br>`state_70_walk_to_climb_body` 0x800C16BC | `state_89_walk_to_climb` 0x800F3B28<br>`state_89_walk_to_climb_body` 0x8012C5B8 | `state_7E_walk_to_climb` 0x8011F2D0 | `state_87_walk_to_climb` 0x801327C0 | guess* |
+| `state_75_eliminated_leave_ring` 0x800B0328<br>`state_75_eliminated_leave_ring_body` 0x800C227C | `state_82_leave_after_fall` 0x800A5F18<br>`state_82_leave_after_fall_body` 0x800C17D8 | `state_9A_leave_after_fall` 0x800F4350<br>`state_9A_leave_after_fall_body` 0x8012C6A4 | `state_96_leave_after_fall` 0x8011F3A4 | `state_98_leave_after_fall` 0x801328AC | likely* |
+|  | `state_90_illegal_man_leave` 0x800A6B10<br>`state_90_illegal_man_leave_body` 0x800C18D4 | `state_AA_illegal_man_leave` 0x800F4BB0<br>`state_AA_illegal_man_leave_body` 0x8012C774 | `state_A4_illegal_leave` 0x8011F470 | `state_A8_illegal_leave` 0x8013297C | likely* |
 | `state_70_illegal_man_return` 0x800B0238<br>`state_70_illegal_man_return_body` 0x800C23D0 | `state_7E_illegal_man_return` 0x800A5EA8<br>`state_7E_illegal_man_return_body` 0x800C1DCC | `state_96_illegal_man_return` 0x800F42D0<br>`state_96_illegal_man_return_body` 0x8012CBF8 | `state_92_illegal_return` 0x8011F8D8 | `state_94_illegal_return` 0x80132E2C | guess* |
 |  |  |  | `walk_to_angle` 0x8011FD20 | `walk_to_angle` 0x801332F0 | likely |
 |  | `wrestler_slide_b` 0x800D2670 | `wrestler_slide_b` 0x80138A58 | `wrestler_slide_b` 0x8012C0A0 | `wrestler_slide_b` 0x8013E4C0 | likely |
 | `pair_scripted_place` 0x800D6EA0 | `pair_scripted_place` 0x800D7E80 | `pair_scripted_place` 0x80140570 | `pair_scripted_place` 0x80134420 | `pair_scripted_place` 0x80145840 | likely |
 | `pair_slide_step` 0x800D7CD4 | `pair_slide_step` 0x800D8D74 | `pair_slide_step` 0x8014156C | `pair_slide_step` 0x801356A4 | `pair_slide_step` 0x80146C28 | likely |
-|  | `illegal_man_leave` 0x800D9568 | `illegal_man_leave` 0x801435B0 | `illegal_man_leave` 0x801380F8 | `illegal_man_leave` 0x801489AC | likely |
-|  | `apron_side_ok` 0x800D9814 | `apron_side_ok` 0x8014369C | `apron_side_ok` 0x801381E0 | `apron_side_ok` 0x80148A94 | likely |
-|  |  | `tag_try_partner` 0x80143778 | `tag_try_partner` 0x801382BC | `tag_try_partner` 0x80148BD4 | likely |
-|  |  | `dist_between` 0x80143AE4 | `dist_between` 0x801384A0 | `dist_between` 0x80148DB8 | likely |
+| `apron_enter_try` 0x800DD970 | `apron_partner_start` 0x800D9568 | `apron_partner_start` 0x801435B0 | `apron_partner_start` 0x801380F8 | `apron_partner_start` 0x801489AC | likely |
+| `on_own_corner` 0x800DDE78 | `apron_side_ok` 0x800D9814 | `apron_side_ok` 0x8014369C | `apron_side_ok` 0x801381E0 | `apron_side_ok` 0x80148A94 | likely |
+| `tag_try_partner` 0x800DDF9C | `tag_try_partner` 0x800D9944 | `tag_try_partner` 0x80143778 | `tag_try_partner` 0x801382BC | `tag_try_partner` 0x80148BD4 | likely |
+|  | `dist_between` 0x800D9DD4 | `dist_between` 0x80143AE4 | `dist_between` 0x801384A0 | `dist_between` 0x80148DB8 | likely |
 | `tag_exchange` 0x800DE564 | `tag_exchange` 0x800D9E1C | `tag_exchange` 0x80143B2C | `tag_exchange` 0x801384E4 | `tag_exchange` 0x80148E00 | likely |
 | `state_73_apron_partner_waiting` 0x800B02B0<br>`state_73_apron_partner_waiting_body` 0x800DE680 | `state_81_apron_partner_waiting` 0x800A5EFC<br>`state_81_apron_partner_waiting_body` 0x800D9F04 | `state_99_apron_partner_waiting` 0x800F4330<br>`state_99_apron_partner_waiting_body` 0x80143BD4 | `state_95_apron_partner` 0x80138588 | `state_97_apron_partner` 0x80148EA4 | guess* |
 | `state_71_tag_received` 0x800B0260<br>`state_71_tag_received_body` 0x800DE938 | `state_7F_tag_received` 0x800A5EC4<br>`state_7F_tag_received_body` 0x800DA158 | `state_97_tag_received` 0x800F42F0<br>`state_97_tag_received_body` 0x80143D9C | `state_93_tag_received` 0x8013874C | `state_95_tag_received` 0x8014908C | likely* |
-| `state_72_tag_out` 0x800B0288 | `state_80_tag_out` 0x800A5EE0 | `state_98_tag_out` 0x800F4310<br>`state_98_tag_out_body` 0x80143F00 | `state_94_tag_out` 0x801388B0 |  | likely* |
+| `state_72_tag_out` 0x800B0288<br>`state_72_tag_out_body` 0x800DEB40 | `state_80_tag_out` 0x800A5EE0<br>`state_80_tag_out_body` 0x800DA2D8 | `state_98_tag_out` 0x800F4310<br>`state_98_tag_out_body` 0x80143F00 | `state_94_tag_out` 0x801388B0 |  | likely* |
 | `tag_in` 0x800DEC6C | `tag_in` 0x800DA3D8 | `tag_in` 0x80143FE4 | `tag_in` 0x80138994 | `tag_in` 0x801492D0 | likely |
 |  | `tag_may_be_in_ring` 0x800DA6DC | `tag_may_be_in_ring` 0x80144248 | `tag_may_be_in_ring` 0x80138BE0 | `tag_may_be_in_ring` 0x8014951C | likely |
 |  | `may_stay_inside` 0x800D96A0 | `may_stay_inside` 0x801442C4 | `may_stay_inside` 0x80138C54 | `may_stay_inside` 0x80149590 | likely |
-|  |  |  | `partner_in_move` 0x80138D40 | `partner_in_move` 0x8014967C | likely |
-|  | `input_tag` 0x800E074C |  | `input_tag` 0x8013F5D4 | `input_tag` 0x8014F8AC | likely |
-| `state_02_apron_corner_walk` 0x800A86FC | `state_02_apron_corner_walk` 0x8009E55C |  |  |  | likely |
-| `state_62_walk_to_climb_body` 0x800C20E8 | `state_70_walk_to_climb_body` 0x800C16BC |  |  |  | likely |
-| `tag_try_partner` 0x800DDF9C | `tag_try_partner` 0x800D9944 |  |  |  | likely |
-| `state_72_tag_out_body` 0x800DEB40 | `state_80_tag_out_body` 0x800DA2D8 |  |  |  | likely |
+|  | `partner_in_move` 0x800DA778 | `partner_in_move` 0x801443E4 | `partner_in_move` 0x80138D40 | `partner_in_move` 0x8014967C | likely |
+|  | `input_tag` 0x800E074C | `input_tag` 0x8014A858 | `input_tag` 0x8013F5D4 | `input_tag` 0x8014F8AC | likely |
+| `tag_in_health_init` 0x800DD74C | `tag_health_save` 0x800D9234 |  |  |  | likely |
 
 ### todo
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
-|  | `objects_cleanup` 0x800E1E08 |  | `objects_cleanup` 0x80142620 | `objects_cleanup` 0x80150B6C | likely |
+| `weapons_update_models` 0x800D8028 | `objects_cleanup` 0x800E1E08 | `objects_cleanup` 0x8014B9A8 | `objects_cleanup` 0x80142620 | `objects_cleanup` 0x80150B6C | likely |
 
 ### uncategorized
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 |  |  | `state_BC_unused_test_pose` 0x800F4DF0 | `state_D2_test_pose` 0x800EB51C | `state_B2_test_pose` 0x800F8E18 | likely |
-|  | `nullsub_5` 0x800BC7D0 | `nullsub_5` 0x80127380 | `nullsub_5` 0x80119C20 |  | likely |
+| `result_hook_stub` 0x800B4DD8 | `nullsub_5` 0x800BC7D0 | `nullsub_5` 0x80127380 | `nullsub_5` 0x80119C20 |  | likely |
 | `stance_turn_anim` 0x800BC1B8 | `stance_turn_anim` 0x800E1560 |  |  |  | likely |
 
 ### walk
@@ -1508,51 +1475,55 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 |  |  | `walk_move` 0x800F8000 | `walk_move` 0x800EE768 |  | likely |
 |  |  | `walk_vector` 0x800F9D48 | `walk_vector` 0x800EEA14 |  | likely |
 |  |  | `state_B5_cage_top_climb_over` 0x800F4D10<br>`state_B5_cage_top_climb_over_body` 0x800F8E94 | `state_C4_cage_climb` 0x800EF258 |  | likely* |
+|  |  | `state_B4_cage_escape` 0x800F4CF0<br>`state_B4_cage_escape_body` 0x800F8D00 | `state_C5_cage_escape` 0x800EF4E0 |  | likely* |
 |  |  | `state_AC_cage_hang` 0x800F4BF0<br>`state_AC_cage_hang_body` 0x800F8674 | `state_C6_cage_hang` 0x800EF66C |  | likely* |
-|  |  | `state_AD_cage_fall_off` 0x800F4C10 | `state_C7_drop_down` 0x800EF7D4 |  | likely |
+|  |  | `state_AD_cage_fall_off` 0x800F4C10<br>`state_AD_cage_fall_off_body` 0x800F87E0 | `state_C7_drop_down` 0x800EF7D4 |  | likely* |
 |  |  | `state_AE_cage_yank_attacker` 0x800F4C30<br>`state_AE_cage_yank_attacker_body` 0x800F896C | `state_CD_cage_yank` 0x800EFDB4 | `state_AF_grapple_across_ropes` 0x8013DE6C<br>`state_96_tag_out` 0x801491EC | guess* |
+|  |  | `state_AF_cage_yank_defender` 0x800F4C50<br>`state_AF_cage_yank_defender_body` 0x800F8A4C | `state_CE_cage_yanked` 0x800EFE90 |  | likely* |
 |  |  | `turnbuckle_check` 0x800FA000 | `turnbuckle_check` 0x800EFFB8 |  | likely |
 |  |  | `turnbuckle_anim` 0x800FA324 | `turnbuckle_anim` 0x800F01B4 |  | likely |
 | `wrestler_region_condition` 0x800A04F0 | `wrestler_region_condition` 0x800BF1E0 | `wrestler_region_condition` 0x8012A650 | `wrestler_region_condition` 0x8011CC80 | `wrestler_region_condition` 0x80130650 | likely |
 |  |  | `walk_anim_starting` 0x8013C308 | `walk_anim_starting` 0x801302E0 | `walk_anim_starting` 0x801416A0 | likely |
-|  |  | `anim_pick` 0x8013C3C0 | `anim_pick` 0x80130364 | `anim_pick` 0x8014173C | likely |
+| `anim_pick` 0x800A1EEC | `anim_pick` 0x800D4D44 | `anim_pick` 0x8013C3C0 | `anim_pick` 0x80130364 | `anim_pick` 0x8014173C | likely |
 |  |  | `anim_style_variant` 0x8013C694 | `anim_style_variant` 0x8013061C | `anim_style_variant` 0x80141A5C | likely |
-|  |  | `anim_pick_hurt` 0x8013C714 | `walk_anim_pick` 0x80130690 | `anim_pick_hurt` 0x80141AD0 | likely |
+|  |  | `walk_anim_pick` 0x8013C714 | `walk_anim_pick` 0x80130690 | `walk_anim_pick` 0x80141AD0 | likely |
+|  |  | `idle_anim_pick` 0x8013C8E0 | `idle_anim_pick` 0x801307B8 |  | likely |
 | `walk_speed` 0x800A2574 | `walk_speed` 0x800D63F0 | `walk_speed` 0x8013DB00 | `walk_speed` 0x80131C40 | `walk_speed` 0x80142D40 | likely |
-|  | `side_input_check` 0x800D65D0 |  | `side_input_check` 0x80131DC8 | `side_input_check` 0x80142EE0 | likely |
+| `dpad_vs_zone` 0x800A2830 | `side_input_check` 0x800D65D0 | `side_input_check` 0x8013DCCC | `side_input_check` 0x80131DC8 | `side_input_check` 0x80142EE0 | likely |
 | `walk_step` 0x800A2964 | `walk_step` 0x800D6658 | `walk_step` 0x8013DD54 | `walk_step` 0x80131E08 | `walk_step` 0x80142F64 | likely |
 | `dpad_dir8` 0x800A4010 | `dpad_dir8` 0x800D7A68 | `dpad_dir8` 0x8013F240 | `dpad_dir8` 0x80132F28 | `dpad_dir8` 0x80144340 | likely |
-| `anim_pick` 0x800A1EEC | `anim_pick` 0x800D4D44 |  |  |  | likely |
-| `aim_at_side_point` 0x800A28D4 | `aim_at_side_point` 0x800D6610 |  |  |  | likely |
+| `aim_at_corner` 0x800A28D4 | `aim_at_corner` 0x800D6610 |  |  |  | likely |
 
 ### wrestler
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 | `wrestler_update` 0x800A7C80 | `wrestler_update` 0x8009D8D0 | `wrestler_update` 0x800EE5D0 | `wrestler_update` 0x800E5890 | `wrestler_update` 0x800F3A00 | likely |
-| `wrestler_set_state` 0x800A54B0 | `wrestler_set_state` 0x800A6BE0 |  | `wrestler_set_state` 0x800EB5E0 | `wrestler_set_state` 0x800F8EE0 | likely |
+| `wrestler_set_state` 0x800A54B0 | `wrestler_set_state` 0x800A6BE0 | `wrestler_set_state` 0x800F4EC0 | `wrestler_set_state` 0x800EB5E0 | `wrestler_set_state` 0x800F8EE0 | likely |
 | `wrestler_set_state_now` 0x800A553C | `wrestler_set_state_now` 0x800A6C48 | `wrestler_set_state_now` 0x800F4F50 | `wrestler_set_state_now` 0x800EB6D4 | `wrestler_set_state_now` 0x800F8F34 | likely |
 | `wrestler_set_state_free` 0x800A5594 | `wrestler_set_state_free` 0x800A6CDC | `wrestler_set_state_free` 0x800F4FE0 | `wrestler_set_state_free` 0x800EB704 | `wrestler_set_state_free` 0x800F8F88 | likely |
 | `wrestler_set_state_free_now` 0x800A5600 | `wrestler_set_state_free_now` 0x800A6D80 | `wrestler_set_state_free_now` 0x800F5078 | `wrestler_set_state_free_now` 0x800EB730 | `wrestler_set_state_free_now` 0x800F8FF0 | likely |
 |  |  | `wrestler_unpair` 0x800F511C | `wrestler_unpair` 0x800EB760 | `wrestler_unpair` 0x800F9074 | likely |
 | `wrestler_turn_toward` 0x800A56E0 | `wrestler_turn_toward` 0x800A7240 | `wrestler_turn_toward` 0x800F5610 | `wrestler_turn_toward` 0x800EBA84 | `wrestler_turn_toward` 0x800F9494 | likely |
+|  | `match_play_stopped` 0x800A93C0 | `match_play_stopped` 0x800F7BD8 | `match_play_stopped` 0x800ED9C4 |  | likely |
 | `wrestlers_update_all` 0x800B4178 | `wrestlers_update_all` 0x800BBA00 | `wrestlers_update_all` 0x801267E8 | `wrestlers_update_all` 0x80117F28 | `wrestlers_update_all` 0x8012A86C | likely |
 | `wrestler_tick` 0x800B47D4 | `wrestler_tick` 0x800BBFD8 | `wrestler_tick` 0x80126D54 | `wrestler_tick` 0x80118368 | `wrestler_tick` 0x8012AC30 | likely |
-|  |  | `hit_flash` 0x8012A6BC | `hit_flash` 0x8011CCF0 | `hit_flash` 0x801306C0 | likely |
-|  |  |  | `spirit_update` 0x8011D100 | `spirit_update` 0x801309F4 | likely |
-|  | `run_in_fresh_clear` 0x800C02E4 |  | `run_in_fresh_clear` 0x8011D7EC |  | likely |
+|  | `hit_flash_clear` 0x800BF254<br>`hit_flash_tick` 0x800BF26C | `hit_flash` 0x8012A6BC | `hit_flash` 0x8011CCF0 | `hit_flash` 0x801306C0 | likely* |
+| `spirit_update` 0x800A08D4 | `spirit_update` 0x800BF700 | `spirit_update` 0x8012AA8C | `spirit_update` 0x8011D100 | `spirit_update` 0x801309F4 | likely |
+|  | `run_in_fresh_clear` 0x800C02E4 | `run_in_fresh_clear` 0x8012B390 | `run_in_fresh_clear` 0x8011D7EC |  | likely |
 | `hits_taken_decay` 0x800CC14C | `hits_taken_decay` 0x800C49B4 | `hits_taken_decay` 0x8012FDBC | `hits_taken_decay` 0x80122AB0 | `hits_taken_decay` 0x80135E28 | likely |
-|  |  | `state_move_step_auto` 0x80138C28 | `state_move_step` 0x8012C244 | `state_move_step` 0x8013E56C | likely |
-| `weapons_tick` 0x800D7EEC | `wrestler_joints_update` 0x800D49A0 | `wrestler_joints_update` 0x8013BE5C | `wrestler_joints_update` 0x8012FEDC | `wrestler_joints_update` 0x80141248 | likely |
-|  |  | `anim_end_location` 0x8013C044 | `anim_end_location` 0x801300F0 | `anim_end_location` 0x801413FC | likely |
+|  |  | `state_move_step_auto` 0x80138C28 | `state_move_step_auto` 0x8012C164 |  | likely |
+|  |  | `state_move_step` 0x80138B14 | `state_move_step` 0x8012C244 | `state_move_step` 0x8013E56C | likely |
+| `wrestler_joints_update` 0x800A1998 | `wrestler_joints_update` 0x800D49A0 | `wrestler_joints_update` 0x8013BE5C | `wrestler_joints_update` 0x8012FEDC | `wrestler_joints_update` 0x80141248 | likely |
+|  | `anim_end_location` 0x800D4BFC | `anim_end_location` 0x8013C044 | `anim_end_location` 0x801300F0 | `anim_end_location` 0x801413FC | likely |
 |  |  | `pose_lying` 0x8013C0D8 | `pose_lying` 0x80130170 | `pose_lying` 0x80141490 | likely |
 | `pose_lying_set_flags` 0x800A1E30 | `pose_lying_set_flags` 0x800D4CC4 | `pose_lying_set_flags` 0x8013C0E8 | `pose_lying_set_flags` 0x80130180 | `pose_lying_set_flags` 0x801414A0 | likely |
 | `input_remap` 0x800B4C38 | `input_remap` 0x800BC69C | `input_remap` 0x8013EAD0 | `input_remap` 0x80132940 | `input_remap` 0x80143D30 | likely |
 |  |  | `input_history_push` 0x8013EBFC | `input_history_push` 0x80132A48 | `input_history_push` 0x80143E38 | likely |
-|  |  |  | `out_of_place_timer` 0x80137F24 | `out_of_place_timer` 0x801487D8 | likely |
+| `out_of_place_timer` 0x800DD5E8 | `out_of_place_timer` 0x800D90E8 | `out_of_place_timer` 0x801433AC | `out_of_place_timer` 0x80137F24 | `out_of_place_timer` 0x801487D8 | likely |
 | `tag_rules_check` 0x800DD6C4 | `tag_rules_check` 0x800D91C0 | `tag_rules_check` 0x8014343C | `tag_rules_check` 0x80137F84 | `tag_rules_check` 0x80148838 | likely |
+|  | `finisher_mode_end` 0x800E0780 | `finisher_mode_end` 0x8014A89C | `finisher_mode_end` 0x8013F7F0 |  | likely |
 | `wrestler_dist_angle` 0x800A5658 | `wrestler_dist_angle` 0x800A712C |  |  |  | likely |
-| `spirit_update` 0x800A08D4 | `spirit_update` 0x800BF700 |  |  |  | likely |
 
 ## States
 
@@ -1561,9 +1532,9 @@ From `games/worldtour/docs/states_and_modes.md`, `games/revenge/docs/states_and_
 | | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 |
 |---|---|---|---|---|---|
 | states in the symbol files | 120 | 146 | 189 | 206 | 179 |
-| linked to another game | 116 | 130 | 148 | 161 | 149 |
+| linked to another game | 116 | 130 | 148 | 161 | 150 |
 
-Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of them single-game). Weakest link in a row: guess 113, likely 102. Rows with several entries of one game: 0.
+Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 18 / 58 (350 rows in all, 135 of them single-game). Weakest link in a row: guess 111, likely 104. Rows with several entries of one game: 0.
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
@@ -1572,7 +1543,7 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 |  |  | 0x02 ApronCornerWalk | 0x02 ApronCornerWalk | 0x02 ApronCornerWalk | guess |
 | 0x03 Running | 0x03 Running | 0x03 Running | 0x03 Running | 0x03 Running | guess |
 | 0x04 RunningRopeRebound | 0x04 RunningRopeRebound | 0x04 RunningRopeRebound | 0x04 RunningRopeRebound | 0x04 RunningRopeRebound | likely |
-| 0x05 HitByRunner | 0x05 HitByRunner | 0x05 HitByRunner | 0x05 RunnerBump | 0x05 HitByRunner | likely |
+| 0x05 RunnerBump | 0x05 RunnerBump | 0x05 RunnerBump | 0x05 RunnerBump | 0x05 RunnerBump | likely |
 | 0x06 RunningRButtonMove | 0x06 RunningRButtonMove | 0x06 RunningRButtonMove | 0x06 RunningRButtonMove | 0x06 RunningRButtonMove | guess |
 |  |  | 0x07 RunningShoulderBlock | 0x07 RunningShoulderBlock | 0x07 RunningShoulderBlock | likely |
 |  |  |  | 0x08 RunningWeaponStrike | 0x08 RunningWeaponStrike | guess |
@@ -1588,7 +1559,7 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x0D RopesLockupPushFromRingDefender | 0x0E RopesLockupPushFromRingDefender | 0x12 RopesLockupPushFromRingDefender | 0x12 RopesLockupPushFromRingDefender | 0x12 RopesLockupPushFromRingDefender | guess |
 | 0x0E RopesLockupPushFromApronAttacker | 0x0F RopesLockupPushFromApronAttacker | 0x13 RopesLockupPushFromApronAttacker | 0x13 RopesLockupPushFromApronAttacker | 0x13 RopesLockupPushFromApronAttacker | guess |
 | 0x0F RopesLockupPushFromApronDefender | 0x10 RopesLockupPushFromApronDefender | 0x14 RopesLockupPushFromApronDefender | 0x14 RopesLockupPushFromApronDefender | 0x14 RopesLockupPushFromApronDefender | guess |
-| 0x10 RunIntoCorner | 0x11 RunIntoCorner | 0x15 RunIntoCorner | 0x15 RunIntoWall | 0x15 RunIntoCorner | guess |
+| 0x10 RunIntoWall | 0x11 RunIntoWall | 0x15 RunIntoWall | 0x15 RunIntoWall | 0x15 RunIntoWall | guess |
 |  |  | 0x17 RunKnockoutFall | 0x16 RunKnockoutFall | 0x17 RunKnockoutFall | guess |
 | 0x13 SlumpedInCorner | 0x14 SlumpedInCorner | 0x18 SlumpedInCorner | 0x18 SlumpedInCorner | 0x18 SlumpedInCorner | guess |
 |  |  | 0x19 TurningInCorner | 0x19 TurningInCorner | 0x19 TurningInCorner | likely |
@@ -1610,8 +1581,8 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 |  |  | 0x2A RunningBreakUpPinOrHold | 0x2A RunningBreakUpPinOrHold | 0x2A RunningBreakUpPinOrHold | guess |
 |  |  | 0x2B StrikeAtOpponentSlumpedInCorner | 0x2B StrikeAtOpponentSlumpedInCorner | 0x2B StrikeAtOpponentSlumpedInCorner | guess |
 |  |  | 0x2C StrikeAtOpponentHeldUpsideDown | 0x2C StrikeAtOpponentHeldUpsideDown | 0x2C StrikeAtOpponentHeldUpsideDown | guess |
-| 0x25 TechnicalKnockoutStagger | 0x29 TechnicalKnockoutStagger | 0x30 KnockedDown | 0x2D KnockedDown | 0x30 KnockedDown | guess |
-|  |  | 0x31 TechnicalKnockoutStagger | 0x2E TechnicalKnockoutStagger | 0x31 TechnicalKnockoutStagger | guess |
+|  |  | 0x30 KnockedDown | 0x2D KnockedDown | 0x30 KnockedDown | likely |
+| 0x25 TechnicalKnockoutStagger | 0x29 TechnicalKnockoutStagger | 0x31 TechnicalKnockoutStagger | 0x2E TechnicalKnockoutStagger | 0x31 TechnicalKnockoutStagger | guess |
 | 0x27 SettleAfterAnimation | 0x2B SettleAfterAnimation | 0x33 SettleAfterAnimation | 0x30 SettleAfterAnimation | 0x33 SettleAfterAnimation | likely |
 | 0x28 LyingDown | 0x2C LyingDown | 0x34 LyingDown | 0x31 LyingDown | 0x34 LyingDown | likely |
 | 0x29 Dazed | 0x2D Dazed | 0x35 Dazed | 0x32 Dazed | 0x35 Dazed | guess |
@@ -1623,10 +1594,10 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x2D PickUpDownedOpponentAttacker | 0x32 PickUpDownedOpponentAttacker | 0x3B PickUpDownedOpponentAttacker | 0x38 PickUpDownedOpponentAttacker | 0x3B PickUpDownedOpponentAttacker | likely |
 | 0x2E PickUpDownedOpponentDefender | 0x33 PickUpDownedOpponentDefender | 0x3C PickUpDownedOpponentDefender | 0x39 PickUpDownedOpponentDefender | 0x3C PickUpDownedOpponentDefender | likely |
 |  | 0x34 CornerPullDownAttacker | 0x3D CornerPullDownAttacker | 0x3A CornerPullDownAttacker | 0x3D CornerPullDownAttacker | guess |
-|  |  | 0x3E CornerPullDownDefender | 0x3B CornerPullDownDefender | 0x3E CornerPullDownDefender | likely |
+|  | 0x35 CornerPullDownDefender | 0x3E CornerPullDownDefender | 0x3B CornerPullDownDefender | 0x3E CornerPullDownDefender | likely |
 |  |  | 0x3F CornerPlaceOnTopAttacker | 0x3C CornerPlaceOnTopAttacker | 0x3F CornerPlaceOnTopAttacker | guess |
 |  |  | 0x40 CornerPlaceOnTopDefender | 0x3D CornerPlaceOnTopDefender | 0x40 CornerPlaceOnTopDefender | likely |
-|  | 0x35 CornerPullDownDefender | 0x41 LockupCornerHangFlipAttacker | 0x3E LockupCornerHangFlipAttacker | 0x41 LockupCornerHangFlipAttacker | guess |
+|  |  | 0x41 LockupCornerHangFlipAttacker | 0x3E LockupCornerHangFlipAttacker | 0x41 LockupCornerHangFlipAttacker | guess |
 |  |  | 0x42 LockupCornerHangFlipDefender | 0x3F LockupCornerHangFlipDefender | 0x42 LockupCornerHangFlipDefender | likely |
 |  |  | 0x43 YankDownAttacker | 0x40 YankDownAttacker | 0x43 YankDownAttacker | guess |
 |  |  | 0x44 YankDownDefender | 0x41 YankDownDefender | 0x44 YankDownDefender | likely |
@@ -1642,8 +1613,8 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x38 PinFromMoveDefender | 0x3F PinFromMoveDefender | 0x4E PinFromMoveDefender | 0x4B PinFromMoveDefender | 0x4E PinFromMoveDefender | likely |
 | 0x39 Blocking | 0x40 Blocking | 0x4F Blocking | 0x4C Blocking | 0x4F Blocking | likely |
 | 0x3A BlockHit | 0x41 BlockHit | 0x50 BlockHit | 0x4D BlockHit | 0x50 BlockHit | guess |
-|  |  | 0x51 CrouchAfterGetUp | 0x4E CrouchAfterGetUp | 0x51 CrouchAfterGetUp | guess |
-| 0x3B CrouchAfterGetUp | 0x42 CrouchAfterGetUp | 0x52 GetUp | 0x4F GetUp | 0x52 GetUp | guess |
+| 0x3B CrouchAfterGetUp | 0x42 CrouchAfterGetUp | 0x51 CrouchAfterGetUp | 0x4E CrouchAfterGetUp | 0x51 CrouchAfterGetUp | guess |
+|  |  | 0x52 GetUp | 0x4F GetUp | 0x52 GetUp | likely |
 | 0x3D GrappleAttempt | 0x44 GrappleAttempt | 0x53 GrappleAttempt | 0x50 GrappleAttempt | 0x53 GrappleAttempt | guess |
 |  |  | 0x54 LockupAttacker | 0x51 LockupAttacker | 0x54 LockupAttacker | likely |
 |  |  | 0x55 LockupDefender | 0x52 LockupDefender | 0x55 LockupDefender | likely |
@@ -1670,12 +1641,12 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x53 GrappleEvade | 0x5F GrappleEvade | 0x76 GrappleEvade | 0x6B GrappleEvade | 0x74 GrappleEvade | guess |
 |  |  | 0x77 GrappleDeflectAttacker | 0x6C GrappleDeflectAttacker |  | guess |
 |  |  | 0x78 GrappleDeflectDefender | 0x6D GrappleDeflectDefender | 0x76 GrappleDeflectDefender | likely |
-| 0x55 ClimbOnto | 0x61 ClimbOnto | 0x79 DropDown | 0x6E DropDown |  | guess |
-|  |  | 0x7A ClimbOnto | 0x6F ClimbOnto | 0x77 DropDown | guess |
+|  |  | 0x79 DropDown | 0x6E DropDown | 0x77 DropDown | guess |
+| 0x55 ClimbOnto | 0x61 ClimbOnto | 0x7A ClimbOnto | 0x6F ClimbOnto | 0x78 ClimbOnto | guess |
 | 0x56 KnockedOverTopRope | 0x62 KnockedOverTopRope | 0x7B KnockedOverTopRope | 0x70 KnockedOverTopRope | 0x79 KnockedOverTopRope | likely |
 |  |  | 0x7C RunningMoveOffTheSide | 0x71 RunningMoveOffTheSide | 0x7A RunningMoveOffTheSide | guess |
 |  |  | 0x7D RopeTaunt | 0x72 RopeTaunt | 0x7B RopeTaunt | guess |
-|  |  | 0x7E ApronMove | 0x73 ApronMove | 0x7C ApronMove | guess |
+|  |  | 0x7E RopesAerial | 0x73 RopesAerial | 0x7C RopesAerial | guess |
 |  |  | 0x7F AerialAttackAtDownedOpponent | 0x74 AerialAttackAtDownedOpponent | 0x7D AerialAttackAtDownedOpponent | guess |
 |  |  | 0x80 ApronDiveMove271 | 0x75 ApronDiveMove271 | 0x7E ApronDiveMove271 | guess |
 |  |  | 0x81 ApronDiveMove272 | 0x76 ApronDiveMove272 | 0x7F ApronDiveMove272 | guess |
@@ -1686,8 +1657,8 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x60 TurnbuckleDiveMove279 | 0x6E TurnbuckleDiveMove279 | 0x87 TurnbuckleDiveMove279 | 0x7C TurnbuckleDiveMove279 | 0x85 TurnbuckleDiveMove279 | guess |
 | 0x61 TurnbuckleDiveMove280 | 0x6F TurnbuckleDiveMove280 | 0x88 TurnbuckleDiveMove280 | 0x7D TurnbuckleDiveMove280 | 0x86 TurnbuckleDiveMove280 | guess |
 | 0x62 WalkToClimb | 0x70 WalkToClimb | 0x89 WalkToClimb | 0x7E WalkToClimb | 0x87 WalkToClimb | guess |
-|  |  | 0x8A RearLiftAttacker | 0x7F RearHoldAttacker | 0x88 RearLiftAttacker | guess |
-| 0x65 RearLiftDefender | 0x73 RearLiftDefender | 0x8B RearLiftDefender | 0x80 RearHoldDefender |  | guess |
+|  |  | 0x8A RearHoldAttacker | 0x7F RearHoldAttacker | 0x88 RearHoldAttacker | guess |
+| 0x65 RearHoldDefender | 0x73 RearHoldDefender | 0x8B RearHoldDefender | 0x80 RearHoldDefender |  | guess |
 | 0x66 CarryAttacker | 0x74 CarryAttacker | 0x8C CarryAttacker | 0x81 CarryAttacker | 0x8A CarryAttacker | guess |
 |  |  | 0x8D CarryDefender | 0x82 CarryDefender | 0x8B CarryDefender | guess |
 |  |  | 0x8E DoubleTeamFirstAttacker | 0x83 DoubleTeamFirstAttacker | 0x8C DoubleTeamFirstAttacker | guess |
@@ -1718,7 +1689,7 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 |  | 0x90 IllegalManLeave | 0xAA IllegalManLeave | 0xA4 IllegalManLeave | 0xA8 IllegalManLeave | guess |
 |  |  |  | 0xA5 RunToSidePoint | 0xA9 RunToSidePoint | likely |
 |  |  |  | 0xBF StrikeFromRaisedPlaceAtFloor | 0xAC StrikeFromRaisedPlaceAtFloor | guess |
-|  |  | 0xAB CageClimbStart | 0xC1 TeeteringAtEdge |  | guess |
+|  |  | 0xAB CageShake | 0xC1 TeeteringAtEdge |  | guess |
 |  |  | 0xAC CageHang | 0xC6 CageHang |  | likely |
 |  |  | 0xAD CageFallOff | 0xC7 CageFallOff |  | likely |
 |  |  | 0xB0 StrikeAtOpponentOnCageWall | 0xC9 StrikeAtOpponentOnCageWall | 0xAD StrikeFromFloorAtRaisedPlace | guess |
@@ -1772,7 +1743,7 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 19 / 57 (351 rows in all, 136 of the
 | 0x5A ApronDiveMove272 | 0x68 ApronDiveMove272 |  |  |  | guess |
 | 0x5C RunningFlyingMove | 0x6A RunningFlyingMove |  |  |  | guess |
 | 0x63 RollOutOfRing | 0x71 RollOutOfRing |  |  |  | likely |
-| 0x64 RearLiftAttacker | 0x72 RearLiftAttacker |  |  |  | likely |
+| 0x64 RearHoldAttacker | 0x72 RearHoldAttacker |  |  |  | likely |
 | 0x67 CarryDefender | 0x75 CarryDefender |  |  |  | likely |
 | 0x68 DoubleTeamFirstAttacker | 0x76 DoubleTeamFirstAttacker |  |  |  | likely |
 | 0x69 DoubleTeamPartner | 0x77 DoubleTeamPartner |  |  |  | likely |
@@ -1792,33 +1763,33 @@ From `games/worldtour/docs/states_and_modes.md`, `games/revenge/docs/states_and_
 | AI modes in the symbol files | 48 | 62 | 125 | 145 | 136 |
 | linked to another game | 46 | 49 | 66 | 106 | 104 |
 
-Rows linking 2 / 3 / 4 / 5 games: 71 / 40 / 6 / 16 (278 rows in all, 145 of them single-game). Weakest link in a row: guess 93, likely 40. Rows with several entries of one game: 2.
+Rows linking 2 / 3 / 4 / 5 games: 70 / 41 / 7 / 15 (278 rows in all, 145 of them single-game). Weakest link in a row: guess 94, likely 39. Rows with several entries of one game: 2.
 
 | World Tour | Revenge | WrestleMania 2000 | No Mercy | Virtual Pro Wrestling 2 | Link |
 |---|---|---|---|---|---|
 |  |  | 0 Think | 0 Think | 0 Think | likely |
 | 1 EngageNearbyOpponent | 1 EngageNearbyOpponent |  | 1 EngageNearbyOpponent | 1 EngageNearbyOpponent | guess |
 |  |  |  | 2 GrappleApproach | 2 GrappleApproach | likely |
-| 3 StrikeThenReact | 3 StrikeThenReact | 1 EngageNearbyOpponent | 3 RunInAndCounter | 3 RunInAndCounter | guess |
+|  |  | 1 EngageNearbyOpponent | 3 RunInAndCounter | 3 RunInAndCounter | guess |
 |  |  |  | 4 LineUpAndRunIn | 4 LineUpAndRunIn | guess |
 |  |  |  | 5 LineUpAndRunInAlternate | 5 LineUpAndRunInAlternate | guess |
-|  |  | 3 Strike | 6 Strike | 6 Strike | guess |
+| 3 StrikeThenReact | 3 StrikeThenReact | 3 Strike | 6 Strike | 6 Strike | guess |
 | 4 ShortBlockHold | 4 ShortBlockHold | 4 ShortBlockHold | 7 ShortBlockHold | 7 ShortBlockHold | guess |
 |  |  |  | 8 GoPinDownedOpponent | 8 GoPinDownedOpponent<br>9 GoPinDownedOpponentAlways<br>10 CLeftAtFaceDownOpponentElsePin<br>11 CLeftAtFaceUpOpponentElsePin | likely* |
 |  |  | 7 StrikeThenFollowUp | 9 StrikeThenFollowUp | 12 StrikeThenFollowUp | guess |
-| 7 EvadeAndCounter | 7 EvadeAndCounter | 8 EvadeAndCounter | 10 EvadeAndCounter | 13 EvadeAndCounter | guess |
+| 7 RunAndStrike | 7 RunAndStrike | 8 RunAndStrike | 10 RunAndStrike | 13 RunAndStrike | guess |
 |  |  |  | 11 SideStepAndRun | 14 SideStepAndRun | guess |
 |  |  |  | 12 SideStepAndRunAlternate | 15 SideStepAndRunAlternate | guess |
-|  |  | 9 PartnerDecision | 13 LineUpAndRunInWithStrike | 16 LineUpAndRunInWithStrike | guess |
+|  |  |  | 13 LineUpAndRunInWithStrike | 16 LineUpAndRunInWithStrike | guess |
 |  |  |  | 14 LineUpAndRunInWithStrikeAlternate | 17 LineUpAndRunInWithStrikeAlternate | guess |
-|  |  |  | 15 PartnerDecision | 18 PartnerDecision | likely |
-|  |  | 10 CatchRunnerVariant1 | 16 CatchRunnerVariant1 | 19 CatchRunnerVariant1 | guess |
+|  |  | 9 AfterWhipDecision | 15 AfterWhipDecision | 18 AfterWhipDecision | guess |
+| 9 CatchRunner | 9 CatchRunner | 10 CatchRunnerVariant1 | 16 CatchRunnerVariant1 | 19 CatchRunnerVariant1 | guess |
 |  |  | 11 CatchRunnerVariant2 | 17 CatchRunnerVariant2 | 20 CatchRunnerVariant2 | guess |
-| 9 CatchRunner | 9 CatchRunner | 12 CatchRunnerVariant3 | 18 CatchRunnerVariant3 | 21 CatchRunnerVariant3 | guess |
+|  |  | 12 CatchRunnerVariant3 | 18 CatchRunnerVariant3 | 21 CatchRunnerVariant3 | guess |
 |  |  |  | 19 WalkToDownedOpponentAndPickUp | 22 WalkToDownedOpponentAndPickUp | likely |
 |  |  |  | 20 PickUpDownedOpponent | 23 PickUpDownedOpponent | likely |
-| 12 StrikeDownedOpponent | 12 StrikeDownedOpponent | 14 PressLButton | 21 PressLButton | 24 PressLButton | guess |
-|  |  |  | 22 StrikeDownedOpponent | 25 StrikeDownedOpponent | likely |
+|  |  | 14 PressLButton | 21 PressLButton | 24 PressLButton | guess |
+| 12 StrikeDownedOpponent | 12 StrikeDownedOpponent |  | 22 StrikeDownedOpponent | 25 StrikeDownedOpponent | likely |
 |  |  |  | 23 GrappleUnlessPickUpMove | 26 GrappleUnlessPickUpMove | likely |
 |  |  |  | 24 Grapple | 27 Grapple | likely |
 | 14 LockupChooseAction | 14 LockupChooseAction | 17 LockupChooseAction | 25 LockupChooseAction | 28 LockupChooseAction | guess |
@@ -1827,40 +1798,40 @@ Rows linking 2 / 3 / 4 / 5 games: 71 / 40 / 6 / 16 (278 rows in all, 145 of them
 | 17 ReverseWhip | 17 ReverseWhip | 22 ReverseWhip | 30 ReverseWhip | 33 ReverseWhip | guess |
 |  |  | 23 GroundHold | 31 GroundHold | 34 GroundHold | guess |
 | 19 WaitAndWatch | 19 WaitAndWatch | 24 WaitAndWatch | 32 WaitAndWatch | 35 WaitAndWatch | guess |
-|  |  |  | 33 HeadForRing | 36 HeadForRing | guess |
-| 21 HeadForRing | 21 HeadForRing |  | 34 HeadForRingAlternate | 37 HeadForRingAlternate | guess |
+| 21 HeadForRing | 21 HeadForRing |  | 33 HeadForRing | 36 HeadForRing | guess |
+|  |  |  | 34 HeadForRingAlternate | 37 HeadForRingAlternate | guess |
 | 22 DropOffApron | 22 DropOffApron |  | 35 DropOffApron | 42 DropOffApron | guess |
 |  |  | 28 LeaveRingThroughRopes | 36 LeaveRingThroughRopes | 43 LeaveRingThroughRopes<br>44 LeaveRingTowardRaisedPlace<br>45 LeaveRaisedPlaceToFloor | guess* |
 |  |  | 29 DiveAtOpponentOnFloor | 37 DiveAtOpponentOnFloor | 46 DiveAtOpponentOnFloor | guess |
 | 27 WalkTowardOpponent | 27 WalkTowardOpponent | 33 WalkTowardOpponent | 41 WalkTowardOpponent | 51 WalkTowardOpponent | guess |
 |  |  |  | 42 GrappleEvade | 52 GrappleEvade | guess |
-|  |  | 36 RunAtOpponent | 44 RunAtOpponent | 54 RunAtOpponent | guess |
-| 30 RunAtOpponent | 30 RunAtOpponent | 37 BackAway | 45 BackAway | 55 BackAway | guess |
+|  |  | 36 RunAwayFromOpponent | 44 RunAwayFromOpponent | 54 RunAwayFromOpponent | guess |
+| 30 RunAwayFromOpponent | 30 RunAwayFromOpponent | 37 BackAway | 45 BackAway | 55 BackAway | guess |
 |  |  |  | 47 BlockDive | 57 BlockDive | guess |
 |  |  | 40 WalkToDownedOpponent | 48 WalkToDownedOpponent | 58 WalkToDownedOpponent | guess |
-|  |  |  | 49 ApronWait | 59 ApronWait | guess |
-|  |  |  | 50 ApronWaitAndTaunt | 60 ApronWaitAndTaunt | guess |
+|  |  |  | 49 Taunt | 59 Taunt | guess |
+|  |  |  | 50 TauntForFinisherMode | 60 TauntForFinisherMode | guess |
 | 35 RunThenMove | 35 RunThenMove | 43 RunThenMove | 51 RunThenMove | 61 RunThenMove | guess |
-| 37 ReactToDazedOpponent | 37 ReactToDazedOpponent | 45 ReactToDazedOpponent | 53 ReactToDazedOpponent | 63 ReactToDazedOpponent | guess |
+| 37 StruggleWhileDazed | 37 StruggleWhileDazed | 45 StruggleWhileDazed | 53 StruggleWhileDazed | 63 StruggleWhileDazed | guess |
 | 38 GetUp | 38 GetUp | 46 GetUp | 54 GetUp | 64 GetUp | guess |
-| 43 StrikeWhenOpponentFacesAway | 43 StrikeWhenOpponentFacesAway | 51 StrikeWhenOpponentFacesAway | 59 StrikeWhenOpponentFacesAway | 69 StrikeWhenOpponentFacesAway | guess |
+| 43 StrikeOncomingRunner | 43 StrikeOncomingRunner | 51 StrikeOncomingRunner | 59 StrikeOncomingRunner | 69 StrikeOncomingRunner | guess |
 | 44 WalkTowardCorner | 44 WalkRandomlyByZone | 52 WalkRandomlyByZone | 60 WalkRandomlyByZone | 70 WalkRandomlyByZone | guess |
-|  |  |  | 61 ApronWalkTowardPartner | 71 ApronWalkTowardPartner | guess |
+|  |  |  | 61 WalkToPartnerAndTag | 71 WalkToPartnerAndTag | guess |
 |  |  |  | 62 GoOutsideToOpponent | 72 GoOutsideToOpponent | guess |
 |  |  | 55 WalkToEdgeAndDive | 63 WalkToEdgeAndDive | 73 WalkToEdgeAndDive | guess |
-|  | 48 WalkToEdgeAndDive | 56 WalkToEdgeAndDiveAlternate | 64 WalkToEdgeAndDiveAlternate | 74 WalkToEdgeAndDiveAlternate | guess |
+|  |  | 56 WalkToEdgeAndDiveAlternate | 64 WalkToEdgeAndDiveAlternate | 74 WalkToEdgeAndDiveAlternate | guess |
 |  |  | 57 RunToCornerAndClimb | 65 RunToCornerAndClimb | 75 RunToCornerAndClimb | guess |
 |  |  | 58 RunToCornerAndClimbAlternate | 66 RunToCornerAndClimbAlternate | 76 RunToCornerAndClimbAlternate | guess |
-|  |  | 59 RunAtCarriedOpponent | 67 RunAtCarriedOpponent | 77 RunAtCarriedOpponent | guess |
-|  | 56 BackOffAndRunAtDownedOpponent | 60 RunInDirection | 68 RunInDirection | 78 RunInDirection | guess |
+|  | 48 WalkToEdgeAndDive | 59 ApronToRingMove | 67 RunAtCarriedOpponent | 77 RunAtCarriedOpponent | guess |
+|  |  | 60 RunInDirection | 68 RunInDirection | 78 RunInDirection | guess |
 |  |  | 61 HoldCaughtKick | 69 HoldCaughtKick | 79 HoldCaughtKick | guess |
 |  |  | 62 BreakOutOfCaughtKick | 70 BreakOutOfCaughtKick | 80 BreakOutOfCaughtKick | guess |
-|  |  | 64 WalkToRingCentre | 72 WalkToRingCentre | 82 WalkToRingCentre | guess |
+|  |  | 64 WalkToTeamCorner | 72 WalkToTeamCorner | 82 WalkToTeamCorner | guess |
 |  |  |  | 73 CLeftAtDownedOpponentVariant1 | 83 CLeftAtDownedOpponentVariant1 | likely |
 |  |  |  | 74 CLeftAtDownedOpponentVariant2 | 84 CLeftAtDownedOpponentVariant2 | likely |
 |  |  |  | 75 CLeftAtDownedOpponentVariant3 | 85 CLeftAtDownedOpponentVariant3 | likely |
 |  |  |  | 76 CLeftAtDownedOpponentVariant4 | 86 CLeftAtDownedOpponentVariant4 | likely |
-|  |  | 69 CLeftOrStrikeAtDownedOpponentVariant1 | 77 CLeftOrStrikeAtDownedOpponentVariant1 | 87 CLeftOrStrikeAtDownedOpponentVariant1 | guess |
+|  | 56 BackOffAndRunAtDownedOpponent | 69 CLeftOrStrikeAtDownedOpponentVariant1 | 77 CLeftOrStrikeAtDownedOpponentVariant1 | 87 CLeftOrStrikeAtDownedOpponentVariant1 | guess |
 |  |  | 70 CLeftOrStrikeAtDownedOpponentVariant2 | 78 CLeftOrStrikeAtDownedOpponentVariant2 | 88 CLeftOrStrikeAtDownedOpponentVariant2 | guess |
 |  |  | 71 CLeftOrStrikeAtDownedOpponentVariant3 | 79 CLeftOrStrikeAtDownedOpponentVariant3 | 89 CLeftOrStrikeAtDownedOpponentVariant3 | guess |
 |  |  | 72 CLeftOrStrikeAtDownedOpponentVariant4 | 80 CLeftOrStrikeAtDownedOpponentVariant4 | 90 CLeftOrStrikeAtDownedOpponentVariant4 | guess |
@@ -1873,13 +1844,13 @@ Rows linking 2 / 3 / 4 / 5 games: 71 / 40 / 6 / 16 (278 rows in all, 145 of them
 |  |  | 79 WalkToOpponentZoneAxis | 87 WalkToOpponentZoneAxis |  | guess |
 |  |  | 81 LineUpOnLyingOpponent | 89 LineUpOnLyingOpponent | 100 LineUpOnLyingOpponent | guess |
 |  |  |  | 90 PickTargetAndRun | 101 PickTargetAndRun | guess |
-|  |  | 83 WalkToOpponentAndGrappleAcrossRopes | 91 WalkToOpponentAndGrappleAcrossRopes | 102 WalkToOpponentAndGrappleAcrossRopes | guess |
+|  |  | 83 RopesAerialAtDownedOpponent | 91 RopesAerialAtDownedOpponent | 102 RopesAerialAtDownedOpponent | guess |
 |  |  | 89 ReplyToRunner | 95 ReplyToRunner | 106 ReplyToRunner | guess |
 |  |  | 90 ApproachDownedOpponentByAngleVariant1 | 96 ApproachDownedOpponentByAngleVariant1 | 107 ApproachDownedOpponentByAngleVariant1 | guess |
 |  |  | 91 ApproachDownedOpponentByAngleVariant2 | 97 ApproachDownedOpponentByAngleVariant2 | 108 ApproachDownedOpponentByAngleVariant2 | guess |
 |  |  | 92 ApproachDownedOpponentByAngleVariant3 | 98 ApproachDownedOpponentByAngleVariant3 | 109 ApproachDownedOpponentByAngleVariant3 | guess |
 |  |  | 93 ApproachDownedOpponentByAngleVariant4 | 99 ApproachDownedOpponentByAngleVariant4 | 110 ApproachDownedOpponentByAngleVariant4 | guess |
-|  |  | 95 WalkToArea | 101 WalkToArea | 112 WalkToArea | guess |
+|  |  | 95 FetchCrowdWeapon | 101 FetchCrowdWeapon | 112 FetchCrowdWeapon | guess |
 |  |  | 96 LockupDirectionMove | 102 LockupDirectionMove | 113 LockupDirectionMove | guess |
 |  |  | 97 LockupWalkToRing | 103 LockupWalkToRing | 114 LockupWalkToRing | guess |
 |  |  | 98 CircleBriefly | 104 CircleBriefly | 115 CircleBriefly | guess |
@@ -1889,8 +1860,8 @@ Rows linking 2 / 3 / 4 / 5 games: 71 / 40 / 6 / 16 (278 rows in all, 145 of them
 |  |  |  | 108 RunWithMoveVariant4 | 121 RunWithMoveVariant4 | guess |
 |  |  |  | 109 RunWithAButtonMove | 122 RunWithAButtonMove | guess |
 |  |  |  | 110 CLeftTurningAway | 123 CLeftTurningAway | guess |
-|  |  |  | 111 LockupWhip | 124 LockupWhip | guess |
-|  |  |  | 112 LockupWhipAlternate | 125 LockupWhipAlternate | guess |
+|  |  |  | 111 LockupRearHold | 124 LockupRearHold | guess |
+|  |  |  | 112 LockupCarry | 125 LockupCarry | guess |
 |  |  |  | 114 LButtonAgainstRunner | 127 LButtonAgainstRunner | guess |
 |  |  |  | 116 RunOffRopes | 129 RunOffRopes | guess |
 |  |  | 99 MountAttack | 117 LockupReact | 130 LockupReact | guess |
@@ -1920,14 +1891,14 @@ Rows linking 2 / 3 / 4 / 5 games: 71 / 40 / 6 / 16 (278 rows in all, 145 of them
 | 28 GrappleEvade | 28 GrappleEvade |  |  |  | likely |
 | 29 WaitThenGrapple | 29 WaitThenGrapple |  |  |  | likely |
 | 31 HoldBlock | 31 HoldBlock |  |  |  | likely |
-| 32 BlockDive | 32 BlockDive |  |  |  | likely |
+| 32 TimedBlock | 32 BlockDive |  |  |  | likely |
 | 33 WalkToDownedOpponent | 33 WalkToDownedOpponent |  |  |  | likely |
 | 34 TauntAtOpponent | 34 TauntAtOpponent |  |  |  | likely |
 | 36 FlipDownedOpponent | 36 FlipDownedOpponent |  |  |  | likely |
 | 39 Wander | 39 LongWait |  |  |  | likely |
 | 40 DodgeDive | 40 DodgeDive |  |  |  | likely |
-| 41 WalkOutOfCorner | 41 WalkOutOfCorner |  |  |  | likely |
-| 42 WalkOutOfCornerAlternate | 42 WalkOutOfCornerAlternate |  |  |  | likely |
+| 41 WalkToPerchedOpponent | 41 WalkToPerchedOpponent |  |  |  | likely |
+| 42 RunToPerchedOpponent | 42 RunToPerchedOpponent |  |  |  | likely |
 | 45 WalkToPartnerAndTag | 45 WalkToPartnerAndTag |  |  |  | likely |
 
 ## Globals
@@ -2264,6 +2235,6 @@ Main: the ROM header's entry point (0x80000400) is where IPL3 copies main from R
 |---|---|---|---|---|---|
 | World Tour | WCW vs. nWo - World Tour (USA).z64 | 0x1000-0x000393F0 | ovl_b | 0x80090000 | 0x00A69570-0x00AC2970 |
 | Revenge | WCW-nWo Revenge (USA).z64 | 0x1000-0x0003C770 | ovl_b | 0x80090000 | 0x000834A0-0x000DAC50 |
-| WrestleMania 2000 | WWF WrestleMania 2000 (U) (V1.2).z64 | 0x1000-0x0004C0C0 | ovl_d | 0x800E1B90 | 0x000D2720-0x00144AA0 |
+| WrestleMania 2000 | WWF WrestleMania 2000 (USA).z64 | 0x1000-0x0004C0C0 | ovl_d | 0x800E1B90 | 0x000D2720-0x00144AA0 |
 | No Mercy | WWF No Mercy (USA) (Rev A).z64 | 0x1000-0x00057270 | ovl_e | 0x800D9960 | 0x00144BE0-0x001BD150 |
 | Virtual Pro Wrestling 2 | Virtual Pro Wrestling 2 - Oudou Keishou (Japan).z64 | 0x1000-0x0004BEA0 | ovl_d | 0x800E6AF0 | 0x000E11A0-0x00152DF0 |

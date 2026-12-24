@@ -12,7 +12,7 @@ decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think", "21 PressLButton", "43 WaitThenGrapple", "46 HoldBlock"]
-gen_entered_from = ["ai_decide_apron_side", "ai_decide_apron_vs_ring", "ai_decide_backstage", "ai_decide_close", "ai_decide_engage_chance", "ai_decide_far", "ai_decide_far_b", "ai_decide_floor_vs_ring", "ai_decide_in_ring", "ai_decide_in_ring_main", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down_near", "ai_decide_vs_lying_b", "ai_decide_vs_lying_c", "ai_mode_143_tag_assist", "ai_mode_2_grapple_approach", "ai_mode_43_wait_then_grapple", "ai_mode_57_move_from_corner", "ai_mode_6_strike", "ai_tag_reach"]
+gen_entered_from = ["ai_decide_apron_side", "ai_decide_apron_vs_ring", "ai_decide_backstage", "ai_decide_close", "ai_decide_engage_chance", "ai_decide_far", "ai_decide_far_b", "ai_decide_floor_vs_ring", "ai_decide_in_ring", "ai_decide_in_ring_main", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down_near", "ai_decide_vs_lying_b", "ai_decide_vs_lying_c", "ai_mode_143_tag_assist", "ai_mode_2_grapple_approach", "ai_mode_43_wait_then_grapple", "ai_mode_57_move_to_corner", "ai_mode_6_strike", "ai_tag_reach"]
 
 [[func]]
 addr = 0x800FDA7C
@@ -95,7 +95,7 @@ gen_sets_modes = ["0 Think"]
 addr = 0x800FEC98
 name = "ai_mode_9_strike_follow"
 proto = "void ai_mode_9_strike_follow(void)"
-desc = "Following a strike (code 2026-11-02): step 0 presses B; step 1 in its own strike (situation 8) prepares the next input: B on a raised place (where 0x80), else a strike from ai_pick_strike_move (kind 1 with the finish plan, 2 with +0x80 0x02) or B / R (rule 0x2000) when armed; step 2 holds it while still striking in state 0x22; afterwards, standing, a knocked-back / off-balance opponent (17 / 18) beyond 0x8014FCE8 gets ai_try_running_attack(1) at 50%; then mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "Following a strike (code 2026-11-02): step 0 presses B; step 1 in its own strike (situation 8) prepares the next input: B from the floor at an opponent on the apron (where 0x80), else a strike from ai_pick_strike_move (kind 1 with the finish plan, 2 with +0x80 0x02) or B / R (rule 0x2000) when armed; step 2 holds it while still striking in state 0x22; afterwards, standing, a knocked-back / off-balance opponent (17 / 18) beyond 0x8014FCE8 gets ai_try_running_attack(1) at 50%; then mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -106,9 +106,9 @@ gen_entered_from = ["ai_decide_backstage", "ai_decide_close", "ai_decide_engage_
 
 [[func]]
 addr = 0x800FEE64
-name = "ai_mode_10_evade"
-proto = "void ai_mode_10_evade(void)"
-desc = "Evade and counter (code 2026-11-02): step 0 presses C-down with the direction from ai_evade_direction and prepares the follow-up in +0x10: B on a raised place, B / R when armed (no finish plan), else a strike (ai_pick_strike_move kind 1 / 2, list 2 or 3); the reach (+0xA0) comes from the move's record; step 1 by its own situation: a rebound (4) -> 119, running (2 / 5 / 8) stays: at run step 2 close with a skill chance L (the C buttons 3840 when armed) against a striker / grappler (8 / 11), within reach of an opponent in a move (flags80 0x05) a skill roll under 200 R / 600 L / else 119, otherwise the prepared input; mode 0 when it ends. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+name = "ai_mode_10_run_and_strike"
+proto = "void ai_mode_10_run_and_strike(void)"
+desc = "Evade and counter (code 2026-11-02): step 0 presses C-down with the direction from ai_run_strike_dir and prepares the follow-up in +0x10: B from the floor at an opponent on the apron (where 0x80), B / R when armed (no finish plan), else a strike (ai_pick_strike_move kind 1 / 2, list 2 or 3); the reach (+0xA0) comes from the move's record; step 1 by its own situation: a rebound (4) -> 119, running (2 / 5 / 8) stays: at run step 2 close with a skill chance L (the C buttons 3840 when armed) against a striker / grappler (8 / 11), within reach of an opponent in a move (flags80 0x05) a skill roll under 200 R / 600 L / else 119, otherwise the prepared input; mode 0 when it ends. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -116,6 +116,7 @@ decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_backstage", "ai_decide_floor_vs_ring", "ai_decide_in_ring", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_vs_down_far", "ai_try_running_attack"]
+notes = "Renamed from ai_mode_10_evade (2026-12-24): the CPU runs at the opponent, then counters or strikes in reach; nothing in it is an evade."
 
 [[func]]
 addr = 0x800FF288
@@ -145,9 +146,9 @@ gen_entered_from = ["ai_decide_vs_down_far", "ai_decide_vs_lying_c"]
 
 [[func]]
 addr = 0x800FFB98
-name = "ai_mode_15_partner_decide"
-proto = "void ai_mode_15_partner_decide(void)"
-desc = "Tag / partner decisions (g_match_type 0x1000, AI block +0x80 0x40, attrs +0x34 bits 0x700000): picks mode 114 or 16 by chance and position. Read from code 2026-11-02 (quick pass). AI mode 15 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+name = "ai_mode_15_after_whip"
+proto = "void ai_mode_15_after_whip(void)"
+desc = "After the CPU whips the opponent (own situation 28) or after mode 114: waits for it to come back, then picks mode 16, 114, 90 or one for meeting a runner by chance and position. Read from code 2026-11-02 (quick pass). AI mode 15 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -155,6 +156,7 @@ decompiled = "full"
 validated = "recording"
 gen_computed = ["mode"]
 gen_entered_from = ["ai_mode_114_l_vs_runner", "ai_update"]
+notes = "Renamed from ai_mode_15_partner_decide (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x80100174
@@ -243,7 +245,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_modes = ["0 Think", "26 LockupPressMove", "111 LockupWhip", "112 LockupWhipAlternate", "117 LockupReact"]
+gen_sets_modes = ["0 Think", "26 LockupPressMove", "111 LockupRearHold", "112 LockupCarry", "117 LockupReact"]
 gen_entered_from = ["ai_update"]
 
 [[func]]
@@ -262,7 +264,7 @@ gen_entered_from = ["ai_lockup_special", "ai_mode_25_lockup_choose"]
 [[func]]
 addr = 0x801023CC
 name = "ai_mode_27_do_nothing"
-proto = "void ai_mode_do_nothing(void)"
+proto = "void ai_mode_27_do_nothing(void)"
 desc = "Modes 27, 28, 93, 137, 140 and 142 go straight back to thinking. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm). Earlier notes: Renamed from ai_mode_27_none (2026-11-03). Goes straight back to mode 0. Read from code 2026-11-02 (quick pass). AI mode 27 in No Mercy's table (0x80145A10). Not identified."
 status = "likely"
 name_basis = ["code"]
@@ -468,9 +470,9 @@ gen_entered_from = ["ai_decide_close", "ai_mode_1_engage", "ai_mode_21_counter_l
 
 [[func]]
 addr = 0x801044B8
-name = "ai_mode_44_run_at"
-proto = "void ai_mode_44_run_at(void)"
-desc = "Mode 44: runs (C-down) from the opponent's side through itself, turned a quarter away if that points back at the ring's centre from 100 out; after 8-15 frames presses the whole d-pad and stops the run (mode 119). Named RunAtOpponent from older notes. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+name = "ai_mode_44_run_away"
+proto = "void ai_mode_44_run_away(void)"
+desc = "Mode 44: runs (C-down) away from the opponent, turned a quarter if that points outward from 100 out; after 8-15 frames presses the whole d-pad and stops the run (mode 119). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -478,6 +480,7 @@ decompiled = "full"
 validated = "none"
 gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_close", "ai_decide_opponent_focused", "ai_decide_ring_vs_floor", "ai_mode_95_vs_runner_reply", "ai_vs_runner_armed"]
+notes = "Renamed from ai_mode_44_run_at (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x80104648
@@ -534,9 +537,9 @@ gen_entered_from = ["ai_decide_backstage", "ai_decide_both_raised", "ai_decide_e
 
 [[func]]
 addr = 0x80104CDC
-name = "ai_mode_49_apron_wait_taunt"
-proto = "void ai_mode_49_apron_wait_taunt(void)"
-desc = "Shared by 49 / 50: waits up to 60 frames on the apron (own situation 43); mode 50 with SPECIAL (flags_ee 0x02) pushes the stick (+0x13 = 80) and evades: a taunt to start finisher mode. Read from code 2026-11-02 (quick pass). AI mode 49, 50 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+name = "ai_mode_49_taunt"
+proto = "void ai_mode_49_taunt(void)"
+desc = "Shared by 49 / 50, a taunt: mode 49 (not in a meter mode, trait +39 not 2) pushes the stick for one (ai_stick_taunt); mode 50 with SPECIAL (flags_ee 0x02) pushes the stick up (+0x13 = 80), the taunt into finisher mode, 60 frames at most. Over when the opponent state changes or the CPU no longer taunts (own situation 43). Read from code 2026-11-02 (quick pass). AI mode 49, 50 in No Mercy's table (0x80145A10). Not identified. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -544,12 +547,13 @@ decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
 gen_entered_from = ["ai_decide_apron_side", "ai_decide_apron_vs_floor", "ai_decide_apron_vs_ring", "ai_decide_close_b", "ai_decide_far", "ai_decide_far_b", "ai_decide_finisher", "ai_decide_in_ring_main", "ai_decide_ring_vs_floor", "ai_decide_vs_opponent_down", "ai_decide_standing", "ai_decide_vs_cage_wall", "ai_decide_at_distance", "ai_decide_vs_lying", "ai_decide_vs_lying_c", "ai_decide_wait_or_engage", "ai_mode_127_walk_to_edge_and_climb_out", "ai_update"]
+notes = "Renamed from ai_mode_49_apron_wait_taunt (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x80104E18
-name = "ai_mode_51_grapple_move"
-proto = "void ai_mode_51_grapple_move(void)"
-desc = "Mode 51, the running grapple move: walks in (table 0x8014D228 by the opponent's zone) to 220, then C-down with a move from ai_pick_strike_move (or, armed, B / R by rules 0x2000) and its reach. Running (step 2): within reach + 20 the move's button; beyond it, past 160 and a skill roll against an opponent not in 20 or 30, A / B to stop or R (weapon style 3 always stops). A rebound runs on (119). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+name = "ai_mode_51_running_strike"
+proto = "void ai_mode_51_running_strike(void)"
+desc = "Mode 51, a running strike, as at an opponent in the corner (20) or whipped to it (30): nearer than 220 it makes room (the d-pad away from the opponent's zone, 0x8014D230), then C-down with a move from ai_pick_strike_move (or, armed, B / R by rules 0x2000) and its reach. Running (step 2): within reach + 20 the move's button; beyond it, past 160 and a skill roll against an opponent not in 20 or 30, the whole d-pad (0xF00) to stop or R (weapon style 3 always stops). A rebound runs on (119). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -557,6 +561,7 @@ decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think", "119 StopRun"]
 gen_entered_from = ["ai_decide_in_ring_main"]
+notes = "Renamed from ai_mode_51_grapple_move (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x801050D0
@@ -624,9 +629,9 @@ gen_entered_from = ["ai_decide_apron_vs_apron", "ai_decide_wait_or_engage"]
 
 [[func]]
 addr = 0x80105934
-name = "ai_mode_57_move_from_corner"
-proto = "void ai_mode_57_move_from_corner(void)"
-desc = "Modes 57 / 58, out of the opponent's corner (situation 25): the d-pad toward its corner (58 also C-down, then only that), until within 160 of it: standing to mode 1, running A / B and 119. The opponent leaving the corner ends it the same way, standing to Think. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+name = "ai_mode_57_move_to_corner"
+proto = "void ai_mode_57_move_to_corner(void)"
+desc = "Modes 57 / 58, to the corner the opponent is perched on (situation 25): the d-pad toward its corner (58 also C-down, then only that), until within 160 of it: standing to mode 1, running the whole d-pad (0xF00) and 119. The opponent leaving the corner ends it the same way, standing to Think. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -634,12 +639,13 @@ decompiled = "full"
 validated = "none"
 gen_sets_modes = ["0 Think", "1 EngageNearbyOpponent", "119 StopRun"]
 gen_entered_from = ["ai_decide_opponent_raised", "ai_decide_self_raised", "ai_decide_wait_or_engage"]
+notes = "Renamed from ai_mode_57_move_from_corner (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x80105AD0
 name = "ai_mode_59_strike_facing"
 proto = "void ai_mode_59_strike_facing(void)"
-desc = "Strike when facing (code 2026-11-02): step 0, standing, presses B when the opponent faces away (facings 90 degrees or more apart) and is within the move's reach (record +0x50 + +0x54 x k), ending when the opponent is not standing / running (situations 2-3); step 1 holds through its own strike (8); mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
+desc = "A strike at a runner coming at the CPU (code 2026-11-02): step 0, standing, presses B when the two face each other (facings more than 90 degrees apart) and is within the move's reach (record +0x50 + +0x54 x k), ending when the opponent is no longer running or rebounding (situations 2 / 3); step 1 holds through its own strike (8); mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm; its comment there has the full reading)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -662,9 +668,9 @@ gen_entered_from = ["ai_decide_apron_side", "ai_decide_apron_vs_apron", "ai_deci
 
 [[func]]
 addr = 0x80105D14
-name = "ai_mode_61_apron_walk"
-proto = "void ai_mode_61_apron_walk(void)"
-desc = "Mode 61, walks the apron to the partner: 32 frames on one heading, then fresh. A skill roll at an opponent running or striking within 160 hands to ai_apron_react; C-up (the tag) within 80 of a partner standing or in 0x95. Over when off the apron or not standing. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+name = "ai_mode_61_walk_to_partner"
+proto = "void ai_mode_61_walk_to_partner(void)"
+desc = "Mode 61, the legal man walks to its partner on the apron to tag: 32 frames on one heading, then fresh. A skill roll at an opponent striking (8) or grappling (11) within 160 hands to ai_apron_react; C-up (the tag) within 80 of a partner standing or in 0x95. Over when the partner is not on the apron or the CPU is not standing. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -672,6 +678,7 @@ decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
 gen_entered_from = ["ai_decide_backstage", "ai_decide_in_ring"]
+notes = "Renamed from ai_mode_61_apron_walk (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x80105FC8
@@ -690,7 +697,7 @@ gen_entered_from = ["ai_decide_ring_edge"]
 addr = 0x80106438
 name = "ai_mode_63_walk_to_edge_and_dive"
 proto = "void ai_mode_63_walk_to_edge_and_dive(void)"
-desc = "Modes 63 / 64, an opponent on the floor (not 48): lines up with it along its side to within 50, back from the ropes' ends to within 100 of the middle, then C-down across and A (63) or the stick up (64) on the rebound; at a leap (26) stick up. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Modes 63 / 64, an opponent on the floor (not 48): lines up with it along its side to within 50, from more than 100 past the middle, away from the opponent's side, walks toward that side, then C-down across and A (63) or the stick up (64) on the rebound; the steps with the stick up at the dive (26) are never set. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -703,7 +710,7 @@ gen_entered_from = ["ai_decide_ring_edge"]
 addr = 0x801068AC
 name = "ai_mode_65_run_to_corner_and_climb"
 proto = "void ai_mode_65_run_to_corner_and_climb(void)"
-desc = "Renamed from ai_mode_65_vs_runner (2026-11-03). Modes 65 / 66, a run into the opponent's corner to climb and wait there: C-down to its quarter's corner (a clear side; on the apron not with partner flags 0xC0). On the perch (25): R when a target is in range for the aerial (list +0x60 + 50 down to 130), or a running opponent, otherwise climbs on, with a taunt at a downed opponent. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Renamed from ai_mode_65_vs_runner (2026-11-03). Modes 65 / 66, a run into the opponent's corner to climb and wait there: C-down to its quarter's corner (a clear side; on the apron not with partner flags 0xC0). On the perch (25) C-down held waits, R gets down, nothing held dives: dives (by chance taunts) at a downed opponent and at one between 130 and list +0x60 + 50, gets down for a running one or one outside that range, waits while it is in a move or lying (19). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -716,7 +723,7 @@ gen_entered_from = ["ai_decide_move_list", "ai_decide_vs_carried", "ai_decide_vs
 addr = 0x80106D44
 name = "ai_mode_67_vs_carried"
 proto = "void ai_mode_67_vs_carried(void)"
-desc = "Mode 67, at an opponent in the ring from the apron (over-the-top never): up on to the apron (C-down and C-up toward it) if on the floor; on the apron (AI_FLAGS 0x20 only with partner flags, the tag ready, and a tired fighter at 20%) walks the apron until straight across, then, once it is clear, A. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 67, at an opponent in the ring from the apron (over-the-top or from the floor never): from in the ring out on to the apron on the opponent's side (C-down and C-up); on the apron (AI_FLAGS 0x20 only with partner flags, the tag ready, and a tired fighter at 20%) walks the apron until straight across, then, once it is clear, A. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -729,7 +736,7 @@ gen_entered_from = ["ai_decide_apron_vs_ring", "ai_decide_vs_carried", "ai_try_g
 addr = 0x8010711C
 name = "ai_mode_68_run"
 proto = "void ai_mode_68_run(void)"
-desc = "Mode 68, C-down (the way it faced when the roster's row is 118). Running: B within 150 at step 2; with flags86 0x02, turned back away from the partner, 119. Standing again: 20 frames a quarter round the opponent. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 68, C-down (with the pending direction when the mode before was 118). Running: B within 150 at step 2; with flags86 0x02, once between the opponent and the partner, 119. Standing again: 20 frames a quarter round the opponent. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -779,8 +786,8 @@ gen_entered_from = ["ai_decide_ring_simple"]
 
 [[func]]
 addr = 0x80107668
-name = "ai_mode_72_walk_to_centre"
-proto = "void ai_mode_72_walk_to_centre(void)"
+name = "ai_mode_72_walk_to_team_corner"
+proto = "void ai_mode_72_walk_to_team_corner(void)"
 desc = "Mode 72, along its side toward the corner of its team (slot 2's other way): the side's d-pad, past 330 the other; over at the team's own quarter. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
@@ -789,12 +796,13 @@ decompiled = "full"
 validated = "none"
 gen_sets_modes = ["0 Think"]
 gen_entered_from = ["ai_decide_ring_simple"]
+notes = "Renamed from ai_mode_72_walk_to_centre (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x80107854
 name = "ai_mode_73_c_left_at_downed_opponent"
 proto = "void ai_mode_73_c_left_at_downed_opponent(void)"
-desc = "Modes 73-76, at a downed opponent: L-side grapple: 73 and 75 when face down, 74 and 76 when face up C-left then wait for it to resolve (53, 47, then standing); otherwise, the opponent still on the mat (flags80 0x08), 75 and 76 first get it lying by flags80 0x10 (mode 20, coming back), then B. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Modes 73-76, at a downed opponent: 73 and 75 when face down, 74 and 76 when face up C-left, turning it over, then wait for it to resolve (53, 47, then standing); otherwise, the opponent still on the mat (flags80 0x08), 75 and 76 first get it sitting, flags80 0x10 (mode 20, coming back), then B. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -820,7 +828,7 @@ gen_entered_from = ["ai_decide_finisher", "ai_list_pick_a"]
 addr = 0x80107E4C
 name = "ai_mode_82_approach_downed_opponent_and_act"
 proto = "void ai_mode_82_approach_downed_opponent_and_act(void)"
-desc = "Modes 82-85, approach a downed opponent (15): set up by mode 22 when it is flagged 0x10, otherwise C-left by the mode and face up or down, then by the angle to its facing: 82, 85 A within 796, a run past 1764, else around to its feet; 83, 84 A past 1252, a run under 284, else around to its head. 16 frames of d-pad force the A. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Modes 82-85, approach a downed opponent (15): struck first by mode 22 when it is sitting (flags80 0x10), otherwise C-left turns it face up for 82 / 84, face down for 83 / 85, then by the angle to its facing: 82, 85 A within 796, a run past 1764, else around behind its facing; 83, 84 A past 1252, a run under 284, else around ahead of it. So 82 and 83 go to its head, 84 and 85 to its legs. 16 frames against a wall force the A. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -896,7 +904,7 @@ gen_sets_modes = ["0 Think", "119 StopRun"]
 addr = 0x80108B38
 name = "ai_mode_91_walk_to"
 proto = "void ai_mode_91_walk_to(void)"
-desc = "Mode 91, a downed opponent (15) past the ropes: walks to its zone's side, C-down once in reach and lined up; on the ropes (step 2) A with the side's d-pad within 341 of straight across, else along the ropes to it, for at most 16 frames of holding. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 91, the aerial off the ropes (move 269) at a downed opponent (15): walks to the ropes on its side, C-down once in reach and lined up (the leap over it, situation 42); on the ropes (step 2) A with the side's d-pad within 341 of straight across, else along the ropes to it, A anyway after 16 frames of that against a wall. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -909,7 +917,7 @@ gen_entered_from = ["ai_try_ground_move"]
 addr = 0x80108E28
 name = "ai_mode_92_go_to_corner"
 proto = "void ai_mode_92_go_to_corner(void)"
-desc = "Mode 92, a downed opponent (situation 15): runs (C-down) to the corner of its quarter; within 60 of it standing, then A when it holds the way there. 27 is the next step's landing. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 92, a downed opponent (situation 15): runs (C-down) to the corner of its quarter; within 60 of it standing, then A once it is against the ropes there: the aerial off the corner (situation 27, move 270). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -948,13 +956,13 @@ gen_entered_from = ["ai_decide_in_ring_main", "ai_mode_2_grapple_approach"]
 addr = 0x801090D4
 name = "ai_mode_95_vs_runner_reply"
 proto = "void ai_mode_95_vs_runner_reply(void)"
-desc = "Mode 95: the opponent running within 250: strike (6) at 30%, a chance by trait and spirit to wait else run at it (44); or striking: a chance by trait to wait; R as its strike window opens. Over when it does neither. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 95: the opponent running within 250: strike (6) at 30%, a chance by trait and spirit to wait else run away (44); or striking: a chance by trait to wait; R as its strike window opens. Over when it does neither. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "6 Strike", "44 RunAtOpponent"]
+gen_sets_modes = ["0 Think", "6 Strike", "44 RunAwayFromOpponent"]
 gen_entered_from = ["ai_vs_runner_armed"]
 
 [[func]]
@@ -986,9 +994,9 @@ gen_entered_from = ["ai_decide_vs_lying_c", "ai_mode_2_grapple_approach", "ai_mo
 
 [[func]]
 addr = 0x801097A8
-name = "ai_mode_101_go_to_area"
-proto = "void ai_mode_101_go_to_area(void)"
-desc = "Mode 101, heads to an arena area by C-left along its own side (never under rules 0x2000): gives up at an opponent in the corner (25, 26) or on the floor within 200; beyond z 560 turns along the barrier. A chance by the attrs' +6 to try again once there (situation 50). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+name = "ai_mode_101_fetch_crowd_weapon"
+proto = "void ai_mode_101_fetch_crowd_weapon(void)"
+desc = "Mode 101, goes to the barrier on its side for a crowd weapon, C-left (never under rules 0x2000): gives up at an opponent on the turnbuckle or diving (25, 26), or on the floor within 200; beyond z 560 turns along the barrier. After the grab (situation 50), with no weapon in hand, a chance by the attrs' +6 to try again. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -996,12 +1004,13 @@ decompiled = "full"
 validated = "none"
 gen_sets_modes = ["0 Think"]
 gen_entered_from = ["ai_decide_change_area", "ai_decide_floor_b", "ai_decide_floor_vs_ring"]
+notes = "Renamed from ai_mode_101_go_to_area (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x80109980
 name = "ai_mode_102_lockup_direction"
 proto = "void ai_mode_102_lockup_direction(void)"
-desc = "Mode 102, the lock-up (situation 13): pushes toward its zone until it reaches the opponent's d-pad, sidestepping by which side of it the CPU is on; then the zone's direction and C-up (or C-right under g_match_type 0x10000). Over when the whip (28) ends. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 102, the lock-up (situation 13): pushes toward its zone until it is against that side's ropes, sidestepping while the opponent is against them; then the zone's direction and C-up (or C-right under g_match_type 0x10000). Over when the whip (28) ends. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -1014,7 +1023,7 @@ gen_entered_from = ["ai_lockup_ropes"]
 addr = 0x80109BCC
 name = "ai_mode_103_walk_around"
 proto = "void ai_mode_103_walk_around(void)"
-desc = "Mode 103, ring arenas only: in the lock-up (13) walks toward the middle, sidestepping an opponent holding the d-pad; once within 230 of it, C-up at its side through the whip. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 103, ring arenas only: in the lock-up (13) walks toward the middle until against a wall, sidestepping while the opponent is against one; once within 230 of the middle along the side, C-up at its side through the whip. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -1040,7 +1049,7 @@ gen_entered_from = ["ai_decide_apron_vs_floor"]
 addr = 0x8010A1D0
 name = "ai_mode_105_running"
 proto = "void ai_mode_105_running(void)"
-desc = "Modes 105-109, a run with a move at its end. Step 0: the move: 109 A with reach 160, the others the entry for the mode in 0x80145F20 (s16 mode, s16 list index, u16 buttons; the reach from the list block's entry); 105 / 106 press C-down (step 3), 107-109 press C-down with the d-pad side toward the opponent (0x8014D220 by dir8 / 2; step 1), or step 3 when already running. Step 1 waits for the run (situation 2 stays, 4 step 2, else 0); step 2 for the run's start (situation 2: step 3, 4 stays, else 0). Step 3 while running (2): at run step 2 within 170 a skill roll against a striking or grappling opponent (8 / 11) presses L, else within the reach + 100 the prepared buttons; a rebound (4) mode 119; situations 5 / 8 / 11 wait; others mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Modes 105-109, a run with a move at its end. Step 0: the move: 109 A with reach 160, the others the entry for the mode in 0x80145F20 (s16 mode, s16 list index, u16 buttons; the reach from the list block's entry); 105 / 106 press C-down (step 3), 107-109 press C-down with the d-pad side away from the opponent (0x8014D220 by dir8 / 2; step 1), or step 3 when already running. Step 1 waits for the run (situation 2 stays, 4 step 2, else 0); step 2 for the run's start (situation 2: step 3, 4 stays, else 0). Step 3 while running (2): at run step 2 within 170 a skill roll against a striking or grappling opponent (8 / 11) presses L, else within the reach + 100 the prepared buttons; a rebound (4) mode 119; situations 5 / 8 / 11 wait; others mode 0. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -1064,9 +1073,9 @@ gen_entered_from = ["ai_decide_finisher", "ai_finisher_check", "ai_list_pick_b"]
 
 [[func]]
 addr = 0x8010A9F4
-name = "ai_mode_111_lockup_whip"
-proto = "void ai_mode_111_lockup_whip(void)"
-desc = "Modes 111 / 112: in a rear lock-up (situation 13), C-down (111) or C-up (112). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+name = "ai_mode_111_lockup_rear_hold"
+proto = "void ai_mode_111_lockup_rear_hold(void)"
+desc = "Modes 111 / 112: in a rear lock-up (situation 13), C-down (111, the rear hold) or C-up (112, the carry). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -1074,6 +1083,7 @@ decompiled = "full"
 validated = "none"
 gen_sets_modes = ["0 Think"]
 gen_entered_from = ["ai_mode_25_lockup_choose"]
+notes = "Renamed from ai_mode_111_lockup_whip (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x8010AA5C
@@ -1092,13 +1102,13 @@ gen_entered_from = ["ai_decide_vs_opponent_down", "ai_decide_vs_lying"]
 addr = 0x8010AC3C
 name = "ai_mode_114_l_vs_runner"
 proto = "void ai_mode_114_l_vs_runner(void)"
-desc = "Mode 114, an L sidestep at a runner: picks a side (with AI_FLAGS 0x40 and that side near, 70% the d-pad away from it). Standing, once the runner has turned in within 260: L, with the side by attrs +0x34. A hold-off (58, 47) ends in mode 15. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 114, an L duck at a runner: picks the ring side away from it (with AI_FLAGS 0x40 and that side under 200 off, 70% holds its d-pad). Standing, once the runner has turned in within 260: L, with the side by attrs +0x34. Waits out the duck (58, 47), then mode 15. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "15 PartnerDecision"]
+gen_sets_modes = ["0 Think", "15 AfterWhipDecision"]
 
 [[func]]
 addr = 0x8010AEDC
@@ -1130,7 +1140,7 @@ gen_entered_from = ["ai_update"]
 addr = 0x8010B1C4
 name = "ai_mode_117_lockup_react"
 proto = "void ai_mode_117_lockup_react(void)"
-desc = "Mode 117, the lock-up (13): the pending buttons until the whip (28); then an opponent thrown (20, 23) has a timed run: corner distance x 0.2945 less its walk to that side and back, C-down that way, off the ropes, A or a roll of R / L / run on. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 117, the lock-up (13): the pending buttons until the whip (28); then with the opponent slumped in or stumbling out of the corner (20, 23) a timed run: its corner distance x 0.2945 less the CPU walk to that side and back, C-down that way, off the ropes, L at a striker or grappler within 185, else A or a roll of R / L / run on. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -1143,7 +1153,7 @@ gen_entered_from = ["ai_mode_25_lockup_choose"]
 addr = 0x8010B544
 name = "ai_mode_118_apron_walk_to_tag"
 proto = "void ai_mode_118_apron_walk_to_tag(void)"
-desc = "Mode 118, runs around the apron toward the partner's opponent's side (the target at 265 on the side, by that opponent's position), A / B near it. On the apron C-up with its side's d-pad (100 frames at most); there the legal man hands to ai_press_focus_switch, the other walks on (68) unless its opponent is close. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 118, runs around the apron toward the partner's opponent's side (the target at 265 on the side, 175 past that opponent), the whole d-pad (0xF00) within 50 of it. On the apron C-up with the inward d-pad of its side when illegal_man_may_be_in_ring allows (100 frames at most); once in, with a legal man as its opponent ai_press_focus_switch, else it runs on (68) unless its opponent is within 170. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -1164,13 +1174,13 @@ decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "recording"
 gen_sets_modes = ["0 Think"]
-gen_entered_from = ["ai_mode_105_running", "ai_mode_10_evade", "ai_mode_113_special_move", "ai_mode_116_run_ropes", "ai_mode_117_lockup_react", "ai_mode_11_side_step_and_run", "ai_mode_139_go_for_free_ladder", "ai_mode_13_line_up_and_run_in_strike", "ai_mode_144_chase_last", "ai_mode_33_apron", "ai_mode_36_leave_ring", "ai_mode_3_run_in_and_counter", "ai_mode_40_run", "ai_mode_44_run_at", "ai_mode_4_line_up_and_run_in", "ai_mode_51_grapple_move", "ai_mode_57_move_from_corner", "ai_mode_65_run_to_corner_and_climb", "ai_mode_67_vs_carried", "ai_mode_68_run", "ai_mode_77_c_left_or_strike_at_downed_opponent", "ai_mode_89_vs_lying", "ai_mode_90_run_to", "ai_mode_92_go_to_corner"]
+gen_entered_from = ["ai_mode_105_running", "ai_mode_10_run_and_strike", "ai_mode_113_special_move", "ai_mode_116_run_ropes", "ai_mode_117_lockup_react", "ai_mode_11_side_step_and_run", "ai_mode_139_go_for_free_ladder", "ai_mode_13_line_up_and_run_in_strike", "ai_mode_144_chase_last", "ai_mode_33_apron", "ai_mode_36_leave_ring", "ai_mode_3_run_in_and_counter", "ai_mode_40_run", "ai_mode_44_run_away", "ai_mode_4_line_up_and_run_in", "ai_mode_51_running_strike", "ai_mode_57_move_to_corner", "ai_mode_65_run_to_corner_and_climb", "ai_mode_67_vs_carried", "ai_mode_68_run", "ai_mode_77_c_left_or_strike_at_downed_opponent", "ai_mode_89_vs_lying", "ai_mode_90_run_to", "ai_mode_92_go_to_corner"]
 
 [[func]]
 addr = 0x8010B8F8
 name = "ai_mode_120_lockup"
 proto = "void ai_mode_120_lockup(void)"
-desc = "Mode 120, in the lock-up (0x51): turns it toward the centre of the ring (the d-pad a half turn by the table 0x80145F60 / 0x80145F70, alternating), past 75 out, then pushes (d-pad its way for 31+ frames, out to 130), and then ai_lockup_dir_move's way with C-down, those buttons until it resolves. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Mode 120, in the lock-up (0x51): past 75 out turns to face away from the centre of the ring (from facing the centre by the table 0x80145F60 / 0x80145F70), then pushes outward (the d-pad its way) while the count timer is 31 or more and it is within 130 of the centre, and then ai_lockup_dir_move's way with C-down, those buttons until it resolves. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
@@ -1222,13 +1232,13 @@ gen_entered_from = ["ai_decide_both_cage_wall", "ai_decide_cage_wall_vs_ring"]
 addr = 0x8010C188
 name = "ai_mode_127_walk_to_edge_and_climb_out"
 proto = "void ai_mode_127_walk_to_edge_and_climb_out(void)"
-desc = "Modes 127-129, standing: walks to within 180 of the middle along its own side (127) or the opponent's (128), then C-up with the d-pad out of the ring (129 straight to it, d-pad up). Special mode goes to the apron wait. Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
+desc = "Modes 127-129, standing: walks to within 180 of the middle along its own side (127) or the opponent's (128), then C-up with the d-pad out of the ring (129 straight to it, d-pad up). With SPECIAL 127 and 128 go to the taunt into finisher mode (50). Decompiled 2026-11-03 (games/nomercy/src/games/nomercy/src/nm_ai.cpp, from the code and asm)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
 validated = "none"
-gen_sets_modes = ["0 Think", "50 ApronWaitAndTaunt"]
+gen_sets_modes = ["0 Think", "50 TauntForFinisherMode"]
 gen_entered_from = ["ai_decide_both_cage_wall", "ai_decide_cage_wall_vs_ring", "ai_decide_in_ring", "ai_decide_vs_cage_wall"]
 
 [[func]]

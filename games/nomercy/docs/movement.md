@@ -91,7 +91,7 @@ From standing with a d-pad direction held (read 2026-11-02): in the ring, the ne
 - The control stick pushed (in_byte): 0x1C, or 0x1B when holding a weapon.
 - **On the perch (0x0A)** (first pass): it drops any weapon; the corner taunt is move 233 and runs
   `spirit_update` op 5, so a taunt up there turns SPECIAL into finisher mode; R and match_play_stopped
-  manage climbing down; the tag checks (`tag_try_partner`, `illegal_man_leave`) also run there; the
+  manage climbing down; the tag checks (`tag_try_partner`, `apron_partner_start`) also run there; the
   attack is the move `climb_check` picks when the dive starts (states 0x79-0x7D).
 - From the apron: C-down with the d-pad along the apron (0x8014DF6C by ring zone) climbs the corner
   beside it (one corner back when `side_input_check` says so) into 0x0A.

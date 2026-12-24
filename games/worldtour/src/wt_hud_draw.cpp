@@ -6,17 +6,17 @@ namespace wt {
 
 // N64 0x80092A00: binds a texture / palette file pair to a HUD sprite and writes its textured header.
 // - texture_load_bind binds the pair.
-// - tlut_channel_to_ia16 tints its palette (+28) on the given channel.
-// - Writes the textured header into the sprite's two per-frame lists: render mode and combiner at the start of
-//   the list at +16, the TLUT type at the start of the list at +20.
+// - tlut_channel_to_ia16_alpha tints its palette (+28) on the given channel.
+// - Writes render mode and combiner at the start of the sprite's per-frame list (+16), and TLUT type IA16 over the
+//   first command (RGBA16) of its fixed quad list (+20).
 // Revenge: hud_sprite_set_texture (0x800906D8). What differs:
-// - The palette step is the overlay's tlut_channel_to_ia16 (Revenge calls the main-code
-//   hud_palette_strongest_channel).
+// - The palette step is the overlay's tlut_channel_to_ia16_alpha (Revenge calls the main-code
+//   tlut_channel_to_ia16_alpha, 0x80007960).
 // - The commands are F3D (render mode 0xB900031D, Revenge's F3DEX2 0xE200001C).
 // - A third command, G_SETOTHERMODE_H TLUT type IA16, goes into the second list at +20.
 void hud_sprite_set_texture(u32 sprite, s16 texture_file, s16 palette_file, u8 channel) {
     texture_load_bind(sprite, texture_file, palette_file);
-    tlut_channel_to_ia16(mem_u32(sprite + 28), channel);
+    tlut_channel_to_ia16_alpha(mem_u32(sprite + 28), channel);
     u32 list = mem_u32(sprite + 16);
     mem_w32(list, 0xB900031D);  // G_SETOTHERMODE_L (F3D) render mode 0x00504240
     mem_w32(list + 4, 0x00504240);
@@ -145,7 +145,8 @@ void hud_node_build(u32 node) {
     mem_wf32(mem_u32(node + 20) + 32, 100.0f);
 }
 
-// The compiler's inline f32 -> u32 conversion as this game's hud_countout_digit_popup has it (no N64 address of its own; static
+// The compiler's inline f32 -> u32 conversion as this game's hud_countout_digit_popup has it (no N64 address of its
+// own; static
 // here). Rounds toward zero; a value the s32 conversion rejects (>= 2^31, < -2^31, NaN) is converted less 2^31
 // with the top bit set, or gives 0xFFFFFFFF if that fails too; a negative result (v <= -1) gives 0xFFFFFFFF.
 // Unlike Revenge's hud_popup_f32_to_u32, which has no negative case.

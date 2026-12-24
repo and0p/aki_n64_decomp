@@ -6,26 +6,25 @@ namespace wm2000 {
 
 // N64 0x800E9164: hides the HUD panels: sets the hide bit 0x80 in the display word each of four node
 // pointers (0x80156FBC, 0x80156AA4, 0x80157B2C, 0x801575D4, +220 for each of four slots) points at.
-// No Mercy: hud_panels_hide (0x800DFE38). Four nodes a slot, not five (No Mercy's fifth, 0x801551AC, has no
-// counterpart here). By offset from the node arrays the four look like No Mercy's badge (A_BADGE_NODES + 0x14),
-// frame, name and bar nodes, in that order (unchecked).
+// No Mercy: hud_panels_hide (0x800DFE38). Four nodes a slot, not five: the badge (A_BADGE_NODES + 0x14),
+// frame, spirit bar and marker nodes, in that order. No Mercy's name node (0x80155B64) has no counterpart here.
 void hud_panels_hide() {
     for (u32 i = 0; i < 4; i++) {
         u32 display = mem_u32(0x80156FBC + 220 * i);  // A_BADGE_NODES + 0x14 (No Mercy 0x80154B94)
         mem_w32(display, mem_u32(display) | 0x80);
         display = mem_u32(A_FRAME_NODE_DISP + 220 * i);  // No Mercy A_FRAME_NODE_DISP?
         mem_w32(display, mem_u32(display) | 0x80);
-        display = mem_u32(A_BAR_NODE_DISP + 220 * i);  // No Mercy A_NAME_NODE_DISP?
+        display = mem_u32(A_BAR_NODE_DISP + 220 * i);  // the spirit bar (No Mercy A_BAR_NODE_DISP)
         mem_w32(display, mem_u32(display) | 0x80);
-        display = mem_u32(A_MARK_NODE_DISP + 220 * i);  // No Mercy A_BAR_NODE_DISP?
+        display = mem_u32(A_MARK_NODE_DISP + 220 * i);  // the marker (No Mercy 0x801551AC)
         mem_w32(display, mem_u32(display) | 0x80);
     }
 }
 
 // N64 0x800E9C50: slides the entrance title each frame. Its offset is A_TITLE_SLIDE.
 // No Mercy: hud_entrance_tick (0x800E08C4). Both texts are drawn at y 190 (No Mercy draws the second 4 higher,
-// at 186); the first drawn is node 0x80157FB8 (its display word 0x80157FCC is the one hidden first) and the
-// second node 0x801580D0 (A_ENTRANCE_FIXED_NODE_DISP's node), the other way round from No Mercy's names.
+// at 186); the title is drawn first (node 0x80157FB8, its display word 0x80157FCC is the one hidden first) and
+// the fixed text second (node 0x801580D0); No Mercy draws the fixed text first.
 // - No title up (A_ENTRANCE_TITLE < 0): the offset moves toward 110 by 1 + a quarter of the distance; once there
 //   both nodes are hidden (display words 0x80157FCC and A_ENTRANCE_FIXED_NODE_DISP) and the offset set to 110.
 // - A title up: while above 0 it moves by 1 - a quarter of itself (new = pos + 1 - pos / 4).
@@ -66,9 +65,10 @@ void hud_entrance_tick() {
 // N64 0x800E966C: the HUD's per-frame tick (pin count, count-out digits, result message, timed event).
 // No Mercy: hud_counts_tick (0x800E0304). What differs (as VPW2's):
 // - The result message kinds are 0-6 (No Mercy 0-7), the second table is taken under g_match_type 0x400 (No Mercy
-//   0x4000, whose table also maps kinds 0-3 and 5 to one message), and hud_message_show is inline (the message is
+//   0x4000; in both games it maps kinds 0-3 and 5 to one message), and hud_message_show is inline (the message is
 //   queued only when none is playing; no file base is stored).
-// - No Mercy's falls panels (hud_panel_positions / hud_panel_update) are not here; the timed event (step 4) is new.
+// - No Mercy's falls panels (hud_panel_positions / hud_panel_update) are not here; the timed event (step 4) is new,
+//   but never runs: no code found starts it (0x80156A58 is only ever set to -1, by hud_init and here).
 // With the HUD hidden (match_hud_hidden, low byte) it hides the pin count and the count-out digits; otherwise:
 // - Step 1, a pin count up (A_HUD_PIN_COUNT > 0): shows its number and shadow and steps their animation
 //   (hud_name_plate, y 10.0f); when it is over the count is cleared, else the step A_HUD_PIN_STEP counts up.

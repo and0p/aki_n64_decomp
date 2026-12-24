@@ -1,7 +1,7 @@
 # World Tour: in and out of the ring, weapons, the top rope
 
 First pass (2026-10-30), read from the code: `input_c_up`, `input_crowd_weapon`
-(`0x800D84A4`), `state_6F_crowd_weapon`, `state_09_turnbuckle`, the dive picker. Not checked
+(`0x800D84A4`), `state_6F_crowd_weapon_grab`, `state_09_turnbuckle`, the dive picker. Not checked
 against a live match. Walking, running, the apron line and the dives off a run are in
 `movement.md`; the ring-out count in `match_state.md` / `match_end.md`.
 
@@ -51,7 +51,7 @@ one.
   0–1 set `WEAPON_ALT` (`flags_hi` 0x4000), and `HOLDING_WEAPON` (0x2000) is set.
 - 3261/3262 take it (by type), 3263 is the empty-handed version.
 - With a weapon: idle/walk 3245/3246 or 3253/3254, B swings it (states 0x21/0x22, which ignore
-  blocks, `strikes.md`), and `input_strike` / `state_1D` use the weapon branches.
+  blocks, `strikes.md`), and `input_strike` / `state_1D_strike` use the weapon branches.
 
 - **Doing anything else drops it**: `weapon_drop` (`0x800D8094`) runs at the start of
   grapples, runs, R, L, C-up, the turnbuckle climb and the apron moves. The object is detached
@@ -98,12 +98,12 @@ On top (step 4) it sets `flags_hi` 0x40410 and:
 
 - **stick + a button** within the 5 s → slot 149 played on top, then back to waiting on top
   (its hit is applied with the opponent as target; probably a top-rope taunt or pose);
-- **C-up** → tag or come in (`tag_try` / `apron_enter_try`);
+- **C-up** → tag or come in (`tag_try_partner` / `apron_enter_try`);
 - **R** → climb down (3017/3018, or 3360/3361 from the apron side);
 - it is forced down when the match is decided, when an illegal tag partner may not act, or with
   rule 0x04 and the opponent outside.
 
-### The dive itself (`state_5D`, states 0x5D–0x61)
+### The dive itself (`state_5D_turnbuckle_dive_moves256_and257`, states 0x5D–0x61)
 
 1. On top: the heading is aimed at the target (`dive_aim`, using the move's `aim_joint` and
    `dive_pct`; turned round 180° for moves with `flags & 0x10`), the wrestler turns at 136 a
@@ -111,16 +111,16 @@ On top (step 4) it sets `flags_hi` 0x40410 and:
 2. In the air the hit test depends on the dive: lying targets mode 12, carried targets (0x60 /
    0x61) mode 13, standing targets mode 11 (`strikes.md`).
    - A **standing** target that blocks at the right moment (the same 3-frame window as strike
-     counters, or an apron chance roll 15) **catches the dive** (`dive_counter`, `0x800BD684`).
+     counters, or, dazed, a press of R and chance roll 15) **catches the dive** (`dive_counter`, `0x800BD684`).
    - A lying target that is **in a pin or hold** has it broken up (`_unk350 |= 0x10`), the
      dive's version of a save.
-   - A lying target otherwise gets 30 frames added to its time down.
+   - A lying target otherwise gets 30 added to its `count_timer` (+0x14), not to its time down.
 3. Landing:
    - **missed** a lying target → the crash part (move part 3);
    - hit → the target goes to 0x50 (knocked down by a dive), credited to the diver;
    - **0x5F (the across-the-body special dive) hit on the current opponent → straight into a
      pin** (states 0x31 / 0x32);
-   - a target that waited for the dive (`wait_for_diver`) is pinned to the mat in state 0x28.
+   - a target that waited for the dive (`wait_for_diver`) rolls clear (state 0x28 step 5) and the diver crashes.
 
 While someone dives at a downed wrestler, that wrestler does not get up (`wait_for_diver`,
 `knockdown.md`).
@@ -138,8 +138,9 @@ While someone dives at a downed wrestler, that wrestler does not get up (`wait_f
     12, high flyers 12) × constants is at least the distance; the horizontal speed is the
     distance over the flight time.
   - `dive_value` is a signed 6-bit field (sign-extended by `move_record_unpack`), so 52–62 are
-    **−12 to −2**: the spirit a diver loses when the dive misses and they land lying (state
-    0x5D step 6, after hitting themselves with generic move 36).
+    **−12 to −2**. Its two readers run after a generic move has replaced the parameters (35 in
+    `dive_crash`; 36 in state 0x5D step 6, when the lying target evaded, its state 0x28 step 5), so the spirit a
+    crashed diver gets is the generic move's value, not the dive's own.
 - What the 4 weapon types are. On a drop, `weapon_model_set` rebuilds the dropped object from one of
   three model lists filled at run time (`0x800EBBF0`, `0x800EBC48`, `0x800EBCC8`), so the
   models are only visible in RAM.

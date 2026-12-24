@@ -130,6 +130,7 @@ f32 sinf_n64(f32 x) {
 // No Mercy: atanf (0x800054E0). The comparisons against +-1 are f32 (c.lt.s) and the second is only tried when the
 // first fails; each term's k^2 and 2k + 1 are integers converted to f32 (No Mercy steps an f32 n by 1.0 in f64 and
 // builds n + n + 1.0f); same values for every k here. Named atanf_n64 (as No Mercy's) to stay clear of <cmath>'s atanf.
+// Revenge: func_80003920 (0x80003920).
 f32 atanf_n64(f32 x) {
     s32 fold = 0;
     if (1.0f < x) {
@@ -156,6 +157,7 @@ f32 atanf_n64(f32 x) {
 // N64 0x80005208: atan2f(x, z) as the game uses it: the angle of (x, z) measured from +z. x == 0: 0 for z >= 0, else
 // pi (f32 0x40490FDB at 0x80033F30); x >= 0: pi / 2 - atanf(z / x); x < 0: -(atanf(z / x) + pi / 2), in f64.
 // No Mercy: atan2f (0x800055D8). The tests are f32 compares (No Mercy's are f64); same results.
+// Revenge: atan2f_n64 (0x80003A3C).
 f32 atan2f_n64(f32 x, f32 z) {
     if (x == 0.0f)
         return 0.0f <= z ? 0.0f : 3.14159274f;  // 0x40490FDB at 0x80033F30
@@ -205,6 +207,7 @@ void nullsub_13() {
 // (the asm sets the FPU to round-to-zero for the cvt.w.d). pi is the f64 at 0x800E7E58; 2048.0 is built inline.
 // (Revenge's float_to_angle (0x800D35F4) is the same conversion with one multiply by 4096 / 2pi: a missed pairing,
 // but the rounding differs.)
+// Revenge: float_to_angle (0x800D35F4).
 s32 float_to_angle(f32 radians) {
     return (s32)((f64)radians / 3.141592653589793 * 2048.0);
 }
@@ -220,6 +223,7 @@ void vec_sub(const Vec3 *a, const Vec3 *b, Vec3 *out) {
 // N64 0x8009FA2C: the length (vec2_len) and 12-bit angle (vec_xz_angle) of the vector (x, z), into *distance and
 // *angle.
 // (Revenge's vec_to_polar (0x800D3744), which inlines both: a missed pairing.)
+// Revenge: vec_to_polar (0x800D3744).
 void vec_to_polar(f32 x, f32 z, f32 *distance, s32 *angle) {
     *distance = vec2_len(x, z);
     *angle = vec_xz_angle(x, z);
@@ -256,10 +260,11 @@ f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
     return record.distance;
 }
 
-// N64 0x8009FC64: the distance in the x / y plane (not x / z, despite the name) from `from` to `to`, returned;
+// N64 0x8009FC64: the distance in the x / y plane from `from` to `to`, returned;
 // when `out` is not null it gets the record {dx, dy, distance, angle (s32, 4096 a turn)}. All of from / to is
 // read before `out` is written.
 // (Revenge's vec_xy_dist_angle (0x800D39C4), which inlines sqrt and atan2: a missed pairing.)
+// Revenge: vec_xy_dist_angle (0x800D39C4).
 f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out) {
     struct {
         f32 dx;
@@ -279,6 +284,7 @@ f32 vec_xy_dist_angle(Vec3 *from, Vec3 *to, void *out) {
 // record {distance, dy, dz, angle (of (dy, dz), 4096 a turn)}. All of from / to is read before `out` is written,
 // so `out` may be `to`.
 // (Revenge's vec_yz_dist_angle (0x800D3A74): a missed pairing.)
+// Revenge: vec_yz_dist_angle (0x800D3A74).
 f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
     struct {
         f32 distance;
@@ -296,8 +302,7 @@ f32 vec_yz_dist_angle(Vec3 *from, Vec3 *to, void *out) {
 
 // N64 0x8009FE04: whether `to` is within `radius` of `from` in x / z (distance <= radius); `out` gets
 // vec_xz_dist_angle's record when not null.
-// Revenge: dist_between (0x800D9DD4) is not the same function (it takes two wrestlers, uses their point_120 and
-// a fixed 100 with a strict <); no generic counterpart found.
+// Revenge: point_in_reach (0x800D3B24), which inlines the distance and angle; same test and record.
 s32 xz_within(Vec3 *from, Vec3 *to, f32 radius, void *out) {
     if (vec_xz_dist_angle(from, to, out) <= radius)
         return 1;
@@ -306,6 +311,7 @@ s32 xz_within(Vec3 *from, Vec3 *to, f32 radius, void *out) {
 
 // N64 0x8009FE78: whether `to` is within `radius` of `from` in the x / y plane (vec_xy_dist_angle <= radius);
 // `out` gets vec_xy_dist_angle's record when not null. The x / y twin of xz_within (0x8009FE04).
+// Revenge: point_in_reach_xy (0x800D3BF8).
 s32 point_in_reach_xy(Vec3 *from, Vec3 *to, f32 radius, void *out) {
     if (vec_xy_dist_angle(from, to, out) <= radius)
         return 1;

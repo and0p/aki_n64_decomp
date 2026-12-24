@@ -7,6 +7,7 @@ name = "node_display_append"
 proto = "u32 node_display_append(u32 node)"
 desc = "Allocates a display record for a node (record +4 = node) and appends it at the end of the node's record chain (first record at node +20, linked by +8), returning it; the node must already have a record."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000160C, method = "decompiled against it (games/worldtour/src/wt_main_boot.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_boot.cpp"
 decompiled = "full"
@@ -15,8 +16,9 @@ decompiled = "full"
 addr = 0x800020EC
 name = "view_x_less"
 proto = "s32 view_x_less(const f32 *a, const f32 *b)"
-desc = "Host-pointer overload of view_x_less for barrier_update's stack vectors: the same x' / (z' + 1000) left-of test through the view matrix 0x80042C80."
+desc = "Returns 1 when point a projects left of point b through the view-projection matrix 0x80042C80: x' / (z' + 1000) of each. Called by barrier_update with two stack vectors (the C++ also has an RDRAM-address overload)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80001CA0, method = "decompiled against it (games/worldtour/src/wt_main_ropes.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_ropes.cpp"
 decompiled = "full"
@@ -27,6 +29,7 @@ name = "scene_depth_sort"
 proto = "void scene_depth_sort(s32 mode)"
 desc = "Computes every display record's sort key (+40: bias x 1024, plus projected depth x 1024 and screen distance for visible nodes), then sorts the draw list at 0x80041060 by key, largest first. mode != 0 does a full insertion sort and 0 one bubble pass. match_draw calls it with 1. This one function does the work of No Mercy's scene_depth_update and scene_nodes_sort."
 status = "likely"
+pair = { game = "revenge", addr = 0x80001EA8, method = "decompiled against it (games/worldtour/src/wt_main_scene.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_scene.cpp"
 decompiled = "full"
@@ -47,6 +50,7 @@ name = "music_song_start"
 proto = "s32 music_song_start(s32 song)"
 desc = "Starts song `song` from the song table at *0x80044F2C: DMAs it into the sequence buffer, then alCSeqNew, alCSPSetSeq, applies the music volume and alCSPPlay. Records the current and last song and returns the song, or -1 when it is out of range. Same role as No Mercy's music_song_start, but through libaudio's compressed sequence player and with a song index instead of a libmus record."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000337C, method = "decompiled against it (games/worldtour/src/wt_main_gfx_audio.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_gfx_audio.cpp"
 decompiled = "full"
@@ -57,6 +61,7 @@ name = "music_stop"
 proto = "void music_stop()"
 desc = "Stops the music: alCSPStop on the sequence player 0x80044F58 when its state is playing (1). There is no fade speed, unlike No Mercy's music_stop."
 status = "likely"
+pair = { game = "revenge", addr = 0x800033C0, method = "decompiled against it (games/worldtour/src/wt_main_gfx_audio.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_gfx_audio.cpp"
 decompiled = "full"
@@ -67,6 +72,7 @@ name = "music_seq_state"
 proto = "s32 music_seq_state()"
 desc = "Returns the music sequence player's libaudio state (alCSPGetState on 0x80044F58; 1 = playing). music_update treats nonzero as still playing."
 status = "likely"
+pair = { game = "revenge", addr = 0x800033F8, method = "decompiled against it (games/worldtour/src/wt_main_gfx_audio.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_gfx_audio.cpp"
 decompiled = "full"
@@ -77,6 +83,7 @@ name = "music_volume_set"
 proto = "void music_volume_set(s8 volume)"
 desc = "Sets the music volume (s8 at 0x8002D2D4) and applies it to the sequence player; a negative volume is ignored. Used by the music fade (music_update), the pause menu and match setup."
 status = "likely"
+pair = { game = "revenge", addr = 0x80003418, method = "decompiled against it (games/worldtour/src/wt_main_gfx_audio.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_gfx_audio.cpp"
 decompiled = "full"
@@ -95,7 +102,7 @@ decompiled = "full"
 addr = 0x80004180
 name = "sound_release_send"
 proto = "void sound_release_send(s16 msg)"
-desc = "Posts a released sound id to the message queue at 0x80047798 (osSendMesg, blocking), so the queue's owner can free it. voice_sound_release is the only caller."
+desc = "Posts a released sound id to the message queue at 0x80047798 (osSendMesg, blocking), so the thread that reads it (func_80004078) can stop and free the sound. voice_sound_release is the only caller."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
@@ -115,7 +122,7 @@ decompiled = "full"
 addr = 0x800041E4
 name = "voice_sound_alloc"
 proto = "void voice_sound_alloc(u32 voice, s32 sound)"
-desc = "When `sound` is in the bank and the voice is empty, allocates the sound on the sound player 0x800450D8 (alSndpAllocate) and stores the id in the voice; -1 when none is free. Used by sfx_play and the hand / crowd sound players."
+desc = "When `sound` is in the bank and the voice is empty, allocates the sound on the sound player 0x800450D8 (alSndpAllocate) and stores the id in the voice; -1 when none is free. Used by sfx_play, func_8000D77C, crowd_sfx_play and sfx_play_slot."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
@@ -167,6 +174,7 @@ name = "sfx_master_volume_set"
 proto = "void sfx_master_volume_set(s8 value)"
 desc = "Sets the master sound-effect volume (s8 at 0x8002D2D8, read by voice_params_apply); a negative value is ignored. Match setup sets it from the option byte 0x8006201B. Same role as No Mercy's sfx_master_volume_set, without the library call."
 status = "likely"
+pair = { game = "revenge", addr = 0x80003478, method = "decompiled against it (games/worldtour/src/wt_main_gfx_audio.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_gfx_audio.cpp"
 decompiled = "full"
@@ -174,9 +182,10 @@ decompiled = "full"
 [[func]]
 addr = 0x80005874
 name = "pads_read_mask_set"
-proto = "void pads_read_mask_set(s32 mode)"
+proto = "void pads_read_mask_set(s32 value)"
 desc = "Sets the requested controller read mask (0x80047B11), which pads_read copies into the active read mask; match setup passes 15 (all four ports)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80004240, method = "decompiled against it (games/worldtour/src/wt_main_pads.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_pads.cpp"
 decompiled = "full"
@@ -187,6 +196,7 @@ name = "rumble_reset"
 proto = "void rumble_reset(s32 mode)"
 desc = "Resets all four ports' rumble: no request, re-init flag = mode, state -1 (so pads_read sends stop commands). Same as No Mercy's rumble_reset."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000440C, method = "decompiled against it (games/worldtour/src/wt_main_pads.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_pads.cpp"
 decompiled = "full"
@@ -217,6 +227,7 @@ name = "node_setup_part"
 proto = "void node_setup_part(u32 node, u32 part, s16 mesh, u32 a3, u32 a4, u32 a5)"
 desc = "Loads mesh file `mesh` into `part` and hangs it on `node` (node_attach_part with a3/a4/a5 as node +0/+4/+8: parent, child, sibling); used by the wrestler model and arena builders."
 status = "likely"
+pair = { game = "revenge", addr = 0x80004BA8, method = "decompiled against it (games/worldtour/src/wt_main_textures.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_textures.cpp"
 decompiled = "full"
@@ -224,9 +235,10 @@ decompiled = "full"
 [[func]]
 addr = 0x80006478
 name = "texture_load"
-proto = "void texture_load(u32 node, s16 tex, s16 pal)"
+proto = "void texture_load(u32 part, s16 tex, s16 pal)"
 desc = "Loads a texture file into a fresh heap buffer at node +24 and a palette file into one at node +28 (each when its id is nonzero), freeing any old buffer first. No Mercy's version reuses large-enough buffers and can grey the palette."
 status = "likely"
+pair = { game = "revenge", addr = 0x80004E08, method = "decompiled against it (games/worldtour/src/wt_main_textures.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_textures.cpp"
 decompiled = "full"
@@ -247,6 +259,7 @@ name = "vec3_set"
 proto = "void vec3_set(u32 out, f32 x, f32 y, f32 z)"
 desc = "Stores x, y, z as three floats at `out`. match_setup uses it to set the match light position."
 status = "likely"
+pair = { game = "revenge", addr = 0x800056F4, method = "decompiled against it (games/worldtour/src/wt_main_cam_material.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_cam_material.cpp"
 decompiled = "full"
@@ -257,6 +270,7 @@ name = "tex_mirror_x"
 proto = "void tex_mirror_x(u32 tex)"
 desc = "Mirrors a CI4 / CI8 texture left to right in place, row by row through a heap buffer (4-bit rows have each byte's nibbles swapped)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80006E7C, method = "decompiled against it (games/worldtour/src/wt_main_texdl.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_texdl.cpp"
 decompiled = "full"
@@ -297,6 +311,7 @@ name = "anim_system_free"
 proto = "void anim_system_free()"
 desc = "Tears down the animation system: frees the metadata (anim_table_free), the four slots' stream buffers and the animation header table, and clears the header pointer. Unlike No Mercy there is no keyframe-DMA wait and no morph buffers. A source bug zeroes g_anim_stream[0] +0 instead of the buffer pointers."
 status = "likely"
+pair = { game = "revenge", addr = 0x80008AF0, method = "decompiled against it (games/worldtour/src/wt_main_anim_setup.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_anim_setup.cpp"
 decompiled = "full"
@@ -307,6 +322,7 @@ name = "model_scale_apply"
 proto = "void model_scale_apply(s16 slot)"
 desc = "Sets model slot `slot`'s animation-stream scale matrix (g_anim_stream[slot] +0x18) to a uniform scale by the slot's body scale (model_size_scale)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80008C94, method = "decompiled against it (games/worldtour/src/wt_main_anim_setup.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_anim_setup.cpp"
 decompiled = "full"
@@ -317,6 +333,7 @@ name = "ropes_release_all"
 proto = "void ropes_release_all(s16 slot)"
 desc = "Makes every limb (0-7) of model slot `slot` let go of its rope (rope_release on each)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000B2B8, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
@@ -327,6 +344,7 @@ name = "model_size_scale"
 proto = "f32 model_size_scale(s16 slot)"
 desc = "Model slot `slot`'s body scale: bits 12-14 of the first s16 of the loaded wrestler's costume record index the f32 table 0x8002E5B0 (1.0, 0.98, 1.02, 1.04, 1.03). No Mercy computes it from a 0-255 size instead."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000B370, method = "decompiled against it (games/worldtour/src/wt_main_anim_setup.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_anim_setup.cpp"
 decompiled = "full"
@@ -335,8 +353,9 @@ decompiled = "full"
 addr = 0x8000B950
 name = "costume_count"
 proto = "s16 costume_count(s32 roster)"
-desc = "The number of costumes for roster entry `roster` (group << 8 | index + 1): the length of its 0-terminated list in g_costume_tables. model_load and model_reload clamp the costume to it."
+desc = "The number of costumes for roster entry `roster` (group << 8 | index + 1): the length of its 0-terminated list in g_costume_tables. wrestler_model_load and model_reload clamp the costume to it."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000B41C, method = "decompiled against it (games/worldtour/src/wt_main_models.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
@@ -345,7 +364,7 @@ decompiled = "full"
 addr = 0x8000B9D0
 name = "costume_variant_count"
 proto = "s32 costume_variant_count(s32 arg)"
-desc = "Always returns 0 (an emptied function). model_load and model_reload clamp their fourth argument (the variant at 0x800574D8) to it, so the variant is always 0."
+desc = "Always returns 0 (an emptied function). wrestler_model_load and model_reload clamp their fourth argument (the variant at 0x800574D8) to it, so the variant is always 0."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
@@ -353,19 +372,21 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8000BA20
-name = "model_alt_look_apply"
-proto = "void model_alt_look_apply(s16 slot)"
-desc = "When model slot `slot` has an alternate face loaded (byte 0x800574E0[slot], set by model_load_textures from the head record's +20/+18 texture and palette), copies that saved texture (0x808 bytes) and palette (0x200 bytes) at 0x80051630[slot] over mesh part 5's +0x18 / +0x1C buffers. Used for the AltLook (power-out) look: the hold code when a held wrestler powers up, and state 0x00 when flags_hi AltLook is set."
+name = "torn_mask_apply"
+proto = "void torn_mask_apply(s16 slot)"
+desc = "When model slot `slot` has an alternate face loaded (byte 0x800574E0[slot], set by model_load_textures from the head record's +20/+18 texture and palette), copies that saved texture (0x808 bytes) and palette (0x200 bytes) at 0x80051630[slot] over mesh part 5's +0x18 / +0x1C buffers. The second face is the same mask torn open (for the two Stings the face paint rubbed off). Called when a hold tears the mask and by state 0x00 when flags_hi 0x8000 is set."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000B728, method = "decompiled against it (games/worldtour/src/wt_main_model_tex.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_model_tex.cpp"
 decompiled = "full"
+notes = "Renamed from model_alt_look_apply (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x8000BB24
 name = "model_load_nop"
 proto = "void model_load_nop(s16 slot, s8 a1, s8 a2, s8 a3)"
-desc = "Does nothing: model_load and model_reload pass it the slot and their three trailing byte arguments, and it only spills them. It is probably the stub of a removed appearance step."
+desc = "Does nothing: wrestler_model_load and model_reload pass it the slot and their three trailing byte arguments, and it only spills them. It is probably the stub of a removed appearance step."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
@@ -374,9 +395,10 @@ decompiled = "full"
 [[func]]
 addr = 0x8000BB54
 name = "texture_load_bind_s16"
-proto = "void texture_load_bind_s16(u32 node, s16 a1, s16 a2, s16 a3, s32 a4)"
-desc = "A texture_load_bind wrapper for model parts: binds texture a1 / palette a2 to the node. It ignores the slot and part number that model_load_textures also passes."
+proto = "void texture_load_bind_s16(u32 part, s16 a1, s16 a2, s16 a3, s32 a4)"
+desc = "A texture_load_bind wrapper for model parts: binds texture a1 / palette a2 to the mesh part record. It ignores the slot and part number that model_load_textures also passes."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000BC78, method = "decompiled against it (games/worldtour/src/wt_main_models.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
@@ -395,8 +417,9 @@ decompiled = "full"
 addr = 0x8000CD08
 name = "model_reload"
 proto = "void model_reload(s16 slot, s16 roster, s16 costume, s16 a3, s8 a4, s8 a5, s8 a6)"
-desc = "Reloads model slot `slot` with a new roster entry / costume / variant into the nodes it already has: records them like model_load, frees the slot's 23 heap blocks and its parts, then rebuilds nodes and part bounds and resets the animation stream scale (model_scale_apply). Textures are not loaded (model_reload_textures does that, one half per call); used by the scripted scenes in wt_main_models.cpp."
+desc = "Reloads model slot `slot` with a new roster entry / costume / variant into the nodes it already has: records them like wrestler_model_load, frees the slot's 23 heap blocks and its parts, then rebuilds nodes and part bounds and resets the animation stream scale (model_scale_apply). Textures are not loaded (model_reload_textures does that, one half per call); used by the scripted scenes (scripted_cutscene_run)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000CFD4, method = "decompiled against it (games/worldtour/src/wt_main_models.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
@@ -407,6 +430,7 @@ name = "model_reload_textures"
 proto = "void model_reload_textures(s16 slot, s16 half)"
 desc = "Loads one half (0 or 1) of model slot `slot`'s textures: a wrapper around model_load_textures(slot, half). Always called right after model_reload, once per half."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000D210, method = "decompiled against it (games/worldtour/src/wt_main_models.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
@@ -415,7 +439,7 @@ decompiled = "full"
 addr = 0x8000D66C
 name = "sound_voice_setup"
 proto = "void sound_voice_setup(u32 voice, s16 sound, u8 volume, u8 pitch)"
-desc = "Fills a 12-byte sound voice record for `sound`: +2 volume = first byte arg / 100 x the master sound volume (capped 32767), +4 pitch = the sound's base pitch (table 0x8002D4B4) x second byte arg / 100, pan 64 at +8, +9 = 0, +10 = 5. Used by sfx_play, crowd_sound_play and sound_play_event between allocating and starting a voice."
+desc = "Fills a 12-byte sound voice record for `sound`: +2 volume = first byte arg / 100 x the base volume 0x8002D2D0 (capped 32767), +4 pitch = the sound's base pitch (table 0x8002D4B4) x second byte arg / 100, pan 64 at +8, +9 = 0, +10 = 5. Used by sfx_play, crowd_sfx_play and sfx_play_slot between allocating and starting a voice."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
@@ -425,8 +449,9 @@ decompiled = "full"
 addr = 0x8000DCBC
 name = "crowd_sound_stop_last"
 proto = "void crowd_sound_stop_last(s32 value)"
-desc = "Stops the most recently started crowd voice: walks crowd_sound_play's three-voice ring (index 0x80057488) backwards from the current index to the first voice with a nonzero volume and stops it (voice_stop). The argument is unused; the scene endings call it to cut crowd sounds."
+desc = "Stops the most recently started crowd voice: walks crowd_sfx_play's three-voice ring (index 0x80057488) backwards from the current index to the first voice with a nonzero volume and stops it (voice_stop). The argument is unused; the scene endings call it to cut crowd sounds."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000E09C, method = "decompiled against it (games/worldtour/src/wt_main_hands_sfx.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
 decompiled = "full"
@@ -435,7 +460,7 @@ decompiled = "full"
 addr = 0x8000DD24
 name = "slot_voices_init"
 proto = "void slot_voices_init(s16 slot)"
-desc = "Initialises wrestler slot `slot`'s three sound voice records (0x800573C0 + 40 x slot + 4, the ones sound_play_event rotates through) with voice_init and zeroes the slot's current-voice index. Called at the end of model_load."
+desc = "Initialises wrestler slot `slot`'s three sound voice records (0x800573C0 + 40 x slot + 4, the ones sfx_play_slot rotates through) with voice_init and zeroes the slot's current-voice index. Called at the end of wrestler_model_load."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
@@ -465,8 +490,9 @@ decompiled = "full"
 addr = 0x8000E218
 name = "music_update"
 proto = "void music_update(s16 track, s16 fade)"
-desc = "The per-frame music player: called every frame with the wanted track (0-19, 0 silence) and fade steps; on a change it fades the playing sequence down from the option volume and stops it below 27, then starts sequence track - 1. Much simpler than No Mercy's music_update (no banks, streams, cross-fades or level argument)."
+desc = "The per-frame music player: called every frame with the wanted track (0-19, 0 silence) and fade steps; on a change it fades the playing sequence down from the current volume and stops it below 27, then starts sequence track - 1. Much simpler than No Mercy's music_update (no banks, streams, cross-fades or level argument)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000E55C, method = "decompiled against it (games/worldtour/src/wt_main_music.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_music.cpp"
 decompiled = "full"
@@ -475,8 +501,9 @@ decompiled = "full"
 addr = 0x8000E3BC
 name = "rumble_patterns_clear"
 proto = "void rumble_patterns_clear()"
-desc = "Clears the four pads' rumble patterns (0x80057658, 4 bytes each) and the per-slot byte at 0x80057668 (which sound_play_event reads as player-controlled). Called from match_setup."
+desc = "Clears the four pads' rumble patterns (0x80057658, 4 bytes each) and the per-slot byte at 0x80057668 (which sfx_play_slot reads as player-controlled). Called from match_setup."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000E644, method = "decompiled against it (games/worldtour/src/wt_main_music.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_music.cpp"
 decompiled = "full"
@@ -495,8 +522,9 @@ decompiled = "full"
 addr = 0x80010F74
 name = "barrier_update"
 proto = "void barrier_update()"
-desc = "For each of the four ring sides, tests the two apron corners (+-280, 0, +-280) with the projected-depth comparison view_x_less and stores 5 or 0 in 0x80058810[side]; weapons_draw and shadow_node_place read the result to pick a draw mode. Corners are built on the stack instead of read from tables."
+desc = "For each side of the 280 square, by diagonal quadrant of the drawn position (world x negated: 0 +x, 1 +z, 2 -z, 3 -x; not ring_side numbers), tests its two corners (+-280, 0, +-280) with view_x_less (is the first left of the second on screen) and stores 5 or 0 in 0x80058810[quadrant]; weapons_draw and node_draw_mode_pick read the result to pick a draw mode. Corners are built on the stack instead of read from tables."
 status = "likely"
+pair = { game = "revenge", addr = 0x80011334, method = "decompiled against it (games/worldtour/src/wt_main_ropes.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_ropes.cpp"
 decompiled = "full"
@@ -505,8 +533,9 @@ decompiled = "full"
 addr = 0x80013950
 name = "mtx_mul_point"
 proto = "void mtx_mul_point(u32 mtx, f32 x, f32 y, f32 z, u32 out_x, u32 out_y, u32 out_z)"
-desc = "Same transform with the outputs at RDRAM addresses (node and bone records, weapon and shadow points)."
+desc = "Transforms the point (x, y, z, 1) by a row-major matrix with the translation in row 3 and writes x, y, z to three output addresses (node and bone records, weapon and shadow points; a C++ overload takes host pointers)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8001B3EC, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
@@ -517,6 +546,7 @@ name = "mtx_scale"
 proto = "void mtx_scale(f32 *m, f32 x, f32 y, f32 z)"
 desc = "Builds a scale matrix (guScaleF): the identity with (x, y, z) on the diagonal, into a host matrix. Stores 1.0 into m[15] again, with no effect."
 status = "likely"
+pair = { game = "revenge", addr = 0x8001BE70, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
@@ -567,6 +597,7 @@ name = "glyph_width"
 proto = "s32 glyph_width(u32 ch, u32 kind)"
 desc = "The advance in pixels of the char at `ch`: 24 / 14 fixed-width (kind 0x80), else from the glyph header (big: right - left + 1; small: header nibbles, 4 when right < left or no glyph)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80028E28, method = "decompiled against it (games/worldtour/src/wt_main_text.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_text.cpp"
 decompiled = "full"
@@ -595,8 +626,9 @@ decompiled = "full"
 addr = 0x8002779C
 name = "text_measure"
 proto = "void text_measure(u32 text, u32 kind)"
-desc = "Measures a text record's string for its bitmap: walks chars and the newline, '#', '$', '@', '<', '>', '{', '}' codes to get the widest line and height, then sets +14 height, +16 width, +12 pitch (16-aligned) and +8 bitmap bytes. Called by text_load before allocating the bitmap."
+desc = "Measures a text record's string for its bitmap: walks chars and the newline, '#', '$', '@', '<', '>', '{', '}' codes to get the widest line and height, then sets +14 height, +16 width, +12 pitch (16-aligned) and +8 bitmap bytes. Called by text_create before allocating the bitmap."
 status = "likely"
+pair = { game = "revenge", addr = 0x80028F3C, method = "decompiled against it (games/worldtour/src/wt_main_text.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_text.cpp"
 decompiled = "full"
@@ -617,6 +649,7 @@ name = "glyph_draw"
 proto = "s32 glyph_draw(u32 ch, u32 bitmap, s32 x, s32 y, s32 pitch, u32 kind)"
 desc = "Draws the glyph of the char at `ch` into a 4-bit text bitmap at (x, y), plotting where the glyph bit is clear with text_color_nibble's ink; kind 0x10 mirrors; returns the advance."
 status = "likely"
+pair = { game = "revenge", addr = 0x800291C0, method = "decompiled against it (games/worldtour/src/wt_main_text.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_text.cpp"
 decompiled = "full"
@@ -645,8 +678,9 @@ decompiled = "full"
 addr = 0x80027F00
 name = "text_render"
 proto = "void text_render(u32 text, u32 kind)"
-desc = "Draws a text's string into its zeroed 4-bit bitmap, handling newline, '#' gaps, '$' big digits, '@' colour, '<' '>' '{' '}' draw toggles and 1/2-byte glyphs; kind 0x10 right to left, 0x20 bottom up. Called by text_load after the bitmap is allocated."
+desc = "Draws a text's string into its zeroed 4-bit bitmap, handling newline, '#' gaps, '$' big digits, '@' colour, '<' '>' '{' '}' draw toggles and 1/2-byte glyphs; kind 0x10 right to left, 0x20 bottom up. Called by text_create after the bitmap is allocated."
 status = "likely"
+pair = { game = "revenge", addr = 0x800295B4, method = "decompiled against it (games/worldtour/src/wt_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_text_objects.cpp"
 decompiled = "full"
@@ -657,6 +691,7 @@ name = "text_outline_edge"
 proto = "u32 text_outline_edge(u32 text, s32 x, s32 y, u32 cur)"
 desc = "For bitmap byte (x, y), counts neighbours at or above a threshold colour: +16 per qualifying neighbour of an empty left pixel, +1 per neighbour of an empty right pixel. Used by the thicken pass (threshold 0xFF) and the outline pass (0x22)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80029868, method = "decompiled against it (games/worldtour/src/wt_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_text_objects.cpp"
 decompiled = "full"
@@ -685,8 +720,9 @@ decompiled = "full"
 addr = 0x8002849C
 name = "number_format"
 proto = "u32 number_format(u32 out, u32 value, u32 flags)"
-desc = "Writes a 20-bit signed number as text at `out` (with a decimal point in tenths mode and a unit suffix for flags & 0xF000) and returns the end. text_load uses it for number texts (bit 30)."
+desc = "Writes a 20-bit signed number as text at `out` (with a decimal point in tenths mode and a unit suffix for flags & 0xF000) and returns the end. text_create uses it for number texts (bit 30)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80029A24, method = "decompiled against it (games/worldtour/src/wt_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_text_objects.cpp"
 decompiled = "full"
@@ -695,8 +731,9 @@ decompiled = "full"
 addr = 0x800287EC
 name = "text_thicken"
 proto = "void text_thicken(u32 text)"
-desc = "Pass for text_load kind & 2: every empty bitmap pixel with three or more full-ink (15) neighbours (text_outline_edge, threshold 0xFF) gets colour 3, in place, filling notches in the ink."
+desc = "Pass for text_create kind & 2: every empty bitmap pixel with three or more full-ink (15) neighbours (text_outline_edge, threshold 0xFF) gets colour 3, in place, filling notches in the ink."
 status = "likely"
+pair = { game = "revenge", addr = 0x80029E94, method = "decompiled against it (games/worldtour/src/wt_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_text_objects.cpp"
 decompiled = "full"
@@ -705,8 +742,9 @@ decompiled = "full"
 addr = 0x8002891C
 name = "text_italic"
 proto = "void text_italic(u32 text, u32 kind)"
-desc = "Italics for text_load kind & 1: shifts each bitmap row right in place by (line height - row in line - 1) / 4 pixels so each line leans right, clearing the uncovered bytes. Every row (no margin)."
+desc = "Italics for text_create kind & 1: shifts each bitmap row right in place by (line height - row in line - 1) / 4 pixels so each line leans right, clearing the uncovered bytes. Every row (no margin)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80029FFC, method = "decompiled against it (games/worldtour/src/wt_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_text_objects.cpp"
 decompiled = "full"
@@ -715,7 +753,7 @@ decompiled = "full"
 addr = 0x80028B1C
 name = "text_bold"
 proto = "void text_bold(u32 text)"
-desc = "Bold pass for text_load kind & 4: walking the bitmap bytes in order, an empty right pixel whose next byte's left pixel is full ink (15) becomes 15, then an empty left pixel whose right pixel is 15 becomes 15 (not in a row's first byte), so full ink spreads one pixel left (two across a byte boundary)."
+desc = "Bold pass for text_create kind & 4: walking the bitmap bytes in order, an empty right pixel whose next byte's left pixel is full ink (15) becomes 15, then an empty left pixel whose right pixel is 15 becomes 15 (not in a row's first byte), so full ink spreads one pixel left (two across a byte boundary)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_text_objects.cpp"
@@ -725,8 +763,9 @@ decompiled = "full"
 addr = 0x80028BF8
 name = "text_outline_pass"
 proto = "void text_outline_pass(u32 text)"
-desc = "Outline pass of a text bitmap (text_load kind & 8): every empty pixel with a neighbour of colour 2 or more gets colour 1, in place. No Mercy's text_outline_pass works through a scratch copy with a caller-given colour."
+desc = "Outline pass of a text bitmap (text_create kind & 8): every empty pixel with a neighbour of colour 2 or more gets colour 1, in place. No Mercy's text_outline_pass works through a scratch copy with a caller-given colour."
 status = "likely"
+pair = { game = "revenge", addr = 0x8002A1C4, method = "decompiled against it (games/worldtour/src/wt_main_text_objects.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_text_objects.cpp"
 decompiled = "full"
@@ -747,6 +786,7 @@ name = "texts_init"
 proto = "void texts_init()"
 desc = "Sets up the text system for the HUD: allocates the 128-record text pool and the 2176-byte string buffer pool, loads archive files 1 and 2 into heap buffers, and clears the records. Called by hud_init; No Mercy's texts_init loads four glyph files into fixed buffers instead."
 status = "likely"
+pair = { game = "revenge", addr = 0x8002AA28, method = "decompiled against it (games/worldtour/src/wt_main_attires.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_attires.cpp"
 decompiled = "full"
@@ -777,6 +817,7 @@ name = "roster_record"
 proto = "u32 roster_record(s32 id)"
 desc = "The roster record for an id: the record pointer roster_group_find locates, or the default record at 0x8003734C when the id is not found."
 status = "likely"
+pair = { game = "revenge", addr = 0x8002B5AC, method = "decompiled against it (games/worldtour/src/wt_main_attires.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_attires.cpp"
 decompiled = "full"
@@ -787,6 +828,7 @@ name = "roster_name_text"
 proto = "u32 roster_name_text(s32 roster, u32 costume)"
 desc = "The name string (record word +8) of a roster id's record; the costume argument is ignored. Used by hud_names_init for the name plates."
 status = "likely"
+pair = { game = "revenge", addr = 0x8002AD04, method = "decompiled against it (games/worldtour/src/wt_main_attires.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_attires.cpp"
 decompiled = "full"
@@ -797,6 +839,7 @@ name = "roster_name_text_b"
 proto = "u32 roster_name_text_b(u32 roster, u32 extra)"
 desc = "Same code as roster_name_text (the record's +8 name string for a roster id, second argument unused); the duplicate results_name_text calls."
 status = "likely"
+pair = { game = "revenge", addr = 0x8002AD34, method = "decompiled against it (games/worldtour/src/wt_main_attires.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_attires.cpp"
 decompiled = "full"

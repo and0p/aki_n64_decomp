@@ -1,5 +1,5 @@
-// rv_main_mesh_tex.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_mesh_tex.cpp; checked against the
-// machine code only.
+// rv_main_mesh_tex.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_mesh_tex.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -12,11 +12,11 @@ void sprite_flip_x(u32 sprite) {
 }
 
 // N64 0x8000520C: frees a node's buffers when `rec` is loaded (byte +0, cleared here): node +16 (heap_free, then 0),
-// node_attach_display(node, 0); then each of rec +12 / +16 / +20 freed unless rec +40 is set (shared buffers) and
+// node_attach_display(node, 0); then each of rec +12 / +16 / +20 freed unless rec +40 (their pool) is set, and
 // zeroed either way; then +24 and +28 freed when set and zeroed.
 // No Mercy: node_buffers_free (0x8000D3F8). No single-block case (No Mercy frees rec +16 as one block holding
-// +16..+28 when it is set): here the three shared-able buffers are +12 / +16 / +20 with the shared flag at +40, and
-// the always-owned ones are +24 / +28 (No Mercy +20..+28 with flag +48, and +32 / +36).
+// +20..+28 when it is set): here the three buffers that can come from a pool are +12 / +16 / +20, the pool +40, and
+// the always-owned ones are +24 / +28 (No Mercy +20..+28 with the pool at +48, and +32 / +36).
 void node_buffers_free(u32 node, u32 rec) {
     if (mem_u8(rec) == 0)
         return;

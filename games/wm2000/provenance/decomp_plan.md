@@ -5,6 +5,7 @@ so "decompiled" means read and audited against the machine code, not replayed. T
 (`../virtual_pro_wrestling_2/decomp_plan.md`, `../../revenge/provenance/decomp_plan.md`): decomp by difference from the
 No Mercy C++ in `games/nomercy/src`, then audit against WrestleMania 2000's own machine code. ROM: USA **V1.2**
 (`_roms/WWF WrestleMania 2000 (U) (V1.2).z64`), the revision the recomp targets; V1.0 is not used.
+(Since 2026-12-24 the reference is V1.0: see `batch_review.md`, The ROM.)
 
 ## Where it stands
 

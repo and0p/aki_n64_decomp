@@ -35,8 +35,8 @@ namespace wm2000 {
 // - The loose lighting point is read through the last output pointer: the last probe point when the object has
 //   probes (No Mercy reads the origin).
 // - No arena test: an unconditional |x|, |z| < 224 box gives 4 first.
-// - The prop / weapon nodes and the billboard show / hide and list set-up are inlined (No Mercy's body_prop_set,
-//   anim_quad_show and node_set_vtx_dl); the billboard test is anim 10208 (No Mercy 17414).
+// - The billboard show / hide and list set-up are inlined (No Mercy's anim_quad_show and node_set_vtx_dl);
+//   the billboard test is anim 10208 (No Mercy 17414).
 // - No ladder-match prize node.
 void objects_draw() {
     f32 ex, ey, ez;  // sp 160 / 164 / 168
@@ -125,7 +125,7 @@ void objects_draw() {
         mem_w8(node + 24, v);
     }
 
-    // The four prop / weapon nodes (No Mercy's body_prop_set nodes): the slot's model node draw byte.
+    // The four body-prop nodes (No Mercy's body_prop_set nodes): the slot's model node draw byte.
     for (u32 i = 0; i < 4; i++) {
         const s32 slot = mem_s8(0x8007F9A4 + 2u * i);  // the slot carrying it, -1 none
         if (slot == -1)

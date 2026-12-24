@@ -26,10 +26,10 @@ leaders are updated together with their linked partner (`match_state.md`).
 `wrestler_tick` builds the input for the wrestler being updated:
 
 - **Human:** `g_input_held` / `g_input_pressed` from its pad (`g_slot_pad`, 1-based), then
-  `input_remap`; `g_input_far` = the analog stick pushed past **41** on either axis. The stick
+  `input_remap`; `g_input_far` = the analog stick pushed past **40** on either axis. The stick
   is not used for walking at all (the d-pad gives 8 fixed directions, `movement.md`); pushing
   it is the taunt / special input.
-- **CPU (`flags_lo & 1`):** `ai_think` fills `g_ai_state[slot]` (+6 held, +8 pressed, +0xC far), which
+- **CPU (`flags_lo & 1`):** `ai_update` fills `g_ai_state[slot]` (+6 held, +8 pressed, +0xC far), which
   is then used exactly like pad input. So the AI "presses buttons".
 
 ### Button configuration (`input_remap`)
@@ -103,19 +103,19 @@ every probability in the game.
 | 0 | grapple reversal (`ground_grapple_defend`) | by `w.spirit`: 100 → 500, 81+ → 333, 61+ → 250, 31+ → 125, 11+ → 62, else 31 |
 | 1 | the defender's reversal try in a grapple (`grapple_defender_input`, `strike_combo_reversal`) | same table as 0 |
 | 2 | (no caller) | by health_eff: ≥196 → 3.9 … <32 → 62.5; 0 while SPECIAL |
-| 3 | catching yourself running into the post / ropes (`state_10_crash`, `state_04`, `whip_run_inputs`) | by spirit: 100 → 1000, 81+ → 500, 61+ → 333, 31+ → 250, 11+ → 200, else 125 |
-| 4 | **bleeding** (`move_aftermath_check`) | 1000 / (15 − def.header[0] − move.f07 − att.spirit / 30) |
-| 5 | **TKO** (`move_aftermath_check`) | by `move.f08` 0–5: 0, 133, 166, 222, 333, 666; doubled while the attacker is SPECIAL |
-| 6 | **saving yourself from a TKO** (`state_25_tko_check`, per mash) | 1000 / (3 × TKO staggers so far (`0x800F05B8[slot]`) + {14, 11, 8, 5}[header[27]] − 3) |
+| 3 | catching yourself running into the ring's side, the barrier or the ropes (`state_10_run_into_wall`, `state_04_running_rope_rebound`, `whip_run_inputs`) | by spirit: 100 → 1000, 81+ → 500, 61+ → 333, 31+ → 250, 11+ → 200, else 125 |
+| 4 | **bleeding** (`move_aftermath_check`) | 1000 / (15 − def.header[0] − move.bleed_class − att.spirit / 30) |
+| 5 | **TKO** (`move_aftermath_check`) | by `move.tko_class` 0–5: 0, 133, 166, 222, 333, 666; doubled while the attacker is SPECIAL |
+| 6 | **saving yourself from a TKO** (`state_25_technical_knockout_stagger`, per mash) | 1000 / (3 × TKO staggers so far (`0x800F05B8[slot]`) + {14, 11, 8, 5}[header[27]] − 3) |
 | 7 | random give-up in a hold (rule 0x08) | by health_eff: ≥196 → 31, ≥128 → 62, ≥64 → 125, else 250 |
-| 8 | the roll when going down (`state_28_down`) | (100 − spirit) / 40 / (32 when health_eff ≥ 128, else 16) × 1000; 0 while SPECIAL |
+| 8 | the roll when going down (`state_28_lying_down`) | (100 − spirit) / 40 / (32 when health_eff ≥ 128, else 16) × 1000; 0 while SPECIAL |
 | 9 | (no caller) | by spirit: 100 → 500, 91+ → 62.5, 81+ → 15.6, 31+ → 7.8, else 3.9 |
-| 10 | **crowd weapon** handed over (`state_6F_crowd_weapon`) | 1000 / (3 − header[16]): 333, 500 or 1000 |
+| 10 | **crowd weapon** handed over (`state_6F_crowd_weapon_grab`) | 1000 / (3 − header[16]): 333, 500 or 1000 |
 | 11 | the better strike counter (`block_counter`) | by spirit: 100 → 1000, 76+ → 500, 51+ → 300, 26+ → 200, else 100 |
 | 12 | lifting into a carry (`state_66_carry_attacker`) | 1000 while SPECIAL; else by the weight difference (header[23] / 3, other − self, clamped) and the other's health_eff, table `0x800E6E58`: e.g. same weight: ≥192 → 400 … <32 → 900 |
-| 13 | **countering a pick-up** (`state_2E_pickup_defender`, also needs health_eff < 129) | by spirit: 100 → 300, 80+ → 200, 60+ → 100, 40+ → 50, else 0 |
-| 14 | **powering out of a hold** (trait 0x1000000) | 1000 / (health_eff / 10 + spirit / 10 + 1) |
-| 15 | blocking / grabbing from the apron (`strike_land`, `grapple_connect`, the dive counter) | by `recover_count`: ≥120 → 100, 60+ → 125, 45+ → 166, 30+ → 222, 15+ → 333, else 666 |
+| 13 | **countering a pick-up** (`state_2E_pick_up_downed_opponent_defender`, also needs health_eff < 129) | by spirit: 100 → 300, 80+ → 200, 60+ → 100, 40+ → 50, else 0 |
+| 14 | **a hold tearing the mask** (trait 0x1000000) | 1000 / (health_eff / 10 + spirit / 10 + 1) |
+| 15 | blocking / grabbing from the apron (`strike_land`, `grapple_attempt_resolve`, the dive counter) | by `recover_count`: ≥120 → 100, 60+ → 125, 45+ → 166, 30+ → 222, 15+ → 333, else 666 |
 
 The header bytes used here (`WrestlerHeader` +0x00, +0x10, +0x17, +0x1B) are per-wrestler
 stats; from how they are used, probably blood resistance, crowd popularity, weight class and

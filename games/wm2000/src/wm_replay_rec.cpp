@@ -22,11 +22,11 @@ namespace wm2000 {
 // Steps:
 // - Unless frame bit 0x04: each slot's pose at the index, then the objects (replay_record_objects), then the
 //   index + 1, 0 at 600.
-// - Unless a run-in is armed (A_RUNIN_FLAGS & 0xF): unless frame bit 0x100 or the replay option is off, in a
+// - Unless someone is running in (A_RUNIN_FLAGS & 0xF): unless frame bit 0x100 or the replay option is off, in a
 //   match of type 0x100 (or 0x10400 with fewer than 3 legal wrestlers) the first legal wrestler with a legal
 //   opponent whose animation frame is its +0x442 byte + 15 while its slot bit (0x8014EE38) is in the frame bits
-//   starts a replay of itself: from the current index, 15 frames back, at speed 2.
-// - Unless a run-in is armed, with frame bit 0x01: frame bits 0xFA (0x01 cleared), the start moved back and
+//   starts a replay of itself: from 15 frames before the current index up to it, played twice.
+// - Unless someone is running in, with frame bit 0x01: frame bits 0xFA (0x01 cleared), the start moved back and
 //   wrapped into 0..599; with 0x100 back further to where the animation began (a recorded frame under 2); the
 //   start copied to 0x80166CCA, the camera word 0x80166CCE = 0x8014EE48[slot] | 0xDE.
 void replay_record() {
@@ -92,12 +92,12 @@ void replay_record() {
                 u32 bit = mem_u32(A_SLOT_BITS + 4u * (u32)(s32)i);  // the slot's frame bit
                 if (!(mem_u32(A_FRAME_BITS) & bit))
                     continue;
-                // A replay of this move: from 15 frames back, at speed 2.
+                // A replay of this move: from 15 frames back, played twice.
                 mem_w32(A_FRAME_BITS, bit | frame_bits::ReplayRequest);
                 mem_w8(A_REPLAY_SLOT, (u8)i);                         // the wrestler followed
                 u8 opponent = (u8)w->opponent;
                 u16 replay_pos = mem_u16(A_REPLAY_POS);
-                mem_w16(A_REPLAY_LOOPS, 2);                            // speed
+                mem_w16(A_REPLAY_LOOPS, 2);                            // times it plays
                 mem_w16(A_REPLAY_BACK, (u16)-15);                     // frames back
                 mem_w16(A_REPLAY_SLOWMO, 1);
                 mem_w8(A_REPLAY_OPPONENT, opponent);

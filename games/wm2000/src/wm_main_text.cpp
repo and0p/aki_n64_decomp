@@ -150,6 +150,7 @@ u32 glyph_get(u32 str, u32 flags) {
 // slot N - 1 (N & 3 after the subtraction; N == '0' uses the slot in the word at 0x8003DFD4) from
 // A_SLOT_ROSTER_IN. Otherwise three hex digits (0-9, a-z, A-Z valued as base 36; anything else 0), returned as
 // d0 * 256 + d1 * 16 + d2.
+// No Mercy: text_token_name_id (0x80008720).
 s32 text_token_name_id(u32 str) {
     u32 c0 = mem_u8(str);
     if (c0 == 0x70 || c0 == 0x50) {  // 'p' / 'P'
@@ -242,6 +243,7 @@ s32 text_glyph_width(u32 str, u32 flags) {
 // (text_token_name_id; "pN" a slot's roster id) is looked up as a name (string_get) with, for a "pN" / "PN" id, slot
 // N - 1's bank word from A_SLOT_BANK_IN (N == '0': the slot in the word 0x8003DFD4), else bank 0; returns the sum of
 // the name's glyph advances (0 for an empty name).
+// No Mercy: text_token_width (0x800088D4).
 s32 text_token_width(u32 str, u32 flags) {
     s32 id = text_token_name_id(str);
     u32 c0 = mem_u8(str);
@@ -276,6 +278,7 @@ s32 text_token_width(u32 str, u32 flags) {
 // - ink width = widest + 1 + 2 x margin (0x8005A924), rows = lines x line height + 1 + 2 x margin; italics (flags
 //   8) widen by 16 (big) or 8
 // - pitch = (ink width + 17) & ~15, bytes = pitch x rows / 2
+// No Mercy: text_measure (0x80008E9C).
 void text_measure(u32 text, u32 flags) {
     u32 p = mem_u32(text + 0);
     s32 widest = 0;

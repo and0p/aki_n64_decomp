@@ -5,7 +5,7 @@
 namespace wt {
 
 // N64 0x80094CAC: plays the match-start banner on four image quads (nodes 0x800EDA28 / 0x800EDBE0 and
-// 0x800EDB04 / 0x800EDCBC, 220 apart; sprites 40 bytes apart). Not the health / spirit bars its name says.
+// 0x800EDB04 / 0x800EDCBC, 220 apart; sprites 40 bytes apart).
 // - Frame counter s16 0x800EDE88 (negative: nothing). It counts up by one each frame until frame 45.
 // - Frame 0: sounds 0 and 69.
 // - Frames 0-5: clears the slide speed f32 0x800EFE8C; quads 0 (white) and 2 (red) shrink in from scale
@@ -294,7 +294,7 @@ s32 hud_timed_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sp
 
 // N64 0x80094B78: puts up two node pairs (0x800EDA28 / 0x800EDBE0, 220 bytes apart) at (240, 100), anchors and
 // scale 0.5, both shown but drawn at alpha 0: the node white with sprites from 0x800EDD98, the shadow red with
-// sprites from 0x800EDE10 (40 bytes apart); then clears 0x800EDE88. (The intro banner start, despite the name.)
+// sprites from 0x800EDE10 (40 bytes apart); then clears 0x800EDE88.
 // Revenge: hud_intro_banner_start (0x80091CB4). Sprite records are 40 bytes apart (44 in Revenge); otherwise no
 // difference found.
 void hud_intro_banner_start() {
@@ -338,6 +338,7 @@ void hud_intro_banner_start() {
 //   0x800EEFC8 + 8 x its g_slot_pad; sprite 0x800EF850, node 0x800EF4A0; byte 0x800EF8F0 + i = -1; node 0x800EF8F8
 //   initialised (kind 5) only; word 0x800EFC68 + 4i = 0. Sprites 40 apart, nodes 220 apart.
 // - hud_layout.
+// Revenge: match_hud_init (0x800922C0).
 void hud_init(u8 wrestler_count) {
     mem_w8(A_HUD_PANEL_COUNT, wrestler_count);  // u8: the HUD panel count
     texts_init();
@@ -438,19 +439,19 @@ void hud_init(u8 wrestler_count) {
     // The four wrestler panels.
     for (s32 i = 0; i < 4; i++) {
         hud_sprite_alloc(A_FRAME_SPRITES + 40 * i);
-        node_set_xy(A_FRAME_SPRITES + 40 * i, A_FRAME_PAIR);
+        sprite_pair_bind(A_FRAME_SPRITES + 40 * i, A_FRAME_PAIR);
         hud_node_build(A_FRAME_NODES + 220 * i);
         hud_sprite_alloc(A_BAR_SPRITES + 40 * i);
         hud_node_build(A_BAR_NODES + 220 * i);
         hud_node_build(A_BADGE_NODES + 220 * i);
         hud_sprite_alloc(A_BADGE_SPECIAL_SPRITES + 40 * i);
-        node_set_xy(A_BADGE_SPECIAL_SPRITES + 40 * i, A_BADGE_SPECIAL_PAIR);
+        sprite_pair_bind(A_BADGE_SPECIAL_SPRITES + 40 * i, A_BADGE_SPECIAL_PAIR);
         hud_sprite_alloc(A_BADGE_EMPTY_SPRITES + 40 * i);
-        node_set_xy(A_BADGE_EMPTY_SPRITES + 40 * i, A_BADGE_EMPTY_PAIR);
+        sprite_pair_bind(A_BADGE_EMPTY_SPRITES + 40 * i, A_BADGE_EMPTY_PAIR);
         hud_sprite_alloc(A_MARK_SPRITES + 40 * i);
         hud_node_build(A_MARK_NODES + 220 * i);
         if (mem_s32(A_ROSTER_SLOTS + 4 * i) > 0)  // the slot holds a wrestler: its controller's pair
-            node_set_xy(A_MARK_SPRITES + 40 * i, A_MARK_PAIRS + 8 * mem_s32(A_SLOT_PAD + 4 * i));
+            sprite_pair_bind(A_MARK_SPRITES + 40 * i, A_MARK_PAIRS + 8 * mem_s32(A_SLOT_PAD + 4 * i));
         hud_sprite_alloc(A_HUD_SPRITES_EF850 + 40 * i);
         hud_node_build(0x800EF4A0 + 220 * i);
         mem_w8(0x800EF8F0 + i, 0xFF);  // s8 per panel: -1

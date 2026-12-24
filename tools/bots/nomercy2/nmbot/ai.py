@@ -231,7 +231,7 @@ _SIT49 = _ids("DropDown", "RunOffEdge")
 _SIT48 = _ids("ClimbOnto", "RunOntoRaisedPlace")
 _SIT26 = _ids("RunningMoveOffTheSide", "RopeTaunt", "ApronDiveMove271", "ApronDiveMove272",
               "ApronToRingMove", "RunningFlyingMove")
-_SIT27 = _ids("ApronMove", "AerialAttackAtDownedOpponent")
+_SIT27 = _ids("RopesAerial", "AerialAttackAtDownedOpponent")
 _SIT25 = _ids("TurnbuckleDiveMoves256And257", "TurnbuckleDiveMoves263And264", "TurnbuckleDiveMoves261And262",
               "TurnbuckleDiveMove279", "TurnbuckleDiveMove280")
 _SIT42 = _ids("LeapOverDownedOpponent", "RunningLeapOverDownedOpponent")

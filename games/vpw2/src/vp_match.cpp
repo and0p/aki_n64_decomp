@@ -28,26 +28,26 @@ void match_main() {
 // - no 300-frame hold of the picked track (a -1 from music_selected falls back to the match's track at once) and the
 //   music fade is always 8 (No Mercy 30 / 8);
 // - at the end quit calls 0x8012C36C (No Mercy only clears the cause without quit), and the end runs rumble_reset(1),
-//   one pads_read and sfx_stop_all(0) before the music check (No Mercy: sfx_stop_all, music check, then three
+//   one pads_read and crowd_loop_stop(0) before the music check (No Mercy: sfx_stop_all, music check, then three
 //   pads_read / gfx_sync_reset rounds);
 // - the music-off threshold is track 19 (No Mercy 22);
-// - there is no 0x2000000 audio_voices_set(3, 4) and no match_unload;
-// - the start calls audio_voices_set(3, 2) once (No Mercy four times) and nullsub_1(0x8009D5D4).
+// - there is no 0x2000000 audio_voices_stop(3, 4) and no match_unload;
+// - the start calls audio_voices_stop(3, 2) once (No Mercy four times) and nullsub_1(0x8009D5D4).
 // The loop's state is in locals (registers), not globals.
-// - Start: music off (fade 2), audio_voices_set(3, 2), four gfx_sync_reset, the pads (rumble_reset(0),
-//   read mask 15: all four ports), match_load, scene_setup(0), match_setup, the pause menu.
+// - Start: music off (fade 2), audio_voices_stop(3, 2), four gfx_sync_reset, the pads (rumble_reset(0),
+//   read mask 15: all four ports), match_load, hand_meshes_load(0), match_setup, the pause menu.
 // - Each frame: pads_read; while not paused the opening white fade (unless 0x80000) and, once match flag 0x80 is
 //   set, the fade to white that ends the loop, then match_tick.
 //   - The pause menu (3 restart, 5 quit, any result > 2 starts the 60-frame end timer).
-//   - The end timer (it stops at 1: music off, match flag 0x80, audio_voices_set(1, 60)).
+//   - The end timer (it stops at 1: music off, match flag 0x80, audio_voices_stop(1, 60)).
 //   - Start (0x1000) on any pad pauses, B or Start (0x5000) on the pausing pad unpauses; under 0x8000 any of 0xF03F
 //     ends the match in 5 frames.
 //   - Then match_draw and the music: the picked track (music_selected, else the match's track) while the match runs,
-//     the winner's theme (match_rule_slot) 90 frames after it is over.
-// - End: quit runs 0x8012C36C, an end timer without quit clears the result cause; rumble, pads, sounds off, music off
-//   below track 19; pause_menu_free, match_free, hand_meshes_free.
-// - Match type 0x80000 skips the fades' first part, the pause menu, the pause buttons, the draw and the end's sound
-//   handling.
+//     the winner's theme (winner_theme_track) 90 frames after it is over.
+// - End: quit runs 0x8012C36C, an end timer without quit clears the result cause; rumble, pads, crowd loop off,
+//   music off below track 19; pause_menu_free, match_free, hand_meshes_free.
+// - Match type 0x80000 skips both fades (match flag 0x80 ends the loop at once), the pause menu, the pause buttons,
+//   the draw, the music and, at the end, everything before the frees.
 void match_frame() {
     s32 track_start = mem_u8(0x8009D5E8);  // fp: the match's music track (No Mercy's A_MATCH_TRACK 0x800A10F0)
     s32 open_fade = 1;                     // s6: the opening white fade runs (fade_out_step's result)
@@ -55,7 +55,7 @@ void match_frame() {
     s32 theme_delay = 90;                  // s7: frames after the match is over before the winner's theme
     u16 music_on = 0;                      // sp+22: the match music has started
     music_update(0, 2, 0);                // music_update (No Mercy's music_update(0, 2, 0))
-    audio_voices_set(3, 2);
+    audio_voices_stop(3, 2);
     s32 paused = 0;                        // s3: pause_menu_update's result (0 playing)
     s32 pause_pad = 0;                     // s2: the pad (1-4) that paused, 0 none
     s32 done = 0;                          // s4: leave the frame loop
@@ -69,7 +69,7 @@ void match_frame() {
     rumble_reset(0);
     pads_read_mask_set(15);  // pads_read_mask_set (No Mercy's pads_read_mask_set(15))
     match_load();
-    scene_setup(0);
+    hand_meshes_load(0);
     match_setup();
     pause_menu_init();
     gfx_sync_reset();
@@ -113,11 +113,11 @@ void match_frame() {
         if (timer != 0) {
             if (timer < 2) {
                 // The timer stops at 1 (never decremented to 0): every frame from here until the white fade ends
-                // the loop: music off, match flag 0x80, audio_voices_set(1, 60).
+                // the loop: music off, match flag 0x80, audio_voices_stop(1, 60).
                 track_start = 0;
                 track = 0;
                 mem_w8(0x80175791, (u8)(mem_u8(0x80175791) | match_flags1::Ended));
-                audio_voices_set(1, 60);
+                audio_voices_stop(1, 60);
             } else {
                 end_timer = end_timer - 1;
             }
@@ -150,7 +150,7 @@ void match_frame() {
         if (!stop_sfx && (g_match_type & match_type::Headless))
             stop_sfx = true;
         if (stop_sfx) {
-            crowd_loop_stop(0);  // sfx_stop_all (No Mercy's sfx_stop_all(0))
+            crowd_loop_stop(0);  // only the crowd loop (No Mercy calls sfx_stop_all(0) here)
         } else {
             match_draw((s16)paused);  // match_draw (No Mercy's match_draw(paused))
             if (music_on != 0) {
@@ -163,7 +163,7 @@ void match_frame() {
                     } else if ((s16)theme_delay > 0) {
                         theme_delay = theme_delay - 1;
                     } else {
-                        track = winner_theme_track();  // match_rule_slot: the winner's theme
+                        track = winner_theme_track();  // the winner's theme
                     }
                 } else {
                     track = music_selected();  // music_selected
@@ -186,10 +186,10 @@ void match_frame() {
             mem_w32(A_RESULT_CAUSE, 0);  // the result cause (No Mercy's A_RESULT_CAUSE): a restart or other option
         rumble_reset(1);
         pads_read(0);
-        crowd_loop_stop(0);  // sfx_stop_all
+        crowd_loop_stop(0);
         if ((s16)track < 19) {
             music_update(0, 0, 0);  // music off
-            audio_voices_set(3, 2);
+            audio_voices_stop(3, 2);
             gfx_sync_reset();
             gfx_sync_reset();
         }
@@ -209,17 +209,18 @@ void match_tick_stub(s32) {}  // match_tick passes it the s16 at 0x8015DBAE
 // No Mercy: match_setup (0x800E1980).
 // - No arena argument (ring_build reads 0x800B5D14 and gets the wrestler count).
 // - 0x8003FDB0 is set from 0x800A4055 == 1 (No Mercy clears its A_GFX_BUSY).
-// - ropes_build / ring_build / hud_init / barrier_update where No Mercy has arena_build / arena_props_build /
-//   weapon_models_build / barrier_update (arena_props_build takes no argument and comes here, before the models; the count
+// - ropes_build / ring_build / arena_props_build / barrier_update where No Mercy has arena_build / arena_props_build /
+//   ladder_models_build / barrier_update (arena_props_build takes no argument and comes here, before the models; the
+//   count
 //   byte goes to 0x800EAA28 after rumble_patterns_clear).
 // - The models are 5500 bytes a slot (No Mercy 6160).
 // - The fade quad is always white (no reload check).
-// - 0x80016B54 and 0x80016DC4 follow the results screen; no camera mode / saved option at the end.
+// - The sound banks (0x80016B54, 0x80016DC4) load after text_layer_build; no camera mode / saved option at the end.
 // In order:
 // - 0x8003FDB0 = 1 when the byte 0x800A4055 is 1 (else 0), the graphics thread (480);
-// - the cameras (0x8015D7A0 / 0x8015D7A8) from the default view (eye 0, 400, 500 to target 0, 150, 0), the light
+// - the cameras (0x8015D7A0 / 0x8015D7A8) from the default view (eye 0, 400, -500 to target 0, 150, 0), the light
 //   (0, 400, 0), the view angle 0 and the camera floats at 0x8015D910-0x8015D940;
-// - the ropes, the ring (the wrestler count and the arena 0x800B5D14), the HUD, the barrier;
+// - the ropes, the ring (the wrestler count and the arena 0x800B5D14), the props, the barrier;
 // - for all four slots a model (wrestler_model_load with the name 0x80175124 when > 0, else 1 with bank 0; the bank from
 //   0x800A35B8, 0 when negative), the slot's placement point (A_SLOT_POINTS) cleared, the floor snap and node tree,
 //   the model pose; slots with name < 0 are then hidden;
@@ -238,7 +239,7 @@ void match_setup() {
         if (mem_s16(A_SLOT_ROSTER + 2 * i) >= 0)  // the slot's name id (-1 empty)
             mem_w16(A_WRESTLER_COUNT, (u16)(mem_u16(A_WRESTLER_COUNT) + 1));
     }
-    // The default camera: eye (0, 400, 500), target (0, 150, 0) (No Mercy's A_CAM_PARAMS).
+    // The default camera: eye (0, 400, 500), target (0, 150, 0); camera_set negates z.
     mem_w32(A_CAM_OUT, 0);
     mem_w32(0x8015D954, 0);
     mem_w32(0x8015D95C, 0);
@@ -281,7 +282,7 @@ void match_setup() {
             mem_w32(A_SLOT_POINTS + 20 * i + 4 * k, 0);  // the slot's placement point (No Mercy's A_SLOT_POINTS)
         wrestler_model_load(slot, (s16)name, mem_s16(A_MODEL_BANK + 2 * i));
         u32 nodes = A_MODEL_NODES + 5500 * i;  // the slot's model nodes (No Mercy's A_MODEL_NODES)
-        camera_floor_snap(nodes, A_SLOT_POINTS + 20 * i);
+        node_floor_place(nodes, A_SLOT_POINTS + 20 * i);
         node_tree_update(nodes);
         wrestler_model_update(slot, 90.0f, 0.0f);  // wrestler_model_update (No Mercy's wrestler_model_update(slot, 90, 0))
         mem_w8(A_SLOT_LOW_HEALTH + i, 0);  // No Mercy's A_SLOT_SHOWN
@@ -300,13 +301,12 @@ void match_setup() {
 }
 
 // N64 0x800F032C: frees the match's scene: gfx_sync_end, the four wrestler models (and their 0x8009D5C8 bytes),
-// 0x800218AC, the fade node's buffers, the voices, the ring, the rope sides, the HUD, the weapon models, 0x80016C2C,
-// 0x80016FCC; 0x8003FDB0 cleared.
-// No Mercy: match_free (0x800E2110). The order and the callees differ:
-// - 0x800218AC (No Mercy arena_props_free) right after the models;
-// - then the fade node, voices, ring_free, rope_side_free (no No Mercy counterpart), anim_system_free,
-//   hud_free_nodes, weapon_models_free (after the HUD here, before the fade node in No Mercy);
-// - and two calls No Mercy does not make (0x80016C2C, 0x80016FCC) where No Mercy has match_texts_free.
+// the props, the fade node's buffers, the rumble patterns, the ring, the ropes, the animation system, the HUD, the
+// match texts and the sound banks (sfx_bank1_free, voice_banks_free); 0x8003FDB0 cleared.
+// No Mercy: match_free (0x800E2110). The same order, but:
+// - no ladder_models_free after arena_props_free;
+// - ring_free and ropes_free are called here (inside arena_free in No Mercy);
+// - the two sound-bank frees after match_texts_free are new.
 void match_free() {
     gfx_sync_end();
     for (u32 i = 0; i < 4; i++) {
@@ -432,7 +432,7 @@ void match_load() {
 // - the attribute records 60 bytes (No Mercy 64).
 // Which roster record:
 // - In an elimination match (0x400) the record is team_member's (+0x7D): with line-ups (0x40000) team_member is the
-//   sum of the line-up counts (0x8009B0D0) of the pads before this one and team_size (+0x7E) that plus this pad's;
+//   sum of the line-up counts (0x8009B0D0) of the pads before this one and team_end (+0x7E) that plus this pad's;
 //   else team_member is the slot.
 // - Otherwise the slot's own.
 void match_load_wrestlers() {
@@ -447,7 +447,7 @@ void match_load_wrestlers() {
                 for (s32 j = 0; j < i; j++)
                     sum += mem_u8(A_LINEUP_SIZE + (u32)j);
                 w->team_member = (u8)sum;                                   // team_member
-                w->team_size = (u8)(mem_u8(A_LINEUP_SIZE + (u32)i) + sum);  // team_size
+                w->team_end = (u8)(mem_u8(A_LINEUP_SIZE + (u32)i) + sum);  // team_end
             } else {
                 w->team_member = (u8)i;
             }
@@ -497,8 +497,8 @@ void slot_load_a(s32 slot, s32 file) {
 // the slot (moveset_unpack, No Mercy's moveset_unpack, with `attrs`). No caller.
 // No Mercy: moveset_load (0x8013CB60). No difference found (identical machine code).
 void moveset_load(s32 slot, s32 file, u32 attrs) {
-    // ? The buffer lives on the N64 stack, which has no address here; the unpacker reads it from RAM, so it
-    // stands in at a fixed RDRAM address as No Mercy's A_STACK (0x807FF000) does. vpw2 has no such constant yet.
+    // The buffer lives on the N64 stack, which has no address here; the unpacker reads it from RAM, so A_STACK
+    // (0x807FF000) stands in for it.
     const u32 stack_buf = A_STACK + 16;
     u32 info[4];  // file_read's info record (sp+272)
     file_read(info, (u16)file, stack_buf);
@@ -514,14 +514,14 @@ void moveset_load(s32 slot, s32 file, u32 attrs) {
 //   rotating with the frame count (frame % slots == the slot's place among the present ones).
 // - Unless paused, and with the HUD hidden only when replay_new_frame says so: the ropes, the objects and the
 //   glare.
-// - Then the rumble patterns, the scene nodes' depth keys and their sort, the HUD, the results page, scene_draw and
-//   the wrestler model loads; gfx_sync, then flips the camera record and counts the frame.
+// - Then the rumble patterns, the scene nodes' depth keys and their sort, the HUD, the results page, hand_meshes_update
+//   and the wrestler model loads; gfx_sync, then flips the camera record and counts the frame.
 // No Mercy: match_draw (0x800E1E60) (found by this decomp; the group gave no counterpart). Here:
 // - the shadows' second height is the float at 0x8009D630 + 2480 x slot when |the float at +4| > 400 (No Mercy:
 //   arena_ramp_height when the model z is past 800);
 // - arena_tick is ring_tick(-1.0);
-// - the unpaused block calls ropes_tick and glare_update around objects_draw, with replay_new_frame in place of
-//   replay_new_frame;
+// - the unpaused block calls ropes_tick and glare_update around objects_draw (No Mercy objects_draw alone; its
+//   ropes_tick is in arena_tick);
 // - the light nodes are 5500 bytes a slot (No Mercy 6160).
 void match_draw(s32 paused) {
     mem_w8(A_HUD_HIDDEN, (u8)match_hud_hidden());  // the HUD hidden this frame (No Mercy's A_HUD_HIDDEN)
@@ -563,8 +563,8 @@ void match_draw(s32 paused) {
     scene_depth_update();
     scene_nodes_sort(1);
     hud_draw_all((s16)paused);
-    results_page_draw();
-    scene_draw();  // No Mercy's hand_meshes_update
+    text_layer_draw();
+    hand_meshes_update();  // No Mercy's hand_meshes_update
     wrestler_models_load_tick();
     gfx_sync(A_CAMS + ((u32)mem_s32(0x801520F4) << 3));
     mem_w32(0x801520F4, mem_u32(0x801520F4) ^ 1);
@@ -573,7 +573,7 @@ void match_draw(s32 paused) {
 
 // N64 0x800E8A08: the music track for the match's winner: the highest slot whose bit is set in the cause word
 // 0x8009D5DC (bits 0-3), its character (roster_name_id; 0 with no bit set) and that character's track
-// (string_get_b), kept when it is 22-31 and 18 otherwise (also 18 for a character id <= 0).
+// (roster_theme_track), kept when it is 22-31 and 18 otherwise (also 18 for a character id <= 0).
 s32 winner_theme_track() {
     s16 slot = -1;
     u32 cause = mem_u32(A_RESULT_CAUSE);
@@ -588,7 +588,7 @@ s32 winner_theme_track() {
         character = roster_name_id(slot);
     if (character <= 0)
         return 18;
-    s32 track = string_get_b(character);
+    s32 track = roster_theme_track(character);
     if ((u16)(track - 22) >= 10)
         track = 18;
     return (s16)track;

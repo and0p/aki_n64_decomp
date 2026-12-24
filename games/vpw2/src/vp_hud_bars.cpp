@@ -68,7 +68,7 @@ void hud_messages_play() {
 
     if (!mem_u32(A_MSG_PTR))  // the next command word of the message playing (No Mercy's A_MSG_PTR)
         return;
-    u16 saved_greyscale = mem_u16(A_TLUT_GREYSCALE);  // No Mercy's A_SFX_HOLD (0x80047EB0)
+    u16 saved_greyscale = mem_u16(A_TLUT_GREYSCALE);  // No Mercy's A_TLUT_GREYSCALE (0x80047EB0)
     mem_w16(A_TLUT_GREYSCALE, 0);
     for (;;) {
         u32 cmd_ptr = mem_u32(A_MSG_PTR);
@@ -104,10 +104,10 @@ void hud_messages_play() {
         }
         if ((cmd & 0x38000000) == 0x38000000) {
             // A sound: sfx_play bits 21-8; bit 22 of the word at the message pointer then sets the returned voice's
-            // base reverb to 30 with audio_sfx_start.
+            // base reverb to 30 with sfx_reverb_set.
             s32 voice = sfx_play((s32)((cmd << 10) >> 18));
             if (mem_u32(mem_u32(A_MSG_PTR)) & 0x00400000)
-                audio_sfx_start(voice, 30);
+                sfx_reverb_set(voice, 30);
         } else {
             // A texture change: hide the quad first, load it the frame it is hidden.
             u32 rec = mem_u32(A_MSG_NODES + 220 * slot + 20);
@@ -203,14 +203,9 @@ s32 hud_name_plate(const u32 *nodes, f32 y, s32 step) {
 
 // N64 0x800EE284: shows two of the panel nodes: clears the hide bit (0x80) of the display nodes whose words are at
 // 0x8015B81C and 0x8015C99C (+220 for each of four slots). These are two of the five node lists hud_panels_hide
-// (0x800EE2D8) hides; the other three stay hidden. It is the counterpart of No Mercy's hud_panels_show, not of
-// hud_panels_show.
-// No Mercy: hud_message_tick (0x800DDAB4). Not the same function:
-// - No Mercy's counts the message timer 0x80154630 and clears match_a +0x454 / sets +0x45C when the message slot
-//   moves on; this one only clears node hide bits.
-// - Closest No Mercy function: hud_panels_show (0x800DFDCC), which shows three lists (0x8015467C, 0x80155B64,
-//   0x80155704); this one shows only the first two's equivalents (0x8015B81C, 0x8015C99C), not 0x8015C33C (No
-//   Mercy's 0x80155704).
+// (0x800EE2D8) hides (the frame and the spirit bar); the other three stay hidden.
+// No Mercy: hud_panels_show (0x800DFDCC), which shows three lists: the frame (0x8015467C), the name (0x80155B64) and
+// the bar (0x80155704). There is no name node here.
 void hud_panels_show() {
     for (u32 i = 0; i < 4; i++) {
         u32 disp = mem_u32(A_FRAME_NODE_DISP + 220 * i);
@@ -239,7 +234,7 @@ s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
     u32 node = nodes[0], sprite = nodes[1], shadow = nodes[2], shadow_sprite = nodes[3];
     u8 red = 0, green = 255, blue = 175;
     f32 left = x, y;
-    if (mem_s16(A_HUD_CAPTIONS_ON) != 0) {  // ? unknown flag: the digit drawn high, unshifted
+    if (mem_s16(A_HUD_CAPTIONS_ON) != 0) {  // HUD captions on: the digit lower, not shifted left
         y = 52.0f;
     } else {
         y = 16.0f;
@@ -333,20 +328,20 @@ s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
 }
 
 // N64 0x8002122C: builds the match's object models, render nodes and model records (called from match_setup
-// between ring_build and barrier_update). Not a HUD builder: the name comes from an older pairing that the overlay
-// already calls it by.
-// No Mercy: hud_init (0x800DDB10). Not the same function: the code is No Mercy's arena_props_build (0x80023E9C,
-// nm_main_object_models.cpp). Against that: 7 scenery models in fixed order with no context / Start-button
-// alternatives; the rings / pools / meshes / textures come before the effect quad; the effect frames go through
-// tex_pair_load and tlut_channel_to_ia16; 4 objects with 92-byte records and no +0x20..+0x28 clear, every object node
-// built and all bound to model 0x80087598 (No Mercy model 0); the last node group sets its vertex list inline
-// (node_attach_display and the record words) where No Mercy calls node_set_vtx_dl.
+// between ring_build and barrier_update). Not a HUD builder: renamed from hud_init (2026-12-13), the name of an
+// older pairing with No Mercy's hud_init (0x800DDB10), which is VPW2's match_hud_init.
+// No Mercy: arena_props_build (0x80023E9C), in nm_main_object_models.cpp.
+// Against it: 7 scenery models in fixed order with no context / Start-button alternatives; the rings / pools / meshes /
+// textures come before the effect quad; the effect frames go through tex_pair_load and tlut_channel_to_ia16; 4 objects
+// with 92-byte records and no +0x20..+0x28 clear, every object node built and all bound to model 0x80087598 (No Mercy
+// model 0); the last node group sets its vertex list inline (node_attach_display and the record words) where No Mercy
+// calls node_set_vtx_dl.
 // - scenery_object x 7 into 0x800873A0 / 9C / A4 / A8 / 94 / 90 / 98;
 // - four vertex rings 0x80089350 (36 bytes); four pools 0x80089470 (64 Vtx / 32 commands) and from each a mesh
 //   0x800893E0 of file 6726; four textures 0x80089420 (files 6745 / 6744);
 // - the effect quad at 0x80088EC0 (x, y -40..40, s 16..1007, t 1008..15, colour 0, 0, 0, 255);
-// - its 26 frames into 0x80088F00 (file 2270 + i, palette 2257 + i for i < 12, else 2269), each palette tinted
-//   (tlut_channel_to_ia16 channel 1);
+// - its 26 frames into 0x80088F00 (file 2270 + i, palette 2257 + i for i < 12, else 2269), each palette
+//   turned into IA16 from its green channel (tlut_channel_to_ia16 channel 1);
 // - objects 0-3: node 0x80087020 + 220 i (kind 3, origin) bound to 0x80087598 / 0x8008739C, on the draw list,
 //   hidden; model record A_OBJ_MODELS + 92 i cleared; effect state 0x80087CA0 + 1544 i and debris 0x80088FD0 + i = 0;
 // - four nodes 0x80088FE0 bound the same way, hidden, s8 0x80088FD4 + 2 i = -1;

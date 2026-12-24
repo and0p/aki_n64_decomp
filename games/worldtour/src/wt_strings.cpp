@@ -17,12 +17,13 @@ u32 str_copy(u32 to, u32 from) {
 }
 
 // N64 0x800271EC: copies the marked parts of a string: only the characters between '<' and '>' or between '{' and
-// '}' are copied (the markers themselves are dropped); a byte with bit 7 set starts a two-byte (Shift-JIS) character
+// '}' are copied (the markers themselves are dropped); a byte with bit 7 set starts a two-byte (EUC-JP) character
 // that is copied or skipped whole. No terminator is written. Returns the address after the last byte written.
 // No Mercy: attire_ptr (0x8000B4B8). Not the same function (pairing wrong): No Mercy's returns an attire record of a
 // wrestler; this one is a markup filter over a name string.
 // - the copy flag starts off; '<' / '{' turn it on, '>' / '}' turn it off;
 // - any other byte is copied while the flag is on; a lead byte (bit 7) takes its second byte with it.
+// Revenge: func_80028BB8 (0x80028BB8).
 u32 str_copy_marked(u32 to, u32 from) {
     u8 c = mem_u8(from);
     bool copying = false;

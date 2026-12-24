@@ -33,6 +33,7 @@ static void mtx_mul4_rdram(u32 a, u32 b, u32 out) {
 // matrix, +0x5C world matrix): a root's world is a copy of its local, any other node's world is local x the
 // parent's world; children are walked recursively, siblings in the loop.
 // No Mercy: node_tree_update (0x80002268). No difference found (the root's copy is bcopy, mem_copy, here too).
+// Revenge: node_tree_update (0x80001DC4).
 void node_tree_update(u32 node) {
     while (node != 0) {
         u32 parent = mem_u32(node + 0);
@@ -78,7 +79,7 @@ void mtx_rotate_y(f32 *m, f32 deg) {
 // No Mercy: model_animate (0x80012130). World Tour has no carried-wrestler y offset, no tilts (the body matrix is
 // rotate_y + translation, no mtx_rotate_xyz_b), no mode bit 8 (y is never re-anchored), no hand pose reset; it
 // restarts the stream on a change by releasing the ropes and setting stream anim to -1 before re-opening; it does
-// not advance the stream on frame count - 2 (model_decode_frame does on every keyframe); the head joint is 5;
+// not advance the stream on frame count - 2 (model_decode_frame does on every keyframe);
 // the per-joint loop skips joint 20 only (No Mercy 20 and 21); stream->frame is written after the decode.
 // - yaw = -((facing + 2048) * 360 / 4096), all f32.
 // - A new animation: stream frame -1 and frame 0.
@@ -205,7 +206,7 @@ void model_animate(s16 slot, s16 anim, s16 frame, Vec3 *pos, u32 look, s8 mode) 
 // (parents first).
 // No Mercy: model_build_skin (0x80012BE0). World Tour keeps the joint matrices in RDRAM (0x8004AAF0, 64 bytes a
 // joint, shared by all slots) and multiplies by a precomputed inverse bind matrix per joint (0x8004B0B0, built
-// by wrestler_model_load) instead of No Mercy's per-part fit (bind offset or the build's scale and offsets); the
+// by models_init) instead of No Mercy's per-part fit (bind offset or the build's scale and offsets); the
 // order table has 19 entries walked from its first.
 // - A joint with a parent: position = the parent's joint matrix applied to (bind - parent bind, 0).
 // - Joint matrix = rotation (mtx_rotate_joint) with the position.
@@ -326,9 +327,8 @@ u32 anim_decode_joint(u32 src, u32 rot, u32 pos) {
 // - 220-243: a limb grabbing a rope (rope_attach, kept in 0x8004AAB0 / 0x8004AAD0) or releasing (220 / 230 all
 //   hands / feet, 240 and up one limb from table[code - 220]).
 // No Mercy: anim_frame_events (0x80013860). No specials or hand shapes (170-199 there): 190-199 are voice calls
-// here; sounds go through sfx_play_slot; no kind 6 / 10 / 12 adjustments of the rope push; the side of a
-// point is computed inline (z / x against the diagonals); the record has no null check; the limb's joint is
-// table 0x8002D408[limb] itself (No Mercy subtracts 1).
+// here; no kind 6 / 10 / 12 adjustments of the rope push; the record has no null check. The limb's joint record
+// is table 0x8002D408[limb].
 void anim_frame_events(s16 slot, s16 frame) {
     u32 stream = A_ANIM_STREAM + 140u * (u32)(s32)slot;
     u32 event = mem_u32(A_ANIM_META) + 32u * (u32)(mem_s16(stream + 2) - 2901);
@@ -448,6 +448,7 @@ void rope_attach(s16 slot, s16 limb, s16 side, s16 rope) {
 // N64 0x80013950: guMtxXFMF (mtx_mul_point): (x, y, z, 1) x mtx for a row-major f32 matrix at an RDRAM address,
 // out = (m0*x + m4*y + m8*z) + m12 and so on for each column, summed in that order. Outputs to host pointers (the
 // callers' stack locals, node_tree_light).
+// Revenge: mtx_mul_point (0x8001B3EC).
 void mtx_mul_point(u32 mtx, f32 x, f32 y, f32 z, f32 *out_x, f32 *out_y, f32 *out_z) {
     f32 sum = mem_f32(mtx + 0) * x;
     f32 term_y = mem_f32(mtx + 16) * y;
@@ -497,6 +498,7 @@ void mtx_mul_point(u32 mtx, f32 x, f32 y, f32 z, u32 out_x, u32 out_y, u32 out_z
 // - out[0] / out[1]: its ROM start and end (offset table entries with bit 0 cleared, plus the files' ROM base).
 // - out[2]: its unpacked size.
 // - out[3]: its packed length (end - start) when bit 0 of the start entry is set (compressed), else 0.
+// Revenge: file_lookup (0x800035B4).
 void file_lookup(u32 *out, u16 id) {
     // Out of range (0, or 5499 up) the original spins on itself for good (0x80004D44: b 0x80004D44), hanging the
     // game. Callers pass fixed file numbers or ones from the game's own tables; the hang is not reproduced.
@@ -519,13 +521,14 @@ void file_lookup(u32 *out, u16 id) {
 
 // N64 0x80008D34: writes (x, y, z) into elements 12-14 (the translation row) of the host matrix m.
 // No Mercy: mtx_set_translation (0x80010FC4). No difference found.
+// Revenge: mtx_set_translation (0x80007E04).
 void mtx_set_translation(f32 *m, f32 x, f32 y, f32 z) {
     m[12] = x;
     m[13] = y;
     m[14] = z;
 }
 
-// N64 0x8000A42C: starts streaming animation `anim` (an archive file stored raw) into the slot's ring buffer:
+// N64 0x8000A42C: starts streaming animation `anim` (an archive file stored raw) into the slot's buffer:
 // the ROM pointer skips the file's 4-byte header, the read and write pointers start at the buffer, and the first
 // min(128, size - 4) bytes are DMAd in at once.
 // No Mercy: anim_stream_open (0x80012A8C). World Tour does the first DMA inline (rom_dma, then advances the ROM
@@ -610,6 +613,7 @@ void model_blend_prev(s16 slot, s16 frame, s8 mode) {
 // - In g_joint_order: a root joint moves its position toward the target by the weight.
 // - target rot = the short-way difference target - rot (angle_diff_deg); x or z beyond 120: x and z flipped by
 //   180 (angle_wrap_deg); rot += target rot x weight.
+// Revenge: model_decode_frame_interp (0x8000A3DC).
 void model_decode_frame_interp(s16 slot, s16 a1) {
     s16 phase = (s16)(a1 % 3);  // div by the constant 3: no trap
     anim_stream_next(slot);
@@ -648,8 +652,9 @@ void model_decode_frame_interp(s16 slot, s16 a1) {
 }
 
 // N64 0x800110A0: returns word `index % 4` (C remainder: a negative index gives -3..0) of the table at
-// 0x80058810. Not an absolute value: the name is the pairing's.
-// No Mercy: absf_b (0x8000567C). Not the same function (No Mercy's is |x| of an f32).
+// 0x80058810, which barrier_update fills with 5 or 0.
+// No Mercy: barrier_side_get (0x80023234). It takes index & 3 instead of the signed remainder.
+// Revenge: barrier_side_get (0x8001143C).
 s32 ring_side_draw_mode(s32 index) {
     s32 r = index % 4;  // andi 3, minus 4 when the index is negative and the low bits are non-zero
     // ? s32[4] at 0x80058810: the original does not check the index; a negative remainder reads before it.
@@ -683,6 +688,7 @@ void mtx_identity(f32 *m) {
 // N64 0x8001C710: a scale matrix (guScaleF): the identity with (x, y, z) on the diagonal, into the host matrix m.
 // No Mercy: mtx_scale (0x80038A00). World Tour stores 1.0 into m[15] again after the identity (no effect on the
 // result); stores are m[0], m[5], m[15], m[10].
+// Revenge: mtx_scale (0x8001BE70).
 void mtx_scale(f32 *m, f32 x, f32 y, f32 z) {
     mtx_identity(m);
     m[0] = x;
@@ -696,6 +702,7 @@ void mtx_scale(f32 *m, f32 x, f32 y, f32 z) {
 // stream's queue +0x58, dramAddr +0x78, devAddr +0x7C, size +0x80), starts the DMA (OS_READ) on the handle at
 // 0x80047BD0 without waiting, then advances the ROM pointer (+8) and buffer pointer (+0xC) and counts the bytes
 // left (+0x10) down.
+// Revenge: anim_stream_fetch (0x80009990).
 void anim_stream_next(s16 slot) {
     u32 stream = A_ANIM_STREAM + 140u * (u32)(s32)slot;  // g_anim_stream[slot]
     s32 left = mem_s32(stream + 16);
@@ -717,6 +724,7 @@ void anim_stream_next(s16 slot) {
 
 // N64 0x80008BD0: rotation matrix from three Euler angles in degrees (ax, ay, az) into the host matrix m, the
 // joint angle convention of the animations. Translation row 0, m[15] 1.
+// Revenge: mtx_rotate_joint (0x80007C90).
 void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az) {
     const f32 deg_to_rad = 0.01745329238474369f;  // f32 at 0x8002D390
     f32 rx = ax * deg_to_rad;  // sp+76
@@ -750,6 +758,7 @@ void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az) {
 
 // N64 0x8000B844: lets go of every rope limb (0-7) of model slot `slot`: rope_release for each.
 // No Mercy: ropes_release_all (0x80013EB0), a missed pairing. No difference found.
+// Revenge: ropes_release_all (0x8000B2B8).
 void ropes_release_all(s16 slot) {
     for (s32 limb = 0; limb < 8; limb++)
         rope_release(slot, (s16)limb);

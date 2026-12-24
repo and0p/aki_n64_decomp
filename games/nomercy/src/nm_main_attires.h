@@ -20,7 +20,7 @@ s32 attire_field74(s32 roster, s32 attire);                       // 0x8000A958
 s32 field74_scale(s32 v);                                         // 0x8000A9A8
 s32 profile_byte1(s32 name, s32 bank);                            // 0x8000AA24
 u32 attire_theme_word(s32 roster, s32 attire);                    // 0x8000AB64
-s32 attire_appearance_byte60(s32 roster, s32 attire);             // 0x8000AB9C
+s32 attire_portrait_index(s32 roster, s32 attire);             // 0x8000AB9C
 s32 profile_block_decode(u32 block, s32 lookup, s32 index);       // 0x8000ABC8
 s32 roster_block_lookup(s32 roster, s32 index);                   // 0x8000AD94
 s32 roster_block_decode(s32 roster, s32 index);                   // 0x8000ADC8

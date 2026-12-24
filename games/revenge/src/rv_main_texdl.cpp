@@ -1,5 +1,5 @@
-// rv_main_texdl.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_texdl.cpp; checked against the
-// machine code only.
+// rv_main_texdl.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_texdl.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 
 namespace revenge {
@@ -9,8 +9,8 @@ namespace revenge {
 // - Frees the three display lists (0x800EB18C) and zeroes their pointers.
 // - Releases the two text records' textures (the pointers at 0x800EB1A4 and 0x800EB1B4, when set).
 // - Frees the string buffer (0x800EB1B8), then texts_free.
-// The group pairs it with No Mercy's scenery_object_free (0x800105B4), which it does not resemble (World Tour's
-// hud_free_all, as from_worldtour.toml had it, is the match): no counterpart difference is listed.
+// No Mercy: match_texts_free (0x800DBD10). It also clears the node's list, releases both texts and calls texts_free;
+// the three heap display lists and the string buffer are freed only here.
 void match_texts_free() {
     mem_w32(A_TEXT_LAYER_NODE_DL, 0);  // text layer node +0x10
     for (u32 i = 0; i < 3; i++) {
@@ -488,6 +488,7 @@ void node_bind_model_ex(u32 node, u32 models, u32 data, s16 index) {
 // frees +12 / +16 / +20 unless +40 (shared buffers) is set, and +24 / +28 when set, zeroing each; finally frees the
 // display list `list` (always, even with no parts).
 // - A texture not found in the list only clears +24.
+// No Mercy: scenery_object_free (0x800105B4).
 void scenery_object_free(u32 nodes, u32 list, s16 count) {
     if (count != 0) {
         const u32 end = nodes + (u32)((s32)count * 44);  // compared unsigned

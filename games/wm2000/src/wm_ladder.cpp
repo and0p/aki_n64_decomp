@@ -53,7 +53,7 @@ void state_B1_cage_hang_hit_body(u32 ctx) {
 // - The side angle is read only at step 0; step 1 sets step_vec by a switch on dir (x / z = +-9.0, the other
 //   cleared) instead of vec_from_angle.
 // - Animations 6505 / 6507 / 6509 / 6511; events 0 / 603 (No Mercy 0 / 612).
-// In short: 6505 turning both round, then the drag along the side the wrestler faces at 9 a frame (6507); past 149
+// In short: 6505 turning both until side dir is behind w, then the drag toward that side at 9 a frame (6507); past 149
 // along that side it ends: 6509, or 6511 (stopped, hit and knocked down) with the other's flags_f0 0x04.
 // - Step 0: 6505 (mode 2); turn_step = the turn from facing to the side angle + 2048, over the animation's
 //   frames - 1.
@@ -205,15 +205,15 @@ void state_B7_cage_whip_defender_body(u32 ctx) {
     }
 }
 
-// N64 0x800F4BD0: state 0xAB, into the cage wall: the handler only passes the context block (0x801588F0) to its
-// worker (0x800F842C, still state_AB_cage_climb_start_body).
-// No Mercy: state_C1_teeter_at_edge (0x800EB334). The body is not here: it is the worker 0x800F842C.
-void state_AB_cage_climb_start() {
-    state_AB_cage_climb_start_body(A_CUR_SLOT);  // the context block at 0x801588F0
+// N64 0x800F4BD0: state 0xAB, shaking the cage wall: the handler only passes the context block (0x801588F0) to its
+// worker (0x800F842C).
+// No Mercy: state_C8_cage_shake (0x800EF950), which holds the body itself.
+void state_AB_cage_shake() {
+    state_AB_cage_shake_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F4D70: state 0xB8, running at an opponent on the cage wall: the handler only passes the context block
-// (0x801588F0) to its worker (0x800F9690, still state_B8_run_at_cage_climber_body).
+// (0x801588F0) to its worker (0x800F9690, state_B8_run_at_cage_climber_body).
 // No Mercy: state_CB_run_at_cage_climber (0x800EFC6C). The body is not here: it is the worker 0x800F9690.
 void state_B8_run_at_cage_climber() {
     state_B8_run_at_cage_climber_body(A_CUR_SLOT);  // the context block at 0x801588F0
@@ -231,7 +231,7 @@ void state_B7_cage_whip_defender() {
     state_B7_cage_whip_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
-// N64 0x800F842C: a paired scripted move driven by button presses (state_step 0-4).
+// N64 0x800F842C: body of state 0xAB: w alone shakes the cage wall at a climber by mashing (state_step 0-4).
 // - 0: pair_scripted_place, anim 6534 (mode 2), aux_timer = (140 - spirit) / 8, slide_frames 0, then on to 1.
 // - 1: pair_slide_step; when it reports done, step 2.
 // - 2: on the last animation frame, anim 6535 (mode 1), step 3.
@@ -240,7 +240,8 @@ void state_B7_cage_whip_defender() {
 //   slide_frames; every second press, with the opponent in flags40 0x80 at w's dir zone, +1 spirit to w and
 //   -1 to the opponent; once slide_frames passes aux_timer, flags_f7 0x01 and slide_frames 0.
 // - 4: slide 4.0, keep in bounds, move_event(ctx, 0).
-void state_AB_cage_climb_start_body(u32 ctx) {
+// No Mercy: state_C8_cage_shake (0x800EF950).
+void state_AB_cage_shake_body(u32 ctx) {
     Wrestler *w;
     switch ((u32)(s32)g_cur_wrestler->state_step) {  // sltiu: unsigned < 5
     case 0:
@@ -304,7 +305,7 @@ void state_AB_cage_climb_start_body(u32 ctx) {
     }
 }
 
-// N64 0x800F9690: a slide toward the ropes with a window for a rope press (state_step 0-1).
+// N64 0x800F9690: body of state 0xB8: runs at the cage wall; touching it in the window shakes the climber (steps 0-1).
 // - 0: anim 6533 (mode 3); dir = the ring side side_point finds ahead of point_120 by facing; step 1.
 // - 1: slide 2.0.
 //   - Up to the frame in +0x431: keep in bounds (4.0, joints 2); a wall met, state_counter bit 0 clear, and the
@@ -312,6 +313,7 @@ void state_AB_cage_climb_start_body(u32 ctx) {
 //     by dir) flags_f7 0x01 and state_counter 0x01.
 //   - Past +0x431: flags_f7 0x01 cleared and keep in bounds (4.0, 0xFFFFE).
 //   - Then move_event(ctx, 0).
+// No Mercy: state_CB_run_at_cage_climber (0x800EFC6C).
 void state_B8_run_at_cage_climber_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     switch (w->state_step) {
@@ -326,7 +328,7 @@ void state_B8_run_at_cage_climber_body(u32 ctx) {
     case 1: {
         wrestler_slide(w, 2.0f);
         w = g_cur_wrestler;
-        // +0x430 / +0x431: u8 frame numbers (the press window's first and last frames)
+        // +0x430 / +0x431: u8 frame numbers (the wall-touch window's first and last frames)
         s32 release = (s32)w->anim_player[9] < w->anim_frame;
         if (!release) {
             u32 walls = keep_in_bounds_self(w, 4.0f, 0, 2);
@@ -362,7 +364,7 @@ void state_B8_run_at_cage_climber_body(u32 ctx) {
 }
 
 // N64 0x80110ABC: AI modes 25 and 26, back into the ring from outside: step 0 (standing) clears the timer,
-// may turn 26 into 25 (cage match type 0x200 without rule 0x40, no flags_e9 0x08, wrestler_may_act false),
+// may turn 26 into 25 (tag match type 0x200 without rule 0x40, no flags_e9 0x08, wrestler_may_act false),
 // then holds R when armed (flags_ef 0x01) unless trait +38 is 3, else goes to step 1; step 1 holds the
 // d-pad toward the ring centre (every 32 frames from its position's angle, turned round), with C-up pressed
 // (25) or C-down held (26), until state 0x7A / 0x9F (step 2). Mode 0 on end_flags 0x01 or an unexpected
@@ -371,15 +373,16 @@ void state_B8_run_at_cage_climber_body(u32 ctx) {
 //   25 switch (no return); armed with trait +38 not 3: held R; else step 1.
 // - Step 1:
 //   - the direction every 32 frames into pending; 25: pressed C-up, held pending; 26: held pending | C-down;
-//   - running (3): nothing; standing (1): in the cage match on the floor (flags40 0x10), mode 0;
+//   - running (3): nothing; standing (1): in the tag match, not legal, on the apron, mode 0;
 //     0x7A / 0x9F: step 2; else mode 0;
 //   - then end_flags 0x01: mode 0.
 // - Step 2: mode 0 (the test is always true).
+// No Mercy: ai_mode_33_apron (0x80102C4C).
 void ai_mode_25_apron() {
     auto set_mode = [](s16 mode) {
         g_ai_cur_block->mode = mode;
         g_ai_cur_block->step = 0;
-        g_ai_cur_block->timer = 0;
+        g_ai_cur_block->sub_step = 0;
         g_ai_cur_block->opp_state = (s16)(u16)g_ai_opp->state;
         g_ai_cur_block->flags = (u16)(g_ai_cur_block->flags & 0xFFFC);
     };
@@ -455,20 +458,22 @@ void ai_mode_25_apron() {
 }
 
 // N64 0x800F4C50: state 0xAF: the handler only passes the context block (0x801588F0) to its worker
-// (0x800F8A4C, still state_AF_cage_yank_defender_body in the symbols; animation 6529, next to the cage
+// (0x800F8A4C, state_AF_cage_yank_defender_body; animation 6529, next to the cage
 // yank's 6528, likely the side being yanked).
+// No Mercy: state_CE_cage_yanked (0x800EFE90).
 void state_AF_cage_yank_defender() {
     state_AF_cage_yank_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F4CD0: state 0xB3: the handler only passes the context block (0x801588F0) to its worker
-// (0x800F8C58, still state_B3_cage_wall_turn_to_opponent_body in the symbols; animations 6524 / 6525, then 6482).
+// (0x800F8C58, state_B3_cage_wall_turn_to_opponent_body; animations 6524 / 6525, then 6482).
 void state_B3_cage_wall_turn_to_opponent() {
     state_B3_cage_wall_turn_to_opponent_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F4CF0: state 0xB4: the handler only passes the context block (0x801588F0) to its worker
-// (0x800F8D00, still state_B4_cage_escape_body in the symbols; animations 6489 / 6493, marks the opponent).
+// (0x800F8D00, state_B4_cage_escape_body; animations 6489 / 6493, marks the opponent).
+// No Mercy: state_C5_cage_escape (0x800EF4E0).
 void state_B4_cage_escape() {
     state_B4_cage_escape_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
@@ -477,6 +482,7 @@ void state_B4_cage_escape() {
 // - 0: anim 6529 (mode 14), aux_timer 12, step 1.
 // - 1: while aux_timer > 0, pos.y moves 1/aux_timer of the way to 308 (f64) and aux_timer counts down; past
 //   the frame in +0x439, flags40 0xB8 cleared and 0x08 set and keep in bounds; then move_event(ctx, 599).
+// No Mercy: state_CE_cage_yanked (0x800EFE90).
 void state_AF_cage_yank_defender_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     switch (w->state_step) {
@@ -528,14 +534,15 @@ void state_B3_cage_wall_turn_to_opponent_body(u32 ctx) {
     }
 }
 
-// N64 0x800F8D00: a jump down from a height (state_step 0-3).
+// N64 0x800F8D00: body of state 0xB4: over the top of the cage and down the outside, the escape (state_step 0-3).
 // - 0: anim 6489 (mode 9), step 1.
 // - 1: on the last animation frame: the opponent's end_flags 0x100 and pair_other = this slot; facing the
-//   side angle of the ring zone (0x8014E600), step_vec (0, -2.61, 0), anim 6493 (mode 9), step 2.
+//   ring (the inward angle of ring_zone, 0x8014E600), step_vec (0, -2.61, 0), anim 6493 (mode 9), step 2.
 // - 2: on the last animation frame wrestler_restart_anim(6493, 8); otherwise translate by step_vec and, below
 //   height 218, anim 6484 (mode 14), step 3.
 // - 3: when the animation is over: anim_end_apply, flags40 0xB8 cleared and 0x20 set (on the floor),
 //   pos.y 0, state 51.
+// No Mercy: state_C5_cage_escape (0x800EF4E0).
 void state_B4_cage_escape_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     switch (w->state_step) {
@@ -581,7 +588,7 @@ void state_B4_cage_escape_body(u32 ctx) {
     }
 }
 
-// N64 0x800F9BA8: a side point of w for the ropes test: joint `kind` of w (the 16-byte joint records at +0x9C)
+// N64 0x800F9BA8: a point of w on the cage walls laid flat: joint `kind` of w (the 16-byte joint records at +0x9C)
 // turned by the side angle of w's own ring zone (A_SIDE_ANGLES), written to the RDRAM Vec3 at `out`.
 // - Then out.z takes the joint's +4 word.
 // - out.x is moved by the s8 table 0x8014D210[zone][w->ring_zone]: 2 pushes it 1120 toward the middle
@@ -611,7 +618,7 @@ void cage_wall_unfold_point(Wrestler *w, s16 zone, s16 kind, u32 out) {
     mem_wf32(out, (f32)new_x);
 }
 
-// N64 0x801415E8: the drop-down spot outside the ring side `dir` (pair_scripted_place).
+// N64 0x801415E8: the spot inside the ring for dropping off the cage wall on side `dir` (pair_scripted_place).
 // - First 170 out along the side: dir 0: z = 170; 1: x = 170; 2: z = -170; 3: x = -170 (other values: nothing).
 // - When the other is on the cage wall (flags40::CageWall, 0x80) on the same side, below y 400 and within 20 along the side:
 //   moved 20 past it (away from it).

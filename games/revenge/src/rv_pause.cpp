@@ -175,7 +175,7 @@ void pause_menu_init() {
 //   music volume from the saved byte 0x800E2F5A.
 // - The menu sounds are 1033 (move) / 1032 (select).
 // - Shut frames restore the saved volume when the node was shown; the first shown frame saves
-//   music_option_volume to 0x800E2F5A, sets half of it and plays sound 1040 (No Mercy: a 4-frame
+//   music_master_volume_get to 0x800E2F5A, sets half of it and plays sound 1040 (No Mercy: a 4-frame
 //   sfx_stop_all wait, sound 1036, volume 0 each frame).
 // What it does:
 // - player != 0: 0x800EB2B6 = player - 1; the backdrop slides open; until it is fully open, confirm and cursor are 0.
@@ -211,7 +211,7 @@ s16 pause_menu_update(s32 player) {
                         if ((s16)cursor < 0)
                             mem_w16(A_PAUSE_CURSOR, pause_row::Replay);
                     } while (mem_s8(A_PAUSE_ROW_OFF + (u32)(s32)mem_s16(A_PAUSE_CURSOR)) < 0);
-                    audio_sfx_start(sfx_play(1033), 0);
+                    sfx_reverb_set(sfx_play(1033), 0);
                 }
                 if (mem_u16(A_PAD_PRESSED + 12u * (u32)(s32)((s16)player - 1)) & btn::DDown) {  // D-down
                     do {
@@ -220,7 +220,7 @@ s16 pause_menu_update(s32 player) {
                         if ((s16)cursor >= 6)
                             mem_w16(A_PAUSE_CURSOR, pause_row::Resume);
                     } while (mem_s8(A_PAUSE_ROW_OFF + (u32)(s32)mem_s16(A_PAUSE_CURSOR)) < 0);
-                    audio_sfx_start(sfx_play(1033), 0);
+                    sfx_reverb_set(sfx_play(1033), 0);
                 }
                 if (mem_u16(A_PAD_PRESSED + 12u * (u32)(s32)((s16)player - 1)) & btn::A) {  // A
                     s16 row = mem_s16(A_PAUSE_CURSOR);
@@ -230,22 +230,23 @@ s16 pause_menu_update(s32 player) {
                         if (row == pause_row::Resume)
                             result = pause_result::Resume;  // resume
                         else
-                            mem_w16(A_PAUSE_CONFIRM, pause_confirm::Cancel);  // rows 1, 2 (and a negative cursor): the box opens on 2
+                            // rows 1, 2 (and a negative cursor): the box opens on 2
+                            mem_w16(A_PAUSE_CONFIRM, pause_confirm::Cancel);
                     } else if (row == pause_row::Captions) {
                         mem_w8(A_OPT_CAPTIONS_OFF, mem_u8(A_OPT_CAPTIONS_OFF) ^ 1);
-                        mem_w16(A_HUD_CAPTIONS_ON, mem_u16(A_HUD_CAPTIONS_ON) ^ 1);  // HUD shown flag (bulk.toml)
+                        mem_w16(A_HUD_CAPTIONS_ON, mem_u16(A_HUD_CAPTIONS_ON) ^ 1);  // the HUD count display flag
                     } else if (row == pause_row::Replay) {
                         mem_w8(A_OPT_REPLAY_OFF, mem_u8(A_OPT_REPLAY_OFF) ^ 1);
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Cancel);  // a cursor past 5
                     }
-                    audio_sfx_start(sfx_play(1032), 0);
+                    sfx_reverb_set(sfx_play(1032), 0);
                 }
             } else {
                 u32 pad = A_PAD_PRESSED + 12u * (u32)(s32)(pad_plus_one - 1);
                 if (mem_u16(pad) & (btn::DUp | btn::DDown)) {  // D-up / D-down
                     mem_w16(A_PAUSE_CONFIRM, (u16)((((s32)confirm - 1) ^ 1) + 1));
-                    audio_sfx_start(sfx_play(1033), 0);
+                    sfx_reverb_set(sfx_play(1033), 0);
                 }
                 if (mem_u16(pad) & btn::A) {  // A
                     if (mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Accept) {
@@ -257,7 +258,7 @@ s16 pause_menu_update(s32 player) {
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Menu);
                     }
-                    audio_sfx_start(sfx_play(1032), 0);
+                    sfx_reverb_set(sfx_play(1032), 0);
                 }
             }
             pause_menu_sprites(&dl, 1);  // the menu sprites
@@ -286,10 +287,10 @@ s16 pause_menu_update(s32 player) {
     }
     if (mem_u32(mem_u32(A_PAUSE_NODE_DISP)) & 0x80) {
         // First frame shown: save the music volume, play at half of it, pause sound.
-        s32 volume = music_option_volume();
+        s32 volume = music_master_volume_get();
         mem_w8(0x800E2F5A, (u8)volume);
         music_master_volume_set((s8)((s8)volume / 2));
-        audio_sfx_start(sfx_play(1040), 0);
+        sfx_reverb_set(sfx_play(1040), 0);
     }
     u32 entry = mem_u32(A_PAUSE_NODE_DISP);
     mem_w32(entry, mem_u32(entry) & ~0x80u);
@@ -312,13 +313,15 @@ s16 pause_menu_update(s32 player) {
 //     of the item from 0x800E2F3C).
 // - Confirm box: files 27 at 21 and 28 at 22; file 25 at 19 (cursor 1) or 26 at 20; the cursor (file 11) 16 left
 //   of entry 21 (confirm 1) or 22; file 23 at 17.
-// - Then files 32 / 30 / 34 with palettes 31 / 29 / 33 at entries 26 / 28 / 24; files 21 at 15 and 22 at 16;
+// - Then files 32 / 34 / 30 with palettes 31 / 33 / 29 at entries 26 / 28 / 24; files 21 at 15 and 22 at 16;
 //   file 6 at entry 0 with palette file 716 + player (0x800EB2B6); the player's number (file 721 + player) at its
 //   place in 0x800E290C / 0x800E2954 with the same palette.
 // - List end: G_TP_PERSP, G_TF_BILERP.
-void pause_menu_sprites(u32 *dl, s16 mode) {
+// Returns 1 either way (the caller ignores it).
+// No Mercy: pause_menu_sprites (0x800DA720).
+s32 pause_menu_sprites(u32 *dl, s16 mode) {
     if (mode != 1)
-        return;
+        return 1;
     u32 cmd = *dl;
     mem_w32(cmd + 0, 0xE200001C);  // G_SETOTHERMODE_L (render mode)
     mem_w32(cmd + 4, 0x0F0A7008);
@@ -435,5 +438,6 @@ void pause_menu_sprites(u32 *dl, s16 mode) {
     mem_w32(cmd + 8, 0xE3001201);  // G_SETOTHERMODE_H G_TF_BILERP
     mem_w32(cmd + 12, 0x00002000);
     *dl = cmd + 16;
+    return 1;
 }
 }  // namespace revenge

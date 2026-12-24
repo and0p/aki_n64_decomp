@@ -14,12 +14,13 @@ void gfx_frame_clear(u32 a, u32 b) {
     mem_w32(0x800557BC, 0);  // u32: frame record for the gfx thread, 0 none (No Mercy A_GFX_FRAME)
 }
 
-// N64 0x800032EC: hands `frame` to the gfx thread (0x800557BC) and waits until the thread has taken it.
+// N64 0x800032EC: hands `frame` to the gfx thread (0x800557BC) and waits until the thread has built its draw groups
+// (draw_groups_build).
 // No Mercy: gfx_sync (0x80003050). No difference found.
 void gfx_sync(u32 frame) {
     mem_w32(0x800557BC, frame);       // u32: frame record for the gfx thread (No Mercy A_GFX_FRAME)
     osSendMesg(0x80055780, 0, 1);     // OSMesgQueue: a frame is ready (No Mercy A_GFX_START_Q)
-    osRecvMesg(0x800557A0, 0, 1);     // OSMesgQueue: the thread took it (No Mercy A_GFX_DONE_Q)
+    osRecvMesg(0x800557A0, 0, 1);     // OSMesgQueue: its draw groups are built (No Mercy A_GFX_DONE_Q)
 }
 
 // N64 0x80003330: gfx_sync with no frame (0): the thread only runs its handshake. Same code as gfx_sync_reset.

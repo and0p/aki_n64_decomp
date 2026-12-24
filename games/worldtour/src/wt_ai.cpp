@@ -4,14 +4,15 @@
 
 namespace wt {
 
-// N64 0x800DD7B8: whether the CPU's legal man w wants to tag out (1) in a tag match with tag rules: after
-// losing 51+ health since tagging in, or after 2701+ frames in with the partner on the apron, on a 25% roll.
+// N64 0x800DD7B8: whether the CPU w, in the ring (the legal bit is not tested), wants to tag out (1) in a tag
+// match with tag rules: with health 51+ away from its tag-in value, or after 2701+ frames in with the partner on
+// the apron, on a 25% roll.
 // Revenge: ai_wants_tag_out (0x800D9270). No difference found beyond the numbers (in the ring flags_lo 0x4,
 // partner on the apron flags_lo 0x8; the tables 0x800F1D30 / 0x800F1D38).
 // - Only with flags_lo 0x4 (InRing: in the ring), a tag match (match type 0x200), tag rules on
 //   (rules 0x40 clear).
-// - Lost 51+ health since tagging in (g_tag_in_health): chance_check(250).
-// - Otherwise, after 2701+ frames in (g_tag_time_in), with the partner (slot ^ 1) present and its flags_lo
+// - Health 51+ away, up or down, from the tag-in value (A_TAG_HEALTH): chance_check(250).
+// - Otherwise, after 2701+ frames in (A_TAG_TIMER), with the partner (slot ^ 1) present and its flags_lo
 //   0x8 set (on the apron): chance_check(250).
 s32 ai_wants_tag_out(Wrestler *w) {
     // flags_hi & 0 / flags_lo & InRing: the 64-bit flag pair tested as two words.
@@ -62,22 +63,24 @@ f32 ai_perceive(f32 value, f32 cap) {
 }
 
 // N64 0x800DF548: the CPU's perceived values (ai_perceive, all with a 30% cap): own and opponent's health,
-// spirit and escape; the x/z distance between the two pelvises (20% cap); then the where-class bit of AI
-// flags 0x10000-0x1000000 by where each of the two stands (ring / apron / floor).
+// spirit and escape; the distance between the two pelvises in x and y (sideways and height, not depth; 20%
+// cap); then the where-class bit of AI flags 0x10000-0x1000000 by where each of the two stands (ring / apron /
+// floor).
 // Revenge: ai_update_perception (0x800ADB44). Different:
 // - every cap is 0.3 (Revenge 0.1 / 0.3 / 0.1 / 0.2 / 0.3 / 0.3), and the order is own health, opponent's
 //   health, own spirit, opponent's spirit, own escape, opponent's escape;
-// - the distance is measured anew (vec_xy_dist_angle between the two point_120s), not taken from the block's dist;
+// - the distance is measured anew (vec_xy_dist_angle between the two point_120s: x and y), not taken from the
+//   block's dist (x and z);
 // - the ring / apron bits are flags_lo 0x4 / 0x8.
 // - Where-class: self in the ring 0x10000 / 0x20000 / 0x40000 (opponent in the ring / on the apron /
 //   elsewhere); self on the apron 0x80000 / 0x100000 / 0x200000; elsewhere 0x400000 / 0x800000 / 0x1000000.
 void ai_update_perception() {
-    g_ai_cur_block->a16 = (s16)(s32)ai_perceive((f32)g_ai_self->health, 0.3f);  // own health
-    g_ai_cur_block->a24 = (s16)(s32)ai_perceive((f32)g_ai_opp->health, 0.3f);   // opponent's health
-    g_ai_cur_block->a18 = (s16)(s32)ai_perceive((f32)g_ai_self->spirit, 0.3f);  // own spirit
-    g_ai_cur_block->a26 = (s16)(s32)ai_perceive((f32)g_ai_opp->spirit, 0.3f);   // opponent's spirit
-    g_ai_cur_block->a1a = (s16)(s32)ai_perceive((f32)g_ai_self->escape, 0.3f);  // own escape counter
-    g_ai_cur_block->a28 = (s16)(s32)ai_perceive((f32)g_ai_opp->escape, 0.3f);   // opponent's escape counter
+    g_ai_cur_block->self_health_p = (s16)(s32)ai_perceive((f32)g_ai_self->health, 0.3f);  // own health
+    g_ai_cur_block->opp_health_p = (s16)(s32)ai_perceive((f32)g_ai_opp->health, 0.3f);   // opponent's health
+    g_ai_cur_block->self_spirit_p = (s16)(s32)ai_perceive((f32)g_ai_self->spirit, 0.3f);  // own spirit
+    g_ai_cur_block->opp_spirit_p = (s16)(s32)ai_perceive((f32)g_ai_opp->spirit, 0.3f);   // opponent's spirit
+    g_ai_cur_block->self_escape_p = (s16)(s32)ai_perceive((f32)g_ai_self->escape, 0.3f);  // own escape counter
+    g_ai_cur_block->opp_escape_p = (s16)(s32)ai_perceive((f32)g_ai_opp->escape, 0.3f);   // opponent's escape counter
     f32 distance = vec_xy_dist_angle(&g_ai_self->point_120, &g_ai_opp->point_120, nullptr);
     g_ai_cur_block->dist_p = ai_perceive(distance, 0.2f);
     g_ai_cur_block->flags &= (u32)~ai_flags::WhereClass;  // clear the where-class bits 0x10000-0x1000000
@@ -225,41 +228,41 @@ void ai_mode_4_hold_r() {
     case 0: {
         g_ai_cur_block->held = btn::R;
         s16 roll = rand_pool_next();
-        g_ai_cur_block->a0e = (s16)(roll & 0xC);
+        g_ai_cur_block->mode_timer = (s16)(roll & 0xC);
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         break;
     }
     case 1:
         g_ai_cur_block->held = btn::R;
-        g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-        if (g_ai_cur_block->a0e < 0)
+        g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+        if (g_ai_cur_block->mode_timer < 0)
             ai_set_mode(ai_mode::Think);
         break;
     }
 }
 
 // N64 0x800E02D4: AI mode 7: a run (C-down, with a d-pad direction) and an attack at its end.
-// Revenge: ai_mode_7_evade (0x800AE8E8). Different:
+// Revenge: ai_mode_7_run_and_strike (0x800AE8E8). Different:
 // - the skill roll is on skill x 1.3;
 // - against an opponent of class 6 / 10 it holds R and L together (0x30), not one of them on a 50% roll;
 // - in step 2 the states 6 and 7 wait too;
-// - the run direction comes from ai_evade_direction (Revenge's ai_evade_direction).
-// - Step 0: C-down, and the d-pad of the run direction (ai_evade_direction, d-pad table 0x800E7090) added:
-//   with AI flag 0x02 when the learnt s16 +0x1C of the CPU's g_strike_learn record is below its +0x14,
+// - the run direction comes from ai_run_strike_dir (Revenge's ai_run_strike_dir).
+// - Step 0: C-down, and the d-pad of the run direction (ai_run_strike_dir, d-pad table 0x800E7090) added:
+//   with AI flag 0x02 when the learnt s16 +0x1C of the CPU's A_AI_MOVE_REACH record is below its +0x14,
 //   else on a 50% roll; nothing for direction -1. Step 1.
 // - Step 1: running (3), at the run's state_step 2: within 170 (perceived) on a roll of skill x 1.3 against
 //   an opponent of class 6 or 10 holds R | L and goes to step 2; otherwise within a learnt reach (f32 +0x18
-//   of g_strike_learn with flags86 0x01, else +0x10) holds B and goes to step 2. Rebounding (4): step 2.
+//   of A_AI_MOVE_REACH with flags86 0x01, else +0x10) holds B and goes to step 2. Rebounding (4): step 2.
 //   Anything else: mode 0.
 // - Step 2: running: presses the whole d-pad; rebounding (4), 6 or 7 waits; anything else mode 0.
-void ai_mode_7_evade() {
+void ai_mode_7_run_and_strike() {
     switch (g_ai_cur_block->step) {
     case 0: {
         g_ai_cur_block->held = btn::CDown;
-        s16 dir = ai_evade_direction();
+        s16 dir = ai_run_strike_dir();
         if (g_ai_cur_block->flags & ai_flags::UseLearntTiming) {  // AI flag 0x02
             if (dir != -1) {
-                // g_strike_learn[slot]: s16 +0x14 / +0x1C (learnt counts).
+                // A_AI_MOVE_REACH[slot]: s16 +0x14 / +0x1C (learnt hit frames of moves 125 / 126).
                 u32 learn_record = A_AI_MOVE_REACH + (u32)(g_ai_self->slot * 64);
                 if (mem_s16(learn_record + 0x1C) < mem_s16(learn_record + 0x14))
                     // 0x800E7090: u16[8] d-pad bits per direction (Revenge's dir8 buttons table)
@@ -288,7 +291,7 @@ void ai_mode_7_evade() {
                 }
             }
             f32 reach;
-            // g_strike_learn[slot]: f32 +0x18 with flags86 0x01, else f32 +0x10 (learnt strike reaches).
+            // A_AI_MOVE_REACH[slot]: f32 +0x18 with flags86 0x01, else f32 +0x10 (learnt strike reaches).
             if (g_ai_self->flags86 & flags86::Directed)
                 reach = mem_f32(A_AI_MOVE_REACH + (u32)(g_ai_self->slot * 64) + 0x18);
             else
@@ -357,12 +360,12 @@ void ai_mode_9_meet_runner() {
     }
     case 1:
         if ((f64)g_ai_cur_block->dist_p < 150.0) {  // f64 constant 0x800E92D0
-            g_ai_cur_block->a0e = 15;
+            g_ai_cur_block->mode_timer = 15;
             g_ai_cur_block->step = 3;
             if (chance_check(500))
-                g_ai_cur_block->a0a = btn::DPad;  // 0x0F00
+                g_ai_cur_block->mode_buttons = btn::DPad;  // 0x0F00
             else
-                g_ai_cur_block->a0a = 0;
+                g_ai_cur_block->mode_buttons = 0;
             return;
         }
         if (g_ai_cur_block->opp_class != 5)
@@ -370,21 +373,21 @@ void ai_mode_9_meet_runner() {
         break;
     case 2:
         if ((f64)g_ai_cur_block->dist_p < 100.0) {
-            g_ai_cur_block->a0e = 10;
+            g_ai_cur_block->mode_timer = 10;
             g_ai_cur_block->step = 3;
             if (chance_check(500))
-                g_ai_cur_block->a0a = btn::DPad;  // 0x0F00
+                g_ai_cur_block->mode_buttons = btn::DPad;  // 0x0F00
             else
-                g_ai_cur_block->a0a = 0;
+                g_ai_cur_block->mode_buttons = 0;
             return;
         }
         if (g_ai_cur_block->opp_class != 5)
             ai_set_mode(ai_mode::Think);
         break;
     case 3:
-        g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-        if (g_ai_cur_block->a0e > 0)
-            g_ai_cur_block->held = (u16)(g_ai_cur_block->a0a | btn::A);
+        g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+        if (g_ai_cur_block->mode_timer > 0)
+            g_ai_cur_block->held = (u16)(g_ai_cur_block->mode_buttons | btn::A);
         switch (g_ai_self->state) {
         case state::Standing:  // wait
             break;
@@ -413,8 +416,9 @@ void ai_mode_9_meet_runner() {
 // Revenge: ai_mode_12_strike_downed (0x800AF3DC). No difference found beyond the numbers (the opponent's
 // flags_lo 0x8000 picks the learnt threshold; state 78); the threshold is an s16 (lh), the mode set through
 // ai_set_mode.
-// - Step 0: on a skill roll, when the opponent's perceived escape (+0x22) is above a learnt s16 of the CPU's
-//   g_strike_learn record (+0x34 with the opponent's flags_lo 0x8000, else +0x2C) + 25: mode 10.
+// - Step 0: on a skill roll, when the opponent's perceived escape (+0x22) is above the learnt hit frame of
+//   the ground strike (A_AI_MOVE_REACH s16 +0x34, move 155, with the opponent's flags_lo 0x8000, face down;
+//   else +0x2C, move 154) + 25: mode 10.
 //   Otherwise B and step 1.
 // - Step 1: waits while the CPU is in state 78 (the ground attack), then mode 0.
 void ai_mode_12_strike_downed() {
@@ -423,13 +427,13 @@ void ai_mode_12_strike_downed() {
         if (chance_check(g_ai_cur_block->skill)) {
             s16 threshold;
             // flags_hi & 0 / flags_lo & FaceDown of the opponent: only flags_lo counts.
-            // g_strike_learn[slot]: s16 +0x34 / +0x2C (learnt escape thresholds).
+            // A_AI_MOVE_REACH[slot]: s16 +0x34 / +0x2C (learnt hit frames of the ground strikes, moves 155 / 154).
             if (g_ai_opp->flags_lo & flags_lo::FaceDown)
                 threshold = mem_s16(A_AI_MOVE_REACH + (u32)(g_ai_self->slot * 64) + 0x34);
             else
                 threshold = mem_s16(A_AI_MOVE_REACH + (u32)(g_ai_self->slot * 64) + 0x2C);
             threshold = (s16)(threshold + 25);
-            if (threshold < g_ai_cur_block->a28) {  // the opponent's perceived escape
+            if (threshold < g_ai_cur_block->opp_escape_p) {  // the opponent's perceived escape
                 ai_set_mode(ai_mode::PickUpDownedOpponent);  // 10
                 return;
             }
@@ -445,12 +449,12 @@ void ai_mode_12_strike_downed() {
 }
 
 // N64 0x800E1350: AI mode 14: grappling as attacker in the lock-up (state 0x3E). Waits 5-20 frames
-// (30-45 on a 1% roll), then picks a d-pad direction (table 0x800E7BA0: Up / Down / none) and a button,
+// (30-39 on a 1% roll), then picks a d-pad direction (table 0x800E7BA0: Up / Down / none) and a button,
 // or, from a weak grapple, whips instead (mode 8); in the strike combo (state 0x44) keeps it going.
 // Revenge: ai_mode_14_lockup_choose (0x800AF670). Different code:
 // - no L / C-down / d-pad-table / weighted-pick-of-buttons cases and no step 3;
 // - the wait is (roll & 0xF) + 5 (30 below a roll of 10) instead of the size-class tables;
-// - the step 1 cases go by flags78 bits 0x02 (strong or rear), 0x01 (SPECIAL ready), 0x08, and header
+// - the step 1 cases go by flags78 bits 0x02 (strong), 0x01 (SPECIAL ready), 0x08 (rear), and header
 //   trait bits 0x01 / 0x80 of both wrestlers;
 // - the d-pad comes from ai_weighted_pick (0x800E7BA0);
 // - the mode-0 exits go through ai_set_mode.
@@ -468,9 +472,9 @@ void ai_mode_14_lockup_choose() {
     if (step == 0) {
         s16 roll = rand_pool_next();
         if (roll < 10)
-            g_ai_cur_block->a0e = (s16)((roll & 0xF) + 30);
+            g_ai_cur_block->mode_timer = (s16)((roll & 0xF) + 30);
         else
-            g_ai_cur_block->a0e = (s16)((roll & 0xF) + 5);
+            g_ai_cur_block->mode_timer = (s16)((roll & 0xF) + 5);
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
@@ -479,17 +483,17 @@ void ai_mode_14_lockup_choose() {
             ai_set_mode(ai_mode::Think);  // mode 0 (think)
             return;
         }
-        g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-        if (g_ai_cur_block->a0e >= 0)
+        g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+        if (g_ai_cur_block->mode_timer >= 0)
             return;
-        if (g_ai_self->flags78 & flags78::Strong) {  // strong grapple (grapple_ctx 2)
+        if (g_ai_self->flags78 & flags78::Strong) {  // strong grapple (flags78 2)
             g_ai_cur_block->held = (u16)ai_weighted_pick(0x800E7BA0u);  // (bound, d-pad) pairs: Up / Down / none
             if (mem_u32(g_ai_self->attrs + 0x1C) & 0x1) {  // header traits (+0x1C) bit 0
                 if (chance_check(100))
                     g_ai_cur_block->pressed = btn::A;  // A
                 else
                     g_ai_cur_block->pressed = btn::B;  // B
-            } else if (g_ai_self->flags78 & flags78::FinisherMode) {  // SPECIAL ready (grapple_ctx 1)
+            } else if (g_ai_self->flags78 & flags78::FinisherMode) {  // SPECIAL ready (flags78 1)
                 if (chance_check(250)) {
                     if (chance_check(500))
                         g_ai_cur_block->pressed = btn::A;  // A
@@ -513,11 +517,13 @@ void ai_mode_14_lockup_choose() {
             s16 chance;
             // The original tests a 64-bit flags pair of g_cur_opponent2 (0x800F1674) with a high-word mask
             // of 0: only flags_lo counts.
-            if ((g_ai_self->flags78 & flags78::FinisherMode) && !(g_cur_opponent->flags_lo & flags_lo::Special)) {  // SPECIAL ready; the opponent not in SPECIAL
+            // SPECIAL ready; the opponent not in SPECIAL
+            if ((g_ai_self->flags78 & flags78::FinisherMode) && !(g_cur_opponent->flags_lo & flags_lo::Special)) {
                 chance = 250;
             } else if (mem_u32(g_ai_self->attrs + 0x1C) & 0x80) {  // own header trait 0x80
                 chance = 0;
-            } else if ((mem_u32(g_ai_opp->attrs + 0x1C) & 0x80) && chance_check(g_ai_cur_block->skill)) {  // the opponent's
+            } else if ((mem_u32(g_ai_opp->attrs + 0x1C) & 0x80) && chance_check(g_ai_cur_block->skill)) {
+                // the opponent's header trait
                 chance = 0;
             } else {
                 chance = 100;
@@ -588,9 +594,9 @@ void ai_mode_14_lockup_choose() {
 // - Mode 0 once the class is not 3.
 void ai_mode_16_grappled_struggle() {
     f32 rate;
-    if (g_ai_cur_block->a16 >= 129)  // own perceived health
+    if (g_ai_cur_block->self_health_p >= 129)  // own perceived health
         rate = 0.9f;
-    else if (g_ai_cur_block->a16 >= 65)
+    else if (g_ai_cur_block->self_health_p >= 65)
         rate = 1.0f;
     else
         rate = 1.2f;
@@ -613,9 +619,9 @@ void ai_mode_16_grappled_struggle() {
 // - Mode 0 once the class is not 5.
 void ai_mode_17_whip_reverse() {
     f32 rate;
-    if (g_ai_cur_block->a16 >= 129)  // own perceived health
+    if (g_ai_cur_block->self_health_p >= 129)  // own perceived health
         rate = 1.3f;
-    else if (g_ai_cur_block->a16 >= 65)
+    else if (g_ai_cur_block->self_health_p >= 65)
         rate = 1.0f;
     else
         rate = 0.9f;
@@ -645,17 +651,17 @@ void ai_mode_17_whip_reverse() {
 void ai_mode_19_wait() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
-        g_ai_cur_block->a0e = (s16)((rand_pool_next() & 0x1F) + 8);
+        g_ai_cur_block->mode_timer = (s16)((rand_pool_next() & 0x1F) + 8);
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step != 1)
         return;
-    g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-    if (g_ai_cur_block->a0e < 0) {
+    g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+    if (g_ai_cur_block->mode_timer < 0) {
         if (wrestler_may_act(g_ai_self) && g_ai_cur_block->opp_state_at_mode == g_ai_opp->state &&
             170.0 < (f64)g_ai_cur_block->dist_p && chance_check(200)) {  // f64 at 0x800E9320
-            ai_set_mode(ai_mode::EvadeAndCounter);  // mode 7
+            ai_set_mode(ai_mode::RunAndStrike);  // mode 7
             return;
         }
         ai_set_mode(ai_mode::Think);  // mode 0 (think); the tests below still run
@@ -666,8 +672,8 @@ void ai_mode_19_wait() {
         ai_set_mode(ai_mode::Think);  // mode 0 (think)
 }
 
-// N64 0x800E2324: AI mode 21: from the floor, C-up pressed with the d-pad toward the ring's centre held, to
-// climb in (state 0x55).
+// N64 0x800E2324: AI mode 21: from the floor or the apron, C-up pressed with the d-pad toward the ring's centre
+// held, to climb in (state 0x55).
 // Revenge: ai_mode_21_apron (0x800B0518). The direction is angle_dir8_back of the CPU's position angle
 // (vec_xz_angle) with the d-pad table 0x800E7090; standing, step 0 just waits (no tag-match / apron test);
 // no flags_lo exit test after step 0; the climbing state is 0x55; mode changes through ai_set_mode.
@@ -699,7 +705,7 @@ void ai_mode_21_apron() {
 }
 
 // N64 0x800E2498: AI mode 22: C-up pressed with the d-pad toward the opponent (ai_steer) held, to go out
-// through the ropes (state 0x54).
+// through the ropes, or from the apron down to the floor (state 0x54).
 // Revenge: ai_mode_22_leave_ring (0x800B06F0). No difference found beyond the numbers: the d-pad comes from
 // ai_steer (the same dir8 / table lookup), the state is 0x54, mode 0 through ai_set_mode.
 // - Step 0: C-up pressed, the d-pad held; standing (1): wait; in 0x54: step 1; else mode 0.
@@ -754,7 +760,7 @@ void ai_mode_27_approach() {
         f32 from_centre = vec_xy_dist_angle(&centre, &g_ai_self->point_120, nullptr);
         if (100.0 < (f64)from_centre) {
             s16 outward = dir8_to(&centre, &g_ai_self->point_120);
-            // s32 angle per dir8 0-7 at g_dir8_angles + 4 (0x800E70A0).
+            // s32 angle per dir8 0-7 at A_DPAD_ANGLES + 4 (0x800E70A0).
             s32 diff = abs_i(angle_diff(mem_s32(A_DIR8_ANGLES + 4u * (u32)(s32)outward),
                                         mem_s32(A_DIR8_ANGLES + 4u * (u32)(s32)to_opp)));
             if (diff < 768) {
@@ -763,8 +769,9 @@ void ai_mode_27_approach() {
                     side = 2;
                 else
                     side = -2;
-                g_ai_cur_block->a0a = mem_u16(A_DIR8_BUTTONS + 2u * (u32)((to_opp + side) & 7));  // u16 d-pad per dir8
-                g_ai_cur_block->a0e = (s16)((rand_pool_next() & 0x1F) + 5);
+                // u16 d-pad per dir8
+                g_ai_cur_block->mode_buttons = mem_u16(A_DIR8_BUTTONS + 2u * (u32)((to_opp + side) & 7));
+                g_ai_cur_block->mode_timer = (s16)((rand_pool_next() & 0x1F) + 5);
                 g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
                 return;
             }
@@ -781,19 +788,20 @@ void ai_mode_27_approach() {
         } else {
             offset = (s16)((s32)rand_pool_next() % 5 + 2);
         }
-        g_ai_cur_block->a0a = mem_u16(A_DIR8_BUTTONS + 2u * (u32)((to_opp + offset) & 7));  // u16 d-pad per dir8
-        g_ai_cur_block->a0e = (s16)((rand_pool_next() & 0x1F) + 5);
+        // u16 d-pad per dir8
+        g_ai_cur_block->mode_buttons = mem_u16(A_DIR8_BUTTONS + 2u * (u32)((to_opp + offset) & 7));
+        g_ai_cur_block->mode_timer = (s16)((rand_pool_next() & 0x1F) + 5);
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step != 1)
         return;
-    g_ai_cur_block->held = g_ai_cur_block->a0a;
-    g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-    if (g_ai_cur_block->a0e < 0) {
+    g_ai_cur_block->held = g_ai_cur_block->mode_buttons;
+    g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+    if (g_ai_cur_block->mode_timer < 0) {
         if (g_ai_cur_block->opp_state_at_mode == g_ai_opp->state) {
             if (chance_check(400) && 170.0 < (f64)g_ai_cur_block->dist_p) {  // f64 at 0x800E9330
-                ai_set_mode(ai_mode::EvadeAndCounter);  // mode 7
+                ai_set_mode(ai_mode::RunAndStrike);  // mode 7
                 return;
             }
             if (chance_check(250)) {
@@ -811,12 +819,12 @@ void ai_mode_27_approach() {
 // two eighths either way when the CPU is far from the centre and its outward direction is within 768 of
 // it), C-down held with the d-pad, for 8-15 frames; then the whole d-pad pressed while running, until the
 // run ends.
-// Revenge: ai_mode_30_run_at (0x800B1240). Same steps; the distance from the centre is vec_xy_dist_angle (x and y,
+// Revenge: ai_mode_30_run_away (0x800B1240). Same steps; the distance from the centre is vec_xy_dist_angle (x and y,
 // see below) instead of an x/z distance; mode 0 through ai_set_mode.
 // - Step 0: the direction and C-down held; the wait (+0x0E) (rand & 7) + 8; step 1.
 // - Step 1: countdown; below 0: the whole d-pad pressed, step 2.
 // - Step 2: running (3): the whole d-pad pressed; rebound (4): wait; else mode 0.
-void ai_mode_30_run_at() {
+void ai_mode_30_run_away() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
         Vec3 centre;  // sp+0x24: the ring's centre
@@ -829,7 +837,7 @@ void ai_mode_30_run_at() {
         f32 from_centre = vec_xy_dist_angle(&centre, &g_ai_self->point_120, nullptr);
         if (100.0 < (f64)from_centre) {
             s16 outward = dir8_to(&centre, &g_ai_self->point_120);
-            // s32 angle per dir8 0-7 at g_dir8_angles + 4 (0x800E70A0).
+            // s32 angle per dir8 0-7 at A_DPAD_ANGLES + 4 (0x800E70A0).
             s32 diff = abs_i(angle_diff(mem_s32(A_DIR8_ANGLES + 4u * (u32)(s32)outward),
                                         mem_s32(A_DIR8_ANGLES + 4u * (u32)(s32)run_dir)));
             if (diff < 768) {
@@ -841,14 +849,15 @@ void ai_mode_30_run_at() {
                 run_dir = (s16)((run_dir + side) & 7);
             }
         }
-        g_ai_cur_block->held = (u16)(mem_u16(A_DIR8_BUTTONS + 2u * (u32)(s32)run_dir) | btn::CDown);  // d-pad per dir8 + C-down
-        g_ai_cur_block->a0e = (s16)((rand_pool_next() & 0x7) + 8);
+        // d-pad per dir8 + C-down
+        g_ai_cur_block->held = (u16)(mem_u16(A_DIR8_BUTTONS + 2u * (u32)(s32)run_dir) | btn::CDown);
+        g_ai_cur_block->mode_timer = (s16)((rand_pool_next() & 0x7) + 8);
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step == 1) {
-        g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-        if (g_ai_cur_block->a0e < 0) {
+        g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+        if (g_ai_cur_block->mode_timer < 0) {
             g_ai_cur_block->pressed = btn::DPad;  // the whole d-pad: stop the run
             g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         }
@@ -869,13 +878,13 @@ void ai_mode_30_run_at() {
 // N64 0x800E3998: AI mode 35: a running attack: C-down to start a run; running, at the run's step 2: against
 // an opponent not in class 14 and on a skill roll, past 160 either the whole d-pad pressed or L+R held
 // (50 / 50); otherwise B held when the true distance is under the learned corner-strike reach
-// (g_strike_learn entry 4). A rebound goes on to step 2, which waits out the rebound and states 6 / 7.
-// Revenge: ai_mode_35_grapple_move (0x800B19AC). Same steps; the far branch holds L+R (0x30) instead of R;
-// the reach is g_strike_learn entry 4 (slot 128) at 0x800F1890; mode 0 through ai_set_mode.
+// (A_AI_MOVE_REACH entry 4). A rebound goes on to step 2, which waits out the rebound and states 6 / 7.
+// Revenge: ai_mode_35_running_corner_strike (0x800B19AC). Same steps; the far branch holds L+R (0x30) instead of R;
+// the reach is A_AI_MOVE_REACH entry 4 (slot 128) at 0x800F1890; mode 0 through ai_set_mode.
 // - Step 0: hold C-down, step 1.
 // - Step 1: running (3), its step 2: the far or the near branch; rebound (4): step 2; else mode 0.
 // - Step 2: running (3): the whole d-pad pressed; 4, 6, 7: wait; else mode 0.
-void ai_mode_35_grapple_move() {
+void ai_mode_35_running_strike() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
         g_ai_cur_block->held = btn::CDown;  // C-down: run
@@ -887,7 +896,7 @@ void ai_mode_35_grapple_move() {
         if (own_state == state::Running) {  // run
             if (g_ai_self->state_step != 2)
                 return;
-            if (g_ai_cur_block->opp_class != 14 && chance_check(g_ai_cur_block->skill) &&  // 14: whipped into the corner
+            if (g_ai_cur_block->opp_class != 14 && chance_check(g_ai_cur_block->skill) &&  // 14: in or sent to a corner
                 160.0 < (f64)g_ai_cur_block->dist_p) {
                 if (chance_check(500))
                     g_ai_cur_block->pressed = btn::DPad;  // the whole d-pad
@@ -896,7 +905,7 @@ void ai_mode_35_grapple_move() {
                 g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
                 return;
             }
-            // g_strike_learn[slot] entry 4: the learned reach of slot 128 (64 bytes a wrestler).
+            // A_AI_MOVE_REACH[slot] entry 4: the learned reach of slot 128 (64 bytes a wrestler).
             if (g_ai_cur_block->dist < mem_f32(A_AI_MOVE_REACH + 0x20u + 64u * (u32)(s32)g_ai_self->slot)) {
                 g_ai_cur_block->held = btn::B;  // B
                 g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
@@ -937,9 +946,9 @@ void ai_mode_35_grapple_move() {
 // - Then, out of class 9, mode 0 run at once (ai_set_mode_now).
 void ai_mode_37_react_dazed() {
     f32 rate;
-    if (g_ai_cur_block->a16 >= 129)  // own perceived health
+    if (g_ai_cur_block->self_health_p >= 129)  // own perceived health
         rate = 0.9f;
-    else if (g_ai_cur_block->a16 >= 65)
+    else if (g_ai_cur_block->self_health_p >= 65)
         rate = 1.0f;
     else
         rate = 1.2f;
@@ -948,21 +957,21 @@ void ai_mode_37_react_dazed() {
         if (chance_check((s16)(s32)((f64)g_ai_cur_block->skill * 1.5))) {
             if (g_ai_cur_block->opp_class == 10) {  // a grapple attempt
                 if (chance_check(800))
-                    g_ai_cur_block->a0a = btn::A;  // A
+                    g_ai_cur_block->mode_buttons = btn::A;  // A
                 else
-                    g_ai_cur_block->a0a = btn::L;  // L
+                    g_ai_cur_block->mode_buttons = btn::L;  // L
             } else if (g_ai_cur_block->opp_class == 6) {  // striking
-                g_ai_cur_block->a0a = btn::R;  // R (block)
+                g_ai_cur_block->mode_buttons = btn::R;  // R (block)
             } else {
-                g_ai_cur_block->a0a = btn::B;  // B
+                g_ai_cur_block->mode_buttons = btn::B;  // B
             }
         } else {
-            g_ai_cur_block->a0a = btn::B;  // B
+            g_ai_cur_block->mode_buttons = btn::B;  // B
         }
-        g_ai_cur_block->pressed = g_ai_cur_block->a0a;
-        g_ai_cur_block->held = g_ai_cur_block->a0a;
+        g_ai_cur_block->pressed = g_ai_cur_block->mode_buttons;
+        g_ai_cur_block->held = g_ai_cur_block->mode_buttons;
     } else {
-        g_ai_cur_block->held = g_ai_cur_block->a0a;  // keep holding the last button
+        g_ai_cur_block->held = g_ai_cur_block->mode_buttons;  // keep holding the last button
     }
     if (g_ai_cur_block->self_class != 9)  // no longer dazed
         ai_set_mode_now(ai_mode::Think);  // mode 0 (think), run this frame
@@ -1076,12 +1085,12 @@ void ai_mode_38_get_up() {
     }
 }
 
-// N64 0x800E4DE0: AI mode 43, a strike (B) at an opponent facing away, within the reach the CPU has learned
-// for strike entry 7, then a wait while the strike (state 0x1F) runs.
+// N64 0x800E4DE0: AI mode 43, a strike (B) at an oncoming runner (the two face each other), within the reach the
+// CPU has learned for strike entry 7, then a wait while the strike (state 0x1F) runs.
 // Revenge: ai_mode_43_strike_facing (0x800B2934). Same test, but:
 // - two steps: step 0 is the standing test, step 1 waits in state 0x1F and ends the mode on leaving it;
 // - not standing in step 0 ends the mode; there is no opponent-class end test;
-// - the reach is g_strike_learn[slot] entry 7 (f32 +0x38 plus s16 +0x3C x 10).
+// - the reach is A_AI_MOVE_REACH[slot] entry 7 (f32 +0x38 plus s16 +0x3C x 10).
 void ai_mode_43_strike_facing() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
@@ -1091,7 +1100,7 @@ void ai_mode_43_strike_facing() {
         }
         if (abs_i(angle_diff(g_ai_self->facing, g_ai_opp->facing)) < 1025)
             return;
-        // g_strike_learn[slot]: entry 7 (+0x38 reach f32, +0x3C s16 added x 10), 64 bytes a slot.
+        // A_AI_MOVE_REACH[slot]: entry 7 (+0x38 reach f32, +0x3C s16 added x 10), 64 bytes a slot.
         u32 entry = A_AI_MOVE_REACH + ((u32)(s32)g_ai_self->slot << 6);
         f32 reach = (f32)((f64)mem_s16(entry + 0x3C) * 10.0 + (f64)mem_f32(entry + 0x38));
         if (g_ai_cur_block->dist_p < reach) {
@@ -1105,7 +1114,7 @@ void ai_mode_43_strike_facing() {
 }
 
 // N64 0x800E4F8C: AI mode 44, walking a while toward a ring corner: corner 0 (slot bit 1 set) or corner 2,
-// the d-pad direction from joint 1 toward it, held for 5-20 frames while standing.
+// the d-pad direction from joint 1 toward it, held for 6-21 frames while standing.
 // Revenge: ai_mode_44_walk_zone (0x800B2A78). Same role (a d-pad held for a random time), but:
 // - the direction is toward a corner point (table 0x800E7010) by slot bit 1, through dir8_to and the
 //   d-pad table 0x800E7090, not by the CPU's ring zone;
@@ -1124,14 +1133,14 @@ void ai_mode_44_walk_to_corner() {
         corner_spot.z = mem_f32(A_CORNER_SPOTS_Z + (u32)(s32)corner * 8u);
         s16 dir = dir8_to(&g_ai_self->point_120, &corner_spot);
         // 0x800E7090: d-pad bits per direction 0-7.
-        g_ai_cur_block->a0a = mem_u16(A_DIR8_BUTTONS + (u32)(s32)dir * 2u);
+        g_ai_cur_block->mode_buttons = mem_u16(A_DIR8_BUTTONS + (u32)(s32)dir * 2u);
         s16 roll = rand_pool_next();
-        g_ai_cur_block->a0e = (s16)((roll & 0xF) + 5);
+        g_ai_cur_block->mode_timer = (s16)((roll & 0xF) + 5);
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
     } else if (step == 1) {
-        g_ai_cur_block->held = g_ai_cur_block->a0a;
-        g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-        if (g_ai_cur_block->a0e < 0)
+        g_ai_cur_block->held = g_ai_cur_block->mode_buttons;
+        g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+        if (g_ai_cur_block->mode_timer < 0)
             ai_set_mode(ai_mode::Think);
         if (g_ai_self->state != state::Standing)  // not standing
             ai_set_mode(ai_mode::Think);
@@ -1172,8 +1181,7 @@ void hud_text(u32 node, u32 sprite, s16 x, s16 y, f32 anchor_x, f32 anchor_y, f3
 }
 
 // No N64 address: the AI mode table g_ai_modes (A_AI_MODES, 0x800E7AE0, 48 entries), which ai_update calls
-// through (jalr) unchecked. Entries 0-45 checked against the table data: entry N is ai_mode_N's address.
-// Modes 46 and 47 (0x800E5330, 0x800E53BC) are not decompiled yet and stop (as Revenge's ai_mode_run).
+// through (jalr) unchecked. Entries 0-47 checked against the table data: entry N is ai_mode_N's address.
 void ai_mode_run(s16 mode) {
     switch (mode) {
     case ai_mode::Think: ai_mode_0_think(); return;
@@ -1183,7 +1191,7 @@ void ai_mode_run(s16 mode) {
     case ai_mode::ShortBlockHold: ai_mode_4_hold_r(); return;
     case ai_mode::PinDownedOpponent: ai_mode_5_pin(); return;
     case ai_mode::Strike: ai_mode_6_strong_strike(); return;
-    case ai_mode::EvadeAndCounter: ai_mode_7_evade(); return;
+    case ai_mode::RunAndStrike: ai_mode_7_run_and_strike(); return;
     case ai_mode::WhipFollowUp: ai_mode_8_whip_follow_up(); return;
     case ai_mode::CatchRunner: ai_mode_9_meet_runner(); return;
     case ai_mode::PickUpDownedOpponent: ai_mode_10_pickup(); return;
@@ -1206,25 +1214,27 @@ void ai_mode_run(s16 mode) {
     case ai_mode::WalkTowardOpponent: ai_mode_27_approach(); return;
     case ai_mode::GrappleEvade: ai_mode_28_evade_grapple(); return;
     case ai_mode::WaitThenGrapple: ai_mode_29_wait_then_grapple(); return;
-    case ai_mode::RunAtOpponent: ai_mode_30_run_at(); return;
+    case ai_mode::RunAwayFromOpponent: ai_mode_30_run_away(); return;
     case ai_mode::HoldBlock: ai_mode_31_hold_block(); return;
-    case ai_mode::BlockDive: ai_mode_32_block_dive(); return;
+    case ai_mode::TimedBlock: ai_mode_32_timed_block(); return;
     case ai_mode::WalkToDownedOpponent: ai_mode_33_approach_downed(); return;
     case ai_mode::TauntAtOpponent: ai_mode_34_taunt_hold(); return;
-    case ai_mode::RunThenMove: ai_mode_35_grapple_move(); return;
+    case ai_mode::RunThenMove: ai_mode_35_running_strike(); return;
     case ai_mode::FlipDownedOpponent: ai_mode_36_flip_over(); return;
-    case ai_mode::ReactToDazedOpponent: ai_mode_37_react_dazed(); return;
+    case ai_mode::StruggleWhileDazed: ai_mode_37_react_dazed(); return;
     case ai_mode::GetUp: ai_mode_38_get_up(); return;
     case ai_mode::Wander: ai_mode_39_wander(); return;
     case ai_mode::DodgeDive: ai_mode_40_dodge_dive(); return;
-    case ai_mode::WalkOutOfCorner: ai_mode_41_move_from_corner(); return;
-    case ai_mode::WalkOutOfCornerAlternate: ai_mode_42_move_from_corner_run(); return;
-    case ai_mode::StrikeWhenOpponentFacesAway: ai_mode_43_strike_facing(); return;
+    case ai_mode::WalkToPerchedOpponent: ai_mode_41_move_to_corner(); return;
+    case ai_mode::RunToPerchedOpponent: ai_mode_42_move_to_corner_run(); return;
+    case ai_mode::StrikeOncomingRunner: ai_mode_43_strike_facing(); return;
     case ai_mode::WalkTowardCorner: ai_mode_44_walk_to_corner(); return;
     case ai_mode::WalkToPartnerAndTag: ai_mode_45_tag(); return;
+    case ai_mode::WaitOutWhip: ai_mode_46_whip_wait(); return;
+    case ai_mode::GoOutsideToOpponent: ai_mode_47_go_outside(); return;
     default: break;
     }
-    WT_UNDECOMPILED("an AI mode not decompiled yet (g_ai_modes, A_AI_MODES)");
+    WT_UNDECOMPILED("ai_mode_run: mode out of range (unchecked in the original)");
 }
 
 // N64 0x800B5780: the CPU's frame for g_cur_index: sets the AI pointers, clears the pad it writes, classifies
@@ -1272,7 +1282,7 @@ void ai_update() {
     case 3: ai_set_mode(ai_mode::StruggleWhileHeldInLockup); break;  // 16
     case 4: case 8: case 14: ai_set_mode(ai_mode::GroundHold); break;  // 18
     case 5: ai_set_mode(ai_mode::ReverseWhip); break;  // 17
-    case 9: ai_set_mode(ai_mode::ReactToDazedOpponent); break;  // 37
+    case 9: ai_set_mode(ai_mode::StruggleWhileDazed); break;  // 37
     default: break;
     }
     // A 64-bit clear of (flags_hi:flags_lo) 0x1000000: flags_lo "rerun the new state now"; flags_hi is
@@ -1285,8 +1295,7 @@ void ai_update() {
 
 // N64 0x800B9954: whether the wrestler walking on the apron may go on (1) given the d-pad; called by
 // input_apron_dpad.
-// Revenge: apron_walk_dpad (0x800DA5E8). Not the same function: Revenge's is a tag-match test by slot (legal man,
-// partner, partner flags, may stay inside); this one only shares the wrestler_may_act call.
+// Revenge: may_act_b (0x800DEEE8). No difference found.
 // - Returns 1 when it may act (wrestler_may_act).
 // - Otherwise returns 0 when `buttons` holds the d-pad direction for its team and ring_zone (team B, slot & 2:
 //   zone 0 Left, 1 Down; team A: zone 2 Right, 3 Up), else 1.
@@ -1360,7 +1369,8 @@ s8 grapple_attempt_target(Wrestler *w) {
         // The original does not check the slot.
         if ((u32)(s32)candidate >= 4) WT_UNDECOMPILED("grapple_attempt_target: candidate slot out of range");
         // Both tests are 64-bit with a flags_hi mask of 0: only flags_lo counts.
-        if ((w->flags_lo & flags_lo::OnFloor) && (g_wrestlers[candidate].flags_lo & flags_lo::InRing)) {  // on the floor, at one in the ring
+        // on the floor, at one in the ring
+        if ((w->flags_lo & flags_lo::OnFloor) && (g_wrestlers[candidate].flags_lo & flags_lo::InRing)) {
             point_a = w->joints[15];  // joint 17
             point_b = w->joints[17];  // joint 19
             reach = 45.0f;
@@ -1539,6 +1549,7 @@ s16 ai_weighted_pick(u32 table) {
 // N64 0x8009F7E8: a 12-bit angle to one of 8 directions: (angle + 6400) / 512 (C division, truncating), & 7, as
 // s16. 6400 = 4096 + 2048 + 256: the direction opposite the angle.
 // (Revenge's angle_dir8_back (0x800D3614), which adds 2048 and calls angle_dir8 (+ 4352): a missed pairing.)
+// Revenge: angle_dir8_back (0x800D3614).
 s16 angle_dir8_back(s32 angle) {
     angle = angle + 6400;
     angle = angle / 512;
@@ -1549,6 +1560,7 @@ s16 angle_dir8_back(s32 angle) {
 // N64 0x800B5590: sets up the CPU AI block of `slot`: the slot's difficulty (g_cpu_level, reset to 1 when
 // outside 0-2), flags 0, a00 0, mode 0, and skill = g_ai_skill_by_level[level] + (rand_pool_next() % 60 - 30),
 // at least 0.
+// Revenge: ai_state_init (0x800A97A0).
 void ai_state_init(s8 slot) {
     s16 adjust;
     // The original does not check the slot.
@@ -1573,6 +1585,7 @@ void ai_state_init(s8 slot) {
 // - flags 0x1110000 and 0x20000: ai_decide_in_ring (each, so both bits run it twice); 0x40000 ai_vs_floor;
 //   0x200000 ai_vs_apron_to_floor; 0x80000 ai_decide_apron_vs_ring; 0x400000 ai_decide_floor_vs_ring; 0x800000
 //   ai_decide_floor_vs_apron.
+// Revenge: ai_choose_mode (0x800A9D5C).
 void ai_choose_mode() {
     switch (g_ai_cur_block->self_class) {
     case 1:  // standing
@@ -1615,6 +1628,7 @@ void ai_choose_mode() {
 // - Opponent class 1: on a 500 roll table 0x800E760C; else under 130 table 0x800E75A4, under 160 table
 //   0x800E75D4, else 0x800E7568.
 // - Otherwise by ai_read_opponent's class (6 .. 15): a handler or table 0x800E7568; others table 0x800E762C.
+// Revenge: ai_decide_in_ring (0x800AA290).
 void ai_decide_in_ring() {
     if (ai_maybe_climb_in() != 0)
         return;
@@ -1671,7 +1685,7 @@ void ai_decide_in_ring() {
         ai_pick_mode_weighted(0x800E7568);
         break;
     case 8:
-        ai_decide_grapple_or_finish();
+        ai_vs_downed();
         break;
     case 9:
     case 13:
@@ -1717,7 +1731,7 @@ void ai_vs_floor() {
     }
     // attrs points at the wrestler's header in RDRAM; +0x1C is its traits word.
     if (mem_u32(g_ai_self->attrs + 0x1C) & 0x300) {
-        if (g_ai_cur_block->opp_class == 9 && g_ai_cur_block->a28 >= 61 && chance_check(200) != 0) {
+        if (g_ai_cur_block->opp_class == 9 && g_ai_cur_block->opp_escape_p >= 61 && chance_check(200) != 0) {
             f32 limit;
             if (mem_u32(g_ai_self->attrs + 0x1C) & 0x100)
                 limit = 280.0f;
@@ -1759,6 +1773,7 @@ void ai_vs_apron_to_floor() {
 // - In a two-team match without rule 0x40 and without flags_lo 0x2: mode 21 (climb in) while the partner's
 //   flags_hi has 0x800, else table 0x800E7674.
 // - Any other match: mode 21.
+// Revenge: ai_decide_apron_vs_ring (0x800AABF8).
 void ai_decide_apron_vs_ring() {
     if (ai_try_switch_target() != 0)
         return;
@@ -1778,6 +1793,7 @@ void ai_decide_apron_vs_ring() {
 
 // N64 0x800B6388: the CPU on the floor with its opponent in the ring: the floor / 4-way / tag target checks,
 // then ai_vs_turnbuckle against an opponent of class 17, else table 0x800E768C.
+// Revenge: ai_decide_floor_vs_ring (0x800AAFF4).
 void ai_decide_floor_vs_ring() {
     if (ai_maybe_climb_in() != 0)
         return;
@@ -1858,6 +1874,7 @@ s32 ai_maybe_climb_in() {
 // - the opponent is farther than 230 (perceived), or,
 // - unless the CPU has flags_lo 0x100 or 0xC, the opponent has flags_lo 0x100.
 // Else 0.
+// Revenge: ai_try_switch_target (0x800AB1B0).
 s32 ai_try_switch_target() {
     if (mem_u16(A_MATCH_TYPE) & match_type::Elimination) {
         // 64-bit flag tests: the flags_hi halves are masked with 0.
@@ -1888,7 +1905,7 @@ void nullsub_18() {
 }
 
 // N64 0x800B67A0: CPU AI in a two-team match (match type 0x200, not rule 0x40): presses C-right (block
-// pressed = 1, tag) and returns 1 when it and its target (+0x343) stand so that a tag is due; else 0.
+// pressed = 1, switch target) and returns 1 when its target (+0x343) is the wrong one, as below; else 0.
 // Revenge: ai_check_target_tag (0x800AB2B4). No difference found beyond the masks: flags_lo 8 (apron),
 // 4 (ring), 2 (legal), and the target index at +0x343.
 // - Self on the apron (8) without 2: target without 2 and on the apron -> press.
@@ -1902,10 +1919,11 @@ s32 ai_check_target_tag() {
     if (g_ai_self->flags_lo & flags_lo::OnApron) {  // self on the apron
         if (!(g_ai_self->flags_lo & flags_lo::Legal)) {
             s8 target_slot = g_ai_self->opponent;  // +0x343, lb
-            if ((u32)target_slot >= 4) WT_UNDECOMPILED("ai_check_target_tag: target slot out of range");  // the original does not check
+            // the original does not check
+            if ((u32)target_slot >= 4) WT_UNDECOMPILED("ai_check_target_tag: target slot out of range");
             u32 target_flags = g_wrestlers[target_slot].flags_lo;
             if (!(target_flags & flags_lo::Legal) && (target_flags & flags_lo::OnApron)) {
-                g_ai_cur_block->pressed = btn::CRight;  // 1: tag
+                g_ai_cur_block->pressed = btn::CRight;  // 1: switch target
                 return 1;
             }
         }
@@ -1915,13 +1933,14 @@ s32 ai_check_target_tag() {
     if (!(g_ai_self->flags_lo & flags_lo::Legal))
         return 0;
     s8 target_slot = g_ai_self->opponent;  // +0x343, lb
-    if ((u32)target_slot >= 4) WT_UNDECOMPILED("ai_check_target_tag: target slot out of range");  // the original does not check
+    // the original does not check
+    if ((u32)target_slot >= 4) WT_UNDECOMPILED("ai_check_target_tag: target slot out of range");
     u32 target_flags = g_wrestlers[target_slot].flags_lo;
     if (target_flags & flags_lo::Legal)
         return 0;
     if (target_flags & flags_lo::InRing)
         return 0;
-    g_ai_cur_block->pressed = btn::CRight;  // 1: tag
+    g_ai_cur_block->pressed = btn::CRight;  // 1: switch target
     return 1;
 }
 
@@ -1959,29 +1978,31 @@ void ai_vs_grappler() {
 // otherwise a block, the timed block (mode 32) on a chance of 300 when its perceived health is under 200,
 // else the plain block (mode 31).
 // - dist_p > 190.0 (f64): ai_pick_mode_weighted(0x800E775C).
-// - chance_check(300) and a16 < 200: mode 32. Else mode 31.
+// - chance_check(300) and self_health_p < 200: mode 32. Else mode 31.
+// Revenge: ai_vs_attacker (0x800AB64C).
 void ai_vs_attacker() {
     if (190.0 < (f64)g_ai_cur_block->dist_p) {  // f64 at 0x800E8560
         ai_pick_mode_weighted(0x800E775Cu);
         return;
     }
-    if (chance_check(300) && g_ai_cur_block->a16 < 200) {  // own perceived health
-        ai_set_mode(ai_mode::BlockDive);  // 32
+    if (chance_check(300) && g_ai_cur_block->self_health_p < 200) {  // own perceived health
+        ai_set_mode(ai_mode::TimedBlock);  // 32
         return;
     }
     ai_set_mode(ai_mode::HoldBlock);  // 31
 }
 
 // N64 0x800B6B78: CPU AI against a downed opponent: taunt, pin, walk over, or a table pick.
-// - Perceived opponent escape (a28) 91 or more and own perceived health (a16) under 120: on a chance of
-//   (g_last_damage[opponent] / 10) * 50, mode 34 (taunt).
-// - Not SPECIAL (flags_lo 0x1000), perceived opponent health (a24) under 25, a28 91 or more, on a chance
-//   of 150: mode 5 (pin).
-// - Farther than the opponent's lying_body_dist + 90: mode 33 (walk over).
-// - a28 91 or more, on a chance of 50: mode 36.
+// - Perceived opponent escape (opp_escape_p) 91 or more and own perceived health (self_health_p) under 120: on a chance
+//   of (A_LAST_HEALTH_CHANGE[opponent] / 10) * 50, mode 34 (taunt).
+// - Not SPECIAL (flags_lo 0x1000), perceived opponent health (opp_health_p) under 25, opp_escape_p 91 or more, on a
+//   chance of 150: mode 5 (pin).
+// - Farther than the opponent's body_radius_toward + 90: mode 33 (walk over).
+// - opp_escape_p 91 or more, on a chance of 50: mode 36.
 // - Otherwise a table pick: 0x800E7788 with skill 100 or more, else 0x800E77AC.
-void ai_decide_grapple_or_finish() {
-    if (g_ai_cur_block->a28 >= 91 && g_ai_cur_block->a16 < 120) {
+// Revenge: ai_vs_downed (0x800AB780).
+void ai_vs_downed() {
+    if (g_ai_cur_block->opp_escape_p >= 91 && g_ai_cur_block->self_health_p < 120) {
         // s16 per slot: the damage of the last hit the opponent took (lb slot, not checked)
         s16 chance = (s16)((mem_s16(A_LAST_HEALTH_CHANGE + (u32)((s32)g_ai_opp->slot * 2)) / 10) * 50);
         if (chance_check(chance)) {
@@ -1991,19 +2012,19 @@ void ai_decide_grapple_or_finish() {
     }
     // 64-bit flag test: the flags_hi half is masked with 0.
     if (!(g_ai_self->flags_lo & flags_lo::Special)  // SPECIAL
-        && g_ai_cur_block->a24 < 25      // perceived opponent health
-        && g_ai_cur_block->a28 >= 91     // perceived opponent escape
+        && g_ai_cur_block->opp_health_p < 25      // perceived opponent health
+        && g_ai_cur_block->opp_escape_p >= 91     // perceived opponent escape
         && chance_check(150)) {
         ai_set_mode(ai_mode::PinDownedOpponent);  // 5
         return;
     }
-    f32 reach = (f32)((f64)lying_body_dist(&g_ai_opp->pos, &g_ai_self->point_120, g_ai_opp->facing)
+    f32 reach = (f32)((f64)body_radius_toward(&g_ai_opp->pos, &g_ai_self->point_120, g_ai_opp->facing)
                       + 90.0);  // f64 at 0x800E8568
     if (reach < g_ai_cur_block->dist) {  // c.lt.s
         ai_set_mode(ai_mode::WalkToDownedOpponent);  // 33
         return;
     }
-    if (g_ai_cur_block->a28 >= 91 && chance_check(50)) {
+    if (g_ai_cur_block->opp_escape_p >= 91 && chance_check(50)) {
         ai_set_mode(ai_mode::FlipDownedOpponent);  // 36
         return;
     }
@@ -2014,17 +2035,17 @@ void ai_decide_grapple_or_finish() {
 }
 
 // N64 0x800B6D9C: CPU AI against a dazed opponent or one about to rise (situation classes 9 and 13).
-// Revenge: ai_vs_dazed (0x800AB96C), not the paired ai_decide_grapple_or_finish (Revenge's handler for a downed
+// Revenge: ai_vs_dazed (0x800AB96C), not ai_vs_downed (Revenge's handler for a downed
 // opponent, class 8). No flags_lo SPECIAL / finisher tests, no corner climb, no evade roll; the taunt chance
 // comes from the perceived opponent escape, not the per-slot health change; the near choice is a table pick.
-// - Perceived opponent escape (a28) 91 or more and own perceived health (a16) under 120: on a chance of
-//   (a28 / 30) * 30 + 30, mode 34 (taunt).
+// - Perceived opponent escape (opp_escape_p) 91 or more and own perceived health (self_health_p) under 120: on a chance
+//   of (opp_escape_p / 30) * 30 + 30, mode 34 (taunt).
 // - Farther than 130: mode 33 (walk over).
 // - Opponent class 13 (about to rise): mode 19 (wait and watch).
 // - Otherwise a table pick: 0x800E77D0 with skill 100 or more, else 0x800E77E8.
 void ai_vs_dazed() {
-    if (g_ai_cur_block->a28 >= 91 && g_ai_cur_block->a16 < 120) {
-        s16 chance = (s16)((g_ai_cur_block->a28 / 30) * 30 + 30);
+    if (g_ai_cur_block->opp_escape_p >= 91 && g_ai_cur_block->self_health_p < 120) {
+        s16 chance = (s16)((g_ai_cur_block->opp_escape_p / 30) * 30 + 30);
         if (chance_check(chance)) {
             ai_set_mode(ai_mode::TauntAtOpponent);  // 34
             return;
@@ -2053,9 +2074,10 @@ void ai_vs_dazed() {
 // - it has no AI flag 0x02;
 // - it has one table (0x800E35E0) for both skills;
 // - it tests "under 130" before choosing mode 33.
+// Revenge: ai_decide_mid (0x800ABC40).
 void ai_decide_mid() {
     if (g_ai_cur_block->dist_p > 100.0f && chance_check(g_ai_cur_block->skill)) {
-        ai_set_mode(ai_mode::EvadeAndCounter);  // 7: a running attack (ai.md)
+        ai_set_mode(ai_mode::RunAndStrike);  // 7: a running attack (ai.md)
         g_ai_cur_block->flags |= ai_flags::UseLearntTiming;  // AI flag 0x02
         return;
     }
@@ -2073,6 +2095,7 @@ void ai_decide_mid() {
 // - Farther than 130: mode 33 (walk over).
 // - Then (without returning) a table pick that replaces it: 0x800E7838 with skill 100 or more, else
 //   0x800E7850.
+// Revenge: ai_decide_close (0x800ABCD8).
 void ai_decide_close() {
     if (130.0 < (f64)g_ai_cur_block->dist_p)  // f64 at 0x800E8580
         ai_set_mode(ai_mode::WalkToDownedOpponent);  // 33; the original goes on to the pick below
@@ -2097,11 +2120,11 @@ void ai_vs_cornered() {
         ai_set_mode(ai_mode::RunThenMove);
         return;
     }
-    if (g_ai_cur_block->a28 >= 61 && g_ai_cur_block->a24 < 50 && chance_check(50) != 0) {
+    if (g_ai_cur_block->opp_escape_p >= 61 && g_ai_cur_block->opp_health_p < 50 && chance_check(50) != 0) {
         ai_set_mode(ai_mode::TauntAtOpponent);
         return;
     }
-    if (g_ai_cur_block->a28 >= 31)
+    if (g_ai_cur_block->opp_escape_p >= 31)
         ai_pick_mode_weighted(0x800E7868);
     else
         ai_pick_mode_weighted(0x800E7874);
@@ -2135,11 +2158,12 @@ void ai_vs_turnbuckle() {
             (o->state_step == 3 || o->state_step == 4 || o->state_step == 7) &&
             chance_check(g_ai_cur_block->skill) != 0) {
             dir = g_ai_opp->dir;
-            if ((u32)dir >= 4) WT_UNDECOMPILED("corner index (opponent dir) out of range");  // the original does not check
+            // the original does not check
+            if ((u32)dir >= 4) WT_UNDECOMPILED("corner index (opponent dir) out of range");
             if ((f64)g_ai_cur_block->corners[dir] < 200.0)
-                ai_set_mode(ai_mode::WalkOutOfCorner);
+                ai_set_mode(ai_mode::WalkToPerchedOpponent);
             else if (g_ai_opp->state_step == 3)
-                ai_set_mode(ai_mode::WalkOutOfCornerAlternate);
+                ai_set_mode(ai_mode::RunToPerchedOpponent);
             else
                 ai_set_mode(ai_mode::DodgeDive);
             return;
@@ -2165,8 +2189,9 @@ void ai_vs_turnbuckle() {
     }
 }
 
-// N64 0x800C95E0: resets wrestler `slot`'s 8 entries of g_strike_learn (64 bytes per wrestler, 8 per entry):
+// N64 0x800C95E0: resets wrestler `slot`'s 8 entries of A_AI_MOVE_REACH (64 bytes per wrestler, 8 per entry):
 // reach 150.0, hit frame 15, count 0.
+// Revenge: ai_strike_reach_reset (0x800C2B20).
 void ai_learn_reset(s8 slot) {
     for (s16 i = 0; i < 8; i++) {
         u32 entry = A_AI_MOVE_REACH + (u32)((s32)slot << 6) + (u32)((s32)i << 3);
@@ -2178,7 +2203,7 @@ void ai_learn_reset(s8 slot) {
 
 // N64 0x800CD894: the CPU learns a strike's reach, on the move's hit frame (anim_player[ap::HitStart]).
 // - The x/z distance from the striker's position to its striking joint (move_params hit_joint) plus 15 goes
-//   into the slot's record for the strike kind (g_strike_learn, 0x800F1870), as does the frame.
+//   into the slot's record for the strike kind (A_AI_MOVE_REACH, 0x800F1870), as does the frame.
 // - Later strikes average with what is there, and the record counts them.
 // Revenge: ai_learn_strike_reach (0x800C5FBC).
 // - Move numbers are this game's (5 / 123 -> 0, 6 / 124 -> 1, 125 -> 2, 126 -> 3, 128 -> 4, 154 -> 5,
@@ -2226,6 +2251,7 @@ void ai_learn_strike_reach(Wrestler *w) {
 // the mode's input is acted on this frame.
 // (Revenge's ai_set_mode_now (0x800AD98C): a missed pairing; there ai_set_mode is inlined and the bit is
 // 0x10000000.)
+// Revenge: ai_set_mode_now (0x800AD98C).
 void ai_set_mode_now(s16 mode) {
     ai_set_mode(mode);
     // A 64-bit OR of (flags_hi, flags_lo) with (0, 0x1000000): flags_hi is written back unchanged.
@@ -2321,7 +2347,7 @@ void ai_mode_5_pin() {
 // N64 0x800E00E0: AI mode 6: holds B through a strike, with the d-pad (0x0F00) added by the learned
 // hit frames or on a roll.
 // Revenge: ai_mode_6_strong_strike (0x800AE7C8). The states are 0x1D (hold B) and 0x1E (wait); the
-// learned frames are g_strike_learn's first two records (s16 +0x04 and +0x0C, 64 bytes per slot); the
+// learned frames are A_AI_MOVE_REACH's first two records (s16 +0x04 and +0x0C, 64 bytes per slot); the
 // d-pad is ORed into the held word; mode 0 through ai_set_mode.
 // - Step 0: holds B, step 1.
 // - Step 1, in the strike (0x1D): holds B.
@@ -2367,13 +2393,13 @@ void ai_mode_6_strong_strike() {
 }
 
 // N64 0x800E0710: the dir8 (0-7) the CPU runs toward relative to its opponent.
-// Revenge: ai_evade_direction (0x800AEBF0). No difference found.
+// Revenge: ai_run_strike_dir (0x800AEBF0). No difference found.
 // - An even dir 2i for the first ring side i (side angles, s32 table 0x800E7030) whose angle is within 170 of
 //   the angle to the opponent (block +0x38).
 // - Else an odd dir 2i + 1 for the first corner i (f32 x / z pairs at 0x800E6FF0) whose angle from the CPU's
 //   point_120 is within 170 of it.
 // - -1 when none is.
-s16 ai_evade_direction() {
+s16 ai_run_strike_dir() {
     for (s16 i = 0; i < 4; i++) {
         // the ring sides' angles, s32 table at 0x800E7030 (Revenge's A_SIDE_ANGLES)
         if (abs_i(angle_diff(mem_s32(A_SIDE_ANGLES + 4u * (u32)i), g_ai_cur_block->angle)) < 170)
@@ -2381,7 +2407,8 @@ s16 ai_evade_direction() {
     }
     for (s16 i = 0; i < 4; i++) {
         Vec3 corner;  // sp+56
-        corner.x = mem_f32(A_RING_CORNERS + 8u * (u32)i);  // the ring corners, (x, z) f32 pairs (Revenge's A_RING_CORNERS)
+        // the ring corners, (x, z) f32 pairs (Revenge's A_RING_CORNERS)
+        corner.x = mem_f32(A_RING_CORNERS + 8u * (u32)i);
         corner.y = 0.0f;  // ? the original leaves y (sp+60) unwritten; vec_xz_dist_angle reads only x and z
         corner.z = mem_f32(A_RING_CORNERS_Z + 8u * (u32)i);
         struct {
@@ -2397,8 +2424,9 @@ s16 ai_evade_direction() {
     return -1;
 }
 
-// N64 0x800E08A8: AI mode 8, after a whip: C-down plus a random d-pad direction for one frame, then waits
-// while the CPU whips, settles or locks up; standing, waits while the opponent runs from the whip, then on
+// N64 0x800E08A8: AI mode 8, the whip and after: C-down plus a random d-pad direction for one frame (the whip
+// input in the lock-up), then waits while the CPU whips, settles or locks up; standing, waits while the
+// opponent runs from the whip, then on
 // the opponent's class 5 rolls for mode 43 (30%) or mode 9; any other case mode 0.
 // Revenge: ai_mode_8_whip_follow_up (0x800AED24). What differs:
 // - World Tour has an extra first step (holds and presses C-down + a random d-pad direction from the table
@@ -2442,7 +2470,7 @@ void ai_mode_8_whip_follow_up() {
     case 2: {
         s16 roll = rand_pool_next();
         if (roll < 300)
-            ai_set_mode(ai_mode::StrikeWhenOpponentFacesAway);  // 43
+            ai_set_mode(ai_mode::StrikeOncomingRunner);  // 43
         else
             ai_set_mode(ai_mode::CatchRunner);  // 9
         break;
@@ -2581,9 +2609,9 @@ void ai_mode_15_run_at_cornered() {
 // - The class test leaves through ai_set_mode_now, not a plain mode 0.
 void ai_mode_18_ground_hold() {
     f32 rate;
-    if (g_ai_cur_block->a16 >= 129)
+    if (g_ai_cur_block->self_health_p >= 129)
         rate = 0.9f;  // f32 constant 0x800E9318
-    else if (g_ai_cur_block->a16 >= 65)
+    else if (g_ai_cur_block->self_health_p >= 65)
         rate = 1.0f;
     else
         rate = 1.2f;  // f32 constant 0x800E931C
@@ -2602,7 +2630,7 @@ void ai_mode_18_ground_hold() {
     }
 }
 
-// N64 0x800E213C: AI mode 20: steers at the opponent for 0-15 frames while the CPU's class is 1.
+// N64 0x800E213C: AI mode 20: steers at the opponent for 1-16 frames while the CPU's class is 1.
 // Revenge: ai_mode_20_walk_to_opponent_timed (0x800B0360).
 // - Tests the CPU's class 1 (block +0x14) where Revenge tests the standing state; no ring-zone test and no
 //   mode 21.
@@ -2617,7 +2645,7 @@ void ai_mode_20_walk_to_opponent_timed() {
         if (g_ai_cur_block->self_class == 1) {
             g_ai_cur_block->held = 0;
             s16 roll = rand_pool_next();
-            g_ai_cur_block->a0e = (s16)(roll & 0xF);
+            g_ai_cur_block->mode_timer = (s16)(roll & 0xF);
             g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         } else {
             ai_set_mode(ai_mode::Think);
@@ -2633,8 +2661,8 @@ void ai_mode_20_walk_to_opponent_timed() {
                 g_ai_cur_block->held = ai_steer_axis();
             else
                 g_ai_cur_block->held = ai_steer();
-            g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-            if (g_ai_cur_block->a0e < 0)
+            g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+            if (g_ai_cur_block->mode_timer < 0)
                 ai_set_mode(ai_mode::Think);
         } else {
             ai_set_mode(ai_mode::Think);
@@ -2739,13 +2767,13 @@ void ai_mode_28_evade_grapple() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
         s16 wait = ai_evade_timer();
-        g_ai_cur_block->a0e = wait;
+        g_ai_cur_block->mode_timer = wait;
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step == 1) {
-        g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-        if (g_ai_cur_block->a0e <= 0) {
+        g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+        if (g_ai_cur_block->mode_timer <= 0) {
             g_ai_cur_block->held = btn::L;  // L: evade
             g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         }
@@ -2766,6 +2794,7 @@ void ai_mode_28_evade_grapple() {
 // - the roll is skill x 0.8 (f64, truncated) where Revenge rolls the plain skill, and it is made after the
 //   frames are worked out;
 // - anim_frame is read with lh (Revenge reads it u16).)
+// Revenge: ai_evade_timer (0x800B10B8).
 s16 ai_evade_timer() {
     s16 wait;  // sp+30
     if (g_ai_opp->state == state::GrappleAttempt) {  // 0x3D
@@ -2792,14 +2821,14 @@ void ai_mode_29_wait_then_grapple() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
         s16 wait = ai_evade_timer();
-        g_ai_cur_block->a0e = wait;
+        g_ai_cur_block->mode_timer = wait;
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step != 1)
         return;
-    g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-    if (g_ai_cur_block->a0e <= 0) {
+    g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+    if (g_ai_cur_block->mode_timer <= 0) {
         g_ai_cur_block->held = btn::A;  // A: grapple
         ai_set_mode(ai_mode::EngageNearbyOpponent);  // mode 1 (engage)
         g_ai_cur_block->step = 1;  // entered at its step 1
@@ -2848,11 +2877,11 @@ void ai_mode_31_hold_block() {
 // - Step 0: the wait (block +0x0E) from ai_block_timer; 0: mode 31; else step 1.
 // - Step 1: count it down; at 0 or below, hold R and go to step 2.
 // - Step 2: wait while in state 0x39; then mode 0.
-void ai_mode_32_block_dive() {
+void ai_mode_32_timed_block() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
-        g_ai_cur_block->a0e = ai_block_timer();
-        if (g_ai_cur_block->a0e == 0) {
+        g_ai_cur_block->mode_timer = ai_block_timer();
+        if (g_ai_cur_block->mode_timer == 0) {
             ai_set_mode(ai_mode::HoldBlock);  // mode 31 (block)
             return;
         }
@@ -2860,8 +2889,8 @@ void ai_mode_32_block_dive() {
         return;
     }
     if (step == 1) {
-        g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-        if (g_ai_cur_block->a0e <= 0) {
+        g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+        if (g_ai_cur_block->mode_timer <= 0) {
             g_ai_cur_block->held = btn::R;  // R: block
             g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         }
@@ -2878,7 +2907,7 @@ void ai_mode_32_block_dive() {
 // Revenge: ai_block_timer (0x800B1634).
 // - Only class 6 counts (Revenge 6, 23, 17).
 // - The roll is skill x 0.8 (truncated) instead of the skill; no "- 1".
-// - The class is tested before the subtraction, which is made first.
+// - The subtraction is made before the roll (Revenge rolls first).
 s16 ai_block_timer() {
     s16 wait;  // sp+0x1E
     if (g_ai_cur_block->opp_class == 6) {
@@ -2896,7 +2925,7 @@ s16 ai_block_timer() {
 }
 
 // N64 0x800E36EC: AI mode 33: walk to a downed opponent: the d-pad toward it (ai_steer, or ai_steer_axis when
-// the CPU is on the floor) held until within reach (the opponent's lying_body_dist + 85 when its class is 8,
+// the CPU is on the floor) held until within reach (the opponent's body_radius_toward + 85 when its class is 8,
 // else 125), the opponent's state changes, or the CPU's class is not 1.
 // Revenge: ai_mode_33_approach_downed (0x800B16D0).
 // - Step 0 has no switch to mode 21 for a CPU in another zone: flags_lo 0x10 picks ai_steer_axis over
@@ -2910,19 +2939,19 @@ void ai_mode_33_approach_downed() {
     if (step == 0) {
         // The original loads flags_hi but tests it against a 0 mask (never set); flags_lo 0x10: on the floor.
         if ((g_ai_self->flags_hi & 0) != 0 || (g_ai_self->flags_lo & flags_lo::OnFloor) != 0)
-            g_ai_cur_block->a0a = ai_steer_axis();  // the d-pad from the x and z differences
+            g_ai_cur_block->mode_buttons = ai_steer_axis();  // the d-pad from the x and z differences
         else
-            g_ai_cur_block->a0a = ai_steer();  // the d-pad toward the opponent (dir8)
+            g_ai_cur_block->mode_buttons = ai_steer();  // the d-pad toward the opponent (dir8)
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step != 1)
         return;
-    g_ai_cur_block->held = g_ai_cur_block->a0a;
+    g_ai_cur_block->held = g_ai_cur_block->mode_buttons;
     f32 reach;  // sp+0x24
     if (g_ai_cur_block->opp_class == 8) {
         Wrestler *o = g_ai_opp;
-        f32 body_dist = lying_body_dist(&o->pos, &g_ai_self->point_120, o->facing);
+        f32 body_dist = body_radius_toward(&o->pos, &g_ai_self->point_120, o->facing);
         reach = (f32)((f64)body_dist + 85.0);  // f64 at 0x800E9348
     } else {
         reach = 125.0f;
@@ -2935,7 +2964,7 @@ void ai_mode_33_approach_downed() {
         ai_set_mode(ai_mode::Think);  // mode 0 (think)
 }
 
-// N64 0x800E38C0: AI mode 34: a taunt: the stick's first axis (block s8 +0x0C) to 80, held while the CPU is
+// N64 0x800E38C0: AI mode 34: a taunt: the far-stick value (block s8 +0x0C) to 80, then waits while the CPU is
 // in state 0x16 (taunt) and the opponent's state is unchanged.
 // Revenge: ai_mode_34_taunt_hold (0x800B18E0). Same steps; the taunt state is 0x16; mode 0 through ai_set_mode.
 // - Step 0: stick to 80; step 1.
@@ -2973,7 +3002,7 @@ void ai_mode_36_flip_over() {
         ai_set_mode(ai_mode::Think);  // mode 0 (think)
 }
 
-// N64 0x800E45B4: AI mode 39: wander: a random d-pad direction held for 8-15 frames, then a new one, while the
+// N64 0x800E45B4: AI mode 39: wander: a random d-pad direction held for 10-17 frames, then a new one, while the
 // CPU's class is 1 and the opponent's state is unchanged.
 // Revenge: ai_mode_39_wait_long (0x800B2354). Different:
 // - Revenge waits 150 frames without input; here a random d-pad (dir8 table 0x800E7090) is held and, when
@@ -2986,17 +3015,17 @@ void ai_mode_39_wander() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
         s16 roll = rand_pool_next();
-        g_ai_cur_block->a0a = mem_u16(A_DIR8_BUTTONS + 2u * (u32)(roll & 7));  // u16 d-pad per dir8
-        g_ai_cur_block->held = g_ai_cur_block->a0a;
-        g_ai_cur_block->a0e = (s16)((rand_pool_next() & 0x7) + 8);
+        g_ai_cur_block->mode_buttons = mem_u16(A_DIR8_BUTTONS + 2u * (u32)(roll & 7));  // u16 d-pad per dir8
+        g_ai_cur_block->held = g_ai_cur_block->mode_buttons;
+        g_ai_cur_block->mode_timer = (s16)((rand_pool_next() & 0x7) + 8);
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step != 1)
         return;
-    g_ai_cur_block->held = g_ai_cur_block->a0a;
-    g_ai_cur_block->a0e = (s16)(g_ai_cur_block->a0e - 1);
-    if (g_ai_cur_block->a0e < 0) {
+    g_ai_cur_block->held = g_ai_cur_block->mode_buttons;
+    g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
+    if (g_ai_cur_block->mode_timer < 0) {
         g_ai_cur_block->step = 0;  // a new direction next frame
         return;
     }
@@ -3004,7 +3033,7 @@ void ai_mode_39_wander() {
         ai_set_mode(ai_mode::Think);  // mode 0 (think)
 }
 
-// N64 0x800E4758: AI mode 40: run toward the opponent's corner (follow a climber).
+// N64 0x800E4758: AI mode 40: runs away from an opponent on the turnbuckle, until clear of its corner.
 // Revenge: ai_mode_40_dodge_dive (0x800B242C). Step 1 has no "not running: go to step 2" test (it only needs
 // block +0x00 = 4); the d-pad table is 0x800E7090; the mode change is a call to ai_set_mode.
 // - Step 0: hold C-down (0x04) and the d-pad pointing from the opponent to the CPU (dir8 table 0x800E7090).
@@ -3025,7 +3054,8 @@ void ai_mode_40_dodge_dive() {
         if (block->a00 != 4)
             return;
         s16 dir = g_ai_opp->dir;
-        if ((u32)dir >= 4) WT_UNDECOMPILED("ai_mode_40_dodge_dive: opponent dir indexes past the block's four f32 at +0x40");  // the original does not check
+        // the original does not check
+        if ((u32)dir >= 4) WT_UNDECOMPILED("ai_mode_40_dodge_dive: opponent dir indexes past the block's four f32 at +0x40");
         if (!(380.0 < (f64)block->corners[(s32)dir])) {  // +0x40
             if (block->opp_class == 17)
                 return;
@@ -3046,30 +3076,30 @@ void ai_mode_40_dodge_dive() {
     ai_set_mode(ai_mode::Think);  // mode 0
 }
 
-// N64 0x800E4938: AI mode 41: at a turnbuckle (block +0x00 = 4), hold the d-pad toward the opponent's side while
-// standing; with the opponent on the turnbuckle (state 9) at step 3, 4 or 7 and its corner within 160, go to
-// mode 1 (grapple it off); otherwise back to mode 0.
-// Revenge: ai_mode_41_move_from_corner (0x800B25B4). Opponent's turnbuckle state is 9 here (0x0A there); the
+// N64 0x800E4938: AI mode 41: against an opponent at a turnbuckle (block +0x00 = 4), hold the d-pad toward its
+// corner while standing; with the opponent on the turnbuckle (state 9) at step 3, 4 or 7 and that corner within
+// 160, go to mode 1 (grapple it off); otherwise back to mode 0.
+// Revenge: ai_mode_41_move_to_corner (0x800B25B4). Opponent's turnbuckle state is 9 here (0x0A there); the
 // d-pad table is 0x800E7080; the mode changes are calls to ai_set_mode. No other difference found.
 // - Step 0: with block +0x00 = 4, block +0x0A = the d-pad for the opponent's dir; hold block +0x0A; step 1.
 // - Step 1: hold block +0x0A. Not standing (state 1): mode 0. Block +0x00 not 4: nothing more. Opponent in
 //   state 9, step 3 / 4 / 7: corner distance under 160 -> mode 1, else wait. Opponent anywhere else: mode 0.
-void ai_mode_41_move_from_corner() {
+void ai_mode_41_move_to_corner() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
         if (g_ai_cur_block->a00 == 4) {
             // 0x800E7080: u16 d-pad per side (4 entries), indexed by the opponent's dir (Revenge's A_CORNER_DPAD).
-            g_ai_cur_block->a0a = mem_u16(A_CORNER_DPAD + (u32)((s32)g_ai_opp->dir * 2));
+            g_ai_cur_block->mode_buttons = mem_u16(A_CORNER_DPAD + (u32)((s32)g_ai_opp->dir * 2));
         }
         AiBlock *block = g_ai_cur_block;
-        block->held = block->a0a;
+        block->held = block->mode_buttons;
         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
         return;
     }
     if (step != 1)
         return;
     AiBlock *block = g_ai_cur_block;
-    block->held = block->a0a;
+    block->held = block->mode_buttons;
     if (g_ai_self->state != state::Standing) {  // 1
         ai_set_mode(ai_mode::Think);  // mode 0
         return;
@@ -3080,7 +3110,8 @@ void ai_mode_41_move_from_corner() {
     if (o->state == state::TurnbucklePerch  // 9
         && (o->state_step == 3 || o->state_step == 4 || o->state_step == 7)) {
         s16 dir = g_ai_opp->dir;
-        if ((u32)dir >= 4) WT_UNDECOMPILED("ai_mode_41_move_from_corner: opponent dir indexes past the block's four f32 at +0x40");  // the original does not check
+        // the original does not check
+        if ((u32)dir >= 4) WT_UNDECOMPILED("ai_mode_41_move_to_corner: opponent dir indexes past the block's four f32 at +0x40");
         if ((f64)g_ai_cur_block->corners[(s32)dir] < 160.0)  // +0x40
             ai_set_mode(ai_mode::EngageNearbyOpponent);  // mode 1
         return;
@@ -3088,16 +3119,17 @@ void ai_mode_41_move_from_corner() {
     ai_set_mode(ai_mode::Think);  // mode 0
 }
 
-// N64 0x800E4B3C: AI mode 42: at a turnbuckle (block +0x00 = 4), hold the d-pad toward the opponent's side with
-// C-down while running, then press the whole d-pad (0x0F00) to stop at the corner.
-// Revenge: ai_mode_42_move_from_corner_run (0x800B2740). Opponent's turnbuckle state is 9 here (0x0A there); the
+// N64 0x800E4B3C: AI mode 42: against an opponent at a turnbuckle (block +0x00 = 4), hold the d-pad toward its
+// corner with C-down for one frame (a run), then press the whole d-pad (0x0F00, stop) on every running frame, at any
+// distance: step 1 always runs on into step 2, so its within-160 test only moves the step on.
+// Revenge: ai_mode_42_move_to_corner_run (0x800B2740). Opponent's turnbuckle state is 9 here (0x0A there); the
 // d-pad table is 0x800E7080; the mode changes are calls to ai_set_mode. No other difference found.
 // - Step 0: with block +0x00 = 4, hold the d-pad for the opponent's dir (u16 table 0x800E7080) | 0x04; step 1.
 // - Step 1: running (state 3) with block +0x00 = 4: opponent in state 9 at step 3 / 4 / 7: press 0x0F00 and go
 //   to step 2 only when its corner is within 160; opponent anywhere else: press 0x0F00 and go to step 2. State 4:
 //   nothing. Any other state: mode 0. Then the step 2 code runs as well.
 // - Step 2: running: press 0x0F00; state 4: nothing; else mode 0.
-void ai_mode_42_move_from_corner_run() {
+void ai_mode_42_move_to_corner_run() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
         if (g_ai_cur_block->a00 == 4) {
@@ -3115,7 +3147,8 @@ void ai_mode_42_move_from_corner_run() {
                 if (o->state == state::TurnbucklePerch  // 9
                     && (o->state_step == 3 || o->state_step == 4 || o->state_step == 7)) {
                     s16 dir = g_ai_opp->dir;
-                    if ((u32)dir >= 4) WT_UNDECOMPILED("ai_mode_42_move_from_corner_run: opponent dir indexes past the block's four f32 at +0x40");  // the original does not check
+                    // the original does not check
+                    if ((u32)dir >= 4) WT_UNDECOMPILED("ai_mode_42_move_to_corner_run: opponent dir indexes past the block's four f32 at +0x40");
                     if ((f64)g_ai_cur_block->corners[(s32)dir] < 160.0) {  // +0x40
                         g_ai_cur_block->pressed = btn::DPad;  // 0x0F00
                         g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
@@ -3194,6 +3227,7 @@ void ai_mode_46_whip_wait() {
 // - Step 2: state 0x57: wait; else mode 0.
 // - Step 3: running (0x03): hold and press L + R (0x30); rebound (0x04) or taunt (0x16): wait; 0x06 or 0x27:
 //   stick[0] = 80; else mode 0.
+// Revenge: ai_mode_46_go_outside (0x800B2D9C).
 void ai_mode_47_go_outside() {
     s16 step = g_ai_cur_block->step;
     if (step == 0) {
@@ -3272,6 +3306,7 @@ u16 ai_steer_axis() {
 // N64 0x8009F828: the eight-way direction (0-7) from `from` to `to`: vec_xz_dist_angle's angle plus 4352 (0x1100),
 // / 512 (truncating), & 7, as s16 (the angle is written back into the record first).
 // (Revenge's dir8_to (0x800D3650): a missed pairing; the result is s16 here, s32 there.)
+// Revenge: dir8_to (0x800D3650).
 s16 dir8_to(Vec3 *from, Vec3 *to) {
     struct {
         f32 dx;

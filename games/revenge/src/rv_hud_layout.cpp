@@ -1,5 +1,5 @@
-// rv_hud_layout.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_hud_layout.cpp; checked against the
-// machine code only.
+// rv_hud_layout.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_hud_layout.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 
 namespace revenge {
@@ -107,10 +107,11 @@ void hud_counts_tick() {
             if (mem_s16(A_RESULT_MSG_STEP) == 6) {
                 s16 sound_id = mem_s16(0x800E2B64 + 2 * (s32)mem_s16(A_RESULT_MSG_KIND));  // sound by kind
                 if (sound_id > 0)
-                    audio_sfx_start(sfx_play(sound_id), 30);
+                    sfx_reverb_set(sfx_play(sound_id), 30);
             }
         }
-        mem_w16(A_RESULT_MSG_STEP, (u16)(mem_u16(A_RESULT_MSG_STEP) + 1));  // the message's step (counts up even with no kind)
+        // the message's step (counts up even with no kind)
+        mem_w16(A_RESULT_MSG_STEP, (u16)(mem_u16(A_RESULT_MSG_STEP) + 1));
         if (over != 0) {
             layout_node_hide(0x800E8DB4);
             layout_node_hide(0x800E8E94);
@@ -148,6 +149,7 @@ void hud_counts_tick() {
 //   next three frames the node fades (~(90 x (step - start))); later both at alpha 0, the node hidden, returns 1.
 // - 6 on: the node shown (hidden when over), the shadow hidden.
 // - Two panels, long_hold clear: the camera request 0 when over, else 282 (346 at step 0).
+// No Mercy: hud_name_plate (0x800DD340).
 s32 hud_popup_animate(u32 node, u32 sprite, u32 shadow_node, u32 shadow_sprite, f32 y, s16 step, s32 long_hold) {
     s32 over = 1;
     // +20: the node's display word pointer (0x80: hidden)

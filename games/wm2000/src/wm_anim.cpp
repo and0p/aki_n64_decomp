@@ -86,8 +86,9 @@ void wrestlers_animate() {
     }
 }
 
-// N64 0x8013BADC: the head-look lean (lean, an RDRAM Vec3 of degrees: 0x80158B78 + 12 x slot) of a standing
-// wrestler toward its opponent, from joints[3] (+0xEC) of both.
+// N64 0x8013BADC: the head-look lean (lean, an RDRAM Vec3 of degrees: 0x80158B78 + 12 x slot) of a wrestler with
+// flags8a 0x100 (HeadLook: set by standing, blocking and some steps of other states) toward its opponent, from
+// joints[3] (+0xEC) of both.
 // No Mercy: head_look_update (0x8012FBD0). What differs:
 // - Uses joints[3] (+0xEC) and vec_xz_offset (distance returned, angle an s32 in the record) instead of
 //   segment_distance.
@@ -200,6 +201,7 @@ void anim_player_set(u8 *player, s16 anim) {
 
 // N64 0x8013B87C: sets the animation anew: anim_id -1 first, so wrestler_set_anim does not treat `anim` as
 // the one already playing.
+// No Mercy: wrestler_restart_anim (0x8012F980).
 void wrestler_restart_anim(Wrestler *w, s32 anim, s32 mode) {
     w->anim_id = -1;
     wrestler_set_anim(w, (s16)anim, mode);

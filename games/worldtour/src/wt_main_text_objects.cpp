@@ -1,4 +1,5 @@
-// wt_main_text_objects.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_text_objects.cpp; checked against the
+// wt_main_text_objects.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_text_objects.cpp;
+// checked against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -15,6 +16,7 @@ namespace wt {
 // - text_measure measures it (+8 the bitmap size); +4 = heap_alloc(+8), cleared; none -> +0 = 0, return 0.
 // - text_render renders it; +0 = the number word again for a number.
 // - kind & 1: text_italic; & 4: text_bold; & 2: text_thicken; & 8: text_outline_pass.
+// Revenge: text_create (0x8002A2FC).
 u32 text_create(u32 text, u16 kind) {
     u32 slot = text_slot_find(text, kind);
     if (slot == 0)
@@ -58,6 +60,7 @@ u32 text_create(u32 text, u16 kind) {
 // cleared too (text_buf_free); then the bitmap (+4) is freed and the string word cleared. Nothing for a free slot.
 // No Mercy: text_release (0x8000A1BC). The pool is 2176 bytes (not 3520); the bitmap word +4 is freed but not
 // cleared.
+// Revenge: text_release (0x8002A5F4).
 void text_release(u32 text) {
     u32 str = mem_u32(text + 0);
     if (str == 0)
@@ -77,6 +80,7 @@ void text_release(u32 text) {
 // glyph (glyph_draw), two bytes when its first byte has bit 0x80 (EUC-JP). While drawing is off the codes still
 // consume their bytes but draw nothing and the pen does not move.
 // - ? a '\n' while drawing is off does not reset x or move y.
+// Revenge: text_render (0x800295B4).
 void text_render(u32 text, u32 kind) {
     mem_w8(0x80062084, 87);  // u8: the current glyph colour (No Mercy's A_COLOUR)
     u32 off_mode = kind & 0x40;
@@ -161,6 +165,7 @@ void text_render(u32 text, u32 kind) {
 // nibble. When its right pixel is empty: +1 for each of above, below (low nibbles, against the threshold's low
 // nibble), own high nibble and next byte's high nibble (against the threshold's high nibble). Neighbours off the
 // bitmap read as 0. The byte's pitch is +12 / 2. Returns at most 64 + 4.
+// Revenge: text_outline_edge (0x80029868).
 u32 text_outline_edge(u32 text, s32 x, s32 y, u32 cur) {
     s32 pitch = mem_s16(text + 12);  // pixels
     u32 col = mem_u32(text + 4) + (u32)x;
@@ -240,6 +245,7 @@ s32 number_pow10(s32 value, u32 flags) {
 // N64 0x8002849C: writes a number as text at `out`; returns the address of its end (the terminator). `value` is 20
 // bits, bit 0x80000 its sign ('-' then the magnitude). Flags & 0xF000 == 0x2000: tenths, a '.' (0x80034B98) before
 // the last digit; any flags & 0xF000: a unit suffix (number_suffix) appended with str_copy. Digits from 0x80034B88.
+// Revenge: number_format (0x80029A24).
 u32 number_format(u32 out, u32 value, u32 flags) {
     u32 fl = flags & 0xFFFF;
     s32 v = (s32)value;
@@ -271,8 +277,10 @@ u32 number_format(u32 out, u32 value, u32 flags) {
 }
 
 // N64 0x800287EC: a thicken pass (text_create kind & 2): every byte of the bitmap (in order, in place) whose left
-// pixel has at least three full-ink (15) neighbours (text_outline_edge with threshold 255: high count >= 48) gets 3 ORed
+// pixel has at least three full-ink (15) neighbours (text_outline_edge with threshold 255: high count >= 48) gets 3
+// ORed
 // into its left pixel, and likewise 3 into its right pixel for three or more full right-pixel neighbours.
+// Revenge: text_glow (0x80029E94). Medium confidence.
 void text_thicken(u32 text) {
     for (s32 row = 0; row < mem_s16(text + 14); row++) {
         for (s32 col = 0; col < mem_s16(text + 12) / 2; col++) {
@@ -291,6 +299,7 @@ void text_thicken(u32 text) {
 // N64 0x8002891C: italics (text_create kind & 1): shifts each bitmap row right, in place, by (line height - row % line
 // height - 1) / 4 pixels, line height 24 with kind & 0x100 else 14, so the top of each line leans right; the bytes
 // uncovered on the left are cleared. Every row, from 0.
+// Revenge: text_italic (0x80029FFC).
 void text_italic(u32 text, u32 kind) {
     u32 tall = kind & 0x100;
     for (s32 row = 0; row < mem_s16(text + 14); row++) {
@@ -355,6 +364,7 @@ void text_bold(u32 text) {
 // N64 0x80028BF8: an outline pass (text_create kind & 8): every byte of the bitmap (in order, in place) whose left
 // pixel is empty and has a neighbour of colour 2 or more (text_outline_edge with threshold 0x22) gets colour 1 there,
 // and likewise for its right pixel.
+// Revenge: text_outline_in_place (0x8002A1C4).
 void text_outline_pass(u32 text) {
     for (s32 row = 0; row < mem_s16(text + 14); row++) {
         for (s32 col = 0; col < mem_s16(text + 12) / 2; col++) {

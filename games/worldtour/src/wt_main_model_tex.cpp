@@ -5,9 +5,11 @@
 namespace wt {
 
 // N64 0x80091100: builds the arena's scene nodes, stores the node count and builds the crowd (arena_crowd_build).
-// Revenge: arena_build (0x8000E920). Not decompiled in games/revenge/src (no counterpart C++); decompiled from the asm alone.
-// - Overview: the root (0x800E9938) with the ring display list of the arena when it has one, an extra floor piece
-//   (mesh 991, textures 993 / 992, at y 500) when exactly 2 wrestlers are in the match, then per side (turned 0,
+// Revenge: ring_build (0x8000E920). There: 6 arenas, a 6-part ring list, a 3-part side list, a second 3-part list on
+// sides 1-3 in place of the barrier mesh, no overhead piece, and the wrestler count is not read.
+// - Overview: the root (0x800E9938) with the ring display list of the arena when it has one, an extra flat piece
+//   above the ring (mesh 991, textures 993 / 992, at y 500; the mat is at y 90) when exactly
+//   2 wrestlers are in the match, then per side (turned 0,
 //   90, 180, 270 degrees) three ring pieces (meshes and textures from per-arena tables), a node drawing the 2-part
 //   list at 0x800EB168 and a barrier (mesh 985) with the arena's texture.
 // - g_arena = arena, or 0 when it is 4 or more (not checked for negative values).
@@ -15,7 +17,7 @@ namespace wt {
 //   entry is set; the 2-part list scenery_object(0x800EB170, 0x800E6358, palettes per arena at 0x800E6360, 2).
 // - 0x800EB812 = 0 with exactly 2 wrestlers, else 1.
 // - The root node (type 6), bound to the ring list (entry 2) when there is one, next node 1, turned 180 degrees.
-// - With 2 wrestlers (0x800EB812 clear): node 1 is the root's child and the floor piece; the sides start at node 2.
+// - With 2 wrestlers (0x800EB812 clear): node 1 is the root's child and the overhead piece; the sides start at node 2.
 // - Per side: the rotation; 3 nodes (type 3) at y from the u8 table 0x800E6284 with meshes / textures from tables
 //   picked by the byte 0x800E6288[arena], each multiplied by the side's rotation; a node (type 0) bound to the
 //   2-part list, linked (+4 the next node, +8 the node after it), its matrix the side's rotation; a node (type 5)
@@ -32,7 +34,7 @@ void arena_build(s16 wrestler_count, s16 arena) {
     mem_w32(A_SIDE_LIST, scenery_object(A_SIDE_LIST_PARTS, 0x800E6358,  // a 2-part list and its parts
                                        mem_u32(0x800E6360 + 4 * (s32)mem_s16(A_ARENA)), 2));
     if (wrestler_count == 2)
-        mem_w16(A_ARENA_LOW_DETAIL, 0);  // s16: 0 with 2 wrestlers (floor piece, full crowd), else 1
+        mem_w16(A_ARENA_LOW_DETAIL, 0);  // s16: 0 with 2 wrestlers (overhead piece, full crowd), else 1
     else
         mem_w16(A_ARENA_LOW_DETAIL, 1);
     // The arena root node (0x800E9938, 220-byte nodes) and its part record (0x800EAD00, 40 bytes each).
@@ -121,13 +123,14 @@ void arena_build(s16 wrestler_count, s16 arena) {
     arena_crowd_build();
 }
 
-// N64 0x8000BA20: swaps in model slot `slot`'s alternate look (the AltLook power-out), when the slot has one
+// N64 0x8000BA20: puts on model slot `slot`'s torn mask (for the two Stings: face paint rubbed off), when it has one
 // loaded (s8 at 0x800574E0[slot]): copies the 0x200 bytes at 0x80051630[slot].+4 over mesh part 5's +0x1C
 // buffer and the 0x808 bytes at 0x80051630[slot].+0 over its +0x18 texture, a word at a time.
-void model_alt_look_apply(s16 slot) {
-    if (mem_s8(0x800574E0u + (u32)(s32)slot) == 0)  // s8[4]: slot has alternate-look data
+// Revenge: torn_mask_apply (0x8000B728).
+void torn_mask_apply(s16 slot) {
+    if (mem_s8(0x800574E0u + (u32)(s32)slot) == 0)  // s8[4]: the slot has a second face
         return;
-    const u32 alt = 0x80051630u + 8u * (u32)(s32)slot;            // u32[4][2]: alternate-look texture, second block
+    const u32 alt = 0x80051630u + 8u * (u32)(s32)slot;            // u32[4][2]: second face texture, palette
     const u32 part = A_MESH_PARTS + 0x398u * (u32)(s32)slot;      // the slot's 23 mesh part records (0x28 each)
     u32 src = mem_u32(alt + 4);
     u32 dst = mem_u32(part + 0xE4);  // part 5 +0x1C

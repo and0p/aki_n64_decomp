@@ -32,8 +32,8 @@ enum Id : s32 {
     CLeftAtFaceUpOpponentElsePin = 11,
     /// 12, ai_mode_12_strike_follow. Presses B, and prepares the next strike during it.
     StrikeThenFollowUp = 12,
-    /// 13, ai_mode_13_evade. C-down with a direction from the evade choice and a planned running move.
-    EvadeAndCounter = 13,
+    /// 13, ai_mode_13_run_and_strike. C-down with a direction from the evade choice and a planned running move.
+    RunAndStrike = 13,
     /// 14, ai_mode_14_side_step_and_run. Side-steps off the line, then runs with a B strike.
     SideStepAndRun = 14,
     /// 15, ai_mode_14_side_step_and_run. As SideStepAndRun, with an A + B strike.
@@ -42,11 +42,11 @@ enum Id : s32 {
     LineUpAndRunInWithStrike = 16,
     /// 17, ai_mode_16_line_up_and_run_in_strike. As LineUpAndRunInWithStrike, with an A + B strike.
     LineUpAndRunInWithStrikeAlternate = 17,
-    /// 18, ai_mode_18_partner_decide. Decision after a whip or run (and tag / partner choices); picks another mode.
-    PartnerDecision = 18,
-    /// 19, ai_mode_19_meet_runner. Meets a running opponent face to face: A within 150 for 3 frames, held through the catch.
+    /// 18, ai_mode_18_after_whip. After the CPU whips the opponent (or after mode 127): waits for it to come back, then picks the mode to meet it.
+    AfterWhipDecision = 18,
+    /// 19, ai_mode_19_meet_runner. Meets a running opponent face to face: A within 150 for up to 2 frames, going on into the catch.
     CatchRunnerVariant1 = 19,
-    /// 20, ai_mode_19_meet_runner. As CatchRunnerVariant1, within 200 for 15 frames.
+    /// 20, ai_mode_19_meet_runner. As CatchRunnerVariant1, within 200 for up to 14 frames.
     CatchRunnerVariant2 = 20,
     /// 21, ai_mode_19_meet_runner. As CatchRunnerVariant1, with up-stick in finisher mode.
     CatchRunnerVariant3 = 21,
@@ -84,11 +84,11 @@ enum Id : s32 {
     HeadForRingAlternate = 37,
     /// 38, ai_mode_36_apron. HeadForRing's C-up path chosen from the raised place (flags5c 0x40) (mode 39 nearer than z 380, or 30%); an illegal man stops instead of switching.
     HeadForRingFromRaisedPlace = 38,
-    /// 39, ai_mode_36_apron. HeadForRingAlternate's C-down path set when the CPU is in the raised place (flags5c 0x40); may turn into HeadForRingFromArea40.
+    /// 39, ai_mode_36_apron. HeadForRingAlternate's C-down path set when the CPU is in the raised place (flags5c 0x40); may turn into HeadForRingFromRaisedPlace.
     HeadForRingFromRaisedPlaceAlternate = 39,
-    /// 40, ai_mode_36_apron. C-up with a fixed left / right d-pad from AI block +0x40 (toward the raised place (flags5c 0x40)); becomes HeadForRing in another zone nearer than z 290.
+    /// 40, ai_mode_36_apron. C-up with the d-pad left / right by the CPU's far ring quarter, AI block +0x40 (toward the raised place (flags5c 0x40)); becomes HeadForRing in another zone nearer than z 290.
     HeadForRaisedPlace = 40,
-    /// 41, ai_mode_36_apron. As HeadForArea40 with C-down (run / climb); set from the floor in zone 0 toward a target in the raised place (flags5c 0x40).
+    /// 41, ai_mode_36_apron. As HeadForRaisedPlace with C-down (run / climb); set from the floor in zone 0 toward a target in the raised place (flags5c 0x40).
     HeadForRaisedPlaceAlternate = 41,
     /// 42, ai_mode_42_drop_off_apron. Gets down off the apron to the floor, defending against a nearby grapple or strike.
     DropOffApron = 42,
@@ -112,10 +112,10 @@ enum Id : s32 {
     WalkTowardOpponent = 51,
     /// 52, ai_mode_52_evade_grapple. Waits ai_evade_timer frames then L; ends once out of the evade (state 116).
     GrappleEvade = 52,
-    /// 53, ai_mode_53_wait_then_grapple. Waits (the rest of the opponent's state-83 animation after a skill roll), then A and EngageNearbyOpponent.
+    /// 53, ai_mode_53_wait_then_grapple. Waits (until the opponent's state-83 grab can connect, after a skill roll), then A and EngageNearbyOpponent.
     WaitThenGrapple = 53,
-    /// 54, ai_mode_54_run_at. Runs through the opponent's side, then presses the d-pad, which stops the run (132).
-    RunAtOpponent = 54,
+    /// 54, ai_mode_54_run_away. Runs away from the opponent for 8-15 frames, then presses the d-pad, which stops the run (132).
+    RunAwayFromOpponent = 54,
     /// 55, ai_mode_55_back_off. Walks away from the opponent for 15-30 frames, then Think.
     BackAway = 55,
     /// 56, ai_mode_56_hold_block. Holds R (block) while the opponent's move plays out, until its last 3 frames.
@@ -124,32 +124,32 @@ enum Id : s32 {
     BlockDive = 57,
     /// 58, ai_mode_58_approach_downed. Walks toward a downed opponent until within reach.
     WalkToDownedOpponent = 58,
-    /// 59, ai_mode_59_apron_wait_taunt. Pushes the stick for a taunt and waits while the opponent's state holds.
-    ApronWait = 59,
-    /// 60, ai_mode_59_apron_wait_taunt. As ApronWait, with SPECIAL: stick up for the taunt into finisher mode, 60 frames at most.
-    ApronWaitAndTaunt = 60,
-    /// 61, ai_mode_61_grapple_move. Runs at the opponent and presses a picked running grapple move within reach.
+    /// 59, ai_mode_59_taunt. Pushes the stick for a taunt and waits while the opponent's state holds.
+    Taunt = 59,
+    /// 60, ai_mode_59_taunt. As Taunt, with SPECIAL: stick up for the taunt into finisher mode, 60 frames at most.
+    TauntForFinisherMode = 60,
+    /// 61, ai_mode_61_running_strike. Makes room, then runs at an opponent in or whipped to the corner and presses a picked running strike within reach.
     RunThenMove = 61,
     /// 62, ai_mode_62_c_left. C-left once, then waits while the CPU turns the downed opponent over (situation 58, state 0x39 FlipDownedOpponentAttacker). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour).
     FlipDownedOpponent = 62,
     /// 63, ai_mode_63_react_dazed. While dazed, knocked back or off balance, struggles with a button picked by what the opponent does.
-    ReactToDazedOpponent = 63,
+    StruggleWhileDazed = 63,
     /// 64, ai_mode_64_get_up. Decides what to do while getting up (block, get-up strike, focus switch).
     GetUp = 64,
     /// 65, ai_mode_65_wait_long. Waits up to 150 frames while standing and the opponent's state holds.
     LongWait = 65,
     /// 66, ai_mode_66_dodge_dive. Walks away when the opponent dives from the corner it is near.
     DodgeDive = 66,
-    /// 67, ai_mode_67_move_from_corner. Moves out of the perched opponent's corner until 160 away.
-    WalkOutOfCorner = 67,
-    /// 68, ai_mode_67_move_from_corner. As WalkOutOfCorner, with a C-down run; ends at once when standing.
-    WalkOutOfCornerAlternate = 68,
-    /// 69, ai_mode_69_strike_facing. Presses B at an opponent turned more than 90 degrees away within reach.
-    StrikeWhenOpponentFacesAway = 69,
+    /// 67, ai_mode_67_move_to_corner. Walks toward the perched opponent's corner until within 160 of it.
+    WalkToPerchedOpponent = 67,
+    /// 68, ai_mode_67_move_to_corner. As mode 67, with a C-down run; ends at once when standing.
+    RunToPerchedOpponent = 68,
+    /// 69, ai_mode_69_strike_facing. Presses B at a runner within reach once it faces the CPU (facings more than 90 degrees apart).
+    StrikeOncomingRunner = 69,
     /// 70, ai_mode_70_walk_zone. Walks 25-42 frames in a d-pad direction by its ring zone and slot.
     WalkRandomlyByZone = 70,
-    /// 71, ai_mode_71_apron_walk. Walks the apron to its partner and tags (C-up) when close.
-    ApronWalkTowardPartner = 71,
+    /// 71, ai_mode_71_walk_to_partner. The legal man in the ring walks to its partner on the apron and tags (C-up) when close.
+    WalkToPartnerAndTag = 71,
     /// 72, ai_mode_72_go_outside. Goes out through the ropes to an opponent on the floor.
     GoOutsideToOpponent = 72,
     /// 73, ai_mode_73_walk_to_edge_and_dive. Lines up with an opponent outside and dives through the ropes (A pending).
@@ -160,7 +160,7 @@ enum Id : s32 {
     RunToCornerAndClimb = 75,
     /// 76, ai_mode_75_run_to_corner_and_climb. Second entry of RunToCornerAndClimb's shared handler.
     RunToCornerAndClimbAlternate = 76,
-    /// 77, ai_mode_77_vs_carried. From outside, gets onto the apron and goes at an opponent in the ring.
+    /// 77, ai_mode_77_vs_carried. From the ring goes out on to the apron (or starts there or in the raised place), then A at an opponent in the ring.
     RunAtCarriedOpponent = 77,
     /// 78, ai_mode_78_run. Runs (C-down), B near the opponent, then circles or keeps running.
     RunInDirection = 78,
@@ -170,33 +170,33 @@ enum Id : s32 {
     BreakOutOfCaughtKick = 80,
     /// 81, ai_mode_81_walk_down. Holds d-pad down until z is below 330.
     WalkDownTheRing = 81,
-    /// 82, ai_mode_82_walk_to_centre. Walks along its side toward its team's quarter.
-    WalkToRingCentre = 82,
+    /// 82, ai_mode_82_walk_to_team_corner. Walks along its side toward its team's quarter.
+    WalkToTeamCorner = 82,
     /// 83, ai_mode_83_c_left_at_downed_opponent. C-left at a face-down downed opponent, then on.
     CLeftAtDownedOpponentVariant1 = 83,
     /// 84, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face up, then goes on (83-86 share a function).
     CLeftAtDownedOpponentVariant2 = 84,
-    /// 85, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face down, first getting it lying through mode 23, then B (83-86 share a function).
+    /// 85, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face down, first getting it sitting up through mode 23, then B (83-86 share a function).
     CLeftAtDownedOpponentVariant3 = 85,
-    /// 86, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face up, first getting it lying through mode 23, then B (83-86 share a function).
+    /// 86, ai_mode_83_c_left_at_downed_opponent. C-left when the downed opponent is face up, first getting it sitting up through mode 23, then B (83-86 share a function).
     CLeftAtDownedOpponentVariant4 = 86,
-    /// 87, ai_mode_87_c_left_or_strike_at_downed_opponent. Runs away from the downed opponent, then C-down and B in reach (87-91 share a function).
+    /// 87, ai_mode_87_c_left_or_strike_at_downed_opponent. Walks away from the downed opponent, then runs with C-down and presses B in reach (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant1 = 87,
     /// 88, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when the downed opponent is face down (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant2 = 88,
     /// 89, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when the downed opponent is face up (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant3 = 89,
-    /// 90, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face down, first getting the opponent lying through mode 23 (87-91 share a function).
+    /// 90, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face down, first getting the opponent sitting up through mode 23 (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant4 = 90,
-    /// 91, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face up, first getting the opponent lying through mode 23 (87-91 share a function).
+    /// 91, ai_mode_87_c_left_or_strike_at_downed_opponent. C-left when face up, first getting the opponent sitting up through mode 23 (87-91 share a function).
     CLeftOrStrikeAtDownedOpponentVariant5 = 91,
-    /// 92, ai_mode_92_approach_downed_opponent_and_act. Walks up to a downed opponent and acts: A near its feet side, a run from far (92-95 share a function).
+    /// 92, ai_mode_92_approach_downed_opponent_and_act. Walks up to a downed opponent, turned face up by C-left if need be: A at its head, a run from the other end (92-95 share a function).
     ApproachDownedOpponentAndActVariant1 = 92,
-    /// 93, ai_mode_92_approach_downed_opponent_and_act. Walks up to a downed opponent and acts: A from its head side, a run from close (92-95 share a function).
+    /// 93, ai_mode_92_approach_downed_opponent_and_act. Walks up to a downed opponent, turned face down by C-left if need be: A at its head, a run from the other end (92-95 share a function).
     ApproachDownedOpponentAndActVariant2 = 93,
-    /// 94, ai_mode_92_approach_downed_opponent_and_act. As 93, by the other face up / down C-left (92-95 share a function).
+    /// 94, ai_mode_92_approach_downed_opponent_and_act. As 92 (face up), but A at its legs (92-95 share a function).
     ApproachDownedOpponentAndActVariant3 = 94,
-    /// 95, ai_mode_92_approach_downed_opponent_and_act. As 92, by the other face up / down C-left (92-95 share a function).
+    /// 95, ai_mode_92_approach_downed_opponent_and_act. As 93 (face down), but A at its legs (92-95 share a function).
     ApproachDownedOpponentAndActVariant4 = 95,
     /// 96, ai_mode_96_circle_then_block. A quarter turn round the opponent, then (rarely) mode 57.
     CircleThenBlock = 96,
@@ -208,10 +208,10 @@ enum Id : s32 {
     RunningAttack = 99,
     /// 100, ai_mode_100_vs_lying. Lines up on a side of a lying or dazed opponent, then runs at it with A.
     LineUpOnLyingOpponent = 100,
-    /// 101, ai_mode_101_run_to. Picks a ring side and runs at a running opponent, A on the run.
+    /// 101, ai_mode_101_run_to. Picks a ring side and runs at an opponent running from a whip (situation 3), A on the run.
     PickTargetAndRun = 101,
-    /// 102, ai_mode_102_walk_to. Walks to a downed opponent past the ropes, then A across the ropes.
-    WalkToOpponentAndGrappleAcrossRopes = 102,
+    /// 102, ai_mode_102_walk_to. Goes to the ropes past a downed opponent (C-down leaps over it), then A for the aerial off the ropes (move 269).
+    RopesAerialAtDownedOpponent = 102,
     /// 103, ai_mode_103_go_to_corner. Runs to a ring corner while the opponent is down, then A from it.
     GoToCorner = 103,
     /// 104, ai_mode_104_finisher_taunt_then_grapple. In finisher mode at low health: pushes the stick up, then with flags_ee 0x08 and the opponent within 130 grapples (mode 2); no No Mercy counterpart.
@@ -228,10 +228,10 @@ enum Id : s32 {
     ApproachDownedOpponentByAngleVariant3 = 109,
     /// 110, ai_mode_107_approach_downed_opponent_by_angle. As ApproachDownedOpponentAndAct, the last press by the angle (107-110 share a function).
     ApproachDownedOpponentByAngleVariant4 = 110,
-    /// 111, ai_mode_111_ropes_l_move. Walks to the opponent, L through situation 56, then back to the mode noted at AI block +0x8E.
-    RopesLButtonMove = 111,
-    /// 112, ai_mode_112_go_to_area. Heads for an area by its ring zone's d-pad with C-up; gives up at a cornered or outside opponent.
-    WalkToArea = 112,
+    /// 111, ai_mode_111_spin_dazed_opponent. Walks to the opponent, L through situation 56, then back to the mode noted at AI block +0x8E.
+    SpinDazedOpponent = 111,
+    /// 112, ai_mode_112_fetch_crowd_weapon. Goes to the barrier for a weapon from the crowd (its ring zone's d-pad with C-up); gives up at an opponent on the turnbuckle, diving, or near it outside.
+    FetchCrowdWeapon = 112,
     /// 113, ai_mode_113_lockup_direction. In the lock-up, pushes toward its zone's d-pad, sidestepping, then C-down with that d-pad.
     LockupDirectionMove = 113,
     /// 114, ai_mode_114_walk_around. In the lock-up, walks toward the ring centre, then C-down with the zone's d-pad.
@@ -246,21 +246,21 @@ enum Id : s32 {
     RunWithMoveVariant1 = 118,
     /// 119, ai_mode_118_running. As RunWithMoveVariant1, its own table entry; C-down straight.
     RunWithMoveVariant2 = 119,
-    /// 120, ai_mode_118_running. As RunWithMoveVariant1, its own table entry; runs with the side toward the opponent.
+    /// 120, ai_mode_118_running. As RunWithMoveVariant1, its own table entry; runs away from the opponent first and comes back off the ropes.
     RunWithMoveVariant3 = 120,
-    /// 121, ai_mode_118_running. As RunWithMoveVariant1, its own table entry; runs with the side toward the opponent.
+    /// 121, ai_mode_118_running. As RunWithMoveVariant1, its own table entry; runs away from the opponent first and comes back off the ropes.
     RunWithMoveVariant4 = 121,
     /// 122, ai_mode_118_running. As RunWithMove, A with reach 160.
     RunWithAButtonMove = 122,
     /// 123, ai_mode_123_c_left_turn. Before a move at a downed opponent: may drag it toward the middle with C-left, then the return mode.
     CLeftTurningAway = 123,
-    /// 124, ai_mode_124_lockup_whip. In a rear lock-up, holds and presses L (set by the whip check).
-    LockupWhip = 124,
-    /// 125, ai_mode_124_lockup_whip. In a rear lock-up, holds and presses C-up (set by the tag check).
-    LockupWhipAlternate = 125,
+    /// 124, ai_mode_124_lockup_rear_hold. In a rear lock-up, holds and presses L: the hold from behind (states 0x88 / 0x89).
+    LockupRearHold = 124,
+    /// 125, ai_mode_124_lockup_rear_hold. In a rear lock-up, holds and presses C-up: the carry (states 0x8A / 0x8B).
+    LockupCarry = 125,
     /// 126, ai_mode_126_special_move. The running special: when slot 232's animation is one of twelve, C-down toward the far corner, stick up at situation 2.
     SpecialMove = 126,
-    /// 127, ai_mode_127_l_vs_runner. An L sidestep at a runner, then mode 18.
+    /// 127, ai_mode_127_l_vs_runner. Ducks a runner with L (state 0x1D), then mode 18.
     LButtonAgainstRunner = 127,
     /// 128, ai_mode_128_timed_follow_up_strike. With the opponent in situation 46, walks at it and holds B timed on its recovery.
     TimedFollowUpStrike = 128,
@@ -268,15 +268,15 @@ enum Id : s32 {
     RunOffRopes = 129,
     /// 130, ai_mode_130_lockup_react. In the lock-up, holds the pending buttons until the whip, then a timed run off the ropes with a move.
     LockupReact = 130,
-    /// 131, ai_mode_131_apron_walk_to_tag. Runs around the apron toward the partner's opponent's side to tag.
+    /// 131, ai_mode_131_apron_walk_to_tag. Runs along the apron to near the partner's opponent, then climbs into the ring as the illegal man when allowed.
     ApronWalkToTag = 131,
     /// 132, ai_mode_132_stop_run. Presses the d-pad while running, which stops the run; waits through a rebound.
     StopRun = 132,
-    /// 133, ai_mode_133_go_to_place_40. From ring zone 0, quarter 0 / 3, walks along (d-pad 0x200 / 0x100) into situation 64, then L / R by skill at a nearby runner or striker.
+    /// 133, ai_mode_133_go_to_place_40. From ring zone 0, quarter 0 / 3, walks along (d-pad 0x200 / 0x100) into situation 64, then L / R by skill at a nearby grapple attempt or strike.
     WalkToRaisedPlace = 133,
-    /// 134, ai_mode_134_walk_down_from_place_40. With flags5c 0x40 (tag slot, z beyond 270), holds d-pad 0x400 until held; by skill reacts to a nearby opponent (mode 7 / 24).
+    /// 134, ai_mode_134_walk_down_from_place_40. With flags5c 0x40 (tag slot, z beyond 270), holds d-pad 0x400 until against the edge toward the ring; by skill reacts to a nearby opponent (mode 7 / 24).
     WalkDownFromRaisedPlace = 134,
-    /// 135, ai_mode_135_lockup. In the lock-up (state 84), turns it toward the ring centre, pushes, then ai_lockup_dir_move's d-pad with C-down.
+    /// 135, ai_mode_135_lockup. In the lock-up (state 84), turns to face away from the ring centre, pushes that way while within 130 of it, then ai_lockup_dir_move's d-pad with C-down.
     Lockup = 135,
 };
 

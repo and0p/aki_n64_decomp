@@ -294,7 +294,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
     case state::RopeTaunt:
         place_from_zone(w, 7, 2048, 47.0f);
         return;
-    case state::ApronMove:
+    case state::RopesAerial:
         place_from_zone(w, 7, 2048, 50.0f);
         return;
     case state::AerialAttackAtDownedOpponent: {
@@ -492,7 +492,7 @@ s32 tag_try_partner(WrestlerCtx *ctx) {
 // N64 0x80138994: the tagged-in partner becomes the legal man.
 // - flags_e9 0x10 moves to it from the partner (who gets tag_place_flags 0x04); tag_state (+0xDC)
 //   restarts at 0 and tag_health (+0xDE) takes its health.
-// - The 0x08 bit of flags_e9 moves to it too when the two differ.
+// - When the two differ in the 0x08 bit of flags_e9, it is cleared on this wrestler and set on the partner.
 // - Then the opponent is re-picked (slot ^ 2, or its partner slot ^ 3 when that one is out or not
 //   legal) and both opponents now work on this wrestler.
 void tag_in(Wrestler *w) {
@@ -746,7 +746,7 @@ void state_94_tag_out(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x80138588: the partner on the apron (0x95, from illegal_man_leave): tag_reach_flags_update
+// N64 0x80138588: the partner on the apron (0x95, from apron_partner_start): tag_reach_flags_update
 // every frame.
 // - Step 0: 12919 (12920 when its partner is down, flags80 0x08), mode 2.
 // - Step 1: C-up while its partner is in a hold without flags80 0x400 steps back to 0x01 (to break
@@ -818,10 +818,11 @@ s32 climb_place_free(s32 side) {
     return 1;
 }
 
-// N64 0x801380F8: the illegal man of a tag match going back to his apron (0x95).
+// N64 0x801380F8: puts the illegal man of a tag match, on his apron or perched on his corner, into state 0x95.
 // - Standing (state 1, not under rule 0x40): when apron_side_ok says he is in his own corner.
-// - Otherwise: not the legal man, on his team's ring side (dir 0 for team 0x20, else 2), at step 2.
-s32 illegal_man_leave(Wrestler *w) {
+// - Otherwise (the turnbuckle perch): not the legal man, on his team's corner (dir 0 for team 0x20, else 2), at
+//   step 2.
+s32 apron_partner_start(Wrestler *w) {
     if (w->state == state::Standing) {
         if (!(g_match_type & match_type::Tag) || (g_match_rules & match_rules::NoTag))
             return 0;

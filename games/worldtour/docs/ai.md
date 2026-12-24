@@ -1,13 +1,13 @@
 # World Tour: CPU opponent AI
 
-Read from the code (2026-10-30, two passes): `ai_think`, the decision functions, all 48 mode
+Read from the code (2026-10-30, two passes): `ai_update`, the decision functions, all 48 mode
 handlers (most only by the buttons they press) and the weighted mode tables. Not yet checked
 against a live match.
 
 ## How it plugs in
 
 The AI **presses buttons**: for a CPU wrestler (`flags_lo & 1`) `wrestler_tick` calls
-`ai_think`, which fills that slot's `g_ai_state` input (held +6, pressed +8, far/stick +0xC); the
+`ai_update`, which fills that slot's `g_ai_state` input (held +6, pressed +8, far/stick +0xC); the
 states then read it exactly like pad input (`frame_loop.md`). So the decomp can run the AI as a
 virtual controller and every rule (reversal windows, mashing, block timing) applies to it the
 same way.
@@ -26,7 +26,7 @@ same way.
 | +0x18 / +0x20 | perceived spirit |
 | +0x1A / +0x22 | perceived `recover_count` |
 | +0x24 | opponent's state when the mode was chosen |
-| +0x28 | perceived x/z distance to the opponent (pelvis to pelvis) |
+| +0x28 | perceived distance to the opponent in x and y, not z (pelvis to pelvis) |
 | +0x2C | distance and angle to the opponent |
 | +0x3C | ring quarter the wrestler stands in (`ring_quadrant`, by the signs of x and z) |
 | +0x40 | distances to 4 points (probably the corners) |
@@ -36,7 +36,7 @@ Globals while it runs: `0x800F1860` self, `0x800F1864` opponent, `0x800F1868` th
 
 ### Difficulty
 
-`ai_init_slot` (`0x800B5590`) reads the per-slot level from **`0x80062060[slot]`** (the
+`ai_state_init` (`0x800B5590`) reads the per-slot level from **`0x80062060[slot]`** (the
 "unknown 1, 1, 1, 1" in `match_options.md`; values above 2 become 1), and sets skill =
 `0x800E7560[level]` ± 30 at random: **level 0 → 50, level 1 → 250, level 2 → 900**.
 
@@ -47,7 +47,7 @@ the spread is `value × min(f, 1 − skill/1000)` (f = 0.3, or 0.2 for the reach
 reading is uniform within ± half of it, never below 0. So a level 2 CPU misjudges health by
 about ±5 %, a level 0 one by ±15 %, and it misjudges distance as well.
 
-## Each frame (`ai_think`)
+## Each frame (`ai_update`)
 
 1. Classify self and opponent (`ai_situation`, `0x800DEEF0`), from the state and step:
 
@@ -81,13 +81,13 @@ about ±5 %, a level 0 one by ±15 %, and it misjudges distance as well.
    follow-up: against a grapple attempt A (80 %) or L, against a strike R (block), otherwise B.
 4. Run the current mode's handler, unless `flags_hi & 0x400000`.
 
-Mode 0 is the **decision** (`ai_decide`, `0x800B5A8C`): standing (class 1) it branches on the
+Mode 0 is the **decision** (`ai_choose_mode`, `0x800B5A8C`): standing (class 1) it branches on the
 area pair; getting up → mode 38; grappling as attacker → 14 (choose a grapple move); whip runner
 → 46. Most modes end by going back to mode 0.
 
 ### Distances
 
-+0x28 is the perceived pelvis-to-pelvis x/z distance (`vec_xy_dist_angle`), with up to 20 % error.
++0x28 is the perceived pelvis-to-pelvis distance in x and y, not z (`vec_xy_dist_angle`), off by up to 10 % either way.
 The thresholds are doubles in `0x800E8510`–`0x800E85A0` (the decompiler shows several of them
 as 0.0): **130** is "in reach" for most decisions, 250 and 230 are far, 190 is the block range
 against a striker, 380 / 180 are corner distances (+0x40, per quarter) for the turnbuckle
@@ -95,25 +95,26 @@ cases.
 
 ### Pre-checks (every standing decision)
 
-- `ai_check_floor` (`0x800B6598`): on the floor and not out → climb back in (mode 21) when the
+- `ai_maybe_climb_in` (`0x800B6598`): on the floor and not out → climb back in (mode 21) when the
   ring-out count is under 6, or 10 % of the time with no count.
-- `ai_check_target_4way` (`0x800B665C`): in 0x400 matches, press switch-target (C-right) when
+- `ai_try_switch_target` (`0x800B665C`): in 0x400 matches, press switch-target (C-right) when
   the opponent is beyond 230 or eliminated.
 - `ai_check_target_tag` (`0x800B67A0`): in tag (unless rule 0x40), switch target so the legal
   man faces the legal man.
-- `ai_wants_tag_out` (`0x800DD7B8`): the legal man in the ring goes to tag (mode 45) with a 25 %
-  chance per decision when it has lost 51+ health since `0x800F1D30` or has been in for 2701
-  frames (90 s, `0x800F1D38`) and the partner is on the apron.
+- `ai_wants_tag_out` (`0x800DD7B8`): a man in the ring (whether it is legal is not tested) goes to tag
+  (mode 45) with a 25 % chance per decision when its health has changed by 51 or more, up or down,
+  since `0x800F1D30`, or when it has been in for 2701 frames (90 s, `0x800F1D38`) and the partner
+  is on the apron.
 
 ### Choosing what to do (standing, same area)
 
-`ai_decide_fight` (`0x800B5C48`), after the pre-checks:
+`ai_decide_in_ring` (`0x800B5C48`), after the pre-checks:
 
 - tag, on the apron as the illegal man → mode 44; wants to tag out → 45; on the apron, 20 %
   → 21 (80 %) or 22;
 - opponent on the turnbuckle or diving → `ai_vs_turnbuckle` (`0x800B71A0`): within 380 of its
   corner and it is in the climb steps, with a skill roll → 41 (follow it and grapple it off) or
-  42; otherwise 40 (run to the corner) or 39 (wander);
+  42; otherwise 40 (run away from the corner) or 39 (wander);
 - **out of reach**: walk (25), or run (26) a quarter of the time when over 250;
 - **in reach**, opponent standing: half the time `0x800E760C`, otherwise by distance band
   `0x800E7568` / `0x800E75D4` / `0x800E75A4`;
@@ -124,7 +125,7 @@ cases.
 | Opponent | Handler | What the CPU does |
 |----------|---------|-------------------|
 | striking (6) | `0x800B6AD0` | within 190: R (31), or 32 at 30 % when its own health reads under 200; else table `0x800E775C` |
-| down (8) | `0x800B6B78` | after a big hit (`g_last_damage`) with the opponent staying down (recover ≥ 91) and its own health < 120: taunt (34); **pin** (mode 5, C-down) only when the opponent's health reads < 25, it will stay down (≥ 91), and a 15 % roll; near (90): tables `0x800E7788` (skill ≥ 100) / `0x800E77AC`; else walk over (33) |
+| down (8) | `0x800B6B78` | after a big hit (`A_LAST_HEALTH_CHANGE`) with the opponent staying down (recover ≥ 91) and its own health < 120: taunt (34); **pin** (mode 5, C-down) only when the opponent's health reads < 25, it will stay down (≥ 91), and a 15 % roll; near (90): tables `0x800E7788` (skill ≥ 100) / `0x800E77AC`; else walk over (33) |
 | dazed or about to rise (9, 13) | `0x800B6D9C` | taunt when safe; near (130): `0x800E77D0` / `0x800E77E8`; rising → 19 |
 | attempting a grapple (10) | `0x800B6968` | by distance `0x800E76BC` / `0x800E76E0` / `0x800E7718`; against a strong grapple with a skill × 1.3 roll `0x800E7730` |
 | staggered (11) | `0x800B6EEC` | over 100 away and a skill roll: running attack (7); near: `0x800E7808` / `0x800E7820` |
@@ -156,7 +157,7 @@ x and z separately).
 
 | Mode | What it does |
 |------|--------------|
-| 0 | decide (`ai_decide`) |
+| 0 | decide (`ai_choose_mode`) |
 | 1, 2 | hold A: grapple attempt; mode 1 then follows up by the opponent's situation (running attack → 31, grappling → 11 at 75 % or 29) |
 | 3 | **strike**: B (half the time B + d-pad, the moving strike), then if still in reach: 25 % strike again; with a skill roll grapple a standing or blocking opponent (1), block a striker (R) or answer a grappler with A or L |
 | 4 | hold R for 0–12 frames (a short block) |
@@ -177,41 +178,42 @@ x and z separately).
 | 16, 18, 37 | reflexes (mash A/B/L/R), above |
 | 17 | being whipped: each frame with chance skill × h × 0.6 (h 1.3 when healthy, 0.9 when hurt) A or B, the reversal try at the ropes or corner |
 | 19 | stand and watch for 8–39 frames; then, if the opponent did nothing new and is far, 20 % running attack |
-| 20, 25 | steer toward the opponent until in reach (20 gives up after 0–15 frames) |
+| 20, 25 | steer toward the opponent until in reach (20 gives up after 1–16 frames) |
 | 21 | C-up toward the ring: climb in (state 0x55) |
-| 22 | C-up toward the opponent: go out through the ropes (state 0x54) |
+| 22 | C-up toward the opponent: go out through the ropes (state 0x54), or from the apron drop to the floor |
 | 36 | C-up next to a downed opponent (state 0x2B) |
 | 23 | on the floor with the opponent on the floor: steer and press A (grapple outside) |
 | 24, 34 | stick for 80 frames: taunt |
 | 26 | run toward the opponent and stop when in reach |
 | 27 | **circle**: pick a direction (straight at the opponent 40 % of the time, otherwise 2–6 eighths of a turn off it; half a step off when a wall is in the way) for 5–36 frames; then 40 % running attack when far, 25 % keep circling |
 | 28, 29 | **timed counter**: wait until the frame before the opponent's grapple attempt becomes active (its `hit_start`), with chance skill × 0.8 (else act at once), then L (28, evade) or A (29, grapple first) |
-| 30 | run in a direction (toward the opponent, or 45° off near a wall) for 8–15 frames, then stop (any d-pad press while running sets the run's stop step, `run_inputs`) |
-| 33 | walk to a downed opponent (to a point beside it, `lying_body_dist`) until within 125 |
+| 30 | run away from the opponent (turned 90° aside when that leads outward) for 8–15 frames, then stop (any d-pad press while running sets the run's stop step, `run_inputs`) |
+| 33 | walk to a downed opponent (to a point beside it, `body_radius_toward`) until within 125 |
 | 38 | **getting up**: with a skill roll in reach, hold R (kneel) and then strike (B 45 %), evade (L 45 %) or rise; reads the opponent: R against a striker, A or L against a grappler |
-| 39 | walk in a random direction for 8–15 frames |
-| 40, 42 | run toward the opponent's corner and stop there (follow a climber) |
+| 39 | walk in a random direction for 10–17 frames |
+| 40 | run away from an opponent on the turnbuckle, until over 380 from its corner |
+| 42 | start a run toward the opponent's corner, then press the whole d-pad (stop) on every running frame |
 | 41 | walk to the corner, then grapple (mode 1): pull a climber off the top |
 | 43 | B when facing the opponent and it is within the learned strike reach (meeting a runner) |
-| 44 | walk toward a point for 5–20 frames |
+| 44 | walk toward a ring corner for 6–21 frames |
 | 45 | walk to the partner on the apron, C-up when close: tag |
 | 46 | whip runner (hands on to mode 8) |
 | 47 | C-down, then A when running: dive to the floor (state 0x57) |
 
 ### Grappling as attacker (mode 14)
 
-In the lock-up (state 0x3E) the CPU waits 5–20 frames (1 % of the time 30–45), then:
+In the lock-up (state 0x3E) the CPU waits 5–20 frames (1 % of the time 30–39), then:
 
-- **Strong or rear grapple** (`grapple_ctx` 2 or 8): a direction from `0x800E7BA0` (a third
+- **Strong grapple** (`flags78` 2): a direction from `0x800E7BA0` (a third
   each Up, Down, none) and a button: A or B 50/50 (wrestlers with header trait bit 0: B 90 %).
-  With SPECIAL ready (`grapple_ctx` 1): 25 % A or B, otherwise 75 % the **stick (the special
+  With SPECIAL ready (`flags78` 1): 25 % A or B, otherwise 75 % the **stick (the special
   move)** and the rest A+B.
-- **Weak grapple:** usually the same A/B choice, but **10 % of the time it whips** instead
+- **Weak grapple:** usually the same A/B choice (always, with no whip, from a weak rear grapple), but **10 % of the time it whips** instead
   (mode 8), 25 % when SPECIAL is ready; never (0.1 %) when either wrestler has header trait 0x80.
 - Wrestlers with header trait bit 0 pressing B from a strong front grapple go to **state 0x44**, a strike combo (slots 187–189, 6 hits, 9 with SPECIAL ready); the CPU keeps it going with A 10 % of the time (sometimes the stick or A+B) and otherwise B with a random direction.
 - (For players too: A+B with SPECIAL ready plays slot 183/184 from the **defender's** move set, i.e. steals its special, `grapple_choose_move`.)
 
-### Learning (`g_strike_learn`, `0x800F1870`, 64 bytes per wrestler)
+### Learning (`A_AI_MOVE_REACH`, `0x800F1870`, 64 bytes per wrestler)
 
 Eight entries of {f32 reach, s16 hit frame, s16 count}, reset to reach 150 at match start
 (`ai_learn_reset`). `ai_learn_strike_reach` (`0x800CD894`) updates one at the hit frame of each

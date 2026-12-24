@@ -1,5 +1,5 @@
-// rv_replay_rec.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_replay_rec.cpp; checked against the
-// machine code only.
+// rv_replay_rec.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_replay_rec.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 
 namespace revenge {
@@ -68,7 +68,8 @@ void replay_record() {
                 legal++;
         }
         u16 type_hi = (u16)(g_match_type >> 16);  // lhu of the upper half
-        if ((type_hi & (match_type::Singles >> 16)) || (((type_hi >> 10) & 1) & ((s16)legal < 3))) {  // singles, or battle royal with under 3
+        // singles, or battle royal with under 3
+        if ((type_hi & (match_type::Singles >> 16)) || (((type_hi >> 10) & 1) & ((s16)legal < 3))) {
             for (s16 i = 0; i < 4; i++) {
                 Wrestler *w = &g_wrestlers[i];
                 if (w->roster_id == -1)

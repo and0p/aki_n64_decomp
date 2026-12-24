@@ -4,6 +4,6 @@
 
 namespace nm {
 
-void nullsub_5_0();
+void nullsub_5();
 
 }  // namespace nm

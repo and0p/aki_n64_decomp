@@ -10,14 +10,14 @@ enum Id : s32 {
     PreBell = 0x00,
     /// 0x01, state_01_standing. Standing: walking, the inputs, and after the match the end poses.
     Standing = 0x01,
-    /// 0x02, state_02_apron_corner_walk. Sliding round the apron's outer corner (also an off-apron variant, 6490 / 6491).
+    /// 0x02, state_02_apron_corner_walk. Sliding round the apron's outer corner (5685 / 5686); on the cage wall, going round to the next side (6490 / 6491, 3 spirit).
     ApronCornerWalk = 0x02,
     /// 0x03, state_03_running. Running.
     Running = 0x03,
     /// 0x04, state_04_running_rope_rebound. Rebounding off the ropes while running.
     RunningRopeRebound = 0x04,
-    /// 0x05, state_05_hit_by_runner. Hit by a running wrestler, or both in a run collision.
-    HitByRunner = 0x05,
+    /// 0x05, state_05_runner_bump. The runner's own bump: into another runner (both), a blocker, or, whipped, an opponent slumped in the corner.
+    RunnerBump = 0x05,
     /// 0x06, state_06_running_r_button_move. R while running: the running move.
     RunningRButtonMove = 0x06,
     /// 0x07, state_07_running_shoulder_block. B while running: the running strike (shoulder block and kin).
@@ -32,7 +32,7 @@ enum Id : s32 {
     IrishWhipAttacker = 0x0B,
     /// 0x0C, state_0C_irish_whip_runner. The wrestler being whipped, running; the whipper is IrishWhipAttacker.
     IrishWhipRunner = 0x0C,
-    /// 0x0D, state_0D_shove_at_wall_attacker. A whip at the ropes in the ring (whip_target state_flags 0x01) turned into a shove over them (5833); pairs with 0x0E.
+    /// 0x0D, state_0D_shove_at_wall_attacker. A whip at the ropes in the ring (whip_target state_flags 0x01) turned into a shove over them (5833); pairs with 0x0E; shares its handler with 0x0F.
     ShoveAtWallAttacker = 0x0D,
     /// 0x0E, state_0E_shove_at_wall_defender. Being shoved over the ropes by ShoveAtWallAttacker (event 2640); shares its handler with 0x10.
     ShoveAtWallDefender = 0x0E,
@@ -48,11 +48,11 @@ enum Id : s32 {
     RopesLockupPushFromApronAttacker = 0x13,
     /// 0x14, state_14_ropes_lockup_push_from_apron_defender. The defender pushed in RopesLockupPushFromApronAttacker.
     RopesLockupPushFromApronDefender = 0x14,
-    /// 0x15, state_15_run_into_corner. A whipped runner on the floor driven into a side (keep_in_bounds_self's low bits): 5841, then 5842 / 5843.
-    RunIntoCorner = 0x15,
-    /// 0x16, state_15_run_into_corner. As RunIntoCorner, a whipped runner on the floor driven into the outer wall (keep_in_bounds_self's high bits, the barrier side): 5839 / 5840; shares its handler.
+    /// 0x15, state_15_run_into_wall. A whipped runner on the floor driven into a side (keep_in_bounds_self's low bits): 5841, then 5842 / 5843; shares its handler with 0x16.
+    RunIntoWall = 0x15,
+    /// 0x16, state_15_run_into_wall. As RunIntoWall, a whipped runner on the floor driven into the outer wall (keep_in_bounds_self's high bits, the barrier side): 5839 / 5840; shares its handler.
     RunIntoBarrier = 0x16,
-    /// 0x17, state_17_run_knockout_fall. A whipped runner on the floor knocked out by running into the steps (within 55 of one of their points): 6344.
+    /// 0x17, state_17_run_knockout_fall. A whipped runner on the floor knocked out by running into the ring near one of its four outer corners (within 55): 6344.
     RunKnockoutFall = 0x17,
     /// 0x18, state_18_slumped_in_corner. Slumped in the corner; opens the corner moves and strikes.
     SlumpedInCorner = 0x18,
@@ -60,7 +60,7 @@ enum Id : s32 {
     TurningInCorner = 0x19,
     /// 0x1A, state_1A_corner_rebound_strike. A strike off the corner's rebound (move 207).
     CornerReboundStrike = 0x1A,
-    /// 0x1B, state_1B_taunt. Taunts, also the apron wait and the post-match pose.
+    /// 0x1B, state_1B_taunt. Taunts, also on the apron (move 234), and the post-match pose.
     Taunt = 0x1B,
     /// 0x1C, state_1C_corner_taunt. A taunt on the corner (move 232).
     CornerTaunt = 0x1C,
@@ -68,11 +68,11 @@ enum Id : s32 {
     DuckingRunner = 0x1D,
     /// 0x1E, state_1E_runner_hop_over. The runner going over someone ducking (DuckingRunner, anim 5816), then back to the run.
     RunnerHopOver = 0x1E,
-    /// 0x1F, state_1F_apron_strike_into_ring. A strike from the apron into the ring (moves 218 / 219).
+    /// 0x1F, state_1F_apron_strike_into_ring. A strike from the apron into the ring (moves 218 / 219); 0x1F-0x21 share a handler.
     ApronStrikeIntoRing = 0x1F,
-    /// 0x20, state_1F_apron_strike_into_ring. A strike from the apron down at an opponent on the floor.
+    /// 0x20, state_1F_apron_strike_into_ring. A strike from the apron down at an opponent on the floor; shares 0x1F's handler.
     ApronStrikeDownToFloor = 0x20,
-    /// 0x21, state_1F_apron_strike_into_ring. A strike from the apron at an opponent along the apron.
+    /// 0x21, state_1F_apron_strike_into_ring. A strike from the apron at an opponent along the apron; shares 0x1F's handler.
     ApronStrikeAlongApron = 0x21,
     /// 0x22, state_22_strike. The A / B action start: becomes a grapple or a strike by input_press_kind.
     Strike = 0x22,
@@ -82,25 +82,25 @@ enum Id : s32 {
     StrikeAtRunner = 0x24,
     /// 0x25, state_25_get_up_attack. The attack while getting up.
     GetUpAttack = 0x25,
-    /// 0x26, state_26_weapon_swing_light. A light swing of the held weapon (B tapped with flags_ef 0x01).
+    /// 0x26, state_26_weapon_swing_light. A light swing of the held weapon (B tapped with flags_ef 0x01); shares its handler with 0x27.
     WeaponSwingLight = 0x26,
-    /// 0x27, state_26_weapon_swing_light. A hard swing of the held weapon (B held with flags_ef 0x01; animation + 1).
+    /// 0x27, state_26_weapon_swing_light. A hard swing of the held weapon (B held with flags_ef 0x01; animation + 1); shares 0x26's handler.
     WeaponSwingHard = 0x27,
     /// 0x28, state_28_weapon_ground_attack. Ground attack at a downed opponent with a weapon; shares its handler with 0x6C / 0x6D.
     WeaponGroundAttack = 0x28,
-    /// 0x29, state_29_break_up_pin_or_hold. Breaking up a pin or hold on a downed partner (hit kind 20).
+    /// 0x29, state_29_break_up_pin_or_hold. B at an opponent pinning or holding someone: breaking up the pin or hold (hit kind 20); shares its handler with 0x2A.
     BreakUpPinOrHold = 0x29,
-    /// 0x2A, state_29_break_up_pin_or_hold. Breaking up a pin or hold from the run.
+    /// 0x2A, state_29_break_up_pin_or_hold. Breaking up a pin or hold from the run; shares 0x29's handler.
     RunningBreakUpPinOrHold = 0x2A,
     /// 0x2B, state_2B_strike_at_opponent_slumped_in_corner. The strike at an opponent slumped in the corner (hit kind 21).
     StrikeAtOpponentSlumpedInCorner = 0x2B,
     /// 0x2C, state_2C_strike_at_opponent_held_upside_down. The strike at an opponent held upside down in the corner (hit kind 22).
     StrikeAtOpponentHeldUpsideDown = 0x2C,
-    /// 0x2D, state_2D_floor_strike_at_apron_opponent. From the floor, the light strike at an opponent on the apron at that side within 150 (strike_land 0x400000).
+    /// 0x2D, state_2D_floor_strike_at_apron_opponent. From the floor, the light strike at an opponent on the apron at that side within 150 (strike_land 0x400000); 0x2D-0x2F share a handler.
     FloorStrikeAtApronOpponent = 0x2D,
-    /// 0x2E, state_2D_floor_strike_at_apron_opponent. From the floor, the held strike at an opponent on the apron at that side within 150 (strike_land 0x800000).
+    /// 0x2E, state_2D_floor_strike_at_apron_opponent. From the floor, the held strike at an opponent on the apron at that side within 150 (strike_land 0x800000); shares 0x2D's handler.
     FloorStrongStrikeAtApronOpponent = 0x2E,
-    /// 0x2F, state_2D_floor_strike_at_apron_opponent. Running on the floor, B at an opponent on the apron within 220 (strike_land 0x1000000).
+    /// 0x2F, state_2D_floor_strike_at_apron_opponent. Running on the floor, B at an opponent on the apron within 220 (strike_land 0x1000000); shares 0x2D's handler.
     RunningFloorStrikeAtApronOpponent = 0x2F,
     /// 0x30, state_30_knocked_down. Knocked down by a strike: the damage, then the fall animation by the hit bits.
     KnockedDown = 0x30,
@@ -112,9 +112,9 @@ enum Id : s32 {
     SettleAfterAnimation = 0x33,
     /// 0x34, state_34_lying_down. Lying down after a knockdown: the time down, then getting up (0x52) or rolling out (0x9D).
     LyingDown = 0x34,
-    /// 0x35, state_35_dazed. Dazed on its feet after a get-up; on the apron, leaning on the ropes.
+    /// 0x35, state_35_dazed. Dazed on its feet after a dazed get-up or an animation that ends in pose 4; on the apron, leaning on the ropes.
     Dazed = 0x35,
-    /// 0x36, state_36_off_balance. Off balance after being countered, then stands.
+    /// 0x36, state_36_off_balance. Off balance after any animation that ends in the off-balance pose, then stands.
     OffBalance = 0x36,
     /// 0x37, state_37_held_upside_down. Held upside down in the corner, then dropped.
     HeldUpsideDown = 0x37,
@@ -140,9 +140,9 @@ enum Id : s32 {
     LockupCornerHangFlipAttacker = 0x41,
     /// 0x42, state_42_lockup_corner_hang_flip_defender. The opponent's side of the corner flip.
     LockupCornerHangFlipDefender = 0x42,
-    /// 0x43, state_43_yank_down_attacker. Yanking an opponent down from the turnbuckle (5904).
+    /// 0x43, state_43_yank_down_attacker. Yanking down an opponent hung upside down in the corner (frame_flags 0x08): L, R or a grapple attempt (5904).
     YankDownAttacker = 0x43,
-    /// 0x44, state_44_yank_down_defender. Yanked down from the turnbuckle; set paired with 0x43 (67/68); shares the pair-receiver worker.
+    /// 0x44, state_44_yank_down_defender. Yanked down from hanging upside down in the corner; set paired with 0x43 (67/68); shares the pair-receiver worker.
     YankDownDefender = 0x44,
     /// 0x45, state_45_cover_from_standing. L over a lying opponent: the cover from standing.
     CoverFromStanding = 0x45,
@@ -168,7 +168,7 @@ enum Id : s32 {
     Blocking = 0x4F,
     /// 0x50, state_50_block_hit. A hit taken through the block; back to Blocking.
     BlockHit = 0x50,
-    /// 0x51, state_51_crouch_after_get_up. The attacker's get-up after a grapple move, with the moment to stir or act before standing.
+    /// 0x51, state_51_crouch_after_get_up. Getting up after an animation that ended crouched or lying (an attacker's after a grapple move), with the moment to stir or act before standing.
     CrouchAfterGetUp = 0x51,
     /// 0x52, state_52_get_up. Getting up from the mat.
     GetUp = 0x52,
@@ -186,7 +186,7 @@ enum Id : s32 {
     MoveAttacker = 0x58,
     /// 0x59, state_59_move_defender. A grapple move in progress, defender's side.
     MoveDefender = 0x59,
-    /// 0x5A, state_5A_strike_exchange_attacker. The attacker of the standing strike exchange out of a strong B grapple: blows (moves 284-286), then a finishing move.
+    /// 0x5A, state_5A_strike_exchange_attacker. The attacker of the standing strike exchange out of a strong B grapple: blows (moves 45-67; 284-286 are the poses around them), then a finishing move.
     StrikeExchangeAttacker = 0x5A,
     /// 0x5B, state_5B_strike_exchange_defender. The defender of the standing strike exchange: blocks or takes each blow, may reverse.
     StrikeExchangeDefender = 0x5B,
@@ -194,7 +194,7 @@ enum Id : s32 {
     MountTackleAttacker = 0x5C,
     /// 0x5D, state_5D_mount_tackle_defender. Taken by the tackle: lines up in front of the attacker and plays its animation + 1.
     MountTackleDefender = 0x5D,
-    /// 0x5E, state_5E_tackle_strike_exchange_attacker. Blows from the held tackle clinch (6607), broken by presses or time; ends in a move (0x68-0x6B) or back to the lock-up.
+    /// 0x5E, state_5E_tackle_strike_exchange_attacker. Blows from the held tackle clinch (6607). R or time breaks it off (6609); L goes round behind for a move (73, the pair 0x6A / 0x6B); when the blows run out it settles.
     TackleStrikeExchangeAttacker = 0x5E,
     /// 0x5F, state_5F_tackle_strike_exchange_defender. Held in the tackle clinch (6608): blocks, takes or reverses each blow (paired with 0x5E).
     TackleStrikeExchangeDefender = 0x5F,
@@ -222,9 +222,9 @@ enum Id : s32 {
     CarryMoveAttacker = 0x6A,
     /// 0x6B, state_6B_carry_move_defender. The receiver of a move from a carry or pick-up (paired with 0x6A; events 0x1A00).
     CarryMoveDefender = 0x6B,
-    /// 0x6C, state_28_weapon_ground_attack. A ground attack at a downed opponent without a weapon (set instead of 0x28 when flags_ef 0x01 is clear).
+    /// 0x6C, state_28_weapon_ground_attack. A ground attack at a downed opponent without a weapon (set instead of 0x28 when flags_ef 0x01 is clear); shares 0x28's handler.
     BareHandedGroundAttack = 0x6C,
-    /// 0x6D, state_28_weapon_ground_attack. A running ground attack at a downed opponent (run_attack_input: B while running).
+    /// 0x6D, state_28_weapon_ground_attack. A running ground attack at a downed opponent (run_attack_input: B while running); shares 0x28's handler.
     RunningGroundAttack = 0x6D,
     /// 0x6E, state_6E_hit_while_down. Hit while lying (a ground attack, a dive); ends in state 0x34.
     HitWhileDown = 0x6E,
@@ -236,7 +236,7 @@ enum Id : s32 {
     WeaponTakeAwayAttacker = 0x71,
     /// 0x72, state_72_weapon_take_away_defender. The countered side of state 0x71, its object taken.
     WeaponTakeAwayDefender = 0x72,
-    /// 0x73, state_73_dive_dodge. Rolling to dodge a dive (5751).
+    /// 0x73, state_73_dive_dodge. Rolling out of the way of a dive or a strike that comes from behind (5751).
     DiveDodge = 0x73,
     /// 0x74, state_74_caught_leg_holder. Holding a caught kick (5752), then picking the follow-up move.
     CaughtLegHolder = 0x74,
@@ -248,33 +248,33 @@ enum Id : s32 {
     GrappleDeflectAttacker = 0x77,
     /// 0x78, state_78_grapple_deflect_defender. Its grapple deflected: the deflector's animation + 1.
     GrappleDeflectDefender = 0x78,
-    /// 0x79, state_79_drop_down. Dropping down off the apron.
+    /// 0x79, state_79_drop_down. Getting out of the ring through the ropes (to the apron or down to the floor) or down off the apron; in a cage match, from the ring onto the cage wall (6481).
     DropDown = 0x79,
     /// 0x7A, state_7A_climb_onto. Climbing onto the apron / into the ring.
     ClimbOnto = 0x7A,
-    /// 0x7B, state_7B_knocked_over_top_rope. Knocked over the top rope.
+    /// 0x7B, state_7B_knocked_over_top_rope. Knocked over the top rope to the floor or the apron, or knocked off the apron to the floor.
     KnockedOverTopRope = 0x7B,
     /// 0x7C, state_7C_running_move_off_the_side. A running move at a target off the side (worker 0x80146BB0).
     RunningMoveOffTheSide = 0x7C,
-    /// 0x7D, state_7D_rope_taunt. The taunt on the ropes (input_apron_moves, A on the apron at an opponent outside).
+    /// 0x7D, state_7D_rope_taunt. Up on the ropes from inside the ring, A at an opponent on the floor (input_apron_moves): move 268 off them with attrs +0x34 bit 0x1000, else a taunt (5937).
     RopeTaunt = 0x7D,
-    /// 0x7E, state_7E_apron_move. An aerial from the apron at a downed opponent in the ring (move 269; input_apron_moves with trait 0x2000).
-    ApronMove = 0x7E,
-    /// 0x7F, state_7E_apron_move. An aerial at a downed opponent in the ring from the corner (move 270; trait 0x4000).
+    /// 0x7E, state_7E_ropes_aerial. An aerial off the ropes, from inside the ring, at a downed opponent (move 269; input_apron_moves with trait 0x2000); shares its handler with 0x7F.
+    RopesAerial = 0x7E,
+    /// 0x7F, state_7E_ropes_aerial. An aerial at a downed opponent in the ring from the corner (move 270; trait 0x4000); shares 0x7E's handler.
     AerialAttackAtDownedOpponent = 0x7F,
-    /// 0x80, state_80_apron_dive_move271. A dive from the apron to the floor, move 271 (input_apron_moves, trait 0x8000).
+    /// 0x80, state_80_apron_dive_move271. A dive from the apron to the floor, move 271 (input_apron_moves, trait 0x8000); 0x80-0x82 share a handler.
     ApronDiveMove271 = 0x80,
-    /// 0x81, state_80_apron_dive_move271. A running dive from the apron to the floor, move 272 (run_inputs, trait 0x10000).
+    /// 0x81, state_80_apron_dive_move271. A running dive from the apron to the floor, move 272 (run_inputs, trait 0x10000); shares 0x80's handler.
     ApronDiveMove272 = 0x81,
     /// 0x82, state_80_apron_dive_move271. A grapple / springboard move from the apron at an opponent in the ring, the move in move_num from apron_grapple_start (handled by the apron-dive handler here).
     ApronToRingMove = 0x82,
     /// 0x83, state_83_running_flying_move. The running flying move (move 278).
     RunningFlyingMove = 0x83,
-    /// 0x84, state_84_turnbuckle_dive_moves256_and257. A dive off the turnbuckle, moves 256 / 257.
+    /// 0x84, state_84_turnbuckle_dive_moves256_and257. A dive off the turnbuckle, moves 256 / 257; 0x84-0x88 share a handler.
     TurnbuckleDiveMoves256And257 = 0x84,
-    /// 0x85, state_84_turnbuckle_dive_moves256_and257. A dive off the turnbuckle, moves 263 / 264.
+    /// 0x85, state_84_turnbuckle_dive_moves256_and257. A dive off the turnbuckle, moves 263 / 264; 0x84-0x88 share a handler.
     TurnbuckleDiveMoves263And264 = 0x85,
-    /// 0x86, state_84_turnbuckle_dive_moves256_and257. A dive off the turnbuckle, moves 261 / 262.
+    /// 0x86, state_84_turnbuckle_dive_moves256_and257. A dive off the turnbuckle, moves 261 / 262; 0x84-0x88 share a handler.
     TurnbuckleDiveMoves261And262 = 0x86,
     /// 0x87, state_84_turnbuckle_dive_moves256_and257. A dive off the turnbuckle (0x84-0x88 share a handler); lands by hit kind 15.
     TurnbuckleDiveMove279 = 0x87,
@@ -282,10 +282,10 @@ enum Id : s32 {
     TurnbuckleDiveMove280 = 0x88,
     /// 0x89, state_89_walk_to_climb. Walking back to the ring side to climb in.
     WalkToClimb = 0x89,
-    /// 0x8A, state_8A_rear_lift_attacker. Lifting the opponent from behind.
-    RearLiftAttacker = 0x8A,
-    /// 0x8B, state_8B_rear_lift_defender. Lifted from behind, able to escape.
-    RearLiftDefender = 0x8B,
+    /// 0x8A, state_8A_rear_hold_attacker. Holding the opponent from behind.
+    RearHoldAttacker = 0x8A,
+    /// 0x8B, state_8B_rear_hold_defender. Held from behind, mashing to escape.
+    RearHoldDefender = 0x8B,
     /// 0x8C, state_8C_carry_attacker. Carrying the opponent.
     CarryAttacker = 0x8C,
     /// 0x8D, state_8D_carry_defender. Carried on the opponent's shoulders.
@@ -296,7 +296,7 @@ enum Id : s32 {
     DoubleTeamPartner = 0x8F,
     /// 0x90, state_90_double_team_victim. The victim of a double-team grapple.
     DoubleTeamVictim = 0x90,
-    /// 0x91, state_91_grapple_from_floor_attacker. A grapple from the floor at an opponent in the ring or up on something.
+    /// 0x91, state_91_grapple_from_floor_attacker. A grapple from the floor at an opponent in the ring (on the apron it is 0xA0).
     GrappleFromFloorAttacker = 0x91,
     /// 0x92, state_92_grapple_from_floor_defender. Pulled down from above by a grapple from the floor.
     GrappleFromFloorDefender = 0x92,
@@ -320,7 +320,7 @@ enum Id : s32 {
     SpinDazedOpponentAttacker = 0x9B,
     /// 0x9C, state_9C_spin_dazed_opponent_defender. The dazed one spun round; then dazed (0x35) or standing.
     SpinDazedOpponentDefender = 0x9C,
-    /// 0x9D, state_9D_roll_to_ring_side. Rolling out of the ring or back in.
+    /// 0x9D, state_9D_roll_to_ring_side. After losing a fall while down in the ring: rolls to the nearest ring side (185 out) and settles there.
     RollToRingSide = 0x9D,
     /// 0x9E, state_9E_through_ropes_out_of_ring. Going out through the ropes from the ring (C-down at the edge, or a run off the edge: 5723 / 5725); shares its handler with 0x9F. Same table slot and shared handler as No Mercy's RunOffEdge (0x9A); WM has no raised places, so named from its code.
     ThroughRopesOutOfRing = 0x9E,
@@ -346,10 +346,10 @@ enum Id : s32 {
     SideRoll = 0xA8,
     /// 0xA9, state_A9_run_in. Entering mid-match: a run-in.
     RunIn = 0xA9,
-    /// 0xAA, state_AA_illegal_man_leave. The illegal man leaving the ring.
+    /// 0xAA, state_AA_illegal_man_leave. A ringside ally or run-in who may not stay in the ring (illegal_check 0) walking out.
     IllegalManLeave = 0xAA,
-    /// 0xAB, state_AB_cage_climb_start. Starting the cage climb from the ring (cage_climb_check), mashing to climb; spirit from an opponent on that wall.
-    CageClimbStart = 0xAB,
+    /// 0xAB, state_AB_cage_shake. Shaking the cage wall from the ring at a climber (cage_shake_check), by mashing; spirit from an opponent on that wall.
+    CageShake = 0xAB,
     /// 0xAC, state_AC_cage_hang. Hanging off the cage wall after being shaken or knocked loose.
     CageHang = 0xAC,
     /// 0xAD, state_AD_cage_fall_off. Falling off the cage wall to the ring.

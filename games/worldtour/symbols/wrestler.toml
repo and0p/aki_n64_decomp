@@ -38,7 +38,7 @@ decompiled = "full"
 addr = 0x800A54B0
 name = "wrestler_set_state"
 proto = "void wrestler_set_state(Wrestler *w, s32 new_state)"
-desc = "Puts the wrestler into a new state: stores state, zeroes state_step and state_flags, clears flags_hi 0x42 and the rerun bit, and resets the apron-walk counter (apron_walk mode 0). No state_counter and no busy bit set, unlike Revenge."
+desc = "Puts the wrestler into a new state: stores state, zeroes state_step and state_flags, clears flags_hi 0x42 and the rerun bit, and resets the apron-walk counter (input_apron_dpad mode 0). No state_counter and no busy bit set, unlike Revenge."
 status = "likely"
 pair = { game = "revenge", addr = 0x800A6BE0, method = "decompiled against it (games/worldtour/src/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -86,6 +86,7 @@ name = "move_use_count"
 proto = "void move_use_count(Wrestler *w)"
 desc = "Counts one more use of w's current move: word 1 of w's stat category in its g_move_stats row goes up unless it is 0xFFFFFFFF; nothing when the category is 58 (none)."
 status = "likely"
+pair = { game = "revenge", addr = 0x800A837C, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_grapple.cpp"
 decompiled = "full"
@@ -116,14 +117,14 @@ status = "confirmed"
 addr = 0x800F1688
 name = "g_cur_partner"
 type = "struct Wrestler *"
-desc = "g_wrestlers[g_cur_wrestler->partner_idx]."
+desc = "g_wrestlers[g_cur_wrestler->pair_other]: the one linked in a move, pin or hold (not the tag partner)."
 status = "likely"
 
 [[data]]
 addr = 0x800F168C
 name = "g_cur_other"
 type = "struct Wrestler *"
-desc = "g_wrestlers[g_cur_wrestler->other_idx]."
+desc = "g_wrestlers[g_cur_wrestler->slot_d]."
 status = "likely"
 
 [[data]]
@@ -178,8 +179,8 @@ status = "confirmed"
 [[data]]
 addr = 0x800E723C
 name = "g_state_handlers"
-type = "u32[64]"
-desc = "Action-state handler table indexed by Wrestler.state (at least 64 entries)."
+type = "u32[120]"
+desc = "Action-state handler table indexed by Wrestler.state (120 entries, 0x00-0x77)."
 status = "confirmed"
 
 [[data]]
@@ -193,14 +194,14 @@ notes = "Renamed from g_facing_quadrant_angles (2026-12-10)."
 [[enum]]
 name = "WrestlerState"
 desc = "Values of Wrestler.state seen so far."
-values = { STAND = 0x01, RUN = 0x03, RUNNING_ATTACK = 0x07, TURNBUCKLE = 0x09, WHIP_ATTACKER = 0x0A, WHIP_RUNNER = 0x0B, WHIP_CTX_ATTACKER = 0x0C, WHIP_CTX_RUNNER = 0x0D, WALK = 0x16, STRIKE = 0x1D, GROUND_ATTACK = 0x23, RECOVER = 0x27, APRON = 0x29, PICKUP_ATTACKER = 0x2D, PICKUP_DEFENDER = 0x2E, COVER_ATTACKER = 0x2F, COVER_DEFENDER = 0x30, PIN_ATTACKER = 0x31, PIN_DEFENDER = 0x32, HOLD_ATTACKER = 0x35, HOLD_DEFENDER = 0x36, BLOCK = 0x39, STANCE = 0x3B, GET_UP = 0x3C, GRAPPLE_ATTEMPT = 0x3D, GRAPPLE_ATTACKER = 0x3E, GRAPPLE_DEFENDER = 0x3F, ATTACK_MOVE = 0x42, RECEIVE_MOVE = 0x43, MOVE_FAIL_ATTACKER = 0x46, MOVE_FAIL_DEFENDER = 0x47, ROPES_A = 0x54, ROPES_B = 0x55, APRON_RECOVER = 0x56, DIVE_OUTSIDE = 0x57, REAR_L_ATTACKER = 0x64, REAR_L_DEFENDER = 0x65, CARRY_ATTACKER = 0x66, CARRY_CARRIED = 0x67, CROWD_WEAPON = 0x6F, TAG_IN = 0x71, TAG_OUT = 0x72, TAG_REACH = 0x73 }
+values = { STAND = 0x01, RUN = 0x03, RUNNING_ATTACK = 0x07, TURNBUCKLE = 0x09, WHIP_ATTACKER = 0x0A, WHIP_RUNNER = 0x0B, ROPES_PUSH_ATTACKER = 0x0C, ROPES_PUSH_DEFENDER = 0x0D, TAUNT = 0x16, STRIKE = 0x1D, GROUND_ATTACK = 0x23, RECOVER = 0x27, DAZED = 0x29, PICKUP_ATTACKER = 0x2D, PICKUP_DEFENDER = 0x2E, COVER_ATTACKER = 0x2F, COVER_DEFENDER = 0x30, PIN_ATTACKER = 0x31, PIN_DEFENDER = 0x32, HOLD_ATTACKER = 0x35, HOLD_DEFENDER = 0x36, BLOCK = 0x39, CROUCH = 0x3B, GET_UP = 0x3C, GRAPPLE_ATTEMPT = 0x3D, GRAPPLE_ATTACKER = 0x3E, GRAPPLE_DEFENDER = 0x3F, ATTACK_MOVE = 0x42, RECEIVE_MOVE = 0x43, MOVE_WALK_ATTACKER = 0x46, MOVE_WALK_DEFENDER = 0x47, DROP_DOWN = 0x54, CLIMB_ONTO = 0x55, OVER_TOP_ROPE = 0x56, DIVE_OUTSIDE = 0x57, REAR_L_ATTACKER = 0x64, REAR_L_DEFENDER = 0x65, CARRY_ATTACKER = 0x66, CARRY_CARRIED = 0x67, CROWD_WEAPON = 0x6F, TAG_IN = 0x71, TAG_OUT = 0x72, TAG_REACH = 0x73 }
 notes = "Only states with a known role are listed; each handler carries its own status (sym.py show state_XX_...). Pairs are usually attacker = even, defender = odd. All 120 handlers: states.toml."
 
 [[func]]
 addr = 0x800B4178
 name = "wrestlers_update_all"
 proto = "void wrestlers_update_all()"
-desc = "The frame's wrestler pass: copies joints from models, then ticks wrestlers from the rotating g_update_first slot (grapple leaders with their pair slots, then the rest, then rerun requests), turns face-opponent wrestlers, rotates the start slot, steps weapons, and sets the player-control bytes and ground contact."
+desc = "The frame's wrestler pass: copies joints from models, then ticks wrestlers from the rotating g_update_first slot (grapple leaders with their pair slots, then the rest, then rerun requests), turns face-opponent wrestlers, rotates the start slot, steps weapons, sets the player-control bytes and animates the models (wrestlers_animate)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800BBA00, method = "decompiled against it (games/worldtour/src/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -211,7 +212,7 @@ decompiled = "full"
 addr = 0x800B47D4
 name = "wrestler_tick"
 proto = "void wrestler_tick()"
-desc = "Runs one slot's frame (g_cur_slot): reads and remaps a human pad, or runs ai_think for a CPU wrestler, into g_cur_buttons/pressed/far; then calls wrestler_update until the rerun bit clears, sets the animation-window flag and marks the slot done."
+desc = "Runs one slot's frame (g_cur_slot): reads and remaps a human pad, or runs ai_update for a CPU wrestler, into g_cur_buttons/pressed/far; then calls wrestler_update until the rerun bit clears, sets the animation-window flag and marks the slot done."
 status = "likely"
 pair = { game = "revenge", addr = 0x800BBFD8, method = "decompiled against it (games/worldtour/src/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -244,14 +245,14 @@ decompiled = "full"
 [[enum]]
 name = "WrestlerFlagsLo"
 desc = "Bits of Wrestler.flags_lo."
-values = { CPU = 0x1, LEGAL = 0x2, LOC_RING = 0x4, LOC_APRON = 0x8, LOC_FLOOR = 0x10, SPIRIT_EMPTY = 0x800, SPECIAL = 0x1000, SPECIAL_POSED = 0x2000, RUNNING = 0x4000, FACE_DOWN = 0x8000, BACK_HIT = 0x800000, REVERSAL_ATTACKER = 0x40000, REVERSING = 0x80000, CAN_REVERSE = 0x100000, RERUN = 0x1000000, UPDATED = 0x2000000, GRAPPLE_LEAD = 0x4000000, ATTACHED = 0x10000000, TEAM_B = 0x20000000, BLEEDING = 0x40000000 }
-notes = "Confirmed: CPU (wrestler_tick picks AI vs pad), RERUN, UPDATED (wrestlers_update_all), REVERSING (set by grapple_check_reversal, read by state_42). LOC_* are set together by wrestler_apply_anim_location (ring/floor heights confirmed; LOC_APRON is a guess, it is also checked by match phase 3). SPIRIT_EMPTY (spirit hit 0; spirit frozen for 300 ticks, then reset to 50) and SPECIAL (spirit hit 100; lasts 900 ticks, each hit taken removes 60, damage dealt x1.2, health reads health_max) are confirmed from wrestler_spirit_tick and move_apply_hit. LEGAL (the wrestler who is in the match in tag team; set on both in singles; countout_tick only counts these in tag matches) and TEAM_B (set on both members of the second team) are confirmed from snapshot 9. Guesses: CAN_REVERSE, GRAPPLE_LEAD, ATTACHED (pair is synced by wrestler_dist_angle / wrestler_turn_toward), BLEEDING."
+values = { CPU = 0x1, LEGAL = 0x2, LOC_RING = 0x4, LOC_APRON = 0x8, LOC_FLOOR = 0x10, SPIRIT_EMPTY = 0x800, SPECIAL = 0x1000, SPECIAL_POSED = 0x2000, RUNNING = 0x4000, FACE_DOWN = 0x8000, BACK_HIT = 0x800000, REVERSAL_ATTACKER = 0x40000, REVERSING = 0x80000, CAN_REVERSE = 0x100000, RERUN = 0x1000000, UPDATED = 0x2000000, GRAPPLE_LEAD = 0x4000000, FACE_OPPONENT = 0x10000000, TEAM_A = 0x20000000, BLEEDING = 0x40000000 }
+notes = "Confirmed: CPU (wrestler_tick picks AI vs pad), RERUN, UPDATED (wrestlers_update_all), REVERSING (set by grapple_check_reversal, read by state_42_move_attacker). LOC_* are set together by anim_end_height (ring/floor heights confirmed; LOC_APRON is a guess, it is also checked by match phase 3). SPIRIT_EMPTY (spirit hit 0; spirit frozen for 300 ticks, then reset to 50) and SPECIAL (spirit hit 100; lasts 900 ticks, each hit taken removes 60, damage dealt x1.2, health reads health_max) are confirmed from spirit_update and apply_damage. LEGAL (the wrestler who is in the match in tag team; set on both in singles; countout_tick only counts these in tag matches) and TEAM_A (set at match start from the match type; on slots 2 and 3 in snapshot 9) are confirmed. FACE_OPPONENT: wrestler_turn_toward sets it on arrival and wrestlers_update_all then keeps turning the wrestler toward the opponent. CAN_REVERSE, GRAPPLE_LEAD and BLEEDING are read in the code: enums.toml flags_lo."
 
 [[enum]]
 name = "GrappleCtx"
 desc = "Bits of Wrestler.grapple_ctx, read by grapple_choose_move."
 values = { SPECIAL_READY = 0x1, STRONG = 0x2, CATCH_RUNNER = 0x4, REAR = 0x8, CORNER = 0x10, DEF_ON_APRON = 0x20, ATK_ON_APRON = 0x40, HOLD = 0x80, DT_FRONT = 0x100, DT_REAR = 0x200, DT_MIXED = 0x400, DT_SIDE_A = 0x800, DT_SIDE_B = 0x1000, APRON_REACH = 0x2000, FLOOR_TO_APRON = 0x4000, FLOOR_TO_RING = 0x8000, STRENGTH_TEST = 0x10000, MUTUAL = 0x40000, SPECIAL_ALLOWED = 0x80000 }
-notes = "STRONG/REAR/CORNER confirmed against the slot tables and the FAQ. SPECIAL_* (slot 58 front / 69 rear special needs 0x1|0x2|0x80000), DEF_ON_APRON/ATK_ON_APRON (unknown positions, maybe apron or ropes; slots 105/106 and whip states 12-15) and HOLD (required for any grapple move) are inferred. The grapple animation pickers (grapple_anim_attacker etc.) give one animation set per bit: HOLD front 2936-2939, REAR 2940-2943, CORNER 2944-2947, DEF_ON_APRON 2948-2951 and ATK_ON_APRON 2952-2955 (Andrew tagged these as grapples between the apron and the ring, so DEF_ON_APRON/ATK_ON_APRON are probably the two apron/ropes cases), STRENGTH_TEST 2957/2958 (test of strength, states 0x40/0x41), MUTUAL 2934/2935 (untagged). See games/worldtour/docs/animation_states.md."
+notes = "STRONG/REAR/CORNER confirmed against the slot tables and the FAQ. SPECIAL_* (slot 58 front / 69 rear special needs 0x1|0x2|0x80000), DEF_ON_APRON/ATK_ON_APRON (that wrestler is on the apron, flags_lo 0x8; slots 105/106 and states 12-15) and HOLD (the normal standing lock-up, needed for its moves but not for the corner and apron ones) are read in the code. The grapple animation pickers (grapple_anim_attacker etc.) give one animation set per bit: HOLD front 2936-2939, REAR 2940-2943, CORNER 2944-2947, DEF_ON_APRON 2948-2951 and ATK_ON_APRON 2952-2955 (Andrew tagged these as grapples between the apron and the ring, which fits), STRENGTH_TEST 2957/2958 (test of strength, states 0x40/0x41), MUTUAL 2934/2935 (untagged). See games/worldtour/docs/animation_states.md."
 
 [[func]]
 addr = 0x800A1C98
@@ -357,7 +358,7 @@ notes = "Renamed from wrestler_spirit_tick (2026-12-10): checked against this ga
 addr = 0x800F0610
 name = "A_LAST_HEALTH_CHANGE"
 type = "s16[4]"
-desc = "Per slot, |amount| of the last health change made by wrestler_add_health mode 0 (zeroed otherwise); lengthens the time down (escape_time kind 0, x3) and is read by the AI as the last hit's size."
+desc = "Per slot, |amount| of the last health change made by wrestler_add_health mode 0 (mode 2 zeroes it, mode 1, the regeneration, leaves it); lengthens the time down (escape_time kind 0, x3) and is read by the AI as the last hit's size."
 status = "confirmed"
 notes = "Renamed from g_last_damage (2026-12-10)."
 

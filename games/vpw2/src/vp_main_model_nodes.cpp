@@ -48,15 +48,15 @@ void limb_shadows_free(u32 nodes, u32 parts) {
 // No Mercy: limb_shadows_place (0x80015540). The kind table is 0x8003FF24 and a kind of 0 leaves the node untouched
 // (No Mercy sets its hide bit, and also hides all when the slot's shadows are not built: no such check here); the
 // height is chosen by arena_variant_kind() == 4 and fixed ring bounds (|x| < 280, |z| < 280; a far-side strip z >= 280,
-// |x| < 140 in context 4) instead of No Mercy's model context / point_in_ring_area / arena_area_lookup.
+// |x| < 140 for arena kind 4) instead of No Mercy's model context / point_in_ring_area / arena_area_lookup.
 // - kind (u8 0x8003FF24[i]) 0: skipped;
 // - the limb's far end (x, z) by kind: 2 joint i's +0x6C / +0x74; 4 joint 3's +0x6C / +0x74; 1 / 3 a point of joint i
 //   ((+0x30, +0x4C, +0x50) / (+0x48, +0x4C, +0x38)) through model node i's matrix (+92), x negated; any other kind
 //   reuses the previous node's values;
 // - from pt_a_world (joint +0x54 / +0x5C): dx, dz, the angle atan2f_n64(dz, dx) in degrees and the length
 //   sqrt(dx^2 + dz^2) x f32 0x8003FF60[i], truncated, at least u8 0x8003FF4C[i] (the width);
-// - the height y_b, or y_a when the joint is inside the ring (|x|, |z| < 280) and pt_a_world.y >= y_a - 20; in context 4
-//   also y_a when z >= 280, |x| < 140 and pt_a_world.y >= y_a - 20;
+// - the height y_b, or y_a when the joint is inside the ring (|x|, |z| < 280) and pt_a_world.y >= y_a - 20; for arena
+//   kind 4 also y_a when z >= 280, |x| < 140 and pt_a_world.y >= y_a - 20;
 // - the node copies model node i's +24 flags; its matrix (+28) = scale (length / 64, 1, width / 64) x rotate-y (angle),
 //   translated to (-pt_a_world.x, height, pt_a_world.z).
 void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
@@ -175,7 +175,7 @@ static u32 extra_part_node(u32 nodes, u32 rec, u32 k, s32 field) {
 // 0x80079EC8 + 16 x slot.
 // No Mercy: model_nodes_build (0x80015D8C). Laid out differently: no parts 22-24 under nodes 1-3 and no fixed
 // clear of nodes 25-27; the three extra parts are nodes / parts 22-24 (codes at +606, meshes at +176), parented by
-// code field 0 and seamed unconditionally to fields 2 / 1 (part_code_field, field 2 meaning node 1); their record +36
+// code field 0 and seamed unconditionally to fields 2 / 1 (part_code_field, a result of 2 read as 1); their record +36
 // is part_code_top_x2(code) (not -20), and code +618's nibble k (extra_part_offset_node) names a node whose record +12/+16/+20 they
 // copy. Fewer fixed seams (seven, different pairs), a head-offset set chosen by rec +584 bits (0x20, 0x200, 0x80,
 // 0x100, 0x1), node 5's record +20 copied to node 3's, and no hand-record copy at the end.

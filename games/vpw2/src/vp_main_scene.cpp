@@ -41,13 +41,13 @@ void node_recs_centre(u32 node) {
 }
 
 // N64 0x80001DA4: sets the light (scale = (f32)a2 low byte at 0x80056F20, ambient = (f32)a3 low byte at
-// 0x80056F24, position = dir[0..2] at 0x80056F28) and relights the node tree `nodes` (node_tree_light).
+// 0x80056F24, position = pos[0..2] at 0x80056F28) and relights the node tree `nodes` (node_tree_light).
 // match_draw calls it for one wrestler's nodes a frame with the match light vector (A_MATCH_LIGHT_POS).
 // No Mercy: light_set (0x80001AA4). No difference found.
-void light_set(u32 nodes, u32 dir, s32 a2, s32 a3) {
-    f32 x = mem_f32(dir);
-    f32 y = mem_f32(dir + 4);
-    f32 z = mem_f32(dir + 8);
+void light_set(u32 nodes, u32 pos, s32 a2, s32 a3) {
+    f32 x = mem_f32(pos);
+    f32 y = mem_f32(pos + 4);
+    f32 z = mem_f32(pos + 8);
     mem_wf32(0x80056F20, (f32)(a2 & 0xFF));  // light scale (No Mercy A_LIGHT_SCALE)
     mem_wf32(0x80056F24, (f32)(a3 & 0xFF));  // light ambient (No Mercy A_LIGHT_AMB)
     mem_wf32(0x80056F28, x);                 // light position x, y, z (No Mercy A_LIGHT_POS)
@@ -158,8 +158,7 @@ s32 view_x_less(u32 a, u32 b) {
 // N64 0x800025D8: each draw record's sort key (+40), over the draw list 0x80055A00 (count: s16 0x80056362). Its
 // node's kind bit 0x80 (byte +24) or node +25 set: key = bias (+36) * 1024. Otherwise node +156 = world (node +92)
 // x view-projection (0x80056F78), the centre (+12/+16/+20) through it to +24/+28/+32, and key = (f32)((projected z
-// + bias) * 1024.0) + sqrt(x^2 + y^2) (screen distance from the axis breaks ties). The name is the old guess:
-// nothing here is about shadows.
+// + bias) * 1024.0) + sqrt(x^2 + y^2) (screen distance from the axis breaks ties).
 // No Mercy: scene_depth_update (0x800022D8). No difference found.
 // mtx_mul and mtx_mul_point take host matrices: the original multiplies straight into node +156 in RDRAM, so the
 // operands are copied to host temporaries, the product written back to node +156, and read again from there.
@@ -199,8 +198,7 @@ void scene_depth_update() {
 
 // N64 0x80002700: sorts the draw records (0x80055A00, count s16 0x80056362) by key (+40), largest first (far to
 // near). a0's low 16 bits nonzero: a full insertion sort; zero: one bubble pass (adjacent swaps), so the order
-// settles over frames. A key compare that fails (equal or NaN) leaves the pair. The count is read once. Not a
-// selection, despite the name.
+// settles over frames. A key compare that fails (equal or NaN) leaves the pair. The count is read once.
 // No Mercy: scene_nodes_sort (0x80002400). No difference found.
 void scene_nodes_sort(s32 a0) {
     const u32 RECS = 0x80055A00;  // draw record list (No Mercy A_DRAW_RECS)

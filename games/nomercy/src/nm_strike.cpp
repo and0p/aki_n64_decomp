@@ -112,17 +112,17 @@ void input_press_kind(s32 slot, u8 *out) {
 }
 
 // N64 0x800EC698: makes move `move` of slot `from`'s move set the wrestler's current move.
-// - Sets the record pointer, its two animations and the repeat count.
+// - Sets the record pointer, its animation, its record index and the repeat count.
 // - flags8c bits: 0x01 (record flag 0x8000), 0x02 (one of its finishers, attrs +0x1C / +0x20)
 //   and 0x04 (moves 70 / 81).
 void wrestler_start_move(Wrestler *w, s32 from, s32 move) {
-    w->move_anim2_prev = w->move_anim2;
+    w->move_record_id_prev = w->move_record_id;
     w->move_repeat = (s16)(w->move_num == move ? w->move_repeat + 1 : 1);
     w->move_slot = (u8)from;
     w->move = A_MOVESETS + 19728u * (u32)from + 36u * (u32)move;
     w->move_num = (s16)move;
     w->move_anim = (s16)mem_u16(A_MOVE_ANIMS + 1096u * (u32)from + 2u * (u32)move);
-    w->move_anim2 = (s16)mem_u16(A_MOVE_RECORD_IDS + 1096u * (u32)from + 2u * (u32)move);
+    w->move_record_id = (s16)mem_u16(A_MOVE_RECORD_IDS + 1096u * (u32)from + 2u * (u32)move);
     if (mem_u32(w->move + 0x20) & 0x8000)
         w->flags8c |= flags8c::FavouriteMove;
     else
@@ -170,8 +170,8 @@ void hit_move_copy(const Wrestler *src, Wrestler *dst) {
     dst->hit_move_repeat = src->move_repeat;
     dst->hit_move_num = src->move_num;
     dst->hit_move_anim = src->move_anim;
-    dst->hit_move_anim2 = src->move_anim2;
-    dst->hit_move_anim2_prev = src->move_anim2_prev;
+    dst->hit_move_record_id = src->move_record_id;
+    dst->hit_move_record_id_prev = src->move_record_id_prev;
     dst->hit_move = move_record_load(src->move);
 }
 
@@ -283,7 +283,7 @@ void region_add(Wrestler *w, s32 region, f32 delta) {
 
 // N64 0x80112074: the damage of the move that hit `d` (its hit_move), from attacker `w`. Returns
 // the damage.
-// - The base (or the alternate when hit_move_anim2_prev matches move_check) scaled by the
+// - The base (or the alternate when hit_move_record_id_prev matches move_check) scaled by the
 //   attacker's region condition + 50 %, plus (strength - defence) x base / 10 and the spirit
 //   difference / 20 (each part not below 0), x1.2 in finisher mode.
 // - Off health, and a quarter off health_max (not below 64); with record flag 0x8000000, off neither.
@@ -292,7 +292,7 @@ void region_add(Wrestler *w, s32 region, f32 delta) {
 s32 apply_damage(Wrestler *w, Wrestler *d) {
     d->flags8c &= (u16)~flags8c::AltDamage;
     s32 base;
-    if (d->hit_move.move_check != 0 && d->hit_move_anim2_prev == d->hit_move.move_check) {
+    if (d->hit_move.move_check != 0 && d->hit_move_record_id_prev == d->hit_move.move_check) {
         d->flags8c |= flags8c::AltDamage;
         base = (s8)d->hit_move.alt_damage;
     } else {
@@ -1464,7 +1464,7 @@ s32 body_in_reach(Wrestler *w, Wrestler *opp, f32 reach, s32 *angle, s32 mode) {
     return (segment[4] < body_dist + reach) ? 1 : 0;
 }
 
-// N64 0x801301F4: whether `w`'s animation is in the turn list at 0x8014DAC0.
+// N64 0x801301F4: whether `w`'s animation is in the lying-animation list at 0x8014DAC0.
 // - The list (0 ended): 12877-12900, 12202, 12227, 12520, 12521, and 12613 (supine, continued) /
 //   12614 (12612's prone get-up, continued).
 // - When it is: *angle gets its facing plus the s32 at anim_player +0..3; returns 1.

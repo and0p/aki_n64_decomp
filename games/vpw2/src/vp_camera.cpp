@@ -8,7 +8,7 @@ namespace vpw2 {
 // nonzero, else 0; then the node's local matrix (node + 0x1C, in RDRAM) becomes a turn of place[3] degrees about y,
 // translated to place[0..2]. `place` is x, y, z, yaw (f32).
 // No Mercy: node_floor_place (0x800E21B8). No difference found (the matrix calls take the RDRAM address directly).
-void camera_floor_snap(u32 node, u32 place) {
+void node_floor_place(u32 node, u32 place) {
     if ((s16)point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
     else
@@ -28,9 +28,9 @@ void camera_set(u32 src) {
     mem_wf32(A_CAM_VIEW_BLOCK + 20, -mem_f32(src + 20));
 }
 
-// N64 0x800F0528: the match camera each frame. `hold` (low 16 bits) nonzero: only the bookkeeping and the zoom ease.
+// N64 0x800F0528: the match camera each frame. `hold` (low 16 bits) nonzero: only the bookkeeping and the roll ease.
 // No Mercy: camera_update (0x800E2344).
-// - The hold skips only step 2 (No Mercy returns before the zoom ease).
+// - The hold skips only step 2 (No Mercy returns before the roll ease).
 // - Preset 33 calls hud_slot_name_text (new); joint_mirror is inlined.
 // - No slots_in_use override (0x01C00000 / 0x800A602C), and the list is not filtered at all in matches of type 0x200.
 // - The choice is only "3+ slots and preset < 32" (no camera mode / flag 0x800A98C0, no cage 0x10000, no guest
@@ -60,8 +60,8 @@ void camera_update(s32 hold) {
         mem_w16(0x801520FC, 1);
         if ((request & cam_request::Preset) == 33) {
             // The request's slot ((s16)request >> 8, minus 1; -1 when the word has no slot, read literally) and the
-            // s16 at 0x800A44D0 + 2 x slot (meaning unknown): hud_slot_name_text builds a text caption (text_create)
-            // from them.
+            // slot's name bank (attire; s16 at 0x800A44D0 + 2 x slot, set by match_setup): hud_slot_name_text makes the
+            // wrestler's name caption from them.
             s32 slot = ((s16)request >> 8) - 1;
             hud_slot_name_text((s16)slot, mem_s16(A_MODEL_BANK + 2 * slot));
         }
@@ -131,12 +131,12 @@ void camera_update(s32 hold) {
         }
     }
     f32 goal = mem_f32(A_CAM_ROLL_GOAL);
-    f32 zoom = mem_f32(A_CAM_ROLL);
-    if (goal == zoom)
+    f32 roll = mem_f32(A_CAM_ROLL);
+    if (goal == roll)
         return;
-    zoom = (f32)((f64)zoom + (f64)(goal - zoom) * 0.1);  // 0x801548F0
-    mem_wf32(A_CAM_ROLL, zoom);
-    if ((f64)absf_b(zoom) < 0.1)
+    roll = (f32)((f64)roll + (f64)(goal - roll) * 0.1);  // 0x801548F0
+    mem_wf32(A_CAM_ROLL, roll);
+    if ((f64)absf_b(roll) < 0.1)
         mem_w32(A_CAM_ROLL, 0);
 }
 

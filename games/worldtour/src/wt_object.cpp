@@ -14,9 +14,9 @@ void state_6F_crowd_weapon_grab() {
 // farthest probes (in x/z) from w's point_120, with half the distance between them in out->y.
 // - The weapon is the slot's byte at 0x800F1CA0; its model record at 0x800EBD40 (92 bytes each, count at +1,
 //   probes at +0x2C, 12 bytes each, x negated).
-// Revenge: weapon_tip_point (0x800E2230). No difference found besides the addresses (0x800F1CA0 / 0x800EBD40
+// Revenge: weapon_mid_point (0x800E2230). No difference found besides the addresses (0x800F1CA0 / 0x800EBD40
 // against 0x800F99A0 / 0x8007E010); the halves are divisions by 2.0 here (Revenge: * 0.5; the same result).
-void weapon_tip_point(Wrestler *w, Vec3 *out) {
+void weapon_mid_point(Wrestler *w, Vec3 *out) {
     // s8 per slot at 0x800F1CA0: the weapon the wrestler holds (g_weapon_held); the slot is not checked
     s8 weapon = mem_s8(A_HELD_OBJECT + (s32)w->slot);
     // ? near.x / near.z (sp+56 / sp+64) and far.x / far.z (sp+40 / sp+48) start uninitialised on the stack; the
@@ -49,7 +49,7 @@ void weapon_tip_point(Wrestler *w, Vec3 *out) {
 }
 
 // N64 0x800D85A8: state 0x6F, reaching into the crowd for a weapon; flags_hi 0x4 (busy) while sliding in.
-// - Step 0: flags_hi 0x4; the idle animation anim_pick(w, 1, g_opp_dist) (mode 2);
+// - Step 0: flags_hi 0x4; the idle animation anim_pick(w, 1, A_OPP_DISTANCE) (mode 2);
 //   pair_scripted_place(w, 0); step 1, and on into step 1.
 // - Step 1: flags_hi 0x4; after the slide, the grab 3244 (mode 2) and, with chance_roll(10), a weapon from
 //   weapon_alloc: held by the slot, type rand_pool_next() / 250, holder the slot; types 0-1 set flags_hi
@@ -66,7 +66,7 @@ void state_6F_crowd_weapon_grab_body() {
     switch (w->state_step) {
     case 0:
         w->flags_hi |= flags_hi::Busy;  // busy (the 64-bit OR leaves flags_lo as is)
-        // g_opp_dist (f32) goes in a2, as o32 passes an f32 after an integer argument
+        // A_OPP_DISTANCE (f32) goes in a2, as o32 passes an f32 after an integer argument
         wrestler_set_anim(w, anim_pick(w, 1, mem_f32(A_OPP_DISTANCE)), 2);
         pair_scripted_place(w, nullptr);
         w->state_step = (s16)(w->state_step + 1);
@@ -125,6 +125,7 @@ void state_6F_crowd_weapon_grab_body() {
 // of 3 parts from 0x800E640C / 0x800E641C), then the 4 weapon nodes (0x800EB820, 220 bytes) bound to the first
 // list and hidden, and their 92-byte records (0x800EBD40) cleared: no holder, no type, position 0. These are the
 // lists weapon_models_free frees and weapon_model_set uses.
+// Revenge: arena_props_build (0x80011BB4).
 void weapon_models_build() {
     mem_w32(A_OBJ_TYPE0_LIST, scenery_object(A_OBJ_TYPE0_PARTS, 0x800E6400, 0x800E6404, 2));
     mem_w32(A_OBJ_TYPE1_LIST, scenery_object(A_OBJ_TYPE1_PARTS, 0x800E6400, 0x800E6408, 2));
@@ -156,9 +157,9 @@ void weapon_models_build() {
 //   position, s32 +16/+20/+24 rotation and +28 yaw in 4096ths of a turn, f32 +32/+36/+40 world position from
 //   weapons_draw); its render node 0x800EB820 + 220 x weapon (+0 the parent node, +20 the display record).
 // - `pose` is an RDRAM record (f32 x, y, z, s32 three angles) or 0.
-// - A new type: shows the node, binds the type's model (node_bind_model_ex with the list 0x800EBB98 / 0x800EBBF0 /
-//   0x800EBC48 / 0x800EBCC8 and the word before it) and sets the probe count (2, 2, 4, 4); another type: count 0,
-//   node hidden, type -1. The type is stored.
+// - A new type: shows the node, binds the type's model (node_bind_model_ex with the parts at 0x800EBB98 / 0x800EBBF0 /
+//   0x800EBC48 / 0x800EBCC8 and the list pointer 8 bytes before each) and sets the probe count
+//   (2, 2, 4, 4); another type: count 0, node hidden, type -1. The type is stored.
 // - A new holder >= 0: parent = the holder's model node 17 (A_MODEL_NODES + 23 x 220 x holder + 17 x 220), angles 0.
 //   A new holder < 0 (dropped): no parent, the angles from the old holder's joints (joint 0 +0x78 as the yaw, joint
 //   17's rotation, degrees x 4096 / 360 in f64), the position from the world position with x negated. The holder is
@@ -166,6 +167,7 @@ void weapon_models_build() {
 // - The same holder, both -1, a model, and `pose` given: the position (x negated) and angles from `pose`.
 // - Holder >= 0 and anything changed: the in-hand offset by type: (-20, -5, 30) for 0 and 1, (10, -5, 40) for 2
 //   and 3.
+// Revenge: object_model_update (0x80012364).
 void weapon_model_set(s16 weapon, s16 holder, s16 type, u32 pose) {
     u32 model = A_OBJ_MODELS + 92 * (s32)weapon;  // the weapon's model record
     s32 changed = 0;
@@ -262,8 +264,9 @@ void weapon_model_set(s16 weapon, s16 holder, s16 type, u32 pose) {
     }
 }
 
-// N64 0x800D7DC0: match start: resets the four weapon objects (32 bytes each at g_weapons): the type, holder and
-// third bytes to -1, the fourth byte to 0, the position floats (+4, +0xC, +8) to 0.0 and the words +0x10, +0x18,
+// N64 0x800D7DC0: match start: resets the four weapon objects (32 bytes each at A_OBJECTS): the type (+0), shown
+// type (+1) and holder (+2) to -1, the byte +3 to 0, the position floats (+4, +0xC, +8)
+// to 0.0 and the words +0x10, +0x18,
 // +0x14, +0x1C to 0.
 // Revenge: objects_match_init (0x800E1AD8). The records are 32 bytes (48 there); +4 / +0xC / +8 are stored as
 // floats (swc1 of 0.0), the rest as words, in the same order.
@@ -289,6 +292,7 @@ void objects_match_init() {
 // - Frees the weapon from its holder (byte +2 = -1) and updates its model.
 // - Copies the 28-byte hand record of that weapon (0x800EBD40 + weapon * 92 + 4) into the weapon from +4.
 // - Sets its byte +3 bit 0x1 (falling).
+// Revenge: weapon_release (0x800E212C).
 void weapon_drop(Wrestler *w) {
     // The flag pair is tested as one 64-bit mask; its flags_lo half is 0.
     if (!(w->flags_hi & flags_hi::HoldingWeapon))  // holding a weapon
@@ -312,6 +316,7 @@ void weapon_drop(Wrestler *w) {
 
 // N64 0x800D8980: a free weapon slot (byte +0 of the record is -1), the first one, but only when more weapon
 // slots are free than 4 minus the number of wrestlers in the match (roster_id != -1); else -1.
+// Revenge: object_free_slot (0x800E2A18).
 s8 weapon_alloc() {
     s16 wrestler_count = 0;  // sp+6
     for (s16 i = 0; i < 4; i++) {  // sp+0
@@ -401,8 +406,9 @@ void weapons_draw() {
     }
 }
 
-// N64 0x800D8028: every frame, for each of the four weapon objects (32 bytes at g_weapons): weapon_model_set
+// N64 0x800D8028: every frame, for each of the four weapon objects (32 bytes at A_OBJECTS): weapon_model_set
 // with its index, byte +2 (the holder), byte +1 and its record from +4.
+// Revenge: objects_cleanup (0x800E1E08).
 void weapons_update_models() {
     for (s16 i = 0; i < 4; i++) {
         u32 rec = A_OBJECTS + (u32)((s32)i << 5);

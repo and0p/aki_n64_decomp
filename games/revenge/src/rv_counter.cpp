@@ -4,7 +4,7 @@
 
 namespace revenge {
 
-// N64 0x800A4274: state 0x59, its strike countered: the counterer's side of a countered strike.
+// N64 0x800A4274: state 0x59, its strike countered: the striker's side of a countered strike.
 // No Mercy: state_65_strike_countered (0x800E9C44). Differences:
 // - The move test reads the opponent's move flag word (+0x3AC 0x01000000) and goes to step 2 by setting the step and
 //   the rerun bit (flags_lo 0x10000000) with no flag or slide.
@@ -28,7 +28,7 @@ void state_59_strike_counter_defender() {
             w->flags_lo |= flags_lo::RunAgain;  // rerun the state this frame
             return;
         }
-        wrestler_set_anim(w, (s16)anim_style(o, 1), 2);
+        wrestler_set_anim(w, (s16)move_anim_id(o, 1), 2);
         pair_scripted_place(w, o);
         w->state_step++;
         [[fallthrough]];
@@ -95,7 +95,7 @@ void state_58_strike_counter_attacker() {
         move_stat_count(g_cur_wrestler, 0);
         move_use_count(g_cur_wrestler);
         wrestler_move_pos_to_pelvis(g_cur_wrestler);
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_wrestler, 0), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_wrestler, 0), 2);
         g_cur_wrestler->state_step++;
         return;
     }
@@ -124,7 +124,7 @@ void state_58_strike_counter_attacker() {
     }
 }
 
-// N64 0x800A47C4: state 0x5C, the roll dodging a dive (animation 3773), then back to recovering.
+// N64 0x800A47C4: state 0x5C, the roll dodging a dive or a strike from behind (animation 3773), then recovering.
 // No Mercy: state_68_dive_dodge (0x800E9F90). The busy bit is flags_hi 0x10 (with a no-op or of flags_lo); the
 // animation is 3773; step 1 keeps in bounds and calls wrestler_to_recover every frame instead of move_event(ctx, 0).
 void state_5C_dive_dodge() {
@@ -195,7 +195,7 @@ void state_5D_caught_leg_holder() {
         return;
     }
     case 3:
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_wrestler, 0), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_wrestler, 0), 2);
         g_cur_wrestler->state_step++;
         return;
     case 4:
@@ -225,7 +225,7 @@ void state_5D_caught_leg_holder() {
 // - No strong-roll test (holder state_flags 0x10).
 // - A (0x8000) matches the holder's move 155 and B (0x4000) move 156.
 // - The reversal is move 154 then move_stat_count(w, 0) and move_use_count.
-// - Step 4 does apply_anim_frame, wrestler_settle_pose and move_aftermath_check(opponent, self, 2) inline where No
+// - Step 4 does anim_end_apply, wrestler_settle_pose and move_aftermath_check(opponent, self, 2) inline where No
 //   Mercy calls move_event(ctx, 0x1A00).
 // Steps:
 // - Step 0: animation, place against the holder; on into step 1.
@@ -277,7 +277,7 @@ void state_5E_caught_leg_held() {
         return;
     }
     case 3:
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_opponent, 1), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_opponent, 1), 2);
         g_cur_wrestler->state_step++;
         return;
     case 4:
@@ -297,16 +297,16 @@ void state_5E_caught_leg_held() {
 // flags78 0x04000000 (a catch in place); at the end of the animation, the move's end.
 // No Mercy: state_89_caught_flying (0x800EAA08). Differences:
 // - The in-place bit is flags78 0x04000000.
-// - Step 1 does apply_anim_frame, wrestler_settle_pose and move_aftermath_check(opponent, self, 2) at the end of the
+// - Step 1 does anim_end_apply, wrestler_settle_pose and move_aftermath_check(opponent, self, 2) at the end of the
 //   animation inline where No Mercy calls move_event(ctx, 0x1A00).
 void state_7C_catch_flyer_defender() {
     Wrestler *w = g_cur_wrestler;
     if (w->state_step == 0) {
         Wrestler *o = g_cur_opponent;
         if (o->flags78 & flags78::CatchInPlace) {
-            wrestler_set_anim(g_cur_wrestler, (s16)anim_style(o, 1), 3);
+            wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(o, 1), 3);
         } else {
-            wrestler_set_anim(g_cur_wrestler, (s16)anim_style(o, 1), 2);
+            wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(o, 1), 2);
             pair_scripted_place(g_cur_wrestler, g_cur_opponent);
         }
         g_cur_wrestler->state_step++;
@@ -322,7 +322,7 @@ void state_7C_catch_flyer_defender() {
     }
 }
 
-// N64 0x800A0FFC: state 0x18 (counter b by name): a scripted move (192) played with the wrestler's own
+// N64 0x800A0FFC: state 0x18, the corner taunt: a scripted move (192) played with the wrestler's own
 // slot, slid along its step vector, then back to recovery.
 // - Every frame: flags_hi 0x10 set.
 // - Step 0: wrestler_start_move(slot, 192), flags_lo 0x200000 cleared, the move's animation 0 (mode 2),
@@ -335,7 +335,7 @@ void state_18_corner_taunt() {
     if (step == 0) {
         wrestler_start_move(w, (s8)w->slot, 192);  // lb slot
         g_cur_wrestler->flags_lo &= (u32)~flags_lo::FaceDown;
-        s16 anim = anim_style(g_cur_wrestler, 0);
+        s16 anim = move_anim_id(g_cur_wrestler, 0);
         wrestler_set_anim(g_cur_wrestler, anim, 2);
         pair_scripted_place(g_cur_wrestler, nullptr);
         move_stat_count(g_cur_wrestler, 0);
@@ -358,6 +358,7 @@ void state_18_corner_taunt() {
 //   4121 by counter_bits in mode 0, next step.
 // - step 2: when the animation ends, wrestler_set_generic_move(26), apply the hit, apply the last frame, settle
 //   (0x2B), clear pair_slot to -1 and flags_lo 0x40000000 (grapple lead).
+// No Mercy: state_66_counter_b (0x800E9DA8).
 void state_5A_weapon_take_away_attacker()
 {
     pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
@@ -413,6 +414,7 @@ void state_5A_weapon_take_away_attacker()
 //   move the position to the pelvis, play it in mode 2, next step.
 // - step 1: when the animation ends, play 4124 / 4118 / 4128 / 4120 the same way in mode 0, next step.
 // - step 2: when the animation ends, apply the last frame and run wrestler_settle_pose.
+// No Mercy: state_67_counter_b_taken (0x800E9EC8).
 void state_5B_weapon_take_away_defender()
 {
     pair_follow(g_cur_wrestler, g_cur_opponent, nullptr, 4.0f, 0, 0xFFFFE);
@@ -449,14 +451,15 @@ void state_5B_weapon_take_away_defender()
     }
 }
 
-// N64 0x800A5BA4: state 0x7B, the catcher of the caught-flying pair (0x7B / 0x7C): copies the opponent's side
-// (dir), picks move 120 when the opponent's facing is within 1024 of that side's angle, else move 121 with
+// N64 0x800A5BA4: state 0x7B, the catcher of the caught-flying pair (0x7B / 0x7C): copies the opponent's
+// corner (dir), picks move 120 when its facing is within 1024 of that corner's inward angle, else move 121 with
 // flags78 0x40 (from behind); plays the move's animation 0 sliding into place; the hit lands on the last frame
 // but one, and at the end, unless move_chain_check carries on, it unlinks and settles.
 // - Step 0: dir from the opponent; angle_diff(opponent facing, s32 at 0x800E3CC0 + 4 x dir); wrestler_start_move,
 //   the move's animation 0 (mode 2), move_stat_count(self, 0), move_use_count, pair_scripted_place(self, null).
 // - Step 1: pair_slide_step(self, null); at anim_frames_left 1 apply_damage(self, self, opponent); at the end,
-//   move_chain_check(self, opponent); if 0: pair_slot -1, flags_lo 0x40000000 cleared, apply_anim_frame, 0x2B.
+//   move_chain_check(self, opponent); if 0: pair_slot -1, flags_lo 0x40000000 cleared, anim_end_apply, 0x2B.
+// No Mercy: state_88_catch_flyer (0x800EA8FC).
 void state_7B_catch_flyer_attacker() {
     Wrestler *w = g_cur_wrestler;
     switch (w->state_step) {
@@ -464,7 +467,7 @@ void state_7B_catch_flyer_attacker() {
         Wrestler *o = g_cur_opponent;
         s16 dir = (s16)o->dir;
         w->dir = dir;
-        // s32 per side at 0x800E3CC0 (No Mercy's A_CORNER_IN_ANGLES, rv_aerial.cpp); dir not checked by the original
+        // s32 per corner at 0x800E3CC0 (No Mercy's A_CORNER_IN_ANGLES, rv_aerial.cpp); dir not checked by the original
         s32 diff = angle_diff(o->facing, mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)(s32)dir));
         s16 move;
         if (abs_i(diff) < 1024) {
@@ -474,7 +477,7 @@ void state_7B_catch_flyer_attacker() {
             g_cur_wrestler->flags78 |= flags78::Rear;  // from behind
         }
         wrestler_start_move(g_cur_wrestler, (s8)g_cur_slot, move);
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_wrestler, 0), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_wrestler, 0), 2);
         move_stat_count(g_cur_wrestler, 0);
         move_use_count(g_cur_wrestler);
         pair_scripted_place(g_cur_wrestler, nullptr);
@@ -507,11 +510,13 @@ void state_7B_catch_flyer_attacker() {
 // N64 0x800E2090: `taker` takes the weapon `from` holds (the weapon steal): the object index moves to
 // the taker's slot (0x800F99A0), the object's holder becomes the taker, and flags_hi 0x30000 moves
 // from `from` to `taker`.
+// No Mercy: object_hand_over (0x801426CC).
 void object_hand_over(Wrestler *taker, Wrestler *from) {
     u8 obj = mem_u8(A_HELD_OBJECT + (u32)(s32)(s8)from->slot);
     mem_w8(A_HELD_OBJECT + (u32)(s32)(s8)taker->slot, obj);
     mem_w8(A_OBJECTS + 48u * (u32)(s32)(s8)obj + 2, taker->slot);  // the holder
-    taker->flags_hi |= from->flags_hi & (flags_hi::HoldingWeapon | flags_hi::OneHandedWeapon);  // (the flags_lo half of the mask is 0)
+    // (the flags_lo half of the mask is 0)
+    taker->flags_hi |= from->flags_hi & (flags_hi::HoldingWeapon | flags_hi::OneHandedWeapon);
     from->flags_hi &= (u32)~(flags_hi::HoldingWeapon | flags_hi::OneHandedWeapon);
 }
 }  // namespace revenge

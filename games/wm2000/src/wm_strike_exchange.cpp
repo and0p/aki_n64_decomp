@@ -8,82 +8,68 @@
 namespace wm2000 {
 
 // N64 0x800F230C: state 0x5A: the handler only passes the context block (0x801588F0) to its worker
-// (0x80107950, still state_5A_strike_exchange_attacker_body in the symbols: by its pseudocode a long paired
-// state that sets flags8a 0x2000 and calls state_bounds first).
+// (0x80107950, state_5A_strike_exchange_attacker_body).
 void state_5A_strike_exchange_attacker() {
     state_5A_strike_exchange_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F232C: state 0x5B: the handler only passes the context block (0x801588F0) to its worker
-// (0x80107F1C, still state_5B_strike_exchange_defender_body in the symbols: by its pseudocode a stepped
-// move that sets flags44 0x2000, keeps in bounds against rec_a and plays anims from the tables at
-// 0x80158938 / 0x80158948 by slot_a).
+// (0x80107F1C, state_5B_strike_exchange_defender_body).
 void state_5B_strike_exchange_defender() {
     state_5B_strike_exchange_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F234C: state 0x5C: the handler only passes the context block (0x801588F0) to its worker
-// (0x80108404, still state_5C_mount_tackle_attacker_body in the symbols: by its pseudocode it moves the
-// wrestler to his pelvis, sets anim 6384 / 6419 / 6607 by the +0x34 flag bits 0x4 / 0x80, then after 6
-// frames hands off with wrestler_pair_set_state_move(w, 94, rec_a, 95); meanwhile keep_in_bounds_pair and
-// move_event(ctx, 1024)).
+// (0x80108404, state_5C_mount_tackle_attacker_body).
 void state_5C_mount_tackle_attacker() {
     state_5C_mount_tackle_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F236C: state 0x5D: the handler only passes the context block (0x801588F0) to its worker
-// (0x80108508, still state_5D_mount_tackle_defender_body in the symbols: by its pseudocode it lines the
-// wrestler up on a point off rec_a, moves him to his pelvis and plays rec_a's anim + 1).
+// (0x80108508, state_5D_mount_tackle_defender_body).
 void state_5D_mount_tackle_defender() {
     state_5D_mount_tackle_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F238C: state 0x5E: the handler only passes the context block (0x801588F0) to its worker
-// (0x801086BC, still state_5E_tackle_strike_exchange_attacker_body in the symbols: by its pseudocode a
-// paired move that sets flags44 0x2000, keeps in bounds against rec_a, and by +0x34 bit 0x80 either starts
-// a paired anim (anim_style) with stats_slot_count 0 or sets a 6 / 10 count).
+// (0x801086BC, state_5E_tackle_strike_exchange_attacker_body).
 void state_5E_tackle_strike_exchange_attacker() {
     state_5E_tackle_strike_exchange_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F23AC: state 0x5F: the handler only passes the context block (0x801588F0) to its worker
-// (0x80108B6C, still state_5F_tackle_strike_exchange_defender_body in the symbols: by its pseudocode a held
-// move, anim 6608 / 6610 with struggle_reversal_press, stepped by rec_a's +0x420 bits 0x1 / 0x2 / 0x10).
+// (0x80108B6C, state_5F_tackle_strike_exchange_defender_body).
 void state_5F_tackle_strike_exchange_defender() {
     state_5F_tackle_strike_exchange_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F23CC: state 0x60: the handler only passes the context block (0x801588F0) to its worker
-// (0x80108F08, still state_60_mount_from_side_attacker_body in the symbols: by its pseudocode a ground
-// approach to a point beside rec_a, picking the side by angle, ground_approach_plan).
+// (0x80108F08, state_60_mount_from_side_attacker_body).
 void state_60_mount_from_side_attacker() {
     state_60_mount_from_side_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F23EC: state 0x61: the handler only passes the context block (0x801588F0) to its worker
-// (0x80109178, still state_61_mount_from_side_defender_body in the symbols: by its pseudocode it sets
-// flags40 0x201, waits for rec_a's +0x420 bit 0x1, then plays rec_a's anim + 1 and keeps in bounds against
-// rec_a).
+// (0x80109178, state_61_mount_from_side_defender_body).
 void state_61_mount_from_side_defender() {
     state_61_mount_from_side_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F240C: state 0x62: the handler only passes the context block (0x801588F0) to its worker
-// (0x80109254, still state_62_mount_attacker_body in the symbols: a long stepped move under state_bounds
-// against rec_a).
+// (0x80109254, state_62_mount_attacker_body).
 void state_62_mount_attacker() {
     state_62_mount_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F242C: state 0x63: the handler only passes the context block (0x801588F0) to its worker
-// (0x80109948, still state_63_mount_defender_body in the symbols: by its pseudocode a paired move driven by
-// rec_a's +0x420 bits, that ORs state_bounds' result into +0x88).
+// (0x80109948, state_63_mount_defender_body).
 void state_63_mount_defender() {
     state_63_mount_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x80107950: the body of state 0x5A (state_5A_strike_exchange_attacker passes the context block
-// 0x801588F0): the attacker's side of a paired move that chains three moves (284, 285, 286).
+// 0x801588F0): the attacker's side of the standing strike exchange. Moves 284 / 285 / 286 only give the start,
+// the ready pose and the lead into the finishing move; the blows are grapple_strikes_move_pick's.
 // - It keeps each move's two styles per slot in the s16 table at 0x80158930 (6 rows of 4 slots: rows 0/1
 //   move 284 styles 0/1, rows 2/3 move 285, rows 4/5 move 286) for the defender's side
 //   (state_5B_strike_exchange_defender_body) to read.
@@ -112,14 +98,14 @@ void state_5A_strike_exchange_attacker_body(u32 ctx) {
     case 0:
         // 0x80158930: s16 [6][4] the three moves' styles per slot
         wrestler_start_move(w, slot, 284);
-        mem_w16(0x80158930 + slot * 2, (u16)anim_style(w, 0));
-        mem_w16(A_STRIKE_EXCHANGE_STYLES_0 + slot * 2, (u16)anim_style(w, 1));
+        mem_w16(0x80158930 + slot * 2, (u16)move_anim_id(w, 0));
+        mem_w16(A_STRIKE_EXCHANGE_STYLES_0 + slot * 2, (u16)move_anim_id(w, 1));
         wrestler_start_move(w, slot, 285);
-        mem_w16(0x80158940 + slot * 2, (u16)anim_style(w, 0));
-        mem_w16(A_STRIKE_EXCHANGE_STYLES_1 + slot * 2, (u16)anim_style(w, 1));
+        mem_w16(0x80158940 + slot * 2, (u16)move_anim_id(w, 0));
+        mem_w16(A_STRIKE_EXCHANGE_STYLES_1 + slot * 2, (u16)move_anim_id(w, 1));
         wrestler_start_move(w, slot, 286);
-        mem_w16(0x80158950 + slot * 2, (u16)anim_style(w, 0));
-        mem_w16(A_STRIKE_EXCHANGE_STYLES_2 + slot * 2, (u16)anim_style(w, 1));
+        mem_w16(0x80158950 + slot * 2, (u16)move_anim_id(w, 0));
+        mem_w16(A_STRIKE_EXCHANGE_STYLES_2 + slot * 2, (u16)move_anim_id(w, 1));
         wrestler_set_anim(w, mem_s16(0x80158930 + slot * 2), 3);
         w->aux_timer = (w->flags78 & flags78::FinisherMode) ? 10 : 6;
         w->state_step = (s16)(w->state_step + 1);
@@ -153,7 +139,7 @@ void state_5A_strike_exchange_attacker_body(u32 ctx) {
             o->state_step = 7;
         } else {
             wrestler_move_pos_to_pelvis(w);
-            wrestler_restart_anim(w, anim_style(w, 0), 2);
+            wrestler_restart_anim(w, move_anim_id(w, 0), 2);
             w->aux_timer = (s16)(w->aux_timer - 1);
             w->state_step = (s16)(w->state_step + 1);
             o->state_step = 4;
@@ -182,9 +168,9 @@ void state_5A_strike_exchange_attacker_body(u32 ctx) {
                 if ((w->aux_timer == 0 || (o->state_flags & 0x8)) && !(w->flags78 & flags78::ExchangeLastBlow)) {
                     if (mem_s16(o->move + 4) != 0) {
                         wrestler_move_pos_to_pelvis(w);
-                        wrestler_set_anim(w, anim_style(o, 1), 2);
+                        wrestler_set_anim(w, move_anim_id(o, 1), 2);
                     } else {
-                        wrestler_set_anim(w, anim_style(o, 1), 1);
+                        wrestler_set_anim(w, move_anim_id(o, 1), 1);
                     }
                 }
             } else {
@@ -211,11 +197,11 @@ void state_5A_strike_exchange_attacker_body(u32 ctx) {
         if (w->anim_frames_left > 0)
             break;
         if (mem_u32(w->move + 28) & 0x1800) {
-            wrestler_set_anim(w, anim_style(w, 0), 1);
-            wrestler_set_anim(o, anim_style(w, 1), 1);
+            wrestler_set_anim(w, move_anim_id(w, 0), 1);
+            wrestler_set_anim(o, move_anim_id(w, 1), 1);
             wrestler_pair_set_state_move(w, state::MoveFollowUpWalkAttacker, o, state::MoveFollowUpDefender);
         } else {
-            wrestler_set_anim(w, anim_style(w, 0), 1);
+            wrestler_set_anim(w, move_anim_id(w, 0), 1);
             wrestler_set_state(w, state::ChainMoveAttacker);
         }
         break;
@@ -231,8 +217,8 @@ void state_5A_strike_exchange_attacker_body(u32 ctx) {
 // - Step 3: anim_end_apply and wrestler_settle_pose.
 // - Step 4: row 3 at its end (wrestler_restart_anim); grapple_strikes_defender_block's result 1 / 2 sets
 //   state_flags 0x02 / 0x0A; on state_flags 0x04 (cleared):
-//   - with 0x02 either the chain check (move +4 in 180..203), the attacker's own style 0 (placed, or not)
-//     and step 6, or damage to itself and the next step, then stats 43 and stats_count_landed;
+//   - with 0x02 either the chain check (move +4 in 180..203), its own style 0 (placed, or not) and step 6,
+//     or its style 0, damage to the attacker and the next step, then stats 43 and stats_count_landed;
 //   - without 0x02 the opponent's damage and the aftermath check (flags8a 0x02 cleared and out), else the
 //     opponent's style 1 and the next step.
 //   Then state_flags 0x02 cleared and flags88 0x01.
@@ -288,14 +274,14 @@ void state_5B_strike_exchange_defender_body(u32 ctx) {
                         move_chain_check(ctx);
                         break;
                     }
-                    wrestler_restart_anim(w, anim_style(w, 0), 2);
+                    wrestler_restart_anim(w, move_anim_id(w, 0), 2);
                     pair_scripted_place(w, o, 0);
                 } else {
-                    wrestler_restart_anim(w, anim_style(w, 0), 1);
+                    wrestler_restart_anim(w, move_anim_id(w, 0), 1);
                 }
                 w->state_step = 6;
             } else {
-                wrestler_restart_anim(w, anim_style(w, 0), 1);
+                wrestler_restart_anim(w, move_anim_id(w, 0), 1);
                 apply_damage(w, w, o);
                 w->state_step = (s16)(w->state_step + 1);
             }
@@ -307,7 +293,7 @@ void state_5B_strike_exchange_defender_body(u32 ctx) {
                 w->flags8a &= (u16)~flags8a::FromBehind;
                 break;
             }
-            wrestler_restart_anim(w, anim_style(o, 1), 1);
+            wrestler_restart_anim(w, move_anim_id(o, 1), 1);
             w->state_step = (s16)(w->state_step + 1);
         }
         w->state_flags &= 0xFFFD;
@@ -347,7 +333,7 @@ void state_5B_strike_exchange_defender_body(u32 ctx) {
         grapple_strikes_defender_reverse(ctx);
         if (w->anim_frames_left > 0)
             break;
-        wrestler_set_anim(w, anim_style(o, 1), 1);
+        wrestler_set_anim(w, move_anim_id(o, 1), 1);
         wrestler_set_state(w, state::ChainMoveDefender);
         break;
     }
@@ -389,7 +375,7 @@ void state_5C_mount_tackle_attacker_body(u32 ctx) {
 // N64 0x80108508: the body of state 0x5D (state_5D_mount_tackle_defender passes the context block
 // 0x801588F0): lines up with the opponent over 6 frames.
 // - Step 0: the spot 73.5 in front of the opponent's pos (x 0; with its flags78 0x04 x -5, or x 5 and its
-//   own facing kept with 0x80), facing turned a half turn (slide_vector_from_point 6 frames, the turn a
+//   facing as the goal with 0x80), else turning to face it (slide_vector_from_point 6 frames, the turn a
 //   sixth a frame in turn_step), the pelvis move and the opponent's animation + 1 (mode 2).
 // - Step 1: for 6 frames (count_timer) the step and the turn; keeps in bounds with the opponent each frame.
 void state_5D_mount_tackle_defender_body(u32 ctx) {
@@ -460,12 +446,12 @@ void state_5E_tackle_strike_exchange_attacker_body(u32 ctx) {
             wrestler_start_move(w, g_cur_slot, 73);
             stats_slot_count(w, 0);
             if (grapple_strikes_check_reversal(ctx)) {
-                wrestler_set_anim(w, anim_style(o, 1), 1);
-                wrestler_set_anim(o, anim_style(o, 0), 1);
+                wrestler_set_anim(w, move_anim_id(o, 1), 1);
+                wrestler_set_anim(o, move_anim_id(o, 0), 1);
                 wrestler_pair_set_state_move(o, state::CarryMoveAttacker, w, state::CarryMoveDefender);
             } else {
-                wrestler_set_anim(w, anim_style(w, 0), 1);
-                wrestler_set_anim(o, anim_style(w, 1), 1);
+                wrestler_set_anim(w, move_anim_id(w, 0), 1);
+                wrestler_set_anim(o, move_anim_id(w, 1), 1);
                 wrestler_pair_set_state_move(w, state::CarryMoveAttacker, o, state::CarryMoveDefender);
             }
             break;
@@ -504,10 +490,10 @@ void state_5E_tackle_strike_exchange_attacker_body(u32 ctx) {
     case 4:
         grapple_strikes_move_pick(ctx);
         if (w->flags78 & flags78::ExchangeFinish) {
-            wrestler_set_anim(w, anim_style(w, 0), 3);
+            wrestler_set_anim(w, move_anim_id(w, 0), 3);
             break;
         }
-        wrestler_set_anim(w, anim_style(w, 0), 2);
+        wrestler_set_anim(w, move_anim_id(w, 0), 2);
         w->aux_timer = (s16)(w->aux_timer - 1);
         w->state_step = (s16)(w->state_step + 1);
         o->state_flags &= 0xFFF3;
@@ -516,7 +502,7 @@ void state_5E_tackle_strike_exchange_attacker_body(u32 ctx) {
         if (w->anim_frame == w->anim_player[8]) {  // ? the move's contact frame
             o->state_flags |= 0x8;
             if (o->state_flags & 0x4)
-                wrestler_set_anim(w, anim_style(o, 0), 0);
+                wrestler_set_anim(w, move_anim_id(o, 0), 0);
             else
                 stats_count_landed(w);
         }
@@ -557,7 +543,7 @@ void state_5E_tackle_strike_exchange_attacker_body(u32 ctx) {
 //   0x68 / 0x69 for the pair; else its style 1 (mode 2), next.
 // - Step 4: grapple_strikes_defender_block's 1 / 2 set state_flags 0x04 / 0x24; on 0x08:
 //   - with 0x04 its own style 1 (mode 0) and 0x6A / 0x6B (opponent out of aux_timer, or 0x20) or damage to
-//     itself, stats 43, stats_count_landed and the next step;
+//     the opponent, stats 43, stats_count_landed and the next step;
 //   - without 0x04 the opponent's damage and the aftermath check (flags8a 0x02 cleared and out), else the
 //     next step.
 // - Step 5: at its end step 0 again (wrestler_set_step) with the opponent's aux_timer left and it in 0x5E,
@@ -593,12 +579,12 @@ void state_5F_tackle_strike_exchange_defender_body(u32 ctx) {
         break;
     case 3:
         if (o->flags78 & flags78::ExchangeFinish) {
-            wrestler_set_anim(w, anim_style(o, 1), 3);
+            wrestler_set_anim(w, move_anim_id(o, 1), 3);
             grapple_strikes_defender_reverse(ctx);
             wrestler_pair_set_state_move(o, state::ChainMoveAttacker, w, state::ChainMoveDefender);
             break;
         }
-        wrestler_set_anim(w, anim_style(o, 1), 2);
+        wrestler_set_anim(w, move_anim_id(o, 1), 2);
         w->state_step = (s16)(w->state_step + 1);
         [[fallthrough]];
     case 4: {
@@ -610,7 +596,7 @@ void state_5F_tackle_strike_exchange_defender_body(u32 ctx) {
         if (!(w->state_flags & 0x8))
             break;
         if (w->state_flags & 0x4) {
-            wrestler_set_anim(w, anim_style(w, 1), 0);
+            wrestler_set_anim(w, move_anim_id(w, 1), 0);
             if (o->aux_timer == 0 || (w->state_flags & 0x20)) {
                 wrestler_pair_set_state_move(w, state::CarryMoveAttacker, o, state::CarryMoveDefender);
                 break;
@@ -753,11 +739,11 @@ void state_61_mount_from_side_defender_body(u32 ctx) {
 // - Step 0: aux_timer, +0x72, +0x48 cleared; the opponent's slide_frames and +0x88 cleared.
 // - Step 1: +0x58 |= 0x01; the ready animation (6421 / 6386; mode 6 with state_flags 0x01 set, else 1);
 //   count_timer 90 (flags_ee 0x0C) or 60.
-// - Step 2: state_flags 0x01; the break test (ground_strikes_check_push_off); count_timer runs out ->
+// - Step 2: state_flags 0x01; the break test (ground_strikes_check_broken_up); count_timer runs out ->
 //   step 7 with state_flags 0x2C.
 //   - With the opponent's +0x88 set (its state_bounds results; ? perhaps a rope break), rule 0x02 and the
 //     opponent in the ring: state_flags 0x02, stats 86 for the opponent, stats_count_landed (and
-//     hud_submission_message when both have flags_e9 0x08).
+//     hud_rope_break_message when both have flags_e9 0x08).
 //   - R or state_flags 0x02: 6423 / 6388 and step 3.
 //   - Else the A/B press (ground_strikes_attacker_buttons): A -> step 7; B -> 6425 / 6390 + 2 x side,
 //     generic move 54 / 45 + side, step 4; with the input byte the side from the stick: 6439 / 6410 + side,
@@ -775,7 +761,7 @@ void state_61_mount_from_side_defender_body(u32 ctx) {
 //   with 0x40 the events (512); else state_flags &= ~0x60 and step 1.
 // - Step 6: +0x58 |= 0x01; at the animation's end state_flags &= ~0x80, anim_end_apply, 6421 (mode 1),
 //   generic move 52, apply_damage (w, w, opponent), step 1.
-// - Step 7: state_flags 0x20 -> anim_style (opponent, 1); else the move 254 / 252 and anim_style (w, 0);
+// - Step 7: state_flags 0x20 -> move_anim_id (opponent, 1); else the move 254 / 252 and move_anim_id (w, 0);
 //   that animation (mode 6), step 8.
 // - Step 8: the events (512 with state_flags 0x20, else 9216). Steps 3 and 9: the events (0).
 void state_62_mount_attacker_body(u32 ctx) {
@@ -790,7 +776,7 @@ void state_62_mount_attacker_body(u32 ctx) {
         w->mount_strike_count = 0;
         w->mount_input = 0;
         o->slide_frames = 0;
-        o->dpad_held = 0;
+        o->wall_dirs = 0;
         w->state_step++;
         [[fallthrough]];
     case 1:
@@ -802,7 +788,7 @@ void state_62_mount_attacker_body(u32 ctx) {
         return;
     case 2: {
         w->state_flags |= 0x1;
-        if ((u8)ground_strikes_check_push_off(ctx))
+        if ((u8)ground_strikes_check_broken_up(ctx))
             return;
         w->count_timer--;
         if ((s16)w->count_timer < 0) {  // ? count_timer (u16) is tested as s16 here
@@ -810,12 +796,13 @@ void state_62_mount_attacker_body(u32 ctx) {
             w->state_flags |= 0x2C;
             return;
         }
-        if (o->dpad_held != 0 && (g_match_rules & match_rules::RopeBreak) && (o->flags40 & flags40::InRing)) {  // in the ring
+        // in the ring
+        if (o->wall_dirs != 0 && (g_match_rules & match_rules::RopeBreak) && (o->flags40 & flags40::InRing)) {
             w->state_flags |= 0x2;
             stats_slot_count(o, 86);
             stats_count_landed(o);
             if (w->flags_e9 & o->flags_e9 & flags_e9::Legal)
-                hud_submission_message();
+                hud_rope_break_message();
         }
         if ((g_cur_pressed & btn::R) || (w->state_flags & 0x2)) {  // ctx +0x1E
             w->state_flags |= 0x2;
@@ -856,7 +843,7 @@ void state_62_mount_attacker_body(u32 ctx) {
         return;
     }
     case 4: {
-        if ((u8)ground_strikes_check_push_off(ctx))
+        if ((u8)ground_strikes_check_broken_up(ctx))
             return;
         if (w->anim_frame == w->anim_player[8])  // the hit window's first frame
             w->state_flags |= 0x100;
@@ -927,7 +914,7 @@ void state_62_mount_attacker_body(u32 ctx) {
     }
     case 5:
         if (!(w->state_flags & 0x40)) {
-            if ((u8)ground_strikes_check_push_off(ctx))
+            if ((u8)ground_strikes_check_broken_up(ctx))
                 return;
         }
         if (w->anim_frames_left != 1)
@@ -954,10 +941,10 @@ void state_62_mount_attacker_body(u32 ctx) {
     case 7: {
         s16 style;
         if (w->state_flags & 0x20) {
-            style = anim_style(o, 1);
+            style = move_anim_id(o, 1);
         } else {
             wrestler_start_move(w, g_cur_slot, (o->flags8a & flags8a::FaceDown) ? 254 : 252);  // ctx +0x00
-            style = anim_style(w, 0);
+            style = move_anim_id(w, 0);
         }
         wrestler_set_anim(w, style, 6);
         w->state_step++;
@@ -999,7 +986,7 @@ void state_63_mount_defender_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;   // ctx +0x08
     Wrestler *o = g_cur_opponent;   // ctx +0x0C
     u32 bounds = state_bounds(w, o, nullptr, 0);
-    w->dpad_held |= bounds;
+    w->wall_dirs |= bounds;
     switch (w->state_step) {
     case 0:
         w->flags_58 |= flags_58::Held;
@@ -1007,7 +994,7 @@ void state_63_mount_defender_body(u32 ctx) {
         w->state_step++;
         return;
     case 1: {
-        if ((u8)ground_strikes_check_push_off(ctx))
+        if ((u8)ground_strikes_check_broken_up(ctx))
             return;
         u16 opp_flags = o->state_flags;
         if (opp_flags & 0x2) {
@@ -1038,7 +1025,7 @@ void state_63_mount_defender_body(u32 ctx) {
         return;
     }
     case 3: {
-        if ((u8)ground_strikes_check_push_off(ctx))
+        if ((u8)ground_strikes_check_broken_up(ctx))
             return;
         if (w->mount_input != g_cur_in_byte)  // ctx +0x24
             o->state_flags |= 0x800;
@@ -1077,7 +1064,7 @@ void state_63_mount_defender_body(u32 ctx) {
             move_event(ctx, 0);
             return;
         }
-        if ((u8)ground_strikes_check_push_off(ctx))
+        if ((u8)ground_strikes_check_broken_up(ctx))
             return;
         if (w->anim_frames_left != 1)
             return;
@@ -1140,14 +1127,14 @@ void ground_strikes_attacker_buttons(u32 ctx) {
         g_cur_wrestler->state_flags |= 0x8;
 }
 
-// N64 0x80109DD0: the exchange's break test, shared by both sides.
+// N64 0x80109DD0: the mount's test for being broken up by a third wrestler, shared by both sides.
 // - In state 98 (0x62, the side run by state_62_mount_attacker_body): +0x58 |= 0x05, and when its own
 //   state_flags 0x10 is set, 6423 (opponent flags8a 0x01) or 6408 and step 3.
 // - Else (the other side, state_63_mount_defender_body): +0x58 |= 0x06, and when the opponent's
 //   state_flags 0x10 is set, the opponent's animation + 1 and step 2.
 // - Returns 1 when it broke off, else 0.
 // Takes the context block.
-s32 ground_strikes_check_push_off(u32 ctx) {
+s32 ground_strikes_check_broken_up(u32 ctx) {
     (void)ctx;  // ctx +0x08 / +0x0C are g_cur_wrestler / g_cur_opponent
     Wrestler *w = g_cur_wrestler;
     if (w->state == state::MountAttacker) {
@@ -1246,8 +1233,8 @@ s32 grapple_strikes_attacker_next_blow(u32 ctx) {
     return 0;
 }
 
-// N64 0x8010A144: picks the move for the answer grapple_strikes_attacker_next_blow allowed, sets flags78
-// 0x100000 and counts stats 0.
+// N64 0x8010A144: picks the move for the answer grapple_strikes_attacker_next_blow allowed and counts stats 0.
+// All but the last case (a B blow) set flags78 0x100000, which ends the exchange with that move.
 // - flags78 0x400000 (the input byte): move 71 (flags78 0x02) or 70.
 // - flags78 0x01 with A+B held (input word +0x0C 0xC000): move 72 against the opponent's slot.
 // - A held: 35 / 40 / 30 / 25 by the d-pad (up / down / left-right / none, side 1 / 3 / 2 / 0 into +0x61),
@@ -1416,7 +1403,7 @@ void grapple_strikes_defender_reverse(u32 ctx) {
     wrestler_start_move(g_cur_wrestler, g_cur_opp_slot, (s16)move);
 }
 
-// N64 0x8010A6BC: the wrestler's side of grapple_strikes_defender_reverse's answer.
+// N64 0x8010A6BC: whether the opponent's press (struggle_reversal_press, state 0x5F) reversed this wrestler's move.
 // - For its own move other than 70 / 72 with the move record's +0x1C bit 0x01, (flags78 0x01 clear or the
 //   opponent's flags_ee 0x04) and the opponent's flags_f0 0x06:
 //   - with flags78 0x80 the opponent gets move 85 (flags78 0x04) or 84 against the opponent's slot and

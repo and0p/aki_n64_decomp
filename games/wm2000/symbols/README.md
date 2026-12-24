@@ -1,7 +1,7 @@
 # WrestleMania 2000 symbol files
 
-Same format as `../../worldtour/symbols/README.md`. Addresses are for the **USA V1.2** ROM (SHA1 `d7d1fad4…`,
-`_roms/WWF WrestleMania 2000 (U) (V1.2).z64`, the one the WrestleMania 2000 recomp uses), not V1.0.
+Same format as `../../worldtour/symbols/README.md`. Addresses are for the **USA V1.0** ROM (SHA1 `442d417a…`,
+`_roms/WWF WrestleMania 2000 (USA).z64`).
 The match overlay is ovl_d (`0x800E1B90`; text to `0x8014C640`, data to `0x80153F10`, bss to
 `0x8016F170`), the one holding `rng_match`.
 
@@ -24,6 +24,7 @@ The match overlay is ovl_d (`0x800E1B90`; text to `0x8014C640`, data to `0x80153
 IDA build: `py tools/sym/build.py --game wm2000 --ida` (`tools/ida/wm2000_build_idb.py`, output in
 `_local/ida_wm2000/`).
 
-V1.0 (`_roms/WWF WrestleMania 2000 (USA).z64`, SHA1 `442d417a…`) is not used. Its overlay table and
-entry stub are the same as V1.2's, and of the 17,024 bytes that differ between the two ROMs only 14 are
-in ovl_d (1,462 in main, 1,048 in ovl_a, 2,280 in ovl_c, the rest in the asset archive).
+The WrestleMania 2000 recomp targets the "V1.2" ROM (SHA1 `d7d1fad4…`), an unofficial patch of V1.0. Its
+layout and addresses are the same, so names from its dump apply, but functions that exist only in the patch
+(0x800395D0, 0x8003B4D0-0x8003B810, 0x80036358, 0x8016CB5C on) are not in V1.0 and were taken out of
+`functions.toml` on 2026-12-24.

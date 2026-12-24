@@ -13,8 +13,8 @@ static s32 dive_aim_target(Wrestler *w, const Wrestler *o) {
     if (!(o->location & location::Place40))
         return 0;
     Vec3 top = w->dive_target, bottom = w->dive_target;
-    top.y = 9984.0f;
-    bottom.y = -9984.0f;
+    top.y = 10000.0f;
+    bottom.y = -10000.0f;
     if (!segment_hit(&top, &bottom, 0x80147E38, nullptr, nullptr, 0))
         return 0;
     w->step_vec.y = (f32)((90.0 - ((f64)w->pos.y - 23.7)) / (f64)(f32)(s16)w->aux_timer);
@@ -67,7 +67,7 @@ void dive_aim(Wrestler *w, Wrestler *o) {
         w->location = (u16)((w->location & (u16)~location::AnyPlace) | location::OnFloor);
         w->flags_ea &= ~flags_ea::Steered;
         break;
-    case state::ApronMove: case state::RunningFlyingMove:
+    case state::RopesAerial: case state::RunningFlyingMove:
         min_reach = 100.0f;
         break;
     case state::AerialAttackAtDownedOpponent:
@@ -732,7 +732,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
                 return;
             }
             if ((ctx->pressed & (btn::L | btn::CUp)) && !(w->flags_e9 & flags_e9::Legal)) {
-                if (tag_try_partner(ctx) || illegal_man_leave(w))
+                if (tag_try_partner(ctx) || apron_partner_start(w))
                     return;
             }
             if (ctx->buttons & (btn::A | btn::B | btn::CDown)) {
@@ -1075,15 +1075,15 @@ void state_77_apron_to_ring_move(WrestlerCtx *ctx) {
     apron_aerial_tail(ctx);
 }
 
-// N64 0x8013B34C: 0x73 / 0x74: an aerial off the apron or top rope (0x73 move 269, 0x74 270); a downed
-// target gets half its lead-in as escape.
-void state_73_apron_move(WrestlerCtx *ctx) {
+// N64 0x8013B34C: 0x73 / 0x74: an aerial at an opponent down in the ring, off the ropes (0x73, move 269)
+// or the corner (0x74, move 270); a downed target gets half its lead-in as escape.
+void state_73_ropes_aerial(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
     switch (w->state_step) {
     case 0:
         w->flags_ea = 0;
-        wrestler_start_move(w, ctx->slot, w->state == state::ApronMove ? 269 : 270);
+        wrestler_start_move(w, ctx->slot, w->state == state::RopesAerial ? 269 : 270);
         wrestler_set_anim(w, move_anim_id(w, 0), 3);
         if (o->flags80 & flags80::Down)
             o->escape += w->anim_player[8] >> 1;

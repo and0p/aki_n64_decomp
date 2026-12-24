@@ -10,40 +10,40 @@ namespace wm2000 {
 // - Waits for last frame's read (osRecvMesg on the SI queue 0x80057228, blocking), keeps a copy of the previous
 //   OSContPad[4] (0x80057210), fetches the new data (func_8002F788), and copies the requested pad mask 0x800573F9
 //   into the read mask 0x800573F8.
-// - mode == 1 with rumble enabled (s16 0x8003BAD2 == 0): re-queries controller status instead of running rumble.
-// - Otherwise (rumble disabled: rumble_reset(1) first), per port: a request (0x800573FC) starts the motor on state 0
-//   and counts the state (0x80057404) up; state < 0 re-inits the pak if flagged (0x80057400) and sends the stop
+// - mode == 1 with no reset pending (s16 0x8003BAD2 == 0): re-queries controller status instead of running rumble.
+// - Otherwise (after the reset button: rumble_reset(1) first), per port: a request (0x800573FC) starts the motor on
+//   state 0 and counts the state (0x80057404) up; state < 0 re-inits the pak if flagged (0x80057400) and sends the stop
 //   command, counting down; past -3 the port goes idle. Then the probe counter 0x8003BAF0 (0-3) probes that port
 //   with rumble_probe, at 4 re-queries status and resets to 0.
 // - Starts the next read (func_8002F700) and fills the 12-byte pad records at 0x80095184 (+0 held, +2 pressed,
 //   +4 released, +6 / +7 stick x / y), zeroed for a port with an error or not in the read mask.
 void pads_read(s32 mode) {
     s16 m = (s16)mode;
-    if (mem_s8(0x800573FA) == 1)  // s8: 1 while the SI queue is locked (No Mercy's PADS_LOCKED)
+    if (mem_s8(0x800573FA) == 1)  // s8: 1 while the SI queue is locked (No Mercy's A_SI_BUSY)
         return;
-    osRecvMesg(0x80057228, 0, 1);  // the SI message queue (No Mercy's SI_MQ)
+    osRecvMesg(0x80057228, 0, 1);  // the SI message queue (No Mercy's A_SI_MQ)
     u8 prev[4][6];                 // sp+16: last frame's OSContPad[4]
     for (u32 i = 0; i < 4; i++)
         for (u32 b = 0; b < 6; b++)
             prev[i][b] = mem_u8(0x80057210 + 6 * i + b);  // OSContPad[4] (No Mercy's CONT_PADS)
     func_8002F788(0x80057210);     // osContGetReadData
     u8 want = mem_u8(0x800573F9);  // u8: the requested pad mask (No Mercy's PAD_MASK_REQ)
-    if (mem_u8(0x800573F8) != want)  // u8: pads read this frame (No Mercy's PAD_MASK)
+    if (mem_u8(0x800573F8) != want)  // u8: pads read this frame (No Mercy's A_PAD_MASK)
         mem_w8(0x800573F8, want);
 
-    if (m == 1 && mem_s16(0x8003BAD2) == 0) {  // s16: rumble disabled when nonzero (No Mercy's RUMBLE_OFF)
+    if (m == 1 && mem_s16(0x8003BAD2) == 0) {  // s16: 1 after the reset button (No Mercy's A_PRE_NMI)
         func_8002F660(0x80057228);  // osContStartQuery
         osRecvMesg(0x80057228, 0, 1);
-        func_8002F6E0(0x80057248);  // osContGetQuery into OSContStatus[4] (No Mercy's CONT_STATUS)
+        func_8002F6E0(0x80057248);  // osContGetQuery into OSContStatus[4] (No Mercy's A_CONT_STATUS)
     } else {
         if (mem_s16(0x8003BAD2) != 0)
             rumble_reset(1);
         for (u32 i = 0; i < 4; i++) {
-            u32 st = 0x80057404 + i;    // s8[4]: rumble state (No Mercy's RUMBLE_STATE)
-            u32 ini = 0x80057400 + i;   // s8[4]: re-init before the stop command (No Mercy's RUMBLE_INIT)
+            u32 st = 0x80057404 + i;    // s8[4]: rumble state (No Mercy's A_RUMBLE_STATE)
+            u32 ini = 0x80057400 + i;   // s8[4]: re-init before the stop command (No Mercy's A_RUMBLE_INIT)
             u32 pfs = 0x80057258 + 104 * i;  // OSPfs[4], 104 bytes each (No Mercy's PFS)
-            if ((mem_u8(0x800573FB) >> i) & 1) {  // u8: ports with a Rumble Pak (No Mercy's RUMBLE_MASK)
-                if (mem_s8(0x800573FC + i) != 0) {  // s8[4]: rumble requested (No Mercy's RUMBLE_REQ)
+            if ((mem_u8(0x800573FB) >> i) & 1) {  // u8: ports with a Rumble Pak (No Mercy's A_RUMBLE_MASK)
+                if (mem_s8(0x800573FC + i) != 0) {  // s8[4]: rumble requested (No Mercy's A_RUMBLE_REQ)
                     s8 v = mem_s8(st);
                     if (v >= 0) {
                         if (v == 0) {
@@ -120,7 +120,7 @@ void pads_read(s32 mode) {
 // No Mercy: rumble_probe (0x80005C54). No difference found.
 void rumble_probe(s32 a0) {
     s16 ch = (s16)a0;
-    u8 had = mem_u8(0x800573FB);  // u8: ports with a Rumble Pak (No Mercy's RUMBLE_MASK)
+    u8 had = mem_u8(0x800573FB);  // u8: ports with a Rumble Pak (No Mercy's A_RUMBLE_MASK)
     u32 bit = 1u << (ch & 31);
     mem_w8(0x800573FB, (u8)(had & ~bit));
     if (!(((u32)mem_u8(0x800573F8) >> (ch & 31)) & 1))  // pads read this frame
@@ -139,7 +139,7 @@ void rumble_probe(s32 a0) {
 // No Mercy: rumble_start (0x80005D34). No difference found.
 void rumble_start(s32 a0) {
     s16 ch = (s16)a0;
-    if (mem_s8(0x800573FC + (u32)(s32)ch) == 0)  // s8[4]: rumble requested (No Mercy's RUMBLE_REQ)
+    if (mem_s8(0x800573FC + (u32)(s32)ch) == 0)  // s8[4]: rumble requested (No Mercy's A_RUMBLE_REQ)
         mem_w8(0x800573FC + (u32)(s32)ch, 1);
 }
 
@@ -150,7 +150,7 @@ void rumble_stop(s32 a0) {
     s16 ch = (s16)a0;
     if (mem_s8(0x800573FC + (u32)(s32)ch) == 1) {
         mem_w8(0x800573FC + (u32)(s32)ch, 0);
-        mem_w8(0x80057404 + (u32)(s32)ch, (u8)-1);  // s8[4]: rumble state (No Mercy's RUMBLE_STATE)
+        mem_w8(0x80057404 + (u32)(s32)ch, (u8)-1);  // s8[4]: rumble state (No Mercy's A_RUMBLE_STATE)
     }
 }
 
@@ -158,13 +158,14 @@ void rumble_stop(s32 a0) {
 // No Mercy: rumble_reset (0x80005DA4). No difference found.
 void rumble_reset(s32 mode) {
     for (u32 i = 0; i < 4; i++) {
-        mem_w8(0x800573FC + i, 0);          // request (No Mercy's RUMBLE_REQ)
-        mem_w8(0x80057400 + i, (u8)mode);   // re-init flag (No Mercy's RUMBLE_INIT)
-        mem_w8(0x80057404 + i, (u8)-1);     // state (No Mercy's RUMBLE_STATE)
+        mem_w8(0x800573FC + i, 0);          // request (No Mercy's A_RUMBLE_REQ)
+        mem_w8(0x80057400 + i, (u8)mode);   // re-init flag (No Mercy's A_RUMBLE_INIT)
+        mem_w8(0x80057404 + i, (u8)-1);     // state (No Mercy's A_RUMBLE_STATE)
     }
 }
 
 // N64 0x800049E8: stores the pad-read mask byte (0x800573F9).
+// No Mercy: pads_read_mask_set (0x80005BD8).
 void pads_read_mask_set(s32 mask) {
     mem_w8(0x800573F9, (u8)mask);  // pad-read mask
 }

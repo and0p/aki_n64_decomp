@@ -8,7 +8,7 @@ namespace revenge {
 // nonzero, else 0; then the node's local matrix (node + 0x1C) becomes a turn of place[3] degrees about y, translated to
 // place[0..2]. `place` is x, y, z, yaw (f32). The matrix is in RDRAM, so it is copied out and back.
 // No Mercy: node_floor_place (0x800E21B8). No difference found.
-void camera_floor_snap(u32 node, u32 place) {
+void node_floor_place(u32 node, u32 place) {
     if ((s16)point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
     else
@@ -22,7 +22,7 @@ void camera_floor_snap(u32 node, u32 place) {
         mem_wf32(node + 28 + 4 * i, mtx[i]);
 }
 
-// N64 0x8009A75C: the match camera each frame. `hold` (low 16 bits) nonzero: only the bookkeeping and the zoom easing.
+// N64 0x8009A75C: the match camera each frame. `hold` (low 16 bits) nonzero: only the bookkeeping and the roll easing.
 // No Mercy: camera_update (0x800E2344). Differences:
 // - No -1 hold word and no "camera live" flag.
 // - A request for preset 33 shows a name banner first.
@@ -30,16 +30,17 @@ void camera_floor_snap(u32 node, u32 place) {
 // - One mask (wrestlers_status_bits) instead of wrestlers_status_bits / slots_in_use.
 // - No cage, guest-referee, camera-mode or arena tests.
 // - The framing target is always camera_target and does not clear the request.
-// - A hold still eases the zoom.
+// - A hold still eases the roll.
 // Each frame:
 // - Request preset 33 (low 6 bits) with slot byte s: banner_text_set(s - 1, the s16 at 0x8007DFA8 + 2 x (s - 1)).
 // - The list is filled 0..3, and each loaded slot's joint-0 point is copied to 0x800F9AA8 + 20 x slot (x negated).
 // - In matches of type 0x02000000 the list stays 0..3 (4 entries); otherwise it is the loaded slots in the mask.
-// - For each listed slot whose opponent is also in the mask: its animation event asks for close-up preset event + 19
-//   (events 1-7 and 12+; 8-11 do not) when no request is pending, and wrestler_health_low goes to 0x800706A0 + slot.
+// - For each listed slot whose opponent is also in the mask: its animation's camera code asks for close-up preset code
+//   + 19 (codes 1-7 and 12+; 8-11 do not) when no request is pending, and wrestler_health_low goes to 0x800706A0 +
+//   slot.
 // - Unless held: 3 or more listed and a request preset under 32 -> camera_target; else a request preset >= 20 with a
 //   slot -> camera_preset (0x40 added on its first frame); else camera_frame_pair.
-// - Then the zoom offset A_CAM_ROLL eases a tenth of the way to its goal A_CAM_ROLL_GOAL, snapping to 0 under 0.1.
+// - Then the roll A_CAM_ROLL (degrees) eases a tenth of the way to its goal A_CAM_ROLL_GOAL, snapping to 0 under 0.1.
 void camera_update(s32 hold) {
     u16 list[4];  // the stack list (sp+16) handed to camera_frame_pair / camera_preset
     u16 n;        // s2: entries in the list
@@ -81,9 +82,9 @@ void camera_update(s32 hold) {
             continue;
         if (!(mask >> ((u32)wrestler_opponent_slot((s16)list[k]) & 31) & 1))
             continue;
-        u32 event = anim_slot_event((s16)list[k]);
-        if (mem_s16(A_CAM_REQUEST) == 0 && (event & 0xFFFF) != 0 && (u16)(event - 8) >= 4) {
-            u32 preset = event + 19;
+        u32 camera_code = anim_slot_event((s16)list[k]);
+        if (mem_s16(A_CAM_REQUEST) == 0 && (camera_code & 0xFFFF) != 0 && (u16)(camera_code - 8) >= 4) {
+            u32 preset = camera_code + 19;
             mem_w16(A_CAM_REQUEST, (u16)preset);
             mem_w16(A_CAM_REQUEST, (u16)(preset | (u32)(list[k] + 1) << 8));
         }
@@ -95,7 +96,7 @@ void camera_update(s32 hold) {
         if (n >= 3 && (mem_u16(A_CAM_REQUEST) & cam_request::Preset) < 32) {
             camera_target();
             mem_w32(A_CAM_ROLL_GOAL, 0);
-            mem_w16(0x800EB350, 0);  // No Mercy's A_CAM_SHOT: 1 while a close-up preset runs
+            mem_w16(0x800EB350, 0);  // No Mercy's A_CAM_CLOSE_UP: 1 while a close-up preset runs
         } else {
             u16 word = mem_u16(A_CAM_REQUEST);
             if ((word & cam_request::Preset) >= 20 && (word & 0x700) != 0) {
@@ -112,19 +113,19 @@ void camera_update(s32 hold) {
         }
     }
     f32 goal = mem_f32(A_CAM_ROLL_GOAL);
-    f32 zoom = mem_f32(A_CAM_ROLL);
-    if (goal == zoom)
+    f32 roll = mem_f32(A_CAM_ROLL);
+    if (goal == roll)
         return;
-    zoom = (f32)((f64)zoom + (f64)(goal - zoom) * 0.1);  // 0x800E4168
-    mem_wf32(A_CAM_ROLL, zoom);
-    if ((f64)absf_b(zoom) < 0.1)
+    roll = (f32)((f64)roll + (f64)(goal - roll) * 0.1);  // 0x800E4168
+    mem_wf32(A_CAM_ROLL, roll);
+    if ((f64)absf_b(roll) < 0.1)
         mem_w32(A_CAM_ROLL, 0);
 }
 
 // N64 0x8009AAC8: the framing target when three or more wrestlers are listed.
 // No Mercy: camera_target (0x800E28C0). Differences:
-// - One mask (camera_interest, its bits 6-9 inverted and shifted down unless the match type has 0x04000000) with no
-//   all-four fallback.
+// - One mask (wrestlers_status_bits, its bits 6-9 inverted and shifted down unless the match type has 0x04000000) with
+//   no all-four fallback.
 // - The mean height is divided even with no slot counted.
 // - No arena cases (always the ring shot: eye y = extent x 40 + 300).
 // - A new near-side rule (a slot on the floor at z >= 280 pulls the shot in when any point is within z 400).
@@ -311,7 +312,8 @@ s32 camera_state_class(s16 slot) {
 }
 
 // N64 0x8009A714: sets the camera block: eye 0x800EB37C (x, y, -z) and look-at A_CAM_VIEW_TARGET (x, y, -z), both
-// z negated (No Mercy's camera_set; Revenge's camera_update writes the same block inline).
+// z negated (No Mercy's camera_set; camera_target, camera_frame_pair and camera_preset write the block inline).
+// No Mercy: camera_set (0x800E2284).
 void camera_set(f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z) {
     mem_wf32(A_CAM_VIEW_BLOCK, eye_x);
     mem_wf32(0x800EB380, eye_y);

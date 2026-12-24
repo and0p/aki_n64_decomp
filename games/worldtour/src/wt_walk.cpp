@@ -117,7 +117,8 @@ u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, f32 dist) {
             step.x = (f32)((f64)step.x / 8.0);
             step.z = (f32)((f64)step.z / 8.0);
         }
-        if (w->flags_hi & flags_hi::PushingDazed) {  // pushing a dazed opponent (the original also tests flags_lo & 0: never)
+        // pushing a dazed opponent (the original also tests flags_lo & 0: never)
+        if (w->flags_hi & flags_hi::PushingDazed) {
             if (abs_i(angle_diff(w->facing, mem_s32(A_DPAD_ANGLES + 4 * (s32)dir))) < 257 && o->state == state::Dazed) {
                 step.x = (f32)((f64)step.x / 2.0);
                 step.z = (f32)((f64)step.z / 2.0);
@@ -166,7 +167,7 @@ u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, f32 dist) {
 }
 
 // N64 0x800A4010: the d-pad as one of 8 directions (1 up, then clockwise to 8 up-left; 0 none). The headings
-// are g_dir8_angles.
+// are A_DPAD_ANGLES.
 // Revenge: dpad_dir8 (0x800D7A68). No difference found in the values; a d-pad mix outside the nine (opposite
 // directions, or three or four bits) returns whatever v0 held on entry here (Revenge returns 0).
 s32 dpad_dir8(u16 buttons) {
@@ -217,7 +218,7 @@ s16 wrestler_region_condition(Wrestler *w, s16 region) {
 // - The style (sp+30) is the highest of traits bits 0x04 / 0x08 / 0x10 / 0x20 that is set: 0 .. 3.
 // - Kinds 2..8: the style's entry of g_base_anims +0x20 .. +0x50 (8 bytes apart).
 // - Kind 0: flags_hi 0x2000 (weapon) gives 3254 (flags_hi 0x4000) or 3246; a condition below 26 of the slot's
-//   g_injury_region gives that region's entry of g_base_anims +0x10; dist below 350 gives the style's entry of
+//   A_WEAKEST_REGION gives that region's entry of g_base_anims +0x10; dist below 350 gives the style's entry of
 //   g_base_anims; above 355, or anim_id 0xB71, gives 2928; else the style's entry of g_base_anims.
 // - Kind 1: the same with 3253 / 3245, g_base_anims +0x18, the style's entry of g_base_anims +0x08 and 2929.
 s16 anim_pick(Wrestler *w, s16 kind, f32 dist) {
@@ -300,6 +301,7 @@ s16 anim_pick(Wrestler *w, s16 kind, f32 dist) {
 // - 0 when `buttons` has none of either table's bits;
 // - 1 when it has a bit of the first table (0x800E6FD4);
 // - else 2 (a bit of the second table, 0x800E6FDC, only).
+// Revenge: side_input_check (0x800D65D0).
 s32 dpad_vs_zone(Wrestler *w, u16 buttons) {
     s16 zone = w->ring_zone;  // lh +0x32
     // 0x800E6FD4 / 0x800E6FDC: u16 tables indexed by the ring zone (not range-checked by the original)
@@ -310,13 +312,13 @@ s32 dpad_vs_zone(Wrestler *w, u16 buttons) {
     return 2;
 }
 
-// N64 0x800A28D4: the angle from w's point_120 to the fixed point for ring side `side` (f32 x, z pairs at
-// 0x800E6FF0, 8 bytes an entry; the middle of that side's ropes), from vec_xz_angle.
-// Revenge: aim_at_side_point (0x800D6610). The table is 0x800E6FF0 with z at +4 of each entry (Revenge's
+// N64 0x800A28D4: the angle from w's point_120 to ring corner `side` (0-3; f32 x, z pairs at 0x800E6FF0,
+// 8 bytes an entry, 230 from the centre on both axes), from vec_xz_angle.
+// Revenge: aim_at_corner (0x800D6610). The table is 0x800E6FF0 with z at +4 of each entry (Revenge's
 // table at 0x800E3C50 is read through two names).
-s32 aim_at_side_point(Wrestler *w, s16 side) {
-    f32 dx = mem_f32(A_RING_CORNERS + 8 * (s32)side) - w->point_120.x;  // sp+28; side point x
-    f32 dz = mem_f32(A_RING_CORNERS_Z + 8 * (s32)side) - w->point_120.z;  // sp+24; side point z
+s32 aim_at_corner(Wrestler *w, s16 side) {
+    f32 dx = mem_f32(A_RING_CORNERS + 8 * (s32)side) - w->point_120.x;  // sp+28; corner x
+    f32 dz = mem_f32(A_RING_CORNERS_Z + 8 * (s32)side) - w->point_120.z;  // sp+24; corner z
     return vec_xz_angle(dx, dz);
 }
 }  // namespace wt

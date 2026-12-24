@@ -1,5 +1,5 @@
-// rv_main_models.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_models.cpp; checked against the
-// machine code only.
+// rv_main_models.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_models.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -8,16 +8,16 @@ namespace revenge {
 // N64 0x8000C91C: sets up wrestler `slot`'s model for roster word `name` (bank in bits 8-12, index in bits 0-4).
 // No Mercy: wrestler_model_load (0x800140B4). Largely different: no appearance build (profile_appearance /
 // appearance_fixed / wrestler_model_build), no face buffers, no context-2 overrides, no draw flag; 23 render nodes
-// (hud_node_init) instead of 28; pool sizes 700 / 1200 (No Mercy 900 / 1300); two clamped selectors (b37 against
+// (node_sprite_init) instead of 28; pool sizes 700 / 1200 (No Mercy 900 / 1300); two clamped selectors (b37 against
 // a per-kind limit, b36 against the costume list's length) and two s8 values (b39, b40) are recorded; the parts
 // are built by model_nodes_build / model_load_parts x2 / model_part_bounds / model_scale_apply.
 // - The first call (u16 0x80036746 nonzero, cleared here) resets every slot i 0-3: the name words 0x8006A2A4,
 //   0x8007DFBC, 0x8007DFB0 and 0x800566E0 to -1, byte 0x800706A4 to 0, byte 0x80075468 to 50, byte 0x800566E8 to
 //   0xFF, the 23 part buffer words (0x8007C438) and u16s (0x8007C318), the three u16s at 0x80075440 and the pool's
 //   two buffer words (0x8007C3D0).
-// - Looks up the roster entry: kind = u16 table 0x80031998[bank][index] & 0x7F, costume list = 0x80032B44[bank][index]
-//   (a zero-terminated word list). b37 is kept when below the s16 limit 0x8003673C[kind], else 0; b36 when below the
-//   list's length, else 0.
+// - Looks up the roster entry: kind = u16 0x80031998[bank][index - 1] & 0x7F, costume list =
+//   0x80032B44[bank][index - 1] (a zero-terminated word list). b37 is kept when below the s16 limit
+//   0x8003673C[kind], else 0; b36 when below the list's length, else 0.
 // - Records name, b37, b36 and the name copy, then the costume record's +22 u16, b39 and b40 at 0x80075440 + 6 x slot.
 // - Inits the 23 render nodes with their part records (kind 4 at the origin), allocates the pool (700, 1200),
 //   builds and loads the model, and inits the secondary nodes (limb_shadows_init).
@@ -29,7 +29,7 @@ void wrestler_model_load(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 
             mem_w16(0x8006A2A4u + 2 * i, 0xFFFF);  // the roster name word (No Mercy's A_NAME_ID)
             mem_w16(0x8007DFBCu + 2 * i, 0xFFFF);  // the clamped b37
             mem_w16(0x8007DFB0u + 2 * i, 0xFFFF);  // the clamped b36 (costume)
-            mem_w8(0x800706A4u + i, 0);            // the slot's alternate-look byte
+            mem_w8(0x800706A4u + i, 0);            // the slot's torn-mask byte
             mem_w8(0x80075468u + i, 50);           // No Mercy's A_SPIRIT_COPY
             mem_w16(0x800566E0u + 2 * i, 0xFFFF);  // the name copy (No Mercy's A_NAME_ID2)
             mem_w8(0x800566E8u + i, 0xFF);
@@ -92,7 +92,7 @@ void wrestler_model_load(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s8 
 }
 
 // N64 0x8000CD84: frees wrestler `slot`'s model: the name words to -1, the 23 part buffers (and their u16s), each
-// of the 23 render nodes with its part record (node_buffers_free), the alternate-look pair when the slot's byte
+// of the 23 render nodes with its part record (node_buffers_free), the torn-mask face pair when the slot's byte
 // is 1, the secondary nodes (limb_shadows_free) and the pool (gfx_pool_free).
 // No Mercy: wrestler_model_free (0x80014678). Four name words reset (0x8006A2A4, 0x8007DFBC, 0x8007DFB0,
 // 0x800566E0) and no bank byte; frees the 23 part buffers at 0x8007C438 (zeroing their u16 at 0x8007C318);
@@ -122,17 +122,17 @@ void wrestler_model_free(s16 slot) {
         part += 44;
         node += 220;
     }
-    if (mem_s8(0x800706A4u + (u32)s) == 1)  // the slot's alternate-look byte
+    if (mem_s8(0x800706A4u + (u32)s) == 1)  // the slot's torn-mask byte
         ptr_pair_free(0x80070458u + 8 * (u32)s);
     limb_shadows_free(0x800517D0u + 5060 * (u32)s, 0x80050800u + 1012 * (u32)s);
     gfx_pool_free(0x8007C3D0u + 16 * (u32)s);
 }
 
 // N64 0x8000D238: sets the draw mode byte (+24) of the slot's render nodes 1-22 to `mode`; node 20 is forced to
-// 0x80 (hidden) when its +0 word is zero. Then the secondary nodes 1-19 (0x800517D0 + 5060 x slot) copy their
+// 0x80 (hidden) when it has no parent (+0 zero). Then the secondary nodes 1-19 (0x800517D0 + 5060 x slot) copy their
 // model node's byte where the byte table 0x80030894[k] is nonzero, else get 0x80.
 // No Mercy: wrestler_nodes_mode_set (0x80014E44). Nodes 1-22 (23 per slot) instead of 1-27; node 4 is not forced
-// to 0x80; node 20's test reads its +0 word.
+// to 0x80.
 void wrestler_nodes_mode_set(s32 slot, u8 mode) {
     s32 s = (s16)slot;
     u32 base = 5060 * (u32)s;
@@ -152,7 +152,8 @@ void wrestler_nodes_mode_set(s32 slot, u8 mode) {
 // N64 0x8000CF64: 1 when the point (x, z) is within 280 of the centre on both axes (|x|, |z| < 280.0, double
 // compares), else 0.
 // No Mercy: point_in_ring_area (0x800147DC). No arena test at all (No Mercy also needs a ring arena: id under 10,
-// arena_scenery_shown in a match, arena 30 outside one) and one limit (280.0 at 0x8003B1C0) for every context.
+// or arena_scenery_shown in context 3 (story and entrances), or arena 30 in any other, a match too)
+// and one limit (280.0 at 0x8003B1C0) for every context.
 s32 point_in_ring_area(f32 x, f32 z) {
     const f64 lim = 280.0;  // 0x8003B1C0
     if (!((f64)absf_b(x) < lim))
@@ -204,16 +205,19 @@ store:
 }
 
 // N64 0x8000CD18: places wrestler `slot`'s secondary (shadow) nodes (0x800517D0 + 5060 x slot) with
-// limb_shadows_place(nodes, slot, angle, lift) and updates their render tree (node_tree_update).
-void wrestler_model_update(s32 slot, f32 angle, f32 lift) {
+// limb_shadows_place(nodes, slot, y_a, y_b) and updates their render tree (node_tree_update). y_a and y_b are the
+// ring's and the outside floor's heights (match_setup and match_draw pass 90 and 0).
+// No Mercy: wrestler_model_update (0x80014494).
+void wrestler_model_update(s32 slot, f32 y_a, f32 y_b) {
     const u32 nodes = 0x800517D0 + 5060 * (u32)(s32)(s16)slot;
-    limb_shadows_place(nodes, (s16)slot, angle, lift);
+    limb_shadows_place(nodes, (s16)slot, y_a, y_b);
     node_tree_update(nodes);
 }
 
 // N64 0x8000D324: unless wrestler `slot`'s node 1 is hidden (mode byte bit 0x80), places its nodes 1-19 from
 // the model block's joint records 1-19 (node_draw_mode_pick(node, -world x, world y, world z) of point a, +0x54)
 // and copies the mode byte of node 5 to node 20, node 8 to 21 and node 15 to 22.
+// No Mercy: wrestler_node_modes_pick (0x80014F5C).
 void wrestler_node_modes_pick(s32 slot) {
     const s32 s = (s16)slot;
     const u32 nodes = A_MODEL_NODES + 5060 * (u32)s;
@@ -293,11 +297,11 @@ void wrestler_model_reload(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s
     model_scale_apply(ss);
 }
 
-// N64 0x80008810: one-time setup of the model and animation system at boot. On the first call (u32 0x80030830
+// N64 0x80008810: match set-up of the animation system (from match_setup). On the first call ever (u32 0x80030830
 // nonzero, cleared here) reads the first four bytes of each of the 4017 animation files 3641-7657 into the u16
-// pair table 0x800669CC + 4 x file (frame count at +2). Then loads the animation record file 527 (A_ANIM_RECORDS),
-// sets up the four slots' 252-byte animation stream records (0x800706A8) with a 25088-byte stream buffer each,
-// their three message queues and their rope bytes, builds 19 translation matrices from the byte pairs at
+// pair table 0x8006A2B0 + 4 x (file - 3641) (frame count at +2). Then loads the animation record file 527
+// (A_ANIM_RECORDS), sets up the four slots' 252-byte animation stream records (0x800706A8) with a 25088-byte stream
+// buffer each, their three message queues and their rope bytes, builds 19 translation matrices from the byte pairs at
 // 0x800307C2, opens the cartridge's PI handle and turns animation sounds on.
 // - First call: a 4-byte buffer; for files 3641-7657: file_lookup, rom_dma 4 bytes from the file's ROM address,
 //   its two u16s to 0x8006A2B0 + 4 x i / +2, anim_frame_count(file) (result unused); the buffer is freed.
@@ -308,6 +312,7 @@ void wrestler_model_reload(s32 slot, s32 name, u8 b37, u8 b36, s8 b38, s8 b39, s
 // - Matrices 0x80074EC0 + 64 x m (m 0-18): mtx_translate(-(f32)s8 [0x800307C2 + 2 m],
 //   -(f32)s8 [0x800307C3 + 2 m], 0) (the s8 pairs at 0x800307C0, pair 0 unused).
 // - osCartRomInit's handle to 0x8004859C; s16 0x8006E440 (No Mercy A_ANIM_SOUND_ON) = 1.
+// No Mercy: anim_system_init (0x80011D64).
 void anim_system_init() {
     if (mem_u32(0x80030830) != 0) {  // u32: the animation frame-count table still to be read
         const u32 buf = heap_alloc(4);
@@ -315,7 +320,7 @@ void anim_system_init() {
             u32 info[4];  // sp+16: file_lookup's record (info[0] the ROM address)
             file_lookup(info, (u16)(3641 + i));
             rom_dma(info[0], buf, 4);
-            // 0x800669CC + 4 x file: per animation file, two u16 from its header (+2 the frame count)
+            // per animation file from 3641, two u16 from its header (+2 the frame count)
             mem_w16(0x8006A2B0 + 4 * i, mem_u16(buf + 0));
             mem_w16(0x8006A2B2 + 4 * i, mem_u16(buf + 2));
             anim_frame_count((s16)(3641 + i));  // reads the entry back; result unused
@@ -361,6 +366,7 @@ void anim_system_init() {
 // 0x800566E8[slot] < 0) and its model name id (0x800566E0[slot]) differs, stores the new id, restarts the load
 // (step 0) and hides the slot's nodes (mode byte of node 1 | 0x80). Returns 1 while the slot is still loading
 // (step >= 0), else 0.
+// No Mercy: wrestler_model_set_costume (0x80015AAC).
 u32 wrestler_model_set_name(s16 slot, s16 roster) {
     s32 s = slot;
     u32 step = 0x800566E8u + (u32)s;  // s8[4]: each slot's model-load step, -1 when loaded

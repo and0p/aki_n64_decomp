@@ -13,9 +13,9 @@ yet unless noted.
 ## Already seen in code
 
 - The ring-out option looks like `g_countout_setting` (`0x8006205D`, used by `countout_tick`).
-  `g_countout_lengths` (`0x800E7450`) reads 0, 10, 20, 0. So the value is probably 0 off,
-  1 ten count, 2 twenty count (the paused match), 3 lumberjack. That match of the fourth
-  entry to lumberjack is a guess; lumberjack would then have no count of its own.
+  `A_COUNTOUT_COUNTS` (`0x800E7450`) reads 0, 10, 20, 0. So the value is probably 0 off,
+  1 ten count, 2 twenty count (the paused match). No match code knows a setting 3, so which
+  value stands for lumberjack is not known.
 - The neighbouring words `0x80062058` and `0x8006205A` are tested as bit fields by the
   count-out and grapple code (`0x80062058 & 0x200` / `& 0x600`, `0x8006205A & 4`). They are
   probably other match options, perhaps the tag format and the disabled finishes. Not checked.

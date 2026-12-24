@@ -87,6 +87,8 @@ until the function is read in this game's code.
 | `py tools/sym/build.py --game G --ida` | builds the IDA database from the ROM and `functions.toml`, exports it, rebuilds the index (about a minute; `sym.py` re-indexes by itself after a TOML edit) |
 | `py tools/sym/sym.py --game G show NAME` / `code NAME` / `tree NAME` / `struct S` / `field S.f` / `enum` / `find TEXT` / `todo` / `stats` / `check` | queries over the index (see `tools/sym/README.md`) |
 | `py tools/decomp/gen_globals.py --game G` / `gen_enums.py` / `gen_states.py` | the generated headers (`--check` is the CTest case) |
+| `py tools/decomp/gen_states.py --game G` without the game's image | rewrites the state and AI-mode notes from the TOML, taking each handler from the header (following "Renamed from" notes) |
+| `py tools/decomp/name_check.py --game G` | lists functions whose C++ name is not their symbol-file name (`--check` is the CTest case) |
 | `py tools/decomp/fields.py --game G header OUT` | `<prefix>_types.h` from `types.h` |
 | `py tools/decomp/decomp_status.py` | `decomp` / `decompiled` / `validated` from the `// N64` tags (No Mercy) |
 | `py tools/sym/pairs.py` | the `pair` fields from the pairing prose |

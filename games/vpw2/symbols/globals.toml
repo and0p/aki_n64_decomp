@@ -57,7 +57,7 @@ status = "likely"
 addr = 0x80092900
 name = "g_model_nodes"
 type = "ModelNode[4][25]"
-desc = "The four wrestlers' render node trees, 5500 bytes a slot (25 nodes of 220 bytes), passed to camera_floor_snap / node_tree_update in match_setup and to light_set."
+desc = "The four wrestlers' render node trees, 5500 bytes a slot (25 nodes of 220 bytes), passed to node_floor_place / node_tree_update in match_setup and to light_set."
 status = "likely"
 
 [[data]]
@@ -71,13 +71,13 @@ status = "likely"
 addr = 0x800980D4
 name = "A_ROSTER_RECORDS"
 type = "u8[40][305]"
-desc = "The roster / line-up records (305 bytes each, indexed by slot or team_member): the packed move set at +0 (moveset_unpack) and the attribute data at +0xC8 (slot_load_b)."
+desc = "The roster / line-up records (305 bytes each, indexed by slot or team_member), from their fifth byte: each record starts at 0x800980D0 with the s8 theme track, two voice ids and the model size byte. From this address: the packed move set at +0 (moveset_unpack) and the attribute data at +0xC8 (slot_load_b)."
 status = "likely"
 
 [[data]]
 addr = 0x8009819C
 name = "A_ROSTER_RECORD_DATA"
-type = "u8[105]"
+type = "u8[101]"
 desc = "A_ROSTER_RECORDS + 0xC8: the attribute part of a roster record (record + 200), passed to slot_load_b with the 305-byte stride."
 part_of = "0x800980D4 + 0xC8"
 status = "likely"
@@ -94,7 +94,7 @@ values = "the CPU level, 0-4 in the simulator's bins (ai_state_init remaps highe
 addr = 0x8009B0D0
 name = "A_LINEUP_SIZE"
 type = "u8[4]"
-desc = "Members in each pad's line-up for elimination matches (type 0x400): summed into team_size (+0x7E) at match load, a non-zero first entry sets type bit 0x40000, and a size of 1 marks the slot as its team's last member (flags_f1 0x04)."
+desc = "Members in each pad's line-up for elimination matches (type 0x400): summed into team_end (+0x7E) at match load, a non-zero first entry sets type bit 0x40000, and a size of 1 marks the slot as its team's last member (flags_f1 0x04)."
 status = "likely"
 
 [[data]]
@@ -161,7 +161,7 @@ status = "likely"
 addr = 0x8009C4A0
 name = "g_move_record_ids"
 type = "s16[4][548]"
-desc = "Per slot and move number, the move-record index (from the animation -> record table, file 633) that moveset_unpack used; copied to move_anim2 (+0x2EC) when a move starts and indexes A_BUILD_MOVE_VARIANTS in move_anim_offset."
+desc = "Per slot and move number, the move-record index (from the animation -> record table, file 633) that moveset_unpack used; copied to move_record_id (+0x2EC) when a move starts and indexes A_BUILD_MOVE_VARIANTS in move_anim_offset."
 status = "likely"
 
 [[data]]
@@ -229,7 +229,7 @@ values = "0 no round count; n>0 an index into the rounds table 0x80153790"
 addr = 0x800A0730
 name = "A_SLOT_ROSTER_IN"
 type = "s32[4]"
-desc = "Each slot's roster name id as set before the match (-1 empty): summed (& 31) for the match RNG seed and copied to the name halfwords 0x80175124 by match_load, tested > 0 by hud_init for the slot markers."
+desc = "Each slot's roster name id as set before the match (-1 empty): summed (& 31) for the match RNG seed and copied to the name halfwords 0x80175124 by match_load, tested > 0 by match_hud_init for the slot markers."
 status = "likely"
 
 [[data]]
@@ -259,7 +259,7 @@ values = "0 off (rule 0x01 cleared); 1-3 point cost index into 0x80152508"
 addr = 0x800A24B0
 name = "A_SLOT_PAD_IN"
 type = "s32[4]"
-desc = "Per slot, the controller (1-4) driving it, 0 for the CPU, as set before the match: copied to the pad words 0x80175B58 by match_load, counted (non-zero) by the pause menu, and used by hud_init / the HUD panels for the player-marker sprite and palette."
+desc = "Per slot, the controller (1-4) driving it, 0 for the CPU, as set before the match: copied to the pad words 0x80175B58 by match_load, counted (non-zero) by the pause menu, and used by match_hud_init / the HUD panels for the player-marker sprite and palette."
 status = "likely"
 values = "0 CPU; 1-4 controller"
 
@@ -274,7 +274,7 @@ status = "likely"
 addr = 0x800A3140
 name = "A_MATCH_KIND"
 type = "s32"
-desc = "The match kind number set outside the match: indexes the pause menu's slot-count table 0x801516A8 and hud_init's panel-count table 0x80152028."
+desc = "The match kind number set outside the match: indexes the pause menu's slot-count table 0x801516A8 and match_hud_init's panel-count table 0x80152028."
 status = "likely"
 values = "a match kind index (values not seen in the match code)"
 
@@ -282,7 +282,7 @@ values = "a match kind index (values not seen in the match code)"
 addr = 0x800A33E4
 name = "A_FALL_COUNT"
 type = "s16"
-desc = "The fall record count / index: match_record_fall writes the fall at this index of the fall records (from 0x800A3148) and counts on; match_tick clears it."
+desc = "The fall record count / index: match_record_fall sets it to 0, writes the fall at this index of the fall records (from 0x800A3148), so always the first, and adds 1; match_tick clears it."
 status = "likely"
 
 [[data]]
@@ -312,7 +312,7 @@ status = "likely"
 addr = 0x800A4053
 name = "A_OPT_4053"
 type = "u8"
-desc = "An option byte set outside the match, read by match_load (3 sets g_match_rules 0x80000, the slower clock / longer count timings; else clears it) and hud_init (non-zero with fewer than 3 panels sets the halfword 0x8016C016; indexes the byte table 0x8015202C picking the HUD texture file / palette variant)."
+desc = "An option byte set outside the match, read by match_load (3 sets g_match_rules 0x80000, the slower clock / longer count timings; else clears it) and match_hud_init (non-zero with fewer than 3 panels sets the halfword 0x8016C016; indexes the byte table 0x8015202C picking the HUD texture file / palette variant)."
 status = "guess"
 values = "0, non-zero, 3 (sets rule 0x80000); full set not seen"
 
@@ -341,7 +341,7 @@ status = "guess"
 addr = 0x800A44D0
 name = "A_MODEL_BANK"
 type = "s16[4]"
-desc = "Per slot, the name bank (attire) the model is built with: match_setup copies the slot's bank (0x800A35B8) here, 0 when negative or no name, and passes it to models_init; camera preset 33 passes it to hud_slot_name_text."
+desc = "Per slot, the name bank (attire) the model is built with: match_setup copies the slot's bank (0x800A35B8) here, 0 when negative or no name, and passes it to wrestler_model_load; camera preset 33 passes it to hud_slot_name_text."
 status = "likely"
 
 [[data]]
@@ -385,7 +385,7 @@ values = "4: arena with the raised 0x40 place beside ring side 0; other values: 
 addr = 0x800B5D15
 name = "A_POINT_RULE_SETTING"
 type = "s8"
-desc = "The point rule's starting-points setting (main segment, set before the match): under g_match_rules 0x10000 a nonzero value enables points, each wrestler's +0x30C starts at the s16 table 0x801537E4[value] and point_rule_deduct takes costs off it; it also decides time-limit results, allows count-outs in simulated matches and switches the CPU's ground-hold struggle."
+desc = "The point rule's starting-points setting (main segment, set before the match): under g_match_rules 0x10000 a nonzero value enables points, each wrestler's +0x30C starts at the s16 table 0x801537E4[value] and point_rule_deduct takes costs off it; it also decides time-limit results, allows TKOs in simulated matches and switches the CPU's ground-hold struggle."
 status = "guess"
 values = "0 off; 1 = 3 points; 2 = 5; 3 = 10; 4 = 15 (values of 0x801537E4)"
 
@@ -414,7 +414,7 @@ status = "guess"
 addr = 0x80151F7C
 name = "A_HUD_CAPTION_SEQS"
 type = "u32[12]"
-desc = "Per caption kind (0x80159C92, 1-11; entry 0 null), a pointer to its s16 glyph sequence (-1 loops to the start, 0 ends the caption), read by hud_caption_tick and the caption start in ref_count_reset."
+desc = "Per caption kind (0x80159C92, 1-11; entry 0 null), a pointer to its s16 glyph sequence (-1 loops to the start, 0 ends the caption), read by hud_caption_tick and the caption start in hud_caption_show."
 status = "likely"
 
 [[data]]
@@ -484,7 +484,7 @@ status = "guess"
 addr = 0x801525B0
 name = "A_AI_AREA40_T39_CHANCE"
 type = "s16[4]"
-desc = "Chance /1000 by trait +39 level (0x80175B52): {450, 200, 0, 0}; the area-40 deciders' chance for mode 59 (ApronWait / taunt) instead of heading for the ring or another mode."
+desc = "Chance /1000 by trait +39 level (0x80175B52): {450, 200, 0, 0}; the area-40 deciders' chance for mode 59 (Taunt) instead of heading for the ring or another mode."
 status = "guess"
 
 [[data]]
@@ -512,7 +512,7 @@ status = "likely"
 addr = 0x801527A4
 name = "A_AI_LIST_VS_ARMED_RUNNER"
 type = "u8[3][6]"
-desc = "Weighted mode table (6-byte entries): 40% RunAtOpponent (54), 40% CircleThenBlock (96), 20% WalkTowardOpponent (51); ai_vs_runner_armed's choice when the skill roll for ReplyToRunner fails, also used by two deciders."
+desc = "Weighted mode table (6-byte entries): 40% RunAwayFromOpponent (54), 40% CircleThenBlock (96), 20% WalkTowardOpponent (51); ai_vs_runner_armed's choice when the skill roll for ReplyToRunner fails, also used by two deciders."
 status = "likely"
 
 [[data]]
@@ -566,7 +566,7 @@ name = "A_ROUND_COUNTS"
 type = "s8[12]"
 desc = "Number of rounds by round-count option (index s8 0x8009FDC4): {1, 1, 2, 3, 4, 5, 8, 10, 12, 15} then two zero pads; when the current round A_ROUND (0x80174EFC) equals it at a round's time limit the match is decided (match_result 0x4000), otherwise the next round starts; also gives the rounds left in match_simulate_advance_clock."
 status = "guess"
-values = "index is the round-count option 0x8009FDC4: 0 unlimited (rounds never decide), 1-9 = 1/2/3/4/5/8/10/12/15 rounds"
+values = "index is the round-count option 0x8009FDC4: 0 no round count (the table gives 1: the first round's time limit decides), 1-9 = 1/2/3/4/5/8/10/12/15 rounds"
 
 [[data]]
 addr = 0x8015379C
@@ -707,11 +707,12 @@ status = "likely"
 
 [[data]]
 addr = 0x80154300
-name = "A_DAZED_TURN_ANIMS"
+name = "A_LYING_ANIM_LIST"
 type = "s16[31]"
-desc = "The 0-ended list of animations that carry a turn (dazed_turn_target 0x80141514 and the lying-state entry 0x8014158C): 8139-8162, 7601, 7626, 7827, 7828, 7910, 7911, 0; it is A_LYING_ANIMS from pose 20 (0x801542D8 + 40)."
+desc = "The 0-ended list of lying animations that carry a turn (lying_anim_check 0x80141514 and the lying-state entry 0x8014158C): 8139-8162, 7601, 7626, 7827, 7828, 7910, 7911, 0; it is A_LYING_ANIMS from pose 20 (0x801542D8 + 40)."
 part_of = "0x801542D8 + 0x28"
 status = "guess"
+notes = "Renamed from A_DAZED_TURN_ANIMS (2026-12-24): it lists the lying animations, not the dazed ones."
 
 [[data]]
 addr = 0x801543BC
@@ -887,7 +888,7 @@ status = "likely"
 addr = 0x801599E0
 name = "A_BANNER_NAME"
 type = "s16"
-desc = "Banner record +0xC: what the banner shows (a wrestler slot set by hud_slot_name_text, where No Mercy stores a string id); results_page_text closes the panel when negative, draws text only for 5, and drops it to -1 once the age reaches 3."
+desc = "Banner record +0xC: what the banner shows (a wrestler slot set by hud_slot_name_text, where No Mercy stores a string id); banner_text_draw closes the panel when negative, draws text only for 5, and drops it to -1 once the age reaches 3."
 part_of = "0x801599D4 + 0xC"
 status = "guess"
 values = "-1 none, 0-3 wrestler slot shown with panel, 4 set while a previous caption is released (no slot), 5 text-only at y 16 with no panel (No Mercy's 0x2000; who writes 5 not seen)"
@@ -896,7 +897,7 @@ values = "-1 none, 0-3 wrestler slot shown with panel, 4 set while a previous ca
 addr = 0x801599E2
 name = "A_BANNER_AGE"
 type = "s16"
-desc = "Name banner record +0xE: frames since banner_text_set (0x800E8948) last asked for the name (set 0, or 1 when the same slot is asked again); results_page_text restarts the panel at 0, counts it up to 3 and then drops the name (A_BANNER_NAME = -1)."
+desc = "Name banner record +0xE: frames since hud_slot_name_text (0x800E8948) last asked for the name (set 0, or 1 when the same slot is asked again); banner_text_draw restarts the panel at 0, counts it up to 3 and then drops the name (A_BANNER_NAME = -1)."
 part_of = "0x801599D4 + 0xE"
 status = "likely"
 
@@ -904,14 +905,14 @@ status = "likely"
 addr = 0x801599E4
 name = "A_TEXT_B_REC"
 type = "u8[268]"
-desc = "The text layer's second text record (+0 palette / -1 hidden, +2 align 1, +4 x 240, +6 y 140, +8 text handle, +0xC byte), reset by the results-layer init 0x800E8AAC and drawn with hud_text_dl by results_page_draw while A_TEXT_B_SHOW >= 0."
+desc = "The text layer's second text record (+0 palette / -1 hidden, +2 align 1, +4 x 240, +6 y 140, +8 text handle, +0xC byte), reset by the text layer set-up 0x800E8AAC and drawn with hud_text_dl by text_layer_draw while A_TEXT_B_SHOW >= 0."
 status = "likely"
 
 [[data]]
 addr = 0x801599EC
 name = "A_TEXT_B_TEXT"
 type = "u32"
-desc = "Second text record +8: its text handle, cleared by the results-layer init and released by match_texts_free (0x800E8CAC)."
+desc = "Second text record +8: its text handle, cleared by the text layer set-up and released by match_texts_free (0x800E8CAC)."
 part_of = "0x801599E4 + 0x8"
 status = "likely"
 
@@ -919,14 +920,14 @@ status = "likely"
 addr = 0x80159AF0
 name = "A_TEXT_LAYER_DRAWN"
 type = "s16"
-desc = "Set to 1 by results_page_draw when it draws the second text record, 0 by the results-layer init; while set results_page_draw stops rebuilding the text layer's list."
+desc = "Set to 1 by text_layer_draw when it draws the second text record, 0 by the text layer set-up; while set text_layer_draw stops rebuilding the text layer's list."
 status = "likely"
 
 [[data]]
 addr = 0x80159AF2
 name = "A_TEXT_B_SHOW"
 type = "s16"
-desc = "Second text record switch: -1 off (set by the results-layer init), >= 0 results_page_draw draws A_TEXT_B_REC."
+desc = "Second text record switch: -1 off (set by the text layer set-up), >= 0 text_layer_draw draws A_TEXT_B_REC."
 status = "likely"
 
 [[data]]
@@ -977,7 +978,7 @@ status = "likely"
 addr = 0x80159C8A
 name = "A_HUD_CAPTION_FLAGS"
 type = "u16"
-desc = "Caption flags: 0x80 set by match_hud_init and when the caption has slid out and been hidden (parked; hud_caption_tick then does nothing while the slide is 0), cleared to 0 by ref_count_reset when a caption starts."
+desc = "Caption flags: 0x80 set by match_hud_init and when the caption has slid out and been hidden (parked; hud_caption_tick then does nothing while the slide is 0), cleared to 0 by hud_caption_show when a caption starts."
 status = "guess"
 values = "0x80 parked (slid out and hidden); 0 active"
 
@@ -1013,9 +1014,9 @@ status = "likely"
 addr = 0x80159C92
 name = "A_HUD_CAPTION_KIND"
 type = "s8"
-desc = "The caption kind shown (0 none): set by ref_count_reset (0x800EF698), cleared by hud_caption_clear; indexes the sequence table 0x80151F7C and frame-count table 0x80151FE8; hud_count_hide and the count-out hide clear it when it is their kind."
+desc = "The caption kind shown (0 none): set by hud_caption_show (0x800EF698), cleared by hud_caption_clear; indexes the sequence table 0x80151F7C and frame-count table 0x80151FE8; hud_count_hide and the count-out hide clear it when it is their kind."
 status = "likely"
-values = "0 none; 1 pin count; 2 near fall; 3 result cause 0x2000; 5 result cause 0x1000; 6 count-out (also hud_points_message_kind1); 7 result causes 0xD0000 / 0x20000; 8 submission (also hud_points_message_kind2); 9 requested with a round/point value, stored as 11 when the value > 0; 10 result causes 0x4000 / 0x800 / 0x8000; 11 point value shown"
+values = "0 none; 1 pin count; 2 near fall; 3 result cause 0x2000; 4 a submission hold; 5 result cause 0x1000; 6 count-out (also hud_points_message_kind1); 7 result causes 0xD0000 / 0x20000; 8 a rope break (also hud_points_message_kind0 / _kind2); 9 the start, requested with the round number, stored as 11 when that is > 0; 10 result causes 0x4000 / 0x800 / 0x8000; 11 the start with a round number"
 
 [[data]]
 addr = 0x80159C93
@@ -1028,7 +1029,7 @@ status = "likely"
 addr = 0x80159CA0
 name = "A_HUD_CLOCK_NODES"
 type = "ModelNode[5]"
-desc = "The match clock's five glyph nodes (mm:ss, 220 bytes apart), built by match_hud_init (empty box at x 32, hidden, depth -3000), placed by hud_clock_draw (0x800EE37C) with hud_box_build and freed by hud_free_nodes."
+desc = "The match clock's five glyph nodes (mm:ss, 220 bytes apart), built by match_hud_init (empty box at x 32, hidden, depth -3000), placed by hud_clock_draw (0x800EE37C) with hud_image_build and freed by hud_free_nodes."
 status = "likely"
 
 [[data]]
@@ -1223,7 +1224,7 @@ status = "likely"
 addr = 0x8015AFE2
 name = "A_CO_COUNT"
 type = "s16"
-desc = "The count-out number on screen (1-20), 0 when none (cleared by hud_countout_show and when the animation ends), -1 at HUD build; a change plays the count's sound."
+desc = "The count-out number on screen (1-20), 0 when none (cleared by hud_countout_hide and when the animation ends), -1 at HUD build; a change plays the count's sound."
 status = "likely"
 
 [[data]]
@@ -1246,7 +1247,7 @@ status = "likely"
 addr = 0x8015AFE8
 name = "A_CO_DIGIT"
 type = "s16[2]"
-desc = "The count-out digits last drawn (tens, ones at 0x8015AFEA), -1 to force a redraw (hud_countout_show); selects the sprite in A_CO_SPRITES."
+desc = "The count-out digits last drawn (tens, ones at 0x8015AFEA), -1 to force a redraw (hud_countout_hide); selects the sprite in A_CO_SPRITES."
 status = "likely"
 
 [[data]]
@@ -1318,21 +1319,21 @@ status = "likely"
 addr = 0x8015B7D0
 name = "A_MSG_REFRESH_TIMER"
 type = "s16"
-desc = "Frames since the refresh message 0x801517A0 was queued, -1 idle: cleared by hud_clock_draw / ref_count_reset, counted up by hud_draw_all, which stops it (-1) and turns the panels back on once the message slot 0x8015D780 no longer holds 0x801517A0."
+desc = "Frames since the refresh message 0x801517A0 was queued, -1 idle: cleared by hud_clock_draw / hud_caption_show, counted up by hud_draw_all, which stops it (-1) and turns the panels back on once the message slot 0x8015D780 no longer holds 0x801517A0."
 status = "likely"
 
 [[data]]
 addr = 0x8015B7D2
 name = "A_MSG_REFRESH_VALUE"
 type = "s16"
-desc = "The value ref_count_reset kind 9 stores (point_rule_caption re-shows it); hud_clock_draw's inline message refresh at 0:00 runs while it is 0; -1 at init."
+desc = "The value hud_caption_show kind 9 stores (point_rule_caption re-shows it); hud_clock_draw's inline message refresh at 0:00 runs while it is 0; -1 at init."
 status = "likely"
 
 [[data]]
 addr = 0x8015B7D4
 name = "A_MSG_REFRESH_SHOWN"
 type = "s16"
-desc = "The A_MSG_REFRESH_VALUE for which the refresh message was last queued (copied by hud_clock_draw / ref_count_reset), -1 when reset (init, or ref_count_reset kind 9 with a value of 0 or less)."
+desc = "The A_MSG_REFRESH_VALUE for which the refresh message was last queued (copied by hud_clock_draw / hud_caption_show), -1 when reset (init, or hud_caption_show kind 9 with a value of 0 or less)."
 status = "likely"
 
 [[data]]
@@ -1626,14 +1627,14 @@ status = "likely"
 addr = 0x8015D7A0
 name = "A_CAMS"
 type = "u8[2][8]"
-desc = "Two 8-byte renderer camera records double-buffered by the camera index 0x801520F4; match_setup sets both views, match_draw builds the frame's (A_CAMS + 8 x index) with draw_call and gfx_syncs it."
+desc = "Two 8-byte renderer camera records double-buffered by the camera index 0x801520F4; match_setup sets both views, match_draw builds the frame's (A_CAMS + 8 x index) with camera_view_build_no_horizon and gfx_syncs it."
 status = "likely"
 
 [[data]]
 addr = 0x8015D7B0
 name = "A_SLOT_POINTS"
 type = "f32[4][5]"
-desc = "Per-slot placement point, 20 bytes a slot: x (negated from the model's joint 0), y, z copied each frame by camera_update, +12/+16 not used by the camera; zeroed by match_setup and passed to camera_floor_snap; read by camera_target / camera_frame_pair / camera_preset for framing."
+desc = "Per-slot placement point, 20 bytes a slot: x (negated from the model's joint 0), y, z copied each frame by camera_update, +12/+16 not used by the camera; zeroed by match_setup and passed to node_floor_place; read by camera_target / camera_frame_pair / camera_preset for framing."
 status = "likely"
 
 [[data]]
@@ -1669,7 +1670,7 @@ status = "likely"
 addr = 0x8015D8E4
 name = "A_CAM_VIEW_BLOCK"
 type = "f32[6]"
-desc = "The camera handed to the renderer: eye x, y, z then look-at x, y, z with both z negated, written only by camera_set (0x800F045C); match_setup and match_draw pass its six floats to camera_set_view / draw_call."
+desc = "The camera handed to the renderer: eye x, y, z then look-at x, y, z with both z negated, written by camera_set (0x800F045C) and by its inlined copies in camera_target, camera_frame_pair and camera_preset; match_setup and match_draw pass its six floats to camera_set_view / camera_view_build_no_horizon."
 status = "likely"
 
 [[data]]
@@ -1733,14 +1734,14 @@ status = "likely"
 addr = 0x8015D960
 name = "A_MUSIC_SELECTED"
 type = "s16"
-desc = "The theme track music_select picked for a name id (string_get_b result + 19 when under 32), -1 for none; read back by music_selected for the match loop, set to -1 by match_setup. The id itself is the s16 after it (0x8015D962)."
+desc = "The theme track music_select picked for a name id (roster_theme_track result + 19 when under 32), -1 for none; read back by music_selected for the match loop, set to -1 by match_setup. The id itself is the s16 after it (0x8015D962)."
 status = "likely"
 
 [[data]]
 addr = 0x8015D9D8
 name = "A_GRAPPLE_STRIKES_OPEN_DEF_ANIM"
 type = "s16[4]"
-desc = "Per attacker slot, the second animation style (anim_style(w, 1)) of generic move 284 (the strike exchange's opening), stored by state 0x5A step 0 and played by the defender (state 0x5B step 0). One of six s16[4] arrays from 0x8015D9D0: moves 284 / 285 / 286 x styles 0 / 1."
+desc = "Per attacker slot, the second animation style (move_anim_id(w, 1)) of generic move 284 (the strike exchange's opening), stored by state 0x5A step 0 and played by the defender (state 0x5B step 0). One of six s16[4] arrays from 0x8015D9D0: moves 284 / 285 / 286 x styles 0 / 1."
 status = "guess"
 
 [[data]]
@@ -1797,7 +1798,7 @@ status = "likely"
 addr = 0x8015DBB8
 name = "A_ENTRANT_NEXT"
 type = "s32"
-desc = "Index of the next entrant to come in (4 at match init, incremented as each enters in tag_partner_takes_over / elimination_record / match_simulate_pick_sides)."
+desc = "Index of the next entrant to come in (4 at match init, incremented as each is given a slot in elimination_record / match_simulate_pick_sides; wrestler_out_ends_match only reads it)."
 status = "likely"
 
 [[data]]
@@ -1882,7 +1883,7 @@ status = "likely"
 addr = 0x8016C016
 name = "A_HUD_CAPTIONS_ON"
 type = "s16"
-desc = "A pause-menu option halfword (row 4, sprites 1317 on / 1316 off, toggleable only when g_match_type & 0x20100 is 0x100), set by match_hud_init when fewer than 3 panels and byte 0x800A4053 is set; while set ref_count_reset starts HUD captions (else clears them) and the count-out digit pop-up is drawn at (x, 52)."
+desc = "A pause-menu option halfword (row 4, sprites 1317 on / 1316 off, toggleable only when g_match_type & 0x20100 is 0x100), set by match_hud_init when fewer than 3 panels and byte 0x800A4053 is set; while set hud_caption_show starts HUD captions (else clears them) and the count-out digit pop-up is drawn at (x, 52)."
 status = "guess"
 
 [[data]]
@@ -1957,7 +1958,7 @@ status = "likely"
 addr = 0x8016C138
 name = "g_run_clock"
 type = "s32[3]"
-desc = "The second match clock (minutes, seconds, frames at 30 a second) that match_clock_tick (0x80127AA0) advances under rule 0x10000 and 0x80128CD4 also uses; the HUD draws it with no time limit."
+desc = "The second match clock (minutes, seconds, frames at 30 a second) that match_clock_tick (0x80128CD4) advances (under rule 0x10000 not once the round's time is up) and match_tick (0x80127AA0) clears; with no time limit it wraps at 60 minutes and the HUD draws it."
 status = "likely"
 
 [[data]]
@@ -2043,7 +2044,7 @@ status = "likely"
 addr = 0x8016D0B0
 name = "A_STYLE_ANIMS"
 type = "s16[316]"
-desc = "File 632 as loaded by match_load (632 bytes): per move animation, the style animation base that anim_style adds a variant and 8278 to; the CPU compares base + 8278 against specific animations (11600, 12403)."
+desc = "File 632 as loaded by match_load (632 bytes): per move animation, the style animation base that move_anim_id adds a variant and 8278 to; the CPU compares base + 8278 against specific animations (11600, 12403)."
 status = "likely"
 
 [[data]]
@@ -2079,7 +2080,7 @@ status = "likely"
 addr = 0x80174F00
 name = "A_AI_LIST_FLOOR_A"
 type = "struct AiListEntry[4][4]"
-desc = "Each slot's fifth CPU move list (4 entries, 16 bytes a slot; count at 0x8016C028 + 12 x slot), built by ai_list_build from the pairs at 0x801534B8 (0x8010A560) and picked from by 0x8010A0DC with moves 264 / 400."
+desc = "Each slot's fifth CPU move list (4 entries, 16 bytes a slot; count at 0x8016C028 + 12 x slot), built by ai_list_build from the pairs at 0x801534B8 (0x8010A560) and picked from by 0x8010A0DC: moves 264, 265, 266 and 268, a favourite at 40%."
 status = "likely"
 
 [[data]]

@@ -37,7 +37,7 @@ void state_4B_ground_hold_attacker_body(u32 ctx) {
         w->flags_58 |= (flags_58::Holding | flags_58::BreakUpTarget);  // holding (No Mercy flags80 0x140)
         s32 slot = (s8)w->move_slot;
         wrestler_start_move(w, slot, mem_u8(A_MOVE_FOLLOWUP + 548u * (u32)slot + (u32)(s32)w->move_num) + 292);  // wrestler_start_move
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         if (mem_u32(w->move + 0x1C) & 0x8)  // the move record's flags
             w->flags_58 |= flags_58::NoPartnerSave;  // No Mercy flags80 0x400 (no partner save)
         break;
@@ -52,7 +52,7 @@ void state_4B_ground_hold_attacker_body(u32 ctx) {
         else
             w->state_flags &= (u16)~state_flags::StickPushed;
         if (!(mem_u32(w->move + 0x1C) & 0x400000))
-            w->dpad_held = (u32)((s32)state_bounds(w, g_cur_opponent, nullptr, 0));  // No Mercy's dpad_held
+            w->wall_dirs = (u32)((s32)state_bounds(w, g_cur_opponent, nullptr, 0));  // No Mercy's wall_dirs
         if (!(w->state_flags & state_flags::HoldOutcome)) {
             if ((g_cur_pressed & btn::R) || (u8)match_play_stopped()) {
                 w->state_flags |= state_flags::LetGo;  // let go
@@ -72,7 +72,7 @@ void state_4B_ground_hold_attacker_body(u32 ctx) {
         s32 style_offset;
         if (flags & state_flags::BrokenUp)
             style_offset = 6;
-        else if (flags & (state_flags::Defeated | state_flags::HeldPowersUp))
+        else if (flags & (state_flags::Defeated | state_flags::MaskTorn))
             style_offset = 4;
         else
             style_offset = 2;
@@ -80,7 +80,7 @@ void state_4B_ground_hold_attacker_body(u32 ctx) {
         if (w->state == state::PinAttacker)  // 0x47 (pin attacker): the pin handler's test, never true here
             anim = style_offset + (u16)w->anim_id;
         else
-            anim = anim_style(w, (s16)style_offset);
+            anim = move_anim_id(w, (s16)style_offset);
         wrestler_set_anim(w, (s16)anim, 0);
         break;
     }
@@ -175,8 +175,8 @@ void state_4C_ground_hold_defender() {
 // - The damage clock is an s16 (0x80166D50); the damage is apply_damage (a, a, w) with no hit_move_copy.
 // - The submission give-up tests an s8 region (+0x414 + move +0x0C), a set byte +0x58 0x08 and both
 //   state_flags 0x08 (no fall bit 0x400).
-// - A second give-up path (move flag 0x4000, attribute 0x04000000, +0x5B, chance_roll 13) and a random
-//   give-up after each damage tick (chance_roll 7).
+// - A mask-tear path (move flag 0x4000, attribute 0x04000000, +0x5B, chance_roll 13: the holder's 0x200, no
+//   give-up) and a random give-up tried at one damage tick only (chance_roll 7; state_flags 0x80 marks it).
 // - The crawl needs flags40 0x08 and A / B / L / R only.
 // - The rope break needs state_bounds' result, not flags40 0x20, and counts the stat 86 and hit_move_copy
 //   (stats_count_landed) with no body-point test.
@@ -200,7 +200,7 @@ void state_4C_ground_hold_defender() {
 //   - In the ring A / B / L / R crawl (ground_hold_crawl; not for move flag 0x200000).
 //   - The bounds (not for move flag 0x400000); when they hold w back with no outcome, rule 0x02, not location
 //     0x20 and move flag 0x100: the holder's 0x04 (rope break), stats_slot_count 86, stats_count_landed, and with both
-//     legal hud_submission_message.
+//     legal hud_rope_break_message.
 //   - Once the holder's 0x20 is set: hud_caption_clear for an unbroken submission with both legal; holder 0x02 in
 //     the ring (or rule 0x100) sets +0x58 0x08; the holder's style + 7 (0x10), + 5 (0x208) or + 3 (mode 0).
 // - Step 2: the bounds as step 1 (or past the +0x439 frame); after a give-up (0x08) end_flags 0x20 at an
@@ -218,7 +218,7 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
         w->flags_58 = flags58 | (flags_58::Held | flags_58::BreakUpTarget);
         if (mem_u32(a->move + 0x1C) & 0x8)  // the holder's move record flags
             w->flags_58 = flags58 | (flags_58::Held | flags_58::BreakUpTarget | flags_58::NoPartnerSave);
-        wrestler_set_anim(w, anim_style(a, 1), 1);
+        wrestler_set_anim(w, move_anim_id(a, 1), 1);
         mem_w16(0x80166D50 + 2u * (u32)(s32)g_cur_slot, 0);  // the damage clock (No Mercy A_HOLD_TICK)
         w->escape = escape_time(w, a, 3);  // escape time (No Mercy escape_time)
         mash_count(w, 0, 0);
@@ -257,13 +257,13 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
                 }
                 hold_move = a->move;
                 if ((mem_u32(hold_move + 0x1C) & 0x4000) && (mem_u32(w->attrs + 0x30) & 0x04000000) &&
-                    !(w->bonus_flags & bonus_flags::RegionBrokenInHold)) {
+                    !(w->bonus_flags & bonus_flags::MaskTorn)) {
                     u16 flags = w->state_flags;
                     if (!(flags & 0x400) && wf<s8>(w, 0x414 + (u32)(s32)mem_s8(hold_move + 0x0C)) <= 0) {
                         w->state_flags = flags | 0x400;
                         if ((u8)chance_roll(w, nullptr, 13)) {
-                            w->bonus_flags |= bonus_flags::RegionBrokenInHold;
-                            a->state_flags |= state_flags::HeldPowersUp;
+                            w->bonus_flags |= bonus_flags::MaskTorn;
+                            a->state_flags |= state_flags::MaskTorn;
                         }
                     }
                 }
@@ -305,10 +305,10 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
                 // The rope break.
                 a->state_flags = holder_flags | state_flags::RopeBreak;
                 stats_slot_count(w, 86);
-                stats_count_landed(w);  // No Mercy hit_move_copy
+                stats_count_landed(w);  // counts the move as landed
                 a->state_flags |= state_flags::RopeBreak;
                 if (w->flags_e9 & a->flags_e9 & flags_e9::Legal)
-                    hud_submission_message();
+                    hud_rope_break_message();
             }
         }
         u16 holder_flags = a->state_flags;
@@ -323,8 +323,8 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
         if (holder_flags & state_flags::BrokenUp)
             style_offset = 7;
         else
-            style_offset = (holder_flags & (state_flags::Defeated | state_flags::HeldPowersUp)) ? 5 : 3;
-        wrestler_set_anim(w, anim_style(a, style_offset), 0);
+            style_offset = (holder_flags & (state_flags::Defeated | state_flags::MaskTorn)) ? 5 : 3;
+        wrestler_set_anim(w, move_anim_id(a, style_offset), 0);
         w->state_step = (s16)(w->state_step + 1);
         return;
     }
@@ -342,7 +342,7 @@ void state_4C_ground_hold_defender_body(u32 ctx) {
             if (w->anim_frames_left <= 0 && !(w->end_flags & (end_flags::Out | end_flags::Submitted)))
                 w->end_flags |= end_flags::Submitted;
         }
-        if ((a->state_flags & state_flags::HeldPowersUp) && w->anim_frame == 40) {
+        if ((a->state_flags & state_flags::MaskTorn) && w->anim_frame == 40) {
             w->spirit = 100;
             face_alt_apply(g_cur_slot);
             if (w->bonus_flags & bonus_flags::Bled)

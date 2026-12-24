@@ -1,5 +1,5 @@
-// rv_main_music.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_music.cpp; checked against the
-// machine code only.
+// rv_main_music.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_music.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -7,10 +7,9 @@ namespace revenge {
 
 // N64 0x80003464: returns the signed high byte of the halfword at 0x800482D8 (lhu, then << 16 >> 24), i.e. the s8 at
 // 0x800482D8 sign-extended. The pause menu saves it as the music volume to restore.
-// No Mercy: music_option_volume (0x800181F4). No volume table here: the volume is read straight from the byte
-// 0x800482D8 (sign-extended) instead of MUSIC_OPT_VOLS[MUSIC_OPT].
-s32 music_option_volume() {
-    // 0x800482D8: the music volume byte (high byte of a halfword; what sets it is not traced)
+// No Mercy: music_master_volume_get (0x8000399C). No difference found.
+s32 music_master_volume_get() {
+    // 0x800482D8: the music volume byte (high byte of the halfword music_master_volume_set writes)
     return (s32)(s16)mem_u16(0x800482D8) >> 8;
 }
 
@@ -89,8 +88,9 @@ void rumble_patterns_update(s16 paused) {
 // N64 0x8000E8A0: sets a pad's rumble pattern (0x80075458 + 4 x pad): count (low 7 bits) pulses of `on` frames with
 // `off` frames between, timer 0. With A_SLOT_LOW_HEALTH[pad] set, a count under 2 gets 2 more pulses, else one more
 // pulse and one more frame on and off.
-// No Mercy: rumble_pattern_set (0x80018480). No negative-pad check: a pad of -1 (sfx_play_slot for a CPU slot)
-// writes 0x80075454 and reads A_SLOT_LOW_HEALTH - 1.
+// No Mercy: rumble_pattern_set (0x80018480). No negative-pad check: a pad of -1 would write 0x80075454 and read
+// A_SLOT_LOW_HEALTH - 1. sfx_play_slot skips a slot the CPU controls, so only a slot set up for the CPU
+// (A_SLOT_PAD_IN 0) that a player has taken over since could pass it.
 void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off) {
     s32 p = (s8)pad;
     s32 c = count & 0x7F;
@@ -114,10 +114,11 @@ void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off) {
 }
 
 // N64 0x8000E55C: changes the music track. Tracks 22 and up are ignored; `enabled` false selects track 0. When the
-// track differs from the current one (0x80036748): if the music library reports channel 2 busy
+// track differs from the current one (0x80036748): if the music library reports a song playing
 // (music_songs_playing), the current song is stopped with speed max(fade, 2) and the current track set to 0; otherwise
 // the current track is set and, when the track's file id (0x80030D0C[track]) is > 0, the song file is read to
 // 0x800487F0 and started.
+// No Mercy: music_update (0x80017C64).
 void music_update(s32 track, s32 fade, s32 enabled) {
     if ((u32)(u16)track >= 22) return;
     s32 mask = ((u32)enabled << 24) != 0 ? -1 : 0;  // the enabled byte

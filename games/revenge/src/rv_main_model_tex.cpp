@@ -1,5 +1,5 @@
-// rv_main_model_tex.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_model_tex.cpp; checked against the
-// machine code only.
+// rv_main_model_tex.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_model_tex.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -21,7 +21,7 @@ namespace revenge {
 // - the node count + 1 (21) -> 0x80059D80, node_tree_update over the tree from node 0, arena_crowd_build.
 // No Mercy: arena_build (0x8001B220). Not the same function (paired by name only): the code matches No Mercy's
 // ring_build (0x8001B548) in shape (scenery objects, node 0 kind 6, 4 sides x 3 kind-3 parts turned 90 degrees each),
-// not ring_build.
+// not arena_build.
 void ring_build(s16 count, u8 arena) {
     (void)count;  // a0 is never read
     const u32 kArena = 0x80059D82;   // s16: the ring arena being built
@@ -105,21 +105,21 @@ void ring_build(s16 count, u8 arena) {
     arena_crowd_build();
 }
 
-// N64 0x8000B710: wrestler `slot`'s alternate-look byte (0x800706A4 + slot).
-s8 wrestler_alt_look(s16 slot) {
+// N64 0x8000B710: wrestler `slot`'s torn-mask byte (0x800706A4 + slot).
+s8 torn_mask_loaded(s16 slot) {
     return mem_s8(0x800706A4u + (u32)(s32)slot);
 }
 
-// N64 0x8000B728: when wrestler `slot`'s alternate-look byte (0x800706A4) is set, copies the saved texture pair
+// N64 0x8000B728: when wrestler `slot`'s torn-mask byte (0x800706A4) is set, copies the saved texture pair
 // (0x80070458 + 8 x slot: texture, palette) back into part record 5 (0x80073EB0 + 1012 x slot + 220): the palette,
 // u16 count 0x80073E90[slot] x 8 bytes, into its +28 buffer and 257 x 8 bytes of texture into its +24 buffer; then
 // greys the palette when A_TLUT_GREYSCALE is 1.
-void wrestler_alt_look_apply(s16 slot) {
+void torn_mask_apply(s16 slot) {
     const s32 s = slot;
     if (mem_s8(0x800706A4u + (u32)s) == 0)
         return;
     const u32 part5 = 0x80073F8Cu + 1012u * (u32)s;   // the slot's part record 5
-    const u32 count = 0x80073E90u + 2u * (u32)s;      // s16: the saved palette's length in 8-byte units
+    const u32 count = 0x80073E90u + 2u * (u32)s;      // s16: the palette file's size in bytes, used as 8-byte steps
     {
         u32 from = mem_u32(0x8007045Cu + 8u * (u32)s);  // the saved palette
         u32 to = mem_u32(part5 + 28);
@@ -153,14 +153,15 @@ void wrestler_alt_look_apply(s16 slot) {
 }
 
 // N64 0x8000C1B8: loads the textures of wrestler `slot`'s parts, in two halves (`which` 0: parts 1-12, the
-// head (part 4), part 5 and the alternate-look pair; nonzero: parts 13-19 and part 20).
+// neck (part 4), the head (part 5) and the torn-mask face pair; nonzero: parts 13-19 and the extra head mesh, part 20).
 // - The body texture table: 0x800360F0[kind & 0x7F][0x8007DFBC[slot]], entry costume +22; per part k with
 //   s8 0x80031088[k] = t >= 0: texture_load_bind_recolour(part k, table[t] +4, table[t] +2, slot, k).
-// - which 0: texture_load_bind_recolour(part 4, costume +8, +6, slot, 4); texture_load_bind(part 5, costume +12, +10); costume
-//   +18 nonzero: tex_pair_load(0x80070458 + 8 x slot, costume +20, +18), the slot's alternate-look byte
+// - which 0: texture_load_bind_recolour(part 4, costume +8, +6, slot, 4); texture_load_bind(part 5, costume +12, +10);
+//   costume +18 nonzero: tex_pair_load(0x80070458 + 8 x slot, costume +20, +18), the slot's torn-mask byte
 //   0x800706A4 = 1 and the u16 0x80073E90[slot] = the size of file costume +18; else the byte = 0.
 // - which nonzero: parts 13-19 as above, and each but 15 whose texture file is below 2541 is mirrored
 //   (sprite_flip_x); then costume +4 nonzero: texture_load_bind(part 20, costume +16, +14).
+// No Mercy: model_load_parts (0x80016464). Medium confidence.
 void model_load_parts(s16 slot, s16 which) {
     const s32 s = slot;
     const u32 name = mem_u16(0x8006A2A4 + 2 * (u32)s);
@@ -191,7 +192,7 @@ void model_load_parts(s16 slot, s16 which) {
             tex_pair_load(0x80070458 + 8 * (u32)s, mem_s16(costume + 20), mem_s16(costume + 18));
             u32 info[4];  // sp+24
             file_lookup(info, mem_u16(costume + 18));
-            mem_w8(0x800706A4 + (u32)s, 1);               // the slot's alternate-look byte
+            mem_w8(0x800706A4 + (u32)s, 1);               // the slot's torn-mask byte
             mem_w16(0x80073E90 + 2 * (u32)s, (u16)info[2]);  // the file's size, low 16 bits
         } else {
             mem_w8(0x800706A4 + (u32)s, 0);
@@ -317,6 +318,7 @@ void tex_paint_mask(u32 sprite, u32 mask, u16 colour) {
 // N64 0x8000C784: paints the blood masks onto wrestler `slot`'s textures, unless blood is off (u8 0x8007EF30
 // nonzero): part 5 with mask 0x8003090C, part 4 with 0x80030A0C, part 3 with 0x80030C0C when the slot's body
 // byte 0x80070450 has bit 0x80, else 0x80030B0C; colour 0xF801 (red).
+// No Mercy: blood_stamp_apply (0x8001A6AC). Medium confidence.
 void blood_apply(s16 slot) {
     if (mem_u8(0x8007EF30) != 0)  // u8: blood off
         return;
@@ -333,6 +335,7 @@ void blood_apply(s16 slot) {
 // N64 0x8000C848: paints colour `colour_index` (u16 0x80070B14[colour_index]) into the masks of wrestler `slot`'s
 // part records 5, 4 and 3 (0x80073EB0 + 1012 x slot + 44 x part) with tex_paint_mask: masks 0x8003090C,
 // 0x80030A0C, and for part 3 0x80030C0C when bit 0x80 of byte 0x80070450[slot] is set, else 0x80030B0C.
+// No Mercy: texture_stamp_by_class (0x8001A7B0). Medium confidence.
 void wrestler_masks_paint_colour(s16 slot, s16 colour_index) {
     const u32 colour = mem_u16(0x80070B14u + (u32)((s32)colour_index * 2));
     const u32 parts = 1012u * (u32)(s32)slot;

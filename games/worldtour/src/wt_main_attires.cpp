@@ -1,4 +1,5 @@
-// wt_main_attires.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_attires.cpp; checked against the
+// wt_main_attires.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_attires.cpp; checked
+// against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -8,8 +9,9 @@ namespace wt {
 // N64 0x80007AC0: loads a texture file and a palette file into heap buffers owned by obj: for a nonzero id, file_lookup
 // gives the file's size (info +8), heap_alloc that much, store the buffer at obj +0 (texture) / +4 (palette), and
 // file_read it there. file_lookup and file_read use separate 16-byte stack records (sp+64 / sp+48, and sp+32).
-// No Mercy: texts_init (0x8000A4DC). Not the same function (that one loads No Mercy's glyph sets and text tables);
-// decompiled from the asm alone.
+// No Mercy: tex_pair_load (0x8000F944). Here a buffer already at obj is not reused or freed, and the sizes have no
+// minimum (No Mercy: at least 2056 / 32 bytes).
+// Revenge: tex_pair_load (0x8000670C).
 void tex_pal_load(u32 obj, s16 tex_file, s16 pal_file) {
     u32 io[4];  // sp+32: file_read's record, shared by both loads
     if (tex_file != 0) {
@@ -37,6 +39,7 @@ void tex_pal_load(u32 obj, s16 tex_file, s16 pal_file) {
 // - Clears word 0 (the buffer pointer) of every pool record.
 // - Clears words +128 and +132 of the first 8 136-byte records of the static buffer (only 1088 of its 2176 bytes).
 // - Clears u32 0x80062074.
+// Revenge: texts_init (0x8002AA28).
 void texts_init() {
     mem_w32(0x80062070, heap_alloc(3072));  // u32: text pool (128 x 24-byte records)
     mem_w32(0x80062078, heap_alloc(2176));  // u32: static text buffer
@@ -95,6 +98,7 @@ s32 roster_group_find(s32 id) {
 
 // N64 0x800293AC: the record for `id`: the pointer found by roster_group_find (list = bits 8+, index = low byte), or
 // the default record at 0x8003734C when the id is not found.
+// Revenge: roster_wrestler_index (0x8002B5AC). Medium confidence.
 u32 roster_record(s32 id) {
     s32 found = roster_group_find(id);
     if (found < 0)
@@ -105,12 +109,14 @@ u32 roster_record(s32 id) {
 
 // N64 0x80029544: the name text (+8 word) of the record for `roster` (roster_record). `costume` is stored to the
 // caller's argument area and not used.
+// Revenge: attire_get (0x8002AD04). Medium confidence.
 u32 roster_name_text(s32 roster, u32 costume) {
     (void)costume;
     return mem_u32(roster_record(roster) + 8);
 }
 
 // N64 0x80029568: same code as roster_name_text: the +8 word of the record for `roster`; `extra` is not used.
+// Revenge: attire_short_name (0x8002AD34). Medium confidence.
 u32 roster_name_text_b(u32 roster, u32 extra) {
     (void)extra;
     return mem_u32(roster_record((s32)roster) + 8);

@@ -16,6 +16,9 @@ if(Python3_FOUND)
   # replays/symbols.csv, decomp-dj's symbol map, must be what tools/decomp/gen_dj_symbols.py makes from symbols/.
   add_test(NAME nm_dj_symbols COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_dj_symbols.py --game nomercy --check)
   add_test(NAME nm_enums_header COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_enums.py --game nomercy --check)
+  add_test(NAME nm_state_ids COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/gen_states.py --game nomercy --check)
+  # every decompiled function has its symbol-file name (tools/decomp/name_check.py)
+  add_test(NAME nm_names COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/name_check.py --game nomercy --check)
   # STATUS.md must be what tools/decomp/status_md.py makes from the symbol files and the C++ tree.
   add_test(NAME nm_status COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/decomp/status_md.py --game nomercy --check)
 endif()

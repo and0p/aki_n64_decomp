@@ -4,7 +4,7 @@
 
 namespace vpw2 {
 
-// N64 0x800E8AAC: builds the results layer:
+// N64 0x800E8AAC: builds the match's 2D text layer:
 // - texts_init(1): the glyph sets and text tables. Node 0x801588F0 (kind 5, at the origin) attached and in the
 //   draw list.
 // - Its matrix a 480 x 240 screen (guOrthoF 0..480, 0..240, -1..10 under a view from (0, 240, -1) toward
@@ -20,7 +20,7 @@ void text_layer_build() {
     node_attach_display(0x801588F0, 0);
     draw_list_add_unique(0x801588F0);
     f32 proj[16], view[16], view_proj[16];
-    mtx_mul4(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+    mtx_ortho(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
     mtx_mul(view, proj, view_proj);  // the original writes the product straight into the node's matrix (node + 156)
     for (u32 i = 0; i < 16; i++)
@@ -62,7 +62,7 @@ void text_layer_build() {
 // No Mercy: banner_text_draw (0x800DB6C0).
 // - The text-only name is 5 (No Mercy 0x2000); the landing sound is 1037 (No Mercy 137).
 // - The panel's six commands are written inline where No Mercy calls hud_quad_dl (same commands).
-void results_page_text(u32 *dl) {
+void banner_text_draw(u32 *dl) {
     u32 list_pos;
     if (mem_s16(A_BANNER_NAME) < 0) {  // no name: close the panel
         s32 half_width = mem_s16(0x80151798);  // the panel's half-width (No Mercy's 0x80144818)
@@ -146,10 +146,10 @@ void results_page_text(u32 *dl) {
 // - While marked drawn it only hides the node when the HUD is hidden.
 // - Then clears 0x8003EFB0. Returns 0.
 // No Mercy: text_layer_draw (0x800DBD40). text_layer_b_draw is written inline here (same behaviour).
-s32 results_page_draw() {
+s32 text_layer_draw() {
     if (mem_u16(A_TEXT_LAYER_DRAWN) == 0) {
         u32 list_pos = A_TEXT_LAYER_LISTS + ((u32)mem_u8(0x8015179A) << 11);
-        results_page_text(&list_pos);
+        banner_text_draw(&list_pos);
         if (mem_s16(A_TEXT_B_SHOW) >= 0) {  // the second record is on (No Mercy's text_layer_b_draw)
             u32 text_pos = list_pos;
             mem_w16(A_TEXT_LAYER_DRAWN, 1);  // the layer is drawn

@@ -29,7 +29,7 @@ enum Id : u16 {
     CUp = 8,         // C-up
     CDown = 4,       // C-down (run)
     CLeft = 2,       // C-left
-    CRight = 1,      // C-right (switch opponent / tag)
+    CRight = 1,      // C-right (switch opponent)
 };
 }  // namespace btn
 
@@ -178,7 +178,7 @@ enum Id : u16 {
 // (0x800F16E2, s8, read as u8: phases 0-7); cleared before the match (wt_main_appearance.cpp); most phases
 // move on by + 1. Eight phases where Revenge has five: World Tour adds the intro wait (2), the tag apron
 // wait (3) and the pre-fight wait (4). match.toml's MatchPhase enum (INIT, INTRO_WAIT, ENTRANCE,
-// PRE_BELL_WAIT_P2, PRE_BELL, FIGHT, DECIDED, POST_MATCH) is the older reading of this set; names below
+// TAG_APRON_WAIT, FIGHT_WAIT, FIGHT, DECIDED, POST_MATCH) is the older reading of this set; names below
 // follow Revenge's where the phase is Revenge's.
 namespace match_phase {
 enum Id : s8 {
@@ -207,7 +207,7 @@ enum Id : s16 {
 // index into the u32 palette table 0x800E64F0, -1 not drawn (hud_text_dl wt_hud_draw.cpp). Used with these
 // meanings by the pause menu (A_PAUSE_TEXTS, A_PAUSE_BUTTON_HELP, A_PAUSE_PLAYER_TEXTS: pause_menu_sprites
 // / pause_menu_update) and the name plates (A_BANNER_PAGES: hud_names_init, hud_names_show,
-// results_page_text). Colours not decoded; names from what the pause menu shows with them. No Revenge
+// banner_text_draw). Colours not decoded; names from what the pause menu shows with them. No Revenge
 // namespace.
 namespace text_palette {
 enum Id : s16 {
@@ -219,7 +219,7 @@ enum Id : s16 {
 }  // namespace text_palette
 
 // Sentinel of A_BANNER_NAME (0x800F0130, s16): the slot whose name-plate page is shown, 0-3, or -1. World
-// Tour has only None (no Released: hud_names_show stores the page directly and results_page_text never
+// Tour has only None (no Released: hud_names_show stores the page directly and banner_text_draw never
 // drops it). As Revenge / VPW2 banner_name::None.
 namespace banner_name {
 enum Id : s16 {
@@ -244,29 +244,29 @@ enum Id : s16 {
 // Wrestler.flags_hi (+0x18, u32): the high word of World Tour's 64-bit flag pair (flags_hi / flags_lo; the
 // asm tests and ors both words with u64 masks whose other half is often 0). Revenge's flags_hi (+0x20) by
 // role, with other bit values; several Revenge flags_hi roles live in World Tour's flags_lo instead (face
-// the opponent 0x10000000, bleeding 0x40000000, TEAM_B 0x20000000). wrestler_update copies the tag
+// the opponent 0x10000000, bleeding 0x40000000, team A 0x20000000). wrestler_update copies the tag
 // partner's flags_hi into partner_flags[0] (+0x348; flags_lo into [1]), then clears 0x00440F1C every frame
 // (flags_hi &= 0xFFBBF0E3: Busy, 0x8, Aerial, DamageExchanged, Airborne, HeadLook, InHold, AtCornerPost,
 // InIntro) and sets Busy once the winner is decided (g_match_flags 0x40). wrestler_set_state clears 0x42
 // (PushingDazed, RunStrikeCamera) as Revenge's clears 0x108, but sets no bit. match_init_wrestlers zeroes
-// the word and sets AltLook from the results byte. partner_flags[0] is a plain copy of the partner's
+// the word and sets MaskTorn from the results byte. partner_flags[0] is a plain copy of the partner's
 // flags_hi, so it uses this namespace (as in Revenge / No Mercy).
 namespace flags_hi {
 enum Bits : u32 {
     PushingDazed = 0x2,           // Walking into a dazed opponent: walk_step pushes both.
     Busy = 0x4,                   // In an action that is not free: set inside the animation's busy window (wrestler_tick, busy_start..busy_end), once the winner is decided, on both sides of a paired move / tag exchange, and by many scripted steps. Per frame.
     Aerial = 0x10,                // Up on or diving off the turnbuckle: the perch steps (with HeadLook / AtCornerPost, |= 0x40410 / 0x40010) and the dive. Per frame.
-    CounterClockwise = 0x20,      // Direction along the apron / round the ring is counter-clockwise; wrestler_from_behind_flags also sets it when the angle to the other wrestler is negative.
+    CounterClockwise = 0x20,      // Direction along the apron / round the ring is counter-clockwise; hit_side_check also sets it when the angle to the other wrestler is negative.
     RunStrikeCamera = 0x40,       // This wrestler's running attack (state 7) claimed the camera shot; one wrestler at a time; cleared on every state change.
     FromTaunt = 0x80,             // The strike / grapple attempt was started from a taunt (state 0x16 / 0x17): the current animation plays out before walking / turning.
     DamageExchanged = 0x100,      // A move's damage was applied with this wrestler on either side this frame. Per frame.
     Airborne = 0x200,             // In the air during a dive (until anim_player +9): left out of wrestler_dist_list. Per frame.
     HeadLook = 0x400,             // Head-look lean toward the opponent is active this frame (standing, blocking, the perch). Per frame.
-    InHold = 0x800,               // Either side of a pin, ground hold, carry or rear lift (World Tour has one bit where Revenge has Holding 0x2000 / Held 0x4000); a partner in one lets the illegal man come in. Excluded by hit_candidates kind 0. Per frame.
-    GiveUpArmed = 0x1000,         // Set on the held wrestler when it escapes a hold in the ring; the submission give-up test (targeted region condition <= 0) requires it.
+    InHold = 0x800,               // Either side of a pin, ground hold, carry or rear hold (World Tour has one bit where Revenge has Holding 0x2000 / Held 0x4000); a partner in one lets the illegal man come in. Excluded by hit_candidates kind 0. Per frame.
+    GiveUpArmed = 0x1000,         // Set on the held wrestler when it escapes a hold in the ring, or its escape count runs out there while the stick is pushed (the count is then held at 1); the submission give-up test (targeted region condition <= 0) requires it.
     HoldingWeapon = 0x2000,       // Holding a weapon.
     OneHandedWeapon = 0x4000,     // The held weapon is one of the one-handed types (here types 0-1).
-    AltLook = 0x8000,             // The wrestler's alternate look is on (the World Tour decomp comments call it the power-out): set once in a ground hold whose move has flag 0x8000 on a wrestler with header trait 0x1000000 (with chance_roll 14 on a worn-out region); state 0x00 calls model_alt_look_apply(slot) with it; kept into the next match through the results byte (+6 bit 0x02).
+    MaskTorn = 0x8000,            // The wrestler's mask is torn (for the two Stings: the face paint rubbed off): set once in a ground hold whose move has flag 0x8000 on a wrestler with header trait 0x1000000 (with chance_roll 14 on a worn-out region); state 0x00 calls torn_mask_apply(slot) with it; kept into the next match through the results byte (+6 bit 0x02).
     OutOfPlace = 0x10000,         // Illegal tag man who may not act and is not on the apron in one of his team's zones: the slot's frame counter (0x800F1D40) counts while it is set.
     OutOfPlaceTooLong = 0x20000,  // The out-of-place count reached 211 frames: the stand-flags check returns it and the illegal man is sent back.
     AtCornerPost = 0x40000,       // At a corner post: perched on the turnbuckle (with Aerial) or the tag partner waiting at his apron corner. Per frame.
@@ -275,7 +275,7 @@ enum Bits : u32 {
     StrikeFromA = 0x200000,       // The strike was started with A by a wrestler who does not grapple (header trait 0x2): the strike states use move 5 / 4 instead of 123 / 122, and the get-up counts A.
     InIntro = 0x400000,           // In the match-start intro (state 0x00 or the intro pose 0x74): ai_update does not run the AI mode. Per frame.
     FromCrouch = 0x1000000,       // The ground grapple / cover was started straight from the get-up crouch (state 0x3B step 3): the approach plays the other animation.
-    StayDown = 0x2000000,         // Rolled on a knockdown (chance_roll kind 8, not once the winner is decided): the wrestler stays down (3052 / 3053) instead of the normal lie.
+    GetUpDazed = 0x2000000,       // Rolled on a knockdown (chance_roll kind 8, not once the winner is decided): the wrestler does not wait lying but gets up at once (3052, 3053 face down; both end in pose 3) into Dazed (0x29), where the time down counts on.
 };
 }  // namespace flags_hi
 
@@ -293,7 +293,7 @@ enum Bits : u32 {
 // and FaceOpponent / TeamA / Bled are Revenge flags_hi bits.
 namespace flags_lo {
 enum Bits : u32 {
-    CpuControlled = 0x1,        // Driven by the AI (ai_think fills its inputs); set by match init from the per-slot CPU mask by match type (0x800E7508) and for a tag teammate sharing its partner's pad; tag swaps move it between partners when they differ; picks whom the end screen follows.
+    CpuControlled = 0x1,        // Driven by the AI (ai_update fills its inputs); set by match init from the per-slot CPU mask by match type (0x800E7508) and for a tag teammate sharing its partner's pad; tag swaps move it between partners when they differ; picks whom the end screen follows.
     Legal = 0x2,                // In play: every fighter in singles / everyone-for-themselves, the legal man of a tag team; pins and submissions count only between legal men in a team match, only a legal man is counted out there, the tag moves it to the partner; a fall's loser loses it.
     InRing = 0x4,               // In the ring.
     OnApron = 0x8,              // On the apron.
@@ -302,7 +302,7 @@ enum Bits : u32 {
     Submitted = 0x20,           // Gave up to a hold: set on the held wrestler (singles or both Legal, not already Out) in a submission; match_tick's match_check_finish_flags(0, 0x20) takes (clears) it and records the fall with result 0x1000.
     Tko = 0x40,                 // Technical knockout: set at the end of the TKO stagger's knocked-out animation (step 5); match_check_finish_flags(0, 0x40) takes it and records the fall with result 0x8000.
     WonFall = 0x80,             // Won the latest fall: cleared on all four at each fall and set on the winners (and, in a team match, on the first winner's partner by the end-screen pick); with the match decided (g_match_flags 0x40) the winner gets up at once and poses.
-    Out = 0x100,                // Out of the fall: has lost a fall (match_record_fall marks the losers); skipped by the count-out, the pin count and match_end's team sort; a downed loser stays down.
+    Out = 0x100,                // Out of the fall: has lost a fall (match_record_fall marks the losers); skipped by the count-out, the pin count and match_result's team sort; a downed loser stays down.
     OutSettled = 0x200,         // Set once an Out wrestler has gone down (the lying state's step 1) or stood (the stand state); Out without it is a fall just lost (no move_aftermath_check; the pin attacker's state_flags 0x8 test).
     PinCount = 0x400,           // Being pinned in a pin the referee counts: set by the pin defender in singles or when both are Legal and it is not Out, cleared when the pin ends; referee_count_tick picks and counts the slot that has it.
     SpiritEmpty = 0x800,        // Spirit hit 0: the empty-meter mode; spirit_update sets it at spirit 0 or less, counts its 300-frame timer, then clears it with spirit 50.
@@ -316,10 +316,10 @@ enum Bits : u32 {
     MoveReversal = 0x80000,     // The defender reverses this move: set by strike_combo_reversal (chance_roll kind 1 passed, or debug Z) and by grapple_check_reversal (with LockupReversal, for hold / corner moves), with the reversal move started in the attacker's slot; cleared with ReversalState. Some states also use the bit as a step-local request while no move pair runs: the run's stop (run_start clears it), the turnbuckle perch's climb-down, the tag reach's R cancel.
     LockupReversal = 0x100000,  // The defender's lock-up reversal roll passed (CAN_REVERSE); grapple_check_reversal then plays the reversal of the attacker's grapple.
     ReversalTried = 0x200000,   // The defender has had its one reversal try (lock-up or strike combo); set after any try, pass or fail.
-    ReversalState = 0x3C0000,   // Group: the four reversal bits, cleared whole (flags_lo &= 0xFFC3FFFF) when a lock-up / move pair starts or ends. move_aftermath's end clears only 0x1C0000 (not ReversalTried).
+    ReversalState = 0x3C0000,   // Group: the four reversal bits, cleared whole (flags_lo &= 0xFFC3FFFF) when a lock-up / move pair starts or ends. move_chain_check clears only 0x1C0000 (not ReversalTried).
     AnimEnded = 0x400000,       // The current animation has ended (anim_frames_left <= 0): wrestlers_animate clears it on every loaded wrestler each frame and sets it when the animation is at its end. No reader in games/worldtour/src.
     FromBehind = 0x800000,      // The other wrestler is behind this one (BACK_HIT): set by the hit-side / facing checks and the run-into collision when this one was facing away (cleared first); picks the from-behind hit reactions, dive and block outcomes; copied to a carrier.
-    RunAgain = 0x1000000,       // Run the new state (and the CPU's AI) again this frame: wrestler_set_state_now_rerun and ai_set_mode set it, wrestler_set_state clears it, wrestler_update clears it every frame; wrestler_tick and wrestlers_update_all's pass 3 repeat while it is set.
+    RunAgain = 0x1000000,       // Run the new state (and the CPU's AI) again this frame: wrestler_set_state_now and ai_set_mode_now set it, wrestler_set_state clears it, wrestler_update clears it every frame; wrestler_tick and wrestlers_update_all's pass 3 repeat while it is set.
     Updated = 0x2000000,        // Already updated this frame: wrestlers_update_all clears it on all four, wrestler_tick sets it when a wrestler's frame is done, and the passes skip wrestlers that have it; a paired-move start sets it with PairLeader on the leader (0x06000000) and alone on the other side.
     PairLeader = 0x4000000,     // Leads a paired move: wrestlers_update_all's pass 1 updates it first, then its pair_slot / pair_slot2; cleared with pair_slot -1 when the move ends; the reversal hands it to the defender.
     FaceOpponent = 0x10000000,  // Keep turning toward the opponent (341 a frame) after the frame's updates: set as wrestler_turn_toward's on-arrival flag by walk / turn steps; cleared every frame by wrestler_update.
@@ -330,7 +330,7 @@ enum Bits : u32 {
 
 // Wrestler.flags78 (+0x24, u32; Revenge +0x2C, No Mercy +0x78): grapple and situation bits of the current
 // grapple, cleared and set by the attempt (state_3D_grapple_attempt_body), grapple_attempt_start_anim,
-// grapple_attempt_resolve and grapple_start_pair and copied to the defender; also the whip, double-team,
+// grapple_attempt_resolve and grapple_lock and copied to the defender; also the whip, double-team,
 // floor-grapple, lock-up-struggle and strike-combo kinds. Same bit set as Revenge minus FromCrouch /
 // Running / CatchInPlace, packed lower: from Rear up the bits sit at other places (Rear 0x8, Lockup 0x80,
 // FromApron 0x2000, ...).
@@ -397,7 +397,7 @@ enum Bits : u16 {
     ToCorner = 0x8,                // The run (or the whip) is headed into a ring corner (dir is the corner).
     OutsideDiagonal = 0x10,        // A diagonal d-pad run started on the floor: its angle comes from the corner-out angle table (0x800E7050).
     Whipped = 0x20,                // Running because of an Irish whip (also set by the hop-over's 0xE0).
-    AfterHop = 0x40,               // Set by the hop over a ducking wrestler (state 0x19, with 0xE0) and kept into the run until the rope-rebound relaunch: no rope reversal, no corner reversal try, no post / barrier counter, treated like a whipped run at a corner, passes its pair_other.
+    AfterHop = 0x40,               // Set by the hop over a ducking wrestler (state 0x19, with 0xE0) and kept into the run until the rope-rebound relaunch: no rope reversal, no corner reversal try, no ring side / barrier counter, treated like a whipped run at a corner, passes its pair_other.
     Hopping = 0x80,                // During the hop-over itself (state 0x19); with AfterHop at the ropes it allows the knock over the top rope (0x56).
     RopeReversal = 0x100,          // The whipped runner reversed at the ropes with A (first 3 frames of the first rebound, chance_roll 3): the relaunch takes the normal run path, clearing Whipped.
     CornerReversalTried = 0x200,   // The whipped runner's whip-into-corner reversal try (A / B / L / R 75-175 from the corner point) was used, won or lost: no second try.
@@ -414,7 +414,7 @@ enum Bits : u8 {
     DownedTargetDive = 0x2,  // A dive at a lying target (moves 167-169, 171).
     HitStanding = 0x4,       // A DownedTargetDive landed on a wrestler not lying (flags_lo 0x10000 clear).
     Landed = 0x8,            // The dive hit someone.
-    TargetKeptDown = 0x10,   // The lying target stays down for this diver.
+    TargetKeptDown = 0x10,   // The lying target waited for this diver (wait_for_diver) and rolls clear: the dive fails (state 0x5D step 3).
     BrokeUpPair = 0x20,      // The DownedTargetDive landed on a pin / hold pair (states 0x31-0x38) and broke it up.
 };
 }  // namespace flags_ea
@@ -434,25 +434,26 @@ enum Bits : u8 {
 };
 }  // namespace tko_flags
 
-// Wrestler.state_flags (+0x350, u16; Revenge +0x360): per-state bits, zeroed by wrestler_reset /
-// wrestler_set_state*. Names cover the meaning shared by the pin / hold family: attacker states 0x31
+// Wrestler.state_flags (+0x350, u16; Revenge +0x360): per-state bits, zeroed by wrestler_set_state and the
+// functions that call it. Names cover the meaning shared by the pin / hold family: attacker states 0x31
 // PinAttacker, 0x37 PinFromMoveAttacker (same body), 0x35 GroundHoldAttacker (the word lives on the
 // attacker; the defenders 0x32 / 0x38 / 0x36 read it through g_cur_opponent), plus BrokenUp set by
-// dive_land_hit / state_5D / strike_land-type break-ups. Every other state (pick-up, cover, lock-up 0x3E /
-// 0x3F, follow-up walk 0x46 / 0x47, carry, run into post 0x10 / 0x11, dazed 0x29, ...) reuses the low bits
-// for its own purposes; those uses stay hex, as in Revenge. No Released (0x40) here.
+// dive_land_hit / state_5D_turnbuckle_dive_moves256_and257 / strike_land-type break-ups. Every other state
+// (pick-up, cover, lock-up 0x3E / 0x3F, follow-up walk 0x46 / 0x47, carry, run into post 0x10 / 0x11,
+// dazed 0x29, ...) reuses the low bits for its own purposes; those uses stay hex, as in Revenge. No
+// Released (0x40) here.
 namespace state_flags {
 enum Bits : u16 {
-    LetGo = 0x1,           // The pin / hold attacker let go (R pressed, or the winner already decided, g_match_flags 0x40) before any other outcome; end animation + 2.
-    Escaped = 0x2,         // The defender kicked out / broke out (escape below 0): set on the attacker.
-    RopeBreak = 0x4,       // Rope break: the pair at the bounds under rule 0x02 off the floor (in a hold also the move's RopeBreakAllowed 0x200).
-    Defeated = 0x8,        // The defender lost: in a pin the defender is out (flags_lo 0x100 without 0x200), in a hold it gave up; end animation + 4 / + 5.
-    BrokenUp = 0x10,       // A third wrestler broke the pin / hold up (dive, strike), or the debug Z; end animation + 6 / + 7, and it ends the attacker's animation at once.
-    Outcome = 0x1F,        // Group LetGo|Escaped|RopeBreak|Defeated|BrokenUp: the pin has been decided (tested whole).
-    Ending = 0x20,         // The attacker has started its end animation; the defender follows it.
-    StickPushed = 0x100,   // The ground-hold attacker is pushing the stick (g_cur_far) this frame; while set the held wrestler's give-up / power-out checks and the first-damage give-up are skipped.
-    HeldPowersUp = 0x200,  // The held wrestler powered out of the hold (header trait 0x1000000, holder move PowerOutAllowed 0x8000, region at or below 0, chance_roll 14, flags_hi 0x8000 once): ends the hold like a give-up (+ 4 / + 5); at once the held wrestler gets 100 spirit and model_alt_look_apply.
-    HoldOutcome = 0x21F,   // Group Outcome|HeldPowersUp: the ground hold has been decided (tested whole in the hold states).
+    LetGo = 0x1,          // The pin / hold attacker let go (R pressed, or the winner already decided, g_match_flags 0x40) before any other outcome; end animation + 2.
+    Escaped = 0x2,        // The defender kicked out / broke out (escape below 0): set on the attacker.
+    RopeBreak = 0x4,      // Rope break: the pair at the bounds under rule 0x02 off the floor (in a hold also the move's RopeBreakAllowed 0x200).
+    Defeated = 0x8,       // The defender lost: in a pin the defender is out (flags_lo 0x100 without 0x200), in a hold it gave up; end animation + 4 / + 5.
+    BrokenUp = 0x10,      // A third wrestler broke the pin / hold up (dive, strike), or the debug Z; end animation + 6 / + 7, and it ends the attacker's animation at once.
+    Outcome = 0x1F,       // Group LetGo|Escaped|RopeBreak|Defeated|BrokenUp: the pin has been decided (tested whole).
+    Ending = 0x20,        // The attacker has started its end animation; the defender follows it.
+    StickPushed = 0x100,  // The ground-hold attacker is pushing the stick (g_cur_far) this frame; while set the held wrestler's give-up / torn-mask checks and the first-damage give-up are skipped.
+    MaskTorn = 0x200,     // The hold tore the held wrestler's mask, or rubbed off Sting's face paint (header trait 0x1000000, holder move MayTearMask 0x8000, region at or below 0, chance_roll 14, flags_hi 0x8000 once): ends the hold like a give-up (+ 4 / + 5); at once the held wrestler gets 100 spirit and torn_mask_apply.
+    HoldOutcome = 0x21F,  // Group Outcome|MaskTorn: the ground hold has been decided (tested whole in the hold states).
 };
 }  // namespace state_flags
 
@@ -468,7 +469,7 @@ enum Bits : u32 {
     AttackerStaysDown = 0x2,      // The ground-hold attacker ends in wrestler_settle_pose (its end pose, lying) instead of the settle state 0x27.
     DefenderStaysDown = 0x4,      // The pin / hold defender ends in wrestler_settle_pose (stays in its end pose) instead of the get-up settle (flags_hi 0x80000, state 0x27).
     DiveTurnedAbout = 0x10,       // Turnbuckle dives 0x5D-0x61: the dive's aim is turned about (+2048), a backward dive.
-    DiveSelfDamage = 0x20,        // A dive onto a lying target that keeps it down: the diver plays the move's part 2 and step 6 (generic move 36 damaging the diver, then wrestler_settle_pose) instead of part 3 and dive_crash; the target's reaction is 3240 instead of 3241.
+    DiveSelfDamage = 0x20,        // A dive onto a lying target that waited for it (flags_ea 0x10) and rolls clear: the diver plays the move's part 2 and step 6 (generic move 36 damaging the diver, then wrestler_settle_pose) instead of part 3 and dive_crash; the target's reaction is 3240 instead of 3241.
     DiveReaction2 = 0x80,         // A dive hit (moves 166 / 170 / 175-178 / 180) knocks down with the second reaction: hit_flags 0x1000000 and 3312 instead of 0x800000 and 3303.
     Submission = 0x100,           // A ground hold that can make the held wrestler give up (rule 0x10, or rule 0x08 on the first damage), with the count HUD shown and the end cue.
     RopeBreakAllowed = 0x200,     // The ground hold is broken at the ropes (rule 0x02, not on the floor).
@@ -476,7 +477,7 @@ enum Bits : u32 {
     WalkToCorner = 0x2000,        // The move needs another place and the pair walks to a corner (else, with 0x1000, to the ropes of the side ahead) in states 0x46 / 0x47.
     NeedsWalk = 0x3000,           // Group: the move needs another place (to the ropes 0x1000 or a corner WalkToCorner): in the ring the pair walks there first (0x46 / 0x47), elsewhere move + 5 is used instead.
     ChainToGround = 0x3C00,       // Group: at the move's end it continues into a pin (IntoPin) or a ground hold (the other bits), taking anim_end_height and the end_value link.
-    PowerOutAllowed = 0x8000,     // The held wrestler (header trait 0x1000000) may power out of this hold (HeldPowersUp).
+    MayTearMask = 0x8000,         // This hold may tear the held wrestler's mask (header trait 0x1000000; state_flags MaskTorn).
     WalkAtRunSpeed = 0x20000,     // The follow-up walk (state 0x46) moves at walk_speed kind 2 (run speed) instead of kind 0.
     WalkTurnedRound = 0x40000,    // The follow-up walk heads the other way: dir is the side / corner behind (+2), the corner angle turned by 2048.
     DefenderArrives = 0x80000,    // The follow-up walk's arrival test (and the tighter 4.0 bounds scale) is done by the defender's state 0x47 instead of the attacker's 0x46.
@@ -494,7 +495,7 @@ enum Bits : u32 {
 namespace ai_flags {
 enum Bits : u32 {
     ModeBits = 0x7,            // The current mode's table flags: cleared whole on every mode change, then the table entry's u16 +4 ORed in.
-    UseLearntTiming = 0x2,     // A mode bit: mode 6 (strong strike) and mode 7 compare the CPU's learnt strike counts (g_strike_learn) before adding the d-pad, instead of a 50% roll.
+    UseLearntTiming = 0x2,     // A mode bit: mode 6 (strong strike) and mode 7 compare the learnt hit frames of the CPU's two strikes (A_AI_MOVE_REACH, +4 of each record) before adding the d-pad, instead of a 50% roll.
     RingVsRing = 0x10000,      // Where-class: the CPU and the opponent both in the ring.
     RingVsApron = 0x20000,     // Where-class: the CPU in the ring, the opponent on the apron.
     RingVsFloor = 0x40000,     // Where-class: the CPU in the ring, the opponent on the floor.
@@ -524,7 +525,7 @@ namespace hit_flags {
 enum Bits : u32 {
     Weak = 0x1,                        // the plain A / B strike (state 0x1D Strike); picks the tap-strike reaction tables (A_TAP_REACTION_WEIGHTS by hits in a row, 0x800E7A14 / 0x800E7A3C / 0x800E7A64 by situation); on the apron rolls ApronFall (701) or OffApron
     Strong = 0x2,                      // the strong strike (state 0x1E); with WeaponSwing picks the 0x202 tables; with AtRunner / WeaponSwing (0x206) shifts the weighted outcome one up and on the apron knocks off (OffApron)
-    AtRunner = 0x4,                    // the strike at a returning whipped runner (state 0x1F); its own reaction tables (0x800E7A0C / 0x800E7A34 / 0x800E7A5C / 0x800E7A8C)
+    AtRunner = 0x4,                    // the strike at a running opponent, whipped or not (state 0x1F); its own reaction tables (0x800E7A0C / 0x800E7A34 / 0x800E7A5C / 0x800E7A8C)
     ShoulderBlock = 0x8,               // the running strike (state 0x07, any move but 128) and the corner rebound strike (state 0x15); from the front it gets RunningStrikeFront; forced knockdown (0x118); on the apron OffApronByRunner
     RunningAtWhippedOrSlumped = 0x10,  // the running strike move 128 (state 0x07), picked when the opponent is a whipped runner or slumped in the corner (state 0x13); with CornerSlumped it gives CornerRunHit
     ApronIntoRing = 0x20,              // a strike from the apron into the ring (state 0x1A)
@@ -536,12 +537,12 @@ enum Bits : u32 {
     FromBehind = 0x800,                // hit from behind (hit_side_check's flags_lo 0x800000 BACK_HIT): + 1 on the reaction animation (when no 0x4F0000 outcome), the from-behind falls in state 0x56 (3041 / 3038), facing the ropes for knockdown_dir_from_zone and the tag code's side angle; run_step stores it alone for a runner pushed into the ropes after the hop
     CornerSlumped = 0x1000,            // added by strike_land: the defender was slumped in the corner (state 0x13 at step 3); alone it gives CornerKnockdown, with RunningAtWhippedOrSlumped CornerRunHit
     MoveReaction = 0x2000,             // the weighted reaction pick 0: state 0x24 plays the reaction animation by the attacker's move_params[15] (3276 / 3278 / 3280 / 3282 / 3323 / 3284 for 0-5)
-    KnockedBack = 0x4000,              // the weighted reaction pick 1 (the stagger): state 0x24 plays 3286 / 3288 / 3290 by the reaction-kind bits; in step 1, pushed into the ropes before frame 11 it goes over (0x56), into a corner ahead it slumps (0x13); state 0x56 picks 3041 / 3042; the AI situation 11; the dives 167-169 / 171 / 179 set it
+    KnockedBack = 0x4000,              // the weighted reaction pick 1 (the stagger): state 0x24 plays 3286 / 3288 / 3290 by the reaction-kind bits; in step 1, pushed into the ropes before frame 11 it goes over (0x56), into a corner behind it, it slumps (0x13); state 0x56 picks 3041 / 3042; the AI situation 11; the dives 167-169 / 171 / 179 set it
     KnockedDown = 0x8000,              // the weighted reaction pick 2, and the forced knockdown of ShoulderBlock / RunningAtWhippedOrSlumped / GetupAttack (0x118) and the listed dive moves: state 0x24 plays 3297 / 3299 / 3301 by the reaction-kind bits (+ 6 under 192 effective health)
     RunningStrikeFront = 0x10000,      // the running strike (ShoulderBlock) from the front: state 0x24 plays move_params[21] + 3309
     CornerRunHit = 0x20000,            // RunningAtWhippedOrSlumped (move 128) hit a defender slumped in the corner: state 0x24 plays 3006 and skips the bounds / rope checks in step 1
     CornerKnockdown = 0x40000,         // knocked out of the corner slump (CornerSlumped alone, or a whipped runner into a slumped wrestler): state 0x24 plays 3004 and skips the step-1 bounds
-    ApronFall = 0x80000,               // hit on the apron and falls on it: state 0x24 faces it along its side (A_SIDE_IN_ANGLES by ring_zone) and plays 3380 (mode 2)
+    ApronFall = 0x80000,               // hit on the apron and falls on it: state 0x24 turns it to face the ring (A_SIDE_IN_ANGLES by ring_zone) and plays 3380 (mode 2)
     OffApron = 0x100000,               // hit on the apron and knocked off it to the floor: state 0x24 goes straight to 0x56, which plays 3388
     OffApronByRunner = 0x200000,       // knocked off the apron by a running strike (ShoulderBlock / RunningAtWhippedOrSlumped), an apron strike's failed roll, or a runner passing along the apron: state 0x24 -> 0x56, which plays 3381
     Reaction01 = 0x800000,             // the attacker's reaction kind (move_params[15]) 0 or 1: state 0x24 picks 3286 (KnockedBack) / 3297 (KnockedDown); block-hit row 1; the dives 166/170/175-178/180 without move flag 0x80 and 167-169/171/179 set it
@@ -623,7 +624,7 @@ enum Bits : u16 {
 // never set by the match code. Only bit 0 is tested.
 namespace debug_flags {
 enum Bits : u16 {
-    Shortcuts = 0x1,  // enables the debug pad shortcuts: Z kicks out / forces the pin or hold end / forces a give-up, bleeding, TKO, power-out or reversal; Z picks the climb kind; Start refills spirit
+    Shortcuts = 0x1,  // enables the debug pad shortcuts. Z on the raw pad forces bleeding, a TKO, a reversal or the combo counter, and with the d-pad picks the reversal; Start sets spirit to 100, or under SPECIAL runs its timer out. The Z tests of states 0x09 (climb kind), 0x31 / 0x35 (end the pin / hold), 0x32 (hold the man down) and 0x36 (give-up, torn mask) read the remapped words, which never have 0x2000, so they never pass
 };
 }  // namespace debug_flags
 
@@ -698,8 +699,8 @@ enum Bits : u8 {
 // (match_init_wrestlers, wt_frame.cpp).
 namespace match_results_flags {
 enum Bits : u8 {
-    Bled = 0x1,     // the wrestler was bleeding (flags_lo 0x40000000) at the end; restores that bit next match
-    AltLook = 0x2,  // the wrestler had flags_hi 0x8000 (AltLook; the decomp comments call it power-out) at the end; restores that bit next match
+    Bled = 0x1,      // the wrestler was bleeding (flags_lo 0x40000000) at the end; restores that bit next match
+    MaskTorn = 0x2,  // the wrestler's mask was torn (flags_hi 0x8000) at the end; restores that bit next match
 };
 }  // namespace match_results_flags
 

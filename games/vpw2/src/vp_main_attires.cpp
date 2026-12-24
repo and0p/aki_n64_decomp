@@ -81,7 +81,7 @@ void texts_free() {
     heap_free(mem_u32(0x800928F8));
 }
 
-// N64 0x80009A7C: the name string of a roster name id: with *0x8003FD8C clear, the line-up index of `ch` in the 40
+// N64 0x80009A7C: the full name of a roster name id: with *0x8003FD8C clear, the line-up index of `ch` in the 40
 // ally ids A_ENTRANT_ALLY_IDS (searched twice, index 0 when missing) gives the 305-byte record at
 // A_ROSTER_RECORD_DATA + 0x28; otherwise attire_get(ch, id)'s record itself.
 // No Mercy: none paired (the group file pairs none); the attire-record path is like No Mercy's attire_get callers.
@@ -102,7 +102,7 @@ found:
     return (u32)(idx * 305) + (A_ROSTER_RECORD_DATA + 0x28);
 }
 
-// N64 0x80009B10: a second name string of a roster name id (the one name tokens draw): with *0x8003FD8C clear, the
+// N64 0x80009B10: the short name of a roster name id (the one name tokens draw): with *0x8003FD8C clear, the
 // record found as in string_get_a at A_ROSTER_RECORD_DATA + 0x41; otherwise attire_get(id, bank) + 25.
 u32 string_get(s32 id, s32 bank) {
     if (mem_u32(0x8003FD8C) != 0)  // u32: ? non-zero when the attire records are loaded
@@ -148,7 +148,8 @@ found:
 // N64 0x80009D50: a value (normally 0-255) of a roster name id: with *0x8003FD90 clear, the byte at 0x800980D3 of its 305-byte
 // record (found as in string_get_a); otherwise from the u16 at +0 of profile_record_get(name)'s record: v = u16 + 150;
 // v >= 251 maps to 40 * (u16 - 101) / 3 + 170, else clamped to 170..210; returns (v - 170) * 255 / 40.
-// The asm returns the full 32-bit quotient, which exceeds 255 for u16 > 101 (raw 108 gives 592); s16 is kept since
+// The u16 is the height in cm less 150 (func_80009C74 adds the 150).
+// The asm returns the full 32-bit quotient, which exceeds 255 for u16 > 104 (raw 108 gives 592); s16 is kept since
 // both callers (0x80014980, 0x80015C60) use only the low 16 bits (sll 16 / sra 16).
 s16 profile_byte1(s16 name) {
     if (mem_u32(0x8003FD90) == 0) {  // u32: ? a second "records loaded" flag
@@ -163,7 +164,7 @@ s16 profile_byte1(s16 name) {
         }
         idx = 0;
     found:
-        return (s16)mem_u8(0x800980D3 + (u32)(idx * 305));  // A_ROSTER_RECORDS - 1: ? the byte before the record
+        return (s16)mem_u8(0x800980D3 + (u32)(idx * 305));  // A_ROSTER_RECORDS - 1: the record's byte +3 (model size)
     }
     u32 rec = profile_record_get(name);
     s32 raw = mem_u16(rec + 0);
@@ -204,7 +205,7 @@ s32 profile_voice_ids(s16 name) {
 // N64 0x80009F44: the theme track of a roster name id (music_select adds 19): with *0x8003FD90 clear, the signed byte
 // at 0x800980D0 of its 305-byte record (found as in string_get_a); otherwise the s16 at 0x80105F78 + 6 * byte +10 of
 // profile_record_get(ch)'s record.
-s32 string_get_b(s16 ch) {
+s32 roster_theme_track(s16 ch) {
     if (mem_u32(0x8003FD90) == 0) {
         s32 idx = 0;
         for (s32 pass = 0; pass < 2; pass++) {

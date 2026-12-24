@@ -4,7 +4,7 @@
 #include "nm_funcs.h"
 #include "nm_ovlc_20.h"
 #include "nm_libultra.h"
-#include "nm_main_attires.h"   // attire_appearance_byte60, string_get_a, roster_wrestler_index
+#include "nm_main_attires.h"   // attire_portrait_index, string_get_a, roster_wrestler_index
 #include "nm_ovla_01.h"        // tab16_offsets_apply (0x800DAC40)
 #include "nm_ovla_05.h"        // quad_vtx_rgb_set (0x800DE8F8), texels_to_ia_mask (0x800DE954)
 #include "nm_ovla_06.h"        // tex_fetch_split (0x800E0680), dl_load_tex_id (0x800E06D8), dl_load_tex_slot (0x800E0804)
@@ -431,7 +431,7 @@ void menu_item_draw_portrait(u32 *dl, u32 item, s32 slot_base, s32 slot_param) {
     u32 cur = g + 8;   // sp+48
     const s32 roster = mem_u16(item + IT_ROSTER);           // s4
     const s32 attire = mem_u16(item + IT_KIND) & 3;          // s3
-    const s32 portrait = (s32)(s8)attire_appearance_byte60(roster, attire) + TEX_PORTRAIT_0;   // s6
+    const s32 portrait = (s32)(s8)attire_portrait_index(roster, attire) + TEX_PORTRAIT_0;   // s6
     const s32 slot = slot_base + (slot_param - 26) * 9;      // s1
 
     if (mem_u8(item + IT_87) != 0) {

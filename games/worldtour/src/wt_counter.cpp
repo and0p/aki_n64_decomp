@@ -11,7 +11,7 @@ namespace wt {
 // - Bits 0x17C take the opponent's slot and moves 140-144 / 7 / 8 (bits 0x04..0x200, the last set bit wins;
 //   0x200 is tested only when one of 0x17C is set); else the own slot and move 136, +2 for bit 0x01, +1 for
 //   bit 0x02 (Revenge: 153 or the move's next_slot).
-// - The move is set with wrestler_start_move and its animation is anim_style(w, 0); no stat count, no
+// - The move is set with wrestler_start_move and its animation is move_anim_id(w, 0); no stat count, no
 //   use count. After placing on the pelvis, facing = the s32 at 0x800F072C (the angle toward the opponent).
 // - Step 1 always follows the opponent (no slide branch); at the end, after move_chain_check says no, the anim
 //   frame is applied and 0x27 set before flags_lo 0x4000000 is cleared and pair_slot set to -1.
@@ -37,7 +37,7 @@ void state_51_strike_counter_attacker() {
             if (counters & counter_bits::CounterRollWon) move = (s16)(move + 1);
         }
         wrestler_start_move(g_cur_wrestler, slot, move);
-        s16 anim = anim_style(g_cur_wrestler, 0);
+        s16 anim = move_anim_id(g_cur_wrestler, 0);
         wrestler_set_anim(g_cur_wrestler, anim, 2);
         wrestler_move_pos_to_pelvis(g_cur_wrestler);
         // 0x800F072C: s32, the angle toward the opponent (Revenge's A_FACING_TO_OPPONENT).
@@ -62,9 +62,10 @@ void state_51_strike_counter_attacker() {
     }
 }
 
-// N64 0x800AFEFC: state 0x6D, pulling an opponent off the turnbuckle: move 103 when the opponent faces within
-// 1024 of its corner's angle, else 104; plays the move's animation 0 while sliding into place; the hit lands on
-// the last frame (anim_frames_left 1), and at the end, unless move_chain_check carries on, it settles and unlinks.
+// N64 0x800AFEFC: state 0x6D, pulling down an opponent on the turnbuckle, an apron partner at its corner (0x73
+// step 3) or a diver (0x5D-0x61): move 103 when the opponent faces within 1024 of its corner's angle, else 104;
+// plays the move's animation 0 while sliding into place; the hit lands on the last frame (anim_frames_left 1),
+// and at the end, unless move_chain_check carries on, it settles and unlinks.
 // Revenge: the group's counterpart state_7C_catch_flyer_defender (0x800A5D64) is not this function (pairing
 // wrong); it is Revenge's state_7B_catch_flyer_attacker (0x800A5BA4). Against that:
 // - The corner angle is taken by the opponent's dir (copied to the own dir only after the move is set).
@@ -77,8 +78,9 @@ void state_51_strike_counter_attacker() {
 //   its animation 0 (mode 2), the stat count, dir = opponent's dir, pair_scripted_place(self, null); step 1, and
 //   on into step 1.
 // - Step 1: pair_slide_step(self, null); at anim_frames_left 1 apply_damage(self, self, opponent); at the end
-//   move_use_count, move_chain_check(self, opponent); if 0: apply_anim_frame, 0x27, flags_lo 0x4000000
+//   move_use_count, move_chain_check(self, opponent); if 0: anim_end_apply, 0x27, flags_lo 0x4000000
 //   cleared, pair_slot -1.
+// Revenge: state_7B_catch_flyer_attacker (0x800A5BA4).
 void state_6D_catch_flyer_attacker() {
     switch (g_cur_wrestler->state_step) {
     case 0: {
@@ -92,7 +94,7 @@ void state_6D_catch_flyer_attacker() {
         else
             move = 104;
         wrestler_start_move(g_cur_wrestler, g_cur_slot, move);
-        s16 anim = anim_style(g_cur_wrestler, 0);
+        s16 anim = move_anim_id(g_cur_wrestler, 0);
         wrestler_set_anim(g_cur_wrestler, anim, 2);
         move_stat_count(g_cur_wrestler, nullptr, 0);
         g_cur_wrestler->dir = g_cur_opponent->dir;
@@ -127,16 +129,16 @@ void state_6D_catch_flyer_attacker() {
 // (0x800A4274), from which it differs:
 // - no move number copied from the opponent and no flagged-move path (Revenge's step 2), so the aftermath
 //   is not gated on the move numbers matching;
-// - step 0 ends the frame (Revenge falls through into step 1);
-// - the end is anim_end_apply + wrestler_settle_pose.
+// - step 0 ends the frame (Revenge falls through into step 1).
 // - Step 0: the opponent's move animation 1 in mode 2, pair_scripted_place against the opponent, step 1.
 // - Step 1: pair_slide_step, pair_follow (4.0, 0, 0xFFFFE); at the end of the animation its last frame,
 //   the neutral state by pose and move_aftermath_check(opponent, self, 2).
+// Revenge: state_59_strike_counter_defender (0x800A4274).
 void state_52_strike_counter_defender() {
     Wrestler *w = g_cur_wrestler;
     switch (w->state_step) {
     case 0: {
-        s16 anim = anim_style(g_cur_opponent, 1);
+        s16 anim = move_anim_id(g_cur_opponent, 1);
         wrestler_set_anim(w, anim, 2);
         pair_scripted_place(w, g_cur_opponent);
         w->state_step = (s16)(w->state_step + 1);
@@ -154,11 +156,12 @@ void state_52_strike_counter_defender() {
     }
 }
 
-// N64 0x800B0168: state 0x6E, being pulled off the turnbuckle (the pair of 0x6D): plays animation 1 of the
-// puller's move (mode 3); at the end of it the pose settles, the wrestler goes neutral by its pose and
-// move_aftermath_check(puller, self, 2) runs.
+// N64 0x800B0168: state 0x6E, pulled down off the turnbuckle or the apron corner, or out of a dive (the pair of
+// 0x6D): plays animation 1 of the puller's move (mode 3); at the end of it the pose settles, the wrestler goes
+// neutral by its pose and move_aftermath_check(puller, self, 2) runs.
+// Revenge: state_7C_catch_flyer_defender (0x800A5D64).
 void state_6E_catch_flyer_defender() {
-    s16 anim = anim_style(g_cur_opponent, 1);
+    s16 anim = move_anim_id(g_cur_opponent, 1);
     wrestler_set_anim(g_cur_wrestler, anim, 3);
     if (g_cur_wrestler->anim_frames_left > 0)
         return;

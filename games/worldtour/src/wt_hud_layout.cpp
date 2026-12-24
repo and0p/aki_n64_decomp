@@ -1,4 +1,5 @@
-// wt_hud_layout.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_hud_layout.cpp; checked against the
+// wt_hud_layout.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_hud_layout.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 
@@ -26,7 +27,7 @@ namespace wt {
 // - The ones digit is drawn while its digit (0x800ECFCA) is >= 0, not while the count is > 0, and when done
 //   nothing is cleared: only an unfinished popup advances the step.
 // - The result message picks hud_popup_animate (kinds 0-3) or hud_popup_slide_animate (kinds 4-6) and plays its
-//   sound with sfx_play alone (no > 0 test, no audio_sfx_start); a kind of 7 or more leaves the done flag
+//   sound with sfx_play alone (no > 0 test, no sfx_reverb_set); a kind of 7 or more leaves the done flag
 //   uninitialised.
 // - The second pop-up plays its sound on step 6 or 78 (the same as Revenge).
 void hud_counts_tick() {
@@ -86,7 +87,8 @@ void hud_counts_tick() {
             if (mem_s16(A_RESULT_MSG_STEP) == 13)
                 host_sfx(mem_s16(0x800E653C + 2 * mem_s16(A_RESULT_MSG_KIND)));  // sfx_play, sound by kind
         }
-        mem_w16(A_RESULT_MSG_STEP, (u16)(mem_s16(A_RESULT_MSG_STEP) + 1));  // the message's step (counts up even with no kind)
+        // the message's step (counts up even with no kind)
+        mem_w16(A_RESULT_MSG_STEP, (u16)(mem_s16(A_RESULT_MSG_STEP) + 1));
         if (done != 0) {
             u32 disp = mem_u32(A_RESULT_MSG_NODE + 20);
             mem_w32(disp, mem_u32(disp) | node_display::Hidden);
@@ -125,8 +127,8 @@ void hud_counts_tick() {
 }
 
 // N64 0x80097040: hides every panel's nodes: for each of the u8 0x800EFE80 panels, sets the hidden bit (0x80) in
-// the display word of its badge (0x800EE798), node 0x800EE380, bar (0x800EF090), frame (0x800EEC58) and
-// hits-left panel (0x800EDE90), nodes 220 bytes apart. (It counts nothing, despite the name.)
+// the display word of its badge (0x800EE798), frame (0x800EE380), bar (0x800EF090), controller marker (0x800EEC58)
+// and hits-left panel (0x800EDE90), nodes 220 bytes apart.
 // Revenge: hud_panels_hide (0x80095BF0) (a missed pairing). The hits-left count shown (0x800EE348) is not cleared.
 void hud_panels_hide() {
     for (s32 i = 0; i < (s32)mem_u8(A_HUD_PANEL_COUNT); i++) {
@@ -134,11 +136,11 @@ void hud_panels_hide() {
         // +0x14 of a node: its display word pointer
         u32 display = mem_u32(A_BADGE_NODES + node_off + 20);  // badge
         mem_w32(display, mem_u32(display) | node_display::Hidden);
-        display = mem_u32(A_FRAME_NODES + node_off + 20);
+        display = mem_u32(A_FRAME_NODES + node_off + 20);  // frame
         mem_w32(display, mem_u32(display) | node_display::Hidden);
         display = mem_u32(A_BAR_NODES + node_off + 20);  // bar
         mem_w32(display, mem_u32(display) | node_display::Hidden);
-        display = mem_u32(A_MARK_NODES + node_off + 20);  // frame
+        display = mem_u32(A_MARK_NODES + node_off + 20);  // controller marker
         mem_w32(display, mem_u32(display) | node_display::Hidden);
         display = mem_u32(A_HITS_LEFT_NODES + node_off + 20);  // hits-left panel
         mem_w32(display, mem_u32(display) | node_display::Hidden);

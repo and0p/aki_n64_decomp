@@ -1,5 +1,5 @@
-// rv_main_arena_fx.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_arena_fx.cpp; checked against the
-// machine code only.
+// rv_main_arena_fx.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_arena_fx.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -9,8 +9,8 @@ namespace revenge {
 // bytes) with its part at 0x800583F8 (44 bytes); when the arena's table word 0x80036C74[arena 0x80059D82] is
 // non-zero, scenery_object_free on the 6 entries at 0x800587F0 (list 0x800587EC); the 3 at 0x80058900 (0x800588F8) and
 // the 3 at 0x80058988 (0x80058984), each list word then cleared; then arena_crowd_free.
-// No Mercy: ringside_props_free (0x8001E3A8). Not the same function: this is World Tour's arena_free (the earlier pairing);
-// No Mercy's frees four panels and six group nodes behind a built flag.
+// No Mercy: ring_free (0x8001C484). The same loop over the ring nodes, then other objects: no prize or cage objects,
+// and the crowd's lists in place of its backdrop, prop, ringside and glare frees. World Tour: arena_free (0x800916D4).
 void ring_free() {
     // 0x80059D80: s16, the arena node count (re-read each pass, compared unsigned)
     if (mem_s16(0x80059D80) != 0) {
@@ -36,8 +36,8 @@ void ring_free() {
     arena_crowd_free();
 }
 
-// N64 0x8000EDC4: sets up the arena's objects: calls arena_crowd_swap (which binds the crowd nodes' models,
-// alternating the two palette sets each call).
+// N64 0x8000EDC4: animates the crowd: calls arena_crowd_swap (which binds the crowd nodes' models, alternating the
+// two palette sets each call). match_draw calls it every 16th drawn frame.
 void crowd_animate() {
     arena_crowd_swap();
 }
@@ -47,7 +47,7 @@ void crowd_animate() {
 // shared stands from 0x80036768 (19 parts, palettes 0x80036790 / 0x800367B8) and 0x80036750 (3 parts, palettes
 // 0x80036758 / 0x80036760)), and eight render nodes at 0x80056950 under node 0.
 // - Nodes 1-4: kind 0, bound to the first stands object (node 4: the arena's first object), added to the draw
-//   list, display record +36 = 2992, turned (k & 3) x 90 degrees about y.
+//   list, display record +36 = 3000, turned (k & 3) x 90 degrees about y.
 // - Nodes 5-7: kind 5, bound to the first small object, turned (k & 3) x 90 degrees.
 // - Node 7's +8 = 0; the tree is updated (node_tree_update).
 void arena_crowd_build() {
@@ -73,7 +73,7 @@ void arena_crowd_build() {
         else
             node_bind_model(node, 0x80059528, mem_u32(0x80059520), 0);
         draw_list_add_unique(node);
-        mem_wf32(mem_u32(node + 20) + 36, 2992.0f);
+        mem_wf32(mem_u32(node + 20) + 36, 3000.0f);
         mem_w32(node + 0, nodes);
         mem_w32(node + 8, nodes + 220 * (k + 1));
         f32 m[16];

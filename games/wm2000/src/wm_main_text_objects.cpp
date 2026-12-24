@@ -552,7 +552,7 @@ void text_render(u32 text, u32 flags) {
 // to 0), then every slot as text_release does (inline), then the string pool (*0x800951B8) and the slot table
 // (*0x80088458) themselves.
 // No Mercy: texts_free (0x8000A5C4). Not paired by the group file; compared by hand. texts_free_stale and
-// text_release are inline; the pool and the slot table are freed too.
+// text_release are inline and +4 is not cleared; the pool and the slot table are freed last, as there.
 void texts_free() {
     u32 t = mem_u32(0x80088458);  // heap pointer: 128 text slots x 24 bytes (No Mercy's A_TEXTS)
     for (s32 i = 0; i < 128; i++, t += 24) {

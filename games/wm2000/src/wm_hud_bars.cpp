@@ -97,8 +97,8 @@ void hud_panels_show() {
 // - The scales ease toward 2.4 / 1.8 (No Mercy 2.0 / 1.5).
 // - Bit 0x08000000 of a quad's last move word draws it with the shared fifth sprite 0x801586B8 in red (255, 0, 0)
 //   instead of its own sprite and tint; in a texture change the same bit loads the texture into that shared sprite
-//   (texture_load, tint channel 0, textured header written inline) where No Mercy adds a file base (0x80158E94) and
-//   loads the quad's own sprite.
+//   (texture_load_bind, tint channel 0, textured header written inline) where No Mercy adds a file base (0x80158E94)
+//   and loads the quad's own sprite.
 // - No save / zero / restore of the main-segment word No Mercy holds at 0 during the script (0x80047EB0).
 // - Part 1: each of the four message quads (36-byte records at 0x80158628) with frames left (+6) moves 1/steps of
 //   the way to its targets: x, y and alpha in single precision, the scales in double. Alpha 0 hides its node
@@ -204,10 +204,10 @@ void hud_messages_play() {
         }
         if ((cmd & 0x38000000) == 0x38000000) {
             // A sound: sfx_play bits 21-8; bit 22 of the word at the message pointer then sets the returned voice's
-            // base reverb to 30 with audio_sfx_start.
+            // base reverb to 30 with sfx_reverb_set.
             s32 voice = sfx_play((s32)((cmd << 10) >> 18));
             if (mem_u32(mem_u32(A_MSG_PTR)) & 0x00400000)
-                audio_sfx_start(voice, 30);
+                sfx_reverb_set(voice, 30);
         } else {
             // A texture change: hide the quad first, load it the frame it is hidden.
             u32 disp = mem_u32(A_MSG_NODES + 220 * slot + 20);
@@ -257,7 +257,7 @@ s32 hud_countout_digit_popup(const u32 *nodes, f32 x, s32 step, s32 count) {
     u32 node = nodes[0], sprite = nodes[1], shadow = nodes[2], shadow_sprite = nodes[3];
     u8 red = 0, green = 255, blue = 175;
     f32 left = x, y;
-    if (mem_s16(A_HUD_CAPTIONS_ON) != 0) {  // ? unknown flag (VPW2's 0x8016C016): the digit drawn high, unshifted
+    if (mem_s16(A_HUD_CAPTIONS_ON) != 0) {  // captions on: the digit drawn lower, unshifted
         y = 52.0f;
     } else {
         y = 16.0f;
@@ -430,7 +430,7 @@ s32 hud_timed_popup_animate(const u32 *nodes, s32 step) {
 // - Panel count 0x801586F2 = u8 table 0x8014CC28 by the s32 at 0x8009D990; result-shown, 0x80166E68, the pin count
 //   and the count-out cleared, 0x80166E64 = 1.
 // - The clock: five glyph nodes 0x80155470 (+220) built with an empty image at x 32 and hidden at -3000; eleven
-//   glyph textures 0x801558C0 (files 1095-1105, palette 1094). 0x80166E66 = 1 when the panel count is under 5 and
+//   glyph textures 0x801558C0 (files 1095-1105, palette 1094). 0x80166E66 = 1 when the panel count is under 3 and
 //   the byte 0x8009E996 is 0, else 0.
 // - The caption: bytes / halfwords 0x80155464-0x8015546B reset (0x80155468 = 111); node 0x801552E0 built at x 192
 //   and hidden at -3000; its buffer at +0x10 freed; 0x80155462 = 128; three 2560-byte buffers 0x801553BC[3];
@@ -459,6 +459,7 @@ s32 hud_timed_popup_animate(const u32 *nodes, s32 step) {
 //   0x80157318 / 20 / 28; sprite 0x80157930 + 52i with node 0x801575C0 + 220i: with g_match_type 0x20000 on entry
 //   0x801575B0 + 8 (i / 2), else on 0x801575A0 when the slot's 0x8009B0C0 word is above 0.
 // - hud_slots_layout, then 0x800E4A38 (No Mercy's hud_layout_init by its pseudocode).
+// No Mercy: hud_init (0x800DDB10).
 void hud_init(s32 panels) {
     (void)panels;  // ? the original never reads a0
 
@@ -483,7 +484,7 @@ void hud_init(s32 panels) {
         mem_wf32(mem_u32(node + 20) + 32, 100.0f);
     };
 
-    // The sprite tint the original repeats inline after each pin / count-out texture_load (No Mercy's
+    // The sprite tint the original repeats inline after each pin / count-out texture_load_bind (No Mercy's
     // hud_sprite_set_texture tail): the palette entry (16 u16 at sprite +36, 0xFFFF skipped) with the highest 5-bit
     // channel (shifts from the s8 table 0x8014CC24) picks the channel tlut_channel_to_ia16 converts with; then three
     // display-list commands at sprite +24.
@@ -537,7 +538,7 @@ void hud_init(s32 panels) {
     for (u32 k = 0; k < 11; k++)
         tex_pair_load(A_DIGIT_GLYPHS + 8 * k, (s16)(1095 + k), 1094);
 
-    if (mem_u16(A_HUD_PANEL_COUNT) < 5 && mem_u8(A_OPT_CAPTIONS_OFF) == 0)
+    if (mem_u16(A_HUD_PANEL_COUNT) < 3 && mem_u8(A_OPT_CAPTIONS_OFF) == 0)
         mem_w16(A_HUD_CAPTIONS_ON, 1);
     else
         mem_w16(A_HUD_CAPTIONS_ON, 0);

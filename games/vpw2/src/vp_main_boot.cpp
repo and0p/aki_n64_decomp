@@ -136,7 +136,9 @@ void sched_client_add(u32 sc, u32 client, u32 mq) {
 // - The flag 0x8003C8B4 must be 1 (not just nonzero).
 // - Task buffers: each gets done queue 0x80055728 at +11280, done message = its own +11288 (at +11284), u16 2 at
 //   +11288.
-// - Tables 0x800557C0[60] = 7166 | 7166 << 16 and 0x800558B0[60] = 6632 | 6632 << 16.
+// - Tables 0x800557C0[60] = 7166 | 7166 << 16 and 0x800558B0[60] = 6632 | 6632 << 16: read by dl_frame_begin as one
+//   table of 120 clear colours. With the camera record's horizon byte (+6) set, 4-line band i of the screen is filled
+//   with word (+7) + i, so the first colour fills the top 60 - (+7) bands and the second the rest.
 // No Mercy: gfx_thread_init (0x80001340). Besides addresses and sizes (ROM 0x4BEA0 not 0x57270, task buffers 11320
 // not 12120 with the fields at +11280 / +11284 / +11288 not +12080 / +12084 / +12088, pool 0x1AF40 (600 records) not
 // 0x286E0 (900)): the two 60-word table fills before the final call are new here, and the final call is 0x80001B0C
@@ -185,7 +187,7 @@ void gfx_thread_init(s32 a0) {
         mem_w32(0x800559F0, pool);  // the display-record pool (No Mercy's A_DRAW_POOL)
         mem_zero(pool, 0x1AF40);
         for (u32 i = 0; i < 60; i++) {
-            u32 a = 0x800557C0 + 4 * i;  // ? two 60-word tables, use unknown (not in No Mercy)
+            u32 a = 0x800557C0 + 4 * i;  // the clear colours dl_frame_begin reads (not in No Mercy)
             u32 b = 0x800558B0 + 4 * i;
             mem_w32(a, 7166);
             mem_w32(b, 6632);
@@ -206,8 +208,8 @@ void gfx_thread_init(s32 a0) {
 void camera_viewproj_set(u32 cam, u32 proj, u32 view) {
     (void)cam;
     // mtx_mul is declared on host matrices: copy the RDRAM matrices in and the product out. The original writes
-    // the product straight into 0x80056F78. mtx_mul is not alias-safe, but both callers (camera_set_view,
-    // camera_view_build) pass proj 0x8006FE10 / view 0x8006FE50, so the copies change nothing.
+    // the product straight into 0x80056F78. mtx_mul is not alias-safe, but all three callers (camera_set_view,
+    // camera_view_build, camera_view_build_persp) pass proj 0x8006FE10 / view 0x8006FE50, so the copies change nothing.
     f32 view_m[16], proj_m[16], product[16];
     for (u32 i = 0; i < 16; i++) {
         view_m[i] = mem_f32(view + 4 * i);
@@ -271,13 +273,13 @@ void draw_list_add_unique(u32 node) {
 // N64 0x800018D4: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
 // the record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
 // No Mercy: node_attach_display (0x80001684). No difference found.
-void node_attach_display(u32 node, s32 layer) {
+void node_attach_display(u32 node, s32 vtx_count) {
     u32 rec = mem_u32(node + 20);
     if (rec == 0) {
         rec = draw_rec_alloc();
         mem_w32(node + 20, rec);
     }
-    mem_w8(node + 27, (u8)layer);
+    mem_w8(node + 27, (u8)vtx_count);
     mem_w32(rec + 8, 0);
     mem_w32(rec + 4, node);
     mem_w32(rec + 52, mem_u32(node + 16));

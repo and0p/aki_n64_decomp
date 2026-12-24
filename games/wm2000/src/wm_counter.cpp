@@ -8,7 +8,7 @@ namespace wm2000 {
 // No Mercy: state_65_strike_countered (0x800E9C44). The move flag word is at move +0x1C (No Mercy +0x20); no
 // other difference found.
 // - Step 0: copies the opponent's move number; a move with flag 0x1000000 (move record +0x1C) goes to
-//   step 2, the others play the opponent's animation (anim_style part 1) slid into place.
+//   step 2, the others play the opponent's animation (move_anim_id part 1) slid into place.
 // - Step 1: the slide, state_bounds, events 6656 while the two move numbers match, else 512.
 // - Step 2: flags8a 0x6000, wrestler_slide 4.0, keep_in_bounds_self 4.0 (joints 0xFFFFE), events 512.
 void state_70_strike_counter_defender() {
@@ -20,7 +20,7 @@ void state_70_strike_counter_defender() {
             wrestler_set_step(g_cur_wrestler, 2);
             return;
         }
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_opponent, 1), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_opponent, 1), 2);
         pair_scripted_place(g_cur_wrestler, g_cur_opponent, 0);
         g_cur_wrestler->state_step++;
         [[fallthrough]];
@@ -41,13 +41,13 @@ void state_70_strike_counter_defender() {
 }
 
 // N64 0x800F334C: state 0x74, holding a caught kick (5752, played through the slide into place).
-// No Mercy: state_69_catch_holder (0x800EA01C). Step 0 here first counts statistic 33 (stats_count) and calls
+// No Mercy: state_69_catch_holder (0x800EA01C). Step 0 here first counts statistic 33 (stats_slot_count) and calls
 // 0x800F6964, and places before setting the animation; the end events are 0x2400 (No Mercy 0x2480).
 // - Step 1: after the slide, the strong roll sets state_flags 0x10; otherwise count_timer 90 (30 when the
 //   opponent is in finisher mode, flags_ee 0x04).
 // - Step 2: the strong roll: move 185; A or B pressed: move 183 (A) or 184 (B); state_flags 0x02 with
 //   either. Otherwise the timer counts down, and below 0 sets state_flags 0x04.
-// - Step 3: own animation (anim_style part 0); step 4: events 0x2400.
+// - Step 3: own animation (move_anim_id part 0); step 4: events 0x2400.
 void state_74_caught_leg_holder() {
     state_bounds(g_cur_wrestler, g_cur_opponent, nullptr, 0);
     switch (g_cur_wrestler->state_step) {
@@ -88,7 +88,7 @@ void state_74_caught_leg_holder() {
         return;
     }
     case 3:
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_wrestler, 0), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_wrestler, 0), 2);
         g_cur_wrestler->state_step++;
         return;
     case 4:
@@ -100,13 +100,13 @@ void state_74_caught_leg_holder() {
 }
 
 // N64 0x800F3598: state 0x75, its kick caught (5753: held, balancing on one leg).
-// No Mercy: state_6A_catch_held (0x800EA1E4). The reversal here also counts statistic 0 (stats_count) and
+// No Mercy: state_6A_catch_held (0x800EA1E4). The reversal here also counts statistic 0 (stats_slot_count) and
 // calls 0x800F6964 after starting move 182; no other difference found.
 // - Step 2: when the holder has picked (state_flags 0x02) and not the strong move (0x10), holding the same
 //   button alone (A for 183, B for 184) breaks out, state_flags 0x08; without a break-out, step 3.
 // - The break-out or the holder's time running out (0x04) reverses the pair: move 182, states 0x74 / 0x75
 //   swapped, both at step 3.
-// - Step 3: the holder's animation (anim_style part 1); step 4: events 0x1A00.
+// - Step 3: the holder's animation (move_anim_id part 1); step 4: events 0x1A00.
 void state_75_caught_leg_held() {
     state_bounds(g_cur_wrestler, g_cur_opponent, nullptr, 0);
     switch (g_cur_wrestler->state_step) {
@@ -149,7 +149,7 @@ void state_75_caught_leg_held() {
         return;
     }
     case 3:
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_opponent, 1), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_opponent, 1), 2);
         g_cur_wrestler->state_step++;
         return;
     case 4:
@@ -174,7 +174,7 @@ void state_78_grapple_deflect_defender() {
 
 // N64 0x800F4054: state 0x93, catching a flyer off the corner `dir`: move 141, or 142 (flags78 0x80) when it
 // faces 1024 or more away from the corner's angle (s32 table 0x8014E620 by dir); the slide, events 0x2400.
-// No Mercy: state_88_catch_flyer (0x800EA8FC). Counts statistic 0 (stats_count on itself alone) and calls
+// No Mercy: state_88_catch_flyer (0x800EA8FC). Counts statistic 0 (stats_slot_count on itself alone) and calls
 // 0x800F6964 after the animation; no other difference found.
 void state_93_catch_flyer_attacker() {
     Wrestler *w = g_cur_wrestler;
@@ -190,7 +190,7 @@ void state_93_catch_flyer_attacker() {
             g_cur_wrestler->flags78 |= flags78::Rear;  // from behind
         }
         wrestler_start_move(g_cur_wrestler, g_cur_slot, move_id);
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_wrestler, 0), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_wrestler, 0), 2);
         stats_slot_count(g_cur_wrestler, 0);
         stats_count_landed(g_cur_wrestler);
         pair_scripted_place(g_cur_wrestler, nullptr, 0);
@@ -202,16 +202,16 @@ void state_93_catch_flyer_attacker() {
     move_event(A_CUR_SLOT, 9216);  // 0x2400
 }
 
-// N64 0x800F4194: state 0x94, caught flying: the catcher's animation (anim_style part 1), sliding in unless
+// N64 0x800F4194: state 0x94, caught flying: the catcher's animation (move_anim_id part 1), sliding in unless
 // the catcher's flags78 0x8000000 (a catch where it was); events 0x1A00.
 // No Mercy: state_89_caught_flying (0x800EAA08). No difference found.
 void state_94_catch_flyer_defender() {
     Wrestler *w = g_cur_wrestler;
     if (w->state_step == 0) {
         if (g_cur_opponent->flags78 & flags78::CatchInPlace) {
-            wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_opponent, 1), 3);
+            wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_opponent, 1), 3);
         } else {
-            wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_opponent, 1), 2);
+            wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_opponent, 1), 2);
             pair_scripted_place(g_cur_wrestler, g_cur_opponent, 0);
         }
         g_cur_wrestler->state_step++;
@@ -261,11 +261,11 @@ void object_hand_over(Wrestler *w, Wrestler *from) {
 // - Else: 180, or the strong 181 (finisher_full_spirit_roll), at its own slot.
 // Then moves with record flag 0x1000000 (move +0x1C) slide on the spot; the others run the paired move step
 // toward state 0x70. Events 0x2400.
-// No Mercy: state_64_counter_strike (0x800E9A54). Step 0 here also counts statistic 0 (stats_count) and calls
+// No Mercy: state_64_counter_strike (0x800E9A54). Step 0 here also counts statistic 0 (stats_slot_count) and calls
 // 0x800F6964 after starting the move; the move flag word is at move +0x1C (No Mercy +0x20); the move step is
 // 0x80138B14 (state 0x70, 3, steps 0x2); the events are 0x2400 (No Mercy 0x2480).
 // - Step 0: start the move (0x800F653C), stats_slot_count 0, 0x800F6964, position to the pelvis, own animation
-//   (anim_style part 0) mode 2.
+//   (move_anim_id part 0) mode 2.
 // - Step 1: the slide 4.0 and keep_in_bounds_self 4.0 (joints 0xFFFFE), or the move step and state_bounds;
 //   then events 0x2400.
 void state_6F_strike_counter_attacker() {
@@ -293,7 +293,7 @@ void state_6F_strike_counter_attacker() {
         stats_slot_count(g_cur_wrestler, 0);
         stats_count_landed(g_cur_wrestler);
         wrestler_move_pos_to_pelvis(g_cur_wrestler);
-        wrestler_set_anim(g_cur_wrestler, (s16)anim_style(g_cur_wrestler, 0), 2);
+        wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_wrestler, 0), 2);
         g_cur_wrestler->state_step++;
         return;
     }
@@ -441,7 +441,7 @@ void state_77_grapple_deflect_attacker() {
     if (g_cur_wrestler->state_step == 0) {
         Wrestler *o = g_cur_opponent;
         s32 anim = 5747;
-        // ? what attrs +0x30 bit 0x04 and flags78 0x04 mean here is not known
+        // a strong grapple by one with the attrs +0x30 0x04 trait (which usually reaches with 5762, not 5756)
         if ((mem_u32(o->attrs + 0x30) & 0x4) && (o->flags78 & flags78::Strong))
             anim = 5749;
         wrestler_set_anim(g_cur_wrestler, anim, 3);

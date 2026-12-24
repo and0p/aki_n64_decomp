@@ -5,8 +5,9 @@
 
 namespace wt {
 
-// N64 0x800916B4: sets up the crowd nodes' first display list (crowd_frame_swap).
-// Revenge: arena_objects_init (0x8000EDC4). Not decompiled in games/revenge/src; decompiled from the asm alone.
+// N64 0x800916B4: one step of the crowd's two-frame animation (crowd_frame_swap). match_draw calls it every 8th
+// running frame while crowd_reaction_tick returns non-zero.
+// Revenge: crowd_animate (0x8000EDC4), called every 16th running frame.
 void crowd_anim_step() {
     crowd_frame_swap();
 }
@@ -15,6 +16,7 @@ void crowd_anim_step() {
 // animation frames) and a crowd root node (0x800E9410) with 4 child nodes drawing the first list, turned 90, 180,
 // 270 and 360 degrees. With 0x800EB812 set (not 2 wrestlers) the lists are a 3-part set instead of the arena's own
 // count (0x800E6370).
+// Revenge: arena_crowd_build (0x8000EF90).
 void arena_crowd_build() {
     if (mem_s16(A_ARENA_LOW_DETAIL) == 0) {
         // 0x800E6370 s8[4]: part count per arena; 0x800E6374 u32[4]: meshes; 0x800E6384 / 0x800E6394 u32[4]: palettes
@@ -56,6 +58,7 @@ void arena_crowd_build() {
 
 // N64 0x80091A34: points the 4 crowd nodes (0x800E94EC) at the first crowd list when the toggle 0x800E63D4 is set,
 // else at the second, then flips the toggle: the crowd's two-frame animation.
+// Revenge: arena_crowd_swap (0x8000F314).
 void crowd_frame_swap() {
     u32 list;
     if (mem_u32(0x800E63D4) != 0)  // u32 toggle
@@ -69,6 +72,7 @@ void crowd_frame_swap() {
 
 // N64 0x80091ABC: frees the two crowd lists and their parts (the arena's part count from 0x800E6370, or 3 when
 // 0x800EB812 is set) and clears their pointers.
+// Revenge: arena_crowd_free (0x8000F408).
 void crowd_lists_free() {
     if (mem_s16(A_ARENA_LOW_DETAIL) == 0) {
         scenery_object_free(A_CROWD_LIST_A_PARTS, mem_u32(A_CROWD_LIST_A), mem_s8(A_CROWD_PART_COUNTS + (s32)mem_s16(A_ARENA)));

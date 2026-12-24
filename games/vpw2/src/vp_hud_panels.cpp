@@ -8,8 +8,8 @@ namespace vpw2 {
 // No Mercy: hud_draw_all (0x800DE58C).
 // - `skip` does not end the function: it skips only the first part (No Mercy returns at once) and, in the panels
 //   case, picks hud_panels_show over hud_panels_draw.
-// - The hud_caption_tick call (below 3 slots) and the 0x8015B7D0 / 0x8015D780 block are new.
-// - hud_panels_show is not called every frame.
+// - The hud_caption_tick call (below 3 slots) is new.
+// - The 0x8015B7D0 / 0x8015D780 block is No Mercy's hud_message_tick (0x800DDAB4), inline here.
 // - The clock-panel test is g_match_type 0x8000 (No Mercy 0x2000000).
 // - There is no hud_entrance_tick before hud_messages_play.
 // - First part, unless the low half of `skip` is set: with fewer than 3 slots in use (0x8015D788) runs
@@ -317,9 +317,11 @@ static u32 panels_mark_blend(u32 channel, f32 progress, f32 target) {
 //   two sprites by flags_ee 8, blinking under 150 frames left; spirit 0: the empty badge; else hidden) and the
 //   spirit bar.
 // - Step 3: the frame node shown again (with the bar) if it was hidden.
-// - Step 4, marker (node 0x8015C328): with g_match_rules 0x10000, a 60-frame pop-in of a texture picked by the
-//   wrestler's word +0x30C (while s16 +0x18 is not -1) each time that value changes; otherwise the marker of an
-//   illegal man allowed into the ring (apron_walk_dpad), on 8 frames of 16 (counter 0x80159B04 & 8 clear).
+// - Step 4, marker (node 0x8015C328): under the point rule (g_match_rules 0x10000), the wrestler's points
+//   (+0x30C, -1 for an empty slot: hidden) as a texture, with a 60-frame pop-in each time they change;
+//   otherwise the marker of an illegal man allowed into the ring (illegal_man_may_be_in_ring), on 8 frames of 16
+//   (counter
+//   0x80159B04 & 8 clear).
 // - Step 5, strike-exchange count (node 0x8015CDC8): while the slot is in state 0x5A its aux_timer (blows left)
 //   picks the texture; drawn when it changes to a positive value and the node was hidden; hidden at 0 or below.
 // - Last, the counter 0x80159B04 counts up.
@@ -519,13 +521,13 @@ void hud_panels_draw(s32 unused) {
         // Marker (node 0x8015C328, hide word 0x8015C33C; sprite 0x8015C698).
         if (!(g_match_rules & match_rules::PointRule)) {
             // Marker of an illegal man allowed into the ring: 8 frames of 16.
-            if (!(mem_u32(0x80159B04) & 8) && apron_walk_dpad((s32)slot))
+            if (!(mem_u32(0x80159B04) & 8) && illegal_man_may_be_in_ring((s32)slot))
                 panels_node_show(A_MARK_NODE_DISP + node_off);
             else
                 panels_node_hide(A_MARK_NODE_DISP + node_off);
         } else {
-            // ? g_match_rules 0x10000: a texture pop-in picked by wrestler_points (Wrestler +0x30C while s16 +0x18 is
-            // not -1, else -1); what the value means is not known.
+            // The point rule (g_match_rules 0x10000): the wrestler's points (Wrestler +0x30C, -1 for an empty
+            // slot) as a texture, popped in on a change.
             s8 last = mem_s8(A_MARK_SHOWN + slot);
             if (last != wrestler_points((s32)slot)) {
                 s32 points = wrestler_points((s32)slot);  // the original calls it again

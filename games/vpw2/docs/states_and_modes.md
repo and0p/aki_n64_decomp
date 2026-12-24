@@ -62,7 +62,7 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x02 | `state_02_apron_corner_walk` | 0x02 ApronCornerWalk | alignment, 1.42 |
 | 0x03 | `state_03_run` | 0x03 Running | functions paired (likely) |
 | 0x04 | `state_04_run_rebound` | 0x04 RunningRopeRebound | functions paired (likely) |
-| 0x05 | `state_05_run_collide_hit` | 0x05 HitByRunner | functions paired (likely) |
+| 0x05 | `state_05_runner_bump` | 0x05 RunnerBump | functions paired (likely) |
 | 0x06 | `state_06_run_r_move` | 0x06 RunningRButtonMove | functions paired (likely) |
 | 0x07 | `state_07_running_shoulder_block` | 0x07 RunningShoulderBlock | functions paired (likely) |
 | 0x08 | `state_08_run_weapon_strike` | 0x08 RunningWeaponStrike | alignment, 1.11 |
@@ -72,21 +72,21 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x0C | `state_0C_whip_runner` | 0x0C IrishWhipRunner | alignment, 1.02 |
 | 0x0D | `state_0D_shove` | 0x0D ShoveAtWallAttacker | read from code (likely) |
 | 0x0E | `state_0E_shoved` | 0x0E ShoveAtWallDefender | functions paired (likely) |
-| 0x0F | `state_0D_shove` | 0x0F PutOntoTableOrStepsAttacker | read from code (likely) |
-| 0x10 | `state_0E_shoved` | 0x10 PutOntoTableOrStepsDefender | functions paired (likely) |
+| 0x0F | `state_0D_shove` | 0x0F PutOntoRingOrTableAttacker | read from code (likely) |
+| 0x10 | `state_0E_shoved` | 0x10 PutOntoRingOrTableDefender | functions paired (likely) |
 | 0x11 | `state_11_apron_lockup_c_down` | 0x11 RopesLockupPushFromRingAttacker | functions paired (likely) |
 | 0x12 | `state_12_apron_lockup_pushed` | 0x12 RopesLockupPushFromRingDefender | functions paired (likely) |
 | 0x13 | `state_11_apron_lockup_c_down` | 0x13 RopesLockupPushFromApronAttacker | functions paired (likely) |
 | 0x14 | `state_12_apron_lockup_pushed` | 0x14 RopesLockupPushFromApronDefender | functions paired (likely) |
-| 0x15 | `state_15_run_into_corner` | 0x15 RunIntoCorner | alignment, 1.15 |
-| 0x16 | `state_15_run_into_corner` |  |  |
+| 0x15 | `state_15_run_into_wall` | 0x15 RunIntoWall | alignment, 1.15 |
+| 0x16 | `state_15_run_into_wall` |  |  |
 | 0x17 | `state_17_run_knockout_fall` | 0x16 RunKnockoutFall | alignment, 1.54 |
 | 0x18 | `state_18_corner_slump` | 0x18 SlumpedInCorner | functions paired (likely) |
 | 0x19 | `state_19_run_stop_turn` | 0x19 TurningInCorner | functions paired (likely) |
 | 0x1A | `state_1A_corner_rebound_strike` | 0x1A CornerReboundStrike | functions paired (likely) |
 | 0x1B | `state_1B_taunt` | 0x1B Taunt | functions paired (likely) |
 | 0x1C | `state_1C_corner_taunt` | 0x1C CornerTaunt | alignment, 1.30 |
-| 0x1D | `state_1D_anim_frame_event_a` |  |  |
+| 0x1D | `state_1D_l_vs_runner` |  |  |
 | 0x1E | `state_1E_run_hop_over` | 0x1E RunnerHopOver | read from code (likely) |
 | 0x1F | `state_1F_apron_strike` | 0x1F ApronStrikeIntoRing | functions paired (likely) |
 | 0x20 | `state_1F_apron_strike` | 0x20 ApronStrikeDownToFloor | functions paired (likely) |
@@ -102,19 +102,19 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x2A | `state_29_break_up` | 0x2A RunningBreakUpPinOrHold | functions paired (guess) |
 | 0x2B | `state_2B` | 0x2B StrikeAtOpponentSlumpedInCorner | functions paired (likely) |
 | 0x2C | `state_2C_strike_held_upside_down` | 0x2C StrikeAtOpponentHeldUpsideDown | functions paired (likely) |
-| 0x2D | `state_2D` |  |  |
-| 0x2E | `state_2D` |  |  |
-| 0x2F | `state_2D` |  |  |
+| 0x2D | `state_2D_floor_strike_at_apron` |  |  |
+| 0x2E | `state_2D_floor_strike_at_apron` |  |  |
+| 0x2F | `state_2D_floor_strike_at_apron` |  |  |
 | 0x30 | `state_30_knocked_down` | 0x2D KnockedDown | functions paired (likely) |
 | 0x31 | `state_31_tko_check` | 0x2E TechnicalKnockoutStagger | alignment, 1.22 |
-| 0x32 | `state_32` |  |  |
+| 0x32 | `state_32_bleeding` |  |  |
 | 0x33 | `state_33_settle` | 0x30 SettleAfterAnimation | functions paired (likely) |
 | 0x34 | `state_34_down` | 0x31 LyingDown | functions paired (likely) |
 | 0x35 | `state_35_dazed` | 0x32 Dazed | functions paired (likely) |
 | 0x36 | `state_36_off_balance` | 0x33 OffBalance | functions paired (likely) |
 | 0x37 | `state_37_held_upside_down` | 0x34 HeldUpsideDown | functions paired (likely) |
 | 0x38 | `state_38_knocked_back` | 0x35 KnockedBack | alignment, 1.10 |
-| 0x39 | `state_39_cover_approach` | 0x36 FlipDownedOpponentAttacker | functions paired (likely) |
+| 0x39 | `state_39_flip_downed_opponent_attacker` | 0x36 FlipDownedOpponentAttacker | functions paired (likely) |
 | 0x3A | `state_3A_flipped` | 0x37 FlipDownedOpponentDefender | functions paired (likely) |
 | 0x3B | `state_3B_pickup_attacker` | 0x38 PickUpDownedOpponentAttacker | functions paired (likely) |
 | 0x3C | `state_3C_pickup_defender` | 0x39 PickUpDownedOpponentDefender | functions paired (likely) |
@@ -138,13 +138,13 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x4E | `state_48_pin_defender` | 0x4B PinFromMoveDefender | functions paired (likely) |
 | 0x4F | `state_4F_block` | 0x4C Blocking | functions paired (likely) |
 | 0x50 | `state_50_block_hit` | 0x4D BlockHit | alignment, 1.05 |
-| 0x51 | `state_51` | 0x4E CrouchAfterGetUp | functions paired (guess) |
+| 0x51 | `state_51_crouch_after_get_up` | 0x4E CrouchAfterGetUp | functions paired (guess) |
 | 0x52 | `state_52_get_up` | 0x4F GetUp | functions paired (likely) |
 | 0x53 | `state_53_grapple_attempt` | 0x50 GrappleAttempt | functions paired (likely) |
 | 0x54 | `state_54_grapple_attacker` | 0x51 LockupAttacker | functions paired (likely) |
 | 0x55 | `state_55_grapple_defender` | 0x52 LockupDefender | functions paired (likely) |
-| 0x56 | `state_56` |  |  |
-| 0x57 | `state_57` |  |  |
+| 0x56 | `state_56_lockup_struggle_attacker` |  |  |
+| 0x57 | `state_57_lockup_struggle_defender` |  |  |
 | 0x58 | `state_58_move_attacker` | 0x55 MoveAttacker | functions paired (likely) |
 | 0x59 | `state_59_move_defender` | 0x56 MoveDefender | functions paired (likely) |
 | 0x5A | `state_5A_grapple_strikes_attacker` |  | read from code (likely) |
@@ -157,8 +157,8 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x61 | `state_61_ground_strikes_defender` |  | read from code (likely) |
 | 0x62 | `state_62_move_walk_attacker` | 0x59 MoveFollowUpWalkAttacker | functions paired (likely) |
 | 0x63 | `state_63_move_follow_up_defender` | 0x5A MoveFollowUpDefender | functions paired (likely) |
-| 0x64 | `state_64_counter_runner` | 0x5B CatchWhippedRunnerAttacker | alignment, 2.30 |
-| 0x65 | `state_65_runner_countered` | 0x5C CatchWhippedRunnerDefender | functions paired (likely) |
+| 0x64 | `state_64_counter_runner` | 0x5B CatchRunnerAttacker | alignment, 2.30 |
+| 0x65 | `state_65_runner_countered` | 0x5C CatchRunnerDefender | functions paired (likely) |
 | 0x66 | `state_66_chain_move` | 0x5D ChainMoveAttacker | alignment, 2.31 |
 | 0x67 | `state_67_chain_move_defender` | 0x5E ChainMoveDefender | functions paired (likely) |
 | 0x68 | `state_68_carry_move` | 0x5F CarryMoveAttacker | functions paired (likely) |
@@ -174,18 +174,18 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x72 | `state_72_catch_holder` | 0x69 CaughtLegHolder | functions paired (likely) |
 | 0x73 | `state_73_catch_held` | 0x6A CaughtLegHeld | functions paired (likely) |
 | 0x74 | `state_74_grapple_evade` | 0x6B GrappleEvade | alignment, 1.42 |
-| 0x75 | `state_75_hit_holding_weapon` |  |  |
+| 0x75 | `state_75_grapple_deflect` |  |  |
 | 0x76 | `state_76_grapple_deflected` | 0x6D GrappleDeflectDefender | functions paired (likely) |
-| 0x77 | `state_77_climb_onto` | 0x6F ClimbOnto | functions paired (guess) |
-| 0x78 | `state_78` |  |  |
+| 0x77 | `state_77_drop_down` | 0x6E DropDown | functions paired (likely) |
+| 0x78 | `state_78_climb_onto` | 0x6F ClimbOnto | functions paired (likely) |
 | 0x79 | `state_79_over_ropes` | 0x70 KnockedOverTopRope | functions paired (likely) |
 | 0x7A | `state_7A_running_target_move` | 0x71 RunningMoveOffTheSide | alignment, 1.05 |
 | 0x7B | `state_7B_rope_taunt` | 0x72 RopeTaunt | alignment, 1.16 |
-| 0x7C | `state_7C_apron_move` | 0x73 ApronMove | alignment, 1.01 |
-| 0x7D | `state_7C_apron_move` | 0x74 AerialAttackAtDownedOpponent | alignment, 1.01 |
+| 0x7C | `state_7C_ropes_aerial` | 0x73 RopesAerial | alignment, 1.01 |
+| 0x7D | `state_7C_ropes_aerial` | 0x74 AerialAttackAtDownedOpponent | alignment, 1.01 |
 | 0x7E | `state_7E_apron_dive` | 0x75 ApronDiveMove271 | alignment, 1.01 |
 | 0x7F | `state_7E_apron_dive` | 0x76 ApronDiveMove272 | alignment, 1.01 |
-| 0x80 | `state_80` |  |  |
+| 0x80 | `state_80_apron_to_ring_move` |  |  |
 | 0x81 | `state_81_running_move` | 0x78 RunningFlyingMove | alignment, 0.94 |
 | 0x82 | `state_82_dive` | 0x79 TurnbuckleDiveMoves256And257 | functions paired (likely) |
 | 0x83 | `state_82_dive` | 0x7A TurnbuckleDiveMoves263And264 | functions paired (likely) |
@@ -193,8 +193,8 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x85 | `state_82_dive` | 0x7C TurnbuckleDiveMove279 | functions paired (likely) |
 | 0x86 | `state_82_dive` | 0x7D TurnbuckleDiveMove280 | functions paired (likely) |
 | 0x87 | `state_87_walk_to_climb` | 0x7E WalkToClimb | functions paired (likely) |
-| 0x88 | `state_88_rear_lift` | 0x7F RearLiftAttacker | functions paired (likely) |
-| 0x89 | `state_89_lift_object` |  |  |
+| 0x88 | `state_88_rear_hold` | 0x7F RearHoldAttacker | functions paired (likely) |
+| 0x89 | `state_89_carried_escape` |  |  |
 | 0x8A | `state_8A_carry` | 0x81 CarryAttacker | functions paired (likely) |
 | 0x8B | `state_8B_carried` | 0x82 CarryDefender | functions paired (likely) |
 | 0x8C | `state_8C_double_team_a` | 0x83 DoubleTeamFirstAttacker | functions paired (guess) |
@@ -204,10 +204,10 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x90 | `state_90_pulled_from_above` | 0x87 GrappleFromFloorDefender | alignment, 1.30 |
 | 0x91 | `state_91_catch_flyer` | 0x88 CatchFlyerAttacker | functions paired (likely) |
 | 0x92 | `state_92_caught_flying` | 0x89 CatchFlyerDefender | functions paired (likely) |
-| 0x93 | `state_93` |  |  |
+| 0x93 | `state_93_crowd_weapon_grab` |  |  |
 | 0x94 | `state_94_illegal_return` | 0x92 IllegalManReturn | functions paired (guess) |
 | 0x95 | `state_95_tag_received` | 0x93 TagReceived | functions paired (likely) |
-| 0x96 | `state_96_cage_yank` |  |  |
+| 0x96 | `state_96_tag_out` |  |  |
 | 0x97 | `state_97_apron_partner` | 0x95 ApronPartnerWaiting | functions paired (guess) |
 | 0x98 | `state_98_leave_after_fall` | 0x96 LeaveAfterFall | alignment, 1.66 |
 | 0x99 | `state_99_spin_dazed` | 0x97 SpinDazedOpponentAttacker | functions paired (likely) |
@@ -221,20 +221,20 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0xA1 | `state_A1_run_dodge` | 0x9F RunningLeapOverDownedOpponent | functions paired (likely) |
 | 0xA2 | `state_A2_running_grapple_attacker` | 0xA0 RunningGrappleAttacker | functions paired (likely) |
 | 0xA3 | `state_A3_running_grapple_defender` | 0xA1 RunningGrappleDefender | functions paired (likely) |
-| 0xA4 | `state_A4` |  |  |
-| 0xA5 | `state_A5` |  |  |
-| 0xA6 | `state_A6` |  |  |
+| 0xA4 | `state_A4_running_corner_grapple_attacker` |  |  |
+| 0xA5 | `state_A5_running_corner_grapple_defender` |  |  |
+| 0xA6 | `state_A6_do_nothing` |  |  |
 | 0xA7 | `state_A7_run_in` | 0xA3 RunIn | alignment, 1.11 |
 | 0xA8 | `state_A8_illegal_leave` | 0xA4 IllegalManLeave | alignment, 1.66 |
 | 0xA9 | `state_A9_run_to_side` | 0xA5 RunToSidePoint | functions paired (likely) |
-| 0xAA | `state_AA` |  |  |
-| 0xAB | `state_AB` |  |  |
+| 0xAA | `state_AA_place_40_to_apron` |  |  |
+| 0xAB | `state_AB_apron_to_place_40` |  |  |
 | 0xAC | `state_AC_strike_raised_at_floor` | 0xBF StrikeFromRaisedPlaceAtFloor | alignment, 1.40 |
 | 0xAD | `state_AC_strike_raised_at_floor` | 0xC9 StrikeAtOpponentOnCageWall | alignment, 1.31 |
 | 0xAE | `state_7E_apron_dive` |  |  |
-| 0xAF | `state_AF_cage_yank` | 0xCD CageYankAttacker | alignment, 1.13 |
-| 0xB0 | `state_B0` |  |  |
-| 0xB1 | `state_B1` |  |  |
+| 0xAF | `state_AF_grapple_across_ropes` | 0xCD CageYankAttacker | alignment, 1.13 |
+| 0xB0 | `state_B0_place_40_grapple_defender` |  |  |
+| 0xB1 | `state_B1_against_side_ropes` |  |  |
 | 0xB2 | `state_B2_test_pose` | 0xD2 UnusedTestPose | functions paired (likely) |
 
 ## AI modes
@@ -254,19 +254,19 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 10 | `ai_mode_8_go_pin` | 8 GoPinDownedOpponent | read from code (likely) |
 | 11 | `ai_mode_8_go_pin` | 8 GoPinDownedOpponent | read from code (likely) |
 | 12 | `ai_mode_12_strike_follow` | 9 StrikeThenFollowUp | functions paired (likely) |
-| 13 | `ai_mode_13_evade` | 10 EvadeAndCounter | functions paired (guess) |
+| 13 | `ai_mode_13_run_and_strike` | 10 RunAndStrike | functions paired (guess) |
 | 14 | `ai_mode_14_side_step_and_run` | 11 SideStepAndRun | functions paired (guess) |
 | 15 | `ai_mode_14_side_step_and_run` | 12 SideStepAndRunAlternate | functions paired (guess) |
 | 16 | `ai_mode_16_line_up_and_run_in_strike` | 13 LineUpAndRunInWithStrike | alignment, 1.46 |
 | 17 | `ai_mode_16_line_up_and_run_in_strike` | 14 LineUpAndRunInWithStrikeAlternate | alignment, 1.46 |
-| 18 | `ai_mode_18_partner_decide` | 15 PartnerDecision | functions paired (likely) |
+| 18 | `ai_mode_18_after_whip` | 15 AfterWhipDecision | functions paired (likely) |
 | 19 | `ai_mode_19_meet_runner` | 16 CatchRunnerVariant1 | functions paired (likely) |
 | 20 | `ai_mode_19_meet_runner` | 17 CatchRunnerVariant2 | functions paired (likely) |
 | 21 | `ai_mode_19_meet_runner` | 18 CatchRunnerVariant3 | functions paired (likely) |
-| 22 | `ai_mode_22_walk_and_pick_up` | 19 WalkToDownedOpponentAndPickUp | read from code (likely) |
-| 23 | `ai_mode_23_pick_up` | 20 PickUpDownedOpponent | read from code (likely) |
+| 22 | `ai_mode_22_pick_up` | 19 WalkToDownedOpponentAndPickUp | read from code (likely) |
+| 23 | `ai_mode_23_pickup` | 20 PickUpDownedOpponent | read from code (likely) |
 | 24 | `ai_mode_24_counter_l` | 21 PressLButton | alignment, 1.13 |
-| 25 | `ai_mode_25_strike_downed` | 22 StrikeDownedOpponent | read from code (likely) |
+| 25 | `ai_mode_25_strike` | 22 StrikeDownedOpponent | read from code (likely) |
 | 26 | `ai_mode_26_grapple` | 23 GrappleUnlessPickUpMove | read from code (likely) |
 | 27 | `ai_mode_26_grapple` | 24 Grapple | read from code (likely) |
 | 28 | `ai_mode_28_lockup_choose` | 25 LockupChooseAction | functions paired (guess) |
@@ -284,35 +284,35 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 40 | `ai_mode_36_apron` |  |  |
 | 41 | `ai_mode_36_apron` |  |  |
 | 42 | `ai_mode_42_drop_off_apron` | 35 DropOffApron | alignment, 1.36 |
-| 43 | `ai_mode_43_leave_ring_through_ropes` | 36 LeaveRingThroughRopes | read from code (guess) |
-| 44 | `ai_mode_43_leave_ring_through_ropes` | 36 LeaveRingThroughRopes | read from code (guess) |
-| 45 | `ai_mode_43_leave_ring_through_ropes` | 36 LeaveRingThroughRopes | read from code (guess) |
+| 43 | `ai_mode_43_leave_ring` | 36 LeaveRingThroughRopes | read from code (guess) |
+| 44 | `ai_mode_43_leave_ring` | 36 LeaveRingThroughRopes | read from code (guess) |
+| 45 | `ai_mode_43_leave_ring` | 36 LeaveRingThroughRopes | read from code (guess) |
 | 46 | `ai_mode_46_walk` | 37 DiveAtOpponentOnFloor | alignment, 0.99 |
 | 47 | `ai_mode_46_walk` |  |  |
-| 48 | `ai_mode_48` |  |  |
-| 49 | `ai_mode_49` |  |  |
-| 50 | `ai_mode_50` |  |  |
+| 48 | `ai_mode_48_taunt_unless_special` |  |  |
+| 49 | `ai_mode_49_walk_to_opponent` |  |  |
+| 50 | `ai_mode_50_run` |  |  |
 | 51 | `ai_mode_51_approach` | 41 WalkTowardOpponent | functions paired (guess) |
 | 52 | `ai_mode_52_evade_grapple` | 42 GrappleEvade | alignment, 1.14 |
-| 53 | `ai_mode_53` |  |  |
-| 54 | `ai_mode_54_run_at` | 44 RunAtOpponent | alignment, 1.21 |
+| 53 | `ai_mode_53_wait_then_grapple` |  |  |
+| 54 | `ai_mode_54_run_away` | 44 RunAwayFromOpponent | alignment, 1.21 |
 | 55 | `ai_mode_55_back_off` | 45 BackAway | alignment, 1.33 |
-| 56 | `ai_mode_56` |  |  |
+| 56 | `ai_mode_56_hold_block` |  |  |
 | 57 | `ai_mode_57_block_dive` | 47 BlockDive | alignment, 1.17 |
 | 58 | `ai_mode_58_approach_downed` | 48 WalkToDownedOpponent | functions paired (likely) |
-| 59 | `ai_mode_59_apron_wait_taunt` | 49 ApronWait | alignment, 1.17 |
-| 60 | `ai_mode_59_apron_wait_taunt` | 50 ApronWaitAndTaunt | alignment, 1.17 |
-| 61 | `ai_mode_61_grapple_move` | 51 RunThenMove | alignment, 1.46 |
-| 62 | `ai_mode_62` |  |  |
-| 63 | `ai_mode_63_react_dazed` | 53 ReactToDazedOpponent | functions paired (likely) |
+| 59 | `ai_mode_59_taunt` | 49 Taunt | alignment, 1.17 |
+| 60 | `ai_mode_59_taunt` | 50 TauntForFinisherMode | alignment, 1.17 |
+| 61 | `ai_mode_61_running_strike` | 51 RunThenMove | alignment, 1.46 |
+| 62 | `ai_mode_62_c_left` |  |  |
+| 63 | `ai_mode_63_react_dazed` | 53 StruggleWhileDazed | functions paired (likely) |
 | 64 | `ai_mode_64_get_up` | 54 GetUp | alignment, 1.10 |
-| 65 | `ai_mode_65` |  |  |
-| 66 | `ai_mode_66` |  |  |
-| 67 | `ai_mode_67` |  |  |
-| 68 | `ai_mode_67` |  |  |
-| 69 | `ai_mode_69_strike_facing` | 59 StrikeWhenOpponentFacesAway | functions paired (likely) |
+| 65 | `ai_mode_65_wait_long` |  |  |
+| 66 | `ai_mode_66_dodge_dive` |  |  |
+| 67 | `ai_mode_67_move_to_corner` |  |  |
+| 68 | `ai_mode_67_move_to_corner` |  |  |
+| 69 | `ai_mode_69_strike_facing` | 59 StrikeOncomingRunner | functions paired (likely) |
 | 70 | `ai_mode_70_walk_zone` | 60 WalkRandomlyByZone | alignment, 1.44 |
-| 71 | `ai_mode_71_apron_walk` | 61 ApronWalkTowardPartner | alignment, 1.15 |
+| 71 | `ai_mode_71_walk_to_partner` | 61 WalkToPartnerAndTag | alignment, 1.15 |
 | 72 | `ai_mode_72_go_outside` | 62 GoOutsideToOpponent | alignment, 1.09 |
 | 73 | `ai_mode_73_walk_to_edge_and_dive` | 63 WalkToEdgeAndDive | alignment, 1.16 |
 | 74 | `ai_mode_73_walk_to_edge_and_dive` | 64 WalkToEdgeAndDiveAlternate | alignment, 1.16 |
@@ -322,38 +322,38 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 78 | `ai_mode_78_run` | 68 RunInDirection | alignment, 0.93 |
 | 79 | `ai_mode_79_kick_catch` | 69 HoldCaughtKick | alignment, 1.44 |
 | 80 | `ai_mode_80_leg_caught` | 70 BreakOutOfCaughtKick | alignment, 1.38 |
-| 81 | `ai_mode_81` |  |  |
-| 82 | `ai_mode_82_walk_to_centre` | 72 WalkToRingCentre | alignment, 1.04 |
-| 83 | `ai_mode_83_c_left_at_downed` | 73 CLeftAtDownedOpponentVariant1 | read from code (likely) |
-| 84 | `ai_mode_83_c_left_at_downed` | 74 CLeftAtDownedOpponentVariant2 | read from code (likely) |
-| 85 | `ai_mode_83_c_left_at_downed` | 75 CLeftAtDownedOpponentVariant3 | read from code (likely) |
-| 86 | `ai_mode_83_c_left_at_downed` | 76 CLeftAtDownedOpponentVariant4 | read from code (likely) |
-| 87 | `ai_mode_87_c_left_or_strike_at_downed` | 77 CLeftOrStrikeAtDownedOpponentVariant1 | read from code (guess) |
-| 88 | `ai_mode_87_c_left_or_strike_at_downed` | 78 CLeftOrStrikeAtDownedOpponentVariant2 | read from code (guess) |
-| 89 | `ai_mode_87_c_left_or_strike_at_downed` | 79 CLeftOrStrikeAtDownedOpponentVariant3 | read from code (guess) |
-| 90 | `ai_mode_87_c_left_or_strike_at_downed` | 80 CLeftOrStrikeAtDownedOpponentVariant4 | read from code (guess) |
-| 91 | `ai_mode_87_c_left_or_strike_at_downed` | 81 CLeftOrStrikeAtDownedOpponentVariant5 | read from code (guess) |
+| 81 | `ai_mode_81_walk_down` |  |  |
+| 82 | `ai_mode_82_walk_to_team_corner` | 72 WalkToTeamCorner | alignment, 1.04 |
+| 83 | `ai_mode_83_c_left_at_downed_opponent` | 73 CLeftAtDownedOpponentVariant1 | read from code (likely) |
+| 84 | `ai_mode_83_c_left_at_downed_opponent` | 74 CLeftAtDownedOpponentVariant2 | read from code (likely) |
+| 85 | `ai_mode_83_c_left_at_downed_opponent` | 75 CLeftAtDownedOpponentVariant3 | read from code (likely) |
+| 86 | `ai_mode_83_c_left_at_downed_opponent` | 76 CLeftAtDownedOpponentVariant4 | read from code (likely) |
+| 87 | `ai_mode_87_c_left_or_strike_at_downed_opponent` | 77 CLeftOrStrikeAtDownedOpponentVariant1 | read from code (guess) |
+| 88 | `ai_mode_87_c_left_or_strike_at_downed_opponent` | 78 CLeftOrStrikeAtDownedOpponentVariant2 | read from code (guess) |
+| 89 | `ai_mode_87_c_left_or_strike_at_downed_opponent` | 79 CLeftOrStrikeAtDownedOpponentVariant3 | read from code (guess) |
+| 90 | `ai_mode_87_c_left_or_strike_at_downed_opponent` | 80 CLeftOrStrikeAtDownedOpponentVariant4 | read from code (guess) |
+| 91 | `ai_mode_87_c_left_or_strike_at_downed_opponent` | 81 CLeftOrStrikeAtDownedOpponentVariant5 | read from code (guess) |
 | 92 | `ai_mode_92_approach_downed_opponent_and_act` | 82 ApproachDownedOpponentAndActVariant1 | alignment, 1.19 |
 | 93 | `ai_mode_92_approach_downed_opponent_and_act` | 83 ApproachDownedOpponentAndActVariant2 | alignment, 1.19 |
 | 94 | `ai_mode_92_approach_downed_opponent_and_act` | 84 ApproachDownedOpponentAndActVariant3 | alignment, 1.19 |
 | 95 | `ai_mode_92_approach_downed_opponent_and_act` | 85 ApproachDownedOpponentAndActVariant4 | alignment, 1.19 |
 | 96 | `ai_mode_96_circle_then_block` | 86 CircleThenBlock | functions paired (likely) |
-| 97 | `ai_mode_97_hit_candidates` |  |  |
-| 98 | `ai_mode_97_hit_candidates` |  |  |
-| 99 | `ai_mode_99` |  |  |
+| 97 | `ai_mode_97_walk_to_opponent_zone_axis` |  |  |
+| 98 | `ai_mode_97_walk_to_opponent_zone_axis` |  |  |
+| 99 | `ai_mode_99_run_attack` |  |  |
 | 100 | `ai_mode_100_vs_lying` | 89 LineUpOnLyingOpponent | alignment, 1.48 |
 | 101 | `ai_mode_101_run_to` | 90 PickTargetAndRun | alignment, 1.37 |
-| 102 | `ai_mode_102_walk_to` | 91 WalkToOpponentAndGrappleAcrossRopes | functions paired (likely) |
-| 103 | `ai_mode_103` |  |  |
-| 104 | `ai_mode_104` |  |  |
-| 105 | `ai_mode_105` |  |  |
+| 102 | `ai_mode_102_walk_to` | 91 RopesAerialAtDownedOpponent | functions paired (likely) |
+| 103 | `ai_mode_103_go_to_corner` |  |  |
+| 104 | `ai_mode_104_finisher_taunt_then_grapple` |  |  |
+| 105 | `ai_mode_105_corner_set_up` |  |  |
 | 106 | `ai_mode_106_vs_runner_reply` | 95 ReplyToRunner | alignment, 1.06 |
 | 107 | `ai_mode_107_approach_downed_opponent_by_angle` | 96 ApproachDownedOpponentByAngleVariant1 | alignment, 1.17 |
 | 108 | `ai_mode_107_approach_downed_opponent_by_angle` | 97 ApproachDownedOpponentByAngleVariant2 | alignment, 1.17 |
 | 109 | `ai_mode_107_approach_downed_opponent_by_angle` | 98 ApproachDownedOpponentByAngleVariant3 | alignment, 1.17 |
 | 110 | `ai_mode_107_approach_downed_opponent_by_angle` | 99 ApproachDownedOpponentByAngleVariant4 | alignment, 1.17 |
-| 111 | `ai_mode_111` |  |  |
-| 112 | `ai_mode_112_go_to_area` | 101 WalkToArea | alignment, 1.23 |
+| 111 | `ai_mode_111_spin_dazed_opponent` |  |  |
+| 112 | `ai_mode_112_fetch_crowd_weapon` | 101 FetchCrowdWeapon | alignment, 1.23 |
 | 113 | `ai_mode_113_lockup_direction` | 102 LockupDirectionMove | alignment, 0.93 |
 | 114 | `ai_mode_114_walk_around` | 103 LockupWalkToRing | alignment, 0.96 |
 | 115 | `ai_mode_115_circle` | 104 CircleBriefly | functions paired (guess) |
@@ -365,15 +365,15 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 121 | `ai_mode_118_running` | 108 RunWithMoveVariant4 | alignment, 1.03 |
 | 122 | `ai_mode_118_running` | 109 RunWithAButtonMove | alignment, 1.03 |
 | 123 | `ai_mode_123_c_left_turn` | 110 CLeftTurningAway | alignment, 1.14 |
-| 124 | `ai_mode_124_lockup_l_or_c_up` | 111 LockupWhip | read from code (guess) |
-| 125 | `ai_mode_124_lockup_l_or_c_up` | 112 LockupWhipAlternate | read from code (guess) |
-| 126 | `ai_mode_126` |  |  |
+| 124 | `ai_mode_124_lockup_rear_hold` | 111 LockupRearHold | read from code (guess) |
+| 125 | `ai_mode_124_lockup_rear_hold` | 112 LockupCarry | read from code (guess) |
+| 126 | `ai_mode_126_special_move` |  |  |
 | 127 | `ai_mode_127_l_vs_runner` | 114 LButtonAgainstRunner | alignment, 1.13 |
-| 128 | `ai_mode_128` |  |  |
+| 128 | `ai_mode_128_timed_follow_up_strike` |  |  |
 | 129 | `ai_mode_129_run_ropes` | 116 RunOffRopes | alignment, 1.15 |
 | 130 | `ai_mode_130_lockup_react` | 117 LockupReact | alignment, 1.33 |
 | 131 | `ai_mode_131_apron_walk_to_tag` | 118 ApronWalkToTag | alignment, 0.92 |
-| 132 | `ai_mode_132` |  |  |
-| 133 | `ai_mode_133` |  |  |
-| 134 | `ai_mode_134` |  |  |
+| 132 | `ai_mode_132_stop_run` |  |  |
+| 133 | `ai_mode_133_go_to_place_40` |  |  |
+| 134 | `ai_mode_134_walk_down_from_place_40` |  |  |
 | 135 | `ai_mode_135_lockup` | 120 Lockup | alignment, 1.14 |

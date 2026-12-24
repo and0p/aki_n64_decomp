@@ -24,8 +24,8 @@ struct MoveRecord {
     u8   damage;              /* +0x06: base damage D (apply_damage) */
     s8   spirit_att;          /* +0x07: spirit for the attacker (spirit_exchange) */
     s8   spirit_def;          /* +0x08: spirit for the defender */
-    s8   bleed_class;         /* +0x09: move_aftermath_check / chance_roll kind 4: bleeding (World Tour's f07) */
-    s8   tko_class;           /* +0x0A: move_aftermath_check: the TKO stagger (World Tour's f08) */
+    s8   bleed_class;         /* +0x09: move_aftermath_check / chance_roll kind 4: bleeding (World Tour's bleed_class) */
+    s8   tko_class;           /* +0x0A: move_aftermath_check: the TKO stagger (World Tour's tko_class) */
     s8   region;              /* +0x0B: the attacker's body region the move uses (0-4): its condition and strength (attrs +0x0A + it) go into the damage (apply_damage) */
     s8   hit_region;            /* +0x0C: the defender's body region hit (0-4): indexes its defence attrs +0x0F and region[] (weakest_region, not for 4; the submission test in state 0x49); was hit_kind until 2026-12-21 */
     s8   attack_joints[3];    /* +0x0D: the three attacking joints: 1-based joint numbers, or for strike kinds 5-16 / 28 / 31 indices of the joint lists at 0x80146844. Read by strike_hit_test, grapple_attempt_target and ai_mode_47_block_dive; was test_kind and _unk0e until 2026-12-21 */
@@ -86,7 +86,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     u16  tko_flags;           /* +0x92: set by move_aftermath_check, read by state_2E_tko_check and animation frame events */
     u16  end_flags;           /* +0x94: why this wrestler lost a fall, read by match_end: 0x08 pinned (count of 3), 0x10 out over the top: set by state_01_stand when it stands on the floor under g_match_rules 0x400 (the battle royal / Rumble rule; also sets flags80 0x01 and drops the input), result 0x80000 in match_end, 0x20 submitted (ground hold 0x49), 0x40 TKO, 0x100 last one standing: set on itself by state_01_stand when it has flags_f1 0x10 (entered under elimination rules or by a run-in) and every other slot is on the floor with end_flags 0x01, without flags_f1 0x01 and not in state 0xA3 (code; the bell sounds), so the flags also mark a winner, 0x200 a fall called by the guest referee, 0x400 disqualified (strike_dq_check, guest_referee_call), 0x800 lost the ladder match (the opponent grabbed the prize, state 0xBD), 0x1000 the opponent escaped the cage (set by state_C5_cage_escape, code); 0x01 / 0x04 by match_record_fall */
     u16  partner_flags80;     /* copy of the partner's flags80, made by wrestler_update */
-    u16  dpad_held;           /* +0x98: cleared every frame; state_01_stand stores walk_step's result here: the d-pad direction bits (0xF00) of the walls keep_in_bounds pushed the wrestler off (wall +0x26), so the place checks (climbing, apron moves, weapons, the cage) only run against a wall (code 2026-11-02); weapon grabs and AI modes read it */
+    u16  wall_dirs;           /* +0x98: cleared every frame; state_01_stand stores walk_step's result here: the d-pad direction bits (0xF00) of the walls keep_in_bounds pushed the wrestler off (wall +0x26), so the place checks (climbing, apron moves, weapons, the cage) only run against a wall (code 2026-11-02); weapon grabs and AI modes read it */
     u16  wall_push_dirs;        /* +0x9A: the directions a push may move it along the wall it is working at (wall_push_mask: 0x300 x, 0xC00 z, 0xF00 both), for wrestler_move_step_b and the choice of wall set; states 0x0D, 0x6E, 0x6F, 0x71, 0x72, 0x9A, 0x9B; was climb_target until 2026-12-21 */
     u16  state_flags;         /* zeroed by wrestler_set_state; per-state flag bits (0x02, 0x04, 0x10 in state_69) */
     s16  slot;                /* its own slot index (the pair setters copy it into the partner's pair_other / opponent); also indexes the last-animation table at 0x801593A0 */
@@ -178,16 +178,16 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s16  move_repeat;         /* +0x306: 1, or +1 when the same move starts again */
     s16  move_num;            /* +0x308: current move number (0-547) */
     s16  move_anim;           /* +0x30A: its animation, from g_move_anims */
-    s16  move_anim2;          /* +0x30C: the partner's animation, from g_move_record_ids */
-    s16  move_anim2_prev;     /* +0x30E */
+    s16  move_record_id;          /* +0x30C: its move-record index (not an animation), from g_move_record_ids; move_anim_offset looks it up */
+    s16  move_record_id_prev;     /* +0x30E */
     u32  move;                /* +0x310: pointer to the current move record (36 bytes) in g_movesets; its +0x04 is a follow-up move, +0x20 flags (0x8000 -> flags8c 0x01; 0x10, 0x80000, 0x1000000 tested by states) */
     u8   hit_by;              /* +0x314: slot (or object owner) of the last hit (object_hit_check) */
     u8   _unk315;
     s16  hit_move_repeat;     /* +0x316: the attacker's move_repeat, copied by hit_move_copy with the rest */
     s16  hit_move_num;        /* +0x318: move number of the last hit taken (5 * type + 111 for a thrown object) */
     s16  hit_move_anim;       /* +0x31A: the attacker's move_anim */
-    s16  hit_move_anim2;      /* +0x31C: the attacker's move_anim2 */
-    s16  hit_move_anim2_prev; /* +0x31E: the attacker's move_anim2_prev; apply_damage uses the alternate damage (+0x1B) when it equals hit_move.move_check */
+    s16  hit_move_record_id;      /* +0x31C: the attacker's move_record_id */
+    s16  hit_move_record_id_prev; /* +0x31E: the attacker's move_record_id_prev; apply_damage uses the alternate damage (+0x1B) when it equals hit_move.move_check */
     struct MoveRecord hit_move; /* +0x320: copy of the move record that hit it (hit_move_copy) */
     u32  damage_history;      /* +0x344: pointer to 30 (a, b) byte pairs; damage_history_ratio returns sum b / sum a, used by escape_time */
     u32  zone_info;           /* +0x348: the arena collision segment the wrestler is against (code 2026-11-02): a quad of 4 s16 points, +0x18 the plane normal (floats), +0x24 the zone id (minus 1 becomes dir in 0xC8 / 0xCB), +0x26 / +0x28 flags (0x26: exit / direction bits, 0x28: 0x10 ring edge, 0x20 something to take with C-left (crowd weapons, the ring steps), 0x40 an edge a loose object can be picked up over, 0x100 a whip can slam a head into it (barrier, tables, ring sides from the floor, many backstage walls; not the ropes)), +0x2C the next segment; dword_8014D3B0[ring_zone] from state_01_stand, or the segment hit by move_hits_segment (which also writes +0x34C) */

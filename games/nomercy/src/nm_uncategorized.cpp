@@ -36,7 +36,7 @@ void state_D2_test_pose(WrestlerCtx *ctx) {
 
 // N64 0x80119C20: does nothing (jr ra). Called once, from the fall recorder 0x80118A20 (at 0x80119038);
 // the decomp omits that call since it has no effect.
-void nullsub_5_0() {
+void nullsub_5() {
 }
 
 }  // namespace nm

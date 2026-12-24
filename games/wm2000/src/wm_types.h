@@ -29,6 +29,158 @@ static_assert(offsetof(Vec4, y) == 0x4, "Vec4.y");
 static_assert(offsetof(Vec4, z) == 0x8, "Vec4.z");
 static_assert(offsetof(Vec4, w) == 0xC, "Vec4.w");
 
+struct WrestlerHeader {
+    s8 walk_class;  // +0x00: walking speed class, 1-3 (walk_speed)
+    s8 move_variant;  // +0x01: build: row (720 bytes) of the move variants (move_anim_offset)
+    s8 bleed_tendency;  // +0x02: the higher, the likelier it bleeds, 0 never (move_aftermath_check, chance_roll kind 4)
+    s8 regen;  // +0x03: health regained every 60 frames (health_regen)
+    s8 regen_bled;  // +0x04: the same every 90 frames once bled, bonus_flags 0x02
+    s8 bled_spirit;  // +0x05: index into the s8 table 0x8014DFE0: added to its spirit change on each hit, given or taken, once bled (apply_damage)
+    s8 weapon_luck;  // +0x06: crowd weapons: 1 in (4 - this) (chance_roll kind 10), 0 = none; AI tables too
+    s8 tko_save;  // +0x07: index into the u16 table 0x8014E0D0 (chance_roll kind 6)
+    s8 own_weapon;  // +0x08: weapon_pick_type with how 0x04: entry of the 2-byte table 0x8014F25F, 0 = none
+    s8 special_weapon;  // +0x09: entry of 0x8014F28D, taken 80% of the time (weapon_pick_type), 0 = none
+    s8 attack[5];  // +0x0A: attack by MoveRecord.region (apply_damage)
+    s8 defence[5];  // +0x0F: defence by MoveRecord.hit_region (apply_damage)
+    s8 dive_reach;  // +0x14: index into the f32 A_BUILD_SCALES 0x8014EF80 (dive_aim, move_metrics_measure)
+    s8 weight_class;  // +0x15: a third of it is compared (chance_roll kinds 1 and 11) or used by the AI
+    u8 _unk16[3];  // +0x16: ? 3, 3 and 4 bits, no reader found
+    u8 ai_lying_list[2];  // +0x19: CPU: move list against a lying opponent at 100+ health / below
+    u8 _pad1B;  // +0x1B: not unpacked
+    s16 finisher;  // +0x1C: a finishing move number (wrestler_start_move, ai_state_init)
+    u8 ai_down_list[2];  // +0x1E: CPU: move list against a downed opponent at 100+ health / below
+    s16 finisher2;  // +0x20: the other finishing move number
+    u8 ai_traits[6];  // +0x22: CPU trait levels, copied by ai_update to A_AI_TRAIT_34-39
+    s16 _unk28[3];  // +0x28: 12 bits each, no reader found
+    s16 partner_id;  // +0x2E: roster id of its ringside ally: match_load makes slot 2 / 3 with this id the ally, else a run-in
+    u32 traits;  // +0x30: 0x2 / 0x4 style and move list, 0x1000 rope reversal, 0x04000000 the mask can tear; many more tested by states
+    u32 has_move_a;  // +0x34: which special moves it has (moveset_unpack, table 0x8014F190), tested by the AI and the inputs
+    u32 has_move_b;  // +0x38: the same from table 0x8014F108 (move_allowed)
+};
+static_assert(sizeof(WrestlerHeader) == 0x3C, "WrestlerHeader size");
+static_assert(offsetof(WrestlerHeader, walk_class) == 0x0, "WrestlerHeader.walk_class");
+static_assert(offsetof(WrestlerHeader, move_variant) == 0x1, "WrestlerHeader.move_variant");
+static_assert(offsetof(WrestlerHeader, bleed_tendency) == 0x2, "WrestlerHeader.bleed_tendency");
+static_assert(offsetof(WrestlerHeader, regen) == 0x3, "WrestlerHeader.regen");
+static_assert(offsetof(WrestlerHeader, regen_bled) == 0x4, "WrestlerHeader.regen_bled");
+static_assert(offsetof(WrestlerHeader, bled_spirit) == 0x5, "WrestlerHeader.bled_spirit");
+static_assert(offsetof(WrestlerHeader, weapon_luck) == 0x6, "WrestlerHeader.weapon_luck");
+static_assert(offsetof(WrestlerHeader, tko_save) == 0x7, "WrestlerHeader.tko_save");
+static_assert(offsetof(WrestlerHeader, own_weapon) == 0x8, "WrestlerHeader.own_weapon");
+static_assert(offsetof(WrestlerHeader, special_weapon) == 0x9, "WrestlerHeader.special_weapon");
+static_assert(offsetof(WrestlerHeader, attack) == 0xA, "WrestlerHeader.attack");
+static_assert(offsetof(WrestlerHeader, defence) == 0xF, "WrestlerHeader.defence");
+static_assert(offsetof(WrestlerHeader, dive_reach) == 0x14, "WrestlerHeader.dive_reach");
+static_assert(offsetof(WrestlerHeader, weight_class) == 0x15, "WrestlerHeader.weight_class");
+static_assert(offsetof(WrestlerHeader, _unk16) == 0x16, "WrestlerHeader._unk16");
+static_assert(offsetof(WrestlerHeader, ai_lying_list) == 0x19, "WrestlerHeader.ai_lying_list");
+static_assert(offsetof(WrestlerHeader, _pad1B) == 0x1B, "WrestlerHeader._pad1B");
+static_assert(offsetof(WrestlerHeader, finisher) == 0x1C, "WrestlerHeader.finisher");
+static_assert(offsetof(WrestlerHeader, ai_down_list) == 0x1E, "WrestlerHeader.ai_down_list");
+static_assert(offsetof(WrestlerHeader, finisher2) == 0x20, "WrestlerHeader.finisher2");
+static_assert(offsetof(WrestlerHeader, ai_traits) == 0x22, "WrestlerHeader.ai_traits");
+static_assert(offsetof(WrestlerHeader, _unk28) == 0x28, "WrestlerHeader._unk28");
+static_assert(offsetof(WrestlerHeader, partner_id) == 0x2E, "WrestlerHeader.partner_id");
+static_assert(offsetof(WrestlerHeader, traits) == 0x30, "WrestlerHeader.traits");
+static_assert(offsetof(WrestlerHeader, has_move_a) == 0x34, "WrestlerHeader.has_move_a");
+static_assert(offsetof(WrestlerHeader, has_move_b) == 0x38, "WrestlerHeader.has_move_b");
+
+struct AnimPlayer {
+    s32 yaw_delta;  // +0x00: turn of the whole animation (1/4096 turns)
+    u8 frame_count;  // +0x04: length in frames; anim_frames_left starts from it
+    u8 loops;  // +0x05: rec[1] >> 7, read by wrestlers_animate at the end of the animation
+    u8 location;  // +0x06: rec[0] & 0xF: the place it ends in
+    u8 pose_class;  // +0x07: end pose, copied to Wrestler.end_pose
+    u8 hit_start;  // +0x08: rec[3]: first frame of the hit window (0 becomes 1, 255 frame_count)
+    u8 hit_end;  // +0x09: rec[4]: last frame of it, same defaults
+    u8 rec18;  // +0x0A: rec[18], no reader found
+    u8 rec19;  // +0x0B: rec[19], no reader found
+    u8 object_kind;  // +0x0C: rec[5]: not 0 = the move spawns an object
+    u8 object_frame;  // +0x0D: rec[6]: the frame it does
+    u8 busy_start;  // +0x0E: rec[7]: wrestler_tick sets flags40 0x01 (Busy) from this frame
+    u8 busy_end;  // +0x0F: rec[8]: to this one
+    u8 reversal_frame;  // +0x10: rec[9] (0 becomes 1): the frame a reversal takes over
+    u8 pair_free_frame;  // +0x11: rec[10]: up to this frame the pair states set flags8a InMove, and holds with move flag 0x400000 skip the bounds
+    u8 flight_start;  // +0x12: rec[11]: first frame of a dive's flight (dive_aim)
+    u8 flight_end;  // +0x13: rec[12]: last frame of it (255 becomes frame_count)
+    u8 settled_frame;  // +0x14: rec[17] (0 becomes 1): from here wrestler_tick sets flags40 0x200 (Down)
+    u8 rec16;  // +0x15: rec[16], no reader found
+    u8 rec2;  // +0x16: rec[2], no reader found
+    u8 rec0_hi;  // +0x17: rec[0] >> 4, no reader found
+    u8 rec13;  // +0x18: rec[13], no reader found
+    u8 rec14;  // +0x19: rec[14], no reader found
+    u8 replay_frame;  // +0x1A: rec[15] (0 becomes frame_count): replay_record acts 15 frames after it
+    u8 _pad1B;  // +0x1B: not written
+};
+static_assert(sizeof(AnimPlayer) == 0x1C, "AnimPlayer size");
+static_assert(offsetof(AnimPlayer, yaw_delta) == 0x0, "AnimPlayer.yaw_delta");
+static_assert(offsetof(AnimPlayer, frame_count) == 0x4, "AnimPlayer.frame_count");
+static_assert(offsetof(AnimPlayer, loops) == 0x5, "AnimPlayer.loops");
+static_assert(offsetof(AnimPlayer, location) == 0x6, "AnimPlayer.location");
+static_assert(offsetof(AnimPlayer, pose_class) == 0x7, "AnimPlayer.pose_class");
+static_assert(offsetof(AnimPlayer, hit_start) == 0x8, "AnimPlayer.hit_start");
+static_assert(offsetof(AnimPlayer, hit_end) == 0x9, "AnimPlayer.hit_end");
+static_assert(offsetof(AnimPlayer, rec18) == 0xA, "AnimPlayer.rec18");
+static_assert(offsetof(AnimPlayer, rec19) == 0xB, "AnimPlayer.rec19");
+static_assert(offsetof(AnimPlayer, object_kind) == 0xC, "AnimPlayer.object_kind");
+static_assert(offsetof(AnimPlayer, object_frame) == 0xD, "AnimPlayer.object_frame");
+static_assert(offsetof(AnimPlayer, busy_start) == 0xE, "AnimPlayer.busy_start");
+static_assert(offsetof(AnimPlayer, busy_end) == 0xF, "AnimPlayer.busy_end");
+static_assert(offsetof(AnimPlayer, reversal_frame) == 0x10, "AnimPlayer.reversal_frame");
+static_assert(offsetof(AnimPlayer, pair_free_frame) == 0x11, "AnimPlayer.pair_free_frame");
+static_assert(offsetof(AnimPlayer, flight_start) == 0x12, "AnimPlayer.flight_start");
+static_assert(offsetof(AnimPlayer, flight_end) == 0x13, "AnimPlayer.flight_end");
+static_assert(offsetof(AnimPlayer, settled_frame) == 0x14, "AnimPlayer.settled_frame");
+static_assert(offsetof(AnimPlayer, rec16) == 0x15, "AnimPlayer.rec16");
+static_assert(offsetof(AnimPlayer, rec2) == 0x16, "AnimPlayer.rec2");
+static_assert(offsetof(AnimPlayer, rec0_hi) == 0x17, "AnimPlayer.rec0_hi");
+static_assert(offsetof(AnimPlayer, rec13) == 0x18, "AnimPlayer.rec13");
+static_assert(offsetof(AnimPlayer, rec14) == 0x19, "AnimPlayer.rec14");
+static_assert(offsetof(AnimPlayer, replay_frame) == 0x1A, "AnimPlayer.replay_frame");
+static_assert(offsetof(AnimPlayer, _pad1B) == 0x1B, "AnimPlayer._pad1B");
+
+struct MoveRecord {
+    u16 _unk00;  // +0x00: no reader found
+    s16 place;  // +0x02: a dive reaches at most 2 * this * the build scale (dive_aim, move_metrics_measure)
+    s16 follow_up;  // +0x04: the move chained after this one, 0 = none (move_chain_check)
+    s8 damage;  // +0x06: base damage (apply_damage)
+    s8 spirit_att;  // +0x07: the attacker's spirit change
+    s8 spirit_def;  // +0x08: the defender's spirit change
+    s8 bleed_class;  // +0x09: not 0 = it can cut (move_aftermath_check, chance_roll kind 4)
+    s8 tko_class;  // +0x0A: not 0 = it can end in a TKO; index into the f32 table 0x8014E0B8 (chance_roll kind 5)
+    s8 region;  // +0x0B: the attacker's body region used: WrestlerHeader.attack[this]
+    s8 hit_region;  // +0x0C: the defender's region hit: WrestlerHeader.defence[this]; 4 never sets weakest_region
+    s8 attack_joints[3];  // +0x0D: joints, or for strike kinds 5-16 / 26 joint lists of 0x8014E3D8 (strike_hit_test)
+    s8 aim;  // +0x10: the opponent's joint a dive aims at (dive_aim), as an index of the list at Wrestler +0x9C
+    s8 reaction;  // +0x11: the receiver's reaction (strike_land, state 0x30)
+    u8 region_damage[5];  // +0x12: damage to each region (apply_damage)
+    s8 fall;  // +0x17: which fall animation (strike_land, state 0x30)
+    s8 special_spirit;  // +0x18: spirit change when a dive misses (states 0x7C-0x88, 0xB9)
+    u8 _unk19[2];  // +0x19: no reader found
+    u8 _pad1B;
+    u32 flags;
+};
+static_assert(sizeof(MoveRecord) == 0x20, "MoveRecord size");
+static_assert(offsetof(MoveRecord, _unk00) == 0x0, "MoveRecord._unk00");
+static_assert(offsetof(MoveRecord, place) == 0x2, "MoveRecord.place");
+static_assert(offsetof(MoveRecord, follow_up) == 0x4, "MoveRecord.follow_up");
+static_assert(offsetof(MoveRecord, damage) == 0x6, "MoveRecord.damage");
+static_assert(offsetof(MoveRecord, spirit_att) == 0x7, "MoveRecord.spirit_att");
+static_assert(offsetof(MoveRecord, spirit_def) == 0x8, "MoveRecord.spirit_def");
+static_assert(offsetof(MoveRecord, bleed_class) == 0x9, "MoveRecord.bleed_class");
+static_assert(offsetof(MoveRecord, tko_class) == 0xA, "MoveRecord.tko_class");
+static_assert(offsetof(MoveRecord, region) == 0xB, "MoveRecord.region");
+static_assert(offsetof(MoveRecord, hit_region) == 0xC, "MoveRecord.hit_region");
+static_assert(offsetof(MoveRecord, attack_joints) == 0xD, "MoveRecord.attack_joints");
+static_assert(offsetof(MoveRecord, aim) == 0x10, "MoveRecord.aim");
+static_assert(offsetof(MoveRecord, reaction) == 0x11, "MoveRecord.reaction");
+static_assert(offsetof(MoveRecord, region_damage) == 0x12, "MoveRecord.region_damage");
+static_assert(offsetof(MoveRecord, fall) == 0x17, "MoveRecord.fall");
+static_assert(offsetof(MoveRecord, special_spirit) == 0x18, "MoveRecord.special_spirit");
+static_assert(offsetof(MoveRecord, _unk19) == 0x19, "MoveRecord._unk19");
+static_assert(offsetof(MoveRecord, _pad1B) == 0x1B, "MoveRecord._pad1B");
+static_assert(offsetof(MoveRecord, flags) == 0x1C, "MoveRecord.flags");
+
 struct Wrestler {
     s8 slot;
     u8 _unk01[1];
@@ -86,7 +238,7 @@ struct Wrestler {
     s8 strike_side;
     u8 weakest_region;
     u8 team_member;
-    u8 team_size;
+    u8 team_end;
     u8 _unk65[1];
     s16 down_damage;
     s16 ring_zone;  // +0x68: No Mercy's ring_zone (+0x60 there) (s32 there); 22 of 27 votes (exact:0x68/22 loose:0x98/1 streams:0x34/3)
@@ -94,16 +246,16 @@ struct Wrestler {
     s16 down_count;  // +0x6C: No Mercy's down_count (+0xCE there); 6 of 6 votes (exact:0x6C/2 loose:0x6C/2 streams:0x6C/2)
     s16 aux_timer;
     s16 slide_frames;  // +0x70: No Mercy's slide_frames (+0xD2 there); 21 of 21 votes (exact:0x70/4 loose:0x70/9 streams:0x70/8)
-    s16 mount_strike_count;  // +0x72: punches in the current mount: state_62 zeroes it, ++ per punch; at 10 the mount ends; hand 2026-12-12
+    s16 mount_strike_count;
     s16 move_link;
     s16 ally_id;  // +0x76: No Mercy's ally_id; roster id of the next team member / run-in for this slot; the run-in resets the slot with it; hand 2026-12-12
-    s16 run_target;  // +0x78: No Mercy's run_target; side_point's result set by run_inputs; state_7C picks 3072 / 768 from bit 0x01; hand 2026-12-12
+    s16 run_target;
     s16 tag_state;  // +0x7A: No Mercy's tag_state (+0xDC there); 11 of 11 votes (exact:0x7A/4 loose:0x7A/3 streams:0x7A/4)
     s16 tag_health;  // +0x7C: No Mercy's tag_health (+0xDE there); 6 of 6 votes (exact:0x7C/2 loose:0x7C/2 streams:0x7C/2)
     s16 climb_counter;  // +0x7E: No Mercy's climb_counter (+0xE0 there); 12 of 12 votes (exact:0x7E/6 loose:0x7E/6)
     s32 run_dir_copy;
     s32 lockup_facing;  // +0x84: No Mercy's lockup_facing (+0x2C there); 77 of 77 votes (exact:0x84/25 loose:0x84/31 streams:0x84/21)
-    u32 dpad_held;
+    u32 wall_dirs;
     Vec3 pos;  // +0x8C: No Mercy's pos (+0xFC there); 101 of 121 votes (exact:0x8C/36 loose:0x8C/42 streams:0x8C/23)
     s32 facing;  // +0x98: No Mercy's facing (+0x10C there); 328 of 339 votes (exact:0x98/119 loose:0x98/149 streams:0x98/60)
     u8 _unk9C[16];
@@ -135,10 +287,10 @@ struct Wrestler {
     u8 anim_player[28];
     u8 move_slot;  // +0x444: No Mercy's move_slot (+0x304 there); 7 of 7 votes (exact:0x444/2 loose:0x444/4 streams:0x444/1)
     u8 _unk445[1];
-    u16 move_repeat;  // +0x446: No Mercy's move_repeat; 1, or +1 when wrestler_start_move starts the same move again; hand 2026-12-12
+    u16 move_repeat;
     s16 move_num;  // +0x448: No Mercy's move_num (+0x308 there); 36 of 41 votes (exact:0x448/11 loose:0x448/19 streams:0x448/6)
-    s16 move_anim;  // +0x44A: No Mercy's move_anim; the move's animation from A_MOVE_ANIMS (wrestler_start_move); anim_style indexes by it; hand 2026-12-12
-    u16 move_anim2;
+    s16 move_anim;  // +0x44A: No Mercy's move_anim; the move's animation from A_MOVE_ANIMS (wrestler_start_move); move_anim_id indexes by it; hand 2026-12-12
+    u16 move_record_id;
     s16 stat_kind;
     u32 move;  // +0x450: No Mercy's move (+0x310 there); 74 of 76 votes (exact:0x450/24 loose:0x450/40 streams:0x450/10)
     s8 damage_hist_pos;
@@ -202,7 +354,7 @@ static_assert(offsetof(Wrestler, down_hits) == 0x60, "Wrestler.down_hits");
 static_assert(offsetof(Wrestler, strike_side) == 0x61, "Wrestler.strike_side");
 static_assert(offsetof(Wrestler, weakest_region) == 0x62, "Wrestler.weakest_region");
 static_assert(offsetof(Wrestler, team_member) == 0x63, "Wrestler.team_member");
-static_assert(offsetof(Wrestler, team_size) == 0x64, "Wrestler.team_size");
+static_assert(offsetof(Wrestler, team_end) == 0x64, "Wrestler.team_end");
 static_assert(offsetof(Wrestler, _unk65) == 0x65, "Wrestler._unk65");
 static_assert(offsetof(Wrestler, down_damage) == 0x66, "Wrestler.down_damage");
 static_assert(offsetof(Wrestler, ring_zone) == 0x68, "Wrestler.ring_zone");
@@ -219,7 +371,7 @@ static_assert(offsetof(Wrestler, tag_health) == 0x7C, "Wrestler.tag_health");
 static_assert(offsetof(Wrestler, climb_counter) == 0x7E, "Wrestler.climb_counter");
 static_assert(offsetof(Wrestler, run_dir_copy) == 0x80, "Wrestler.run_dir_copy");
 static_assert(offsetof(Wrestler, lockup_facing) == 0x84, "Wrestler.lockup_facing");
-static_assert(offsetof(Wrestler, dpad_held) == 0x88, "Wrestler.dpad_held");
+static_assert(offsetof(Wrestler, wall_dirs) == 0x88, "Wrestler.wall_dirs");
 static_assert(offsetof(Wrestler, pos) == 0x8C, "Wrestler.pos");
 static_assert(offsetof(Wrestler, facing) == 0x98, "Wrestler.facing");
 static_assert(offsetof(Wrestler, _unk9C) == 0x9C, "Wrestler._unk9C");
@@ -254,7 +406,7 @@ static_assert(offsetof(Wrestler, _unk445) == 0x445, "Wrestler._unk445");
 static_assert(offsetof(Wrestler, move_repeat) == 0x446, "Wrestler.move_repeat");
 static_assert(offsetof(Wrestler, move_num) == 0x448, "Wrestler.move_num");
 static_assert(offsetof(Wrestler, move_anim) == 0x44A, "Wrestler.move_anim");
-static_assert(offsetof(Wrestler, move_anim2) == 0x44C, "Wrestler.move_anim2");
+static_assert(offsetof(Wrestler, move_record_id) == 0x44C, "Wrestler.move_record_id");
 static_assert(offsetof(Wrestler, stat_kind) == 0x44E, "Wrestler.stat_kind");
 static_assert(offsetof(Wrestler, move) == 0x450, "Wrestler.move");
 static_assert(offsetof(Wrestler, damage_hist_pos) == 0x454, "Wrestler.damage_hist_pos");
@@ -264,7 +416,7 @@ static_assert(offsetof(Wrestler, _unk491) == 0x491, "Wrestler._unk491");
 struct AiBlock {
     s16 mode;  // +0x00: No Mercy's AI_MODE (+0x0 there, s32 there): the mode (index into g_ai_modes); 3 of 3 votes (exact:0x0/3)
     u16 step;  // +0x02: No Mercy's AI_STEP (+0x4 there, s32 there): the mode's step; 17 of 18 votes (exact:0x2/17)
-    s16 timer;  // +0x04: No Mercy's AI_TIMER (+0x8 there, s32 there): the mode's timer; 1 of 1 votes (exact:0x4/1)
+    s16 sub_step;
     u16 held;
     u16 pressed;  // +0x08: No Mercy's AI_PRESSED (+0xE there, u16 there): buttons pressed this frame; 8 of 9 votes (exact:0x8/3 loose:0x8/3 streams:0x8/2)
     u16 pending;
@@ -289,7 +441,7 @@ struct AiBlock {
     s16 zone_opp;  // +0x2C: No Mercy's AI_ZONE_OPP (+0x54 there, s16 there): the opponent's ring zone; 7 of 7 votes (exact:0x2C/3 loose:0x2C/2 streams:0x2C/2)
     s16 opp_state;  // +0x2E: No Mercy's AI_OPP_STATE (+0x56 there): the opponent's state when the mode was set; 1 of 1 votes (exact:0x2E/1)
     u16 apron_time;  // +0x30: No Mercy's AI_APRON_TIME (+0x58 there, s32 there): frames the legal man has been on the apron; 4 of 4 votes (exact:0x30/4)
-    s16 run_time;  // +0x32: No Mercy's AI_RUN_TIME (+0x5C there): frames running without a target; 6 of 9 votes (exact:0x32/3 loose:0x32/3 streams:0x30/3)
+    s16 run_time;
     s16 focus_count;
     u8 _unk36[2];
     f32 dist_p;
@@ -308,7 +460,7 @@ struct AiBlock {
 static_assert(sizeof(AiBlock) == 0x6C, "AiBlock size");
 static_assert(offsetof(AiBlock, mode) == 0x0, "AiBlock.mode");
 static_assert(offsetof(AiBlock, step) == 0x2, "AiBlock.step");
-static_assert(offsetof(AiBlock, timer) == 0x4, "AiBlock.timer");
+static_assert(offsetof(AiBlock, sub_step) == 0x4, "AiBlock.sub_step");
 static_assert(offsetof(AiBlock, held) == 0x6, "AiBlock.held");
 static_assert(offsetof(AiBlock, pressed) == 0x8, "AiBlock.pressed");
 static_assert(offsetof(AiBlock, pending) == 0xA, "AiBlock.pending");
@@ -360,6 +512,82 @@ inline constexpr SwapRun kVec4Swap[] = {
     {0x4, 4, 1},  // Vec4.y
     {0x8, 4, 1},  // Vec4.z
     {0xC, 4, 1},  // Vec4.w
+};
+inline constexpr SwapRun kWrestlerHeaderSwap[] = {
+    {0x0, 1, 1},  // WrestlerHeader.walk_class
+    {0x1, 1, 1},  // WrestlerHeader.move_variant
+    {0x2, 1, 1},  // WrestlerHeader.bleed_tendency
+    {0x3, 1, 1},  // WrestlerHeader.regen
+    {0x4, 1, 1},  // WrestlerHeader.regen_bled
+    {0x5, 1, 1},  // WrestlerHeader.bled_spirit
+    {0x6, 1, 1},  // WrestlerHeader.weapon_luck
+    {0x7, 1, 1},  // WrestlerHeader.tko_save
+    {0x8, 1, 1},  // WrestlerHeader.own_weapon
+    {0x9, 1, 1},  // WrestlerHeader.special_weapon
+    {0xA, 1, 5},  // WrestlerHeader.attack
+    {0xF, 1, 5},  // WrestlerHeader.defence
+    {0x14, 1, 1},  // WrestlerHeader.dive_reach
+    {0x15, 1, 1},  // WrestlerHeader.weight_class
+    {0x16, 1, 3},  // WrestlerHeader._unk16
+    {0x19, 1, 2},  // WrestlerHeader.ai_lying_list
+    {0x1B, 1, 1},  // WrestlerHeader._pad1B
+    {0x1C, 2, 1},  // WrestlerHeader.finisher
+    {0x1E, 1, 2},  // WrestlerHeader.ai_down_list
+    {0x20, 2, 1},  // WrestlerHeader.finisher2
+    {0x22, 1, 6},  // WrestlerHeader.ai_traits
+    {0x28, 2, 3},  // WrestlerHeader._unk28
+    {0x2E, 2, 1},  // WrestlerHeader.partner_id
+    {0x30, 4, 1},  // WrestlerHeader.traits
+    {0x34, 4, 1},  // WrestlerHeader.has_move_a
+    {0x38, 4, 1},  // WrestlerHeader.has_move_b
+};
+inline constexpr SwapRun kAnimPlayerSwap[] = {
+    {0x0, 4, 1},  // AnimPlayer.yaw_delta
+    {0x4, 1, 1},  // AnimPlayer.frame_count
+    {0x5, 1, 1},  // AnimPlayer.loops
+    {0x6, 1, 1},  // AnimPlayer.location
+    {0x7, 1, 1},  // AnimPlayer.pose_class
+    {0x8, 1, 1},  // AnimPlayer.hit_start
+    {0x9, 1, 1},  // AnimPlayer.hit_end
+    {0xA, 1, 1},  // AnimPlayer.rec18
+    {0xB, 1, 1},  // AnimPlayer.rec19
+    {0xC, 1, 1},  // AnimPlayer.object_kind
+    {0xD, 1, 1},  // AnimPlayer.object_frame
+    {0xE, 1, 1},  // AnimPlayer.busy_start
+    {0xF, 1, 1},  // AnimPlayer.busy_end
+    {0x10, 1, 1},  // AnimPlayer.reversal_frame
+    {0x11, 1, 1},  // AnimPlayer.pair_free_frame
+    {0x12, 1, 1},  // AnimPlayer.flight_start
+    {0x13, 1, 1},  // AnimPlayer.flight_end
+    {0x14, 1, 1},  // AnimPlayer.settled_frame
+    {0x15, 1, 1},  // AnimPlayer.rec16
+    {0x16, 1, 1},  // AnimPlayer.rec2
+    {0x17, 1, 1},  // AnimPlayer.rec0_hi
+    {0x18, 1, 1},  // AnimPlayer.rec13
+    {0x19, 1, 1},  // AnimPlayer.rec14
+    {0x1A, 1, 1},  // AnimPlayer.replay_frame
+    {0x1B, 1, 1},  // AnimPlayer._pad1B
+};
+inline constexpr SwapRun kMoveRecordSwap[] = {
+    {0x0, 2, 1},  // MoveRecord._unk00
+    {0x2, 2, 1},  // MoveRecord.place
+    {0x4, 2, 1},  // MoveRecord.follow_up
+    {0x6, 1, 1},  // MoveRecord.damage
+    {0x7, 1, 1},  // MoveRecord.spirit_att
+    {0x8, 1, 1},  // MoveRecord.spirit_def
+    {0x9, 1, 1},  // MoveRecord.bleed_class
+    {0xA, 1, 1},  // MoveRecord.tko_class
+    {0xB, 1, 1},  // MoveRecord.region
+    {0xC, 1, 1},  // MoveRecord.hit_region
+    {0xD, 1, 3},  // MoveRecord.attack_joints
+    {0x10, 1, 1},  // MoveRecord.aim
+    {0x11, 1, 1},  // MoveRecord.reaction
+    {0x12, 1, 5},  // MoveRecord.region_damage
+    {0x17, 1, 1},  // MoveRecord.fall
+    {0x18, 1, 1},  // MoveRecord.special_spirit
+    {0x19, 1, 2},  // MoveRecord._unk19
+    {0x1B, 1, 1},  // MoveRecord._pad1B
+    {0x1C, 4, 1},  // MoveRecord.flags
 };
 inline constexpr SwapRun kWrestlerSwap[] = {
     {0x0, 1, 1},  // Wrestler.slot
@@ -418,7 +646,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x61, 1, 1},  // Wrestler.strike_side
     {0x62, 1, 1},  // Wrestler.weakest_region
     {0x63, 1, 1},  // Wrestler.team_member
-    {0x64, 1, 1},  // Wrestler.team_size
+    {0x64, 1, 1},  // Wrestler.team_end
     {0x65, 1, 1},  // Wrestler._unk65
     {0x66, 2, 1},  // Wrestler.down_damage
     {0x68, 2, 1},  // Wrestler.ring_zone
@@ -435,7 +663,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x7E, 2, 1},  // Wrestler.climb_counter
     {0x80, 4, 1},  // Wrestler.run_dir_copy
     {0x84, 4, 1},  // Wrestler.lockup_facing
-    {0x88, 4, 1},  // Wrestler.dpad_held
+    {0x88, 4, 1},  // Wrestler.wall_dirs
     {0x8C, 4, 1},  // Wrestler.pos.x
     {0x90, 4, 1},  // Wrestler.pos.y
     {0x94, 4, 1},  // Wrestler.pos.z
@@ -639,7 +867,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x446, 2, 1},  // Wrestler.move_repeat
     {0x448, 2, 1},  // Wrestler.move_num
     {0x44A, 2, 1},  // Wrestler.move_anim
-    {0x44C, 2, 1},  // Wrestler.move_anim2
+    {0x44C, 2, 1},  // Wrestler.move_record_id
     {0x44E, 2, 1},  // Wrestler.stat_kind
     {0x450, 4, 1},  // Wrestler.move
     {0x454, 1, 1},  // Wrestler.damage_hist_pos
@@ -649,7 +877,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
 inline constexpr SwapRun kAiBlockSwap[] = {
     {0x0, 2, 1},  // AiBlock.mode
     {0x2, 2, 1},  // AiBlock.step
-    {0x4, 2, 1},  // AiBlock.timer
+    {0x4, 2, 1},  // AiBlock.sub_step
     {0x6, 2, 1},  // AiBlock.held
     {0x8, 2, 1},  // AiBlock.pressed
     {0xA, 2, 1},  // AiBlock.pending

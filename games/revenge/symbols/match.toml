@@ -27,7 +27,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A9924
 name = "ai_update"
-desc = "The CPU's per-frame update: sets the AI pointers, clears its pad, classifies and perceives both wrestlers, measures distance, angle and corners, applies the situation overrides, then runs the current AI mode. No taunt / TKO overrides, floor timer, watchdog or mode history as in No Mercy."
+desc = "The CPU's per-frame update: sets the AI pointers, clears its pad, classifies and perceives both wrestlers, measures distance, angle and corners, applies the situation overrides, then runs the current AI mode. An opponent in the TKO stagger (state 0x29) gives mode 34 (30%) or 39. No reaction to a taunting opponent, run timer, floor timer, watchdog or mode history as in No Mercy."
 status = "likely"
 proto = "void ai_update()"
 name_basis = ["code", "earlier_game"]
@@ -75,5 +75,5 @@ status = "likely"
 addr = 0x800F9B88
 name = "g_ai_state"
 type = "u8[4][96]"
-desc = "Per-slot AI block, 96 bytes (World Tour 84): mode +2, step +4, held/pressed/stick +6/+8/+0xC, skill +0x12, self class +0x14, opponent class +0x22, distance and angle +0x38, corner distances +0x48, opponent state at mode start +0x2E, flags +0x5C."
+desc = "Per-slot AI block, 96 bytes (World Tour 84): mode +2, step +4, held/pressed/stick +6/+8/+0xC, skill +0x12, self class +0x14, opponent class +0x22, distance +0x3C, angle +0x44, corner distances +0x48, opponent state at mode start +0x2E, flags +0x5C."
 status = "likely"

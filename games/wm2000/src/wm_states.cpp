@@ -20,7 +20,7 @@ void (*state_handler(s32 state))() {
     case state::ApronCornerWalk: return state_02_apron_corner_walk;  // 0x800EF228
     case state::Running: return state_03_running;  // 0x800EF358
     case state::RunningRopeRebound: return state_04_running_rope_rebound;  // 0x800EF378
-    case state::HitByRunner: return state_05_hit_by_runner;  // 0x800EF398
+    case state::RunnerBump: return state_05_runner_bump;  // 0x800EF398
     case state::RunningRButtonMove: return state_06_running_r_button_move;  // 0x800EF3B8
     case state::RunningShoulderBlock: return state_07_running_shoulder_block;  // 0x800EF3D8
     case state::RunningWeaponStrike: return state_08_running_weapon_strike;  // 0x800EF3F8
@@ -36,8 +36,8 @@ void (*state_handler(s32 state))() {
     case state::RopesLockupPushFromRingDefender: return state_12_ropes_lockup_push_from_ring_defender;  // 0x800EF584
     case state::RopesLockupPushFromApronAttacker: return state_13_ropes_lockup_push_from_apron_attacker;  // 0x800EF5A4
     case state::RopesLockupPushFromApronDefender: return state_14_ropes_lockup_push_from_apron_defender;  // 0x800EF5C4
-    case state::RunIntoCorner: return state_15_run_into_corner;  // 0x800EF5E4
-    case state::RunIntoBarrier: return state_15_run_into_corner;  // 0x800EF5E4
+    case state::RunIntoWall: return state_15_run_into_wall;  // 0x800EF5E4
+    case state::RunIntoBarrier: return state_15_run_into_wall;  // 0x800EF5E4
     case state::RunKnockoutFall: return state_17_run_knockout_fall;  // 0x800EF604
     case state::SlumpedInCorner: return state_18_slumped_in_corner;  // 0x800EF624
     case state::TurningInCorner: return state_19_turning_in_corner;  // 0x800EF644
@@ -141,8 +141,8 @@ void (*state_handler(s32 state))() {
     case state::KnockedOverTopRope: return state_7B_knocked_over_top_rope;  // 0x800F3A48
     case state::RunningMoveOffTheSide: return state_7C_running_move_off_the_side;  // 0x800F3A68
     case state::RopeTaunt: return state_7D_rope_taunt;  // 0x800F3A88
-    case state::ApronMove: return state_7E_apron_move;  // 0x800F3AA8
-    case state::AerialAttackAtDownedOpponent: return state_7E_apron_move;  // 0x800F3AA8
+    case state::RopesAerial: return state_7E_ropes_aerial;  // 0x800F3AA8
+    case state::AerialAttackAtDownedOpponent: return state_7E_ropes_aerial;  // 0x800F3AA8
     case state::ApronDiveMove271: return state_80_apron_dive_move271;  // 0x800F3AC8
     case state::ApronDiveMove272: return state_80_apron_dive_move271;  // 0x800F3AC8
     case state::ApronToRingMove: return state_80_apron_dive_move271;  // 0x800F3AC8
@@ -153,8 +153,8 @@ void (*state_handler(s32 state))() {
     case state::TurnbuckleDiveMove279: return state_84_turnbuckle_dive_moves256_and257;  // 0x800F3B08
     case state::TurnbuckleDiveMove280: return state_84_turnbuckle_dive_moves256_and257;  // 0x800F3B08
     case state::WalkToClimb: return state_89_walk_to_climb;  // 0x800F3B28
-    case state::RearLiftAttacker: return state_8A_rear_lift_attacker;  // 0x800F3B48
-    case state::RearLiftDefender: return state_8B_rear_lift_defender;  // 0x800F3B68
+    case state::RearHoldAttacker: return state_8A_rear_hold_attacker;  // 0x800F3B48
+    case state::RearHoldDefender: return state_8B_rear_hold_defender;  // 0x800F3B68
     case state::CarryAttacker: return state_8C_carry_attacker;  // 0x800F3B88
     case state::CarryDefender: return state_8D_carry_defender;  // 0x800F3BA8
     case state::DoubleTeamFirstAttacker: return state_8E_double_team_first_attacker;  // 0x800F3BC8
@@ -186,7 +186,7 @@ void (*state_handler(s32 state))() {
     case state::SideRoll: return state_A8_side_roll;  // 0x800F4B70
     case state::RunIn: return state_A9_run_in;  // 0x800F4B90
     case state::IllegalManLeave: return state_AA_illegal_man_leave;  // 0x800F4BB0
-    case state::CageClimbStart: return state_AB_cage_climb_start;  // 0x800F4BD0
+    case state::CageShake: return state_AB_cage_shake;  // 0x800F4BD0
     case state::CageHang: return state_AC_cage_hang;  // 0x800F4BF0
     case state::CageFallOff: return state_AD_cage_fall_off;  // 0x800F4C10
     case state::CageYankAttacker: return state_AE_cage_yank_attacker;  // 0x800F4C30

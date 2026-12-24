@@ -8,7 +8,7 @@ namespace revenge {
 // No Mercy: hud_countout_digit_popup (0x800DD5F4).
 // - The four nodes come as four arguments (not an array), x / step / count on the stack.
 // - The place is (x, 52) while 0x800F9AA2 is set, else (x - 160, 16).
-// - The 20-count option is byte 0x8007F0D1 == 1.
+// - The 20 count is byte 0x8007F0D1 == 1 (not the count-out option 0x8007EF2C, where 2 is twenty).
 // - The first phase is frames 0-5 with both the digit and the shadow opaque white.
 // - The shadow tints and fades over frames 6-29 by 10 alpha a frame.
 // - The hide at the end sets the display flags directly.
@@ -36,7 +36,7 @@ s32 hud_countout_digit_popup(u32 node, u32 sprite, u32 shadow, u32 shadow_sprite
     }
     s32 n = count;
     s32 span;
-    if (mem_u8(A_CO_TWENTY_FLAG) == 1) {  // 0x8007F0D1: u8, the count-out option (1: the 20 count; No Mercy's 0x800A9462)
+    if (mem_u8(A_CO_TWENTY_FLAG) == 1) {  // 1: the 20 count (No Mercy reads its option, 0x800A9462)
         if (n >= 19) {
             red = 255;
             green = 0;
@@ -190,7 +190,7 @@ void hud_banner_play() {
     mem_w16(A_INTRO_BANNER_STEP, (u16)(mem_u16(A_INTRO_BANNER_STEP) + 1));
 }
 
-// N64 0x80011BB4: sets up the loose objects' models (despite the name, no HUD): eleven scenery objects and six
+// N64 0x80011BB4: sets up the loose objects' models: eleven scenery objects and six
 // one-part ones from the tables at 0x80036D40-0x80036DE0, a 64-byte quad of four vertices (0x8005B218), 26 texture /
 // palette pairs (0x8005B220, files 999-1024 with palettes 986-997, then 998) with each palette turned to IA16 from
 // channel 1, then two sets of four render nodes (0x8005A3C0 and 0x8005A730, 220 bytes each), both kind 3 and bound
@@ -198,8 +198,8 @@ void hud_banner_play() {
 // records (A_OBJ_MODELS, 92 bytes: +0 = 0, +2 / +3 = -1, +4..+C = 0.0, +10..+18 = 0), the byte 0x8005AAAC + 16 i and
 // gives each three 512-byte buffers (0x8005AAA0 + 16 i); with the second it sets the byte pairs 0x80070478 + 2 i to
 // (-1, 2).
-// No Mercy: hud_init (0x800DDB10). Not the same function (paired by name only): nothing in No Mercy's HUD set-up
-// matches this code.
+// No Mercy: arena_props_build (0x80023E9C). The same job with more models and objects; the ring, pool and small-quad
+// groups there are not here.
 void arena_props_build() {
     mem_w32(0x8005AAE0, scenery_object(0x8005AAE8, 0x80036D40, 0x80036D44, 2));
     mem_w32(0x8005AB40, scenery_object(0x8005AB48, 0x80036D40, 0x80036D48, 2));

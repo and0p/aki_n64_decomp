@@ -1,4 +1,5 @@
-// wt_main_cam_material.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_cam_material.cpp; checked against the
+// wt_main_cam_material.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_cam_material.cpp;
+// checked against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -6,8 +7,8 @@
 namespace wt {
 
 // N64 0x80003388: clears the frame word the graphics thread reads (0x80040FFC, as gfx_sync_reset does) and sets
-// halfword +10 of the two records `rec_a` and `rec_b` to 1. Misnamed: it does not set a vector.
-// No Mercy: vec3_set (0x8000E6C0) is a different function (out[0..2] = x, y, z); the pairing is wrong.
+// halfword +10 of the two camera records `rec_a` and `rec_b` to 1.
+// No Mercy: gfx_frame_clear (0x80003044). It clears only the frame word and does not touch the two records.
 void gfx_frame_clear(u32 rec_a, u32 rec_b) {
     mem_w32(0x80040FFC, 0);  // the frame handed to the gfx thread (No Mercy's A_GFX_FRAME)
     mem_w16(rec_a + 10, 1);
@@ -272,6 +273,7 @@ u32 material_dl_build(u32 mat, s16 state_from_caller) {
 }
 
 // N64 0x80006934: stores the three floats x, y, z at `out` (+0, +4, +8): a vec3 set.
+// Revenge: vec3_set (0x800056F4).
 void vec3_set(u32 out, f32 x, f32 y, f32 z) {
     mem_wf32(out + 0, x);
     mem_wf32(out + 4, y);

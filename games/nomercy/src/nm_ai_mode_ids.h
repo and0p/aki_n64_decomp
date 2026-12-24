@@ -26,8 +26,8 @@ enum Id : s32 {
     GoPinDownedOpponent = 8,
     /// 9, ai_mode_9_strike_follow. Presses B, and prepares the next strike during it.
     StrikeThenFollowUp = 9,
-    /// 10, ai_mode_10_evade. C-down with a direction from ai_evade_direction.
-    EvadeAndCounter = 10,
+    /// 10, ai_mode_10_run_and_strike. C-down with a direction from ai_run_strike_dir.
+    RunAndStrike = 10,
     /// 11, ai_mode_11_side_step_and_run. Not yet seen in a recording: named from the code.
     SideStepAndRun = 11,
     /// 12, ai_mode_11_side_step_and_run. Not yet seen in a recording: named from the code.
@@ -36,8 +36,8 @@ enum Id : s32 {
     LineUpAndRunInWithStrike = 13,
     /// 14, ai_mode_13_line_up_and_run_in_strike. Not yet seen in a recording: named from the code.
     LineUpAndRunInWithStrikeAlternate = 14,
-    /// 15, ai_mode_15_partner_decide. Tag and partner decisions; picks another mode.
-    PartnerDecision = 15,
+    /// 15, ai_mode_15_after_whip. After the CPU whips the opponent (or after mode 114): waits for it to come back, then picks the mode to meet it.
+    AfterWhipDecision = 15,
     /// 16, ai_mode_16_meet_runner. Waits while the opponent runs, then acts as it arrives.
     CatchRunnerVariant1 = 16,
     /// 17, ai_mode_16_meet_runner.
@@ -94,8 +94,8 @@ enum Id : s32 {
     GrappleEvade = 42,
     /// 43, ai_mode_43_wait_then_grapple.
     WaitThenGrapple = 43,
-    /// 44, ai_mode_44_run_at. Not yet seen in a recording: named from the code.
-    RunAtOpponent = 44,
+    /// 44, ai_mode_44_run_away. Not yet seen in a recording: named from the code.
+    RunAwayFromOpponent = 44,
     /// 45, ai_mode_45_back_off.
     BackAway = 45,
     /// 46, ai_mode_46_hold_block. Not yet seen in a recording: named from the code.
@@ -104,32 +104,32 @@ enum Id : s32 {
     BlockDive = 47,
     /// 48, ai_mode_48_approach_downed.
     WalkToDownedOpponent = 48,
-    /// 49, ai_mode_49_apron_wait_taunt.
-    ApronWait = 49,
-    /// 50, ai_mode_49_apron_wait_taunt. As ApronWait, with SPECIAL. Not yet seen in a recording: named from the code.
-    ApronWaitAndTaunt = 50,
-    /// 51, ai_mode_51_grapple_move. C-down, then a move by ai_mode_50_apron_wait_taunt's choice.
+    /// 49, ai_mode_49_taunt.
+    Taunt = 49,
+    /// 50, ai_mode_49_taunt. With SPECIAL: stick up for the taunt into finisher mode, 60 frames at most. Not yet seen in a recording: named from the code.
+    TauntForFinisherMode = 50,
+    /// 51, ai_mode_51_running_strike. Makes room, then runs at the opponent (as one in the corner) and presses a picked running strike within reach.
     RunThenMove = 51,
     /// 52, ai_mode_52_c_left. Holds C-left, then waits while the CPU turns the downed opponent over (situation 53, state 0x36 FlipDownedOpponentAttacker). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour). Not yet seen in a recording: named from the code.
     FlipDownedOpponent = 52,
-    /// 53, ai_mode_53_react_dazed. With a skill chance presses B, R or similar at a dazed, knocked-back or off-balance opponent.
-    ReactToDazedOpponent = 53,
+    /// 53, ai_mode_53_react_dazed. While dazed, knocked back or off balance (own situation 16-18), struggles with a button picked by what the opponent does.
+    StruggleWhileDazed = 53,
     /// 54, ai_mode_54_get_up. At the get-up's step 2 decides what to do as it rises.
     GetUp = 54,
     /// 55, ai_mode_55_wait_long.
     LongWait = 55,
     /// 56, ai_mode_56_dodge_dive. Walks away when the opponent dives at the corner it is near. Not yet seen in a recording: named from the code.
     DodgeDive = 56,
-    /// 57, ai_mode_57_move_from_corner. Not yet seen in a recording: named from the code.
-    WalkOutOfCorner = 57,
-    /// 58, ai_mode_57_move_from_corner. Not yet seen in a recording: named from the code.
-    WalkOutOfCornerAlternate = 58,
+    /// 57, ai_mode_57_move_to_corner. Not yet seen in a recording: named from the code.
+    WalkToPerchedOpponent = 57,
+    /// 58, ai_mode_57_move_to_corner. Not yet seen in a recording: named from the code.
+    RunToPerchedOpponent = 58,
     /// 59, ai_mode_59_strike_facing.
-    StrikeWhenOpponentFacesAway = 59,
+    StrikeOncomingRunner = 59,
     /// 60, ai_mode_60_walk_zone. 25-42 frames in a d-pad direction by its ring zone and slot. Not yet seen in a recording: named from the code.
     WalkRandomlyByZone = 60,
-    /// 61, ai_mode_61_apron_walk.
-    ApronWalkTowardPartner = 61,
+    /// 61, ai_mode_61_walk_to_partner.
+    WalkToPartnerAndTag = 61,
     /// 62, ai_mode_62_go_outside. Not yet seen in a recording: named from the code.
     GoOutsideToOpponent = 62,
     /// 63, ai_mode_63_walk_to_edge_and_dive. Not yet seen in a recording: named from the code.
@@ -140,7 +140,7 @@ enum Id : s32 {
     RunToCornerAndClimb = 65,
     /// 66, ai_mode_65_run_to_corner_and_climb. Not yet seen in a recording: named from the code.
     RunToCornerAndClimbAlternate = 66,
-    /// 67, ai_mode_67_vs_carried. Runs at an opponent being carried, or a dazed one (ai_try_run_at_dazed_opponent). Not yet seen in a recording: named from the code.
+    /// 67, ai_mode_67_vs_carried. Out on to the apron, then along it and A at an opponent in the ring: a downed (move 274), dazed or carried one. Not yet seen in a recording: named from the code.
     RunAtCarriedOpponent = 67,
     /// 68, ai_mode_68_run. Not yet seen in a recording: named from the code.
     RunInDirection = 68,
@@ -150,8 +150,8 @@ enum Id : s32 {
     BreakOutOfCaughtKick = 70,
     /// 71, ai_mode_71_walk_down. Not yet seen in a recording: named from the code.
     WalkDownTheRing = 71,
-    /// 72, ai_mode_72_walk_to_centre. Not yet seen in a recording: named from the code.
-    WalkToRingCentre = 72,
+    /// 72, ai_mode_72_walk_to_team_corner. Not yet seen in a recording: named from the code.
+    WalkToTeamCorner = 72,
     /// 73, ai_mode_73_c_left_at_downed_opponent. C-left by whether the opponent lies face up or down (73-76 share a function). Not yet seen in a recording: named from the code.
     CLeftAtDownedOpponentVariant1 = 73,
     /// 74, ai_mode_73_c_left_at_downed_opponent. Not yet seen in a recording: named from the code.
@@ -170,7 +170,7 @@ enum Id : s32 {
     CLeftOrStrikeAtDownedOpponentVariant4 = 80,
     /// 81, ai_mode_77_c_left_or_strike_at_downed_opponent. Not yet seen in a recording: named from the code.
     CLeftOrStrikeAtDownedOpponentVariant5 = 81,
-    /// 82, ai_mode_82_approach_downed_opponent_and_act. Walks up, then acts (82-85 share a function). Not yet seen in a recording: named from the code.
+    /// 82, ai_mode_82_approach_downed_opponent_and_act. Walks up to a downed opponent, then A: 82 / 83 at its head, 84 / 85 at its legs (82-85 share a function). Not yet seen in a recording: named from the code.
     ApproachDownedOpponentAndActVariant1 = 82,
     /// 83, ai_mode_82_approach_downed_opponent_and_act. Not yet seen in a recording: named from the code.
     ApproachDownedOpponentAndActVariant2 = 83,
@@ -189,14 +189,14 @@ enum Id : s32 {
     /// 90, ai_mode_90_run_to. Not yet seen in a recording: named from the code.
     PickTargetAndRun = 90,
     /// 91, ai_mode_91_walk_to. Not yet seen in a recording: named from the code.
-    WalkToOpponentAndGrappleAcrossRopes = 91,
-    /// 92, ai_mode_92_go_to_corner. To a ring corner while the opponent is down; it may then dive. Not yet seen in a recording: named from the code.
+    RopesAerialAtDownedOpponent = 91,
+    /// 92, ai_mode_92_go_to_corner. Runs to a ring corner while the opponent is down, then A: the aerial off the corner (move 270). Not yet seen in a recording: named from the code.
     GoToCorner = 92,
     /// 93, ai_mode_93_do_nothing. Not yet seen in a recording: named from the code.
     DoNothing93 = 93,
     /// 94, ai_mode_94_corner_set_up. L at a slumped opponent, setting it on the turnbuckle (state 0x3C). Not yet seen in a recording: named from the code.
     CornerSetUp = 94,
-    /// 95, ai_mode_95_vs_runner_reply. Strike 30%, RunAtOpponent by a trait, else waits. Not yet seen in a recording: named from the code.
+    /// 95, ai_mode_95_vs_runner_reply. Against a runner: strike 30%, else waits by a trait or runs away (44); R at a running weapon strike. Not yet seen in a recording: named from the code.
     ReplyToRunner = 95,
     /// 96, ai_mode_96_approach_downed_opponent_by_angle. As ApproachDownedOpponentAndAct, the last press by the angle (96-99 share a function). Not yet seen in a recording: named from the code.
     ApproachDownedOpponentByAngleVariant1 = 96,
@@ -208,8 +208,8 @@ enum Id : s32 {
     ApproachDownedOpponentByAngleVariant4 = 99,
     /// 100, ai_mode_100_spin_dazed_opponent. L at a dazed opponent, spinning it round (state 0x97). Not yet seen in a recording: named from the code.
     SpinDazedOpponent = 100,
-    /// 101, ai_mode_101_go_to_area. Not yet seen in a recording: named from the code.
-    WalkToArea = 101,
+    /// 101, ai_mode_101_fetch_crowd_weapon. Not yet seen in a recording: named from the code.
+    FetchCrowdWeapon = 101,
     /// 102, ai_mode_102_lockup_direction.
     LockupDirectionMove = 102,
     /// 103, ai_mode_103_walk_around. Not yet seen in a recording: named from the code.
@@ -228,10 +228,10 @@ enum Id : s32 {
     RunWithAButtonMove = 109,
     /// 110, ai_mode_110_c_left_turn. Not yet seen in a recording: named from the code.
     CLeftTurningAway = 110,
-    /// 111, ai_mode_111_lockup_whip. Not yet seen in a recording: named from the code.
-    LockupWhip = 111,
-    /// 112, ai_mode_111_lockup_whip. Not yet seen in a recording: named from the code.
-    LockupWhipAlternate = 112,
+    /// 111, ai_mode_111_lockup_rear_hold. Not yet seen in a recording: named from the code.
+    LockupRearHold = 111,
+    /// 112, ai_mode_111_lockup_rear_hold. Not yet seen in a recording: named from the code.
+    LockupCarry = 112,
     /// 113, ai_mode_113_special_move. With SPECIAL or finisher mode, by the current animation. Not yet seen in a recording: named from the code.
     SpecialMove = 113,
     /// 114, ai_mode_114_l_vs_runner. Not yet seen in a recording: named from the code.
@@ -240,7 +240,7 @@ enum Id : s32 {
     TimedFollowUpStrike = 115,
     /// 116, ai_mode_116_run_ropes. Not yet seen in a recording: named from the code.
     RunOffRopes = 116,
-    /// 117, ai_mode_117_lockup_react. Holds a direction and reacts to the opponent's situations 20-31. Not yet seen in a recording: named from the code.
+    /// 117, ai_mode_117_lockup_react. Whips the opponent to the corner, then a run off the ropes timed on it coming out. Not yet seen in a recording: named from the code.
     LockupReact = 117,
     /// 118, ai_mode_118_apron_walk_to_tag. Not yet seen in a recording: named from the code.
     ApronWalkToTag = 118,

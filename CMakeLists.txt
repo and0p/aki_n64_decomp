@@ -26,7 +26,7 @@ find_package(Python3 COMPONENTS Interpreter)
 # One decompilation per game, each under games/<game>/ (its CMakeLists.txt builds the library and
 # registers its checks). Turn a game off to build the others alone.
 option(AKI_GAME_NOMERCY "WWF No Mercy (USA Rev 1)" ON)
-option(AKI_GAME_WM2000 "WWF WrestleMania 2000 (USA V1.2)" ON)
+option(AKI_GAME_WM2000 "WWF WrestleMania 2000 (USA V1.0)" ON)
 option(AKI_GAME_REVENGE "WCW/nWo Revenge (USA)" ON)
 option(AKI_GAME_WORLDTOUR "WCW vs. nWo: World Tour (USA)" ON)
 option(AKI_GAME_VPW2 "Virtual Pro Wrestling 2: Oudou Keishou (Japan)" ON)

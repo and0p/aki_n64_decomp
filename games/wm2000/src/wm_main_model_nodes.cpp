@@ -160,7 +160,7 @@ void wrestler_models_load_tick() {
         gfx_sync_none();
         switch (mem_s8(step)) {
         case 0:
-            mem_w16(0x80073800 + 2u * (u32)slot, mem_u16(name));  // No Mercy A_ROSTER_NAME
+            mem_w16(0x80073800 + 2u * (u32)slot, mem_u16(name));  // No Mercy A_ROSTER_NAME_ID
             break;
         case 1: {
             u8 app[64];  // sp+16: the 63-byte appearance
@@ -319,9 +319,10 @@ void model_nodes_build(u32 rec, s16 slot) {
 //   start. Parts 22-24 get (rec +178 / +180 + 8k) when the texture is not 0 (entry 22 + k). Then model_build_textures and
 //   hand_skin_copy.
 // - which != 0: part 4 from rec +34 / +36 (entry 4), part 5 from +42 / +44 (texture_load_bind). With a palette at +172
-//   the clean face pair 0x8006E2D0 + 8 x slot is loaded (+170 / +172), the flag 0x80097496 set and the palette's
+//   the second face pair 0x8006E2D0 + 8 x slot is loaded (+170 / +172), the flag 0x80097496 set and the palette's
 //   size kept at 0x8006E2F0; else the flag is cleared. Part 20 from +162 / +164 when +164 is not 0; then
 //   appearance_layers_stamp.
+// No Mercy: model_load_parts (0x80016464).
 void model_load_parts(u32 rec, s32 slot, s32 which) {
     const s32 s = (s16)slot;
     const u32 parts = 0x8009B0D0 + 1300u * (u32)s;  // s5
@@ -355,11 +356,11 @@ void model_load_parts(u32 rec, s32 slot, s32 which) {
     texture_load_bind(parts + 260, mem_s16(rec + 42), mem_s16(rec + 44));        // part 5
     const s32 pal = mem_s16(rec + 172);
     if (pal != 0) {
-        tex_pair_load(0x8006E2D0 + 8u * (u32)s, mem_s16(rec + 170), (s16)pal);  // the clean face pair
+        tex_pair_load(0x8006E2D0 + 8u * (u32)s, mem_s16(rec + 170), (s16)pal);  // the second face pair
         u32 info[4];  // sp+24: file_lookup's record (+8 the size)
         file_lookup(info, mem_u16(rec + 172));
         const u32 size = info[2];
-        mem_w8(0x80097496 + (u32)s, 1);                // u8[4]: the slot has a clean face pair
+        mem_w8(0x80097496 + (u32)s, 1);                // u8[4]: the slot has a second face pair
         mem_w16(0x8006E2F0 + 2u * (u32)s, (u16)size);  // s16[4]: its palette size
     } else {
         mem_w8(0x80097496 + (u32)s, 0);
@@ -374,6 +375,7 @@ void model_load_parts(u32 rec, s32 slot, s32 which) {
 // keeps a clean heap copy of the palette file for slot `slot`, entry `index` (u32 0x80073808 + 100 x slot + 4 x
 // index; any old copy is freed first) with its size / 2 in the halfword 0x80073998 + 50 x slot + 2 x index. The
 // copy is allocated at least 32 bytes.
+// No Mercy: texture_load_bind_s16 (0x80013FD4). Medium confidence.
 void part_texture_load_save_palette(u32 part, s32 tex, s32 pal, s32 slot, s32 index) {
     const s32 p = (s16)pal;
     texture_load_bind(part, (s16)tex, p);
@@ -417,6 +419,7 @@ s32 part_code_field_copy(s32 field, s16 code) {
 // N64 0x80017840: field `field` (0-2) of the extra-part code `code`: the 4-bit nibble at bit 4 x field, mapped
 // through the s8 table 0x80047144 (a node number, model_nodes_build's parent / seam nodes). Field 3 and up (of the
 // low byte) gives 0.
+// No Mercy: part_code_field (0x80018510). Medium confidence.
 s32 part_code_field(s32 field, s16 code) {
     u32 f = (u32)field & 0xFF;
     if (f >= 3)

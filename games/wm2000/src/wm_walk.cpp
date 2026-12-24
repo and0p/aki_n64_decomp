@@ -13,7 +13,7 @@ void state_AC_cage_hang() {
 }
 
 // N64 0x800F4C10: state 0xAD, falling off the cage wall: the handler only passes the context block
-// (0x801588F0) to its worker (0x800F87E0, not in this group).
+// (0x801588F0) to its worker (0x800F87E0, below in this file).
 // No Mercy: state_C7_drop_down (0x800EF7D4). The body is not here: it is in the worker
 // state_AD_cage_fall_off_body.
 void state_AD_cage_fall_off() {
@@ -50,7 +50,7 @@ void taunt_finisher_upgrade(u32 ctx) {
 // read in differs (d-left wins here, d-down in No Mercy). The translate is wrestler_translate. Without the
 // d-pad the idle animation's spirit cost and fall are as there, but the opponent checks differ: with
 // the opponent in state 0x79 and its +0x88 word set, or in state 0x02 at the same ring_zone, the
-// push-out wrestler_push_apart_window(w, 768, 8.0) (No Mercy: state DropDown at the same joint zone,
+// push-out wrestler_move_step_b(w, 768, 8.0) (No Mercy: state DropDown at the same joint zone,
 // wrestler_slide 6.0). Spirit empty goes to 0xAC by wrestler_set_state_now.
 // - With the d-pad: base 6485 (6492 in finisher mode, flags_ee 0x04). During a climb animation
 //   (6486-6488, 6492-6500): the step (wrestler_translate) and slide 4.0, turnbuckle_check(ctx, 1); while it
@@ -124,7 +124,7 @@ u32 walk_move(u32 ctx, u16 dpad) {
         return keep_in_bounds_self(w, 1.0f, 0, 2);
     }
     Wrestler *o = g_cur_opponent;  // ctx +0x0C
-    if (o->state == state::DropDown && o->dpad_held != 0)
+    if (o->state == state::DropDown && o->wall_dirs != 0)
         wrestler_move_step_b(w, 768, 8.0f);
     o = g_cur_opponent;
     if (o->state == state::ApronCornerWalk && o->ring_zone == g_cur_wrestler->ring_zone)
@@ -212,9 +212,8 @@ void state_AE_cage_yank_attacker_body(u32 ctx) {
 
 // N64 0x800F8E94: on top of the cage, trying to get over (takes the context block's address; a second
 // go with state_counter 0x01, each set of animations 4 on).
-// No Mercy: state_C4_cage_climb (0x800EF258). Takes the context block's address. Step 0 has no wait;
-// the atop bit is flags_f7 0x10; once the match has ended the fall (0xAD) does not return but goes on
-// to the d-pad / spirit checks below; without spirit empty the opponent's attacks from below
+// No Mercy: state_C4_cage_climb (0x800EF258). Takes the context block's address. The atop
+// bit is flags_f7 0x10; without spirit empty the opponent's attacks from below
 // (turnbuckle_check(ctx, 0)) run each frame (not in No Mercy). States 0xB4 / 0xB5, animations 6547-6554.
 // - Step 0: the climb (6547).
 // - Step 1, at its last frame: the straddle (6548) and the mash timer: 25-34 presses, 15-24 in finisher
@@ -248,7 +247,7 @@ void state_B5_cage_top_climb_over_body(u32 ctx) {
         w->flags_f7 |= flags_f7::AtopCage;
         if (mem_u8((A_MATCH_FLAGS + 0x1)) & match_flags1::MatchOver) {  // ? No Mercy's g_match_flags[1] MatchOver
             wrestler_set_state_now(g_cur_wrestler, state::CageFallOff);
-            // ? the original goes on to the checks below (No Mercy returns here)
+            // no return: goes on to the checks below, as No Mercy does
         } else {
             w = g_cur_wrestler;
             s16 presses_left = w->aux_timer;
@@ -304,7 +303,7 @@ void state_B5_cage_top_climb_over_body(u32 ctx) {
 // N64 0x800F9D48: the climb's step on the cage wall for direction `dir` (0 up, 1 down, 2 / 3 along by
 // the ring side), in step_vec, and its animation.
 // No Mercy: walk_vector (0x800EEA14). The tables are at 0x8014D220 (up), 0x8014D228 (along A),
-// 0x8014D230 (down, stored positive and negated here), 0x8014D238 (along B); the climbing attributes
+// 0x8014D230 (down, stored positive and negated here), 0x8014D238 (along B); region[2] / [3]
 // are the bytes +0x416 / +0x417 (s8; No Mercy's f32 region[2] / [3]); animations 6485 + dir, 6496 +
 // the spirit step going up, 6492 + dir in finisher mode.
 // - Up: the table (finisher mode the second entry); outside finisher mode less 0.37 a step below 80
@@ -354,7 +353,7 @@ s16 walk_vector(Wrestler *w, s16 dir) {
     }
     if (w->flags_ee & flags_ee::FinisherMode)
         return (s16)(dir + 6492);
-    // the climbing attributes (s8 bytes +0x416 / +0x417; wrestler_region_condition reads +0x414 + region)
+    // the conditions of body regions 2 and 3 (s8 bytes +0x416 / +0x417), raw: no wrestler_region_condition
     s32 climb_sum = (s32)w->region[2] + (s32)w->region[3];
     f32 scale = (f32)(((f64)climb_sum * 0.5 + 50.0) * 0.01);
     w->step_vec.x = w->step_vec.x * scale;
@@ -413,7 +412,7 @@ s32 walk_anim_starting(Wrestler *w) {
 // - The context is the N64 block address (self +0x08, opponent +0x0C).
 // - Kinds 2 / 3 compare the weakest region's condition (an integer) with 25 instead of 15.0.
 // - Kinds 4-6 test the apron (+0x40 0x10) and its side (flags8a 0x04), then the weapon (flags_ef 0x01,
-//   its kind by flags_ef 0x02: fixed animations, no taunt_finisher_upgrade), then traits (attrs +0x30)
+//   its kind by flags_ef 0x02: fixed animations, no weapon_anim_family), then traits (attrs +0x30)
 //   0x200 / 0x400.
 // - The style tables are 0x8014EE18 / 0x8014EE28 / 0x8014EE08 and every animation number differs.
 s16 anim_pick(u32 ctx, s32 kind, s32 angle) {
@@ -421,10 +420,10 @@ s16 anim_pick(u32 ctx, s32 kind, s32 angle) {
     s16 style = anim_style_variant(g_cur_wrestler, kind);  // a1 still holds kind: the fallback
     switch ((s16)kind) {  // sltiu 8: negative kinds take the default
     case 0:
-        return anim_pick_hurt(g_cur_wrestler, g_cur_opponent, angle);
+        return walk_anim_pick(g_cur_wrestler, g_cur_opponent, angle);
     case 1:
     case 7:
-        return (s16)anim_pick_hurt_b(g_cur_wrestler, g_cur_opponent, (s16)kind);
+        return (s16)idle_anim_pick(g_cur_wrestler, g_cur_opponent, (s16)kind);
     case 2:
         if ((s16)wrestler_region_condition(g_cur_wrestler, (s8)g_cur_wrestler->weakest_region) < 25)
             return (s16)((s8)g_cur_wrestler->weakest_region + 5732);  // +0x62: the weakest region
@@ -475,7 +474,7 @@ s16 anim_pick(u32 ctx, s32 kind, s32 angle) {
 // - Else by the distance to the opponent: under 340 the style's set, over 360 set 5676, between them 5676
 //   only while already in 5676-5679 (hysteresis).
 // - The direction: +0 within 341 of the facing, +2 at 1707 or more, else +3 (delta > 0) or +1.
-s16 anim_pick_hurt(Wrestler *w, const Wrestler *o, s32 angle) {
+s16 walk_anim_pick(Wrestler *w, const Wrestler *o, s32 angle) {
     // The style, inlined: the highest of traits 0x10 .. 0x200 gives 1 .. 6, else 0. (The asm starts from
     // the caller's a3 when 0x08 is clear, but then one of 0x10 .. 0x200 is always set and replaces it.)
     u32 traits = mem_u32(w->attrs + 0x30);
@@ -695,10 +694,11 @@ s32 dpad_dir8(u16 buttons) {
     return dpad == (btn::DUp | btn::DLeft) ? 8 : 0;
 }
 
-// N64 0x800FA000: on the cage wall (flags40 0x80), the opponent's attacks from below (its flags_f7).
+// N64 0x800FA000: on the cage wall (flags40 0x80), the opponent's attacks (its flags_f7): from below, and with
+// 0x04 the strike 0xB2 of an opponent also on the wall.
 // No Mercy: turnbuckle_check (0x800EFFB8).
 // - The flags have moved (hanging is 0x08 here, No Mercy's 0x04).
-// - The states are this game's (0xAC hang, 0xAD drop down, 0xB1 hit while hanging).
+// - The states are this game's (0xAC hang, 0xAD fall off, 0xB1 hit while hanging).
 // - The chance tables are 0x8014D240 .. 0x8014D262.
 // - There is a third kind of hit (the opponent's flags_f7 0x04) No Mercy does not have.
 // This game's checks, by the opponent's flags_f7:
@@ -807,7 +807,8 @@ void state_B5_cage_top_climb_over() {
     state_B5_cage_top_climb_over_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
-// N64 0x800F87E0: a move that throws the wrestler up and drops him (state_step 0-3).
+// N64 0x800F87E0: the worker of state 0xAD, falling off the cage wall into the ring (state_step 0-3).
+// No Mercy: state_C7_drop_down (0x800EF7D4), the same steps.
 // - 0: anim 6542 (mode 9), step 1.
 // - 1: on the last animation frame: step_vec (0, -20, 0), anim 6543 (mode 9), flags40 0xB8 cleared and 0x08
 //   set (in the ring), wrestler_set_step(-1).
@@ -857,7 +858,8 @@ void state_AD_cage_fall_off_body(u32 ctx) {
 // - Kind 1: flags_ef 0x01: 6217 with flags_ef 0x02, else 6212. Otherwise, a region condition (byte +0x62)
 //   under 25: 5650 + that region (s8). Otherwise by the x-z distance to o (point_120): under 340
 //   5641 + variant; over 360 5648; between, 5648 when already playing 5648, else 5641 + variant.
-s32 anim_pick_hurt_b(Wrestler *w, const Wrestler *o, s32 kind) {
+// No Mercy: idle_anim_pick (0x801307B8).
+s32 idle_anim_pick(Wrestler *w, const Wrestler *o, s32 kind) {
     u32 style = mem_u32(w->attrs + 0x30);
     s32 variant;
     if (style & 0x3F8) {
@@ -915,6 +917,7 @@ s32 anim_pick_hurt_b(Wrestler *w, const Wrestler *o, s32 kind) {
 // N64 0x8013DCCC: which way along the ring side the held d-pad / stick bits point, by the wrestler's
 // ring_zone: 1 when they meet the zone's first mask (u16 table 0x8014EE94), else 2 when they meet its
 // second (0x8014EE9C), else 0. (No Mercy's side_input_check, per its callers' notes.)
+// No Mercy: side_input_check (0x80131DC8).
 s32 side_input_check(Wrestler *w, u16 held) {
     s32 zone_offset = (s32)w->ring_zone * 2;
     if (mem_u16((u32)(A_SIDE_LEFT_DPAD + zone_offset)) & held)

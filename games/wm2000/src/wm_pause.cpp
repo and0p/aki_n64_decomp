@@ -69,8 +69,8 @@ s32 pause_menu_backdrop(u32 *dl, s16 opening) {
 // - The files are 1320-1360 (No Mercy 1221-1261).
 // - The slot count is a u16 table entry (0x8014C6F8 by the s32 0x8009D990) with no match-type adjustment.
 // - There is no camera set-up and no pause_rows45_open.
-// - Row 1 closes with g_match_type 0x1000, row 4 is never closed (dead store), row 5 closes unless g_match_type
-//   has 0x100.
+// - Row 1 closes with g_match_type 0x1000, row 4 unless (g_match_type & 0x20100) is 0x100 (one-on-one and no
+//   cage), row 5 with 0x200, as in VPW2.
 // Steps:
 // - The screen node 0x80153F20 (kind 5, with a display record, on the draw list) gets view x ortho: guLookAtF eye
 //   (0, 240, -1) at (0, 240, 0) up (0, -1, 0) times guOrthoF 0-480 x 0-240, near -1, far 10; node +0x19 = 1; its
@@ -122,9 +122,9 @@ void pause_menu_init() {
     }
     if (g_match_type & match_type::Championship)
         mem_w8(A_PAUSE_ROW1_OFF, 0xFF);  // row 1 closed
-    // ? The asm computes g_match_type & 0x20100 and then branches on the constant 256 (li v1, 256; bne v1, zero), so
-    // the store closing row 4 (0x80154010 = -1) is never reached. Kept out; the mask is dead in the original too.
-    if ((g_match_type & match_type::Singles) != match_type::Singles)
+    if ((g_match_type & (match_type::Singles | match_type::Cage)) != match_type::Singles)
+        mem_w8(0x80154010, 0xFF);  // row 4 closed
+    if (g_match_type & match_type::Tag)
         mem_w8(0x80154011, 0xFF);  // row 5 closed
 }
 
@@ -150,8 +150,8 @@ void pause_menu_free() {
 // - Row 4 toggles an option byte (0x8009E996) and the halfword 0x80166E66 instead of the camera row and
 //   camera_mode_set.
 // - Sounds 1033 move / 1032 confirm / 1040 pause (No Mercy 1030 / 1029 / 1036).
-// - Confirming restores the music to a saved volume (s8 0x8014C702) instead of music_option_volume().
-// - When shown there is no 4-frame wait: the first shown frame saves music_option_volume() into 0x8014C702,
+// - Confirming restores the music to a saved volume (s8 0x8014C702), not to the music option's volume.
+// - When shown there is no 4-frame wait: the first shown frame saves the current master volume into 0x8014C702,
 //   sets the volume 0, calls crowd_loop_stop(0) and plays 1040 once, and later frames do nothing to the music.
 // Each frame:
 // - player != 0: the backdrop slides open (pause_menu_backdrop 1); until it is fully open the cursor stays at row 0
@@ -188,7 +188,7 @@ s16 pause_menu_update(s32 player) {
                         if ((s16)cursor < 0)
                             mem_w16(A_PAUSE_CURSOR, pause_row::Replay);
                     } while (mem_s8(A_PAUSE_ROW_OFF + (u32)(s32)mem_s16(A_PAUSE_CURSOR)) < 0);
-                    host_sfx(1033);  // sfx_play(1033), then audio_sfx_start(handle, 0)
+                    host_sfx(1033);  // sfx_play(1033), then sfx_reverb_set(handle, 0)
                 }
                 if (mem_u16(pressed_at) & btn::DDown) {  // D-down
                     do {
@@ -266,8 +266,8 @@ s16 pause_menu_update(s32 player) {
         return (s16)result;
     }
     if (mem_u32(mem_u32(A_PAUSE_NODE_DISP)) & 0x80) {
-        // First shown frame: save the music volume option's volume, silence the music, stop the sounds, pause sound.
-        mem_w8(0x8014C702, (u8)music_option_volume());  // s8: the saved music volume
+        // First shown frame: save the current music master volume, silence the music, stop the crowd loop, pause sound.
+        mem_w8(0x8014C702, (u8)music_master_volume_get());  // s8: the saved music volume
         music_master_volume_set(0);
         crowd_loop_stop(0);  // No Mercy's sfx_stop_all?
         host_sfx(1040);
@@ -282,15 +282,17 @@ s16 pause_menu_update(s32 player) {
 // N64 0x800E2320: appends the pause menu's sprites at *dl when `draw` is 1 (returns 1 either way); the job of No
 // Mercy's pause_menu_sprites (0x800DA720), as VPW2's. Palette 1320 is normal, 1321 grey.
 // - First the render mode / combiner (1-cycle, point filter, no perspective).
-// - Main menu (A_PAUSE_CONFIRM 0): 1332; row 1 1334 under g_match_type 0x1000 (palette 1321 when cpu_slot_mask
+// - Main menu (A_PAUSE_CONFIRM 0): 1332; row 1 1334 under g_match_type 0x1000 (palette 1321 when slots_human_legal_mask
 //   gives a nonzero mask, else row 1 is reopened, 0x8015400D = 0) or 1335; 1333; 1339 / 1338 by A_OPT_HUD_OFF;
-//   1337 / 1336 by 0x80166E66; 1341 / 1340 by A_OPT_REPLAY_OFF under g_match_type 0x100, else 1340 grey; the
-//   row's footer (s16 table 0x8014C6D8 by the cursor) and the cursor by the row's item (s16 table 0x8014C6E4).
+//   1337 / 1336 by 0x80166E66 when (g_match_type & 0x20100) is 0x100, else 1336 grey; 1341 / 1340 by
+//   A_OPT_REPLAY_OFF unless g_match_type 0x200 (1340 grey); the row's footer (s16 table 0x8014C6D8 by the cursor)
+//   and the cursor by the row's item (s16 table 0x8014C6E4).
 // - Confirm box: 1349, 1350, 1347 for row 1 (1346 under g_match_type 0x1000) or 1348 otherwise, the cursor by
 //   1349 (A_PAUSE_CONFIRM 1) or 1350, footer 1344.
 // - Then always 1354 / 1356 / 1352 (palettes 1353 / 1355 / 1351), 1342, 1343, and the pausing player's label 1326
 //   and 1327 + n in palette 1322 + n (n: the s16 0x80154016).
 // - Ends with perspective on and bilinear filtering.
+// No Mercy: pause_menu_sprites (0x800DA720).
 s32 pause_menu_sprites(u32 *dl, s16 draw) {
     if (draw != 1)
         return 1;
@@ -312,7 +314,7 @@ s32 pause_menu_sprites(u32 *dl, s16 draw) {
         s16 row1_palette = 1320;
         if (g_match_type & match_type::Championship) {
             row1 = 1334;
-            if ((u8)cpu_slot_mask() != 0)
+            if ((u8)slots_human_legal_mask() != 0)
                 row1_palette = 1321;  // grey
             else
                 mem_w8(A_PAUSE_ROW1_OFF, 0);  // row 1 opened again (the rows' closed flags 0x8015400C, entry 1)
@@ -322,14 +324,14 @@ s32 pause_menu_sprites(u32 *dl, s16 draw) {
         pause_item_800E2320(dl, row1, row1_palette);
         pause_item_800E2320(dl, 1333, 1320);
         pause_item_800E2320(dl, mem_u8(A_OPT_HUD_OFF) == 0 ? 1339 : 1338, 1320);  // row 3 by its option byte
-        // ? The asm computes g_match_type & 0x20100 and then branches on the constant 256 (li v0, 256; blezl v0),
-        // so row 4 always takes this path; the grey 1336 (palette 1321) is never drawn. The mask is dead in the
-        // original too (as in pause_menu_init).
-        pause_item_800E2320(dl, mem_s16(A_HUD_CAPTIONS_ON) != 0 ? 1337 : 1336, 1320);  // row 4 by the s16 0x80166E66
-        if (g_match_type & match_type::Singles)
-            pause_item_800E2320(dl, mem_u8(A_OPT_REPLAY_OFF) == 0 ? 1341 : 1340, 1320);  // row 5 by its option byte
+        if ((g_match_type & (match_type::Singles | match_type::Cage)) == match_type::Singles)
+            pause_item_800E2320(dl, mem_s16(A_HUD_CAPTIONS_ON) != 0 ? 1337 : 1336, 1320);  // row 4 by the s16 0x80166E66
         else
+            pause_item_800E2320(dl, 1336, 1321);
+        if (g_match_type & match_type::Tag)
             pause_item_800E2320(dl, 1340, 1321);
+        else
+            pause_item_800E2320(dl, mem_u8(A_OPT_REPLAY_OFF) == 0 ? 1341 : 1340, 1320);  // row 5 by its option byte
         // The cursor row picks the footer (s16 table 0x8014C6D8) and the item the cursor sits by (0x8014C6E4).
         pause_item_800E2320(dl, mem_s16(0x8014C6D8 + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR)), 1320);
         pause_cursor_800E2320(dl, mem_s16(0x8014C6E4 + 2u * (u32)(s32)mem_s16(A_PAUSE_CURSOR)));
@@ -365,7 +367,7 @@ s32 pause_menu_sprites(u32 *dl, s16 draw) {
 }
 
 // N64 0x80122E34: a bit per loaded slot (+0x02 not -1) whose flags_e9 has 0x08 and not 0x04: bit i for slot i.
-u8 cpu_slot_mask() {
+u8 slots_human_legal_mask() {
     s32 bits = 0;  // a1
     for (s16 i = 3; i >= 0; i--) {
         bits <<= 1;

@@ -6,13 +6,13 @@ namespace wt {
 
 // N64 0x80092AA0: binds an already loaded texture to a sprite record: the (image, palette) pointer pair at `xy` is
 // put in it for one texture_load_bind call, then cleared again.
-// Revenge: node_set_xy (0x8009075C). No difference found.
-void node_set_xy(u32 node, u32 xy) {
-    mem_w32(node + 24, mem_u32(xy));
-    mem_w32(node + 28, mem_u32(xy + 4));
-    texture_load_bind(node, 0, 0);
-    mem_w32(node + 24, 0);
-    mem_w32(node + 28, 0);
+// Revenge: sprite_pair_bind (0x8009075C). No difference found.
+void sprite_pair_bind(u32 sprite, u32 pair) {
+    mem_w32(sprite + 24, mem_u32(pair));
+    mem_w32(sprite + 28, mem_u32(pair + 4));
+    texture_load_bind(sprite, 0, 0);
+    mem_w32(sprite + 24, 0);
+    mem_w32(sprite + 28, 0);
 }
 
 // N64 0x800974C8: hides the pin count number and its shadow unless a count of 3 is up, then calls the empty
@@ -20,7 +20,8 @@ void node_set_xy(u32 node, u32 xy) {
 // Revenge: hud_count_hide (0x80096018). An already hidden number returns at once (no cue call); otherwise
 // hud_cue_stub() is called unconditionally (Revenge: hud_count_reset only when the display kind byte is 1).
 void hud_count_hide() {
-    u32 disp = mem_u32(A_HUD_PIN_NODE_DISP);  // the pin count node's display word pointer (node 0x800EC358 +0x14; Revenge A_HUD_PIN_NODE_DISP)
+    // the pin count node's display word pointer (node 0x800EC358 +0x14; Revenge A_HUD_PIN_NODE_DISP)
+    u32 disp = mem_u32(A_HUD_PIN_NODE_DISP);
     u32 disp_flags = mem_u32(disp);
     if (disp_flags & node_display::Hidden)  // already hidden
         return;
@@ -38,7 +39,7 @@ void hud_count_hide() {
 // - The sound is 72 + count directly (Revenge: an s16 table).
 // - Sprites are 40 bytes apart, indexed from count 1 (base - 40).
 // - The number and its shadow are unhidden here (clear 0x80 in both display words).
-// - Ends with hud_count_show_n(1) instead of hud_count_show_n(1).
+// - The closing hud_count_show_n(1) does nothing here (Revenge: starts count display kind 1).
 // - Count out of 1-3, or the same count already up: only hud_count_show_n(1). A hidden number counts as no
 //   count up.
 void hud_count_show(s16 count) {
@@ -77,7 +78,8 @@ void hud_count_show(s16 count) {
 //   new ones digit, for both places (Revenge compares each place's own stored digit): a tens change with the
 //   same ones digit (never happens counting up one at a time) would not redraw.
 // - Sprites are 40 bytes apart and 400 per place (Revenge 44 / 440); nodes 220 apart as in Revenge.
-// - Ends with hud_count_show_n(6) instead of hud_count_show_n(6), on every path but the result-shown one.
+// - The closing hud_count_show_n(6), on every path but the result-shown one, does nothing here (Revenge: starts
+//   count display kind 6).
 // The steps:
 // - Tens and ones are kept as s8 on the stack.
 // - Under 10: hides both place 0 nodes, then, when the ones digit changed, draws it at place 1 with x entry 2
@@ -99,7 +101,8 @@ void hud_countout_number(s16 n) {
                 mem_w16(A_CO_STEP, 0);  // the count display's step (Revenge A_CO_STEP)
                 // ? compares the ones place's stored digit with the ones digit for both places (asm: lh 2(s6))
                 if (mem_s16(A_CO_DIGIT + 2) != digit[1]) {
-                    mem_w16(A_CO_DIGIT + 2 * i, (u16)(s16)digit[i]);  // s16[2]: the digit shown per place (Revenge A_CO_DIGIT)
+                    // s16[2]: the digit shown per place (Revenge A_CO_DIGIT)
+                    mem_w16(A_CO_DIGIT + 2 * i, (u16)(s16)digit[i]);
                     s16 shown = mem_s16(A_CO_DIGIT + 2 * i);
                     mem_w16(A_CO_XSEL + 2 * i, (u16)i);  // s16[2]: the x table entry of each place (Revenge A_CO_XSEL)
                     // u16 x per entry (table 0x800E6514), converted as unsigned through f32
@@ -166,7 +169,8 @@ s32 hud_spirit_value(s8 slot, u32 value, u32 timer) {
             mem_w16(value, (u16)w->spirit);
         mem_w16(timer, 0);
     }
-    if (w->flags_hi & flags_hi::DamageExchanged)  // asm: (flags_hi & 0x100) || (flags_lo & 0); Revenge's DamageExchanged bit is 0x400
+    // asm: (flags_hi & 0x100) || (flags_lo & 0); Revenge's DamageExchanged bit is 0x400
+    if (w->flags_hi & flags_hi::DamageExchanged)
         return 1;
     return 0;
 }
@@ -174,13 +178,13 @@ s32 hud_spirit_value(s8 slot, u32 value, u32 timer) {
 // N64 0x80097BF4: clears the count-out digits: unless the ones digit's node is already hidden, sets both digit
 // values to -1 and hides both digit nodes and their shadows when the count (s16 0x800ECFC2) has not reached its end
 // (20 when u8 0x80061FE6 is 1, else 10); then calls hud_cue_stub.
-// Revenge: hud_countout_show (0x8009678C). What differs:
+// Revenge: hud_countout_hide (0x8009678C). What differs:
 // - The whole function is skipped while digit node 1 (0x800EC6EC) is hidden; there is no per-node hidden test,
 //   each digit node and its shadow are hidden unconditionally.
 // - The count is not cleared.
 // - hud_cue_stub is called unconditionally instead of hud_count_reset for the count-out caption.
 // - Digit nodes 0x800EC610 / shadows 0x800EC7C8, 220 apart; digit values s16[2] at 0x800ECFC8.
-void hud_countout_show() {
+void hud_countout_hide() {
     if (mem_u32(mem_u32(A_CO_ONES_NODE_DISP)) & node_display::Hidden)  // digit node 1 (0x800EC6EC) display word: hidden
         return;
     s32 end = 10;
@@ -205,8 +209,8 @@ void hud_countout_show() {
 // - No early return on a "result shown" flag: the banner is picked only while its kind is negative, and the
 //   match-over part runs either way.
 // - Bits, in order: 0x2000 -> 0, 0x1000 -> 1, 0x10000 -> 2, 0x8000 -> 3, 0x4000 -> 4, 0xE0000 -> 5, 0x800 -> 6
-//   (and delay 0); cues 3, 5, 7, 11, 11, 7, 11 go to hud_count_show_n (an empty function) instead of
-//   hud_count_show_n.
+//   (and delay 0); cues 3, 5, 7, 11, 11, 7, 11 go to hud_count_show_n, which is empty here (Revenge
+//   passes 10, not 11, for the TKO, time limit and draw).
 // - The match-over test reads g_match_result, not the argument.
 // - The clock nodes are 0x800EBEB0 + 220 i; the hidden test is node 0's only, after the two flags are set.
 void hud_result_message(u32 cause) {
@@ -337,7 +341,7 @@ void hud_message_show(s16 kind) {
 }
 
 // N64 0x800984C4: one frame of the HUD message banner (started by hud_message_show).
-// Revenge: the banner half of hud_count_message_tick (0x80096FE8). What differs:
+// Revenge: hud_count_message_tick (0x80096FE8), its banner half. What differs:
 // - The step is not tested for -1 and the nodes are not shown here (a hidden node stops it); no match_hud_hidden
 //   test.
 // - Scale 1.5 x 1.5 (2.0 x 1.5); sprites 40 bytes apart (44).
@@ -397,18 +401,18 @@ void hud_message_banner_tick() {
     mem_w16(A_HUD_MSG_STEP, (u16)(mem_s16(A_HUD_MSG_STEP) + 1));
 }
 
-// N64 0x80098ACC: does nothing with its cue number (bell 3 / 5 / 7 / 11, rope break 8, near fall 2, pin count
+// N64 0x80098ACC: does nothing with its cue number (fall result 3 / 5 / 7 / 11, rope break 8, near fall 2, pin count
 // 1, count-out 6, hold 4 ...).
-// Revenge: hud_count_show_n (0x8009786C) (a missed pairing, by the same cue numbers as Revenge's count display
-// kinds). Empty here: World Tour has no count display caption.
+// Revenge: hud_count_show_n (0x8009786C) (a missed pairing, by the cue numbers: Revenge's count display
+// kinds, but 11 for its 10). Empty here: World Tour has no count display caption.
 void hud_count_show_n(s32 cue) {
     (void)cue;
 }
 
 // N64 0x80098AD4: the rope break: hud_count_show_n(8), HUD message 0 and sound 70.
-// Revenge: hud_submission_message (0x8009791C) (a missed pairing). The count display (kind 8) is the empty
+// Revenge: hud_rope_break_message (0x8009791C) (a missed pairing). The count display (kind 8) is the empty
 // hud_count_show_n here; the sound is 70 (78 in Revenge).
-void hud_submission_message() {
+void hud_rope_break_message() {
     hud_count_show_n(8);
     hud_message_show(hud_msg::RopeBreak);
     host_sfx(70);  // sfx_play
@@ -437,6 +441,7 @@ void hud_count_show_6() {
 
 // N64 0x800A7C38: returns the opponent index (Wrestler.opponent, +0x343, s8) of wrestler slot `slot`.
 // The slot arrives as an s16 (sll/sra 16); the result is the sign-extended byte.
+// Revenge: wrestler_opponent_slot (0x800A90FC).
 s32 wrestler_opponent_slot(s16 slot) {
     // the original does not check the slot
     if ((u32)slot >= 4) WT_UNDECOMPILED("wrestler_opponent_slot: wrestler slot out of range");
@@ -496,6 +501,7 @@ void hud_names_free() {
 
 // N64 0x800996CC: shows name plate page `page` (s16 0x800F0130): when it changes, the old page's three records
 // are hidden (+0 = -1) if one was shown, the new page is stored and its age (s16 0x800F0132) restarts at 0.
+// Revenge: banner_text_set (0x80097E34). Medium confidence.
 void hud_names_show(s16 page) {
     s16 shown = mem_s16(A_BANNER_NAME);
     if (page == shown)

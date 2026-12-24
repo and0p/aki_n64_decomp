@@ -418,6 +418,7 @@ void gfx_pool_reset(u32 pool) {
 
 // N64 0x8001108C: the address of animation `anim`'s event pairs: byte +20 of its 36-byte record in the animation
 // record file (*0x8005B424, the first animation 5641; 0xFFFCE6BC = -36 x 5641).
+// No Mercy: anim_events_ptr (0x80011D30).
 u32 anim_record_events(s16 anim) {
     const u32 rec_off = (u32)((s32)anim * 36) + 0xFFFCE6BCu;
     return mem_u32(0x8005B424) + rec_off + 20;  // 0x8005B424: animation records file (No Mercy A_ANIM_RECORDS)

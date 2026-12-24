@@ -11,15 +11,11 @@ namespace wm2000 {
 // +46 = 0, centre x (+12) = -187 + 74 i, y (+16) = 200, +48 = vertices + 192 i; each record is kept in
 // 0x8007D210[side][i]. Then the vertices are filled in here (No Mercy calls rope_vertices_init) and laid out
 // (rope_shape).
-// No Mercy: rope_build_side (0x80021F38). No style argument; the vertex fill is inline, and in this revision (V1.2)
-// it is patched: two jumps (0x8001E2EC -> 0x8003B720, 0x8001E34C -> 0x8003B7F0, V1.0 has plain code there) take the
-// vertex colours from per-arena tables at 0x8003A180 / 0x8003A280 / 0x8003A380 instead of 0x80047C34 / 38 / 3C,
-// and for some arenas lay a row out as 1 strip of 12 vertices instead of 3 strips of 4.
-// - per row r 0-6: x = 74 r - 224; per vertex: +0 s16 x, +8 s16 = (rng % 8 + 224 + x) << 5, +10 s16 =
-//   (s8)0x80047C30[i] << 5, +12 / +13 / +14 the colour, +15 = 255.
-// - the colour set: c = 0x8003A170[arena] (arena = u8 0x800B1014). c == 26 (patch at 0x8003635C): set 1 for side 0,
-//   side 1 rows 0-3 and side 3 rows 3-6, else set 0. c < 8: colours at 4 c + i, 3 strips of 4 vertices; else at
-//   12 c - 64 + i, 1 strip of 12.
+// No Mercy: rope_build_side (0x80021F38). No style argument: the vertex fill No Mercy calls as
+// rope_vertices_init(node, style) is inline, with one colour set instead of No Mercy's per-style tables.
+// - per row 0-6 (x = 74 row - 224), rope 0-2, cross-section vertex i 0-3: +0 s16 x, +8 s16 = (rng % 8 + 224 + x) << 5,
+//   +10 s16 = (s8)0x80047C30[i] << 5, +12 / +13 / +14 the colour 0x80047C34 / 38 / 3C[i], +15 = 255. +2 / +4 (y, z)
+//   are left for rope_shape.
 void rope_build_side(s32 side) {
     u32 node = 0x8007CEA0u + 220u * (u32)side;  // rope render nodes (No Mercy A_ROPE_NODES)
     mem_w32(node + 12, heap_alloc(1344));
@@ -45,62 +41,23 @@ void rope_build_side(s32 side) {
         x += 74;
         off += 192;
     }
-    // The vertices: 7 rows (stations along the side) of 12.
+    // The vertices: 7 rows (stations along the side) of 3 ropes, 4 vertices each (No Mercy's rope_vertices_init).
     u32 vtx = mem_u32(node + 12);
     for (s32 row = 0; (s16)row < 7; row++) {
         s32 vx = 74 * (s32)(s16)row - 224;
-        s32 strip = 0;
-        s32 four_wide;  // t0 in the patch: 1 for 3 strips of 4 vertices, 0 for 1 strip of 12
-        do {
-            s32 i = 0;
-            s32 limit_ok;
-            do {
+        for (s32 rope = 0; rope < 3; rope++) {
+            for (u32 i = 0; i < 4; i++) {
                 mem_w16(vtx + 0, (u16)vx);
                 s32 r = (s32)rng_main();
                 mem_w16(vtx + 8, (u16)((u32)(r % 8 + 224 + vx) << 5));
-                // Patch (0x8003B720): the arena's colour set.
-                s32 c = (s32)mem_u8(0x8003A170u + (u32)mem_u8(A_MATCH_ARENA));  // u8 per arena: rope colour set
-                if (c == 26) {
-                    // Patch (0x8003635C): this arena mixes sets 0 and 1 by side and row.
-                    if (side == 0)
-                        c = 1;
-                    else if (side == 1 && row < 4)
-                        c = 1;
-                    else if (side == 2)
-                        c = 0;
-                    else if (side != 3)
-                        c = 0;
-                    else
-                        c = row < 3 ? 0 : 1;
-                }
-                s32 base;
-                if (c < 8) {
-                    base = c * 4;
-                    four_wide = 1;
-                } else {
-                    base = c * 4 + (c - 8) * 8;
-                    four_wide = 0;
-                }
-                mem_w16(vtx + 10, (u16)((u32)(s32)mem_s8(0x80047C30u + (u32)i) << 5));  // s8[4]: rope t per vertex
-                mem_w8(vtx + 12, mem_u8(0x8003A180u + (u32)i + (u32)base));  // u8[]: rope colour r
-                mem_w8(vtx + 13, mem_u8(0x8003A280u + (u32)i + (u32)base));  // u8[]: rope colour g
-                mem_w8(vtx + 14, mem_u8(0x8003A380u + (u32)i + (u32)base));  // u8[]: rope colour b
+                mem_w16(vtx + 10, (u16)((u32)(s32)mem_s8(0x80047C30u + i) << 5));  // s8[4]: t per vertex
+                mem_w8(vtx + 12, mem_u8(0x80047C34u + i));                         // u8[4]: r per vertex
+                mem_w8(vtx + 13, mem_u8(0x80047C38u + i));                         // u8[4]: g
                 mem_w8(vtx + 15, 255);
+                mem_w8(vtx + 14, mem_u8(0x80047C3Cu + i));                         // u8[4]: b
                 vtx += 16;
-                i++;
-                // ? the patch tests base - 248 == 0 (c would be 26, which never reaches here): then 4 vertices.
-                if (base - 248 == 0) {
-                    four_wide = 1;
-                    limit_ok = i < 4;
-                } else if (four_wide == 0) {
-                    limit_ok = i < 12;
-                } else {
-                    limit_ok = i < 4;
-                }
-            } while (limit_ok);
-            // Patch (0x8003B7F0): 3 strips of 4, or 1 of 12.
-            strip++;
-        } while (four_wide != 0 ? strip < 3 : strip < 1);
+            }
+        }
     }
     rope_shape(mem_u32(node + 12), side);
 }
@@ -350,6 +307,7 @@ void rope_side_free() {
 //   0.25 (`along` itself unused).
 // - 10: all twelve records (every group): (3, 6, 0, 0), along 0, 4 frames, 0.25.
 // - 11: the group's three records cleared (all but +16 / +28).
+// No Mercy: ring_rope_push (0x800225BC).
 void ring_rope_push(s32 kind, s16 side, f32 along) {
     const u32 group = mem_u8(0x80047C40u + (u32)(s32)side);  // u8[4]: game side -> rope group
     if ((s32)group < 2)

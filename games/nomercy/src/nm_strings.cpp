@@ -65,7 +65,7 @@ s32 string_get_value(s32 name, s32 bank) {
 }
 
 // N64 0x8000AAF4: the wrestler's theme track, by way of the attire's table entry 0x800F50D0.
-s32 string_get_b(s32 name, s32 bank) {
+s32 roster_theme_track(s32 name, s32 bank) {
     if (mem_u32(0x80047E90))
         return mem_s16(0x800F50D0 + 12u * (u32)mem_u8(attire_get(name, bank) + 75));
     return mem_s8(0x80097FE0 + 276u * (u32)roster_entry_index(name, bank));
@@ -94,7 +94,7 @@ s32 music_select(s32 name, s32 bank) {
     s16 track = -1;
     name = (s16)name;
     if (name >= 0) {
-        s32 t = string_get_b(name, (s32)(u16)bank);
+        s32 t = roster_theme_track(name, (s32)(u16)bank);
         if ((u16)t < 80)
             track = (s16)t;
     }

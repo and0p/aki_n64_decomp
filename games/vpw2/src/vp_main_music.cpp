@@ -7,14 +7,14 @@ namespace vpw2 {
 
 // N64 0x80003C20: the music master volume music_master_volume_set last set: the signed high byte of the halfword 0x80056FD4
 // (music_master_volume_set stores vol << 8, ORed with 0xFF when non-zero).
-// No Mercy: music_option_volume (0x800181F4). Different code: No Mercy reads its option-volume table by the
-// option byte; this reads back the volume halfword (lhu, then sll 16 / sra 24).
+// No Mercy: music_master_volume_get (0x8000399C), the same for its halfword 0x80062C04. (No Mercy's
+// music_option_volume, 0x800181F4, is another function; music_update has that lookup inline here.)
 s16 music_master_volume_get() {
     return (s16)(s8)(u8)(mem_u16(0x80056FD4) >> 8);  // s16: music master volume << 8 (| 0xFF), music_master_volume_set's
 }
 
-// N64 0x800171DC: clears the four pads' rumble patterns (0x8007FA58, 4 bytes a pad), the bytes 0x8009B0CC[pad] and
-// A_SLOT_LOW_HEALTH.
+// N64 0x800171DC: clears the four pads' rumble patterns (0x8007FA58, 4 bytes a pad), and per wrestler slot the
+// player-controlled bytes 0x8009B0CC and A_SLOT_LOW_HEALTH.
 // No Mercy: rumble_patterns_clear (0x80018258). No difference found.
 void rumble_patterns_clear() {
     for (u32 i = 0; i < 4; i++) {
@@ -91,14 +91,15 @@ void rumble_patterns_update(s32 paused) {
 // - The fade counter (s16 0x80040892) counts down to -1 first.
 // - Tracks 32+ return at once (without the timer step below).
 // - The track already playing (s16 0x80040890) does nothing more.
-// - Music still playing: track = -1, fade counter = 15, music_stop(fade).
+// - Music still playing: track = -1, fade counter = 15, music_stop(fade). This repeats on every call until the old
+//   music has ended, so the counter times a wait after the fade-out, not the fade-out itself.
 // - Else track = the wanted one; by its bank entry (s16 0x800403B0[track]): negative nothing; below 844 started as a
 //   music effect (music_effect_start_ex(entry, volume 0x800403F8[track], 128, 0, -1)); 844+ a file: while the fade
 //   counter runs, track = 0 (retried next call); else the file is read to the stream buffer 0x80070820 (kept in
 //   0x80079EA0), started as a song and its volume set (0x800403F8[track], -1 = the music volume option's).
 // - Last, the s32 0x8004087C (the crowd sample-45 wait, crowd_sfx_play) counts down to -1.
 void music_update(s32 track, s32 fade, s32 level) {
-    s16 fading = mem_s16(0x80040892);  // s16: frames left of the old music's fade-out (No Mercy MUSIC_FADE)
+    s16 fading = mem_s16(0x80040892);  // s16: calls left of the wait after the old music (No Mercy MUSIC_FADE)
     if (fading >= 0)
         mem_w16(0x80040892, (u16)(fading - 1));
     if ((u16)track >= 32)
@@ -147,9 +148,10 @@ void music_update(s32 track, s32 fade, s32 level) {
 }
 
 // N64 0x8001743C: sets a pad's rumble pattern (4 bytes at 0x8007FA58 + 4 x pad): count (low 7 bits) pulses of `on`
-// frames with `off` frames between, timer 0. With the pad's low-health byte (A_SLOT_LOW_HEALTH) set, a count under 2
-// gets 2 more pulses, else one more pulse and one more frame on and off. Like No Mercy's rumble_pattern_set
-// (0x80018480), but there is no check for a negative pad here.
+// frames with `off` frames between, timer 0. With A_SLOT_LOW_HEALTH[pad] set (a per-slot table read by pad number, so
+// the right wrestler only when his slot and pad numbers match), a count under 2 gets 2 more pulses, else one more
+// pulse and one more frame on and off. Like No Mercy's rumble_pattern_set (0x80018480), but there is no check for a
+// negative pad here.
 void rumble_pattern_set(s32 pad, s32 count, s32 on, s32 off) {
     s32 p = (s8)pad;
     s32 c = count & 0x7F;

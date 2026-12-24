@@ -164,12 +164,12 @@ From `ai_decide_in_ring` for an opponent slumped in the corner (situation 20) or
 2026-11-02, the order is approximate:
 
 - Opponent in the corner and the CPU in SPECIAL → taunt (50) into finisher mode.
-- With the finish plan (0x8016B718) set, by the finisher class (AI +0x84): 0x0400 → a grapple move (51); else
+- With the finish plan (0x8016B718) set, by the finisher class (AI +0x84): 0x0400 → a running strike (51); else
   by distance beyond **170** run (40), beyond **130** walk up (48), then mode 94 or engage (1) by the
   opponent's facing (flags8a 0x01).
-- In the corner case: tables 0x80145734 (**90% grapple move (51), 10% run (40)**) or 0x80145740 (30% 51,
+- In the corner case: tables 0x80145734 (**90% running strike (51), 10% run (40)**) or 0x80145740 (30% 51,
   30% 40); against one whipped into the corner (30) a +37 chance 0x80145764 (**0, 100, 150, 200, 300**) → walk to it (39); 30% → mode 20 (pick
-  up); a hurt CPU (health below 91 / 40) with a +39 chance 0x8014577C (**150, 75, 0, 0, 400**) → wait (49).
+  up); a hurt CPU (health below 91 / 40) with a +39 chance 0x8014577C (**150, 75, 0, 0, 400**) → taunt (49).
 - Last: table 0x8014571C (**50% strike (6), 50% follow-up strikes (9)**) or 0x80145728 (**50% engage (1),
   50% grapple (2)**).
 
@@ -195,19 +195,18 @@ The CPU in the ring, its opponent on the floor (first pass 2026-11-02):
   not in finisher mode skips to going out.
 - With a skill roll, by the opponent's situation (11-19): a downed opponent → chance s0 (+200 with
   `ai_trait_flag2`) to pick a move from the floor lists (`ai_list_pick_floor_a` / `_b`; dives over the
-  ropes), halved for some situations; a close opponent within 160 → mode 44 (run at); 30% → the ring-edge
+  ropes), halved for some situations; a close opponent within 160 → mode 44 (run away); 30% → the ring-edge
   decider (`ai_decide_ring_edge`).
 - Otherwise: chance s2, and modes 33 / 34 not used lately → **mode 36, go out after it**; chance → mode 49
-  (wait on the apron); else table 0x801453E0 (35% approach, 35% back off, 30% wait).
+  (taunt); else table 0x801453E0 (35% approach, 35% back off, 30% wait).
 
 ### Against a diving opponent (`ai_decide_wait_or_engage`, 0x800F7BFC)
 
 For an opponent in situation 25-26 (diving or about to; read 2026-11-02): a failed skill roll waits (55).
-Farther than **380**: a +39 chance 0x80145784 (**400, 200, 0, 0, 1000**) → mode 49 (wait, a taunt in
-SPECIAL). Then by the dive and where the CPU stands: near the corner the dive aims at → step away (56); a
+Farther than **380**: a +39 chance 0x80145784 (**400, 200, 0, 0, 1000**) → mode 49 (taunt). Then by the dive and where the CPU stands: near the corner the dive aims at → step away (56); a
 skill roll → walk in to block (86, which moves on to the dive block 47), else back off (45); within **200**
-→ walk out of the corner (57 / 58) or 86; finally a +35 chance → block the dive (47), else 86 or wait (55).
-So a skilled CPU with a high +35 blocks dives, and +39 level 4 just waits (taunts) when the diver is far.
+→ walk or run to the perched opponent's corner (57 / 58) or 86; finally a +35 chance → block the dive (47), else 86 or wait (55).
+So a skilled CPU with a high +35 blocks dives, and +39 level 4 just taunts when the diver is far.
 
 ### Floor vs ring (`ai_decide_floor_vs_ring`, 0x800F4164)
 
@@ -223,11 +222,11 @@ The CPU on the floor, its opponent in the ring or on the apron (read 2026-11-02)
 6. Beyond **220**, chance → mode **10** (evade).
 7. Not holding a weapon (flags_ef 0x01) and not +0x94 bit 0: chance 0x801454F4[+38] (**0, 0, 0, 500, 0**)
    × the weapon attribute's factor (attrs +6: 0, 0.3, 0.6, 1.0), and with AI flag 0x20 only when
-   `illegal_man_may_be_in_ring` allows it into the ring → mode **101** (go to another area).
+   `illegal_man_may_be_in_ring` allows it into the ring → mode **101** (fetch a crowd weapon).
 8. Chance 0x80145500[+38] (**600, 500, 350, 300, 400**) → back to the ring: 50 / 50 mode **33** or **34**.
 9. Not armed: chance 0x80145530[+39] (**100, 50, 0, 0, 0**) → mode **38**.
-10. Otherwise table 0x801454C8: **35% approach (41), 10% wait (32), 15% mode 33, 15% mode 34, 25% fetch
-    a weapon (39)**.
+10. Otherwise table 0x801454C8: **35% approach (41), 10% wait (32), 15% mode 33, 15% mode 34, 25% walk
+    to it round any wall (39)**.
 
 **The count-out check** (`ai_decide_floor_timeout`, 0x800F6154): only for a wrestler in play (flags_e9
 0x10) on the floor (location 0x04) of a ring arena (g_arena < 10), not +0x94 bit 0. By the count-out
@@ -266,7 +265,7 @@ First pass 2026-11-02 (mostly tag logic, which is where an apron wrestler usuall
 2. A jump table on the opponent's situation (2-26):
    - an opponent working on this CPU (its +0x08 is the CPU's slot): chance = skill, then **45% back
      in (33)**, else mode 7 (hold R for 1-13 frames: a block);
-   - an opponent down or hurt (with chances by +39, and finisher mode): mode 49 (wait on the apron)
+   - an opponent down or hurt (with chances by +39, and finisher mode): mode 49 (taunt)
      through `ai_mode_recent`, or `ai_try_corner_climb` (a top-rope try) or mode 67 by the move bits, 50 / 50 with both;
      some situations go to mode 2 (grapple) or 67;
    - near (within **160**, by trait +37 chances): table 0x8014543C (**20% strike (6), 20% engage (1),
@@ -289,7 +288,7 @@ Read 2026-11-02, in order:
    0x20 when `illegal_man_may_be_in_ring` allows it into the ring.
 6. **Same zone, opponent down** (situation 15-19): the attack chance, +200 with `ai_trait_flag2` (for a
    lying opponent, situation 19, first a +39 chance 0x80145434 = **400, 200, 0, 0, 200** for mode 49,
-   waiting on the apron, unless in finisher mode, and +300 with the trait flag) → 50 / 50 `ai_decide_apron_jump` (a dive off the
+   the taunt, unless in finisher mode, and +300 with the trait flag) → 50 / 50 `ai_decide_apron_jump` (a dive off the
    apron) or `ai_try_corner_climb`; then the 33 / 34 / 35 rotation; else 35 / 36 or 104.
 
 ### Both on the apron (`ai_decide_apron_vs_apron`, 0x800F473C)
@@ -374,7 +373,7 @@ no apron or floor logic.
 Only when the opponent is farther than **200** (read 2026-11-02; the name is older and loose). The size
 class is attrs +0x15 / 3 (0-3, light to heavy):
 
-1. Farther than 250: chance 0x801457B0[+39] (**200, 100, 0, 0, 300**) → mode **49** (wait).
+1. Farther than 250: chance 0x801457B0[+39] (**200, 100, 0, 0, 300**) → mode **49** (taunt).
 2. An opponent down (situation 15, 16 or 19), or the CPU in SPECIAL or finisher mode: chance
    0x801457A8[size] (**300, 200, 100, 0**) → **run at it (40)**, else walk up (48). Heavier wrestlers run less.
 3. In a tag match (g_match_type 0x2000, not rule 0x40) after the first minute, with the CPU in the ring,
@@ -393,7 +392,7 @@ unless noted, the first that passes wins:
 
 1. (Different zones) both with a lost fall and in facing zones → approach (41).
 2. Not armed: 0x801457CC (**0, 250, 500, 0, 0**) × the weapon attribute's factor (attrs +6) → mode 101
-   (another area); then a +39 chance 0x801457F0 (500, 250, 0, 0; level 4 reads into the next table) →
+   (fetch a crowd weapon); then a +39 chance 0x801457F0 (500, 250, 0, 0; level 4 reads into the next table) →
    mode 38.
 3. 0x801457D8 (**500, 300, 100, 50, 300**) → 50 / 50 mode 33 or 34.
 4. 0x801457E4 (**100, 200, 450, 600, 150**) → run (40).
@@ -409,7 +408,7 @@ Read 2026-11-02, in order:
 1. With flags8c 0x04 (outside g_match_type 0x100000): `ai_finisher_check`.
 2. Not in finisher mode, when the opponent will stay down a while (AI +0x50, the perceived time it has
    left down, **61 or more**) or is in the TKO stagger (0x2E): a +39 chance 0x80145814 (**500, 250, 0, 0, 236**; halved while the finish plan is on)
-   → in singles with both in the ring 5% the special move (113), else mode 49 (a wait of up to 60 frames).
+   → in singles with both in the ring 5% the special move (113), else mode 49 (taunt).
 3. The opponent in the TKO stagger (outside type 0x100000, not in finisher mode): a +37 chance
    0x80145808 (**500, 400, 300, 200, 100**) → wait (55), letting the TKO count run.
 4. In the ring with the finish plan on → `ai_decide_finisher`.
@@ -443,7 +442,7 @@ Read 2026-11-02:
 - **`ai_decide_vs_lying`** (checked line by line 2026-11-02): in the ring with the finish plan on → `_c`
   (if it acts); in SPECIAL → taunt (50); not in finisher mode and the opponent down for **81 frames or
   more** (AI +0x50) → a +39 chance 0x8014585C (**500, 250, 0, 0, 900**) → in singles with both in the ring 5%
-  the special move (113), else wait (49); an opponent flat on its back (19) farther than **130** → walk up
+  the special move (113), else taunt (49); an opponent flat on its back (19) farther than **130** → walk up
   (48); otherwise `_b`.
 - **`_b`** (checked line by line): after a skill roll, a level: an opponent looking healthy (perceived
   health 100 or more) uses +25 at 40%, otherwise a random 0-2; a hurt one uses +26 at 40%, else random. On
@@ -533,11 +532,11 @@ Read in order 2026-11-02. Only when the opponent's target is the CPU. A base cha
 
 1. The opponent is running at it (flags78 0x40), a skill roll passes and it is within 170: chance c →
    mode 42 (evade the grapple with L), else mode 21 (L counter).
-2. Beyond 200: 30% → `ai_try_running_attack(2)`, else table 0x80145580 (25% strike 6, 25% mode 9, 10% run at
+2. Beyond 200: 30% → `ai_try_running_attack(2)`, else table 0x80145580 (25% strike 6, 25% mode 9, 10% run away
    44, 20% approach 41, 20% wait 32).
 3. Beyond 175: chance c → table 0x801455CC (10% engage 1, 5% grapple 2, 25% strike 6, 20% mode 9, 20%
    approach 41, 20% L counter 21), else 0x801455A0 (20% engage, 10% grapple, 30% strike, 20% mode 9, 10%
-   approach, 10% run at).
+   approach, 10% run away).
 4. Within 175: c' = (c + its perceived own spirit) × 1.2 × F37; a CPU of level 5-6 facing a run-in
    wrestler (flags_e9 0x08) whose perceived health is 41+ above its own → table 0x80145620 (20% mode 42,
    50% mode 43, 30% L counter); otherwise chance c' × T36 → 0x8014560C (40% evade 42, 40% mode 43, 20% L
@@ -608,8 +607,8 @@ chance %: mode):
 | 0x80145958 | vs the turnbuckle | 45: 86, 45: 45, 10: 55 |
 
 Modes: 1 engage, 2 grapple, 6 strike, 9 follow-up strikes, 21 L counter, 32 wait, 33 / 34 apron, 39
-walk to the opponent round walls, 40 run, 41 approach, 42 evade a grapple, 43 (apron to floor), 44 run at, 45 back off, 46
-block, 47 block a dive, 48 approach a downed opponent, 49 / 50 apron wait / taunt, 51 grapple move, 55
+walk to the opponent round walls, 40 run, 41 approach, 42 evade a grapple, 43 (apron to floor), 44 run away, 45 back off, 46
+block, 47 block a dive, 48 approach a downed opponent, 49 / 50 taunt / taunt into finisher mode, 51 running strike, 55
 wait long, 86 approach then block.
 
 ## The CPU's move lists (`ai_lists_init`, 0x800FB038)
@@ -659,9 +658,9 @@ Trait +38 (outside fighting) arrays found 2026-11-02, levels 0-4:
 | 0x8014541C | on the apron, attack it | 200, 200, 200, 200, 600 |
 | 0x8014550C | on the floor, strike when close | 200, 400, 600, 800, 400 |
 | 0x80145500 | on the floor, head back in | 600, 500, 350, 300, 400 |
-| 0x801454F4 × attrs +6 | on the floor, go to another area | 0, 0, 0, 500, 0 |
+| 0x801454F4 × attrs +6 | on the floor, fetch a crowd weapon | 0, 0, 0, 500, 0 |
 | 0x80145548 | both on the apron, the apron-mode rotation | 50, 100, 300, 500, 100 |
-| 0x801457CC × attrs +6 | both on the floor, another area | 0, 250, 500, 0, 0 |
+| 0x801457CC × attrs +6 | both on the floor, fetch a crowd weapon | 0, 250, 500, 0, 0 |
 | 0x801457D8 | both on the floor, modes 33 / 34 | 500, 300, 100, 50, 300 |
 | 0x801457E4 | both on the floor, run | 100, 200, 450, 600, 150 |
 | 0x8014526C / 0x80145278 | counts left before heading back (10 / 20 counts) | 4, 4, 2, 1, 4 / 10, 8, 3, 1, 10 |
@@ -685,7 +684,7 @@ The other traits' arrays found so far (levels 0-4; read 2026-11-02 with their de
 | +39 specials | 0x8014577C | a hurt CPU waits (taunts) at a cornered opponent | 150, 75, 0, 0, 400 |
 | +39 | 0x80145784 | wait (taunt) against a far diver | 400, 200, 0, 0, 1000 |
 | +39 | 0x801457B0 | wait (taunt) at a distance | 200, 100, 0, 0, 300 |
-| +39 | 0x80145434 | wait on the apron | 400, 200, 0, 0, 200 |
+| +39 | 0x80145434 | taunt at a lying opponent, from the apron | 400, 200, 0, 0, 200 |
 | +39 | 0x80145530 / 0x801457F0 | mode 38 on the floor (evade unless in a meter mode) | 100, 50, 0, 0, 0 / 500, 250, 0, 0 |
 
 **Trait reads inside the modes** (read 2026-11-02; the deciders' arrays are above):
@@ -699,7 +698,7 @@ The other traits' arrays found so far (levels 0-4; read 2026-11-02 with their de
 | 69 (holding a caught kick) | +35 | waits 0x80145EF8 (15, 35, 60, 0) + up to 0x80145F00 (5, 10, 15, 0) frames |
 | 95 (answering a runner) | +35 | 0x80145F08: 400, 250, 100, 0, 0 |
 | 32, 41 (wait, approach) | +38 = 3 | while holding a weapon, the running attack (20% / 40%) is skipped unless the opponent is down (situation 15): this level keeps fighting with the weapon |
-| 51 (grapple move) | +38 = 3 | armed, it always takes the d-pad branch (0x0F00) instead of the 50% split |
+| 51 (running strike) | +38 = 3 | armed, it always takes the d-pad branch (0x0F00) instead of the 50% split |
 | 33 (apron) | +38 = 3 | a special case in its first step |
 | 38, 49, 62, 65, 113 | +39 = 2 | level 2 skips the evade, the taunt into finisher mode, and the special-move and runner options: **+39 level 2 never taunts for SPECIAL** |
 | 110 (C-left turn) | +30, +31 | index position tables by trait |
@@ -709,8 +708,8 @@ level 0 is the most aggressive striker but the least likely to go for weapons or
 
 Reading across: level 0 stays in and attacks little, 1 is mild, **2 and 3 are brawlers** (3 the most:
 it waits until the last count), and **4 attacks from the ring and apron** (600) rather than following.
-Others: +39 0x80145530 (mode 38 on the floor) 100, 50, 0, 0, 0; +39 0x80145434 (wait on the apron) 400,
-200, 0, 0, 200; +39 0x801457B0 (wait at a distance) 200, 100, 0, 0, 300; +34 0x801456C4 × 10 (strike
+Others: +39 0x80145530 (mode 38 on the floor) 100, 50, 0, 0, 0; +39 0x80145434 (taunt, from the apron) 400,
+200, 0, 0, 200; +39 0x801457B0 (taunt at a distance) 200, 100, 0, 0, 300; +34 0x801456C4 × 10 (strike
 when near in `ai_decide_far`) 800, 600, 500, 400, 200; size class (attrs +0x15 / 3) 0x801457A8 (run at a
 distant opponent) 300, 200, 100, 0.
 
@@ -736,13 +735,13 @@ over-the-top rule, 0x400000 gives a 50% mode 67; near the CPU's corner point (wi
 Each mode writes buttons; read from their code (most `guess`):
 
 - **Engage and grapple:** 1 engage (with chance = skill react to a strike with mode 46 block, to a grapple
-  attempt with mode 21 L counter 75% or 43; otherwise A), 2 grapple, 23 / 24, 51 grapple move.
+  attempt with mode 21 L counter 75% or 43; otherwise A), 2 grapple, 23 / 24.
 - **Lock-up:** 25 choose a move after a wait from the style tables (`ai_lockup_move_list`: front / rear,
-  strong), 26, 102 place by direction, 111 / 112 whip or rear, 117, 120 move by direction; helpers
+  strong), 26, 102 push to the ropes on its side, 103 toward the ring from outside, then C-up, 111 / 112 rear hold / carry from behind, 117, 120 move by direction; helpers
   `ai_pick_strike_move` (strike lists at 0x80145C74 by kind, preferring moves with flags 0x8000 at 300‰),
   `ai_lockup_finisher`, `ai_lockup_ropes`.
 - **Strikes:** 6 strike (then a grapple at chance = skill on an opponent knocked back or off balance), 9 /
-  115 follow-ups, 22, 59 facing, 132, 136 from behind.
+  115 follow-ups, 22, 51 a running strike, 59 at an oncoming runner, 132, 136 from behind.
 - **Defence:** 3 / 4 / 5 (R, L, A or C-down by chance), 7 (hold R 1-13 frames), 10 / 11 / 12 evade, 13 / 14 block or counter, 21 L
   counter, 42 evade a grapple (waits `ai_evade_timer`, then L), 46 / 47 / 131 block, 56 dodge a dive.
 - **Struggles:** 29 held in a lock-up: presses A+B+L+R at a chance from skill, perceived health (< 65,
@@ -752,19 +751,19 @@ Each mode writes buttons; read from their code (most `guess`):
 - **Movement:** 32 wait and watch (reacting to runs), 37 / 63 / 87 / 123 / 127 walk, 41 approach (the
   commonest pick; a running attack at 40% from beyond 170, in the ring or both outside), 45 back off (15-30 frames), 48
   approach a downed opponent, 55 wait up to 150 frames, 60 / 104 circle, 71 / 72 / 124-126 positional
-  walks, 103 walk a lock-up outside the ring toward it.
-- **Running:** 40 / 68 run, 44 run at, 88 run attack, 90 run to, 105-109 while running (stop or dodge),
-  116 run the ropes, 119 stop the run; 16-18 meet a runner, 65 / 66 / 95 against a runner.
+  walks.
+- **Running:** 40 / 68 run, 44 run away, 88 run attack, 90 run to, 105-109 while running (stop or dodge),
+  116 run the ropes, 119 stop the run; 15 the choice after a whip, 16-18 meet a runner, 65 / 66 / 95 against a runner.
 - **Downed opponent:** 8 go for the pin (L), 19 / 20 pick up (R), 52 / 73-85 / 96-99 / 134 C-left
-  (drag, flip), C-down (step away) or A (ground grapple), 89 line up, 91, 92 go to a corner (dive?).
-- **Outside and apron:** 33 / 34 / 49 / 50 / 61 / 118 apron, 35, 36 leave the ring, 39 walk to the opponent round walls (in the
-  ring-steps zones C-left takes the steps), 62 go outside after the opponent, 101 go to an area (`ai_decide_change_area`),
+  (drag, flip), C-down (step away) or A (ground grapple), 89 line up, 91 the aerial off the ropes, 92 the aerial off a corner.
+- **Outside and apron:** 33 / 34 back to the ring, 118 round the ring to help the partner, 35 off the apron, 36 leave the ring, 39 walk to the opponent round walls (in the
+  ring-steps zones C-left takes the steps), 62 go outside after the opponent, 101 fetch a crowd weapon,
   141 after a crowd weapon.
-- **Specials:** 50 taunt while SPECIAL (to start finisher mode), 113 special move, `ai_decide_finisher`
+- **Specials:** 49 taunt, 50 taunt while SPECIAL (to start finisher mode), 113 special move, `ai_decide_finisher`
   (in finisher mode with spirit_timer ≥ 150 a finisher from its lists), `ai_finisher_check`,
   `ai_finisher_kind` (which finisher fits the opponent's pose and angle).
 - **Kick catch:** 69 holding a caught kick (A or B 50 / 50 after a style-table wait), 70 leg caught.
-- **Tag:** 15 partner decisions, 143 tag assist; `ai_tag_reach`, `ai_partner_busy` (don't tag while the
+- **Tag:** 61 walk to the partner and tag, 143 tag assist; `ai_tag_reach`, `ai_partner_busy` (don't tag while the
   partner is mid-move), `ai_try_corner_climb`.
 - **Ladder match:** 133 / 135 / 139 head for and climb to object 6 (the ladder), 138 on the ladder (R, up or
   B by chance).

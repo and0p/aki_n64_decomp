@@ -97,7 +97,7 @@ void state_B9_cage_top_dive_body(u32 ctx) {
 // - No location / ladder-side clearing at take-off.
 // - The turn writes pos (x, z) straight from point_120 instead of translating by a shift.
 // - The flight steps through step_vec (No Mercy a local) with vec_xz_offset's record (distance in word 1,
-//   angle in word 3), and only states 133 / 136 climb by step_vec.y.
+//   angle in word 3), and only states 133 / 136 drop by step_vec.y.
 // - The joints are read from a 16-byte-stride table at +0x9C indexed directly.
 // Steps:
 // - With `aim` the aim is taken at the take-off frame (+0x43A).
@@ -169,7 +169,7 @@ void aerial_step(Wrestler *w, Wrestler *o, s16 aim) {
 
 // N64 0x80144FA8: the landing test of w's special / aerial move.
 // No Mercy: special_move_kind (0x80139F10).
-// - The kind table differs (no 61 / 75; 73 gives 26; 267 keeps `kind`).
+// - The kind table differs (no 61 / 75; 73 gives 26).
 // - The hit test is strike_hit_test(w, kind) (two arguments).
 // - The held-opponent test is +0x58 & 0x03 and marks flags40 0x200.
 // - No object branch (only -1 misses) and no flags_ea 0x08 on a hit.
@@ -251,19 +251,20 @@ s32 dive_counter(Wrestler *d, Wrestler *w) {
 
 // N64 0x80145308: w's dive lands on d.
 // No Mercy: dive_land_hit (0x8013A2F0).
-// - Grapple pairs are states 71 / 75 / 77 (attacker) and 72 / 76 / 78.
-// - hit_move_copy (stats_count_landed) takes w only and there is no x1.25 damage.
+// - The pin / ground-hold pairs are states 71 / 75 / 77 (attacker) and 72 / 76 / 78.
+// - No hit_move_copy: the move is not copied onto d, only w's landed stat is counted (stats_count_landed). No x1.25
+//   damage.
 // - No ladder check: a downed d (flags40 0x200) gets state 110.
 // - Off the apron is flags40 0x10 -> 123; the carry states are 140 / 141.
 // - frame_flags 0x01 tests flags8a 0x01 for the side, and there is no frame_flags 0x10 (draped) case.
-// - The stagger is state 48.
+// - The knock-down at the end is state 48.
 // Steps:
-// - On a grapple pair state_flags 0x10 breaks it up.
-// - Otherwise d is paired with w (and targets w unless partners), drops its weapon and takes the move:
+// - On a pin / ground-hold pair state_flags 0x10 breaks it up.
+// - Otherwise d is paired with w (and targets w unless partners), drops its weapon, and w's landed stat is counted:
 //   - down (flags40 0x200): the hit while down (110);
 //   - else strike flags 0x800, hit_flags 0x200000 from behind, 10 spirit off in a taunt (27); off the
 //     apron over the ropes (123); 140 gets state_flags 0x04; 141's carrier (140) passes it on; by the frame
-//     flags (0x01 hit_flags 0x04, 0x08 hit_flags 0x02) and the aftermath, else the stagger (48).
+//     flags (0x01 hit_flags 0x04, 0x08 hit_flags 0x02) and the aftermath, else knocked down (48).
 void dive_land_hit(Wrestler *w, Wrestler *d) {
     w->hits_taken = 0;
     switch (d->state) {
@@ -281,7 +282,7 @@ void dive_land_hit(Wrestler *w, Wrestler *d) {
     if (w->partner != d->slot)
         d->opponent = (s8)w->slot;
     weapon_release(d);  // drop the weapon (No Mercy weapon_release)
-    stats_count_landed(w);  // the move onto the defender (No Mercy hit_move_copy)
+    stats_count_landed(w);  // w's landed stat (No Mercy copies the move onto d here)
     if (d->flags40 & flags40::Down) {  // down
         wrestler_set_state_now(d, state::HitWhileDown);  // hit while down (No Mercy wrestler_set_state_now)
         return;
@@ -330,35 +331,35 @@ void dive_land_hit(Wrestler *w, Wrestler *d) {
     }
     if ((u8)move_aftermath_check(w, w, d, 0))
         return;
-    wrestler_set_state_free_now(d, state::KnockedDown);  // the stagger (No Mercy wrestler_set_state_free_now)
+    wrestler_set_state_free_now(d, state::KnockedDown);  // knocked down (No Mercy wrestler_set_state_free_now)
 }
 
 // N64 0x800EF4C4: state 0x0A, perched on the turnbuckle: the handler only passes the context block
-// (0x801588F0) to its worker (0x801458C8, still state_0A_turnbuckle_perch_body in the symbols).
+// (0x801588F0) to its worker (0x801458C8, state_0A_turnbuckle_perch_body).
 // No Mercy: state_0A_turnbuckle_perch (0x8013A9D4). The body is not here: it is in the worker, which takes
 // the context block's address.
 void state_0A_turnbuckle_perch() {
     state_0A_turnbuckle_perch_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
-// N64 0x800F3A88: state 0x7D, the taunt on the ropes: the handler only passes the context block
-// (0x801588F0) to its worker (0x80145FA0, still state_7D_rope_taunt_body in the symbols).
+// N64 0x800F3A88: state 0x7D, the taunt on the ropes or move 268: the handler only passes the context block
+// (0x801588F0) to its worker (0x80145FA0, state_7D_rope_taunt_body).
 // No Mercy: state_72_rope_taunt (0x8013B0B4). The body is not here: it is in the worker, which takes the
 // context block's address.
 void state_7D_rope_taunt() {
     state_7D_rope_taunt_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
-// N64 0x800F3AA8: states 0x7E / 0x7F, the move from the apron: the handler only passes the context block
-// (0x801588F0) to its worker (0x801462B0, still state_7E_apron_move_body in the symbols).
-// No Mercy: state_73_apron_move (0x8013B34C). The body is not here: it is in the worker, which takes the
+// N64 0x800F3AA8: states 0x7E / 0x7F, the aerial off the ropes / the corner: the handler only passes the context block
+// (0x801588F0) to its worker (0x801462B0, state_7E_ropes_aerial_body).
+// No Mercy: state_73_ropes_aerial (0x8013B34C). The body is not here: it is in the worker, which takes the
 // context block's address.
-void state_7E_apron_move() {
-    state_7E_apron_move_body(A_CUR_SLOT);  // the context block at 0x801588F0
+void state_7E_ropes_aerial() {
+    state_7E_ropes_aerial_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F3AC8: states 0x80-0x82, the dive from the apron: the handler only passes the context block
-// (0x801588F0) to its worker (0x8014656C, still state_80_apron_dive_move271_body in the symbols).
+// (0x801588F0) to its worker (0x8014656C, state_80_apron_dive_move271_body).
 // No Mercy: state_75_apron_dive (0x8013B538). The body is not here: it is in the worker, which takes the
 // context block's address.
 void state_80_apron_dive_move271() {
@@ -384,22 +385,24 @@ void state_84_turnbuckle_dive_moves256_and257() {
 // - Step 2 clears the slot's frame bit on entry (not in step 3 while not landed); the held-opponent test
 //   is +0x58 & 0x03 and the marker flags40 0x200; no object (>= 100) case; a countered dive
 //   (dive_counter) stays in step 2.
-// - The push-apart is inline (from +0x431 on), not aerial_height; pos.y is set at the end only for
+// - The push-apart is inline (from +0x431 on), not aerial_push_apart; pos.y is set at the end only for
 //   states 0x85 / 0x88.
 // - The landed-standing hit is style 1 + stats_count_landed (No Mercy style 4).
 // - The hit-while-down is wrestler_set_state_now(d, 110) with no hit_move_copy / ladder x1.25.
-// - The side window is 797-1251 (No Mercy 683-1365) with no stats_count.
+// - The side window is 797-1251 (No Mercy 683-1365); the landed stat is counted before the test, pin or not (No Mercy
+//   only when the pin starts).
 // - The move record flags are at +0x1C (No Mercy +0x20).
 // - The non-flags_ea-0x02 end and step 5 inline special_move_land (spirit, generic move 35 hurting w when
 //   it lies, the settle).
 // - Step 4 has move_event(ctx, 0) (No Mercy 128); no move_table_break.
 // - Step 6 is generic move 36 (No Mercy 26) with apply_damage(w, o, w).
 // Steps:
-// - Step 0: the leap (the move's animation, the aim, 5924), then on into step 1.
-// - Step 1: the turn to lockup_facing (136 a frame), then the move's animation (mode 3) and a stat.
+// - Step 0: the aim (the move's animation, set for dive_aim to read its flight frames, then 5924 for the turn), then
+//   on into step 1.
+// - Step 1: the turn to lockup_facing (136 a frame), then the leap: the move's animation (mode 3) and a stat.
 // - Step 2: clear the slot's frame bit; the landing test (kind 14 for flags_ea 0x02 dives, with a held
-//   opponent and its partner marked 0x200 for it; 15 for states 0x87 / 0x88; 13 for the others with
-//   dive_counter first).
+//   opponent and the one it is held with (its own opponent) marked 0x200 for it; 15 for states 0x87 / 0x88;
+//   13 for the others with dive_counter first).
 // - Steps 2-3: the push-apart (not flags_ea 0x02), the flight (aerial_step), then at its end the landing.
 // - Steps 4-6: the slide, bounds; step 4 the events, step 5 the miss, step 6 the crash (generic move 36).
 void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
@@ -409,7 +412,7 @@ void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
     w->flags40 |= flags40::Aerial;  // in the air (No Mercy flags80 0x04)
     switch (w->state_step) {
     case 0:
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         dive_aim(w, o);  // take the aim (No Mercy dive_aim)
         wrestler_set_anim(w, 5924, 1);
         w->state_step++;
@@ -417,7 +420,7 @@ void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
     case 1:
         if (!(u8)wrestler_turn_toward(w, w->lockup_facing, 136, 0))
             return;
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         stats_slot_count(w, 0);
         w->state_step++;
         return;
@@ -530,28 +533,28 @@ void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
             return;
         }
         if (!(ea_flags & flags_ea::Landed)) {  // a miss
-            wrestler_set_anim(w, anim_style(w, 3), 1);
+            wrestler_set_anim(w, move_anim_id(w, 3), 1);
             w->state_step = 5;
             return;
         }
         if (ea_flags & flags_ea::HitStanding) {  // hit one standing
-            wrestler_set_anim(w, anim_style(w, 1), 1);
+            wrestler_set_anim(w, move_anim_id(w, 1), 1);
             stats_count_landed(w);
             w->state_step = 4;
             return;
         }
-        if (ea_flags & flags_ea::TargetKeptDown) {  // ? the target kept down (No Mercy TargetKeptDown); nothing here sets it
+        if (ea_flags & flags_ea::TargetKeptDown) {  // set by wait_for_diver: the target gets clear
             Wrestler *d = &g_wrestlers[mem_s8(dive_hit)];  // checked in step 2
             wrestler_set_state_now(d, state::LyingDown);  // down (No Mercy wrestler_set_state_now)
             d = &g_wrestlers[mem_s8(dive_hit)];
             d->state_step = 7;
             d->opponent = g_cur_slot;
             if (!(d->flags8a & flags8a::FaceDown) && (mem_u32(w->move + 0x1C) & 0x10)) {  // face up, record flag 0x10
-                wrestler_set_anim(w, anim_style(w, 2), 1);
+                wrestler_set_anim(w, move_anim_id(w, 2), 1);
                 w->state_step = 6;
                 return;
             }
-            wrestler_set_anim(w, anim_style(w, 3), 1);
+            wrestler_set_anim(w, move_anim_id(w, 3), 1);
             w->state_step = 5;
             return;
         }
@@ -567,7 +570,7 @@ void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
                 if (!(w->flags_ea & flags_ea::ReachCut) && mem_s8(dive_hit) == g_cur_opp_slot &&
                     !(g_wrestlers[mem_s8(dive_hit)].flags8a & flags8a::FaceDown) && (u32)(facing_diff - 797) < 455) {
                     // from the side, on the opponent, face up: into the pin pair
-                    wrestler_set_anim(w, anim_style(w, 1), 1);
+                    wrestler_set_anim(w, move_anim_id(w, 1), 1);
                     w->flags40 |= flags40::Busy;  // busy (No Mercy flags80 0x01)
                     w->flags88 |= (flags88::Updated | flags88::PairLeader);
                     o->flags40 |= flags40::Busy;
@@ -581,11 +584,11 @@ void state_84_turnbuckle_dive_moves256_and257_body(u32 ctx) {
                 }
                 wrestler_set_state_now(&g_wrestlers[mem_s8(dive_hit)], state::HitWhileDown);  // hit while down
             }
-            wrestler_set_anim(w, anim_style(w, 4), 1);
+            wrestler_set_anim(w, move_anim_id(w, 4), 1);
             w->state_step = 4;
             return;
         }
-        wrestler_set_anim(w, anim_style(w, 1), 1);
+        wrestler_set_anim(w, move_anim_id(w, 1), 1);
         stats_count_landed(w);
         if (!(w->flags_ea & flags_ea::BrokeUpPair)) {  // did not break up a pair
             wrestler_set_state_now(&g_wrestlers[mem_s8(dive_hit)], state::HitWhileDown);  // hit while down (checked in step 2)
@@ -699,7 +702,7 @@ void dive_aim(Wrestler *w, Wrestler *o) {
         min_reach = 100.0f;
         w->flags40 = (u16)((w->flags40 & (u16)~flags40::OnApron) | flags40::OnFloor);
         break;
-    case state::ApronMove - state::RopeTaunt:          // 126: apron move
+    case state::RopesAerial - state::RopeTaunt:          // 126: aerial off the ropes
     case state::RunningFlyingMove - state::RopeTaunt:  // 131
         min_reach = 100.0f;
         break;
@@ -837,9 +840,9 @@ void dive_aim(Wrestler *w, Wrestler *o) {
 // +0x34 0x1000000) and the record flag +0x1C 0x08; the downed test is flags40 0x200 and the escape time the
 // +0x42C byte; the tag is tag_try_partner(w, buttons) with L / C-up; no end_flags test; the rules test is
 // rules 0x404 or match type 0x20000 with the opponent's flags40 0xB0 and flags_e9 0x08; the taunt counts a
-// stat (stats_count(w, 0)) and moves flags_ee 0x02 to 0x04 (No Mercy spirit_update); step 4 marks location
+// stat (stats_slot_count(w, 0)) and moves flags_ee 0x02 to 0x04 (No Mercy spirit_update); step 4 sets flags40
 // 0x44 before the +0x436 frame; step 5 is event 71 (No Mercy 74); the taunt's end is
-// apply_damage(w, w, o) and stats_count_landed (No Mercy hit_move_copy / spirit_exchange).
+// apply_damage(w, w, o) (No Mercy hit_move_copy / spirit_exchange), and stats_count_landed counts it.
 // - Step 0 (weapon dropped, state_counter 0x01):
 //   - on the apron the climb onto the turnbuckle (5926, or 5927 to the left when flags8a 0x04 is clear;
 //     5928 / 5929 with flags8a 0x1000, cleared either way; aux_timer 4 / 5), step 2;
@@ -847,12 +850,12 @@ void dive_aim(Wrestler *w, Wrestler *o) {
 //     +0x42C frames as escape time, step 1.
 // - Steps 1-2: R sets state_counter 0x02, the in_byte word 0x04.
 // - Step 1: the slide; then step 2 (or 5 when state_counter 0x01 is clear).
-// - Step 2: at its end the facing by climb kind (0x8014E610, or 0x8014E620 from 2), the perch 5925, location
+// - Step 2: at its end the facing by climb kind (0x8014E610, or 0x8014E620 from 2), the perch 5925, flags40
 //   0x01, step 3.
-// - Step 3 (act_flags 0x02, flags40 0x44, flags8a 0x100) waits for the dive:
+// - Step 3 (act_flags 0x02, flags40 0x44, flags8a 0x100), the perch:
 //   - 0x04 within 150 frames taunts (move 233, step 6);
-//   - L / C-up for an illegal man: the tag, or the way back (illegal_man_leave);
-//   - A / B / C-down held runs the 150 frames out;
+//   - L / C-up for an illegal man: the tag, or the way back (apron_partner_start);
+//   - it waits only while A / B / C-down is held, up to 150 frames; with none held it goes on at once;
 //   - it gets down (5923 / 5922 / 5931 / 5930 by climb kind, step 4) when told to, unable to act with the
 //     opponent in the ring, or under the rules with the opponent out of the ring;
 //   - otherwise the dive by climb_check (states 132-136), none also getting down.
@@ -940,7 +943,7 @@ void state_0A_turnbuckle_perch_body(u32 ctx) {
             if ((requests & 0x4) && (s16)w->count_timer < 150) {
                 w->state_counter = requests & 0xFFFB;
                 wrestler_start_move(w, g_cur_slot, 233);  // the taunt move
-                wrestler_set_anim(w, anim_style(w, 0), 1);
+                wrestler_set_anim(w, move_anim_id(w, 0), 1);
                 stats_slot_count(w, 0);
                 if (w->flags_ee & flags_ee::Special)
                     w->flags_ee = (u8)((w->flags_ee & (u8)~flags_ee::Special) | flags_ee::FinisherMode);
@@ -952,7 +955,7 @@ void state_0A_turnbuckle_perch_body(u32 ctx) {
             if ((g_cur_pressed & (btn::L | btn::CUp)) && !(w->flags_e9 & flags_e9::Legal)) {  // an illegal man
                 if ((u8)tag_try_partner(w, g_cur_buttons))  // the tag
                     return;
-                if ((u8)illegal_man_leave(w))
+                if ((u8)apron_partner_start(w))
                     return;
             }
             if (g_cur_buttons & (btn::A | btn::B | btn::CDown)) {
@@ -1036,7 +1039,7 @@ void state_0A_turnbuckle_perch_body(u32 ctx) {
 // No Mercy: state_72_rope_taunt (0x8013B0B4). Takes the context block's address; attrs +0x34 0x1000 (No
 // Mercy +0x38); 5936 / 5937 (No Mercy 12103 / 12104); flags_ea is not cleared; the taunt has no bounds set
 // up (step 5 is only event 72, No Mercy 0x4B); step 2 counts a stat; step 3 clears the slot's frame bit
-// every frame before the landing test; the push-apart is inline (from +0x431 on, not aerial_height);
+// every frame before the landing test; the push-apart is inline (from +0x431 on, not aerial_push_apart);
 // knock-off is wrestlers_knock_off_apron(w, 1, 1024); the end: still in step 3 (missed) the spirit, generic move 35
 // hurting w when it lies and the settle (No Mercy special_move_land), else state 51 (No Mercy 48 on a
 // landed flags_ea test).
@@ -1072,7 +1075,7 @@ void state_7D_rope_taunt_body(u32 ctx) {
         if (g_cur_wrestler->anim_frames_left > 0)
             return;
         wrestler_start_move(g_cur_wrestler, g_cur_slot, 268);  // the springboard move
-        wrestler_set_anim(g_cur_wrestler, anim_style(g_cur_wrestler, 0), 1);
+        wrestler_set_anim(g_cur_wrestler, move_anim_id(g_cur_wrestler, 0), 1);
         stats_slot_count(g_cur_wrestler, 0);
         g_cur_wrestler->state_step++;
         return;
@@ -1125,9 +1128,9 @@ void state_7D_rope_taunt_body(u32 ctx) {
     }
 }
 
-// N64 0x801462B0: the worker of states 0x7E / 0x7F (state_7E_apron_move passes the context block): an aerial
-// off the apron (0x7E move 269, 0x7F 270).
-// No Mercy: state_73_apron_move (0x8013B34C). Takes the context block's address; flags_ea is not cleared;
+// N64 0x801462B0: the worker of states 0x7E / 0x7F (state_7E_ropes_aerial passes the context block): an aerial
+// at a downed opponent in the ring, off the ropes (0x7E, move 269) or the corner (0x7F, 270).
+// No Mercy: state_73_ropes_aerial (0x8013B34C). Takes the context block's address; flags_ea is not cleared;
 // step 0 counts a stat (stats_slot_count(w, 0)); the downed test is flags40 0x200 and the escape time is a third
 // of the +0x430 byte (No Mercy half of anim_player[8]); step 2 clears the slot's frame bit every frame
 // before the landing test and falls into step 3; apron_aerial_tail is inline: the push-apart (from
@@ -1136,11 +1139,11 @@ void state_7D_rope_taunt_body(u32 ctx) {
 // - Step 0: the move (269 in state 126, else 270), its animation (mode 3), a stat, the slide into place.
 // - Step 1: the slide.
 // - Step 2: the landing test (on to step 3); steps 2-3 the push-apart, the flight and the end.
-void state_7E_apron_move_body(u32 ctx) {
+void state_7E_ropes_aerial_body(u32 ctx) {
     switch (g_cur_wrestler->state_step) {  // ctx +0x08
     case 0: {
-        wrestler_start_move(g_cur_wrestler, g_cur_slot, g_cur_wrestler->state == state::ApronMove ? 269 : 270);
-        wrestler_set_anim(g_cur_wrestler, anim_style(g_cur_wrestler, 0), 3);
+        wrestler_start_move(g_cur_wrestler, g_cur_slot, g_cur_wrestler->state == state::RopesAerial ? 269 : 270);
+        wrestler_set_anim(g_cur_wrestler, move_anim_id(g_cur_wrestler, 0), 3);
         stats_slot_count(g_cur_wrestler, 0);
         Wrestler *o = g_cur_opponent;  // ctx +0x0C
         if (o->flags40 & flags40::Down)  // down
@@ -1201,8 +1204,8 @@ void state_7E_apron_move_body(u32 ctx) {
 
 // N64 0x8014656C: the worker of states 0x80-0x82 (state_80_apron_dive_move271 passes the context block): the dive
 // from the apron.
-// Close to No Mercy's state_75_apron_dive (0x8013B538), which the group does not pair: no flags_ea clear and
-// no generic-move state; the frame bit is cleared in step 1 only, before the test; no landed stat.
+// No Mercy: state_75_apron_dive (0x8013B538), and for 0x82 state_77_apron_to_ring_move (0x8013B704). No flags_ea clear
+// and no generic-move state; the frame bit is cleared in step 1 only, before the test; no landed stat.
 // - Step 0: starts the move by state (0x80 move 271, 0x81 move 272, 0x82 the move in move_num), its
 //   animation (mode 3), counts a stat (stats_slot_count), step 1.
 // - Step 1: the slot's frame bit off, the landing test (special_move_kind; step 2 on a hit), on into step 2.
@@ -1222,7 +1225,7 @@ void state_80_apron_dive_move271_body(u32 ctx) {
         else if (w->state == state::ApronDiveMove271)   // 0x80
             move_id = 271;
         wrestler_start_move(g_cur_wrestler, g_cur_slot, move_id);  // start the move (No Mercy wrestler_start_move)
-        wrestler_set_anim(g_cur_wrestler, anim_style(g_cur_wrestler, 0), 3);
+        wrestler_set_anim(g_cur_wrestler, move_anim_id(g_cur_wrestler, 0), 3);
         stats_slot_count(g_cur_wrestler, 0);
         g_cur_wrestler->state_step++;
         return;

@@ -4,13 +4,13 @@
 
 namespace revenge {
 
-// N64 0x8009075C: binds an already loaded texture to a sprite record: the (image, palette) pointer pair at `xy` is
+// N64 0x8009075C: binds an already loaded texture to a sprite record: the (image, palette) pointer pair at `pair` is
 // put in it for one texture_load_bind call (main segment), then cleared again.
 // No Mercy: sprite_pair_bind (0x800DC818). The pair is at sprite +24 / +28 (No Mercy +32 / +36); the bind is
 // a direct texture_load_bind(node, 0, 0) call.
-void node_set_xy(u32 node, u32 xy) {
-    mem_w32(node + 24, mem_u32(xy));
-    mem_w32(node + 28, mem_u32(xy + 4));
+void sprite_pair_bind(u32 node, u32 pair) {
+    mem_w32(node + 24, mem_u32(pair));
+    mem_w32(node + 28, mem_u32(pair + 4));
     texture_load_bind(node, 0, 0);
     mem_w32(node + 24, 0);
     mem_w32(node + 28, 0);
@@ -25,7 +25,8 @@ void hud_count_hide() {
     u32 disp_flags = mem_u32(disp);
     if (!(disp_flags & 0x80) && mem_s16(A_HUD_PIN_COUNT) < 3) {
         mem_w32(disp, disp_flags | 0x80);
-        u32 shadow_disp = mem_u32(A_HUD_PIN_SHADOW_NODE_DISP);  // the pin count shadow node's display word (node 0x800E7ED8 +0x14)
+        // the pin count shadow node's display word (node 0x800E7ED8 +0x14)
+        u32 shadow_disp = mem_u32(A_HUD_PIN_SHADOW_NODE_DISP);
         mem_w32(shadow_disp, mem_u32(shadow_disp) | 0x80);
     }
     if (mem_s8(A_HUD_CAPTION_KIND) == hud_caption::PinCount)  // the count display's kind (set by hud_count_show_n)
@@ -66,18 +67,20 @@ void hud_count_show(s16 count) {
 // - The end test reads u8 0x8007F0D1 == 1 (No Mercy's A_COUNTOUT_OPTION == Twenty).
 // - Digit nodes 0x800E80C8 / shadows 0x800E8280, 220 apart.
 // - Adds the hud_count_reset call.
-void hud_countout_show() {
+void hud_countout_hide() {
     s32 end = 10;
-    if (mem_u8(A_CO_TWENTY_FLAG) == 1)  // count-out rule option (No Mercy's A_COUNTOUT_OPTION, 1 = twenty)
+    if (mem_u8(A_CO_TWENTY_FLAG) == 1)  // not the count-out option (0x8007EF2C, 2 = twenty); its writer is unknown
         end = 20;
     if (mem_s16(A_CO_COUNT) < end) {
         for (u32 i = 0; i < 2; i++) {
             mem_w16(A_CO_DIGIT + 2 * i, 0xFFFF);
-            u32 disp = mem_u32(A_CO_NODE_DISP + 220 * i);  // digit node i's display word (node 0x800E80C8 + 220 i, +0x14)
+            // digit node i's display word (node 0x800E80C8 + 220 i, +0x14)
+            u32 disp = mem_u32(A_CO_NODE_DISP + 220 * i);
             u32 disp_flags = mem_u32(disp);
             if (!(disp_flags & 0x80)) {
                 mem_w32(disp, disp_flags | 0x80);
-                u32 shadow_disp = mem_u32(A_CO_SHADOW_NODE_DISP + 220 * i);  // shadow node i's display word (node 0x800E8280)
+                // shadow node i's display word (node 0x800E8280)
+                u32 shadow_disp = mem_u32(A_CO_SHADOW_NODE_DISP + 220 * i);
                 mem_w32(shadow_disp, mem_u32(shadow_disp) | 0x80);
             }
         }
@@ -311,15 +314,17 @@ void hud_clock_draw(s16 seconds, s16 minutes) {
 // N64 0x800B83CC: whether wrestler `slot`'s health reads low (1) or not (0), for camera_update.
 // No Mercy: wrestler_health_low (0x801161E8). The hold test is state 0x3D (61), not 0x49; the value tested is the
 // signed byte at +0x34C indexed by the opponent's move_params[0xA] (an s8), compared with 10 as an integer, instead
-// of the region f32 indexed by the MoveRecord's hit_kind compared as a double. The other branch is the same
+// of the region f32 indexed by the MoveRecord's hit_region compared as a double. The other branch is the same
 // (wrestler_health_eff below 25).
 s32 wrestler_health_low(s16 slot) {
     if ((u32)slot >= 4) RV_UNDECOMPILED("wrestler_health_low: slot out of range");  // the original does not check
     Wrestler *w = &g_wrestlers[slot];
     if (w->state == state::GroundHoldDefender) {  // 0x3D
         s8 opponent_slot = w->opponent;
-        if ((u32)opponent_slot >= 4) RV_UNDECOMPILED("wrestler_health_low: opponent slot out of range");  // the original does not check
-        s8 region = (s8)g_wrestlers[opponent_slot].move_params[0xA];  // lb +0x396: the region the opponent's move works on
+        // the original does not check
+        if ((u32)opponent_slot >= 4) RV_UNDECOMPILED("wrestler_health_low: opponent slot out of range");
+        // lb +0x396: the region the opponent's move works on
+        s8 region = (s8)g_wrestlers[opponent_slot].move_params[0xA];
         // ? The original reads the byte at w + 0x34C + region with no check; the condition bytes are +0x34C..+0x350.
         if ((u32)region >= 5) RV_UNDECOMPILED("wrestler_health_low: region index out of range");
         return w->region[(s32)region] < 10 ? 1 : 0;
@@ -330,9 +335,9 @@ s32 wrestler_health_low(s16 slot) {
 // N64 0x800BFB20: the spirit meter for hud_panels_draw: the s16 at `value` and the s16 at `timer` (N64 addresses).
 // No Mercy: hud_spirit_value (0x8011D328). Same shape.
 // - The bits are flags_lo 0x80000 / 0x20000 and flags_hi 0x400 (No Mercy flags_ee 0x04 / 0x01 / 0x10).
-// - The SPECIAL timer comes from wrestler_spirit_tick op 4 (a per-slot table) instead of a record field.
+// - The finisher-mode timer comes from spirit_update op 4 (a per-slot table) instead of a record field.
 // The steps:
-// - SPECIAL (flags_lo 0x80000): 100, and the timer spirit_update(w, 0, 4) returns.
+// - Finisher mode (flags_lo 0x80000): 100, and the timer spirit_update(w, 0, 4) returns.
 // - Otherwise: spirit, shown as 99 at 100 or more, and as 1 at 0 or below unless flags_lo 0x20000 is set; the
 //   timer 0.
 // - Returns whether flags_hi 0x400 is set.
@@ -367,6 +372,7 @@ u8 hud_spirit_value(s8 slot, u32 value, u32 timer) {
 //   44 apart) at (240, 10), anchors 0.5 / 0, scale 1, white at alpha 15, and its shadow 0x800E8C08 (sprites
 //   0x800E8D40) in (0, 87, 255) at alpha 0.
 // - The nodes are not shown here.
+// No Mercy: hud_message_show (0x800DCC74). Medium confidence.
 void hud_message_show(s16 kind) {
     if (kind >= 2)
         return;
@@ -565,7 +571,8 @@ void hud_count_show_n(s32 requested_kind) {
 
 // N64 0x8009791C: the count display for the rope break: hud_count_show_n(8) written out (kind 8 at entry 0 when
 // the option 0x800F9AA2 is on, else hud_count_reset); then message 0 (hud_message_show) and sound 78.
-void hud_submission_message() {
+// No Mercy: hud_rope_break_message (0x800E14A8).
+void hud_rope_break_message() {
     if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
         hud_count_reset();
     } else {
@@ -585,6 +592,7 @@ void hud_submission_message() {
 
 // N64 0x800979CC: the count display from referee_count_tick: hud_count_show_n(2) written out (kind 2 at entry 0
 // when the option 0x800F9AA2 is on, else hud_count_reset); then message 1 (hud_message_show).
+// No Mercy: hud_near_fall_message (0x800E14C8).
 void hud_near_fall_message() {
     if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {
         hud_count_reset();
@@ -603,19 +611,19 @@ void hud_near_fall_message() {
 }
 
 // N64 0x80097A74: starts count display kind 1 (the pin count): hud_count_show_n(1) with the kind built in.
-// - With the count display on (0x800F9AA2): records kind 1, clears 0x800F9A9E, takes the half-width from
-//   byte +1 of the kind's sprite record (0x800E2CF8) and the start byte from the kind's second record
-//   (0x800E2D5C), and picks the x 80 / 111 by the half-width.
+// - With the count display on (0x800F9AA2): records kind 1, clears 0x800F9A9E, takes the image index from
+//   byte +1 of the kind's entry list (0x800E2CF8) and the first entry's duration from its duration list
+//   (0x800E2D5C), and picks the y 80 / 111 by the image index.
 // - With the display off: hud_count_reset.
 void hud_count_show_1() {
     if (mem_s16(A_HUD_CAPTIONS_ON) == 0) {  // 0x800F9AA2: s16, the HUD count display is on
         hud_count_reset();
         return;
     }
-    u32 sprite = mem_u32(0x800E2CF8);  // 0x800E2CF4[1]: the kind's sprite record (u32 table)
+    u32 sprite = mem_u32(0x800E2CF8);  // 0x800E2CF4[1]: the kind's 2-byte entries (u32 table)
     mem_w8(A_HUD_CAPTION_KIND, hud_caption::PinCount);  // the count display's kind
     mem_w8(A_HUD_CAPTION_STEP, 0);
-    u32 second = mem_u32(0x800E2D5C);  // 0x800E2D58[1]: the kind's second record (u32 table)
+    u32 second = mem_u32(0x800E2D5C);  // 0x800E2D58[1]: the kind's duration bytes (u32 table)
     // (byte +1 of the sprite record + 92) as an s8, halved toward zero (sra with the sign bit added).
     s32 half = (s32)(s8)(u8)(mem_u8(sprite + 1) + 92) / 2;
     mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
@@ -631,10 +639,10 @@ void hud_count_show_6() {
         hud_count_reset();
         return;
     }
-    u32 sprite = mem_u32(0x800E2D0C);  // 0x800E2CF4[6]: the kind's sprite record (u32 table)
+    u32 sprite = mem_u32(0x800E2D0C);  // 0x800E2CF4[6]: the kind's 2-byte entries (u32 table)
     mem_w8(A_HUD_CAPTION_KIND, hud_caption::CountOut);  // the count display's kind
     mem_w8(A_HUD_CAPTION_STEP, 0);
-    u32 second = mem_u32(0x800E2D70);  // 0x800E2D58[6]: the kind's second record (u32 table)
+    u32 second = mem_u32(0x800E2D70);  // 0x800E2D58[6]: the kind's duration bytes (u32 table)
     // (byte +1 of the sprite record + 92) as an s8, halved toward zero (sra with the sign bit added).
     s32 half = (s32)(s8)(u8)(mem_u8(sprite + 1) + 92) / 2;
     mem_w8(A_HUD_CAPTION_GLYPH, (u8)half);
@@ -658,6 +666,7 @@ void hud_count_reset() {
 //   - when a text is still made (0x800EB1A4) it is released and the slot word set to 4, so the name is made on a
 //     later call;
 //   - otherwise the slot is kept and the text made: text_create(attire_get(roster_name_id(slot), attire), 0x8008).
+// No Mercy: banner_text_set (0x800DB8AC).
 void banner_text_set(s16 slot, s16 attire) {
     s16 shown = mem_s16(A_BANNER_NAME);  // the slot whose name is up
     if (shown == slot) {
@@ -684,6 +693,7 @@ void banner_text_set(s16 slot, s16 attire) {
 // - Bit (64 << slot) for each with flags_lo 0x8000.
 // - Bit (1 << slot) for each with flags_lo 0x200 (and not flags_lo 0x8000).
 // - 0x10 when any such flags_lo 0x200 wrestler has flags_hi 0x6000, 0x20 when any has flags_lo 0x100.
+// No Mercy: wrestlers_status_bits (0x80116130).
 u16 wrestlers_status_bits() {
     u32 mask = 0;      // a2
     u32 in_bit = 1;    // t1
@@ -715,6 +725,7 @@ u16 wrestlers_status_bits() {
 
 // N64 0x800BFC90: 1 while the wrestler in `slot` has flags_lo 0x40000 (the 0x800EB4A8 spirit timer's bit; read by
 // the HUD panels), else 0.
+// No Mercy: is_special (0x8011D3C0).
 u8 is_special(s8 slot) {
     // The original does not check the slot.
     if ((u32)(s32)slot >= 4) RV_UNDECOMPILED("is_special: slot out of range");

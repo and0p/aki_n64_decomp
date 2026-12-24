@@ -13,7 +13,7 @@ status = "likely"
 addr = 0x80061838
 name = "A_SLOT_BANK_IN"
 type = "s32[4]"
-desc = "Each slot's costume / name bank as set before the match (right after g_roster_slots): match_setup passes its low half to model_load, the name text code passes it to roster_name_text with the roster id, and the attract cut-scene (0x800903D8) writes slots 0 and 1."
+desc = "Each slot's costume / name bank as set before the match (right after g_roster_slots): match_setup passes its low half to wrestler_model_load, the name text code passes it to roster_name_text with the roster id, and the attract cut-scene (0x800903D8) writes slots 0 and 1."
 status = "likely"
 
 [[data]]
@@ -205,7 +205,7 @@ status = "likely"
 addr = 0x800E7950
 name = "A_COUNTER_WINDOWS"
 type = "s16[4]"
-desc = "{3, 3, 3, 0}: the block-counter window in frames, indexed by the strike's / dive's move-header byte 0x18 (0x19 for far strikes): a block begun no more than this many frames ago (count_timer) catches it."
+desc = "{3, 3, 3, 0}: the block-counter window in frames, indexed by byte 0x18 of the blocking wrestler's own header (attrs; 0x19 against far strikes): a block begun no more than this many frames ago (count_timer) catches it."
 status = "guess"
 
 [[data]]
@@ -233,7 +233,7 @@ status = "likely"
 addr = 0x800E9938
 name = "A_ARENA_NODES"
 type = "ModelNode[23]"
-desc = "The arena's scene nodes (220 bytes each; node 0 the root, turned 180 degrees and bound to the ring list; with 2 wrestlers node 1 the extra floor piece; then per side 3 ring pieces, the side-list node and the barrier), built by arena_build and freed node by node by arena_free (A_ARENA_NODE_COUNT of them); the root's +4 / +8 / +0x1C and node 1's +0x14 are the single-use 0x800E993C / 0x800E9940 / 0x800E9954 / 0x800E9A28."
+desc = "The arena's scene nodes (220 bytes each; node 0 the root, turned 180 degrees and bound to the ring list; with 2 wrestlers node 1 the extra piece above the ring (y 500); then per side 3 ring pieces, the side-list node and the barrier), built by arena_build and freed node by node by arena_free (A_ARENA_NODE_COUNT of them); the root's +4 / +8 / +0x1C and node 1's +0x14 are the single-use 0x800E993C / 0x800E9940 / 0x800E9954 / 0x800E9A28."
 status = "likely"
 
 [[data]]
@@ -254,7 +254,7 @@ status = "likely"
 addr = 0x800EB0A0
 name = "A_RING_LIST_PARTS"
 type = "u8[5][40]"
-desc = "The ring list's 5 part records (40 bytes each), filled by scenery_object in arena_build and freed by node_array_free in arena_free."
+desc = "The ring list's 5 part records (40 bytes each), filled by scenery_object in arena_build and freed by scenery_object_free in arena_free."
 status = "likely"
 
 [[data]]
@@ -310,7 +310,7 @@ status = "likely"
 addr = 0x800EB812
 name = "A_ARENA_LOW_DETAIL"
 type = "s16"
-desc = "0 when exactly 2 wrestlers are in the match, else 1 (set by arena_build): when set there is no extra floor piece and the crowd lists are the 3-part set instead of the arena's own (arena_crowd_build, crowd_lists_free)."
+desc = "0 when exactly 2 wrestlers are in the match, else 1 (set by arena_build): when set there is no extra piece above the ring (mesh 991) and the crowd lists are the 3-part set instead of the arena's own (arena_crowd_build, crowd_lists_free)."
 status = "guess"
 values = "0 full arena (exactly 2 wrestlers), 1 low detail (any other count)"
 
@@ -381,7 +381,7 @@ status = "likely"
 addr = 0x800EBD40
 name = "A_OBJ_MODELS"
 type = "u8[4][92]"
-desc = "The four weapon objects' 92-byte model records: +0 u8 flag, +1 s8 probe count, +2 s8 holder, +3 s8 type (-1 none), +4/+8/+12 f32 position (x negated), +16/+20/+24/+28 s32 angles in 4096ths, +32/+36/+40 f32 world position, +0x2C probe points 12 bytes each (the single-use 0x800EBD6C); cleared by weapon_models_build, set by weapon_model_set / weapons_draw, read by weapon_drop and weapon_tip_point."
+desc = "The four weapon objects' 92-byte model records: +0 u8 flag, +1 s8 probe count, +2 s8 holder, +3 s8 type (-1 none), +4/+8/+12 f32 position (x negated), +16/+20/+24/+28 s32 angles in 4096ths, +32/+36/+40 f32 world position, +0x2C probe points 12 bytes each (the single-use 0x800EBD6C); cleared by weapon_models_build, set by weapon_model_set / weapons_draw, read by weapon_drop and weapon_mid_point."
 status = "likely"
 
 [[data]]
@@ -438,7 +438,7 @@ status = "likely"
 addr = 0x800EC608
 name = "A_HUD_PIN_COUNT"
 type = "s16"
-desc = "The pin count on screen (1-3), 0 when none: set by hud_count_show (cleared first when the node is hidden), cleared when hud_counts_tick's animation ends; hud_count_hide leaves a count of 3 up."
+desc = "The pin count on screen (1-3), 0 when none: set by hud_count_show (cleared first when the node is hidden) and not cleared when hud_counts_tick's animation ends; hud_count_hide leaves a count of 3 up."
 status = "likely"
 
 [[data]]
@@ -452,7 +452,7 @@ status = "likely"
 addr = 0x800EC610
 name = "A_CO_NODES"
 type = "ModelNode[2]"
-desc = "The count-out digit render nodes, tens then ones (220 bytes apart, ones at 0x800EC6EC, display pointer at +0x14), built in hud_init, drawn by hud_countout_number / hud_counts_tick, hidden by hud_countout_show."
+desc = "The count-out digit render nodes, tens then ones (220 bytes apart, ones at 0x800EC6EC, display pointer at +0x14), built in hud_init, drawn by hud_countout_number / hud_counts_tick, hidden by hud_countout_hide."
 status = "likely"
 
 [[data]]
@@ -467,7 +467,7 @@ status = "likely"
 addr = 0x800EC700
 name = "A_CO_ONES_NODE_DISP"
 type = "u32"
-desc = "A_CO_NODES[1] + 0x14: the ones digit node's display record pointer (bit 0x80 hides it); hud_countout_show does nothing while it is hidden."
+desc = "A_CO_NODES[1] + 0x14: the ones digit node's display record pointer (bit 0x80 hides it); hud_countout_hide does nothing while it is hidden."
 part_of = "0x800EC610 + 0xF0"
 status = "likely"
 
@@ -511,7 +511,7 @@ status = "likely"
 addr = 0x800ECFC2
 name = "A_CO_COUNT"
 type = "s16"
-desc = "The count-out number on screen (1-20): a change in hud_countout_number replays the digits; hud_countout_show hides the digits while it is below the end count (20 or 10); passed to hud_countout_digit_popup by hud_counts_tick."
+desc = "The count-out number on screen (1-20): a change in hud_countout_number replays the digits; hud_countout_hide hides the digits while it is below the end count (20 or 10); passed to hud_countout_digit_popup by hud_counts_tick."
 status = "likely"
 
 [[data]]
@@ -534,7 +534,7 @@ status = "likely"
 addr = 0x800ECFC8
 name = "A_CO_DIGIT"
 type = "s16[2]"
-desc = "The count-out digits last drawn (tens, ones at +2 / 0x800ECFCA), set to -1 by hud_countout_show to force a redraw; selects the sprite in A_CO_SPRITES / A_CO_SHADOW_SPRITES (40 bytes each)."
+desc = "The count-out digits last drawn (tens, ones at +2 / 0x800ECFCA), set to -1 by hud_countout_hide to force a redraw; selects the sprite in A_CO_SPRITES / A_CO_SHADOW_SPRITES (40 bytes each)."
 status = "likely"
 
 [[data]]
@@ -921,7 +921,7 @@ status = "likely"
 addr = 0x800EFE86
 name = "A_PLAY_LOCK"
 type = "s16"
-desc = "Set to 1 by hud_init and with A_RESULT_SHOWN when the match is over, cleared when the opening banner ends (hud_bars 0x80094CAC, frame 45); while set match_run takes no pause and picks no music (Revenge's A_PLAY_LOCK)."
+desc = "Set to 1 by hud_init and with A_RESULT_SHOWN when the match is over, cleared when the opening banner ends (hud_banner_play 0x80094CAC, frame 45); while set match_run takes no pause and picks no music (Revenge's A_PLAY_LOCK)."
 status = "likely"
 
 [[data]]
@@ -935,14 +935,14 @@ status = "likely"
 addr = 0x800EFEA0
 name = "A_TEXT_LAYER_NODE"
 type = "ModelNode"
-desc = "The screen-space text layer's render node (kind 5, 480 x 240 ortho matrix at +156 = 0x800EFF3C, hidden by default), built by text_layer_build; results_page_draw publishes this frame's list in its +0x10 word (0x800EFEB0) and hides it via its +0x14 display record when nothing was drawn."
+desc = "The screen-space text layer's render node (kind 5, 480 x 240 ortho matrix at +156 = 0x800EFF3C, hidden by default), built by text_layer_build; text_layer_draw publishes this frame's list in its +0x10 word (0x800EFEB0) and hides it via its +0x14 display record when nothing was drawn."
 status = "likely"
 
 [[data]]
 addr = 0x800EFF80
 name = "A_TEXT_LAYER_DLS"
 type = "u32[3]"
-desc = "The text layer's three 4096-byte display-list buffers (heap pointers, each started with F3D G_ENDDL) allocated by text_layer_build, cycled by the s8 index 0x800E66AC in results_page_draw and freed and zeroed by match_texts_free (Revenge's A_TEXT_LAYER_DLS)."
+desc = "The text layer's three 4096-byte display-list buffers (heap pointers, each started with F3D G_ENDDL) allocated by text_layer_build, cycled by the s8 index 0x800E66AC in text_layer_draw and freed and zeroed by match_texts_free (Revenge's A_TEXT_LAYER_DLS)."
 status = "likely"
 
 [[data]]
@@ -977,14 +977,14 @@ status = "likely"
 addr = 0x800F00A0
 name = "A_BANNER_PAGES"
 type = "u8[4][3][12]"
-desc = "The intro name plates: per slot a 36-byte page of three 12-byte hud_text_dl text records (+0 s16 palette, -1 hidden; +2 align 1; +4 / +6 x / y from 0x800E6698 / 0x800E66A0; +8 text handle), the wrestler's name in the third; built by hud_names_init, drawn for page A_BANNER_NAME by results_page_text, released by hud_names_free."
+desc = "The intro name plates: per slot a 36-byte page of three 12-byte hud_text_dl text records (+0 s16 palette, -1 hidden; +2 align 1; +4 / +6 x / y from 0x800E6698 / 0x800E66A0; +8 text handle), the wrestler's name in the third; built by hud_names_init, drawn for page A_BANNER_NAME by banner_text_draw, released by hud_names_free."
 status = "guess"
 
 [[data]]
 addr = 0x800F0130
 name = "A_BANNER_NAME"
 type = "s16"
-desc = "The slot whose name-plate page (A_BANNER_PAGES) the banner shows, -1 none: -1 from hud_names_init, set by 0x800996CC (which hides the old page and restarts A_BANNER_AGE); results_page_text opens the panel while it is >= 0 (Revenge's A_BANNER_NAME)."
+desc = "The slot whose name-plate page (A_BANNER_PAGES) the banner shows, -1 none: -1 from hud_names_init, set by 0x800996CC (which hides the old page and restarts A_BANNER_AGE); banner_text_draw opens the panel while it is >= 0 (Revenge's A_BANNER_NAME)."
 status = "likely"
 values = "-1 none, 0-3 slot shown"
 
@@ -992,7 +992,7 @@ values = "-1 none, 0-3 slot shown"
 addr = 0x800F0132
 name = "A_BANNER_AGE"
 type = "s16"
-desc = "Frames since the shown name page changed: 0 from 0x800996CC (0 also restarts the panel width), counted up to 64 by results_page_text; unlike Revenge the name is never dropped by age (Revenge's A_BANNER_AGE)."
+desc = "Frames since the shown name page changed: 0 from 0x800996CC (0 also restarts the panel width), counted up to 64 by banner_text_draw; unlike Revenge the name is never dropped by age (Revenge's A_BANNER_AGE)."
 status = "likely"
 
 [[data]]
@@ -1006,7 +1006,7 @@ status = "likely"
 addr = 0x800F0140
 name = "A_TEXT_B_TEXT"
 type = "u32"
-desc = "A_TEXT_B_REC + 8: the result message's text handle from text_load(.., 264) in results_screen, released by hud_buffers_free when set (Revenge's A_TEXT_B_TEXT)."
+desc = "A_TEXT_B_REC + 8: the result message's text handle from text_create(.., 264) in results_screen, released by hud_buffers_free when set (Revenge's A_TEXT_B_TEXT)."
 part_of = "0x800F0138 + 0x8"
 status = "likely"
 
@@ -1051,7 +1051,7 @@ status = "likely"
 addr = 0x800F01D0
 name = "A_PAUSE_NODE_DL"
 type = "u32"
-desc = "Field +0x10 of the pause menu's screen node (0x800F01C0): the display list it draws, set each frame by pause_menu_update (0x8009AE40) and cleared by match_hud_free (Revenge's A_PAUSE_NODE_DL)."
+desc = "Field +0x10 of the pause menu's screen node (0x800F01C0): the display list it draws, set each frame by pause_menu_update (0x8009AE40) and cleared by pause_menu_free (Revenge's A_PAUSE_NODE_DL)."
 part_of = "0x800F01C0 + 0x10"
 status = "likely"
 
@@ -1059,22 +1059,22 @@ status = "likely"
 addr = 0x800F02A0
 name = "A_PAUSE_DLS"
 type = "u32[3]"
-desc = "The pause menu's three 4096-byte display-list buffers (heap pointers, each started with F3D G_ENDDL) allocated by pause_menu_init (0x8009A900), used by pause_menu_update and freed and zeroed by match_hud_free (Revenge's A_PAUSE_DLS)."
+desc = "The pause menu's three 4096-byte display-list buffers (heap pointers, each started with F3D G_ENDDL) allocated by pause_menu_init (0x8009A900), used by pause_menu_update and freed and zeroed by pause_menu_free (Revenge's A_PAUSE_DLS)."
 status = "likely"
 
 [[data]]
 addr = 0x800F02B0
 name = "A_PAUSE_TEXTS"
 type = "u8[13][12]"
-desc = "The pause menu's 13 text records (hud_text_dl layout; texts from 0x800E66B0: Continue Match, Rematch, Quit Match, Skip Match, Spirit Meter On / Off, Referee On / Off, the restart / quit / interrupted confirm prompts, Yes, No), built by pause_menu_init, shown and coloured by pause_menu_sprites, released by match_hud_free."
+desc = "The pause menu's 13 text records (hud_text_dl layout; texts from 0x800E66B0: Continue Match, Rematch, Quit Match, Skip Match, Spirit Meter On / Off, Referee On / Off, the restart / quit / interrupted confirm prompts, Yes, No), built by pause_menu_init, shown and coloured by pause_menu_sprites, released by pause_menu_free."
 status = "likely"
 values = "+0 palette: -1 hidden, 0 normal, 1 highlighted (cursor / chosen), 5 greyed (closed row)"
 
 [[data]]
 addr = 0x800F034C
 name = "A_PAUSE_TEXTS_END"
-type = "u8[12]"
-desc = "One past the 13th A_PAUSE_TEXTS record (A_PAUSE_TEXTS + 13 x 12), used only as the loop bound by pause_menu_sprites and match_hud_free; nothing is stored there."
+type = "u8[4]"
+desc = "One past the 13th A_PAUSE_TEXTS record (A_PAUSE_TEXTS + 13 x 12), used only as the loop bound by pause_menu_sprites and pause_menu_free; nothing is stored there."
 part_of = "0x800F02B0 + 0x9C"
 status = "likely"
 
@@ -1082,21 +1082,21 @@ status = "likely"
 addr = 0x800F0350
 name = "A_PAUSE_BUTTON_HELP"
 type = "u8[2][12]"
-desc = "The pause menu's two button-help text records (left-aligned at y 184, centred by the second's width; texts from 0x800E6700: 'Pause Cancel / Select / Set' and '... / Change'); pause_menu_sprites shows the one s16 0x800F03B8[cursor row] picks (row 0's in the confirm box); released by match_hud_free."
+desc = "The pause menu's two button-help text records (left-aligned at y 184, centred by the second's width; texts from 0x800E6700: 'Pause Cancel / Select / Set' and '... / Change'); pause_menu_sprites shows the one s16 0x800F03B8[cursor row] picks (row 0's in the confirm box); released by pause_menu_free."
 status = "likely"
 
 [[data]]
 addr = 0x800F0368
 name = "A_PAUSE_PLAYER_TEXTS"
 type = "u8[4][12]"
-desc = "The pause menu's four per-player label texts (centred at x 240, y 42, texts from the u32 table 0x800E6714), set up by pause_menu_init; pause_menu_update hides all four and shows the pausing pad's one (0x800F035C + 12 x player, player 1-4), pause_menu_sprites draws them and match_hud_free releases their text objects. (type: u8[4][12] (hud_text_dl text items: s16 palette (-1 hidden), s16 align, s16 x, s16 y, u32 text))"
+desc = "The pause menu's four per-player label texts (centred at x 240, y 42, texts from the u32 table 0x800E6714), set up by pause_menu_init; pause_menu_update hides all four and shows the pausing pad's one (0x800F035C + 12 x player, player 1-4), pause_menu_sprites draws them and pause_menu_free releases their text objects. (type: u8[4][12] (hud_text_dl text items: s16 palette (-1 hidden), s16 align, s16 x, s16 y, u32 text))"
 status = "guess"
 
 [[data]]
 addr = 0x800F0398
 name = "A_PAUSE_WORD_398"
 type = "s16"
-desc = "An s16 pause_menu_init clears at the end of setup and no decompiled code reads; its address is also the end bound (A_PAUSE_PLAYER_TEXTS + 48) of the player-text loops in pause_menu_sprites and match_hud_free, which is the only reason those two functions mention it."
+desc = "An s16 pause_menu_init clears at the end of setup and no decompiled code reads; its address is also the end bound (A_PAUSE_PLAYER_TEXTS + 48) of the player-text loops in pause_menu_sprites and pause_menu_free, which is the only reason those two functions mention it."
 status = "guess"
 
 [[data]]
@@ -1141,7 +1141,7 @@ status = "guess"
 addr = 0x800F03D0
 name = "A_CAMS"
 type = "u8[2][12]"
-desc = "Two 12-byte renderer camera records, double-buffered by the s32 0x800E6788: match_setup clears both (vec3_set, misnamed) and sets both views, match_draw sets the frame's one (A_CAMS + 12 x index) and passes it to gfx_sync."
+desc = "Two 12-byte renderer camera records, double-buffered by the s32 0x800E6788: match_setup sets +0xA of both to 1 (gfx_frame_clear) and sets both views, match_draw sets the frame's one (A_CAMS + 12 x index) and passes it to gfx_sync."
 status = "likely"
 
 [[data]]
@@ -1297,8 +1297,8 @@ status = "likely"
 [[data]]
 addr = 0x800F06E0
 name = "A_SLOT_PLACES"
-type = "struct"
-desc = "Per-slot 16-byte placement record (Vec3 offset or position, then s32 facing at +0xC): double_team_place writes the attacker's offset and facing, the 0x800AF2D0 state copies the victim's position and facing, and double_team_slide / floor_grapple_anim read it back. (type: struct { Vec3 point; s32 facing; }[4])"
+type = "u8[4][16]"
+desc = "Per-slot 16-byte placement record (Vec3 offset or position, then s32 facing at +0xC): double_team_place writes the attacker's offset and facing, state 0x6A (0x800AF95C) copies the victim's own position and facing, and double_team_slide / floor_grapple_anim read it back. (type: struct { Vec3 point; s32 facing; }[4])"
 status = "likely"
 
 [[data]]
@@ -1313,7 +1313,7 @@ status = "likely"
 addr = 0x800F072C
 name = "A_FACING_TO_OPPONENT"
 type = "s32"
-desc = "Angle (0-4095) from the wrestler being updated toward its opponent, written each frame by wrestler_update (wrestler_dist_angle); state handlers turn toward it, face it, or compare the opponent's facing to it."
+desc = "Angle (-2048..2048) from the wrestler being updated toward its opponent, written each frame by wrestler_update (wrestler_dist_angle); state handlers turn toward it, face it, or compare the opponent's facing to it."
 part_of = "0x800F0720 + 0xC"
 status = "likely"
 
@@ -1330,7 +1330,7 @@ name = "g_match_start_flags"
 type = "u16"
 desc = "Match start flags: zeroed by match_tick phase 0; bits 0x04-0x20 set per slot as each intro ends (pre-match state, Start skips all with 0x3C), match_phase_flags derives 0x40-0x200 and the bell 0x01, and match_tick sets 0x02 (fight) which the standing and tag states wait for."
 status = "likely"
-values = "0x01 Bell, 0x02 Fight, 0x04/0x08/0x10/0x20 slot 0-3 intro done (table 0x800E7BB8), 0x40/0x80/0x100/0x200 per-slot bits set by match_phase_flags (exact meaning unclear; table 0x800E7BC0 tested against them)"
+values = "0x01 Bell, 0x02 Fight, 0x04/0x08/0x10/0x20 slot 0-3 intro done (table 0x800E7BB8), 0x40/0x80/0x100/0x200 slot 0-3's turn to start its intro, set in order by match_phase_flags (table 0x800E7BC0)"
 
 [[data]]
 addr = 0x800F16F6
@@ -1350,7 +1350,7 @@ status = "likely"
 addr = 0x800F1980
 name = "A_DIVE_TIMER"
 type = "s16[4]"
-desc = "Per slot: the dive's flight frames left, set when the dive is aimed (anim_player +0x11 - +0x10, at least 1) and decremented each flight frame while the distance to the target is split over it."
+desc = "Per slot: the dive's flight frames left, set when the dive is aimed (anim_player +0x11 - +0x10 + 1, at least 1) and decremented each flight frame while the distance to the target is split over it."
 status = "likely"
 
 [[data]]
@@ -1399,7 +1399,7 @@ status = "likely"
 addr = 0x800F1CB0
 name = "A_COMBO_METER"
 type = "s16[4]"
-desc = "Per slot strike-combo meter kept in 30..200: set to 30 at match setup (0x8009DF20), moved by apply_damage's meter_atk / meter_def (0x800B3400), divided by 10 for the combo's hits left at the combo start (0x800D8AB0), and reset to 10 x hits left (at least 30) by 0x800DA300."
+desc = "Per slot strike-combo meter kept in 30..200: set to 30 at match setup (0x800B3400), moved by apply_damage's meter_atk / meter_def (0x8009DF20), divided by 10 for the combo's hits left at the combo start (0x800D8AB0), and reset to 10 x hits left (at least 30) by 0x800DA300."
 status = "likely"
 
 [[data]]

@@ -11,10 +11,10 @@ namespace wt {
 //   (hud_quad_dl: x 239-w .. 240+w, y from s16 0x800E66A4 - 2 to + 26), then the name's three text records
 //   (12 bytes each) that are not -1.
 // - Not shown: while the panel is open, draws it and narrows it 24 a frame to 0.
-// Revenge: results_page_text (0x80097BE0). Three text records per name (36 bytes, Revenge one) and the third is
+// Revenge: banner_text_draw (0x80097BE0). Three text records per name (36 bytes, Revenge one) and the third is
 // the one revealed; the age stops at 64 and the name is never dropped (Revenge drops it at age 3); sound 1042
 // (Revenge 1040); the panel is drawn by hud_quad_dl with its y taken from 0x800E66A4 (Revenge inline, y 178..206).
-void results_page_text(u32 *dl) {
+void banner_text_draw(u32 *dl) {
     s16 name = mem_s16(A_BANNER_NAME);
     if (name >= 0) {
         s16 age = mem_s16(A_BANNER_AGE);
@@ -24,7 +24,8 @@ void results_page_text(u32 *dl) {
         if (half_width < 239) {
             half_width = (s16)(half_width + 24);
             if (half_width >= 240) {
-                mem_w16(0x800F00B8 + 36 * name, text_palette::Normal);  // show the name's third text record (+0 = palette 0)
+                // show the name's third text record (+0 = palette 0)
+                mem_w16(0x800F00B8 + 36 * name, text_palette::Normal);
                 mem_w16(0x800E66A8, 239);
                 host_sfx(1042);  // sfx_play (0x8000D978)
                 half_width = mem_s16(0x800E66A8);
@@ -96,23 +97,23 @@ void text_layer_build() {
     results_text_init();
 }
 
-// N64 0x8009A2F0: each frame, builds the results text list.
-// - Draws the page text and the second text record into the list of the current index (s8 0x800E66AC, table
+// N64 0x8009A2F0: each frame, builds the text layer's list.
+// - Draws the name banner and the second text record into the list of the current index (s8 0x800E66AC, table
 //   0x800EFF80).
 // - Hides the node 0x800EFEA0 when nothing was drawn (shows it otherwise).
 // - Ends the list, publishes it in the node's list word (+16) and steps the index modulo 3.
-// Revenge: results_page_draw (0x80098560). What differs:
+// Revenge: text_layer_draw (0x80098560). What differs:
 // - No "drawn" flag: the list is built every frame, and there is no match_hud_hidden path.
 // - The second record is drawn by results_text_draw (which itself tests the s16 0x800F01BA >= 0).
 // - The list ends with the F3D G_ENDDL 0xB8000000.
 // - The index is an s8 stepped with a signed modulo; nothing is returned (the original leaves the list pointer in v0).
-void results_page_draw() {
+void text_layer_draw() {
     u32 cursor = mem_u32(A_TEXT_LAYER_DLS + 4 * mem_s8(0x800E66AC));  // this frame's list
-    results_page_text(&cursor);
+    banner_text_draw(&cursor);
     results_text_draw(&cursor);
     s8 list_index = mem_s8(0x800E66AC);
     u32 entry = A_TEXT_LAYER_DLS + 4 * list_index;
-    u32 display = mem_u32(A_TEXT_LAYER_NODE + 20);  // the results text node's display record
+    u32 display = mem_u32(A_TEXT_LAYER_NODE + 20);  // the text layer node's display record
     if (cursor == mem_u32(entry))
         mem_w32(display, mem_u32(display) | node_display::Hidden);
     else
@@ -269,8 +270,8 @@ void results_screen_layout() {
 // quad (0x800EFFB0 + 40 x slot) is reset with hud_quad_bind_texture (texture pair 0x800EFF90 for a winner, 0x800EFF98
 // for a loser); the human-loser count reads g_slot_pad; a team win shows both partners when the winner's
 // partner slot (winner | 1) holds a wrestler (g_roster_slots > 0), else the winner alone (Revenge: slot 2
-// alone in a handicap match); the names come from results_name_text; the decision prefix moves the message
-// up 30 only in team matches; the text is loaded with text_create(.., 264).
+// alone in a handicap match); the names come from results_name_text; the text is loaded with
+// text_create(.., 264). As there, the decision prefix moves the message up 30 only in team matches.
 // - Stores the margin in 0x800F01BA and clears 0x800EFE88.
 // - Scans the four slots of g_match_result: bit 1 << i marks the winner (last one kept); otherwise bit
 //   0x10 << i a loser (last one kept), counting the losers with a pad.
@@ -292,13 +293,13 @@ void results_screen(s16 margin) {
     for (s32 i = 0; i < 4; i++) {
         if ((1u << i) & result) {
             winner = (s16)i;
-            hud_quad_bind_texture(A_RESULT_SLOT_QUADS + 40 * i, A_RESULT_QUAD_TEXTURES);  // the winner's colours
+            hud_quad_bind_texture(A_RESULT_SLOT_QUADS + 40 * i, A_RESULT_QUAD_TEXTURES);  // the winner's texture
             result = mem_u32(A_MATCH_RESULT);
         } else if ((16u << i) & result) {
             loser = (s16)i;
             if (mem_s32(A_SLOT_PAD + 4 * i) != 0)
                 human_losers = (s16)(human_losers + 1);
-            hud_quad_bind_texture(A_RESULT_SLOT_QUADS + 40 * i, 0x800EFF98);  // the loser's colours
+            hud_quad_bind_texture(A_RESULT_SLOT_QUADS + 40 * i, 0x800EFF98);  // the loser's texture
             result = mem_u32(A_MATCH_RESULT);
         }
     }

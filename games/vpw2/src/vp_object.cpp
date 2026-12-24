@@ -9,8 +9,7 @@ namespace vpw2 {
 //   is cleared (+0, +4, +8 to -1, +0x10 to 0).
 // - Then every object's model is posed in place (object_model_update with the object, its +0xA and +6
 //   halves and its pose at +0x14).
-// No Mercy: object_pose_in_place (0x80140000). Not the same function: this is No Mercy's objects_cleanup (0x80142620)
-// with objects_cleanup inlined. Against objects_cleanup:
+// No Mercy: objects_cleanup (0x80142620), here with object_pose_in_place (0x80140000) inlined. Against the two:
 // - 4 objects of 64 bytes (No Mercy 7 of 180); types 7 / 8 (No Mercy 31 / 32).
 // - Model records 92 bytes from 0x800A4910 (No Mercy 140 from 0x800A9C70).
 // - The clear writes +0 / +4 / +8 and the 16-bit +0x10 (No Mercy +0 / +4 / +8 / +0xC and +0x20).
@@ -46,7 +45,7 @@ void objects_cleanup() {
 
 // N64 0x80151554: the first free object slot of 0-3 (+0 of -1, 0x8016BF10, 64 bytes each), or -1:
 // one is handed out only while more slots are free than 4 less the wrestlers in play (+0x18 not -1).
-// No Mercy: object_free_slot (0x801409B8). Four slots (No Mercy six); no ringside-table / arena
+// No Mercy: object_free_slot (0x801409B8). Four slots (No Mercy six); no ring-steps / arena
 // test; instead the count of wrestlers in play limits it: the first free slot when the free count is
 // above 4 - that count, else -1.
 s32 object_free_slot() {
@@ -74,7 +73,7 @@ s32 object_free_slot() {
 // - out->y is the midpoint's y (No Mercy the lowest probe's y).
 // - The midpoint is near + (far - near) x 0.5 in f64 (No Mercy (near + far) x 0.5).
 // - The nearest and farthest start uninitialised (No Mercy zero).
-f32 weapon_tip_point(Wrestler *w, Vec3 *out) {
+f32 weapon_mid_point(Wrestler *w, Vec3 *out) {
     s32 object = w->held_obj;  // the held object (No Mercy's held_obj)
     u32 model_rec = A_OBJ_MODELS + 92u * (u32)object;
     f32 near_dist = 1000.0f, far_dist = 0.0f;

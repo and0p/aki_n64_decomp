@@ -1,4 +1,5 @@
-// wt_main_boot.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_boot.cpp; checked against the
+// wt_main_boot.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_boot.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -77,13 +78,13 @@ void node_init(u32 node, s8 type, f32 x, f32 y, f32 z) {
 // N64 0x80001808: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
 // the record's next (+8) = 0, node (+4) and +52 = node +16 (the display list), then recomputes the records' centres.
 // No Mercy: node_attach_display (0x80001684). No difference found.
-void node_attach_display(u32 node, s32 layer) {
+void node_attach_display(u32 node, s32 vtx_count) {
     u32 rec = mem_u32(node + 20);
     if (rec == 0) {
         rec = draw_rec_alloc();
         mem_w32(node + 20, rec);
     }
-    mem_w8(node + 27, (u8)(s16)layer);  // read back as a halfword (lh), stored as a byte
+    mem_w8(node + 27, (u8)(s16)vtx_count);  // read back as a halfword (lh), stored as a byte
     mem_w32(rec + 8, 0);
     mem_w32(rec + 4, node);
     mem_w32(rec + 52, mem_u32(node + 16));
@@ -308,12 +309,14 @@ void draw_list_add_unique(u32 node) {
 
 // N64 0x80000644: returns the word at 0x8003CCF4, the scheduler record's retrace count (scheduler record at
 // 0x8003CA78, +0x27C). Its callers (the match frame loop) do not use it.
+// Revenge: func_80000604 (0x80000604). Same code on its scheduler record.
 u32 sched_frame_count() {
     return mem_u32(0x8003CCF4);  // scheduler (0x8003CA78) +0x27C: retrace count (No Mercy sched_frame_count)
 }
 
 // N64 0x80001860: takes a new display record (draw_rec_alloc), points it at node (record +4), appends it to the end
 // of the node's record chain (the first record is node +20; records link through +8) and returns it.
+// Revenge: node_display_append (0x8000160C).
 u32 node_display_append(u32 node) {
     u32 rec = draw_rec_alloc();
     mem_w32(rec + 4, node);

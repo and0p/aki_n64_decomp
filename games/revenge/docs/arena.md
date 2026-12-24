@@ -5,7 +5,7 @@ Part of the WCW/nWo Revenge notes (index: `README.md`). Written as differences f
 
 ## Arenas
 
-From `arena_build` (`0x8000E920`, called with the arena number, 0–5) and the crowd builder
+From `ring_build` (`0x8000E920`, called with the arena number, 0–5) and the crowd builder
 `0x8000EF90`, both in main, with World Tour's `arena.md` for comparison. Shown in the Revenge
 previewer (arena menu); the names come from the renders.
 

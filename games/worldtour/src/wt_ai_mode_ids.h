@@ -20,9 +20,9 @@ enum Id : s32 {
     PinDownedOpponent = 5,
     /// 6, ai_mode_6_strong_strike. Holds B through its strike (0x1D), the d-pad added by the learned hit frames or a roll (the strong strike, 0x1E), then mode 0.
     Strike = 6,
-    /// 7, ai_mode_7_evade. Runs in the evade direction (C-down + d-pad), then at run step 2 R+L against a striker or grappler, else B within reach.
-    EvadeAndCounter = 7,
-    /// 8, ai_mode_8_whip_follow_up. After its whip: waits out the opponent's run (state 11), then 30% strike from behind (mode 43), else catch the runner (mode 9).
+    /// 7, ai_mode_7_run_and_strike. A running attack: C-down, at times with the d-pad toward the opponent; then at run step 2 R+L against a striker or grappler within 170 (on a skill roll), else B within reach.
+    RunAndStrike = 7,
+    /// 8, ai_mode_8_whip_follow_up. Whips from the lock-up (C-down + a random d-pad; not when set by mode 46), waits out the opponent's run (state 11), then 30% strike it as it comes (mode 43), else catch the runner (mode 9).
     WhipFollowUp = 8,
     /// 9, ai_mode_9_meet_runner. Meets a running opponent face to face and grapples it (A, held into the grapple attempt, state 61).
     CatchRunner = 9,
@@ -30,7 +30,7 @@ enum Id : s32 {
     PickUpDownedOpponent = 10,
     /// 11, ai_mode_11_counter_l. Presses L, waits through the grapple evade (83); standing within 130 of a grappler, a skill roll repeats it or picks 28 / 29.
     PressLButton = 11,
-    /// 12, ai_mode_12_strike_downed. B at a downed opponent, waiting through its ground attack (78); an opponent able to escape gets the pick-up (mode 10) instead.
+    /// 12, ai_mode_12_strike_downed. B at a downed opponent, waiting through its ground attack (78); on a skill roll, an opponent with enough time down left gets the pick-up (mode 10) instead.
     StrikeDownedOpponent = 12,
     /// 13, ai_mode_13_grapple. Holds A into the ground grapple or hold (51 / 53); on the floor R (break) while under 4 of the count-out remains.
     Grapple = 13,
@@ -44,11 +44,11 @@ enum Id : s32 {
     ReverseWhip = 17,
     /// 18, ai_mode_18_ground_hold. While down, pinned, held or cornered (own class 4 / 8 / 14): mashes A+B+L+R on a skill x health-rate roll.
     GroundHold = 18,
-    /// 19, ai_mode_19_wait. Waits 8-39 frames standing; ends close in or on an opponent state change; far off, 20% evade (mode 7).
+    /// 19, ai_mode_19_wait. Waits 8-39 frames standing; ends close in or on an opponent state change; still over 170 away at the end, 20% a running attack (mode 7).
     WaitAndWatch = 19,
-    /// 20, ai_mode_20_walk_to_opponent_timed. Steers at the opponent for 0-15 frames while in class 1, ending within 100.
+    /// 20, ai_mode_20_walk_to_opponent_timed. Steers at the opponent for 1-16 frames while in class 1, ending within 100.
     WalkToOpponentBriefly = 20,
-    /// 21, ai_mode_21_apron. From the floor: C-up with the d-pad toward the ring centre, climbing in (state 0x55).
+    /// 21, ai_mode_21_apron. From the floor or the apron: C-up with the d-pad toward the ring centre, climbing in (state 0x55).
     HeadForRing = 21,
     /// 22, ai_mode_22_leave_ring. C-up with the d-pad toward the opponent, out through the ropes (state 0x54).
     DropOffApron = 22,
@@ -66,35 +66,35 @@ enum Id : s32 {
     GrappleEvade = 28,
     /// 29, ai_mode_29_wait_then_grapple. Waits the counter wait, then holds A and engages (mode 1 at step 1).
     WaitThenGrapple = 29,
-    /// 30, ai_mode_30_run_at. Runs (C-down) away from the opponent, turned when that leads outward, for 8-15 frames, then keeps running.
-    RunAtOpponent = 30,
+    /// 30, ai_mode_30_run_away. Runs (C-down) away from the opponent, turned when that leads outward, for 8-15 frames, then presses the whole d-pad, which stops the run.
+    RunAwayFromOpponent = 30,
     /// 31, ai_mode_31_hold_block. Holds R (block) until a skill roll passes (gated on the opponent's anim frame at class 6), then waits out the block (0x39).
     HoldBlock = 31,
-    /// 32, ai_mode_32_block_dive. Waits a time from ai_block_timer, then holds R and waits out the block (0x39); no wait goes straight to HoldBlock.
-    BlockDive = 32,
-    /// 33, ai_mode_33_approach_downed. Walks at the opponent until within 125 (a downed one, class 8: its lying_body_dist + 85) or its state changes.
+    /// 32, ai_mode_32_timed_block. Waits a time from ai_block_timer, then holds R and waits out the block (0x39); no wait goes straight to HoldBlock.
+    TimedBlock = 32,
+    /// 33, ai_mode_33_approach_downed. Walks at the opponent until within 125 (a downed one, class 8: its body_radius_toward + 85) or its state changes.
     WalkToDownedOpponent = 33,
     /// 34, ai_mode_34_taunt_hold. Pushes the stick (taunt) and holds while in the taunt (0x16) and the opponent stays in its state.
     TauntAtOpponent = 34,
-    /// 35, ai_mode_35_grapple_move. C-down, then while running B in reach or, far off, the whole d-pad or L+R; a rebound runs on.
+    /// 35, ai_mode_35_running_strike. C-down, then while running B in reach or, far off, the whole d-pad or L+R; a rebound runs on.
     RunThenMove = 35,
     /// 36, ai_mode_36_flip_over. Holds C-up (flip the downed opponent over; C-left in Revenge) and waits out the flip (state 0x2B). Renamed from PressCLeftAtDownedOpponent (2026-12-13): it waits out the flip of a downed opponent (FlipDownedOpponentAttacker) in every game, and the button differs (C-up in World Tour).
     FlipDownedOpponent = 36,
     /// 37, ai_mode_37_react_dazed. While dazed (own class 9), presses A, L, R or B by the opponent's class on a skill x struggle-rate roll.
-    ReactToDazedOpponent = 37,
+    StruggleWhileDazed = 37,
     /// 38, ai_mode_38_get_up. Getting up (state 0x3C): R through the crouch, then a reaction to what the opponent does.
     GetUp = 38,
-    /// 39, ai_mode_39_wander. Holds a random d-pad direction for 8-15 frames, then another, while in class 1 and the opponent stays in its state.
+    /// 39, ai_mode_39_wander. Holds a random d-pad direction for 10-17 frames, then another, while in class 1 and the opponent stays in its state.
     Wander = 39,
     /// 40, ai_mode_40_dodge_dive. Runs away from an opponent on the turnbuckle until clear of its corner (over 380) or it leaves.
     DodgeDive = 40,
-    /// 41, ai_mode_41_move_from_corner. At a turnbuckle, walks toward the opponent's corner while it climbs (state 9); within 160 to EngageNearbyOpponent.
-    WalkOutOfCorner = 41,
-    /// 42, ai_mode_42_move_from_corner_run. As WalkOutOfCorner with C-down: runs toward the climbing opponent's corner, the whole d-pad once in range.
-    WalkOutOfCornerAlternate = 42,
-    /// 43, ai_mode_43_strike_facing. Standing, B when the opponent faces away within the learned reach for strike entry 7, then waits out the strike (0x1F).
-    StrikeWhenOpponentFacesAway = 43,
-    /// 44, ai_mode_44_walk_to_corner. Walks 5-20 frames toward ring corner 0 or 2 (by slot bit 1) while standing.
+    /// 41, ai_mode_41_move_to_corner. Walks to the corner of an opponent on the turnbuckle while it climbs (state 9); within 160 to EngageNearbyOpponent.
+    WalkToPerchedOpponent = 41,
+    /// 42, ai_mode_42_move_to_corner_run. As WalkToPerchedOpponent with C-down: starts a run toward the climbing opponent's corner, then the whole d-pad (stop) on every running frame, in range or not.
+    RunToPerchedOpponent = 42,
+    /// 43, ai_mode_43_strike_facing. Standing, B when the opponent faces the CPU (facings over 90 degrees apart) within the learned reach for strike entry 7, then waits out the strike (0x1F).
+    StrikeOncomingRunner = 43,
+    /// 44, ai_mode_44_walk_to_corner. Walks 6-21 frames toward ring corner 0 or 2 (by slot bit 1) while standing.
     WalkTowardCorner = 44,
     /// 45, ai_mode_45_tag. Walks to the partner on the apron and presses C-up (the tag) within 80 of it standing or waiting (0x73).
     WalkToPartnerAndTag = 45,

@@ -1,4 +1,5 @@
-// wt_main_gfx_audio.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_gfx_audio.cpp; checked against the
+// wt_main_gfx_audio.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_gfx_audio.cpp; checked
+// against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -33,6 +34,7 @@ void gfx_sync_end() {
 // nibble). Window positions before the output start give 0. The first min(size, 4096) output bytes are zeroed first.
 // No Mercy: lzss_decode (0x80003D64). The size is unsigned here: min(size, 4096) and the end test (sltu) compare
 // unsigned, where No Mercy's compare signed.
+// Revenge: lzss_decode (0x800037F4).
 void lzss_decode(u32 src, u32 dst) {
     u32 size = mem_u32(src);
     src += 4;
@@ -90,6 +92,7 @@ s16 audio_base_volume_get() {
 //   at 0x80044FD8 (alCSeqNew), sets it on the sequence player 0x80044F58 (alCSPSetSeq), applies the music volume
 //   (music_volume_apply) and plays it (alCSPPlay).
 // - When the last song (0x8002D378) is not -1, clears the word 0x8002D2E0; then the last song = this one.
+// Revenge: music_song_start (0x8000337C). Medium confidence.
 s32 music_song_start(s32 song) {
     u32 table = mem_u32(0x80044F2C);  // the song table
     if (!(song < (s32)mem_s16(table + 2)))
@@ -106,7 +109,7 @@ s32 music_song_start(s32 song) {
     music_volume_apply();
     func_80015FE0(0x80044F58);  // alCSPPlay
     if (mem_s32(0x8002D378) != -1)  // the last song started
-        mem_w32(0x8002D2E0, 0);     // ? meaning not known
+        mem_w32(0x8002D2E0, 0);     // count of audio output underruns (0x800048E4)
     s32 cur = mem_s32(0x8002D2C0);
     mem_w32(0x8002D378, (u32)cur);
     return cur;
@@ -114,18 +117,21 @@ s32 music_song_start(s32 song) {
 
 // N64 0x80003DD0: stops the music: when the sequence player at 0x80044F58 is playing (alCSPGetState == 1), stops
 // it (alCSPStop).
+// Revenge: music_stop (0x800033C0). Medium confidence.
 void music_stop() {
     if (func_80016010(0x80044F58) == 1)
         func_80016020(0x80044F58);
 }
 
 // N64 0x80003E08: returns the sequence player's state (alCSPGetState on 0x80044F58; 1 = playing).
+// Revenge: music_songs_playing (0x800033F8). Medium confidence.
 s32 music_seq_state() {
     return func_80016010(0x80044F58);
 }
 
 // N64 0x80003E2C: sets the music volume (s8 at 0x8002D2D4) when volume is not negative and applies it
 // (music_volume_apply); a negative volume does nothing.
+// Revenge: music_master_volume_set (0x80003418).
 void music_volume_set(s8 volume) {
     if (volume >= 0) {
         mem_w8(0x8002D2D4, (u8)volume);  // s8: music volume
@@ -133,7 +139,9 @@ void music_volume_set(s8 volume) {
     }
 }
 
-// N64 0x8000441C: sets the master sound volume (s8 at 0x8002D2D8, read by voice_params_apply) when value is not negative.
+// N64 0x8000441C: sets the master sound volume (s8 at 0x8002D2D8, read by voice_params_apply) when value is not
+// negative.
+// Revenge: nullsub_1 (0x80003478). Medium confidence.
 void sfx_master_volume_set(s8 value) {
     if (value >= 0)
         mem_w8(0x8002D2D8, (u8)value);  // s8: master sound volume

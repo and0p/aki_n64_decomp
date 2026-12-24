@@ -5,7 +5,7 @@
 namespace wt {
 
 // N64 0x800C46EC: the grapple input window: returns 1 with a move input (written to `out`, the slot's
-// g_grapple_input entry) or the finisher call, 2 when the window runs out (after the break animation), else 0.
+// A_DPAD_WORD entry) or the finisher call, 2 when the window runs out (after the break animation), else 0.
 // - The window (count_timer) is cleared once the winner is decided (g_match_flags 0x40), then counts down;
 //   below 0 the break animation by flags78 (0x80 2938, 0x08 2942, 0x10 2946, 0x20 2950, 0x40 2954; the last
 //   set wins), mode 1, returns 2.

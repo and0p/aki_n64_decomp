@@ -18,6 +18,7 @@ name = "anim_frame_count"
 proto = "s16 anim_frame_count(s16 anim_id)"
 desc = "Frame count of an animation: the s16 low half of its header word (table indexed from anim 2901, unchecked)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80008574, method = "decompiled against it (games/worldtour/src/wt_anim.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_anim.cpp"
 decompiled = "full"
@@ -57,7 +58,7 @@ decompiled = "full"
 addr = 0x8000A42C
 name = "anim_stream_open"
 proto = "void anim_stream_open(s16 slot, s16 anim)"
-desc = "Starts streaming an animation file into the slot's ring buffer: sets the ROM, read and write pointers past the 4-byte header and DMAs the first up-to-128 bytes. World Tour does that first DMA inline."
+desc = "Starts streaming an animation file into the slot's buffer (filled from its start, no wrap): sets the ROM pointer past the 4-byte header and the read and write pointers to the buffer, and DMAs the first up-to-128 bytes. World Tour does that first DMA inline."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_model.cpp"
@@ -69,6 +70,7 @@ name = "anim_stream_next"
 proto = "void anim_stream_next(s16 slot)"
 desc = "Queues a PI DMA of the next piece (up to 128 bytes) of the slot's animation file into its stream buffer, if bytes remain, and advances the stream pointers without waiting."
 status = "likely"
+pair = { game = "revenge", addr = 0x80009990, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
@@ -116,6 +118,7 @@ name = "model_decode_frame_interp"
 proto = "void model_decode_frame_interp(s16 slot, s16 a1)"
 desc = "In-between frame: advances the stream, decodes the next keyframe into scratch buffers and moves every joint toward it by the phase's weight (angles the short way round)."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000A3DC, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
@@ -142,10 +145,11 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80008BD0
-name = "mtx_rotate_xyz"
-proto = "void mtx_rotate_xyz(f32 *m, f32 ax, f32 ay, f32 az)"
+name = "mtx_rotate_joint"
+proto = "void mtx_rotate_joint(f32 *m, f32 ax, f32 ay, f32 az)"
 desc = "Builds a joint rotation matrix from three Euler angles in degrees (the animations' convention) into a host matrix, zero translation."
 status = "likely"
+pair = { game = "revenge", addr = 0x80007C90, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
@@ -165,7 +169,7 @@ decompiled = "full"
 addr = 0x8000BF70
 name = "model_load_textures"
 proto = "void model_load_textures(s16 slot, s16 which)"
-desc = "Loads the textures and palettes of a wrestler model's parts from its costume and head records: which 0 does parts 1-12, the head and the face texture; otherwise the mirrored parts 13-22."
+desc = "Loads the textures and palettes of a wrestler model's parts from its costume and head records: which 0 does parts 1-12, the head and the face texture; otherwise parts 13-22 (13-19 and 22 mirrored; 20, the third head mesh, only when there is one)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
@@ -173,10 +177,11 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8000C854
-name = "model_load"
-proto = "void model_load(s16 slot, s16 roster_entry, s16 costume, s16 unused, s8 a4, s8 a5, s8 a6)"
+name = "wrestler_model_load"
+proto = "void wrestler_model_load(s16 slot, s16 roster_entry, s16 costume, s16 unused, s8 a4, s8 a5, s8 a6)"
 desc = "Loads a wrestler slot's model for a roster entry, costume and variant (clamped): inits the 23 nodes / parts, builds nodes, loads textures, computes part bounds and sets up the limb shadows. No appearance, blood or face buffers as in No Mercy."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000C91C, method = "decompiled against it (games/worldtour/src/wt_main_models.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_models.cpp"
 decompiled = "full"
@@ -184,10 +189,11 @@ notes = "Renamed from model_load (2026-12-13): checked against this game's code.
 
 [[func]]
 addr = 0x80005D20
-name = "mesh_load"
-proto = "void mesh_load(u32 part, u16 file)"
+name = "mesh_part_load"
+proto = "void mesh_part_load(u32 part, u16 file)"
 desc = "Loads a mesh part file into a temporary heap block, fills the part record from its header and builds its vertices, triangle list and material list (all heap-allocated), then frees the block."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000498C, method = "decompiled against it (games/worldtour/src/wt_main_textures.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_textures.cpp"
 decompiled = "full"
@@ -195,10 +201,11 @@ notes = "Renamed from mesh_load (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x80005C14
-name = "mesh_build_vtx"
-proto = "void mesh_build_vtx(u32 vtx, u32 mesh)"
+name = "mesh_verts_build"
+proto = "void mesh_verts_build(u32 vtx, u32 mesh)"
 desc = "Converts a mesh file's 8-byte vertices into 16-byte N64 Vtx: scaled offset positions, texture coordinates from the header nibbles, normal bytes copied, alpha 255. No wide coordinate mode as in No Mercy."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000486C, method = "decompiled against it (games/worldtour/src/wt_main_textures.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_textures.cpp"
 decompiled = "full"
@@ -206,10 +213,11 @@ notes = "Renamed from mesh_build_vtx (2026-12-13): checked against this game's c
 
 [[func]]
 addr = 0x80005AE0
-name = "mesh_build_tris"
-proto = "void mesh_build_tris(u32 part, u32 mesh)"
+name = "mesh_tris_build"
+proto = "void mesh_tris_build(u32 part, u32 mesh)"
 desc = "Writes a mesh part's triangle display list (part +20) from the mesh file: G_TRI2 pairs, a G_TRI1 for an odd last triangle, pipe sync, end. Uses F3DEX opcodes and no geometry-mode commands, unlike No Mercy."
 status = "likely"
+pair = { game = "revenge", addr = 0x800046F0, method = "decompiled against it (games/worldtour/src/wt_main_textures.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_textures.cpp"
 decompiled = "full"
@@ -221,6 +229,7 @@ name = "mesh_split_seam"
 proto = "void mesh_split_seam(u32 node, u32 part, u32 node_b, u32 node_a)"
 desc = "Seam skinning of a model part: when both seam counts are positive, the first A vertices load with node_a's matrix, the next B with node_b's, the rest with the node's own; otherwise the extra records get zero-vertex loads."
 status = "likely"
+pair = { game = "revenge", addr = 0x80005014, method = "decompiled against it (games/worldtour/src/wt_main_mesh_tex.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_mesh_tex.cpp"
 decompiled = "full"
@@ -229,7 +238,7 @@ decompiled = "full"
 addr = 0x80047BD8
 name = "g_anim_stream_buf"
 type = "u8 *[4]"
-desc = "Per-slot 0x6880-byte ring buffers that animation files stream into."
+desc = "Per-slot 0x6880-byte buffers that animation files stream into from the start (no wrap)."
 status = "confirmed"
 
 [[data]]
@@ -243,7 +252,7 @@ status = "likely"
 addr = 0x80047E20
 name = "g_model_joints"
 type = "u8[4][23][0x7C]"
-desc = "Per-slot joint records (0x7C each, 2852 bytes a slot): +0x00 rotation (3 f32 degrees; joint 0's +0x78 is read as the model yaw), +0x0C position, +0x48 / +0x60 world positions used for collision. (type: u8[4][23][0x7C])"
+desc = "Per-slot joint records (0x7C each, 2852 bytes a slot): +0x00 rotation (3 f32 degrees; joint 0's +0x78 is read as the model yaw), +0x0C position, +0x48 / +0x60 local points, +0x54 / +0x6C the same two in world space (written by model_animate). (type: u8[4][23][0x7C])"
 status = "likely"
 
 [[data]]
@@ -298,14 +307,14 @@ status = "confirmed"
 [[data]]
 addr = 0x8002F150
 name = "g_head_tables"
-type = "u16 **[6]"
+type = "u16 **[8]"
 desc = "Per roster group -> per wrestler -> head variants: 11 u16 (2-3 mesh files, texture/palette pairs, face texture)."
 status = "confirmed"
 
 [[data]]
 addr = 0x80032B40
 name = "g_costume_tables"
-type = "u16 ***[6]"
+type = "u16 ***[8]"
 desc = "Per roster group -> per wrestler -> 0-terminated costume list. Costume: u16 body type | head variant << 8, then (palette, texture) pairs."
 status = "confirmed"
 
@@ -363,7 +372,7 @@ notes = "Renamed from grapple_anim_defender (2026-12-10): checked against this g
 [[func]]
 addr = 0x800C46EC
 name = "grapple_timer"
-desc = "The grapple's input window: counts the wrestler's count_timer down and returns 1 with a move input (A/B/C-down; from behind A/B, plus L/R in team matches) or the finisher call, 2 after playing the break animation when it runs out, else 0. No return 3 and no move_allowed tests, unlike Revenge."
+desc = "The grapple's input window: counts the wrestler's count_timer down and returns 1 with a move input (A/B/C-down; from behind A/B, plus L/R in tag and elimination matches) or the finisher call, 2 after playing the break animation when it runs out, else 0. No return 3 and no move_allowed tests, unlike Revenge."
 status = "likely"
 pair = { game = "revenge", addr = 0x800CDF40, method = "decompiled against it (games/worldtour/src/wt_ladder.cpp)", status = "likely" }
 proto = "s32 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
@@ -383,7 +392,7 @@ status = "confirmed"
 addr = 0x800F05A0
 name = "A_WEAKEST_REGION"
 type = "s8[4]"
-desc = "Per slot, the body region whose condition picks the injured idle / walk animations: set by the damage code when the targeted region is hit, loaded from / saved to byte 7 of the slot's carried result record at match start / end."
+desc = "Per slot, the body region whose condition picks the injured idle / walk animations: set by the damage code when the region hit is now the lowest of 0-3 and at most 50, loaded from / saved to byte 7 of the slot's carried result record at match start / end."
 status = "confirmed"
 notes = "Renamed from g_injury_region (2026-12-10)."
 
@@ -400,7 +409,7 @@ status = "likely"
 addr = 0x8009FB94
 name = "vec_xz_dist_angle"
 proto = "f32 vec_xz_dist_angle(Vec3 *from, Vec3 *to, void *out)"
-desc = "Returns the x/z distance from `from` to `to`; fills out (if not null) with {dx, distance, dz, angle (4096 a turn)}. Uses vec_xz_polar where Revenge inlines sqrt/atan2."
+desc = "Returns the x/z distance from `from` to `to`; fills out (if not null) with {dx, distance, dz, angle (4096 a turn)}. Uses vec_to_polar where Revenge inlines sqrt/atan2."
 status = "likely"
 pair = { game = "revenge", addr = 0x800D3890, method = "decompiled against it (games/worldtour/src/wt_math.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -466,10 +475,11 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8000DE1C
-name = "sound_play_event"
-proto = "void sound_play_event(s16 slot, s16 code)"
+name = "sfx_play_slot"
+proto = "void sfx_play_slot(s16 slot, s16 code)"
 desc = "Plays a sound for a wrestler slot on its three rotating voices (0x800573C0 + 40 * slot): codes under 256 are sound ids; codes from 256 are animation sound events that may start a controller rumble pattern for a player slot, are dropped or switched to floor variants (24-27 -> 8, 28-29 -> 9) when the root height is under 90, or route crowd reactions (45-63) to crowd_sfx_play."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000E0CC, method = "decompiled against it (games/worldtour/src/wt_main_hands_sfx.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_hands_sfx.cpp"
 decompiled = "full"
@@ -477,8 +487,8 @@ notes = "Renamed from sound_play_event (2026-12-13): checked against this game's
 
 [[func]]
 addr = 0x8000DB2C
-name = "crowd_sound_play"
-proto = "void crowd_sound_play(s16 id)"
+name = "crowd_sfx_play"
+proto = "void crowd_sfx_play(s16 id)"
 desc = "Plays a crowd sound on the crowd's own three rotating voices (index word 0x80057488): ids 0-190 as themselves, 1025-1044 through the table at 0x8002D204, anything else nothing; sounds 187-188 / 189+ also set voice byte +8. sfx_play_slot routes crowd-reaction events (45-63) here."
 status = "likely"
 name_basis = ["code", "earlier_game"]
@@ -488,10 +498,11 @@ notes = "Renamed from crowd_sound_play (2026-12-13): checked against this game's
 
 [[func]]
 addr = 0x8000E5A4
-name = "wrestler_grunt"
-proto = "void wrestler_grunt(s8 pad, s8 count, s8 on_time, s8 off_time)"
+name = "rumble_pattern_set"
+proto = "void rumble_pattern_set(s8 pad, s8 count, s8 on_time, s8 off_time)"
 desc = "Starts a rumble pattern on a controller pad: writes the pad's record (0x80057658 + 4 * pad) with pulse count (& 0x7F), on time, off time and timer 0, run later by rumble_patterns_update. Unlike No Mercy there is no negative-pad check and no low-health boost."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000E8A0, method = "decompiled against it (games/worldtour/src/wt_main_music.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_music.cpp"
 decompiled = "full"
@@ -522,6 +533,7 @@ addr = 0x8000FF08
 name = "rope_anim_set"
 desc = "Starts a push on one rope record: along position, up / out targets, displacement jumps to half of them, then per-frame steps over `frames`."
 status = "likely"
+pair = { game = "revenge", addr = 0x8000FD34, method = "decompiled against it (games/worldtour/src/wt_main_ropes.cpp)", status = "likely" }
 proto = "void rope_anim_set(u32 rec, s16 kind, s16 frames, f32 along, f32 out, f32 up)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_main_ropes.cpp"

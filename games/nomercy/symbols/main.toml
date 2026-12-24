@@ -1889,7 +1889,7 @@ validated = "none"
 addr = 0x8000AB64
 name = "attire_theme_word"
 proto = "u32 attire_theme_word(s32 roster, s32 attire)"
-desc = "word +4 of the attire's theme entry (12 bytes from 0x800F50D0, indexed by attire byte +75; the entry's s16 +0 is the theme track string_get_b returns). (Subsystem: attires.)"
+desc = "word +4 of the attire's theme entry (12 bytes from 0x800F50D0, indexed by attire byte +75; the entry's s16 +0 is the theme track roster_theme_track returns). (Subsystem: attires.)"
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_main_attires.cpp"
@@ -1898,11 +1898,12 @@ validated = "none"
 
 [[func]]
 addr = 0x8000AB9C
-name = "attire_appearance_byte60"
-proto = "s32 attire_appearance_byte60(s32 roster, s32 attire)"
-desc = "unpacks the attire's packed appearance (+49) into a 63-byte stack copy and returns its byte 60 (signed; attire_record_unpack fills it from the file 1 record's byte 37). (Subsystem: attires.)"
+name = "attire_portrait_index"
+proto = "s32 attire_portrait_index(s32 roster, s32 attire)"
+desc = "unpacks the attire's packed appearance (+49) into a 63-byte stack copy and returns its byte 60, the portrait number that the callers add to texture 17843 (signed; attire_record_unpack fills it from the file 1 record's byte 37). (Subsystem: attires.)"
 status = "likely"
 name_basis = ["code"]
+notes = "Renamed from attire_appearance_byte60 (2026-12-23): checked against this game's code after VPW2's batch review."
 decomp = "games/nomercy/src/nm_main_attires.cpp"
 decompiled = "full"
 validated = "none"

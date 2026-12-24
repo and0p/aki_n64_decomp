@@ -20,7 +20,7 @@ namespace revenge {
 //   up (0, -1, 0).
 // - Byte +0x19 = 1; display record hidden, +0x24 = -5000.0, +0x20 = 100.0.
 // - Three display lists, each ended empty (0xDF000000, 0).
-// - First record (0x800EB198..0x800EB1A4) and second (0x800EB1A8..0x800EB1B4) reset; string buffer allocated
+// - First record (0x800EB198..0x800EB1A8) and second (0x800EB1AC..0x800EB1B4) reset; string buffer allocated
 //   and emptied; 0x800EB1BE = -1, 0x800EB1BC = 0.
 void text_layer_build() {
     const u32 kNode = 0x800EB0B0;   // the text layer node (No Mercy's 0x801520B0)
@@ -68,7 +68,7 @@ void text_layer_build() {
 // N64 0x80097BE0: draws the name banner into *dl, once a frame.
 // No Mercy: banner_text_draw (0x800DB6C0). What differs:
 // - Revenge has no text-only banner (0x2000) and no text y store.
-// - The age is counted (and the name dropped at 3) before drawing, without the banner_text_set re-arm.
+// - The age is counted (and the name dropped at 3) before drawing, not after; banner_text_set re-arms it to 1 in both.
 // - The sfx is 1040; the panel is written inline (no hud_quad_dl) and is y 178..206 both opening and
 //   closing.
 // What it does:
@@ -77,7 +77,7 @@ void text_layer_build() {
 //   Age < 3 counts up, else the name is dropped (-1). Draws the panel (prim colour black, alpha 128; fill
 //   rectangle x 239-w .. 240+w, y 178..206), then the text record unless it is -1.
 // - Not shown: while the panel is open, draws it and narrows it 24 a frame to 0.
-void results_page_text(u32 *dl) {
+void banner_text_draw(u32 *dl) {
     if (mem_s16(A_BANNER_NAME) >= 0) {  // banner name (No Mercy A_BANNER_NAME)
         if (mem_s16(A_BANNER_AGE) == 0)
             mem_w16(0x800E2E98, 0);  // panel half-width (No Mercy A_BANNER_SLIDE)
@@ -148,10 +148,10 @@ void results_page_text(u32 *dl) {
 //   drawn (shows it otherwise); ends the list with G_ENDDL, publishes it in the node's list word 0x800EB0C0 and
 //   steps the list index 0x800E2E9A modulo 3.
 // - Marked drawn: only hides the node when the HUD is hidden (match_hud_hidden, low byte).
-s32 results_page_draw() {
+s32 text_layer_draw() {
     if (mem_u16(A_TEXT_LAYER_DRAWN) == 0) {  // drawn flag (No Mercy A_TEXT_LAYER_DRAWN)
         u32 gfx = mem_u32(A_TEXT_LAYER_DLS + (u32)mem_u8(0x800E2E9A) * 4);  // list table, list index
-        results_page_text(&gfx);
+        banner_text_draw(&gfx);
         if (mem_s16(A_TEXT_B_SHOW) >= 0) {
             mem_w16(A_TEXT_LAYER_DRAWN, 1);
             u32 text_gfx = gfx;
@@ -169,7 +169,8 @@ s32 results_page_draw() {
         mem_w32(gfx, 0xDF000000);  // G_ENDDL
         mem_w32(gfx + 4, 0);
         mem_w8(0x800E2E9A, (u8)(list_index + 1));
-        mem_w32(A_TEXT_LAYER_NODE_DL, mem_u32(A_TEXT_LAYER_DLS + list_index * 4));  // text layer node's list (No Mercy A_TEXT_LAYER_NODE_DL)
+        // text layer node's list (No Mercy A_TEXT_LAYER_NODE_DL)
+        mem_w32(A_TEXT_LAYER_NODE_DL, mem_u32(A_TEXT_LAYER_DLS + list_index * 4));
         mem_w8(0x800E2E9A, (u8)((u8)(list_index + 1) % 3));
         return 0;
     }
@@ -216,7 +217,7 @@ void results_screen(s16 health_gap) {
     if (g_match_type & match_type::Tag) {  // teams (lhu: the high half of the match type)
         if (mem_u32(A_RESULT_CAUSE) & result_cause::Decision) {
             cursor = str_copy(cursor, 0x800E40E0);
-            mem_w16(A_TEXT_B_Y, (u16)(mem_u16(A_TEXT_B_Y) - 30));  // 0x800EB1B2: s16, the message's x?
+            mem_w16(A_TEXT_B_Y, (u16)(mem_u16(A_TEXT_B_Y) - 30));  // 0x800EB1B2: s16, the message's y
         }
         if ((s16)winner >= 0) {
             if ((s16)winner == 2 && mem_u32(A_MATCH_KIND) == match_kind::Handicap) {
@@ -270,6 +271,6 @@ void results_screen(s16 health_gap) {
     }
     str_copy(cursor, line);
     mem_w32(A_TEXT_B_TEXT, text_create(mem_u32(A_TEXT_B_BUF), 0x8008));  // 0x800EB1B4: the message's text handle
-    mem_w16(A_TEXT_B_REC, 0);  // 0x800EB1AC: s16, the message's age?
+    mem_w16(A_TEXT_B_REC, 0);  // 0x800EB1AC: s16, the message's palette (-1 hidden)
 }
 }  // namespace revenge

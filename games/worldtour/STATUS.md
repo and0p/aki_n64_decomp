@@ -19,7 +19,7 @@ WCW vs. nWo: World Tour (USA). Match overlay ovl_b (text 0x80090000-0x800E5F70);
 | CPU AI modes named | 48 of 48 table entries |
 | Globals named (`[[data]]`) | 302 |
 | Enums (`[[enum]]`) | 45 |
-| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 58 / 791 / 164 |
+| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 59 / 791 / 165 |
 | Pages in docs/ | 18 |
 
 A function counts as decompiled when its symbol entry names the C++ file that holds it (`decomp_status.py`

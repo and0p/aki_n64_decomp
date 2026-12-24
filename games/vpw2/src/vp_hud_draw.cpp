@@ -262,7 +262,7 @@ void hud_layout_init() {
         node_attach_display(node, 0);
         draw_list_add_unique(node);
         f32 ortho[16], view[16], product[16];
-        mtx_mul4(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+        mtx_ortho(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
         mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
         mtx_mul(view, ortho, product);  // the original writes the product straight into the node's matrix (node + 156)
         for (u32 k = 0; k < 16; k++)

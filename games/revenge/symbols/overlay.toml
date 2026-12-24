@@ -7,6 +7,7 @@ name = "match_hud_init"
 proto = "void match_hud_init()"
 desc = "Builds the match HUD at match setup: resets the HUD counters, loads the HUD textures and palettes, allocates the sprites and render nodes (clock, pin / count-out digits, messages, banners, per-slot panels) and lays the panels out. The inverse of hud_free_nodes; takes no argument, unlike No Mercy."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800DDB10, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
@@ -14,9 +15,10 @@ decompiled = "full"
 [[func]]
 addr = 0x80096E2C
 name = "nullsub_3"
-proto = "void nullsub_3(s32 slot)"
-desc = "Does nothing (jr ra); opponent_switch_nearest calls it with the wrestler's slot after switching targets, the argument unread."
+proto = "void nullsub_3(s32 slot, s32 opponent)"
+desc = "Does nothing (jr ra); opponent_switch_nearest calls it with the wrestler's slot and its new opponent after switching targets, neither read."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E144C, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
@@ -25,7 +27,7 @@ decompiled = "full"
 addr = 0x80096FE8
 name = "hud_count_message_tick"
 proto = "void hud_count_message_tick()"
-desc = "Per-frame tick of two HUD items: the count display (steps its entry list, slides it in or out at x 480) and the message banner started by hud_message (slides in, holds, fades its two sprites, hides at step 63). hud_draw_all runs it while fewer than 3 panels; No Mercy has no such function (its hud_message_tick is only a timer)."
+desc = "Per-frame tick of two HUD items: the count display (steps its entry list, slides it in or out at x 480) and the message banner started by hud_message_show (slides in, holds, fades its two sprites, hides at step 63). hud_draw_all runs it while fewer than 3 panels; No Mercy has no such function (its hud_message_tick is only a timer)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_hud.cpp"
@@ -37,6 +39,7 @@ name = "banner_text_set"
 proto = "void banner_text_set(s16 slot, s16 value)"
 desc = "Sets the name banner to the slot's wrestler name in the given attire: a new slot first releases the old text (slot word 4, the name is made on a later call) or creates it with text_create(attire_get(...)); the same slot again sets the banner age to 1. Called by camera_update for preset 33."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800DB8AC, method = "decompiled against it (games/revenge/src/rv_hud.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_hud.cpp"
 decompiled = "full"
@@ -44,9 +47,10 @@ decompiled = "full"
 [[func]]
 addr = 0x80098D54
 name = "pause_menu_sprites"
-proto = "void pause_menu_sprites(u32 *dl, s16 mode)"
-desc = "Appends the pause menu's sprites to the display list when mode is 1: the main-menu rows (greyed by match type and options) and cursor, or the confirm box, then the fixed frame sprites and the pausing player's label. Unlike No Mercy it returns nothing."
+proto = "s32 pause_menu_sprites(u32 *dl, s16 mode)"
+desc = "Appends the pause menu's sprites to the display list when mode is 1: the main-menu rows (closed ones greyed, option rows by their setting) and cursor, or the confirm box, then the fixed frame sprites and the pausing player's label. Returns 1 either way; the caller ignores it."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800DA720, method = "decompiled against it (games/revenge/src/rv_pause.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_pause.cpp"
 decompiled = "full"
@@ -57,6 +61,7 @@ name = "camera_set"
 proto = "void camera_set(f32 eye_x, f32 eye_y, f32 eye_z, f32 target_x, f32 target_y, f32 target_z)"
 desc = "Writes the camera block: eye (x, y, -z) to 0x800EB37C and look-at (x, y, -z) to A_CAM_VIEW_TARGET. Takes the six floats as arguments where No Mercy's camera_set copies them from a source pointer."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E2284, method = "decompiled against it (games/revenge/src/rv_camera.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_camera.cpp"
 decompiled = "full"
@@ -65,8 +70,9 @@ decompiled = "full"
 addr = 0x800A700C
 name = "pair_link_clear_others"
 proto = "void pair_link_clear_others(Wrestler *w)"
-desc = "Unlinks w from every present wrestler: any record whose pair_slot or pair_slot2 is w's slot gets it set to -1 and its grapple-lead bit (flags_lo 0x40000000) cleared. Used by pair_set_state; No Mercy clears its lead flag only once both links are clear."
+desc = "Unlinks w from every present wrestler: any record whose pair_slot or pair_slot2 is w's slot gets it set to -1 and its grapple-lead bit (flags_lo 0x40000000) cleared. Used by wrestler_pair_set_state_move; No Mercy clears its lead flag only once both links are clear."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EB8B0, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
@@ -77,6 +83,7 @@ name = "opponent_switch_nearest"
 proto = "u8 opponent_switch_nearest(Wrestler *w, u16 pressed)"
 desc = "On C-right (pressed bit 0x0001) makes the nearest other wrestler that is neither w's partner nor its current opponent w's opponent; returns 1 when it switched."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EC484, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
@@ -97,6 +104,7 @@ name = "move_chain_check"
 proto = "u8 move_chain_check(Wrestler *w, Wrestler *o)"
 desc = "At the end of a grapple move, decides what the attacker and defender chain into from the end pose, the move flags (0x1E00 pins / holds) and the move's follow-up byte: rear lock-up pair 0x45 / 0x46, pin or hold states, unlinked to 31 / 7, the counter pair 88 / 89, or a second move (73 / 74 or 83 / 84). Returns 0 when there is no follow-up."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800ECEEC, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
@@ -107,6 +115,7 @@ name = "wrestler_settle_pose"
 proto = "void wrestler_settle_pose(Wrestler *w)"
 desc = "Puts a wrestler into the state its move's end pose calls for: anim byte 6 at 5 gives state 0x14 step 2; otherwise the end pose picks settle 0x2B, 0x2E, 0x2D, stand, or lying 0x2C face up/down by the pose's low bit, rerun this frame."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800ED6E8, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
@@ -115,8 +124,9 @@ decompiled = "full"
 addr = 0x800A94B4
 name = "move_allowed"
 proto = "u8 move_allowed(Wrestler *w, Wrestler *o, s16 kind)"
-desc = "Whether w may start special move `kind` now (86/87, 88/89, 110/119, 126/130, 210, 228): needs the wrestler header's trait bit for that move plus flag tests on w (SPECIAL, grapple flags) and, for some, on the opponent. Returns 1 or 0."
+desc = "Whether w may start special move `kind` now (86/87, 88/89, 110/119, 126/130, 210, 228): needs the wrestler header's trait bit for that move plus flag tests on w (finisher mode, grapple flags) and, for some, on the opponent. Returns 1 or 0."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EDACC, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
@@ -127,6 +137,7 @@ name = "ai_decide_in_ring"
 proto = "void ai_decide_in_ring()"
 desc = "The CPU's standing decision when it shares a place with its opponent or is in the ring with it on the apron (where-class 0x1110000 / 0x20000): climb in, target switch, tag cases, then by the opponent's situation class and distance. Revenge also uses it for apron/apron and floor/floor, which No Mercy splits into other deciders."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F1740, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -137,6 +148,7 @@ name = "ai_decide_apron_vs_ring"
 proto = "void ai_decide_apron_vs_ring()"
 desc = "The CPU's decision while it is on the apron and its opponent in the ring (where-class 0x80000): target switch, tag checks, a partner in trouble (mode 21), then by distance and opponent class a turnbuckle climb (ai_try_corner_climb), a mode-48 roll or back in (21)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F356C, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -147,6 +159,7 @@ name = "ai_decide_floor_vs_ring"
 proto = "void ai_decide_floor_vs_ring()"
 desc = "The CPU's decision while it is on the floor and its opponent in the ring or on the apron (where-class 0x400000 / 0x800000): climb in, target switch, tag checks, a skill roll for mode 61, then a mode table by ring zone and distance."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F4164, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -157,6 +170,7 @@ name = "ai_try_switch_target"
 proto = "u8 ai_try_switch_target()"
 desc = "On a 200 chance, has the CPU press C-right (AI block pressed = 1, which opponent_switch_nearest acts on) to change target: in singles when the opponent is not the legal man, otherwise when either has lost the fall or the opponent is farther than 180. Returns 1 when it pressed."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F4BAC, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -165,8 +179,9 @@ decompiled = "full"
 addr = 0x800AB43C
 name = "ai_try_corner_climb"
 proto = "u8 ai_try_corner_climb()"
-desc = "May start AI mode 47 (run to the corner and climb the turnbuckle for a top-rope attack): not from the floor (flags_lo 0x100); needs the opponent's perceived escape (block +0x28) above a per-build threshold and a per-build chance, then SPECIAL (flags_lo 0x80000) or the trait bit attrs +0x3C 0x20000, else a 100 chance. Returns 1 when it set the mode. No Mercy's ai_try_corner_climb gates on the opponent being near its corner and down 61+ frames instead."
+desc = "May start AI mode 47 (run to the corner and climb the turnbuckle for a top-rope attack): not from the floor (flags_lo 0x100); needs the opponent's perceived escape (block +0x28) above a per-build threshold and a per-build chance, then finisher mode (flags_lo 0x80000) or the trait bit attrs +0x3C 0x20000, else a 100 chance. Returns 1 when it set the mode. No Mercy's ai_try_corner_climb gates on the opponent being near its corner and down 61+ frames instead."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F6524, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -177,6 +192,7 @@ name = "ai_vs_attacker"
 proto = "void ai_vs_attacker()"
 desc = "The CPU's answer to an attacking opponent (situation class 6, or one in state 7): beyond 200 a pick from table 0x800E3548; closer a block (mode 31) or, on a chance from skill and spirit (raised against states 31 / 7) with health below 210, a timed block (32)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F6FA4, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -185,8 +201,9 @@ decompiled = "full"
 addr = 0x800AB96C
 name = "ai_vs_dazed"
 proto = "void ai_vs_dazed()"
-desc = "The CPU's choice against a dazed (state 0x2D) or rising (lying, step 4) opponent within 170: taunt hold (34), a turnbuckle climb, evade when far, wander against a rising one, walk up (33), else a grapple (2), strong strike (6), run-in counter (3), engage (1) or a table pick."
+desc = "The CPU's choice against a dazed (state 0x2D) or rising (lying, step 4) opponent within 170: taunt hold (34), a turnbuckle climb, a running attack (7) when far, a long wait (39) against a rising one, walk up (33), else a grapple (2), a strike (6), a strike then a reaction (3), engage (1) or a table pick."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F9E40, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -197,6 +214,7 @@ name = "ai_try_approach"
 proto = "u8 ai_try_approach()"
 desc = "When the CPU is farther than 200 from its opponent, sets mode 25 (walk toward it), or beyond 250 on a per-build chance mode 26 (run at it); returns 1 when it set a mode, 0 when close."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800F7DB0, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -205,8 +223,9 @@ decompiled = "full"
 addr = 0x800ADFB8
 name = "ai_decide_ring_simple"
 proto = "void ai_decide_ring_simple()"
-desc = "Decision for a following wrestler (run-in / ally): standing, it takes its partner as opponent when its target is over 200 away, pushes the stick when its partner needs help, and from the floor heads up the aisle (mode 52, z 528+) or to the ring (53) by slot and ring zone."
+desc = "Decision for a following wrestler (run-in / ally): standing, it takes its partner as opponent when its target is over 200 away, pushes the stick as a ringside ally (flags_lo 0x01) when its partner taunts or when the partner or the partner's opponent has the hit flash (flags_hi 0x10000000), and from the floor walks down to the ring (mode 52, z 528+) or to its team's corner (53) by slot and ring zone."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800FD828, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ai.cpp"
 decompiled = "full"
@@ -217,6 +236,7 @@ name = "run_corner_stop"
 proto = "u8 run_corner_stop(Wrestler *w, s16 mode)"
 desc = "Measures a running wrestler's point along its running side (dir): mode 0 returns whether it is 130-180 out; otherwise at 180 or beyond it moves the wrestler back to 180 and returns 1."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80111918, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
@@ -225,8 +245,9 @@ decompiled = "full"
 addr = 0x800B61EC
 name = "run_exit_check"
 proto = "u8 run_exit_check(Wrestler *w, Wrestler *o, u16 buttons, s32 angle)"
-desc = "While running, whether C-up / C-down at the ring edge starts an exit action: from the ring through the ropes to the apron or floor, or from the floor onto the apron, by position bands from the ring side and the stick angle; sets flags86 0x8000 or dir and returns 1."
+desc = "While running, whether C-up / C-down at the ring edge starts an exit action: from the ring through the ropes to the apron or floor, or from the floor onto the apron (C-up) or into the ring (C-down), by position bands from the ring side and the run's angle; sets flags86 0x8000 or dir and returns 1."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80110A90, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
@@ -235,8 +256,9 @@ decompiled = "full"
 addr = 0x800B7A30
 name = "match_load"
 proto = "void match_load()"
-desc = "Loads the match's logic side at match start: seeds the match RNG, copies the roster words into A_SLOT_ROSTER, reads the global-move and four reversal files, loads the move sets, clears every wrestler's flag words, fills empty slots in singles, and keeps the pad assignments. Unlike No Mercy no buffers, arena or reload path."
+desc = "Loads the match's logic side at match start: seeds the match RNG, copies the roster words into A_SLOT_ROSTER, reads the global-move file and the four move-variant tables (files 295-298), loads the move sets, clears every wrestler's flag words, fills empty slots in singles, and keeps the pad assignments. Unlike No Mercy no buffers, arena or reload path."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80113E30, method = "decompiled against it (games/revenge/src/rv_match.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_match.cpp"
 decompiled = "full"
@@ -247,6 +269,7 @@ name = "wrestler_out_ends_match"
 proto = "u8 wrestler_out_ends_match(s8 slot)"
 desc = "Marks the slot's wrestler as having lost the fall (flags_lo 0x8000) and says whether that ends the match: always in singles or tag, never outside a battle royal, and in a battle royal when fewer than two remain (once the entrant count allows)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8011723C, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
@@ -257,6 +280,7 @@ name = "wrestler_reset"
 proto = "void wrestler_reset(s8 slot, s16 roster_id, s16 a2)"
 desc = "Resets a wrestler for a match or a run-in: spirit 50, slot, roster word, cleared links; health and body parts from the slot's condition record (255 / 50 for a run-in); attribute block, per-slot timers, regeneration, AI, stats and animation 3641; two trait bits into flags_lo; clears the slot's move statistics."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80114DBC, method = "decompiled against it (games/revenge/src/rv_frame.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
@@ -265,7 +289,7 @@ decompiled = "full"
 addr = 0x800BFCF0
 name = "match_fill_empty_slots"
 proto = "void match_fill_empty_slots()"
-desc = "In singles, fills empty slots 2 and 3 with a random wrestler from a five-entry per-slot candidate table, avoiding the wrestlers already in and optionally the previous pick, and marks them flags_lo 0x22 (the run-in kind tested by illegal_check)."
+desc = "In singles, fills empty slots 2 and 3 with a random wrestler from the five run_ins of an attribute record (slot 2 from slot 1's, slot 3 from slot 0's), avoiding slot 0's wrestler (slot 2) or slots 1's and 2's (slot 3) and optionally the previous pick, and marks them flags_lo 0x22 (the run-in kind tested by illegal_check)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_match.cpp"
@@ -275,8 +299,9 @@ decompiled = "full"
 addr = 0x800C2870
 name = "illegal_check"
 proto = "u8 illegal_check(Wrestler *w)"
-desc = "Whether a wrestler is allowed in play for the match type: battle royal the legal bit; singles a ringside ally or run-in (flags_lo 0x1 / 0x2) when its partner is in a hold or someone is already in play; tag the legal man, a non-running floor wrestler, or tag_may_be_in_ring."
+desc = "Whether a wrestler is allowed in play for the match type: battle royal the legal bit; singles the legal man, a fresh run-in (flags_lo 0x20), or a ringside ally / other run-in (0x1 / 0x2) while its partner is in a hold, a legal man is on the floor or a run-in is fresh; tag the legal man, a non-running floor wrestler, or tag_may_be_in_ring."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801203D0, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
@@ -287,6 +312,7 @@ name = "wrestler_bbox"
 proto = "void wrestler_bbox(Wrestler *w)"
 desc = "Recomputes a wrestler's per-joint reach radii for joints 1-19 (f32 at 0x800FADE0 + 92 x slot): half the larger x / z extent of each joint's box in the model block, times a per-joint factor (0x800E3AC0). The strike reach tests read them. Unlike No Mercy's wrestler_bbox it does not write a 180 last entry."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80120560, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
@@ -295,8 +321,9 @@ decompiled = "full"
 addr = 0x800C3A78
 name = "strike_land"
 proto = "void strike_land(Wrestler *w, Wrestler *t, u32 hit_bits)"
-desc = "A strike from w lands on target t: sets t's opponent / pair_other / hit_flags, lets a blocking or dazed t counter or hold the block (0x41), counts the move, then picks t's reaction by a weighted roll over health-band tables (hit reaction 0x28 or knocked back 0x2F). Unlike No Mercy it takes the target as a Wrestler pointer (no object targets) and has no ladder / cage / apron branches."
+desc = "A strike from w lands on target t: sets t's opponent / pair_other / hit_flags, lets a blocking or dazed t counter or hold the block (0x41), counts the move, then picks t's reaction by a weighted roll over health-band tables (hit reaction 0x28 or knocked back 0x2F). Unlike No Mercy it takes the target as a Wrestler pointer (no object targets) and has no ladder / cage branches. A target on the apron (flags_lo 0x80) skips the tables: it gets hit_flags 0x400000, 0x800000 or 0x1000000 (falls on the apron or off it) and state 0x28."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80121330, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_strike.cpp"
 decompiled = "full"
@@ -305,7 +332,7 @@ decompiled = "full"
 addr = 0x800CEAE0
 name = "grapple_hand_reach"
 proto = "u8 grapple_hand_reach(Wrestler *w, Wrestler *t)"
-desc = "Grapple contact test of the default reach: the x/z midpoint of w's joints 9 and 17 (+0xEC / +0x16C) against t's point +0x8C within t's joint radius 3 + 10, or against t's point_120 within 0.8 x radius 1 + 10. Called by the grapple contact test (0x800CE748, currently named ai_mode_91_walk_to in rv_ai.cpp) when neither the floor-to-ring nor the flags78 0x10 reach applies; No Mercy inlines this in grapple_attempt_target."
+desc = "Grapple contact test of the default reach: the x/z midpoint of w's joints 9 and 17 (+0xEC / +0x16C) against t's point +0x8C within t's joint radius 3 + 10, or against t's point_120 within 0.8 x radius 1 + 10. Called by grapple_attempt_target (0x800CE748) when neither the floor-to-ring nor the flags78 0x10 reach applies; No Mercy's grapple_attempt_target does not use the midpoint: it tests a point ahead of the body against the same two joints."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -315,8 +342,9 @@ decompiled = "full"
 addr = 0x800D00FC
 name = "lockup_input"
 proto = "s16 lockup_input(Wrestler *w, Wrestler *o, u16 dpad)"
-desc = "The lock-up attacker's move input (state 0x45 step 4): by the kind of lock-up (flags78) and the buttons it starts a move (0), sets a pair state such as a whip or rope push (1), takes nothing (2, back to the walk), or has the move reversed by the defender (3). Revenge has no L walk-round result (4) and no cage / place-move paths."
+desc = "The lock-up attacker's move input (state 0x45 step 4): by the kind of lock-up (flags78) and the buttons it starts a move (0), sets a pair state such as a whip or rope push (1), takes nothing (2, back to the wait in step 2), or has the move reversed by the defender (3). Revenge has no L walk-round result (4) and no cage / place-move paths."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012888C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
@@ -325,8 +353,9 @@ decompiled = "full"
 addr = 0x800D05E4
 name = "grapple_reversal_start"
 proto = "u8 grapple_reversal_start(Wrestler *w, Wrestler *o)"
-desc = "After the lock-up attacker w picks a move, the defender o reverses it when o has the reversal bit (flags_lo 0x02000000) and the move is reversible (bit 0x1): from behind o takes move 68 / 69 (strong), across the ropes 127 / 131; in the front lock-up or the corner o instead plays the move's own reversal (reversal_slot) and 0 is returned. Returns 1 for a reversal."
+desc = "After the lock-up attacker w picks a move, the defender o reverses it when o has the reversal bit (flags_lo 0x02000000) and the move is reversible (bit 0x1): from behind o takes move 68 / 69 (strong), across the ropes 127 / 131; in the front lock-up or the corner o instead plays the move's own reversal (move_anim_offset) and 0 is returned. Returns 1 for a reversal."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80128F5C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
@@ -337,6 +366,7 @@ name = "floor_reach_into_ring"
 proto = "u8 floor_reach_into_ring(Wrestler *w, Wrestler *o, s32 angle)"
 desc = "Whether w, standing on the floor, can grab o in the ring along `angle`: w on the floor, o in the ring, w's facing within 1024 of the angle, and w's point_120 inside the +-320 square around the ring centre. Used by the grapple attempt's animation pick and the floor reach check (0x800D23B4)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80125F5C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
@@ -347,6 +377,7 @@ name = "relative_position"
 proto = "u16 relative_position(Wrestler *a, Wrestler *b)"
 desc = "How a and b face each other: bit 1 / 2 whether b is within 1024 of a's facing (in front) or not, bit 4 / 8 whether a is in front of / behind b. Used by the grapple start (from behind) and the run code."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012E2D8, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
@@ -365,8 +396,9 @@ decompiled = "full"
 addr = 0x800DA9C0
 name = "turnbuckle_dive_move"
 proto = "s16 turnbuckle_dive_move(Wrestler *w, Wrestler *o)"
-desc = "Picks the top-rope dive move (209-217, 232 / 233) w does at o, by where o is (ring, apron, floor), whether o is down, held or pinned (states 56/57, 60-63) and w's dive trait; in the ring otherwise wrestler_anim_210's 209 / 210. Called when the turnbuckle climb starts and again at the dive."
+desc = "Picks the top-rope dive move (209-217, 232 / 233) w does at o, by where o is (ring, apron, floor), whether o is down, held or pinned (states 56/57, 60-63) and w's dive trait; in the ring otherwise dive_move_standard's 209 / 210. Called when the turnbuckle climb starts and again at the dive."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013A738, method = "decompiled against it (games/revenge/src/rv_aerial.cpp)", status = "likely" }
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_aerial.cpp"
 decompiled = "full"
@@ -375,7 +407,7 @@ decompiled = "full"
 addr = 0x800DFDD4
 name = "input_a"
 proto = "u8 input_a(Wrestler *w, Wrestler *o, u16 buttons, u32 rec)"
-desc = "The standing A press: first the ground grab of a lying opponent (input_stir), else the grapple attempt (state 0x44); a wrestler with flags_lo 0x9 strikes instead (0x1E, or from the apron the apron strikes 0x1B-0x1D by zone and where o is), and from the floor a reach into the ring / at the apron (grapple_timer) starts 0x44 at step 4. Returns 1 when it handled the press."
+desc = "A held from standing or the taunt: first the ground grapple on a lying opponent (input_stir), else the grapple attempt (state 0x44); a wrestler with flags_lo 0x9 instead reaches from the floor into the ring / at the apron (grapple_floor_reach: 0x44 at step 4), or else strikes (0x1E, or from the apron the apron strikes 0x1B-0x1D by the d-pad and where o is). Returns 1 when it handled the button."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013E798, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -386,8 +418,9 @@ decompiled = "full"
 addr = 0x800E0088
 name = "input_stir"
 proto = "u8 input_stir(Wrestler *w, Wrestler *o, u16 buttons, f32 dist)"
-desc = "The A grab of a lying opponent: o down and not busy, within lying_body_dist + 100, both in the ring or both on the floor (and with flags_lo 0x9 an extra button) starts the ground-grapple pair 0x3A / 0x3B, ground_side 0 or 16 for A+B with SPECIAL. Returns 1 when it started."
+desc = "The A grab of a lying opponent: o down and not busy, within body_radius_toward + 100, both in the ring or both on the floor (and with flags_lo 0x9 a d-pad direction held) starts the ground-grapple pair 0x3A / 0x3B, ground_side 0 or 16 for A+B in finisher mode. Returns 1 when it started."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013E870, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
@@ -396,8 +429,9 @@ decompiled = "full"
 addr = 0x800E1B9C
 name = "objects_update"
 proto = "void objects_update()"
-desc = "Per-frame motion of the four weapon objects (48-byte records at 0x800F98E0): a falling one drops 10 a frame and is removed below the floor (0, or 90 with bit 8); a flying / carried one moves along its angle at its speed and climbs, speed and climb each growing and floored at 1.0. Much simpler than No Mercy's (no hits, landing, spin or ladder rules)."
+desc = "Per-frame motion of the four weapon objects (48-byte records at 0x800F98E0): a falling one drops 10 a frame and is removed below the floor (0, or 90 with bit 8); one thrown by a move (bits 0x06) moves along its angle at its speed and climbs, speed and climb each changed by its own step (the speed falls) and floored at 1.0. Much simpler than No Mercy's (no hits, landing, spin or ladder rules)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80140A84, method = "decompiled against it (games/revenge/src/rv_object.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_object.cpp"
 decompiled = "full"

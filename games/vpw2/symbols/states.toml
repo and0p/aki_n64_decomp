@@ -16,7 +16,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F3F64
 name = "state_01_stand"
-desc = "Handler of state 0x01, standing: after the match the post-match exits or walking to the opponent; during the match the fall-over, run-in, illegal-man and place exits, per-frame resets, regen/spirit, walk_step and the input handlers."
+desc = "Handler of state 0x01, standing: after the match the post-match exits or walking to the opponent; during the match the lost-fall, last-standing (elimination), illegal-man and place exits, per-frame resets, regen/spirit, walk_step and the input handlers."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E5EB8, method = "table line-up, the functions paired by call graph (score 1.12)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -62,15 +62,16 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80122800
-name = "state_05_run_collide_hit"
+name = "state_05_runner_bump"
 desc = "State 0x05 handler: the runner's bump when it runs into someone: a stagger, a fall or a knock-back by chance, sliding until done."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010FB2C, method = "decompiled against it (games/vpw2/src/vp_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_05_run_collide_hit(WrestlerCtx *ctx)"
+proto = "void state_05_runner_bump(WrestlerCtx *ctx)"
 src_match = ["state_05_run_collide_hit", "likely", "call graph (score 1.29)"]
 decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
+notes = "Renamed from state_05_run_collide_hit (2026-12-23): checked against this game's code in the batch review."
 
 [[func]]
 addr = 0x801229B0
@@ -110,7 +111,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F4508
 name = "state_09_apron_dodge"
-desc = "State 0x09: on the apron, dodges back holding the ropes (animation 6958), then stands; kept in bounds and the tag illegal-man bits updated every frame. Same as No Mercy apart from the animation id."
+desc = "State 0x09: on the apron, dodges back holding the ropes (animation 6958), then stands; kept in bounds and the ready-to-be-tagged bits (tag_place_flags 0x08 / 0x10) updated every frame. Same as No Mercy apart from the animation id."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E638C, method = "table line-up, the functions paired by call graph (score 1.20)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -145,7 +146,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8012E694
 name = "state_0C_whip_runner"
-desc = "State 0x0C handler, the whipped wrestler: plays the whipper's animation + 1, can reverse the whip, then runs (state 3), or follows a shove / resisted whip."
+desc = "State 0x0C handler, the whipped wrestler: plays the whipper's animation + 1, can reverse the whip, then runs (state 3), or follows the head slam (state_flags 0x0C: into a corner or at the edge of the floor) or a resisted whip."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011AC94, method = "decompiled against it (games/vpw2/src/vp_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -156,7 +157,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8012F7C4
 name = "state_0D_shove"
-desc = "Handler of states 0x0D / 0x0F: the attacker's side of a shove from a lock-up; plays the shove animation by state and +0x58, slides holding the other at a fixed distance in front, then pair_follow and the events. Much shorter than No Mercy's (no places or bounds overrides)."
+desc = "Handler of states 0x0D / 0x0F: the attacker's side of an Irish whip that becomes a shove across a near edge; plays the shove animation by state and +0x58, slides holding the other at a fixed distance in front, then pair_follow and the events. Much shorter than No Mercy's (no places or bounds overrides)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011B5B0, method = "decompiled against it (games/vpw2/src/vp_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -167,7 +168,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8012F980
 name = "state_0E_shoved"
-desc = "Handler of states 0x0E / 0x10: the defender's side of a shove from a lock-up (0x0E) or of being put onto something (0x10); sets the place bits by state and the shover's +0x58 bits, plays the shover's animation + 1 and follows it (pair_follow with a wall mask) until the events."
+desc = "Handler of states 0x0E / 0x10: the defender's side of an Irish whip that becomes a shove across a near edge, out or down (0x0E) or up into the ring or onto the 0x40 place (0x10); sets the place bits by state and the shover's +0x58 bits, plays the shover's animation + 1 and follows it (pair_follow with a wall mask) until the events."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011B934, method = "table line-up, the functions paired by call graph (score 1.21)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -191,7 +192,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8012FE74
 name = "state_12_apron_lockup_pushed"
-desc = "Handler of states 0x12 / 0x14, the defender pushed along the ropes in the across-the-ropes C-down: plays the attacker's animation + 1 each step, turned with it, and flags a collision via whip_push_check; step 3 fires event 2646 / 2647."
+desc = "Handler of states 0x12 / 0x14, the defender pushed along the ropes in the across-the-ropes C-down: plays the attacker's animation + 1 each step, turned with it, and flags a collision via rope_push_blocked; step 3 fires event 2646 / 2647."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011BDD8, method = "table line-up, the functions paired by call graph (score 1.23)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -202,14 +203,15 @@ decompiled = "full"
 
 [[func]]
 addr = 0x801214E0
-name = "state_15_run_into_corner"
-desc = "Handler of states 0x15 / 0x16: whipped into the corner, turning to the side's facing over 5 frames; a button mash rolls a chance to stay up, then the stay-up or slump animation (ids by state) and the events."
+name = "state_15_run_into_wall"
+desc = "Handler of states 0x15 / 0x16: whipped outside the ring into the ring's side (0x15; also the raised place's side) or the barrier (0x16), turning to the side's facing over 5 frames; a button mash rolls a chance to stay up, then the stay-up or slump animation (ids by state) and the events."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E6424, method = "decompiled against it (games/vpw2/src/vp_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_15_run_into_corner(WrestlerCtx *ctx)"
+proto = "void state_15_run_into_wall(WrestlerCtx *ctx)"
 decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
+notes = "Renamed from state_15_run_into_corner (2026-12-23): checked against this game's code in the batch review."
 
 [[func]]
 addr = 0x801216FC
@@ -320,7 +322,7 @@ decompiled = "full"
 [[func]]
 addr = 0x801366F0
 name = "state_22_strike"
-desc = "State 0x22 handler: the A / B action start, which reads the press kind and branches to the strong strike, weapon swings, apron, corner, runner and raised-place strikes, or plays the weak strike itself (moves 172-175). Adds 0x2D / 0x2E / 0xAC / 0xAD branches and has no cage state compared with No Mercy."
+desc = "State 0x22 handler: the A / B action start, which reads the press kind and branches to the strong strike, weapon swings, apron, corner, runner and raised-place strikes, or plays the weak strike itself (moves 172-175). Compared with No Mercy it adds the 0x2D / 0x2E / 0xAD branches and has no cage state (0xAC is No Mercy 0xBF)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80123288, method = "table line-up, the functions paired by call graph (score 1.33)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -390,7 +392,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80137710
 name = "state_29_break_up"
-desc = "States 0x29 / 0x2A: breaking up a pin or hold (0x2A from a run). Starts move 0xDE / 0xDF and on a hit frees the held wrestler or its opponent through state_flags. No weapon or referee case as in No Mercy."
+desc = "States 0x29 / 0x2A: breaking up a pin or hold (0x2A from a run). Starts move 0xDE / 0xDF and on a hit on either wrestler breaks it through the holder's state_flags (0x10, or 0x04 for a carrier). No weapon or referee case as in No Mercy."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801241E0, method = "table line-up, the functions paired by call graph (score 0.93)", status = "guess" }
 name_basis = ["code", "earlier_game"]
@@ -532,7 +534,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F6384
 name = "state_38_knocked_back"
-desc = "State 0x38 handler (No Mercy 0x35): knocked back (by a strike, out of 0x30, or in the run: 0x05, run_step), taking the damage and a stagger animation, then the end pose (move_event 0x200); against the ropes it can instead go over the top rope (0x79), slump into a free corner (0x18), or on the raised place go against the side ropes (0xB1). The raised-place branch is new compared with No Mercy; no wall or cage cases."
+desc = "State 0x38 handler (No Mercy 0x35): knocked back (by a strike, out of 0x30, or in the run: 0x05, run_step), taking the damage and a stagger animation, then the end pose (move_event 0x200); against the ropes it can instead go over the top rope (0x79), slump into a free corner (0x18), or on the raised place go against the side ropes (0xB1). The raised-place branch replaces No Mercy's 0xC1 at a raised place's edge; no wall or cage cases."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E873C, method = "decompiled against it (games/vpw2/src/vp_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -542,15 +544,16 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80125160
-name = "state_39_cover_approach"
+name = "state_39_flip_downed_opponent_attacker"
 desc = "State 0x39: walking to the side of a downed opponent to flip it over (paired with 0x3A). Picks the side and spot, walks the approach curve and turns, crouches, then plays the flip (7765 + 2 x side)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80111AF0, method = "decompiled against it (games/vpw2/src/vp_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_39_cover_approach(WrestlerCtx *ctx)"
+proto = "void state_39_flip_downed_opponent_attacker(WrestlerCtx *ctx)"
 src_match = ["state_36_cover_approach", "likely", "call graph (score 1.27)"]
 decomp = "games/vpw2/src/vp_down.cpp"
 decompiled = "full"
+notes = "Renamed from state_39_cover_approach (2026-12-23), after No Mercy's state_36_flip_downed_opponent_attacker: it only steps beside a downed opponent and flips it over for 0x3A."
 
 [[func]]
 addr = 0x80125404
@@ -659,7 +662,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80126820
 name = "state_45_cover_from_standing"
-desc = "State 0x45: walking to a lying opponent and covering it (paired with 0x46). Picks the side and spot, walks the curve, crouches, then turns one lying face down over first (7757 + 2 x side) and covers it (7655 + 10 x side), signalling the opponent through state_flags. No finisher_effects call, unlike No Mercy."
+desc = "State 0x45: walking to a lying opponent and covering it (paired with 0x46). Picks the side and spot, walks the curve, crouches, then turns one lying face down over first (7757 + 2 x side) and covers it (7655 + 10 x side), signalling the opponent through state_flags. No move_table_break call, unlike No Mercy."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80112FE0, method = "table line-up, the functions paired by call graph (score 1.20)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -683,7 +686,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80126C90
 name = "state_47_pin_attacker"
-desc = "Handler of states 0x47 and 0x4D: holding a pin. Plays the pin animation, ends on the count, a kick-out or letting go (R) with the matching end animation, and in step 3, after a dive lands on the pin, follows the defender and starts the pin again."
+desc = "Handler of states 0x47 and 0x4D: holding a pin. Plays the pin animation, ends on the count, a kick-out or letting go (R) with the matching end animation, and in step 3, where a dive that ends in a pin enters, the diver follows the defender and then starts the pin (step 1)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80113474, method = "table line-up, the functions paired by call graph (score 1.20)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -861,7 +864,7 @@ notes = "Renamed from state_57 (2026-12-09): checked against this game's code."
 [[func]]
 addr = 0x800F69AC
 name = "state_58_move_attacker"
-desc = "State 0x58, the attacker of a grapple move: follow-up first, else bounds (inline across-the-ropes follow), the defender's reversal switch, flags8c 0x400 on the opponent for record flag 0x80000, objects, texture stamp and move events. No finisher_effects call as in No Mercy."
+desc = "State 0x58, the attacker of a grapple move: follow-up first, else bounds (inline across-the-ropes follow), the defender's reversal switch, flags8c 0x400 on the opponent for record flag 0x80000, objects, texture stamp and move events. No move_table_break call (No Mercy has one)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E8F1C, method = "table line-up, the functions paired by call graph (score 1.29)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -905,7 +908,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8010B698
 name = "state_5C_ground_strikes_start_attacker"
-desc = "State 0x5C, the attacker's tackle onto a downed opponent into the mount: plays 7965 (or 8000, the low tackle, with flags78 0x80), keeps the pair in bounds and hands on through move_event(1024). VPW2 only."
+desc = "State 0x5C, the attacker's tackle of a standing opponent into the mount, out of a strong grapple attempt (grapple_start_pair, attrs +0x30 0x04): plays 7965 (or 8000 from behind, flags78 0x80), keeps the pair in bounds and hands on through move_event(1024). VPW2 only."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_5C_ground_strikes_start_attacker(WrestlerCtx *ctx)"
@@ -945,7 +948,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8010BC00
 name = "state_60_ground_strikes_attacker"
-desc = "State 0x60, the attacker in the mount striking a downed opponent: during a timed wait B strikes on the d-pad's side, A or the time-out goes to the exit move, R gets off, the stick alone taunts; blows can be reversed by the defender, four sides hit can start the finish (7987 / 8018), ten face-up blows play 7985, and a rope break (set by 0x61) ends it. VPW2 only."
+desc = "State 0x60, the attacker in the mount striking a downed opponent: during a timed wait B strikes on the d-pad's side, A starts its move 252 / 254, the time-out gives the defender its reversal 253 / 255, R gets off, the stick alone taunts; blows can be reversed by the defender, four sides hit can start the finish (7987 / 8018), ten face-up blows play 7985, and a rope break (set by 0x61) ends it. VPW2 only."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_60_ground_strikes_attacker(WrestlerCtx *ctx)"
@@ -955,7 +958,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8010C2DC
 name = "state_61_ground_strikes_defender"
-desc = "State 0x61, the mounted partner of 0x60, following the attacker's animation + 1: crawls toward the ropes with button presses (ground_hold_crawl) and sets the rope break on reaching them, guards blows (ground_strikes_defender_guard) into a reversal, and turns taunts with a change of stick. VPW2 only."
+desc = "State 0x61, the mounted partner of 0x60, following the attacker's animation + 1: crawls toward the ropes with button presses (ground_hold_crawl) and sets the rope break on reaching them, guards blows (ground_strikes_defender_guard) into a reversal, and turns taunts by pushing or letting go of the stick. VPW2 only."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_61_ground_strikes_defender(WrestlerCtx *ctx)"
@@ -1012,7 +1015,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F6F8C
 name = "state_66_chain_move"
-desc = "State 0x66 handler, attacker of a grapple move that chains into another: follow-up check, bounds, starts the defender's style-1 animation on the cue frame, then the move's events."
+desc = "State 0x66 handler, attacker of a grapple move that chains into another: follow-up check, bounds, on the cue frame switches itself to style 1 of the defender's move when the defender reverses (flags_f0 0x02), then the move's events."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E9534, method = "decompiled against it (games/vpw2/src/vp_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1035,7 +1038,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F70C0
 name = "state_68_carry_move"
-desc = "State 0x68, the attacker (paired with 0x69) of a reversal out of a pick-up or carry (by the one who was held: 0x3C / 0x8B), of the lock-up struggle's move 153 (0x56 / 0x57), or of a follow-up from move_chain_check (73-80 or its reversal, or any other when the opponent lacks attrs +0x30 0x1000): follow-up check, bounds, on the last frame flags8c 0x400 on the opponent for record flag 0x80000, objects, texture stamp and events."
+desc = "State 0x68, the attacker (paired with 0x69) of a reversal out of a pick-up or carry (by the one who was held: 0x3C / 0x8B), of the lock-up struggle's move 153 (0x56 / 0x57), of a counter in the strike exchange (by its defender, 0x5B), or of a follow-up from move_chain_check (73-80 or its reversal, or any other when the opponent lacks attrs +0x30 0x1000): follow-up check, bounds, on the last frame flags8c 0x400 on the opponent for record flag 0x80000, objects, texture stamp and events."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E9680, method = "table line-up, the functions paired by call graph (score 1.28)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1059,7 +1062,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F71E4
 name = "state_6C_hit_while_down"
-desc = "State 0x6C: a lying wrestler hit. Applies the damage, adds to the down-hit total and count, may roll to stay down after a ground attack, plays the hit reaction (by facing), then returns to lying (0x34 step 1) with the time down 15 less. Without the ground-attack bit it is one animation pair, not No Mercy's last_damage choice of three."
+desc = "State 0x6C: a lying wrestler hit. Applies the damage, adds to the down-hit total and count, one sitting up (flags5c 0x400) hit by the bare-handed ground attack (0x6A) may roll to stay sitting, plays the hit reaction (for one sitting up also by facing), then returns to lying (0x34 step 1) with the time down 15 less. One not sitting has one animation pair, not No Mercy's last_damage choice of three."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E97B8, method = "table line-up, the functions paired by call graph (score 1.03)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1189,9 +1192,9 @@ decompiled = "full"
 [[func]]
 addr = 0x80131E54
 name = "state_77_drop_down"
-desc = "State 0x77, getting down: from the apron it drops to the floor (7483, dir = ring_zone, step 4 bounded as on the floor); from the ring it slides to the ropes and climbs out by build and health (7470 / 7484 / 7464 / 7467), then at the end goes on (+2, for one eliminated, allowed to leave with C-up, or a ringside ally / run-in, flags_e9 0x03, that illegal_check does not allow in the ring) or stops on the apron (+1); an eliminated wrestler with flags_ef 0x01 uses 7811, and one already in the flags5c 0x40 place (or sent there at side 0 when 0x800B5D14 is 4) gets down by 8206 / the build climbs 8209-8215. Pairs with No Mercy's state_6E_drop_down."
+desc = "State 0x77, getting down: from the apron it drops to the floor (7483, dir = ring_zone, step 4 bounded as on the floor); from the ring it slides to the ropes and climbs out by build and health (7470 / 7484 / 7464 / 7467), then at the end goes on (+2, for one eliminated, allowed to leave with C-up, or a ringside ally / run-in, flags_e9 0x03, that illegal_check does not allow in the ring) or stops on the apron (+1); one who may leave the ring (may_leave_ring, state_counter 0x01) holding a weapon (flags_ef 0x01) uses 7811, one already on the raised place (flags5c 0x40) gets down off it by 8206, and one at side 0 with |x| < 160 when 0x800B5D14 is 4 climbs from the ring onto it by build (8209-8215). Pairs with No Mercy's state_6E_drop_down."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8011EBC0, method = "table line-up, the functions paired by call graph (score 0.98)", status = "guess" }
+pair = [{ game = "nomercy", addr = 0x8011EBC0, method = "table line-up, the functions paired by call graph (score 0.98); the decomp says it is not the same function (games/vpw2/src/vp_stand.cpp)", status = "rejected" }, { game = "nomercy", addr = 0x8011E748, method = "decompiled against it (games/vpw2/src/vp_stand.cpp)", status = "likely" }]
 name_basis = ["code", "earlier_game"]
 proto = "void state_77_drop_down(WrestlerCtx *ctx)"
 src_match = ["state_6F_climb_onto", "guess", "call graph (score 0.98)"]
@@ -1202,8 +1205,9 @@ notes = "Renamed from state_77_climb_onto (2026-12-09): checked against this gam
 [[func]]
 addr = 0x80132428
 name = "state_78_climb_onto"
-desc = "State 0x78, climbing in: from the apron through the ropes into the ring with an animation by build (attrs +0x30, below 128 health the plain one); from the floor (or the 0x40 place) slides into place and climbs onto the apron or in by its place bits, the illegal man with a weapon by 7810; bleeding is kept up."
+desc = "State 0x78, climbing in: from the apron through the ropes into the ring with an animation by build (attrs +0x30, below 128 health the plain one); from the floor slides into place and climbs onto the apron (7474 / 7487, then on into the ring with C-up held when illegal_check allows it; 7810 instead for one holding a weapon whom illegal_check allows in the ring) or, with state_counter 0x01, onto the raised place (flags5c 0x40, 8205); from the raised place climbs into the ring (8210-8216)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8011EBC0, method = "decompiled against it (games/vpw2/src/vp_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_78_climb_onto(WrestlerCtx *ctx)"
 decomp = "games/vpw2/src/vp_stand.cpp"
@@ -1213,7 +1217,7 @@ notes = "Renamed from state_78 (2026-12-09): checked against this game's code."
 [[func]]
 addr = 0x80131840
 name = "state_79_over_ropes"
-desc = "State 0x79: knocked over the top rope. Picks the fall by the place and chance (to the floor, the apron, into the ring, or a 0x40 place on arena kind 4), slides and keeps in bounds through it, then applies the damage and lies down or settles. No cage-escape branch, unlike No Mercy."
+desc = "State 0x79: knocked over the top rope. Picks the fall by the place and chance (to the floor, the apron, into the ring, or a 0x40 place on arena kind 4), slides and keeps in bounds through it, then applies the damage and settles, or, off the apron below 25 health and when down_count_allowed, gets up at once (7561 / 7562, as 0x34 steps 4-6). No cage-escape branch, unlike No Mercy."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011E2F0, method = "table line-up, the functions paired by call graph (score 1.09)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1246,14 +1250,15 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8014B670
-name = "state_7C_apron_move"
-desc = "Handler of states 0x7C / 0x7D, an aerial off the apron or top rope (moves 269 / 270): slide into place, landing test, flight via aerial_step, then settle or self-damage. A lying target gets a third of the move's +0x08 frame as escape (No Mercy a half)."
+name = "state_7C_ropes_aerial"
+desc = "Handler of states 0x7C / 0x7D, an aerial at a lying opponent in the same place: 0x7C off the ropes (move 269; both in the ring or both on the 0x40 place), 0x7D off the corner from in the ring (move 270). Slide into place, landing test, flight via aerial_step, then settle or self-damage. A lying target gets a third of the move's +0x08 frame as escape (No Mercy a half)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B34C, method = "decompiled against it (games/vpw2/src/vp_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_7C_apron_move(WrestlerCtx *ctx)"
+proto = "void state_7C_ropes_aerial(WrestlerCtx *ctx)"
 decomp = "games/vpw2/src/vp_aerial.cpp"
 decompiled = "full"
+notes = "Renamed from state_7C_apron_move (2026-12-23): checked against this game's code in the batch review."
 
 [[func]]
 addr = 0x8014B928
@@ -1269,7 +1274,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8014BB98
 name = "state_80_apron_to_ring_move"
-desc = "State 0x80, a grapple move from the apron (or the 0x40 place) at an opponent in the ring: starts w's chosen move (move_num) with style 0 and slides into place, then on a hit counts it and flies the move (aerial_step); on landing without a hit it gets the move's spirit and is hurt if it lands lying, else settles (0x33)."
+desc = "State 0x80, a flying move across the ropes, from the apron or the 0x40 place at an opponent in the ring, or from the ring at one on the 0x40 place (state_counter 0x02): starts w's chosen move (move_num) with style 0 and slides into place, then on a hit counts it and flies the move (aerial_step); on landing without a hit it gets the move's spirit and is hurt if it lands lying, else settles (0x33)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void state_80_apron_to_ring_move(WrestlerCtx *ctx)"
@@ -1280,7 +1285,7 @@ notes = "Renamed from state_80 (2026-12-09): checked against this game's code."
 [[func]]
 addr = 0x8014BDFC
 name = "state_81_running_move"
-desc = "Handler of state 0x81: the running flying move (278) at the end of a corner run; runs until take-off, flies (aerial_step, special_move_kind), then on a hit settles in 0x33, on a miss takes the move's spirit, hurts itself if landing lying and settles the pose."
+desc = "Handler of state 0x81: the running flying move (278) at the end of a run at a side; runs until take-off, flies (aerial_step, special_move_kind), then on a hit settles in 0x33, on a miss takes the move's spirit, hurts itself if landing lying and settles the pose."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B9E0, method = "decompiled against it (games/vpw2/src/vp_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1314,20 +1319,21 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8012D470
-name = "state_88_rear_lift"
+name = "state_88_rear_hold"
 desc = "State 0x88, the attacker holding the opponent from behind (paired with 0x89): grab, hold idle, walking with the held opponent (hold_for_partner_walk) until release or interruption, then the end animation. Adds a scripted-place mode (+0x58 0x18) with its own animations."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80119E00, method = "decompiled against it (games/vpw2/src/vp_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_88_rear_lift(WrestlerCtx *ctx)"
+proto = "void state_88_rear_hold(WrestlerCtx *ctx)"
 src_match = ["state_7F_rear_lift", "likely", "call graph (score 1.09)"]
 decomp = "games/vpw2/src/vp_grapple.cpp"
 decompiled = "full"
+notes = "Renamed from state_88_rear_lift (2026-12-23): checked against this game's code in the batch review."
 
 [[func]]
 addr = 0x8012D6F4
 name = "state_89_carried_escape"
-desc = "State 0x89, the one held from behind in the rear lift (paired with 0x88): slides into place (or 7936), gets an escape time from escape_time op 5 (half again in a strong hold) and breaks out when that time runs out (faster with mashing; the control stick pushed puts it back to 0) while the holder stays in 0x88, then plays the end animation by how it ended. Adds the holder's +0x58 bits 0x08 / 0x10 (a lift across the 0x40 place) with their own bounds and end 8277."
+desc = "State 0x89, the one held from behind in the rear hold (paired with 0x88): slides into place (or 7936), gets an escape time from escape_time op 5 (half again in a strong hold) and breaks out when that time runs out (faster with mashing; the control stick pushed puts it back to 0) while the holder stays in 0x88, then plays the end animation by how it ended. Adds the holder's +0x58 bits 0x08 / 0x10 (a lift across the 0x40 place) with their own bounds and end 8277."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x801433E8, method = "table line-up, the functions paired by call graph (score 0.94)", status = "guess" }, { game = "nomercy", addr = 0x8011A06C, method = "decompiled against it (games/vpw2/src/vp_grapple.cpp)", status = "likely" }]
 name_basis = ["code", "earlier_game"]
@@ -1458,7 +1464,7 @@ notes = "Renamed from state_93 (2026-12-09): checked against this game's code."
 [[func]]
 addr = 0x80132E2C
 name = "state_94_illegal_return"
-desc = "Handler of state 0x94: an illegal man who may not act walks back to his apron from the ring, apron or floor (by location flags and team), entering state 0x77 when he gets there. He returns to standing as soon as he may act."
+desc = "Handler of state 0x94: an illegal man who may not act walks back to his apron by where he is (flags5c) and his team: from the ring, the apron or the 0x40 place into state 0x77, from the floor into state 0x78. He returns to standing as soon as he may act."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F8D8, method = "table line-up, the functions paired by call graph (score 0.98)", status = "guess" }
 name_basis = ["code", "earlier_game"]
@@ -1495,7 +1501,7 @@ notes = "Renamed from state_96_cage_yank (2026-12-09): checked against this game
 [[func]]
 addr = 0x80148EA4
 name = "state_97_apron_partner"
-desc = "Handler of state 0x97: the partner waiting on the apron. It runs illegal_man_check every frame, turns toward the ring, goes back to standing on C-up when the partner allows, and otherwise can perch on the corner (state 0x0A)."
+desc = "Handler of state 0x97: the partner waiting on the apron. It runs tag_reach_flags_update every frame; in step 1 it turns toward 2048 in the 0x40 place and goes back to standing on C-up while the partner is in a hold it may break up (partner_flags80 0x03 without 0x20); entered at step 2 it plays 8179 / 8180 and then perches on the corner (state 0x0A)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80138588, method = "table line-up, the functions paired by call graph (score 0.98)", status = "guess" }
 name_basis = ["code", "earlier_game"]
@@ -1613,7 +1619,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8013D764
 name = "state_A2_running_grapple_attacker"
-desc = "Handler of state 0xA2: the attacker of a running grapple; picks a front or rear style, moves to the pelvis, plays the move's animation + style, then the events. No finisher_effects as in No Mercy."
+desc = "Handler of state 0xA2: the attacker of a running grapple; picks a front or rear style, moves to the pelvis, plays the move's animation + style, then the events. No move_table_break as in No Mercy."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80129F04, method = "table line-up, the functions paired by call graph (score 1.16)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1681,7 +1687,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8013297C
 name = "state_A8_illegal_leave"
-desc = "Handler of state 0xA8: an illegal man who may not stay in the ring takes his ring zone, moves it onto his team's side, walks to those ropes, and goes into state 0x77."
+desc = "Handler of state 0xA8: an illegal man who may not stay in the ring takes his ring zone, moves it to side 2 or 3 for slot 2 and to side 0 or 1 for every other slot (slot 3 too), walks to those ropes, and goes into state 0x77."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F470, method = "decompiled against it (games/vpw2/src/vp_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1726,7 +1732,7 @@ notes = "Renamed from state_AB (2026-12-09): checked against this game's code."
 [[func]]
 addr = 0x80137DD4
 name = "state_AC_strike_raised_at_floor"
-desc = "States 0xAC / 0xAD: a strike from a raised place at an opponent on the floor, two variants (8255 / move 85 and 8256 / move 86); a hit lands with strike flags 0x800000."
+desc = "States 0xAC / 0xAD: a strike from the raised place at an opponent on the floor (0xAC: 8255, move 85) or from the floor at one on the raised place (0xAD: 8256, move 86); a hit lands with strike flags 0x800000."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80124720, method = "decompiled against it (games/vpw2/src/vp_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

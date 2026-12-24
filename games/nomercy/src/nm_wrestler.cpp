@@ -448,7 +448,7 @@ void wrestler_update(s32 slot) {
     self->flags8c &= 0xFF97;
     self->flags8e &= ~(flags8e::ContactSfxOther | flags8e::ContactSfx47 | flags8e::ContactSfx40 | flags8e::ContactSilent | flags8e::ContactSfx55);
     self->frame_flags = 0;
-    self->dpad_held = 0;
+    self->wall_dirs = 0;
     self->act_flags = 0;
     self->contact = 0;
     self->_unk068 = -1;

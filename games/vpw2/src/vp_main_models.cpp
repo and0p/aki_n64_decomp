@@ -26,12 +26,12 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
         for (u32 i = 0; i < 4; i++) {
             mem_w16(0x8007F430 + 2u * i, 0xFFFF);  // s16[4]: roster name id (No Mercy A_NAME_ID)
             mem_w16(0x8007F690 + 2u * i, 0xFFFF);  // s16[4]: the second name copy (No Mercy A_NAME_ID2)
-            mem_w8(0x8007F698 + i, 0xFF);          // u8[4]: ? (No Mercy's reset sets A_NAME_BANK and A_MODEL_LOAD_STEP to 0xFF)
-            mem_w8(0x8009D5D5 + i, 0);             // u8[4]: ? (No Mercy A_SLOT_10D9)
+            mem_w8(0x8007F698 + i, 0xFF);          // s8[4]: model load step, -1 idle (No Mercy A_MODEL_LOAD_STEP)
+            mem_w8(0x8009D5D5 + i, 0);             // u8[4]: 1: the slot has a torn-mask face (No Mercy A_SLOT_10D9)
             mem_w8(0x800A3178 + i, 50);            // u8[4]: the spirit shown (No Mercy A_SPIRIT_COPY)
             for (u32 k = 0; k < 25; k++) {
-                mem_w32(0x8007F438 + 100u * i + 4u * k, 0);  // u32[4][25]: ? one word per render node
-                mem_w16(0x8007F5C8 + 50u * i + 2u * k, 0);   // u16[4][25]: ? one halfword per render node (wrestler_model_build reads it)
+                mem_w32(0x8007F438 + 100u * i + 4u * k, 0);  // u32[4][25]: per render node, the palette copy
+                mem_w16(0x8007F5C8 + 50u * i + 2u * k, 0);   // u16[4][25]: the copy's colour count
             }
             mem_w32(0x80079EC8 + 16u * i, 0);      // the slot's display-list pool: Vtx buffer (No Mercy A_PAIRS)
             mem_w32(0x80079ED0 + 16u * i, 0);      // ... Gfx buffer
@@ -66,17 +66,17 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
 }
 
 // N64 0x80014F24: sets the draw-mode byte (+24) of the slot's render nodes 1-24 to `mode` (bit 0x80 hides;
-// wrestler_model_visible passes node 1's byte with that bit set or cleared); node 20 is forced to 0x80 when its word
-// +0 is 0. Then the secondary nodes 1-19 (0x8007AF70 + 4400 x slot) copy their model
+// wrestler_model_visible passes node 1's byte with that bit set or cleared); node 20 is forced to 0x80 when it
+// has no parent (word +0). Then the secondary nodes 1-19 (0x8007AF70 + 4400 x slot) copy their model
 // node's byte where 0x8003FF24[k] is non-zero, else get 0x80.
 // No Mercy: wrestler_nodes_mode_set (0x80014E44). 25 nodes a slot (No Mercy 28, nodes 1-27); node 4 is not forced
-// to 0x80; node 20's test reads its word +0.
+// to 0x80.
 void wrestler_nodes_mode_set(s32 slot, u8 mode) {
     s32 s = (s16)slot;
     u32 nodes = A_MODEL_NODES + 5500u * (u32)s;
     for (u32 k = 1; k < 25; k++)
         mem_w8(nodes + 220u * k + 24, mode);
-    if (mem_u32(nodes + 220u * 20) == 0)  // 0x80093A30: node 20's word +0 (No Mercy tests the parent)
+    if (mem_u32(nodes + 220u * 20) == 0)  // 0x80093A30: node 20's parent
         mem_w8(nodes + 220u * 20 + 24, 128);
     u32 second = 0x8007AF70 + 4400u * (u32)s;  // the slot's 20 secondary nodes (No Mercy A_SECOND_NODES)
     for (u32 k = 1; k < 20; k++) {
@@ -100,8 +100,8 @@ void wrestler_model_free(s32 slot) {
     s32 s = (s16)slot;
     mem_w16(0x8007F430 + 2u * (u32)s, 0xFFFF);  // s16[4]: roster name id (No Mercy A_NAME_ID)
     mem_w16(0x8007F690 + 2u * (u32)s, 0xFFFF);  // s16[4]: the second name copy (No Mercy A_NAME_ID2)
-    u32 buf = 0x8007F438 + 100u * (u32)s;   // u32[4][25]: ? one heap buffer per render node
-    u32 half = 0x8007F5C8 + 50u * (u32)s;   // u16[4][25]: ? one halfword per render node
+    u32 buf = 0x8007F438 + 100u * (u32)s;   // u32[4][25]: the palette copy per render node (part_texture_load)
+    u32 half = 0x8007F5C8 + 50u * (u32)s;   // u16[4][25]: its colour count
     for (u32 k = 0; k < 25; k++) {
         u32 p = mem_u32(buf);
         if (p != 0) {
@@ -119,7 +119,7 @@ void wrestler_model_free(s32 slot) {
         part += 52;
         node += 220;
     }
-    if (mem_s8(0x8009D5D5 + (u32)s) == 1)  // u8[4]: ? (No Mercy A_SLOT_10D9)
+    if (mem_s8(0x8009D5D5 + (u32)s) == 1)  // u8[4]: 1: the slot has a torn-mask face (No Mercy A_SLOT_10D9)
         ptr_pair_free(0x80079F08 + 8u * (u32)s);
     limb_shadows_free(0x8007AF70 + 4400u * (u32)s, 0x80079F30 + 1040u * (u32)s);  // secondary nodes / parts
     gfx_pool_free(0x80079EC8 + 16u * (u32)s);  // the slot's display-list pool (No Mercy A_PAIRS)
@@ -143,7 +143,7 @@ s32 point_in_ring_area(f32 x, f32 z) {
 // >= 90 with |x|, |z| < 280 (point_in_ring_area inlined, double compares) the byte is 2 for a nonzero entry, else
 // 1; otherwise it is barrier_side_get's value.
 // No Mercy: node_draw_mode_pick (0x800151A0). No arena test (No Mercy gives 4 outside a ring arena); the 224 / 230
-// compares are single precision; the 280 test is inline and has no arena test either.
+// compares are single precision in both; the 280 test is inline and has no arena test either.
 void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z) {
     u32 mode;
     bool inside = absf_b(x) < 224.0f && absf_b(z) < 224.0f;  // f32 compares
@@ -211,9 +211,9 @@ void wrestler_model_build(s16 slot, u8 *app, s16 profile_byte) {
     mem_w16(0x80079EB4 + 2 * slot, (u16)(s16)(s8)app[0]);  // s16[4]: the model build type
 }
 
-// N64 0x8001504C: unless the slot's render node 1 is hidden (draw byte +24 bit 0x80), places the slot's shadow
-// nodes 1-19 under the model joints 1-19 (node_draw_mode_pick with the joint's world point, x negated) and copies
-// draw bytes: node 5's to nodes 20 and 21, and nodes 22-24 take the draw byte of the node their word +0 points to.
+// N64 0x8001504C: unless the slot's render node 1 is hidden (draw byte +24 bit 0x80), picks the draw byte of render
+// nodes 1-19 from where joints 1-19 are (node_draw_mode_pick with the joint's world point, x negated) and copies
+// draw bytes: node 5's to nodes 20 and 21, and nodes 22-24 take the draw byte of their parent (word +0).
 void wrestler_node_modes_pick(s32 slot) {
     s16 s = (s16)slot;
     u32 nodes = A_MODEL_NODES + 5500 * s;

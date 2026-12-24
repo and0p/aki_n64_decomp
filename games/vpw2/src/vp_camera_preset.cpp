@@ -37,7 +37,7 @@ static f32 camera_preset_wrap(f32 a) {
 // - Step 3, a new preset: 26 / 30 become a random 20-25, 20 / 23 become 26 one time in five; 31 / 32 aim from
 //   the current bearing (A_PRESET_CLOSE when the two are over 100 apart in height and the slot is in the ring
 //   area, point_in_ring_area); others a side by A_SIDE_INDEX (quarter turns less the slot's yaw), stepping it,
-//   and a random roll goal (A_CAM_ROLL_GOAL from A_ZOOMS).
+//   and a random roll goal (A_CAM_ROLL_GOAL from A_ROLL_GOALS: -5, 0 or 5 degrees).
 // - Step 4: distance / height by preset, then:
 //   - 22 / 25 lift the eye 50 near the look-at height;
 //   - 31 (close: 200 closer, height 100, look +50) and 32 orbit a degree a frame, look +20;
@@ -68,7 +68,7 @@ void camera_preset(s16 word, u16 *slots) {
     const u32 A_SIDE_INDEX = 0x8015212E;     // u16 0-3 (No Mercy 0x80144CE2)
     const u32 A_SIDE_QUARTERS = 0x80152124;  // u8[4]: quarter turns by A_SIDE_INDEX (No Mercy 0x80144CD8)
     const u32 A_FLOOR_ANGLES = 0x80152104;   // f32[4] by A_SIDE_INDEX, radians (No Mercy 0x80144CB8)
-    const u32 A_ZOOMS = 0x80152114;          // f32[3]: -5, ... (No Mercy 0x80144CC8)
+    const u32 A_ROLL_GOALS = 0x80152114;     // f32[3]: -5, 0, 5 degrees (No Mercy 0x80144CC8)
     const u32 A_PRESET_DIST = 0x80152048;    // s16 by preset (No Mercy 0x80144C38)
     const u32 A_PRESET_HEIGHT = 0x8015206C;  // s16 by preset (No Mercy 0x80144C5C)
     const u32 A_33_ANGLE = 0x801520B8;       // f32[] degrees by slot index: preset 33's bearing offset (first 15.0)
@@ -157,8 +157,8 @@ void camera_preset(s16 word, u16 *slots) {
             mem_wf32(A_CAM_ANGLE, side_angle);
             mem_w16(A_SIDE_INDEX, (u16)((side_index + 1) & 3));
             if (mem_s16(A_RESULT_SHOWN) == 0 && mem_s8(A_HUD_HIDDEN) == 0) {
-                s32 zoom = (s32)rng_main() % 3;
-                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(A_ZOOMS + 4u * (u32)zoom));
+                s32 pick = (s32)rng_main() % 3;
+                mem_wf32(A_CAM_ROLL_GOAL, mem_f32(A_ROLL_GOALS + 4u * (u32)pick));
             }
         }
     }

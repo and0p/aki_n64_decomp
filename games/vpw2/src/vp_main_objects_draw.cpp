@@ -19,7 +19,7 @@ static void mtx_store(u32 addr, const f32 *m) {
 // N64 0x800E8CAC: at match end: drops the text layer's current list (0x80158900 = 0), releases the banner's text
 // (0x801599DC) and the second record's text (0x801599EC) when there are any, then all texts (0x800097F4).
 // No Mercy: ladder_models_free (0x80025B4C). Not the same function: this is No Mercy's match_texts_free (0x800DBD10),
-// with both results_text_free calls written inline. Nothing here frees a weapon model.
+// with its banner_text_free and text_layer_b_free calls written inline. Nothing here frees a weapon model.
 void match_texts_free() {
     mem_w32(A_TEXT_LAYER_NODE_DL, 0);  // the list built last frame (No Mercy's 0x801520C0)
     u32 text = mem_u32(A_BANNER_TEXT);  // banner record +8: its text (No Mercy's 0x8015319C)

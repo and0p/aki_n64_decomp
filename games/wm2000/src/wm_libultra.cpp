@@ -49,8 +49,8 @@ void func_800231E4(u32 handle, s16 vol) {
 }
 
 // 0x800233B0.
-s32 audio_sfx_start(s32 handle, s32 vol) {
-    WM_UNDECOMPILED("audio_sfx_start: library 0x800233B0");
+s32 sfx_reverb_set(s32 handle, s32 vol) {
+    WM_UNDECOMPILED("sfx_reverb_set: library 0x800233B0");
     return 0;
 }
 

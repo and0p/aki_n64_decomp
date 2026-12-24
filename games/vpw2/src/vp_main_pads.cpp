@@ -6,7 +6,7 @@
 namespace vpw2 {
 
 // N64 0x80004628: reads the controllers and runs the Rumble Paks. Does nothing while 0x800571DA is 1 (the SI queue
-// is held, No Mercy's PADS_LOCKED).
+// is held, No Mercy's A_SI_BUSY).
 // No Mercy: pads_read (0x80005818). No difference found (identical machine code; addresses differ).
 // - Waits for last frame's read (osRecvMesg on the SI queue, blocking), keeps a copy of the previous OSContPad[4],
 //   fetches the new data (func_80030558) and copies the requested pad mask 0x800571D9 into 0x800571D8.
@@ -20,7 +20,7 @@ namespace vpw2 {
 //   released (up now, down before) and the stick; zeroed for a port with an error or not in the pad mask.
 void pads_read(s32 a0) {
     s16 mode = (s16)a0;
-    if (mem_s8(0x800571DA) == 1)  // s8: 1 while the SI queue is held (No Mercy PADS_LOCKED)
+    if (mem_s8(0x800571DA) == 1)  // s8: 1 while the SI queue is held (No Mercy A_SI_BUSY)
         return;
     osRecvMesg(0x80057008, 0, 1);  // OSMesgQueue: the controller (SI) queue (No Mercy SI_MQ)
     u8 prev[4][6];  // sp+16: last frame's OSContPad[4]
@@ -32,7 +32,7 @@ void pads_read(s32 a0) {
     if (mem_u8(0x800571D8) != want)  // u8: pads read this frame (No Mercy PAD_MASK)
         mem_w8(0x800571D8, want);
 
-    if (mode == 1 && mem_s16(0x8003C8B2) == 0) {  // s16: non-zero = rumble disabled (No Mercy RUMBLE_OFF)
+    if (mode == 1 && mem_s16(0x8003C8B2) == 0) {  // s16: the reset button was pressed (No Mercy A_PRE_NMI)
         func_80030430(0x80057008);   // osContStartQuery
         osRecvMesg(0x80057008, 0, 1);
         func_800304B0(0x80057028);   // osContGetQuery into OSContStatus[4] (No Mercy CONT_STATUS)
@@ -164,8 +164,8 @@ void rumble_reset(s32 mode) {
 }
 
 // N64 0x800049E8: sets the requested pad mask byte 0x800571D9 (the pad poll copies it to 0x800571D8).
-void pads_read_mask_set(s32 mode) {
-    mem_w8(0x800571D9, (u8)mode);  // u8: the requested pad mask (No Mercy PAD_MASK_REQ)
+void pads_read_mask_set(s32 mask) {
+    mem_w8(0x800571D9, (u8)mask);  // u8: the requested pad mask (No Mercy PAD_MASK_REQ)
 }
 
 }  // namespace vpw2

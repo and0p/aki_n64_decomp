@@ -1,5 +1,5 @@
-// rv_hud_panels.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_hud_panels.cpp; checked against the
-// machine code only.
+// rv_hud_panels.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_hud_panels.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 
 namespace revenge {
@@ -186,13 +186,13 @@ static u32 panels_mark_blend(u32 channel, f32 fade, f32 target) {
 
 // N64 0x80094A9C: draws the wrestler panels each frame.
 // No Mercy: hud_panels_draw (0x800DEDE0). What differs:
-// - No argument; the in-play bits come from camera_interest.
+// - No argument; the in-play bits come from wrestlers_status_bits.
 // - Palette rule by g_match_type bit 0x04000000 only (no guest-referee or controller-1 cases).
 // - The out-of-play half colour is a double multiply by 0.5.
 // - No slots_beaten badge; the empty badge's x scale shrinks with the bounce.
 // - The bar sits at the badge's x, anchored 0.5, length spirit * 0.5 + bounce (no + 5).
-// - The marker is drawn here (scale 2 x 1) when the frame is first shown, and shows only by apron_walk_dpad and the
-//   counter's bit 8 (no result, cage / ladder or arena tests).
+// - The marker is drawn here (scale 2 x 1) when the frame is first shown, and shows only by illegal_man_may_be_in_ring
+//   and the counter's bit 8 (no result, cage / ladder or arena tests).
 // - A new hits-left panel (hud_combo_hits_left) per slot.
 // - Step 1, palettes. With 3 or more panels: the slots in play (wrestlers_status_bits & 0xF) saved to 0x800EB0A8 on a
 //   change; each slot's palette is, under g_match_type 0x04000000, its controller word (0x8007E8C0) * 2 | in-play
@@ -200,7 +200,7 @@ static u32 panels_mark_blend(u32 channel, f32 fade, f32 target) {
 //   SPECIAL (is_special) or spirit 100, on bounce phases 0-1 only. A changed palette is copied in
 //   (8 words, from the pointer at 0x800EA114 + 8 x palette to the pointer at 0x800EA0E4 + 8 x slot).
 // - Step 2, per slot (records 0x800E9D40, 12 bytes): the spirit (hud_spirit_value -> +4, SPECIAL frames -> +6),
-//   the rise / fall marker (0x40 / 0x80, 6 frames), the u8 copy at 0x80075468; bar colour from sqrt tables
+//   the rise / fall marker (0x40 / 0x80, 6 frames), the u8 copy at 0x80075468; bar colour from square roots
 //   (40 / 100 breakpoints), blended toward (255, 223, 191) / (64, 64, 127) while the marker runs; half colour for
 //   an out-of-play slot with 3+ panels.
 // - Step 3, bounce: period (100 - v) * 0.5 + 3 (5 at 100), offset 0-10 over 15 % / 85 % of it; the phase (+2)
@@ -210,7 +210,7 @@ static u32 panels_mark_blend(u32 channel, f32 fade, f32 target) {
 //   5 up; else hidden. SPECIAL makes the bar's bounce 10, empty 0.
 // - Step 5, spirit bar (node 0x800EAC88, sprite 0x800EAFF8).
 // - Step 6: a hidden frame (word 0x800E9D84) is shown with the bar, and the marker (node 0x800EA758) drawn.
-// - Step 7, marker shown while bit 8 of the counter 0x800E77B4 is clear and apron_walk_dpad.
+// - Step 7, marker shown while bit 8 of the counter 0x800E77B4 is clear and illegal_man_may_be_in_ring.
 // - Step 8, hits-left panel (node 0x800E9878, sprite 0x800E9C88): on a change of hud_combo_hits_left (kept at
 //   0x800E9D38), a positive count binds its digit image (left / right tables 0x800E9BE0 / 0x800E9C30) and, if the
 //   panel is hidden, draws and shows it; zero or less hides it.
@@ -399,7 +399,7 @@ void hud_panels_draw() {
         }
 
         // Step 7: the marker of an illegal man allowed into the ring, 8 frames in 16.
-        if (!(mem_u32(kPanelFrame) & 8) && (u8)apron_walk_dpad((s8)slot))
+        if (!(mem_u32(kPanelFrame) & 8) && (u8)illegal_man_may_be_in_ring((s8)slot))
             panels_node_show(A_MARK_NODE_DISP + node_off);
         else
             panels_node_hide(A_MARK_NODE_DISP + node_off);
@@ -445,9 +445,10 @@ void layout_node_show(u32 word) {
 
 // N64 0x800948B4: lays out the HUD panels. Each panel has a 12-byte record at 0x800E9D40: byte +0 its place
 // (0-3), +1..+3 cleared, s16 +8 / +10 its x / y from the tables 0x800E2C4C / 0x800E2C54 by place & 3. Each
-// panel's badge-like node (0x800E9D70, 220 apart; sprites 0x800EA1B0, 44 apart) is drawn there at anchors 0,
+// panel's frame node (0x800E9D70, 220 apart; sprites 0x800EA1B0, 44 apart) is drawn there at anchors 0,
 // scale 1, opaque white, and its A_PALETTE_NOW byte set to 20; then A_HUD_SLOTS_IN_PLAY is cleared.
 // - Under 3 panels the places are 1 (record 0) and 3 (record 1); else panel i takes place i.
+// No Mercy: hud_slots_layout (0x800DEAB0).
 void hud_layout() {
     u16 count = mem_u16(A_HUD_PANEL_COUNT);
     if (count < 3) {

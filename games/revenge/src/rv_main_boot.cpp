@@ -1,5 +1,5 @@
-// rv_main_boot.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_boot.cpp; checked against the
-// machine code only.
+// rv_main_boot.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_boot.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -190,13 +190,13 @@ void draw_list_add_unique(u32 node) {
 // N64 0x800015AC: gives the node a display record (+20; allocated if it has none), sets its vertex count (+27, byte),
 // the record's next (+8) = 0, node (+4) and +52 = node +16, then node_recs_centre on the node.
 // No Mercy: node_attach_display (0x80001684). No difference found.
-void node_attach_display(u32 node, s32 layer) {
+void node_attach_display(u32 node, s32 vtx_count) {
     u32 rec = mem_u32(node + 20);
     if (rec == 0) {
         rec = draw_rec_alloc();
         mem_w32(node + 20, rec);
     }
-    mem_w8(node + 27, (u8)layer);
+    mem_w8(node + 27, (u8)vtx_count);
     mem_w32(rec + 8, 0);
     mem_w32(rec + 4, node);
     mem_w32(rec + 52, mem_u32(node + 16));

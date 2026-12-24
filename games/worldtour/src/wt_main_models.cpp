@@ -1,4 +1,5 @@
-// wt_main_models.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_models.cpp; checked against the
+// wt_main_models.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_models.cpp; checked
+// against the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -16,6 +17,7 @@ namespace wt {
 // - model_load_nop (empty) with the three byte arguments; node_sprite_init on the slot's 23 nodes and part records
 //   (type 4 at the origin); model_build_nodes, model_load_textures 0 and 1, model_part_bounds, model_scale_apply,
 //   slot_voices_init; limb_shadows_init on the slot's secondary nodes (0x800524B0) and parts (0x80051650).
+// Revenge: wrestler_model_load (0x8000C91C).
 void wrestler_model_load(s16 slot, s16 roster_entry, s16 costume, s16 unused, s8 a4, s8 a5, s8 a6) {
     if (mem_s32(0x80032B70) != 0) {  // first call
         mem_w32(0x80032B70, 0);
@@ -56,11 +58,11 @@ void wrestler_model_load(s16 slot, s16 roster_entry, s16 costume, s16 unused, s8
 }
 
 // N64 0x8000CB8C: frees wrestler `slot`'s model: roster, costume and the s16 at 0x800574D8 set to -1, the slot's 23
-// heap buffers (0x800574E8 + 92 x slot) freed and cleared, the render nodes (model_nodes_free), the three pool records
+// heap buffers (0x800574E8 + 92 x slot) freed and cleared, the render nodes (model_nodes_free), the three sound voices
 // (slot_voices_free) and the 20 limb-shadow nodes (limb_shadows_free).
 // No Mercy: wrestler_model_free (0x80014678). Here: no name bank byte; a loop of 23 heap buffers freed by pointer
-// (No Mercy frees 2 face buffers last); the node loop and the pool free are calls of their own (model_nodes_free,
-// slot_voices_free) made after the buffers; the limb shadows are freed last.
+// (No Mercy frees 2 face buffers last); the node loop is a call of its own (model_nodes_free) after the buffers;
+// slot_voices_free releases sound voices where No Mercy frees its pool; the limb shadows are freed last.
 void wrestler_model_free(s16 slot) {
     s32 s = slot;
     mem_w16(A_MODEL_ROSTER + 2u * (u32)s, 0xFFFF);
@@ -116,12 +118,13 @@ void models_init() {
     mem_w16(0x8004B89C, 1);                 // s16: animation sounds on
 }
 
-// N64 0x8000BB54: binds a texture to a model node: texture_load_bind(node, a1, a2). The fourth (s16) and fifth
+// N64 0x8000BB54: binds a texture to a mesh part record: texture_load_bind(part, a1, a2). The fourth (s16) and fifth
 // (stack) arguments model_load_textures passes are spilled and never read.
-void texture_load_bind_s16(u32 node, s16 a1, s16 a2, s16 a3, s32 a4) {
+// Revenge: texture_load_bind_recolour (0x8000BC78). Medium confidence.
+void texture_load_bind_s16(u32 part, s16 a1, s16 a2, s16 a3, s32 a4) {
     (void)a3;
     (void)a4;
-    texture_load_bind(node, a1, a2);
+    texture_load_bind(part, a1, a2);
 }
 
 // N64 0x8000BB8C: builds the render nodes of model `slot` (A_MODEL_NODES, 23 nodes of 220 bytes) from its costume.
@@ -227,7 +230,8 @@ void model_load_textures(s16 slot, s16 which) {
         texture_load_bind(parts + 200, mem_s16(head + 12), mem_s16(head + 10));  // part 5
         s16 face_pal = mem_s16(head + 18);
         if (face_pal != 0) {
-            tex_pal_load(0x80051630u + 8u * (u32)(s32)slot, mem_s16(head + 20), face_pal);  // u32[4][2]: face texture, palette
+            // u32[4][2]: face texture, palette
+            tex_pal_load(0x80051630u + 8u * (u32)(s32)slot, mem_s16(head + 20), face_pal);
             mem_w8(0x800574E0u + (u32)(s32)slot, 1);  // u8[4]: the slot has a face texture
         } else {
             mem_w8(0x800574E0u + (u32)(s32)slot, 0);
@@ -385,14 +389,14 @@ void wrestler_model_update(s16 slot, f32 a, f32 b) {
     node_tree_update(rec);
 }
 
-// N64 0x8009BB00: places the shadow-pass byte of `slot`'s render nodes 1-19 (`nodes`, 0xDC each) from its joints 1-19
-// (world position at +0x54, x negated) by shadow_node_place, then copies node 5's, 8's and 15's to the extra nodes
+// N64 0x8009BB00: sets the draw-mode byte of `slot`'s render nodes 1-19 (`nodes`, 0xDC each) from its joints 1-19
+// (world position at +0x54, x negated) by node_draw_mode_pick, then copies node 5's, 8's and 15's to the extra nodes
 // 20, 21 and 22.
-void shadow_nodes_update(u32 nodes, s32 slot) {
+void wrestler_node_modes_pick(u32 nodes, s32 slot) {
     u32 joints = A_MODEL_JOINTS + 2852 * (u32)slot;  // slot not checked
     for (u32 i = 1; i < 20; i++) {
         u32 joint = joints + 124 * i;
-        shadow_node_place(nodes + 220 * i, -mem_f32(joint + 84), mem_f32(joint + 88), mem_f32(joint + 92));
+        node_draw_mode_pick(nodes + 220 * i, -mem_f32(joint + 84), mem_f32(joint + 88), mem_f32(joint + 92));
     }
     mem_w8(nodes + 4424, mem_u8(nodes + 1124));  // node 20 +0x18 = node 5 +0x18
     mem_w8(nodes + 4644, mem_u8(nodes + 1784));  // node 21 = node 8
@@ -404,7 +408,7 @@ void shadow_nodes_update(u32 nodes, s32 slot) {
 // - Otherwise a value from the u32 table 0x80058810 by the diagonal quadrant of (x, z) (bit 1: x + z < 0,
 //   bit 0: x - z < 0).
 // - At y >= 90 inside the 280 square (point_in_ring_area) that table value only picks 1 (zero) or 5 (nonzero).
-void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
+void node_draw_mode_pick(u32 node, f32 x, f32 y, f32 z) {
     f32 abs_x = fabs_s(x);
     if (abs_x < 224.0f && fabs_s(z) < 224.0f) {
         mem_w8(node + 24, 4);
@@ -428,6 +432,7 @@ void shadow_node_place(u32 node, f32 x, f32 y, f32 z) {
 
 // N64 0x8000B950: the number of costumes of roster entry `roster` (group << 8 | index + 1): the length of its
 // 0-terminated list in g_costume_tables.
+// Revenge: func_8000B41C (0x8000B41C). Medium confidence.
 s16 costume_count(s32 roster) {
     const u32 group = (u32)(roster >> 8) & 0x1F;
     const u32 index = (u32)(roster - 1) & 0x1F;
@@ -448,7 +453,8 @@ s32 costume_variant_count(s32 arg) {
     return 0;
 }
 
-// N64 0x8000BB24: does nothing: wrestler_model_load and model_reload pass it the slot and their three byte arguments, and it
+// N64 0x8000BB24: does nothing: wrestler_model_load and model_reload pass it the slot and their three byte arguments,
+// and it
 // only spills them to the caller's argument area.
 void model_load_nop(s16 slot, s8 a1, s8 a2, s8 a3) {
     (void)slot;
@@ -460,11 +466,13 @@ void model_load_nop(s16 slot, s8 a1, s8 a2, s8 a3) {
 // N64 0x8000CD08: reloads model slot `slot` with roster entry `roster`, costume `costume` and variant `a3` into
 // the nodes it already has: the same record keeping as wrestler_model_load, then frees and rebuilds the parts. The
 // textures are not loaded here (model_reload_textures does that, one half per call).
-// - Clamps the costume to costume_count's count and the variant to costume_variant_count's (always 0) and records the three
+// - Clamps the costume to costume_count's count and the variant to costume_variant_count's (always 0) and records the
+//   three
 //   (g_model_roster, g_model_costume, 0x800574D8).
 // - model_load_nop (empty) with the three byte arguments.
 // - Frees and clears the slot's 23 non-null heap words at 0x800574E8 + 92 * slot.
 // - model_nodes_free (frees the parts), model_build_nodes, model_part_bounds, model_scale_apply.
+// Revenge: wrestler_model_reload (0x8000CFD4).
 void model_reload(s16 slot, s16 roster, s16 costume, s16 a3, s8 a4, s8 a5, s8 a6) {
     if (!(costume < costume_count(roster)))
         costume = 0;
@@ -491,6 +499,7 @@ void model_reload(s16 slot, s16 roster, s16 costume, s16 a3, s8 a4, s8 a5, s8 a6
 }
 
 // N64 0x8000CE84: loads one half of model slot `slot`'s textures: model_load_textures(slot, half).
+// Revenge: func_8000D210 (0x8000D210).
 void model_reload_textures(s16 slot, s16 half) {
     model_load_textures(slot, half);
 }

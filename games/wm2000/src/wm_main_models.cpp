@@ -25,20 +25,20 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
     if (mem_u16(0x80041ECC) != 0) {  // u16: nonzero until the first call (No Mercy's A_MODELS_FIRST)
         mem_w16(0x80041ECC, 0);
         for (u32 i = 0; i < 4; i++) {
-            mem_w16(0x80073800 + 2u * i, 0xFFFF);  // s16[4]: roster name id (No Mercy's A_NAME_ID)
+            mem_w16(0x80073800 + 2u * i, 0xFFFF);  // s16[4]: roster name id (No Mercy's A_ROSTER_NAME_ID)
             mem_w16(0x80073A60 + 2u * i, 0xFFFF);  // s16[4]: the name compared by the costume set (A_NAME_ID2)
-            mem_w8(0x80073A68 + i, 0xFF);          // s8[4]: ? (No Mercy sets A_NAME_BANK and A_MODEL_LOAD_STEP to 0xFF)
-            mem_w8(0x80097496 + i, 0);             // u8[4]: ? (No Mercy's A_SLOT_10D9 by position)
+            mem_w8(0x80073A68 + i, 0xFF);          // s8[4]: model load step, -1 = loaded (A_MODEL_LOAD_STEP)
+            mem_w8(0x80097496 + i, 0);             // s8[4]: the slot has a second face pair
             mem_w8(0x8009D9C8 + i, 50);            // u8[4]: the spirit shown (No Mercy's A_SPIRIT_COPY)
             for (u32 j = 0; j < 25; j++) {
-                mem_w32(0x80073808 + 100u * i + 4u * j, 0);  // u32[4][25]: ? per render node
-                mem_w16(0x80073998 + 50u * i + 2u * j, 0);   // s16[4][25]: ? per render node
+                mem_w32(0x80073808 + 100u * i + 4u * j, 0);  // u32[4][25]: heap copy of the part's palette file
+                mem_w16(0x80073998 + 50u * i + 2u * j, 0);   // s16[4][25]: that copy's size / 2
             }
             mem_w32(0x8006E298 + 16u * i, 0);  // pair record +8 (No Mercy's A_PAIRS + 8)
             mem_w16(0x8006E288 + 2u * i, 0);   // s16[4]: the bank (No Mercy's A_COSTUME)
-            mem_w16(0x800743C0 + 2u * i, 0);   // s16[4]: ?
+            mem_w16(0x800743C0 + 2u * i, 0);   // u16[4]: passed to mesh_morph_lerp, which does not read it
             mem_w32(0x8006E290 + 16u * i, 0);  // pair record +0 (No Mercy's A_PAIRS)
-            mem_w32(0x800743B0 + 4u * i, 0);   // u32[4]: ?
+            mem_w32(0x800743B0 + 4u * i, 0);   // f32[4]: face morph position
         }
     }
     s32 s = (s16)slot;
@@ -96,7 +96,7 @@ void wrestler_nodes_mode_set(s32 slot, u8 mode) {
 // Mercy's two A_FACE_BUFS frees; limb_shadows_free comes after that.
 void wrestler_model_free(s32 slot) {
     s32 s = (s16)slot;
-    mem_w16(0x80073800 + 2u * (u32)s, 0xFFFF);  // s16[4]: roster name id (No Mercy's A_NAME_ID)
+    mem_w16(0x80073800 + 2u * (u32)s, 0xFFFF);  // s16[4]: roster name id (No Mercy's A_ROSTER_NAME_ID)
     mem_w16(0x80073A60 + 2u * (u32)s, 0xFFFF);  // s16[4]: the name compared by the costume set (A_NAME_ID2)
     u32 buf = 0x80073808 + 100u * (u32)s;   // u32[4][25]: a heap buffer per render node
     u32 half = 0x80073998 + 50u * (u32)s;   // s16[4][25]: a halfword per render node
@@ -116,7 +116,7 @@ void wrestler_model_free(s32 slot) {
         part += 52;
         node += 220;
     }
-    if (mem_s8(0x80097496 + (u32)s) == 1)       // u8[4]: ? (No Mercy's A_SLOT_10D9 by position)
+    if (mem_s8(0x80097496 + (u32)s) == 1)       // s8[4]: the slot has a second face pair (model_load_parts)
         ptr_pair_free(0x8006E2D0 + 8u * (u32)s);  // 8-byte pointer pair per slot
     // 20 secondary nodes of 220 / part records of 52 (No Mercy's A_SECOND_NODES / A_SECOND_PARTS)
     limb_shadows_free(0x8006F340 + 4400u * (u32)s, 0x8006E300 + 1040u * (u32)s);
@@ -182,6 +182,7 @@ store:
 // N64 0x800147C4: places the slot's limb-shadow nodes (0x8006F340 + 4400 x slot) at heights a1 / a2
 // (limb_shadows_place) and updates their tree; when the slot's model record flags (0x8009DF90 + 600 x slot, +580)
 // have 0x02, also blends the face mesh (part 20, 0x8009B4E0 + 1300 x slot) by the f32 at 0x800743B0 + 4 x slot.
+// No Mercy: wrestler_model_update (0x80014494).
 void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
     const s32 s = (s16)slot;
     const u32 nodes = 0x8006F340 + 4400u * (u32)s;  // the slot's limb-shadow nodes
@@ -203,6 +204,7 @@ void wrestler_model_update(s32 slot, f32 a1, f32 a2) {
 // setting 0x800743C8 to 1, else 4729 / 4730 / 4731) and the face node's matrix (A_MODEL_NODES + 5500 x slot +
 // 0x114C) is a 0.00625 scale; otherwise it is the identity scale 1.
 // - `app` is the caller's stack buffer in the original; here it is a host pointer (as the declaration has it).
+// No Mercy: wrestler_model_build (0x800148F0).
 void wrestler_model_build(s32 slot, u8 *app, s32 profile_byte) {
     if (app == nullptr)
         return;
@@ -257,6 +259,7 @@ void wrestler_model_build(s32 slot, u8 *app, s32 profile_byte) {
 // N64 0x80014F60: picks the draw mode of the slot's render nodes 1-19 from their joints' points (node_draw_mode_pick
 // with x negated, joint j of the slot's model block), unless node 1 is hidden (+24 bit 0x80). Then nodes 20 and 21
 // copy node 5's mode, and nodes 22-24 copy their parent's (+0) mode when they have one.
+// No Mercy: wrestler_node_modes_pick (0x80014F5C).
 void wrestler_node_modes_pick(s32 slot) {
     const s32 s = (s16)slot;
     const u32 nodes = A_MODEL_NODES + 5500u * (u32)s;  // s3

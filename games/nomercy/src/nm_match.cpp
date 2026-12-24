@@ -357,7 +357,7 @@ void match_frame() {
 // N64 0x800DBA88: the winner's theme for the end of the match.
 // - Under rule 0x100000 without bit 0 (slot 0 did not win): track 10.
 // - Else the last winning slot in the result cause's bits 0-3 (0x800A10EC); the slot's name (roster_name_id /
-//   roster_name_bank) gives its track (string_get_b).
+//   roster_name_bank) gives its track (roster_theme_track).
 // - A name id of 0 or less, no winner, or a track outside 23-79 gives track 22.
 s32 match_winner_theme_track() {
     s32 slot = -1;
@@ -378,7 +378,7 @@ s32 match_winner_theme_track() {
     }
     if ((s16)name <= 0)
         return 22;
-    s32 track = string_get_b((s16)name, (s16)bank);
+    s32 track = roster_theme_track((s16)name, (s16)bank);
     if ((u16)(track - 23) < 57)
         return (s16)track;
     return 22;

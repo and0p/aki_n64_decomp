@@ -6,6 +6,7 @@ namespace wt {
 
 // N64 0x80091D14: frees the four weapon display lists and their parts (built by weapon_models_build) and clears
 // their pointers.
+// Revenge: object_models_free (0x8001211C).
 void weapon_models_free() {
     scenery_object_free(A_OBJ_TYPE0_PARTS, mem_u32(A_OBJ_TYPE0_LIST), 2);
     mem_w32(A_OBJ_TYPE0_LIST, 0);

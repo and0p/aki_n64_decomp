@@ -8,7 +8,7 @@ namespace wm2000 {
 // nonzero, else 0; then the node's local matrix (node + 0x1C) becomes a turn of place[3] degrees about y, translated to
 // place[0..2]. `place` is x, y, z, yaw (f32). The matrix is in RDRAM, so it is copied out and back.
 // No Mercy: node_floor_place (0x800E21B8). No difference found.
-void camera_floor_snap(u32 node, u32 place) {
+void node_floor_place(u32 node, u32 place) {
     if ((s16)point_in_ring_area(mem_f32(place), mem_f32(place + 8)) != 0)
         mem_wf32(place + 4, 90.0f);
     else

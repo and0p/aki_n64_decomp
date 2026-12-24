@@ -1,5 +1,5 @@
-// rv_main_text_objects.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_text_objects.cpp; checked against the
-// machine code only.
+// rv_main_text_objects.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_text_objects.cpp;
+// checked against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -155,6 +155,7 @@ u32 text_create(u32 str, u32 flags) {
 // - No Mercy's text_outline_pass (0x80009C94) with colour 1 is the nearest relative; not paired by the group.
 //   Different there: no scratch buffer (in place), fixed colour 1, the test is made for every byte (also full
 //   ones), and the offset is col + row * width / 2.
+// No Mercy: text_outline_pass (0x80009C94). Medium confidence.
 void text_outline_in_place(u32 rec) {
     for (s32 row = 0; row < mem_s16(rec + 14); row++) {
         for (s32 col = 0; col < mem_s16(rec + 12) / 2; col++) {
@@ -174,11 +175,12 @@ void text_outline_in_place(u32 rec) {
 // - colour letter 0x80064AD8 from flags & 0x700: 0x100 'R', 0x200 'G', 0x300 'B', 0x400 'Y', 0x500 'D', else 'W'
 // - drawing on unless flag 0x40; start x = (flags << 2) & 8 (or width - that with flag 0x10, right to left); start
 //   y = the same value, or (height - (it + 1)) * stride with flag 0x20 (lines go up)
-// - '\n': x back to 0 (or width), y += 14 (-= 14 with flag 0x20); '>': drawing off unless flag 0x40;
+// - '\n': x back to 0 (or width), y += 14 (-= 14 with flag 0x20); '>': with flag 0x40 drawing off;
 //   '<': with flag 0x40 drawing on; '{': drawing = flag 0x40; '}': drawing = !flag 0x40;
-//   '@c': colour letter c; '#h': a gap of hex digit h pixels (0-9, a-z, A-Z); the escapes and '\n' do nothing
+//   '@c': colour letter c; '#h': a gap of base-36 digit h pixels (0-9, a-z, A-Z); the escapes and '\n' do nothing
 //   while drawing is off
 // - other characters are drawn while drawing is on; x moves by the advance (0 when not drawn)
+// No Mercy: text_render (0x800090CC).
 void text_render(u32 rec, u32 flags) {
     u8 colour;
     s32 sel = flags & 0x700;
@@ -268,6 +270,7 @@ void text_render(u32 rec, u32 flags) {
 // for each of: above's high nibble, below's high nibble, left's low nibble, the byte's own low nibble that is
 // >= the level. When its low nibble is 0, adds 1 for each of: above's low nibble, below's low nibble, the byte's
 // own high nibble, right's high nibble that is >= the level. Returns the sum as a byte.
+// No Mercy: text_outline_edge (0x80009444).
 u8 text_outline_edge(u32 rec, s32 col, s32 row, s32 level, u8 pixel) {
     u32 above;
     if (row != 0) {
@@ -323,6 +326,7 @@ u8 text_outline_edge(u32 rec, s32 col, s32 row, s32 level, u8 pixel) {
 // - The digits come from the table 0x80038E4C, most significant first, one NUL written after each.
 // - No Mercy's number_format (0x800096D0) is the nearest relative (its flags are 0x8C0, it has feet/inches and
 //   number_pow10 / number_suffix as separate functions); not paired by the group.
+// No Mercy: number_format (0x800096D0).
 u32 number_format(u32 out, s32 value, u32 flags) {
     if (value & 0x200000) {
         value = -value & 0x3FFFFF;

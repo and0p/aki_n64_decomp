@@ -220,16 +220,16 @@ AI mode functions (28 entries):
 - **The grapple strike exchange** is states 0x5A (attacker) and 0x5B (defender), with AI modes 30
   and 31 driving them (situations 37 and 38). No Mercy has nothing in their place: its AI modes
   27 and 28, which do nothing, are where 30 and 31 were. The attacker has 6 or 10 blows. The
-  defender blocks a blow by holding the d-pad direction for its side on the frame before it
-  lands; each block adds to a count that raises the chance of a counter, which ends the exchange.
+  defender blocks a blow by holding the d-pad direction for its side on frame anim_player[8] (it
+  lands at anim_player[9]); each block adds to a count that raises the chance of a counter, which ends the exchange.
 - **Strikes on a downed opponent** are states 0x5C to 0x61 (read 2026-11-27), also without a
   No Mercy counterpart: two ways in (0x5C / 0x5D, and 0x5E / 0x5F walking to the opponent's
   side), then 0x60 (attacker) and 0x61 (defender), with separate animation sets for an opponent
   face up and face down. The attacker has 60 or 90 frames per input: B with a d-pad direction
-  strikes on that side, A (or running out of time) goes to a move, the stick makes the attacker taunt while mounting the opponent (from on top of it), and R gets
+  strikes on that side, A goes to a move, running out of time gives the defender a reversal, the stick makes the attacker taunt while mounting the opponent (from on top of it), and R gets
   off. Andrew's tags (`anim_tags.json`, 2026-11-27) call the position the mount. AI modes 116 (attacker) and 117 (defender) drive it; the defender can crawl to the ropes for a break and can reverse a blow. Four sides
-  hit on a worn-down opponent can go to a finish animation (7987 / 8018) under match flags that
-  are not identified; that looks like a knockout, unconfirmed.
+  hit on a worn-down opponent can go to a finish animation (7987 / 8018) when submissions
+  count (rule 0x10): the defender gives up (end_flags 0x20).
 - **AI modes 2, 22, 23, 25, 26 / 27** are No Mercy's 2, 19, 20, 22, 23 / 24 (grapple approach,
   the pick-ups, the strike at a downed opponent, the grapple). **Modes 8 to 11** are No Mercy's
   single go-and-pin mode with three more variants (10 and 11 turn the opponent over with C-left

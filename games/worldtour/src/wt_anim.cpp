@@ -4,8 +4,8 @@
 
 namespace wt {
 
-// N64 0x800A13A4: the head-look lean (`lean`, degrees) of the wrestler in `slot` toward its opponent, from joint 3
-// (+0x9C) of both. Without flags_hi 0x400: no lean, returns 0.
+// N64 0x800A13A4: the head-look lean (`lean`, degrees) of the wrestler in `slot` toward its opponent, from the head
+// (joint 5, joints[3], +0x9C) of both. Without flags_hi 0x400: no lean, returns 0.
 // Revenge: head_look_update (0x800D4604). What differs:
 // - The look bit is flags_hi 0x400 (Revenge 0x1000); angles are (f64)angle / 4096.0 * 360.0.
 // - y is zeroed under flags_lo 0x14 unless in animation 3020 (Revenge: 0x140 / 3859).
@@ -81,7 +81,8 @@ s32 head_look_update(s8 slot, Vec3 *lean) {
 // Revenge: wrestler_set_anim (0x800D427C). Differences:
 // - The player bytes defaulted are +8 / +9 (0 -> 1, 255 -> frame count), +0x11 (255 -> frame count) and +0xE
 //   (0 -> 1).
-// - Revenge's +0x13, +0x10, +0x14 and +0x1A defaults do not exist here.
+// - The last two are Revenge's +0x13 and +0x10 (the same record bytes, +12 and +9); its +0x14 and +0x1A defaults do
+//   not exist here.
 void wrestler_set_anim(Wrestler *w, s16 anim, s32 mode) {
     u32 last_anim_at = A_LAST_ANIM + 2 * (s32)w->slot;
     mem_w16(last_anim_at, (u16)w->anim_id);
@@ -105,7 +106,8 @@ void wrestler_set_anim(Wrestler *w, s16 anim, s32 mode) {
         player[0xE] = 1;
     w->anim_frames_left = (s16)player[4];
     w->anim_frame = 0;
-    mem_w32(A_ANIM_MODE + 4 * (s32)w->slot, (u32)mode);  // set-anim mode per slot (models.toml: bit 0 keep pelvis xz, bit 1 blend)
+    // set-anim mode per slot (models.toml: bit 0 keep pelvis xz, bit 1 blend)
+    mem_w32(A_ANIM_MODE + 4 * (s32)w->slot, (u32)mode);
 }
 
 // N64 0x800A1024: plays the animation from its start even when it is the current one (wrestler_anim_invalidate
@@ -121,6 +123,7 @@ void wrestler_restart_anim(Wrestler *w, s16 anim, s32 mode) {
 // the words of anim 2901 onward, so the index is anim_id - 2901; nothing is checked).
 // No Mercy: anim_frame_count (0x80011A54). No difference found beyond the table (a direct pointer + 4 * id - 11604
 // here, No Mercy's anim_index helper there).
+// Revenge: anim_frame_count (0x80008574).
 s16 anim_frame_count(s16 anim_id) {
     const u32 hdr = mem_u32(A_ANIM_HEADERS) + (u32)((s32)anim_id * 4 - 11604);
     return mem_s16(hdr + 2);
@@ -174,6 +177,7 @@ void anim_player_set(u8 *player, s16 anim_id) {
 
 // N64 0x80009728: the camera framing class of model `slot`'s current animation: the high nibble of byte 0 of the
 // animation's 32-byte record in file 618 (A_ANIM_META), the animation being the s16 at stream +2.
+// Revenge: anim_slot_event (0x800085E4).
 s16 anim_meta_class(s16 slot) {
     u32 stream = A_ANIM_STREAM + 140u * (u32)(s32)slot;  // g_anim_stream[slot]
     s16 anim = mem_s16(stream + 2);
@@ -208,13 +212,13 @@ void wrestler_anim_invalidate(Wrestler *w) {
 
 // N64 0x800A1070: poses all four wrestlers' models for this frame and advances their animations.
 // Revenge: wrestlers_animate (0x800D43DC). flags_lo 0x400000 is cleared first and set when the animation has
-// ended (not in Revenge); the head look target (0x800F0658) comes from head_look_update and is passed
+// ended (not in Revenge); the head-look lean (0x800F0658, degrees) comes from head_look_update and is passed
 // when it returns non-zero (the whole word; Revenge tests the low byte); a looping animation restarts with
 // wrestler_restart_anim (Revenge: anim_id -1, then wrestler_set_anim).
 // - A slot whose roster_id is -1 (no wrestler in it) is skipped.
 // - Animation ended (anim_frames_left <= 0): flags_lo |= 0x400000; without anim_player byte +5 (+0x35D) the
 //   last frame is posed again and nothing advances; with it the animation restarts.
-// - model_animate with the slot, anim_id, anim_frame, the position, the look target and the slot's set_anim
+// - model_animate with the slot, anim_id, anim_frame, the position, the lean and the slot's set_anim
 //   flags (low byte of the s32 at 0x800F0640).
 // - Then, while frames are left: anim_frame + 1, anim_frames_left - 1.
 void wrestlers_animate() {
@@ -223,8 +227,8 @@ void wrestlers_animate() {
         if (w->roster_id == -1)  // no wrestler in this slot
             continue;
         w->flags_lo &= ~(u32)flags_lo::AnimEnded;  // the animation ended (flags_hi rewritten unchanged)
-        u32 look_addr = 0x800F0658u + 12u * (u32)(s32)i;  // f32 x3 per slot: the head look target
-        // head_look_update takes a host Vec3: copy the target in and back out.
+        u32 look_addr = 0x800F0658u + 12u * (u32)(s32)i;  // f32 x3 per slot: the head-look lean (degrees)
+        // head_look_update takes a host Vec3: copy the lean in and back out.
         Vec3 look;
         look.x = mem_f32(look_addr + 0);
         look.y = mem_f32(look_addr + 4);
@@ -236,7 +240,7 @@ void wrestlers_animate() {
         u32 look_arg = (looked != 0) ? look_addr : 0;  // sp+32
         if (w->anim_frames_left <= 0) {
             w->flags_lo |= flags_lo::AnimEnded;  // the animation ended
-            if (w->anim_player[5] == 0) {  // +0x35D: ? no loop / restart
+            if (w->anim_player[5] == 0) {  // +0x35D AnimPlayer.loops: it does not loop
                 // 0x800F0640: s32 per slot, the set_anim flags; model_animate reads its low byte (lb)
                 model_animate(w->slot, w->anim_id, w->anim_frame, &w->pos, look_arg,
                               mem_s8(A_ANIM_MODE + 4u * (u32)(s32)i + 3));

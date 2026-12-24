@@ -17,7 +17,7 @@ overlay; `match_load` tests nearly all of them while setting up)
 | 0x1000 | **singles**; slots 2 and 3 hold the ringside / run-in allies, each on the side of slot ^ 2 (`ai_decide_in_ring`, `ai_decide_tag`, the lock-up tag checks, mode 143); run-ins with rule 0x200 (`run_in_check`) |
 | 0x2000 | tag rules (`wrestler_may_act`, `tag_reach_flags_update`, `illegal_man_may_be_in_ring`, the tag deciders; the partner from 0x8016B92C) |
 | 0x4000 | elimination: **Survival** (with rules 0x100000, slot 0's fall ends it) and **Royal Rumble** (`elimination_record`, AI mode 144, the next entrant through 0xA3) |
-| 0x8000 | **triple threat** (`tag_partner_takes_over`, `ai_decide_tag`, `ai_decide_floor`, the HUD panels; one-on-one count-out results in `match_result`) |
+| 0x8000 | **triple threat** (`wrestler_out_ends_match`, `ai_decide_tag`, `ai_decide_floor`, the HUD panels; one-on-one count-out results in `match_result`) |
 | 0x10000 | cage (`cage_shake_check`, `run_exit_check`, the lock-up's C-right whip into the cage, the camera) |
 | 0x20000 | set by the **handicap** style (2 vs 1, with 0x40); it enables `run_in_check`'s `run_in_try(3, 2)` slot-3 entrant, state 0xA3, `match_events` and the start places |
 | 0x40000 | **Ironman** (with rules 0x80000) |
@@ -28,7 +28,7 @@ overlay; `match_load` tests nearly all of them while setting up)
 | 0x800000 | camera / pause menu only |
 | 0x1000000 | **title match**: a title is at stake (`match_rules_build`, title index 0x800AA084 not negative); the ladder match's prize is then the belt (`objects_match_init`); the camera |
 | 0x2000000 | the attract-mode **demo**: no pad input, random health and spirit (`match_init_wrestlers`), HUD panels hidden, no end replay (`match_end_start`); any button (`match_frame`) or the time limit (`match_clock_tick`) ends it without a result |
-| 0x4000000 | line-ups with falls left (survival / gauntlet: `falls_left`, `elimination_record`, `tag_partner_takes_over`) |
+| 0x4000000 | line-ups with falls left (survival / gauntlet: `falls_left`, `elimination_record`, `wrestler_out_ends_match`) |
 | 0x8000000 | **headless**: the match runs without being shown (`match_frame`: no opening or closing white fade, pause menu, `match_draw` or music) |
 | 0x10000000 - 0x80000000 | no use found |
 
@@ -150,7 +150,7 @@ What happens then:
   each flagged one, then `match_result` if that decides the match; with elimination rules slot 0's fall ends it
   outright.
 - **The rest:** for each loser the flag is saved (+0x90) and cleared; under rules 0x80000 a fall is
-  counted (`fall_count_add`; for a DQ the slot in the loser's `dq_victim`, +0x6C) instead; otherwise `tag_partner_takes_over`
+  counted (`fall_count_add`; for a DQ the slot in the loser's `dq_victim`, +0x6C) instead; otherwise `wrestler_out_ends_match`
   decides whether the fall ends the match (`match_record_fall` with 0x400, then `match_end_start`, except
   for the cage escape) or play goes on.
 
@@ -224,7 +224,7 @@ a draw, or decided by falls or health).
   (end_flags 0x100).
 - **Guest referee:** the referee slot (flags_e9 0x04) calls falls and DQs with C-left (0xA9) and counts
   count-outs (0xA8).
-- **Tag:** `tag_reach_flags_update` / `illegal_man_leave`, tagging with C-up (`input_tag`; `tag_exchange` puts the partner on the apron in 0x93 and the legal man in 0x94), the
+- **Tag:** `tag_reach_flags_update` / `apron_partner_start`, tagging with C-up (`input_tag`; `tag_exchange` puts the partner on the apron in 0x93 and the legal man in 0x94), the
   partner waiting on the apron (0x01, 0x95), the double-team finisher (A+B in a strong grapple). In full below.
 
 ## Tag matches (code 2026-11-03, `games/nomercy/src/nm_tag.cpp`)
@@ -306,7 +306,7 @@ by the score, and the 0x200000 type (probably a "decision" setting) goes to heal
 ## Open
 
 - Decompiled and trace-checked through a singles pin 2026-11-02 (`games/nomercy/src/nm_frame.cpp`): match_end
-  (the cause -> code map, saved_end_flags, the loser falls to its pair_other), tag_partner_takes_over
+  (the cause -> code map, saved_end_flags, the loser falls to its pair_other), wrestler_out_ends_match
   (0 in singles: the fall is recorded, match_end_start is not called), match_record_fall (the fall
   times 0x8009FE58, the cause word 0x800A10EC with the winner / loser bits 0x8014637C / 0x80146384,
   the health gap 0x80159208 x 100 / 255, the fall count 0x800A8784), match_events, match_tick's

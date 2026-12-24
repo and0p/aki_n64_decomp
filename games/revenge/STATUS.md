@@ -19,7 +19,7 @@ WCW/nWo Revenge (USA). Match overlay ovl_b (text 0x80090000-0x800E2B10); the res
 | CPU AI modes named | 62 of 62 table entries |
 | Globals named (`[[data]]`) | 308 |
 | Enums (`[[enum]]`) | 37 |
-| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 58 / 849 / 193 |
+| C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 60 / 849 / 195 |
 | Pages in docs/ | 12 |
 
 A function counts as decompiled when its symbol entry names the C++ file that holds it (`decomp_status.py`

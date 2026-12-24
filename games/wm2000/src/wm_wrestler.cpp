@@ -10,15 +10,15 @@ namespace wm2000 {
 // No Mercy: wrestler_update (0x800E5890).
 // - No context record is passed (the context is the globals block).
 // - The opponent's distance and angle come from wrestler_angle_dist_to into the block's +0x30 / +0x38 instead
-//   of dist_to / dir8_to into the record.
-// - No cage_wall_corner_clear, no joint_zone, no flags8e / dpad_held / contact clears or _unk068 = -1.
+//   of dist_to / angle_to into the record.
+// - No airborne_fall_step, no joint_zone, no flags8e / contact clears or _unk068 = -1.
 // - The busy bit is +0x40 0x01; hit_flash takes no op; state_move_step_auto gets the block.
 // Steps:
 // - Context: slots, records, input words (entry 0x80166ED8 + 54 x slot).
 // - partner_flags80 from the partner's byte +0x58; state timer +0x0E counts up; per-frame bits cleared.
-// - The slot's bit into the frame bits; Z held; busy when the match cannot be interrupted or flags_f1 0x01.
-// - The opponent's angle / distance, ring zone, hit count, spirit, idle, tag rules, hit flash, the run-in,
-//   timed presses, the state's move step, then the state handler.
+// - The slot's bit into the frame bits; Z held; busy while play is stopped or with flags_f1 0x01.
+// - The opponent's angle / distance, ring zone, hit count, spirit, out-of-place clock, tag rules, hit flash,
+//   the run-in, timed presses, the state's move step, then the state handler.
 void wrestler_update(s32 slot) {
     g_cur_slot = (s8)slot;
     s32 slot_index = (s8)slot;
@@ -48,7 +48,7 @@ void wrestler_update(s32 slot) {
     self->partner_flags80 = g_wrestlers[partner_slot].flags_58;  // the partner's +0x58 (No Mercy's flags80)
     g_cur_wrestler->state_timer++;  // the state timer (No Mercy's state_timer)
     g_cur_wrestler->tag_place_flags &= (u8)~(tag_place_flags::TagReachSide | tag_place_flags::TagReachCorner);
-    g_cur_wrestler->flags_58 &= (u8)~(flags_58::InHold | flags_58::BreakUpTarget | flags_58::RearLift | flags_58::NoPartnerSave);
+    g_cur_wrestler->flags_58 &= (u8)~(flags_58::InHold | flags_58::BreakUpTarget | flags_58::RearHold | flags_58::NoPartnerSave);
     g_cur_wrestler->flags40 &= 0xF4B8;
     g_cur_wrestler->flags88 &= (u16)~flags88::RunAgain;  // run again
     g_cur_wrestler->flags_ee &= (u8)~flags_ee::DamageExchanged;
@@ -57,7 +57,7 @@ void wrestler_update(s32 slot) {
     g_cur_wrestler->flags8c &= (u16)~(flags8c::ZHeld | flags8c::KnockdownCue | flags8c::CornerStumble);
     g_cur_wrestler->flags_f7 &= (u16)~(flags_f7::HangingOffCage | flags_f7::AtopCage);
     g_cur_wrestler->frame_flags = 0;
-    g_cur_wrestler->dpad_held = 0;  // ? No Mercy's contact
+    g_cur_wrestler->wall_dirs = 0;  // No Mercy's wall_dirs, cleared there too
     g_cur_wrestler->act_flags = 0;
     // The frame bits (No Mercy's g_frame_bits) take the slot's bit (table 0x8014EE38, No Mercy's A_SLOT_BITS).
     mem_w32(A_FRAME_BITS, mem_u32(A_FRAME_BITS) | mem_u32(A_SLOT_BITS + 4 * (s32)g_cur_slot));
@@ -187,8 +187,8 @@ void wrestlers_update_all(s32 op) {
             wrestler_turn_toward(w, angle, 341, 0);
         }
     }
-    objects_update();  // No Mercy's objects_cleanup
-    objects_cleanup();  // No Mercy's objects_wrestler_contact
+    objects_update();  // No Mercy runs it between the run-again passes
+    objects_cleanup();  // No Mercy's objects_wrestler_contact is not called here
     // 0x80090298: u8[4], 1 for a human-controlled slot (No Mercy's g_human_flags).
     for (s32 i = 0; i < 4; i++) {
         if (g_wrestlers[i].flags_e9 & flags_e9::CpuControlled)  // CPU controlled
@@ -250,18 +250,19 @@ void hits_taken_decay(Wrestler *w, s32 op) {
 }
 
 // N64 0x80138C28: the state's automatic move step (table 0x8014E6A8, a u16 per state).
-// No Mercy: state_move_step (0x8012C244).
-// - Takes the context block (0x801588F0) and reads its flags from the per-state table instead of arguments.
-// - Skipped with flags8c 0x200; no lock-up push mask (the mask argument is 0).
-// - Lying always sets flags8a 0x2000 (no 0x4000000 / 0x8000000 bits); the push speed table is 0x8014E680.
+// No Mercy: state_move_step_auto (0x8012C164), also skipped with flags8c 0x200.
+// - The table entries are u16 (No Mercy's u32), with no 0x4000000 (speed by the hold frame) / 0x8000000 bits.
+// - The step itself is inlined (No Mercy calls state_move_step 0x8012C244, this game's 0x80138B14).
+// - No lock-up push mask (the mask argument is 0); lying always sets flags8a 0x2000; push speeds at 0x8014E680.
 // The table entry:
 // - The low 12 bits pick the state steps.
 // - 0x8000 / 0x4000 name the state before / after this one as the opponent's paired state.
 // - 0x2000 / 0x1000 pick the push speed 3 / 1 (none otherwise).
 // Steps:
 // - The bit of the state step must be in the table entry's low 12 bits.
-// - The opponent in the paired state with the animation not past the player's byte +0x11: flags8a 0x2000.
-// - Lying: flags8a 0x2000; then the push against the other bodies when a speed is chosen.
+// - The opponent in the paired state with the animation not past the player's byte +0x11: flags8a 0x2000,
+//   and nothing more (no push).
+// - Otherwise, lying: flags8a 0x2000; then the push against the other bodies when a speed is chosen.
 void state_move_step_auto(u32 ctx) {
     (void)ctx;  // the context block: self +0x08 (g_cur_wrestler), opponent +0x0C (g_cur_opponent)
     Wrestler *w = g_cur_wrestler;
@@ -540,10 +541,10 @@ u32 input_remap(s16 pad, u32 word, u32 button) {
     return button;
 }
 
-// N64 0x80149400: whether w's run along the ropes is clear of its opponent.
+// N64 0x80149400: whether w, on the cage wall, can move round to the side in its dir without meeting its opponent.
 // No Mercy: airborne_fall_step (0x800EE3B0). Not the same function: the pairing is wrong (this one neither
 // moves y nor reads fall_vy; it compares w with its opponent).
-// - Returns 0 when the opponent is at the ropes (flags40 0x80) on the side w is heading for (its ring_zone
+// - Returns 0 when the opponent is on the cage wall (flags40 0x80) on the side w is heading for (its ring_zone
 //   equals w's dir), within 101.6 in height, and the two side points along w's ring_zone
 //   (cage_wall_unfold_point, joint 1) are under 204 apart in x.
 // - Returns 1 otherwise.
@@ -571,6 +572,7 @@ s32 cage_wall_corner_clear(Wrestler *w) {
 // N64 0x800F4EC0: puts `w` in state `state` (low 16 bits): step, state_counter, state_flags and +0x0E cleared,
 // input_apron_dpad(w, 0, 0, 0, 0), then flags88 bit 0 off and 0x10 on, flags8c 0x10 off, +0x4C bit 0 off,
 // flags40 bit 0 on, flags8a 0x20 off. (The role of No Mercy's wrestler_set_state.)
+// No Mercy: wrestler_set_state (0x800EB5E0).
 void wrestler_set_state(Wrestler *w, s32 state) {
     w->state = (s16)state;
     w->state_step = 0;
@@ -578,7 +580,7 @@ void wrestler_set_state(Wrestler *w, s32 state) {
     w->state_flags = 0;
     w->state_timer = 0;
     input_apron_dpad(w, 0, 0, 0, 0);
-    // Stored in the asm's order (all read before the first store but flags88's second read).
+    // Stored in the asm's order (flags8a and flags88's second read come after the first store).
     w->flags88 = (u16)(w->flags88 & (u16)~flags88::RunAgain);
     w->flags8c = (u16)(w->flags8c & (u16)~flags8c::RunStrikeCamera);
     w->flags_f7 = (u16)(w->flags_f7 & (u16)~flags_f7::ShakingClimber);
@@ -603,7 +605,7 @@ void wrestler_set_state_now(Wrestler *w, s32 state) {
     w->flags88 &= (u16)~flags88::RunAgain;   // run again off
     w->flags8c &= (u16)~flags8c::RunStrikeCamera;   // No Mercy's RunStrikeCamera (0x10)
     w->flags_f7 &= (u16)~flags_f7::ShakingClimber;
-    w->flags40 |= flags40::Busy;  // ? No Mercy sets flags80 Busy (0x01) here; types.h calls +0x40 location
+    w->flags40 |= flags40::Busy;  // No Mercy's flags80 Busy (0x01)
     w->flags8a &= (u16)~flags8a::PushingDazed;   // No Mercy's PushingDazed (0x20)
     w->flags88 |= (flags88::StateSet | flags88::RunAgain);     // state set + run again
 }
@@ -650,13 +652,14 @@ void wrestler_set_state_free_now(Wrestler *w, s32 state) {
 }
 
 // N64 0x800F7BD8: 1 while play is stopped for everyone: when match flag byte 0x8016ED2A has 0x40, or
-// when A_RUNIN_FLAGS has 0x200 and any of the four records has its +0x02 halfword other than -1; else 0.
+// when A_RUNIN_FLAGS has 0x200 and any of the four slots is in use (roster_id not -1); else 0.
+// No Mercy: match_play_stopped (0x800ED9C4).
 s32 match_play_stopped() {
     if (mem_u8((A_MATCH_FLAGS + 0x1)) & match_flags1::MatchOver)  // match flag byte (No Mercy-like match flags at 0x8016ED2A)
         return 1;
     u16 runin = mem_u16(A_RUNIN_FLAGS) & runin_flags::Arrived;
     for (s16 i = 0; i < 4; i++) {
-        // ? the record's +0x02 halfword (lh, in _unk01): -1 when the slot is unused for this purpose
+        // roster_id: -1 when the slot is empty
         if (g_wrestlers[i].roster_id != -1 && runin != 0)
             return 1;
     }
@@ -669,7 +672,7 @@ s32 match_play_stopped() {
 // 0x80158A58. Returns 0 except mode 4.
 // - 0: drift 120, empty 300, special 600, finisher 600, finisher-0x08 300.
 // - 1: (none of flags_ee 0x0F) the mode timers re-armed (300 / 600 / 600 / 300); unless flags40 0x80, the drift
-//   counts down; at 0 it restarts at 120 and the spirit moves: -8 (to at least 1) while w is on the apron
+//   counts down; at 0 it restarts at 120 and the spirit moves: -8 (to at least 1) while w is on the floor
 //   (flags40 0x20) and `other` is not, else toward 50 (-1 above 50; +2 from 31 to 49; +3 below 31).
 // - 2: each mode set counts down its timer, the others re-armed: special ends at 0 (spirit 70) or below 100
 //   spirit; finisher (0x04, by 0x08 its timer) ends at 0 with spirit 60, clearing 0x0C / 0x04; empty ends at 0
@@ -677,6 +680,7 @@ s32 match_play_stopped() {
 // - 3: 60 off the special's timer, and the finisher's.
 // - 4: returns the finisher's timer (0x08: 0x80158A58, else 0x80158A50).
 // - 5: spirit 0, flags_ee 0x01, its timer 300.
+// No Mercy: spirit_update (0x8011D100).
 s32 spirit_update(Wrestler *w, Wrestler *other, s32 mode) {
     u32 slot_offset = 2u * (u32)(s32)(s8)w->slot;  // lbu, then (s8) x 2
     const u32 drift = 0x80158A38 + slot_offset, empty = 0x80158A40 + slot_offset,
@@ -800,6 +804,7 @@ s32 spirit_update(Wrestler *w, Wrestler *other, s32 mode) {
 
 // N64 0x8012B390: clears flags_f1 0x02 when flags_e9 has 0x02, flags_f1 has 0x02 and health_max (+0x12) is
 // below 248 (wrestler_update calls it on the wrestler being updated; No Mercy's run_in_fresh_clear).
+// No Mercy: run_in_fresh_clear (0x8011D7EC).
 void run_in_fresh_clear(Wrestler *w) {
     if (!(w->flags_e9 & flags_e9::RunIn))
         return;
@@ -816,6 +821,7 @@ void run_in_fresh_clear(Wrestler *w) {
 //   0x2000 and stops.
 // - Otherwise: sets flags8a 0x2000 when pose_lying, then (push_index != -1) pushes the wrestler apart from the
 //   others with the scale from the f32 table at 0x8014E680 (mask 0, exclude -1, mode 1).
+// No Mercy: state_move_step (0x8012C244).
 void state_move_step(u32 ctx, s32 opp_state, s32 push_index, s32 step_mask) {
     (void)ctx;  // only its +0x08 / +0x0C (g_cur_wrestler / g_cur_opponent) are read
     s16 step = g_cur_wrestler->state_step;
@@ -842,6 +848,7 @@ void state_move_step(u32 ctx, s32 opp_state, s32 push_index, s32 step_mask) {
 // N64 0x801433AC: the out-of-place clock (wrestler_update, each frame): while tag_place_flags 0x01, counts the slot's
 // frames (u16 at 0x80166D60 + 2 * slot) and sets tag_place_flags 0x02 once past the limit (s16 table 0x8014EF68 by
 // the s8 at 0x800B1360); otherwise clears 0x02 and the count.
+// No Mercy: out_of_place_timer (0x80137F24).
 void out_of_place_timer(Wrestler *w) {
     u8 flags = w->tag_place_flags;
     if (flags & tag_place_flags::OutOfPlace) {
@@ -860,6 +867,7 @@ void out_of_place_timer(Wrestler *w) {
 
 // N64 0x8014A89C: with Z in `buttons` and flags_ee 0x04 set: clears flags_ee 0x04 and sets spirit to 50.
 // No caller in the overlay's direct calls (perhaps reached through a pointer, or unused).
+// No Mercy: finisher_mode_end (0x8013F7F0).
 void finisher_mode_end(Wrestler *w, u16 buttons) {
     if (!(buttons & btn::Z))
         return;

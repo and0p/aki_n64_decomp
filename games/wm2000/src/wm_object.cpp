@@ -8,7 +8,7 @@ namespace wm2000 {
 // 0x80166D90), but only while more slots are free than wrestlers have +0x02 == -1; otherwise -1.
 // No Mercy: object_free_slot (0x801409B8). Different:
 // - Four 48-byte object records (No Mercy six of 180 bytes).
-// - No ringside-table / arena reservation of slots 4 and 5; instead it counts the wrestlers whose s16 +0x02
+// - No slots 4 and 5 kept for the ring steps / arena 24 boxes; instead it counts the wrestlers whose s16 +0x02
 //   is not -1 (n) and the free slots (f), and returns the first free slot only when f > 4 - n.
 s8 object_free_slot() {
     s16 busy = 0;  // wrestlers with +0x02 != -1
@@ -31,7 +31,7 @@ s8 object_free_slot() {
 }
 
 // N64 0x800F42B0: state 0x95, taking a weapon from the crowd: the handler only passes the context block (0x801588F0)
-// to its worker (0x8014C36C, still state_95_crowd_weapon_grab_body).
+// to its worker (0x8014C36C, state_95_crowd_weapon_grab_body).
 // No Mercy: state_8A_crowd_weapon_grab (0x8014310C). The body is not here: it is the worker 0x8014C36C.
 void state_95_crowd_weapon_grab() {
     state_95_crowd_weapon_grab_body(A_CUR_SLOT);  // the context block at 0x801588F0
@@ -170,6 +170,7 @@ void objects_draw_mtx_store(u32 addr, const f32 *m) {
 // - Else with a special (attrs +9) on an 80% roll (chance_check 800) the table at 0x8014F28D by attrs +9.
 // - Else one of 8 from the table at 0x8014F27D (rand_pool_next % 8).
 // - A kind below 17 also sets flags_ef 0x02; how 0x02 copies the kind to +1.
+// No Mercy: weapon_pick_type (0x80140694).
 s32 weapon_pick_type(Wrestler *w, s32 how) {
     if ((how & 0x4) && mem_s8(w->attrs + 8) == 0)
         return 0;
@@ -180,7 +181,7 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
     mem_w8(A_HELD_OBJECT + (u32)(s32)w->slot, (u8)slot);  // the slot's held object
     u8 kind;
     if (how & 0x4) {
-        kind = mem_u8(0x8014F25F + (u32)(2 * (s32)mem_s8(w->attrs + 8)));  // the place's kind (No Mercy 0x8014E05B)
+        kind = mem_u8(0x8014F25F + (u32)(2 * (s32)mem_s8(w->attrs + 8)));  // its own weapon's kind (NM 0x8014E05B)
     } else if (mem_s8(w->attrs + 9) != 0 && (s8)chance_check(800) != 0) {
         kind = mem_u8(0x8014F28D + (u32)(2 * (s32)mem_s8(w->attrs + 9)));  // the wrestler's special
     } else {
@@ -201,6 +202,7 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
 // N64 0x8014BC98: w drops its held weapon (flags_ef 0x01; No Mercy's weapon_release): flags_ef 0x03 off, the
 // object loose (holder -1, posed in place by object_model_update), then falling (flags +3 0x01; 0x09 when w
 // is at flags40 0x08, to the ring's floor).
+// No Mercy: weapon_release (0x80141880).
 void weapon_release(Wrestler *w) {
     u8 weapon_flags = w->flags_ef;
     if (!(weapon_flags & flags_ef::HoldingWeapon))
@@ -221,7 +223,8 @@ void weapon_release(Wrestler *w) {
 // 92 bytes an object: the s8 count at +1, 12-byte points from +0x2C, x negated) the nearest to and farthest
 // from w's point_120 (vec_xz_offset's distance) give the midpoint in `out`. Returns half the distance
 // between those two (the reach).
-f32 weapon_tip_point(Wrestler *w, Vec3 *out) {
+// No Mercy: weapon_mid_point (0x80142730).
+f32 weapon_mid_point(Wrestler *w, Vec3 *out) {
     s32 object = mem_s8(A_HELD_OBJECT + (u32)(s32)w->slot);  // the slot's held object
     u32 model = A_OBJ_MODELS + (u32)(92 * object);
     f32 near_dist = 1000.0f;
@@ -254,11 +257,12 @@ f32 weapon_tip_point(Wrestler *w, Vec3 *out) {
 // N64 0x8014C36C: state 0x95's worker (takes the context block 0x801588F0): taking a weapon from the crowd.
 // - Step 0: flags40 0x01; any held weapon dropped (weapon_release); the stand set's 1 (anim_pick 1, mode 2)
 //   and the scripted slide (pair_scripted_place); step + 1, then on into step 1.
-// - Step 1: flags40 0x01; when the slide ends, the grab 6205 (mode 2) and, with a crowd weapon (attrs +6)
+// - Step 1: flags40 0x01; when the slide ends, the grab 6205 (mode 2) and, with weapon luck (attrs +6)
 //   and the chance (chance_roll 10), the weapon (weapon_pick_type 1); step + 1.
 // - Step 2: at the animation's end, with a weapon its kind +0 copied to +1 and 6207 (6208 with flags_ef
 //   0x02), else 6206 (mode 1); step + 1.
 // - Step 3: at the animation's end anim_end_apply and stand (0x01).
+// No Mercy: state_8A_crowd_weapon_grab (0x8014310C).
 void state_95_crowd_weapon_grab_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     switch (w->state_step) {
@@ -307,6 +311,7 @@ void state_95_crowd_weapon_grab_body(u32 ctx) {
 
 // N64 0x8014B678: empties the four 48-byte object records at 0x80166D90: kind bytes +0 / +1 and the
 // holder +2 -1, flags +3 0, the position (+4 / +8 / +0xC) and the four angle words (+0x10 .. +0x1C) 0.
+// No Mercy: objects_match_init (0x8014012C). Medium confidence.
 void objects_clear_all() {
     for (s16 i = 0; i < 4; i++) {
         u32 obj = A_OBJECTS + 48u * (u32)(s32)i;
@@ -328,7 +333,8 @@ void objects_clear_all() {
 // - 0x01 (dropped): falls 10 a frame; below the floor (90 with 0x08, the ring; else 0) it is gone (kind,
 //   holder -1, flags 0).
 // - 0x02 / 0x04 (thrown): moves along the angle +0x1C by the speed +0x20 (vec_from_angle), up by +0x28;
-//   the speed changes by +0x24 and the rise by +0x2C, each kept above 1.0.
+//   the speed changes by +0x24 and the rise by +0x2C, each kept at 1.0 or more.
+// No Mercy: objects_update (0x80140A84).
 void objects_update() {
     for (s16 i = 0; i < 4; i++) {
         u32 obj = A_OBJECTS + 48u * (u32)(s32)i;
@@ -390,6 +396,7 @@ void object_model_update_at(s32 obj, s32 holder, s32 type, u32 io) {
 //   (kind, holder -1, flags 0).
 // - Then each is posed for its holder (+2) as its kind +1 (object_model_update with the record's position
 //   and angles).
+// No Mercy: objects_cleanup (0x80142620).
 void objects_cleanup() {
     for (s16 i = 0; i < 4; i++) {
         u32 obj = A_OBJECTS + 48u * (u32)(s32)i;

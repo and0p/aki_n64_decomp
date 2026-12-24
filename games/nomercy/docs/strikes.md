@@ -194,7 +194,7 @@ kick-catch follow-ups. With no input the caught wrestler reverses: the two swap 
 
 ## Dives: state 0x79 (`state_79_dive`, first pass 2026-11-02)
 
-From the turnbuckle perch (0x0A) or the ladder (0xB8); the apron's aerial moves (0x73-0x77) have their own
+From the turnbuckle perch (0x0A) or the ladder (0xB8); the aerial moves off the ropes and the apron (0x73-0x77) have their own
 states and share the helpers:
 
 - `dive_aim` picks the landing point against the arena geometry (segment tests; `dive_aim_target` is

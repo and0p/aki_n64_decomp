@@ -5,7 +5,7 @@
 
 namespace wm2000 {
 
-// N64 0x8001AF10: loads arena 4's extra textures and builds its six 4-part scenery objects (called from ring_build
+// N64 0x8001AF10: loads arena 4's extra palettes and builds its six 4-part scenery objects (called from ring_build
 // for ring index 4).
 // - 2 x 4 files: file id = u16 entry j (+16) of the record that the word table 0x80047BF0[i] points to; each is
 //   looked up (file_lookup), a buffer of its size allocated (heap_alloc, stored at 0x8007CE60 + 16 i + 4 j) and read
@@ -13,8 +13,8 @@ namespace wm2000 {
 //   (tlut_greyscale).
 // - 6 scenery objects: part tables 0x8007B870 + 936 k, files 0x8004773C, palettes 0x80047744 whose fourth entry
 //   (0x8004774A) is set to 1689 + 2 k first, 4 parts; display lists to 0x8007B850 + 4 k.
-// No Mercy: arena_prop_build (0x8001D8EC). Pairing doubtful: No Mercy builds one prop object on a node pair at
-// z 1500; this builds no nodes, loads 8 files into heap buffers and makes six 4-part scenery objects.
+// No Mercy: no counterpart known. arena_prop_build (0x8001D8EC) is another function: it builds one prop object on a
+// node pair at z 1500; this builds no nodes, loads 8 files into heap buffers and makes six 4-part scenery objects.
 void ring4_props_build() {
     for (u32 i = 0; i < 2; i++) {
         const u32 rec = mem_u32(0x80047BF0 + 4u * i);  // u32[2]: records whose u16[4] at +16 are file ids

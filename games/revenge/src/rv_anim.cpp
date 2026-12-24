@@ -164,14 +164,14 @@ void anim_player_set(u8 *player, s16 anim) {
 
 // N64 0x800D4270: forgets the current animation (anim_id = -1), so the next wrestler_set_anim starts its
 // animation even when it is the same one.
+// No Mercy: wrestler_anim_invalidate (0x8012F83C).
 void wrestler_anim_invalidate(Wrestler *w) {
     w->anim_id = -1;
 }
 
-// N64 0x800D43DC: poses all four wrestlers' models for this frame and advances their animations (the
-// name, from World Tour's match, does not describe it).
+// N64 0x800D43DC: poses all four wrestlers' models for this frame and advances their animations.
 // - A slot whose +0x02 is -1 (no wrestler in it) is skipped.
-// - The head-look lean (s32 x3 per slot at 0x800EB688) is updated by head_look_update; model_animate gets
+// - The head-look lean (f32 x3 per slot at 0x800EB688) is updated by head_look_update; model_animate gets
 //   its N64 address when head_look_update returns non-zero (low byte), else 0.
 // - Animation ended (anim_frames_left <= 0): without anim_player byte +0x36D, the last frame is posed again
 //   and nothing advances; with it, the animation restarts (anim_id -1, then wrestler_set_anim with the

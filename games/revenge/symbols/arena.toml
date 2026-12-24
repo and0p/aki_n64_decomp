@@ -2,10 +2,10 @@
 
 [[func]]
 addr = 0x8000E920
-name = "arena_build"
-desc = "Builds the ring of arena 0-5 (stored at 0x80059D82, out of range -> 0): the ring, side and second scenery objects, node 0 (kind 6) for the ring, four sides of three kind-3 parts each turned 90 degrees about y plus side-object and second-object nodes, stores the node count (21), updates the node tree and calls arena_crowd_build. Like No Mercy's ring_build without cage, prize, backstage or arena-30 cases; the first argument is never read."
+name = "ring_build"
+desc = "Builds the ring of arena 0-5 (stored at 0x80059D82, out of range -> 0): the ring, side and second scenery objects, node 0 (kind 6) for the ring, four sides of three kind-3 parts each turned 90 degrees about y plus side-object and second-object nodes, stores the node count plus one (20 + 1 = 21), updates the node tree and calls arena_crowd_build. Like No Mercy's ring_build without cage, prize, backstage or arena-30 cases; the first argument is never read."
 status = "likely"
-proto = "void arena_build(s16 count, u8 arena)"
+proto = "void ring_build(s16 count, u8 arena)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_main_model_tex.cpp"
 decompiled = "full"

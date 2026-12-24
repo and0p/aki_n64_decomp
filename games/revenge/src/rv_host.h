@@ -57,7 +57,7 @@ extern u32 g_match_type;
 extern u32 g_match_rules;
 
 // The address of a stand-in for the calling function's `frame`-byte N64 stack frame, for decompiled code that keeps
-// buffers in its own frame (rom_dma's message queue). Host layer; not defined yet (No Mercy's is an
+// buffers in its own frame (rom_dma's message queue). Host layer; a stub that stops (No Mercy's is the same
 // undecompiled stub, nm_main_undecompiled.cpp).
 u32 cur_frame_sp(u32 frame);
 

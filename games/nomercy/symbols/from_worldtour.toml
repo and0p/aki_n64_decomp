@@ -103,7 +103,6 @@ name = "tlut_channel_to_ia16"
 proto = "void tlut_channel_to_ia16(u32 tlut, u8 channel)"
 desc = "Converts a 16-entry RGBA5551 palette in place to IA16 from one channel (0 red, 1 green, else blue): intensity c + 7, alpha 255 - (255 - c)^2 / 256, 0 for c = 0. Makes HUD font and effect textures tintable."
 status = "likely"
-pair = { game = "worldtour", addr = 0x8009290C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["earlier_game"]
 notes = "Renamed from hud_tint_text (2026-12-09): the old name did not match the code."
 decomp = "games/nomercy/src/nm_main_anim_setup.cpp"
@@ -395,12 +394,13 @@ validated = "recording"
 
 [[func]]
 addr = 0x8011723C
-name = "tag_partner_takes_over"
-proto = "s32 tag_partner_takes_over(s32 slot)"
-desc = "Read for the decompilation and trace-checked (singles) 2026-11-02 (games/nomercy/src/nm_frame.cpp): marks the slot out (end_flags 0x01) and says whether its fall ends the match: 1 in the 0x3B000 match types; 0 outside tag / handicap (0x4000) (so a singles pin only records the fall, match_end_start is not called); in a tag match 1 when slot 0 loses under rules 0x100000 or type 0x400000; with type 0x4000000 0 unless three slots have flags_f1 0x04 and this one too, then 1 when fewer than two slots are still in (out but fresh, or run-ins, count as in); otherwise 0 while entrants are left (0x80159214 < 0x80159210), else 1 when fewer than two are in. As World Tour tag_partner_takes_over (0x800B1FFC), matched by call graph (score 1.04). World Tour: Makes idx^1 LEGAL and swaps the CPU flags of the pair, so a human whose wrestler is eliminated controls the partner."
+name = "wrestler_out_ends_match"
+proto = "s32 wrestler_out_ends_match(s32 slot)"
+desc = "Read for the decompilation and trace-checked (singles) 2026-11-02 (games/nomercy/src/nm_frame.cpp): marks the slot out (end_flags 0x01) and says whether its fall ends the match: 1 in the 0x3B000 match types; 0 outside tag / handicap (0x4000) (so a singles pin only records the fall, match_end_start is not called); in a tag match 1 when slot 0 loses under rules 0x100000 or type 0x400000; with type 0x4000000 0 unless three slots have flags_f1 0x04 and this one too, then 1 when fewer than two slots are still in (out but fresh, or run-ins, count as in); otherwise 0 while entrants are left (0x80159214 < 0x80159210), else 1 when fewer than two are in. As World Tour wrestler_out_ends_match (0x800B31F8), matched by hand against both games' code."
 status = "confirmed"
-pair = { game = "worldtour", addr = 0x800B1FFC, method = "call graph (score 1.04)", status = "confirmed" }
+pair = { game = "worldtour", addr = 0x800B31F8, method = "hand against both games' code", status = "confirmed" }
 name_basis = ["recording", "earlier_game"]
+notes = "Renamed from tag_partner_takes_over (2026-12-23): it marks a wrestler out and says whether that ends the match; it hands nothing over."
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
 validated = "recording"

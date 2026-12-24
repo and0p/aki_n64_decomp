@@ -47,7 +47,7 @@ void hud_count_hide() {
 // N64 0x800EE7E8: shows pin count 1-3: its sound, the number (white) and its shadow (red, alpha 0); then shows
 // caption 1 (the pin count). Nothing at all while the match HUD is held (0x8016C010).
 // No Mercy: hud_count_show (0x800E01A4). Every path past the 0x8016C010 check, a count outside 1-3 and a count
-// already shown included, ends with ref_count_reset(1, 0) (the caption); No Mercy returns without it.
+// already shown included, ends with hud_caption_show(1, 0) (the caption); No Mercy returns without it.
 void hud_count_show(s16 count) {
     if (mem_s16(A_RESULT_SHOWN))  // the HUD held (No Mercy 0x801594D0)
         return;
@@ -67,7 +67,7 @@ void hud_count_show(s16 count) {
             hud_text(A_HUD_PIN_SHADOW_NODE, A_HUD_PIN_SHADOW_SPRITES_BY_COUNT + 52 * (s32)mem_s16(A_HUD_PIN_COUNT), &style);
         }
     }
-    ref_count_reset(hud_caption::PinCount, 0);  // caption 1: the pin count
+    hud_caption_show(hud_caption::PinCount, 0);  // caption 1: the pin count
 }
 
 // N64 0x800EEE7C: hides the count-out digits (both pairs of nodes, flag 0x80; the digits shown set to -1), unless the
@@ -75,7 +75,7 @@ void hud_count_show(s16 count) {
 // on screen is the count-out one (6), clears it.
 // No Mercy: hud_countout_hide (0x800E0F14). Adds the caption check and hud_caption_clear call at the end (after the
 // count is cleared, on every path).
-void hud_countout_show() {
+void hud_countout_hide() {
     s32 end = mem_s8(A_COUNTOUT_OPTION) == countout::Twenty ? 20 : 10;  // the count-out length rule (No Mercy 0x800A9462)
     if (mem_s16(A_CO_COUNT) < end) {               // the count shown (No Mercy 0x80154622)
         for (u32 i = 0; i < 2; i++) {
@@ -98,7 +98,7 @@ void hud_countout_show() {
 // - Then one large digit under 10, or two (white, shadow red; alpha 0).
 // - Then shows caption 6 (the count-out).
 // No Mercy: hud_countout_number (0x800E0FB4). Every path past the 0x8016C010 check, a count outside 1-20 included,
-// ends with ref_count_reset(6, 0) (the caption); No Mercy returns without it.
+// ends with hud_caption_show(6, 0) (the caption); No Mercy returns without it.
 void hud_countout_number(s16 n) {
     if (mem_s16(A_RESULT_SHOWN))  // the HUD held
         return;
@@ -151,7 +151,7 @@ void hud_countout_number(s16 n) {
             }
         }
     }
-    ref_count_reset(hud_caption::CountOut, 0);  // caption 6: the count-out
+    hud_caption_show(hud_caption::CountOut, 0);  // caption 6: the count-out
 }
 
 // N64 0x800EF294: the message for a fall by its cause bits. Nothing while the HUD is already held.
@@ -162,7 +162,7 @@ void hud_countout_number(s16 n) {
 // - The cause bits and kinds differ (No Mercy 0x8000: 4, 0x20000: 7, 0x680000: 2, 0x100000: 5, 0x1000: 6 with
 //   delay 0, 0x4000: 0, 0x2000: 1, 0x10000: 3; here 0x4000: 4, 0xD0000: 2, 0x20000: 5, 0x800: 6 with delay 0,
 //   0x2000: 0, 0x1000: 1, 0x8000: 3).
-// - Here each case also shows a caption through ref_count_reset (none when no bit matched).
+// - Here each case also shows a caption through hud_caption_show (none when no bit matched).
 // - No Mercy's tail (on result word 0x800A10EC bit 0x400: the 0x1000 fixup, hud_message_show with g_match_rules
 //   0x100000, then hold the HUD) is replaced by one test of 0x8009D5DC bit 0x100000 that holds the HUD; there is no
 //   hud_message_show call.
@@ -195,7 +195,7 @@ void hud_result_message(u32 cause) {
         caption = hud_caption::OtherFall;
     }
     if ((s16)caption >= 0)
-        ref_count_reset((s16)caption, 0);
+        hud_caption_show((s16)caption, 0);
     if (mem_u32(A_RESULT_CAUSE) & result_cause::MatchOver) {  // the match is over
         mem_w16(A_RESULT_SHOWN, 1);  // hold the HUD
         mem_w16(A_PLAY_LOCK, 1);
@@ -242,18 +242,18 @@ u16 wrestlers_status_bits() {
 }
 
 // N64 0x80128580: whether wrestler `slot`'s health reads low (1) or not (0), for the camera.
-// - In state 0x4C (No Mercy's ground hold, by the pairing): the region the opponent's move works on (its MoveRecord
+// - In state 0x4C (held in a ground hold): the region the opponent's move works on (its MoveRecord
 //   byte +0x0C as the index into the f32 array at +0x2A4) below 10.0 (double compare, constant 0x80157040).
 // - Otherwise: wrestler_health_eff below 25.
 // No Mercy: wrestler_health_low (0x801161E8). The state tested is 0x4C (No Mercy 0x49); the region array is at +0x2A4.
 s32 wrestler_health_low(s32 slot) {
     Wrestler *w = &g_wrestlers[slot];
-    if (w->state == state::GroundHoldDefender) {  // ? the ground hold (No Mercy's GroundHoldDefender, 0x49); not checked here
+    if (w->state == state::GroundHoldDefender) {  // held in a ground hold (No Mercy 0x49)
         s32 o = w->opponent;
         if ((u32)o >= 4)
             VP_UNDECOMPILED("wrestler_health_low: opponent slot outside 0..3 (the original does not check)");
         const Wrestler *attacker = &g_wrestlers[o];
-        s32 region = mem_s8(attacker->move + 0x0C);  // lb: MoveRecord.hit_kind, the region; the original does not check it
+        s32 region = mem_s8(attacker->move + 0x0C);  // lb: the region hit; the original does not check it
         if (region < 0 || region > 4)
             VP_UNDECOMPILED("wrestler_health_low: region index outside 0..4 (the original reads past the array)");
         return ((f64)wf<f32>(w, 0x2A4 + 4 * region) < 10.0) ? 1 : 0;  // cvt.d.s, c.lt.d
@@ -291,7 +291,8 @@ s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
 }
 
 // N64 0x800EE37C: draws the match clock (up to 60 minutes).
-// - First, a timed event table: at 0:00 its cursors (0x80152030 / 0x80152031 / 0x80152032) are reset; unless rules
+// - First, a timed event table: at 0:00 its cursors (0x80152030 / 0x80152031) are reset, and the unused halfword
+//   0x80152032 (element 0 of the pin count sounds) cleared; unless rules
 //   0x10000, 0x8016C010 or the HUD is hidden, when the clock reaches the next entry's time (minutes / seconds tables
 //   by 0x8009C1C0) the entry's value is started in 0x8015B7CC (step 0x8015B7CE = 0; hud_counts_tick draws it).
 // - At 0:00 (after the clamp to 60:00) with 0x8015B7D2 zero and 0x8015B7D4 non-zero, the message refresh
@@ -311,9 +312,12 @@ void hud_clock_draw(s16 seconds, s16 minutes) {
         mem_w16(A_PIN_COUNT_SFX, 0);
     }
     if (!(g_match_rules & match_rules::PointRule) && mem_s16(A_RESULT_SHOWN) == 0 && !match_hud_hidden()) {
-        // ? A table of timed events, chosen by the s8 0x8009C1C0 (No Mercy has none): per set, s8 lists of the value
-        // to start (0x80151CB0[set]), its minute (0x80151D94[set]) and second (0x80151E00[set]), and its length
-        // (s8 0x80151CF0[set]). The value and second lists are indexed by 0x80152030, the minute list by 0x80152031.
+        // A table of timed events, chosen by the time-limit option 0x8009C1C0 (No Mercy has none): per option, s8
+        // lists of the event to start (0x80151CB0[set], -1 ends it), its minute (0x80151D94[set]) and second
+        // (0x80151E00[set]). The event and second lists are indexed by 0x80152030, the minute list by 0x80152031.
+        // Events 4-14 come at 5, 10, ... 55 minutes; 0-3 at 5:00, 1:00, 0:30 and 0:10 before the limit. Limits 3-12
+        // share one list: 4-13 at entries 0-9, then 0-3 at 10-13; s8 0x80151CF0[set] is how many of 4-13 are used
+        // (0 for limit 12, which uses all ten).
         s32 set = mem_s8(A_TIME_LIMIT);
         s32 entry = mem_s8(0x80152030);
         s32 value = mem_s8(mem_u32(0x80151CB0 + 4 * set) + entry);
@@ -326,7 +330,7 @@ void hud_clock_draw(s16 seconds, s16 minutes) {
                 mem_w16(A_CLOCK_EVENT_STEP, 0);           // its step
                 mem_w8(0x80152030, (u8)(entry + 1));
                 if ((s8)(entry + 1) == mem_s8(0x80151CF0 + set))
-                    mem_w8(0x80152030, 10);  // ? past the last entry
+                    mem_w8(0x80152030, 10);  // on to the time-left events
             }
         }
     }
@@ -495,7 +499,7 @@ void hud_screen_node(u32 node) {
     node_attach_display(node, 0);
     draw_list_add_unique(node);
     f32 proj[16], view[16], product[16];
-    mtx_mul4(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+    mtx_ortho(proj, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
     mtx_mul(view, proj, product);  // the original writes the product straight into the node's matrix (node + 156)
     for (u32 i = 0; i < 16; i++)
@@ -519,8 +523,8 @@ void hud_sprite_bind(u32 sprite, u32 rec) {
 
 // N64 0x800EF834: caption 8, then queues the message whose script pointer is the word at 0x80151BD4 (sprite base 0),
 // unless a message is playing (0x8015D780) or the match HUD is hidden.
-void hud_submission_message() {
-    ref_count_reset(hud_caption::RopeBreak, 0);
+void hud_rope_break_message() {
+    hud_caption_show(hud_caption::RopeBreak, 0);
     if (mem_u32(A_MSG_PTR) != 0)
         return;
     if (match_hud_hidden())
@@ -534,7 +538,7 @@ void hud_submission_message() {
 // N64 0x800EF898: caption 2, then queues the message whose script pointer is the word at 0x80151BD8 (sprite base 0),
 // unless a message is playing (0x8015D780) or the match HUD is hidden.
 void hud_near_fall_message() {
-    ref_count_reset(hud_caption::NearFall, 0);
+    hud_caption_show(hud_caption::NearFall, 0);
     if (mem_u32(A_MSG_PTR) != 0)
         return;
     if (match_hud_hidden())
@@ -602,19 +606,19 @@ void hud_slot_name_text(s16 slot, s16 id) {
 
 // N64 0x800EF8FC: caption 1 (the pin count's).
 void hud_caption_pin_count() {
-    ref_count_reset(hud_caption::PinCount, 0);
+    hud_caption_show(hud_caption::PinCount, 0);
 }
 
 // N64 0x800EF91C: caption 6 (the count-out's).
 void hud_caption_count_out() {
-    ref_count_reset(hud_caption::CountOut, 0);
+    hud_caption_show(hud_caption::CountOut, 0);
 }
 
 // N64 0x800EF93C: caption 6 (the count-out's), then, unless a message is playing (0x8015D780) or the match HUD is
 // hidden, queues a message: for n = 0 the script the word at 0x80151BDC points to (sprite base 0), otherwise the one
 // at 0x80151BE8 with sprite base (n - 1) * 4.
 void hud_points_message_kind1(s16 n) {
-    ref_count_reset(hud_caption::CountOut, 0);
+    hud_caption_show(hud_caption::CountOut, 0);
     if (n == 0) {
         if (mem_u32(A_MSG_PTR) != 0)
             return;
@@ -637,11 +641,11 @@ void hud_points_message_kind1(s16 n) {
     }
 }
 
-// N64 0x800EFA0C: shows a HUD message. First ref_count_reset(8, 0); then, when no message is playing (0x8015D780 is
+// N64 0x800EFA0C: shows a HUD message. First hud_caption_show(8, 0); then, when no message is playing (0x8015D780 is
 // 0) and the HUD is not hidden, starts the message script from the pointer at 0x80151BE0 (n 0) or 0x80151BEC (n != 0),
 // with the script's texture offset 0x8015D784 at 0 (n 0) or (n - 1) x 4.
 void hud_points_message_kind2(s16 n) {
-    ref_count_reset(hud_caption::RopeBreak, 0);
+    hud_caption_show(hud_caption::RopeBreak, 0);
     if (n == 0) {
         if (mem_u32(A_MSG_PTR) != 0)  // a message already playing (No Mercy's A_MSG_PTR): the first one wins
             return;
@@ -663,11 +667,12 @@ void hud_points_message_kind2(s16 n) {
     }
 }
 
-// N64 0x800EFADC: as hud_points_message_kind2 with the other pair of scripts: ref_count_reset(8, 0), then, when no message is
+// N64 0x800EFADC: as hud_points_message_kind2 with the other pair of scripts: hud_caption_show(8, 0), then, when no
+// message is
 // playing and the HUD is not hidden, the script from the pointer at 0x80151BE4 (n 0) or 0x80151BF0 (n != 0), with
 // 0x8015D784 at 0 or (n - 1) x 4.
 void hud_points_message_kind0(s16 n) {
-    ref_count_reset(hud_caption::RopeBreak, 0);
+    hud_caption_show(hud_caption::RopeBreak, 0);
     if (n == 0) {
         if (mem_u32(A_MSG_PTR) != 0)
             return;
@@ -702,7 +707,7 @@ void hud_caption_clear() {
 // 0x8015B7D2.
 void point_rule_caption(s16 kind) {
     if (kind != 2)
-        ref_count_reset(hud_caption::Start, mem_s16(A_MSG_REFRESH_VALUE));
+        hud_caption_show(hud_caption::Start, mem_s16(A_MSG_REFRESH_VALUE));
 }
 
 // N64 0x800FBEF8: under rule 0x10000, unless the byte at 0x80175791 has 0x0C: a pending flags8c

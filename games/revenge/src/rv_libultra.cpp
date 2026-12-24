@@ -38,8 +38,8 @@ s32 func_80013D58(u32 handle) {
 }
 
 // 0x80013F7C.
-s32 audio_sfx_start(s32 handle, s32 vol) {
-    RV_UNDECOMPILED("audio_sfx_start: library 0x80013F7C");
+s32 sfx_reverb_set(s32 handle, s32 vol) {
+    RV_UNDECOMPILED("sfx_reverb_set: library 0x80013F7C");
     return 0;
 }
 

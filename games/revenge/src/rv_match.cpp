@@ -87,7 +87,7 @@ void match_setup() {
         wrestler_model_load(slot, (s16)name, mem_u8(profile + 37), mem_u8(profile + 36), mem_s8(profile + 38),
                             mem_s8(profile + 39), mem_s8(profile + 40));
         u32 nodes = A_MODEL_NODES + 5060 * i;
-        camera_floor_snap(nodes, A_SLOT_POINTS + 20 * i);
+        node_floor_place(nodes, A_SLOT_POINTS + 20 * i);
         node_tree_update(nodes);  // No Mercy's node_tree_update
         wrestler_model_update(slot, 90.0f, 0.0f);
         mem_w8(A_SLOT_LOW_HEALTH + i, 0);  // the slot's byte (No Mercy's A_SLOT_LOW_HEALTH)
@@ -99,7 +99,8 @@ void match_setup() {
     fade_quad_build(A_FADE_NODE, 255, 255, 255, mem_u8(A_FADE_ALPHA + 1));
     node_tree_update(A_FADE_NODE);  // No Mercy's node_tree_update
     rumble_patterns_clear();
-    match_hud_init();  // No Mercy's hud_init; the original passes the low byte of A_WRESTLER_COUNT, which the callee never reads
+    // No Mercy's hud_init; the original passes the low byte of A_WRESTLER_COUNT, which the callee never reads
+    match_hud_init();
     text_layer_build();
 }
 
@@ -107,12 +108,12 @@ void match_setup() {
 // No Mercy: match_draw (0x800E1E60).
 // - No HUD-hidden byte written; camera records 12 bytes apart.
 // - The "arena tick" is crowd_animate, run only on every 16th frame while not paused.
-// - No ramp lift (the model is always posed with 0).
-// - ropes_tick then objects_draw stand where objects_draw is; no scene_depth_update / scene_draw.
+// - No ramp lift (the shadows are always placed with lift 0).
+// - ropes_tick then objects_draw stand where objects_draw is; no scene_depth_update / hand_meshes_update.
 // - gfx_sync comes before wrestler_models_load_tick.
 // - The camera, the view build for this frame's camera record (the view angle in radians, eye and target),
 //   barrier_update; crowd_animate on running frames with frame & 15 == 0.
-// - Per slot with a roster entry: its shadow nodes, its model, and the light on one of them, rotating with the
+// - Per slot with a roster entry: its nodes' draw modes, its shadows, and the light on one of them, rotating with the
 //   frame count (frame % count == the slot's place among the present ones).
 // - Unless paused: ropes and weapons, when the HUD is not hidden or a replay shows a new frame.
 // - Rumble, scene_depth_sort(1), the HUD, the results page, gfx_sync, the model loading step; flips the camera
@@ -137,7 +138,8 @@ void match_draw(s32 paused) {
         wrestler_node_modes_pick(slot);
         wrestler_model_update(slot, 90.0f, 0.0f);
         // divu: the frame count and the slot count (sign-extended s16) divide unsigned.
-        // The original runs `break 7` (a trap) when the count is 0, as RV_REMU does; match_setup counts this slot, so it is not 0 here.
+        // The original runs `break 7` (a trap) when the count is 0, as RV_REMU does; match_setup counts this slot, so
+        // it is not 0 here.
         u32 count = (u32)(s32)mem_s16(A_WRESTLER_COUNT);
         if (RV_REMU(mem_u32(0x800E2FAC), count) == present)
             light_set(A_MODEL_NODES + 5060 * i, A_MATCH_LIGHT_POS, mem_u8(0x800E2FA6), mem_u8(0x800E2FA7));
@@ -152,7 +154,7 @@ void match_draw(s32 paused) {
     rumble_patterns_update((s16)(paused | mem_u16(A_RESULT_SHOWN)));
     scene_depth_sort(1);  // No Mercy's scene_nodes_sort(1) in this place
     hud_draw_all(pause_state);
-    results_page_draw();
+    text_layer_draw();
     gfx_sync(A_CAMS + (u32)mem_s32(0x800E2FA8) * 12);
     wrestler_models_load_tick();
     mem_w32(0x800E2FA8, mem_u32(0x800E2FA8) ^ 1);
@@ -177,7 +179,8 @@ void match_free() {
     ropes_free();  // a0 is not set; Revenge's 0x80011264 ignores it (heap_free of four 220-byte records' +12/+16)
     anim_system_free();   // No Mercy's anim_system_free in this place
     hud_free_nodes();
-    match_texts_free();  // a0 is not set; Revenge's 0x800984C8 ignores it (frees 0x800EB18C[3] and match texts; No Mercy's match_texts_free)
+    // a0 is not set; Revenge's 0x800984C8 ignores it (frees 0x800EB18C[3] and match texts; No Mercy's match_texts_free)
+    match_texts_free();
     mem_w16(A_TLUT_GREYSCALE, 0);
 }
 
@@ -227,7 +230,8 @@ void rng_seed_match(s32 skip) {
 //   0x8006E440 is cleared while the HUD is hidden, the track becomes 0 (end timer running) or 15 / 0 (HUD hidden /
 //   shown) and the fade 8 (from 30).
 // - Tear-down: an end timer still set clears the result cause; rumble_reset(1), pads_read(0), crowd_loop_stop(0),
-//   audio_voices_set(1, 1), gfx_sync_reset twice, match_hud_free, match_free.
+//   audio_voices_set(1, 1), gfx_sync_reset twice, pause_menu_free, match_free.
+// No Mercy: match_run (0x800D9990).
 void match_run() {
     s16 opening_fade = 1;   // the opening fade-out still runs
     s32 music_track = 0;
@@ -282,7 +286,8 @@ void match_run() {
                         pause_pad = (s16)(i + 1);
                 }
             }
-        } else if (mem_u16(A_PAD_PRESSED + 12u * (u32)(s32)(pause_pad - 1)) & (btn::B | btn::Start)) {  // B or Start: unpause
+        } else if (mem_u16(A_PAD_PRESSED + 12u * (u32)(s32)(pause_pad - 1)) & (btn::B | btn::Start)) {
+            // B or Start: unpause
             pause_pad = 0;
         }
         match_draw(pause);
@@ -314,19 +319,21 @@ void match_run() {
     audio_voices_set(1, 1);
     gfx_sync_reset();
     gfx_sync_reset();
-    match_hud_free();
+    pause_menu_free();
     match_free();
 }
 
 // N64 0x800B7A30: match init.
 // - Seeds the match RNG (10), clears some match bytes, copies the roster words (0x8007E8B0) to A_SLOT_ROSTER.
-// - Reads the global moves (file 294 to 0x8007BD78) and the four reversal tables (295-298 to 0x80064AE0 + 400
-//   per slot), loads the move sets, clears every wrestler's flags_hi / flags_lo.
+// - Reads the global moves (file 294 to 0x8007BD78) and the four move-variant tables (295-298 to 0x80064AE0, 400
+//   bytes each, picked by the byte at attrs +0x20, not by slot), loads the move sets,
+//   clears every wrestler's flags_hi / flags_lo.
 // - In singles (0x100): fills the empty slots (match_fill_empty_slots) and loads the move sets again.
 // - Copies A_SLOT_PAD_IN to the u16s at 0x800FAF96.
+// No Mercy: match_load (0x80113E30). Medium confidence.
 void match_load() {
     u32 globals_info[4];  // sp+16 .. sp+80: file_read's info blocks
-    u32 reversal_info[4][4];
+    u32 variant_info[4][4];
     rng_seed_match(10);
     u32 roster0 = mem_u32(A_SLOT_ROSTER_IN);  // the match roster words (moves.md)
     u32 roster1 = mem_u32(0x8007E8B4u);
@@ -341,10 +348,10 @@ void match_load() {
     mem_w16(A_SLOT_ROSTER + 4, (u16)roster2);
     mem_w16(A_SLOT_ROSTER + 6, (u16)roster3);
     file_read(globals_info, 294, A_GENERIC_MOVES);         // global moves
-    file_read(reversal_info[0], 295, A_BUILD_MOVE_VARIANTS);     // reversal table, slot 0
-    file_read(reversal_info[1], 296, 0x80064C70u);     // slot 1
-    file_read(reversal_info[2], 297, 0x80064E00u);     // slot 2
-    file_read(reversal_info[3], 298, 0x80064F90u);     // slot 3
+    file_read(variant_info[0], 295, A_BUILD_MOVE_VARIANTS);     // move-variant table 0 (attrs +0x20 picks the table)
+    file_read(variant_info[1], 296, 0x80064C70u);     // table 1
+    file_read(variant_info[2], 297, 0x80064E00u);     // table 2
+    file_read(variant_info[3], 298, 0x80064F90u);     // table 3
     match_load_movesets();
     u16 type_bits = (u16)(g_match_type >> 16);  // lhu, read before the flag words are cleared
     for (s32 i = 0; i < 4; i++) {
@@ -367,8 +374,8 @@ void match_load() {
 }
 
 // N64 0x800BFCF0: fills empty slots 2 and 3 (roster word -1 in A_SLOT_ROSTER) with a random pick from a five-entry
-// roster table (slot 2: s16[5] at 0x8007060E, slot 3: s16[5] at 0x800705CE).
-// - Skips slot 0's pick (and, for slot 3, slots 1's and 2's) and, when match type bit 0x1000 and the word at
+// run-in list, run_ins at attrs +0x2E (slot 2: slot 1's list, 0x8007060E; slot 3: slot 0's list, 0x800705CE).
+// - Slot 2 skips slot 0's wrestler, slot 3 skips slots 1's and 2's; and, when match type bit 0x1000 and the word at
 //   0x80038AA8 are set, the previous pick kept at 0x8007E240 / 0x8007E244.
 // - Sets flags_lo 0x22 on the filled wrestler and keeps the pick (0 becomes 1).
 // - The search starts at rand_pool_next() % 5 and steps (wrapping 5 -> 0) until a pick passes or it is back at the
@@ -382,7 +389,7 @@ void match_fill_empty_slots() {
         s16 roster0 = mem_s16(A_SLOT_ROSTER);
         u16 type_bits = (u16)(g_match_type >> 16);  // lhu of the upper half
         u32 no_repeat = mem_u32(A_ENTRANT_COUNT_IN);  // word at 0x80038AA8: the "no repeat" switch?
-        u32 table = 0x8007060Eu;  // s16[5]: slot 2's candidate roster words
+        u32 table = 0x8007060Eu;  // s16[5]: slot 1's attrs run_ins (+0x2E)
         for (;;) {
             s16 pick = mem_s16(table + 2u * (u32)(s32)(s16)i);
             if (pick != roster0) {
@@ -411,7 +418,7 @@ void match_fill_empty_slots() {
         s16 roster1 = mem_s16(A_SLOT_ROSTER + 2);
         u16 type_bits = (u16)(g_match_type >> 16);
         u32 no_repeat = mem_u32(A_ENTRANT_COUNT_IN);
-        u32 table = 0x800705CEu;  // s16[5]: slot 3's candidate roster words
+        u32 table = 0x800705CEu;  // s16[5]: slot 0's attrs run_ins (+0x2E)
         for (;;) {
             s16 pick = mem_s16(table + 2u * (u32)(s32)(s16)i);
             if (pick != roster1 && pick != mem_s16(A_SLOT_ROSTER + 4)) {

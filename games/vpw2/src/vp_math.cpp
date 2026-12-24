@@ -130,7 +130,7 @@ f32 cosf_n64(f32 x) {
     return 0.0f;
 }
 
-// N64 0x80032080: libultra sinf: x itself for tiny x (exponent field < 230), the polynomial for |x| < 1-ish (< 255),
+// N64 0x80032080: libultra sinf: x itself for tiny x (exponent field < 230), the polynomial for |x| < 1.5 (< 255),
 // else range-reduced by pi in double (n rounded half away from zero), negated for odd n. Exponent field 310 and up:
 // 0.0, or the NaN constant for a NaN.
 // No Mercy: sinf (0x80036460). No difference found.

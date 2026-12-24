@@ -10,10 +10,10 @@ namespace vpw2 {
 // glyph's bit is CLEAR, ORed into the nibble (high nibble for even x). Flag 2 steps x leftwards (mirrored).
 // No Mercy: glyph_draw (0x80008AEC). The big set (0x8000) is used only while the big-font buffer 0x8003EFB8 is
 // loaded (else the small path runs); big rows 1-21 (No Mercy 1-22); small rows 0-12 (No Mercy 0-13); no 0x4000
-// advance override; fixed-width small columns 1..14 as No Mercy.
-// - Big: columns left..right-1 from header bytes 0 / 1 (0..23 when fixed-width, flag 4; 6 returned when
+// advance override; fixed-width small columns 1..13 as No Mercy.
+// - Big: columns left..right-1 from header bytes 0 / 1 (0..22 when fixed-width, flag 4; 6 returned when
 //   right < left), 24-bit rows from header + 3.
-// - Small: columns from header byte 1's nibbles (1..14 fixed-width; 4 returned when right < left), 16-bit rows
+// - Small: columns from header byte 1's nibbles (1..13 fixed-width; 4 returned when right < left), 16-bit rows
 //   from header + 2.
 s32 glyph_draw(u32 str, u32 bitmap, s32 x, s32 y, s32 pitch, u32 flags) {
     u32 g = glyph_get(str, flags);

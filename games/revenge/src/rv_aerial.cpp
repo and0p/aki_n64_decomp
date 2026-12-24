@@ -34,10 +34,11 @@ s32 dive_aim(Wrestler *w, Wrestler *o) {
         mem_w16(timer_at, 1);
     // The default case would leave f20 (the minimum reach) as the caller left it; the decomp uses 0. It is
     // not reached: the only callers are the bodies of the 0x65/0x66, 0x68, 0x69, 0x6A and 0x6B-0x6F
-    // handlers (state_6B_turnbuckle_dive_moves256_and257_body is called only from state_6B_turnbuckle_dive_moves256_and257), each at its step 0 without a state change.
+    // handlers (state_6B_turnbuckle_dive_moves256_and257_body is called only from
+    // state_6B_turnbuckle_dive_moves256_and257), each at its step 0 without a state change.
     f32 min_reach = 0.0f;
     switch (w->state) {
-    case state::ApronMove: case state::AerialAttackAtDownedOpponent: case state::RunningFlyingMove:
+    case state::RopesAerial: case state::AerialAttackAtDownedOpponent: case state::RunningFlyingMove:
         min_reach = 50.0f;
         break;
     case state::ApronDiveMove271:
@@ -58,7 +59,8 @@ s32 dive_aim(Wrestler *w, Wrestler *o) {
         w->flags_lo = (w->flags_lo & ~flags_lo::OnApron) | flags_lo::InRing;  // into the ring
         break;
     case state::TurnbuckleDiveMoves263And264: case state::TurnbuckleDiveMove280:
-        w->flags_lo = (w->flags_lo & ~flags_lo::InRing) | (flags_lo::OnApron | flags_lo::OnFloor);  // out of the ring: apron and floor
+        // out of the ring: apron and floor
+        w->flags_lo = (w->flags_lo & ~flags_lo::InRing) | (flags_lo::OnApron | flags_lo::OnFloor);
         w->step_vec.y = (f32)(-90.0 / (f64)(f32)(s32)mem_s16(timer_at));
         min_reach = 0.0f;
         break;
@@ -81,7 +83,7 @@ s32 dive_aim(Wrestler *w, Wrestler *o) {
         w->flags_ea |= flags_ea::DownedTargetDive;
         [[fallthrough]];
     case 209: case 210: case 232: {
-        // s32 per side (No Mercy's A_CORNER_IN_ANGLES)
+        // s32 per corner (No Mercy's A_CORNER_IN_ANGLES)
         s32 center_angle = mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)dir);
         s32 diff = angle_diff(center_angle, aim.angle);
         if (abs_i(diff) >= 456)
@@ -92,7 +94,7 @@ s32 dive_aim(Wrestler *w, Wrestler *o) {
         w->flags_ea |= flags_ea::DownedTargetDive;
         [[fallthrough]];
     case 216: case 233: {
-        // s32 per side (No Mercy's A_CORNER_OUT_ANGLES)
+        // s32 per corner (No Mercy's A_CORNER_OUT_ANGLES)
         s32 center_angle = mem_s32(A_CORNER_OUT_ANGLES + 4u * (u32)dir);
         s32 diff = angle_diff(center_angle, aim.angle);
         if (abs_i(diff) >= 1480)
@@ -285,8 +287,8 @@ void dive_land_hit(Wrestler *w, Wrestler *d) {
 }
 
 // N64 0x800A4F80: handler of states 0x6B..0x6F (turnbuckle dives): calls their body.
-// No Mercy: state_79_dive (0x8013C164). Revenge's handler is only a call to state_5D_body (0x800DDAC8), which
-// holds the code No Mercy's handler pairs with.
+// No Mercy: state_79_dive (0x8013C164). Revenge's handler is only a call to
+// state_6B_turnbuckle_dive_moves256_and257_body (0x800DDAC8), which holds the code No Mercy's handler pairs with.
 void state_6B_turnbuckle_dive_moves256_and257() {
     state_6B_turnbuckle_dive_moves256_and257_body();
 }
@@ -295,13 +297,14 @@ void state_6B_turnbuckle_dive_moves256_and257() {
 // No Mercy: state_79_dive (0x8013C164). What differs:
 // - Step 0 sets the move's animation (mode 1), dive_aim, turns the aim about for moves with record flag
 //   0x08, then 3858; step 1 the move's animation mode 3 and move_stat_count(w, 0) (No Mercy: no call).
-// - No ladders, objects or statistics; the slot bit is cleared once at step 2 (No Mercy every frame of
-//   step 3 while not landed); the flight is dive_aim_step (No Mercy aerial_push_apart / aerial_step).
+// - No ladders, objects or statistics; the slot bit is cleared on every frame of step 2, that of the
+//   hit too (No Mercy while not landed); the flight is aerial_step (No Mercy aerial_push_apart / aerial_step).
 // - At the end of the flight pos.y is set only in 0x6C / 0x6F (90 in the ring or on the apron
 //   flags_lo 0xC0, else 0).
 // - flags_ea 0x02 dives: a lying target's pin or hold pair (states 0x38-0x3F) is broken up, else 30
-//   added to its count_timer; a 0x10 hit downs the target (0x2C step 7) without the face-down test;
-//   only state 0x6D tries the pin pair (797-1251 off the side angle 0x800E3CC0 by dir, not the target's
+//   added to its count_timer; with 0x10 the target rolls clear (0x2C step 7) and the dive
+//   misses, step 6 by record flag 0x10 alone (no face-down test), else 5;
+//   only state 0x6D tries the pin pair (797-1251 off the corner's inward angle 0x800E3CC0, not the target's
 //   facing difference from lockup_facing), with o +0x46 = move_params +0x18; others hit the target
 //   with 0x57 (dive_knockdown) with no hit_move copy.
 // - Others: landed goes to 0x2B (settle); a miss to the move hit on itself (35) and wrestler_settle_pose.
@@ -311,7 +314,7 @@ void state_6B_turnbuckle_dive_moves256_and257() {
 // - Step 0: the move's animation, the aim (turned about by record flag 0x08 in 0x6B-0x6F), 3858.
 // - Step 1: the turn to the aim (136 a frame), the move's animation.
 // - Step 2: the landing test (strike_hit_test 14 / 15 / 13) into dive_land_hit or the pair checks.
-// - Step 3: the flight; at its end by flags_ea: 0x08 landed, 0x04 hit standing, 0x10 kept down, 0x20
+// - Steps 2-3: the flight; at its end by flags_ea: 0x08 landed, 0x04 hit standing, 0x10 rolls clear, 0x20
 //   broke up a pair, 0x01 reach cut.
 void state_6B_turnbuckle_dive_moves256_and257_body() {
     Wrestler *w = g_cur_wrestler;
@@ -321,7 +324,7 @@ void state_6B_turnbuckle_dive_moves256_and257_body() {
     u32 hit_at = 0x800F9870u + (u32)(s32)slot;          // s8 per slot: the slot the dive hit, or -1
     switch ((u32)(s32)w->state_step) {  // jump table 0x800E7648
     case 0: {
-        wrestler_set_anim(w, anim_style(w, 0), 1);
+        wrestler_set_anim(w, move_anim_id(w, 0), 1);
         mem_w32(facing_at, (u32)dive_aim(w, g_cur_opponent));
         // jump table 0x800E7668: 0x6B-0x6F all take the same test (two identical copies of the code).
         if ((u32)(s32)(s16)(w->state - state::TurnbuckleDiveMoves256And257) < 5) {
@@ -335,12 +338,13 @@ void state_6B_turnbuckle_dive_moves256_and257_body() {
     case 1:
         if (!wrestler_turn_toward(w, mem_s32(facing_at), 136, 0))
             return;
-        wrestler_set_anim(w, anim_style(w, 0), 3);
+        wrestler_set_anim(w, move_anim_id(w, 0), 3);
         move_stat_count(w, 0);
         w->state_step++;
         return;
     case 2: {
-        mem_w32(A_FRAME_BITS, mem_u32(A_FRAME_BITS) & ~mem_u32(A_SLOT_BITS + 4u * (u32)(s32)slot));  // frame bits &= ~slot bit
+        // frame bits &= ~slot bit
+        mem_w32(A_FRAME_BITS, mem_u32(A_FRAME_BITS) & ~mem_u32(A_SLOT_BITS + 4u * (u32)(s32)slot));
         if (w->flags_ea & flags_ea::DownedTargetDive) {  // a dive onto a lying target
             Wrestler *o = g_cur_opponent;
             if (o->flags_hi & flags_hi::InHold) {  // in a hold pair: the pair marked down for the test
@@ -437,12 +441,12 @@ void state_6B_turnbuckle_dive_moves256_and257_body() {
             return;
         }
         if (!(dive_flags & flags_ea::Landed)) {  // missed
-            wrestler_set_anim(w, anim_style(w, 3), 1);
+            wrestler_set_anim(w, move_anim_id(w, 3), 1);
             w->state_step = 5;
             return;
         }
         if (dive_flags & flags_ea::HitStanding) {  // hit a standing wrestler
-            wrestler_set_anim(w, anim_style(w, 1), 1);
+            wrestler_set_anim(w, move_anim_id(w, 1), 1);
             move_use_count(w);
             w->state_step = 4;
             return;
@@ -451,21 +455,21 @@ void state_6B_turnbuckle_dive_moves256_and257_body() {
         // the original does not check the slot
         if ((u32)(s32)hit_slot >= 4) RV_UNDECOMPILED("state_6B_turnbuckle_dive_moves256_and257_body: hit slot out of range");
         Wrestler *d = &g_wrestlers[hit_slot];
-        if (dive_flags & flags_ea::TargetKeptDown) {  // the target kept down
+        if (dive_flags & flags_ea::TargetKeptDown) {  // the target waited and rolls clear: the dive misses
             wrestler_set_state_now(d, state::LyingDown);
             d->state_step = 7;
             d->opponent = slot;
             if (!(w->move & 0x10)) {
-                wrestler_set_anim(w, anim_style(w, 3), 1);
+                wrestler_set_anim(w, move_anim_id(w, 3), 1);
                 w->state_step = 5;
                 return;
             }
-            wrestler_set_anim(w, anim_style(w, 2), 1);
+            wrestler_set_anim(w, move_anim_id(w, 2), 1);
             w->state_step = 6;
             return;
         }
         if (w->state != state::TurnbuckleDiveMoves261And262) {  // not 0x6D
-            wrestler_set_anim(w, anim_style(w, 1), 1);
+            wrestler_set_anim(w, move_anim_id(w, 1), 1);
             move_use_count(w);
             if (!(w->flags_ea & flags_ea::BrokeUpPair)) {
                 wrestler_set_state_now(d, state::HitWhileDown);  // 0x57
@@ -482,12 +486,12 @@ void state_6B_turnbuckle_dive_moves256_and257_body() {
                 d->opponent = slot;
             d->pair_other = slot;
             Wrestler *o = g_cur_opponent;
-            // s32 by dir at 0x800E3CC0: the side's angle
+            // s32 by dir at 0x800E3CC0: the corner's inward angle
             u32 side_off = (u32)abs_i(angle_diff(mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)(s32)w->dir), o->facing));
             if (!(w->flags_ea & flags_ea::ReachCut) && mem_s8(hit_at) == (s8)g_cur_opp_slot
                 && !(d->flags_lo & flags_lo::FaceDown) && side_off - 797 < 455) {
                 // Into the pin pair.
-                wrestler_set_anim(w, anim_style(w, 1), 1);
+                wrestler_set_anim(w, move_anim_id(w, 1), 1);
                 o->move_link_param = (s16)(s8)w->move_params[0x18];
                 w->flags_hi |= flags_hi::Busy;
                 w->flags_lo |= (flags_lo::Updated | flags_lo::PairLeader);
@@ -502,7 +506,7 @@ void state_6B_turnbuckle_dive_moves256_and257_body() {
             }
             wrestler_set_state_now(d, state::HitWhileDown);  // 0x57
         }
-        wrestler_set_anim(w, anim_style(w, 4), 1);
+        wrestler_set_anim(w, move_anim_id(w, 4), 1);
         w->state_step = 4;
         return;
     }
@@ -540,7 +544,8 @@ void state_6B_turnbuckle_dive_moves256_and257_body() {
     }
 }
 
-// N64 0x8009F80C: handler of state 0x0A (turnbuckle): calls its body (World Tour's state_0A_turnbuckle_perch_body).
+// N64 0x8009F80C: handler of state 0x0A (turnbuckle): calls its body (World Tour's state_09_turnbuckle_perch_body).
+// No Mercy: state_0A_turnbuckle_perch (0x8013A9D4).
 void state_0A_turnbuckle_perch() {
     state_0A_turnbuckle_perch_body();
 }
@@ -563,6 +568,7 @@ s16 dive_move_standard(Wrestler *w) {
 //   frames left count down.
 // - flags_ea 0x02 (onto a lying target): unless the opponent is in 0x2C at step 3, bit 0x10 is cleared.
 // - From anim_player +9: flags_hi 0x800 and flags_lo 0x80 cleared, keep_in_bounds_self(4.0, 0, 0xFFFFE).
+// No Mercy: aerial_step (0x801399B0).
 void aerial_step(Wrestler *w, Wrestler *o) {
     u8 slot = w->slot;  // lbu
     w->flags_hi |= flags_hi::Airborne;
@@ -588,7 +594,8 @@ void aerial_step(Wrestler *w, Wrestler *o) {
         f32 step = toward.distance / (f32)(s32)mem_s16(timer_at);
         vec_from_angle(toward.angle, step, &w->step_vec);
         wrestler_translate(w, &w->step_vec);
-        if (w->state == state::TurnbuckleDiveMoves263And264 || w->state == state::TurnbuckleDiveMove280)  // 0x6C / 0x6F: dropping out of the ring
+        // 0x6C / 0x6F: dropping out of the ring
+        if (w->state == state::TurnbuckleDiveMoves263And264 || w->state == state::TurnbuckleDiveMove280)
             w->pos.y = w->pos.y + w->step_vec.y;
         mem_w16(timer_at, (u16)(mem_u16(timer_at) - 1));
     }
@@ -609,6 +616,7 @@ void aerial_step(Wrestler *w, Wrestler *o) {
 // for the test. A hit that `d` does not counter (dive_counter) lands (dive_land_hit) and returns 1.
 // - Kind by move_num: 218 / 219 12; 221 5; 222 6; 223 7; 224 / 225 8; 226 / 228 10; 227 11; 231 9; 234 16.
 // - Other moves leave the kind in the caller's v1: not decompiled.
+// No Mercy: special_move_kind (0x80139F10).
 u8 special_move_kind(Wrestler *w, Wrestler *o) {
     s16 kind;
     switch ((s16)((u16)w->move_num - 218)) {  // lhu, (s16)(move_num - 218), unsigned < 17
@@ -665,21 +673,22 @@ u8 special_move_kind(Wrestler *w, Wrestler *o) {
 //   0x800F9868 per slot) gives the climb kind from the attribute record (+17..+23) or 2; animation
 //   3851 + kind (mode 2); an opponent in 0x2C gains anim_player +4 of escape. Else animation 3855 (mode 2).
 //   pair_scripted_place alone, step 2.
-// - Step 2: B (0x10) pressed sets state_counter 0x02, the input byte (0x800FAF78) 0x04; at the end of the
+// - Step 2: R (0x10) pressed sets state_counter 0x02, the input byte (0x800FAF78) 0x04; at the end of the
 //   slide step 3 (climbing) or 6.
 // - Step 3: the same input bits; at the end of the animation the facing from the corner tables by kind,
 //   animation 3859 (mode 1), count_timer 0, flags_hi 0x10, step 4.
-// - Step 4 (on the top): flags_hi 0x401040; the match over / B / input byte set bits 0x02 / 0x04. With 0x04
+// - Step 4 (on the top): flags_hi 0x401040; the match over / R / input byte set bits 0x02 / 0x04. With 0x04
 //   inside 150 frames: move 193 with taunt_hold_opponent on flags_lo 0x40000, step 7. With 0x28
-//   pressed off the apron (flags_lo 0x200): tag_try_partner / illegal_man_leave. Holding 0xC004 counts up to 150.
+//   pressed when not legal (0x200 clear): tag_try_partner / apron_partner_start. Holding 0xC004 counts up to 150.
 //   Then 0x02 when w may not act and the opponent has flags_lo 0x40, or under rules 0x404 with the
-//   opponent off the ring (flags_lo 0x180) and w on the apron-side (flags_lo 0x200). With 0x02: the climb
+//   opponent off the ring (flags_lo 0x180) and w legal (flags_lo 0x200). With 0x02: the climb
 //   down animation by kind (mode 1), step 5. Else the dive: turnbuckle_dive_move again (214 after 215 stays 215),
 //   wrestler_start_move, and the dive state 0x6B-0x6F by move.
 // - Step 5: flags_hi 0x40 before anim_player +0x0E; wrestler_to_recover.
 // - Step 6: at the end of the animation wrestler_set_generic_move(38), self-hit, settle (0x2B).
-// - Step 7 (the move from the top): count_timer up, flags_hi 0x400040, object_spawn_for_move(w, 0, 1), B sets
+// - Step 7 (the move from the top): count_timer up, flags_hi 0x400040, object_spawn_for_move(w, 0, 1), R sets
 //   0x02; at the end of the animation the hit on the opponent, animation 3859, move_use_count, step 4.
+// No Mercy: state_0A_turnbuckle_perch (0x8013A9D4).
 void state_0A_turnbuckle_perch_body() {
     tag_reach_flags_update(g_cur_wrestler);
     Wrestler *w = g_cur_wrestler;
@@ -811,7 +820,7 @@ void state_0A_turnbuckle_perch_body() {
                 // The move from the top (193)
                 w->state_counter = (u16)(latched_input & 0xFFFB);
                 wrestler_start_move(w, (s8)g_cur_slot, 193);
-                s16 anim = anim_style(g_cur_wrestler, 0);
+                s16 anim = move_anim_id(g_cur_wrestler, 0);
                 wrestler_set_anim(g_cur_wrestler, anim, 1);
                 move_stat_count(g_cur_wrestler, 0);
                 w = g_cur_wrestler;
@@ -828,7 +837,7 @@ void state_0A_turnbuckle_perch_body() {
                 if (!((w->flags_hi & 0) || (w->flags_lo & flags_lo::Legal))) {
                     if (tag_try_partner(w, g_cur_buttons))
                         return;
-                    if ((u8)illegal_man_leave(g_cur_wrestler))
+                    if ((u8)apron_partner_start(g_cur_wrestler))
                         return;
                 }
             }
@@ -928,7 +937,7 @@ void state_0A_turnbuckle_perch_body() {
     }
 }
 
-// N64 0x800DF924: whether the wrestler may climb the turnbuckle: 1 in special mode (flags_lo 0x80000), with the
+// N64 0x800DF924: whether the wrestler may climb the turnbuckle: 1 in finisher mode (flags_lo 0x80000), with the
 // header trait 0x20000 (attrs +0x3C), or when the opponent is in state 117 (0x75 carry_carried); else 0.
 u8 can_climb_turnbuckle(Wrestler *w, Wrestler *o) {
     u8 may = 0;
@@ -943,18 +952,19 @@ u8 can_climb_turnbuckle(Wrestler *w, Wrestler *o) {
     return may;
 }
 
-// N64 0x800DA9C0: the animation w plays against o, chosen by where o is and what o is doing
+// N64 0x800DA9C0: the dive move w does at o, chosen by where o is and what o is doing
 // (209-217, 232 / 233; otherwise dive_move_standard's 209 / 210).
 // - o in state 117 at step 0-2: 233 if o is on the floor, else 232.
 // - o in the ring (flags_lo 0x40):
 //   - o flags_lo 0x400000: 213 unless w's header trait word +0x3C has 0x40000000; then 215 if w's
-//     flags_lo 0x80000 (SPECIAL), else 214.
+//     flags_lo 0x80000 (finisher mode), else 214.
 //   - o flags_hi 0x6000 and o's state 56 / 57: 213; states 60-63: 213 unless the move (o's own when
 //     o's flags_hi 0x2000, else o's opponent's) has 0x800000.
 //   - otherwise dive_move_standard(w).
 // - Else: o on the apron (0x80): 216; o not on the floor (0x100): 209; o flags_hi 0x6000: states
 //   56 / 57 217, states 60-63 217 or (move 0x800000) 216, other states 216; else 217 if o's flags_lo
 //   0x400000, else 216.
+// No Mercy: climb_check (0x8013A738).
 s16 turnbuckle_dive_move(Wrestler *w, Wrestler *o) {
     if (o->state == state::CarryDefender && o->state_step < 3)
         return (o->flags_lo & flags_lo::OnFloor) ? 233 : 232;  // (flags_hi & 0 is tested too)

@@ -1,5 +1,5 @@
-// rv_main_ring.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_ring.cpp; checked against the
-// machine code only.
+// rv_main_ring.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_ring.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -65,7 +65,7 @@ void rope_shape(u32 vtx, s32 side) {
 // (4r+1, 4r+12, 4r+13) (two crossed ribbons between the near and far station), a pipe sync, back-face culling on,
 // G_ENDDL. Returns the address of the G_ENDDL.
 // No Mercy: rope_dl (0x80021D64). One combiner (0xFCFFFFFF / 0xFFFE793C) and no G_SETOTHERMODE_H; No Mercy picks a
-// one- or two-cycle combiner and cycle type by 0x80047EB2. The list is 11 commands (No Mercy 13).
+// one- or two-cycle combiner and cycle type by 0x80047EB2. The list is 12 commands (No Mercy 13).
 u32 rope_dl(u32 dl) {
     u32 p = dl;
     mem_w32(p, 0xD9FFF9FF);  // G_GEOMETRYMODE: clear G_CULL_FRONT | G_CULL_BACK

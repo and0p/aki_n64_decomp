@@ -5,7 +5,7 @@
 addr = 0x800A2964
 name = "walk_step"
 proto = "u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, f32 dist)"
-desc = "One frame of standing/walking for the stand states: with the d-pad moves the wrestler (fast toward the opponent, normal away; diagonals scaled), handles pushing a dazed opponent (anim 2915) and the apron shuffle (3349/3335); without it plays the idle; returns keep_in_bounds_self. Uses push_apart where Revenge calls wrestler_slide."
+desc = "One frame of standing/walking for the stand states: with the d-pad moves the wrestler (fast toward the opponent, normal away; diagonals scaled), handles pushing a dazed opponent (anim 2915) and the apron shuffle (3349/3335); without it plays the idle; returns keep_in_bounds_self. Uses wrestler_push_apart where Revenge calls wrestler_slide."
 status = "likely"
 pair = { game = "revenge", addr = 0x800D6658, method = "decompiled against it (games/worldtour/src/wt_walk.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -37,7 +37,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A4994
 name = "keep_in_bounds"
-desc = "Pushes a wrestler (and the partners and points that move with it) back inside the box of its ring / floor zone, returning the sides pushed off in the low half and, on floor zones 3-6, the sides crossed in the high half."
+desc = "Pushes a wrestler (and the partners and points that move with it) back inside the box of its ring / floor zone, returning the sides pushed off in the low half; on floor zones 3-6 only the ring's side goes to the low half and the other sides pushed off (the barrier) to the high half."
 status = "likely"
 pair = { game = "revenge", addr = 0x800D2CAC, method = "decompiled against it (games/worldtour/src/wt_bounds.cpp)", status = "likely" }
 proto = "u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const u8 *until, u32 three_points_at, u32 point_at, u16 mask, u32 joints, s32 apply)"
@@ -62,6 +62,7 @@ name = "wrestler_push_apart"
 proto = "s8 wrestler_push_apart(Wrestler *w, u16 mask, s8 exclude, s16 mode)"
 desc = "Pushes w out of every other wrestler it overlaps (nearest first; reach 66, or a lying wrestler's body ellipse + 50), limited to the mask's axes; mode 2 pushes away from the other by a quarter of the overlap, mode 1 back from w's facing by half. Returns the first overlapped slot or -1. Unlike Revenge the divisor is fixed by mode rather than a scale argument."
 status = "likely"
+pair = { game = "revenge", addr = 0x800D2758, method = "decompiled against it (games/worldtour/src/wt_bounds.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_bounds.cpp"
 decompiled = "full"
@@ -80,14 +81,15 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800A28D4
-name = "aim_at_side_point"
-proto = "s32 aim_at_side_point(Wrestler *w, s16 side)"
-desc = "Returns the xz angle from the wrestler's point_120 to the fixed point at the middle of ring side `side`'s ropes (table 0x800E6FF0); used to steer runs and throws toward a side."
+name = "aim_at_corner"
+proto = "s32 aim_at_corner(Wrestler *w, s16 side)"
+desc = "Returns the xz angle from the wrestler's point_120 to ring corner `side` (0-3, A_RING_CORNERS 0x800E6FF0); used to steer runs, walks and whips into a corner."
 status = "likely"
 pair = { game = "revenge", addr = 0x800D6610, method = "decompiled against it (games/worldtour/src/wt_walk.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_walk.cpp"
 decompiled = "full"
+notes = "Renamed from aim_at_side_point (2026-12-23): the table holds the ring corners (+-230, +-230), not side middles."
 
 [[func]]
 addr = 0x800B7A60
@@ -130,7 +132,7 @@ decompiled = "full"
 addr = 0x800A3DE8
 name = "recover_tick"
 proto = "s32 recover_tick(Wrestler *w, u16 pressed)"
-desc = "Counts a wrestler's time down (escape) down by one, and one more when mash_count sees a press; returns 1 once it is below 0."
+desc = "Counts a wrestler's time down (escape) down by one, and one more when mash_count reaches its threshold (every 4 counted presses, 8 in state 0x34); returns 1 once it is below 0."
 status = "likely"
 pair = { game = "revenge", addr = 0x800D7894, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -151,7 +153,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800B87DC
 name = "run_inputs"
-desc = "Buttons while running: B -> running attack (0x07) or a running ground attack at a lying opponent (0x4F); L/R -> 0x06; A -> dive to the floor (0x57), apron move (0x5A) or corner move (0x5C) by header traits. No result, unlike Revenge."
+desc = "Buttons while running: B -> running attack (0x07) or a running ground attack at a lying opponent (0x4F); L/R -> 0x06; A -> dive to the floor (0x57), apron dive (0x5A) or, running at a side of the ring, the flying move (0x5C) by header traits. No result, unlike Revenge."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B5730, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 proto = "void run_inputs(Wrestler *w, Wrestler *o, u16 held, u16 pressed, s8 far)"

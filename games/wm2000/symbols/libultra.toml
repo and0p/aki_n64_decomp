@@ -1,5 +1,5 @@
 # WrestleMania 2000 main-segment library functions, named as in the WrestleMania 2000 recomp's symbol dump
-# (jessetbh/WWFWrestleMania2000Recomp syms/dump.toml: libultra and boot code it identified). USA V1.2.
+# (jessetbh/WWFWrestleMania2000Recomp syms/dump.toml: libultra and boot code it identified). The addresses are the same in USA V1.0.
 # Each was compared with the function of the same name in the No Mercy and Revenge recomp dumps, machine
 # code with relocations masked (tools/sym/match_games.py's normalisation); the description says which
 # matched. Names the No Mercy pairing (from_nomercy.toml) already gives are not repeated here.

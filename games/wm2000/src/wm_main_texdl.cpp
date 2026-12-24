@@ -120,7 +120,7 @@ void dl_textured_rect(u32 *dl, u32 tex, s32 fmt, s32 siz, s32 width, s32 height,
 // buffer is kept when the size is below 2057 (texture) / 33 (palette), else freed; a buffer that was missing or
 // freed is allocated at max(size, 2056) / max(size, 32) bytes; then file_read into it.
 // No Mercy: tex_pair_load (0x8000F944). The freed pointer is not cleared before the new heap_alloc overwrites it
-// (no effect), and the palette's lookup uses its own stack record (sp+32) rather than the texture's (sp+16).
+// (no effect). The two lookups use two stack records (sp+16, sp+32), as in No Mercy.
 void tex_pair_load(u32 pair, s16 file, s16 palette) {
     u32 tex_rec[4];  // sp+16: file_lookup's record (+8 the size)
     u32 pal_rec[4];  // sp+32
@@ -327,7 +327,7 @@ void tex_mirror_x(u32 tex) {
 // G_ENDDL. Parts without a palette are loaded but not drawn.
 // No Mercy: scenery_object (0x80010314). The combiner does not depend on the first part's +6 here: always
 // FC15FE2B (one-cycle) / FC15FEA3 (two-cycle), which are No Mercy's choices for a nonzero +6. The texture call is
-// palette_load (0x8000BCFC), where No Mercy calls texture_load_bind_shared.
+// texture_load_bind_shared (0x8000BCFC), as in No Mercy.
 u32 scenery_object(u32 parts, u32 files, u32 palettes, s16 count) {
     const u32 n = (u32)(s32)count;  // compared unsigned (sltu)
     const u32 dl = heap_alloc(((u32)(s32)count << 4) + 64);
@@ -390,7 +390,7 @@ void node_bind_model(u32 node, u32 table, u32 dl, s16 index) {
 }
 
 // N64 0x8000FDE4: fills an N64 Vtx (16 bytes) on the z = 0 plane: s16 x, y, z = 0, flag = 0, texture s, t,
-// colour bytes r, g, b, a. Used for the turnbuckle pads (arena_props_build).
+// colour bytes r, g, b, a. Used for two sprite quads (arena_props_build) and the HUD text quads (hud_text).
 // No Mercy: vtx_set_xy (0x8001072C). No difference found (identical machine code).
 void vtx_set_xy(u32 vtx, s16 x, s16 y, u16 s, u16 t, u8 r, u8 g, u8 b, u8 a) {
     mem_w16(vtx + 0, (u16)x);

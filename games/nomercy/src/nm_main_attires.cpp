@@ -35,7 +35,7 @@ enum : u32 {
     kAttireDefault = 0x80069670, // the default 78-byte attire
     kBlockDefault = 0x800696C0,  // the default 216-byte block
     kProfiles     = 0x80097FE0,  // 101 x 276-byte profiles
-    kThemeTable   = 0x800F50D0,  // 12-byte theme entries (s16 +0 track, read by string_get_b; word +4)
+    kThemeTable   = 0x800F50D0,  // 12-byte theme entries (s16 +0 track, read by roster_theme_track; word +4)
     kDecodeOut    = 0x80104D28,  // pointer: 1752-byte unpacked moveset (6-byte entries)
     kDecodeOutB   = 0x80106520,  // pointer: 55-byte unpacked attribute record (s16 entries)
     kDecodeFlags  = 0x8010665C,  // pointer: 352-byte u16 table indexed by id
@@ -187,15 +187,16 @@ s32 profile_byte1(s32 name, s32 bank) {
 }
 
 // N64 0x8000AB64: word +4 of the attire's theme entry (12 bytes from 0x800F50D0, indexed by attire byte +75; the
-// entry's s16 +0 is the theme track string_get_b returns).
+// entry's s16 +0 is the theme track roster_theme_track returns).
 u32 attire_theme_word(s32 roster, s32 attire) {
     u32 a = attire_get(roster, attire);
     return mem_u32(kThemeTable + 4 + 12u * (u32)mem_u8(a + 75));
 }
 
-// N64 0x8000AB9C: unpacks the attire's packed appearance (+49) into a 63-byte stack copy and returns its byte 60
-// (signed; attire_record_unpack fills it from the file 1 record's byte 37).
-s32 attire_appearance_byte60(s32 roster, s32 attire) {
+// N64 0x8000AB9C: unpacks the attire's packed appearance (+49) into a 63-byte stack copy and returns its byte 60,
+// the portrait number the callers add to texture 17843 (signed; attire_record_unpack fills it from the file 1
+// record's byte 37).
+s32 attire_portrait_index(s32 roster, s32 attire) {
     u8 appearance[64];
     u32 a = attire_get(roster, attire);
     appearance_unpack(a + 49, appearance);
@@ -581,7 +582,7 @@ void attire_names_share(s32 roster) {
 }
 
 // N64 0x8000BAD8: fills a 276-byte profile at dst from a name and attire (nothing when the name has wrestler index 0):
-// +1 field74_scale(attire_field74), +2 u16 string_get_value (size), +0 string_get_b (theme track, a byte), +4 the
+// +1 field74_scale(attire_field74), +2 u16 string_get_value (size), +0 roster_theme_track (theme track, a byte), +4 the
 // block's 184 bytes, +188 its 32, +220 the full name (21), +241 the short name (11), +252 the packed appearance (23).
 void profile_fill(s32 name, s32 attire, u32 dst) {
     if (roster_wrestler_index(name) == 0)
@@ -592,7 +593,7 @@ void profile_fill(s32 name, s32 attire, u32 dst) {
     mem_w8(dst + 1, (u8)v);
     s32 size = string_get_value(name, attire);
     mem_w16(dst + 2, (u16)size);
-    s32 theme = string_get_b(name, attire);
+    s32 theme = roster_theme_track(name, attire);
     mem_w8(dst + 0, (u8)theme);
     mem_copy(blocks, dst + 4, 184);
     mem_copy(blocks + 184, dst + 188, 32);

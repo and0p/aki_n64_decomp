@@ -1,4 +1,4 @@
-# WWF WrestleMania 2000 (USA, V1.2): the RAM ranges a recording holds each frame, laid out by tools/decomp/fields.py, and
+# WWF WrestleMania 2000 (USA, V1.0): the RAM ranges a recording holds each frame, laid out by tools/decomp/fields.py, and
 # the comparison rule overrides. Format as games/nomercy/regions.toml. Used by the header generator
 # (py tools/decomp/fields.py --game wm2000 header games/wm2000/src/wm_types.h), the disassembler's field names, and the
 # parity tools to come.

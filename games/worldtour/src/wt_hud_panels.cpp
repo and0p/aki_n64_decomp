@@ -1,4 +1,5 @@
-// wt_hud_panels.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_hud_panels.cpp; checked against the
+// wt_hud_panels.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_hud_panels.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 
@@ -86,6 +87,7 @@ void hud_free_nodes() {
 //   (hud_counts_tick) and the match-start banner (hud_banner_play).
 // - Then the main panels (hud_panels_draw) when u8 0x80061FEE is 0 and the panels are on (s16 0x800EFE88), else
 //   hud_panels_hide.
+// Revenge: hud_draw_all (0x800942F0).
 void hud_draw_all(s16 paused) {
     if (paused == 0) {
         if (mem_u8(A_HUD_PANEL_COUNT) == 2)  // the HUD panel count
@@ -175,9 +177,9 @@ void hud_layout() {
 // - Only spirit 100 shows the badge (the SPECIAL badge, at the record's x + 42, y + 7); any other spirit hides
 //   it. The empty-badge branch of Revenge is still in the code but unreachable (see below).
 // - The bar is at the record's (x + 43, y + 3), length spirit / 2.0f + bounce in f32.
-// - A hidden frame (node 0x800EEC58) is drawn itself (0.75 x 0.5) at x from s16 0x800E6644 by place, y - 3, and
-//   shown with node 0x800EE380 and the bar; Revenge draws its marker node there instead.
-// - The hits-left panel: one digit table (0x800EE200) for every place, bound into the sprite with node_set_xy;
+// - A hidden controller marker (node 0x800EEC58) is drawn (0.75 x 0.5) at x from s16 0x800E6644 by place, y - 3, and
+//   shown with the frame (node 0x800EE380) and the bar; Revenge tests the frame there and draws its marker 2 x 1.
+// - The hits-left panel: one digit table (0x800EE200) for every place, bound into the sprite with sprite_pair_bind;
 //   a count of 0 shows digit 0 (only a negative count hides it); drawn at 2.0 x 2.0, anchors (0, 0.5), x from
 //   s16 0x800E6608 by place, y + 6.
 // The steps, per slot:
@@ -191,7 +193,7 @@ void hud_layout() {
 // - Badge (node 0x800EE798, sprites 0x800EEB18): at spirit 100, shown and drawn scaled by the bounce; the bar's
 //   bounce is then 10; under 150 SPECIAL frames it blinks (period from the u8 table 0x800E665C by frames / 60).
 // - Bar (node 0x800EF090, sprites 0x800EF400).
-// - Frame (node 0x800EEC58, sprites 0x800EEFF0), when hidden.
+// - Controller marker (node 0x800EEC58, sprites 0x800EEFF0), when hidden; the frame and bar are shown with it.
 // - Hits-left panel (node 0x800EDE90, sprites 0x800EE2A8), on a change of strike_combo_hits_left (kept as an s8
 //   at 0x800EE348 + slot).
 void hud_panels_draw() {
@@ -282,10 +284,10 @@ void hud_panels_draw() {
                     mem_w32(display, mem_u32(display) | node_display::Hidden);
                 }
                 u8 blink = mem_u8(rec + 1);
-                s32 seconds_left = (s32)mem_s16(rec + 6) / 60;
+                s32 blink_step = (s32)mem_s16(rec + 6) / 60;
                 mem_w8(rec + 1, (u8)(blink + 1));
-                // 0x800E665C: u8 blink period by SPECIAL seconds left (1, 3, 3, ...)
-                if ((s32)mem_u8(0x800E665C + (u32)seconds_left) < (s32)(u8)(blink + 1))
+                // 0x800E665C: u8 blink period by SPECIAL frames left / 60, 2 s steps at 30 Hz (1, 3, 3)
+                if ((s32)mem_u8(0x800E665C + (u32)blink_step) < (s32)(u8)(blink + 1))
                     mem_w8(rec + 1, 0);
             }
         } else {
@@ -300,15 +302,15 @@ void hud_panels_draw() {
                      (s16)(mem_s16(rec + 10) + 3), 0.5f, 0.0f, length, 4.0f, (u8)red, (u8)green, (u8)blue, 255);
         }
 
-        // The frame, when hidden: drawn, then shown with node 0x800EE380 and the bar.
-        u32 frame = A_MARK_NODES + node_off;
-        if (mem_u32(mem_u32(frame + 20)) & node_display::Hidden) {
-            // 0x800E6644: s16 frame x by place (142, 142, 316, 316)
-            hud_text(frame, A_MARK_SPRITES + sprite_off, mem_s16(0x800E6644 + 2 * (mem_u8(rec) & panel_flags::Place)),
+        // The controller marker, when hidden: drawn, then shown with the frame and the bar.
+        u32 marker = A_MARK_NODES + node_off;
+        if (mem_u32(mem_u32(marker + 20)) & node_display::Hidden) {
+            // 0x800E6644: s16 marker x by place (142, 142, 316, 316)
+            hud_text(marker, A_MARK_SPRITES + sprite_off, mem_s16(0x800E6644 + 2 * (mem_u8(rec) & panel_flags::Place)),
                      (s16)(mem_s16(rec + 10) - 3), 0.0f, 0.0f, 0.75f, 0.5f, 255, 255, 255, 255);
-            u32 display = mem_u32(frame + 20);
+            u32 display = mem_u32(marker + 20);
             mem_w32(display, mem_u32(display) & ~(u32)node_display::Hidden);
-            display = mem_u32(A_FRAME_NODES + node_off + 20);  // ? a node shown with the frame (Revenge's marker?)
+            display = mem_u32(A_FRAME_NODES + node_off + 20);  // the panel frame (hud_layout drew it)
             mem_w32(display, mem_u32(display) & ~(u32)node_display::Hidden);
             display = mem_u32(A_BAR_NODES + node_off + 20);  // the bar
             mem_w32(display, mem_u32(display) & ~(u32)node_display::Hidden);
@@ -324,7 +326,7 @@ void hud_panels_draw() {
                 mem_w32(display, mem_u32(display) | node_display::Hidden);
             } else {
                 u32 sprite = A_HITS_LEFT_SPRITES + sprite_off;
-                node_set_xy(sprite, A_HITS_LEFT_PAIRS + 8 * (u32)hits);  // 0x800EE200: the digit images, 8 bytes each
+                sprite_pair_bind(sprite, A_HITS_LEFT_PAIRS + 8 * (u32)hits);  // the digit images, 8 bytes each
                 if (mem_u32(mem_u32(hits_node + 20)) & node_display::Hidden) {
                     // 0x800E6608: s16 x by place (142, 142, 308, 308)
                     hud_text(hits_node, sprite, mem_s16(0x800E6608 + 2 * (mem_u8(rec) & panel_flags::Place)), (s16)(mem_s16(rec + 10) + 6),

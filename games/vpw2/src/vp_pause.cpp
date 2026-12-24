@@ -85,7 +85,7 @@ void pause_menu_init() {
     node_attach_display(0x80158750, 0);
     draw_list_add_unique(0x80158750);
     f32 ortho[16], view[16], view_ortho[16];
-    mtx_mul4(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
+    mtx_ortho(ortho, 0.0f, 480.0f, 0.0f, 240.0f, -1.0f, 10.0f, 1.0f);
     mtx_look_at(view, 0.0f, 240.0f, -1.0f, 0.0f, 240.0f, 0.0f, 0.0f, -1.0f, 0.0f);
     mtx_mul(view, ortho, view_ortho);  // the original writes the product straight into the node's matrix (node + 156)
     for (u32 i = 0; i < 16; i++)
@@ -193,7 +193,7 @@ s16 pause_menu_update(s32 player) {
                         if ((s16)cursor < 0)
                             mem_w16(A_PAUSE_CURSOR, pause_row::Replay);
                     } while (mem_s8(A_PAUSE_ROW_OFF + (u32)(s32)mem_s16(A_PAUSE_CURSOR)) < 0);
-                    host_sfx(1033);  // sfx_play(1033), then audio_sfx_start(handle, 0)
+                    host_sfx(1033);  // sfx_play(1033), then sfx_reverb_set(handle, 0)
                 }
                 if (mem_u16(pressed) & btn::DDown) {
                     do {
@@ -202,7 +202,7 @@ s16 pause_menu_update(s32 player) {
                         if ((s16)cursor >= 6)
                             mem_w16(A_PAUSE_CURSOR, pause_row::Resume);
                     } while (mem_s8(A_PAUSE_ROW_OFF + (u32)(s32)mem_s16(A_PAUSE_CURSOR)) < 0);
-                    host_sfx(1033);  // sfx_play(1033), then audio_sfx_start(handle, 0)
+                    host_sfx(1033);  // sfx_play(1033), then sfx_reverb_set(handle, 0)
                 }
                 if (mem_u16(pressed) & btn::A) {
                     s16 row = mem_s16(A_PAUSE_CURSOR);
@@ -220,12 +220,12 @@ s16 pause_menu_update(s32 player) {
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Cancel);  // a cursor past 5
                     }
-                    host_sfx(1032);  // sfx_play(1032), then audio_sfx_start(handle, 0)
+                    host_sfx(1032);  // sfx_play(1032), then sfx_reverb_set(handle, 0)
                 }
             } else {
                 if (mem_u16(pressed) & (btn::DUp | btn::DDown)) {
                     mem_w16(A_PAUSE_CONFIRM, (u16)((((s32)confirm - 1) ^ 1) + 1));
-                    host_sfx(1033);  // sfx_play(1033), then audio_sfx_start(handle, 0)
+                    host_sfx(1033);  // sfx_play(1033), then sfx_reverb_set(handle, 0)
                 }
                 if (mem_u16(pressed) & btn::A) {
                     if (mem_s16(A_PAUSE_CONFIRM) == pause_confirm::Accept) {
@@ -240,7 +240,7 @@ s16 pause_menu_update(s32 player) {
                     } else {
                         mem_w16(A_PAUSE_CONFIRM, pause_confirm::Menu);
                     }
-                    host_sfx(1032);  // sfx_play(1032), then audio_sfx_start(handle, 0)
+                    host_sfx(1032);  // sfx_play(1032), then sfx_reverb_set(handle, 0)
                 }
             }
             pause_menu_sprites(&dl, 1);  // the menu's sprites (No Mercy's pause_menu_sprites)
@@ -272,7 +272,7 @@ s16 pause_menu_update(s32 player) {
         mem_w8(0x801516B2, (u8)music_master_volume_get());
         music_master_volume_set(0);
         crowd_loop_stop(0);
-        host_sfx(1037);  // sfx_play(1037), then audio_sfx_start(handle, 0)
+        host_sfx(1037);  // sfx_play(1037), then sfx_reverb_set(handle, 0)
     }
     u32 draw_entry = mem_u32(A_PAUSE_NODE_DISP);
     mem_w32(draw_entry, mem_u32(draw_entry) & ~0x80u);

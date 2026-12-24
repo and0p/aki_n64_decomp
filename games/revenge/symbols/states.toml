@@ -5,8 +5,9 @@
 [[func]]
 addr = 0x8009DC18
 name = "state_00_pre_bell"
-desc = "State 0x00, before the bell: plays the start pose (4225 on the apron, else base animation kind 1), applies the slot's stamp and blood, then waits for the bell (match flag 0x800FADCE 0x01) and goes to stand."
+desc = "State 0x00, before the bell: plays the start pose (4225 on the apron, else base animation kind 1), applies the slot's torn mask (flags_hi 0x40000) and blood (0x4), then waits for the bell (match flag 0x800FADCE 0x01) and goes to stand."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E5DA0, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_00_pre_bell()"
 decomp = "games/revenge/src/rv_stand.cpp"
@@ -16,7 +17,7 @@ notes = "Renamed from state_00 (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x8009DD60
 name = "state_01_standing"
-desc = "State 0x01, standing: head look, the match-over and leave-the-ring exits, health / spirit upkeep, tag reach bits, the walk, then the standing inputs in order (apron, climb, run, R, grapple, tag, stick). Fewer inputs than No Mercy (no weapons, cage, ladder)."
+desc = "State 0x01, standing: head look, the match-over and leave-the-ring exits, health / spirit upkeep, tag reach bits, the walk, then the standing inputs in order (apron, climb, run, R, grapple, tag, stick). Fewer inputs than No Mercy (no cage or ladder, no weapon grab but the crowd's)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E5EB8, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -28,8 +29,9 @@ decompiled = "full"
 [[func]]
 addr = 0x8009E55C
 name = "state_02_apron_corner_walk"
-desc = "State 0x02: walking round the apron's corner to the next side (4251 or 4252 by flags_hi 0x80, the direction); at the animation's end apron_walk, the last frame applied and settle (0x2B)."
+desc = "State 0x02: walking round the apron's corner to the next side (4251 or 4252 by flags_hi 0x80, the direction); at the animation's end input_apron_dpad, the last frame applied and settle (0x2B)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E550, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_02_apron_corner_walk()"
 decomp = "games/revenge/src/rv_tag.cpp"
@@ -62,15 +64,16 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8009F468
-name = "state_05_hit_by_runner"
+name = "state_05_runner_bump"
 desc = "Handler of state 0x05: a runner's own bump on collision, slid at 4.0 and kept in bounds; chance_check(300) gives a hit reaction, else a stagger (4166 / 4167), then standing."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8010FB2C, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8010FB2C, method = "table line-up, the functions paired by call graph (score 1.06)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_05_hit_by_runner", "likely", "call graph (score 1.06)"]
-proto = "void state_05_hit_by_runner()"
+src_match = ["state_05_runner_bump", "likely", "call graph (score 1.06)"]
+proto = "void state_05_runner_bump()"
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
+notes = "Renamed from state_05_hit_by_runner (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x8009F654
@@ -88,6 +91,7 @@ addr = 0x8009F73C
 name = "state_07_running_shoulder_block"
 desc = "State 0x07 handler, the running strike: calls its body (0x800C4C60)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80122D24, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_07_running_shoulder_block()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -99,6 +103,7 @@ addr = 0x8009F758
 name = "state_08_running_weapon_strike"
 desc = "State 0x08 handler, the running weapon strike: calls its body (0x800C6B1C)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801240F4, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_08_running_weapon_strike()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -120,8 +125,9 @@ decompiled = "full"
 [[func]]
 addr = 0x8009F80C
 name = "state_0A_turnbuckle_perch"
-desc = "State 0x0A handler, climbing onto and perching on the turnbuckle (dives, climbing down): calls its body (state_09_turnbuckle_body, World Tour's name)."
+desc = "State 0x0A handler, climbing onto and perching on the turnbuckle (dives, climbing down): calls its body (state_0A_turnbuckle_perch_body; World Tour's is state_09_turnbuckle_perch_body)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013A9D4, method = "decompiled against it (games/revenge/src/rv_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_0A_turnbuckle_perch()"
 decomp = "games/revenge/src/rv_aerial.cpp"
@@ -196,20 +202,22 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8009F8D0
-name = "state_11_run_into_corner"
-desc = "States 0x11 / 0x12: run into the corner (3848), turning toward the side's inward angle over 5 frames; one A / B / L / R press may roll to stay up, else the wrestler is knocked down into the corner with the hit applied. The end animations depend on which of the two states it is."
+name = "state_11_run_into_wall"
+desc = "States 0x11 / 0x12: whipped on the floor into the side of the ring (0x11) or the barrier (0x12), animation 3848, turning toward the side's inward angle over 5 frames; one A / B / L / R press may roll to stay up, else the wrestler is knocked down with the hit applied. The end animations depend on which of the two states it is."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E6424, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_11_run_into_corner()"
+proto = "void state_11_run_into_wall()"
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
+notes = "Renamed from state_11_run_into_corner (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x8009FC0C
 name = "state_13_run_knockout_fall"
-desc = "State 0x13, whipped on the floor into one of the four corner points (steps or post): plays 4199; at its end the whipper's move 82 is counted and the hit lands on this wrestler with the whipper as attacker, then the move aftermath. Revenge only."
+desc = "State 0x13, whipped on the floor into one of the four corner points (steps or post): plays 4199; at its end the whipper's move 82 is counted and the hit lands on this wrestler with the whipper as attacker, then the move aftermath. World Tour's 0x12 and No Mercy's 0x16 are the same state."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8010E9AC, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_13_run_knockout_fall()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -231,11 +239,11 @@ decompiled = "full"
 [[func]]
 addr = 0x800A0044
 name = "state_15_turning_in_corner"
-desc = "State 0x15, a whipped runner's turn in the corner: placed at corner dir, plays 3842 while turning toward the corner's out angle (341 a frame), counts move 77, and at the end takes its hit and settles (0x2B) facing the corner's in angle."
+desc = "State 0x15, a whipped runner's turn in the corner: placed at corner dir, plays 3842 while turning toward the corner's out angle (341 a frame), counts move statistic 77, and at the end takes its hit and settles (0x2B) facing the corner's in angle."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80136094, method = "table line-up, the functions paired by call graph (score 1.01)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8010EC90, method = "table line-up, the functions paired by the batch review of 2026-12-24", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_A8_referee_countout", "likely", "call graph (score 1.01)"]
+src_match = ["state_19_run_stop_turn", "likely", "the batch review of 2026-12-24"]
 proto = "void state_15_turning_in_corner()"
 decomp = "games/revenge/src/rv_frame.cpp"
 decompiled = "full"
@@ -246,6 +254,7 @@ addr = 0x800A0194
 name = "state_16_corner_rebound_strike"
 desc = "State 0x16 handler, the A reversal when whipped into the corner: calls its body (0x800C4A2C, a strike off the corner)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80122B6C, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_16_corner_rebound_strike()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -255,7 +264,7 @@ notes = "Renamed from state_16 (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A01B0
 name = "state_17_taunt"
-desc = "State 0x17: taunts (moves 189-194, including the special, apron and double taunt), the stick-down crouch, and the post-match pose (195). At a taunt's end the spirit exchange and the chance to keep a downed opponent down (taunt_stir_check)."
+desc = "State 0x17: taunts (moves 189-194, including the special, apron and double taunt), the stick-down crouch, and the post-match pose (195). At a taunt's end the spirit exchange and the chance that a downed opponent gets up dazed (taunt_stir_check)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E67F0, method = "table line-up, the functions paired by the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -269,9 +278,9 @@ addr = 0x800A0FFC
 name = "state_18_corner_taunt"
 desc = "State 0x18, the corner taunt: plays move 192 on the wrestler's own slot with a scripted place and slide and no other wrestler, then recovers."
 status = "likely"
-pair = { game = "nomercy", addr = 0x800E9DA8, method = "table line-up, the functions paired by call graph (score 1.04)", status = "likely" }
+pair = { game = "nomercy", addr = 0x800E7380, method = "table line-up, the functions paired by the batch review of 2026-12-24", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_66_counter_b", "likely", "call graph (score 1.04)"]
+src_match = ["state_1C_corner_taunt", "likely", "the batch review of 2026-12-24"]
 proto = "void state_18_corner_taunt()"
 decomp = "games/revenge/src/rv_counter.cpp"
 decompiled = "full"
@@ -280,8 +289,9 @@ notes = "Renamed from state_18_counter_b (2026-12-10): checked against this game
 [[func]]
 addr = 0x800A110C
 name = "state_19_ducking_runner"
-desc = "State 0x19, tripping a runner: picks a trip animation (3660-3662 by a header byte or a 1-in-500 roll) and, in its hit window, sends a close running opponent not facing it into 0x1A (tripped) with spirit, then recovers. Revenge only."
+desc = "State 0x19, ducking a runner: picks a duck animation (3660 / 3661 by a header byte or an even roll; 3662 cannot be reached) and, in its hit window, sends a close running opponent heading nearly at it or straight away from it into 0x1A (the hop over), gaining spirit, then recovers. World Tour's 0x18 and No Mercy's 0x1D are the same state."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E7498, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_19_ducking_runner()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -290,8 +300,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A13DC
 name = "state_1A_runner_hop_over"
-desc = "State 0x1A, tripped while running (3697, or base animation 10 for the kind-2 trip), still moving by run_step; at its end back to running (state 3, step 2) with the per-slot trip counter up. Revenge only."
+desc = "State 0x1A, a runner hopping over a ducking wrestler (3697, or base animation 10 for duck kind 2), still moving by run_step; at its end back to running (state 3, step 2) with the per-slot hop count up. World Tour's 0x19 and No Mercy's 0x1E are the same state."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E7658, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_1A_runner_hop_over()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -300,7 +311,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A1550
 name = "state_1B_apron_strike_into_ring"
-desc = "Handler of states 0x1B / 0x1C / 0x1D, a strike from the apron: a wrapper that calls its body (0x800C5190, now state_1B_body, whose name under the brief's rule would be state_1B_apron_strike_into_ring_body)."
+desc = "Handler of states 0x1B / 0x1C / 0x1D, a strike from the apron: a wrapper that calls its body (state_1B_apron_strike_into_ring_body, 0x800C5190)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80123058, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -325,6 +336,7 @@ addr = 0x800A1588
 name = "state_1F_strong_strike"
 desc = "State 0x1F handler, the strong (held) strike: calls its body (0x800C5A28)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801237A4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_1F_strong_strike()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -336,6 +348,7 @@ name = "state_20_strike_at_runner"
 notes = "Renamed from state_20_strike_at_returning_whipped_runner (2026-12-20): the setter needs only a running opponent, whipped or not."
 desc = "State 0x20 handler, a strike at a runner: calls its body (0x800C5D48: own-slot move 172 or 4, hit test kind 1)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012394C, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_20_strike_at_runner()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -346,6 +359,7 @@ addr = 0x800A15C0
 name = "state_21_get_up_attack"
 desc = "State 0x21 handler, the attack while getting up: calls its body (0x800C61D8: move 180, hit test)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123A78, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_21_get_up_attack()"
 decomp = "games/revenge/src/rv_down.cpp"
@@ -356,6 +370,7 @@ addr = 0x800A15DC
 name = "state_22_weapon_swing_light"
 desc = "Handler of states 0x22 (light) and 0x23 (hard): a swing with the held weapon; calls its body (0x800C6868: animation 4101 / 4109, +1 for hard, hit kind 3 with bits 0x200)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123FDC, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_22_weapon_swing_light()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -365,8 +380,9 @@ notes = "Renamed from state_22 (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A3ED4
 name = "state_24_weapon_ground_attack"
-desc = "Handler of states 0x24, 0x55 and 0x56: only calls state_24_ground_attack_body (0x800C6418), the strike at a downed opponent (0x24 with a weapon, 0x55 bare, 0x56 from the run); a hit sends the target to 0x57. Same as No Mercy's state_28_weapon_ground_attack (0x28 / 0x61 / 0x62)."
+desc = "Handler of states 0x24, 0x55 and 0x56: only calls state_24_weapon_ground_attack_body (0x800C6418), the strike at a downed opponent (0x24 with a weapon, 0x55 bare, 0x56 from the run); a hit sends the target to 0x57. Same as No Mercy's state_28_weapon_ground_attack (0x28 / 0x61 / 0x62)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80123BD4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_24_weapon_ground_attack()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -378,6 +394,7 @@ addr = 0x800A15F8
 name = "state_25_break_up_pin_or_hold"
 desc = "Handler of states 0x25 and 0x26: only calls state_25_break_up_pin_or_hold_body (0x800C6D54), the strike (move 185, or 186 in 0x26) that breaks up a pin or hold and frees the held wrestler. Same job as No Mercy's state_29_break_up, without its weapon-swing variant."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801241E0, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_25_break_up_pin_or_hold()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -386,8 +403,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A1614
 name = "state_27_strike_at_opponent_slumped_in_corner"
-desc = "Handler of state 0x27: only calls state_27_body (0x800C707C), the strike (move 151, or 152 with a direction) at an opponent slumped in the corner, whose hit goes through strike_land with hit bits 0x4000. No Mercy's same-concept handler is the unnamed state_2B (the A tap at one slumped)."
+desc = "Handler of state 0x27: only calls state_27_strike_at_opponent_slumped_in_corner_body (0x800C707C), the strike (move 151, or 152 with a direction) at an opponent slumped in the corner, whose hit goes through strike_land with hit bits 0x4000. No Mercy's same-concept handler is the unnamed state_2B (the B tap at one slumped)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801244C0, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_27_strike_at_opponent_slumped_in_corner()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -397,8 +415,9 @@ notes = "Renamed from state_27 (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A1630
 name = "state_28_knocked_down"
-desc = "Handler of state 0x28: only calls state_28_body (0x800C72DC), the reaction to a landed hit: applies the attacker's move, picks the fall or reaction animation from hit_flags and the attacker's move (weapon moves by move number, strike_reaction_anim, the move's reaction byte), slides, and ends through wrestler_settle_pose. Does what No Mercy's state_2D_knocked_down does."
+desc = "Handler of state 0x28: only calls state_28_knocked_down_body (0x800C72DC), the reaction to a landed hit: applies the attacker's move, picks the fall or reaction animation from hit_flags and the attacker's move (dives, hit_flags 0x800, by move number; strike_reaction_anim, the move's reaction byte), slides, and ends through wrestler_settle_pose. Does what No Mercy's state_2D_knocked_down does."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80124AE4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_28_knocked_down()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -410,6 +429,7 @@ addr = 0x800A164C
 name = "state_29_technical_knockout_stagger"
 desc = "State 0x29, the technical-knockout knockdown set by move_aftermath_check. The wrestler falls, lies in its end pose and starts to get up, then a 60-frame count runs where mashing (chance_roll 6) helps it stay in. It then struggles up (settle 0x2B) or fails to rise (wrestler_settle_pose)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E7778, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_29_technical_knockout_stagger()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -421,6 +441,7 @@ addr = 0x800A1B94
 name = "state_2A_bleeding_stagger"
 desc = "State 0x2A, the cut: move_aftermath_check picks it over 0x29 when its bleed roll hits. Starts the slot's blood, falls (4189 at a slump or hit from behind, else 4188) or, from a move's end pose, plays its lying animation then the get-up 4193/4194, and at the end hands off to wrestler_settle_pose. Same as No Mercy's state_2F_bleeding without the first-blood bell or guest-referee flag."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E7AD4, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_2A_bleeding_stagger()"
 decomp = "games/revenge/src/rv_strike.cpp"
@@ -442,7 +463,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2050
 name = "state_2C_lying_down"
-desc = "State 0x2C, lying down: sets the time down and maybe a stay-down, plays the lying animation for the end pose, counts the time down (mashing helps) and gets up (0x43) or rolls out of the ring, with a roll away from aerial attacks. Same nine steps as No Mercy without its lost-fall, taunt and toggle cases."
+desc = "State 0x2C, lying down: sets the time down and may roll to get up dazed at once (chance_roll kind 8; 3894 / 3895, then the state for the end pose, 0x2D), plays the lying animation for the end pose, counts the time down (mashing helps) and gets up (0x43) or rolls out of the ring, with a roll away from aerial attacks. Same nine steps as No Mercy without its lost-fall, taunt and toggle cases."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E7FC0, method = "table line-up, the functions paired by the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -465,7 +486,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A297C
 name = "state_2E_off_balance"
-desc = "State 0x2E, off balance after being countered: animations 3937 then 3938 with the slide, bounds and timed press, then the settle state 0x2B."
+desc = "State 0x2E, off balance after an animation that ends in end pose 2: animations 3937 then 3938 with the slide, bounds and timed press, then the settle state 0x2B."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E866C, method = "table line-up, the functions paired by the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -477,7 +498,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2A70
 name = "state_2F_knocked_back"
-desc = "State 0x2F, knocked back by a strike: the damage (move_apply_hit) and a stagger animation by the hit bits, then the slide. Against the ropes early it goes over them (0x62); into a free corner it slumps (0x14). Otherwise it ends with wrestler_settle_pose."
+desc = "State 0x2F, knocked back by a strike: the damage (apply_damage) and a stagger animation by the hit bits, then the slide. Against the ropes early it goes over them (0x62); into a free corner it slumps (0x14). Otherwise it ends with wrestler_settle_pose."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E873C, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -490,9 +511,9 @@ addr = 0x800A2CA8
 name = "state_30_flip_downed_opponent_attacker"
 desc = "Handler of state 0x30: only calls the body at 0x800C8188, where the wrestler steps beside a downed opponent (cover_side_pick) and flips it over (3947 + 2 * side), the opponent going to 0x31 flipped. Same as No Mercy's state_36_flip_downed_opponent_attacker."
 status = "likely"
-pair = { game = "nomercy", addr = 0x80112FE0, method = "table line-up, the functions paired by the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }
+pair = { game = "nomercy", addr = 0x80111AF0, method = "table line-up, the functions paired by the batch review of 2026-12-24", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_42_cover_from_standing", "likely", "the earlier Revenge -> No Mercy match (named in No Mercy's description)"]
+src_match = ["state_36_flip_downed_opponent_attacker", "likely", "the batch review of 2026-12-24"]
 proto = "void state_30_flip_downed_opponent_attacker()"
 decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
@@ -537,7 +558,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2D18
 name = "state_34_corner_pull_down_attacker"
-desc = "State 0x34 handler, R at an opponent slumped in the corner: runs its body (state_34_body_rv, 3844 placed against the opponent until it settles), pulling the opponent out of the corner (0x35)."
+desc = "State 0x34 handler, R at an opponent slumped in the corner: runs its body (state_34_corner_pull_down_attacker_body, 3844 placed against the opponent until it settles), pulling the opponent out of the corner (0x35)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010E5C8, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -550,7 +571,7 @@ addr = 0x800A2D34
 name = "state_35_corner_pull_down_defender"
 desc = "State 0x35 handler, the corner-slumped wrestler being pulled out by the R move 0x34 (input_r, opponent frame_flags 0x01, which only state_14_slumped_in_corner sets). It runs its body 0x800C9A34, which moves the position to the pelvis, plays 3845 (the attacker's 3844 + 1) and on the last frame calls wrestler_settle_pose to put it down. It is not No Mercy's corner flip; No Mercy uses the generic state_3B_pair_receiver here, while this plays its own fixed animation and has no move events."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8010E768, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8010E660, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code"]
 proto = "void state_35_corner_pull_down_defender()"
 decomp = "games/revenge/src/rv_down.cpp"
@@ -560,7 +581,7 @@ notes = "Renamed from state_35_corner_hang_flip (2026-12-10): checked against th
 [[func]]
 addr = 0x800A2D50
 name = "state_36_cover_from_standing"
-desc = "State 0x36 handler, the cover from standing: runs its body (state_2F_cover_attacker_body, 0x800C9B5C), which walks beside the downed opponent, covers it and goes into the pin 0x38."
+desc = "State 0x36 handler, the cover from standing: runs its body (state_36_cover_from_standing_body, 0x800C9B5C), which walks beside the downed opponent, covers it and goes into the pin 0x38."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80112FE0, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -571,8 +592,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2D6C
 name = "state_37_pin_start_defender"
-desc = "Handler of state 0x37: only calls its body (0x800CA114), the lying wrestler being covered from standing (paired with 0x36): settles, follows the coverer's state_flags (0x01 covered, 0x02 turned over) with its animation + 1, and on 0x04 goes into the pin (0x39). Same as No Mercy's state_43_pin_start."
+desc = "Handler of state 0x37: only calls its body (0x800CA114), the lying wrestler being covered from standing (paired with 0x36): settles, follows its own state_flags, set by the coverer (0x01 turned over, 0x02 covered), with the coverer's animation + 1, and on 0x04 goes into the pin (0x39). Same as No Mercy's state_43_pin_start."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80113308, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_37_pin_start_defender()"
 decomp = "games/revenge/src/rv_down.cpp"
@@ -629,7 +651,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2DF8
 name = "state_3C_ground_hold_attacker"
-desc = "Handler of Revenge state 0x3C (ground hold, attacker): only calls its body state_35_hold_attacker_body."
+desc = "Handler of Revenge state 0x3C (ground hold, attacker): only calls its body state_3C_ground_hold_attacker_body."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80137044, method = "decompiled against it (games/revenge/src/rv_hold.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -640,7 +662,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2E14
 name = "state_3D_ground_hold_defender"
-desc = "Handler of Revenge state 0x3D (ground hold, defender): only calls its body (state_3D_ground_hold_defender_body, now state_36_hold_defender_body)."
+desc = "Handler of Revenge state 0x3D (ground hold, defender): only calls its body state_3D_ground_hold_defender_body."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80137364, method = "decompiled against it (games/revenge/src/rv_hold.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -674,7 +696,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A2E68
 name = "state_40_blocking"
-desc = "State 0x40, blocking with R: the block pose, turning toward the opponent while R is held, the release pose and back to state 1. Steps 3 and 4 are a kick caught through the block (3776), followed by the damage and the settle state."
+desc = "State 0x40, blocking with R: the block pose, turning toward the opponent while R is held, the release pose and back to state 1. Steps 3 and 4 are a dive caught by the block (3776, set by dive_counter), followed by the damage and the settle state."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E8A70, method = "table line-up, the functions paired by the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -697,9 +719,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A3364
 name = "state_42_crouch_after_get_up"
-desc = "State 0x42 handler, getting up: runs its body (state_42_stance_body: the get-up animation from get_up_anim, the chance of a ground grapple on the way up, then 0x2B)."
+desc = "State 0x42 handler, getting up: runs its body (state_42_crouch_after_get_up_body: the get-up animation from get_up_anim, the chance of a ground grapple on the way up, then 0x2B)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8013FBB8, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8013F9DC, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_42_crouch_after_get_up()"
 decomp = "games/revenge/src/rv_down.cpp"
@@ -708,8 +730,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A3380
 name = "state_43_get_up"
-desc = "Handler of state 0x43: only calls state_3C_get_up_body (0x800E0D60), getting up from the ground with the R crouch, a getup attack (0x21), a grapple attempt (0x44) or a turn toward the opponent. Same concept as No Mercy's state_4F_get_up."
+desc = "Handler of state 0x43: only calls state_43_get_up_body (0x800E0D60), getting up from the ground with the R crouch, a getup attack (0x21), a grapple attempt (0x44) or a turn toward the opponent. Same concept as No Mercy's state_4F_get_up."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013FBB8, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_43_get_up()"
 decomp = "games/revenge/src/rv_down.cpp"
@@ -731,6 +754,7 @@ addr = 0x800A33B8
 name = "state_45_lockup_attacker"
 desc = "Handler of state 0x45: only calls its body (0x800CF3A0), the lock-up's attacker: slides in, runs the grapple timer, reads the move input and starts the move (0x49), a clash, a break or the defender's reversal. Same as No Mercy's state_51_grapple_attacker."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80127390, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_45_lockup_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -742,6 +766,7 @@ addr = 0x800A33D4
 name = "state_46_lockup_defender"
 desc = "Handler of state 0x46: only calls its body (0x800CFA50), the lock-up's defender: follows the attacker's state_flags, rolls the reversal, takes the move as 0x4A or swaps roles on a reversal or clash. Same as No Mercy's state_52_grapple_defender."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801278C4, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_46_lockup_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -751,7 +776,7 @@ notes = "Renamed from state_46_grappled (2026-12-10): checked against this game'
 [[func]]
 addr = 0x800A33F0
 name = "state_47_lockup_struggle_attacker"
-desc = "Handler of state 0x47: only calls its body (0x800D0804), the attacker's side of the test of strength a strong-vs-strong grapple starts: both mash, the lower spirit / press count loses, and the winner does move 132 (state 0x53). No No Mercy counterpart (its table has no entry at that place)."
+desc = "Handler of state 0x47: only calls its body (0x800D0804), the attacker's side of the test of strength a strong-vs-strong grapple starts: both mash, the one with fewer counted presses loses (a tie goes to the attacker; spirit only picks who is shown giving way), and the winner does move 132 (state 0x53). No No Mercy counterpart (its table has no entry at that place)."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_47_lockup_struggle_attacker()"
@@ -773,8 +798,9 @@ notes = "Renamed from state_48 (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A3428
 name = "state_49_move_attacker"
-desc = "State 0x49, a grapple move's attacker: the pair follows the opponent, the defender's reversal (at the anim player's frame 16) switches it to 0x4A, else the hit lands one frame from the end with the move's objects and hit sound, and at the end the move is counted and move_chain_check chains a follow-up or it settles (0x2B). Same as No Mercy's state_55_move_attacker."
+desc = "State 0x49, a grapple move's attacker: the pair follows the opponent, the defender's reversal (at the frame in anim_player[16]) switches it to 0x4A, else the hit lands one frame from the end, with the move's objects and texture stamp handled every frame, and at the end the move is counted and move_chain_check chains a follow-up or it settles (0x2B). Same as No Mercy's state_55_move_attacker."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E8F1C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_49_move_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -786,6 +812,7 @@ addr = 0x800A3610
 name = "state_4A_move_defender"
 desc = "State 0x4A, a grapple move's defender: follows the attacker; when the attacker took the reversal it becomes the attacker (0x49) with the lead and the attacker's flags78; else at the end the end pose, wrestler_settle_pose and the move's aftermath. Same as No Mercy's state_56_move_defender."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E9174, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_4A_move_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -795,7 +822,7 @@ notes = "Renamed from state_4A_receive_move (2026-12-10): checked against this g
 [[func]]
 addr = 0x800A37A8
 name = "state_4B_strike_exchange_attacker"
-desc = "Handler of state 0x4B: only calls state_4B_strike_exchange_attacker_body (0x800AC3A0), the attacker's side of the strike combo (moves 236-238, 6 or 10 hits read from the input word, a finisher into 0x51). Revenge-only: No Mercy's table has no entry here."
+desc = "Handler of state 0x4B: only calls state_4B_strike_exchange_attacker_body (0x800AC3A0), the attacker's side of the strike combo (moves 236-238, 6 or 10 hits read from the input word, a finisher into 0x51). World Tour's 0x44; No Mercy's table has no entry here."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_4B_strike_exchange_attacker()"
@@ -805,7 +832,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A37C4
 name = "state_4C_strike_exchange_defender"
-desc = "Handler of state 0x4C: only calls state_4C_strike_exchange_defender_body (0x800ACC48), the defender's side of the strike combo: takes each hit, may counter, and is paired into 0x52 for the finisher. Revenge-only."
+desc = "Handler of state 0x4C: only calls state_4C_strike_exchange_defender_body (0x800ACC48), the defender's side of the strike combo: takes each hit, may counter, and is paired into 0x52 for the finisher. World Tour's 0x45; not in No Mercy."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_4C_strike_exchange_defender()"
@@ -840,6 +867,7 @@ addr = 0x800A3818
 name = "state_4F_catch_whipped_runner_attacker"
 desc = "State 0x4F, catching a whipped runner: starts the move after move_num with its animation, follows the runner and at the end lands the hit, counts the move and chains a follow-up or settles (0x2B). Same as No Mercy's state_5B_counter_runner."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E93D8, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_4F_catch_whipped_runner_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -851,6 +879,7 @@ addr = 0x800A3970
 name = "state_50_catch_whipped_runner_defender"
 desc = "State 0x50, the whipped runner caught by 0x4F: plays the catcher's move animation 1, slides into place (pair_scripted_place), follows, and at the end the end pose, wrestler_settle_pose and the move's aftermath. Same as No Mercy's state_5C_runner_countered."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E9480, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_50_catch_whipped_runner_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -860,8 +889,9 @@ notes = "Renamed from state_50_caught_runner (2026-12-10): checked against this 
 [[func]]
 addr = 0x800A3A74
 name = "state_51_chain_move_attacker"
-desc = "State 0x51, a paired move's attacker as 0x49 but without the thrown object or hit sound, and the reversal only flips the animation (0x52 swaps the pair). Revenge reaches it as the strike combo's finisher (from 0x4B / 0x4C). Same as No Mercy's state_5D_chain_move."
+desc = "State 0x51, a paired move's attacker as 0x49 but without the thrown object or texture stamp, and the reversal only flips the animation (0x52 swaps the pair). Revenge reaches it as the strike combo's finisher (from 0x4B / 0x4C). Same as No Mercy's state_5D_chain_move."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E9534, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_51_chain_move_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -873,6 +903,7 @@ addr = 0x800A3BFC
 name = "state_52_chain_move_defender"
 desc = "State 0x52, the defender of 0x51: follows the attacker; when the attacker took the reversal the pair swaps (this one to 0x51 with the lead, the other to 0x52); at the end the end pose, wrestler_settle_pose and the aftermath. Same as No Mercy's state_5E_chain_move_defender."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E95E0, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_52_chain_move_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -884,9 +915,9 @@ addr = 0x800A3D74
 name = "state_53_carry_move_attacker"
 desc = "Handler of state 0x53: the attacker of a move that cannot be reversed (after a pick-up, a carry, the test-of-strength win, the strike combo or move_chain_check's default follow-up): follows the opponent, lands the hit one frame from the end, then chains or settles (0x2B); no move count. Same as No Mercy's state_5F_carry_move, without its thrown objects or texture stamp."
 status = "likely"
-pair = { game = "nomercy", addr = 0x801332F0, method = "table line-up, the functions paired by call graph (score 0.93)", status = "guess" }
+pair = { game = "nomercy", addr = 0x800E9680, method = "table line-up, the functions paired by the batch review of 2026-12-24", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_86_floor_grapple_attacker", "guess", "call graph (score 0.93)"]
+src_match = ["state_5F_carry_move", "likely", "the batch review of 2026-12-24"]
 proto = "void state_53_carry_move_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
@@ -897,6 +928,7 @@ addr = 0x800A3E54
 name = "state_54_carry_move_defender"
 desc = "State 0x54, the receiver of 0x53: follows the attacker and at the animation's end the end pose, wrestler_settle_pose and the move's aftermath. Same as No Mercy's state_60_carry_move_defender."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E9724, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_54_carry_move_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -906,8 +938,9 @@ notes = "Renamed from state_54_chain_received (2026-12-10): checked against this
 [[func]]
 addr = 0x800A3EF0
 name = "state_57_hit_while_down"
-desc = "State 0x57, hit while lying (by a ground attack or a dive): settles, plays 4038/4039 and takes rec_c's move, then lies down again (0x2C step 1) with 15 off its escape and runs the move's aftermath. Same as No Mercy's state_63_hit_while_down, without its stay-down roll."
+desc = "State 0x57, hit while lying (by a ground attack or a dive): settles, plays 4038/4039 and takes rec_c's move, then lies down again (0x2C step 1) with 15 off its escape and runs the move's aftermath. Same as No Mercy's state_63_hit_while_down, without its roll to stay sitting up."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E97B8, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_57_hit_while_down()"
 decomp = "games/revenge/src/rv_down.cpp"
@@ -941,8 +974,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A442C
 name = "state_5A_weapon_take_away_attacker"
-desc = "State 0x5A, the counter that takes the opponent's weapon off a swing: animation by counter_bits, the slide into place, the weapon taken at its end (weapon_take), a second animation, then the hit and the settle (0x2B). Same as No Mercy's state_66_counter_b."
+desc = "State 0x5A, the counter that takes the opponent's weapon off a swing: animation by counter_bits, the slide into place, the weapon taken at its end (object_hand_over), a second animation, then the hit and the settle (0x2B). Same as No Mercy's state_66_counter_b."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E9DA8, method = "decompiled against it (games/revenge/src/rv_counter.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_5A_weapon_take_away_attacker()"
 decomp = "games/revenge/src/rv_counter.cpp"
@@ -954,6 +988,7 @@ addr = 0x800A4660
 name = "state_5B_weapon_take_away_defender"
 desc = "State 0x5B, the one whose weapon 0x5A takes: plays the partner of the counterer's animation (one less) from the pelvis, then the second one, then the end pose and wrestler_settle_pose. Same as No Mercy's state_67_counter_b_taken."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800E9EC8, method = "decompiled against it (games/revenge/src/rv_counter.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_5B_weapon_take_away_defender()"
 decomp = "games/revenge/src/rv_counter.cpp"
@@ -963,7 +998,7 @@ notes = "Renamed from state_5B_strike_countered (2026-12-10): checked against th
 [[func]]
 addr = 0x800A47C4
 name = "state_5C_dive_dodge"
-desc = "State 0x5C, the roll out of the way of a dive (animation 3773), kept in bounds, then back to recovering."
+desc = "State 0x5C, the dodge roll (animation 3773) out of the way of a dive (dive_counter) or a strike (strike_counter_check) coming from behind, kept in bounds, then back to recovering."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E9F90, method = "decompiled against it (games/revenge/src/rv_counter.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -996,7 +1031,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A4D74
 name = "state_5F_grapple_evade"
-desc = "State 0x5F, the L evade: a backward dodge (3770) counting its frames in count_timer, settling in 0x2B one frame before its end; an unreached step 2 plays 3771 the same way."
+desc = "State 0x5F, the L evade: a backward dodge (3770) counting its frames in count_timer, settling in 0x2B one frame before its end; step 2, set by grapple_attempt_resolve when a grapple is dodged, plays 3771 the same way."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EA3CC, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1007,11 +1042,11 @@ decompiled = "full"
 [[func]]
 addr = 0x800A4E68
 name = "state_60_drop_down"
-desc = "Handler of state 0x60: only calls its body (0x800C0E44, named state_9A_climb), getting out of the ring through the ropes onto the apron and on down to the floor, or from the apron straight down. Same as No Mercy's state_6E_drop_down."
+desc = "Handler of state 0x60: only calls its body (state_60_drop_down_body, 0x800C0E44), getting out of the ring through the ropes onto the apron and on down to the floor, or from the apron straight down. Same as No Mercy's state_6E_drop_down."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8011FDE8, method = "table line-up, the functions paired by the earlier Revenge -> No Mercy match (named in No Mercy's description)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8011E748, method = "table line-up, the functions paired by the batch review of 2026-12-24", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_9A_climb", "likely", "the earlier Revenge -> No Mercy match (named in No Mercy's description)"]
+src_match = ["state_6E_drop_down", "likely", "the batch review of 2026-12-24"]
 proto = "void state_60_drop_down()"
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
@@ -1020,9 +1055,9 @@ notes = "Renamed from state_60_climb (2026-12-10): checked against this game's c
 [[func]]
 addr = 0x800A4E84
 name = "state_61_climb_onto"
-desc = "Handler of state 0x61, climbing up from the floor onto the apron and from the apron into the ring through the ropes. It only calls its body (0x800C129C, now state_55_ropes_b_body, which should become state_61_climb_onto_body)."
+desc = "Handler of state 0x61, climbing up from the floor onto the apron and from the apron into the ring through the ropes. It only calls its body (0x800C129C, state_61_climb_onto_body)."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8011E748, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
+pair = { game = "nomercy", addr = 0x8011EBC0, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_61_climb_onto()"
 decomp = "games/revenge/src/rv_stand.cpp"
@@ -1046,6 +1081,7 @@ addr = 0x800A4EBC
 name = "state_63_running_move_off_the_side"
 desc = "Handler of state 0x63: only calls state_63_running_move_off_the_side_body (0x800DD6B4), the running dive through or over the ropes at an opponent on the floor (moves 218 / 219, or 220 straight to its last step). Same as No Mercy's state_71_running_target_move."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013BB78, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_63_running_move_off_the_side()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1057,6 +1093,7 @@ addr = 0x800A4ED8
 name = "state_64_rope_taunt"
 desc = "Handler of state 0x64 (A in the ring at an opponent on the floor, from input_apron_moves): runs its body, which steps up onto the ropes and, with header trait 0x40000, goes on to a springboard move (221) at the opponent on the floor, else plays the taunt 3833."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B0B4, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_64_rope_taunt()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1065,20 +1102,22 @@ notes = "Renamed from state_64 (2026-12-10): checked against this game's code."
 
 [[func]]
 addr = 0x800A4EF4
-name = "state_65_apron_move"
+name = "state_65_ropes_aerial"
 desc = "Handler of states 0x65 and 0x66: runs its body, an aerial (move 222 / 223) placed and slid into position, aimed with dive_aim, at a downed opponent in the ring. 0x65 comes from a straight d-pad at a downed opponent (trait 0x80000), 0x66 from the turnbuckle-climb input (trait 0x400000)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B34C, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_65_apron_move()"
+proto = "void state_65_ropes_aerial()"
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
-notes = "Renamed from state_65 (2026-12-10): checked against this game's code."
+notes = "Renamed from state_65 (2026-12-10): checked against this game's code. Renamed from state_65_apron_move (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800A4F10
 name = "state_67_apron_dive_move271"
 desc = "Handler of state 0x67 (A on the apron at an opponent on the floor with the d-pad toward the floor, header trait 0x100000): runs its body, the jump down off the apron onto the opponent (move 224), kept in bounds, then 0x2B."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B538, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_67_apron_dive_move271()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1090,6 +1129,7 @@ addr = 0x800A4F2C
 name = "state_68_apron_dive_move272"
 desc = "Handler of state 0x68 (running on the apron, A, at an opponent on the floor, header trait 0x200000): runs its body, an aimed dive off the apron onto the opponent (move 225)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B538, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_68_apron_dive_move272()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1101,6 +1141,7 @@ addr = 0x800A4F48
 name = "state_69_apron_to_ring_move"
 desc = "Handler of state 0x69 (A on the apron with the stick toward the ring at an opponent in the ring, header trait 0x2000000, when the wrestler may act): runs its body, an aimed aerial from the apron into the ring."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B704, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_69_apron_to_ring_move()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1112,6 +1153,7 @@ addr = 0x800A4F64
 name = "state_6A_running_flying_move"
 desc = "Handler of state 0x6A (running at a side in the ring, A, header trait 0x01000000, stopped at the ropes by run_corner_stop): runs its body, which keeps running (corner_run_step) until it takes off, then the flying move 231 aimed at the opponent."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8013B9E0, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_6A_running_flying_move()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1121,7 +1163,7 @@ notes = "Renamed from state_6A_rv (2026-12-10): checked against this game's code
 [[func]]
 addr = 0x800A4F80
 name = "state_6B_turnbuckle_dive_moves256_and257"
-desc = "Handler of states 0x6B-0x6F, the turnbuckle dives: only calls its body state_6B_turnbuckle_dive_moves256_and257_body."
+desc = "Handler of states 0x6B-0x6F, the turnbuckle dives: only calls its body state_6B_turnbuckle_dive_moves256_and257_body. The move numbers in the names are No Mercy's; here 0x6B is moves 209 / 210 / 213, 0x6C 216 / 217, 0x6D 214 / 215, 0x6E 232, 0x6F 233."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013C164, method = "decompiled against it (games/revenge/src/rv_aerial.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1152,26 +1194,28 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800A525C
-name = "state_72_rear_lift_attacker"
+name = "state_72_rear_hold_attacker"
 desc = "Handler of state 0x72: runs its body, the hold from behind (including the grab from the apron) that keeps the opponent (0x73) held for a partner until released."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80119E00, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_72_rear_lift_attacker()"
+proto = "void state_72_rear_hold_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
-notes = "Renamed from state_72_hold_for_partner (2026-12-10): checked against this game's code."
+notes = "Renamed from state_72_hold_for_partner (2026-12-10): checked against this game's code. Renamed from state_72_rear_lift_attacker (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800A5278
-name = "state_73_rear_lift_defender"
-desc = "Handler of Revenge state 0x73 (lifted from behind, defender of the 0x72 / 0x73 pair): calls its body at 0x800C8A10."
+name = "state_73_rear_hold_defender"
+desc = "Handler of Revenge state 0x73 (held from behind, defender of the 0x72 / 0x73 pair): calls its body at 0x800C8A10."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8011A06C, method = "table line-up, the functions paired by call graph (score 0.94)", status = "guess" }
+pair = { game = "nomercy", addr = 0x8011A06C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_80_carried_escape", "guess", "call graph (score 0.94)"]
-proto = "void state_73_rear_lift_defender()"
+src_match = ["state_80_tag_out", "guess", "call graph (score 0.94)"]
+proto = "void state_73_rear_hold_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
+notes = "Renamed from state_73_rear_lift_defender (2026-12-23): checked against this game's code after VPW2's batch review."
 
 [[func]]
 addr = 0x800A5294
@@ -1189,6 +1233,7 @@ addr = 0x800A52B0
 name = "state_75_carry_defender"
 desc = "Handler of state 0x75: runs its body, the wrestler carried on the opponent's shoulders (partner of the carry 0x74)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801254C4, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_75_carry_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1200,6 +1245,7 @@ addr = 0x800A52CC
 name = "state_76_double_team_first_attacker"
 desc = "State 0x76, the leading attacker of a double-team move: placed by the victim, plays its own move 138 / 139 / 140 (by the flags78 kind bit) on its side's part, slides in, follows both pair partners, then unpairs into 0x2B."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EA574, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_76_double_team_first_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1211,6 +1257,7 @@ addr = 0x800A553C
 name = "state_77_double_team_partner"
 desc = "State 0x77, the helping attacker of a double-team move: plays its part of the leader's (g_cur_rec_d) move, slides in, follows the pair, gains the move's spirit on the last frame, then 0x2B."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EA6E4, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_77_double_team_partner()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1222,6 +1269,7 @@ addr = 0x800A572C
 name = "state_78_double_team_victim"
 desc = "State 0x78, the wrestler taking a double-team move: plays part 2 of the leader's move alongside both attackers, takes the hit on the last frame, then the move's aftermath."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EA814, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_78_double_team_victim()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1233,6 +1281,7 @@ addr = 0x800A58BC
 name = "state_79_grapple_from_floor_attacker"
 desc = "State 0x79, the attacker on the floor grappling an opponent in the ring (pair 0x79 / 0x7A): floor_grapple_anim placement, the scripted slide, the move kept in bounds from frame 44, the hit at the end, then unpaired into 0x2B. Also entered when a strike (move 182) is caught from the floor."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801332F0, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_79_grapple_from_floor_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1244,6 +1293,7 @@ addr = 0x800A5A40
 name = "state_7A_grapple_from_floor_defender"
 desc = "State 0x7A, the wrestler in the ring grappled from the floor (pair 0x79 / 0x7A): placed by floor_grapple_anim, slides, and at the end takes the move's hit by the animation played (4276 / 4270 / 4278 -> moves 32 / 31 / 30), then the move's end."
 status = "likely"
+pair = { game = "nomercy", addr = 0x801333E4, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_7A_grapple_from_floor_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1253,8 +1303,9 @@ notes = "Renamed from state_7A (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A5BA4
 name = "state_7B_catch_flyer_attacker"
-desc = "State 0x7B, catching a flying opponent (pair 0x7B / 0x7C): move 120, or 121 from behind (flags78 0x40) by the opponent's facing against its side angle, slid into place, the hit on the last frame, then unlinked into 0x2B unless move_chain_check carries on."
+desc = "State 0x7B, grabbing an opponent on the turnbuckle (0x0A), at the apron corner (0x81) or in a dive (0x6B-0x6F), pair 0x7B / 0x7C: move 120 when it faces within 1024 of its corner's inward angle, else 121 from behind (flags78 0x40), slid into place, the hit on the last frame, then unlinked into 0x2B unless move_chain_check carries on."
 status = "likely"
+pair = { game = "nomercy", addr = 0x800EA8FC, method = "decompiled against it (games/revenge/src/rv_counter.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_7B_catch_flyer_attacker()"
 decomp = "games/revenge/src/rv_counter.cpp"
@@ -1264,7 +1315,7 @@ notes = "Renamed from state_7B (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A5D64
 name = "state_7C_catch_flyer_defender"
-desc = "State 0x7C, caught in mid-air: plays the catcher's move animation 1, sliding in unless the catch is in place (opponent flags78 0x04000000), and at the end of the animation the move's aftermath, inline where No Mercy calls move_event."
+desc = "State 0x7C, grabbed on the turnbuckle (0x0A), at the apron corner (0x81) or in a dive (0x6B-0x6F): plays the catcher's move animation 1, sliding in unless the catch is in place (opponent flags78 0x04000000), and at the end of the animation the move's aftermath, inline where No Mercy calls move_event."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAA08, method = "decompiled against it (games/revenge/src/rv_counter.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1333,7 +1384,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A5F18
 name = "state_82_leave_after_fall"
-desc = "Handler of state 0x82: a wrestler who lost a fall walks to its zone's ropes and drops out; only calls its body (0x800C17D8, state_82_body)."
+desc = "Handler of state 0x82: a wrestler who lost a fall walks to its zone's ropes and drops out; only calls its body (0x800C17D8, state_82_leave_after_fall_body)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F3A4, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1355,7 +1406,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A6108
 name = "state_84_spin_dazed_opponent_defender"
-desc = "State 0x84, a dazed wrestler being spun around by 0x83: turns a twentieth of the way each frame for 20 frames, then goes back to dazed (0x2D) if stumbling (3930) or to standing. Uses keep_in_bounds_self and wrestler_base_anim where No Mercy uses state_bounds and anim_pick."
+desc = "State 0x84, a dazed wrestler being spun around by 0x83: turns a twentieth of the way each frame for 21 frames (so one step past the target), then goes back to dazed (0x2D) if stumbling (3930) or to standing. Uses keep_in_bounds_self where No Mercy uses state_bounds."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAC40, method = "table line-up, the functions paired by call graph (score 1.17)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1367,7 +1418,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A6244
 name = "state_85_roll_to_ring_side"
-desc = "Handler of state 0x85 (rolling out of or back into the ring): only calls its body at 0x800C1A24."
+desc = "Handler of state 0x85 (rolling to the ring side, still inside): only calls its body at 0x800C1A24."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F590, method = "table line-up, the functions paired by call graph (score 1.09)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1392,6 +1443,7 @@ addr = 0x800A627C
 name = "state_87_grapple_from_floor_to_apron_attacker"
 desc = "State 0x87, the attacker on the floor grappling an opponent on the apron (pair 0x87 / 0x88): floor_grapple_anim placement, the scripted slide, the move's hit at the end, unpaired into 0x2B."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80133584, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_87_grapple_from_floor_to_apron_attacker()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1403,6 +1455,7 @@ addr = 0x800A63D8
 name = "state_88_grapple_from_floor_to_apron_defender"
 desc = "State 0x88, the wrestler on the apron grappled from the floor (pair 0x87 / 0x88): placed by floor_grapple_anim, slides, and at the end of the animation the move's end."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80133624, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_88_grapple_from_floor_to_apron_defender()"
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -1439,6 +1492,7 @@ addr = 0x800A67B0
 name = "state_8B_running_grapple_attacker"
 desc = "Handler of state 0x8B: runs its body, the attacker of the running grapple (pair 0x8B / 0x8C) with move 88, the struggle, pair_follow and the hit, then 0x2B."
 status = "likely"
+pair = { game = "nomercy", addr = 0x80129F04, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_8B_running_grapple_attacker()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1450,6 +1504,7 @@ addr = 0x800A67CC
 name = "state_8C_running_grapple_defender"
 desc = "Handler of state 0x8C: runs its body, the defender of the running grapple (pair 0x8B / 0x8C)."
 status = "likely"
+pair = { game = "nomercy", addr = 0x8012A034, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_8C_running_grapple_defender()"
 decomp = "games/revenge/src/rv_run.cpp"
@@ -1459,7 +1514,7 @@ notes = "Renamed from state_8C_apron_grappled (2026-12-10): checked against this
 [[func]]
 addr = 0x800A67E8
 name = "state_8D_fetch_weapon_off_screen"
-desc = "State 0x8D, running off to fetch a weapon: hidden, runs away for 30 frames while a button press rolls chance_roll 3; a won roll is handed a weapon (weapon_give 2); then it turns back, reappears below z 1250 and enters the run (0x03) below z 1210."
+desc = "State 0x8D, running off to fetch a weapon: hidden, runs away for 30 frames while a button press rolls chance_roll 3; a won roll is handed a weapon (weapon_pick_type 2); then it turns back, reappears below z 1250 and enters the run (0x03) below z 1210."
 status = "likely"
 name_basis = ["code"]
 proto = "void state_8D_fetch_weapon_off_screen()"
@@ -1491,7 +1546,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A6B10
 name = "state_90_illegal_man_leave"
-desc = "Handler of state 0x90, the illegal man leaving the ring under tag rules: only calls its body (0x800C18D4, state_90_body)."
+desc = "Handler of state 0x90, a ringside ally or run-in (flags_lo 0x3) who may not be in the ring leaving it: only calls its body (0x800C18D4, state_90_illegal_man_leave_body)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011F470, method = "decompiled against it (games/revenge/src/rv_tag.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1502,11 +1557,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A6B2C
 name = "state_91_unused_test_pose"
-desc = "State 0x91: puts the wrestler at the ring's centre facing 0 and plays a pose chosen by the d-pad held (6223, or 4932 / 4933 / 4191 / 4192), then stands; most likely the pre-match pose set from outside the match overlay."
+desc = "State 0x91: puts the wrestler at the ring's centre facing 0 and plays a pose chosen by the d-pad held (6223, or 4932 / 4933 / 4191 / 4192), then stands. No setter found in the match code; most likely a leftover test."
 status = "likely"
-pair = { game = "nomercy", addr = 0x8010E660, method = "table line-up, the functions paired by call graph (score 0.93)", status = "guess" }
 name_basis = ["code"]
-src_match = ["state_3B_pair_receiver", "guess", "call graph (score 0.93)"]
 proto = "void state_91_unused_test_pose()"
 decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"

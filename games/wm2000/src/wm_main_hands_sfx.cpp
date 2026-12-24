@@ -16,7 +16,7 @@ namespace wm2000 {
 // a slot whose name (0x80073800) is under 2560 and not 0x10A: sample 33 also starts 149 when 0x8009D9C8[slot] is
 // under 20; sample 35 also starts 147. Samples 40 / 41 end with wobble_timer_set(20).
 // No Mercy: sfx_play_slot (0x80017780). Much simpler here: no camera distance volume (always 128), no arena reverb
-// (audio_sfx_start), no slot_is_female test; no e < 57 bound on the rumble table and the human flag is tested after
+// (sfx_reverb_set), no slot_is_female test; no e < 57 bound on the rumble table and the human flag is tested after
 // the row; the floor test is the model's height (No Mercy point_in_ring_area); e 45-63 play directly (No Mercy
 // 69-88 through crowd_sfx_play); no 127 bound on the sample table; no sample 46 / 171+ checks; extra samples 149 /
 // 147 (No Mercy 180 / 179, 33 -> 35); the wobble is on 40 / 41 (No Mercy 38 / 39).
@@ -100,7 +100,7 @@ void sfx_play_slot(s32 slot, s32 id) {
         wobble_timer_set(20);
 }
 
-// N64 0x80016F3C: loads the scene's shared meshes once (0x80041EC8 0 -> 1); nothing if already loaded.
+// N64 0x80016F3C: loads the hand meshes (0x80041EC8 0 -> 1; hand_meshes_free clears it); nothing if already loaded.
 // - Lights: light0_color_set(128, 128, 128, 255) when the low 16 bits of `mode` are set, else lights_init.
 // - The pool 0x80073CD8 (gfx_pool_alloc: 1912 vertices, 928 commands).
 // - 2 x 11 meshes 0x80074250 + 176 i + 16 j from files (*0x80041C5C[i])[j].
@@ -110,7 +110,7 @@ void sfx_play_slot(s32 slot, s32 id) {
 // - 4 x 4 vertex rings 0x80073D00 + 144 s + 36 p (vtx_ring_init).
 // No Mercy: hand_meshes_load (0x8001692C). Pool 1912 / 928 (No Mercy 1582 / 848); the second mesh set is 2 x 3 x 4 (No
 // Mercy 2 x 2 x 5); an extra row of four texture records from a second palette table.
-void scene_setup(s32 mode) {
+void hand_meshes_load(s32 mode) {
     if (mem_s32(0x80041EC8) != 0)  // scene loaded (No Mercy A_HAND_MESHES_LOADED)
         return;
     mem_w32(0x80041EC8, 1);
@@ -165,7 +165,7 @@ void scene_setup(s32 mode) {
 //   vtx_ring_draw(ring 0x80073D00 + 144 slot + 36 i, render node 0x80041D34[i] of the slot, mesh, texture record)
 //   with mesh = 0x80074250 + 176 row + 16 want for odd parts, 0x800740D0 + 192 row + 64 var + 16 want for even
 //   parts (row = (s8)0x80041D30[i], var = (s8)0x80041CC4[(s16)0x8006E280[slot]]).
-void scene_draw() {
+void hand_meshes_update() {
     if (mem_u32(0x80041EC8) == 0)  // hand meshes loaded (No Mercy A_HAND_MESHES_LOADED)
         return;
     s16 slot = 0;  // fp
@@ -176,7 +176,7 @@ void scene_draw() {
             for (u32 i = 0; i < 4; i++) {
                 const u32 cur_at = 0x80073CF0 + 4 * (u32)s + i;  // current hand mesh (No Mercy A_HAND_CUR)
                 const s32 cur = mem_s8(cur_at);
-                if (cur == mem_s8(0x80041D38 + i))  // ? per-part byte; the part is left alone while cur equals it
+                if (cur == mem_s8(0x80041D38 + i))  // 3, 10, 3, 10: pose 19's hands (parts 0, 1) stay on
                     continue;
                 // hand pose tables (No Mercy A_HAND_POSE_TABLES)
                 const s32 want = mem_s8(mem_u32(0x80041D20 + 4 * i) + (u32)pose);
@@ -233,9 +233,9 @@ void hand_skin_copy(s32 slot) {
 
 // N64 0x80015C24: plays sound `id` (ids 1025-1067 first mapped through the u16 table read at 0x800413CC + 2 x id,
 // i.e. entries from 0x80041BCE) at volume and pan 128, restart 0, priority -1, if the sample is 0-149, then calls
-// the library's audio_sfx_start(handle, 0). Returns the handle, 0 when nothing played.
+// the library's sfx_reverb_set(handle, 0). Returns the handle, 0 when nothing played.
 // No Mercy: sfx_play (0x800173C0). Remapped range 1025-1067 (No Mercy 1025-1068); samples 0-149 (No Mercy 0-180);
-// restart argument 0 (No Mercy 1); and the handle is passed on to audio_sfx_start(handle, 0), which No Mercy
+// restart argument 0 (No Mercy 1); and the handle is passed on to sfx_reverb_set(handle, 0), which No Mercy
 // does not call.
 s32 sfx_play(s32 id) {
     s32 handle = 0;
@@ -246,12 +246,12 @@ s32 sfx_play(s32 id) {
         n = (s16)id;
     if (n >= 0 && n < 150) {
         handle = (s32)sfx_start_ex(n, 128, 128, 0, -1);
-        audio_sfx_start(handle, 0);
+        sfx_reverb_set(handle, 0);
     }
     return handle;
 }
 
-// N64 0x800171F0: frees what scene_setup loaded (the u32 flag 0x80041EC8 nonzero -> 0; nothing if not loaded): the
+// N64 0x800171F0: frees what hand_meshes_load loaded (the u32 flag 0x80041EC8 nonzero -> 0; nothing if not loaded): the
 // 2 x 11 hand meshes at 0x80074250 and the 2 x 3 x 4 at 0x800740D0 (mesh_free), the 4 x 4 texture records at
 // 0x80073F40 and 4 more at 0x80074080 (tex_file_free), the 4 x 4 vertex rings at 0x80073D00 (vtx_ring_free), then
 // the pool 0x80073CD8 (gfx_pool_free).
@@ -281,6 +281,7 @@ void hand_meshes_free() {
 
 // N64 0x80015DDC: stops the effect-51 loop whose handle 0x80041EC4 keeps (speed 30) and clears the handle. The
 // argument is not read.
+// No Mercy: sfx_stop_all (0x800176E8). Medium confidence.
 void crowd_loop_stop(s32 a0) {
     (void)a0;
     const u32 handle = mem_u32(0x80041EC4);  // the effect-51 handle (crowd loop?)
@@ -297,7 +298,7 @@ void crowd_loop_stop(s32 a0) {
 void anim_hand_pose_set(s16 slot, s16 pose) {
     u16 shape = (u16)pose;  // a2
     if (pose == 19) {
-        // the slot's model name (No Mercy A_ROSTER_NAME); only 0x202 keeps hand shape 19
+        // the slot's model name (No Mercy A_ROSTER_NAME_ID); only 0x202 keeps hand shape 19
         if (mem_s16(0x80073800 + (u32)(2 * (s32)slot)) != 0x202)
             shape = 0;
     }

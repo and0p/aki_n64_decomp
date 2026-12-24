@@ -17,7 +17,7 @@ s32 wrestler_region_condition(Wrestler *w, s16 region) {
 
 // N64 0x800D63F0: the walk speed (the fast one is returned; `out` gets fast in x and normal in z).
 // No Mercy: walk_speed (0x80131C40). Takes an out record and a kind (s16) instead of flag bits, and
-// returns the fast speed, not the normal one. The speed class is the s8 at attrs+4; its thresholds are
+// always returns the fast speed (no flag for the normal one). The speed class is the s8 at attrs+4; its thresholds are
 // s16 (tables 0x800E3F50 / 0x800E3F54 / 0x800E3F5C) against wrestler_region_condition(w, 3) as s16;
 // speeds at 0x800E3F64 + 8 * class (fast, normal).
 // - kind 2: both doubled; kind 3 / 4: fast 1.5. Then `out` is written.
@@ -217,19 +217,20 @@ s32 side_input_check(Wrestler *w, u16 bits) {
 
 // N64 0x800D4D44: the base (idle / walk / run ...) animation id of kind `kind` for w, picked by the
 // wrestler's attrs record flags (the body-type variant), the flag words and, for kinds 0 and 1, the
-// ring region and the value `value_bits` (an f32 passed in a2, compared with 350 / 355). Returns 0 for a kind
+// weakest body region and the value `value_bits` (an f32 passed in a2, compared with 350 / 355). Returns 0 for a kind
 // outside 0..12.
 // - The variant (s1) is the highest of the attrs record's flags (+0x3C) 0x04 .. 0x100 that is set: 0 .. 6.
 // - Kinds 2..8: the variant's entry of the s16 tables 0x800E3EA0 .. 0x800E3F00 (16 bytes apart).
 // - Kinds 0 / 1: flags_hi 0x10000 gives 4108 / 4107 (flags_hi 0x20000) or 4100 / 4099; else, without
 //   flags_lo 0x01, a region condition below 25 for the slot's byte at 0x800FADB9 gives that byte's entry
-//   of 0x800E3F10 / 0x800E3F18; value_bits of 350..355 (or anim_id 0xE73) gives 3698 / 3699; else the variant's
+//   of 0x800E3F10 / 0x800E3F18; a value over 355 (or 350..355 with anim_id 0xE73) gives 3698 / 3699; else the variant's
 //   entry of 0x800E3E70 / 0x800E3E80.
 // - Kind 12: the variant's entry of 0x800E3E80.
 // - Kinds 9 / 10 / 11: flags_lo 0x80 gives 4241 / 4239 / 4243 (flags_hi 0x80) or 4242 / 4240 / 4244;
 //   flags_hi 0x10000 gives 4134 / 4135 / 4136 (flags_hi 0x20000) or 4138 / 4139 / 4140; else kind 9 gives
 //   3714 for variant 6 or 3695; kind 10 gives 3694 with attrs 0x100 and flags86 0x20, else the variant's
 //   entry of 0x800E3E90; kind 11 gives 3715 (attrs 0x100), 3701 (attrs 0x200 or flags_lo 0x08) or 3696.
+// No Mercy: anim_pick (0x80130364).
 s16 anim_pick(Wrestler *w, s32 kind, s32 value_bits) {
     f32 value;
     std::memcpy(&value, &value_bits, 4);  // a2 is moved to f20 with mtc1: an f32 passed in an integer register
@@ -335,9 +336,9 @@ s16 anim_pick(Wrestler *w, s32 kind, s32 value_bits) {
     }
 }
 
-// N64 0x800D6610: the angle from w's point_120 to side point `side` of the f32 (x, z) table at
+// N64 0x800D6610: the angle from w's point_120 to ring corner `side` of the f32 (x, z) table at
 // 0x800E3C50 (8 bytes an entry), from vec_xz_angle.
-s32 aim_at_side_point(Wrestler *w, s16 side) {
+s32 aim_at_corner(Wrestler *w, s16 side) {
     f32 dx = mem_f32(A_RING_CORNERS + 8 * (s32)side) - w->point_120.x;
     f32 dz = mem_f32(A_RING_CORNERS_Z + 8 * (s32)side) - w->point_120.z;
     return vec_xz_angle(dx, dz);

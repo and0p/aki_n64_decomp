@@ -281,10 +281,10 @@ static u32 file_cache_ref(u16 id) {
 
 // N64 0x8000BCFC: binds shared, ref-counted texture data to a sprite / part: +32 = the cached data of file `tex`,
 // +36 = that of palette file `pal` (each found in or added to the file cache at 0x800413A4, its count up by one),
-// then material_dl_build(part, 0). Despite its name this is No Mercy's texture_load_bind_shared, with the cache
-// lookup (No Mercy's file_load / palette_load) inlined.
-// No Mercy: palette_load (0x8000BC10). Mis-paired: the matching function is texture_load_bind_shared (0x8000CA58).
-// Against that one: the two cache lookups are inline, and the palette is not greyed when A_TLUT_GREYSCALE is 1
+// then material_dl_build(part, 0). The cache lookup (No Mercy's file_load /
+// palette_load) is inlined.
+// No Mercy: texture_load_bind_shared (0x8000CA58), not palette_load (0x8000BC10), an earlier wrong pairing.
+// Differences: the two cache lookups are inline, and the palette is not greyed when A_TLUT_GREYSCALE is 1
 // (No Mercy's palette_load greys a newly read palette).
 void texture_load_bind_shared(u32 part, s32 tex, s32 pal) {
     u32 t = file_cache_ref((u16)tex);
@@ -295,7 +295,7 @@ void texture_load_bind_shared(u32 part, s32 tex, s32 pal) {
 }
 
 // N64 0x8000BFE8: stamps a layer (texture file `tex`, palette file `pal`, both read into temporary heap buffers)
-// onto a slot's CI8 texture and palette (the face / body paint and blood layers on a wrestler's textures).
+// onto a slot's CI8 texture and palette (a wrestler's outfit, tattoo and face layers; blood uses texture_mask_stamp).
 // - Nothing happens unless the slot texture's header byte 2 (+32 -> +2) is 1 and both ids are non-zero. That
 //   header byte is read before the id checks.
 // - Nothing is written unless the layer's width (1 << header byte 6) equals the slot's (+8, s16) and the slot's

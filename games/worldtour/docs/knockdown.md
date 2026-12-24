@@ -1,11 +1,11 @@
 # World Tour: knockdowns, getting up and recovering
 
-First pass (2026-10-30), read from the code: `state_28_down`, `state_3C_get_up`,
-`wrestler_neutral_by_pose` (`0x800A7944`), `state_27_recover`, the corner slump 0x13 and the
+First pass (2026-10-30), read from the code: `state_28_lying_down`, `state_3C_get_up`,
+`wrestler_settle_pose` (`0x800A7944`), `state_27_settle_after_animation`, the corner slump 0x13 and the
 crash states 0x10/0x11. Not checked against a live match yet. Recovery numbers come from
-`recover_difficulty` (`match_end.md`).
+`escape_time` (`match_end.md`).
 
-## Where a wrestler goes after a move (`wrestler_neutral_by_pose`)
+## Where a wrestler goes after a move (`wrestler_settle_pose`)
 
 At the end of most moves and reactions the receiver is sent on by the **pose class** of the
 last animation frame (`AnimPlayer` +7, copied to `Wrestler.pose`):
@@ -19,22 +19,22 @@ last animation frame (`AnimPlayer` +7, copied to `Wrestler.pose`):
 | 7–0x1C odd | 0x28 down, face up (clears FACE_DOWN) |
 | 8–0x1C even | 0x28 down, face down (sets FACE_DOWN 0x8000) |
 
-Byte +0x35E (`AnimPlayer` +6, the animation's location class, 3 = apron as in `state_56`) = 5,
+Byte +0x35E (`AnimPlayer` +6, the animation's location class, 3 = apron as in `state_56_knocked_over_top_rope`) = 5,
 the corner, sends it to 0x13 instead (slumped in the corner).
-`state_27_recover` does the same table at the start of a state.
+`state_27_settle_after_animation` does the same table at the start of a state.
 
-## Lying down (`state_28_down`, state 0x28)
+## Lying down (`state_28_lying_down`, state 0x28)
 
 On entry:
 
 - `hits_taken` = 0, `down_count` += 1 (times down since last standing).
-- `recover_count = recover_difficulty(w, 0, 0)`:
+- `recover_count = escape_time(w, 0, 0)`:
   `200 + 3 * last_damage - (health + spirit) / 2 - 60 * down_count`, at least 0, or **0 while
-  SPECIAL**. `last_damage` (`g_last_damage`, `0x800F0610`) is the size of the last health
+  SPECIAL**. `last_damage` (`A_LAST_HEALTH_CHANGE`, `0x800F0610`) is the size of the last health
   change, written by `wrestler_add_health`. So a big hit keeps you down longer, health and
   spirit get you up sooner, and each further knockdown before standing takes **2 seconds off**.
 - `chance_roll(w, 0, 8)` sets `flags_hi |= 0x2000000`: the wrestler first plays 3052 (3053 face
-  down) and goes on by pose instead of waiting (probably rolling over); not identified.
+  down), which ends in pose 3, and so gets up at once into 0x29 (dazed), where the time down counts on.
 
 While down: `flags_lo |= 0x10000` (lying; ordinary strikes skip such targets, only ground
 attacks hit) and `flags_hi |= 4` (not hittable this frame). The lying loop comes from the pose
@@ -62,7 +62,7 @@ The get-up animation (`get_up_anim`, `0x800BBFC4`):
   ≥22 → 2) or, after smaller hits, from `health_eff` (<128 → 1, <64 → 2).
 
 During the get-up, holding A or B is remembered (`0x800F06C0` / `0x800F06C8`, with the d-pad in
-`g_grapple_input`). At the end:
+`A_DPAD_WORD`). At the end:
 
 - **Holding R** (and allowed to act, below) → kneel (3054) for up to **150 frames**:
   - L → 3055, then stand (probably a roll away);
@@ -83,16 +83,16 @@ stands.
 
 Whipped into the turnbuckle: snapped to the corner position (`0x800E7010` + quadrant), 3001 /
 3002, damage from generic move 13, then 3003 slumped with `recover_count =
-recover_difficulty(w, 0, 2)` = `100 - spirit/2 - health/4` (0 while SPECIAL). Mashing as
+escape_time(w, 0, 2)` = `100 - spirit/2 - health/4` (0 while SPECIAL). Mashing as
 above; the stick keeps it slumped; then 3005 and out. A running strike at a wrestler in this
 state is the corner attack (slot 128, `strikes.md`).
 
-## Running into the post or barrier (states 0x10 / 0x11)
+## Running into the ring's side or the barrier (states 0x10 / 0x11)
 
 Started by `run_step` when a runner hits something (0x10 and 0x11 face different ways, tables
 `0x800E7030` / `0x800E7040`). 3011 and a 7-frame turn. Pressing A/B/L/R once during it rolls
 `chance_roll(w, 0, 3)`: success → 3010 and generic move 16 (caught yourself, less damage);
-failure → 3009, generic move 15, and a lie-down time of `recover_difficulty(w, 0, 4)` =
+failure → 3009, generic move 15, and a lie-down time of `escape_time(w, 0, 4)` =
 `180 - spirit/2 - health/4`, **cut to 0 when the ring-out count is down to its last 5** so a
 wrestler outside is not counted out lying there.
 
@@ -100,14 +100,14 @@ wrestler outside is not counted out lying there.
 
 All need the opponent lying (`flags_lo` 0x10000), not untouchable (`flags_hi` 4), both in the
 ring or both on the floor, and the wrestler within reach of a point beside the opponent
-(`lying_body_dist`, from its position and facing).
+(`body_radius_toward`, from its position and facing).
 
 | Input | Result |
 |-------|--------|
 | **R** (`input_r`) | **pick up**: states 0x2D / 0x2E. On the apron, R is state 0x08 instead; otherwise R blocks |
 | **C-up** (`input_cup_opponent`; Revenge's `input_flip_opponent`, on C-left there) | **flip over**: states 0x2B / 0x2C |
 | **L** (`input_l`, via `input_stir`) | **ground grapple / drag**: states 0x33 / 0x34 (not for wrestlers with header trait bit 1) |
-| C-down (running) | hurdle, or the running ground attack 0x4F (`movement.md`) |
+| C-down (running) | the running ground attack 0x4F (`movement.md`) |
 | B | ground attack 0x23 (`strikes.md`) |
 
 Near a **dazed** opponent (state 0x29, early, not on the apron) C-up instead **turns it around**
@@ -119,19 +119,20 @@ The picker crouches (3062), walks to a spot beside the opponent and lifts with 3
 3071 / 3073 when the opponent is face down. The lifted wrestler can **counter**: when its
 `health_eff` is under 129 and `chance_roll(def, 0, 13)` wins, both play the failed versions
 (3080–3086); from a face-down pick-up the counter goes into the defender's own rear-grapple
-slot 70 or 71 (50/50, states 0x4C / 0x4D). A successful face-down pick-up ends in the rear
-grapple hold (2940 / 2941); face up, both return to neutral (the opponent standing, ready to be
-grappled).
+slot 70 or 71 (50/50, states 0x4C / 0x4D). A pick-up that is not reversed,
+face up or face down, ends with the attacker settling (0x27) and the opponent on its feet, dazed.
+Only a reversed face-down one goes on to the rear grapple (2940 / 2941).
 
 ## Open questions
 
-- What 3052/3053 (the `chance_roll` 8 branch) and 3055 look like; checking them in the viewer
-  would settle it.
-- Pose 2 → state 0x2A, and the byte at `AnimPlayer` +6.
+- What 3052/3053 (the `chance_roll` 8 branch; both end in pose 3, dazed) and 3055 look like;
+  checking them in the viewer would settle it.
+- Pose 2 → state 0x2A. (The byte at `AnimPlayer` +6 is the end place, `anim_end_height`: 1 ring,
+  2 floor, 3 apron; 5 is the corner, `wrestler_settle_pose`.)
 - The AI's use of the stick to stay down (the `chance_roll` kinds 3 and 8 are in `frame_loop.md`).
 
 ## Taunting at a downed opponent (`input_a`, 2026-10-31)
 
 Taunting (0x16) next to a lying opponent in the same area has a 30 % chance to make it stir:
 it plays 3052 (3053 face down), the same animations as the `chance_roll` 8 branch, and drops
-straight into the end of the down state. So 3052/3053 look like "rolling over / stirring".
+straight into the end of the down state, so it gets up dazed (0x29).

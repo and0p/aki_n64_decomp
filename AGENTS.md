@@ -17,7 +17,7 @@ another repository.
 |---|---|---|---|
 | `worldtour` | WCW vs. nWo: World Tour (1997) | USA | ovl_b |
 | `revenge` | WCW/nWo Revenge (1998) | USA | ovl_b |
-| `wm2000` | WWF WrestleMania 2000 (1999) | USA V1.2 (not V1.0) | ovl_d |
+| `wm2000` | WWF WrestleMania 2000 (1999) | USA V1.0 (not the unofficial "V1.2" patch) | ovl_d |
 | `nomercy` | WWF No Mercy (2000) | USA Rev 1 / Rev A (not Rev 0) | ovl_e |
 | `vpw2` | Virtual Pro Wrestling 2: Oudou Keishou (2000, Japan) | Japan | ovl_d |
 

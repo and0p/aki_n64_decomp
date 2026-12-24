@@ -3,7 +3,7 @@
 // string drawer, a 32 x 16 icon drawer and the match title line. Static decomp from the asm (ovl_c IDA build);
 // nothing calls these yet.
 #include "nm_ovlc_13.h"
-#include "nm_main_attires.h"  // attire_appearance_byte60, wrestler_roster_word, string_get
+#include "nm_main_attires.h"  // attire_portrait_index, wrestler_roster_word, string_get
 #include "nm_ovla_02.h"       // img_blit_texrect, img_draw_scaled
 #include "nm_ovla_03.h"       // text_draw_fit
 #include "nm_ovla_04.h"       // text_id_string
@@ -75,7 +75,7 @@ inline u8 pulse_alpha() { return (u8)((u32)mem_s32(A_PULSE) * 5u - 128u); }
 
 // The portrait texture of a roster word / attire: 17843 + (s8)appearance byte 60, as a u16.
 inline u16 portrait_tex(s32 roster, s32 attire) {
-    const s8 app = (s8)attire_appearance_byte60(roster, attire);
+    const s8 app = (s8)attire_portrait_index(roster, attire);
     return (u16)(app + TEX_PORTRAIT_0);
 }
 

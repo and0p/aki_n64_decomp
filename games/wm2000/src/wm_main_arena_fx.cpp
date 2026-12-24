@@ -8,11 +8,11 @@ namespace wm2000 {
 // N64 0x8001D8D0: builds twelve hidden sprite nodes at 0x800748C0 (part records 0x80075310): for each i,
 // node_sprite_init kind 5 at the origin, mesh file 1449 + i (no chain), texture 0x80047BBC[i] + 1 / palette
 // 0x80047BBC[i]; the part's +24 display list overwritten with SETOTHERMODE_L render mode 0x00504240, SETOTHERMODE_H
-// 1-cycle and a G_DL call to 0x80047BD8; the record's +0 = 0 and +36 = -2992.0; 0x80075580[i] = the first vertex's
+// 1-cycle and a G_DL call to 0x80047BD8; the record's +0 = 0 and +36 = -3000.0; 0x80075580[i] = the first vertex's
 // y; every vertex's y set to its z and its z to 0; hidden (+24 = 0x80). Then each record's +12 / +16 / +20 = 0 and
 // node_tree_update(0x800748C0).
-// No Mercy: flare_sprites_build (0x8001EB18). No built flag is set (No Mercy's 0x80077EC0 = 1); the record's +36 is
-// -2992.0 (No Mercy -3000.0); mesh files from 1449 (No Mercy 1959).
+// No Mercy: flare_sprites_build (0x8001EB18). No built flag is set (No Mercy's 0x80077EC0 = 1); mesh files from
+// 1449 (No Mercy 1959).
 void flare_sprites_build() {
     for (u32 i = 0; i < 12; i++) {
         const u32 node = 0x800748C0 + 220u * i;  // No Mercy's A_FLARE_SPRITES
@@ -29,7 +29,7 @@ void flare_sprites_build() {
         mem_w32(dl + 16, 0xDE000000);  // G_DL (push)
         mem_w32(dl + 20, 0x00047BD8);  // physical address of the list at 0x80047BD8
         mem_w32(mem_u32(node + 20) + 0, 0);
-        mem_wf32(mem_u32(node + 20) + 36, -2992.0f);  // 0xC53B8000
+        mem_wf32(mem_u32(node + 20) + 36, -3000.0f);  // 0xC53B8000
         u32 v = mem_u32(part + 20);
         mem_wf32(0x80075580 + 4u * i, (f32)(s32)mem_s16(v + 2));  // f32[12]: first vertex y (No Mercy's A_FLARE_Y)
         if (mem_s8(part + 2) != 0) {

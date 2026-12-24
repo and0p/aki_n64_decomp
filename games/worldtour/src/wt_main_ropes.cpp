@@ -1,4 +1,5 @@
-// wt_main_ropes.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_ropes.cpp; checked against the
+// wt_main_ropes.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_ropes.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -11,6 +12,7 @@ namespace wt {
 // +2 = frames.
 // No Mercy: rope_anim_set (0x800220D0). Here: the halves are single-precision divides by 2.0f (not x 0.5 in
 // double) and the steps divide by (f32)frames (not multiply by (f32)(1.0 / frames)).
+// Revenge: rope_anim_set (0x8000FD34).
 void rope_anim_set(u32 rec, s16 kind, s16 frames, f32 along, f32 out, f32 up) {
     mem_wf32(rec + 4, along);
     mem_wf32(rec + 8, up / 2.0f);
@@ -169,7 +171,7 @@ void ring_rope_push(s16 kind, s16 side, f32 along) {
 }
 
 // N64 0x80010B18: builds the ring's ropes. For each side 0-3: ring_rope_push(11, side, 0) resets its group's
-// records; node_init(node, 4, 0, 0, 230) on the side's rope node (0x800581F0 + 220 x side); the node's local matrix
+// records; node_init(node, 4, 0, 0, 230) on rope node `side` (0x800581F0 + 220 x side, in group order); its matrix
 // (+28) = itself x a turn of 90 x side degrees about y; rope_build_side(side); node_tree_update(node); and the
 // side's three holders (0x800587E0) are cleared to slot -1, limb 0.
 // No Mercy: ropes_build (0x80022B98). Here: no arena argument and no rope style passed to rope_build_side.
@@ -265,9 +267,9 @@ void ropes_tick() {
 }
 
 // N64 0x8000CCBC: 1 when |x| < 280 and |z| < 280 (each compared in double), else 0: the point is over the ring
-// (the overlay's camera code uses it as the in-ring test). The name "near zero" is the symbol's.
-// No Mercy: barrier_side_get (0x80023234). Not the same function: that one reads a barrier word; this is a
-// float range test, decompiled from the asm alone.
+// (the in-ring test of the camera, the limb shadows, node_draw_mode_pick and weapons_draw).
+// No Mercy: point_in_ring_area (0x800147DC). Here: no arena or context check.
+// Revenge: point_in_ring_area (0x8000CF64).
 s32 point_in_ring_area(f32 x, f32 z) {
     const f32 ax = x < 0.0f ? -x : x;  // abs.s
     if ((f64)ax < 280.0) {             // 0x80033FD0 (f64)
@@ -278,7 +280,7 @@ s32 point_in_ring_area(f32 x, f32 z) {
     return 0;
 }
 
-// N64 0x8000FD88: builds rope side `side`'s render node (0x800581F0 + 220 side): 1344 bytes of vertices (+12, 84
+// N64 0x8000FD88: builds rope group `side`'s render node (0x800581F0 + 220 side): 1344 bytes of vertices (+12, 84
 // of 16 bytes) and a 512-byte display list (+16, rope_dl). Six draw records, one per segment between the seven
 // stations: node +20 is cleared and node_attach_display(node, 0) makes a new record, which goes on the draw list;
 // record +0 = 1, +44 = 24 vertices, +46 = 0, y (+16) = 180, +48 = vertices + 192 i (consecutive segments share a
@@ -286,6 +288,7 @@ s32 point_in_ring_area(f32 x, f32 z) {
 // (rope_vertices_init) and their shape (rope_shape).
 // No Mercy: rope_build_side (0x80021F38). No style argument; the display list gets 512 bytes (192 there) and the
 // records' y is 180 (200 there).
+// Revenge: rope_build_side (0x8000FAF8).
 void rope_build_side(s32 side) {
     const u32 node = 0x800581F0u + (u32)(side * 220);  // rope side render nodes (No Mercy's A_ROPE_NODES)
     mem_w32(node + 12, heap_alloc(1344));
@@ -352,8 +355,7 @@ void rope_pull_to(s16 side, s16 rope, s16 kind, s16 frames, f32 along, f32 out, 
 }
 
 // N64 0x80010F2C: frees the four 220-byte rope nodes' buffers (0x800581F0-0x80058560), rope_side_free on each.
-// No Mercy: rope_side_free (0x80022098). Not the same function: this is No Mercy's ropes_free (0x800230E4); No
-// Mercy's ropes_free is World Tour's rope_side_free.
+// No Mercy: ropes_free (0x800230E4). No difference found (the per-node part is rope_side_free in both games).
 void ropes_free() {
     u32 node = 0x800581F0;  // rope nodes, 4 x 220 bytes
     do {
@@ -372,11 +374,12 @@ void rope_side_free(u32 node) {
 }
 
 // N64 0x80010F74: fills the u32 table 0x80058810 (4 words, one per diagonal quadrant; weapons_draw /
-// shadow_node_place read it) with 5 or 0: for each quadrant two apron corners (+-280, 0, +-280) are compared by
-// view_x_less (a projected-depth test against the camera terms at 0x80042C80); 5 when it returns nonzero.
+// node_draw_mode_pick read it) with 5 or 0: for each quadrant two apron corners (+-280, 0, +-280) are compared by
+// view_x_less (is a left of b on screen, by the view-projection matrix at 0x80042C80); 5 when it returns nonzero.
 // - Quadrant 0: a = (280, 0, 280), b = (280, 0, -280); 1: a = (-280, 0, 280), b = (280, 0, 280);
 //   2: a = (280, 0, -280), b = (-280, 0, -280); 3: a = (-280, 0, -280), b = (-280, 0, 280).
 // - a is the stack vector sp+100, b sp+88; their y (0) is set once before the loop.
+// Revenge: barrier_update (0x80011334).
 void barrier_update() {
     f32 a[3];  // sp+100
     f32 b[3];  // sp+88
@@ -412,9 +415,10 @@ void barrier_update() {
     }
 }
 
-// N64 0x800020EC with the two points at host pointers (barrier_update's stack vectors). Same code as above.
+// N64 0x800020EC with the two points at host pointers (barrier_update's stack vectors). Same code as below.
+// Revenge: view_x_less (0x80001CA0).
 s32 view_x_less(const f32 *a, const f32 *b) {
-    const u32 m = 0x80042C80;  // f32[4][4]: the view matrix
+    const u32 m = 0x80042C80;  // f32[4][4]: the view-projection matrix
     f32 ax = a[0], ay = a[1], az = a[2];
     f32 m00 = mem_f32(m + 0), m10 = mem_f32(m + 16), m20 = mem_f32(m + 32), m30 = mem_f32(m + 48);
     f32 m02 = mem_f32(m + 8), m12 = mem_f32(m + 24), m22 = mem_f32(m + 40), m32 = mem_f32(m + 56);
@@ -430,11 +434,11 @@ s32 view_x_less(const f32 *a, const f32 *b) {
     return (qa < qb) ? 1 : 0;
 }
 
-// N64 0x800020EC: depth-order test of two points (f32[3] in RDRAM) through the view matrix at 0x80042C80
-// (f32[4][4], row-major): for each point takes x' = column 0 and z' = column 2 of the transform (row 3 the
-// translation) and returns 1 when a's x' / (z' + 1000) is less than b's, otherwise 0.
+// N64 0x800020EC: 1 when point a projects left of point b (f32[3] in RDRAM) through the view-projection matrix at
+// 0x80042C80 (f32[4][4], row-major), else 0: x' = column 0 and z' = column 2 of the transform (row 3 the
+// translation), and a's x' / (z' + 1000) is compared with b's.
 s32 view_x_less(u32 a, u32 b) {
-    const u32 m = 0x80042C80;  // f32[4][4]: the view matrix (also used by scene_depth_sort)
+    const u32 m = 0x80042C80;  // f32[4][4]: the view-projection matrix (also used by scene_depth_sort)
     f32 ax = mem_f32(a + 0), ay = mem_f32(a + 4), az = mem_f32(a + 8);
     f32 m00 = mem_f32(m + 0), m10 = mem_f32(m + 16), m20 = mem_f32(m + 32), m30 = mem_f32(m + 48);
     f32 m02 = mem_f32(m + 8), m12 = mem_f32(m + 24), m22 = mem_f32(m + 40), m32 = mem_f32(m + 56);

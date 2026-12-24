@@ -43,12 +43,12 @@ name_basis = ["earlier_game"]
 
 [[func]]
 addr = 0x80000644
-name = "nullsub_1"
-desc = "Returns the scheduler's retrace count (word at 0x8003CCF4, scheduler 0x8003CA78 + 0x27C). The match frame loop calls it at the start and end of each frame and discards the result."
+name = "sched_frame_count"
+desc = "Returns the scheduler's retrace count (word at 0x8003CCF4, scheduler 0x8003CA78 + 0x27C). The match frame loop calls it at the start and end of each frame and discards the result. Revenge's counterpart is 0x80000604 (its scheduler 0x8003DE30 + 0x27C)."
 status = "likely"
-pair = { game = "revenge", addr = 0x80003478, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
+pair = { game = "revenge", addr = 0x80000604, method = "decompiled against it (games/worldtour/src/wt_main_boot.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "u32 nullsub_1()"
+proto = "u32 sched_frame_count()"
 decomp = "games/worldtour/src/wt_main_boot.cpp"
 decompiled = "full"
 notes = "Renamed from nullsub_1 (2026-12-13): checked against this game's code."
@@ -222,11 +222,11 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x80003388
 name = "gfx_frame_clear"
-desc = "Renamed from vec3_set (2026-12-13): the code names this address gfx_frame_clear. Clears the frame word handed to the graphics thread (0x80040FFC) and sets halfword +10 of the two renderer camera records to 1; match setup calls it with both A_CAMS records. No Mercy's version only clears the frame word."
+desc = "Clears the frame word handed to the graphics thread (0x80040FFC) and sets halfword +10 of the two renderer camera records to 1; match setup calls it with both A_CAMS records. No Mercy's version only clears the frame word."
 status = "likely"
 pair = { game = "revenge", addr = 0x80002BA0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void vec3_set(u32 rec_a, u32 rec_b)"
+proto = "void gfx_frame_clear(u32 rec_a, u32 rec_b)"
 decomp = "games/worldtour/src/wt_main_cam_material.cpp"
 decompiled = "full"
 notes = "Renamed from vec3_set (2026-12-13): checked against this game's code."
@@ -274,14 +274,15 @@ name_basis = ["earlier_game"]
 
 [[func]]
 addr = 0x80003E60
-name = "music_option_volume"
-desc = "Returns the music volume for the music-volume option. World Tour reads the stored volume byte directly; No Mercy looks it up from an option table."
+name = "music_volume_get"
+desc = "Returns the current music volume: the byte 0x8002D2D4 that music_volume_set last stored (also during a fade or at the pause half volume), not an option setting."
 status = "likely"
-pair = { game = "revenge", addr = 0x80003464, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
+pair = { game = "revenge", addr = 0x80003464, method = "decompiled against it (games/worldtour/src/wt_main_music.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "s32 music_option_volume()"
+proto = "s32 music_volume_get()"
 decomp = "games/worldtour/src/wt_main_music.cpp"
 decompiled = "full"
+notes = "Renamed from music_option_volume (2026-12-24): it returns the master volume the setter last stored, not an option."
 
 [[func]]
 addr = 0x80004C10
@@ -346,7 +347,7 @@ name = "node_attach_part"
 desc = "Renamed from node_setup_part (2026-12-13): that name is 0x80005FA0, which loads the mesh and calls this. Hangs an already loaded mesh part on a render node: copies its flag and vertices, attaches a display record pointing at the part's list, adds the node to the draw list and sets node +0/+4/+8. This is the back half of No Mercy's node_setup_part; it does not load anything."
 status = "likely"
 name_basis = ["code"]
-proto = "void node_setup_part(u32 node, u32 part, u32 w0, u32 w1, u32 w2)"
+proto = "void node_attach_part(u32 node, u32 part, u32 w0, u32 w1, u32 w2)"
 decomp = "games/worldtour/src/wt_main_textures.cpp"
 decompiled = "full"
 notes = "Renamed from node_setup_part (2026-12-13): checked against this game's code."
@@ -505,7 +506,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8000CB8C
 name = "wrestler_model_free"
-desc = "Frees a wrestler slot's model: resets its roster / costume / variant, frees the 23 heap buffers, render nodes, pool records and limb shadows."
+desc = "Frees a wrestler slot's model: resets its roster / costume / variant, frees the 23 heap buffers, the render nodes and the limb shadows, and releases the slot's three sound voices."
 status = "likely"
 pair = { game = "revenge", addr = 0x8000CD84, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -538,7 +539,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8000D23C
 name = "limb_shadows_place"
-desc = "Per frame, places each limb's floor shadow: angle and length from the joint's start to the limb's far end, height height_a or height_b chosen by whether the point is near the ring centre (vec_xz_near_zero) and its y. No Mercy picks the height from the model context, ring area and arena floor."
+desc = "Per frame, places each limb's floor shadow: angle and length from the joint's start to the limb's far end, height height_a or height_b chosen by whether the point is near the ring centre (point_in_ring_area) and its y. No Mercy picks the height from the model context, ring area and arena floor."
 status = "likely"
 pair = { game = "revenge", addr = 0x8000D770, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -595,20 +596,21 @@ addr = 0x80010F2C
 name = "ropes_free"
 desc = "Renamed from rope_side_free (2026-12-13): the code names this address ropes_free. Frees the buffers of all four rope side nodes (rope_side_free on each)."
 status = "likely"
+pair = { game = "revenge", addr = 0x80011264, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void rope_side_free()"
+proto = "void ropes_free()"
 decomp = "games/worldtour/src/wt_main_ropes.cpp"
 decompiled = "full"
 notes = "Renamed from rope_side_free (2026-12-13): checked against this game's code."
 
 [[func]]
 addr = 0x800110A0
-name = "absf_b"
-desc = "Returns the per-ring-side value (5 or 0) for diagonal quadrant index % 4 from the table 0x80058810, which barrier_update fills by a camera-depth test of the apron corners; weapons_draw and shadow_node_place use it for a render node's draw-mode byte +0x18."
+name = "ring_side_draw_mode"
+desc = "Returns the per-ring-side value (5 or 0) for diagonal quadrant index % 4 from the table 0x80058810, which barrier_update sets to 5 when the side's first apron corner projects left of its second (view_x_less), else 0; weapons_draw and node_draw_mode_pick use it for a render node's draw-mode byte +0x18. Revenge's counterpart is barrier_side_get (0x8001143C)."
 status = "likely"
-pair = { game = "revenge", addr = 0x80003CF0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
+pair = { game = "revenge", addr = 0x8001143C, method = "decompiled against it (games/worldtour/src/wt_model.cpp)", status = "likely" }
 name_basis = ["code"]
-proto = "s32 absf_b(s32 index)"
+proto = "s32 ring_side_draw_mode(s32 index)"
 decomp = "games/worldtour/src/wt_model.cpp"
 decompiled = "full"
 notes = "Renamed from absf_b (2026-12-13): checked against this game's code."
@@ -827,7 +829,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80013310
 name = "mtx_identity"
-desc = "Host-matrix overload of the same identity writer (used by mtx_scale)."
+desc = "Writes the 4x4 identity into a f32 matrix, row by row (C++ has an overload for RDRAM matrices and one for host ones, the latter for mtx_scale)."
 status = "likely"
 pair = { game = "revenge", addr = 0x8001B1D0, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -944,12 +946,12 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800271EC
-name = "attire_ptr"
-desc = "Copies only the characters between '<'..'>' or '{'..'}' of a string (markers dropped, two-byte Shift-JIS characters handled whole), writes no terminator and returns the end address. Used by results_name_text to copy a wrestler's name."
+name = "str_copy_marked"
+desc = "Copies only the characters between '<'..'>' or '{'..'}' of a string (markers dropped, two-byte EUC-JP characters handled whole), writes no terminator and returns the end address. Used by results_name_text to copy a wrestler's name."
 status = "likely"
-pair = { game = "revenge", addr = 0x8002B5AC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "likely" }
+pair = { game = "revenge", addr = 0x80028BB8, method = "decompiled against it (games/worldtour/src/wt_strings.cpp)", status = "likely" }
 name_basis = ["code"]
-proto = "u32 attire_ptr(u32 to, u32 from)"
+proto = "u32 str_copy_marked(u32 to, u32 from)"
 decomp = "games/worldtour/src/wt_strings.cpp"
 decompiled = "full"
 notes = "Renamed from attire_ptr (2026-12-13): checked against this game's code."
@@ -973,7 +975,7 @@ name_basis = ["earlier_game"]
 [[func]]
 addr = 0x80092A00
 name = "hud_sprite_set_texture"
-desc = "Binds a texture/palette file pair to a HUD sprite, tints its palette on the given channel, and writes the textured F3D header (render mode, combiner, TLUT IA16) into its per-frame lists."
+desc = "Binds a texture/palette file pair to a HUD sprite, tints its palette on the given channel, and writes the render mode and combiner into its per-frame list (+16) and TLUT type IA16 over the first command of its fixed quad list (+20)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800906D8, method = "decompiled against it (games/worldtour/src/wt_hud_draw.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1015,9 +1017,9 @@ decompiled = "full"
 [[func]]
 addr = 0x800A7AD0
 name = "wrestler_camera_bits"
-desc = "Camera event bits for one wrestler from its state: 0x10 in a running attack (0x07) with flags_hi 0x40, 0x02 in move pin (0x37), 0x01 in move attacker (0x42) with flags_lo 0x80000000, 0x04 in strike counter (0x51). camera_frame_all ORs it over slots 0 and 1 to choose and aim a shot."
+desc = "Camera event bits for one wrestler from its state: 0x10 in a running attack (0x07) with flags_hi 0x40, 0x02 in move pin (0x37), 0x01 in move attacker (0x42) with flags_lo 0x80000000, 0x04 in strike counter (0x51). camera_frame_pair ORs it over slots 0 and 1 to choose and aim a shot."
 status = "likely"
-pair = { game = "revenge", addr = 0x800B8278, method = "decompiled against it (games/worldtour/src/wt_camera_frame.cpp)", status = "likely" }
+pair = { game = "revenge", addr = 0x800A9028, method = "decompiled against it (games/worldtour/src/wt_camera_frame.cpp)", status = "likely" }
 name_basis = ["code"]
 was = "camera_interest"
 was_file = "bulk.toml"

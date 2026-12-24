@@ -1,5 +1,5 @@
-// rv_main_cam_material.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_cam_material.cpp; checked against the
-// machine code only.
+// rv_main_cam_material.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_cam_material.cpp;
+// checked against the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -77,7 +77,8 @@ void material_dl_build_prim(u32 mat) {
     mem_w32(t, 0xE6000000);  // G_RDPLOADSYNC
     mem_w32(t + 4, 0);
     t += 8;
-    // G_LOADBLOCK: last texel (w * h + 3) / 4 - 1, capped at 2047; dxt (w / 16 + 2047) / (w / 16), 2048 when w / 16 <= 0
+    // G_LOADBLOCK: last texel (w * h + 3) / 4 - 1, capped at 2047; dxt (w / 16 + 2047) / (w / 16), 2048 when w / 16 <=
+    // 0
     mem_w32(t, 0xF3000000);
     s32 width = mem_s16(mat + 8);
     s32 words = width / 16;
@@ -264,13 +265,13 @@ void camera_eye_get(f32 *x, f32 *y, f32 *z) {
     *z = mem_f32(0x80048588);
 }
 
-// N64 0x80002BA0: clears the graphics thread's frame record (0x800467FC) and reset flag (0x80046800), then sets
+// N64 0x80002BA0: clears the graphics thread's frame record (0x800467FC) and wait flag (0x80046800), then sets
 // halfword +10 of both camera records to 1.
 // No Mercy: gfx_frame_clear (0x80003044). Revenge also clears 0x80046800 and writes 1 to cam_a +10 and cam_b +10
 // (No Mercy reads no arguments).
 void gfx_frame_clear(u32 cam_a, u32 cam_b) {
     mem_w32(0x800467FC, 0);  // u32: frame record to draw (No Mercy A_GFX_FRAME)
-    mem_w32(0x80046800, 0);  // u32: reset flag (set to 1 by gfx_sync_reset)
+    mem_w32(0x80046800, 0);  // u32: wait-for-retrace flag (set to 1 by gfx_sync_reset)
     mem_w16(cam_a + 10, 1);  // ? camera record halfword +10, meaning not traced
     mem_w16(cam_b + 10, 1);
 }
@@ -279,7 +280,7 @@ void gfx_frame_clear(u32 cam_a, u32 cam_b) {
 // atan2f_n64(eye_x - target_x, target_z - eye_z); up = (sin(angle) cos(yaw), cos(angle), sin(angle) sin(yaw)).
 // Remembers the eye at 0x80048580, builds the projection (33 degrees, 4:3, near 100, far 4000, scale 1) into
 // 0x80048500 and the view into 0x80048540, and hands both and the perspNorm to the camera.
-// No Mercy: camera_view_build (0x8000E1D8; match_draw calls its no-horizon form, 0x8000E4BC). No horizon row and
+// No Mercy: camera_view_build (0x8000E1D8). match_draw calls its no-horizon form, 0x8000E4BC. No horizon row and
 // no view count here; the near / far planes are 100 / 4000 (No Mercy 16 / 8192); the target is not remembered.
 // - The host matrices are copied into RDRAM after each gu* stub (the asm builds them in place at 0x80048500 /
 //   0x80048540).

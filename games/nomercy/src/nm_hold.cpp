@@ -167,7 +167,7 @@ void state_48_hold(WrestlerCtx *ctx) {
         else
             w->state_flags &= 0xFEFF;
         if (!(move_flags(w) & MF_LATE_BOUNDS))
-            w->dpad_held = state_bounds(w, d, nullptr, 0);
+            w->wall_dirs = state_bounds(w, d, nullptr, 0);
         if (!(w->state_flags & state_flags::Outcome) && ((ctx->pressed & btn::R) || match_play_stopped())) {
             w->state_flags |= state_flags::LetGo;
             d->state_flags |= state_flags::LetGo;
@@ -291,7 +291,7 @@ void state_49_held(WrestlerCtx *ctx) {
         if (!(move_flags(a) & MF_NO_CRAWL) && (g_match_rules & match_rules::RopeBreak) && (ctx->pressed & (btn::A | btn::B | btn::L | btn::R | btn::CUp | btn::CDown | btn::CLeft | btn::CRight)))
             ground_hold_crawl(w, a, ctx->buttons);
         if (!(move_flags(a) & MF_LATE_BOUNDS)) {
-            w->dpad_held = state_bounds(w, a, nullptr, 0);
+            w->wall_dirs = state_bounds(w, a, nullptr, 0);
             if (!(a->state_flags & state_flags::Outcome) && (g_match_rules & match_rules::RopeBreak) && (w->location & location::InRing) &&
                 (move_flags(a) & MF_ROPE_BREAK)) {
                 bool at_ropes = false;

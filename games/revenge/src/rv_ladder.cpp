@@ -4,9 +4,9 @@
 
 namespace revenge {
 
-// N64 0x800CDF40: the grapple's timer and input (for state_45_lockup_attacker_body): returns 2 when the timer (+0x16) runs
-// out (after setting the break animation), 1 to go on (flags78 0x200000) or with a move input written to `out`, 3 for
-// a C-button press under flags78 0x400, else 0.
+// N64 0x800CDF40: the grapple's timer and input (for state_45_lockup_attacker_body): returns 2 when the timer (+0x16)
+// runs out (after setting the break animation), 1 to go on (flags78 0x200000) or with a move input written to `out`, 3
+// for an L press under flags78 0x400, else 0.
 // - The timer is cleared when the match is decided or on pressed 0x10, then counts down; below 0 the animation by
 //   flags78 (0x400 3724, 0x40 3728, 0x80 3732, 0x100 3736, 0x200 3740, the last set wins), mode 1, returns 2.
 // - With `in_byte` set: flags78 0x401 both set, or move_allowed(w, 0, 126), or move_allowed(w, 0, 110): flags78

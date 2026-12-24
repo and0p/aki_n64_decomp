@@ -6,7 +6,7 @@ namespace wt {
 
 // N64 0x800916D4: frees the arena: the scene nodes' buffers (0x800EB810 nodes), the ring list (when the arena has
 // one), the 2-part list and the crowd lists.
-// Revenge: crowd_fx_free (0x8000EDE0). Not decompiled in games/revenge/src; decompiled from the asm alone.
+// Revenge: ring_free (0x8000EDE0). There: 6 ring parts, 3 side parts and a second 3-part list.
 void arena_free() {
     for (s32 i = 0; i < mem_s16(A_ARENA_NODE_COUNT); i++)  // the count is reread every pass
         node_buffers_free(A_ARENA_NODES + (u32)i * 220, A_ARENA_PARTS + (u32)i * 40);

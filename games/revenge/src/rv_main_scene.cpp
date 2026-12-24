@@ -1,5 +1,5 @@
-// rv_main_scene.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_scene.cpp; checked against the
-// machine code only.
+// rv_main_scene.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_main_scene.cpp; checked against
+// the machine code only.
 #include "rv_funcs.h"
 #include "rv_libultra.h"
 
@@ -14,12 +14,12 @@ void node_recs_centre(u32 node) {
 }
 
 // N64 0x800018C4: sets the light (scale = (f32) low byte of a2 at 0x80048270, ambient = (f32) low byte of a3 at
-// 0x80048274, position = dir[0..2] at 0x80048278) and relights the node tree `nodes` (node_tree_light).
+// 0x80048274, position = pos[0..2] at 0x80048278) and relights the node tree `nodes` (node_tree_light).
 // No Mercy: light_set (0x80001AA4). No difference found (the light globals sit at 0x80048270 here).
-void light_set(u32 nodes, u32 dir, s32 a2, s32 a3) {
-    f32 x = mem_f32(dir);
-    f32 y = mem_f32(dir + 4);
-    f32 z = mem_f32(dir + 8);
+void light_set(u32 nodes, u32 pos, s32 a2, s32 a3) {
+    f32 x = mem_f32(pos);
+    f32 y = mem_f32(pos + 4);
+    f32 z = mem_f32(pos + 8);
     mem_wf32(0x80048270, (f32)(s32)(a2 & 0xFF));  // light scale (No Mercy LIGHT_SCALE)
     mem_wf32(0x80048274, (f32)(s32)(a3 & 0xFF));  // light ambient (No Mercy LIGHT_AMB)
     mem_wf32(0x80048278, x);                      // light position (No Mercy LIGHT_POS)

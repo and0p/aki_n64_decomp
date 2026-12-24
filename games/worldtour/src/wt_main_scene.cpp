@@ -1,4 +1,5 @@
-// wt_main_scene.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_scene.cpp; checked against the
+// wt_main_scene.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_scene.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -126,6 +127,7 @@ void node_recs_centre(u32 node) {
 // N64 0x80002004: 4x4 f32 matrix product out = a x b (row i of out = row i of a times b). Each element is summed
 // from 0.0f in the order a[i][0]*b[0][j] + a[i][1]*b[1][j] + a[i][2]*b[2][j] + a[i][3]*b[3][j] and stored straight
 // into out, so (as in the original) it is not safe when out is a or b.
+// Revenge: mtx_mul (0x80001C28).
 void mtx_mul(const f32 *a, const f32 *b, f32 *out) {
     for (s32 i = 0; i < 4; i++) {
         const f32 *row = a + 4 * i;
@@ -144,21 +146,22 @@ void mtx_mul(const f32 *a, const f32 *b, f32 *out) {
 // N64 0x800022EC: computes each display record's sort depth and sorts the record list. The list is the u32[] of
 // display records at 0x80041060, s16 count at 0x80041862 (re-read every pass).
 // - Per record: +40 = +36 x 1024. When its node (+4) is visible (node byte +25 == 0): node +156 = node +92 x the
-//   view matrix 0x80042C80 (mtx_mul), transforms the record's point (+12, +16, +20) through node +156 into
+//   view x projection matrix 0x80042C80 (mtx_mul), transforms the record's point (+12, +16, +20) through node +156 into
 //   (+24, +28, +32) (mtx_mul_point), then +40 += +32 x 1024 and +40 += sqrt(+24^2 + +28^2).
 // - mode != 0: a full insertion sort, largest +40 first.
 // - mode == 0: one bubble pass, swapping neighbours whose later one has the larger +40.
+// Revenge: scene_depth_sort (0x80001EA8).
 void scene_depth_sort(s32 mode) {
     const u32 list = 0x80041060;   // u32[]: the display records to draw
     const u32 n_addr = 0x80041862; // s16: their count
-    const u32 view = 0x80042C80;   // f32[4][4]: the view matrix
+    const u32 view = 0x80042C80;   // f32[4][4]: view x projection (camera_viewproj_set)
     s32 count = mem_s16(n_addr);
     for (s32 i = 0; i < count; i++) {
         u32 rec = mem_u32(list + 4u * (u32)i);
         u32 node = mem_u32(rec + 4);
         mem_wf32(rec + 40, mem_f32(rec + 36) * 1024.0f);
         if (mem_u8(node + 25) == 0) {
-            // mtx_mul takes host matrices: copy node +92 and the view matrix out, write the product to node +156
+            // mtx_mul takes host matrices: copy node +92 and that matrix out, write the product to node +156
             f32 lhs[16], rhs[16], out[16];
             for (s32 k = 0; k < 16; k++) {
                 lhs[k] = mem_f32(node + 92 + 4u * (u32)k);

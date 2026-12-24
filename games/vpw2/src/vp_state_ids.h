@@ -16,8 +16,8 @@ enum Id : s32 {
     Running = 0x03,
     /// 0x04, state_04_run_rebound. Rebounding off the ropes during a run (7105 / 7106).
     RunningRopeRebound = 0x04,
-    /// 0x05, state_05_run_collide_hit. The runner's own bump (both when two runners meet): a stagger, a fall or knocked back.
-    HitByRunner = 0x05,
+    /// 0x05, state_05_runner_bump. The runner's own bump (both when two runners meet): a stagger, a fall or knocked back.
+    RunnerBump = 0x05,
     /// 0x06, state_06_run_r_move. R while running: the running move 208.
     RunningRButtonMove = 0x06,
     /// 0x07, state_07_running_shoulder_block. The running strike (moves 192-204).
@@ -48,11 +48,11 @@ enum Id : s32 {
     RopesLockupPushFromApronAttacker = 0x13,
     /// 0x14, state_12_apron_lockup_pushed. The defender of RopesLockupPushFromApronAttacker.
     RopesLockupPushFromApronDefender = 0x14,
-    /// 0x15, state_15_run_into_corner. Whipped outside into the steps / post (7215, then 7217 stayed up or 7216 down).
-    RunIntoCorner = 0x15,
-    /// 0x16, state_15_run_into_corner. Whipped outside into the barrier or wall: as RunIntoCorner with 7214 / 7213; shares its handler.
+    /// 0x15, state_15_run_into_wall. Whipped outside into the ring's side, or the raised place's side (7215, then 7217 stayed up or 7216 down).
+    RunIntoWall = 0x15,
+    /// 0x16, state_15_run_into_wall. Whipped outside into the barrier: as 0x15 with 7214 / 7213; shares its handler.
     RunIntoBarrier = 0x16,
-    /// 0x17, state_17_run_knockout_fall. Whipped outside into a corner of the steps and knocked down (7920).
+    /// 0x17, state_17_run_knockout_fall. Whipped outside into the ring's side within 55 of one of its outer corners and knocked down (7920).
     RunKnockoutFall = 0x17,
     /// 0x18, state_18_corner_slump. Slumped in the corner after being run into it; opens the corner moves and strikes.
     SlumpedInCorner = 0x18,
@@ -120,7 +120,7 @@ enum Id : s32 {
     HeldUpsideDown = 0x37,
     /// 0x38, state_38_knocked_back. Knocked back by a strike: the damage and the stagger.
     KnockedBack = 0x38,
-    /// 0x39, state_39_cover_approach. Stepping to the side of a downed opponent to flip it over (partner 0x3A).
+    /// 0x39, state_39_flip_downed_opponent_attacker. Stepping to the side of a downed opponent to flip it over (partner 0x3A).
     FlipDownedOpponentAttacker = 0x39,
     /// 0x3A, state_3A_flipped. Flipped over by 0x39.
     FlipDownedOpponentDefender = 0x3A,
@@ -198,7 +198,7 @@ enum Id : s32 {
     MountFromSideAttacker = 0x5E,
     /// 0x5F, state_5F_ground_strikes_approach_defender. Lying while the attacker walks to its side to mount it, then following its animation + 1.
     MountFromSideDefender = 0x5F,
-    /// 0x60, state_60_ground_strikes_attacker. Sitting on a downed opponent (the mount): blows by side, a time-out move, taunts, getting off.
+    /// 0x60, state_60_ground_strikes_attacker. Sitting on a downed opponent (the mount): blows by side, a move on A, the defender's reversal at the time-out, taunts, getting off.
     MountAttacker = 0x60,
     /// 0x61, state_61_ground_strikes_defender. Mounted and struggling: crawls to the ropes for a break, guards blows, pushes off.
     MountDefender = 0x61,
@@ -214,7 +214,7 @@ enum Id : s32 {
     ChainMoveAttacker = 0x66,
     /// 0x67, state_67_chain_move_defender. The receiver of a chain move; can turn it round.
     ChainMoveDefender = 0x67,
-    /// 0x68, state_68_carry_move. The attacker of a reversal out of a pick-up or carry, of the lock-up struggle's move 153 or of a follow-up move (move_chain_check).
+    /// 0x68, state_68_carry_move. The attacker of a reversal out of a pick-up or carry, of the lock-up struggle's move 153, of a strike-exchange counter or of a follow-up move (move_chain_check).
     CarryMoveAttacker = 0x68,
     /// 0x69, state_69_carry_move_defender. The receiver of a move from a carry or pick-up.
     CarryMoveDefender = 0x69,
@@ -254,9 +254,9 @@ enum Id : s32 {
     RunningMoveOffTheSide = 0x7A,
     /// 0x7B, state_7B_rope_taunt. Up on the ropes: a taunt, or a springboard aerial (move 268).
     RopeTaunt = 0x7B,
-    /// 0x7C, state_7C_apron_move. Move 269 from the apron.
-    ApronMove = 0x7C,
-    /// 0x7D, state_7C_apron_move. Move 270, from the apron or top rope at a downed opponent.
+    /// 0x7C, state_7C_ropes_aerial. Move 269, off the ropes at a lying opponent in the same place (both in the ring or both on the 0x40 place).
+    RopesAerial = 0x7C,
+    /// 0x7D, state_7C_ropes_aerial. Move 270, off the corner from in the ring at a downed opponent in the ring.
     AerialAttackAtDownedOpponent = 0x7D,
     /// 0x7E, state_7E_apron_dive. A dive from the apron or a raised place onto the floor (move 271).
     ApronDiveMove271 = 0x7E,
@@ -264,7 +264,7 @@ enum Id : s32 {
     ApronDiveMove272 = 0x7F,
     /// 0x80, state_80_apron_to_ring_move. A grapple move across the ropes: from the apron (or aisle) at an opponent in the ring, or from the ring at one in the aisle.
     ApronToRingMove = 0x80,
-    /// 0x81, state_81_running_move. The running flying move (278) off the run to a corner.
+    /// 0x81, state_81_running_move. The running flying move (278) off a run at a side.
     RunningFlyingMove = 0x81,
     /// 0x82, state_82_dive. A dive off the turnbuckle into the ring, moves 256 / 257 (0x82-0x86 share a handler).
     TurnbuckleDiveMoves256And257 = 0x82,
@@ -278,10 +278,10 @@ enum Id : s32 {
     TurnbuckleDiveMove280 = 0x86,
     /// 0x87, state_87_walk_to_climb. Walking back to the ring to climb in (then ClimbOnto).
     WalkToClimb = 0x87,
-    /// 0x88, state_88_rear_lift. Holding the opponent from behind (paired with RearLiftDefender).
-    RearLiftAttacker = 0x88,
-    /// 0x89, state_89_carried_escape. Held from behind, mashing to escape (paired with RearLiftAttacker).
-    RearLiftDefender = 0x89,
+    /// 0x88, state_88_rear_hold. Holding the opponent from behind (paired with RearHoldDefender).
+    RearHoldAttacker = 0x88,
+    /// 0x89, state_89_carried_escape. Held from behind, mashing to escape (paired with RearHoldAttacker).
+    RearHoldDefender = 0x89,
     /// 0x8A, state_8A_carry. Carrying the opponent on the shoulders.
     CarryAttacker = 0x8A,
     /// 0x8B, state_8B_carried. Being carried on the shoulders.

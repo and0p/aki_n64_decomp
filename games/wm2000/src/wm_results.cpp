@@ -62,7 +62,7 @@ void text_layer_build() {
 // - Name 5: text at y 16, shown from age 1 on, no panel.
 // - Either way the age counts 0..3; at 3 the name is dropped (-1).
 // - Not shown (name < 0): while the panel is open, draws it (y 178..206) and narrows it 24 pixels a frame to 0.
-void results_page_text(u32 *dl) {
+void banner_text_draw(u32 *dl) {
     u32 list_pos;
     if (mem_s16(A_BANNER_NAME) < 0) {  // no name: close the panel
         s32 half_width = mem_s16(0x8014C7E8);  // the panel's half-width (No Mercy's 0x80144818)
@@ -146,10 +146,10 @@ void results_page_text(u32 *dl) {
 // - While marked drawn it only hides the node when the HUD is hidden (match_hud_hidden, low byte).
 // - Then clears 0x8003DFD0. Returns 0.
 // No Mercy: text_layer_draw (0x800DBD40). text_layer_b_draw is written inline here (same behaviour).
-s32 results_page_draw() {
+s32 text_layer_draw() {
     if (mem_u16(A_TEXT_LAYER_DRAWN) == 0) {  // the layer is not marked drawn (No Mercy's A_TEXT_LAYER_DRAWN)
         u32 list_pos = A_TEXT_LAYER_LISTS + ((u32)mem_u8(0x8014C7EA) << 11);  // buffer_index (No Mercy's 0x8014481A)
-        results_page_text(&list_pos);
+        banner_text_draw(&list_pos);
         if (mem_s16(A_TEXT_B_SHOW) >= 0) {  // the second record is on (No Mercy's A_TEXT_B_SHOW; text_layer_b_draw)
             u32 text_pos = list_pos;
             mem_w16(A_TEXT_LAYER_DRAWN, 1);  // the layer is drawn

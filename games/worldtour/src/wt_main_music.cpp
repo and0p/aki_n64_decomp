@@ -1,4 +1,5 @@
-// wt_main_music.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_music.cpp; checked against the
+// wt_main_music.cpp: see README.md. Decompiled by difference from games/revenge/src/rv_main_music.cpp; checked against
+// the
 // machine code only.
 #include "wt_funcs.h"
 #include "wt_libultra.h"
@@ -7,9 +8,8 @@ namespace wt {
 
 // N64 0x80003E60: returns the current music volume, the signed byte 0x8002D2D4 (written by music_volume_set when its
 // argument is not negative). The pause menu saves it and plays at half of it.
-// No Mercy: music_option_volume (0x800181F4). World Tour reads the stored volume byte (s8) directly; No Mercy looks
-// it up from the option table MUSIC_OPT_VOLS[MUSIC_OPT].
-s32 music_option_volume() {
+// Revenge: music_master_volume_get (0x80003464). A plain byte here; Revenge's is the high byte of a halfword.
+s32 music_volume_get() {
     return mem_s8(0x8002D2D4);
 }
 
@@ -67,12 +67,13 @@ void rumble_patterns_update(s16 paused) {
 // `fade` steps (at least 2).
 // - Nothing for a track >= 20 or the track already playing (s16 0x80032B74).
 // - On a new request (track != the pending one, s16 0x80032B78): the start volume (f32 0x8004B8B0) and current
-//   volume (f32 0x8004B8B4) become music_option_volume(), the step (f32 0x8004B8B8) (volume - 20) / fade, at
+//   volume (f32 0x8004B8B4) become music_volume_get(), the step (f32 0x8004B8B8) (volume - 20) / fade, at
 //   least 1.0 (compared in f64); the track becomes the pending one.
 // - While the sequence player is playing (music_seq_state nonzero): steps the volume down, sets it
 //   (music_volume_set), and below 27.0 stops the sequence (music_stop).
 // - Once stopped: sets the start volume, records the track as playing and starts sequence track - 1
 //   (music_song_start) unless the track is 0.
+// Revenge: music_update (0x8000E55C). Medium confidence.
 void music_update(s16 track, s16 fade) {
     if (!(track < 20))
         return;
@@ -81,7 +82,7 @@ void music_update(s16 track, s16 fade) {
     if (track == mem_s16(0x80032B74))  // s16: track playing
         return;
     if (track != mem_s16(0x80032B78)) {  // s16: track pending
-        f32 vol = (f32)music_option_volume();
+        f32 vol = (f32)music_volume_get();
         mem_wf32(0x8004B8B0, vol);  // f32: fade start volume
         mem_wf32(0x8004B8B4, vol);  // f32: fade current volume
         f32 step = (vol - 20.0f) / (f32)(s32)fade;
@@ -106,9 +107,10 @@ void music_update(s16 track, s16 fade) {
         music_song_start(track - 1);
 }
 
-// N64 0x8000E3BC: zeroes the 20 bytes 0x80057658-0x8005766B (four 4-byte records then four bytes; probably the rumble
-// pattern state rumble_patterns_stop / _update use, unconfirmed),
+// N64 0x8000E3BC: zeroes the 20 bytes 0x80057658-0x8005766B (the four pads' 4-byte rumble patterns, which
+// rumble_patterns_stop / _update use, then the four per-slot player-control bytes sfx_play_slot tests),
 // in the original's order: each record's four bytes, then that index's byte at 0x80057668.
+// Revenge: rumble_patterns_clear (0x8000E644).
 void rumble_patterns_clear() {
     for (u32 k = 0; k < 4; k++) {
         mem_w8(0x80057658u + 4 * k + 0, 0);  // u8[4][4]
@@ -120,8 +122,8 @@ void rumble_patterns_clear() {
 }
 
 // N64 0x8000E5A4: starts a rumble pattern on a controller: record pad (4 bytes at 0x80057658 + 4 * pad, which
-// rumble_patterns_update runs) = pulse count (& 0x7F), on time, off time, timer 0. The name is a misreading: it
-// is not a voice sample.
+// rumble_patterns_update runs) = pulse count (& 0x7F), on time, off time, timer 0.
+// Revenge: rumble_pattern_set (0x8000E8A0).
 void rumble_pattern_set(s8 pad, s8 count, s8 on_time, s8 off_time) {
     // The original does not check pad; a CPU slot would give -1 (sfx_play_slot only calls it for player slots).
     const u32 rec = 0x80057658u + 4u * (u32)(s32)pad;  // rumble pattern records, one per pad

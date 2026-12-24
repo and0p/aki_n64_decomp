@@ -17,7 +17,7 @@ void audio_voices_set(s32 mask, s32 value);                                     
 void func_800230D8(u32 handle, s16 speed);                                       // 0x800230D8 (No Mercy func_80027778 0x80027778): same code as No Mercy's; music library: stop a handle
 s32 func_8002318C(u32 handle);                                                   // 0x8002318C (No Mercy func_8002782C 0x8002782C): same code as No Mercy's; music library: channels playing a handle
 void func_800231E4(u32 handle, s16 vol);                                         // 0x800231E4 (No Mercy func_80027884 0x80027884): same code as No Mercy's; music library: the volume of a handle
-s32 audio_sfx_start(s32 handle, s32 vol);                                        // 0x800233B0 (No Mercy sfx_reverb_set 0x80027A50): music library (bulk.toml name): sets the base reverb (vol: 0-127, not a volume) of each voice playing handle
+s32 sfx_reverb_set(s32 handle, s32 vol);                                        // 0x800233B0 (No Mercy sfx_reverb_set 0x80027A50): music library (bulk.toml name): sets the base reverb (vol: 0-127, not a volume) of each voice playing handle
 void func_80023698(u32 fxbank);                                                  // 0x80023698 (No Mercy func_80027D38 0x80027D38): music library: effect bank select (by position and caller, as VPW2 0x80024468; the masked code also matches No Mercy 0x80029CC4 and other 12-byte stores)
 u32 osSetIntMask(u32 mask);                                                      // 0x8002A2E0 (No Mercy osSetIntMask 0x8002E980)
 s32 osEPiStartDma(u32 handle, u32 io_mesg, s32 direction);                       // 0x8002A700 (No Mercy osEPiStartDma 0x8002EDA0)

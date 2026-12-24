@@ -1,5 +1,5 @@
-// rv_camera_frame.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_camera_frame.cpp; checked against the
-// machine code only.
+// rv_camera_frame.cpp: see README.md. Decompiled by difference from games/nomercy/src/nm_camera_frame.cpp; checked
+// against the machine code only.
 #include "rv_funcs.h"
 
 namespace revenge {
@@ -12,7 +12,6 @@ namespace revenge {
 //   sqrt(dx^2 + dz^2) unscaled.
 // - Pull thresholds 13 / 20 with levels 17 / 22, which zero the centre's x / z and set its height to 150 / 300 (No
 //   Mercy halves or zeroes x / z, height kept).
-// - One mask wrestlers_status_bits instead of wrestlers_status_bits.
 // - The default eye height is 300 + 40 x pull (not 200).
 // - The target is taken on an 80-unit eye move in x / z only (no look-at height term) and there is no x 1.15 boost
 //   of a high look-at.
@@ -23,10 +22,11 @@ namespace revenge {
 //   (centre 0, 150, 0) under 20, else 22 (centre 0, 300, 0); else spread x 0.8. Eased a tenth a frame into A_CAM_PULL
 //   (set at once with 0x80).
 // - Shot choice (0x800E2FB2): a request word starts its shot (or counts frames on the same one). With no request the
-//   two wrestlers' animation events (for a wrestler whose opponent's bit is set in wrestlers_status_bits) are ORed:
+//   two wrestlers' animations' camera codes (for a wrestler whose opponent's bit is set in wrestlers_status_bits) are
+//   ORed:
 //   none clears the shot; while a shot holds its frame count rises; else under 9 picks a random shot 7-11 (not the
-//   last) and then: event 8 keeps it only if either wrestler is in camera class 0x10, turning 10 into 13 and aiming
-//   shot 13's orbit angle along the line between them; other events drop it when the gap is over 180. Event 9 picks
+//   last) and then: code 8 keeps it only if either wrestler is in camera class 0x10, turning 10 into 13 and aiming
+//   shot 13's orbit angle along the line between them; other codes drop it when the gap is over 180. Code 9 picks
 //   shot 15-18 at random; 10 and up clear it.
 // - Shots 1-18 as No Mercy's (eye from the centre, look-at the centre, `far` = either point outside the ring area);
 //   the default framing: eye height 300 + 40 x pull, distance cz + 350 + 80 x pull (cx / cz x 0.9 when the centre is
@@ -39,9 +39,9 @@ namespace revenge {
 //   go to the camera block 0x800EB37C (eye) / A_CAM_VIEW_TARGET (look-at), both z negated.
 void camera_frame_pair(s16 word, u16 *slots) {
     // Globals of the scripted shots (No Mercy's A_CAM_SHOT / A_CAM_SHOT_ON / A_CAM_SHOT_LAST / A_CAM_SHOT_FRAMES /
-    // A_CAM_SHOT_ANGLE). rv_globals.h shows the last two as A_PAUSE_FILES+0x9A / +0x9C.
+    // A_CAM_SHOT_ANGLE).
     constexpr u32 SHOT = 0x800E2FB2;         // s16: the scripted shot (0 = default framing; 1-18; 19 a flag)
-    constexpr u32 SHOT_ON = 0x800E2FB4;      // u16: 1 while a shot picked from an event / request holds
+    constexpr u32 SHOT_ON = 0x800E2FB4;      // u16: 1 while a shot picked from a camera code / request holds
     constexpr u32 SHOT_LAST = 0x800E2FB0;    // s16: the last random shot 7-11 (not repeated)
     constexpr u32 SHOT_FRAMES = 0x800EB352;  // u16: frames the shot has held
     constexpr u32 SHOT_ANGLE = 0x800EB354;   // f32: shot 13's orbit angle (radians)
@@ -106,29 +106,29 @@ void camera_frame_pair(s16 word, u16 *slots) {
             mem_w16(SHOT_ON, 1);
         }
     } else {
-        u32 events = 0;                          // s2
+        u32 camera_codes = 0;                    // s2
         u32 status_bits = wrestlers_status_bits() & 0xFFFF;   // s5
         for (u32 i = 0; i < 2; i++) {
             s32 opp_slot = wrestler_opponent_slot((s16)slots[i]);
             if ((status_bits >> (opp_slot & 31)) & 1)
-                events |= anim_slot_event((s16)slots[i]);
+                camera_codes |= anim_slot_event((s16)slots[i]);
         }
-        u32 event = events & 0xFFFF;
-        if (event == 0) {
+        u32 camera_code = camera_codes & 0xFFFF;
+        if (camera_code == 0) {
             mem_w16(SHOT_ON, 0);
             mem_w16(SHOT, 0);
         } else if (mem_u16(SHOT_ON) != 0) {
             mem_w16(SHOT_FRAMES, (u16)(mem_u16(SHOT_FRAMES) + 1));
         } else {
             mem_w16(SHOT_ON, 1);
-            if (event < 9) {
+            if (camera_code < 9) {
                 s32 shot;
                 do {
                     shot = (s32)rng_main() % 5 + 7;
                     mem_w16(SHOT, (u16)shot);
                 } while ((s16)shot == mem_s16(SHOT_LAST));
                 mem_w16(SHOT_LAST, (u16)shot);
-                if (event != 8) {
+                if (camera_code != 8) {
                     if (180.0 < (f64)gap)  // 0x800E4250
                         mem_w16(SHOT, 0);
                 } else {
@@ -155,7 +155,7 @@ void camera_frame_pair(s16 word, u16 *slots) {
                 }
             } else {
                 mem_w16(SHOT, 0);
-                if (event == 9) {
+                if (camera_code == 9) {
                     s32 roll = (s32)rng_main();
                     mem_w16(SHOT, (u16)(roll % 4 + 15));
                 }
@@ -262,7 +262,7 @@ void camera_frame_pair(s16 word, u16 *slots) {
             mem_w16(SHOT, (u16)(roll % 5 + 7));
         }
         break;
-    case 13: {  // an orbit of 300 around the centre at the angle set by event 8
+    case 13: {  // an orbit of 300 around the centre at the angle set by camera code 8
         f32 radius = 300.0f;  // f20
         f32 orbit_x = sinf_n64(mem_f32(SHOT_ANGLE)) * radius;
         eye_x = cx + orbit_x;

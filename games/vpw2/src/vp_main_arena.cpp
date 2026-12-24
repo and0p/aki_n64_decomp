@@ -21,8 +21,9 @@ void ram_mtx_store(u32 addr, const f32 *m) {
 // N64 0x8001CAD0: builds the ring set. The ring variant comes from the arena: 0x80047B30[arena] % 7 (6 -> 0) into
 // 0x800869D2; its scenery objects and the 23 chained render nodes from 0x80081AB0 (220 bytes each; part records
 // from 0x80083030, 52 bytes each), then the crowd / backdrop objects (backdrop_build) and the glare billboards.
-// No Mercy: ring_build (0x8001B548). Rewritten here, not by offsets: the first argument (No Mercy's count / arena)
-// is not read; no arena-30 reduced set, no cage / ladder / prize / cage-wall nodes, no carry or cage-shake clears,
+// No Mercy: ring_build (0x8001B548). Rewritten here, not by offsets: the first argument (the wrestler count;
+// No Mercy takes only the arena) is not read; no arena-30 reduced set, no cage / ladder / prize / cage-wall nodes,
+// no carry or cage-shake clears,
 // and the variant tables pick every file / palette / count.
 // - variant = (s16)0x80047B30[arena] % 7 (signed), stored at 0x800869D2, 0 when >= 6; 0x800869D4 = 0.
 // - when 0x80047A10[variant] != 0: object 0x80083548 (files 0x800479BC[v], palettes 0x800479D4[v], count
@@ -262,7 +263,7 @@ void ring_tick(f32 unused) {
 // - two 5-part objects with files 0x80046BD0: parts 0x80086758 (palettes 0x80047AD0[v]) -> 0x80086750 and parts
 //   0x80086898 (palettes 0x80047AE8[v]) -> 0x80086890;
 // - node 0 (kind 0, origin) is the root, +4 -> node 1; variant 4 turns it 180 degrees about y;
-// - nodes 1-4 (kind 0): bound to the first set's objects, on the draw list, record f32 +36 = 2992.0, parent node 0,
+// - nodes 1-4 (kind 0): bound to the first set's objects, on the draw list, record f32 +36 = 3000.0, parent node 0,
 //   +8 -> the next node;
 // - nodes 5-8 (kind 5): bound to object 0x80086758 / 0x80086750, on the draw list, parent node 0, +8 -> the next
 //   node, each turned ((k & 3) x 90 + 180) degrees about y for k = 5..8 (270, 360, 450, 180);
@@ -303,7 +304,7 @@ void backdrop_build() {
         node_init(node, 0, 0.0f, 0.0f, 0.0f);
         node_bind_model(node, 0x80083EA0 + 1300 * i, mem_u32(0x80083E90 + 4 * i), 0);
         draw_list_add_unique(node);
-        mem_wf32(mem_u32(node + 20) + 36, 2992.0f);  // display record f32 +36
+        mem_wf32(mem_u32(node + 20) + 36, 3000.0f);  // display record f32 +36
         mem_w32(node + 0, base);         // parent
         mem_w32(node + 8, node + 220);   // next
         node += 220;
