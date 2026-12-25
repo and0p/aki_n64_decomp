@@ -1,0 +1,12 @@
+dj-segment 1
+id: 2034b335-e5ae-4df6-91e8-ed40beda616a
+parent: cf5328aa-06fd-4d37-8306-cbd0c15c8f51
+frames: 198
+title: Top Punch
+tags: gameplay ladder top strike b
+nm-case: ladder-top-punch
+nm-goal: s32(RAM:0x1599a4) == 0xB1 && (s32(RAM:0x159cfc) == 0xB1 || s32(RAM:0x159cfc) == 1) && s16(RAM:0x159d92) < 255
+---
+0 [EVENT] Top Punch
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0

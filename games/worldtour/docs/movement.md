@@ -231,7 +231,7 @@ Whoever was facing away at the moment gets `flags_lo & 0x800000` (`BACK_HIT`).
 | A on the apron (header trait 0x20000) | 0x5A, slot 177 (probably a springboard to the floor) |
 | A running at a side, not a corner (header trait 0x80000) | 0x5C, slot 180 |
 
-The header trait bits (`WrestlerHeader.traits`) decide who can dive at all (0x300), and how.
+The header trait bits (`WrestlerAttrs.traits`) decide who can dive at all (0x300), and how.
 
 ## Ring and arena bounds (`keep_in_bounds`, `0x800A4994`)
 

@@ -26,7 +26,7 @@ s32 pose_lying_set_flags(Wrestler *w) {
 }
 
 // N64 0x800A54B0: puts the wrestler into a new state.
-// Revenge: wrestler_set_state (0x800A6BE0). No state_counter (World Tour has none); the flag changes are
+// Revenge: wrestler_set_state (0x800A6BE0). No scratch_flags (World Tour has none); the flag changes are
 // flags_hi &= ~0x42 and flags_lo &= ~0x1000000 (rerun now), with no bit set (Revenge also sets flags_hi
 // 0x10, busy); the call is input_apron_dpad(w, 0, 0, 0) as Revenge's input_apron_dpad.
 // - state = new_state; state_step and state_flags (+0x350) zeroed.
@@ -333,7 +333,7 @@ void wrestler_update() {
     g_cur_wrestler = &g_wrestlers[0] + g_cur_slot;      // N64 0x800F1680 and 0x800F1670
     g_cur_opponent = &g_wrestlers[0] + g_cur_opp_slot;  // N64 0x800F1684 and 0x800F1674 (not checked)
     g_cur_rec_c = &g_wrestlers[0] + g_cur_wrestler->pair_other;  // N64 0x800F1688 / 0x800F1678 (g_cur_partner)
-    g_cur_rec_d = &g_wrestlers[0] + g_cur_wrestler->slot_d;      // N64 0x800F168C / 0x800F167C (g_cur_other)
+    g_cur_rec_d = &g_wrestlers[0] + g_cur_wrestler->third_slot;      // N64 0x800F168C / 0x800F167C (g_cur_other)
     // The tag partner's flag words (+0x344, lb): the original does not check the slot (0 in singles).
     s8 partner = g_cur_wrestler->partner;
     if ((u32)(s32)partner >= 4)

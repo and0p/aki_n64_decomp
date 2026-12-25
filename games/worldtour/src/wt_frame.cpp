@@ -545,7 +545,7 @@ s32 countout_tick() {
 // - No 0x8007E2B4 byte for a match-ending code.
 // What it does:
 // - g_fall_history[g_fall_count]: match clock minutes (+0), seconds (+2), the first loser's
-//   move_link (+4; -1 without a loser);
+//   fall_move (+4; -1 without a loser);
 // - g_match_result = result; in a team match (0x200) with a winner and a loser, | 0x100 when the
 //   first winner has flags_lo 0x20000000 (team A), else | 0x200;
 // - flags_lo 0x80 (won) cleared on all four;
@@ -561,7 +561,7 @@ void match_record_fall(s8 *winners, s8 *losers, u32 result) {
     if (losers[0] != -1) {
         // the original does not check
         if ((u32)(s32)losers[0] >= 4) WT_UNDECOMPILED("match_record_fall: loser slot out of range");
-        mem_w16(A_FALL_HISTORY + 12 * (s32)mem_s16(A_FALL_COUNT) + 4, (u16)g_wrestlers[losers[0]].move_link);
+        mem_w16(A_FALL_HISTORY + 12 * (s32)mem_s16(A_FALL_COUNT) + 4, (u16)g_wrestlers[losers[0]].fall_move);
     } else {
         mem_w16(A_FALL_HISTORY + 12 * (s32)mem_s16(A_FALL_COUNT) + 4, 0xFFFF);
     }
@@ -667,7 +667,7 @@ void match_init_wrestlers() {
         g_wrestlers[i].escape = 0;
         g_wrestlers[i].pos.y = 90.0f;  // on the mat
         g_wrestlers[i].pair_other = 0;
-        g_wrestlers[i].slot_d = 0;
+        g_wrestlers[i].third_slot = 0;
         g_wrestlers[i].pair_slot = -1;
         g_wrestlers[i].pair_slot2 = -1;
         // Carried over from the last match (g_match_results, 8 bytes a slot).

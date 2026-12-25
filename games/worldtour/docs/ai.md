@@ -204,9 +204,9 @@ x and z separately).
 
 In the lock-up (state 0x3E) the CPU waits 5–20 frames (1 % of the time 30–39), then:
 
-- **Strong grapple** (`flags78` 2): a direction from `0x800E7BA0` (a third
+- **Strong grapple** (`grapple_flags` 2): a direction from `0x800E7BA0` (a third
   each Up, Down, none) and a button: A or B 50/50 (wrestlers with header trait bit 0: B 90 %).
-  With SPECIAL ready (`flags78` 1): 25 % A or B, otherwise 75 % the **stick (the special
+  With SPECIAL ready (`grapple_flags` 1): 25 % A or B, otherwise 75 % the **stick (the special
   move)** and the rest A+B.
 - **Weak grapple:** usually the same A/B choice (always, with no whip, from a weak rear grapple), but **10 % of the time it whips** instead
   (mode 8), 25 % when SPECIAL is ready; never (0.1 %) when either wrestler has header trait 0x80.

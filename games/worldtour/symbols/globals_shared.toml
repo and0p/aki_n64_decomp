@@ -1406,7 +1406,7 @@ status = "likely"
 addr = 0x800F1CB8
 name = "A_COMBO_HITS_LEFT"
 type = "s16[4]"
-desc = "Per slot strike-combo hits left: set at the combo start in state 0x44 (meter / 10, then overwritten by 9 with flags78 SPECIAL or 6) and counted down per strike; read by the defender's state (0x800D941C), the counter check (0x800D9F68), the meter reset (0x800DA300) and the HUD (0x800DA380). First of seven s16[4] per-slot combo tables 0x800F1CB8-0x800F1CEF."
+desc = "Per slot strike-combo hits left: set at the combo start in state 0x44 (meter / 10, then overwritten by 9 with grapple_flags SPECIAL or 6) and counted down per strike; read by the defender's state (0x800D941C), the counter check (0x800D9F68), the meter reset (0x800DA300) and the HUD (0x800DA380). First of seven s16[4] per-slot combo tables 0x800F1CB8-0x800F1CEF."
 status = "likely"
 
 [[data]]

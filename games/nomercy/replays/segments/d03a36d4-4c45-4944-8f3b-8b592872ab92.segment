@@ -1,0 +1,24 @@
+dj-segment 1
+id: d03a36d4-4c45-4944-8f3b-8b592872ab92
+parent: 88217555-43b2-4cf3-93d6-53bc272faa5e
+frames: 450
+title: Pull Climber Off
+tags: gameplay ladder grapple pull-off
+nm-case: ladder-pull-off
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Pull Climber Off
+8 P1 JOYPAD UP 1
+44 P1 JOYPAD RIGHT 1
+52 P1 JOYPAD RIGHT 0
+52 P1 JOYPAD UP 0
+52 P1 ANALOG RIGHT Y -32767
+62 P1 ANALOG RIGHT Y 0
+130 P2 JOYPAD LEFT 1
+162 P2 JOYPAD DOWN 1
+238 P2 JOYPAD LEFT 0
+254 P2 JOYPAD RIGHT 1
+262 P2 JOYPAD RIGHT 0
+262 P2 JOYPAD DOWN 0
+262 P2 JOYPAD B 1
+266 P2 JOYPAD B 0

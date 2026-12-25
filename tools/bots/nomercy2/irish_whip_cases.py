@@ -85,7 +85,7 @@ def p2_reversal_play(bot):
                "P2 did not reach the ropes")
     p2.press("A", ticks=TAP_TICKS)
     wait_until(bot, lambda: bot.w[1].state == 1
-               and (bot.w[1].flags86 & 0x200) != 0, 120,
+               and (bot.w[1].run_flags & 0x200) != 0, 120,
                "P2 did not reverse the whip at the ropes")
 
 
@@ -122,9 +122,9 @@ CASES = [
          goal=f"{f(1, 'state')} == 1 && {f(1, 'x')} < -150"),
     Case("irish-whip-p2-reversal", "P2 Rope Reversal", IRISH_WHIP,
          p2_reversal_play, tags=["irish-whip", "run", "rope", "reversal", "a"],
-         goal=f"{f(1, 'state')} == 1 && ({f(1, 'flags86')} & 0x200) != 0"),
+         goal=f"{f(1, 'state')} == 1 && ({f(1, 'run_flags')} & 0x200) != 0"),
     Case("irish-whip-p2-reversal-strike", "P2 Rope Reversal (Running Strike)",
          IRISH_WHIP, p2_reversal_strike_play,
          tags=["irish-whip", "run", "rope", "reversal", "a", "strike"],
-         goal=f"{f(1, 'state')} == 0x07 && ({f(1, 'flags86')} & 0x200) != 0"),
+         goal=f"{f(1, 'state')} == 0x07 && ({f(1, 'run_flags')} & 0x200) != 0"),
 ]

@@ -268,7 +268,7 @@ notes = "Renamed from ai_mode_25_state_AA_ladder_climb (2026-12-12): checked aga
 [[func]]
 addr = 0x80110E3C
 name = "ai_mode_27_drop_off_apron"
-desc = "AI mode 27, get down off the apron: C-up with its ring zone's d-pad while standing or dropping down (0x79); gives up (mode 0) under match type 0x400 with rule 0x400, with the count-out nearly over, or with the opponent in the ring (flags40 0x08)."
+desc = "AI mode 27, get down off the apron: C-up with its ring zone's d-pad while standing or dropping down (0x79); gives up (mode 0) under match type 0x400 with rule 0x400, with the count-out nearly over, or with the opponent in the ring (place_action_flags 0x08)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80103120, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -302,7 +302,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8011179C
 name = "ai_mode_30_taunt"
-desc = "AI mode 30: push the stick for a taunt (ai_stick_taunt) unless in special mode (flags_ee 0x02) or taunt trait +39 is 2, then go straight back to mode 0."
+desc = "AI mode 30: push the stick for a taunt (ai_stick_taunt) unless in special mode (meter_flags 0x02) or taunt trait +39 is 2, then go straight back to mode 0."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80103A5C, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code"]
@@ -663,7 +663,7 @@ notes = "Renamed from ai_mode_64_walk_to_centre (2026-12-23): checked against th
 [[func]]
 addr = 0x80115E70
 name = "ai_mode_65_c_left_at_downed_opponent"
-desc = "AI modes 65-68, at a downed opponent: turn it over with C-left when it lies the wrong way, then B (a strike) at it; 67 / 68 first get it sitting up with the pick-up (mode 86, coming back) unless it already sits (flags40 0x400)."
+desc = "AI modes 65-68, at a downed opponent: turn it over with C-left when it lies the wrong way, then B (a strike) at it; 67 / 68 first get it sitting up with the pick-up (mode 86, coming back) unless it already sits (place_action_flags 0x400)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80107854, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -778,7 +778,7 @@ notes = "Renamed from ai_mode_84 (2026-12-12): checked against this game's code.
 [[func]]
 addr = 0x80117DE8
 name = "ai_mode_85_finisher_taunt"
-desc = "In finisher mode (flags_ee 0x04) pushes the stick up (stick_y 80) to taunt (state 0x1B); once the taunt sets flags_ee 0x08 it goes to mode 2 within 130 of the opponent, else to think. Set by ai_decide_finisher and ai_decide_vs_lying_c when the slot's 0x8016ECCA value is 0x47 / 0x52, and by ai_decide_vs_opponent_down and ai_decide_vs_lying on a 2.5% roll for any other value with both perceived healths under 30."
+desc = "In finisher mode (meter_flags 0x04) pushes the stick up (stick_y 80) to taunt (state 0x1B); once the taunt sets meter_flags 0x08 it goes to mode 2 within 130 of the opponent, else to think. Set by ai_decide_finisher and ai_decide_vs_lying_c when the slot's 0x8016ECCA value is 0x47 / 0x52, and by ai_decide_vs_opponent_down and ai_decide_vs_lying on a 2.5% roll for any other value with both perceived healths under 30."
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_85_finisher_taunt()"
@@ -952,7 +952,7 @@ notes = "Renamed from ai_mode_105 (2026-12-12): checked against this game's code
 [[func]]
 addr = 0x8011A6C8
 name = "ai_mode_106_rear_lockup_l"
-desc = "While the CPU is the lock-up attacker (state 0x54) from behind (flags78 0x80), presses and holds L; otherwise back to think."
+desc = "While the CPU is the lock-up attacker (state 0x54) from behind (grapple_flags 0x80), presses and holds L; otherwise back to think."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010A9F4, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code"]
@@ -964,7 +964,7 @@ notes = "Renamed from ai_mode_106 (2026-12-12): checked against this game's code
 [[func]]
 addr = 0x8011A73C
 name = "ai_mode_107_rear_lockup_c_up"
-desc = "As mode 106 with C-up: while the CPU is the lock-up attacker (state 0x54) from behind (flags78 0x80), presses and holds C-up; otherwise back to think."
+desc = "As mode 106 with C-up: while the CPU is the lock-up attacker (state 0x54) from behind (grapple_flags 0x80), presses and holds C-up; otherwise back to think."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010A9F4, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code"]
@@ -976,7 +976,7 @@ notes = "Renamed from ai_mode_107 (2026-12-12): checked against this game's code
 [[func]]
 addr = 0x8011A7B0
 name = "ai_mode_108_special_move"
-desc = "The running special: unless flags_ee 0x02 or trait 39 is 2, runs with C-down toward the corner across from the opponent's (or a neighbour of it when the CPU is within 100 of it), pushes the stick up while running, and presses the d-pad after a rebound."
+desc = "The running special: unless meter_flags 0x02 or trait 39 is 2, runs with C-down toward the corner across from the opponent's (or a neighbour of it when the CPU is within 100 of it), pushes the stick up while running, and presses the d-pad after a rebound."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010AA5C, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1106,7 +1106,7 @@ notes = "Renamed from ai_mode_123 (2026-12-12): checked against this game's code
 [[func]]
 addr = 0x8011BC94
 name = "ai_mode_124_apron_run_and_climb_in"
-desc = "Runs along the apron to a point 265 out on its side, 150 past the partner's opponent, presses the d-pad within 50, climbs into the ring with C-up once an illegal man may be there (100 frames at most), then switches its focus (C-right, ai_press_focus_switch) when the opponent is legal (flags_e9 0x08), else mode 60 or think."
+desc = "Runs along the apron to a point 265 out on its side, 150 past the partner's opponent, presses the d-pad within 50, climbs into the ring with C-up once an illegal man may be there (100 frames at most), then switches its focus (C-right, ai_press_focus_switch) when the opponent is legal (role_flags 0x08), else mode 60 or think."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010B544, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

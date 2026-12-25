@@ -1,0 +1,36 @@
+dj-segment 1
+id: 9177de12-1d66-499b-898d-197b42db5ec4
+parent: 02fc7589-b67f-4565-b984-709f411a22b6
+frames: 475
+title: Guest Referee Submission Setup
+tags: hub cfg-guestref-v1
+nm-situation: P3 is the guest referee; P2 is lying face down mid-ring and P1 is standing south of P2, ready for a ground submission hold
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x31 && (u16(RAM:0x159d68) & 0x10) == 0 && (u16(RAM:0x159d68) & 0x08) != 0 && (u16(RAM:0x159d72) & 0x01) != 0 && (s32(RAM:0x15a054) == 1 || s32(RAM:0x15a054) == 0x1B)
+---
+7 [EVENT] P1 go_to -10,0 ring
+7 [EVENT] P2 go_to 50,0 ring
+7 P1 JOYPAD UP 1
+7 P1 JOYPAD RIGHT 1
+7 P2 JOYPAD LEFT 1
+7 P2 JOYPAD DOWN 1
+55 P2 JOYPAD LEFT 0
+63 P2 JOYPAD LEFT 1
+71 P2 JOYPAD LEFT 0
+79 P2 JOYPAD LEFT 1
+83 P2 JOYPAD LEFT 0
+83 P2 JOYPAD DOWN 0
+87 P1 JOYPAD RIGHT 0
+91 P1 JOYPAD UP 0
+91 [WRITE] RAM 0x159d91 00
+91 [WRITE] RAM 0x159d90 05
+107 P1 JOYPAD RIGHT 1
+115 P1 JOYPAD RIGHT 0
+115 P1 JOYPAD B 1
+119 P1 JOYPAD B 0
+167 P1 JOYPAD Y 1
+171 P1 JOYPAD Y 0
+435 [EVENT] P1 go_to -22.3259,-47.9388 ring
+435 P1 JOYPAD LEFT 1
+451 P1 JOYPAD UP 1
+455 P1 JOYPAD UP 0
+455 P1 JOYPAD LEFT 0

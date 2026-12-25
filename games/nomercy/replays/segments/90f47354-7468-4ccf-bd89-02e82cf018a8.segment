@@ -1,0 +1,14 @@
+dj-segment 1
+id: 90f47354-7468-4ccf-bd89-02e82cf018a8
+parent: 80ab2af6-8ee9-46b4-bd06-3e96ed7571f0
+frames: 510
+title: Illegal Man Returns From Floor
+tags: gameplay tag tag-match illegal-man floor
+nm-case: tag-illegal-floor
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 2 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x159a79) & 0x10) == 0 && (u8(RAM:0x159dd1) & 0x10) != 0
+---
+0 [EVENT] Illegal Man Returns From Floor
+0 P1 ANALOG RIGHT Y -32767
+0 P1 JOYPAD LEFT 1
+4 P1 ANALOG RIGHT Y 0
+4 P1 JOYPAD LEFT 0

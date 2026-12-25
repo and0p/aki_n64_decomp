@@ -5,7 +5,7 @@ namespace nm {
 
 // N64 0x8011CC80: a body region's condition (50 in finisher mode).
 f32 wrestler_region_condition(const Wrestler *w, s32 region) {
-    if (w->flags_ee & flags_ee::FinisherMode)
+    if (w->meter_flags & meter_flags::FinisherMode)
         return 50.0f;
     return w->region[region];
 }
@@ -106,36 +106,36 @@ s32 walk_anim_starting(const Wrestler *w) {
 // N64 0x8013061C: the wrestler's animation style from trait bits attrs +0x34 (0x10-0x200 give
 // styles 1-6, the highest wins).
 s32 anim_style_variant(const Wrestler *w) {
-    u32 traits = mem_u32(w->attrs + 0x34);
+    u32 traits = mem_u32(w->attrs + offsetof(WrestlerAttrs, traits));
     s32 style = 0;
     if (!(traits & 0x3F8))
         return 0;
-    if (traits & 0x10) style = 1;
-    if (traits & 0x20) style = 2;
+    if (traits & trait::StanceShoot) style = 1;
+    if (traits & trait::StanceMartialArts) style = 2;
     if (traits & 0x40) style = 3;
-    if (traits & 0x80) style = 4;
+    if (traits & trait::StanceNormal) style = 4;
     if (traits & 0x100) style = 5;
-    if (traits & 0x200) style = 6;
+    if (traits & trait::StanceWomen) style = 6;
     return style;
 }
 
 // N64 0x80142E24: the held weapon's animation family. `carry` is the value the original finds in
 // its v1 when none of the bits match (the caller's last v1).
 s32 weapon_anim_family(const Wrestler *w, s32 carry) {
-    u8 flags = w->flags_ef;
-    if (!(flags & flags_ef::HoldingWeapon))
+    u8 flags = w->weapon_flags;
+    if (!(flags & weapon_flags::HoldingWeapon))
         return -1;
     s32 family = carry;
-    if (flags & flags_ef::Family0) family = 0;
-    if (flags & flags_ef::Family1) family = 1;
-    if (flags & flags_ef::Family2) family = 2;
-    if (flags & flags_ef::Family0Alt) family = 0;
-    if (flags & flags_ef::Ladder) family = 3;
+    if (flags & weapon_flags::Family0) family = 0;
+    if (flags & weapon_flags::Family1) family = 1;
+    if (flags & weapon_flags::Family2) family = 2;
+    if (flags & weapon_flags::Family0Alt) family = 0;
+    if (flags & weapon_flags::Ladder) family = 3;
     return family;
 }
 
 // N64 0x80130690: the walk animation for moving at `angle`.
-// - The set: holding a weapon (flags_ef 0x01) the weapon family's set 12397 + 7 x family;
+// - The set: holding a weapon (weapon_flags 0x01) the weapon family's set 12397 + 7 x family;
 //   else the weakest region's hurt set 11797 + 6 x region when its condition is under 15;
 //   else the style's set 11752 + 6 x style.
 // - Plus the direction against the facing in six sectors: +0 ahead, +3 behind, +1 / +2 and +5 / +4
@@ -143,7 +143,7 @@ s32 weapon_anim_family(const Wrestler *w, s32 carry) {
 s32 walk_anim_pick(Wrestler *w, const Wrestler *opp, s32 angle) {
     (void)opp;
     s32 base = anim_style_variant(w);
-    if (w->flags_ef & flags_ef::HoldingWeapon) {
+    if (w->weapon_flags & weapon_flags::HoldingWeapon) {
         base = 7 * weapon_anim_family(w, 1) + 12397;
     } else if ((f64)wrestler_region_condition(w, (s8)w->weakest_region) < 15.0) {
         base = 6 * (s8)w->weakest_region + 11797;
@@ -171,8 +171,8 @@ s32 idle_anim_pick(Wrestler *w, const Wrestler *opp, s32 kind) {
         return style + 11737;
     if (kind != 1)
         return kind;  // the original returns its caller's saved register here (the kind)
-    if (w->flags_ef & flags_ef::HoldingWeapon)
-        return 7 * weapon_anim_family(w, (s32)mem_u32(w->attrs + 0x34)) + 12396;
+    if (w->weapon_flags & weapon_flags::HoldingWeapon)
+        return 7 * weapon_anim_family(w, (s32)mem_u32(w->attrs + offsetof(WrestlerAttrs, traits))) + 12396;
     if ((f64)wrestler_region_condition(w, (s8)w->weakest_region) < 15.0)
         return (s8)w->weakest_region + 11746;
     return style + 11737;
@@ -183,7 +183,7 @@ s32 idle_anim_pick(Wrestler *w, const Wrestler *opp, s32 kind) {
 s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
     Wrestler *w = ctx->self;
     s32 style = anim_style_variant(w);
-    u32 traits = mem_u32(w->attrs + 0x34);
+    u32 traits = mem_u32(w->attrs + offsetof(WrestlerAttrs, traits));
     switch (kind) {
     case 0:
         return walk_anim_pick(w, ctx->rec_a, angle);
@@ -200,24 +200,24 @@ s32 anim_pick(WrestlerCtx *ctx, s32 kind, s32 angle) {
         return mem_s16(0x8014DB50 + 2 * style);
     case 4:
         if (w->location & location::OnApron)
-            return (w->flags8a & flags8a::CounterClockwise) ? 11837 : 11838;
-        if (w->flags_ef & flags_ef::HoldingWeapon)
+            return (w->pose_flags & pose_flags::CounterClockwise) ? 11837 : 11838;
+        if (w->weapon_flags & weapon_flags::HoldingWeapon)
             return 3 * weapon_anim_family(w, (s32)traits) + 12478;
-        return (traits & 0x200) ? 11836 : 11835;
+        return (traits & trait::StanceWomen) ? 11836 : 11835;
     case 5:
         if (w->location & location::OnApron)
-            return (w->flags8a & flags8a::CounterClockwise) ? 11843 : 11844;
-        if (w->flags_ef & flags_ef::HoldingWeapon)
+            return (w->pose_flags & pose_flags::CounterClockwise) ? 11843 : 11844;
+        if (w->weapon_flags & weapon_flags::HoldingWeapon)
             return 3 * weapon_anim_family(w, (s32)traits) + 12479;
-        if ((traits & 0x200) && (w->flags86 & flags86::Whipped))
+        if ((traits & trait::StanceWomen) && (w->run_flags & run_flags::Whipped))
             return 11839;
         return mem_s16(0x8014DB30 + 2 * style);
     case 6:
         if (w->location & location::OnApron)
-            return (w->flags8a & flags8a::CounterClockwise) ? 11848 : 11849;
-        if (w->flags_ef & flags_ef::HoldingWeapon)
+            return (w->pose_flags & pose_flags::CounterClockwise) ? 11848 : 11849;
+        if (w->weapon_flags & weapon_flags::HoldingWeapon)
             return 3 * weapon_anim_family(w, (s32)traits) + 12480;
-        if (traits & 0x200)
+        if (traits & trait::StanceWomen)
             return 11847;
         return (traits & 0x400) ? 11845 : 11846;
     default:
@@ -248,18 +248,18 @@ void object_underfoot(Wrestler *w) {
 }
 
 // N64 0x800F01B4: the slip off the cage wall into the hang (played with 0xC6 CageHang, which then
-// dangles in 12862): 12861, or with flags_f7 0x08 12872 (12876 with state_counter 0x01).
+// dangles in 12862): 12861, or with cage_flags 0x08 12872 (12876 with scratch_flags 0x01).
 s32 turnbuckle_anim(const Wrestler *w) {
-    if (!(w->flags_f7 & flags_f7::AtopCage))
+    if (!(w->cage_flags & cage_flags::AtopCage))
         return 12861;
-    return (w->state_counter & 1) ? 12876 : 12872;
+    return (w->scratch_flags & 1) ? 12876 : 12872;
 }
 
-// N64 0x800EFFB8: on the cage wall, the opponent's attacks from below (its flags_f7).
+// N64 0x800EFFB8: on the cage wall, the opponent's attacks from below (its cage_flags).
 // - 0x01 at w's side (its dir) shakes w:
-//   - Already hanging (w's flags_f7 0x04): the 0x80145200 chance by the opponent's flags_ee 0x04 to
+//   - Already hanging (w's cage_flags 0x04): the 0x80145200 chance by the opponent's meter_flags 0x04 to
 //     fall off (0xC7 CageFallOff).
-//   - Else: the 0x801451F0 chance by moving / flags_ee to be knocked loose into the hang
+//   - Else: the 0x801451F0 chance by moving / meter_flags to be knocked loose into the hang
 //     (turnbuckle_anim, 0xC6 CageHang).
 // - 0x02 hits w (the damage), then:
 //   - Hanging: 0x80145204 to fall off 0xC7, or else hit while hanging 0xCA at step 2.
@@ -269,11 +269,11 @@ void turnbuckle_check(WrestlerCtx *ctx, s32 moving) {
     if (!(w->location & location::CageWall))
         return;
     Wrestler *o = ctx->rec_a;
-    u32 chance_row = (u32)((moving ? 2 : 0) | ((o->flags_ee & flags_ee::FinisherMode) ? 1 : 0));
-    u32 finisher_offset = (u32)((o->flags_ee >> 1) & 2);
-    if ((o->flags_f7 & flags_f7::ShakingClimber) && w->ring_zone == o->dir) {
-        o->flags_f7 &= ~flags_f7::ShakingClimber;
-        if (w->flags_f7 & flags_f7::HangingOffCage) {
+    u32 chance_row = (u32)((moving ? 2 : 0) | ((o->meter_flags & meter_flags::FinisherMode) ? 1 : 0));
+    u32 finisher_offset = (u32)((o->meter_flags >> 1) & 2);
+    if ((o->cage_flags & cage_flags::ShakingClimber) && w->ring_zone == o->dir) {
+        o->cage_flags &= ~cage_flags::ShakingClimber;
+        if (w->cage_flags & cage_flags::HangingOffCage) {
             if (chance_check(mem_s16(0x80145200 + finisher_offset))) {
                 wrestler_set_state_now(w, state::CageFallOff);
                 return;
@@ -284,11 +284,11 @@ void turnbuckle_check(WrestlerCtx *ctx, s32 moving) {
             return;
         }
     }
-    if (!(o->flags_f7 & flags_f7::HitClimber))
+    if (!(o->cage_flags & cage_flags::HitClimber))
         return;
-    o->flags_f7 &= ~flags_f7::HitClimber;
+    o->cage_flags &= ~cage_flags::HitClimber;
     apply_damage(o, w);
-    if (w->flags_f7 & flags_f7::HangingOffCage) {
+    if (w->cage_flags & cage_flags::HangingOffCage) {
         if (chance_check(mem_s16(0x80145204 + finisher_offset))) {
             wrestler_set_state_now(w, state::CageFallOff);
             return;
@@ -307,7 +307,7 @@ void turnbuckle_check(WrestlerCtx *ctx, s32 moving) {
 
 // N64 0x800EEA14: the climb's step on the cage wall for direction `dir` (0 up, 1 down, 2 / 3 along by
 // the ring side), in step_vec, and its animation.
-// - Up: 2.58 (3.25 in finisher mode, flags_ee 0x04), less 0.37 a step below 80 spirit (in 20s).
+// - Up: 2.58 (3.25 in finisher mode, meter_flags 0x04), less 0.37 a step below 80 spirit (in 20s).
 // - Down: -2.05 / -2.61.
 // - Along: 1.65 / 2.14 or 1.77 / 2.23 by side and way.
 // - Outside finisher mode the step is scaled by the conditions of body regions 2 and 3 (region[], raw:
@@ -315,14 +315,14 @@ void turnbuckle_check(WrestlerCtx *ctx, s32 moving) {
 // - The animation: 12807 + dir (12818 + the spirit step going up); 12814 + dir in finisher mode
 //   (dir 1, down, plays 12815, which the owner tags as a looping climb up).
 s32 walk_vector(Wrestler *w, s32 dir) {
-    u32 finisher = (w->flags_ee & flags_ee::FinisherMode) ? 1u : 0u;
+    u32 finisher = (w->meter_flags & meter_flags::FinisherMode) ? 1u : 0u;
     w->step_vec = {0.0f, 0.0f, 0.0f};
     s32 spirit_step = 0;
     switch (dir) {
     case 0: {
         f32 up = mem_f32(0x801451D0 + 4u * finisher);
         w->step_vec.y = up;
-        if (w->flags_ee & flags_ee::FinisherMode)
+        if (w->meter_flags & meter_flags::FinisherMode)
             return 12814;
         spirit_step = (s16)w->spirit / 20;
         if (spirit_step >= 5)
@@ -354,7 +354,7 @@ s32 walk_vector(Wrestler *w, s32 dir) {
     default:
         break;
     }
-    if (w->flags_ee & flags_ee::FinisherMode)
+    if (w->meter_flags & meter_flags::FinisherMode)
         return dir + 12814;
     f32 scale = (f32)(((f64)(w->region[2] + w->region[3]) * 0.5 + 50.0) * 0.01);
     w->step_vec.x = w->step_vec.x * scale;
@@ -370,13 +370,13 @@ s32 walk_vector(Wrestler *w, s32 dir) {
 // - Else the new step (walk_vector) with its spirit cost (5 for 12807 and 12818-12822, 3 for
 //   12809 / 12810).
 // - Without the d-pad: the idle hang on the wall (12804, 2 spirit at its end).
-// - With spirit empty (flags_ee 0x01): the fall into the hang (12861, untagged; 0xC6 CageHang).
+// - With spirit empty (meter_flags 0x01): the fall into the hang (12861, untagged; 0xC6 CageHang).
 // - Hanging with the opponent getting down the wall at the same zone: the slide 6.0.
 // - Kept in bounds (1.0); returns the walls' bits.
 u16 walk_move(WrestlerCtx *ctx, u16 dpad) {
     Wrestler *w = ctx->self;
     if (dpad & 0xF00) {
-        s32 base = (w->flags_ee & flags_ee::FinisherMode) ? 12814 : 12807;
+        s32 base = (w->meter_flags & meter_flags::FinisherMode) ? 12814 : 12807;
         s32 dir = 0;
         if (dpad & 0x100) dir = 2;
         if (dpad & 0x200) dir = 3;
@@ -405,7 +405,7 @@ u16 walk_move(WrestlerCtx *ctx, u16 dpad) {
             wrestler_add_spirit(w, -5);
         else if (anim_offset == 2 || anim_offset == 3)
             wrestler_add_spirit(w, -3);
-        if (w->flags_ee & flags_ee::SpiritEmpty) {
+        if (w->meter_flags & meter_flags::SpiritEmpty) {
             wrestler_set_anim(w, 12861, 14);
             wrestler_set_state_now(w, state::CageHang);
         }
@@ -422,7 +422,7 @@ u16 walk_move(WrestlerCtx *ctx, u16 dpad) {
     }
     if (w->anim_frames_left == 1)
         wrestler_add_spirit(w, -2);
-    if (w->flags_ee & flags_ee::SpiritEmpty) {
+    if (w->meter_flags & meter_flags::SpiritEmpty) {
         wrestler_set_anim(w, 12861, 14);
         wrestler_set_state_now(w, state::CageHang);
         return keep_in_bounds_self(ctx->self, 1.0f, 0, 2);
@@ -459,7 +459,7 @@ u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
             wrestler_translate(w, &step);
             s32 along = side_input_check(w, buttons);
             wrestler_set_anim(w, along ? 11794 : 11745, 2);
-            w->_unk068 = wrestler_slide(w, 4.0f);
+            w->bumped_slot = wrestler_slide(w, 4.0f);
             return keep_in_bounds_self(w, 1.0f, 0, 2);
         }
         const Wrestler *opp = ctx->rec_a;
@@ -476,7 +476,7 @@ u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
             step.x = (f32)((f64)step.x * 0.125);
             step.z = (f32)((f64)step.z * 0.125);
         }
-        if (w->flags8a & flags8a::PushingDazed) {
+        if (w->pose_flags & pose_flags::PushingDazed) {
             // Pushing a dazed opponent (0x32): both move, at half the step.
             if (abs_i(angle_diff(w->facing, mem_s32(A_DPAD_ANGLES + 4 * dir))) < 257 && ctx->rec_a->state == state::Dazed) {
                 step.x = (f32)((f64)step.x * 0.5);
@@ -485,7 +485,7 @@ u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
                 wrestler_translate(ctx->rec_a, &step);
                 return keep_in_bounds_self(w, 1.0f, 0, 2);
             }
-            w->flags8a &= (u16)~flags8a::PushingDazed;
+            w->pose_flags &= (u16)~pose_flags::PushingDazed;
             wrestler_translate(w, &step);
             wrestler_set_anim(w, anim_pick(ctx, 0, 0), 1);
             return keep_in_bounds_self(w, 1.0f, 0, 2);
@@ -494,30 +494,30 @@ u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
         wrestler_translate(w, &step);
         if (!(flags & 2))
             return keep_in_bounds_self(w, 1.0f, 0, 2);
-        w->_unk068 = wrestler_slide(w, 4.0f);
+        w->bumped_slot = wrestler_slide(w, 4.0f);
         Wrestler *self = ctx->self;
-        if (w->_unk068 == self->opponent && ctx->rec_a->state == state::Dazed && !(self->flags_ef & flags_ef::HoldingWeapon)) {
+        if (w->bumped_slot == self->opponent && ctx->rec_a->state == state::Dazed && !(self->weapon_flags & weapon_flags::HoldingWeapon)) {
             s32 to_opponent = angle_to(&self->point_120, &ctx->rec_a->point_120);
             if (abs_i(angle_diff(ctx->self->facing, to_opponent)) < 23 &&
                 abs_i(angle_diff(ctx->self->facing, mem_s32(A_DPAD_ANGLES + 4 * dir))) < 257)
-                ctx->self->flags8a |= flags8a::PushingDazed;
+                ctx->self->pose_flags |= pose_flags::PushingDazed;
         }
         self = ctx->self;
-        s32 anim = (self->flags8a & flags8a::PushingDazed) ? 11821 : anim_pick(ctx, 0, angle);
+        s32 anim = (self->pose_flags & pose_flags::PushingDazed) ? 11821 : anim_pick(ctx, 0, angle);
         wrestler_set_anim(ctx->self, anim, 3);
         self = ctx->self;
-        if (!(self->flags8e & flags8e::UnderfootChecked) || self->anim_frame == 1) {
+        if (!(self->contact_flags & contact_flags::UnderfootChecked) || self->anim_frame == 1) {
             object_underfoot(self);
-            ctx->self->flags8e |= flags8e::UnderfootChecked;
+            ctx->self->contact_flags |= contact_flags::UnderfootChecked;
         }
         return keep_in_bounds_self(ctx->self, 1.0f, 0, 2);
     }
 
     // No direction: stand, still pushed off the others.
-    w->flags8a &= (u16)~flags8a::PushingDazed;
+    w->pose_flags &= (u16)~pose_flags::PushingDazed;
     Wrestler *self = ctx->self;
     if (!((self->location & location::InRing) && (ctx->rec_a->location & location::CageWall)))
-        ctx->self->_unk068 = wrestler_slide(self, 4.0f);
+        ctx->self->bumped_slot = wrestler_slide(self, 4.0f);
     if (flags & 2) {
         self = ctx->self;
         if (self->location & location::OnApron)  // On the apron: standing holding the ropes (11745).
@@ -530,8 +530,8 @@ u16 walk_step(WrestlerCtx *ctx, u16 buttons, s32 flags) {
 
 // N64 0x800EF66C: state 0xC6, hanging off the cage wall after being shaken or knocked loose.
 // - Step 0, when the slip ends: the mash count and the escape time (kind 10), dangling tired (12862).
-// - Step 1 (flags_f7 0x04, 2 spirit at the end of each loop):
-//   - With spirit empty (flags_ee 0x01), or once the match has ended: the fall (0xC7).
+// - Step 1 (cage_flags 0x04, 2 spirit at the end of each loop):
+//   - With spirit empty (meter_flags 0x01), or once the match has ended: the fall (0xC7).
 //   - Otherwise the recovery by the presses pulls back up into the climb (12863, step 2), or with the
 //     stay-down input held zeroes the escape time; the opponent's attacks from below (turnbuckle_check).
 // - Step 2: the events.
@@ -547,12 +547,12 @@ void state_C6_cage_hang(WrestlerCtx *ctx) {
         w->state_step++;
         return;
     case 1:
-        w->flags_f7 |= flags_f7::HangingOffCage;
+        w->cage_flags |= cage_flags::HangingOffCage;
         if (w->anim_frames_left == 1)
             wrestler_add_spirit(w, -2);
-        if (!(w->flags_ee & flags_ee::SpiritEmpty)) {
+        if (!(w->meter_flags & meter_flags::SpiritEmpty)) {
             if (recover_tick(w, ctx->pressed)) {
-                if (ctx->in_byte) {
+                if (ctx->stick_pushed) {
                     w->escape = 0;
                 } else {
                     wrestler_set_anim(w, 12863, 14);
@@ -576,7 +576,7 @@ void state_C6_cage_hang(WrestlerCtx *ctx) {
 
 // N64 0x800EF7D4: state 0xC7, falling off the cage wall.
 // - Step 0: the let-go (12864).
-// - Step 1, at its last frame: the drop (step_vec down 20, 12865, flags80 0x01 only).
+// - Step 1, at its last frame: the drop (step_vec down 20, 12865, action_flags 0x01 only).
 // - Step 2: the fall (bounds 4.0, the step, 3 more a frame) until point_120 is 100 up: on the floor
 //   (pos.y 90), 12866.
 // - Step 3: bounds and the events (0x265).
@@ -592,7 +592,7 @@ void state_C7_drop_down(WrestlerCtx *ctx) {
             return;
         w->step_vec = {0.0f, -20.0f, 0.0f};
         wrestler_set_anim(w, 12865, 9);
-        w->flags80 = flags80::Busy;
+        w->action_flags = action_flags::Busy;
         wrestler_set_step(w, 2);
         return;
     case 2:
@@ -614,23 +614,23 @@ void state_C7_drop_down(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EF258: state 0xC4, on top of the cage, trying to get over (0xC4 again with state_counter
+// N64 0x800EF258: state 0xC4, on top of the cage, trying to get over (0xC4 again with scratch_flags
 // 0x01 after a first go; each set of animations is 4 on).
 // - Step 0: the climb (12869).
 // - Step 1, at its last frame: the straddle (12870) and the mash timer: 25-34 presses, 15-24 in
-//   finisher mode (flags_ee 0x04).
-// - Step 2 (flags_f7 0x08; once the match has ended the fall 0xC7):
+//   finisher mode (meter_flags 0x04).
+// - Step 2 (cage_flags 0x08; once the match has ended the fall 0xC7):
 //   - Each press of A, B, L or R (pressed & 0xC030) takes one off.
 //   - Below 0 (no end_flags 0x1001, the opponent not on its way, 0xC5) over to the next state: 0xC5
-//     from the second go, else 0xC4 anew with state_counter 0x01.
+//     from the second go, else 0xC4 anew with scratch_flags 0x01.
 //   - Holding down with a press of C-up, or for 21 frames (climb_counter), climbs back down (12871,
 //     step 3).
-//   - 5 spirit a loop; with spirit empty (flags_ee 0x01) off the wall (turnbuckle_anim with flags_f7
+//   - 5 spirit a loop; with spirit empty (meter_flags 0x01) off the wall (turnbuckle_anim with cage_flags
 //     0x08: 12872, 12876 on the second go; 0xC6).
 // - Step 3: the events.
 void state_C4_cage_climb(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
-    s32 anim_offset = (w->state_counter & 1) ? 4 : 0;
+    s32 anim_offset = (w->scratch_flags & 1) ? 4 : 0;
     switch (w->state_step) {
     case 0:
         wrestler_set_anim(w, 12869 + anim_offset, 14);
@@ -640,25 +640,25 @@ void state_C4_cage_climb(WrestlerCtx *ctx) {
         if (w->anim_frames_left != 1)
             return;
         wrestler_set_anim(w, 12870 + anim_offset, 9);
-        s32 presses = (w->flags_ee & flags_ee::FinisherMode) ? 20 : 30;
+        s32 presses = (w->meter_flags & meter_flags::FinisherMode) ? 20 : 30;
         w->aux_timer = (u16)(presses - 5 + rand_pool_next() % 10);
         w->climb_counter = 0;
         w->state_step++;
         return;
     }
     case 2:
-        w->flags_f7 |= flags_f7::AtopCage;
+        w->cage_flags |= cage_flags::AtopCage;
         if (g_match_flags[1] & match_flags1::MatchOver) {
             wrestler_set_state_now(w, state::CageFallOff);
         } else if ((s16)w->aux_timer < 0) {
             if ((w->end_flags & (end_flags::Out | end_flags::CageEscaped)) || ctx->rec_a->state == state::CageEscape)
                 return;
-            if (w->state_counter & 1) {
+            if (w->scratch_flags & 1) {
                 wrestler_set_state(w, state::CageEscape);
                 return;
             }
             wrestler_set_state(w, state::CageTopClimbOver);
-            w->state_counter |= 1;
+            w->scratch_flags |= 1;
             return;
         } else if (ctx->pressed & (btn::A | btn::B | btn::L | btn::R)) {
             w->aux_timer = (u16)(w->aux_timer - 1);
@@ -680,7 +680,7 @@ void state_C4_cage_climb(WrestlerCtx *ctx) {
         }
         if (w->anim_frames_left == 1)
             wrestler_add_spirit(w, -5);
-        if (w->flags_ee & flags_ee::SpiritEmpty) {
+        if (w->meter_flags & meter_flags::SpiritEmpty) {
             wrestler_set_anim(w, turnbuckle_anim(w), 14);
             wrestler_set_state_now(w, state::CageHang);
         }
@@ -783,7 +783,7 @@ void state_CE_cage_yanked(WrestlerCtx *ctx) {
             w->pos.y = (f32)((f64)w->pos.y + (308.0 - (f64)w->pos.y) / (f64)(s16)w->aux_timer);
             w->aux_timer = (u16)(w->aux_timer - 1);
         }
-        if (w->anim_player[AP_PAIR_FRAME] < w->anim_frame) {
+        if (w->anim_player.pair_free_frame < w->anim_frame) {
             w->location = location::InRing;
             keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
         }

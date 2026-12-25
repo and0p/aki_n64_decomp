@@ -233,7 +233,7 @@
 "0x1E" = "The runner going over someone ducking (DuckingRunner), and running on."
 "0x22" = "The A / B action start: becomes a grapple or a strike by input_press_kind."
 "0x23" = "B held (or A+B): moves 186, 188 or 190."
-"0x24" = "A B tap at a runner coming head-on (flags80 Running, whipped or not; facings 1537 or more apart): move 205. Not a strike from behind. Renamed 2026-12-20 from StrikeAtReturningWhippedRunner."
+"0x24" = "A B tap at a runner coming head-on (action_flags Running, whipped or not; facings 1537 or more apart): move 205. Not a strike from behind. Renamed 2026-12-20 from StrikeAtReturningWhippedRunner."
 "0x28" = "Ground attack at a downed opponent, with a weapon."
 "0x29" = "B at someone pinning or holding a downed opponent."
 "0x2A" = "B while running, at someone pinning or holding a downed opponent."

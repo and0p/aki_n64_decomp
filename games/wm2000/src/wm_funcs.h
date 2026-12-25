@@ -58,12 +58,12 @@ void mtx_mul_point(const f32 *m, f32 x, f32 y, f32 z, f32 *ox, f32 *oy, f32 *oz)
 
 // ---- inline helpers shared between files (no N64 address of their own) ----
 // turnbuckle_check's chance-table indexes, read afresh at each use as the asm does (after apply_damage too): the row
-// is (moving ? 2 : 0) | (the opponent's flags_ee 0x04 ? 1 : 0); the fall-table offset is (flags_ee >> 1) & 2 bytes.
+// is (moving ? 2 : 0) | (the opponent's meter_flags 0x04 ? 1 : 0); the fall-table offset is (meter_flags >> 1) & 2 bytes.
 // static: inlined in the asm; no N64 address.
 static inline u32 tbc_chance_row(Wrestler *o, s32 moving) {
-    return (u32)(((s16)moving != 0 ? 2 : 0) | ((o->flags_ee & 0x04) ? 1 : 0));
+    return (u32)(((s16)moving != 0 ? 2 : 0) | ((o->meter_flags & 0x04) ? 1 : 0));
 }
-static inline u32 tbc_fall_offset(Wrestler *o) { return (u32)((o->flags_ee >> 1) & 2); }
+static inline u32 tbc_fall_offset(Wrestler *o) { return (u32)((o->meter_flags >> 1) & 2); }
 
 // A display-list word pair at `at` in the RDRAM image. No Mercy's nm_hud_draw.cpp keeps this file-local (no N64
 // address of its own).

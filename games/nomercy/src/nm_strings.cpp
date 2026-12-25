@@ -55,7 +55,8 @@ u32 string_get_a(s32 name, s32 bank) {
     return 0x800980BC + 276u * (u32)roster_entry_index(name, bank);
 }
 
-// N64 0x8000AA80: the wrestler's size value (500-503 are the classes), held to 0-499 or those from an attire.
+// N64 0x8000AA80: the wrestler's weight, pounds less 100 (500-503 are the menu's weight classes),
+// held to 0-499 or those from an attire.
 s32 string_get_value(s32 name, s32 bank) {
     if (mem_u32(0x80047E90)) {
         s32 v = mem_u16(attire_get(name, bank) + 72);

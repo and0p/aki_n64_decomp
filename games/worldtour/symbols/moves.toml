@@ -70,7 +70,7 @@ status = "confirmed"
 [[data]]
 addr = 0x800F1D60
 name = "A_ATTRS"
-type = "u8[4][0x20]"
+type = "struct WrestlerAttrs[4]"
 desc = "Per slot 32-byte wrestler attribute records (Wrestler.attrs points here, set at match setup), loaded from each wrestler's base move-set file by match_load_movesets (0x800B07C0) and read by apply_damage (0x8009DF20)."
 status = "confirmed"
 notes = "Renamed from g_moveset_hdr (2026-12-10)."
@@ -271,7 +271,7 @@ notes = "Renamed from grapple_connect (2026-12-10): checked against this game's 
 addr = 0x800C3228
 name = "grapple_lock"
 proto = "void grapple_lock(Wrestler *att, Wrestler *def)"
-desc = "Starts a grapple pair once the attacker's grab connects: sets the lock-up context in att->flags78 (corner, apron, HOLD; STRONG dropped on the apron), puts the pair in 0x3E/0x3F (0x64/0x65 from behind on the apron, 0x6B/0x6C floor to apron/ring, 0x40/0x41 test of strength) and links them."
+desc = "Starts a grapple pair once the attacker's grab connects: sets the lock-up context in att->grapple_flags (corner, apron, HOLD; STRONG dropped on the apron), puts the pair in 0x3E/0x3F (0x64/0x65 from behind on the apron, 0x6B/0x6C floor to apron/ring, 0x40/0x41 test of strength) and links them."
 status = "likely"
 pair = { game = "revenge", addr = 0x800CD3F8, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code"]
@@ -452,7 +452,7 @@ notes = "Renamed from wrestler_neutral_by_pose (2026-12-10): checked against thi
 addr = 0x800BC460
 name = "wait_for_diver"
 proto = "s32 wait_for_diver(Wrestler *w)"
-desc = "True when another wrestler whose opponent is w is mid top-rope dive at it (states 0x5D-0x5F, steps 2-3, flags_ea 0x02 a dive at a lying target, not 0x01 cut short); marks that diver's flags_ea 0x10. The lying state 0x28 uses it to keep w down instead of getting up."
+desc = "True when another wrestler whose opponent is w is mid top-rope dive at it (states 0x5D-0x5F, steps 2-3, dive_flags 0x02 a dive at a lying target, not 0x01 cut short); marks that diver's dive_flags 0x10. The lying state 0x28 uses it to keep w down instead of getting up."
 status = "likely"
 pair = { game = "revenge", addr = 0x800DA8D0, method = "decompiled against it (games/worldtour/src/wt_down.cpp)", status = "likely" }
 name_basis = ["code"]

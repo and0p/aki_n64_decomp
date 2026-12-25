@@ -5,7 +5,7 @@
 namespace vpw2 {
 
 // N64 0x800F765C: state 0x6E, its strike countered: takes the counterer's move number.
-// - When the move's flag word (+0x1C) has 0x1000000: step 2 (flags8a 0x6000, sliding 4.0, events 512).
+// - When the move's flag word (+0x1C) has 0x1000000: step 2 (pose_flags 0x6000, sliding 4.0, events 512).
 // - Else the counterer's paired animation (style 1), the scripted slide to it, events 6656 while the two
 //   move numbers still match, 512 once they differ.
 // No Mercy: state_65_strike_countered (0x800E9C44). No difference found (the move flag word is read at
@@ -30,7 +30,7 @@ void state_6E_strike_countered(WrestlerCtx *ctx) {
         move_event(ctx, w->move_num == o->move_num ? 6656 : 512);
         return;
     case 2:
-        w->flags8a |= (flags8a::InMove | flags8a::Sliding);
+        w->pose_flags |= (pose_flags::InMove | pose_flags::Sliding);
         wrestler_slide(w, 4.0f);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
         move_event(ctx, 512);
@@ -40,13 +40,13 @@ void state_6E_strike_countered(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800F7AA0: state 0x71, the roll dodging a dive: flags5c bit 0 every frame; step 0 plays 6969
+// N64 0x800F7AA0: state 0x71, the roll dodging a dive: place_action_flags bit 0 every frame; step 0 plays 6969
 // (mode 3), step 1 keeps in bounds and runs the move events (0).
-// No Mercy: state_68_dive_dodge (0x800E9F90). No difference found (the flag set is flags5c 0x01 here,
-// No Mercy's flags80 0x01).
+// No Mercy: state_68_dive_dodge (0x800E9F90). No difference found (the flag set is place_action_flags 0x01 here,
+// No Mercy's action_flags 0x01).
 void state_71_dive_dodge(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
-    w->flags5c |= flags5c::Busy;
+    w->place_action_flags |= place_action_flags::Busy;
     if (w->state_step == 0) {
         wrestler_set_anim(w, 6969, 3);
         w->state_step++;
@@ -58,7 +58,7 @@ void state_71_dive_dodge(WrestlerCtx *ctx) {
 
 // N64 0x800F7B2C: state 0x72, holding a caught kick (6970, played through the slide into place).
 // - Once in place, a full-spirit roll sets state_flags 0x10 and the strong move 185 follows.
-// - Otherwise count_timer 90 (30 when the held one's flags_ee has 0x04) for A (183) or B (184), which set
+// - Otherwise count_timer 90 (30 when the held one's meter_flags has 0x04) for A (183) or B (184), which set
 //   state_flags 0x02; the timer running out sets 0x04.
 // - Then the own animation (style 0), events 0x2480.
 // No Mercy: state_69_catch_holder (0x800EA01C). No difference found.
@@ -78,7 +78,7 @@ void state_72_catch_holder(WrestlerCtx *ctx) {
         if (finisher_full_spirit_roll(w))
             w->state_flags |= 0x10;
         else
-            w->count_timer = (o->flags_ee & flags_ee::FinisherMode) ? 30 : 90;
+            w->count_timer = (o->meter_flags & meter_flags::FinisherMode) ? 30 : 90;
         w->state_step++;
         return;
     case 2:
@@ -181,7 +181,7 @@ void state_76_grapple_deflected(WrestlerCtx *ctx) {
 }
 
 // N64 0x800F8458: state 0x91, catching a flyer off the corner `dir` (copied from the flyer).
-// - Move 141, or 142 (flags78 0x80) when the flyer's facing is 1024 or more off the corner's facing
+// - Move 141, or 142 (grapple_flags 0x80) when the flyer's facing is 1024 or more off the corner's facing
 //   (0x80153C40).
 // - The own animation (style 0), the catch counted in the stats (kind 0), the scripted slide (no partner),
 //   events 0x2400.
@@ -195,7 +195,7 @@ void state_91_catch_flyer(WrestlerCtx *ctx) {
         s32 move_id = 141;
         if (abs_i(angle_diff(o->facing, mem_s32(A_CORNER_IN_ANGLES + 4 * (s32)w->dir))) >= 1024) {  // angle_diff; the corners' facings
             move_id = 142;
-            w->flags78 |= flags78::Rear;
+            w->grapple_flags |= grapple_flags::Rear;
         }
         wrestler_start_move(w, ctx->slot, move_id);
         wrestler_set_anim(w, move_anim_id(w, 0), 2);
@@ -210,7 +210,7 @@ void state_91_catch_flyer(WrestlerCtx *ctx) {
 }
 
 // N64 0x800F8560: state 0x92, caught flying: the catcher's animation (style 1).
-// - Mode 3 and no slide when the catcher's flags78 has 0x8000000 (a catch where it stands).
+// - Mode 3 and no slide when the catcher's grapple_flags has 0x8000000 (a catch where it stands).
 // - Else mode 2 sliding in.
 // - Events 0x1A00.
 // No Mercy: state_89_caught_flying (0x800EAA08). No difference found (pair_scripted_place takes a
@@ -219,7 +219,7 @@ void state_92_caught_flying(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
     if (w->state_step == 0) {
-        if (o->flags78 & flags78::CatchInPlace) {
+        if (o->grapple_flags & grapple_flags::CatchInPlace) {
             wrestler_set_anim(w, move_anim_id(o, 1), 3);
         } else {
             wrestler_set_anim(w, move_anim_id(o, 1), 2);
@@ -227,7 +227,7 @@ void state_92_caught_flying(WrestlerCtx *ctx) {
         }
         w->state_step++;
     } else if (w->state_step == 1) {
-        if (!(o->flags78 & flags78::CatchInPlace))
+        if (!(o->grapple_flags & grapple_flags::CatchInPlace))
             pair_slide_step(w, nullptr);
         move_event(ctx, 0x1A00);
     }
@@ -235,11 +235,11 @@ void state_92_caught_flying(WrestlerCtx *ctx) {
 
 // N64 0x80150D3C: w takes the object `from` holds: the object index (+0x2FC), w's slot written into
 // the object's record (64 bytes each, the word at 0x8016BF18 + 64 * index), and the held bits 0-1
-// of flags_ef moved from `from` to w.
+// of weapon_flags moved from `from` to w.
 // No Mercy: object_hand_over (0x801426CC).
 // - Only one word of the object record is written (No Mercy writes holder and owner, +8 and +0xC of a
 //   180-byte record).
-// - flags_ef bits 0-1 are OR'ed into w's and cleared in from's, where No Mercy copies the whole byte and
+// - weapon_flags bits 0-1 are OR'ed into w's and cleared in from's, where No Mercy copies the whole byte and
 //   zeroes from's.
 void object_hand_over(Wrestler *w, Wrestler *from) {
     s32 obj = from->held_obj;  // the held object (No Mercy's held_obj)
@@ -247,8 +247,8 @@ void object_hand_over(Wrestler *w, Wrestler *from) {
     w->held_obj = obj;
     // the object's holder: g_objects (0x8016BF10, 64 bytes each) +0x08
     mem_w32(0x8016BF18 + ((u32)obj << 6), (u32)(s32)slot);
-    w->flags_ef = (u8)(w->flags_ef | (from->flags_ef & (flags_ef::HoldingWeapon | flags_ef::WeaponKindBelow5)));
-    from->flags_ef = (u8)(from->flags_ef & (u8)~(flags_ef::HoldingWeapon | flags_ef::WeaponKindBelow5));
+    w->weapon_flags = (u8)(w->weapon_flags | (from->weapon_flags & (weapon_flags::HoldingWeapon | weapon_flags::WeaponKindBelow5)));
+    from->weapon_flags = (u8)(from->weapon_flags & (u8)~(weapon_flags::HoldingWeapon | weapon_flags::WeaponKindBelow5));
 }
 
 // N64 0x800F746C: state 0x6D, countering a strike with a timed R. The move:
@@ -393,11 +393,11 @@ void state_70_counter_b_taken(WrestlerCtx *ctx) {
 
 // N64 0x8013591C: whether a countering wrestler's reversal is the strong one: chance_check by spirit
 // from the table 0x80153B70 (s16 limit, s16 chance; -1 ends), 100 only counting in finisher mode
-// (flags_ee 0x04).
+// (meter_flags 0x04).
 // No Mercy: finisher_full_spirit_roll (0x8012253C). No difference found (the table is at 0x80153B70).
 s32 finisher_full_spirit_roll(const Wrestler *w) {
     s32 spirit = w->spirit;
-    if (spirit == 100 && !(w->flags_ee & flags_ee::FinisherMode))
+    if (spirit == 100 && !(w->meter_flags & meter_flags::FinisherMode))
         spirit = 99;
     for (u32 entry = 0x80153B70; mem_s16(entry) != -1; entry += 4) {
         if (!(mem_s16(entry) < spirit))
@@ -407,7 +407,7 @@ s32 finisher_full_spirit_roll(const Wrestler *w) {
 }
 
 // N64 0x800F7FA4: state 0x75: kept in bounds every frame; step 0 plays 6963, or, when the opponent
-// (rec_a) has attrs +0x30 bit 0x04 and flags78 0x04, 6967 (this wrestler's attrs +0x30 bit 0x04 too) or
+// (rec_a) has trait StyleShoot and grapple_flags 0x04, 6967 (this wrestler's trait StyleShoot too) or
 // 6965; step 1 the events.
 void state_75_grapple_deflect(WrestlerCtx *ctx) {
     keep_in_bounds_self(ctx->self, 1.0f, 0, 2);
@@ -415,8 +415,8 @@ void state_75_grapple_deflect(WrestlerCtx *ctx) {
     if (w->state_step == 0) {
         Wrestler *o = ctx->rec_a;
         s32 anim = 6963;
-        if ((mem_u32(o->attrs + 0x30) & 4) && (o->flags78 & flags78::Strong))
-            anim = (mem_u32(w->attrs + 0x30) & 4) ? 6967 : 6965;
+        if ((mem_u32(o->attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleShoot) && (o->grapple_flags & grapple_flags::Strong))
+            anim = (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleShoot) ? 6967 : 6965;
         wrestler_set_anim(ctx->self, anim, 3);
         ctx->self->state_step++;
     } else if (w->state_step == 1) {

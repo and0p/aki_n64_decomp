@@ -211,12 +211,12 @@ s32 wrestler_opponent_slot(s32 slot) {
 
 // N64 0x801284C8: status bits over the loaded wrestlers (+0x18 not -1) for the HUD and camera:
 // - Bit 6 + slot for one out of the fall (end_flags 0x01).
-// - Otherwise for a legal man (flags_e9 0x08) bit `slot`, plus the shared bit 0x10 when any such one has byte +0x72
-//   bits 0x03 and the shared bit 0x20 when any has flags5c 0x20.
+// - Otherwise for a legal man (role_flags 0x08) bit `slot`, plus the shared bit 0x10 when any such one has byte +0x72
+//   bits 0x03 and the shared bit 0x20 when any has place_action_flags 0x20.
 // No Mercy: wrestlers_status_bits (0x80116130).
-// - The legal-man bit is flags_e9 0x08 (No Mercy 0x10).
-// - Bit 0x10 comes from byte +0x72 & 0x03 (No Mercy flags80 0xC0) and bit 0x20 from flags5c 0x20 (No Mercy
-//   location 0x04).
+// - The legal-man bit is role_flags 0x08 (No Mercy 0x10).
+// - Bit 0x10 comes from byte +0x72 & 0x03 (No Mercy action_flags 0xC0) and bit 0x20 from place_action_flags 0x20 (No
+//   Mercy location 0x04).
 u16 wrestlers_status_bits() {
     u32 bits = 0;
     u32 bit = 1;
@@ -229,11 +229,11 @@ u16 wrestlers_status_bits() {
         }
         if (w->end_flags & end_flags::Out) {
             bits |= out_bit;
-        } else if (w->flags_e9 & flags_e9::Legal) {
+        } else if (w->role_flags & role_flags::Legal) {
             bits |= bit;
-            if (w->flags_72 & flags_72::InHold)
+            if (w->hold_flags & hold_flags::InHold)
                 bits |= 0x10;
-            if (w->flags5c & flags5c::OnFloor)
+            if (w->place_action_flags & place_action_flags::OnFloor)
                 bits |= 0x20;
         }
         bit <<= 1;
@@ -263,13 +263,13 @@ s32 wrestler_health_low(s32 slot) {
 
 // N64 0x80130C68: the spirit meter for the HUD panels: writes the s16 at `value` and the s16 at `timer` (N64
 // addresses).
-// - Finisher mode (flags_ee 0x04): 100 and spirit_timer.
-// - Otherwise spirit, shown as 99 at 100 or more, and as 1 at 0 or below unless flags_ee 0x01 is on; the timer 0.
-// - Returns whether flags_ee 0x10 is set.
+// - Finisher mode (meter_flags 0x04): 100 and spirit_timer.
+// - Otherwise spirit, shown as 99 at 100 or more, and as 1 at 0 or below unless meter_flags 0x01 is on; the timer 0.
+// - Returns whether meter_flags 0x10 is set.
 // No Mercy: hud_spirit_value (0x8011D328). No difference found.
 s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
     const Wrestler *w = &g_wrestlers[slot];
-    if (w->flags_ee & flags_ee::FinisherMode) {
+    if (w->meter_flags & meter_flags::FinisherMode) {
         mem_w16(value, 100);
         mem_w16(timer, (u16)w->spirit_timer);
     } else {
@@ -280,14 +280,14 @@ s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
             mem_w16(timer, 0);
         } else if (spirit > 0) {
             mem_w16(timer, 0);
-        } else if (w->flags_ee & flags_ee::SpiritEmpty) {
+        } else if (w->meter_flags & meter_flags::SpiritEmpty) {
             mem_w16(timer, 0);
         } else {
             mem_w16(value, 1);
             mem_w16(timer, 0);
         }
     }
-    return (w->flags_ee & flags_ee::DamageExchanged) != 0 ? 1 : 0;
+    return (w->meter_flags & meter_flags::DamageExchanged) != 0 ? 1 : 0;
 }
 
 // N64 0x800EE37C: draws the match clock (up to 60 minutes).
@@ -550,7 +550,7 @@ void hud_near_fall_message() {
 }
 
 // N64 0x80128660: a bit per wrestler slot (bit i for slot i): present (+0x18 not -1), without
-// flags_e9 0x04 and with flags_e9 0x08.
+// role_flags 0x04 and with role_flags 0x08.
 u8 slots_human_legal_mask() {
     u32 bits = 0;
     for (s32 i = 3; i >= 0; i--) {
@@ -558,20 +558,20 @@ u8 slots_human_legal_mask() {
         bits <<= 1;
         if (w->roster_id == -1)
             continue;
-        u8 flags = w->flags_e9;
-        if (flags & flags_e9::CpuControlled)
+        u8 flags = w->role_flags;
+        if (flags & role_flags::CpuControlled)
             continue;
-        if (flags & flags_e9::Legal)
+        if (flags & role_flags::Legal)
             bits |= 1;
     }
     return (u8)(bits & 0xFF);
 }
 
-// N64 0x80130D00: whether the wrestler in `slot` has flags_ee bit 0x02 (the SPECIAL state, by the
+// N64 0x80130D00: whether the wrestler in `slot` has meter_flags bit 0x02 (the SPECIAL state, by the
 // HUD's use).
 s32 is_special(s32 slot) {
     if ((u32)slot >= 4) VP_UNDECOMPILED("slot out of range");  // the original does not check
-    return (g_wrestlers[slot].flags_ee & flags_ee::Special) != 0;
+    return (g_wrestlers[slot].meter_flags & meter_flags::Special) != 0;
 }
 
 // N64 0x800E8948: the caption for wrestler slot `slot` (text from the slot's character, roster_name_id, and `id`).
@@ -710,26 +710,26 @@ void point_rule_caption(s16 kind) {
         hud_caption_show(hud_caption::Start, mem_s16(A_MSG_REFRESH_VALUE));
 }
 
-// N64 0x800FBEF8: under rule 0x10000, unless the byte at 0x80175791 has 0x0C: a pending flags8c
+// N64 0x800FBEF8: under rule 0x10000, unless the byte at 0x80175791 has 0x0C: a pending misc_flags
 // 0x1800 request goes to point_rule_caption (0x1800: 0, 0x1000: 2, 0x800: 1) and is cleared.
 void point_rule_caption_check(Wrestler *w) {
     if (!(g_match_rules & match_rules::PointRule))
         return;
     if (mem_u8(0x80175791) & (match_flags1::RoundTimeUp | match_flags1::NextRound))
         return;
-    u16 request = w->flags8c & (flags8c::PointsCaption | flags8c::PointsLow);
+    u16 request = w->misc_flags & (misc_flags::PointsCaption | misc_flags::PointsLow);
     if (request == 0)
         return;
     s32 kind;
-    if (request == (flags8c::PointsCaption | flags8c::PointsLow)) {
+    if (request == (misc_flags::PointsCaption | misc_flags::PointsLow)) {
         kind = 0;
     } else {
-        // The original reads +0x60 as one 32-bit word (flags8a and flags8c) and masks the low half.
-        u32 word = (u32)w->flags8a << 16 | w->flags8c;
-        kind = ((word & (flags8c::PointsCaption | flags8c::PointsLow)) == flags8c::PointsLow) ? 2 : 1;
+        // The original reads +0x60 as one 32-bit word (pose_flags and misc_flags) and masks the low half.
+        u32 word = (u32)w->pose_flags << 16 | w->misc_flags;
+        kind = ((word & (misc_flags::PointsCaption | misc_flags::PointsLow)) == misc_flags::PointsLow) ? 2 : 1;
     }
     point_rule_caption(kind);
-    w->flags8c &= (u16)~(flags8c::PointsCaption | flags8c::PointsLow);
+    w->misc_flags &= (u16)~(misc_flags::PointsCaption | misc_flags::PointsLow);
 }
 
 // N64 0x800EF3BC: the caption's per-frame update. Nothing once flag 0x80 is set and the slide is 0.

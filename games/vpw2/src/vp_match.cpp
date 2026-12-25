@@ -22,7 +22,7 @@ void match_main() {
 // - no opening-fade delay (the white fade runs from the first frame);
 // - no players count and pause mask (any of the four pads pauses, under no match-type rule);
 // - no entrance wait and no area-change reload;
-// - no check of any wrestler's flags8c 0x8000 before pausing;
+// - no check of any wrestler's misc_flags 0x8000 before pausing;
 // - the "no fades / no pause" type bit is 0x80000 (No Mercy 0x8000000) and the "any button ends" bit 0x8000
 //   (No Mercy 0x2000000);
 // - no 300-frame hold of the picked track (a -1 from music_selected falls back to the match's track at once) and the
@@ -351,8 +351,8 @@ void match_free() {
 // - Under rule 0x10000: rules 0x720 cleared and 7 set, 0x8009C1C0 / 0x800A4050 cleared, rule 0x02 cleared when
 //   0x800A4048 is 0 and 0x01 when 0x800A2430 is 0.
 // - The name ids per slot (0x80175124), the files 630, 632 and 634-639, match_load_wrestlers.
-// - Per slot: flags_e9 / flags_f1 cleared; in a 0x100 (singles) match slots 2-3 get flags_e9 1 (ringside ally) when
-//   the regular partner in slot & 1's attrs (+0x2E) is this slot's name, else e9 = f1 = 2 (run-in).
+// - Per slot: role_flags / entrant_flags cleared; in a 0x100 (singles) match slots 2-3 get role_flags 1 (ringside ally)
+//   when the regular partner in slot & 1's attrs (+0x2E) is this slot's name, else e9 = f1 = 2 (run-in).
 // - Then the pads (0x800A24B0 to 0x80175B58).
 void match_load() {
     // The four name ids as selected (No Mercy's A_SLOT_NAME_IN).
@@ -405,16 +405,16 @@ void match_load() {
     match_load_wrestlers();
     for (s32 i = 0; i < 4; i++) {
         Wrestler *w = &g_wrestlers[i];
-        w->flags_e9 = 0;
-        w->flags_f1 = 0;
+        w->role_flags = 0;
+        w->entrant_flags = 0;
         if ((g_match_type & match_type::Singles) && i >= 2) {
             u32 partner_off = (u32)(i & 1) * 60;
             // Slot & 1's attribute record (0x8009C3B0 + 60 x slot) +0x2E: its regular partner's name id.
             if (mem_s16(0x8009C3DE + partner_off) == mem_s16(A_SLOT_ROSTER + 2 * (u32)i)) {
-                w->flags_e9 = flags_e9::RingsideAlly;
+                w->role_flags = role_flags::RingsideAlly;
             } else {
-                w->flags_e9 = flags_e9::RunIn;
-                w->flags_f1 = flags_f1::FreshRunIn;
+                w->role_flags = role_flags::RunIn;
+                w->entrant_flags = entrant_flags::FreshRunIn;
             }
         }
     }

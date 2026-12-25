@@ -41,7 +41,7 @@ values = "N64 CONT_* button bits (0x8000 A, 0x4000 B, 0x2000 Z, 0x1000 Start, 0x
 [[data]]
 addr = 0x800705A0
 name = "A_ATTRS"
-type = "u8[4][64]"
+type = "struct WrestlerAttrs[4]"
 desc = "Per slot 64-byte wrestler attribute records (Wrestler.attrs points here), loaded from each wrestler's base file by match_load_movesets."
 status = "likely"
 
@@ -1109,7 +1109,7 @@ status = "likely"
 addr = 0x800EB420
 name = "A_COMBO_HITS_LEFT"
 type = "s16[4]"
-desc = "Per slot: strike-combo hits left, set to 10 (flags78 FinisherMode) or 6 at the combo start in state 0x4B and counted down per strike; read by the defender's state, the counter check, the meter (x 10) and the HUD. First of seven s16[4] per-slot combo tables (0x800EB420-0x800EB457)."
+desc = "Per slot: strike-combo hits left, set to 10 (grapple_flags FinisherMode) or 6 at the combo start in state 0x4B and counted down per strike; read by the defender's state, the counter check, the meter (x 10) and the HUD. First of seven s16[4] per-slot combo tables (0x800EB420-0x800EB457)."
 status = "likely"
 
 [[data]]
@@ -1572,7 +1572,7 @@ status = "guess"
 addr = 0x800F9D08
 name = "A_HOP_COUNT"
 type = "s16[4]"
-desc = "Per slot, hops over a ducking wrestler (state 0x1A) since the wrestler last stood or went down: state_1A_runner_hop_over adds one on going back to the run (with it above 0 a different flags86 mask), state_01_standing and state_2C_lying_down clear it."
+desc = "Per slot, hops over a ducking wrestler (state 0x1A) since the wrestler last stood or went down: state_1A_runner_hop_over adds one on going back to the run (with it above 0 a different run_flags mask), state_01_standing and state_2C_lying_down clear it."
 status = "guess"
 notes = "Renamed from A_TRIP_COUNT (2026-12-24): state 0x1A hops over a ducking wrestler; nobody trips."
 
@@ -1580,7 +1580,7 @@ notes = "Renamed from A_TRIP_COUNT (2026-12-24): state 0x1A hops over a ducking 
 addr = 0x800FABD4
 name = "g_cur_stick_x"
 type = "s16"
-desc = "Control stick x of the wrestler being updated, set by wrestler_tick from the pad (0 for the CPU), with the y at 0x800FAF9E; read by the stand state's stick tests (No Mercy's WrestlerCtx.in_s16_a)."
+desc = "Control stick x of the wrestler being updated, set by wrestler_tick from the pad (0 for the CPU), with the y at 0x800FAF9E; read by the stand state's stick tests (No Mercy's WrestlerCtx.stick_x)."
 status = "likely"
 
 [[data]]
@@ -1687,7 +1687,7 @@ status = "likely"
 
 [[data]]
 addr = 0x800FAF78
-name = "g_cur_in_byte"
+name = "g_cur_stick_pushed"
 type = "s8"
 desc = "The stick byte of the wrestler being updated: for a player 1 when either stick axis is past 40, else 0; for the CPU its AI block's stick[0]; cleared when inputs are blocked; tested non-zero by the state handlers (escape, combo finish, grapple timer, run)."
 status = "likely"

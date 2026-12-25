@@ -164,26 +164,26 @@ void objects_draw_mtx_store(u32 addr, const f32 *m) {
 }
 
 // N64 0x8014B4D0: gives w a weapon (the crowd weapon grab, how 1): a free object slot (object_free_slot; 0
-// returned without one) becomes w's held object (the per-slot byte table 0x80166E50, flags_ef 0x01), its
+// returned without one) becomes w's held object (the per-slot byte table 0x80166E50, weapon_flags 0x01), its
 // 48-byte record (0x80166D90) taking a kind and w's slot (+2). Returns 1 when it gave one.
 // - how 0x04: the kind from the 2-byte table at 0x8014F25F by attrs +8 (0 returned when attrs +8 is 0).
 // - Else with a special (attrs +9) on an 80% roll (chance_check 800) the table at 0x8014F28D by attrs +9.
 // - Else one of 8 from the table at 0x8014F27D (rand_pool_next % 8).
-// - A kind below 17 also sets flags_ef 0x02; how 0x02 copies the kind to +1.
+// - A kind below 17 also sets weapon_flags 0x02; how 0x02 copies the kind to +1.
 // No Mercy: weapon_pick_type (0x80140694).
 s32 weapon_pick_type(Wrestler *w, s32 how) {
-    if ((how & 0x4) && mem_s8(w->attrs + 8) == 0)
+    if ((how & 0x4) && mem_s8(w->attrs + offsetof(WrestlerAttrs, own_weapon)) == 0)
         return 0;
     s8 slot = object_free_slot();
     if (slot == -1)
         return 0;
-    w->flags_ef |= flags_ef::HoldingWeapon;
+    w->weapon_flags |= weapon_flags::HoldingWeapon;
     mem_w8(A_HELD_OBJECT + (u32)(s32)w->slot, (u8)slot);  // the slot's held object
     u8 kind;
     if (how & 0x4) {
-        kind = mem_u8(0x8014F25F + (u32)(2 * (s32)mem_s8(w->attrs + 8)));  // its own weapon's kind (NM 0x8014E05B)
-    } else if (mem_s8(w->attrs + 9) != 0 && (s8)chance_check(800) != 0) {
-        kind = mem_u8(0x8014F28D + (u32)(2 * (s32)mem_s8(w->attrs + 9)));  // the wrestler's special
+        kind = mem_u8(0x8014F25F + (u32)(2 * (s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, own_weapon))));  // its own weapon's kind (NM 0x8014E05B)
+    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)) != 0 && (s8)chance_check(800) != 0) {
+        kind = mem_u8(0x8014F28D + (u32)(2 * (s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon))));  // the wrestler's special
     } else {
         s16 roll = (s16)rand_pool_next();
         s16 pick = (s16)(roll % 8);
@@ -192,22 +192,22 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
     u32 obj = A_OBJECTS + 48u * (u32)(s32)slot;  // the object records (No Mercy's A_OBJECTS)
     mem_w8(obj + 0, kind);
     if ((s8)kind < 17)
-        w->flags_ef |= flags_ef::WeaponKindBelow17;
+        w->weapon_flags |= weapon_flags::WeaponKindBelow17;
     mem_w8(obj + 2, (u8)w->slot);  // the holder
     if (how & 0x2)
         mem_w8(obj + 1, mem_u8(obj + 0));
     return 1;
 }
 
-// N64 0x8014BC98: w drops its held weapon (flags_ef 0x01; No Mercy's weapon_release): flags_ef 0x03 off, the
+// N64 0x8014BC98: w drops its held weapon (weapon_flags 0x01; No Mercy's weapon_release): weapon_flags 0x03 off, the
 // object loose (holder -1, posed in place by object_model_update), then falling (flags +3 0x01; 0x09 when w
-// is at flags40 0x08, to the ring's floor).
+// is at place_action_flags 0x08, to the ring's floor).
 // No Mercy: weapon_release (0x80141880).
 void weapon_release(Wrestler *w) {
-    u8 weapon_flags = w->flags_ef;
-    if (!(weapon_flags & flags_ef::HoldingWeapon))
+    u8 weapon_flags = w->weapon_flags;
+    if (!(weapon_flags & weapon_flags::HoldingWeapon))
         return;
-    w->flags_ef = weapon_flags & (u8)~(flags_ef::HoldingWeapon | flags_ef::WeaponKindBelow17);
+    w->weapon_flags = weapon_flags & (u8)~(weapon_flags::HoldingWeapon | weapon_flags::WeaponKindBelow17);
     s8 object = mem_s8(A_HELD_OBJECT + (u32)(s32)w->slot);  // the slot's held object
     // ? the object index is not checked (-1 would reach record -1)
     u32 obj = A_OBJECTS + (u32)(48 * (s32)object);
@@ -215,7 +215,7 @@ void weapon_release(Wrestler *w) {
     object_model_update_at(object, -1, mem_s8(obj + 1), obj + 4);
     u8 record_flags = mem_u8(obj + 3);
     mem_w8(obj + 3, record_flags | object_flags::Falling);
-    if (w->flags40 & flags40::InRing)
+    if (w->place_action_flags & place_action_flags::InRing)
         mem_w8(obj + 3, record_flags | (object_flags::Falling | object_flags::InRing));
 }
 
@@ -255,11 +255,11 @@ f32 weapon_mid_point(Wrestler *w, Vec3 *out) {
 }
 
 // N64 0x8014C36C: state 0x95's worker (takes the context block 0x801588F0): taking a weapon from the crowd.
-// - Step 0: flags40 0x01; any held weapon dropped (weapon_release); the stand set's 1 (anim_pick 1, mode 2)
+// - Step 0: place_action_flags 0x01; any held weapon dropped (weapon_release); the stand set's 1 (anim_pick 1, mode 2)
 //   and the scripted slide (pair_scripted_place); step + 1, then on into step 1.
-// - Step 1: flags40 0x01; when the slide ends, the grab 6205 (mode 2) and, with weapon luck (attrs +6)
+// - Step 1: place_action_flags 0x01; when the slide ends, the grab 6205 (mode 2) and, with weapon luck (attrs +6)
 //   and the chance (chance_roll 10), the weapon (weapon_pick_type 1); step + 1.
-// - Step 2: at the animation's end, with a weapon its kind +0 copied to +1 and 6207 (6208 with flags_ef
+// - Step 2: at the animation's end, with a weapon its kind +0 copied to +1 and 6207 (6208 with weapon_flags
 //   0x02), else 6206 (mode 1); step + 1.
 // - Step 3: at the animation's end anim_end_apply and stand (0x01).
 // No Mercy: state_8A_crowd_weapon_grab (0x8014310C).
@@ -267,18 +267,18 @@ void state_95_crowd_weapon_grab_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     switch (w->state_step) {
     case 0:
-        w->flags40 |= flags40::Busy;
+        w->place_action_flags |= place_action_flags::Busy;
         weapon_release(g_cur_wrestler);  // drop the weapon (No Mercy weapon_release)
         wrestler_set_anim(g_cur_wrestler, anim_pick(ctx, 1, 0), 2);
         pair_scripted_place(g_cur_wrestler, nullptr, 0);
         g_cur_wrestler->state_step++;
         [[fallthrough]];
     case 1:
-        g_cur_wrestler->flags40 |= flags40::Busy;
+        g_cur_wrestler->place_action_flags |= place_action_flags::Busy;
         if ((s8)pair_slide_step(g_cur_wrestler, nullptr) == 0)
             return;
         wrestler_set_anim(g_cur_wrestler, 6205, 2);
-        if (mem_s8(g_cur_wrestler->attrs + 6) != 0 && (s8)chance_roll(g_cur_wrestler, nullptr, 10) != 0)
+        if (mem_s8(g_cur_wrestler->attrs + offsetof(WrestlerAttrs, weapon_luck)) != 0 && (s8)chance_roll(g_cur_wrestler, nullptr, 10) != 0)
             weapon_pick_type(g_cur_wrestler, 1);
         g_cur_wrestler->state_step++;
         return;
@@ -286,11 +286,11 @@ void state_95_crowd_weapon_grab_body(u32 ctx) {
         if (w->anim_frames_left > 0)
             return;
         s32 anim;
-        if (w->flags_ef & flags_ef::HoldingWeapon) {
+        if (w->weapon_flags & weapon_flags::HoldingWeapon) {
             s8 object = mem_s8(A_HELD_OBJECT + (u32)(s32)g_cur_slot);  // ctx +0: the slot's held object
             u32 obj = A_OBJECTS + (u32)(48 * (s32)object);
             mem_w8(obj + 1, mem_u8(obj + 0));
-            anim = (g_cur_wrestler->flags_ef & flags_ef::WeaponKindBelow17) ? 6208 : 6207;
+            anim = (g_cur_wrestler->weapon_flags & weapon_flags::WeaponKindBelow17) ? 6208 : 6207;
         } else {
             anim = 6206;
         }

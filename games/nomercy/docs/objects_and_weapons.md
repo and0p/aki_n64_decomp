@@ -16,7 +16,9 @@ in a ladder match record 3 is the prize and record 6 the ladder, the others are 
 | +0x10 | last hit (slot, or 100 + object) |
 | +0x14 / +0x18 | ladder climbers on sides 0 / 1 (−1 free) |
 | +0x20 | flags: 0 once picked up; 0x01 / 0x02 the object a move throws, 0x04 loose, 0x08 flying, 0x80 can hit while flying, 0x100 a standing ladder, 0x400 landed, 0x800 landing, 0x4000 falling, 0x10 dropped (also a thrown one that hit another object, or a toppled ladder), 0x20 tossed aside |
-| +0x44 | position; +0x50 / +0x54 tilt, +0x5C yaw, +0x60 velocity, +0x78 spin, +0x7C the velocity's change a frame, +0x94 spin change, +0x98 / +0xA0 forward and up speed of the object a move throws, +0x9C / +0xA4 their change; +0xA8 where it came loose (`object_fly` tests walls from it while flags 0x30) |
+| +0x1C | `state_frames`: frames since a ladder was set up, or that a landed object has been spinning down |
+| +0x24 | `shake_frames`; +0x28 `base`, the spot it shakes or topples about; +0x34 the angles then (never read) |
+| +0x44 | position; +0x50 / +0x54 / +0x58 `tilt_z`, `tilt_x`, `roll`, +0x5C yaw, +0x60 velocity, +0x6C `spin` (a toppling ladder's), +0x78 `yaw_spin`, +0x7C `accel` (the velocity's change a frame), +0x88 / +0x94 the spins' changes, +0x98 / +0xA0 forward and up speed of the object a move throws, +0x9C / +0xA4 their change; +0xA8 where it came loose (`object_fly` tests walls from it while flags 0x30) |
 
 Per-object physics are 140-byte records at 0x800A9C70, filled at run time by code in the main segment
 (0x80023950: flags, -1 links), not loaded from a file.
@@ -74,7 +76,7 @@ flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`object
   `chance_roll` kind 9 (by attrs +6, the weapon trait).
 - **Picking up a loose weapon:** 0x91 (12379 picking it up, 12384 failing and looking surprised); the ring
   steps 0x8C (12962 lifting something big at waist height, 12964 grabbing at it and missing).
-- Holding one: flags_ef 0x01, held_obj (+0x3C). Dropping it 0x8B (12390, L, R or A); hit while holding a
+- Holding one: weapon_flags 0x01, held_obj (+0x3C). Dropping it 0x8B (12390, L, R or A); hit while holding a
   big weapon 0x90 (12458 / 12459, throwing while jumping 12460).
 
 ## Using it
@@ -105,9 +107,12 @@ flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`object
 - States 0xAA-0xBD: 0xAA start (12967), 0xAB get down (12968), 0xAC / 0xAD a step up / down (12969 /
   12970), 0xAE idle (12971, 12989 near the top), 0xAF / 0xB0 reaching / leaving the top (location 0x10;
   12987 / 12988), 0xB8 the very top (12996), 0xB7 / 0xBA / 0xBB punching, shoving and yanking across the
-  top, 0xB4 pulling a climber off (12982 / 12983), 0xB6 jumping off (12972-12974), 0xB2 / 0xB3 knocked off
-  and falling (12979 / 12984), 0xBC C-up on the ladder, **0xBD grabbing the prize** (12997-13001; the
-  opponent gets end_flags 0x800).
+  top, 0xB9 a strike from a rung, 0xB4 / 0xB5 pulling a climber off and being pulled off (12982 / 12983, 12984),
+  0xB6 jumping off (12972-12974), 0xB2 hit on the ladder, holding on (12978, 12995 at the top) or falling in 0xB3
+  (12979), 0xBC thrown off a ladder that flew, **0xBD grabbing the prize** (12997-13001; the opponent gets
+  end_flags 0x800).
+- The prize grab in the winning replay: 12997, 12998 (the mash), 12999, then 13000 with the win message. 13001 is
+  the reach that fails, so the tags of 13000 and 13001 are swapped.
 - `ladder_pose` builds the ladder's rotation and places the climber; blocking on a ladder uses the
   ladder poses (0x4C steps 5-7, 0x4D step 4); a strike on a climber gives 0xB2, which
   may knock it off (0xB3); a charged run tips a

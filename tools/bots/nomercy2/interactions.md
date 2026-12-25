@@ -51,7 +51,7 @@ tree's setup nodes, not final segment names. Names with two places are P1 first,
 | `ring-perch` | P1 perched on the top turnbuckle, P2 down | yes for P2's down timer |
 | `ring-dive` | P1 in a dive flight at P2 | derived; not stable as a hub |
 | `ring-dive-p2` | P2 in a dive flight at P1 | derived; not stable as a hub |
-| `lockup-front-weak` | Front lock-up, weak, flags78 strong clear | no |
+| `lockup-front-weak` | Front lock-up, weak, grapple_flags strong clear | no |
 | `lockup-front-strong` | Front lock-up, strong | no |
 | `lockup-rear` | Rear lock-up | no |
 | `lockup-corner` | P2 slumped, P1 in a corner lock-up | no/yes (slump timer) |
@@ -103,8 +103,8 @@ reversals, dive/landing results, object types and the run-into-wall 50/50.
 |---|---|---|---|---|---|
 | `strike.weak` | ring-grapple | B tap, optionally with a d-pad direction | idle | State 0x22; weak strike move 172 close / 174 far, +1 with a direction; hit test at step 2 | `nm_strike.cpp state_22_strike`; reaction is RNG-selected |
 | `strike.strong` | ring-grapple | B hold; A+B held after the strike state starts for the lunge | idle | State 0x23 (or 0x27 with a weapon); moves 186 / 188 / 190 by direction and hold kind | `nm_strike.cpp state_22/state_23` |
-| `strike.behind` | ring-behind | B tap at P2's back | idle | The ordinary weak strike: state 0x22, move 172 close / 174 far; the hit is marked from behind (P2 flags8a 0x02, hit_flags 0x2000000) | `state_22_strike`, `relative_facing`. There is no behind-strike state. Seen 2026-12-20 from the Rear hub: 0x22, move 172. |
-| `strike.oncoming-runner` | P2 running at P1 (whipped and coming back, or a self-run), facings 1537+ apart | B tap | P2 running | State 0x24, move 205 | `state_22_strike` (P2 flags80 0x20 Running), `state_24`. This row was `strike.behind` before; 0x20 is the running bit, not a facing. |
+| `strike.behind` | ring-behind | B tap at P2's back | idle | The ordinary weak strike: state 0x22, move 172 close / 174 far; the hit is marked from behind (P2 pose_flags 0x02, hit_flags 0x2000000) | `state_22_strike`, `relative_facing`. There is no behind-strike state. Seen 2026-12-20 from the Rear hub: 0x22, move 172. |
+| `strike.oncoming-runner` | P2 running at P1 (whipped and coming back, or a self-run), facings 1537+ apart | B tap | P2 running | State 0x24, move 205 | `state_22_strike` (P2 action_flags 0x20 Running), `state_24`. This row was `strike.behind` before; 0x20 is the running bit, not a facing. |
 | `strike.corner-slump` | ring-corner | B at a slumped P2 | idle | State 0x2B, moves 176 / 177 | `state_22_strike` |
 | `strike.hang` | ring-hang | B at the upside-down P2 | idle | State 0x2C, moves 178 / 179 | `state_22_strike` |
 | `strike.down` | ring-down | B within reach and facing P2 | idle | Bare-handed ground attack 0x61 / P2 HitWhileDown 0x63, returning to 0x31 | `input_b` (the B handler; `input_cup_opponent` until 2026-12-20) sets 0x61, or 0x28 holding a weapon: the code's `40 : 97` is decimal. `state_28_weapon_ground_attack` runs both; own move 209 / 210 at P2 flat face up / down, 213 sitting, 214 on all fours; `nm_down.cpp` state 0x63. C-left on a downed P2 is the separate 0x36/0x37 flip below; 0x97 / 0x40 (hex) are the dazed spin and upside-down yank. |
@@ -124,7 +124,7 @@ reversals, dive/landing results, object types and the run-into-wall 50/50.
 | `counter.grab` | ring-grapple | A grab move 73/219 | P2 timed R | 0x86/0x87 counter-grab | `strike_counter_check` |
 | `counter.behind` | ring-behind | Strike from behind | P2 R at the right time | 0x68 dodge; 0x90 when the strike is unblockable | `strike_counter_check` |
 | `evade.deflect-grapple` | ring-grapple | A grapple attempt | P2 L in the 5-frame evade window | 0x6C/0x6D, P1 off balance | `grapple_attempt_resolve` |
-| `evade.runner` | P2 **whipped** and running (flags80 0x20 and flags86 0x20), both in the ring, P2's facing within 113 of the line between them | L | P2 running | 0x1D `DuckingRunner`, only for a P1 with trait bits 0x700000 (attrs +0x34) | `input_l`. A P2 running by itself (ring-run-p2) does not qualify: L gives the evade 0x6B. |
+| `evade.runner` | P2 **whipped** and running (action_flags 0x20 and run_flags 0x20), both in the ring, P2's facing within 113 of the line between them | L | P2 running | 0x1D `DuckingRunner`, only for a P1 with trait bits 0x700000 (attrs +0x34) | `input_l`. A P2 running by itself (ring-run-p2) does not qualify: L gives the evade 0x6B. |
 | `evade.dazed` | ring-dazed | L within 85 of a dazed P2 | idle | 0x97/0x98 SpinDazedOpponentAttacker/Defender | `input_l`; state 0x32 is Dazed (not a rope-lean state) |
 | `pull.corner` | ring-corner | R at the slumped P2 | idle | Corner pull-out 0x3A/0x3B | `input_r` |
 | `pull.corner-set` | ring-corner | L at the slumped P2 | idle | 0x3C/0x3D, setting P2 on the top turnbuckle | `input_l` |
@@ -135,20 +135,20 @@ reversals, dive/landing results, object types and the run-into-wall 50/50.
 
 | ID | Setup | P1 input | P2 input | Expected outcome | Source / notes |
 |---|---|---|---|---|---|
-| `grapple.attempt.front-weak` | ring-grapple | A tap | idle | Grapple attempt 0x50 -> lock-up 0x51/0x52, flags78 0x800; whiff goes through 0x30 | `state_50_grapple_attempt`, `grapple_start_pair` |
-| `grapple.attempt.front-strong` | ring-grapple | A hold | idle | Strong front lock-up, flags78 strong 0x04 | `state_50_grapple_attempt`, `input_press_kind` |
-| `grapple.attempt.rear` | ring-behind | A from behind | idle | Rear lock-up, flags78 0x80 | `grapple_start_pair`; P2 back check |
-| `grapple.attempt.running` | ring-run-p1 | A near the target | idle | Running grapple 0xA0/0xA1, flags78 0x40 | `run_inputs`, `grapple_start_pair` |
+| `grapple.attempt.front-weak` | ring-grapple | A tap | idle | Grapple attempt 0x50 -> lock-up 0x51/0x52, grapple_flags 0x800; whiff goes through 0x30 | `state_50_grapple_attempt`, `grapple_start_pair` |
+| `grapple.attempt.front-strong` | ring-grapple | A hold | idle | Strong front lock-up, grapple_flags strong 0x04 | `state_50_grapple_attempt`, `input_press_kind` |
+| `grapple.attempt.rear` | ring-behind | A from behind | idle | Rear lock-up, grapple_flags 0x80 | `grapple_start_pair`; P2 back check |
+| `grapple.attempt.running` | ring-run-p1 | A near the target | idle | Running grapple 0xA0/0xA1, grapple_flags 0x40 | `run_inputs`, `grapple_start_pair` |
 | `grapple.attempt.ground` | ring-down | A at the downed P2 | idle | 0x46/0x47 ground grapple with one of eight moves by position (head / legs, face up / down, flat or sitting / on all fours), then what that move's record says: the hold 0x48/0x49 or the pin pair 0x4A/0x4B | `ground_grapple_start`, `move_chain_check`; see `ground.grapple` |
-| `grapple.floor-to-apron` | floor-apron | A from the floor at an apron P2 | idle | Pair 0x9C/0x9D, flags78 0x20000 | `grapple_start_pair` |
-| `grapple.floor-to-ring` | floor-ring | A from the floor at a ring/raised P2 | idle | Pair 0x86/0x87, flags78 0x40000 | `grapple_start_pair` |
-| `grapple.apron-pair` | apron-both / apron-ring / ring-apron | A on the apron / across the ropes | idle | Apron pairs 0x7F/0x80 or the across-the-ropes lock-up flags78 0x200/0x600 | `grapple_start_pair`, `lockup_input` |
+| `grapple.floor-to-apron` | floor-apron | A from the floor at an apron P2 | idle | Pair 0x9C/0x9D, grapple_flags 0x20000 | `grapple_start_pair` |
+| `grapple.floor-to-ring` | floor-ring | A from the floor at a ring/raised P2 | idle | Pair 0x86/0x87, grapple_flags 0x40000 | `grapple_start_pair` |
+| `grapple.apron-pair` | apron-both / apron-ring / ring-apron | A on the apron / across the ropes | idle | Apron pairs 0x7F/0x80 or the across-the-ropes lock-up grapple_flags 0x200/0x600 | `grapple_start_pair`, `lockup_input` |
 | `grapple.catch-flyer` | ring-dive-p2 | A at an airborne P2 | P2 diving | 0x88/0x89 catch; move 141/142 | `grapple_attempt_resolve` |
 | `lockup.front.weak` | lockup-front-weak | A or B plus d-pad | idle | Front table 0x801469D0: weak A 1/2/3/4, weak B 5/10/15/20 by direction | `lockup_input`; direction = none/left-right/up/down |
 | `lockup.front.strong` | lockup-front-strong | A or B plus d-pad | idle | Front table: strong A 25/30/35/40, strong B 45/50/55/60 | `lockup_input` |
 | `lockup.rear` | lockup-rear | A or B (direction ignored) | idle | Rear table 0x801469F0, moves 73-80 | `lockup_input` |
 | `lockup.corner` | lockup-corner | A/B (finisher when strong + finisher mode); L | idle | Corner table 0x80146A00 (108/113/118/123 front, 130/132/134/136 rear; 108/113 chain into holds 305/307); L flips into the corner hang 0x3E/0x3F; finisher 128/138 when ready | `lockup_input` |
-| `lockup.finisher` | strong lockup + finisher ready | A+B | idle | Move 70 (front) or 81 (rear) | `lockup_input`; flags78 0x400000 |
+| `lockup.finisher` | strong lockup + finisher ready | A+B | idle | Move 70 (front) or 81 (rear) | `lockup_input`; grapple_flags 0x400000 |
 | `lockup.switch` | lockup-front-weak/strong | L | idle | Step 10: switches front <-> rear | `lockup_input` |
 | `lockup.whip` | lockup-front-weak/strong | C-down | idle | Irish whip 0x0B/0x0C; a place move can turn it into a drag 0xD0/0xD1 | `lockup_input`, `whip_direction` |
 | `lockup.place` | lockup-front near a feature | C-up or C-down as applicable | idle | Shove 0x0D/0x0E, or put onto a table/steps 0x0F/0x10 | `lockup_input`, `lockup_place_move` |
@@ -156,8 +156,8 @@ reversals, dive/landing results, object types and the run-into-wall 50/50.
 | `lockup.across-ropes` | apron-ring / across ropes | A/B, C-down, or finisher | idle | Apron moves 145/146 or 149/150; C-down gives the rope-push pair 0x11/0x12 or 0x13/0x14; finisher 147/151 | `lockup_input` |
 | `lockup.defender-reversal` | any lock-up | the move being countered | P2 A/B/L/R while locked | One reversal try; success turns the move into its reversal (front own reversal, rear 162/85/84, apron 148/152) | `grapple_defender_input`, `grapple_reversal_start`; RNG |
 | `lockup.release` | any lock-up | R alone | idle | Timer set to 0, release animation | `grapple_timer` |
-| `whip.runner` | lockup-front | C-down with a direction | idle | Runner state 0x0C, flags86 0x20; then ordinary run 0x03; corner/whip handling | `state_0C_irish_whip_runner` |
-| `whip.reversal` | lockup-front | C-down, then P1 in the runner's response window | P2 A/B/L/R as the whipped runner between 75.3 and 175.3 units from the side | Whip reversal flags86 0x800 (A) or 0x400 (another button); at the corner 0x1A (A) or 0x19 (B/L/R); RNG chance | `whip_run_inputs`; trait-dependent |
+| `whip.runner` | lockup-front | C-down with a direction | idle | Runner state 0x0C, run_flags 0x20; then ordinary run 0x03; corner/whip handling | `state_0C_irish_whip_runner` |
+| `whip.reversal` | lockup-front | C-down, then P1 in the runner's response window | P2 A/B/L/R as the whipped runner between 75.3 and 175.3 units from the side | Whip reversal run_flags 0x800 (A) or 0x400 (another button); at the corner 0x1A (A) or 0x19 (B/L/R); RNG chance | `whip_run_inputs`; trait-dependent |
 
 The lock-up move tables determine a move number, not a different interaction rule. The move's own
 record flags decide whether it chains, goes to a follow-up, pins, holds, breaks a table or can be
@@ -261,7 +261,7 @@ turnbuckle point, and a diagonal toward the wrestler's nearest corner does not s
 | `pin.stay-down` | pin pair | idle | P2 holds the stick | Escape held at 0, so P2 can stay pinned | `state_45_pin_defender` |
 | `pin.rope-break` | pin at the ropes | idle | idle | Pinner state flag 0x04, HUD break, pin ends | `state_bounds`; rule dependent |
 | `pin.from-move` | a move that chains to a pin | P1 move | idle | 0x4A/0x4B; same escape/count rules | `move_chain_check` |
-| `ground.grapple` | ring-down, by P2's pose | A at the downed P2 | idle | Ground grapple 0x46/0x47 with move 236 / 238 (head, face up / down) or 240 / 242 (legs) at a P2 lying flat, 244 / 246 or 248 / 250 at one sitting up / on all fours (flags80 0x10); then the hold 0x48/0x49 or the pin pair 0x4A/0x4B by the move's record flags (0x400-0x1000 / 0x200), so by move set. Seen 2026-12-20: on all fours at the head, 246 then the pin pair; flat face down, the hold | `ground_grapple_start`, `move_chain_check` |
+| `ground.grapple` | ring-down, by P2's pose | A at the downed P2 | idle | Ground grapple 0x46/0x47 with move 236 / 238 (head, face up / down) or 240 / 242 (legs) at a P2 lying flat, 244 / 246 or 248 / 250 at one sitting up / on all fours (action_flags 0x10); then the hold 0x48/0x49 or the pin pair 0x4A/0x4B by the move's record flags (0x400-0x1000 / 0x200), so by move set. Seen 2026-12-20: on all fours at the head, 246 then the pin pair; flat face down, the hold | `ground_grapple_start`, `move_chain_check` |
 | `hold.escape` | ground/corner hold | idle | P2 mashes four counted presses per step / stick | Escape count down; holder state flag 0x02 on escape | `nm_hold.cpp`, `mash_count` |
 | `hold.submission` | a submission hold (record flag 0x80) | idle | P2 takes damage | Give-up when region condition <= 0 and spirit <= 90; end flags 0x20 / 0x800 | `nm_hold.cpp`; holder can block give-up with stick |
 | `hold.rope-break` | hold with record flag 0x100 at the ropes | idle | idle | Holder state flag 0x04, hold breaks | `state_bounds` |
@@ -323,7 +323,7 @@ turnbuckle point, and a diagonal toward the wrestler's nearest corner does not s
 
 | ID | Setup | P1 input | P2 input | Expected outcome | Source / notes |
 |---|---|---|---|---|---|
-| `special.ready` | special-p1 | no interaction input | idle | P1's spirit meter is full / SPECIAL ready; setup state for the rows below | `spirit_update` / flags_ee 0x02 |
+| `special.ready` | special-p1 | no interaction input | idle | P1's spirit meter is full / SPECIAL ready; setup state for the rows below | `spirit_update` / meter_flags 0x02 |
 | `special.grapple-finisher` | lockup-front-strong or lockup-rear + finisher ready | A+B | idle | Move 70 (front) or 81 (rear) | `lockup_input` |
 | `special.corner-finisher` | lockup-corner + finisher ready | A or B in a strong corner lock-up | idle | Moves 128 / 138 | `lockup_input` |
 | `special.apron-finisher` | lockup across the ropes + finisher ready | A/B or finisher input | idle | Moves 147 / 151 | `lockup_input` |

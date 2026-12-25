@@ -116,7 +116,7 @@ def defender_drop_play(bot):
                "weapon counter did not settle")
     bot.run_together(p1.go_to(bot.w[1].x - 40, bot.w[1].z, tol=30))
     p1.press("A", ticks=TAP_TICKS)
-    wait_until(bot, lambda: bot.w[1].flags_ef == 0, 60,
+    wait_until(bot, lambda: bot.w[1].weapon_flags == 0, 60,
                "P2 did not drop the weapon")
 
 
@@ -129,20 +129,20 @@ CASES = [
          goal=f"{f(0, 'state')} == 1 && {f(0, 'move_num')} == 108"),
     Case("weapon-throw", "Weapon Throw", WEAPON, throw_play,
          tags=["weapon", "throw"],
-         goal=f"{f(0, 'state')} == 1 && {f(0, 'flags_ef')} == 0 && {f(1, 'health')} < 255"),
+         goal=f"{f(0, 'state')} == 1 && {f(0, 'weapon_flags')} == 0 && {f(1, 'health')} < 255"),
     Case("weapon-drop", "Weapon Drop", WEAPON, drop_play,
          tags=["weapon", "drop"],
-         goal=f"{f(0, 'state')} == 1 && {f(0, 'flags_ef')} == 0 && {f(1, 'health')} == 255"),
+         goal=f"{f(0, 'state')} == 1 && {f(0, 'weapon_flags')} == 0 && {f(1, 'health')} == 255"),
     Case("weapon-running-strike", "Weapon Running Strike", WEAPON, running_strike_play,
          tags=["weapon", "running", "strike"],
          goal=f"{f(0, 'state')} == 1 && {f(0, 'move_num')} == 109"),
     Case("weapon-attacker-drop", "Weapon Attacker Drop", WEAPON, attacker_drop_play,
          tags=["weapon", "drop", "attacker"],
-         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1 && {f(0, 'flags_ef')} == 0"),
+         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1 && {f(0, 'weapon_flags')} == 0"),
     Case("weapon-counter", "Weapon Counter", WEAPON, counter_play,
          tags=["weapon", "counter", "timed-r"],
          goal=f"{f(0, 'state')} == 0x67 && {f(1, 'state')} == 0x66"),
     Case("weapon-defender-drop", "Weapon Defender Drop", WEAPON, defender_drop_play,
          tags=["weapon", "drop", "defender"],
-         goal=f"{f(0, 'state')} == 0x51 && {f(1, 'state')} == 0x52 && {f(1, 'flags_ef')} == 0"),
+         goal=f"{f(0, 'state')} == 0x51 && {f(1, 'state')} == 0x52 && {f(1, 'weapon_flags')} == 0"),
 ]

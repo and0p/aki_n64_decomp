@@ -126,8 +126,8 @@ void state_3D_ground_hold_defender_body() {
     case 1: {
         w->flags_hi |= flags_hi::Held;
         recover_tick(w, g_cur_pressed);
-        // 0x800FAF78: the s8 input byte (No Mercy's ctx->in_byte, the stick).
-        if (mem_s8(A_CUR_IN_BYTE) != 0) {
+        // 0x800FAF78: the s8 input byte (No Mercy's ctx->stick_pushed, the stick).
+        if (mem_s8(A_CUR_STICK_PUSHED) != 0) {
             if (!(w->escape > 0)) {
                 if (((u16)(g_match_rules >> 16) & (match_rules::FallsCountAnywhere >> 16)) || (w->flags_lo & flags_lo::InRing))
                     w->flags_hi |= flags_hi::GiveUpArmed;  // (0x8000, 0)
@@ -282,8 +282,8 @@ void state_3C_ground_hold_attacker_body() {
     case 1: {
         w->flags_hi |= flags_hi::Holding;
         w->flags_lo |= 0;
-        // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte?)
-        if (mem_s8(A_CUR_IN_BYTE) != 0)
+        // 0x800FAF78: an s8 input byte (No Mercy's ctx->stick_pushed?)
+        if (mem_s8(A_CUR_STICK_PUSHED) != 0)
             w->state_flags |= state_flags::StickPushed;
         else
             w->state_flags &= (u16)~state_flags::StickPushed;

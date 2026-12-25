@@ -119,7 +119,7 @@ void match_run() {
 //     match_setup(0x80151EF4)) and fades back in (A_AREA_FADE);
 //   - then match_tick.
 // - Then the pause menu (3 restart, 5 quit: 60 frames to the end; 2 resume) and the end timer.
-// - The pause button (Start, 0x1000, on an allowed pad, not at the end or with a wrestler leaving: flags8c 0x8000;
+// - The pause button (Start, 0x1000, on an allowed pad, not at the end or with a wrestler leaving: misc_flags 0x8000;
 //   any of 0xF03F ends a 0x2000000 match in 5 frames) and unpause (B or Start, 0x5000, on the pausing pad).
 // - match_draw, then the music: the picked track (held 300 frames after music_selected drops to -1) while the match
 //   runs, the winner's theme (match_winner_theme_track) 90 frames after it is over.
@@ -562,9 +562,9 @@ void match_free() {
 //   - type bit 0x4000000 is recomputed: set for an elimination (0x4000) with a line-up count at 0x8009ED24;
 //   - per slot the name ids and banks, the record cleared; the files 494, 496, 498-503, 495 (the move records) and
 //     497; match_load_wrestlers;
-//   - per slot: flags_e9 / flags_f1 cleared, attrs, the size from the name; in a singles match (0x1000, not 0x10000 /
-//     0x80000) slots 2-3 get flags_e9 1 (ringside ally) when the regular partner in slot & 1's attrs (+0x2E, bank
-//     +0x33) is this slot's name and bank and type 0x400000 is off, else e9 = f1 = 2 (run-in);
+//   - per slot: role_flags / entrant_flags cleared, attrs, the size from the name; in a singles match (0x1000, not
+//     0x10000 / 0x80000) slots 2-3 get role_flags 1 (ringside ally) when the regular partner in slot & 1's attrs
+//     (+0x2E, bank +0x33) is this slot's name and bank and type 0x400000 is off, else e9 = f1 = 2 (run-in);
 //     slot 3 of a 0x20000 match gets e9 = f1 = 2 unless 0x80000;
 //   - then the pads, falls, fall times, tallies, elimination masks and result flags.
 void match_load(s32 reload) {
@@ -622,8 +622,8 @@ void match_load(s32 reload) {
     match_load_wrestlers();
     for (s32 i = 0; i < 4; i++) {
         Wrestler *w = &g_wrestlers[i];
-        w->flags_e9 = 0;
-        w->flags_f1 = 0;
+        w->role_flags = 0;
+        w->entrant_flags = 0;
         w->attrs = A_ATTRS + ((u32)i << 6);
         s32 name = mem_s16(A_SLOT_ROSTER + 2 * (u32)i);
         if (name != -1)
@@ -631,18 +631,18 @@ void match_load(s32 reload) {
         u32 type_bits = g_match_type;
         if ((type_bits & (match_type::Singles | match_type::Cage)) == match_type::Singles && !(type_bits & match_type::GuestReferee) && i >= 2) {
             u32 partner_offset = (u32)(i & 1) << 6;
-            if (!(type_bits & match_type::Championship) && mem_s16(0x8009FEA6 + partner_offset) == mem_s16(A_SLOT_ROSTER_LOADED + 2 * (u32)i) &&
-                (u32)mem_u8(0x8009FEAB + partner_offset) == mem_u32(A_SLOT_BANK_IN + 4 * (u32)i)) {
-                w->flags_e9 = flags_e9::RingsideAlly;
+            if (!(type_bits & match_type::Championship) && mem_s16(A_ATTRS + offsetof(WrestlerAttrs, partner_id) + partner_offset) == mem_s16(A_SLOT_ROSTER_LOADED + 2 * (u32)i) &&
+                (u32)mem_u8(A_ATTRS + offsetof(WrestlerAttrs, partner_attire) + partner_offset) == mem_u32(A_SLOT_BANK_IN + 4 * (u32)i)) {
+                w->role_flags = role_flags::RingsideAlly;
             } else {
-                w->flags_e9 = flags_e9::RunIn;
-                w->flags_f1 = flags_f1::FreshRunIn;
+                w->role_flags = role_flags::RunIn;
+                w->entrant_flags = entrant_flags::FreshRunIn;
             }
             type_bits = g_match_type;
         }
         if (((type_bits >> 17) & 1) && i == 3 && !(type_bits & match_type::GuestReferee)) {
-            w->flags_e9 = flags_e9::RunIn;
-            w->flags_f1 = flags_f1::FreshRunIn;
+            w->role_flags = role_flags::RunIn;
+            w->entrant_flags = entrant_flags::FreshRunIn;
         }
     }
     for (u32 i = 0; i < 4; i++) {

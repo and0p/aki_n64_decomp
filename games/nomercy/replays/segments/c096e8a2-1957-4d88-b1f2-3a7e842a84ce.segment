@@ -1,0 +1,27 @@
+dj-segment 1
+id: c096e8a2-1957-4d88-b1f2-3a7e842a84ce
+parent: ca48151b-c173-4d2b-8aaf-63a39a941a51
+frames: 238
+title: Knock Ladder With Strike
+tags: gameplay ladder knock strike
+nm-case: ladder-knock-strike
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
+---
+0 [EVENT] Knock Ladder With Strike
+8 [EVENT] P1 go_to -50,10 ring
+8 P1 JOYPAD RIGHT 1
+24 P1 JOYPAD DOWN 1
+36 P1 JOYPAD DOWN 0
+44 P1 JOYPAD DOWN 1
+56 P1 JOYPAD DOWN 0
+72 P1 JOYPAD UP 1
+80 P1 JOYPAD UP 0
+84 P1 JOYPAD UP 1
+92 P1 JOYPAD UP 0
+96 P1 JOYPAD UP 1
+104 P1 JOYPAD UP 0
+108 P1 JOYPAD UP 1
+112 P1 JOYPAD RIGHT 0
+112 P1 JOYPAD UP 0
+112 P1 JOYPAD Y 1
+156 P1 JOYPAD Y 0

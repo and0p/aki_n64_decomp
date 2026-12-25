@@ -39,8 +39,7 @@ enum : u32 { ND_PARENT = 0, ND_CHILD = 4, ND_NEXT = 8, ND_REC = 20, ND_FLAGS = 2
 // Part-record offsets: +2 / +3 bytes, +20 the mesh word, +32 the texture, +36 the palette.
 enum : u32 { PT_TEX = 32, PT_PAL = 36 };
 
-// The wrestlers' render nodes (0x80091CC0) are host ModelNode records (nm_state.h); other nodes are RAM. The
-// ModelNode bytes +12..+27 are not typed and stay big-endian.
+// The wrestlers' render nodes (0x80091CC0) are host ModelNode records (nm_state.h); other nodes are RAM.
 ModelNode *host_node(u32 a) {
     if (a < A_MODEL_NODES || a >= A_MODEL_NODES + 4 * SLOT_NODES)
         return nullptr;
@@ -50,37 +49,29 @@ ModelNode *host_node(u32 a) {
 
 u8 nd_r8(u32 node, u32 off) {
     if (ModelNode *n = host_node(node))
-        return n->_unk0c[off - 12];
+        return ((const u8 *)n)[off];  // +24..+27 only: single bytes
     return mem_u8(node + off);
 }
 
 void nd_w8(u32 node, u32 off, u8 v) {
     if (ModelNode *n = host_node(node))
-        n->_unk0c[off - 12] = v;
+        ((u8 *)n)[off] = v;
     else
         mem_w8(node + off, v);
 }
 
 u32 nd_r32(u32 node, u32 off) {
     if (ModelNode *n = host_node(node)) {
-        if (off == ND_PARENT) return n->parent;
-        if (off == ND_CHILD) return n->child;
-        if (off == ND_NEXT) return n->next;
-        const u8 *p = n->_unk0c + (off - 12);
-        return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
+        u32 v;  // +0..+20: host words
+        std::memcpy(&v, (const u8 *)n + off, 4);
+        return v;
     }
     return mem_u32(node + off);
 }
 
 void nd_w32(u32 node, u32 off, u32 v) {
     if (ModelNode *n = host_node(node)) {
-        if (off == ND_PARENT) n->parent = v;
-        else if (off == ND_CHILD) n->child = v;
-        else if (off == ND_NEXT) n->next = v;
-        else {
-            u8 *p = n->_unk0c + (off - 12);
-            p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v;
-        }
+        std::memcpy((u8 *)n + off, &v, 4);  // +0..+20: host words
     } else {
         mem_w32(node + off, v);
     }
@@ -96,19 +87,13 @@ void nd_wlocal(u32 node, const f32 *m) {
     }
 }
 
-// A float at byte `off` of joint record `rec` (1-22) of a slot's model block (g_models). The bytes +0x30..+0x47
-// are untyped (big-endian); the rest are host floats.
+// A float at byte `off` of joint record `rec` (1-22) of a slot's model block (g_models).
 enum : u32 { J_U30 = 0x30, J_U38 = 0x38, J_PTA_X = 0x48, J_PTA_Y = 0x4C, J_PTA_Z = 0x50, J_PTAW_X = 0x54,
              J_PTAW_Y = 0x58, J_PTAW_Z = 0x5C, J_PTBW_X = 0x6C, J_PTBW_Z = 0x74 };
 f32 jf(s32 slot, s32 rec, u32 off) {
     const u8 *p = (const u8 *)&g_models[slot].joint[rec - 1] + off;
     f32 f;
-    if (off >= 0x30 && off < 0x48) {
-        u32 v = (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
-        std::memcpy(&f, &v, 4);
-    } else {
-        std::memcpy(&f, p, 4);
-    }
+    std::memcpy(&f, p, 4);
     return f;
 }
 

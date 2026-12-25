@@ -16,7 +16,7 @@ Attacker steps (`state_step`):
 
 | Step | What happens |
 |------|--------------|
-| 0 | `grapple_anim_attacker`: pick the lock-up animation and target spot from `flags78`, snap `pos` onto the pelvis |
+| 0 | `grapple_anim_attacker`: pick the lock-up animation and target spot from `grapple_flags`, snap `pos` onto the pelvis |
 | 1 | `grapple_lock_attacker`: slide and turn into place, 1 frame per tick, for 6 frames (10 for the test of strength). Then open the **input window** in `state_timer`: 60 frames for a weak grapple, 90 for a strong one (`STRONG`), 60 on the apron or across the ropes, and only **30 if the defender is in SPECIAL**. The `0x40000` context skips straight to step 7 |
 | 2 | `grapple_timer` every frame: count the window down and watch the attacker's buttons (below). Button → step 3; window runs out → step 7 (break) |
 | 3–4 | `grapple_choose_move` turns the stored input into a move or a state pair. A strong corner grapple with move flag `0x200000` first plays 2967 (lifting the defender onto the turnbuckle, step 5) |
@@ -222,7 +222,7 @@ attacker plays move part 0 and the receiver part 1 of the same move-set slot. Th
 | **0x4C / 0x4D** | a **chained** second move (below), and the move that wins a test of strength |
 
 Every frame both are kept snapped together (`pair_follow`, `0x800A483C`; skipped for the apron
-and corner contexts, `flags78 & 0x70`).
+and corner contexts, `grapple_flags & 0x70`).
 
 **The hit lands on the frame before the end** (`anim_frames_left == 1`: `apply_damage`
 with the attacker's move; 0x48 applies it on the last frame). At the end the receiver goes on by

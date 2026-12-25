@@ -1,0 +1,10 @@
+dj-segment 1
+id: 2cd3fbc8-2fcb-4941-9574-a57ad0dae829
+parent: 7723f9bb-7570-4ee5-8c95-d8597b62eee5
+frames: 152
+title: Ladder Match P1vsP2
+tags: match-start
+nm-config: Multi Play; Ladder Match; Single; default rules; The Rock (P1) vs Steve Austin (P2); ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x16b248) == 25 && s32(RAM:0x16b24c) == 25
+---
+151 [EVENT] Every wrestler in control

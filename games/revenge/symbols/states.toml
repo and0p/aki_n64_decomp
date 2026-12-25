@@ -227,7 +227,7 @@ notes = "Renamed from state_13 (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x8009FCBC
 name = "state_14_slumped_in_corner"
-desc = "Handler of state 0x14: whipped into the turnbuckle and slumped there (3835-3839), mashing to escape, rising into 0x2B, or stumbling out with flags86 0x40. No face-down variants."
+desc = "Handler of state 0x14: whipped into the turnbuckle and slumped there (3835-3839), mashing to escape, rising into 0x2B, or stumbling out with run_flags 0x40. No face-down variants."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010E9E8, method = "table line-up, the functions paired by call graph (score 1.01)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -810,7 +810,7 @@ notes = "Renamed from state_49_attack_move (2026-12-10): checked against this ga
 [[func]]
 addr = 0x800A3610
 name = "state_4A_move_defender"
-desc = "State 0x4A, a grapple move's defender: follows the attacker; when the attacker took the reversal it becomes the attacker (0x49) with the lead and the attacker's flags78; else at the end the end pose, wrestler_settle_pose and the move's aftermath. Same as No Mercy's state_56_move_defender."
+desc = "State 0x4A, a grapple move's defender: follows the attacker; when the attacker took the reversal it becomes the attacker (0x49) with the lead and the attacker's grapple_flags; else at the end the end pose, wrestler_settle_pose and the move's aftermath. Same as No Mercy's state_56_move_defender."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E9174, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1243,7 +1243,7 @@ notes = "Renamed from state_75_carry_carried (2026-12-10): checked against this 
 [[func]]
 addr = 0x800A52CC
 name = "state_76_double_team_first_attacker"
-desc = "State 0x76, the leading attacker of a double-team move: placed by the victim, plays its own move 138 / 139 / 140 (by the flags78 kind bit) on its side's part, slides in, follows both pair partners, then unpairs into 0x2B."
+desc = "State 0x76, the leading attacker of a double-team move: placed by the victim, plays its own move 138 / 139 / 140 (by the grapple_flags kind bit) on its side's part, slides in, follows both pair partners, then unpairs into 0x2B."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EA574, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1303,7 +1303,7 @@ notes = "Renamed from state_7A (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A5BA4
 name = "state_7B_catch_flyer_attacker"
-desc = "State 0x7B, grabbing an opponent on the turnbuckle (0x0A), at the apron corner (0x81) or in a dive (0x6B-0x6F), pair 0x7B / 0x7C: move 120 when it faces within 1024 of its corner's inward angle, else 121 from behind (flags78 0x40), slid into place, the hit on the last frame, then unlinked into 0x2B unless move_chain_check carries on."
+desc = "State 0x7B, grabbing an opponent on the turnbuckle (0x0A), at the apron corner (0x81) or in a dive (0x6B-0x6F), pair 0x7B / 0x7C: move 120 when it faces within 1024 of its corner's inward angle, else 121 from behind (grapple_flags 0x40), slid into place, the hit on the last frame, then unlinked into 0x2B unless move_chain_check carries on."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EA8FC, method = "decompiled against it (games/revenge/src/rv_counter.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1315,7 +1315,7 @@ notes = "Renamed from state_7B (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A5D64
 name = "state_7C_catch_flyer_defender"
-desc = "State 0x7C, grabbed on the turnbuckle (0x0A), at the apron corner (0x81) or in a dive (0x6B-0x6F): plays the catcher's move animation 1, sliding in unless the catch is in place (opponent flags78 0x04000000), and at the end of the animation the move's aftermath, inline where No Mercy calls move_event."
+desc = "State 0x7C, grabbed on the turnbuckle (0x0A), at the apron corner (0x81) or in a dive (0x6B-0x6F): plays the catcher's move animation 1, sliding in unless the catch is in place (opponent grapple_flags 0x04000000), and at the end of the animation the move's aftermath, inline where No Mercy calls move_event."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAA08, method = "decompiled against it (games/revenge/src/rv_counter.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

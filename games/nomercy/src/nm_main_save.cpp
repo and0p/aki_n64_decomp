@@ -503,10 +503,10 @@ s32 pads_init() {
     for (u32 i = 0; i < 4; i++) {
         u32 p = A_CONT_STATUS + i * 4;
         // g_pads is a host mirror; the word is kept in N64 byte order like the RAM image.
-        g_pads[i]._unk00[0] = (u8)(p >> 24);
-        g_pads[i]._unk00[1] = (u8)(p >> 16);
-        g_pads[i]._unk00[2] = (u8)(p >> 8);
-        g_pads[i]._unk00[3] = (u8)p;
+        g_pads[i].status_ptr[0] = (u8)(p >> 24);
+        g_pads[i].status_ptr[1] = (u8)(p >> 16);
+        g_pads[i].status_ptr[2] = (u8)(p >> 8);
+        g_pads[i].status_ptr[3] = (u8)p;
     }
     osCreateMesgQueue(A_PADS_INIT_STACK_MQ, A_PADS_INIT_STACK_MSG, 1);
     osSetEventMesg(5, A_PADS_INIT_STACK_MQ, 1);

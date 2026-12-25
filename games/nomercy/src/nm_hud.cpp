@@ -407,14 +407,14 @@ u16 slots_in_use() {
     return (u16)bits;
 }
 
-// N64 0x800EE5D8: bit `slot` set for each loaded wrestler with flags8c 0x800 (Beaten: a give-up that was not a
+// N64 0x800EE5D8: bit `slot` set for each loaded wrestler with misc_flags 0x800 (Beaten: a give-up that was not a
 // fall, a TKO stop, or the end of a cut under a guest referee). For hud_panels_draw.
 u16 slots_beaten() {
     u32 bits = 0;
     u32 bit = 1;
     for (s32 i = 0; i < 4; i++) {
         const Wrestler *w = &g_wrestlers[i];
-        if (w->roster_id != -1 && (w->flags8c & flags8c::Beaten))
+        if (w->roster_id != -1 && (w->misc_flags & misc_flags::Beaten))
             bits |= bit;
         bit <<= 1;
     }
@@ -456,8 +456,8 @@ s32 cage_wall_climber_near() {
 
 // N64 0x80116130: status bits over the loaded wrestlers for the HUD and camera:
 // - One out of the fall (end_flags 0x01): bit 6 + slot.
-// - Otherwise a legal man (flags_e9 0x10): bit `slot`, plus the shared bit 0x10 when any such one has flags80 0xC0
-//   and the shared bit 0x20 when any is on the floor (location 0x04).
+// - Otherwise a legal man (role_flags 0x10): bit `slot`, plus the shared bit 0x10 when any such one has action_flags
+//   0xC0 and the shared bit 0x20 when any is on the floor (location 0x04).
 u16 wrestlers_status_bits() {
     u32 bits = 0;
     u32 bit = 1;
@@ -470,9 +470,9 @@ u16 wrestlers_status_bits() {
         }
         if (w->end_flags & end_flags::Out) {
             bits |= out_bit;
-        } else if (w->flags_e9 & flags_e9::Legal) {
+        } else if (w->role_flags & role_flags::Legal) {
             bits |= bit;
-            if (w->flags80 & flags80::InHold)
+            if (w->action_flags & action_flags::InHold)
                 bits |= 0x10;
             if (w->location & location::OnFloor)
                 bits |= 0x20;
@@ -517,8 +517,8 @@ s32 wrestler_health_low(s32 slot) {
     return wrestler_health_eff(w) < 25 ? 1 : 0;
 }
 
-// N64 0x801162C8: bit `slot` (built from slot 3 down) for each loaded legal man (flags_e9 0x10) that is not flagged
-// flags_e9 0x08. No caller. Returned as a byte.
+// N64 0x801162C8: bit `slot` (built from slot 3 down) for each loaded legal man (role_flags 0x10) that is not flagged
+// role_flags 0x08. No caller. Returned as a byte.
 u8 team_status_bits() {
     u32 bits = 0;
     for (s32 i = 3; i >= 0; i--) {
@@ -526,9 +526,9 @@ u8 team_status_bits() {
         bits <<= 1;
         if (w->roster_id == -1)
             continue;
-        if (w->flags_e9 & flags_e9::CpuControlled)
+        if (w->role_flags & role_flags::CpuControlled)
             continue;
-        if (w->flags_e9 & flags_e9::Legal)
+        if (w->role_flags & role_flags::Legal)
             bits |= 1;
     }
     return (u8)bits;
@@ -548,32 +548,32 @@ s32 falls_total() {
 
 // N64 0x80119258: wrestlers left for hud_counts_tick.
 // - With teams (g_match_type 0x4000000): team_end - team_member, less one when `slot` is not the legal man
-//   (flags_e9 0x10).
+//   (role_flags 0x10).
 // - Otherwise: the entrants not yet in (0x80159210 - 0x80159214) plus the loaded legal men.
 s32 falls_left(s32 slot) {
     if (g_match_type & match_type::LineUps) {
         const Wrestler *w = &g_wrestlers[slot];
-        return (s32)w->team_end - (s32)w->team_member - ((w->flags_e9 & flags_e9::Legal) == 0 ? 1 : 0);
+        return (s32)w->team_end - (s32)w->team_member - ((w->role_flags & role_flags::Legal) == 0 ? 1 : 0);
     }
     s32 n = 0;
     for (s32 i = 0; i < 4; i++) {
         const Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)
             continue;
-        n += (w->flags_e9 & flags_e9::Legal) != 0 ? 1 : 0;
+        n += (w->role_flags & role_flags::Legal) != 0 ? 1 : 0;
     }
     return mem_s32(A_ENTRANT_COUNT) - mem_s32(A_ENTRANT_NEXT) + n;
 }
 
 // N64 0x8011D328: the spirit meter for hud_panels_draw: the s16 at `value` and the s16 at `timer` (N64 addresses: the
 // caller's HUD slot record, +4 and +6).
-// - Finisher mode (flags_ee 0x04): 100 and spirit_timer.
-// - Otherwise: spirit, shown as 99 at 100 or more, and as 1 at 0 or below unless the empty mode (flags_ee 0x01) is
+// - Finisher mode (meter_flags 0x04): 100 and spirit_timer.
+// - Otherwise: spirit, shown as 99 at 100 or more, and as 1 at 0 or below unless the empty mode (meter_flags 0x01) is
 //   on; the timer 0.
-// - Returns whether flags_ee 0x10 is set (DamageExchanged: apply_damage ran with it on either side this frame).
+// - Returns whether meter_flags 0x10 is set (DamageExchanged: apply_damage ran with it on either side this frame).
 s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
     const Wrestler *w = &g_wrestlers[slot];
-    if (w->flags_ee & flags_ee::FinisherMode) {
+    if (w->meter_flags & meter_flags::FinisherMode) {
         mem_w16(value, 100);
         mem_w16(timer, (u16)w->spirit_timer);
     } else {
@@ -584,19 +584,19 @@ s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
             mem_w16(timer, 0);
         } else if (spirit > 0) {
             mem_w16(timer, 0);
-        } else if (w->flags_ee & flags_ee::SpiritEmpty) {
+        } else if (w->meter_flags & meter_flags::SpiritEmpty) {
             mem_w16(timer, 0);
         } else {
             mem_w16(value, 1);
             mem_w16(timer, 0);
         }
     }
-    return (w->flags_ee & flags_ee::DamageExchanged) != 0 ? 1 : 0;
+    return (w->meter_flags & meter_flags::DamageExchanged) != 0 ? 1 : 0;
 }
 
-// N64 0x8011D3C0: 1 when wrestler `slot` is in SPECIAL (flags_ee 0x02), for hud_panels_draw.
+// N64 0x8011D3C0: 1 when wrestler `slot` is in SPECIAL (meter_flags 0x02), for hud_panels_draw.
 s32 is_special(s32 slot) {
-    return (g_wrestlers[slot].flags_ee & flags_ee::Special) != 0 ? 1 : 0;
+    return (g_wrestlers[slot].meter_flags & meter_flags::Special) != 0 ? 1 : 0;
 }
 
 }  // namespace nm

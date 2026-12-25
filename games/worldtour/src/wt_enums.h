@@ -328,13 +328,13 @@ enum Bits : u32 {
 };
 }  // namespace flags_lo
 
-// Wrestler.flags78 (+0x24, u32; Revenge +0x2C, No Mercy +0x78): grapple and situation bits of the current
-// grapple, cleared and set by the attempt (state_3D_grapple_attempt_body), grapple_attempt_start_anim,
-// grapple_attempt_resolve and grapple_lock and copied to the defender; also the whip, double-team,
-// floor-grapple, lock-up-struggle and strike-combo kinds. Same bit set as Revenge minus FromCrouch /
-// Running / CatchInPlace, packed lower: from Rear up the bits sit at other places (Rear 0x8, Lockup 0x80,
-// FromApron 0x2000, ...).
-namespace flags78 {
+// Wrestler.grapple_flags (+0x24, u32; Revenge +0x2C, No Mercy +0x78): grapple and situation bits of the
+// current grapple, cleared and set by the attempt (state_3D_grapple_attempt_body),
+// grapple_attempt_start_anim, grapple_attempt_resolve and grapple_lock and copied to the defender; also
+// the whip, double-team, floor-grapple, lock-up-struggle and strike-combo kinds. Same bit set as Revenge
+// minus FromCrouch / Running / CatchInPlace, packed lower: from Rear up the bits sit at other places (Rear
+// 0x8, Lockup 0x80, FromApron 0x2000, ...).
+namespace grapple_flags {
 enum Bits : u32 {
     FinisherMode = 0x1,           // the grappler had SPECIAL (flags_lo 0x1000) when the attempt began
     Strong = 0x2,                 // strong grapple (A held 8 frames in the attempt)
@@ -356,13 +356,13 @@ enum Bits : u32 {
     LockupStruggle = 0x10000,     // two healthy (>= 151) wrestlers' attempts met in the attempt window: the test-of-strength struggle 0x40 / 0x41
     ExchangeFinish = 0x20000,     // strike combo: the pick is a finishing move (the special 58, A+B 183, or an A move 18 / 23 / 28), which ends the combo
     Clash = 0x40000,              // two grapple attempts met (the defender reaching too with A held under 3 frames, or a dazed defender's roll): the mutual lock-up
-    FinisherCalled = 0x80000,     // the finisher / special was called (in_byte with FinisherMode)
+    FinisherCalled = 0x80000,     // the finisher / special was called (stick_pushed with FinisherMode)
     ExchangeLastBlow = 0x100000,  // strike combo: the blow's move has flag 0x100000: the combo ends after it, and a counter of it uses move_num + 1
     WhipTrip = 0x200000,          // Irish whip where the whipper has header trait 0x80: the runner trips
     WhipResisted = 0x400000,      // Irish whip where the whipped has header trait 0x80: it resists
     CounterGrab = 0x800000,       // floor grapple started by a strike counter (counter_bits ApronStrike131): the counter variant of the animations
 };
-}  // namespace flags78
+}  // namespace grapple_flags
 
 // Wrestler.counter_bits (+0x30, u16; Revenge +0x3A): which strike was countered, one bit per attacker move
 // (block_counter, move_chain_check's next_slot 136-144), plus the won counter roll; read by
@@ -374,22 +374,22 @@ enum Bits : u16 {
     CounterRollWon = 0x2,     // the blocker won the counter roll (chance_roll kind 11): the own-slot counter takes the next move (137 / 139)
     StrongStrike123 = 0x4,    // move 123, the strong strike (state 0x1E without flags_hi 0x200000 and without a d-pad), countered by the opponent slot's 140
     StrongStrike124 = 0x8,    // move 124, the strong strike with a d-pad direction, countered by 141
-    RunningStrike125 = 0x10,  // move 125, the running strike (state 7 with flags86 0x4), countered by 142
-    RunningStrike126 = 0x20,  // move 126, the running strike (state 7 without flags86 0x4), countered by 143
-    RunningStrike128 = 0x40,  // move 128, the running strike at a runner headed into the corner (flags86 0x28) or an opponent slumped in the corner (0x13), countered by 144
-    ApronStrike131 = 0x80,    // move 131, the apron strike down at an opponent on the floor (state 0x1B): countered by the grab from the floor (0x6B / 0x6C, flags78 CounterGrab | FloorToApron)
+    RunningStrike125 = 0x10,  // move 125, the running strike (state 7 with run_flags 0x4), countered by 142
+    RunningStrike126 = 0x20,  // move 126, the running strike (state 7 without run_flags 0x4), countered by 143
+    RunningStrike128 = 0x40,  // move 128, the running strike at a runner headed into the corner (run_flags 0x28) or an opponent slumped in the corner (0x13), countered by 144
+    ApronStrike131 = 0x80,    // move 131, the apron strike down at an opponent on the floor (state 0x1B): countered by the grab from the floor (0x6B / 0x6C, grapple_flags CounterGrab | FloorToApron)
     StrongStrike5 = 0x100,    // move 5, the strong strike with flags_hi 0x200000, countered by the opponent slot's 7
     StrongStrike6 = 0x200,    // move 6, the same with a d-pad direction, countered by 8 (only when a StrikeBack bit is also set)
     StrikeBack = 0x17C,       // group: the strikes countered with the opponent's slot (123..128 -> 140..144, 5 -> 7)
 };
 }  // namespace counter_bits
 
-// Wrestler.flags86 (+0x20, u16; Revenge +0x28, No Mercy +0x86): the run's kind and direction (run_start
+// Wrestler.run_flags (+0x20, u16; Revenge +0x28, No Mercy +0x86): the run's kind and direction (run_start
 // sets it fresh; the whip set-up stores 0x22), the whip / hop-over / rope-reversal state and the
 // whip-into-corner reversal try. Revenge's layout from 0x40 up moves down: no StrongWhip, AfterHop 0x40,
 // Hopping 0x80, RopeReversal 0x100, CornerReversalTried 0x200 (set on every try, as VPW2),
 // CornerTurnReversal 0x400, CornerStrikeReversal 0x800. No DuckKind2, StartAtRopes or RunToApron here.
-namespace flags86 {
+namespace run_flags {
 enum Bits : u16 {
     Directed = 0x1,                // The run's direction was given (d-pad side or corner at the start, every relaunch off the ropes); clear on the auto run at the opponent and on a whip.
     ToSide = 0x2,                  // The run heads for a side (the ropes); a corner whip clears it for ToCorner.
@@ -404,11 +404,11 @@ enum Bits : u16 {
     CornerTurnReversal = 0x400,    // The whip-into-corner reversal try with B / L / R succeeded: at the corner the runner turns (state 0x14).
     CornerStrikeReversal = 0x800,  // The same try with A: at the corner a rebound strike (state 0x15).
 };
-}  // namespace flags86
+}  // namespace run_flags
 
-// Wrestler.flags_ea (+0x2C, u8; Revenge +0x34, No Mercy +0xEA): the current dive's state; dive_aim zeroes
-// it at the start of each dive. Same six bits as Revenge (World Tour docs: dive_flags).
-namespace flags_ea {
+// Wrestler.dive_flags (+0x2C, u8; Revenge +0x34, No Mercy +0xEA): the current dive's state; dive_aim
+// zeroes it at the start of each dive. Same six bits as Revenge (World Tour docs: dive_flags).
+namespace dive_flags {
 enum Bits : u8 {
     ReachCut = 0x1,          // The dive's distance was cut short to the move's reach.
     DownedTargetDive = 0x2,  // A dive at a lying target (moves 167-169, 171).
@@ -417,7 +417,7 @@ enum Bits : u8 {
     TargetKeptDown = 0x10,   // The lying target waited for this diver (wait_for_diver) and rolls clear: the dive fails (state 0x5D step 3).
     BrokeUpPair = 0x20,      // The DownedTargetDive landed on a pin / hold pair (states 0x31-0x38) and broke it up.
 };
-}  // namespace flags_ea
+}  // namespace dive_flags
 
 // Wrestler.tko_flags (+0x2D, u8; Revenge +0x35, No Mercy +0x92): the aftermath bits, cleared then ORed by
 // move_aftermath_check (0x800CBC94), read by state_25_technical_knockout_stagger and
@@ -469,7 +469,7 @@ enum Bits : u32 {
     AttackerStaysDown = 0x2,      // The ground-hold attacker ends in wrestler_settle_pose (its end pose, lying) instead of the settle state 0x27.
     DefenderStaysDown = 0x4,      // The pin / hold defender ends in wrestler_settle_pose (stays in its end pose) instead of the get-up settle (flags_hi 0x80000, state 0x27).
     DiveTurnedAbout = 0x10,       // Turnbuckle dives 0x5D-0x61: the dive's aim is turned about (+2048), a backward dive.
-    DiveSelfDamage = 0x20,        // A dive onto a lying target that waited for it (flags_ea 0x10) and rolls clear: the diver plays the move's part 2 and step 6 (generic move 36 damaging the diver, then wrestler_settle_pose) instead of part 3 and dive_crash; the target's reaction is 3240 instead of 3241.
+    DiveSelfDamage = 0x20,        // A dive onto a lying target that waited for it (dive_flags 0x10) and rolls clear: the diver plays the move's part 2 and step 6 (generic move 36 damaging the diver, then wrestler_settle_pose) instead of part 3 and dive_crash; the target's reaction is 3240 instead of 3241.
     DiveReaction2 = 0x80,         // A dive hit (moves 166 / 170 / 175-178 / 180) knocks down with the second reaction: hit_flags 0x1000000 and 3312 instead of 0x800000 and 3303.
     Submission = 0x100,           // A ground hold that can make the held wrestler give up (rule 0x10, or rule 0x08 on the first damage), with the count HUD shown and the end cue.
     RopeBreakAllowed = 0x200,     // The ground hold is broken at the ropes (rule 0x02, not on the floor).
@@ -481,8 +481,8 @@ enum Bits : u32 {
     WalkAtRunSpeed = 0x20000,     // The follow-up walk (state 0x46) moves at walk_speed kind 2 (run speed) instead of kind 0.
     WalkTurnedRound = 0x40000,    // The follow-up walk heads the other way: dir is the side / corner behind (+2), the corner angle turned by 2048.
     DefenderArrives = 0x80000,    // The follow-up walk's arrival test (and the tighter 4.0 bounds scale) is done by the defender's state 0x47 instead of the attacker's 0x46.
-    ExchangeLastBlow = 0x100000,  // The strike-exchange move is the exchange's last blow: strike_combo_next_move sets the attacker's flags78 0x100000 instead of stepping the move.
-    CornerLeadIn = 0x200000,      // A strong grapple at the corner (flags78 0x10 and 0x2) plays a lead-in animation first (2967 for the attacker, 2968 at the reversal) before the move.
+    ExchangeLastBlow = 0x100000,  // The strike-exchange move is the exchange's last blow: strike_combo_next_move sets the attacker's grapple_flags 0x100000 instead of stepping the move.
+    CornerLeadIn = 0x200000,      // A strong grapple at the corner (grapple_flags 0x10 and 0x2) plays a lead-in animation first (2967 for the attacker, 2968 at the reversal) before the move.
     NoCrawl = 0x400000,           // The held wrestler cannot crawl (ground_hold_crawl) in this hold.
     NoHoldBounds = 0x800000,      // The hold pair is not kept in bounds (keep_in_bounds_pair skipped by the attacker), so there is no rope break either.
 };

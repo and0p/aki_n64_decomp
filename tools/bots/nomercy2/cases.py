@@ -15,7 +15,7 @@ def f(slot: int, name: str) -> str:
 
 
 def lying(slot: int) -> str:
-    return f"({f(slot, 'flags80')} & 8) != 0"
+    return f"({f(slot, 'action_flags')} & 8) != 0"
 
 
 def table_setup(bot):

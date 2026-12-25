@@ -1,0 +1,24 @@
+dj-segment 1
+id: e5f279b4-ae7a-4338-9287-4a3dabbb65cc
+parent: 88217555-43b2-4cf3-93d6-53bc272faa5e
+frames: 322
+title: Hit Climber on Ladder
+tags: gameplay ladder climb hit
+nm-case: ladder-hit-climber
+nm-goal: s32(RAM:0x1599a4) == 0xAE && s32(RAM:0x159cfc) == 1
+---
+0 [EVENT] Hit Climber on Ladder
+8 P1 JOYPAD UP 1
+44 P1 JOYPAD RIGHT 1
+52 P1 JOYPAD RIGHT 0
+52 P1 JOYPAD UP 0
+52 P1 ANALOG RIGHT Y -32767
+62 P1 ANALOG RIGHT Y 0
+130 P2 JOYPAD LEFT 1
+162 P2 JOYPAD DOWN 1
+238 P2 JOYPAD LEFT 0
+254 P2 JOYPAD RIGHT 1
+262 P2 JOYPAD RIGHT 0
+262 P2 JOYPAD DOWN 0
+262 P2 JOYPAD Y 1
+266 P2 JOYPAD Y 0

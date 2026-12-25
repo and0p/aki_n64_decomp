@@ -34,7 +34,7 @@ values = "CPU difficulty 0-2 (3 and up forced to 1 at AI init); No Mercy has a C
 addr = 0x8009029C
 name = "A_LINEUP_SIZE"
 type = "u8[4]"
-desc = "Members in each pad's line-up for elimination matches: summed into Wrestler.team_end / team member by match_load_wrestlers (0x80122458), a non-zero first entry sets match type bit 0x40000 in match_load (0x80122180), and an entry of 1 marks the slot's last entrant (flags_f1 0x04)."
+desc = "Members in each pad's line-up for elimination matches: summed into Wrestler.team_end / team member by match_load_wrestlers (0x80122458), a non-zero first entry sets match type bit 0x40000 in match_load (0x80122180), and an entry of 1 marks the slot's last entrant (entrant_flags 0x04)."
 status = "likely"
 
 [[data]]
@@ -334,7 +334,7 @@ status = "likely"
 addr = 0x8014E5D0
 name = "A_CORNER_SPOTS"
 type = "f32[4][2]"
-desc = "(x, z) per corner at +-205: where a wrestler is placed in a corner (slumped in the corner without flags8a 0x01, turning in the corner, the corner rebound strike); the flags8a 0x01 variant is 0x8014DF20 (+-196)."
+desc = "(x, z) per corner at +-205: where a wrestler is placed in a corner (slumped in the corner without pose_flags 0x01, turning in the corner, the corner rebound strike); the pose_flags 0x01 variant is 0x8014DF20 (+-196)."
 status = "likely"
 values = "indexed by corner 0-3 (Wrestler.dir)"
 
@@ -817,7 +817,7 @@ status = "likely"
 addr = 0x80157330
 name = "A_BADGE_SPECIAL_SHORT_SPRITES"
 type = "u8[4][52]"
-desc = "Per-slot sprite records for the spirit-100 badge shown instead of A_BADGE_SPECIAL_SPRITES while is_finisher_mode_short (flags_ee 0x08); bound to A_BADGE_SPECIAL_SHORT_PAIR by hud_init, drawn by hud_panels_draw, freed by hud_free_nodes."
+desc = "Per-slot sprite records for the spirit-100 badge shown instead of A_BADGE_SPECIAL_SPRITES while is_finisher_mode_short (meter_flags 0x08); bound to A_BADGE_SPECIAL_SHORT_PAIR by hud_init, drawn by hud_panels_draw, freed by hud_free_nodes."
 status = "guess"
 
 [[data]]
@@ -1180,13 +1180,13 @@ name = "A_OBJECTS"
 type = "u8[4][48]"
 desc = "The four weapon/object records, 48 bytes each: +0 s8 kind (-1 free), +1 s8 kind posed as, +2 s8 holder slot, +3 u8 flags, +4 Vec3 position, +0x10 s32[4] angles, +0x20 f32 speed, +0x24 f32 speed change, +0x28 f32 rise, +0x2C f32 rise change."
 status = "likely"
-values = "+3 flags: 0x01 dropped (falling), 0x02 / 0x04 thrown (moving), 0x08 lands on the ring floor (90); +1 kinds 21 / 22 are move-spawned thrown objects; kinds below 17 set flags_ef 0x02"
+values = "+3 flags: 0x01 dropped (falling), 0x02 / 0x04 thrown (moving), 0x08 lands on the ring floor (90); +1 kinds 21 / 22 are move-spawned thrown objects; kinds below 17 set weapon_flags 0x02"
 
 [[data]]
 addr = 0x80166E50
 name = "A_HELD_OBJECT"
 type = "s8[4]"
-desc = "Per wrestler slot, the index (0-3) of the object record it holds (valid while flags_ef 0x01)."
+desc = "Per wrestler slot, the index (0-3) of the object record it holds (valid while weapon_flags 0x01)."
 status = "likely"
 
 [[data]]
@@ -1214,7 +1214,7 @@ status = "likely"
 addr = 0x80166EA8
 name = "A_AI_TRAIT_26"
 type = "s8"
-desc = "The updating CPU's personality trait +26 (attrs byte 26), copied each frame by ai_update; a move-list choice (0, 1, 2) used against a lying opponent below 100 health (A_AI_TRAIT_25 at 100+)."
+desc = "The updating CPU's personality trait +26 (attrs byte 26), copied each frame by ai_update; a move-list choice (0, 1, 2) used against a standing (dazed) opponent, WrestlerAttrs.ai_standing_list: 0 strikes, 1 grapples, 2 flying, below 100 health (A_AI_TRAIT_25 at 100+)."
 status = "likely"
 values = "0 = the far decider (ai_decide_vs_down_far), 1 = the near decider (ai_decide_vs_down_near), 2 = list D pick (ai_list_pick_d); also 2 sets the local trait_flag2 of the ring / apron deciders"
 
@@ -1244,7 +1244,7 @@ status = "likely"
 addr = 0x80166F94
 name = "A_AI_TRAIT_25"
 type = "s8"
-desc = "The updating CPU's personality trait +25 (attrs byte 25), copied each frame by ai_update; a move-list choice (0, 1, 2) used against a lying opponent at 100+ health."
+desc = "The updating CPU's personality trait +25 (attrs byte 25), copied each frame by ai_update; a move-list choice (0, 1, 2) used against a standing (dazed) opponent, WrestlerAttrs.ai_standing_list: 0 strikes, 1 grapples, 2 flying, at 100+ health."
 status = "likely"
 values = "0 = the far decider, 1 = the near decider, 2 = list D pick (as A_AI_TRAIT_26)"
 

@@ -1,0 +1,12 @@
+dj-segment 1
+id: 98b13345-62df-4903-9b73-4c751ddb1bcc
+parent: 1a9db08a-7497-4f76-aed6-7678c0b7fe02
+frames: 67
+title: First Blood Non-Cut Hit Control
+tags: gameplay firstblood blood control
+nm-case: firstblood-no-cut
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159a3a) < 255 && (u8(RAM:0x16b599) & 0x40) == 0
+---
+0 [EVENT] First Blood Non-Cut Hit Control
+7 P2 JOYPAD Y 1
+11 P2 JOYPAD Y 0

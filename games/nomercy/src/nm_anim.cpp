@@ -21,39 +21,34 @@ s32 anim_frame_count(s32 anim) { return mem_s16(anim_index((s16)anim) + 2); }
 s32 anim_pose_class(s32 anim) { return mem_u16(anim_index((s16)anim)) >> 10; }
 
 // N64 0x80011BD8: copies the animation's record into an animation player (Wrestler +0x2E8).
-// The player's bytes keep the N64 order; byte 0-3 is a word.
-void anim_player_set(u8 *player, s16 anim) {
+void anim_player_set(AnimPlayer *player, s16 anim) {
     if (anim < 11737)
         return;
-    u32 turn = 4u * (mem_u16(anim_index(anim)) & 0x3FF);
-    player[0] = (u8)(turn >> 24);
-    player[1] = (u8)(turn >> 16);
-    player[2] = (u8)(turn >> 8);
-    player[3] = (u8)turn;
+    player->yaw_delta = (s32)(4u * (mem_u16(anim_index(anim)) & 0x3FF));
     u32 rec = anim_record(anim);
-    player[4] = (u8)anim_frame_count(anim);
-    player[7] = (u8)anim_pose_class(anim);
-    player[5] = mem_u8(rec + 1) >> 7;
-    player[6] = mem_u8(rec) & 0xF;
-    player[8] = mem_u8(rec + 3);
-    player[9] = mem_u8(rec + 4);
-    player[10] = mem_u8(rec + 18);
-    player[11] = mem_u8(rec + 19);
-    player[12] = mem_u8(rec + 5);
-    player[13] = mem_u8(rec + 6);
-    player[14] = mem_u8(rec + 7);
-    player[15] = mem_u8(rec + 8);
-    player[16] = mem_u8(rec + 9);
-    player[17] = mem_u8(rec + 10);
-    player[18] = mem_u8(rec + 11);
-    player[19] = mem_u8(rec + 12);
-    player[20] = mem_u8(rec + 17);
-    player[21] = mem_u8(rec + 16);
-    player[22] = mem_u8(rec + 2);
-    player[23] = mem_u8(rec) >> 4;
-    player[24] = mem_u8(rec + 13);
-    player[25] = mem_u8(rec + 14);
-    player[26] = mem_u8(rec + 15);
+    player->frame_count = (u8)anim_frame_count(anim);
+    player->pose_class = (u8)anim_pose_class(anim);
+    player->loops = mem_u8(rec + 1) >> 7;
+    player->location = mem_u8(rec) & 0xF;
+    player->hit_start = mem_u8(rec + 3);
+    player->hit_end = mem_u8(rec + 4);
+    player->ground_frame = mem_u8(rec + 18);
+    player->_unk0B = mem_u8(rec + 19);
+    player->object_kind = mem_u8(rec + 5);
+    player->object_frame = mem_u8(rec + 6);
+    player->busy_start = mem_u8(rec + 7);
+    player->busy_end = mem_u8(rec + 8);
+    player->reversal_frame = mem_u8(rec + 9);
+    player->pair_free_frame = mem_u8(rec + 10);
+    player->flight_start = mem_u8(rec + 11);
+    player->flight_end = mem_u8(rec + 12);
+    player->settled_frame = mem_u8(rec + 17);
+    player->land_frame = mem_u8(rec + 16);
+    player->_unused16 = mem_u8(rec + 2);
+    player->camera_event = mem_u8(rec) >> 4;
+    player->camera_switch_frame = mem_u8(rec + 13);
+    player->camera_event_late = mem_u8(rec + 14);
+    player->replay_frame = mem_u8(rec + 15);
 }
 
 // N64 0x8012F83C
@@ -68,26 +63,26 @@ void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode) {
     if ((s16)anim == *last)
         return;
     *last = (s16)anim;
-    u8 *player = w->anim_player;
+    AnimPlayer *player = &w->anim_player;
     anim_player_set(player, w->anim_id);
-    if (player[8] == 0)
-        player[8] = 1;
-    if (player[8] == 255)
-        player[8] = player[4];
-    if (player[9] == 0)
-        player[9] = 1;
-    if (player[9] == 255)
-        player[9] = player[4];
-    if (player[0x13] == 255)
-        player[0x13] = player[4];
-    if (player[0x10] == 0)
-        player[0x10] = 1;
-    if (player[0x14] == 0)
-        player[0x14] = 1;
-    if (player[0x1A] == 0)
-        player[0x1A] = player[4];
+    if (player->hit_start == 0)
+        player->hit_start = 1;
+    if (player->hit_start == 255)
+        player->hit_start = player->frame_count;
+    if (player->hit_end == 0)
+        player->hit_end = 1;
+    if (player->hit_end == 255)
+        player->hit_end = player->frame_count;
+    if (player->flight_end == 255)
+        player->flight_end = player->frame_count;
+    if (player->reversal_frame == 0)
+        player->reversal_frame = 1;
+    if (player->settled_frame == 0)
+        player->settled_frame = 1;
+    if (player->replay_frame == 0)
+        player->replay_frame = player->frame_count;
     w->anim_frame = 0;
-    w->anim_frames_left = player[4];
+    w->anim_frames_left = player->frame_count;
     g_anim_mode[w->slot] = mode;
 }
 
@@ -116,11 +111,11 @@ void model_pose_in_place(Wrestler *w, Vec3 *lean, s32 mode) {
 // - y follows the angle to it (8 degrees a frame, at most 67.5), only on the apron (location 0x02), a
 //   ladder (0x08) or in 12092, squatting up on the corner ready to pounce.
 // - x follows its height (4 a frame, at most 30).
-// - Returns 0 (and a zeroed lean) without flags8a 0x100 (HeadLook), which standing sets each frame, as do some steps
+// - Returns 0 (and a zeroed lean) without pose_flags 0x100 (HeadLook), which standing sets each frame, as do some steps
 //   of other states (the block, the corner perch, the approach to a downed opponent, the ladder).
 s32 head_look_update(s32 slot, Vec3 *lean) {
     Wrestler *w = &g_wrestlers[slot];
-    if (!(w->flags8a & flags8a::HeadLook)) {
+    if (!(w->pose_flags & pose_flags::HeadLook)) {
         lean->x = 0.0f;
         lean->y = 0.0f;
         lean->z = 0.0f;
@@ -170,7 +165,7 @@ void wrestlers_animate() {
         Vec3 *lean = &g_head_look[i];
         Vec3 *pose_lean = head_look_update(i, lean) ? lean : nullptr;
         if (w->anim_frames_left <= 0) {
-            if (!w->anim_player[AP_LOOP]) {
+            if (!w->anim_player.loops) {
                 model_pose_in_place(w, pose_lean, g_anim_mode[i]);
                 continue;
             }

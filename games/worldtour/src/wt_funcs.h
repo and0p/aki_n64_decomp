@@ -397,7 +397,7 @@ void hud_draw_all(s16 paused);
 void hud_panels_draw();
 
 // ---- wt_ladder.cpp ----
-s32 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out);
+s32 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 stick_pushed, u32 out);
 
 // ---- wt_main_anim_setup.cpp ----
 void mtx_mul_point_xz(u32 m, f32 x, f32 y, f32 z, f32 *ox, f32 *oz);

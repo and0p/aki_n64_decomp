@@ -189,8 +189,8 @@ void camera_target_b() {
 //   two wrestlers' animation events (anim_slot_event, for a wrestler whose opponent's bit is set in
 //   wrestlers_status_bits) are ORed: none clears the shot; while a shot holds the frame count rises; else a value
 //   under 9 picks a random shot 7-11 (not the last one) and then: event 8 keeps it only if either wrestler is in
-//   framing class 0x10 (state 7 with flags8c 0x10), turning shot 10 into 13 and aiming shot 13's orbit angle along the
-//   line between them; other events drop it when the two are over 180 apart. Event 9 picks shot 15-18 at random; 10
+//   framing class 0x10 (state 7 with misc_flags 0x10), turning shot 10 into 13 and aiming shot 13's orbit angle along
+//   the line between them; other events drop it when the two are over 180 apart. Event 9 picks shot 15-18 at random; 10
 //   and up clear it.
 // - Shots (eye from the centre, look-at the centre, `far` = either point outside point_in_ring_area's range):
 //   1-3 diagonal at 380 / 600 / 700 back, heights 300 / 500 / 800; 4 x - 100, z + 300, height 400 (130 when near);

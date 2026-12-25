@@ -1,0 +1,12 @@
+dj-segment 1
+id: 3565afd4-0e84-48ca-a298-5cd6365df101
+parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
+frames: 148
+title: Ladder Strong Swing
+tags: gameplay ladder weapon swing strong b
+nm-case: ladder-strong-swing
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159d92) < 255 && s32(RAM:0x1599cc) == 6
+---
+0 [EVENT] Ladder Strong Swing
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0

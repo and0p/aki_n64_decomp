@@ -192,12 +192,12 @@ void pair_scripted_place(Wrestler *w, Wrestler *other) {
         along = mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)(s32)w->dir);  // the corner's inward angle
         break;
     case state::CatchFlyerDefender: {  // 0x7C
-        // Just inside the corner (other's flags78 0x40: 229.15, facing 0x800E3CB0) or outside it (230.85,
+        // Just inside the corner (other's grapple_flags 0x40: 229.15, facing 0x800E3CB0) or outside it (230.85,
         // facing 0x800E3CC0), in 6 frames.
         use_offset = false;
         frames = 6;
         f32 dist;
-        if (other->flags78 & flags78::Rear) {
+        if (other->grapple_flags & grapple_flags::Rear) {
             face = mem_s32(A_CORNER_OUT_ANGLES + 4u * (u32)(s32)w->dir);
             dist = 229.149994f;
         } else {
@@ -721,7 +721,7 @@ void tag_in(Wrestler *w) {
 // - With the partner in a hold (partner_flags[0] 0x6000) it may.
 // - Else wrestler_may_act, then may_stay_inside (low bytes of their results).
 // No Mercy: tag_may_be_in_ring (0x80138BE0). With the partner in a hold it always returns 1 (No Mercy returns
-// 0 when that hold has flags80 0x400).
+// 0 when that hold has action_flags 0x400).
 s32 tag_may_be_in_ring(Wrestler *w) {
     if (w->flags_lo & flags_lo::Legal)
         return 1;

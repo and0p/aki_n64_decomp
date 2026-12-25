@@ -71,7 +71,7 @@ def whip_reversal_play(button: str, target_state: int, flag: int):
             bot.run(1)
         p2.press(button, ticks=TAP_TICKS)
         wait_until(bot, lambda: bot.w[1].state == target_state
-                   and (bot.w[1].flags86 & flag) != 0,
+                   and (bot.w[1].run_flags & flag) != 0,
                    40, "whip reversal did not reach the corner transition")
 
     return play
@@ -137,11 +137,11 @@ CASES = [
     Case("whip-reversal-strike", "Whip Reversal (Corner Strike)", FRONT_WEAK,
          whip_reversal_play("A", 0x1A, 0x800),
          tags=["whip", "reversal", "corner", "a"],
-         goal=f"{f(1, 'state')} == 0x1A && ({f(1, 'flags86')} & 0x800) != 0"),
+         goal=f"{f(1, 'state')} == 0x1A && ({f(1, 'run_flags')} & 0x800) != 0"),
     Case("whip-reversal-turn", "Whip Reversal (Corner Turn)", FRONT_WEAK,
          whip_reversal_play("B", 0x19, 0x400),
          tags=["whip", "reversal", "corner", "b"],
-         goal=f"{f(1, 'state')} == 0x19 && ({f(1, 'flags86')} & 0x400) != 0"),
+         goal=f"{f(1, 'state')} == 0x19 && ({f(1, 'run_flags')} & 0x400) != 0"),
     Case("apron-rope-push", "Rope Push (From Apron)", APRON,
          apron_push_from_apron_play, tags=["ropes", "apron", "push"],
          goal=f"{f(0, 'state')} == 0x13 && {f(1, 'state')} == 0x14"),

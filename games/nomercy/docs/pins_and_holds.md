@@ -6,7 +6,7 @@ Read from the code (2026-11-01 / 02). Names in `symbols/nomercy/`; World Tour's 
 ## escape_time (0x8011241C): every timer here
 
 All in frames; negative results become 0; every op except 1 and 3 is **0 in finisher mode**
-(flags_ee 0x04). w is the wrestler on the bottom, other the one on top.
+(meter_flags 0x04). w is the wrestler on the bottom, other the one on top.
 
 | Op | Used by | Value |
 |----|---------|-------|
@@ -17,13 +17,13 @@ All in frames; negative results become 0; every op except 1 and 3 is **0 in fini
 | 4 | 0x15 | 180 − (spirit / 2 + health / 4); with count-outs on, 0 once fewer than 6 counts are left |
 | 5 | escaping the hold from behind (0x80) | (200 + other.spirit / 2 − (w.spirit / 4 + w.health)) / 2 |
 | 6 | the carry (0x82) | (300 + other.spirit / 2 − (w.spirit / 4 + w.health)) / 2 |
-| 7 | held upside down (0x34) | (100 − (spirit / 2 + health / 4)) × 4, × 8 against a strong hold (flags78 0x04) |
+| 7 | held upside down (0x34) | (100 − (spirit / 2 + health / 4)) × 4, × 8 against a strong hold (grapple_flags 0x04) |
 | 10 | hanging on the cage (0xC6, 0xCA) | (100 − (spirit / 2 + health / 4)) × 4 |
 
 - **last_damage** (+0xBE) also holds the size of the last health change from a hit (`wrestler_add_health`
-  modes 0 and 2 set it to |amount|; code 2026-12-13), so a big hit means a longer time down. It is set to 180 when the wrestler is beaten (flags8c 0x800 Beaten: a give-up that was not a fall, a TKO stop, or the end of a cut under a guest referee).
+  modes 0 and 2 set it to |amount|; code 2026-12-13), so a big hit means a longer time down. It is set to 180 when the wrestler is beaten (misc_flags 0x800 Beaten: a give-up that was not a fall, a TKO stop, or the end of a cut under a guest referee).
 - **down_count** (+0xCE) counts knockdowns since it last stood (state 0x31 adds one each time; two fewer after
-  a finisher: the attacker's flags8c 0x04, moves 70 / 81). Standing clears it.
+  a finisher: the attacker's misc_flags 0x04, moves 70 / 81). Standing clears it.
 - **pin_count** (+0xBA) counts pins taken this match.
 - The **finisher bonus** is 10 / 15 / 20 / 25 for last_damage up to 15 / 30 / 45 / more (0x801461E4).
 - `damage_history_ratio`: the damage history (+0x344) holds 30 one-second entries of (hits, damage), each
@@ -32,23 +32,23 @@ All in frames; negative results become 0; every op except 1 and 3 is **0 in fini
 - Op 0 is × 1.5 on the floor in a tag match (0x80150968) and × 0.65 on the apron in any match (0x80150970).
 
 Examples: the first knockdown at 100 health and 20 spirit gives 180 − 60 − 80 = 40 frames down; a
-finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 = 320, and with flags8c
+finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 = 320, and with misc_flags
 0x800 (Beaten, heat 180) 540 + 180 − 60 + 80 = 740.
 
 ## Down: state 0x31 (`state_31_down`)
 
 - **Step 0:** counts the knockdown (down_count + 1) and sets the time down (`escape` +0xB4 =
   escape_time op 0; 15 when the fall is already lost), and `chance_roll` kind 7 (by health and
-  (100 − spirit) / 40) toggles flags8c 0x100: turned on, it does not wait lying but gets up dazed at once (steps 4-6,
+  (100 − spirit) / 40) toggles misc_flags 0x100: turned on, it does not wait lying but gets up dazed at once (steps 4-6,
   12162 / 12163, into 0x32, where the time down counts on).
 - **Steps 1-2:** the lying pose (46 / 47 face up / down; 12877 / 12878).
 - **Step 3:** escape counts down by 1 a frame and once more per four counted presses (`recover_tick` / `mash_count`); at
   0 it gets up through **0x4F**, or rolls out of the ring (**0x99**) when it has lost a fall in the
   ring. It stays down, the time held at 0, while a dive at it is in the air (`wait_for_diver`, `down_count_others` until 2026-12-20: an
-  opponent in the dive states 0x79-0x7B at step 2-3 with flags_ea 0x02) or while in_byte is set (**the control stick
+  opponent in the dive states 0x79-0x7B at step 2-3 with dive_flags 0x02) or while stick_pushed is set (**the control stick
   pushed past 40** on either axis;
   `frame_loop.md`). The count does not run while the opponent is in its **special taunt** (0x1B with
-  state_counter 0x10, move 230), nor under a forced stay-down (state_counter 0x02) until the opponent
+  scratch_flags 0x10, move 230), nor under a forced stay-down (scratch_flags 0x02) until the opponent
   stops running. Nothing here tests a weapon, and the state reads no button that dodges or reverses a
   ground attack (asm re-read 2026-12-20).
 - Under the battle royal rule (g_match_rules 0x400) a wrestler down on the floor is eliminated
@@ -56,11 +56,11 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
 - In RAM (2026-12-13, the bot in `tools/bots/nomercy2`): after the same move, time down was about 0 / 12 / 48 / 80
   ticks at full health / 200 / 155 / 110, as op 0 gives; health comes back while standing
   (`damage_and_spirit.md`), so a wrestler hit again later goes down for less. A lying wrestler can be in
-  0x31 step 6 without flags80 0x08 (lying), on its way up into 0x32 (dazed); a pin or ground grapple
+  0x31 step 6 without action_flags 0x08 (lying), on its way up into 0x32 (dazed); a pin or ground grapple
   then does nothing.
 - Hit while down: **0x63** (by the ground attack: B at a downed opponent, 0x61 bare-handed or 0x28 with
   a weapon, 0x62 from the run; or a dive landing), back to 0x31 after about 35 VIs. One sitting up or on
-  all fours (flags80 0x10) that is hit bare-handed (0x61) may stay sitting (a chance by the damage taken
+  all fours (action_flags 0x10) that is hit bare-handed (0x61) may stay sitting (a chance by the damage taken
   so far, `Wrestler.down_damage` +0xCA against table 0x80145048, for at most 4 hits, `down_hits` +0xE5; the two
   fields were `down_hit_count` / `down_hit_kind` until 2026-12-20); otherwise it is knocked flat. In the emulator
   (2026-12-20): B at an opponent on all fours gave 0x61 with move 214 and the opponent 0x63.
@@ -70,11 +70,11 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
 - 0x4F (`state_4F_get_up`, read 2026-11-02):
   - step 0: the get-up animation (`get_up_anim`: 12153 face up, 12158 face down, 12220 / 12245
     slouched), count_timer = 60;
-  - step 1: slides (8.0) with flags8a 0x6000; at the end, **holding R** (when `match_play_stopped`
+  - step 1: slides (8.0) with pose_flags 0x6000; at the end, **holding R** (when `match_play_stopped`
     allows) goes into the **crouch** (12171, step 2), otherwise step 3;
   - step 2, **the crouch** (up to 60 frames while R is held): it turns toward the nearest wrestler
     (113 / 512); **A starts a grapple attempt (0x50), B the get-up strike (0x25, move 217), L a roll
-    backwards (12172)** (not for flags_e9 0x01 slots); letting go of R, or 60 frames, stands up;
+    backwards (12172)** (not for role_flags 0x01 slots); letting go of R, or 60 frames, stands up;
   - step 3: stands from the crouch (12157), turning toward the opponent evenly over the animation;
   - at the end `get_up_finish` (below).
 - **The get-up attack** (`get_up_finish`, confirmed): when the wrestler may act (or is on the floor),
@@ -85,16 +85,16 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
 - **The TKO check, 0x2E** (`state_2E_tko_check`, read 2026-11-02; entered after `move_aftermath_check`
   sets the TKO stagger, rule 0x01 and health_eff < 26 in World Tour's terms):
   - step 0: the stagger, 12602, or 12603 + the move's reaction kind (table 0x8014503C), + 1 from behind;
-    then down (step 2) with the lying pose (0x8014DA98 by end_pose), flags80 0x01;
+    then down (step 2) with the lying pose (0x8014DA98 by end_pose), action_flags 0x01;
   - step 3: `spirit_update` op 4 (**the meter empties for 300 frames**), 12611 face up / 12612 face down;
   - step 4: 12613 / 12614, **count_timer = 60**, a TKO counter (+0x58) + 1; when tko_flags 0x20 is set
-    only a 50% roll allows a recovery try (state_counter 0x01);
+    only a 50% roll allows a recovery try (scratch_flags 0x01);
   - step 5, 60 frames: with a recovery allowed, **each press of A / B / L / R rolls `chance_roll` kind 6** (1000 / (17, 17, 12 or 8 by attrs +7, plus 6 per
     earlier TKO try): 58-125‰ a press the first time);
     success sets tko_flags 0x10. At 0 (if `match_play_stopped` objects, tko_flags 0x40 instead):
     recovered → 12617 / 12618, it gets up; otherwise 12615 / 12616, it fails;
   - step 6: failed and not blocked → **end_flags 0x40, the TKO fall** (under g_match_rules 0x80000 a fall
-    is counted instead, `fall_count_add`), with the bell; blocked (0x40) → flags8c 0x800.
+    is counted instead, `fall_count_add`), with the bell; blocked (0x40) → misc_flags 0x800.
 
 ## Pins: 0x43, 0x44 / 0x4A and 0x45 / 0x4B
 
@@ -103,16 +103,16 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
 - **The pinner, 0x44 / 0x4A** (`state_44_pin_attacker`): in 0x4A the pin move is **292 + a per-move pin variant**
   (byte table 0x800A5720 + 548 × slot, indexed by the move just done), so each move has its own cover; 0x44 plays the
   cover's animation + 2;
-  flags80 0x140 while held. R (pressed 0x10) or `match_play_stopped` lets go (state_flags 0x01, the
+  action_flags 0x140 while held. R (pressed 0x10) or `match_play_stopped` lets go (state_flags 0x01, the
   defender gets 0x40); a lost fall (the defender's end_flags 0x01) marks the count done (state_flags
   0x08). The end animation is the pin's +2 (let go, kicked out or a rope break), +4 (count done) or +6 (broken up by a
   third wrestler, 0x10); then 0x30 (`wrestler_settle_pose` when broken up).
 - **The pinned wrestler, 0x45 / 0x4B** (`state_45_pin_defender`):
-  - step 0: flags80 0x180, the pinned animation (state 0x4B: part 1 of the pin move; 0x45: the pinner's
-    animation + 1, and move_link -1 unless flags84 0x01); **escape = escape_time op 1, at least 15**; pin_count + 1.
-    Under g_match_rules 0x20, in the ring (or with rules 0x4000), with both wrestlers in play (flags_e9
-    0x10), flags8a 0x400: the referee counts it.
-  - every frame: escape − 1, and per mash **another 1, 2 or 3** (`mash_count`, below). Below 0 (and not held by in_byte) it **kicks out**: the pinner's state_flags 0x02, and the
+  - step 0: action_flags 0x180, the pinned animation (state 0x4B: part 1 of the pin move; 0x45: the pinner's
+    animation + 1, and fall_move -1 unless scratch_flags 0x01); **escape = escape_time op 1, at least 15**; pin_count + 1.
+    Under g_match_rules 0x20, in the ring (or with rules 0x4000), with both wrestlers in play (role_flags
+    0x10), pose_flags 0x400: the referee counts it.
+  - every frame: escape − 1, and per mash **another 1, 2 or 3** (`mash_count`, below). Below 0 (and not held by stick_pushed) it **kicks out**: the pinner's state_flags 0x02, and the
     kicker takes generic move 19 (its spirit) through `spirit_exchange`.
   - **0x4A / 0x4B** are a pin reached as a chain follow-up: `move_chain_check` sends a chained move with
     move flags 0x200 to the pair 0x4A / 0x4B instead of the ground hold 0x48 / 0x49 (0x4A runs the pinner's
@@ -129,12 +129,12 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
 
 ## The stick: staying down (read 2026-11-02)
 
-The control stick (`in_byte`, pushed past 40) is the taunt control standing up, and **the stay-down
+The control stick (`stick_pushed`, pushed past 40) is the taunt control standing up, and **the stay-down
 control on the ground**: in 0x31 a pushed stick keeps the time down at 0 so the wrestler lies there
-instead of getting up (unless it is out of the fall, flags_f1 0x01); in 0x45 / 0x4B, when the escape
+instead of getting up (unless it is out of the fall, entrant_flags 0x01); in 0x45 / 0x4B, when the escape
 time runs out while the stick is pushed, it is held at 0, so **the pinned wrestler does not kick out**
 (letting a player stay down on purpose, at the cost of the fall); in 0xA7 (the guest referee at a hold) it
-ends the watch, as most buttons do; and on the turnbuckle perch (0x0A) it sets flags84 0x04 (the
+ends the watch, as most buttons do; and on the turnbuckle perch (0x0A) it sets scratch_flags 0x04 (the
 taunt up there). Slumped in the corner (0x18 step 4) a pushed stick holds the escape count at 0 too,
 so the wrestler stays slumped and can be grabbed for the corner moves (RAM 2026-12-13, `grapples.md`).
 
@@ -169,7 +169,7 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   flags 0x400 / 0x800 / 0x1000, `move_chain_check` sends the pair to **0x48 / 0x49** (0x200 goes to the
   pin pair 0x4A / 0x4B). So the position picks the move and the move's record picks hold or pin: it
   depends on the move set. In the emulator (2026-12-20) A at the head of an opponent on all fours
-  (flags80 0x18) played 246 and went to the pin pair 0x4A / 0x4B, while A at one lying flat face down
+  (action_flags 0x18) played 246 and went to the pin pair 0x4A / 0x4B, while A at one lying flat face down
   went to the hold 0x48 / 0x49. The hold's move is **292 + the move's follow-up variant** (byte table 0x800A5720
   by slot and move, the same table the pin reads): moves 292-322 of each move set are its pins
   (record flags 0x2300) and holds (0x2500, 0x2580, ...).
@@ -177,7 +177,7 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   hold 316 (0x2500: breaks at the ropes, no submission, no region damage), the leg move 240 into hold 318
   (0x2580: a submission on region 3, the legs, 0.7 off the region a tick).
 - **Record flags the hold reads:** 0x02 the holder ends lying down, 0x04 the held wrestler stays down,
-  0x08 flags80 0x400 on both, 0x80 a submission, 0x100 breaks at the ropes, 0x200000 no crawl,
+  0x08 action_flags 0x400 on both, 0x80 a submission, 0x100 breaks at the ropes, 0x200000 no crawl,
   0x400000 no bounds while held (after it, only past the player's frame 0x11).
 - **Escaping:** escape = escape_time op 3 (60 frames in finisher mode, else (300 + other.spirit / 2 −
   (w.spirit / 4 + w.health)) / 2: 85 and 77 at the start of the two holds in RAM), down one a frame and one
@@ -195,11 +195,11 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   guest-referee matches, in the ring (or rule 0x4000) and both in play 0x408. 0x48 then writes the give-up
   as the whole word on both. The fall comes at the holder animation's event-2 frame (or its end): the bell
   and end_flags 0x20, or under rule 0x80000 (ironman: falls counted) `fall_count_add` and the region reset
-  to 5.0, after which the held wrestler stands up through 0x30. A give-up that is not a fall sets flags8c
+  to 5.0, after which the held wrestler stands up through 0x30. A give-up that is not a fall sets misc_flags
   0x800. **Checked in RAM 2026-11-03** (`nm_submission.json`, the leg region poked to 0.5 after 200 frames
   of the hold): at the next tick the region went to 0 (it does not go below), the holder's state_flags
   became 0x408 that frame and the held wrestler's the next; the holder's end animation started 27 frames
-  later, the bell (state_counter 0x01) came at its event-2 frame, `match_end(0x20)` turned the cause into the
+  later, the bell (scratch_flags 0x01) came at its event-2 frame, `match_end(0x20)` turned the cause into the
   fall the same frame (end_flags 0x01 on the loser, 0x04 on the winner), and the winner went into the
   post-match pose (0x1B steps 4-6) while the loser lay down (0x31).
 - **Rope breaks:** under rule 0x02, in the ring, for record flag 0x100: if any of the held wrestler's 19

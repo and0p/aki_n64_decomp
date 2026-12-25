@@ -22,7 +22,7 @@ enum Id : s32 {
     RunningRButtonMove = 0x06,
     /// 0x07, state_07_running_shoulder_block. B while running: the running strike (shoulder block and kin).
     RunningShoulderBlock = 0x07,
-    /// 0x08, state_08_running_weapon_strike. B while running with a weapon held (flags_ef 0x01): 6252 / 6256, generic move 41 / 42.
+    /// 0x08, state_08_running_weapon_strike. B while running with a weapon held (weapon_flags 0x01): 6252 / 6256, generic move 41 / 42.
     RunningWeaponStrike = 0x08,
     /// 0x09, state_09_apron_dodge. On the apron, dodging back while holding the ropes.
     ApronDodge = 0x09,
@@ -38,7 +38,7 @@ enum Id : s32 {
     ShoveAtWallDefender = 0x0E,
     /// 0x0F, state_0D_shove_at_wall_attacker. On the floor by the ring, a whip turned into putting the opponent back into the ring (whip_target state_flags 0x02, anim 5835); shares 0x0D's handler, as No Mercy's PutOntoRingOrTableAttacker shares ShoveAtWallAttacker's.
     PutIntoRingAttacker = 0x0F,
-    /// 0x10, state_0E_shove_at_wall_defender. Put into the ring from the floor by PutIntoRingAttacker (flags40 0x20 -> 0x08, event 2641); shares 0x0E's handler.
+    /// 0x10, state_0E_shove_at_wall_defender. Put into the ring from the floor by PutIntoRingAttacker (place_action_flags 0x20 -> 0x08, event 2641); shares 0x0E's handler.
     PutIntoRingDefender = 0x10,
     /// 0x11, state_11_ropes_lockup_push_from_ring_attacker. C-down in a lock-up across the ropes, with the defender on the apron.
     RopesLockupPushFromRingAttacker = 0x11,
@@ -78,13 +78,13 @@ enum Id : s32 {
     Strike = 0x22,
     /// 0x23, state_23_strong_strike. A / B held: moves 186, 188 or 190.
     StrongStrike = 0x23,
-    /// 0x24, state_24_strike_at_runner. The strike (move 205) at a runner coming head-on (flags40 Running, whipped or not; facings 1537 or more apart). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
+    /// 0x24, state_24_strike_at_runner. The strike (move 205) at a runner coming head-on (place_action_flags Running, whipped or not; facings 1537 or more apart). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
     StrikeAtRunner = 0x24,
     /// 0x25, state_25_get_up_attack. The attack while getting up.
     GetUpAttack = 0x25,
-    /// 0x26, state_26_weapon_swing_light. A light swing of the held weapon (B tapped with flags_ef 0x01); shares its handler with 0x27.
+    /// 0x26, state_26_weapon_swing_light. A light swing of the held weapon (B tapped with weapon_flags 0x01); shares its handler with 0x27.
     WeaponSwingLight = 0x26,
-    /// 0x27, state_26_weapon_swing_light. A hard swing of the held weapon (B held with flags_ef 0x01; animation + 1); shares 0x26's handler.
+    /// 0x27, state_26_weapon_swing_light. A hard swing of the held weapon (B held with weapon_flags 0x01; animation + 1); shares 0x26's handler.
     WeaponSwingHard = 0x27,
     /// 0x28, state_28_weapon_ground_attack. Ground attack at a downed opponent with a weapon; shares its handler with 0x6C / 0x6D.
     WeaponGroundAttack = 0x28,
@@ -178,7 +178,7 @@ enum Id : s32 {
     LockupAttacker = 0x54,
     /// 0x55, state_55_lockup_defender. The lock-up, defender's side.
     LockupDefender = 0x55,
-    /// 0x56, state_56_lockup_struggle_attacker. A lock-up mash contest (paired with 0x57, flags78 0x80000); the winner starts move 153 and the pair goes to 0x6A / 0x6B.
+    /// 0x56, state_56_lockup_struggle_attacker. A lock-up mash contest (paired with 0x57, grapple_flags 0x80000); the winner starts move 153 and the pair goes to 0x6A / 0x6B.
     LockupStruggleAttacker = 0x56,
     /// 0x57, state_57_lockup_struggle_defender. The other side of the lock-up mash contest (paired with 0x56).
     LockupStruggleDefender = 0x57,
@@ -190,7 +190,7 @@ enum Id : s32 {
     StrikeExchangeAttacker = 0x5A,
     /// 0x5B, state_5B_strike_exchange_defender. The defender of the standing strike exchange: blocks or takes each blow, may reverse.
     StrikeExchangeDefender = 0x5B,
-    /// 0x5C, state_5C_mount_tackle_attacker. The tackle from the grapple attempt (attrs +0x30 bit 0x04): strong plays the tackle move (6384 / 6419), else 6607 and after 7 frames the pair 0x5E / 0x5F.
+    /// 0x5C, state_5C_mount_tackle_attacker. The tackle from the grapple attempt (trait StyleShoot): strong plays the tackle move (6384 / 6419), else 6607 and after 7 frames the pair 0x5E / 0x5F.
     MountTackleAttacker = 0x5C,
     /// 0x5D, state_5D_mount_tackle_defender. Taken by the tackle: lines up in front of the attacker and plays its animation + 1.
     MountTackleDefender = 0x5D,
@@ -198,7 +198,7 @@ enum Id : s32 {
     TackleStrikeExchangeAttacker = 0x5E,
     /// 0x5F, state_5F_tackle_strike_exchange_defender. Held in the tackle clinch (6608): blocks, takes or reverses each blow (paired with 0x5E).
     TackleStrikeExchangeDefender = 0x5F,
-    /// 0x60, state_60_mount_from_side_attacker. Walking to a downed opponent's side to get on top (attrs +0x30 bit 0x2000, from the standing ground-attack check).
+    /// 0x60, state_60_mount_from_side_attacker. Walking to a downed opponent's side to get on top (trait MountOnDowned, from the standing ground-attack check).
     MountFromSideAttacker = 0x60,
     /// 0x61, state_61_mount_from_side_defender. Lying while the attacker walks to its side to mount it, then following its animation + 1.
     MountFromSideDefender = 0x61,
@@ -222,7 +222,7 @@ enum Id : s32 {
     CarryMoveAttacker = 0x6A,
     /// 0x6B, state_6B_carry_move_defender. The receiver of a move from a carry or pick-up (paired with 0x6A; events 0x1A00).
     CarryMoveDefender = 0x6B,
-    /// 0x6C, state_28_weapon_ground_attack. A ground attack at a downed opponent without a weapon (set instead of 0x28 when flags_ef 0x01 is clear); shares 0x28's handler.
+    /// 0x6C, state_28_weapon_ground_attack. A ground attack at a downed opponent without a weapon (set instead of 0x28 when weapon_flags 0x01 is clear); shares 0x28's handler.
     BareHandedGroundAttack = 0x6C,
     /// 0x6D, state_28_weapon_ground_attack. A running ground attack at a downed opponent (run_attack_input: B while running); shares 0x28's handler.
     RunningGroundAttack = 0x6D,
@@ -334,7 +334,7 @@ enum Id : s32 {
     LeapOverDownedOpponent = 0xA2,
     /// 0xA3, state_A3_running_leap_over_downed_opponent. A runner jumping over a downed wrestler in its path (5818); with C-down held at the end the run goes on. Renamed 2026-12-20 from SideStepRunner.
     RunningLeapOverDownedOpponent = 0xA3,
-    /// 0xA4, state_A4_running_grapple_attacker. A running grapple, attacker (set with 0xA5 when flags78 0x40; moves 0x68 / 0x69 from behind).
+    /// 0xA4, state_A4_running_grapple_attacker. A running grapple, attacker (set with 0xA5 when grapple_flags 0x40; moves 0x68 / 0x69 from behind).
     RunningGrappleAttacker = 0xA4,
     /// 0xA5, state_A5_running_grapple_defender. Taken by a running grapple: the attacker's style-1 animation, the slide; events 0x1A00.
     RunningGrappleDefender = 0xA5,
@@ -368,7 +368,7 @@ enum Id : s32 {
     CageWallTurnToOpponent = 0xB3,
     /// 0xB4, state_B4_cage_escape. Over the top of the cage and down to the floor: the win by escape.
     CageEscape = 0xB4,
-    /// 0xB5, state_B5_cage_top_climb_over. On top of the cage, mashing to get over (a second go with state_counter 0x01).
+    /// 0xB5, state_B5_cage_top_climb_over. On top of the cage, mashing to get over (a second go with scratch_flags 0x01).
     CageTopClimbOver = 0xB5,
     /// 0xB6, state_B6_cage_whip_attacker. Whipping the opponent into the cage wall.
     CageWhipAttacker = 0xB6,
@@ -380,7 +380,7 @@ enum Id : s32 {
     CageTopDive = 0xB9,
     /// 0xBA, state_BA_run_to_side_point. Running toward a ring side ahead for 6 frames, then the run (end pose 12).
     RunToSidePoint = 0xBA,
-    /// 0xBB, state_BB_cage_wall_taunt. The stick (taunt) on the cage wall (input_stick): 6526, flags_ee 0x02 -> 0x04, events 92.
+    /// 0xBB, state_BB_cage_wall_taunt. The stick (taunt) on the cage wall (input_stick): 6526, meter_flags 0x02 -> 0x04, events 92.
     CageWallTaunt = 0xBB,
     /// 0xBC, state_BC_unused_test_pose. No setter: centre of the ring, a pose picked by the d-pad. Probably a leftover.
     UnusedTestPose = 0xBC,

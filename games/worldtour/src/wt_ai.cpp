@@ -252,7 +252,7 @@ void ai_mode_4_hold_r() {
 //   else on a 50% roll; nothing for direction -1. Step 1.
 // - Step 1: running (3), at the run's state_step 2: within 170 (perceived) on a roll of skill x 1.3 against
 //   an opponent of class 6 or 10 holds R | L and goes to step 2; otherwise within a learnt reach (f32 +0x18
-//   of A_AI_MOVE_REACH with flags86 0x01, else +0x10) holds B and goes to step 2. Rebounding (4): step 2.
+//   of A_AI_MOVE_REACH with run_flags 0x01, else +0x10) holds B and goes to step 2. Rebounding (4): step 2.
 //   Anything else: mode 0.
 // - Step 2: running: presses the whole d-pad; rebounding (4), 6 or 7 waits; anything else mode 0.
 void ai_mode_7_run_and_strike() {
@@ -291,8 +291,8 @@ void ai_mode_7_run_and_strike() {
                 }
             }
             f32 reach;
-            // A_AI_MOVE_REACH[slot]: f32 +0x18 with flags86 0x01, else f32 +0x10 (learnt strike reaches).
-            if (g_ai_self->flags86 & flags86::Directed)
+            // A_AI_MOVE_REACH[slot]: f32 +0x18 with run_flags 0x01, else f32 +0x10 (learnt strike reaches).
+            if (g_ai_self->run_flags & run_flags::Directed)
                 reach = mem_f32(A_AI_MOVE_REACH + (u32)(g_ai_self->slot * 64) + 0x18);
             else
                 reach = mem_f32(A_AI_MOVE_REACH + (u32)(g_ai_self->slot * 64) + 0x10);
@@ -454,15 +454,15 @@ void ai_mode_12_strike_downed() {
 // Revenge: ai_mode_14_lockup_choose (0x800AF670). Different code:
 // - no L / C-down / d-pad-table / weighted-pick-of-buttons cases and no step 3;
 // - the wait is (roll & 0xF) + 5 (30 below a roll of 10) instead of the size-class tables;
-// - the step 1 cases go by flags78 bits 0x02 (strong), 0x01 (SPECIAL ready), 0x08 (rear), and header
+// - the step 1 cases go by grapple_flags bits 0x02 (strong), 0x01 (SPECIAL ready), 0x08 (rear), and header
 //   trait bits 0x01 / 0x80 of both wrestlers;
 // - the d-pad comes from ai_weighted_pick (0x800E7BA0);
 // - the mode-0 exits go through ai_set_mode.
 // - Step 0: the wait in the block's +0x0E; step 1.
 // - Step 1 (in 0x3E, else mode 0): when the wait runs out (below 0):
-//   - flags78 0x02: a d-pad held; trait 0x01: A 10% / B; else SPECIAL ready (flags78 0x01): 25% A / B
+//   - grapple_flags 0x02: a d-pad held; trait 0x01: A 10% / B; else SPECIAL ready (grapple_flags 0x01): 25% A / B
 //     50 / 50, else 75% the stick (80), else A+B; else A / B 50 / 50. The button is held too; step 2.
-//   - else, without flags78 0x0A: a whip (mode 8) on a roll of 250 (SPECIAL ready, the opponent
+//   - else, without grapple_flags 0x0A: a whip (mode 8) on a roll of 250 (SPECIAL ready, the opponent
 //     without flags_lo 0x1000), 0 (either trait 0x80, the opponent's after a skill roll) or 100.
 //   - else (or no whip): a d-pad held and A / B 50 / 50 pressed and held; step 2.
 // - Step 2: waits in 0x3E; in 0x44 10%: A (SPECIAL ready: 25% A, 50% the stick, else A+B) pressed, a d-pad
@@ -486,14 +486,14 @@ void ai_mode_14_lockup_choose() {
         g_ai_cur_block->mode_timer = (s16)(g_ai_cur_block->mode_timer - 1);
         if (g_ai_cur_block->mode_timer >= 0)
             return;
-        if (g_ai_self->flags78 & flags78::Strong) {  // strong grapple (flags78 2)
+        if (g_ai_self->grapple_flags & grapple_flags::Strong) {  // strong grapple (grapple_flags 2)
             g_ai_cur_block->held = (u16)ai_weighted_pick(0x800E7BA0u);  // (bound, d-pad) pairs: Up / Down / none
-            if (mem_u32(g_ai_self->attrs + 0x1C) & 0x1) {  // header traits (+0x1C) bit 0
+            if (mem_u32(g_ai_self->attrs + offsetof(WrestlerAttrs, traits)) & 0x1) {  // header traits (+0x1C) bit 0
                 if (chance_check(100))
                     g_ai_cur_block->pressed = btn::A;  // A
                 else
                     g_ai_cur_block->pressed = btn::B;  // B
-            } else if (g_ai_self->flags78 & flags78::FinisherMode) {  // SPECIAL ready (flags78 1)
+            } else if (g_ai_self->grapple_flags & grapple_flags::FinisherMode) {  // SPECIAL ready (grapple_flags 1)
                 if (chance_check(250)) {
                     if (chance_check(500))
                         g_ai_cur_block->pressed = btn::A;  // A
@@ -513,16 +513,16 @@ void ai_mode_14_lockup_choose() {
             g_ai_cur_block->step = (s16)(g_ai_cur_block->step + 1);
             return;
         }
-        if (!(g_ai_self->flags78 & (flags78::Strong | flags78::Rear))) {  // (Strong is already clear here)
+        if (!(g_ai_self->grapple_flags & (grapple_flags::Strong | grapple_flags::Rear))) {  // (Strong is already clear here)
             s16 chance;
             // The original tests a 64-bit flags pair of g_cur_opponent2 (0x800F1674) with a high-word mask
             // of 0: only flags_lo counts.
             // SPECIAL ready; the opponent not in SPECIAL
-            if ((g_ai_self->flags78 & flags78::FinisherMode) && !(g_cur_opponent->flags_lo & flags_lo::Special)) {
+            if ((g_ai_self->grapple_flags & grapple_flags::FinisherMode) && !(g_cur_opponent->flags_lo & flags_lo::Special)) {
                 chance = 250;
-            } else if (mem_u32(g_ai_self->attrs + 0x1C) & 0x80) {  // own header trait 0x80
+            } else if (mem_u32(g_ai_self->attrs + offsetof(WrestlerAttrs, traits)) & 0x80) {  // own header trait 0x80
                 chance = 0;
-            } else if ((mem_u32(g_ai_opp->attrs + 0x1C) & 0x80) && chance_check(g_ai_cur_block->skill)) {
+            } else if ((mem_u32(g_ai_opp->attrs + offsetof(WrestlerAttrs, traits)) & 0x80) && chance_check(g_ai_cur_block->skill)) {
                 // the opponent's header trait
                 chance = 0;
             } else {
@@ -552,7 +552,7 @@ void ai_mode_14_lockup_choose() {
         return;
     }
     if (chance_check(100)) {
-        if (g_ai_self->flags78 & flags78::FinisherMode) {  // SPECIAL ready
+        if (g_ai_self->grapple_flags & grapple_flags::FinisherMode) {  // SPECIAL ready
             if (chance_check(250))
                 g_ai_cur_block->pressed = btn::A;  // A
             else if (chance_check(500))
@@ -1323,12 +1323,12 @@ s32 apron_walk_allowed(Wrestler *w, u16 buttons) {
 
 // N64 0x800C5210: the grapple contact test: inside the reach animation's active window (anim_player +8 to +9),
 // returns the first candidate of hit_candidates(w, 0) the grappler reaches, as its slot, or -1.
-// Revenge: grapple_attempt_target (0x800CE748). The catch-runner case (flags78 0x4) has no angle test (only
-// within 90); the apron case (flags78 0x2000) uses joint 17 for both points within 30 (Revenge joints 17 / 18
+// Revenge: grapple_attempt_target (0x800CE748). The catch-runner case (grapple_flags 0x4) has no angle test (only
+// within 90); the apron case (grapple_flags 0x2000) uses joint 17 for both points within 30 (Revenge joints 17 / 18
 // within 35); the plain case is a point 43 ahead of the body point within 56 (Revenge grapple_hand_reach).
-// - flags78 0x4 (catch runner): each candidate whose body point (+0x5C) is within 90 of the grappler's.
+// - grapple_flags 0x4 (catch runner): each candidate whose body point (+0x5C) is within 90 of the grappler's.
 // - Otherwise, per candidate: grappler on the floor (flags_lo 0x10) at one in the ring (flags_lo 0x4): joints
-//   17 / 19 (+0x15C / +0x17C) within 45 of its body point; else flags78 0x2000 (apron): joint 17 (+0x15C)
+//   17 / 19 (+0x15C / +0x17C) within 45 of its body point; else grapple_flags 0x2000 (apron): joint 17 (+0x15C)
 //   twice, within 30; else the point 43 ahead of the grappler's body point (facing) within 56.
 s8 grapple_attempt_target(Wrestler *w) {
     if (w->anim_frame < w->anim_player[ap::HitStart])  // +0x360 window start
@@ -1338,7 +1338,7 @@ s8 grapple_attempt_target(Wrestler *w) {
     s8 targets[4];  // sp+100: hit_candidates fills four entries (-1 when unused)
     hit_candidates(w, 0, targets);
     s16 i;  // sp+96
-    if (w->flags78 & flags78::Grab) {  // catch runner
+    if (w->grapple_flags & grapple_flags::Grab) {  // catch runner
         i = 0;
         if (targets[i] == -1)
             return -1;
@@ -1374,7 +1374,7 @@ s8 grapple_attempt_target(Wrestler *w) {
             point_a = w->joints[15];  // joint 17
             point_b = w->joints[17];  // joint 19
             reach = 45.0f;
-        } else if (w->flags78 & flags78::FromApron) {  // apron reach
+        } else if (w->grapple_flags & grapple_flags::FromApron) {  // apron reach
             point_a = w->joints[15];  // joint 17
             point_b = w->joints[15];  // joint 17 again
             reach = 30.0f;
@@ -1408,7 +1408,7 @@ s8 grapple_attempt_target(Wrestler *w) {
 // returns an s16; KnockedDown with hit_flags 0x4000 (stagger) gives 11 (no such case in Revenge).
 // State: class.
 // - 1, 22, 23: 1.
-// - 3 (run): not whipped (flags86 0x20) 2; whipped, itself 5, else to a corner (flags86 0x08) 14, else 5.
+// - 3 (run): not whipped (run_flags 0x20) 2; whipped, itself 5, else to a corner (run_flags 0x08) 14, else 5.
 // - 4: whipped 5, else 0.
 // - 7, 21, 26-28, 30-34: 6. 29: step 2+ 6.
 // - 9: steps 3, 4, 7 17. 11: 19. 19: 14.
@@ -1424,10 +1424,10 @@ s16 ai_situation(Wrestler *w, Wrestler *self) {
         situation = 1;
         break;
     case state::Running:  // 3
-        if (w->flags86 & flags86::Whipped) {  // whipped
+        if (w->run_flags & run_flags::Whipped) {  // whipped
             if (w->slot == self->slot)
                 situation = 5;
-            else if (w->flags86 & flags86::ToCorner)  // to a corner
+            else if (w->run_flags & run_flags::ToCorner)  // to a corner
                 situation = 14;
             else
                 situation = 5;
@@ -1436,7 +1436,7 @@ s16 ai_situation(Wrestler *w, Wrestler *self) {
         }
         break;
     case state::RunningRopeRebound:  // 4
-        if (w->flags86 & flags86::Whipped)  // whipped
+        if (w->run_flags & run_flags::Whipped)  // whipped
             situation = 5;
         break;
     case state::RunningShoulderBlock: case state::CornerReboundStrike: case state::ApronStrikeIntoRing:
@@ -1730,10 +1730,10 @@ void ai_vs_floor() {
         return;
     }
     // attrs points at the wrestler's header in RDRAM; +0x1C is its traits word.
-    if (mem_u32(g_ai_self->attrs + 0x1C) & 0x300) {
+    if (mem_u32(g_ai_self->attrs + offsetof(WrestlerAttrs, traits)) & 0x300) {
         if (g_ai_cur_block->opp_class == 9 && g_ai_cur_block->opp_escape_p >= 61 && chance_check(200) != 0) {
             f32 limit;
-            if (mem_u32(g_ai_self->attrs + 0x1C) & 0x100)
+            if (mem_u32(g_ai_self->attrs + offsetof(WrestlerAttrs, traits)) & 0x100)
                 limit = 280.0f;
             else
                 limit = 490.0f;
@@ -1744,7 +1744,7 @@ void ai_vs_floor() {
         }
         if (g_ai_cur_block->opp_class == 1 && chance_check(50) != 0) {
             f32 limit;
-            if (mem_u32(g_ai_self->attrs + 0x1C) & 0x100)
+            if (mem_u32(g_ai_self->attrs + offsetof(WrestlerAttrs, traits)) & 0x100)
                 limit = 280.0f;
             else
                 limit = 490.0f;
@@ -1949,10 +1949,10 @@ void nullsub_19() {
 }
 
 // N64 0x800B6968: CPU AI against a grappling opponent: a mode from a table by the distance; close in, with a
-// chance of skill x 1.3, table 0x800E7730 when the opponent is in state 0x3D with flags78 0x2.
+// chance of skill x 1.3, table 0x800E7730 when the opponent is in state 0x3D with grapple_flags 0x2.
 // Revenge: ai_vs_grappler (0x800AB560). No difference found beyond the tables and numbers.
 // - Distance over 200: table 0x800E76BC; over 160: 0x800E76E0.
-// - Else the chance (skill x 1.3 in f64, truncated), then state 0x3D: flags78 0x2 -> 0x800E7730, else
+// - Else the chance (skill x 1.3 in f64, truncated), then state 0x3D: grapple_flags 0x2 -> 0x800E7730, else
 //   0x800E7718; no chance or another state: 0x800E7718.
 void ai_vs_grappler() {
     if (200.0 < (f64)g_ai_cur_block->dist_p) {
@@ -1965,7 +1965,7 @@ void ai_vs_grappler() {
     }
     // 1.3 is the f64 at 0x800E8558; cvt.w.d with the rounding mode set to truncate.
     if (chance_check((s16)(s32)((f64)g_ai_cur_block->skill * 1.3)) != 0 && g_ai_opp->state == state::GrappleAttempt) {
-        if (g_ai_opp->flags78 & flags78::Strong)  // strong grapple
+        if (g_ai_opp->grapple_flags & grapple_flags::Strong)  // strong grapple
             ai_pick_mode_weighted(0x800E7730);
         else
             ai_pick_mode_weighted(0x800E7718);

@@ -10,7 +10,7 @@ namespace nm {
 
 namespace {
 
-enum { WALL_NORMAL = 0x18, WALL_DIRS = 0x26, WALL_NEXT = 0x2C };
+enum { WALL_NORMAL = offsetof(Wall, normal), WALL_DIRS = offsetof(Wall, dirs), WALL_NEXT = offsetof(Wall, next) };
 
 Vec3 wall_normal(u32 wall) {
     Vec3 n = {mem_f32(wall + WALL_NORMAL), mem_f32(wall + WALL_NORMAL + 4), mem_f32(wall + WALL_NORMAL + 8)};
@@ -76,7 +76,7 @@ s32 quad_contains_point(u32 wall, const Vec3 *point) {
 }
 
 // N64 0x8012D58C: whether a move from the wrestler crosses an arena wall.
-// - The start: point_120 at pos.y + 10; on the apron pos at y + 10, and with flags8a 0x800
+// - The start: point_120 at pos.y + 10; on the apron pos at y + 10, and with pose_flags 0x800
 //   point_120's x on ring sides 0 / 2 and its z on 1 / 3.
 // - The walls: the per-state set (bounds_override) or the place's (as keep_in_bounds).
 // - The first wall crossed (segment_hit kind 0, groups in order) goes into zone_info and zone_info2.
@@ -86,7 +86,7 @@ u16 move_hits_segment(Wrestler *w, const Vec3 *move) {
     if (w->location & location::OnApron) {
         start = w->pos;
         start.y = (f32)((f64)start.y + 10.0);
-        if (w->flags8a & flags8a::ApronLine) {
+        if (w->pose_flags & pose_flags::ApronLine) {
             if (w->ring_zone == ring_side::Far || w->ring_zone == ring_side::Near)
                 start.x = w->point_120.x;
             else if (w->ring_zone == ring_side::Right || w->ring_zone == ring_side::Left)
@@ -234,12 +234,12 @@ s32 sphere_touches_wall(u32 wall, const Vec3 *center, f32 radius, f32 *depth) {
 // none (the mask does not limit that push).
 // - other / other2: wrestlers moved by the same push.
 // - scale: the push is divided by it.
-// - until: an animation player whose byte 0x11 limits when `other` moves.
+// - until: an animation player whose pair_free_frame limits when `other` moves.
 // - pts3 / pt: points pushed too.
 // - mask: the directions allowed to push (0: all).
 // - joints: bit k includes joint k in the bounding box (bit 1: point_120 +-30).
 // - apply: 0 only measures.
-u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const u8 *until, Vec3 *pts3, Vec3 *pt,
+u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const AnimPlayer *until, Vec3 *pts3, Vec3 *pt,
                    u16 mask, u32 joints, s32 apply) {
     if (!(g_match_flags[0] & match_flags0::BoundsOn))
         return 0;
@@ -250,7 +250,7 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         center = w->pos;
         center.y = (f32)((f64)center.y + 10.0);
         radius = 30.0f;
-        if (w->flags8a & flags8a::ApronLine) {
+        if (w->pose_flags & pose_flags::ApronLine) {
             switch (w->ring_zone) {
             case ring_side::Far: case ring_side::Near: center.x = w->point_120.x; break;
             case ring_side::Right: case ring_side::Left: center.z = w->point_120.z; break;
@@ -383,7 +383,7 @@ u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         }
         push.y = push.y / scale;
         wrestler_translate(w, &push);
-        if (!(until && until[AP_PAIR_FRAME] < w->anim_frame)) {
+        if (!(until && until->pair_free_frame < w->anim_frame)) {
             if (other)
                 wrestler_translate(other, &push);
             if (other2)
@@ -576,7 +576,7 @@ void move_step_collide(Wrestler *w, Contact entries[11]) {
     for (s32 i = 10; i >= 0; i--)
         entries[i].slot = -1;
     Body *self = &entries[10].body;
-    if ((w->flags80 & flags80::Down) || (w->flags8a & flags8a::InMove) || (w->location & location::CageWall)) {
+    if ((w->action_flags & action_flags::Down) || (w->pose_flags & pose_flags::InMove) || (w->location & location::CageWall)) {
         lying_body_axis(w, self);
     } else {
         self->ry = 0.0f;
@@ -597,12 +597,12 @@ void move_step_collide(Wrestler *w, Contact entries[11]) {
             continue;
         if (!(w->location & o->location & location::AnyPlace) && !((w->location | o->location) & location::BetweenPlaces))
             continue;
-        if (o->flags8a & flags8a::Airborne)
+        if (o->pose_flags & pose_flags::Airborne)
             continue;
         if ((o->location & location::CageWall) && o->joint_zone != w->ring_zone)
             continue;
         Contact *entry = &entries[n];
-        if ((o->flags80 & flags80::Down) || (o->flags8a & flags8a::InMove) || (o->location & location::CageWall)) {
+        if ((o->action_flags & action_flags::Down) || (o->pose_flags & pose_flags::InMove) || (o->location & location::CageWall)) {
             lying_body_axis(o, &entry->body);
         } else {
             entry->body.rx = 33.0f;
@@ -678,9 +678,9 @@ s32 wrestler_push_apart(Wrestler *w, Wrestler *other, f32 scale, u32 mask, s32 e
         f32 overlap = -1.0f;
         if (contacts[i].slot < 4) {
             o = &g_wrestlers[contacts[i].slot];
-            if (o->flags80 & flags80::Down)
+            if (o->action_flags & action_flags::Down)
                 reach = (f32)((f64)reach + 20.0);
-            else if (((o->flags8a & flags8a::InMove) || (o->location & location::CageWall)) && !(o->flags8a & flags8a::Sliding) && pose_lying(o))
+            else if (((o->pose_flags & pose_flags::InMove) || (o->location & location::CageWall)) && !(o->pose_flags & pose_flags::Sliding) && pose_lying(o))
                 reach = (f32)((f64)reach + 20.0);
         }
         if (contacts[i].dist <= reach)
@@ -712,7 +712,7 @@ s32 wrestler_push_apart(Wrestler *w, Wrestler *other, f32 scale, u32 mask, s32 e
                 s32 push_angle =
                     abs_i(angle_diff(w->facing, contacts[i].angle)) < 512 ? w->facing : contacts[i].angle;
                 if (mode == 2) {
-                    if (contacts[i].slot < 4 && (o->flags_e9 & flags_e9::Legal))
+                    if (contacts[i].slot < 4 && (o->role_flags & role_flags::Legal))
                         push_angle = contacts[i].angle;
                     else
                         push_angle = angle_add(contacts[i].angle, -512);
@@ -824,13 +824,13 @@ u16 wall_push_mask(const Vec3 *normal) {
 s32 wrestler_move_step_b(Wrestler *w, u16 mask, f32 scale) { return wrestler_push_apart(w, nullptr, scale, mask, -1, 1); }
 
 // N64 0x8012C420: wrestler_push_apart (mode 1) for w against `other`, with mask's low half.
-// - Up to the animation's pair frame (anim_player[AP_PAIR_FRAME], +0x2F9): `other` is excluded from
+// - Up to the animation's pair frame (anim_player.pair_free_frame): `other` is excluded from
 //   the push-out but moved with w.
 // - After it: the push-out runs alone (other null, no exclusion).
 // No caller found.
 s32 wrestler_push_apart_window(Wrestler *w, Wrestler *other, f32 scale, u32 mask) {
     s32 exclude;
-    if (w->anim_player[AP_PAIR_FRAME] < w->anim_frame) {
+    if (w->anim_player.pair_free_frame < w->anim_frame) {
         other = nullptr;
         exclude = -1;
     } else {

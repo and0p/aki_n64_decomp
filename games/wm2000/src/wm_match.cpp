@@ -420,7 +420,7 @@ void pause_cursor_800E2320(u32 *dl, s16 at) {
 // - Type 0x20000: clears entrants 3 / 4 and the count-out option.
 // - Copies the four entrants (0x8009B0C0 words) to A_SLOT_ROSTER.
 // - Loads files 940, 942 and 944-949, then the wrestlers.
-// - Sets each slot's flags_e9 / flags_f1: for type 0x100 without 0x20000, slots 2 and 3 get 1 when the
+// - Sets each slot's role_flags / entrant_flags: for type 0x100 without 0x20000, slots 2 and 3 get 1 when the
 //   roster id matches the s16 at A_ATTRS + 0x2E + 60 x (slot & 1), else 2 / 2.
 // - Copies A_SLOT_PAD_IN to 0x8016F160 as halfwords.
 // No Mercy: match_load (0x80113E30).
@@ -465,18 +465,18 @@ void match_load() {
     match_load_wrestlers();
     for (s16 i = 0; i < 4; i++) {
         Wrestler *w = &g_wrestlers[i];
-        w->flags_e9 = 0;
-        w->flags_f1 = 0;
+        w->role_flags = 0;
+        w->entrant_flags = 0;
         if ((g_match_type & (match_type::Singles | match_type::Cage)) != match_type::Singles)
             continue;
         if (i < 2)
             continue;
         // ? A_ATTRS + 0x2E with a 60-byte stride by (slot & 1): taken as the asm reads it.
         if (mem_s16(A_ATTRS + 0x2E + 60 * (i & 1)) == mem_s16(A_SLOT_ROSTER + 2 * i)) {
-            w->flags_e9 = flags_e9::RingsideAlly;
+            w->role_flags = role_flags::RingsideAlly;
         } else {
-            w->flags_e9 = flags_e9::RunIn;
-            w->flags_f1 = flags_f1::FreshRunIn;
+            w->role_flags = role_flags::RunIn;
+            w->entrant_flags = entrant_flags::FreshRunIn;
         }
     }
     u32 pad0 = mem_u32(A_SLOT_PAD_IN);

@@ -195,7 +195,7 @@ instructions lined up). The result is in `games/vpw2/symbols/types.h`:
   `0x8016C450`. 103 fields have a No Mercy name; 509 bytes are still unknown. The order is not
   No Mercy's: the slot (+0x00), the animation words (+0x1A to +0x1E), the state (+0x20, 16-bit)
   and the step (+0x22) come first. Position is +0xA8, facing +0xB4, the pair flags +0x2BA.
-- **No Mercy's `location` and most of its `flags80` are one word here** (+0x5C), with different
+- **No Mercy's `location` and most of its `action_flags` are one word here** (+0x5C), with different
   bit values. Masks must be read from this game's code, not carried over.
 - **The handler context** is No Mercy's with the record pointers 16 bytes later (own record
   +0x3C, opponent +0x40).

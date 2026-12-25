@@ -349,7 +349,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800C3C6C
 name = "grapple_anim_attacker"
-desc = "Starts the attacker's grapple-lock pose by its flags78 (front 2936, rear 2940, corner 2944, defender on apron 2948, attacker on apron 2952, test of strength 2957, mutual 2934): sets the per-slot facing to turn to and turn frames, slides to the lock offset from the opponent, and sets turn_step."
+desc = "Starts the attacker's grapple-lock pose by its grapple_flags (front 2936, rear 2940, corner 2944, defender on apron 2948, attacker on apron 2952, test of strength 2957, mutual 2934): sets the per-slot facing to turn to and turn frames, slides to the lock offset from the opponent, and sets turn_step."
 status = "likely"
 pair = { game = "revenge", addr = 0x800CD990, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 proto = "void grapple_anim_attacker(Wrestler *w, Wrestler *o)"
@@ -375,7 +375,7 @@ name = "grapple_timer"
 desc = "The grapple's input window: counts the wrestler's count_timer down and returns 1 with a move input (A/B/C-down; from behind A/B, plus L/R in tag and elimination matches) or the finisher call, 2 after playing the break animation when it runs out, else 0. No return 3 and no move_allowed tests, unlike Revenge."
 status = "likely"
 pair = { game = "revenge", addr = 0x800CDF40, method = "decompiled against it (games/worldtour/src/wt_ladder.cpp)", status = "likely" }
-proto = "s32 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
+proto = "s32 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 stick_pushed, u32 out)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_ladder.cpp"
 decompiled = "full"

@@ -313,7 +313,7 @@ void object_model_update(s32 obj, s32 holder, s32 type, void *io) {
 // No Mercy: weapon_pick_type (0x80140694).
 s32 weapon_pick_type(Wrestler *w, s32 flags) {
     // w->attrs holds the N64 address of the wrestler's attribute record.
-    if ((flags & 0x4) && !(mem_u32(w->attrs + 0x38) & 0xC0))  // (the low word's mask is 0)
+    if ((flags & 0x4) && !(mem_u32(w->attrs + offsetof(WrestlerAttrs, traits_hi)) & 0xC0))  // (the low word's mask is 0)
         return 0;
     s8 obj = object_free_slot();
     if (obj == -1)
@@ -323,7 +323,7 @@ s32 weapon_pick_type(Wrestler *w, s32 flags) {
     mem_w8(A_HELD_OBJECT + (u32)(s32)(s8)w->slot, (u8)obj);
     s32 type;
     if (flags & 0x4) {
-        type = (mem_u32(w->attrs + 0x38) & 0x40) ? 4 : 6;
+        type = (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits_hi)) & 0x40) ? 4 : 6;
     } else if (w->roster_id == 1795) {  // +0x02: the roster id
         type = 0;
     } else {
@@ -401,12 +401,12 @@ void weapon_release(Wrestler *w) {
 //   if the roll won, and runs back in, shown again below z 1250 and running (state 3) below z 1210.
 // - Every frame: flags_hi 0x10 (busy).
 // - Step 0: count_timer 0, model hidden, move_stat_count(opponent, 85), move_use_count(opponent).
-// - Step 1: anim 3694 (mode 1), move by step_vec; the first press (state_counter 0x01 clear) rolls chance_roll
-//   (self, null, 3): a win sets state_counter 0x02; the press sets 0x01. count_timer 30: a won roll whose
+// - Step 1: anim 3694 (mode 1), move by step_vec; the first press (scratch_flags 0x01 clear) rolls chance_roll
+//   (self, null, 3): a win sets scratch_flags 0x02; the press sets 0x01. count_timer 30: a won roll whose
 //   weapon_pick_type(self, 2) returns 0 loses 0x02; then dir 2, pos.x 0, facing from 0x800E3C98, step_vec from
 //   walk_speed(self, null, 2) along the facing; step 2.
 // - Step 2: the base animation 10 (mode 1), move by step_vec; z below 1250: model shown; z below 1210: with
-//   0x02, flags86 0x24 cleared and 0x03 set; state 3 (run) at step 2, flags_lo 0x01000000 cleared.
+//   0x02, run_flags 0x24 cleared and 0x03 set; state 3 (run) at step 2, flags_lo 0x01000000 cleared.
 void state_8D_fetch_weapon_off_screen() {
     Wrestler *w = g_cur_wrestler;
     w->flags_hi |= flags_hi::Busy;
@@ -423,19 +423,19 @@ void state_8D_fetch_weapon_off_screen() {
         wrestler_set_anim(g_cur_wrestler, 3694, 1);
         wrestler_translate(g_cur_wrestler, &g_cur_wrestler->step_vec);
         w = g_cur_wrestler;
-        // state_counter is used as flags here: 0x01 the press is spent, 0x02 the weapon roll won
-        if (!(w->state_counter & 1) && (g_cur_pressed & (btn::A | btn::B | btn::L | btn::R))) {
+        // scratch_flags is used as flags here: 0x01 the press is spent, 0x02 the weapon roll won
+        if (!(w->scratch_flags & 1) && (g_cur_pressed & (btn::A | btn::B | btn::L | btn::R))) {
             if ((u8)chance_roll(w, nullptr, 3) != 0)
-                g_cur_wrestler->state_counter |= 2;
-            g_cur_wrestler->state_counter |= 1;
+                g_cur_wrestler->scratch_flags |= 2;
+            g_cur_wrestler->scratch_flags |= 1;
             w = g_cur_wrestler;
         }
         w->count_timer++;
         if ((s16)w->count_timer < 30)
             return;
-        if (w->state_counter & 2) {
+        if (w->scratch_flags & 2) {
             if ((u8)weapon_pick_type(w, 2) == 0)
-                g_cur_wrestler->state_counter &= 0xFFFD;
+                g_cur_wrestler->scratch_flags &= 0xFFFD;
         }
         w = g_cur_wrestler;
         w->dir = ring_side::Near;
@@ -456,9 +456,9 @@ void state_8D_fetch_weapon_off_screen() {
         w = g_cur_wrestler;
         if (!((f64)w->pos.z < 1210.0))
             return;
-        if (w->state_counter & 2)
-            w->flags86 = (u16)((w->flags86 & (u16)~(flags86::AtOpponent | flags86::Whipped)) |
-                               (flags86::Directed | flags86::ToSide));
+        if (w->scratch_flags & 2)
+            w->run_flags = (u16)((w->run_flags & (u16)~(run_flags::AtOpponent | run_flags::Whipped)) |
+                               (run_flags::Directed | run_flags::ToSide));
         wrestler_set_state_now(g_cur_wrestler, state::Running);
         w = g_cur_wrestler;
         w->state_step = 2;

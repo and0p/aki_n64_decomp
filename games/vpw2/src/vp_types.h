@@ -29,11 +29,73 @@ static_assert(offsetof(Vec4, y) == 0x4, "Vec4.y");
 static_assert(offsetof(Vec4, z) == 0x8, "Vec4.z");
 static_assert(offsetof(Vec4, w) == 0xC, "Vec4.w");
 
+struct WrestlerAttrs {
+    s8 speed;  // +0x00: "Speed": 1 slow, 2 normal, 3 fast (walk_speed)
+    s8 move_variant;  // +0x01: "Way of reversing grapples": row of the move variants (move_anim_offset): 0 heavy, 1 martial arts, 2 light, 3-5 others
+    s8 bleed_tendency;  // +0x02: "Bleeding": 0 never, 1 rarely, 2 normal, 3 often (chance_roll kind 4)
+    s8 regen;  // +0x03: "Recovery Rate": 2 slow, 4 normal, 6 fast: health regained every 60 frames (health_regen)
+    s8 regen_bled;  // +0x04: the same every 90 frames once it has bled; the editor stores half of regen
+    s8 bled_spirit;  // +0x05: "Reaction to blood": what bleeding does to its spirit (apply_damage)
+    s8 weapon_luck;  // +0x06: "Weapons use": finding a crowd weapon, 1 in (4 - this), 0 never (chance_roll kind 11); AI tables too
+    s8 tko_save;  // +0x07: "Recovering from a knockdown": 1 weak, 2 normal, 3 strong (0x801536AC)
+    s8 own_weapon;  // +0x08: "Enter with weapon": the weapon it brings to the ring, 0 none (weapon_pick_type with how 0x04)
+    s8 special_weapon;  // +0x09: "Specific weapon": the crowd weapon it finds 80% of the time, 0 none (weapon_pick_type)
+    s8 attack[5];  // +0x0A: "Offensive Strength": head, body, arms, legs, flying (apply_damage)
+    s8 defence[5];  // +0x0F: "Defensive Strength", the same five (apply_damage)
+    s8 dive_reach;  // +0x14: "Jumping Distance": 0 shortest to 4 longest (A_BUILD_SCALES: dive_aim)
+    s8 weight_class;  // +0x15: thirds of it are compared (chance_roll, the CPU's size class); stored, not worked out from the weight as in No Mercy
+    s8 hold_skill;  // +0x16: "Submission Skills": 0 expert, 1 normal, 2 novice (apply_damage's hold table 0x801535C4)
+    u8 school;  // +0x17: 0 pro wrestling, 1 martial arts, 2 indie (label "Stance"); no reader found
+    s8 ai_type;  // +0x18: "Type" of CPU play: 0 power, 1 technique, 2 flying, 3 rough, 4 single-minded, 5 strikes
+    u8 ai_standing_list[2];  // +0x19: "Attack to stand", early / final stage (opponent at 100+ health / below): 0 strikes, 1 grapples, 2 flying
+    u8 _pad1B;  // +0x1B: not unpacked
+    s16 finisher;  // +0x1C: "Finish to stand": its finishing move on a standing opponent, 0 none
+    u8 ai_down_list[2];  // +0x1E: "Attack to down", early / final stage: 0 strikes, 1 ground moves, 2 flying, 3 pull it up
+    s16 finisher2;  // +0x20: "Finish to down": its finishing move on a downed opponent, 0 none
+    u8 ai_traits[6];  // +0x22: CPU levels: attacking, vs strikes, vs grapples, balance, ring out, appeal (values: No Mercy damage_and_spirit.md)
+    s16 rivals[3];  // +0x28: "Run-in wrestler 1" to 3: roster ids, 0 none; no reader found in the match
+    s16 partner_id;  // +0x2E: "Second": the roster id that comes to the ring with it (match_load: slots 2 / 3)
+    u32 traits;  // +0x30: enum trait: style, stance, weight, ring entry, whips, dodges ...
+    u32 has_move_a;  // +0x34: which special moves its set has (moveset_unpack), tested by the AI and the inputs
+    u16 has_move_b;  // +0x38: the same from the second table
+    u8 _pad3A[2];  // +0x3A: not unpacked
+};
+static_assert(sizeof(WrestlerAttrs) == 0x3C, "WrestlerAttrs size");
+static_assert(offsetof(WrestlerAttrs, speed) == 0x0, "WrestlerAttrs.speed");
+static_assert(offsetof(WrestlerAttrs, move_variant) == 0x1, "WrestlerAttrs.move_variant");
+static_assert(offsetof(WrestlerAttrs, bleed_tendency) == 0x2, "WrestlerAttrs.bleed_tendency");
+static_assert(offsetof(WrestlerAttrs, regen) == 0x3, "WrestlerAttrs.regen");
+static_assert(offsetof(WrestlerAttrs, regen_bled) == 0x4, "WrestlerAttrs.regen_bled");
+static_assert(offsetof(WrestlerAttrs, bled_spirit) == 0x5, "WrestlerAttrs.bled_spirit");
+static_assert(offsetof(WrestlerAttrs, weapon_luck) == 0x6, "WrestlerAttrs.weapon_luck");
+static_assert(offsetof(WrestlerAttrs, tko_save) == 0x7, "WrestlerAttrs.tko_save");
+static_assert(offsetof(WrestlerAttrs, own_weapon) == 0x8, "WrestlerAttrs.own_weapon");
+static_assert(offsetof(WrestlerAttrs, special_weapon) == 0x9, "WrestlerAttrs.special_weapon");
+static_assert(offsetof(WrestlerAttrs, attack) == 0xA, "WrestlerAttrs.attack");
+static_assert(offsetof(WrestlerAttrs, defence) == 0xF, "WrestlerAttrs.defence");
+static_assert(offsetof(WrestlerAttrs, dive_reach) == 0x14, "WrestlerAttrs.dive_reach");
+static_assert(offsetof(WrestlerAttrs, weight_class) == 0x15, "WrestlerAttrs.weight_class");
+static_assert(offsetof(WrestlerAttrs, hold_skill) == 0x16, "WrestlerAttrs.hold_skill");
+static_assert(offsetof(WrestlerAttrs, school) == 0x17, "WrestlerAttrs.school");
+static_assert(offsetof(WrestlerAttrs, ai_type) == 0x18, "WrestlerAttrs.ai_type");
+static_assert(offsetof(WrestlerAttrs, ai_standing_list) == 0x19, "WrestlerAttrs.ai_standing_list");
+static_assert(offsetof(WrestlerAttrs, _pad1B) == 0x1B, "WrestlerAttrs._pad1B");
+static_assert(offsetof(WrestlerAttrs, finisher) == 0x1C, "WrestlerAttrs.finisher");
+static_assert(offsetof(WrestlerAttrs, ai_down_list) == 0x1E, "WrestlerAttrs.ai_down_list");
+static_assert(offsetof(WrestlerAttrs, finisher2) == 0x20, "WrestlerAttrs.finisher2");
+static_assert(offsetof(WrestlerAttrs, ai_traits) == 0x22, "WrestlerAttrs.ai_traits");
+static_assert(offsetof(WrestlerAttrs, rivals) == 0x28, "WrestlerAttrs.rivals");
+static_assert(offsetof(WrestlerAttrs, partner_id) == 0x2E, "WrestlerAttrs.partner_id");
+static_assert(offsetof(WrestlerAttrs, traits) == 0x30, "WrestlerAttrs.traits");
+static_assert(offsetof(WrestlerAttrs, has_move_a) == 0x34, "WrestlerAttrs.has_move_a");
+static_assert(offsetof(WrestlerAttrs, has_move_b) == 0x38, "WrestlerAttrs.has_move_b");
+static_assert(offsetof(WrestlerAttrs, _pad3A) == 0x3A, "WrestlerAttrs._pad3A");
+
 struct Wrestler {
     s16 slot;  // +0x00: No Mercy's slot (+0x9E there); 61 of 61 votes
-    u8 _unk02[2];
+    u8 _pad02[2];  // alignment padding
     s32 pair_other;  // +0x04: No Mercy's pair_other (+0x0 there); 5 of 5 votes
-    s32 slot_d;  // +0x08: No Mercy's slot_d (+0x4 there); 5 of 5 votes
+    s32 third_slot;  // +0x08: No Mercy's third_slot (+0x4 there); 5 of 5 votes
     s32 opponent;  // +0x0C: No Mercy's opponent (+0x8 there); 17 of 17 votes
     s32 partner;  // +0x10: No Mercy's partner (+0xC there); 6 of 6 votes
     s32 runner_slot;  // +0x14: No Mercy's leap_over_slot (+0x10 there); 6 of 6 votes
@@ -51,38 +113,38 @@ struct Wrestler {
     u16 count_timer;  // +0x2E: No Mercy's count_timer (+0xB2 there); 51 of 51 votes
     s16 escape;  // +0x30: No Mercy's escape (+0xB4 there); 40 of 40 votes
     s16 rebound_count;  // +0x32: No Mercy's rebound_count (+0xB6 there); 2 of 2 votes
-    s16 run_timer;  // +0x34: No Mercy's run_timer (+0xB8 there); 2 of 2 votes
+    s16 hop_overs;  // +0x34: No Mercy's hop_overs (+0xB8 there); 2 of 2 votes
     s16 pin_count;
-    s16 run_counter;  // +0x38: No Mercy's run_counter (+0xBC there); 7 of 7 votes
+    s16 rebounds_left;  // +0x38: No Mercy's rebounds_left (+0xBC there); 7 of 7 votes
     s16 last_damage;  // +0x3A: No Mercy's last_damage (+0xBE there); 2 of 2 votes
     s16 hit_flash_timer;  // +0x3C: No Mercy's hit_flash_timer (+0xC0 there); 4 of 4 votes
-    u8 _unk3E[2];
+    u8 _pad3E[2];  // alignment padding
     u32 pickup_anims;  // +0x40: No Mercy's pickup_anims (+0xC4 there); 11 of 11 votes
     s16 regen_timer;  // +0x44: No Mercy's regen_timer (+0xC8 there); 4 of 4 votes
-    u8 _unk46[2];
+    u8 _pad46[2];  // alignment padding
     u32 strike_flags;  // +0x48: No Mercy's strike_flags (+0x70 there); 6 of 6 votes
     u32 hit_flags;  // +0x4C: No Mercy's hit_flags (+0x74 there); 30 of 30 votes
-    u32 flags78;  // +0x50: No Mercy's flags78 (+0x78 there); 100 of 102 votes
+    u32 grapple_flags;  // +0x50: No Mercy's grapple_flags (+0x78 there); 100 of 102 votes
     u32 counter_bits;  // +0x54: No Mercy's counter_bits (+0x7C there); 7 of 7 votes
-    u16 state_counter;
-    u16 flags86;  // +0x5A: No Mercy's flags86 (+0x86 there); 34 of 34 votes
-    u16 flags5c;
-    u16 flags88;  // +0x5E: No Mercy's flags88 (+0x88 there); 20 of 20 votes
-    u16 flags8a;  // +0x60: No Mercy's flags8a (+0x8A there); 133 of 134 votes
-    u16 flags8c;  // +0x62: No Mercy's flags8c (+0x8C there); 28 of 29 votes
+    u16 scratch_flags;
+    u16 run_flags;  // +0x5A: No Mercy's run_flags (+0x86 there); 34 of 34 votes
+    u16 place_action_flags;
+    u16 update_flags;  // +0x5E: No Mercy's update_flags (+0x88 there); 20 of 20 votes
+    u16 pose_flags;  // +0x60: No Mercy's pose_flags (+0x8A there); 133 of 134 votes
+    u16 misc_flags;  // +0x62: No Mercy's misc_flags (+0x8C there); 28 of 29 votes
     u16 saved_end_flags;
     u16 tko_flags;
     u16 end_flags;  // +0x68: No Mercy's end_flags (+0x94 there); 24 of 24 votes
-    u8 flags_e9;  // +0x6A: No Mercy's flags_e9 (+0xE9 there); 42 of 43 votes
-    u8 flags_ea;  // +0x6B: No Mercy's flags_ea (+0xEA there); 15 of 15 votes
+    u8 role_flags;  // +0x6A: No Mercy's role_flags (+0xE9 there); 42 of 43 votes
+    u8 dive_flags;  // +0x6B: No Mercy's dive_flags (+0xEA there); 15 of 15 votes
     u8 ground_side;  // +0x6C: No Mercy's ground_side (+0xEB there); 14 of 14 votes
     u8 frame_flags;  // +0x6D: No Mercy's frame_flags (+0xEC there); 19 of 19 votes
     u8 press_kind;  // +0x6E: No Mercy's press_kind (+0xED there); 8 of 8 votes
-    u8 flags_ee;  // +0x6F: No Mercy's flags_ee (+0xEE there); 27 of 27 votes
-    u8 flags_ef;
-    u8 flags_f0;  // +0x71: No Mercy's flags_f0 (+0xF0 there); 36 of 36 votes
-    u8 flags_72;
-    u8 flags_f1;  // +0x73: No Mercy's flags_f1 (+0xF1 there); 5 of 5 votes
+    u8 meter_flags;  // +0x6F: No Mercy's meter_flags (+0xEE there); 27 of 27 votes
+    u8 weapon_flags;
+    u8 reversal_flags;  // +0x71: No Mercy's reversal_flags (+0xF0 there); 36 of 36 votes
+    u8 hold_flags;
+    u8 entrant_flags;  // +0x73: No Mercy's entrant_flags (+0xF1 there); 5 of 5 votes
     u8 tag_place_flags;  // +0x74: No Mercy's tag_place_flags (+0xF2 there); 5 of 5 votes
     u8 bonus_flags;  // +0x75: No Mercy's bonus_flags (+0xF3 there); 2 of 2 votes
     u8 act_flags;  // +0x76: No Mercy's act_flags (+0xF4 there); 8 of 8 votes
@@ -94,7 +156,7 @@ struct Wrestler {
     u8 weakest_region;  // +0x7C: No Mercy's weakest_region (+0xE7 there); 4 of 4 votes
     u8 team_member;
     u8 team_end;
-    u8 _unk7F[1];
+    u8 _pad7F;  // alignment padding
     s16 down_damage;
     s16 ring_zone;  // +0x82: No Mercy's ring_zone (+0x60 there) (s32 there); 23 of 23 votes
     s16 dir;  // +0x84: No Mercy's dir (+0xCC there); 75 of 75 votes
@@ -102,22 +164,22 @@ struct Wrestler {
     s16 aux_timer;
     s16 slide_frames;  // +0x8A: No Mercy's slide_frames (+0xD2 there); 4 of 4 votes
     s16 ground_blow_count;
-    s16 move_link;  // +0x8E: No Mercy's move_link (+0xD6 there); 2 of 2 votes
+    s16 fall_move;  // +0x8E: No Mercy's fall_move (+0xD6 there); 2 of 2 votes
     s16 ally_id;
     s16 run_target;
     s16 tag_state;  // +0x94: No Mercy's tag_state (+0xDC there); 3 of 3 votes
     s16 tag_health;
-    u8 _unk98[4];
+    u8 _unk98[4];  // +0x98: no access found
     s32 run_dir_copy;  // +0x9C: No Mercy's run_dir_copy (+0x28 there); 2 of 2 votes
     s32 lockup_facing;  // +0xA0: No Mercy's lockup_facing (+0x2C there); 39 of 40 votes
     s32 wall_dirs;
     Vec3 pos;  // +0xA8: No Mercy's pos (+0xFC there); 29 of 30 votes
     s32 facing;  // +0xB4: No Mercy's facing (+0x10C there); 133 of 133 votes
-    u8 _unkB8[16];
+    Vec4 joint0;  // +0xB8: entry 0 of the list of 16-byte joint points (+0xB8 + 16 * joint); joints start at 1, so nothing writes it
     Vec3 point_120;  // +0xC8: No Mercy's point_120 (+0x120 there); 20 of 20 votes
     u32 point_120_w;
     Vec4 joints[18];
-    u8 _unk1F8[80];
+    u8 _unk1F8[80];  // +0x1F8: room for five more joints after 19; no access found
     u32 joint_pts2;
     Vec4 approach_pts[3];
     Vec3 step_vec;  // +0x27C: No Mercy's step_vec (+0x288 there); 20 of 20 votes
@@ -127,20 +189,20 @@ struct Wrestler {
     f32 approach_t;  // +0x29C: No Mercy's approach_t. where along the approach curve the walker is (0..1), ground_approach_plan (named 2026-12-09)
     f32 approach_dt;  // +0x2A0: No Mercy's approach_dt. the approach curve's step per frame, ground_approach_plan (named 2026-12-09)
     f32 region[5];
-    u8 partner_flags80;  // +0x2B8: No Mercy's partner_flags80 (+0x96 there) (u16 there); 5 of 5 votes. The partner's flags_72 byte: bits as flags_72 in vp_enums.h
-    u8 _unk2B9[1];
+    u8 partner_hold_flags;
+    u8 _pad2B9;  // alignment padding
     u16 state_flags;  // +0x2BA: No Mercy's state_flags (+0x9C there); 141 of 142 votes
     s32 pair_slot;  // +0x2BC: No Mercy's pair_slot (+0x30 there); 4 of 4 votes
     s32 pair_slot2;
     u32 attrs;  // +0x2C4: No Mercy's attrs (+0x2E4 there); 28 of 28 votes
     u8 anim_player[28];  // +0x2C8: No Mercy's anim_player (+0x2E8 there); 2 of 2 votes
     u8 move_slot;  // +0x2E4: No Mercy's move_slot (+0x304 there); 4 of 4 votes
-    u8 _unk2E5[1];
+    u8 _pad2E5;  // alignment padding
     s16 move_repeat;
     s16 move_num;  // +0x2E8: No Mercy's move_num (+0x308 there); 25 of 25 votes
     s16 move_anim;
     s16 move_record_id;
-    u8 _unk2EE[2];
+    u8 _pad2EE[2];  // alignment padding
     u32 move;  // +0x2F0: No Mercy's move (+0x310 there); 37 of 38 votes
     s32 damage_hist_pos;
     u32 damage_history;  // +0x2F8: No Mercy's damage_history (+0x344 there); 3 of 3 votes
@@ -153,9 +215,9 @@ struct Wrestler {
 };
 static_assert(sizeof(Wrestler) == 0x314, "Wrestler size");
 static_assert(offsetof(Wrestler, slot) == 0x0, "Wrestler.slot");
-static_assert(offsetof(Wrestler, _unk02) == 0x2, "Wrestler._unk02");
+static_assert(offsetof(Wrestler, _pad02) == 0x2, "Wrestler._pad02");
 static_assert(offsetof(Wrestler, pair_other) == 0x4, "Wrestler.pair_other");
-static_assert(offsetof(Wrestler, slot_d) == 0x8, "Wrestler.slot_d");
+static_assert(offsetof(Wrestler, third_slot) == 0x8, "Wrestler.third_slot");
 static_assert(offsetof(Wrestler, opponent) == 0xC, "Wrestler.opponent");
 static_assert(offsetof(Wrestler, partner) == 0x10, "Wrestler.partner");
 static_assert(offsetof(Wrestler, runner_slot) == 0x14, "Wrestler.runner_slot");
@@ -173,38 +235,38 @@ static_assert(offsetof(Wrestler, spirit_timer) == 0x2C, "Wrestler.spirit_timer")
 static_assert(offsetof(Wrestler, count_timer) == 0x2E, "Wrestler.count_timer");
 static_assert(offsetof(Wrestler, escape) == 0x30, "Wrestler.escape");
 static_assert(offsetof(Wrestler, rebound_count) == 0x32, "Wrestler.rebound_count");
-static_assert(offsetof(Wrestler, run_timer) == 0x34, "Wrestler.run_timer");
+static_assert(offsetof(Wrestler, hop_overs) == 0x34, "Wrestler.hop_overs");
 static_assert(offsetof(Wrestler, pin_count) == 0x36, "Wrestler.pin_count");
-static_assert(offsetof(Wrestler, run_counter) == 0x38, "Wrestler.run_counter");
+static_assert(offsetof(Wrestler, rebounds_left) == 0x38, "Wrestler.rebounds_left");
 static_assert(offsetof(Wrestler, last_damage) == 0x3A, "Wrestler.last_damage");
 static_assert(offsetof(Wrestler, hit_flash_timer) == 0x3C, "Wrestler.hit_flash_timer");
-static_assert(offsetof(Wrestler, _unk3E) == 0x3E, "Wrestler._unk3E");
+static_assert(offsetof(Wrestler, _pad3E) == 0x3E, "Wrestler._pad3E");
 static_assert(offsetof(Wrestler, pickup_anims) == 0x40, "Wrestler.pickup_anims");
 static_assert(offsetof(Wrestler, regen_timer) == 0x44, "Wrestler.regen_timer");
-static_assert(offsetof(Wrestler, _unk46) == 0x46, "Wrestler._unk46");
+static_assert(offsetof(Wrestler, _pad46) == 0x46, "Wrestler._pad46");
 static_assert(offsetof(Wrestler, strike_flags) == 0x48, "Wrestler.strike_flags");
 static_assert(offsetof(Wrestler, hit_flags) == 0x4C, "Wrestler.hit_flags");
-static_assert(offsetof(Wrestler, flags78) == 0x50, "Wrestler.flags78");
+static_assert(offsetof(Wrestler, grapple_flags) == 0x50, "Wrestler.grapple_flags");
 static_assert(offsetof(Wrestler, counter_bits) == 0x54, "Wrestler.counter_bits");
-static_assert(offsetof(Wrestler, state_counter) == 0x58, "Wrestler.state_counter");
-static_assert(offsetof(Wrestler, flags86) == 0x5A, "Wrestler.flags86");
-static_assert(offsetof(Wrestler, flags5c) == 0x5C, "Wrestler.flags5c");
-static_assert(offsetof(Wrestler, flags88) == 0x5E, "Wrestler.flags88");
-static_assert(offsetof(Wrestler, flags8a) == 0x60, "Wrestler.flags8a");
-static_assert(offsetof(Wrestler, flags8c) == 0x62, "Wrestler.flags8c");
+static_assert(offsetof(Wrestler, scratch_flags) == 0x58, "Wrestler.scratch_flags");
+static_assert(offsetof(Wrestler, run_flags) == 0x5A, "Wrestler.run_flags");
+static_assert(offsetof(Wrestler, place_action_flags) == 0x5C, "Wrestler.place_action_flags");
+static_assert(offsetof(Wrestler, update_flags) == 0x5E, "Wrestler.update_flags");
+static_assert(offsetof(Wrestler, pose_flags) == 0x60, "Wrestler.pose_flags");
+static_assert(offsetof(Wrestler, misc_flags) == 0x62, "Wrestler.misc_flags");
 static_assert(offsetof(Wrestler, saved_end_flags) == 0x64, "Wrestler.saved_end_flags");
 static_assert(offsetof(Wrestler, tko_flags) == 0x66, "Wrestler.tko_flags");
 static_assert(offsetof(Wrestler, end_flags) == 0x68, "Wrestler.end_flags");
-static_assert(offsetof(Wrestler, flags_e9) == 0x6A, "Wrestler.flags_e9");
-static_assert(offsetof(Wrestler, flags_ea) == 0x6B, "Wrestler.flags_ea");
+static_assert(offsetof(Wrestler, role_flags) == 0x6A, "Wrestler.role_flags");
+static_assert(offsetof(Wrestler, dive_flags) == 0x6B, "Wrestler.dive_flags");
 static_assert(offsetof(Wrestler, ground_side) == 0x6C, "Wrestler.ground_side");
 static_assert(offsetof(Wrestler, frame_flags) == 0x6D, "Wrestler.frame_flags");
 static_assert(offsetof(Wrestler, press_kind) == 0x6E, "Wrestler.press_kind");
-static_assert(offsetof(Wrestler, flags_ee) == 0x6F, "Wrestler.flags_ee");
-static_assert(offsetof(Wrestler, flags_ef) == 0x70, "Wrestler.flags_ef");
-static_assert(offsetof(Wrestler, flags_f0) == 0x71, "Wrestler.flags_f0");
-static_assert(offsetof(Wrestler, flags_72) == 0x72, "Wrestler.flags_72");
-static_assert(offsetof(Wrestler, flags_f1) == 0x73, "Wrestler.flags_f1");
+static_assert(offsetof(Wrestler, meter_flags) == 0x6F, "Wrestler.meter_flags");
+static_assert(offsetof(Wrestler, weapon_flags) == 0x70, "Wrestler.weapon_flags");
+static_assert(offsetof(Wrestler, reversal_flags) == 0x71, "Wrestler.reversal_flags");
+static_assert(offsetof(Wrestler, hold_flags) == 0x72, "Wrestler.hold_flags");
+static_assert(offsetof(Wrestler, entrant_flags) == 0x73, "Wrestler.entrant_flags");
 static_assert(offsetof(Wrestler, tag_place_flags) == 0x74, "Wrestler.tag_place_flags");
 static_assert(offsetof(Wrestler, bonus_flags) == 0x75, "Wrestler.bonus_flags");
 static_assert(offsetof(Wrestler, act_flags) == 0x76, "Wrestler.act_flags");
@@ -216,7 +278,7 @@ static_assert(offsetof(Wrestler, side_index) == 0x7B, "Wrestler.side_index");
 static_assert(offsetof(Wrestler, weakest_region) == 0x7C, "Wrestler.weakest_region");
 static_assert(offsetof(Wrestler, team_member) == 0x7D, "Wrestler.team_member");
 static_assert(offsetof(Wrestler, team_end) == 0x7E, "Wrestler.team_end");
-static_assert(offsetof(Wrestler, _unk7F) == 0x7F, "Wrestler._unk7F");
+static_assert(offsetof(Wrestler, _pad7F) == 0x7F, "Wrestler._pad7F");
 static_assert(offsetof(Wrestler, down_damage) == 0x80, "Wrestler.down_damage");
 static_assert(offsetof(Wrestler, ring_zone) == 0x82, "Wrestler.ring_zone");
 static_assert(offsetof(Wrestler, dir) == 0x84, "Wrestler.dir");
@@ -224,7 +286,7 @@ static_assert(offsetof(Wrestler, down_count) == 0x86, "Wrestler.down_count");
 static_assert(offsetof(Wrestler, aux_timer) == 0x88, "Wrestler.aux_timer");
 static_assert(offsetof(Wrestler, slide_frames) == 0x8A, "Wrestler.slide_frames");
 static_assert(offsetof(Wrestler, ground_blow_count) == 0x8C, "Wrestler.ground_blow_count");
-static_assert(offsetof(Wrestler, move_link) == 0x8E, "Wrestler.move_link");
+static_assert(offsetof(Wrestler, fall_move) == 0x8E, "Wrestler.fall_move");
 static_assert(offsetof(Wrestler, ally_id) == 0x90, "Wrestler.ally_id");
 static_assert(offsetof(Wrestler, run_target) == 0x92, "Wrestler.run_target");
 static_assert(offsetof(Wrestler, tag_state) == 0x94, "Wrestler.tag_state");
@@ -235,7 +297,7 @@ static_assert(offsetof(Wrestler, lockup_facing) == 0xA0, "Wrestler.lockup_facing
 static_assert(offsetof(Wrestler, wall_dirs) == 0xA4, "Wrestler.wall_dirs");
 static_assert(offsetof(Wrestler, pos) == 0xA8, "Wrestler.pos");
 static_assert(offsetof(Wrestler, facing) == 0xB4, "Wrestler.facing");
-static_assert(offsetof(Wrestler, _unkB8) == 0xB8, "Wrestler._unkB8");
+static_assert(offsetof(Wrestler, joint0) == 0xB8, "Wrestler.joint0");
 static_assert(offsetof(Wrestler, point_120) == 0xC8, "Wrestler.point_120");
 static_assert(offsetof(Wrestler, point_120_w) == 0xD4, "Wrestler.point_120_w");
 static_assert(offsetof(Wrestler, joints) == 0xD8, "Wrestler.joints");
@@ -249,20 +311,20 @@ static_assert(offsetof(Wrestler, saved_facing) == 0x298, "Wrestler.saved_facing"
 static_assert(offsetof(Wrestler, approach_t) == 0x29C, "Wrestler.approach_t");
 static_assert(offsetof(Wrestler, approach_dt) == 0x2A0, "Wrestler.approach_dt");
 static_assert(offsetof(Wrestler, region) == 0x2A4, "Wrestler.region");
-static_assert(offsetof(Wrestler, partner_flags80) == 0x2B8, "Wrestler.partner_flags80");
-static_assert(offsetof(Wrestler, _unk2B9) == 0x2B9, "Wrestler._unk2B9");
+static_assert(offsetof(Wrestler, partner_hold_flags) == 0x2B8, "Wrestler.partner_hold_flags");
+static_assert(offsetof(Wrestler, _pad2B9) == 0x2B9, "Wrestler._pad2B9");
 static_assert(offsetof(Wrestler, state_flags) == 0x2BA, "Wrestler.state_flags");
 static_assert(offsetof(Wrestler, pair_slot) == 0x2BC, "Wrestler.pair_slot");
 static_assert(offsetof(Wrestler, pair_slot2) == 0x2C0, "Wrestler.pair_slot2");
 static_assert(offsetof(Wrestler, attrs) == 0x2C4, "Wrestler.attrs");
 static_assert(offsetof(Wrestler, anim_player) == 0x2C8, "Wrestler.anim_player");
 static_assert(offsetof(Wrestler, move_slot) == 0x2E4, "Wrestler.move_slot");
-static_assert(offsetof(Wrestler, _unk2E5) == 0x2E5, "Wrestler._unk2E5");
+static_assert(offsetof(Wrestler, _pad2E5) == 0x2E5, "Wrestler._pad2E5");
 static_assert(offsetof(Wrestler, move_repeat) == 0x2E6, "Wrestler.move_repeat");
 static_assert(offsetof(Wrestler, move_num) == 0x2E8, "Wrestler.move_num");
 static_assert(offsetof(Wrestler, move_anim) == 0x2EA, "Wrestler.move_anim");
 static_assert(offsetof(Wrestler, move_record_id) == 0x2EC, "Wrestler.move_record_id");
-static_assert(offsetof(Wrestler, _unk2EE) == 0x2EE, "Wrestler._unk2EE");
+static_assert(offsetof(Wrestler, _pad2EE) == 0x2EE, "Wrestler._pad2EE");
 static_assert(offsetof(Wrestler, move) == 0x2F0, "Wrestler.move");
 static_assert(offsetof(Wrestler, damage_hist_pos) == 0x2F4, "Wrestler.damage_hist_pos");
 static_assert(offsetof(Wrestler, damage_history) == 0x2F8, "Wrestler.damage_history");
@@ -276,20 +338,24 @@ static_assert(offsetof(Wrestler, tko_count) == 0x310, "Wrestler.tko_count");
 struct WrestlerCtx {
     s32 slot;  // +0x00: No Mercy's slot (+0x0 there); 59 of 59 votes
     s32 slot_a;  // +0x04: No Mercy's slot_a (+0x4 there); 6 of 6 votes
-    u8 _unk08[12];
-    s32 in_byte;  // +0x14: No Mercy's in_byte (+0x14 there); 19 of 19 votes
-    u8 _unk18[4];
-    s32 in_s16_b;  // +0x1C: No Mercy's in_s16_b (+0x1C there); 2 of 2 votes
+    s32 slot_b;  // +0x08: copy of partner (wrestler_update)
+    s32 slot_c;  // +0x0C: copy of pair_other
+    s32 slot_d;  // +0x10: copy of third_slot
+    s32 stick_pushed;  // +0x14: No Mercy's stick_pushed (+0x14 there); 19 of 19 votes
+    s32 stick_x;  // +0x18: control stick x (input entry +0x04)
+    s32 stick_y;  // +0x1C: control stick y (input entry +0x06)
     u16 buttons;  // +0x20: No Mercy's buttons (+0x20 there); 43 of 44 votes
     u16 pressed;  // +0x22: No Mercy's pressed (+0x22 there); 37 of 37 votes
-    u16 in_0a;  // +0x24: No Mercy's in_0a (+0x24 there); 2 of 2 votes
-    u8 _unk26[10];
+    u16 held2;  // +0x24: No Mercy's held2 (+0x24 there); 2 of 2 votes
+    u16 pressed2;  // +0x26: newly pressed this frame or the frame before (input entry +0x0C)
+    u16 held_prev;  // +0x28: buttons held the frame before (input entry +0x0E)
+    u8 _unk2A[6];  // no access found
     f32 opp_distance;
-    u8 _unk34[4];
+    u8 _unk34[4];  // no access found
     s32 facing_to_opponent;
     Wrestler *self;  // +0x3C: No Mercy's self (+0x2C there); 916 of 917 votes
     Wrestler *rec_a;  // +0x40: No Mercy's rec_a (+0x30 there); 249 of 249 votes
-    Wrestler *rec_b;  // +0x44: ? No Mercy's rec_b by its place (+0x34 there); 1 vote
+    Wrestler *rec_b;  // +0x44: the record of slot_b, the partner (wrestler_update)
     Wrestler *rec_c;  // +0x48: No Mercy's rec_c (+0x38 there); 7 of 7 votes
     Wrestler *rec_d;  // +0x4C: No Mercy's rec_d (+0x3C there); 3 of 3 votes
 };
@@ -306,11 +372,42 @@ inline constexpr SwapRun kVec4Swap[] = {
     {0x8, 4, 1},  // Vec4.z
     {0xC, 4, 1},  // Vec4.w
 };
+inline constexpr SwapRun kWrestlerAttrsSwap[] = {
+    {0x0, 1, 1},  // WrestlerAttrs.speed
+    {0x1, 1, 1},  // WrestlerAttrs.move_variant
+    {0x2, 1, 1},  // WrestlerAttrs.bleed_tendency
+    {0x3, 1, 1},  // WrestlerAttrs.regen
+    {0x4, 1, 1},  // WrestlerAttrs.regen_bled
+    {0x5, 1, 1},  // WrestlerAttrs.bled_spirit
+    {0x6, 1, 1},  // WrestlerAttrs.weapon_luck
+    {0x7, 1, 1},  // WrestlerAttrs.tko_save
+    {0x8, 1, 1},  // WrestlerAttrs.own_weapon
+    {0x9, 1, 1},  // WrestlerAttrs.special_weapon
+    {0xA, 1, 5},  // WrestlerAttrs.attack
+    {0xF, 1, 5},  // WrestlerAttrs.defence
+    {0x14, 1, 1},  // WrestlerAttrs.dive_reach
+    {0x15, 1, 1},  // WrestlerAttrs.weight_class
+    {0x16, 1, 1},  // WrestlerAttrs.hold_skill
+    {0x17, 1, 1},  // WrestlerAttrs.school
+    {0x18, 1, 1},  // WrestlerAttrs.ai_type
+    {0x19, 1, 2},  // WrestlerAttrs.ai_standing_list
+    {0x1B, 1, 1},  // WrestlerAttrs._pad1B
+    {0x1C, 2, 1},  // WrestlerAttrs.finisher
+    {0x1E, 1, 2},  // WrestlerAttrs.ai_down_list
+    {0x20, 2, 1},  // WrestlerAttrs.finisher2
+    {0x22, 1, 6},  // WrestlerAttrs.ai_traits
+    {0x28, 2, 3},  // WrestlerAttrs.rivals
+    {0x2E, 2, 1},  // WrestlerAttrs.partner_id
+    {0x30, 4, 1},  // WrestlerAttrs.traits
+    {0x34, 4, 1},  // WrestlerAttrs.has_move_a
+    {0x38, 2, 1},  // WrestlerAttrs.has_move_b
+    {0x3A, 1, 2},  // WrestlerAttrs._pad3A
+};
 inline constexpr SwapRun kWrestlerSwap[] = {
     {0x0, 2, 1},  // Wrestler.slot
-    {0x2, 1, 2},  // Wrestler._unk02
+    {0x2, 1, 2},  // Wrestler._pad02
     {0x4, 4, 1},  // Wrestler.pair_other
-    {0x8, 4, 1},  // Wrestler.slot_d
+    {0x8, 4, 1},  // Wrestler.third_slot
     {0xC, 4, 1},  // Wrestler.opponent
     {0x10, 4, 1},  // Wrestler.partner
     {0x14, 4, 1},  // Wrestler.runner_slot
@@ -328,38 +425,38 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x2E, 2, 1},  // Wrestler.count_timer
     {0x30, 2, 1},  // Wrestler.escape
     {0x32, 2, 1},  // Wrestler.rebound_count
-    {0x34, 2, 1},  // Wrestler.run_timer
+    {0x34, 2, 1},  // Wrestler.hop_overs
     {0x36, 2, 1},  // Wrestler.pin_count
-    {0x38, 2, 1},  // Wrestler.run_counter
+    {0x38, 2, 1},  // Wrestler.rebounds_left
     {0x3A, 2, 1},  // Wrestler.last_damage
     {0x3C, 2, 1},  // Wrestler.hit_flash_timer
-    {0x3E, 1, 2},  // Wrestler._unk3E
+    {0x3E, 1, 2},  // Wrestler._pad3E
     {0x40, 4, 1},  // Wrestler.pickup_anims
     {0x44, 2, 1},  // Wrestler.regen_timer
-    {0x46, 1, 2},  // Wrestler._unk46
+    {0x46, 1, 2},  // Wrestler._pad46
     {0x48, 4, 1},  // Wrestler.strike_flags
     {0x4C, 4, 1},  // Wrestler.hit_flags
-    {0x50, 4, 1},  // Wrestler.flags78
+    {0x50, 4, 1},  // Wrestler.grapple_flags
     {0x54, 4, 1},  // Wrestler.counter_bits
-    {0x58, 2, 1},  // Wrestler.state_counter
-    {0x5A, 2, 1},  // Wrestler.flags86
-    {0x5C, 2, 1},  // Wrestler.flags5c
-    {0x5E, 2, 1},  // Wrestler.flags88
-    {0x60, 2, 1},  // Wrestler.flags8a
-    {0x62, 2, 1},  // Wrestler.flags8c
+    {0x58, 2, 1},  // Wrestler.scratch_flags
+    {0x5A, 2, 1},  // Wrestler.run_flags
+    {0x5C, 2, 1},  // Wrestler.place_action_flags
+    {0x5E, 2, 1},  // Wrestler.update_flags
+    {0x60, 2, 1},  // Wrestler.pose_flags
+    {0x62, 2, 1},  // Wrestler.misc_flags
     {0x64, 2, 1},  // Wrestler.saved_end_flags
     {0x66, 2, 1},  // Wrestler.tko_flags
     {0x68, 2, 1},  // Wrestler.end_flags
-    {0x6A, 1, 1},  // Wrestler.flags_e9
-    {0x6B, 1, 1},  // Wrestler.flags_ea
+    {0x6A, 1, 1},  // Wrestler.role_flags
+    {0x6B, 1, 1},  // Wrestler.dive_flags
     {0x6C, 1, 1},  // Wrestler.ground_side
     {0x6D, 1, 1},  // Wrestler.frame_flags
     {0x6E, 1, 1},  // Wrestler.press_kind
-    {0x6F, 1, 1},  // Wrestler.flags_ee
-    {0x70, 1, 1},  // Wrestler.flags_ef
-    {0x71, 1, 1},  // Wrestler.flags_f0
-    {0x72, 1, 1},  // Wrestler.flags_72
-    {0x73, 1, 1},  // Wrestler.flags_f1
+    {0x6F, 1, 1},  // Wrestler.meter_flags
+    {0x70, 1, 1},  // Wrestler.weapon_flags
+    {0x71, 1, 1},  // Wrestler.reversal_flags
+    {0x72, 1, 1},  // Wrestler.hold_flags
+    {0x73, 1, 1},  // Wrestler.entrant_flags
     {0x74, 1, 1},  // Wrestler.tag_place_flags
     {0x75, 1, 1},  // Wrestler.bonus_flags
     {0x76, 1, 1},  // Wrestler.act_flags
@@ -371,7 +468,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x7C, 1, 1},  // Wrestler.weakest_region
     {0x7D, 1, 1},  // Wrestler.team_member
     {0x7E, 1, 1},  // Wrestler.team_end
-    {0x7F, 1, 1},  // Wrestler._unk7F
+    {0x7F, 1, 1},  // Wrestler._pad7F
     {0x80, 2, 1},  // Wrestler.down_damage
     {0x82, 2, 1},  // Wrestler.ring_zone
     {0x84, 2, 1},  // Wrestler.dir
@@ -379,7 +476,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x88, 2, 1},  // Wrestler.aux_timer
     {0x8A, 2, 1},  // Wrestler.slide_frames
     {0x8C, 2, 1},  // Wrestler.ground_blow_count
-    {0x8E, 2, 1},  // Wrestler.move_link
+    {0x8E, 2, 1},  // Wrestler.fall_move
     {0x90, 2, 1},  // Wrestler.ally_id
     {0x92, 2, 1},  // Wrestler.run_target
     {0x94, 2, 1},  // Wrestler.tag_state
@@ -392,7 +489,10 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0xAC, 4, 1},  // Wrestler.pos.y
     {0xB0, 4, 1},  // Wrestler.pos.z
     {0xB4, 4, 1},  // Wrestler.facing
-    {0xB8, 1, 16},  // Wrestler._unkB8
+    {0xB8, 4, 1},  // Wrestler.joint0.x
+    {0xBC, 4, 1},  // Wrestler.joint0.y
+    {0xC0, 4, 1},  // Wrestler.joint0.z
+    {0xC4, 4, 1},  // Wrestler.joint0.w
     {0xC8, 4, 1},  // Wrestler.point_120.x
     {0xCC, 4, 1},  // Wrestler.point_120.y
     {0xD0, 4, 1},  // Wrestler.point_120.z
@@ -494,20 +594,20 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x29C, 4, 1},  // Wrestler.approach_t
     {0x2A0, 4, 1},  // Wrestler.approach_dt
     {0x2A4, 4, 5},  // Wrestler.region
-    {0x2B8, 1, 1},  // Wrestler.partner_flags80
-    {0x2B9, 1, 1},  // Wrestler._unk2B9
+    {0x2B8, 1, 1},  // Wrestler.partner_hold_flags
+    {0x2B9, 1, 1},  // Wrestler._pad2B9
     {0x2BA, 2, 1},  // Wrestler.state_flags
     {0x2BC, 4, 1},  // Wrestler.pair_slot
     {0x2C0, 4, 1},  // Wrestler.pair_slot2
     {0x2C4, 4, 1},  // Wrestler.attrs
     {0x2C8, 1, 28},  // Wrestler.anim_player
     {0x2E4, 1, 1},  // Wrestler.move_slot
-    {0x2E5, 1, 1},  // Wrestler._unk2E5
+    {0x2E5, 1, 1},  // Wrestler._pad2E5
     {0x2E6, 2, 1},  // Wrestler.move_repeat
     {0x2E8, 2, 1},  // Wrestler.move_num
     {0x2EA, 2, 1},  // Wrestler.move_anim
     {0x2EC, 2, 1},  // Wrestler.move_record_id
-    {0x2EE, 1, 2},  // Wrestler._unk2EE
+    {0x2EE, 1, 2},  // Wrestler._pad2EE
     {0x2F0, 4, 1},  // Wrestler.move
     {0x2F4, 4, 1},  // Wrestler.damage_hist_pos
     {0x2F8, 4, 1},  // Wrestler.damage_history

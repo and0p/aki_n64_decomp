@@ -87,7 +87,7 @@ basis = "ring_build (nm_main_arena.cpp, A_RING_ARENA == 30 tests), arena_build `
 [[enum]]
 namespace = "btn"
 type = "u16"
-desc = "N64 controller button bits (libultra CONT_* layout): Pad.held/pressed/released, InputSlot held/pressed/held2/pressed2/held_prev and histories, WrestlerCtx.buttons/pressed/in_0a/in_0c/in_0e, the CPU's AI block words AI_HELD (+0x0C) / AI_PRESSED (+0x0E) / AI_PENDING (+0x10), and the d-pad tables A_SIDE_DPAD / A_SIDE_IN_DPAD / A_CORNER_DPAD / A_DIR8_BUTTONS. Composite masks are ORs (0xC000 = A|B, 0xC030 = A|B|L|R). Merged from btn_ai / btn_play / btn_rest (identical values; btn_rest added CButtons)."
+desc = "N64 controller button bits (libultra CONT_* layout): Pad.held/pressed/released, InputSlot held/pressed/held2/pressed2/held_prev and histories, WrestlerCtx.buttons/pressed/held2/pressed2/held_prev, the CPU's AI block words AI_HELD (+0x0C) / AI_PRESSED (+0x0E) / AI_PENDING (+0x10), and the d-pad tables A_SIDE_DPAD / A_SIDE_IN_DPAD / A_CORNER_DPAD / A_DIR8_BUTTONS. Composite masks are ORs (0xC000 = A|B, 0xC030 = A|B|L|R). Merged from btn_ai / btn_play / btn_rest (identical values; btn_rest added CButtons)."
 
 [[enum.value]]
 name = "A"
@@ -246,7 +246,7 @@ basis = "string list index 4; ai_state_init clamps >= 5 to 4"
 [[enum.value]]
 name = "Level5"
 value = 5
-desc = "folded to Hard (3) by ai_state_init; the AI's 5-6 boost checks (vs opponent flags_e9 0x08, 41+ health behind) never see it"
+desc = "folded to Hard (3) by ai_state_init; the AI's 5-6 boost checks (vs opponent role_flags 0x08, 41+ health behind) never see it"
 basis = "code: ai_state_init 'level == 5 -> 3'; meaning of the raw value unknown (no menu string), named for what the code does"
 
 [[enum.value]]
@@ -305,7 +305,7 @@ basis = "nearest_corner returns -1 when no corner is within reach; dpad_diagonal
 name = "FarRight"
 value = 0
 desc = "(+230, +230): far right corner; the corner of the team of slots 2 / 3"
-basis = "A_RING_CORNERS[0] = (230,90,230); A_CORNER_DPAD[0] = 0x0900 up+right; ring_quadrant x>0, z>0 -> 0; AI tag checks use 0 for slots 2/3 ((slot & 2) ? 0 : 2), nm_tag illegal-return heads to corner 0 with flags_e9 0x20"
+basis = "A_RING_CORNERS[0] = (230,90,230); A_CORNER_DPAD[0] = 0x0900 up+right; ring_quadrant x>0, z>0 -> 0; AI tag checks use 0 for slots 2/3 ((slot & 2) ? 0 : 2), nm_tag illegal-return heads to corner 0 with role_flags 0x20"
 
 [[enum.value]]
 name = "NearRight"
@@ -787,7 +787,7 @@ basis = "only set as 0xC0 by state_2F_bleeding under tko_flags 0x80; match_end_s
 name = "LastStanding"
 value = 0x100
 desc = "last one standing: a win, set on itself"
-basis = "state_01_stand with flags_f1 0x10 when every other slot is on the floor and Out; match_end records the flagged slot as winner (0x800)"
+basis = "state_01_stand with entrant_flags 0x10 when every other slot is on the floor and Out; match_end records the flagged slot as winner (0x800)"
 
 [[enum.value]]
 name = "RefereeCall"
@@ -852,13 +852,13 @@ basis = "state_2E step 5 on a press + chance_roll kind 6; tested at the count's 
 [[enum.value]]
 name = "StayInByChance"
 value = 0x20
-desc = "the attacker had flags_ee 0x04: the stay-in mash is allowed only when chance_check(500) passes"
-basis = "move_aftermath_check (att->flags_ee & 4); state_2E step 4. Named for its effect, flags_ee 0x04 not being settled"
+desc = "the attacker had meter_flags 0x04: the stay-in mash is allowed only when chance_check(500) passes"
+basis = "move_aftermath_check (att->meter_flags & 4); state_2E step 4. Named for its effect, meter_flags 0x04 not being settled"
 
 [[enum.value]]
 name = "NoFall"
 value = 0x40
-desc = "the stoppage does not end the fall (flags8c 0x800 instead of end_flags Tko)"
+desc = "the stoppage does not end the fall (misc_flags 0x800 instead of end_flags Tko)"
 basis = "set when TKOs are off (rule 0x01 clear), in guest-referee matches, outside without falls-anywhere, not both legal, partner or self; also by match_play_stopped at the count's end; state_2E step 6"
 
 [[enum.value]]
@@ -883,7 +883,7 @@ basis = "state_0A step 2"
 name = "Perched"
 value = 0x2
 desc = "perched on the turnbuckle, waiting to dive (step 3)"
-basis = "state_0A step 3; grapple_attempt_resolve gives the catcher flags78 0x8000000 for it; the AI waits for it"
+basis = "state_0A step 3; grapple_attempt_resolve gives the catcher grapple_flags 0x8000000 for it; the AI waits for it"
 
 [[enum.value]]
 name = "ClimbingDown"
@@ -934,16 +934,16 @@ desc = "ready to be tagged from the corner perch or 0x95's later steps: the d-pa
 basis = "tag_reach_flags_update (0x0A with act_flags Perched | Taunting, 0x95 step >= 2); tag_try_partner"
 
 [[enum]]
-namespace = "flags78"
+namespace = "grapple_flags"
 kind = "bits"
 type = "u32"
-desc = "Wrestler.flags78 (+0x78, u32): grapple and situation bits of the current grapple, set by the attempt (state_50), grapple_attempt_resolve and grapple_start_pair and copied to the defender; also the whip, double-team, floor-grapple and flyer-catch kinds"
+desc = "Wrestler.grapple_flags (+0x78, u32): grapple and situation bits of the current grapple, set by the attempt (state_50), grapple_attempt_resolve and grapple_start_pair and copied to the defender; also the whip, double-team, floor-grapple and flyer-catch kinds"
 
 [[enum.value]]
 name = "FinisherMode"
 value = 0x1
-desc = "the grappler was in finisher mode (flags_ee 0x04) when the attempt began"
-basis = "state_50 step 1 / 7 set it from flags_ee & 4; grapple_timer turns a stick press into FinisherCalled only with it; lockup_input double-team / opponent-slot finishers and move_allowed 147/151 need it with Strong; the whip drops WhipResisted with it; reach anim 11896 vs 11892"
+desc = "the grappler was in finisher mode (meter_flags 0x04) when the attempt began"
+basis = "state_50 step 1 / 7 set it from meter_flags & 4; grapple_timer turns a stick press into FinisherCalled only with it; lockup_input double-team / opponent-slot finishers and move_allowed 147/151 need it with Strong; the whip drops WhipResisted with it; reach anim 11896 vs 11892"
 
 [[enum.value]]
 name = "Strong"
@@ -1057,7 +1057,7 @@ basis = "grapple_attempt_resolve sets it; anim 11937 / attacker anim + 1; a lock
 name = "FinisherCalled"
 value = 0x400000
 desc = "the finisher / special was called (stick in finisher mode)"
-basis = "grapple_timer sets it on in_byte with FinisherMode; input_stick sets it for move 94; lockup_input starts 70/81, 128/138, 147/151; attempt move 94"
+basis = "grapple_timer sets it on stick_pushed with FinisherMode; input_stick sets it for move 94; lockup_input starts 70/81, 128/138, 147/151; attempt move 94"
 
 [[enum.value]]
 name = "WhipTrip"
@@ -1090,21 +1090,21 @@ desc = "the cage whip (C-right in a cage match)"
 basis = "lockup_input sets it; whip_target cage path and state_0B's states 0xC2 / 0xC3"
 
 [[enum]]
-namespace = "flags80"
+namespace = "action_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags80 (+0x80, u16): per-frame action / posture bits. wrestler_update clears 0x07EF every frame (flags80 &= 0xF810) after copying the partner's word into partner_flags80; states set again what applies. Wrestler.partner_flags80 (+0x96, u16) is a plain copy of the partner's flags80 (wrestler_update: self->partner_flags80 = g_wrestlers[self->partner].flags80), so it uses this same namespace."
+desc = "Wrestler.action_flags (+0x80, u16): per-frame action / posture bits. wrestler_update clears 0x07EF every frame (action_flags &= 0xF810) after copying the partner's word into partner_action_flags; states set again what applies. Wrestler.partner_action_flags (+0x96, u16) is a plain copy of the partner's action_flags (wrestler_update: self->partner_action_flags = g_wrestlers[self->partner].action_flags), so it uses this same namespace."
 
 [[enum.value]]
 name = "Busy"
 value = 0x1
-desc = "In an action that is not free: set on every state change (wrestler_set_state), on both sides of a paired move (wrestler_pair_set_state_move), inside the animation's active window (wrestler_tick, anim_player 0x0E-0x0F), while the match is interrupted or with flags_f1 0x01, and by many scripted steps (pick-ups, slides, ladder falls). Cleared every frame."
-basis = "Setters across nm_*.cpp; wrestler_tick asm 0x801189B4; hit_candidates excludes it (exclude masks 5 / 13 / 0x205 over flags80); the AI reads it as 'opponent busy / mid-move'; types.h 'in a grapple or move'."
+desc = "In an action that is not free: set on every state change (wrestler_set_state), on both sides of a paired move (wrestler_pair_set_state_move), inside the animation's active window (wrestler_tick, anim_player 0x0E-0x0F), while the match is interrupted or with entrant_flags 0x01, and by many scripted steps (pick-ups, slides, ladder falls). Cleared every frame."
+basis = "Setters across nm_*.cpp; wrestler_tick asm 0x801189B4; hit_candidates excludes it (exclude masks 5 / 13 / 0x205 over action_flags); the AI reads it as 'opponent busy / mid-move'; types.h 'in a grapple or move'."
 
 [[enum.value]]
 name = "Aerial"
 value = 0x4
-desc = "Up on or diving off the turnbuckle or a ladder: the perch step 3 (state_0A, with location 0x800), the dive states 0x79-0x7D throughout, the ladder dive landing step (flags80 = 4)."
+desc = "Up on or diving off the turnbuckle or a ladder: the perch step 3 (state_0A, with location 0x800), the dive states 0x79-0x7D throughout, the ladder dive landing step (action_flags = 4)."
 basis = "nm_aerial.cpp 675/749/761/796, nm_ladder.cpp 1327 (asm ori 4 at 0x8013AC80 and three more, constant store 4 at 0x800EB4E4); hit_candidates excludes it from most strike kinds; AI 'not with 0x04'."
 
 [[enum.value]]
@@ -1123,7 +1123,7 @@ basis = "nm_wrestler.cpp pose_lying_set_flags 89/91, nm_strike.cpp 1629/1631; ge
 name = "Running"
 value = 0x20
 desc = "Running: set every frame by state_03_run, state_04_run_rebound, state_9F_run_dodge and state_A5_run_to_side; cleared on the defender when a grapple catches it."
-basis = "nm_run.cpp 816/1012/2098, nm_tag.cpp 905 (asm ori 0x20 x4, the only setters), nm_grapple.cpp 882; strikes.md 'running (flags80 0x20)'; movement.md 'flags80 0x20 (running)'."
+basis = "nm_run.cpp 816/1012/2098, nm_tag.cpp 905 (asm ori 0x20 x4, the only setters), nm_grapple.cpp 882; strikes.md 'running (action_flags 0x20)'; movement.md 'action_flags 0x20 (running)'."
 
 [[enum.value]]
 name = "Holding"
@@ -1141,7 +1141,7 @@ basis = "nm_down.cpp 686/709, nm_hold.cpp 239/254, nm_grapple.cpp 2445/3239; typ
 name = "InHold"
 value = 0xC0
 desc = "Group: either side of a pin / hold / carry / hold from behind. Tested whole far more often than either bit."
-basis = "andi 0xC0 at 14 sites on flags80 and 15 on partner_flags80."
+basis = "andi 0xC0 at 14 sites on action_flags and 15 on partner_action_flags."
 
 [[enum.value]]
 name = "BreakUpTarget"
@@ -1158,14 +1158,14 @@ basis = "nm_grapple.cpp 2352/2445 and 905; nm_strike.cpp 1108/1514; nm_run.cpp 5
 [[enum.value]]
 name = "NoPartnerSave"
 value = 0x400
-desc = "Set on both sides of a hold whose move record has flag 0x08 (nm_hold MF_HOLD_FLAGS80). Read through partner_flags80: while the partner is in such a hold the tag partner is not let in to break it up (wrestler_may_act, the tag entry check, state_95's C-up step back, the AI tag-in check)."
-basis = "nm_hold.cpp 150/158/241/256; nm_stand.cpp 21, nm_tag.cpp 540/753, nm_ai.cpp 3544; match_rules.md 'unless the hold has flags80 0x400'."
+desc = "Set on both sides of a hold whose move record has flag 0x08 (nm_hold MF_HOLD_FLAGS80). Read through partner_action_flags: while the partner is in such a hold the tag partner is not let in to break it up (wrestler_may_act, the tag entry check, state_95's C-up step back, the AI tag-in check)."
+basis = "nm_hold.cpp 150/158/241/256; nm_stand.cpp 21, nm_tag.cpp 540/753, nm_ai.cpp 3544; match_rules.md 'unless the hold has action_flags 0x400'."
 
 [[enum]]
-namespace = "flags86"
+namespace = "run_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags86 (+0x86, u16): the run's kind and direction (set fresh by run_start, the whip set-up and the run to a side), whip / hop-over / reversal state, and the per-frame start-up turn bit."
+desc = "Wrestler.run_flags (+0x86, u16): the run's kind and direction (set fresh by run_start, the whip set-up and the run to a side), whip / hop-over / reversal state, and the per-frame start-up turn bit."
 
 [[enum.value]]
 name = "ToSide"
@@ -1201,25 +1201,25 @@ basis = "run_start f86 |= 0x13 off-ring with a corner direction; the 0x10 branch
 name = "Whipped"
 value = 0x20
 desc = "Running because of an Irish whip (also set by the hop-over's 0x1A0)."
-basis = "state_0B sets o->flags86 = 0x21; whip_run_inputs, run_collide, run_inputs, AI situations 3 / 30 / 31 branch on it; the relaunch clears it."
+basis = "state_0B sets o->run_flags = 0x21; whip_run_inputs, run_collide, run_inputs, AI situations 3 / 30 / 31 branch on it; the relaunch clears it."
 
 [[enum.value]]
 name = "StrongWhip"
 value = 0x40
-desc = "The whip came from a strong hold (whipper's flags78 0x04)."
-basis = "state_0B: if (s->flags78 & 4) o->flags86 |= 0x40; selects ladder motion 11, corner hit 12060, AI situation 31, grapple moves 90 / 92."
+desc = "The whip came from a strong hold (whipper's grapple_flags 0x04)."
+basis = "state_0B: if (s->grapple_flags & 4) o->run_flags |= 0x40; selects ladder motion 11, corner hit 12060, AI situation 31, grapple moves 90 / 92."
 
 [[enum.value]]
 name = "AfterHop"
 value = 0x80
-desc = "Set by the run hop-over (state 0x1E, with 0x1A0) and kept into the run after it (until the rebound relaunch, or dropped at the hop's end when run_timer > 0): no whip reversal tries, no corner mash, passes through the ducker, treated like a whipped run at a corner."
+desc = "Set by the run hop-over (state 0x1E, with 0x1A0) and kept into the run after it (until the rebound relaunch, or dropped at the hop's end when hop_overs > 0): no whip reversal tries, no corner mash, passes through the ducker, treated like a whipped run at a corner."
 basis = "Only setter state_1E (asm 0x800E76A8 ori 0x1A0); cleared 0xFF7F in state_04 step 2 and state_1E; tested in run_collide, whip_run_inputs ((& 0x88) != 8), run_step's corner (& 0xA0), state_15's mash, state_04 (& 0x280)."
 
 [[enum.value]]
 name = "Hopping"
 value = 0x100
 desc = "During the hop-over itself (state 0x1E); with AfterHop (0x180) a rope hit before frame 20 throws the runner over the top rope."
-basis = "Set by state_1E with 0x1A0, cleared 0xFEFF at its end; run_step (flags86 & 0x180) == 0x180."
+basis = "Set by state_1E with 0x1A0, cleared 0xFEFF at its end; run_step (run_flags & 0x180) == 0x180."
 
 [[enum.value]]
 name = "RopeReversal"
@@ -1252,10 +1252,10 @@ desc = "Per frame: the run's start-up turn is in progress (state 0x03 step 1, st
 basis = "state_03 case 1 and state_A5 set it; wrestler_update &= 0xDFFF; run_target_downed reads it."
 
 [[enum]]
-namespace = "flags8c"
+namespace = "misc_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags8c (+0x8C, u16): the current move's class (favourite / finisher), per-frame input and AI cues, down choices, the defender's no-aftermath mark, the 'beaten' mark, guest-referee fouls, alternate damage, and the area change."
+desc = "Wrestler.misc_flags (+0x8C, u16): the current move's class (favourite / finisher), per-frame input and AI cues, down choices, the defender's no-aftermath mark, the 'beaten' mark, guest-referee fouls, alternate damage, and the area change."
 
 [[enum.value]]
 name = "FavouriteMove"
@@ -1286,6 +1286,12 @@ name = "RunStrikeCamera"
 value = 0x10
 desc = "This wrestler's running shoulder block claimed the camera shot (one wrestler at a time); cleared on every state change."
 basis = "state_07 step 2 sets it when nobody has it; camera_state_class gives class 0x10 for state 7 with it; wrestler_set_state &= 0xFFEF."
+
+[[enum.value]]
+name = "KnockdownCue"
+value = 0x20
+desc = "per frame: in the knocked-down state's animations 12575 / 12576 or 12598 / 12599; the CPU reads it as situation 22"
+basis = "state_2D_knocked_down step 1 sets it for those animations (nm_strike.cpp); ai_situation returns 22 on it (nm_ai.cpp); wrestler_update clears it (0xFF97). VPW2 KnockdownCue"
 
 [[enum.value]]
 name = "CornerStumble"
@@ -1348,10 +1354,10 @@ desc = "Going through a door to another area (area_change); the pause and other 
 basis = "area_change |= 0x8000; any_wrestler_leaving_area (pause, frame); the area placement &= 0x7FFF."
 
 [[enum]]
-namespace = "flags8a"
+namespace = "pose_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags8a (+0x8A, u16): per-wrestler pose / motion flags; bits 0x0100, 0x0200, 0x0800, 0x2000, 0x4000 are cleared every frame by wrestler_update (&= 0x94FF)."
+desc = "Wrestler.pose_flags (+0x8A, u16): per-wrestler pose / motion flags; bits 0x0100, 0x0200, 0x0800, 0x2000, 0x4000 are cleared every frame by wrestler_update (&= 0x94FF)."
 
 [[enum.value]]
 name = "FaceDown"
@@ -1387,7 +1393,7 @@ basis = "Set before every wrestler_set_state_now(SettleAfterAnimation) in hold/p
 name = "PushingDazed"
 value = 0x20
 desc = "Walking into a dazed (0x32) opponent: walk_step pushes both at half step with anim 11821."
-basis = "walk_step sets it when the slide contacts a dazed opponent within 23 of facing; cleared by wrestler_set_state and when the push stops. movement.md also calls it a 'charged run' in run_collide, but no run_collide code tests flags8a 0x20 (that doc line looks wrong)."
+basis = "walk_step sets it when the slide contacts a dazed opponent within 23 of facing; cleared by wrestler_set_state and when the push stops. movement.md also calls it a 'charged run' in run_collide, but no run_collide code tests pose_flags 0x20 (that doc line looks wrong)."
 
 [[enum.value]]
 name = "Airborne"
@@ -1450,21 +1456,21 @@ desc = "Falling through a broken table: airborne_fall_step applies fall_vy / fal
 basis = "move_table_break sets it for wrestlers on a breaking table; airborne_fall_step runs only with it; move_event clears it (0x7FFF) on landing. Field comment."
 
 [[enum]]
-namespace = "flags_e9"
+namespace = "role_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_e9 (+0xE9, u8): the slot's role in the match: ringside ally / run-in spare, guest referee, CPU control, in play (legal man) and team. Cleared and set by match_load (0x01/0x02) and match_init_wrestlers (0x04/0x08/0x10/0x20); wrestler_reset for a run-in keeps only 0x38."
+desc = "Wrestler.role_flags (+0xE9, u8): the slot's role in the match: ringside ally / run-in spare, guest referee, CPU control, in play (legal man) and team. Cleared and set by match_load (0x01/0x02) and match_init_wrestlers (0x04/0x08/0x10/0x20); wrestler_reset for a run-in keeps only 0x38."
 
 [[enum.value]]
 name = "RingsideAlly"
 value = 0x1
 desc = "spare slot (2/3) of a single-style match (type 0x1000) holding the regular tag partner of slot i&1: starts on the floor at a fixed spot following its partner (opponent = partner = i&1); not in play, so many player/AI actions are suppressed for it (no reversals, no dodge roll, no finisher input, no taunt-reply)"
-basis = "match_load sets e9 = 1 when attrs +0x2E of slot i&1 (regular tag partner) matches the slot's roster/bank and type 0x400000 (Championship) is off, else e9 = f1 = 2; match_init_wrestlers places it on the floor at 0x80146460; illegal_check lets it in only when partner_flags80 0xC0 or someone is out; tests in strike/grapple/down/run/stand skip mechanics for it."
+basis = "match_load sets e9 = 1 when attrs +0x2E of slot i&1 (regular tag partner) matches the slot's roster/bank and type 0x400000 (Championship) is off, else e9 = f1 = 2; match_init_wrestlers places it on the floor at 0x80146460; illegal_check lets it in only when partner_action_flags 0xC0 or someone is out; tests in strike/grapple/down/run/stand skip mechanics for it."
 
 [[enum.value]]
 name = "RunIn"
 value = 0x2
-desc = "run-in slot: emptied at start (roster_id -1, ally_id on its side) and filled later by run_in_try (interference, or the handicap match's slot 3); flags_f1 0x02 marks it fresh"
+desc = "run-in slot: emptied at start (roster_id -1, ally_id on its side) and filled later by run_in_try (interference, or the handicap match's slot 3); entrant_flags 0x02 marks it fresh"
 basis = "match_load e9 = f1 = 2; match_init_wrestlers (type 0x1000 / 0x20000) sets roster_id -1 and arms A_RUNIN_FLAGS for e9 & 2; run_in_try requires roster -1 and e9 & 2; run_in_fresh_clear; nm_frame.cpp:1257"
 
 [[enum.value]]
@@ -1483,7 +1489,7 @@ basis = "wrestler_tick: toggle with Z+C (clears AI block on set), and when set r
 name = "Legal"
 value = 0x10
 desc = "in play: the legal man of a tag team / a fighter of the bout (counted for pins, count-outs, over-the-top, first blood, HUD)"
-basis = "match_init_wrestlers sets it for the fighters (not referee / spare / run-in); tag_in moves it from the old to the new man; match_record_fall clears it for an eliminated loser; tested by wrestler_may_act, tag_rules_check, count-out, falls, HUD bits; match_rules.md 'The legal man has flags_e9 0x10'"
+basis = "match_init_wrestlers sets it for the fighters (not referee / spare / run-in); tag_in moves it from the old to the new man; match_record_fall clears it for an eliminated loser; tested by wrestler_may_act, tag_rules_check, count-out, falls, HUD bits; match_rules.md 'The legal man has role_flags 0x10'"
 
 [[enum.value]]
 name = "TeamA"
@@ -1512,7 +1518,7 @@ basis = "state_23_strong_strike passes 2; with hit_move.fall gives hit_flags Str
 [[enum.value]]
 name = "AtRunner"
 value = 0x4
-desc = "the strike at a running opponent (state 0x24, move 205; the opponent has flags80 0x20, set by the run states)"
+desc = "the strike at a running opponent (state 0x24, move 205; the opponent has action_flags 0x20, set by the run states)"
 basis = "state_24 passes 4; its own reaction table column in strike_land"
 
 [[enum.value]]
@@ -1524,7 +1530,7 @@ basis = "state_07_running_shoulder_block passes 0x08 for moves other than 200/20
 [[enum.value]]
 name = "RunningAtWhippedOrSlumped"
 value = 0x10
-desc = "the running strike moves 200 / 202 (state 0x07), picked at a whipped runner (flags80 0x20 with flags86 0x28) or an opponent slumped in the corner"
+desc = "the running strike moves 200 / 202 (state 0x07), picked at a whipped runner (action_flags 0x20 with run_flags 0x28) or an opponent slumped in the corner"
 basis = "state_07 passes 0x10 for 200 / 202; with CornerSlumped gives hit_flags CornerStrike | CornerRunHit | KnockedBack"
 
 [[enum.value]]
@@ -1597,13 +1603,13 @@ basis = "state_1A_corner_rebound_strike passes 0x8000; strike_land gives hit_fla
 name = "FromBehind"
 value = 0x10000
 desc = "the defender was hit from behind (its back to the strike)"
-basis = "relative_facing sets it with flags8a 0x02 and hit_flags FromBehind; strike_land tests (sf & 0x10010) == 0x10 / (sf & 0x10008) == 8 for front hits"
+basis = "relative_facing sets it with pose_flags 0x02 and hit_flags FromBehind; strike_land tests (sf & 0x10010) == 0x10 / (sf & 0x10008) == 8 for front hits"
 
 [[enum.value]]
 name = "CornerSlumped"
 value = 0x20000
 desc = "added by strike_land: the defender was slumped in the corner (state 0x18 with frame_flags 0x01); state_35 skips the bounds with it"
-basis = "strike_land SlumpedInCorner branch; state_35_knocked_back step 1 [review: renamed to match frame_flags / flags78 CornerSlumped]"
+basis = "strike_land SlumpedInCorner branch; state_35_knocked_back step 1 [review: renamed to match frame_flags / grapple_flags CornerSlumped]"
 
 [[enum.value]]
 name = "HeldUpsideDown"
@@ -1639,7 +1645,7 @@ basis = "strike_land TeeteringAtEdge branch; with grab_zone_info flag 4 gives hi
 name = "AtCageClimber"
 value = 0x800000
 desc = "the strike at an opponent up on the cage wall (state 0xC9)"
-basis = "state_C9_strike_at_cage_wall passes 0x800000; strike_land sets the attacker's flags_f7 0x02 for a defender at location 0x400"
+basis = "state_C9_strike_at_cage_wall passes 0x800000; strike_land sets the attacker's cage_flags 0x02 for a defender at location 0x400"
 
 [[enum.value]]
 name = "FromCage"
@@ -1726,6 +1732,12 @@ desc = "knocked off the apron by a running strike (strike_flags 0x4418, attacker
 basis = "strike_land apron direction (2048); wrestlers_knock_off_apron(w, 0x800 / 2048) from the rope rebound (state 0x04)"
 
 [[enum.value]]
+name = "OffApronByFloorStrike"
+value = 0x1000
+desc = "knocked off the apron by a strike from the floor (0x70 plays 12911); tested but never set in No Mercy, a leftover of VPW2's"
+basis = "state_2D_knocked_down tests 0x1C00, state_70_over_ropes 0x1000; no setter: strike_land's apron direction is only 0x200 / 0x400 / 0x800. VPW2 OffApronByFloorStrike (set for strike_flags 0x600000)"
+
+[[enum.value]]
 name = "EdgeFallWeak"
 value = 0x2000
 desc = "a Weak strike at a defender teetering at the edge of a raised place: state_C1 step 4 plays 13050, the fall onto the feet (else 13052); was CageWallWeak until 2026-12-21"
@@ -1801,7 +1813,7 @@ basis = "strike_land reaction switch"
 name = "FromBehind"
 value = 0x2000000
 desc = "hit from behind: + 1 on the fall / stagger animation, turned to face the ropes when going over them; state_2D flips it for CornerFromApron, dive_land_hit sets it by the corner side for a slumped target"
-basis = "relative_facing (with strike_flags FromBehind, flags8a 0x02); strike_reaction_anim; static_audit.md 'struck from behind'"
+basis = "relative_facing (with strike_flags FromBehind, pose_flags 0x02); strike_reaction_anim; static_audit.md 'struck from behind'"
 
 [[enum.value]]
 name = "ThrownObject"
@@ -1861,25 +1873,25 @@ basis = "anim_end_location place 7 keeps the place bits (mask 0xFBE0) and adds 0
 name = "Place40"
 value = 0x40
 desc = "Raised place 0x40: the announce table, breakable (g_tables_intact 0x04)"
-basis = "state_6F sets it for state_counter 0x01 and needs g_tables_intact 0x04; move_table_break breaks it; its wall set 0x80147E20 spans x +-113, z -690..-530 (movement.md); types.h RAM note: 0x40 beside the announce table, 0x60 on it. In the ROM's walls 25-27 lead up to it and 78-81 are the edges of its top (y 90); the ring steps are walls 46-48 and 51-53; move_table_break runs announce_table_break there"
+basis = "state_6F sets it for scratch_flags 0x01 and needs g_tables_intact 0x04; move_table_break breaks it; its wall set 0x80147E20 spans x +-113, z -690..-530 (movement.md); types.h RAM note: 0x40 beside the announce table, 0x60 on it. In the ROM's walls 25-27 lead up to it and 78-81 are the edges of its top (y 90); the ring steps are walls 46-48 and 51-53; move_table_break runs announce_table_break there"
 
 [[enum.value]]
 name = "Place80"
 value = 0x80
 desc = "Raised place 0x80: the unbreakable one (no g_tables_intact bit; climbed from zone id 166)."
-basis = "state_6F sets it for state_counter 0x02 with need 0; wall set 0x8014BC8C x -395..-125, z 435..1345 (a long strip past the barricade, probably the entrance way, unconfirmed); named after A_WALLSET_PLACE80_*"
+basis = "state_6F sets it for scratch_flags 0x02 with need 0; wall set 0x8014BC8C x -395..-125, z 435..1345 (a long strip past the barricade, probably the entrance way, unconfirmed); named after A_WALLSET_PLACE80_*"
 
 [[enum.value]]
 name = "Place100"
 value = 0x100
 desc = "Raised place 0x100: breakable (g_tables_intact 0x08; zone ids 156-159)."
-basis = "state_6F state_counter 0x10 needs g_tables_intact 0x08; move_table_break breaks it; identity unconfirmed, named after A_WALLSET_PLACE100_*"
+basis = "state_6F scratch_flags 0x10 needs g_tables_intact 0x08; move_table_break breaks it; identity unconfirmed, named after A_WALLSET_PLACE100_*"
 
 [[enum.value]]
 name = "Place200"
 value = 0x200
 desc = "Raised place 0x200: breakable (g_tables_intact 0x10; zone ids 196-199)."
-basis = "state_6F state_counter 0x20 needs g_tables_intact 0x10; move_table_break breaks it; no wall set of its own (A_WALLSET_DEFAULT); identity unconfirmed, named after A_WALLSET_PLACE200_*"
+basis = "state_6F scratch_flags 0x20 needs g_tables_intact 0x10; move_table_break breaks it; no wall set of its own (A_WALLSET_DEFAULT); identity unconfirmed, named after A_WALLSET_PLACE200_*"
 
 [[enum.value]]
 name = "RaisedPlaces"
@@ -1903,7 +1915,7 @@ basis = "'s->location & o->location & 0x7FF' = on the same kind of place (AI and
 name = "AtCornerPost"
 value = 0x800
 desc = "Per frame: at a corner post: perched on the turnbuckle (0x0A) or the tag partner waiting at his apron corner (0x95)."
-basis = "cleared every frame by wrestler_update (&= 0xE7FF), set again by state_0A_turnbuckle_perch (with flags80 0x04) and state_95_apron_partner step 3; a run from the apron into a wrestler with it (or flags80 0x01) does not knock both down (nm_run.cpp); bounds code reads it"
+basis = "cleared every frame by wrestler_update (&= 0xE7FF), set again by state_0A_turnbuckle_perch (with action_flags 0x04) and state_95_apron_partner step 3; a run from the apron into a wrestler with it (or action_flags 0x01) does not knock both down (nm_run.cpp); bounds code reads it"
 
 [[enum.value]]
 name = "BetweenPlaces"
@@ -2010,80 +2022,80 @@ desc = "g_match_type (u32 at 0x80097EC0, nm_state.h): the match style and per-sl
 [[enum.value]]
 name = "Slot0Cpu"
 value = 0x1
-desc = "slot 0 is CPU-controlled (match_init_wrestlers sets its flags_e9 0x08 through the table 0x80146440)"
-basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; flags_e9 0x08 is CPU control (g_human_flags = !(flags_e9 & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
+desc = "slot 0 is CPU-controlled (match_init_wrestlers sets its role_flags 0x08 through the table 0x80146440)"
+basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; role_flags 0x08 is CPU control (g_human_flags = !(role_flags & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
 
 [[enum.value]]
 name = "Slot1Cpu"
 value = 0x2
-desc = "slot 1 is CPU-controlled (match_init_wrestlers sets its flags_e9 0x08 through the table 0x80146440)"
-basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; flags_e9 0x08 is CPU control (g_human_flags = !(flags_e9 & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
+desc = "slot 1 is CPU-controlled (match_init_wrestlers sets its role_flags 0x08 through the table 0x80146440)"
+basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; role_flags 0x08 is CPU control (g_human_flags = !(role_flags & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
 
 [[enum.value]]
 name = "Slot2Cpu"
 value = 0x4
-desc = "slot 2 is CPU-controlled (match_init_wrestlers sets its flags_e9 0x08 through the table 0x80146440)"
-basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; flags_e9 0x08 is CPU control (g_human_flags = !(flags_e9 & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
+desc = "slot 2 is CPU-controlled (match_init_wrestlers sets its role_flags 0x08 through the table 0x80146440)"
+basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; role_flags 0x08 is CPU control (g_human_flags = !(role_flags & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
 
 [[enum.value]]
 name = "Slot3Cpu"
 value = 0x8
-desc = "slot 3 is CPU-controlled (match_init_wrestlers sets its flags_e9 0x08 through the table 0x80146440)"
-basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; flags_e9 0x08 is CPU control (g_human_flags = !(flags_e9 & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
+desc = "slot 3 is CPU-controlled (match_init_wrestlers sets its role_flags 0x08 through the table 0x80146440)"
+basis = "match_rules_build (ovl_c 0x80136218-0x801362E4) sets bit k when 0x800A6028[k] <= 0 (A_SLOT_PAD_IN: 0 = CPU) and the name id 0x800A4038[k] != -1; table 0x80146440 = {1,2,4,8}; role_flags 0x08 is CPU control (g_human_flags = !(role_flags & 8), wrestler_tick's Z+C toggle, tag_in hands it to the partner). match_rules.md calls these 'human players': the asm says CPU."
 
 [[enum.value]]
 name = "Slot0TeamA"
 value = 0x10
-desc = "slot 0 is on team A (flags_e9 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
+desc = "slot 0 is on team A (role_flags 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
 basis = "A_TEAM_A_TYPE_BITS 0x8014636C = {0x10,0x20,0x40,0x80}, read in match_init_wrestlers and match_result; match_rules_build adds 0xC0 for tag (slots 2-3) and 0x40 for handicap (slot 2)."
 
 [[enum.value]]
 name = "Slot1TeamA"
 value = 0x20
-desc = "slot 1 is on team A (flags_e9 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
+desc = "slot 1 is on team A (role_flags 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
 basis = "A_TEAM_A_TYPE_BITS 0x8014636C = {0x10,0x20,0x40,0x80}, read in match_init_wrestlers and match_result; match_rules_build adds 0xC0 for tag (slots 2-3) and 0x40 for handicap (slot 2)."
 
 [[enum.value]]
 name = "Slot2TeamA"
 value = 0x40
-desc = "slot 2 is on team A (flags_e9 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
+desc = "slot 2 is on team A (role_flags 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
 basis = "A_TEAM_A_TYPE_BITS 0x8014636C = {0x10,0x20,0x40,0x80}, read in match_init_wrestlers and match_result; match_rules_build adds 0xC0 for tag (slots 2-3) and 0x40 for handicap (slot 2)."
 
 [[enum.value]]
 name = "Slot3TeamA"
 value = 0x80
-desc = "slot 3 is on team A (flags_e9 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
+desc = "slot 3 is on team A (role_flags 0x20; the A list in match_result, result cause | 0x100 when the winner has it)"
 basis = "A_TEAM_A_TYPE_BITS 0x8014636C = {0x10,0x20,0x40,0x80}, read in match_init_wrestlers and match_result; match_rules_build adds 0xC0 for tag (slots 2-3) and 0x40 for handicap (slot 2)."
 
 [[enum.value]]
 name = "Slot0GuestReferee"
 value = 0x100
-desc = "slot 0 is the guest referee (flags_e9 0x04)"
-basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> flags_e9 |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
+desc = "slot 0 is the guest referee (role_flags 0x04)"
+basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> role_flags |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
 
 [[enum.value]]
 name = "Slot1GuestReferee"
 value = 0x200
-desc = "slot 1 is the guest referee (flags_e9 0x04)"
-basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> flags_e9 |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
+desc = "slot 1 is the guest referee (role_flags 0x04)"
+basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> role_flags |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
 
 [[enum.value]]
 name = "Slot2GuestReferee"
 value = 0x400
-desc = "slot 2 is the guest referee (flags_e9 0x04)"
-basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> flags_e9 |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
+desc = "slot 2 is the guest referee (role_flags 0x04)"
+basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> role_flags |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
 
 [[enum.value]]
 name = "Slot3GuestReferee"
 value = 0x800
-desc = "slot 3 is the guest referee (flags_e9 0x04)"
-basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> flags_e9 |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
+desc = "slot 3 is the guest referee (role_flags 0x04)"
+basis = "table 0x80146450 = {0x100,0x200,0x400,0x800} -> role_flags |= 4 in match_init_wrestlers (types.h: 0x04 the guest referee's slot); match_rules_build's guest-referee styles add 0x400 (singles, 3 wrestlers) / 0x800 (triple threat, handicap: 4)."
 
 [[enum.value]]
 name = "Singles"
 value = 0x1000
 desc = "one-on-one style (single, cage, and the ladder / guest referee / ironman singles); slots 2-3 hold the run-in allies"
-basis = "match_rules_build adds it for category style 0x01 and with cage (0x11000); match_frame / pause_menu_init: 2 pads; match_init_wrestlers: opponent i^1, partner i|2, slots with flags_e9 0x02 become the side's ally_id run-ins."
+basis = "match_rules_build adds it for category style 0x01 and with cage (0x11000); match_frame / pause_menu_init: 2 pads; match_init_wrestlers: opponent i^1, partner i|2, slots with role_flags 0x02 become the side's ally_id run-ins."
 
 [[enum.value]]
 name = "Tag"
@@ -2164,10 +2176,10 @@ desc = "the match runs without being shown: no opening or closing white fade, pa
 basis = "set by menu_frame exit -5 (nm_ovlc_03) and menu item 1844 (nm_ovlc_07, step 105); match_frame skips the fade, pause and match_draw and calls sfx_stop_all every frame."
 
 [[enum]]
-namespace = "flags_ee"
+namespace = "meter_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_ee (+0xEE): the attitude (spirit) meter's mode (low 3 bits, timed by spirit_timer +0xB0) plus two per-frame display bits."
+desc = "Wrestler.meter_flags (+0xEE): the attitude (spirit) meter's mode (low 3 bits, timed by spirit_timer +0xB0) plus two per-frame display bits."
 
 [[enum.value]]
 name = "SpiritEmpty"
@@ -2179,13 +2191,13 @@ basis = "wrestler_add_spirit sets it at spirit <= 0 (timer 300); spirit_update o
 name = "Special"
 value = 0x2
 desc = "spirit reached 100: SPECIAL, 600 frames to taunt into finisher mode (spirit 70 after)"
-basis = "wrestler_add_spirit at >= 100 (timer 600, not for flags_e9 0x01); spirit_update op 5 (the taunt) needs it; is_special; AI mode 50"
+basis = "wrestler_add_spirit at >= 100 (timer 600, not for role_flags 0x01); spirit_update op 5 (the taunt) needs it; is_special; AI mode 50"
 
 [[enum.value]]
 name = "FinisherMode"
 value = 0x4
 desc = "finisher mode from the SPECIAL taunt (600 frames; spirit 60 after)"
-basis = "spirit_update op 5 sets flags_ee = 4; wrestler_health_eff uses health_max; reversal, escape and AI checks; finisher_mode_end clears it; damage_and_spirit.md"
+basis = "spirit_update op 5 sets meter_flags = 4; wrestler_health_eff uses health_max; reversal, escape and AI checks; finisher_mode_end clears it; damage_and_spirit.md"
 
 [[enum.value]]
 name = "DamageExchanged"
@@ -2200,10 +2212,10 @@ desc = "the hit flash is running"
 basis = "hit_flash op 1 sets it while hit_flash_timer counts down; set with hit_flash_timer = 30 in nm_stand.cpp"
 
 [[enum]]
-namespace = "flags_ea"
+namespace = "dive_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_ea (+0xEA): the current dive / aerial move's state; zeroed at the start of each dive state."
+desc = "Wrestler.dive_flags (+0xEA): the current dive / aerial move's state; zeroed at the start of each dive state."
 
 [[enum.value]]
 name = "ReachCut"
@@ -2221,7 +2233,7 @@ basis = "dive_aim sets it for those moves; state_79_dive uses hit kind 14 and th
 name = "HitStanding"
 value = 0x4
 desc = "a DownedTargetDive landed on a wrestler not lying or paired"
-basis = "state_79_dive: flags_ea = ea | 0xC then dive_land_hit; step 4 (style 4) on it"
+basis = "state_79_dive: dive_flags = ea | 0xC then dive_land_hit; step 4 (style 4) on it"
 
 [[enum.value]]
 name = "Landed"
@@ -2254,10 +2266,10 @@ desc = "the dive started on a ladder (location 0x08)"
 basis = "dive_aim: location & 8 gives 0xC0; x1.25 damage, the ladder landing on the table (dive_aim_target), no angle clamp"
 
 [[enum]]
-namespace = "flags_f0"
+namespace = "reversal_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_f0 (+0xF0): grapple / whip reversal state (low nibble; cleared by the 0xF0 / 0xF8 masks in the grapple states)."
+desc = "Wrestler.reversal_flags (+0xF0): grapple / whip reversal state (low nibble; cleared by the 0xF0 / 0xF8 masks in the grapple states)."
 
 [[enum.value]]
 name = "ReversalPlayed"
@@ -2269,7 +2281,7 @@ basis = "state_55 and the paired move states set it when the defender has MoveRe
 name = "MoveReversal"
 value = 0x2
 desc = "the defender reverses this move mid-way"
-basis = "reversal_check (chance_roll kind 8) sets flags_f0 = 2; grapple_reversal_start sets it for the front lock-up / corner; read at the reversal frame"
+basis = "reversal_check (chance_roll kind 8) sets reversal_flags = 2; grapple_reversal_start sets it for the front lock-up / corner; read at the reversal frame"
 
 [[enum.value]]
 name = "LockupReversal"
@@ -2284,10 +2296,10 @@ desc = "the defender has had its one reversal try this lock-up"
 basis = "grapple_defender_input sets it and returns early on it"
 
 [[enum]]
-namespace = "flags_f1"
+namespace = "entrant_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_f1 (+0xF1): run-in / elimination entrant state; zeroed at match load."
+desc = "Wrestler.entrant_flags (+0xF1): run-in / elimination entrant state; zeroed at match load."
 
 [[enum.value]]
 name = "NextEntrantPending"
@@ -2298,8 +2310,8 @@ basis = "set when elimination_record is true after a fall; run_in_check re-enter
 [[enum.value]]
 name = "FreshRunIn"
 value = 0x2
-desc = "a fresh run-in / extra wrestler (flags_e9 0x02) not yet hurt"
-basis = "match load sets flags_f1 = 2 with flags_e9 = 2; the run-in step sets it; run_in_fresh_clear clears it once health_max < 249"
+desc = "a fresh run-in / extra wrestler (role_flags 0x02) not yet hurt"
+basis = "match load sets entrant_flags = 2 with role_flags = 2; the run-in step sets it; run_in_fresh_clear clears it once health_max < 249"
 
 [[enum.value]]
 name = "LastEntrant"
@@ -2320,10 +2332,10 @@ desc = "entered under elimination rules (g_match_type 0x4000): check once for th
 basis = "set at match start and by run-ins under 0x4000; the standing state clears it and wins if all others are out (movement.md)"
 
 [[enum]]
-namespace = "flags_ef"
+namespace = "weapon_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_ef (+0xEF): the held weapon: 0x01 holding plus one family bit, OR'd from A_OBJECT_TYPE_FLAGS by object type."
+desc = "Wrestler.weapon_flags (+0xEF): the held weapon: 0x01 holding plus one family bit, OR'd from A_OBJECT_TYPE_FLAGS by object type."
 
 [[enum.value]]
 name = "HoldingWeapon"
@@ -2362,10 +2374,10 @@ desc = "family 3: the standing ladder (object type 25)"
 basis = "weapon_anim_family returns 3; the CPU does not press R with it (nm_ai.cpp ai mode near 2369) [review: named as object_type_flags 0x20; only type 25 grants it]"
 
 [[enum]]
-namespace = "flags_f7"
+namespace = "cage_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_f7 (+0xF7): cage-wall interactions."
+desc = "Wrestler.cage_flags (+0xF7): cage-wall interactions."
 
 [[enum.value]]
 name = "ShakingClimber"
@@ -2392,10 +2404,10 @@ desc = "straddling the top of the cage (state 0xC4 step 2)"
 basis = "state_C4_cage_climb sets it; turnbuckle_anim picks 12872 / 12876 on it; cleared every frame"
 
 [[enum]]
-namespace = "flags88"
+namespace = "update_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags88 (+0x88): the update passes of wrestlers_update_all."
+desc = "Wrestler.update_flags (+0x88): the update passes of wrestlers_update_all."
 
 [[enum.value]]
 name = "RunAgain"
@@ -2422,10 +2434,10 @@ desc = "the state was set this frame"
 basis = "wrestler_set_state sets it; cleared at the frame's start; the state history records a repeated state on it"
 
 [[enum]]
-namespace = "flags8e"
+namespace = "contact_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags8e (+0x8E): footstep / object contact sounds and a dodged strike."
+desc = "Wrestler.contact_flags (+0x8E): footstep / object contact sounds and a dodged strike."
 
 [[enum.value]]
 name = "UnderfootChecked"
@@ -2574,7 +2586,7 @@ basis = "strike_counter_check"
 [[enum.value]]
 name = "Move219"
 value = 0x400
-desc = "move 219: the grab counter with flags78 0x4020000"
+desc = "move 219: the grab counter with grapple_flags 0x4020000"
 basis = "strike_counter_check"
 
 [[enum.value]]
@@ -2598,7 +2610,7 @@ basis = "strike_counter_check"
 [[enum.value]]
 name = "Move73"
 value = 0x4000
-desc = "move 73: the grab counter (flags78 0x4000000)"
+desc = "move 73: the grab counter (grapple_flags 0x4000000)"
 basis = "strike_counter_check"
 
 [[enum.value]]
@@ -2692,6 +2704,12 @@ desc = "the pin attacker has held for at least one frame (the count and the let-
 basis = "state_44 step 1: tested then set every frame"
 
 [[enum.value]]
+name = "PinRefRopeBreak"
+value = 0x100
+desc = "pins: a rope break under match type 0x80000 (guest referee), waiting for the referee's call (0xA6 step 7). In a ground hold (0x48) the same bit is the holder's stick pushed, which keeps the held wrestler from giving up; left hex there"
+basis = "state_45_pin_defender sets it on the attacker (nm_down.cpp); state_A6_referee_count tests it; input_c_left; the hold's use: state_48_hold / state_49_held (nm_hold.cpp)"
+
+[[enum.value]]
 name = "RefRopeBreak"
 value = 0x200
 desc = "rope break in a ground hold under match type 0x80000 (guest referee), waiting for the referee's call: sends the C-left referee to 0xA7, which clears it and sets RopeBreak"
@@ -2704,16 +2722,154 @@ desc = "with Defeated: the give-up counts as a fall (submissions on, in the ring
 basis = "state_49 (sf | 0x408); state_48 keeps 0x408; state_A7 step 4 sets 1032; state_49 step 2 submission_fall"
 
 [[enum]]
-namespace = "state_counter"
+namespace = "scratch_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.state_counter (Wrestler +0x84, u16): despite the name a per-state flag word (zeroed by wrestler_set_state), mostly bit flags whose meaning differs by state; only the referee bit shared by two states is named."
+desc = "Wrestler.scratch_flags (Wrestler +0x84, u16): a per-state flag word (zeroed by wrestler_set_state) whose bits mean something different in each state; only the referee bit shared by two states is named."
 
 [[enum.value]]
 name = "RefChasedOff"
 value = 0x4
 desc = "the referee was hit while counting/checking and runs off (0xA6 step 9, 12936; 0xA7 step 8)"
 basis = "state_29_break_up sets it on a referee (stay_flags & 5) it hits; state_A6_referee_count and state_A7_referee_at_hold test it first thing"
+
+[[enum]]
+namespace = "stay_flags"
+kind = "bits"
+type = "u8"
+desc = "Wrestler.stay_flags (+0xF6, u8): what the guest referee is doing on the mat, states 0xA6 (the count) and 0xA7 (at a hold); zeroed by wrestler_set_state."
+
+[[enum.value]]
+name = "Counting"
+value = 0x1
+desc = "counting a pin (0xA6)"
+basis = "state_A6_referee_count step 0 sets it"
+
+[[enum.value]]
+name = "ClosingIn"
+value = 0x2
+desc = "per frame, watching a hold: steps in when the opponent has moved further off than when it began (hold_dist)"
+basis = "state_A7_referee_at_hold clears it first and sets it in step 2; the walk at its end tests it"
+
+[[enum.value]]
+name = "DownAtHold"
+value = 0x4
+desc = "down beside a hold, in the animations from 12941 (not the standing set from 12948)"
+basis = "state_A7_referee_at_hold step 0, by move record flag 0x800000"
+
+[[enum.value]]
+name = "OnTheMat"
+value = 0x5
+desc = "group Counting|DownAtHold: strikes and grapples pass it by, a break-up chases it off"
+basis = "grapple_attempt_resolve, strike_land, state_29_break_up and run_inputs test it whole"
+
+[[enum.value]]
+name = "Watching"
+value = 0x8
+desc = "has started watching the hold (step 1 reached): the rope break then plays from that set"
+basis = "state_A7_referee_at_hold step 1 sets it, step 6 tests it"
+
+[[enum]]
+namespace = "call_flags"
+kind = "bits"
+type = "u8"
+desc = "Wrestler.call_flags (+0xF5, u8): one bit; zeroed by wrestler_set_state."
+
+[[enum.value]]
+name = "RefereeTaunt"
+value = 0x1
+desc = "the taunt 0x1B was started by the guest referee's C-left, not a meter taunt"
+basis = "input_c_left_held sets it after wrestler_set_state 0x1B; state_1B_taunt tests it"
+
+[[enum]]
+namespace = "ground_side"
+kind = "bits"
+type = "u8"
+desc = "Wrestler.ground_side (+0xEB, u8): the ground grapple's set-up and outcome (state 0x46). Written whole by input_stir, the rest set by 0x46 and ground_grapple_defend. Same layout as VPW2's."
+
+[[enum.value]]
+name = "AtHead"
+value = 0x1
+desc = "at the lying opponent's head side, else its legs"
+basis = "state_46 step 1; ground_grapple_start's move table +4"
+
+[[enum.value]]
+name = "FaceDown"
+value = 0x2
+desc = "the opponent lies face down"
+basis = "state_46 step 1; ground_grapple_start's move table +1"
+
+[[enum.value]]
+name = "ReversalTried"
+value = 0x4
+desc = "the defender has had its one reversal try (kept on the attacker)"
+basis = "ground_grapple_defend"
+
+[[enum.value]]
+name = "Reversed"
+value = 0x8
+desc = "the reversal roll (chance_roll kind 0) passed: the defender answers with the next move"
+basis = "ground_grapple_defend; ground_grapple_start"
+
+[[enum.value]]
+name = "FinisherGrab"
+value = 0x10
+desc = "taken with A+B held in finisher mode: the move comes from the opponent's own set"
+basis = "input_stir; ground_grapple_start"
+
+[[enum.value]]
+name = "Reposition"
+value = 0x20
+desc = "taken with C-left, not A: flips the opponent over or drags it"
+basis = "input_stir; state_46 step 3"
+
+[[enum]]
+namespace = "press_kind"
+kind = "bits"
+type = "u8"
+desc = "Wrestler.press_kind (+0xED, u8): input_press_kind's result, how A / B was pressed. Same layout as VPW2's."
+
+[[enum.value]]
+name = "Held"
+value = 0x1
+desc = "A or B held through the last 8 history entries (a strong press)"
+basis = "input_press_kind"
+
+[[enum.value]]
+name = "Tapped"
+value = 0x2
+desc = "neither is down now: a tap"
+basis = "input_press_kind"
+
+[[enum.value]]
+name = "Pressed"
+value = 0x3
+desc = "group Held|Tapped: the press is decided"
+basis = "state_50_grapple_attempt and the strike state wait for it"
+
+[[enum.value]]
+name = "A"
+value = 0x4
+desc = "the press was A"
+basis = "input_press_kind"
+
+[[enum.value]]
+name = "B"
+value = 0x8
+desc = "the press was B"
+basis = "input_press_kind"
+
+[[enum.value]]
+name = "BothHeld"
+value = 0x10
+desc = "A and B both held"
+basis = "input_press_kind; the strong strike's move 190"
+
+[[enum.value]]
+name = "WithDirection"
+value = 0x20
+desc = "a d-pad direction was held with it"
+basis = "input_press_kind; the directional strike variants"
 
 [[enum]]
 namespace = "result_cause"
@@ -2772,8 +2928,8 @@ basis = "A_LOSE_BITS[3]"
 [[enum.value]]
 name = "TeamAWon"
 value = 0x100
-desc = "tag / handicap (g_match_type 0x22000): the first winner is on team A (flags_e9 0x20, set from A_TEAM_A_TYPE_BITS); the menu's slot_match_outcome / title_winner_find read it as slots 2-3 winning"
-basis = "match_record_fall line `flags_e9 & 0x20 ? code | 0x100 : code | 0x200`; nm_ovlc_04"
+desc = "tag / handicap (g_match_type 0x22000): the first winner is on team A (role_flags 0x20, set from A_TEAM_A_TYPE_BITS); the menu's slot_match_outcome / title_winner_find read it as slots 2-3 winning"
+basis = "match_record_fall line `role_flags & 0x20 ? code | 0x100 : code | 0x200`; nm_ovlc_04"
 
 [[enum.value]]
 name = "TeamBWon"
@@ -2874,14 +3030,14 @@ desc = "A_RESULT_FLAGS (0x8009FE68, u32): match result extras for the championsh
 [[enum.value]]
 name = "Slot0AllyRanIn"
 value = 0x1
-desc = "in a 0x1000 (one-on-one) match, slot 0's ally has run in (its flags_f1 0x08)"
-basis = "match_record_fall: g_wrestlers[0].flags_f1 & 8 -> | 1; flags_f1 0x08 set by run_in_try on the side's wrestler"
+desc = "in a 0x1000 (one-on-one) match, slot 0's ally has run in (its entrant_flags 0x08)"
+basis = "match_record_fall: g_wrestlers[0].entrant_flags & 8 -> | 1; entrant_flags 0x08 set by run_in_try on the side's wrestler"
 
 [[enum.value]]
 name = "Slot1AllyRanIn"
 value = 0x2
 desc = "the same for slot 1"
-basis = "match_record_fall: g_wrestlers[1].flags_f1 & 8 -> | 2"
+basis = "match_record_fall: g_wrestlers[1].entrant_flags & 8 -> | 2"
 
 [[enum.value]]
 name = "Slot0Bled"
@@ -3043,13 +3199,13 @@ basis = "area_change `b->slot | 0x400`; match_init_wrestlers `e & 0x400`"
 namespace = "object_type_flags"
 kind = "bits"
 type = "u8"
-desc = "A_OBJECT_TYPE_FLAGS (0x8014DF80, u8[26]): the Wrestler.flags_ef bits each held object type (object +4) grants. ROM table: types 0-10 0x05, 11-13 0x03, 14 0x09, 15-17 0x03, 18-21 0x11, 22-24 0x09, 25 (standing ladder) 0x21. These are flags_ef's bits; weapon_anim_family turns them into the animation family."
+desc = "A_OBJECT_TYPE_FLAGS (0x8014DF80, u8[26]): the Wrestler.weapon_flags bits each held object type (object +4) grants. ROM table: types 0-10 0x05, 11-13 0x03, 14 0x09, 15-17 0x03, 18-21 0x11, 22-24 0x09, 25 (standing ladder) 0x21. These are weapon_flags's bits; weapon_anim_family turns them into the animation family."
 
 [[enum.value]]
 name = "HoldingWeapon"
 value = 0x1
-desc = "holding an object / weapon (flags_ef HoldingWeapon)"
-basis = "every table entry has it; types.h flags_ef 0x01 'holding a weapon'; weapon_anim_family returns -1 without it"
+desc = "holding an object / weapon (weapon_flags HoldingWeapon)"
+basis = "every table entry has it; types.h weapon_flags 0x01 'holding a weapon'; weapon_anim_family returns -1 without it"
 
 [[enum.value]]
 name = "Family0"
@@ -3296,3 +3452,141 @@ name = "ReplayTableStanding"
 value = 0x100000
 desc = "during playback, the replayed slot-0 record says the breakable table (recorded bit 0x2000) still stands; when it drops, the break sound and flash play"
 basis = "match_frame_extras `|= 0x100000` / `& 0x100000` / `&= ~0x100000u`; cleared at a replay's start (0xFFEFFFFE / 0xFFEFFF07)"
+
+[[enum]]
+namespace = "trait"
+kind = "bits"
+type = "u32"
+desc = "WrestlerAttrs.traits (+0x34, u32): the parts of a wrestler's fighting style that are choices rather than levels. Names in quotes in the descriptions are the create-a-wrestler editor's own labels; wrestler_data_from_choices maps its choices to these bits."
+
+[[enum.value]]
+name = "StyleWrestling"
+value = 0x1
+desc = "\"Wrestling Style\" (WrestleMania 2000's label): Wrestling; move-set files read with list 0 (0x800442DC)"
+basis = "wrestler_data_from_choices choice 0; nm_down.cpp picks 11877 over 11878 with it"
+
+[[enum.value]]
+name = "StyleHybrid"
+value = 0x2
+desc = "\"Wrestling Style\" (WrestleMania 2000's label): Hybrid Wrestling; move-set files read with list 1 (0x800442E0)"
+basis = "moveset_unpack; the CPU's lock-up choices test it (nm_ai.cpp)"
+
+[[enum.value]]
+name = "StanceWrestling"
+value = 0x8
+desc = "\"Stance\": Wrestling, animation style 0"
+basis = "choice 1; anim_style_variant"
+
+[[enum.value]]
+name = "StanceShoot"
+value = 0x10
+desc = "\"Stance\": Shoot, style 1"
+basis = "choice 1; anim_style_variant"
+
+[[enum.value]]
+name = "StanceMartialArts"
+value = 0x20
+desc = "\"Stance\": Martial Arts, style 2"
+basis = "choice 1; anim_style_variant"
+
+[[enum.value]]
+name = "StanceNormal"
+value = 0x80
+desc = "\"Stance\": Normal, style 4"
+basis = "choice 1; anim_style_variant"
+
+[[enum.value]]
+name = "StanceWomen"
+value = 0x200
+desc = "\"Stance\": Women, style 6"
+basis = "choice 1; anim_style_variant; the run 11836 (anim_pick)"
+
+[[enum.value]]
+name = "WeightLight"
+value = 0x400
+desc = "weighs under 231 lb (wrestler_set_size sets one of the three over the stored bits, from the weight less 100 lb)"
+basis = "wrestler_set_size"
+
+[[enum.value]]
+name = "WeightHeavy"
+value = 0x800
+desc = "weighs 231 to 399 lb"
+basis = "wrestler_set_size"
+
+[[enum.value]]
+name = "WeightSuperHeavy"
+value = 0x1000
+desc = "weighs 400 lb or more (VPW2's label: super heavy): what reversal_check and the rear lock-up ask of a defender, so only the heaviest reverse those moves (was read as 'can reverse' until 2026-12-24)"
+basis = "wrestler_set_size; reversal_check, grapple_reversal_start"
+
+[[enum.value]]
+name = "IrishWhip"
+value = 0x2000
+desc = "\"Irish Whip Evasion\" Yes; VPW2 and WrestleMania 2000 call the same choice \"Irish Whip\": it can whip and be whipped (and reverse the whip); without it its own whip trips and it resists others'"
+basis = "choice 5; whip_run_inputs"
+
+[[enum.value]]
+name = "EntryJump"
+value = 0x8000
+desc = "\"Ring Entry\": Jump (none of the five: Normal)"
+basis = "choice 8; the entry animations in nm_stand.cpp (12123)"
+
+[[enum.value]]
+name = "EntryOverTop"
+value = 0x10000
+desc = "\"Ring Entry\": Over the top (Kane)"
+basis = "choice 8; 12115 / 12124"
+
+[[enum.value]]
+name = "EntryLeapFrog"
+value = 0x20000
+desc = "\"Ring Entry\": Leap Frog"
+basis = "choice 8; 12125"
+
+[[enum.value]]
+name = "EntryFlipOver"
+value = 0x40000
+desc = "\"Ring Entry\": Flip Over (Jeff Hardy)"
+basis = "choice 8; 12126"
+
+[[enum.value]]
+name = "EntryWomen"
+value = 0x80000
+desc = "\"Ring Entry\": Women"
+basis = "choice 8; 12127 / 12129 / 12132"
+
+[[enum.value]]
+name = "LeapRunner"
+value = 0x100000
+desc = "L at a whipped runner leaps over it (none of the three: no dodge)"
+basis = "choice 9; input_l, state_1D_l_vs_runner (11976)"
+
+[[enum.value]]
+name = "DropUnderRunner"
+value = 0x200000
+desc = "L at a whipped runner drops flat"
+basis = "choice 9; state_1D_l_vs_runner (11975)"
+
+[[enum.value]]
+name = "LeapOrDropRunner"
+value = 0x400000
+desc = "L at a whipped runner drops flat, or leaps with the d-pad held"
+basis = "choice 9; state_1D_l_vs_runner"
+
+[[enum.value]]
+name = "PerchClimb"
+value = 0x800000
+desc = "\"Turnbuckle Climbing\": Climbing"
+basis = "choice 15"
+
+[[enum.value]]
+name = "PerchJump"
+value = 0x1000000
+desc = "\"Turnbuckle Climbing\": Jump"
+basis = "choice 15; state_0A_turnbuckle_perch picks the animation by it"
+
+[[enum.value]]
+name = "HasCompanion"
+value = 0x10000000
+desc = "partner_id is set"
+basis = "wrestler_data_from_choices"

@@ -114,7 +114,7 @@ bits. The context's `pressed` word is the newly pressed buttons in N64 bit order
 State setters (`match.toml`): `wrestler_set_state` (0x800EB5E0) saves the old state into
 prev_state (except from 0x30), zeroes the step, `state_timer` (+0xA8, counted up by
 `wrestler_update`), `state_flags` (+0x9C) and `bounds_override` (+0x350, a per-state collision set); `_now` (97 callers)
-also sets flags88 bit 0x01; `_free` / `_free_now` also unpair; `wrestler_pair_set_state`
+also sets update_flags bit 0x01; `_free` / `_free_now` also unpair; `wrestler_pair_set_state`
 (0x800EB824) puts two wrestlers into a paired move and links them through `pair_slot` (+0x30),
 `pair_other` (+0x00) and `opponent`. Every handler's desc in `states.toml` now lists the functions
 that set it. `location` (+0x82) is 0x01 in the ring and 0x02 on the apron (RAM).
@@ -131,7 +131,7 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   health_max (not below 64); five body regions (+0x2C4, floats) drop by the move's per-region
   damage, and the weakest is remembered (+0xE7). Health thresholds: 0 (run-in roll), < 49 extra
   spirit, < 100 weakened reactions, 60 after a fall.
-- **Attitude meter.** Spirit +0xAE, 0-100, with a mode in flags_ee and a timer +0xB0
+- **Attitude meter.** Spirit +0xAE, 0-100, with a mode in meter_flags and a timer +0xB0
   (`spirit_update`): drifts toward 50 every 120 frames, -8 a step while hiding outside; 100 gives
   SPECIAL for 600 frames (then 70); a taunt while SPECIAL turns it into finisher mode for 600
   frames (damage x1.2, health_eff reads health_max, regions read 50; then 60); 0 gives an empty

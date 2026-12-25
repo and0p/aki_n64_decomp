@@ -24,7 +24,7 @@ enum : u32 {
                                   //      minutes, +2 seconds (0x800A84C0 is fall 0's in nm_frame.cpp)
     A_MATCHES = 0x800A84F8,       // 16 x 8 bytes: the tournament's matches (nm_ovla_09.cpp)
     A_STEP = 0x800A872C,          // s32: the menu transition step (0 = none)
-    A_LINEUP_BANK = 0x800A9358,   // u8[101]: line-up attire / bank bytes (the match's run_in_e8)
+    A_LINEUP_BANK = 0x800A9358,   // u8[101]: line-up attire / bank bytes (the match's ally_attire)
     A_CAM_SCREEN = 0x800A9460,    // u8 / s8: screen the fly-in starts on (also picks CAM_FROM_SCREEN)
     A_CAM_PATH = 0x800A9461,      // s8: CAM_PATHS index (>= 0), else CAM_FROM_SCREEN by A_CAM_SCREEN
     A_GAME_MODE = 0x800A9578,     // s8: game mode (0 Exhibition, 2 Pay Per View, 8 Championship; match_rules.md)

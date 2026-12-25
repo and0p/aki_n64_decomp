@@ -296,8 +296,8 @@ static u32 panels_mark_blend(u32 channel, f32 progress, f32 target) {
 // No Mercy: hud_panels_draw (0x800DEDE0).
 // - Palette choice: the triple threat / elimination test is g_match_type 0x400 (not 0xC000) and there is no
 //   guest-referee (0x80000) adjustment in either branch.
-// - The badge has no flags8c 0x800 case and the spirit-100 (finisher-mode)
-//   badge picks between two sprites by flags_ee 8.
+// - The badge has no misc_flags 0x800 case and the spirit-100 (finisher-mode)
+//   badge picks between two sprites by meter_flags 8.
 // - Only the bar node is re-shown with the frame (No Mercy also shows the name).
 // - The marker section is different: no result-up or 0x800A8968 tests, the cage-top / ladder-prize blink (g_match_type
 //   0x110000) is replaced by a g_match_rules 0x10000 texture pop-in, and a strike-exchange count indicator is new.
@@ -309,12 +309,12 @@ static u32 panels_mark_blend(u32 channel, f32 progress, f32 target) {
 //     each slot's palette is, with g_match_type 0x400, controller word (0x800A24B0) * 2 + in-play bit, else
 //     (place & 2) + in-play bit + 2.
 //   - With 1-2 panels: (place & 2) + 3.
-//   - +10 (or | 0xD with 1-2 panels) while SPECIAL (flags_ee 2) or at spirit 100, on bounce phases 0-1 only.
+//   - +10 (or | 0xD with 1-2 panels) while SPECIAL (meter_flags 2) or at spirit 100, on bounce phases 0-1 only.
 //   - A changed palette is copied in (8 words).
 // - Step 2, per slot: the spirit (hud_spirit_value), its rise / fall marker (6 frames), the copy at 0x800A3178, the
 //   bar colour (blue-green-red by sqrt, blended toward a flash colour while the marker runs, halved for a slot out
 //   of play with 3+ panels), the bounce, the badge (spirit 100, finisher mode: its badge, one of
-//   two sprites by flags_ee 8, blinking under 150 frames left; spirit 0: the empty badge; else hidden) and the
+//   two sprites by meter_flags 8, blinking under 150 frames left; spirit 0: the empty badge; else hidden) and the
 //   spirit bar.
 // - Step 3: the frame node shown again (with the bar) if it was hidden.
 // - Step 4, marker (node 0x8015C328): under the point rule (g_match_rules 0x10000), the wrestler's points
@@ -340,7 +340,7 @@ void hud_panels_draw(s32 unused) {
             else
                 palette = ((s32)(mem_u8(rec) & 2) | in_play_bit) + 2;
             if (mem_u8(rec + 2) < 2) {  // bounce phase 0-1: flash
-                if (is_special((s32)slot))  // flags_ee & 2: SPECIAL (No Mercy's is_special)
+                if (is_special((s32)slot))  // meter_flags & 2: SPECIAL (No Mercy's is_special)
                     palette += 10;
                 else if (mem_s16(rec + 4) == 100)
                     palette += 10;
@@ -462,7 +462,7 @@ void hud_panels_draw(s32 unused) {
             style.r = style.g = style.b = style.a = 255;
             panels_node_show(A_BADGE_NODE_DISP + node_off);
             if (mem_s16(rec + 4) == 100) {
-                // The finisher-mode badge, centred, 2 down; the sprite by flags_ee & 8.
+                // The finisher-mode badge, centred, 2 down; the sprite by meter_flags & 8.
                 u32 sprite = is_special_alt_badge((s32)slot) ? A_BADGE_SPECIAL_ALT_SPRITES + sprite_off : A_BADGE_SPECIAL_SPRITES + sprite_off;
                 f64 bounce_double = (f64)(s16)bounce;
                 style.y = (s16)(style.y + 2);

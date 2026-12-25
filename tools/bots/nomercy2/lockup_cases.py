@@ -85,7 +85,7 @@ def switch_play(bot):
     p1 = bot.player(1)
     bot.run(4)
     p1.press("L", ticks=TAP_TICKS)
-    wait_until(bot, lambda: (bot.w[0].flags78 & 0x80) != 0, 60,
+    wait_until(bot, lambda: (bot.w[0].grapple_flags & 0x80) != 0, 60,
                "lock-up did not switch to rear")
 
 
@@ -227,10 +227,10 @@ for (strength, button), expected in CORNER.items():
 CASES.extend([
     Case("lockup-switch-weak", "Switch (Weak)", "exhibition-v2/front-lockup-weak",
          switch_play, tags=["lockup", "switch", "weak"],
-         goal=f"{f(0, 'state')} == 0x51 && ({f(0, 'flags78')} & 0x80) != 0"),
+         goal=f"{f(0, 'state')} == 0x51 && ({f(0, 'grapple_flags')} & 0x80) != 0"),
     Case("lockup-switch-strong", "Switch (Strong)", "exhibition-v2/front-lockup-strong",
          switch_play, tags=["lockup", "switch", "strong"],
-         goal=f"{f(0, 'state')} == 0x51 && ({f(0, 'flags78')} & 0x80) != 0"),
+         goal=f"{f(0, 'state')} == 0x51 && ({f(0, 'grapple_flags')} & 0x80) != 0"),
     Case("lockup-release", "Release", "exhibition-v2/front-lockup-weak",
          release_play, tags=["lockup", "release"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"),

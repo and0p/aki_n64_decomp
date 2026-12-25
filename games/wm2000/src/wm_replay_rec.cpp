@@ -12,7 +12,7 @@ namespace wm2000 {
 // No Mercy: replay_record (0x8013092C). What differs:
 // - The buffer is a fixed array (No Mercy a pointer).
 // - A frame is pos x / z / y x10 (z before y), the facing word's low half as is (No Mercy facing / 4 with the
-//   flags8e bits), the animation and frame - 1 with the posing mode's bit.
+//   contact_flags bits), the animation and frame - 1 with the posing mode's bit.
 // - A wrestler slot with no wrestler (+0x02 == -1) stores only the animation -1 (no frame word, no mode bit).
 // - No breakable-table bits; the objects are recorded by a callee; the wrap sets no frame bit 0x80000.
 // - The replay words are bytes / s16 at 0x80166CC0 (No Mercy s32 at 0x801593F0).
@@ -74,18 +74,18 @@ void replay_record() {
         s32 legal = 0;
         for (s16 i = 0; i < 4; i++) {
             Wrestler *w = &g_wrestlers[i];
-            if (w->roster_id != -1 && (w->flags_e9 & flags_e9::Legal))
+            if (w->roster_id != -1 && (w->role_flags & role_flags::Legal))
                 legal++;
         }
         if ((g_match_type & match_type::Singles) || ((g_match_type & (match_type::Elimination | match_type::TripleThreat)) && (s16)legal < 3)) {
             for (s16 i = 0; i < 4; i++) {
                 Wrestler *w = &g_wrestlers[i];
-                if (w->roster_id == -1 || !(w->flags_e9 & flags_e9::Legal))
+                if (w->roster_id == -1 || !(w->role_flags & role_flags::Legal))
                     continue;
                 // The original does not check the opponent slot.
                 if ((u32)w->opponent >= 4)
                     WM_UNDECOMPILED("opponent slot out of range (the original does not check)");
-                if (!(g_wrestlers[w->opponent].flags_e9 & flags_e9::Legal))
+                if (!(g_wrestlers[w->opponent].role_flags & role_flags::Legal))
                     continue;
                 if (w->anim_frame != w->anim_player[26] + 15)  // +0x442: the move's replay frame
                     continue;

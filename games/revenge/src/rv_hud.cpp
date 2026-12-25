@@ -240,7 +240,7 @@ s32 hud_combo_hits_left(s16 slot) {
         RV_UNDECOMPILED("hud_combo_hits_left: slot out of range");  // the original does not check
     Wrestler *w = &g_wrestlers[slot];
     // the high trait word (attrs +56) is read and masked with 0 too; it adds nothing
-    if (!(mem_u32(w->attrs + 60) & 1))
+    if (!(mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 1))
         return -1;
     if (w->state != state::StrikeExchangeAttacker)  // 0x4B
         return -1;
@@ -334,7 +334,7 @@ s32 wrestler_health_low(s16 slot) {
 
 // N64 0x800BFB20: the spirit meter for hud_panels_draw: the s16 at `value` and the s16 at `timer` (N64 addresses).
 // No Mercy: hud_spirit_value (0x8011D328). Same shape.
-// - The bits are flags_lo 0x80000 / 0x20000 and flags_hi 0x400 (No Mercy flags_ee 0x04 / 0x01 / 0x10).
+// - The bits are flags_lo 0x80000 / 0x20000 and flags_hi 0x400 (No Mercy meter_flags 0x04 / 0x01 / 0x10).
 // - The finisher-mode timer comes from spirit_update op 4 (a per-slot table) instead of a record field.
 // The steps:
 // - Finisher mode (flags_lo 0x80000): 100, and the timer spirit_update(w, 0, 4) returns.

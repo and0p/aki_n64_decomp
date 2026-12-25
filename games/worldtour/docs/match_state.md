@@ -209,7 +209,7 @@ Read with `n64mem.rblk` and compared field by field with snapshot 5 (the pinfall
 | health / health_max | 58 / 189 | 0 / 177 |
 | spirit | 46 | 96 |
 | region_condition | 31, 4, 50, 48, 49 | 23, 0, 50, 50, 50 |
-| flags78 | 0x20 | 0x20 |
+| grapple_flags | 0x20 | 0x20 |
 | down_count (+0x036) | 1 | 0 |
 | last move slot | 105 (move set 0) | 185 (move set 1) |
 

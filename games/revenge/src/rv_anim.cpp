@@ -53,7 +53,7 @@ s32 head_look_update(s8 slot, Vec3 *lean) {
     // The original does not check the slot.
     if ((u32)slot >= 4) RV_UNDECOMPILED("head_look_update: slot out of range");
     Wrestler *w = &g_wrestlers[slot];
-    if (!(w->flags_hi & flags_hi::HeadLook)) {  // No Mercy's flags8a HeadLook
+    if (!(w->flags_hi & flags_hi::HeadLook)) {  // No Mercy's pose_flags HeadLook
         lean->x = 0.0f;
         lean->y = 0.0f;
         lean->z = 0.0f;

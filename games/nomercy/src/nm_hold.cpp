@@ -18,7 +18,7 @@ enum : u32 {
 enum : u32 {
     MF_HOLD_ENDS_DOWN = 0x02,      // the holder lies down after it (wrestler_settle_pose)
     MF_HELD_ENDS_DOWN = 0x04,      // the held wrestler stays down after it
-    MF_HOLD_FLAGS80 = 0x08,        // flags80 0x400 on both while held
+    MF_HOLD_FLAGS80 = 0x08,        // action_flags 0x400 on both while held
     MF_SUBMISSION = 0x80,          // the held wrestler can give up
     MF_ROPE_BREAK = 0x100,         // the ropes break it (rule 0x02)
     MF_NO_CRAWL = 0x200000,        // the held wrestler cannot crawl for the ropes
@@ -127,11 +127,11 @@ void ground_hold_crawl(Wrestler *held, Wrestler *holder, u16 buttons) {
 }
 
 // N64 0x80137044: holding a hold (state 0x48; paired with 0x49).
-// - Step 0: flags80 0x140 and the hold move, 292 + the follow-up variant of the move just done
+// - Step 0: action_flags 0x140 and the hold move, 292 + the follow-up variant of the move just done
 //   (0x800A5720 by slot and move: the same table the pin reads), its style animation (mode 1),
-//   flags80 0x400 for record flag 0x08.
-// - Step 1 (held): flags80 0x140 (0x540).
-//   - The stick pushed (in_byte) sets state_flags 0x100, which keeps the held wrestler from giving up.
+//   action_flags 0x400 for record flag 0x08.
+// - Step 1 (held): action_flags 0x140 (0x540).
+//   - The stick pushed (stick_pushed) sets state_flags 0x100, which keeps the held wrestler from giving up.
 //   - The bounds (unless record flag 0x400000).
 //   - R pressed or a pause lets go (0x01 on both).
 //   - A give-up (0x08, set by the held side) is made the whole word, 0x408 for a counted submission,
@@ -148,21 +148,21 @@ void state_48_hold(WrestlerCtx *ctx) {
     Wrestler *d = ctx->rec_a;
     switch (w->state_step) {
     case 0: {
-        w->flags80 |= (flags80::Holding | flags80::BreakUpTarget);
+        w->action_flags |= (action_flags::Holding | action_flags::BreakUpTarget);
         s32 slot = (s8)w->move_slot;
         wrestler_start_move(w, slot, mem_u8(A_MOVE_FOLLOWUP + 548u * (u32)slot + (u32)(s32)w->move_num) + 292);
         wrestler_set_anim(w, move_anim_id(w, 0), 1);
         if (move_flags(w) & MF_HOLD_FLAGS80)
-            w->flags80 |= flags80::NoPartnerSave;
+            w->action_flags |= action_flags::NoPartnerSave;
         w->state_step = w->state_step + 1;
         return;
     }
     case 1: {
-        u16 prev_flags80 = w->flags80;
-        w->flags80 = prev_flags80 | (flags80::Holding | flags80::BreakUpTarget);
+        u16 prev_action_flags = w->action_flags;
+        w->action_flags = prev_action_flags | (action_flags::Holding | action_flags::BreakUpTarget);
         if (move_flags(w) & MF_HOLD_FLAGS80)
-            w->flags80 = prev_flags80 | (flags80::Holding | flags80::BreakUpTarget | flags80::NoPartnerSave);
-        if (ctx->in_byte)
+            w->action_flags = prev_action_flags | (action_flags::Holding | action_flags::BreakUpTarget | action_flags::NoPartnerSave);
+        if (ctx->stick_pushed)
             w->state_flags |= 0x100;
         else
             w->state_flags &= 0xFEFF;
@@ -194,7 +194,7 @@ void state_48_hold(WrestlerCtx *ctx) {
         return;
     }
     case 2:
-        if (!(move_flags(w) & MF_LATE_BOUNDS) || w->anim_player[AP_PAIR_FRAME] < w->anim_frame)
+        if (!(move_flags(w) & MF_LATE_BOUNDS) || w->anim_player.pair_free_frame < w->anim_frame)
             state_bounds(w, d, nullptr, 0);
         move_table_break(w);
         if (w->anim_frames_left > 0)
@@ -214,7 +214,7 @@ void state_48_hold(WrestlerCtx *ctx) {
 }
 
 // N64 0x80137364: held in a hold (state 0x49; paired with 0x48).
-// - Step 0: flags80 0x180 (0x580 for record flag 0x08), the holder's style animation + 1 (mode 1), the
+// - Step 0: action_flags 0x180 (0x580 for record flag 0x08), the holder's style animation + 1 (mode 1), the
 //   damage clock cleared, escape = escape_time op 3, the mash counter reset; for a submission (record
 //   flag 0x80) outside guest-referee matches, in the ring (or rule 0x4000) with both in play,
 //   hud_bell_message_set(4) (a no-op).
@@ -236,9 +236,9 @@ void state_48_hold(WrestlerCtx *ctx) {
 //     + 3 the rest (mode 0).
 // - Step 2: the bounds as 0x48's.
 //   - After a counted give-up (0x408) the fall at the holder animation's event-2 frame (or at the end
-//     without one): submission_fall, state_counter 0x01.
-//   - At the end: under rule 0x80000 a counted give-up stands up through 0x30 (flags8a 0x10); else
-//     down (on the floor or a raised place, record flag 0x04, a lost fall or a give-up: flags8c 0x800 for a give-up
+//     without one): submission_fall, scratch_flags 0x01.
+//   - At the end: under rule 0x80000 a counted give-up stands up through 0x30 (pose_flags 0x10); else
+//     down (on the floor or a raised place, record flag 0x04, a lost fall or a give-up: misc_flags 0x800 for a give-up
 //     that was not a fall) or 0x30; then move_aftermath_check unless the fall is lost and not yet
 //     decided (end_flags & 3 == 1).
 void state_49_held(WrestlerCtx *ctx) {
@@ -247,28 +247,28 @@ void state_49_held(WrestlerCtx *ctx) {
     u32 tick = A_HOLD_TICK + 4u * (u32)w->slot;
     switch (w->state_step) {
     case 0: {
-        u16 prev_flags80 = w->flags80;
-        w->flags80 = prev_flags80 | (flags80::Held | flags80::BreakUpTarget);
+        u16 prev_action_flags = w->action_flags;
+        w->action_flags = prev_action_flags | (action_flags::Held | action_flags::BreakUpTarget);
         if (move_flags(a) & MF_HOLD_FLAGS80)
-            w->flags80 = prev_flags80 | (flags80::Held | flags80::BreakUpTarget | flags80::NoPartnerSave);
+            w->action_flags = prev_action_flags | (action_flags::Held | action_flags::BreakUpTarget | action_flags::NoPartnerSave);
         wrestler_set_anim(w, move_anim_id(a, 1), 1);
         mem_w32(tick, 0);
         w->escape = (s16)escape_time(w, a, 3);
         mash_count(w, 0, 0);
         if (!(g_match_type & match_type::GuestReferee) && (move_flags(a) & MF_SUBMISSION) &&
-            ((g_match_rules & match_rules::FallsCountAnywhere) || (w->location & location::InRing)) && (w->flags_e9 & a->flags_e9 & flags_e9::Legal))
+            ((g_match_rules & match_rules::FallsCountAnywhere) || (w->location & location::InRing)) && (w->role_flags & a->role_flags & role_flags::Legal))
             hud_bell_message_set(4, 0);
         w->state_step = w->state_step + 1;
         return;
     }
     case 1: {
-        u16 prev_flags80 = w->flags80;
-        w->flags80 = prev_flags80 | (flags80::Held | flags80::BreakUpTarget);
+        u16 prev_action_flags = w->action_flags;
+        w->action_flags = prev_action_flags | (action_flags::Held | action_flags::BreakUpTarget);
         if (move_flags(a) & MF_HOLD_FLAGS80)
-            w->flags80 = prev_flags80 | (flags80::Held | flags80::BreakUpTarget | flags80::NoPartnerSave);
+            w->action_flags = prev_action_flags | (action_flags::Held | action_flags::BreakUpTarget | action_flags::NoPartnerSave);
         recover_tick(w, ctx->pressed);
         if (w->escape < 0) {
-            if (ctx->in_byte)
+            if (ctx->stick_pushed)
                 w->escape = 0;
             if (w->escape < 0 && !(a->state_flags & state_flags::Outcome))
                 a->state_flags |= state_flags::Escaped;
@@ -284,7 +284,7 @@ void state_49_held(WrestlerCtx *ctx) {
                 w->spirit < 91 && (f64)*hold_region(w, a) <= 0.0) {
                 a->state_flags = holder_flags | state_flags::Defeated;
                 if ((g_match_rules & match_rules::Submission) && !(g_match_type & match_type::GuestReferee) &&
-                    ((g_match_rules & match_rules::FallsCountAnywhere) || (w->location & location::InRing)) && (w->flags_e9 & a->flags_e9 & flags_e9::Legal))
+                    ((g_match_rules & match_rules::FallsCountAnywhere) || (w->location & location::InRing)) && (w->role_flags & a->role_flags & role_flags::Legal))
                     a->state_flags = holder_flags | state_flags::FallCounted | state_flags::Defeated;
             }
         }
@@ -306,7 +306,7 @@ void state_49_held(WrestlerCtx *ctx) {
                         a->state_flags |= state_flags::RefRopeBreak;
                     } else {
                         a->state_flags |= state_flags::RopeBreak;
-                        if (w->flags_e9 & a->flags_e9 & flags_e9::Legal)
+                        if (w->role_flags & a->role_flags & role_flags::Legal)
                             host_hud("submission_message", 0, 0);
                     }
                 }
@@ -327,14 +327,14 @@ void state_49_held(WrestlerCtx *ctx) {
         return;
     }
     case 2:
-        if (!(move_flags(a) & MF_LATE_BOUNDS) || w->anim_player[AP_PAIR_FRAME] < w->anim_frame)
+        if (!(move_flags(a) & MF_LATE_BOUNDS) || w->anim_player.pair_free_frame < w->anim_frame)
             state_bounds(w, a, nullptr, 0);
         if ((w->state_flags & state_flags::Defeated) && (w->state_flags & state_flags::FallCounted)) {
             if (w->anim_frame == anim_event_frame(a->anim_id, 2)) {
-                // The state_counter bit is set before the fall either way, so the end-of-animation
+                // The scratch_flags bit is set before the fall either way, so the end-of-animation
                 // check below does not count it twice.
                 host_sfx(1);
-                w->state_counter |= 1;
+                w->scratch_flags |= 1;
                 if (g_match_rules & match_rules::FallsCounted) {
                     fall_count_add(w, w->opponent);
                     *hold_region(w, a) = 5.0f;
@@ -342,7 +342,7 @@ void state_49_held(WrestlerCtx *ctx) {
                     w->end_flags |= end_flags::Submitted;
                 }
             }
-            if (w->anim_frames_left <= 0 && !(w->end_flags & (end_flags::Out | end_flags::Submitted)) && !(w->state_counter & 1))
+            if (w->anim_frames_left <= 0 && !(w->end_flags & (end_flags::Out | end_flags::Submitted)) && !(w->scratch_flags & 1))
                 submission_fall(w, a);
         }
         move_table_break(w);
@@ -352,17 +352,17 @@ void state_49_held(WrestlerCtx *ctx) {
         // The original reads state_flags and end_flags as 32-bit words (the half after each is
         // masked off): (word & 0x04080000) is state_flags & 0x408, (word & 0x30000) end_flags & 3.
         if ((g_match_rules & match_rules::FallsCounted) && (w->state_flags & (state_flags::FallCounted | state_flags::Defeated)) == (state_flags::FallCounted | state_flags::Defeated)) {
-            w->flags8a |= flags8a::SettleGetUp;
+            w->pose_flags |= pose_flags::SettleGetUp;
             wrestler_set_state_now(w, state::SettleAfterAnimation);
             return;
         }
         if ((w->location & (location::OnFloor | location::RaisedPlaces)) || (move_flags(a) & MF_HELD_ENDS_DOWN) || (w->end_flags & end_flags::Out) ||
             (w->state_flags & state_flags::Defeated)) {
             if ((w->state_flags & (state_flags::FallCounted | state_flags::Defeated)) == state_flags::Defeated)
-                w->flags8c |= flags8c::Beaten;
+                w->misc_flags |= misc_flags::Beaten;
             wrestler_settle_pose(w);
         } else {
-            w->flags8a |= flags8a::SettleGetUp;
+            w->pose_flags |= pose_flags::SettleGetUp;
             wrestler_set_state_now(w, state::SettleAfterAnimation);
         }
         if ((w->end_flags & (end_flags::Out | end_flags::OutSettled)) != end_flags::Out)

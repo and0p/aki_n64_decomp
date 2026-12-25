@@ -7,21 +7,6 @@
 
 namespace nm {
 
-// Wrestler.anim_player bytes (anim_player_set copies them from the animation's file 703 record).
-enum {
-    AP_FRAMES = 4,          // frame count (anim_frame_count)
-    AP_LOOP = 5,            // record byte 1 bit 7: the animation starts over when it runs out
-    AP_END_PLACE = 6,       // where the animation ends: 1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top
-    AP_END_POSE = 7,        // the pose class it ends in (anim_pose_class)
-    AP_HIT_FROM = 8,        // record byte 3: first frame a strike can hit (strike_hit_test), the strike turns toward the opponent before it
-    AP_HOLD_FRAME = 9,      // record byte 4; also the last frame a strike can hit
-    AP_ACTIVE_FROM = 0x0E,  // record byte 7: first frame of the active window
-    AP_ACTIVE_TO = 0x0F,    // record byte 8: last frame of the active window
-    AP_PAIR_FRAME = 0x11,   // record byte 10
-    AP_FRAMES_B = 0x14,     // record byte 17: the frame at which the animation counts as ended
-    AP_REPLAY_FRAME = 0x1A, // record byte 15 (or the frame count): 15 frames after it a replay may start
-};
-
 // A body for the wrestler-against-wrestler push (move_step_collide): an ellipse rx by rz round
 // `center`, turned by `angle`.
 struct Body {
@@ -158,7 +143,7 @@ void finisher_mode_end(Wrestler *w, u32 bits);
 // ---- nm_anim.cpp ----
 s32 anim_frame_count(s32 anim);
 s32 anim_pose_class(s32 anim);
-void anim_player_set(u8 *p, s16 anim);
+void anim_player_set(AnimPlayer *player, s16 anim);
 void wrestler_anim_invalidate(Wrestler *w);
 void wrestler_set_anim(Wrestler *w, s32 anim, s32 mode);
 void wrestler_restart_anim(Wrestler *w, s32 anim, s32 mode);
@@ -335,7 +320,7 @@ s32 quad_contains_point(u32 wall, const Vec3 *p);
 s32 segment_hit(const Vec3 *from, const Vec3 *to, u32 wall, Vec3 *push, f32 *dist, s32 kind);
 u16 move_hits_segment(Wrestler *w, const Vec3 *move);
 s32 sphere_touches_wall(u32 wall, const Vec3 *center, f32 radius, f32 *depth);
-u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const u8 *until, Vec3 *pts3, Vec3 *pt,
+u16 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, const AnimPlayer *until, Vec3 *pts3, Vec3 *pt,
                    u16 mask, u32 joints, s32 apply);
 u16 keep_in_bounds_self(Wrestler *w, f32 scale, u16 mask, u32 joints);
 f32 segment_distance(const Vec3 *a, const Vec3 *b, f32 out[9]);

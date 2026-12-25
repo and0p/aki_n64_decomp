@@ -100,7 +100,7 @@ def walk_speed(bot, w, flags: int = 8) -> float:
     cls = int(_attr_u8(bot, w, 0))
     if cls not in (1, 2, 3):
         cls = 2
-    condition = 50.0 if (w.flags_ee & 2) else w.leg_condition
+    condition = 50.0 if (w.meter_flags & 2) else w.leg_condition
     for threshold in SPEED_THRESHOLDS[cls]:
         if threshold <= condition:
             break
@@ -244,14 +244,14 @@ def situation(w, self_slot: int, prev: int = 0, ai_flags: int = 0) -> int:
     if st in _SIT1:
         sit = 1
     elif st in _ids("Running", "RunnerHopOver"):
-        if not (w.flags86 & 0x20):
+        if not (w.run_flags & 0x20):
             sit = 2
-        elif w.index == self_slot or not (w.flags86 & 0x08):
+        elif w.index == self_slot or not (w.run_flags & 0x08):
             sit = 3
         else:
-            sit = 31 if (w.flags86 & 0x40) else 30
+            sit = 31 if (w.run_flags & 0x40) else 30
     elif st in _ids("RunningRopeRebound"):
-        sit = 3 if (w.flags86 & 0x20) else 4
+        sit = 3 if (w.run_flags & 0x20) else 4
     elif st in _ids("RunningRButtonMove"):
         sit = 5
     elif st in _SIT8:
@@ -372,9 +372,9 @@ def situation(w, self_slot: int, prev: int = 0, ai_flags: int = 0) -> int:
         sit = 59
     elif st in _ids("CageShake"):
         sit = 61
-    if w.flags8c & 0x20:
+    if w.misc_flags & 0x20:
         sit = 22
-    if w.flags8c & 0x40:
+    if w.misc_flags & 0x40:
         return 23
     return sit
 
@@ -566,11 +566,11 @@ def _read_entries(bot, addr: int, count: int, step: int, move_type: str, button_
     return out
 
 
-def lockup_move_list(bot, flags78: int, attrs_34: int = 0):
+def lockup_move_list(bot, grapple_flags: int, attrs_34: int = 0):
     """The AI's lock-up move list for the current lock-up flags."""
-    rear = bool(flags78 & game.F78_REAR)
-    strong = bool(flags78 & game.F78_STRONG)
-    corner = bool(flags78 & game.F78_CORNER)
+    rear = bool(grapple_flags & game.GRAPPLE_REAR)
+    strong = bool(grapple_flags & game.GRAPPLE_STRONG)
+    corner = bool(grapple_flags & game.GRAPPLE_CORNER)
     if corner:
         key = ("corner", "rear" if rear else "front", "strong" if strong else "weak")
     elif rear:

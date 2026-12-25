@@ -1,0 +1,21 @@
+dj-segment 1
+id: 70a224fc-f53e-472a-a460-247337593ce3
+parent: 80ab2af6-8ee9-46b4-bd06-3e96ed7571f0
+frames: 612
+title: Tag Back In
+tags: gameplay tag tag-match tag-back
+nm-case: tag-back
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 2 && (u8(RAM:0x159a79) & 0x10) != 0 && (u8(RAM:0x159dd1) & 0x10) == 0
+---
+0 [EVENT] Tag Back In
+0 [EVENT] P2 go_to -190,-170 ring
+0 P2 JOYPAD LEFT 1
+16 P2 JOYPAD UP 1
+24 P2 JOYPAD UP 0
+40 P2 JOYPAD LEFT 0
+40 P1 ANALOG RIGHT Y -32767
+44 P1 ANALOG RIGHT Y 0
+100 P1 JOYPAD RIGHT 1
+106 P1 ANALOG RIGHT Y -32767
+110 P1 JOYPAD RIGHT 0
+110 P1 ANALOG RIGHT Y 0

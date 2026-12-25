@@ -87,7 +87,7 @@ void wrestlers_animate() {
 }
 
 // N64 0x8013BADC: the head-look lean (lean, an RDRAM Vec3 of degrees: 0x80158B78 + 12 x slot) of a wrestler with
-// flags8a 0x100 (HeadLook: set by standing, blocking and some steps of other states) toward its opponent, from
+// pose_flags 0x100 (HeadLook: set by standing, blocking and some steps of other states) toward its opponent, from
 // joints[3] (+0xEC) of both.
 // No Mercy: head_look_update (0x8012FBD0). What differs:
 // - Uses joints[3] (+0xEC) and vec_xz_offset (distance returned, angle an s32 in the record) instead of
@@ -97,13 +97,13 @@ void wrestlers_animate() {
 // - The x lean steps toward an angle vec_yz_offset works out from (0, opponent's joint y, own joint z +
 //   distance) with no angle_diff, negation or 1.25 scale.
 // The steps:
-// - Without flags8a 0x100: the lean is zeroed and it returns 0.
+// - Without pose_flags 0x100: the lean is zeroed and it returns 0.
 // - y: the angle to the opponent against the facing, 8 a frame, no further than that angle, +-67.5.
 // - x: 4 a frame toward the pitch, +-30. Returns 1.
 s32 head_look_update(s32 slot, u32 lean) {
     s8 slot_index = (s8)slot;
     Wrestler *w = &g_wrestlers[slot_index];
-    if (!(w->flags8a & flags8a::HeadLook)) {
+    if (!(w->pose_flags & pose_flags::HeadLook)) {
         mem_wf32(lean + 0, 0.0f);
         mem_wf32(lean + 4, 0.0f);
         mem_wf32(lean + 8, 0.0f);
@@ -127,7 +127,7 @@ s32 head_look_update(s32 slot, u32 lean) {
         mem_wf32(lean + 4, 67.5f);
     if ((f64)mem_f32(lean + 4) < -67.5)
         mem_wf32(lean + 4, -67.5f);
-    if ((w->flags40 & (flags40::InRing | flags40::OnFloor)) && w->anim_id != 5925)
+    if ((w->place_action_flags & (place_action_flags::InRing | place_action_flags::OnFloor)) && w->anim_id != 5925)
         mem_w32(lean + 4, 0);
 
     // The original builds the target in the same stack record vec_yz_offset writes (a1 == a2); it reads the

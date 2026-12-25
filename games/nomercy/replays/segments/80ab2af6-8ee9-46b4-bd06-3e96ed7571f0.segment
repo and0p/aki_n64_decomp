@@ -1,0 +1,10 @@
+dj-segment 1
+id: 80ab2af6-8ee9-46b4-bd06-3e96ed7571f0
+parent: 8bb35303-ec04-4e1b-9491-566fb9663e41
+frames: 352
+title: Illegal Man Return
+tags: gameplay tag tag-match illegal-man
+nm-case: tag-illegal-man
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 2 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x159a79) & 0x10) == 0 && (u8(RAM:0x159dd1) & 0x10) != 0
+---
+0 [EVENT] Illegal Man Return

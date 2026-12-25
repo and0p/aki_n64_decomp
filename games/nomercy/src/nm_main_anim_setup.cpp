@@ -28,23 +28,6 @@ enum : u32 {
 };
 enum { ANIM_FIRST = 11737, ANIM_COUNT = 5787, STREAM_SIZE = 192, STREAM_MQ = 0x58 };
 
-// Reads / writes an f32 kept in N64 byte order inside one of the host structs' raw byte arrays.
-inline void be_wf32(u8 *p, f32 f) {
-    u32 v;
-    std::memcpy(&v, &f, 4);
-    p[0] = (u8)(v >> 24);
-    p[1] = (u8)(v >> 16);
-    p[2] = (u8)(v >> 8);
-    p[3] = (u8)v;
-}
-inline u32 be_u32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
-inline f32 be_rf32(const u8 *p) {
-    u32 v = be_u32(p);
-    f32 f;
-    std::memcpy(&f, &v, 4);
-    return f;
-}
-
 }  // namespace
 
 // N64 0x80010800: converts one channel of a 16-entry RGBA5551 palette at `tlut` in place into IA16 texels. channel
@@ -308,8 +291,8 @@ void model_build_set(s16 slot, s8 type) {
 // slip in the original): max.z takes a vertex z greater than the running max.y, min.z one below the running min.y,
 // starting from vertex 0's z. A count of 0 writes nothing.
 void vtx_bounds(const ModelNode *node, Vec3 *center, Vec3 *max, Vec3 *min) {
-    s32 n = (s8)node->_unk0c[15];
-    u32 v = be_u32(&node->_unk0c[0]);
+    s32 n = node->vertex_count;
+    u32 v = node->vertices;
     int64_t sx = 0, sy = 0, sz = 0;
     if (n == 0)
         return;
@@ -467,8 +450,8 @@ void anim_system_free() {
 }
 
 // N64 0x80011FB8: after the model's render tree is built (wrestler_model_build), the bounds of each part's mesh: for
-// joints 1-22 except 20 and 21, vtx_bounds of render node j into the joint record's pt_a (the centre), +0x30 (max)
-// and +0x3C (min); then pt_b = (pt_a.x, max.y, pt_a.z), the top of the part above its centre. vtx_bounds writes
+// joints 1-22 except 20 and 21, vtx_bounds of render node j into the joint record's pt_a (the centre), box_max
+// and box_min; then pt_b = (pt_a.x, max.y, pt_a.z), the top of the part above its centre. vtx_bounds writes
 // straight into the joint record and stores nothing for a 0-vertex node, so then +0x30..+0x44 keep their old values
 // and pt_b.y comes from the unchanged +0x34: mx / mn are seeded from the record and copied back to model that.
 void model_part_bounds(s16 slot) {
@@ -476,15 +459,11 @@ void model_part_bounds(s16 slot) {
         if (j - 20 < 2)
             continue;
         ModelJoint *jt = &g_models[slot].joint[j - 1];
-        Vec3 mx = {be_rf32(&jt->_unk30[0]), be_rf32(&jt->_unk30[4]), be_rf32(&jt->_unk30[8])};
-        Vec3 mn = {be_rf32(&jt->_unk30[12]), be_rf32(&jt->_unk30[16]), be_rf32(&jt->_unk30[20])};
+        Vec3 mx = jt->box_max;
+        Vec3 mn = jt->box_min;
         vtx_bounds(&g_model_nodes[slot][j], &jt->pt_a, &mx, &mn);
-        be_wf32(&jt->_unk30[0], mx.x);
-        be_wf32(&jt->_unk30[4], mx.y);
-        be_wf32(&jt->_unk30[8], mx.z);
-        be_wf32(&jt->_unk30[12], mn.x);
-        be_wf32(&jt->_unk30[16], mn.y);
-        be_wf32(&jt->_unk30[20], mn.z);
+        jt->box_max = mx;
+        jt->box_min = mn;
         f32 x = jt->pt_a.x;
         f32 y = mx.y;
         f32 z = jt->pt_a.z;

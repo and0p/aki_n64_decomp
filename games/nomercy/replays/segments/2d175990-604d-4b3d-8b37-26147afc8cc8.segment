@@ -1,0 +1,13 @@
+dj-segment 1
+id: 2d175990-604d-4b3d-8b37-26147afc8cc8
+parent: 1a9db08a-7497-4f76-aed6-7678c0b7fe02
+frames: 451
+title: First Blood Cut Ends Match
+tags: gameplay poked firstblood blood cut rng
+nm-case: firstblood-cut
+nm-goal: (u16(RAM:0x159d78) & 0xC0) == 0xC0 && (u8(RAM:0x16b599) & 0x40) != 0 && s32(RAM:0x1599a4) == 0x1B && s32(RAM:0x159cfc) == 0x31
+---
+0 [EVENT] First Blood Cut Ends Match
+7 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+7 P1 JOYPAD Y 1
+31 P1 JOYPAD Y 0

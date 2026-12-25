@@ -170,7 +170,7 @@ notes = "Renamed from ai_mode_13_ground_hold (2026-12-10): checked against this 
 [[func]]
 addr = 0x800AF670
 name = "ai_mode_14_lockup_choose"
-desc = "AI mode 14, the attacker's choice in a lock-up (state 0x45): waits a time from the size tables (0x800E3764 / 0x800E3770), then picks L, the special (stick 80), A / B, A+B, C-down or a d-pad | C-down by the flags78 grapple bits and header traits, with a weighted extra button from 0x800E3758; follows a strike combo (state 0x4B) with A / B and directions. Much smaller than No Mercy's mode 25."
+desc = "AI mode 14, the attacker's choice in a lock-up (state 0x45): waits a time from the size tables (0x800E3764 / 0x800E3770), then picks L, the special (stick 80), A / B, A+B, C-down or a d-pad | C-down by the grapple_flags grapple bits and header traits, with a weighted extra button from 0x800E3758; follows a strike combo (state 0x4B) with A / B and directions. Much smaller than No Mercy's mode 25."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801009B0, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

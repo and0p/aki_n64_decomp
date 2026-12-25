@@ -55,8 +55,8 @@ Specific to this tree:
   Mercy `WrestlerCtx`, each pointer kept once (Revenge keeps two copies). The CPU AI's view is
   `g_ai_cur_block`, `g_ai_self`, `g_ai_opp`.
 - Record field names are No Mercy's where the two games' code lines up (`types.h` gives No Mercy's offset
-  and the vote counts). Unlike Revenge, the flag words line up with No Mercy's one for one (`flags78`,
-  `flags40` (No Mercy's `location` and most of `flags80` in one word), `flags88`, `flags8a`, ...), but a
+  and the vote counts). Unlike Revenge, the flag words line up with No Mercy's one for one (`grapple_flags`,
+  `place_action_flags` (No Mercy's `location` and most of `action_flags` in one word), `update_flags`, `pose_flags`, ...), but a
   mask is still taken from this game's code, never copied.
 - A state or mode number in a function's name is WrestleMania 2000's own (from `symbols/states.toml` /
   `ai.toml`); the counterpart's name in the `// No Mercy:` line carries No Mercy's.

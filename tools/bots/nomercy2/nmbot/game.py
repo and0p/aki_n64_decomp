@@ -21,11 +21,11 @@ FIELDS: dict[str, tuple[int, str]] = {
     "state": (0x14, "s32"),
     "step": (0x18, "s32"),
     "prev_state": (0x1C, "s32"),
-    "flags78": (0x78, "u32"),  # 0x04 strong, 0x80 behind, 0x100 corner lock-up
-    "flags80": (0x80, "u16"),  # 0x08 lying
-    "flags86": (0x86, "u16"),
-    "flags8a": (0x8A, "u16"),  # 0x01 face down
-    "flags8c": (0x8C, "u16"),
+    "grapple_flags": (0x78, "u32"),  # 0x04 strong, 0x80 behind, 0x100 corner lock-up
+    "action_flags": (0x80, "u16"),  # 0x08 lying
+    "run_flags": (0x86, "u16"),
+    "pose_flags": (0x8A, "u16"),  # 0x01 face down
+    "misc_flags": (0x8C, "u16"),
     "location": (0x82, "u16"),
     "walls": (0x98, "u16"),
     "roster_id": (0xA0, "s16"),
@@ -33,9 +33,9 @@ FIELDS: dict[str, tuple[int, str]] = {
     "spirit": (0xAE, "s16"),
     "spirit_timer": (0xB0, "s16"),
     "escape": (0xB4, "s16"),
-    "flags_e9": (0xE9, "u8"),
-    "flags_ee": (0xEE, "u8"),  # 0x02 SPECIAL
-    "flags_ef": (0xEF, "u8"),  # 0x01 holding a weapon
+    "role_flags": (0xE9, "u8"),
+    "meter_flags": (0xEE, "u8"),  # 0x02 SPECIAL
+    "weapon_flags": (0xEF, "u8"),  # 0x01 holding a weapon
     "act_flags": (0xF4, "u8"),
     "x": (0xFC, "f32"),
     "y": (0x100, "f32"),
@@ -87,7 +87,7 @@ ST_CHAIN_ATTACKER = 0x5D
 ST_GRAPPLE_ATTEMPT = 0x50
 ST_ESCAPABLE = (0x45, 0x4B, 0x49, 0x47)
 
-F78_STRONG, F78_REAR, F78_CORNER = 0x04, 0x80, 0x100
+GRAPPLE_STRONG, GRAPPLE_REAR, GRAPPLE_CORNER = 0x04, 0x80, 0x100
 
 RING_HALF = 230.0
 ROPE_REACH = 196.0
@@ -137,11 +137,11 @@ class Wrestler:
     state: int
     step: int
     prev_state: int
-    flags78: int
-    flags80: int
-    flags86: int
-    flags8a: int
-    flags8c: int
+    grapple_flags: int
+    action_flags: int
+    run_flags: int
+    pose_flags: int
+    misc_flags: int
     location: int
     walls: int
     roster_id: int
@@ -149,9 +149,9 @@ class Wrestler:
     spirit: int
     spirit_timer: int
     escape: int
-    flags_e9: int
-    flags_ee: int
-    flags_ef: int
+    role_flags: int
+    meter_flags: int
+    weapon_flags: int
     act_flags: int
     x: float
     y: float
@@ -192,7 +192,7 @@ class Wrestler:
 
     @property
     def lying(self) -> bool:
-        return bool(self.flags80 & 0x08)
+        return bool(self.action_flags & 0x08)
 
     @property
     def region(self) -> str:

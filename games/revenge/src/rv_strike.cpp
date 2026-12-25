@@ -188,8 +188,8 @@ s8 chance_roll(Wrestler *w, Wrestler *o, s16 kind) {
     }
     case 1: {
         // The level: attrs +24 / 3 (s8), own minus o's.
-        s8 own_level = (s8)(mem_s8(w->attrs + 24) / 3);
-        s8 opp_level = (s8)(mem_s8(o->attrs + 24) / 3);
+        s8 own_level = (s8)(mem_s8(w->attrs + offsetof(WrestlerAttrs, weight_class)) / 3);
+        s8 opp_level = (s8)(mem_s8(o->attrs + offsetof(WrestlerAttrs, weight_class)) / 3);
         s16 diff = (s16)(own_level - opp_level);
         s16 i = 0;
         while (w->spirit < mem_s16(0x800E3808 + 4 * (s32)i))
@@ -220,7 +220,7 @@ s8 chance_roll(Wrestler *w, Wrestler *o, s16 kind) {
         s8 opp_of_o = o->opponent;
         if ((u32)opp_of_o >= 4) RV_UNDECOMPILED("chance_roll: kind 4, o's opponent slot out of range");
         s16 spirit = g_wrestlers[opp_of_o].spirit;
-        s32 divisor = 15 - mem_s8(o->attrs + 0) - (s8)w->move_params[7] - spirit / 30;
+        s32 divisor = 15 - mem_s8(o->attrs + offsetof(WrestlerAttrs, bleed_tendency)) - (s8)w->move_params[7] - spirit / 30;
         chance = (s16)(s32)(1.0 / (f64)(f32)(s16)divisor * 1000.0);
         break;
     }
@@ -229,7 +229,7 @@ s8 chance_roll(Wrestler *w, Wrestler *o, s16 kind) {
         break;
     case 6: {
         // 0x800F9B68: s16 per slot (No Mercy's tko_count?); 0x800E38CC: u16 per attrs +28 value.
-        s32 divisor = mem_u16(0x800E38CC + 2 * (s32)mem_s8(w->attrs + 28)) +
+        s32 divisor = mem_u16(0x800E38CC + 2 * (s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, tko_save))) +
                       6 * (mem_s16(A_TKO_KNOCKDOWNS + 2 * (s32)(s8)w->slot) - 1);
         chance = (s16)(s32)(1.0 / (f64)(f32)(s16)divisor * 1000.0);
         break;
@@ -261,15 +261,15 @@ s8 chance_roll(Wrestler *w, Wrestler *o, s16 kind) {
     }
     case 10:
         // The divisor is not cut to s16 here (the other 1000 / x kinds cut it).
-        chance = (s16)(s32)(1.0 / (f64)(f32)(3 - mem_s8(w->attrs + 16)) * 1000.0);
+        chance = (s16)(s32)(1.0 / (f64)(f32)(3 - mem_s8(w->attrs + offsetof(WrestlerAttrs, weapon_luck))) * 1000.0);
         break;
     case 11: {
         if (w->flags_lo & flags_lo::FinisherMode) {
             chance = 1000;
             break;
         }
-        s8 opp_level = (s8)(mem_s8(o->attrs + 24) / 3);
-        s8 own_level = (s8)(mem_s8(w->attrs + 24) / 3);
+        s8 opp_level = (s8)(mem_s8(o->attrs + offsetof(WrestlerAttrs, weight_class)) / 3);
+        s8 own_level = (s8)(mem_s8(w->attrs + offsetof(WrestlerAttrs, weight_class)) / 3);
         s32 diff = opp_level - own_level;
         s16 row = (s16)diff >= 0 ? (s16)(diff + 1) : (s16)0;
         s16 opp_health = wrestler_health_eff(o);
@@ -528,10 +528,10 @@ void relative_facing(Wrestler *w, Wrestler *d) {
 // - ORs the bits into +0x35 and sets state 0x2A (bleeding) or 0x29.
 s32 move_aftermath_check(Wrestler *att, Wrestler *d, s32 how) {
     // The attacker's move parameter +0x38E (u16, lhu); move_params holds N64-order bytes.
-    d->move_link = (s16)(u16)(att->move_params[2] << 8 | att->move_params[3]);
+    d->fall_move = (s16)(u16)(att->move_params[2] << 8 | att->move_params[3]);
     d->tko_flags = 0;
     // The attacker's move parameter +0x3A4, read with lbu and sign-extended, stored as a halfword.
-    d->move_link_param = (s16)(s8)att->move_params[24];
+    d->fall_move_param = (s16)(s8)att->move_params[24];
     u32 bits = 0;
     if (!(d->flags_hi & flags_hi::Bled) && (s8)att->move_params[7] != 0) {  // +0x393: the move's bleed class
         bits = chance_roll(att, d, 4) ? (u32)tko_flags::Bleeding : 0;
@@ -749,7 +749,7 @@ s16 strike_reaction_anim(Wrestler *w, s32 fallback) {
     if (!(hit_bits & hit_flags::Reaction01))
         return (s16)anim;
     // attrs holds an N64 address: the wrestler's header record; +0x1E its hit reaction style (u8).
-    switch ((s8)(mem_u8(w->attrs + 30) - 1)) {
+    switch ((s8)(mem_u8(w->attrs + offsetof(WrestlerAttrs, hit_anim_style)) - 1)) {
     case 0: anim = 4219; break;
     case 1: anim = 4220; break;
     case 2: anim = 4221; break;
@@ -872,7 +872,7 @@ u8 timed_press_check(Wrestler *w, u16 held, u16 pressed, s16 kind) {
 // - The distances are the record's distance against body_radius_toward(o) + 100 / + 120 (no
 //   body_in_reach); the downed test is the opponent's flags_lo 0x400000; the facing is
 //   compared with the record's angle.
-// - The hold target is flags_hi 0x2000 without 0x4000000 (no stay_flags / flags80 pair).
+// - The hold target is flags_hi 0x2000 without 0x4000000 (no stay_flags / action_flags pair).
 // - The down attack is 36 with flags_hi 0x10000 else 85; break-up 37; the strike 30, with flags_hi 0x200
 //   from the taunt (23). No cage-wall case.
 // - Clears flags_hi 0x200; without B 0; clears flags_hi 0x1000000.
@@ -946,8 +946,8 @@ void state_1B_apron_strike_into_ring() {
 // - Step 2: flags_hi 0x10, the end pose's animation from the table at 0x800E3262 (mode 1).
 // - Step 3: 4191 / 4192 (flags_lo 0x200000), mode 6.
 // - Step 4: at the animation's end 4197 / 4198 (mode 6), the slot's counter at 0x800F9B68 + 1,
-//   count_timer 0, state_counter bit 0 (with +0x35 bit 0x40 only on a 500 chance).
-// - Step 5: with state_counter bit 0, a press of 0xC030 and chance_roll kind 6 sets +0x35 bit 0x10. After
+//   count_timer 0, scratch_flags bit 0 (with +0x35 bit 0x40 only on a 500 chance).
+// - Step 5: with scratch_flags bit 0, a press of 0xC030 and chance_roll kind 6 sets +0x35 bit 0x10. After
 //   60 frames: +0x35 bit 0x10 for flags_lo 0x100 without rule 0x1000000, without flags_lo 0x200, or when the
 //   match is decided; then with +0x35 bits 0xB0 4203 / 4204 and step 7, else 4201 / 4202 and step 6.
 // - Step 6: sound 2 at frame 41, flags_lo 0x2000 at the last frame, then wrestler_settle_pose at the end.
@@ -1003,15 +1003,15 @@ void state_29_technical_knockout_stagger() {
         w->count_timer = 0;
         if (w->tko_flags & tko_flags::StayInByChance) {
             if (chance_check(500))
-                w->state_counter |= 1;
+                w->scratch_flags |= 1;
         } else {
-            w->state_counter |= 1;
+            w->scratch_flags |= 1;
         }
         w->state_step = (s16)(w->state_step + 1);
         return;
     }
     case 5: {
-        if ((w->state_counter & 1) && (g_cur_pressed & (btn::A | btn::B | btn::L | btn::R)) && chance_roll(w, nullptr, 6))
+        if ((w->scratch_flags & 1) && (g_cur_pressed & (btn::A | btn::B | btn::L | btn::R)) && chance_roll(w, nullptr, 6))
             w->tko_flags |= tko_flags::StayedIn;
         w->count_timer = (u16)(w->count_timer + 1);
         if ((s16)w->count_timer < 61)
@@ -1068,7 +1068,7 @@ void state_29_technical_knockout_stagger() {
 // - Step 1: the timed press (kind 1), the slide (4.0), the bounds (2.0, joints 0xFFFFE). Against a wall
 //   with flags_lo 0x40: within 11 frames, if knockdown_dir_from_zone passes, over the ropes (0x62); else the side from
 //   nearest_corner into dir, and facing within 768 of its angle at a free corner, the corner slump
-//   (0x14) with flags86 0. Else at the animation's end its last frame and wrestler_settle_pose.
+//   (0x14) with run_flags 0. Else at the animation's end its last frame and wrestler_settle_pose.
 void state_2F_knocked_back() {
     Wrestler *w = g_cur_wrestler;
     switch (w->state_step) {
@@ -1113,7 +1113,7 @@ void state_2F_knocked_back() {
                 // 0x800E3CC0: s32 angle per corner (No Mercy's corner-angle table).
                 if (abs_i(angle_diff(mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)(s32)w->dir), w->facing)) < 768 &&
                     corner_free(w)) {
-                    w->flags86 = 0;
+                    w->run_flags = 0;
                     wrestler_set_state_now(w, state::SlumpedInCorner);  // corner slump (0x14)
                     return;
                 }
@@ -1281,7 +1281,7 @@ s16 apply_damage(Wrestler *rec, Wrestler *att, Wrestler *d) {
     if (att->state != state::GroundHoldDefender && att->health < 49)
         spirit_att += 3;
     if (att->flags_hi & flags_hi::Bled)  // flags_lo & 0 is also tested
-        spirit_att += mem_s8(att->attrs + 3);
+        spirit_att += mem_s8(att->attrs + offsetof(WrestlerAttrs, bled_spirit));
     wrestler_add_spirit(att, (s16)spirit_att);
     wrestler_add_spirit(d, (s8)rec->move_params[6]);  // +0x392
     spirit_update(d, nullptr, 3);
@@ -1304,7 +1304,7 @@ s16 apply_damage(Wrestler *rec, Wrestler *att, Wrestler *d) {
 }
 
 // N64 0x800BF2FC: the health recovery uses: health_max while flags_lo 0x80000 (special), else health.
-// No Mercy: wrestler_health_eff (0x8011CD3C). The test is flags_lo 0x80000 (No Mercy: flags_ee
+// No Mercy: wrestler_health_eff (0x8011CD3C). The test is flags_lo 0x80000 (No Mercy: meter_flags
 // FinisherMode); returns s16.
 s16 wrestler_health_eff(Wrestler *w) {
     if (w->flags_lo & flags_lo::FinisherMode)  // flags_hi & 0 is also tested
@@ -1413,7 +1413,7 @@ void state_28_knocked_down() {
 void wrestler_pair_set_state_move(Wrestler *w, s32 state_w, Wrestler *o, s32 state_o) {
     w->state = (s16)state_w;
     w->state_step = 0;
-    w->state_counter = 0;
+    w->scratch_flags = 0;
     w->state_flags = 0;
     w->flags_hi = (w->flags_hi & (u32)~(flags_hi::PushingDazed | flags_hi::RunStrikeCamera)) | flags_hi::Busy;
     w->flags_lo = (w->flags_lo & (u32)~flags_lo::RunAgain) | 0;
@@ -1425,7 +1425,7 @@ void wrestler_pair_set_state_move(Wrestler *w, s32 state_w, Wrestler *o, s32 sta
 
     o->state = (s16)state_o;
     o->state_step = 0;
-    o->state_counter = 0;
+    o->scratch_flags = 0;
     o->state_flags = 0;
     o->flags_hi = (o->flags_hi & (u32)~(flags_hi::PushingDazed | flags_hi::RunStrikeCamera)) | flags_hi::Busy;
     o->flags_lo = (o->flags_lo & (u32)~flags_lo::RunAgain) | 0;
@@ -1539,29 +1539,29 @@ void wrestler_settle_pose(Wrestler *w) {
 
 // N64 0x800AD2C4: picks the strike combo's next move from the stored input word and sets it (with
 // move_stat_count(w, 0) after).
-// - flags78 0x200001 both (SPECIAL with the finish input): flags78 0x80000, the own slot's move 58.
-// - SPECIAL with A+B: flags78 0x80000, the opponent slot's move 60.
-// - A: flags78 0x80000; Up (0x800) 23, else Down (0x400) 28, else 18; the own slot.
+// - grapple_flags 0x200001 both (SPECIAL with the finish input): grapple_flags 0x80000, the own slot's move 58.
+// - SPECIAL with A+B: grapple_flags 0x80000, the opponent slot's move 60.
+// - A: grapple_flags 0x80000; Up (0x800) 23, else Down (0x400) 28, else 18; the own slot.
 // - B: 33, Up 38, Down 43, 0x200 48, 0x100 53 (the last tested wins); kept at 0x800EB458 per slot and set; a
-//   move with flag 0x80000 sets flags78 0x400000 and stays; else on the last hit (hits_left 1) 2 is added and the
+//   move with flag 0x80000 sets grapple_flags 0x400000 and stays; else on the last hit (hits_left 1) 2 is added and the
 //   move set again.
 void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left) {
-    u32 flags = w->flags78;
-    if ((flags & (flags78::FinisherCalled | flags78::FinisherMode)) == (flags78::FinisherCalled | flags78::FinisherMode)) {
-        w->flags78 = flags | flags78::ExchangeFinish;
+    u32 flags = w->grapple_flags;
+    if ((flags & (grapple_flags::FinisherCalled | grapple_flags::FinisherMode)) == (grapple_flags::FinisherCalled | grapple_flags::FinisherMode)) {
+        w->grapple_flags = flags | grapple_flags::ExchangeFinish;
         wrestler_start_move(w, (s8)w->slot, 58);
         move_stat_count(w, 0);
         return;
     }
-    if ((flags & flags78::FinisherMode) && (input & (btn::A | btn::B)) == (btn::A | btn::B)) {
-        w->flags78 = flags | flags78::ExchangeFinish;
+    if ((flags & grapple_flags::FinisherMode) && (input & (btn::A | btn::B)) == (btn::A | btn::B)) {
+        w->grapple_flags = flags | grapple_flags::ExchangeFinish;
         wrestler_start_move(w, (s8)o->slot, 60);
         move_stat_count(w, 0);
         return;
     }
     s32 move;
     if (input & btn::A) {  // A: the finishing grapple
-        w->flags78 |= flags78::ExchangeFinish;
+        w->grapple_flags |= grapple_flags::ExchangeFinish;
         if (input & btn::DUp)
             move = 23;
         else if (input & btn::DDown)
@@ -1581,7 +1581,7 @@ void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left) 
         mem_w16(0x800EB458u + (u32)((s32)(s8)w->slot * 2), (u16)move);
         wrestler_start_move(w, (s8)w->slot, (s16)move);
         if (w->move & 0x80000) {
-            w->flags78 |= flags78::ExchangeLastBlow;
+            w->grapple_flags |= grapple_flags::ExchangeLastBlow;
             move_stat_count(w, 0);
             return;
         }
@@ -1596,7 +1596,7 @@ void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left) 
 // - Needs: the two frames before the attacker's hit frame (anim_player[9]), a move with flag 0x01, the defender
 //   not a noncombatant (flags_lo 0x09 clear) pressing R (0x10), and a 250 chance against a SPECIAL attacker.
 // - Then sets state_flags 0x02 and the counter move, both in the attacker's slot: the attacker's move_num + 1
-//   while hits are left or with his flags78 0x400000, else move_anim_offset - 2.
+//   while hits are left or with his grapple_flags 0x400000, else move_anim_offset - 2.
 void strike_combo_counter(Wrestler *att, Wrestler *def, u16 buttons, u16 pressed) {
     (void)buttons;  // passed, not read
     s32 hit_frame = att->anim_player[9];  // +0x371, lbu
@@ -1612,12 +1612,12 @@ void strike_combo_counter(Wrestler *att, Wrestler *def, u16 buttons, u16 pressed
         return;
     if (!(pressed & btn::R))
         return;
-    if (att->flags78 & flags78::FinisherMode) {
+    if (att->grapple_flags & grapple_flags::FinisherMode) {
         if (chance_check(250) == 0)
             return;
     }
     def->state_flags |= 0x2;
-    if (mem_s16(A_COMBO_HITS_LEFT + (u32)((s32)(s8)att->slot * 2)) != 0 || (att->flags78 & flags78::ExchangeLastBlow)) {
+    if (mem_s16(A_COMBO_HITS_LEFT + (u32)((s32)(s8)att->slot * 2)) != 0 || (att->grapple_flags & grapple_flags::ExchangeLastBlow)) {
         wrestler_start_move(def, (s8)att->slot, (s16)(att->move_num + 1));
         return;
     }
@@ -1749,7 +1749,7 @@ void wrestler_bbox(Wrestler *w) {
 // with a wrestler (+0x02 != -1) that is in the kind's state, or whose flags_hi has none of the kind's exclude
 // bits, flags_lo none of its exclude bits, and the flags have one of its require bits; kind 0 skips the partner.
 // Then the opponent, when listed, is swapped to out[0].
-// - Kind 0 by flags78: 0x4: exclude hi 0x6030 / lo 0x80, require lo 0x100000; 0x10: exclude 0x30 / 0x180,
+// - Kind 0 by grapple_flags: 0x4: exclude hi 0x6030 / lo 0x80, require lo 0x100000; 0x10: exclude 0x30 / 0x180,
 //   require any lo; else exclude 0x30 / (flags_lo 0x40 ? 0x100 : 0), require any lo, or state 70.
 // - Kinds 5, 8, 9, 12 by anim_frame against the bytes +0x370 / +0x371: inside [+0x370, +0x371) as kind 1;
 //   at +0x371 as kind 2; otherwise none (returns with out all -1).
@@ -1762,13 +1762,13 @@ void hit_candidates(Wrestler *w, s16 kind, s8 *out) {
     s16 want_state;
     switch (kind) {
     case 0:
-        if (w->flags78 & flags78::Grab) {
+        if (w->grapple_flags & grapple_flags::Grab) {
             excl_hi = 0x6030;
             excl_lo = flags_lo::OnApron;
             need_hi = 0;
             need_lo = flags_lo::Running;
             want_state = -1;
-        } else if (w->flags78 & flags78::FromApron) {
+        } else if (w->grapple_flags & grapple_flags::FromApron) {
             excl_hi = 0x30;
             excl_lo = flags_lo::OnApron | flags_lo::OnFloor;
             need_hi = 0;
@@ -2164,7 +2164,7 @@ void strike_land(Wrestler *w, Wrestler *d, u32 hit_bits) {
 //   when `o` is not in flags_lo 0x9 and its move is 149 / 150; one bit by `o`'s move (5 -> 0x80, 6 -> 0x100,
 //   20 -> 0x200, 21 -> 0x400, 23 -> 0x800, 24 -> 0x1000, 41 -> 0x2000, 42 -> 0x4000, 157 -> 0x2, 159 -> 0x4,
 //   161 -> 0x8, 163 -> 0x10, 165 -> 0x20, 182 -> 0x40); sound 300; then the pair states: any of 0x7E00 ->
-//   90 / 91, 0x40 -> 121 / 122 (and flags78 = 0x02010000), 0x1 -> 93 / 94, else 88 / 89.
+//   90 / 91, 0x40 -> 121 / 122 (and grapple_flags = 0x02010000), 0x1 -> 93 / 94, else 88 / 89.
 // No Mercy: strike_counter_check (0x8012201C).
 s32 strike_counter_check(Wrestler *w, Wrestler *o) {
     if (w->partner == (s8)o->slot)
@@ -2235,7 +2235,7 @@ s32 strike_counter_check(Wrestler *w, Wrestler *o) {
     } else if (counters & counter_bits::ApronStrike182) {
         // 0x79 / 0x7A
         wrestler_pair_set_state_move(w, state::GrappleFromFloorAttacker, o, state::GrappleFromFloorDefender);
-        w->flags78 = flags78::CounterGrab | flags78::FloorToApron;
+        w->grapple_flags = grapple_flags::CounterGrab | grapple_flags::FloorToApron;
     } else if (counters & counter_bits::Kick) {
         wrestler_pair_set_state_move(w, state::CaughtLegHolder, o, state::CaughtLegHeld);  // 0x5D / 0x5E
     } else {
@@ -2266,8 +2266,8 @@ void wrestler_from_behind_flags(Wrestler *w, Wrestler *o) {
 
 // N64 0x800C4C60: body of state 7 (running attack): picks the move, plays it, tests the hit and keeps the runner
 // in bounds.
-// - Step 0: the move: 165 when the opponent is in flags_lo 0x100000 with both bits 0x28 of flags86 (read as the
-//   word at +0x28, mask 0x280000) or in state 20; else 161 with flags86 0x4, 163 without. Then step 2 and
+// - Step 0: the move: 165 when the opponent is in flags_lo 0x100000 with both bits 0x28 of run_flags (read as the
+//   word at +0x28, mask 0x280000) or in state 20; else 161 with run_flags 0x4, 163 without. Then step 2 and
 //   flags_lo 0x10000000.
 // - Step 1: the move from move_params byte 0x17 (+0x3A3), facing from 0x800F9B14; on to step 2.
 // - Step 2: the move's animation (mode 1), move_stat_count; when no slot has flags_hi 0x100, flags_hi 0x100 for a
@@ -2284,13 +2284,13 @@ void state_07_running_shoulder_block_body() {
         Wrestler *o = g_cur_opponent;
         s32 move_id;
         // The original also tests flags_hi & 0 (never set).
-        u32 flags86_word = (u32)o->flags86 << 16 | wf<u16>(o, 0x2A);  // lw +0x28: flags86 and the halfword after it
-        if ((o->flags_lo & flags_lo::Running) && (flags86_word & 0x280000) == 0x280000) {
+        u32 run_flags_word = (u32)o->run_flags << 16 | wf<u16>(o, 0x2A);  // lw +0x28: run_flags and the halfword after it
+        if ((o->flags_lo & flags_lo::Running) && (run_flags_word & 0x280000) == 0x280000) {
             move_id = 165;
         } else if (o->state == state::SlumpedInCorner) {
             move_id = 165;
         } else {
-            move_id = (w->flags86 & flags86::AtOpponent) ? 161 : 163;
+            move_id = (w->run_flags & run_flags::AtOpponent) ? 161 : 163;
         }
         wrestler_start_move(w, (s8)g_cur_slot, (s16)move_id);
         w->state_step = 2;

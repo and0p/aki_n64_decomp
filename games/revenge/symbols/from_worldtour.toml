@@ -1296,7 +1296,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800A7828
 name = "taunt_stir_check"
-desc = "After a taunt, an opponent in the same place who is down and not busy gets up at once, dazed (always with the taunt's state_counter 0x01, else chance 300): written straight into state 0x2C at step 4, the dazed get-up (3894 / 3895, then 0x2D)."
+desc = "After a taunt, an opponent in the same place who is down and not busy gets up at once, dazed (always with the taunt's scratch_flags 0x01, else chance 300): written straight into state 0x2C at step 4, the dazed get-up (3894 / 3895, then 0x2D)."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x800EC238, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800A5DEC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void taunt_stir_check(Wrestler *w, Wrestler *o)"
@@ -1532,7 +1532,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800B4690
 name = "run_start"
-desc = "Starts a run: picks the run direction and target (a side, a corner, or toward the opponent) from the d-pad and position, sets flags86, and returns whether the run can start (the wall probe)."
+desc = "Starts a run: picks the run direction and target (a side, a corner, or toward the opponent) from the d-pad and position, sets run_flags, and returns whether the run can start (the wall probe)."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x8010FF78, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800B7430, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 run_start(Wrestler *w, u16 buttons, s32 *dir)"
@@ -1568,7 +1568,7 @@ name = "run_inputs"
 desc = "Reads the buttons while running and starts running attacks, dives and dodges (states 0x63, 0x68, 0x6A, 0x26, 0x44, 0x06, 0x07 / 0x08); returns 1 when it started something."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x80110410, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800B87DC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
-proto = "u8 run_inputs(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u8 in_byte, f32 distance)"
+proto = "u8 run_inputs(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u8 stick_pushed, f32 distance)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"
@@ -1576,7 +1576,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800B5F24
 name = "whip_run_inputs"
-desc = "The whipped runner's reversal try: A / B / L / R pressed 75-175 units from the corner point it runs toward rolls chance_roll kind 3 and sets flags86 0x2000 (A) or 0x1000, else 0x800 (failed: no more tries in this whip). Always returns 0."
+desc = "The whipped runner's reversal try: A / B / L / R pressed 75-175 units from the corner point it runs toward rolls chance_roll kind 3 and sets run_flags 0x2000 (A) or 0x1000, else 0x800 (failed: no more tries in this whip). Always returns 0."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x80110880, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800B9058, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 whip_run_inputs(Wrestler *w, Wrestler *o, u16 pressed)"
@@ -1738,7 +1738,7 @@ notes = "Renamed from dive_aim_step (2026-12-10): checked against this game's co
 [[func]]
 addr = 0x800DB4FC
 name = "special_move_kind"
-desc = "The landing test of an apron / springboard / dive move: picks the strike_hit_test kind by move_num (218/219 12, 221 5, 222 6, 223 7, 224/225 8, 226/228 10, 227 11, 231 9, 234 16; kind 11 on a held opponent marks both lying for the test); a hit wrestler may counter (dive_counter, 0), else dive_land_hit and 1. Unlike No Mercy there is no object knock (target >= 100) and no flags_ea 0x08."
+desc = "The landing test of an apron / springboard / dive move: picks the strike_hit_test kind by move_num (218/219 12, 221 5, 222 6, 223 7, 224/225 8, 226/228 10, 227 11, 231 9, 234 16; kind 11 on a held opponent marks both lying for the test); a hit wrestler may counter (dive_counter, 0), else dive_land_hit and 1. Unlike No Mercy there is no object knock (target >= 100) and no dive_flags 0x08."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x80139F10, method = "decompiled against it (games/revenge/src/rv_aerial.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800BD508, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 special_move_kind(Wrestler *w, Wrestler *o)"
@@ -1809,7 +1809,7 @@ notes = "Renamed from state_55_ropes_b_body (2026-12-10): checked against this g
 [[func]]
 addr = 0x800CD990
 name = "grapple_anim_attacker"
-desc = "Sets up the attacker's side of a lock-up by its flags78 (front, rear, corner, apron, strong vs strong, clash): the facing and frame count per slot (0x800EB600 / 0x800EB620), the animation (3720-3764), the slide toward the opponent and the per-frame turn."
+desc = "Sets up the attacker's side of a lock-up by its grapple_flags (front, rear, corner, apron, strong vs strong, clash): the facing and frame count per slot (0x800EB600 / 0x800EB620), the animation (3720-3764), the slide toward the opponent and the per-frame turn."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x80127DCC, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800C3C6C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void grapple_anim_attacker(Wrestler *w, Wrestler *o)"
@@ -1820,7 +1820,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800CDC04
 name = "grapple_defender_anim"
-desc = "The defender's lock-up pose and place from the attacker's flags78 (front, rear, corner, apron, strong-vs-strong, clash): facing to turn to, turn frames, animation and position. Called by the defender states 0x46, 0x48 and 0x8C."
+desc = "The defender's lock-up pose and place from the attacker's grapple_flags (front, rear, corner, apron, strong-vs-strong, clash): facing to turn to, turn frames, animation and position. Called by the defender states 0x46, 0x48 and 0x8C."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x80128014, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800C421C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void grapple_defender_anim(Wrestler *w, Wrestler *att)"
@@ -1832,10 +1832,10 @@ notes = "Renamed from grapple_anim_defender (2026-12-10): checked against this g
 [[func]]
 addr = 0x800CDF40
 name = "grapple_timer"
-desc = "The lock-up's clock and input for state_45_lockup_attacker_body: count_timer is cleared when the match is decided or on R pressed (0x10) and counts down; below 0 it plays the break animation by the flags78 kind (3724-3740, mode 1) and returns 2; a finisher input with in_byte sets flags78 0x200000 and returns 1; a move button (A / B / L / C-up under flags78 0x40, else A / B / C-down) writes the move bits plus the held d-pad to `out` and returns 1; L (pressed 0x20) under flags78 0x400 returns 3; else 0."
+desc = "The lock-up's clock and input for state_45_lockup_attacker_body: count_timer is cleared when the match is decided or on R pressed (0x10) and counts down; below 0 it plays the break animation by the grapple_flags kind (3724-3740, mode 1) and returns 2; a finisher input with stick_pushed sets grapple_flags 0x200000 and returns 1; a move button (A / B / L / C-up under grapple_flags 0x40, else A / B / C-down) writes the move bits plus the held d-pad to `out` and returns 1; L (pressed 0x20) under grapple_flags 0x400 returns 3; else 0."
 status = "likely"
 pair = { game = "worldtour", addr = 0x800C46EC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
-proto = "s16 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
+proto = "s16 grapple_timer(Wrestler *w, u16 buttons, u16 pressed, s8 stick_pushed, u32 out)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_ladder.cpp"
 decompiled = "full"
@@ -1878,7 +1878,7 @@ notes = "Renamed from state_3D_grapple_attempt_body (2026-12-10): checked agains
 [[func]]
 addr = 0x800AD2C4
 name = "strike_combo_next_move"
-desc = "Picks and starts the strike combo's next move from the stored input: finisher-mode finishes (moves 58 / 60), A a finishing grapple (18/23/28, flags78 0x80000), B the next hit (33/38/43/48/53 by d-pad, +2 on the last hit, flags78 0x400000 for a move with flag 0x80000)."
+desc = "Picks and starts the strike combo's next move from the stored input: finisher-mode finishes (moves 58 / 60), A a finishing grapple (18/23/28, grapple_flags 0x80000), B the next hit (33/38/43/48/53 by d-pad, +2 on the last hit, grapple_flags 0x400000 for a move with flag 0x80000)."
 status = "likely"
 pair = { game = "worldtour", addr = 0x800D9CAC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
 proto = "void strike_combo_next_move(Wrestler *w, Wrestler *o, u16 input, s16 hits_left)"
@@ -1958,7 +1958,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800C4C60
 name = "state_07_running_shoulder_block_body"
-desc = "Body of state 0x07, the running strike: picks the move (165 at an opponent whipped into a corner or slumped in one, state 20, else 161 / 163 by flags86 0x4), plays it, flags a runner closing on the opponent in the same place, then the hit test (strike 16 or 8 on a hit), the slide and bounds, and wrestler_to_recover."
+desc = "Body of state 0x07, the running strike: picks the move (165 at an opponent whipped into a corner or slumped in one, state 20, else 161 / 163 by run_flags 0x4), plays it, flags a runner closing on the opponent in the same place, then the hit test (strike 16 or 8 on a hit), the slide and bounds, and wrestler_to_recover."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x80122D24, method = "decompiled against it (games/revenge/src/rv_strike.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800CC6D8, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void state_07_running_shoulder_block_body()"
@@ -2075,7 +2075,7 @@ notes = "Renamed from state_0B_whip_runner_body (2026-12-10): checked against th
 [[func]]
 addr = 0x800BD980
 name = "whip_target"
-desc = "From the whip's first step (when flags78 0x2 is set), checks whether the whipper can throw the opponent into something behind instead. In the ring that is a turnbuckle (odd dir) or the ropes (even dir); on the floor it is the barrier or ring edge. When the facing and position fit, it sets the throw animation, a 15-frame slide to the target, the opponent's state_flags 1/2/4/8, both dirs and the turn, and returns 1."
+desc = "From the whip's first step (when grapple_flags 0x2 is set), checks whether the whipper can throw the opponent into something behind instead. In the ring that is a turnbuckle (odd dir) or the ropes (even dir); on the floor it is the barrier or ring edge. When the facing and position fit, it sets the throw animation, a 15-frame slide to the target, the opponent's state_flags 1/2/4/8, both dirs and the turn, and returns 1."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x8011B320, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800D4D4C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "u8 whip_target(Wrestler *w, Wrestler *o, s16 dir)"
@@ -2228,10 +2228,10 @@ notes = "Renamed from state_6F_crowd_weapon_body (2026-12-10): checked against t
 [[func]]
 addr = 0x800AD218
 name = "strike_combo_input"
-desc = "Reads the strike combo's next input for the attacker: 0 once play is stopped; in finisher mode with the input byte set, flags78 0x200000 and 1; else stores pressed A/B with the held d-pad in the per-slot input word and returns 1."
+desc = "Reads the strike combo's next input for the attacker: 0 once play is stopped; in finisher mode with the input byte set, grapple_flags 0x200000 and 1; else stores pressed A/B with the held d-pad in the per-slot input word and returns 1."
 status = "likely"
 pair = { game = "worldtour", addr = 0x800D9C10, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }
-proto = "u8 strike_combo_input(Wrestler *w, u16 buttons, u16 pressed, s8 in_byte, u32 out)"
+proto = "u8 strike_combo_input(Wrestler *w, u16 buttons, u16 pressed, s8 stick_pushed, u32 out)"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_grapple.cpp"
 decompiled = "full"
@@ -2272,7 +2272,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800C86C8
 name = "state_72_rear_hold_attacker_body"
-desc = "Body of state 0x72 (hold for partner, entered from an apron / rear grapple with flags78 0x40): holds the opponent (in 0x73) from behind so a partner can hit it (4261/4279 start, 4263/4281 held loop with hold_for_partner_walk), lets go on R or a decided match (4265/4283/4285), then settles (0x2B)."
+desc = "Body of state 0x72 (hold for partner, entered from an apron / rear grapple with grapple_flags 0x40): holds the opponent (in 0x73) from behind so a partner can hit it (4261/4279 start, 4263/4281 held loop with hold_for_partner_walk), lets go on R or a decided match (4265/4283/4285), then settles (0x2B)."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80119E00, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 proto = "void state_72_rear_hold_attacker_body()"
@@ -2468,10 +2468,10 @@ notes = "Renamed from xz_within (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800D7984
 name = "recover_tick_ground"
-desc = "Recovery tick for a wrestler held on the ground (being dragged): recover_tick's count down inlined, then 3 in 4 one back (chance_check 750); returns 1 once out, unless in_byte holds it."
+desc = "Recovery tick for a wrestler held on the ground (being dragged): recover_tick's count down inlined, then 3 in 4 one back (chance_check 750); returns 1 once out, unless stick_pushed holds it."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x80132E7C, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800A3EFC, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
-proto = "u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 in_byte)"
+proto = "u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 stick_pushed)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_down.cpp"
 decompiled = "full"
@@ -2501,7 +2501,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800AB560
 name = "ai_vs_grappler"
-desc = "CPU decision against an opponent of class 10: a mode table by distance (over 200, over 160), and close in one of two tables, the counter table 0x800E351C when a skill x 1.3 chance passes and the opponent is in state 68 with flags78 0x2."
+desc = "CPU decision against an opponent of class 10: a mode table by distance (over 200, over 160), and close in one of two tables, the counter table 0x800E351C when a skill x 1.3 chance passes and the opponent is in state 68 with grapple_flags 0x2."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x800F6D30, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800B6968, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "void ai_vs_grappler()"
@@ -2558,7 +2558,7 @@ notes = "Renamed from state_62_body (2026-12-10): checked against this game's co
 [[func]]
 addr = 0x800AD7B0
 name = "ai_situation"
-desc = "A wrestler's situation class (0-23) for the CPU from its state, step and flags86. No previous class kept and Revenge's own state-to-class table."
+desc = "A wrestler's situation class (0-23) for the CPU from its state, step and run_flags. No previous class kept and Revenge's own state-to-class table."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x800FCBB0, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800DEEF0, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
 proto = "s32 ai_situation(const Wrestler *w, const Wrestler *self)"

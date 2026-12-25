@@ -48,9 +48,9 @@ extern s8 g_cur_slot_c;           // N64 0x801588F3: +0x419
 extern s8 g_cur_slot_d;           // N64 0x801588F4: +0x41A
 extern u16 g_cur_buttons;         // N64 0x8015890C
 extern u16 g_cur_pressed;         // N64 0x8015890E
-extern u16 g_cur_in_0a;           // N64 0x80158910: input entry +0x0A
-extern u16 g_cur_in_0c;           // N64 0x80158912: input entry +0x0C
-extern u16 g_cur_in_byte;         // N64 0x80158914: input entry +0x08
+extern u16 g_cur_held2;           // N64 0x80158910: input entry +0x0A
+extern u16 g_cur_pressed2;           // N64 0x80158912: input entry +0x0C
+extern u16 g_cur_stick_pushed;         // N64 0x80158914: input entry +0x08
 extern s16 g_cur_stick_x;         // N64 0x80158916: input entry +0x04
 extern s16 g_cur_stick_y;         // N64 0x80158918: input entry +0x06
 

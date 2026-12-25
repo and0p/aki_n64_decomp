@@ -30,8 +30,8 @@ static_assert(offsetof(Vec4, z) == 0x8, "Vec4.z");
 static_assert(offsetof(Vec4, w) == 0xC, "Vec4.w");
 
 struct MoveRecord {
-    u16 _unk00;  // always 0 in file 495 (padding)
-    s16 place;  // +0x02: read by dive_aim and move_metrics_measure (a distance / placement value?)
+    u16 _pad00;  // always 0 in file 495, no reader
+    s16 reach;
     s16 follow_up;  // +0x04: follow-up move number (move_follow_up, move_chain_check: 0 = none)
     u8 damage;  // +0x06: base damage D (apply_damage)
     s8 spirit_att;  // +0x07: spirit for the attacker (spirit_exchange)
@@ -41,20 +41,20 @@ struct MoveRecord {
     s8 region;  // +0x0B: the attacker's body region the move uses (0-4): its condition and strength (attrs +0x0A + it) go into the damage (apply_damage)
     s8 hit_region;
     s8 attack_joints[3];
-    s8 aim;  // +0x10: dive_aim, state 0x5A
+    s8 aim;
     s8 reaction;  // +0x11: reaction kind 0-6 (strike_land's switch, the TKO check's table, 0x2D, 0x90)
     u8 region_damage[5];  // +0x12: damage to each of the five regions
-    s8 fall;  // +0x17: read by strike_land, state_2D_knocked_down and pair_scripted_place
+    s8 fall;
     s8 special_spirit;  // +0x18: spirit change when a special / aerial move misses its target, signed (special_move_land)
     u8 _unk19[2];  // 0 / 2 / 3 and 1 / 3 / 5 in file 495; no reader found in the match code
     u8 alt_damage;  // +0x1B: damage used instead when def +0x31E matches move_check
     s16 move_check;  // +0x1C
-    u8 _unk1e[2];  // always 0 (padding)
+    u8 _pad1e[2];  // always 0, no reader
     u32 flags;
 };
 static_assert(sizeof(MoveRecord) == 0x24, "MoveRecord size");
-static_assert(offsetof(MoveRecord, _unk00) == 0x0, "MoveRecord._unk00");
-static_assert(offsetof(MoveRecord, place) == 0x2, "MoveRecord.place");
+static_assert(offsetof(MoveRecord, _pad00) == 0x0, "MoveRecord._pad00");
+static_assert(offsetof(MoveRecord, reach) == 0x2, "MoveRecord.reach");
 static_assert(offsetof(MoveRecord, follow_up) == 0x4, "MoveRecord.follow_up");
 static_assert(offsetof(MoveRecord, damage) == 0x6, "MoveRecord.damage");
 static_assert(offsetof(MoveRecord, spirit_att) == 0x7, "MoveRecord.spirit_att");
@@ -72,24 +72,162 @@ static_assert(offsetof(MoveRecord, special_spirit) == 0x18, "MoveRecord.special_
 static_assert(offsetof(MoveRecord, _unk19) == 0x19, "MoveRecord._unk19");
 static_assert(offsetof(MoveRecord, alt_damage) == 0x1B, "MoveRecord.alt_damage");
 static_assert(offsetof(MoveRecord, move_check) == 0x1C, "MoveRecord.move_check");
-static_assert(offsetof(MoveRecord, _unk1e) == 0x1E, "MoveRecord._unk1e");
+static_assert(offsetof(MoveRecord, _pad1e) == 0x1E, "MoveRecord._pad1e");
 static_assert(offsetof(MoveRecord, flags) == 0x20, "MoveRecord.flags");
+
+struct AnimPlayer {
+    s32 yaw_delta;  // +0x00: the turn over the whole animation (4096 a turn), added to facing at its end (anim_end_apply)
+    u8 frame_count;  // +0x04: length in frames; anim_frames_left starts from it
+    u8 loops;  // +0x05: rec[1] >> 7: starts over when it runs out (wrestlers_animate)
+    u8 location;  // +0x06: rec[0] & 0xF: where it ends: 1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top
+    u8 pose_class;  // +0x07: the pose it ends in, copied to end_pose
+    u8 hit_start;  // +0x08: rec[3]: first frame of the hit window (0 becomes 1, 255 frame_count)
+    u8 hit_end;  // +0x09: rec[4]: last frame of it, same defaults
+    u8 ground_frame;  // +0x0A: rec[18]: the frame the body touches the mat, tested against loose objects (objects_wrestler_contact)
+    u8 _unk0B;  // +0x0B: rec[19]: 0 in every record but one (15187, where it is 9); no reader
+    u8 object_kind;  // +0x0C: rec[5]: not 0 = the move spawns an object (object_spawn_for_move)
+    u8 object_frame;  // +0x0D: rec[6]: the frame it does
+    u8 busy_start;  // +0x0E: rec[7]: wrestler_tick sets action_flags Busy from this frame
+    u8 busy_end;  // +0x0F: rec[8]: to this one
+    u8 reversal_frame;  // +0x10: rec[9] (0 becomes 1): the frame a reversal takes over
+    u8 pair_free_frame;  // +0x11: rec[10]: up to this frame the pair moves as one (state_move_step, pair_follow)
+    u8 flight_start;  // +0x12: rec[11]: first frame of a dive's flight, when it is aimed (dive_aim)
+    u8 flight_end;  // +0x13: rec[12]: last frame of it (255 becomes frame_count)
+    u8 settled_frame;  // +0x14: rec[17] (0 becomes 1): from here wrestler_tick sets action_flags Down and the end pose
+    u8 land_frame;
+    u8 _unused16;  // +0x16: rec[2]: 0 in every record, no reader
+    u8 camera_event;  // +0x17: rec[0] >> 4: the camera event while it plays; anim_slot_event reads the record, not this copy
+    u8 camera_switch_frame;  // +0x18: rec[13]: from this frame the event is camera_event_late (read from the record)
+    u8 camera_event_late;  // +0x19: rec[14]: the event from then on (read from the record)
+    u8 replay_frame;  // +0x1A: rec[15] (0 becomes frame_count): replay_record may start a replay 15 frames after it
+    u8 _pad1B;  // +0x1B: not written
+};
+static_assert(sizeof(AnimPlayer) == 0x1C, "AnimPlayer size");
+static_assert(offsetof(AnimPlayer, yaw_delta) == 0x0, "AnimPlayer.yaw_delta");
+static_assert(offsetof(AnimPlayer, frame_count) == 0x4, "AnimPlayer.frame_count");
+static_assert(offsetof(AnimPlayer, loops) == 0x5, "AnimPlayer.loops");
+static_assert(offsetof(AnimPlayer, location) == 0x6, "AnimPlayer.location");
+static_assert(offsetof(AnimPlayer, pose_class) == 0x7, "AnimPlayer.pose_class");
+static_assert(offsetof(AnimPlayer, hit_start) == 0x8, "AnimPlayer.hit_start");
+static_assert(offsetof(AnimPlayer, hit_end) == 0x9, "AnimPlayer.hit_end");
+static_assert(offsetof(AnimPlayer, ground_frame) == 0xA, "AnimPlayer.ground_frame");
+static_assert(offsetof(AnimPlayer, _unk0B) == 0xB, "AnimPlayer._unk0B");
+static_assert(offsetof(AnimPlayer, object_kind) == 0xC, "AnimPlayer.object_kind");
+static_assert(offsetof(AnimPlayer, object_frame) == 0xD, "AnimPlayer.object_frame");
+static_assert(offsetof(AnimPlayer, busy_start) == 0xE, "AnimPlayer.busy_start");
+static_assert(offsetof(AnimPlayer, busy_end) == 0xF, "AnimPlayer.busy_end");
+static_assert(offsetof(AnimPlayer, reversal_frame) == 0x10, "AnimPlayer.reversal_frame");
+static_assert(offsetof(AnimPlayer, pair_free_frame) == 0x11, "AnimPlayer.pair_free_frame");
+static_assert(offsetof(AnimPlayer, flight_start) == 0x12, "AnimPlayer.flight_start");
+static_assert(offsetof(AnimPlayer, flight_end) == 0x13, "AnimPlayer.flight_end");
+static_assert(offsetof(AnimPlayer, settled_frame) == 0x14, "AnimPlayer.settled_frame");
+static_assert(offsetof(AnimPlayer, land_frame) == 0x15, "AnimPlayer.land_frame");
+static_assert(offsetof(AnimPlayer, _unused16) == 0x16, "AnimPlayer._unused16");
+static_assert(offsetof(AnimPlayer, camera_event) == 0x17, "AnimPlayer.camera_event");
+static_assert(offsetof(AnimPlayer, camera_switch_frame) == 0x18, "AnimPlayer.camera_switch_frame");
+static_assert(offsetof(AnimPlayer, camera_event_late) == 0x19, "AnimPlayer.camera_event_late");
+static_assert(offsetof(AnimPlayer, replay_frame) == 0x1A, "AnimPlayer.replay_frame");
+static_assert(offsetof(AnimPlayer, _pad1B) == 0x1B, "AnimPlayer._pad1B");
+
+struct WrestlerAttrs {
+    s8 speed;  // +0x00: "Speed": 1 slow, 2 normal, 3 fast (walk_speed)
+    s8 move_variant;
+    s8 bleed_tendency;  // +0x02: "Bleeding": 0 none, 1 rarely, 2 normal, 3 often (chance_roll kind 4)
+    s8 regen;  // +0x03: "Recovery Rate": 2 slow, 4 normal, 6 fast (health_regen)
+    s8 regen_bled;  // +0x04: the same once it has bled; the editor stores half of regen
+    s8 bled_spirit;  // +0x05: "Reaction to Blood": 0 panic, 1 normal, 2 aggression, 3 none: -1, 0, +1, 0 spirit a hit once bled (spirit_exchange)
+    s8 weapon_luck;  // +0x06: finding a crowd weapon: 1 in (4 - this) (chance_roll kind 10); the CPU's tables too
+    s8 tko_save;  // +0x07: "Endurance": 1 weak, 2 normal, 3 strong (chance_roll kind 6)
+    s8 own_weapon;
+    s8 special_weapon;  // +0x09: "Specific Weapon": the one it usually finds, 0 none (weapon_pick_type)
+    s8 attack[5];  // +0x0A: "Offensive Strength": head, body, arms, legs, flying, by MoveRecord.region (apply_damage)
+    s8 defence[5];  // +0x0F: "Defensive Strength", by MoveRecord.hit_region (apply_damage)
+    s8 dive_reach;  // +0x14: "Jumping Distance": 0 shortest to 4 longest (A_BUILD_SCALES: dive_aim, move_metrics_measure)
+    s8 weight_class;  // +0x15: (its weight - 100 lb) / 42, set by wrestler_set_size over the stored value; a third of it is compared
+    s8 hold_skill;  // +0x16: "Submission Skills": 0 expert, 1 normal, 2 novice: extra hold damage by both sides' (0x801461C0)
+    u8 school;  // +0x17: 0 pro wrestling, 1 martial arts, 2 hardcore (labelled only in VPW2); no reader found
+    s8 ai_type;
+    u8 ai_standing_list[2];  // +0x19: CPU: "Attack to stand", opponent at 100+ health / below: 0 strikes, 1 grapples, 2 flying
+    u8 _pad1B;  // +0x1B: not unpacked
+    s16 finisher;  // +0x1C: "Finish to stand": its finishing move on a standing opponent, 0 none (wrestler_start_move, ai_state_init)
+    u8 ai_down_list[2];  // +0x1E: CPU: "Attack to down", opponent at 100+ health / below: 0 strikes, 1 ground moves, 2 flying, 3 pull it up
+    s16 finisher2;  // +0x20: "Finish to down": its finishing move on a downed opponent, 0 none
+    u8 ai_traits[6];  // +0x22: CPU levels: attacking, vs strikes, vs grapples, balance, ring out, appeal (values: No Mercy damage_and_spirit.md)
+    s16 rivals[3];  // +0x28: "Rival 1" to "Rival 3": roster ids, 0 none; no reader in the match
+    s16 partner_id;  // +0x2E: "Accompanied by": the roster id that comes to the ring with it (match_load: a ringside ally)
+    u8 rival_attires[3];  // +0x30: the attire (bank) of each rival; no reader in the match
+    u8 partner_attire;  // +0x33: the companion's attire, compared with partner_id
+    u32 traits;  // +0x34: enum trait: stance, weight class, ring entry, whip evasion ...
+    u32 has_move_a;  // +0x38: which special moves its set has (moveset_unpack, table 0x8014DEB4)
+    u16 has_move_b;  // +0x3C: the same from table 0x8014DE2C
+    u8 _unk3E;  // +0x3E: 4 bits, 0 in every wrestler's file but the last (677); no reader
+    u8 _pad3F;  // +0x3F: not unpacked
+};
+static_assert(sizeof(WrestlerAttrs) == 0x40, "WrestlerAttrs size");
+static_assert(offsetof(WrestlerAttrs, speed) == 0x0, "WrestlerAttrs.speed");
+static_assert(offsetof(WrestlerAttrs, move_variant) == 0x1, "WrestlerAttrs.move_variant");
+static_assert(offsetof(WrestlerAttrs, bleed_tendency) == 0x2, "WrestlerAttrs.bleed_tendency");
+static_assert(offsetof(WrestlerAttrs, regen) == 0x3, "WrestlerAttrs.regen");
+static_assert(offsetof(WrestlerAttrs, regen_bled) == 0x4, "WrestlerAttrs.regen_bled");
+static_assert(offsetof(WrestlerAttrs, bled_spirit) == 0x5, "WrestlerAttrs.bled_spirit");
+static_assert(offsetof(WrestlerAttrs, weapon_luck) == 0x6, "WrestlerAttrs.weapon_luck");
+static_assert(offsetof(WrestlerAttrs, tko_save) == 0x7, "WrestlerAttrs.tko_save");
+static_assert(offsetof(WrestlerAttrs, own_weapon) == 0x8, "WrestlerAttrs.own_weapon");
+static_assert(offsetof(WrestlerAttrs, special_weapon) == 0x9, "WrestlerAttrs.special_weapon");
+static_assert(offsetof(WrestlerAttrs, attack) == 0xA, "WrestlerAttrs.attack");
+static_assert(offsetof(WrestlerAttrs, defence) == 0xF, "WrestlerAttrs.defence");
+static_assert(offsetof(WrestlerAttrs, dive_reach) == 0x14, "WrestlerAttrs.dive_reach");
+static_assert(offsetof(WrestlerAttrs, weight_class) == 0x15, "WrestlerAttrs.weight_class");
+static_assert(offsetof(WrestlerAttrs, hold_skill) == 0x16, "WrestlerAttrs.hold_skill");
+static_assert(offsetof(WrestlerAttrs, school) == 0x17, "WrestlerAttrs.school");
+static_assert(offsetof(WrestlerAttrs, ai_type) == 0x18, "WrestlerAttrs.ai_type");
+static_assert(offsetof(WrestlerAttrs, ai_standing_list) == 0x19, "WrestlerAttrs.ai_standing_list");
+static_assert(offsetof(WrestlerAttrs, _pad1B) == 0x1B, "WrestlerAttrs._pad1B");
+static_assert(offsetof(WrestlerAttrs, finisher) == 0x1C, "WrestlerAttrs.finisher");
+static_assert(offsetof(WrestlerAttrs, ai_down_list) == 0x1E, "WrestlerAttrs.ai_down_list");
+static_assert(offsetof(WrestlerAttrs, finisher2) == 0x20, "WrestlerAttrs.finisher2");
+static_assert(offsetof(WrestlerAttrs, ai_traits) == 0x22, "WrestlerAttrs.ai_traits");
+static_assert(offsetof(WrestlerAttrs, rivals) == 0x28, "WrestlerAttrs.rivals");
+static_assert(offsetof(WrestlerAttrs, partner_id) == 0x2E, "WrestlerAttrs.partner_id");
+static_assert(offsetof(WrestlerAttrs, rival_attires) == 0x30, "WrestlerAttrs.rival_attires");
+static_assert(offsetof(WrestlerAttrs, partner_attire) == 0x33, "WrestlerAttrs.partner_attire");
+static_assert(offsetof(WrestlerAttrs, traits) == 0x34, "WrestlerAttrs.traits");
+static_assert(offsetof(WrestlerAttrs, has_move_a) == 0x38, "WrestlerAttrs.has_move_a");
+static_assert(offsetof(WrestlerAttrs, has_move_b) == 0x3C, "WrestlerAttrs.has_move_b");
+static_assert(offsetof(WrestlerAttrs, _unk3E) == 0x3E, "WrestlerAttrs._unk3E");
+static_assert(offsetof(WrestlerAttrs, _pad3F) == 0x3F, "WrestlerAttrs._pad3F");
+
+struct Wall {
+    s16 corners[4][3];  // +0x00: its four corners
+    Vec3 normal;  // +0x18: filled in at match start
+    s16 id;  // +0x24: which side, corner or place it is
+    u16 dirs;  // +0x26: the d-pad directions that do something at it
+    u32 flags;  // +0x28: what it offers (the bits are in docs/movement.md)
+    u32 next;  // +0x2C: the next wall of the group, linked at match start
+};
+static_assert(sizeof(Wall) == 0x30, "Wall size");
+static_assert(offsetof(Wall, corners) == 0x0, "Wall.corners");
+static_assert(offsetof(Wall, normal) == 0x18, "Wall.normal");
+static_assert(offsetof(Wall, id) == 0x24, "Wall.id");
+static_assert(offsetof(Wall, dirs) == 0x26, "Wall.dirs");
+static_assert(offsetof(Wall, flags) == 0x28, "Wall.flags");
+static_assert(offsetof(Wall, next) == 0x2C, "Wall.next");
 
 struct Wrestler {
     s32 pair_other;  // slot of the wrestler it is paired with in a move; set by wrestler_pair_set_state (0 at the start)
-    s32 slot_d;  // ? a slot index, copied to WrestlerCtx.slot_d
+    s32 third_slot;
     s32 opponent;  // slot it is working on (tag: the other team's legal man)
     s32 partner;
     s32 leap_over_slot;
     s32 state;  // action state, index into g_state_handlers
     s32 state_step;  // step within the state
     s32 prev_state;  // the state before this one
-    s32 prev_step;  // the step it left prev_state at
-    s32 facing_to_opponent;  // ? set every frame from point_120 of itself and of the opponent
+    s32 prev_step;  // the step it left prev_state at; written only, no reader found
+    s32 facing_to_opponent;  // +0x24: the angle from this wrestler's point_120 to its opponent's (4096 a turn), set every frame by wrestler_update
     s32 run_dir_copy;  // +0x28: the run's direction, copied by state_03_run when the run starts (code 2026-11-02)
     s32 lockup_facing;  // +0x2C: the facing a lock-up turns to (grapple_anim_attacker / grapple_defender_anim); lockup_slide_in sets facing to it when the slide ends
     s32 pair_slot;  // the paired wrestler's slot while a pair move runs; -1 after wrestler_unpair
-    s32 pair_slot2;  // ? also set to -1 by wrestler_unpair
+    s32 pair_slot2;
     s32 damage_hist_pos;
     s32 held_obj;
     s32 ladder_side;  // +0x40: which side of the ladder it climbs (0 / 1), set with held_obj by input_ladder_climb
@@ -102,55 +240,55 @@ struct Wrestler {
     s32 referee_anim;  // +0x5C: the guest referee's base animation at a hold (state 0xA7)
     s32 ring_zone;  // ring_zone_of(&pos), set by wrestler_update every frame
     s32 joint_zone;  // +0x64: ring_zone_of(point_120), set by wrestler_update every frame (code 2026-11-02)
-    s32 _unk068;  // set to -1 by wrestler_update every frame
+    s32 bumped_slot;
     s32 dq_victim;
     u32 strike_flags;
     u32 hit_flags;
-    u32 flags78;
+    u32 grapple_flags;
     u32 counter_bits;  // +0x7C: strike_counter_check's bit for the countered move (0x01 the kick ... 0x4000 move 73); read by the counter states 0x64 / 0x66
-    u16 flags80;
+    u16 action_flags;
     u16 location;
-    u16 state_counter;  // ? zeroed by wrestler_set_state
-    u16 flags86;
-    u16 flags88;
-    u16 flags8a;  // ? RAM: 0x0300 standing, 0x2000 in a grapple / move or on the table, 0x8000 while falling through the table, 0x6000 getting up
-    u16 flags8c;  // see flags8c:: in nm_enums.h; 0x80 TauntDone: set when a taunt completes, cleared when one starts
-    u16 flags8e;
+    u16 scratch_flags;
+    u16 run_flags;  // +0x86: the run: its kind and direction, whip, hop-over and reversals; every bit is named in run_flags:: (nm_enums.h)
+    u16 update_flags;
+    u16 pose_flags;
+    u16 misc_flags;
+    u16 contact_flags;  // +0x8E: contact sounds of what is underfoot, and a dodged strike (0x40); see contact_flags:: in nm_enums.h
     u16 saved_end_flags;  // +0x90: end_flags saved by match_end before it clears them (read by the run-in)
     u16 tko_flags;  // +0x92: set by move_aftermath_check, read by state_2E_tko_check and animation frame events
     u16 end_flags;
-    u16 partner_flags80;  // copy of the partner's flags80, made by wrestler_update
+    u16 partner_action_flags;  // copy of the partner's action_flags, made by wrestler_update
     u16 wall_dirs;
     u16 wall_push_dirs;
-    u16 state_flags;  // zeroed by wrestler_set_state; per-state flag bits (0x02, 0x04, 0x10 in state_69)
+    u16 state_flags;
     s16 slot;  // its own slot index (the pair setters copy it into the partner's pair_other / opponent); also indexes the last-animation table at 0x801593A0
     s16 roster_id;  // who is in this slot (-1 = empty); run_in_try copies a side's ally_id here (0x0601 for P2's ally, RAM)
-    s16 anim_frames_left;  // ? countdown; 48 functions test "<= 0", often with state_step, to end a step
-    s16 anim_frame;  // ? frames into the animation; handlers compare it with frame numbers (14, 45)
+    s16 anim_frames_left;  // +0xA2: frames left in the animation: set by wrestler_set_anim, counted down once a frame; states end a step at <= 0
+    s16 anim_frame;  // +0xA4: frames into the animation; handlers compare it with frame numbers (14, 45)
     s16 anim_id;  // current animation (archive file number, e.g. 12557); written by wrestler_set_anim
     u16 state_timer;  // frames in the current state: zeroed by wrestler_set_state, incremented by wrestler_update
     s16 health;
     s16 health_max;  // +0xAC: wrestler_add_health caps health here
     s16 spirit;  // +0xAE: the attitude meter, 0-100 (wrestler_add_spirit, spirit_update): at 100 SPECIAL for 600 frames, at 0 empty for 300 frames
-    s16 spirit_timer;  // +0xB0: frames left in the current meter mode (flags_ee & 7), or until the next drift step (120)
+    s16 spirit_timer;  // +0xB0: frames left in the current meter mode (meter_flags & 7), or until the next drift step (120)
     u16 count_timer;  // countdown: the lock-up time limit (grapple_timer; R resets it to 0, i.e. lets go), the kick-catch window, 60 in state_2E_tko_check
     s16 escape;
-    s16 rebound_count;  // +0xB6: ? set by the rope rebound 0x04, the whip runner 0x0C and the run's frame event; cleared by wrestler_reset
-    s16 run_timer;  // +0xB8: ? the run's frame event uses it; standing and 0x31 clear it
+    s16 rebound_count;
+    s16 hop_overs;
     s16 pin_count;
-    s16 run_counter;  // +0xBC: ? the run states (0x03, 0x04, 0xA5) count it; standing and 0x31 set -1
+    s16 rebounds_left;
     s16 last_damage;
-    s16 hit_flash_timer;  // +0xC0: hit_flash counts it down (flags_ee 0x20 while it runs), set by wrestler_add_health
-    u8 _unk0c2[2];
+    s16 hit_flash_timer;  // +0xC0: hit_flash counts it down (meter_flags 0x20 while it runs), set by wrestler_add_health
+    u8 _pad0c2[2];  // +0xC2: alignment padding before pickup_anims; no access in the code
     u32 pickup_anims;  // +0xC4: state_38_pickup_attacker's place in its animation row, an N64 address (0x8014DC50 / 0x8014DC78; read as a timer until 2026-11-03)
     s16 regen_timer;  // +0xC8: health_regen's frame counter (90, or 60)
     s16 down_damage;  // +0xCA: damage taken while down, summed by state_63; was down_hit_count until 2026-12-20
-    s16 dir;  // ? direction index into the angle table at 0x8014D1D8
+    s16 dir;
     s16 down_count;
     u16 aux_timer;
     s16 slide_frames;
-    u8 _unk0d4[2];
-    s16 move_link;  // +0xD6: ? written by the pin states, move_chain_check and move_aftermath_check
+    s16 _unused0d4;  // +0xD4: never read or written by the match code
+    s16 fall_move;
     s16 ally_id;  // roster id of the wrestler who runs in for this one (run_in_try)
     s16 run_target;  // +0xDA: the ring side (0-3) ahead of the runner (side_point), set by run_inputs for state 0x71
     s16 tag_state;  // +0xDC: frames the legal man has been in: tag_rules_check counts, tag_in and wrestler_reset clear; ai_wants_tag_out acts from 2701
@@ -160,63 +298,63 @@ struct Wrestler {
     u8 hits_taken;
     u8 fall_chance;  // +0xE4: knockdown chance level for chance_roll kinds 16-18 (100 x this); set by the rope / corner / held states
     u8 down_hits;  // +0xE5: hits taken while down (state_63 adds 1 a hit; stays sitting only under 5); was down_hit_kind until 2026-12-20
-    u8 ai_e6;  // +0xE6: read by ai_decide_in_ring / ai_decide_backstage
+    u8 _unused0e6;
     u8 weakest_region;  // +0xE7: the weakest body region (apply_damage); picks hurt animations (walk_anim_pick)
-    u8 run_in_e8;  // +0xE8: read by state_A3_run_in
-    u8 flags_e9;
-    u8 flags_ea;  // ? 0x80 tested on rec_c by the pin defender, 0x08 by 0x73
-    u8 ground_side;  // +0xEB: where a ground grapple is taken (head / legs, face up / down): 0x46, ground_grapple_start, the stir input
+    u8 ally_attire;
+    u8 role_flags;
+    u8 dive_flags;  // +0xEA: the current dive: landed, hit standing, broke up a pin ...; every bit is named in dive_flags:: (nm_enums.h). Zeroed as a dive starts
+    u8 ground_side;
     u8 frame_flags;
-    u8 press_kind;  // +0xED: input_press_kind result: 0x01 held (strong), 0x02 tapped, 0x04 A, 0x08 B, 0x10 A+B held, 0x20 with a d-pad direction
-    u8 flags_ee;
-    u8 flags_ef;  // ? 0x01 holding a weapon (the strike states pick weapon swings 0x26 / 0x27 on it)
-    u8 flags_f0;  // ? bits 1 / 2 tested on the opponent by grapple states 0x55 / 0x56 / 0x5D
-    u8 flags_f1;  // ? 0x08 set when this wrestler's ally has run in
+    u8 press_kind;  // +0xED: how A / B was pressed, from input_press_kind: held or tapped, which button, with a direction; bits in press_kind:: (nm_enums.h)
+    u8 meter_flags;
+    u8 weapon_flags;  // +0xEF: the held weapon: 0x01 holding one, plus its family; see weapon_flags:: in nm_enums.h
+    u8 reversal_flags;  // +0xF0: grapple and whip reversals: tried, passed, played; see reversal_flags:: in nm_enums.h. 0xF0 is never set
+    u8 entrant_flags;  // +0xF1: run-ins and elimination entrants: 0x08 its ally has run in; see entrant_flags:: in nm_enums.h
     u8 tag_place_flags;  // +0xF2: out_of_place_timer, stand_flags_update, tag checks
     u8 bonus_flags;
     u8 act_flags;  // +0xF4: bits 0x0F in the air (grapple_attempt_resolve catches them); bit 0x02 (Perched) lets ai_press_focus_switch start from 0x0A
-    u8 call_flags;  // +0xF5: 0x01 the taunt 0x1B was started by the guest referee's C-left (input_c_left_held); cleared by wrestler_set_state
-    u8 stay_flags;  // +0xF6: guest referee: 0x01 counting (0xA6), 0x0E at a hold (0xA7); 0x05 blocks strikes / grapples; cleared by wrestler_set_state
-    u8 flags_f7;  // ? bits 0x0C cleared every frame, 0x01 cleared by wrestler_set_state
+    u8 call_flags;
+    u8 stay_flags;
+    u8 cage_flags;  // +0xF7: the cage wall: shaking or hitting a climber, hanging off it, on top; see cage_flags:: in nm_enums.h
     u8 team_member;
     u8 team_end;
-    u8 _unk0fa[2];
+    u8 _pad0fa[2];  // +0xFA: alignment padding before pos; no access in the code
     Vec3 pos;  // position (x, y, z): ring_zone_of reads it; point_at_offset places a wrestler relative to the opponent's pos and facing
     s32 tilt_x;
     s32 facing;  // facing angle, used with pos by point_at_offset
     s32 tilt_z;  // +0x110: see tilt_x
-    u8 _unk114[12];
+    Vec3 joint0;
     Vec3 point_120;
     Vec3 joints[18];
-    u8 _unk204[96];
+    u8 _unk204[96];  // +0x204: room for 8 more points after joint 19; nothing reads or writes it
     Vec3 approach_pts[3];
     Vec3 step_vec;
-    u8 _unk294[4];
+    s32 _unused294;  // +0x294: the x of a (x, y, z) turn whose y is turn_step; never read or written
     s32 turn_step;
-    u8 _unk29c[4];
+    s32 _unused29c;  // +0x29C: the z of the same turn; never read or written
     Vec3 dive_target;  // +0x2A0: where a dive / aerial move aims (dive_aim: point_120 + the reach along the aim), read by aerial_step's flight (code 2026-11-03)
     s32 saved_tilt_x;  // +0x2AC: with saved_facing, saved_tilt_z: the double-team victim's pose at its start (0x85)
     s32 saved_facing;  // +0x2B0: its facing; on the attackers, where double_team_place turns them
     s32 saved_tilt_z;  // +0x2B4
-    f32 opp_distance;  // +0x2B8: ? distance to the opponent; the strike state picks close / far moves and corner or table strikes with it
+    f32 opp_distance;
     f32 approach_t;  // +0x2BC: where along the approach curve the walker is (0..1; ground_approach_plan)
     f32 approach_dt;  // +0x2C0: the approach curve's step per frame (1 / (distance * speed factor / 6))
     f32 region[5];
     f32 hold_dist;  // +0x2D8: the whip keeps the pair this far apart (state_0B steps 0 / 4; code 2026-11-03)
     f32 fall_vy;
     f32 fall_accel;  // +0x2E0: added to fall_vy each frame (gravity)
-    u32 attrs;
-    u8 anim_player[28];  // animation player state at +0x2E8, set by anim_player_set in wrestler_set_anim
+    u32 attrs;  // +0x2E4: the slot's attribute record (A_ATTRS + 64 * slot)
+    AnimPlayer anim_player;  // animation player state at +0x2E8, set by anim_player_set in wrestler_set_anim
     u8 move_slot;  // +0x304: slot whose move set the current move comes from (wrestler_start_move)
-    u8 _unk305;
+    u8 _pad305;  // +0x305: alignment padding
     s16 move_repeat;  // +0x306: 1, or +1 when the same move starts again
     s16 move_num;  // +0x308: current move number (0-547)
     s16 move_anim;  // +0x30A: its animation, from g_move_anims
     s16 move_record_id;  // +0x30C: its move-record index (not an animation), from g_move_record_ids; move_anim_offset looks it up
     s16 move_record_id_prev;  // +0x30E
     u32 move;
-    u8 hit_by;  // +0x314: slot (or object owner) of the last hit (object_hit_check)
-    u8 _unk315;
+    u8 hit_by;  // +0x314: slot (or object owner) of the last hit (object_hit_check); written only, no reader found
+    u8 _pad315;  // +0x315: alignment padding
     s16 hit_move_repeat;  // +0x316: the attacker's move_repeat, copied by hit_move_copy with the rest
     s16 hit_move_num;  // +0x318: move number of the last hit taken (5 * type + 111 for a thrown object)
     s16 hit_move_anim;  // +0x31A: the attacker's move_anim
@@ -231,7 +369,7 @@ struct Wrestler {
 };
 static_assert(sizeof(Wrestler) == 0x358, "Wrestler size");
 static_assert(offsetof(Wrestler, pair_other) == 0x0, "Wrestler.pair_other");
-static_assert(offsetof(Wrestler, slot_d) == 0x4, "Wrestler.slot_d");
+static_assert(offsetof(Wrestler, third_slot) == 0x4, "Wrestler.third_slot");
 static_assert(offsetof(Wrestler, opponent) == 0x8, "Wrestler.opponent");
 static_assert(offsetof(Wrestler, partner) == 0xC, "Wrestler.partner");
 static_assert(offsetof(Wrestler, leap_over_slot) == 0x10, "Wrestler.leap_over_slot");
@@ -256,24 +394,24 @@ static_assert(offsetof(Wrestler, tko_count) == 0x58, "Wrestler.tko_count");
 static_assert(offsetof(Wrestler, referee_anim) == 0x5C, "Wrestler.referee_anim");
 static_assert(offsetof(Wrestler, ring_zone) == 0x60, "Wrestler.ring_zone");
 static_assert(offsetof(Wrestler, joint_zone) == 0x64, "Wrestler.joint_zone");
-static_assert(offsetof(Wrestler, _unk068) == 0x68, "Wrestler._unk068");
+static_assert(offsetof(Wrestler, bumped_slot) == 0x68, "Wrestler.bumped_slot");
 static_assert(offsetof(Wrestler, dq_victim) == 0x6C, "Wrestler.dq_victim");
 static_assert(offsetof(Wrestler, strike_flags) == 0x70, "Wrestler.strike_flags");
 static_assert(offsetof(Wrestler, hit_flags) == 0x74, "Wrestler.hit_flags");
-static_assert(offsetof(Wrestler, flags78) == 0x78, "Wrestler.flags78");
+static_assert(offsetof(Wrestler, grapple_flags) == 0x78, "Wrestler.grapple_flags");
 static_assert(offsetof(Wrestler, counter_bits) == 0x7C, "Wrestler.counter_bits");
-static_assert(offsetof(Wrestler, flags80) == 0x80, "Wrestler.flags80");
+static_assert(offsetof(Wrestler, action_flags) == 0x80, "Wrestler.action_flags");
 static_assert(offsetof(Wrestler, location) == 0x82, "Wrestler.location");
-static_assert(offsetof(Wrestler, state_counter) == 0x84, "Wrestler.state_counter");
-static_assert(offsetof(Wrestler, flags86) == 0x86, "Wrestler.flags86");
-static_assert(offsetof(Wrestler, flags88) == 0x88, "Wrestler.flags88");
-static_assert(offsetof(Wrestler, flags8a) == 0x8A, "Wrestler.flags8a");
-static_assert(offsetof(Wrestler, flags8c) == 0x8C, "Wrestler.flags8c");
-static_assert(offsetof(Wrestler, flags8e) == 0x8E, "Wrestler.flags8e");
+static_assert(offsetof(Wrestler, scratch_flags) == 0x84, "Wrestler.scratch_flags");
+static_assert(offsetof(Wrestler, run_flags) == 0x86, "Wrestler.run_flags");
+static_assert(offsetof(Wrestler, update_flags) == 0x88, "Wrestler.update_flags");
+static_assert(offsetof(Wrestler, pose_flags) == 0x8A, "Wrestler.pose_flags");
+static_assert(offsetof(Wrestler, misc_flags) == 0x8C, "Wrestler.misc_flags");
+static_assert(offsetof(Wrestler, contact_flags) == 0x8E, "Wrestler.contact_flags");
 static_assert(offsetof(Wrestler, saved_end_flags) == 0x90, "Wrestler.saved_end_flags");
 static_assert(offsetof(Wrestler, tko_flags) == 0x92, "Wrestler.tko_flags");
 static_assert(offsetof(Wrestler, end_flags) == 0x94, "Wrestler.end_flags");
-static_assert(offsetof(Wrestler, partner_flags80) == 0x96, "Wrestler.partner_flags80");
+static_assert(offsetof(Wrestler, partner_action_flags) == 0x96, "Wrestler.partner_action_flags");
 static_assert(offsetof(Wrestler, wall_dirs) == 0x98, "Wrestler.wall_dirs");
 static_assert(offsetof(Wrestler, wall_push_dirs) == 0x9A, "Wrestler.wall_push_dirs");
 static_assert(offsetof(Wrestler, state_flags) == 0x9C, "Wrestler.state_flags");
@@ -290,12 +428,12 @@ static_assert(offsetof(Wrestler, spirit_timer) == 0xB0, "Wrestler.spirit_timer")
 static_assert(offsetof(Wrestler, count_timer) == 0xB2, "Wrestler.count_timer");
 static_assert(offsetof(Wrestler, escape) == 0xB4, "Wrestler.escape");
 static_assert(offsetof(Wrestler, rebound_count) == 0xB6, "Wrestler.rebound_count");
-static_assert(offsetof(Wrestler, run_timer) == 0xB8, "Wrestler.run_timer");
+static_assert(offsetof(Wrestler, hop_overs) == 0xB8, "Wrestler.hop_overs");
 static_assert(offsetof(Wrestler, pin_count) == 0xBA, "Wrestler.pin_count");
-static_assert(offsetof(Wrestler, run_counter) == 0xBC, "Wrestler.run_counter");
+static_assert(offsetof(Wrestler, rebounds_left) == 0xBC, "Wrestler.rebounds_left");
 static_assert(offsetof(Wrestler, last_damage) == 0xBE, "Wrestler.last_damage");
 static_assert(offsetof(Wrestler, hit_flash_timer) == 0xC0, "Wrestler.hit_flash_timer");
-static_assert(offsetof(Wrestler, _unk0c2) == 0xC2, "Wrestler._unk0c2");
+static_assert(offsetof(Wrestler, _pad0c2) == 0xC2, "Wrestler._pad0c2");
 static_assert(offsetof(Wrestler, pickup_anims) == 0xC4, "Wrestler.pickup_anims");
 static_assert(offsetof(Wrestler, regen_timer) == 0xC8, "Wrestler.regen_timer");
 static_assert(offsetof(Wrestler, down_damage) == 0xCA, "Wrestler.down_damage");
@@ -303,8 +441,8 @@ static_assert(offsetof(Wrestler, dir) == 0xCC, "Wrestler.dir");
 static_assert(offsetof(Wrestler, down_count) == 0xCE, "Wrestler.down_count");
 static_assert(offsetof(Wrestler, aux_timer) == 0xD0, "Wrestler.aux_timer");
 static_assert(offsetof(Wrestler, slide_frames) == 0xD2, "Wrestler.slide_frames");
-static_assert(offsetof(Wrestler, _unk0d4) == 0xD4, "Wrestler._unk0d4");
-static_assert(offsetof(Wrestler, move_link) == 0xD6, "Wrestler.move_link");
+static_assert(offsetof(Wrestler, _unused0d4) == 0xD4, "Wrestler._unused0d4");
+static_assert(offsetof(Wrestler, fall_move) == 0xD6, "Wrestler.fall_move");
 static_assert(offsetof(Wrestler, ally_id) == 0xD8, "Wrestler.ally_id");
 static_assert(offsetof(Wrestler, run_target) == 0xDA, "Wrestler.run_target");
 static_assert(offsetof(Wrestler, tag_state) == 0xDC, "Wrestler.tag_state");
@@ -314,40 +452,40 @@ static_assert(offsetof(Wrestler, end_pose) == 0xE2, "Wrestler.end_pose");
 static_assert(offsetof(Wrestler, hits_taken) == 0xE3, "Wrestler.hits_taken");
 static_assert(offsetof(Wrestler, fall_chance) == 0xE4, "Wrestler.fall_chance");
 static_assert(offsetof(Wrestler, down_hits) == 0xE5, "Wrestler.down_hits");
-static_assert(offsetof(Wrestler, ai_e6) == 0xE6, "Wrestler.ai_e6");
+static_assert(offsetof(Wrestler, _unused0e6) == 0xE6, "Wrestler._unused0e6");
 static_assert(offsetof(Wrestler, weakest_region) == 0xE7, "Wrestler.weakest_region");
-static_assert(offsetof(Wrestler, run_in_e8) == 0xE8, "Wrestler.run_in_e8");
-static_assert(offsetof(Wrestler, flags_e9) == 0xE9, "Wrestler.flags_e9");
-static_assert(offsetof(Wrestler, flags_ea) == 0xEA, "Wrestler.flags_ea");
+static_assert(offsetof(Wrestler, ally_attire) == 0xE8, "Wrestler.ally_attire");
+static_assert(offsetof(Wrestler, role_flags) == 0xE9, "Wrestler.role_flags");
+static_assert(offsetof(Wrestler, dive_flags) == 0xEA, "Wrestler.dive_flags");
 static_assert(offsetof(Wrestler, ground_side) == 0xEB, "Wrestler.ground_side");
 static_assert(offsetof(Wrestler, frame_flags) == 0xEC, "Wrestler.frame_flags");
 static_assert(offsetof(Wrestler, press_kind) == 0xED, "Wrestler.press_kind");
-static_assert(offsetof(Wrestler, flags_ee) == 0xEE, "Wrestler.flags_ee");
-static_assert(offsetof(Wrestler, flags_ef) == 0xEF, "Wrestler.flags_ef");
-static_assert(offsetof(Wrestler, flags_f0) == 0xF0, "Wrestler.flags_f0");
-static_assert(offsetof(Wrestler, flags_f1) == 0xF1, "Wrestler.flags_f1");
+static_assert(offsetof(Wrestler, meter_flags) == 0xEE, "Wrestler.meter_flags");
+static_assert(offsetof(Wrestler, weapon_flags) == 0xEF, "Wrestler.weapon_flags");
+static_assert(offsetof(Wrestler, reversal_flags) == 0xF0, "Wrestler.reversal_flags");
+static_assert(offsetof(Wrestler, entrant_flags) == 0xF1, "Wrestler.entrant_flags");
 static_assert(offsetof(Wrestler, tag_place_flags) == 0xF2, "Wrestler.tag_place_flags");
 static_assert(offsetof(Wrestler, bonus_flags) == 0xF3, "Wrestler.bonus_flags");
 static_assert(offsetof(Wrestler, act_flags) == 0xF4, "Wrestler.act_flags");
 static_assert(offsetof(Wrestler, call_flags) == 0xF5, "Wrestler.call_flags");
 static_assert(offsetof(Wrestler, stay_flags) == 0xF6, "Wrestler.stay_flags");
-static_assert(offsetof(Wrestler, flags_f7) == 0xF7, "Wrestler.flags_f7");
+static_assert(offsetof(Wrestler, cage_flags) == 0xF7, "Wrestler.cage_flags");
 static_assert(offsetof(Wrestler, team_member) == 0xF8, "Wrestler.team_member");
 static_assert(offsetof(Wrestler, team_end) == 0xF9, "Wrestler.team_end");
-static_assert(offsetof(Wrestler, _unk0fa) == 0xFA, "Wrestler._unk0fa");
+static_assert(offsetof(Wrestler, _pad0fa) == 0xFA, "Wrestler._pad0fa");
 static_assert(offsetof(Wrestler, pos) == 0xFC, "Wrestler.pos");
 static_assert(offsetof(Wrestler, tilt_x) == 0x108, "Wrestler.tilt_x");
 static_assert(offsetof(Wrestler, facing) == 0x10C, "Wrestler.facing");
 static_assert(offsetof(Wrestler, tilt_z) == 0x110, "Wrestler.tilt_z");
-static_assert(offsetof(Wrestler, _unk114) == 0x114, "Wrestler._unk114");
+static_assert(offsetof(Wrestler, joint0) == 0x114, "Wrestler.joint0");
 static_assert(offsetof(Wrestler, point_120) == 0x120, "Wrestler.point_120");
 static_assert(offsetof(Wrestler, joints) == 0x12C, "Wrestler.joints");
 static_assert(offsetof(Wrestler, _unk204) == 0x204, "Wrestler._unk204");
 static_assert(offsetof(Wrestler, approach_pts) == 0x264, "Wrestler.approach_pts");
 static_assert(offsetof(Wrestler, step_vec) == 0x288, "Wrestler.step_vec");
-static_assert(offsetof(Wrestler, _unk294) == 0x294, "Wrestler._unk294");
+static_assert(offsetof(Wrestler, _unused294) == 0x294, "Wrestler._unused294");
 static_assert(offsetof(Wrestler, turn_step) == 0x298, "Wrestler.turn_step");
-static_assert(offsetof(Wrestler, _unk29c) == 0x29C, "Wrestler._unk29c");
+static_assert(offsetof(Wrestler, _unused29c) == 0x29C, "Wrestler._unused29c");
 static_assert(offsetof(Wrestler, dive_target) == 0x2A0, "Wrestler.dive_target");
 static_assert(offsetof(Wrestler, saved_tilt_x) == 0x2AC, "Wrestler.saved_tilt_x");
 static_assert(offsetof(Wrestler, saved_facing) == 0x2B0, "Wrestler.saved_facing");
@@ -362,7 +500,7 @@ static_assert(offsetof(Wrestler, fall_accel) == 0x2E0, "Wrestler.fall_accel");
 static_assert(offsetof(Wrestler, attrs) == 0x2E4, "Wrestler.attrs");
 static_assert(offsetof(Wrestler, anim_player) == 0x2E8, "Wrestler.anim_player");
 static_assert(offsetof(Wrestler, move_slot) == 0x304, "Wrestler.move_slot");
-static_assert(offsetof(Wrestler, _unk305) == 0x305, "Wrestler._unk305");
+static_assert(offsetof(Wrestler, _pad305) == 0x305, "Wrestler._pad305");
 static_assert(offsetof(Wrestler, move_repeat) == 0x306, "Wrestler.move_repeat");
 static_assert(offsetof(Wrestler, move_num) == 0x308, "Wrestler.move_num");
 static_assert(offsetof(Wrestler, move_anim) == 0x30A, "Wrestler.move_anim");
@@ -370,7 +508,7 @@ static_assert(offsetof(Wrestler, move_record_id) == 0x30C, "Wrestler.move_record
 static_assert(offsetof(Wrestler, move_record_id_prev) == 0x30E, "Wrestler.move_record_id_prev");
 static_assert(offsetof(Wrestler, move) == 0x310, "Wrestler.move");
 static_assert(offsetof(Wrestler, hit_by) == 0x314, "Wrestler.hit_by");
-static_assert(offsetof(Wrestler, _unk315) == 0x315, "Wrestler._unk315");
+static_assert(offsetof(Wrestler, _pad315) == 0x315, "Wrestler._pad315");
 static_assert(offsetof(Wrestler, hit_move_repeat) == 0x316, "Wrestler.hit_move_repeat");
 static_assert(offsetof(Wrestler, hit_move_num) == 0x318, "Wrestler.hit_move_num");
 static_assert(offsetof(Wrestler, hit_move_anim) == 0x31A, "Wrestler.hit_move_anim");
@@ -388,10 +526,11 @@ struct ModelJoint {
     Vec3 pos;  // +0x0C: the joint's position in model space
     Vec3 prev_rot;  // +0x18: rot of the frame posed before (model_build_skin)
     Vec3 prev_pos;  // +0x24: pos of the frame posed before
-    u8 _unk30[24];
+    Vec3 box_max;
+    Vec3 box_min;  // +0x3C: the smallest x, y, z of the same vertices
     Vec3 pt_a;  // +0x48: the centre (mean) of the part's mesh vertices, in the node's space (model_part_bounds)
     Vec3 pt_a_world;
-    Vec3 pt_b;  // +0x60: a second point in the node's space
+    Vec3 pt_b;  // +0x60: the top of the part above its centre, in the node's space: (pt_a.x, box_max.y, pt_a.z) (model_part_bounds)
     Vec3 pt_b_world;  // +0x6C: pt_b in world space, x mirrored
     f32 yaw;  // +0x78: rot.y plus the body's yaw (degrees)
 };
@@ -400,7 +539,8 @@ static_assert(offsetof(ModelJoint, rot) == 0x0, "ModelJoint.rot");
 static_assert(offsetof(ModelJoint, pos) == 0xC, "ModelJoint.pos");
 static_assert(offsetof(ModelJoint, prev_rot) == 0x18, "ModelJoint.prev_rot");
 static_assert(offsetof(ModelJoint, prev_pos) == 0x24, "ModelJoint.prev_pos");
-static_assert(offsetof(ModelJoint, _unk30) == 0x30, "ModelJoint._unk30");
+static_assert(offsetof(ModelJoint, box_max) == 0x30, "ModelJoint.box_max");
+static_assert(offsetof(ModelJoint, box_min) == 0x3C, "ModelJoint.box_min");
 static_assert(offsetof(ModelJoint, pt_a) == 0x48, "ModelJoint.pt_a");
 static_assert(offsetof(ModelJoint, pt_a_world) == 0x54, "ModelJoint.pt_a_world");
 static_assert(offsetof(ModelJoint, pt_b) == 0x60, "ModelJoint.pt_b");
@@ -408,16 +548,16 @@ static_assert(offsetof(ModelJoint, pt_b_world) == 0x6C, "ModelJoint.pt_b_world")
 static_assert(offsetof(ModelJoint, yaw) == 0x78, "ModelJoint.yaw");
 
 struct ModelBlock {
-    u8 _unk00[12];
+    u8 _unused00[12];  // the body's record is laid out as a ModelJoint, and only its pos and yaw are used: no access found to the rest
     Vec3 translation;  // +0x0C: where the model is drawn: (-pos.x, pos.y + the cage shake's offset for a wrestler on the cage wall, pos.z)
-    u8 _unk18[96];
+    u8 _unused18[96];  // as _unused00
     f32 yaw;  // +0x78: the body's yaw in degrees, -(facing + 2048) * 360 / 4096
     ModelJoint joint[22];  // +0x7C: joint records 1-22 (joint[0] is record 1)
 };
 static_assert(sizeof(ModelBlock) == 0xB24, "ModelBlock size");
-static_assert(offsetof(ModelBlock, _unk00) == 0x0, "ModelBlock._unk00");
+static_assert(offsetof(ModelBlock, _unused00) == 0x0, "ModelBlock._unused00");
 static_assert(offsetof(ModelBlock, translation) == 0xC, "ModelBlock.translation");
-static_assert(offsetof(ModelBlock, _unk18) == 0x18, "ModelBlock._unk18");
+static_assert(offsetof(ModelBlock, _unused18) == 0x18, "ModelBlock._unused18");
 static_assert(offsetof(ModelBlock, yaw) == 0x78, "ModelBlock.yaw");
 static_assert(offsetof(ModelBlock, joint) == 0x7C, "ModelBlock.joint");
 
@@ -432,7 +572,7 @@ struct AnimStream {
     u32 rom_next;  // +0x10: ROM address of the next keyframe to fetch
     s32 bytes_left;  // +0x14: bytes of the animation file still to fetch
     f32 scale[16];  // +0x18: the model's scale matrix (row-major 4 x 4), the root of the render tree
-    u8 _unk58[104];  // +0x58: libultra state of the two DMAs: two OSMesgQueue (24 bytes each), two OSIoMesg (24 bytes each) and their message slots
+    u8 dma_state[104];  // +0x58: libultra state of the two DMAs: two OSMesgQueue (24 bytes each), two OSIoMesg (24 bytes each) and their message slots
 };
 static_assert(sizeof(AnimStream) == 0xC0, "AnimStream size");
 static_assert(offsetof(AnimStream, first) == 0x0, "AnimStream.first");
@@ -445,25 +585,65 @@ static_assert(offsetof(AnimStream, buf) == 0x8, "AnimStream.buf");
 static_assert(offsetof(AnimStream, rom_next) == 0x10, "AnimStream.rom_next");
 static_assert(offsetof(AnimStream, bytes_left) == 0x14, "AnimStream.bytes_left");
 static_assert(offsetof(AnimStream, scale) == 0x18, "AnimStream.scale");
-static_assert(offsetof(AnimStream, _unk58) == 0x58, "AnimStream._unk58");
+static_assert(offsetof(AnimStream, dma_state) == 0x58, "AnimStream.dma_state");
+
+struct DisplayRec {
+    u32 kind;  // +0x00: how it is drawn: 0 its node's display list, 1 vertices and a list kept here; bit 0x80 hides it
+    u32 node;  // +0x04: the node it belongs to
+    u32 next;  // +0x08: the node's next record
+    Vec3 centre;  // +0x0C: the centre of its vertices in the node's space (draw_rec_centre)
+    Vec3 screen;  // +0x18: that centre projected (scene_depth_update)
+    f32 depth_bias;  // +0x24: added to its depth for the draw order
+    f32 sort_key;  // +0x28: the draw order, largest first (scene_nodes_sort)
+    s16 vertex_count;  // +0x2C: how many vertices (disp_rec_set_verts)
+    s16 first_vertex;  // +0x2E: the vertex slot they load from
+    u32 vertices;  // +0x30: address of its vertices, 16 bytes each
+    u32 display_list;  // +0x34: address of the display list drawn
+    u32 matrix[2][16];  // +0x38: the node's screen matrix in the N64's fixed-point form, one a frame buffer
+};
+static_assert(sizeof(DisplayRec) == 0xB8, "DisplayRec size");
+static_assert(offsetof(DisplayRec, kind) == 0x0, "DisplayRec.kind");
+static_assert(offsetof(DisplayRec, node) == 0x4, "DisplayRec.node");
+static_assert(offsetof(DisplayRec, next) == 0x8, "DisplayRec.next");
+static_assert(offsetof(DisplayRec, centre) == 0xC, "DisplayRec.centre");
+static_assert(offsetof(DisplayRec, screen) == 0x18, "DisplayRec.screen");
+static_assert(offsetof(DisplayRec, depth_bias) == 0x24, "DisplayRec.depth_bias");
+static_assert(offsetof(DisplayRec, sort_key) == 0x28, "DisplayRec.sort_key");
+static_assert(offsetof(DisplayRec, vertex_count) == 0x2C, "DisplayRec.vertex_count");
+static_assert(offsetof(DisplayRec, first_vertex) == 0x2E, "DisplayRec.first_vertex");
+static_assert(offsetof(DisplayRec, vertices) == 0x30, "DisplayRec.vertices");
+static_assert(offsetof(DisplayRec, display_list) == 0x34, "DisplayRec.display_list");
+static_assert(offsetof(DisplayRec, matrix) == 0x38, "DisplayRec.matrix");
 
 struct ModelNode {
     u32 parent;  // +0x00: the parent node's address, 0 at the root
     u32 child;  // +0x04: the first child's address, 0 none
     u32 next;  // +0x08: the next sibling's address, 0 none
-    u8 _unk0c[16];
+    u32 vertices;  // +0x0C: address of the part's vertices, 16 bytes each (vtx_bounds)
+    u32 display_list;  // +0x10: address of the node's display list (node_attach_display)
+    u32 display;  // +0x14: address of the node's display record, whose first word's bit 0x80 hides it (node_attach_display)
+    u8 draw_mode;  // +0x18: 0x80 hidden, else 0-5 how it is drawn (node_init, node_draw_mode_pick)
+    u8 overlay;  // +0x19: 1 for full-screen and HUD nodes (hud_node_build, fade_quad_build): no tint, and sorted by depth_bias alone (scene_depth_update)
+    u8 light;  // +0x1A: lighting: 0 none, else lit per vertex (node_tree_light); the low 4 bits pick the tint colours (node_light_set)
+    s8 vertex_count;  // +0x1B: how many vertices (vtx_bounds)
     f32 local[16];  // +0x1C: the node's matrix in its parent's space (model_build_skin's skin matrix for a joint)
     f32 world[16];  // +0x5C: local x the parent's world (node_tree_update); for the root a copy of its own world matrix
-    u8 _unk9c[64];
+    f32 screen[16];  // +0x9C: world x the camera's view-projection (scene_depth_update); the backdrop's node, never projected, keeps a word in +0xB0
 };
 static_assert(sizeof(ModelNode) == 0xDC, "ModelNode size");
 static_assert(offsetof(ModelNode, parent) == 0x0, "ModelNode.parent");
 static_assert(offsetof(ModelNode, child) == 0x4, "ModelNode.child");
 static_assert(offsetof(ModelNode, next) == 0x8, "ModelNode.next");
-static_assert(offsetof(ModelNode, _unk0c) == 0xC, "ModelNode._unk0c");
+static_assert(offsetof(ModelNode, vertices) == 0xC, "ModelNode.vertices");
+static_assert(offsetof(ModelNode, display_list) == 0x10, "ModelNode.display_list");
+static_assert(offsetof(ModelNode, display) == 0x14, "ModelNode.display");
+static_assert(offsetof(ModelNode, draw_mode) == 0x18, "ModelNode.draw_mode");
+static_assert(offsetof(ModelNode, overlay) == 0x19, "ModelNode.overlay");
+static_assert(offsetof(ModelNode, light) == 0x1A, "ModelNode.light");
+static_assert(offsetof(ModelNode, vertex_count) == 0x1B, "ModelNode.vertex_count");
 static_assert(offsetof(ModelNode, local) == 0x1C, "ModelNode.local");
 static_assert(offsetof(ModelNode, world) == 0x5C, "ModelNode.world");
-static_assert(offsetof(ModelNode, _unk9c) == 0x9C, "ModelNode._unk9c");
+static_assert(offsetof(ModelNode, screen) == 0x9C, "ModelNode.screen");
 
 struct Object {
     s32 type;  // weapon type (crowd types from g_crowd_weapon_types; 17 = stop sign); -1 unused
@@ -473,11 +653,27 @@ struct Object {
     s32 last_hit;  // slot (or 100 + object) it last hit, -1 none
     s32 climber0;  // +0x14: slot climbing side 0 of a ladder (type2 25), -1 free
     s32 climber1;  // +0x18: slot climbing side 1, -1 free
-    s32 _unk1c;
+    s32 state_frames;
     u16 flags;
-    u8 _unk22[34];
+    u8 _pad22[2];  // alignment padding
+    s32 shake_frames;  // +0x24: frames of ladder shaking left (flags 0x2000)
+    Vec3 base;  // +0x28: the resting position a ladder shakes about, or the foot it topples round (object_set_motion copies pos into it)
+    s32 base_angles[4];  // +0x34: the angles at that moment, copied from +0x50 on; no reader found
     Vec3 pos;  // +0x44 world position
-    u8 _unk50[88];
+    s32 tilt_z;  // +0x50: tilt about one level axis (4096 a turn); a wrestler on a ladder takes its tilt_z from it (ladder_pose)
+    s32 tilt_x;  // +0x54: tilt about the other; a wrestler on a ladder takes its tilt_x from it
+    s32 roll;  // +0x58: added to yaw for a ladder's facing; settles to flat on a landed object (objects_update)
+    s32 yaw;  // +0x5C: the way it faces, turned by yaw_spin each frame; the heading of an object a move throws
+    Vec3 velocity;  // +0x60: movement a frame
+    s32 spin[3];  // +0x6C: what a toppling ladder adds to tilt_z, tilt_x and roll each frame (ladder_object_update)
+    s32 yaw_spin;  // +0x78: added to yaw each frame while flying
+    Vec3 accel;  // +0x7C: added to velocity each frame: gravity in y, drag in x and z
+    s32 spin_accel[3];  // +0x88: added to spin each frame (a sixth of it, object_set_motion)
+    s32 yaw_spin_accel;  // +0x94: added to yaw_spin each frame; only ever set to 0
+    f32 throw_speed;  // +0x98: speed along yaw of an object a move throws (flags 0x03, object_spawn_for_move)
+    f32 throw_accel;  // +0x9C: added to throw_speed each frame
+    f32 throw_rise;  // +0xA0: its speed upward
+    f32 throw_rise_accel;  // +0xA4: added to throw_rise each frame
     Vec3 release_pos;
 };
 static_assert(sizeof(Object) == 0xB4, "Object size");
@@ -488,15 +684,31 @@ static_assert(offsetof(Object, owner) == 0xC, "Object.owner");
 static_assert(offsetof(Object, last_hit) == 0x10, "Object.last_hit");
 static_assert(offsetof(Object, climber0) == 0x14, "Object.climber0");
 static_assert(offsetof(Object, climber1) == 0x18, "Object.climber1");
-static_assert(offsetof(Object, _unk1c) == 0x1C, "Object._unk1c");
+static_assert(offsetof(Object, state_frames) == 0x1C, "Object.state_frames");
 static_assert(offsetof(Object, flags) == 0x20, "Object.flags");
-static_assert(offsetof(Object, _unk22) == 0x22, "Object._unk22");
+static_assert(offsetof(Object, _pad22) == 0x22, "Object._pad22");
+static_assert(offsetof(Object, shake_frames) == 0x24, "Object.shake_frames");
+static_assert(offsetof(Object, base) == 0x28, "Object.base");
+static_assert(offsetof(Object, base_angles) == 0x34, "Object.base_angles");
 static_assert(offsetof(Object, pos) == 0x44, "Object.pos");
-static_assert(offsetof(Object, _unk50) == 0x50, "Object._unk50");
+static_assert(offsetof(Object, tilt_z) == 0x50, "Object.tilt_z");
+static_assert(offsetof(Object, tilt_x) == 0x54, "Object.tilt_x");
+static_assert(offsetof(Object, roll) == 0x58, "Object.roll");
+static_assert(offsetof(Object, yaw) == 0x5C, "Object.yaw");
+static_assert(offsetof(Object, velocity) == 0x60, "Object.velocity");
+static_assert(offsetof(Object, spin) == 0x6C, "Object.spin");
+static_assert(offsetof(Object, yaw_spin) == 0x78, "Object.yaw_spin");
+static_assert(offsetof(Object, accel) == 0x7C, "Object.accel");
+static_assert(offsetof(Object, spin_accel) == 0x88, "Object.spin_accel");
+static_assert(offsetof(Object, yaw_spin_accel) == 0x94, "Object.yaw_spin_accel");
+static_assert(offsetof(Object, throw_speed) == 0x98, "Object.throw_speed");
+static_assert(offsetof(Object, throw_accel) == 0x9C, "Object.throw_accel");
+static_assert(offsetof(Object, throw_rise) == 0xA0, "Object.throw_rise");
+static_assert(offsetof(Object, throw_rise_accel) == 0xA4, "Object.throw_rise_accel");
 static_assert(offsetof(Object, release_pos) == 0xA8, "Object.release_pos");
 
 struct Pad {
-    u8 _unk00[4];
+    u8 status_ptr[4];  // address of the port's libultra OSContStatus, big-endian (pads_init)
     u16 held;  // +0x04: buttons down (N64 bit order)
     u16 pressed;  // +0x06: down now, up last read
     u16 released;  // +0x08: up now, down last read
@@ -504,7 +716,7 @@ struct Pad {
     s8 stick_y;  // +0x0B
 };
 static_assert(sizeof(Pad) == 0xC, "Pad size");
-static_assert(offsetof(Pad, _unk00) == 0x0, "Pad._unk00");
+static_assert(offsetof(Pad, status_ptr) == 0x0, "Pad.status_ptr");
 static_assert(offsetof(Pad, held) == 0x4, "Pad.held");
 static_assert(offsetof(Pad, pressed) == 0x6, "Pad.pressed");
 static_assert(offsetof(Pad, released) == 0x8, "Pad.released");
@@ -520,9 +732,9 @@ struct InputSlot {
     s16 stick_y;  // +0x2E
     u8 stick_pushed;  // +0x30: 1 when |stick_x| or |stick_y| is past 40 (wrestler_tick)
     u8 _pad31;
-    u16 held2;  // +0x32: held this frame or the frame before (WrestlerCtx.in_0a)
-    u16 pressed2;  // +0x34: pressed this frame or the frame before (WrestlerCtx.in_0c)
-    u16 held_prev;  // +0x36: held the frame before (WrestlerCtx.in_0e)
+    u16 held2;  // +0x32: held this frame or the frame before (WrestlerCtx.held2)
+    u16 pressed2;  // +0x34: pressed this frame or the frame before (WrestlerCtx.pressed2)
+    u16 held_prev;  // +0x36: held the frame before (WrestlerCtx.held_prev)
 };
 static_assert(sizeof(InputSlot) == 0x38, "InputSlot size");
 static_assert(offsetof(InputSlot, held_hist) == 0x0, "InputSlot.held_hist");
@@ -541,16 +753,16 @@ struct WrestlerCtx {
     s32 slot;  // the slot being updated (0-3)
     s32 slot_a;  // copy of the record's +0x08: the opponent it is working on (tag: the other team's legal man)
     s32 slot_b;  // copy of +0x0C: the tag partner (its own slot in singles)
-    s32 slot_c;  // copy of +0x00: ? the last wrestler it grappled (0 until then)
-    s32 slot_d;  // copy of +0x04
-    s32 in_byte;
-    s32 in_s16_a;  // input entry +0x04: control stick x (|x| > 40 sets in_byte)
-    s32 in_s16_b;  // input entry +0x06: control stick y
+    s32 slot_c;  // copy of +0x00, pair_other: the wrestler it is paired with in a move
+    s32 slot_d;  // copy of +0x04, third_slot: the other man of a three-man move
+    s32 stick_pushed;
+    s32 stick_x;  // input entry +0x04: control stick x (|x| > 40 sets stick_pushed)
+    s32 stick_y;  // input entry +0x06: control stick y
     u16 buttons;  // input entry +0x00: buttons held (N64 bit order, B = 0x4000)
     u16 pressed;  // input entry +0x02: buttons newly pressed; handlers test A|B|L|R (0xC030), A (0x8000), R (0x10)
-    u16 in_0a;  // input entry +0x0A: ? set from the press and kept one frame after release
-    u16 in_0c;
-    u16 in_0e;  // input entry +0x0E: buttons held the frame before (InputSlot.held_prev)
+    u16 held2;  // input entry +0x0A: buttons held this frame or the frame before (InputSlot.held2)
+    u16 pressed2;
+    u16 held_prev;  // input entry +0x0E: buttons held the frame before (InputSlot.held_prev)
     u16 _pad2a;
     Wrestler *self;  // pointer to this slot's g_wrestlers record
     Wrestler *rec_a;  // records of slot_a .. slot_d, in the same order
@@ -579,6 +791,172 @@ static_assert(offsetof(AiMoveReach, reach) == 0x0, "AiMoveReach.reach");
 static_assert(offsetof(AiMoveReach, frames) == 0x4, "AiMoveReach.frames");
 static_assert(offsetof(AiMoveReach, count) == 0x6, "AiMoveReach.count");
 
+struct MeshPart {
+    u8 used;  // +0x00: 1 once loaded
+    s8 tri_count;  // +0x01: triangles
+    s8 vertex_count;  // +0x02: vertices
+    s8 first_vertex;  // +0x03: copied to DisplayRec.first_vertex
+    s8 seam_split;  // +0x04: at a joint's seam, how many vertices stay with the first node (mesh_split_seam)
+    s8 seam_count;  // +0x05: how many belong to the next one
+    u8 light;  // +0x06: copied to ModelNode.light (0x80 or 0)
+    u8 _pad07;  // +0x07: not used
+    s16 tex_width;  // +0x08: sprites: texture width
+    s16 tex_height;  // +0x0A: sprites: texture height
+    s32 tex_bytes;  // +0x0C: sprites: bytes allocated for the texture (texture_load)
+    u32 block;  // +0x10: address of the block holding the next three when they were allocated together
+    u32 vertices;  // +0x14: address of its vertices
+    u32 material_list;  // +0x18: address of its material commands, which branch to triangle_list
+    u32 triangle_list;  // +0x1C: address of its triangle commands (mesh_tris_build)
+    u32 texture;  // +0x20: address of its texture file
+    u32 palette;  // +0x24: address of its palette
+    u32 seam_rec;  // +0x28: the seam's record on the first node (mesh_split_seam)
+    u32 seam_rec_b;  // +0x2C: its record on the next one
+    u32 pool;  // +0x30: the pool the buffers came from, 0 the heap (then they are freed)
+};
+static_assert(sizeof(MeshPart) == 0x34, "MeshPart size");
+static_assert(offsetof(MeshPart, used) == 0x0, "MeshPart.used");
+static_assert(offsetof(MeshPart, tri_count) == 0x1, "MeshPart.tri_count");
+static_assert(offsetof(MeshPart, vertex_count) == 0x2, "MeshPart.vertex_count");
+static_assert(offsetof(MeshPart, first_vertex) == 0x3, "MeshPart.first_vertex");
+static_assert(offsetof(MeshPart, seam_split) == 0x4, "MeshPart.seam_split");
+static_assert(offsetof(MeshPart, seam_count) == 0x5, "MeshPart.seam_count");
+static_assert(offsetof(MeshPart, light) == 0x6, "MeshPart.light");
+static_assert(offsetof(MeshPart, _pad07) == 0x7, "MeshPart._pad07");
+static_assert(offsetof(MeshPart, tex_width) == 0x8, "MeshPart.tex_width");
+static_assert(offsetof(MeshPart, tex_height) == 0xA, "MeshPart.tex_height");
+static_assert(offsetof(MeshPart, tex_bytes) == 0xC, "MeshPart.tex_bytes");
+static_assert(offsetof(MeshPart, block) == 0x10, "MeshPart.block");
+static_assert(offsetof(MeshPart, vertices) == 0x14, "MeshPart.vertices");
+static_assert(offsetof(MeshPart, material_list) == 0x18, "MeshPart.material_list");
+static_assert(offsetof(MeshPart, triangle_list) == 0x1C, "MeshPart.triangle_list");
+static_assert(offsetof(MeshPart, texture) == 0x20, "MeshPart.texture");
+static_assert(offsetof(MeshPart, palette) == 0x24, "MeshPart.palette");
+static_assert(offsetof(MeshPart, seam_rec) == 0x28, "MeshPart.seam_rec");
+static_assert(offsetof(MeshPart, seam_rec_b) == 0x2C, "MeshPart.seam_rec_b");
+static_assert(offsetof(MeshPart, pool) == 0x30, "MeshPart.pool");
+
+struct ObjectModel {
+    u8 posed;  // +0x00: cleared when the object changes form (object_model_update)
+    s8 probe_count;  // +0x01: how many of probes the form uses (A_OBJ_PROBES)
+    s8 holder;  // +0x02: the slot holding it, -1 loose
+    s8 type;  // +0x03: the form it is drawn as, -1 none
+    Vec3 pos;  // +0x04: its place in the hand, or in the arena when loose (x negated)
+    s32 angles[4];  // +0x10: its angles, 4096 a turn
+    Vec3 hand_point;  // +0x20: where the hand holds it, taken as pos on release
+    f32 probes[8][3];  // +0x2C: the points tested for contact (object_contact_faces, weapon_mid_point)
+};
+static_assert(sizeof(ObjectModel) == 0x8C, "ObjectModel size");
+static_assert(offsetof(ObjectModel, posed) == 0x0, "ObjectModel.posed");
+static_assert(offsetof(ObjectModel, probe_count) == 0x1, "ObjectModel.probe_count");
+static_assert(offsetof(ObjectModel, holder) == 0x2, "ObjectModel.holder");
+static_assert(offsetof(ObjectModel, type) == 0x3, "ObjectModel.type");
+static_assert(offsetof(ObjectModel, pos) == 0x4, "ObjectModel.pos");
+static_assert(offsetof(ObjectModel, angles) == 0x10, "ObjectModel.angles");
+static_assert(offsetof(ObjectModel, hand_point) == 0x20, "ObjectModel.hand_point");
+static_assert(offsetof(ObjectModel, probes) == 0x2C, "ObjectModel.probes");
+
+struct AiBlock {
+    s32 mode;  // +0x00: the mode (index into g_ai_modes)
+    s32 step;  // +0x04: the mode's step
+    s32 sub_step;  // +0x08: the step within a step (ai_go_outside_steps); zeroed with step
+    u16 held;  // +0x0C: buttons held this frame, copied into the slot's input
+    u16 pressed;  // +0x0E: buttons pressed this frame
+    u16 pending;  // +0x10: the buttons a mode will press next (or hold)
+    s8 stick_x;  // +0x12: the control stick
+    s8 stick_y;  // +0x13
+    s8 stick_pending;  // +0x14: the stick y a mode will push (ai_lockup_special: 80 for a special)
+    u8 _pad15[3];  // alignment padding
+    s32 mode_timer;  // +0x18: a mode's own timer
+    s32 level;  // +0x1C: CPU level
+    s32 skill;  // +0x20: skill 10-990 (ai_perceive's accuracy)
+    s32 sit_self;  // +0x24: its own situation (ai_situation)
+    f32 regions[5];  // +0x28: its own body regions, perceived
+    s16 health;  // +0x3C: its own health, perceived
+    s16 spirit;  // +0x3E: its own spirit, perceived
+    s16 quad_self;  // +0x40: its own ring quarter (ring_quadrant)
+    s16 zone_self;  // +0x42: its own ring zone (ring_zone_of)
+    s16 last_state;  // +0x44: its own state last seen by ai_choose_mode's focus count
+    u8 _pad46[2];  // alignment padding
+    s32 sit_opp;  // +0x48: the opponent's situation
+    s16 opp_health;  // +0x4C: the opponent's health, perceived
+    s16 opp_spirit;  // +0x4E: the opponent's spirit, perceived
+    s16 opp_down;  // +0x50: how long the opponent will stay down, perceived
+    s16 quad_opp;  // +0x52: the opponent's ring quarter
+    s16 zone_opp;  // +0x54: the opponent's ring zone
+    s16 opp_state;  // +0x56: the opponent's state when the mode was set
+    s32 apron_time;  // +0x58: frames the legal man has been on the apron
+    s16 run_time;  // +0x5C: frames running without a target
+    s16 focus_count;  // +0x5E: hurt states left before a following wrestler re-focuses (0-7)
+    f32 dist_p;  // +0x60: the distance to the opponent, perceived
+    s32 angle;  // +0x64: the angle to the opponent (point_120 to point_120)
+    f32 dist;  // +0x68: the distance to the opponent
+    f32 corners[4];  // +0x6C: distances to the four ring corners
+    f32 body_dist;  // +0x7C: the distance to the opponent's body (as if lying) + 90
+    u8 flags;  // +0x80: 0x01 / 0x02 mode flags, 0x10 both can evade a whip, 0x20 an illegal man in tag, 0x40 over-the-top rules
+    u8 _pad81;  // alignment padding
+    u16 where;  // +0x82: the where-class, both wrestlers' places
+    u16 target_bits;  // +0x84: how its finisher is done, from the finisher's class (ai_finisher_class, table 0x80145924)
+    s16 return_mode;  // +0x86: the mode to come back to after a detour
+    u32 moveset;  // +0x88: the slot's move set (g_movesets + 19728 * slot)
+    u32 reaches;  // +0x8C: the slot's 17 measured moves (A_AI_MOVE_REACH)
+    f32 height_diff;  // +0x90: the height between the two wrestlers' point_120, perceived
+    s8 joints[6];  // +0x94: the joints a dive will reach, which mode 47 blocks
+    s16 joint_count;  // +0x9A: how many
+    s32 mode_value;  // +0x9C: a mode's own number: a side, direction or d-pad mask, or whether it is walking round a wall (mode 39)
+    f32 mode_dist;  // +0xA0: a mode's own float: the reach of the move it runs in with, or a frame count (ladder modes)
+    Vec3 tag_spot;  // +0xA4: where on the apron to walk to for the tag (mode 118)
+};
+static_assert(sizeof(AiBlock) == 0xB0, "AiBlock size");
+static_assert(offsetof(AiBlock, mode) == 0x0, "AiBlock.mode");
+static_assert(offsetof(AiBlock, step) == 0x4, "AiBlock.step");
+static_assert(offsetof(AiBlock, sub_step) == 0x8, "AiBlock.sub_step");
+static_assert(offsetof(AiBlock, held) == 0xC, "AiBlock.held");
+static_assert(offsetof(AiBlock, pressed) == 0xE, "AiBlock.pressed");
+static_assert(offsetof(AiBlock, pending) == 0x10, "AiBlock.pending");
+static_assert(offsetof(AiBlock, stick_x) == 0x12, "AiBlock.stick_x");
+static_assert(offsetof(AiBlock, stick_y) == 0x13, "AiBlock.stick_y");
+static_assert(offsetof(AiBlock, stick_pending) == 0x14, "AiBlock.stick_pending");
+static_assert(offsetof(AiBlock, _pad15) == 0x15, "AiBlock._pad15");
+static_assert(offsetof(AiBlock, mode_timer) == 0x18, "AiBlock.mode_timer");
+static_assert(offsetof(AiBlock, level) == 0x1C, "AiBlock.level");
+static_assert(offsetof(AiBlock, skill) == 0x20, "AiBlock.skill");
+static_assert(offsetof(AiBlock, sit_self) == 0x24, "AiBlock.sit_self");
+static_assert(offsetof(AiBlock, regions) == 0x28, "AiBlock.regions");
+static_assert(offsetof(AiBlock, health) == 0x3C, "AiBlock.health");
+static_assert(offsetof(AiBlock, spirit) == 0x3E, "AiBlock.spirit");
+static_assert(offsetof(AiBlock, quad_self) == 0x40, "AiBlock.quad_self");
+static_assert(offsetof(AiBlock, zone_self) == 0x42, "AiBlock.zone_self");
+static_assert(offsetof(AiBlock, last_state) == 0x44, "AiBlock.last_state");
+static_assert(offsetof(AiBlock, _pad46) == 0x46, "AiBlock._pad46");
+static_assert(offsetof(AiBlock, sit_opp) == 0x48, "AiBlock.sit_opp");
+static_assert(offsetof(AiBlock, opp_health) == 0x4C, "AiBlock.opp_health");
+static_assert(offsetof(AiBlock, opp_spirit) == 0x4E, "AiBlock.opp_spirit");
+static_assert(offsetof(AiBlock, opp_down) == 0x50, "AiBlock.opp_down");
+static_assert(offsetof(AiBlock, quad_opp) == 0x52, "AiBlock.quad_opp");
+static_assert(offsetof(AiBlock, zone_opp) == 0x54, "AiBlock.zone_opp");
+static_assert(offsetof(AiBlock, opp_state) == 0x56, "AiBlock.opp_state");
+static_assert(offsetof(AiBlock, apron_time) == 0x58, "AiBlock.apron_time");
+static_assert(offsetof(AiBlock, run_time) == 0x5C, "AiBlock.run_time");
+static_assert(offsetof(AiBlock, focus_count) == 0x5E, "AiBlock.focus_count");
+static_assert(offsetof(AiBlock, dist_p) == 0x60, "AiBlock.dist_p");
+static_assert(offsetof(AiBlock, angle) == 0x64, "AiBlock.angle");
+static_assert(offsetof(AiBlock, dist) == 0x68, "AiBlock.dist");
+static_assert(offsetof(AiBlock, corners) == 0x6C, "AiBlock.corners");
+static_assert(offsetof(AiBlock, body_dist) == 0x7C, "AiBlock.body_dist");
+static_assert(offsetof(AiBlock, flags) == 0x80, "AiBlock.flags");
+static_assert(offsetof(AiBlock, _pad81) == 0x81, "AiBlock._pad81");
+static_assert(offsetof(AiBlock, where) == 0x82, "AiBlock.where");
+static_assert(offsetof(AiBlock, target_bits) == 0x84, "AiBlock.target_bits");
+static_assert(offsetof(AiBlock, return_mode) == 0x86, "AiBlock.return_mode");
+static_assert(offsetof(AiBlock, moveset) == 0x88, "AiBlock.moveset");
+static_assert(offsetof(AiBlock, reaches) == 0x8C, "AiBlock.reaches");
+static_assert(offsetof(AiBlock, height_diff) == 0x90, "AiBlock.height_diff");
+static_assert(offsetof(AiBlock, joints) == 0x94, "AiBlock.joints");
+static_assert(offsetof(AiBlock, joint_count) == 0x9A, "AiBlock.joint_count");
+static_assert(offsetof(AiBlock, mode_value) == 0x9C, "AiBlock.mode_value");
+static_assert(offsetof(AiBlock, mode_dist) == 0xA0, "AiBlock.mode_dist");
+static_assert(offsetof(AiBlock, tag_spot) == 0xA4, "AiBlock.tag_spot");
+
 // Byte-swap tables: (offset, element size, count) runs covering each N64-layout struct.
 inline constexpr SwapRun kVec3Swap[] = {
     {0x0, 4, 1},  // Vec3.x
@@ -592,8 +970,8 @@ inline constexpr SwapRun kVec4Swap[] = {
     {0xC, 4, 1},  // Vec4.w
 };
 inline constexpr SwapRun kMoveRecordSwap[] = {
-    {0x0, 2, 1},  // MoveRecord._unk00
-    {0x2, 2, 1},  // MoveRecord.place
+    {0x0, 2, 1},  // MoveRecord._pad00
+    {0x2, 2, 1},  // MoveRecord.reach
     {0x4, 2, 1},  // MoveRecord.follow_up
     {0x6, 1, 1},  // MoveRecord.damage
     {0x7, 1, 1},  // MoveRecord.spirit_att
@@ -611,12 +989,83 @@ inline constexpr SwapRun kMoveRecordSwap[] = {
     {0x19, 1, 2},  // MoveRecord._unk19
     {0x1B, 1, 1},  // MoveRecord.alt_damage
     {0x1C, 2, 1},  // MoveRecord.move_check
-    {0x1E, 1, 2},  // MoveRecord._unk1e
+    {0x1E, 1, 2},  // MoveRecord._pad1e
     {0x20, 4, 1},  // MoveRecord.flags
+};
+inline constexpr SwapRun kAnimPlayerSwap[] = {
+    {0x0, 4, 1},  // AnimPlayer.yaw_delta
+    {0x4, 1, 1},  // AnimPlayer.frame_count
+    {0x5, 1, 1},  // AnimPlayer.loops
+    {0x6, 1, 1},  // AnimPlayer.location
+    {0x7, 1, 1},  // AnimPlayer.pose_class
+    {0x8, 1, 1},  // AnimPlayer.hit_start
+    {0x9, 1, 1},  // AnimPlayer.hit_end
+    {0xA, 1, 1},  // AnimPlayer.ground_frame
+    {0xB, 1, 1},  // AnimPlayer._unk0B
+    {0xC, 1, 1},  // AnimPlayer.object_kind
+    {0xD, 1, 1},  // AnimPlayer.object_frame
+    {0xE, 1, 1},  // AnimPlayer.busy_start
+    {0xF, 1, 1},  // AnimPlayer.busy_end
+    {0x10, 1, 1},  // AnimPlayer.reversal_frame
+    {0x11, 1, 1},  // AnimPlayer.pair_free_frame
+    {0x12, 1, 1},  // AnimPlayer.flight_start
+    {0x13, 1, 1},  // AnimPlayer.flight_end
+    {0x14, 1, 1},  // AnimPlayer.settled_frame
+    {0x15, 1, 1},  // AnimPlayer.land_frame
+    {0x16, 1, 1},  // AnimPlayer._unused16
+    {0x17, 1, 1},  // AnimPlayer.camera_event
+    {0x18, 1, 1},  // AnimPlayer.camera_switch_frame
+    {0x19, 1, 1},  // AnimPlayer.camera_event_late
+    {0x1A, 1, 1},  // AnimPlayer.replay_frame
+    {0x1B, 1, 1},  // AnimPlayer._pad1B
+};
+inline constexpr SwapRun kWrestlerAttrsSwap[] = {
+    {0x0, 1, 1},  // WrestlerAttrs.speed
+    {0x1, 1, 1},  // WrestlerAttrs.move_variant
+    {0x2, 1, 1},  // WrestlerAttrs.bleed_tendency
+    {0x3, 1, 1},  // WrestlerAttrs.regen
+    {0x4, 1, 1},  // WrestlerAttrs.regen_bled
+    {0x5, 1, 1},  // WrestlerAttrs.bled_spirit
+    {0x6, 1, 1},  // WrestlerAttrs.weapon_luck
+    {0x7, 1, 1},  // WrestlerAttrs.tko_save
+    {0x8, 1, 1},  // WrestlerAttrs.own_weapon
+    {0x9, 1, 1},  // WrestlerAttrs.special_weapon
+    {0xA, 1, 5},  // WrestlerAttrs.attack
+    {0xF, 1, 5},  // WrestlerAttrs.defence
+    {0x14, 1, 1},  // WrestlerAttrs.dive_reach
+    {0x15, 1, 1},  // WrestlerAttrs.weight_class
+    {0x16, 1, 1},  // WrestlerAttrs.hold_skill
+    {0x17, 1, 1},  // WrestlerAttrs.school
+    {0x18, 1, 1},  // WrestlerAttrs.ai_type
+    {0x19, 1, 2},  // WrestlerAttrs.ai_standing_list
+    {0x1B, 1, 1},  // WrestlerAttrs._pad1B
+    {0x1C, 2, 1},  // WrestlerAttrs.finisher
+    {0x1E, 1, 2},  // WrestlerAttrs.ai_down_list
+    {0x20, 2, 1},  // WrestlerAttrs.finisher2
+    {0x22, 1, 6},  // WrestlerAttrs.ai_traits
+    {0x28, 2, 3},  // WrestlerAttrs.rivals
+    {0x2E, 2, 1},  // WrestlerAttrs.partner_id
+    {0x30, 1, 3},  // WrestlerAttrs.rival_attires
+    {0x33, 1, 1},  // WrestlerAttrs.partner_attire
+    {0x34, 4, 1},  // WrestlerAttrs.traits
+    {0x38, 4, 1},  // WrestlerAttrs.has_move_a
+    {0x3C, 2, 1},  // WrestlerAttrs.has_move_b
+    {0x3E, 1, 1},  // WrestlerAttrs._unk3E
+    {0x3F, 1, 1},  // WrestlerAttrs._pad3F
+};
+inline constexpr SwapRun kWallSwap[] = {
+    {0x0, 2, 12},  // Wall.corners
+    {0x18, 4, 1},  // Wall.normal.x
+    {0x1C, 4, 1},  // Wall.normal.y
+    {0x20, 4, 1},  // Wall.normal.z
+    {0x24, 2, 1},  // Wall.id
+    {0x26, 2, 1},  // Wall.dirs
+    {0x28, 4, 1},  // Wall.flags
+    {0x2C, 4, 1},  // Wall.next
 };
 inline constexpr SwapRun kWrestlerSwap[] = {
     {0x0, 4, 1},  // Wrestler.pair_other
-    {0x4, 4, 1},  // Wrestler.slot_d
+    {0x4, 4, 1},  // Wrestler.third_slot
     {0x8, 4, 1},  // Wrestler.opponent
     {0xC, 4, 1},  // Wrestler.partner
     {0x10, 4, 1},  // Wrestler.leap_over_slot
@@ -641,24 +1090,24 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x5C, 4, 1},  // Wrestler.referee_anim
     {0x60, 4, 1},  // Wrestler.ring_zone
     {0x64, 4, 1},  // Wrestler.joint_zone
-    {0x68, 4, 1},  // Wrestler._unk068
+    {0x68, 4, 1},  // Wrestler.bumped_slot
     {0x6C, 4, 1},  // Wrestler.dq_victim
     {0x70, 4, 1},  // Wrestler.strike_flags
     {0x74, 4, 1},  // Wrestler.hit_flags
-    {0x78, 4, 1},  // Wrestler.flags78
+    {0x78, 4, 1},  // Wrestler.grapple_flags
     {0x7C, 4, 1},  // Wrestler.counter_bits
-    {0x80, 2, 1},  // Wrestler.flags80
+    {0x80, 2, 1},  // Wrestler.action_flags
     {0x82, 2, 1},  // Wrestler.location
-    {0x84, 2, 1},  // Wrestler.state_counter
-    {0x86, 2, 1},  // Wrestler.flags86
-    {0x88, 2, 1},  // Wrestler.flags88
-    {0x8A, 2, 1},  // Wrestler.flags8a
-    {0x8C, 2, 1},  // Wrestler.flags8c
-    {0x8E, 2, 1},  // Wrestler.flags8e
+    {0x84, 2, 1},  // Wrestler.scratch_flags
+    {0x86, 2, 1},  // Wrestler.run_flags
+    {0x88, 2, 1},  // Wrestler.update_flags
+    {0x8A, 2, 1},  // Wrestler.pose_flags
+    {0x8C, 2, 1},  // Wrestler.misc_flags
+    {0x8E, 2, 1},  // Wrestler.contact_flags
     {0x90, 2, 1},  // Wrestler.saved_end_flags
     {0x92, 2, 1},  // Wrestler.tko_flags
     {0x94, 2, 1},  // Wrestler.end_flags
-    {0x96, 2, 1},  // Wrestler.partner_flags80
+    {0x96, 2, 1},  // Wrestler.partner_action_flags
     {0x98, 2, 1},  // Wrestler.wall_dirs
     {0x9A, 2, 1},  // Wrestler.wall_push_dirs
     {0x9C, 2, 1},  // Wrestler.state_flags
@@ -675,12 +1124,12 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0xB2, 2, 1},  // Wrestler.count_timer
     {0xB4, 2, 1},  // Wrestler.escape
     {0xB6, 2, 1},  // Wrestler.rebound_count
-    {0xB8, 2, 1},  // Wrestler.run_timer
+    {0xB8, 2, 1},  // Wrestler.hop_overs
     {0xBA, 2, 1},  // Wrestler.pin_count
-    {0xBC, 2, 1},  // Wrestler.run_counter
+    {0xBC, 2, 1},  // Wrestler.rebounds_left
     {0xBE, 2, 1},  // Wrestler.last_damage
     {0xC0, 2, 1},  // Wrestler.hit_flash_timer
-    {0xC2, 1, 2},  // Wrestler._unk0c2
+    {0xC2, 1, 2},  // Wrestler._pad0c2
     {0xC4, 4, 1},  // Wrestler.pickup_anims
     {0xC8, 2, 1},  // Wrestler.regen_timer
     {0xCA, 2, 1},  // Wrestler.down_damage
@@ -688,8 +1137,8 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0xCE, 2, 1},  // Wrestler.down_count
     {0xD0, 2, 1},  // Wrestler.aux_timer
     {0xD2, 2, 1},  // Wrestler.slide_frames
-    {0xD4, 1, 2},  // Wrestler._unk0d4
-    {0xD6, 2, 1},  // Wrestler.move_link
+    {0xD4, 2, 1},  // Wrestler._unused0d4
+    {0xD6, 2, 1},  // Wrestler.fall_move
     {0xD8, 2, 1},  // Wrestler.ally_id
     {0xDA, 2, 1},  // Wrestler.run_target
     {0xDC, 2, 1},  // Wrestler.tag_state
@@ -699,34 +1148,36 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0xE3, 1, 1},  // Wrestler.hits_taken
     {0xE4, 1, 1},  // Wrestler.fall_chance
     {0xE5, 1, 1},  // Wrestler.down_hits
-    {0xE6, 1, 1},  // Wrestler.ai_e6
+    {0xE6, 1, 1},  // Wrestler._unused0e6
     {0xE7, 1, 1},  // Wrestler.weakest_region
-    {0xE8, 1, 1},  // Wrestler.run_in_e8
-    {0xE9, 1, 1},  // Wrestler.flags_e9
-    {0xEA, 1, 1},  // Wrestler.flags_ea
+    {0xE8, 1, 1},  // Wrestler.ally_attire
+    {0xE9, 1, 1},  // Wrestler.role_flags
+    {0xEA, 1, 1},  // Wrestler.dive_flags
     {0xEB, 1, 1},  // Wrestler.ground_side
     {0xEC, 1, 1},  // Wrestler.frame_flags
     {0xED, 1, 1},  // Wrestler.press_kind
-    {0xEE, 1, 1},  // Wrestler.flags_ee
-    {0xEF, 1, 1},  // Wrestler.flags_ef
-    {0xF0, 1, 1},  // Wrestler.flags_f0
-    {0xF1, 1, 1},  // Wrestler.flags_f1
+    {0xEE, 1, 1},  // Wrestler.meter_flags
+    {0xEF, 1, 1},  // Wrestler.weapon_flags
+    {0xF0, 1, 1},  // Wrestler.reversal_flags
+    {0xF1, 1, 1},  // Wrestler.entrant_flags
     {0xF2, 1, 1},  // Wrestler.tag_place_flags
     {0xF3, 1, 1},  // Wrestler.bonus_flags
     {0xF4, 1, 1},  // Wrestler.act_flags
     {0xF5, 1, 1},  // Wrestler.call_flags
     {0xF6, 1, 1},  // Wrestler.stay_flags
-    {0xF7, 1, 1},  // Wrestler.flags_f7
+    {0xF7, 1, 1},  // Wrestler.cage_flags
     {0xF8, 1, 1},  // Wrestler.team_member
     {0xF9, 1, 1},  // Wrestler.team_end
-    {0xFA, 1, 2},  // Wrestler._unk0fa
+    {0xFA, 1, 2},  // Wrestler._pad0fa
     {0xFC, 4, 1},  // Wrestler.pos.x
     {0x100, 4, 1},  // Wrestler.pos.y
     {0x104, 4, 1},  // Wrestler.pos.z
     {0x108, 4, 1},  // Wrestler.tilt_x
     {0x10C, 4, 1},  // Wrestler.facing
     {0x110, 4, 1},  // Wrestler.tilt_z
-    {0x114, 1, 12},  // Wrestler._unk114
+    {0x114, 4, 1},  // Wrestler.joint0.x
+    {0x118, 4, 1},  // Wrestler.joint0.y
+    {0x11C, 4, 1},  // Wrestler.joint0.z
     {0x120, 4, 1},  // Wrestler.point_120.x
     {0x124, 4, 1},  // Wrestler.point_120.y
     {0x128, 4, 1},  // Wrestler.point_120.z
@@ -797,9 +1248,9 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x288, 4, 1},  // Wrestler.step_vec.x
     {0x28C, 4, 1},  // Wrestler.step_vec.y
     {0x290, 4, 1},  // Wrestler.step_vec.z
-    {0x294, 1, 4},  // Wrestler._unk294
+    {0x294, 4, 1},  // Wrestler._unused294
     {0x298, 4, 1},  // Wrestler.turn_step
-    {0x29C, 1, 4},  // Wrestler._unk29c
+    {0x29C, 4, 1},  // Wrestler._unused29c
     {0x2A0, 4, 1},  // Wrestler.dive_target.x
     {0x2A4, 4, 1},  // Wrestler.dive_target.y
     {0x2A8, 4, 1},  // Wrestler.dive_target.z
@@ -814,9 +1265,33 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x2DC, 4, 1},  // Wrestler.fall_vy
     {0x2E0, 4, 1},  // Wrestler.fall_accel
     {0x2E4, 4, 1},  // Wrestler.attrs
-    {0x2E8, 1, 28},  // Wrestler.anim_player
+    {0x2E8, 4, 1},  // Wrestler.anim_player.yaw_delta
+    {0x2EC, 1, 1},  // Wrestler.anim_player.frame_count
+    {0x2ED, 1, 1},  // Wrestler.anim_player.loops
+    {0x2EE, 1, 1},  // Wrestler.anim_player.location
+    {0x2EF, 1, 1},  // Wrestler.anim_player.pose_class
+    {0x2F0, 1, 1},  // Wrestler.anim_player.hit_start
+    {0x2F1, 1, 1},  // Wrestler.anim_player.hit_end
+    {0x2F2, 1, 1},  // Wrestler.anim_player.ground_frame
+    {0x2F3, 1, 1},  // Wrestler.anim_player._unk0B
+    {0x2F4, 1, 1},  // Wrestler.anim_player.object_kind
+    {0x2F5, 1, 1},  // Wrestler.anim_player.object_frame
+    {0x2F6, 1, 1},  // Wrestler.anim_player.busy_start
+    {0x2F7, 1, 1},  // Wrestler.anim_player.busy_end
+    {0x2F8, 1, 1},  // Wrestler.anim_player.reversal_frame
+    {0x2F9, 1, 1},  // Wrestler.anim_player.pair_free_frame
+    {0x2FA, 1, 1},  // Wrestler.anim_player.flight_start
+    {0x2FB, 1, 1},  // Wrestler.anim_player.flight_end
+    {0x2FC, 1, 1},  // Wrestler.anim_player.settled_frame
+    {0x2FD, 1, 1},  // Wrestler.anim_player.land_frame
+    {0x2FE, 1, 1},  // Wrestler.anim_player._unused16
+    {0x2FF, 1, 1},  // Wrestler.anim_player.camera_event
+    {0x300, 1, 1},  // Wrestler.anim_player.camera_switch_frame
+    {0x301, 1, 1},  // Wrestler.anim_player.camera_event_late
+    {0x302, 1, 1},  // Wrestler.anim_player.replay_frame
+    {0x303, 1, 1},  // Wrestler.anim_player._pad1B
     {0x304, 1, 1},  // Wrestler.move_slot
-    {0x305, 1, 1},  // Wrestler._unk305
+    {0x305, 1, 1},  // Wrestler._pad305
     {0x306, 2, 1},  // Wrestler.move_repeat
     {0x308, 2, 1},  // Wrestler.move_num
     {0x30A, 2, 1},  // Wrestler.move_anim
@@ -824,14 +1299,14 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x30E, 2, 1},  // Wrestler.move_record_id_prev
     {0x310, 4, 1},  // Wrestler.move
     {0x314, 1, 1},  // Wrestler.hit_by
-    {0x315, 1, 1},  // Wrestler._unk315
+    {0x315, 1, 1},  // Wrestler._pad315
     {0x316, 2, 1},  // Wrestler.hit_move_repeat
     {0x318, 2, 1},  // Wrestler.hit_move_num
     {0x31A, 2, 1},  // Wrestler.hit_move_anim
     {0x31C, 2, 1},  // Wrestler.hit_move_record_id
     {0x31E, 2, 1},  // Wrestler.hit_move_record_id_prev
-    {0x320, 2, 1},  // Wrestler.hit_move._unk00
-    {0x322, 2, 1},  // Wrestler.hit_move.place
+    {0x320, 2, 1},  // Wrestler.hit_move._pad00
+    {0x322, 2, 1},  // Wrestler.hit_move.reach
     {0x324, 2, 1},  // Wrestler.hit_move.follow_up
     {0x326, 1, 1},  // Wrestler.hit_move.damage
     {0x327, 1, 1},  // Wrestler.hit_move.spirit_att
@@ -849,7 +1324,7 @@ inline constexpr SwapRun kWrestlerSwap[] = {
     {0x339, 1, 2},  // Wrestler.hit_move._unk19
     {0x33B, 1, 1},  // Wrestler.hit_move.alt_damage
     {0x33C, 2, 1},  // Wrestler.hit_move.move_check
-    {0x33E, 1, 2},  // Wrestler.hit_move._unk1e
+    {0x33E, 1, 2},  // Wrestler.hit_move._pad1e
     {0x340, 4, 1},  // Wrestler.hit_move.flags
     {0x344, 4, 1},  // Wrestler.damage_history
     {0x348, 4, 1},  // Wrestler.zone_info
@@ -870,7 +1345,12 @@ inline constexpr SwapRun kModelJointSwap[] = {
     {0x24, 4, 1},  // ModelJoint.prev_pos.x
     {0x28, 4, 1},  // ModelJoint.prev_pos.y
     {0x2C, 4, 1},  // ModelJoint.prev_pos.z
-    {0x30, 1, 24},  // ModelJoint._unk30
+    {0x30, 4, 1},  // ModelJoint.box_max.x
+    {0x34, 4, 1},  // ModelJoint.box_max.y
+    {0x38, 4, 1},  // ModelJoint.box_max.z
+    {0x3C, 4, 1},  // ModelJoint.box_min.x
+    {0x40, 4, 1},  // ModelJoint.box_min.y
+    {0x44, 4, 1},  // ModelJoint.box_min.z
     {0x48, 4, 1},  // ModelJoint.pt_a.x
     {0x4C, 4, 1},  // ModelJoint.pt_a.y
     {0x50, 4, 1},  // ModelJoint.pt_a.z
@@ -886,11 +1366,11 @@ inline constexpr SwapRun kModelJointSwap[] = {
     {0x78, 4, 1},  // ModelJoint.yaw
 };
 inline constexpr SwapRun kModelBlockSwap[] = {
-    {0x0, 1, 12},  // ModelBlock._unk00
+    {0x0, 1, 12},  // ModelBlock._unused00
     {0xC, 4, 1},  // ModelBlock.translation.x
     {0x10, 4, 1},  // ModelBlock.translation.y
     {0x14, 4, 1},  // ModelBlock.translation.z
-    {0x18, 1, 96},  // ModelBlock._unk18
+    {0x18, 1, 96},  // ModelBlock._unused18
     {0x78, 4, 1},  // ModelBlock.yaw
     {0x7C, 4, 1},  // ModelBlock.joint[0].rot.x
     {0x80, 4, 1},  // ModelBlock.joint[0].rot.y
@@ -904,7 +1384,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0xA0, 4, 1},  // ModelBlock.joint[0].prev_pos.x
     {0xA4, 4, 1},  // ModelBlock.joint[0].prev_pos.y
     {0xA8, 4, 1},  // ModelBlock.joint[0].prev_pos.z
-    {0xAC, 1, 24},  // ModelBlock.joint[0]._unk30
+    {0xAC, 4, 1},  // ModelBlock.joint[0].box_max.x
+    {0xB0, 4, 1},  // ModelBlock.joint[0].box_max.y
+    {0xB4, 4, 1},  // ModelBlock.joint[0].box_max.z
+    {0xB8, 4, 1},  // ModelBlock.joint[0].box_min.x
+    {0xBC, 4, 1},  // ModelBlock.joint[0].box_min.y
+    {0xC0, 4, 1},  // ModelBlock.joint[0].box_min.z
     {0xC4, 4, 1},  // ModelBlock.joint[0].pt_a.x
     {0xC8, 4, 1},  // ModelBlock.joint[0].pt_a.y
     {0xCC, 4, 1},  // ModelBlock.joint[0].pt_a.z
@@ -930,7 +1415,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x11C, 4, 1},  // ModelBlock.joint[1].prev_pos.x
     {0x120, 4, 1},  // ModelBlock.joint[1].prev_pos.y
     {0x124, 4, 1},  // ModelBlock.joint[1].prev_pos.z
-    {0x128, 1, 24},  // ModelBlock.joint[1]._unk30
+    {0x128, 4, 1},  // ModelBlock.joint[1].box_max.x
+    {0x12C, 4, 1},  // ModelBlock.joint[1].box_max.y
+    {0x130, 4, 1},  // ModelBlock.joint[1].box_max.z
+    {0x134, 4, 1},  // ModelBlock.joint[1].box_min.x
+    {0x138, 4, 1},  // ModelBlock.joint[1].box_min.y
+    {0x13C, 4, 1},  // ModelBlock.joint[1].box_min.z
     {0x140, 4, 1},  // ModelBlock.joint[1].pt_a.x
     {0x144, 4, 1},  // ModelBlock.joint[1].pt_a.y
     {0x148, 4, 1},  // ModelBlock.joint[1].pt_a.z
@@ -956,7 +1446,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x198, 4, 1},  // ModelBlock.joint[2].prev_pos.x
     {0x19C, 4, 1},  // ModelBlock.joint[2].prev_pos.y
     {0x1A0, 4, 1},  // ModelBlock.joint[2].prev_pos.z
-    {0x1A4, 1, 24},  // ModelBlock.joint[2]._unk30
+    {0x1A4, 4, 1},  // ModelBlock.joint[2].box_max.x
+    {0x1A8, 4, 1},  // ModelBlock.joint[2].box_max.y
+    {0x1AC, 4, 1},  // ModelBlock.joint[2].box_max.z
+    {0x1B0, 4, 1},  // ModelBlock.joint[2].box_min.x
+    {0x1B4, 4, 1},  // ModelBlock.joint[2].box_min.y
+    {0x1B8, 4, 1},  // ModelBlock.joint[2].box_min.z
     {0x1BC, 4, 1},  // ModelBlock.joint[2].pt_a.x
     {0x1C0, 4, 1},  // ModelBlock.joint[2].pt_a.y
     {0x1C4, 4, 1},  // ModelBlock.joint[2].pt_a.z
@@ -982,7 +1477,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x214, 4, 1},  // ModelBlock.joint[3].prev_pos.x
     {0x218, 4, 1},  // ModelBlock.joint[3].prev_pos.y
     {0x21C, 4, 1},  // ModelBlock.joint[3].prev_pos.z
-    {0x220, 1, 24},  // ModelBlock.joint[3]._unk30
+    {0x220, 4, 1},  // ModelBlock.joint[3].box_max.x
+    {0x224, 4, 1},  // ModelBlock.joint[3].box_max.y
+    {0x228, 4, 1},  // ModelBlock.joint[3].box_max.z
+    {0x22C, 4, 1},  // ModelBlock.joint[3].box_min.x
+    {0x230, 4, 1},  // ModelBlock.joint[3].box_min.y
+    {0x234, 4, 1},  // ModelBlock.joint[3].box_min.z
     {0x238, 4, 1},  // ModelBlock.joint[3].pt_a.x
     {0x23C, 4, 1},  // ModelBlock.joint[3].pt_a.y
     {0x240, 4, 1},  // ModelBlock.joint[3].pt_a.z
@@ -1008,7 +1508,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x290, 4, 1},  // ModelBlock.joint[4].prev_pos.x
     {0x294, 4, 1},  // ModelBlock.joint[4].prev_pos.y
     {0x298, 4, 1},  // ModelBlock.joint[4].prev_pos.z
-    {0x29C, 1, 24},  // ModelBlock.joint[4]._unk30
+    {0x29C, 4, 1},  // ModelBlock.joint[4].box_max.x
+    {0x2A0, 4, 1},  // ModelBlock.joint[4].box_max.y
+    {0x2A4, 4, 1},  // ModelBlock.joint[4].box_max.z
+    {0x2A8, 4, 1},  // ModelBlock.joint[4].box_min.x
+    {0x2AC, 4, 1},  // ModelBlock.joint[4].box_min.y
+    {0x2B0, 4, 1},  // ModelBlock.joint[4].box_min.z
     {0x2B4, 4, 1},  // ModelBlock.joint[4].pt_a.x
     {0x2B8, 4, 1},  // ModelBlock.joint[4].pt_a.y
     {0x2BC, 4, 1},  // ModelBlock.joint[4].pt_a.z
@@ -1034,7 +1539,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x30C, 4, 1},  // ModelBlock.joint[5].prev_pos.x
     {0x310, 4, 1},  // ModelBlock.joint[5].prev_pos.y
     {0x314, 4, 1},  // ModelBlock.joint[5].prev_pos.z
-    {0x318, 1, 24},  // ModelBlock.joint[5]._unk30
+    {0x318, 4, 1},  // ModelBlock.joint[5].box_max.x
+    {0x31C, 4, 1},  // ModelBlock.joint[5].box_max.y
+    {0x320, 4, 1},  // ModelBlock.joint[5].box_max.z
+    {0x324, 4, 1},  // ModelBlock.joint[5].box_min.x
+    {0x328, 4, 1},  // ModelBlock.joint[5].box_min.y
+    {0x32C, 4, 1},  // ModelBlock.joint[5].box_min.z
     {0x330, 4, 1},  // ModelBlock.joint[5].pt_a.x
     {0x334, 4, 1},  // ModelBlock.joint[5].pt_a.y
     {0x338, 4, 1},  // ModelBlock.joint[5].pt_a.z
@@ -1060,7 +1570,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x388, 4, 1},  // ModelBlock.joint[6].prev_pos.x
     {0x38C, 4, 1},  // ModelBlock.joint[6].prev_pos.y
     {0x390, 4, 1},  // ModelBlock.joint[6].prev_pos.z
-    {0x394, 1, 24},  // ModelBlock.joint[6]._unk30
+    {0x394, 4, 1},  // ModelBlock.joint[6].box_max.x
+    {0x398, 4, 1},  // ModelBlock.joint[6].box_max.y
+    {0x39C, 4, 1},  // ModelBlock.joint[6].box_max.z
+    {0x3A0, 4, 1},  // ModelBlock.joint[6].box_min.x
+    {0x3A4, 4, 1},  // ModelBlock.joint[6].box_min.y
+    {0x3A8, 4, 1},  // ModelBlock.joint[6].box_min.z
     {0x3AC, 4, 1},  // ModelBlock.joint[6].pt_a.x
     {0x3B0, 4, 1},  // ModelBlock.joint[6].pt_a.y
     {0x3B4, 4, 1},  // ModelBlock.joint[6].pt_a.z
@@ -1086,7 +1601,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x404, 4, 1},  // ModelBlock.joint[7].prev_pos.x
     {0x408, 4, 1},  // ModelBlock.joint[7].prev_pos.y
     {0x40C, 4, 1},  // ModelBlock.joint[7].prev_pos.z
-    {0x410, 1, 24},  // ModelBlock.joint[7]._unk30
+    {0x410, 4, 1},  // ModelBlock.joint[7].box_max.x
+    {0x414, 4, 1},  // ModelBlock.joint[7].box_max.y
+    {0x418, 4, 1},  // ModelBlock.joint[7].box_max.z
+    {0x41C, 4, 1},  // ModelBlock.joint[7].box_min.x
+    {0x420, 4, 1},  // ModelBlock.joint[7].box_min.y
+    {0x424, 4, 1},  // ModelBlock.joint[7].box_min.z
     {0x428, 4, 1},  // ModelBlock.joint[7].pt_a.x
     {0x42C, 4, 1},  // ModelBlock.joint[7].pt_a.y
     {0x430, 4, 1},  // ModelBlock.joint[7].pt_a.z
@@ -1112,7 +1632,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x480, 4, 1},  // ModelBlock.joint[8].prev_pos.x
     {0x484, 4, 1},  // ModelBlock.joint[8].prev_pos.y
     {0x488, 4, 1},  // ModelBlock.joint[8].prev_pos.z
-    {0x48C, 1, 24},  // ModelBlock.joint[8]._unk30
+    {0x48C, 4, 1},  // ModelBlock.joint[8].box_max.x
+    {0x490, 4, 1},  // ModelBlock.joint[8].box_max.y
+    {0x494, 4, 1},  // ModelBlock.joint[8].box_max.z
+    {0x498, 4, 1},  // ModelBlock.joint[8].box_min.x
+    {0x49C, 4, 1},  // ModelBlock.joint[8].box_min.y
+    {0x4A0, 4, 1},  // ModelBlock.joint[8].box_min.z
     {0x4A4, 4, 1},  // ModelBlock.joint[8].pt_a.x
     {0x4A8, 4, 1},  // ModelBlock.joint[8].pt_a.y
     {0x4AC, 4, 1},  // ModelBlock.joint[8].pt_a.z
@@ -1138,7 +1663,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x4FC, 4, 1},  // ModelBlock.joint[9].prev_pos.x
     {0x500, 4, 1},  // ModelBlock.joint[9].prev_pos.y
     {0x504, 4, 1},  // ModelBlock.joint[9].prev_pos.z
-    {0x508, 1, 24},  // ModelBlock.joint[9]._unk30
+    {0x508, 4, 1},  // ModelBlock.joint[9].box_max.x
+    {0x50C, 4, 1},  // ModelBlock.joint[9].box_max.y
+    {0x510, 4, 1},  // ModelBlock.joint[9].box_max.z
+    {0x514, 4, 1},  // ModelBlock.joint[9].box_min.x
+    {0x518, 4, 1},  // ModelBlock.joint[9].box_min.y
+    {0x51C, 4, 1},  // ModelBlock.joint[9].box_min.z
     {0x520, 4, 1},  // ModelBlock.joint[9].pt_a.x
     {0x524, 4, 1},  // ModelBlock.joint[9].pt_a.y
     {0x528, 4, 1},  // ModelBlock.joint[9].pt_a.z
@@ -1164,7 +1694,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x578, 4, 1},  // ModelBlock.joint[10].prev_pos.x
     {0x57C, 4, 1},  // ModelBlock.joint[10].prev_pos.y
     {0x580, 4, 1},  // ModelBlock.joint[10].prev_pos.z
-    {0x584, 1, 24},  // ModelBlock.joint[10]._unk30
+    {0x584, 4, 1},  // ModelBlock.joint[10].box_max.x
+    {0x588, 4, 1},  // ModelBlock.joint[10].box_max.y
+    {0x58C, 4, 1},  // ModelBlock.joint[10].box_max.z
+    {0x590, 4, 1},  // ModelBlock.joint[10].box_min.x
+    {0x594, 4, 1},  // ModelBlock.joint[10].box_min.y
+    {0x598, 4, 1},  // ModelBlock.joint[10].box_min.z
     {0x59C, 4, 1},  // ModelBlock.joint[10].pt_a.x
     {0x5A0, 4, 1},  // ModelBlock.joint[10].pt_a.y
     {0x5A4, 4, 1},  // ModelBlock.joint[10].pt_a.z
@@ -1190,7 +1725,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x5F4, 4, 1},  // ModelBlock.joint[11].prev_pos.x
     {0x5F8, 4, 1},  // ModelBlock.joint[11].prev_pos.y
     {0x5FC, 4, 1},  // ModelBlock.joint[11].prev_pos.z
-    {0x600, 1, 24},  // ModelBlock.joint[11]._unk30
+    {0x600, 4, 1},  // ModelBlock.joint[11].box_max.x
+    {0x604, 4, 1},  // ModelBlock.joint[11].box_max.y
+    {0x608, 4, 1},  // ModelBlock.joint[11].box_max.z
+    {0x60C, 4, 1},  // ModelBlock.joint[11].box_min.x
+    {0x610, 4, 1},  // ModelBlock.joint[11].box_min.y
+    {0x614, 4, 1},  // ModelBlock.joint[11].box_min.z
     {0x618, 4, 1},  // ModelBlock.joint[11].pt_a.x
     {0x61C, 4, 1},  // ModelBlock.joint[11].pt_a.y
     {0x620, 4, 1},  // ModelBlock.joint[11].pt_a.z
@@ -1216,7 +1756,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x670, 4, 1},  // ModelBlock.joint[12].prev_pos.x
     {0x674, 4, 1},  // ModelBlock.joint[12].prev_pos.y
     {0x678, 4, 1},  // ModelBlock.joint[12].prev_pos.z
-    {0x67C, 1, 24},  // ModelBlock.joint[12]._unk30
+    {0x67C, 4, 1},  // ModelBlock.joint[12].box_max.x
+    {0x680, 4, 1},  // ModelBlock.joint[12].box_max.y
+    {0x684, 4, 1},  // ModelBlock.joint[12].box_max.z
+    {0x688, 4, 1},  // ModelBlock.joint[12].box_min.x
+    {0x68C, 4, 1},  // ModelBlock.joint[12].box_min.y
+    {0x690, 4, 1},  // ModelBlock.joint[12].box_min.z
     {0x694, 4, 1},  // ModelBlock.joint[12].pt_a.x
     {0x698, 4, 1},  // ModelBlock.joint[12].pt_a.y
     {0x69C, 4, 1},  // ModelBlock.joint[12].pt_a.z
@@ -1242,7 +1787,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x6EC, 4, 1},  // ModelBlock.joint[13].prev_pos.x
     {0x6F0, 4, 1},  // ModelBlock.joint[13].prev_pos.y
     {0x6F4, 4, 1},  // ModelBlock.joint[13].prev_pos.z
-    {0x6F8, 1, 24},  // ModelBlock.joint[13]._unk30
+    {0x6F8, 4, 1},  // ModelBlock.joint[13].box_max.x
+    {0x6FC, 4, 1},  // ModelBlock.joint[13].box_max.y
+    {0x700, 4, 1},  // ModelBlock.joint[13].box_max.z
+    {0x704, 4, 1},  // ModelBlock.joint[13].box_min.x
+    {0x708, 4, 1},  // ModelBlock.joint[13].box_min.y
+    {0x70C, 4, 1},  // ModelBlock.joint[13].box_min.z
     {0x710, 4, 1},  // ModelBlock.joint[13].pt_a.x
     {0x714, 4, 1},  // ModelBlock.joint[13].pt_a.y
     {0x718, 4, 1},  // ModelBlock.joint[13].pt_a.z
@@ -1268,7 +1818,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x768, 4, 1},  // ModelBlock.joint[14].prev_pos.x
     {0x76C, 4, 1},  // ModelBlock.joint[14].prev_pos.y
     {0x770, 4, 1},  // ModelBlock.joint[14].prev_pos.z
-    {0x774, 1, 24},  // ModelBlock.joint[14]._unk30
+    {0x774, 4, 1},  // ModelBlock.joint[14].box_max.x
+    {0x778, 4, 1},  // ModelBlock.joint[14].box_max.y
+    {0x77C, 4, 1},  // ModelBlock.joint[14].box_max.z
+    {0x780, 4, 1},  // ModelBlock.joint[14].box_min.x
+    {0x784, 4, 1},  // ModelBlock.joint[14].box_min.y
+    {0x788, 4, 1},  // ModelBlock.joint[14].box_min.z
     {0x78C, 4, 1},  // ModelBlock.joint[14].pt_a.x
     {0x790, 4, 1},  // ModelBlock.joint[14].pt_a.y
     {0x794, 4, 1},  // ModelBlock.joint[14].pt_a.z
@@ -1294,7 +1849,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x7E4, 4, 1},  // ModelBlock.joint[15].prev_pos.x
     {0x7E8, 4, 1},  // ModelBlock.joint[15].prev_pos.y
     {0x7EC, 4, 1},  // ModelBlock.joint[15].prev_pos.z
-    {0x7F0, 1, 24},  // ModelBlock.joint[15]._unk30
+    {0x7F0, 4, 1},  // ModelBlock.joint[15].box_max.x
+    {0x7F4, 4, 1},  // ModelBlock.joint[15].box_max.y
+    {0x7F8, 4, 1},  // ModelBlock.joint[15].box_max.z
+    {0x7FC, 4, 1},  // ModelBlock.joint[15].box_min.x
+    {0x800, 4, 1},  // ModelBlock.joint[15].box_min.y
+    {0x804, 4, 1},  // ModelBlock.joint[15].box_min.z
     {0x808, 4, 1},  // ModelBlock.joint[15].pt_a.x
     {0x80C, 4, 1},  // ModelBlock.joint[15].pt_a.y
     {0x810, 4, 1},  // ModelBlock.joint[15].pt_a.z
@@ -1320,7 +1880,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x860, 4, 1},  // ModelBlock.joint[16].prev_pos.x
     {0x864, 4, 1},  // ModelBlock.joint[16].prev_pos.y
     {0x868, 4, 1},  // ModelBlock.joint[16].prev_pos.z
-    {0x86C, 1, 24},  // ModelBlock.joint[16]._unk30
+    {0x86C, 4, 1},  // ModelBlock.joint[16].box_max.x
+    {0x870, 4, 1},  // ModelBlock.joint[16].box_max.y
+    {0x874, 4, 1},  // ModelBlock.joint[16].box_max.z
+    {0x878, 4, 1},  // ModelBlock.joint[16].box_min.x
+    {0x87C, 4, 1},  // ModelBlock.joint[16].box_min.y
+    {0x880, 4, 1},  // ModelBlock.joint[16].box_min.z
     {0x884, 4, 1},  // ModelBlock.joint[16].pt_a.x
     {0x888, 4, 1},  // ModelBlock.joint[16].pt_a.y
     {0x88C, 4, 1},  // ModelBlock.joint[16].pt_a.z
@@ -1346,7 +1911,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x8DC, 4, 1},  // ModelBlock.joint[17].prev_pos.x
     {0x8E0, 4, 1},  // ModelBlock.joint[17].prev_pos.y
     {0x8E4, 4, 1},  // ModelBlock.joint[17].prev_pos.z
-    {0x8E8, 1, 24},  // ModelBlock.joint[17]._unk30
+    {0x8E8, 4, 1},  // ModelBlock.joint[17].box_max.x
+    {0x8EC, 4, 1},  // ModelBlock.joint[17].box_max.y
+    {0x8F0, 4, 1},  // ModelBlock.joint[17].box_max.z
+    {0x8F4, 4, 1},  // ModelBlock.joint[17].box_min.x
+    {0x8F8, 4, 1},  // ModelBlock.joint[17].box_min.y
+    {0x8FC, 4, 1},  // ModelBlock.joint[17].box_min.z
     {0x900, 4, 1},  // ModelBlock.joint[17].pt_a.x
     {0x904, 4, 1},  // ModelBlock.joint[17].pt_a.y
     {0x908, 4, 1},  // ModelBlock.joint[17].pt_a.z
@@ -1372,7 +1942,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x958, 4, 1},  // ModelBlock.joint[18].prev_pos.x
     {0x95C, 4, 1},  // ModelBlock.joint[18].prev_pos.y
     {0x960, 4, 1},  // ModelBlock.joint[18].prev_pos.z
-    {0x964, 1, 24},  // ModelBlock.joint[18]._unk30
+    {0x964, 4, 1},  // ModelBlock.joint[18].box_max.x
+    {0x968, 4, 1},  // ModelBlock.joint[18].box_max.y
+    {0x96C, 4, 1},  // ModelBlock.joint[18].box_max.z
+    {0x970, 4, 1},  // ModelBlock.joint[18].box_min.x
+    {0x974, 4, 1},  // ModelBlock.joint[18].box_min.y
+    {0x978, 4, 1},  // ModelBlock.joint[18].box_min.z
     {0x97C, 4, 1},  // ModelBlock.joint[18].pt_a.x
     {0x980, 4, 1},  // ModelBlock.joint[18].pt_a.y
     {0x984, 4, 1},  // ModelBlock.joint[18].pt_a.z
@@ -1398,7 +1973,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0x9D4, 4, 1},  // ModelBlock.joint[19].prev_pos.x
     {0x9D8, 4, 1},  // ModelBlock.joint[19].prev_pos.y
     {0x9DC, 4, 1},  // ModelBlock.joint[19].prev_pos.z
-    {0x9E0, 1, 24},  // ModelBlock.joint[19]._unk30
+    {0x9E0, 4, 1},  // ModelBlock.joint[19].box_max.x
+    {0x9E4, 4, 1},  // ModelBlock.joint[19].box_max.y
+    {0x9E8, 4, 1},  // ModelBlock.joint[19].box_max.z
+    {0x9EC, 4, 1},  // ModelBlock.joint[19].box_min.x
+    {0x9F0, 4, 1},  // ModelBlock.joint[19].box_min.y
+    {0x9F4, 4, 1},  // ModelBlock.joint[19].box_min.z
     {0x9F8, 4, 1},  // ModelBlock.joint[19].pt_a.x
     {0x9FC, 4, 1},  // ModelBlock.joint[19].pt_a.y
     {0xA00, 4, 1},  // ModelBlock.joint[19].pt_a.z
@@ -1424,7 +2004,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0xA50, 4, 1},  // ModelBlock.joint[20].prev_pos.x
     {0xA54, 4, 1},  // ModelBlock.joint[20].prev_pos.y
     {0xA58, 4, 1},  // ModelBlock.joint[20].prev_pos.z
-    {0xA5C, 1, 24},  // ModelBlock.joint[20]._unk30
+    {0xA5C, 4, 1},  // ModelBlock.joint[20].box_max.x
+    {0xA60, 4, 1},  // ModelBlock.joint[20].box_max.y
+    {0xA64, 4, 1},  // ModelBlock.joint[20].box_max.z
+    {0xA68, 4, 1},  // ModelBlock.joint[20].box_min.x
+    {0xA6C, 4, 1},  // ModelBlock.joint[20].box_min.y
+    {0xA70, 4, 1},  // ModelBlock.joint[20].box_min.z
     {0xA74, 4, 1},  // ModelBlock.joint[20].pt_a.x
     {0xA78, 4, 1},  // ModelBlock.joint[20].pt_a.y
     {0xA7C, 4, 1},  // ModelBlock.joint[20].pt_a.z
@@ -1450,7 +2035,12 @@ inline constexpr SwapRun kModelBlockSwap[] = {
     {0xACC, 4, 1},  // ModelBlock.joint[21].prev_pos.x
     {0xAD0, 4, 1},  // ModelBlock.joint[21].prev_pos.y
     {0xAD4, 4, 1},  // ModelBlock.joint[21].prev_pos.z
-    {0xAD8, 1, 24},  // ModelBlock.joint[21]._unk30
+    {0xAD8, 4, 1},  // ModelBlock.joint[21].box_max.x
+    {0xADC, 4, 1},  // ModelBlock.joint[21].box_max.y
+    {0xAE0, 4, 1},  // ModelBlock.joint[21].box_max.z
+    {0xAE4, 4, 1},  // ModelBlock.joint[21].box_min.x
+    {0xAE8, 4, 1},  // ModelBlock.joint[21].box_min.y
+    {0xAEC, 4, 1},  // ModelBlock.joint[21].box_min.z
     {0xAF0, 4, 1},  // ModelBlock.joint[21].pt_a.x
     {0xAF4, 4, 1},  // ModelBlock.joint[21].pt_a.y
     {0xAF8, 4, 1},  // ModelBlock.joint[21].pt_a.z
@@ -1476,16 +2066,40 @@ inline constexpr SwapRun kAnimStreamSwap[] = {
     {0x10, 4, 1},  // AnimStream.rom_next
     {0x14, 4, 1},  // AnimStream.bytes_left
     {0x18, 4, 16},  // AnimStream.scale
-    {0x58, 1, 104},  // AnimStream._unk58
+    {0x58, 1, 104},  // AnimStream.dma_state
+};
+inline constexpr SwapRun kDisplayRecSwap[] = {
+    {0x0, 4, 1},  // DisplayRec.kind
+    {0x4, 4, 1},  // DisplayRec.node
+    {0x8, 4, 1},  // DisplayRec.next
+    {0xC, 4, 1},  // DisplayRec.centre.x
+    {0x10, 4, 1},  // DisplayRec.centre.y
+    {0x14, 4, 1},  // DisplayRec.centre.z
+    {0x18, 4, 1},  // DisplayRec.screen.x
+    {0x1C, 4, 1},  // DisplayRec.screen.y
+    {0x20, 4, 1},  // DisplayRec.screen.z
+    {0x24, 4, 1},  // DisplayRec.depth_bias
+    {0x28, 4, 1},  // DisplayRec.sort_key
+    {0x2C, 2, 1},  // DisplayRec.vertex_count
+    {0x2E, 2, 1},  // DisplayRec.first_vertex
+    {0x30, 4, 1},  // DisplayRec.vertices
+    {0x34, 4, 1},  // DisplayRec.display_list
+    {0x38, 4, 32},  // DisplayRec.matrix
 };
 inline constexpr SwapRun kModelNodeSwap[] = {
     {0x0, 4, 1},  // ModelNode.parent
     {0x4, 4, 1},  // ModelNode.child
     {0x8, 4, 1},  // ModelNode.next
-    {0xC, 1, 16},  // ModelNode._unk0c
+    {0xC, 4, 1},  // ModelNode.vertices
+    {0x10, 4, 1},  // ModelNode.display_list
+    {0x14, 4, 1},  // ModelNode.display
+    {0x18, 1, 1},  // ModelNode.draw_mode
+    {0x19, 1, 1},  // ModelNode.overlay
+    {0x1A, 1, 1},  // ModelNode.light
+    {0x1B, 1, 1},  // ModelNode.vertex_count
     {0x1C, 4, 16},  // ModelNode.local
     {0x5C, 4, 16},  // ModelNode.world
-    {0x9C, 1, 64},  // ModelNode._unk9c
+    {0x9C, 4, 16},  // ModelNode.screen
 };
 inline constexpr SwapRun kObjectSwap[] = {
     {0x0, 4, 1},  // Object.type
@@ -1495,19 +2109,41 @@ inline constexpr SwapRun kObjectSwap[] = {
     {0x10, 4, 1},  // Object.last_hit
     {0x14, 4, 1},  // Object.climber0
     {0x18, 4, 1},  // Object.climber1
-    {0x1C, 4, 1},  // Object._unk1c
+    {0x1C, 4, 1},  // Object.state_frames
     {0x20, 2, 1},  // Object.flags
-    {0x22, 1, 34},  // Object._unk22
+    {0x22, 1, 2},  // Object._pad22
+    {0x24, 4, 1},  // Object.shake_frames
+    {0x28, 4, 1},  // Object.base.x
+    {0x2C, 4, 1},  // Object.base.y
+    {0x30, 4, 1},  // Object.base.z
+    {0x34, 4, 4},  // Object.base_angles
     {0x44, 4, 1},  // Object.pos.x
     {0x48, 4, 1},  // Object.pos.y
     {0x4C, 4, 1},  // Object.pos.z
-    {0x50, 1, 88},  // Object._unk50
+    {0x50, 4, 1},  // Object.tilt_z
+    {0x54, 4, 1},  // Object.tilt_x
+    {0x58, 4, 1},  // Object.roll
+    {0x5C, 4, 1},  // Object.yaw
+    {0x60, 4, 1},  // Object.velocity.x
+    {0x64, 4, 1},  // Object.velocity.y
+    {0x68, 4, 1},  // Object.velocity.z
+    {0x6C, 4, 3},  // Object.spin
+    {0x78, 4, 1},  // Object.yaw_spin
+    {0x7C, 4, 1},  // Object.accel.x
+    {0x80, 4, 1},  // Object.accel.y
+    {0x84, 4, 1},  // Object.accel.z
+    {0x88, 4, 3},  // Object.spin_accel
+    {0x94, 4, 1},  // Object.yaw_spin_accel
+    {0x98, 4, 1},  // Object.throw_speed
+    {0x9C, 4, 1},  // Object.throw_accel
+    {0xA0, 4, 1},  // Object.throw_rise
+    {0xA4, 4, 1},  // Object.throw_rise_accel
     {0xA8, 4, 1},  // Object.release_pos.x
     {0xAC, 4, 1},  // Object.release_pos.y
     {0xB0, 4, 1},  // Object.release_pos.z
 };
 inline constexpr SwapRun kPadSwap[] = {
-    {0x0, 1, 4},  // Pad._unk00
+    {0x0, 1, 4},  // Pad.status_ptr
     {0x4, 2, 1},  // Pad.held
     {0x6, 2, 1},  // Pad.pressed
     {0x8, 2, 1},  // Pad.released
@@ -1536,6 +2172,95 @@ inline constexpr SwapRun kAiMoveReachSwap[] = {
     {0x0, 4, 1},  // AiMoveReach.reach
     {0x4, 2, 1},  // AiMoveReach.frames
     {0x6, 2, 1},  // AiMoveReach.count
+};
+inline constexpr SwapRun kMeshPartSwap[] = {
+    {0x0, 1, 1},  // MeshPart.used
+    {0x1, 1, 1},  // MeshPart.tri_count
+    {0x2, 1, 1},  // MeshPart.vertex_count
+    {0x3, 1, 1},  // MeshPart.first_vertex
+    {0x4, 1, 1},  // MeshPart.seam_split
+    {0x5, 1, 1},  // MeshPart.seam_count
+    {0x6, 1, 1},  // MeshPart.light
+    {0x7, 1, 1},  // MeshPart._pad07
+    {0x8, 2, 1},  // MeshPart.tex_width
+    {0xA, 2, 1},  // MeshPart.tex_height
+    {0xC, 4, 1},  // MeshPart.tex_bytes
+    {0x10, 4, 1},  // MeshPart.block
+    {0x14, 4, 1},  // MeshPart.vertices
+    {0x18, 4, 1},  // MeshPart.material_list
+    {0x1C, 4, 1},  // MeshPart.triangle_list
+    {0x20, 4, 1},  // MeshPart.texture
+    {0x24, 4, 1},  // MeshPart.palette
+    {0x28, 4, 1},  // MeshPart.seam_rec
+    {0x2C, 4, 1},  // MeshPart.seam_rec_b
+    {0x30, 4, 1},  // MeshPart.pool
+};
+inline constexpr SwapRun kObjectModelSwap[] = {
+    {0x0, 1, 1},  // ObjectModel.posed
+    {0x1, 1, 1},  // ObjectModel.probe_count
+    {0x2, 1, 1},  // ObjectModel.holder
+    {0x3, 1, 1},  // ObjectModel.type
+    {0x4, 4, 1},  // ObjectModel.pos.x
+    {0x8, 4, 1},  // ObjectModel.pos.y
+    {0xC, 4, 1},  // ObjectModel.pos.z
+    {0x10, 4, 4},  // ObjectModel.angles
+    {0x20, 4, 1},  // ObjectModel.hand_point.x
+    {0x24, 4, 1},  // ObjectModel.hand_point.y
+    {0x28, 4, 1},  // ObjectModel.hand_point.z
+    {0x2C, 4, 24},  // ObjectModel.probes
+};
+inline constexpr SwapRun kAiBlockSwap[] = {
+    {0x0, 4, 1},  // AiBlock.mode
+    {0x4, 4, 1},  // AiBlock.step
+    {0x8, 4, 1},  // AiBlock.sub_step
+    {0xC, 2, 1},  // AiBlock.held
+    {0xE, 2, 1},  // AiBlock.pressed
+    {0x10, 2, 1},  // AiBlock.pending
+    {0x12, 1, 1},  // AiBlock.stick_x
+    {0x13, 1, 1},  // AiBlock.stick_y
+    {0x14, 1, 1},  // AiBlock.stick_pending
+    {0x15, 1, 3},  // AiBlock._pad15
+    {0x18, 4, 1},  // AiBlock.mode_timer
+    {0x1C, 4, 1},  // AiBlock.level
+    {0x20, 4, 1},  // AiBlock.skill
+    {0x24, 4, 1},  // AiBlock.sit_self
+    {0x28, 4, 5},  // AiBlock.regions
+    {0x3C, 2, 1},  // AiBlock.health
+    {0x3E, 2, 1},  // AiBlock.spirit
+    {0x40, 2, 1},  // AiBlock.quad_self
+    {0x42, 2, 1},  // AiBlock.zone_self
+    {0x44, 2, 1},  // AiBlock.last_state
+    {0x46, 1, 2},  // AiBlock._pad46
+    {0x48, 4, 1},  // AiBlock.sit_opp
+    {0x4C, 2, 1},  // AiBlock.opp_health
+    {0x4E, 2, 1},  // AiBlock.opp_spirit
+    {0x50, 2, 1},  // AiBlock.opp_down
+    {0x52, 2, 1},  // AiBlock.quad_opp
+    {0x54, 2, 1},  // AiBlock.zone_opp
+    {0x56, 2, 1},  // AiBlock.opp_state
+    {0x58, 4, 1},  // AiBlock.apron_time
+    {0x5C, 2, 1},  // AiBlock.run_time
+    {0x5E, 2, 1},  // AiBlock.focus_count
+    {0x60, 4, 1},  // AiBlock.dist_p
+    {0x64, 4, 1},  // AiBlock.angle
+    {0x68, 4, 1},  // AiBlock.dist
+    {0x6C, 4, 4},  // AiBlock.corners
+    {0x7C, 4, 1},  // AiBlock.body_dist
+    {0x80, 1, 1},  // AiBlock.flags
+    {0x81, 1, 1},  // AiBlock._pad81
+    {0x82, 2, 1},  // AiBlock.where
+    {0x84, 2, 1},  // AiBlock.target_bits
+    {0x86, 2, 1},  // AiBlock.return_mode
+    {0x88, 4, 1},  // AiBlock.moveset
+    {0x8C, 4, 1},  // AiBlock.reaches
+    {0x90, 4, 1},  // AiBlock.height_diff
+    {0x94, 1, 6},  // AiBlock.joints
+    {0x9A, 2, 1},  // AiBlock.joint_count
+    {0x9C, 4, 1},  // AiBlock.mode_value
+    {0xA0, 4, 1},  // AiBlock.mode_dist
+    {0xA4, 4, 1},  // AiBlock.tag_spot.x
+    {0xA8, 4, 1},  // AiBlock.tag_spot.y
+    {0xAC, 4, 1},  // AiBlock.tag_spot.z
 };
 
 }  // namespace nm

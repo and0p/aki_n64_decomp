@@ -1,0 +1,12 @@
+dj-segment 1
+id: f4647b54-ee10-4286-9f82-d8ba6d567722
+parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
+frames: 141
+title: Hit Holder Drops Ladder
+tags: gameplay ladder weapon hit drop
+nm-case: ladder-hit-holder
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x16b250) == -1 && (u8(RAM:0x159a7f) & 1) == 0
+---
+0 [EVENT] Hit Holder Drops Ladder
+8 P2 JOYPAD Y 1
+12 P2 JOYPAD Y 0

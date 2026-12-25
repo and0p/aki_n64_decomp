@@ -1,0 +1,12 @@
+dj-segment 1
+id: 88217555-43b2-4cf3-93d6-53bc272faa5e
+parent: 0228f30b-f1a1-4192-a979-bc78380353a5
+frames: 114
+title: Ladder In Middle Of Ring Set Up
+tags: hub cfg-ladder-v1
+nm-situation: A standing ladder is set up at the centre of the ring under the prize; P1 (The Rock) stands beside it, P2 (Steve Austin) across the ring
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 1 && (u16(RAM:0x16b268) & 0x100) != 0 && (u16(RAM:0x16b268) & 0x4000) == 0 && f32(RAM:0x16b28c) > -30 && f32(RAM:0x16b28c) < 30 && f32(RAM:0x16b294) > -30 && f32(RAM:0x16b294) < 30
+---
+0 [EVENT] Set ladder up in the middle
+0 P1 ANALOG RIGHT X -32767
+4 P1 ANALOG RIGHT X 0

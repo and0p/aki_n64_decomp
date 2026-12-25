@@ -9,7 +9,7 @@ namespace nm {
 // the table 0x80146990 (s16 limit, s16 chance; -1 ends), 100 only counting in finisher mode.
 s32 finisher_full_spirit_roll(const Wrestler *w) {
     s32 spirit = w->spirit;
-    if (spirit == 100 && !(w->flags_ee & flags_ee::FinisherMode))
+    if (spirit == 100 && !(w->meter_flags & meter_flags::FinisherMode))
         spirit = 99;
     for (u32 entry = 0x80146990; mem_s16(entry) != -1; entry += 4) {
         if (mem_s16(entry) >= spirit)
@@ -18,14 +18,14 @@ s32 finisher_full_spirit_roll(const Wrestler *w) {
     return 0;
 }
 
-// N64 0x801426CC: w takes the object `from` holds (holder, owner, its flags_ef).
+// N64 0x801426CC: w takes the object `from` holds (holder, owner, its weapon_flags).
 void object_hand_over(Wrestler *w, Wrestler *from) {
     u32 object = A_OBJECTS + 180u * (u32)from->held_obj;
     w->held_obj = from->held_obj;
     mem_w32(object + 8, (u32)(s32)w->slot);
     mem_w32(object + 0xC, (u32)(s32)w->slot);
-    w->flags_ef = from->flags_ef;
-    from->flags_ef = 0;
+    w->weapon_flags = from->weapon_flags;
+    from->weapon_flags = 0;
 }
 
 // N64 0x800E9A54: state 0x64, countering a strike with a timed R. The move by counter_bits from the move list:
@@ -74,7 +74,7 @@ void state_64_counter_strike(WrestlerCtx *ctx) {
 }
 
 // N64 0x800E9C44: state 0x65, its strike countered: the counterer's move.
-// - Flag 0x1000000 moves: step 2 (flags8a 0x6000, sliding, events 512).
+// - Flag 0x1000000 moves: step 2 (pose_flags 0x6000, sliding, events 512).
 // - The others: paired, the slide to it, events 6656 while the moves match.
 void state_65_strike_countered(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -96,7 +96,7 @@ void state_65_strike_countered(WrestlerCtx *ctx) {
         move_event(ctx, w->move_num == o->move_num ? 6656 : 512);
         return;
     case 2:
-        w->flags8a |= flags8a::InMove | flags8a::Sliding;
+        w->pose_flags |= pose_flags::InMove | pose_flags::Sliding;
         wrestler_slide(w, 4.0f);
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
         move_event(ctx, 512);
@@ -165,7 +165,7 @@ void state_67_counter_b_taken(WrestlerCtx *ctx) {
 // N64 0x800E9F90: state 0x68, the roll dodging a dive (11887: a dodge roll ending in a turn).
 void state_68_dive_dodge(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
-    w->flags80 |= flags80::Busy;
+    w->action_flags |= action_flags::Busy;
     if (w->state_step == 0) {
         wrestler_set_anim(w, 11887, 3);
         w->state_step++;
@@ -195,7 +195,7 @@ void state_69_catch_holder(WrestlerCtx *ctx) {
         if (finisher_full_spirit_roll(w))
             w->state_flags |= 0x10;
         else
-            w->count_timer = (o->flags_ee & flags_ee::FinisherMode) ? 30 : 90;
+            w->count_timer = (o->meter_flags & meter_flags::FinisherMode) ? 30 : 90;
         w->state_step++;
         return;
     case 2:
@@ -306,7 +306,7 @@ void state_6D_grapple_deflected(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EA8FC: state 0x88, catching a flyer off the corner `dir`: move 141, or 142 (flags78 0x80) when it
+// N64 0x800EA8FC: state 0x88, catching a flyer off the corner `dir`: move 141, or 142 (grapple_flags 0x80) when it
 // faces away from the corner's line; the slide to the corner, events 0x2400.
 void state_88_catch_flyer(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -316,7 +316,7 @@ void state_88_catch_flyer(WrestlerCtx *ctx) {
         s32 move_id = 141;
         if (abs_i(angle_diff(o->facing, mem_s32(A_CORNER_IN_ANGLES + 4u * (u32)w->dir))) >= 1024) {
             move_id = 142;
-            w->flags78 |= flags78::Rear;
+            w->grapple_flags |= grapple_flags::Rear;
         }
         wrestler_start_move(w, ctx->slot, move_id);
         wrestler_set_anim(w, move_anim_id(w, 0), 2);
@@ -330,13 +330,13 @@ void state_88_catch_flyer(WrestlerCtx *ctx) {
     move_event(ctx, 0x2400);
 }
 
-// N64 0x800EAA08: state 0x89, caught flying: the catcher's animation, sliding in unless flags78 0x8000000 (a catch
-// where it was); events 0x1A00.
+// N64 0x800EAA08: state 0x89, caught flying: the catcher's animation, sliding in unless grapple_flags 0x8000000 (a
+// catch where it was); events 0x1A00.
 void state_89_caught_flying(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
     if (w->state_step == 0) {
-        if (o->flags78 & flags78::CatchInPlace) {
+        if (o->grapple_flags & grapple_flags::CatchInPlace) {
             wrestler_set_anim(w, move_anim_id(o, 1), 3);
         } else {
             wrestler_set_anim(w, move_anim_id(o, 1), 2);
@@ -344,7 +344,7 @@ void state_89_caught_flying(WrestlerCtx *ctx) {
         }
         w->state_step++;
     } else if (w->state_step == 1) {
-        if (!(o->flags78 & flags78::CatchInPlace))
+        if (!(o->grapple_flags & grapple_flags::CatchInPlace))
             pair_slide_step(w, nullptr);
         move_event(ctx, 0x1A00);
     }

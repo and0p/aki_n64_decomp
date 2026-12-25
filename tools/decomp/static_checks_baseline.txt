@@ -20,26 +20,26 @@ h. :: reversal_check: v0 read after 3 of 3 calls (bulk.toml)
 h. :: vec_from_s16: v0 read after 12 of 26 calls (bulk.toml)
 i. :: 80012260 in model_animate: load32 at Vec3+0xC, past the struct's 0xC bytes
 i. :: 800EF3F0 in state_C4_cage_climb: load32 at WrestlerCtx+0x20 reads buttons + pressed as one value
-i. :: 8010F838 in state_04_run_rebound: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
-i. :: 80110510 in run_inputs: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
-i. :: 80110674 in run_inputs: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
-i. :: 80110738 in run_inputs: load32 at Wrestler+0x80 reads flags80 + location as one value
-i. :: 80110920 in whip_run_inputs: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
-i. :: 80110FB0 in run_step: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
-i. :: 8011164C in run_collide: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 8010F838 in state_04_run_rebound: load32 at Wrestler+0x84 reads scratch_flags + run_flags as one value
+i. :: 80110510 in run_inputs: load32 at Wrestler+0x84 reads scratch_flags + run_flags as one value
+i. :: 80110674 in run_inputs: load32 at Wrestler+0x84 reads scratch_flags + run_flags as one value
+i. :: 80110738 in run_inputs: load32 at Wrestler+0x80 reads action_flags + location as one value
+i. :: 80110920 in whip_run_inputs: load32 at Wrestler+0x84 reads scratch_flags + run_flags as one value
+i. :: 80110FB0 in run_step: load32 at Wrestler+0x84 reads scratch_flags + run_flags as one value
+i. :: 8011164C in run_collide: load32 at Wrestler+0x80 reads action_flags + location as one value
 i. :: 8012111C in hit_candidates: load32 at Object+0x20 reads flags + _unk22[0] + _unk22[1] as one value
-i. :: 80122D8C in state_07_running_shoulder_block: load32 at Wrestler+0x84 reads state_counter + flags86 as one value
-i. :: 80123384 in state_22_strike: load32 at Wrestler+0xEC reads frame_flags + press_kind + flags_ee + flags_ef as one value
-i. :: 8012CBF4 in keep_in_bounds: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 80122D8C in state_07_running_shoulder_block: load32 at Wrestler+0x84 reads scratch_flags + run_flags as one value
+i. :: 80123384 in state_22_strike: load32 at Wrestler+0xEC reads frame_flags + press_kind + meter_flags + weapon_flags as one value
+i. :: 8012CBF4 in keep_in_bounds: load32 at Wrestler+0x80 reads action_flags + location as one value
 i. :: 80130008 in anim_end_apply: load32 at Wrestler+0x2E8 reads anim_player[0] + anim_player[1] + anim_player[2] + anim_player[3] as one value
 i. :: 80130250 in lying_anim_check: load32 at Wrestler+0x2E8 reads anim_player[0] + anim_player[1] + anim_player[2] + anim_player[3] as one value
 i. :: 80137A68 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slot as one value
 i. :: 80137AD8 in state_49_held: load32 at Wrestler+0x9C reads state_flags + slot as one value
-i. :: 80137B20 in state_49_held: load32 at Wrestler+0x94 reads end_flags + partner_flags80 as one value
-i. :: 8013C394 in state_79_dive: load32 at Wrestler+0x80 reads flags80 + location as one value
-i. :: 8013E61C in input_b: load32 at Wrestler+0x80 reads flags80 + location as one value
-i. :: 8013E8C4 in input_stir: load32 at Wrestler+0x80 reads flags80 + location as one value
-i. :: 8013EFEC in input_c_left_held: load32 at Wrestler+0x80 reads flags80 + location as one value
+i. :: 80137B20 in state_49_held: load32 at Wrestler+0x94 reads end_flags + partner_action_flags as one value
+i. :: 8013C394 in state_79_dive: load32 at Wrestler+0x80 reads action_flags + location as one value
+i. :: 8013E61C in input_b: load32 at Wrestler+0x80 reads action_flags + location as one value
+i. :: 8013E8C4 in input_stir: load32 at Wrestler+0x80 reads action_flags + location as one value
+i. :: 8013EFEC in input_c_left_held: load32 at Wrestler+0x80 reads action_flags + location as one value
 i. :: 8014141C in object_fly: load32 at Object+0x20 reads flags + _unk22[0] + _unk22[1] as one value
 j. :: 80000F98 sched_audio_thread (nm_main_boot.cpp): AUDIO_SP (0x8005B3D8), not an address the original touches
 j. :: 80000F98 sched_audio_thread (nm_main_boot.cpp): AUDIO_SP (0x8005B3DC), not an address the original touches

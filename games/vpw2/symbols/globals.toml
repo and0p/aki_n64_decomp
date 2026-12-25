@@ -5,7 +5,7 @@
 addr = 0x8003D924
 name = "A_MOVE_LISTS"
 type = "u32[3]"
-desc = "Pointers to the three move-set field lists (10-byte entries: s16 move id, s16 list[4]; -1 ends) that moveset_unpack and finish_moves_list walk; [0] the default, [1] for attrs +0x30 bit 0x02, [2] for attrs +0x30 bit 0x04."
+desc = "Pointers to the three move-set field lists (10-byte entries: s16 move id, s16 list[4]; -1 ends) that moveset_unpack and finish_moves_list walk; [0] the default, [1] for trait StyleHybrid, [2] for trait StyleShoot."
 status = "likely"
 
 [[data]]
@@ -94,7 +94,7 @@ values = "the CPU level, 0-4 in the simulator's bins (ai_state_init remaps highe
 addr = 0x8009B0D0
 name = "A_LINEUP_SIZE"
 type = "u8[4]"
-desc = "Members in each pad's line-up for elimination matches (type 0x400): summed into team_end (+0x7E) at match load, a non-zero first entry sets type bit 0x40000, and a size of 1 marks the slot as its team's last member (flags_f1 0x04)."
+desc = "Members in each pad's line-up for elimination matches (type 0x400): summed into team_end (+0x7E) at match load, a non-zero first entry sets type bit 0x40000, and a size of 1 marks the slot as its team's last member (entrant_flags 0x04)."
 status = "likely"
 
 [[data]]
@@ -153,7 +153,7 @@ status = "likely"
 [[data]]
 addr = 0x8009C3B0
 name = "A_ATTRS"
-type = "u8[4][60]"
+type = "struct WrestlerAttrs[4]"
 desc = "Per slot 60-byte wrestler attribute records (Wrestler.attrs points here), filled by moveset_unpack / wrestler_data_unpack; +1 build, +0x1C / +0x20 finishers, +0x2E the regular partner's name id (match_load), +0x30 move-list bits."
 status = "likely"
 
@@ -206,7 +206,7 @@ status = "guess"
 addr = 0x8009FCE0
 name = "A_FALL_TALLIES"
 type = "u8[4][28]"
-desc = "Per-slot elimination fall tallies for the results screen, 28 bytes a slot (No Mercy A_FALL_TALLIES 0x800A3DC0): +0 / +1 played by a human / by the CPU (set when the Z+C control toggle runs), win / loss counters bumped by the fall-tally code (+0x03 / +0x17 by flags_e9 0x04), +0x18 s32 the entrant index."
+desc = "Per-slot elimination fall tallies for the results screen, 28 bytes a slot (No Mercy A_FALL_TALLIES 0x800A3DC0): +0 / +1 played by a human / by the CPU (set when the Z+C control toggle runs), win / loss counters bumped by the fall-tally code (+0x03 / +0x17 by role_flags 0x04), +0x18 s32 the entrant index."
 status = "likely"
 
 [[data]]
@@ -251,7 +251,7 @@ status = "likely"
 addr = 0x800A2430
 name = "A_DOWN_OPTION"
 type = "s8"
-desc = "The point rule's down setting (set before the match): 1-3 pick the points a down costs (s8 table 0x80152508, point_rule_deduct kind 1) and the low-points threshold for flags8c 0x1000; non-zero sets flags8c 0x800; 0 makes match_load clear g_match_rules 0x01 (the down / knockdown rule) under rule 0x10000."
+desc = "The point rule's down setting (set before the match): 1-3 pick the points a down costs (s8 table 0x80152508, point_rule_deduct kind 1) and the low-points threshold for misc_flags 0x1000; non-zero sets misc_flags 0x800; 0 makes match_load clear g_match_rules 0x01 (the down / knockdown rule) under rule 0x10000."
 status = "guess"
 values = "0 off (rule 0x01 cleared); 1-3 point cost index into 0x80152508"
 
@@ -289,7 +289,7 @@ status = "likely"
 addr = 0x800A4048
 name = "A_ROPE_BREAK_OPTION"
 type = "s8"
-desc = "The point rule's rope-break setting (set before the match): 1-3 pick the points a rope break costs (s8 table 0x80152500, point_rule_deduct kind 0, and the held CPU's ai_ground_hold_struggle_points); 4 shows the HUD submission message on a break; non-zero sets flags8c 0x800; 0 makes match_load clear g_match_rules 0x02 (rope breaks) under rule 0x10000."
+desc = "The point rule's rope-break setting (set before the match): 1-3 pick the points a rope break costs (s8 table 0x80152500, point_rule_deduct kind 0, and the held CPU's ai_ground_hold_struggle_points); 4 shows the HUD submission message on a break; non-zero sets misc_flags 0x800; 0 makes match_load clear g_match_rules 0x02 (rope breaks) under rule 0x10000."
 status = "guess"
 values = "0 off (rule 0x02 cleared); 1-3 point cost index into 0x80152500; 4 no cost, with the message"
 
@@ -377,7 +377,7 @@ status = "guess"
 addr = 0x800B5D14
 name = "A_ARENA_KIND_B5D14"
 type = "u8"
-desc = "A main-segment byte set outside the match and only compared with 4: at 4 ring side 0 borders the raised 0x40 place (flags5c 0x40) near |x| < 140-160, so dives and apron falls can land there, the apron walk is skipped on side 0, bounds box 3 splits by x, and ai_choose_mode uses the area-40 deciders where No Mercy tests g_arena < 10."
+desc = "A main-segment byte set outside the match and only compared with 4: at 4 ring side 0 borders the raised 0x40 place (place_action_flags 0x40) near |x| < 140-160, so dives and apron falls can land there, the apron walk is skipped on side 0, bounds box 3 splits by x, and ai_choose_mode uses the area-40 deciders where No Mercy tests g_arena < 10."
 status = "guess"
 values = "4: arena with the raised 0x40 place beside ring side 0; other values: no such place (only 4 is ever tested)"
 
@@ -572,7 +572,7 @@ values = "index is the round-count option 0x8009FDC4: 0 no round count (the tabl
 addr = 0x8015379C
 name = "A_TEAM_A_TYPE_BITS"
 type = "u32[4]"
-desc = "{0x10, 0x20, 0x40, 0x80}: per slot, the g_match_type bit that puts it on team A (match_init_wrestlers 0x80129F5C sets flags_e9 0x10; the type-0x200 sides in the match result 0x801295E0)."
+desc = "{0x10, 0x20, 0x40, 0x80}: per slot, the g_match_type bit that puts it on team A (match_init_wrestlers 0x80129F5C sets role_flags 0x10; the type-0x200 sides in the match result 0x801295E0)."
 status = "likely"
 
 [[data]]
@@ -1414,14 +1414,14 @@ status = "likely"
 addr = 0x8015C090
 name = "A_BADGE_SPECIAL_ALT_PAIR"
 type = "u32[2]"
-desc = "Pointer pair (image, palette) loaded by match_hud_init from files 973 / 972 and bound to the sprites 0x8015C0A8 + 52i, the SPECIAL badge drawn while the wrestler's flags_ee bit 0x08 is set (is_special_alt_badge); freed by hud_free_nodes."
+desc = "Pointer pair (image, palette) loaded by match_hud_init from files 973 / 972 and bound to the sprites 0x8015C0A8 + 52i, the SPECIAL badge drawn while the wrestler's meter_flags bit 0x08 is set (is_special_alt_badge); freed by hud_free_nodes."
 status = "likely"
 
 [[data]]
 addr = 0x8015C098
 name = "A_BADGE_SPECIAL_PAIR"
 type = "u32[2]"
-desc = "Pointer pair (image, palette) loaded by match_hud_init from files 975 / 974 and bound to the SPECIAL badge sprites 0x8015C178 + 52i (spirit 100 without flags_ee 8); freed by hud_free_nodes."
+desc = "Pointer pair (image, palette) loaded by match_hud_init from files 975 / 974 and bound to the SPECIAL badge sprites 0x8015C178 + 52i (spirit 100 without meter_flags 8); freed by hud_free_nodes."
 status = "likely"
 
 [[data]]
@@ -1435,14 +1435,14 @@ status = "likely"
 addr = 0x8015C0A8
 name = "A_BADGE_SPECIAL_ALT_SPRITES"
 type = "u8[4][52]"
-desc = "Per-slot sprite records (52 bytes) bound to the pair 0x8015C090 (files 973 / 972), drawn by hud_panels_draw as the SPECIAL (spirit 100) badge when is_special_alt_badge (Wrestler flags_ee bit 0x08) holds."
+desc = "Per-slot sprite records (52 bytes) bound to the pair 0x8015C090 (files 973 / 972), drawn by hud_panels_draw as the SPECIAL (spirit 100) badge when is_special_alt_badge (Wrestler meter_flags bit 0x08) holds."
 status = "guess"
 
 [[data]]
 addr = 0x8015C178
 name = "A_BADGE_SPECIAL_SPRITES"
 type = "u8[4][52]"
-desc = "Per-slot sprite records bound to the pair 0x8015C098 (files 975 / 974): the SPECIAL badge drawn by hud_panels_draw at spirit 100 when flags_ee bit 0x08 is clear (No Mercy's A_BADGE_SPECIAL_SPRITES)."
+desc = "Per-slot sprite records bound to the pair 0x8015C098 (files 975 / 974): the SPECIAL badge drawn by hud_panels_draw at spirit 100 when meter_flags bit 0x08 is clear (No Mercy's A_BADGE_SPECIAL_SPRITES)."
 status = "likely"
 
 [[data]]
@@ -1944,7 +1944,7 @@ status = "likely"
 addr = 0x8016C050
 name = "A_AI_TRAIT_26"
 type = "s8"
-desc = "The updating CPU's personality trait +26 (attrs byte 26), copied each frame by ai_update (0x800FC1D4); a trait level read as a move-list choice against an opponent below 100 health (0x801052C0, 0x801077C4, 0x80109354)."
+desc = "The updating CPU's personality trait +26 (attrs byte 26), copied each frame by ai_update (0x800FC1D4); a trait level read as a choice against a standing opponent (WrestlerAttrs.ai_standing_list: 0 strikes, 1 grapples, 2 flying) below 100 health (0x801052C0, 0x801077C4, 0x80109354)."
 status = "likely"
 
 [[data]]
@@ -1972,7 +1972,7 @@ status = "likely"
 addr = 0x8016C148
 name = "A_AI_TRAIT_25"
 type = "s8"
-desc = "The updating CPU's personality trait +25 (attrs byte 25), copied each frame by ai_update; a trait level read as a move-list choice against an opponent at 100+ health (0x801052C0, 0x801077C4, 0x80109354)."
+desc = "The updating CPU's personality trait +25 (attrs byte 25), copied each frame by ai_update; a trait level read as a choice against a standing opponent (WrestlerAttrs.ai_standing_list: 0 strikes, 1 grapples, 2 flying) at 100+ health (0x801052C0, 0x801077C4, 0x80109354)."
 status = "likely"
 
 [[data]]

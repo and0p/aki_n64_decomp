@@ -182,7 +182,7 @@ void hud_free_nodes() {
     for (u32 i = 0; i < 4; i++) {
         sprite_free(A_FRAME_SPRITES + 52 * i);         // panel frame
         sprite_free(A_BAR_SPRITES + 52 * i);       // spirit bar
-        sprite_free(A_BADGE_SPECIAL_SHORT_SPRITES + 52 * i);         // SPECIAL badge (flags_ee 0x08)
+        sprite_free(A_BADGE_SPECIAL_SHORT_SPRITES + 52 * i);         // SPECIAL badge (meter_flags 0x08)
         sprite_free(A_BADGE_SPECIAL_SPRITES + 52 * i);         // SPECIAL badge
         sprite_free(A_BADGE_EMPTY_SPRITES + 52 * i);
         sprite_free(A_MARK_SPRITES + 52 * i);         // marker
@@ -282,7 +282,7 @@ void hud_slots_layout() {
 // - Palettes with 3+ panels test match type 0x400 only (controller word * 2 + in-play bit, no guest-referee
 //   adjustment) and otherwise (place & 2 | bit) + 2 with no controller test.
 // - No slots_beaten badge.
-// - The spirit-100 badge sprite is 0x80157330 or 0x80157400 by is_finisher_mode_short (flags_ee 0x08).
+// - The spirit-100 badge sprite is 0x80157330 or 0x80157400 by is_finisher_mode_short (meter_flags 0x08).
 // - The frame show un-hides the frame and bar (no name part).
 // - The marker has no result-shown or arena test; in match type 0x20000 (No Mercy 0x110000) it shows on
 //   frames % 6 < 4 through the node two entries on (0x80157778), the slot's own marker hidden when not climbing.
@@ -291,7 +291,7 @@ void hud_slots_layout() {
 // - Step 1, palettes. With 3 or more panels: the slots in play (wrestlers_status_bits & 0xF) are saved to
 //   A_HUD_SLOTS_IN_PLAY on a change; palette = match type 0x400: (controller word A_SLOT_PAD_IN << 1) | in-play
 //   bit, else ((place & 2) | in-play bit) + 2. With 1-2 panels: (place & 2) + 3. +10 (or (place & 2) | 0xD with
-//   1-2 panels) while is_special (flags_ee 0x02, No Mercy is_special) or spirit 100, on bounce phases 0-1 only.
+//   1-2 panels) while is_special (meter_flags 0x02, No Mercy is_special) or spirit 100, on bounce phases 0-1 only.
 // - Step 2, per slot: the spirit (hud_spirit_value -> +4, the SPECIAL frames left -> +6); when it returns nonzero and
 //   the value moved, the marker bit (0x40 rose, 0x80 fell) for 6 frames; the value to byte 0x8009D9C8[slot].
 //   Bar colour as No Mercy's (sqrt tables, 40 breakpoint), blended toward (255, 223, 191) / (64, 64, 127) while the

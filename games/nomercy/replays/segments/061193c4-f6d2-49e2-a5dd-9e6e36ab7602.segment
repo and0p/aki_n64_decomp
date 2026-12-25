@@ -1,0 +1,35 @@
+dj-segment 1
+id: 061193c4-f6d2-49e2-a5dd-9e6e36ab7602
+parent: 3e4f18df-0c24-47eb-ae34-9a195952dbcb
+frames: 338
+title: Knock Ladder With Thrown Object
+tags: gameplay ladder knock thrown weapon
+nm-case: ladder-knock-thrown
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
+---
+0 [EVENT] Knock Ladder With Thrown Object
+8 [EVENT] P1 go_to 300,-60 floor allow=leave_ring
+8 P1 JOYPAD LEFT 1
+8 P1 JOYPAD UP 1
+12 P1 JOYPAD UP 0
+20 P1 JOYPAD UP 1
+32 P1 JOYPAD UP 0
+40 P1 JOYPAD UP 1
+48 P1 JOYPAD UP 0
+56 P1 JOYPAD UP 1
+64 P1 JOYPAD UP 0
+72 [EVENT] P1 go_to 150,0 ring allow=enter_ring
+72 P1 JOYPAD LEFT 0
+72 P1 JOYPAD LEFT 1
+74 P1 ANALOG RIGHT Y -32767
+78 P1 ANALOG RIGHT Y 0
+78 P1 JOYPAD LEFT 0
+226 [EVENT] P1 go_to 100,10 ring
+226 P1 JOYPAD LEFT 1
+226 P1 JOYPAD UP 1
+246 P1 JOYPAD LEFT 0
+254 P1 JOYPAD LEFT 1
+262 P1 JOYPAD LEFT 0
+270 P1 JOYPAD UP 0
+270 P1 ANALOG RIGHT X -32767
+276 P1 ANALOG RIGHT X 0

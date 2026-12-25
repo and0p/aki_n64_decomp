@@ -45,7 +45,7 @@ Specific to this tree:
 - Namespace `vpw2`, file prefix `vp_`. Every function's second header line is `// No Mercy: <name>
   (0x........)` followed by what differs.
 - State handlers take a context, as No Mercy's do.
-- No Mercy's `location` and most of its `flags80` are one word here (`flags5c`) with different bit values.
+- No Mercy's `location` and most of its `action_flags` are one word here (`place_action_flags`) with different bit values.
 - A function that does what its No Mercy pair does has that function's name; the same goes for states,
   modes, fields, globals and bits.
 

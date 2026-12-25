@@ -51,7 +51,7 @@ inline u32 rope_rec(u32 group, u32 rope) { return A_ROPES + GROUP_SIZE * group +
 
 // One f32 the asm loads from the model blocks' RAM (0x800A1130 + 2852 x 4). Inside g_models it reads the host
 // block, which is authoritative (the RAM image there is only refreshed at sync points): word-swapped fields are
-// copied as host floats, raw byte runs (_unk00, _unk18, each joint's _unk30) hold the big-endian RAM bytes and are
+// copied as host floats, raw byte runs (_unused00, _unused18) hold the big-endian RAM bytes and are
 // reassembled. Outside the four blocks it reads the RAM image as the original does.
 f32 model_f32(u32 a) {
     u32 off = a - A_MODELS;
@@ -60,10 +60,6 @@ f32 model_f32(u32 a) {
     u32 in = off % (u32)sizeof(ModelBlock);
     const u8 *b = (const u8 *)&g_models[off / (u32)sizeof(ModelBlock)] + in;
     bool raw = in < 0x0C || (in >= 0x18 && in < 0x78);
-    if (in >= 0x7C) {
-        u32 jo = (in - 0x7C) % (u32)sizeof(ModelJoint);
-        raw = jo >= 0x30 && jo < 0x48;
-    }
     f32 f;
     if (raw) {
         u32 v = ((u32)b[0] << 24) | ((u32)b[1] << 16) | ((u32)b[2] << 8) | (u32)b[3];

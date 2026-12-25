@@ -258,7 +258,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800B6968
 name = "ai_vs_grappler"
-desc = "CPU AI against an opponent attempting a grapple: a mode table by distance (over 200, over 160); close in, table 0x800E7730 on a skill x 1.3 chance when the opponent is in a strong grapple attempt (0x3D, flags78 0x2), otherwise 0x800E7718."
+desc = "CPU AI against an opponent attempting a grapple: a mode table by distance (over 200, over 160); close in, table 0x800E7730 on a skill x 1.3 chance when the opponent is in a strong grapple attempt (0x3D, grapple_flags 0x2), otherwise 0x800E7718."
 status = "likely"
 pair = { game = "revenge", addr = 0x800AB560, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_vs_grappler()"
@@ -336,7 +336,7 @@ notes = "Renamed from ai_pick_dpad (2026-12-10): checked against this game's cod
 [[func]]
 addr = 0x800E1350
 name = "ai_mode_14_lockup_choose"
-desc = "AI mode 14, the attacker's choice in the lock-up (state 0x3E): after 5-20 frames picks a d-pad (Up / Down / none) and A / B / the stick / A+B by flags78 and header traits, or whips (mode 8); in the strike combo (0x44) keeps it going. Much simpler than Revenge's."
+desc = "AI mode 14, the attacker's choice in the lock-up (state 0x3E): after 5-20 frames picks a d-pad (Up / Down / none) and A / B / the stick / A+B by grapple_flags and header traits, or whips (mode 8); in the strike combo (0x44) keeps it going. Much simpler than Revenge's."
 status = "likely"
 pair = { game = "revenge", addr = 0x800AF670, method = "decompiled against it (games/worldtour/src/wt_ai.cpp)", status = "likely" }
 proto = "void ai_mode_14_lockup_choose()"

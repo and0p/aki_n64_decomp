@@ -14,7 +14,7 @@ namespace wt {
 // Revenge: walk_speed (0x800D63F0). Kind 2 doubles by * 2.0 (Revenge adds); the apron bit is flags_lo 0x8; tables
 // at this game's addresses. No other difference found.
 f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind) {
-    s8 class_byte = mem_s8(w->attrs + 4);  // the speed class (attrs is the N64 address of the attribute record)
+    s8 class_byte = mem_s8(w->attrs + offsetof(WrestlerAttrs, speed));  // the speed class (attrs is the N64 address of the attribute record)
     u32 thresholds;                        // sp+52: s16 list, walked down from the class
     switch (class_byte) {
     case 1: thresholds = 0x800E6FA0; break;
@@ -25,7 +25,7 @@ f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind) {
         // held. Not translated.
         WT_UNDECOMPILED("walk_speed: speed class other than 1-3");
     }
-    s16 speed_class = mem_s8(w->attrs + 4);
+    s16 speed_class = mem_s8(w->attrs + offsetof(WrestlerAttrs, speed));
     s16 i = 0;
     while ((s16)wrestler_region_condition(w, 3) < mem_s16(thresholds + 2 * (s32)i)) {
         speed_class = (s16)(speed_class - 1);
@@ -225,14 +225,14 @@ s16 anim_pick(Wrestler *w, s16 kind, f32 dist) {
     // ? The original leaves the style (sp+30) uninitialised when none of the traits bits 0x04..0x20 is set
     // (bit 0x04 sets it to 0); the decomp starts it at 0.
     s16 style = 0;
-    // WrestlerHeader.traits (+0x1C of the header at attrs, an RDRAM address).
-    if (mem_u32(w->attrs + 0x1C) & 0x4)
+    // WrestlerAttrs.traits (+0x1C of the header at attrs, an RDRAM address).
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x4)
         style = 0;
-    if (mem_u32(w->attrs + 0x1C) & 0x8)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x8)
         style = 1;
-    if (mem_u32(w->attrs + 0x1C) & 0x10)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x10)
         style = 2;
-    if (mem_u32(w->attrs + 0x1C) & 0x20)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x20)
         style = 3;
 
     s16 region;     // sp+26

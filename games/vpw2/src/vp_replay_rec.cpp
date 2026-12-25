@@ -21,10 +21,10 @@ namespace vpw2 {
 // - The records are fixed arrays (No Mercy reads pointers at 0x801593E8 / 0x801593EC).
 // - An empty slot writes only the animation -1 (No Mercy also clears +10).
 // - Position stored x, z, y (No Mercy x, y, z); the facing word stored whole (No Mercy facing / 4 & 0x3FF
-//   with flags8e bits).
+//   with contact_flags bits).
 // - No slot-0 breakable-table bits; the objects are recorded by a callee (four of them).
 // - The wrap at 600 does not set frame bits 0x80000.
-// - The in-play bit is flags_e9 0x08 (No Mercy 0x10); the match types are 0x100 / 0x10400 (No Mercy
+// - The in-play bit is role_flags 0x08 (No Mercy 0x10); the match types are 0x100 / 0x10400 (No Mercy
 //   0x1000 / 0xC000).
 // - A start sets frame bits to slot bit | 1 only (No Mercy keeps 0x80000).
 // - A started replay clears only bit 0x01 (No Mercy also 0x100000).
@@ -72,17 +72,17 @@ void replay_record() {
         s32 count = 0;
         for (s32 i = 0; i < 4; i++)
             if (g_wrestlers[i].roster_id != -1)
-                count += (g_wrestlers[i].flags_e9 & flags_e9::Legal) != 0;
+                count += (g_wrestlers[i].role_flags & role_flags::Legal) != 0;
         u32 type = g_match_type;
         if ((type & match_type::Singles) || ((type & (match_type::TripleThreat | match_type::Elimination)) != 0 && count < 3)) {
             for (s32 i = 0; i < 4; i++) {
                 Wrestler *w = &g_wrestlers[i];
-                if (w->roster_id == -1 || !(w->flags_e9 & flags_e9::Legal))
+                if (w->roster_id == -1 || !(w->role_flags & role_flags::Legal))
                     continue;
                 s32 opponent = w->opponent;
                 if ((u32)opponent >= 4)
                     VP_UNDECOMPILED("opponent outside 0..3");  // the original does not check
-                if (!(g_wrestlers[opponent].flags_e9 & flags_e9::Legal))
+                if (!(g_wrestlers[opponent].role_flags & role_flags::Legal))
                     continue;
                 if (w->anim_frame != (s32)w->anim_player[0x1A] + 15)  // the move's replay frame
                     continue;

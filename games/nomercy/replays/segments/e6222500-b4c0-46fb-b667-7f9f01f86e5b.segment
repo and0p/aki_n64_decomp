@@ -1,0 +1,12 @@
+dj-segment 1
+id: e6222500-b4c0-46fb-b667-7f9f01f86e5b
+parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
+frames: 130
+title: Ladder Set Up Off Centre
+tags: hub cfg-ladder-v1
+nm-situation: P1 (The Rock) has stood the carried ladder up away from the ring centre; it is not under the prize
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u16(RAM:0x16b268) & 0x100) != 0 && (f32(RAM:0x16b28c) > 30 || f32(RAM:0x16b28c) < -30)
+---
+0 [EVENT] Set the ladder up off centre
+8 P1 ANALOG RIGHT X -32767
+18 P1 ANALOG RIGHT X 0

@@ -74,12 +74,13 @@ void object_model_update(s32 obj, s32 holder, s32 type, ObjectPose *io) {
             changed = true;
         } else {
             mem_w32(A_OBJ_NODES + 220u * (u32)obj, 0);
-            u32 holder_model = A_MODELS + 2852u * (u32)(s32)prev_holder;
+            const ModelBlock &holder_model = g_models[prev_holder];
+            const Vec3 &hand_rot = holder_model.joint[16].rot;  // joint 17, the hand
             const f64 turn_scale = 11.377777777777778;
-            mem_w32(model + 0x1C, (u32)(s32)((f64)mem_f32(holder_model + 0x78) * turn_scale));
-            mem_w32(model + 0x10, (u32)(s32)((f64)mem_f32(holder_model + 0x83C) * turn_scale));
-            mem_w32(model + 0x14, (u32)(s32)((f64)mem_f32(holder_model + 0x840) * turn_scale));
-            mem_w32(model + 0x18, (u32)(s32)((f64)mem_f32(holder_model + 0x844) * turn_scale));
+            mem_w32(model + 0x1C, (u32)(s32)((f64)holder_model.yaw * turn_scale));
+            mem_w32(model + 0x10, (u32)(s32)((f64)hand_rot.x * turn_scale));
+            mem_w32(model + 0x14, (u32)(s32)((f64)hand_rot.y * turn_scale));
+            mem_w32(model + 0x18, (u32)(s32)((f64)hand_rot.z * turn_scale));
             mem_w32(model + 0x04, mem_u32(model + 0x20));
             mem_w32(model + 0x0C, mem_u32(model + 0x28));
             mem_w32(model + 0x08, mem_u32(model + 0x24));
@@ -151,7 +152,7 @@ void object_clear(s32 obj) {
         mem_w32(object + k, (u32)-1);
 }
 
-// N64 0x80141880: lets go of the held object (flags_ef 0x01).
+// N64 0x80141880: lets go of the held object (weapon_flags 0x01).
 // - how 4 removes it (object_clear).
 // - Otherwise it comes loose (holder and last_hit -1) where the hand has it (object_pose_in_place), with
 //   point_120 (in the ring put at +-200 when 225 or more out) kept in release_pos for object_fly's wall
@@ -164,14 +165,14 @@ void object_clear(s32 obj) {
 // - how 3, thrown (0x80): 30 along facing, up 5, fall 1.75, a spin of -10..9 x 11.38; from the floor
 //   at an opponent in the ring 65% as far and up 17-21; then a drag of 1/75 of the velocity.
 void weapon_release(Wrestler *w, s32 how) {
-    if (!(w->flags_ef & flags_ef::HoldingWeapon))
+    if (!(w->weapon_flags & weapon_flags::HoldingWeapon))
         return;
     if (how == 4) {
-        w->flags_ef = 0;
+        w->weapon_flags = 0;
         object_clear(w->held_obj);
         return;
     }
-    w->flags_ef = 0;
+    w->weapon_flags = 0;
     u32 object = A_OBJECTS + 180u * (u32)w->held_obj;
     mem_w32(object + 0x08, (u32)-1);
     mem_w32(object + 0x10, (u32)-1);
@@ -317,7 +318,7 @@ f32 weapon_mid_point(const Wrestler *w, s32 obj, Vec3 *out) {
 // - A wrestler takes the object's move (hit_by the owner, move 5 x type2 + 111 from the generic moves
 //   at 0x800A6040, its reaction by the height above the target's feet: over 140 none, over 70 2,
 //   else 3) and the strike (strike_land 0x100000).
-//   - One catching it (state 0x90) holds it (1 returned: holder and owner, flags 0, flags_ef by type
+//   - One catching it (state 0x90) holds it (1 returned: holder and owner, flags 0, weapon_flags by type
 //     from 0x8014DF80) unless the reaction is 3 (it drops: flags 0x80 off, 0x20 on).
 //   - Others make the hit sound.
 // - Another object is knocked along (object_set_motion 9) and the thrown one drops (0x10: a tenth of
@@ -373,7 +374,7 @@ s32 object_hit_check(s32 obj) {
     mem_w32(object + 0x0C, (u32)target);
     mem_w16(object + 0x20, 0);
     d->held_obj = obj;
-    d->flags_ef |= mem_u8(A_OBJECT_TYPE_FLAGS + (u32)mem_s32(object + 4));
+    d->weapon_flags |= mem_u8(A_OBJECT_TYPE_FLAGS + (u32)mem_s32(object + 4));
     return 1;
 }
 
@@ -650,7 +651,7 @@ s32 weapon_type_allowed(s32 type) {
 //   - otherwise a random one of the crowd types (g_crowd_weapon_types, 0x8014E064, -1 ended) that are
 //     allowed (weapon_type_allowed; 14 and 22 not in type 0x100000).
 // - It goes into a free slot (object_free_slot; 0 returned without one) at joint 17 (joints[15], the hand), held by the
-//   wrestler (held_obj), type2 too with 0x02. flags_ef takes the type's bits (0x8014DF80).
+//   wrestler (held_obj), type2 too with 0x02. weapon_flags takes the type's bits (0x8014DF80).
 s32 weapon_pick_type(Wrestler *w, s32 how) {
     if (how & 8) {
         u32 object = A_OBJECTS + 180u * (u32)w->held_obj;
@@ -659,17 +660,17 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
         mem_w16(object + 0x20, 0);
         mem_w32(object + 0x14, (u32)-1);
         mem_w32(object + 0x18, (u32)-1);
-        w->flags_ef |= mem_u8(A_OBJECT_TYPE_FLAGS + (u32)mem_s32(object + 4));
+        w->weapon_flags |= mem_u8(A_OBJECT_TYPE_FLAGS + (u32)mem_s32(object + 4));
         return 1;
     }
     s32 type;
     if (how & 4) {
-        s8 own_type = mem_s8(w->attrs + 8);
+        s8 own_type = mem_s8(w->attrs + offsetof(WrestlerAttrs, own_weapon));
         if (own_type == 0)
             return 0;
         type = mem_s8(0x8014E05B + (u32)(s32)own_type);
-    } else if (mem_s8(w->attrs + 9) != 0 && chance_check(800)) {
-        type = mem_s8(w->attrs + 9) - 1;
+    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)) != 0 && chance_check(800)) {
+        type = mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)) - 1;
     } else {
         s8 choices[32];
         s32 n = 0;
@@ -697,7 +698,7 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
     mem_wf32(object + 0x44, w->joints[15].x);
     mem_wf32(object + 0x48, w->joints[15].y);
     mem_wf32(object + 0x4C, w->joints[15].z);
-    w->flags_ef |= mem_u8(A_OBJECT_TYPE_FLAGS + (u32)type);
+    w->weapon_flags |= mem_u8(A_OBJECT_TYPE_FLAGS + (u32)type);
     if (how & 2)
         mem_w32(object + 0x04, (u32)type);
     return 1;
@@ -706,9 +707,9 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
 // N64 0x8014310C: state 0x8A, taking a weapon from the crowd (over the barrier), or at a backstage wall.
 // - Step 0: a ladder (family 3) is put down first; the stand set's 1 and the slide to 55 from the
 //   wall over 8 frames (pair_scripted_place).
-// - Step 1 (flags80 0x01): the slide, then step 2.
+// - Step 1 (action_flags 0x01): the slide, then step 2.
 // - Step 2: with wall flags +0x26 0x08 or zone ids 174-187, 367-379 or 147, the grab over the crowd
-//   barrier 12374 (state_counter 0x01), else 13062; two frames from its end any held object is
+//   barrier 12374 (scratch_flags 0x01), else 13062; two frames from its end any held object is
 //   dropped for good; at the end, with a weapon trait (attrs +6) and the chance it gives (kind 9), the weapon
 //   (weapon_pick_type 1), then step 3.
 // - Step 3: with the weapon (its type2 set from its type) 12376 / 13063 + its family 0-3 (family 3,
@@ -718,14 +719,14 @@ void state_8A_crowd_weapon_grab(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
     case 0:
-        if ((w->flags_ef & flags_ef::HoldingWeapon) && weapon_anim_family(w, 0) == 3)
+        if ((w->weapon_flags & weapon_flags::HoldingWeapon) && weapon_anim_family(w, 0) == 3)
             weapon_release(w, 0);
         wrestler_set_anim(w, anim_pick(ctx, 1, 0), 2);
         pair_scripted_place(w, nullptr);
         w->state_step++;
         [[fallthrough]];
     case 1:
-        w->flags80 |= flags80::Busy;
+        w->action_flags |= action_flags::Busy;
         if (pair_slide_step(w, nullptr))
             wrestler_set_step(w, 2);
         return;
@@ -736,7 +737,7 @@ void state_8A_crowd_weapon_grab(WrestlerCtx *ctx) {
         if ((mem_u16(zone + 38) & 8) || (u32)(zone_id - 174) < 14 || (u32)(zone_id - 367) < 13
             || (s16)zone_id == 147) {
             anim = 12374;
-            w->state_counter |= 1;
+            w->scratch_flags |= 1;
         } else {
             anim = 13062;
         }
@@ -745,20 +746,20 @@ void state_8A_crowd_weapon_grab(WrestlerCtx *ctx) {
             weapon_release(w, 4);
         if (w->anim_frames_left > 0)
             return;
-        if (mem_s8(w->attrs + 6) != 0 && chance_roll(w, nullptr, 9))
+        if (mem_s8(w->attrs + offsetof(WrestlerAttrs, weapon_luck)) != 0 && chance_roll(w, nullptr, 9))
             weapon_pick_type(w, 1);
         wrestler_set_step(w, 3);
         return;
     }
     case 3: {
         s32 anim;
-        if (w->flags_ef & flags_ef::HoldingWeapon) {
+        if (w->weapon_flags & weapon_flags::HoldingWeapon) {
             u32 object = A_OBJECTS + 180u * (u32)w->held_obj;
             mem_w32(object + 4, mem_u32(object));
             // v1 still holds the type word just copied to +4
-            anim = ((w->state_counter & 1) ? 12376 : 13063) + weapon_anim_family(w, (s32)mem_u32(object));
+            anim = ((w->scratch_flags & 1) ? 12376 : 13063) + weapon_anim_family(w, (s32)mem_u32(object));
         } else {
-            anim = (w->state_counter & 1) ? 12375 : 13066;
+            anim = (w->scratch_flags & 1) ? 12375 : 13066;
         }
         wrestler_set_anim(w, anim, 1);
         move_event(ctx, 0);

@@ -122,7 +122,7 @@ def turnbuckle_downed(b):
     b.run_together(p1.grapple_move("A", "up"))
     if b.w[D].state != 0x31:
         raise RuntimeError("turnbuckle-downed: D not knocked down")
-    wait_for(b, lambda: b.w[D].state == 0x31 and (b.w[D].flags80 & 0x08) and b.w[D].step >= 2,
+    wait_for(b, lambda: b.w[D].state == 0x31 and (b.w[D].action_flags & 0x08) and b.w[D].step >= 2,
              120, "D truly lying on its back")
     b.run_together(p1.climb("top-left"))
 
@@ -137,7 +137,7 @@ def ring_special(b):
     p1, p2 = b.players(1, 2)
     b.run_together(p1.go_to(-10, 0), p2.go_to(50, 0))
     poke_mod.field(b, A, "spirit", 100)
-    poke_mod.field(b, A, "flags_ee", 0x02)
+    poke_mod.field(b, A, "meter_flags", 0x02)
     poke_mod.field(b, A, "spirit_timer", 600)
     b.run_together(p1.wait_task(2))
 
@@ -259,7 +259,7 @@ HUBS = [
     Node("turnbuckle-downed", "Opponent Downed", "ring-turnbuckle",
          "P1 perched on the top-left turnbuckle, P2 lying on its back in the ring",
          f"{f(A, 'state')} == 0x0A && {f(A, 'step')} == 3 && {f(D, 'state')} == 0x31"
-         + f" && ({f(D, 'flags80')} & 8) != 0 && {f(D, 'step')} >= 2"
+         + f" && ({f(D, 'action_flags')} & 8) != 0 && {f(D, 'step')} >= 2"
          + " && (u16(RAM:0x159d72) & 1) == 0", turnbuckle_downed),
     Node("turnbuckle-outside", "Opponent Outside", "ring-turnbuckle",
          "P1 perched on the top-left turnbuckle, P2 standing on the floor outside the ring",
@@ -272,7 +272,7 @@ HUBS = [
     Node("ring-special", "Special", None,
          "P1 in SPECIAL (spirit full), P2 standing in reach",
          standing(A, D) + f" && ({f(A, 'spirit')} == 100) && {f(A, 'opp_distance')} < 75"
-         + f" && ({f(A, 'flags_ee')} & 2) != 0", ring_special),
+         + f" && ({f(A, 'meter_flags')} & 2) != 0", ring_special),
     Node("ring-low-health", "Low Health", None,
          "P2's health 5, standing in P1's reach",
          standing(A, D) + f" && {f(D, 'health')} <= 5 && {f(A, 'opp_distance')} < 75",
@@ -286,7 +286,7 @@ HUBS = [
          standing(A, D) + f" && {f(A, 'location')} == 4 && {f(D, 'location')} == 4", floor),
     Node("weapon", "Weapon", None,
          "P1 holding a crowd weapon, P2 in reach, both on the floor",
-         standing(A, D) + f" && ({f(A, 'flags_ef')} & 1) != 0 && {f(A, 'location')} == 4"
+         standing(A, D) + f" && ({f(A, 'weapon_flags')} & 1) != 0 && {f(A, 'location')} == 4"
          + f" && {f(D, 'location')} == 4 && {f(A, 'opp_distance')} < 85", weapon),
     Node("table", "Table", None,
          "both standing on the floor just short of the announce table, in reach; D's back to the table",
@@ -298,30 +298,30 @@ HUBS = [
     Node("front-lockup-weak", "Front Lock-up Weak", "ring-grapple",
          "front weak lock-up, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x04) == 0 && ({f(A, 'flags78')} & 0x80) == 0"
-         + f" && ({f(A, 'flags78')} & 0x100) == 0", front_weak),
+         + f" && ({f(A, 'grapple_flags')} & 0x04) == 0 && ({f(A, 'grapple_flags')} & 0x80) == 0"
+         + f" && ({f(A, 'grapple_flags')} & 0x100) == 0", front_weak),
     Node("front-lockup-strong", "Front Lock-up Strong", "ring-grapple",
          "front strong lock-up, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x04) != 0 && ({f(A, 'flags78')} & 0x80) == 0"
-         + f" && ({f(A, 'flags78')} & 0x100) == 0", front_strong),
+         + f" && ({f(A, 'grapple_flags')} & 0x04) != 0 && ({f(A, 'grapple_flags')} & 0x80) == 0"
+         + f" && ({f(A, 'grapple_flags')} & 0x100) == 0", front_strong),
     Node("rear-lockup", "Rear Lock-up", "ring-rear",
          "rear lock-up, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x80) != 0", rear_lockup),
+         + f" && ({f(A, 'grapple_flags')} & 0x80) != 0", rear_lockup),
     Node("rear-lockup-strong", "Rear Lock-up Strong", "ring-rear",
          "rear strong lock-up, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x80) != 0 && ({f(A, 'flags78')} & 0x04) != 0",
+         + f" && ({f(A, 'grapple_flags')} & 0x80) != 0 && ({f(A, 'grapple_flags')} & 0x04) != 0",
          rear_lockup_strong),
     Node("corner-lockup", "Corner Lock-up", "ring-corner",
          "corner lock-up on a slumped P2, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x100) != 0", corner_lockup),
+         + f" && ({f(A, 'grapple_flags')} & 0x100) != 0", corner_lockup),
     Node("corner-lockup-strong", "Corner Lock-up Strong", "ring-corner",
          "strong corner lock-up on a slumped P2, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x100) != 0 && ({f(A, 'flags78')} & 0x04) != 0",
+         + f" && ({f(A, 'grapple_flags')} & 0x100) != 0 && ({f(A, 'grapple_flags')} & 0x04) != 0",
          corner_lockup_strong),
     Node("corner-hang", "Corner Hang", "corner-lockup",
          "P2 held upside down in the corner, P1 standing in reach",

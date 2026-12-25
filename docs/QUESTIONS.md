@@ -54,7 +54,7 @@ Graphics questions; they belong with the model and arena work.
 
 ### From pairing with Revenge
 
-- Wrestler fields with one vote or none: `slot_d` (+0x342), `move_num` (+0x372), `counter_bits` (+0x30,
+- Wrestler fields with one vote or none: `third_slot` (+0x342), `move_num` (+0x372), `counter_bits` (+0x30,
   by its use only). AiBlock words +0x00, +0x0A, +0x0E, +0x26, +0x3E: what are they?
 - 16 function pairs with Revenge are still `guess` (14 in `symbols/from_revenge.toml`, 2 in
   `bulk.toml`): hand-check them.
@@ -86,7 +86,7 @@ Graphics questions; they belong with the model and arena work.
 - What writes the per-slot CPU level (0-2, `0x8007E2A8`) that `ai_state_init` copies into the AI block and that indexes
   the skill table {150, 450, 800} at `0x800E3370`: a menu, probably. (`ai.md`)
 - From pairing with No Mercy: whether +0x16 is one counter for No Mercy's
-  `count_timer` and `aux_timer`; how No Mercy's `flags80`, `location`, `flags88`, `flags8a` and
+  `count_timer` and `aux_timer`; how No Mercy's `action_flags`, `location`, `update_flags`, `pose_flags` and
   `end_flags` bits map into `flags_hi` / `flags_lo`; the joint array's start.
 - Arenas: how the untextured turnbuckle pads (mesh 755) are coloured, the objects loaded by
   `0x80011BB4` from `0x80036D18`, and the transforms of the shared stands at `0x80036750`. (`arena.md`)
@@ -119,10 +119,14 @@ symbol entry's `validated` key.
 - 118 animations that state handlers start with a constant id have no tag in `anim_tags.json` (of 216
   such ids). Tags are the one check on a state's name that does not come from reading the code. The
   per-state list is in the "f." section of `static_checks.py --detail`.
+- **Fields nothing found reads** (2026-12-24): `WrestlerAttrs` +0x3E (the editor's choice 41, 0 for every wrestler),
+  `MoveRecord` +0x19 / +0x1A, `AnimPlayer` +0x0B. (`damage_and_spirit.md`)
+- **`ai_decide_vs_lying`, `_b`, `_c` and the `vs_lying` modes** (all three later games) handle a dazed opponent on its
+  feet, situations 16 / 19 / 22 / 23, not a lying one. Rename them, `ai_decide_vs_dazed`? (`ai.md`)
 
 ### Needs RAM or a recording
 
-- The running corner grab came out a corner one (flags78 0x140) only when A went in while the slumped
+- The running corner grab came out a corner one (grapple_flags 0x140) only when A went in while the slumped
   opponent was still in 0x18 step 1, the opposite of what `grapple_start_pair` reads (frame_flags
   0x02 / 0x04, steps 4-5). Watch the defender's frame_flags (+0xEC) and state step on the frame 0x50
   step 8 resolves. (`grapples.md`)
@@ -139,8 +143,8 @@ symbol entry's `validated` key.
 - The cage win: neither setter of 0xC4 tests the meter, so by the code SPECIAL shortens the mash
   rather than being required, which differs from what Andrew saw. A win from the top without SPECIAL
   would settle it. (`match_rules.md`)
-- First blood (rule 0x1000) and the guest referee's C-left calls have not been seen in a recording.
-  (`match_rules.md`)
+- The guest referee's DQ call for a foul, its pin count (0xA6), its place at a hold (0xA7) and its count-out (0xA8)
+  have not been seen in a recording. (`match_rules.md`)
 - A hold near the ropes: rope breaks and `ground_hold_crawl` are read but not seen; the holder's stick
   blocking the give-up (state_flags 0x100) is code only; no recording has run `recover_tick_ground`.
   (`pins_and_holds.md`)
@@ -153,7 +157,7 @@ symbol entry's `validated` key.
   presses A (0x80106D44), so the name looks wrong. Which move it is for would settle a better one. (`ai.md`)
 - The count-out's 2 / 3 / 4-second rhythm has not been checked field by field. (`match_rules.md`)
 - Read but not exercised: the 0x79 grapple-pair branch (0x44 / 0x48 / 0x4A), the pin pair at the end
-  of a dive (0x44 / 0x45 step 3), a 0x79 dive onto an object (`object_set_motion`), 0x39's reversal
+  of a dive (0x44 / 0x45 step 3), 0x39's reversal
   (chance_roll kind 11) and its 0x55 path, `effect_group_show`.
 
 ### Differences seen against the earlier trace recordings
@@ -164,9 +168,8 @@ would show whether each still stands.
 - A submission hold, defender in 0x49 step 1: region[3] dropped from 46.6 to 0.5 in the recording
   with no health change. The decomp does not do it, and the only writers found are the array's setup,
   `region_add` and 0x49's own step 2.
-- A held ladder's probe points (object model +0x2C on) differed on a few frames while every wrestler
-  record matched; probably the render tree (`g_model_nodes`) being stale, but not ruled out as a real
-  difference. A held object's model record lagged the recording by one frame in two CPU matches.
+- A held object's model record lagged the recording by one frame in two CPU matches. (It matches on every
+  frame of the 2026-12-24 ladder replays, two players, no CPU.)
 - The wrestler model poses differed on 11 of 1,014 frames of one recording with every wrestler record
   identical: something in the animation posing (`nm_model.cpp`).
 
@@ -175,10 +178,8 @@ would show whether each still stands.
 - World Tour and Revenge update order: `games/nomercy/docs/README.md` ("A different engine") and
   `frame_loop.md` say those two games update wrestlers in a fixed order, but `wt_wrestler.cpp` and
   `rv_wrestler.cpp` rotate the starting slot each frame like the other three. Correct the two pages.
-- `location` bits: 0x10 (ladder top, states 0xAF / 0xB0), and what 0x800 / 0x1000 do in the collision
+- `location` bits: what 0x800 / 0x1000 do in the collision
   code (both are per-frame bits that the tag and the whip / shove / chain states set again each frame).
-- Flag words `flags80`-`flags8e`, `flags_e9`-`flags_f7`: the remaining bit meanings from the setters
-  and the tests (`sym.py --game nomercy field Wrestler.flags8a`).
 - `zone_info` (+0x348): the ring-zone data (forced weapon at +8, place flags at +0x26 / +0x28), layout
   not fully named.
 - The move record's bytes +0x19-0x1A have values in file 495 but no reader in the match
@@ -198,7 +199,7 @@ would show whether each still stands.
 - The camera draws `rng_main` outside the match logic (seen as a camera cut on a move's first frame).
   Which camera function draws it, and does anything in the match logic read the state after it?
 - `wrestler_move_anim`'s second argument in 0x1B step 0 (a weapon held) is whatever a1 held, only read
-  when the weapon sets none of flags_ef 0x02-0x20. Is that reachable?
+  when the weapon sets none of weapon_flags 0x02-0x20. Is that reachable?
 - The tag help time option (0x800AA04E) is not read yet. (`match_rules.md`)
 - Wrestler models: appearance bytes 57 and 60 are not read by `appearance_build` (60 differs per
   wrestler); what draws the extra textures in record slots 25-27 (`appearance_colours`, model buffer
@@ -210,7 +211,7 @@ would show whether each still stands.
 From `py tools/decomp/static_checks.py --detail` (binary against decomp against symbol files).
 
 - **`reversal_check` (`0x800ED518`) returns a value.** All 3 callers branch on v0; the proto says void
-  and the decomp tests `o->flags_f0 & 2` after it instead. Check the return is exactly that flag on
+  and the decomp tests `o->reversal_flags & 2` after it instead. Check the return is exactly that flag on
   every path. Also `vec_from_s16` (`0x8012EC5C`, v0 read after 12 of 26 calls) and `sfx_play`
   (`0x800173C0`, 6 of 30). (`bulk.toml`)
 - **Wrappers the decomp inlined.** `double_team_slide` calls `keep_in_bounds_masked` (`0x8012C9F4`) in

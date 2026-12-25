@@ -18,7 +18,7 @@ Virtual Pro Wrestling 2: Oudou Keishou (Japan). Match overlay ovl_d (text 0x800E
 | Wrestler states named | 179 of 179 table entries |
 | CPU AI modes named | 136 of 136 table entries |
 | Globals named (`[[data]]`) | 322 |
-| Enums (`[[enum]]`) | 56 |
+| Enums (`[[enum]]`) | 57 |
 | C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 67 / 1072 / 213 |
 | Pages in docs/ | 2 |
 

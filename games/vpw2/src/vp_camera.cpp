@@ -309,8 +309,8 @@ s32 fade_out_step(s32 r, s32 g, s32 b) {
 }
 
 // N64 0x800FB68C: the camera's class of a slot by its state: 2 in a pin from a move (0x4D), 16 in a running shoulder
-// block (0x07) with flags8c 0x10, 1 in a grapple move (0x58) with flags78 0x04, 4 countering a strike (0x6D), else 0.
-// No Mercy: camera_state_class (0x800ED844). No difference found.
+// block (0x07) with misc_flags 0x10, 1 in a grapple move (0x58) with grapple_flags 0x04, 4 countering a strike (0x6D),
+// else 0. No Mercy: camera_state_class (0x800ED844). No difference found.
 s32 camera_state_class(s32 slot) {
     // The original does not check the slot.
     if ((u32)slot >= 4)
@@ -323,10 +323,10 @@ s32 camera_state_class(s32 slot) {
         camera_class = 2;
     } else if (current < 78) {
         // 0x07: running shoulder block
-        if (current == state::RunningShoulderBlock && (w->flags8c & flags8c::RunStrikeCamera))
+        if (current == state::RunningShoulderBlock && (w->misc_flags & misc_flags::RunStrikeCamera))
             camera_class = 16;
     } else if (current == state::MoveAttacker) {  // 0x58: grapple move, attacker (No Mercy 0x55 MoveAttacker)
-        if (w->flags78 & flags78::Strong)
+        if (w->grapple_flags & grapple_flags::Strong)
             camera_class = 1;
     } else if (current == state::StrikeCounterAttacker) {
         // 0x6D: countering a strike (No Mercy 0x64 StrikeCounterAttacker)

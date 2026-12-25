@@ -41,7 +41,7 @@ extern AiBlock g_ai_blocks[4];
 extern Wrestler *g_cur_wrestler;  // N64 0x800F1680 / 0x800F1670 (g_cur_wrestler / g_cur_wrestler2)
 extern Wrestler *g_cur_opponent;  // N64 0x800F1684 / 0x800F1674 (g_cur_opponent / 2): the record of g_cur_opp_slot
 extern Wrestler *g_cur_rec_c;     // N64 0x800F1688 / 0x800F1678 (g_cur_partner / 2): the record of +0x341 pair_other
-extern Wrestler *g_cur_rec_d;     // N64 0x800F168C / 0x800F167C (g_cur_other / 2): the record of +0x342 slot_d
+extern Wrestler *g_cur_rec_d;     // N64 0x800F168C / 0x800F167C (g_cur_other / 2): the record of +0x342 third_slot
 extern s8 g_cur_slot;             // N64 0x800F1698 (g_cur_index)
 extern s8 g_cur_opp_slot;         // N64 0x800F16B0 (g_opp_index)
 extern s8 g_cur_far;              // N64 0x800F16B1 (g_input_far): the stick pushed past 41, or set by the AI

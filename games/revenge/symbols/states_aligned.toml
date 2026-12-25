@@ -268,7 +268,7 @@ notes = "Renamed from state_4E_move_walk_defender_body (2026-12-10): checked aga
 [[func]]
 addr = 0x800DD6B4
 name = "state_63_running_move_off_the_side_body"
-desc = "Body of state 0x63: a dive from the ring over the ropes onto an opponent on the floor (move 218, or 219 with flags86 bit 0), or with the taunt input and trait 0x80000000 move 220 instead; hit test by special_move_kind; a miss hurts w, a hit ends in settle 0x2B."
+desc = "Body of state 0x63: a dive from the ring over the ropes onto an opponent on the floor (move 218, or 219 with run_flags bit 0), or with the taunt input and trait 0x80000000 move 220 instead; hit test by special_move_kind; a miss hurts w, a hit ends in settle 0x2B."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013BB78, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 proto = "void state_63_running_move_off_the_side_body()"
@@ -369,7 +369,7 @@ notes = "Renamed from state_82_body (2026-12-10): checked against this game's co
 [[func]]
 addr = 0x800C2368
 name = "state_86_run_off_or_onto_edge_body"
-desc = "Body of state 0x86: rolls under the ropes, out of the ring (from flags_lo 0x40, anim 3708) or into it (from the floor, anim 3709), or to/from the apron with a scripted pair placement (flags86 0x8000, anims 3710 / 3713); turns into the move over six frames, then settles at the animation's end."
+desc = "Body of state 0x86: rolls under the ropes, out of the ring (from flags_lo 0x40, anim 3708) or into it (from the floor, anim 3709), or to/from the apron with a scripted pair placement (run_flags 0x8000, anims 3710 / 3713); turns into the move over six frames, then settles at the animation's end."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011FDE8, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 proto = "void state_86_run_off_or_onto_edge_body()"
@@ -381,7 +381,7 @@ notes = "Renamed from state_86_intro_pose_body (2026-12-10): checked against thi
 [[func]]
 addr = 0x800D1F50
 name = "state_8B_running_grapple_attacker_body"
-desc = "Body of state 0x8B, the attacker of the running grapple: lock-up setup, move 0x58 (0x59 with flags78 0x40), the turn into place, then the move and its hit; releases and settles (0x2B) unless move_chain_check."
+desc = "Body of state 0x8B, the attacker of the running grapple: lock-up setup, move 0x58 (0x59 with grapple_flags 0x40), the turn into place, then the move and its hit; releases and settles (0x2B) unless move_chain_check."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80129F04, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 proto = "void state_8B_running_grapple_attacker_body()"

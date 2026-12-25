@@ -1,0 +1,10 @@
+dj-segment 1
+id: aafd4a6f-f292-410c-9beb-872283051170
+parent: ecbec1ce-ef39-467b-acc8-2681d7b5872e
+frames: 152
+title: Guest Referee First Blood
+tags: match-start
+nm-config: Guest Referee; Single; First Blood (Bloodshed) rules; menu P1 referee The Rock, P2 wrestler The Rock, P3 wrestler Steve Austin; ring arena default. The P3-referee case remaps the three pads to P1 attacker, P2 victim, P3 referee.
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x15a054) != 0 && (u32(RAM:0xa9950) & 0x1800) == 0x1800
+---
+151 [EVENT] Every wrestler in control

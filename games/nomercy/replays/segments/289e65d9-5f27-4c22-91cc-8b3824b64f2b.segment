@@ -1,0 +1,14 @@
+dj-segment 1
+id: 289e65d9-5f27-4c22-91cc-8b3824b64f2b
+parent: cf5328aa-06fd-4d37-8306-cbd0c15c8f51
+frames: 62
+title: Jump Off Ladder
+tags: gameplay ladder jump off
+nm-case: ladder-jump-off
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0xB1
+---
+0 [EVENT] Jump Off Ladder
+8 P1 JOYPAD DOWN 1
+8 P1 ANALOG RIGHT Y -32767
+18 P1 ANALOG RIGHT Y 0
+18 P1 JOYPAD DOWN 0

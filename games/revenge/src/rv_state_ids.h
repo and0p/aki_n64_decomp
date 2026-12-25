@@ -32,7 +32,7 @@ enum Id : s32 {
     IrishWhipAttacker = 0x0B,
     /// 0x0C, state_0C_irish_whip_runner. Irish whip, the one whipped into a run.
     IrishWhipRunner = 0x0C,
-    /// 0x0D, state_0D_ropes_lockup_push_from_ring_attacker. C-down in a lock-up across the ropes, attacker in the ring and defender on the apron (flags78 0x100; dir from the opponent's ring_zone, 4319).
+    /// 0x0D, state_0D_ropes_lockup_push_from_ring_attacker. C-down in a lock-up across the ropes, attacker in the ring and defender on the apron (grapple_flags 0x100; dir from the opponent's ring_zone, 4319).
     RopesLockupPushFromRingAttacker = 0x0D,
     /// 0x0E, state_0E_ropes_lockup_push_from_ring_defender. Defender of 0x0D: on the apron, pushed along the ropes.
     RopesLockupPushFromRingDefender = 0x0E,
@@ -148,7 +148,7 @@ enum Id : s32 {
     LockupAttacker = 0x45,
     /// 0x46, state_46_lockup_defender. The lock-up, defender's side.
     LockupDefender = 0x46,
-    /// 0x47, state_47_lockup_struggle_attacker. The lock-up mash contest between two strong grapplers (flags78 0x40000): press counts pick whose move 132 lands.
+    /// 0x47, state_47_lockup_struggle_attacker. The lock-up mash contest between two strong grapplers (grapple_flags 0x40000): press counts pick whose move 132 lands.
     LockupStruggleAttacker = 0x47,
     /// 0x48, state_48_lockup_struggle_defender. The other side of the lock-up mash contest (paired with 0x47).
     LockupStruggleDefender = 0x48,
@@ -164,7 +164,7 @@ enum Id : s32 {
     MoveFollowUpWalkAttacker = 0x4D,
     /// 0x4E, state_4E_move_follow_up_defender. Carried by the opponent in a move with a follow-up.
     MoveFollowUpDefender = 0x4E,
-    /// 0x4F, state_4F_catch_whipped_runner_attacker. Catching a whipped runner with a move (flags78 0x04 pair).
+    /// 0x4F, state_4F_catch_whipped_runner_attacker. Catching a whipped runner with a move (grapple_flags 0x04 pair).
     CatchWhippedRunnerAttacker = 0x4F,
     /// 0x50, state_50_catch_whipped_runner_defender. The whipped runner caught by a move.
     CatchWhippedRunnerDefender = 0x50,
@@ -248,7 +248,7 @@ enum Id : s32 {
     DoubleTeamPartner = 0x77,
     /// 0x78, state_78_double_team_victim. The one taking a double-team move from 0x76 / 0x77 (set by double_team_grapple_start).
     DoubleTeamVictim = 0x78,
-    /// 0x79, state_79_grapple_from_floor_attacker. Attacker on the floor grappling an opponent in the ring (grapple_start_pair, flags78 0x20000); also a strike-counter outcome.
+    /// 0x79, state_79_grapple_from_floor_attacker. Attacker on the floor grappling an opponent in the ring (grapple_start_pair, grapple_flags 0x20000); also a strike-counter outcome.
     GrappleFromFloorAttacker = 0x79,
     /// 0x7A, state_7A_grapple_from_floor_defender. In the ring, grappled by an attacker on the floor (pair of 0x79).
     GrappleFromFloorDefender = 0x7A,
@@ -276,7 +276,7 @@ enum Id : s32 {
     RollToRingSide = 0x85,
     /// 0x86, state_86_run_off_or_onto_edge. A run carried over the ring edge, either way: ring to apron / floor (3710 / 3708) or floor to apron / into the ring (3713 / 3709); set from the run's exit check.
     RunOffOrOntoEdge = 0x86,
-    /// 0x87, state_87_grapple_from_floor_to_apron_attacker. Attacker on the floor grappling an opponent on the apron (grapple_start_pair, flags78 0x10000).
+    /// 0x87, state_87_grapple_from_floor_to_apron_attacker. Attacker on the floor grappling an opponent on the apron (grapple_start_pair, grapple_flags 0x10000).
     GrappleFromFloorToApronAttacker = 0x87,
     /// 0x88, state_88_grapple_from_floor_to_apron_defender. On the apron, grappled by an attacker on the floor (pair of 0x87).
     GrappleFromFloorToApronDefender = 0x88,
@@ -284,7 +284,7 @@ enum Id : s32 {
     LeapOverDownedOpponent = 0x89,
     /// 0x8A, state_8A_running_leap_over_downed_opponent. A runner jumping over a downed wrestler in its path (run_target_downed 1; animation 3707); back to running with C-down held. Renamed 2026-12-20 from SideStepRunner.
     RunningLeapOverDownedOpponent = 0x8A,
-    /// 0x8B, state_8B_running_grapple_attacker. The grapple a running attacker starts (grapple_start_pair, flags78 0x20 with none of 0x40384): moves 0x58 / 0x59.
+    /// 0x8B, state_8B_running_grapple_attacker. The grapple a running attacker starts (grapple_start_pair, grapple_flags 0x20 with none of 0x40384): moves 0x58 / 0x59.
     RunningGrappleAttacker = 0x8B,
     /// 0x8C, state_8C_running_grapple_defender. Taken by a running grapple (pair of 0x8B).
     RunningGrappleDefender = 0x8C,

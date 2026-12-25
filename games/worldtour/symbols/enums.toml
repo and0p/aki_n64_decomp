@@ -723,7 +723,7 @@ basis = "state_3B_crouch_after_get_up_body sets it on input_stir (A or L) or cov
 name = "GetUpDazed"
 value = 0x2000000
 desc = "Rolled on a knockdown (chance_roll kind 8, not once the winner is decided): the wrestler does not wait lying but gets up at once (3052, 3053 face down; both end in pose 3) into Dazed (0x29), where the time down counts on."
-basis = "state_28_lying_down step 0 sets it (wt_down.cpp), step 2 tests it and clears it (wt_down.cpp '&= 0xFDFFFFFF; // the dazed get-up flag off'). Revenge keeps this in state_counter 0x01, not flags_hi; named from what the code does."
+basis = "state_28_lying_down step 0 sets it (wt_down.cpp), step 2 tests it and clears it (wt_down.cpp '&= 0xFDFFFFFF; // the dazed get-up flag off'). Revenge keeps this in scratch_flags 0x01, not flags_hi; named from what the code does."
 
 [[enum]]
 namespace = "flags_lo"
@@ -924,28 +924,28 @@ desc = "Has started bleeding: blood is drawn on it (blood_apply), health regains
 basis = "match_init_wrestlers in wt_frame.cpp (results + 6 & 0x1), wt_strike.cpp (state_26_bleeding_stagger with blood_apply), wt_stand.cpp, match_tick in wt_frame.cpp, state_36_ground_hold_defender_body in wt_hold.cpp, apply_damage and move_aftermath_check in wt_strike.cpp, state_00_pre_bell_body in wt_stand.cpp; match_state.md snapshot 9 (BLEEDING 0x40000000). Revenge flags_hi Bled (0x4): same meaning, in the other word here."
 
 [[enum]]
-namespace = "flags78"
+namespace = "grapple_flags"
 kind = "bits"
 type = "u32"
-desc = "Wrestler.flags78 (+0x24, u32; Revenge +0x2C, No Mercy +0x78): grapple and situation bits of the current grapple, cleared and set by the attempt (state_3D_grapple_attempt_body), grapple_attempt_start_anim, grapple_attempt_resolve and grapple_lock and copied to the defender; also the whip, double-team, floor-grapple, lock-up-struggle and strike-combo kinds. Same bit set as Revenge minus FromCrouch / Running / CatchInPlace, packed lower: from Rear up the bits sit at other places (Rear 0x8, Lockup 0x80, FromApron 0x2000, ...)."
+desc = "Wrestler.grapple_flags (+0x24, u32; Revenge +0x2C, No Mercy +0x78): grapple and situation bits of the current grapple, cleared and set by the attempt (state_3D_grapple_attempt_body), grapple_attempt_start_anim, grapple_attempt_resolve and grapple_lock and copied to the defender; also the whip, double-team, floor-grapple, lock-up-struggle and strike-combo kinds. Same bit set as Revenge minus FromCrouch / Running / CatchInPlace, packed lower: from Rear up the bits sit at other places (Rear 0x8, Lockup 0x80, FromApron 0x2000, ...)."
 
 [[enum.value]]
 name = "FinisherMode"
 value = 0x1
 desc = "the grappler had SPECIAL (flags_lo 0x1000) when the attempt began"
-basis = "state_3D_grapple_attempt step 1: flags78 = 0, |= 1 on flags_lo 0x1000 (wt_grapple.cpp); strike combo 9 hits vs 6 (state_44_strike_exchange_attacker_body in wt_grapple.cpp); FinisherCalled only with it (strike_combo_input in wt_grapple.cpp, strike_combo_next_move in wt_strike.cpp, grapple_timer in wt_ladder.cpp); A+B finish; the whip drops WhipTrip / WhipResisted with it against an opponent without flags_lo 0x1000 (state_0A_irish_whip_attacker_body in wt_grapple.cpp); AI flags78 1 (ai_mode_14_lockup_choose in wt_ai.cpp); Revenge FinisherMode (0x1, same place)"
+basis = "state_3D_grapple_attempt step 1: grapple_flags = 0, |= 1 on flags_lo 0x1000 (wt_grapple.cpp); strike combo 9 hits vs 6 (state_44_strike_exchange_attacker_body in wt_grapple.cpp); FinisherCalled only with it (strike_combo_input in wt_grapple.cpp, strike_combo_next_move in wt_strike.cpp, grapple_timer in wt_ladder.cpp); A+B finish; the whip drops WhipTrip / WhipResisted with it against an opponent without flags_lo 0x1000 (state_0A_irish_whip_attacker_body in wt_grapple.cpp); AI grapple_flags 1 (ai_mode_14_lockup_choose in wt_ai.cpp); Revenge FinisherMode (0x1, same place)"
 
 [[enum.value]]
 name = "Strong"
 value = 0x2
 desc = "strong grapple (A held 8 frames in the attempt)"
-basis = "state_3D_grapple_attempt step 2 |= 2 after 8 held frames (wt_grapple.cpp); 2933 vs 2932, runner-catch move +2; lock-up timer 90 vs 60 (move_chain_check and grapple_lock_attacker in wt_grapple.cpp); double-team moves 108 / 110; rear grapple tables; grapple reversal def->flags78 = 2; dropped from the defender's copy and on an apron grapple; Revenge Strong (0x2, same place)"
+basis = "state_3D_grapple_attempt step 2 |= 2 after 8 held frames (wt_grapple.cpp); 2933 vs 2932, runner-catch move +2; lock-up timer 90 vs 60 (move_chain_check and grapple_lock_attacker in wt_grapple.cpp); double-team moves 108 / 110; rear grapple tables; grapple reversal def->grapple_flags = 2; dropped from the defender's copy and on an apron grapple; Revenge Strong (0x2, same place)"
 
 [[enum.value]]
 name = "Grab"
 value = 0x4
 desc = "a grab of a running (whipped / rebounding) opponent rather than a reach"
-basis = "grapple_attempt_start_anim |= 4 on an opponent with flags_lo 0x4000 and flags86 0x120, moves 78-81 (wt_grapple.cpp); grapple_attempt_resolve to the catch-runner pair 0x48 / 0x49 (wt_grapple.cpp); grapple_attempt_target's 90-unit window (wt_ai.cpp); hit_candidates kind 0 needs a running target (wt_strike.cpp); lock-up struggle refused with it (grapple_attempt_resolve in wt_grapple.cpp); Revenge Grab (0x4, same place)"
+basis = "grapple_attempt_start_anim |= 4 on an opponent with flags_lo 0x4000 and run_flags 0x120, moves 78-81 (wt_grapple.cpp); grapple_attempt_resolve to the catch-runner pair 0x48 / 0x49 (wt_grapple.cpp); grapple_attempt_target's 90-unit window (wt_ai.cpp); hit_candidates kind 0 needs a running target (wt_strike.cpp); lock-up struggle refused with it (grapple_attempt_resolve in wt_grapple.cpp); Revenge Grab (0x4, same place)"
 
 [[enum.value]]
 name = "Rear"
@@ -975,13 +975,13 @@ basis = "grapple_lock |= 0x40 and drops Strong (grapple_lock in wt_grapple.cpp);
 name = "AcrossRopes"
 value = 0x60
 desc = "group: across the ropes, either wrestler on the apron"
-basis = "tested whole: lockup_input (att->flags78 & 0x60) (grapple_choose_move in wt_grapple.cpp), the C-down move refused with it, the 60-frame apron lock-up timer; Revenge AcrossRopes (0x300 there)"
+basis = "tested whole: lockup_input (att->grapple_flags & 0x60) (grapple_choose_move in wt_grapple.cpp), the C-down move refused with it, the 60-frame apron lock-up timer; Revenge AcrossRopes (0x300 there)"
 
 [[enum.value]]
 name = "Lockup"
 value = 0x80
 desc = "the normal standing lock-up"
-basis = "grapple_lock sets it when none of 0x10074 (LockupStruggle | AttackerOnApron | DefenderOnApron | CornerSlumped | Grab) is set (grapple_lock in wt_grapple.cpp; Revenge's 0x40384 mask); grapple_defender_anim / attacker pose (wt_grapple.cpp, grapple_anim_attacker in wt_grapple.cpp); lockup_input's standing tables need it and its reversal; double_team_check needs it on the victim (wt_grapple.cpp); FinisherCalled with Lockup | FinisherMode on in_byte (grapple_timer in wt_ladder.cpp); kept by &= 0x40082 (state_3E_lockup_attacker_body in wt_grapple.cpp); Revenge Lockup (0x400 there)"
+basis = "grapple_lock sets it when none of 0x10074 (LockupStruggle | AttackerOnApron | DefenderOnApron | CornerSlumped | Grab) is set (grapple_lock in wt_grapple.cpp; Revenge's 0x40384 mask); grapple_defender_anim / attacker pose (wt_grapple.cpp, grapple_anim_attacker in wt_grapple.cpp); lockup_input's standing tables need it and its reversal; double_team_check needs it on the victim (wt_grapple.cpp); FinisherCalled with Lockup | FinisherMode on stick_pushed (grapple_timer in wt_ladder.cpp); kept by &= 0x40082 (state_3E_lockup_attacker_body in wt_grapple.cpp); Revenge Lockup (0x400 there)"
 
 [[enum.value]]
 name = "DoubleTeamFront"
@@ -1011,7 +1011,7 @@ basis = "double_team_start gives a 0x800 when angle_diff(a->facing, b->facing) <
 name = "DoubleTeamSide0"
 value = 0x1000
 desc = "double-team attacker on the other side (part 0)"
-basis = "double_team_start gives it to the other attacker (wt_grapple.cpp); kept by b->flags78 &= 0x1808; no reader in the decompiled code; Revenge DoubleTeamSide0 (0x8000 there)"
+basis = "double_team_start gives it to the other attacker (wt_grapple.cpp); kept by b->grapple_flags &= 0x1808; no reader in the decompiled code; Revenge DoubleTeamSide0 (0x8000 there)"
 
 [[enum.value]]
 name = "FromApron"
@@ -1052,8 +1052,8 @@ basis = "grapple_attempt_resolve |= 0x40000 then grapple_lock (wt_grapple.cpp); 
 [[enum.value]]
 name = "FinisherCalled"
 value = 0x80000
-desc = "the finisher / special was called (in_byte with FinisherMode)"
-basis = "lockup break with Lockup | FinisherMode and in_byte (grapple_timer in wt_ladder.cpp); strike_combo_input with FinisherMode and far (wt_grapple.cpp); strike_combo_next_move picks move 58 with it (wt_strike.cpp); Revenge FinisherCalled (0x200000 there)"
+desc = "the finisher / special was called (stick_pushed with FinisherMode)"
+basis = "lockup break with Lockup | FinisherMode and stick_pushed (grapple_timer in wt_ladder.cpp); strike_combo_input with FinisherMode and far (wt_grapple.cpp); strike_combo_next_move picks move 58 with it (wt_strike.cpp); Revenge FinisherCalled (0x200000 there)"
 
 [[enum.value]]
 name = "ExchangeLastBlow"
@@ -1112,25 +1112,25 @@ basis = "block_counter move 124 -> 0x8; state_51_strike_counter_attacker move 14
 [[enum.value]]
 name = "RunningStrike125"
 value = 0x10
-desc = "move 125, the running strike (state 7 with flags86 0x4), countered by 142"
-basis = "block_counter move 125 -> 0x10; state_51_strike_counter_attacker move 142; next_slot 142 -> 16; state_07_running_shoulder_block step 0 move 125 with flags86 0x4 (wt_strike.cpp); counterpart of Revenge RunningStrike161"
+desc = "move 125, the running strike (state 7 with run_flags 0x4), countered by 142"
+basis = "block_counter move 125 -> 0x10; state_51_strike_counter_attacker move 142; next_slot 142 -> 16; state_07_running_shoulder_block step 0 move 125 with run_flags 0x4 (wt_strike.cpp); counterpart of Revenge RunningStrike161"
 
 [[enum.value]]
 name = "RunningStrike126"
 value = 0x20
-desc = "move 126, the running strike (state 7 without flags86 0x4), countered by 143"
+desc = "move 126, the running strike (state 7 without run_flags 0x4), countered by 143"
 basis = "block_counter move 126 -> 0x20; state_51_strike_counter_attacker move 143; next_slot 143 -> 32; state_07_running_shoulder_block step 0 move 126 (wt_strike.cpp); counterpart of Revenge RunningStrike163"
 
 [[enum.value]]
 name = "RunningStrike128"
 value = 0x40
-desc = "move 128, the running strike at a runner headed into the corner (flags86 0x28) or an opponent slumped in the corner (0x13), countered by 144"
+desc = "move 128, the running strike at a runner headed into the corner (run_flags 0x28) or an opponent slumped in the corner (0x13), countered by 144"
 basis = "block_counter move 128 -> 0x40; state_51_strike_counter_attacker move 144; next_slot 144 -> 64; state_07_running_shoulder_block step 0 move 128 (wt_strike.cpp); counterpart of Revenge RunningStrike165"
 
 [[enum.value]]
 name = "ApronStrike131"
 value = 0x80
-desc = "move 131, the apron strike down at an opponent on the floor (state 0x1B): countered by the grab from the floor (0x6B / 0x6C, flags78 CounterGrab | FloorToApron)"
+desc = "move 131, the apron strike down at an opponent on the floor (state 0x1B): countered by the grab from the floor (0x6B / 0x6C, grapple_flags CounterGrab | FloorToApron)"
 basis = "block_counter move 131 -> 0x80 and the test at wt_strike.cpp; state_1A_apron_strike_into_ring body move 131 for 0x1B (wt_strike.cpp); not among state_51_strike_counter_attacker's tests; counterpart of Revenge ApronStrike182"
 
 [[enum.value]]
@@ -1152,124 +1152,124 @@ desc = "group: the strikes countered with the opponent's slot (123..128 -> 140..
 basis = "tested whole: state_51_strike_counter_attacker (counters & 0x17C) picks the opponent's slot (wt_counter.cpp); block_counter's stat count only without it (wt_strike.cpp); Revenge StrikeBack (0x1BE there, which includes move 6's bit; World Tour's 0x17C leaves StrongStrike6 0x200 out)"
 
 [[enum]]
-namespace = "flags86"
+namespace = "run_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags86 (+0x20, u16; Revenge +0x28, No Mercy +0x86): the run's kind and direction (run_start sets it fresh; the whip set-up stores 0x22), the whip / hop-over / rope-reversal state and the whip-into-corner reversal try. Revenge's layout from 0x40 up moves down: no StrongWhip, AfterHop 0x40, Hopping 0x80, RopeReversal 0x100, CornerReversalTried 0x200 (set on every try, as VPW2), CornerTurnReversal 0x400, CornerStrikeReversal 0x800. No DuckKind2, StartAtRopes or RunToApron here."
+desc = "Wrestler.run_flags (+0x20, u16; Revenge +0x28, No Mercy +0x86): the run's kind and direction (run_start sets it fresh; the whip set-up stores 0x22), the whip / hop-over / rope-reversal state and the whip-into-corner reversal try. Revenge's layout from 0x40 up moves down: no StrongWhip, AfterHop 0x40, Hopping 0x80, RopeReversal 0x100, CornerReversalTried 0x200 (set on every try, as VPW2), CornerTurnReversal 0x400, CornerStrikeReversal 0x800. No DuckKind2, StartAtRopes or RunToApron here."
 
 [[enum.value]]
 name = "Directed"
 value = 0x1
 desc = "The run's direction was given (d-pad side or corner at the start, every relaunch off the ropes); clear on the auto run at the opponent and on a whip."
-basis = "run_start |= 0x9 (corner) / |= 0x3 (side) (wt_run.cpp); rope rebound step 2 |= 0x3 (state_04_running_rope_rebound in wt_run.cpp); tested: run_inputs at a side of the ring (flags86 & 0x1) && !(& 0x8) (wt_run.cpp), ai_mode_7_run_and_strike learnt reach +0x18 vs +0x10 (wt_ai.cpp). Revenge flags86::Directed 0x1"
+basis = "run_start |= 0x9 (corner) / |= 0x3 (side) (wt_run.cpp); rope rebound step 2 |= 0x3 (state_04_running_rope_rebound in wt_run.cpp); tested: run_inputs at a side of the ring (run_flags & 0x1) && !(& 0x8) (wt_run.cpp), ai_mode_7_run_and_strike learnt reach +0x18 vs +0x10 (wt_ai.cpp). Revenge run_flags::Directed 0x1"
 
 [[enum.value]]
 name = "ToSide"
 value = 0x2
 desc = "The run heads for a side (the ropes); a corner whip clears it for ToCorner."
-basis = "run_start |= 0x3 / |= 0x2 toward the opponent and on the apron (wt_run.cpp), side branch on (flags86 & 0x2); whip set-up flags86 = 34 (0x22, state_0A_irish_whip_attacker_body in wt_grapple.cpp), odd-direction whip &= ~0x2, |= 0x8; run_step side branch (wt_run.cpp), turned_into_wall !(& 0xA), run_start's (& 0x6) wall test. Revenge flags86::ToSide 0x2"
+basis = "run_start |= 0x3 / |= 0x2 toward the opponent and on the apron (wt_run.cpp), side branch on (run_flags & 0x2); whip set-up run_flags = 34 (0x22, state_0A_irish_whip_attacker_body in wt_grapple.cpp), odd-direction whip &= ~0x2, |= 0x8; run_step side branch (wt_run.cpp), turned_into_wall !(& 0xA), run_start's (& 0x6) wall test. Revenge run_flags::ToSide 0x2"
 
 [[enum.value]]
 name = "AtOpponent"
 value = 0x4
 desc = "The run started with no d-pad, toward the opponent."
-basis = "run_start |= 0x4 (wt_run.cpp) and its (flags86 & 0x4) branch; rope rebound relaunch &= ~0x24 (state_04_running_rope_rebound in wt_run.cpp); run_step (& 0x4) && !(& 0xA) (wt_run.cpp); state_07_running_shoulder_block running shoulder block move 125 vs 126 (wt_strike.cpp). Revenge flags86::AtOpponent 0x4"
+basis = "run_start |= 0x4 (wt_run.cpp) and its (run_flags & 0x4) branch; rope rebound relaunch &= ~0x24 (state_04_running_rope_rebound in wt_run.cpp); run_step (& 0x4) && !(& 0xA) (wt_run.cpp); state_07_running_shoulder_block running shoulder block move 125 vs 126 (wt_strike.cpp). Revenge run_flags::AtOpponent 0x4"
 
 [[enum.value]]
 name = "ToCorner"
 value = 0x8
 desc = "The run (or the whip) is headed into a ring corner (dir is the corner)."
-basis = "run_start |= 0x9 / |= 0x8 (wt_run.cpp), aim_at_corner on it (wt_walk.cpp); odd-direction whip |= 0x8 (state_0A_irish_whip_attacker_body in wt_grapple.cpp) and step 1 turn; run_step corner branches (wt_run.cpp); whip_run_inputs needs it (wt_run.cpp); move_walk_target blockers (wt_grapple.cpp); state_07_running_shoulder_block move 128 with 0x20 and 0x8 (wt_strike.cpp); ai situation (ai_situation in wt_ai.cpp); running at a corner keeps aiming (state_03_running in wt_run.cpp). Revenge flags86::ToCorner 0x8"
+basis = "run_start |= 0x9 / |= 0x8 (wt_run.cpp), aim_at_corner on it (wt_walk.cpp); odd-direction whip |= 0x8 (state_0A_irish_whip_attacker_body in wt_grapple.cpp) and step 1 turn; run_step corner branches (wt_run.cpp); whip_run_inputs needs it (wt_run.cpp); move_walk_target blockers (wt_grapple.cpp); state_07_running_shoulder_block move 128 with 0x20 and 0x8 (wt_strike.cpp); ai situation (ai_situation in wt_ai.cpp); running at a corner keeps aiming (state_03_running in wt_run.cpp). Revenge run_flags::ToCorner 0x8"
 
 [[enum.value]]
 name = "OutsideDiagonal"
 value = 0x10
 desc = "A diagonal d-pad run started on the floor: its angle comes from the corner-out angle table (0x800E7050)."
-basis = "run_start |= 0x10 on the floor with a diagonal (wt_run.cpp); run_step not-whipped wall: (flags86 & 0x10) -> the stop (wt_run.cpp). Revenge flags86::OutsideDiagonal 0x10"
+basis = "run_start |= 0x10 on the floor with a diagonal (wt_run.cpp); run_step not-whipped wall: (run_flags & 0x10) -> the stop (wt_run.cpp). Revenge run_flags::OutsideDiagonal 0x10"
 
 [[enum.value]]
 name = "Whipped"
 value = 0x20
 desc = "Running because of an Irish whip (also set by the hop-over's 0xE0)."
-basis = "whip set-up flags86 = 34 (state_0A_irish_whip_attacker_body in wt_grapple.cpp); state_19_runner_hop_over |= 0xE0 (wt_grapple.cpp); rope rebound stat 37 / counter roll / stop after 2 rebounds (state_04_running_rope_rebound in wt_run.cpp), relaunch &= ~0x24; run_inputs -> whip_run_inputs (wt_run.cpp), whip_run_inputs needs it (wt_run.cpp); run_step whipped branches (wt_run.cpp), (& 0x60) at a corner (wt_run.cpp); run_collide into the slumped wrestler (wt_run.cpp); runner catch (grapple_attempt_start_anim in wt_grapple.cpp, mask 0x120); stand catch (input_l in wt_stand.cpp); AI situation (ai_situation in wt_ai.cpp). Revenge flags86::Whipped 0x20"
+basis = "whip set-up run_flags = 34 (state_0A_irish_whip_attacker_body in wt_grapple.cpp); state_19_runner_hop_over |= 0xE0 (wt_grapple.cpp); rope rebound stat 37 / counter roll / stop after 2 rebounds (state_04_running_rope_rebound in wt_run.cpp), relaunch &= ~0x24; run_inputs -> whip_run_inputs (wt_run.cpp), whip_run_inputs needs it (wt_run.cpp); run_step whipped branches (wt_run.cpp), (& 0x60) at a corner (wt_run.cpp); run_collide into the slumped wrestler (wt_run.cpp); runner catch (grapple_attempt_start_anim in wt_grapple.cpp, mask 0x120); stand catch (input_l in wt_stand.cpp); AI situation (ai_situation in wt_ai.cpp). Revenge run_flags::Whipped 0x20"
 
 [[enum.value]]
 name = "AfterHop"
 value = 0x40
 desc = "Set by the hop over a ducking wrestler (state 0x19, with 0xE0) and kept into the run until the rope-rebound relaunch: no rope reversal, no corner reversal try, no ring side / barrier counter, treated like a whipped run at a corner, passes its pair_other."
-basis = "Only setter state_19_runner_hop_over |= 0xE0 (wt_grapple.cpp; 0x80 is cleared at the hop's end, 0x40 kept); rope rebound step 2 &= ~0x40 (state_04_running_rope_rebound in wt_run.cpp); tested: rebound counter !(& 0x140), run_step (& 0x60) (wt_run.cpp) and (0x40 && 0x80) (wt_run.cpp), run_collide pair_other (wt_run.cpp), whip_run_inputs refuses (wt_run.cpp), state_10_run_into_wall run into post / barrier !(& 0x40) (wt_run.cpp). Revenge flags86::AfterHop (0x80 there: set with Whipped and Hopping by state_1A_apron_strike_into_ring, cleared at the relaunch, tested with RopeReversal 0x480 at the rebound)"
+basis = "Only setter state_19_runner_hop_over |= 0xE0 (wt_grapple.cpp; 0x80 is cleared at the hop's end, 0x40 kept); rope rebound step 2 &= ~0x40 (state_04_running_rope_rebound in wt_run.cpp); tested: rebound counter !(& 0x140), run_step (& 0x60) (wt_run.cpp) and (0x40 && 0x80) (wt_run.cpp), run_collide pair_other (wt_run.cpp), whip_run_inputs refuses (wt_run.cpp), state_10_run_into_wall run into post / barrier !(& 0x40) (wt_run.cpp). Revenge run_flags::AfterHop (0x80 there: set with Whipped and Hopping by state_1A_apron_strike_into_ring, cleared at the relaunch, tested with RopeReversal 0x480 at the rebound)"
 
 [[enum.value]]
 name = "Hopping"
 value = 0x80
 desc = "During the hop-over itself (state 0x19); with AfterHop at the ropes it allows the knock over the top rope (0x56)."
-basis = "Set by state_19_runner_hop_over with 0xE0 (wt_grapple.cpp), cleared &= ~0x80 at the hop's end; run_step (flags86 & 0x40) && (flags86 & 0x80) -> hit_flags 0x800, 0x56 (wt_run.cpp). Revenge flags86::Hopping (0x100 there; Revenge's run_step tests AfterHop && Hopping the same way)"
+basis = "Set by state_19_runner_hop_over with 0xE0 (wt_grapple.cpp), cleared &= ~0x80 at the hop's end; run_step (run_flags & 0x40) && (run_flags & 0x80) -> hit_flags 0x800, 0x56 (wt_run.cpp). Revenge run_flags::Hopping (0x100 there; Revenge's run_step tests AfterHop && Hopping the same way)"
 
 [[enum.value]]
 name = "RopeReversal"
 value = 0x100
 desc = "The whipped runner reversed at the ropes with A (first 3 frames of the first rebound, chance_roll 3): the relaunch takes the normal run path, clearing Whipped."
-basis = "state_04_running_rope_rebound step 1 |= 0x100 for A after chance_roll(3) (wt_run.cpp); step 2 (& 0x20) && !(& 0x100); refuses a second try !(& 0x140); runner catch (o->flags86 & 0x120) (grapple_attempt_start_anim in wt_grapple.cpp). Revenge flags86::RopeReversal (0x400 there; its catch mask is 0x420)"
+basis = "state_04_running_rope_rebound step 1 |= 0x100 for A after chance_roll(3) (wt_run.cpp); step 2 (& 0x20) && !(& 0x100); refuses a second try !(& 0x140); runner catch (o->run_flags & 0x120) (grapple_attempt_start_anim in wt_grapple.cpp). Revenge run_flags::RopeReversal (0x400 there; its catch mask is 0x420)"
 
 [[enum.value]]
 name = "CornerReversalTried"
 value = 0x200
 desc = "The whipped runner's whip-into-corner reversal try (A / B / L / R 75-175 from the corner point) was used, won or lost: no second try."
-basis = "whip_run_inputs |= 0x200 after any try (wt_run.cpp) and refuses with it. Revenge flags86::CornerReversalTried (0x800 there, set only on a failed try); VPW2 CornerReversalTried 0x400 (set on any try, as here)"
+basis = "whip_run_inputs |= 0x200 after any try (wt_run.cpp) and refuses with it. Revenge run_flags::CornerReversalTried (0x800 there, set only on a failed try); VPW2 CornerReversalTried 0x400 (set on any try, as here)"
 
 [[enum.value]]
 name = "CornerTurnReversal"
 value = 0x400
 desc = "The whip-into-corner reversal try with B / L / R succeeded: at the corner the runner turns (state 0x14)."
-basis = "whip_run_inputs |= 0x400 for non-A on a won chance_roll(3) (wt_run.cpp); run_step corner: 0x400 -> state::TurningInCorner 0x14 (wt_run.cpp). Revenge flags86::CornerTurnReversal (0x1000 there, state 0x15)"
+basis = "whip_run_inputs |= 0x400 for non-A on a won chance_roll(3) (wt_run.cpp); run_step corner: 0x400 -> state::TurningInCorner 0x14 (wt_run.cpp). Revenge run_flags::CornerTurnReversal (0x1000 there, state 0x15)"
 
 [[enum.value]]
 name = "CornerStrikeReversal"
 value = 0x800
 desc = "The same try with A: at the corner a rebound strike (state 0x15)."
-basis = "whip_run_inputs |= 0x800 for A (wt_run.cpp); run_step corner: 0x800 -> state::CornerReboundStrike 0x15 (wt_run.cpp). Revenge flags86::CornerStrikeReversal (0x2000 there, state 0x16)"
+basis = "whip_run_inputs |= 0x800 for A (wt_run.cpp); run_step corner: 0x800 -> state::CornerReboundStrike 0x15 (wt_run.cpp). Revenge run_flags::CornerStrikeReversal (0x2000 there, state 0x16)"
 
 [[enum]]
-namespace = "flags_ea"
+namespace = "dive_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_ea (+0x2C, u8; Revenge +0x34, No Mercy +0xEA): the current dive's state; dive_aim zeroes it at the start of each dive. Same six bits as Revenge (World Tour docs: dive_flags)."
+desc = "Wrestler.dive_flags (+0x2C, u8; Revenge +0x34, No Mercy +0xEA): the current dive's state; dive_aim zeroes it at the start of each dive. Same six bits as Revenge (World Tour docs: dive_flags)."
 
 [[enum.value]]
 name = "ReachCut"
 value = 0x1
 desc = "The dive's distance was cut short to the move's reach."
-basis = "dive_aim: reach <= distance -> |= 0x01 (wt_aerial.cpp); wait_for_diver skips divers with it (wt_down.cpp); state_5D_turnbuckle_dive_moves256_and257 0x5F's pin pair needs it clear (wt_aerial.cpp). Revenge flags_ea::ReachCut"
+basis = "dive_aim: reach <= distance -> |= 0x01 (wt_aerial.cpp); wait_for_diver skips divers with it (wt_down.cpp); state_5D_turnbuckle_dive_moves256_and257 0x5F's pin pair needs it clear (wt_aerial.cpp). Revenge dive_flags::ReachCut"
 
 [[enum.value]]
 name = "DownedTargetDive"
 value = 0x2
 desc = "A dive at a lying target (moves 167-169, 171)."
-basis = "dive_aim |= 0x02 for moves 167 / 168 / 169 and 171 (wt_aerial.cpp); state_5D_turnbuckle_dive_moves256_and257 step 2 hit test 12 and the pair break-up (wt_aerial.cpp), step 3 lying-target outcomes (wt_aerial.cpp); aerial_step (wt_aerial.cpp); wait_for_diver (wt_down.cpp). Revenge flags_ea::DownedTargetDive (moves 213-215, 217 there)"
+basis = "dive_aim |= 0x02 for moves 167 / 168 / 169 and 171 (wt_aerial.cpp); state_5D_turnbuckle_dive_moves256_and257 step 2 hit test 12 and the pair break-up (wt_aerial.cpp), step 3 lying-target outcomes (wt_aerial.cpp); aerial_step (wt_aerial.cpp); wait_for_diver (wt_down.cpp). Revenge dive_flags::DownedTargetDive (moves 213-215, 217 there)"
 
 [[enum.value]]
 name = "HitStanding"
 value = 0x4
 desc = "A DownedTargetDive landed on a wrestler not lying (flags_lo 0x10000 clear)."
-basis = "state_5D_turnbuckle_dive_moves256_and257 step 2 |= 0x04 then dive_land_hit (wt_aerial.cpp); step 3 (& 0x04) -> animation 1, step 4. Revenge flags_ea::HitStanding"
+basis = "state_5D_turnbuckle_dive_moves256_and257 step 2 |= 0x04 then dive_land_hit (wt_aerial.cpp); step 3 (& 0x04) -> animation 1, step 4. Revenge dive_flags::HitStanding"
 
 [[enum.value]]
 name = "Landed"
 value = 0x8
 desc = "The dive hit someone."
-basis = "state_5D_turnbuckle_dive_moves256_and257 step 2 |= 0x08 on every hit (wt_aerial.cpp); step 3: settle 0x27 on it else dive_crash (wt_aerial.cpp), !(& 0x08) the miss (wt_aerial.cpp). Revenge flags_ea::Landed"
+basis = "state_5D_turnbuckle_dive_moves256_and257 step 2 |= 0x08 on every hit (wt_aerial.cpp); step 3: settle 0x27 on it else dive_crash (wt_aerial.cpp), !(& 0x08) the miss (wt_aerial.cpp). Revenge dive_flags::Landed"
 
 [[enum.value]]
 name = "TargetKeptDown"
 value = 0x10
 desc = "The lying target waited for this diver (wait_for_diver) and rolls clear: the dive fails (state 0x5D step 3)."
-basis = "wait_for_diver |= 0x10 on a DownedTargetDive diver (wt_down.cpp); aerial_step clears it unless the opponent is in 0x28 step 3 (wt_aerial.cpp); state_5D_turnbuckle_dive_moves256_and257 step 3 puts the target in LyingDown step 5 on it (wt_aerial.cpp). Revenge flags_ea::TargetKeptDown"
+basis = "wait_for_diver |= 0x10 on a DownedTargetDive diver (wt_down.cpp); aerial_step clears it unless the opponent is in 0x28 step 3 (wt_aerial.cpp); state_5D_turnbuckle_dive_moves256_and257 step 3 puts the target in LyingDown step 5 on it (wt_aerial.cpp). Revenge dive_flags::TargetKeptDown"
 
 [[enum.value]]
 name = "BrokeUpPair"
 value = 0x20
 desc = "The DownedTargetDive landed on a pin / hold pair (states 0x31-0x38) and broke it up."
-basis = "state_5D_turnbuckle_dive_moves256_and257 step 2 |= 0x20 with state_flags 0x10 on the pair's attacker (wt_aerial.cpp); step 3 skips the pin / hit-while-down on it. Revenge flags_ea::BrokeUpPair"
+basis = "state_5D_turnbuckle_dive_moves256_and257 step 2 |= 0x20 with state_flags 0x10 on the pair's attacker (wt_aerial.cpp); step 3 skips the pin / hit-while-down on it. Revenge dive_flags::BrokeUpPair"
 
 [[enum]]
 namespace = "tko_flags"
@@ -1412,7 +1412,7 @@ basis = "state_5D_turnbuckle_dive_moves256_and257_body step 0: (w->move & 0x10) 
 [[enum.value]]
 name = "DiveSelfDamage"
 value = 0x20
-desc = "A dive onto a lying target that waited for it (flags_ea 0x10) and rolls clear: the diver plays the move's part 2 and step 6 (generic move 36 damaging the diver, then wrestler_settle_pose) instead of part 3 and dive_crash; the target's reaction is 3240 instead of 3241."
+desc = "A dive onto a lying target that waited for it (dive_flags 0x10) and rolls clear: the diver plays the move's part 2 and step 6 (generic move 36 damaging the diver, then wrestler_settle_pose) instead of part 3 and dive_crash; the target's reaction is 3240 instead of 3241."
 basis = "state_5D_turnbuckle_dive_moves256_and257 step 3 (w->move & 0x20) -> move_anim_id 2, step 6 (wt_aerial.cpp); step 6 wrestler_set_generic_move 36 / apply_damage(w, o, w) (state_5D_turnbuckle_dive_moves256_and257_body in wt_aerial.cpp); hit-while-down step 5 (g_cur_opponent->move & 0x20) -> 3240 (state_28_lying_down in wt_down.cpp). Revenge's move 0x10 (state_6B_turnbuckle_dive_moves256_and257_body in rv_aerial.cpp, state_2C_lying_down in rv_down.cpp); named from what the code does"
 
 [[enum.value]]
@@ -1484,14 +1484,14 @@ basis = "state_46_move_follow_up_walk_attacker: arrival only without it, scale 8
 [[enum.value]]
 name = "ExchangeLastBlow"
 value = 0x100000
-desc = "The strike-exchange move is the exchange's last blow: strike_combo_next_move sets the attacker's flags78 0x100000 instead of stepping the move."
-basis = "strike_combo_next_move (w->move & 0x100000) -> w->flags78 |= 0x100000 (wt_strike.cpp); strike_combo_counter tests that flags78 bit. Revenge's move 0x80000 sets flags78::ExchangeLastBlow (rv_strike.cpp)"
+desc = "The strike-exchange move is the exchange's last blow: strike_combo_next_move sets the attacker's grapple_flags 0x100000 instead of stepping the move."
+basis = "strike_combo_next_move (w->move & 0x100000) -> w->grapple_flags |= 0x100000 (wt_strike.cpp); strike_combo_counter tests that grapple_flags bit. Revenge's move 0x80000 sets grapple_flags::ExchangeLastBlow (rv_strike.cpp)"
 
 [[enum.value]]
 name = "CornerLeadIn"
 value = 0x200000
-desc = "A strong grapple at the corner (flags78 0x10 and 0x2) plays a lead-in animation first (2967 for the attacker, 2968 at the reversal) before the move."
-basis = "state_3E_lockup_attacker_body step 4 (flags78 & 0x10) && (& 0x2) && (w->move & 0x200000) -> 2967, step 5 (wt_grapple.cpp); defender side 2968. Revenge's move 0x100000 with flags78::CornerSlumped -> 3777 (state_45_lockup_attacker_body and state_46_lockup_defender_body in rv_grapple.cpp); named from what the code does"
+desc = "A strong grapple at the corner (grapple_flags 0x10 and 0x2) plays a lead-in animation first (2967 for the attacker, 2968 at the reversal) before the move."
+basis = "state_3E_lockup_attacker_body step 4 (grapple_flags & 0x10) && (& 0x2) && (w->move & 0x200000) -> 2967, step 5 (wt_grapple.cpp); defender side 2968. Revenge's move 0x100000 with grapple_flags::CornerSlumped -> 3777 (state_45_lockup_attacker_body and state_46_lockup_defender_body in rv_grapple.cpp); named from what the code does"
 
 [[enum.value]]
 name = "NoCrawl"

@@ -201,7 +201,7 @@ Not saved: 3325/3326 and `flags_lo |= 0x40`, a TKO loss (result 0x8000).
 `match_record_fall(winners[2], losers[3], result)`:
 
 - Appends a 12-byte entry to `g_fall_history` (`0x80062020`, index `g_fall_count`
-  `0x80062050`): match clock minutes and seconds, the loser's `move_link` (the move that
+  `0x80062050`): match clock minutes and seconds, the loser's `fall_move` (the move that
   finished them, or -1 without a loser) and the result word.
 - `g_match_result` (`0x80062054`) = result | team bit (0x100 team A won, 0x200 team B, in tag)
   | each winner's bit from `0x800E745C` | each loser's bit from `0x800E7464`.

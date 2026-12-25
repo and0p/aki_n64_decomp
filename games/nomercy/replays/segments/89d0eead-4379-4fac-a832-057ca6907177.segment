@@ -1,0 +1,33 @@
+dj-segment 1
+id: 89d0eead-4379-4fac-a832-057ca6907177
+parent: 821cac20-951a-4e0d-b667-dfe8ed770e6e
+frames: 842
+title: Guest Referee First Blood (P3 Ref)
+tags: gameplay poked firstblood blood cut guest-referee referee-call
+nm-case: guestref-firstblood
+nm-goal: s32(RAM:0x1599a4) == 0x1B && s32(RAM:0x159cfc) == 0x31 && s32(RAM:0x15a054) == 0xA9 && (u8(RAM:0x16b599) & 0x40) != 0 && (u16(RAM:0x159d7c) & 0x200) != 0 && (u16(RAM:0x159d74) & 0x800) != 0
+---
+0 [EVENT] Guest Referee First Blood (P3 Ref)
+8 [WRITE] RAM 0x15a048 01 00 00 00
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0
+182 [EVENT] Wait after the cut before the referee's call
+262 [EVENT] P3 go_to 380,140 floor allow=leave_ring
+262 P3 JOYPAD RIGHT 1
+364 P3 ANALOG RIGHT Y -32767
+368 P3 ANALOG RIGHT Y 0
+368 P3 JOYPAD RIGHT 0
+492 P3 JOYPAD RIGHT 1
+498 P3 ANALOG RIGHT Y -32767
+502 P3 ANALOG RIGHT Y 0
+502 P3 JOYPAD RIGHT 0
+554 P3 JOYPAD UP 1
+554 P3 JOYPAD RIGHT 1
+566 P3 JOYPAD RIGHT 0
+630 P3 JOYPAD UP 0
+670 [EVENT] P3 guest referee calls for the bell
+670 P3 ANALOG RIGHT X -32767
+678 P3 ANALOG RIGHT X 0
+792 P1 ANALOG RIGHT X 32767
+796 P1 ANALOG RIGHT X 0

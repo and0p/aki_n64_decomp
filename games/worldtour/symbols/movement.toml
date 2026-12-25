@@ -164,7 +164,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800B9058
 name = "whip_run_inputs"
-desc = "A whipped runner heading for a corner gets one try at a reversal: A/B/L/R pressed within a distance window rolls chance_roll kind 3 and on success sets flags86 0x800 (A) or 0x400 (B/L/R); 0x200 marks the try. Returns 0."
+desc = "A whipped runner heading for a corner gets one try at a reversal: A/B/L/R pressed within a distance window rolls chance_roll kind 3 and on success sets run_flags 0x800 (A) or 0x400 (B/L/R); 0x200 marks the try. Returns 0."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B5F24, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 proto = "s32 whip_run_inputs(Wrestler *w, Wrestler *o, u16 pressed)"

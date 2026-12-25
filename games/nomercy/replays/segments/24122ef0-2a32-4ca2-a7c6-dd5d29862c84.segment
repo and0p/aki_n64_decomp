@@ -1,0 +1,11 @@
+dj-segment 1
+id: 24122ef0-2a32-4ca2-a7c6-dd5d29862c84
+parent: cf5328aa-06fd-4d37-8306-cbd0c15c8f51
+frames: 344
+title: Climb Down and Get Off Ladder
+tags: gameplay ladder climb down off
+nm-case: ladder-climb-down
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0xB1
+---
+0 [EVENT] Climb Down and Get Off Ladder
+8 P1 JOYPAD DOWN 1

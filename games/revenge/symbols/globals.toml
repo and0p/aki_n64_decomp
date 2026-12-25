@@ -56,7 +56,7 @@ status = "likely"
 addr = 0x800EB418
 name = "g_cur_rec_d"
 type = "struct Wrestler *"
-desc = "Record of the wrestler's +0x352 slot (slot_d), set by wrestler_update. No Mercy: WrestlerCtx.rec_d. Read from wrestler_update, 2026-12-10."
+desc = "Record of the wrestler's +0x352 slot (third_slot), set by wrestler_update. No Mercy: WrestlerCtx.rec_d. Read from wrestler_update, 2026-12-10."
 status = "likely"
 
 [[data]]

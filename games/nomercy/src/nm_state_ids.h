@@ -78,7 +78,7 @@ enum Id : s32 {
     Strike = 0x22,
     /// 0x23, state_23_strong_strike. B held (or A+B): moves 186, 188 or 190.
     StrongStrike = 0x23,
-    /// 0x24, state_24. A B tap at a runner coming head-on (flags80 Running, whipped or not; facings 1537 or more apart): move 205. Not a strike from behind. Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
+    /// 0x24, state_24. A B tap at a runner coming head-on (action_flags Running, whipped or not; facings 1537 or more apart): move 205. Not a strike from behind. Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
     StrikeAtRunner = 0x24,
     /// 0x25, state_25_getup_attack.
     GetUpAttack = 0x25,

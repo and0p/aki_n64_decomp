@@ -46,7 +46,7 @@ from nmbot import ai
 ai.side_target(bot, p1.wrestler, p2.wrestler)   # (side, walk frames) or None
 ai.line_up(bot, p1.wrestler, p2.wrestler)       # (side, walk frames) or None
 ai.situation(w, self_slot)                      # AiSituation class
-ai.lockup_move_list(bot, flags78)               # [{move, buttons}, ...]
+ai.lockup_move_list(bot, grapple_flags)               # [{move, buttons}, ...]
 ai.grapple_move_lists(bot)                      # the eight static move lists
 ```
 

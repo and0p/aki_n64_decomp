@@ -161,9 +161,9 @@ void match_tick() {
 // - The count-out test compares 0x8016ECC0 with the option's start value (No Mercy's counting bit) and
 //   the search also needs the +0x02 halfword not -1.
 // What it does:
-// - With no counted slot: the first wrestler with a roster entry and flags8a 0x400 (PinCount) is taken,
+// - With no counted slot: the first wrestler with a roster entry and pose_flags 0x400 (PinCount) is taken,
 //   only while the count-out (0x8016ECC0) stands at its start value.
-// - While the counted slot has flags8a 0x400: its pin clock (0x8016F090, three halfwords a slot) ticks
+// - While the counted slot has pose_flags 0x400: its pin clock (0x8016F090, three halfwords a slot) ticks
 //   at 30 frames a count; each new count goes to the HUD (with a sound under 50 health), and the third
 //   sets end_flags 0x08 (Pinned) and resets the count.
 // - When the cover breaks: the count is hidden and reset (after a two-count of 20+ frames, the
@@ -177,7 +177,7 @@ void referee_count_tick() {
             Wrestler *w = &g_wrestlers[i];
             if (w->roster_id == -1)  // ? no roster entry
                 continue;
-            if (w->flags8a & flags8a::PinCount) {  // pin count
+            if (w->pose_flags & pose_flags::PinCount) {  // pin count
                 mem_w8(A_PIN_SLOT, (u8)i);
                 return;
             }
@@ -185,7 +185,7 @@ void referee_count_tick() {
         return;
     }
     if ((u32)slot >= 4) WM_UNDECOMPILED("referee_count_tick: pin slot out of range");  // the original does not check
-    if (g_wrestlers[slot].flags8a & flags8a::PinCount) {
+    if (g_wrestlers[slot].pose_flags & pose_flags::PinCount) {
         clock_tick(A_PIN_COUNTS + 6 * (u32)slot, 30);
         slot = mem_s8(A_PIN_SLOT);
         s16 count = mem_s16((A_PIN_COUNTS + 0x2) + 6 * slot);
@@ -274,15 +274,15 @@ s32 match_clock_tick() {
 // No Mercy: match_end (0x80116CDC). What differs:
 // - The codes are this game's; there is no guest-referee path, no rule-0x80000 fall counting, no
 //   saved_end_flags, no DQ victim and no slot-0 elimination rule.
-// - The over-the-top wait tests outside / inside by flags40 0x20 and plays sound 2 before deciding.
+// - The over-the-top wait tests outside / inside by place_action_flags 0x20 and plays sound 2 before deciding.
 // - The winner-alone cause is 0x200.
 // What it does:
 // - Cause to result code: 0x08 -> 0x2000, 0x40 -> 0x8000, 0x20 -> 0x1000, 0x100 -> 0x200000,
 //   0x10 -> 0x10000, 0x200 -> 0x400.
 // - 0x400 (cause 0x200): the first slot with the flag clears it and is recorded as the winner alone
 //   (match_record_fall with 0x400 | 0x100000).
-// - 0x10000 (cause 0x10): waits until every legal man (flags_e9 0x08) still in is settled: one outside
-//   (flags40 0x20) must have flags_f1 0x01, state 169 or end_flags 0x10 itself; one inside must not
+// - 0x10000 (cause 0x10): waits until every legal man (role_flags 0x08) still in is settled: one outside
+//   (place_action_flags 0x20) must have entrant_flags 0x01, state 169 or end_flags 0x10 itself; one inside must not
 //   have anim byte +0x42E 2. Then each flagged wrestler's fall is tallied and recorded against its
 //   pair_other, sound 2, and wrestler_out_ends_match for the last decides whether match_result runs.
 // - The rest: each flagged loser loses the bit; wrestler_out_ends_match decides: the fall is recorded
@@ -328,13 +328,13 @@ s32 match_end(u32 cause) {
             return 0;
         for (i = 0; i < 4; i++) {
             Wrestler *w = &g_wrestlers[i];
-            if (!(w->flags_e9 & flags_e9::Legal))  // legal
+            if (!(w->role_flags & role_flags::Legal))  // legal
                 continue;
             u16 flags = w->end_flags;
             if (flags & end_flags::Out)  // out
                 continue;
-            if (w->flags40 & flags40::OnFloor) {
-                if (w->flags_f1 & flags_f1::NextEntrantPending)
+            if (w->place_action_flags & place_action_flags::OnFloor) {
+                if (w->entrant_flags & entrant_flags::NextEntrantPending)
                     continue;
                 if (w->state == state::RunIn)
                     continue;
@@ -404,12 +404,12 @@ s32 match_end(u32 cause) {
 // N64 0x8012444C: marks `slot` out (end_flags 0x01) and says whether its fall ends the match.
 // No Mercy: wrestler_out_ends_match (0x8011723C). What differs:
 // - The type masks are this game's (0x30300, 0x400, 0x40000); there is no slot-0 rule.
-// - The line-up branch does not ask whether this slot has flags_f1 0x04 itself.
+// - The line-up branch does not ask whether this slot has entrant_flags 0x04 itself.
 // - The entrant counters are halfwords.
 // What it does:
 // - 1 in the 0x30300 match types; 0 outside match type 0x400.
-// - Under match type 0x40000: 0 while fewer than three slots have flags_f1 0x04; else 1 when fewer
-//   than two are still in (out but with flags_f1 0x01, or in state 169, count as in).
+// - Under match type 0x40000: 0 while fewer than three slots have entrant_flags 0x04; else 1 when fewer
+//   than two are still in (out but with entrant_flags 0x01, or in state 169, count as in).
 // - Otherwise 0 while entrants are left (0x801589E6 < 0x801589E4), else 1 when fewer than two are in.
 s32 wrestler_out_ends_match(s8 slot) {
     if ((u32)slot >= 4) WM_UNDECOMPILED("wrestler_out_ends_match: slot out of range");  // the original does not check
@@ -421,7 +421,7 @@ s32 wrestler_out_ends_match(s8 slot) {
     s16 n = 0;
     if (g_match_type & match_type::LineUps) {
         for (s16 i = 0; i < 4; i++) {
-            if (g_wrestlers[i].flags_f1 & flags_f1::LastEntrant)
+            if (g_wrestlers[i].entrant_flags & entrant_flags::LastEntrant)
                 n++;
         }
         if (n < 3)
@@ -431,7 +431,7 @@ s32 wrestler_out_ends_match(s8 slot) {
             const Wrestler *w = &g_wrestlers[i];
             if (!(w->end_flags & end_flags::Out))
                 n++;
-            else if (w->flags_f1 & flags_f1::NextEntrantPending)
+            else if (w->entrant_flags & entrant_flags::NextEntrantPending)
                 n++;
             else if (w->state == state::RunIn)
                 n++;
@@ -455,16 +455,16 @@ s32 wrestler_out_ends_match(s8 slot) {
 // - The health gap is a halfword.
 // What it does, in order:
 // - the tallies (result_stats_record) when asked; the fall count back to 0; the fall's clock
-//   (0x8009D998) and its move, the first loser's move_link; -1 without a loser or under code 0x200000;
-// - the cause word (A_RESULT_CAUSE: code, + 0x100 / 0x200 by the first winner's flags_e9 0x10 under
+//   (0x8009D998) and its move, the first loser's fall_move; -1 without a loser or under code 0x200000;
+// - the cause word (A_RESULT_CAUSE: code, + 0x100 / 0x200 by the first winner's role_flags 0x10 under
 //   match type 0x200), the fall winner;
 // - end_flags 0x04 off everyone, then on the (up to two) winners with their bits from 0x8014E1AC;
-//   end_flags 0x01 on the (up to three) losers with their bits from 0x8014E1B4, flags_e9 0x04 under
-//   match type 0xC00, and flags_f1 0x01 or flags_e9 0x08 off by elimination_record;
-// - under match type 0x100 the cause bits 0x800000 / 0x400000 for slot 0 / 1 with flags_f1 0x08;
+//   end_flags 0x01 on the (up to three) losers with their bits from 0x8014E1B4, role_flags 0x04 under
+//   match type 0xC00, and entrant_flags 0x01 or role_flags 0x08 off by elimination_record;
+// - under match type 0x100 the cause bits 0x800000 / 0x400000 for slot 0 / 1 with entrant_flags 0x08;
 // - the cause per fall (0x8009D9A0 + 12 x the count), the health gap (average winner minus average
 //   loser, floored at 0, x 100 / 255) at 0x801589E0;
-// - for a deciding fall (0x100000), 0x800961CC: 0, or for a 0xB000 code and a winner with flags8c 0x01
+// - for a deciding fall (0x100000), 0x800961CC: 0, or for a 0xB000 code and a winner with misc_flags 0x01
 //   the winner's byte from 0x8014E1E4;
 // - the fall count and the HUD message.
 void match_record_fall(const s8 *winners, const s8 *losers, u32 code, s32 record_stats) {
@@ -476,7 +476,7 @@ void match_record_fall(const s8 *winners, const s8 *losers, u32 code, s32 record
     u16 fall_move = 0xFFFF;
     if (losers[0] != -1) {
         if ((u32)losers[0] >= 4) WM_UNDECOMPILED("match_record_fall: loser slot out of range");  // the original does not check
-        fall_move = (u16)g_wrestlers[losers[0]].move_link;
+        fall_move = (u16)g_wrestlers[losers[0]].fall_move;
     }
     mem_w16(0x8009D99C, fall_move);  // the fall's move
     if (code & result_cause::CageEscape)
@@ -485,7 +485,7 @@ void match_record_fall(const s8 *winners, const s8 *losers, u32 code, s32 record
     mem_w8(A_FALL_WINNER, (u8)winners[0]);
     if ((g_match_type & match_type::Tag) && winners[0] != -1 && losers[0] != -1) {
         if ((u32)winners[0] >= 4) WM_UNDECOMPILED("match_record_fall: winner slot out of range");  // the original does not check
-        mem_w32(A_RESULT_CAUSE, (g_wrestlers[winners[0]].flags_e9 & flags_e9::TeamA) ? (code | result_cause::TeamAWon) : (code | result_cause::TeamBWon));
+        mem_w32(A_RESULT_CAUSE, (g_wrestlers[winners[0]].role_flags & role_flags::TeamA) ? (code | result_cause::TeamAWon) : (code | result_cause::TeamBWon));
     }
     for (s32 i = 0; i < 4; i++)
         g_wrestlers[i].end_flags &= (u16)~end_flags::WonFall;
@@ -513,11 +513,11 @@ void match_record_fall(const s8 *winners, const s8 *losers, u32 code, s32 record
         mem_w32(A_RESULT_CAUSE, mem_u32(A_RESULT_CAUSE) | mem_u16(A_LOSE_BITS + 2 * (s32)*entry));
         w->end_flags |= end_flags::Out;  // out
         if ((g_match_type & (match_type::Elimination | match_type::TimeLimitDecision)) == (match_type::Elimination | match_type::TimeLimitDecision))
-            w->flags_e9 |= flags_e9::CpuControlled;
+            w->role_flags |= role_flags::CpuControlled;
         if (elimination_record(*entry))
-            w->flags_f1 |= flags_f1::NextEntrantPending;
+            w->entrant_flags |= entrant_flags::NextEntrantPending;
         else
-            w->flags_e9 &= (u8)~flags_e9::Legal;  // no longer legal
+            w->role_flags &= (u8)~role_flags::Legal;  // no longer legal
         sum_lose += (u16)w->health;
         n_lose++;
         entry++;
@@ -525,9 +525,9 @@ void match_record_fall(const s8 *winners, const s8 *losers, u32 code, s32 record
     if ((s16)n_lose != 0)
         sum_lose = WM_DIV((s16)sum_lose, (s16)n_lose);
     if (g_match_type & match_type::Singles) {
-        if (g_wrestlers[0].flags_f1 & flags_f1::AllyRanIn)
+        if (g_wrestlers[0].entrant_flags & entrant_flags::AllyRanIn)
             mem_w32(A_RESULT_CAUSE, mem_u32(A_RESULT_CAUSE) | result_cause::Slot0AllyRanIn);
-        if (g_wrestlers[1].flags_f1 & flags_f1::AllyRanIn)
+        if (g_wrestlers[1].entrant_flags & entrant_flags::AllyRanIn)
             mem_w32(A_RESULT_CAUSE, mem_u32(A_RESULT_CAUSE) | result_cause::Slot1AllyRanIn);
     }
     u32 result = mem_u32(A_RESULT_CAUSE);
@@ -543,7 +543,7 @@ void match_record_fall(const s8 *winners, const s8 *losers, u32 code, s32 record
         if (code & (result_cause::Submission | result_cause::Pinfall | result_cause::Tko)) {
             s32 winner = mem_s8(A_FALL_WINNER);
             if ((u32)winner >= 4) WM_UNDECOMPILED("match_record_fall: fall winner out of range");  // the original does not check
-            if (g_wrestlers[winner].flags8c & flags8c::FavouriteMove)
+            if (g_wrestlers[winner].misc_flags & misc_flags::FavouriteMove)
                 mem_w8(0x800961CC, mem_u8(0x8014E1E4 + winner));
         }
     }
@@ -554,9 +554,9 @@ void match_record_fall(const s8 *winners, const s8 *losers, u32 code, s32 record
 // N64 0x801251AC: the per-wrestler tallies of a fall (0x80099BB0, 28 bytes a slot, for the results
 // screen) in elimination matches (match type 0x400); nothing otherwise. Returns -1 on every path.
 // No Mercy: result_stats_record (0x80119328). The lists are bytes (s8, -1 ends them), not s32; the
-// losers are counted before the match type is tested; the column bit is flags_e9 0x04 (No Mercy 0x08)
+// losers are counted before the match type is tested; the column bit is role_flags 0x04 (No Mercy 0x08)
 // and the winner's "out" bit end_flags 0x01; the type bit is 0x400; the tallies sit at 0x80099BB0.
-// - Each tally has two columns, by flags_e9 0x04 (A) or not (B).
+// - Each tally has two columns, by role_flags 0x04 (A) or not (B).
 // - A winner not out (end_flags 0x01 clear) gets a win (+0x02 / +0x16).
 // - Then, by the result, the number of losers is added to its pins (0x2000: +0x10 / +0x0C),
 //   submissions (0x1000: +0x11 / +0x0D), TKOs (0x8000: +0x12 / +0x0E) or over the top (0x10000: +0x13 / +0x0F;
@@ -580,15 +580,15 @@ s32 result_stats_record(const s8 *winners, const s8 *losers, u32 code) {
         Wrestler *w = &g_wrestlers[slot];
         u32 tally = A_FALL_TALLIES + 28u * (u32)(s32)slot;
         if (!(w->end_flags & end_flags::Out))  // not out of the fall
-            bump(tally + ((w->flags_e9 & flags_e9::CpuControlled) ? 0x02u : 0x16u), 1);
+            bump(tally + ((w->role_flags & role_flags::CpuControlled) ? 0x02u : 0x16u), 1);
         if (code & result_cause::Pinfall) {  // pin
-            bump(tally + ((w->flags_e9 & flags_e9::CpuControlled) ? 0x10u : 0x0Cu), n_losers);
+            bump(tally + ((w->role_flags & role_flags::CpuControlled) ? 0x10u : 0x0Cu), n_losers);
         } else if (code & result_cause::Submission) {  // submission
-            bump(tally + ((w->flags_e9 & flags_e9::CpuControlled) ? 0x11u : 0x0Du), n_losers);
+            bump(tally + ((w->role_flags & role_flags::CpuControlled) ? 0x11u : 0x0Du), n_losers);
         } else if (code & result_cause::Tko) {  // TKO
-            bump(tally + ((w->flags_e9 & flags_e9::CpuControlled) ? 0x12u : 0x0Eu), n_losers);
+            bump(tally + ((w->role_flags & role_flags::CpuControlled) ? 0x12u : 0x0Eu), n_losers);
         } else if (code & result_cause::CountOut) {  // over the top
-            if (w->flags_e9 & flags_e9::CpuControlled) {
+            if (w->role_flags & role_flags::CpuControlled) {
                 bump(tally + 0x13, n_losers);
                 if (w->end_flags & end_flags::Out)
                     bump(tally + 0x15, n_losers);
@@ -600,7 +600,7 @@ s32 result_stats_record(const s8 *winners, const s8 *losers, u32 code) {
         }
         if (w->end_flags & end_flags::Out)
             continue;
-        u32 by_slot = tally + ((w->flags_e9 & flags_e9::CpuControlled) ? 0x08u : 0x04u);
+        u32 by_slot = tally + ((w->role_flags & role_flags::CpuControlled) ? 0x08u : 0x04u);
         if (losers[0] == -1)
             continue;
         s32 k = 0;
@@ -620,7 +620,7 @@ s32 result_stats_record(const s8 *winners, const s8 *losers, u32 code) {
         if ((u32)slot >= 4)
             WM_UNDECOMPILED("loser slot out of range");  // the original does not check
         const Wrestler *loser_wrestler = &g_wrestlers[slot];
-        bump(A_FALL_TALLIES + 28u * (u32)(s32)slot + ((loser_wrestler->flags_e9 & flags_e9::CpuControlled) ? 0x03u : 0x17u), 1);
+        bump(A_FALL_TALLIES + 28u * (u32)(s32)slot + ((loser_wrestler->role_flags & role_flags::CpuControlled) ? 0x03u : 0x17u), 1);
     }
     return -1;
 }
@@ -629,13 +629,13 @@ s32 result_stats_record(const s8 *winners, const s8 *losers, u32 code) {
 // one comes in, else the slot's team member (+0x63) and ally id (+0x76) are cleared and 0.
 // No Mercy: elimination_record (0x801199F0). The elimination type bit is 0x400 (No Mercy 0x4000);
 // no rule 0x100000 / type 0x400000 test on slot 0; the team branch is taken on type 0x40000 (No Mercy:
-// the entrant list unless 0x4000000); no run_in_e8 copy; both branches set flags_f1 0x01 (the next
+// the entrant list unless 0x4000000); no ally_attire copy; both branches set entrant_flags 0x01 (the next
 // entrant pending, which run_in_check reads); the entrant branch's per-slot word goes to
 // 0x80090290 + 2 x slot from the byte table 0x8009EDE8.
-// - Team (type 0x40000): the next member (+0x63 + 1) while below the line-up's end (+0x64); flags_f1 0x04
+// - Team (type 0x40000): the next member (+0x63 + 1) while below the line-up's end (+0x64); entrant_flags 0x04
 //   on the last; ally id from the u16 table 0x800B0FC0; the tally record's word +0x18 = the member.
 // - Entrant list: the next entrant (0x801589E6) while below the count (0x801589E4); the same without
-//   flags_f1 0x04, plus the byte 0x8009EDE8[entrant] into 0x80090290 + 2 x slot, and the counter stepped.
+//   entrant_flags 0x04, plus the byte 0x8009EDE8[entrant] into 0x80090290 + 2 x slot, and the counter stepped.
 s32 elimination_record(s8 slot) {
     if ((u32)slot >= 4)
         WM_UNDECOMPILED("slot out of range");  // the original does not check
@@ -647,11 +647,11 @@ s32 elimination_record(s8 slot) {
             s32 size = w->team_end;       // one past the last member (No Mercy's team_end)
             if (next < size) {
                 if (next == size - 1)
-                    w->flags_f1 |= flags_f1::LastEntrant;  // the last member
+                    w->entrant_flags |= entrant_flags::LastEntrant;  // the last member
                 w->team_member = (u8)next;
                 w->ally_id = (s16)(mem_u16(A_ENTRANT_ALLY_IDS + 2u * (u32)next));  // ally id (No Mercy's 0x800BD4D0)
                 mem_w32(A_FALL_TALLY_ENTRANT + 28u * (u32)(s32)slot, (u32)next);   // the tally record's +0x18 word
-                w->flags_f1 |= flags_f1::NextEntrantPending;  // the next entrant pending
+                w->entrant_flags |= entrant_flags::NextEntrantPending;  // the next entrant pending
                 return 1;
             }
         } else {  // the entrant list
@@ -664,7 +664,7 @@ s32 elimination_record(s8 slot) {
                 mem_w16(A_ENTRANT_NEXT, (u16)(next + 1));
                 mem_w16(A_CPU_LEVEL + 2u * (u32)(s32)slot, level);  // ? per-slot u16 (No Mercy's A_CPU_LEVEL)
                 mem_w32(A_FALL_TALLY_ENTRANT + 28u * (u32)(s32)slot, (u32)(s32)next);
-                w->flags_f1 |= flags_f1::NextEntrantPending;  // the next entrant pending
+                w->entrant_flags |= entrant_flags::NextEntrantPending;  // the next entrant pending
                 return 1;
             }
         }
@@ -681,9 +681,9 @@ s32 elimination_record(s8 slot) {
 // No Mercy: wrestler_reset (0x80114DBC). What differs:
 // - The body parts are five bytes (+0x414..+0x418; No Mercy f32 regions), the weakest part byte
 //   (+0x62) is copied unclamped (No Mercy: 0 unless below 4), the run-in clears it.
-// - The run-in keeps flags_e9 0x1C (No Mercy 0x38).
-// - No dq_victim or move_link (0xFFFF) writes; flags_f7 (+0x4C) is cleared where No Mercy clears
-//   flags8e.
+// - The run-in keeps role_flags 0x1C (No Mercy 0x38).
+// - No dq_victim or fall_move (0xFFFF) writes; cage_flags (+0x4C) is cleared where No Mercy clears
+//   contact_flags.
 // - attrs = A_ATTRS + 60 x slot (set here; No Mercy does not set it in this function).
 // - The callees: damage history (0x8011FF90), health_regen, 0x8012AA8C (w, 0, 0), ai_state_init,
 //   0x8012A6A4 (slot), 0x800F676C (slot) (No Mercy: ai_state_init, stats_clear,
@@ -693,7 +693,7 @@ void wrestler_reset(s8 slot, s16 roster, s16 run_in) {
         WM_UNDECOMPILED("slot out of range");  // the original does not check
     Wrestler *w = &g_wrestlers[slot];
     w->spirit = 50;
-    w->run_counter = -1;
+    w->rebounds_left = -1;
     w->slot = slot;
     w->roster_id = roster;  // the roster word (No Mercy's roster_id)
     w->hits_taken = 0;
@@ -703,7 +703,7 @@ void wrestler_reset(s8 slot, s16 roster, s16 run_in) {
     w->escape = 0;
     w->rebound_count = 0;  // ? No Mercy's rebound_count
     w->pair_other = 0;
-    w->slot_d = 0;
+    w->third_slot = 0;
     w->pair_slot = -1;
     w->pair_slot2 = -1;
     w->runner_slot = -1;  // ? No Mercy's leap_over_slot
@@ -712,18 +712,18 @@ void wrestler_reset(s8 slot, s16 roster, s16 run_in) {
     w->kickout_count = 0;
     w->tko_count = 0;
     w->frame_flags = 0;
-    w->flags_ee = 0;
-    w->flags_ef = 0;
-    w->flags_f0 = 0;
+    w->meter_flags = 0;
+    w->weapon_flags = 0;
+    w->reversal_flags = 0;
     w->end_flags = 0;
-    w->flags_58 = 0;  // hold / carry bits
-    w->flags40 = 0;
-    w->flags88 = 0;
+    w->hold_flags = 0;  // hold / carry bits
+    w->place_action_flags = 0;
+    w->update_flags = 0;
     w->tag_place_flags = 0;
     w->bonus_flags = 0;
-    w->flags8a = 0;
-    w->flags8c = 0;
-    w->flags_f7 = 0;
+    w->pose_flags = 0;
+    w->misc_flags = 0;
+    w->cage_flags = 0;
     w->pos.y = 90.0f;
     if (run_in == 0) {
         // 0x8008DC08 + 8 x slot: the slot's condition record (No Mercy's A_SLOT_CONDITION)
@@ -747,7 +747,7 @@ void wrestler_reset(s8 slot, s16 roster, s16 run_in) {
         w->region[3] = 50;
         w->region[4] = 50;
         w->weakest_region = 0;
-        w->flags_e9 &= (flags_e9::CpuControlled | flags_e9::Legal | flags_e9::TeamA);
+        w->role_flags &= (role_flags::CpuControlled | role_flags::Legal | role_flags::TeamA);
     }
     u16 health = (u16)w->health;
     w->attrs = A_ATTRS + 60u * (u32)(s32)slot;  // the slot's attribute block (stride 60 in the asm)
@@ -766,12 +766,12 @@ void wrestler_reset(s8 slot, s16 roster, s16 run_in) {
 // No Mercy: match_events (0x80119C28). What differs:
 // - The lists are bytes (winners: two preset to -1, losers: three); -1 also with three winners (No
 //   Mercy: four).
-// - CPU control is flags_e9 0x04 (No Mercy 0x08).
+// - CPU control is role_flags 0x04 (No Mercy 0x08).
 // - The tag branch is type 0x200 alone (No Mercy: tag / handicap 0x22000), has no guest referee
-//   (flags_e9 0x04) checks and marks the winner's partner with end_flags 0x04.
+//   (role_flags 0x04) checks and marks the winner's partner with end_flags 0x04.
 // What it does:
 // - -1 without a winner, or with three or more.
-// - Else the first winner, or the first loser when the winner has flags_e9 0x04 and the loser not.
+// - Else the first winner, or the first loser when the winner has role_flags 0x04 and the loser not.
 // - In tag matches the first winner's partner (slot ^ 1) gets end_flags 0x04.
 s32 match_events() {
     s8 winners[8];  // sp+0; only the first two are preset
@@ -798,11 +798,11 @@ s32 match_events() {
     if (n_winners >= 3)
         return -1;
     u8 slot = (u8)winners[0];
-    if (g_wrestlers[winners[0]].flags_e9 & flags_e9::CpuControlled) {  // the winner is CPU-controlled
+    if (g_wrestlers[winners[0]].role_flags & role_flags::CpuControlled) {  // the winner is CPU-controlled
         s8 loser = losers[0];
         if ((u32)loser >= 4)
             WM_UNDECOMPILED("no loser (-1): the original does not check and reads the bytes before g_wrestlers");
-        if (!(g_wrestlers[loser].flags_e9 & flags_e9::CpuControlled))
+        if (!(g_wrestlers[loser].role_flags & role_flags::CpuControlled))
             slot = (u8)loser;
     }
     if (g_match_type & match_type::Tag) {  // tag
@@ -821,8 +821,8 @@ s32 match_events() {
 // - The run-in's step is 2 unless rules 0x8000 (No Mercy: 4 unless rules 0x40000).
 // What it does:
 // - Singles (type 0x100) with run-ins (rules 0x200): try slot 2 then 3, or 3 then 2.
-// - Elimination (type 0x400): per slot with flags_f1 0x01 and flags40 0x20, in state 0x01 (stand) or
-//   0x34 (down): flags_f1 0x01 and end_flags 0x01 cleared, state 0xA9 (run in), step 2 unless rules
+// - Elimination (type 0x400): per slot with entrant_flags 0x01 and place_action_flags 0x20, in state 0x01 (stand) or
+//   0x34 (down): entrant_flags 0x01 and end_flags 0x01 cleared, state 0xA9 (run in), step 2 unless rules
 //   0x8000.
 void run_in_check() {
     if ((g_match_type & match_type::Singles) && (g_match_rules & match_rules::RunIns)) {  // singles with run-ins
@@ -842,14 +842,14 @@ void run_in_check() {
         return;
     for (s16 i = 0; i < 4; i++) {
         Wrestler *w = &g_wrestlers[i];
-        u8 entrant_bits = w->flags_f1;
-        if (!(entrant_bits & flags_f1::NextEntrantPending))  // a next entrant pending
+        u8 entrant_bits = w->entrant_flags;
+        if (!(entrant_bits & entrant_flags::NextEntrantPending))  // a next entrant pending
             continue;
-        if (!(w->flags40 & flags40::OnFloor))  // ? on the floor (No Mercy's location::OnFloor)
+        if (!(w->place_action_flags & place_action_flags::OnFloor))  // ? on the floor (No Mercy's location::OnFloor)
             continue;
         if (!(w->state == state::Standing || w->state == state::LyingDown))
             continue;
-        w->flags_f1 = entrant_bits & (u8)~flags_f1::NextEntrantPending;
+        w->entrant_flags = entrant_bits & (u8)~entrant_flags::NextEntrantPending;
         w->end_flags &= (u16)~end_flags::Out;  // back in the match
         wrestler_set_state_now(w, state::RunIn);
         if (!(g_match_rules & match_rules::EntrantTitleCount))
@@ -1082,7 +1082,7 @@ s32 clock_tick(u32 clock, s16 frames_per_second) {  // clock: N64 address of s16
 // each faces its opponent (or the ring from the apron), run-ins are hidden, elimination / demo / pad set-up.
 // No Mercy: match_init_wrestlers (0x80115000). What differs:
 // - No area-change branch (No Mercy's match flag 0x02 door placement) and no guest referee role.
-// - The roles are flags_e9 0x02 (run-in: x 0, z 1500), 0x01 (ringside: spot from 0x8014E298), else
+// - The roles are role_flags 0x02 (run-in: x 0, z 1500), 0x01 (ringside: spot from 0x8014E298), else
 //   legal (0x08); start spots come from tables (no wrestler_start_place).
 // - The 0x8008DC0E bits set +0x5B; pin_count_reset is inlined.
 // - Run-ins only get roster -1 and a partner (no ally id, run-in arm bits); demo sets health only (no
@@ -1090,7 +1090,7 @@ s32 clock_tick(u32 clock, s16 frames_per_second) {  // clock: N64 address of s16
 // - The entrant counters are halfwords; the pad renumbering's singles fix-up has no guest referee /
 //   championship test.
 // What it does:
-// - Per slot: wrestler_reset, move_metrics_measure until it says done, flags_e9 0x04 / 0x10 from the
+// - Per slot: wrestler_reset, move_metrics_measure until it says done, role_flags 0x04 / 0x10 from the
 //   type tables, +0x5B bits from 0x8008DC0E.
 // - Singles (type 0x100), elimination / 0x10000 (0x10400), tag (0x200): role, spot, opponent, partner;
 //   tag: CPU control for a partner sharing a pad.
@@ -1104,9 +1104,9 @@ void match_init_wrestlers() {
         while (!(s8)move_metrics_measure((s8)i)) {
         }
         if (g_match_type & mem_u32(0x8014E1E8 + 4u * (u32)i))  // per-slot type bits: CPU controlled
-            w->flags_e9 |= flags_e9::CpuControlled;
+            w->role_flags |= role_flags::CpuControlled;
         if (g_match_type & mem_u32(A_TEAM_A_TYPE_BITS + 4u * (u32)i))  // per-slot type bits (No Mercy's team A table)
-            w->flags_e9 |= flags_e9::TeamA;
+            w->role_flags |= role_flags::TeamA;
         // the slot's condition record (A_SLOT_CONDITION +6), which match_tick writes at a match's end
         if (mem_u8(0x8008DC0E + 8u * (u32)i) & slot_condition_flags::MaskTorn)
             w->bonus_flags |= bonus_flags::MaskTorn;
@@ -1115,24 +1115,24 @@ void match_init_wrestlers() {
 
         // Singles: run-in, ringside ally, or the legal man.
         if (g_match_type & match_type::Singles) {
-            u8 role = w->flags_e9;
-            if (role & flags_e9::RunIn) {  // run-in: off-screen up the aisle
+            u8 role = w->role_flags;
+            if (role & role_flags::RunIn) {  // run-in: off-screen up the aisle
                 w->pos.x = 0.0f;
                 w->pos.y = 0.0f;
                 w->opponent = (s8)((i & 1) ^ 1);
                 w->partner = (s8)(i & 1);
-                w->flags40 |= flags40::OnFloor;
+                w->place_action_flags |= place_action_flags::OnFloor;
                 w->pos.z = 1500.0f;
-            } else if (role & flags_e9::RingsideAlly) {  // ringside ally
-                w->flags40 |= flags40::OnFloor;
+            } else if (role & role_flags::RingsideAlly) {  // ringside ally
+                w->place_action_flags |= place_action_flags::OnFloor;
                 w->pos.x = mem_f32(0x8014E298 + 8u * (u32)i);
                 w->pos.y = 0.0f;
                 w->opponent = (s8)(i & 1);
                 w->partner = (s8)(i & 1);
                 w->pos.z = mem_f32(0x8014E29C + 8u * (u32)i);
             } else {  // legal, in the ring
-                w->flags_e9 = (u8)(role | flags_e9::Legal);
-                w->flags40 |= flags40::InRing;
+                w->role_flags = (u8)(role | role_flags::Legal);
+                w->place_action_flags |= place_action_flags::InRing;
                 w->pos.x = mem_f32(0x8014E1F8 + 8u * (u32)i);
                 w->pos.z = mem_f32(0x8014E1FC + 8u * (u32)i);
                 w->opponent = (s8)(i ^ 1);
@@ -1145,8 +1145,8 @@ void match_init_wrestlers() {
 
         // Elimination (0x400) or type 0x10000: everyone legal, in the ring.
         if (g_match_type & (match_type::Elimination | match_type::TripleThreat)) {
-            w->flags_e9 |= flags_e9::Legal;
-            w->flags40 |= flags40::InRing;
+            w->role_flags |= role_flags::Legal;
+            w->place_action_flags |= place_action_flags::InRing;
             w->pos.x = mem_f32(0x8014E218 + 8u * (u32)i);
             w->pos.z = mem_f32(0x8014E21C + 8u * (u32)i);
             if (g_match_type & match_type::Elimination)
@@ -1173,7 +1173,7 @@ void match_init_wrestlers() {
                     w->pos.x = mem_f32(0x8014E238 + 8u * (u32)i);
                     w->pos.z = mem_f32(0x8014E23C + 8u * (u32)i);
                 } else if (i & 1) {  // the partner on the apron
-                    w->flags40 |= flags40::OnApron;
+                    w->place_action_flags |= place_action_flags::OnApron;
                     w->pos.x = mem_f32(0x8014E278 + 8u * (u32)i);
                     w->pos.z = mem_f32(0x8014E27C + 8u * (u32)i);
                 } else {
@@ -1183,25 +1183,25 @@ void match_init_wrestlers() {
             }
             if (g_match_rules & match_rules::NoTag) {
                 w->opponent = (s8)(i ^ 2);
-                w->flags_e9 |= flags_e9::Legal;
-                w->flags40 |= flags40::InRing;
+                w->role_flags |= role_flags::Legal;
+                w->place_action_flags |= place_action_flags::InRing;
                 if (i == 1 && mem_s16(A_SLOT_ROSTER + 6) == -1)
                     w->opponent = 2;
             } else {
                 if (!(i & 1)) {
-                    w->flags_e9 |= flags_e9::Legal;
-                    w->flags40 |= flags40::InRing;
+                    w->role_flags |= role_flags::Legal;
+                    w->place_action_flags |= place_action_flags::InRing;
                 }
                 w->opponent = (s8)((i & 2) ^ 2);
             }
             // A partner sharing its teammate's pad is CPU controlled.
             if (g_match_rules & match_rules::NoTag) {
                 if ((i & 1) && mem_s16(A_SLOT_PAD + 2u * (u32)i) == mem_s16(A_SLOT_PAD + 2u * (u32)(i ^ 1)))
-                    w->flags_e9 |= flags_e9::CpuControlled;
+                    w->role_flags |= role_flags::CpuControlled;
             } else {
-                u8 flags = w->flags_e9;
-                if (!(flags & flags_e9::Legal) && mem_s16(A_SLOT_PAD + 2u * (u32)i) == mem_s16(A_SLOT_PAD + 2u * (u32)(i ^ 1)))
-                    w->flags_e9 = (u8)(flags | flags_e9::CpuControlled);
+                u8 flags = w->role_flags;
+                if (!(flags & role_flags::Legal) && mem_s16(A_SLOT_PAD + 2u * (u32)i) == mem_s16(A_SLOT_PAD + 2u * (u32)(i ^ 1)))
+                    w->role_flags = (u8)(flags | role_flags::CpuControlled);
             }
         }
 
@@ -1214,7 +1214,7 @@ void match_init_wrestlers() {
     // Facings: from the apron, into the ring by the side; otherwise at the opponent.
     for (s32 i = 0; i < 4; i++) {
         Wrestler *w = &g_wrestlers[i];
-        if (w->flags40 & flags40::OnApron) {
+        if (w->place_action_flags & place_action_flags::OnApron) {
             w->facing = mem_s32(A_SIDE_IN_ANGLES + 4u * (u32)(s16)ring_zone_of(&w->pos));  // side in-angles
         } else {
             f32 delta[4];  // dx, distance, dz, angle (an s32 in the fourth word)
@@ -1230,7 +1230,7 @@ void match_init_wrestlers() {
     if (g_match_type & match_type::Singles) {
         for (s32 i = 2; i < 4; i++) {
             Wrestler *w = &g_wrestlers[i];
-            if (!(w->flags_e9 & flags_e9::RunIn))
+            if (!(w->role_flags & role_flags::RunIn))
                 continue;
             w->roster_id = -1;  // roster id
             g_wrestlers[i & 1].partner = (s8)(i & 1);
@@ -1244,7 +1244,7 @@ void match_init_wrestlers() {
         if (type & match_type::LineUps) {
             for (s32 i = 0; i < 4; i++)
                 if (mem_u8(A_LINEUP_SIZE + (u32)i) == 1)  // No Mercy's A_LINEUP_SIZE
-                    g_wrestlers[i].flags_f1 |= flags_f1::LastEntrant;
+                    g_wrestlers[i].entrant_flags |= entrant_flags::LastEntrant;
         } else {
             u32 entrant_count = mem_u32(0x8003DD1C);  // No Mercy's entrant count source (0x800457AC)
             mem_w16(A_ENTRANT_NEXT, 4);            // No Mercy's A_ENTRANT_NEXT (a word there)
@@ -1256,7 +1256,7 @@ void match_init_wrestlers() {
     if (g_match_type & match_type::Demo) {
         for (s32 i = 0; i < 4; i++) {
             Wrestler *w = &g_wrestlers[i];
-            if (w->flags_e9 & flags_e9::Legal) {
+            if (w->role_flags & role_flags::Legal) {
                 s16 health = (s16)(rand_pool_next() & 0xFF);
                 w->health = health;
                 w->health_max = health;
@@ -1300,7 +1300,7 @@ void match_init_wrestlers() {
     if (g_match_type & match_type::Elimination) {
         for (s32 i = 0; i < 4; i++) {
             u32 tally = A_FALL_TALLIES + 28u * (u32)i;  // No Mercy's A_FALL_TALLIES
-            if (g_wrestlers[i].flags_e9 & flags_e9::CpuControlled) {
+            if (g_wrestlers[i].role_flags & role_flags::CpuControlled) {
                 mem_w8(tally, 0);
                 mem_w8(tally + 1, 1);
             } else {
@@ -1425,7 +1425,8 @@ void stats_clear(s32 slot) {
 // N64 0x800F6A48: measures one entry of a slot's CPU list block (0x8016EAE0, 120 bytes a slot, 8 an entry: f32
 // reach, s16 frame count) per call, the entry number kept at 0x8014D20E (0..16).
 // - Returns 1 once the last entry is done (the counter wraps to 0), else 0.
-// - Sound off; the wrestler at the origin facing 0, flags40 8; the entry's move from the table at 0x8014D1EC.
+// - Sound off; the wrestler at the origin facing 0, place_action_flags 8; the entry's move from the table at
+//   0x8014D1EC.
 // - Entry 11: plays every move 256..264; for each that has an animation (+0x44A), adds its frame count (+0x430)
 //   and its reach (2 x the record's +2 x the attribute scale) into entry 11, then averages both over the count.
 // - Entries 12, 13: plays the entry's move; the entry is its frame count and reach.
@@ -1434,7 +1435,7 @@ void stats_clear(s32 slot) {
 // - Entries 0..10, 14: plays the move (14: the table value is the animation itself, no move is started), runs
 //   the model through all +0x430 frames, and stores the distance from the wrestler to the posed model joint
 //   the move record's +0x0D names (0x80097544) and the frame count.
-// - Then flags40 0, animation 5648, sound back on, the entry number advances.
+// - Then place_action_flags 0, animation 5648, sound back on, the entry number advances.
 // No Mercy: move_metrics_measure (0x800ECA54).
 s32 move_metrics_measure(s32 slot) {
     s32 slot_index = (s8)slot;
@@ -1444,7 +1445,7 @@ s32 move_metrics_measure(s32 slot) {
     s16 entry = mem_s16(0x8014D20E);  // the entry being measured
 
     mem_w16(A_ANIM_SOUND_ON, 0);
-    w->flags40 = flags40::InRing;
+    w->place_action_flags = place_action_flags::InRing;
     w->pos.x = 0.0f;
     w->pos.z = 0.0f;
     w->facing = 0;
@@ -1463,7 +1464,7 @@ s32 move_metrics_measure(s32 slot) {
                 wrestler_set_anim(w, move_anim_id(w, 0), 0);
                 mem_w16(0x8016EB3C + block, (u16)(mem_u16(0x8016EB3C + block) + w->anim_player[8]));
                 f64 reach = (f64)mem_s16(w->move + 2);
-                f64 scale = (f64)mem_f32(A_BUILD_SCALES + (u32)((s32)mem_s8(w->attrs + 20) << 2));  // attribute scale
+                f64 scale = (f64)mem_f32(A_BUILD_SCALES + (u32)((s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, dive_reach)) << 2));  // attribute scale
                 reach = reach + reach;
                 reach = reach * scale;
                 mem_wf32(0x8016EB38 + block, (f32)((f64)mem_f32(0x8016EB38 + block) + reach));
@@ -1486,7 +1487,7 @@ s32 move_metrics_measure(s32 slot) {
         u32 addr = A_AI_MOVE_REACH + (u32)((slot_index * 15 + mem_s16(0x8014D20E)) << 3);
         mem_w16(addr + 4, w->anim_player[8]);
         f64 reach = (f64)mem_s16(w->move + 2);
-        f32 scale = mem_f32(A_BUILD_SCALES + (u32)((s32)mem_s8(w->attrs + 20) << 2));  // attribute scale
+        f32 scale = mem_f32(A_BUILD_SCALES + (u32)((s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, dive_reach)) << 2));  // attribute scale
         reach = reach + reach;
         reach = reach * (f64)scale;
         mem_wf32(addr, (f32)reach);
@@ -1525,7 +1526,7 @@ s32 move_metrics_measure(s32 slot) {
         mem_w16(addr + 4, w->anim_player[8]);
     }
 
-    w->flags40 = 0;
+    w->place_action_flags = 0;
     wrestler_set_anim(w, 5648, 0);
     mem_w16(A_ANIM_SOUND_ON, 1);
     u16 next = (u16)(mem_u16(0x8014D20E) + 1);
@@ -1572,7 +1573,8 @@ void countout_restart() {
 
 // N64 0x80123B48: the count-out tick; returns match_result(0x10000)'s result when the count runs out, else
 // 0. Nothing with count-outs off, rule 0x04, or a pin on (A_PIN_SLOT not -1).
-// - No loaded slot at flags40 0x20 with flags_e9 0x08: restarts the count (as countout_restart) and returns 0.
+// - No loaded slot at place_action_flags 0x20 with role_flags 0x08: restarts the count (as countout_restart) and
+//   returns 0.
 // - match_play_stopped non-zero: returns 0.
 // - With counts left: ticks the clock at 30 frames a second; when its +2 (seconds) reaches 4 (under 3 counts
 //   left), 3 (under 6) or 2, takes a count, resets the clock and shows the count (start - left); at 0 left
@@ -1591,9 +1593,9 @@ s8 countout_tick() {
         Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)
             continue;
-        if (!(w->flags40 & flags40::OnFloor))
+        if (!(w->place_action_flags & place_action_flags::OnFloor))
             continue;
-        if (w->flags_e9 & flags_e9::Legal)
+        if (w->role_flags & role_flags::Legal)
             break;
     }
     if (i == 4) {
@@ -1634,8 +1636,8 @@ s8 countout_tick() {
 // - Much smaller here: no guest-referee path, no `at_once`, no health / statistic / falls scores, no rule
 //   0x80000; the time limit is always a draw (0x104800).
 // The counting by match type:
-// - types 0x10400: each legal man (flags_e9 0x08) in play inside (flags40 0x20 clear) to side_a, outside to
-//   side_b; an outside one with flags_f1 0x01 or in state 0xA9 (run-in) stops it (0).
+// - types 0x10400: each legal man (role_flags 0x08) in play inside (place_action_flags 0x20 clear) to side_a, outside
+//   to side_b; an outside one with entrant_flags 0x01 or in state 0xA9 (run-in) stops it (0).
 // - type 0x100: the first such slot is side_a, the next side_b; the count of each that is outside; the slot's
 //   total of landed moves is read (stats_landed_total) and dropped.
 // - type 0x200: by the side bit (0x8014E19C by slot, against g_match_type) to side_a or side_b, counting the
@@ -1664,11 +1666,11 @@ s8 match_result(u32 code) {
         Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)  // not in the match (No Mercy's roster_id)
             continue;
-        if (!(w->flags_e9 & flags_e9::Legal))  // not a legal man
+        if (!(w->role_flags & role_flags::Legal))  // not a legal man
             continue;
         if (g_match_type & (match_type::Elimination | match_type::TripleThreat)) {
-            if (w->flags40 & flags40::OnFloor) {  // outside the ring
-                if (w->flags_f1 & flags_f1::NextEntrantPending)
+            if (w->place_action_flags & place_action_flags::OnFloor) {  // outside the ring
+                if (w->entrant_flags & entrant_flags::NextEntrantPending)
                     return 0;
                 if (w->state == state::RunIn)
                     return 0;
@@ -1682,11 +1684,11 @@ s8 match_result(u32 code) {
         if (g_match_type & match_type::Singles) {
             if (side_a[0] == -1) {
                 side_a[0] = (s8)i;
-                if (g_wrestlers[i].flags40 & flags40::OnFloor)
+                if (g_wrestlers[i].place_action_flags & place_action_flags::OnFloor)
                     count_a++;
             } else {
                 side_b[0] = (s8)i;
-                if (g_wrestlers[i].flags40 & flags40::OnFloor)
+                if (g_wrestlers[i].place_action_flags & place_action_flags::OnFloor)
                     count_b++;
             }
             stats_landed_total((s8)i);  // the slot's landed total; the result is not used
@@ -1696,12 +1698,12 @@ s8 match_result(u32 code) {
             if (type & mem_u32(A_TEAM_A_TYPE_BITS + 4u * (u32)(s32)i)) {  // the slot's side bit (No Mercy 0x8014636C)
                 side_a[fill_a] = (s8)i;
                 fill_a++;
-                if (g_wrestlers[i].flags40 & flags40::OnFloor)
+                if (g_wrestlers[i].place_action_flags & place_action_flags::OnFloor)
                     count_a++;
             } else {
                 side_b[fill_b] = (s8)i;
                 fill_b++;
-                if (g_wrestlers[i].flags40 & flags40::OnFloor)
+                if (g_wrestlers[i].place_action_flags & place_action_flags::OnFloor)
                     count_b++;
             }
             stats_landed_total((s8)i);  // ? the result is not used
@@ -1750,10 +1752,10 @@ s8 match_result(u32 code) {
 }
 
 // N64 0x8012B23C: tries to bring in a run-in wrestler at `slot` (2 or 3, from run_in_check).
-// - It goes ahead when: the byte at 0x8016ED2A has no 0x40; the slot's +0x02 word is -1; its flags_e9 has 0x02;
+// - It goes ahead when: the byte at 0x8016ED2A has no 0x40; the slot's +0x02 word is -1; its role_flags has 0x02;
 //   the side's run-in bit (0x8014E2F0 by slot & 1) is set in A_RUNIN_FLAGS; and wrestler `slot & 1` is standing
 //   (0x01) or down (0x34).
-// - Then it clears run-in bits 0x30, takes the slot's roster entry into +0x02, marks the partner (flags_f1 0x08)
+// - Then it clears run-in bits 0x30, takes the slot's roster entry into +0x02, marks the partner (entrant_flags 0x08)
 //   and starts state 0xA9 (run in) at step 3.
 // - Returns 1 when it did, otherwise 0.
 // No Mercy: run_in_try (0x8011D5D0).
@@ -1765,7 +1767,7 @@ s32 run_in_try(s32 slot) {
     Wrestler *w = &g_wrestlers[slot_index];
     if (w->roster_id != -1)
         return 0;
-    if (!(w->flags_e9 & flags_e9::RunIn))
+    if (!(w->role_flags & role_flags::RunIn))
         return 0;
     s32 side = slot & 1;
     u16 runin_bits = mem_u16(A_RUNIN_FLAGS);
@@ -1778,7 +1780,7 @@ s32 run_in_try(s32 slot) {
     u16 roster_entry = mem_u16(A_SLOT_ROSTER + 2u * (u32)slot_index);
     mem_w16(A_RUNIN_FLAGS, (u16)(runin_bits & (u16)~(runin_flags::Side0Armed | runin_flags::Side1Armed)));
     w->roster_id = (s16)roster_entry;
-    partner->flags_f1 |= flags_f1::AllyRanIn;
+    partner->entrant_flags |= entrant_flags::AllyRanIn;
     wrestler_set_state_now(w, state::RunIn);
     w->state_step = 3;
     return 1;

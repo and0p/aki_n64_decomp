@@ -273,7 +273,7 @@ void hud_slots_layout() {
 // - Step 3, bounce: period (100 - v) * 0.5 + 3 (5 at 100); the offset (0-10) rises over the first 15 % of the
 //   period and falls over the rest. The phase (+2) advances only while no marker runs, back to 0 past the period.
 // - Step 4, badge (node 0x80154B80):
-//   - flags8c 0x800 (slots_beaten) shows sprite 0x80154F08 scaled by the bounce, 5 up;
+//   - misc_flags 0x800 (slots_beaten) shows sprite 0x80154F08 scaled by the bounce, 5 up;
 //   - else spirit 100 (finisher mode) shows 0x80154FD8 centred, 2 down, and under 150 frames left blinks off one
 //     frame in every 2 / 4 (table 0x80144C18 by frames / 60: 1, 3, 3);
 //   - else spirit 0 shows 0x801550A8; else hidden.

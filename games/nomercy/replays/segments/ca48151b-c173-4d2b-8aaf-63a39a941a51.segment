@@ -1,0 +1,19 @@
+dj-segment 1
+id: ca48151b-c173-4d2b-8aaf-63a39a941a51
+parent: 88217555-43b2-4cf3-93d6-53bc272faa5e
+frames: 96
+title: Ladder Knock Setup
+tags: hub cfg-ladder-v1
+nm-situation: The standing ladder is at the centre; P1 (The Rock) is free in the ring, P2 (Steve Austin) across the ring; nothing has touched the ladder yet
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u16(RAM:0x16b268) & 0x100) != 0
+---
+0 [EVENT] P1 away from ladder, P2 across ring
+8 [EVENT] P1 go_to -190,50 ring
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD LEFT 1
+48 P1 JOYPAD UP 0
+60 P1 JOYPAD UP 1
+64 P1 JOYPAD UP 0
+72 P1 JOYPAD UP 1
+80 P1 JOYPAD UP 0
+88 P1 JOYPAD LEFT 0

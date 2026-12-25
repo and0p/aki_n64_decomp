@@ -79,7 +79,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F3A00
 name = "wrestler_update"
-desc = "One slot's update: fills the state context with the slot, opponent, partner and this frame's input, counts the state timer, clears per-frame flags, then runs the state handler (g_state_handlers[state]) once; wrestler_tick calls this again while flags88 0x01."
+desc = "One slot's update: fills the state context with the slot, opponent, partner and this frame's input, counts the state timer, clears per-frame flags, then runs the state handler (g_state_handlers[state]) once; wrestler_tick calls this again while update_flags 0x01."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800E5890, method = "decompiled against it (games/vpw2/src/vp_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -101,7 +101,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F8EE0
 name = "wrestler_set_state"
-desc = "The state change: new state, step, state_counter, state_flags and +0x24 cleared, with flag-bit updates. Unlike No Mercy it saves no previous state and clears fewer fields."
+desc = "The state change: new state, step, scratch_flags, state_flags and +0x24 cleared, with flag-bit updates. Unlike No Mercy it saves no previous state and clears fewer fields."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EB5E0, method = "decompiled against it (games/vpw2/src/vp_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

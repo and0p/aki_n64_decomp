@@ -130,15 +130,15 @@ def p2_special_dive(bot):
     bot.run_together(p2.wait_task(2))
     # Poke P2 to SPECIAL, then taunt with the stick to enter finisher mode.
     poke.field(bot, 1, "spirit", 100)
-    poke.field(bot, 1, "flags_ee", 0x02)
+    poke.field(bot, 1, "meter_flags", 0x02)
     poke.field(bot, 1, "spirit_timer", 600)
     bot.hold_on(2, game.STICK)
-    wait_until(bot, lambda: (bot.w[1].flags_ee & 4) != 0, 30,
+    wait_until(bot, lambda: (bot.w[1].meter_flags & 4) != 0, 30,
                "P2 did not enter finisher mode")
     bot.release_on(2, game.STICK)
     wait_until(bot, lambda: bot.w[1].state == 1, 300, "P2 did not finish the taunt")
     bot.run_together(p2.climb("top-left"))
-    if not (bot.w[1].flags_ee & 4):
+    if not (bot.w[1].meter_flags & 4):
         raise RuntimeError("P2 left finisher mode before the climb")
     bot.release_on(2, "A")
     # Confirm the finisher dive (257) and then wait for it to land.

@@ -1,0 +1,22 @@
+dj-segment 1
+id: b3ec9b08-dc6c-49d0-a1fe-db8220f39039
+parent: e6222500-b4c0-46fb-b667-7f9f01f86e5b
+frames: 564
+title: Fail Prize Grab
+tags: gameplay ladder prize fail
+nm-case: ladder-fail-prize
+nm-goal: s32(RAM:0x1599a4) == 0xB1 && s32(RAM:0x159cfc) == 1 && (u8(RAM:0x16b599) & 0x40) == 0 && (u16(RAM:0x159a24) & 0x800) == 0
+---
+0 [EVENT] Fail Prize Grab
+8 [EVENT] P1 go_to 92.5,35.1 ring
+8 P1 JOYPAD DOWN 1
+8 P1 JOYPAD RIGHT 1
+40 P1 JOYPAD DOWN 0
+184 P1 JOYPAD UP 1
+192 P1 JOYPAD RIGHT 0
+196 P1 JOYPAD LEFT 1
+200 P1 JOYPAD LEFT 0
+208 P1 JOYPAD UP 0
+208 P1 ANALOG RIGHT Y -32767
+218 P1 ANALOG RIGHT Y 0
+282 P1 JOYPAD UP 1

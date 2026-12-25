@@ -154,7 +154,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         center.y = w->pos.y;
         center.z = w->pos.z;
         std::memcpy(&center.w, &w->facing, 4);
-        if (w->flags_hi & flags_hi::ApronLine) {  // along the apron line (No Mercy's flags8a ApronLine)
+        if (w->flags_hi & flags_hi::ApronLine) {  // along the apron line (No Mercy's pose_flags ApronLine)
             center.x = w->point_120.x;
             center.z = w->point_120.z;
             switch (w->ring_zone) {

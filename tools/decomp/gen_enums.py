@@ -18,7 +18,7 @@ sides, the controller buttons ...), one [[enum]] per concept:
 
 Each becomes `namespace countout { enum Id : s32 { Off = 0, ... }; }`, so code writes `countout::Off`,
 as it writes `state::Standing`. An [[enum]] with kind = "bits" is a flag field's bits (`enum Bits`,
-namespace named after the field: `w->flags78 & flags78::StrongGrapple`, values in hex). --check exits 1
+namespace named after the field: `w->grapple_flags & grapple_flags::StrongGrapple`, values in hex). --check exits 1
 when the header on disk differs (for CTest).
 """
 import os

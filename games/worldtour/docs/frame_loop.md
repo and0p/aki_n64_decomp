@@ -117,7 +117,7 @@ every probability in the game.
 | 14 | **a hold tearing the mask** (trait 0x1000000) | 1000 / (health_eff / 10 + spirit / 10 + 1) |
 | 15 | blocking / grabbing from the apron (`strike_land`, `grapple_attempt_resolve`, the dive counter) | by `recover_count`: ≥120 → 100, 60+ → 125, 45+ → 166, 30+ → 222, 15+ → 333, else 666 |
 
-The header bytes used here (`WrestlerHeader` +0x00, +0x10, +0x17, +0x1B) are per-wrestler
+The header bytes used here (`WrestlerAttrs` +0x00, +0x10, +0x17, +0x1B) are per-wrestler
 stats; from how they are used, probably blood resistance, crowd popularity, weight class and
 toughness against a TKO (guesses). Checked against the roster (2026-11-01):
 

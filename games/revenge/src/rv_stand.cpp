@@ -104,7 +104,7 @@ void state_01_standing() {
     if (g_cur_wrestler->flags_lo & flags_lo::NextEntrantPending) {  // no inputs this frame
         g_cur_buttons = 0;
         g_cur_pressed = 0;
-        mem_w8(A_CUR_IN_BYTE, 0);  // the s8 input byte (No Mercy's ctx->in_byte)
+        mem_w8(A_CUR_STICK_PUSHED, 0);  // the s8 input byte (No Mercy's ctx->stick_pushed)
     }
     if ((u16)(g_match_rules >> 16) & (match_rules::OverTheTop >> 16)) {  // over the top
         w = g_cur_wrestler;
@@ -113,7 +113,7 @@ void state_01_standing() {
             w->flags_lo |= flags_lo::OverTheTop;  // over the top
             g_cur_buttons = 0;
             g_cur_pressed = 0;
-            mem_w8(A_CUR_IN_BYTE, 0);
+            mem_w8(A_CUR_STICK_PUSHED, 0);
         }
     }
     w = g_cur_wrestler;
@@ -121,7 +121,7 @@ void state_01_standing() {
         wrestler_turn_toward(w, mem_s32(A_FACING_TO_OPPONENT), 341, (u64)flags_hi::FaceOpponent << 32);
     w = g_cur_wrestler;
     wf<u16>(w, 0x40) = 0;  // the down count (No Mercy's down_count)
-    // s16 per slot at 0x800F9D08 (No Mercy's run_timer); the slot is not checked.
+    // s16 per slot at 0x800F9D08 (No Mercy's hop_overs); the slot is not checked.
     mem_w16(A_HOP_COUNT + 2 * (s32)(s8)g_cur_slot, 0);
     w->runner_slot = -1;  // No Mercy's leap_over_slot
     health_regen(g_cur_wrestler, 1);
@@ -136,7 +136,7 @@ void state_01_standing() {
         if (walls != 0) {
             if ((u8)input_apron_dpad(g_cur_wrestler, g_cur_buttons, walls, 1))
                 return;
-            if (input_climb_turnbuckle(g_cur_wrestler, g_cur_opponent, g_cur_pressed, g_cur_buttons, mem_s8(A_CUR_IN_BYTE), walls))
+            if (input_climb_turnbuckle(g_cur_wrestler, g_cur_opponent, g_cur_pressed, g_cur_buttons, mem_s8(A_CUR_STICK_PUSHED), walls))
                 return;
             if (input_apron_moves(g_cur_wrestler, g_cur_opponent, g_cur_buttons, g_cur_pressed, walls))
                 return;
@@ -164,7 +164,7 @@ void state_01_standing() {
         return;
     if (input_tag(g_cur_wrestler, g_cur_buttons, g_cur_pressed))
         return;
-    input_stick(g_cur_wrestler, g_cur_opponent, mem_s8(A_CUR_IN_BYTE));
+    input_stick(g_cur_wrestler, g_cur_opponent, mem_s8(A_CUR_STICK_PUSHED));
     return;
 
 off_apron:
@@ -202,7 +202,7 @@ void state_09_apron_dodge() {
 // - Revenge has no weapon taunt, no call_flags dpad taunt, no spirit_update roll, no random switch and
 //   no apron-line slide scale.
 // - The moves are 189 / 190 (the special taunt) / 193 (double) / 194 (apron) / 191 / 195, chosen by
-//   flags_lo 0x40000 (start the special: state_counter 0x01, flags_lo 0x80000, taunt_stir_check on the
+//   flags_lo 0x40000 (start the special: scratch_flags 0x01, flags_lo 0x80000, taunt_stir_check on the
 //   opponent), 0x80000 and 0x01 and the partner's flags_hi 0x10000000.
 // - The stick-down crouch is tested before the moves (and on the apron skipped) with
 //   |angle_diff(2048, stick)| < 170.
@@ -242,7 +242,7 @@ void state_17_taunt() {
         }
         w = g_cur_wrestler;
         if (!(w->flags_lo & flags_lo::OnApron)) {  // not on the apron
-            // The stick (s16 at 0x800FABD4 / 0x800FAF9E, No Mercy's in_s16_a / in_s16_b) pointing down.
+            // The stick (s16 at 0x800FABD4 / 0x800FAF9E, No Mercy's stick_x / stick_y) pointing down.
             s32 stick = vec_xz_angle((f32)mem_s16(A_CUR_STICK_X), (f32)mem_s16(A_CUR_STICK_Y));
             if (abs_i(angle_diff(2048, stick)) < 170) {
                 g_cur_wrestler->state_step = 7;
@@ -253,7 +253,7 @@ void state_17_taunt() {
         s32 move_id;
         if (w->flags_lo & flags_lo::Special) {  // start the special taunt
             w->flags_lo = (w->flags_lo & ~flags_lo::Special) | flags_lo::FinisherMode;
-            w->state_counter |= 1;
+            w->scratch_flags |= 1;
             s16 anim;
             if (w->flags_lo & flags_lo::OnApron) {  // on the apron
                 wrestler_start_move(w, (s8)g_cur_slot, 194);
@@ -313,18 +313,18 @@ void state_17_taunt() {
     case 1: {
         w = g_cur_wrestler;
         if (w->flags_lo & flags_lo::OnApron)  // on the apron
-            w->flags_hi |= flags_hi::ApronLine;  // on the apron line (No Mercy's flags8a ApronLine)
+            w->flags_hi |= flags_hi::ApronLine;  // on the apron line (No Mercy's pose_flags ApronLine)
         Wrestler *o = g_cur_opponent;
         w = g_cur_wrestler;
-        if (!(o->flags_lo & flags_lo::RingsideAlly) && !(w->state_counter & 1) && !(w->flags_lo & flags_lo::OnApron) && w->anim_frame < 7 &&
-            mem_s8(A_CUR_IN_BYTE) != 0) {
+        if (!(o->flags_lo & flags_lo::RingsideAlly) && !(w->scratch_flags & 1) && !(w->flags_lo & flags_lo::OnApron) && w->anim_frame < 7 &&
+            mem_s8(A_CUR_STICK_PUSHED) != 0) {
             s32 stick = vec_xz_angle((f32)mem_s16(A_CUR_STICK_X), (f32)mem_s16(A_CUR_STICK_Y));
             if (abs_i(angle_diff(mem_s32(0x800EB3F0 + 4 * (s32)(s8)g_cur_slot), stick)) >= 1537) {
                 s32 move_id = (g_cur_opponent->flags_lo & flags_lo::FinisherMode) ? 190 : 189;
                 wrestler_start_move(g_cur_wrestler, (s8)g_cur_opponent->slot, (s16)move_id);
                 s16 anim = move_anim_id(g_cur_wrestler, 0);
                 wrestler_set_anim(g_cur_wrestler, anim, 3);
-                g_cur_wrestler->state_counter |= 1;
+                g_cur_wrestler->scratch_flags |= 1;
             }
         }
         if (input_run(g_cur_wrestler, g_cur_buttons) ||
@@ -467,11 +467,11 @@ void state_17_taunt() {
 // N64 0x800A7828: after a taunt, an opponent in the same place that is down and not busy gets up dazed.
 // - The opponent: in the same place (both flags_lo 0x140), down (flags_lo 0x400000), not busy (flags_hi
 //   0x10).
-// - With taunt state_counter 0x01, or else chance_check(300): it is put straight into 0x2C (written, not
+// - With taunt scratch_flags 0x01, or else chance_check(300): it is put straight into 0x2C (written, not
 //   through wrestler_set_state_now), input_apron_dpad(o, 0, 0, 0), and step 4 (the dazed get-up),
 //   flags_lo 0x10000000.
 // No Mercy: taunt_stir_check (0x800EC238). What differs:
-// - The taunt's state_counter 0x01 skips the roll; no sitting test.
+// - The taunt's scratch_flags 0x01 skips the roll; no sitting test.
 // - The state is written directly with step / counter / state_flags 0, flags_hi 0x108 cleared and 0x10
 //   set, flags_lo 0x10000000 cleared, then input_apron_dpad, step 4 and flags_lo 0x10000000 set.
 void taunt_stir_check(Wrestler *w, Wrestler *o) {
@@ -483,11 +483,11 @@ void taunt_stir_check(Wrestler *w, Wrestler *o) {
         return;
     if (!(o->flags_lo & flags_lo::Down))  // not down
         return;
-    if (!(w->state_counter & 1) && !chance_check(300))
+    if (!(w->scratch_flags & 1) && !chance_check(300))
         return;
     o->state = state::LyingDown;  // 0x2C
     o->state_step = 0;
-    o->state_counter = 0;
+    o->scratch_flags = 0;
     o->state_flags = 0;
     o->flags_hi = (o->flags_hi & ~(flags_hi::PushingDazed | flags_hi::RunStrikeCamera)) | flags_hi::Busy;
     o->flags_lo = o->flags_lo & ~flags_lo::RunAgain;
@@ -652,7 +652,7 @@ u8 input_apron_moves(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u16 wal
             return 1;
         }
         if ((w->flags_lo & flags_lo::OnApron) && (o->flags_lo & flags_lo::OnFloor) &&  // w on the apron, o on the floor
-            (mem_u32(w->attrs + 0x3C) & 0x100000) &&  // header trait (low word; the high word masked with 0)
+            (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x100000) &&  // header trait (low word; the high word masked with 0)
             // u16 per ring_zone at 0x800E3CD0: the d-pad toward the floor from that side
             (mem_u16(A_SIDE_DPAD + 2 * (s32)w->ring_zone) & buttons)) {
             wrestler_set_state_now(w, state::ApronDiveMove271);  // 0x67
@@ -660,7 +660,7 @@ u8 input_apron_moves(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u16 wal
         }
     }
     if ((w->flags_lo & flags_lo::OnApron) && (o->flags_lo & flags_lo::InRing) &&  // w on the apron, o in the ring
-        (mem_u32(w->attrs + 0x3C) & 0x2000000) &&
+        (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x2000000) &&
         // u16 per ring_zone at 0x800E3CD8: the d-pad toward the ring from that side
         (mem_u16(A_SIDE_IN_DPAD + 2 * (s32)w->ring_zone) & walk_bits) &&
         wrestler_may_act(w)) {
@@ -671,7 +671,7 @@ u8 input_apron_moves(Wrestler *w, Wrestler *o, u16 buttons, u16 pressed, u16 wal
         return 0;
     if (!(o->flags_lo & flags_lo::Down))  // the opponent down
         return 0;
-    if (!(mem_u32(w->attrs + 0x3C) & 0x80000))
+    if (!(mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x80000))
         return 0;
     if (!(buttons & btn::DPad))  // no d-pad
         return 0;
@@ -782,25 +782,25 @@ u8 input_r(Wrestler *w, Wrestler *o, u16 buttons, f32 distance) {
 
 // N64 0x800DF5C4: the turnbuckle inputs from standing.
 // No Mercy: input_climb_turnbuckle (0x8013E280).
-// - Takes (w, o, pressed, buttons, in_byte, walk_bits); the corner comes from nearest_corner(w, 0, 1).
+// - Takes (w, o, pressed, buttons, stick_pushed, walk_bits); the corner comes from nearest_corner(w, 0, 1).
 // - In the ring C-down (pressed 0x4) with the d-pad matching any bit of the corner's mask climbs (0x0A
 //   step 1, no move_num) when can_climb_turnbuckle, else state 0x18 unless flags_lo 0x01 (No Mercy:
 //   nothing).
 // - The A case needs the d-pad equal to the corner's mask, the opponent in the ring and down (flags_lo
 //   0x40 / 0x400000) and header trait 0x400000 (No Mercy 0x4000), state 0x66.
-// - The in_byte case is 0x18 always (No Mercy picks by weapon) and clears the weapon flags.
+// - The stick_pushed case is 0x18 always (No Mercy picks by weapon) and clears the weapon flags.
 // - The apron case tests can_climb_turnbuckle before the d-pad, keeps the side bit in flags_hi 0x80
-//   (No Mercy flags8a), and sets state_step 1 instead of move_num.
+//   (No Mercy pose_flags), and sets state_step 1 instead of move_num.
 // In order:
 // - In the ring (flags_lo 0x40): dir = the corner w is at (nearest_corner), -1 none.
 //   - C-down, the d-pad touching the corner's mask (u16 per corner at 0x800E4000), corner free:
 //     can_climb_turnbuckle: up (0x0A, step 1); else without flags_lo 0x01 state 0x18.
 //   - A, the d-pad exactly the corner's mask, the opponent in the ring and down, trait 0x400000: 0x66.
-//   - in_byte, the d-pad exactly the corner's mask, corner free, not flags_lo 0x01: 0x18.
+//   - stick_pushed, the d-pad exactly the corner's mask, corner free, not flags_lo 0x01: 0x18.
 // - On the apron (0x80) with C-down and can_climb_turnbuckle: the d-pad and walk_bits along the side
 //   (u16 per ring_zone at 0x800E4008); side_input_check picks the corner (side - 1 with flags_hi 0x80,
 //   else the side); free: up (0x0A, step 1).
-u8 input_climb_turnbuckle(Wrestler *w, Wrestler *o, u16 pressed, u16 buttons, u8 in_byte, u16 walk_bits) {
+u8 input_climb_turnbuckle(Wrestler *w, Wrestler *o, u16 pressed, u16 buttons, u8 stick_pushed, u16 walk_bits) {
     // 64-bit flag tests throughout: the flags_hi halves are masked with 0 except where noted.
     if (w->flags_lo & flags_lo::InRing) {  // in the ring
         w->dir = (s16)nearest_corner(w, nullptr, 1);  // the corner w is at, or -1
@@ -822,12 +822,12 @@ u8 input_climb_turnbuckle(Wrestler *w, Wrestler *o, u16 pressed, u16 buttons, u8
             if ((pressed & btn::A) &&  // A
                 (buttons & btn::DPad) == mem_u16(0x800E4000 + 2 * (s32)w->dir) &&
                 (o->flags_lo & flags_lo::InRing) && (o->flags_lo & flags_lo::Down) &&  // the opponent in the ring, down
-                (mem_u32(w->attrs + 0x3C) & 0x400000)) {  // header trait (low word)
+                (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x400000)) {  // header trait (low word)
                 weapon_release(w);
                 wrestler_set_state_now(w, state::AerialAttackAtDownedOpponent);  // 0x66
                 return 1;
             }
-            if (in_byte != 0 && (buttons & btn::DPad) == mem_u16(0x800E4000 + 2 * (s32)w->dir) &&
+            if (stick_pushed != 0 && (buttons & btn::DPad) == mem_u16(0x800E4000 + 2 * (s32)w->dir) &&
                 corner_free(w) && !(w->flags_lo & flags_lo::RingsideAlly)) {
                 weapon_release(w);
                 wrestler_set_state_now(w, state::CornerTaunt);  // 0x18
@@ -862,7 +862,7 @@ u8 input_climb_turnbuckle(Wrestler *w, Wrestler *o, u16 pressed, u16 buttons, u8
 
 // N64 0x800E022C: L held (buttons 0x20) from standing. `toward` is the stand state's record of the
 // opponent at 0x800F9B08 (distance at +4, angle to it at +0x0C), an N64 address.
-// - Both in the ring, the opponent running (flags_lo 0x100000) whipped (flags86 0x20) and its facing
+// - Both in the ring, the opponent running (flags_lo 0x100000) whipped (run_flags 0x20) and its facing
 //   within 112 of the angle to it (straight away) or 1936 or more off (straight at w): the duck (0x19).
 // - At a dazed opponent (0x2D) in the same place (ring / floor) within 85: the spin pair 0x83 / 0x84.
 // - cover_try at the distance.
@@ -879,7 +879,7 @@ u8 input_l(Wrestler *w, Wrestler *o, u16 buttons, u32 toward) {
     // 64-bit flag tests throughout: the flags_hi halves are masked with 0.
     if ((w->flags_lo & o->flags_lo & flags_lo::InRing) &&  // both in the ring
         (o->flags_lo & flags_lo::Running) &&  // running
-        (o->flags86 & flags86::Whipped)) {  // whipped
+        (o->run_flags & run_flags::Whipped)) {  // whipped
         s32 facing_diff = abs_i(angle_diff(o->facing, mem_s32(toward + 0xC)));
         if (!((u32)(facing_diff - 113) < 1823)) {
             weapon_release(w);
@@ -957,10 +957,10 @@ void health_regen(Wrestler *w, s16 op) {
     u8 amount;
     if (w->flags_hi & flags_hi::Bled) {  // (flags_hi & 4) || (flags_lo & 0)
         every = 90;
-        amount = mem_u8(w->attrs + 2);  // attrs is the N64 address of the attribute record
+        amount = mem_u8(w->attrs + offsetof(WrestlerAttrs, regen_bled));  // attrs is the N64 address of the attribute record
     } else {
         every = 60;
-        amount = mem_u8(w->attrs + 1);
+        amount = mem_u8(w->attrs + offsetof(WrestlerAttrs, regen));
     }
     timer = 0x800EB490 + 2 * (s32)(s8)w->slot;  // re-read by the original
     if (mem_s16(timer) < every)
@@ -970,19 +970,19 @@ void health_regen(Wrestler *w, s16 op) {
 }
 
 // N64 0x800E06C0: the control-stick input from stand (1 when it acted): the weapon flags cleared, then
-// the grapple attempt 0x44 at step 3 with flags78 0x200000 when move_allowed(w, o, 86) allows it, else
+// the grapple attempt 0x44 at step 3 with grapple_flags 0x200000 when move_allowed(w, o, 86) allows it, else
 // the taunt 0x17.
 // No Mercy: input_stick (0x8013F538). No cage-wall test; the weapon flags are cleared before the test
 // (No Mercy drops the weapon only on the move path); the test is move_allowed with 86 (No Mercy
 // move_allowed 94).
-u8 input_stick(Wrestler *w, Wrestler *o, s8 in_byte) {
-    if (in_byte == 0)
+u8 input_stick(Wrestler *w, Wrestler *o, s8 stick_pushed) {
+    if (stick_pushed == 0)
         return 0;
     weapon_release(w);
     if (move_allowed(w, o, 86)) {
         wrestler_set_state_now(w, state::GrappleAttempt);
         w->state_step = 3;
-        w->flags78 = flags78::FinisherCalled;
+        w->grapple_flags = grapple_flags::FinisherCalled;
         return 1;
     }
     wrestler_set_state_now(w, state::Taunt);
@@ -1152,9 +1152,9 @@ void state_61_climb_onto_body() {
             u32 attrs = w->attrs;  // N64 address of the wrestler's attribute record
             w->flags_lo = (w->flags_lo & ~flags_lo::OnApron) | flags_lo::InRing;
             s16 anim;
-            if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x4000)) {
+            if ((mem_u32(attrs + offsetof(WrestlerAttrs, traits_hi)) & 0) || (mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & 0x4000)) {
                 anim = 4228;
-            } else if (!(mem_u32(attrs + 0x38) & 0) && !(mem_u32(attrs + 0x3C) & 0x1E000)) {
+            } else if (!(mem_u32(attrs + offsetof(WrestlerAttrs, traits_hi)) & 0) && !(mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & 0x1E000)) {
                 anim = 4226;
             } else if (wrestler_health_eff(w) < 128) {
                 anim = 4226;
@@ -1163,13 +1163,13 @@ void state_61_climb_onto_body() {
                 // 0x4000), unless the record changed during wrestler_health_eff. The decomp starts at 0.
                 anim = 0;
                 attrs = g_cur_wrestler->attrs;
-                if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x2000))
+                if ((mem_u32(attrs + offsetof(WrestlerAttrs, traits_hi)) & 0) || (mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & 0x2000))
                     anim = 4227;
                 attrs = g_cur_wrestler->attrs;
-                if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x8000))
+                if ((mem_u32(attrs + offsetof(WrestlerAttrs, traits_hi)) & 0) || (mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & 0x8000))
                     anim = 4229;
                 attrs = g_cur_wrestler->attrs;
-                if ((mem_u32(attrs + 0x38) & 0) || (mem_u32(attrs + 0x3C) & 0x10000))
+                if ((mem_u32(attrs + offsetof(WrestlerAttrs, traits_hi)) & 0) || (mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & 0x10000))
                     anim = 4230;
             }
             wrestler_set_anim(g_cur_wrestler, anim, 2);
@@ -1210,7 +1210,7 @@ void state_61_climb_onto_body() {
                 u32 attrs = w->attrs;
                 w->flags_lo = (w->flags_lo & ~flags_lo::OnApron) | flags_lo::InRing;
                 anim_step = 14;
-                if (!(mem_u32(attrs + 0x38) & 0) && !(mem_u32(attrs + 0x3C) & 0x4000))
+                if (!(mem_u32(attrs + offsetof(WrestlerAttrs, traits_hi)) & 0) && !(mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & 0x4000))
                     anim_step = 2;
             }
             w = g_cur_wrestler;

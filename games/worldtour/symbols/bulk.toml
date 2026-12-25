@@ -730,7 +730,7 @@ notes = "Renamed from hud_draw (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800D9C10
 name = "strike_combo_input"
-desc = "Reads the strike combo's next input: 0 once the winner is decided; with SPECIAL and `far` set, flags78 0x80000 and 1; else stores pressed A/B with the held d-pad in the per-slot input word and returns 1. Tests g_match_flags 0x40 directly where Revenge calls match_play_stopped."
+desc = "Reads the strike combo's next input: 0 once the winner is decided; with SPECIAL and `far` set, grapple_flags 0x80000 and 1; else stores pressed A/B with the held d-pad in the per-slot input word and returns 1. Tests g_match_flags 0x40 directly where Revenge calls match_play_stopped."
 status = "likely"
 pair = { game = "revenge", addr = 0x800AD218, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 proto = "s32 strike_combo_input(Wrestler *w, u16 held, u16 pressed, s8 far, u32 input_at)"
@@ -1995,7 +1995,7 @@ notes = "Renamed from move_stats_counter (2026-12-10): checked against this game
 [[func]]
 addr = 0x800D9F68
 name = "strike_combo_counter"
-desc = "Strike exchange defender: in the two frames before the attacker's hit frame of a reversible move, R (debug: Z) counters, with a 25% chance against an attacker with flags78 0x01; sets state_flags 0x02 and the counter move (next combo move, or move_anim_offset - 2 on the last hit)."
+desc = "Strike exchange defender: in the two frames before the attacker's hit frame of a reversible move, R (debug: Z) counters, with a 25% chance against an attacker with grapple_flags 0x01; sets state_flags 0x02 and the counter move (next combo move, or move_anim_offset - 2 on the last hit)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800AD454, method = "decompiled against it (games/worldtour/src/wt_strike.cpp)", status = "likely" }
 proto = "void strike_combo_counter(Wrestler *att, Wrestler *def, u16 pressed)"
@@ -2120,7 +2120,7 @@ notes = "Renamed from ropes_ahead (2026-12-10): checked against this game's code
 [[func]]
 addr = 0x800BD244
 name = "aerial_step"
-desc = "One frame of a dive's flight: within the animation's flight window moves the diver toward its target over the frames left (also in y for turnbuckle dives 0x5E / 0x61), in a dive at a lying target clears flags_ea 0x10 (the target waits for this dive) when the opponent is not in state 0x28 step 3, and keeps the diver in bounds from the end of the hit window (anim_player +9)."
+desc = "One frame of a dive's flight: within the animation's flight window moves the diver toward its target over the frames left (also in y for turnbuckle dives 0x5E / 0x61), in a dive at a lying target clears dive_flags 0x10 (the target waits for this dive) when the opponent is not in state 0x28 step 3, and keeps the diver in bounds from the end of the hit window (anim_player +9)."
 status = "likely"
 pair = { game = "revenge", addr = 0x800DB348, method = "decompiled against it (games/worldtour/src/wt_aerial.cpp)", status = "likely" }
 proto = "void aerial_step(Wrestler *w, Wrestler *o)"
@@ -2633,7 +2633,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800D4D4C
 name = "whip_target"
-desc = "From the whip's first step (needs flags78 0x2), checks whether the whipper can throw the runner into a turnbuckle (odd dir) or the ropes (even dir) in the ring, or the barrier / ring edge on the floor; when facing and position fit, sets the throw animation, a 15-frame slide to the target, the runner's state_flags 1/2/4/8, both dirs and the turn, and returns 1. No match-rule check or move counts here, unlike Revenge."
+desc = "From the whip's first step (needs grapple_flags 0x2), checks whether the whipper can throw the runner into a turnbuckle (odd dir) or the ropes (even dir) in the ring, or the barrier / ring edge on the floor; when facing and position fit, sets the throw animation, a 15-frame slide to the target, the runner's state_flags 1/2/4/8, both dirs and the turn, and returns 1. No match-rule check or move counts here, unlike Revenge."
 status = "likely"
 pair = { game = "revenge", addr = 0x800BD980, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 proto = "s32 whip_target(Wrestler *w, Wrestler *o, s16 dir)"

@@ -117,7 +117,7 @@ Exhibition (P1 vs P2) match root
 | `Neutral` | Both standing apart mid-ring | Running strike; running dodges; run into ropes; run into wall; stop/turn; corner taunt. Each child includes the run start. |
 | `Grapple` | Both standing in reach mid-ring | Weak/strong strikes, block/evade/counter, front lock-up weak/strong, directional lock-up inputs, close running attacks after the run is started |
 | `Rear` | P1 behind a dazed P2, back to P1 | Rear strike, counter behind, rear lock-up moves |
-| `Down` | P2 down, P1 near. As built (`ring_down`: a front weak A with no direction) P2 is on all fours, `flags80` 0x18 (Down + Sitting, face down), not lying flat; the lying-flat poses need their own setups (face down and face up) | Ground strikes, cover/pin, ground grapple (hold or pin by pose and move), pick-up, hit-while-down flows |
+| `Down` | P2 down, P1 near. As built (`ring_down`: a front weak A with no direction) P2 is on all fours, `action_flags` 0x18 (Down + Sitting, face down), not lying flat; the lying-flat poses need their own setups (face down and face up) | Ground strikes, cover/pin, ground grapple (hold or pin by pose and move), pick-up, hit-while-down flows |
 | `Corner` | P2 slumped in a corner, P1 in reach | Corner strikes, pull/set flows, corner lock-up moves, corner hang/yank down |
 | `Ropes` | P2 at the ropes, P1 in reach | Rope-position strikes/evasions; rope-related flows |
 | `Turnbuckle` | P1 with back to the turnbuckle, P2 a couple feet in front | Bases for opponent standing, downed and outside; climb down, landing/missing attacks, block, stay and taunt |
@@ -148,7 +148,7 @@ and P2 stands a couple feet in front. The three base segments are:
 
 - `Opponent Standing` — P1 climbs with P2 still standing.
 - `Opponent Downed` — P2's health is poked to 40, P1 slams with A+up, and the base waits until P2 is
-  lying **face up** (state 0x31, down flag, `flags8a` FaceDown clear) before climbing.
+  lying **face up** (state 0x31, down flag, `pose_flags` FaceDown clear) before climbing.
 - `Opponent Outside` — P2 moves to the floor outside the ring and P1 climbs.
 
 The saved scenario cases under those bases are listed in the tree above. `Block/Counter` times P2's R
@@ -256,7 +256,7 @@ rope rebound because the self-run continues alongside the ropes.
 Still missing from this pass:
 
 - `run.into-corner`, `run.stop-turn` and `run.rebound-input` need a **whipped** runner
-  (`flags86 0x800`); a self-run arrives in `Running`/`RunIntoWall` differently. The self-run
+  (`run_flags 0x800`); a self-run arrives in `Running`/`RunIntoWall` differently. The self-run
   `Rope Rebound` is covered, but the A/B/L/R rebound response in `state_04` also requires the
   whipped-runner flag and the `attrs +0x34` bit, so it is not.
 - `run.into-wall` needs the floor/barricade area rather than `Neutral`.

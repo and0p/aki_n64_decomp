@@ -1099,7 +1099,7 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
         for (u32 k = 0; k < 36; k += 4)
             mem_w32(to + k, mem_u32(from + k));
     };
-    u32 entry = mem_u32((mem_u32(attrs + 52) & 2) ? A_MOVE_LISTS + 4 : A_MOVE_LISTS);
+    u32 entry = mem_u32((mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleHybrid) ? A_MOVE_LISTS + 4 : A_MOVE_LISTS);
     bits_read(0, 0, 0);
     while (mem_s16(entry) != -1) {
         s32 width = 0;
@@ -1147,16 +1147,16 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
     }
     for (u32 row = 0x8014DE2C; mem_s16(row) != -1; row += 8)
         if (mem_u16(anims + 2u * (u32)(s32)mem_s16(row)))
-            mem_w16(attrs + 60, (u16)(mem_u16(attrs + 60) | mem_u32(row + 4)));
+            mem_w16(attrs + offsetof(WrestlerAttrs, has_move_b), (u16)(mem_u16(attrs + offsetof(WrestlerAttrs, has_move_b)) | mem_u32(row + 4)));
     for (u32 row = 0x8014DEB4; mem_s16(row) != -1; row += 8)
         if (mem_u16(anims + 2u * (u32)(s32)mem_s16(row)))
-            mem_w32(attrs + 56, mem_u32(attrs + 56) | mem_u32(row + 4));
+            mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | mem_u32(row + 4));
     if (mem_u32(sets + 36 * 235 + 32) & 8)
-        mem_w32(attrs + 56, mem_u32(attrs + 56) | 1);
+        mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | 1);
     if (mem_u32(sets + 36 * 265 + 32) & 0x20)
-        mem_w32(attrs + 56, mem_u32(attrs + 56) | 4);
+        mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | 4);
     if (mem_u32(sets + 36 * 266 + 32) & 0x20)
-        mem_w32(attrs + 56, mem_u32(attrs + 56) | 8);
+        mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | 8);
 }
 
 }  // namespace nm

@@ -288,13 +288,13 @@ s8 wrestler_opponent_slot(s16 slot) {
 }
 
 // N64 0x80122C88: status bits over the loaded wrestlers for the HUD and camera:
-// No Mercy: wrestlers_status_bits (0x80116130). The legal-man bit is flags_e9 0x08 (No Mercy 0x10), the shared
-// "in a hold" bit 0x10 tests +0x58 & 0x03 (holding / held; No Mercy flags80 0xC0), and the floor test is location
+// No Mercy: wrestlers_status_bits (0x80116130). The legal-man bit is role_flags 0x08 (No Mercy 0x10), the shared
+// "in a hold" bit 0x10 tests +0x58 & 0x03 (holding / held; No Mercy action_flags 0xC0), and the floor test is location
 // 0x20 (No Mercy 0x04).
 // - A slot not loaded (+0x02 == -1, No Mercy's roster_id) is skipped.
 // - One out of the fall (end_flags 0x01): bit 6 + slot.
-// - Otherwise a legal man (flags_e9 0x08): bit `slot`, plus the shared bit 0x10 when any such one is holding or
-//   held (+0x58 & 0x03) and the shared bit 0x20 when any is on the floor (flags40 0x20).
+// - Otherwise a legal man (role_flags 0x08): bit `slot`, plus the shared bit 0x10 when any such one is holding or
+//   held (+0x58 & 0x03) and the shared bit 0x20 when any is on the floor (place_action_flags 0x20).
 u16 wrestlers_status_bits() {
     u32 bits = 0;      // a1
     u32 bit = 1;       // t0
@@ -307,11 +307,11 @@ u16 wrestlers_status_bits() {
         }
         if (w->end_flags & end_flags::Out) {
             bits |= out_bit;
-        } else if (w->flags_e9 & flags_e9::Legal) {
+        } else if (w->role_flags & role_flags::Legal) {
             bits |= bit;
-            if (w->flags_58 & flags_58::InHold)  // holding (0x01) or held (0x02)
+            if (w->hold_flags & hold_flags::InHold)  // holding (0x01) or held (0x02)
                 bits |= 0x10;
-            if (w->flags40 & flags40::OnFloor)
+            if (w->place_action_flags & place_action_flags::OnFloor)
                 bits |= 0x20;
         }
         bit <<= 1;
@@ -454,16 +454,16 @@ u8 slots_in_state_b5() {
 
 // N64 0x8012AEF4: the spirit meter for hud_panels_draw: the s16 at `value` and the s16 at `timer` (N64 addresses,
 // the caller's HUD slot record +4 / +6). No Mercy's hud_spirit_value (0x8011D328) in shape; the group pairs none.
-// - Finisher mode (flags_ee 0x04): 100, and the finisher's timer from spirit_update mode 4.
-// - Otherwise the spirit, shown as 99 at 100 or more, as 1 at 0 or below unless flags_ee 0x01; the timer 0.
-// - Returns whether flags_ee 0x10 is set.
+// - Finisher mode (meter_flags 0x04): 100, and the finisher's timer from spirit_update mode 4.
+// - Otherwise the spirit, shown as 99 at 100 or more, as 1 at 0 or below unless meter_flags 0x01; the timer 0.
+// - Returns whether meter_flags 0x10 is set.
 // No Mercy: hud_spirit_value (0x8011D328).
 s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
     s32 slot_index = (s8)slot;
     // The original does not check the slot.
     if ((u32)slot_index >= 4) WM_UNDECOMPILED("hud_spirit_value: slot out of range");
     Wrestler *w = &g_wrestlers[slot_index];
-    if (w->flags_ee & flags_ee::FinisherMode) {
+    if (w->meter_flags & meter_flags::FinisherMode) {
         mem_w16(value, 100);
         mem_w16(timer, (u16)spirit_update(w, nullptr, 4));
     } else {
@@ -474,24 +474,24 @@ s32 hud_spirit_value(s32 slot, u32 value, u32 timer) {
             mem_w16(timer, 0);
         } else if (spirit > 0) {
             mem_w16(timer, 0);
-        } else if (w->flags_ee & flags_ee::SpiritEmpty) {
+        } else if (w->meter_flags & meter_flags::SpiritEmpty) {
             mem_w16(timer, 0);
         } else {
             mem_w16(value, 1);
             mem_w16(timer, 0);
         }
     }
-    return (g_wrestlers[slot_index].flags_ee & flags_ee::DamageExchanged) != 0 ? 1 : 0;
+    return (g_wrestlers[slot_index].meter_flags & meter_flags::DamageExchanged) != 0 ? 1 : 0;
 }
 
-// N64 0x8012B008: 1 when wrestler `slot` has a stored special (flags_ee 0x02), for hud_panels_draw. No Mercy's
+// N64 0x8012B008: 1 when wrestler `slot` has a stored special (meter_flags 0x02), for hud_panels_draw. No Mercy's
 // is_special (0x8011D3C0) in shape; the group pairs none.
 // No Mercy: is_special (0x8011D3C0).
 s32 is_special(s32 slot) {
     s32 slot_index = (s8)slot;
     // The original does not check the slot.
     if ((u32)slot_index >= 4) WM_UNDECOMPILED("is_special: slot out of range");
-    return (g_wrestlers[slot_index].flags_ee & flags_ee::Special) != 0 ? 1 : 0;
+    return (g_wrestlers[slot_index].meter_flags & meter_flags::Special) != 0 ? 1 : 0;
 }
 
 // N64 0x800EA5A8: shows caption `kind` (the s8 low byte of the argument). With the s16 at 0x80166E66 zero the

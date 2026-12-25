@@ -75,7 +75,7 @@ constexpr u32 SLOT_NODES = 6160;
 
 // Pad word +0: the address of the port's OSContStatus (pads_init), kept in N64 byte order in the host mirror.
 u32 pad_status_addr(s32 i) {
-    const u8 *b = g_pads[i]._unk00;
+    const u8 *b = g_pads[i].status_ptr;
     return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | (u32)b[3];
 }
 
@@ -83,7 +83,7 @@ u32 pad_status_addr(s32 i) {
 void pad_copy_to_menu(s32 i) {
     const Pad &p = g_pads[i];
     for (u32 b = 0; b < 4; b++)
-        mem_w8(A_MENU_PAD + b, p._unk00[b]);
+        mem_w8(A_MENU_PAD + b, p.status_ptr[b]);
     mem_w16(A_MENU_PAD + 4, p.held);
     mem_w16(A_MENU_PAD + 6, p.pressed);
     mem_w16(A_MENU_PAD + 8, p.released);

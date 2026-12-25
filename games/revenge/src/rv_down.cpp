@@ -8,16 +8,16 @@ namespace revenge {
 // No Mercy: state_31_down (0x800E7FC0). Same nine steps, but:
 // - step 0 also zeroes a per-slot s16 at 0x800F9D08 and has no lost-fall time of 15, no forced
 //   stay-down, and no toggle: with the roll (kind 8, not 7) it only sets the dazed
-//   get-up (state_counter 0x01);
+//   get-up (scratch_flags 0x01);
 // - step 1 picks end pose 27 / 28 (not lying: pose outside 7..32);
-// - step 3 outside the match-over branch has no taunt pause and no state_counter 0x02 wait, it skips
-//   when flags_lo 0x10 (not the Out flag), and in_byte resets the time without a flags_f1 test;
+// - step 3 outside the match-over branch has no taunt pause and no scratch_flags 0x02 wait, it skips
+//   when flags_lo 0x10 (not the Out flag), and stick_pushed resets the time without a entrant_flags test;
 // - steps 6 and 8 end at the animation's end (anim_end_apply, then wrestler_settle_pose / state 0x2B)
 //   instead of move_event.
 // Steps:
 // - Step 0: hits_taken 0, the down count (+0x40) up one, the slot's s16 at 0x800F9D08 zeroed, the time
 //   down (escape_time), the mash counter reset; unless the match is decided or flags_lo 0x10,
-//   with down_count_allowed and chance_roll kind 8 the dazed get-up (state_counter 0x01).
+//   with down_count_allowed and chance_roll kind 8 the dazed get-up (scratch_flags 0x01).
 // - Step 1: flags_hi 0x10 / flags_lo 0x400000 (busy, down); a pose outside 7..32 becomes 27 / 28 (28
 //   face down, flags_lo 0x200000); the pose's lying animation (table 0x800E3262), mode 1; flags_lo
 //   0x10000 after 0x8000.
@@ -25,7 +25,7 @@ namespace revenge {
 //   0x04000000 on the floor (flags_lo 0x100) and not 0x8000, flags_hi 0x10 / flags_lo 0x800 and stays.
 // - Step 3: bounds (4.0); match over (0x800FADCF 0x40): flags_lo 0x4000 gets up (0x43) at once, then
 //   unless 0x8000 the time counts down and gets up; else unless flags_lo 0x10 the time counts down and
-//   gets up (0x43), or rolls out (0x85) with 0x8000 and 0x40. in_byte or wait_for_diver reset the time.
+//   gets up (0x43), or rolls out (0x85) with 0x8000 and 0x40. stick_pushed or wait_for_diver reset the time.
 // - Steps 4-6 (the dazed get-up, no wait lying): lying_anim_settle; 3894 / 3895 (face down); bounds (2.0)
 //   and at the animation's end wrestler_settle_pose (by its end pose, into 0x2D).
 // - Steps 7-8: the roll away from an aerial attack (4096 face down; else 4094 / 4095 by the attacker's
@@ -36,12 +36,12 @@ void state_2C_lying_down() {
     case 0:
         w->hits_taken = 0;
         wf<u16>(w, 0x40) = (u16)((u16)w->down_count + 1);  // the down count (No Mercy's down_count)
-        // s16 per slot at 0x800F9D08 (? No Mercy zeroes run_timer here); the slot is not checked.
+        // s16 per slot at 0x800F9D08 (? No Mercy zeroes hop_overs here); the slot is not checked.
         mem_w16(A_HOP_COUNT + 2 * (s32)(s8)g_cur_slot, 0);
         w->escape = escape_time(w, nullptr, 0);
         mash_count(w, 0, 0);
         if (!match_play_stopped() && !(w->flags_lo & flags_lo::NextEntrantPending) && down_count_allowed(w) && chance_roll(w, nullptr, 8))
-            w->state_counter |= 1;  // get up dazed at once
+            w->scratch_flags |= 1;  // get up dazed at once
         w->state_step = (s16)(w->state_step + 1);
         [[fallthrough]];
     case 1: {
@@ -57,7 +57,7 @@ void state_2C_lying_down() {
     }
     case 2:
         w->flags_lo |= flags_lo::Down;  // down (flags_hi or 0)
-        if (w->state_counter & 1) {
+        if (w->scratch_flags & 1) {
             w->state_step = 4;
             return;
         }
@@ -81,8 +81,8 @@ void state_2C_lying_down() {
                 return;
             if (!recover_tick(w, g_cur_pressed))
                 return;
-            // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte?)
-            if (mem_s8(A_CUR_IN_BYTE) != 0 || wait_for_diver(w)) {
+            // 0x800FAF78: an s8 input byte (No Mercy's ctx->stick_pushed?)
+            if (mem_s8(A_CUR_STICK_PUSHED) != 0 || wait_for_diver(w)) {
                 w->escape = 0;
                 return;
             }
@@ -93,7 +93,7 @@ void state_2C_lying_down() {
             return;
         if (!recover_tick(w, g_cur_pressed))
             return;
-        if (mem_s8(A_CUR_IN_BYTE) != 0 || wait_for_diver(w)) {
+        if (mem_s8(A_CUR_STICK_PUSHED) != 0 || wait_for_diver(w)) {
             w->escape = 0;
             return;
         }
@@ -233,7 +233,7 @@ void state_84_spin_dazed_opponent_defender() {
 // N64 0x800A9290: entry step of the lying-defender states.
 // No Mercy: lying_anim_settle (0x8013026C).
 // - The list test is written inline (No Mercy calls lying_anim_check).
-// - The run-again bit is flags_lo 0x10000000 (No Mercy flags88 RunAgain).
+// - The run-again bit is flags_lo 0x10000000 (No Mercy update_flags RunAgain).
 // - The pose's animation comes from 0x800E3262 + 2 * end pose (No Mercy 0x8014DA98). 0x800E3262 + 2 * 7
 //   is 0x800E3270, so the list tested first is this same table from pose 7 (the first lying pose) on.
 // Cases:
@@ -562,7 +562,7 @@ void state_32_pick_up_downed_opponent_attacker_body() {
 // - the reversal plays the attacker's animation - 1 and, after 3926 / 3928, sets move 0x44 (75%) or
 //   0x45;
 // - the end goes to 3727 (facing as the attacker) or wrestler_settle_pose / state 0x2B;
-// - step 4 pairs into 0x53 / 0x54 with flags78 0x440 (0x442 for move 69).
+// - step 4 pairs into 0x53 / 0x54 with grapple_flags 0x440 (0x442 for move 69).
 // Steps:
 // - Step 0: lying_anim_settle.
 // - Step 1: flags_hi 0x10; on the attacker's state_flags 0x01 its animation + 1 (mode 6); without
@@ -571,7 +571,7 @@ void state_32_pick_up_downed_opponent_attacker_body() {
 //   animation + 4.
 // - Step 3: at its end 3727 after 3926 / 3928 (facing the attacker's way); below 3922 wrestler_settle_pose,
 //   else state 0x2B.
-// - Step 4: own move animation 0, the pair into 0x53 / 0x54, flags78 to both.
+// - Step 4: own move animation 0, the pair into 0x53 / 0x54, grapple_flags to both.
 void state_33_pick_up_downed_opponent_defender_body() {
     Wrestler *w = g_cur_wrestler;
     switch (w->state_step) {
@@ -632,10 +632,10 @@ void state_33_pick_up_downed_opponent_defender_body() {
         wrestler_set_anim(g_cur_wrestler, move_anim_id(g_cur_wrestler, 0), 1);
         wrestler_pair_set_state_move(g_cur_wrestler, state::CarryMoveAttacker, g_cur_opponent, state::CarryMoveDefender);
         w = g_cur_wrestler;
-        w->flags78 = flags78::Lockup | flags78::Rear;  // 0x440
+        w->grapple_flags = grapple_flags::Lockup | grapple_flags::Rear;  // 0x440
         if (w->move_num == 69)
-            w->flags78 = flags78::Lockup | flags78::Rear | flags78::Strong;  // 0x442
-        g_cur_opponent->flags78 = g_cur_wrestler->flags78;
+            w->grapple_flags = grapple_flags::Lockup | grapple_flags::Rear | grapple_flags::Strong;  // 0x442
+        g_cur_opponent->grapple_flags = g_cur_wrestler->grapple_flags;
         return;
     default:
         return;
@@ -749,7 +749,7 @@ void state_30_flip_downed_opponent_attacker_body() {
 
 // N64 0x800C858C: flipped over while lying.
 // No Mercy: state_37_flipped (0x80111DA8).
-// - Only flags_hi 0x10 is set (No Mercy flags80 Busy | Down); no bounds in step 2.
+// - Only flags_hi 0x10 is set (No Mercy action_flags Busy | Down); no bounds in step 2.
 // - pose_lying_set_flags before the animation's end is applied; the lying state is 0x2C.
 // Steps:
 // - On the flipper's state_flags 0x01 its animation + 1 (mode 6).
@@ -788,7 +788,7 @@ void state_31_flip_downed_opponent_defender_body() {
 // N64 0x800C9AC0: which side of a lying wrestler `angle` (the approacher's facing to it) comes from: 0
 // from behind (within 512 of its facing), 2 from in front (1537 or more off), else 3 / 1 by the sign; the
 // sides swap by two for one lying face down (flags_lo 0x200000).
-// No Mercy: cover_side_pick (0x800EBCA8). The face-down bit is flags_lo 0x200000 (No Mercy flags8a
+// No Mercy: cover_side_pick (0x800EBCA8). The face-down bit is flags_lo 0x200000 (No Mercy pose_flags
 // 0x01); otherwise no difference found.
 s32 cover_side_pick(Wrestler *lying, s32 angle) {
     s32 angle_off = angle_diff(lying->facing, angle);
@@ -809,7 +809,7 @@ s32 cover_side_pick(Wrestler *lying, s32 angle) {
 // N64 0x800CA758: states 0x39 (the pin) and 0x3F (the pin after a move, a hold form), the one pinned.
 // No Mercy: state_45_pin_defender (0x80113860).
 // - No state_bounds at the top.
-// - Step 0 always sets +0x44 to -1 in 0x39 (no state_counter test), takes the escape time from
+// - Step 0 always sets +0x44 to -1 in 0x39 (no scratch_flags test), takes the escape time from
 //   escape_time (5 without rule 0x20, 30 on the floor unless rule 0x100, 30000 on a chance_check(500) in
 //   0x3F against one in finisher mode, at most 87 while this slot has kicked out fewer than 2 times and the
 //   spirit gap is under 70 or it has health), counts pins per slot, and ends the step without falling
@@ -822,7 +822,7 @@ s32 cover_side_pick(Wrestler *lying, s32 angle) {
 // - Step 2 follows the attacker (pair_follow), has no falls-counted branch and ends in 0x2B with
 //   flags_hi 0x800000 or in wrestler_settle_pose.
 // - Step 3 is 4038 with the diver's hit, no 1.25 factor and no flags.
-// - Step 4 restarts at step 0 with the rerun bit, not state_counter 0x01.
+// - Step 4 restarts at step 0 with the rerun bit, not scratch_flags 0x01.
 // Steps:
 // - Step 0: flags_hi 0x4000; the attacker's animation + 1 in 0x39, else its move animation 1; the hold
 //   clock cleared; the escape time (at least 15 when rule 0x20 is on); flags_lo 0x400 when both have
@@ -842,7 +842,7 @@ void state_39_pin_defender_body() {
         s32 anim;
         if (w->state == state::PinDefender) {
             anim = (u16)o->anim_id + 1;
-            w->move_link = -1;  // No Mercy's move_link
+            w->fall_move = -1;  // No Mercy's fall_move
         } else {
             anim = move_anim_id(o, 1);
         }
@@ -890,8 +890,8 @@ void state_39_pin_defender_body() {
                 w->escape = (s16)(escape - 2);
         }
         w->escape = (s16)((u16)w->escape - 1);
-        // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte, the stick).
-        if (mem_s8(A_CUR_IN_BYTE) != 0)
+        // 0x800FAF78: an s8 input byte (No Mercy's ctx->stick_pushed, the stick).
+        if (mem_s8(A_CUR_STICK_PUSHED) != 0)
             w->escape = 1;
         if (w->escape < 0) {
             u16 attacker_flags = o->state_flags;
@@ -1229,7 +1229,7 @@ void state_3B_ground_grapple_defender_body() {
         g_cur_wrestler->state_step = (s16)(g_cur_wrestler->state_step + 1);
         return;
     case 4:
-        if (recover_tick_ground(w, g_cur_pressed, mem_s8(A_CUR_IN_BYTE)))  // 0x800FAF78: the s8 input byte
+        if (recover_tick_ground(w, g_cur_pressed, mem_s8(A_CUR_STICK_PUSHED)))  // 0x800FAF78: the s8 input byte
             g_cur_wrestler->state_flags |= 0x10;  // free
         w = g_cur_wrestler;
         if (!(w->anim_frames_left > 0)) {
@@ -1266,7 +1266,7 @@ void state_3B_ground_grapple_defender_body() {
 // flags_lo 0x80000, nor with flags_lo 0x09) gets one try, ground_side 0x04 on the attacker:
 // chance_roll kind 0 is a reversal, 0x08.
 // No Mercy: ground_grapple_defend (0x80136FBC). Same tests, on flags_lo 0x80000 (No Mercy's
-// FinisherMode) and flags_lo 0x09 (No Mercy's flags_e9 0x01); an addressed function here, not static.
+// FinisherMode) and flags_lo 0x09 (No Mercy's role_flags 0x01); an addressed function here, not static.
 void ground_grapple_defend(Wrestler *w, Wrestler *o, u16 pressed) {
     if (!(w->flags_lo & flags_lo::FinisherMode) && (o->flags_lo & flags_lo::FinisherMode))
         return;
@@ -1371,7 +1371,7 @@ u8 recover_tick(Wrestler *w, u16 pressed) {
 }
 
 // N64 0x800DA8D0: 1 when another wrestler whose opponent this is dives at it: a dive state 0x6B-0x6D
-// in its flight (step 2-3), flags_ea 0x02 and not 0x01; that diver gets flags_ea 0x10.
+// in its flight (step 2-3), dive_flags 0x02 and not 0x01; that diver gets dive_flags 0x10.
 // No Mercy: wait_for_diver (0x80138E90). No difference found (the states are 107-109 here).
 s32 wait_for_diver(Wrestler *w) {
     for (s16 i = 0; i < 4; i++) {
@@ -1383,13 +1383,13 @@ s32 wait_for_diver(Wrestler *w) {
         // 0x6B-0x6D dive
         if (o->state >= state::TurnbuckleDiveMove279 || o->state < state::TurnbuckleDiveMoves256And257)
             continue;
-        u8 dive_flags = o->flags_ea;
-        if (!(dive_flags & flags_ea::DownedTargetDive))
+        u8 dive_flags = o->dive_flags;
+        if (!(dive_flags & dive_flags::DownedTargetDive))
             continue;
         if ((u32)((u32)(u16)o->state_step - 2) >= 2)
             continue;
-        if (!(dive_flags & flags_ea::ReachCut)) {
-            o->flags_ea = (u8)(dive_flags | flags_ea::TargetKeptDown);
+        if (!(dive_flags & dive_flags::ReachCut)) {
+            o->dive_flags = (u8)(dive_flags | dive_flags::TargetKeptDown);
             return 1;
         }
     }
@@ -1448,8 +1448,8 @@ void state_2D_dazed() {
         }
         if (!recover_tick(w, g_cur_pressed))
             return;
-        // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte): the time down stays at 0.
-        if (mem_s8(A_CUR_IN_BYTE) != 0) {
+        // 0x800FAF78: an s8 input byte (No Mercy's ctx->stick_pushed): the time down stays at 0.
+        if (mem_s8(A_CUR_STICK_PUSHED) != 0) {
             g_cur_wrestler->escape = 0;
             return;
         }
@@ -1681,10 +1681,10 @@ s16 ground_approach_plan(Wrestler *o, Wrestler *w, Vec3 *target, u32 plan) {
 // N64 0x800D7984: one recovery tick for a wrestler held down: the time down (escape) counts down one,
 // and one more when the mash counter reaches its threshold (every 8 counted presses in state 0x3B, the
 // only caller); then 3 times in 4 (chance_check(750)) it gets one back. Returns 1 once it
-// is out (escape 0 or below), unless in_byte holds it down: then escape is cleared and it returns 0.
+// is out (escape 0 or below), unless stick_pushed holds it down: then escape is cleared and it returns 0.
 // No Mercy: recover_tick_ground (0x80132E7C). The recover_tick step is inlined here (the same code as
 // Revenge's recover_tick, 0x800D7894), not called; otherwise no difference found.
-u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 in_byte) {
+u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 stick_pushed) {
     w->escape = (s16)((u16)w->escape - 1);
     if ((s16)mash_count(w, pressed, 1) == 1)
         w->escape = (s16)((u16)w->escape - 1);
@@ -1692,7 +1692,7 @@ u8 recover_tick_ground(Wrestler *w, u16 pressed, s8 in_byte) {
         w->escape = (s16)((u16)w->escape + 1);
     if (w->escape > 0)
         return 0;
-    if (in_byte != 0) {
+    if (stick_pushed != 0) {
         w->escape = 0;
         return 0;
     }
@@ -1720,7 +1720,7 @@ s16 get_up_anim(Wrestler *w) {
     if (w->flags_lo & flags_lo::FinisherMode) {
         anim = (w->flags_lo & flags_lo::FaceDown) ? 3902 : 3901;
         // attrs holds an N64 address; its 64-bit flags at +0x38 (high word tested with 0, never set)
-        if (mem_u32(w->attrs + 0x3C) & 0x800000)
+        if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x800000)
             anim -= 2;
     } else {
         s32 variant;
@@ -2119,10 +2119,10 @@ void state_36_cover_from_standing_body() {
         s32 anim = side * 10 + 3955;
         if (side == 1) {
             // attrs: the N64 address of the wrestler's attribute record; its 64-bit flags at +0x38 / +0x3C.
-            if (mem_u32(w->attrs + 0x3C) & 0x04000000)
+            if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x04000000)
                 anim = 3995;
         } else if (side == 3) {
-            if (mem_u32(w->attrs + 0x3C) & 0x08000000)
+            if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x08000000)
                 anim = 4005;
         }
         wrestler_set_anim(w, (s16)anim, 0);
@@ -2431,8 +2431,8 @@ void state_42_crouch_after_get_up_body() {
                     break;
                 }
             }
-            // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte).
-            if (mem_s8(A_CUR_IN_BYTE) != 0) {
+            // 0x800FAF78: an s8 input byte (No Mercy's ctx->stick_pushed).
+            if (mem_s8(A_CUR_STICK_PUSHED) != 0) {
                 wrestler_set_state_now(g_cur_wrestler, state::Taunt);  // taunt (0x17)
                 g_cur_wrestler->state_step = 2;
                 break;
@@ -2514,8 +2514,8 @@ void state_43_get_up_body() {
         opponent_switch_nearest(g_cur_wrestler, g_cur_pressed);
         // 0x800F9B14: s32, the facing toward the opponent.
         wrestler_turn_toward(g_cur_wrestler, mem_s32(A_FACING_TO_OPPONENT), 113, 0x100000000ull);
-        // 0x800FAF78: an s8 input byte (No Mercy's ctx->in_byte).
-        if (mem_s8(A_CUR_IN_BYTE) != 0) {
+        // 0x800FAF78: an s8 input byte (No Mercy's ctx->stick_pushed).
+        if (mem_s8(A_CUR_STICK_PUSHED) != 0) {
             wrestler_set_state_now(g_cur_wrestler, state::Taunt);  // taunt (0x17)
             g_cur_wrestler->state_step = 2;
             return;

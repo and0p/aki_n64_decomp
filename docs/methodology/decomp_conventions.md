@@ -44,6 +44,9 @@ undefined behaviour. A divide by a constant had no check (it became a multiply) 
   function whose parameter points into the image takes the address as `u32`.
 - `state_import()` / `state_export()` move the host variables to and from the image, so a run can start
   from a RAM snapshot and write back the regions a recording holds (`games/G/regions.toml`).
+- Never read or write a host variable's address with `mem_*()`: between import and export the image holds last
+  frame's value, and the export overwrites what was written there. Use the variable (`g_phase_wait`, not
+  `mem_s32(A_PHASE_WAIT)`).
 - A field `types.h` does not name yet is read with `mem_*()` on the record's address, `wf<T>(w, off)` or
   through the `_unk` arrays, with the offset in the code. Name it in `types.h` when understood and
   regenerate the header, so the reverse-engineering notes grow with the decompilation.
@@ -61,7 +64,7 @@ undefined behaviour. A divide by a constant had no check (it became a multiply) 
   `ai_mode_enum.toml` by `gen_states.py`). A value is named only from evidence (the code's use, strings
   or textures it shows, the animation tags); unclear ones stay numbers.
 - Flag fields and bit words get named bits the same way (`kind = "bits"`, a namespace named after the
-  field: `w->flags78 & flags78::Strong`). A mask is written with names only when every bit in it has one,
+  field: `w->grapple_flags & grapple_flags::Strong`). A mask is written with names only when every bit in it has one,
   so a partly understood mask stays hex.
 - Record offsets and flag masks always come from the game's own machine code, never copied from the
   earlier game's tree, since the layouts and bit values differ between games.

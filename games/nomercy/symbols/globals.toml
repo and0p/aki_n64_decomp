@@ -166,7 +166,7 @@ name_basis = ["code"]
 addr = 0x8009FE68
 name = "A_RESULT_FLAGS"
 type = "u32"
-desc = "Match result bit set: bits 0 / 1 for flags_f1 0x08 in a tag match, per-slot bonus bits from 0x80146580, 0x40 set by a grapple path; read by the championship conditions (bits 0x4-0x40)."
+desc = "Match result bit set: bits 0 / 1 for entrant_flags 0x08 in a tag match, per-slot bonus bits from 0x80146580, 0x40 set by a grapple path; read by the championship conditions (bits 0x4-0x40)."
 status = "guess"
 name_basis = ["code"]
 values = "bit flags, not an enum"
@@ -183,7 +183,7 @@ values = "enum time_limit in enums.toml"
 [[data]]
 addr = 0x8009FE78
 name = "A_ATTRS"
-type = "u8[4][64]"
+type = "struct WrestlerAttrs[4]"
 desc = "Per slot 64-byte wrestler attribute records (Wrestler.attrs points here), filled by moveset_unpack / wrestler_data_unpack; +1 build, +0x2E / +0x33 the regular partner's name id / bank, +0x34 trait bits, +0x38 / +0x3C has-move bits."
 status = "likely"
 name_basis = ["code"]
@@ -324,7 +324,7 @@ name_basis = ["code"]
 [[data]]
 addr = 0x800A9C70
 name = "A_OBJ_MODELS"
-type = "u8[7][140]"
+type = "struct ObjectModel[7]"
 desc = "The seven loose objects' 140-byte model records (main segment): +0 u8 pose flag, +1 probe count, +2 s8 holder, +3 s8 type posed as, +4 Vec3 place in the hand, +0x10-0x1C s32 angles, +0x20 Vec3 hand point, +0x2C the probe points."
 status = "likely"
 name_basis = ["code"]
@@ -424,7 +424,7 @@ name_basis = ["code"]
 addr = 0x80145D74
 name = "A_AI_GROUND_MOVE_SLOTS"
 type = "s16[8]"
-desc = "The moveset slots (236-250 even) of the ground moves at a downed opponent, indexed 0-7 by side, facing and the opponent's flags8a 0x01 / flags80 0x10 (ai_ground_move_needs_pickup 0x80100850)."
+desc = "The moveset slots (236-250 even) of the ground moves at a downed opponent, indexed 0-7 by side, facing and the opponent's pose_flags 0x01 / action_flags 0x10 (ai_ground_move_needs_pickup 0x80100850)."
 status = "likely"
 name_basis = ["code"]
 
@@ -448,7 +448,7 @@ name_basis = ["code"]
 addr = 0x8014636C
 name = "A_TEAM_A_TYPE_BITS"
 type = "u32[4]"
-desc = "{0x10, 0x20, 0x40, 0x80}: per slot, the g_match_type bit that puts it on team A (sets flags_e9 0x20 in match_init_wrestlers 0x80115000; the A side of team results in 0x80117438)."
+desc = "{0x10, 0x20, 0x40, 0x80}: per slot, the g_match_type bit that puts it on team A (sets role_flags 0x20 in match_init_wrestlers 0x80115000; the A side of team results in 0x80117438)."
 status = "guess"
 name_basis = ["code"]
 
@@ -708,7 +708,7 @@ name_basis = ["code"]
 addr = 0x8014C658
 name = "A_WALLSET_PLACE200_CLIMB_B"
 type = "u32[2]"
-desc = "Wall set {0x8014C650, 0} put in bounds_override for the climb on / off raised place 0x200 when the zone id (+0x24) is not 196/198 (or, from state_counter 0x200, is 201/203)."
+desc = "Wall set {0x8014C650, 0} put in bounds_override for the climb on / off raised place 0x200 when the zone id (+0x24) is not 196/198 (or, from scratch_flags 0x200, is 201/203)."
 status = "likely"
 name_basis = ["code"]
 
@@ -716,7 +716,7 @@ name_basis = ["code"]
 addr = 0x8014C6D8
 name = "A_WALLSET_PLACE200_CLIMB_A"
 type = "u32[2]"
-desc = "Wall set {0x8014C6D0, 0} put in bounds_override for the climb on / off raised place 0x200 from zone id 196 / 198 (0xC4 / 0xC6), or from state_counter 0x200 any id but 201 / 203."
+desc = "Wall set {0x8014C6D0, 0} put in bounds_override for the climb on / off raised place 0x200 from zone id 196 / 198 (0xC4 / 0xC6), or from scratch_flags 0x200 any id but 201 / 203."
 status = "likely"
 name_basis = ["code"]
 
@@ -911,10 +911,10 @@ values = "attrs+0x14 is a 0-4 class (likely body build/size); a small enum once 
 addr = 0x8014DF80
 name = "A_OBJECT_TYPE_FLAGS"
 type = "u8[26]"
-desc = "Wrestler.flags_ef bits granted by each held object type (indexed by the object's +4 type): 0x00, 0x05 (1-10), 0x03, 0x09, 0x11, 0x21 groups; OR'd in when a wrestler picks up or is handed an object."
+desc = "Wrestler.weapon_flags bits granted by each held object type (indexed by the object's +4 type): 0x00, 0x05 (1-10), 0x03, 0x09, 0x11, 0x21 groups; OR'd in when a wrestler picks up or is handed an object."
 status = "guess"
 name_basis = ["code"]
-values = "Bit flags, not an enum: 0x01 holding a weapon plus one class bit 0x02 / 0x04 / 0x08 / 0x10 / 0x20 per weapon kind; worth naming as Wrestler.flags_ef bits once the classes are known."
+values = "Bit flags, not an enum: 0x01 holding a weapon plus one class bit 0x02 / 0x04 / 0x08 / 0x10 / 0x20 per weapon kind; worth naming as Wrestler.weapon_flags bits once the classes are known."
 
 [[data]]
 addr = 0x80151ED0
@@ -1548,7 +1548,7 @@ name_basis = ["code"]
 addr = 0x80154EF0
 name = "A_BADGE_8C_PAIR"
 type = "u32[2]"
-desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 843 / 842 and bound to the badge sprites A_BADGE_8C_SPRITES (shown while flags8c 0x800); freed by hud_free_nodes. The finisher-mode and empty pairs follow at 0x80154EF8 / 0x80154F00."
+desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 843 / 842 and bound to the badge sprites A_BADGE_8C_SPRITES (shown while misc_flags 0x800); freed by hud_free_nodes. The finisher-mode and empty pairs follow at 0x80154EF8 / 0x80154F00."
 status = "likely"
 name_basis = ["code"]
 
@@ -1556,7 +1556,7 @@ name_basis = ["code"]
 addr = 0x80154EF8
 name = "A_BADGE_SPECIAL_PAIR"
 type = "u32[2]"
-desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 847 / 846 and bound to the finisher-mode badge sprites A_BADGE_SPECIAL_SPRITES; freed by hud_free_nodes. Second of three consecutive badge pairs starting at 0x80154EF0 (EF0 = flags8c badge, EF8 = finisher mode, F00 = empty); could equally be written as element 1 of a u32[3][2] at 0x80154EF0."
+desc = "Pointer pair (+0 image, +4 palette) loaded by hud_init from files 847 / 846 and bound to the finisher-mode badge sprites A_BADGE_SPECIAL_SPRITES; freed by hud_free_nodes. Second of three consecutive badge pairs starting at 0x80154EF0 (EF0 = misc_flags badge, EF8 = finisher mode, F00 = empty); could equally be written as element 1 of a u32[3][2] at 0x80154EF0."
 status = "likely"
 name_basis = ["code"]
 
@@ -1572,7 +1572,7 @@ name_basis = ["code"]
 addr = 0x80154F08
 name = "A_BADGE_8C_SPRITES"
 type = "u8[4][52]"
-desc = "Per-slot HUD sprite records (52 bytes each) for the badge shown while the wrestler's flags8c bit 0x800 is set; bound to pair 0x80154EF0, allocated in hud_init, drawn by hud_panels_draw, freed by hud_free_nodes."
+desc = "Per-slot HUD sprite records (52 bytes each) for the badge shown while the wrestler's misc_flags bit 0x800 is set; bound to pair 0x80154EF0, allocated in hud_init, drawn by hud_panels_draw, freed by hud_free_nodes."
 status = "likely"
 name_basis = ["code"]
 
@@ -2154,7 +2154,7 @@ name_basis = ["code"]
 addr = 0x8015961C
 name = "A_SLOT_BANK"
 type = "s16[4]"
-desc = "Each slot's name bank (attire) in the match: copied from 0x800A8958 by match_load, passed to wrestler_set_size and to the model build (0 when negative), and rewritten from run_in_e8 when a run-in enters (nm_tag 0x8011D848)."
+desc = "Each slot's name bank (attire) in the match: copied from 0x800A8958 by match_load, passed to wrestler_set_size and to the model build (0 when negative), and rewritten from ally_attire when a run-in enters (nm_tag 0x8011D848)."
 status = "likely"
 name_basis = ["code"]
 

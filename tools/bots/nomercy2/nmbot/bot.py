@@ -411,11 +411,11 @@ class Player:
         return self.task(self.strike_gen(kind, direction, approach, need_hit))
 
     def _go_behind_gen(self):
-        if self.wrestler.flags78 & game.F78_REAR:
+        if self.wrestler.grapple_flags & game.GRAPPLE_REAR:
             return
         yield Intent(press=("L",), ticks=TAP_TICKS)
         start = self.bot.tick
-        while not (self.wrestler.state == game.ST_LOCKUP_ATTACKER and self.wrestler.flags78 & game.F78_REAR
+        while not (self.wrestler.state == game.ST_LOCKUP_ATTACKER and self.wrestler.grapple_flags & game.GRAPPLE_REAR
                    and self.wrestler.step == 2):
             if self.wrestler.state != game.ST_LOCKUP_ATTACKER:
                 raise OrderFailed("the lock-up ended going behind", "precondition")
@@ -607,7 +607,7 @@ class Player:
         yield Intent(hold=tuple(dirs), press=("C Left",), ticks=4)
         yield Intent(ticks=10)
         yield from self._wait_until_gen(
-            lambda: self.wrestler.state == game.ST_STANDING and (self.wrestler.flags_ef & 1),
+            lambda: self.wrestler.state == game.ST_STANDING and (self.wrestler.weapon_flags & 1),
             200, "the weapon was not handed over", "timeout")
 
     def crowd_weapon(self, side: str = "right", walk_ticks: int = 60) -> Task:
@@ -618,7 +618,7 @@ class Player:
         self.bot.enable_cpu_toggle()
         yield Intent(press=("Z", "C Up"), ticks=3)
         yield Intent(ticks=20)
-        if bool(self.wrestler.flags_e9 & 8) != bool(on):
+        if bool(self.wrestler.role_flags & 8) != bool(on):
             raise OrderFailed(f"P{self.port} did not become {'CPU' if on else 'human'}", "precondition")
 
     def cpu_toggle(self, on: bool = True) -> Task:

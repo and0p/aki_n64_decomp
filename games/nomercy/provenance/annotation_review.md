@@ -239,6 +239,117 @@ Wrong because of another game's text, corrected at the same time:
 - Revenge's `wrestler_update` listed `spirit_update`, the out-of-place timer and `run_in_fresh_clear` as missing, and calls
   all three.
 
+## The wrestler record's unknown fields (2026-12-24)
+
+Every load and store of the record was listed from the machine code (field_check.py's type following, plus a scan
+of the match overlay for the gap offsets under any register). Three names below are No Mercy's only; the other
+renames were made in every game that has the field.
+
+| Offset | Was | Is |
+|---|---|---|
+| +0x04 | slot_d | third_slot: the other man of a double team, or the diver who hit a carried wrestler |
+| +0x68 | _unk068 | bumped_slot: the nearest body it was pushed off this frame (No Mercy only) |
+| +0x84 | state_counter | scratch_flags: per-state bits, never a count |
+| +0xB8 | run_timer | hop_overs: hop-overs since it last stood |
+| +0xBC | run_counter | rebounds_left: rope rebounds before the run ends, -1 no limit |
+| +0xD6 | move_link | fall_move: the move the fall record names (Revenge / World Tour move_link_param: fall_move_param) |
+| +0xE6 | ai_e6 | not a field: both loads are flags_ee (+0xEE) through a pointer 8 bytes in (No Mercy only) |
+| +0xE8 | run_in_e8 | ally_attire (No Mercy only) |
+| +0x114 | _unk114 | joint0: the base of the list indexed by joint number; never written |
+
+- Never read or written: +0xC2, +0xFA, +0x305, +0x315 (alignment), +0xD4, +0xE6, +0x204-0x263, +0x294, +0x29C.
+- Written but never read: prev_step, hit_by, zone_info2.
+- Bits named: flags8c 0x20, hit_flags 0x1000 (never set here), state_flags 0x100, and all of stay_flags, call_flags,
+  ground_side and press_kind. Every bit the match code sets or tests in a flag word now has a name, except the
+  per-state meanings of scratch_flags and state_flags, which the state functions' comments give.
+
+## The flag words and the other records (2026-12-24)
+
+The flag words were renamed in all five games, with their enum namespaces, comments and docs. The older provenance
+logs keep the old names.
+
+| Was | Is | What it holds |
+|---|---|---|
+| flags78 | grapple_flags | the lock-up or move and its situation |
+| flags80 | action_flags | what it is doing this frame: busy, down, running, holding, held (No Mercy) |
+| flags86 | run_flags | runs, whips and rope rebounds |
+| flags88 | update_flags | how wrestler_update runs the slot |
+| flags8a | pose_flags | pose and motion |
+| flags8c | misc_flags | a mix: move class, choices while down, fouls, taunts, area changes |
+| flags8e | contact_flags | contact sounds, a dodged strike |
+| flags_e9 | role_flags | ally, run-in, referee, CPU, legal man, team |
+| flags_ea | dive_flags | dives |
+| flags_ee | meter_flags | the spirit meter's mode, and the frame's damage marks |
+| flags_ef | weapon_flags | the weapon held |
+| flags_f0 | reversal_flags | reversals |
+| flags_f1 | entrant_flags | run-ins and elimination entrants |
+| flags_f7 | cage_flags | the cage wall |
+| flags40 (WM2000), flags5c (VPW2) | place_action_flags | No Mercy's location and most of its action_flags in one word |
+| flags_58 (WM2000), flags_72 (VPW2) | hold_flags | the hold and carry bits of No Mercy's action_flags |
+| partner_flags80 | partner_action_flags; WM2000 / VPW2 partner_hold_flags | the partner's copy |
+
+`flags_hi` / `flags_lo` (Revenge, World Tour) keep their names: they are two halves of one 64-bit word that mixes
+role, place, posture and results. That word is also why those records have 8-byte alignment gaps.
+
+Other records:
+
+- WrestlerCtx: in_byte, in_s16_a / _b, in_0a, in_0c, in_0e are stick_pushed, stick_x / _y, held2, pressed2, held_prev,
+  as InputSlot already called them. VPW2's context now has them all, and slot_b, slot_c and slot_d.
+- Object (No Mercy): every word from +0x1C to +0xA4 has a name. +0x34 (four copied angles) is written, never read.
+- ModelJoint: box_max / box_min (+0x30). ModelNode: vertices, display_list, display, draw_mode, vertex_count.
+- MoveRecord: place is reach (No Mercy, WM2000).
+- The joint lists of WM2000, VPW2, Revenge and World Tour have an unused entry 0 (joint0) and room for more joints
+  than the 19 used.
+- Still unknown: MoveRecord +0x19 (No Mercy, WM2000), and the attribute record's unread bytes (WM2000 +0x16, +0x28;
+  Revenge +0x19, +0x1D, +0x1F, +0x21, +0x28). They have values but no reader was found.
+
+## The records without a struct (2026-12-24)
+
+A pass over every struct for unnamed fields. The declared structs had few left; the real gap was eight records the code used
+only by raw offset. Each is now in `types.h`, with its accesses followed through the machine code: `AnimPlayer` (was a
+28-byte array in `Wrestler`), `WrestlerAttrs`, `AiBlock`, `Wall`, `DisplayRec`, `MeshPart`, `ObjectModel`; `Wrestler.move`,
+`attrs` and the three zone pointers now name what they point to.
+
+- **The attribute record has the game's own names.** The create-a-wrestler editor's labels sit in the menu text; its 55
+  choices are the record's fields. New from it: three rivals and their attires (+0x28, +0x30), and the "Accompanied by" id.
+- **A correction.** attrs +0x34 0x1000 is not "can reverse": it is a weight of 400 lb or more. The limits 131 and 300 in
+  `wrestler_set_size` are pounds less 100.
+- `ModelNode` +0x9C is the node's world matrix times the camera's (`screen`), +0x19 marks full-screen nodes, +0x1A the lighting.
+- `AnimPlayer` +0x0A is the frame the body touches the mat, +0x15 the frame a move comes down.
+- Still unnamed, because nothing found reads them: `MoveRecord` +0x19 / +0x1A, `WrestlerAttrs` +0x3E, `AnimPlayer` +0x0B. The rest is padding, unused joint room, or 0 in every record.
+
+## The attribute names in the other games (2026-12-24)
+
+- WrestleMania 2000 and VPW2 fill the same record through the same choices (`wrestler_data_from_choices`, read from each
+  ROM), and their editors' texts label the CPU settings No Mercy hides. VPW2's help texts (file 11) explain each one.
+- That corrected No Mercy: +0x17 is `school`, +0x18 `ai_type`, +0x19 `ai_standing_list` (was read as "lying"), `finisher` /
+  `finisher2` are for a standing / a downed opponent, trait 0x2000 is `IrishWhip`, 0x1000 `WeightSuperHeavy`.
+- Checked against both rosters, by name in WrestleMania 2000. The trait bits from 0x2000 up sit one place lower there.
+- Revenge and World Tour have an older record of their own; they took the struct name and `speed` only.
+- The compiled code of all five games was the same before and after.
+
+## The ladder replays (2026-12-24)
+
+The 16 ladder match segments, two players and no CPU, were run in the emulator with the decompiled `match_tick` run beside
+the real one from the same memory: 2,143 ticks.
+
+- After the fixes below, wrestler records, models, objects and match state are the same as the game's at the end of every
+  tick. What still differs is written by other threads or left to the host (sound, graphics, the ring and rope bounce).
+- Two planted mistakes in ladder code that runs were both caught.
+- **Fixed: code that read or wrote a host variable through the memory image** and so saw last frame's value. Two
+  showed in the replays: `g_phase_wait` (the 30-frame wait before play) and the move reaches `move_metrics_measure` stores for
+  the CPU. The same mistake was fixed in `ai_history_count`, `object_model_update`, `wrestler_bbox` and `objects_draw`.
+- A held ladder's probe points, an old open question, match on every frame.
+
+## The bot's ladder, first blood and guest referee replays (2026-12-25)
+
+27 match segments (and three of menus), compared the same way: 4,142 ticks, all the same as the game's. No change to the code was needed.
+
+- Now run: every ladder state 0xAA-0xBD, the failed reach (13001), and the ladder knocked by a strike, a charge, a dive and
+  a thrown object; `state_2F_bleeding` with and without first blood; the guest referee's call on a beaten fighter (0xA9).
+- Still not run: a whipped runner into a ladder, a ladder that topples by itself after it is set up, 0x8E, and the guest referee's
+  counts (0xA6, 0xA8), place at a hold (0xA7) and DQ call.
+
 ## Still open
 
 - **Names that do not fit, not renamed:**

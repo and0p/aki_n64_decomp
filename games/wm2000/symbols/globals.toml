@@ -90,37 +90,37 @@ status = "likely"
 
 [[data]]
 addr = 0x80158910
-name = "g_cur_in_0a"
+name = "g_cur_held2"
 type = "u16"
-desc = "Input entry +0x0A. No Mercy: WrestlerCtx.in_0a (by the copy's order). Read from wrestler_update, 2026-12-11."
+desc = "Input entry +0x0A. No Mercy: WrestlerCtx.held2 (by the copy's order). Read from wrestler_update, 2026-12-11."
 status = "likely"
 
 [[data]]
 addr = 0x80158912
-name = "g_cur_in_0c"
+name = "g_cur_pressed2"
 type = "u16"
-desc = "Input entry +0x0C. No Mercy: WrestlerCtx.in_0c (by the copy's order). Read from wrestler_update, 2026-12-11."
+desc = "Input entry +0x0C. No Mercy: WrestlerCtx.pressed2 (by the copy's order). Read from wrestler_update, 2026-12-11."
 status = "likely"
 
 [[data]]
 addr = 0x80158914
-name = "g_cur_in_byte"
+name = "g_cur_stick_pushed"
 type = "u16"
-desc = "Input entry +0x08 (a byte, lbu, stored as a halfword). No Mercy: WrestlerCtx.in_byte (by the copy's order). Read from wrestler_update, 2026-12-11."
+desc = "Input entry +0x08 (a byte, lbu, stored as a halfword). No Mercy: WrestlerCtx.stick_pushed (by the copy's order). Read from wrestler_update, 2026-12-11."
 status = "likely"
 
 [[data]]
 addr = 0x80158916
 name = "g_cur_stick_x"
 type = "s16"
-desc = "Input entry +0x04. No Mercy: WrestlerCtx.in_s16_a (control stick x; by the copy's order). Read from wrestler_update, 2026-12-11."
+desc = "Input entry +0x04. No Mercy: WrestlerCtx.stick_x (control stick x; by the copy's order). Read from wrestler_update, 2026-12-11."
 status = "likely"
 
 [[data]]
 addr = 0x80158918
 name = "g_cur_stick_y"
 type = "s16"
-desc = "Input entry +0x06. No Mercy: WrestlerCtx.in_s16_b (control stick y; by the copy's order). Read from wrestler_update, 2026-12-11."
+desc = "Input entry +0x06. No Mercy: WrestlerCtx.stick_y (control stick y; by the copy's order). Read from wrestler_update, 2026-12-11."
 status = "likely"
 
 [[data]]
@@ -218,7 +218,7 @@ status = "likely"
 [[data]]
 addr = 0x80096280
 name = "A_ATTRS"
-type = "u8[4][60]"
+type = "struct WrestlerAttrs[4]"
 desc = "Per slot 60-byte wrestler attribute records (Wrestler.attrs points here), filled by wrestler_data_unpack via slot_load_b and moveset_unpack; +1 build, +0x2E roster/name id."
 status = "likely"
 

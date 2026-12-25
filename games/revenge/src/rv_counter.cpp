@@ -294,16 +294,16 @@ void state_5E_caught_leg_held() {
 }
 
 // N64 0x800A5D64: state 0x7C, caught flying: the catcher's move animation 1, sliding in unless the opponent's
-// flags78 0x04000000 (a catch in place); at the end of the animation, the move's end.
+// grapple_flags 0x04000000 (a catch in place); at the end of the animation, the move's end.
 // No Mercy: state_89_caught_flying (0x800EAA08). Differences:
-// - The in-place bit is flags78 0x04000000.
+// - The in-place bit is grapple_flags 0x04000000.
 // - Step 1 does anim_end_apply, wrestler_settle_pose and move_aftermath_check(opponent, self, 2) at the end of the
 //   animation inline where No Mercy calls move_event(ctx, 0x1A00).
 void state_7C_catch_flyer_defender() {
     Wrestler *w = g_cur_wrestler;
     if (w->state_step == 0) {
         Wrestler *o = g_cur_opponent;
-        if (o->flags78 & flags78::CatchInPlace) {
+        if (o->grapple_flags & grapple_flags::CatchInPlace) {
             wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(o, 1), 3);
         } else {
             wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(o, 1), 2);
@@ -311,7 +311,7 @@ void state_7C_catch_flyer_defender() {
         }
         g_cur_wrestler->state_step++;
     } else if (w->state_step == 1) {
-        if (!(g_cur_opponent->flags78 & flags78::CatchInPlace))
+        if (!(g_cur_opponent->grapple_flags & grapple_flags::CatchInPlace))
             pair_slide_step(w, nullptr);
         w = g_cur_wrestler;
         if (w->anim_frames_left > 0)
@@ -453,7 +453,7 @@ void state_5B_weapon_take_away_defender()
 
 // N64 0x800A5BA4: state 0x7B, the catcher of the caught-flying pair (0x7B / 0x7C): copies the opponent's
 // corner (dir), picks move 120 when its facing is within 1024 of that corner's inward angle, else move 121 with
-// flags78 0x40 (from behind); plays the move's animation 0 sliding into place; the hit lands on the last frame
+// grapple_flags 0x40 (from behind); plays the move's animation 0 sliding into place; the hit lands on the last frame
 // but one, and at the end, unless move_chain_check carries on, it unlinks and settles.
 // - Step 0: dir from the opponent; angle_diff(opponent facing, s32 at 0x800E3CC0 + 4 x dir); wrestler_start_move,
 //   the move's animation 0 (mode 2), move_stat_count(self, 0), move_use_count, pair_scripted_place(self, null).
@@ -474,7 +474,7 @@ void state_7B_catch_flyer_attacker() {
             move = 120;
         } else {
             move = 121;
-            g_cur_wrestler->flags78 |= flags78::Rear;  // from behind
+            g_cur_wrestler->grapple_flags |= grapple_flags::Rear;  // from behind
         }
         wrestler_start_move(g_cur_wrestler, (s8)g_cur_slot, move);
         wrestler_set_anim(g_cur_wrestler, (s16)move_anim_id(g_cur_wrestler, 0), 2);

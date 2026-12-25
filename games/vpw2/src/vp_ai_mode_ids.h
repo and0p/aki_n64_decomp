@@ -24,7 +24,7 @@ enum Id : s32 {
     ShortBlockHold = 7,
     /// 8, ai_mode_8_go_pin. Walks to a downed opponent and covers with L; gives up without where-class 0x01 or rule 0x100.
     GoPinDownedOpponent = 8,
-    /// 9, ai_mode_8_go_pin. As GoPinDownedOpponent without the give-up test; set at 50% by attrs +0x30 0x4000 (ai_list_pick_b).
+    /// 9, ai_mode_8_go_pin. As GoPinDownedOpponent without the give-up test; set at 50% by trait MountOnDowned (ai_list_pick_b).
     GoPinDownedOpponentAlways = 9,
     /// 10, ai_mode_8_go_pin. Walks to a downed opponent: face down presses C-left (waits through situation 58), face up covers with L; set when move 252 has flag 0x8000.
     CLeftAtFaceDownOpponentElsePin = 10,
@@ -82,27 +82,27 @@ enum Id : s32 {
     HeadForRing = 36,
     /// 37, ai_mode_36_apron. As HeadForRing with C-down: running in / up the corner.
     HeadForRingAlternate = 37,
-    /// 38, ai_mode_36_apron. HeadForRing's C-up path chosen from the raised place (flags5c 0x40) (mode 39 nearer than z 380, or 30%); an illegal man stops instead of switching.
+    /// 38, ai_mode_36_apron. HeadForRing's C-up path chosen from the raised place (place_action_flags 0x40) (mode 39 nearer than z 380, or 30%); an illegal man stops instead of switching.
     HeadForRingFromRaisedPlace = 38,
-    /// 39, ai_mode_36_apron. HeadForRingAlternate's C-down path set when the CPU is in the raised place (flags5c 0x40); may turn into HeadForRingFromRaisedPlace.
+    /// 39, ai_mode_36_apron. HeadForRingAlternate's C-down path set when the CPU is in the raised place (place_action_flags 0x40); may turn into HeadForRingFromRaisedPlace.
     HeadForRingFromRaisedPlaceAlternate = 39,
-    /// 40, ai_mode_36_apron. C-up with the d-pad left / right by the CPU's far ring quarter, AI block +0x40 (toward the raised place (flags5c 0x40)); becomes HeadForRing in another zone nearer than z 290.
+    /// 40, ai_mode_36_apron. C-up with the d-pad left / right by the CPU's far ring quarter, AI block +0x40 (toward the raised place (place_action_flags 0x40)); becomes HeadForRing in another zone nearer than z 290.
     HeadForRaisedPlace = 40,
-    /// 41, ai_mode_36_apron. As HeadForRaisedPlace with C-down (run / climb); set from the floor in zone 0 toward a target in the raised place (flags5c 0x40).
+    /// 41, ai_mode_36_apron. As HeadForRaisedPlace with C-down (run / climb); set from the floor in zone 0 toward a target in the raised place (place_action_flags 0x40).
     HeadForRaisedPlaceAlternate = 41,
     /// 42, ai_mode_42_drop_off_apron. Gets down off the apron to the floor, defending against a nearby grapple or strike.
     DropOffApron = 42,
     /// 43, ai_mode_43_leave_ring. Out of the ring through the ropes toward the opponent's zone; gives up under the rules 0x404 or near count-out.
     LeaveRingThroughRopes = 43,
-    /// 44, ai_mode_43_leave_ring. As LeaveRingThroughRopes without the rule / count-out give-ups; set from the ring toward a target in the raised place (flags5c 0x40).
+    /// 44, ai_mode_43_leave_ring. As LeaveRingThroughRopes without the rule / count-out give-ups; set from the ring toward a target in the raised place (place_action_flags 0x40).
     LeaveRingTowardRaisedPlace = 44,
-    /// 45, ai_mode_43_leave_ring. Out through the ropes by the opponent's ring quarter (d-pad down past z 498); set from the raised place (flags5c 0x40) toward a target on the floor, and when out of the fall.
+    /// 45, ai_mode_43_leave_ring. Out through the ropes by the opponent's ring quarter (d-pad down past z 498); set from the raised place (place_action_flags 0x40) toward a target on the floor, and when out of the fall.
     LeaveRaisedPlaceToFloor = 45,
-    /// 46, ai_mode_46_walk. In the ring with the opponent on the floor (flags5c 0x20): walks the ropes to it and goes out at it with A, the dive (situation 27). Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk).
+    /// 46, ai_mode_46_walk. In the ring with the opponent on the floor (place_action_flags 0x20): walks the ropes to it and goes out at it with A, the dive (situation 27). Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk).
     DiveAtOpponentOnFloor = 46,
-    /// 47, ai_mode_46_walk. As DiveAtOpponentOnFloor with the opponent in the raised place (flags5c 0x40); first steps back toward the middle (x past +-140).
+    /// 47, ai_mode_46_walk. As DiveAtOpponentOnFloor with the opponent in the raised place (place_action_flags 0x40); first steps back toward the middle (x past +-140).
     WalkToOpponentOnRaisedPlace = 47,
-    /// 48, ai_mode_48_taunt_unless_special. Runs ai_stick_taunt unless the meter is in a mode (flags_ee 0x06) or the taunt trait is 2, then Think.
+    /// 48, ai_mode_48_taunt_unless_special. Runs ai_stick_taunt unless the meter is in a mode (meter_flags 0x06) or the taunt trait is 2, then Think.
     TauntUnlessMeterMode = 48,
     /// 49, ai_mode_49_walk_to_opponent. Walks toward the opponent for a random time (or its ring zone's d-pad), ending within 180, on an opponent state change or off its feet.
     HeadForOpponent = 49,
@@ -214,7 +214,7 @@ enum Id : s32 {
     RopesAerialAtDownedOpponent = 102,
     /// 103, ai_mode_103_go_to_corner. Runs to a ring corner while the opponent is down, then A from it.
     GoToCorner = 103,
-    /// 104, ai_mode_104_finisher_taunt_then_grapple. In finisher mode at low health: pushes the stick up, then with flags_ee 0x08 and the opponent within 130 grapples (mode 2); no No Mercy counterpart.
+    /// 104, ai_mode_104_finisher_taunt_then_grapple. In finisher mode at low health: pushes the stick up, then with meter_flags 0x08 and the opponent within 130 grapples (mode 2); no No Mercy counterpart.
     FinisherStickUpThenGrapple = 104,
     /// 105, ai_mode_105_corner_set_up. L at the opponent through situation 22, then back to the mode noted at AI block +0x8E.
     CornerSetUp = 105,
@@ -274,7 +274,7 @@ enum Id : s32 {
     StopRun = 132,
     /// 133, ai_mode_133_go_to_place_40. From ring zone 0, quarter 0 / 3, walks along (d-pad 0x200 / 0x100) into situation 64, then L / R by skill at a nearby grapple attempt or strike.
     WalkToRaisedPlace = 133,
-    /// 134, ai_mode_134_walk_down_from_place_40. With flags5c 0x40 (tag slot, z beyond 270), holds d-pad 0x400 until against the edge toward the ring; by skill reacts to a nearby opponent (mode 7 / 24).
+    /// 134, ai_mode_134_walk_down_from_place_40. With place_action_flags 0x40 (tag slot, z beyond 270), holds d-pad 0x400 until against the edge toward the ring; by skill reacts to a nearby opponent (mode 7 / 24).
     WalkDownFromRaisedPlace = 134,
     /// 135, ai_mode_135_lockup. In the lock-up (state 84), turns to face away from the ring centre, pushes that way while within 130 of it, then ai_lockup_dir_move's d-pad with C-down.
     Lockup = 135,

@@ -318,7 +318,7 @@ void ladder_object_update(s32 obj) {
 }
 
 // N64 0x8012A400: while on a ladder (location 0x08).
-// - flags80 0x01 while it falls.
+// - action_flags 0x01 while it falls.
 // - The wrestler at its rung point (0x80146A10, x mirrored on side 1), facing and tilted with the ladder
 //   (mirrored on side 1).
 // - Returns 1 with the wrestler thrown off (0xBC, from 20 a frame) when the ladder is flying (flags 0x08).
@@ -327,7 +327,7 @@ s32 ladder_pose(Wrestler *w) {
         return 0;
     u32 object = obj_addr(w->held_obj);
     if (mem_u16(object + 0x20) & 0x4000)
-        w->flags80 |= flags80::Busy;
+        w->action_flags |= action_flags::Busy;
     u32 rung_point = A_RUNG_POINTS + 2u * (u32)w->ladder_rung;
     f32 x = (f32)mem_s8(rung_point);
     bool side1 = w->ladder_side == 1;
@@ -362,7 +362,7 @@ s32 ladder_pose(Wrestler *w) {
 //   climbs down (0xB0), A readies a dive (0xB8), B strikes (0xB7), R guards (0x4C step 5).
 void state_AE_ladder_control(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
-    w->flags8a |= flags8a::HeadLook;
+    w->pose_flags |= pose_flags::HeadLook;
     wrestler_set_anim(w, w->ladder_rung == 5 ? 12989 : 12971, 0);
     if (ladder_pose(w))
         return;
@@ -412,7 +412,7 @@ void state_AE_ladder_control(WrestlerCtx *ctx) {
 
 // N64 0x8012A888: state 0xAA, getting on the ladder (input_ladder_climb).
 // - Step 0: anim_pick's walk, the side taken, rung 0, to 80 out along the side's normal, facing it.
-// - Step 1 walks there (flags80 0x01; the ladder falling meanwhile: off, standing); then 12967, starting
+// - Step 1 walks there (action_flags 0x01; the ladder falling meanwhile: off, standing); then 12967, starting
 //   the climb onto the bottom rung.
 // - Steps 1-2: the bounds push moves the ladder too.
 // - Step 2 (location 0x08): ladder_pose, each end of the events up a rung.
@@ -443,7 +443,7 @@ void state_AA_ladder_climb(WrestlerCtx *ctx) {
         [[fallthrough]];
     }
     case 1: {
-        w->flags80 |= flags80::Busy;
+        w->action_flags |= action_flags::Busy;
         s32 done = ground_approach_plan(ctx, nullptr, 1);
         done += wrestler_turn_toward(w, w->lockup_facing, 227, 0);
         if (done == 2) {
@@ -527,8 +527,8 @@ void state_B0_ladder_top_leave(WrestlerCtx *ctx) {
 }
 
 // N64 0x8012AE3C: state 0xB2, hit on the ladder.
-// - Step 0: the damage unless state_counter 0x04; the ladder rocks along the facing (object_set_motion 1,
-//   or 2 on state_counter 0x02). Falls (0xB3) when state_counter 0x01, on chance_roll kind 19, or when
+// - Step 0: the damage unless scratch_flags 0x04; the ladder rocks along the facing (object_set_motion 1,
+//   or 2 on scratch_flags 0x02). Falls (0xB3) when scratch_flags 0x01, on chance_roll kind 19, or when
 //   just reaching for the prize (came from 0xBD); otherwise holds on (12978, 12995 at the top).
 // - Step 1 the events.
 void state_B2_ladder_knocked(WrestlerCtx *ctx) {
@@ -537,13 +537,13 @@ void state_B2_ladder_knocked(WrestlerCtx *ctx) {
         return;
     switch (w->state_step) {
     case 0: {
-        if (!(w->state_counter & 4))
+        if (!(w->scratch_flags & 4))
             apply_damage(ctx->rec_a, w);
-        s32 kind = (w->state_counter & 2) ? 2 : 1;
+        s32 kind = (w->scratch_flags & 2) ? 2 : 1;
         Vec3 direction;
         vec_from_angle(w->facing, 1.0f, &direction);
         object_set_motion(w->held_obj, kind, &direction);
-        if ((w->state_counter & 1) || chance_roll(w, ctx->rec_a, 19) || w->prev_state == 189) {
+        if ((w->scratch_flags & 1) || chance_roll(w, ctx->rec_a, 19) || w->prev_state == 189) {
             wrestler_set_state_now(w, state::LadderFallOff);
             return;
         }
@@ -848,8 +848,8 @@ void state_BC_ladder_thrown_off(WrestlerCtx *ctx) {
 //   the ladder, the prize in the hand (held_obj 3, weapon_pick_type 8), step 5.
 // - Step 5 (13000): the win message 2 frames before the end, at the end it lets the prize go on the ring
 //   (90) or floor.
-// (The tags of 13000 'fail to grab' and 13001 'big grasp' read swapped against these steps: open
-// question.)
+// (The tags of 13000 'fail to grab' and 13001 'big grasp' are swapped: the replay of a won ladder match plays 13000
+// after the grab, with the win message.)
 void state_BD_ladder_grab_prize(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     if (ladder_pose(w))
@@ -925,7 +925,7 @@ void state_BD_ladder_grab_prize(WrestlerCtx *ctx) {
     }
     case 5:
         wrestler_set_anim(w, 13000, 0);
-        if (w->anim_frame == w->anim_player[AP_FRAMES] - 2)
+        if (w->anim_frame == w->anim_player.frame_count - 2)
             host_hud("ladder_message", 0, 0);
         if (move_event(ctx, 0)) {
             weapon_release(w, 1);
@@ -997,8 +997,8 @@ void state_91_weapon_pickup(WrestlerCtx *ctx) {
     switch (w->state_step) {
     case 0:
         wrestler_set_anim(w, 11901, 2);
-        w->anim_player[AP_HIT_FROM]--;
-        w->anim_player[AP_HOLD_FRAME]++;
+        w->anim_player.hit_start--;
+        w->anim_player.hit_end++;
         pair_scripted_place(w, nullptr);
         w->state_step++;
         [[fallthrough]];
@@ -1007,12 +1007,12 @@ void state_91_weapon_pickup(WrestlerCtx *ctx) {
             w->state_step++;
         return;
     case 2:
-        if (!(w->anim_frame < w->anim_player[AP_HIT_FROM]) && !(w->anim_player[AP_HOLD_FRAME] < w->anim_frame)) {
+        if (!(w->anim_frame < w->anim_player.hit_start) && !(w->anim_player.hit_end < w->anim_frame)) {
             s32 found = object_at_point(&w->joints[16], 100.0f);
             if (found != -1) {
                 w->held_obj = found;
                 weapon_pick_type(w, 8);
-                wrestler_set_anim(w, weapon_anim_family(w, w->flags_ef) + 12466, 3);  // v1 is weapon_pick_type's leftover: the new flags_ef
+                wrestler_set_anim(w, weapon_anim_family(w, w->weapon_flags) + 12466, 3);  // v1 is weapon_pick_type's leftover: the new weapon_flags
                 w->state_step++;
             }
         }
@@ -1095,9 +1095,9 @@ void state_8B_weapon_drop(WrestlerCtx *ctx) {
     move_event(ctx, 0);
 }
 
-// N64 0x801433E8: state 0x8C, lifting something big off the ground: one of the two ring steps (state_counter
+// N64 0x801433E8: state 0x8C, lifting something big off the ground: one of the two ring steps (scratch_flags
 // 0x06) or of the two boxes in backstage area 24 (0x18; which one in aux_timer), or the object in
-// held_obj, a set-up ladder being state_counter 0x01 (12962,
+// held_obj, a set-up ladder being scratch_flags 0x01 (12962,
 // starting to lift it from waist high, else 12379, the pick-up).
 // - Steps 0-1 turn to it (227 a frame); near the end it comes up unless someone has it or it falls, a
 //   ladder with anyone on it, or ring steps whose place is taken: then 12384 (a grab that fails, then a
@@ -1111,7 +1111,7 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
     keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
     switch (w->state_step) {
     case 0: {
-        u16 counter = w->state_counter;
+        u16 counter = w->scratch_flags;
         Vec3 target = {mem_f32(object + 0x44), mem_f32(object + 0x48), mem_f32(object + 0x4C)};
         u32 place_table = 0;
         if (counter & 6) {
@@ -1121,14 +1121,14 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
             w->aux_timer = (counter & 8) ? 0 : 1;
             place_table = 0x8014E094;
         } else if (mem_s32(object + 4) == 25 && (mem_u16(object + 0x20) & 0x100)) {
-            w->state_counter = counter | 1;
+            w->scratch_flags = counter | 1;
         }
         if (place_table) {
             u32 entry = place_table + 12u * (u32)(s32)(s16)w->aux_timer;
             target = {mem_f32(entry), mem_f32(entry + 4), mem_f32(entry + 8)};
         }
         w->lockup_facing = angle_to(&w->point_120, &target);
-        wrestler_set_anim(w, (w->state_counter & 1) ? 12962 : 12379, 3);
+        wrestler_set_anim(w, (w->scratch_flags & 1) ? 12962 : 12379, 3);
         [[fallthrough]];
     }
     case 1: {
@@ -1139,7 +1139,7 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
             wrestler_set_step(w, 3);
             return;
         }
-        u16 counter = w->state_counter;
+        u16 counter = w->scratch_flags;
         s32 place = (s16)w->aux_timer;
         if (counter & 1) {
             if (mem_s32(object + 0x14) != -1 || mem_s32(object + 0x18) != -1) {
@@ -1172,11 +1172,11 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
         return;
     }
     case 2:
-        wrestler_set_anim(w, (w->state_counter & 1) ? 12963 : weapon_anim_family(w, 2) + 12380, 3);  // v1 still holds the step (2)
+        wrestler_set_anim(w, (w->scratch_flags & 1) ? 12963 : weapon_anim_family(w, 2) + 12380, 3);  // v1 still holds the step (2)
         move_event(ctx, 0);
         return;
     case 3:
-        wrestler_set_anim(w, (w->state_counter & 1) ? 12964 : 12384, 3);
+        wrestler_set_anim(w, (w->scratch_flags & 1) ? 12964 : 12384, 3);
         move_event(ctx, 0);
         return;
     default:
@@ -1184,11 +1184,11 @@ void state_8C_lift_object(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x801442F8: a wrestler's animation frame that touches the ground (anim_player byte 10): its centre,
+// N64 0x801442F8: a wrestler's animation frame that touches the ground (anim_player.ground_frame): its centre,
 // waist to head, thighs and upper arms (0x8014E0CC: 1 point_120, 2+ joints) against the faces of loose
 // objects, 90 up to 45 down.
 // The object of highest priority (0x8014E0B0 by type2) gives the body-contact sound
-// (object_sfx kind 4; a step is 3), and that sound marks flags8e: 47 0x04, 55 0x20, 40 0x08, none 0x10,
+// (object_sfx kind 4; a step is 3), and that sound marks contact_flags: 47 0x04, 55 0x20, 40 0x08, none 0x10,
 // others 0x02.
 void objects_wrestler_contact() {
     const u32 faces = A_QUAD_SCRATCH;
@@ -1196,7 +1196,7 @@ void objects_wrestler_contact() {
         Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)
             continue;
-        u8 frame = w->anim_player[10];
+        u8 frame = w->anim_player.ground_frame;
         if (frame == 0 || w->anim_frame != frame)
             continue;
         s32 best_priority = 0, best_obj = 0;
@@ -1229,11 +1229,11 @@ void objects_wrestler_contact() {
         if (!best_priority)
             continue;
         s32 sfx_id = object_sfx(i, best_obj, 4);
-        w->flags8e |= sfx_id == 47  ? flags8e::ContactSfx47
-                      : sfx_id == 55 ? flags8e::ContactSfx55
-                      : sfx_id == 40 ? flags8e::ContactSfx40
-                      : sfx_id == 0  ? flags8e::ContactSilent
-                                     : flags8e::ContactSfxOther;
+        w->contact_flags |= sfx_id == 47  ? contact_flags::ContactSfx47
+                      : sfx_id == 55 ? contact_flags::ContactSfx55
+                      : sfx_id == 40 ? contact_flags::ContactSfx40
+                      : sfx_id == 0  ? contact_flags::ContactSilent
+                                     : contact_flags::ContactSfxOther;
     }
 }
 
@@ -1269,7 +1269,7 @@ void state_CA_cage_hang_hit(WrestlerCtx *ctx) {
 
 // N64 0x800EFC6C: B while running in a cage match at an opponent on the wall: a big jumping hit or grab that lands
 // on its feet (12855).
-// - Touching it in the animation's window marks state_counter 0x01, flags_f7 0x01 and the wall's dir.
+// - Touching it in the animation's window marks scratch_flags 0x01, cage_flags 0x01 and the wall's dir.
 // - Past the window the bounds tighten.
 void state_CB_run_at_cage_climber(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1281,17 +1281,17 @@ void state_CB_run_at_cage_climber(WrestlerCtx *ctx) {
     if (w->state_step != 1)
         return;
     wrestler_slide(w, 2.0f);
-    if (w->anim_player[9] >= w->anim_frame) {
-        if (keep_in_bounds_self(w, 4.0f, 0, 2) && !(w->state_counter & 1) && w->anim_frame >= w->anim_player[8]) {
-            if (w->anim_player[9] >= w->anim_frame) {
-                w->state_counter |= 1;
-                w->flags_f7 |= flags_f7::ShakingClimber;
+    if (w->anim_player.hit_end >= w->anim_frame) {
+        if (keep_in_bounds_self(w, 4.0f, 0, 2) && !(w->scratch_flags & 1) && w->anim_frame >= w->anim_player.hit_start) {
+            if (w->anim_player.hit_end >= w->anim_frame) {
+                w->scratch_flags |= 1;
+                w->cage_flags |= cage_flags::ShakingClimber;
                 w->dir = (s16)(mem_u16(w->zone_info + 0x24) - 1);
             }
         }
     }
-    if (w->anim_player[9] < w->anim_frame) {
-        w->flags_f7 &= ~flags_f7::ShakingClimber;
+    if (w->anim_player.hit_end < w->anim_frame) {
+        w->cage_flags &= ~cage_flags::ShakingClimber;
         keep_in_bounds_self(w, 4.0f, 0, 0xFFFFE);
     }
     move_event(ctx, 0);
@@ -1341,7 +1341,7 @@ void state_C3_cage_whip_defender(WrestlerCtx *ctx) {
 }
 
 // N64 0x800EB334: teetering at the edge of a raised place (wall flag +0x28 0x400).
-// - Steps 0-3: back to the edge (13044) or facing it (13045, state_counter 0x01), then two more
+// - Steps 0-3: back to the edge (13044) or facing it (13045, scratch_flags 0x01), then two more
 //   animations that end upright (13046-13049).
 // - Steps 4-5, from strike_land when hit where there is a way down (+0x28 0x04): the damage and the
 //   fall to the floor (13050-13053), off the announce table with the bounds 0x80147B7C.
@@ -1357,7 +1357,7 @@ void state_C1_teeter_at_edge(WrestlerCtx *ctx) {
     switch (w->state_step) {
     case 0:
         w->grab_zone_info = w->zone_info;
-        wrestler_set_anim(w, (w->state_counter & 1) | 0x32F4, 3);
+        wrestler_set_anim(w, (w->scratch_flags & 1) | 0x32F4, 3);
         w->state_step++;
         return;
     case 1:
@@ -1372,10 +1372,10 @@ void state_C1_teeter_at_edge(WrestlerCtx *ctx) {
         return;
     case 4:
         apply_damage(ctx->rec_a, w);
-        wrestler_set_anim(w, ((w->hit_flags & hit_flags::EdgeFallWeak) ? 13050 : 13052) + (w->state_counter & 1), 3);
+        wrestler_set_anim(w, ((w->hit_flags & hit_flags::EdgeFallWeak) ? 13050 : 13052) + (w->scratch_flags & 1), 3);
         if (w->location & location::Place40)
             w->bounds_override = A_WALLSET_ZNEG690;
-        w->flags80 = flags80::Aerial;
+        w->action_flags = action_flags::Aerial;
         w->state_step++;
         return;
     case 5:
@@ -1389,7 +1389,7 @@ void state_C1_teeter_at_edge(WrestlerCtx *ctx) {
 // N64 0x800EF950: shaking the cage wall at a climber (12856 reaching up for the cage, then 12857), by mashing;
 // it never climbs.
 // - A 12857 cycle that ends with no press plays 12858 (pushing at head height with both hands) and step 4.
-// - More than aux_timer presses set flags_f7 0x01, which may shake the climber loose (turnbuckle_check).
+// - More than aux_timer presses set cage_flags 0x01, which may shake the climber loose (turnbuckle_check).
 // - Each 6 presses a spirit from an opponent on this wall.
 void state_C8_cage_shake(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -1415,22 +1415,22 @@ void state_C8_cage_shake(WrestlerCtx *ctx) {
         return;
     case 3:
         if (w->anim_frames_left == 1) {
-            if (!(w->state_counter & 1)) {
+            if (!(w->scratch_flags & 1)) {
                 wrestler_set_anim(w, 12858, 3);
                 w->state_step++;
                 return;
             }
-            w->state_counter &= 0xFFFE;
+            w->scratch_flags &= 0xFFFE;
         }
         if (ctx->pressed & (btn::A | btn::B | btn::L | btn::R | btn::CRight)) {
-            w->state_counter |= 1;
+            w->scratch_flags |= 1;
             w->slide_frames++;
             if (w->slide_frames % 6 == 0 && (o->location & location::CageWall) && o->ring_zone == w->dir) {
                 wrestler_add_spirit(w, 1);
                 wrestler_add_spirit(o, -1);
             }
             if ((s16)w->aux_timer < w->slide_frames) {
-                w->flags_f7 |= flags_f7::ShakingClimber;
+                w->cage_flags |= cage_flags::ShakingClimber;
                 w->slide_frames = 0;
             }
         }
@@ -1447,7 +1447,7 @@ void state_C8_cage_shake(WrestlerCtx *ctx) {
 // - 12827, turning both round.
 // - Then dragging the other forward by the head at speed 9 (12829).
 // - Past 149 along the side it ends: 12831, or 12833 (the throw is stopped, hit and knocked down) with the other's
-//   flags_f0 0x04.
+//   reversal_flags 0x04.
 void state_C2_cage_whip(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -1455,7 +1455,7 @@ void state_C2_cage_whip(WrestlerCtx *ctx) {
     switch (w->state_step) {
     case 0:
         wrestler_set_anim(w, 12827, 2);
-        w->turn_step = NM_DIV(angle_diff(angle_add(side_angle, 2048), w->facing), (w->anim_player[4] - 1));
+        w->turn_step = NM_DIV(angle_diff(angle_add(side_angle, 2048), w->facing), (w->anim_player.frame_count - 1));
         w->state_step++;
         return;
     case 1: {
@@ -1480,7 +1480,7 @@ void state_C2_cage_whip(WrestlerCtx *ctx) {
         if (149.0 < (f64)along) {
             w->state_flags |= 1;
             s32 anim = 12831;
-            if (o->flags_f0 & flags_f0::LockupReversal) {
+            if (o->reversal_flags & reversal_flags::LockupReversal) {
                 w->state_flags |= 2;
                 anim = 12833;
                 w->state_step++;

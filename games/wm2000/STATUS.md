@@ -18,7 +18,7 @@ WWF WrestleMania 2000 (USA, V1.0). Match overlay ovl_d (text 0x800E1B90-0x8014C6
 | Wrestler states named | 189 of 189 table entries |
 | CPU AI modes named | 125 of 125 table entries |
 | Globals named (`[[data]]`) | 318 |
-| Enums (`[[enum]]`) | 57 |
+| Enums (`[[enum]]`) | 58 |
 | C++ files / `// N64` tagged functions / `*_UNDECOMPILED` stops | 68 / 1162 / 216 |
 | Pages in docs/ | 2 |
 

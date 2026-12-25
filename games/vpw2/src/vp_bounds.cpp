@@ -79,13 +79,13 @@ static_assert(sizeof(MoveContact) == 44, "MoveContact size");
 // - Each push is applied by wrestler_translate_xyz as soon as it is found (No Mercy sums them and caps
 //   the sum at 7.5 over 15).
 // - No cage wall (location 0x400) branch.
-// - The +20 tests are flags5c 0x200 or (flags8a 0x2000, not 0x4000, lying).
-// - Mode 2 tests flags_e9 0x08 without a slot < 4 check.
+// - The +20 tests are place_action_flags 0x200 or (pose_flags 0x2000, not 0x4000, lying).
+// - Mode 2 tests role_flags 0x08 without a slot < 4 check.
 // - No contact-slot (>= 100) record.
-// - The overlap is the two lying-body radii summed (20 more against someone with flags5c 0x200, or
-//   flags8a 0x2000 without 0x4000 and lying) less the distance.
+// - The overlap is the two lying-body radii summed (20 more against someone with place_action_flags 0x200, or
+//   pose_flags 0x2000 without 0x4000 and lying) less the distance.
 // - Mode 0 only measures; mode 2 pushes off to the side (an eighth turn, or straight back from someone
-//   with flags_e9 0x08).
+//   with role_flags 0x08).
 // - Returns the slot of the nearest one it overlapped, or -1.
 s32 wrestler_push_apart(Wrestler *w, f32 scale, u16 mask, s32 exclude, s32 mode) {
     if ((mask & 0xFFFF) == 0)
@@ -108,7 +108,7 @@ s32 wrestler_push_apart(Wrestler *w, f32 scale, u16 mask, s32 exclude, s32 mode)
             VP_UNDECOMPILED("contact slot outside g_wrestlers");
         Wrestler *o = &g_wrestlers[contacts[i].slot];
         f32 overlap = -1.0f;
-        if ((o->flags5c & flags5c::Down) || ((o->flags8a & flags8a::InMove) && !(o->flags8a & flags8a::Sliding) && pose_lying(o)))
+        if ((o->place_action_flags & place_action_flags::Down) || ((o->pose_flags & pose_flags::InMove) && !(o->pose_flags & pose_flags::Sliding) && pose_lying(o)))
             reach = (f32)((f64)reach + 20.0);
         if (contacts[i].dist <= reach)
             overlap = reach - contacts[i].dist;
@@ -118,7 +118,7 @@ s32 wrestler_push_apart(Wrestler *w, f32 scale, u16 mask, s32 exclude, s32 mode)
             // Back along the own facing when it is within 512 of the line to the other, else along the line.
             s32 toward = abs_i(angle_diff(w->facing, contacts[i].angle)) < 512 ? w->facing : contacts[i].angle;
             if (mode == 2) {
-                if (o->flags_e9 & flags_e9::Legal)
+                if (o->role_flags & role_flags::Legal)
                     toward = contacts[i].angle;
                 else
                     toward = angle_add(contacts[i].angle, -512);
@@ -159,12 +159,12 @@ u32 keep_in_bounds_self(Wrestler *w, f32 scale, u16 mask, u32 joints) {
 //   centre = lo + half, not (lo + hi) / 2) and has no gate, override or zone_info writes.
 // - It returns 32 bits with the sides shifted up for most boxes, moves pts3 / pt in x and z only, and
 //   pts3 is 16 bytes a point.
-// - The point tested: with flags5c 0x10 and not 0x08, the position (with flags8a 0x800 the point_120
+// - The point tested: with place_action_flags 0x10 and not 0x08, the position (with pose_flags 0x800 the point_120
 //   along the ring side and the position across it, by ring_zone); otherwise the middle of the box round
 //   point_120 and the joints `joints` names (bit 1: point_120 +-30; bit k, k 2-19: joint k), whose
 //   half-size widens the limits.
 // - The box is one of the table at 0x80154200 (16 bytes each: max z, max x, min z, min x): 0 with
-//   flags5c 0x08, 7 + zone with 0x10, 3 + zone with 0x20, else 13; box 3 with 0x800B5D14 == 4 is 14
+//   place_action_flags 0x08, 7 + zone with 0x10, 3 + zone with 0x20, else 13; box 3 with 0x800B5D14 == 4 is 14
 //   (x < 0) or 15.
 // - Boxes 3-6 have open sides (mask table 0x801541E4): crossing one retries the box of the zone the
 //   point is in (up to two tries); boxes 14 / 15 retry the same way across their min-z side.
@@ -175,13 +175,13 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
                    u16 mask, u32 joints, s32 apply) {
     Vec3 center;  // the point tested (sp+0x50, 16 bytes in the original)
     Vec3 half;    // the box half-size round it (sp+0x60)
-    // ? The original reads +0x5C as one 32-bit word (flags5c and flags88) and masks 0x180000.
-    if ((((u32)w->flags5c << 16 | w->flags88) & 0x180000) == 0x100000) {
+    // ? The original reads +0x5C as one 32-bit word (place_action_flags and update_flags) and masks 0x180000.
+    if ((((u32)w->place_action_flags << 16 | w->update_flags) & 0x180000) == 0x100000) {
         half.x = 0.0f;
         half.z = 0.0f;
         half.y = 0.0f;
         center = w->pos;
-        if (w->flags8a & flags8a::ApronLine) {
+        if (w->pose_flags & pose_flags::ApronLine) {
             center.x = w->point_120.x;
             center.z = w->point_120.z;
             switch (w->ring_zone) {
@@ -233,12 +233,12 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
     }
 
     // Which box.
-    u16 location = w->flags5c;
+    u16 location = w->place_action_flags;
     s32 box = 0;
-    if (!(location & flags5c::InRing)) {
-        if (location & flags5c::OnApron)
+    if (!(location & place_action_flags::InRing)) {
+        if (location & place_action_flags::OnApron)
             box = ring_zone_of(&w->point_120) + 7;
-        else if (location & flags5c::OnFloor)
+        else if (location & place_action_flags::OnFloor)
             box = ring_zone_of(&w->point_120) + 3;
         else
             box = 13;
@@ -487,10 +487,10 @@ void wrestler_translate_xyz(Wrestler *w, const Vec3 *delta) {
 // entries {slot, angle, dist, Body} for the other live wrestlers w can touch, nearest first (unused:
 // slot -1).
 // - w's own body goes into entry 3's body.
-// - A body is lying_body_axis's (lying) for a wrestler with flags5c 0x200 or flags8a 0x2000, else a 33 x 33
-//   ellipse turned by facing round point_120 (with the word at +0xD4).
-// - Another wrestler counts when it is not w (by slot), lacks flags8a 0x40, and the two share a flags5c place:
-//   w's bits within its 0x78, either has 0x100, w 0x10 with it 0x40, or w 0x40 with it 0x10.
+// - A body is lying_body_axis's (lying) for a wrestler with place_action_flags 0x200 or pose_flags 0x2000, else a 33 x
+//   33 ellipse turned by facing round point_120 (with the word at +0xD4).
+// - Another wrestler counts when it is not w (by slot), lacks pose_flags 0x40, and the two share a place_action_flags
+//   place: w's bits within its 0x78, either has 0x100, w 0x10 with it 0x40, or w 0x40 with it 0x10.
 // - Angle and distance are line_xz from w's body centre to its body centre.
 void wrestler_contact_list(Wrestler *w, void *out) {
     // One entry of the list (as vp_bounds.cpp's MoveContact; a stack record, no address of its own).
@@ -505,7 +505,7 @@ void wrestler_contact_list(Wrestler *w, void *out) {
     for (s32 k = 3; k >= 0; k--)
         entries[k].slot = -1;
     // w's own body, into entry 3.
-    if ((w->flags5c & flags5c::Down) || (w->flags8a & flags8a::InMove)) {
+    if ((w->place_action_flags & place_action_flags::Down) || (w->pose_flags & pose_flags::InMove)) {
         lying_body_axis(w, &entries[3].body, 0);
     } else {
         entries[3].body.ry = 0.0f;
@@ -523,17 +523,17 @@ void wrestler_contact_list(Wrestler *w, void *out) {
             continue;
         if (o->slot == w->slot)
             continue;
-        u16 other_place = o->flags5c;
-        u16 own_place = w->flags5c;
-        bool share = (own_place & (other_place & flags5c::AnyPlace)) != 0 ||
-                     ((own_place | other_place) & flags5c::BetweenPlaces) != 0 ||
-                     ((own_place & flags5c::OnApron) && (other_place & flags5c::RaisedPlace)) ||
-                     ((own_place & flags5c::RaisedPlace) && (other_place & flags5c::OnApron));
+        u16 other_place = o->place_action_flags;
+        u16 own_place = w->place_action_flags;
+        bool share = (own_place & (other_place & place_action_flags::AnyPlace)) != 0 ||
+                     ((own_place | other_place) & place_action_flags::BetweenPlaces) != 0 ||
+                     ((own_place & place_action_flags::OnApron) && (other_place & place_action_flags::RaisedPlace)) ||
+                     ((own_place & place_action_flags::RaisedPlace) && (other_place & place_action_flags::OnApron));
         if (!share)
             continue;
-        if (o->flags8a & flags8a::Airborne)
+        if (o->pose_flags & pose_flags::Airborne)
             continue;
-        if ((o->flags5c & flags5c::Down) || (o->flags8a & flags8a::InMove)) {
+        if ((o->place_action_flags & place_action_flags::Down) || (o->pose_flags & pose_flags::InMove)) {
             lying_body_axis(o, &next->body, 0);
         } else {
             next->body.rx = 33.0f;

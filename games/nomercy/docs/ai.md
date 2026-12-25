@@ -146,7 +146,7 @@ Checked line by line 2026-11-02:
 5. `ai_vs_runner_armed`.
 6. **A grapple by someone else:** in singles (g_match_type 0x1000) it watches its ringside or run-in ally
    (slot ^ 2), in tag matches (0x2000) the AI partner (0x8016B92C), in other matches every other wrestler in turn.
-   When that wrestler is in the ring, in a strong grapple attempt (state 0x50, flags78 0x04), not both in
+   When that wrestler is in the ring, in a strong grapple attempt (state 0x50, grapple_flags 0x04), not both in
    finisher mode: if it is going for the CPU's own opponent and that is within **160** → engage (1);
    otherwise, within 160 of the pair and in the same place, a chance = skill (half the skill unless the
    target is down, situations 15-19) → `ai_press_focus_switch` (which also writes C-right, 0x0001, to the AI pad's
@@ -166,7 +166,7 @@ From `ai_decide_in_ring` for an opponent slumped in the corner (situation 20) or
 - Opponent in the corner and the CPU in SPECIAL → taunt (50) into finisher mode.
 - With the finish plan (0x8016B718) set, by the finisher class (AI +0x84): 0x0400 → a running strike (51); else
   by distance beyond **170** run (40), beyond **130** walk up (48), then mode 94 or engage (1) by the
-  opponent's facing (flags8a 0x01).
+  opponent's facing (pose_flags 0x01).
 - In the corner case: tables 0x80145734 (**90% running strike (51), 10% run (40)**) or 0x80145740 (30% 51,
   30% 40); against one whipped into the corner (30) a +37 chance 0x80145764 (**0, 100, 150, 200, 300**) → walk to it (39); 30% → mode 20 (pick
   up); a hurt CPU (health below 91 / 40) with a +39 chance 0x8014577C (**150, 75, 0, 0, 400**) → taunt (49).
@@ -183,7 +183,7 @@ open while the escape count (`escape_time` op 2) lasts, which is longer the lowe
 
 The CPU in the ring, its opponent on the floor (first pass 2026-11-02):
 
-- Tag logic first (`ai_decide_tag`). A spare slot (no flags_e9 0x10) with its partner-flags 0xC0 set
+- Tag logic first (`ai_decide_tag`). A spare slot (no role_flags 0x10) with its partner-flags 0xC0 set
   goes 50 / 50 to mode 41 or 32.
 - In tag matches, when all three others are on the floor and modes 33 / 34 were not used lately, it may
   go straight out (mode 36).
@@ -220,7 +220,7 @@ The CPU on the floor, its opponent in the ring or on the apron (read 2026-11-02)
    opponent's flags pick strike modes **9** or **6**, or engage (**1**); against an opponent that is
    attacking, chance → block **46** or **47**; otherwise table 0x801454E8 (**65% approach (41), 35% wait (32)**).
 6. Beyond **220**, chance → mode **10** (evade).
-7. Not holding a weapon (flags_ef 0x01) and not +0x94 bit 0: chance 0x801454F4[+38] (**0, 0, 0, 500, 0**)
+7. Not holding a weapon (weapon_flags 0x01) and not +0x94 bit 0: chance 0x801454F4[+38] (**0, 0, 0, 500, 0**)
    × the weapon attribute's factor (attrs +6: 0, 0.3, 0.6, 1.0), and with AI flag 0x20 only when
    `illegal_man_may_be_in_ring` allows it into the ring → mode **101** (fetch a crowd weapon).
 8. Chance 0x80145500[+38] (**600, 500, 350, 300, 400**) → back to the ring: 50 / 50 mode **33** or **34**.
@@ -228,14 +228,14 @@ The CPU on the floor, its opponent in the ring or on the apron (read 2026-11-02)
 10. Otherwise table 0x801454C8: **35% approach (41), 10% wait (32), 15% mode 33, 15% mode 34, 25% walk
     to it round any wall (39)**.
 
-**The count-out check** (`ai_decide_floor_timeout`, 0x800F6154): only for a wrestler in play (flags_e9
+**The count-out check** (`ai_decide_floor_timeout`, 0x800F6154): only for a wrestler in play (role_flags
 0x10) on the floor (location 0x04) of a ring arena (g_arena < 10), not +0x94 bit 0. By the count-out
 option (0x800A9462):
 
 - **Off (0):** the CPU keeps a time outside (min / sec, per slot) and compares it with a limit by trait
   +38: 0x80145554 = **15, 20, 30, 45, 20 seconds** (with g_match_rules 0x4000: 0x80145564 = **30, 45, 60,
   90, 45**). From 9 seconds before the limit on, chance 500 plus the difference grows; then chance 1000
-  (AI flag 0x100) or 500 picks mode **33**, else **34**. An AI flag 0x100 with flags_ee 0x04 (finisher mode)
+  (AI flag 0x100) or 500 picks mode **33**, else **34**. An AI flag 0x100 with meter_flags 0x04 (finisher mode)
   skips it.
 - **10 counts (1) / 20 counts (2):** a trait threshold, 0x8014526C = **4, 4, 2, 1, 4** (10 counts) or
   0x80145278 = **10, 8, 3, 1, 10** (20 counts); once `g_countout_left − (threshold − 1)` is below 5:
@@ -251,7 +251,7 @@ In order (read 2026-11-02), the first that acts wins: `ai_tag_reach_check` / `ai
 g_match_type 0x8000 `ai_tag_extra`; **carrying in state 0x81** farther than 130 from the chosen corner
 (AI block +0x40): the d-pad toward that corner (`dir8_to` 0x8014D1A8, d-pad bits 0x8014D258), so it walks
 the carried opponent there; the count-out check (`ai_decide_floor_timeout`); `ai_focus_switch_check`,
-`ai_tag_help_check`, `ai_vs_runner_armed`; an opponent in finisher mode (flags_ee 0x04) →
+`ai_tag_help_check`, `ai_vs_runner_armed`; an opponent in finisher mode (meter_flags 0x04) →
 `ai_decide_change_area` (get away); `ai_decide_floor_b` (same zone: modes by traits +38 × attrs +6);
 then the shared `ai_decide_standing`.
 
@@ -330,7 +330,7 @@ Read 2026-11-02. Modes 121 / 122 press **C-right**, which in a cage match starts
 **The CPU up on the wall, opponent in the ring** (`ai_decide_cage_wall_vs_ring`, 0x800FBA08): at a corner
 zone (`zone_is_turnbuckle_a`) walk (129); a failed skill roll walks along the wall (124, up / down to the
 zone flags). Within **160**, a small height difference (< 180) and within **130** of an opponent who is
-down (situations 15-20) and not lying flat (flags80 0x05): a chance 0x801459A0[+37] (**900, 800, 700,
+down (situations 15-20) and not lying flat (action_flags 0x05): a chance 0x801459A0[+37] (**900, 800, 700,
 600, 500**) × 0x801459AC[+34] (1.0 down to 0.6) → **B (132), an attack from the wall**. An opponent within
 130 starting to climb (0xC8), with the CPU's perceived spirit (AI block +0x3E) below 10: a skill roll
 **presses A**
@@ -405,7 +405,7 @@ modes 33 / 34.
 
 Read 2026-11-02, in order:
 
-1. With flags8c 0x04 (outside g_match_type 0x100000): `ai_finisher_check`.
+1. With misc_flags 0x04 (outside g_match_type 0x100000): `ai_finisher_check`.
 2. Not in finisher mode, when the opponent will stay down a while (AI +0x50, the perceived time it has
    left down, **61 or more**) or is in the TKO stagger (0x2E): a +39 chance 0x80145814 (**500, 250, 0, 0, 236**; halved while the finish plan is on)
    → in singles with both in the ring 5% the special move (113), else mode 49 (taunt).
@@ -468,7 +468,9 @@ Read 2026-11-02:
   25%, move 104 preferred → **mode 4**, move 105 → **mode 5**; otherwise 90% engage (1), 10% grapple (2).
   Engage beyond **160** or grapple beyond **130** walk up (48) first.
 
-So +25 / +26 pick **how** a lying opponent is worked on (0 from a distance, 1 up close, 2 from list D),
+The situations handled here (16 dazed, 19 the dazed get-up, 22, 23) are opponents **on their feet**, not lying: the
+functions' names are a misreading (found 2026-12-24 from the editors' labels, "Attack to stand"). So +25 / +26 pick
+how a standing opponent is worked on (0 strikes, 1 grapples, 2 flying, from list D),
 while `ai_decide_vs_down_b` uses level 2 of the same traits as the "keen" switch.
 
 ### Moves on a downed opponent (`ai_decide_vs_down_b`, 0x800F87A8)
@@ -483,7 +485,7 @@ opponent" (10 times as often), any other level hardly does.
 
 ### Far from the opponent (`ai_decide_far`, 0x800F7318)
 
-From `ai_decide_standing`: SPECIAL (flags_ee 0x02) → mode **50** (the taunt into finisher mode).
+From `ai_decide_standing`: SPECIAL (meter_flags 0x02) → mode **50** (the taunt into finisher mode).
 Farther than **170**: chance = the CPU skill (AI block +0x20) → `ai_try_running_attack(1)`, else mode **48**
 (walk up to it). Nearer than **160**: chance 10 × 0x801456C4[trait +34] (**800, 600, 500, 400, 200**) → table
 0x801456AC (**60% strike (6), 40% strike follow-up (9)**), else table 0x801456B8 (**60% engage (1), 40%
@@ -492,18 +494,18 @@ grapple (2)**). In between: mode 48.
 ### The standing decision (`ai_decide_standing`, 0x800F1EA4)
 
 Shared by the in-ring, floor, backstage and raised-place deciders; checked line by line 2026-11-02.
-"skill" is a chance_check(skill) roll. **"Armed"** means the CPU holds a weapon (flags_ef 0x01) with
+"skill" is a chance_check(skill) roll. **"Armed"** means the CPU holds a weapon (weapon_flags 0x01) with
 trait +38 at **3**, or at **2** only when both are on the floor (where-class 0x100). Situation numbers
 are the opponent's (AI +0x48).
 
 **Close (perceived distance below 170):**
 
-1. Armed: an opponent in a move (flags80 0x01) → wait (32). Otherwise skill → against a downed opponent
+1. Armed: an opponent in a move (action_flags 0x01) → wait (32). Otherwise skill → against a downed opponent
    (15) walk up (48) when it is out of reach (AI +0x68 beyond +0x7C), else the weapon strike (22); against
    anything else 70% follow-up strikes (9), 30% strike (6). A failed skill roll: skill again → approach
    (41), else wait (32).
 2. By situation: **8 (striking) / 11 (grapple attempt)** → a chance = skill (for 11: × 1.2 against a
-   running or strong attempt, flags78 0x44, × 0.8 otherwise) → `ai_decide_close` (11) or
+   running or strong attempt, grapple_flags 0x44, × 0.8 otherwise) → `ai_decide_close` (11) or
    `ai_decide_opponent_focused` (8); failing that, skill → table 0x801452F4, else approach (41).
    **15** → `ai_decide_vs_opponent_down`; **16, 19, 22, 23** (down, lying) → `ai_decide_vs_lying`; **17**
    (knocked back) → `ai_decide_far`; **18** (off balance) → `ai_decide_far_b`; **24** (getting up) →
@@ -521,7 +523,7 @@ are the opponent's (AI +0x48).
    `ai_decide_close_b`; others: the opponent on the apron → table 0x80145330, else on to 5.
 4. (A failed skill roll in 3 goes to 5.)
 5. skill × a +37 chance 0x80145354 (**200, 200, 150, 100, 100**) × 10% → `ai_try_running_attack(1)`.
-6. Else the meter: in SPECIAL or finisher mode (flags_ee 0x06) → table 0x80145348, otherwise table
+6. Else the meter: in SPECIAL or finisher mode (meter_flags 0x06) → table 0x80145348, otherwise table
    0x80145318.
 
 ### Close quarters when the opponent targets the CPU (`ai_decide_close`, 0x800F6D30)
@@ -530,7 +532,7 @@ Read in order 2026-11-02. Only when the opponent's target is the CPU. A base cha
 × F37[trait +37] with T36 (0x80145648) = 900, 600, 300, 0, 500 by level and F37 (0x80145634) = 0.85,
 0.95, 1.0, 1.05, 1.1.
 
-1. The opponent is running at it (flags78 0x40), a skill roll passes and it is within 170: chance c →
+1. The opponent is running at it (grapple_flags 0x40), a skill roll passes and it is within 170: chance c →
    mode 42 (evade the grapple with L), else mode 21 (L counter).
 2. Beyond 200: 30% → `ai_try_running_attack(2)`, else table 0x80145580 (25% strike 6, 25% mode 9, 10% run away
    44, 20% approach 41, 20% wait 32).
@@ -538,7 +540,7 @@ Read in order 2026-11-02. Only when the opponent's target is the CPU. A base cha
    approach 41, 20% L counter 21), else 0x801455A0 (20% engage, 10% grapple, 30% strike, 20% mode 9, 10%
    approach, 10% run away).
 4. Within 175: c' = (c + its perceived own spirit) × 1.2 × F37; a CPU of level 5-6 facing a run-in
-   wrestler (flags_e9 0x08) whose perceived health is 41+ above its own → table 0x80145620 (20% mode 42,
+   wrestler (role_flags 0x08) whose perceived health is 41+ above its own → table 0x80145620 (20% mode 42,
    50% mode 43, 30% L counter); otherwise chance c' × T36 → 0x8014560C (40% evade 42, 40% mode 43, 20% L
    counter), else 0x801455F8 (50% strike 6, 20% mode 9, 30% L counter).
 
@@ -558,8 +560,8 @@ Read 2026-11-02 (the start; the choice itself is long):
   spread + rand(2 × spread), so a heavy wrestler waits longer before choosing. Against an opponent in
   finisher mode it is 15 ± 7. The timer runs only while its own situation is LOCKUP (13).
 - Then a slot flag (0x8016B718) can hand over to `ai_lockup_special`; in finisher mode a strong
-  lock-up (flags78 0x05) with both or neither of the front / rear specials (attrs +0x3C 0x01 / 0x02) presses L,
-  the side switch, 20% of the time, and otherwise does the special it has; an opponent slumped in the corner (flags78 0x100) and the
+  lock-up (grapple_flags 0x05) with both or neither of the front / rear specials (attrs +0x3C 0x01 / 0x02) presses L,
+  the side switch, 20% of the time, and otherwise does the special it has; an opponent slumped in the corner (grapple_flags 0x100) and the
   apron (0x200) have their own branches.
 - **Move lists** (`ai_lockup_move_list` returns one, despite its name): pairs of (move number, the
   buttons to press), e.g. front weak 0x80145D9C: 1 A, 2 A + left / right, 3 A + up, 4 A + down, 5 B, 10
@@ -715,14 +717,14 @@ distant opponent) 300, 200, 100, 0.
 
 | Trait | Used for |
 |-------|----------|
-| +25 / +26 | a downed / lying opponent, healthy / hurt: how to work on it (0 from a distance, 1 up close, 2 move list D; `ai_decide_vs_lying_b`), and level 2 makes `ai_decide_vs_down_b` 10 times keener (500‰ vs 50‰) |
+| +25 / +26 | "Attack to stand": a standing (dazed) opponent, healthy / hurt: 0 strikes, 1 grapples, 2 flying (move list D; `ai_decide_vs_lying_b`), and level 2 makes `ai_decide_vs_down_b` 10 times keener (500‰ vs 50‰) |
 | +30 / +31 | **which move list**, by the opponent's perceived health (healthy / hurt; 40% of the time a random one instead; `ai_decide_move_list`): 0 list A (moves 209-216), 1 list B (236-250, 155-158), 2 list C (the turnbuckle aerials 261 / 269 / 270 / 274), 3 a pick-up; level 2 also raises `ai_decide_vs_down_b`'s chance to 500‰; they index the C-left turn tables in mode 110 too |
-| +34 | grapple keenness (`ai_try_running_attack`, far decisions, turnbuckle) |
-| +35 | defence and counters (kick catch, apron reactions, runners, wait or engage) |
-| +36 | close-range aggression and struggling (`ai_decide_close`) |
-| +37 | overall aggression (18 decisions, taunts, follow-up strikes) |
-| +38 | weapons and fighting outside (armed checks, the floor, count-outs, chasing outside); 3 a special weapon behaviour |
-| +39 | specials and finishers (SPECIAL, taunts, special moves) |
+| +34 | "Attacking", 0 strikes to 4 grapples: grapple keenness (`ai_try_running_attack`, far decisions, turnbuckle) |
+| +35 | "Response to striking", 0 good to 2 bad: defence and counters (kick catch, apron reactions, runners, wait or engage) |
+| +36 | "Response to Grappling", 0 good to 2 bad: close-range aggression and struggling (`ai_decide_close`) |
+| +37 | "Balance", 0 attack to 4 defence: overall aggression (18 decisions, taunts, follow-up strikes) |
+| +38 | "Ring out", 0 calm to 3 very rough, 4 dives: weapons and fighting outside (armed checks, the floor, count-outs, chasing outside); 3 a special weapon behaviour |
+| +39 | "Appeal", 0 often to 2 never: specials and finishers (SPECIAL, taunts, special moves) |
 
 Trait bits in attrs +0x38 enable move kinds (rope moves 0x400000, running at a downed opponent 0x2000 /
 0x40000 / 0x4000, lock-up finishers 0x1000000, apron dives 0x10000 ...; the CPU's move lists above).

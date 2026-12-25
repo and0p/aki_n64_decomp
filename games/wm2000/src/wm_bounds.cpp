@@ -25,17 +25,17 @@ s8 wrestler_move_step_b(Wrestler *w, u32 mask, f32 scale) {
 // No Mercy: wrestler_push_apart (0x8012C474). What differs:
 // - No `other` record to move along; the arguments are (w, scale, mask, exclude, mode).
 // - The list (wrestler_contact_list) has four 44-byte entries, the last being w's own body; only wrestlers.
-// - The extra 20 of reach: for a wrestler with flags40 0x200, or (flags8a 0x2000 or flags40 0x80) without
-//   flags8a 0x4000 and in a lying pose; no slot < 4 test.
+// - The extra 20 of reach: for a wrestler with place_action_flags 0x200, or (pose_flags 0x2000 or place_action_flags
+//   0x80) without pose_flags 0x4000 and in a lying pose; no slot < 4 test.
 // - Each push is applied at once (no total, no 15 / 7.5 cap, no contact slot write).
-// - On the cage wall (flags40 0x80): the mask's z bit is honoured, and the push is turned onto the wall by
+// - On the cage wall (place_action_flags 0x80): the mask's z bit is honoured, and the push is turned onto the wall by
 //   ring_zone (odd: z goes up, x along z, negated on side 1; even: x along x, negated on side 2, z goes up);
 //   no DropDown test.
 // The steps:
 // - The push is limited to the mask's directions (0x300 x, 0xC00 z; 0 means 0xF00) and divided by scale.
 // - Reach: body_radius_toward of w's body toward the other's centre plus the other's toward w's.
 // - The push angle off the cage wall: w's facing when within 512 of the contact's angle, else the
-//   contact's; in mode 2 the contact's for a legal wrestler (flags_e9 0x08), else the contact's - 512.
+//   contact's; in mode 2 the contact's for a legal wrestler (role_flags 0x08), else the contact's - 512.
 s8 wrestler_push_apart(Wrestler *w, f32 scale, u32 mask, s8 exclude, s16 mode) {
     if ((mask & 0xFFFF) == 0)
         mask = 0xF00;
@@ -54,9 +54,9 @@ s8 wrestler_push_apart(Wrestler *w, f32 scale, u32 mask, s8 exclude, s16 mode) {
         if ((u32)slot >= 4) WM_UNDECOMPILED("wrestler_push_apart: contact slot out of range");
         Wrestler *o = &g_wrestlers[slot];
         f32 overlap = -1.0f;
-        if (o->flags40 & flags40::Down) {  // down
+        if (o->place_action_flags & place_action_flags::Down) {  // down
             reach = (f32)((f64)reach + 20.0);  // 0x801532E0
-        } else if (((o->flags8a & flags8a::InMove) || (o->flags40 & flags40::CageWall)) && !(o->flags8a & flags8a::Sliding) &&
+        } else if (((o->pose_flags & pose_flags::InMove) || (o->place_action_flags & place_action_flags::CageWall)) && !(o->pose_flags & pose_flags::Sliding) &&
                    (u8)pose_lying(o)) {
             reach = (f32)((f64)reach + 20.0);
         }
@@ -66,7 +66,7 @@ s8 wrestler_push_apart(Wrestler *w, f32 scale, u32 mask, s8 exclude, s16 mode) {
             continue;
         if (mode != 0) {
             Vec3 push;  // sp+16
-            if (w->flags40 & flags40::CageWall) {
+            if (w->place_action_flags & place_action_flags::CageWall) {
                 // On the cage wall: along the wall and up it.
                 vec_from_angle(angle_add(contacts[i].angle, 2048), overlap, &push);
                 if (!(mask & 0xC00))
@@ -94,7 +94,7 @@ s8 wrestler_push_apart(Wrestler *w, f32 scale, u32 mask, s8 exclude, s16 mode) {
                 else
                     push_angle = contacts[i].angle;
                 if (mode == 2) {
-                    if (o->flags_e9 & flags_e9::Legal)  // legal
+                    if (o->role_flags & role_flags::Legal)  // legal
                         push_angle = contacts[i].angle;
                     else
                         push_angle = angle_add(contacts[i].angle, -512);
@@ -134,10 +134,10 @@ u32 keep_in_bounds_self(Wrestler *w, f32 scale, s32 mask, s32 joints) {
 //   the wrestler's half-size.
 // - The result is 32 bits.
 // The steps:
-// - On the cage wall (flags40 0x80): point_120, with x (ring_zone 1 / 3) or z (0 / 2) from pos; no
+// - On the cage wall (place_action_flags 0x80): point_120, with x (ring_zone 1 / 3) or z (0 / 2) from pos; no
 //   half-size.
-// - On the apron (flags40 0x10 without 0x08): pos (and the facing word); along the apron line
-//   (flags8a 0x800) point_120 x / z, with x (ring_zone 1 / 3) or z (0 / 2) from pos; no half-size.
+// - On the apron (place_action_flags 0x10 without 0x08): pos (and the facing word); along the apron line
+//   (pose_flags 0x800) point_120 x / z, with x (ring_zone 1 / 3) or z (0 / 2) from pos; no half-size.
 // - Otherwise: the xz box of point_120 (+-30 with joints bit 1) and the joints asked for (bits 2-19);
 //   the centre's y is 0.
 // - The zone: 0 in the ring (0x08), 7 + ring_zone_of on the apron, 11 + ring_zone on the cage wall,
@@ -155,7 +155,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
     Vec4 center;     // sp+80
     f32 half_x;      // sp+96
     f32 half_z;      // sp+104
-    if (w->flags40 & flags40::CageWall) {
+    if (w->place_action_flags & place_action_flags::CageWall) {
         // On the cage wall. (sp+100, a half-size y, is zeroed and never read.)
         half_x = 0.0f;
         half_z = 0.0f;
@@ -168,7 +168,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         case ring_side::Far: case ring_side::Near: center.z = w->pos.z; break;
         default: break;
         }
-    } else if ((w->flags40 & (flags40::InRing | flags40::OnApron)) == flags40::OnApron) {
+    } else if ((w->place_action_flags & (place_action_flags::InRing | place_action_flags::OnApron)) == place_action_flags::OnApron) {
         // On the apron (the asm tests the word at +0x40 against 0x180000): pos and the facing word.
         half_x = 0.0f;
         half_z = 0.0f;
@@ -176,7 +176,7 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
         center.y = w->pos.y;
         center.z = w->pos.z;
         std::memcpy(&center.w, &w->facing, 4);
-        if (w->flags8a & flags8a::ApronLine) {  // along the apron line
+        if (w->pose_flags & pose_flags::ApronLine) {  // along the apron line
             center.x = w->point_120.x;
             center.z = w->point_120.z;
             switch (w->ring_zone) {
@@ -223,12 +223,12 @@ u32 keep_in_bounds(Wrestler *w, Wrestler *other, Wrestler *other2, f32 scale, co
 
     // The zone: 0 in the ring, 7-10 on the apron, 11-14 on the cage wall, 3-6 on the floor.
     s16 zone;  // s1
-    u16 location_flags = w->flags40;
-    if (location_flags & flags40::InRing)
+    u16 location_flags = w->place_action_flags;
+    if (location_flags & place_action_flags::InRing)
         zone = 0;
-    else if (location_flags & flags40::OnApron)
+    else if (location_flags & place_action_flags::OnApron)
         zone = (s16)(ring_zone_of(&w->point_120) + 7);
-    else if (location_flags & flags40::CageWall)
+    else if (location_flags & place_action_flags::CageWall)
         zone = (s16)((u16)w->ring_zone + 11);
     else
         zone = (s16)(ring_zone_of(&w->point_120) + 3);
@@ -407,10 +407,10 @@ f32 body_radius_toward(Body *body, const Vec3 *point) {
 // rz along that angle from the midpoint of the pair's two start parts (centre y 0; center_w not written).
 // No Mercy: lying_body_axis (0x8012E578), not paired by the group file.
 // - The same choice of pairs.
-// - The zone argument (s16) is new and only used under flags40 0x80; there the points come from
+// - The zone argument (s16) is new and only used under place_action_flags 0x80; there the points come from
 //   cage_wall_unfold_point (the part turned by the ring zone's side angle, its y over z) instead of swapping
 //   y with z / x.
-// - Under flags40 0x80 (on the cage wall, No Mercy's location 0x400): parts 17, 9, 15, 8 through
+// - Under place_action_flags 0x80 (on the cage wall, No Mercy's location 0x400): parts 17, 9, 15, 8 through
 //   cage_wall_unfold_point(w, zone, ...); the pairs are 17 -> 8 and 9 -> 15, the midpoint that of 17 and 9.
 // - Otherwise: of the part pairs 15 -> 5 / 8 -> 5, 15 -> 1 / 8 -> 1, 17 -> 15 / 9 -> 8 and 17 -> 5 / 9 -> 5
 //   (each the sum of two x-z distances), the longest wins in that order (a later one only when strictly
@@ -420,7 +420,7 @@ void lying_body_axis(Wrestler *w, Body *out, s32 zone_arg) {
     f32 near_rec[4];  // sp+160
     f32 mid_x, mid_z;  // sp+272 / sp+280 (also sp+176 / sp+184)
     Vec3 offset;       // sp+192: x 0, z = rz (y unused)
-    if (w->flags40 & flags40::CageWall) {  // on the cage wall (No Mercy tests location 0x400)
+    if (w->place_action_flags & place_action_flags::CageWall) {  // on the cage wall (No Mercy tests location 0x400)
         s16 zone = (s16)zone_arg;
         // ? The four side points are on the N64 stack (sp+208 / 224 / 240 / 256); 0x807FF000 + the same
         // offsets stand in for them as in cage_wall_corner_clear (wm_wrestler.cpp), since cage_wall_unfold_point writes an
@@ -562,10 +562,10 @@ void wrestler_translate(Wrestler *w, Vec3 *step) {
 }
 
 // N64 0x800F5AEC: the contact list for w: entry 3 holds w's own body, entries 0-2 every other loaded
-// wrestler (+0x02 not -1) that shares a place with w (flags40 0xB8 in common, or either one at 0x100) and
-// is not flagged out (flags8a 0x40), with its body, the angle and xz distance from w's body centre to its
+// wrestler (+0x02 not -1) that shares a place with w (place_action_flags 0xB8 in common, or either one at 0x100) and
+// is not flagged out (pose_flags 0x40), with its body, the angle and xz distance from w's body centre to its
 // body centre; entries 0-2 are then sorted nearest first. A body is the lying body (0x8013AA20) for a
-// wrestler down (flags40 0x200), lying (flags8a 0x2000) or at 0x80, else a 33 x 33 circle at point_120.
+// wrestler down (place_action_flags 0x200), lying (pose_flags 0x2000) or at 0x80, else a 33 x 33 circle at point_120.
 // No Mercy: move_step_collide does the same job with 11 entries and objects; not paired here.
 // - All four slots to -1.
 // - w's own body into entry 3 (the lying body gets w's ring_zone).
@@ -575,7 +575,7 @@ void wrestler_contact_list(Wrestler *w, Contact *out) {
     for (s16 i = 0; i < 4; i++)
         out[i].slot = -1;
     s16 n = 0;  // s4
-    if ((w->flags40 & flags40::Down) || (w->flags8a & flags8a::InMove) || (w->flags40 & flags40::CageWall)) {
+    if ((w->place_action_flags & place_action_flags::Down) || (w->pose_flags & pose_flags::InMove) || (w->place_action_flags & place_action_flags::CageWall)) {
         lying_body_axis(w, &out[3].body, w->ring_zone);
     } else {
         out[3].body.ry = 0.0f;
@@ -591,16 +591,16 @@ void wrestler_contact_list(Wrestler *w, Contact *out) {
             continue;
         if (other->slot == w->slot)
             continue;
-        u16 other_place = other->flags40;
-        if (!(w->flags40 & (other_place & flags40::AnyPlace)) &&
-            !((w->flags40 | other_place) & flags40::BetweenPlaces))
+        u16 other_place = other->place_action_flags;
+        if (!(w->place_action_flags & (other_place & place_action_flags::AnyPlace)) &&
+            !((w->place_action_flags | other_place) & place_action_flags::BetweenPlaces))
             continue;
-        u16 other_flags8a = other->flags8a;
-        if (other_flags8a & flags8a::Airborne)
+        u16 other_pose_flags = other->pose_flags;
+        if (other_pose_flags & pose_flags::Airborne)
             continue;
         Contact *entry = &out[n];
-        if ((other_place & flags40::Down) || (other_flags8a & flags8a::InMove) ||
-            (other_place & flags40::CageWall)) {
+        if ((other_place & place_action_flags::Down) || (other_pose_flags & pose_flags::InMove) ||
+            (other_place & place_action_flags::CageWall)) {
             lying_body_axis(other, &entry->body, w->ring_zone);  // ? w's ring_zone, as the asm loads it (lh +0x68 of w)
         } else {
             entry->body.rx = 33.0f;

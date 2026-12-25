@@ -30,8 +30,7 @@ struct FileInfo {
 };
 
 struct Pad {                  /* g_pads[], one per controller port, 12 bytes */
-    u16 _unk00;
-    u16 _unk02;
+    u32 status_ptr;           /* +0x00: address of the port's libultra OSContStatus (pads_init) */
     u16 held;                 /* N64 buttons held (enum N64Button) */
     u16 pressed;              /* buttons newly pressed this frame: down now, up last frame */
     u16 released;             /* buttons released this frame: down last frame, up now */
@@ -39,12 +38,12 @@ struct Pad {                  /* g_pads[], one per controller port, 12 bytes */
     s8  stick_y;
 };
 
-struct WrestlerHeader {       /* move-set file 0 (0x20 bytes), one per wrestler */
+struct WrestlerAttrs {       /* move-set file 0 (0x20 bytes), one per wrestler */
     s8  bleed_tendency;       /* +0x00: the higher, the likelier it bleeds: chance_roll kind 4 is 1000 / (15 - this - the move's bleed value - spirit / 30) */
     s8  regen;                /* +0x01: health regained every 60 frames (health_regen) */
     s8  regen_bled;           /* +0x02: health regained every 90 frames once bled (health_regen) */
     s8  bled_spirit;          /* +0x03: extra spirit on its hits once bled (apply_damage) */
-    s8  walk_class;           /* +0x04: walking speed class 1-3 (walk_speed) */
+    s8  speed;                /* +0x04: walking speed class 1-3 (walk_speed); was walk_class until 2026-12-24 */
     s8  attack[5];            /* +0x05: attack by MoveParams.atk_part (apply_damage) */
     s8  defence[5];           /* +0x0A: defence by MoveParams.target_region (apply_damage) */
     s8  crawl_weight;         /* +0x0F: crawl speed in a hold goes by this minus the other wrestler's (ground_hold_crawl) */
@@ -70,7 +69,7 @@ struct AnimPlayer {           /* 0x18 bytes, filled by anim_player_set from file
     u8  meta6;
     u8  busy_start;           /* meta[7]: wrestler_tick sets flags_hi 0x4 (busy) while busy_start <= anim_frame <= busy_end. Revenge +0xE */
     u8  busy_end;             /* meta[8]: last frame of the busy window (wrestler_tick). Revenge +0xF, No Mercy's AP_ACTIVE_TO */
-    u8  reversal_frame;       /* ? meta[9]: state 0x42 reverses when anim_frame equals this */
+    u8  reversal_frame;       /* meta[9]: state 0x42 reverses when anim_frame equals this */
     u8  meta10;
     u8  flight_start;         /* meta[11]: first frame of a dive's flight (dive_aim, aerial_step) */
     u8  flight_end;           /* meta[12]: last frame of the flight; 255 becomes frame_count (wrestler_set_anim) */
@@ -87,7 +86,7 @@ struct MatchClock {
 
 struct MoveParams {           /* unpacked from a 24-byte move record by move_record_unpack: the layout of Wrestler.move_params (+0x378) and Wrestler.move (flags, +0x398); field notes in games/worldtour/docs/moves.md */
     s16 move_id;              /* W0 & 0x7FF, global move id (read with lh) */
-    u16 end_value;            /* (W5 >> 5) & 0xFFF, rises with slot number; copied to the receiver's move_link when the move ends (move_chain_check, move_aftermath_check); match_record_fall stores the loser's move_link in the fall history (-1 after a plain pin) */
+    u16 end_value;            /* (W5 >> 5) & 0xFFF, rises with slot number; copied to the receiver's fall_move when the move ends (move_chain_check, move_aftermath_check); match_record_fall stores the loser's fall_move in the fall history (-1 after a plain pin) */
     u8  power;                /* (W0 >> 11) & 0x3F; apply_damage scales all damage by it (0-40+) */
     s8  spirit_atk;           /* (W0 >> 17) & 0x3F signed; attacker's spirit change on the hit (0..15) */
     s8  spirit_def;           /* (W0 >> 23) & 0x3F signed; defender's spirit change on the hit (-15..+5) */
@@ -121,7 +120,7 @@ struct MoveParams {           /* unpacked from a 24-byte move record by move_rec
 /* One wrestler, 928 (0x3A0) bytes; g_wrestlers[4] at 0x800F07F0 (Revenge's is 944, No Mercy's 0x358). */
 struct Wrestler {
     s8   slot;                /* +0x00: index in g_wrestlers (Revenge's slot, u8 there); 8 of 9 votes; read with lb */
-    s8   _unk001;
+    u8   _pad001;             /* alignment padding */
     s16  roster_id;           /* +0x02: who this is: group << 8 | (index + 1), the same encoding as g_roster_slots (0x101 Lex Luger, 0x10B Chris Benoit, 0x007 Scott Hall); -1 empty slot. World Tour docs: roster_entry */
     s16  anim_frames_left;    /* +0x04: counts down during a move; hit applied at 1, move ends at 0. Revenge's anim_frames_left (+0x04); 89 of 109 votes. World Tour docs: move_frames_left */
     s16  anim_frame;          /* +0x06: frames into the current animation; tested against the anim player's window and reversal bytes. 13 of 15 votes */
@@ -135,52 +134,52 @@ struct Wrestler {
     s16  escape;              /* +0x16: frames left to get out of a pin or hold or to get up: counts down every frame and once more each time enough A/B/L/R presses are in (mash_count: every 4th press; every 8th in state 0x34; 4, 2 or 1 by the count in a pin) (recover_tick); set by escape_time when lying (0x28), pinned (0x32), slumped in the corner (0x13), held (0x36, 0x65) or carried (0x67). The dazed state 0x29 counts down what is left in it. Revenge's escape (+0x18); 23 of 32 votes. World Tour docs: recover_count */
     u32  flags_hi;            /* +0x18: status flags, high word (Revenge's flags_hi, +0x20). The streams voted it onto +0x1C (195 against 165) and the loose line-up onto +0x18 (9); by hand: wrestler_set_state clears 0x42 here and the RERUN bit 0x1000000 in +0x1C, as Revenge's clears 0x108 in +0x20 and RERUN 0x10000000 in +0x24, so the words are not swapped. Bit values differ from Revenge's */
     u32  flags_lo;            /* +0x1C: status flags, low word (Revenge's flags_lo, +0x24): 1 CPU-controlled (Revenge 4), 0x1000000 rerun the new state now (Revenge 0x10000000); & 0x1800 blocks spirit changes */
-    u16  flags86;             /* +0x20: ? bits set and tested by the run / rope-rebound / whip states (0x8, 0x20, 0x40, 0x100). Revenge's flags86 (+0x28); 9 of 13 votes. World Tour docs: run_flags */
-    u16  _unk022;
-    u32  flags78;             /* +0x24: grapple context bits, see enum GrappleCtx; picks which move-set slots apply. Revenge's flags78 (+0x2C); 36 of 43 votes. World Tour docs: grapple_ctx */
+    u16  run_flags;             /* +0x20: enum run_flags: bits set and tested by the run / rope-rebound / whip states (0x8, 0x20, 0x40, 0x100). Revenge's run_flags (+0x28); 9 of 13 votes. World Tour docs: run_flags */
+    u8   _pad022[2];          /* alignment padding */
+    u32  grapple_flags;             /* +0x24: grapple context bits, see enum GrappleCtx; picks which move-set slots apply. Revenge's grapple_flags (+0x2C); 36 of 43 votes. World Tour docs: grapple_ctx */
     u32  hit_flags;           /* +0x28: set by strike_land on the receiver: hit kind (1 tap, 2 strong, 4 vs runner, 8/0x10 running, 0x200 weapon), 0x800 from behind, reaction 0x2000 flinch / 0x4000 stagger / 0x8000 knockdown / 0x10000-0x400000 special and apron, height 0x800000 high / 0x1000000 mid / 0x2000000 low. Revenge's hit_flags (+0x30); 6 of 7 votes. World Tour docs: hit_info */
-    u8   flags_ea;            /* +0x2C: ? state_5D_turnbuckle_dive_moves256_and257 bits 0x2/0x4/0x8/0x20. Revenge's flags_ea (+0x34); 14 of 14 votes. World Tour docs: dive_flags */
-    u8   tko_flags;           /* +0x2D: ? state_25_technical_knockout_stagger/26 bits 0x4/0x8/0x10/0x20 (the TKO check). Revenge's tko_flags (+0x35); 9 of 9 votes. World Tour docs: state25_flags */
+    u8   dive_flags;            /* +0x2C: enum dive_flags: state_5D_turnbuckle_dive_moves256_and257 bits 0x2/0x4/0x8/0x20. Revenge's dive_flags (+0x34); 14 of 14 votes. World Tour docs: dive_flags */
+    u8   tko_flags;           /* +0x2D: enum tko_flags: state_25_technical_knockout_stagger/26 bits 0x4/0x8/0x10/0x20 (the TKO check). Revenge's tko_flags (+0x35); 9 of 9 votes. World Tour docs: state25_flags */
     u8   ground_side;         /* +0x2E: state_33_ground_grapple_attacker: bit 0 near the head (slots 158/159, else +4 = legs), bit 1 opponent face down, bit 2 the defender has used its reversal try, bit 3 reversed (ground_grapple_defend), bit 4 go into the drag (L: set by state_3B_crouch_after_get_up and input_l). Revenge's ground_side (+0x36); 6 of 7 votes. World Tour docs: ground_grapple_flags */
-    u8   _unk02F;
-    u16  counter_bits;        /* +0x30: ? caught-strike record set by block_counter for states 0x51/0x52: 1 far strike, 2 counter roll won, 4/8/0x10/0x20/0x40/0x80/0x100/0x200 = slot 123/124/125/126/128/131/5/6. Revenge's counter_bits (+0x3A) by its place and use (the strike-counter states test it there too); no votes. World Tour docs: state51_flags */
+    u8   _pad02F;             /* alignment padding */
+    u16  counter_bits;        /* +0x30: enum counter_bits: caught-strike record set by block_counter for states 0x51/0x52: 1 far strike, 2 counter roll won, 4/8/0x10/0x20/0x40/0x80/0x100/0x200 = slot 123/124/125/126/128/131/5/6. Revenge's counter_bits (+0x3A) by its place and use (the strike-counter states test it there too); no votes. World Tour docs: state51_flags */
     s16  ring_zone;           /* +0x32: result of ring_zone_of(&pos), stored by wrestler_update every frame. Revenge +0x3C; 6 of 6 votes */
     s16  dir;                 /* +0x34: 0..3, indexes A_SIDE_IN_ANGLES. Revenge's dir (+0x3E); 47 of 56 votes. World Tour docs: facing_quadrant */
     s16  down_count;          /* +0x36: times knocked down since last standing: state_28_lying_down (down) adds 1, state_01_stand / state_70_illegal_man_return reset it; escape_time takes 60 per count off the recovery value. Revenge +0x40; 4 of 4 votes */
     s8   end_pose;            /* +0x38: pose class the last animation ended in (copied from the anim player's pose_class by anim_end_apply, wrestler_settle_pose, state_27_settle_after_animation); 0, 4, 5 = standing, 1 = crouching (goes to the get-up 0x3B), 2 = off balance (0x2A), 3 = dazed (0x29), 7-0x1C = lying variants (odd face up, even face down). s8: read with lb everywhere (the lying-animation table 0x800E7202, the < 7 / >= 27 tests: states 0x25, 0x26, 0x27, 0x28, 0x76, move_aftermath_check) except the three jump-table switches (wrestler_settle_pose, state_27_settle_after_animation steps 0 and 1), which load it with lbu. Revenge's end_pose (+0x42, u8 there with the same mixed reads); 3 of 4 votes. World Tour docs: pose */
     s8   hits_taken;          /* +0x39: strikes taken in a row, 1-4; cleared when this wrestler lands one and by state_28_lying_down / state_23_weapon_ground_attack; picks the reaction table row. Revenge +0x43; 2 of 2 votes */
-    s16  move_link;           /* +0x3A: MoveParams.end_value of the last move received (copied by move_chain_check / move_aftermath_check at the end of a move; match_record_fall stores the loser's in the fall history), -1 while pinned (state_32_pin_defender). Revenge's move_link (+0x44); 1 vote. World Tour docs: last_move_value. World Tour has no move_link_param / ally_id (Revenge +0x46 / +0x48) */
+    s16  fall_move;           /* +0x3A: MoveParams.end_value of the last move received (copied by move_chain_check / move_aftermath_check at the end of a move; match_record_fall stores the loser's in the fall history), -1 while pinned (state_32_pin_defender). Revenge's fall_move (+0x44); 1 vote. World Tour docs: last_move_value. World Tour has no fall_move_param / ally_id (Revenge +0x46 / +0x48) */
     struct Vec3 pos;          /* +0x3C: y up, ring mat at y = 90. Revenge +0x4C; 40 of 42 votes */
     s32  facing;              /* +0x48: 0x1000 per turn, 0 = facing +Z, positive toward +X. Revenge +0x58; 56 of 66 votes */
-    u8   _unk4C[0x10];        /* +0x4C: joint 0 slot: code indexes the joint list from here (+0x4C + 16j); always zero in both RAM snapshots. Revenge's _unk5C. World Tour docs: joint0 */
+    struct Vec4 joint0;              /* +0x4C: entry 0 of the list of 16-byte joint points (+0x4C + 16 * joint); joints start at 1, so nothing writes it (zero in both RAM snapshots) */
     struct Vec3 point_120;    /* +0x5C: joint 1, world space (x, y, z; w at +0x68 unused). Revenge's point_120 (+0x6C); 29 of 32 votes. World Tour docs: joints[0] */
-    u8   _unk68[0x4];
+    f32  point_120_w;         /* +0x68: the unused fourth word of point_120 (joint 1 of the 16-byte list) */
     struct Vec4 joints[18];   /* +0x6C: joints 2-19, world-space positions (x, y, z, 0), as Revenge's joints (+0x7C). World Tour docs: joints[1..18] */
-    u8   _unk18C[0x40];       /* always zero in both RAM snapshots */
+    u8   _unk18C[0x40];       /* +0x18C: room for three more joints after 19, then the unused joint 0 of joints_b's list (+0x1BC); no access found, zero in both RAM snapshots */
     struct Vec4 joints_b[19]; /* +0x1CC: the second point of each model joint 1-19 (wrestler_joints_update, model joint +0x6C), near the first; strike_hit_test uses it for the ends of the limb bones. Revenge's joints_b (+0x1DC). World Tour docs: joints2 */
-    u8   _unk2FC[0x30];       /* always zero in both RAM snapshots */
+    u8   _unk2FC[0x30];       /* +0x2FC: room for three more joints after joints_b's 19; no access found, zero in both RAM snapshots */
     struct Vec3 step_vec;     /* +0x32C: per-frame x/z slide applied by the state code (wrestler_slide_to, run, rope rebound, whips). Revenge's step_vec (+0x33C); 15 of 15 votes. World Tour docs: slide_vel */
     s32  turn_step;           /* +0x338: facing change per frame toward a target angle; input_cup_opponent stores the target for state_29_dazed step 3. Revenge +0x348 */
     s8   region[5];           /* +0x33C: per-body-region condition, s8: every reader loads it with lb (apply_damage, wrestler_region_condition, region_add, state_36_ground_hold_defender, match_tick's write-back) and region_add floors it at 0; wrestler_base_anim switches to injured idle/walk when the region in A_WEAKEST_REGION[slot] is below 26 (reads 50 while flags_lo & 0x1000). Revenge's region (+0x34C, s8 there). World Tour docs: region_condition */
     s8   pair_other;          /* +0x341: wrestler index of g_cur_partner (0x800F1688): the one this wrestler is linked to in a move, pin or hold; credited as the winner of a pinfall / submission / TKO. Revenge's pair_other (+0x351, its record is g_cur_rec_c there); 6 of 6 votes. World Tour docs: partner_idx */
-    s8   slot_d;              /* +0x342: ? wrestler index of g_cur_other (0x800F168C). Revenge's slot_d (+0x352, its record is g_cur_rec_d there); 1 vote. World Tour docs: other_idx */
+    s8   third_slot;              /* +0x342: wrestler index of g_cur_other (0x800F168C): the other man of a double team (each attacker holds the other's, the victim the second attacker's), or a diver onto a carried wrestler. Revenge's third_slot (+0x352, its record is g_cur_rec_d there); 1 vote. World Tour docs: other_idx */
     s8   opponent;            /* +0x343: g_opp_index while this wrestler updates. Revenge +0x353; 3 of 3 votes. World Tour docs: opponent_idx */
     s8   partner;             /* +0x344: tag partner's wrestler index (snapshot 9: 0<->1 and 2<->3); 0 in singles. wrestler_update copies its flags into partner_flags (World Tour keeps no pointer to its record; Revenge's g_cur_partner is it). Revenge's partner (+0x355; Revenge has runner_slot at +0x354 before it); 3 of 3 votes. World Tour docs: teammate_idx */
-    u8   _unk345[3];
+    u8   _pad345[3];          /* alignment padding */
     u32  partner_flags[2];    /* +0x348: copy of g_wrestlers[partner].flags_hi / flags_lo at the start of this wrestler's update (confirmed in both RAM snapshots), taken before UPDATED (0x2000000) is set. Revenge +0x358. World Tour docs: teammate_flags_hi / teammate_flags_lo */
-    u16  state_flags;         /* +0x350: per-state scratch bits, cleared by wrestler_set_state (pin/hold attacker: 1 released, 2 kicked out / escaped, 4 rope break, 8 won / gave up, 0x10 broken up by a third wrestler's strike or dive (or by the debug Z button), 0x20 ending, 0x200 the hold tore the mask). Revenge's state_flags (+0x360); 104 of 131 votes. World Tour docs: _unk350. World Tour has no state_counter (Revenge +0x0E) */
+    u16  state_flags;         /* +0x350: per-state scratch bits, cleared by wrestler_set_state (pin/hold attacker: 1 released, 2 kicked out / escaped, 4 rope break, 8 won / gave up, 0x10 broken up by a third wrestler's strike or dive (or by the debug Z button), 0x20 ending, 0x200 the hold tore the mask). Revenge's state_flags (+0x360); 104 of 131 votes. World Tour docs: _unk350. World Tour has no scratch_flags (Revenge +0x0E) */
     s8   pair_slot;           /* +0x352: wrestler updated right after this one (grapple partner); -1 = none. Revenge's pair_slot (+0x362); 16 of 16 votes. World Tour docs: linked_idx[0] */
     s8   pair_slot2;          /* +0x353: the second such wrestler; -1 = none. Revenge's pair_slot2 (+0x363). World Tour docs: linked_idx[1] */
-    struct WrestlerHeader *attrs; /* +0x354: this wrestler's move-set header file (A_ATTRS[slot]); an N64 pointer (u32 in the C++). Revenge's attrs (+0x364); 16 of 22 votes. World Tour docs: header */
+    struct WrestlerAttrs *attrs; /* +0x354: this wrestler's move-set header file (A_ATTRS[slot]); an N64 pointer (u32 in the C++). Revenge's attrs (+0x364); 16 of 22 votes. World Tour docs: header */
     u8   anim_player[24];     /* +0x358: animation player, laid out as struct AnimPlayer below (anim_player_set). Revenge's anim_player (+0x368, 28 bytes there: votes for its bytes +4, +7, +8, +9 land on the same bytes here, its +14 / +16 on +12 / +14). World Tour docs: anim */
     s8   move_slot;           /* +0x370: move set (wrestler slot) of this wrestler's current or last move; read with lb. Revenge's move_slot (+0x384). World Tour docs: moveset */
-    s8   _unk371;
+    u8   _pad371;             /* alignment padding */
     s16  move_num;            /* +0x372: 0..221 slot in that move set. Revenge's move_num (+0x386); 1 vote. World Tour docs: move_slot (not this game's move_slot, which is +0x370) */
     s16  stat_category;       /* +0x374: move statistics category set by move_stat_count (58 = none). Revenge +0x388 */
-    u8   _unk376[2];
+    u8   _pad376[2];          /* alignment padding */
     u8   move_params[0x20];   /* +0x378: unpacked parameters of the current move, laid out as struct MoveParams below (move_record_unpack). Revenge's move_params (+0x38C); its bytes +5, +22, +23 vote for the same bytes here */
     u32  move;                /* +0x398: MoveParams.flags of the current move: bit 0 reversible (grapple_check_reversal); 0x3000 the move needs another place: in the ring the pair walks there first (0x1000 ropes, 0x2000 corner; states 0x46 / 0x47), elsewhere slot + 5 is used (grapple_choose_move); others in moves.md. Revenge's move (+0x3AC); 7 of 13 votes */
-    u8   _unk39C[4];
+    u8   _pad39C[4];          /* +0x39C: the record's length is rounded up to 8 bytes because flags_hi / flags_lo are one 64-bit word; no access found */
 };
 
 /* There is no handler context record in World Tour (nor in Revenge): the state handlers take no argument and read
@@ -189,7 +188,7 @@ struct Wrestler {
  *   0x800F1680 / 0x800F1670  g_cur_wrestler / g_cur_wrestler2   self         (Revenge g_cur_wrestler 82 of 86 / _b 181 of 191)
  *   0x800F1684 / 0x800F1674  g_cur_opponent / g_cur_opponent2   the record of g_opp_index (Revenge g_cur_opponent / _b, 22 of 30)
  *   0x800F1688 / 0x800F1678  g_cur_partner / g_cur_partner2     the record of +0x341 pair_other (Revenge g_cur_rec_c / _b)
- *   0x800F168C / 0x800F167C  g_cur_other / g_cur_other2         the record of +0x342 slot_d (Revenge g_cur_rec_d / _b)
+ *   0x800F168C / 0x800F167C  g_cur_other / g_cur_other2         the record of +0x342 third_slot (Revenge g_cur_rec_d / _b)
  *   (none)                                                      Revenge's g_cur_partner, the record of the tag partner
  *   0x800F1698 (s8)  g_cur_index (Revenge g_cur_slot, 32 of 33);  0x800F16B0 (s8)  g_opp_index (Revenge g_cur_opp_slot)
  *   0x800F16B2 (u16) g_input_held (Revenge g_cur_buttons);  0x800F16B4 (u16) g_input_pressed (Revenge g_cur_pressed)
@@ -221,14 +220,14 @@ struct AiBlock {
     s16  opp_spirit_p;                    /* +0x20: perceived spirit, opponent. Revenge's opp_spirit_p (+0x26); 1 vote */
     s16  opp_escape_p;                    /* +0x22: perceived escape, opponent. Revenge's opp_escape_p (+0x28); 2 of 2 votes */
     s16  opp_state_at_mode;      /* +0x24: the opponent's state when the mode was chosen; 10 accesses. Revenge's opp_state_at_mode (+0x2E) by ai.md (its 7 votes are split) */
-    u8   _unk26[0x2];
+    u8   _pad26[0x2];  /* alignment padding */
     f32  dist_p;                 /* +0x28: perceived distance to the opponent in x and y (sideways and height, not z: vec_xy_dist_angle; pelvis to pelvis, ai_perceive with 0.2); 32 accesses. Revenge's dist_p (+0x34); 13 of 13 votes */
     f32  dx;                     /* +0x2C: record {dx, dist, dz, angle} to the opponent from vec_xz_dist_angle; ai_update takes its address. Revenge's dx (+0x38) */
     f32  dist;                   /* +0x30: true x/z distance to the opponent. Revenge's dist (+0x3C); 2 of 2 votes */
     f32  dz;                     /* +0x34: z offset to the opponent. Revenge's dz (+0x40) */
     s32  angle;                  /* +0x38: the angle to the opponent (4096 a turn). Revenge's angle (+0x44); 2 of 2 votes */
     s16  self_quarter;           /* +0x3C: the ring quarter the CPU stands in (ring_quadrant, by the signs of x and z), written by ai_update. Revenge's self_quarter (+0x1C) */
-    u8   _unk3E[0x2];
+    u8   _pad3E[0x2];  /* alignment padding */
     f32  corners[4];             /* +0x40: x/z distances to the 4 ring corners (A_RING_CORNERS, 0x800E6FF0), written by ai_update. Revenge's corners (+0x48) */
     u32  flags;                  /* +0x50: flags: bits 0-2 cleared on a mode change; bits 16-24 = where self and opponent are (0x10000 ring-ring ... 0x1000000 floor-floor). Revenge +0x5C; 4 of 4 votes */
 };

@@ -25,10 +25,10 @@ void health_regen(Wrestler *w, s16 op) {
     s8 amount;
     if (w->flags_lo & flags_lo::Bled) {  // bleeding (64-bit test: the flags_hi half masked with 0)
         interval = 90;
-        amount = mem_s8(w->attrs + 2);  // attrs: the N64 address of the attribute record (header)
+        amount = mem_s8(w->attrs + offsetof(WrestlerAttrs, regen_bled));  // attrs: the N64 address of the attribute record (header)
     } else {
         interval = 60;
-        amount = mem_s8(w->attrs + 1);
+        amount = mem_s8(w->attrs + offsetof(WrestlerAttrs, regen));
     }
     timer_addr = 0x800F0618u + 2u * (u32)(s32)w->slot;  // re-read by the original
     if (mem_s16(timer_addr) < interval)
@@ -199,7 +199,7 @@ s32 input_apron_moves(Wrestler *w, Wrestler *o, u16 held, u16 pressed, u16 dpad)
                 }
             }
             if ((w->flags_lo & flags_lo::OnApron) &&  // on the apron
-                (mem_u32(w->attrs + 0x1C) & 0x10000) &&  // header traits
+                (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x10000) &&  // header traits
                 // u16 per ring_zone at 0x800E7070: the d-pad away from the ring on that side
                 (mem_u16(A_SIDE_DPAD + 2u * (u32)(s32)w->ring_zone) & held)) {
                 wrestler_set_state_now(w, state::ApronDiveMove271);  // 0x59 (state_59_apron_dive_move271)
@@ -208,7 +208,7 @@ s32 input_apron_moves(Wrestler *w, Wrestler *o, u16 held, u16 pressed, u16 dpad)
         }
     }
     if ((pressed & btn::A) && (w->flags_lo & flags_lo::OnApron) &&  // on the apron
-        (mem_u32(w->attrs + 0x1C) & 0x100000) &&  // header traits
+        (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x100000) &&  // header traits
         // u16 per ring_zone at 0x800E7078: the d-pad toward the ring from that side
         (mem_u16(A_SIDE_IN_DPAD + 2u * (u32)(s32)w->ring_zone) & dpad) &&
         wrestler_may_act(w)) {
@@ -221,7 +221,7 @@ s32 input_apron_moves(Wrestler *w, Wrestler *o, u16 held, u16 pressed, u16 dpad)
 // N64 0x800BAC04: L held from standing (1 when it acted). `toward` is the RDRAM record of the opponent at
 // 0x800F0720 (distance at +4, angle to it at +0x0C).
 // - The weapon dropped first; input_stir at the distance: ground_side |= 0x10.
-// - Both in the ring, the opponent running (flags_lo 0x4000) whipped (flags86 0x20), its facing within 112
+// - Both in the ring, the opponent running (flags_lo 0x4000) whipped (run_flags 0x20), its facing within 112
 //   of the angle to it or 1936 or more off: the duck under the runner (0x18).
 // - In the ring or on the floor: the grapple evade (0x53).
 // Revenge: input_l (0x800E022C). weapon_drop once up front instead of per case; input_stir (with
@@ -237,7 +237,7 @@ s32 input_l(Wrestler *w, Wrestler *o, u16 held, u32 toward) {
     // 64-bit flag tests throughout: the flags_hi halves are masked with 0.
     if ((w->flags_lo & flags_lo::InRing) && (o->flags_lo & flags_lo::InRing) &&  // both in the ring
         (o->flags_lo & flags_lo::Running) &&  // running
-        (o->flags86 & flags86::Whipped)) {  // whipped
+        (o->run_flags & run_flags::Whipped)) {  // whipped
         s32 facing_diff = abs_i(angle_diff(o->facing, mem_s32(toward + 0xC)));
         if (facing_diff < 113 || facing_diff >= 1936) {
             wrestler_set_state_now(w, state::DuckingRunner);  // 0x18 (state_18_ducking_runner)
@@ -546,7 +546,7 @@ s32 input_r(Wrestler *w, Wrestler *o, u16 held, f32 dist) {
 // - Takes (w, pressed, held, dpad); C-down is tested first for both cases.
 // - In the ring: the corner from nearest_corner(w, 0, 1) and the d-pad (held) touching the corner's mask
 //   (u16 per corner at 0x800E78C0), corner free: up, then weapon_drop. No can_climb_turnbuckle, no corner
-//   taunt (0x18), no A / in_byte cases.
+//   taunt (0x18), no A / stick_pushed cases.
 // - On the apron: the climb test is inline (flags_lo 0x1000 or header trait 0x4000), the side mask is
 //   0x800E78C8, the side choice is dpad_vs_zone and its bit is flags_hi 0x20; no weapon_drop there.
 s32 input_climb_turnbuckle(Wrestler *w, u16 pressed, u16 held, u16 dpad) {
@@ -568,7 +568,7 @@ s32 input_climb_turnbuckle(Wrestler *w, u16 pressed, u16 held, u16 dpad) {
     if (!(w->flags_lo & flags_lo::OnApron))  // not on the apron
         return 0;
     // ? may climb: flags_lo Special, or the move-set header's traits (+0x1C) bit 0x4000
-    if (!(w->flags_lo & flags_lo::Special) && !(mem_u32(w->attrs + 0x1C) & 0x4000))
+    if (!(w->flags_lo & flags_lo::Special) && !(mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x4000))
         return 0;
     // u16 per ring_zone at 0x800E78C8: the d-pad along that side
     if (!(mem_u16(0x800E78C8u + 2u * (u32)(s32)w->ring_zone) & dpad & held))
@@ -829,7 +829,7 @@ s32 input_grapple(Wrestler *w, Wrestler *o, u16 held, u32 toward) {
     if (w->state == state::Taunt || w->state == state::SpecialPose)  // 0x16 / 0x17
         w->flags_hi |= flags_hi::FromTaunt;  // the original also ors 0 into flags_lo
     // attrs holds the N64 address of the move-set header; its traits word at +0x1C
-    if (mem_u32(w->attrs + 0x1C) & 0x2) {
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x2) {
         w->flags_hi |= flags_hi::StrikeFromA;  // A taken as a strike; the original also ors 0 into flags_lo
         if (w->flags_lo & flags_lo::OnApron) {  // on the apron (the flags_hi half is masked with 0)
             apron_strike_start(w, o, held, toward);
@@ -871,17 +871,17 @@ void state_55_climb_onto_body() {
         w->flags_lo |= flags_lo::InRing;
         if ((w->flags_hi & 0) || (w->flags_lo & flags_lo::OnApron)) {  // on the apron
             s16 anim;
-            if ((mem_u32(w->attrs + 0x1C) & 0x3C00) && !(wrestler_health_eff(w) < 128)) {  // header traits (+0x1C)
+            if ((mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x3C00) && !(wrestler_health_eff(w) < 128)) {  // header traits (+0x1C)
                 // ? anim is a stack local not set when none of the four bits below is set (cannot happen: one
                 // of 0x3C00 is set); 0 here. The last bit set wins.
                 anim = 0;
-                if (mem_u32(w->attrs + 0x1C) & 0x400)
+                if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x400)
                     anim = 3337;
-                if (mem_u32(w->attrs + 0x1C) & 0x800)
+                if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x800)
                     anim = 3338;
-                if (mem_u32(w->attrs + 0x1C) & 0x1000)
+                if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x1000)
                     anim = 3339;
-                if (mem_u32(w->attrs + 0x1C) & 0x2000)
+                if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x2000)
                     anim = 3343;
             } else {
                 anim = 3336;

@@ -87,7 +87,7 @@ void state_36_ground_hold_defender_body() {
                             o->state_flags |= state_flags::Defeated;
                         }
                     }
-                } else if ((mem_u32(w->attrs + 0x1C) & 0x1000000) && (o->move & move_flags::MayTearMask) &&
+                } else if ((mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x1000000) && (o->move & move_flags::MayTearMask) &&
                            // header traits
                            !(w->flags_hi & flags_hi::MaskTorn) && !(w->state_flags & 0x400)) {
                     w->state_flags |= 0x400;  // torn mask tested
@@ -108,7 +108,7 @@ void state_36_ground_hold_defender_body() {
                         o->state_flags |= state_flags::Defeated;
                     }
                 }
-            } else if ((mem_u32(w->attrs + 0x1C) & 0x1000000) && (o->move & move_flags::MayTearMask) &&
+            } else if ((mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x1000000) && (o->move & move_flags::MayTearMask) &&
                        // header traits
                        !(w->flags_hi & flags_hi::MaskTorn) && !(w->state_flags & 0x400)) {
                 s8 region = (s8)o->move_params[0xA];
@@ -317,7 +317,7 @@ void state_35_ground_hold_attacker_body() {
 // Revenge: ground_hold_crawl (0x800CCC64).
 void ground_hold_crawl(Wrestler *w, Wrestler *o, u16 held) {
     // The header byte +0x0F of each wrestler's attrs record (lb).
-    f32 ratio = (f32)((s32)mem_s8(w->attrs + 0x0F) - (s32)mem_s8(o->attrs + 0x0F) + 1);  // sp+52
+    f32 ratio = (f32)((s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, crawl_weight)) - (s32)mem_s8(o->attrs + offsetof(WrestlerAttrs, crawl_weight)) + 1);  // sp+52
     if ((f64)ratio <= 1.0)
         ratio = 1.0f;
     ratio = (f32)((f64)ratio / 2.0 + 1.0);

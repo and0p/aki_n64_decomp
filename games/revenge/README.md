@@ -48,8 +48,8 @@ Specific to this tree:
   `g_cur_opp_slot`, `g_cur_buttons` and `g_cur_pressed` (`rv_host.h`), which `wrestler_update` sets.
   The N64 keeps each pointer twice (`0x800EB408` and `0x800FAF5C` for self, and so on); the host keeps
   one. Where No Mercy reads `ctx->self`, `ctx->rec_a`, `ctx->buttons`, this tree reads these.
-- The flag words `flags_hi` / `flags_lo` (+0x20 / +0x24) hold bits No Mercy spreads over `flags80`,
-  `location`, `flags88` and others, with different values.
+- The flag words `flags_hi` / `flags_lo` (+0x20 / +0x24) hold bits No Mercy spreads over `action_flags`,
+  `location`, `update_flags` and others, with different values.
 - A state or mode number in a function's name: the handlers in `symbols/states.toml` / `ai.toml` carry
   Revenge's numbers (`state_1E_strike`); a body function named after a No Mercy handler carries No
   Mercy's (`state_22_strike`). A handler's one-call body is the handler's name with `_body`.

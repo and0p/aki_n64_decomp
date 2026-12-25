@@ -514,7 +514,7 @@ void match_record_fall(s8 *winners, s8 *losers, u32 code, u8 record_stats) {
     } else {
         // the original does not check
         if ((u32)(s32)losers[0] >= 4) RV_UNDECOMPILED("match_record_fall: loser slot out of range");
-        fall_move = (u16)g_wrestlers[losers[0]].move_link;
+        fall_move = (u16)g_wrestlers[losers[0]].fall_move;
     }
     mem_w16(0x8007E8DC, fall_move);
     u8 first_winner = (u8)winners[0];
@@ -1599,7 +1599,7 @@ u8 br_next_entrant(s8 slot) {
 // condition record (0x8007E288, 8 bytes per slot) or, for a run-in, 255 / 50; the attribute block pointer; per-slot
 // timers; regeneration, spirit, damage popups, AI, stats; anim 3641; two attribute bits into flags_lo; clears the
 // slot's 87 move-use pairs.
-// - Common: spirit 50, slot, +0x02 roster word, hits_taken / escape / pair_other / slot_d 0, pair_slot / pair_slot2
+// - Common: spirit 50, slot, +0x02 roster word, hits_taken / escape / pair_other / third_slot 0, pair_slot / pair_slot2
 //   / +0x354 -1, frame_flags 0, pos.y 90.
 // - Not a run-in: state / step 0, health_max / health = cond[0], +0x34C..+0x350 = cond[1], cond[4], cond[2], cond[3],
 //   cond[5]; the slot's byte at 0x800FADB9 = cond[7].
@@ -1619,7 +1619,7 @@ void wrestler_reset(s8 slot, s16 roster_id, s16 run_in) {
     w->hits_taken = 0;
     w->escape = 0;
     w->pair_other = 0;
-    w->slot_d = 0;
+    w->third_slot = 0;
     w->pair_slot = -1;
     w->pair_slot2 = -1;
     w->runner_slot = -1;
@@ -1666,9 +1666,9 @@ void wrestler_reset(s8 slot, s16 roster_id, s16 run_in) {
     hit_flash_clear(slot);
     wrestler_restart_anim(w, 3641, 0);
     // attrs +0x38 / +0x3C: a 64-bit bit word; the asm tests both halves (the low-half mask is 0 here).
-    if ((mem_u32(w->attrs + 0x38) & 0x200) || (mem_u32(w->attrs + 0x3C) & 0))
+    if ((mem_u32(w->attrs + offsetof(WrestlerAttrs, traits_hi)) & 0x200) || (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0))
         w->flags_lo |= flags_lo::RingsideAlly;
-    if ((mem_u32(w->attrs + 0x38) & 0) || (mem_u32(w->attrs + 0x3C) & 0x2))
+    if ((mem_u32(w->attrs + offsetof(WrestlerAttrs, traits_hi)) & 0) || (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x2))
         w->flags_lo |= flags_lo::NonWrestler;
     // 0x8007F0E0 + 696 x slot: 87 pairs of words per slot (No Mercy's stats / move-use counts?), zeroed.
     u32 base = A_MOVE_STATS + 696u * (u32)(s32)slot;

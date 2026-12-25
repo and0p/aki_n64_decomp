@@ -245,7 +245,7 @@ decompiled = "full"
 addr = 0x800B61EC
 name = "run_exit_check"
 proto = "u8 run_exit_check(Wrestler *w, Wrestler *o, u16 buttons, s32 angle)"
-desc = "While running, whether C-up / C-down at the ring edge starts an exit action: from the ring through the ropes to the apron or floor, or from the floor onto the apron (C-up) or into the ring (C-down), by position bands from the ring side and the run's angle; sets flags86 0x8000 or dir and returns 1."
+desc = "While running, whether C-up / C-down at the ring edge starts an exit action: from the ring through the ropes to the apron or floor, or from the floor onto the apron (C-up) or into the ring (C-down), by position bands from the ring side and the run's angle; sets run_flags 0x8000 or dir and returns 1."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80110A90, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -332,7 +332,7 @@ decompiled = "full"
 addr = 0x800CEAE0
 name = "grapple_hand_reach"
 proto = "u8 grapple_hand_reach(Wrestler *w, Wrestler *t)"
-desc = "Grapple contact test of the default reach: the x/z midpoint of w's joints 9 and 17 (+0xEC / +0x16C) against t's point +0x8C within t's joint radius 3 + 10, or against t's point_120 within 0.8 x radius 1 + 10. Called by grapple_attempt_target (0x800CE748) when neither the floor-to-ring nor the flags78 0x10 reach applies; No Mercy's grapple_attempt_target does not use the midpoint: it tests a point ahead of the body against the same two joints."
+desc = "Grapple contact test of the default reach: the x/z midpoint of w's joints 9 and 17 (+0xEC / +0x16C) against t's point +0x8C within t's joint radius 3 + 10, or against t's point_120 within 0.8 x radius 1 + 10. Called by grapple_attempt_target (0x800CE748) when neither the floor-to-ring nor the grapple_flags 0x10 reach applies; No Mercy's grapple_attempt_target does not use the midpoint: it tests a point ahead of the body against the same two joints."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/revenge/src/rv_grapple.cpp"
@@ -342,7 +342,7 @@ decompiled = "full"
 addr = 0x800D00FC
 name = "lockup_input"
 proto = "s16 lockup_input(Wrestler *w, Wrestler *o, u16 dpad)"
-desc = "The lock-up attacker's move input (state 0x45 step 4): by the kind of lock-up (flags78) and the buttons it starts a move (0), sets a pair state such as a whip or rope push (1), takes nothing (2, back to the wait in step 2), or has the move reversed by the defender (3). Revenge has no L walk-round result (4) and no cage / place-move paths."
+desc = "The lock-up attacker's move input (state 0x45 step 4): by the kind of lock-up (grapple_flags) and the buttons it starts a move (0), sets a pair state such as a whip or rope push (1), takes nothing (2, back to the wait in step 2), or has the move reversed by the defender (3). Revenge has no L walk-round result (4) and no cage / place-move paths."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8012888C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

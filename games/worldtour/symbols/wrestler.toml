@@ -38,7 +38,7 @@ decompiled = "full"
 addr = 0x800A54B0
 name = "wrestler_set_state"
 proto = "void wrestler_set_state(Wrestler *w, s32 new_state)"
-desc = "Puts the wrestler into a new state: stores state, zeroes state_step and state_flags, clears flags_hi 0x42 and the rerun bit, and resets the apron-walk counter (input_apron_dpad mode 0). No state_counter and no busy bit set, unlike Revenge."
+desc = "Puts the wrestler into a new state: stores state, zeroes state_step and state_flags, clears flags_hi 0x42 and the rerun bit, and resets the apron-walk counter (input_apron_dpad mode 0). No scratch_flags and no busy bit set, unlike Revenge."
 status = "likely"
 pair = { game = "revenge", addr = 0x800A6BE0, method = "decompiled against it (games/worldtour/src/wt_wrestler.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -72,7 +72,7 @@ decompiled = "full"
 addr = 0x800ADA38
 name = "state_43_move_defender"
 proto = "void state_43_move_defender()"
-desc = "State 0x43: the receiver's side of a paired grapple move: follows the attacker; when the attacker played the reversal it takes the lead and goes to 0x42; at the end a neutral pose and move_aftermath_check. Unlike Revenge, no flags78 copy or move_stat_count on the reversal and no animation exceptions for the aftermath check."
+desc = "State 0x43: the receiver's side of a paired grapple move: follows the attacker; when the attacker played the reversal it takes the lead and goes to 0x42; at the end a neutral pose and move_aftermath_check. Unlike Revenge, no grapple_flags copy or move_stat_count on the reversal and no animation exceptions for the aftermath check."
 status = "likely"
 pair = { game = "revenge", addr = 0x800A3610, method = "decompiled against it (games/worldtour/src/wt_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -124,7 +124,7 @@ status = "likely"
 addr = 0x800F168C
 name = "g_cur_other"
 type = "struct Wrestler *"
-desc = "g_wrestlers[g_cur_wrestler->slot_d]."
+desc = "g_wrestlers[g_cur_wrestler->third_slot]."
 status = "likely"
 
 [[data]]

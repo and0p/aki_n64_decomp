@@ -174,7 +174,7 @@ notes = "Renamed from wrestler_apply_anim_frame (2026-12-10): checked against th
 [[func]]
 addr = 0x800CDEE4
 name = "grapple_struggle_frames"
-desc = "Length of the lock-up struggle window: 30 frames against an opponent with flags_lo 0x80000, else 60, 90 with flags78 0x02, back to 60 with flags78 0x300."
+desc = "Length of the lock-up struggle window: 30 frames against an opponent with flags_lo 0x80000, else 60, 90 with grapple_flags 0x02, back to 60 with grapple_flags 0x300."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80128328, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 proto = "s32 grapple_struggle_frames(Wrestler *w, Wrestler *o)"
@@ -543,7 +543,7 @@ notes = "Renamed from strike_counter_start (2026-12-10): checked against this ga
 [[func]]
 addr = 0x800CD3F8
 name = "grapple_start_pair"
-desc = "Turns a caught grapple attempt into a pair of states by where both stand: rear hold from the apron 0x72 / 0x73, floor-to-apron 0x87 / 0x88, floor-to-ring 0x79 / 0x7A, test of strength (flags78 0x40000) 0x47 / 0x48, running 0x8B / 0x8C, else the lock-up 0x45 / 0x46."
+desc = "Turns a caught grapple attempt into a pair of states by where both stand: rear hold from the apron 0x72 / 0x73, floor-to-apron 0x87 / 0x88, floor-to-ring 0x79 / 0x7A, test of strength (grapple_flags 0x40000) 0x47 / 0x48, running 0x8B / 0x8C, else the lock-up 0x45 / 0x46."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80126EEC, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 proto = "void grapple_start_pair(Wrestler *att, Wrestler *def)"
@@ -591,7 +591,7 @@ name = "input_climb_turnbuckle"
 desc = "The turnbuckle inputs from standing: in the ring at a corner, C-down climbs it (0x0A) or else 0x18, A with a downed opponent and trait 0x400000 starts 0x66; on the apron, C-down along the side climbs the corner from outside."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013E280, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
-proto = "u8 input_climb_turnbuckle(Wrestler *w, Wrestler *o, u16 pressed, u16 buttons, u8 in_byte, u16 walk_bits)"
+proto = "u8 input_climb_turnbuckle(Wrestler *w, Wrestler *o, u16 pressed, u16 buttons, u8 stick_pushed, u16 walk_bits)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
@@ -725,7 +725,7 @@ notes = "Renamed from move_hit_sound (2026-12-10): checked against this game's c
 [[func]]
 addr = 0x800BFC90
 name = "is_special"
-desc = "1 while the wrestler in `slot` has its special stored (flags_lo 0x40000, the bit the spirit timer at 0x800EB4A8 manages), else 0; the HUD panels use it to draw the special indicator. No Mercy keeps the bit in flags_ee 0x02."
+desc = "1 while the wrestler in `slot` has its special stored (flags_lo 0x40000, the bit the spirit timer at 0x800EB4A8 manages), else 0; the HUD panels use it to draw the special indicator. No Mercy keeps the bit in meter_flags 0x02."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011D3C0, method = "decompiled against it (games/revenge/src/rv_hud.cpp)", status = "likely" }
 proto = "u8 is_special(s8 slot)"
@@ -813,10 +813,10 @@ notes = "Renamed from dazed_turn_target (2026-12-24): the list it walks holds ly
 [[func]]
 addr = 0x800E06C0
 name = "input_stick"
-desc = "Control stick from standing: clears the weapon flags, then starts the taunt as a move (grapple attempt 0x44 at step 3, flags78 0x200000) when move_allowed(w, o, 86) allows it, else the taunt state 0x17."
+desc = "Control stick from standing: clears the weapon flags, then starts the taunt as a move (grapple attempt 0x44 at step 3, grapple_flags 0x200000) when move_allowed(w, o, 86) allows it, else the taunt state 0x17."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013F538, method = "decompiled against it (games/revenge/src/rv_stand.cpp)", status = "likely" }
-proto = "u8 input_stick(Wrestler *w, Wrestler *o, s8 in_byte)"
+proto = "u8 input_stick(Wrestler *w, Wrestler *o, s8 stick_pushed)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_stand.cpp"
 decompiled = "full"
@@ -1009,7 +1009,7 @@ notes = "Renamed from wrestler_location_update (2026-12-10): checked against thi
 [[func]]
 addr = 0x800A9028
 name = "camera_state_class"
-desc = "The camera's framing class of a slot from its state: 2 pinning after a move (0x3E), 16 in a running attack (0x07) with flags_hi 0x100, 1 in an attack move (0x49) with flags78 0x02, 4 countering a strike (0x58), else 0. Used by camera_frame_pair to pick shots."
+desc = "The camera's framing class of a slot from its state: 2 pinning after a move (0x3E), 16 in a running attack (0x07) with flags_hi 0x100, 1 in an attack move (0x49) with grapple_flags 0x02, 4 countering a strike (0x58), else 0. Used by camera_frame_pair to pick shots."
 status = "likely"
 pair = { game = "nomercy", addr = 0x800ED844, method = "decompiled against it (games/revenge/src/rv_camera.cpp)", status = "likely" }
 proto = "s32 camera_state_class(s16 slot)"

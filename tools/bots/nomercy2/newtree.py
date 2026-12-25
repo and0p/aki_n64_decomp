@@ -266,7 +266,7 @@ def weapon_opponent(b):
 def special(b):
     p1, p2 = b.players(1, 2)
     poke_mod.field(b, A, "spirit", 100)
-    poke_mod.field(b, A, "flags_ee", 0x02)
+    poke_mod.field(b, A, "meter_flags", 0x02)
     poke_mod.field(b, A, "spirit_timer", 600)
     b.run_together(p1.wait_task(2))
 
@@ -316,21 +316,21 @@ HUBS = [
     Node("lockup-front-weak", "Front Lock-up Weak", "grapple-range",
          "front weak lock-up, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x04) == 0 && ({f(A, 'flags78')} & 0x80) == 0"
-         + f" && ({f(A, 'flags78')} & 0x100) == 0", lockup_weak),
+         + f" && ({f(A, 'grapple_flags')} & 0x04) == 0 && ({f(A, 'grapple_flags')} & 0x80) == 0"
+         + f" && ({f(A, 'grapple_flags')} & 0x100) == 0", lockup_weak),
     Node("lockup-front-strong", "Front Lock-up Strong", "grapple-range",
          "front strong lock-up, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x04) != 0 && ({f(A, 'flags78')} & 0x80) == 0"
-         + f" && ({f(A, 'flags78')} & 0x100) == 0", lockup_strong),
+         + f" && ({f(A, 'grapple_flags')} & 0x04) != 0 && ({f(A, 'grapple_flags')} & 0x80) == 0"
+         + f" && ({f(A, 'grapple_flags')} & 0x100) == 0", lockup_strong),
     Node("lockup-rear", "Rear Lock-up", "rear",
          "rear lock-up, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x80) != 0", lockup_weak),
+         + f" && ({f(A, 'grapple_flags')} & 0x80) != 0", lockup_weak),
     Node("lockup-corner", "Corner Lock-up", "corner",
          "corner lock-up on a slumped P2, A at step 2",
          f"{f(A, 'state')} == 0x51 && {f(A, 'step')} == 2 && {f(D, 'state')} == 0x52"
-         + f" && ({f(A, 'flags78')} & 0x100) != 0", lockup_weak),
+         + f" && ({f(A, 'grapple_flags')} & 0x100) != 0", lockup_weak),
     Node("hang", "Corner Hang", "lockup-corner",
          "P2 held upside down in the corner, P1 standing in reach",
          f"{f(D, 'state')} == 0x34 && {f(A, 'state')} == 1", ring_hang),
@@ -387,16 +387,16 @@ HUBS = [
          f"{f(A, 'state')} == 1 && ({f(A, 'location')} & 0x60) == 0x60 && {f(D, 'location')} == 4", on_table),
     Node("weapon-p1", "Holding Weapon", "floor-both",
          "P1 holding a crowd weapon, P2 in reach, both on the floor",
-         standing(A, D) + f" && ({f(A, 'flags_ef')} & 1) != 0 && {f(A, 'location')} == 4 && {f(D, 'location')} == 4"
+         standing(A, D) + f" && ({f(A, 'weapon_flags')} & 1) != 0 && {f(A, 'location')} == 4 && {f(D, 'location')} == 4"
          + f" && {f(A, 'opp_distance')} < 85", weapon),
     Node("weapon-p2", "Opponent Holding Weapon", "floor-both",
          "P2 holding a crowd weapon, P1 in reach, both on the floor",
-         standing(A, D) + f" && ({f(D, 'flags_ef')} & 1) != 0 && {f(A, 'location')} == 4 && {f(D, 'location')} == 4"
+         standing(A, D) + f" && ({f(D, 'weapon_flags')} & 1) != 0 && {f(A, 'location')} == 4 && {f(D, 'location')} == 4"
          + f" && {f(A, 'opp_distance')} < 85", weapon_opponent),
     Node("special-p1", "Special Ready", "grapple-range",
          "A in SPECIAL (spirit full), D standing in reach",
          standing(A, D) + f" && ({f(A, 'spirit')} == 100) && {f(A, 'opp_distance')} < 75"
-         + f" && ({f(A, 'flags_ee')} & 2) != 0", special),
+         + f" && ({f(A, 'meter_flags')} & 2) != 0", special),
     Node("low-health-p2", "Low Health", "grapple-range",
          "D's health 5, standing in A's reach",
          standing(A, D) + f" && {f(D, 'health')} <= 5 && {f(A, 'opp_distance')} < 75", low_health),

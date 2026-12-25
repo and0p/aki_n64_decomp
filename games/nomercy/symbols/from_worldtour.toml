@@ -371,7 +371,7 @@ validated = "recording"
 addr = 0x800EB970
 name = "body_in_reach"
 proto = "s32 body_in_reach(struct Wrestler *w, struct Wrestler *opp, f32 reach, s32 *angle, s32 mode)"
-desc = "Checked against No Mercy's code: whether w's point_120 is within reach of opp's body (lying_body_axis when opp is down, has flags8a 0x2000, or mode is 1; else a 33-unit disc at its point_120); returns 1 / 0, and the angle from w to it goes to *angle when that is not null. As World Tour cover_try (0x800B9E44), matched by call graph (score 0.94); that one makes its own reach test and starts the cover."
+desc = "Checked against No Mercy's code: whether w's point_120 is within reach of opp's body (lying_body_axis when opp is down, has pose_flags 0x2000, or mode is 1; else a 33-unit disc at its point_120); returns 1 / 0, and the angle from w to it goes to *angle when that is not null. As World Tour cover_try (0x800B9E44), matched by call graph (score 0.94); that one makes its own reach test and starts the cover."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800B9E44, method = "call graph (score 0.94)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
@@ -396,7 +396,7 @@ validated = "recording"
 addr = 0x8011723C
 name = "wrestler_out_ends_match"
 proto = "s32 wrestler_out_ends_match(s32 slot)"
-desc = "Read for the decompilation and trace-checked (singles) 2026-11-02 (games/nomercy/src/nm_frame.cpp): marks the slot out (end_flags 0x01) and says whether its fall ends the match: 1 in the 0x3B000 match types; 0 outside tag / handicap (0x4000) (so a singles pin only records the fall, match_end_start is not called); in a tag match 1 when slot 0 loses under rules 0x100000 or type 0x400000; with type 0x4000000 0 unless three slots have flags_f1 0x04 and this one too, then 1 when fewer than two slots are still in (out but fresh, or run-ins, count as in); otherwise 0 while entrants are left (0x80159214 < 0x80159210), else 1 when fewer than two are in. As World Tour wrestler_out_ends_match (0x800B31F8), matched by hand against both games' code."
+desc = "Read for the decompilation and trace-checked (singles) 2026-11-02 (games/nomercy/src/nm_frame.cpp): marks the slot out (end_flags 0x01) and says whether its fall ends the match: 1 in the 0x3B000 match types; 0 outside tag / handicap (0x4000) (so a singles pin only records the fall, match_end_start is not called); in a tag match 1 when slot 0 loses under rules 0x100000 or type 0x400000; with type 0x4000000 0 unless three slots have entrant_flags 0x04 and this one too, then 1 when fewer than two slots are still in (out but fresh, or run-ins, count as in); otherwise 0 while entrants are left (0x80159214 < 0x80159210), else 1 when fewer than two are in. As World Tour wrestler_out_ends_match (0x800B31F8), matched by hand against both games' code."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800B31F8, method = "hand against both games' code", status = "confirmed" }
 name_basis = ["recording", "earlier_game"]
@@ -409,7 +409,7 @@ validated = "recording"
 addr = 0x8011CD3C
 name = "wrestler_health_eff"
 proto = "s32 wrestler_health_eff(const struct Wrestler *w)"
-desc = "As World Tour wrestler_health_eff (0x800A0594), matched by call graph (score 1.02). The health the odds and thresholds use: health_max in finisher mode (flags_ee 0x04), else health. World Tour tests its SPECIAL bit instead (flags_lo & 0x1000)."
+desc = "As World Tour wrestler_health_eff (0x800A0594), matched by call graph (score 1.02). The health the odds and thresholds use: health_max in finisher mode (meter_flags 0x04), else health. World Tour tests its SPECIAL bit instead (flags_lo & 0x1000)."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800A0594, method = "call graph (score 1.02)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
@@ -421,7 +421,7 @@ validated = "recording"
 addr = 0x80121330
 name = "strike_land"
 proto = "void strike_land(struct Wrestler *w, s32 target, u32 flags)"
-desc = "Applies a strike to the slot it hit (from code 2026-11-02): resets the defender's hit_flags, copies the move (hit_move_copy). A blocking defender (state 0x4C) that started blocking less than 3 frames ago (count_timer < 3) and passes strike_counter_check counters with R (the timed R counter); otherwise the block holds (state 0x4D) unless the strike is unblockable (strike_flags 0x100600, from behind flags8a 0x02, or 0x40 at location 0x10). Defenders in 0x32 / 0x33 / 0x35 can counter with a timed R press (timed_press_check op 2, then strike_counter_check); 0x17 / 0x18 (with frame_flags 0x01) / 0x34 / 0xC1 add their strike_flags bit (0x80000 / 0x20000 / 0x40000 / 0x400000). Then stats, DQ checks (strike_dq_check for weapons), a hit on a ladder climber (location 0x08) gives 0xB2, which may knock it off (state_counter 0x01: always), and the hit_flags (reaction kind, mirror, falls) are chosen with chances (700, 800, 500, 300) and chance_roll kind 18; the reaction state follows (0x17 draped over the ropes, 0x70 over the top rope, 0x2D knocked down, 0x35 knocked back). As World Tour strike_land (0x800CA9B0)."
+desc = "Applies a strike to the slot it hit (from code 2026-11-02): resets the defender's hit_flags, copies the move (hit_move_copy). A blocking defender (state 0x4C) that started blocking less than 3 frames ago (count_timer < 3) and passes strike_counter_check counters with R (the timed R counter); otherwise the block holds (state 0x4D) unless the strike is unblockable (strike_flags 0x100600, from behind pose_flags 0x02, or 0x40 at location 0x10). Defenders in 0x32 / 0x33 / 0x35 can counter with a timed R press (timed_press_check op 2, then strike_counter_check); 0x17 / 0x18 (with frame_flags 0x01) / 0x34 / 0xC1 add their strike_flags bit (0x80000 / 0x20000 / 0x40000 / 0x400000). Then stats, DQ checks (strike_dq_check for weapons), a hit on a ladder climber (location 0x08) gives 0xB2, which may knock it off (scratch_flags 0x01: always), and the hit_flags (reaction kind, mirror, falls) are chosen with chances (700, 800, 500, 300) and chance_roll kind 18; the reaction state follows (0x17 draped over the ropes, 0x70 over the top rope, 0x2D knocked down, 0x35 knocked back). As World Tour strike_land (0x800CA9B0)."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800CA9B0, method = "named in the description", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
@@ -447,7 +447,7 @@ gen_sets_states = ["0x2E TechnicalKnockoutStagger", "0x2F BleedingStagger"]
 addr = 0x80127DCC
 name = "grapple_anim_attacker"
 proto = "void grapple_anim_attacker(struct Wrestler *w, struct Wrestler *other)"
-desc = "Checked against No Mercy's code 2026-11-02: the attacker's lock-up animation by its flags78: 11905 / 11909 (rear) normal, 11913 / 11917 at an opponent slumped in the corner, 11921 across the ropes, 11925 from the apron, 11937 the clash; places it with slide_vector over 6 frames. As World Tour grapple_anim_attacker (0x800C3C6C), matched by role (the lock-up attacker's pose, called from its state)."
+desc = "Checked against No Mercy's code 2026-11-02: the attacker's lock-up animation by its grapple_flags: 11905 / 11909 (rear) normal, 11913 / 11917 at an opponent slumped in the corner, 11921 across the ropes, 11925 from the apron, 11937 the clash; places it with slide_vector over 6 frames. As World Tour grapple_anim_attacker (0x800C3C6C), matched by role (the lock-up attacker's pose, called from its state)."
 status = "confirmed"
 pair = { game = "worldtour", addr = 0x800C3C6C, method = "role (the lock-up attacker's pose, called from its state)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]

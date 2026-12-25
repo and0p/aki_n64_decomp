@@ -28,7 +28,7 @@ A switch on the phase word `0x801591FC` (0-4):
   set up (`countout_tick(0)`), objects cleaned up, `match_init_wrestlers` (start positions; after
   an area change, the new area's door, where the mover and a partner brought along come in through
   `state_BE_walk_in`). Then phase 1, a
-  wait counted down from 30 (`0x801591E0`) at whose start empty run-in slots (roster_id -1 and `flags_e9 0x02`)
+  wait counted down from 30 (`0x801591E0`) at whose start empty run-in slots (roster_id -1 and `role_flags 0x02`)
   and run-ins (state 0xA3) are hidden.
 - **Play, every frame** (unless `0x80162A7C` bit 1, a move's instant replay or the end-of-match replay, which runs
   `match_frame_extras` instead):
@@ -62,7 +62,7 @@ The fall rules, count-out, clock and run-ins are in `match_rules.md`.
   `g_update_first_slot` (0x801591F8) and goes round `(slot + 1) & 3`; after the frame the start
   moves on by one. **The update order rotates every frame** (World Tour and Revenge use a fixed
   order). Paired states read each other's records, so a frame-exact decomp must keep this order.
-- `flags88` decides which wrestlers run in which pass (bit 0x04 in the match, bits 0x01 / 0x02 pick
+- `update_flags` decides which wrestlers run in which pass (bit 0x04 in the match, bits 0x01 / 0x02 pick
   the pass). `wrestler_set_state_now` sets 0x01 so that the new state runs again in the same frame.
 - `wrestler_tick` (0x80118368) also runs the CPU: `ai_update` writes the CPU's pad into its AI block
   and `wrestler_tick` copies it into the slot's input entry, so **CPU wrestlers play through the same
@@ -71,7 +71,7 @@ The fall rules, count-out, clock and run-ins are in `match_rules.md`.
   - fills `g_wrestler_ctx` (0x80159080): the slot, the related slots (record +0x00 / +0x04 /
     +0x08 opponent / +0x0C partner), pointers to their records, and the slot's input entry
     (0x80159540 + 56 × slot: held, newly pressed, latched, released);
-  - clears per-frame bits (`frame_flags`, `contact`, flags_ee 0x10, location 0x800 / 0x1000, some bits
+  - clears per-frame bits (`frame_flags`, `contact`, meter_flags 0x10, location 0x800 / 0x1000, some bits
     of each flag word, +0x68 = -1), sets `ring_zone` from the position and `facing_to_opponent`;
   - counts `state_timer` (+0xA8) up and runs the meter (`spirit_update` op 2);
   - calls `g_state_handlers[state](&g_wrestler_ctx)` (0x80144CF0: 211 states, 182 distinct handlers).
@@ -89,7 +89,7 @@ history of 20 entries (0x80159518 + 56 × slot, `input_history_push`) lets `inpu
 A+B held (the lunge).
 
 **Z: CPU / manual control** (read 2026-11-02, `wrestler_tick`): pressing Z while a C button is held
-toggles the slot's flags_e9 0x08 and clears its AI block (mode 0), switching it between the player and
+toggles the slot's role_flags 0x08 and clears its AI block (mode 0), switching it between the player and
 the CPU. Unless 0x8016B9CC bit 0x01 is set (nothing found sets it) it is refused in tag, triple threat, cage and
 handicap matches, in singles except for a ringside or run-in ally outside the Championship, and in elimination
 with a time-limit decision, the Championship or the survival rule. The buttons go through `input_remap` (the button configuration) first.
@@ -99,7 +99,7 @@ C-right sorts the other wrestlers by distance, skips the partner and the current
 the nearest one the new `opponent` (+0x08), so the player turns to and attacks that wrestler.
 
 The input entry also holds the **control stick** (+0x04 x, +0x06 y); `wrestler_tick` sets the entry's byte
-+0x08 (the context's `in_byte`) when either axis is past **40**. **The stick is the taunt control**: the
++0x08 (the context's `stick_pushed`) when either axis is past **40**. **The stick is the taunt control**: the
 CPU taunts by pushing it (AI mode 50 writes 80 to its stick byte, `ai.md`). Standing clears the byte; lying
 down (0x31), the pinned wrestler (0x45) and the turnbuckle climb check it.
 
@@ -109,14 +109,14 @@ down (0x31), the pinned wrestler (0x45) and the turnbuckle climb check it.
 
 - saves `state` / `state_step` into `prev_state` / `prev_step`, **except from state 0x30**
   (`state_30_settle`, a pass-through that is never recorded);
-- zeroes `state_step`, `state_counter` (+0x84), `state_flags` (+0x9C), `state_timer` (+0xA8), bytes
+- zeroes `state_step`, `scratch_flags` (+0x84), `state_flags` (+0x9C), `state_timer` (+0xA8), bytes
   +0xF5 / +0xF6 and `bounds_override` (+0x350, a per-state collision set);
-- sets flags80 0x01 and flags88 0x10.
+- sets action_flags 0x01 and update_flags 0x10.
 
-Variants: `_now` (also flags88 0x01; 97 callers), `_free` / `_free_now` (also `wrestler_unpair`),
+Variants: `_now` (also update_flags 0x01; 97 callers), `_free` / `_free_now` (also `wrestler_unpair`),
 `wrestler_pair_set_state` (two wrestlers into a paired move: each gets the other as `pair_other` and
-`opponent`, the first gets `pair_slot` and flags88 0x04), `wrestler_pair_set_state_move` (also flags80
-0x01 and flags88 0x02; used for every grapple). Many states are entered through a jump to a shared
+`opponent`, the first gets `pair_slot` and update_flags 0x04), `wrestler_pair_set_state_move` (also action_flags
+0x01 and update_flags 0x02; used for every grapple). Many states are entered through a jump to a shared
 setter call, so a search for "the state number next to a setter call" misses them; follow the jumps.
 
 Each state counts its own steps in `state_step`; most steps end when `anim_frames_left` (+0xA2)
@@ -142,12 +142,12 @@ off-balance, dazed or lying (0x31) pose, and goes to 0x30 for a standing or crou
 copies the animation's end pose (anim player +0x2EF) into end_pose and plays the pose's idle by a jump
 table (0x8014E5B8): standing 11745 on the apron (`apron_settle_on_side`), 12804 on the cage wall, 12745 / 12519
 standing, 12171 crouched, 12558 leaning on the ropes, 12092 the corner crouch; poses 20-47 are kneeling
-/ lying poses (odd ones set flags8a 0x01, the face-down side) from 0x8014DA98. **Step 1** picks the state
-(0x8014E680): standing → 0x01; poses 20-47 → 0x4E, or 0x4F with flags8a 0x10; the crouch (pose 2) the same, at step 2
+/ lying poses (odd ones set pose_flags 0x01, the face-down side) from 0x8014DA98. **Step 1** picks the state
+(0x8014E680): standing → 0x01; poses 20-47 → 0x4E, or 0x4F with pose_flags 0x10; the crouch (pose 2) the same, at step 2
 and with count_timer 60 for 0x4F; off
-balance → 0x33; on the ropes → 0x32; the turnbuckle perch → 0x0A (step 3); 0xA5; a standing pose with flags8e 0x40 (its
+balance → 0x33; on the ropes → 0x32; the turnbuckle perch → 0x0A (step 3); 0xA5; a standing pose with contact_flags 0x40 (its
 strike was dodged) → 0x50 at step 5 (12564, looking left and right; no grapple is tried); default 0x01. It clears
-flags8a 0x10 on the way out.
+pose_flags 0x10 on the way out.
 
 ## Moves and animations
 
@@ -179,7 +179,7 @@ flags8a 0x10 on the way out.
 
 ## The rest of the update pass (decompiled 2026-11-02, `games/nomercy/src/`)
 
-After the four update passes `wrestlers_update_all` turns wrestlers with flags8a 0x200 toward their
+After the four update passes `wrestlers_update_all` turns wrestlers with pose_flags 0x200 toward their
 opponents, runs `objects_cleanup` and `objects_wrestler_contact`, sets `g_human_flags` (0x8009ED20, 1 for
 each slot the CPU does not play), then:
 
@@ -203,8 +203,8 @@ each slot the CPU does not play), then:
 - the state history (0x8016B5A0, 16 states a slot, not counting standing and 0x30).
 
 `wrestler_tick` ends each slot's update with the animation-end bookkeeping: once anim_frame reaches the
-player's byte 0x14 (and the animation is not 12519 / 12745) flags80 gets 0x08 and the end place and
-lying side are applied; without flags80 0x01, frames inside the active window (bytes 0x0E-0x0F) set it.
+player's byte 0x14 (and the animation is not 12519 / 12745) action_flags gets 0x08 and the end place and
+lying side are applied; without action_flags 0x01, frames inside the active window (bytes 0x0E-0x0F) set it.
 
 ## Other per-frame pieces
 

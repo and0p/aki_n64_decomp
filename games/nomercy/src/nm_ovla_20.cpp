@@ -23,7 +23,7 @@ enum : u32 {
     // main segment
     A_RUMBLE_TOTAL = 0x800457AC,  // s32: Royal Rumble entrants in all (nm_frame copies it to 0x80159210)
     A_MATCH_TRACK = 0x800A10F0,   // u8: the match's music track (read by the match, nm_match.cpp)
-    A_SLOT_BANK_9358 = 0x800A9358,     // u8[]: per roster slot, the attire / bank byte (w->run_in_e8 in the match)
+    A_SLOT_BANK_9358 = 0x800A9358,     // u8[]: per roster slot, the attire / bank byte (w->ally_attire in the match)
     A_CATEGORY = 0x800A957C,      // u32: match category word (match_rules.md: 0x01 single, 0x02 tag, 0x200 rumble ...)
     A_ENTRANTS = 0x800A958C,      // s16: wrestlers in the match (36 for the demo rumble)
     A_SLOT_LEVEL = 0x800A98E0,    // u8[]: per roster slot, copied to 0x8009ED10[slot] on entry (3 here; slot_wrestler_set

@@ -459,7 +459,7 @@ status = "confirmed"
 addr = 0x80062020
 name = "g_fall_history"
 type = "u16[4][6]"
-desc = "12 bytes per fall: minutes, seconds, finishing move (the first loser's move_link; -1 without a loser or after a plain pin), result word."
+desc = "12 bytes per fall: minutes, seconds, finishing move (the first loser's fall_move; -1 without a loser or after a plain pin), result word."
 status = "likely"
 
 [[data]]

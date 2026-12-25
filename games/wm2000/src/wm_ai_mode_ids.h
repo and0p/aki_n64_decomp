@@ -18,7 +18,7 @@ enum Id : s32 {
     ShortBlockHold = 4,
     /// 5, ai_mode_5_go_pin. Walks to a lying opponent (situation 8) until within body reach, then covers with L (shares a handler with 6).
     GoPinDownedOpponent = 5,
-    /// 6, ai_mode_5_go_pin. As GoPinDownedOpponent; set by the pick-up try instead of the pick-up with the move-set bit attrs +0x30 0x2000.
+    /// 6, ai_mode_5_go_pin. As GoPinDownedOpponent; set by the pick-up try instead of the pick-up with the move-set bit trait MountOnDowned.
     GoPinInsteadOfPickUp = 6,
     /// 7, ai_mode_7_strike_follow. Presses B, and prepares the next strike during it.
     StrikeThenFollowUp = 7,
@@ -66,7 +66,7 @@ enum Id : s32 {
     LeaveRingThroughRopes = 28,
     /// 29, ai_mode_29_walk. In the ring with the opponent on the floor: walks the ropes to it and presses A at it, the dive (state 125). Renamed from WalkToOpponent (2026-12-13): the mode ends in A at an opponent on the floor, up on the ropes and the dive off them to it; every game's mode is that dive (No Mercy, VPW2 and WM2000 first walk along the ropes to it, Revenge and World Tour do not walk).
     DiveAtOpponentOnFloor = 29,
-    /// 30, ai_mode_30_taunt. Runs ai_stick_taunt unless the meter is in a mode (flags_ee 0x02) or the taunt trait is 2, then Think.
+    /// 30, ai_mode_30_taunt. Runs ai_stick_taunt unless the meter is in a mode (meter_flags 0x02) or the taunt trait is 2, then Think.
     TauntUnlessMeterMode = 30,
     /// 31, ai_mode_31_walk_to_opponent. Walks toward the opponent for up to 15 frames, ending within 180, on an opponent state change or off its feet.
     HeadForOpponent = 31,
@@ -88,9 +88,9 @@ enum Id : s32 {
     BlockDive = 39,
     /// 40, ai_mode_40_approach_downed. Walks to a downed opponent until within reach of its body.
     WalkToDownedOpponent = 40,
-    /// 41, ai_mode_41_taunt. A taunt by ai_stick_taunt, held in state 27, unless SPECIAL (flags_ee 0x02) or trait 39 is 2 (41 / 42 share a function).
+    /// 41, ai_mode_41_taunt. A taunt by ai_stick_taunt, held in state 27, unless SPECIAL (meter_flags 0x02) or trait 39 is 2 (41 / 42 share a function).
     Taunt = 41,
-    /// 42, ai_mode_41_taunt. With SPECIAL (flags_ee 0x02): stick up 80 for the taunt, up to 60 frames in state 27.
+    /// 42, ai_mode_41_taunt. With SPECIAL (meter_flags 0x02): stick up 80 for the taunt, up to 60 frames in state 27.
     TauntForFinisherMode = 42,
     /// 43, ai_mode_43_running_strike. Makes room (220), runs, and holds a picked strike's buttons as it reaches the opponent.
     RunThenMove = 43,
@@ -136,7 +136,7 @@ enum Id : s32 {
     WalkDownTheRing = 63,
     /// 64, ai_mode_64_walk_to_team_corner. Walks along its ring side toward its team's quarter, then thinks.
     WalkToTeamCorner = 64,
-    /// 65, ai_mode_65_c_left_at_downed_opponent. C-left when the opponent lies face down (flags8a 0x01), then B (65-68 share a function).
+    /// 65, ai_mode_65_c_left_at_downed_opponent. C-left when the opponent lies face down (pose_flags 0x01), then B (65-68 share a function).
     CLeftAtDownedOpponentVariant1 = 65,
     /// 66, ai_mode_65_c_left_at_downed_opponent. As Variant1, C-left when the opponent lies face up.
     CLeftAtDownedOpponentVariant2 = 66,
@@ -176,7 +176,7 @@ enum Id : s32 {
     RopesAerialAtDownedOpponent = 83,
     /// 84, ai_mode_84_go_to_corner. Runs to the corner of the downed opponent's quarter, then A; waits for the dive.
     GoToCorner = 84,
-    /// 85, ai_mode_85_finisher_taunt. With flags_ee 0x04 pushes the stick up into the taunt (state 0x1B); once flags_ee 0x08 is set, GrappleApproach (mode 2) within 130, else Think (VPW2 mode 104).
+    /// 85, ai_mode_85_finisher_taunt. With meter_flags 0x04 pushes the stick up into the taunt (state 0x1B); once meter_flags 0x08 is set, GrappleApproach (mode 2) within 130, else Think (VPW2 mode 104).
     FinisherStickUpThenGrapple = 85,
     /// 86, ai_mode_86_pickup. R, waits out the pick-up (state 0x3B), then the mode to come back to (+0x68).
     PickUpDownedOpponent = 86,
@@ -218,7 +218,7 @@ enum Id : s32 {
     RunWithMoveVariant4 = 104,
     /// 105, ai_mode_105_c_left_turn. Before a ground move: may drag the opponent toward the ring centre (or the partner's zone) with C-left, then the return mode.
     CLeftTurningAway = 105,
-    /// 106, ai_mode_106_rear_lockup_l. As grapple attacker (state 0x54) with flags78 0x80, holds and presses L: the hold from behind (0x8A / 0x8B).
+    /// 106, ai_mode_106_rear_lockup_l. As grapple attacker (state 0x54) with grapple_flags 0x80, holds and presses L: the hold from behind (0x8A / 0x8B).
     LockupRearHold = 106,
     /// 107, ai_mode_107_rear_lockup_c_up. As LockupRearHold with C-up in place of L: the carry (0x8C / 0x8D).
     LockupCarry = 107,

@@ -44,7 +44,7 @@ overlay; `match_load` tests nearly all of them while setting up)
 | 0x200 | run-ins |
 | 0x400 | over-the-top elimination: standing up on the floor eliminates (end_flags 0x10); no whips over the ropes in the ring |
 | 0x800 | **bleeding on** (`move_aftermath_check` rolls `chance_roll` kind 4 only with it) |
-| 0x1000 | **first blood**: a cut ends the fall (see "Bleeding and first blood"; read from code, not yet seen in a recording) |
+| 0x1000 | **first blood**: a cut ends the fall (see "Bleeding and first blood"; matches the 2026-12-25 replays) |
 | 0x2000 | the CPU does not use C-left on a downed opponent; weapon DQs (`strike_dq_check`) |
 | 0x4000 | falls count anywhere (pins and submissions outside the ring), with longer count-out waits for the CPU |
 | 0x40000 | an elimination entrant's run-in is played from its start; without it the run-in begins at step 4 (`run_in_check`, `match_init_wrestlers`) |
@@ -105,20 +105,21 @@ menus, reading 0x800A957C after choosing each): Multi Play → Royal Rumble 0x20
 ## Bleeding and first blood (code 2026-11-03, `move_aftermath_check`, `state_2F_bleeding`)
 
 Seen in `nm_p2_struck_with_ladder_starts_bleeding` (rules 0x833: bleeding on, no first blood), which replays
-identically. The first-blood branch below is from the code only.
+identically. First blood, a cut without it, and the guest referee's version all match the 2026-12-25 replays
+(the random numbers were set there so the blow cuts).
 
 - **When a blow cuts:** at the end of a landed strike or move, with rule 0x800 on, a move whose byte +9 (its bleed
   class) is not 0, a defender whose attribute 2 (bleed trait) is not 0, not the attacker's partner or itself.
   `chance_roll` kind 4 is 1000 / (15 - attribute 2 - move +9 - attacker's spirit / 30) in 1000.
 - **Once only, normally:** a wrestler with `bonus_flags` 0x02 (set by the first cut) does not cut again unless first
   blood applies. That flag also changes its health regen and spirit exchanges.
-- **The cut:** `tko_flags` 0x02 and state 0x2F. The stagger is 12621 / 12622 (12622 slumped or with flags8a 0x02), or
+- **The cut:** `tko_flags` 0x02 and state 0x2F. The stagger is 12621 / 12622 (12622 slumped or with pose_flags 0x02), or
   from a move's end pose the pose's animation (0x8014DA98) and then the get-up. The blood on the textures
   (`blood_stamp_apply`) is cosmetic: two texture stamps, the host's job, and the model's flag 0x20.
-- **First blood (rule 0x1000):** when both fighters are in the match (`flags_e9` 0x10), or the attacker is the guest
+- **First blood (rule 0x1000):** when both fighters are in the match (`role_flags` 0x10), or the attacker is the guest
   referee (0x04), `tko_flags` also gets 0x80, unless it is a guest-referee match (type 0x80000). Then 0x2F rings the
   bell 2 frames before its end and sets `end_flags` 0xC0 on its last frame, which ends the fall.
-- **Guest referee:** the cut only sets flags8c 0x800 at the end of 0x2F; the referee ends it by holding C-left
+- **Guest referee:** the cut only sets misc_flags 0x800 at the end of 0x2F; the referee ends it by holding C-left
   (`input_c_left_held`): `end_flags` 0x200 on the bleeders, then 0xA9.
 
 ## How a fall ends (`match_end`, 0x80116CDC)
@@ -145,7 +146,7 @@ What happens then:
 
 - **0x800 (last one standing):** the first slot with the flag clears it and is recorded the winner.
 - **0x800000 (guest referee's call):** `match_result(0x800000)` and the bell: the whole match ends.
-- **0x80000 (over the top / count-out):** waits while a wrestler in play (flags_e9 0x10) is on
+- **0x80000 (over the top / count-out):** waits while a wrestler in play (role_flags 0x10) is on
   its way to the floor, or outside without the flag (unless its next entrant or a run-in is due); records a fall for
   each flagged one, then `match_result` if that decides the match; with elimination rules slot 0's fall ends it
   outright.
@@ -164,7 +165,7 @@ What happens then:
 - At 0 with a wrestler still outside: a count-out (the bell; under rules 0x80000 a fall **for each legal man
   still inside** whose opposing side has a legal man outside (so nobody scores when both are out), then the
   count restarts and play goes on; otherwise `match_result(0x80000)`, the same result code as over the top).
-- Only legal men (flags_e9 0x10) are counted, and only in a ring arena; a pause (`match_play_stopped`) holds
+- Only legal men (role_flags 0x10) are counted, and only in a ring arena; a pause (`match_play_stopped`) holds
   the count. Decompiled 2026-11-03 from the asm (`games/nomercy/src/nm_frame.cpp`), not trace-checked.
 - In guest-referee matches the count only moves when the guest referee counts (C-left,
   `state_A8_referee_countout`, one count per gesture).
@@ -181,22 +182,22 @@ a draw, or decided by falls or health).
 - `run_in_check` (every frame) with g_match_type 0x1000 and rules 0x200: `chance_check(500)` picks the
   order and tries `run_in_try(2, 0)` / `run_in_try(3, 1)`; a second path (types 0x20000 / 0x4000) tries
   slot 3 for side 2 and looks for wrestlers on the floor.
-- `run_in_try` brings a run-in into an empty slot (roster_id −1, flags_e9 0x02) for a side when its
+- `run_in_try` brings a run-in into an empty slot (roster_id −1, role_flags 0x02) for a side when its
   condition word allows (0x800AA078[side]: 0 any time; 0x100 | t once the clock reaches t seconds; 0x200
   | n when g_arena is n) and its run-in is **armed**: one per side (bit 0x10 << side in 0x8016B650).
 - **The handicap match's run-in (type 0x20000)** (read 2026-11-02): `run_in_check` also tries `run_in_try(3, 2)`
   every frame: slot 3 for side 2, whose condition is the single word 0x800AA07C (not the per-side table);
   `match_init_wrestlers` arms it at the start (0x8016B650 bit 0x40) when that word is non-zero, so the
   ally arrives when the clock reaches its time (0x100 | seconds) or in its arena (0x200 | n); with 0 it is not armed.
-- **Elimination / survival line-ups (type 0x4000):** when no one is leaving for another area (flags8c 0x8000), each
-  slot whose wrestler has dropped out (flags_f1 0x01) and is on the floor (location 0x04), standing or lying (state 0x01 /
+- **Elimination / survival line-ups (type 0x4000):** when no one is leaving for another area (misc_flags 0x8000), each
+  slot whose wrestler has dropped out (entrant_flags 0x01) and is on the floor (location 0x04), standing or lying (state 0x01 /
   0x31) clears that flag and its end_flags 0x01 and starts **0xA3**: the next member of its line-up
   (`team_member`, `elimination_record`) runs in.
 - Arming: **a side's wrestler reaching 0 health** (`wrestler_add_health`: chance_check(500), or 250 under
   type 0x400000), and **each second from minute 10 on** (`match_clock_tick`: chance_check(500), 250 once under
   0x400000).
 - The run-in takes the side wrestler's `ally_id` (+0xD8) as its roster id, marks that wrestler's
-  flags_f1 0x08, and starts state 0xA3 at step 13.
+  entrant_flags 0x08, and starts state 0xA3 at step 13.
 - **State 0xA3** (`state_A3_run_in`, first pass 2026-11-02): the entrance title on the HUD and its music
   (clock-timed steps of 30 frames), loads the wrestler (`slot_load_b`, `moveset_unpack`,
   `wrestler_reset`, `move_metrics_measure`, `wrestler_model_set_costume`, the name text), shows the
@@ -213,7 +214,7 @@ a draw, or decided by falls or health).
   (location 0x400), starts 0xC8, shaking the wall at the climber. `state_C4_cage_climb`: a mash count of 20 in finisher mode, else 50,
   minus 5 plus rand 0-9 (so **15-24 or 45-54 presses**) for each of **two halves**; each loop of the
   climb animation costs 5 spirit; holding d-down 21 frames (or d-down + C-up) climbs back down; with
-  flags_ee 0x01 it falls (0xC6). At the top `state_C5_cage_escape` drops to the floor (2.61 a frame until
+  meter_flags 0x01 it falls (0xC6). At the top `state_C5_cage_escape` drops to the floor (2.61 a frame until
   y < 218) and gives the opponent end_flags 0x1000. Hanging 0xC6, hit while hanging 0xCA, attacks from
   the top 0xCF, a running B at an opponent up on the cage 0xCB, the cage whip 0xC2 / 0xC3.
 - **Ladder:** the prize is object 3, the ladder object 6; ladders are objects (type2 25) climbed with C-up
@@ -222,15 +223,15 @@ a draw, or decided by falls or health).
   (0xB2 / 0xB3), the prize grab 0xBD (end_flags 0x800 for the other).
 - **Battle royal / Rumble:** rules 0x400 (over the top), type 0x4000 (elimination, the next entrant through 0xA3), last one standing
   (end_flags 0x100).
-- **Guest referee:** the referee slot (flags_e9 0x04) calls falls and DQs with C-left (0xA9) and counts
+- **Guest referee:** the referee slot (role_flags 0x04) calls falls and DQs with C-left (0xA9) and counts
   count-outs (0xA8).
 - **Tag:** `tag_reach_flags_update` / `apron_partner_start`, tagging with C-up (`input_tag`; `tag_exchange` puts the partner on the apron in 0x93 and the legal man in 0x94), the
   partner waiting on the apron (0x01, 0x95), the double-team finisher (A+B in a strong grapple). In full below.
 
 ## Tag matches (code 2026-11-03, `games/nomercy/src/nm_tag.cpp`)
 
-Tag rules are g_match_type 0x2000 without g_match_rules 0x40 ("No Tag"). The legal man has flags_e9 0x10;
-flags_e9 0x20 picks the team, whose corner is the (+x, +z) one (corner 0 of 0x8014D1A8) for 0x20 and the
+Tag rules are g_match_type 0x2000 without g_match_rules 0x40 ("No Tag"). The legal man has role_flags 0x10;
+role_flags 0x20 picks the team, whose corner is the (+x, +z) one (corner 0 of 0x8014D1A8) for 0x20 and the
 (-x, -z) one (corner 2) for the other. CPU tags run in the longer 4-CPU chunks (k0004, k0009-k0011), which replay identical; the first 1,500 frames
 had none (`tag_state` counted up for the two legal men, as `tag_rules_check` says).
 
@@ -245,12 +246,12 @@ had none (`tag_state` counted up for the two legal men, as `tag_rules_check` say
   perch.
 - **The tag** (`tag_exchange`): the legal man goes to **0x94** (12924, placed against the partner) and the
   partner to **0x93** (12923 on the apron line facing in; from the corner perch 12926 / 12927 from step 2);
-  `tag_in` then moves flags_e9 0x10 to the new man (the old one gets tag_place_flags 0x04), restarts its tag timer
+  `tag_in` then moves role_flags 0x10 to the new man (the old one gets tag_place_flags 0x04), restarts its tag timer
   (`tag_state` +0xDC) and stores its health in `tag_health` (+0xDE, compared with health by the CPU's
   tag-out wish), re-picks its opponent (slot ^ 2, or ^ 3 when that one is out or illegal) and points both
   opponents at it; it ends perched on the corner (0x0A, 12092).
 - **The illegal man**: he may be in the ring (`illegal_check`, whose tag case is `tag_may_be_in_ring`) while his partner
-  is in a hold (partner_flags80 0xC0, unless the hold has flags80 0x400), while he may act
+  is in a hold (partner_action_flags 0xC0, unless the hold has action_flags 0x400), while he may act
   (`wrestler_may_act`: a legal man is outside), or while another illegal man is in the ring with
   tag_place_flags 0x04 and not 0x02 (`may_stay_inside`). Separately, when he may not act and is not on the apron
   at his own corner, `out_of_place_timer` counts, and past its limit `stand_flags_update` sends him into **0x92**: in the ring he walks
@@ -272,7 +273,7 @@ had none (`tag_state` counted up for the two legal men, as `tag_rules_check` say
 Read from the code 2026-11-02 (a first pass: the per-side sums are clear, some stat arrays are not
 named yet). It builds three slot lists on the stack (side A, side B, and everyone in play) and ends with
 `match_record_fall(winners, losers, code, ...)`; when the winners and losers are the same list
-(everyone) the code carries 0x1000, **a draw**. For each slot in play (roster_id not −1, flags_e9 0x10)
+(everyone) the code carries 0x1000, **a draw**. For each slot in play (roster_id not −1, role_flags 0x10)
 it adds to its side: health, the count of its wrestlers **outside** (location & 3 == 0), a per-slot score
 (0x80159218) and a per-slot statistic (0x8009FDF8). The side comes from a per-slot bit (0x10 << slot,
 table 0x8014636C).
@@ -298,7 +299,8 @@ and elimination matches (types 0xC000) side A is the wrestlers **inside** and B 
 count-out with one wrestler inside gives it the win (0x80400) and with several inside only records the
 ones outside as losers (play goes on); the "everyone" list of a draw is empty (nobody is recorded as
 winner or loser); and with every legal man flagged by the guest referee the referee is recorded over
-them (0x810400).
+them (0x810400). The guest referee's call with one beaten fighter is seen in the 2026-12-25 replays (cause 0x810421):
+the other fighter wins.
 
 So a normal one-fall match that runs out of time is a draw, an ironman / falls-counted match is decided
 by the score, and the 0x200000 type (probably a "decision" setting) goes to health, then a coin flip.

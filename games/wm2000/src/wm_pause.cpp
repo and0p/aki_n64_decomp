@@ -366,7 +366,7 @@ s32 pause_menu_sprites(u32 *dl, s16 draw) {
     return 1;
 }
 
-// N64 0x80122E34: a bit per loaded slot (+0x02 not -1) whose flags_e9 has 0x08 and not 0x04: bit i for slot i.
+// N64 0x80122E34: a bit per loaded slot (+0x02 not -1) whose role_flags has 0x08 and not 0x04: bit i for slot i.
 u8 slots_human_legal_mask() {
     s32 bits = 0;  // a1
     for (s16 i = 3; i >= 0; i--) {
@@ -374,10 +374,10 @@ u8 slots_human_legal_mask() {
         Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)  // not loaded (No Mercy's roster_id)
             continue;
-        u8 flags = w->flags_e9;
-        if (flags & flags_e9::CpuControlled)
+        u8 flags = w->role_flags;
+        if (flags & role_flags::CpuControlled)
             continue;
-        if (flags & flags_e9::Legal)
+        if (flags & role_flags::Legal)
             bits |= 1;
     }
     return (u8)bits;

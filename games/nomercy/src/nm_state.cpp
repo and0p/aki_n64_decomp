@@ -140,9 +140,9 @@ void state_import() {
         ints[i] = mem_s32(A_WRESTLER_CTX + 4 * i);
     c.buttons = mem_u16(A_WRESTLER_CTX + 0x20);
     c.pressed = mem_u16(A_WRESTLER_CTX + 0x22);
-    c.in_0a = mem_u16(A_WRESTLER_CTX + 0x24);
-    c.in_0c = mem_u16(A_WRESTLER_CTX + 0x26);
-    c.in_0e = mem_u16(A_WRESTLER_CTX + 0x28);
+    c.held2 = mem_u16(A_WRESTLER_CTX + 0x24);
+    c.pressed2 = mem_u16(A_WRESTLER_CTX + 0x26);
+    c.held_prev = mem_u16(A_WRESTLER_CTX + 0x28);
     c._pad2a = mem_u16(A_WRESTLER_CTX + 0x2A);
     Wrestler **recs = &c.self;
     for (int i = 0; i < 5; i++) {
@@ -168,9 +168,9 @@ void state_export() {
         mem_w32(A_WRESTLER_CTX + 4 * i, (u32)ints[i]);
     mem_w16(A_WRESTLER_CTX + 0x20, c.buttons);
     mem_w16(A_WRESTLER_CTX + 0x22, c.pressed);
-    mem_w16(A_WRESTLER_CTX + 0x24, c.in_0a);
-    mem_w16(A_WRESTLER_CTX + 0x26, c.in_0c);
-    mem_w16(A_WRESTLER_CTX + 0x28, c.in_0e);
+    mem_w16(A_WRESTLER_CTX + 0x24, c.held2);
+    mem_w16(A_WRESTLER_CTX + 0x26, c.pressed2);
+    mem_w16(A_WRESTLER_CTX + 0x28, c.held_prev);
     mem_w16(A_WRESTLER_CTX + 0x2A, c._pad2a);
     Wrestler *const *recs = &c.self;
     for (int i = 0; i < 5; i++)

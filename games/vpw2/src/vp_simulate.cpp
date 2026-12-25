@@ -12,7 +12,7 @@ namespace vpw2 {
 //   chance), else TKO 0x8000 (on a 500 / 400 / 100 chance when pin or submission is allowed
 //   too), else submission 0x1000 or pin 0x2000 (submission on a 500 / 400 chance when pin is allowed
 //   too).
-// - For a submission or pin the finishing move (the first loser's move_link) is drawn from the
+// - For a submission or pin the finishing move (the first loser's fall_move) is drawn from the
 //   winner's moves of that kind (finish_moves_list, kind 128 / 512) by category bit (0x80000000 on
 //   600/1000, then 0x40000000 and 0x20000000 on 500/1000 each, then 0x10000000), the pin's only on
 //   a 500/1000 chance.
@@ -41,7 +41,7 @@ void match_simulate_result() {
         if (g_match_rules & match_rules::PointRule)
             chance = 500;
         else
-            chance = (mem_u32(w->attrs + 0x30) & 4) ? 400 : 100;
+            chance = (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleShoot) ? 400 : 100;
         if (match_simulate_result_allowed(w, result_cause::Tko) &&
             (!(match_simulate_result_allowed(w, result_cause::Pinfall) || match_simulate_result_allowed(w, result_cause::Submission)) ||
              chance_check(chance))) {
@@ -57,7 +57,7 @@ void match_simulate_result() {
     }
     if ((u32)losers[0] >= 4)
         VP_UNDECOMPILED("loser slot outside 0..3");  // the original does not check
-    g_wrestlers[losers[0]].move_link = -1;
+    g_wrestlers[losers[0]].fall_move = -1;
     if (code & (result_cause::Submission | result_cause::Pinfall)) {
         if (code & result_cause::Submission) {
             s32 move_id = -1;
@@ -71,7 +71,7 @@ void match_simulate_result() {
                 if (move_id == -1)
                     move_id = finish_moves_pick(list_h, picks_h, 0x10000000u);
             }
-            g_wrestlers[losers[0]].move_link = (s16)move_id;
+            g_wrestlers[losers[0]].fall_move = (s16)move_id;
         }
         if (code & result_cause::Pinfall) {
             if (chance_check(500) && finish_moves_list(w, list_h, 512)) {
@@ -84,7 +84,7 @@ void match_simulate_result() {
                     move_id = finish_moves_pick(list_h, picks_h, 0x20000000u);
                 if (move_id == -1)
                     move_id = finish_moves_pick(list_h, picks_h, 0x10000000u);
-                g_wrestlers[losers[0]].move_link = (s16)move_id;
+                g_wrestlers[losers[0]].fall_move = (s16)move_id;
             }
         }
     }
@@ -159,7 +159,7 @@ void match_simulate_pick_sides(s32 *winners, s32 *losers) {
 
 // N64 0x8012C9AC: ranks the slots for a match decided without playing it, into five bins of
 // {slot[4] (-1 empty), count} (20 bytes a bin).
-// - Every legal man (flags_e9 0x08) in the match that is not out (end_flags 0x01) goes in the bin
+// - Every legal man (role_flags 0x08) in the match that is not out (end_flags 0x01) goes in the bin
 //   of its CPU level 0x8009B0C0[slot], on a 50/1000 chance moved by -5..4 and clamped to 0..4.
 // - With fewer than two such slots the ranking is slots 0 and 1 in bin 0 and every other bin empty.
 void match_simulate_rank_slots(s32 *bins) {
@@ -173,7 +173,7 @@ void match_simulate_rank_slots(s32 *bins) {
         Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)  // not in the match
             continue;
-        if (!(w->flags_e9 & flags_e9::Legal))  // not a legal man
+        if (!(w->role_flags & role_flags::Legal))  // not a legal man
             continue;
         if (w->end_flags & end_flags::Out)  // out
             continue;
@@ -312,7 +312,7 @@ void match_simulate_advance_clock(u32 *code) {
 
 // N64 0x8012D024: whether result `code` is allowed for a match decided without playing it, for the
 // winner `w`.
-// - 0x2000 (pin): g_match_rules 0x20 without rule 0x10000, and not attrs +0x30 bit 0x4000.
+// - 0x2000 (pin): g_match_rules 0x20 without rule 0x10000, and not trait MountOnDowned.
 // - 0x1000 (submission): rule 0x10.
 // - 0x8000 (TKO): without rule 0x10000 rule 0x1001 (TKO / first blood); with it, rule 0x1001 or a point-rule setting
 //   (0x800B5D15) that is not 0.
@@ -324,7 +324,7 @@ s32 match_simulate_result_allowed(Wrestler *w, s32 code) {
             return 0;
         if (!(g_match_rules & match_rules::Pin))
             return 0;
-        if (mem_u32(w->attrs + 0x30) & 0x4000)
+        if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & trait::MountOnDowned)
             return 0;
         return 1;
     }
@@ -351,7 +351,7 @@ s32 match_simulate_result_allowed(Wrestler *w, s32 code) {
 
 // N64 0x8012D118: fills `out` with w's moves that can end the match (a flag of `mask` in the record).
 // - out[0..291] are first set to -1.
-// - The entry list is the pointer at 0x8003D924 (0x8003D92C with attrs +0x30 bit 0x04, 0x8003D928
+// - The entry list is the pointer at 0x8003D924 (0x8003D92C with trait StyleShoot, 0x8003D928
 //   with bit 0x02, the latter winning), 10-byte entries ended by id -1.
 // - Ids 72, 83, 129, 139, 153, 168, 253, 255 and 287 are skipped; otherwise the slot's move for the
 //   id (s16 table 0x800906B0, 0x448 bytes a slot) is taken when it is not 0 and the move record's
@@ -366,7 +366,7 @@ s32 finish_moves_list(Wrestler *w, s32 *out, u32 mask) {
         out[i] = -1;
     u32 move_recs = A_MOVESETS + (u32)((s32)w->slot * 0x4480);  // the slot's 32-byte move records
     u32 list = mem_u32(A_MOVE_LISTS);
-    u32 attr_flags = mem_u32(w->attrs + 0x30);
+    u32 attr_flags = mem_u32(w->attrs + offsetof(WrestlerAttrs, traits));
     s32 n = 0;
     if (attr_flags & 4)
         list = mem_u32(A_MOVE_LIST_ATTR4);
@@ -387,7 +387,7 @@ s32 finish_moves_list(Wrestler *w, s32 *out, u32 mask) {
         if ((mem_u32(move_recs + (u32)((s32)id * 32) + 28) & mask) == 0)
             continue;
         *out = (s32)move_id;
-        if (mem_s16(list) == mem_s16(w->attrs + 0x1C) || mem_s16(list) == mem_s16(w->attrs + 0x20))
+        if (mem_s16(list) == mem_s16(w->attrs + offsetof(WrestlerAttrs, finisher)) || mem_s16(list) == mem_s16(w->attrs + offsetof(WrestlerAttrs, finisher2)))
             *out = (s32)((u32)(s32)move_id | 0x80000000u);
         switch (mem_s16(list)) {
         case 70: case 71: case 81: case 82: case 103: case 128:

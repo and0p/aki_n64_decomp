@@ -16,7 +16,7 @@ last 8 entries, A+B held is its own kind):
   - 0xC9 at an opponent up on the cage wall (location 0x400) within 100 and lying toward its own side of the ring;
   - 0x26 with a weapon (`state_26_weapon_swing`);
   - 0xBF from a raised place (location 0x3C0) at an opponent on the floor below;
-  - 0x24 (`StrikeAtRunner`; `StrikeAtReturningWhippedRunner` until 2026-12-20) at a **runner coming head-on** (its flags80 0x20 Running, whipped or running by itself, and
+  - 0x24 (`StrikeAtRunner`; `StrikeAtReturningWhippedRunner` until 2026-12-20) at a **runner coming head-on** (its action_flags 0x20 Running, whipped or running by itself, and
     the two facings 1537 or more apart): own move 205. This is not a strike from behind: B behind a
     standing or dazed opponent is the ordinary weak strike (in the emulator 2026-12-20: 0x22, move
     172), and "from behind" is only a mark on the hit (`relative_facing`);
@@ -56,7 +56,7 @@ Returns the target slot (or 100 + object index), -1 for none. Only inside the mo
   striker with `object_set_motion` cause 4 or 5 (by strike flags 0x4418), 6 (flags 0x106) or, for a
   weapon swing (flags 0x200), 8 from the heavy swing (state 0x27), else 7: so a ladder topples always, at
   25% or at 50% when someone is on it (`objects_and_weapons.md`).
-- **Who can be hit:** a wrestler in a pin or hold (its flags80 0xC0) only when its flags80 also has 0x200 (the rear
+- **Who can be hit:** a wrestler in a pin or hold (its action_flags 0xC0) only when its action_flags also has 0x200 (the rear
   lift), and none with stay_flags 0x05 (a guest referee counting or at a hold). The defender then records the striker as
   its pair_other and, unless they are partners, its opponent, takes the strike flags, drops any weapon (`weapon_release`
   0) and gets the side it was hit from (`relative_facing`; flags 0x100000 also sets hit_flags 0x4000000).
@@ -64,7 +64,7 @@ Returns the target slot (or 100 + object index), -1 for none. Only inside the mo
 - **A blocking defender** (state 0x4C): if it started blocking **less than 3 frames ago** (its
   count_timer < 3) and `strike_counter_check` accepts, the strike is **countered** (below); otherwise
   the block holds (state 0x4D) unless the strike is unblockable: strike_flags 0x100600 (0x600 a
-  weapon), from behind (flags8a 0x02), or 0x40 at location 0x10 (the ladder top).
+  weapon), from behind (pose_flags 0x02), or 0x40 at location 0x10 (the ladder top).
 - Defenders in 0x32 / 0x33 / 0x35 can counter with a timed R press (`timed_press_check` op 2, then
   `strike_counter_check`); 0x17 / 0x18 (with frame_flags 0x01) / 0x34 / 0xC1 add their strike_flags bit
   (0x80000 / 0x20000 / 0x40000 / 0x400000).
@@ -78,7 +78,7 @@ Returns the target slot (or 100 + object index), -1 for none. Only inside the mo
 
 **The reaction roll** (read 2026-11-02, end of `strike_land`): when the strike has no special outcome,
 the defender's `health_eff` picks a band (≥ 128, ≥ 64, ≥ 32, else; thresholds 0x801468A0) and a table of
-two per-mille weights per band is chosen by the defender's condition (running flags80 0x20, off balance
+two per-mille weights per band is chosen by the defender's condition (running action_flags 0x20, off balance
 0x33, dazed 0x32, otherwise standing) and the strike's weight (strike_flags 0x100202
 heavy, 0x04, 0x01; tables 0x801468E8-0x80146980, plus one indexed by hits_taken +0xE3). A
 `rand_pool_next` roll walks the two weights to outcome 0 or 1, and **heavy strikes (strike_flags
@@ -93,13 +93,13 @@ and decays (`hits_taken_decay`); several strike_flags bits map straight to hit_f
 
 **Over the ropes** (0x70, `state_70_over_ropes`): from the apron down to the floor (12908-12911 by
 hit_flags 0x1000 / 0x400 and position); from the ring **20% straight to the floor** (12143 / 12144) and
-**80% onto the apron** (12145 / 12146), location changed to match; in a cage (state_counter 0x01) into
-the cage instead (12151 / 12152); then a slide (8.0) with flags8a 0x6000.
+**80% onto the apron** (12145 / 12146), location changed to match; in a cage (scratch_flags 0x01) into
+the cage instead (12151 / 12152); then a slide (8.0) with pose_flags 0x6000.
 
 ## L from standing (`input_l`, read 2026-11-02)
 
 In order: with a held weapon, state 0x8B; for a wrestler with the trait bits 0x700000, at a **whipped**
-runner in the ring (flags80 0x20 and flags86 0x20: an opponent running by itself does not count) whose
+runner in the ring (action_flags 0x20 and run_flags 0x20: an opponent running by itself does not count) whose
 facing is within 113 of the line between them, **0x1D**;
 at a dazed opponent (0x32) within **85** in the same place, the pair **0x97 / 0x98**;
 at a downed opponent, `body_in_reach` or the cover **0x42 / 0x43** (L pins); both in the
@@ -117,10 +117,10 @@ at an opponent on the apron. One handler serves all three.
 ## B from standing (`input_b`, asm re-read 2026-12-20)
 
 `input_b` (0x8013E4C4) is the **B** handler (buttons 0x4000). It was named `input_cup_opponent` until
-2026-12-20, after World Tour's C-up handler, which is a different function. In a place shared with the opponent, in order: at a **downed** opponent (flags80 0x08)
+2026-12-20, after World Tour's C-up handler, which is a different function. In a place shared with the opponent, in order: at a **downed** opponent (action_flags 0x08)
 within **120** of its body and facing it within 341, the ground attack, **0x28** holding a weapon or
 **0x61** bare-handed (`state_28_weapon_ground_attack`; the one hit goes to 0x63, `pins_and_holds.md`);
-at a guest referee **counting or at a hold** (stay_flags 0x05) or one **holding** (flags80 0x40 without 0x200) within 120 and facing
+at a guest referee **counting or at a hold** (stay_flags 0x05) or one **holding** (action_flags 0x40 without 0x200) within 120 and facing
 within 512, the break-up **0x29**; otherwise the strike **0x22** above. On the apron it is
 `apron_strike_start`, on the cage wall **0xCC** at an opponent in the ring. The bare-handed move is the
 wrestler's own, by how the opponent lies: 209 / 210 flat face up / down, 213 sitting up, 214 on all
@@ -160,7 +160,7 @@ Called from `strike_land` for a defender that started blocking less than 3 frame
   73 → 0x4000.
 - Then:
   - weapon swings (moves 107-109, bits 0x3800): **0x66 / 0x67**, the weapon counter;
-  - moves 73 / 219 (bits 0x4400): **0x86 / 0x87**, a grab out of the counter (flags78 0x4000000, plus
+  - moves 73 / 219 (bits 0x4400): **0x86 / 0x87**, a grab out of the counter (grapple_flags 0x4000000, plus
     0x20000 for 219);
   - the kick (0x01): **0x69 / 0x6A, the kick catch**;
   - anything else: **0x64 / 0x65, the R counter** (the counterer strikes back through 0x23 while the
@@ -171,7 +171,7 @@ Called from `strike_land` for a defender that started blocking less than 3 frame
     from its own set;
   - an attacker in 0xCC (on the cage): 0xCD / 0xCE with sound 278.
 
-When the defender is attacked from behind (its flags8a 0x02) the check gives the dodge 0x68 instead
+When the defender is attacked from behind (its pose_flags 0x02) the check gives the dodge 0x68 instead
 (not from the block 0x4C): for a thrown object (strike_flags 0x100000), for attackers in states 7-8,
 0x22-0x23, 0x26-0x27 in the same place, and in 0x20, 0xBF, 0xCC wherever they are. A thrown object that
 does not come from behind gives 0x90.
@@ -204,7 +204,7 @@ states and share the helpers:
   roll 0x68, or the block 0x4C at step 3), or catch the flyer with a grapple attempt (0x88 / 0x89),
   and the CPU has modes 47 (block a
   dive) and 56 (step away from the corner).
-- On a hit the damage is the move's, × **1.25** from a ladder only (flags_ea 0x80; constant 0x80151CB0);
+- On a hit the damage is the move's, × **1.25** from a ladder only (dive_flags 0x80; constant 0x80151CB0);
   a target lying down goes to 0x63;
   some dives land straight into a **pin pair 0x44 / 0x45** (a diving cover); the landing steps call
   `move_table_break` (a table under the diver breaks at the animation's frame +0x15).
@@ -225,7 +225,7 @@ a plain knockdown (0x2D). Which table (strike_flags: 0x100202 "heavy", 0x04, 0x0
 | Defender | heavy, bands 0-3 | 0x04 | light, bands 0-3 | other |
 |----------|------------------|------|------------------|-------|
 | standing | 900/100, 700/300, 500/500, 350/650 (0x801468E8) | 300/700 | by hits_taken (+0xE3, 1-4, this hit counted; 0x80146898 + 16 x hits): 1: 900/100, 800/200, 700/300, 550/450; 2: 800/200, 700/300, 550/450, 450/550; 3: 700/300, 550/450, 450/550, 400/600; 4: 550/450, 450/550, 400/600, 200/800 | 900/100 |
-| running (flags80 0x20) | 600/400, 500/500, 350/650, 250/750 (0x80146910) | 300/700 | 700/300, 600/400, 500/500, 300/700 (0x80146900) | 200/800 |
+| running (action_flags 0x20) | 600/400, 500/500, 350/650, 250/750 (0x80146910) | 300/700 | 700/300, 600/400, 500/500, 300/700 (0x80146900) | 200/800 |
 | off balance (0x33) | 400/600, 300/700, 200/800, 100/900 (0x80146938) | 0/1000 | 850/150, 700/300, 500/500, 400/600 (0x80146928) | 400/600 |
 | dazed (0x32) | 300/700, 200/800, 100/900, 50/950 (0x80146968) | 0/1000 | three outcomes, 6 bytes a band (0x80146950): 850/150/0, 600/300/100, 300/500/200, 200/500/300 | 200/800 |
 | any, strike_flags 0x40 | 750/250, 600/400, 350/650, 250/750 (0x80146980) | | | |

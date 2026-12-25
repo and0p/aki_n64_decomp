@@ -74,11 +74,11 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
             mem_w32(to + k, mem_u32(from + k));
     };
 
-    const u32 list_bits = mem_u32(attrs + 48);  // read once for both tests
+    const u32 list_bits = mem_u32(attrs + offsetof(WrestlerAttrs, traits));  // read once for both tests
     u32 list_entry = mem_u32(0x8003CB94);       // move-list pointers (VPW2 A_MOVE_LISTS)
-    if (list_bits & 2)
+    if (list_bits & trait::StyleHybrid)
         list_entry = mem_u32(0x8003CB98);
-    if (list_bits & 4)
+    if (list_bits & trait::StyleShoot)
         list_entry = mem_u32(0x8003CB9C);
     bits_read(0, 0, 0);
     // {s16 move, s16 list[4]}: the packed value holds an index (width bits), a pick of list (2 bits)
@@ -122,7 +122,7 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
         assign(mem_s16(entry), mem_u16(mem_u32(0x8003DA70u + (u32)(4 * (s32)mem_s16(entry + 2))) +
                                        (u32)(2 * (s32)mem_s16(entry + 4))));
     // More fixed moves with attrs +48 bit 4 (attrs +48 re-read).
-    if (mem_u32(attrs + 48) & 4) {
+    if (mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleShoot) {
         for (u32 entry = 0x8014EFF4; mem_s16(entry) != -1; entry += 6)
             assign(mem_s16(entry), mem_u16(mem_u32(0x8003DA70u + (u32)(4 * (s32)mem_s16(entry + 2))) +
                                            (u32)(2 * (s32)mem_s16(entry + 4))));
@@ -144,7 +144,7 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
             } while (++i < 0);
         }
     }
-    if (mem_u32(attrs + 48) & 4) {
+    if (mem_u32(attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleShoot) {
         // moves 73-80 all take move 73's animation and record (read once)
         s32 anim = mem_s16(anims + 2u * 73);
         s32 record_id = mem_s16(record_index + (u32)(2 * anim));
@@ -170,16 +170,16 @@ void moveset_unpack(s32 slot, u32 data, u32 attrs) {
     // {s16 move, pad, u32 bits}: a move that has an animation sets the bits
     for (u32 entry = 0x8014F108; mem_s16(entry) != -1; entry += 8)
         if (mem_s16(anims + (u32)(2 * (s32)mem_s16(entry))) != 0)
-            mem_w32(attrs + 56, mem_u32(attrs + 56) | mem_u32(entry + 4));
+            mem_w32(attrs + offsetof(WrestlerAttrs, has_move_b), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_b)) | mem_u32(entry + 4));
     for (u32 entry = 0x8014F190; mem_s16(entry) != -1; entry += 8)
         if (mem_s16(anims + (u32)(2 * (s32)mem_s16(entry))) != 0)
-            mem_w32(attrs + 52, mem_u32(attrs + 52) | mem_u32(entry + 4));
+            mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | mem_u32(entry + 4));
     if (mem_u32(slot_records + 32u * 235 + 28) & 8)
-        mem_w32(attrs + 52, mem_u32(attrs + 52) | 1);
+        mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | 1);
     if (mem_u32(slot_records + 32u * 265 + 28) & 0x20)
-        mem_w32(attrs + 52, mem_u32(attrs + 52) | 4);
+        mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | 4);
     if (mem_u32(slot_records + 32u * 266 + 28) & 0x20)
-        mem_w32(attrs + 52, mem_u32(attrs + 52) | 8);
+        mem_w32(attrs + offsetof(WrestlerAttrs, has_move_a), mem_u32(attrs + offsetof(WrestlerAttrs, has_move_a)) | 8);
     heap_free(record_index);    // heap free
     heap_free(file_records);
 }

@@ -13,7 +13,7 @@ straight from the disassembly). Names in `symbols/nomercy/`; World Tour's equiva
   frames attrs +4** (corrected 2026-12-13 from the code, `nm_stand.cpp`; in RAM both wrestlers at 100
   health gained 4 every 60 ticks). It ticks only in standing (0x01, `state_01_stand`), which also clears
   down_count. (`run_in_fresh_clear`, once
-  read as a regeneration gate, only clears a run-in's fresh flag flags_f1 0x02 when its health_max drops
+  read as a regeneration gate, only clears a run-in's fresh flag entrant_flags 0x02 when its health_max drops
   below 249; code 2026-11-02.)
 - Thresholds in the code: 0 rolls a run-in for that side (below); below 49 an attacker gains 3 more
   spirit per exchange; below 50 the referee's count plays a sound; a fall raises health to at least 60
@@ -32,7 +32,7 @@ slows walking (`movement.md`).
 For the move in def->hit_move (copied from the attacker by `hit_move_copy`):
 
 - D = hit_move +0x06 (or the alternate +0x1B when def +0x31E equals the move's non-zero s16 +0x1C; then
-  flags8c 0x4000 AltDamage), r = +0x0B the attacker's region used, k = +0x0C the defender's region hit.
+  misc_flags 0x4000 AltDamage), r = +0x0B the attacker's region used, k = +0x0C the defender's region hit.
 - **Damage = max(0, trunc((condition(att, r) + 50) × D × 0.01))
   + max(0, (att.attrs[0x0A + r] − def.attrs[0x0F + k]) × D / 10)
   + max(0, (att.spirit − def.spirit) / 20)** (the last term only when D ≠ 0);
@@ -46,15 +46,15 @@ attrs +0x0A-+0x0E are strength by body region, +0x0F-+0x13 defence by region hit
 
 ## The attitude meter (spirit, `spirit_update`)
 
-- `spirit` (+0xAE) 0-100, a mode in flags_ee & 7 and a timer +0xB0.
+- `spirit` (+0xAE) 0-100, a mode in meter_flags & 7 and a timer +0xB0.
 - **Drift** (op 1, from standing): every 120 frames toward 50: +3 below 31, +2 below 50, −1 above 50;
   instead **−8 (to at least 1) while the wrestler is out of the ring and its opponent is in it**.
-- **SPECIAL**: reaching 100 (`wrestler_add_spirit`) gives flags_ee 0x02 for **600 frames**, then 70 (99
-  instead of SPECIAL when flags_e9 0x01).
-- **Finisher mode**: a taunt while SPECIAL (op 5, also from 0x0A, 0x1C and run-ins) gives flags_ee 0x04
+- **SPECIAL**: reaching 100 (`wrestler_add_spirit`) gives meter_flags 0x02 for **600 frames**, then 70 (99
+  instead of SPECIAL when role_flags 0x01).
+- **Finisher mode**: a taunt while SPECIAL (op 5, also from 0x0A, 0x1C and run-ins) gives meter_flags 0x04
   for **600 frames**, then 60: damage × 1.2, health_eff reads health_max, regions read 50, most
   escape times are 0, the lock-up time limit drops to 90 and reversals need it.
-- **Empty**: reaching 0 gives flags_ee 0x01 for **300 frames** (spirit 0), then 40; the TKO check
+- **Empty**: reaching 0 gives meter_flags 0x01 for **300 frames** (spirit 0), then 40; the TKO check
   forces it (op 4).
 - op 3 takes 60 frames off a mode; op 7 (after a fall) sets 50. A mode blocks `wrestler_add_spirit`
   (SPECIAL does not on the cage wall).
@@ -98,40 +98,51 @@ the 66 32-byte files each followed by a 184-byte file; The Rock 505, Steve Austi
 Triple H 521; the roster's attire descriptor +12 names the file, +10 the move-set file,
 `animation_data.md`). Checked in RAM 2026-11-02 in a four-wrestler match: the four buffers equal those files,
 and unpacking them gives the records at 0x8009FE78 exactly, except +0x15 (overwritten at match load by
-`wrestler_set_size`: size value / 42, e.g. 7 → 4) and +0x38 / +0x3C (the has-move bits, below).
+`wrestler_set_size`: (weight - 100 lb) / 42, e.g. 7 → 4) and +0x38 / +0x3C (the has-move bits, below).
 `nomercy_models.py attrs` decodes all 66.
 
-| Offset | Bits | Field (users in the match code) |
-|--------|------|---------------------------------|
-| 0x00 | 3 | speed class 1-3 (`walk_speed`, so walk and run speed) |
-| 0x01 | 4 | follow-up variant set (`move_anim_offset`, files 498-503) |
-| 0x02 | 3 | cut / bleed class: how easily this wrestler bleeds when hit (`chance_roll` kind 4 reads the defender's; 0 never bleeds) |
-| 0x03, 0x04 | 4, 4 | health regeneration per tick (`health_regen`) |
-| 0x05 | 3 | spirit bonus index (`spirit_exchange`) |
-| 0x06 | 3 | weapon trait (crowd weapons, the floor AI's area moves) |
-| 0x07 | 3 | TKO recovery class (`chance_roll` kind 6) |
-| 0x08 | 5 | forced crowd weapon type |
-| 0x09 | 6 | crowd weapon (`weapon_pick_type`) |
-| 0x0A-0x0E | 4 each | strength by body region (`apply_damage`) |
-| 0x0F-0x13 | 4 each | defence by region hit (`apply_damage`) |
-| 0x14 | 3 | read by `dive_aim` and `move_metrics_measure` (probably a height class) |
-| 0x15 | 5 | size: the packed value is replaced at match load by `wrestler_set_size` (the size value / 42); / 3 compares wrestlers (lifting, the lock-up wait, the AI run chance) |
-| 0x16 | 3 | class (hold damage, table 0x801461C0) |
-| 0x17 | 3 | not read in the match |
-| 0x18 | 4 | tag-partner behaviour (AI mode 15) |
-| 0x19, 0x1A | 3, 3 | AI: a downed opponent, healthy / hurt (`ai.md`) |
-| 0x1C | 9 (u16) | first finisher move number (`wrestler_start_move`) |
-| 0x1E, 0x1F | 4, 4 | AI: which move list by the opponent's health |
-| 0x20 | 9 (u16) | second finisher move number |
-| 0x22-0x27 | 4, 3, 3, 4, 4, 3 | AI traits: grapple keenness, defence, close range, aggression, outside fighting, specials (`ai.md`) |
-| 0x28, 0x2A, 0x2C | 12 each (u16) | not read in the match (probably menu data) |
-| 0x2E | 12 (u16) | **the regular partner's roster id** (tag partner or valet: Edge / Christian, Val Venis / Trish Stratus; 0 none): in singles matches (type 0x1000) a slot 2 / 3 wrestler whom slot & 1 names here (and 0x33 matching) becomes its ringside ally (flags_e9 0x01) |
-| 0x30-0x32 | 3 each | not read in the match |
-| 0x33 | 3 | that partner's bank (attire), for the check above |
-| 0x34 | 32 | trait bits: 0x1000 can reverse, 0x2000 whip reversal, 0x3F8 animation style (`anim_style_variant`), 0x700000 partner behaviour |
-| 0x38 | 1 (u32) | **bits for moves the wrestler has**, set by `moveset_unpack` (below) |
-| 0x3C | 1 (u16) | the same for a second list |
-| 0x3E | 4 | not read in the match |
+The record is `struct WrestlerAttrs` in `symbols/types.h`. **The names in quotes are the game's own** (read 2026-12-24):
+the create-a-wrestler editor's labels and value lists (ROM 0x142AD4 on), matched through `wrestler_data_from_choices`,
+whose 55 choices are these fields. The CPU settings are hidden here; their labels are WrestleMania 2000's and VPW2's, whose
+editors fill the same record by the same choices (VPW2's help texts, archive file 11, say what each does). Each was checked against what the match code does with the value.
+
+| Offset | Bits | Name | Meaning (users in the match code) |
+|--------|------|------|------------------------------------|
+| 0x00 | 3 | `speed` | "Speed": 1 slow, 2 normal, 3 fast (`walk_speed`, so walk and run speed) |
+| 0x01 | 4 | `move_variant` | "Counter/Reversals": the follow-up and reversal variant set (`move_anim_offset`, files 498-503): 0 heavy, 1 martial arts (only Ken Shamrock), 2 light-heavy |
+| 0x02 | 3 | `bleed_tendency` | "Bleeding": 0 none, 1 rarely, 2 normal, 3 often (`chance_roll` kind 4 reads the defender's) |
+| 0x03, 0x04 | 4, 4 | `regen`, `regen_bled` | "Recovery Rate": 2 slow, 4 normal, 6 fast; the second, half of it, once bled (`health_regen`) |
+| 0x05 | 3 | `bled_spirit` | "Reaction to Blood": 0 panic, 1 normal, 2 aggression, 3 none: -1, 0, +1, 0 spirit a hit once bled (`spirit_exchange`) |
+| 0x06 | 3 | `weapon_luck` | finding a crowd weapon; the floor AI's area moves |
+| 0x07 | 3 | `tko_save` | "Endurance": 1 weak, 2 normal, 3 strong (`chance_roll` kind 6) |
+| 0x08 | 5 | `own_weapon` | "Enter with weapon" (WrestleMania 2000): 0 for everybody, and no caller asks `weapon_pick_type` for it |
+| 0x09 | 6 | `special_weapon` | "Specific Weapon" (`weapon_pick_type`) |
+| 0x0A-0x0E | 4 each | `attack` | "Offensive Strength": head, body, arms, legs, flying (`apply_damage`) |
+| 0x0F-0x13 | 4 each | `defence` | "Defensive Strength" by region hit (`apply_damage`) |
+| 0x14 | 3 | `dive_reach` | "Jumping Distance": 0 shortest to 4 longest (`dive_aim`, `move_metrics_measure`) |
+| 0x15 | 5 | `weight_class` | replaced at match load by `wrestler_set_size`: (weight - 100 lb) / 42; / 3 compares wrestlers (lifting, the lock-up wait, the AI run chance) |
+| 0x16 | 3 | `hold_skill` | "Submission Skills": 0 expert, 1 normal, 2 novice (hold damage, table 0x801461C0: +1.0 for an expert on a novice, -0.5 the other way) |
+| 0x17 | 3 | `school` | 0 pro wrestling, 1 martial arts (Ken Shamrock), 2 hardcore (Mankind, Cactus Jack, Mick Foley); VPW2 labels it a stance: pro wrestling, martial arts, indie. Not read in the match |
+| 0x18 | 4 | `ai_type` | "Type" of CPU play: 0 power, 1 technique, 2 flying, 3 rough, 4 single-minded, 5 strikes. The match reads it only for the tag partner (AI mode 15) |
+| 0x19, 0x1A | 3, 3 | `ai_standing_list` | "Attack to stand", early / final stage (the opponent at 100+ health / below): 0 strikes, 1 grapples, 2 flying (`ai.md`) |
+| 0x1C | 9 (u16) | `finisher` | "Finish to stand": its finishing move on a standing opponent (`wrestler_start_move`) |
+| 0x1E, 0x1F | 4, 4 | `ai_down_list` | "Attack to down", early / final stage: 0 strikes, 1 ground moves, 2 flying, 3 pull it up |
+| 0x20 | 9 (u16) | `finisher2` | "Finish to down": its finishing move on a downed opponent |
+| 0x22-0x27 | 4, 3, 3, 4, 4, 3 | `ai_traits` | CPU: "Attacking" 0 strikes to 4 grapples; "Response to striking" and "Response to Grappling" 0 good to 2 bad; "Balance" 0 attack to 4 defence; "Ring out" 0 calm to 3 very rough (goes out for weapons), 4 dives; "Appeal" (taunts) 0 often to 2 never (`ai.md`) |
+| 0x28, 0x2A, 0x2C | 12 each (u16) | `rivals` | **"Rival 1" to "Rival 3"**: roster ids, 0 none (The Rock: Triple H, Benoit, Undertaker). Not read in the match |
+| 0x2E | 12 (u16) | `partner_id` | "Accompanied by": the roster id that comes to the ring with it (Edge / Christian, Val Venis / Trish Stratus; 0 none): in singles matches (type 0x1000) a slot 2 / 3 wrestler whom slot & 1 names here (and 0x33 matching) becomes its ringside ally (role_flags 0x01) |
+| 0x30-0x32 | 3 each | `rival_attires` | each rival's bank (attire). Not read in the match |
+| 0x33 | 3 | `partner_attire` | the companion's bank (attire), for the check above |
+| 0x34 | 32 | `traits` | enum `trait`: "Stance" 0x3F8 (`anim_style_variant`), the weight in three steps 0x1C00 (below), "Irish Whip Evasion" 0x2000 (VPW2 and WrestleMania 2000 call it "Irish Whip": it can whip and be whipped at all), "Ring Entry" 0xF8000, dodging a whipped runner with L 0x700000, "Turnbuckle Climbing" 0x1800000, 0x10000000 has a companion |
+| 0x38 | 1 (u32) | `has_move_a` | **bits for moves the wrestler has**, set by `moveset_unpack` (below) |
+| 0x3C | 1 (u16) | `has_move_b` | the same for a second list |
+| 0x3E | 4 | `_unk3E` | not read in the match |
+
+**The weight traits.** `wrestler_set_size` clears 0x1C00 and sets 0x400 under 231 lb, 0x800 up to 399 and 0x1000 from
+400 on (VPW2's labels: junior, heavy, super heavy). The weight it reads is pounds less 100 (the menu adds the 100 back), so its limits read 131 and 300 in the code: The
+Rock's 275 lb gives 175, and 175 / 42 = 4, the +0x15 seen in RAM. 0x1000 was described as "can reverse" until
+2026-12-24. It is the weight: against moves with record flag 0x01 a wrestler of 400 lb or more may reverse, a lighter
+one not.
 
 **+0x38 and +0x3C are not stored traits.** `moveset_unpack` ORs in one bit for each listed move slot the
 wrestler's set fills (non-zero `g_move_anims` entry): +0x3C from 0x8014DE2C (moves 70, 81, 94, 106, 107,
@@ -159,7 +170,7 @@ class bit is set alongside (0x32 step 1 → 0x20, 0x32 other steps → 0x40, 0x3
 When something then lands, the caller asks for a button
 (op 2 R: `strike_land`, `dive_counter`; op 3 L and op 4 A: `grapple_attempt_resolve`):
 the check passes only when that button is the recorded one and has been **held for fewer than 3
-frames**, i.e. it was pressed in the 3 frames before the hit, and the wrestler is not flags_e9 0x01;
+frames**, i.e. it was pressed in the 3 frames before the hit, and the wrestler is not role_flags 0x01;
 then it rolls `chance_roll` with kind 12 + the class (12 by the escape counter,
 13 → 700, 14 → 500, 15 → 600), and on success the defender escapes
 (`strike_counter_check` / the grapple reversal). Only **kind 2 is never

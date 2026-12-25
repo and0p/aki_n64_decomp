@@ -29,7 +29,7 @@ block, ropes, tag and run-related states. It reads a table at `0x800E6F40`:
 | block | stance style 0–3 | 2969, 2972, 2972, 2972 | "strong block some characters use like Lex Luger", blocking |
 | hit while blocking (×6 rows) | stance style 0–3 | 2970, 2973, 2973, 2973 | struck doing strong block, struck when blocking |
 
-- **Stance style** is 2 bits of the wrestler header (`WrestlerHeader.traits` bits 2–5, one
+- **Stance style** is 2 bits of the wrestler header (`WrestlerAttrs.traits` bits 2–5, one
   set per wrestler). Style 0 has its own block (2969/2970), which is the Lex Luger block.
   2904 is style 3's idle, so "slightly injured" is probably just how that style stands.
 - **Body region** is `A_WEAKEST_REGION[slot]` (`0x800F05A0`, guess). The injured versions

@@ -59,7 +59,7 @@ inline ModelNode *node_at(u32 addr) {
     return &g_model_nodes[i / NODES_PER_SLOT][i % NODES_PER_SLOT];
 }
 // Node byte +24: the draw mode (node_init's "kind"; 0x80 hidden; 0-3, 4, 5 as node_draw_mode_pick picks).
-inline u8 &node_mode(u32 addr) { return node_at(addr)->_unk0c[12]; }
+inline u8 &node_mode(u32 addr) { return node_at(addr)->draw_mode; }
 
 }  // namespace
 

@@ -378,7 +378,7 @@ s16 get_up_anim(Wrestler *w) {
         else
             anim = 3060;
         // attrs holds the N64 address of the move-set header; its traits word at +0x1C
-        if (mem_u32(w->attrs + 0x1C) & 0x40000)
+        if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x40000)
             anim = (s16)(anim - 2);
     } else {
         s16 damage;
@@ -539,7 +539,7 @@ s16 cover_side_pick(Wrestler *lying, s32 angle) {
 }
 
 // N64 0x800CFE44: states 0x32 (the pin) and 0x38 (the pin after a move), the one pinned.
-// - Step 0: flags_hi 0x800; the attacker's animation + 1 in 0x32 (and move_link -1), else its move
+// - Step 0: flags_hi 0x800; the attacker's animation + 1 in 0x32 (and fall_move -1), else its move
 //   animation 1; the two per-slot clocks at 0x800F1BB8 / 0x800F1BB0 cleared; with pins on (rule 0x20):
 //   30 frames on the floor, else A_PINS_TAKEN + 1, escape_time(.., 1) capped at 87 while fewer
 //   than 2 ring kick-outs, and flags_lo 0x400 (being counted) when singles or both are legal and this one
@@ -576,7 +576,7 @@ void state_32_pin_defender_body() {
         s16 anim;
         if (w->state == state::PinDefender) {  // 0x32
             anim = (s16)(o->anim_id + 1);
-            w->move_link = -1;
+            w->fall_move = -1;
         } else {
             anim = move_anim_id(o, 1);
         }
@@ -1168,7 +1168,7 @@ void state_2D_pick_up_downed_opponent_attacker_body() {
 //   (Revenge: 0x44 at 75% / 0x45 with wrestler_start_move after 3926 / 3928);
 // - the end plays 2941 (facing as the attacker) or, below 3079, wrestler_settle_pose, else state 0x27;
 // - step 3 sets both states, the pair-leader bit and the pair slots inline (Revenge:
-//   wrestler_pair_set_state_move and flags78 0x440 / 0x442 on both).
+//   wrestler_pair_set_state_move and grapple_flags 0x440 / 0x442 on both).
 // Steps:
 // - Step 0: flags_hi 0x4; on the attacker's state_flags 0x01 the attacker's animation + 1 (mode 6); at
 //   128 health or less, chance_roll kind 13 reverses (state_flags 0x02 on the attacker); next step.
@@ -1367,7 +1367,7 @@ s32 recover_tick(Wrestler *w, u16 pressed) {
 // shortens it; at its end the wrestler gets up (0x3C) unless the stick is pushed or someone dives at him.
 // Revenge: state_2C_lying_down (0x800A2050). What differs:
 // - seven steps, not nine; no per-slot s16 zeroed, no match_play_stopped / down_count_allowed tests;
-// - the dazed get-up is flags_hi 0x02000000 (Revenge's state_counter 0x01), rolled with chance_roll kind 8
+// - the dazed get-up is flags_hi 0x02000000 (Revenge's scratch_flags 0x01), rolled with chance_roll kind 8
 //   unless the winner is decided (g_match_flags 0x40); step 2 plays its animation (3052 / 3053) and
 //   goes to step 4 itself;
 // - step 1 has no pose correction (an empty test is all that is left), and sets flags_lo 0x200 after 0x100;
@@ -1899,7 +1899,7 @@ void state_3C_get_up_body() {
     if (wrestler_may_act(g_cur_wrestler) || (g_cur_wrestler->flags_lo & flags_lo::OnFloor)) {  // on the floor
         if (mem_s16(A_HELD_FRAMES_A + (u32)((s32)g_cur_slot * 2)) != 0) {
             // attrs holds the N64 address of the move-set header; its traits word at +0x1C
-            if (mem_u32(g_cur_wrestler->attrs + 0x1C) & 0x2) {
+            if (mem_u32(g_cur_wrestler->attrs + offsetof(WrestlerAttrs, traits)) & 0x2) {
                 g_cur_wrestler->flags_hi |= flags_hi::StrikeFromA;  // the original also ors 0 into flags_lo
                 mem_w16(A_STRIKE_HOLD_FRAMES + (u32)((s32)g_cur_slot * 2),
                         (u16)mem_s16(A_HELD_FRAMES_A + (u32)((s32)g_cur_slot * 2)));
@@ -1960,7 +1960,7 @@ void state_53_grapple_evade_body() {
 }
 
 // N64 0x800BC460: 1 when a wrestler whose opponent is w is diving at it from the top rope: state 0x5D-0x5F,
-// flags_ea 0x2 set, step 2 or 3, flags_ea 0x1 clear; that diver's flags_ea gets 0x10. Else 0.
+// dive_flags 0x2 set, step 2 or 3, dive_flags 0x1 clear; that diver's dive_flags gets 0x10. Else 0.
 // Revenge: wait_for_diver (0x800DA8D0). The same scan; the dive states are 0x6B-0x6D there.
 // - Slots 0-3 in order; an empty slot (roster_id -1) is skipped; the first match ends the scan.
 s32 wait_for_diver(Wrestler *w) {
@@ -1974,13 +1974,13 @@ s32 wait_for_diver(Wrestler *w) {
             d->state != state::TurnbuckleDiveMoves263And264 &&     // 0x5E
             d->state != state::TurnbuckleDiveMoves261And262)       // 0x5F
             continue;
-        if (!(d->flags_ea & flags_ea::DownedTargetDive))  // a dive at a lying target
+        if (!(d->dive_flags & dive_flags::DownedTargetDive))  // a dive at a lying target
             continue;
         if (d->state_step != 2 && d->state_step != 3)
             continue;
-        if (d->flags_ea & flags_ea::ReachCut)
+        if (d->dive_flags & dive_flags::ReachCut)
             continue;
-        d->flags_ea = (u8)(d->flags_ea | flags_ea::TargetKeptDown);  // the target waits for it
+        d->dive_flags = (u8)(d->dive_flags | dive_flags::TargetKeptDown);  // the target waits for it
         return 1;
     }
     return 0;
@@ -2139,12 +2139,12 @@ void state_2F_cover_from_standing_body() {
     case 4: {
         g_cur_opponent->state_flags |= 0x2;
         s16 anim = (s16)(g_cur_wrestler->dir * 10 + 3111);
-        // attrs: the N64 address of the wrestler's attribute record (WrestlerHeader); traits is its +0x1C.
+        // attrs: the N64 address of the wrestler's attribute record (WrestlerAttrs); traits is its +0x1C.
         if (g_cur_wrestler->dir == 1) {
-            if (mem_u32(g_cur_wrestler->attrs + 0x1C) & 0x200000)
+            if (mem_u32(g_cur_wrestler->attrs + offsetof(WrestlerAttrs, traits)) & 0x200000)
                 anim = 3151;
         } else if (g_cur_wrestler->dir == 3) {
-            if (mem_u32(g_cur_wrestler->attrs + 0x1C) & 0x400000)
+            if (mem_u32(g_cur_wrestler->attrs + offsetof(WrestlerAttrs, traits)) & 0x400000)
                 anim = 3161;
         }
         wrestler_set_anim(g_cur_wrestler, anim, 0);

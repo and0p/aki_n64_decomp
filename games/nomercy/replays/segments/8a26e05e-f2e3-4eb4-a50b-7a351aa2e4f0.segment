@@ -1,0 +1,14 @@
+dj-segment 1
+id: 8a26e05e-f2e3-4eb4-a50b-7a351aa2e4f0
+parent: cf5328aa-06fd-4d37-8306-cbd0c15c8f51
+frames: 254
+title: Hit While Grabbing Prize
+tags: gameplay ladder prize hit top
+nm-case: ladder-hit-grabbing
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0xB1
+---
+0 [EVENT] Hit While Grabbing Prize
+8 P1 JOYPAD UP 1
+66 P1 JOYPAD UP 0
+66 P2 JOYPAD Y 1
+70 P2 JOYPAD Y 0

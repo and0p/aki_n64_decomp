@@ -72,13 +72,13 @@ enum Id : s32 {
     ApronStrikeIntoRing = 0x1F,
     /// 0x20, state_1F_apron_strike. A strike from the apron down to the floor (hit kind 19).
     ApronStrikeDownToFloor = 0x20,
-    /// 0x21, state_1F_apron_strike. A strike along the apron (move 220, or 221 with flags8a 0x04; hit kind 18).
+    /// 0x21, state_1F_apron_strike. A strike along the apron (move 220, or 221 with pose_flags 0x04; hit kind 18).
     ApronStrikeAlongApron = 0x21,
     /// 0x22, state_22_strike. The A / B action start: walks, turns to the opponent and branches by the press into the strikes.
     Strike = 0x22,
     /// 0x23, state_23_strong_strike. The strong (held) strike: move 186 / 188 / 190 by the press.
     StrongStrike = 0x23,
-    /// 0x24, state_24. The strike (move 205) at a runner coming head-on (flags5c Running, whipped or not; facings 1537 or more apart). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
+    /// 0x24, state_24. The strike (move 205) at a runner coming head-on (place_action_flags Running, whipped or not; facings 1537 or more apart). Renamed 2026-12-20 from StrikeAtReturningWhippedRunner.
     StrikeAtRunner = 0x24,
     /// 0x25, state_25_getup_attack. The get-up attack (move 217).
     GetUpAttack = 0x25,
@@ -100,7 +100,7 @@ enum Id : s32 {
     FloorStrikeAtApronOpponent = 0x2D,
     /// 0x2E, state_2D_floor_strike_at_apron. From the floor, the held strike (generic move 83, animation 8175) at an opponent on the apron at that side within 150.
     FloorStrongStrikeAtApronOpponent = 0x2E,
-    /// 0x2F, state_2D_floor_strike_at_apron. Running on the floor, the strike (generic move 84, animation 8176) at an opponent on the apron (within 220), or at one in the flags5c 0x40 place from ring side 0.
+    /// 0x2F, state_2D_floor_strike_at_apron. Running on the floor, the strike (generic move 84, animation 8176) at an opponent on the apron (within 220), or at one in the place_action_flags 0x40 place from ring side 0.
     RunningFloorStrikeAtApronOpponent = 0x2F,
     /// 0x30, state_30_knocked_down. Knocked down by a strike: the damage, then the fall animation by the hit bits.
     KnockedDown = 0x30,
@@ -246,7 +246,7 @@ enum Id : s32 {
     GrappleDeflectDefender = 0x76,
     /// 0x77, state_77_drop_down. Getting out of the ring through the ropes (onto the apron, the raised place or down to the floor); from the apron, down to the floor (7483).
     DropDown = 0x77,
-    /// 0x78, state_78_climb_onto. Climbing into the ring from the apron, or up onto the apron / the raised place (flags5c 0x40) from the floor.
+    /// 0x78, state_78_climb_onto. Climbing into the ring from the apron, or up onto the apron / the raised place (place_action_flags 0x40) from the floor.
     ClimbOnto = 0x78,
     /// 0x79, state_79_over_ropes. Knocked over the top rope, to the floor, apron or into the ring.
     KnockedOverTopRope = 0x79,
@@ -320,7 +320,7 @@ enum Id : s32 {
     RollToRingSide = 0x9B,
     /// 0x9C, state_9C_climb. Running from the ring (out, onto the apron or onto the raised place) or from the raised place (into the ring or down); shared handler with 0x9D, the way read from the place bits.
     RunOffEdge = 0x9C,
-    /// 0x9D, state_9C_climb. Running from the floor onto the apron, into the ring or onto the raised place (flags5c 0x40) (shared handler with 0x9C).
+    /// 0x9D, state_9C_climb. Running from the floor onto the apron, into the ring or onto the raised place (place_action_flags 0x40) (shared handler with 0x9C).
     RunOntoRaisedPlace = 0x9D,
     /// 0x9E, state_9E_floor_to_apron_grapple. A grapple from the floor at an opponent on the apron, attacker.
     GrappleFromFloorToApronAttacker = 0x9E,
@@ -334,7 +334,7 @@ enum Id : s32 {
     RunningGrappleAttacker = 0xA2,
     /// 0xA3, state_A3_running_grapple_defender. Taken by a running grapple.
     RunningGrappleDefender = 0xA3,
-    /// 0xA4, state_A4_running_corner_grapple_attacker. A running grapple (flags78 0x40) at an opponent slumped in the corner (flags78 0x100), attacker: move 106 / 107.
+    /// 0xA4, state_A4_running_corner_grapple_attacker. A running grapple (grapple_flags 0x40) at an opponent slumped in the corner (grapple_flags 0x100), attacker: move 106 / 107.
     RunningCornerGrappleAttacker = 0xA4,
     /// 0xA5, state_A5_running_corner_grapple_defender. The defender of the running grapple at an opponent slumped in the corner (0xA4).
     RunningCornerGrappleDefender = 0xA5,
@@ -346,21 +346,21 @@ enum Id : s32 {
     IllegalManLeave = 0xA8,
     /// 0xA9, state_A9_run_to_side. Turning onto a ring side and starting the run toward it.
     RunToSidePoint = 0xA9,
-    /// 0xAA, state_AA_place_40_to_apron. Moving from the raised place (flags5c 0x40) onto the apron (0x10), from input_place40_to_apron.
+    /// 0xAA, state_AA_place_40_to_apron. Moving from the raised place (place_action_flags 0x40) onto the apron (0x10), from input_place40_to_apron.
     RaisedPlaceToApron = 0xAA,
-    /// 0xAB, state_AB_apron_to_place_40. Walking from the apron onto the raised place (flags5c 0x40) with arena kind 4 at ring zone 0, from input_apron_to_place40.
+    /// 0xAB, state_AB_apron_to_place_40. Walking from the apron onto the raised place (place_action_flags 0x40) with arena kind 4 at ring zone 0, from input_apron_to_place40.
     ApronToRaisedPlace = 0xAB,
-    /// 0xAC, state_AC_strike_raised_at_floor. A strike from the raised place (flags5c 0x40) at an opponent on the floor: 8255, generic move 85.
+    /// 0xAC, state_AC_strike_raised_at_floor. A strike from the raised place (place_action_flags 0x40) at an opponent on the floor: 8255, generic move 85.
     StrikeFromRaisedPlaceAtFloor = 0xAC,
-    /// 0xAD, state_AC_strike_raised_at_floor. A strike from the floor at an opponent on the raised place (flags5c 0x40): 8256, generic move 86.
+    /// 0xAD, state_AC_strike_raised_at_floor. A strike from the floor at an opponent on the raised place (place_action_flags 0x40): 8256, generic move 86.
     StrikeFromFloorAtRaisedPlace = 0xAD,
-    /// 0xAE, state_7E_apron_dive. A dive from the raised place (flags5c 0x40) onto an opponent on the floor, generic move 87 (8257); handler shared with 0x7E / 0x7F.
+    /// 0xAE, state_7E_apron_dive. A dive from the raised place (place_action_flags 0x40) onto an opponent on the floor, generic move 87 (8257); handler shared with 0x7E / 0x7F.
     ApronDiveGenericMove87 = 0xAE,
-    /// 0xAF, state_AF_grapple_across_ropes. A grapple across the ropes between the ring (0x08) and the raised place (flags5c 0x40), either way round, attacker: pulls the opponent (8264 / move 88 or 8268 / move 90).
+    /// 0xAF, state_AF_grapple_across_ropes. A grapple across the ropes between the ring (0x08) and the raised place (place_action_flags 0x40), either way round, attacker: pulls the opponent (8264 / move 88 or 8268 / move 90).
     RaisedPlaceRopesGrappleAttacker = 0xAF,
     /// 0xB0, state_B0_place_40_grapple_defender. The defender of RaisedPlaceRopesGrappleAttacker (0xAF); may reverse it.
     RaisedPlaceRopesGrappleDefender = 0xB0,
-    /// 0xB1, state_B1_against_side_ropes. Knocked back or whipped into the side ropes on the raised place (flags5c 0x40, z past 295), then hit back by the opponent.
+    /// 0xB1, state_B1_against_side_ropes. Knocked back or whipped into the side ropes on the raised place (place_action_flags 0x40, z past 295), then hit back by the opponent.
     AgainstRopesOnRaisedPlace = 0xB1,
     /// 0xB2, state_B2_test_pose. An unused test pose nothing is known to set.
     UnusedTestPose = 0xB2,

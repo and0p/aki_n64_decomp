@@ -1,0 +1,18 @@
+dj-segment 1
+id: 8bb35303-ec04-4e1b-9491-566fb9663e41
+parent: 94c9030e-6a11-43f6-bed2-a85701dd4e3b
+frames: 210
+title: Tag In
+tags: gameplay tag tag-match tag-in
+nm-case: tag-in
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x159a79) & 0x10) == 0 && (u8(RAM:0x159dd1) & 0x10) != 0
+---
+0 [EVENT] Tag In
+8 P1 ANALOG RIGHT Y -32767
+8 P1 JOYPAD DOWN 1
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD DOWN 0
+68 P2 JOYPAD UP 1
+70 P2 ANALOG RIGHT Y -32767
+74 P2 JOYPAD UP 0
+74 P2 ANALOG RIGHT Y 0

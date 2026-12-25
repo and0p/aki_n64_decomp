@@ -1,0 +1,14 @@
+dj-segment 1
+id: 5c13966a-9021-484f-8667-1d1b74a4164a
+parent: cf5328aa-06fd-4d37-8306-cbd0c15c8f51
+frames: 158
+title: Block Top Punch, Shove and Yank
+tags: gameplay ladder top block counter
+nm-case: ladder-top-block
+nm-goal: s32(RAM:0x1599a4) == 0xB1 && s32(RAM:0x159cfc) == 0xB1 && s16(RAM:0x159a3a) < 255
+---
+0 [EVENT] Block Top Punch, Shove and Yank
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0
+30 P2 JOYPAD R 1
+40 P2 JOYPAD R 0

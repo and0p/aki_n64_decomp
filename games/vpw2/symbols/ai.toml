@@ -212,7 +212,7 @@ notes = "Renamed from ai_mode_25_strike_downed (2026-12-09): checked against thi
 [[func]]
 addr = 0x80111C80
 name = "ai_mode_26_grapple"
-desc = "AI modes 26 / 27, a grapple: mode 26 may first go to the pick-up (22); standing it holds A (A + B in mode 26 against a tired opponent with flags_ee 0x04), and once in the grapple (situation 62) holds R on the floor when count-out is near (under 3 counts). Pairs with No Mercy's modes 23 / 24."
+desc = "AI modes 26 / 27, a grapple: mode 26 may first go to the pick-up (22); standing it holds A (A + B in mode 26 against a tired opponent with meter_flags 0x04), and once in the grapple (situation 62) holds R on the floor when count-out is near (under 3 counts). Pairs with No Mercy's modes 23 / 24."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 proto = "void ai_mode_26_grapple()"
@@ -356,7 +356,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80116410
 name = "ai_mode_48_taunt_unless_special"
-desc = "AI mode 48: a stick taunt (ai_stick_taunt) unless the CPU has flags_ee 0x06 (SPECIAL / finisher mode) or the taunt trait is 2, then straight back to thinking. Pairs with No Mercy's mode 38."
+desc = "AI mode 48: a stick taunt (ai_stick_taunt) unless the CPU has meter_flags 0x06 (SPECIAL / finisher mode) or the taunt trait is 2, then straight back to thinking. Pairs with No Mercy's mode 38."
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_48_taunt_unless_special()"
@@ -587,7 +587,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80118BC8
 name = "ai_mode_70_walk_zone"
-desc = "AI mode 70: walks 25-42 frames in a d-pad direction chosen by the CPU's ring zone and slot bit, then thinks. VPW2 adds an early end when the CPU is on the raised place (flags5c 0x40) and stopped at its limit in that direction."
+desc = "AI mode 70: walks 25-42 frames in a d-pad direction chosen by the CPU's ring zone and slot bit, then thinks. VPW2 adds an early end when the CPU is on the raised place (place_action_flags 0x40) and stopped at its limit in that direction."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80105BDC, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -598,7 +598,7 @@ decompiled = "full"
 [[func]]
 addr = 0x80118D60
 name = "ai_mode_71_walk_to_partner"
-desc = "AI mode 71: the legal man in the ring walks to its partner on the apron to tag out, re-aiming every 32 frames, reacts to a nearby striking/grappling opponent via ai_apron_react, and presses C-up (the tag) within 80 of a standing partner. VPW2 tests the partner's place by flags5c bits per slot instead of No Mercy's location byte."
+desc = "AI mode 71: the legal man in the ring walks to its partner on the apron to tag out, re-aiming every 32 frames, reacts to a nearby striking/grappling opponent via ai_apron_react, and presses C-up (the tag) within 80 of a standing partner. VPW2 tests the partner's place by place_action_flags bits per slot instead of No Mercy's location byte."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80105D14, method = "decompiled against it (games/vpw2/src/vp_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -643,7 +643,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8011A23C
 name = "ai_mode_77_vs_carried"
-desc = "AI mode 77: the CPU goes after an opponent in the ring from the apron: out of the ring to the apron on the opponent's side, along the apron until across from it, then A. VPW2 adds a flags5c 0x40 apron step, an opponent-in-state-139 path and a rule 0x10000 think."
+desc = "AI mode 77: the CPU goes after an opponent in the ring from the apron: out of the ring to the apron on the opponent's side, along the apron until across from it, then A. VPW2 adds a place_action_flags 0x40 apron step, an opponent-in-state-139 path and a rule 0x10000 think."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80106D44, method = "table line-up, the functions paired by call graph (score 1.07)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -830,7 +830,7 @@ notes = "Renamed from ai_mode_103 (2026-12-09): checked against this game's code
 [[func]]
 addr = 0x8011D064
 name = "ai_mode_104_finisher_taunt_then_grapple"
-desc = "AI mode 104, set in finisher mode (flags_ee 0x04, not bonus_flags 0x04) for finish plans 0x47 / 0x52, or for other plans when both wrestlers are under 30 health (perceived) on a chance: pushes the stick up once (a taunt), waits through the taunt (situation 48), then standing with flags_ee 0x08 and within 130 goes to the grapple approach (mode 2); anything else thinks. No No Mercy counterpart."
+desc = "AI mode 104, set in finisher mode (meter_flags 0x04, not bonus_flags 0x04) for finish plans 0x47 / 0x52, or for other plans when both wrestlers are under 30 health (perceived) on a chance: pushes the stick up once (a taunt), waits through the taunt (situation 48), then standing with meter_flags 0x08 and within 130 goes to the grapple approach (mode 2); anything else thinks. No No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_104_finisher_taunt_then_grapple()"
@@ -973,7 +973,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8011F4A0
 name = "ai_mode_124_lockup_rear_hold"
-desc = "AI modes 124 / 125: in a lock-up from behind (situation 13 with flags78 0x80) presses and holds L (mode 124, which from behind starts the hold from behind, the pair 0x88 / 0x89) or C-up (125, the carry 0x8A / 0x8B); otherwise thinks. No Mercy's modes 111 / 112 do the same with C-down / C-up, the buttons that game uses for its hold from behind / carry."
+desc = "AI modes 124 / 125: in a lock-up from behind (situation 13 with grapple_flags 0x80) presses and holds L (mode 124, which from behind starts the hold from behind, the pair 0x88 / 0x89) or C-up (125, the carry 0x8A / 0x8B); otherwise thinks. No Mercy's modes 111 / 112 do the same with C-down / C-up, the buttons that game uses for its hold from behind / carry."
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_124_lockup_rear_hold()"
@@ -1061,7 +1061,7 @@ notes = "Renamed from ai_mode_132 (2026-12-09): checked against this game's code
 [[func]]
 addr = 0x80120848
 name = "ai_mode_133_go_to_place_40"
-desc = "AI mode 133, set on the apron level with the opponent in the same zone: in ring zone 0 at quarter 0 / 3 holds d-pad left / right while standing until it walks over to the flags5c 0x40 place (situation 64, state 0xAB); there, within 160 of an opponent's grapple attempt (11) or strike (8) it holds L or R by the skill chance. No No Mercy counterpart."
+desc = "AI mode 133, set on the apron level with the opponent in the same zone: in ring zone 0 at quarter 0 / 3 holds d-pad left / right while standing until it walks over to the place_action_flags 0x40 place (situation 64, state 0xAB); there, within 160 of an opponent's grapple attempt (11) or strike (8) it holds L or R by the skill chance. No No Mercy counterpart."
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_133_go_to_place_40()"
@@ -1072,7 +1072,7 @@ notes = "Renamed from ai_mode_133 (2026-12-09): checked against this game's code
 [[func]]
 addr = 0x80120A88
 name = "ai_mode_134_walk_down_from_place_40"
-desc = "AI mode 134, for a tag partner (slot 2 / 3) at the flags5c 0x40 place beyond z 270: holds d-pad down every frame; leaves the mode when not standing, off the 0x40 place or once against the edge toward the ring; meanwhile, on a skill roll within 160 of an opponent targeting it, blocks (mode 7) a strike or run or counters (mode 24) a grapple attempt."
+desc = "AI mode 134, for a tag partner (slot 2 / 3) at the place_action_flags 0x40 place beyond z 270: holds d-pad down every frame; leaves the mode when not standing, off the 0x40 place or once against the edge toward the ring; meanwhile, on a skill roll within 160 of an opponent targeting it, blocks (mode 7) a strike or run or counters (mode 24) a grapple attempt."
 status = "likely"
 name_basis = ["code"]
 proto = "void ai_mode_134_walk_down_from_place_40()"

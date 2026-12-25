@@ -1,0 +1,13 @@
+dj-segment 1
+id: e57d1415-aa22-4247-bd11-5bdb2cf726e5
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 274
+title: Bloodshed Cut Continues (No First Blood)
+tags: gameplay poked bloodshed blood cut control rng
+nm-case: bloodshed-cut-continues
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u8(RAM:0x159ddb) & 0x02) != 0 && (u8(RAM:0x16b599) & 0x40) == 0
+---
+0 [EVENT] Bloodshed Cut Continues (No First Blood)
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0

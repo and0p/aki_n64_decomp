@@ -644,19 +644,19 @@ basis = "tables [2] = 3; results text `winner == 2 && A_MATCH_KIND == 2` copies 
 namespace = "flags_hi"
 kind = "bits"
 type = "u32"
-desc = "Wrestler.flags_hi (+0x20, u32): the high word of Revenge's 64-bit flag pair (flags_hi / flags_lo; the asm often tests and ors both words with a u64 mask whose other half is 0). Holds what No Mercy spreads over flags80 (Busy, Aerial, the hold bits), flags8a (pose / motion bits), flags8c, tag_place_flags, flags_ee, flags_ef, bonus_flags, flags_e9 TeamA and location AtCornerPost. wrestler_update copies the partner's flags_hi into partner_flags[0] (+0x358) and then clears 0x2C407C71 every frame (flags_hi &= 0xD3BF838E: FaceOpponent, Busy, 0x20, Aerial, DamageExchanged, Airborne, HeadLook, Holding, Held, AtCornerPost, RearHold, ApronLine, ZHeld). wrestler_set_state / _now / wrestler_to_recover / wrestler_pair_set_state_move clear 0x108 (PushingDazed, RunStrikeCamera) and set Busy. wrestler_reset keeps only TeamA (flags_hi &= 0x2); match init zeroes the word. partner_flags[0] is a plain copy of the partner's flags_hi (wrestler_update: w->partner_flags[0] = partner's +0x20), so it uses this namespace, as No Mercy's partner_flags80 uses flags80."
+desc = "Wrestler.flags_hi (+0x20, u32): the high word of Revenge's 64-bit flag pair (flags_hi / flags_lo; the asm often tests and ors both words with a u64 mask whose other half is 0). Holds what No Mercy spreads over action_flags (Busy, Aerial, the hold bits), pose_flags (pose / motion bits), misc_flags, tag_place_flags, meter_flags, weapon_flags, bonus_flags, role_flags TeamA and location AtCornerPost. wrestler_update copies the partner's flags_hi into partner_flags[0] (+0x358) and then clears 0x2C407C71 every frame (flags_hi &= 0xD3BF838E: FaceOpponent, Busy, 0x20, Aerial, DamageExchanged, Airborne, HeadLook, Holding, Held, AtCornerPost, RearHold, ApronLine, ZHeld). wrestler_set_state / _now / wrestler_to_recover / wrestler_pair_set_state_move clear 0x108 (PushingDazed, RunStrikeCamera) and set Busy. wrestler_reset keeps only TeamA (flags_hi &= 0x2); match init zeroes the word. partner_flags[0] is a plain copy of the partner's flags_hi (wrestler_update: w->partner_flags[0] = partner's +0x20), so it uses this namespace, as No Mercy's partner_action_flags uses action_flags."
 
 [[enum.value]]
 name = "FaceOpponent"
 value = 0x1
 desc = "Keep turning toward the opponent (341 a frame) after the frame's updates. Per frame."
-basis = "wrestlers_update_all turns every wrestler with it toward its opponent (rv_wrestler.cpp 'Face the opponent (flags_hi 0x01)'); wrestler_turn_toward's flags_on_arrive 0x100000000ull sets it on arrival (state_01_standing stand, rv_down, rv_grapple, rv_strike and others); cleared by the per-frame mask. No Mercy flags8a 0x200 FaceOpponent."
+basis = "wrestlers_update_all turns every wrestler with it toward its opponent (rv_wrestler.cpp 'Face the opponent (flags_hi 0x01)'); wrestler_turn_toward's flags_on_arrive 0x100000000ull sets it on arrival (state_01_standing stand, rv_down, rv_grapple, rv_strike and others); cleared by the per-frame mask. No Mercy pose_flags 0x200 FaceOpponent."
 
 [[enum.value]]
 name = "TeamA"
 value = 0x2
 desc = "On team A: set at match start from the type table; the fall's cause gets 0x100 instead of 0x200; picks the team's tag corner / side. Survives wrestler_reset."
-basis = "match_init_wrestlers sets it from g_match_type upper half & A_TEAM_A_TYPE_BITS[slot]; match_record_fall code + 0x100 when the first winner has it, else + 0x200; rv_tag.cpp tag corner / side tests ('// team') and the corner-side picks (side = flags_hi & 2 ? 0 : 2); wrestler_reset flags_hi &= 0x2. No Mercy flags_e9 0x20 TeamA (same table role, same 0x100 / 0x200 cause split)."
+basis = "match_init_wrestlers sets it from g_match_type upper half & A_TEAM_A_TYPE_BITS[slot]; match_record_fall code + 0x100 when the first winner has it, else + 0x200; rv_tag.cpp tag corner / side tests ('// team') and the corner-side picks (side = flags_hi & 2 ? 0 : 2); wrestler_reset flags_hi &= 0x2. No Mercy role_flags 0x20 TeamA (same table role, same 0x100 / 0x200 cause split)."
 
 [[enum.value]]
 name = "Bled"
@@ -668,73 +668,73 @@ basis = "state 0x2A (bleeding aftermath, No Mercy state_2F_bleeding) sets 0x14 w
 name = "PushingDazed"
 value = 0x8
 desc = "Walking into a dazed opponent: walk_step pushes both."
-basis = "walk_step sets it when it touches the opponent in state Dazed without a weapon, tests and clears it (rv_walk.cpp 'pushing a dazed opponent (No Mercy's flags8a PushingDazed)'); cleared by wrestler_set_state (~0x108). No Mercy flags8a 0x20 PushingDazed."
+basis = "walk_step sets it when it touches the opponent in state Dazed without a weapon, tests and clears it (rv_walk.cpp 'pushing a dazed opponent (No Mercy's pose_flags PushingDazed)'); cleared by wrestler_set_state (~0x108). No Mercy pose_flags 0x20 PushingDazed."
 
 [[enum.value]]
 name = "Busy"
 value = 0x10
 desc = "In an action that is not free: set by every state change, on both sides of a paired move, inside the animation's active window (wrestler_tick, anim_player 0x0E-0x0F), while the match is interrupted or with flags_lo 0x10, and by many scripted steps. Per frame."
-basis = "wrestler_set_state / _now / wrestler_pair_set_state_move ('| 0x10'); wrestler_tick active window; wrestler_update (match_play_stopped, flags_lo 0x10); ~50 |= 0x10 sites (rv_down, rv_grapple, rv_stand '// busy' and others); hit_candidates excludes it (excl_hi 0x30 / 0x50 / 0x04000050), wrestlers_knock_off_apron skip mask hi 0x10; AI 'opponent busy' (rv_ai g_ai_opp->flags_hi & 0x10). No Mercy flags80 0x01 Busy."
+basis = "wrestler_set_state / _now / wrestler_pair_set_state_move ('| 0x10'); wrestler_tick active window; wrestler_update (match_play_stopped, flags_lo 0x10); ~50 |= 0x10 sites (rv_down, rv_grapple, rv_stand '// busy' and others); hit_candidates excludes it (excl_hi 0x30 / 0x50 / 0x04000050), wrestlers_knock_off_apron skip mask hi 0x10; AI 'opponent busy' (rv_ai g_ai_opp->flags_hi & 0x10). No Mercy action_flags 0x01 Busy."
 
 [[enum.value]]
 name = "Aerial"
 value = 0x40
 desc = "Up on or diving off the turnbuckle: the perch steps (with AtCornerPost and HeadLook, |= 0x401040 / 0x400040) and the dive states 0x6B-0x6F throughout. Per frame."
-basis = "turnbuckle perch body steps 4 and 7 (rv_strike 'flags_hi 0x401040' / '0x400040', plus |= 0x40); the dive (rv_aerial 'flags_hi |= 0x40;  // diving'); hit_candidates kinds 1-21 exclude 0x50 (Busy | Aerial) as No Mercy excludes flags80 5. No Mercy flags80 0x04 Aerial."
+basis = "turnbuckle perch body steps 4 and 7 (rv_strike 'flags_hi 0x401040' / '0x400040', plus |= 0x40); the dive (rv_aerial 'flags_hi |= 0x40;  // diving'); hit_candidates kinds 1-21 exclude 0x50 (Busy | Aerial) as No Mercy excludes action_flags 5. No Mercy action_flags 0x04 Aerial."
 
 [[enum.value]]
 name = "CounterClockwise"
 value = 0x80
 desc = "Direction along the apron / round the ring is counter-clockwise (side - 1); wrestler_from_behind_flags also sets it when the angle to the other wrestler is negative."
-basis = "run_start clears it and sets it when side_input_check gives the counter-clockwise way ('// counter-clockwise'); the corner-walk / run states set and clear it the same way; wrestler_from_behind_flags; read by the corner-point table pick (rv_aerial), 4251 / 4252, 4241 / 4242 and 4239 / 4240 / 4243 / 4244 animation pairs, move 184 / 183. No Mercy flags8a 0x04 CounterClockwise."
+basis = "run_start clears it and sets it when side_input_check gives the counter-clockwise way ('// counter-clockwise'); the corner-walk / run states set and clear it the same way; wrestler_from_behind_flags; read by the corner-point table pick (rv_aerial), 4251 / 4252, 4241 / 4242 and 4239 / 4240 / 4243 / 4244 animation pairs, move 184 / 183. No Mercy pose_flags 0x04 CounterClockwise."
 
 [[enum.value]]
 name = "RunStrikeCamera"
 value = 0x100
 desc = "This wrestler's running attack (state 7) claimed the camera shot; one wrestler at a time; cleared on every state change."
-basis = "state_07_running_shoulder_block_body step 2 sets it when no slot has it and the opponent is near and in front; camera_state_class gives class 16 for state 7 with it; wrestler_set_state clears 0x108. No Mercy flags8c 0x10 RunStrikeCamera."
+basis = "state_07_running_shoulder_block_body step 2 sets it when no slot has it and the opponent is near and in front; camera_state_class gives class 16 for state 7 with it; wrestler_set_state clears 0x108. No Mercy misc_flags 0x10 RunStrikeCamera."
 
 [[enum.value]]
 name = "FromTaunt"
 value = 0x200
 desc = "The strike / grapple attempt was started from the Taunt state: the current animation plays out (sliding) before walking / turning."
-basis = "input_a and input_b clear it and set it when state == Taunt (0x17); the grapple-attempt step tests it ('the taunt slide (No Mercy's flags8a FromTaunt)') and the strike step, clearing it when the animation ends. No Mercy flags8a 0x80 FromTaunt."
+basis = "input_a and input_b clear it and set it when state == Taunt (0x17); the grapple-attempt step tests it ('the taunt slide (No Mercy's pose_flags FromTaunt)') and the strike step, clearing it when the animation ends. No Mercy pose_flags 0x80 FromTaunt."
 
 [[enum.value]]
 name = "DamageExchanged"
 value = 0x400
 desc = "A move's damage was applied with this wrestler on either side this frame. Per frame."
-basis = "apply_damage sets it on attacker and defender (rv_strike 'att->flags_hi |= 0x400; d->flags_hi |= 0x400'); hud_spirit_value returns it; cleared by the per-frame mask. No Mercy flags_ee 0x10 DamageExchanged (rv_hud comment pairs them)."
+basis = "apply_damage sets it on attacker and defender (rv_strike 'att->flags_hi |= 0x400; d->flags_hi |= 0x400'); hud_spirit_value returns it; cleared by the per-frame mask. No Mercy meter_flags 0x10 DamageExchanged (rv_hud comment pairs them)."
 
 [[enum.value]]
 name = "Airborne"
 value = 0x800
 desc = "In the air during a dive (between the takeoff and anim_player +9): left out of wrestler_dist_list's contact list. Per frame."
-basis = "aerial_step sets it ('flags_hi 0x800 set (in flight)') and clears it from anim_player[9]; the apron / floor dive states 0x67 and 0x63 set and clear it the same way; strike corner rebound sets it for animation 6223; wrestler_dist_list skips any wrestler with it. No Mercy flags8a 0x40 Airborne (move_step_collide skips airborne wrestlers)."
+basis = "aerial_step sets it ('flags_hi 0x800 set (in flight)') and clears it from anim_player[9]; the apron / floor dive states 0x67 and 0x63 set and clear it the same way; strike corner rebound sets it for animation 6223; wrestler_dist_list skips any wrestler with it. No Mercy pose_flags 0x40 Airborne (move_step_collide skips airborne wrestlers)."
 
 [[enum.value]]
 name = "HeadLook"
 value = 0x1000
 desc = "Head-look lean toward the opponent is active this frame. Per frame."
-basis = "head_look_update returns 0 without it (rv_anim 'No Mercy's flags8a HeadLook'); set by state_01_standing stand, strike steps and the perch ('// head look'); cleared by the per-frame mask. No Mercy flags8a 0x100 HeadLook."
+basis = "head_look_update returns 0 without it (rv_anim 'No Mercy's pose_flags HeadLook'); set by state_01_standing stand, strike steps and the perch ('// head look'); cleared by the per-frame mask. No Mercy pose_flags 0x100 HeadLook."
 
 [[enum.value]]
 name = "Holding"
 value = 0x2000
 desc = "The attacker side of a pin, hold, carry or rear hold; B at such a wrestler (not in a rear hold) breaks it up (0x25)."
-basis = "set every frame by state_38_pin_attacker, state_3C_ground_hold_attacker, state_74_carry_attacker and state_72_rear_hold_attacker (rear hold, with RearHold as 0x04002000); input_b's break-up target (0x2000 without 0x04000000), the run break-up (rv_run), AI tests of opp / partner_flags[0] & 0x2000 (rv_ai, rv_aerial); wrestler.md 'pinning, holding or carrying'. No Mercy flags80 0x40 Holding."
+basis = "set every frame by state_38_pin_attacker, state_3C_ground_hold_attacker, state_74_carry_attacker and state_72_rear_hold_attacker (rear hold, with RearHold as 0x04002000); input_b's break-up target (0x2000 without 0x04000000), the run break-up (rv_run), AI tests of opp / partner_flags[0] & 0x2000 (rv_ai, rv_aerial); wrestler.md 'pinning, holding or carrying'. No Mercy action_flags 0x40 Holding."
 
 [[enum.value]]
 name = "Held"
 value = 0x4000
 desc = "The defender side of a pin, hold, carry or rear hold."
-basis = "set every frame by state_39_pin_defender, state_3D_ground_hold_defender, state_75_carry_defender and state_73_rear_hold_defender (held from behind, with RearHold as 0x04004000); AI tests opp->flags_hi & 0x4000 and partner_flags[0] & 0x4000 (rv_ai). No Mercy flags80 0x80 Held."
+basis = "set every frame by state_39_pin_defender, state_3D_ground_hold_defender, state_75_carry_defender and state_73_rear_hold_defender (held from behind, with RearHold as 0x04004000); AI tests opp->flags_hi & 0x4000 and partner_flags[0] & 0x4000 (rv_ai). No Mercy action_flags 0x80 Held."
 
 [[enum.value]]
 name = "InHold"
 value = 0x6000
 desc = "Group: either side of a pin / hold / carry / rear hold. Tested whole far more often than either bit, on flags_hi and on partner_flags[0]."
-basis = "'& 0x6000' at ~19 sites: hit_candidates kind 20 need_hi 0x6000, grapple_attempt_resolve, the dive kind 11 marks (rv_aerial), strike / AI tests; partner_flags[0] & 0x6000 at 12 sites (may_stay_inside, tag entry checks, C-up step back, AI tag-in 'partner in a hold (No Mercy's InHold)'). No Mercy flags80 0xC0 InHold."
+basis = "'& 0x6000' at ~19 sites: hit_candidates kind 20 need_hi 0x6000, grapple_attempt_resolve, the dive kind 11 marks (rv_aerial), strike / AI tests; partner_flags[0] & 0x6000 at 12 sites (may_stay_inside, tag entry checks, C-up step back, AI tag-in 'partner in a hold (No Mercy's InHold)'). No Mercy action_flags 0xC0 InHold."
 
 [[enum.value]]
 name = "GiveUpArmed"
@@ -746,13 +746,13 @@ basis = "state_3D_ground_hold_defender_body: three setters (the input byte with 
 name = "HoldingWeapon"
 value = 0x10000
 desc = "Holding a weapon."
-basis = "weapon_pick_type sets it; object_hand_over moves 0x30000 to the taker; weapon release clears 0x30000; strike / run / ground-attack / object states pick weapon states or animations on it (rv_run 8 vs 7, rv_strike 0x24 vs 0x55, rv_object, anim_pick in rv_walk.cpp animation picks); wrestler.md / weapons.md. No Mercy flags_ef 0x01 HoldingWeapon."
+basis = "weapon_pick_type sets it; object_hand_over moves 0x30000 to the taker; weapon release clears 0x30000; strike / run / ground-attack / object states pick weapon states or animations on it (rv_run 8 vs 7, rv_strike 0x24 vs 0x55, rv_object, anim_pick in rv_walk.cpp animation picks); wrestler.md / weapons.md. No Mercy weapon_flags 0x01 HoldingWeapon."
 
 [[enum.value]]
 name = "OneHandedWeapon"
 value = 0x20000
 desc = "The held weapon is one of the one-handed types 0-5."
-basis = "weapon_pick_type sets it for types below 6; moved / cleared with HoldingWeapon (0x30000); picks one-handed vs two-handed swings (4108 / 4100, 4107 / 4099, 4134 / 4138, 4116 / 4115); weapons.md 'one-handed types 0-5'. No direct No Mercy bit (No Mercy keeps animation families in flags_ef)."
+basis = "weapon_pick_type sets it for types below 6; moved / cleared with HoldingWeapon (0x30000); picks one-handed vs two-handed swings (4108 / 4100, 4107 / 4099, 4134 / 4138, 4116 / 4115); weapons.md 'one-handed types 0-5'. No direct No Mercy bit (No Mercy keeps animation families in weapon_flags)."
 
 [[enum.value]]
 name = "MaskTorn"
@@ -782,13 +782,13 @@ basis = "tag_in sets it on the partner as legal moves over; may_stay_inside test
 name = "AtCornerPost"
 value = 0x400000
 desc = "At a corner post: perched on the turnbuckle (with Aerial) or the tag partner waiting at his apron corner. Per frame."
-basis = "the turnbuckle perch steps (|= 0x401040 / 0x400040) and the apron partner's step (rv_tag |= 0x400000, No Mercy state_95 step 3); a run into a wrestler with it or Busy (o->flags_hi & 0x00400010) does not knock both down, and wrestlers_knock_off_apron skips it (mask hi 0x00400010) as No Mercy tests location 0x800 or flags80 0x01. No Mercy location 0x800 AtCornerPost."
+basis = "the turnbuckle perch steps (|= 0x401040 / 0x400040) and the apron partner's step (rv_tag |= 0x400000, No Mercy state_95 step 3); a run into a wrestler with it or Busy (o->flags_hi & 0x00400010) does not knock both down, and wrestlers_knock_off_apron skips it (mask hi 0x00400010) as No Mercy tests location 0x800 or action_flags 0x01. No Mercy location 0x800 AtCornerPost."
 
 [[enum.value]]
 name = "SettleGetUp"
 value = 0x800000
 desc = "On SettleAfterAnimation (0x2B) a lying end pose goes to GetUp (0x43) instead of CrouchAfterGetUp (0x42)."
-basis = "set before wrestler_set_state_now(SettleAfterAnimation) in the pin / hold defender ends (state_39_pin_defender, state_3D_ground_hold_defender, rv_down, rv_strike); state_2B settle picks 67 / 66 by it and clears it (rv_run). No Mercy flags8a 0x10 SettleGetUp."
+basis = "set before wrestler_set_state_now(SettleAfterAnimation) in the pin / hold defender ends (state_39_pin_defender, state_3D_ground_hold_defender, rv_down, rv_strike); state_2B settle picks 67 / 66 by it and clears it (rv_run). No Mercy pose_flags 0x10 SettleGetUp."
 
 [[enum.value]]
 name = "StrikeFromA"
@@ -800,67 +800,67 @@ basis = "input_a sets it for flags_lo 0x09 before state 30 (Strike); input_a and
 name = "FromCrouch"
 value = 0x2000000
 desc = "The ground grapple was started straight from the get-up stance (state 0x42 step 3): the approach plays 3898 instead of 4025."
-basis = "state_42_crouch_after_get_up_body sets it on the ground grab (0x3A / 0x3B) and clears it first; the ground-grapple approach states pick 3898 / 4025 by it (rv_down, rv_strike); the other grab paths clear it. No Mercy flags8a 0x08 FromCrouch (set only in state_4E on the stir; 12173 instead of anim_pick)."
+basis = "state_42_crouch_after_get_up_body sets it on the ground grab (0x3A / 0x3B) and clears it first; the ground-grapple approach states pick 3898 / 4025 by it (rv_down, rv_strike); the other grab paths clear it. No Mercy pose_flags 0x08 FromCrouch (set only in state_4E on the stir; 12173 instead of anim_pick)."
 
 [[enum.value]]
 name = "RearHold"
 value = 0x4000000
 desc = "Set with Holding / Held by the rear-hold pair (state_72_rear_hold_attacker 0x04002000, state_73_rear_hold_defender 0x04004000). A wrestler in a hold is not grabbed or struck as a hold target unless it is set; hit_candidates kind 20 (break-up) excludes it. Per frame."
-basis = "state_72_rear_hold_attacker_body / state_73_rear_hold_defender_body; grapple_attempt_resolve ((hi & 0x6000) && !(hi & 0x04000000) -> no grapple); input_b / rv_run / rv_strike break-up targets need 0x2000 without it; hit_candidates kind 20 excl_hi 0x04000050. No Mercy flags80 0x200 RearHold."
+basis = "state_72_rear_hold_attacker_body / state_73_rear_hold_defender_body; grapple_attempt_resolve ((hi & 0x6000) && !(hi & 0x04000000) -> no grapple); input_b / rv_run / rv_strike break-up targets need 0x2000 without it; hit_candidates kind 20 excl_hi 0x04000050. No Mercy action_flags 0x200 RearHold."
 
 [[enum.value]]
 name = "ApronLine"
 value = 0x8000000
 desc = "On the apron line: bounds use the apron line position. Per frame."
-basis = "set by the grapple-attempt taunt slide and the apron stand step (rv_stand 'No Mercy's flags8a ApronLine'); keep_in_bounds / apron bounds read it (rv_bounds 'along the apron line'); rv_grapple and rv_stand test it; cleared by the per-frame mask. No Mercy flags8a 0x800 ApronLine."
+basis = "set by the grapple-attempt taunt slide and the apron stand step (rv_stand 'No Mercy's pose_flags ApronLine'); keep_in_bounds / apron bounds read it (rv_bounds 'along the apron line'); rv_grapple and rv_stand test it; cleared by the per-frame mask. No Mercy pose_flags 0x800 ApronLine."
 
 [[enum.value]]
 name = "HitFlash"
 value = 0x10000000
 desc = "The hit flash is running (A_HIT_FLASH_TIMER counting down after a health loss)."
-basis = "wrestler_add_health sets it with the 30-frame timer on a loss ('// hit flash'); hit_flash_tick clears it and sets it again while the timer is 0 or more; the taunt (move 190 / 189) and the AI stick push read it on the partner and the partner's opponent. No Mercy flags_ee 0x20 HitFlash."
+basis = "wrestler_add_health sets it with the 30-frame timer on a loss ('// hit flash'); hit_flash_tick clears it and sets it again while the timer is 0 or more; the taunt (move 190 / 189) and the AI stick push read it on the partner and the partner's opponent. No Mercy meter_flags 0x20 HitFlash."
 
 [[enum.value]]
 name = "ZHeld"
 value = 0x20000000
 desc = "Z is held on this slot's pad. Per frame."
-basis = "wrestler_update sets it when g_cur_buttons & 0x2000 ('// Z held'); cleared by the per-frame mask; no reader in the decompiled code. No Mercy flags8c 0x08 ZHeld, VPW2 ZHeld."
+basis = "wrestler_update sets it when g_cur_buttons & 0x2000 ('// Z held'); cleared by the per-frame mask; no reader in the decompiled code. No Mercy misc_flags 0x08 ZHeld, VPW2 ZHeld."
 
 [[enum.value]]
 name = "FavouriteMove"
 value = 0x40000000
 desc = "The current move's record has flag 0x8000 (the moves the CPU prefers)."
-basis = "wrestler_start_move sets / clears it from move & 0x8000 for moves below 239; the AI finisher chance x1.5 with it (rv_strike, rv_ai 'g_ai_self->flags_hi & 0x40000000'); match_record_fall takes 0x8007E2B4 from 0x800E39A4[slot] for a pin / submission / TKO winner with it. No Mercy flags8c 0x01 FavouriteMove (same move flag 0x8000, same x1.5)."
+basis = "wrestler_start_move sets / clears it from move & 0x8000 for moves below 239; the AI finisher chance x1.5 with it (rv_strike, rv_ai 'g_ai_self->flags_hi & 0x40000000'); match_record_fall takes 0x8007E2B4 from 0x800E39A4[slot] for a pin / submission / TKO winner with it. No Mercy misc_flags 0x01 FavouriteMove (same move flag 0x8000, same x1.5)."
 
 [[enum]]
 namespace = "flags_lo"
 kind = "bits"
 type = "u32"
-desc = "Wrestler.flags_lo (+0x24, u32; World Tour +0x1C): the low flag word. It holds what No Mercy spreads over flags_e9 (role: ally, run-in, CPU, legal), location (ring / apron / floor), end_flags (Out / OutSettled / WonFall and the TKO / submission / over-the-top fall requests), flags_f1 (entrant / fresh run-in), flags_ee (spirit mode), flags_f0 (reversal state), flags8a (FaceDown, PinCount, FromBehind), flags80 (Running, Down) and flags88 (RunAgain / Updated / PairLeader). match_load zeroes it; wrestler_reset keeps only 0x204 for a run-in and ORs 0x1 / 0x8 from the header traits; wrestler_update clears 0x10500000 every frame (flags_lo &= 0xEFAFFFFF: RunAgain, Down, Running) after copying the partner's flags_hi / flags_lo into partner_flags[0] / [1]. Wrestler.partner_flags[1] (+0x35C) is that plain copy of the partner's flags_lo (wrestler_update in rv_wrestler.cpp) and uses this namespace; no code in games/revenge/src reads partner_flags[1] (only partner_flags[0] & 0x6000). Many tests are 64-bit pairs (flags_hi:flags_lo) whose high-word mask is 0. Bit 0x80000000 is never set or tested."
+desc = "Wrestler.flags_lo (+0x24, u32; World Tour +0x1C): the low flag word. It holds what No Mercy spreads over role_flags (role: ally, run-in, CPU, legal), location (ring / apron / floor), end_flags (Out / OutSettled / WonFall and the TKO / submission / over-the-top fall requests), entrant_flags (entrant / fresh run-in), meter_flags (spirit mode), reversal_flags (reversal state), pose_flags (FaceDown, PinCount, FromBehind), action_flags (Running, Down) and update_flags (RunAgain / Updated / PairLeader). match_load zeroes it; wrestler_reset keeps only 0x204 for a run-in and ORs 0x1 / 0x8 from the header traits; wrestler_update clears 0x10500000 every frame (flags_lo &= 0xEFAFFFFF: RunAgain, Down, Running) after copying the partner's flags_hi / flags_lo into partner_flags[0] / [1]. Wrestler.partner_flags[1] (+0x35C) is that plain copy of the partner's flags_lo (wrestler_update in rv_wrestler.cpp) and uses this namespace; no code in games/revenge/src reads partner_flags[1] (only partner_flags[0] & 0x6000). Many tests are 64-bit pairs (flags_hi:flags_lo) whose high-word mask is 0. Bit 0x80000000 is never set or tested."
 
 [[enum.value]]
 name = "RingsideAlly"
 value = 0x1
 desc = "A ringside-ally character: in singles starts on the floor at its table spot (0x800E3A50) with partner = slot & 1 instead of fighting; the CPU follows its partner (ai_choose_mode's 0x01 branch, the taunt beside it); spirit tops out at 99 (never Special); no corner climb taunt, no 3897 crawl. Set per character by wrestler_reset from header trait attrs +0x38 bit 0x200 (the high word of the 64-bit trait), not by slot role as in No Mercy."
-basis = "rv_frame.cpp wrestler_reset (|= 0x1 from attrs+0x38 0x200); match_init_wrestlers in rv_frame.cpp (singles: ringside ally on the floor); wrestler_add_spirit in rv_strike.cpp (spirit 99); ai_choose_mode in rv_ai.cpp, ai_decide_ring_simple in rv_ai.cpp (ally AI); state_17_taunt and input_climb_turnbuckle in rv_stand.cpp, run_step in rv_run.cpp, anim_pick in rv_walk.cpp, state_43_get_up_body in rv_down.cpp; illegal_check (rv_stand.cpp). No Mercy flags_e9 RingsideAlly (0x01); the 0x09 tests stand where No Mercy tests flags_e9 0x01 (dive_counter in rv_aerial.cpp, ground_grapple_defend in rv_down.cpp comments)."
+basis = "rv_frame.cpp wrestler_reset (|= 0x1 from attrs+0x38 0x200); match_init_wrestlers in rv_frame.cpp (singles: ringside ally on the floor); wrestler_add_spirit in rv_strike.cpp (spirit 99); ai_choose_mode in rv_ai.cpp, ai_decide_ring_simple in rv_ai.cpp (ally AI); state_17_taunt and input_climb_turnbuckle in rv_stand.cpp, run_step in rv_run.cpp, anim_pick in rv_walk.cpp, state_43_get_up_body in rv_down.cpp; illegal_check (rv_stand.cpp). No Mercy role_flags RingsideAlly (0x01); the 0x09 tests stand where No Mercy tests role_flags 0x01 (dive_counter in rv_aerial.cpp, ground_grapple_defend in rv_down.cpp comments)."
 
 [[enum.value]]
 name = "RunIn"
 value = 0x2
 desc = "Run-in wrestler: a singles slot filled by match_fill_empty_slots (|= 0x22) that waits out of the match (roster word -1, on the floor at z 1500) until run_in_check brings it in; its AI picks the opponent across (run-in part of ai_choose_mode); the Z toggle and illegal_check treat it specially."
-basis = "match_fill_empty_slots in rv_match.cpp (|= 0x22), match_init_wrestlers in rv_frame.cpp (held back in singles), run_in_try in rv_frame.cpp (the run-in try needs it), ai_choose_mode in rv_ai.cpp, illegal_check (rv_stand.cpp), rv_tag.cpp. No Mercy flags_e9 RunIn (0x02); VPW2 flags_e9 RunIn."
+basis = "match_fill_empty_slots in rv_match.cpp (|= 0x22), match_init_wrestlers in rv_frame.cpp (held back in singles), run_in_try in rv_frame.cpp (the run-in try needs it), ai_choose_mode in rv_ai.cpp, illegal_check (rv_stand.cpp), rv_tag.cpp. No Mercy role_flags RunIn (0x02); VPW2 role_flags RunIn."
 
 [[enum.value]]
 name = "Spare"
 value = 0x3
 desc = "Group: RingsideAlly or RunIn, a wrestler who is not one of the bout's regular fighters; tested whole for the singles Z control toggle and the may-act / run exits beside illegal_check."
-basis = "'& 0x3' at wrestler_tick in rv_wrestler.cpp, state_01_standing in rv_stand.cpp, state_60_drop_down_body in rv_run.cpp, may_leave_ring in rv_run.cpp, cover_try in rv_strike.cpp. No No Mercy group (it tests flags_e9 bits singly)."
+basis = "'& 0x3' at wrestler_tick in rv_wrestler.cpp, state_01_standing in rv_stand.cpp, state_60_drop_down_body in rv_run.cpp, may_leave_ring in rv_run.cpp, cover_try in rv_strike.cpp. No No Mercy group (it tests role_flags bits singly)."
 
 [[enum.value]]
 name = "CpuControlled"
 value = 0x4
 desc = "Driven by the AI (ai_update writes its inputs); pressing Z toggles it (singles only for Spare wrestlers, tag never, battle royal always); set by match_init_wrestlers from the type table 0x800E39A8 and for a tag teammate sharing its partner's pad; a singles run-in gets it on entry (0x80024); picks the column of the fall tallies."
-basis = "match_init_wrestlers in rv_frame.cpp, wrestlers_update_all and wrestler_tick in rv_wrestler.cpp, state_8F_run_in_body in rv_tag.cpp, result_stats_record and match_events in rv_frame.cpp; wrestler.md (setting it on P1 hands the wrestler to the AI). No Mercy flags_e9 CpuControlled (0x08); VPW2 flags_e9 CpuControlled (0x04)."
+basis = "match_init_wrestlers in rv_frame.cpp, wrestlers_update_all and wrestler_tick in rv_wrestler.cpp, state_8F_run_in_body in rv_tag.cpp, result_stats_record and match_events in rv_frame.cpp; wrestler.md (setting it on P1 hands the wrestler to the AI). No Mercy role_flags CpuControlled (0x08); VPW2 role_flags CpuControlled (0x04)."
 
 [[enum.value]]
 name = "NonWrestler"
@@ -872,55 +872,55 @@ basis = "rv_frame.cpp wrestler_reset (|= 0x8 from attrs+0x3C 0x2); apply_damage 
 name = "Noncombatant"
 value = 0x9
 desc = "Group: RingsideAlly or NonWrestler. Tested whole: such a wrestler makes no reversal rolls (lock-up, strike combo, whip, ground), cannot catch a diver, gets no strike-timing combos, starts the drag without input, skips the grapple-evade / floor-grapple and some attacker paths."
-basis = "'& 0x9' at about 30 sites: dive_counter in rv_aerial.cpp, state_33_pick_up_downed_opponent_defender_body, state_3A_ground_grapple_attacker_body and ground_grapple_defend in rv_down.cpp, grapple_attempt_resolve, grapple_defender_input and grapple_start_pair in rv_grapple.cpp, strike_combo_counter, strike_combo_reversal and strike_counter_check in rv_strike.cpp, state_75_carry_defender_body in rv_grapple.cpp, ground_grapple_start, state_42_crouch_after_get_up_body and state_43_get_up_body in rv_down.cpp, state_04_running_rope_rebound and whip_run_inputs in rv_run.cpp, input_l in rv_stand.cpp, timed_press_check in rv_strike.cpp, move_stat_count and lockup_input in rv_grapple.cpp, strike_land in rv_strike.cpp, input_a and input_stir in rv_stand.cpp. These stand where No Mercy tests flags_e9 RingsideAlly."
+basis = "'& 0x9' at about 30 sites: dive_counter in rv_aerial.cpp, state_33_pick_up_downed_opponent_defender_body, state_3A_ground_grapple_attacker_body and ground_grapple_defend in rv_down.cpp, grapple_attempt_resolve, grapple_defender_input and grapple_start_pair in rv_grapple.cpp, strike_combo_counter, strike_combo_reversal and strike_counter_check in rv_strike.cpp, state_75_carry_defender_body in rv_grapple.cpp, ground_grapple_start, state_42_crouch_after_get_up_body and state_43_get_up_body in rv_down.cpp, state_04_running_rope_rebound and whip_run_inputs in rv_run.cpp, input_l in rv_stand.cpp, timed_press_check in rv_strike.cpp, move_stat_count and lockup_input in rv_grapple.cpp, strike_land in rv_strike.cpp, input_a and input_stir in rv_stand.cpp. These stand where No Mercy tests role_flags RingsideAlly."
 
 [[enum.value]]
 name = "NextEntrantPending"
 value = 0x10
 desc = "Battle royal: eliminated with another entrant still to come into this slot (match_record_fall via br_next_entrant); wrestler_update then sets flags_hi 0x10 (busy) every frame, the stand state takes no input, state_2C_lying_down skips the roll for the dazed get-up and the count of the time down; the run-in body clears it when the new entrant arrives."
-basis = "match_record_fall in rv_frame.cpp (set), wrestler_update in rv_wrestler.cpp, state_01_standing in rv_stand.cpp, state_2C_lying_down in rv_down.cpp, match_play_stopped in rv_wrestler.cpp, run_in_check in rv_frame.cpp; matches.md (lo 0x10 = waiting for the next entrant). No Mercy flags_f1 NextEntrantPending (0x01); VPW2 flags_f1 same."
+basis = "match_record_fall in rv_frame.cpp (set), wrestler_update in rv_wrestler.cpp, state_01_standing in rv_stand.cpp, state_2C_lying_down in rv_down.cpp, match_play_stopped in rv_wrestler.cpp, run_in_check in rv_frame.cpp; matches.md (lo 0x10 = waiting for the next entrant). No Mercy entrant_flags NextEntrantPending (0x01); VPW2 entrant_flags same."
 
 [[enum.value]]
 name = "FreshRunIn"
 value = 0x20
 desc = "A fresh run-in not yet hurt: set with RunIn by match_fill_empty_slots (0x22) and on a singles run-in's entry; run_in_fresh_clear drops it once health_max is below 248. illegal_check counts it as in play; the run-in AI picks the far opponent with it."
-basis = "match_fill_empty_slots in rv_match.cpp, state_8F_run_in_body in rv_tag.cpp, rv_wrestler.cpp (run_in_fresh_clear), illegal_check in rv_stand.cpp, ai_choose_mode in rv_ai.cpp. No Mercy flags_f1 FreshRunIn (0x02); VPW2 flags_f1 FreshRunIn."
+basis = "match_fill_empty_slots in rv_match.cpp, state_8F_run_in_body in rv_tag.cpp, rv_wrestler.cpp (run_in_fresh_clear), illegal_check in rv_stand.cpp, ai_choose_mode in rv_ai.cpp. No Mercy entrant_flags FreshRunIn (0x02); VPW2 entrant_flags FreshRunIn."
 
 [[enum.value]]
 name = "InRing"
 value = 0x40
 desc = "In the ring."
-basis = "Place writes under ~0x1C0 (anim_end_height in rv_run.cpp), match_init 0x240, ring entry |= 0x40 (dive_aim in rv_aerial.cpp, state_61_climb_onto_body in rv_stand.cpp); wrestler.md / states.md. No Mercy location InRing (0x01); VPW2 flags5c InRing (0x08)."
+basis = "Place writes under ~0x1C0 (anim_end_height in rv_run.cpp), match_init 0x240, ring entry |= 0x40 (dive_aim in rv_aerial.cpp, state_61_climb_onto_body in rv_stand.cpp); wrestler.md / states.md. No Mercy location InRing (0x01); VPW2 place_action_flags InRing (0x08)."
 
 [[enum.value]]
 name = "OnApron"
 value = 0x80
 desc = "On the apron."
-basis = "match_init_wrestlers (tag, odd slots |= 0x80; apron wrestlers face by the side table), place writes (anim_end_height and state_86_run_off_or_onto_edge_body in rv_run.cpp, state_61_climb_onto_body in rv_stand.cpp), apron tests (grapple_start_pair in rv_grapple.cpp). No Mercy location OnApron (0x02); VPW2 flags5c OnApron (0x10)."
+basis = "match_init_wrestlers (tag, odd slots |= 0x80; apron wrestlers face by the side table), place writes (anim_end_height and state_86_run_off_or_onto_edge_body in rv_run.cpp, state_61_climb_onto_body in rv_stand.cpp), apron tests (grapple_start_pair in rv_grapple.cpp). No Mercy location OnApron (0x02); VPW2 place_action_flags OnApron (0x10)."
 
 [[enum.value]]
 name = "OnFloor"
 value = 0x100
 desc = "On the floor outside the ring."
-basis = "Place writes (anim_end_height in rv_run.cpp, dive_aim in rv_aerial.cpp, state_62_knocked_over_top_rope_body in rv_down.cpp), singles run-in / ally start |= 0x100 (match_init_wrestlers in rv_frame.cpp), count-out and rope-break tests (state_2C_lying_down in rv_down.cpp, state_3D_ground_hold_defender_body in rv_hold.cpp). No Mercy location OnFloor (0x04); VPW2 flags5c OnFloor (0x20)."
+basis = "Place writes (anim_end_height in rv_run.cpp, dive_aim in rv_aerial.cpp, state_62_knocked_over_top_rope_body in rv_down.cpp), singles run-in / ally start |= 0x100 (match_init_wrestlers in rv_frame.cpp), count-out and rope-break tests (state_2C_lying_down in rv_down.cpp, state_3D_ground_hold_defender_body in rv_hold.cpp). No Mercy location OnFloor (0x04); VPW2 place_action_flags OnFloor (0x20)."
 
 [[enum.value]]
 name = "AnyPlace"
 value = 0x1C0
 desc = "Group: all three place bits. Cleared whole before a new place is set (flags_lo & ~0x1C0) and used whole as the same-place filter (self & opponent & 0x1C0, wrestler_dist_list's filter). Brief two-place writes 0x180 (apron and floor) and 0xC0 (apron and ring) exist; 0xC0 / 0x140 are also tested as 'ring or apron' / 'ring or floor', not named."
-basis = "state_8F_run_in_body in rv_tag.cpp, anim_end_height in rv_run.cpp (&~0x1C0), ai_choose_mode in rv_ai.cpp, wrestler_push_apart in rv_bounds.cpp; 0x180 at rv_aerial.cpp, state_86_run_off_or_onto_edge_body in rv_run.cpp; 0xC0 at state_8F_run_in_body in rv_tag.cpp, state_86_run_off_or_onto_edge_body in rv_run.cpp. No Mercy location AnyPlace (0x7FF); VPW2 flags5c AnyPlace (0x78)."
+basis = "state_8F_run_in_body in rv_tag.cpp, anim_end_height in rv_run.cpp (&~0x1C0), ai_choose_mode in rv_ai.cpp, wrestler_push_apart in rv_bounds.cpp; 0x180 at rv_aerial.cpp, state_86_run_off_or_onto_edge_body in rv_run.cpp; 0xC0 at state_8F_run_in_body in rv_tag.cpp, state_86_run_off_or_onto_edge_body in rv_run.cpp. No Mercy location AnyPlace (0x7FF); VPW2 place_action_flags AnyPlace (0x78)."
 
 [[enum.value]]
 name = "Legal"
 value = 0x200
 desc = "In play: the legal man of a tag team, every fighter of a singles bout and everyone in a battle royal; counted for pins (both legal: PinCount, the count HUD), count-outs, the tag timer; a legal man gets weapon_pick_type(w, 6) at the start; a recorded loser loses it, unless a battle royal has another entrant for the slot."
-basis = "match_init_wrestlers |= 0x240 (rv_frame.cpp), match_record_fall in rv_frame.cpp (cleared), tag_rules_check in rv_wrestler.cpp, state_39_pin_defender_body in rv_down.cpp, state_3D_ground_hold_defender_body in rv_hold.cpp, illegal_check; matches.md tag log (legal men 0x20000244, partners 0x20000084). No Mercy flags_e9 Legal (0x10); VPW2 flags_e9 Legal (0x08); World Tour LEGAL."
+basis = "match_init_wrestlers |= 0x240 (rv_frame.cpp), match_record_fall in rv_frame.cpp (cleared), tag_rules_check in rv_wrestler.cpp, state_39_pin_defender_body in rv_down.cpp, state_3D_ground_hold_defender_body in rv_hold.cpp, illegal_check; matches.md tag log (legal men 0x20000244, partners 0x20000084). No Mercy role_flags Legal (0x10); VPW2 role_flags Legal (0x08); World Tour LEGAL."
 
 [[enum.value]]
 name = "PinCount"
 value = 0x400
 desc = "Being pinned in a pin the referee counts: set by the pin defender's step 0 when both wrestlers are Legal, cleared at the pin's end; referee_count_tick counts while the pinned slot has it."
-basis = "state_39_pin_defender_body in rv_down.cpp (set), 887 (cleared), referee_count_tick in rv_frame.cpp (referee count); decomp_log (No Mercy flags8a 0x400). No Mercy flags8a PinCount (0x400); VPW2 flags8a PinCount."
+basis = "state_39_pin_defender_body in rv_down.cpp (set), 887 (cleared), referee_count_tick in rv_frame.cpp (referee count); decomp_log (No Mercy pose_flags 0x400). No Mercy pose_flags PinCount (0x400); VPW2 pose_flags PinCount."
 
 [[enum.value]]
 name = "OverTheTop"
@@ -962,121 +962,121 @@ basis = "state_2C_lying_down in rv_down.cpp, state_01_standing in rv_stand.cpp (
 name = "SpiritEmpty"
 value = 0x20000
 desc = "Spirit hit 0: the empty-meter mode (300-frame timer 0x800EB4A0, spirit 50 after); the HUD shows 0 instead of 1."
-basis = "rv_strike.cpp (wrestler_add_spirit |= 0x20000), spirit_update in rv_wrestler.cpp (timer, &= 0xFFFDFFFF), hud_spirit_value in rv_hud.cpp. No Mercy flags_ee SpiritEmpty (0x01); VPW2 flags_ee SpiritEmpty."
+basis = "rv_strike.cpp (wrestler_add_spirit |= 0x20000), spirit_update in rv_wrestler.cpp (timer, &= 0xFFFDFFFF), hud_spirit_value in rv_hud.cpp. No Mercy meter_flags SpiritEmpty (0x01); VPW2 meter_flags SpiritEmpty."
 
 [[enum.value]]
 name = "Special"
 value = 0x40000
 desc = "Spirit reached 100: SPECIAL, 600 frames (timer 0x800EB4A8) to taunt into FinisherMode (spirit 70 after); the CPU goes to the taunt mode 34; the perch taunt turns it into FinisherMode."
-basis = "wrestler_add_spirit in rv_strike.cpp (set), spirit_update in rv_wrestler.cpp (timer, clear), 2446 (AI mode 34), 10366 (perch taunt: & 0xFFFBFFFF | 0x80000), 5778. No Mercy flags_ee Special (0x02); VPW2 flags_ee Special."
+basis = "wrestler_add_spirit in rv_strike.cpp (set), spirit_update in rv_wrestler.cpp (timer, clear), 2446 (AI mode 34), 10366 (perch taunt: & 0xFFFBFFFF | 0x80000), 5778. No Mercy meter_flags Special (0x02); VPW2 meter_flags Special."
 
 [[enum.value]]
 name = "FinisherMode"
 value = 0x80000
 desc = "Finisher mode from the SPECIAL taunt (600 frames, spirit 50 after): the HUD meter reads 100, attacks do x1.2 damage, finisher / special-move and reversal-roll gates test it; a singles run-in enters with it."
-basis = "state_0A_turnbuckle_perch_body in rv_aerial.cpp (set from Special), 5742-5750 (timer, &= 0xFFF7FFFF), apply_damage in rv_strike.cpp (x1.2), hud_spirit_value in rv_hud.cpp, strike_combo_reversal in rv_strike.cpp, state_8F_run_in_body in rv_tag.cpp, ai_mode_9_meet_runner in rv_ai.cpp. No Mercy flags_ee FinisherMode (0x04; x1.2 in apply_damage); VPW2 flags_ee FinisherMode."
+basis = "state_0A_turnbuckle_perch_body in rv_aerial.cpp (set from Special), 5742-5750 (timer, &= 0xFFF7FFFF), apply_damage in rv_strike.cpp (x1.2), hud_spirit_value in rv_hud.cpp, strike_combo_reversal in rv_strike.cpp, state_8F_run_in_body in rv_tag.cpp, ai_mode_9_meet_runner in rv_ai.cpp. No Mercy meter_flags FinisherMode (0x04; x1.2 in apply_damage); VPW2 meter_flags FinisherMode."
 
 [[enum.value]]
 name = "SpiritMode"
 value = 0xE0000
 desc = "Group: SpiritEmpty, Special or FinisherMode, the fixed-spirit modes; wrestler_add_spirit and spirit_update change nothing while any is set."
-basis = "'& 0xE0000' at wrestler_add_spirit in rv_strike.cpp and spirit_update in rv_wrestler.cpp. No Mercy has no group name for flags_ee & 7."
+basis = "'& 0xE0000' at wrestler_add_spirit in rv_strike.cpp and spirit_update in rv_wrestler.cpp. No Mercy has no group name for meter_flags & 7."
 
 [[enum.value]]
 name = "Running"
 value = 0x100000
 desc = "Running: set every frame by the run and run-rebound states (and the turnbuckle state's start from the apron); cleared every frame by wrestler_update. Grabs and the run-at collision test the opponent's bit."
-basis = "state_04_running_rope_rebound in rv_run.cpp (|= 0x00100000 'running'), state_0A_turnbuckle_perch_body in rv_aerial.cpp, wrestler_update in rv_wrestler.cpp (&= 0xEFAFFFFF), grapple_attempt_start_anim and move_walk_target in rv_grapple.cpp. No Mercy flags80 Running (0x20, cleared every frame); VPW2 flags5c Running."
+basis = "state_04_running_rope_rebound in rv_run.cpp (|= 0x00100000 'running'), state_0A_turnbuckle_perch_body in rv_aerial.cpp, wrestler_update in rv_wrestler.cpp (&= 0xEFAFFFFF), grapple_attempt_start_anim and move_walk_target in rv_grapple.cpp. No Mercy action_flags Running (0x20, cleared every frame); VPW2 place_action_flags Running."
 
 [[enum.value]]
 name = "FaceDown"
 value = 0x200000
 desc = "Lying face down; clear = face up. pose_lying_set_flags sets it for even lying poses 7-32 and clears it for odd ones; picks the face-down lying / get-up / TKO animations."
-basis = "state_2B_settle_after_animation in rv_run.cpp (pose_lying_set_flags), state_18_corner_taunt in rv_counter.cpp, state_71_roll_out_of_ring in rv_run.cpp, state_2C_lying_down in rv_down.cpp, state_29_technical_knockout_stagger in rv_strike.cpp; decomp_log (No Mercy flags8a 0x01). No Mercy flags8a FaceDown (0x01); VPW2 flags8a FaceDown."
+basis = "state_2B_settle_after_animation in rv_run.cpp (pose_lying_set_flags), state_18_corner_taunt in rv_counter.cpp, state_71_roll_out_of_ring in rv_run.cpp, state_2C_lying_down in rv_down.cpp, state_29_technical_knockout_stagger in rv_strike.cpp; decomp_log (No Mercy pose_flags 0x01). No Mercy pose_flags FaceDown (0x01); VPW2 pose_flags FaceDown."
 
 [[enum.value]]
 name = "Down"
 value = 0x400000
 desc = "On the mat: set when an animation, busy or not, passes its 'ended' frame (wrestler_tick) and every frame by the down states; cleared every frame by wrestler_update. Down opponents are refused for grapples and draw the down-hit reactions."
-basis = "wrestler_tick in rv_wrestler.cpp (set at the animation end), state_2C_lying_down in rv_down.cpp, wrestler_update in rv_wrestler.cpp (cleared), dive_land_hit and state_6B_turnbuckle_dive_moves256_and257_body in rv_aerial.cpp, state_42_crouch_after_get_up_body in rv_down.cpp; decomp_log (No Mercy flags80 Down). No Mercy flags80 Down (0x08); VPW2 flags5c Down."
+basis = "wrestler_tick in rv_wrestler.cpp (set at the animation end), state_2C_lying_down in rv_down.cpp, wrestler_update in rv_wrestler.cpp (cleared), dive_land_hit and state_6B_turnbuckle_dive_moves256_and257_body in rv_aerial.cpp, state_42_crouch_after_get_up_body in rv_down.cpp; decomp_log (No Mercy action_flags Down). No Mercy action_flags Down (0x08); VPW2 place_action_flags Down."
 
 [[enum.value]]
 name = "ReversalPlayed"
 value = 0x800000
 desc = "The attacker switched to the reversal animation at the reversal frame (anim_player[16]) because the defender has MoveReversal: it takes the defender's move and becomes the move's defender; checked so it happens once."
-basis = "state_49_move_attacker in rv_grapple.cpp and 1101-1114 (set), 999 (the other side reads it). No Mercy flags_f0 ReversalPlayed (0x01); VPW2 flags_f0 ReversalPlayed."
+basis = "state_49_move_attacker in rv_grapple.cpp and 1101-1114 (set), 999 (the other side reads it). No Mercy reversal_flags ReversalPlayed (0x01); VPW2 reversal_flags ReversalPlayed."
 
 [[enum.value]]
 name = "MoveReversal"
 value = 0x1000000
 desc = "The defender reverses this move mid-way: strike_combo_reversal's chance_roll(kind 1) passed (the reversal move started in the attacker's slot), or grapple_reversal_start began a lock-up reversal; cleared when the move ends. On an apron runner: run_collide blocked the start-up, and state_03_running stops the run."
-basis = "strike_combo_reversal in rv_strike.cpp, grapple_reversal_start in rv_grapple.cpp, run_collide in rv_run.cpp and state_81_apron_partner_waiting_body in rv_tag.cpp (set); state_49_move_attacker, state_51_chain_move_attacker and state_4D_move_follow_up_walk_attacker_body in rv_grapple.cpp, state_03_running step 2 (tested); move_chain_check in rv_grapple.cpp, run_start, state_04_running_rope_rebound and state_8A_running_leap_over_downed_opponent in rv_run.cpp, state_1A_runner_hop_over in rv_run.cpp, state_8D_fetch_weapon_off_screen in rv_object.cpp, state_0C_irish_whip_runner_body in rv_grapple.cpp (cleared). No Mercy flags_f0 MoveReversal (0x02); VPW2 flags_f0 MoveReversal."
+basis = "strike_combo_reversal in rv_strike.cpp, grapple_reversal_start in rv_grapple.cpp, run_collide in rv_run.cpp and state_81_apron_partner_waiting_body in rv_tag.cpp (set); state_49_move_attacker, state_51_chain_move_attacker and state_4D_move_follow_up_walk_attacker_body in rv_grapple.cpp, state_03_running step 2 (tested); move_chain_check in rv_grapple.cpp, run_start, state_04_running_rope_rebound and state_8A_running_leap_over_downed_opponent in rv_run.cpp, state_1A_runner_hop_over in rv_run.cpp, state_8D_fetch_weapon_off_screen in rv_object.cpp, state_0C_irish_whip_runner_body in rv_grapple.cpp (cleared). No Mercy reversal_flags MoveReversal (0x02); VPW2 reversal_flags MoveReversal."
 
 [[enum.value]]
 name = "LockupReversal"
 value = 0x2000000
 desc = "The defender's lock-up reversal roll passed (grapple_defender_input, chance_roll kind 1); the lock-up then plays the reversal."
-basis = "grapple_defender_input in rv_grapple.cpp (set), 1235 (tested), state_0B_irish_whip_attacker_body in rv_grapple.cpp (cleared). No Mercy flags_f0 LockupReversal (0x04); VPW2 flags_f0 LockupReversal."
+basis = "grapple_defender_input in rv_grapple.cpp (set), 1235 (tested), state_0B_irish_whip_attacker_body in rv_grapple.cpp (cleared). No Mercy reversal_flags LockupReversal (0x04); VPW2 reversal_flags LockupReversal."
 
 [[enum.value]]
 name = "ReversalTried"
 value = 0x4000000
 desc = "The defender has had its one reversal try (lock-up or strike combo); set after any try, pass or fail."
-basis = "grapple_defender_input in rv_grapple.cpp, strike_combo_reversal in rv_strike.cpp. No Mercy flags_f0 ReversalTried (0x08); VPW2 flags_f0 ReversalTried."
+basis = "grapple_defender_input in rv_grapple.cpp, strike_combo_reversal in rv_strike.cpp. No Mercy reversal_flags ReversalTried (0x08); VPW2 reversal_flags ReversalTried."
 
 [[enum.value]]
 name = "ReversalState"
 value = 0x7800000
 desc = "Group: the four reversal bits, cleared whole (flags_lo &= 0xF87FFFFF) when a lock-up / move pair starts or ends."
-basis = "state_4C_strike_exchange_defender_body, state_45_lockup_attacker_body and state_46_lockup_defender_body in rv_grapple.cpp. No Mercy clears flags_f0's low nibble with 0xF0 / 0xF8 masks but names no group."
+basis = "state_4C_strike_exchange_defender_body, state_45_lockup_attacker_body and state_46_lockup_defender_body in rv_grapple.cpp. No Mercy clears reversal_flags's low nibble with 0xF0 / 0xF8 masks but names no group."
 
 [[enum.value]]
 name = "FromBehind"
 value = 0x8000000
 desc = "Hit from behind: relative_facing sets it (clearing it first) when the defender faces within 1024 of the strike's direction, its back to the attacker; wrestler_from_behind_flags, which has no caller, sets it by the angle to the other wrestler; picks the from-behind hit reactions, catches and dodges; copied to a carrier."
-basis = "relative_facing (0x800C4610) in rv_strike.cpp, dive_counter and dive_land_hit in rv_aerial.cpp, state_05_runner_bump in rv_run.cpp, state_4C_strike_exchange_defender_body in rv_grapple.cpp. No Mercy flags8a FromBehind (0x02, set by relative_facing); VPW2 flags8a FromBehind."
+basis = "relative_facing (0x800C4610) in rv_strike.cpp, dive_counter and dive_land_hit in rv_aerial.cpp, state_05_runner_bump in rv_run.cpp, state_4C_strike_exchange_defender_body in rv_grapple.cpp. No Mercy pose_flags FromBehind (0x02, set by relative_facing); VPW2 pose_flags FromBehind."
 
 [[enum.value]]
 name = "RunAgain"
 value = 0x10000000
 desc = "Run the new state (and the CPU's AI) again this frame: wrestler_set_state_now sets it, wrestler_set_state clears it, wrestler_update clears it every frame; wrestlers_update_all's pass 3 and the AI / state loops repeat while it is set."
-basis = "wrestler_set_state, wrestler_set_state_now, wrestlers_update_all and wrestler_tick in rv_wrestler.cpp, wrestler_update in rv_wrestler.cpp, ai_update in rv_ai.cpp, ai_set_mode_now in rv_ai.cpp; decomp_log line 252. No Mercy flags88 RunAgain (0x01); VPW2 flags88 RunAgain."
+basis = "wrestler_set_state, wrestler_set_state_now, wrestlers_update_all and wrestler_tick in rv_wrestler.cpp, wrestler_update in rv_wrestler.cpp, ai_update in rv_ai.cpp, ai_set_mode_now in rv_ai.cpp; decomp_log line 252. No Mercy update_flags RunAgain (0x01); VPW2 update_flags RunAgain."
 
 [[enum.value]]
 name = "Updated"
 value = 0x20000000
 desc = "Already updated this frame: wrestlers_update_all clears it on all four, sets it when a wrestler's frame is done and skips wrestlers that have it; a paired-move start sets it with PairLeader on the leader and alone on the others."
-basis = "wrestlers_update_all and wrestler_tick in rv_wrestler.cpp, double_team_grapple_start in rv_grapple.cpp, state_6B_turnbuckle_dive_moves256_and257_body in rv_aerial.cpp (0x60000000 / 0x20000000). No Mercy flags88 Updated (0x02); VPW2 flags88 Updated."
+basis = "wrestlers_update_all and wrestler_tick in rv_wrestler.cpp, double_team_grapple_start in rv_grapple.cpp, state_6B_turnbuckle_dive_moves256_and257_body in rv_aerial.cpp (0x60000000 / 0x20000000). No Mercy update_flags Updated (0x02); VPW2 update_flags Updated."
 
 [[enum.value]]
 name = "PairLeader"
 value = 0x40000000
 desc = "Leads a paired move: wrestlers_update_all's pass 1 updates it first, then its pair_slot / pair_slot2; cleared with pair_slot -1 when the move ends (wrestler_unpair done in place)."
-basis = "wrestlers_update_all in rv_wrestler.cpp, state_4A_move_defender, state_52_chain_move_defender, state_4C_strike_exchange_defender_body, state_75_carry_defender_body, state_46_lockup_defender_body, state_48_lockup_struggle_defender_body and state_4E_move_follow_up_defender_body in rv_grapple.cpp (set), state_32_pick_up_downed_opponent_attacker_body, state_30_flip_downed_opponent_attacker_body and state_3A_ground_grapple_attacker_body in rv_down.cpp (cleared); wrestler.md (grapple lead). No Mercy flags88 PairLeader (0x04); VPW2 flags88 PairLeader."
+basis = "wrestlers_update_all in rv_wrestler.cpp, state_4A_move_defender, state_52_chain_move_defender, state_4C_strike_exchange_defender_body, state_75_carry_defender_body, state_46_lockup_defender_body, state_48_lockup_struggle_defender_body and state_4E_move_follow_up_defender_body in rv_grapple.cpp (set), state_32_pick_up_downed_opponent_attacker_body, state_30_flip_downed_opponent_attacker_body and state_3A_ground_grapple_attacker_body in rv_down.cpp (cleared); wrestler.md (grapple lead). No Mercy update_flags PairLeader (0x04); VPW2 update_flags PairLeader."
 
 [[enum]]
-namespace = "flags78"
+namespace = "grapple_flags"
 kind = "bits"
 type = "u32"
-desc = "Wrestler.flags78 (+0x2C, u32; No Mercy +0x78): grapple and situation bits of the current grapple, set by the attempt (state_44_grapple_attempt_body), grapple_attempt_resolve and grapple_start_pair and copied to the defender; also the whip, double-team, floor-grapple, flyer-catch, lock-up-struggle and strike-combo kinds. No Mercy's bits from 0x04 up sit one place lower here (Strong is 0x02, not 0x04)."
+desc = "Wrestler.grapple_flags (+0x2C, u32; No Mercy +0x78): grapple and situation bits of the current grapple, set by the attempt (state_44_grapple_attempt_body), grapple_attempt_resolve and grapple_start_pair and copied to the defender; also the whip, double-team, floor-grapple, flyer-catch, lock-up-struggle and strike-combo kinds. No Mercy's bits from 0x04 up sit one place lower here (Strong is 0x02, not 0x04)."
 
 [[enum.value]]
 name = "FinisherMode"
 value = 0x1
 desc = "the grappler was in finisher mode (flags_lo 0x80000) when the attempt began"
-basis = "state_44_grapple_attempt step 1 (flags78 = 1 on flags_lo 0x80000), step 7 writes 0x40B; grapple_timer / strike_combo_input set FinisherCalled only with it (0x401 / 0x1); reach anim 0xE9E/0xE9F vs 0xE84/0xE85; strike combo 10 hits vs 6; the whip drops 0x1800000 with it against a non-finisher-mode opponent (state_0B_irish_whip_attacker step 0); No Mercy / VPW2 FinisherMode"
+basis = "state_44_grapple_attempt step 1 (grapple_flags = 1 on flags_lo 0x80000), step 7 writes 0x40B; grapple_timer / strike_combo_input set FinisherCalled only with it (0x401 / 0x1); reach anim 0xE9E/0xE9F vs 0xE84/0xE85; strike combo 10 hits vs 6; the whip drops 0x1800000 with it against a non-finisher-mode opponent (state_0B_irish_whip_attacker step 0); No Mercy / VPW2 FinisherMode"
 
 [[enum.value]]
 name = "Strong"
 value = 0x2
 desc = "strong grapple (A held 8 frames in the attempt)"
-basis = "state_44_grapple_attempt step 2 |= 2 after 8 held frames; strong anims 0x108E / 0xE85, grab moves 82 / 74, lock-up timer 90 vs 60 (move_chain_check), lockup_input tables and moves 125 / 129 / 100 / 105; grapple_reversal_start o->flags78 = 2; removed from the defender's copy (def->flags78 = att->flags78 & ~2); No Mercy Strong (0x04 there)"
+basis = "state_44_grapple_attempt step 2 |= 2 after 8 held frames; strong anims 0x108E / 0xE85, grab moves 82 / 74, lock-up timer 90 vs 60 (move_chain_check), lockup_input tables and moves 125 / 129 / 100 / 105; grapple_reversal_start o->grapple_flags = 2; removed from the defender's copy (def->grapple_flags = att->grapple_flags & ~2); No Mercy Strong (0x04 there)"
 
 [[enum.value]]
 name = "Grab"
 value = 0x4
 desc = "a grab of a running (whipped / rebounding) opponent rather than a reach"
-basis = "grapple_attempt_start_anim sets it with moves 70 / 74 / 78 / 82 / 86 on an opponent with flags_lo 0x100000 and flags86 0x420; grapple_attempt_resolve goes to the catch-runner pair 0x4F / 0x50 with it; hit_candidates kind 0 then needs a running target; strong-vs-strong refused with it; No Mercy Grab (0x08 there, set the same way on the runner grab)"
+basis = "grapple_attempt_start_anim sets it with moves 70 / 74 / 78 / 82 / 86 on an opponent with flags_lo 0x100000 and run_flags 0x420; grapple_attempt_resolve goes to the catch-runner pair 0x4F / 0x50 with it; hit_candidates kind 0 then needs a running target; strong-vs-strong refused with it; No Mercy Grab (0x08 there, set the same way on the runner grab)"
 
 [[enum.value]]
 name = "FromCrouch"
@@ -1196,7 +1196,7 @@ basis = "grapple_attempt_resolve sets it (defender in 0x44 step 2 under 3 held f
 name = "FinisherCalled"
 value = 0x200000
 desc = "the finisher / special was called (stick in finisher mode)"
-basis = "grapple_timer sets it on in_byte with 0x401 (or move_allowed 126 / 110); strike_combo_input on in_byte with FinisherMode; input_stick writes 0x200000 for the grab move 86; lockup_input moves 58 / 65 (0x200003), 126 / 130, 110; No Mercy FinisherCalled"
+basis = "grapple_timer sets it on stick_pushed with 0x401 (or move_allowed 126 / 110); strike_combo_input on stick_pushed with FinisherMode; input_stick writes 0x200000 for the grab move 86; lockup_input moves 58 / 65 (0x200003), 126 / 130, 110; No Mercy FinisherCalled"
 
 [[enum.value]]
 name = "ExchangeLastBlow"
@@ -1255,13 +1255,13 @@ basis = "strike_counter_check; state_58_strike_counter_attacker picks 160; follo
 [[enum.value]]
 name = "RunningStrike161"
 value = 0x8
-desc = "move 161, a running strike (state 7 with flags86 0x4), countered by 162"
+desc = "move 161, a running strike (state 7 with run_flags 0x4), countered by 162"
 basis = "strike_counter_check; state_58_strike_counter_attacker picks 162; follow-up 162; state_07_running_shoulder_block step 0 picks 161"
 
 [[enum.value]]
 name = "RunningStrike163"
 value = 0x10
-desc = "move 163, the running strike (state 7 without flags86 0x4), countered by 164"
+desc = "move 163, the running strike (state 7 without run_flags 0x4), countered by 164"
 basis = "strike_counter_check; state_58_strike_counter_attacker picks 164; follow-up 164; state_07_running_shoulder_block step 0"
 
 [[enum.value]]
@@ -1274,7 +1274,7 @@ basis = "strike_counter_check; state_58_strike_counter_attacker picks 166; follo
 name = "ApronStrike182"
 value = 0x40
 desc = "move 182, the apron strike down at an opponent on the floor (state 0x1C): countered by the grab from the floor"
-basis = "strike_counter_check: pair 121 / 122 (GrappleFromFloor) and flags78 0x02010000 (FloorToApron|CounterGrab); not in state_58_strike_counter_attacker's 0x1BE; state_1B_apron_strike_into_ring_body move 182 for state 28; counterpart of No Mercy / VPW2 Move219"
+basis = "strike_counter_check: pair 121 / 122 (GrappleFromFloor) and grapple_flags 0x02010000 (FloorToApron|CounterGrab); not in state_58_strike_counter_attacker's 0x1BE; state_1B_apron_strike_into_ring_body move 182 for state 28; counterpart of No Mercy / VPW2 Move219"
 
 [[enum.value]]
 name = "StrongStrike5"
@@ -1343,28 +1343,28 @@ desc = "group: the running weapon strikes 41 / 42"
 basis = "state_5A_weapon_take_away_attacker step 0 tests counter_bits & 0x6000 whole: move_stat_count 0x27 vs 0x26"
 
 [[enum]]
-namespace = "flags86"
+namespace = "run_flags"
 kind = "bits"
 type = "u16"
-desc = "Wrestler.flags86 (+0x28, u16; No Mercy +0x86): the run's kind and direction (set fresh by run_start, the whip set-up), whip / hop-over / reversal state and the run over the ring edge. Layout follows VPW2's (low two bits swapped against No Mercy, reversal bits one place up) and one more place up from 0x200: 0x200 is a hop-animation bit, RopeReversal is 0x400. No per-frame start-up turn bit (wrestler_update does not touch flags86)."
+desc = "Wrestler.run_flags (+0x28, u16; No Mercy +0x86): the run's kind and direction (set fresh by run_start, the whip set-up), whip / hop-over / reversal state and the run over the ring edge. Layout follows VPW2's (low two bits swapped against No Mercy, reversal bits one place up) and one more place up from 0x200: 0x200 is a hop-animation bit, RopeReversal is 0x400. No per-frame start-up turn bit (wrestler_update does not touch run_flags)."
 
 [[enum.value]]
 name = "Directed"
 value = 0x1
 desc = "The run's direction was given (d-pad side or corner at the start, every relaunch off the ropes, the weapon-fetch run); clear on the auto run at the opponent and on a whip."
-basis = "run_start (rv_run.cpp: |3 side, |9 corner; 645 = 4 at the opponent); rebound relaunch |= 3 (state_04_running_rope_rebound in rv_run.cpp); state_8D_fetch_weapon_off_screen (rv_object.cpp) |3. Tested: dive 218 vs 219 (state_63_running_move_off_the_side_body in rv_run.cpp), run_inputs (flags86 & 0x9) == 0x1 (rv_run.cpp), run_exit_check needs 0x01 (rv_run.cpp), AI reach choice (ai_mode_7_run_and_strike in rv_ai.cpp). VPW2 flags86::Directed 0x01 (No Mercy 0x02)"
+basis = "run_start (rv_run.cpp: |3 side, |9 corner; 645 = 4 at the opponent); rebound relaunch |= 3 (state_04_running_rope_rebound in rv_run.cpp); state_8D_fetch_weapon_off_screen (rv_object.cpp) |3. Tested: dive 218 vs 219 (state_63_running_move_off_the_side_body in rv_run.cpp), run_inputs (run_flags & 0x9) == 0x1 (rv_run.cpp), run_exit_check needs 0x01 (rv_run.cpp), AI reach choice (ai_mode_7_run_and_strike in rv_ai.cpp). VPW2 run_flags::Directed 0x01 (No Mercy 0x02)"
 
 [[enum.value]]
 name = "ToSide"
 value = 0x2
 desc = "The run heads for a side (the ropes); a corner whip clears it for ToCorner."
-basis = "run_start |3 for a side, |= 0x2 in the toward-opponent branch (rv_run.cpp), side branch on (flags86 & 0x2); whip set-up flags86 = 34 (0x22, state_0B_irish_whip_attacker_body in rv_grapple.cpp) and the odd-direction whip &0xFFFD | 8; run_start's (flags86 & 0x6) test (rv_run.cpp). VPW2 flags86::ToSide 0x02 (No Mercy 0x01)"
+basis = "run_start |3 for a side, |= 0x2 in the toward-opponent branch (rv_run.cpp), side branch on (run_flags & 0x2); whip set-up run_flags = 34 (0x22, state_0B_irish_whip_attacker_body in rv_grapple.cpp) and the odd-direction whip &0xFFFD | 8; run_start's (run_flags & 0x6) test (rv_run.cpp). VPW2 run_flags::ToSide 0x02 (No Mercy 0x01)"
 
 [[enum.value]]
 name = "AtOpponent"
 value = 0x4
 desc = "The run started with no d-pad, toward the opponent."
-basis = "run_start w->flags86 = 0x4 (rv_run.cpp) and its (flags86 & 0x4) branch; relaunch mask 0xFF5B clears it; run_step (flags86 & 0xE) == 0x4 (rv_run.cpp); running attack move 161 vs 163 (state_07_running_shoulder_block_body in rv_strike.cpp). No Mercy / VPW2 AtOpponent 0x04"
+basis = "run_start w->run_flags = 0x4 (rv_run.cpp) and its (run_flags & 0x4) branch; relaunch mask 0xFF5B clears it; run_step (run_flags & 0xE) == 0x4 (rv_run.cpp); running attack move 161 vs 163 (state_07_running_shoulder_block_body in rv_strike.cpp). No Mercy / VPW2 AtOpponent 0x04"
 
 [[enum.value]]
 name = "ToCorner"
@@ -1382,19 +1382,19 @@ basis = "run_start |= 0x10 on the floor with a diagonal d-pad (rv_run.cpp, 618 c
 name = "Whipped"
 value = 0x20
 desc = "Running because of an Irish whip (also set by the hop-over's 0x1A0)."
-basis = "whip set-up o->flags86 = 34 / 98 (state_0B_irish_whip_attacker_body in rv_grapple.cpp); state_1A_runner_hop_over |= 0x1A0 (rv_run.cpp); whip_run_inputs (rv_run.cpp), run_target_downed, run_inputs, rebound reversal and relaunch (0x420) == 0x20; AI situation (ai_situation in rv_ai.cpp); catch runner (input_l in rv_stand.cpp); 0x28 == 0x28 move 165 (state_07_running_shoulder_block_body in rv_strike.cpp). No Mercy / VPW2 Whipped 0x20"
+basis = "whip set-up o->run_flags = 34 / 98 (state_0B_irish_whip_attacker_body in rv_grapple.cpp); state_1A_runner_hop_over |= 0x1A0 (rv_run.cpp); whip_run_inputs (rv_run.cpp), run_target_downed, run_inputs, rebound reversal and relaunch (0x420) == 0x20; AI situation (ai_situation in rv_ai.cpp); catch runner (input_l in rv_stand.cpp); 0x28 == 0x28 move 165 (state_07_running_shoulder_block_body in rv_strike.cpp). No Mercy / VPW2 Whipped 0x20"
 
 [[enum.value]]
 name = "StrongWhip"
 value = 0x40
-desc = "The whip came from a strong hold (the whipper's flags78 0x02): the corner stumble-out, the strong catch moves."
-basis = "whip set-up flags86 = 98 (0x62) under the whipper's flags78 0x2 (state_0B_irish_whip_attacker_body in rv_grapple.cpp); corner slump stumble 3840 (state_14_slumped_in_corner in rv_run.cpp); runner catch move 82 / 78 vs 74 / 70 (grapple_attempt_start_anim in rv_grapple.cpp). No Mercy / VPW2 StrongWhip 0x40"
+desc = "The whip came from a strong hold (the whipper's grapple_flags 0x02): the corner stumble-out, the strong catch moves."
+basis = "whip set-up run_flags = 98 (0x62) under the whipper's grapple_flags 0x2 (state_0B_irish_whip_attacker_body in rv_grapple.cpp); corner slump stumble 3840 (state_14_slumped_in_corner in rv_run.cpp); runner catch move 82 / 78 vs 74 / 70 (grapple_attempt_start_anim in rv_grapple.cpp). No Mercy / VPW2 StrongWhip 0x40"
 
 [[enum.value]]
 name = "AfterHop"
 value = 0x80
 desc = "Set by the hop over a ducking wrestler (state 0x1A, with 0x1A0) and kept into the run until the rebound relaunch (or dropped at the hop's end when this slot's hop count is above 0): no rope reversal, treated like a whipped run at a corner, passes the ducker."
-basis = "Only setter state_1A_runner_hop_over |= 0x1A0 (rv_run.cpp), cleared 0xFC7F and 0xFF7F at the relaunch (state_04_running_rope_rebound in rv_run.cpp); tested rebound !(0x480), run_step corner (flags86 & 0xA0) (rv_run.cpp), run_collide (rv_run.cpp), state_11_run_into_wall in rv_run.cpp. No Mercy / VPW2 AfterHop 0x80"
+basis = "Only setter state_1A_runner_hop_over |= 0x1A0 (rv_run.cpp), cleared 0xFC7F and 0xFF7F at the relaunch (state_04_running_rope_rebound in rv_run.cpp); tested rebound !(0x480), run_step corner (run_flags & 0xA0) (rv_run.cpp), run_collide (rv_run.cpp), state_11_run_into_wall in rv_run.cpp. No Mercy / VPW2 AfterHop 0x80"
 
 [[enum.value]]
 name = "Hopping"
@@ -1406,19 +1406,19 @@ basis = "Set by state_1A_runner_hop_over with 0x1A0 (rv_run.cpp), cleared with 0
 name = "DuckKind2"
 value = 0x200
 desc = "The ducker's duck kind was 2 (animation 3662): the hop plays the base animation 10 (anim_pick) instead of 3697. Unreachable: state 0x19 maps a header byte of 2 to kind 0."
-basis = "state_19 sets the opponent's flags86 |= 0x200 when the slot's kind (0x800EB400) is 2 (rv_run.cpp); state_1A_runner_hop_over step 0 tests it (rv_run.cpp); cleared 0xFCFF / 0xFC7F at the hop's end. No No Mercy / VPW2 counterpart at this bit (their 0x200 is RopeReversal); named from what the code does"
+basis = "state_19 sets the opponent's run_flags |= 0x200 when the slot's kind (0x800EB400) is 2 (rv_run.cpp); state_1A_runner_hop_over step 0 tests it (rv_run.cpp); cleared 0xFCFF / 0xFC7F at the hop's end. No No Mercy / VPW2 counterpart at this bit (their 0x200 is RopeReversal); named from what the code does"
 
 [[enum.value]]
 name = "RopeReversal"
 value = 0x400
 desc = "The whipped runner reversed at the ropes with A (first 3 frames of the first rebound, chance_roll 3): the relaunch takes the normal run path, clearing Whipped."
-basis = "state_04_running_rope_rebound step 1 |= 0x400 for A after chance_roll(3) (rv_run.cpp); step 2 (flags86 & 0x420) == 0x20; grapple at a runner (o->flags86 & 0x420) (grapple_attempt_start_anim in rv_grapple.cpp, move_allowed in rv_grapple.cpp). No Mercy / VPW2 RopeReversal (0x200 there)"
+basis = "state_04_running_rope_rebound step 1 |= 0x400 for A after chance_roll(3) (rv_run.cpp); step 2 (run_flags & 0x420) == 0x20; grapple at a runner (o->run_flags & 0x420) (grapple_attempt_start_anim in rv_grapple.cpp, move_allowed in rv_grapple.cpp). No Mercy / VPW2 RopeReversal (0x200 there)"
 
 [[enum.value]]
 name = "CornerReversalTried"
 value = 0x800
 desc = "The whipped runner's whip-into-corner reversal try (A / B / L / R 75-175 from the corner point) was used and failed: no second try. A success sets only CornerTurnReversal / CornerStrikeReversal, not this bit."
-basis = "whip_run_inputs s0 = 2048, replaced by 4096 / 8192 when chance_roll(3) passes (asm 0x800B6074-0x800B60A8; whip_run_inputs in rv_run.cpp); refuses unless (flags86 & 0x888) == 0x8. VPW2 CornerReversalTried 0x400 (set on any try there); No Mercy keeps the try in state_counter 0x01"
+basis = "whip_run_inputs s0 = 2048, replaced by 4096 / 8192 when chance_roll(3) passes (asm 0x800B6074-0x800B60A8; whip_run_inputs in rv_run.cpp); refuses unless (run_flags & 0x888) == 0x8. VPW2 CornerReversalTried 0x400 (set on any try there); No Mercy keeps the try in scratch_flags 0x01"
 
 [[enum.value]]
 name = "CornerTurnReversal"
@@ -1442,19 +1442,19 @@ basis = "run_start |= 0x4000 (rv_run.cpp), also clearing the weapon flags (611 c
 name = "RunToApron"
 value = 0x8000
 desc = "The run over the ring edge (state 0x86) was started with button 0x08 near the ropes on the apron side, or from the floor at its apron side: the scripted slide onto the apron (pair_scripted_place, 3710 / 3713, flags_lo -> 0x80)."
-basis = "run_exit_check clears it first (&0x7FFF, rv_run.cpp) and sets it with button 8 in range; state_86_run_off_or_onto_edge step 0 / 1 take pair_scripted_place and anims 3710 / 3713 on it (rv_run.cpp). VPW2 flags86::RunToApron 0x4000 (C-down, pair_scripted_place)"
+basis = "run_exit_check clears it first (&0x7FFF, rv_run.cpp) and sets it with button 8 in range; state_86_run_off_or_onto_edge step 0 / 1 take pair_scripted_place and anims 3710 / 3713 on it (rv_run.cpp). VPW2 run_flags::RunToApron 0x4000 (C-down, pair_scripted_place)"
 
 [[enum]]
-namespace = "flags_ea"
+namespace = "dive_flags"
 kind = "bits"
 type = "u8"
-desc = "Wrestler.flags_ea (+0x34, u8; No Mercy +0xEA): the current dive's state; dive_aim zeroes it at the start of each dive. Bits 0x01-0x20 as No Mercy / VPW2; no Steered (0x40) or FromLadder (0x80) here."
+desc = "Wrestler.dive_flags (+0x34, u8; No Mercy +0xEA): the current dive's state; dive_aim zeroes it at the start of each dive. Bits 0x01-0x20 as No Mercy / VPW2; no Steered (0x40) or FromLadder (0x80) here."
 
 [[enum.value]]
 name = "ReachCut"
 value = 0x1
 desc = "The dive's distance was cut short to the move's reach."
-basis = "dive_aim: reach <= distance sets 0x01 (rv_aerial.cpp); wait_for_diver skips divers with it (rv_down.cpp); state 0x6D's pin follow-up requires it clear (state_6B_turnbuckle_dive_moves256_and257_body in rv_aerial.cpp). No Mercy / VPW2 flags_ea::ReachCut"
+basis = "dive_aim: reach <= distance sets 0x01 (rv_aerial.cpp); wait_for_diver skips divers with it (rv_down.cpp); state 0x6D's pin follow-up requires it clear (state_6B_turnbuckle_dive_moves256_and257_body in rv_aerial.cpp). No Mercy / VPW2 dive_flags::ReachCut"
 
 [[enum.value]]
 name = "DownedTargetDive"
@@ -1519,7 +1519,7 @@ basis = "move_aftermath_check |= 0x8 (rv_strike.cpp); state_29_technical_knockou
 [[enum.value]]
 name = "StayedIn"
 value = 0x10
-desc = "Struggles up instead of the stoppage: a won mash (state_counter 0x01, A / B / L / R, chance_roll 6), or set at the count's end on the floor without rule 0x1000000, when not legal (flags_lo 0x200 clear), or when match_play_stopped says so."
+desc = "Struggles up instead of the stoppage: a won mash (scratch_flags 0x01, A / B / L / R, chance_roll 6), or set at the count's end on the floor without rule 0x1000000, when not legal (flags_lo 0x200 clear), or when match_play_stopped says so."
 basis = "state_29_technical_knockout_stagger step 5 (rv_strike.cpp); rise test (tko_flags & 0xB0). VPW2 StayedIn 0x10 (same non-mash reasons); No Mercy StayedIn 0x10 (its non-mash reasons set NoFall)"
 
 [[enum.value]]
@@ -1531,14 +1531,14 @@ basis = "move_aftermath_check att->partner == d->slot -> 0x20 (rv_strike.cpp); s
 [[enum.value]]
 name = "StayInByChance"
 value = 0x40
-desc = "The attacker was in finisher mode (flags_lo 0x80000): the stay-in mash is allowed (state_counter 0x01) only when chance_check(500) passes."
+desc = "The attacker was in finisher mode (flags_lo 0x80000): the stay-in mash is allowed (scratch_flags 0x01) only when chance_check(500) passes."
 basis = "move_aftermath_check att->flags_lo & 0x80000 -> 0x40 (rv_strike.cpp); state_29_technical_knockout_stagger step 4 (rv_strike.cpp). VPW2 StayInByChance 0x40, No Mercy 0x20"
 
 [[enum.value]]
 name = "FromOutsider"
 value = 0x80
 desc = "The attacker is not in play (its flags_lo 0x200 clear): the stagger rises instead of stopping."
-basis = "move_aftermath_check !(att->flags_lo & 0x200) -> 0x80 (rv_strike.cpp); state_29_technical_knockout_stagger (tko & 0xB0). VPW2 FromOutsider 0x80 (flags_e9 0x08 there); one of No Mercy's NoFall reasons"
+basis = "move_aftermath_check !(att->flags_lo & 0x200) -> 0x80 (rv_strike.cpp); state_29_technical_knockout_stagger (tko & 0xB0). VPW2 FromOutsider 0x80 (role_flags 0x08 there); one of No Mercy's NoFall reasons"
 
 [[enum]]
 namespace = "frame_flags"
@@ -1699,7 +1699,7 @@ basis = "state_07_running_shoulder_block `bits = (move_num == 165) ? 16 : 8`; st
 [[enum.value]]
 name = "RunningAtWhippedOrSlumped"
 value = 0x10
-desc = "the running strike move 165 (state 0x07), picked at a whipped runner (flags_lo 0x100000 with flags86 0x28) or an opponent slumped in the corner (state 0x14); with CornerSlumped it gives CornerRunHit"
+desc = "the running strike move 165 (state 0x07), picked at a whipped runner (flags_lo 0x100000 with run_flags 0x28) or an opponent slumped in the corner (state 0x14); with CornerSlumped it gives CornerRunHit"
 basis = "state_07_running_shoulder_block_body move 165 -> strike_land(.., 16); strike_land `(hf & 0x2010) == 0x2010`. No Mercy strike_flags RunningAtWhippedOrSlumped (0x10, moves 200 / 202)"
 
 [[enum.value]]
@@ -1916,7 +1916,7 @@ basis = "state_38 step 1 `g_cur_opponent->state_flags |= 0x40`; state_39_pin_def
 name = "StickPushed"
 value = 0x100
 desc = "the ground-hold attacker is pushing the stick (input byte 0x800FAF78) this frame; while set the held wrestler's give-up checks and the first-damage give-up are skipped"
-basis = "state_3C_ground_hold_attacker_body `if (mem_s8(A_CUR_IN_BYTE) != 0) |= 0x100 else &= 0xFEFF`; state_3D_ground_hold_defender_body `!(o->state_flags & 0x100)` (rv_hold.cpp). VPW2 StickPushed"
+basis = "state_3C_ground_hold_attacker_body `if (mem_s8(A_CUR_STICK_PUSHED) != 0) |= 0x100 else &= 0xFEFF`; state_3D_ground_hold_defender_body `!(o->state_flags & 0x100)` (rv_hold.cpp). VPW2 StickPushed"
 
 [[enum.value]]
 name = "MaskTorn"

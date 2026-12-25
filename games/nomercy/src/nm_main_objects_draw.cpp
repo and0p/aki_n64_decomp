@@ -48,14 +48,12 @@ enum : u32 {
     A_R_COUNT = 0x80088F10,       // u8, 2 apart: frames drawn (bit 1 picks the display list)
     A_R_VTX = 0x80088ED0,         // the quad's 4 Vtx
     A_R_DL = 0x80088AD0,          // its 2 display lists (512 bytes apart: textures 4329 / 4328, 4331 / 4330)
-    A_JOINT1_PTA = 0x800A1200,    // models[slot].joint[0].pt_a_world (joint record 1), 2852 per slot; x mirrored
     A_THREAD = 0x80089040,        // the game thread's OSThread
     A_THREAD_STACK = 0x8008D1F0,  // its stack top
     A_GAME_THREAD = 0x80026888,   // game_thread's address (the thread entry)
 };
 
 constexpr u32 MODEL_STRIDE = 6160;
-constexpr u32 JOINT_STRIDE = 2852;
 constexpr u32 NODE_SIZE = 220;
 constexpr u32 OBJ_MODEL_SIZE = 140;
 
@@ -333,7 +331,7 @@ void objects_draw() {
         const s32 holder = mem_s8(r + 2);
         if (holder >= 0) {
             // 0x80092B74 = model nodes + 17 * 220 + 24: the holder's node 17 (the hand) draw byte.
-            mem_w8(node + 24, mem_u8(A_MODEL_NODES + 17 * NODE_SIZE + 24 + MODEL_STRIDE * (u32)holder));
+            mem_w8(node + 24, g_model_nodes[holder][17].draw_mode);
         } else {
             // The original stores the origin over the eye's stack words (sp 160 / 164 / 168).
             ex = mem_f32(r + 0x20);
@@ -374,7 +372,7 @@ void objects_draw() {
             continue;
         const u32 node = A_Q_NODES + NODE_SIZE * i;
         const s32 nix = mem_s8(A_Q_NODEIX + 2 * i);
-        mem_w8(node + 24, mem_u8(A_MODEL_NODES + 24 + NODE_SIZE * (u32)nix + MODEL_STRIDE * (u32)slot));  // 0x80091CD8
+        mem_w8(node + 24, g_model_nodes[slot][nix].draw_mode);  // 0x80091CD8
         node_tree_update(node);
     }
 
@@ -386,12 +384,12 @@ void objects_draw() {
             continue;
         const u32 node = A_R_NODES + NODE_SIZE * i;
         // 0x80091DB4 = model nodes + 220 + 24: the slot's model node 1 draw byte.
-        mem_w8(node + 24, mem_u8(A_MODEL_NODES + NODE_SIZE + 24 + MODEL_STRIDE * i));
+        mem_w8(node + 24, g_model_nodes[i][1].draw_mode);
         node_set_vtx_dl(node, A_R_VTX, A_R_DL + (((u32)mem_u8(A_R_COUNT + 2 * i) << 8) & 0x200), 4);
-        const u32 jp = A_JOINT1_PTA + JOINT_STRIDE * i;
+        const Vec3 &root = g_models[i].joint[0].pt_a_world;  // x mirrored
         f32 m[16];
-        func_80034B50(m, 0.0f, -mem_f32(jp + 0) - ex, mem_f32(jp + 4) - ey, mem_f32(jp + 8) - ez);
-        mtx_set_translation(m, -mem_f32(jp + 0), mem_f32(jp + 4), mem_f32(jp + 8));
+        func_80034B50(m, 0.0f, -root.x - ex, root.y - ey, root.z - ez);
+        mtx_set_translation(m, -root.x, root.y, root.z);
         mtx_store(node + 28, m);
         node_tree_update(node);
         mem_w8(A_R_COUNT + 2 * i, (u8)(mem_u8(A_R_COUNT + 2 * i) + 1));

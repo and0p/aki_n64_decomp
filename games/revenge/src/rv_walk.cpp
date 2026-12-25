@@ -7,7 +7,7 @@ namespace revenge {
 // N64 0x800BF1E0: a body region's condition byte (w + 0x34C + region, signed), or 50 when flags_lo 0x80000
 // is set (the 64-bit test's high-word mask is 0).
 // No Mercy: wrestler_region_condition (0x8011CC80).
-// - The override bit is flags_lo 0x80000 (No Mercy: flags_ee finisher mode).
+// - The override bit is flags_lo 0x80000 (No Mercy: meter_flags finisher mode).
 // - The condition is a signed byte at +0x34C + region returned as an integer, not an f32 array.
 s32 wrestler_region_condition(Wrestler *w, s16 region) {
     if (w->flags_lo & flags_lo::FinisherMode)
@@ -23,7 +23,7 @@ s32 wrestler_region_condition(Wrestler *w, s16 region) {
 // - kind 2: both doubled; kind 3 / 4: fast 1.5. Then `out` is written.
 // - On the apron (flags_lo 0x80): kind 0 fast 3.0, kind 2 fast 12.0. kind 5: 8.0.
 f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind) {
-    s8 class_byte = mem_s8(w->attrs + 4);  // the speed class (attrs is the N64 address of the attribute record)
+    s8 class_byte = mem_s8(w->attrs + offsetof(WrestlerAttrs, speed));  // the speed class (attrs is the N64 address of the attribute record)
     u32 thresholds;                        // s16 list, walked down from the class
     switch (class_byte) {
     case 1: thresholds = 0x800E3F50; break;
@@ -34,7 +34,7 @@ f32 walk_speed(Wrestler *w, Vec3 *out, s16 kind) {
         // whatever the caller left in s2. Not translated.
         RV_UNDECOMPILED("walk_speed: speed class other than 1-3");
     }
-    s16 speed_class = (s8)mem_u8(w->attrs + 4);
+    s16 speed_class = (s8)mem_u8(w->attrs + offsetof(WrestlerAttrs, speed));
     for (s16 i = 0;; i++, speed_class--) {
         if (!(wrestler_region_condition(w, 3) < mem_s16(thresholds + 2 * i)))
             break;
@@ -130,7 +130,7 @@ u32 walk_step(Wrestler *w, Wrestler *o, u16 buttons, s16 flag, s32 base_b) {
         }
         // The d-pad direction's angle: s32 per direction at 0x800E3CFC (No Mercy's A_DPAD_ANGLES).
         u32 dir_angle = A_DPAD_ANGLES + 4 * dir;
-        if (w->flags_hi & flags_hi::PushingDazed) {  // pushing a dazed opponent (No Mercy's flags8a PushingDazed)
+        if (w->flags_hi & flags_hi::PushingDazed) {  // pushing a dazed opponent (No Mercy's pose_flags PushingDazed)
             if (abs_i(angle_diff(w->facing, mem_s32(dir_angle))) < 257 && o->state == state::Dazed) {  // 0x2D
                 step.x = (f32)((f64)step.x * 0.5);
                 step.z = (f32)((f64)step.z * 0.5);
@@ -228,7 +228,7 @@ s32 side_input_check(Wrestler *w, u16 bits) {
 // - Kind 12: the variant's entry of 0x800E3E80.
 // - Kinds 9 / 10 / 11: flags_lo 0x80 gives 4241 / 4239 / 4243 (flags_hi 0x80) or 4242 / 4240 / 4244;
 //   flags_hi 0x10000 gives 4134 / 4135 / 4136 (flags_hi 0x20000) or 4138 / 4139 / 4140; else kind 9 gives
-//   3714 for variant 6 or 3695; kind 10 gives 3694 with attrs 0x100 and flags86 0x20, else the variant's
+//   3714 for variant 6 or 3695; kind 10 gives 3694 with attrs 0x100 and run_flags 0x20, else the variant's
 //   entry of 0x800E3E90; kind 11 gives 3715 (attrs 0x100), 3701 (attrs 0x200 or flags_lo 0x08) or 3696.
 // No Mercy: anim_pick (0x80130364).
 s16 anim_pick(Wrestler *w, s32 kind, s32 value_bits) {
@@ -238,19 +238,19 @@ s16 anim_pick(Wrestler *w, s32 kind, s32 value_bits) {
     // (bit 0x04 sets it to 0); the decomp starts it at 0.
     s16 variant = 0;
     // The attrs record's 64-bit flags at +0x38 / +0x3C: only the low word is tested (high masks are 0).
-    if (mem_u32(w->attrs + 0x3C) & 0x4)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x4)
         variant = 0;
-    if (mem_u32(w->attrs + 0x3C) & 0x8)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x8)
         variant = 1;
-    if (mem_u32(w->attrs + 0x3C) & 0x10)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x10)
         variant = 2;
-    if (mem_u32(w->attrs + 0x3C) & 0x20)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x20)
         variant = 3;
-    if (mem_u32(w->attrs + 0x3C) & 0x40)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x40)
         variant = 4;
-    if (mem_u32(w->attrs + 0x3C) & 0x80)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x80)
         variant = 5;
-    if (mem_u32(w->attrs + 0x3C) & 0x100)
+    if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x100)
         variant = 6;
 
     // Jump table 0x800E6CC8 on (s16)kind, unsigned below 13.
@@ -316,7 +316,7 @@ s16 anim_pick(Wrestler *w, s32 kind, s32 value_bits) {
             return (w->flags_hi & flags_hi::CounterClockwise) ? 4239 : 4240;
         if (w->flags_hi & flags_hi::HoldingWeapon)
             return (w->flags_hi & flags_hi::OneHandedWeapon) ? 4135 : 4139;
-        if ((mem_u32(w->attrs + 0x3C) & 0x100) && (w->flags86 & flags86::Whipped))
+        if ((mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x100) && (w->run_flags & run_flags::Whipped))
             return 3694;
         return mem_s16(0x800E3E90 + 2 * (s32)variant);
     case 11:
@@ -324,9 +324,9 @@ s16 anim_pick(Wrestler *w, s32 kind, s32 value_bits) {
             return (w->flags_hi & flags_hi::CounterClockwise) ? 4243 : 4244;
         if (w->flags_hi & flags_hi::HoldingWeapon)
             return (w->flags_hi & flags_hi::OneHandedWeapon) ? 4136 : 4140;
-        if (mem_u32(w->attrs + 0x3C) & 0x100)
+        if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x100)
             return 3715;
-        if (mem_u32(w->attrs + 0x3C) & 0x200)
+        if (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x200)
             return 3701;
         if (w->flags_lo & flags_lo::NonWrestler)
             return 3701;

@@ -46,12 +46,12 @@ void replay_record() {
                 mem_w16(rec + 4, (u16)tenths(w->pos.z));
                 u16 facing = (u16)((w->facing / 4) & 0x3FF);
                 mem_w16(rec + 6, facing);
-                u16 f8e = w->flags8e;
-                u16 bits = (f8e & flags8e::ContactSfxOther) ? 0x8000 : 0;
-                if (f8e & flags8e::ContactSfx47) bits = 0x4000;
-                if (f8e & flags8e::ContactSfx40) bits = 0x2000;
-                if (f8e & flags8e::ContactSilent) bits = 0x1000;
-                if (f8e & flags8e::ContactSfx55) bits = 0x0800;
+                u16 f8e = w->contact_flags;
+                u16 bits = (f8e & contact_flags::ContactSfxOther) ? 0x8000 : 0;
+                if (f8e & contact_flags::ContactSfx47) bits = 0x4000;
+                if (f8e & contact_flags::ContactSfx40) bits = 0x2000;
+                if (f8e & contact_flags::ContactSilent) bits = 0x1000;
+                if (f8e & contact_flags::ContactSfx55) bits = 0x0800;
                 mem_w16(rec + 6, facing | bits);
                 u16 mode_bit = 0;
                 switch (g_anim_mode[i]) {
@@ -106,16 +106,16 @@ void replay_record() {
         s32 count = 0;
         for (s32 i = 0; i < 4; i++)
             if (g_wrestlers[i].roster_id != -1)
-                count += (g_wrestlers[i].flags_e9 & flags_e9::Legal) != 0;
+                count += (g_wrestlers[i].role_flags & role_flags::Legal) != 0;
         if ((g_match_type & match_type::Singles) || ((g_match_type & (match_type::Elimination | match_type::TripleThreat)) && count < 3)) {
             u32 bits_now = g_frame_bits;
             for (s32 i = 0; i < 4; i++) {
                 const Wrestler *w = &g_wrestlers[i];
-                if (w->roster_id == -1 || !(w->flags_e9 & flags_e9::Legal))
+                if (w->roster_id == -1 || !(w->role_flags & role_flags::Legal))
                     continue;
-                if (!(g_wrestlers[w->opponent].flags_e9 & flags_e9::Legal))
+                if (!(g_wrestlers[w->opponent].role_flags & role_flags::Legal))
                     continue;
-                if (w->anim_frame != w->anim_player[AP_REPLAY_FRAME] + 15)
+                if (w->anim_frame != w->anim_player.replay_frame + 15)
                     continue;
                 u32 bits = mem_u32(A_SLOT_BITS + 4 * i);
                 if (!(bits_now & bits))

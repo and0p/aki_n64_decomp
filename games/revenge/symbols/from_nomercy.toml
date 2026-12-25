@@ -2349,7 +2349,7 @@ notes = "Renamed from state_37_flipped (2026-12-10): checked against this game's
 [[func]]
 addr = 0x800C8A10
 name = "state_73_rear_hold_defender_body"
-desc = "Body of Revenge state 0x73 (held from behind by a 0x72 holder): struggle anim, an escape time from escape_time (1.5 times against a strong grapple), mashing out with recover_tick, then the end anim and wrestler_to_recover. Same steps as No Mercy's state_80_rear_held, with the apron bit flags78 0x10."
+desc = "Body of Revenge state 0x73 (held from behind by a 0x72 holder): struggle anim, an escape time from escape_time (1.5 times against a strong grapple), mashing out with recover_tick, then the end anim and wrestler_to_recover. Same steps as No Mercy's state_80_rear_held, with the apron bit grapple_flags 0x10."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8011A06C, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -2428,7 +2428,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800CE748
 name = "grapple_attempt_target"
-desc = "The wrestler a grapple attempt reaches this frame: inside the attempt's hit window (anim_player +8..+9), the slot of the first hit_candidates candidate in reach (flags78 0x04: body point within 90 and within 227 of the facing; on the floor at one in the ring joints 17 / 19 within 45; flags78 0x10 joints 17 / 18 within 35; else grapple_hand_reach), or -1. Called by state_44_grapple_attempt_body."
+desc = "The wrestler a grapple attempt reaches this frame: inside the attempt's hit window (anim_player +8..+9), the slot of the first hit_candidates candidate in reach (grapple_flags 0x04: body point within 90 and within 227 of the facing; on the floor at one in the ring joints 17 / 19 within 45; grapple_flags 0x10 joints 17 / 18 within 35; else grapple_hand_reach), or -1. Called by state_44_grapple_attempt_body."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80126384, method = "decompiled against it (games/revenge/src/rv_ai.cpp)", status = "likely" }
 name_basis = ["code"]
@@ -2443,7 +2443,7 @@ notes = "Renamed from ai_mode_91_walk_to (2026-12-10): checked against this game
 [[func]]
 addr = 0x800CF1B8
 name = "grapple_attempt_start_anim"
-desc = "What the attacker plays when a grapple attempt starts: the apron reach, the grab of a running opponent, the floor reach toward the ring, or the normal reach. Only a whipped or rope-reversed runner is grabbed (flags86 0x420), not any runner coming head-on as in No Mercy."
+desc = "What the attacker plays when a grapple attempt starts: the apron reach, the grab of a running opponent, the floor reach toward the ring, or the normal reach. Only a whipped or rope-reversed runner is grabbed (run_flags 0x420), not any runner coming head-on as in No Mercy."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80125D44, method = "decompiled against it (games/revenge/src/rv_grapple.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -2677,7 +2677,7 @@ notes = "Renamed from state_93_tag_received (2026-12-10): checked against this g
 addr = 0x800DA8D0
 name = "wait_for_diver"
 notes = "Renamed from down_count_others (2026-12-20): it counts nothing; it reports a dive in the air at this downed wrestler and marks the diver. The name is World Tour's for the same function (0x800BC460)."
-desc = "For a downed wrestler: returns 1 when another wrestler targeting it is in a dive (states 0x6B-0x6D, steps 2-3, flags_ea 0x02 and not 0x01), marking that diver flags_ea 0x10."
+desc = "For a downed wrestler: returns 1 when another wrestler targeting it is in a dive (states 0x6B-0x6D, steps 2-3, dive_flags 0x02 and not 0x01), marking that diver dive_flags 0x10."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80138E90, method = "decompiled against it (games/revenge/src/rv_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
