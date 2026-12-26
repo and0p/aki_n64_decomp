@@ -1,7 +1,7 @@
 dj-segment 1
 id: bba66cec-0091-4657-aea9-d00cba0e349e
 parent: fa7af1e5-bc62-4fb0-a80a-02044125d06e
-frames: 446
+frames: 710
 title: Thrown Off When Ladder Topples
 tags: gameplay ladder topple fall thrown-off
 nm-case: ladder-thrown-off
@@ -11,4 +11,4 @@ nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u16(RAM:0x16b268) 
 8 P1 JOYPAD UP 1
 106 P1 JOYPAD UP 0
 106 P2 JOYPAD Y 1
-150 P2 JOYPAD Y 0
+394 P2 JOYPAD Y 0

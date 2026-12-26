@@ -3,7 +3,7 @@ id: 21543f0c-2bd6-4fda-a11c-6b62f424de8a
 parent: 02fc7589-b67f-4565-b984-709f411a22b6
 frames: 301
 title: Guest Referee Pin Setup
-tags: hub cfg-guestref-v1
+tags: hub poked cfg-guestref-v1
 nm-situation: P3 is the guest referee; P2 is kneeling mid-ring and P1 is standing near, ready for a pin
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 1 && (s32(RAM:0x15a054) == 1 || s32(RAM:0x15a054) == 0x1B)
 ---

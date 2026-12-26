@@ -1,8 +1,10 @@
 dj-segment 1
 id: c79734cb-eb25-4dee-9aa2-01f5706148ad
 parent: 4e8bd59c-305a-4c8b-8059-6d04e3329757
-title: Break Deliberately
 frames: 137
+title: Break Deliberately
+tags: gameplay apron lockup release
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
 ---
 9 P1 JOYPAD R 1
 18 P1 JOYPAD R 0

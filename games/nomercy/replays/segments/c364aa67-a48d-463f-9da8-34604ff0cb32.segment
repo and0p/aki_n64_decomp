@@ -1,0 +1,24 @@
+dj-segment 1
+id: c364aa67-a48d-463f-9da8-34604ff0cb32
+parent: 28016386-0d6a-4bd4-bd81-d5b8ea8cacf9
+frames: 346
+title: Whip Into Hallway Wall
+tags: gameplay area whip wall
+nm-case: hallway-whip-wall
+nm-goal: s16(RAM:0x159ff0) == 92
+---
+0 [EVENT] Whip Into Hallway Wall
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD DOWN 1
+44 P1 JOYPAD RIGHT 0
+52 P1 JOYPAD UP 0
+60 P2 JOYPAD LEFT 0
+60 P2 JOYPAD DOWN 0
+60 P1 JOYPAD LEFT 1
+72 P1 JOYPAD LEFT 0
+72 P1 JOYPAD B 1
+76 P1 JOYPAD B 0
+120 P1 ANALOG RIGHT Y 32767
+124 P1 ANALOG RIGHT Y 0

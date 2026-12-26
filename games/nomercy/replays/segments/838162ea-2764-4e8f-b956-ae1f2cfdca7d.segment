@@ -1,0 +1,40 @@
+dj-segment 1
+id: 838162ea-2764-4e8f-b956-ae1f2cfdca7d
+parent: 94c9030e-6a11-43f6-bed2-a85701dd4e3b
+frames: 364
+title: Partner Pinned
+tags: hub poked cfg-exhibition-tag-v1
+nm-situation: P3 (The Undertaker) has slammed P1 (The Rock, health poked to 40) and is pinning him; P2 (Steve Austin) waits on his apron, P4 (Kane) on the far one
+nm-goal: s32(RAM:0x1599a4) == 0x45 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 2 && s32(RAM:0x15a054) == 0x44 && u16(RAM:0x15a0c2) == 1 && s32(RAM:0x15a3ac) == 0x1 && u16(RAM:0x15a41a) == 2
+---
+0 [EVENT] Partner Pinned
+8 [EVENT] P1 go_to -60,-75 ring
+8 [EVENT] P3 go_to 0,-40 ring
+8 P1 JOYPAD RIGHT 1
+8 P1 JOYPAD UP 1
+8 P3 JOYPAD DOWN 1
+8 P3 JOYPAD LEFT 1
+56 P1 JOYPAD UP 0
+64 P1 JOYPAD RIGHT 0
+96 P3 JOYPAD LEFT 0
+104 P3 JOYPAD LEFT 1
+108 P3 JOYPAD LEFT 0
+116 P3 JOYPAD LEFT 1
+120 [EVENT] P3 grapple_move A none
+120 P3 JOYPAD DOWN 0
+120 P3 JOYPAD LEFT 0
+120 [WRITE] RAM 0x159a39 00
+120 [WRITE] RAM 0x159a38 28
+120 P3 JOYPAD DOWN 1
+120 P3 JOYPAD LEFT 1
+132 P3 JOYPAD DOWN 0
+132 P3 JOYPAD LEFT 0
+132 P3 JOYPAD B 1
+136 P3 JOYPAD B 0
+180 P3 JOYPAD B 1
+184 P3 JOYPAD B 0
+292 P3 JOYPAD L 1
+292 P1 ANALOG LEFT Y 32767
+296 P3 JOYPAD L 0
+360 [EVENT] P3 pins P1
+360 P1 ANALOG LEFT Y 0

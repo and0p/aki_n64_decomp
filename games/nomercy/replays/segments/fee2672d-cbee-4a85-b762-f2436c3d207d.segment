@@ -1,0 +1,23 @@
+dj-segment 1
+id: fee2672d-cbee-4a85-b762-f2436c3d207d
+parent: f4450743-4cb6-4b82-942f-3371cd62c11d
+frames: 118
+title: Cage In Ring
+tags: hub cfg-cage-v1
+nm-case: cage-in-ring
+nm-situation: both standing in the middle of the ring, in reach, inside the cage
+nm-goal: s32(RAM:0x1599a4) == 0x1 && s32(RAM:0x159cfc) == 0x1
+---
+0 [EVENT] Cage In Ring
+8 P1 JOYPAD RIGHT 1
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD DOWN 1
+8 P2 JOYPAD LEFT 1
+68 P1 JOYPAD RIGHT 0
+68 P2 JOYPAD LEFT 0
+76 P1 JOYPAD RIGHT 1
+76 P2 JOYPAD LEFT 1
+84 P1 JOYPAD RIGHT 0
+84 P2 JOYPAD LEFT 0
+88 P1 JOYPAD UP 0
+88 P2 JOYPAD DOWN 0

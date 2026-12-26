@@ -1,36 +1,29 @@
 dj-segment 1
 id: cbd33d8f-8661-4be6-bf03-4c745b744831
-parent: 6168d7a1-5a97-41ba-83de-00c8f3b7aa70
-frames: 546
+parent: 8bb35303-ec04-4e1b-9491-566fb9663e41
+frames: 132
 title: Double Team
 tags: hub cfg-exhibition-tag-v1
-nm-situation: P1 (The Rock) is outside on the floor; P2 (Steve Austin) is in the ring beside P3 (The Undertaker); P4 (Kane) waits on the apron. The team A pair are set to grapple P3 together.
-nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && u16(RAM:0x159a12) == 4 && u16(RAM:0x159d6a) == 1 && u16(RAM:0x15a0c2) == 1 && f32(RAM:0x159fa0) < 100
+nm-situation: Just after the tag: P2 (Steve Austin) is legal, P1 (The Rock) is still in the ring; both stand beside P3 (The Undertaker), ready to grapple together. P4 (Kane) waits on the apron
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1 && s32(RAM:0x15a054) == 0x1 && u16(RAM:0x15a0c2) == 1 && s32(RAM:0x15a3ac) == 0x1 && u16(RAM:0x15a41a) == 2
 ---
-0 [EVENT] Double team setup
-0 [EVENT] P3 go_to -150,-100 ring
-0 P3 JOYPAD DOWN 1
-0 P3 JOYPAD LEFT 1
-136 P3 JOYPAD DOWN 0
-144 P3 JOYPAD DOWN 1
-152 P3 JOYPAD DOWN 0
-160 P3 JOYPAD DOWN 1
-168 P3 JOYPAD LEFT 0
-168 P3 JOYPAD DOWN 0
-168 P1 JOYPAD UP 1
-180 P1 JOYPAD LEFT 1
-188 P1 JOYPAD LEFT 0
-192 P1 JOYPAD UP 0
-192 P1 JOYPAD LEFT 1
-198 P1 ANALOG RIGHT Y -32767
-202 P1 JOYPAD LEFT 0
-202 P1 ANALOG RIGHT Y 0
-326 P1 JOYPAD LEFT 1
-332 P1 ANALOG RIGHT Y -32767
-336 P1 JOYPAD LEFT 0
-336 P1 ANALOG RIGHT Y 0
-388 P2 JOYPAD UP 1
-394 P2 ANALOG RIGHT Y -32767
-398 P2 JOYPAD UP 0
-398 P2 ANALOG RIGHT Y 0
-474 P2 JOYPAD UP 1
+0 [EVENT] Double Team
+8 [EVENT] P1 go_to -50,-20 ring
+8 [EVENT] P2 go_to -50,60 ring
+8 [EVENT] P3 go_to 0,20 ring
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD UP 1
+8 P3 JOYPAD DOWN 1
+8 P3 JOYPAD LEFT 1
+68 P2 JOYPAD RIGHT 1
+76 P2 JOYPAD RIGHT 0
+84 P2 JOYPAD RIGHT 1
+92 P2 JOYPAD RIGHT 0
+92 P3 JOYPAD DOWN 0
+96 P1 JOYPAD UP 0
+96 P1 JOYPAD RIGHT 0
+96 P2 JOYPAD UP 0
+96 P3 JOYPAD DOWN 1
+100 P3 JOYPAD DOWN 0
+100 P3 JOYPAD LEFT 0

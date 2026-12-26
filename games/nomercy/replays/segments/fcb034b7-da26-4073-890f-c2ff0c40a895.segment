@@ -1,0 +1,29 @@
+dj-segment 1
+id: fcb034b7-da26-4073-890f-c2ff0c40a895
+parent: 4f21ab24-4ccd-4a8c-a7af-432c850ae358
+frames: 158
+title: Run Onto Table
+tags: gameplay table running climb
+nm-case: table-run-onto
+nm-proof: s32(RAM:0x1599a4) == 0x9b
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 96 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Run Onto Table
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+8 P2 JOYPAD RIGHT 1
+16 P2 JOYPAD UP 0
+28 P2 JOYPAD UP 1
+36 P2 JOYPAD UP 0
+52 P1 JOYPAD RIGHT 1
+52 P2 JOYPAD UP 1
+56 P1 JOYPAD UP 0
+56 P1 JOYPAD RIGHT 0
+56 P1 JOYPAD DOWN 1
+56 P1 ANALOG RIGHT Y 32767
+60 P2 JOYPAD UP 0
+64 P1 JOYPAD DOWN 0
+72 P2 JOYPAD UP 1
+76 P2 JOYPAD UP 0
+76 P2 JOYPAD RIGHT 0
+78 P1 ANALOG RIGHT Y 0

@@ -1,0 +1,22 @@
+dj-segment 1
+id: 1f962db3-09a3-4844-8065-b79adb5025a2
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 552
+title: Running Jump At Climber
+tags: gameplay poked cage running strike
+nm-case: cage-run-at-climber
+nm-proof: s32(RAM:0x159cfc) == 0xcb
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1024 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Running Jump At Climber
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P2 JOYPAD RIGHT 1
+88 P2 JOYPAD UP 1
+92 P2 JOYPAD RIGHT 0
+92 P2 JOYPAD UP 0
+92 P2 JOYPAD LEFT 1
+92 P2 ANALOG RIGHT Y 32767
+96 P2 JOYPAD LEFT 0
+96 P2 ANALOG RIGHT Y 0
+120 P2 JOYPAD Y 1
+124 P2 JOYPAD Y 0

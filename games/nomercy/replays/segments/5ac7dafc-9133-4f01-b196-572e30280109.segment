@@ -1,8 +1,12 @@
 dj-segment 1
 id: 5ac7dafc-9133-4f01-b196-572e30280109
 parent: ba4588a4-8fef-4adb-bd85-189576e9aa96
+frames: 245
 title: Grappled
-frames: 160
+tags: gameplay corner hang grapple
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x40 && s32(RAM:0x159cfc) == 0x41
 ---
-3 P1 JOYPAD B 1
-11 P1 JOYPAD B 0
+0 [EVENT] Grappled
+4 P1 JOYPAD B 1
+12 P1 JOYPAD B 0

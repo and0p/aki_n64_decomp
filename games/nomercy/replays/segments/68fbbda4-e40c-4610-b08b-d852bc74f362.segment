@@ -1,0 +1,18 @@
+dj-segment 1
+id: 68fbbda4-e40c-4610-b08b-d852bc74f362
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 236
+title: Strike From Cage Wall Caught
+tags: gameplay poked cage climb strike counter timed-r
+nm-case: cage-kick-caught
+nm-proof: s32(RAM:0x1599a4) == 0xce && s32(RAM:0x159cfc) == 0xcd
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Strike From Cage Wall Caught
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P2 JOYPAD LEFT 1
+28 P2 JOYPAD LEFT 0
+28 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0
+48 P2 JOYPAD R 1
+72 P2 JOYPAD R 0

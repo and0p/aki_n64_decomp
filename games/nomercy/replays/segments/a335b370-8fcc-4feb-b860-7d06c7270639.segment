@@ -1,0 +1,17 @@
+dj-segment 1
+id: a335b370-8fcc-4feb-b860-7d06c7270639
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 220
+title: P2 Gets Up Rolling Back
+tags: gameplay poked ground getup roll l
+nm-case: getup-roll
+nm-proof: s32(RAM:0x159cfc) == 0x4f && s32(RAM:0x159d00) == 5
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] P2 Gets Up Rolling Back
+8 [WRITE] RAM 0x159d9f 00
+8 [WRITE] RAM 0x159d9e 1e
+70 P2 JOYPAD R 1
+128 P2 JOYPAD L 1
+134 P2 JOYPAD R 0
+134 P2 JOYPAD L 0

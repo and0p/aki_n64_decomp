@@ -237,7 +237,7 @@ strikes and moves from it, knocked off, jumping off, grabbing the prize); the ca
   over the top, last one standing, guest referee call, DQ, ladder, cage escape) and then to a
   recorded fall, a fall count, the tag partner taking over, or the end of the match.
 - Cage: `cage_shake_check` (C-right, or A / B at an opponent up on the cage) starts shaking the wall (0xC8);
-  `state_C4_cage_climb` needs 15-24 presses (finisher mode) or 45-54 per half, two halves, and
+  `state_C4_cage_climb` needs 15-24 presses (finisher mode) or 25-34 per half, two halves, and
   costs spirit; `state_C5_cage_escape` drops to the floor and gives the opponent end_flags 0x1000.
 - Count-out (`countout_tick`, called results_screen before): 10 or 20 counts from the option, on
   only in the ring arenas; a count every 2 seconds, then 3 (5 left), then 4 (2 left); paused

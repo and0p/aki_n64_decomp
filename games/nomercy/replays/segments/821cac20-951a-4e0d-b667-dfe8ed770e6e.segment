@@ -3,7 +3,7 @@ id: 821cac20-951a-4e0d-b667-dfe8ed770e6e
 parent: aafd4a6f-f292-410c-9beb-872283051170
 frames: 653
 title: Guest Referee Cut Setup
-tags: hub cfg-firstblood-v1
+tags: hub poked cfg-firstblood-v1
 nm-situation: P1 attacker holds a crowd weapon at P2 victim on the floor, with P3 as the guest referee in the ring; no hit yet
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && (u8(RAM:0x159a7f) & 1) != 0 && u16(RAM:0x159a12) == 4 && u16(RAM:0x159d6a) == 4 && f32(RAM:0x159c48) < 85 && (u32(RAM:0xa9950) & 0x1800) == 0x1800
 ---

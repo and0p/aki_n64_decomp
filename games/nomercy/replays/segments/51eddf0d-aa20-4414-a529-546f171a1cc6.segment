@@ -1,11 +1,12 @@
 dj-segment 1
 id: 51eddf0d-aa20-4414-a529-546f171a1cc6
 parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
-frames: 296
+frames: 362
 title: Ladder At Ring Edge
 tags: gameplay ladder edge object-paired c-left
 nm-case: ladder-edge
-nm-goal: s32(RAM:0x1599a4) == 0x8E && s32(RAM:0x16b250) == -1
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x8E && s32(RAM:0x16b250) == -1
 ---
 0 [EVENT] Ladder At Ring Edge
 8 [EVENT] P1 go_to 300,100 floor allow=leave_ring

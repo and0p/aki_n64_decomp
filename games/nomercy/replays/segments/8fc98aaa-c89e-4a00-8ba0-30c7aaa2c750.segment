@@ -1,0 +1,27 @@
+dj-segment 1
+id: 8fc98aaa-c89e-4a00-8ba0-30c7aaa2c750
+parent: c79de736-bda2-40e6-b268-1a588cd9f919
+frames: 616
+title: Running Grapple In Corner
+tags: gameplay corner running grapple
+nm-case: corner-running-grapple
+nm-proof: s16(RAM:0x159c98) == 108 && (u32(RAM:0x159a08) & 0x40) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Running Grapple In Corner
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+116 P1 JOYPAD RIGHT 0
+124 P1 JOYPAD RIGHT 1
+132 P1 JOYPAD RIGHT 0
+140 P1 JOYPAD RIGHT 1
+144 P1 JOYPAD UP 0
+144 P1 JOYPAD RIGHT 0
+144 P1 JOYPAD LEFT 1
+144 P1 ANALOG RIGHT Y 32767
+144 P1 JOYPAD DOWN 1
+148 P1 JOYPAD LEFT 0
+148 P1 ANALOG RIGHT Y 0
+148 P1 JOYPAD DOWN 0
+160 P1 JOYPAD B 1
+166 P1 JOYPAD B 0

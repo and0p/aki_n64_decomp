@@ -1,0 +1,15 @@
+dj-segment 1
+id: ac5addfd-97ac-47f8-8e62-f264a9b2444d
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 158
+title: Grapple Deflected
+tags: gameplay grapple evade l deflect
+nm-case: grapple-deflected
+nm-proof: s32(RAM:0x1599a4) == 0x6d && s32(RAM:0x159cfc) == 0x6c
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Grapple Deflected
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0
+34 P2 JOYPAD L 1
+38 P2 JOYPAD L 0

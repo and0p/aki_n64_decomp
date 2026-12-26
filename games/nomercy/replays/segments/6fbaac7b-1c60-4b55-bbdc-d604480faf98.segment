@@ -1,11 +1,13 @@
 dj-segment 1
 id: 6fbaac7b-1c60-4b55-bbdc-d604480faf98
 parent: c79de736-bda2-40e6-b268-1a588cd9f919
-frames: 72
+frames: 180
 title: Corner Set on Top
 tags: gameplay corner set-top
 nm-case: corner-set-top
-nm-goal: s32(RAM:0x1599a4) == 0x3C && s32(RAM:0x159cfc) == 0x3D
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x18 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x3C && s32(RAM:0x159cfc) == 0x3D
 ---
 0 [EVENT] Corner Set on Top
 68 P1 JOYPAD L 1
+72 P1 JOYPAD L 0

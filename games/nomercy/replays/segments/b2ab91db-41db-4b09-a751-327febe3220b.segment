@@ -1,0 +1,15 @@
+dj-segment 1
+id: b2ab91db-41db-4b09-a751-327febe3220b
+parent: bf423aa8-d94d-45f1-a376-512805f6ace7
+frames: 396
+title: Pin Let Go
+tags: gameplay ground pin release r
+nm-case: pin-released
+nm-proof: s32(RAM:0x1599a4) == 0x44 && s32(RAM:0x159cfc) == 0x45 && (u16(RAM:0x159a2c) & 1) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Pin Let Go
+8 P1 JOYPAD L 1
+12 P1 JOYPAD L 0
+122 P1 JOYPAD R 1
+126 P1 JOYPAD R 0

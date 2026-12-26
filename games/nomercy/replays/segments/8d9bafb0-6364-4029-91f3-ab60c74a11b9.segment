@@ -1,0 +1,23 @@
+dj-segment 1
+id: 8d9bafb0-6364-4029-91f3-ab60c74a11b9
+parent: 8447f9cd-c7b3-4b20-aa18-8e36c41f83a6
+frames: 362
+title: Weapon From Bar
+tags: gameplay area weapon
+nm-case: bar-weapon
+nm-proof: s32(RAM:0x1599a4) == 0x8a
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Weapon From Bar
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+36 P2 JOYPAD LEFT 0
+116 P2 JOYPAD LEFT 1
+124 P2 JOYPAD LEFT 0
+132 P2 JOYPAD LEFT 1
+140 P2 JOYPAD LEFT 0
+148 P2 JOYPAD UP 0
+218 P1 ANALOG RIGHT X -32767
+222 P1 ANALOG RIGHT X 0
+222 P1 JOYPAD UP 0

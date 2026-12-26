@@ -5,7 +5,8 @@ frames: 141
 title: Block/Counter
 tags: gameplay turnbuckle standing aerial
 nm-case: turnbuckle-stand-block
-nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x4C && s16(RAM:0x159d92) == 255
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x4C && s16(RAM:0x159d92) == 255
 ---
 0 [EVENT] Block/Counter
 0 P1 JOYPAD B 1

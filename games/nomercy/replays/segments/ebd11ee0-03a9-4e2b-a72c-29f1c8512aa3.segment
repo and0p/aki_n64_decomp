@@ -1,0 +1,21 @@
+dj-segment 1
+id: ebd11ee0-03a9-4e2b-a72c-29f1c8512aa3
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 322
+title: P2 Running Dive Off Apron
+tags: gameplay apron floor aerial running p2
+nm-case: apron-running-dive
+nm-proof: s32(RAM:0x159cfc) == 0x76
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] P2 Running Dive Off Apron
+8 P2 JOYPAD LEFT 1
+30 P2 ANALOG RIGHT Y -32767
+34 P2 JOYPAD LEFT 0
+34 P2 ANALOG RIGHT Y 0
+114 P2 ANALOG RIGHT Y 32767
+114 P2 JOYPAD DOWN 1
+118 P2 ANALOG RIGHT Y 0
+118 P2 JOYPAD DOWN 0
+142 P2 JOYPAD B 1
+146 P2 JOYPAD B 0

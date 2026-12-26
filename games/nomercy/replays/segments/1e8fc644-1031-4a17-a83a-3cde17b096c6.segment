@@ -1,11 +1,12 @@
 dj-segment 1
 id: 1e8fc644-1031-4a17-a83a-3cde17b096c6
 parent: ba4588a4-8fef-4adb-bd85-189576e9aa96
-frames: 76
+frames: 250
 title: Hang Strike
 tags: gameplay corner hang strike
 nm-case: corner-hang-strike
-nm-goal: s32(RAM:0x1599a4) == 0x2C
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x2C
 ---
 0 [EVENT] Hang Strike
 68 P1 JOYPAD Y 1

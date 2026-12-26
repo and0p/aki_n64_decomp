@@ -268,6 +268,18 @@ mat**, the y = 90 square. The ring set (0x80146BF0) is the rope group. The other
 | object surfaces (0x80147BB4, 8 sets by `arena_area_lookup`) | what thrown objects land on: the floor (y 0, x ±530, z −690 to 800), the ring block (x / z ±280, up to 220) and the barricades by side; ladders use a variant with the ring block's sides only up to the mat (90) | |
 
 
+**The backstage areas** (seen in play 2026-12-26, doors from the walls with flag 0x200 and table 0x80145140):
+
+| Area | What it is | Doors |
+|---|---|---|
+| ringside (0-9) | | the top of the ramp, z 800 → n + 10 |
+| 10-19 | behind ring n: the entrance stage (10 seen) | z −600 (area 10) → back to the ring; z 130 → 20 |
+| 20 | a hallway | z −960 → back to n + 10; x 180, z 420-540 → 21; x −180, z 372-588 → 22; x 180, z −348 to −132 → 23; x −180, z −300 to −180 → 24 |
+| 21 | a bar; the pool table is the breakable raised place 0x100 | x −400 → 20 |
+| 22 | a parking garage; the car is the unbreakable raised place 0x80 | x 625 → 20 |
+| 23 | a boiler room | x −620 → 20 |
+| 24 | a locker room; the table is the breakable raised place 0x200, with two boxes beside it | x 480 → 20 |
+
 **Pushing apart** (`wrestler_slide` -> `wrestler_push_apart`, every walk frame): each wrestler is an ellipse
 (33 x 33 standing; lying and cage bodies come from lying_body_axis) round point_120; everyone within the
 two radii (+20 for a downed one) pushes it straight out of the overlap, each push divided by the scale, a sum of 15 or

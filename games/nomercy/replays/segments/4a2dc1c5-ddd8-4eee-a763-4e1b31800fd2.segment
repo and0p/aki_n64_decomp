@@ -1,0 +1,26 @@
+dj-segment 1
+id: 4a2dc1c5-ddd8-4eee-a763-4e1b31800fd2
+parent: c8648f98-0a8b-43be-a7df-8ad0ee4c75a5
+frames: 218
+title: Running Strike Dodged From Behind
+tags: gameplay poked counter dodge behind timed-r running
+nm-case: dodge-from-behind
+nm-proof: s32(RAM:0x1599a4) == 0x7 && s32(RAM:0x159cfc) == 0x68
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Running Strike Dodged From Behind
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD LEFT 1
+56 P1 JOYPAD UP 1
+60 P1 JOYPAD UP 0
+68 P1 JOYPAD UP 1
+72 P1 JOYPAD UP 0
+72 P1 JOYPAD LEFT 0
+72 P1 JOYPAD RIGHT 1
+72 P1 ANALOG RIGHT Y 32767
+76 P1 JOYPAD RIGHT 0
+76 P1 ANALOG RIGHT Y 0
+88 P1 JOYPAD Y 1
+92 P1 JOYPAD Y 0
+108 P2 JOYPAD R 1
+112 P2 JOYPAD R 0

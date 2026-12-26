@@ -1,0 +1,25 @@
+dj-segment 1
+id: 83e62adb-eb17-498e-989c-a6ebd5a93892
+parent: 32f6911c-4b0e-45fd-a4ac-d248f347dc0d
+frames: 418
+title: Whip Through Entrance
+tags: gameplay area whip
+nm-case: ramp-whip-backstage
+nm-proof: s32(RAM:0x159628) == 10 && s32(RAM:0x159cfc) == 0xbe
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Whip Through Entrance
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD DOWN 1
+8 P2 JOYPAD LEFT 1
+24 P1 JOYPAD DOWN 1
+32 P1 JOYPAD DOWN 0
+36 P1 JOYPAD RIGHT 0
+52 P2 JOYPAD DOWN 0
+52 P2 JOYPAD LEFT 0
+52 P1 JOYPAD DOWN 1
+64 P1 JOYPAD DOWN 0
+64 P1 JOYPAD B 1
+68 P1 JOYPAD B 0
+112 P1 ANALOG RIGHT Y 32767
+116 P1 ANALOG RIGHT Y 0

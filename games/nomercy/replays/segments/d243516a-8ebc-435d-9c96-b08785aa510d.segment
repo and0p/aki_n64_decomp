@@ -1,0 +1,15 @@
+dj-segment 1
+id: d243516a-8ebc-435d-9c96-b08785aa510d
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 168
+title: Down The Ring Steps
+tags: gameplay apron steps drop-floor
+nm-case: apron-steps-down
+nm-proof: s32(RAM:0x1599a4) == 0x6e && s32(RAM:0x1599a8) == 4
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Down The Ring Steps
+8 P1 JOYPAD UP 1
+60 P1 ANALOG RIGHT Y -32767
+64 P1 JOYPAD UP 0
+64 P1 ANALOG RIGHT Y 0

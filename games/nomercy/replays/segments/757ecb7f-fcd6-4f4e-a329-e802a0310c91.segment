@@ -1,0 +1,23 @@
+dj-segment 1
+id: 757ecb7f-fcd6-4f4e-a329-e802a0310c91
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 352
+title: Whip Into Barricade
+tags: gameplay floor barricade whip
+nm-case: floor-whip-barricade
+nm-proof: s32(RAM:0x159cfc) == 0x15
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x32 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Whip Into Barricade
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD DOWN 1
+24 P2 JOYPAD DOWN 0
+52 P1 JOYPAD UP 0
+52 P1 JOYPAD UP 1
+56 P1 JOYPAD UP 0
+56 P1 JOYPAD B 1
+60 P1 JOYPAD B 0
+104 P1 ANALOG RIGHT Y 32767
+104 P1 JOYPAD RIGHT 1
+108 P1 ANALOG RIGHT Y 0
+108 P1 JOYPAD RIGHT 0

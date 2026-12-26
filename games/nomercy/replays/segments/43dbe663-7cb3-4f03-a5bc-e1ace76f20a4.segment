@@ -1,0 +1,19 @@
+dj-segment 1
+id: 43dbe663-7cb3-4f03-a5bc-e1ace76f20a4
+parent: 61b0ef46-117e-49ff-9f2b-cc7e9bc01ddc
+frames: 312
+title: Whip From Barricade Into Ring Side
+tags: gameplay floor barricade whip ring-side
+nm-case: barricade-whip-ring-side
+nm-proof: s32(RAM:0x159cfc) == 0x15
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x32 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Whip From Barricade Into Ring Side
+8 P1 JOYPAD UP 1
+16 P1 JOYPAD UP 0
+16 P1 JOYPAD B 1
+20 P1 JOYPAD B 0
+64 P1 JOYPAD LEFT 1
+64 P1 ANALOG RIGHT Y 32767
+68 P1 JOYPAD LEFT 0
+68 P1 ANALOG RIGHT Y 0

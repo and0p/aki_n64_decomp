@@ -1,0 +1,15 @@
+dj-segment 1
+id: 8be23f16-9a60-49b6-b429-4cd25eb71897
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 248
+title: Top Of Cage
+tags: hub cfg-cage-v1
+nm-case: cage-top
+nm-situation: P1 at the top edge of the cage, about to tap over; P2 in the ring below
+nm-goal: s32(RAM:0x1599a4) == 0xc4 && s32(RAM:0x1599a8) == 2
+---
+0 [EVENT] Top Of Cage
+8 P1 JOYPAD UP 1
+164 P1 ANALOG RIGHT Y -32767
+168 P1 ANALOG RIGHT Y 0
+168 P1 JOYPAD UP 0

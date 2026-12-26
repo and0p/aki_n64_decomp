@@ -1,0 +1,16 @@
+dj-segment 1
+id: f59ace72-9fba-466a-9c27-2cc3ee4efff8
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 134
+title: Climber Struck
+tags: gameplay poked cage strike
+nm-case: cage-strike-climber
+nm-proof: s32(RAM:0x1599a4) == 0xca
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1024 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Climber Struck
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P2 JOYPAD LEFT 1
+32 P2 JOYPAD LEFT 0
+32 P2 JOYPAD Y 1
+36 P2 JOYPAD Y 0

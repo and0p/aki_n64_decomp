@@ -1,0 +1,21 @@
+dj-segment 1
+id: d2d3acd7-566a-47ec-a646-b6eed1fbe65e
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 240
+title: Strike Along Apron
+tags: gameplay apron strike both-on-apron
+nm-case: apron-strike-along
+nm-proof: s32(RAM:0x1599a4) == 0x21
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 2
+---
+0 [EVENT] Strike Along Apron
+8 P1 JOYPAD DOWN 1
+8 P2 JOYPAD RIGHT 1
+18 P2 ANALOG RIGHT Y -32767
+22 P2 ANALOG RIGHT Y 0
+22 P2 JOYPAD RIGHT 0
+52 P1 JOYPAD DOWN 0
+146 P1 JOYPAD UP 1
+154 P1 JOYPAD Y 1
+158 P1 JOYPAD Y 0
+158 P1 JOYPAD UP 0

@@ -1,9 +1,11 @@
 dj-segment 1
 id: 3089a17c-a01c-470c-9f29-db220fbbc1c8
 parent: 85fba417-80b2-4a8d-a0c2-ae708d475cde
-frames: 114
+frames: 118
 title: Three-Way Ladder Middle Set Up
+tags: hub cfg-ladder-v1
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1 && s32(RAM:0x15a054) == 0x1 && u16(RAM:0x15a0c2) == 1
 ---
 0 [EVENT] Set ladder up in the middle
-0 P1 ANALOG RIGHT X -32767
-4 P1 ANALOG RIGHT X 0
+4 P1 ANALOG RIGHT X -32767
+8 P1 ANALOG RIGHT X 0

@@ -1,0 +1,37 @@
+dj-segment 1
+id: d2002cca-a856-4ce3-9e18-79e051393047
+parent: fa6e40a8-1f3f-4fc9-b1db-e0ec0a745af4
+frames: 534
+title: Hold Submission
+tags: gameplay poked ground hold submission
+nm-case: hold-submission
+nm-proof: s32(RAM:0x1599a4) == 0x48 && s32(RAM:0x159cfc) == 0x49 && (u16(RAM:0x159a2c) & 8) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1b && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x16b599) & 0x40) != 0
+---
+0 [EVENT] Hold Submission
+8 [WRITE] RAM 0x159faf 3f
+8 [WRITE] RAM 0x159fae 80
+8 [WRITE] RAM 0x159fad 00
+8 [WRITE] RAM 0x159fac 00
+8 [WRITE] RAM 0x159fb3 3f
+8 [WRITE] RAM 0x159fb2 80
+8 [WRITE] RAM 0x159fb1 00
+8 [WRITE] RAM 0x159fb0 00
+8 [WRITE] RAM 0x159fb7 3f
+8 [WRITE] RAM 0x159fb6 80
+8 [WRITE] RAM 0x159fb5 00
+8 [WRITE] RAM 0x159fb4 00
+8 [WRITE] RAM 0x159fbb 3f
+8 [WRITE] RAM 0x159fba 80
+8 [WRITE] RAM 0x159fb9 00
+8 [WRITE] RAM 0x159fb8 00
+8 [WRITE] RAM 0x159fbf 3f
+8 [WRITE] RAM 0x159fbe 80
+8 [WRITE] RAM 0x159fbd 00
+8 [WRITE] RAM 0x159fbc 00
+8 [WRITE] RAM 0x159d95 00
+8 [WRITE] RAM 0x159d94 28
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0
+210 P2 ANALOG LEFT Y 32767
+504 P2 ANALOG LEFT Y 0

@@ -3,7 +3,7 @@ id: ae613440-8005-43d8-95b3-e91035aeda83
 parent: 48289de4-d891-4c17-a988-080c3b4bd868
 frames: 416
 title: Opponent Outside
-tags: hub cfg-exhibition-v2 poked
+tags: hub cfg-exhibition-v2
 nm-situation: P1 perched on the top-left turnbuckle, P2 standing on the floor outside the ring
 nm-goal: s32(RAM:0x1599a4) == 0x0A && s32(RAM:0x1599a8) == 3 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159d6a) == 4
 ---

@@ -1,0 +1,21 @@
+dj-segment 1
+id: afc19ab6-3cf4-4ae3-8641-fcdeef438c59
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 328
+title: Grapple From Floor To Apron
+tags: gameplay floor apron grapple
+nm-case: floor-grapple-apron
+nm-proof: s32(RAM:0x1599a4) == 0x9c && s32(RAM:0x159cfc) == 0x9d
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Grapple From Floor To Apron
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+30 P2 ANALOG RIGHT Y -32767
+34 P2 JOYPAD LEFT 0
+34 P2 ANALOG RIGHT Y 0
+88 P1 JOYPAD UP 0
+114 P1 JOYPAD LEFT 1
+122 P1 JOYPAD LEFT 0
+122 P1 JOYPAD B 1
+126 P1 JOYPAD B 0

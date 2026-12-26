@@ -643,6 +643,8 @@ class Bot:
         self.port_slots[self.port] = self.slot
         self.events: list[tuple[int, str]] = []
         self.poked = False
+        self.proof: str | None = None
+        self.proof_frame: int | None = None
 
     def use_port(self, port: int, slot: int | None = None) -> None:
         self.release_port(self.port)
@@ -675,11 +677,15 @@ class Bot:
             self.frame = r["frame"]
         self.tick += r.get("ticks_run", 0) or 0
         if "values" in r:
+            if self.proof and self.proof_frame is None and r["values"].get("_proof"):
+                self.proof_frame = self.frame
             self.w = game.parse_watch(r["values"], self.slots)
         return r
 
     def call(self, tool: str, extra_watch: dict | None = None, **args) -> dict:
         watch = {**self.watch, **extra_watch} if extra_watch else self.watch
+        if self.proof and self.proof_frame is None:
+            watch = {**watch, "_proof": self.proof}
         try:
             r = self.dj.call(tool, session=self.session, watch=watch, **args)
         except DjError as e:
@@ -721,6 +727,10 @@ class Bot:
         self.enable_cpu_toggle()
         tasks = [self.player(p).cpu_toggle(on=on) for p in ports]
         return self.run_together(*tasks)
+
+    def watch_for_proof(self, cond: str | None) -> None:
+        """Notes in proof_frame the first frame at which this dj condition holds."""
+        self.proof, self.proof_frame = cond, None
 
     def _holds(self, cond: str) -> bool:
         return bool(self.call("values", extra_watch={"_c": cond})["values"]["_c"])

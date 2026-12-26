@@ -1,0 +1,15 @@
+dj-segment 1
+id: 44525b88-111d-4bc8-a1d1-b2f27d27c72e
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 496
+title: Both Grapple At Once
+tags: gameplay grapple clash
+nm-case: grapple-clash
+nm-proof: (u32(RAM:0x159a08) & 0x200000) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Both Grapple At Once
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0
+30 P2 JOYPAD B 1
+34 P2 JOYPAD B 0

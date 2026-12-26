@@ -1,0 +1,25 @@
+dj-segment 1
+id: 548127f4-cf80-470c-ac6f-79918e3ff288
+parent: 8447f9cd-c7b3-4b20-aa18-8e36c41f83a6
+frames: 180
+title: Run Onto Pool Table
+tags: gameplay area table running climb
+nm-case: bar-table-run-onto
+nm-proof: s32(RAM:0x1599a4) == 0x9b
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 288 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Run Onto Pool Table
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+20 P2 JOYPAD UP 0
+24 P1 JOYPAD LEFT 1
+32 P1 JOYPAD LEFT 0
+40 P1 JOYPAD LEFT 1
+48 P1 JOYPAD LEFT 0
+56 P1 JOYPAD LEFT 1
+64 P1 JOYPAD LEFT 0
+72 P1 JOYPAD UP 0
+72 P1 ANALOG RIGHT Y 32767
+72 P1 JOYPAD RIGHT 1
+80 P1 JOYPAD RIGHT 0
+100 P1 ANALOG RIGHT Y 0

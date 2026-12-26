@@ -5,7 +5,8 @@ frames: 159
 title: Hit While Down
 tags: gameplay ground strike down
 nm-case: ground-hit-while-down
-nm-goal: s32(RAM:0x1599a4) == 0x61 && s32(RAM:0x159cfc) == 0x63
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x61 && s32(RAM:0x159cfc) == 0x63
 ---
 0 [EVENT] Hit While Down
 38 P1 JOYPAD Y 1

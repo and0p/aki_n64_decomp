@@ -1,0 +1,14 @@
+dj-segment 1
+id: f11885c4-e05e-4c97-a904-c74acfa95b88
+parent: 7746d3c5-210f-453e-964a-6524018f401a
+frames: 410
+title: Struck While Hanging
+tags: gameplay poked cage hang strike
+nm-case: cage-hang-struck
+nm-proof: s32(RAM:0x1599a4) == 0xca
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1024 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Struck While Hanging
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P2 JOYPAD Y 1
+12 P2 JOYPAD Y 0

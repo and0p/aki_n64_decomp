@@ -1,11 +1,12 @@
 dj-segment 1
 id: cf22247c-7eee-4762-bf11-ca5389a78879
 parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
-frames: 136
+frames: 508
 title: Floor Grapple
 tags: gameplay floor grapple
 nm-case: floor-grapple
-nm-goal: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x159cfc) == 0x52
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+nm-proof: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x159cfc) == 0x52
 ---
 0 [EVENT] Floor Grapple
 8 [EVENT] P1 go_to 337,60 floor

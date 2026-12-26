@@ -1,13 +1,14 @@
 dj-segment 1
 id: a6285d4a-c0fe-467c-b324-e814b474e33d
 parent: b516121a-5df8-43cb-9857-59d29329aa42
-frames: 152
-title: Pin Stay Down
+frames: 630
+title: Pin Stay Down (Three Count)
 tags: gameplay ground pin stay-down
 nm-case: ground-pin-stay-down
-nm-goal: s32(RAM:0x1599a4) == 0x44 && s32(RAM:0x159cfc) == 0x45 && s16(RAM:0x159d9c) <= 0
+nm-goal: s32(RAM:0x1599a4) == 0x1b && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x16b599) & 0x40) != 0
+nm-proof: s32(RAM:0x1599a4) == 0x44 && s32(RAM:0x159cfc) == 0x45 && s16(RAM:0x159d9c) <= 0
 ---
-0 [EVENT] Pin Stay Down
+0 [EVENT] Pin Stay Down (Three Count)
 8 P2 ANALOG LEFT Y 32767
 8 P1 JOYPAD L 1
 12 P1 JOYPAD L 0

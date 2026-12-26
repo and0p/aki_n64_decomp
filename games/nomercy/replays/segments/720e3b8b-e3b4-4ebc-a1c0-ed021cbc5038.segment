@@ -1,0 +1,20 @@
+dj-segment 1
+id: 720e3b8b-e3b4-4ebc-a1c0-ed021cbc5038
+parent: c79de736-bda2-40e6-b268-1a588cd9f919
+frames: 330
+title: Corner Rear Weak B
+tags: gameplay poked corner lockup move rear weak
+nm-case: corner-rear-weak-b
+nm-goal: s16(RAM:0x159c98) == 132
+---
+0 [EVENT] Corner Rear Weak B
+8 [WRITE] RAM 0x159d71 00
+8 [WRITE] RAM 0x159d70 01
+8 [WRITE] RAM 0x159d03 00
+8 [WRITE] RAM 0x159d02 00
+8 [WRITE] RAM 0x159d01 00
+8 [WRITE] RAM 0x159d00 03
+12 P1 JOYPAD B 1
+16 P1 JOYPAD B 0
+60 P1 JOYPAD Y 1
+64 P1 JOYPAD Y 0

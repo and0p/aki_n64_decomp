@@ -1,0 +1,21 @@
+dj-segment 1
+id: 90f70101-2a8f-4be0-a993-eb5ba8d143a9
+parent: eb3e73a1-01a2-4c37-a97a-fb08fcaaa3bb
+frames: 260
+title: Dive Off Table
+tags: gameplay table aerial floor
+nm-case: table-dive
+nm-proof: s32(RAM:0x1599a4) == 0xc0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Dive Off Table
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD UP 1
+12 P1 JOYPAD LEFT 1
+16 P1 JOYPAD LEFT 0
+16 P1 JOYPAD B 1
+20 P1 JOYPAD B 0
+20 P1 JOYPAD UP 0
+40 P2 JOYPAD LEFT 0
+44 P2 JOYPAD UP 0

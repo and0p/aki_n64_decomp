@@ -1,8 +1,10 @@
 dj-segment 1
 id: 21788bcf-37a2-4654-89fd-cd8f60fe9696
 parent: 44afc8d0-2b88-4724-964f-c7f1d9303733
-title: Finisher 2
 frames: 1150
+title: Finisher 2
+tags: gameplay special finisher
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
 ---
 22 P1 ANALOG LEFT X 28242
 33 P1 ANALOG LEFT X 0

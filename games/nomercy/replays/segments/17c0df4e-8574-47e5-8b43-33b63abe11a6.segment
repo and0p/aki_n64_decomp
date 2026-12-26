@@ -1,0 +1,25 @@
+dj-segment 1
+id: 17c0df4e-8574-47e5-8b43-33b63abe11a6
+parent: 6bd1d35f-cf18-4bf4-87f1-8b7c09674962
+frames: 360
+title: Whip Into Boiler Room Pipes
+tags: gameplay area whip wall
+nm-case: boiler-room-whip-pipes
+nm-proof: s32(RAM:0x159cfc) == 0x15
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x32 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Whip Into Boiler Room Pipes
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD LEFT 1
+24 P1 JOYPAD UP 1
+28 P1 JOYPAD RIGHT 0
+28 P1 JOYPAD UP 0
+52 P2 JOYPAD UP 1
+56 P2 JOYPAD UP 0
+56 P2 JOYPAD LEFT 0
+56 P1 JOYPAD DOWN 1
+64 P1 JOYPAD DOWN 0
+64 P1 JOYPAD B 1
+68 P1 JOYPAD B 0
+112 P1 ANALOG RIGHT Y 32767
+116 P1 ANALOG RIGHT Y 0

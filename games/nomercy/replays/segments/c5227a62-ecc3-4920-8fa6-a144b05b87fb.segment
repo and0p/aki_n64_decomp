@@ -1,0 +1,16 @@
+dj-segment 1
+id: c5227a62-ecc3-4920-8fa6-a144b05b87fb
+parent: 4e8bd59c-305a-4c8b-8059-6d04e3329757
+frames: 458
+title: Apron Move Reversed
+tags: gameplay poked apron lockup reversal
+nm-case: lockup-reversal-apron
+nm-proof: s32(RAM:0x1599a4) == 0x56 && s32(RAM:0x159cfc) == 0x55
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Apron Move Reversed
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+12 P2 JOYPAD B 1
+16 P2 JOYPAD B 0
+24 P1 JOYPAD B 1
+28 P1 JOYPAD B 0

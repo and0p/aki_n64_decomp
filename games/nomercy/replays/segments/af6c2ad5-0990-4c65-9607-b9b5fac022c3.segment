@@ -1,25 +1,21 @@
 dj-segment 1
 id: af6c2ad5-0990-4c65-9607-b9b5fac022c3
 parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
-frames: 230
+frames: 214
 title: Ladder Set Up Near Corner
 tags: hub cfg-ladder-v1
-nm-situation: P1 (The Rock) has stood the carried ladder up near the top-right corner; P2 (Steve Austin) is at the centre of the ring
-nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u16(RAM:0x16b268) & 0x100) != 0 && f32(RAM:0x16b28c) > 100 && f32(RAM:0x159de4) < 30 && f32(RAM:0x159de4) > -30 && f32(RAM:0x159dec) < 30 && f32(RAM:0x159dec) > -30
+nm-situation: P1 (The Rock) has stood the carried ladder up near the top-right corner while P2 (Steve Austin) walked to the centre of the ring
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
 ---
-0 [EVENT] Set the ladder up near the top-right corner
-8 P1 JOYPAD RIGHT 1
+0 [EVENT] Ladder Set Up Near Corner
+8 [EVENT] P2 go_to 0,0 ring
 8 P1 JOYPAD UP 1
-40 P1 JOYPAD UP 0
-48 P1 JOYPAD UP 1
-60 P1 JOYPAD UP 0
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD DOWN 1
+8 P2 JOYPAD LEFT 1
+68 P1 JOYPAD UP 0
 68 P1 JOYPAD RIGHT 0
 68 P1 ANALOG RIGHT X -32767
+72 P2 JOYPAD DOWN 0
+72 P2 JOYPAD LEFT 0
 78 P1 ANALOG RIGHT X 0
-182 [EVENT] P2 go_to 0,0 ring
-182 P2 JOYPAD LEFT 1
-182 P2 JOYPAD DOWN 1
-206 P2 JOYPAD DOWN 0
-214 P2 JOYPAD DOWN 1
-222 P2 JOYPAD LEFT 0
-222 P2 JOYPAD DOWN 0

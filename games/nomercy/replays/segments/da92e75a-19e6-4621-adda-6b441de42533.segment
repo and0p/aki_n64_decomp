@@ -1,0 +1,29 @@
+dj-segment 1
+id: da92e75a-19e6-4621-adda-6b441de42533
+parent: f6b935ef-d7af-4c93-a102-1aba8298efc0
+frames: 372
+title: Weapon From Lockers
+tags: gameplay area weapon
+nm-case: locker-room-weapon
+nm-proof: s32(RAM:0x1599a4) == 0x8a
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Weapon From Lockers
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD RIGHT 1
+8 P2 JOYPAD UP 1
+56 P2 JOYPAD RIGHT 0
+64 P2 JOYPAD RIGHT 1
+72 P2 JOYPAD RIGHT 0
+80 P1 JOYPAD LEFT 1
+84 P2 JOYPAD RIGHT 1
+88 P1 JOYPAD LEFT 0
+92 P1 JOYPAD LEFT 1
+136 P2 JOYPAD UP 0
+152 P2 JOYPAD UP 1
+168 P2 JOYPAD RIGHT 0
+168 P2 JOYPAD UP 0
+212 P1 JOYPAD LEFT 0
+228 P1 ANALOG RIGHT X -32767
+232 P1 JOYPAD UP 0
+232 P1 ANALOG RIGHT X 0

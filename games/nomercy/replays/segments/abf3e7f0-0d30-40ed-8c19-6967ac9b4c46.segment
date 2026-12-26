@@ -1,0 +1,17 @@
+dj-segment 1
+id: abf3e7f0-0d30-40ed-8c19-6967ac9b4c46
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 252
+title: Dive Off Cage (Miss)
+tags: gameplay cage climb aerial miss
+nm-case: cage-dive-miss
+nm-proof: s32(RAM:0x1599a4) == 0xcf
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Dive Off Cage (Miss)
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD RIGHT 1
+86 P1 JOYPAD UP 0
+86 P1 JOYPAD B 1
+88 P2 JOYPAD RIGHT 0
+90 P1 JOYPAD B 0

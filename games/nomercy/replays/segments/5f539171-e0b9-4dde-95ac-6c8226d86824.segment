@@ -1,0 +1,25 @@
+dj-segment 1
+id: 5f539171-e0b9-4dde-95ac-6c8226d86824
+parent: 4bc255cb-8920-45f3-ab7c-b430db923b97
+frames: 312
+title: Slammed On Car
+tags: gameplay area car slam
+nm-case: garage-car-slam
+nm-proof: s32(RAM:0x1599a4) == 0x55 && s32(RAM:0x159cfc) == 0x56 && (u16(RAM:0x159d6a) & 0x80) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 160 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 160
+---
+0 [EVENT] Slammed On Car
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+16 P1 JOYPAD LEFT 1
+20 P2 JOYPAD LEFT 1
+24 P1 JOYPAD LEFT 0
+28 P1 JOYPAD UP 0
+28 P2 JOYPAD UP 0
+28 P2 JOYPAD LEFT 0
+28 P1 JOYPAD LEFT 1
+40 P1 JOYPAD LEFT 0
+40 P1 JOYPAD B 1
+44 P1 JOYPAD B 0
+88 P1 JOYPAD B 1
+92 P1 JOYPAD B 0

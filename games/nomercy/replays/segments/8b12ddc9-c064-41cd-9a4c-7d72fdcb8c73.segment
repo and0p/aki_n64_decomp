@@ -1,0 +1,17 @@
+dj-segment 1
+id: 8b12ddc9-c064-41cd-9a4c-7d72fdcb8c73
+parent: bf423aa8-d94d-45f1-a376-512805f6ace7
+frames: 308
+title: Drag Downed Opponent
+tags: gameplay ground drag c-left
+nm-case: ground-drag
+nm-proof: s32(RAM:0x1599a4) == 0x46 && s32(RAM:0x159cfc) == 0x47 && s32(RAM:0x1599a8) == 7
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Drag Downed Opponent
+8 P1 JOYPAD LEFT 1
+8 P1 ANALOG RIGHT X -32767
+12 P1 JOYPAD LEFT 0
+130 P1 JOYPAD LEFT 1
+210 P1 JOYPAD LEFT 0
+210 P1 ANALOG RIGHT X 0

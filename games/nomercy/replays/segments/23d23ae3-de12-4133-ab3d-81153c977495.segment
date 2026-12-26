@@ -1,0 +1,17 @@
+dj-segment 1
+id: 23d23ae3-de12-4133-ab3d-81153c977495
+parent: fee2672d-cbee-4a85-b762-f2436c3d207d
+frames: 352
+title: Whip Into Cage
+tags: gameplay cage whip
+nm-case: cage-whip
+nm-proof: s32(RAM:0x1599a4) == 0xc2 && s32(RAM:0x159cfc) == 0xc3
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Whip Into Cage
+8 P1 JOYPAD RIGHT 1
+16 P1 JOYPAD RIGHT 0
+16 P1 JOYPAD B 1
+20 P1 JOYPAD B 0
+64 P1 ANALOG RIGHT X 32767
+68 P1 ANALOG RIGHT X 0

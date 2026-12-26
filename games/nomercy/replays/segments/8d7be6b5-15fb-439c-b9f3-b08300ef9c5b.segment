@@ -1,0 +1,23 @@
+dj-segment 1
+id: 8d7be6b5-15fb-439c-b9f3-b08300ef9c5b
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 206
+title: Strike Down To Floor
+tags: gameplay apron floor strike
+nm-case: apron-strike-down
+nm-proof: s32(RAM:0x1599a4) == 0x20
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Strike Down To Floor
+8 P1 JOYPAD LEFT 1
+8 P2 JOYPAD DOWN 1
+30 P1 ANALOG RIGHT Y -32767
+34 P1 JOYPAD LEFT 0
+34 P1 ANALOG RIGHT Y 0
+76 P2 JOYPAD LEFT 1
+80 P2 JOYPAD LEFT 0
+80 P2 JOYPAD DOWN 0
+114 P1 JOYPAD RIGHT 1
+114 P1 JOYPAD Y 1
+118 P1 JOYPAD RIGHT 0
+118 P1 JOYPAD Y 0

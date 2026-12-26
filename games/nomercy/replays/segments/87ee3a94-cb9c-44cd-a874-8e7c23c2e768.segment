@@ -1,11 +1,12 @@
 dj-segment 1
 id: 87ee3a94-cb9c-44cd-a874-8e7c23c2e768
 parent: 1d0fcf99-c9c9-44c8-b048-e470d57653d6
-frames: 62
+frames: 104
 title: Hit While Dazed (Weak)
 tags: gameplay dazed strike
 nm-case: dazed-hit-weak
-nm-goal: s32(RAM:0x159cfc) == 0x2D && s16(RAM:0x159d92) < 255 && s32(RAM:0x1599a4) == 1
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x159cfc) == 0x2D && s16(RAM:0x159d92) < 255 && s32(RAM:0x1599a4) == 1
 ---
 0 [EVENT] Hit While Dazed (Weak)
 8 [EVENT] P1 strike weak

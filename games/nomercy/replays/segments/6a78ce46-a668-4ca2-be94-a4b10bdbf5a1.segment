@@ -1,0 +1,21 @@
+dj-segment 1
+id: 6a78ce46-a668-4ca2-be94-a4b10bdbf5a1
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 150
+title: Run Leaps Over Downed
+tags: gameplay ground running leapfrog down
+nm-case: leap-over-running
+nm-proof: s32(RAM:0x1599a4) == 0x9f
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Run Leaps Over Downed
+8 P1 JOYPAD LEFT 1
+28 P1 JOYPAD DOWN 1
+32 P1 JOYPAD DOWN 0
+40 P1 JOYPAD DOWN 1
+44 P1 JOYPAD DOWN 0
+48 P1 JOYPAD LEFT 0
+48 P1 JOYPAD RIGHT 1
+48 P1 ANALOG RIGHT Y 32767
+56 P1 JOYPAD RIGHT 0
+62 P1 ANALOG RIGHT Y 0

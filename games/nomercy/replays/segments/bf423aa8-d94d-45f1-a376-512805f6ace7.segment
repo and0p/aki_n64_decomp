@@ -3,10 +3,11 @@ id: bf423aa8-d94d-45f1-a376-512805f6ace7
 parent: 403dace5-0154-4712-a1c0-e1f9be12cdbc
 frames: 597
 title: Supine
-tags: hub cfg-exhibition-v2 poked
-nm-situation: P2 lying face up mid-ring (not Sitting, FaceDown clear) held down by low health, P1 standing south of P2
+tags: hub poked cfg-exhibition-v2
+nm-situation: P2 lying face up mid-ring (not Sitting, FaceDown clear), health poked to 40 before the slam so it stays down and no ally runs in; P1 standing south of P2
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x31 && (u16(RAM:0x159d68) & 0x10) == 0 && (u16(RAM:0x159d68) & 0x08) != 0 && (u16(RAM:0x159d72) & 0x01) == 0 && f32(RAM:0x159c48) < 100 && f32(RAM:0x159a94) < f32(RAM:0x159dec)
 ---
+0 [EVENT] Supine
 7 [EVENT] P1 go_to -10,0 ring
 7 [EVENT] P2 go_to 50,0 ring
 7 P1 JOYPAD UP 1
@@ -22,7 +23,7 @@ nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x31 && (u16(RAM:0x159d6
 87 P1 JOYPAD RIGHT 0
 91 P1 JOYPAD UP 0
 91 [WRITE] RAM 0x159d91 00
-91 [WRITE] RAM 0x159d90 05
+91 [WRITE] RAM 0x159d90 28
 107 P1 JOYPAD RIGHT 1
 115 P1 JOYPAD RIGHT 0
 115 P1 JOYPAD B 1

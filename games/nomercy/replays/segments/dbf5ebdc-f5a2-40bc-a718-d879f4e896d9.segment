@@ -1,25 +1,23 @@
 dj-segment 1
 id: dbf5ebdc-f5a2-40bc-a718-d879f4e896d9
 parent: 88217555-43b2-4cf3-93d6-53bc272faa5e
-frames: 4
+frames: 144
 title: Ladder Whip Setup
-tags: hub cfg-ladder-v1 poked
-nm-situation: Standing ladder at centre-ring, P1 behind P2 for an Irish whip toward it
+tags: hub cfg-ladder-v1
+nm-situation: Standing ladder at the centre; P1 has walked round it and stands between it and P2, for a DOWN+LEFT whip into it
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && (u16(RAM:0x16b268) & 0x100) != 0 && (u16(RAM:0x16b268) & 0x4000) == 0
 ---
-0 [WRITE] RAM 0x159a8f 42
-0 [WRITE] RAM 0x159a8e 70
-0 [WRITE] RAM 0x159a8d 00
-0 [WRITE] RAM 0x159a8c 00
-0 [WRITE] RAM 0x159a97 42
-0 [WRITE] RAM 0x159a96 70
-0 [WRITE] RAM 0x159a95 00
-0 [WRITE] RAM 0x159a94 00
-0 [WRITE] RAM 0x159de7 43
-0 [WRITE] RAM 0x159de6 20
-0 [WRITE] RAM 0x159de5 00
-0 [WRITE] RAM 0x159de4 00
-0 [WRITE] RAM 0x159def 43
-0 [WRITE] RAM 0x159dee 20
-0 [WRITE] RAM 0x159ded 00
-0 [WRITE] RAM 0x159dec 00
+0 [EVENT] Ladder Whip Setup
+8 [EVENT] P2 go_to 135,135 ring
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD RIGHT 1
+8 P2 JOYPAD UP 1
+32 P2 JOYPAD RIGHT 0
+32 P2 JOYPAD UP 0
+48 P1 JOYPAD UP 1
+56 P1 JOYPAD UP 0
+60 P1 JOYPAD RIGHT 0
+60 P1 JOYPAD UP 1
+100 P1 JOYPAD LEFT 1
+112 P1 JOYPAD LEFT 0
+112 P1 JOYPAD UP 0

@@ -3,7 +3,7 @@ id: 02fc7589-b67f-4565-b984-709f411a22b6
 parent: fb2033ea-db79-4142-a6db-22bf29de3699
 frames: 80
 title: Guest Referee Rules Setup
-tags: hub cfg-guestref-v1
+tags: hub poked cfg-guestref-v1
 nm-situation: P3 is the guest referee; P1 and P2 are at the starting positions with no inputs; Pin, Submission, TKO, Rope Break, DQ and Count Out are on; Bloodshed and Interference are off
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && s32(RAM:0x15a048) == 1 && s32(RAM:0x16b9d0) == 0 && s32(RAM:0x16b9d4) == 1 && s32(RAM:0x16b9d8) == 2 && (u32(RAM:0xa9950) & 0x2033) == 0x2033
 ---

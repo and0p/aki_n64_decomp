@@ -1,8 +1,12 @@
 dj-segment 1
 id: 39120342-f395-44f0-bf0a-659631a0ba67
 parent: 4e8bd59c-305a-4c8b-8059-6d04e3329757
+frames: 316
 title: B Press
-frames: 262
+tags: gameplay apron lockup move b
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x55 && s32(RAM:0x159cfc) == 0x56
 ---
+0 [EVENT] B Press
 5 P1 JOYPAD Y 1
 14 P1 JOYPAD Y 0

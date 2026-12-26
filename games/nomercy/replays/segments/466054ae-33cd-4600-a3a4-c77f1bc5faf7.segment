@@ -1,0 +1,15 @@
+dj-segment 1
+id: 466054ae-33cd-4600-a3a4-c77f1bc5faf7
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 172
+title: Weapon Picked Up Again
+tags: gameplay weapon drop pick-up c-left
+nm-case: weapon-pick-up
+nm-proof: (s32(RAM:0x1599a4) == 0x8c) || (s32(RAM:0x1599a4) == 0x91)
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Weapon Picked Up Again
+8 P1 JOYPAD R 1
+12 P1 JOYPAD R 0
+74 P1 ANALOG RIGHT X -32767
+78 P1 ANALOG RIGHT X 0

@@ -1,23 +1,26 @@
 dj-segment 1
 id: 250de88d-000f-4103-9af5-37bea84bd5d6
 parent: dbf5ebdc-f5a2-40bc-a718-d879f4e896d9
-frames: 344
+frames: 458
 title: Strong Whip Into Ladder
 tags: gameplay ladder whip hit strong
 nm-case: ladder-whip-strong
-nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159d92) < 255 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159d92) < 255 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
 ---
 0 [EVENT] Strong Whip Into Ladder
-8 P1 JOYPAD UP 1
 8 P1 JOYPAD RIGHT 1
-80 P1 JOYPAD UP 0
-80 P1 JOYPAD RIGHT 0
-80 P1 JOYPAD B 1
-104 P1 JOYPAD B 0
-138 [EVENT] P1 whip DOWN+LEFT none
-152 P1 JOYPAD DOWN 1
-152 P1 ANALOG RIGHT Y 32767
-152 P1 JOYPAD LEFT 1
-156 P1 JOYPAD DOWN 0
-156 P1 ANALOG RIGHT Y 0
-156 P1 JOYPAD LEFT 0
+8 P1 JOYPAD UP 1
+48 P1 JOYPAD RIGHT 0
+60 P1 JOYPAD RIGHT 1
+68 P1 JOYPAD RIGHT 0
+72 P1 JOYPAD UP 0
+72 P1 JOYPAD B 1
+96 P1 JOYPAD B 0
+130 [EVENT] P1 whip DOWN+LEFT none
+144 P1 JOYPAD LEFT 1
+144 P1 JOYPAD DOWN 1
+144 P1 ANALOG RIGHT Y 32767
+148 P1 JOYPAD LEFT 0
+148 P1 JOYPAD DOWN 0
+148 P1 ANALOG RIGHT Y 0

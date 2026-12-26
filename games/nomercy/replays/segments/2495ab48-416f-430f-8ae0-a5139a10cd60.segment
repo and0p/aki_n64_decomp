@@ -1,0 +1,23 @@
+dj-segment 1
+id: 2495ab48-416f-430f-8ae0-a5139a10cd60
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 336
+title: Jump From Apron Onto Opponent
+tags: gameplay apron floor aerial
+nm-case: apron-jump-down
+nm-proof: s32(RAM:0x1599a4) == 0x75
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Jump From Apron Onto Opponent
+8 P1 JOYPAD LEFT 1
+8 P2 JOYPAD DOWN 1
+30 P1 ANALOG RIGHT Y -32767
+34 P1 JOYPAD LEFT 0
+34 P1 ANALOG RIGHT Y 0
+72 P2 JOYPAD RIGHT 1
+84 P2 JOYPAD RIGHT 0
+84 P2 JOYPAD DOWN 0
+114 P1 JOYPAD RIGHT 1
+114 P1 JOYPAD B 1
+118 P1 JOYPAD RIGHT 0
+118 P1 JOYPAD B 0

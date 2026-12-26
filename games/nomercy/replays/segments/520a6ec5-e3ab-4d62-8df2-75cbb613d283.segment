@@ -1,0 +1,33 @@
+dj-segment 1
+id: 520a6ec5-e3ab-4d62-8df2-75cbb613d283
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 868
+title: P2 Dive Off Corner At Downed
+tags: gameplay poked turnbuckle aerial downed p2
+nm-case: corner-splash-p2
+nm-proof: s32(RAM:0x159cfc) == 0x74
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] P2 Dive Off Corner At Downed
+8 [WRITE] RAM 0x159a39 00
+8 [WRITE] RAM 0x159a38 28
+8 P2 JOYPAD LEFT 1
+44 P2 JOYPAD LEFT 0
+44 P2 JOYPAD B 1
+48 P2 JOYPAD B 0
+92 P2 JOYPAD B 1
+92 P2 JOYPAD UP 1
+96 P2 JOYPAD B 0
+96 P2 JOYPAD UP 0
+234 P2 JOYPAD LEFT 1
+234 P2 JOYPAD UP 1
+322 P2 JOYPAD LEFT 0
+330 P2 JOYPAD LEFT 1
+338 P2 JOYPAD LEFT 0
+346 P2 JOYPAD LEFT 1
+350 P2 JOYPAD LEFT 0
+358 P2 JOYPAD LEFT 1
+370 P2 JOYPAD B 1
+374 P2 JOYPAD LEFT 0
+374 P2 JOYPAD B 0
+374 P2 JOYPAD UP 0

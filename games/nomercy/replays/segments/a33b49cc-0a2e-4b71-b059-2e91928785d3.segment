@@ -5,7 +5,8 @@ frames: 569
 title: Grab Prize (Win)
 tags: gameplay ladder prize win
 nm-case: ladder-win
-nm-goal: s32(RAM:0x1599a4) == 0xBD && s32(RAM:0x159cfc) == 0xB1 && (u8(RAM:0x16b599) & 0x40) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1b && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0xb1 && u16(RAM:0x159d6a) == 25 && (u8(RAM:0x16b599) & 0x40) != 0
+nm-proof: s32(RAM:0x1599a4) == 0xBD && s32(RAM:0x159cfc) == 0xB1 && (u8(RAM:0x16b599) & 0x40) != 0
 ---
 0 [EVENT] Grab Prize (Win)
 8 P1 JOYPAD UP 1

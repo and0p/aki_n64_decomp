@@ -1,9 +1,13 @@
 dj-segment 1
 id: 7f907f45-9822-486a-919a-bdccbaf3f04c
 parent: a0e16a46-acfe-4118-a63d-d73dbe3b338e
+frames: 427
 title: Walking and Rotating
-frames: 211
+tags: gameplay rear carry walk
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x81 && s32(RAM:0x159cfc) == 0x82
 ---
+0 [EVENT] Walking and Rotating
 6 P1 JOYPAD LEFT 1
 14 P1 JOYPAD LEFT 0
 18 P1 JOYPAD RIGHT 1

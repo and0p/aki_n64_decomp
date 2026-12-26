@@ -14,7 +14,7 @@ HUB_ALIASES = {
     "grapple-range": "Grapple Range",
     "rear": "Behind Opponent",
     "dazed": "Opponent Dazed",
-    "opponent-down": "Opponent Down",
+    "opponent-down": "Kneeling",
     "running": "Opponent Running",
     "run-p1": "P1 Running",
     "corner": "Opponent in Corner",
@@ -34,28 +34,37 @@ HUB_ALIASES = {
     "floor": "Both on Floor",
     "near-table": "Near Announce Table",
     "raised": "Near Announce Table",
-    "on-table": "On Announce Table",
-    "table-top": "On Announce Table",
+    "on-table": "P1 on Table",
+    "table-top": "P1 on Table",
     "weapon": "Holding Weapon",
     "weapon-opp": "Opponent Holding Weapon",
     "weapon-p2": "Opponent Holding Weapon",
     "floor-feature": "Opponent at Barricade",
     "barricade": "Opponent at Barricade",
-    "ramp": "On Ramp",
+    "ramp": "Ramp",
+    "entrance-stage": "Entrance Stage",
+    "hallway": "Hallway",
+    "bar": "Bar",
+    "garage": "Parking Garage",
+    "boiler-room": "Boiler Room",
+    "locker-room": "Locker Room",
     "steps": "At Ring Steps",
-    "special": "Special Ready",
+    "special": "Full Energy",
     "low-health": "Low Health",
     "cpu": "CPU vs CPU",
     "at-ropes": "Opponent at Ropes",
     "ring-neutral": "Neutral",
     "ring-grapple": "Grapple",
     "ring-rear": "Rear",
-    "ring-down": "Down",
+    "ring-down": "Kneeling",
+    "down": "Kneeling",
+    "prone": "Prone",
+    "supine": "Supine",
     "ring-corner": "Corner",
     "ring-ropes": "Ropes",
     "ring-turnbuckle": "Turnbuckle",
     "ring-dazed": "Dazed",
-    "ring-special": "Special",
+    "ring-special": "Full Energy",
     "ring-low-health": "Low Health",
     "apron": "Apron",
     "front-lockup-weak": "Front Lock-up Weak",
@@ -131,8 +140,10 @@ def resolve(project: Path | str, ref: str) -> str:
         config, hub = ref.lower(), None
     else:
         config, hub = (x.strip().lower() for x in ref.split("/", 1))
-    matches = [h for h in headers(project)
-               if not h.get("draft") and "match" in _tags(h) and f"cfg-{config}" in _tags(h)]
+    saved = [h for h in headers(project) if not h.get("draft")]
+    # The match-start segment whose setup nodes carry the config's tag.
+    of_config = {h.get("parent") for h in saved if f"cfg-{config}" in _tags(h)}
+    matches = [h for h in saved if "match-start" in _tags(h) and h["id"] in of_config]
     if not matches:
         raise KeyError(f"{ref}: no match segment for {config!r}")
     if not hub:

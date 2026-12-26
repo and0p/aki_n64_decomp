@@ -1,0 +1,19 @@
+dj-segment 1
+id: 9bd0a240-95b9-4680-ba7f-2ceced640d3f
+parent: adebba13-be6c-4cf9-b84e-8a4272430e29
+frames: 282
+title: Dive Off Car
+tags: gameplay area car aerial
+nm-case: garage-car-dive
+nm-proof: s32(RAM:0x1599a4) == 0xc0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Dive Off Car
+8 P1 JOYPAD LEFT 1
+8 P1 JOYPAD DOWN 1
+24 P1 JOYPAD DOWN 0
+32 P1 JOYPAD LEFT 0
+32 P1 JOYPAD DOWN 1
+38 P1 JOYPAD B 1
+42 P1 JOYPAD DOWN 0
+42 P1 JOYPAD B 0

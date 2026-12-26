@@ -1,0 +1,29 @@
+dj-segment 1
+id: ba0c4350-c753-44c0-9de6-65620496beb3
+parent: ef5be356-3ad5-4da4-83a0-f1dbac9f1015
+frames: 350
+title: Weapon From Entrance Stage
+tags: gameplay area weapon
+nm-case: stage-weapon
+nm-proof: s32(RAM:0x1599a4) == 0x8a
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Weapon From Entrance Stage
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD LEFT 1
+8 P2 JOYPAD LEFT 1
+52 P1 JOYPAD UP 0
+68 P1 JOYPAD UP 1
+76 P1 JOYPAD UP 0
+92 P2 JOYPAD DOWN 1
+100 P2 JOYPAD DOWN 0
+108 P2 JOYPAD LEFT 0
+128 P1 JOYPAD DOWN 1
+136 P1 JOYPAD DOWN 0
+144 P1 JOYPAD DOWN 1
+152 P1 JOYPAD DOWN 0
+160 P1 JOYPAD LEFT 0
+160 P1 JOYPAD DOWN 1
+186 P1 ANALOG RIGHT X -32767
+190 P1 ANALOG RIGHT X 0
+190 P1 JOYPAD DOWN 0

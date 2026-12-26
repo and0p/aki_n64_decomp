@@ -9,16 +9,10 @@ replay tree; their remaining child segments are still on disk. The interaction i
 
 - Root: `Exhibition v2 (P1 vs P2)`, id `403dace5-0154-4712-a1c0-e1f9be12cdbc`, 2124 frames,
   tagged `match cfg-exhibition-v2`; a TAS root from power-on, not a snapshot root.
-- **26 setup nodes**, **11 turnbuckle cases**, **6 dazed cases**, **40 lock-up cases** and **16
-  running cases** are saved below it. Every segment
-  starts with the 4-frame buffer and is at least 30 frames; the shortest setup node is `Corner
-  Lock-up` at 64 frames, and the shortest saved scenario is `Run Direction (DOWN)` at 42 frames.
-- The category roots and all child setup nodes were goal-checked; the full tree revalidates, and
-  the 11 turnbuckle, 6 dazed, 40 lock-up and 16 running cases pass `record.py --check`.
+- The tree below it is checked by `audit.py` (every segment against the rules; `--play` replays them all).
 - The old `Default Rules` and v1 `Exhibition (P1 vs P2)` trees have been removed; this is the
   only match root.
-- Builder: `newtree_v2.py`; scenario cases: `turnbuckle_cases.py`, `dazed_cases.py`,
-  `lockup_cases.py` and `running_cases.py`; references resolve as `exhibition-v2/...`
+- Builder: `newtree_v2.py`; scenario cases: the `*_cases.py` files; references resolve as `exhibition-v2/...`
   (including saved case titles).
 
 ## Assumptions and rules
@@ -43,7 +37,17 @@ replay tree; their remaining child segments are still on disk. The interaction i
 6. **No tiny state hubs:** ring states that would be a few frames under `Grapple` become
    top-level ring categories (or their setup goes inside the test flow). A segment is a setup node
    only if it is itself over one second and has useful children.
-7. **Pokes/RNG:** the decisions from the previous review still apply: simple state pokes are fine;
+7. **Everyone moves at once:** when both wrestlers have somewhere to go, they walk at the same time
+   (`bot.run_together(p1.go_to(...), p2.go_to(...))`). One waits only when it would bump into the other
+   or needs what the other is doing, and then only as long as that takes.
+8. **Settled endings:** a segment without children runs until everyone rests (standing, down, dazed,
+   perched, on a ladder) for 30 frames, or 30 frames past the end of the match. A setup that others start
+   from may end mid-hold. No segment stops on the frame its action begins: the action's code would not run.
+9. **No accidental run-ins:** a health of 0 sends the loser's ally into the ring. Setups that only need P2
+   to stay down poke its health to 40; `Low Health` (5) is the one that leads to a run-in, on purpose.
+10. **A child belongs under the situation it needs**, and under the shortest one that has it: the tag
+    partner's save starts from `Partner Pinned`, not after a tag and a walk back to the apron.
+11. **Pokes/RNG:** the decisions from the previous review still apply: simple state pokes are fine;
    RNG-state control or one-frame timing is preferred over gameplay-value pokes where practical.
 
 ## Tree
@@ -97,7 +101,14 @@ Exhibition (P1 vs P2) match root
 │  └─ other apron flows
 ├─ Floor                      (both outside; direct setup)
 │  ├─ Barricade               (setup from the floor, still >1 s)
-│  ├─ Ramp flow               (poked position if needed; a flow, not a setup hub)
+│  ├─ Ramp                    (side by side at the way backstage)
+│  │  └─ Entrance Stage       (area 10; dragged in)
+│  │     └─ Hallway           (area 20; dragged in)
+│  │        ├─ Bar            (area 21; pool table)
+│  │        ├─ Parking Garage (area 22; a car to climb)
+│  │        │  └─ On Car      (both up on it)
+│  │        ├─ Boiler Room    (area 23)
+│  │        └─ Locker Room    (area 24; breakable table, two boxes)
 │  └─ other floor flows
 ├─ Weapon                     (both outside, P1 grabs a weapon; direct setup)
 │  ├─ Light hit
@@ -235,7 +246,8 @@ The saved move cases now continue until P1 is standing and P2 is in a stable dow
 state. They then run a 30-frame (one-second) tail and check that both are still stable. The four
 corner move cases were already extended in the editor and were left as they were.
 
-The corner table's rear inputs are not covered yet; the current corner hubs are front lock-ups.
+The corner table's rear inputs (130 / 132 / 134 / 136) are in `singles_cases.py`: from `Corner`, P2's slump is
+poked to its face-down form (slumped facing the turnbuckle) and each case makes its own lock-up.
 
 ### Running and rope rebound
 
@@ -243,15 +255,15 @@ The corner table's rear inputs are not covered yet; the current corner hubs are 
 
 - nine `Run Direction` cases (none, four sides and four diagonals), each starting the run inside
   the segment;
-- `Rope Rebound`, which runs into the ropes and waits for the relaunch;
+- `Rope Rebound`, under `Ropes`: P1 runs from P2 across the ring, rebounds and stops;
 - `Running Strike` (B shoulder block), `Running Grapple` (A), `Running Dodge` (L);
 - `Running Down Strike`, `Leapfrog (Downed)` and `Two Runners`.
 
 The running attacks walk P1 back to `-150` before starting the run so the input window is reachable.
 The settled-direction, rope-rebound, dodge, strike, grapple, down-strike, leapfrog and two-runner
 cases now wait for both wrestlers to reach a stable standing/downed/dazed state, run a 30-frame
-tail, and check stability again. `Run Direction (UP)` and `Run Direction (DOWN)` still stop at the
-rope rebound because the self-run continues alongside the ropes.
+tail, and check stability again. `Run Direction (UP)` and `Run Direction (DOWN)` would run from rope to
+rope for ever, so P1 presses the D-pad after the first rebound, which stops the run.
 
 Still missing from this pass:
 
@@ -259,8 +271,133 @@ Still missing from this pass:
   (`run_flags 0x800`); a self-run arrives in `Running`/`RunIntoWall` differently. The self-run
   `Rope Rebound` is covered, but the A/B/L/R rebound response in `state_04` also requires the
   whipped-runner flag and the `attrs +0x34` bit, so it is not.
-- `run.into-wall` needs the floor/barricade area rather than `Neutral`.
-- `run.target-move` and the self-run corner taunt are not covered yet.
+- `run.target-move` is covered from `Floor` (`Running Dive Out Of Ring`, moves 265 and 266).
+- `run.into-wall` as generic move 92 needs a full-height wall, which ringside does not have: it is a
+  backstage case (`Whip Into Hallway Wall`). Being whipped into the barricade or the ring's side is `Whip Into Barricade` and its kin.
+
+### The rest of the one-on-one interactions
+
+`singles_cases.py` holds 67 cases for the manifest rows nothing covered before, under the hubs that already
+existed (no new hubs):
+
+| Hub | Cases |
+|---|---|
+| `Neutral` | taunts, P2's dive off the corner at a downed P1 |
+| `Grapple` | directional strikes, the A+B lunge, a strong strike countered, a grapple deflected with L, both grappling at once |
+| `Rear` | strike from behind, a running strike dodged from behind |
+| `Front Lock-up Weak` / `Strong`, `Rear Lock-up`, `Apron Lock-up` | walking and turning, front / rear / apron reversals, the whip reversed, the strong whip into the corner |
+| `Ropes` | thrown over, knocked over, knocked into (draped), pin broken by the ropes |
+| `Irish Whip` | the finisher grab at the returning runner (move 94) |
+| `Kneeling`, `Prone`, `Supine` | get-up strike / grapple / roll, running leap, drag, pin let go, crawl to the ropes, submission, the ground grapple from the other end |
+| `Corner` | running grapple and strike, the four rear lock-up moves |
+| `Opponent Standing` (perch) | P1 grabbed off the turnbuckle |
+| `Apron` | dodge, knocked off, strike along the apron, down the steps, climbing the turnbuckle |
+| `Floor` | barricade and ring-post whips, put back into the ring, grapples at the apron and the ring, the ring steps (climbed, lifted and swung), strike / jump / running dive off the apron, the taunt and dives from the ring at one outside |
+| `Barricade` | slammed into it, knocked into it, whipped from it into the ring's side |
+| `Table`, `P1 on Table` | run onto it, put onto it, dive off it |
+| `Weapon` | picked up again, a thrown weapon stopped with R, the holder grappled |
+
+What these showed about the timing and the setups:
+
+- A timed R counter has to start within 3 frames of the hit; earlier it is an ordinary block.
+- A wrestler who walks away still faces the opponent, so "from behind" needs a dazed one (`Rear`).
+- Knocked back at the ropes, a wrestler goes over them when he meets them in the first 5 frames of the
+  stagger, and is draped over them (0x17) when he meets them a little later: he has to start about 80 off.
+- Two grapples clash only when the second is in the first 3 frames of its reach as the first arrives.
+- `Kneeling` holds P2 down with a long escape count, so the get-up cases poke it to 30.
+
+Not reachable with this pair or this arena: the springboard moves 268 / 269 / 273 / 274 / 275, the running
+flying move 278 and the apron finishers 147 / 151 (neither wrestler has the trait or the move). Still to do:
+an opponent caught or dodging in mid-dive, and the rear corner finisher 138.
+
+### Backstage
+
+`backstage_cases.py` holds the way backstage and what each area offers. `Ramp`, `Entrance Stage`, `Hallway` and
+the four rooms are setups: each is the drag into that area, so the transition and the setup are one segment.
+
+| Setup | Cases |
+|---|---|
+| `Ramp` | whipped through the entrance |
+| `Entrance Stage` | back to ringside by drag and by whip, a weapon, whipped and knocked to the stage's edge |
+| `Hallway` | back to the stage, whipped into the locker room (the nearest door), whipped and knocked into the wall |
+| `Bar` | onto the pool table (climbed, run onto, put on), dive off it, slammed through it, a weapon from the bar |
+| `Parking Garage` | put onto the car, run onto it |
+| `On Car` | a slam on it, knocked off, shoved off and then a dive onto the opponent below (`Shoved Off Car` → `Dive Off Car`) |
+| `Boiler Room` | whipped into the pipes, whipped back to the hallway |
+| `Locker Room` | put onto the table, followed up and slammed through it (one segment), a box lifted and swung, a weapon from the lockers |
+
+How to get through a door (a wall with flag 0x200):
+
+- **Drag** (0xD0 / 0xD1): lock up side by side within about 60 of the door, then C-down with the d-pad toward it.
+- **Whip:** P1 between P2 and the door, about 170 from it, then C-down. A whip always goes behind or beside the
+  whipper; a direction the whipper faces is replaced by the one behind it.
+- **Far doors:** the bar and the garage are at the other end of the hallway, so both wrestlers run there side by
+  side (`dash`: C-down and a direction, then the opposite direction 150 short to stop). It saves about 220 frames
+  over walking; use it for any long straight way.
+- Walking into a door, or running into it unwhipped, does nothing. There is no count-out backstage.
+
+Not covered: the stages of the other rings (areas 11-19; only the scenery and the wall positions differ), and
+the drag and whip through every remaining door, which run the same code.
+
+### Moves with an effect sprite
+
+`effect_cases.py`: the fireball (animation 14205, object type 31) and the mist (14217, and 15610 in the corner,
+type 32). Only a created wrestler can be given them, so each case writes the move's animation code and record id
+over one of The Rock's moves; damage and flags stay those of his own move. The fourth such animation, 13559, is
+a counter that no wrestler's counter set ever picks.
+
+## Tag and ladder trees
+
+```text
+Exhibition Tag 1v2v3v4
+└─ Tag                               P1 and P3 legal, P2 and P4 on their aprons
+   ├─ Apron Partner Returns From Floor     P2 drops to the floor and is walked back
+   ├─ Partner Pinned (setup)               P3 is pinning P1
+   │  ├─ Apron Partner Saves               P2 comes in and breaks the pin (state 0x29)
+   │  └─ Illegal Man Stays While Partner Held   P2 may stay until P1 kicks out, then is sent back
+   └─ Tag In                               P2 legal, P1 still in the ring
+      ├─ Double Team (setup)
+      │  └─ Double Team Grapple
+      ├─ Partner Tags In From Corner
+      └─ Illegal Man Return
+         └─ Tag Back In
+```
+
+`setup_cases.py` builds `Partner Pinned`, `Double Team` and the ladder setups; `tag_cases.py` and
+`ladder_cases.py` hold what is below them. An earlier proposal put all of these directly under `Tag` or
+`Tag In`. Taken from it: the save and the floor return need no tag first. Not taken: `Tag Back In` straight
+under `Tag` (there is nobody to tag back before a first tag).
+
+`Illegal Man Stays` used to start after a tag with P2 and P3 moved and put into the pin by pokes. Played for
+real from there it does not work: P1 is sent back to the apron before P3 can slam and cover P2.
+
+The 3-way ladder whip only works with P1 and P2 on the line that runs into the ladder; off it, P2 hits the
+climber instead and the climber falls whatever the RNG pool says.
+
+## Cage tree
+
+`cage_cases.py`, under `Cage Match P1vsP2` (tag `cfg-cage-v1`, references `cage-v1/...`):
+
+```text
+Cage Match P1vsP2
+├─ Cage In Ring        whip into the cage, reversed; slammed into the wall behind, reversed; running climb,
+│                      running shake
+├─ On Cage Wall        P1 on the wall, P2 below
+│  ├─ (from above)     strike down, strikes to either side, strike caught; dive, dive that misses; climb down
+│  ├─ (from below)     yanked off, struck, shaken at while high, shaking given up, running jump
+│  ├─ (both)           two on the same wall
+│  ├─ Top Of Cage      escape, back down, grip lost at the top
+│  ├─ Hanging Off Cage pulls back up, shaken off, struck, struck off, grip lost
+│  └─ Escape In Finisher Mode
+├─ Both Climb And Move Along (near and far walls)
+└─ Both Climb In Finisher Mode (side walls)
+```
+
+- Hold the d-pad against the ropes or the wall for a few ticks before C-up, C-right or B: they are only read at a
+  wall the wrestler touches.
+- `Top Of Cage` and `Hanging Off Cage` end mid-action, since spirit runs down there: their cases start at once.
+- Not reached: the runner who hops over a dropped opponent into the cage wall (a whipped runner stops before it
+  gets back to the far ropes). The CPU's cage decisions belong with the CPU matches.
 
 ## Setup nodes that remain below a category
 
@@ -277,19 +414,6 @@ Only nodes that are themselves over one second and useful to several flows are k
 All of these are already comfortably over 30 frames. If any added flow would be shorter, it includes
 its own approach/setup instead of getting a new parent node.
 
-## Flows that need adding to the manifest
-
-The current interaction manifest does not yet contain the full apron traversal flows. Before adding
-those flows to the v2 tree, add:
-
-- **Apron corner walk:** the `ApronCornerWalk` (0x02) flow, clockwise and counterclockwise around the
-  outside of a turnbuckle; the segment can run both directions in sequence.
-- **Apron stairs:** the `DropDown` (0x6E) corner-steps variant (runs down the steps), as its own
-  segment.
-
-The running-start variants are not new interaction rows; they are existing running interactions
-whose tree-level segments will include the run start.
-
 ## Relationship to the current v1 tree
 
 The v1 root segment has been removed, though its remaining child segments stay on disk. V2 is
@@ -297,7 +421,7 @@ built under its own root rather than replacing it. The main changes relative to 
 
 - `Apron`, `Floor`, `Weapon` and `Table` become direct match categories.
 - The tiny state hubs (`Behind Opponent`, `Opponent Dazed`, `Special Ready`, `Low Health`,
-  `P1 Running`, `Opponent Running`, `On Ramp`, `At Ring Steps`) are removed as setup nodes.
+  `P1 Running`, `Opponent Running`, `On Ramp`, `At Ring Steps`) are removed as setup nodes. (`Ramp` came back on 2026-12-26 with backstage below it.)
 - The orientation state nodes (`Opponent on Apron`, `P1 on Apron`, `Both on Apron`,
   `Apron over Floor`, `Opponent on Floor`, `P1 on Floor`, `P1 on Floor, P2 on Apron`) are replaced
   by category flows that move the other player when needed.

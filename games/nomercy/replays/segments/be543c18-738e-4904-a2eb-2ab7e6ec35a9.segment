@@ -1,6 +1,8 @@
 dj-segment 1
 id: be543c18-738e-4904-a2eb-2ab7e6ec35a9
 parent: a0e16a46-acfe-4118-a63d-d73dbe3b338e
+frames: 430
 title: P2 Escapes
-frames: 400
+tags: gameplay rear carry escape
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
 ---

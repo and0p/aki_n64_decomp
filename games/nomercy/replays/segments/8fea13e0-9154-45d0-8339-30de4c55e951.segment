@@ -1,0 +1,24 @@
+dj-segment 1
+id: 8fea13e0-9154-45d0-8339-30de4c55e951
+parent: 28016386-0d6a-4bd4-bd81-d5b8ea8cacf9
+frames: 210
+title: Knocked Into Hallway Wall
+tags: gameplay poked area strike wall
+nm-case: hallway-strike-wall
+nm-proof: s32(RAM:0x159cfc) == 0x35
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Knocked Into Hallway Wall
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD DOWN 1
+20 P1 JOYPAD RIGHT 1
+28 P1 JOYPAD RIGHT 0
+36 P1 JOYPAD RIGHT 1
+40 P2 JOYPAD RIGHT 1
+44 P1 JOYPAD UP 0
+44 P1 JOYPAD RIGHT 0
+44 P2 JOYPAD DOWN 0
+44 P2 JOYPAD RIGHT 0
+44 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+44 P1 JOYPAD Y 1
+68 P1 JOYPAD Y 0

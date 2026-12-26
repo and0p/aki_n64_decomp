@@ -1,0 +1,20 @@
+dj-segment 1
+id: de00e980-e68d-42e0-aba7-d8ba2e80ff52
+parent: fee2672d-cbee-4a85-b762-f2436c3d207d
+frames: 336
+title: Whip Into Cage Reversed
+tags: gameplay poked cage whip reversal
+nm-case: cage-whip-reversed
+nm-proof: s32(RAM:0x1599a4) == 0xc2 && s32(RAM:0x159cfc) == 0xc3 && s32(RAM:0x159d00) == 4
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Whip Into Cage Reversed
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD RIGHT 1
+16 P1 JOYPAD RIGHT 0
+16 P1 JOYPAD B 1
+20 P1 JOYPAD B 0
+68 P2 JOYPAD B 1
+72 P2 JOYPAD B 0
+80 P1 ANALOG RIGHT X 32767
+84 P1 ANALOG RIGHT X 0

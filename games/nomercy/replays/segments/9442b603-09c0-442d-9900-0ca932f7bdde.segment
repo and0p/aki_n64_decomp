@@ -1,0 +1,17 @@
+dj-segment 1
+id: 9442b603-09c0-442d-9900-0ca932f7bdde
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 412
+title: Dive Off Cage
+tags: gameplay cage climb aerial
+nm-case: cage-dive
+nm-proof: s32(RAM:0x1599a4) == 0xcf && s32(RAM:0x159cfc) == 0x2d
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Dive Off Cage
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+24 P2 JOYPAD LEFT 0
+152 P1 JOYPAD UP 0
+152 P1 JOYPAD B 1
+156 P1 JOYPAD B 0

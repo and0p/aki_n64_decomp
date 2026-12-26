@@ -1,0 +1,26 @@
+dj-segment 1
+id: 9a557e13-868e-4613-8e00-b99e04dfa9a8
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 312
+title: Strike Down To Floor Caught
+tags: gameplay poked apron floor strike counter timed-r pull-down
+nm-case: apron-strike-caught
+nm-proof: (s32(RAM:0x159cfc) == 0x86 || s32(RAM:0x159cfc) == 0x9C)
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Strike Down To Floor Caught
+8 P1 JOYPAD LEFT 1
+8 P2 JOYPAD DOWN 1
+30 P1 ANALOG RIGHT Y -32767
+34 P1 JOYPAD LEFT 0
+34 P1 ANALOG RIGHT Y 0
+76 P2 JOYPAD LEFT 1
+80 P2 JOYPAD LEFT 0
+80 P2 JOYPAD DOWN 0
+114 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+114 P1 JOYPAD RIGHT 1
+114 P1 JOYPAD Y 1
+118 P1 JOYPAD RIGHT 0
+118 P1 JOYPAD Y 0
+132 P2 JOYPAD R 1
+136 P2 JOYPAD R 0

@@ -1,22 +1,25 @@
 dj-segment 1
 id: fa7af1e5-bc62-4fb0-a80a-02044125d06e
 parent: 88217555-43b2-4cf3-93d6-53bc272faa5e
-frames: 280
+frames: 264
 title: P1 On Ladder Rung
 tags: hub cfg-ladder-v1
 nm-situation: P1 (The Rock) is on the second rung of the standing ladder, P2 (Steve Austin) is on the ring floor below; no hit yet
 nm-goal: s32(RAM:0x1599a4) == 0xAE && s32(RAM:0x1599d8) >= 2 && s32(RAM:0x159cfc) == 1
 ---
-0 [EVENT] P1 up two rungs, P2 below
+0 [EVENT] P1 On Ladder Rung
+8 [EVENT] P2 go_to -86,68 ring
 8 P1 JOYPAD UP 1
-44 P1 JOYPAD RIGHT 1
-52 P1 JOYPAD RIGHT 0
-52 P1 JOYPAD UP 0
-52 P1 ANALOG RIGHT Y -32767
-62 P1 ANALOG RIGHT Y 0
-130 P1 JOYPAD UP 1
-180 P1 JOYPAD UP 0
-180 P2 JOYPAD LEFT 1
-212 P2 JOYPAD DOWN 1
-260 P2 JOYPAD LEFT 0
-272 P2 JOYPAD DOWN 0
+8 P2 JOYPAD LEFT 1
+48 P1 JOYPAD RIGHT 1
+48 P2 JOYPAD DOWN 1
+56 P1 JOYPAD UP 0
+56 P1 JOYPAD RIGHT 0
+56 P1 ANALOG RIGHT Y -32767
+66 P1 ANALOG RIGHT Y 0
+96 P2 JOYPAD LEFT 0
+108 P2 JOYPAD RIGHT 1
+116 P2 JOYPAD DOWN 0
+124 P2 JOYPAD RIGHT 0
+134 P1 JOYPAD UP 1
+184 P1 JOYPAD UP 0

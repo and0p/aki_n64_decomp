@@ -1,0 +1,26 @@
+dj-segment 1
+id: 2829fcf3-de35-45ee-ab93-52c71353e576
+parent: ef5be356-3ad5-4da4-83a0-f1dbac9f1015
+frames: 438
+title: Back To Ringside (Whip)
+tags: gameplay area whip return
+nm-case: stage-return-whip
+nm-goal: s32(RAM:0x159628) == 0
+---
+0 [EVENT] Back To Ringside (Whip)
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD DOWN 1
+8 P2 JOYPAD LEFT 1
+12 P1 JOYPAD RIGHT 0
+16 P1 JOYPAD UP 0
+40 P2 JOYPAD LEFT 0
+48 P2 JOYPAD LEFT 1
+56 P2 JOYPAD DOWN 0
+56 P2 JOYPAD LEFT 0
+56 P1 JOYPAD UP 1
+68 P1 JOYPAD UP 0
+68 P1 JOYPAD B 1
+72 P1 JOYPAD B 0
+116 P1 ANALOG RIGHT Y 32767
+120 P1 ANALOG RIGHT Y 0

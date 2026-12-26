@@ -1,0 +1,17 @@
+dj-segment 1
+id: 36ba712a-85f8-4961-ae14-7be818b5c719
+parent: b516121a-5df8-43cb-9857-59d29329aa42
+frames: 564
+title: P2 Gets Up Grappling
+tags: gameplay poked ground getup grapple a
+nm-case: getup-grapple
+nm-proof: s32(RAM:0x159cfc) == 0x50
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] P2 Gets Up Grappling
+8 [WRITE] RAM 0x159d9f 00
+8 [WRITE] RAM 0x159d9e 1e
+70 P2 JOYPAD R 1
+128 P2 JOYPAD B 1
+134 P2 JOYPAD R 0
+134 P2 JOYPAD B 0

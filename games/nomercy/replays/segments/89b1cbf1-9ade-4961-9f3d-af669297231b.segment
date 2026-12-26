@@ -1,0 +1,17 @@
+dj-segment 1
+id: 89b1cbf1-9ade-4961-9f3d-af669297231b
+parent: fee2672d-cbee-4a85-b762-f2436c3d207d
+frames: 166
+title: Running Shake
+tags: gameplay cage running shake
+nm-case: cage-run-shake
+nm-proof: s32(RAM:0x1599a4) == 0xc8
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Running Shake
+8 P1 JOYPAD LEFT 1
+8 P1 ANALOG RIGHT Y 32767
+12 P1 ANALOG RIGHT Y 0
+12 P1 ANALOG RIGHT X 32767
+30 P1 JOYPAD LEFT 0
+30 P1 ANALOG RIGHT X 0

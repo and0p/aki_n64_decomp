@@ -1,0 +1,27 @@
+dj-segment 1
+id: b65e1088-ea2f-4fdd-8f42-1835301a113a
+parent: 8447f9cd-c7b3-4b20-aa18-8e36c41f83a6
+frames: 430
+title: Dive Off Pool Table
+tags: gameplay area table climb aerial
+nm-case: bar-table-dive
+nm-proof: s32(RAM:0x1599a4) == 0xc0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Dive Off Pool Table
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+64 P2 JOYPAD LEFT 0
+72 P2 JOYPAD LEFT 1
+80 P2 JOYPAD UP 0
+80 P2 JOYPAD LEFT 0
+84 P1 JOYPAD UP 0
+100 P1 ANALOG RIGHT Y -32767
+104 P1 ANALOG RIGHT Y 0
+104 P1 JOYPAD RIGHT 0
+176 P1 JOYPAD LEFT 1
+186 P1 JOYPAD B 1
+190 P1 JOYPAD B 0
+190 P1 JOYPAD LEFT 0

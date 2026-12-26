@@ -1,0 +1,19 @@
+dj-segment 1
+id: adebba13-be6c-4cf9-b84e-8a4272430e29
+parent: 4bc255cb-8920-45f3-ab7c-b430db923b97
+frames: 314
+title: Shoved Off Car
+tags: gameplay area car lockup shove
+nm-case: garage-car-shove-off
+nm-proof: s32(RAM:0x1599a4) == 0xd && s32(RAM:0x159cfc) == 0xe
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 160 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Shoved Off Car
+8 P1 JOYPAD LEFT 1
+16 P1 JOYPAD LEFT 0
+16 P1 JOYPAD B 1
+20 P1 JOYPAD B 0
+64 P1 JOYPAD DOWN 1
+64 P1 ANALOG RIGHT Y -32767
+68 P1 JOYPAD DOWN 0
+68 P1 ANALOG RIGHT Y 0

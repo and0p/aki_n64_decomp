@@ -1,0 +1,22 @@
+dj-segment 1
+id: 0a614a1c-7d4b-426e-aa26-5aaf3e5d6ddf
+parent: 28016386-0d6a-4bd4-bd81-d5b8ea8cacf9
+frames: 573
+title: Whip Into Locker Room
+tags: gameplay area whip
+nm-case: hallway-whip-locker
+nm-goal: s32(RAM:0x159628) == 24
+---
+0 [EVENT] Whip Into Locker Room
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+172 P2 JOYPAD LEFT 1
+180 P2 JOYPAD LEFT 0
+196 P2 JOYPAD UP 0
+200 P1 JOYPAD UP 0
+200 P1 JOYPAD RIGHT 1
+216 P1 JOYPAD RIGHT 0
+216 P1 JOYPAD B 1
+220 P1 JOYPAD B 0
+264 P1 ANALOG RIGHT Y 32767
+268 P1 ANALOG RIGHT Y 0

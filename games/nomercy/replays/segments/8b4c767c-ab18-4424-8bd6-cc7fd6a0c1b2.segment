@@ -1,0 +1,27 @@
+dj-segment 1
+id: 8b4c767c-ab18-4424-8bd6-cc7fd6a0c1b2
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 472
+title: Grapple From Floor Into Ring
+tags: gameplay floor ring grapple
+nm-case: floor-grapple-ring
+nm-proof: s32(RAM:0x1599a4) == 0x86 && s32(RAM:0x159cfc) == 0x87
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Grapple From Floor Into Ring
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+30 P2 ANALOG RIGHT Y -32767
+34 P2 JOYPAD LEFT 0
+34 P2 ANALOG RIGHT Y 0
+72 P1 JOYPAD UP 0
+114 P2 JOYPAD LEFT 1
+120 P2 ANALOG RIGHT Y -32767
+124 P2 JOYPAD LEFT 0
+124 P2 ANALOG RIGHT Y 0
+200 P2 JOYPAD DOWN 1
+220 P2 JOYPAD DOWN 0
+220 P1 JOYPAD LEFT 1
+232 P1 JOYPAD B 1
+236 P1 JOYPAD LEFT 0
+236 P1 JOYPAD B 0

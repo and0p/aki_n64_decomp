@@ -1,0 +1,19 @@
+dj-segment 1
+id: a019c9b2-dbce-4a1d-92cb-394a691a5570
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 286
+title: Holder Grappled Drops Weapon
+tags: gameplay weapon grapple drop p2
+nm-case: weapon-holder-grappled
+nm-proof: s32(RAM:0x1599a4) == 0x52 && s32(RAM:0x159cfc) == 0x51 && (u8(RAM:0x159a7f) & 1) == 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Holder Grappled Drops Weapon
+8 P2 JOYPAD DOWN 1
+8 P2 JOYPAD RIGHT 1
+12 P2 JOYPAD RIGHT 0
+20 P2 JOYPAD DOWN 0
+20 P2 JOYPAD B 1
+24 P2 JOYPAD B 0
+68 P2 JOYPAD B 1
+72 P2 JOYPAD B 0

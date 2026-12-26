@@ -1,0 +1,16 @@
+dj-segment 1
+id: 50eacd3f-c7f3-4c13-bba1-d63bf492c1d3
+parent: 6092da38-f078-44a7-8599-17afc1ea03a7
+frames: 242
+title: Rear Move Reversed
+tags: gameplay poked lockup reversal rear
+nm-case: lockup-reversal-rear
+nm-proof: s32(RAM:0x1599a4) == 0x56 && s32(RAM:0x159cfc) == 0x55 && s16(RAM:0x159ff0) == 84
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Rear Move Reversed
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+12 P2 JOYPAD B 1
+16 P2 JOYPAD B 0
+24 P1 JOYPAD B 1
+28 P1 JOYPAD B 0

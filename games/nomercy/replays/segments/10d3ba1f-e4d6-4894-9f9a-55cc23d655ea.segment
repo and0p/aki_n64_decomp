@@ -1,0 +1,19 @@
+dj-segment 1
+id: 10d3ba1f-e4d6-4894-9f9a-55cc23d655ea
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 352
+title: Taunts In Each Direction
+tags: gameplay taunt stick direction
+nm-case: taunts
+nm-proof: s32(RAM:0x1599a4) == 0x1b && s32(RAM:0x159cfc) == 0x1b
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Taunts In Each Direction
+12 P1 ANALOG LEFT Y 32767
+12 P2 ANALOG LEFT X 32767
+18 P1 ANALOG LEFT Y 0
+18 P2 ANALOG LEFT X 0
+100 P2 ANALOG LEFT Y 32767
+106 P2 ANALOG LEFT Y 0
+220 P1 ANALOG LEFT X 32767
+226 P1 ANALOG LEFT X 0

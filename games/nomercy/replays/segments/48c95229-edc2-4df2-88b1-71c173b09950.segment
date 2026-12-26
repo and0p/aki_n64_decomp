@@ -1,0 +1,27 @@
+dj-segment 1
+id: 48c95229-edc2-4df2-88b1-71c173b09950
+parent: 4f21ab24-4ccd-4a8c-a7af-432c850ae358
+frames: 320
+title: Put Onto Table
+tags: gameplay table lockup shove
+nm-case: table-put-on
+nm-proof: s32(RAM:0x1599a4) == 0xf && s32(RAM:0x159cfc) == 0x10
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 96
+---
+0 [EVENT] Put Onto Table
+8 P1 JOYPAD DOWN 1
+8 P2 JOYPAD RIGHT 1
+16 P2 JOYPAD UP 1
+20 P2 JOYPAD UP 0
+20 P2 JOYPAD RIGHT 0
+24 P1 JOYPAD RIGHT 1
+28 P1 JOYPAD DOWN 0
+28 P1 JOYPAD RIGHT 0
+28 P1 JOYPAD RIGHT 1
+36 P1 JOYPAD RIGHT 0
+36 P1 JOYPAD B 1
+40 P1 JOYPAD B 0
+84 P1 JOYPAD DOWN 1
+84 P1 ANALOG RIGHT Y -32767
+88 P1 JOYPAD DOWN 0
+88 P1 ANALOG RIGHT Y 0

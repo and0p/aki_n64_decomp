@@ -1,0 +1,13 @@
+dj-segment 1
+id: 36a9ceb3-f929-4bb8-9bbe-56c1c950b7d1
+parent: c8648f98-0a8b-43be-a7df-8ad0ee4c75a5
+frames: 100
+title: Strike From Behind
+tags: gameplay strike weak behind
+nm-case: strike-behind
+nm-proof: s32(RAM:0x1599a4) == 0x22 && (u16(RAM:0x159d72) & 2) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Strike From Behind
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0

@@ -1,0 +1,23 @@
+dj-segment 1
+id: eba5bc26-6cef-47de-8f95-974fb9444a3a
+parent: fee2672d-cbee-4a85-b762-f2436c3d207d
+frames: 350
+title: Slammed Into Cage
+tags: gameplay cage whip slam
+nm-case: cage-slam
+nm-proof: s32(RAM:0x159cfc) == 0x0c && s32(RAM:0x159d00) == 4
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Slammed Into Cage
+8 P1 JOYPAD LEFT 1
+8 P2 JOYPAD LEFT 1
+72 P2 JOYPAD LEFT 0
+76 P1 JOYPAD LEFT 0
+76 P1 JOYPAD RIGHT 1
+88 P1 JOYPAD RIGHT 0
+88 P1 JOYPAD B 1
+92 P1 JOYPAD B 0
+136 P1 ANALOG RIGHT X 32767
+136 P1 JOYPAD LEFT 1
+140 P1 ANALOG RIGHT X 0
+140 P1 JOYPAD LEFT 0

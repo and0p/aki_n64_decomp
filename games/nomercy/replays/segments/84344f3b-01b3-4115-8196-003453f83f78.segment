@@ -1,11 +1,12 @@
 dj-segment 1
 id: 84344f3b-01b3-4115-8196-003453f83f78
 parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
-frames: 176
+frames: 332
 title: Weapon Downed Follow-up
 tags: gameplay weapon ground strike
 nm-case: weapon-downed-followup
-nm-goal: s32(RAM:0x1599a4) == 0x28 && s32(RAM:0x159cfc) == 0x63
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+nm-proof: s32(RAM:0x1599a4) == 0x28 && s32(RAM:0x159cfc) == 0x63
 ---
 0 [EVENT] Weapon Downed Follow-up
 8 P1 JOYPAD Y 1

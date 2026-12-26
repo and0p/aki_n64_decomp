@@ -1,0 +1,21 @@
+dj-segment 1
+id: 8cf21b3c-e670-4b80-bc8c-79192e6d8ec8
+parent: 61b0ef46-117e-49ff-9f2b-cc7e9bc01ddc
+frames: 202
+title: Knocked Into Barricade
+tags: gameplay floor barricade strike strong
+nm-case: barricade-strike
+nm-proof: (s32(RAM:0x159cfc) == 0x35 || s32(RAM:0x159cfc) == 0x2D) && (u32(RAM:0x159d5c) & 0x80000000) == 0 && f32(RAM:0x159de4) > 470
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Knocked Into Barricade
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD LEFT 1
+8 P2 JOYPAD DOWN 1
+28 P2 JOYPAD DOWN 0
+32 P1 JOYPAD UP 0
+32 P1 JOYPAD LEFT 0
+32 P1 JOYPAD RIGHT 1
+36 P1 JOYPAD RIGHT 0
+36 P1 JOYPAD Y 1
+60 P1 JOYPAD Y 0

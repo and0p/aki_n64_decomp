@@ -1,0 +1,16 @@
+dj-segment 1
+id: 7f130569-51ab-4dca-ad18-35d38b8c03ed
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 168
+title: Strong Whip Into Corner
+tags: gameplay whip strong corner stumble
+nm-case: whip-strong-corner
+nm-goal: s32(RAM:0x159cfc) == 0x18 && s32(RAM:0x159d00) == 6
+---
+0 [EVENT] Strong Whip Into Corner
+8 P1 JOYPAD LEFT 1
+8 P1 JOYPAD DOWN 1
+8 P1 ANALOG RIGHT Y 32767
+12 P1 JOYPAD LEFT 0
+12 P1 JOYPAD DOWN 0
+12 P1 ANALOG RIGHT Y 0

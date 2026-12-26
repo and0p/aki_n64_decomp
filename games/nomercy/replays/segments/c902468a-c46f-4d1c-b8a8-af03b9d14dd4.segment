@@ -1,0 +1,19 @@
+dj-segment 1
+id: c902468a-c46f-4d1c-b8a8-af03b9d14dd4
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 322
+title: Fireball
+tags: gameplay poked lockup strong effect fireball
+nm-case: effect-fireball
+nm-proof: s32(RAM:0x16ae10) == 31 || s32(RAM:0x16aec4) == 31 || s32(RAM:0x16af78) == 31 || s32(RAM:0x16b02c) == 31 || s32(RAM:0x16b0e0) == 31 || s32(RAM:0x16b194) == 31 || s32(RAM:0x16b248) == 31
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Fireball
+8 [WRITE] RAM 0x8fad7 05
+8 [WRITE] RAM 0x8fad6 a0
+8 [WRITE] RAM 0x9fff7 01
+8 [WRITE] RAM 0x9fff6 09
+8 P1 JOYPAD LEFT 1
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD LEFT 0
+12 P1 JOYPAD Y 0

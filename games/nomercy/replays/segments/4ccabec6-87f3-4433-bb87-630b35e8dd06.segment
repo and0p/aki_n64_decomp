@@ -5,7 +5,8 @@ frames: 221
 title: Whip Reversal (Corner Turn)
 tags: gameplay poked whip reversal corner b
 nm-case: whip-reversal-turn
-nm-goal: s32(RAM:0x159cfc) == 0x19 && (u16(RAM:0x159d6e) & 0x400) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x159cfc) == 0x19 && (u16(RAM:0x159d6e) & 0x400) != 0
 ---
 0 [EVENT] Whip Reversal (Corner Turn)
 8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00

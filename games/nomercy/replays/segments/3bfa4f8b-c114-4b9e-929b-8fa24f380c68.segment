@@ -1,8 +1,12 @@
 dj-segment 1
 id: 3bfa4f8b-c114-4b9e-929b-8fa24f380c68
 parent: ab4affe1-9b0c-425a-a735-02dd782b09b3
+frames: 255
 title: B Pressed
-frames: 183
+tags: gameplay counter kick b
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x6a && s32(RAM:0x159cfc) == 0x69 || s32(RAM:0x1599a4) == 0x4f && s32(RAM:0x159cfc) == 0x4e
 ---
+0 [EVENT] B Pressed
 4 P2 JOYPAD Y 1
 27 P2 JOYPAD Y 0

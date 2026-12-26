@@ -1,11 +1,12 @@
 dj-segment 1
 id: 60a8e99b-b80a-44b7-aee6-09b287a645ff
 parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
-frames: 140
+frames: 368
 title: Corner Taunt
 tags: gameplay corner taunt stick
 nm-case: corner-taunt
-nm-goal: s32(RAM:0x1599a4) == 0x1C
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x1C
 ---
 0 [EVENT] Corner Taunt
 8 [EVENT] P1 go_to -200,200 ring
@@ -24,3 +25,6 @@ nm-goal: s32(RAM:0x1599a4) == 0x1C
 136 P1 JOYPAD UP 1
 136 P1 JOYPAD LEFT 1
 136 P1 ANALOG LEFT Y 32767
+140 P1 JOYPAD UP 0
+140 P1 JOYPAD LEFT 0
+140 P1 ANALOG LEFT Y 0

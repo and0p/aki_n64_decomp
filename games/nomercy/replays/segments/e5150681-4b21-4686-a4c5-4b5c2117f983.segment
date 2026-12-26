@@ -4,8 +4,9 @@ parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
 frames: 328
 title: Weapon Running Counter
 tags: gameplay weapon running strike
-nm-case: weapon-running-strike
-nm-goal: s32(RAM:0x1599a4) == 1 && s16(RAM:0x159c98) == 109
+nm-case: weapon-running-counter
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+nm-proof: s32(RAM:0x1599a4) == 0x67 && s32(RAM:0x159cfc) == 0x66
 ---
 0 [EVENT] Weapon Running Strike
 8 [EVENT] P1 go_to 341,-100 floor

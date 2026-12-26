@@ -1,0 +1,15 @@
+dj-segment 1
+id: 70909986-6157-4f14-9501-0280173c9fd6
+parent: 8be23f16-9a60-49b6-b429-4cd25eb71897
+frames: 78
+title: Back Down From Top
+tags: gameplay cage climb down
+nm-case: cage-top-back-down
+nm-proof: s32(RAM:0x1599a4) == 0xc4 && s32(RAM:0x1599a8) == 3
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1024 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Back Down From Top
+8 P1 ANALOG RIGHT Y -32767
+8 P1 JOYPAD DOWN 1
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD DOWN 0

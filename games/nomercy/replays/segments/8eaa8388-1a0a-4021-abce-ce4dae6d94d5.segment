@@ -1,0 +1,23 @@
+dj-segment 1
+id: 8eaa8388-1a0a-4021-abce-ce4dae6d94d5
+parent: 5b133c23-5c7b-4d5a-a6d0-44366acd31c0
+frames: 1222
+title: Hold Broken Up By A Run-in
+tags: gameplay ground hold run-in
+nm-case: hold-run-in
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1 && s32(RAM:0x15a3ac) == 0x1 && u16(RAM:0x15a41a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x48 && s16(RAM:0x15a438) != -1
+---
+0 [EVENT] Hold Broken Up By A Run-in
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0
+56 P1 JOYPAD Y 1
+60 P1 JOYPAD Y 0
+324 P1 JOYPAD LEFT 1
+340 P1 JOYPAD UP 1
+348 P1 JOYPAD UP 0
+348 P1 JOYPAD LEFT 0
+348 P1 JOYPAD B 1
+352 P1 JOYPAD B 0
+550 [EVENT] P4 runs in
+816 [EVENT] P4 breaks the hold

@@ -1,0 +1,23 @@
+dj-segment 1
+id: 4868b8aa-48ef-436e-b423-6d3047fd0b8e
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 264
+title: Strikes To Either Side
+tags: gameplay cage climb strike miss
+nm-case: cage-kick-sides
+nm-proof: s32(RAM:0x1599a4) == 0xcc && s16(RAM:0x159c98) == 67
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1024 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Strikes To Either Side
+8 P2 JOYPAD UP 1
+48 P2 JOYPAD LEFT 1
+56 P2 JOYPAD LEFT 0
+56 P2 JOYPAD UP 0
+56 P1 JOYPAD Y 1
+60 P1 JOYPAD Y 0
+96 P2 JOYPAD DOWN 1
+164 P2 JOYPAD RIGHT 1
+172 P2 JOYPAD RIGHT 0
+176 P2 JOYPAD DOWN 0
+176 P1 JOYPAD Y 1
+180 P1 JOYPAD Y 0

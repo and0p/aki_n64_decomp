@@ -10,7 +10,7 @@ hubs have been changed yet.
 - **Typical singles environment:** ring, ropes, apron, floor, ring steps, announce tables,
   barricades, ramp and weapons in the normal arena. The ramp is part of the floor; its height comes
   from `arena_ramp_height` and the same floor interaction rules apply.
-- **Special-match branches excluded:** cage, ladder, backstage, Rumble, tag/multi-man, run-ins,
+- **Special-match branches excluded:** cage (its cases are listed in `setup_tree_v2.md`), ladder, backstage (its cases are listed in `setup_tree_v2.md`), Rumble, tag/multi-man, run-ins,
   guest referee, menus, story and create-a-wrestler.
 - **Match-rule outcomes excluded from the interaction rows:** count-out, DQ, TKO and the final bell.
   Rope breaks and pin counts are included where they are the result of an interaction.
@@ -316,7 +316,7 @@ turnbuckle point, and a diagonal toward the wrestler's nearest corner does not s
 | `weapon.throw` | weapon-p1 | C-left while holding | idle | 0x8F throw; release at frame 14 with `weapon_release(w,3)`; the flying object uses object hit checks | `state_8F_weapon_throw`, `nm_object.cpp` |
 | `weapon.drop` | weapon-p1 | R, L or A while holding | idle | WeaponDrop 0x8B; a hit while holding a two-handed weapon is a separate 0x90 reaction | `input_r`, `input_l`, `input_a` |
 | `weapon.running-strike` | weapon-p1 + ring-run-p1 | B while running | idle | 0x08 running weapon strike | `run_inputs` |
-| `weapon.attacker-drop` | weapon-p1 | A grapple attempt | idle | The attempting P1 drops its weapon at the start of the grapple attempt | `state_50_grapple_attempt` |
+| `weapon.attacker-drop` | weapon-p1 | A | idle | The same as `weapon.drop`: A while holding goes to WeaponDrop 0x8B, not to a grapple | `input_a` (2026-12-26; this row said a grapple attempt drops it) |
 | `weapon.defender-drop` | weapon-p2 | A grapple connects | P2 holding a weapon | P2 drops its weapon when the grapple resolves | `grapple_attempt_resolve` |
 
 ## Specials and finishers

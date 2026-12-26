@@ -3,7 +3,7 @@ id: 67ed2516-a958-47fc-a3f3-22b8fb9b9532
 parent: c8648f98-0a8b-43be-a7df-8ad0ee4c75a5
 frames: 132
 title: Rear Lock-up Strong
-tags: hub cfg-exhibition-v2 poked
+tags: hub cfg-exhibition-v2
 nm-situation: rear strong lock-up, A at step 2
 nm-goal: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x1599a8) == 2 && s32(RAM:0x159cfc) == 0x52 && (u32(RAM:0x159a08) & 0x80) != 0 && (u32(RAM:0x159a08) & 0x04) != 0
 ---

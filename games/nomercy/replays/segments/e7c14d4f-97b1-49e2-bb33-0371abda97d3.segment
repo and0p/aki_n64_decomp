@@ -1,0 +1,15 @@
+dj-segment 1
+id: e7c14d4f-97b1-49e2-bb33-0371abda97d3
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 314
+title: Knocked Off Apron
+tags: gameplay apron strike knocked-off
+nm-case: apron-knocked-off
+nm-proof: s32(RAM:0x1599a4) == 0x70
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Knocked Off Apron
+8 P2 JOYPAD RIGHT 1
+12 P2 JOYPAD RIGHT 0
+12 P2 JOYPAD Y 1
+36 P2 JOYPAD Y 0

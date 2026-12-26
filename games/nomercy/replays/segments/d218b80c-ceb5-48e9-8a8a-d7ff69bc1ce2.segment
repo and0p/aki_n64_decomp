@@ -1,0 +1,21 @@
+dj-segment 1
+id: d218b80c-ceb5-48e9-8a8a-d7ff69bc1ce2
+parent: c06203fa-e9fc-4ef4-8322-90790ff5993e
+frames: 374
+title: Thrown Over The Ropes
+tags: gameplay ropes shove throw-out
+nm-case: ropes-throw-out
+nm-proof: s32(RAM:0x1599a4) == 0xd && s32(RAM:0x159cfc) == 0xe
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Thrown Over The Ropes
+8 P1 JOYPAD RIGHT 1
+16 P1 JOYPAD RIGHT 0
+16 P1 JOYPAD B 1
+20 P1 JOYPAD B 0
+64 P1 JOYPAD UP 1
+124 P1 JOYPAD UP 0
+124 P1 JOYPAD RIGHT 1
+124 P1 ANALOG RIGHT Y -32767
+128 P1 JOYPAD RIGHT 0
+128 P1 ANALOG RIGHT Y 0

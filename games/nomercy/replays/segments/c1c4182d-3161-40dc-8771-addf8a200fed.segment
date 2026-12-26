@@ -4,7 +4,7 @@ parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
 frames: 147
 title: Run Into Block
 tags: gameplay running direction right
-nm-case: run-direction-right
+nm-case: run-into-block
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1
 ---
 0 [EVENT] Run Direction (RIGHT)

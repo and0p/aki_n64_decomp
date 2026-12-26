@@ -1,0 +1,15 @@
+dj-segment 1
+id: 561c8b33-891a-424f-9966-92f67a5fbe44
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 186
+title: Strong Strike (Direction)
+tags: gameplay strike strong direction
+nm-case: strike-strong-direction
+nm-proof: s32(RAM:0x1599a4) == 0x23 && s16(RAM:0x159c98) == 188
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Strong Strike (Direction)
+8 P1 JOYPAD RIGHT 1
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD RIGHT 0
+32 P1 JOYPAD Y 0

@@ -1,0 +1,19 @@
+dj-segment 1
+id: 0a85f40b-e717-4b1f-b92a-fe1b9a9684a8
+parent: b95c8fd5-99db-4ae6-8f52-589643d8bccc
+frames: 248
+title: Walk In Lock-up
+tags: gameplay lockup walk turn
+nm-case: lockup-walk
+nm-proof: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x159cfc) == 0x52 && u16(RAM:0x159a14) & 2
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Walk In Lock-up
+8 P1 JOYPAD RIGHT 1
+52 P1 JOYPAD RIGHT 0
+58 P1 JOYPAD LEFT 1
+102 P1 JOYPAD LEFT 0
+108 P1 JOYPAD UP 1
+152 P1 JOYPAD UP 0
+158 P1 JOYPAD R 1
+162 P1 JOYPAD R 0

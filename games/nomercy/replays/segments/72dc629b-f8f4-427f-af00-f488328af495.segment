@@ -1,11 +1,12 @@
 dj-segment 1
 id: 72dc629b-f8f4-427f-af00-f488328af495
 parent: b516121a-5df8-43cb-9857-59d29329aa42
-frames: 281
+frames: 491
 title: Ground Grapple (Pin)
 tags: gameplay ground grapple pin
 nm-case: ground-grapple-pin
-nm-goal: s32(RAM:0x1599a4) == 0x4A && s32(RAM:0x159cfc) == 0x4B
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x4A && s32(RAM:0x159cfc) == 0x4B
 ---
 0 [EVENT] Ground Grapple (Pin)
 8 P1 JOYPAD B 1

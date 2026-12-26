@@ -1,0 +1,15 @@
+dj-segment 1
+id: 5b13a82c-fb07-479f-b0fb-3adca3685239
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 190
+title: Climb Back Into Ring
+tags: gameplay cage climb down
+nm-case: cage-climb-down
+nm-proof: s32(RAM:0x1599a4) == 0x6f
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Climb Back Into Ring
+8 P1 JOYPAD DOWN 1
+8 P2 JOYPAD RIGHT 1
+48 P2 JOYPAD RIGHT 0
+60 P1 JOYPAD DOWN 0

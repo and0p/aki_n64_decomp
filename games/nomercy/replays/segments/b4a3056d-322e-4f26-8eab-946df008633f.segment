@@ -1,0 +1,29 @@
+dj-segment 1
+id: b4a3056d-322e-4f26-8eab-946df008633f
+parent: 8447f9cd-c7b3-4b20-aa18-8e36c41f83a6
+frames: 380
+title: Put Onto Pool Table
+tags: gameplay area table shove
+nm-case: bar-table-put-on
+nm-proof: s32(RAM:0x1599a4) == 0xf && s32(RAM:0x159cfc) == 0x10
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 288
+---
+0 [EVENT] Put Onto Pool Table
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+36 P2 JOYPAD LEFT 0
+76 P2 JOYPAD LEFT 1
+84 P1 JOYPAD RIGHT 0
+84 P2 JOYPAD LEFT 0
+88 P1 JOYPAD UP 0
+88 P2 JOYPAD UP 0
+88 P1 JOYPAD DOWN 1
+96 P1 JOYPAD DOWN 0
+96 P1 JOYPAD B 1
+100 P1 JOYPAD B 0
+144 P1 ANALOG RIGHT Y -32767
+144 P1 JOYPAD RIGHT 1
+148 P1 ANALOG RIGHT Y 0
+148 P1 JOYPAD RIGHT 0

@@ -16,7 +16,13 @@ The old order-based bot is gone. The pieces here are:
 - `nmbot/tasks.py` — the text task language used by `run.py` and MCP.
 - `refs.py` — segment lookup by id/prefix or `config[/hub]`.
 - `run.py` — run concurrent tasks from the command line.
-- `record.py` — play, check and save cases from `cases.py`.
+- `record.py` — play, check and save cases (`--cases FILE`).
+- `audit.py` — check the saved segments against the rules.
+- `setup_cases.py` — the tag and ladder setup nodes.
+- `singles_cases.py` — the one-on-one interactions the other case files leave out.
+- `backstage_cases.py` — the ramp, the backstage areas and what happens in them.
+- `effect_cases.py` — the moves that fire an effect sprite.
+- `cage_cases.py` — the cage match: its setups and cases.
 - `mcp_server.py` — the same interface over MCP.
 
 ## Goals
@@ -89,7 +95,7 @@ tagged `poked` and are no longer pure input.
 
 ## Cases and recording
 
-`cases.py` contains the case list; `record.py` plays it:
+The `*_cases.py` files hold the cases; `record.py` plays them:
 
 ```sh
 python3 record.py --list
@@ -100,8 +106,24 @@ python3 record.py --check
 
 A case starts from a hub or segment name, calls the goal/mechanic API, and optionally
 checks a dj goal at the end. A saved case is a child of its start segment, tagged
-`gameplay`, with `nm-case`/`nm-goal` headers and `[EVENT]` markers from the tasks. It is
-saved only when the tasks and goal succeeded.
+`gameplay`, with `nm-case`/`nm-goal` headers and `[EVENT]` markers from the tasks.
+
+`record.py` saves a case only when it keeps the rules in `nmbot/rules.py`:
+
+- `Case.goal` held at some moment of the play. If it no longer holds at the end, it is saved as
+  `nm-proof`, and `nm-goal` says where everyone ended.
+- After the play the recorder runs on by itself until everyone has rested for 30 frames. A case that ends
+  otherwise says so: `end="held"` or `end="match-over"`.
+- No new input in the first 4 frames, at least 30 frames, and no run-in unless `newcomers=True`.
+- A `warning` when wrestlers walk one after the other instead of together.
+
+`audit.py` checks the saved segments against the same rules, from the files in seconds or, with `--play`,
+by replaying them all:
+
+```sh
+python3 audit.py
+python3 audit.py --play
+```
 
 ## Setup tree
 

@@ -1,11 +1,12 @@
 dj-segment 1
 id: 8030e314-32f6-4008-8e51-966d8fbf504e
 parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
-frames: 200
+frames: 512
 title: Rope Push (From Ring)
 tags: gameplay ropes apron push
 nm-case: ring-rope-push
-nm-goal: s32(RAM:0x1599a4) == 0x11 && s32(RAM:0x159cfc) == 0x12
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+nm-proof: s32(RAM:0x1599a4) == 0x11 && s32(RAM:0x159cfc) == 0x12
 ---
 0 [EVENT] Rope Push (From Ring)
 8 [EVENT] P1 go_to 195,110 ring allow=enter_ring,leave_ring

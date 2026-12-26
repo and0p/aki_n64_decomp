@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from nmbot import game  # noqa: E402
 from nmbot import poke  # noqa: E402
-from nmbot.bot import HOLD_TICKS, TAP_TICKS  # noqa: E402
+from nmbot.bot import HOLD_TICKS, TAP_TICKS, Intent, OrderFailed  # noqa: E402
 from nmbot.case import Case  # noqa: E402
 
 
@@ -16,6 +16,7 @@ def f(slot: int, name: str) -> str:
     return game.field_expr(slot, name)
 
 
+WEAPON = "af7426e3-cb79-482e-9cd2-b219cd7682ac"
 LADDER_CARRIED = "b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6"
 LADDER_CENTER = "88217555-43b2-4cf3-93d6-53bc272faa5e"
 BOTH_CLIMB = "cf5328aa-06fd-4d37-8306-cbd0c15c8f51"
@@ -53,11 +54,26 @@ def ladder_flags(bot) -> int:
     return bot.observe({"f": "u16(RAM:0x16b268)"})["f"]
 
 
-def get_on_ladder(bot, player, x: float, z: float):
-    bot.run_together(player.walk_task(x, z, tol=15))
-    player.press("C Up", ticks=5)
-    wait_until(bot, lambda: player.wrestler.state == 0xAE,
-               80, f"P{player.port} did not get on the ladder")
+def get_on_ladder_gen(player, x: float, z: float):
+    yield from player.walk_gen(x, z, tol=15)
+    yield Intent(press=("C Up",), ticks=5)
+    yield from player._wait_until_gen(lambda: player.wrestler.state == 0xAE, 80,
+                                      f"P{player.port} did not get on the ladder")
+
+
+def as_near_as_it_goes(gen):
+    """A walk up to someone or something solid: being stopped by it is the arrival."""
+    try:
+        yield from gen
+    except OrderFailed:
+        pass
+
+
+def climb_and_follow(bot):
+    """P1 gets on the ladder while P2 walks up to its foot."""
+    p1, p2 = bot.players(1, 2)
+    bot.run_together(p1.task(get_on_ladder_gen(p1, -75, 60)),
+                     p2.task(as_near_as_it_goes(p2.walk_gen(-75, 60, tol=15))))
 
 
 def reach_prize(bot, player):
@@ -130,11 +146,7 @@ def top_punch_play(bot):
 def pull_climber_off_play(bot):
     p1, p2 = bot.players(1, 2)
     bot.run(4)
-    get_on_ladder(bot, p1, -75, 60)
-    try:
-        bot.run_together(p2.walk_task(-75, 60, tol=15))
-    except Exception:
-        pass
+    climb_and_follow(bot)
     p2.press("A", ticks=TAP_TICKS)
     wait_until(bot, lambda: p1.wrestler.state == 1 and p2.wrestler.state == 1, 300,
                "the pulled climber did not settle")
@@ -143,11 +155,7 @@ def pull_climber_off_play(bot):
 def hit_climber_play(bot):
     p1, p2 = bot.players(1, 2)
     bot.run(4)
-    get_on_ladder(bot, p1, -75, 60)
-    try:
-        bot.run_together(p2.walk_task(-75, 60, tol=15))
-    except Exception:
-        pass
+    climb_and_follow(bot)
     p2.press("B", ticks=TAP_TICKS)
     wait_until(bot, lambda: p1.wrestler.state == 0xAE and p2.wrestler.state == 1, 180,
                "the ladder hit did not settle")
@@ -436,10 +444,10 @@ def hit_while_setting_up_play(bot):
                and ladder_down(bot), 300, "the interrupted ladder setup did not settle")
 
 
-def object_pair_at_edge_play(bot, weapon_slot: int):
+def object_pair_at_edge_play(bot, weapon_slot: int, z: float = 100):
     p1, p2 = bot.players(1, 2)
     bot.run(4)
-    bot.run_together(p1.go_to(300, 100, place="floor", allow=("leave_ring",),
+    bot.run_together(p1.go_to(300, z, place="floor", allow=("leave_ring",),
                               tol=15, max_ticks=400))
     p1.hold("LEFT")
     p1.press("C Left", ticks=TAP_TICKS)
@@ -448,9 +456,6 @@ def object_pair_at_edge_play(bot, weapon_slot: int):
     wait_until(bot, lambda: object_holder(bot, weapon_slot) == -1, 50,
                "P1 did not let go of the object")
     p1.release("LEFT")
-    bot.run(6)
-    if p1.wrestler.state != 0x8E:
-        raise RuntimeError("P1 left the object-paired move")
 
 
 CASES = [
@@ -469,7 +474,7 @@ CASES = [
     Case("ladder-win", "Grab Prize (Win)", BOTH_CLIMB, grab_prize_win_play,
          tags=["ladder", "prize", "win"],
          goal=f"{f(0, 'state')} == 0x1B && {f(1, 'state')} == 0xB1"
-              + " && (u8(RAM:0x16b599) & 0x40) != 0"),
+              + " && (u8(RAM:0x16b599) & 0x40) != 0", end="match-over"),
     Case("ladder-hit-grabbing", "Hit While Grabbing Prize", BOTH_CLIMB,
          hit_while_grabbing_play, tags=["ladder", "prize", "hit", "top"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 0xB1"),
@@ -549,8 +554,8 @@ CASES = [
          lambda bot: object_pair_at_edge_play(bot, 6),
          tags=["ladder", "edge", "object-paired", "c-left"],
          goal=f"{f(0, 'state')} == 0x8E && s32(RAM:0x16b250) == -1"),
-    Case("weapon-edge", "Crowd Weapon At Ring Edge", LADDER_WEAPON,
-         lambda bot: object_pair_at_edge_play(bot, 0),
+    Case("weapon-edge", "Crowd Weapon At Ring Edge", WEAPON,
+         lambda bot: object_pair_at_edge_play(bot, 0, z=-100),
          tags=["weapon", "edge", "object-paired", "c-left"],
          goal=f"{f(0, 'state')} == 0x8E && s32(RAM:0x16ae18) == -1"),
 ]

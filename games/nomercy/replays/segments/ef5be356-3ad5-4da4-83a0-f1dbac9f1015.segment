@@ -1,0 +1,27 @@
+dj-segment 1
+id: ef5be356-3ad5-4da4-83a0-f1dbac9f1015
+parent: 32f6911c-4b0e-45fd-a4ac-d248f347dc0d
+frames: 472
+title: Entrance Stage
+tags: hub cfg-exhibition-v2
+nm-case: entrance-stage
+nm-situation: both on the entrance stage (area 10), dragged in from the ramp
+nm-goal: s32(RAM:0x159628) == 10 && s32(RAM:0x1599a4) == 0x1 && s32(RAM:0x159cfc) == 0x1
+---
+0 [EVENT] Entrance Stage
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+32 P2 JOYPAD LEFT 1
+36 P2 JOYPAD LEFT 0
+36 P2 JOYPAD UP 0
+44 P1 JOYPAD UP 0
+44 P1 JOYPAD RIGHT 1
+56 P1 JOYPAD DOWN 1
+64 P1 JOYPAD DOWN 0
+64 P1 JOYPAD RIGHT 0
+64 P1 JOYPAD B 1
+68 P1 JOYPAD B 0
+112 P1 JOYPAD UP 1
+112 P1 ANALOG RIGHT Y 32767
+116 P1 JOYPAD UP 0
+116 P1 ANALOG RIGHT Y 0

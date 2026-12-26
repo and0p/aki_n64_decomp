@@ -1,0 +1,21 @@
+dj-segment 1
+id: a5eb7cea-da10-4071-b442-d922cea6764d
+parent: fee2672d-cbee-4a85-b762-f2436c3d207d
+frames: 192
+title: Running Climb
+tags: gameplay cage running climb
+nm-case: cage-run-climb
+nm-proof: s32(RAM:0x1599a4) == 0x6e
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1024 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Running Climb
+8 P1 JOYPAD LEFT 1
+8 P1 ANALOG RIGHT Y 32767
+8 P2 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+12 P1 ANALOG RIGHT Y 0
+12 P1 ANALOG RIGHT Y -32767
+30 P1 ANALOG RIGHT Y 0
+30 P1 JOYPAD LEFT 0
+52 P2 JOYPAD LEFT 0
+52 P2 JOYPAD UP 0

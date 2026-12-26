@@ -1,0 +1,16 @@
+dj-segment 1
+id: 49fc6b3d-9f10-452a-bce0-e99a567947d0
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 208
+title: Strong Strike Countered
+tags: gameplay poked strike strong counter timed-r
+nm-case: strike-strong-countered
+nm-proof: s32(RAM:0x1599a4) == 0x65 && s32(RAM:0x159cfc) == 0x64
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Strong Strike Countered
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0
+46 P2 JOYPAD R 1
+50 P2 JOYPAD R 0

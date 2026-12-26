@@ -1,0 +1,21 @@
+dj-segment 1
+id: 8bfb66df-e319-49fe-8265-d7423696b3b2
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 326
+title: Climb Turnbuckle From Apron
+tags: gameplay apron turnbuckle climb aerial
+nm-case: apron-climb-turnbuckle
+nm-proof: s32(RAM:0x1599a4) == 0xa && s32(RAM:0x1599a8) == 3
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Climb Turnbuckle From Apron
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+36 P2 JOYPAD DOWN 1
+44 P2 JOYPAD DOWN 0
+48 P2 JOYPAD LEFT 0
+60 P1 ANALOG RIGHT Y 32767
+64 P1 JOYPAD UP 0
+64 P1 ANALOG RIGHT Y 0
+64 P1 JOYPAD B 1
+168 P1 JOYPAD B 0

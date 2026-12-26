@@ -1,13 +1,14 @@
 dj-segment 1
 id: 23492a2f-8607-4fcb-b301-bdfacfa58109
 parent: none
-title: Power On to Main Menu
 frames: 891
+title: Power On to Main Menu
 nm-config: Exhibition; Single; default rules; The Rock (P1) vs Steve Austin (P2); ring arena default
-nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x0 && u16(RAM:0x159a12) == 0 && s32(RAM:0x159cfc) == 0x0 && u16(RAM:0x159d6a) == 0 && s32(RAM:0x15a054) == -0x3b9f0000 && u16(RAM:0x15a0c2) == 0 && s32(RAM:0x15a3ac) == 0x3f800000 && u16(RAM:0x15a41a) == 0
 tas-source: bk2 decomp-dj
 tas-file: nomercy-exhibition.bk2
 tas-rerecords: 0
+nm-proof: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0
 ---
 0 [EVENT] Imported from nomercy-exhibition.bk2 (decomp-dj); sync not checked
 298 P1 JOYPAD START 1

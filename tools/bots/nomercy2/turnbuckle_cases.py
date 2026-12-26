@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from nmbot import game, poke  # noqa: E402
+from nmbot.bot import TAP_TICKS  # noqa: E402
 from nmbot.case import Case  # noqa: E402
 
 
@@ -81,6 +82,11 @@ def taunt(bot):
     bot.hold_on(1, game.STICK)
     wait_until(bot, lambda: bot.w[0].state == 0x0A and bot.w[0].step == 6, 30,
                "P1 did not taunt from the turnbuckle")
+    bot.release_on(1, game.STICK)
+    wait_until(bot, lambda: bot.w[0].step == 3, 200, "the taunt did not end")
+    # Climb down at once: P1 only stays up so long before the dive goes off by itself.
+    bot.release_on(1, "B")
+    bot.player(1).press("R", ticks=TAP_TICKS)
 
 
 def landing_downed(bot):

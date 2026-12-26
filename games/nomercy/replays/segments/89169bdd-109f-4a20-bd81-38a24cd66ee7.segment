@@ -1,0 +1,27 @@
+dj-segment 1
+id: 89169bdd-109f-4a20-bd81-38a24cd66ee7
+parent: 4b3ca0de-e5e5-4b87-a2bf-67e12ea8f909
+frames: 344
+title: Put Back Into The Ring
+tags: gameplay floor lockup shove enter-ring
+nm-case: floor-roll-into-ring
+nm-proof: s32(RAM:0x1599a4) == 0xf && s32(RAM:0x159cfc) == 0x10
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Put Back Into The Ring
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD DOWN 1
+16 P2 JOYPAD LEFT 1
+24 P2 JOYPAD LEFT 0
+24 P2 JOYPAD DOWN 0
+48 P1 JOYPAD LEFT 1
+52 P1 JOYPAD UP 0
+52 P1 JOYPAD LEFT 0
+52 P1 JOYPAD UP 1
+60 P1 JOYPAD UP 0
+60 P1 JOYPAD B 1
+64 P1 JOYPAD B 0
+108 P1 JOYPAD LEFT 1
+108 P1 ANALOG RIGHT Y -32767
+112 P1 JOYPAD LEFT 0
+112 P1 ANALOG RIGHT Y 0

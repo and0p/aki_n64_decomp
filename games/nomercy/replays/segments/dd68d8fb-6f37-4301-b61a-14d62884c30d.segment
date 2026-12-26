@@ -1,0 +1,20 @@
+dj-segment 1
+id: dd68d8fb-6f37-4301-b61a-14d62884c30d
+parent: c06203fa-e9fc-4ef4-8322-90790ff5993e
+frames: 216
+title: Knocked Into The Ropes
+tags: gameplay poked strike strong ropes draped
+nm-case: ropes-knocked-into
+nm-proof: s32(RAM:0x159cfc) == 0x17
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Knocked Into The Ropes
+8 P1 JOYPAD LEFT 1
+8 P2 JOYPAD LEFT 1
+12 P2 JOYPAD DOWN 1
+16 P2 JOYPAD LEFT 0
+16 P2 JOYPAD DOWN 0
+20 P1 JOYPAD LEFT 0
+20 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20 P1 JOYPAD Y 1
+44 P1 JOYPAD Y 0

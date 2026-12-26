@@ -1,0 +1,35 @@
+dj-segment 1
+id: 28016386-0d6a-4bd4-bd81-d5b8ea8cacf9
+parent: ef5be356-3ad5-4da4-83a0-f1dbac9f1015
+frames: 612
+title: Hallway
+tags: hub cfg-exhibition-v2
+nm-case: hallway
+nm-situation: both in the hallway (area 20), whose doors lead to the bar, the garage, the boiler room and the locker room
+nm-goal: s32(RAM:0x159628) == 20 && s32(RAM:0x1599a4) == 0x1 && s32(RAM:0x159cfc) == 0x1
+---
+0 [EVENT] Hallway
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+100 P2 JOYPAD LEFT 1
+104 P2 JOYPAD LEFT 0
+112 P2 JOYPAD LEFT 1
+116 P2 JOYPAD LEFT 0
+124 P2 JOYPAD LEFT 1
+132 P2 JOYPAD LEFT 0
+148 P2 JOYPAD LEFT 1
+156 P2 JOYPAD LEFT 0
+160 P2 JOYPAD UP 0
+180 P1 JOYPAD LEFT 1
+188 P1 JOYPAD LEFT 0
+188 P1 JOYPAD UP 0
+188 P1 JOYPAD RIGHT 1
+200 P1 JOYPAD DOWN 1
+204 P1 JOYPAD DOWN 0
+204 P1 JOYPAD RIGHT 0
+204 P1 JOYPAD B 1
+208 P1 JOYPAD B 0
+252 P1 JOYPAD UP 1
+252 P1 ANALOG RIGHT Y 32767
+256 P1 JOYPAD UP 0
+256 P1 ANALOG RIGHT Y 0

@@ -1,0 +1,15 @@
+dj-segment 1
+id: 6a0df9ac-a40e-4485-970d-a7ce8daa2477
+parent: ee9471b4-b412-4e86-ac35-9148bf7de028
+frames: 346
+title: Yanked Off Cage
+tags: gameplay cage grapple
+nm-case: cage-yank
+nm-proof: s32(RAM:0x1599a4) == 0xce && s32(RAM:0x159cfc) == 0xcd
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Yanked Off Cage
+8 P2 JOYPAD LEFT 1
+36 P2 JOYPAD LEFT 0
+36 P2 JOYPAD B 1
+40 P2 JOYPAD B 0

@@ -1,0 +1,14 @@
+dj-segment 1
+id: f6852486-7b13-494e-a5d4-3b845b5d1f30
+parent: 7746d3c5-210f-453e-964a-6524018f401a
+frames: 160
+title: Struck Off Cage
+tags: gameplay poked cage hang strike fall
+nm-case: cage-hang-struck-off
+nm-proof: s32(RAM:0x1599a4) == 0xc7
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Struck Off Cage
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P2 JOYPAD Y 1
+12 P2 JOYPAD Y 0

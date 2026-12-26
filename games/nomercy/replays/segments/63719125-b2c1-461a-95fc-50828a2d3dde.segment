@@ -1,6 +1,8 @@
 dj-segment 1
 id: 63719125-b2c1-461a-95fc-50828a2d3dde
 parent: 4e8bd59c-305a-4c8b-8059-6d04e3329757
-title: P2 Escapes
 frames: 429
+title: P2 Escapes
+tags: gameplay apron lockup escape
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
 ---

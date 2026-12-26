@@ -1,0 +1,15 @@
+dj-segment 1
+id: 78ac671c-a975-489d-8194-8ca8bf1fc875
+parent: 17d0af14-082f-4844-8a17-a414e2beeea3
+frames: 182
+title: Strong Strike (A+B Lunge)
+tags: gameplay strike strong lunge
+nm-case: strike-lunge
+nm-proof: s32(RAM:0x1599a4) == 0x23 && s16(RAM:0x159c98) == 190
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Strong Strike (A+B Lunge)
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD B 1
+36 P1 JOYPAD B 0
+36 P1 JOYPAD Y 0

@@ -1,0 +1,16 @@
+dj-segment 1
+id: 96cceaa3-d313-494f-b144-f22102b234af
+parent: b95c8fd5-99db-4ae6-8f52-589643d8bccc
+frames: 264
+title: Whip Reversed (Whipper Whipped)
+tags: gameplay poked whip reversal lockup
+nm-case: whip-reversed
+nm-proof: s32(RAM:0x1599a4) == 0xc && s32(RAM:0x159cfc) == 0xb
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Whip Reversed (Whipper Whipped)
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+12 P2 JOYPAD B 1
+16 P2 JOYPAD B 0
+24 P1 ANALOG RIGHT Y 32767
+28 P1 ANALOG RIGHT Y 0

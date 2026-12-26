@@ -3,7 +3,7 @@ id: c79de736-bda2-40e6-b268-1a588cd9f919
 parent: 403dace5-0154-4712-a1c0-e1f9be12cdbc
 frames: 415
 title: Corner
-tags: hub cfg-exhibition-v2 poked
+tags: hub poked cfg-exhibition-v2
 nm-situation: P2 slumped in a corner (held there), P1 in reach
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 0x18 && f32(RAM:0x159c48) < 80
 ---

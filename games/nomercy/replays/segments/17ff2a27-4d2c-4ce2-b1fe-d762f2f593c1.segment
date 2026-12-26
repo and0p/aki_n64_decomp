@@ -1,0 +1,23 @@
+dj-segment 1
+id: 17ff2a27-4d2c-4ce2-b1fe-d762f2f593c1
+parent: fa6e40a8-1f3f-4fc9-b1db-e0ec0a745af4
+frames: 956
+title: Ground Grapple (Prone, Other End)
+tags: gameplay ground grapple
+nm-case: ground-grapple-prone-other
+nm-proof: s32(RAM:0x1599a4) == 0x46 && s32(RAM:0x159cfc) == 0x47
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Ground Grapple (Prone, Other End)
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+48 P1 JOYPAD RIGHT 0
+68 P1 JOYPAD LEFT 1
+112 P1 JOYPAD UP 0
+116 P1 JOYPAD UP 1
+124 P1 JOYPAD UP 0
+132 P1 JOYPAD UP 1
+140 P1 JOYPAD LEFT 0
+140 P1 JOYPAD UP 0
+140 P1 JOYPAD B 1
+144 P1 JOYPAD B 0

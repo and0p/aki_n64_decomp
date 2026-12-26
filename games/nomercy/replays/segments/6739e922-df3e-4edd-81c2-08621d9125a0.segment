@@ -1,8 +1,12 @@
 dj-segment 1
 id: 6739e922-df3e-4edd-81c2-08621d9125a0
 parent: ba4588a4-8fef-4adb-bd85-189576e9aa96
+frames: 215
 title: Struck
-frames: 135
+tags: gameplay corner hang strike
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+nm-proof: s32(RAM:0x1599a4) == 0x23 && s32(RAM:0x159cfc) == 0x34
 ---
-2 P1 JOYPAD Y 1
-25 P1 JOYPAD Y 0
+0 [EVENT] Struck
+4 P1 JOYPAD Y 1
+27 P1 JOYPAD Y 0

@@ -1,0 +1,16 @@
+dj-segment 1
+id: b5bb9386-aa06-4140-87c9-3409e11a1776
+parent: af7426e3-cb79-482e-9cd2-b219cd7682ac
+frames: 106
+title: Thrown Weapon Stopped
+tags: gameplay poked weapon throw counter timed-r
+nm-case: weapon-caught
+nm-proof: s32(RAM:0x159cfc) == 0x90
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Thrown Weapon Stopped
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 ANALOG RIGHT X -32767
+12 P1 ANALOG RIGHT X 0
+36 P2 JOYPAD R 1
+40 P2 JOYPAD R 0

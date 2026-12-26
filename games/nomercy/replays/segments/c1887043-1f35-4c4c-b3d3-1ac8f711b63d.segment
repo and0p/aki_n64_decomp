@@ -1,0 +1,16 @@
+dj-segment 1
+id: c1887043-1f35-4c4c-b3d3-1ac8f711b63d
+parent: 36cb1004-8e5d-48d4-9bab-d19f4ffb2b9e
+frames: 564
+title: Finisher On Returning Runner
+tags: gameplay poked special finisher irish-whip stick
+nm-case: finisher-runner
+nm-proof: s16(RAM:0x159c98) == 94 && (u32(RAM:0x159a08) & 0x400000) != 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Finisher On Returning Runner
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159a43 02
+8 [WRITE] RAM 0x159a42 58
+66 P1 ANALOG LEFT Y 32767
+72 P1 ANALOG LEFT Y 0

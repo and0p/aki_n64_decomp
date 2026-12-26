@@ -211,12 +211,17 @@ a draw, or decided by falls or health).
 ## Special matches
 
 - **Cage:** `cage_shake_check` (cage match, in the ring): C-right, or A / B at an opponent up on the cage
-  (location 0x400), starts 0xC8, shaking the wall at the climber. `state_C4_cage_climb`: a mash count of 20 in finisher mode, else 50,
-  minus 5 plus rand 0-9 (so **15-24 or 45-54 presses**) for each of **two halves**; each loop of the
+  (location 0x400), starts 0xC8, shaking the wall at the climber. `state_C4_cage_climb`: a mash count of 20 in finisher mode, else 30,
+  minus 5 plus rand 0-9 (so **15-24 or 25-34 presses**) for each of **two halves**; the 2026-12-26 replays took 22 and 20, and 32 and 29. SPECIAL only
+  shortens it: `Escape Over The Top` wins with 25-30 spirit and no SPECIAL; each loop of the
   climb animation costs 5 spirit; holding d-down 21 frames (or d-down + C-up) climbs back down; with
   meter_flags 0x01 it falls (0xC6). At the top `state_C5_cage_escape` drops to the floor (2.61 a frame until
   y < 218) and gives the opponent end_flags 0x1000. Hanging 0xC6, hit while hanging 0xCA, attacks from
   the top 0xCF, a running B at an opponent up on the cage 0xCB, the cage whip 0xC2 / 0xC3.
+  On the wall (location 0x400, y 311 at the bottom to 437 at the top) the d-pad climbs: 5 spirit a step up, 3 a
+  step along, 2 a loop at rest, 10 for getting on; at the top or bottom C-up, or 21 frames of the d-pad, goes on.
+  A drops the elbow (0xCF), B strikes down (0xCC; R just before it lands catches the leg and yanks the climber
+  off, 0xCD / 0xCE, as A from below does while the climber is under y 320). All seen in the 2026-12-26 replays.
 - **Ladder:** the prize is object 3, the ladder object 6; ladders are objects (type2 25) climbed with C-up
   (`input_ladder_climb`: a free side, held_obj, ladder_side, state 0xAA). States 0xAA-0xBD: climb, steps,
   top, strikes and shoves across the top, pulling a climber off (0xB4), jumping off (0xB6), knocked off

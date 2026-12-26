@@ -30,7 +30,7 @@ DIRECTIONS = {
     "up-right": ["UP", "RIGHT"],
     "down-right": ["DOWN", "RIGHT"],
 }
-# Self-run before the ropes keeps running vertically; stop at the rebound.
+# A run up or down the screen never ends by itself: it rebounds from rope to rope.
 ROPE_DIRECTIONS = {"up", "down"}
 STABLE_P2 = {0x01, 0x2D, 0x31, 0x32}
 TAIL_TICKS = 15
@@ -75,8 +75,12 @@ def run_direction_play(direction: str):
                    f"run {direction} did not start")
         wait_until(bot, lambda: bot.w[0].state == terminal, 200,
                    f"run {direction} did not reach {terminal:#x}")
-        if direction not in ROPE_DIRECTIONS:
-            settle_and_tail(bot)
+        if direction in ROPE_DIRECTIONS:
+            # It would run from rope to rope for ever; a D-pad press stops a run.
+            wait_until(bot, lambda: bot.w[0].state == 0x03 and bot.w[0].step == 2, 60,
+                       f"run {direction} did not rebound")
+            p1.press("LEFT", ticks=TAP_TICKS)
+        settle_and_tail(bot)
 
     return play
 
@@ -195,7 +199,7 @@ for direction in DIRECTIONS:
     ))
 
 CASES.extend([
-    Case("run-rope-rebound", "Rope Rebound", "exhibition-v2/neutral",
+    Case("run-rope-rebound", "Rope Rebound", "exhibition-v2/ring-ropes",
          rope_rebound_play, tags=["running", "rope", "rebound"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"),
     Case("run-strike", "Running Strike", "exhibition-v2/neutral",

@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from nmbot import game, poke  # noqa: E402
-from nmbot.bot import TAP_TICKS  # noqa: E402
+from nmbot import game, poke, rules  # noqa: E402
+from nmbot.bot import TAP_TICKS, Intent  # noqa: E402
 from nmbot.case import Case  # noqa: E402
 
 
@@ -16,6 +16,8 @@ def f(slot: int, name: str) -> str:
 
 
 DOWNED = "b516121a-5df8-43cb-9857-59d29329aa42"
+LOW_HEALTH = "5b133c23-5c7b-4d5a-a6d0-44366acd31c0"
+SUPINE = "bf423aa8-d94d-45f1-a376-512805f6ace7"
 PRONE = "fa6e40a8-1f3f-4fc9-b1db-e0ec0a745af4"
 STABLE_P2 = {0x01, 0x2D, 0x31, 0x32}
 TAIL_TICKS = 15
@@ -59,8 +61,9 @@ def pin_stay_down_play(bot):
     p1.press("L", ticks=TAP_TICKS)
     wait_until(bot, lambda: bot.w[0].state == 0x44 and bot.w[1].state == 0x45,
                80, "cover did not reach the pin pair")
-    for _ in range(TAIL_TICKS):
-        bot.run(1)
+    # The stick has to stay pushed until the three count, or P2 kicks out.
+    wait_until(bot, lambda: bool(bot.observe({"over": rules.MATCH_OVER})["over"]), 300,
+               "the pin did not reach the three count")
 
 
 def pin_escape_play(bot):
@@ -159,18 +162,47 @@ def flip_down_play(bot):
                30, "flip downed opponent did not start")
 
 
+def run_in_play(bot):
+    """P2 is nearly out (health 5): the slam takes it to 0, which sends its ally P4 to the ring."""
+    p1 = bot.player(1)
+    bot.run(4)
+    p1.press("A", ticks=TAP_TICKS)
+    wait_until(bot, lambda: bot.w[0].state == 0x51 and bot.w[0].step == 2, 80, "no lock-up")
+    p1.press("B", ticks=TAP_TICKS)
+    wait_until(bot, lambda: bot.w[0].state == 1 and bot.w[1].state == 0x31, 300, "P2 was not slammed")
+
+    def hold():
+        yield from p1._walk_gen(lambda: (bot.w[1].x, bot.w[1].z - 80), 12, 60)
+        yield Intent(press=("A",), ticks=TAP_TICKS)
+        yield from p1._wait_until_gen(lambda: bot.w[0].state == 0x48, 200, "no ground hold")
+
+    bot.run_together(p1.task(hold()))
+    wait_until(bot, lambda: bot.w[3].present, 300, "nobody ran in")
+    bot.mark("P4 runs in")
+    wait_until(bot, lambda: bot.w[0].state != 0x48, 300, "the hold was not broken")
+    bot.mark("P4 breaks the hold")
+
+
 CASES = [
-    Case("ground-cover-pin", "Cover Pin", DOWNED, cover_pin_play,
-         tags=["ground", "pin"], goal=f"{f(0, 'state')} == 0x44 && {f(1, 'state')} == 0x45"),
-    Case("ground-pin-stay-down", "Pin Stay Down", DOWNED, pin_stay_down_play,
+    Case("ground-cover-pin", "Cover Pin (Three Count)", SUPINE, cover_pin_play,
+         tags=["ground", "pin"], goal=f"{f(0, 'state')} == 0x44 && {f(1, 'state')} == 0x45",
+         end="match-over"),
+    Case("ground-pin-stay-down", "Pin Stay Down (Three Count)", DOWNED, pin_stay_down_play,
          tags=["ground", "pin", "stay-down"],
-         goal=f"{f(0, 'state')} == 0x44 && {f(1, 'state')} == 0x45 && {f(1, 'escape')} <= 0"),
+         goal=f"{f(0, 'state')} == 0x44 && {f(1, 'state')} == 0x45 && {f(1, 'escape')} <= 0",
+         end="match-over"),
     Case("ground-pin-escape", "Pin Escape", DOWNED, pin_escape_play,
          tags=["ground", "pin", "escape"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1 && {f(1, 'move_num')} == 19"),
     Case("ground-pickup", "Ground Pickup", DOWNED, ground_pickup_play,
          tags=["ground", "pickup"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 0x32"),
+    Case("ground-grapple-supine", "Ground Grapple (Supine)", SUPINE, ground_grapple_hold_play,
+         tags=["ground", "grapple"],
+         goal=f"{f(0, 'state')} == 0x48 && {f(1, 'state')} == 0x49"),
+    Case("hold-run-in", "Hold Broken Up By A Run-in", LOW_HEALTH, run_in_play,
+         tags=["ground", "hold", "run-in"], newcomers=True,
+         goal=f"{f(0, 'state')} == 0x48 && {f(3, 'roster_id')} != -1"),
     Case("ground-grapple-hold", "Ground Grapple (Hold)", PRONE, ground_grapple_hold_play,
          tags=["ground", "grapple"],
          goal=f"{f(0, 'state')} == 0x48 && {f(1, 'state')} == 0x49"),

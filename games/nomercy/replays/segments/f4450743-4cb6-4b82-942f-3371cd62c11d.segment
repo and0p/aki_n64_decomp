@@ -1,0 +1,10 @@
+dj-segment 1
+id: f4450743-4cb6-4b82-942f-3371cd62c11d
+parent: 301a7406-f409-4b1a-a421-13ad6841d391
+frames: 152
+title: Cage Match P1vsP2
+tags: match-start
+nm-config: Exhibition; Cage Match; default rules; The Rock (P1) vs Steve Austin (P2); ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0
+---
+151 [EVENT] Every wrestler in control

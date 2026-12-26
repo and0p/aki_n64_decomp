@@ -1,28 +1,18 @@
 dj-segment 1
 id: b0ad07eb-111b-4553-ad07-0a66ff21ffb9
 parent: cbd33d8f-8661-4be6-bf03-4c745b744831
-frames: 498
+frames: 502
 title: Double Team Grapple
 tags: gameplay tag tag-match double-team grapple
 nm-case: tag-double-team
-nm-goal: s32(RAM:0x1599a4) == 0x83 && s32(RAM:0x159cfc) == 0x84 && s32(RAM:0x15a054) == 0x85
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1 && s32(RAM:0x15a054) == 0x1 && u16(RAM:0x15a0c2) == 1 && s32(RAM:0x15a3ac) == 0x1 && u16(RAM:0x15a41a) == 2
+nm-proof: s32(RAM:0x1599a4) == 0x83 && s32(RAM:0x159cfc) == 0x84 && s32(RAM:0x15a054) == 0x85
 ---
 0 [EVENT] Double Team Grapple
-8 P1 JOYPAD RIGHT 1
-22 P1 ANALOG RIGHT Y -32767
-26 P1 ANALOG RIGHT Y 0
-26 P1 JOYPAD RIGHT 0
-106 P1 JOYPAD RIGHT 1
-112 P1 ANALOG RIGHT Y -32767
-116 P1 ANALOG RIGHT Y 0
-116 P1 JOYPAD RIGHT 0
-192 P1 JOYPAD UP 1
-192 P1 JOYPAD RIGHT 1
-236 P1 JOYPAD UP 0
-248 P1 JOYPAD UP 1
-252 P1 JOYPAD UP 0
-252 P1 JOYPAD RIGHT 0
-252 P1 JOYPAD B 1
-256 P1 JOYPAD B 0
-256 P2 JOYPAD B 1
-260 P2 JOYPAD B 0
+8 P1 JOYPAD B 1
+8 P2 JOYPAD B 1
+12 P1 JOYPAD B 0
+12 P2 JOYPAD B 0
+42 [EVENT] Double-team lock-up
+42 P1 JOYPAD B 1
+46 P1 JOYPAD B 0

@@ -1,20 +1,20 @@
 dj-segment 1
 id: 0228f30b-f1a1-4192-a979-bc78380353a5
 parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
-frames: 80
+frames: 84
 title: Ladder Carried Further Into The Middle Of The Ring
 tags: hub cfg-ladder-v1
 nm-situation: P1 (The Rock) is carrying the ladder further into the middle of the ring; P2 (Steve Austin) waits on the other side
 nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x1599cc) == 6 && s32(RAM:0x16b250) == 0 && (u8(RAM:0x159a7f) & 1) != 0
 ---
 0 [EVENT] Carry ladder further into the middle
-0 P1 JOYPAD LEFT 1
-0 P1 JOYPAD DOWN 1
-16 P1 JOYPAD LEFT 0
-24 P1 JOYPAD LEFT 1
-32 P1 JOYPAD LEFT 0
-40 P1 JOYPAD LEFT 1
-48 P1 JOYPAD LEFT 0
-56 P1 JOYPAD LEFT 1
-64 P1 JOYPAD LEFT 0
-72 P1 JOYPAD LEFT 1
+4 P1 JOYPAD LEFT 1
+4 P1 JOYPAD DOWN 1
+20 P1 JOYPAD LEFT 0
+28 P1 JOYPAD LEFT 1
+36 P1 JOYPAD LEFT 0
+44 P1 JOYPAD LEFT 1
+52 P1 JOYPAD LEFT 0
+60 P1 JOYPAD LEFT 1
+68 P1 JOYPAD LEFT 0
+76 P1 JOYPAD LEFT 1

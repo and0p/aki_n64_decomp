@@ -1,0 +1,24 @@
+dj-segment 1
+id: b53a6905-f7f9-4708-b0ed-225085f62eec
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 322
+title: Mist (Finisher)
+tags: gameplay poked lockup finisher effect mist
+nm-case: effect-mist
+nm-proof: s32(RAM:0x16ae10) == 32 || s32(RAM:0x16aec4) == 32 || s32(RAM:0x16af78) == 32 || s32(RAM:0x16b02c) == 32 || s32(RAM:0x16b0e0) == 32 || s32(RAM:0x16b194) == 32 || s32(RAM:0x16b248) == 32
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Mist (Finisher)
+8 [WRITE] RAM 0x8faff 06
+8 [WRITE] RAM 0x8fafe c2
+8 [WRITE] RAM 0xa001f 01
+8 [WRITE] RAM 0xa001e 2c
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159a0b 00
+8 [WRITE] RAM 0x159a0a 40
+8 [WRITE] RAM 0x159a09 08
+8 [WRITE] RAM 0x159a08 05
+8 P1 JOYPAD B 1
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD B 0
+12 P1 JOYPAD Y 0

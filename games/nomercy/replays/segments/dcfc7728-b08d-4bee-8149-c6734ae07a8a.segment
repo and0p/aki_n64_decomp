@@ -1,24 +1,25 @@
 dj-segment 1
 id: dcfc7728-b08d-4bee-8149-c6734ae07a8a
 parent: 9f025b1c-4a4a-45b2-b4b0-efc6821a495a
-frames: 608
+frames: 636
 title: Whip Into Ladder With Climber (Falls)
 tags: gameplay poked ladder whip hit climber topple fall
 nm-case: ladder-whip-climber-falls
-nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && s16(RAM:0x159d92) < 255 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1 && s32(RAM:0x15a054) == 0x1 && u16(RAM:0x15a0c2) == 1
+nm-proof: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && s16(RAM:0x159d92) < 255 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
 ---
 0 [EVENT] Whip Into Ladder With Climber (Falls)
 8 [EVENT] P1 whip DOWN+LEFT none
 8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-8 P1 JOYPAD UP 1
 8 P1 JOYPAD RIGHT 1
-36 P1 JOYPAD UP 0
-36 P1 JOYPAD RIGHT 0
-36 P1 JOYPAD B 1
-40 P1 JOYPAD B 0
-84 P1 JOYPAD DOWN 1
-84 P1 ANALOG RIGHT Y 32767
-84 P1 JOYPAD LEFT 1
-88 P1 JOYPAD DOWN 0
-88 P1 ANALOG RIGHT Y 0
-88 P1 JOYPAD LEFT 0
+8 P1 JOYPAD UP 1
+32 P1 JOYPAD RIGHT 0
+32 P1 JOYPAD UP 0
+32 P1 JOYPAD B 1
+36 P1 JOYPAD B 0
+80 P1 JOYPAD LEFT 1
+80 P1 JOYPAD DOWN 1
+80 P1 ANALOG RIGHT Y 32767
+84 P1 JOYPAD LEFT 0
+84 P1 JOYPAD DOWN 0
+84 P1 ANALOG RIGHT Y 0

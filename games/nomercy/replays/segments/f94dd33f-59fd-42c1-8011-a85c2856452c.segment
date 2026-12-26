@@ -1,0 +1,19 @@
+dj-segment 1
+id: f94dd33f-59fd-42c1-8011-a85c2856452c
+parent: dae5c2b1-b5df-4622-ac3c-a304e286c3d8
+frames: 190
+title: Grabbed Off Turnbuckle
+tags: gameplay turnbuckle grapple catch p2
+nm-case: perch-grabbed
+nm-proof: s32(RAM:0x1599a4) == 0x89 && s32(RAM:0x159cfc) == 0x88
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Grabbed Off Turnbuckle
+0 P1 JOYPAD B 1
+8 P2 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+28 P2 JOYPAD UP 0
+28 P2 JOYPAD LEFT 0
+28 P2 JOYPAD B 1
+32 P2 JOYPAD B 0
+62 P1 JOYPAD B 0

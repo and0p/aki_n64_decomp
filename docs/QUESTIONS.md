@@ -143,9 +143,6 @@ symbol entry's `validated` key.
 - Which weapon each type number is (17 = stop sign, 5 = the next crowd weapon) and which 12 types the
   unlock mask (`weapon_type_allowed`, 0x8009FDEA) covers; who a wrestler's ally is (ally_id, set
   outside the match); what `g_arena` (0x80159628) is per arena; which raised place is which.
-- The cage win: neither setter of 0xC4 tests the meter, so by the code SPECIAL shortens the mash
-  rather than being required, which differs from what Andrew saw. A win from the top without SPECIAL
-  would settle it. (`match_rules.md`)
 - The guest referee's DQ call for a foul and its count-out (0xA8) have not been seen in a recording. (`match_rules.md`)
 - A hold near the ropes: rope breaks and `ground_hold_crawl` are read but not seen; the holder's stick
   blocking the give-up (state_flags 0x100) is code only; no recording has run `recover_tick_ground`.

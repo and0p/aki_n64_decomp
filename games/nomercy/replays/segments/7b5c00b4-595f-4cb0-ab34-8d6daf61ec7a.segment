@@ -1,0 +1,20 @@
+dj-segment 1
+id: 7b5c00b4-595f-4cb0-ab34-8d6daf61ec7a
+parent: c79de736-bda2-40e6-b268-1a588cd9f919
+frames: 684
+title: Corner Rear Strong B
+tags: gameplay poked corner lockup move rear strong
+nm-case: corner-rear-strong-b
+nm-goal: s16(RAM:0x159c98) == 136
+---
+0 [EVENT] Corner Rear Strong B
+8 [WRITE] RAM 0x159d71 00
+8 [WRITE] RAM 0x159d70 01
+8 [WRITE] RAM 0x159d03 00
+8 [WRITE] RAM 0x159d02 00
+8 [WRITE] RAM 0x159d01 00
+8 [WRITE] RAM 0x159d00 03
+12 P1 JOYPAD B 1
+36 P1 JOYPAD B 0
+84 P1 JOYPAD Y 1
+88 P1 JOYPAD Y 0
