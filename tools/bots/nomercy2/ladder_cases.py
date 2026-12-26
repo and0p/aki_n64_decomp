@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from nmbot import game  # noqa: E402
+from nmbot import poke  # noqa: E402
 from nmbot.bot import HOLD_TICKS, TAP_TICKS  # noqa: E402
 from nmbot.case import Case  # noqa: E402
 
@@ -23,6 +24,8 @@ LADDER_KNOCK = "ca48151b-c173-4d2b-8aaf-63a39a941a51"
 LADDER_WEAPON = "3e4f18df-0c24-47eb-ae34-9a195952dbcb"
 LADDER_CORNER = "af6c2ad5-0990-4c65-9607-b9b5fac022c3"
 LADDER_OFF_CENTRE = "e6222500-b4c0-46fb-b667-7f9f01f86e5b"
+LADDER_WHIP = "dbf5ebdc-f5a2-40bc-a718-d879f4e896d9"
+LADDER_WHIP_3WAY = "9f025b1c-4a4a-45b2-b4b0-efc6821a495a"
 
 
 def wait_until(bot, predicate, ticks: int, what: str):
@@ -39,6 +42,11 @@ def p1_held(bot) -> int:
 
 def obj6_holder(bot) -> int:
     return bot.observe({"h": "s32(RAM:0x16b250)"})["h"]
+
+
+def object_holder(bot, slot: int) -> int:
+    addr = 0x16b250 - (6 - slot) * 0xB4
+    return bot.observe({"h": f"s32(RAM:{addr:#x})"})["h"]
 
 
 def ladder_flags(bot) -> int:
@@ -303,6 +311,148 @@ def fail_prize_play(bot):
     p1.release("UP")
 
 
+def whip_ladder_play(bot, strong: bool = False):
+    p1, p2 = bot.players(1, 2)
+    bot.run(4)
+    if strong:
+        bot.run_together(p1.approach_task(55, max_ticks=200))
+        p1.press("A", ticks=HOLD_TICKS)
+        wait_until(bot, lambda: p1.wrestler.state == 0x51
+                   and p2.wrestler.state == 0x52, 120,
+                   "P1 did not get a strong lock-up")
+    bot.run_together(p1.whip("DOWN+LEFT", follow="none"))
+    hit = False
+    for _ in range(260):
+        bot.run(1)
+        if p2.wrestler.health < 255:
+            hit = True
+            if p2.wrestler.state not in (0x35, 0x2D):
+                raise RuntimeError(
+                    f"the ladder hit left P2 in {p2.wrestler.state:#x}, not knocked back/down")
+            break
+    if not hit:
+        raise RuntimeError("the whipped P2 did not reach the ladder")
+    wait_until(bot, lambda: p1.wrestler.state == 1 and p2.wrestler.state == 1
+               and ladder_down(bot), 500, "the ladder whip did not settle")
+
+
+def whip_ladder_climber_play(bot, topple: bool):
+    p1, p2, p3 = bot.players(1, 2, 3)
+    bot.run(4)
+    if p3.wrestler.state != 0xAE:
+        raise RuntimeError("P3 did not start on the ladder")
+    # Pin the ladder-topple branch (cause 8-10, 50% when occupied) by forcing the
+    # match RNG pool.  The whip and the impact are otherwise the same.
+    bot.poke(0x159358, [0] * 64 if topple else [0xE8, 0x03] * 32)
+    bot.run_together(p1.whip("DOWN+LEFT", follow="none"))
+    hit = False
+    for _ in range(260):
+        bot.run(1)
+        if p2.wrestler.health < 255:
+            hit = True
+            if p2.wrestler.state not in (0x35, 0x2D):
+                raise RuntimeError(
+                    f"the occupied-ladder hit left P2 in {p2.wrestler.state:#x}")
+            flags = ladder_flags(bot)
+            if topple:
+                if not flags & 0x4000:
+                    raise RuntimeError("the occupied ladder did not start toppling")
+            elif not flags & 0x2000 or flags & 0x4000:
+                raise RuntimeError("the occupied ladder did not wobble in place")
+            break
+    if not hit:
+        raise RuntimeError("the whipped P2 did not reach the occupied ladder")
+    if topple:
+        thrown = False
+        for _ in range(600):
+            if p3.wrestler.state == 0xBC:
+                thrown = True
+            if p1.wrestler.state == 1 and p2.wrestler.state == 1 \
+                    and p3.wrestler.state == 1 and ladder_down(bot):
+                break
+            bot.run(1)
+        else:
+            raise RuntimeError("the fallen ladder did not settle with all three standing")
+        if not thrown:
+            raise RuntimeError("P3 was not thrown off the falling ladder")
+    else:
+        wait_until(bot, lambda: p1.wrestler.state == 1 and p2.wrestler.state == 1
+                   and p3.wrestler.state == 0xAE
+                   and ladder_flags(bot) & 0x100
+                   and not ladder_flags(bot) & 0x2000
+                   and not ladder_flags(bot) & 0x4000, 300,
+                   "the occupied ladder did not stop shaking with P3 on it")
+
+
+def hit_while_setting_up_play(bot):
+    p1, p2 = bot.players(1, 2)
+    bot.run(4)
+    p1.press("C Left", ticks=2)
+    start = None
+    for _ in range(12):
+        if p1.wrestler.state == 0x8D:
+            start = bot.frame
+            break
+        bot.run(1)
+    if start is None:
+        raise RuntimeError("P1 did not start setting the ladder up")
+    # P1 sets the ladder down in front of himself.  Put P2 behind P1 so the
+    # weak strike lands on P1 instead of hitting the ladder first.
+    poke.field(bot, 1, "x", p1.wrestler.x - 76)
+    poke.field(bot, 1, "z", p1.wrestler.z)
+    poke.raw(bot, 1, 0x10C, "s32", p1.wrestler.facing)
+    while bot.frame < start + 30:
+        bot.run(1)
+    strike = bot.frame
+    p2.press("B", ticks=TAP_TICKS)
+    hit = fall = standing = None
+    hit_state = None
+    for _ in range(140):
+        bot.run(1)
+        flags = ladder_flags(bot)
+        if p1.wrestler.health < 255 and hit is None:
+            hit = bot.frame
+            hit_state = p1.wrestler.state
+        if hit is not None and flags & 0x100 and not flags & 0x4000 and standing is None:
+            standing = bot.frame
+        if flags & 0x4000 and fall is None:
+            fall = bot.frame
+        if fall is not None and p1.wrestler.state == 1 and p2.wrestler.state == 1:
+            break
+    if hit is None:
+        raise RuntimeError("P2's strike did not land on P1")
+    if not 25 <= strike - start <= 45:
+        raise RuntimeError(
+            f"the weak strike started {strike - start} frames after the setup began")
+    if not 34 <= hit - start <= 78:
+        raise RuntimeError(f"the strike landed {hit - start} frames after the setup began")
+    if hit_state == 0x8D:
+        raise RuntimeError("P1 never left the ladder setup state")
+    if standing is None or fall is None:
+        raise RuntimeError("the interrupted ladder did not stand and then fall")
+    if not 70 <= fall - start <= 90:
+        raise RuntimeError(f"the ladder fell {fall - start} frames after the setup began")
+    wait_until(bot, lambda: p1.wrestler.state == 1 and p2.wrestler.state == 1
+               and ladder_down(bot), 300, "the interrupted ladder setup did not settle")
+
+
+def object_pair_at_edge_play(bot, weapon_slot: int):
+    p1, p2 = bot.players(1, 2)
+    bot.run(4)
+    bot.run_together(p1.go_to(300, 100, place="floor", allow=("leave_ring",),
+                              tol=15, max_ticks=400))
+    p1.hold("LEFT")
+    p1.press("C Left", ticks=TAP_TICKS)
+    wait_until(bot, lambda: p1.wrestler.state == 0x8E, 50,
+               "P1 did not start the object-paired move")
+    wait_until(bot, lambda: object_holder(bot, weapon_slot) == -1, 50,
+               "P1 did not let go of the object")
+    p1.release("LEFT")
+    bot.run(6)
+    if p1.wrestler.state != 0x8E:
+        raise RuntimeError("P1 left the object-paired move")
+
+
 CASES = [
     Case("ladder-swing", "Ladder Swing", LADDER_CARRIED, ladder_swing_play,
          tags=["ladder", "weapon", "swing", "b"],
@@ -366,4 +516,41 @@ CASES = [
          goal=f"{f(0, 'state')} == 0xB1 && {f(1, 'state')} == 1"
               + " && (u8(RAM:0x16b599) & 0x40) == 0"
               + " && (u16(RAM:0x159a24) & 0x800) == 0"),
+    Case("ladder-whip", "Whip Into Ladder", LADDER_WHIP,
+         lambda bot: whip_ladder_play(bot, strong=False),
+         tags=["ladder", "whip", "hit"],
+         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"
+              + f" && {f(1, 'health')} < 255 && {ladder_down_goal()}"),
+    Case("ladder-whip-strong", "Strong Whip Into Ladder", LADDER_WHIP,
+         lambda bot: whip_ladder_play(bot, strong=True),
+         tags=["ladder", "whip", "hit", "strong"],
+         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"
+              + f" && {f(1, 'health')} < 255 && {ladder_down_goal()}"),
+    Case("ladder-whip-climber-falls", "Whip Into Ladder With Climber (Falls)",
+         LADDER_WHIP_3WAY, lambda bot: whip_ladder_climber_play(bot, topple=True),
+         tags=["ladder", "whip", "hit", "climber", "topple", "fall"],
+         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"
+              + f" && {f(2, 'state')} == 1 && {f(1, 'health')} < 255"
+              + f" && {ladder_down_goal()}"),
+    Case("ladder-whip-climber-shakes", "Whip Into Ladder With Climber (Shakes)",
+         LADDER_WHIP_3WAY, lambda bot: whip_ladder_climber_play(bot, topple=False),
+         tags=["ladder", "whip", "hit", "climber", "topple", "shake"],
+         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"
+              + f" && {f(2, 'state')} == 0xAE && {f(1, 'health')} < 255"
+              + " && (u16(RAM:0x16b268) & 0x100) != 0"
+              + " && (u16(RAM:0x16b268) & 0x2000) == 0"
+              + " && (u16(RAM:0x16b268) & 0x4000) == 0"),
+    Case("ladder-hit-setup", "Hit While Setting Up Ladder", LADDER_CARRIED,
+         hit_while_setting_up_play,
+         tags=["ladder", "whip", "setup", "hit"],
+         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"
+              + f" && {f(0, 'health')} < 255 && {ladder_down_goal()}"),
+    Case("ladder-edge", "Ladder At Ring Edge", LADDER_CARRIED,
+         lambda bot: object_pair_at_edge_play(bot, 6),
+         tags=["ladder", "edge", "object-paired", "c-left"],
+         goal=f"{f(0, 'state')} == 0x8E && s32(RAM:0x16b250) == -1"),
+    Case("weapon-edge", "Crowd Weapon At Ring Edge", LADDER_WEAPON,
+         lambda bot: object_pair_at_edge_play(bot, 0),
+         tags=["weapon", "edge", "object-paired", "c-left"],
+         goal=f"{f(0, 'state')} == 0x8E && s32(RAM:0x16ae18) == -1"),
 ]

@@ -1353,7 +1353,7 @@ void state_A8_referee_countout(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x80135720: the referee counting a pin or a count-out.
+// N64 0x80135720: the guest referee counting a pin (count-outs are 0xA8).
 // - Gets into a crouch (12168, skipped when end_pose is 2), then slaps (12933-12939) with the count on the HUD.
 // - A kick-out (the pin's state_flags 0x1F) ends in 12935, or 12940 with the near-fall message.
 // - Attacker state_flags 0x100 calls the rope break (12956).

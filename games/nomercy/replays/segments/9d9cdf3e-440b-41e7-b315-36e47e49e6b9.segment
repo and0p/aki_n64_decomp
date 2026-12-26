@@ -1,0 +1,23 @@
+dj-segment 1
+id: 9d9cdf3e-440b-41e7-b315-36e47e49e6b9
+parent: dbf5ebdc-f5a2-40bc-a718-d879f4e896d9
+frames: 280
+title: Whip Into Ladder
+tags: gameplay ladder whip hit
+nm-case: ladder-whip
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159d92) < 255 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
+---
+0 [EVENT] Whip Into Ladder
+8 [EVENT] P1 whip DOWN+LEFT none
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+40 P1 JOYPAD UP 0
+40 P1 JOYPAD RIGHT 0
+40 P1 JOYPAD B 1
+44 P1 JOYPAD B 0
+88 P1 JOYPAD DOWN 1
+88 P1 ANALOG RIGHT Y 32767
+88 P1 JOYPAD LEFT 1
+92 P1 JOYPAD DOWN 0
+92 P1 ANALOG RIGHT Y 0
+92 P1 JOYPAD LEFT 0

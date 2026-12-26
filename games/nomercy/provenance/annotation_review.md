@@ -347,8 +347,41 @@ the real one from the same memory: 2,143 ticks.
 
 - Now run: every ladder state 0xAA-0xBD, the failed reach (13001), and the ladder knocked by a strike, a charge, a dive and
   a thrown object; `state_2F_bleeding` with and without first blood; the guest referee's call on a beaten fighter (0xA9).
-- Still not run: a whipped runner into a ladder, a ladder that topples by itself after it is set up, 0x8E, and the guest referee's
-  counts (0xA6, 0xA8), place at a hold (0xA7) and DQ call.
+- Still not run then: the guest referee's counts (0xA6, 0xA8), place at a hold (0xA7) and DQ call.
+
+## The last ladder replays and the tag replays (2026-12-25)
+
+20 more match segments (13 ladder, 7 tag; one of menus), compared the same way: 3,352 ticks, all the same as the game's. No change to
+the code was needed. Four planted mistakes were all caught.
+
+- Now run: a whip and a strong whip into a ladder, a whip into one with a climber (falls and shakes), the set-up interrupted by
+  a hit, and 0x8E. The tag states 0x92-0x95 with `tag_exchange` and `tag_in`.
+- **0x8E is not a paired move:** it puts the held object into the ring from the floor. The notes are corrected; the names
+  `ObjectPairedMove` / `state_8E_object_pair_move` are not changed yet.
+- A tag from the apron leaves the new man standing on the apron, not perched on the corner.
+
+## The guest referee count and hold replays, and the traces (2026-12-26)
+
+- Two more segments (Guest Referee Pin Count, Guest Referee Submission Call): 554 ticks, all the same as the game's. They run
+  0xA6 and 0xA7. Still not run: the guest referee's count-out (0xA8) and DQ call.
+- Apron Partner Saves was recorded again (49f96e60): 254 ticks, all the same. The partner's break-up (0x29) lands at a count
+  of 2 and sets the pinner's state_flags 0x10, so the pin ends as broken up, not by a kick-out.
+- All replays since the first pass were traced with `dj_evidence.py`: 226 more frames, plus 28 for the guest referee
+  segments. 10,847 of the 10,877 blocks match frames run have a recorded call. Most of the other 30 are menu code loaded
+  at the same addresses.
+- Corrected from it: 0xA6 counts pins only (not count-outs); `hud_result_message` cause 0x20000 is a disqualification
+  and 0x680000 the count-out; 0xA8 is not a victory state.
+
+## The objects' probe points against the draw (2026-12-26)
+
+`objects_probe_points` was run alone at each `match_tick` of 23 weapon and ladder replays and compared, bit for bit, with the
+points (+0x2C) and origin (+0x20) the game's own `objects_draw` had left.
+
+- Live play: all 5,832 object-ticks the same. They include light, hard and ground weapon swings, light and hard ladder swings,
+  thrown weapons, and a ladder carried, dropped and falling. A place moved by 1 unit was noticed every time.
+- One tick differs, in an instant replay (Weapon Running Strike, frame 151): `match_draw` skips `objects_draw` there unless a
+  new recorded frame is shown, so the game's points are one frame old. Play does not run during a replay.
+- Not covered: an area change, and effect sprites (types 31 / 32). See `docs/QUESTIONS.md`.
 
 ## Still open
 

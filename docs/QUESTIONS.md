@@ -134,6 +134,9 @@ symbol entry's `validated` key.
   the 190-210 from the rope line the bot measured. (`movement.md`)
 - State 0x7E (`state_7E_walk_to_climb`) has no constant setter. Watch for it to see what sets it.
 - 0x75 / 0x76: which dive each plays.
+- An area change (0xD0 / 0xD1) and a move's effect sprite (`object_fx_draw`, object types 31 / 32) have not run in any
+  recording, so `objects_probe_points` is not checked for either. By the code, a build that runs both it and `objects_draw`
+  counts a sprite down twice a frame. A sprite also needs `virt_to_phys` from the host. (`nm_model.cpp`)
 - Object probe points: read `0x800A9C70 + 140 × object` (+1 count, +0x2C the points, 12 bytes each)
   for a few weapon types (a stick, a mid-size weapon, a ladder) while they are loose, to pin where
   the 2 / 4 / 8 points sit relative to the model. (`objects_and_weapons.md`)
@@ -143,8 +146,7 @@ symbol entry's `validated` key.
 - The cage win: neither setter of 0xC4 tests the meter, so by the code SPECIAL shortens the mash
   rather than being required, which differs from what Andrew saw. A win from the top without SPECIAL
   would settle it. (`match_rules.md`)
-- The guest referee's DQ call for a foul, its pin count (0xA6), its place at a hold (0xA7) and its count-out (0xA8)
-  have not been seen in a recording. (`match_rules.md`)
+- The guest referee's DQ call for a foul and its count-out (0xA8) have not been seen in a recording. (`match_rules.md`)
 - A hold near the ropes: rope breaks and `ground_hold_crawl` are read but not seen; the holder's stick
   blocking the give-up (state_flags 0x100) is code only; no recording has run `recover_tick_ground`.
   (`pins_and_holds.md`)

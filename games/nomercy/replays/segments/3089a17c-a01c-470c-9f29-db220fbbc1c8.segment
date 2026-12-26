@@ -1,0 +1,9 @@
+dj-segment 1
+id: 3089a17c-a01c-470c-9f29-db220fbbc1c8
+parent: 85fba417-80b2-4a8d-a0c2-ae708d475cde
+frames: 114
+title: Three-Way Ladder Middle Set Up
+---
+0 [EVENT] Set ladder up in the middle
+0 P1 ANALOG RIGHT X -32767
+4 P1 ANALOG RIGHT X 0

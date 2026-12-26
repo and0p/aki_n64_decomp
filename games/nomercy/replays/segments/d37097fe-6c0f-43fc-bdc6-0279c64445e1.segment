@@ -1,0 +1,24 @@
+dj-segment 1
+id: d37097fe-6c0f-43fc-bdc6-0279c64445e1
+parent: 21543f0c-2bd6-4fda-a11c-6b62f424de8a
+frames: 451
+title: Guest Referee Pin Count
+tags: gameplay poked guest-referee rule pin count referee-count
+nm-case: guestref-pin-count
+nm-goal: s32(RAM:0x1599a4) == 0x1B && s32(RAM:0x159cfc) == 0x31 && s32(RAM:0x15a054) == 1 && (u8(RAM:0x16b599) & 0x40) != 0
+---
+0 [EVENT] Guest Referee Pin Count
+7 [WRITE] RAM 0x159d91 00
+7 [WRITE] RAM 0x159d90 14
+7 [WRITE] RAM 0x159d95 00
+7 [WRITE] RAM 0x159d94 14
+7 P1 JOYPAD L 1
+11 P1 JOYPAD L 0
+121 P3 ANALOG RIGHT X -32767
+125 P3 ANALOG RIGHT X 0
+169 P3 ANALOG RIGHT X -32767
+173 P3 ANALOG RIGHT X 0
+199 P3 ANALOG RIGHT X -32767
+203 P3 ANALOG RIGHT X 0
+229 P3 ANALOG RIGHT X -32767
+233 P3 ANALOG RIGHT X 0

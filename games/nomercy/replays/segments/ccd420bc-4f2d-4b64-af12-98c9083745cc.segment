@@ -1,0 +1,14 @@
+dj-segment 1
+id: ccd420bc-4f2d-4b64-af12-98c9083745cc
+parent: 3d4d1800-b916-483b-84a5-a8f75210234e
+frames: 142
+title: Guest Referee Disqualification
+tags: gameplay guest-referee rule dq foul weapon referee-call
+nm-case: guestref-dq
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x15a054) == 1 && (u16(RAM:0x159a24) & 0x1) != 0 && (u16(RAM:0x159d7c) & 0x4) != 0 && (u8(RAM:0x16b599) & 0x40) != 0
+---
+0 [EVENT] Guest Referee Disqualification
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0
+52 P3 ANALOG RIGHT X -32767
+60 P3 ANALOG RIGHT X 0

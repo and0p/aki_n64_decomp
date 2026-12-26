@@ -86,8 +86,8 @@ flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`object
 - At a downed opponent: 0x28 (generic move 110), or 0x62 from the run (generic move 104); the opponent
   goes 0x31 → 0x63.
 - Carrying a ladder (object kind 3) to a zone that allows it (`input_weapon_grab_zone`): **0x8D stands it
-  up** (12965, then flags 0x100 and a wobble, 12966), or at zones with bit 0x10 **0x8E**, a paired move with
-  it (read 2026-11-02). Throwing a weapon is **0x8F** (`state_8F_weapon_throw`, from `input_weapon_use`): animation 12515 +
+  up** (12965, then flags 0x100 and a wobble, 12966), or at zones with bit 0x10 (a ring side from the floor)
+  **0x8E** puts it into the ring. Any other held object there also gets 0x8E. Throwing a weapon is **0x8F** (`state_8F_weapon_throw`, from `input_weapon_use`): animation 12515 +
   the object's kind, released at **frame 14** with `weapon_release(w, 3)`.
 - **Weapon hits are unblockable** (strike_flags 0x600 within 0x100600); a timed R block against a swing
   gives the weapon counter 0x66 / 0x67 (`strikes.md`).
@@ -117,6 +117,10 @@ flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`object
   ladder poses (0x4C steps 5-7, 0x4D step 4); a strike on a climber gives 0xB2, which
   may knock it off (0xB3); a charged run tips a
   ladder.
+- **Setting up a ladder can be interrupted:** its legs open 23 ticks after it is put down, if the wrestler is still in
+  0x8D. If it was hit out of 0x8D by then, the ladder topples, either way at random.
+- **Whipping a wrestler into a ladder** hurts it (0x35, or 0x2D one time in ten) and topples the ladder; with someone on
+  it, a normal whip topples it half the time and otherwise shakes it, and a strong whip always topples it.
 - **Knocking a ladder** (`object_set_motion`, read 2026-11-02): each cause (`how`) has a topple chance:
   0, 1 and 5 never; 2, 3, 4 and 11 always; 6 and 7 always when nobody is on it, else **25%**; 8, 9 and 10
   always when empty, else **50%**. A topple sets flags 0x4000 (falling) and pushes it along the given

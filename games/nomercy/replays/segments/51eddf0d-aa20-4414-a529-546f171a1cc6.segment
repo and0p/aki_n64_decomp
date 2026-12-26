@@ -1,0 +1,25 @@
+dj-segment 1
+id: 51eddf0d-aa20-4414-a529-546f171a1cc6
+parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
+frames: 296
+title: Ladder At Ring Edge
+tags: gameplay ladder edge object-paired c-left
+nm-case: ladder-edge
+nm-goal: s32(RAM:0x1599a4) == 0x8E && s32(RAM:0x16b250) == -1
+---
+0 [EVENT] Ladder At Ring Edge
+8 [EVENT] P1 go_to 300,100 floor allow=leave_ring
+8 P1 JOYPAD RIGHT 1
+64 P1 JOYPAD DOWN 1
+84 P1 JOYPAD DOWN 0
+92 P1 JOYPAD DOWN 1
+96 P1 JOYPAD DOWN 0
+106 P1 ANALOG RIGHT Y -32767
+110 P1 ANALOG RIGHT Y 0
+110 P1 JOYPAD RIGHT 0
+248 P1 JOYPAD LEFT 1
+260 P1 JOYPAD LEFT 0
+260 P1 JOYPAD LEFT 1
+260 P1 ANALOG RIGHT X -32767
+264 P1 ANALOG RIGHT X 0
+284 P1 JOYPAD LEFT 0

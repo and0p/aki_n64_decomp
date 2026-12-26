@@ -1,0 +1,24 @@
+dj-segment 1
+id: 3ad36348-daf7-4a9c-83e3-85d39a91b979
+parent: 9f025b1c-4a4a-45b2-b4b0-efc6821a495a
+frames: 276
+title: Whip Into Ladder With Climber (Shakes)
+tags: gameplay poked ladder whip hit climber topple shake
+nm-case: ladder-whip-climber-shakes
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 0xAE && s16(RAM:0x159d92) < 255 && (u16(RAM:0x16b268) & 0x100) != 0 && (u16(RAM:0x16b268) & 0x2000) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
+---
+0 [EVENT] Whip Into Ladder With Climber (Shakes)
+8 [EVENT] P1 whip DOWN+LEFT none
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+36 P1 JOYPAD UP 0
+36 P1 JOYPAD RIGHT 0
+36 P1 JOYPAD B 1
+40 P1 JOYPAD B 0
+84 P1 JOYPAD DOWN 1
+84 P1 ANALOG RIGHT Y 32767
+84 P1 JOYPAD LEFT 1
+88 P1 JOYPAD DOWN 0
+88 P1 ANALOG RIGHT Y 0
+88 P1 JOYPAD LEFT 0

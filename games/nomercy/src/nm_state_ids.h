@@ -282,7 +282,7 @@ enum Id : s32 {
     LiftObject = 0x8C,
     /// 0x8D, state_8D_ladder_set_up. Standing a carried ladder up.
     LadderSetUp = 0x8D,
-    /// 0x8E, state_8E_object_pair_move. A paired move with a held object at a wall.
+    /// 0x8E, state_8E_object_pair_move. Putting a held object into the ring from the floor.
     ObjectPairedMove = 0x8E,
     /// 0x8F, state_8F_weapon_throw.
     WeaponThrow = 0x8F,
@@ -328,7 +328,7 @@ enum Id : s32 {
     IllegalManLeave = 0xA4,
     /// 0xA5, state_A5_run_to_side. Running toward a point at the ring's side, then the run.
     RunToSidePoint = 0xA5,
-    /// 0xA6, state_A6_referee_count. The referee counting a pin or a count-out.
+    /// 0xA6, state_A6_referee_count. The guest referee counting a pin (count-outs are 0xA8).
     RefereeCount = 0xA6,
     /// 0xA7, state_A7_referee_at_hold. The guest referee at a ground hold (setter in the C-left check). The animations were tagged as ducking back from a grab.
     RefereeAtHold = 0xA7,

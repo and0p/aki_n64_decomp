@@ -1,0 +1,17 @@
+dj-segment 1
+id: 85fba417-80b2-4a8d-a0c2-ae708d475cde
+parent: 9c946b97-a1e3-480c-b222-311613d110b9
+frames: 80
+title: Three-Way Ladder Carried Further
+---
+0 [EVENT] Carry ladder further into the middle
+0 P1 JOYPAD LEFT 1
+0 P1 JOYPAD DOWN 1
+16 P1 JOYPAD LEFT 0
+24 P1 JOYPAD LEFT 1
+32 P1 JOYPAD LEFT 0
+40 P1 JOYPAD LEFT 1
+48 P1 JOYPAD LEFT 0
+56 P1 JOYPAD LEFT 1
+64 P1 JOYPAD LEFT 0
+72 P1 JOYPAD LEFT 1

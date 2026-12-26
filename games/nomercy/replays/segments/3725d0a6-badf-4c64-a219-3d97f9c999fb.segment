@@ -1,0 +1,23 @@
+dj-segment 1
+id: 3725d0a6-badf-4c64-a219-3d97f9c999fb
+parent: 3e4f18df-0c24-47eb-ae34-9a195952dbcb
+frames: 160
+title: Crowd Weapon At Ring Edge
+tags: gameplay weapon edge object-paired c-left
+nm-case: weapon-edge
+nm-goal: s32(RAM:0x1599a4) == 0x8E && s32(RAM:0x16ae18) == -1
+---
+0 [EVENT] Crowd Weapon At Ring Edge
+8 [EVENT] P1 go_to 300,100 floor allow=leave_ring
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD LEFT 1
+68 P1 JOYPAD LEFT 0
+80 P1 JOYPAD LEFT 1
+88 P1 JOYPAD LEFT 0
+104 P1 JOYPAD LEFT 1
+124 P1 JOYPAD UP 0
+124 P1 JOYPAD LEFT 0
+124 P1 JOYPAD LEFT 1
+124 P1 ANALOG RIGHT X -32767
+128 P1 ANALOG RIGHT X 0
+148 P1 JOYPAD LEFT 0

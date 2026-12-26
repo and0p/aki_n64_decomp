@@ -626,7 +626,7 @@ s32 input_weapon_grab(WrestlerCtx *ctx) {
 // N64 0x80143060: C-left at a wall with +0x28 0x40 (a ring side from the floor, or the
 // edge of a raised place), the d-pad toward it.
 // - Empty-handed: the pickup 0x91.
-// - Holding something: 0x8E, or a carried ladder away from a 0x10 wall, stood up (0x8D).
+// - Holding something: 0x8E, putting it into the ring, or a carried ladder away from a 0x10 wall, stood up (0x8D).
 s32 input_weapon_grab_zone(WrestlerCtx *ctx) {
     if (!(ctx->pressed & btn::CLeft))
         return 0;

@@ -1,0 +1,10 @@
+dj-segment 1
+id: 1c49c697-a674-4bdc-a9ab-161afd676edc
+parent: ab750c87-7087-4c8f-a4d2-b24b7f2ba426
+frames: 155
+title: Exhibition Tag 1v2v3v4 (No Tag)
+tags: match-start
+nm-config: Exhibition; Tag; No Tag; The Rock & Steve Austin (P1/P2) vs The Undertaker & Kane (P3/P4); all four human; ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x15a054) != 0 && s32(RAM:0x15a3ac) != 0 && (u32(RAM:0xa9950) & 0x40) != 0
+---
+154 [EVENT] Every wrestler in control

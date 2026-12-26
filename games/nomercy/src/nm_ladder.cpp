@@ -963,8 +963,9 @@ void state_8D_ladder_set_up(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x80143840: state 0x8E, a paired move with a held object at a wall (12461 by its kind; the slide
-// to 55 from the wall): at frame 10 the object goes (weapon_release 2).
+// N64 0x80143840: state 0x8E, putting the held object into the ring from the floor (12461 by its kind; the slide
+// to 55 from the wall): at frame 10 it lets go (weapon_release 2). Only this wrestler takes part; "pair" is the
+// placement helper it uses.
 void state_8E_object_pair_move(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {

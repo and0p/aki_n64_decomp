@@ -223,8 +223,10 @@ a draw, or decided by falls or health).
   (0xB2 / 0xB3), the prize grab 0xBD (end_flags 0x800 for the other).
 - **Battle royal / Rumble:** rules 0x400 (over the top), type 0x4000 (elimination, the next entrant through 0xA3), last one standing
   (end_flags 0x100).
-- **Guest referee:** the referee slot (role_flags 0x04) calls falls and DQs with C-left (0xA9) and counts
-  count-outs (0xA8).
+- **Guest referee:** the referee slot (role_flags 0x04) calls falls and DQs with C-left (0xA9), counts
+  pins (0xA6) and count-outs (0xA8), and checks holds (0xA7). Each C-left is one count or one check: a pin is over
+  at the third count, a hold at the third press (two checks, then the call). Seen in the 2026-12-25 replays, except
+  the count-out and the DQ.
 - **Tag:** `tag_reach_flags_update` / `apron_partner_start`, tagging with C-up (`input_tag`; `tag_exchange` puts the partner on the apron in 0x93 and the legal man in 0x94), the
   partner waiting on the apron (0x01, 0x95), the double-team finisher (A+B in a strong grapple). In full below.
 
@@ -249,7 +251,7 @@ had none (`tag_state` counted up for the two legal men, as `tag_rules_check` say
   `tag_in` then moves role_flags 0x10 to the new man (the old one gets tag_place_flags 0x04), restarts its tag timer
   (`tag_state` +0xDC) and stores its health in `tag_health` (+0xDE, compared with health by the CPU's
   tag-out wish), re-picks its opponent (slot ^ 2, or ^ 3 when that one is out or illegal) and points both
-  opponents at it; it ends perched on the corner (0x0A, 12092).
+  opponents at it. A tag from the corner ends perched there (0x0A, 12092); one from the apron ends standing on it.
 - **The illegal man**: he may be in the ring (`illegal_check`, whose tag case is `tag_may_be_in_ring`) while his partner
   is in a hold (partner_action_flags 0xC0, unless the hold has action_flags 0x400), while he may act
   (`wrestler_may_act`: a legal man is outside), or while another illegal man is in the ring with

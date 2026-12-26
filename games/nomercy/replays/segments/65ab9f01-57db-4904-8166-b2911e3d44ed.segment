@@ -1,0 +1,26 @@
+dj-segment 1
+id: 65ab9f01-57db-4904-8166-b2911e3d44ed
+parent: b1fe3fdf-cc0d-4a29-a12d-0e0112c798c6
+frames: 168
+title: Hit While Setting Up Ladder
+tags: gameplay poked ladder whip setup hit
+nm-case: ladder-hit-setup
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s16(RAM:0x159a3a) < 255 && (u16(RAM:0x16b268) & 0x100) == 0 && (u16(RAM:0x16b268) & 0x800) == 0 && (u16(RAM:0x16b268) & 0x4000) == 0
+---
+0 [EVENT] Hit While Setting Up Ladder
+8 P1 ANALOG RIGHT X -32767
+12 P1 ANALOG RIGHT X 0
+12 [WRITE] RAM 0x159de7 c2
+12 [WRITE] RAM 0x159de6 2f
+12 [WRITE] RAM 0x159de5 3d
+12 [WRITE] RAM 0x159de4 03
+12 [WRITE] RAM 0x159def 42
+12 [WRITE] RAM 0x159dee d2
+12 [WRITE] RAM 0x159ded 93
+12 [WRITE] RAM 0x159dec cd
+12 [WRITE] RAM 0x159df7 00
+12 [WRITE] RAM 0x159df6 00
+12 [WRITE] RAM 0x159df5 04
+12 [WRITE] RAM 0x159df4 46
+42 P2 JOYPAD Y 1
+46 P2 JOYPAD Y 0

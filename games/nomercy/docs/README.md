@@ -220,7 +220,7 @@ attack, 0x2B, 0x2C, 0xBF, 0xC9); grapples (0x50-0x56, running 0xA0 / 0xA1, apron
 0x91 pick up, 0x8B drop, 0x8D stand a ladder up, 0x26 / 0x27 / 0x28 attacks); ladders 0xAA-0xBD (climb, top,
 strikes and moves from it, knocked off, jumping off, grabbing the prize); the cage 0xC2-0xCF
 (climbing, hanging, attacks from the top, the escape; Andrew's viewer tags); tags
-(0x93 tag received, 0x94 tag out, 0x95 apron partner, 0x1B taunt, 0x02 apron corner walk, 0x6E dropping off the apron); end of match (0xA8 victory).
+(0x93 tag received, 0x94 tag out, 0x95 apron partner, 0x1B taunt, 0x02 apron corner walk, 0x6E dropping off the apron); the guest referee (0xA6 pin count, 0xA7 at a hold, 0xA8 count-out, 0xA9 the call).
 
 ## Exact rules read from the disassembly (2026-11-02)
 

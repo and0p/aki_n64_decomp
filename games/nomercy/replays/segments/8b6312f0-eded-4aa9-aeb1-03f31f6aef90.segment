@@ -1,0 +1,24 @@
+dj-segment 1
+id: 8b6312f0-eded-4aa9-aeb1-03f31f6aef90
+parent: 02fc7589-b67f-4565-b984-709f411a22b6
+frames: 240
+title: Guest Referee Count-Out Setup
+tags: hub cfg-guestref-v1
+nm-situation: P3 is the guest referee in the ring; P2 is on the floor outside and P1 is in the ring; Count Out 10 is on and no count has been made
+nm-goal: s32(RAM:0x1599a4) == 1 && s32(RAM:0x159cfc) == 1 && s32(RAM:0x15a054) == 1 && u16(RAM:0x159a12) == 1 && u16(RAM:0x159d6a) == 4 && u16(RAM:0x15a0c2) == 1 && s32(RAM:0x16b594) == 10
+---
+0 [EVENT] P2 go_to 380,140 floor allow=leave_ring
+0 P2 JOYPAD DOWN 1
+12 P2 JOYPAD RIGHT 1
+20 P2 JOYPAD DOWN 0
+30 P2 ANALOG RIGHT Y -32767
+34 P2 ANALOG RIGHT Y 0
+34 P2 JOYPAD RIGHT 0
+158 P2 JOYPAD RIGHT 1
+164 P2 ANALOG RIGHT Y -32767
+168 P2 ANALOG RIGHT Y 0
+168 P2 JOYPAD RIGHT 0
+220 P2 JOYPAD RIGHT 1
+220 P2 JOYPAD UP 1
+232 P2 JOYPAD RIGHT 0
+232 P2 JOYPAD UP 0
