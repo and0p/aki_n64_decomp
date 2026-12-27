@@ -1,0 +1,10 @@
+dj-segment 1
+id: f0113a63-66a1-4349-904e-2ca5c34154d2
+parent: 1fb476fa-141c-49c6-b9c9-e32241cad1d4
+frames: 153
+title: Ironman P1vsP2
+tags: match-start
+nm-config: Ironman; Single; Time Limit 60 min, Count Out 10, Pin on, Submission on, TKO on, Rope Break on, DQ on, Bloodshed on, Interference off; The Rock (P1) vs Steve Austin (P2); ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && u32(RAM:0xa9950) == 0x82833
+---
+152 [EVENT] Every wrestler in control

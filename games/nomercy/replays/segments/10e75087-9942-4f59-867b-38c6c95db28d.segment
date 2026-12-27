@@ -1,0 +1,24 @@
+dj-segment 1
+id: 10e75087-9942-4f59-867b-38c6c95db28d
+parent: fa7af1e5-bc62-4fb0-a80a-02044125d06e
+frames: 446
+title: Dive Off Top Of Ladder At One Outside
+tags: gameplay poked ladder top aerial floor
+nm-case: ladder-dive-out
+nm-proof: s32(RAM:0x1599a4) == 0x7A
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Dive Off Top Of Ladder At One Outside
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+62 P2 ANALOG RIGHT Y -32767
+66 P2 ANALOG RIGHT Y 0
+66 P2 JOYPAD LEFT 0
+106 P1 JOYPAD UP 0
+190 P2 JOYPAD LEFT 1
+196 P2 ANALOG RIGHT Y -32767
+200 P2 ANALOG RIGHT Y 0
+200 P2 JOYPAD LEFT 0
+252 P1 JOYPAD B 1
+256 P1 JOYPAD B 0

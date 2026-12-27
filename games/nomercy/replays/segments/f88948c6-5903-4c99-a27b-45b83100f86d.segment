@@ -1,0 +1,61 @@
+dj-segment 1
+id: f88948c6-5903-4c99-a27b-45b83100f86d
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 512
+title: Move Repeated Without Letting Go (Finisher)
+tags: gameplay poked lockup strong front chain finisher
+nm-case: chain-rolling-finisher
+nm-proof: s32(RAM:0x1599a4) == 0x5F
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Move Repeated Without Letting Go (Finisher)
+8 [WRITE] RAM 0x8faff 07
+8 [WRITE] RAM 0x8fafe 58
+8 [WRITE] RAM 0xa001f 01
+8 [WRITE] RAM 0xa001e 3f
+8 [WRITE] RAM 0xaaa6b 00
+8 [WRITE] RAM 0xaaa6a 00
+8 [WRITE] RAM 0xaaa69 00
+8 [WRITE] RAM 0xaaa68 00
+8 [WRITE] RAM 0xaaa6f 00
+8 [WRITE] RAM 0xaaa6e f0
+8 [WRITE] RAM 0xaaa6d 01
+8 [WRITE] RAM 0xaaa6c 00
+8 [WRITE] RAM 0xaaa73 f1
+8 [WRITE] RAM 0xaaa72 00
+8 [WRITE] RAM 0xaaa71 00
+8 [WRITE] RAM 0xaaa70 02
+8 [WRITE] RAM 0xaaa77 01
+8 [WRITE] RAM 0xaaa76 01
+8 [WRITE] RAM 0xaaa75 01
+8 [WRITE] RAM 0xaaa74 01
+8 [WRITE] RAM 0xaaa7b 01
+8 [WRITE] RAM 0xaaa7a 00
+8 [WRITE] RAM 0xaaa79 00
+8 [WRITE] RAM 0xaaa78 00
+8 [WRITE] RAM 0xaaa7f 00
+8 [WRITE] RAM 0xaaa7e 00
+8 [WRITE] RAM 0xaaa7d 00
+8 [WRITE] RAM 0xaaa7c 00
+8 [WRITE] RAM 0xaaa83 00
+8 [WRITE] RAM 0xaaa82 00
+8 [WRITE] RAM 0xaaa81 01
+8 [WRITE] RAM 0xaaa80 00
+8 [WRITE] RAM 0xaaa87 00
+8 [WRITE] RAM 0xaaa86 00
+8 [WRITE] RAM 0xaaa85 00
+8 [WRITE] RAM 0xaaa84 00
+8 [WRITE] RAM 0xaaa8b 00
+8 [WRITE] RAM 0xaaa8a 00
+8 [WRITE] RAM 0xaaa89 20
+8 [WRITE] RAM 0xaaa88 00
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159a0b 00
+8 [WRITE] RAM 0x159a0a 40
+8 [WRITE] RAM 0x159a09 08
+8 [WRITE] RAM 0x159a08 05
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 JOYPAD B 1
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD B 0
+12 P1 JOYPAD Y 0

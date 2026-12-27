@@ -1,0 +1,33 @@
+dj-segment 1
+id: 3b891a3e-78f2-4f72-9ed0-73db37ab775a
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 382
+title: Jump In, And Over The Top
+tags: gameplay poked apron enter-ring jump over-top
+nm-case: entry-jump-over-top
+nm-proof: (s16(RAM:0x159a36) == 12123)
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Jump In, And Over The Top
+8 [WRITE] RAM 0x9feaf 02
+8 [WRITE] RAM 0x9feae c0
+8 [WRITE] RAM 0x9fead a8
+8 [WRITE] RAM 0x9feac 09
+8 [WRITE] RAM 0x9feef 02
+8 [WRITE] RAM 0x9feee a1
+8 [WRITE] RAM 0x9feed 28
+8 [WRITE] RAM 0x9feec 09
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD UP 1
+8 P1 JOYPAD LEFT 1
+14 P1 ANALOG RIGHT Y -32767
+18 P1 ANALOG RIGHT Y 0
+18 P1 JOYPAD LEFT 0
+60 P2 JOYPAD LEFT 0
+74 P2 ANALOG RIGHT Y -32767
+78 P2 ANALOG RIGHT Y 0
+78 P2 JOYPAD UP 0
+226 P2 JOYPAD DOWN 1
+232 P2 ANALOG RIGHT Y -32767
+236 P2 ANALOG RIGHT Y 0
+236 P2 JOYPAD DOWN 0

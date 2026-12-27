@@ -1,0 +1,27 @@
+dj-segment 1
+id: 92c7e89a-fa26-4050-ac08-3bcb166c79c2
+parent: 1b3f9bad-92f9-4570-b227-7aa68aebb945
+frames: 121
+title: In Reach (Handicap)
+tags: hub cfg-handicap-v1
+nm-case: handicap-reach
+nm-situation: P3 mid-ring in reach of P1, P2 beside P1
+nm-goal: s32(RAM:0x1599a4) == 0x1 && s32(RAM:0x159cfc) == 0x1 && s32(RAM:0x15a054) == 1
+---
+0 [EVENT] In Reach (Handicap)
+7 P1 JOYPAD UP 1
+7 P2 JOYPAD RIGHT 1
+7 P3 JOYPAD DOWN 1
+7 P3 JOYPAD LEFT 1
+15 P1 JOYPAD RIGHT 1
+19 P1 JOYPAD RIGHT 0
+55 P2 JOYPAD UP 1
+67 P2 JOYPAD UP 0
+75 P1 JOYPAD UP 0
+75 P2 JOYPAD UP 1
+79 P2 JOYPAD RIGHT 0
+79 P2 JOYPAD UP 0
+79 P3 JOYPAD LEFT 0
+87 P3 JOYPAD LEFT 1
+91 P3 JOYPAD DOWN 0
+91 P3 JOYPAD LEFT 0

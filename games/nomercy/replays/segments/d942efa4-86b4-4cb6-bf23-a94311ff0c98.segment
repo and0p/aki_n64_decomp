@@ -1,0 +1,31 @@
+dj-segment 1
+id: d942efa4-86b4-4cb6-bf23-a94311ff0c98
+parent: ac21500b-b6e1-41a7-8224-e059258760a8
+frames: 322
+title: Time Limit Draw
+tags: gameplay poked time-limit draw match-end
+nm-case: time-limit-draw
+nm-proof: s32(RAM:0x16b930) == 4
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x16b599) & 0x40) != 0
+---
+0 [EVENT] Time Limit Draw
+8 [WRITE] RAM 0x16b933 00
+8 [WRITE] RAM 0x16b932 00
+8 [WRITE] RAM 0x16b931 00
+8 [WRITE] RAM 0x16b930 04
+8 [WRITE] RAM 0x16b937 00
+8 [WRITE] RAM 0x16b936 00
+8 [WRITE] RAM 0x16b935 00
+8 [WRITE] RAM 0x16b934 37
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD DOWN 1
+68 P1 JOYPAD RIGHT 0
+68 P2 JOYPAD LEFT 0
+76 P1 JOYPAD RIGHT 1
+76 P2 JOYPAD LEFT 1
+84 P1 JOYPAD RIGHT 0
+84 P2 JOYPAD LEFT 0
+88 P1 JOYPAD UP 0
+88 P2 JOYPAD DOWN 0

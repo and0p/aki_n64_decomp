@@ -2648,7 +2648,7 @@ decompiled = "full"
 addr = 0x8014B4D0
 name = "weapon_pick_type"
 proto = "s32 weapon_pick_type(Wrestler *w, s32 how)"
-desc = "Gives w a weapon from a free object slot: the wrestler's own kind (how 0x04, by attrs +8; no caller passes it), the wrestler's special (attrs +9, 80% roll), or one of 8 crowd kinds at random; it records the holder, the per-slot held object and weapon_flags 0x01 (0x02 for kinds below 17), and with how 0x02 copies the kind to the second kind byte. Returns 1 when one was given. Simpler than No Mercy's: no how 0x08 re-give and no allowed-type filter."
+desc = "Gives w a weapon from a free object slot: the wrestler's own kind (how 0x04, by attrs +8; no caller passes it), the wrestler's signature weapon (attrs +9, 80% roll), or one of 8 crowd kinds at random; it records the holder, the per-slot held object and weapon_flags 0x01 (0x02 for kinds below 17), and with how 0x02 copies the kind to the second kind byte. Returns 1 when one was given. Simpler than No Mercy's: no how 0x08 re-give and no allowed-type filter."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80140694, method = "decompiled against it (games/wm2000/src/wm_object.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

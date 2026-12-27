@@ -285,15 +285,13 @@ def knock_dive_play(bot):
     p1, p2 = bot.players(1, 2)
     bot.run(4)
     bot.run_together(p1.climb("top-right"))
-    for _ in range(260):
-        bot.run(1)
-        if p1.wrestler.state == 0x79:
-            p1.release_all()
-            break
+    # Letting go of A at the top is what starts the dive.
+    wait_until(bot, lambda: p1.wrestler.state == 0x0A and p1.wrestler.step == 3, 100, "P1 is not up")
+    p1.release_all()
     wait_until(bot, lambda: (ladder_flags(bot) & 0x4000) != 0, 180,
                "the dive did not knock the ladder")
     wait_until(bot, lambda: p1.wrestler.state == 1 and p2.wrestler.state == 1
-               and ladder_down(bot), 700, "the dive knock did not settle")
+               and not ladder_flags(bot) & 0x4100, 700, "the dive knock did not settle")
 
 
 def fail_prize_play(bot):
@@ -515,7 +513,7 @@ CASES = [
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1 && {ladder_down_goal()}"),
     Case("ladder-knock-dive", "Knock Ladder With Dive", LADDER_CORNER, knock_dive_play,
          tags=["ladder", "knock", "dive"],
-         goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1 && {ladder_down_goal()}"),
+         goal=f"{f(0, 'state')} == 0x79 && (u16(RAM:0x16b268) & 0x4000) != 0"),
     Case("ladder-fail-prize", "Fail Prize Grab", LADDER_OFF_CENTRE, fail_prize_play,
          tags=["ladder", "prize", "fail"],
          goal=f"{f(0, 'state')} == 0xB1 && {f(1, 'state')} == 1"

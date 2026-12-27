@@ -541,7 +541,7 @@ pair = { game = "worldtour", addr = 0x800D7DC0, method = "same name, in from_wor
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_object.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x80143B94

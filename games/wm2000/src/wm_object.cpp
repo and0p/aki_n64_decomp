@@ -167,7 +167,7 @@ void objects_draw_mtx_store(u32 addr, const f32 *m) {
 // returned without one) becomes w's held object (the per-slot byte table 0x80166E50, weapon_flags 0x01), its
 // 48-byte record (0x80166D90) taking a kind and w's slot (+2). Returns 1 when it gave one.
 // - how 0x04: the kind from the 2-byte table at 0x8014F25F by attrs +8 (0 returned when attrs +8 is 0).
-// - Else with a special (attrs +9) on an 80% roll (chance_check 800) the table at 0x8014F28D by attrs +9.
+// - Else with a signature weapon (attrs +9) on an 80% roll (chance_check 800) the table at 0x8014F28D by attrs +9.
 // - Else one of 8 from the table at 0x8014F27D (rand_pool_next % 8).
 // - A kind below 17 also sets weapon_flags 0x02; how 0x02 copies the kind to +1.
 // No Mercy: weapon_pick_type (0x80140694).
@@ -182,8 +182,8 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
     u8 kind;
     if (how & 0x4) {
         kind = mem_u8(0x8014F25F + (u32)(2 * (s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, own_weapon))));  // its own weapon's kind (NM 0x8014E05B)
-    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)) != 0 && (s8)chance_check(800) != 0) {
-        kind = mem_u8(0x8014F28D + (u32)(2 * (s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon))));  // the wrestler's special
+    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, signature_weapon)) != 0 && (s8)chance_check(800) != 0) {
+        kind = mem_u8(0x8014F28D + (u32)(2 * (s32)mem_s8(w->attrs + offsetof(WrestlerAttrs, signature_weapon))));  // the wrestler's signature weapon
     } else {
         s16 roll = (s16)rand_pool_next();
         s16 pick = (s16)(roll % 8);

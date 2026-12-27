@@ -1,0 +1,67 @@
+dj-segment 1
+id: e9de0154-00f4-4a20-a72f-4b0ba4f65738
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 244
+title: Springboard From Apron (Special)
+tags: gameplay poked apron aerial springboard special
+nm-case: apron-spring-finisher
+nm-proof: s32(RAM:0x1599a4) == 0x77 && s16(RAM:0x159c98) == 275
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Springboard From Apron (Special)
+8 [WRITE] RAM 0x8fc95 32
+8 [WRITE] RAM 0x8fc94 46
+8 [WRITE] RAM 0xa01b5 06
+8 [WRITE] RAM 0xa01b4 88
+8 [WRITE] RAM 0xac73f 00
+8 [WRITE] RAM 0xac73e 00
+8 [WRITE] RAM 0xac73d 00
+8 [WRITE] RAM 0xac73c 64
+8 [WRITE] RAM 0xac743 00
+8 [WRITE] RAM 0xac742 00
+8 [WRITE] RAM 0xac741 19
+8 [WRITE] RAM 0xac740 07
+8 [WRITE] RAM 0xac747 f6
+8 [WRITE] RAM 0xac746 00
+8 [WRITE] RAM 0xac745 00
+8 [WRITE] RAM 0xac744 04
+8 [WRITE] RAM 0xac74b 04
+8 [WRITE] RAM 0xac74a 0d
+8 [WRITE] RAM 0xac749 0f
+8 [WRITE] RAM 0xac748 0e
+8 [WRITE] RAM 0xac74f 03
+8 [WRITE] RAM 0xac74e 00
+8 [WRITE] RAM 0xac74d 00
+8 [WRITE] RAM 0xac74c 00
+8 [WRITE] RAM 0xac753 00
+8 [WRITE] RAM 0xac752 00
+8 [WRITE] RAM 0xac751 00
+8 [WRITE] RAM 0xac750 00
+8 [WRITE] RAM 0xac757 fb
+8 [WRITE] RAM 0xac756 00
+8 [WRITE] RAM 0xac755 01
+8 [WRITE] RAM 0xac754 00
+8 [WRITE] RAM 0xac75b 00
+8 [WRITE] RAM 0xac75a 00
+8 [WRITE] RAM 0xac759 00
+8 [WRITE] RAM 0xac758 00
+8 [WRITE] RAM 0xac75f 00
+8 [WRITE] RAM 0xac75e 00
+8 [WRITE] RAM 0xac75d 20
+8 [WRITE] RAM 0xac75c 40
+8 [WRITE] RAM 0x9feb3 01
+8 [WRITE] RAM 0x9feb2 b0
+8 [WRITE] RAM 0x9feb1 87
+8 [WRITE] RAM 0x9feb0 e0
+8 [WRITE] RAM 0x9feb7 58
+8 [WRITE] RAM 0x9feb6 67
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P2 JOYPAD LEFT 1
+36 P2 JOYPAD DOWN 1
+40 P2 JOYPAD DOWN 0
+44 P2 JOYPAD LEFT 0
+44 P1 JOYPAD B 1
+44 P1 JOYPAD LEFT 1
+48 P1 JOYPAD B 0
+48 P1 JOYPAD LEFT 0

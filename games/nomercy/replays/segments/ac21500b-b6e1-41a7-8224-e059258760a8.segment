@@ -1,0 +1,10 @@
+dj-segment 1
+id: ac21500b-b6e1-41a7-8224-e059258760a8
+parent: b3b40956-426a-4edc-8f08-fa37e3d27a26
+frames: 153
+title: Exhibition TKO & Count-Out P1vsP2
+tags: match-start
+nm-config: Exhibition; Single; Time Limit 5 min, Count Out 10, Pin on, Submission on, TKO on, Rope Break on, DQ off, Bloodshed off, Interference off; The Rock (P1) vs Steve Austin (P2); ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && u32(RAM:0xa9950) == 0x33
+---
+152 [EVENT] Every wrestler in control

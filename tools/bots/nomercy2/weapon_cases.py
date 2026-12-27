@@ -6,9 +6,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from nmbot import game  # noqa: E402
-from nmbot.bot import TAP_TICKS  # noqa: E402
+from nmbot import game, poke  # noqa: E402
+from nmbot.bot import TAP_TICKS, Intent  # noqa: E402
 from nmbot.case import Case  # noqa: E402
+from singles_cases import chances, tap, together, until  # noqa: E402
 
 
 def f(slot: int, name: str) -> str:
@@ -120,6 +121,29 @@ def defender_drop_play(bot):
                "P2 did not drop the weapon")
 
 
+# WrestlerAttrs +0x09: a signature weapon's object type + 1, 0 for most of the roster.
+SIGNATURE_WEAPON = 0x9FE78 + 9
+SIGNATURE_TYPE = 3      # the barbed-wire one
+
+
+def signature_play(bot):
+    """At the barrier P1 swaps the weapon in hand for the signature one, then swings it at P2."""
+    p1, p2 = bot.players(1, 2)
+    bot.run(4)
+    poke.write_value(bot, SIGNATURE_WEAPON, "s8", SIGNATURE_TYPE + 1)
+
+    def fetch():
+        yield Intent(hold=("RIGHT",), ticks=45)
+        yield from tap("C Left", "RIGHT")
+        yield from until(p1, lambda: p1.me.state == 0x8A, 10, "no grab from the crowd")
+        chances(bot)      # the signature weapon comes four times in five
+        yield from until(p1, lambda: p1.me.state == 1 and p1.me.weapon_flags & 1, 120, "no weapon")
+        yield from p1.approach_gen(80)
+        yield from tap("B")
+    together(bot, (p1, fetch), (p2, p2.walk_gen(400, -40, tol=14)))
+    wait_until(bot, lambda: bot.w[0].state == 0x26, 10, "no swing")
+
+
 CASES = [
     Case("weapon-light-swing", "Weapon Light Swing", WEAPON, light_play,
          tags=["weapon", "swing", "light"],
@@ -127,6 +151,9 @@ CASES = [
     Case("weapon-heavy-swing", "Weapon Heavy Swing", WEAPON, heavy_play,
          tags=["weapon", "swing", "heavy"],
          goal=f"{f(0, 'state')} == 1 && {f(0, 'move_num')} == 108"),
+    Case("weapon-signature", "Signature Weapon From Crowd", WEAPON, signature_play,
+         tags=["weapon", "signature", "crowd", "swap", "swing"],
+         goal=f"{f(0, 'state')} == 0x26 && s32(RAM:0x16AE10) == {SIGNATURE_TYPE}"),
     Case("weapon-throw", "Weapon Throw", WEAPON, throw_play,
          tags=["weapon", "throw"],
          goal=f"{f(0, 'state')} == 1 && {f(0, 'weapon_flags')} == 0 && {f(1, 'health')} < 255"),

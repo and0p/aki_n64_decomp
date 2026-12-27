@@ -90,18 +90,15 @@ def apron_push_from_apron_play(bot):
 
 
 def apron_push_from_ring_play(bot):
-    p1, p2 = bot.players(1, 2)
+    """P2 is already in the ring in front of P1 on the apron, so P2 is the one who pushes."""
+    p2 = bot.player(2)
     bot.run(4)
-    bot.run_together(
-        p1.go_to(195, 110, tol=20, allow=("enter_ring", "leave_ring")),
-        p2.go_to(265, 110, place="apron", allow=("climb", "leave_ring", "enter_ring")),
-    )
-    p1.press("A", ticks=TAP_TICKS)
-    wait_until(bot, lambda: bot.w[0].state == 0x51 and bot.w[0].step == 2
-               and bot.w[1].state == 0x52, 100,
+    p2.press("A", ticks=TAP_TICKS)
+    wait_until(bot, lambda: bot.w[1].state == 0x51 and bot.w[1].step == 2
+               and bot.w[0].state == 0x52, 100,
                "ring-apron lock-up did not start")
-    p1.press("C Down", ticks=TAP_TICKS)
-    wait_until(bot, lambda: bot.w[0].state == 0x11 and bot.w[1].state == 0x12,
+    p2.press("C Down", ticks=TAP_TICKS)
+    wait_until(bot, lambda: bot.w[1].state == 0x11 and bot.w[0].state == 0x12,
                60, "ring-side rope push did not start")
 
 
@@ -147,7 +144,7 @@ CASES = [
          goal=f"{f(0, 'state')} == 0x13 && {f(1, 'state')} == 0x14"),
     Case("ring-rope-push", "Rope Push (From Ring)", APRON,
          apron_push_from_ring_play, tags=["ropes", "apron", "push"],
-         goal=f"{f(0, 'state')} == 0x11 && {f(1, 'state')} == 0x12"),
+         goal=f"{f(1, 'state')} == 0x11 && {f(0, 'state')} == 0x12"),
     Case("corner-taunt", "Corner Taunt", NEUTRAL, corner_taunt_play,
          tags=["corner", "taunt", "stick"],
          goal=f"{f(0, 'state')} == 0x1C"),

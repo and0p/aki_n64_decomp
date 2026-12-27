@@ -1,0 +1,18 @@
+dj-segment 1
+id: 35576ca6-83ac-4466-a182-d95d907fcb92
+parent: 6092da38-f078-44a7-8599-17afc1ea03a7
+frames: 410
+title: Too Heavy To Lift (Rear)
+tags: gameplay poked lockup super-heavy rear
+nm-case: heavy-rear
+nm-proof: s16(RAM:0x159c98) == 161 && s32(RAM:0x1599a4) == 0x55 && s32(RAM:0x159cfc) == 0x56
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Too Heavy To Lift (Rear)
+8 [WRITE] RAM 0x9feef 02
+8 [WRITE] RAM 0x9feee a0
+8 [WRITE] RAM 0x9feed 38
+8 [WRITE] RAM 0x9feec 09
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 JOYPAD B 1
+12 P1 JOYPAD B 0

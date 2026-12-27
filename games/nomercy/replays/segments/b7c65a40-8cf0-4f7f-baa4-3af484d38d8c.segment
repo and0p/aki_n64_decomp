@@ -1,0 +1,20 @@
+dj-segment 1
+id: b7c65a40-8cf0-4f7f-baa4-3af484d38d8c
+parent: 6092da38-f078-44a7-8599-17afc1ea03a7
+frames: 268
+title: Too Heavy To Lift, Reversed (Rear)
+tags: gameplay poked lockup super-heavy rear reversal
+nm-case: heavy-rear-reversed
+nm-proof: s16(RAM:0x159c98) == 161 && s32(RAM:0x1599a4) == 0x56 && s32(RAM:0x159cfc) == 0x55
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Too Heavy To Lift, Reversed (Rear)
+8 [WRITE] RAM 0x9feef 02
+8 [WRITE] RAM 0x9feee a0
+8 [WRITE] RAM 0x9feed 38
+8 [WRITE] RAM 0x9feec 09
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+12 P2 JOYPAD B 1
+16 P2 JOYPAD B 0
+24 P1 JOYPAD B 1
+28 P1 JOYPAD B 0

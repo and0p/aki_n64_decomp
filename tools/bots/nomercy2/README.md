@@ -17,12 +17,18 @@ The old order-based bot is gone. The pieces here are:
 - `refs.py` — segment lookup by id/prefix or `config[/hub]`.
 - `run.py` — run concurrent tasks from the command line.
 - `record.py` — play, check and save cases (`--cases FILE`).
-- `audit.py` — check the saved segments against the rules.
+- `audit.py` — check the saved segments against the rules (`--play` runs `JOBS` games at once, 700 MB each).
 - `setup_cases.py` — the tag and ladder setup nodes.
 - `singles_cases.py` — the one-on-one interactions the other case files leave out.
 - `backstage_cases.py` — the ramp, the backstage areas and what happens in them.
 - `effect_cases.py` — the moves that fire an effect sprite.
 - `cage_cases.py` — the cage match: its setups and cases.
+- `endings_cases.py`, `rumble_cases.py` — TKO, count-outs, the time limit, Ironman; the Royal Rumble.
+- `matchtype_cases.py` — triple threat, handicap and falls count anywhere, all wrestlers played by pads.
+- `move_cases.py`, `dive_cases.py`, `trait_cases.py` — carries and chained moves; dives; what a wrestler's traits
+  change, and running in and out of the ring.
+- `steps_cases.py` — the ring steps as a weapon, and the dives off the top of the ladder.
+- `nmbot/moveset.py` — gives a wrestler a move or a trait by writing RAM, so no other wrestler has to be picked.
 - `mcp_server.py` — the same interface over MCP.
 
 ## Goals

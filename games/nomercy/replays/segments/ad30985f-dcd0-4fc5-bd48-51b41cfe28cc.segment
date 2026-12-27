@@ -1,0 +1,16 @@
+dj-segment 1
+id: ad30985f-dcd0-4fc5-bd48-51b41cfe28cc
+parent: be286af3-51e1-47c3-8049-bc907bbfe635
+frames: 218
+title: Ring Steps Taken Away
+tags: gameplay poked floor steps weapon counter timed-r
+nm-case: steps-swing-blocked
+nm-proof: s32(RAM:0x1599a4) == 0x67 && s32(RAM:0x159cfc) == 0x66
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Ring Steps Taken Away
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD Y 0
+44 P2 JOYPAD R 1
+48 P2 JOYPAD R 0

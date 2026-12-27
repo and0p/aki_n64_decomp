@@ -1,0 +1,16 @@
+dj-segment 1
+id: 8f3939a6-d330-4139-8717-a71681125cd5
+parent: 4cfbd7c4-b529-49f0-92c5-20a2ff5c9a43
+frames: 500
+title: TKO Scores A Fall
+tags: gameplay poked ironman tko strike strong fall
+nm-case: ironman-tko
+nm-goal: s32(RAM:0x159218) == 1
+---
+0 [EVENT] TKO Scores A Fall
+8 [WRITE] RAM 0xabac1 05
+8 [WRITE] RAM 0x159d91 00
+8 [WRITE] RAM 0x159d90 05
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0

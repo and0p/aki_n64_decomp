@@ -928,7 +928,11 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 facing, const V
 // lighting, the ladder's hinge) is left to the host. Types 31 and up (a move's effect sprite) run
 // object_fx_draw first (0x80026078), which counts the flipbook down and on its last frame ends the pose
 // (+0 = 1, +3 = -1), so that part is kept.
+// During an instant replay match_draw runs objects_draw only on the frames that show a new recorded frame
+// (replay_new_frame), so nothing is done here on the others.
 void objects_probe_points() {
+    if ((g_frame_bits & frame_bits::Replaying) && !replay_new_frame())
+        return;
     for (s32 j = 0; j < 7; j++) {
         u32 rec = A_OBJ_MODELS + 140u * (u32)j;
         s32 type = mem_s8(rec + 3);

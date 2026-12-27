@@ -86,7 +86,7 @@ struct WrestlerAttrs {
     s8   weapon_luck;         /* +0x06: finding a crowd weapon: 1 in (4 - this) (chance_roll kind 10); the CPU's tables too */
     s8   tko_save;            /* +0x07: "Endurance": 1 weak, 2 normal, 3 strong (chance_roll kind 6) */
     s8   own_weapon;          /* +0x08: "Enter with weapon" (WrestleMania 2000's label): the weapon it brings, 0 none and 0 for the whole roster; no caller asks for it (weapon_pick_type) */
-    s8   special_weapon;      /* +0x09: "Specific Weapon": the one it usually finds, 0 none (weapon_pick_type) */
+    s8   signature_weapon;    /* +0x09: "Specific Weapon": the one it usually finds, 0 none (weapon_pick_type) */
     s8   attack[5];           /* +0x0A: "Offensive Strength": head, body, arms, legs, flying, by MoveRecord.region (apply_damage) */
     s8   defence[5];          /* +0x0F: "Defensive Strength", by MoveRecord.hit_region (apply_damage) */
     s8   dive_reach;          /* +0x14: "Jumping Distance": 0 shortest to 4 longest (A_BUILD_SCALES: dive_aim, move_metrics_measure) */

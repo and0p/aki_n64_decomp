@@ -1,0 +1,10 @@
+dj-segment 1
+id: ae1ecad8-6ca6-4c2d-a05e-cffbd2b30f00
+parent: b94248fc-3c70-40bb-9647-1706183b25f2
+frames: 153
+title: Royal Rumble P1vP2vP3vP4
+tags: match-start
+nm-config: Royal Rumble; Order Select, 8 superstars, all four slots played; Count Out Lose (over the top), Pin on, Submission on, TKO off, Rope Break on, DQ off, Bloodshed off, Time Count off; The Rock (P1), Steve Austin (P2), The Undertaker (P3), Kane (P4), then Chris Jericho, Triple H, The Rock, Steve Austin; ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x15a054) != 0 && s32(RAM:0x15a3ac) != 0 && u32(RAM:0x97ec0) == 0x4000
+---
+152 [EVENT] Every wrestler in control

@@ -1,0 +1,19 @@
+dj-segment 1
+id: 6d202c3b-dbe5-4e56-b1bd-809509ebed91
+parent: 94c9030e-6a11-43f6-bed2-a85701dd4e3b
+frames: 654
+title: Both Partners Return From Floor
+tags: gameplay tag floor apron illegal
+nm-case: tag-both-floor
+nm-proof: s32(RAM:0x15a3ac) == 0x92 && u16(RAM:0x15a41a) == 4
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 2 && s32(RAM:0x15a054) == 0x1 && u16(RAM:0x15a0c2) == 1 && s32(RAM:0x15a3ac) == 0x1 && u16(RAM:0x15a41a) == 2
+---
+0 [EVENT] Both Partners Return From Floor
+8 P2 JOYPAD DOWN 1
+8 P4 JOYPAD UP 1
+14 P2 ANALOG RIGHT Y -32767
+14 P4 ANALOG RIGHT Y -32767
+18 P2 JOYPAD DOWN 0
+18 P2 ANALOG RIGHT Y 0
+18 P4 ANALOG RIGHT Y 0
+18 P4 JOYPAD UP 0

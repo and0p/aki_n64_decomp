@@ -2,7 +2,7 @@ dj-segment 1
 id: 0e9d8c4a-feb4-4c27-a993-9d32a72d3f11
 parent: ef5be356-3ad5-4da4-83a0-f1dbac9f1015
 frames: 476
-title: Whip To Stage Edge
+title: Whip To Stage Edge And Hit
 tags: gameplay area whip edge
 nm-case: stage-edge
 nm-proof: s32(RAM:0x159cfc) == 0xc1
@@ -37,3 +37,5 @@ nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc)
 176 P1 JOYPAD B 0
 220 P1 ANALOG RIGHT Y 32767
 224 P1 ANALOG RIGHT Y 0
+358 P1 JOYPAD Y 1
+408 P1 JOYPAD Y 0

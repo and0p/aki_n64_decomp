@@ -1,0 +1,14 @@
+dj-segment 1
+id: dc29bb1c-c318-4676-b020-12372b9601ba
+parent: be286af3-51e1-47c3-8049-bc907bbfe635
+frames: 164
+title: Ring Steps Thrown
+tags: gameplay poked floor steps weapon throw
+nm-case: steps-throw
+nm-proof: s32(RAM:0x1599a4) == 0x8f
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Ring Steps Thrown
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 ANALOG RIGHT X -32767
+12 P1 ANALOG RIGHT X 0

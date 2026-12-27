@@ -1,0 +1,25 @@
+dj-segment 1
+id: 682cdd76-cf98-4b29-be36-4929b13a5c56
+parent: ac21500b-b6e1-41a7-8224-e059258760a8
+frames: 118
+title: In Reach (Nearly Beaten)
+tags: poked hub cfg-tko-v1 low-health
+nm-case: tko-low-health
+nm-situation: both standing in reach mid-ring, TKO on, P2's health under 10
+nm-goal: s32(RAM:0x1599a4) == 0x1 && s32(RAM:0x159cfc) == 0x1
+---
+0 [EVENT] In Reach (Nearly Beaten)
+8 [WRITE] RAM 0x159d91 00
+8 [WRITE] RAM 0x159d90 05
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD DOWN 1
+68 P1 JOYPAD RIGHT 0
+68 P2 JOYPAD LEFT 0
+76 P1 JOYPAD RIGHT 1
+76 P2 JOYPAD LEFT 1
+84 P1 JOYPAD RIGHT 0
+84 P2 JOYPAD LEFT 0
+88 P1 JOYPAD UP 0
+88 P2 JOYPAD DOWN 0

@@ -679,7 +679,7 @@ pair = { game = "revenge", addr = 0x80096018, method = "same name, in from_reven
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800E01A4
@@ -717,7 +717,7 @@ name_basis = ["code"]
 notes = "Renamed from hud_countout_show (2026-12-21): It only sets the hide bit."
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800E0FB4
@@ -925,7 +925,7 @@ pair = { game = "revenge", addr = 0x800A97A0, method = "same name, in from_reven
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800FB4C0
@@ -1035,7 +1035,7 @@ pair = { game = "revenge", addr = 0x800BAC30, method = "same name, in from_reven
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 gen_sets_states = ["0x01 Standing", "0xA3 RunIn", "0xBE WalkInToStart"]
 
 [[func]]
@@ -1197,7 +1197,7 @@ name_basis = ["code"]
 notes = "Renamed from whip_push_check (2026-12-21): They serve states 0x11-0x14, which are already named RopesLockupPush."
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x801211F8
@@ -1848,7 +1848,7 @@ pair = { game = "revenge", addr = 0x800D9568, method = "same name, in from_reven
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_tag.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 gen_sets_states = ["0x95 ApronPartnerWaiting"]
 notes = "Renamed from illegal_man_leave (2026-12-24): it starts the apron partner wait; nobody leaves the ring."
 

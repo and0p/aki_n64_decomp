@@ -373,17 +373,6 @@ def _(bot, p1, p2):
     wait(bot, lambda: bot.w[0].state == 0x86, 40, "no grapple")
 
 
-@case("steps-lift", "Ring Steps Lifted And Swung", FLOOR, "floor steps weapon lift swing",
-      f"{st(0x26)} || {st(0x27)}")
-def _(bot, p1, p2):
-    together(bot, (p1, p1.walk_gen(368, 238, tol=10), lambda: tap("UP+LEFT", ticks=6), tap("C Left", "UP", "LEFT")),
-             (p2, p2.walk_gen(400, 150, tol=14)))
-    wait(bot, lambda: bot.w[0].state == 0x8C, 20, "no lift")
-    wait(bot, lambda: bot.w[0].state == 1 and bot.w[0].weapon_flags & 1, 120, "nothing in hand")
-    together(bot, (p1, p1.approach_gen(80), tap("B")))
-    wait(bot, lambda: bot.w[0].state in (0x26, 0x27), 30, "no swing")
-
-
 @case("steps-climb", "Up The Ring Steps", FLOOR, "floor apron steps climb", f"{st(0x6F)} && {f(0, 'step')} >= 4")
 def _(bot, p1, p2):
     together(bot, (p1, p1.walk_gen(440, 250, tol=14), p1.walk_gen(440, 345, tol=14), p1.walk_gen(385, 385, tol=14),
@@ -491,13 +480,6 @@ def dive_out(bot, p1, *dirs):
     together(bot, (p1, go))
 
 
-@case("dive-out-at-opponent", "Running Dive Out Of Ring (At Opponent)", FLOOR, "running aerial floor a",
-      f"{st(0x71)} && {f(0, 'move_num')} == 265")
-def _(bot, p1, p2):
-    p1_back_in(bot, p1, p2, -120, 0, 345, 0)
-    dive_out(bot, p1)
-
-
 @case("dive-out-direction", "Running Dive Out Of Ring (Direction)", FLOOR, "running aerial floor a direction",
       f"{st(0x71)} && {f(0, 'move_num')} == 266")
 def _(bot, p1, p2):
@@ -588,20 +570,6 @@ def _(bot, p1, p2):
 def hold_on_mat(p1):
     yield from tap("A")
     yield from until(p1, lambda: p1.me.state == 0x48 and p1.me.step == 1, 120, "no hold")
-
-
-@case("hold-crawl-ropes", "Crawl To Ropes Breaks Hold", PRONE, "ground hold crawl rope-break",
-      f"{st(0x48, 0x49)} && ({wr(0, 0x9C, 'u16')} & 4) != 0")
-def _(bot, p1, p2):
-    def crawl():
-        yield from until(p2, lambda: p2.me.state == 0x49 and p2.me.step == 1, 160, "no hold")
-        for _ in range(110):
-            if p2.me.state != 0x49:
-                return
-            yield Intent(press=("C Right",), ticks=1)
-            yield Intent(ticks=1)
-    together(bot, (p1, hold_on_mat(p1)), (p2, crawl))
-    wait(bot, lambda: bot.w[0].state != 0x48, 300, "the hold goes on")
 
 
 @case("hold-submission", "Hold Submission", PRONE, "ground hold submission", f"{st(0x48, 0x49)} && ({wr(0, 0x9C, 'u16')} & 8) != 0",

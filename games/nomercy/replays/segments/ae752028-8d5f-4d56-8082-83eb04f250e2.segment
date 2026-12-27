@@ -1,0 +1,33 @@
+dj-segment 1
+id: ae752028-8d5f-4d56-8082-83eb04f250e2
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 326
+title: In Through The Ropes (Women, Plain)
+tags: gameplay poked apron enter-ring women
+nm-case: entry-women-plain
+nm-proof: (s16(RAM:0x159a36) == 12127)
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] In Through The Ropes (Women, Plain)
+8 [WRITE] RAM 0x9feaf 02
+8 [WRITE] RAM 0x9feae c8
+8 [WRITE] RAM 0x9fead 28
+8 [WRITE] RAM 0x9feac 09
+8 [WRITE] RAM 0x9feef 02
+8 [WRITE] RAM 0x9feee a0
+8 [WRITE] RAM 0x9feed 28
+8 [WRITE] RAM 0x9feec 09
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD UP 1
+8 P1 JOYPAD LEFT 1
+14 P1 ANALOG RIGHT Y -32767
+18 P1 ANALOG RIGHT Y 0
+18 P1 JOYPAD LEFT 0
+60 P2 JOYPAD LEFT 0
+70 P2 ANALOG RIGHT Y -32767
+74 P2 ANALOG RIGHT Y 0
+74 P2 JOYPAD UP 0
+210 P2 JOYPAD DOWN 1
+216 P2 ANALOG RIGHT Y -32767
+220 P2 ANALOG RIGHT Y 0
+220 P2 JOYPAD DOWN 0

@@ -1879,7 +1879,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_run.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x80111EC0
@@ -1956,7 +1956,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x80114DBC
@@ -1967,7 +1967,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x80115E54
@@ -1978,7 +1978,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x80116130
@@ -2177,7 +2177,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ladder.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x8011FD20
@@ -2188,7 +2188,7 @@ status = "likely"
 name_basis = ["recording", "code"]
 decomp = "games/nomercy/src/nm_tag.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 gen_computed = ["anim"]
 
 [[func]]
@@ -2839,7 +2839,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x8013092C
@@ -2927,7 +2927,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_grapple.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 gen_computed = ["anim"]
 
 [[func]]
@@ -3162,7 +3162,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_model.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x8013CB60
@@ -3184,7 +3184,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_model.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x8013D8BC
@@ -3322,7 +3322,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_object.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x801409B8
@@ -3734,7 +3734,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800DD340
@@ -3756,7 +3756,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800DDAB4
@@ -3834,7 +3834,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800E07EC
@@ -3900,7 +3900,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_hud.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800E144C
@@ -4280,7 +4280,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 gen_plays_anims = [11744]
 gen_computed = ["anim"]
 
@@ -4361,7 +4361,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_run.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 gen_sets_states = ["0xBE WalkInToStart"]
 
 [[func]]
@@ -4419,7 +4419,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_strike.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x800EE594

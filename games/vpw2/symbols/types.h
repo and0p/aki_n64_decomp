@@ -32,7 +32,7 @@ struct WrestlerAttrs {
     s8   weapon_luck;           /* +0x06: "Weapons use": finding a crowd weapon, 1 in (4 - this), 0 never (chance_roll kind 11); AI tables too */
     s8   tko_save;              /* +0x07: "Recovering from a knockdown": 1 weak, 2 normal, 3 strong (0x801536AC) */
     s8   own_weapon;            /* +0x08: "Enter with weapon": the weapon it brings to the ring, 0 none (weapon_pick_type with how 0x04) */
-    s8   special_weapon;        /* +0x09: "Specific weapon": the crowd weapon it finds 80% of the time, 0 none (weapon_pick_type) */
+    s8   signature_weapon;      /* +0x09: "Specific weapon": the crowd weapon it finds 80% of the time, 0 none (weapon_pick_type) */
     s8   attack[5];             /* +0x0A: "Offensive Strength": head, body, arms, legs, flying (apply_damage) */
     s8   defence[5];            /* +0x0F: "Defensive Strength", the same five (apply_damage) */
     s8   dive_reach;            /* +0x14: "Jumping Distance": 0 shortest to 4 longest (A_BUILD_SCALES: dive_aim) */

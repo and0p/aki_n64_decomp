@@ -1,0 +1,102 @@
+dj-segment 1
+id: e3ffb7c3-d943-4b8a-9862-cf2f95632219
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 178
+title: Carried To The Corner (Finisher)
+tags: gameplay poked lockup strong front carry corner finisher
+nm-case: carry-finisher
+nm-proof: s32(RAM:0x159cfc) == 0x18
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Carried To The Corner (Finisher)
+8 [WRITE] RAM 0x8faff 07
+8 [WRITE] RAM 0x8fafe e4
+8 [WRITE] RAM 0xa001f 01
+8 [WRITE] RAM 0xa001e 4f
+8 [WRITE] RAM 0xaaa6b 00
+8 [WRITE] RAM 0xaaa6a 00
+8 [WRITE] RAM 0xaaa69 00
+8 [WRITE] RAM 0xaaa68 00
+8 [WRITE] RAM 0xaaa6f 00
+8 [WRITE] RAM 0xaaa6e 00
+8 [WRITE] RAM 0xaaa6d 1e
+8 [WRITE] RAM 0xaaa6c 00
+8 [WRITE] RAM 0xaaa73 fb
+8 [WRITE] RAM 0xaaa72 00
+8 [WRITE] RAM 0xaaa71 00
+8 [WRITE] RAM 0xaaa70 02
+8 [WRITE] RAM 0xaaa77 01
+8 [WRITE] RAM 0xaaa76 01
+8 [WRITE] RAM 0xaaa75 01
+8 [WRITE] RAM 0xaaa74 01
+8 [WRITE] RAM 0xaaa7b 03
+8 [WRITE] RAM 0xaaa7a 00
+8 [WRITE] RAM 0xaaa79 00
+8 [WRITE] RAM 0xaaa78 00
+8 [WRITE] RAM 0xaaa7f 00
+8 [WRITE] RAM 0xaaa7e 00
+8 [WRITE] RAM 0xaaa7d 00
+8 [WRITE] RAM 0xaaa7c 00
+8 [WRITE] RAM 0xaaa83 00
+8 [WRITE] RAM 0xaaa82 00
+8 [WRITE] RAM 0xaaa81 01
+8 [WRITE] RAM 0xaaa80 00
+8 [WRITE] RAM 0xaaa87 00
+8 [WRITE] RAM 0xaaa86 00
+8 [WRITE] RAM 0xaaa85 00
+8 [WRITE] RAM 0xaaa84 00
+8 [WRITE] RAM 0xaaa8b 00
+8 [WRITE] RAM 0xaaa8a 85
+8 [WRITE] RAM 0xaaa89 30
+8 [WRITE] RAM 0xaaa88 0c
+8 [WRITE] RAM 0xa5765 fe
+8 [WRITE] RAM 0x8feb7 07
+8 [WRITE] RAM 0x8feb6 e5
+8 [WRITE] RAM 0xa03d7 01
+8 [WRITE] RAM 0xa03d6 50
+8 [WRITE] RAM 0xaed5b 00
+8 [WRITE] RAM 0xaed5a 00
+8 [WRITE] RAM 0xaed59 00
+8 [WRITE] RAM 0xaed58 00
+8 [WRITE] RAM 0xaed5f 00
+8 [WRITE] RAM 0xaed5e 00
+8 [WRITE] RAM 0xaed5d 03
+8 [WRITE] RAM 0xaed5c 00
+8 [WRITE] RAM 0xaed63 fe
+8 [WRITE] RAM 0xaed62 00
+8 [WRITE] RAM 0xaed61 00
+8 [WRITE] RAM 0xaed60 02
+8 [WRITE] RAM 0xaed67 01
+8 [WRITE] RAM 0xaed66 01
+8 [WRITE] RAM 0xaed65 01
+8 [WRITE] RAM 0xaed64 01
+8 [WRITE] RAM 0xaed6b 03
+8 [WRITE] RAM 0xaed6a 00
+8 [WRITE] RAM 0xaed69 00
+8 [WRITE] RAM 0xaed68 00
+8 [WRITE] RAM 0xaed6f 00
+8 [WRITE] RAM 0xaed6e 00
+8 [WRITE] RAM 0xaed6d 00
+8 [WRITE] RAM 0xaed6c 00
+8 [WRITE] RAM 0xaed73 00
+8 [WRITE] RAM 0xaed72 00
+8 [WRITE] RAM 0xaed71 01
+8 [WRITE] RAM 0xaed70 00
+8 [WRITE] RAM 0xaed77 00
+8 [WRITE] RAM 0xaed76 00
+8 [WRITE] RAM 0xaed75 00
+8 [WRITE] RAM 0xaed74 00
+8 [WRITE] RAM 0xaed7b 00
+8 [WRITE] RAM 0xaed7a 85
+8 [WRITE] RAM 0xaed79 30
+8 [WRITE] RAM 0xaed78 0c
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159a0b 00
+8 [WRITE] RAM 0x159a0a 40
+8 [WRITE] RAM 0x159a09 08
+8 [WRITE] RAM 0x159a08 05
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 JOYPAD B 1
+8 P1 JOYPAD Y 1
+12 P1 JOYPAD B 0
+12 P1 JOYPAD Y 0

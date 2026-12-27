@@ -1,0 +1,26 @@
+dj-segment 1
+id: 68699824-e203-4c1e-8598-67c731ef40af
+parent: 92c7e89a-fa26-4050-ac08-3bcb166c79c2
+frames: 492
+title: Lone Man Pins One Of The Team
+tags: gameplay poked handicap pin match-end
+nm-case: handicap-lone-pin
+nm-goal: s32(RAM:0x15a054) == 0x44 && s32(RAM:0x1599a4) == 0x45
+---
+0 [EVENT] Lone Man Pins One Of The Team
+8 [WRITE] RAM 0x159a39 00
+8 [WRITE] RAM 0x159a38 05
+8 P3 JOYPAD LEFT 1
+24 P3 JOYPAD LEFT 0
+24 P3 JOYPAD B 1
+28 P3 JOYPAD B 0
+72 P3 JOYPAD UP 1
+72 P3 JOYPAD B 1
+76 P3 JOYPAD UP 0
+76 P3 JOYPAD B 0
+158 [WRITE] RAM 0x159a47 03
+158 [WRITE] RAM 0x159a46 84
+158 P3 JOYPAD L 1
+162 P3 JOYPAD L 0
+278 [WRITE] RAM 0x159a47 03
+278 [WRITE] RAM 0x159a46 84

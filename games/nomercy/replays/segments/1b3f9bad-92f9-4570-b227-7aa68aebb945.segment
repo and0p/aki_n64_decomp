@@ -1,0 +1,10 @@
+dj-segment 1
+id: 1b3f9bad-92f9-4570-b227-7aa68aebb945
+parent: 0e85a6b9-2463-480e-b7dd-7f59f6e7fc4a
+frames: 150
+title: Exhibition Handicap P1&P2vsP3
+tags: match-start
+nm-config: Exhibition; Handicap; Time Limit 5 min, Count Out 10, Pin on, Submission on, TKO on, Rope Break on, DQ off, Bloodshed off; The Rock & Steve Austin (P1/P2) vs Mankind (P3); ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && s32(RAM:0x15a054) != 0 && (u32(RAM:0x97ec0) & 0x20000) != 0 && u32(RAM:0xa9950) == 0x73
+---
+149 [EVENT] Every wrestler in control

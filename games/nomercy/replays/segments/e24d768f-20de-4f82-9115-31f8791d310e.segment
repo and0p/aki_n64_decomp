@@ -1,0 +1,17 @@
+dj-segment 1
+id: e24d768f-20de-4f82-9115-31f8791d310e
+parent: 36cb1004-8e5d-48d4-9bab-d19f4ffb2b9e
+frames: 228
+title: Leap Over Runner
+tags: gameplay poked whip runner evade l leap
+nm-case: runner-leapt
+nm-proof: s32(RAM:0x1599a4) == 0x1d && (s16(RAM:0x159a36) == 11976)
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Leap Over Runner
+8 [WRITE] RAM 0x9feaf 02
+8 [WRITE] RAM 0x9feae 90
+8 [WRITE] RAM 0x9fead 28
+8 [WRITE] RAM 0x9feac 09
+28 P1 JOYPAD L 1
+32 P1 JOYPAD L 0

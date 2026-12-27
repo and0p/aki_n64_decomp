@@ -233,7 +233,7 @@ gen_sets_states = ["0x8A CrowdWeaponGrab", "0x8C LiftObject"]
 addr = 0x80140694
 name = "weapon_pick_type"
 proto = "s32 weapon_pick_type(struct Wrestler *w, s32 how)"
-desc = "The object a grab gives the wrestler (states 0x8A, 0x8C, 0x91, 0xBD). how 0x08 hands it the object it already has (holder and owner its slot, flags 0, ladder sides free). Else the type: with 0x04 (no caller passes it) the wrestler's own type (0x8014E05B by attrs +8; none, 0 returned, without one); a special (attrs +9, less 1) on an 80% roll; otherwise a random one of the crowd types (g_crowd_weapon_types, 0x8014E064, -1 ended) that are allowed (weapon_type_allowed; 14 and 22 not in type 0x100000). It goes into a free slot (object_free_slot; 0 returned without one) at joint 17 (joints[15], the hand), held by the wrestler (held_obj), type2 too with 0x02. weapon_flags takes the type's bits (0x8014DF80). Decompiled 2026-11-03 (games/nomercy/src/nm_object.cpp, from the code and asm)."
+desc = "The object a grab gives the wrestler (states 0x8A, 0x8C, 0x91, 0xBD). how 0x08 hands it the object it already has (holder and owner its slot, flags 0, ladder sides free). Else the type: with 0x04 (no caller passes it) the wrestler's own type (0x8014E05B by attrs +8; none, 0 returned, without one); a signature weapon (attrs +9, less 1) on an 80% roll; otherwise a random one of the crowd types (g_crowd_weapon_types, 0x8014E064, -1 ended) that are allowed (weapon_type_allowed; 14 and 22 not in type 0x100000). It goes into a free slot (object_free_slot; 0 returned without one) at joint 17 (joints[15], the hand), held by the wrestler (held_obj), type2 too with 0x02. weapon_flags takes the type's bits (0x8014DF80). Decompiled 2026-11-03 (games/nomercy/src/nm_object.cpp, from the code and asm)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_object.cpp"
@@ -311,7 +311,7 @@ status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_hold.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x8011CF9C

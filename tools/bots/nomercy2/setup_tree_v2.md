@@ -32,7 +32,9 @@ replay tree; their remaining child segments are still on disk. The interaction i
 4. **Feature categories come from the match:** `Apron`, `Floor`, `Weapon` and `Table` are direct match
    categories, not descendants of `Grapple` or another state. Their setup includes the
    movement to the category's starting state.
-5. **Actor convention:** P1 is the actor and P2 the opponent unless a flow swaps roles. For an apron
+5. **Actor convention:** P1 is the actor and P2 the opponent unless a flow swaps roles. Setups put P1
+   in the actor's place, but a case may let P2 act: if P2 already stands where the action starts, P2 does it, and
+   the two do not walk around each other to swap places (`Rope Push (From Ring)`). For an apron
    flow that needs both wrestlers on the apron, P2 steps out inside that flow.
 6. **No tiny state hubs:** ring states that would be a few frames under `Grapple` become
    top-level ring categories (or their setup goes inside the test flow). A segment is a setup node
@@ -277,7 +279,7 @@ Still missing from this pass:
 
 ### The rest of the one-on-one interactions
 
-`singles_cases.py` holds 67 cases for the manifest rows nothing covered before, under the hubs that already
+`singles_cases.py` holds 64 cases for the manifest rows nothing covered before, under the hubs that already
 existed (no new hubs):
 
 | Hub | Cases |
@@ -288,14 +290,14 @@ existed (no new hubs):
 | `Front Lock-up Weak` / `Strong`, `Rear Lock-up`, `Apron Lock-up` | walking and turning, front / rear / apron reversals, the whip reversed, the strong whip into the corner |
 | `Ropes` | thrown over, knocked over, knocked into (draped), pin broken by the ropes |
 | `Irish Whip` | the finisher grab at the returning runner (move 94) |
-| `Kneeling`, `Prone`, `Supine` | get-up strike / grapple / roll, running leap, drag, pin let go, crawl to the ropes, submission, the ground grapple from the other end |
+| `Kneeling`, `Prone`, `Supine` | get-up strike / grapple / roll, running leap, drag, pin let go, submission, the ground grapple from the other end |
 | `Corner` | running grapple and strike, the four rear lock-up moves |
 | `Opponent Standing` (perch) | P1 grabbed off the turnbuckle |
 | `Apron` | dodge, knocked off, strike along the apron, down the steps, climbing the turnbuckle |
-| `Floor` | barricade and ring-post whips, put back into the ring, grapples at the apron and the ring, the ring steps (climbed, lifted and swung), strike / jump / running dive off the apron, the taunt and dives from the ring at one outside |
+| `Floor` | barricade and ring-post whips, put back into the ring, grapples at the apron and the ring, the ring steps climbed (as a weapon they have their own setup, below), strike / jump / running dive off the apron, the taunt and dives from the ring at one outside |
 | `Barricade` | slammed into it, knocked into it, whipped from it into the ring's side |
 | `Table`, `P1 on Table` | run onto it, put onto it, dive off it |
-| `Weapon` | picked up again, a thrown weapon stopped with R, the holder grappled |
+| `Weapon` | picked up again, a thrown weapon stopped with R, the holder grappled; swapped at the barrier for a signature weapon (`weapon_cases.py`) |
 
 What these showed about the timing and the setups:
 
@@ -306,9 +308,34 @@ What these showed about the timing and the setups:
 - Two grapples clash only when the second is in the first 3 frames of its reach as the first arrives.
 - `Kneeling` holds P2 down with a long escape count, so the get-up cases poke it to 30.
 
-Not reachable with this pair or this arena: the springboard moves 268 / 269 / 273 / 274 / 275, the running
-flying move 278 and the apron finishers 147 / 151 (neither wrestler has the trait or the move). Still to do:
-an opponent caught or dodging in mid-dive, and the rear corner finisher 138.
+Still to do: an opponent dodging a dive in mid-air, the specials across the ropes 147 / 151 and the rear corner
+finisher 138.
+
+### Moves and traits written into RAM
+
+`move_cases.py`, `dive_cases.py` and `trait_cases.py` cover what this pair cannot do by themselves. Instead of
+picking other wrestlers, each case writes the move (`moveset.give`) or the trait (`moveset.traits`, `specials`)
+into the match's own copy of the wrestler's data, so all of them hang under the hubs that already existed.
+
+| Hub | Cases |
+|---|---|
+| `Front Lock-up Strong`, `Rear Lock-up` | carried to the ropes and the corner (forward, backward, finisher), a carry reversed, moves repeated without letting go, reversals into a rear move, an opponent too heavy to lift |
+| `Neutral` | springboard and slingshot moves, the running flying move, jumping up the corner and climbing it facing out |
+| `Opponent Downed` | the special dive, a dive into a pin |
+| `Apron` | the ways in by trait: jump in, over the top, leap in, flip in, and through the ropes |
+| `Floor` | the springboard at one outside, straight in over the top, up to the apron at a run, the unique move (287) the game does outside the ring in place of a carry |
+| `Irish Whip` | L at a runner: leaping over him with the leap trait; without any of the traits L is only the grapple evade (0x6B) |
+| `Tag` | the partner's dives at a carried man, from the apron and the turnbuckle |
+
+- A move is an animation, a record id and a record; the reversals are the next moves, two animations apart.
+- A held A at the corner only climbs; letting go at the top starts the dive.
+
+### The ring steps, and weapons in and out of the ring
+
+`steps_cases.py`: `Floor` → `Ring Steps In Hand` (setup) → swung, thrown, run with, taken away, used on a downed
+man, taken into the ring, and put into the ring and taken back out. The last is the only pick-up over the edge
+(0x91): the hand passes 10 or so above the mat, too high for a flat weapon lying there, but the steps are tall
+enough. The two dives off the top of the ladder (0xB8) are under `P1 On Ladder Rung`.
 
 ### Backstage
 
@@ -351,7 +378,7 @@ a counter that no wrestler's counter set ever picks.
 ```text
 Exhibition Tag 1v2v3v4
 └─ Tag                               P1 and P3 legal, P2 and P4 on their aprons
-   ├─ Apron Partner Returns From Floor     P2 drops to the floor and is walked back
+   ├─ Both Partners Return From Floor      P2 and P4 drop to the floor; the game walks them back
    ├─ Partner Pinned (setup)               P3 is pinning P1
    │  ├─ Apron Partner Saves               P2 comes in and breaks the pin (state 0x29)
    │  └─ Illegal Man Stays While Partner Held   P2 may stay until P1 kicks out, then is sent back
@@ -374,6 +401,60 @@ real from there it does not work: P1 is sent back to the apron before P3 can sla
 The 3-way ladder whip only works with P1 and P2 on the line that runs into the ladder; off it, P2 hits the
 climber instead and the climber falls whatever the RNG pool says.
 
+`tag_cases.py` also has the partner reaching for the tag and balancing on the corner.
+
+## Endings and Rumble trees
+
+`endings_cases.py` and `rumble_cases.py`, each match set up through its own menus segment:
+
+```text
+Exhibition TKO & Count-Out P1vsP2
+├─ Beats The Count / Counted Out / Both Counted Out / Time Limit Draw
+├─ TKO In The Corner / TKO Outside Does Not Count
+└─ In Reach (Nearly Beaten) (setup)
+   └─ TKO From Finisher / TKO From A Strike / Gets Up From TKO Stagger
+Ironman P1vsP2
+├─ Count-Out Scores A Fall / Disqualification Scores A Fall / Time Runs Out Level
+└─ In Reach (Ironman) (setup)
+   ├─ TKO Scores A Fall
+   └─ Pin Scores A Fall
+      └─ Time Runs Out With A Lead
+Royal Rumble P1vP2vP3vP4
+├─ Pinned (Next Entrant) / Thrown Over The Top (Next Entrant)
+└─ Two Thrown Out At Once
+   └─ Last One Standing
+```
+
+- A disqualification only counts in the ring.
+- The Rumble allows no whip or shove over the ropes: a strong strike at the ropes is what puts a man out.
+
+## Triple threat, handicap and falls count anywhere
+
+`matchtype_cases.py`, each match set up through its own menus segment, every wrestler on a pad:
+
+```text
+Exhibition Triple Threat P1vsP2vsP3
+├─ In Reach (Triple Threat) (setup)
+│  └─ Third Man Breaks Up Pin / Pin Wins
+├─ One Counted Out And Kept Out, Play Goes On / Two Counted Out, Last One Wins / All Three Counted Out
+└─ Rope Push Away From Third Man / Rope Push Into Third Man
+Exhibition Handicap P1&P2vsP3
+├─ In Reach (Handicap) (setup)
+│  └─ Team Pins Lone Man / Lone Man Pins One Of The Team
+├─ Both Grab A Runner
+└─ One Partner Out, Lone Man Wins / One From Each Side Counted Out / Lone Man Counted Out
+Exhibition Falls Count Anywhere P1vsP2
+└─ On The Floor (Falls Count Anywhere) (setup)
+   └─ Pin On The Floor / Submission On The Floor
+```
+
+- In the triple threat P1 faces P2, P2 faces P3 and P3 faces P1, so P1's lock-up on P2 is a rear one until P2
+  turns to P1 with C-right.
+- `Both Grab A Runner` needs both A presses on the same tick, with both partners facing the runner.
+- A third man's ordinary strike goes through a man in a lock-up; only his break-up strike on a pin or hold lands.
+- Left out as repeats (no new code, no new outcome): a pin backstage, a strike that hits one's own partner. The
+  handicap match's run-in is CPU-controlled and Survival is played against the CPU: both wait for the CPU matches.
+
 ## Cage tree
 
 `cage_cases.py`, under `Cage Match P1vsP2` (tag `cfg-cage-v1`, references `cage-v1/...`):
@@ -383,14 +464,13 @@ Cage Match P1vsP2
 ├─ Cage In Ring        whip into the cage, reversed; slammed into the wall behind, reversed; running climb,
 │                      running shake
 ├─ On Cage Wall        P1 on the wall, P2 below
-│  ├─ (from above)     strike down, strikes to either side, strike caught; dive, dive that misses; climb down
-│  ├─ (from below)     yanked off, struck, shaken at while high, shaking given up, running jump
+│  ├─ (from above)     strike down, strikes to either side, strike caught; dive, dive that misses
+│  ├─ (from below)     yanked off, struck, shaken at while high, running jump
 │  ├─ (both)           two on the same wall
 │  ├─ Top Of Cage      escape, back down, grip lost at the top
-│  ├─ Hanging Off Cage pulls back up, shaken off, struck, struck off, grip lost
-│  └─ Escape In Finisher Mode
+│  └─ Hanging Off Cage pulls back up, shaken off, struck
 ├─ Both Climb And Move Along (near and far walls)
-└─ Both Climb In Finisher Mode (side walls)
+└─ Both Climb In Finisher Mode (side walls; climbs down into the ring at the end)
 ```
 
 - Hold the d-pad against the ropes or the wall for a few ticks before C-up, C-right or B: they are only read at a

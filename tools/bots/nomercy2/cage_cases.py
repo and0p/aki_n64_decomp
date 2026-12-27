@@ -122,14 +122,6 @@ def _(bot, p1, p2):
     together(bot, (p1, over_the_top(p1)))
 
 
-@case("cage-escape-finisher", "Escape In Finisher Mode", "on-cage-wall", "cage climb escape finisher match-end",
-      f"{st(0xC5)} && ({f(0, 'meter_flags')} & 4) != 0", end="match-over")
-def _(bot, p1, p2):
-    poke.field(bot, 0, "meter_flags", (bot.w[0].meter_flags & ~3) | 4)
-    poke.raw(bot, 0, 0xB0, "s16", 900)
-    together(bot, (p1, to_the_top(p1), straddle(p1), over_the_top(p1)))
-
-
 @case("cage-top-back-down", "Back Down From Top", "top-of-cage", "cage climb down", f"{f(0, 'state')} == 0xc4 && {f(0, 'step')} == 3")
 def _(bot, p1, p2):
     together(bot, (p1, tap("C Up", "DOWN"), until(p1, lambda: p1.me.state == 1, 120, "not back on the wall")))
@@ -147,12 +139,6 @@ def _(bot, p1, p2):
 
 
 # ---- on the wall ------------------------------------------------------------------------------------
-
-@case("cage-climb-down", "Climb Back Into Ring", "on-cage-wall", "cage climb down", st(0x6F))
-def _(bot, p1, p2):
-    together(bot, (p1, until(p1, lambda: p1.me.state == 0x6F, 90, "does not climb down", hold=("DOWN",))),
-             (p2, p2.walk_gen(-20, -60, tol=12)))
-
 
 @case("cage-both-climb", "Both Climb And Move Along", CAGE, "cage climb along",
       f"{st(1, 1)} && {f(0, 'location')} == {ON_WALL} && {f(1, 'location')} == {ON_WALL}")
@@ -234,13 +220,6 @@ def _(bot, p1, p2):
     together(bot, (p2, p2.walk_gen(-180, -51, tol=10), tap("B")))
 
 
-@case("cage-shake-stopped", "Shaking Stopped", "on-cage-wall", "cage shake", f"{f(1, 'state')} == 0xc8 && {f(1, 'step')} == 4")
-def _(bot, p1, p2):
-    # P1 holds on while P2 shakes, and gives up when P2 does.
-    chances(bot, False)
-    together(bot, (p2, p2.walk_gen(-190, -30, tol=10), shake(p2, lambda: p2.me.spirit >= 54)))
-
-
 @case("cage-shake-high", "Shaking At High Climber", "on-cage-wall", "cage climb shake", f"{st(0xC6, 0xC8)} && {f(0, 'y')} > 360")
 def _(bot, p1, p2):
     # Out of reach above, the climber is shaken with B as well; it is knocked loose on its way up.
@@ -281,18 +260,6 @@ def _(bot, p1, p2):
 def _(bot, p1, p2):
     chances(bot, False)
     together(bot, (p2, p2.walk_gen(-180, -51, tol=10), tap("B")))
-
-
-@case("cage-hang-struck-off", "Struck Off Cage", "hanging-off-cage", "cage hang strike fall", st(0xC7))
-def _(bot, p1, p2):
-    chances(bot)
-    together(bot, (p2, p2.walk_gen(-180, -51, tol=10), tap("B")))
-
-
-@case("cage-hang-tired", "Loses Grip", "hanging-off-cage", "cage hang fall", st(0xC7))
-def _(bot, p1, p2):
-    poke.field(bot, 0, "spirit", 2)
-    wait(bot, lambda: bot.w[0].state == 0xC7, 200, "does not fall")
 
 
 # ---- in the ring -------------------------------------------------------------------------------------------

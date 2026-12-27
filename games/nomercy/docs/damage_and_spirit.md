@@ -116,7 +116,7 @@ editors fill the same record by the same choices (VPW2's help texts, archive fil
 | 0x06 | 3 | `weapon_luck` | finding a crowd weapon; the floor AI's area moves |
 | 0x07 | 3 | `tko_save` | "Endurance": 1 weak, 2 normal, 3 strong (`chance_roll` kind 6) |
 | 0x08 | 5 | `own_weapon` | "Enter with weapon" (WrestleMania 2000): 0 for everybody, and no caller asks `weapon_pick_type` for it |
-| 0x09 | 6 | `special_weapon` | "Specific Weapon" (`weapon_pick_type`) |
+| 0x09 | 6 | `signature_weapon` | "Specific Weapon" (`weapon_pick_type`) |
 | 0x0A-0x0E | 4 each | `attack` | "Offensive Strength": head, body, arms, legs, flying (`apply_damage`) |
 | 0x0F-0x13 | 4 each | `defence` | "Defensive Strength" by region hit (`apply_damage`) |
 | 0x14 | 3 | `dive_reach` | "Jumping Distance": 0 shortest to 4 longest (`dive_aim`, `move_metrics_measure`) |

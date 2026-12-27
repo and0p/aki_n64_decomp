@@ -195,7 +195,7 @@ ladder is knocked off (0xB2) while the runner is knocked down 10% (0x2D) or back
 `run_target_downed` 1 is the runner's jump over a downed wrestler in its path (0x9F `RunningLeapOverDownedOpponent`; `SideStepRunner` until 2026-12-20). From the apron into a standing wrestler both go down.
 An object stops the run, shaken by an unwhipped one (`object_set_motion` 0); a whipped run into a ladder tips it.
 
-**Responses to a runner:** L starts 0x1D (`state_1D_l_vs_runner`), a blocker stops it, and the CPU has its own modes for
+**Responses to a runner:** L starts 0x1D (`state_1D_l_vs_runner`) — with the leap-runner trait (attrs +0x34 0x100000, or 0x400000 with the d-pad held) a leap over them (11976), else 11975 —, a blocker stops it, and the CPU has its own modes for
 it (`ai.md`). The whip (0x0B / 0x0C) is a run the defender did not choose; its reversal is in
 `grapples.md`.
 

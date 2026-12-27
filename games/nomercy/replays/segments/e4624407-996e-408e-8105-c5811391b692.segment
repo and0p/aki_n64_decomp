@@ -1,0 +1,20 @@
+dj-segment 1
+id: e4624407-996e-408e-8105-c5811391b692
+parent: fa7af1e5-bc62-4fb0-a80a-02044125d06e
+frames: 340
+title: Dive Off Top Of Ladder
+tags: gameplay poked ladder top aerial ring
+nm-case: ladder-dive
+nm-proof: s32(RAM:0x1599a4) == 0x79
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Dive Off Top Of Ladder
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 JOYPAD UP 1
+8 P2 JOYPAD UP 1
+8 P2 JOYPAD LEFT 1
+24 P2 JOYPAD UP 0
+28 P2 JOYPAD LEFT 0
+106 P1 JOYPAD UP 0
+106 P1 JOYPAD B 1
+110 P1 JOYPAD B 0

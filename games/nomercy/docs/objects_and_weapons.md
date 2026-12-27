@@ -62,20 +62,31 @@ object's model) against the area's surfaces (0x80147BB4-
 bounces up at |vertical| / 5 (/ 10 for a ladder), flags 0x400, a sound; **the second** sets 10 down and
 flags 0x800 (settled). Below a speed of 1.5 the horizontal motion stops (`objects_update`).
 
+**Across an area change** (compared with the running game, 2026-12-26: all 12 recorded changes, plus two made for the
+test with a weapon in hand and with one in the air): `objects_probe_points` at the top of `match_tick` gives exactly
+the points and origins `objects_draw` left, on every tick. `match_tick` runs twice with one draw before the pair: once
+inside `match_load(1)`, with the old area's objects still posed, and once from `match_frame` after `match_setup`, when
+the new area's objects have their types but every model record's +3 is -1, so there is nothing to compute. They are
+posed in that second tick and drawn after it. Objects do not come along: a held weapon is gone in the new area.
+
 ## Getting a weapon
 
 - **C-left with the d-pad toward a zone that allows it** (`input_weapon_grab`; when running, C-left
   alone): zone ids 46-53 are the **ring steps** at two opposite corners, 188-195 two boxes in backstage area 24 (state
   0x8C, held_obj 4 or 5); otherwise the **crowd** hands one over: zone_info is saved in grab_zone_info and state 0x8A
   starts.
-- `weapon_pick_type` (for 0x8A, 0x8C, 0x91, 0xBD): attrs +9, when set, gives the wrestler's
-  own weapon on a chance_check(800) (attrs +8 would force one, but no caller asks for it); otherwise a random entry of
+- `weapon_pick_type` (for 0x8A, 0x8C, 0x91, 0xBD): attrs +9 (`signature_weapon`), when set, gives the wrestler's
+  signature weapon on a chance_check(800); four wrestlers have one: Cactus Jack type 3
+  (barbed wire), Big Boss Man 2, Al Snow 8, Steve Blackman 5 (a long stick). Attrs +8 would force one, but no caller asks for it; otherwise a random entry of
   `g_crowd_weapon_types` (0-5, 7-17, 20-24) that
   `weapon_type_allowed` keeps (12 lockable types, mask 0x8009FDEA, probably the unlocks); 14 and 22 are
   left out in ladder matches (g_match_type 0x100000). The crowd weapon chance uses
   `chance_roll` kind 9 (by attrs +6, the weapon trait).
-- **Picking up a loose weapon:** 0x91 (12379 picking it up, 12384 failing and looking surprised); the ring
-  steps 0x8C (12962 lifting something big at waist height, 12964 grabbing at it and missing).
+- **Picking up a loose weapon:** 0x8C (12379 picking it up, 12384 failing and looking surprised), also the ring
+  steps; for a set-up ladder 12962 (lifting something big at waist height) and 12964 (grabbing at it and missing).
+- **Over an edge** (C-left with the d-pad toward the ring from the floor): 0x8E puts the held object in (12461),
+  0x91 (11901) takes one out if `object_at_point` finds it at the hand. The hand is about 12 above the mat and the
+  test reaches 10 below it, so a flat weapon there was missed; the ring steps, being tall, were taken.
 - Holding one: weapon_flags 0x01, held_obj (+0x3C). Dropping it 0x8B (12390, L, R or A); hit while holding a
   big weapon 0x90 (12458 / 12459, throwing while jumping 12460).
 

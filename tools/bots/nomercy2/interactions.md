@@ -12,7 +12,7 @@ hubs have been changed yet.
   from `arena_ramp_height` and the same floor interaction rules apply.
 - **Special-match branches excluded:** cage (its cases are listed in `setup_tree_v2.md`), ladder, backstage (its cases are listed in `setup_tree_v2.md`), Rumble, tag/multi-man, run-ins,
   guest referee, menus, story and create-a-wrestler.
-- **Match-rule outcomes excluded from the interaction rows:** count-out, DQ, TKO and the final bell.
+- **Match-rule outcomes excluded from the interaction rows:** count-out, DQ, TKO and the final bell (their cases are listed in `setup_tree_v2.md`).
   Rope breaks and pin counts are included where they are the result of an interaction.
 - **Granularity:** interaction classes, with directional inputs expanded (see "Directional input
   expansion"). Setup states are fairly granular; the tree should add a setup node only when it is

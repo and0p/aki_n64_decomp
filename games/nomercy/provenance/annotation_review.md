@@ -383,6 +383,26 @@ points (+0x2C) and origin (+0x20) the game's own `objects_draw` had left.
   new recorded frame is shown, so the game's points are one frame old. Play does not run during a replay.
 - Not covered: an area change, and effect sprites (types 31 / 32). See `docs/QUESTIONS.md`.
 
+## The 503-segment tree (2026-12-26)
+
+The 448 new or changed match segments, compared the same way: 79,086 ticks. 14 ticks in 8 segments differed, all of them in an
+instant replay or on the last frame of an effect sprite.
+
+- **Fixed: an instant replay's starting pose.** `match_frame_extras` asked the host for `anim_load` without the start frame.
+  The original (0x80131544) passes the recorded frame & 0x3FE, as the other three later trees already did. It now calls the
+  decompiled `anim_load`. This may be the old open item of poses differing on 11 of 1,014 frames; that recording is gone, so it
+  cannot be checked.
+- **Fixed: object points during an instant replay.** `match_draw` skips `objects_draw` on frames that show no new recorded
+  frame; `objects_probe_points` now skips them too.
+- **Left: an effect sprite ends one tick early** when both `objects_probe_points` and `objects_draw` run, since both count it
+  down. See `docs/QUESTIONS.md`.
+- Answered: the guest referee's count-out and DQ, both apron dives (0x75 standing on the apron, 0x76 running along it), a
+  lock-up across the ropes, a rope break, a dive into a pin, 0x39's reversal, and a held man's region damage (0x49), which
+  matches on every tick.
+- 80 more match-overlay functions are marked `validated = "recording"`. Menu segments aside, the match functions no replay runs
+  are 165 of the CPU's, match loading, and about 20 others: states 0x06 (R while running), 0x5D / 0x5E (a chained move),
+  0x7E, 0x96, 0xA4 and 0xD2, and small helpers.
+
 ## Still open
 
 - **Names that do not fit, not renamed:**

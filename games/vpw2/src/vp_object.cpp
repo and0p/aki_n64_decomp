@@ -263,8 +263,8 @@ s32 weapon_pick_type(Wrestler *w, s32 flags) {
     s32 kind;
     if (flags & 4) {
         kind = mem_s8(0x801547DF + mem_s8(w->attrs + offsetof(WrestlerAttrs, own_weapon)));  // ? table read one before 0x801547E0 (index from 1)
-    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)) != 0 && chance_check(800)) {
-        kind = mem_s8(0x801547F0 + mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)));
+    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, signature_weapon)) != 0 && chance_check(800)) {
+        kind = mem_s8(0x801547F0 + mem_s8(w->attrs + offsetof(WrestlerAttrs, signature_weapon)));
     } else {
         s32 roll = rand_pool_next();
         kind = mem_s8(0x801547E8 + roll % 7);

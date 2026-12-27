@@ -27,7 +27,7 @@ from nmbot.dj import Dj, find_dj  # noqa: E402
 from record import DEFAULT_PROJECT  # noqa: E402
 
 CHUNK = 6
-JOBS = 5
+JOBS = 2      # games at once: each takes about 700 MB
 
 
 def load(project: Path) -> dict[str, dict]:

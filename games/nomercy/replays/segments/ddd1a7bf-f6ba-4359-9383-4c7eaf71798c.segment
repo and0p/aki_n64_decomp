@@ -1,0 +1,61 @@
+dj-segment 1
+id: ddd1a7bf-f6ba-4359-9383-4c7eaf71798c
+parent: 02e20912-19ad-4420-81a4-d84599fb2bda
+frames: 282
+title: Special Dive At Downed
+tags: gameplay poked turnbuckle aerial downed special
+nm-case: perch-special-downed
+nm-goal: s16(RAM:0x159c98) == 262
+---
+0 [EVENT] Special Dive At Downed
+0 P1 JOYPAD B 1
+8 [WRITE] RAM 0x8fc7f 30
+8 [WRITE] RAM 0x8fc7e 7a
+8 [WRITE] RAM 0xa019f 06
+8 [WRITE] RAM 0xa019e 5a
+8 [WRITE] RAM 0xac56b 00
+8 [WRITE] RAM 0xac56a 00
+8 [WRITE] RAM 0xac569 00
+8 [WRITE] RAM 0xac568 7d
+8 [WRITE] RAM 0xac56f 00
+8 [WRITE] RAM 0xac56e 00
+8 [WRITE] RAM 0xac56d 1e
+8 [WRITE] RAM 0xac56c 07
+8 [WRITE] RAM 0xac573 f6
+8 [WRITE] RAM 0xac572 00
+8 [WRITE] RAM 0xac571 00
+8 [WRITE] RAM 0xac570 04
+8 [WRITE] RAM 0xac577 04
+8 [WRITE] RAM 0xac576 01
+8 [WRITE] RAM 0xac575 02
+8 [WRITE] RAM 0xac574 03
+8 [WRITE] RAM 0xac57b 01
+8 [WRITE] RAM 0xac57a 00
+8 [WRITE] RAM 0xac579 00
+8 [WRITE] RAM 0xac578 00
+8 [WRITE] RAM 0xac57f 00
+8 [WRITE] RAM 0xac57e 00
+8 [WRITE] RAM 0xac57d 00
+8 [WRITE] RAM 0xac57c 00
+8 [WRITE] RAM 0xac583 f6
+8 [WRITE] RAM 0xac582 00
+8 [WRITE] RAM 0xac581 01
+8 [WRITE] RAM 0xac580 00
+8 [WRITE] RAM 0xac587 00
+8 [WRITE] RAM 0xac586 00
+8 [WRITE] RAM 0xac585 00
+8 [WRITE] RAM 0xac584 00
+8 [WRITE] RAM 0xac58b 00
+8 [WRITE] RAM 0xac58a 00
+8 [WRITE] RAM 0xac589 20
+8 [WRITE] RAM 0xac588 28
+8 [WRITE] RAM 0x9feb3 01
+8 [WRITE] RAM 0x9feb2 b0
+8 [WRITE] RAM 0x9feb1 87
+8 [WRITE] RAM 0x9feb0 e0
+8 [WRITE] RAM 0x9feb7 54
+8 [WRITE] RAM 0x9feb6 67
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159d9f 01
+8 [WRITE] RAM 0x159d9e a4
+8 P1 JOYPAD B 0

@@ -1,0 +1,29 @@
+dj-segment 1
+id: b30b1a92-378b-4344-aed5-fc8955a30878
+parent: 8ff5bf91-cb54-4281-b111-ba12b6ca3a20
+frames: 149
+title: In Reach (Triple Threat)
+tags: hub cfg-triple-v1
+nm-case: triple-reach
+nm-situation: P1 and P2 in reach mid-ring and facing each other, P3 a few steps away
+nm-goal: s32(RAM:0x1599a4) == 0x1 && s32(RAM:0x159cfc) == 0x1 && s32(RAM:0x15a054) == 1
+---
+0 [EVENT] In Reach (Triple Threat)
+7 P1 JOYPAD DOWN 1
+7 P1 JOYPAD RIGHT 1
+7 P2 ANALOG RIGHT X 32767
+7 P3 JOYPAD LEFT 1
+7 P3 JOYPAD DOWN 1
+11 P2 ANALOG RIGHT X 0
+11 P2 JOYPAD UP 1
+11 P2 JOYPAD RIGHT 1
+23 P3 JOYPAD LEFT 0
+32 P3 JOYPAD LEFT 1
+39 P3 JOYPAD LEFT 0
+43 P3 JOYPAD DOWN 0
+83 P1 JOYPAD RIGHT 0
+95 P1 JOYPAD RIGHT 1
+107 P1 JOYPAD DOWN 0
+107 P1 JOYPAD RIGHT 0
+119 P2 JOYPAD UP 0
+119 P2 JOYPAD RIGHT 0

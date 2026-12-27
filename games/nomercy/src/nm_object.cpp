@@ -647,7 +647,7 @@ s32 weapon_type_allowed(s32 type) {
 // - Else the type:
 //   - with 0x04 (no caller passes it) the wrestler's own type (0x8014E05B by attrs +8; none, 0 returned,
 //     without one);
-//   - a special (attrs +9, less 1) on an 80% roll;
+//   - a signature weapon (attrs +9, less 1) on an 80% roll;
 //   - otherwise a random one of the crowd types (g_crowd_weapon_types, 0x8014E064, -1 ended) that are
 //     allowed (weapon_type_allowed; 14 and 22 not in type 0x100000).
 // - It goes into a free slot (object_free_slot; 0 returned without one) at joint 17 (joints[15], the hand), held by the
@@ -669,8 +669,8 @@ s32 weapon_pick_type(Wrestler *w, s32 how) {
         if (own_type == 0)
             return 0;
         type = mem_s8(0x8014E05B + (u32)(s32)own_type);
-    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)) != 0 && chance_check(800)) {
-        type = mem_s8(w->attrs + offsetof(WrestlerAttrs, special_weapon)) - 1;
+    } else if (mem_s8(w->attrs + offsetof(WrestlerAttrs, signature_weapon)) != 0 && chance_check(800)) {
+        type = mem_s8(w->attrs + offsetof(WrestlerAttrs, signature_weapon)) - 1;
     } else {
         s8 choices[32];
         s32 n = 0;

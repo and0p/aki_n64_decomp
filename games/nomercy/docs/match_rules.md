@@ -166,7 +166,8 @@ What happens then:
   still inside** whose opposing side has a legal man outside (so nobody scores when both are out), then the
   count restarts and play goes on; otherwise `match_result(0x80000)`, the same result code as over the top).
 - Only legal men (role_flags 0x10) are counted, and only in a ring arena; a pause (`match_play_stopped`) holds
-  the count. Decompiled 2026-11-03 from the asm (`games/nomercy/src/nm_frame.cpp`), not trace-checked.
+  the count. Decompiled 2026-11-03 from the asm (`games/nomercy/src/nm_frame.cpp`); every tick of the
+  2026-12-26 count-out replays is the same, with the 2 and 4-second counts seen.
 - In guest-referee matches the count only moves when the guest referee counts (C-left,
   `state_A8_referee_countout`, one count per gesture).
 
@@ -230,8 +231,8 @@ a draw, or decided by falls or health).
   (end_flags 0x100).
 - **Guest referee:** the referee slot (role_flags 0x04) calls falls and DQs with C-left (0xA9), counts
   pins (0xA6) and count-outs (0xA8), and checks holds (0xA7). Each C-left is one count or one check: a pin is over
-  at the third count, a hold at the third press (two checks, then the call). Seen in the 2026-12-25 replays, except
-  the count-out and the DQ.
+  at the third count, a hold at the third press (two checks, then the call). All of it is seen
+  in the replays of 2026-12-25 and 26: the count-out ends at the tenth press, the DQ gives cause 0x20412.
 - **Tag:** `tag_reach_flags_update` / `apron_partner_start`, tagging with C-up (`input_tag`; `tag_exchange` puts the partner on the apron in 0x93 and the legal man in 0x94), the
   partner waiting on the apron (0x01, 0x95), the double-team finisher (A+B in a strong grapple). In full below.
 
@@ -288,8 +289,8 @@ table 0x8014636C).
 - **The guest referee's call (0x800000):** with all four slots in play and none flagged, everyone is
   recorded (0x10400); otherwise the slot with end_flags 0x200 decides the side.
 - **Count-out (0x80000):**
-  - one-on-one (g_match_type 0x8000) and elimination (0x4000): nobody of side A outside → **a draw**
-    (0x81400); one outside → side A loses (0x80400);
+  - triple threat (g_match_type 0x8000) and elimination (0x4000): nobody inside → **a draw** (0x81400); one
+    inside → he wins (0x80400); more inside → those outside lose and play goes on;
   - type 0x1000: equal numbers outside → **a draw** (0x101400); otherwise the side with more wrestlers
     outside loses;
   - types 0x20000 / 0x2000: both sides with someone outside → **a draw** (0x101400); otherwise the side
@@ -308,6 +309,14 @@ ones outside as losers (play goes on); the "everyone" list of a draw is empty (n
 winner or loser); and with every legal man flagged by the guest referee the referee is recorded over
 them (0x810400). The guest referee's call with one beaten fighter is seen in the 2026-12-25 replays (cause 0x810421):
 the other fighter wins.
+
+Every triple threat and handicap count-out above is seen in the 2026-12-26 replays (all wrestlers human):
+- Triple threat, one outside: cause 0x80040. The loser is no longer legal (`role_flags` 0x10 clear), so
+  `illegal_check` keeps him out: C-up at the apron does nothing. Two outside: 0x80461. All three: 0x81400.
+- A triple threat pin ends the match at once (0x4421), with the third man neither winner nor loser.
+- Handicap: one partner outside loses it for both, also for the one in the ring (0x80534); the lone man outside
+  loses to both (0x80643); one from each side is a draw (0x101400).
+- Falls count anywhere (rules 0x4032): a pin (0x4421) and a submission (0x2421) on the floor end the match.
 
 So a normal one-fall match that runs out of time is a draw, an ironman / falls-counted match is decided
 by the score, and the 0x200000 type (probably a "decision" setting) goes to health, then a coin flip.

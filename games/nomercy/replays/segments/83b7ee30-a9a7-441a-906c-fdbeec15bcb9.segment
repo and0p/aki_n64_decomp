@@ -1,0 +1,30 @@
+dj-segment 1
+id: 83b7ee30-a9a7-441a-906c-fdbeec15bcb9
+parent: be286af3-51e1-47c3-8049-bc907bbfe635
+frames: 446
+title: Running Ring Steps Strike
+tags: gameplay poked floor steps weapon running strike
+nm-case: steps-running
+nm-proof: s32(RAM:0x1599a4) == 0x8
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Running Ring Steps Strike
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P1 JOYPAD DOWN 1
+112 P1 JOYPAD RIGHT 1
+116 P1 JOYPAD RIGHT 0
+124 P1 JOYPAD RIGHT 1
+128 P1 JOYPAD RIGHT 0
+136 P1 JOYPAD RIGHT 1
+140 P1 JOYPAD RIGHT 0
+148 P1 JOYPAD RIGHT 1
+152 P1 JOYPAD RIGHT 0
+160 P1 JOYPAD RIGHT 1
+164 P1 JOYPAD RIGHT 0
+172 P1 JOYPAD DOWN 0
+172 P1 ANALOG RIGHT Y 32767
+172 P1 JOYPAD UP 1
+176 P1 ANALOG RIGHT Y 0
+176 P1 JOYPAD UP 0
+194 P1 JOYPAD Y 1
+198 P1 JOYPAD Y 0

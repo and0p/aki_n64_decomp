@@ -1,6 +1,7 @@
 // The match frame: match_tick and the per-frame match rules around the wrestler updates (run-ins,
 // the pin count, the clocks, the count-out, the fall causes).
 #include "nm_globals.h"
+#include "nm_main_anim_setup.h"
 #include "nm_strings.h"
 
 namespace nm {
@@ -1876,7 +1877,7 @@ void match_frame_extras() {
                 host_model_visible(i, 1);
                 u16 anim_word = mem_u16(rec + 10);
                 if (g_frame_bits & mem_u32(reload_bit_at))
-                    host_hud("anim_load", i, mem_s16(rec + 8));
+                    anim_load((s16)i, mem_s16(rec + 8), (s16)(anim_word & 0x3FE));  // from the recorded frame, made even
                 Vec3 pos = {(f32)((f64)mem_s16(rec) * 0.1), (f32)((f64)mem_s16(rec + 2) * 0.1), (f32)((f64)mem_s16(rec + 4) * 0.1)};
                 // the facing: the low 10 bits of +6, signed, times 4 (the record's u16 +6 also holds the sound bits)
                 s32 facing = mem_u16(rec + 6) & 0x3FF;

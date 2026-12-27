@@ -1,0 +1,17 @@
+dj-segment 1
+id: 78684875-238f-423d-a16a-5cfbd8764b9d
+parent: 682cdd76-cf98-4b29-be36-4929b13a5c56
+frames: 502
+title: TKO From A Strike
+tags: gameplay poked tko strike strong match-end
+nm-case: tko-strike
+nm-proof: s32(RAM:0x159cfc) == 0x2e
+nm-goal: s32(RAM:0x1599a4) == 0x1b && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x16b599) & 0x40) != 0
+---
+0 [EVENT] TKO From A Strike
+8 [WRITE] RAM 0xabac1 05
+8 [WRITE] RAM 0x159d91 00
+8 [WRITE] RAM 0x159d90 05
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD Y 1
+32 P1 JOYPAD Y 0

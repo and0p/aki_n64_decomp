@@ -1,0 +1,10 @@
+dj-segment 1
+id: 32646b63-13d9-4c3a-b2d6-e3edb28c2e74
+parent: e222b29d-f74a-470c-8ae0-17c30088cd4f
+frames: 146
+title: Exhibition Falls Count Anywhere P1vsP2
+tags: match-start
+nm-config: Exhibition; Single; Count Out Hardcore (falls count anywhere), Pin on, Submission on, TKO off, Rope Break on, DQ off, Bloodshed off, Interference off; The Rock (P1) vs Steve Austin (P2); ring arena default
+nm-goal: s32(RAM:0x1599a4) != 0 && s32(RAM:0x159cfc) != 0 && (u32(RAM:0x97ec0) & 0x1000) != 0 && u32(RAM:0xa9950) == 0x4032
+---
+145 [EVENT] Every wrestler in control

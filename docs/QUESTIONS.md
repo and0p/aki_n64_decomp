@@ -133,44 +133,33 @@ symbol entry's `validated` key.
 - The dive over the ropes: where `side_point` puts its point, to square the code's 168-180 window with
   the 190-210 from the rope line the bot measured. (`movement.md`)
 - State 0x7E (`state_7E_walk_to_climb`) has no constant setter. Watch for it to see what sets it.
-- 0x75 / 0x76: which dive each plays.
-- An area change (0xD0 / 0xD1) and a move's effect sprite (`object_fx_draw`, object types 31 / 32) have not run in any
-  recording, so `objects_probe_points` is not checked for either. By the code, a build that runs both it and `objects_draw`
-  counts a sprite down twice a frame. A sprite also needs `virt_to_phys` from the host. (`nm_model.cpp`)
+- A move's effect sprite (`object_fx_draw`, object types 31 / 32): `objects_probe_points` gives the game's origin for it
+  in the three recordings that have one, but it also runs `object_fx_draw`, so a build that runs both it and
+  `objects_draw` counts a sprite down twice a frame (seen when it is run after the game's own draw). Which of the two
+  should do the count is open. A sprite also needs `virt_to_phys` from the host. (`nm_model.cpp`)
 - Object probe points: read `0x800A9C70 + 140 × object` (+1 count, +0x2C the points, 12 bytes each)
   for a few weapon types (a stick, a mid-size weapon, a ladder) while they are loose, to pin where
   the 2 / 4 / 8 points sit relative to the model. (`objects_and_weapons.md`)
 - Which weapon each type number is (17 = stop sign, 5 = the next crowd weapon) and which 12 types the
   unlock mask (`weapon_type_allowed`, 0x8009FDEA) covers; who a wrestler's ally is (ally_id, set
   outside the match); what `g_arena` (0x80159628) is per arena; which raised place is which.
-- The guest referee's DQ call for a foul and its count-out (0xA8) have not been seen in a recording. (`match_rules.md`)
-- A hold near the ropes: rope breaks and `ground_hold_crawl` are read but not seen; the holder's stick
-  blocking the give-up (state_flags 0x100) is code only; no recording has run `recover_tick_ground`.
-  (`pins_and_holds.md`)
-- A lock-up across the ropes (one wrestler on the apron) would check the 0x600 path of `lockup_input`.
-  (`grapples.md`)
+- `ground_hold_crawl` has not been recorded turning with the d-pad; the holder's stick blocking the give-up
+  (state_flags 0x100) is code only. (`pins_and_holds.md`)
 - `ai_decide_apron_jump` measures the gap along an odd-numbered ring side with the points' second
   component, which is the height, so on those sides only the near dive (mode 87) is tried. It looks
   like a slip for z in the original; an apron dive on an odd side would confirm it. (`ai.md`)
 - Mode 67 (`RunAtCarriedOpponent`, picked by the springboard / apron move bits) goes out on to the apron and then
   presses A (0x80106D44), so the name looks wrong. Which move it is for would settle a better one. (`ai.md`)
-- The count-out's 2 / 3 / 4-second rhythm has not been checked field by field. (`match_rules.md`)
-- Read but not exercised: the 0x79 grapple-pair branch (0x44 / 0x48 / 0x4A), the pin pair at the end
-  of a dive (0x44 / 0x45 step 3), 0x39's reversal
-  (chance_roll kind 11) and its 0x55 path, `effect_group_show`.
+- Read but not exercised: a dive that lands on a man in a pin or hold and breaks it up (`state_79_dive`, 0x44 / 0x48 /
+  0x4A), and the end of `recover_tick_ground` (getting up, or being held at 0 by the stay-down input).
 
 ### Differences seen against the earlier trace recordings
 
 These were open when the trace recordings were removed; a decomp-dj replay of the same situation
 would show whether each still stands.
 
-- A submission hold, defender in 0x49 step 1: region[3] dropped from 46.6 to 0.5 in the recording
-  with no health change. The decomp does not do it, and the only writers found are the array's setup,
-  `region_add` and 0x49's own step 2.
 - A held object's model record lagged the recording by one frame in two CPU matches. (It matches on every
   frame of the 2026-12-24 ladder replays, two players, no CPU.)
-- The wrestler model poses differed on 11 of 1,014 frames of one recording with every wrestler record
-  identical: something in the animation posing (`nm_model.cpp`).
 
 ### Read more code
 

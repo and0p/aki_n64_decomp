@@ -104,16 +104,6 @@ def apron_save_play(bot):
     bot.mark("P2 breaks the pin")
 
 
-def apron_floor_play(bot):
-    p2 = bot.player(2)
-    bot.run(4)
-    bot.run_together(p2.task(p2._apron_to_floor_gen()))
-    wait_until(bot, lambda: p2.wrestler.location == 4, 100, "P2 did not drop to the floor")
-    wait_until(bot, lambda: p2.wrestler.state == 0x92, 400, "P2 did not start walking back")
-    wait_until(bot, lambda: p2.wrestler.state == 1 and p2.wrestler.location == 2, 300,
-               "P2 did not get back on the apron")
-
-
 def corner_tag_in_play(bot):
     p1, p2 = bot.players(1, 2)
     # P1 is the illegal man in the ring; P2 is legal. P1 climbs the corner while P2 walks over,
@@ -167,7 +157,68 @@ def no_tag_play(bot):
         bot.run(1)
 
 
+def together(bot, *pairs):
+    """pairs of (player, step, step, ...): each player's steps run in order, the players at once."""
+    def chain(steps):
+        for s in steps:
+            yield from s
+    bot.run_together(*(p.task(chain(steps)) for p, *steps in pairs))
+
+
+def tap(button: str, *dirs: str):
+    yield Intent(hold=dirs, press=(button,), ticks=TAP_TICKS)
+
+
+def reach_play(bot):
+    """P2 asks for the tag from his apron corner while P1 and P3 meet in the middle."""
+    p1, p2, p3 = bot.players(1, 2, 3)
+    bot.run(4)
+    into = game.dpad_for_side({"right": "left", "left": "right", "top": "bottom", "bottom": "top"}[
+        game.nearest_side(p2.me.x, p2.me.z)])
+
+    def reach():
+        while p1.me.opp_distance and abs(p1.me.z - p2.me.z) < 190:       # nearer, it would be a tag
+            yield Intent(ticks=1)
+        yield from tap("C Up", *into)
+    together(bot, (p1, p1.walk_gen(-40, -20, tol=12)), (p3, p3.walk_gen(40, 20, tol=12)), (p2, reach()))
+    wait_until(bot, lambda: p2.me.state == 0x95, 20, "P2 does not reach for the tag")
+    wait_until(bot, lambda: p2.me.state == 1, 300, "P2 does not stop reaching")
+
+
+def corner_pounce_play(bot):
+    """P2 climbs his corner from the apron and balances on it, then squats ready to pounce."""
+    p1, p2, p3 = bot.players(1, 2, 3)
+    bot.run(4)
+    corner = game.nearest_corner(p2.me.x, p2.me.z)
+    x, z = game.corner_point(corner)
+    d = game.dpad_toward(x - p2.me.x, z - p2.me.z)
+
+    def climb():
+        yield Intent(hold=tuple(d), press=("C Down",), ticks=TAP_TICKS)
+        for _ in range(90):
+            if p2.me.state == 0x0A and p2.me.step == 3:
+                break
+            yield Intent(hold=("C Down",), ticks=1)
+        yield Intent(hold=("C Down",), ticks=10)
+        yield Intent(hold=("C Down",), press=("L",), ticks=TAP_TICKS)
+    together(bot, (p2, climb()), (p1, p1.walk_gen(-40, -20, tol=12)), (p3, p3.walk_gen(40, 20, tol=12)))
+    wait_until(bot, lambda: p2.me.state == 0x95, 20, "P2 does not taunt on the corner")
+    wait_until(bot, lambda: p2.me.state == 0x0A, 300, "P2 does not squat")
+
+
+def both_floor_play(bot):
+    """Both partners drop to the floor and are walked back to their own corners."""
+    p2, p4 = bot.players(2, 4)
+    bot.run(4)
+    together(bot, (p2, p2._apron_to_floor_gen()), (p4, p4._apron_to_floor_gen()))
+    wait_until(bot, lambda: p4.me.state == 0x92 and p4.me.location == 4, 400, "P4 is not walked back")
+    wait_until(bot, lambda: all(p.me.state == 1 and p.me.location == 2 for p in (p2, p4)), 600, "not back on the aprons")
+
+
 CASES = [
+    Case("tag-both-floor", "Both Partners Return From Floor", TAG, both_floor_play, tags=["tag", "floor", "apron", "illegal"], goal=f"{f(3, 'state')} == 0x92 && {f(3, 'location')} == 4"),
+    Case("tag-reach", "Partner Reaches For The Tag", TAG, reach_play, tags=["tag", "apron", "reach"], goal=f"{f(1, 'state')} == 0x95"),
+    Case("tag-corner-pounce", "Partner Balances On The Corner", TAG, corner_pounce_play, tags=["tag", "apron", "corner", "taunt"], goal=f"{f(1, 'state')} == 0x95"),
     Case("tag-in", "Tag In", TAG, tag_in_play,
          tags=["tag", "tag-match", "tag-in"],
          goal=f"{f(0, 'state')} == 1 && {f(1, 'state')} == 1"
@@ -187,9 +238,6 @@ CASES = [
          goal=f"{f(0, 'state')} == 0x45 && {f(2, 'state')} == 0x44"
               + f" && {f(1, 'state')} == 1 && {f(1, 'location')} == 1"
               + f" && ({f(1, 'role_flags')} & 0x10) == 0"),
-    Case("tag-apron-floor", "Apron Partner Returns From Floor", TAG, apron_floor_play,
-         tags=["tag", "tag-match", "illegal-man", "floor"],
-         goal=f"{f(1, 'state')} == 0x92 && {f(1, 'location')} == 4"),
     Case("tag-apron-save", "Apron Partner Saves", PINNED, apron_save_play,
          tags=["tag", "tag-match", "apron", "hold"],
          goal=f"{f(1, 'state')} == 0x29 && {f(0, 'state')} == 0x45 && {f(2, 'state')} == 0x44"),

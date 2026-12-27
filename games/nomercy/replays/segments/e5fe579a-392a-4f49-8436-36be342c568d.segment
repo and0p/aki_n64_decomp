@@ -1,0 +1,23 @@
+dj-segment 1
+id: e5fe579a-392a-4f49-8436-36be342c568d
+parent: 682cdd76-cf98-4b29-be36-4929b13a5c56
+frames: 720
+title: TKO From Finisher
+tags: gameplay poked tko special finisher stick match-end
+nm-case: tko-finisher
+nm-proof: s32(RAM:0x159cfc) == 0x2e && s16(RAM:0x159c98) == 70
+nm-goal: s32(RAM:0x1599a4) == 0x1b && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1 && (u8(RAM:0x16b599) & 0x40) != 0
+---
+0 [EVENT] TKO From Finisher
+8 [WRITE] RAM 0x159a7d 04
+8 [WRITE] RAM 0x159a43 03
+8 [WRITE] RAM 0x159a42 84
+8 P1 JOYPAD RIGHT 1
+16 P1 JOYPAD RIGHT 0
+16 P1 JOYPAD B 1
+40 P1 JOYPAD B 0
+82 [WRITE] RAM 0x159d91 00
+82 [WRITE] RAM 0x159d90 05
+82 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+82 P1 ANALOG LEFT Y 32767
+88 P1 ANALOG LEFT Y 0

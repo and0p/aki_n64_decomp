@@ -1,0 +1,29 @@
+dj-segment 1
+id: fd5a65da-a526-4b7e-badf-6065a8da66f9
+parent: 94c9030e-6a11-43f6-bed2-a85701dd4e3b
+frames: 234
+title: Partner Balances On The Corner
+tags: gameplay tag apron corner taunt
+nm-case: tag-corner-pounce
+nm-proof: s32(RAM:0x159cfc) == 0x95
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0xa && u16(RAM:0x159d6a) == 2 && s32(RAM:0x15a054) == 0x1 && u16(RAM:0x15a0c2) == 1 && s32(RAM:0x15a3ac) == 0x1 && u16(RAM:0x15a41a) == 2
+---
+0 [EVENT] Partner Balances On The Corner
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD UP 1
+8 P2 ANALOG RIGHT Y 32767
+8 P1 JOYPAD UP 1
+8 P1 JOYPAD RIGHT 1
+8 P3 JOYPAD LEFT 1
+8 P3 JOYPAD DOWN 1
+12 P2 JOYPAD LEFT 0
+12 P2 JOYPAD UP 0
+72 P1 JOYPAD RIGHT 0
+80 P1 JOYPAD UP 0
+80 P3 JOYPAD LEFT 0
+88 P3 JOYPAD LEFT 1
+92 P3 JOYPAD LEFT 0
+92 P3 JOYPAD DOWN 0
+136 P2 JOYPAD L 1
+140 P2 JOYPAD L 0
+140 P2 ANALOG RIGHT Y 0
