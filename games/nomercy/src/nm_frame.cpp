@@ -1,6 +1,7 @@
 // The match frame: match_tick and the per-frame match rules around the wrestler updates (run-ins,
 // the pin count, the clocks, the count-out, the fall causes).
 #include "nm_globals.h"
+#include "nm_host.h"
 #include "nm_main_anim_setup.h"
 #include "nm_strings.h"
 
@@ -393,7 +394,7 @@ s32 result_falls(s32 slot) { return slot_stat(slot); }
 // 0x28000 the first flagged slot loses to its opponent.
 //
 // Otherwise each legal man in play is counted:
-// - one-on-one / elimination (types 0xC000): inside the ring or apron to A, outside to B; an
+// - triple threat / elimination (types 0xC000): inside the ring or apron to A, outside to B; an
 //   outside wrestler with another entrant to come (entrant_flags 0x01) or entering (0xA3) stops it (0) unless
 //   `at_once` is 1. Under type 0x8000 also: with rule 0x80000 each slot's falls (A lists every slot);
 //   without, the healthiest slot (ties to the higher statistic) and the least healthy;
@@ -412,7 +413,7 @@ s32 result_falls(s32 slot) { return slot_stat(slot); }
 //
 // Time limit (0x8000):
 // - elimination (0x4000), or neither type 0x200000 nor rule 0x80000: a draw (0x9400);
-// - rule 0x80000: the higher falls total wins (0x1008400, the one-on-one scores sorted first), equal
+// - rule 0x80000: the higher falls total wins (0x1008400, the triple threat's scores sorted first), equal
 //   a draw (0x9400);
 // - type 0x200000 without the rule: the healthier side wins (0x8C00), equal health the higher
 //   statistic, equal again chance_check(500).
@@ -1172,8 +1173,10 @@ static u32 f32_to_u32(f32 f) {
 // N64 0x80114514: the match's frame, by phase: 0 set-up, 1 the wait before play, 2 play, 3 one frame that starts the
 // end, 4 the end.
 void match_tick() {
-    // What the draw after the last tick left for the logic: the objects' probe points.
-    objects_probe_points();
+    // Not in the original: what objects_draw left for the logic after the last tick, for a build without the draw. A
+    // match run without being shown (match_frame) has no draw in the original either.
+    if (!g_host_has_draw && !(g_match_type & match_type::Headless))
+        objects_probe_points();
     switch (g_match_phase) {
     case 2:
         if (g_frame_bits & frame_bits::Replaying) {
@@ -2011,18 +2014,18 @@ void match_init_wrestlers() {
             w->pos.z = (f32)mem_s16(door + 2);
             w->facing = mem_s16(door + 4);
             if (entry & area_change_order::Running) {
-                wrestler_set_state_free(w, 190);
+                wrestler_set_state_free(w, state::AreaChange);
                 vec_from_angle(w->facing, walk_speed(w, 8), &w->step_vec);
                 w->state_step = 1;
                 w->aux_timer = 20;
             } else if (entry & area_change_order::Walking) {
-                wrestler_set_state_free(w, 190);
+                wrestler_set_state_free(w, state::AreaChange);
                 vec_from_angle(w->facing, 9.0f, &w->step_vec);
                 w->facing = angle_add(w->facing, 2048);
                 w->state_step = 3;
                 w->aux_timer = 4;
             } else if (entry & area_change_order::Partner) {
-                wrestler_set_state_free(w, 190);
+                wrestler_set_state_free(w, state::AreaChange);
                 const Wrestler *lead = &g_wrestlers[(u8)mem_s32(order + 4u * (u32)(i - 1))];
                 Vec3 offset = {-45.0f, 0.0f, 50.0f};
                 point_at_offset(&lead->pos, &offset, lead->facing, &w->pos);
@@ -2056,7 +2059,7 @@ void match_init_wrestlers() {
         }
         for (s32 i = 0; i < 4; i++) {
             Wrestler *w = &g_wrestlers[i];
-            if (w->roster_id != -1 && w->state != 190)
+            if (w->roster_id != -1 && w->state != state::AreaChange)
                 w->facing = angle_to(&w->pos, &g_wrestlers[w->opponent].pos);
         }
         return;
@@ -2248,7 +2251,7 @@ void match_init_wrestlers() {
 }
 
 // N64 0x800EE0B8: 1 while any loaded wrestler (roster_id != -1) is in state 0xD0 (DragAttacker), or in 0xBE
-// (WalkInToStart) at step 0; else 0. Called by match_frame.
+// (AreaChange) at step 0; else 0. Called by match_frame.
 s32 match_area_exit_running() {
     for (s32 i = 0; i < 4; i++) {
         const Wrestler *w = &g_wrestlers[i];
@@ -2256,7 +2259,7 @@ s32 match_area_exit_running() {
             continue;
         if (w->state == state::DragAttacker)
             return 1;
-        if (w->state == state::WalkInToStart && w->state_step == 0)
+        if (w->state == state::AreaChange && w->state_step == 0)
             return 1;
     }
     return 0;

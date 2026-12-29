@@ -376,8 +376,8 @@ enum Id : s32 {
     LadderThrownOff = 0xBC,
     /// 0xBD, state_BD_ladder_grab_prize. Mashing for the prize: needs the ladder within 30 of the ring's centre.
     LadderReachForPrize = 0xBD,
-    /// 0xBE, state_BE_walk_in.
-    WalkInToStart = 0xBE,
+    /// 0xBE, state_BE_area_change. Leaving an area (step 0, from area_change) and coming in through the next one's door (steps 1-6, from match_init_wrestlers): running in, or one dragging the other in. Renamed 2026-12-28 from WalkInToStart: a new match never enters this state. wrestler_reset leaves its wrestlers in PreBell (0x00), and they go on to Standing at the bell (match_flags0 BellRung; the guest referee to Taunt 0x1B).
+    AreaChange = 0xBE,
     /// 0xBF, state_BF_strike_raised_at_floor. From a raised place at an opponent on the floor.
     StrikeFromRaisedPlaceAtFloor = 0xBF,
     /// 0xC0, state_75_apron_dive. A dive from the apron or a raised place onto the floor.

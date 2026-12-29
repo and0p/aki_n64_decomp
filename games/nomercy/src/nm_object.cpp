@@ -2,6 +2,7 @@
 // records at 0x8016AE10 (Object) and, in the main segment, each one's model record (140 bytes at
 // 0x800A9C70) that carries a held object's place in its holder's hand.
 #include "nm_funcs.h"
+#include "nm_main_object_fx.h"
 
 namespace nm {
 
@@ -10,7 +11,8 @@ namespace {
 enum : u32 {
     A_OBJ_NODES = 0x80084630,    // the objects' render nodes, 220 bytes each
     A_OBJ_PROBES = 0x800528F0,   // u8 per type: the object's collision probe count
-    A_OBJ_DEBRIS = 0x80088268,   // s8 per object: which of the 8 debris models (type 32)
+    A_OBJ_DEBRIS = 0x80088268,   // s8 per object: which of the 8 kinds (type 32)
+    A_OBJ_FX_KIND = 0x80052CE4,  // u8 per pick: the effect sprite's kind (type 32)
 };
 
 // The model record (A_OBJ_MODELS + 140 * obj): +0 u8 cleared on a new type; +1 u8 the probe count;
@@ -20,24 +22,27 @@ enum : u32 {
 // holder's hand point, which a release copies to +4.
 inline u32 orec(s32 obj) { return A_OBJ_MODELS + 140u * (u32)obj; }
 
-// The render side of a new type (node_bind_model_ex / sub_8002360C, main segment): which model the
-// object's render node draws. It is left to the host renderer; only the debris pick, which draws from
-// rng_main, is kept.
+// What a new type shows. A model (types below 31, node_bind_model_ex) is left to the host renderer. An effect
+// sprite is started here (object_fx_start, 0x800250D4 / 0x80025148): its countdown is what ends the object. Type 31 is
+// kind 6; type 32 takes one of 8 at random (rng_main; the last pick is kept while the HUD is hidden).
 void object_bind_model(s32 obj, s32 type) {
+    if (type == 31)
+        object_fx_start((s16)obj, 6);
     if (type != 32)
         return;
     if (mem_s8(A_HUD_HIDDEN) == 0) {
         s32 r = (s32)rng_main();
         mem_w8(A_OBJ_DEBRIS + (u32)obj, (u8)(r % 8));
     }
+    object_fx_start((s16)obj, mem_u8(A_OBJ_FX_KIND + (u32)(s32)mem_s8(A_OBJ_DEBRIS + (u32)obj)));
 }
 
 }  // namespace
 
 // N64 0x80024F84 (main segment): poses object `obj` for holder `holder` (-1 loose) as type `type`
 // (-1 or 33+ none).
-// - A new type takes the probe count by type (0x800528F0) and binds the model (left to the renderer;
-//   type 32 picks one of 8 debris models with rng_main unless 0x800A98C0 is set).
+// - A new type takes the probe count by type (0x800528F0) and binds the model (left to the renderer) or, for
+//   types 31 / 32, starts the effect sprite (32: one of 8 kinds with rng_main unless 0x800A98C0 is set).
 // - A new holder clears the angles.
 // - A release (holder -1) takes the angles from the old holder's model (yaw and joint 17's rotation,
 //   scaled to 4096ths) and the place from the hand point, and hands both back in `io` (x negated).

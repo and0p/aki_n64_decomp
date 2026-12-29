@@ -946,16 +946,19 @@ void state_A5_run_to_side(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x800EB0DC: walking out of an area (step 0) and in to the next (steps 1-6).
-// - Step 0 (set by area_change): walks its step_vec, hidden once aux_timer runs out; on odd
-//   scratch_flags frames in arenas < 10 also turns toward angle 0 and re-aims the walk, on bounds
+// N64 0x800EB0DC: an area change: leaving an area (step 0) and coming in through the next one's
+// door (steps 1-6).
+// - Step 0 (set by area_change): moves along its step_vec, hidden once aux_timer runs out. One that
+//   left running (scratch_flags 0x01, a flag area_change sets when prev_state was Running) in arenas
+//   < 10 also, every frame, turns toward angle 0 and re-aims the step at walk_speed 8, on bounds
 //   0x80147408.
 // - In through a door (match_init_wrestlers, nm_frame door table):
-//   - Steps 1-2 (entry 0x100): walk in with anim_pick 5 for aux_timer frames, then anim_pick 6.
+//   - Steps 1-2 (entry 0x100): runs in (anim_pick 5, the run, on a walk_speed 8 step) for aux_timer
+//     frames, then the run's stop (anim_pick 6).
 //   - Steps 3-4 (0x200): the leader walks backwards pulling the other along (12042), then throws
 //     him by the back of the head (12048).
 //   - Steps 5-6 (0x400): the one dragged behind him (12043), then thrown (12049).
-void state_BE_walk_in(WrestlerCtx *ctx) {
+void state_BE_area_change(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     auto count_down = [&] {
         w->aux_timer = (u16)(w->aux_timer - 1);

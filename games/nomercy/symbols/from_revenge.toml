@@ -1023,7 +1023,7 @@ pair = { game = "revenge", addr = 0x800B60C8, method = "call graph (score 0.98)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/nomercy/src/nm_run.cpp"
 decompiled = "full"
-validated = "none"
+validated = "recording"
 
 [[func]]
 addr = 0x80115000
@@ -1036,7 +1036,7 @@ name_basis = ["code"]
 decomp = "games/nomercy/src/nm_frame.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x01 Standing", "0xA3 RunIn", "0xBE WalkInToStart"]
+gen_sets_states = ["0x01 Standing", "0xA3 RunIn", "0xBE AreaChange"]
 
 [[func]]
 addr = 0x801161E8

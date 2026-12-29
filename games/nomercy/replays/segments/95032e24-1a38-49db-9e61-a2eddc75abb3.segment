@@ -1,0 +1,27 @@
+dj-segment 1
+id: 95032e24-1a38-49db-9e61-a2eddc75abb3
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 570
+title: Grappled And Struck While Taunting
+tags: gameplay taunt strike grapple spirit
+nm-case: taunt-punished
+nm-proof: s32(RAM:0x1599a4) == 0x22 && s32(RAM:0x159cfc) == 0x1b
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Grappled And Struck While Taunting
+8 P1 JOYPAD RIGHT 1
+8 P2 JOYPAD LEFT 1
+20 P2 JOYPAD DOWN 1
+24 P1 JOYPAD RIGHT 0
+24 P2 JOYPAD LEFT 0
+24 P2 JOYPAD DOWN 0
+24 P2 ANALOG LEFT Y 32767
+30 P2 ANALOG LEFT Y 0
+44 P1 JOYPAD Y 1
+48 P1 JOYPAD Y 0
+106 P2 ANALOG LEFT Y 32767
+112 P2 ANALOG LEFT Y 0
+118 P1 JOYPAD RIGHT 1
+134 P1 JOYPAD RIGHT 0
+134 P1 JOYPAD B 1
+138 P1 JOYPAD B 0

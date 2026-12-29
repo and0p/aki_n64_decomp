@@ -394,14 +394,30 @@ instant replay or on the last frame of an effect sprite.
   cannot be checked.
 - **Fixed: object points during an instant replay.** `match_draw` skips `objects_draw` on frames that show no new recorded
   frame; `objects_probe_points` now skips them too.
-- **Left: an effect sprite ends one tick early** when both `objects_probe_points` and `objects_draw` run, since both count it
-  down. See `docs/QUESTIONS.md`.
+- **Fixed: an effect sprite ended one tick early** when both `objects_probe_points` and `objects_draw` ran, since both count
+  it down. `match_tick` now runs the first only in a build without the second (`g_host_has_draw`).
+- **Fixed: an effect sprite was never started.** `object_model_update` left out `object_fx_start` (0x800250D4, 0x80025148),
+  so without the game's draw a sprite began from the last one's frame count. Found by a run that puts back what the
+  game's draw wrote, so that only the decompiled code counts. After both fixes the three sprite recordings (599 ticks) are the
+  same with the draw and without it, and so are 16 weapon, ladder, table and drag recordings without it (2,302 ticks).
 - Answered: the guest referee's count-out and DQ, both apron dives (0x75 standing on the apron, 0x76 running along it), a
   lock-up across the ropes, a rope break, a dive into a pin, 0x39's reversal, and a held man's region damage (0x49), which
   matches on every tick.
 - 80 more match-overlay functions are marked `validated = "recording"`. Menu segments aside, the match functions no replay runs
   are 165 of the CPU's, match loading, and about 20 others: states 0x06 (R while running), 0x5D / 0x5E (a chained move),
   0x7E, 0x96, 0xA4 and 0xD2, and small helpers.
+
+### 25 leftover-branch segments (2026-12-27)
+
+The segments of `branch_cases.py`, compared the same way: 5,642 ticks, none differed, with the
+game's draw or without it. No code fix was needed.
+
+- First run by any replay: the chained move (0x5D / 0x5E), both handlers now marked `validated = "recording"` (`corner_run_step` too, missed earlier). A super heavy turns
+  it around after one frame, and the pair is set again the other way round, as the code reads.
+- About 660 more instructions in functions already covered ran for the first time, most in `state_04_run_rebound`,
+  `state_79_dive`, `grapple_walk`, `lockup_input` and `move_chain_check`.
+- Answered in part: a dive at the pinned man (0x45) ends the pin. The man on top, a ground hold and a move's own pin are
+  still not recorded (`docs/QUESTIONS.md`).
 
 ## Still open
 

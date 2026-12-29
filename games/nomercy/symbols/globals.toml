@@ -834,7 +834,7 @@ values = "enum btn in enums.toml"
 addr = 0x8014D234
 name = "A_DPAD_ANGLES"
 type = "s32[9]"
-desc = "A_DIR8_ANGLES viewed with a 1-based index: mem_s32(0x8014D234 + 4 * dpad_dir8(buttons)) for dpad_dir8 1-8 (0 = no direction, never read), i.e. A_DIR8_ANGLES[d - 1]; the world angle the held d-pad points."
+desc = "A_DIR8_ANGLES viewed with a 1-based index: mem_s32(0x8014D234 + 4 * dpad_dir8(buttons)) is A_DIR8_ANGLES[d - 1] for dpad_dir8 1-8, the world angle the held d-pad points; index 0 is not an angle (the word 0x09000500, the last two entries of A_CORNER_DPAD before it) and only walk_step can read it. dpad_dir8 gives 0 for no direction and for any d-pad mix that is not one of the eight (opposite directions, three or four at once). state_46_ground_grapple_approach, grapple_walk and input_run skip 0. walk_step does not: with a d-pad bit held, such a mix and pose_flags PushingDazed it reads index 0, and so does its test that starts the push (the opponent bumped and Dazed). An N64 pad's d-pad cannot hold opposite directions, so on hardware index 0 is not read; input from elsewhere (an emulator, an edited replay) can reach it."
 status = "likely"
 name_basis = ["code"]
 part_of = "0x8014D238 - 0x4"

@@ -10,7 +10,7 @@ WWF No Mercy (USA, Rev 1). Match overlay ovl_e (text 0x800D9960-0x80144670); the
 | Functions named in the symbol files | 895 | 589 |
 | Decompiled (a `decomp` file set) | 895 (100%) | 528 (90%) |
 | Of which complete / partial | 884 / 11 | 525 / 3 |
-| Run by a recording (`validated = "recording"`) | 754 | 41 |
+| Run by a recording (`validated = "recording"`) | 757 | 41 |
 | Name confidence confirmed / likely / guess | 580 / 315 / 0 | 58 / 531 / 0 |
 
 | | |

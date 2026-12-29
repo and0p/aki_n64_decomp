@@ -83,7 +83,7 @@ struct WrestlerAttrs {
     s8   regen;               /* +0x03: "Recovery Rate": 2 slow, 4 normal, 6 fast (health_regen) */
     s8   regen_bled;          /* +0x04: the same once it has bled; the editor stores half of regen */
     s8   bled_spirit;         /* +0x05: "Reaction to Blood": 0 panic, 1 normal, 2 aggression, 3 none: -1, 0, +1, 0 spirit a hit once bled (spirit_exchange) */
-    s8   weapon_luck;         /* +0x06: finding a crowd weapon: 1 in (4 - this) (chance_roll kind 10); the CPU's tables too */
+    s8   weapon_luck;         /* +0x06: finding a crowd weapon: 1 in (4 - this) (chance_roll kind 9, state 0x8A); the CPU's tables too */
     s8   tko_save;            /* +0x07: "Endurance": 1 weak, 2 normal, 3 strong (chance_roll kind 6) */
     s8   own_weapon;          /* +0x08: "Enter with weapon" (WrestleMania 2000's label): the weapon it brings, 0 none and 0 for the whole roster; no caller asks for it (weapon_pick_type) */
     s8   signature_weapon;    /* +0x09: "Specific Weapon": the one it usually finds, 0 none (weapon_pick_type) */
@@ -122,9 +122,9 @@ struct Wall {
 };
 
 struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
-    s32  pair_other;          /* slot of the wrestler it is paired with in a move; set by wrestler_pair_set_state (0 at the start) */
+    s32  pair_other;          /* slot of the wrestler that last acted on it: the other of a paired move (wrestler_pair_set_state), and also, with no pairing, whoever hit it (strike_land, dive_land_hit, run_collide and others); handlers get it as slot_c / rec_c and match_end credits a fall to it; 0 at the start */
     s32  third_slot;          /* +0x04: the other man of a three-man move, a slot: the two double-team attackers hold each other's, their victim holds the second attacker's (double_team_grapple_start); a carried wrestler hit by a dive holds the diver's, who then becomes its opponent (dive_land_hit, state_82_carried). 0 at the start; copied to WrestlerCtx.slot_d / rec_d. Was slot_d until 2026-12-24 */
-    s32  opponent;            /* slot it is working on (tag: the other team's legal man) */
+    s32  opponent;            /* slot it is working on (its focus). Set-up gives the other side's man (tag: the other team's legal man, kept so by tag_in; a guest referee slot 0; a ringside ally its own man); after that C-right (opponent_switch_nearest), a hit taken (strike_land, the dives: the hitter unless it is the partner) and the paired and double-team moves change it, so it can be any slot */
     s32  partner;             /* partner's slot. Tag: the other of its team; type 0x1000: its ally's (slot | 2), and for an ally in slots 2-3 slot & 1; its own when it has none */
     s32  leap_over_slot;         /* +0x10: the downed wrestler it leaps over (0x9E, set by input_run; 0x9F, set by run_target_downed): those states read that slot's record; state_01_stand resets it to -1 (code 2026-11-02); was runner_slot until 2026-12-21 */
     s32  state;               /* action state, index into g_state_handlers */
@@ -193,7 +193,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     s16  down_damage;      /* +0xCA: damage taken while down, summed by state_63; was down_hit_count until 2026-12-20 */
     s16  dir;                 /* +0xCC: a direction the current state works along: a ring side (0-3, ring_side, the angle table at 0x8014D1D8), a corner on the turnbuckle, or the side a cover or stir is taken from */
     s16  down_count;          /* +0xCE: knockdowns since it last stood: state_31_down adds one each time, standing (0x01) clears it; each one takes 80 frames off the time down (escape_time op 0) */
-    u16  aux_timer;           /* +0xD0: a frame counter states use for their own purposes: d-pad held in a lock-up (grapple_walk switches to walking at 7), the walk-in countdown in 0xBE, the referee count in 0xA6 */
+    u16  aux_timer;           /* +0xD0: a frame counter states use for their own purposes: d-pad held in a lock-up (grapple_walk switches to walking at 7), the frames left of each moving step of the area change in 0xBE, the referee count in 0xA6 */
     s16  slide_frames;        /* +0xD2: state_BD_ladder_grab_prize uses it as the mash count for the prize (40 - spirit / 5); else: frames of the slide into a lock-up (6; grapple_anim_attacker / grapple_defender_anim), counted by count_timer in lockup_slide_in; the cage and ladder grabs too */
     s16  _unused0d4;          /* +0xD4: never read or written by the match code */
     s16  fall_move;           /* +0xD6: what last beat it: the animation (g_move_anims) of the move that ended on it, stored by the attacker (move_chain_check, move_aftermath_check, the pin after a move), -1 for a plain cover; match_record_fall writes the loser's into the fall record. Was move_link until 2026-12-24 */
@@ -236,7 +236,7 @@ struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
     struct Vec3 joints[18];   /* +0x12C: the model's world joint positions 2-19 (model block joint records, 124 bytes apart), copied by wrestler_joints_update each frame after joint 1 into point_120; airborne_fall_step takes the lowest y of point_120 and joints 0-17 (code 2026-11-02) */
     u8   _unk204[0x60];       /* +0x204: room for 8 more points after joint 19; nothing reads or writes it */
     struct Vec3 approach_pts[3]; /* +0x264: the three control points of ground_approach_plan's walk (the outer two lie beyond the start and the end: the curve runs from the midpoint of the first two to that of the last two), y = the walker's pos.y */
-    struct Vec3 step_vec;     /* +0x288: the per-frame step of a run or walk-in: run_start builds it from the run direction at walk_speed(w, 8) (the fast column doubled, 9.0-13.5) and run_step moves the wrestler by it every frame (code 2026-11-02); also set by state_BE */
+    struct Vec3 step_vec;     /* +0x288: the per-frame step of a run or of an area change (0xBE, leaving and coming in): run_start builds it from the run direction at walk_speed(w, 8) (the fast column doubled, 9.0-13.5) and run_step moves the wrestler by it every frame (code 2026-11-02); also set by state_BE_area_change */
     s32  _unused294;          /* +0x294: the x of a (x, y, z) turn whose y is turn_step; never read or written */
     s32  turn_step;           /* +0x298: a per-frame turn (or a direction) a state keeps: the run start (run_dir), the walk-in, the slide into a lock-up ((lockup_facing - facing) / slide_frames); state_97 too */
     s32  _unused29c;          /* +0x29C: the z of the same turn; never read or written */

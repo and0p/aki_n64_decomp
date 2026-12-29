@@ -1,0 +1,16 @@
+dj-segment 1
+id: 1563be66-6c05-4ccd-a33d-c9c02908b0e6
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 418
+title: Apron Strong Move From Ring
+tags: gameplay apron lockup strong a p2
+nm-case: apron-strong-ring
+nm-goal: s16(RAM:0x159ff0) == 146
+---
+0 [EVENT] Apron Strong Move From Ring
+8 P2 JOYPAD RIGHT 1
+12 P2 JOYPAD RIGHT 0
+12 P2 JOYPAD B 1
+36 P2 JOYPAD B 0
+84 P2 JOYPAD B 1
+88 P2 JOYPAD B 0

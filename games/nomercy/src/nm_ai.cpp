@@ -854,8 +854,10 @@ void ai_decide_in_ring() {
 }
 
 // N64 0x800F559C: presses C-right (AI block +0x0E = 1: switch the focused opponent,
-// opponent_switch_nearest) when the CPU can: standing (0x01), perched on the corner in the air (0x0A
-// with act_flags 0x02), or crouched after getting up (0x4F step 2). Renamed 2026-11-03 from
+// opponent_switch_nearest) in three states: standing (0x01), perched on the corner (0x0A with
+// act_flags 0x02), or crouched after getting up (0x4F step 2). The press at the perch does nothing:
+// opponent_switch_nearest is called only by state_01_stand, state_4F_get_up step 2,
+// state_AE_ladder_control and match_init_wrestlers (the area change). Renamed 2026-11-03 from
 // ai_can_act. (The original leaves v0 at 0, 1 or 2 from its compares, 1 after the press; no caller
 // reads it.)
 void ai_press_focus_switch() {

@@ -1475,9 +1475,9 @@ the function also sets a value the analysis cannot resolve.
   - 13000: fail to grab belt from top of ladder
   - 13001: big grasp at top of ladder
 
-### 0xBE WalkInToStart
+### 0xBE AreaChange
 
-- Handler `state_BE_walk_in` (likely, name from code, validated: none)
+- Handler `state_BE_area_change` (likely, name from code, validated: none)
 - Entered from: `area_change`, `match_init_wrestlers`
 - Moves to (in the handler itself): -
 - Animations:

@@ -11,7 +11,7 @@ namespace {
 enum : u32 {
     A_JOINT_LISTS = 0x80146844,   // s8 *[22]: lists of attacking joints, indexed by the move's bytes +0x0D-0x0F for the list kinds (5-16 / 28 / 31)
     A_TARGET_JOINTS = 0x8014689C, // s8[]: the target joints a strike must reach (5, 1, -1)
-    A_HEIGHT_WINDOW = 0x8016B778, // f32 at +0x50 of each slot's 112-byte radius block: the height window above its lowest joint
+    A_HEIGHT_WINDOW = 0x8016B778, // A_JOINT_RADIUS + 76, the last f32 of each slot's 112-byte radius block: the height of the window above its lowest joint, always 180.0 (wrestler_bbox is its only writer)
     A_HEALTH_BANDS = 0x801468A0,  // s16[4]: 128 64 32 0, the health bands of the reaction tables
     A_SPIRIT_BONUS = 0x801465B4,  // s8[]: spirit bonus by attrs +5
     A_REGION_TABLE = 0x801461C0,  // f32[?][3]: extra region damage in state 73 by attrs +22 of both

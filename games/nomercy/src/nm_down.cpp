@@ -1310,7 +1310,8 @@ void state_17_on_ropes(WrestlerCtx *ctx) {
 
 
 // N64 0x8011E2F0: state 0x70, knocked over the top rope.
-// - Step 0, a cage escape (scratch_flags 0x01): 12151 (12152 in the cage match).
+// - Step 0, hit while draped over the ropes (scratch_flags 0x01, set with the state by strike_land,
+//   dive_land_hit and run_collide): 12151 (12152 in the cage match).
 // - Step 0, off the apron (location now 0x04, facing the side's angle, on the apron line): 12911 with
 //   hit_flags 0x1000, 12908 with 0x400 or on side 0 within 140 of the middle, else 12909.
 // - Step 0, from the ring, after the slide to the ropes (pair_scripted_place): 20% out to the floor

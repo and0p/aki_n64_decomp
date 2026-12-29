@@ -927,7 +927,8 @@ void model_animate(s32 slot, s32 anim, s32 frame, Vec3 *pos, s32 facing, const V
 // object_fly and weapon_release read them on the next tick; the rest of the draw (the render tree,
 // lighting, the ladder's hinge) is left to the host. Types 31 and up (a move's effect sprite) run
 // object_fx_draw first (0x80026078), which counts the flipbook down and on its last frame ends the pose
-// (+0 = 1, +3 = -1), so that part is kept.
+// (+0 = 1, +3 = -1), so that part is kept. It must not run as well as objects_draw, or a sprite is counted down twice:
+// match_tick calls it only while g_host_has_draw (nm_host.h) is false.
 // During an instant replay match_draw runs objects_draw only on the frames that show a new recorded frame
 // (replay_new_frame), so nothing is done here on the others.
 void objects_probe_points() {

@@ -455,6 +455,30 @@ Exhibition Falls Count Anywhere P1vsP2
 - Left out as repeats (no new code, no new outcome): a pin backstage, a strike that hits one's own partner. The
   handicap match's run-in is CPU-controlled and Survival is played against the CPU: both wait for the CPU matches.
 
+## Leftover branches
+
+`branch_cases.py` adds 25 segments under the hubs above for branches of the move code nothing else ran. A move is only
+there when the game picks it by itself (where the two stand, finisher mode, what the other is doing), not because it
+is in some wrestler's move list.
+
+| Under | Segments |
+|---|---|
+| `Apron` | the finisher and the strong move across the ropes, from each side; walking along the ropes in a lock-up; running grapple at the apron; grapple that misses; dive at one on the apron; run along the apron up the turnbuckle; runner off the ropes knocks a man off the apron |
+| `Corner` | finisher from behind, running grapple from behind |
+| `Front Lock-up Strong` | move that ends in a strike; rolling move a super heavy turns around; whip reversed into a corner strike that hits |
+| `Neutral` | dive dodged on the ground; run started with the back to near ropes; running flying move that hits; two runners collide on the apron; grappled and struck while taunting |
+| `Opponent Standing` | dive hits a taunting man from behind |
+| `Floor` | dive at a downed man outside |
+| `Tag` | the finisher with the partner (A+B+L+R) |
+| `In Reach (Triple Threat)` | dive breaks up a pin; whipped into a man in the corner |
+
+- A dive is dodged when the downed man's time runs out while the diver is in the air (0x79-0x7B, steps 2-3): his
+  escape time is set to 16 as the diver leaves the turnbuckle.
+- Not reached: a dive at a downed man that hits a third man standing in between. The code allows it, but the diver missed
+  him from every spot tried.
+- Left out: the finishers' "from behind" and "in the corner" variants with the partner (one instruction each), and a
+  dive off the ladder at a downed man (the same path as `Dive Off Top Of Ladder`).
+
 ## Cage tree
 
 `cage_cases.py`, under `Cage Match P1vsP2` (tag `cfg-cage-v1`, references `cage-v1/...`):
@@ -508,3 +532,32 @@ built under its own root rather than replacing it. The main changes relative to 
 - `Holding Weapon` / `Opponent Holding Weapon` become the single `Weapon` category plus role-flows.
 - Running tests include their own run start.
 - Every segment gets a 4-frame buffer at its start.
+
+## CPU hub (in a scratch project; not installed)
+
+CPU tests get their own hub, `CPU`, directly below the loaded match (`Exhibition P1vsP2`), beside the hubs of the
+input-driven tests. Nothing input-driven goes below it and no CPU case goes elsewhere. Another match type gets its own
+`CPU` hub below its own loaded match.
+
+```text
+Exhibition P1vsP2
+├─ Neutral, Grapple, ...     (input-driven)
+└─ CPU                       (the CPU-toggle unlock is written; both still stand)
+   ├─ Neutral (CPU), Grapple (CPU), Dazed (CPU), Rear (CPU), Kneeling (CPU)
+   └─ Prone (CPU), Supine (CPU), Corner (CPU), Ropes (CPU)
+      └─ cases: the CPU is switched on in the case itself, so the setup plays the same every time
+```
+
+- **Sweep cases are generated and stay local** (`_local/ai_sweep/`: `gen.py`, `run.sh`, `cov.py`, `mut.py`). They are
+  checked against the C++ and thrown away. Only cases worth watching are meant for the live tree.
+- **A case is RAM writes**: health, spirit, meter, CPU level and skill, the ten traits, and the match generator. The
+  human side, if there is one, plays random inputs. A forced-mode case also writes the AI block's mode and zeroes its steps.
+- **Pinning the rolls:** with increment = s - s x 0x5D588B65 (mod 2^32) the generator's state s never changes, so every
+  draw is (s & 0xFFFFF) / 1000. Write state, increment and the 32 pool entries (`0x80159350`) together.
+- **Use rolls at the thresholds** (`EDGES=1`): a planted off-by-one in `ai_pick_mode_weighted` was missed by 8 random
+  cases and caught by 12 threshold cases.
+- **Pilot, 2026-12-27** (one on one, in the ring): 305 cases, 36,600 ticks, no difference in match memory or the AI's own
+  data. 41.8% of the lines and 34.0% of the branches of `nm_ai.cpp` ran.
+- **Not covered:** apron, floor, cage, ladder, backstage, tag and run-in decisions; `ai_state_init` and the move lists
+  (they run while the match loads); modes 2, 37, 52, 54, 62, 63, 69, 70, 88-90, 95, 110 and 141 among those that could run
+  in the ring or start there.

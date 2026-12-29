@@ -17,7 +17,7 @@ void state_C3_cage_whip_defender(WrestlerCtx *ctx);
 void state_C2_cage_whip(WrestlerCtx *ctx);
 void state_C1_teeter_at_edge(WrestlerCtx *ctx);
 void state_BF_strike_raised_at_floor(WrestlerCtx *ctx);
-void state_BE_walk_in(WrestlerCtx *ctx);
+void state_BE_area_change(WrestlerCtx *ctx);
 void state_A9_referee_call(WrestlerCtx *ctx);
 void state_A8_referee_countout(WrestlerCtx *ctx);
 void state_A7_referee_at_hold(WrestlerCtx *ctx);
@@ -249,7 +249,7 @@ StateHandler state_handler(s32 state) {
     case state::RefereeAtHold: return state_A7_referee_at_hold;
     case state::GuestRefereeCountOut: return state_A8_referee_countout;
     case state::GuestRefereeCall: return state_A9_referee_call;
-    case state::WalkInToStart: return state_BE_walk_in;
+    case state::AreaChange: return state_BE_area_change;
     case state::StrikeFromRaisedPlaceAtFloor: return state_BF_strike_raised_at_floor;
     case state::TeeteringAtEdge: return state_C1_teeter_at_edge;
     case state::CageWhipAttacker: return state_C2_cage_whip;

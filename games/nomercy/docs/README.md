@@ -173,7 +173,8 @@ Function and field details are in `symbols/nomercy/` (`match.toml`, `types.h`); 
   count); three counts set end_flags 0x08. The pinned wrestler's escape time is `escape_time` op 1
   (formula in its desc): 95 plus the pinner's spirit / 5 plus a finisher bonus (10-25) minus the
   pinned wrestler's spirit / 3 and health / 2, plus damage history; mashing takes 1-3 frames off
-  per press; 90 frames or more means pinned, except that 90+ spirit caps it at 87. A broken pin
+  per press; 91 frames or more means pinned (90 still kicks out, on the frame of the third count),
+  except that 90+ spirit caps it at 87. A broken pin
   at count 2 plays the near-fall.
 - **Falls.** Each wrestler's end_flags (+0x94) says how it lost (pin 0x08, submission 0x20, TKO 0x40,
   floor under a rule 0x10, five more not identified); `match_end` turns them into result codes.

@@ -17,7 +17,7 @@ overlay; `match_load` tests nearly all of them while setting up)
 | 0x1000 | **singles**; slots 2 and 3 hold the ringside / run-in allies, each on the side of slot ^ 2 (`ai_decide_in_ring`, `ai_decide_tag`, the lock-up tag checks, mode 143); run-ins with rule 0x200 (`run_in_check`) |
 | 0x2000 | tag rules (`wrestler_may_act`, `tag_reach_flags_update`, `illegal_man_may_be_in_ring`, the tag deciders; the partner from 0x8016B92C) |
 | 0x4000 | elimination: **Survival** (with rules 0x100000, slot 0's fall ends it) and **Royal Rumble** (`elimination_record`, AI mode 144, the next entrant through 0xA3) |
-| 0x8000 | **triple threat** (`wrestler_out_ends_match`, `ai_decide_tag`, `ai_decide_floor`, the HUD panels; one-on-one count-out results in `match_result`) |
+| 0x8000 | **triple threat** (`wrestler_out_ends_match`, `ai_decide_tag`, `ai_decide_floor`, the HUD panels; its own count-out and time-limit results in `match_result`, shared with elimination as types 0xC000) |
 | 0x10000 | cage (`cage_shake_check`, `run_exit_check`, the lock-up's C-right whip into the cage, the camera) |
 | 0x20000 | set by the **handicap** style (2 vs 1, with 0x40); it enables `run_in_check`'s `run_in_try(3, 2)` slot-3 entrant, state 0xA3, `match_events` and the start places |
 | 0x40000 | **Ironman** (with rules 0x80000) |
@@ -42,7 +42,7 @@ overlay; `match_load` tests nearly all of them while setting up)
 | 0x20 | pins count (the referee counts: `state_45_pin_defender`, `ai_finisher_check`, `input_c_left`) |
 | 0x40 | **no tag rules** (tornado): `wrestler_may_act` lets everyone act, and the CPU's tag checks are skipped |
 | 0x200 | run-ins |
-| 0x400 | over-the-top elimination: standing up on the floor eliminates (end_flags 0x10); no whips over the ropes in the ring |
+| 0x400 | over-the-top elimination: standing or lying on the floor eliminates (end_flags 0x10; `state_01_stand` and `state_31_down` step 2); no whips over the ropes in the ring |
 | 0x800 | **bleeding on** (`move_aftermath_check` rolls `chance_roll` kind 4 only with it) |
 | 0x1000 | **first blood**: a cut ends the fall (see "Bleeding and first blood"; matches the 2026-12-25 replays) |
 | 0x2000 | the CPU does not use C-left on a downed opponent; weapon DQs (`strike_dq_check`) |
@@ -132,7 +132,7 @@ Each wrestler's `end_flags` (+0x94) says how it lost (or, for 0x100, won). `matc
 | 0x08 pinned | `referee_count_tick` at three | 0x4000 |
 | 0x40 TKO | the TKO check | 0x10000 |
 | 0x20 submitted | the ground hold 0x49 | 0x2000 |
-| 0x10 out over the top | standing on the floor under rules 0x400 | 0x80000 |
+| 0x10 out over the top | standing (0x01) or lying (0x31 step 2) on the floor under rules 0x400, while not already out (end_flags 0x01) | 0x80000 |
 | 0x100 last one standing (a win) | standing, entered under elimination rules, everyone else out | 0x800 |
 | 0x200 guest referee's call | `input_c_left_held` | 0x800000 |
 | 0x400 disqualified | `strike_dq_check`, `input_c_left_held` | 0x20000 |
@@ -302,7 +302,7 @@ table 0x8014636C).
   - type 0x200000 without rules 0x80000: **the healthier wrestler wins** (0x8C00); equal health → the
     higher statistic at 0x8009FDF8; equal again → `chance_check(500)`, **a coin flip**.
 
-Decompiled 2026-11-03 from the asm (`games/nomercy/src/nm_frame.cpp`), which corrects three details: in one-on-one
+Decompiled 2026-11-03 from the asm (`games/nomercy/src/nm_frame.cpp`), which corrects three details: in triple threat
 and elimination matches (types 0xC000) side A is the wrestlers **inside** and B those outside, so a
 count-out with one wrestler inside gives it the win (0x80400) and with several inside only records the
 ones outside as losers (play goes on); the "everyone" list of a draw is empty (nobody is recorded as

@@ -39,8 +39,8 @@ Strike moves come from the wrestler's own move set; their animations from `move_
 
 Returns the target slot (or 100 + object index), -1 for none. Only inside the move's active window
 (anim_frame between anim_player +8 and +9), except for a thrown object (kind 24). Candidates come from
-`hit_candidates`. The height window runs from the target's lowest joint plus a per-slot offset
-(0x8016B778 + 112 × slot); for an object from its y + 126. By strike kind:
+`hit_candidates`. The height window runs from the target's lowest joint to 180 above it (the f32 at
+0x8016B778 + 112 × slot, which `wrestler_bbox`, its only writer, always sets to 180.0); for an object from its y + 126. By strike kind:
 
 - kinds 1, 3, 17-19, 21, 22, 24-27, 29, 30 (and 5-16, 28, 31 with another joint list): the two
   wrestlers' joint 0 within **460**, then each attacking joint (the move's bytes +0x0D-0x0F: joint numbers, or for kinds
@@ -93,8 +93,9 @@ and decays (`hits_taken_decay`); several strike_flags bits map straight to hit_f
 
 **Over the ropes** (0x70, `state_70_over_ropes`): from the apron down to the floor (12908-12911 by
 hit_flags 0x1000 / 0x400 and position); from the ring **20% straight to the floor** (12143 / 12144) and
-**80% onto the apron** (12145 / 12146), location changed to match; in a cage (scratch_flags 0x01) into
-the cage instead (12151 / 12152); then a slide (8.0) with pose_flags 0x6000.
+**80% onto the apron** (12145 / 12146), location changed to match; one hit while draped over the ropes
+(scratch_flags 0x01, set by `strike_land`, `dive_land_hit` and `run_collide`) plays 12151 instead (12152
+in a cage match); then a slide (8.0) with pose_flags 0x6000.
 
 ## L from standing (`input_l`, read 2026-11-02)
 

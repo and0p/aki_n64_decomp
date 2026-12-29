@@ -133,10 +133,6 @@ symbol entry's `validated` key.
 - The dive over the ropes: where `side_point` puts its point, to square the code's 168-180 window with
   the 190-210 from the rope line the bot measured. (`movement.md`)
 - State 0x7E (`state_7E_walk_to_climb`) has no constant setter. Watch for it to see what sets it.
-- A move's effect sprite (`object_fx_draw`, object types 31 / 32): `objects_probe_points` gives the game's origin for it
-  in the three recordings that have one, but it also runs `object_fx_draw`, so a build that runs both it and
-  `objects_draw` counts a sprite down twice a frame (seen when it is run after the game's own draw). Which of the two
-  should do the count is open. A sprite also needs `virt_to_phys` from the host. (`nm_model.cpp`)
 - Object probe points: read `0x800A9C70 + 140 × object` (+1 count, +0x2C the points, 12 bytes each)
   for a few weapon types (a stick, a mid-size weapon, a ladder) while they are loose, to pin where
   the 2 / 4 / 8 points sit relative to the model. (`objects_and_weapons.md`)
@@ -150,8 +146,9 @@ symbol entry's `validated` key.
   like a slip for z in the original; an apron dive on an odd side would confirm it. (`ai.md`)
 - Mode 67 (`RunAtCarriedOpponent`, picked by the springboard / apron move bits) goes out on to the apron and then
   presses A (0x80106D44), so the name looks wrong. Which move it is for would settle a better one. (`ai.md`)
-- Read but not exercised: a dive that lands on a man in a pin or hold and breaks it up (`state_79_dive`, 0x44 / 0x48 /
-  0x4A), and the end of `recover_tick_ground` (getting up, or being held at 0 by the stay-down input).
+- Read but not exercised: a dive that lands on the man on top of a pin, or on either man in a ground hold or a move's own
+  pin (`state_79_dive`, 0x44 / 0x48 / 0x4A and 0x49 / 0x4B; landing on the pinned man is recorded: `Dive Breaks Up Pin`),
+  and the end of `recover_tick_ground` (getting up, or being held at 0 by the stay-down input).
 
 ### Differences seen against the earlier trace recordings
 

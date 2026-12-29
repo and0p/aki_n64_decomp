@@ -1,0 +1,31 @@
+dj-segment 1
+id: afa2b518-5f3d-4245-bf2c-3dc68cc007bb
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 296
+title: Run Along Apron Up Turnbuckle
+tags: gameplay apron running turnbuckle climb
+nm-case: apron-run-climb
+nm-proof: s32(RAM:0x1599a4) == 0xa && s32(RAM:0x1599a8) == 3
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Run Along Apron Up Turnbuckle
+8 P1 ANALOG RIGHT Y 32767
+8 P1 JOYPAD DOWN 1
+8 P2 JOYPAD DOWN 1
+12 P1 ANALOG RIGHT Y 0
+12 P1 JOYPAD DOWN 0
+16 P2 JOYPAD LEFT 1
+24 P1 ANALOG RIGHT Y 32767
+28 P2 JOYPAD LEFT 0
+36 P2 JOYPAD LEFT 1
+52 P2 JOYPAD LEFT 0
+56 P2 JOYPAD LEFT 1
+58 P1 ANALOG RIGHT Y 0
+58 P1 JOYPAD B 1
+64 P2 JOYPAD LEFT 0
+68 P2 JOYPAD LEFT 1
+80 P2 JOYPAD LEFT 0
+88 P2 JOYPAD LEFT 1
+96 P2 JOYPAD LEFT 0
+96 P2 JOYPAD DOWN 0
+138 P1 JOYPAD B 0

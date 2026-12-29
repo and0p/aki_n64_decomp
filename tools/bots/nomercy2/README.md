@@ -25,6 +25,7 @@ The old order-based bot is gone. The pieces here are:
 - `cage_cases.py` — the cage match: its setups and cases.
 - `endings_cases.py`, `rumble_cases.py` — TKO, count-outs, the time limit, Ironman; the Royal Rumble.
 - `matchtype_cases.py` — triple threat, handicap and falls count anywhere, all wrestlers played by pads.
+- `branch_cases.py` — what was left of the moves: only what the game picks by itself, not every move in the tables.
 - `move_cases.py`, `dive_cases.py`, `trait_cases.py` — carries and chained moves; dives; what a wrestler's traits
   change, and running in and out of the ring.
 - `steps_cases.py` — the ring steps as a weapon, and the dives off the top of the ladder.

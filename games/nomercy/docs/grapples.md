@@ -118,7 +118,7 @@ The defender (0x52) follows the attacker's state_flags (0x01 released, 0x02 move
 | running at an opponent slumped in the corner (0x140) | 108, from behind 130 |
 | across the ropes (0x600) | finisher mode ready: the apron special 147 (defender on the apron, 0x200) / 151 (attacker on the apron) when `move_allowed`; A / B: 145 / 146 or 149 / 150 by strong; C-down: the pair 0x11 / 0x12 (defender on the apron) or 0x13 / 0x14 |
 | an opponent slumped in the corner (0x100), A / B: the corner moves | 0x80146A00 [rear][strong][B]: 108 / 113 / 118 / 123 front, 130 / 132 / 134 / 136 rear; finisher mode ready and strong: 128 / 138 (also A+B+L+R in a tag match on the partner, and A+B at an opponent without role_flags 0x01 on its own slot) |
-| a defender of 400 lb or more (trait WeightSuperHeavy, 0x1000), against a move without flags 0x2000 | moves 159 / 161 |
+| a defender of 400 lb or more (trait WeightSuperHeavy, 0x1000), against a move without flags 0x2000 | moves 159 / 161 (in a chained move, 0x5D / 0x5E, he turns it around after one frame: the attacker is the one thrown) |
 
 - **The defender's reversal try** (`grapple_defender_input`): one try per lock-up (reversal_flags 0x08 marks it
   used), only while it is in finisher mode or the attacker is not. Any of A / B / L / R (wrestlers with
@@ -248,8 +248,9 @@ someone already held. It starts a double team only when all of these hold:
 - the `location` words of the joiner, the held wrestler and the held wrestler's opponent share a bit of
   0x3C5 (ring, floor or one of the raised places; never the apron).
 
-It picks a position bit for the move: the joiner from behind (grapple_flags 0x80) gives 0x4000; otherwise 0x2000
-when the held wrestler has 0x80, else 0x1000. `double_team_grapple_start` then sets:
+It picks a position bit for the move from the two attackers' rear flags (grapple_flags 0x80 on the first
+attacker, the held wrestler's `opponent`, and on the joiner): neither behind 0x1000, one of them behind
+0x4000, both behind 0x2000. `double_team_grapple_start` then sets:
 
 | Who | State | Links |
 |---|---|---|
@@ -314,8 +315,8 @@ attacker's animation + 1 and settles by the end pose (`move_event` 0x200).
 - Decompiled and trace-checked 2026-11-02 (`games/nomercy/src/nm_grapple.cpp`): 0x50-0x52, the pair records,
   0x55 / 0x56, the move chains (the pose-6 lock-up chain, the 0x1E00 pin / hold chain into 0x4A / 0x4B
   or 0x48 / 0x49) and move_across_ropes_follow. `lockup_input` is now written out for every lock-up kind
-  (2026-11-03, from the asm; no recording runs the running, called-finisher, C-up place, drag and cage
-  paths; two
+  (2026-11-03, from the asm; the replays run all of it since 2026-12-27 except an apron move with record flags 0x1800 and
+  the partner's finisher from behind or in the corner; two
   bugs fixed in the normal path that no trace reached: the finisher test is grapple_flags 0x400000, not 0x40,
   and the tag double-team finisher starts on the partner's slot). `lockup_place_move` (the arena-zone
   place moves), the double-team

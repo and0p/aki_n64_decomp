@@ -1506,8 +1506,8 @@ desc = "Wrestler.strike_flags (+0x70): the kind of the incoming strike, stored b
 [[enum.value]]
 name = "Weak"
 value = 0x1
-desc = "the weak strike (state 0x22, moves 172-175; the ladder-top strike 0xB7); strike_land also turns AtCornerSlump / AtUpsideDown into Weak when the defender is not in that situation"
-basis = "strike_land callers state_22_strike / state_B7_ladder_strike pass 1; strike_land lines `(sf & ~0x1000u) | 1`; selects the light reaction tables (strikes.md)"
+desc = "the weak strike (state 0x22, moves 172-175; the ladder strikes 0xB7 from the top and 0xB9 from a rung); strike_land also turns AtCornerSlump / AtUpsideDown into Weak when the defender is not in that situation"
+basis = "strike_land callers state_22_strike / state_B7_ladder_strike / state_B9_ladder_mid_strike pass 1; strike_land lines `(sf & ~0x1000u) | 1`; selects the light reaction tables (strikes.md)"
 
 [[enum.value]]
 name = "Strong"
@@ -1968,7 +1968,7 @@ basis = "menu option Interference with single style; nm_frame run_in_check needs
 [[enum.value]]
 name = "OverTheTop"
 value = 0x400
-desc = "over-the-top elimination: standing on the floor eliminates; no whips over the ropes"
+desc = "over-the-top elimination: standing or lying on the floor eliminates (state_01_stand, state_31_down step 2); no whips over the ropes"
 basis = "Count Out option in categories 0x220 (Rumble/Survival); nm_down 394 / nm_stand 1169 end_flags on the floor, nm_run 184/462 rope rebound, AI apron deciders"
 
 [[enum.value]]
@@ -2329,7 +2329,7 @@ basis = "run_in_try sets it on the side's wrestler; the match end ORs result bit
 name = "EliminationEntry"
 value = 0x10
 desc = "entered under elimination rules (g_match_type 0x4000): check once for the win"
-basis = "set at match start and by run-ins under 0x4000; the standing state clears it and wins if all others are out (movement.md)"
+basis = "set under 0x4000 at the end of a run-in (state_A3_run_in step 16) and, in match_init_wrestlers' area-change half, for a run-in at step 15 or later carried into the new area; not set for a new match (match_load zeroes the byte); the standing state clears it and wins if all others are out (movement.md)"
 
 [[enum]]
 namespace = "weapon_flags"
@@ -3180,19 +3180,19 @@ desc = "A_AREA_CHANGE_ORDER (0x80159608, s32[4]): the order the wrestlers come t
 [[enum.value]]
 name = "Running"
 value = 0x100
-desc = "the mover runs in (it left running): state 190 step 1, walk_speed 8, aux_timer 20"
+desc = "the mover runs in (it left running): state AreaChange (0xBE) at state_step 1, a walk_speed 8 step vector, aux_timer 20"
 basis = "area_change (prev_state Running); match_init_wrestlers `e & 0x100`"
 
 [[enum.value]]
 name = "Walking"
 value = 0x200
-desc = "the mover walks in (step 9, turned round 180 degrees: it leads its partner in): state 190 step 3"
+desc = "the mover walks in backwards, leading its partner: its step vector is 9.0 long along the door's facing and its facing is then turned round 180 degrees; state AreaChange (0xBE) at state_step 3"
 basis = "area_change `a->slot | 0x200`; match_init_wrestlers `e & 0x200`"
 
 [[enum.value]]
 name = "Partner"
 value = 0x400
-desc = "the mover's partner (area_change's b), placed at an offset from the entry before it: state 190 step 5"
+desc = "the mover's partner (area_change's b), placed at an offset from the entry before it: state AreaChange (0xBE) at state_step 5"
 basis = "area_change `b->slot | 0x400`; match_init_wrestlers `e & 0x400`"
 
 [[enum]]

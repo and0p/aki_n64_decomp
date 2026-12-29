@@ -45,7 +45,8 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
 - **Step 3:** escape counts down by 1 a frame and once more per four counted presses (`recover_tick` / `mash_count`); at
   0 it gets up through **0x4F**, or rolls out of the ring (**0x99**) when it has lost a fall in the
   ring. It stays down, the time held at 0, while a dive at it is in the air (`wait_for_diver`, `down_count_others` until 2026-12-20: an
-  opponent in the dive states 0x79-0x7B at step 2-3 with dive_flags 0x02) or while stick_pushed is set (**the control stick
+  opponent in the dive states 0x79-0x7B at step 2-3 with dive_flags 0x02; he then rolls clear, and a dive whose move has record flag
+  0x10 hurts the diver: replay `Dive Dodged On The Ground, Diver Hurt`) or while stick_pushed is set (**the control stick
   pushed past 40** on either axis;
   `frame_loop.md`). The count does not run while the opponent is in its **special taunt** (0x1B with
   scratch_flags 0x10, move 230), nor under a forced stay-down (scratch_flags 0x02) until the opponent
@@ -123,8 +124,11 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
     0x04 (broken) and the HUD message when both are in play.
 - **The count** (`referee_count_tick`, `g_pin_counts` 0x8016B8F0): one count per **30 frames**
   (`clock_tick(.., 30)`); at **3** the pinned wrestler's end_flags gets 0x08 (pinned). A pin broken at
-  2, 20 frames or more into it, plays the near-fall message. So a pin escape time of 90 frames or more
-  means pinned; 87 (the 90-spirit cap) always kicks out just before three. In guest-referee matches the
+  2, 20 frames or more into it, plays the near-fall message. So, without mashing, a pin escape time of
+  **91** frames or more means pinned and exactly 90 still kicks out: for a pin that starts on frame T the
+  third count falls on T+90, but each frame the wrestlers update before the count, and on T+90 a time of
+  90 runs out and clears the count flag (pose_flags 0x400) first (read from the code, not run). 87 (the
+  90-spirit cap) always kicks out just before three. In guest-referee matches the
   count does not run by itself.
 
 ## The stick: staying down (read 2026-11-02)

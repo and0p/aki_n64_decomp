@@ -1,0 +1,25 @@
+dj-segment 1
+id: d69b99bd-1084-4d11-b7e5-8af6fdbf12bc
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 404
+title: Dive At One On Apron
+tags: gameplay poked turnbuckle aerial apron p2
+nm-case: dive-at-apron
+nm-proof: s16(RAM:0x159ff0) == 263 && s32(RAM:0x1599a4) == 0x70
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 4
+---
+0 [EVENT] Dive At One On Apron
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 P2 JOYPAD LEFT 1
+8 P2 JOYPAD UP 1
+32 [EVENT] P2 climb top-right
+32 P2 JOYPAD LEFT 0
+32 P2 JOYPAD RIGHT 1
+44 P2 JOYPAD RIGHT 0
+52 P2 JOYPAD RIGHT 1
+62 P2 ANALOG RIGHT Y 32767
+66 P2 JOYPAD RIGHT 0
+66 P2 ANALOG RIGHT Y 0
+66 P2 JOYPAD UP 0
+66 P2 JOYPAD B 1
+228 P2 JOYPAD B 0

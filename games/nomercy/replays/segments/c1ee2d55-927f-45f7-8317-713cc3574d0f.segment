@@ -1,0 +1,26 @@
+dj-segment 1
+id: c1ee2d55-927f-45f7-8317-713cc3574d0f
+parent: 94c9030e-6a11-43f6-bed2-a85701dd4e3b
+frames: 434
+title: Finisher With Partner (A+B+L+R)
+tags: gameplay poked tag double-team lockup strong finisher
+nm-case: tag-partner-finisher
+nm-proof: s16(RAM:0x159c98) == 70 && s32(RAM:0x1599a4) == 0x55
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 2 && s32(RAM:0x15a054) == 0x31 && u16(RAM:0x15a0c2) == 1 && s32(RAM:0x15a3ac) == 0x1 && u16(RAM:0x15a41a) == 2
+---
+0 [EVENT] Finisher With Partner (A+B+L+R)
+8 [WRITE] RAM 0x159a7d 04
+8 P1 JOYPAD RIGHT 1
+8 P1 JOYPAD UP 1
+168 P1 JOYPAD RIGHT 0
+168 P1 JOYPAD UP 0
+168 P1 JOYPAD B 1
+192 P1 JOYPAD B 0
+234 P1 JOYPAD R 1
+234 P1 JOYPAD Y 1
+234 P1 JOYPAD B 1
+234 P1 JOYPAD L 1
+242 P1 JOYPAD B 0
+242 P1 JOYPAD Y 0
+242 P1 JOYPAD R 0
+242 P1 JOYPAD L 0

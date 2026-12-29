@@ -509,7 +509,7 @@ gen_sets_modes = ["136 StrikeFromBehind", "138 OnLadderAgainstOpponent", "144 Ch
 addr = 0x800F559C
 name = "ai_press_focus_switch"
 proto = "void ai_press_focus_switch(void)"
-desc = "Renamed 2026-11-03 from ai_can_act: it presses C-right (AI block +0x0E = 1, the focus switch that opponent_switch_nearest reads) when the CPU can: standing (0x01), perched in the air on the corner (0x0A with act_flags 0x02) or crouched after getting up (0x4F step 2). Its return register is left unset; no caller reads it. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm). Called by ai_choose_mode (re-focusing), ai_think, ai_decide_in_ring and several modes (32: switching to the teammate's opponent)."
+desc = "Renamed 2026-11-03 from ai_can_act: it presses C-right (AI block +0x0E = 1, the focus switch that opponent_switch_nearest reads) in three states: standing (0x01), perched on the corner (0x0A with act_flags 0x02) or crouched after getting up (0x4F step 2). The press at the perch does nothing: opponent_switch_nearest is called only by state_01_stand, state_4F_get_up step 2, state_AE_ladder_control and match_init_wrestlers (the area change). Its return register is left unset; no caller reads it. Decompiled 2026-11-03 (games/nomercy/src/nm_ai.cpp, from the code and asm). Called by ai_choose_mode (re-focusing), ai_think, ai_decide_in_ring and several modes (32: switching to the teammate's opponent)."
 status = "confirmed"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_ai.cpp"

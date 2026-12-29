@@ -27,7 +27,7 @@ A switch on the phase word `0x801591FC` (0-4):
 - **Phase 0, set-up:** buffers reset, `g_match_minutes` and the flag blocks cleared, the count-out
   set up (`countout_tick(0)`), objects cleaned up, `match_init_wrestlers` (start positions; after
   an area change, the new area's door, where the mover and a partner brought along come in through
-  `state_BE_walk_in`). Then phase 1, a
+  `state_BE_area_change`). Then phase 1, a
   wait counted down from 30 (`0x801591E0`) at whose start empty run-in slots (roster_id -1 and `role_flags 0x02`)
   and run-ins (state 0xA3) are hidden.
 - **Play, every frame** (unless `0x80162A7C` bit 1, a move's instant replay or the end-of-match replay, which runs

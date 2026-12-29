@@ -1,0 +1,19 @@
+dj-segment 1
+id: ee53ca06-3e15-46c6-a113-e0269514bc55
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 158
+title: Grapple From Apron Misses
+tags: gameplay apron grapple whiff
+nm-case: apron-grapple-miss
+nm-proof: s32(RAM:0x1599a4) == 0x50 && u16(RAM:0x159a12) == 2
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Grapple From Apron Misses
+8 P2 JOYPAD LEFT 1
+32 P2 JOYPAD DOWN 1
+36 P2 JOYPAD DOWN 0
+44 P2 JOYPAD DOWN 1
+52 P2 JOYPAD DOWN 0
+60 P2 JOYPAD LEFT 0
+68 P1 JOYPAD B 1
+72 P1 JOYPAD B 0

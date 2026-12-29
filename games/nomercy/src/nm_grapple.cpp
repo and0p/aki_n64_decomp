@@ -556,7 +556,8 @@ static s32 corner_finisher(u32 flags) { return (flags & grapple_flags::Rear) ? 1
 //   finisher, A / B with the d-pad from the tables by strong (0x04), B and direction (rear: any
 //   direction), the trait WeightSuperHeavy turning a non-0x2000 move into 159 / 161;
 // - finally, from behind, C-up the carry 0x81 / 0x82, C-down the standing hold from behind 0x7F / 0x80.
-// No recording runs the running, called-finisher, C-up place, drag and cage paths; those are read from the code.
+// No replay runs an apron move with record flags 0x1800 (0x59 / 0x5A), or the partner's finisher from behind or in the
+// corner; those are read from the code.
 s32 lockup_input(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;

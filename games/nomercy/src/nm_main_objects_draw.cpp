@@ -2,6 +2,7 @@
 // mask from the options, a per-wrestler attached model and a billboard quad, objects_draw (each draw: the objects'
 // matrices, probe points and draw flags), the little-endian bit stream, and the game thread with its overlay loop.
 #include "nm_globals.h"
+#include "nm_host.h"
 #include "nm_main_objects_draw.h"
 #include "nm_libultra.h"
 #include "nm_main_anim_setup.h"
@@ -276,6 +277,7 @@ void anim_quad_show(s16 slot, s16 v) {
 //     (arena_scenery_shown) matrix = scale(1.25, 1, 1.25) placed at object 3's (x, 90, z) and shown, else hidden;
 //     node_tree_update.
 void objects_draw() {
+    g_host_has_draw = true;  // not in the original: match_tick then leaves the objects to this function
     f32 ex, ey, ez;  // sp 160 / 164 / 168
     camera_eye_get(&ex, &ey, &ez);
     const f64 k = 0.087890625;  // 0x80055E58: 360 / 4096

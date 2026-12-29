@@ -1,0 +1,16 @@
+dj-segment 1
+id: 078dc505-0e84-4b44-8ccd-557159ac2c17
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 392
+title: Apron Strong Move From Apron
+tags: gameplay apron lockup strong a
+nm-case: apron-strong
+nm-goal: s16(RAM:0x159c98) == 150
+---
+0 [EVENT] Apron Strong Move From Apron
+8 P1 JOYPAD LEFT 1
+52 P1 JOYPAD LEFT 0
+52 P1 JOYPAD B 1
+76 P1 JOYPAD B 0
+120 P1 JOYPAD B 1
+124 P1 JOYPAD B 0

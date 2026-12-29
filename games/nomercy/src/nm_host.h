@@ -18,4 +18,9 @@ struct HostHooks {
 };
 extern HostHooks g_host;
 
+// Ours, not the game's: objects_draw sets it on its first call and nothing clears it, so it says whether this build
+// has the draw. match_tick runs objects_probe_points, the stand-in for objects_draw, only while it is false. It is
+// not per tick (an area change runs two ticks with no draw between them) and need not go in a saved state.
+extern bool g_host_has_draw;
+
 }  // namespace nm

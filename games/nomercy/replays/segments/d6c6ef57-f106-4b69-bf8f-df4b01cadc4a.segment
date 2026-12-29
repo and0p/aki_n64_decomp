@@ -1,0 +1,21 @@
+dj-segment 1
+id: d6c6ef57-f106-4b69-bf8f-df4b01cadc4a
+parent: cd15e5c5-7919-4cd8-9e5d-751c31dc12ca
+frames: 224
+title: Run Started With Back To Near Ropes
+tags: gameplay running ropes rebound start
+nm-case: run-off-near-ropes
+nm-proof: s32(RAM:0x1599a4) == 0x4 && s32(RAM:0x1599a8) >= 5
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Run Started With Back To Near Ropes
+8 P1 JOYPAD RIGHT 1
+88 P1 JOYPAD UP 1
+100 P1 JOYPAD UP 0
+108 P1 JOYPAD UP 1
+116 P1 JOYPAD UP 0
+128 P1 JOYPAD UP 1
+132 P1 JOYPAD UP 0
+132 P1 ANALOG RIGHT Y 32767
+136 P1 ANALOG RIGHT Y 0
+136 P1 JOYPAD RIGHT 0

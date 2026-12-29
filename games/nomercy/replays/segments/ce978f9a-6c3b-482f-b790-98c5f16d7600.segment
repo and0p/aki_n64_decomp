@@ -1,0 +1,21 @@
+dj-segment 1
+id: ce978f9a-6c3b-482f-b790-98c5f16d7600
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 350
+title: Walk Along Ropes In Apron Lock-up
+tags: gameplay apron lockup walk
+nm-case: apron-lockup-walk
+nm-proof: s32(RAM:0x1599a4) == 0x51 && s32(RAM:0x159cfc) == 0x52 && (u32(RAM:0x159a08) & 0x400) == 0x400
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 2 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Walk Along Ropes In Apron Lock-up
+8 P1 JOYPAD LEFT 1
+52 P1 JOYPAD LEFT 0
+52 P1 JOYPAD B 1
+76 P1 JOYPAD B 0
+120 P1 JOYPAD UP 1
+164 P1 JOYPAD UP 0
+164 P1 JOYPAD DOWN 1
+208 P1 JOYPAD DOWN 0
+208 P1 JOYPAD R 1
+212 P1 JOYPAD R 0

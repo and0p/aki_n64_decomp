@@ -69,6 +69,12 @@ inside `match_load(1)`, with the old area's objects still posed, and once from `
 the new area's objects have their types but every model record's +3 is -1, so there is nothing to compute. They are
 posed in that second tick and drawn after it. Objects do not come along: a held weapon is gone in the new area.
 
+**With or without the draw.** `objects_draw` counts a move's effect sprite (types 31 / 32) down and ends it. A build
+without `objects_draw` gets that and the points from `objects_probe_points` at the top of `match_tick`; the first
+`objects_draw` sets `g_host_has_draw` (`nm_host.h`, ours, not the game's) and `match_tick` then leaves it out. Neither
+runs in a match that is not shown (`match_type::Headless`), as in the original; no recording covers that. The countdown
+builds a display list, so it needs `virt_to_phys` from the host.
+
 ## Getting a weapon
 
 - **C-left with the d-pad toward a zone that allows it** (`input_weapon_grab`; when running, C-left

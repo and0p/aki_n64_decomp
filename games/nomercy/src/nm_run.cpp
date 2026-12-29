@@ -2293,7 +2293,7 @@ static void match_request(s32 area) {
 
 // N64 0x800EDCF4: leaving for another area through zone id's door (not in ladder matches or rules 0x200000).
 // - The area comes from table 0x80145140.
-// - Both go to the area state 190 (aux_timer 10000; a 0x1000 door entry sets match flag 0x04 and timer 4, 6 after
+// - Both go to state 0xBE AreaChange (aux_timer 10000; a 0x1000 door entry sets match flag 0x04 and timer 4, 6 after
 //   a run).
 // - The wrestlers' order at 0x80159608: those going first, then the rest by distance.
 s32 area_change(Wrestler *a, Wrestler *b) {
@@ -2319,7 +2319,7 @@ s32 area_change(Wrestler *a, Wrestler *b) {
         area = (u8)kind;
     mem_w32(A_NEXT_ARENA, (u32)area);
     match_request(area);
-    wrestler_set_state(a, 190);
+    wrestler_set_state(a, state::AreaChange);
     u16 timer = 10000;
     if (kind & 0x1000) {
         g_match_flags[0] |= 4;
@@ -2327,7 +2327,7 @@ s32 area_change(Wrestler *a, Wrestler *b) {
     }
     a->aux_timer = timer;
     if (b) {
-        wrestler_set_state(b, 190);
+        wrestler_set_state(b, state::AreaChange);
         b->aux_timer = a->aux_timer;
     }
     u32 order = A_AREA_CHANGE_ORDER;

@@ -483,7 +483,7 @@ enum Bits : u8 {
 // dive_land_hit stores Dive
 namespace strike_flags {
 enum Bits : u32 {
-    Weak = 0x1,                        // the weak strike (state 0x22, moves 172-175; the ladder-top strike 0xB7); strike_land also turns AtCornerSlump / AtUpsideDown into Weak when the defender is not in that situation
+    Weak = 0x1,                        // the weak strike (state 0x22, moves 172-175; the ladder strikes 0xB7 from the top and 0xB9 from a rung); strike_land also turns AtCornerSlump / AtUpsideDown into Weak when the defender is not in that situation
     Strong = 0x2,                      // the strong strike (state 0x23, moves 186-191)
     AtRunner = 0x4,                    // the strike at a running opponent (state 0x24, move 205; the opponent has action_flags 0x20, set by the run states)
     ShoulderBlock = 0x8,               // the running strike, moves 192-198 (state 0x07)
@@ -581,7 +581,7 @@ enum Bits : u32 {
     Pin = 0x20,                   // pins count (the referee counts)
     NoTag = 0x40,                 // no tag rules (tornado): everyone may act, CPU tag checks skipped
     RunIns = 0x200,               // run-ins (interference) allowed
-    OverTheTop = 0x400,           // over-the-top elimination: standing on the floor eliminates; no whips over the ropes
+    OverTheTop = 0x400,           // over-the-top elimination: standing or lying on the floor eliminates (state_01_stand, state_31_down step 2); no whips over the ropes
     Bleeding = 0x800,             // bleeding on: blows may cut
     FirstBlood = 0x1000,          // first blood: a cut ends the fall
     Dq = 0x2000,                  // disqualifications on: weapon / illegal strikes DQ
@@ -921,9 +921,9 @@ enum Bits : u16 {
 // read by match_init_wrestlers.
 namespace area_change_order {
 enum Bits : u32 {
-    Running = 0x100,  // the mover runs in (it left running): state 190 step 1, walk_speed 8, aux_timer 20
-    Walking = 0x200,  // the mover walks in (step 9, turned round 180 degrees: it leads its partner in): state 190 step 3
-    Partner = 0x400,  // the mover's partner (area_change's b), placed at an offset from the entry before it: state 190 step 5
+    Running = 0x100,  // the mover runs in (it left running): state AreaChange (0xBE) at state_step 1, a walk_speed 8 step vector, aux_timer 20
+    Walking = 0x200,  // the mover walks in backwards, leading its partner: its step vector is 9.0 long along the door's facing and its facing is then turned round 180 degrees; state AreaChange (0xBE) at state_step 3
+    Partner = 0x400,  // the mover's partner (area_change's b), placed at an offset from the entry before it: state AreaChange (0xBE) at state_step 5
 };
 }  // namespace area_change_order
 

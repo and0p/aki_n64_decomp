@@ -1,0 +1,21 @@
+dj-segment 1
+id: a8dc8cc6-b103-431e-b1a9-dadefe27b302
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 240
+title: Runner Off Ropes Knocks Man Off Apron
+tags: gameplay running ropes apron knocked-off p2
+nm-case: run-knocks-off-apron
+nm-proof: s32(RAM:0x159cfc) == 4 && s32(RAM:0x1599a4) == 0x70
+nm-goal: s32(RAM:0x1599a4) == 0x31 && u16(RAM:0x159a12) == 4 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Runner Off Ropes Knocks Man Off Apron
+8 P2 JOYPAD LEFT 1
+88 P2 JOYPAD DOWN 1
+96 P2 JOYPAD DOWN 0
+96 P2 JOYPAD LEFT 0
+96 P2 JOYPAD RIGHT 1
+96 P2 ANALOG RIGHT Y 32767
+100 P2 JOYPAD RIGHT 0
+100 P2 ANALOG RIGHT Y 0
+164 P2 JOYPAD RIGHT 1
+168 P2 JOYPAD RIGHT 0

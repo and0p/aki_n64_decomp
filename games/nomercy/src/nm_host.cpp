@@ -6,6 +6,7 @@
 namespace nm {
 
 HostHooks g_host;
+bool g_host_has_draw = false;
 
 void host_model_visible(s32, s32) {}
 

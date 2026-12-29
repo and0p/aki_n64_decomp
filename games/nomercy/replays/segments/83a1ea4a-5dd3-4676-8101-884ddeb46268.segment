@@ -1,0 +1,20 @@
+dj-segment 1
+id: 83a1ea4a-5dd3-4676-8101-884ddeb46268
+parent: dae5c2b1-b5df-4622-ac3c-a304e286c3d8
+frames: 162
+title: Dive Hits Taunting Man From Behind
+tags: gameplay poked turnbuckle aerial taunt behind
+nm-case: dive-behind-taunt
+nm-proof: s32(RAM:0x1599a4) == 0x79 && s16(RAM:0x159d92) < 255
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x31 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Dive Hits Taunting Man From Behind
+0 P1 JOYPAD B 1
+8 [WRITE] RAM 0x159358 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03 e8 03
+8 [WRITE] RAM 0x159df7 00
+8 [WRITE] RAM 0x159df6 00
+8 [WRITE] RAM 0x159df5 06
+8 [WRITE] RAM 0x159df4 00
+8 P2 ANALOG LEFT Y 32767
+14 P2 ANALOG LEFT Y 0
+14 P1 JOYPAD B 0

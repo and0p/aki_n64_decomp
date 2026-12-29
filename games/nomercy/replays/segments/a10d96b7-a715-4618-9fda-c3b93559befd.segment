@@ -1,0 +1,59 @@
+dj-segment 1
+id: a10d96b7-a715-4618-9fda-c3b93559befd
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 392
+title: Apron Finisher From Apron
+tags: gameplay poked apron lockup strong special finisher stick
+nm-case: apron-special
+nm-goal: s16(RAM:0x159c98) == 151
+---
+0 [EVENT] Apron Finisher From Apron
+8 [WRITE] RAM 0x8fb9d 10
+8 [WRITE] RAM 0x8fb9c f4
+8 [WRITE] RAM 0xa00bd 02
+8 [WRITE] RAM 0xa00bc d5
+8 [WRITE] RAM 0xab5cf 00
+8 [WRITE] RAM 0xab5ce 00
+8 [WRITE] RAM 0xab5cd 00
+8 [WRITE] RAM 0xab5cc 00
+8 [WRITE] RAM 0xab5d3 00
+8 [WRITE] RAM 0xab5d2 00
+8 [WRITE] RAM 0xab5d1 0f
+8 [WRITE] RAM 0xab5d0 05
+8 [WRITE] RAM 0xab5d7 f9
+8 [WRITE] RAM 0xab5d6 00
+8 [WRITE] RAM 0xab5d5 00
+8 [WRITE] RAM 0xab5d4 04
+8 [WRITE] RAM 0xab5db 00
+8 [WRITE] RAM 0xab5da 01
+8 [WRITE] RAM 0xab5d9 01
+8 [WRITE] RAM 0xab5d8 01
+8 [WRITE] RAM 0xab5df 01
+8 [WRITE] RAM 0xab5de 00
+8 [WRITE] RAM 0xab5dd 02
+8 [WRITE] RAM 0xab5dc 00
+8 [WRITE] RAM 0xab5e3 00
+8 [WRITE] RAM 0xab5e2 00
+8 [WRITE] RAM 0xab5e1 00
+8 [WRITE] RAM 0xab5e0 00
+8 [WRITE] RAM 0xab5e7 00
+8 [WRITE] RAM 0xab5e6 00
+8 [WRITE] RAM 0xab5e5 01
+8 [WRITE] RAM 0xab5e4 00
+8 [WRITE] RAM 0xab5eb 00
+8 [WRITE] RAM 0xab5ea 00
+8 [WRITE] RAM 0xab5e9 00
+8 [WRITE] RAM 0xab5e8 00
+8 [WRITE] RAM 0xab5ef 00
+8 [WRITE] RAM 0xab5ee 40
+8 [WRITE] RAM 0xab5ed 20
+8 [WRITE] RAM 0xab5ec 01
+8 [WRITE] RAM 0x9feb7 51
+8 [WRITE] RAM 0x9feb6 67
+8 [WRITE] RAM 0x159a7d 04
+8 P1 JOYPAD LEFT 1
+52 P1 JOYPAD LEFT 0
+52 P1 JOYPAD B 1
+76 P1 JOYPAD B 0
+120 P1 ANALOG LEFT Y 32767
+126 P1 ANALOG LEFT Y 0

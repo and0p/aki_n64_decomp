@@ -1,0 +1,20 @@
+dj-segment 1
+id: bc478860-9699-4b81-b27d-d0e7747b756a
+parent: 470c87f1-e455-47d6-b077-b4ed9b125e4b
+frames: 494
+title: Running Grapple At Apron
+tags: gameplay apron running grapple p2
+nm-case: apron-running-grapple
+nm-goal: s16(RAM:0x159ff0) == 145 && (u32(RAM:0x159d60) & 0x240) == 0x240
+---
+0 [EVENT] Running Grapple At Apron
+8 P2 JOYPAD LEFT 1
+108 P2 JOYPAD DOWN 1
+116 P2 JOYPAD DOWN 0
+116 P2 JOYPAD LEFT 0
+116 P2 JOYPAD RIGHT 1
+116 P2 ANALOG RIGHT Y 32767
+120 P2 JOYPAD RIGHT 0
+120 P2 ANALOG RIGHT Y 0
+132 P2 JOYPAD B 1
+138 P2 JOYPAD B 0

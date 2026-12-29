@@ -1,0 +1,26 @@
+dj-segment 1
+id: 5acab2e7-f03f-4641-951f-d4fa1e80f1c5
+parent: 872b9475-9167-4221-8284-72e48ed6b7b9
+frames: 276
+title: Whip Reversal (Corner Strike) Hits
+tags: gameplay poked whip reversal corner strike hit p2
+nm-case: corner-rebound-hits
+nm-proof: s32(RAM:0x159cfc) == 0x1a && s16(RAM:0x159a3a) < 255
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1
+---
+0 [EVENT] Whip Reversal (Corner Strike) Hits
+8 [WRITE] RAM 0x159358 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+8 P1 JOYPAD RIGHT 1
+8 P1 JOYPAD UP 1
+8 P1 ANALOG RIGHT Y 32767
+12 P1 JOYPAD RIGHT 0
+12 P1 JOYPAD UP 0
+12 P1 ANALOG RIGHT Y 0
+118 P2 JOYPAD B 1
+122 P2 JOYPAD B 0
+124 P1 JOYPAD DOWN 1
+124 P1 ANALOG RIGHT Y 32767
+124 P1 JOYPAD LEFT 1
+128 P1 JOYPAD DOWN 0
+128 P1 ANALOG RIGHT Y 0
+128 P1 JOYPAD LEFT 0

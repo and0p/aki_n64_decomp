@@ -169,7 +169,7 @@ s32 match_play_stopped() {
         const Wrestler *w = &g_wrestlers[i];
         if (w->roster_id == -1)
             continue;
-        if ((u32)(w->state - state::DragAttacker) < 2 || w->state == state::WalkInToStart)
+        if ((u32)(w->state - state::DragAttacker) < 2 || w->state == state::AreaChange)
             return 1;
     }
     return 0;
