@@ -408,7 +408,7 @@ enum Bits : u16 {
     StrongWhip = 0x40,             // The whip came from a strong hold (whipper's grapple_flags 0x04).
     AfterHop = 0x80,               // Set by the run hop-over (state 0x1E, with 0x1A0) and kept into the run after it (until the rebound relaunch, or dropped at the hop's end when hop_overs > 0): no whip reversal tries, no corner mash, passes through the ducker, treated like a whipped run at a corner.
     Hopping = 0x100,               // During the hop-over itself (state 0x1E); with AfterHop (0x180) a rope hit before frame 20 throws the runner over the top rope.
-    RopeReversal = 0x200,          // The whipped runner took the run over at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped. B / L / R instead stop at the ropes and do not set it.
+    RopeReversal = 0x200,          // The whipped runner took the run over at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped. It stays set in that run, and the opponent's grapple attempt still takes the runner as a whipped one by it. B / L / R instead stop at the ropes and do not set it.
     CornerTurnReversal = 0x400,    // The whip-into-corner reversal try with B / L / R succeeded: at the corner the runner turns (TurningInCorner).
     CornerStrikeReversal = 0x800,  // The same try with A: at the corner a rebound strike (CornerReboundStrike).
     StartAtRopes = 0x1000,         // The run starts already at the ropes (run_toward_ropes_check: close to side dir, facing away): it goes straight into the rope rebound (0x04 step 5).
@@ -535,7 +535,7 @@ enum Bits : u32 {
     KnockedBack = 0x10000,           // the reaction outcome 'knocked back': state 0x35
     KnockedDown = 0x20000,           // the reaction outcome 2: knocked down with the strike_reaction_anim fall (12565 knocked hard onto back ...)
     MoveReaction = 0x40000,          // the reaction outcome 0: state_2D plays the move's reaction animation (12531 standing and hit, 12533-12575 by hit_move.reaction)
-    NoDamage = 0x80000,              // state_2D / state_35 skip apply_damage
+    NoDamage = 0x80000,              // state_2D / state_35 skip apply_damage; no other reader, so it does nothing where wrestlers_knock_off_apron sets it (straight to 0x70, whose landing damage is applied anyway)
     Reaction0 = 0x100000,            // the hit move's reaction kind 0: strike_reaction_anim 12565 (knocked hard onto back) / 12566
     Reaction1 = 0x200000,            // reaction kind 1: strike_reaction_anim 12567 / 12568
     Reaction2 = 0x400000,            // reaction kinds 2 and 5: strike_reaction_anim 12569 / 12570; state_35 12543
@@ -776,7 +776,7 @@ enum Bits : u16 {
     Escaped = 0x2,            // the defender kicked out / mashed out (escape ran below 0)
     RopeBreak = 0x4,          // rope break (pair bounds / body past 230 under rule 0x02 in the ring), or the guest referee's break call
     Defeated = 0x8,           // the defender lost: pin counted (defender end_flags 0x01 without 0x02) or the held wrestler gave up; end animation +4/+5
-    BrokenUp = 0x10,          // a third wrestler broke the pin/hold up (dive, running/weapon break-up); end animation +6/+7 and the holder ends lying (settle_pose)
+    BrokenUp = 0x10,          // a third wrestler broke the pin/hold up (dive, running/weapon break-up); end animation +6/+7 at once, and the holder settles by its end pose (wrestler_settle_pose: lying, standing or off balance)
     Outcome = 0x1F,           // group LetGo|Escaped|RopeBreak|Defeated|BrokenUp: the pin/hold has been decided (always tested whole)
     Ending = 0x20,            // the attacker has started its end animation (step 2); the defender and the referee follow it
     Released = 0x40,          // set on the pin defender (0x45/0x4B) when the attacker let go; the 0x4B defender then ends in the down pose
@@ -1006,28 +1006,31 @@ enum Bits : u32 {
 // wrestler_data_from_choices maps its choices to these bits.
 namespace trait {
 enum Bits : u32 {
-    StyleWrestling = 0x1,         // "Wrestling Style" (WrestleMania 2000's label): Wrestling; move-set files read with list 0 (0x800442DC)
-    StyleHybrid = 0x2,            // "Wrestling Style" (WrestleMania 2000's label): Hybrid Wrestling; move-set files read with list 1 (0x800442E0)
-    StanceWrestling = 0x8,        // "Stance": Wrestling, animation style 0
-    StanceShoot = 0x10,           // "Stance": Shoot, style 1
-    StanceMartialArts = 0x20,     // "Stance": Martial Arts, style 2
-    StanceNormal = 0x80,          // "Stance": Normal, style 4
-    StanceWomen = 0x200,          // "Stance": Women, style 6
-    WeightLight = 0x400,          // weighs under 231 lb (wrestler_set_size sets one of the three over the stored bits, from the weight less 100 lb)
-    WeightHeavy = 0x800,          // weighs 231 to 399 lb
-    WeightSuperHeavy = 0x1000,    // weighs 400 lb or more (VPW2's label: super heavy): what reversal_check and the rear lock-up ask of a defender, so only the heaviest reverse those moves (was read as 'can reverse' until 2026-12-24)
-    IrishWhip = 0x2000,           // "Irish Whip Evasion" Yes; VPW2 and WrestleMania 2000 call the same choice "Irish Whip": it can whip and be whipped (and reverse the whip); without it its own whip trips and it resists others'
-    EntryJump = 0x8000,           // "Ring Entry": Jump (none of the five: Normal)
-    EntryOverTop = 0x10000,       // "Ring Entry": Over the top (Kane)
-    EntryLeapFrog = 0x20000,      // "Ring Entry": Leap Frog
-    EntryFlipOver = 0x40000,      // "Ring Entry": Flip Over (Jeff Hardy)
-    EntryWomen = 0x80000,         // "Ring Entry": Women
-    LeapRunner = 0x100000,        // L at a whipped runner leaps over it (none of the three: no dodge)
-    DropUnderRunner = 0x200000,   // L at a whipped runner drops flat
-    LeapOrDropRunner = 0x400000,  // L at a whipped runner drops flat, or leaps with the d-pad held
-    PerchClimb = 0x800000,        // "Turnbuckle Climbing": Climbing
-    PerchJump = 0x1000000,        // "Turnbuckle Climbing": Jump
-    HasCompanion = 0x10000000,    // partner_id is set
+    StyleWrestling = 0x1,          // "Wrestling Style" (WrestleMania 2000's label): Wrestling; move-set files read with list 0 (0x800442DC)
+    StyleHybrid = 0x2,             // "Wrestling Style" (WrestleMania 2000's label): Hybrid Wrestling; move-set files read with list 1 (0x800442E0). No roster wrestler has it: all 256 named attires have StyleWrestling (ROM, 2026-12-29)
+    StanceWrestling = 0x8,         // "Stance": Wrestling, animation style 0
+    StanceShoot = 0x10,            // "Stance": Shoot, style 1
+    StanceMartialArts = 0x20,      // "Stance": Martial Arts, style 2
+    StanceNormal = 0x80,           // "Stance": Normal, style 4
+    StanceWomen = 0x200,           // "Stance": Women, style 6
+    WeightLight = 0x400,           // weighs under 231 lb (wrestler_set_size sets one of the three over the stored bits, from the weight less 100 lb)
+    WeightHeavy = 0x800,           // weighs 231 to 399 lb
+    WeightSuperHeavy = 0x1000,     // weighs 400 lb or more (VPW2's label: super heavy): what reversal_check and the rear lock-up ask of a defender, so only the heaviest reverse those moves (was read as 'can reverse' until 2026-12-24)
+    IrishWhip = 0x2000,            // "Irish Whip Evasion" Yes; VPW2 and WrestleMania 2000 call the same choice "Irish Whip": it can whip and be whipped (and reverse the whip); without it its own whip trips and it resists others'
+    EntryJump = 0x8000,            // "Ring Entry": Jump (none of the five: Normal)
+    EntryOverTop = 0x10000,        // "Ring Entry": Over the top (Kane)
+    EntryLeapFrog = 0x20000,       // "Ring Entry": Leap Frog
+    EntryFlipOver = 0x40000,       // "Ring Entry": Flip Over (Jeff Hardy)
+    EntryWomen = 0x80000,          // "Ring Entry": Women
+    LeapRunner = 0x100000,         // L at a whipped runner leaps over it (none of the three: no dodge)
+    DropUnderRunner = 0x200000,    // L at a whipped runner drops flat
+    LeapOrDropRunner = 0x400000,   // L at a whipped runner drops flat, or leaps with the d-pad held
+    PerchClimb = 0x800000,         // "Turnbuckle Climbing": Climbing
+    PerchJump = 0x1000000,         // "Turnbuckle Climbing": Jump
+    PerchClimbVsDown = 0x2000000,  // VPW2's "Turnbuckle Climbing" against a downed opponent: climb. No Mercy's editor has no line for the choice and nothing in the main segment or the match overlay tests the bit; set in 248 of the 256 named attires
+    PerchJumpVsDown = 0x4000000,   // VPW2's "Turnbuckle Climbing" against a downed opponent: jump. No line in No Mercy's editor and no reader; set in the other 8 attires (Essa Rios, Taka Michinoku and Funaki, who all have PerchJump)
+    MaskCanTear = 0x8000000,       // VPW2 and WrestleMania 2000: its mask can be torn off in a hold. No Mercy keeps the bit and the choice but has no line for it in the editor and no reader (its state_49_held has no such test); set in 8 attires, Mankind's and Cactus Jack's
+    HasCompanion = 0x10000000,     // partner_id is set
 };
 }  // namespace trait
 

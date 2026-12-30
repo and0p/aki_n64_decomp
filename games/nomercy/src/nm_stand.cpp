@@ -135,8 +135,8 @@ void wrestler_add_health(Wrestler *w, s32 amount, s32 mode) {
     }
 }
 
-// N64 0x8011CF14: op 0 restarts, op 1 the regen tick: every 60 frames (90 with bonus_flags 0x02)
-// adds the attribute record's regen (+3, or +4 with the bit).
+// N64 0x8011CF14: op 0 restarts, op 1 the regen tick: every 60 frames adds the attribute record's regen (the byte
+// at attrs +0x03); with bonus_flags 0x02 (has bled) every 90 frames adds regen_bled (the byte at attrs +0x04).
 void health_regen(Wrestler *w, s32 op) {
     if (op == 0) {
         w->regen_timer = 0;

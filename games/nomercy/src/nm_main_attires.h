@@ -16,9 +16,9 @@ s32 main_8000A7D0();                                              // 0x8000A7D0
 u32 roster_group_entry(s32 group, s32 slot);                      // 0x8000A7D8
 u32 attire_alias(s32 roster, s32 attire);                         // 0x8000A8E0
 u32 profile_appearance(s32 name, s32 bank);                       // 0x8000A900
-s32 attire_field74(s32 roster, s32 attire);                       // 0x8000A958
-s32 field74_scale(s32 v);                                         // 0x8000A9A8
-s32 profile_byte1(s32 name, s32 bank);                            // 0x8000AA24
+s32 attire_height(s32 roster, s32 attire);                        // 0x8000A958
+s32 height_body_size(s32 v);                                      // 0x8000A9A8
+s32 profile_body_size(s32 name, s32 bank);                        // 0x8000AA24
 u32 attire_theme_word(s32 roster, s32 attire);                    // 0x8000AB64
 s32 attire_portrait_index(s32 roster, s32 attire);             // 0x8000AB9C
 s32 profile_block_decode(u32 block, s32 lookup, s32 index);       // 0x8000ABC8

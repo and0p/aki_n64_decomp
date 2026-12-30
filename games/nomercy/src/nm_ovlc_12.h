@@ -7,7 +7,7 @@
 namespace nm {
 
 void profile_stats_draw(u32 *dl, s32 roster, s32 attire, s32 alpha);   // 0x80113A30
-s32 profile_field74_value(s32 v);                                        // 0x80113D90
+s32 profile_height_inches(s32 v);                                        // 0x80113D90
 void quad_vtx_alpha_set(u32 vtx, s32 alpha);                             // 0x80113D98
 void tinted_quad_draw(u32 *dl, u32 vtx, s32 tex_id, s32 tlut, s32 x0, s32 y0, s32 x1, s32 y1, s32 color,
                       s32 alpha);                                        // 0x80113DB4

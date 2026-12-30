@@ -21,9 +21,10 @@ enum : u32 {
 //   minus 80 x down_count (down_count minus 2 under the opponent's misc_flags 0x04), x 1.5 on the floor in a tag match
 //   (type 0x2000), x 0.65 on the apron.
 // - op 1: the pin.
-// - op 2 / 9: 100 - spirit / 2 - health / 4.
+// - op 2 (0x56, 0x3F, the corner slump 0x18) / op 9 (draped over the ropes, 0x17: its only caller):
+//   100 - spirit / 2 - health / 4.
 // - op 3: the ground hold (60 in finisher mode, else op 6).
-// - op 4: draped on the ropes.
+// - op 4: slumped at the wall it ran into on the floor (0x15: its only caller): 180 - spirit / 2 - health / 4.
 // - op 5 / 6: the hold from behind and the carry: (200 or 300 + other.spirit / 2 - (spirit / 4 + health)) / 2.
 // - op 7: held upside down.
 // - op 8 (no caller): like ops 11+ returns the caller's leftover a3 (kept as stops).
@@ -91,8 +92,8 @@ s32 escape_time(Wrestler *w, Wrestler *other, s32 op) {
         time = (300 + other->spirit / 2 - (w->spirit / 4 + w->health)) / 2;
         break;
     case 4:
-        // Draped on the ropes (0x15): with count-outs on (g_countout bit 0) only while 6 or more
-        // counts are left, else 0.
+        // Slumped at the wall it was whipped into on the floor (0x15, state_15_run_into_wall; not the ropes, which
+        // are 0x17 and op 9): with count-outs on (g_countout bit 0) only while 6 or more counts are left, else 0.
         if (w->meter_flags & meter_flags::FinisherMode)
             return 0;
         time = 180 - (w->spirit / 2 + w->health / 4);
@@ -580,8 +581,8 @@ void state_4F_get_up(WrestlerCtx *ctx) {
     keep_in_bounds_self(w, 2.0f, 0, 0xFFFFE);
 }
 
-// N64 0x80130898: the frame of the animation's event of kind `kind` (its file 703 record's eight
-// (frame, kind) pairs), 0 for none.
+// N64 0x80130898: the frame of the animation's event with code `kind` (its file 703 record's eight
+// (frame, code) pairs), 0 for none. Both callers look for 2, which is a sound code (1-169 are sounds).
 s32 anim_event_frame(s16 anim, s32 kind) {
     u32 event = mem_u32(A_ANIM_RECORDS) + 36 * (u32)(anim - 11737) + 20;
     for (s32 i = 0; i < 8; i++, event += 2) {
@@ -611,7 +612,7 @@ void wrestler_pair_set_state_now(Wrestler *w, s32 state_a, Wrestler *other, s32 
 //   when the animation ends, the end animation: + 6 broken up (0x10 BrokenUp), + 4 the
 //   count done (0x08 Defeated), + 2 otherwise (let go 0x01, kicked out 0x02, rope break 0x04),
 //   mode 6 (state_flags 0x20, step 2).
-// - Step 2: sfx 1 at the event-2 frame, move_table_break, then unpaired into the end pose
+// - Step 2: sfx 1 at the frame of the animation's sound code 2, move_table_break, then unpaired into the end pose
 //   (broken up) or 0x30.
 // - Step 3 (0x44 after a dive that lands in a pin, state_79_dive): follows the defender's joint 0 horizontally (y of
 //   the delta zeroed), then faces back for a move with record flag 0x100000, picks the side (dir 3 / 1) and
@@ -1248,7 +1249,11 @@ void state_63_hit_while_down(WrestlerCtx *ctx) {
 //   held (stick_pushed), the escape time zeroed.
 // - Step 5: getting up off the ropes (12149) with the events.
 // - Step 6: hit while hanging there (12150, the damage from rec_a), then step 7 until it ends, back
-//   to step 3.
+//   to step 3. The machine code passes the context's +48, rec_a, the wrestler's own opponent (0x800E6798), where
+//   state_2D_knocked_down passes +56, rec_c, the one who struck. Only strike_land sends a wrestler here, and it makes
+//   the striker both pair_other and, unless the striker's partner is the one hit, the opponent. So the two differ
+//   when the wrestler is struck by its own tag partner (the damage is then worked out with its opponent as the
+//   attacker) or when its opponent changes before this step runs.
 void state_17_on_ropes(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1311,7 +1316,10 @@ void state_17_on_ropes(WrestlerCtx *ctx) {
 
 // N64 0x8011E2F0: state 0x70, knocked over the top rope.
 // - Step 0, hit while draped over the ropes (scratch_flags 0x01, set with the state by strike_land,
-//   dive_land_hit and run_collide): 12151 (12152 in the cage match).
+//   dive_land_hit and run_collide): 12151 (12152 in the cage match). This fall does not change the place in step 0
+//   as the other two do: the wrestler stays in the ring's place (and gets no slide or bounds in step 1) until the
+//   animation ends, when anim_end_apply takes the record's end place. 12151's is the floor; 12152's is 0, keep the
+//   place, so in the cage he ends in the ring and takes generic move 17's damage there.
 // - Step 0, off the apron (location now 0x04, facing the side's angle, on the apron line): 12911 with
 //   hit_flags 0x1000, 12908 with 0x400 or on side 0 within 140 of the middle, else 12909.
 // - Step 0, from the ring, after the slide to the ropes (pair_scripted_place): 20% out to the floor
@@ -1322,9 +1330,11 @@ void state_17_on_ropes(WrestlerCtx *ctx) {
 //   while).
 // - Step 1, when it ends on the apron: the damage as generic move 18 and the settle (0x30, count_timer
 //   the escape time, the mash count reset).
-// - Step 1, when it ends on the floor: generic move 23 / 24 / 17 (12908 / 12909 / else) and the
+// - Step 1, when it ends anywhere else: generic move 23 / 24 / 17 (12908 / 12909 / else) and the
 //   damage, then on the floor below 25 health, when down_count_allowed, the dazed get-up (12162 /
 //   12163 face down, step 2; into 0x32), else wrestler_settle_pose.
+// - hit_flags NoDamage (0x80000) is never read here (the machine code tests only 0x1000, 0x400 and 0x2000000), so
+//   the landing damage is applied whatever the flag says.
 // - Step 2: the slide (8.0), bounds, and at the end of the events (0x200) the escape time and mash
 //   count.
 void state_70_over_ropes(WrestlerCtx *ctx) {

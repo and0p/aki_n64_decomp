@@ -914,6 +914,15 @@ void grapple_start_pair(Wrestler *att, Wrestler *def) {
 
 // N64 0x801269DC: what an attempt that reached `def` does. Returns 1 when it started the
 // grapple; 0 when nothing came of it, but also after the deflections and the 64 / 65 pair.
+// - On 0 the one caller (state_50_grapple_attempt step 4) does not return, so in those three cases the same tick
+//   goes on to run the attacker's slide (2.0), bounds and move_event(ctx, 0) with the attacker already in its new
+//   state at step 0 (0x6D deflected, 0x5C countered with move 90, 0x40 the yank down). The step is not advanced:
+//   the target is only found inside the hit window, where the running attempt's step test cannot pass.
+//   move_event does nothing until the reach animation has fewer than 2 frames left.
+// - The timed A press (op 4) cannot pass for a defender slumped in the corner (0x18): only 0x32, 0x33 and 0x35
+//   record the press (op 1), every route into 0x18 is the wrestler's own set_state_now, and the update that runs
+//   again for it clears the "checked this frame" bit (op 0) before a handler that never sets it. So no clash
+//   starts on a corner slump.
 // - From behind (relative_position 0x08): grapple_flags 0x80.
 // - A defender caught taunting (27) loses 10 spirit.
 // - No grapple on a lying wrestler, one held without action_flags 0x200, or a guest referee counting or at a
@@ -1015,6 +1024,9 @@ s32 grapple_attempt_resolve(Wrestler *att, Wrestler *def) {
     }
     def_state = def->state;
     if (def_state != state::LockupDefender) {
+        // Never true as called (0x80126DB4): the one caller's target comes from hit_candidates kind 0, whose exclude
+        // mask (3 or 195 over action_flags) leaves out every Busy wrestler except one in 0x52, and nothing above
+        // sets the defender's Busy or changes its state without returning.
         if (def->action_flags & action_flags::Busy)
             return 0;
         def_state = def->state;
@@ -1261,6 +1273,8 @@ void state_50_grapple_attempt(WrestlerCtx *ctx) {
         if (!(w->grapple_flags & (grapple_flags::Grab | grapple_flags::FromApron | grapple_flags::Running)) && !(w->anim_player.hit_end < w->anim_frame))
             wrestler_turn_toward(w, w->facing_to_opponent, 34, 0);
         s32 target = grapple_attempt_target(w);
+        // A 0 from grapple_attempt_resolve falls through (bne at 0x80125BB0 is the only exit), also when it has
+        // just put w into 0x6D, 0x5C or 0x40: the slide, bounds and move_event below still run on it this tick.
         if (target != -1 && grapple_attempt_resolve(w, &g_wrestlers[target]))
             return;
         if (!(w->location & location::OnApron)) {
@@ -2211,7 +2225,8 @@ void state_0B_whip_attacker(WrestlerCtx *ctx) {
 //   0x10) the runner blocks with a foot and slams the whipper's head into the wall (12826) as the
 //   whipper is slammed into it (12825), else 12001 / 12002), else step 5.
 // - Step 5: the follow (pair_follow while state_flags 0x18), the impact sound on frame 29 (109 after
-//   a reversal, scratch_flags 0x01): 7 into the corner, else the wall's kind, and the events
+//   a reversal, scratch_flags 0x01, which never plays: the reversed slam 12002 has 51 frames): 7 into the
+//   corner, else the wall's kind, and the events
 //   2657 / 2658 (cage) or 2645 / 2646 (strong / weak whip).
 // - Step 6: the resisted whip's follow (event 73).
 void state_0C_whip_runner(WrestlerCtx *ctx) {

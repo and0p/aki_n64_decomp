@@ -32,7 +32,14 @@ Undertaker and Triple H match, codes, move numbers and records).
   category ids. For each entry the stream holds **w + 5 bits** (most significant first), w being the
   widest of the four categories' index widths (0x800442E4): the low w bits index the category's list of
   animation codes (*0x80045500[category]), the next 2 bits choose one of the four categories, and bit
-  w + 4 marks the move **preferred** (move flags 0x8000, the CPU's favourite). 157 entries fill exactly
+  w + 4 marks the move **preferred** (move flags 0x8000, the CPU's favourite). **Bits w + 2 and w + 3
+  have no reader**: the match skips them, and the edit screen unpacks them to its entry's +2 and +3
+  (`moveset_unpack_entries`), shows only the "Favorite" mark (the F, from +4) and stores 0 in both for
+  each of its 139 move lines when it writes a set back (edit overlay 0x8012422C and 0x8012460C, in the ROM
+  at the address less 0x80009510; read 2026-12-29). The roster's 64 files
+  still carry them: 402 of their 8,786 non-empty choices have one (1 in 327, 2 in 41, 3 in 34), most
+  often places 279 and 280 (1 in 63 files each, all but Andre the Giant's 594), then 70, 72, 81 and 83;
+  527 choices are preferred. 157 entries fill exactly
   1,472 bits. After the loop the rest of the 548 slots are filled: **fixed defaults** from 0x8014DCE0
   ((slot, category, index) entries), **derived slots** from 0x8014DD34 ((source, n, step): n > 0 sets slot
   n to the source's code + step; n ≤ 0 fills the −n slots after the source with code + step, + 2 × step
@@ -42,7 +49,15 @@ Undertaker and Triple H match, codes, move numbers and records).
   loaded wrestlers.
 - The code goes to `g_move_anims[slot][move]`; **file 497** maps it to `g_move_record_ids` (the move's index
   in the shared move table) and **file 495** holds that table: **2,136 move records of 36 bytes**
-  (`struct MoveRecord`), copied into `g_movesets`.
+  (`struct MoveRecord`), copied into `g_movesets`. 2,875 of file 497's 16,820 codes have a record (1,681
+  of them multiples of 10) and reach 2,135 records, every one but record 0; a record has the same
+  file-496 base whatever code reaches it, and 40 records have base 0.
+- **The move names are indexed by record**: files 106-110 hold 512 names each (u16 offsets, then
+  0-ended strings), and name n counted across the five is record n of file 495. Record 312 is
+  "Rockbottom" (The Rock's place 70, code 1820), 2112 "People's Elbow" (his place 155), record 0 the
+  Shift-JIS for "<none>". Follow-up and reversal records carry working labels ("rev 1/2", "rev 2/2 GG",
+  "rev 1/1 only", "rev 1/1 to Back", "rev 1/1 Catch"), 286 names are empty and 28 are Japanese; the 424
+  names past the last record are a 0x04 byte. Nothing in the match reads them (measured 2026-12-29).
 - The animation: **file 496** = `move_anim_id`'s table (0x8015A700): animation file = file496[code] +
   13090 + part.
 
@@ -60,7 +75,7 @@ The player is `struct AnimPlayer` in `symbols/types.h` (typed 2026-12-24); the n
 | header | +0x00 `yaw_delta` | the turn over the animation (from the header table), added to facing at the end (`anim_end_apply`) |
 | header | +0x04 `frame_count` | frame count |
 | 1 bit 7 | +0x05 `loops` | **loops** (704 animations): when it runs out `wrestlers_animate` starts it again |
-| 0 low 4 bits | +0x06 `location` | **where it ends**: `anim_end_location` (1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top of a raised place), `anim_end_height`, 0x55 / 0x56 |
+| 0 low 4 bits | +0x06 `location` | **where it ends**: `anim_end_location` (1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top of a raised place), `anim_end_height`, 0x55 / 0x56. 0 (5,485 records) keeps the place and takes the height from it. 4 (22 records) and 5 (6) are stored too and nothing tests for them: the place stays as it was and the height is left alone; the `!= 2` tests read them as not the floor |
 | header | +0x07 `pose_class` | **end pose** (pose class), read by 0x30 `state_30_settle`, `wrestler_settle_pose`, the lying checks |
 | 3 | +0x08 `hit_start` | **active window start** (frame): strikes, grapple attempts, the run, aerials; 0 is read as 1, 255 as the last frame (`wrestler_set_anim`) |
 | 4 | +0x09 `hit_end` | **active window end**: the hit test only runs while anim_frame is between +8 and +9 (0 → 1, 255 → last frame) |
@@ -147,7 +162,26 @@ animation reaches that frame (16,665 events in all). Same scheme as World Tour, 
 
 The animation files have World Tour's format (`../../file_formats/animations.md`: a 4-byte header,
 then 98-byte keyframes two frames apart; the same 19-joint skeleton, bind pose at 0x80047ED0, joint
-order 0x80047EF8, parents 0x80047F0C). What the main segment does with them each frame, per slot:
+order 0x80047EF8, parents 0x80047F0C). Measured over all 5,787 animation files of the Rev 1 ROM
+(152,690 keyframes; read from the ROM 2026-12-29, not from the code):
+
+- Every keyframe has the one layout the format note gives, 98 bytes: joint 1 an absolute position,
+  joints 2, 3, 7, 12, 14 and 19 (the other parentless joints) a delta, the other twelve a rotation
+  only. So joint 1 always writes `A_LAST_ABS_POS` (0x80069F10) before a delta reads it, and nothing
+  carries over from the keyframe, or the slot, decoded before.
+- No position has its sign bit set on a zero.
+- A file of N frames holds N / 2 + 1 keyframes (whole division). 271 files, all with an odd frame
+  count, hold one more; by the frame rule below it is never posed (the last keyframe posed is N / 2).
+- The header's pose class is the top 6 bits here (`anim_pose_class`: the first u16 >> 10, unmasked;
+  World Tour masks 5). 48 classes are used, 0 to 55, 23 of them 32 or more.
+- One file has more than 255 frames: 17380, 259 frames and 130 keyframes. `AnimPlayer.frame_count` is
+  a u8 (`anim_player_set`), so the player counts 3; `model_animate` reads the s16 itself. Two files
+  have a frame count of 0 (12844 and 12865: one keyframe each, records that loop).
+- In file 703's records, 1,047 event pairs have a frame and code 0 (unused). 7 events have a code and
+  frame 0 (two each in 14113 and 14115, one each in 14288, 14304 and 15435); events fire for
+  frame + 1, so these never do.
+
+What the main segment does with them each frame, per slot:
 
 - **The stream** (`struct AnimStream`, 0x80069F20 + 192 × slot): keyframes are DMA'd from the ROM one
   at a time (98 bytes) into two 128-byte heap buffers; `buf[cur_buf]` is the keyframe being posed, the
@@ -210,6 +244,7 @@ codes (sound, hands, special, ropes). The list filter matches labels such as `wi
 - 0x55 / 0x56's damage frames: `move_event` applies grapple damage at the end of the animation; check
   whether any event or byte moves it earlier for some moves.
 - Codes 170-174 in full, and what the sound ids sound like (needs the audio bank).
-- The alternate entry list (attrs +0x34 bit 1): decoded the same way, not yet checked in RAM. And names
+- The alternate entry list (attrs +0x34 bit 1): decoded the same way, not yet checked in RAM (no roster
+  wrestler has the bit, so only a created or patched wrestler could use it). And names
   for the 548 move slots (the GameFAQs move lists could name them per wrestler).
 - Add the record to the library's converter output (the viewer already reads it).

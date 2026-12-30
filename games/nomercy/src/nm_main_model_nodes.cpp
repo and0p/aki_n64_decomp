@@ -235,7 +235,7 @@ void limb_shadows_place(u32 nodes, s16 slot, f32 y_a, f32 y_b) {
 //     roster_name_bank (0x8007626C);
 //  1: builds the 63-byte appearance on the stack (appearance_unpack of profile_appearance(name, costume) for
 //     name > 0, else appearance_fixed(name, costume, ., 0)), clears its byte 9 (the head wear), zeroes 0x800A8970 and
-//     calls wrestler_model_build(slot, appearance, (s16)profile_byte1(name, costume));
+//     calls wrestler_model_build(slot, appearance, (s16)profile_body_size(name, costume));
 //  2 / 3: model_load_parts_slot(slot, 0) / (slot, 1) (the part textures, then the extra parts and the face);
 //  then the step advances; any other step becomes -1 (loaded).
 void wrestler_models_load_tick() {
@@ -260,7 +260,7 @@ void wrestler_models_load_tick() {
                 appearance_fixed(name, mem_s16(A_MODEL_COSTUME + 2u * (u32)slot), app, 0);
             app[9] = 0;
             mem_w8(A_KEEP_FLAG20, 0);
-            s32 b = profile_byte1(mem_s16(A_MODEL_NAME + 2u * (u32)slot), mem_s16(A_MODEL_COSTUME + 2u * (u32)slot));
+            s32 b = profile_body_size(mem_s16(A_MODEL_NAME + 2u * (u32)slot), mem_s16(A_MODEL_COSTUME + 2u * (u32)slot));
             wrestler_model_build(slot, app, (s16)b);
             next = (u8)(mem_u8(step) + 1);
             break;

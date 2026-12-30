@@ -82,7 +82,9 @@ u32 header
     bits 16-25  yaw change; * 4 = 1/4096 turns (0x800 = half turn). Copied to
                 AnimPlayer.yaw_delta and added to Wrestler.facing
     bits 26-30  pose class (anim_pose_class), copied to Wrestler.pose every frame
-                (0 = standing/normal, 1 = stance, 7..0x1C lying variants, see state_27_recover)
+                (0 = standing/normal, 1 = stance, 7..0x1C lying variants, see state_27_recover).
+                World Tour masks these 5 bits; No Mercy reads 6 (bits 26-31, unmasked) and
+                uses classes up to 55 (games/nomercy/docs/animation_data.md)
 then K keyframes of exactly 98 bytes, K = frames/2 + 1 (80 files have one extra keyframe)
 ```
 

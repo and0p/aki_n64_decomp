@@ -230,7 +230,16 @@ that tests each bit and the ROM's walls, 2026-12-21): 0x01 a whipped runner into
 some backstage walls); 0x02 a full-height wall (0x35 / 0x2D); 0x04 a way down or out; 0x08 a way up or in; 0x20
 something to take with C-left (the crowd's weapons, the ring steps, two boxes in area 24); 0x40 an edge a loose object
 can be picked up over (0x91); 0x80 an edge for the lock-up's place moves; 0x100 a whip can slam a head into it; 0x200 a
-way to another area; 0x400 the edge of a raised place or a backstage ledge (0xC1).
+way to another area; 0x400 the edge of a raised place or a backstage ledge (0xC1). **27 walls have 0x400** (ROM,
+2026-12-29): 78-81 (the announce table, place 0x40), 320 (one wall of place 0x80's set), 325-328 (place 0x100),
+201-204 (the default set 0x8014C500, which is what holds a wrestler on raised place 0x200), and the ledges of two
+entrance-stage floors, all with flags 0x0C20: 298-300 and 312-314 (floor area 1, arena 10: the sides x ±1070 and the
+front z −440 out to the ramp mouth at x ±210) and 88-91 and 99-102 (floor area 3, arena 12: x ±590, the front running
+in to x ±150). None of
+the ring's own walls has it, so the edge test in `state_35_knocked_back`, which is reached in the ring too (after the
+corner test), cannot pass there.
+**Type bit +0x26 0x02 (the ropes) is on walls 1-4 only**, and the ring's set holds only those four: for a wrestler in
+the ring without a per-state set (+0x350), "location InRing" and "the wall touched is the ropes" are the same test.
 
 ## Staying inside (`keep_in_bounds`, 0x8012CB8C)
 
@@ -245,9 +254,16 @@ pushes it back, then the same among the others.
 
 **The collision data** (read 2026-11-02; static data in the match overlay, so a converter can take it
 from the ROM). A set is a 0-ended list of pointers to **groups**; a group is a (first, last) pair of
-consecutive **walls**; walls are 48 bytes: four s16 corner points (x, y, z; 24 bytes), a normal (3 floats,
-zero in the ROM, filled in at run time), +0x24 a u16 wall id, +0x26 two type bytes, +0x28 flags (0x0094
-on the ropes), and +0x2C the next-wall link (filled at run time). `sphere_touches_wall` tests the wrestler as
+**walls**; walls are 48 bytes: four s16 corner points (x, y, z; 24 bytes), a normal (3 floats,
+zero in the ROM, filled in at run time), +0x24 a u16 wall id, +0x26 two type bytes, +0x28 u16 flags (0x0094
+on the ropes; +0x2A is 0), and +0x2C the next-wall link (filled at run time). **A group is walked along the links,
+not by address** (`keep_in_bounds`: from the first wall by +0x2C until the last). `collision_segments_init` builds the
+links at match start from the 75 0-ended lists of wall pointers at 0x8014D06C, each wall to the one after it in its
+list; 72 of the lists end by naming their first wall again, so the chain is a ring and a group can run past the
+list's end back to its start. 21 groups of the sets below do (their last wall has the lower address): floor area 3
+zone 2 is (100, 90), which is walls 100, 101, 102, 87, 88, 89, 90. A reader that takes a group as the addresses from
+first to last misses 61 walls over the sets below (with all 16 floor areas) and takes in five that are not in their
+groups (16, 33-36), where a list is not in address order. `sphere_touches_wall` tests the wrestler as
 a sphere: the plane distance minus the radius, then whether the pushed point lies inside the quad
 (`quad_contains_point`, radius × 0.98) or near its first two corners; the hit with the least overlap pushes it back by
 that overlap.
@@ -264,7 +280,7 @@ mat**, the y = 90 square. The ring set (0x80146BF0) is the rope group. The other
 | raised 0x40 (0x80147E20) | the announce table | x ±113, z −690 to −530 |
 | raised 0x80 (0x8014BC8C) | the unbreakable raised place | x −395 to −125, z 435-1345 |
 | raised 0x100 (0x8014B704), default (0x8014C500) | 4 walls each | small boxes |
-| floor, by area and zone (0x8014D290 + 16 × area) | the ringside floor (area 0: 3-12 walls per side, the barricades about x ±530, z −690 to 530) and the 9 backstage areas (3-17 walls each) | y 0-100 ringside, 0-1000 backstage |
+| floor, by area and zone (0x8014D290 + 16 × area; 16 areas: 0 ringside, 1-10 arenas 10-19, 11-15 arenas 20-24) | the ringside floor (area 0: 30 walls, 17 / 11 / 17 / 11 by zone, the barricades about x ±530, z −690 to 530) and the 15 backstage areas (8 to 36 walls each, 3 to 21 a zone; counted along the links 2026-12-29, the earlier 3-12 and 3-17 over 9 areas were by address) | y 0-100 ringside, 0-1000 backstage |
 | object surfaces (0x80147BB4, 8 sets by `arena_area_lookup`) | what thrown objects land on: the floor (y 0, x ±530, z −690 to 800), the ring block (x / z ±280, up to 220) and the barricades by side; ladders use a variant with the ring block's sides only up to the mat (90) | |
 
 

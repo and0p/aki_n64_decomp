@@ -138,7 +138,7 @@ void preview_slot_step(s32 slot) {
                     mem_w16(rec + 772, (u16)(f & 0xFFFE));
                     u32 a = attire_get(roster, costume);
                     appearance_unpack(a + 49, g_ram + ram_off(rec + 687));
-                    mem_w16(rec + 752, (u16)profile_byte1(mem_s16(rec + 612), mem_s16(rec + 620)));
+                    mem_w16(rec + 752, (u16)profile_body_size(mem_s16(rec + 612), mem_s16(rec + 620)));
                 }
             }
         }

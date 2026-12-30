@@ -223,7 +223,7 @@ decompiled = "full"
 addr = 0x80009D50
 name = "profile_byte1"
 proto = "s16 profile_byte1(s16 name)"
-desc = "The model size byte of a name id, passed to wrestler_model_build: the byte at 0x800980D3 + 305 x its line-up index when 0x8003FD90 is clear, else from the u16 +0 of its 192-byte record (profile_record_get): v = u16 + 150 clamped to 170..210 (v >= 251 instead maps to 40 x (u16 - 101) / 3 + 170), returned as (v - 170) x 255 / 40, above 255 for u16 > 104. The u16 is the height in cm less 150. No Mercy's source is the attire's field74 scale instead."
+desc = "The model size byte of a name id, passed to wrestler_model_build: the byte at 0x800980D3 + 305 x its line-up index when 0x8003FD90 is clear, else from the u16 +0 of its 192-byte record (profile_record_get): v = u16 + 150 clamped to 170..210 (v >= 251 instead maps to 40 x (u16 - 101) / 3 + 170), returned as (v - 170) x 255 / 40, above 255 for u16 > 104. The u16 is the height in cm less 150. No Mercy's source is the attire's height code instead (height_body_size)."
 status = "likely"
 name_basis = ["code", "earlier_game"]
 decomp = "games/vpw2/src/vp_main_attires.cpp"

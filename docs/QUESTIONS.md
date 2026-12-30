@@ -190,6 +190,23 @@ would show whether each still stands.
   wrestler); what draws the extra textures in record slots 25-27 (`appearance_colours`, model buffer
   +1300); the display-record offsets `model_nodes_build` applies (+16 on the upper arms, +36 on
   several parts) are not in the previewer yet. (`wrestler_models.md`)
+- "Counter/Reversals" (`move_variant`): the editor's value list reads "Heavy", "Light-Heavy", "Martial Arts"
+  in that order (ROM 0x142D14) and `wrestler_data_from_choices` stores the choice as it is, which would
+  make row 1 Light-Heavy and row 2 Martial Arts. The roster says the opposite: only Ken Shamrock has 1,
+  and the light wrestlers and the women have 2. Does the edit screen (0x8010E208) reorder the list, or
+  are the two labels swapped on screen? And what style row 3 (Essa Rios alone) is. (`damage_and_spirit.md`)
+- `state_2D_knocked_down` step 0 plays whatever the dispatcher left in s0 (the context's address, (s16) -28544)
+  when nothing picks an animation: a dive by a move number outside its three lists, or hit_flags with none of
+  0x8069FF7. Is either reachable? `strike_land`'s last outcome (3, a knockdown with no outcome bit) is one way
+  in, but the weight tables only give outcomes 0-2. The other callers that enter 0x2D are not checked.
+- Can both "across the ropes" bits of grapple_flags (0x200 and 0x400) be set in play? The code allows it one way:
+  the grapple out of the get-up crouch (0x50 step 7) by a wrestler who got up on the apron, at another standing on
+  the same apron. `grapple_anim_attacker`, `grapple_timer` and `lockup_input` then disagree about which bit wins.
+  Not tried in RAM. (`grapples.md`)
+- `state_50_grapple_attempt` step 4 still runs `move_event(ctx, 0)` on an attacker that `grapple_attempt_resolve`
+  has just put into 0x6D, 0x5C or 0x40. It does nothing unless the reach animation has fewer than 2 frames left
+  inside its hit window, where it would settle the attacker out of the new state. Does any reach animation's hit
+  window run that late?
 
 ### From the static checks
 

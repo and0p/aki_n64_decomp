@@ -1325,6 +1325,9 @@ void strike_land(Wrestler *w, s32 target, u32 flags) {
         return;
     }
     if (strike_bits & (strike_flags::ShoulderBlock | strike_flags::RunningAtWhippedOrSlumped | strike_flags::RunningWeapon | strike_flags::RunningAtUpsideDown)) {
+        // The GetupAttack test is in the machine code (0x80121C5C-0x80121C78) but never passes: each of the 17 calls
+        // passes one strike bit, and nothing above adds GetupAttack (0x100) to a running bit. A running strike
+        // always takes the else.
         if ((strike_bits & strike_flags::GetupAttack) && d->hit_move.reaction == 4)
             d->hit_flags |= hit_flags::MoveReaction;
         else
@@ -1618,10 +1621,12 @@ void apron_line_pos(const Wrestler *w, Vec3 *out) {
     }
 }
 
-// N64 0x801202F4: whether a knockdown against the wall goes along it.
-// - From the wall's normal (zone_info +0x18 / +0x20) the angle away from it.
-// - With hit_flags 0x2000000 (hit from behind) within 227 of the facing, or without it beyond
-//   1821: dir gets the side of that angle; returns 1 then.
+// N64 0x801202F4: whether a knockdown against the wall goes over it: on 1 its three callers (state_2D, state_35,
+// run_step) enter 0x70, over the top rope (run_step in a cage sends the runner into the cage wall instead).
+// - From the wall's normal (zone_info +0x18 / +0x20, which points back into the ring) the angle turned half round: the
+//   way out through the wall.
+// - With hit_flags 0x2000000 (hit from behind) facing within 227 (20 deg) of that way out, or without it facing 1821
+//   (160 deg) or more from it, back to the wall: dir gets the side of that angle; returns 1 then.
 s32 knockdown_dir_from_zone(Wrestler *w) {
     s32 away = angle_add(vec_xz_angle(mem_f32(w->zone_info + 24), mem_f32(w->zone_info + 32)), 2048);
     s32 diff = abs_i(angle_diff(away, w->facing));
@@ -1868,6 +1873,10 @@ void state_23_strong_strike(WrestlerCtx *ctx) {
 //     on the line).
 //   - Then + 1 on the animation for a hit from behind (0x2000000) unless a bit of 0x201C3 is set (a
 //     dive always adds it), and mode 2 with one of the corner / upside-down bits 0x13, else 3.
+//   - The machine code keeps the animation in s0 and never gives it a starting value, so when nothing above picks one
+//     (a dive by a move number outside the three lists that does not roll the knock-back; or hit_flags with none of
+//     0x8069FF7) it is whatever the caller left there: the dispatcher's s0, the context's address 0x80159080, which
+//     wrestler_set_anim takes as (s16) -28544. The order here is the original's.
 // - Step 1: past 3/4 of the player's frames when lying, pose_flags 0x2000; animations 12079 /
 //   12062-12063 set frame_flags 0x08 / 0x01, 12575-12576 and 12598-12599 misc_flags 0x20; without the
 //   corner / upside-down bits 0x13 the slide, the bounds (in the ring with hit bits 0x281C0 in the first 5 frames,
@@ -2054,7 +2063,12 @@ void state_33_off_balance(WrestlerCtx *ctx) {
 //     knockdown_dir_from_zone allows it (not in a cage), or at a free corner, unless side-on to it,
 //     the slump 24 (pose_flags bit 0 clear facing out of the corner, set facing into it).
 //   - Or (segment flag 0x400) the edge of a raised place, 0xC1 (193), when facing within 45 deg of
-//     the wall normal either way (scratch_flags bit 0 when dot < 0, facing the edge).
+//     the wall normal either way (scratch_flags bit 0 when dot < 0, facing the edge). The test is reached in the ring
+//     too, after the corner test, but cannot pass there: the ring's set (0x80146BF0) holds only the four rope walls
+//     1-4, whose flags are 0x0094. A wrestler teeters only on a raised place or at a backstage stage edge.
+//   - In the ring the wall touched is always one of those four (the state sets no bounds_override), and wall type
+//     bit +0x26 0x02 is on no other wall, so "location InRing" and "against the ropes" are the same test here and in
+//     state_2D.
 //   - Then move_event with the end pose.
 void state_35_knocked_back(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -2725,6 +2739,13 @@ void state_1A_corner_rebound_strike(WrestlerCtx *ctx) {
 // N64 0x80120560: a wrestler's reach per joint 1-19 for the strike tests (0x8016B72C, 112 x slot).
 // - Joints 1-19: the wider of the joint box's x and z extents (0x800A1160 + 2852 x slot + 124 x joint) times half
 //   the joint's scale (0x801467A0).
+// - The scales, joints 1-19 (entry 0 is 0.0): 2.6, 1.5, 1.25, 1.0, 1.5, 2.0, 2.0, 2.0, 2.0, 2.0, 3.0, 2.0, 2.0, 2.0,
+//   1.5, 3.0, 2.0, 2.0, 2.0. The forearms (11, 16) have 3.0; the left foot (15) has 1.5 where the right (8) has 2.0,
+//   so the same foot mesh reaches three quarters as far on the left.
+// - The boxes are those of the meshes the attire in the slot uses (model_part_bounds, run by wrestler_model_build),
+//   so the radii are per wrestler and attire: most of the roster has an attire whose radii differ from its others.
+// - Called at the bell (state_00_pre_bell) and for a newcomer at state_A3_run_in step 14, after step 12 has waited
+//   for its model to load, so the boxes are the newcomer's; wrestler_set_size after it does not touch them.
 // - The last entry is 180.
 void wrestler_bbox(Wrestler *w) {
     s32 slot = w->slot;

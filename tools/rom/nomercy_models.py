@@ -800,24 +800,47 @@ def move_files(main, slot):
 
 
 # Collision sets (keep_in_bounds, object_fly): a 0-ended list of pointers to (first, last) groups of
-# consecutive 48-byte walls: four s16 corners (x, y, z), a run-time normal, +0x24 u16 wall id. See
-# games/nomercy/docs/movement.md.
+# 48-byte walls: four s16 corners (x, y, z), a run-time normal, +0x24 u16 wall id, +0x2C the run-time link to
+# the next wall. A group runs from its first wall along the links to its last, not by address (the links come
+# from the lists at COLLISION_LISTS and usually close into a ring, so a group can wrap). The floor table has
+# 16 areas: 0 ringside, 1-10 arenas 10-19, 11-15 arenas 20-24. See games/nomercy/docs/movement.md.
+COLLISION_LISTS = 0x8014D06C
 COLLISION_SETS = [("ring", 0x80146BF0)] + [("apron zone %d" % k, ("ptr", 0x8014D390 + 4 * k)) for k in range(4)]     + [("cage zone %d" % k, ("ptr", 0x8014D3A0 + 4 * k)) for k in range(4)]     + [("raised 0x40", 0x80147E20), ("raised 0x80", 0x8014BC8C), ("raised 0x100", 0x8014B704),
-       ("default", 0x8014C500)]     + [("floor area %d zone %d" % (a, z), ("ptr", 0x8014D290 + 16 * a + 4 * z)) for a in range(10) for z in range(4)]     + [("object surfaces %d" % k, 0x80147BB4 + 16 * k) for k in range(8)]
+       ("default", 0x8014C500)]     + [("floor area %d zone %d" % (a, z), ("ptr", 0x8014D290 + 16 * a + 4 * z)) for a in range(16) for z in range(4)]     + [("object surfaces %d" % k, 0x80147BB4 + 16 * k) for k in range(8)]
 
 
-def collision_walls(main, set_addr):
-    """[(wall id, ((x, y, z) x 4))] of a collision set."""
+def collision_links(main):
+    """{wall: the wall after it}, as collision_segments_init (0x8012DAF0) links them at match start: each wall
+    of each 0-ended list at COLLISION_LISTS to the next entry of its list."""
+    links, a = {}, COLLISION_LISTS
+    while main.u32(a):
+        p, prev = main.u32(a), 0
+        while main.u32(p):
+            if prev:
+                links[prev] = main.u32(p)
+            prev = main.u32(p)
+            p += 4
+        a += 4
+    return links
+
+
+def collision_walls(main, set_addr, links=None):
+    """[(wall id, ((x, y, z) x 4))] of a collision set, each group walked along the links as keep_in_bounds does."""
+    links = collision_links(main) if links is None else links
     out, i = [], 0
     while True:
         g = main.u32(set_addr + 4 * i)
         if not g:
             return out
         w, last = main.u32(g), main.u32(g + 4)
-        while w <= last:
+        for _ in range(len(links) + 1):
             c = [s16(main.u16(w + 2 * k)) for k in range(12)]
             out.append((main.u16(w + 36), tuple(tuple(c[3 * k:3 * k + 3]) for k in range(4))))
-            w += 48
+            if w == last:
+                break
+            w = links[w]
+        else:
+            sys.exit("group 0x%08X never reaches its last wall" % g)
         i += 1
 
 
@@ -855,11 +878,12 @@ def main():
         return
     if args.cmd == "collision":
         main_ = Main(rom)
+        links = collision_links(main_)
         for name, where in COLLISION_SETS:
             addr = main_.u32(where[1]) if isinstance(where, tuple) else where
             if not addr:
                 continue
-            for wid, quad in collision_walls(main_, addr):
+            for wid, quad in collision_walls(main_, addr, links):
                 print("%-24s wall %3d  %s" % (name, wid, "  ".join("%d,%d,%d" % p for p in quad)))
         return
     if args.cmd == "moves":

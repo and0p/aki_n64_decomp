@@ -216,7 +216,7 @@ the function also sets a value the analysis cannot resolve.
 - Animations:
   - 12147: knocked back onto ropes
   - 12148: dazed on the ropes, with arms dangling back over them
-  - 12149: getting up from 12149
+  - 12149: getting up from 12148
   - 12150: hit while dazed on ropes
 
 ### 0x18 SlumpedInCorner

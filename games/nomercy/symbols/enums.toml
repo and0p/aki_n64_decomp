@@ -1224,7 +1224,7 @@ basis = "Set by state_1E with 0x1A0, cleared 0xFEFF at its end; run_step (run_fl
 [[enum.value]]
 name = "RopeReversal"
 value = 0x200
-desc = "The whipped runner took the run over at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped. B / L / R instead stop at the ropes and do not set it."
+desc = "The whipped runner took the run over at the ropes (A in the rebound's first 3 frames, chance_roll 3): the relaunch takes the normal run path, clearing Whipped. It stays set in that run, and the opponent's grapple attempt still takes the runner as a whipped one by it. B / L / R instead stop at the ropes and do not set it."
 basis = "state_04 step 1 |= 0x200; step 2 (& 0x220) == 0x20; grapple moves at a runner test 0x220 (whipped, or so reversed)."
 
 [[enum.value]]
@@ -1776,8 +1776,8 @@ basis = "strike_land outcome 0; state_2D `hit_flags & 0x40000`; anim_tags 12531"
 [[enum.value]]
 name = "NoDamage"
 value = 0x80000
-desc = "state_2D / state_35 skip apply_damage"
-basis = "state_2D / state_35 step 0; set by the run collisions (0x80400, 0x80200, wrestlers_knock_off_apron)"
+desc = "state_2D / state_35 skip apply_damage; no other reader, so it does nothing where wrestlers_knock_off_apron sets it (straight to 0x70, whose landing damage is applied anyway)"
+basis = "state_2D / state_35 step 0; set by the run collisions (0x80400, 0x80200, wrestlers_knock_off_apron); state_70's machine code never tests it (2026-12-29)"
 
 [[enum.value]]
 name = "Reaction0"
@@ -2676,7 +2676,7 @@ basis = "state_44 step 1 (state_flags = 8); state_49 give-up (sf | 8); nm_hold.c
 [[enum.value]]
 name = "BrokenUp"
 value = 0x10
-desc = "a third wrestler broke the pin/hold up (dive, running/weapon break-up); end animation +6/+7 and the holder ends lying (settle_pose)"
+desc = "a third wrestler broke the pin/hold up (dive, running/weapon break-up); end animation +6/+7 at once, and the holder settles by its end pose (wrestler_settle_pose: lying, standing or off balance)"
 basis = "dive_land_hit, the aerial hit path and state_29_break_up set it on the attacker of 0x44/0x48/0x4A; state_44/48 end paths"
 
 [[enum.value]]
@@ -3468,7 +3468,7 @@ basis = "wrestler_data_from_choices choice 0; nm_down.cpp picks 11877 over 11878
 [[enum.value]]
 name = "StyleHybrid"
 value = 0x2
-desc = "\"Wrestling Style\" (WrestleMania 2000's label): Hybrid Wrestling; move-set files read with list 1 (0x800442E0)"
+desc = "\"Wrestling Style\" (WrestleMania 2000's label): Hybrid Wrestling; move-set files read with list 1 (0x800442E0). No roster wrestler has it: all 256 named attires have StyleWrestling (ROM, 2026-12-29)"
 basis = "moveset_unpack; the CPU's lock-up choices test it (nm_ai.cpp)"
 
 [[enum.value]]
@@ -3584,6 +3584,24 @@ name = "PerchJump"
 value = 0x1000000
 desc = "\"Turnbuckle Climbing\": Jump"
 basis = "choice 15; state_0A_turnbuckle_perch picks the animation by it"
+
+[[enum.value]]
+name = "PerchClimbVsDown"
+value = 0x2000000
+desc = "VPW2's \"Turnbuckle Climbing\" against a downed opponent: climb. No Mercy's editor has no line for the choice and nothing in the main segment or the match overlay tests the bit; set in 248 of the 256 named attires"
+basis = "choice 16 (table 0x80045790; wrestler_data_to_choices); the name from VPW2's trait enum, the same bit value there; no reader: every AND with 0x2000000 in the image read, 2026-12-29"
+
+[[enum.value]]
+name = "PerchJumpVsDown"
+value = 0x4000000
+desc = "VPW2's \"Turnbuckle Climbing\" against a downed opponent: jump. No line in No Mercy's editor and no reader; set in the other 8 attires (Essa Rios, Taka Michinoku and Funaki, who all have PerchJump)"
+basis = "choice 16; the name from VPW2's trait enum; no reader, as PerchClimbVsDown"
+
+[[enum.value]]
+name = "MaskCanTear"
+value = 0x8000000
+desc = "VPW2 and WrestleMania 2000: its mask can be torn off in a hold. No Mercy keeps the bit and the choice but has no line for it in the editor and no reader (its state_49_held has no such test); set in 8 attires, Mankind's and Cactus Jack's"
+basis = "choice 39 (table 0x80045798: set for choice value 0); the name from VPW2's trait enum, whose state_49_held reads the same bit; no reader, as PerchClimbVsDown"
 
 [[enum.value]]
 name = "HasCompanion"

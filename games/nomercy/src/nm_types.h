@@ -48,7 +48,7 @@ struct MoveRecord {
     s8 special_spirit;  // +0x18: spirit change when a special / aerial move misses its target, signed (special_move_land)
     u8 _unk19[2];  // 0 / 2 / 3 and 1 / 3 / 5 in file 495; no reader found in the match code
     u8 alt_damage;  // +0x1B: damage used instead when def +0x31E matches move_check
-    s16 move_check;  // +0x1C
+    s16 move_check;
     u8 _pad1e[2];  // always 0, no reader
     u32 flags;
 };
@@ -77,9 +77,9 @@ static_assert(offsetof(MoveRecord, flags) == 0x20, "MoveRecord.flags");
 
 struct AnimPlayer {
     s32 yaw_delta;  // +0x00: the turn over the whole animation (4096 a turn), added to facing at its end (anim_end_apply)
-    u8 frame_count;  // +0x04: length in frames; anim_frames_left starts from it
+    u8 frame_count;  // +0x04: length in frames, the header's s16 cut to a byte (17380's 259 reads as 3); anim_frames_left starts from it
     u8 loops;  // +0x05: rec[1] >> 7: starts over when it runs out (wrestlers_animate)
-    u8 location;  // +0x06: rec[0] & 0xF: where it ends: 1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top
+    u8 location;  // +0x06: rec[0] & 0xF: where it ends: 1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top; 0 keeps the place; 4 and 5 (28 records) have no reader
     u8 pose_class;  // +0x07: the pose it ends in, copied to end_pose
     u8 hit_start;  // +0x08: rec[3]: first frame of the hit window (0 becomes 1, 255 frame_count)
     u8 hit_end;  // +0x09: rec[4]: last frame of it, same defaults
@@ -136,7 +136,7 @@ struct WrestlerAttrs {
     s8 regen;  // +0x03: "Recovery Rate": 2 slow, 4 normal, 6 fast (health_regen)
     s8 regen_bled;  // +0x04: the same once it has bled; the editor stores half of regen
     s8 bled_spirit;  // +0x05: "Reaction to Blood": 0 panic, 1 normal, 2 aggression, 3 none: -1, 0, +1, 0 spirit a hit once bled (spirit_exchange)
-    s8 weapon_luck;  // +0x06: finding a crowd weapon: 1 in (4 - this) (chance_roll kind 10); the CPU's tables too
+    s8 weapon_luck;  // +0x06: finding a crowd weapon: 1 in (4 - this) (chance_roll kind 9, state 0x8A); the CPU's tables too
     s8 tko_save;  // +0x07: "Endurance": 1 weak, 2 normal, 3 strong (chance_roll kind 6)
     s8 own_weapon;
     s8 signature_weapon;  // +0x09: "Specific Weapon": the one it usually finds, 0 none (weapon_pick_type)
@@ -149,16 +149,16 @@ struct WrestlerAttrs {
     s8 ai_type;
     u8 ai_standing_list[2];  // +0x19: CPU: "Attack to stand", opponent at 100+ health / below: 0 strikes, 1 grapples, 2 flying
     u8 _pad1B;  // +0x1B: not unpacked
-    s16 finisher;  // +0x1C: "Finish to stand": its finishing move on a standing opponent, 0 none (wrestler_start_move, ai_state_init)
+    s16 finisher;
     u8 ai_down_list[2];  // +0x1E: CPU: "Attack to down", opponent at 100+ health / below: 0 strikes, 1 ground moves, 2 flying, 3 pull it up
-    s16 finisher2;  // +0x20: "Finish to down": its finishing move on a downed opponent, 0 none
+    s16 finisher2;  // +0x20: "Finish to down": its finishing move on a downed opponent, a move number, 0 none (The Rock: 155)
     u8 ai_traits[6];  // +0x22: CPU levels: attacking, vs strikes, vs grapples, balance, ring out, appeal (values: No Mercy damage_and_spirit.md)
-    s16 rivals[3];  // +0x28: "Rival 1" to "Rival 3": roster ids, 0 none; no reader in the match
-    s16 partner_id;  // +0x2E: "Accompanied by": the roster id that comes to the ring with it (match_load: a ringside ally)
-    u8 rival_attires[3];  // +0x30: the attire (bank) of each rival; no reader in the match
-    u8 partner_attire;  // +0x33: the companion's attire, compared with partner_id
-    u32 traits;  // +0x34: enum trait: stance, weight class, ring entry, whip evasion ...
-    u32 has_move_a;  // +0x38: which special moves its set has (moveset_unpack, table 0x8014DEB4)
+    s16 rivals[3];  // +0x28: "Rival 1" to "Rival 3": roster ids (the roster word, the attire descriptor's first u16), 0 none; no reader in the match
+    s16 partner_id;  // +0x2E: "Accompanied by": the roster id (roster word) that comes to the ring with it (match_load: a ringside ally)
+    u8 rival_attires[3];  // +0x30: the attire (bank, 0-3) of each rival: in a slot that holds several people it picks the person; no reader in the match
+    u8 partner_attire;  // +0x33: the companion's attire (0-3), compared with partner_id (Godfather: 0x805 attire 0, the first HO)
+    u32 traits;
+    u32 has_move_a;  // +0x38: which special moves its set has (moveset_unpack, table 0x8014DEB4); 0 in every file
     u16 has_move_b;  // +0x3C: the same from table 0x8014DE2C
     u8 _unk3E;  // +0x3E: 4 bits, 0 in every wrestler's file but the last (677); no reader
     u8 _pad3F;  // +0x3F: not unpacked
@@ -202,8 +202,9 @@ struct Wall {
     Vec3 normal;  // +0x18: filled in at match start
     s16 id;  // +0x24: which side, corner or place it is
     u16 dirs;  // +0x26: the d-pad directions that do something at it
-    u32 flags;  // +0x28: what it offers (the bits are in docs/movement.md)
-    u32 next;  // +0x2C: the next wall of the group, linked at match start
+    u16 flags;  // +0x28: what it offers (bits in docs/movement.md); every reader loads 16 bits (typed u32 until 2026-12-29)
+    u16 _pad2A;  // +0x2A: 0 in every wall of the ROM, no reader
+    u32 next;  // +0x2C: the next wall in its list (0x8014D06C), linked at match start; a group is walked along it, not by address
 };
 static_assert(sizeof(Wall) == 0x30, "Wall size");
 static_assert(offsetof(Wall, corners) == 0x0, "Wall.corners");
@@ -211,12 +212,13 @@ static_assert(offsetof(Wall, normal) == 0x18, "Wall.normal");
 static_assert(offsetof(Wall, id) == 0x24, "Wall.id");
 static_assert(offsetof(Wall, dirs) == 0x26, "Wall.dirs");
 static_assert(offsetof(Wall, flags) == 0x28, "Wall.flags");
+static_assert(offsetof(Wall, _pad2A) == 0x2A, "Wall._pad2A");
 static_assert(offsetof(Wall, next) == 0x2C, "Wall.next");
 
 struct Wrestler {
-    s32 pair_other;  // slot of the wrestler it is paired with in a move; set by wrestler_pair_set_state (0 at the start)
+    s32 pair_other;
     s32 third_slot;
-    s32 opponent;  // slot it is working on (tag: the other team's legal man)
+    s32 opponent;
     s32 partner;
     s32 leap_over_slot;
     s32 state;  // action state, index into g_state_handlers
@@ -1060,7 +1062,8 @@ inline constexpr SwapRun kWallSwap[] = {
     {0x20, 4, 1},  // Wall.normal.z
     {0x24, 2, 1},  // Wall.id
     {0x26, 2, 1},  // Wall.dirs
-    {0x28, 4, 1},  // Wall.flags
+    {0x28, 2, 1},  // Wall.flags
+    {0x2A, 2, 1},  // Wall._pad2A
     {0x2C, 4, 1},  // Wall.next
 };
 inline constexpr SwapRun kWrestlerSwap[] = {

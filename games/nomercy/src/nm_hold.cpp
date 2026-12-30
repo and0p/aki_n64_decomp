@@ -16,13 +16,13 @@ enum : u32 {
 
 // Move record flags (MoveRecord.flags, +0x20) the hold reads.
 enum : u32 {
-    MF_HOLD_ENDS_DOWN = 0x02,      // the holder lies down after it (wrestler_settle_pose)
+    MF_HOLD_ENDS_DOWN = 0x02,      // the holder settles by its end pose after it (wrestler_settle_pose)
     MF_HELD_ENDS_DOWN = 0x04,      // the held wrestler stays down after it
     MF_HOLD_FLAGS80 = 0x08,        // action_flags 0x400 on both while held
     MF_SUBMISSION = 0x80,          // the held wrestler can give up
     MF_ROPE_BREAK = 0x100,         // the ropes break it (rule 0x02)
     MF_NO_CRAWL = 0x200000,        // the held wrestler cannot crawl for the ropes
-    MF_LATE_BOUNDS = 0x400000,     // no bounds while held; after it, only past the player's frame 0x11
+    MF_LATE_BOUNDS = 0x400000,     // no bounds while held; after it, only past the player's pair_free_frame
 };
 
 u32 move_flags(const Wrestler *w) { return mem_u32(w->move + 0x20); }
@@ -136,13 +136,13 @@ void ground_hold_crawl(Wrestler *held, Wrestler *holder, u16 buttons) {
 //   - R pressed or a pause lets go (0x01 on both).
 //   - A give-up (0x08, set by the held side) is made the whole word, 0x408 for a counted submission,
 //     and copied to the held wrestler.
-//   - When the animation runs out or a third wrestler broke the hold up (0x10: state_29_break_up,
+//   - When the animation runs out, or at once when a third wrestler broke the hold up (0x10: state_29_break_up,
 //     a dive landing), and anything ended it (bits 0x1F: 0x01 let go,
 //     0x02 mashed out, 0x04 rope break, 0x08 gave up): the end animation, style + 6 for 0x10, + 4 gave
 //     up, + 2 the rest (state_flags 0x20, mode 0; the RAM shows + 2 for a mash-out).
-// - Step 2: the bounds (with record flag 0x400000 only past the player's frame 0x11), the table
-//   breaking (move_table_break); at the end unpaired, 3 spirit below 49 health, then lying down (record flag 0x02 or
-//   escaped) or 0x30.
+// - Step 2: the bounds (with record flag 0x400000 only past the player's pair_free_frame, byte 0x11), the table
+//   breaking (move_table_break); at the end unpaired, 3 spirit below 49 health, then settled by the end pose
+//   (wrestler_settle_pose: record flag 0x02, or broken up) or 0x30.
 void state_48_hold(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *d = ctx->rec_a;
@@ -235,7 +235,7 @@ void state_48_hold(WrestlerCtx *ctx) {
 //   - Once the holder's 0x20 is set, the end animation: the holder's style + 7 (0x10), + 5 gave up,
 //     + 3 the rest (mode 0).
 // - Step 2: the bounds as 0x48's.
-//   - After a counted give-up (0x408) the fall at the holder animation's event-2 frame (or at the end
+//   - After a counted give-up (0x408) the fall at the frame of the holder animation's sound code 2 (or at the end
 //     without one): submission_fall, scratch_flags 0x01.
 //   - At the end: under rule 0x80000 a counted give-up stands up through 0x30 (pose_flags 0x10); else
 //     down (on the floor or a raised place, record flag 0x04, a lost fall or a give-up: misc_flags 0x800 for a give-up

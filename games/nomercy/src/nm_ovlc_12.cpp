@@ -3,7 +3,7 @@
 // textured quad, the preview's badge (two quads) and the match-layout panel that shows the selected style's slots.
 // Static decomp from the asm (ovl_c IDA build); nothing calls these yet.
 #include "nm_ovlc_12.h"
-#include "nm_main_attires.h"   // attire_field74
+#include "nm_main_attires.h"   // attire_height
 #include "nm_ovla_03.h"        // text_draw_fit
 #include "nm_ovla_05.h"        // quad_vtx_rgb_set, texels_to_ia_mask
 #include "nm_ovla_06.h"        // tex_fetch_split, dl_load_tex_id
@@ -89,8 +89,9 @@ inline void quad_cmds(u32 p, s32 x0, s32 y0, s32 x1, s32 y1, u32 tex) {
 //  1. the name, centred at (125, 198) in 165 x 18, flags 0x8030: string_get_a(roster, attire); in game mode 12 a
 //     name of length 0 is replaced by the 8-byte entry A_FALLBACK_NAMES + 8 * roster (string_get_a is then called
 //     twice).
-//  2. attire_field74 (0-39) at (240, 188) in 70 x 18, flags 3120: the number v + 60 for 0-35 (60-95: a height in
-//     inches, guess), " ??" for 36, "???" for 37, "!!!" for 38, the number 78 for 39 (via 18 + 60).
+//  2. attire_height (0-39) at (240, 188) in 70 x 18, flags 3120: the number v + 60 for 0-35 (60-95: the height in
+//     inches; The Rock's 17 is 77, 6 ft 5), " ??" for 36, "???" for 37, "!!!" for 38, the number 78 for 39 (via
+//     18 + 60).
 //  3. string_get_value (0-503) at (305, 188) in 50 x 18: the number v + 100 for 0-499 (100-599: a weight, guess)
 //     with flags 1136; " ??" / "???" / "!!!" for the classes 500 / 501 / 502 with flags 1072; the number 400 for 503
 //     with flags 1136. Any other value (over 503, only from the 276-byte profiles) reuses item 2's key and flags.
@@ -113,7 +114,7 @@ void profile_stats_draw(u32 *dl, s32 roster, s32 attire, s32 alpha) {
 
     s32 key;                // s0
     u32 flags = 3120;       // s1
-    const s32 v = attire_field74(roster, attire);
+    const s32 v = attire_height(roster, attire);
     if (v == 36)
         key = (s32)S_QQ;
     else if (v == 37)
@@ -121,7 +122,7 @@ void profile_stats_draw(u32 *dl, s32 roster, s32 attire, s32 alpha) {
     else if (v == 38)
         key = (s32)S_EXCL;
     else
-        key = profile_field74_value(v == 39 ? 18 : v);
+        key = profile_height_inches(v == 39 ? 18 : v);
     text_draw_fit(&p, key, 240, 188, alpha, flags, 70, 18);
 
     const s32 size = string_get_value(roster, attire);
@@ -152,8 +153,8 @@ void profile_stats_draw(u32 *dl, s32 roster, s32 attire, s32 alpha) {
     *dl = p;
 }
 
-// N64 0x80113D90: attire_field74's value as the number profile_stats_draw shows: v + 60.
-s32 profile_field74_value(s32 v) { return v + 60; }
+// N64 0x80113D90: attire_height's value as the number profile_stats_draw shows: v + 60.
+s32 profile_height_inches(s32 v) { return v + 60; }
 
 // N64 0x80113D98: sets the alpha byte (+15) of the 4 vertices (16 bytes each) at vtx (the companion of
 // quad_vtx_rgb_set).

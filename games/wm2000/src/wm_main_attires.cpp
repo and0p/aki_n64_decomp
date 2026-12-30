@@ -124,7 +124,7 @@ u32 profile_appearance(s32 name, s32 bank) {
 // 0x8004138C clear: the position i of id among the 40 u16 ids at A_ENTRANT_ALLY_IDS picks byte +3 of the i-th
 // 244-byte record at 0x8008DC30; 128 when absent. Otherwise the u16 +0 of the 188-byte record roster_blocks_ptr gives:
 // v below 36 as is, else (v - 36) x 12; returned as that x 255 / 35.
-// No Mercy: profile_byte1 (0x8000AA24).
+// No Mercy: profile_body_size (0x8000AA24).
 s32 profile_byte1(s32 name) {
     if (mem_u32(0x8004138C) == 0) {  // heap pointer: the 188-byte records (0 when not loaded)
         u32 p = A_ENTRANT_ALLY_IDS;

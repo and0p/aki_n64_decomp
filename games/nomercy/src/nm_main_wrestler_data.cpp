@@ -154,7 +154,9 @@ s32 wrestler_data_from_choices(u32 choices, u32 out) {
 // is 0x800442DC[*which] (`which` the N64 address of an s16 picking list 0 or 1). Per list entry (10 bytes: s16 dest,
 // s16 list[4]; -1 ends): width = the largest bit width (0x800442E4) of its four lists; read width + 5 bits; bits
 // width .. width+1 pick one of the four lists, the low `width` bits (as s16) index that list's move ids (0x80045500);
-// the top three bits set the flags +2 (bit 0), +3 (bit 1), +4 (bit 2) of the destination entry.
+// the top three bits set the flags +2 (bit 0), +3 (bit 1), +4 (bit 2) of the destination entry. +4 is the edit
+// screen's Favorite mark (the match's preferred flag, move flags 0x8000); +2 and +3 have no reader: the edit screen
+// stores 0 in both, and the roster's files have them set in 402 choices (games/nomercy/docs/animation_data.md).
 // Its caller wrestler_unpack (0x80005EFC) passes the choices wrestler_data_to_choices just wrote, so *which is choice
 // 0 (attribute flag 0x1 -> list 0, 0x2 -> list 1); the overlay's moveset_unpack picks the same list by attrs+52 & 2.
 void moveset_unpack_entries(u32 data, u32 out, u32 which) {

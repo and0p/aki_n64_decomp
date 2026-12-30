@@ -36,7 +36,20 @@ from 0x22 (A alone) starts 0x50.
 - Not rear: a defender in the **L evade 0x6B with count_timer 4 or less** (a 5-frame window) in the
   same place **deflects** it: 0x6C / 0x6D; against a running grapple the defender **counters**: 0x5B
   with move 90 against the runner's 0x5C; `timed_press_check` op 3 (a timed L) can also deflect.
-- Two simultaneous attempts (the defender in 0x50 step 4 before frame 3): grapple_flags 0x200000.
+- Two simultaneous attempts (the defender in 0x50 step 4 before frame 3): grapple_flags 0x200000. The timed A
+  press (`timed_press_check` op 4) starts the same clash, but only for a defender in 0x32, 0x33 or 0x35, the states
+  that record the press: it cannot pass for one slumped in the corner (0x18), so no clash starts there.
+- After a deflection, the counter with move 90 or the yank down, `grapple_attempt_resolve` returns 0 and
+  `state_50_grapple_attempt` carries on: the attacker's slide (2.0), bounds and `move_event` still run that tick, with
+  the attacker already in its new state (0x6D, 0x5C or 0x40) at step 0.
+- **Both "across the ropes" bits together** (from the code, 2026-12-29; not seen in play): `grapple_start_pair` sets
+  0x400 for an attacker on the apron and 0x200 for a defender on the apron, each on its own. The usual attempt
+  cannot reach that: an attacker on the apron gets grapple_flags 0x20 (`grapple_attempt_start_anim`), and
+  `hit_candidates` kind 0 then leaves out anyone on the apron or the floor; the running grab (step 8) needs the ring,
+  the floor or a raised place. The grapple out of the get-up crouch (0x4F step 2 with R and A, into 0x50 step 7)
+  sets no 0x20 and has no place test, so a wrestler who got up on the apron can reach another standing on the same
+  apron from the front, and both bits are set (from behind it is the rear hold instead). The readers then disagree
+  about which bit wins.
 - A defender held upside down in the corner (0x34, frame_flags 0x08) in the ring: 0x40 / 0x41 (the yank down).
 - From the floor at the apron: `grapple_start_pair`. Otherwise, unless a double team takes over
   (`grapple_double_team_check`), `grapple_start_pair`. A grab (grapple_flags 0x08): 0x5B / 0x5C, or
@@ -120,8 +133,10 @@ The defender (0x52) follows the attacker's state_flags (0x01 released, 0x02 move
 | an opponent slumped in the corner (0x100), A / B: the corner moves | 0x80146A00 [rear][strong][B]: 108 / 113 / 118 / 123 front, 130 / 132 / 134 / 136 rear; finisher mode ready and strong: 128 / 138 (also A+B+L+R in a tag match on the partner, and A+B at an opponent without role_flags 0x01 on its own slot) |
 | a defender of 400 lb or more (trait WeightSuperHeavy, 0x1000), against a move without flags 0x2000 | moves 159 / 161 (in a chained move, 0x5D / 0x5E, he turns it around after one frame: the attacker is the one thrown) |
 
-- **The defender's reversal try** (`grapple_defender_input`): one try per lock-up (reversal_flags 0x08 marks it
-  used), only while it is in finisher mode or the attacker is not. Any of A / B / L / R (wrestlers with
+- **The defender's reversal try** (`grapple_defender_input`): one try for each side the lock-up takes
+  (reversal_flags 0x08 marks it used; `state_52_grapple_defender` clears it at step 0, again when the walk round
+  ends, step 10, and for both wrestlers when a clash ends, step 8). So an attacker who walks round to the back gives
+  the defender a second roll, and a third on walking back. Only while it is in finisher mode or the attacker is not. Any of A / B / L / R (wrestlers with
   trait WeightSuperHeavy (0x1000) always count as pressing) rolls `chance_roll` kind 1: spirit 100 / 81 / 61 / 31 /
   11 / below → **500 / 333 / 250 / 125 / 62 / 31 per mille**, doubled when the defender is the bigger
   wrestler (attrs +0x15 / 3 higher), and against a strong grapple ×4 at health_eff 192+ or ×2 at 128+;
@@ -129,9 +144,12 @@ The defender (0x52) follows the attacker's state_flags (0x01 released, 0x02 move
   reversal_flags 0x04, which `grapple_reversal_start` turns into the reversal when the move is reversible
   (move flags 0x01): rear lock-up move 162 for a defender who can counter, else 85 (strong) / 84; on
   the apron 148 / 152; front: the move's own reversal (`move_anim_offset`).
-- **Move reversals** (`reversal_check`): when a move starts, a reversible move (flags 0x01) against a
+- **Move reversals** (`reversal_check`): when a move follows another, a reversible move (flags 0x01) against a
   defender of 400 lb or more (trait WeightSuperHeavy, 0x1000), in finisher mode or against an attacker who is not, is
-  reversed at `chance_roll` kind 8: **500 − 10 × max(0, attacker spirit − defender spirit) per mille**.
+  reversed at `chance_roll` kind 8: **500 − 10 × max(0, attacker spirit − defender spirit) per mille**. Its three
+  callers are all in `move_chain_check` (the corner follow-ups 108-123 and the second moves against such a
+  defender), so it never applies to a move chosen in the lock-up: that one is reversed only through the try above
+  and `grapple_reversal_start`.
 
 The CPU in the lock-up: AI modes 25 (choose a move after a wait from the style tables), 111 / 112 (whip,
 rear), 102 (place by direction), 117, 120; see `ai.md`.
@@ -142,7 +160,8 @@ A chosen move puts the attacker in **0x55** and the defender in **0x56** (paired
 table slam), both playing the move's two parts through `move_anim_id`. The attacker's frame (read
 2026-11-02):
 
-1. `move_follow_up` first (a move with a follow-up hands over to 0x59 / 0x5A).
+1. `move_follow_up` first (a move with record flags 0x1800 hands over to 0x59 / 0x5A; on the floor or a raised
+   place it plays move 287 instead).
 2. Apron moves (grapple_flags 0x600) move both wrestlers between ring, apron and floor by the animation's end
    place (1 ring, 3 apron, 2 floor) and `pair_follow` carries the defender through the ropes (a turn of
    768 or 3072 by the facing); others keep the pair inside with `state_bounds`.
@@ -165,7 +184,8 @@ Then:
 
 - **0x30 → 0x4E / 0x4F**: the attacker crouches / stands (12153, 12157, 12171), the defender goes down
   (0x31) or gets up through 0x4F.
-- **Follow-ups**: a move with a follow-up (move +4) goes on through **0x59 / 0x5A** (`move_follow_up`).
+- **Follow-ups**: a move with record flags 0x1800 goes on through **0x59 / 0x5A** (`move_follow_up`); the follow-up
+  move number (move +4) is what `move_chain_check` reads at the end.
   The follow-up, chain and reversal moves are a base number **plus 1-4** from `move_anim_offset`: a 2-bit
   entry per move animation code in the wrestler's variant set (attrs +0x01; `damage_and_spirit.md`).
 - **Chains**: when the animation ends in pose 6 and the move has no follow-up, both go back into the

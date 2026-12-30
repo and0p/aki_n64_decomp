@@ -100,7 +100,7 @@ void model_morph_start(s32 slot, f32 rate, s32 frames) {
 //   appearance_fixed with kind 0 (all 63 bytes zero). In context 2 it forces bytes 54 = 1, 9 = 23, 6 = 12 and clears
 //   A_FLAG80_ON; otherwise byte 9 = 0 and A_FLAG80_ON = 1.
 // - 0x800A8970 = 1 during an area-change reload (A_AREA_RELOADING), so appearance_build keeps the mark flag, else 0;
-//   wrestler_model_build with profile_byte1; A_FLAG80_ON = 1.
+//   wrestler_model_build with profile_body_size; A_FLAG80_ON = 1.
 // - Frees the slot's two A_FACE_BUFS buffers, loads the parts (model_load_parts 0 and 1), inits the 20 secondary
 //   nodes (limb_shadows_init) and sets A_MODEL_BUILT.
 void wrestler_model_load(s32 slot, s32 name, s32 bank) {
@@ -154,7 +154,7 @@ void wrestler_model_load(s32 slot, s32 name, s32 bank) {
         mem_w8(A_KEEP_FLAG20, 1);
     else
         mem_w8(A_KEEP_FLAG20, 0);
-    s32 pb = profile_byte1((s16)name, (s16)bank);
+    s32 pb = profile_body_size((s16)name, (s16)bank);
     wrestler_model_build(s, app, (s16)pb);
     mem_w8(A_FLAG80_ON, 1);
     for (u32 i = 0; i < 2; i++) {

@@ -117,7 +117,7 @@ s32 run_toward_ropes_check(const Wrestler *w) {
     return abs_i(angle_diff(side_back(w->dir), w->facing)) < 967;
 }
 
-// ---- the not-yet-decompiled helpers the run reaches ----
+// ---- the helpers the run reaches ----
 
 // N64 0x80110880: the whipped runner's reversal try (returns 0).
 // - It needs: in the ring, not role_flags 0x01, the trait attrs +0x34 0x2000, whipped (run_flags 0x20),
@@ -188,6 +188,8 @@ s32 may_leave_ring(Wrestler *w) {
 
 // N64 0x801211F8: knocks wrestlers standing on the apron off it (state 0x70) when w, rebounding off
 // the ropes or in a flying move (states 0x04, 0x71, 0x72), passes within 66.
+// - The NoDamage bit it sets has no effect here: only state_2D and state_35 read it, and this goes straight to 0x70,
+//   which applies the fall's landing damage (generic move 23 / 24) regardless.
 void wrestlers_knock_off_apron(Wrestler *w, u32 bits) {
     for (s32 i = 0; i < 4; i++) {
         if (i == w->slot)
@@ -706,7 +708,8 @@ s32 run_step(WrestlerCtx *ctx, s32 mode) {
                     goto corner;
                 // Into the ropes: the rebound, but a runner still in the hop-over (state 0x1E, run_flags AfterHop |
                 // Hopping, 0x180) before frame 20 at a side the knockdown can go over (knockdown_dir_from_zone) sends
-                // it over the top (0x70), or in the cage into the cage wall as above.
+                // it over the top (0x70), or in the cage into the cage wall as above. The hop (11978) has 15 frames, so
+                // the frame test never fails.
                 if ((w->run_flags & (run_flags::AfterHop | run_flags::Hopping)) == (run_flags::AfterHop | run_flags::Hopping)) {
                     w->hit_flags = hit_flags::FromBehind;
                     if (w->anim_frame < 20 && knockdown_dir_from_zone(w)) {
@@ -1015,7 +1018,7 @@ void rope_rebound_slide(Wrestler *w) {
 // - Step 2: the relaunch.
 // - With B / L / R (not A) pressed in the first 3 frames of a whipped runner's first rebound and
 //   chance_roll(3): step 3 plays 11955 (a whipped runner stopping at the ropes), step 4 11956 ending in
-//   move_event 0x44 (generic move 12 on itself). A instead sets run_flags 0x200, and
+//   move_event 0x44 (generic move 11 on itself, by the table 0x8014DB00). A instead sets run_flags 0x200, and
 //   step 2 then relaunches it as its own run (Whipped cleared). Buttons 0xC030 at 0x8010F784, A
 //   0x8000 at 0x8010F7A8.
 // - Steps 5-7: a run started close to the ropes, facing away from them (run_flags 0x1000): 11958 (weapon 11970-11974:
@@ -1219,7 +1222,7 @@ void apron_settle_on_side(Wrestler *w) {
 //   the cage 12804 (idle on the cage), else 12519 (pose 1) / 12745; with contact_flags 0x40 step 1 plays
 //   12564 (looks left and right) into 0x50 step 5.
 // - Pose 2: 12171 (idle crouch).
-// - Pose 4 on the apron: 12558 (leaning on the ropes, hurt) into Dazed.
+// - Pose 4 on the apron: 12558 (leaning on the ropes, hurt) into Dazed; elsewhere 12745.
 // - Pose 9: 12092 (squatting on the turnbuckle) into 0x0A step 3.
 // - Poses 20-47: the 0x8014DA98 table into get-up / crouch.
 void state_30_settle(WrestlerCtx *ctx) {
@@ -1258,6 +1261,8 @@ void state_30_settle(WrestlerCtx *ctx) {
                 apron_settle_on_side(w);
                 anim = 12558;
             } else {
+                // The machine code jumps into the standing case's tail here (0x800E7DBC to 0x800E7D80), so the
+                // comparison runs, but end_pose is 4: always 12745.
                 anim = (s8)w->end_pose == 1 ? 12519 : 12745;
             }
             break;
@@ -1514,7 +1519,8 @@ void state_9A_climb(WrestlerCtx *ctx) {
 
 
 // N64 0x8010FCDC: state 0x06, R while running: step 0 the running move 208 (its animation by the
-// move's style, speed 1); step 1 bounds (1.0) and the move's events, which do any hitting.
+// move's style, speed 1); step 1 bounds (1.0) and the move's end, move_event(0), which hits nothing. The state has no
+// hit test at all.
 void state_06_run_r_move(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     switch (w->state_step) {
@@ -1863,7 +1869,8 @@ void state_1D_l_vs_runner(WrestlerCtx *ctx) {
 
 // N64 0x800E7658: state 0x1E, the runner going over someone dodging it at L (0x1D) (11978: a small leap while running;
 // generic move 31 applied to the runner itself, spirit_def -2; run_flags 0x1A0), running on; at its end back to the run
-// (0x03 step 2), the rebound count kept if it had a run going.
+// (0x03 step 2). The first hop since standing (hop_overs 0) clears the rebound count and keeps AfterHop (0x80); from the
+// second on the count is kept and AfterHop is cleared.
 // (IDA's chunk at 0x800E76D0 is part of this handler: checked, matches.)
 void state_1E_run_hop_over(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
@@ -2163,6 +2170,9 @@ void state_9F_run_dodge(WrestlerCtx *ctx) {
 // N64 0x80129F04: a running grapple: style 1 or 3 by rear (grapple_flags 0x80) against the move (104 the other way);
 // the move's follow-up move (+4), if it has one, set to 73 for move 104 from behind or 30 for another move from the
 // front. Events 0x480.
+// - The write goes into the slot's own copy of the record (g_movesets), so it would stay until the slot's move set is
+//   unpacked again. It never happens with the game's data: the only running grapples are moves 104 and 105, and no move
+//   that can fill those two slots has a follow-up (every code of their lists read from the ROM, 2026-12-30).
 void state_A0_running_grapple_attacker(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     state_bounds(w, ctx->rec_a, nullptr, 0);

@@ -44,11 +44,20 @@ Returns the target slot (or 100 + object index), -1 for none. Only inside the mo
 
 - kinds 1, 3, 17-19, 21, 22, 24-27, 29, 30 (and 5-16, 28, 31 with another joint list): the two
   wrestlers' joint 0 within **460**, then each attacking joint (the move's bytes +0x0D-0x0F: joint numbers, or for kinds
-  5-16 / 28 / 31 indices of the lists at 0x80146844; the weapon's middle, with half its length as the reach, for kinds 3
+  5-16 / 28 / 31 indices of the lists at 0x80146844: lists 6-19 are the limb joint j is on, hand or foot first (6-8 are
+  8, 6, 7; 9-12 are 9, 11, 12; 13-15 are 15, 13, 14; 16-19 are 17, 16, 19), 1-5 the trunk joint and its
+  neighbours (1: 1, 2, 7, 14; 2: 2, 1, 3; 3: 3, 2, 5; 4 and 5: 5, 3), 20 both arms (17, 16, 19, 9, 11, 12) and
+  21 both legs (8, 6, 7, 15, 13, 14), used by 4 and 13 records; the weapon's middle, with half its length as the reach, for kinds 3
   / 24) against the target's joints 5 and 1 (list 0x8014689C): distance at most the sum of the two radii (a joint's at
   0x8016B728 + 112 × slot + 4 × joint) and height inside the window;
 - kinds 2 / 4: the current opponent in the same place (location & 0x3C5);
 - kinds 20 / 23: any wrestler.
+
+**The radii** (`wrestler_bbox`, at the bell and when a newcomer has run in): per joint 1-19 the wider of the x and z
+extents of the part's mesh box times half a scale from 0x801467A0: 2.6 pelvis, 1.5 waist, 1.25 chest, 1.0 neck, 1.5
+head, 3.0 the forearms (11, 16), 1.5 the left foot (15) and 2.0 everything else, the right foot (8) included, so
+the left foot reaches three quarters as far as the right. The boxes are measured on the meshes the attire uses, so
+the radii are per wrestler and attire (The Rock's fourth attire has narrower upper arms than his other three).
 
 ## Landing (`strike_land`, 0x80121330)
 
@@ -95,7 +104,11 @@ and decays (`hits_taken_decay`); several strike_flags bits map straight to hit_f
 hit_flags 0x1000 / 0x400 and position); from the ring **20% straight to the floor** (12143 / 12144) and
 **80% onto the apron** (12145 / 12146), location changed to match; one hit while draped over the ropes
 (scratch_flags 0x01, set by `strike_land`, `dive_land_hit` and `run_collide`) plays 12151 instead (12152
-in a cage match); then a slide (8.0) with pose_flags 0x6000.
+in a cage match); then a slide (8.0) with pose_flags 0x6000. The draped fall keeps the wrestler in the ring's place
+until its animation ends, where the other two change the place at once: 12151's record ends on the floor, and
+12152's has no end place, so in the cage he stays in the ring. The landing damage (generic move 18 on the apron,
+else 23 / 24 / 17) is applied whatever hit_flags NoDamage says: 0x70 never reads it, so the bit
+`wrestlers_knock_off_apron` sets does nothing.
 
 ## L from standing (`input_l`, read 2026-11-02)
 

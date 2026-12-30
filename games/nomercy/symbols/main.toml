@@ -1240,7 +1240,7 @@ validated = "none"
 addr = 0x800075DC
 name = "moveset_unpack_entries"
 proto = "void moveset_unpack_entries(u32 data, u32 out, u32 which)"
-desc = "Unpacks a packed move set into 292 six-byte entries (u16 move id, three u8 flags) using slot list 0x800442DC[*which], list widths 0x800442E4 and move-id lists 0x80045500: the edit-screen counterpart of the overlay's moveset_unpack. (Subsystem: move set.)"
+desc = "Unpacks a packed move set into 292 six-byte entries (u16 move id, three u8 flags: +4 the edit screen's Favorite mark, the match's preferred flag 0x8000; +2 and +3 two bits nothing reads, stored as 0 by the edit screen) using slot list 0x800442DC[*which], list widths 0x800442E4 and move-id lists 0x80045500: the edit-screen counterpart of the overlay's moveset_unpack. (Subsystem: move set.)"
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_main_wrestler_data.cpp"
@@ -1854,9 +1854,10 @@ validated = "none"
 
 [[func]]
 addr = 0x8000A958
-name = "attire_field74"
-proto = "s32 attire_field74(s32 roster, s32 attire)"
-desc = "the attire's byte +74 (the descriptor's byte +6, attire_load), 40 and over read as 35. The original also tests the byte for < 0 (then 0), which an unsigned byte never is. (Subsystem: attires.)"
+name = "attire_height"
+proto = "s32 attire_height(s32 roster, s32 attire)"
+desc = "the attire's height code, byte +74 (the descriptor's byte +6, attire_load), 40 and over read as 35: 0-35 are 60-95 inches (profile_stats_draw shows v + 60; The Rock 17, Undertaker 22, Andre the Giant 35), 36-38 the heights shown as ' ??' / '???' / '!!!', 39 shown as 78. In the first attires 36 is the women, Earl Hebner and Jim Ross, 37 Chyna, Tori, Vince and Shane McMahon, 39 Crash, and none has 38 (read from the ROM 2026-12-29). The original also tests the byte for < 0 (then 0), which an unsigned byte never is. (Subsystem: attires.)"
+notes = "Renamed from attire_field74 (2026-12-29): the byte is the wrestler's height: profile_stats_draw shows it as v + 60 inches, and the first attires hold the roster's billed heights (The Rock 17 = 6 ft 5)."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_main_attires.cpp"
@@ -1865,9 +1866,10 @@ validated = "none"
 
 [[func]]
 addr = 0x8000A9A8
-name = "field74_scale"
-proto = "s32 field74_scale(s32 v)"
-desc = "maps attire_field74's 0-39 to a byte: 0-35 to 255 * v / 36 (0-247), 36 to 0, 37 to 106, 38 to 247, 39 to 56, anything else 0. What the byte means is not known (it becomes profile +1). (Subsystem: attires.)"
+name = "height_body_size"
+proto = "s32 height_body_size(s32 v)"
+desc = "the model's body size 0-255 for attire_height's height code 0-39: 0-35 to 255 * v / 36 (0-247), 36 to 0, 37 to 106, 38 to 247, 39 to 56, anything else 0. It becomes profile +1, which wrestler_model_build passes to model_size_set (the model's scale 0.97 + size * 0.12 / 255, model_size_scale). (Subsystem: attires.)"
+notes = "Renamed from field74_scale (2026-12-29): it turns the height code into the body size 0-255 that wrestler_model_build passes to model_size_set."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_main_attires.cpp"
@@ -1876,9 +1878,10 @@ validated = "none"
 
 [[func]]
 addr = 0x8000AA24
-name = "profile_byte1"
-proto = "s32 profile_byte1(s32 name, s32 bank)"
-desc = "a name / bank's profile byte +1: from its 276-byte profile (0x80097FE1) when the attires are not loaded, else field74_scale(attire_field74). (Subsystem: attires.)"
+name = "profile_body_size"
+proto = "s32 profile_body_size(s32 name, s32 bank)"
+desc = "a name / bank's body size 0-255 (profile byte +1, what wrestler_model_build gives model_size_set): from its 276-byte profile (0x80097FE1) when the attires are not loaded, else height_body_size(attire_height). (Subsystem: attires.)"
+notes = "Renamed from profile_byte1 (2026-12-29): profile byte +1 is the model's body size, the argument wrestler_model_build passes to model_size_set."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_main_attires.cpp"

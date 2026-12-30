@@ -26,7 +26,7 @@ u32 attire_get(s32 roster, s32 attire) {
 
 // N64 0x8002AD34: the address of byte +25 of the attire record of a roster word (a second string: the callers
 // make a text of it).
-// No Mercy: no counterpart found. attire_field74 (0x8000A958) makes the same two calls but reads and clamps a byte that
+// No Mercy: no counterpart found. attire_height (0x8000A958) makes the same two calls but reads and clamps a byte that
 // is no name; the short name is at +21 of No Mercy's record.
 // The roster word is passed whole (a0 goes to roster_wrestler_index untouched), so it is s32 here.
 u32 attire_short_name(s32 roster, u32 attire) {

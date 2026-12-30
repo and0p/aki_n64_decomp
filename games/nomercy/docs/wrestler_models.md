@@ -51,8 +51,12 @@ joint order at +0x29 and the parents at +0x3C), so World Tour's animation format
 apply. The model has 24 part slots:
 
 - 1–19 follow the bones as in World Tour: 1 pelvis, 2 waist, 3 chest, 4 neck, 5 head,
-  6 / 7 / 8 right shin, thigh and foot, 9–12 right hand, wrist, forearm and upper arm,
-  13–19 the left leg and arm.
+  6 / 7 / 8 right shin, thigh and foot, 9–12 right hand, fingers, forearm and upper arm,
+  13 / 14 / 15 left shin, thigh and foot, 16–19 left forearm, hand, fingers and upper arm.
+  The arm chains are 12 → 11 → 9 → 10 and 19 → 16 → 17 → 18 (parents at `0x80047F0C`): the
+  hand part (9, 17) turns about the wrist and the fingers (10, 18) are the far end, the only
+  joints with a part fit (`0x80047F40`). In the bind pose the wrist joint is at y 7, part 9
+  spans y −5 to 9 and part 10 y −8 to 1 (measured on the first four roster models, 2026-12-29).
 - 20 is the face, 21 an extra head piece (hood, hat, mask shell); both follow the head.
 - **22–24 are the other halves of the torso**: the pelvis is split into −x (1) and +x (22)
   halves, the waist and chest into front (2, 3) and back (23, 24). They follow bones 1–3. That

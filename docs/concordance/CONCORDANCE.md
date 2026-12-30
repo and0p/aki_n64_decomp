@@ -730,7 +730,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `texts_init` 0x8002910C | `texts_init` 0x8002AA28 | `texts_init` 0x800096D0 | `texts_init` 0x8000A4DC | `texts_init` 0x800096E0 | likely |
 | `texts_free` 0x8002924C | `texts_free` 0x8002AAFC | `texts_free` 0x80009780 | `texts_free` 0x8000A5C4 | `texts_free` 0x800097F4 | likely |
 |  |  | `profile_appearance` 0x800099A0 | `profile_appearance` 0x8000A900 | `profile_appearance` 0x80009BA8 | likely |
-|  |  | `profile_byte1` 0x80009A34 | `profile_byte1` 0x8000AA24 |  | likely |
+|  |  | `profile_byte1` 0x80009A34 | `profile_body_size` 0x8000AA24 |  | likely |
 |  |  |  | `names_string_copy` 0x8000AFD4 | `names_string_copy` 0x8000A534 | likely |
 |  |  |  | `roster_groups_build` 0x8000B004 | `roster_groups_build` 0x8000A564 | guess |
 |  |  |  | `attire_files_load` 0x8000B168 | `attire_files_load` 0x8000A858 | likely |

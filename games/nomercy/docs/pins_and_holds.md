@@ -11,10 +11,10 @@ All in frames; negative results become 0; every op except 1 and 3 is **0 in fini
 | Op | Used by | Value |
 |----|---------|-------|
 | 0 | time down after a knockdown (0x31, 0x63, 0x70) | 3 × last_damage + 180 − (health + spirit) / 2 − 80 × down_count |
-| 1 | the pin (0x45) | 95 + other.spirit / 5 + finisher bonus + 2 × w.pin_count − (w.spirit / 3 + w.health / 2) + max(0, damage_history_ratio − 15); 90+ with w.spirit 90+ becomes 87 |
-| 2, 9 | 0x56 / 0x3F / 0x18 (2), 0x17 (9) | 100 − (spirit / 2 + health / 4) |
+| 1 | the pin (0x45) | 95 + other.spirit / 5 + last-hit bonus + 2 × w.pin_count − (w.spirit / 3 + w.health / 2) + max(0, damage_history_ratio − 15); 90+ with w.spirit 90+ becomes 87 |
+| 2, 9 | 0x56 / 0x3F / 0x18 (2), draped over the ropes 0x17 (9) | 100 − (spirit / 2 + health / 4) |
 | 3 | the ground hold (0x49) | 60 in finisher mode, else op 6 |
-| 4 | 0x15 | 180 − (spirit / 2 + health / 4); with count-outs on, 0 once fewer than 6 counts are left |
+| 4 | slumped at the wall it was whipped into on the floor (0x15) | 180 − (spirit / 2 + health / 4); with count-outs on, 0 once fewer than 6 counts are left |
 | 5 | escaping the hold from behind (0x80) | (200 + other.spirit / 2 − (w.spirit / 4 + w.health)) / 2 |
 | 6 | the carry (0x82) | (300 + other.spirit / 2 − (w.spirit / 4 + w.health)) / 2 |
 | 7 | held upside down (0x34) | (100 − (spirit / 2 + health / 4)) × 4, × 8 against a strong hold (grapple_flags 0x04) |
@@ -25,7 +25,8 @@ All in frames; negative results become 0; every op except 1 and 3 is **0 in fini
 - **down_count** (+0xCE) counts knockdowns since it last stood (state 0x31 adds one each time; two fewer after
   a finisher: the attacker's misc_flags 0x04, moves 70 / 81). Standing clears it.
 - **pin_count** (+0xBA) counts pins taken this match.
-- The **finisher bonus** is 10 / 15 / 20 / 25 for last_damage up to 15 / 30 / 45 / more (0x801461E4).
+- The **last-hit bonus** is 10 / 15 / 20 / 25 for last_damage up to 15 / 30 / 45 / more (0x801461E4), whatever the
+  hit was, a finisher or not.
 - `damage_history_ratio`: the damage history (+0x344) holds 30 one-second entries of (hits, damage), each
   hit adding 1 and its damage to the current second (`damage_history_add`, from `apply_damage`);
   the ratio is total damage / total hits.
@@ -73,8 +74,9 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
     slouched), count_timer = 60;
   - step 1: slides (8.0) with pose_flags 0x6000; at the end, **holding R** (when `match_play_stopped`
     allows) goes into the **crouch** (12171, step 2), otherwise step 3;
-  - step 2, **the crouch** (up to 60 frames while R is held): it turns toward the nearest wrestler
-    (113 / 512); **A starts a grapple attempt (0x50), B the get-up strike (0x25, move 217), L a roll
+  - step 2, **the crouch** (up to 60 frames while R is held): it turns toward its opponent, by
+    113 of 4096 a frame (C-right switches the opponent to the nearest other wrestler first,
+    `opponent_switch_nearest`); **A starts a grapple attempt (0x50), B the get-up strike (0x25, move 217), L a roll
     backwards (12172)** (not for role_flags 0x01 slots); letting go of R, or 60 frames, stands up;
   - step 3: stands from the crouch (12157), turning toward the opponent evenly over the animation;
   - at the end `get_up_finish` (below).
@@ -117,8 +119,9 @@ finisher of 40 damage at the same health and spirit gives 120 + 180 − 60 + 80 
     kicker takes generic move 19 (its spirit) through `spirit_exchange`.
   - **0x4A / 0x4B** are a pin reached as a chain follow-up: `move_chain_check` sends a chained move with
     move flags 0x200 to the pair 0x4A / 0x4B instead of the ground hold 0x48 / 0x49 (0x4A runs the pinner's
-    handler, 0x4B the defender's). **0x4B** is a pin that also hurts: a per-slot frame counter (0x801591D0) applies the hold's damage
-    every 31 frames (`apply_damage`).
+    handler, 0x4B the defender's). **0x4B** is a pin with a damage clock: a per-slot frame counter (0x801591D0) applies the pin's move record
+    every 31 frames (`apply_damage`). That mostly costs spirit, not health: of the 45 pin records in the roster's move
+    sets 42 have damage 0 (the other three 2, none any region damage), and 38 take 3 spirit from the defender.
   - **Rope breaks:** when `state_bounds` says the pin touches the ropes, under g_match_rules 0x02, in
     the ring: in a guest-referee match the pinner's state_flags 0x100 (the guest referee decides); else
     0x04 (broken) and the HUD message when both are in play.
@@ -171,7 +174,9 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   head 236 / 238 and 244 / 246; the four ground specials 155-158 in finisher mode, lying flat only). The
   direction pressed does not change it. When that move (or any move) has record
   flags 0x400 / 0x800 / 0x1000, `move_chain_check` sends the pair to **0x48 / 0x49** (0x200 goes to the
-  pin pair 0x4A / 0x4B). So the position picks the move and the move's record picks hold or pin: it
+  pin pair 0x4A / 0x4B). A grapple move (0x55, 0x5D or 0x5F) with 0x800 or 0x1000 gets that far only on the floor or a raised place:
+  those states run `move_follow_up` first, which elsewhere sends the pair to 0x59 / 0x5A on the move's first frame. So the
+  position picks the move and the move's record picks hold or pin: it
   depends on the move set. In the emulator (2026-12-20) A at the head of an opponent on all fours
   (action_flags 0x18) played 246 and went to the pin pair 0x4A / 0x4B, while A at one lying flat face down
   went to the hold 0x48 / 0x49. The hold's move is **292 + the move's follow-up variant** (byte table 0x800A5720
@@ -180,9 +185,9 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
 - In RAM (2026-11-03, the default move set of slot 0): the head move 236 (flags 0xA501) chains into
   hold 316 (0x2500: breaks at the ropes, no submission, no region damage), the leg move 240 into hold 318
   (0x2580: a submission on region 3, the legs, 0.7 off the region a tick).
-- **Record flags the hold reads:** 0x02 the holder ends lying down, 0x04 the held wrestler stays down,
+- **Record flags the hold reads:** 0x02 the holder settles by its end pose, 0x04 the held wrestler stays down,
   0x08 action_flags 0x400 on both, 0x80 a submission, 0x100 breaks at the ropes, 0x200000 no crawl,
-  0x400000 no bounds while held (after it, only past the player's frame 0x11).
+  0x400000 no bounds while held (after it, only past the frame in the player's byte 0x11, `pair_free_frame`; not frame 17).
 - **Escaping:** escape = escape_time op 3 (60 frames in finisher mode, else (300 + other.spirit / 2 −
   (w.spirit / 4 + w.health)) / 2: 85 and 77 at the start of the two holds in RAM), down one a frame and one
   more per four counted presses (`recover_tick`, `mash_count`); below 0 the holder's state_flags 0x02
@@ -197,13 +202,13 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   stick** (in 0x48 the stick sets state_flags 0x100, which blocks the give-up: the holder can keep a hold on
   for the damage). The holder gets 0x08, and with submissions on (g_match_rules 0x10), outside
   guest-referee matches, in the ring (or rule 0x4000) and both in play 0x408. 0x48 then writes the give-up
-  as the whole word on both. The fall comes at the holder animation's event-2 frame (or its end): the bell
+  as the whole word on both. The fall comes at the frame of the holder animation's sound code 2 (or its end): the bell
   and end_flags 0x20, or under rule 0x80000 (ironman: falls counted) `fall_count_add` and the region reset
   to 5.0, after which the held wrestler stands up through 0x30. A give-up that is not a fall sets misc_flags
   0x800. **Checked in RAM 2026-11-03** (`nm_submission.json`, the leg region poked to 0.5 after 200 frames
   of the hold): at the next tick the region went to 0 (it does not go below), the holder's state_flags
   became 0x408 that frame and the held wrestler's the next; the holder's end animation started 27 frames
-  later, the bell (scratch_flags 0x01) came at its event-2 frame, `match_end(0x20)` turned the cause into the
+  later, the bell (scratch_flags 0x01) came at the frame of its sound code 2, `match_end(0x20)` turned the cause into the
   fall the same frame (end_flags 0x01 on the loser, 0x04 on the winner), and the winner went into the
   post-match pose (0x1B steps 4-6) while the loser lay down (0x31).
 - **Rope breaks:** under rule 0x02, in the ring, for record flag 0x100: if any of the held wrestler's 19
@@ -213,11 +218,12 @@ Read from the code and decompiled 2026-11-03 (`games/nomercy/src/nm_hold.cpp`), 
   calls `ground_hold_crawl`: with the holder in the ring both wrestlers move 2.5 toward the nearest ring
   side (x when |z| <= |x|), and d-pad right / left turn the pair by 11 (about 1 degree) round the holder.
 - **Letting go:** R pressed (or a pause) sets 0x01 on both.
-- **The end:** once anything ended it (bits 0x1F) and the hold's animation has run out, the holder plays
+- **The end:** once anything ended it (bits 0x1F) and the hold's animation has run out (a break-up, 0x10, does not
+  wait for that), the holder plays
   its style animation + 6 (0x10: a third wrestler broke the hold up, `state_29_break_up` or a
   dive; seen in RAM when the opponent's ally ran in), + 4 (gave up)
   or + 2 (everything else; seen in RAM for a mash-out), the held wrestler + 7 / + 5 / + 3; then the holder
-  goes to 0x30 (or lies down for record flag 0x02) and the held wrestler to 0x30 / down, with
+  goes to 0x30 (or settles by its end pose for record flag 0x02 or a break-up) and the held wrestler to 0x30 / down, with
   `move_aftermath_check`.
 - `hud_bell_message_set(4)` at the start of a submission is a no-op in No Mercy (only kind 9 does anything).
 - The CPU in the hold decides by chance each frame (AI mode 31).

@@ -1751,7 +1751,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8002AD34
 name = "attire_short_name"
-desc = "Returns the address of the short name (+25, up to 10 characters) in a roster word's 42-byte attire record; the results screen copies it into the winner line. No Mercy's attire_field74 reads and clamps a byte instead."
+desc = "Returns the address of the short name (+25, up to 10 characters) in a roster word's 42-byte attire record; the results screen copies it into the winner line. No Mercy's attire_height reads and clamps a byte instead."
 status = "likely"
 name_basis = ["code"]
 was = "results_name_text"

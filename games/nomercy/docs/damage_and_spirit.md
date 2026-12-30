@@ -32,7 +32,9 @@ slows walking (`movement.md`).
 For the move in def->hit_move (copied from the attacker by `hit_move_copy`):
 
 - D = hit_move +0x06 (or the alternate +0x1B when def +0x31E equals the move's non-zero s16 +0x1C; then
-  misc_flags 0x4000 AltDamage), r = +0x0B the attacker's region used, k = +0x0C the defender's region hit.
+  misc_flags 0x4000 AltDamage; +0x1C is a move record id, the taunt or set-up the attacker did just before: 14
+  records have one, such as "Scotty Worm Chop" after "Scotty WORM" and "People's Elbow" 1157 after its run-up
+  2112), r = +0x0B the attacker's region used, k = +0x0C the defender's region hit.
 - **Damage = max(0, trunc((condition(att, r) + 50) × D × 0.01))
   + max(0, (att.attrs[0x0A + r] − def.attrs[0x0F + k]) × D / 10)
   + max(0, (att.spirit − def.spirit) / 20)** (the last term only when D ≠ 0);
@@ -109,7 +111,7 @@ editors fill the same record by the same choices (VPW2's help texts, archive fil
 | Offset | Bits | Name | Meaning (users in the match code) |
 |--------|------|------|------------------------------------|
 | 0x00 | 3 | `speed` | "Speed": 1 slow, 2 normal, 3 fast (`walk_speed`, so walk and run speed) |
-| 0x01 | 4 | `move_variant` | "Counter/Reversals": the follow-up and reversal variant set (`move_anim_offset`, files 498-503): 0 heavy, 1 martial arts (only Ken Shamrock), 2 light-heavy |
+| 0x01 | 4 | `move_variant` | "Counter/Reversals": the follow-up and reversal variant set (`move_anim_offset`, files 498-503): 0 heavy, 1 martial arts (only Ken Shamrock), 2 light-heavy, 3 only Essa Rios (file 501; no label). The editor offers three values ("Heavy", "Light-Heavy", "Martial Arts", in that order), so rows 3-5 are out of its reach; all six files differ and no roster wrestler has 4 or 5 |
 | 0x02 | 3 | `bleed_tendency` | "Bleeding": 0 none, 1 rarely, 2 normal, 3 often (`chance_roll` kind 4 reads the defender's) |
 | 0x03, 0x04 | 4, 4 | `regen`, `regen_bled` | "Recovery Rate": 2 slow, 4 normal, 6 fast; the second, half of it, once bled (`health_regen`) |
 | 0x05 | 3 | `bled_spirit` | "Reaction to Blood": 0 panic, 1 normal, 2 aggression, 3 none: -1, 0, +1, 0 spirit a hit once bled (`spirit_exchange`) |
@@ -125,16 +127,16 @@ editors fill the same record by the same choices (VPW2's help texts, archive fil
 | 0x17 | 3 | `school` | 0 pro wrestling, 1 martial arts (Ken Shamrock), 2 hardcore (Mankind, Cactus Jack, Mick Foley); VPW2 labels it a stance: pro wrestling, martial arts, indie. Not read in the match |
 | 0x18 | 4 | `ai_type` | "Type" of CPU play: 0 power, 1 technique, 2 flying, 3 rough, 4 single-minded, 5 strikes. The match reads it only for the tag partner (AI mode 15) |
 | 0x19, 0x1A | 3, 3 | `ai_standing_list` | "Attack to stand", early / final stage (the opponent at 100+ health / below): 0 strikes, 1 grapples, 2 flying (`ai.md`) |
-| 0x1C | 9 (u16) | `finisher` | "Finish to stand": its finishing move on a standing opponent (`wrestler_start_move`) |
+| 0x1C | 9 (u16) | `finisher` | "Finish to stand": its finishing move on a standing opponent (`wrestler_start_move`), a move number (its place in the move set; 0 none) |
 | 0x1E, 0x1F | 4, 4 | `ai_down_list` | "Attack to down", early / final stage: 0 strikes, 1 ground moves, 2 flying, 3 pull it up |
-| 0x20 | 9 (u16) | `finisher2` | "Finish to down": its finishing move on a downed opponent |
+| 0x20 | 9 (u16) | `finisher2` | "Finish to down": its finishing move on a downed opponent, a move number too (The Rock: 155) |
 | 0x22-0x27 | 4, 3, 3, 4, 4, 3 | `ai_traits` | CPU: "Attacking" 0 strikes to 4 grapples; "Response to striking" and "Response to Grappling" 0 good to 2 bad; "Balance" 0 attack to 4 defence; "Ring out" 0 calm to 3 very rough (goes out for weapons), 4 dives; "Appeal" (taunts) 0 often to 2 never (`ai.md`) |
-| 0x28, 0x2A, 0x2C | 12 each (u16) | `rivals` | **"Rival 1" to "Rival 3"**: roster ids, 0 none (The Rock: Triple H, Benoit, Undertaker). Not read in the match |
-| 0x2E | 12 (u16) | `partner_id` | "Accompanied by": the roster id that comes to the ring with it (Edge / Christian, Val Venis / Trish Stratus; 0 none): in singles matches (type 0x1000) a slot 2 / 3 wrestler whom slot & 1 names here (and 0x33 matching) becomes its ringside ally (role_flags 0x01) |
-| 0x30-0x32 | 3 each | `rival_attires` | each rival's bank (attire). Not read in the match |
-| 0x33 | 3 | `partner_attire` | the companion's bank (attire), for the check above |
-| 0x34 | 32 | `traits` | enum `trait`: "Stance" 0x3F8 (`anim_style_variant`), the weight in three steps 0x1C00 (below), "Irish Whip Evasion" 0x2000 (VPW2 and WrestleMania 2000 call it "Irish Whip": it can whip and be whipped at all), "Ring Entry" 0xF8000, dodging a whipped runner with L 0x700000, "Turnbuckle Climbing" 0x1800000, 0x10000000 has a companion |
-| 0x38 | 1 (u32) | `has_move_a` | **bits for moves the wrestler has**, set by `moveset_unpack` (below) |
+| 0x28, 0x2A, 0x2C | 12 each (u16) | `rivals` | **"Rival 1" to "Rival 3"**: roster ids (the roster word, the first u16 of the attire descriptor; every one in the ROM resolves to a slot), 0 none (The Rock: Triple H, Benoit, Undertaker). Not read in the match |
+| 0x2E | 12 (u16) | `partner_id` | "Accompanied by": the roster id (roster word, as the rivals) that comes to the ring with it (Edge / Christian, Val Venis / Trish Stratus; 0 none): in singles matches (type 0x1000) a slot 2 / 3 wrestler whom slot & 1 names here (and 0x33 matching) becomes its ringside ally (role_flags 0x01) |
+| 0x30-0x32 | 3 each | `rival_attires` | each rival's bank (attire 0-3); in a slot that holds several people the attire picks the person. Not read in the match |
+| 0x33 | 3 | `partner_attire` | the companion's bank (attire 0-3), for the check above (Godfather: roster word 0x805 attire 0, the first HO) |
+| 0x34 | 32 | `traits` | enum `trait`: "Stance" 0x3F8 (`anim_style_variant`), the weight in three steps 0x1C00 (below), "Irish Whip Evasion" 0x2000 (VPW2 and WrestleMania 2000 call it "Irish Whip": it can whip and be whipped at all), "Ring Entry" 0xF8000, dodging a whipped runner with L 0x700000, "Turnbuckle Climbing" 0x1800000, 0x10000000 has a companion. Three more bits are stored and never read: 0x2000000 / 0x4000000 (editor choice 16, VPW2's climbing choice against a downed opponent; 248 and 8 of the 256 named attires) and 0x8000000 (choice 39, VPW2's and WrestleMania 2000's mask that can be torn; Mankind and Cactus Jack). No roster wrestler has 0x2 (Hybrid) |
+| 0x38 | 1 (u32) | `has_move_a` | **bits for moves the wrestler has**, set by `moveset_unpack` (below); 0 in every file |
 | 0x3C | 1 (u16) | `has_move_b` | the same for a second list |
 | 0x3E | 4 | `_unk3E` | not read in the match |
 

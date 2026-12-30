@@ -153,9 +153,12 @@ u32 profile_appearance(s32 name, s32 bank) {
     return 0x800980DC + 276u * (u32)roster_entry_index(name, bank);
 }
 
-// N64 0x8000A958: the attire's byte +74 (the descriptor's byte +6, attire_load), 40 and over read as 35. The
+// N64 0x8000A958: the attire's height code, byte +74 (the descriptor's byte +6, attire_load), 40 and over read as 35:
+// 0-35 are 60-95 inches (profile_stats_draw shows v + 60; The Rock 17, Undertaker 22, Andre the Giant 35), 36-38 the
+// heights shown as " ??" / "???" / "!!!", 39 shown as 78. In the first attires 36 is the women, Earl Hebner and Jim
+// Ross, 37 Chyna, Tori, Vince and Shane McMahon, 39 Crash, and none has 38 (read from the ROM 2026-12-29). The
 // original also tests the byte for < 0 (then 0), which an unsigned byte never is.
-s32 attire_field74(s32 roster, s32 attire) {
+s32 attire_height(s32 roster, s32 attire) {
     s32 v = mem_u8(attire_ptr(roster_wrestler_index(roster), attire) + 74);
     if (v < 0)  // unreachable (lbu)
         return 0;
@@ -164,9 +167,10 @@ s32 attire_field74(s32 roster, s32 attire) {
     return v;
 }
 
-// N64 0x8000A9A8: maps attire_field74's 0-39 to a byte: 0-35 to 255 * v / 36 (0-247), 36 to 0, 37 to 106, 38 to 247,
-// 39 to 56, anything else 0. What the byte means is not known (it becomes profile +1).
-s32 field74_scale(s32 v) {
+// N64 0x8000A9A8: the model's body size 0-255 for attire_height's height code 0-39: 0-35 to 255 * v / 36 (0-247),
+// 36 to 0, 37 to 106, 38 to 247, 39 to 56, anything else 0. It becomes profile +1, which wrestler_model_build passes
+// to model_size_set (the model's scale 0.97 + size * 0.12 / 255, model_size_scale).
+s32 height_body_size(s32 v) {
     if ((u32)v < 36)
         return (v * 255) / 36;  // mult by 0x38E38E39, hi >> 3, minus the sign: signed division
     if (v == 36)
@@ -178,12 +182,12 @@ s32 field74_scale(s32 v) {
     return v == 39 ? 0x38 : 0;
 }
 
-// N64 0x8000AA24: a name / bank's profile byte +1: from its 276-byte profile (0x80097FE1) when the attires are not
-// loaded, else field74_scale(attire_field74).
-s32 profile_byte1(s32 name, s32 bank) {
+// N64 0x8000AA24: a name / bank's body size 0-255 (profile byte +1, what wrestler_model_build gives model_size_set):
+// from its 276-byte profile (0x80097FE1) when the attires are not loaded, else height_body_size(attire_height).
+s32 profile_body_size(s32 name, s32 bank) {
     if (mem_u32(kAttires) == 0)
         return mem_u8(0x80097FE1 + 276u * (u32)roster_entry_index(name, bank));
-    return field74_scale(attire_field74(name, bank));
+    return height_body_size(attire_height(name, bank));
 }
 
 // N64 0x8000AB64: word +4 of the attire's theme entry (12 bytes from 0x800F50D0, indexed by attire byte +75; the
@@ -582,14 +586,15 @@ void attire_names_share(s32 roster) {
 }
 
 // N64 0x8000BAD8: fills a 276-byte profile at dst from a name and attire (nothing when the name has wrestler index 0):
-// +1 field74_scale(attire_field74), +2 u16 string_get_value (size), +0 roster_theme_track (theme track, a byte), +4 the
-// block's 184 bytes, +188 its 32, +220 the full name (21), +241 the short name (11), +252 the packed appearance (23).
+// +1 height_body_size(attire_height) (the body size), +2 u16 string_get_value (size), +0 roster_theme_track (theme
+// track, a byte), +4 the block's 184 bytes, +188 its 32, +220 the full name (21), +241 the short name (11), +252 the
+// packed appearance (23).
 void profile_fill(s32 name, s32 attire, u32 dst) {
     if (roster_wrestler_index(name) == 0)
         return;
     u32 blocks = roster_blocks_ptr(name);
     u32 att = attire_get(name, attire);
-    s32 v = field74_scale(attire_field74(name, attire));
+    s32 v = height_body_size(attire_height(name, attire));
     mem_w8(dst + 1, (u8)v);
     s32 size = string_get_value(name, attire);
     mem_w16(dst + 2, (u16)size);

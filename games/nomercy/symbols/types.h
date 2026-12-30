@@ -28,7 +28,7 @@ struct MoveRecord {
     s8   tko_class;           /* +0x0A: move_aftermath_check: the TKO stagger (World Tour's tko_class) */
     s8   region;              /* +0x0B: the attacker's body region the move uses (0-4): its condition and strength (attrs +0x0A + it) go into the damage (apply_damage) */
     s8   hit_region;            /* +0x0C: the defender's body region hit (0-4): indexes its defence attrs +0x0F and region[] (weakest_region, not for 4; the submission test in state 0x49); was hit_kind until 2026-12-21 */
-    s8   attack_joints[3];    /* +0x0D: the three attacking joints: 1-based joint numbers, or for strike kinds 5-16 / 28 / 31 indices of the joint lists at 0x80146844. Read by strike_hit_test, grapple_attempt_target and ai_mode_47_block_dive; was test_kind and _unk0e until 2026-12-21 */
+    s8   attack_joints[3];    /* +0x0D: the three attacking joints: 1-based joint numbers, or for strike kinds 5-16 / 28 / 31 indices of the joint lists at 0x80146844 (lists 6-19 are the limb joint j is on; 20 both arms: 17, 16, 19, 9, 11, 12; 21 both legs: 8, 6, 7, 15, 13, 14). Read by strike_hit_test, grapple_attempt_target and ai_mode_47_block_dive; was test_kind and _unk0e until 2026-12-21 */
     s8   aim;                 /* +0x10: the opponent's joint (1-based) a dive flies at (dive_aim); state 0x5A tests the corner nearest the defender's own joint of that number */
     s8   reaction;            /* +0x11: reaction kind 0-6 (strike_land's switch, the TKO check's table, 0x2D, 0x90) */
     u8   region_damage[5];    /* +0x12: damage to each of the five regions */
@@ -36,7 +36,7 @@ struct MoveRecord {
     s8   special_spirit;      /* +0x18: spirit change when a special / aerial move misses its target, signed (special_move_land) */
     u8   _unk19[2];           /* 0 / 2 / 3 and 1 / 3 / 5 in file 495; no reader found in the match code */
     u8   alt_damage;          /* +0x1B: damage used instead when def +0x31E matches move_check */
-    s16  move_check;          /* +0x1C */
+    s16  move_check;          /* +0x1C: a move record id, 0 none: when the attacker's move before this one was that record (hit_move_record_id_prev) apply_damage uses alt_damage. 14 records of file 495 have one, each naming a taunt or set-up: Scotty Worm Chop 1144 after Scotty WORM 1851, People's Elbow 1157 after People's Elbow 2112 */
     u8   _pad1e[2];           /* always 0, no reader */
     u32  flags;               /* +0x20: 0x01 reversible, 0x2000 not reversible by 159 / 161, 0x8000 (misc_flags 0x01; preferred by the CPU), 0x600 'partner busy', 0x8000000 damage lowers neither health nor health_max; 0x10, 0x80000, 0x1000000 tested by states */
 };
@@ -46,9 +46,9 @@ struct MoveRecord {
  * docs/animation_data.md has the record byte by byte. Typed 2026-12-24 (was a u8 array). */
 struct AnimPlayer {
     s32  yaw_delta;           /* +0x00: the turn over the whole animation (4096 a turn), added to facing at its end (anim_end_apply) */
-    u8   frame_count;         /* +0x04: length in frames; anim_frames_left starts from it */
+    u8   frame_count;         /* +0x04: length in frames, the header's s16 cut to a byte (17380's 259 reads as 3); anim_frames_left starts from it */
     u8   loops;               /* +0x05: rec[1] >> 7: starts over when it runs out (wrestlers_animate) */
-    u8   location;            /* +0x06: rec[0] & 0xF: where it ends: 1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top */
+    u8   location;            /* +0x06: rec[0] & 0xF: where it ends: 1 ring, 2 floor, 3 apron, 6 cage wall, 7 on top; 0 keeps the place; 4 and 5 (28 records) have no reader */
     u8   pose_class;          /* +0x07: the pose it ends in, copied to end_pose */
     u8   hit_start;           /* +0x08: rec[3]: first frame of the hit window (0 becomes 1, 255 frame_count) */
     u8   hit_end;             /* +0x09: rec[4]: last frame of it, same defaults */
@@ -78,7 +78,7 @@ struct AnimPlayer {
  * Typed 2026-12-24. */
 struct WrestlerAttrs {
     s8   speed;               /* +0x00: "Speed": 1 slow, 2 normal, 3 fast (walk_speed) */
-    s8   move_variant;        /* +0x01: "Counter/Reversals": the row of follow-up and reversal variants (move_anim_offset): 0 heavy, 1 martial arts (Ken Shamrock), 2 light-heavy */
+    s8   move_variant;        /* +0x01: "Counter/Reversals": the row of follow-up and reversal variants (move_anim_offset): 0 heavy, 1 martial arts (Ken Shamrock), 2 light-heavy, 3 Essa Rios alone (no label; the editor offers three values); no roster wrestler has 4 or 5 */
     s8   bleed_tendency;      /* +0x02: "Bleeding": 0 none, 1 rarely, 2 normal, 3 often (chance_roll kind 4) */
     s8   regen;               /* +0x03: "Recovery Rate": 2 slow, 4 normal, 6 fast (health_regen) */
     s8   regen_bled;          /* +0x04: the same once it has bled; the editor stores half of regen */
@@ -96,16 +96,16 @@ struct WrestlerAttrs {
     s8   ai_type;             /* +0x18: "Type" of CPU play (WrestleMania 2000's label): 0 power, 1 technique, 2 flying, 3 rough, 4 single-minded, 5 strikes; read by AI mode 15 only */
     u8   ai_standing_list[2]; /* +0x19: CPU: "Attack to stand", opponent at 100+ health / below: 0 strikes, 1 grapples, 2 flying */
     u8   _pad1B;              /* +0x1B: not unpacked */
-    s16  finisher;            /* +0x1C: "Finish to stand": its finishing move on a standing opponent, 0 none (wrestler_start_move, ai_state_init) */
+    s16  finisher;            /* +0x1C: "Finish to stand": its finishing move on a standing opponent, a move number (its place in the move set), 0 none (wrestler_start_move, ai_state_init) */
     u8   ai_down_list[2];     /* +0x1E: CPU: "Attack to down", opponent at 100+ health / below: 0 strikes, 1 ground moves, 2 flying, 3 pull it up */
-    s16  finisher2;           /* +0x20: "Finish to down": its finishing move on a downed opponent, 0 none */
+    s16  finisher2;           /* +0x20: "Finish to down": its finishing move on a downed opponent, a move number, 0 none (The Rock: 155) */
     u8   ai_traits[6];        /* +0x22: CPU levels: attacking, vs strikes, vs grapples, balance, ring out, appeal (values: No Mercy damage_and_spirit.md) */
-    s16  rivals[3];           /* +0x28: "Rival 1" to "Rival 3": roster ids, 0 none; no reader in the match */
-    s16  partner_id;          /* +0x2E: "Accompanied by": the roster id that comes to the ring with it (match_load: a ringside ally) */
-    u8   rival_attires[3];    /* +0x30: the attire (bank) of each rival; no reader in the match */
-    u8   partner_attire;      /* +0x33: the companion's attire, compared with partner_id */
-    u32  traits;              /* +0x34: enum trait: stance, weight class, ring entry, whip evasion ... */
-    u32  has_move_a;          /* +0x38: which special moves its set has (moveset_unpack, table 0x8014DEB4) */
+    s16  rivals[3];           /* +0x28: "Rival 1" to "Rival 3": roster ids (the roster word, the attire descriptor's first u16), 0 none; no reader in the match */
+    s16  partner_id;          /* +0x2E: "Accompanied by": the roster id (roster word) that comes to the ring with it (match_load: a ringside ally) */
+    u8   rival_attires[3];    /* +0x30: the attire (bank, 0-3) of each rival: in a slot that holds several people it picks the person; no reader in the match */
+    u8   partner_attire;      /* +0x33: the companion's attire (0-3), compared with partner_id (Godfather: 0x805 attire 0, the first HO) */
+    u32  traits;              /* +0x34: enum trait: stance, weight class, ring entry, whip evasion ...; bits 0x2000000, 0x4000000 and 0x8000000 are stored and have no reader */
+    u32  has_move_a;          /* +0x38: which special moves its set has (moveset_unpack, table 0x8014DEB4); 0 in every file */
     u16  has_move_b;          /* +0x3C: the same from table 0x8014DE2C */
     u8   _unk3E;              /* +0x3E: 4 bits, 0 in every wrestler's file but the last (677); no reader */
     u8   _pad3F;              /* +0x3F: not unpacked */
@@ -117,8 +117,9 @@ struct Wall {
     struct Vec3 normal;       /* +0x18: filled in at match start */
     s16  id;                  /* +0x24: which side, corner or place it is */
     u16  dirs;                /* +0x26: the d-pad directions that do something at it */
-    u32  flags;               /* +0x28: what it offers (the bits are in docs/movement.md) */
-    struct Wall *next;        /* +0x2C: the next wall of the group, linked at match start */
+    u16  flags;               /* +0x28: what it offers (bits in docs/movement.md); every reader loads 16 bits (typed u32 until 2026-12-29) */
+    u16  _pad2A;              /* +0x2A: 0 in every wall of the ROM, no reader */
+    struct Wall *next;        /* +0x2C: the next wall in its list (0x8014D06C), linked at match start; a group is walked along it, not by address */
 };
 
 struct Wrestler {             /* 0x358 bytes; g_wrestlers[4] at 0x80159990 */
